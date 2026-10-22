@@ -1337,9 +1337,12 @@ class SpeedConfig(_Config):
     prefill_chunk: int | Auto = "auto"             # "auto" = ModelSpec.prefill_chunk (None = unchunked)
     moments_device: str | Auto = "auto"            # device of the fp64 moment accumulators ("cpu", "cuda:1", ...)
     moments_checkpoint_docs: int = 20              # stage-1 docs between moment checkpoints
-    moments_shard: bool | Auto = "auto"            # spread the fp64 moment sums over the TP ranks / the step's GPUs
-                                                   # (auto = when TP is active or the sums do not fit one GPU;
-                                                   # False = the one-device layout, replicated on every TP rank)
+    moments_shard: bool | Auto = "auto"            # TP only: spread fp64 moment sums that do not fit one GPU over
+                                                   # the ranks (each rank 1/world, on its host); False = the
+                                                   # one-device layout, replicated on every rank (as before)
+    moments_gpu_shard: bool = False                # OPT-IN, not GPU-validated: sharded sums take GPU memory first
+                                                   # (TP: each rank's own GPU; TP 1: the visible GPUs), the rest on
+                                                   # the host; off = sums that do not fit one GPU live on the host
     moments_batch_docs: int | Auto = "auto"        # docs whose products are summed on the GPU before one add into
                                                    # host-resident sums (auto = from free GPU memory, <= 16)
     capture_docs_per_forward: int | Auto = "auto"  # equal-length docs per stage-1 capture forward

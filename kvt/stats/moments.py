@@ -15,15 +15,24 @@ the raw sums, averaging down over docs). A centered solve subtracts ``outer(sx, 
 amplifies that error by about (mean / std)^2 on channels whose mean dominates; it stays float-level over 200+ docs. The
 vector sums are float64 reductions of the exact values.
 
-Layout (:class:`MomentPlan`, :func:`plan_for`; placement only, the float64 sums agree to float tolerance): the product
-matrices (``G``, ``C``, ``yy_block``) are cut into column / target-layer pieces spread over devices and tensor-parallel
-ranks (``SpeedConfig.moments_shard``), so sums that do not fit one GPU stay on GPUs (each rank its share) instead of
-the host. Pieces left on the host take the staged path (:class:`MomentAccumulator`): the products of up to
-``SpeedConfig.moments_batch_docs`` docs are summed in float64 on the GPU block by block, copied into a reused
-page-locked buffer and added float64 + float64 on a worker thread. The original host path copied every doc's fp32
-products into fresh pageable memory and added them with an fp32 -> fp64 promotion (a fresh float64 temporary): ~60 s
-per 32k doc of Qwen3.5-2B -> 27B (158 GB of sums) with the GPU idle. The stats file is unchanged: :meth:`gather`
-assembles the whole tensors.
+Layout (:class:`MomentPlan`, :func:`plan_for`; placement only, the float64 sums agree to float tolerance): sums that
+fit one GPU (:func:`moments_device`'s 0.8 rule) stay whole there, as always (under tensor parallelism: on every rank's
+own GPU). Sums that do not fit live on the host; under tensor parallelism their product matrices (``G``, ``C``,
+``yy_block``) are cut into column / target-layer pieces, each rank holding 1/world of them on its host
+(``SpeedConfig.moments_shard``). Putting pieces on GPUs instead (each rank's own, or the visible GPUs at TP 1) is
+opt-in (``SpeedConfig.moments_gpu_shard``; not GPU-validated). Host pieces take the staged path
+(:class:`MomentAccumulator`): the products of up to ``SpeedConfig.moments_batch_docs`` docs are summed in float64 on
+the GPU block by block, copied into a reused page-locked buffer and added float64 + float64 on a worker thread. The
+original host path copied every doc's fp32 products into fresh pageable memory and added them with an fp32 -> fp64
+promotion (a fresh float64 temporary): ~60 s per 32k doc of Qwen3.5-2B -> 27B (158 GB of sums) with the GPU idle.
+The stats file is unchanged: :meth:`MomentAccumulator.gather` assembles the whole tensors.
+
+Exactness vs the original path. The staged path at one doc per add is BITWISE the original only while every fp32
+product block it computes is bitwise the same columns of the original whole product: true on the CPU and, on H200, for
+blocks of >= 1024 columns (:func:`product_columns`). It is float-tolerance (not bitwise) when a matrix is split into
+pieces at a 64-column (:data:`ALIGN`) boundary (sharded plans), when a block or a piece's tail is narrower than 1024
+columns (``STAGE_BYTES`` blocks of features d > 128k are < 1024 columns), and with several docs per add (the float64
+additions are reassociated).
 """
 
 from __future__ import annotations
@@ -146,8 +155,6 @@ def product_columns(device: torch.device, need_bytes: int, peak_bytes: int, max_
 
 # ------------------------------------------------------------------------------------------------- layout
 STAGE_BYTES = 1 << 30       # one float64 block of host-resident sums: summed on the GPU, staged and added per transfer
-SHARD_SHARE = 0.75          # share of a GPU's free memory (models resident) sharded sums may take ...
-SHARD_RESERVE = 4 << 30     # ... minus this (product blocks, the doc's features, the capture's own growth)
 BATCH_SHARE = 0.25          # share of the work GPU's free memory the buffered docs' features may take
 MAX_BATCH_DOCS = 16         # docs per add into host-resident sums (``SpeedConfig.moments_batch_docs`` "auto" cap)
 ALIGN = 64                  # piece / block boundaries in columns are multiples of this (16-byte aligned bf16 operands)
@@ -291,33 +298,63 @@ def tp_bins(need: int, gpu_cap: int, world: int) -> list[Bin]:
     return out
 
 
-def plan_for(speed: SpeedConfig, groups: tuple[FeatureGroup, ...], route: Routing, tgt: CacheSpec, *,
-             target_cov: bool) -> MomentPlan:
-    """The layout of a capture pass's sums (``SpeedConfig.moments_shard`` / ``moments_device``):
+def gpu_shard_cap(device: torch.device | str, reserve: int) -> int:
+    """float64 bytes of sharded sums ``device`` may hold (``SpeedConfig.moments_gpu_shard``): its free memory (models
+    resident), less the :data:`BATCH_SHARE` the buffered docs may take and ``reserve`` (:func:`capture_reserve`: the
+    capture's own peak)."""
+    return int((1 - BATCH_SHARE) * free_bytes(torch.device(device))) - int(reserve)
 
-    * tensor parallel (``moments_shard`` not off; collective): every rank an equal share, on its own GPU while
-      :data:`SHARD_SHARE` of its free memory (minus :data:`SHARD_RESERVE`, the minimum over ranks) holds it (never when
-      ``moments_device`` names the host), the rest on its host; no rank holds the whole sums;
-    * one process, ``moments_device`` "auto" and the sums not fitting one GPU (:func:`moments_device` -> host), shard
-      not off: the visible GPUs, most free memory first, each up to the same share, then the host;
-    * otherwise the original layout on :func:`moments_device` (TP with ``moments_shard = false``: on every rank).
-    Placement only: the float64 sums agree with the original layout to float tolerance."""
+
+def capture_reserve(adapters: Sequence[Any], tokens: int, stride: int, groups: tuple[FeatureGroup, ...],
+                    route: Routing, tgt: CacheSpec) -> int:
+    """GPU bytes a capture pass needs beside GPU-resident sums, per GPU (sizing for ``moments_gpu_shard``; counted on
+    every GPU, so conservative): one unchunked prefill of the longest doc (``tokens``) of each model (KV cache, its
+    slots at ``stride`` and the larger forward's activations, as :func:`kvt.stats.capture.capture_chunk` counts them),
+    that doc's bf16 features (the gathered whole slots), two :data:`PRODUCT_BLOCK_BYTES` product blocks and the
+    :data:`STAGE_BYTES` float64 block. The buffered docs of a staged add are bounded by :data:`BATCH_SHARE` instead
+    (:func:`gpu_shard_cap`)."""
+    costs = [a.capture_bytes() for a in adapters]
+    rows = -(-int(tokens) // int(stride))
+    prefill = sum(kv * (tokens + rows) for kv, _ in costs) + max((act for _, act in costs), default=0) * tokens
+    return prefill + feature_bytes(groups, route, tgt) * rows + 2 * PRODUCT_BLOCK_BYTES + STAGE_BYTES
+
+
+def feature_bytes(groups: tuple[FeatureGroup, ...], route: Routing, tgt: CacheSpec) -> int:
+    """bf16 bytes of one sample's features (every group's x and every fed target slot's y)."""
+    fed = feeds(route, groups)
+    return 2 * (sum(g.n_features for g in groups)
+                + sum(len(tgt.slot(s).layers) * tgt.slot(s).width for g in groups for s in fed[g.name]))
+
+
+def plan_for(speed: SpeedConfig, groups: tuple[FeatureGroup, ...], route: Routing, tgt: CacheSpec, *,
+             target_cov: bool, reserve: int = 0) -> MomentPlan:
+    """The layout of a capture pass's sums (collective under tensor parallelism):
+
+    * :func:`moments_device` (the original choice: the 0.8 rule, or ``SpeedConfig.moments_device``) is a GPU: every
+      matrix whole there (tensor parallel: on every rank's own GPU), as always;
+    * it is the host, tensor parallel and ``moments_shard`` not off: every rank an equal share of the pieces, on its
+      host (with the opt-in ``moments_gpu_shard`` and ``moments_device`` "auto": on its own GPU first, up to
+      :func:`gpu_shard_cap` with ``reserve`` = :func:`capture_reserve`, agreed over the ranks); no rank holds the
+      whole sums;
+    * it is the host at TP 1 with ``moments_gpu_shard`` and ``moments_device`` "auto": the visible GPUs (most free
+      memory first, each up to :func:`gpu_shard_cap`), then the host;
+    * otherwise every matrix whole on the host (tensor parallel with ``moments_shard = false``: on every rank).
+    Placement only: the float64 sums agree with the original layout to float tolerance (module doc)."""
     from kvt.dist import tp
 
     need = accumulator_bytes(groups, route, tgt, target_cov=target_cov)
-    shard = speed.moments_shard
-    if tp.active and shard is not False:
+    dev = moments_device(speed, need)
+    if dev.type != "cpu":
+        return single_plan(groups, route, tgt, target_cov=target_cov, device=dev)
+    gpu = bool(speed.moments_gpu_shard) and speed.moments_device == "auto" and torch.cuda.is_available()
+    if tp.active and speed.moments_shard is not False:
         own = tp.device()
-        gpu = own.type == "cuda" and (speed.moments_device == "auto"
-                                      or torch.device(str(speed.moments_device)).type == "cuda")
-        cap = int(SHARD_SHARE * free_bytes(own)) - SHARD_RESERVE if gpu else 0
+        cap = gpu_shard_cap(own, reserve) if gpu and own.type == "cuda" else 0
         return plan_moments(groups, route, tgt, target_cov=target_cov,
                             bins=tp_bins(need, tp.agree_min(max(0, cap)), tp.world), world=tp.world)
-    dev = moments_device(speed, need)
-    if (dev.type == "cpu" and shard is not False and speed.moments_device == "auto" and not tp.active
-            and torch.cuda.is_available()):
-        caps = sorted(((int(SHARD_SHARE * free_bytes(f"cuda:{i}")) - SHARD_RESERVE, i)
-                       for i in range(torch.cuda.device_count())), reverse=True)
+    if gpu and not tp.active:
+        caps = sorted(((gpu_shard_cap(f"cuda:{i}", reserve), i) for i in range(torch.cuda.device_count())),
+                      reverse=True)
         bins: list[Bin] = [(0, f"cuda:{i}", c) for c, i in caps if c > 0]
         if bins:
             return plan_moments(groups, route, tgt, target_cov=target_cov, bins=[*bins, (0, "cpu", None)])
@@ -337,6 +374,11 @@ def _add_staged(dst: Tensor, src: Tensor, ready: Any) -> None:
     dst.add_(src)
 
 
+def _copy_staged(dst: Tensor, src: Tensor, ready: Any) -> None:
+    ready.synchronize()
+    dst.copy_(src)
+
+
 class MomentAccumulator:
     """float64 group moments (module doc) laid out by ``plan`` (default: every matrix whole on ``device``, the
     original layout). ``add`` takes one doc's strided slots of both models.
@@ -346,17 +388,21 @@ class MomentAccumulator:
     * Pieces on the GPU the features live on (or another GPU, features copied there): the fp32 product of each chunk
       is added in place, as originally.
     * Pieces on the host while the features are on a GPU: the products of the buffered chunks (up to ``batch_docs``
-      docs, ``"auto"`` = sized from free GPU memory) are summed in float64 on the GPU one :data:`STAGE_BYTES` block at
-      a time, the block is copied to a reused page-locked buffer and added into the host sums on the adder thread
-      (float64 + float64, torch's intra-op threads) while the GPU sums the next block. Never an fp32 -> fp64 promotion
-      or a fresh pageable buffer on the host (module doc).
+      docs, ``"auto"`` = sized from free GPU memory and ``max_rows``, the longest doc's samples) are summed in float64
+      on the GPU one :data:`STAGE_BYTES` block at a time, the block is copied to a reused page-locked buffer and added
+      into the host sums on the adder thread (float64 + float64, torch's intra-op threads) while the GPU sums the next
+      block. Never an fp32 -> fp64 promotion or a fresh pageable buffer on the host. Bitwise the original path at one
+      doc per add only within the limits of the module doc.
+    * Under tensor parallelism with ``batch_docs`` != 1 (or a sharded plan) the docs per add are agreed over the ranks
+      at the first doc (collective): every rank must add the same docs and :meth:`flush` at the same docs, so
+      replicated sums stay rank-identical.
     * A sharded tensor-parallel plan: each rank accumulates only its pieces (every rank has every doc's whole
       features); :meth:`gather` assembles the whole tensors (collective), :meth:`load_state` takes whole ones.
     """
 
     def __init__(self, groups: tuple[FeatureGroup, ...], route: Routing, tgt: CacheSpec, *, target_cov: bool,
                  device: torch.device | str | None = None, cols: int | None = None, plan: MomentPlan | None = None,
-                 batch_docs: int | str = 1) -> None:
+                 batch_docs: int | str = 1, max_rows: int | None = None) -> None:
         from kvt.dist import tp
 
         self.groups = tuple(groups)
@@ -382,6 +428,7 @@ class MomentAccumulator:
         self.device = torch.device(device)          # the vector sums' device (whole layout: the sums')
         self.cols = cols
         self.batch_docs = batch_docs
+        self.max_rows = max_rows                    # the longest doc's samples (``batch_docs`` "auto" sizing)
         self._stage_all = False                     # tests: stage host pieces even when the features are on the host
         f64 = {"dtype": torch.float64, "device": self.device}
         self.n = {g.name: 0 for g in self.groups}
@@ -412,7 +459,9 @@ class MomentAccumulator:
         self._k: int | None = None                  # resolved batch_docs
         self._buf: Tensor | None = None             # float64 block on the work GPU
         self._stage: list[Tensor] = []              # page-locked host blocks
+        self._stage_pinned = False
         self._busy: list[Future[None] | None] = [None, None]
+        self._spent = False                         # parts freed by a releasing gather
 
     @property
     def batched(self) -> int:
@@ -441,24 +490,28 @@ class MomentAccumulator:
         return self._dev(p).type == "cpu" and (work.type == "cuda" or self._stage_all)
 
     def _resolve_batch(self, work: torch.device, rows: int) -> int:
-        """Docs per staged add (``batch_docs``): 1 unless some of this rank's pieces are staged; ``"auto"`` = as many
-        docs of ``rows`` samples as :data:`BATCH_SHARE` of the work GPU's free memory holds, at most
-        :data:`MAX_BATCH_DOCS` (the minimum over the ranks of a sharded plan: collective)."""
-        if not any(self._staged(p, work) for p in self.parts):
+        """Docs per staged add (``batch_docs``): 1 unless some pieces are staged (on any rank); ``"auto"`` = as many
+        docs of the longest doc's samples (``max_rows``, else ``rows``) as :data:`BATCH_SHARE` of the work GPU's free
+        memory holds, at most :data:`MAX_BATCH_DOCS`. Agreed over the ranks (collective) under a sharded plan and under
+        tensor parallelism with ``batch_docs`` != 1: any rank's staged pieces, the minimum K."""
+        from kvt.dist import tp
+
+        agree = self.plan.world > 1 or (tp.active and self.batch_docs != 1)
+        staged = any(self._staged(p, work) for p in self.parts)
+        if agree:
+            staged = tp.agree_min(-int(staged)) < 0             # a max: some rank has staged pieces
+        rows = max(int(rows), int(self.max_rows or 0))
+        if not staged:
             k = 1
         elif self.batch_docs == "auto":
             if work.type != "cuda":
                 k = 1
             else:
-                per_doc = 2 * rows * (sum(g.n_features for g in self.groups)
-                                      + sum(len(self.tgt.slot(s).layers) * self.tgt.slot(s).width
-                                            for g in self.groups for s in self.fed[g.name]))
+                per_doc = rows * feature_bytes(self.groups, self.route, self.tgt)
                 k = max(1, min(MAX_BATCH_DOCS, int(BATCH_SHARE * free_bytes(work)) // max(1, per_doc)))
         else:
             k = max(1, int(self.batch_docs))
-        if self.plan.world > 1:
-            from kvt.dist import tp
-
+        if agree:
             k = tp.agree_min(k)
         return k
 
@@ -468,6 +521,8 @@ class MomentAccumulator:
         tensor-core GEMM added into the float64 sums (module doc); staged host pieces add once per ``batch_docs``
         docs (:meth:`flush`). Non-finite features (or squares beyond float32) raise from one check of the accumulated
         diagonals after the doc (staged: after its batch's add; the sums are then unusable; the run stops)."""
+        if self._spent:
+            raise RuntimeError("MomentAccumulator: add after a releasing gather")
         rows = n_rows(src)
         if n_rows(tgt) != rows:
             raise ValueError(f"source has {rows} samples, receiver {n_rows(tgt)}")
@@ -570,8 +625,7 @@ class MomentAccumulator:
         elems = STAGE_BYTES // 8
         if self._buf is None or self._buf.device != work:
             self._buf = torch.empty(elems, dtype=torch.float64, device=work)
-            self._stage = [torch.empty(elems, dtype=torch.float64, pin_memory=work.type == "cuda")
-                           for _ in range(2)]
+        self._stage_bufs(work, elems)
         k = 0
         for p, part in staged:
             n, unit, align = _units(p.kind, p.shape)
@@ -601,10 +655,38 @@ class MomentAccumulator:
         self._join()
 
     def _join(self) -> None:
+        """Wait for every staged add / copy in flight; the first failure raises once all have finished."""
+        err: BaseException | None = None
         for i, f in enumerate(self._busy):
             if f is not None:
                 self._busy[i] = None
-                f.result()
+                try:
+                    f.result()
+                except BaseException as e:  # noqa: BLE001 - re-raised below
+                    err = err or e
+        if err is not None:
+            raise err
+
+    def _stage_bufs(self, work: torch.device, elems: int) -> list[Tensor]:
+        """The two reused host staging blocks (page-locked for a GPU ``work`` device), at least ``elems`` float64."""
+        pin = work.type == "cuda"
+        if len(self._stage) != 2 or self._stage[0].numel() < elems or self._stage_pinned != pin:
+            self._join()
+            self._stage = [torch.empty(elems, dtype=torch.float64, pin_memory=pin) for _ in range(2)]
+            self._stage_pinned = pin
+        return self._stage
+
+    def release(self) -> None:
+        """Free every piece and the staging buffers (after a releasing :meth:`gather`; the accumulator is spent)."""
+        self._join()
+        self.parts.clear()
+        self.G.clear()
+        for d in (self.C, self.yy_block):
+            for v in d.values():
+                v.clear()
+        self._buf = None
+        self._stage = []
+        self._spent = True
 
     def _check(self, *, products: bool) -> None:
         """Raise on non-finite sums: the target diagonals always, the source diagonals (this rank's G pieces) after
@@ -650,10 +732,13 @@ class MomentAccumulator:
         return None
 
     def gather(self, device: torch.device | str, *, main_only: bool = False,
-               into: Mapping[str, Tensor] | None = None) -> dict[str, Tensor] | None:
+               into: Mapping[str, Tensor] | None = None, release: bool = False) -> dict[str, Tensor] | None:
         """The whole stats-file tensors as new float64 copies on ``device`` (written into ``into``'s buffers when
         given): on every rank, or (``main_only``) on rank 0 only (None elsewhere). Collective under a sharded
-        multi-rank plan (each piece broadcast from its owner in :data:`COMM_BYTES` blocks)."""
+        multi-rank plan: every rank's piece is broadcast from its owner, or (``main_only``) sent to rank 0 alone, in
+        :data:`COMM_BYTES` blocks (rank 0 lands GPU-received blocks through the page-locked staging buffers on the
+        adder thread). ``release``: each piece is freed once it is copied / sent, then the staging buffers (peak host
+        memory = the whole tensors plus one piece, not plus every piece); the accumulator is spent."""
         from kvt.dist import tp
 
         self.flush()
@@ -662,6 +747,7 @@ class MomentAccumulator:
         recv = not (multi and main_only) or tp.is_main
         comm = (tp.device() if tp.backend == "nccl" else torch.device("cpu")) if multi else None
         out: dict[str, Tensor] = {}
+        k = 0
         for name, shape in self.names().items():
             buf = None
             if recv:
@@ -678,20 +764,64 @@ class MomentAccumulator:
                 view = None if buf is None else buf[p.index()]
                 if not multi:
                     view.copy_(self.parts[p])   # type: ignore[union-attr]
-                    continue
-                n, unit, _align = _units(p.kind, p.shape)
-                step = max(1, COMM_BYTES // unit)
-                for c in range(0, n, step):
-                    e = min(n, c + step)
-                    cut = (slice(c, e),) if p.kind == "yy_block" else (slice(None), slice(c, e))
-                    shp = tuple(e - c if i == (0 if p.kind == "yy_block" else 1) else v for i, v in enumerate(p.shape))
-                    blk = torch.empty(shp, dtype=torch.float64, device=comm)
-                    if p.rank == tp.rank:
-                        blk.copy_(self.parts[p][cut])
-                    tp.broadcast(blk, src=p.rank)
-                    if view is not None:
-                        view[cut].copy_(blk)
+                else:
+                    k = self._gather_piece(p, view, comm, main_only, k)   # type: ignore[arg-type]
+                if release and p in self.parts:
+                    del self.parts[p]           # copied / sent (a landing on rank 0 reads its staging buffer only)
+        self._join()
+        if release:
+            self.release()
         return out if recv else None
+
+    def _gather_piece(self, p: Piece, view: Tensor | None, comm: torch.device, main_only: bool, k: int) -> int:
+        """One piece of a multi-rank plan into ``view`` (None: this rank keeps nothing), block by block: broadcast
+        from its owner, or (``main_only``) sent to rank 0. Returns the staging buffer to use next."""
+        import torch.distributed as dist
+
+        from kvt.dist import tp
+
+        n, unit, _align = _units(p.kind, p.shape)
+        step = max(1, COMM_BYTES // unit)
+        dim = 0 if p.kind == "yy_block" else 1
+        for c in range(0, n, step):
+            e = min(n, c + step)
+            cut = (slice(c, e),) if p.kind == "yy_block" else (slice(None), slice(c, e))
+            shp = tuple(e - c if i == dim else v for i, v in enumerate(p.shape))
+            if not main_only:
+                blk = torch.empty(shp, dtype=torch.float64, device=comm)
+                if p.rank == tp.rank:
+                    blk.copy_(self.parts[p][cut])
+                tp.broadcast(blk, src=p.rank)
+                if view is not None:
+                    view[cut].copy_(blk)
+                continue
+            if p.rank == 0:                     # rank 0's own piece: no communication
+                if view is not None:
+                    view[cut].copy_(self.parts[p][cut])
+                continue
+            if tp.rank == p.rank:
+                dist.send(self.parts[p][cut].to(comm).contiguous(), dst=0)
+            elif view is not None:              # rank 0
+                blk = torch.empty(shp, dtype=torch.float64, device=comm)
+                dist.recv(blk, src=p.rank)
+                if blk.is_cuda and view.device.type == "cpu":
+                    k = self._land(view[cut], blk, k)
+                else:
+                    view[cut].copy_(blk)
+        return k
+
+    def _land(self, dst: Tensor, blk: Tensor, k: int) -> int:
+        """Copy a GPU block into host ``dst``: async into page-locked staging buffer ``k``, then into ``dst`` on the
+        adder thread (while the next block is received). Returns the next buffer."""
+        stage = self._stage_bufs(blk.device, max(COMM_BYTES // 8, blk.numel()))
+        busy = self._busy[k]
+        if busy is not None:
+            busy.result()
+        st = stage[k][:blk.numel()].view(blk.shape)
+        st.copy_(blk, non_blocking=True)
+        ready = torch.cuda.current_stream(blk.device).record_event()
+        self._busy[k] = _adder().submit(_copy_staged, dst, st, ready)
+        return k ^ 1
 
     # -- checkpoint state --------------------------------------------------------------------------------------------
     def state(self) -> tuple[dict[str, Tensor], dict[str, object]]:
@@ -856,8 +986,10 @@ def load_moments(path: Path, device: str | torch.device = "cpu", *, data: bytear
 def moments_device(speed: SpeedConfig, need_bytes: int, *, headroom: float = 0.8) -> torch.device:
     """``SpeedConfig.moments_device``: an explicit device as given; ``"auto"`` = the visible GPU with the most free
     memory if ``need_bytes`` fits in ``headroom`` of it (critic #19: the moments may not fit beside both models), else
-    the host (a capture pass then shards its sums over the GPUs first, :func:`plan_for`). Placement only: float64 sums agree across devices to float tolerance. Tensor parallel: this rank's GPU
-    (when it fits on every rank's) or the host, an explicit CUDA device meaning this rank's (collective)."""
+    the host (a capture pass's layout then: :func:`plan_for`). Placement only: float64 sums agree across devices to
+    float tolerance. Tensor parallel: this rank's GPU (when it fits on every rank's) or the host, an explicit CUDA
+    device meaning this rank's (collective). The solve device of a fresh capture and of a reload: both call this with
+    the models resident and no sums on a GPU (``capture_moments`` frees sharded pieces first)."""
     from kvt.dist import tp
 
     if tp.active:     # tensor parallel: each rank's own GPU (never a shared one), or the host for every rank

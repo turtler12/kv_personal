@@ -17,9 +17,10 @@ per doc.
 Tensor parallelism (``docs/TP.md``): a head-sharded receiver's slots are gathered over the ranks into the WHOLE
 receiver's (:mod:`kvt.stats.gather`) as they are captured, so every rank sees TP 1's slots: the slot cache holds TP
 1's entries (rank 0 writes them; a hit counts only when every rank read it, since a miss is a sharded prefill every
-rank joins), every rank holds the same features of the whole caches and accumulates its share of the moment sums
-(:func:`~kvt.stats.moments.plan_for`: own GPU, then host); the whole sums are gathered onto rank 0's host for each
-checkpoint and the stats file (rank 0 alone writes them) and onto every rank when the caller solves from them.
+rank joins), every rank holds the same features of the whole caches and accumulates the moment sums
+(:func:`~kvt.stats.moments.plan_for`): whole on its own GPU when they fit (as before), else its 1/world share of them
+on its host; sharded sums are gathered onto rank 0's host for each checkpoint and the stats file (rank 0 alone writes
+them) and onto every rank when the caller solves from them.
 Capture chunk sizes are agreed (:func:`capture_chunk`). The source is replicated: beside a head-sharded receiver its
 slot-cache misses are split over the ranks (:meth:`Lookup.slots_split`: rank ``n % world`` prefills the n-th missed
 doc of a group of ``world`` docs and broadcasts its slots; bitwise the slots every rank computed before, so the moments
@@ -51,6 +52,7 @@ from kvt.stats.gather import WholeView, full_cache, gather_slots, plan_of
 from kvt.stats.moments import (
     MomentAccumulator,
     accumulator_bytes,
+    capture_reserve,
     moments_device,
     plan_for,
     product_bytes,
@@ -424,10 +426,12 @@ def capture_moments(src: ModelAdapter, tgt: ModelAdapter, docs: DocSet, route: R
     save raises). Consecutive equal-length docs share one forward, up to :func:`docs_per_forward`. A head-sharded
     ``tgt``: the moments of the whole receiver on every rank; rank 0 saves and writes (module doc).
 
-    The sums' layout is :func:`~kvt.stats.moments.plan_for` (``SpeedConfig.moments_shard``): sharded, each rank (or
-    GPU) accumulates its pieces and the whole tensors are gathered for checkpoints (rank 0's host) and at the end:
-    ``keep`` = on every rank (onto :func:`moments_device`, for the caller's solves), else rank 0's host copy only (the
-    durable write; the other ranks return None, as does every rank's ``keep=False`` of a sharded layout but rank 0)."""
+    The sums' layout is :func:`~kvt.stats.moments.plan_for` (``SpeedConfig.moments_shard`` /
+    ``moments_gpu_shard``): sharded, each rank (or GPU) accumulates its pieces and the whole tensors are gathered for
+    checkpoints (sent to rank 0's host) and at the end onto the host, each piece freed once gathered (rank 0: into
+    the checkpoint buffers): ``keep`` = on every rank, then moved to :func:`moments_device` chosen with no sums left
+    on a GPU (the choice a reload of the stats file makes), else rank 0's host copy only (the durable write; the
+    other ranks return None)."""
     every = int(speed.moments_checkpoint_docs)
     if every < 1:
         raise ValueError("moments_checkpoint_docs must be >= 1")
@@ -435,13 +439,16 @@ def capture_moments(src: ModelAdapter, tgt: ModelAdapter, docs: DocSet, route: R
     per_forward = docs_per_forward(speed)
     tgt_cache = full_cache(tgt)
     need = accumulator_bytes(groups, route, tgt_cache, target_cov=target_cov)
-    plan = plan_for(speed, groups, route, tgt_cache, target_cov=target_cov)
+    longest = max((len(d.ids) for d in train), default=0)
+    reserve = (capture_reserve((src, tgt), longest, stride, groups, route, tgt_cache)
+               if speed.moments_gpu_shard else 0)
+    plan = plan_for(speed, groups, route, tgt_cache, target_cov=target_cov, reserve=reserve)
     cols = None
     if plan.whole:
         dev = torch.device(plan.pieces[0].device)
         cols = product_columns(dev, need, product_bytes(groups, route, tgt_cache), max(g.n_features for g in groups))
     acc = MomentAccumulator(groups, route, tgt_cache, target_cov=target_cov, plan=plan, cols=cols,
-                            batch_docs=speed.moments_batch_docs)
+                            batch_docs=speed.moments_batch_docs, max_rows=-(-longest // stride))
     log(f"stage-1 capture: moment sums {plan.describe()}")
     if cols is not None:
         log(f"stage-1 capture: moment products in blocks of {cols} columns (the whole ones do not fit beside the sums)")
@@ -492,6 +499,8 @@ def capture_moments(src: ModelAdapter, tgt: ModelAdapter, docs: DocSet, route: R
             if j // 10 > i // 10 or j == len(train):      # about every 10 docs
                 log(f"stage-1 capture {j}/{len(train)} docs, {time.time() - t0:.0f}s (slot cache hits: source "
                     f"{looks[0].hits}, receiver {looks[1].hits})")
+            if j % every == 0 and j < len(train):
+                acc.flush()           # every rank: K-doc adds cut at the same docs (replicated sums stay identical)
             if j % every == 0 and j < len(train) and (tp.is_main or not acc.whole):
                 if pending is not None:
                     pending.result()                       # the snapshot buffers are free again
@@ -512,21 +521,24 @@ def capture_moments(src: ModelAdapter, tgt: ModelAdapter, docs: DocSet, route: R
         if save is not None and tp.is_main:
             write_behind(save, with_tensors(m, _snapshot(acc.state()[0], snap)))
         return m
-    if keep:                                                 # whole tensors on every rank, for the caller's solves
-        dev = moments_device(speed, need)
-        tensors = acc.gather(dev)
-        assert tensors is not None
-        m = acc.moments(tensors, docs_sha=docs.sha, stride=stride, n_docs=len(train))
-        if save is not None and tp.is_main:   # fresh host tensors nobody mutates: written as they are
-            write_behind(save, m if dev.type == "cpu" else with_tensors(m, _snapshot(tensors, snap)))
-        return m
-    tensors = acc.gather("cpu", main_only=True, into=snap)  # rank 0's host copy only (the durable write)
-    if tensors is None:
+    # sharded: the whole tensors onto the host (rank 0: into the checkpoint buffers; every rank with ``keep``), each
+    # piece freed once copied / sent; then the GPU pieces are gone, so the solve device is chosen as a reload chooses
+    host = acc.gather("cpu", main_only=not keep, into=snap if tp.is_main else None, release=True)
+    snap = None
+    if host is None:
         return None
-    m = acc.moments(tensors, docs_sha=docs.sha, stride=stride, n_docs=len(train))
-    if save is not None:
+    m = acc.moments(host, docs_sha=docs.sha, stride=stride, n_docs=len(train))
+    if save is not None and tp.is_main:      # fresh host tensors nobody mutates: written as they are
         write_behind(save, m)
-    return m
+    if not keep:
+        return m
+    free_device_memory()
+    dev = moments_device(speed, need)        # as kvt.fit.moments' reload: models resident, no sums on a GPU
+    if dev.type == "cpu":
+        return m
+    tensors = {k: v.to(dev) for k, v in host.items()}
+    del host
+    return acc.moments(tensors, docs_sha=docs.sha, stride=stride, n_docs=len(train))
 
 
 def _host_state(acc: MomentAccumulator, into: dict[str, Tensor] | None) -> dict[str, Tensor] | None:
