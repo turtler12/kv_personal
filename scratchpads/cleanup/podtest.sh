@@ -8,8 +8,8 @@
 # linked into each agent's KVT_HOT). After a pod restart run pod_bootstrap.sh first.
 set -euo pipefail
 ID=$1; shift
-# KVT_TEST_POD / KVT_TEST_PORT pick another pod (e.g. the B300 pod root@91.199.227.82 -p 45840).
-POD="${KVT_TEST_POD:-root@212.247.220.135}"; PORT="${KVT_TEST_PORT:-13576}"; KEY=~/.ssh/id_ed25519
+# KVT_TEST_POD / KVT_TEST_PORT pick another pod (default: the 2x B300 pod; the 4x H200 ladder pod was stopped 2026-10-22).
+POD="${KVT_TEST_POD:-root@91.199.227.82}"; PORT="${KVT_TEST_PORT:-45840}"; KEY=~/.ssh/id_ed25519
 SRC=/home/xiaoqingsun004/kv_cache
 DST=/root/kvc-test/$ID
 # The lead VM -> pod link is slow and lossy (~30-250 KB/s per TCP connection): reuse ONE ssh connection, compress, and

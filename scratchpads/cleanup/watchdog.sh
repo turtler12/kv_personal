@@ -21,9 +21,7 @@ for RUN in $(ls -td "$PROJ"/*/subagents/workflows/wf_* 2> /dev/null | xargs -n1 
     printf '  %-22s %4d min since write%s\n' "${label:-$id}" "$age" "$st"
   done
 done
-timeout 60 ssh -o BatchMode=yes -o ConnectTimeout=15 -p 13576 -i ~/.ssh/id_ed25519 root@212.247.220.135 \
-  'cd /root/kvc && source scripts/env.sh >/dev/null && python -m kvt status configs/pipelines/ladder-qwen1.7b.toml 2>&1 | head -n 3; nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader | tr "\n" " "' \
-  2> /dev/null | sed 's/^/  ladder: /' || echo "  ladder pod: UNREACHABLE"
+# (the 4x H200 ladder pod was stopped by the user 2026-10-22 ~02:50 UTC after the ladder finished)
 timeout 40 ssh -o BatchMode=yes -o ConnectTimeout=15 -p 45840 -i ~/.ssh/id_ed25519 root@91.199.227.82 \
   'nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader | tr "\n" " "; tail -n 1 /root/weights.log 2>/dev/null; cd /root/kvc 2>/dev/null && source scripts/env.sh >/dev/null 2>&1 && for p in configs/pipelines/mistral.toml; do [ -f $KVT_HOT/_hot/ledger.sqlite ] && python -m kvt status $p 2>&1 | head -n 2; done' \
   2> /dev/null | sed 's/^/  b300: /' || echo "  b300 pod: UNREACHABLE"

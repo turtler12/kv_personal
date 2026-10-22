@@ -52,6 +52,15 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   (rebuild it from ~/kvt_ref_venv_manifest.txt only if a task needs old-code golden values).
 
 ## Current step
+- 2026-10-22 03:05 UTC (newest first; details in docs/RUN_TRACKER.md):
+  * Qwen ladder DONE (518/518, full n + deveval/math500 reasoning on); final_plots/ committed; pushed to /workspace; the user
+    STOPPED the 4x H200 ladder pod (~02:50). podtest.sh now defaults to the 2x B300 (root@91.199.227.82 -p 45840).
+  * Mistral (2x B300): knee sweep fixed (f0d2aa43, float32 Cholesky failure -> float64), nu 16 (rule; user: one nu only),
+    fit done (best KL .1229 @ 115); screen6 evals running after two multi-GPU fixes: sampler device (681c5b93) and Triton
+    paged-decode device (2ff86cee). Next: map generation evals -> plot -> final_plots/ministral-3b_mistral-128b.png.
+  * lily also has: stage-2 plan over every GPU of a split pair (a563a6a5), per-model sampling port (16999e77, Qwen35 session).
+  * Follow-ups: step logs not flushed during a long fit (empty log for 40 min); restart of a runner killed adopted batch
+    natives once (SIGTERM; use kill -9); 2-GPU pipelined stage 2 runs the GPUs in turn (~22% each; pipelining = ~2x).
 - Done: refactor-to-SPEC (CORE + 10 modules), migrate, phase-3 integration (commit 8fc26e77), round-0 perf table in docs/SPEEDUPS.md.
 - Round 1 DONE (commit ed01c278; table in docs/SPEEDUPS.md).
 - Round 2 DONE 10:00 UTC (commit 5d9973e1; table in docs/SPEEDUPS.md; suite 1239 passed 0 failed).
