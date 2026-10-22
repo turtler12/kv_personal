@@ -129,6 +129,9 @@ def _copier() -> ThreadPoolExecutor:
     return ThreadPoolExecutor(max_workers=1, thread_name_prefix="kvt-slot-copy")
 
 
+MAX_IN_FLIGHT = 2           # docs whose slot-cache writes may be queued at once (their GPU slots stay held)
+
+
 def _host(slots: Slots) -> tuple[Future[tuple[dict[str, Tensor], list[Any]]], int]:
     """(future of the host copies ``<slot>.<layer>`` -> [rows, width] of one doc's slots [1, rows, width] and the CUDA
     events that mark them done, their bytes). The copies run on a side stream of each GPU after the work queued so
@@ -251,9 +254,14 @@ class Lookup:
         """Hand one doc's host pieces (:func:`_host`) to the background writer, first waiting for earlier slot writes
         while those in flight would hold more than ``HOST_SHARE`` of the host's free memory."""
         nbytes = sum(n for _f, n in host)
+        for f, _n in host:   # the doc's GPU slots stay referenced until their host copies ran: wait for them, so the
+            f.result()       # next doc never prefills beside them (stride-1 held-out slots of 2B -> 9B: ~20 GiB per doc)
         for p in [p for p, (f, _n) in _IN_FLIGHT.items() if f.done()]:
             del _IN_FLIGHT[p]
-        while _IN_FLIGHT and (sum(n for _f, n in _IN_FLIGHT.values()) + nbytes
+        # also at most MAX_IN_FLIGHT docs queued: a doc's GPU slots stay referenced until its host copy runs on the
+        # writer thread, so a writer behind a busy disk held ~1.5 GB of GPU slots per queued doc (Qwen3.5 2B -> 9B
+        # held-out pass OOM on an 80 GB H100, 2026-10-22)
+        while _IN_FLIGHT and (len(_IN_FLIGHT) >= MAX_IN_FLIGHT or sum(n for _f, n in _IN_FLIGHT.values()) + nbytes
                               > HOST_SHARE * free_bytes(torch.device("cpu"))):
             _IN_FLIGHT.pop(next(iter(_IN_FLIGHT)))[0].result()
         _IN_FLIGHT[path] = (_slot_writer().submit(_write, self.cache, path, [f for f, _n in host]), nbytes)
