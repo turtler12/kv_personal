@@ -485,9 +485,11 @@ def prepare_task_choice_split(tokenizer: Any, *, config: Stage2Config) -> Policy
 
     pool_documents: dict[str, dict[str, list[PolicyDocument]]] = {}
     counts: dict[str, dict[str, int]] = {}
+    oversize_skipped: dict[str, dict[str, list[str]]] = {}
     for pool in config.task_pools:
         choices = _choice_token_ids(tokenizer, TASK_CHOICE_COUNTS[pool])
         counts[pool] = {}
+        oversize_skipped[pool] = {}
         pool_documents[pool] = {}
         for source_split, output_split, limit in (
             ("val", "heldout", config.heldout_documents),
@@ -495,9 +497,17 @@ def prepare_task_choice_split(tokenizer: Any, *, config: Stage2Config) -> Policy
         ):
             items = task_items(pool, source_split)
             counts[pool][output_split] = len(items)
-            pool_documents[pool][output_split] = [
+            documents = [
                 _task_choice_document(tokenizer, item, pool=pool, choice_token_ids=choices)
                 for item in items
+            ]
+            oversize_skipped[pool][output_split] = [
+                str(document.item_id)
+                for document in documents
+                if len(document.token_ids) > config.context_length
+            ]
+            pool_documents[pool][output_split] = [
+                document for document in documents if len(document.token_ids) <= config.context_length
             ]
 
     by_split: dict[str, list[PolicyDocument]] = {}
@@ -522,9 +532,6 @@ def prepare_task_choice_split(tokenizer: Any, *, config: Stage2Config) -> Policy
             )
         by_split[name] = [replace(document, row_index=index) for index, document in enumerate(by_split[name])]
     documents = (*by_split["heldout"], *by_split["train"])
-    over = [doc.item_id for doc in documents if len(doc.token_ids) > config.context_length]
-    if over:
-        raise ValueError(f"task-choice prompts exceed context_length={config.context_length}: {over[:10]}")
     over_tail = [doc.item_id for doc in documents if doc.continuation_tokens > config.continuation_cap]
     if over_tail:
         raise ValueError(
@@ -535,6 +542,7 @@ def prepare_task_choice_split(tokenizer: Any, *, config: Stage2Config) -> Policy
         "task_pools": list(config.task_pools),
         "task_sha256": {pool: task_digest(pool) for pool in config.task_pools},
         "pool_counts": counts,
+        "oversize_skipped": oversize_skipped,
         "row_order": "pool order, seeded taskdata order; heldout from val then training from train",
         "handoff": "source maps only the document span; receiver replays native query/options",
         "kl_rows": "answer-cue rows, restricted and renormalized over valid letter tokens",

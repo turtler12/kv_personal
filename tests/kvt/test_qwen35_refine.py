@@ -793,6 +793,49 @@ def test_prepare_task_choice_split_interleaves_initial_pools(monkeypatch) -> Non
     assert split.provenance["handoff"].startswith("source maps only the document")
 
 
+def test_prepare_task_choice_split_skips_oversize_items_without_truncation(monkeypatch) -> None:
+    from kvt.qwen35_refine import OBJECTIVE_CHOICE_KL, prepare_task_choice_split
+
+    class Tok:
+        def encode(self, text, add_special_tokens=False):
+            del add_special_tokens
+            if text in (" A", " B", " C", " D"):
+                return [{" A": 30, " B": 31, " C": 32, " D": 33}[text]]
+            return [1]
+
+    def items(pool, split):
+        return [
+            SimpleNamespace(id=f"{pool}-{split}-{i}", context="doc", question="question", answer="A")
+            for i in range(3)
+        ]
+
+    def build_ids(tok, item, thinking):
+        del tok, thinking
+        if item.id.startswith("quality-") and item.id.endswith("-0"):
+            return ([10] * 9 + [20, 21], 9)
+        return ([10, 11, 20, 21], 2)
+
+    monkeypatch.setattr("kvt.taskdata.task_items", items)
+    monkeypatch.setattr("kvt.taskdata.task_digest", lambda pool: f"digest-{pool}")
+    monkeypatch.setattr("kvt.reason.build_ids", build_ids)
+    config = _cfg(
+        data_mode="task_choice",
+        objective=OBJECTIVE_CHOICE_KL,
+        heldout_documents=4,
+        train_documents=4,
+        context_length=8,
+    )
+    split = prepare_task_choice_split(Tok(), config=config)
+    assert all(len(document.token_ids) <= 8 for document in (*split.heldout, *split.train))
+    assert split.provenance["oversize_skipped"] == {
+        "quality": {
+            "heldout": ["quality-val-0"],
+            "train": ["quality-train-0"],
+        },
+        "contractnli": {"heldout": [], "train": []},
+    }
+
+
 def test_stage2_config_rejects_mismatched_objective_and_weight_combinations() -> None:
     with pytest.raises(ValueError, match="must be exactly 0.0"):
         _cfg(objective=OBJECTIVE_KL_ONLY, state_loss_weight=0.1)
