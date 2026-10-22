@@ -5,6 +5,7 @@ from types import SimpleNamespace
 import pytest
 import torch
 
+import kvt.qwen35_map as qwen35_map
 from kvt.qwen35_map import (
     ATTENTION,
     LINEAR,
@@ -288,6 +289,19 @@ def test_map_state_maps_all_slot_families() -> None:
     torch.testing.assert_close(mapped.layers[1].recurrent_states[0], expected_recurrent)
     assert mapped.layers[1].conv_states[0].shape == (1, 14, 2)
     assert mapped.layers[1].recurrent_states[0].shape == (1, 3, 2, 2)
+
+
+def test_map_state_chunked_attention_matches_unchunked(monkeypatch) -> None:
+    artifact = _artifact()
+    source = _source_cache()
+
+    monkeypatch.setattr(qwen35_map, "_ATTENTION_SEQUENCE_CHUNK", 100)
+    expected = map_state(artifact, source)
+    monkeypatch.setattr(qwen35_map, "_ATTENTION_SEQUENCE_CHUNK", 2)
+    actual = map_state(artifact, source)
+
+    torch.testing.assert_close(actual.layers[0].keys, expected.layers[0].keys)
+    torch.testing.assert_close(actual.layers[0].values, expected.layers[0].values)
 
 
 def test_map_state_populates_duck_typed_target_cache() -> None:

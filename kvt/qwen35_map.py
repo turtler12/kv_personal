@@ -47,6 +47,7 @@ RECURRENT_COORDINATE_MODES = (
     RECURRENT_COORDINATE_QK_VALUE_GROUPED,
 )
 ATTENTION_KEY_SPACES = ("cache", "content")
+_ATTENTION_SEQUENCE_CHUNK = 4096
 
 _TYPE_ALIASES = {
     "attention": ATTENTION,
@@ -939,8 +940,6 @@ def _apply_attention(
         if factors is not None:
             output = output + (x @ factors[0]) @ factors[1]
     else:
-        x = torch.stack([tensor.permute(0, 2, 1, 3) for tensor in work], dim=2)
-        x = x.reshape(batch, sequence, band * source_heads * head_dim)
         if weight.ndim == 2:
             expected = (
                 band * source_heads * head_dim,
@@ -950,13 +949,6 @@ def _apply_attention(
                 raise ValueError(
                     f"target layer {target_index} {slot} weight is {tuple(weight.shape)}, "
                     f"expected {(band * head_dim, head_dim)} or {expected}"
-                )
-            output = (x @ weight).reshape(
-                batch, sequence, artifact.target_attention_heads, head_dim
-            )
-            if factors is not None:
-                output = output + ((x @ factors[0]) @ factors[1]).reshape(
-                    batch, sequence, artifact.target_attention_heads, head_dim
                 )
         elif weight.ndim == 3:
             expected = (
@@ -969,10 +961,28 @@ def _apply_attention(
                     f"target layer {target_index} {slot} weight is {tuple(weight.shape)}, "
                     f"expected {expected}"
                 )
-            output = torch.einsum("bsi,hid->bshd", x, weight)
         else:
             raise ValueError(f"target layer {target_index} {slot} weight must be rank 2 or 3")
-        output = output.permute(0, 2, 1, 3).contiguous()
+
+        chunks = []
+        for start in range(0, sequence, _ATTENTION_SEQUENCE_CHUNK):
+            stop = min(sequence, start + _ATTENTION_SEQUENCE_CHUNK)
+            x = torch.stack(
+                [tensor[:, :, start:stop, :].permute(0, 2, 1, 3) for tensor in work], dim=2
+            )
+            x = x.reshape(batch, stop - start, band * source_heads * head_dim)
+            if weight.ndim == 2:
+                projected = (x @ weight).reshape(
+                    batch, stop - start, artifact.target_attention_heads, head_dim
+                )
+                if factors is not None:
+                    projected = projected + ((x @ factors[0]) @ factors[1]).reshape(
+                        batch, stop - start, artifact.target_attention_heads, head_dim
+                    )
+            else:
+                projected = torch.einsum("bsi,hid->bshd", x, weight)
+            chunks.append(projected.permute(0, 2, 1, 3).contiguous())
+        output = torch.cat(chunks, dim=2)
     if content_keys:
         target_rope = artifact.metadata["target_attention_rope"]
         output = rotate_attention_keys(
