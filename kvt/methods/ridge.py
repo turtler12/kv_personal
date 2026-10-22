@@ -147,20 +147,44 @@ def ridge_from_moments(m: GroupMoments, x_index: Tensor, target_slot: str, targe
     n = float(m.n)
     g = _square(m.G, idx)
     c = C[:, cols][idx]
+    at = _solve_device(dev, g.numel() + c.numel() + 2 * idx.numel())   # host sums: solve this slice on the GPU
+    g, c = g.to(at, non_blocking=True), c.to(at, non_blocking=True)
+
+    def back(t: Tensor) -> Tensor:
+        return t if t.device == dev else t.to(dev)
+
     if center:
-        sx, sy = m.xs[idx], m.ys[target_slot][cols]
+        sx, sy = m.xs[idx].to(at), m.ys[target_slot][cols].to(at)
         g = g - torch.outer(sx, sx) / n
         g = 0.5 * (g + g.transpose(0, 1))
         c = c - torch.outer(sx, sy) / n
         coef = solve_spd(g, c, lam, dtype=solve_dtype, fallbacks=fallbacks)
-        return coef.float(), (sx / n).float()[None], (sy / n).float()
+        return back(coef.float()), back((sx / n).float()[None]), back((sy / n).float())
     if intercept:
-        xs = m.xs[idx]
+        xs = m.xs[idx].to(at)
         g = torch.cat([torch.cat([g, xs[:, None]], 1), torch.cat([xs, xs.new_tensor([n])])[None]], 0)
-        c = torch.cat([c, m.ys[target_slot][cols][None]], 0)
+        c = torch.cat([c, m.ys[target_slot][cols][None].to(at)], 0)
         coef = solve_spd(g, c, lam, dtype=solve_dtype, fallbacks=fallbacks).float()
-        return coef[:-1].contiguous(), None, coef[-1].contiguous()
-    return solve_spd(g, c, lam, dtype=solve_dtype, fallbacks=fallbacks).float(), None, None
+        return back(coef[:-1].contiguous()), None, back(coef[-1].contiguous())
+    return back(solve_spd(g, c, lam, dtype=solve_dtype, fallbacks=fallbacks).float()), None, None
+
+
+SOLVE_GPU_SHARE = 0.5
+"""Largest share of a GPU's free memory one host-resident solve may take there (the slice in float64 plus the
+Cholesky factor and workspace, ~3x the slice): beyond it the solve stays on the host."""
+
+
+def _solve_device(dev: torch.device, elements: int) -> torch.device:
+    """Where one ridge solve runs: on the GPU of this process (``torch.cuda.current_device``: a tensor-parallel rank's
+    own) when the moments sit on the host and the float64 slice (``elements``) fits ``SOLVE_GPU_SHARE`` of its free
+    memory with the factor and workspace; else on ``dev``. A host Cholesky of a ~10^4-wide Gram runs on a few threads:
+    minutes per solve, where the GPU takes milliseconds (Gemma-4 nu sweep: 440 solves, > 15 min on the host). The
+    result comes back to ``dev``, so callers see what they saw before; values agree to float tolerance."""
+    if dev.type != "cpu" or not torch.cuda.is_available():
+        return dev
+    gpu = torch.device("cuda", torch.cuda.current_device())
+    free, _total = torch.cuda.mem_get_info(gpu)
+    return gpu if 3 * 8 * elements <= SOLVE_GPU_SHARE * free else dev
 
 
 def insample_sse(m: GroupMoments, x_index: Tensor, target_slot: str, target_layer_pos: int, *, W: Tensor,
