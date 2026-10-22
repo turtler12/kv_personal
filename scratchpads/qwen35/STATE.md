@@ -73,6 +73,21 @@ Known lily bug to apply here before pipeline runs: kvt/pipeline/steps.py EvalBod
   each vs sup1k_s2): sup1k_s2_nu3 (run f70a54dc9b47a00f, GPU 1, log S2RUN/s2fit_nu3.log), sup1k_s2_lr1e3 (run
   5293914b42207f58, GPU 0, log S2RUN/s2fit_lr1e3.log); then maybe adapter mlp.
 
+## Qwen3.5 2B LADDER (4x H100 103.207.149.148:13093, from 2026-10-22 04:00 UTC; pipeline configs/pipelines/qwen3.5-2b-ladder.toml)
+Same recipe every pair: sup1k_s2 (stage 1 nu = 2 blocks, h features; rank-16 KL adapter on the receiver's own
+card-sampled answers, early stop). KVT_HOT=/root/kvt-q35/LADDER, KVT_DURABLE=/workspace/kvt-q35-ladder.
+* Ops fixes: disk 500 GB full twice (stats 66+66+148 GB + slot cache + push snapshot) -> resume on /dev/shm, durable on
+  /workspace, hot 4B/9B stats deleted (durable copies kept); 27B moments_checkpoint_docs 1000; cgroup RAM 1 TB.
+  Code: b125eec5 (held-out pass held a doc's GPU slots -> OOM; also on lily d4b4fcf0), 71cf604c prefill_chunk 8192,
+  396c1fbb speed.receiver_first_share (27B: 0.12; layout ignores the 24.5 GB map on GPU 0).
+* 2B->4B map 920b596ab812b98e (best held-out KL .1073 @310); 2B->9B 0b7e44346b22e42b (.1199 @290); both fitted by hand
+  (`kvt step`) after the runner exhausted OOM attempts. Plots in final_plots/ (+ ~/kv_cache/final_plots/), JSON in
+  results/plots/.
+* screen6 n=100 src(2B) / map / rcv: 2B->4B arc .41/.42/.48, math .80/.91/.94 (map-src +.11*), zebra .34/.44/.54 (+.10*),
+  quality .57/.65/.79, lb2 .35/.33/.42, deveval .11/.22/.34 (+.11*).
+  2B->9B arc .41/.47/.56 (+.06*), math .80/.94/.96 (+.14*, gap .88), zebra .34/.47/.68 (+.13*), quality .57/.68/.83
+  (+.11*), lb2 .35/.44/.48 (+.09 n.s.), deveval .11/.32/.35 (+.21*, gap .88).
+
 ## Running (agents, all in the worktree)
 * Q35-DECODE: hybrid DecodeState (kvt/models/qwen3_5_decode.py) for answers + evals.
 * Q35-TRAIN DONE (stage 2 works: tilelang 0.1.12 for fla backward on Hopper, ~7-8 s/step est., installed in /root/kvc/.venv); was: trainer
