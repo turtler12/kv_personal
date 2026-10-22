@@ -12,7 +12,10 @@ that wedges under concurrent heavy I/O) besides the WRITERS/ claims.
 * Each file goes **local snapshot -> hash -> upload**: ``shutil.copyfile`` to a hot snapshot, sha256 of the snapshot,
   ``shutil.copyfile`` of the snapshot straight to the final durable name (a rename of a big file on geesefs is a
   copy), then the ``<file>.sha256`` sidecar LAST. A growing JSONL is re-copied whole when its size changes; its
-  snapshot is a consistent prefix (RowLog readers drop a torn last line).
+  snapshot is a consistent prefix (RowLog readers drop a torn last line). A file of at least :data:`DIRECT_MIN` bytes
+  that is not a JSONL (stats moments, maps: written once by an atomic rename) is pushed WITHOUT a snapshot: hashed in
+  place, copied, and its sidecar written only when the hot file is still the same inode / size / mtime (else the copy
+  is left torn and pushed next round), so a 158 GB stats file never needs 158 GB of snapshot room on a RAM-backed hot.
 * **Never deletes, never truncates.** A durable file is only overwritten when its sidecar equals the sha this ledger
   pushed last, or its bytes are a prefix of the new snapshot (a growing file; checked by hashing the snapshot's first
   ``size`` bytes against the durable sidecar, no durable read), or it has no sidecar (a torn push) and is not larger.
@@ -61,6 +64,7 @@ log = logging.getLogger(__name__)
 
 PROBE_TIMEOUT_S = 10
 SLOT_FILE = "SLOT.json"          # kvt.store.checkpoint.SIDECAR
+DIRECT_MIN = 1 << 30             # non-JSONL files this big are pushed without a hot snapshot (module doc)
 MOMENTS_CKPT = "moments"         # kvt.stats.capture.CKPT_NAME
 ResumeMode = Literal["all", "none", "moments", "other"]
 _PROCESS_LOCK = threading.Lock()
@@ -249,9 +253,37 @@ class _Pusher:
             self.report.skipped += 1
         self.ledger.put(rel, size, mtime_ns, sha)
 
+    def push_direct(self, rel: str) -> None:
+        """A big file written once (module doc): hash in place, copy, sidecar only if the file did not change."""
+        src = paths.hot(rel)
+        st = src.stat()
+        sha = atomic.sha256_file(src)
+        dest = paths.durable(rel)
+        ok, why = self.may_overwrite(rel, dest, src, sha)
+        if not ok:
+            log.warning("push refused for %s: %s", rel, why)
+            self.report.refused.append((rel, why))
+            return
+        if why != "same":
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, dest)
+        after = src.stat()
+        if (after.st_ino, after.st_size, after.st_mtime_ns) != (st.st_ino, st.st_size, st.st_mtime_ns):
+            log.info("push: %s changed while it was copied; pushed next round", rel)
+            return
+        if why != "same":
+            atomic.write_sidecar(dest, sha)
+            self.report.copied.append(rel)
+        else:
+            self.report.skipped += 1
+        self.ledger.put(rel, st.st_size, st.st_mtime_ns, sha)
+
     def push_file(self, rel: str) -> None:
         if not self.changed(rel):
             self.report.skipped += 1
+            return
+        if not rel.endswith(".jsonl") and paths.hot(rel).stat().st_size >= DIRECT_MIN:
+            self.push_direct(rel)
             return
         snap, size, mtime_ns, sha = self.snapshot(rel)
         try:

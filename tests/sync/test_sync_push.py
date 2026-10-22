@@ -184,3 +184,35 @@ def test_probe_failure_raises(roots: tuple[Path, Path], monkeypatch: pytest.Monk
     with pytest.raises(sync.DurableUnavailable):
         sync.push()
     assert not os.path.exists(dur / "missing")
+
+
+def test_big_file_is_pushed_without_a_snapshot(roots: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch) -> None:
+    """A non-JSONL file of at least DIRECT_MIN bytes (stats moments, maps) is hashed in place and copied: no hot
+    snapshot (a 158 GB stats file on a RAM-backed hot); its sidecar only when the hot file did not change meanwhile."""
+    hot, dur = roots
+    monkeypatch.setattr(sync, "DIRECT_MIN", 64)
+    big, small = b"x" * 100, b"y" * 10
+    put(hot, "stats/p/k/moments.safetensors", big)
+    put(hot, "stats/p/k/record.json", small)
+    snaps: list[str] = []
+    real = sync._Pusher.snapshot
+    monkeypatch.setattr(sync._Pusher, "snapshot", lambda self, rel: snaps.append(rel) or real(self, rel))
+    rep = sync.push_report()
+    assert sorted(rep.copied) == ["stats/p/k/moments.safetensors", "stats/p/k/record.json"]
+    assert snaps == ["stats/p/k/record.json"]
+    assert (dur / "stats/p/k/moments.safetensors").read_bytes() == big
+    assert atomic.read_sidecar(dur / "stats/p/k/moments.safetensors") == sha(big)
+    assert sync.push() == 0
+    # replaced while it is copied: the copy stays torn (no sidecar, no ledger row) and goes again next round
+    f = put(hot, "maps/p/r/map.safetensors", b"a" * 100)
+    copy = sync.shutil.copyfile
+
+    def swap(src: str, dst: str) -> str:
+        out = copy(src, dst)
+        f.write_bytes(b"b" * 120)
+        return out
+
+    monkeypatch.setattr(sync.shutil, "copyfile", swap)
+    assert sync.push() == 0 and atomic.read_sidecar(dur / "maps/p/r/map.safetensors") is None
+    monkeypatch.setattr(sync.shutil, "copyfile", copy)
+    assert sync.push() == 1 and atomic.read_sidecar(dur / "maps/p/r/map.safetensors") == sha(b"b" * 120)

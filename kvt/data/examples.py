@@ -126,23 +126,24 @@ def _prompts(data: SelfStudyData, prompts: PromptSet, receiver: ModelSpec, tok: 
         raise ValueError(f"recipe names prompt set {data.prompts!r}, got {prompts.name!r}")
     fmt = chat.for_spec(receiver)
     special = frozenset(int(i) for i in getattr(tok, "all_special_ids", ()) or ())
-    head_special = collections.Counter(i for i in chat.encode(tok, fmt.head) if i in special)
+    head_special = {t: collections.Counter(i for i in chat.encode(tok, fmt.head_for(t)) if i in special)
+                    for t in (True, False)}
     train_rows, held_rows = split_rows(prompts, n_train=data.n_train, n_heldout=data.n_heldout)
     notes: dict[str, object] = {"prompt_set": prompts.name, "prompt_sha": prompts.sha, "prompt_cap": data.prompt_cap,
                                 "rows_heldout": len(held_rows), "rows_train": len(train_rows), "dropped_over_cap": []}
 
     def ex(r: PromptRow) -> tuple[Example, str] | None:
-        one = tuple(chat.user_ids(fmt, tok, r.context + r.instruction))
-        if collections.Counter(i for i in one if i in special) != head_special:
+        flag = prompt_row_thinking(r.thinking, receiver, None, None)
+        one = tuple(chat.user_ids(fmt, tok, r.context + r.instruction, thinking=flag))
+        if collections.Counter(i for i in one if i in special) != head_special[flag]:
             raise ValueError(f"prompt row {r.id}: its text encodes to special tokens of the {fmt.name} tokenizer")
         if len(one) > data.prompt_cap:
             _count(notes, "over_cap", r.id)
             return None
-        flag = prompt_row_thinking(r.thinking, receiver, None, None)
         gen_sha = h16([*one, *chat.tail_ids(fmt, tok, flag)])
         if data.mapped == "context+instruction":
             return Example(id=r.id, prefix=one, cont=(), thinking=flag, group=r.id), gen_sha
-        prefix = tuple(chat.user_ids(fmt, tok, r.context))
+        prefix = tuple(chat.user_ids(fmt, tok, r.context, thinking=flag))
         return Example(id=r.id, prefix=prefix, cont=tuple(chat.encode(tok, r.instruction)), thinking=flag,
                        group=r.id), gen_sha
 

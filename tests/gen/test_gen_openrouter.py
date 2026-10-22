@@ -144,7 +144,7 @@ def chat_tok(spec):  # noqa: ANN001, ANN201
 def req(spec, rid: str, content: str, *, thinking: bool = True, max_new: int = 50, seed: int = 7,  # noqa: ANN001
         strict: bool = False) -> GenRequest:
     tok, fmt = chat_tok(spec), chat.for_spec(spec)
-    ids = tuple(chat.user_ids(fmt, tok, content) + chat.tail_ids(fmt, tok, thinking))
+    ids = tuple(chat.user_ids(fmt, tok, content, thinking=thinking) + chat.tail_ids(fmt, tok, thinking))
     return GenRequest(row_id=rid, prompt_ids=ids, messages=({"role": "user", "content": content},),
                       thinking=thinking, max_new=max_new, sampling=THINK, seed=seed,
                       stop_ids=chat.stop_ids(fmt, tok), strict_prompt_ids=strict)
@@ -450,7 +450,8 @@ def test_local_answer_set_thinking_rule(qwen: TinyModel, tmp_path: Path) -> None
         one: dict[str, GenResult] = {}
         keep = one.__setitem__
         LocalGenerator.from_adapter(adapter, speed=SpeedConfig(ring_slots=1, cuda_graphs=False), loop=RULES.loop).run(
-            [GenRequest(row_id="x", prompt_ids=tuple(chat.user_ids(chat.for_spec(qwen.spec), tok, p.context + "\n\nt60"))
+            [GenRequest(row_id="x", prompt_ids=tuple(chat.user_ids(chat.for_spec(qwen.spec), tok, p.context + "\n\nt60",
+                                                                       thinking=flag))
                         + tail, messages=None, thinking=flag, max_new=12 - len(tail),
                         sampling=THINK if flag else NOTHINK, seed=item_seed(0, str(10 + i)),
                         stop_ids=frozenset(h.stop_ids))],

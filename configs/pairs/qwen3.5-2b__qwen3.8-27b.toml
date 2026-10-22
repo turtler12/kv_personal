@@ -1,0 +1,37 @@
+# Qwen3.5-2B -> Qwen3.8-27B (Gated DeltaNet hybrid; same qwen3_5 architecture, configs/models/qwen3.8-27b.toml): the
+# Qwen3.5 2B ladder's 27B rung with the Qwen3.8 receiver (configs/pipelines/qwen3.5-2b-q38.toml and
+# qwen3.5-2b-ladder-q38.toml). Tokenizers: the loaded Qwen3.8 and Qwen3.5 tokenizers have one fingerprint (#20; the
+# 7 audio / tts tokens Qwen3.8's tokenizer.json adds are in Qwen3.5's tokenizer_config.json). Stage-1 docs: generic-mix-v1 built with the Qwen3.5 tokenizer (cut
+# points = Qwen3.8 token counts too), 32768 tokens each. Shared ids: every mapped prompt / stage-2 example / answer row
+# is rendered once in the RECEIVER's chat format (qwen3_8: thinking-on turns open with the reasoning-effort xhigh
+# system message) by the receiver's tokenizer; the 2B prefills its first `split` ids (system message + user head +
+# context) as they are. The map recipe (sup1k_s2: stage-1 nu = 2 BLOCKS of (L, L, L, F), kvlingo rank-16 stage 2) is
+# the Qwen3.5 section of configs/recipes.toml, as for qwen3.5-2b__qwen3.5-27b.
+source = "qwen3.5-2b"
+receiver = "qwen3.8-27b"
+map_override = { "stage1.docs.name" = "generic-mix-v1-qwen3.5" }
+
+[backends]
+answers = "hf"
+natives = { "qwen3.5-2b" = "hf", "qwen3.8-27b" = "hf" }
+
+# Speed only (never keyed). Carried from qwen3.5-2b__qwen3.5-27b (4x H100 2026-10-22):
+# * prefill_chunk 8192: the held-out stage-1 pass OOMed with one 32k capture piece;
+# * moments_checkpoint_docs 1000: the stage-1 moments are 158 GB per checkpoint slot and an A/B save needs old slot +
+#   tmp + the other slot: no mid-pass checkpoints (a crash restarts the docs from the last good slot).
+# tensor_parallel 2 (4x H200 141 GB; the user wants TP, the layer split is slow): every 2B + 27B step (stats, fit,
+# mapped evals) and every 27B-only step (answers, natives) runs as 2 ranks, so two steps run side by side.
+# * GPU per rank: 2B 3.8 (replicated) + 27B 29.4 (embedding + head 5.1 whole, the rest / 2) + the stage-2 map side
+#   halved (fp32 map 24.5 / 2 + its held-out fold + mapped fp32 prefix slots: >= ~72 GB whole on H100) ~= 70-80 GB
+#   of 141. (The layer split would put a training step on ONE GPU: the planner does not count the map.)
+# * Not 4: under TP every rank accumulates (stats) and loads (fit) the WHOLE fp64 stage-1 moments, 158 GB, on the
+#   host (they do not fit a GPU): 4 x 158 + the stats file on /dev/shm + weights > the 755 GB cgroup. At 2 the stats
+#   step peaks at ~690 GB host (2 x 158 accumulators + 158 write snapshot + 158 file on /dev/shm + 60 GB weights):
+#   run it with no other step on the pod (scratchpads/qwen35/STATE.md, Qwen3.8 section).
+[speed]
+# fast-moments (23b5ae78): the staged host path (batched fp64 on GPU, pinned async copy, threaded add) is GPU-checked
+# bitwise equal to the old path at 12x speed (0.8B->4B TP2, 2026-10-22); the GPU-sharded sums are not GPU-checked yet
+moments_device = "cpu"
+prefill_chunk = 8192
+moments_checkpoint_docs = 1000
+tensor_parallel = 4   # stage 2 on all 4 H200s: stage 1 is restored from its resume unit, so no per-rank 158 GB moments (TP 2 was the host-RAM cap only while loading them)

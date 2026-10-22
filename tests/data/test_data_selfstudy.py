@@ -78,7 +78,7 @@ def answer_set(receiver, tok, pset, *, cap: int = CAP, turns=None):  # noqa: ANN
         flag = prompt_row_thinking(r.thinking, receiver, None, None)
         tail = tail_ids(fmt, tok, flag)
         ids = (turns(i, flag) if turns else turn(tok, i))[: cap - len(tail)]
-        rows[r.id] = AnswerRow(rid=r.id, seed_index=i, prompt_sha=h16([*user_ids(fmt, tok, r.context + r.instruction),
+        rows[r.id] = AnswerRow(rid=r.id, seed_index=i, prompt_sha=h16([*user_ids(fmt, tok, r.context + r.instruction, thinking=flag),
                                                                        *tail]),
                                thinking=flag, ids=tuple(ids), text="", finish="length", prompt_tokens=0,
                                gen_tokens=len(ids), served={})
@@ -179,7 +179,7 @@ def test_mapped_context_and_drops(pset) -> None:
     built = selfstudy_examples(data(mapped="context"), cont(supervise="answer"), pset, header, rows, receiver, tok)
     r = next(x for x in pset.rows if x.instruction and x.id == built.train[0].id)
     e = built.train[0]
-    assert e.prefix == tuple(user_ids(fmt, tok, r.context)) and e.cont[: len(encode(tok, r.instruction))] == tuple(
+    assert e.prefix == tuple(user_ids(fmt, tok, r.context, thinking=e.thinking)) and e.cont[: len(encode(tok, r.instruction))] == tuple(
         encode(tok, r.instruction))
     # thinking-on rows (puzzle / chat) never close their block in these turns: dropped and counted under "answer"
     unclosed = sorted(built.notes["dropped_unclosed"])
