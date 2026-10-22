@@ -32,7 +32,10 @@ part of the recipe.
   order equal to file order (first 200 = 40 per family).
 - One pin per tokenizer (`builds` in that file), named in the pair config (`map_override "stage1.docs.name"`):
   `generic-mix-v1` (Qwen3-1.7B tokenizer, the Qwen pairs; byte-identical to the original 2026-10-16 file),
-  `generic-mix-v1-mistral-128b` (Mistral pair), `generic-mix-v1-glm5.3` (GLM pair). The maps fitted at 31,500 /
+  `generic-mix-v1-mistral-128b` (Mistral pair), `generic-mix-v1-glm5.3` (GLM pair), `generic-mix-v1-qwen3.5` (Qwen3.5
+  pair; Qwen3.5-4B tokenizer). A build is made once on CPU (`python -m kvt.data.pool build <pin> --cache-dir <HF hub
+  cache>`, reads `generic-mix-units-v1`, writes `data/<pin>/` on hot) and pushed to durable; a pair whose pin is not
+  there stops before any step with that command in the error. The maps fitted at 31,500 /
   31,488 tokens of the Qwen-cut pool are read-only legacy entries.
 
 ## Stage 2 prompts: `generic-selfstudy-v1`

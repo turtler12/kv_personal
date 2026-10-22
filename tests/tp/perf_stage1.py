@@ -64,6 +64,8 @@ def moments_sha(m: Any) -> str:
         for part in ("G", "xs", "C", "ys", "yy_diag", "yy_block"):
             v = getattr(g, part)
             for k, t in sorted(v.items()) if isinstance(v, dict) else [("", v)]:
+                if t is None:
+                    continue
                 h.update(f"{name}.{part}.{k}".encode())
                 h.update(t.detach().cpu().contiguous().view(torch.uint8).numpy().tobytes())
     return h.hexdigest()[:16]

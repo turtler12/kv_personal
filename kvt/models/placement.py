@@ -27,8 +27,8 @@ t_N)`` inference. The source is replicated on every rank when that fits, else sh
 dims (``Layout.source_tp``; e.g. GLM-4.7-Flash next to GLM-5.3), its bytes and ``s`` then per rank too; only a source
 whose sharded copy still yields the whole model's slots is sharded (MLA, :meth:`TpDims.shards_as_source`). ``"auto"``
 takes the layer-split layout when it needs one GPU (TP 1 = today's path), else the smallest power-of-2 ``N`` that
-splits the receiver and fits ``(1 - RESERVE) * M``; an explicit degree is checked the same way (and may use the reserve,
-never more than ``M``); ``"off"`` = :func:`pair_layout`. A tensor-parallel rank process takes the source's
+splits the receiver and fits ``(1 - TP_RESERVE) * M``; an explicit degree is checked the same way (and may use the
+reserve, never more than ``M``); ``"off"`` = :func:`pair_layout`. A tensor-parallel rank process takes the source's
 replication from the plan (:data:`SOURCE_TP_ENV`, set by the runner); launched by hand, it re-derives it with the same
 rule (:func:`rank_source_tp`), so every rank decides alike without communication.
 
@@ -69,6 +69,11 @@ GB = 10 ** 9
 RESERVE = 0.25
 """Share of each GPU's memory a layout leaves free (module doc). 0.25 reproduces the two layouts proven on H200
 (141 GB): the 128B with its source over 3 GPUs, GLM-5.3 (745 GB FP8) with its source over 8."""
+TP_RESERVE = 0.125
+"""The share a TENSOR-PARALLEL layout leaves free (:func:`tp_layout`). Smaller than :data:`RESERVE`: every rank holds
+the same, exactly counted bytes (no byte-map rounding, no GPU 0 carrying the source, the map and the working set
+next to its layers), and the runtime pools size themselves from free memory (an OOM halves the auto knobs). 0.125
+puts GLM-4.7-Flash (expert-only) -> GLM-5.3 at TP 8 on 8 x H200: 119.8 GB per rank of 123.4 usable (2026-10-22)."""
 
 
 # ------------------------------------------------------------------------------------------------- layouts
@@ -345,7 +350,7 @@ def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens:
     """The layout of a step under ``SpeedConfig.tensor_parallel`` = ``degree`` (module doc): ``"off"`` = the layer
     split; ``"auto"`` = the layer split when it fits one GPU, else the smallest power-of-2 TP degree that splits the
     receiver (``dims``, :func:`tp_dims`; or a GQA receiver of ``n_q`` query heads and ``replicated_bytes``) and fits;
-    an int = that degree (refused when it does not split, or does not fit even into the ``RESERVE`` share: an
+    an int = that degree (refused when it does not split, or does not fit even into the ``TP_RESERVE`` share: an
     explicit degree may use the reserve, logged and noted, never more than the GPU). Per degree the source is
     replicated on every rank when that fits, else sharded over the same ranks (``Layout.source_tp``) when
     ``source_dims`` (or the callable giving them, read only then) allow it (:meth:`TpDims.shards_as_source`). Raises
@@ -380,7 +385,7 @@ def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens:
     wr = receiver.weight_gb * GB
     s = kv_bytes_per_token(source) if source else 0
     t = kv_bytes_per_token(receiver)
-    cap = (1 - RESERVE) * gpus.mem
+    cap = (1 - TP_RESERVE) * gpus.mem
     who = f"{source.name} -> {receiver.name}" if source else receiver.name
     src_dims: list[TpDims | None] = []
 
@@ -414,10 +419,13 @@ def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens:
                     tried.append(f"TP {n}{' (source sharded)' if sharded else ''}: {per / GB:.1f} GB per GPU")
                 if per <= limit and n <= gpus.count:
                     held = f"{ws_n / GB:.1f} + {wr_n / GB:.1f}" if source else f"{wr_n / GB:.1f}"
-                    note = (f"per GPU: weights {held} GB, working set {work / GB:.1f} GB at {tokens} tokens; "
-                            f"{cap / GB:.1f} GB usable")
+                    whole = [f"{who_} expert-only (attention whole per rank)" for who_, d in
+                             (("source", sdims() if sharded else None), ("receiver", dims))
+                             if d is not None and d.mode(n) == "experts"]
+                    note = "; ".join([*whole, f"per GPU: weights {held} GB, working set {work / GB:.1f} GB at "
+                                      f"{tokens} tokens; {cap / GB:.1f} GB usable"])
                     if limit > cap:   # an explicit degree: allowed into the reserve, never past the GPU
-                        note += f", OVER the {RESERVE:.0%} reserve (explicit tensor_parallel {degree})"
+                        note += f", OVER the {TP_RESERVE:.1%} reserve (explicit tensor_parallel {degree})"
                         log.warning("%s: tensor_parallel %s uses the memory reserve (%s)", receiver.name, degree, note)
                     ids = tuple(range(n))
                     return Layout(n, ids if source else (), ids, 1.0, note, tp=n, source_tp=sharded)

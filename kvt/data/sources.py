@@ -56,22 +56,43 @@ from kvt.models.chat import ChatFormat, encode, start_ids
 from kvt.store.atomic import read_bytes, read_json, sha256_file
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from transformers import PreTrainedTokenizerBase
 
     from kvt.config.schema import CorpusData, DocRules, DocSetConfig
 
-__all__ = ["DOC_SOURCES", "HfSource", "HfSpec", "PoolSource", "Record", "TaskSource", "doc_source", "rank", "read_pin",
-           "selection_key"]
+__all__ = ["DOC_SOURCES", "HfSource", "HfSpec", "PoolSource", "Record", "TaskSource", "doc_source", "rank", "pin_manifest",
+           "read_pin", "selection_key"]
 
 Picked = list[tuple["Record", list[int]]]
 
 
 # ------------------------------------------------------------------------------------------------- pins
+def pin_manifest(pin: str) -> Path:
+    """``data/<pin>/MANIFEST.json`` on hot disk; a missing one raises FileNotFoundError saying how to get the pin: a
+    stage-1 pool build of ``configs/pools/generic-mix-v1.toml`` (one per tokenizer) is made on CPU with ``python -m
+    kvt.data.pool build <pin>`` (then pushed to durable), any other pin is restored from the durable root."""
+    man = paths.hot(paths.data_manifest_rel(pin))
+    if man.is_file():
+        return man
+    try:
+        from kvt.data.pool import load_rule
+
+        builds = load_rule().builds
+    except Exception:  # noqa: BLE001 -- the hint must never hide the missing pin
+        builds = {}
+    how = (f"build it once (CPU, the {builds[pin]} tokenizer): python -m kvt.data.pool build {pin} --cache-dir "
+           f"<HF hub cache>, then push data/{pin} to the durable root" if pin in builds
+           else "restore it from the durable root (data/ is restored whole)")
+    raise FileNotFoundError(f"{man} missing: data pin {pin!r} is not on hot disk; {how}")
+
+
 def read_pin(pin: str, file: str | None = None) -> tuple[dict[str, Any], str, list[dict[str, Any]]]:
     """(manifest, file sha256, JSONL rows) of ``data/<pin>/`` on hot disk: ``file`` (or the manifest's one ``.jsonl``),
     size + sha256 checked, the ``provenance`` block required. Lines split on ``b"\\n"`` only (``str.splitlines`` also
     breaks on U+2028 / U+0085, which JSON leaves unescaped)."""
-    man = read_json(paths.hot(paths.data_manifest_rel(pin)))
+    man = read_json(pin_manifest(pin))
     if not isinstance(man, dict) or man.get("pin") != pin or not isinstance(man.get("provenance"), dict):
         raise ValueError(f"data/{pin}/MANIFEST.json: not the manifest of pin {pin!r} with a provenance block")
     files = [f for f in man.get("files", [])

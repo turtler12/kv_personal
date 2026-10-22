@@ -198,6 +198,24 @@ def check_bf16_modules(model: nn.Module, bf16_in_ckpt: Sequence[str]) -> None:
 FP8_KERNEL_DIR_ENV = "KVT_FP8_KERNEL_DIR"
 """Env: a local snapshot of ``kernels-community/finegrained-fp8`` (``.../snapshots/<sha>``) to load the FP8 Triton
 kernels from (:func:`use_local_fp8_kernels`) instead of resolving them on the Hub in every process."""
+FP8_KERNEL_REPO = "kernels--kernels-community--finegrained-fp8"
+"""The kernel's directory in the Hub cache (``lazy_load_kernel('finegrained-fp8')`` fetches it there)."""
+
+
+def fp8_kernel_dir() -> str | None:
+    """``$KVT_FP8_KERNEL_DIR``, else the ONE snapshot of the kernel in the local Hub cache (``$HF_HUB_CACHE``; the
+    prefetch of ``docs/GLM_MORNING.md``), else None (several snapshots: ambiguous, the Hub as before)."""
+    import os
+    from pathlib import Path
+
+    path = os.environ.get(FP8_KERNEL_DIR_ENV)
+    if path:
+        return path
+    from huggingface_hub import constants
+
+    snaps = Path(constants.HF_HUB_CACHE) / FP8_KERNEL_REPO / "snapshots"
+    found = sorted(d for d in snaps.glob("*") if (d / "build").is_dir()) if snaps.is_dir() else []
+    return str(found[0]) if len(found) == 1 else None
 
 
 def use_local_fp8_kernels() -> str | None:
@@ -207,10 +225,9 @@ def use_local_fp8_kernels() -> str | None:
     and tensor-parallel ranks are flagged alike, :func:`triton_fp8`), so a load makes NO Hub API call. Each rank of a
     tensor-parallel launch would otherwise resolve both kernels on the Hub (several API requests per process: 8 ranks
     hit the account's rate limit, a 429 that fails the load). Returns the directory used (None: unset, the Hub as
-    before). Export it for the whole runner (every GLM-5.3 process, TP or not: ``docs/TP.md`` checklist)."""
-    import os
-
-    path = os.environ.get(FP8_KERNEL_DIR_ENV)
+    before). Export it for the whole runner (every GLM-5.3 process, TP or not: ``docs/TP.md`` checklist); unset, the
+    one snapshot in the local Hub cache is used (:func:`fp8_kernel_dir`)."""
+    path = fp8_kernel_dir()
     if not path:
         return None
     from pathlib import Path

@@ -312,3 +312,81 @@ GPU check of the nu sweep fix, on 4x H200 (`nu_sweep2.log`). The command was pla
 - The breaker's layer-split run gave nu 4 10.617 / 3.04 and nu 8 9.230 / 144.5. Four 2k docs make an ill-conditioned
   solve (an NRMSE of about 150 at nu 8), the same as the smoke-recipe caveat of section 4. So these NLLs only show that
   the run executes. They do not test equivalence between TP and the layer split. That needs a well-conditioned recipe.
+
+## 7. GLM-4.7-Flash expert-only TP4 vs TP1; TP_RESERVE; FP8 kernel offline (tp-glmam, 2026-10-22)
+
+Why: on 8x H200 / 8x B200 the source GLM-4.7-Flash (60 GB, 20 heads) shares each GPU with a TP 8 shard of GLM-5.3, and
+20 heads do not split 8 ways. In the expert-only split (`kvt.dist.mla.mla_mode` = `"experts"`), every rank holds the
+whole attention. The 64 experts and the dense MLP widths are split, with one all-reduce per block. Here it was forced
+at TP 4 (`TPGLM_MODE=experts`) so it can be compared with TP 1 on one H200. Harness: `tests/tp/test_glm.py run` /
+`compare`. It records the last-token logits, 32 greedy decode steps, and the RoPE-free `latent` / `rope_k` slots of a
+64-token prefix. It also records the slot gradients of the continuation's next-token cross-entropy through that frozen
+prefix. In expert-only mode the gradients are not summed over ranks: each rank's copy is already whole.
+`grad_rank_spread` = the largest relative distance of a rank's copy from the rank mean.
+
+| GLM-4.7-Flash, bf16, 4x H200 | TP4 expert-only | TP4 heads | noise floor: TP1, eager vs grouped_mm experts kernel | TP1 rerun |
+|---|---|---|---|---|
+| KL(TP1 ‖ X) last token | 2.2e-4 | 2.7e-4 | 4.0e-4 | 0 |
+| top-1 equal / greedy tokens equal | yes / 8 of 32 | yes / 8 of 32 | yes / 8 of 32 | yes / 32 of 32 |
+| max decode-step KL (teacher-forced while equal) | 0.032 | 0.031 | 0.030 | 0 |
+| slots rel err, max over layers: latent / rope_k | 0.060 / 0.015 | 0.075 / 0.018 | 0.058 / 0.015 | 0 |
+| slot-grad rel err, max over layers: latent / rope_k | 0.73 / 2.21 (layer 31) | 0.48 / 0.63 | 0.59 / 1.70 (layer 31) | 0 |
+| slot-grad rel err, typical layer | 0.1-0.5 | 0.1-0.5 | 0.1-0.5 | 0 |
+| grad_rank_spread | 0.0 (identical on all 4 ranks) | n/a (summed) | | |
+| weights after load / peak, GB per GPU | 17.5 / 18.8 (planned 17.5) | 16.2 / 16.6 (planned 16.1) | 60.7 / 61.2 | |
+| decode ms/step (1 row, eager) | 128 | 136 | 114 | |
+
+The expert-only split is at the bf16 noise floor on every metric. The gradient outliers (rope_k, layer 31) appear in
+the TP1-vs-TP1 floor too, so they are not TP. Expert-only mode is used only for inference (a SOURCE, or an eval
+receiver). A training load refuses it, because the stage-2 `GradSync` would count the whole gradient `world` times.
+
+**Plan** (`placement.TP_RESERVE` = 0.125, new). A tensor-parallel layout now leaves 12.5 % of each GPU free. The layer
+split keeps `RESERVE` = 25 %, because there GPU 0 carries the source, the map and the working set next to its layers.
+`"auto"` for `configs/pipelines/glm.toml` (`kvt run --plan --gpus ...`, 32768 tokens, no plan errors):
+
+| pod | train (stats, nu sweep, fit) | infer (map evals) |
+|---|---|---|
+| 8x141 | TP 8, Flash expert-only; 10.4 + 98.3 + 11.1 = 119.8 of 123.4 GB | TP 8, same; 116.7 GB |
+| 8x180 | TP 8, Flash expert-only; 119.8 of 157.5 GB | TP 8, same |
+| 4x288 | TP 4, Flash head-sharded (5 heads/rank); 16.1 + 190.8 + 11.1 = 218.0 of 252 GB | TP 4, same |
+
+Before this change, 8x141 used the layer split (105.8 GB usable) and 4x288 used the layer split for the fit. The nu
+sweep's degree (`kvt.perf.perf_degree`) and the rank processes' source sharding (`rank_source_tp`) match the fit on
+all three pods: 8 / 8 / 4, sharded. Side effect: Mistral-128B on 8x B200 now plans TP 2 (156.3 of 157.5 GB) instead
+of TP 4. `[speed] tensor_parallel = "off"` in the pair file returns the pipeline and the nu sweep to the layer split
+(checked).
+
+**FP8 kernel without the Hub.** A GLM-5.3 load registers the local `kernels-community/finegrained-fp8` snapshot:
+`$KVT_FP8_KERNEL_DIR`, else the single snapshot in `$HF_HUB_CACHE` (`mla_dsa.fp8_kernel_dir`, new). It is called
+from `MlaDsaAdapter.load`, which every GLM-5.3 load goes through: stats, fit, nu sweep, evals, `kvt perf`. Check:
+the truncated GLM-5.3 (4 layers, FP8) loaded at TP 4 with `HF_HUB_OFFLINE=1` and `KVT_FP8_KERNEL_DIR` unset.
+Results, all at the bf16 noise level:
+- Fresh TP 1 vs TP 4: KL 5.0e-4, top-1 equal. Slots rel err 1.1 % latent / 0.4 % rope_k. Slot gradients 1.7 % / 2.2 %.
+  Peak 7.2 GB per GPU vs 21.3 GB at TP 1.
+- TP 1 vs TP 2: KL 5.2e-4, slots 1.1 % / 0.4 %, gradients 1.0 % / 1.6 %.
+- TP 2 vs TP 4: KL 5.3e-4.
+- Greedy tokens agree on only 1-7 of 32. The 4-layer cut's logits are nearly flat (entropy 10.6 nats, top-1 p =
+  0.0024), so top-1 ties flip; this is not TP.
+- The builder's older TP 1 file (`tp-glm/out/g1.pt`) differs by KL 0.040 from today's TP 1 of the same checkpoint. So
+  the code changed in between, at TP 1 as well. Compare only runs of one code version.
+
+## 8. Stage-1 capture: split source prefills; held-out NLL under TP (round-3 fixer, 2026-10-22)
+
+`capture.Lookup.slots_split` (docs/TP.md, TRAIN+CAPTURE): beside a head-sharded receiver, the replicated source's
+slot-cache misses are prefilled once per group of N docs, rank i taking the i-th, and broadcast. Measured with
+`tests/tp/perf_stage1.py --pair qwen3-1.7b__qwen3-32b --map sup1k --no-timers` (32k docs, stride 16, every doc a
+miss, 4x H200; BEFORE = the previous `capture.py`; logs on the pod in `/root/tp-fix-r3-logs`):
+
+| degree | docs | BEFORE s/doc | AFTER s/doc | speedup | moments sha256 (BEFORE = AFTER) | peak GiB |
+|---|---|---|---|---|---|---|
+| TP2 | 8 | 3.485 | 3.288 | 1.06x | `3e4a575f24546cfd` | 84.2 -> 84.4 |
+| TP4 | 12 | 2.202 | 1.903 | 1.16x | `20f038432432ca0f` | 69.5 -> 70.2 |
+
+The moments are bitwise equal (sha of every moment tensor), as on CPU (`test_capture_and_hooks_tp_equal_tp1`: split vs
+`KVT_TP_SPLIT_SOURCE=0` with `torch.equal`). No gain when the source is itself sharded (GLM Flash).
+
+Round-3 breaker, rwridge_smoke picking k = 1 at TP2 vs k = 4 at TP1: the held-out pass itself (NRMSE + the k rule's
+boundary NLL through the sharded mapped cache) is exact under TP for FIXED maps (`test_heldout_pass_tp_equals_tp1`,
+TP2 / TP4 vs TP1 at 1e-5, fp32 CPU). The flip comes from the smoke fit (2 docs x 2k; k = 1 has a held-out NRMSE of
+1.39, worse than predicting the mean), which amplifies the bf16 receiver rounding, as in section 4. ERNIE MoE: the
+gathered stage-1 capture slots at TP2 / TP4 equal TP1 at 1e-5 (`test_moe_gqa_expert_parallel_loaded`).

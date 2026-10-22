@@ -188,7 +188,9 @@ def _data_digest(cfg: DocSetConfig) -> str:
     """The content identity of a doc source: a pool pin's manifest (it lists the sha256 ``read_pin`` checks), the task
     file's sha256; an hf source names an immutable revision."""
     if cfg.source == "pool":
-        return atomic.sha256_file(paths.hot(paths.data_manifest_rel(cfg.name)))
+        from kvt.data.sources import pin_manifest
+
+        return atomic.sha256_file(pin_manifest(cfg.name))
     if cfg.source == "task":
         from kvt.evals.benches.sources import raw_file
 

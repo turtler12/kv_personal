@@ -43,6 +43,7 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/engine/padded.py::KEY_COPIES": ("numerics", "transient KV copies per key of a batched refill (sizing only)"),
     "kvt/engine/padded.py::REFILL_SHARE": ("numerics", "free-slot share that triggers a batched refill (speed only)"),
     # ---- evals
+    "kvt/engine/padded.py::POOL_RESERVE": ("numerics", "free bytes a decode-state budget leaves (sizing only)"),
     "kvt/evals/benches/generation.py::joiner '\\n\\n'": (
         "check", "QMSum length rule counts head + transcript + '\\n\\n' (old rule; pinned by [benches.qmsum].eval)"),
     "kvt/evals/benches/generation.py::salt 'qmsum-v1'": (
@@ -71,6 +72,7 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     # ---- models
     "kvt/models/placement.py::GB": ("definition", "1e9 bytes: the unit of ModelSpec.weight_gb and --gpus <n>x<GB>"),
     "kvt/models/placement.py::RESERVE": ("ops", "share of each GPU a derived layout leaves free (GPU counts only)"),
+    "kvt/models/placement.py::TP_RESERVE": ("ops", "GPU share a TP layout leaves free (GPU counts only)"),
     "kvt/models/base.py::SDPA_TOL": ("check", "a fused SDPA backend must match math within it, else it is dropped"),
     "kvt/models/gated_delta.py::PROBE_TOL": ("check", "a fast gated-delta kernel must match the torch reference within it, else the reference runs"),
     "kvt/models/fp8_grad.py::FP8_MAX_OUT_ELEMS": ("definition", "int32 offset limit of one fp8 kernel call"),
@@ -121,6 +123,8 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/stats/moments.py::CHUNK_ROWS": ("numerics", "rows per accumulation GEMM (hidden_constants R3)"),
     "kvt/stats/capture.py::CAPTURE_SHARE": ("numerics", "free-memory share a capture prefill chunk may use"),
     "kvt/stats/capture.py::HOST_SHARE": ("numerics", "host-memory bound of slot-cache writes in flight"),
+    "kvt/stats/capture.py::MAX_IN_FLIGHT": ("numerics", "slot-cache writes queued at once (GPU memory bound only)"),
+    "kvt/stats/capture.py::SPLIT_SHARE": ("numerics", "free-memory share of a split source group (memory)"),
     "kvt/stats/slot_cache.py::DISK_SHARE": ("numerics", "free-disk share of the slot cache (bitwise hits)"),
     "kvt/stats/slot_cache.py::READ_THREADS": ("ops", "parallel preads of a slot-cache entry"),
     "kvt/stats/slot_cache.py::ALIGN": ("ops", "data offset alignment of a slot-cache file"),

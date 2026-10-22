@@ -301,7 +301,49 @@ def _capture(rank: int, root: str, tmp: str) -> dict[str, float]:
     return errs
 
 
+def _heldout(rank: int, root: str, tmp: str) -> dict[str, float]:
+    """The stage-1 held-out pass (``kvt.methods.nrmse.heldout_pass``: NRMSE + the k rule's boundary NLL) of FIXED
+    maps on a head-sharded receiver vs TP 1 (round 3 breaker: rwridge select_k picked another k at TP 2)."""
+    import dataclasses
+    from types import SimpleNamespace
+
+    from kvt.data.base import Doc, DocSet
+    from kvt.methods.nrmse import heldout_pass
+    from kvt.stats.capture import join_writes
+    from kvt.store.checkpoint import Checkpoint
+
+    fx, src, ref, sh = _pair(root)
+    base = _base_map(src, ref)
+    maps = {"a": base, "b": dataclasses.replace(base, layers=tuple(dataclasses.replace(lm, W=lm.W * 2.5)
+                                                                   for lm in base.layers))}
+    docs = tuple(Doc(id=f"s{i}", ids=tuple(fx.ids(18 + 3 * i, seed=40 + i).tolist()), family=None) for i in range(3))
+    ds = DocSet(spec="tiny", train=(), select=docs, sha="tinysel")
+    errs: dict[str, float] = {}
+
+    def run(tgt, tag: str):  # noqa: ANN001, ANN202
+        os.environ["KVT_HOT"] = str(Path(tmp) / f"hot-{tag}{rank if tgt is ref else ''}")
+        ctx = SimpleNamespace(docs=lambda: ds, models=lambda: (src, tgt), log=lambda m: None,
+                              ckpt=Checkpoint(f"ho-{tag}", {"d": 1}, root=Path(tmp) / f"ck-{tag}{rank}"))
+        got = heldout_pass(maps, ctx, tag="t", nll=True)   # type: ignore[arg-type]
+        join_writes()
+        return got
+
+    want, got = run(ref, "ref"), run(sh, "tp")
+    for k in maps:
+        a, b = want[k], got[k]
+        errs[f"{k} invalid"] = float(a.invalid is not None or a.invalid != b.invalid or len(a.nlls) != len(docs))
+        errs[f"{k} nll"] = _rel(torch.tensor(b.nlls), torch.tensor(a.nlls))
+        for s, (e, r) in a.sums.items():
+            errs[f"{k} nrmse {s}"] = abs((b.sums[s][0] / b.sums[s][1]) ** 0.5 - (e / r) ** 0.5) / (e / r) ** 0.5
+    return errs
+
+
 # ------------------------------------------------------------------------------------------------- tests
+@pytest.mark.parametrize("world", [2, 4])
+def test_heldout_pass_tp_equals_tp1(tiny_root: Path, tmp_path: Path, world: int) -> None:
+    _check(spawn(_heldout, world, "gloo", str(tiny_root), str(tmp_path), threads=8 // world))
+
+
 def _check(results: list[dict[str, float]]) -> None:
     for rank, errs in enumerate(results):
         bad = {k: v for k, v in errs.items() if not v <= TOL}

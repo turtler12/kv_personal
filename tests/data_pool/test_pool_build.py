@@ -21,7 +21,6 @@ from kvt.config.load import load_globals
 from kvt.data import pool as P
 from kvt.data.sources import PoolSource, read_pin
 
-
 RULE = P.load_rule()
 
 
@@ -147,3 +146,15 @@ def test_build_writes_a_full_pool_pin(tmp_path: Path, monkeypatch: pytest.Monkey
     _pin, ranked = PoolSource(load_globals().docs, None)._ranked("generic-mix-v1-test", 160000)  # type: ignore[arg-type]
     assert [r.row for r in ranked] == list(range(240))
     assert Counter(r.family for r in ranked[:200]) == {f: 40 for f in RULE.families}
+
+
+def test_a_missing_pin_says_how_to_get_it(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A pool build of the rule that is not on hot disk names its build command (round 9: the Qwen3.5 pair's
+    ``generic-mix-v1-qwen3.5`` was never pushed to durable); any other pin says to restore it."""
+    monkeypatch.setenv("KVT_HOT", str(tmp_path / "hot"))
+    monkeypatch.setenv("KVT_DURABLE", str(tmp_path / "durable"))
+    with pytest.raises(FileNotFoundError, match=r"python -m kvt\.data\.pool build generic-mix-v1-qwen3\.5 .*qwen3\.5-4b"
+                       r"|qwen3\.5-4b.*python -m kvt\.data\.pool build generic-mix-v1-qwen3\.5"):
+        read_pin("generic-mix-v1-qwen3.5")
+    with pytest.raises(FileNotFoundError, match="restore it from the durable root"):
+        read_pin("no-such-pin")

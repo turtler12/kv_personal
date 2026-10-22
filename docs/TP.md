@@ -14,8 +14,9 @@ GPU checks on 4x H200 (`docs/TP_VALIDATION.md`: Qwen3-8B / 32B, Mistral-128B log
 Qwen3.5 numbers in the builders' tests `tests/tp/test_glm.py` / `test_qwen35.py`). `SpeedConfig.tensor_parallel`
 defaults to `"auto"` on this branch (since the 4x H200 validation); a pipeline (`[speed] tensor_parallel = ...` in its
 TOML) or a pair sets `"off"` (the layer split) or an int. `"auto"` = the layer split when the step fits one GPU (TP 1, today's path), else the smallest power-of-2 degree
-that fits `0.75 x` GPU memory, else the layer split again (e.g. the 128B on 3 GPUs). An int forces that degree (into
-the 25 % reserve if it must, never past the GPU; a plan error when the model does not split). Control steps are always
+that fits `0.875 x` GPU memory (`placement.TP_RESERVE` = 12.5 %; the layer split keeps 25 %), else the layer split
+again (e.g. the 128B on 3 GPUs). An int forces that degree (into the reserve if it must, never past the GPU; a plan
+error when the model does not split). Control steps are always
 planned without TP.
 
 Per family (receiver = head-sharded; source = replicated, or sharded too when it does not fit and its slots stay whole):
@@ -83,7 +84,11 @@ from kvt.dist.launch import spawn       # spawn(fn, world, backend="gloo") -> ru
   leaves; bitwise the slots every rank computed before; `KVT_TP_SPLIT_SOURCE=0` turns it off). Per-rank teacher memo
   (host budget / N), grads of column-sliced map outputs stay local, shared adapter
   params (low-rank A, mlp U) all-reduced, identical loss on every rank, `resolve_speed` via agree. Stage-1 capture:
-  all-gather each layer's K/V heads, rank 0 accumulates fp64 moments. Capability hooks (`o_proj_inputs`,
+  all-gather each layer's K/V heads, every rank accumulates the fp64 moments, rank 0 writes; a replicated source's
+  slot-cache misses are split over the ranks too (`capture.Lookup.slots_split`: groups of N docs, rank i prefills
+  the i-th miss at batch 1 with the agreed chunk and broadcasts its slots; bitwise the moments of every rank
+  prefilling every doc, CPU-tested; off with `KVT_TP_SPLIT_SOURCE=0` or when N docs' source slots exceed 10 % of free
+  GPU memory). Capability hooks (`o_proj_inputs`,
   `attention_probe`, `per_layer_capture`) gather heads.
 * MLA (`kvt/dist/mla.py`, `kvt/dist/moe.py`): heads column / row as above, `q_a_proj` / `kv_a_proj_with_mqa` /
   norms / DSA indexer / router replicated (the latent cache and the indexer's top-k identical on every rank), whole
@@ -127,17 +132,23 @@ from kvt.dist.launch import spawn       # spawn(fn, world, backend="gloo") -> ru
    `python -c "from transformers.integrations.hub_kernels import lazy_load_kernel; lazy_load_kernel('finegrained-fp8')"`;
    then export for the RUNNER (every step inherits it, TP or not):
    `export HF_HUB_OFFLINE=1 KVT_FP8_KERNEL_DIR=$HF_HUB_CACHE/kernels--kernels-community--finegrained-fp8/snapshots/<sha>`
-   (`HF_HUB_OFFLINE=1` alone fails: the kernels package cannot resolve its version spec offline).
+   (`HF_HUB_OFFLINE=1` alone fails: the kernels package cannot resolve its version spec offline). Unset, every
+   GLM-5.3 load still takes the ONE snapshot in `$HF_HUB_CACHE` (`mla_dsa.fp8_kernel_dir`). Exact commands:
+   `docs/GLM_MORNING.md`.
 3. Degree: `configs/pipelines/glm.toml` sets no `[speed]`, so it runs the default `"auto"` (`"off"` = the layer
    split; an int forces a degree); check `python -m kvt run configs/pipelines/glm.toml --plan --gpus <N>x<GB>`. Planned on
    2026-10-22 (fit = train step, map evals = infer step, 32768 tokens):
 
-   | pod | `"auto"` | explicit |
-   |---|---|---|
-   | 8x H200 (141) | layer split (TP 8 needs 119.8 GB > 105.8 usable) | `8`: TP 8, Flash expert-only sharded, 10.4 + 98.3 GB + work, into the reserve |
-   | 8x B200 (180) | TP 8 fit + evals, Flash expert-only sharded (10.4 + 98.3 GB) | same |
-   | 4x B300 (288) | evals TP 4 (Flash sharded 4 ways); fit layer split (218 > 216 GB) | `4`: fit TP 4 too, into the reserve |
-   | 8x B300 (288) | evals TP 4; fit TP 8 (Flash replicated) | `8`: both TP 8 |
+   | pod | `"auto"` (TP_RESERVE 12.5 %, 2026-10-22 evening) |
+   |---|---|
+   | 8x H200 (141) | TP 8 fit + evals, Flash expert-only sharded: 10.4 + 98.3 GB + 11.1 (train) of 123.4 usable |
+   | 8x B200 (180) | TP 8 fit + evals, Flash expert-only sharded (10.4 + 98.3 GB) of 157.5 usable |
+   | 4x B300 (288) | TP 4 fit + evals, Flash head-sharded 4 ways: 16.1 + 190.8 + 11.1 GB of 252 usable |
+   | 8x B300 (288) | TP 4 fit + evals (as 4x B300) |
+
+   The nu sweep (`kvt fit --stage1-only`) re-launches at the fit's degree (`kvt.perf.perf_degree`) and its ranks
+   re-derive the same source sharding. `[speed] tensor_parallel = "off"` in the PAIR file
+   (`configs/pairs/glm4.7-flash__glm5.3.toml`) returns both the pipeline and the sweep to the layer split.
 4. Caveat: MLA decode is eager under TP (no CUDA graphs; ~94 NCCL calls per step on Flash), so the decode win for
    GLM is unproven beyond equal step time on the 4-layer cut; the first steps at a new degree pay FP8 Triton autotune.
 

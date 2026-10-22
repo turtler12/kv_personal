@@ -565,7 +565,8 @@ def test_method_smoke_pair_and_smoke_pipeline() -> None:
     kinds = {(m.method.stage1.kind, getattr(m.method.stage2, "kind", None)) for m in smoke.maps.values()}
     assert kinds == {("reldepth_ridge", "kl_distill"), ("topk_ridge", None), ("recolor", "attn_calib"),
                      ("rwridge", None)}
-    assert {c.control.kind for c in smoke.controls.values()} == {"lora_kl", "sft"}
+    # sft_smoke is out of the pipeline until kvt/data has an SFT example builder (steps.control_ref raises at plan time)
+    assert {c.control.kind for c in smoke.controls.values()} == {"lora_kl"}
     assert not pipe.allow_paid and pipe.screen_n == 10
     reg = load_evals()
     from kvt.scoring.base import SCORERS

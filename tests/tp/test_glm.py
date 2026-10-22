@@ -298,12 +298,15 @@ def _gpu_run(name: str, out_path: str, n_new: int = 32, repeat: int = 1) -> None
     res["tokens"], res["step_logits"] = toks, torch.stack(steps)
     res["text"] = tok.decode(toks)
     res["grads"] = None
-    # slot gradients through a frozen prefix (stage-2 shape; not for the expert-only split)
-    P = 0 if experts else 64     # a run-independent sequence (never the greedy tokens: they may part)
+    # slot gradients through a frozen prefix (stage-2 shape). Head split: each rank's gradient covers its query heads
+    # (summed over ranks, as GradSync does). Expert-only split: attention whole, so every rank's gradient is already
+    # whole (rank 0's is kept; ``grad_rank_spread`` = how far the ranks' copies are from their mean).
+    P = 64     # a run-independent sequence (never the greedy tokens: they may part)
     full = torch.tensor((ids * (1 + 96 // len(ids)))[:96])
     if P:
         with torch.no_grad():
             slots = a.to_slots(a.prefill(full[None, :P]).cache)
+        res["slots"] = {s: [t.float().cpu() for t in slots[s]] for s in ("latent", "rope_k")}
         leaf = {s: [None if t is None else t.detach().clone().requires_grad_(s != "index") for t in per]
                 for s, per in slots.items()}
         with a.grad_context():
@@ -312,15 +315,26 @@ def _gpu_run(name: str, out_path: str, n_new: int = 32, repeat: int = 1) -> None
                            logits_to_keep=0).logits
             target = full[P + 1:].to(lg.device)        # stage-2 shape: next-token cross-entropy of the continuation
             torch.nn.functional.cross_entropy(lg[0, :-1].float(), target).backward()
-        res["grads"] = {s: [tp.all_reduce(t.grad.float().contiguous()).cpu() for t in leaf[s]]
-                        for s in ("latent", "rope_k")}
+        if experts and tp.world > 1:
+            spread = 0.0
+            for s in ("latent", "rope_k"):
+                for t in leaf[s]:
+                    g = t.grad.float()
+                    mean = tp.all_reduce(g.clone()) / tp.world
+                    spread = max(spread, float((g - mean).norm() / mean.norm()))
+            res["grad_rank_spread"] = spread
+            res["grads"] = {s: [t.grad.float().cpu() for t in leaf[s]] for s in ("latent", "rope_k")}
+        else:
+            res["grads"] = {s: [tp.all_reduce(t.grad.float().contiguous()).cpu() for t in leaf[s]]
+                            for s in ("latent", "rope_k")}
     res["peak_gb"] = torch.cuda.max_memory_allocated() / 1e9
     peaks = tp.all_gather(torch.tensor([res["peak_gb"]], device=tp.device()), 0) if tp.world > 1 else None
     if tp.is_main:
         if peaks is not None:
             res["peak_gb_ranks"] = peaks.cpu().tolist()
         torch.save(res, out_path)
-        print({k: v for k, v in res.items() if k not in ("logits", "step_logits", "grads", "dtypes")}, flush=True)
+        skip = ("logits", "step_logits", "grads", "slots", "dtypes")
+        print({k: v for k, v in res.items() if k not in skip}, flush=True)
     tp.shutdown()
 
 
@@ -340,7 +354,10 @@ def _gpu_compare(ref_path: str, got_path: str) -> None:
     grads = ref["grads"] is not None and got["grads"] is not None
     gerr = {s: max(float((g - r).norm() / r.norm()) for g, r in zip(got["grads"][s], ref["grads"][s], strict=True))
             for s in ("latent", "rope_k")} if grads else None
+    serr = {s: max(float((g - r).norm() / r.norm()) for g, r in zip(got["slots"][s], ref["slots"][s], strict=True))
+            for s in ("latent", "rope_k")} if "slots" in ref and "slots" in got else None
     print({"world": (ref["world"], got["world"]), "last_kl": kl(ref["logits"], got["logits"]),
+           "slot_rel_err_max": serr, "grad_rank_spread": got.get("grad_rank_spread"),
            "last_top1_equal": int(ref["logits"].argmax()) == int(got["logits"].argmax()),
            "tokens_equal": f"{same}/{len(ref['tokens'])}", "max_step_kl": max(step_kl, default=0.0),
            "grad_rel_err_max": gerr, "step_ms": (round(ref["step_ms"], 1), round(got["step_ms"], 1)),

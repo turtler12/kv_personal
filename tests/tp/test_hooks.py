@@ -160,6 +160,7 @@ def _moe_loaded(rank: int, root: str) -> dict[str, float]:
     """The tiny ERNIE-4.5 MoE through the sharded loader: local experts, logits, prefix gradients, hooks."""
     from kvt.dist import tp
     from kvt.dist.shard import moe_experts
+    from kvt.stats.capture import doc_slots
 
     fx, ref, sh = _pair(root, "ernie4_5_moe")
     errs: dict[str, float] = {}
@@ -181,6 +182,10 @@ def _moe_loaded(rank: int, root: str) -> dict[str, float]:
     for f in ("q", "k", "v", "o", "w_o"):
         for j, (a, b) in enumerate(zip(getattr(p1, f), getattr(p2, f), strict=True)):
             errs[f"probe {f}{j}"] = _rel(b, a)
+    s1, s2 = doc_slots(ref, ids, stride=3), doc_slots(sh, ids, stride=3)
+    for k in s1:
+        for layer, (a, b) in enumerate(zip(s1[k], s2[k], strict=True)):
+            errs[f"slots {k}{layer}"] = 0.0 if a is None and b is None else _rel(b, a)
     return errs
 
 
@@ -307,11 +312,12 @@ PAIRS = {"qwen": ("qwen3-1.7b", "qwen3-8b"), "mistral": ("ministral-3b", "mistra
 # (pair, pod, train) -> (gpus, tp, source sharded) of "auto"; None = no layout fits (a plan error)
 AUTO = {
     ("mistral", "8x141", True): (4, 4, False), ("mistral", "4x288", True): (2, 2, False),
-    ("mistral", "8x180", True): (4, 4, False), ("mistral", "4x141", True): (4, 4, False),
+    ("mistral", "4x141", True): (4, 4, False),
+    ("mistral", "8x180", True): (2, 2, False),   # 156.3 GB per rank <= 157.5 usable (TP_RESERVE 0.125)
     ("mistral", "4x141", False): (4, 4, False),
-    ("glm", "8x141", True): (8, 1, False),        # TP 8 needs 120 GB > 105.8 usable: the proven layer split
-    ("glm", "8x141", False): (8, 1, False),
-    ("glm", "4x288", True): (4, 1, False),        # 218 GB > 216 usable at TP 4: the layer split
+    ("glm", "8x141", True): (8, 8, True),         # TP 8, Flash expert-only: 119.8 GB per rank <= 123.4 usable
+    ("glm", "8x141", False): (8, 8, True),        # (TP_RESERVE 0.125)
+    ("glm", "4x288", True): (4, 4, True),         # 218 GB per rank <= 252 usable at TP 4 (heads; Flash 5 heads/rank)
     ("glm", "4x288", False): (4, 4, True),        # the 60 GB source does not fit replicated: sharded too
     ("glm", "8x180", True): (8, 8, True),         # Flash (60 GB) does not fit replicated next to the TP 8 shard: its
     ("glm", "8x180", False): (8, 8, True),        # experts split 8 ways, its 20 heads whole per rank (expert-only)
@@ -363,10 +369,10 @@ def test_one_gpu_pairs_and_explicit_degrees() -> None:
     assert (lay("ernie", "4x141", 2).tp, lay("ernie", "4x141", 4).tp) == (2, 4)
     assert (lay("qwen35", "4x141", 4).tp, lay("qwen35", "8x141", 8).tp) == (4, 8)
     assert lay("mistral", "8x141", 8).tp == 8 and lay("mistral", "4x141", "off").tp == 1
-    on_h200 = lay("glm", "8x141", 8)             # Flash expert-only (attention whole): into the reserve
-    assert (on_h200.tp, on_h200.source_tp) == (8, True) and "OVER" in on_h200.note
-    forced = lay("glm", "4x288", 4)              # explicit: into the reserve, never past the GPU
-    assert (forced.tp, forced.source_tp) == (4, True) and "OVER" in forced.note
+    on_h200 = lay("glm", "8x141", 8)             # Flash expert-only (attention whole): within TP_RESERVE
+    assert (on_h200.tp, on_h200.source_tp) == (8, True) and "OVER" not in on_h200.note
+    forced = lay("glm", "8x130", 8)              # explicit: into the reserve, never past the GPU
+    assert (forced.tp, forced.source_tp) == (8, True) and "OVER" in forced.note
     with pytest.raises(LayoutError):
         lay("glm", "4x141", 4)                   # 207 GB per rank > 141
     with pytest.raises(LayoutError):
@@ -401,12 +407,12 @@ def test_expert_only_mode(monkeypatch: pytest.MonkeyPatch) -> None:
     whole = flash.replicated_bytes + flash.attention_bytes
     assert flash.rank_bytes(w, 8) == pytest.approx(whole + (w - whole) / 8) and flash.kv_share(8) == 1.0
     src, recv = models["glm4.7-flash"], models["glm5.3"]
-    for pod in ("8x180",):
+    for pod in ("8x180", "8x141"):
         for train in (True, False):
             lay = plan_layout(src, recv, P.Gpus.parse(pod), 32768, train=train, degree="auto",
                               hf_config=lambda s: CONFIGS[s.name])
             assert (lay.gpus, lay.tp, lay.source_tp) == (8, 8, True), str(lay)
-    forced = plan_layout(src, recv, P.Gpus.parse("8x141"), 32768, train=True, degree=8,
+    forced = plan_layout(src, recv, P.Gpus.parse("8x130"), 32768, train=True, degree=8,
                          hf_config=lambda s: CONFIGS[s.name])
     assert (forced.tp, forced.source_tp) == (8, True) and "OVER" in forced.note
 
