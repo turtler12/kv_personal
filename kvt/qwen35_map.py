@@ -235,7 +235,9 @@ class Qwen35Map:
     Structured convolution/recurrent mixers use
     ``[band * source_heads, target_heads]`` and are shared over all remaining axes.
     Recurrent slots may additionally carry low-rank near-identity transforms over the
-    final two recurrent-coordinate axes.
+    final two recurrent-coordinate axes. The legacy mode shares both transforms across
+    value heads; ``qk_value_grouped`` ties the left transform by QK group and gives each
+    value head its own right transform.
     """
 
     source_model_id: str
@@ -1299,6 +1301,9 @@ __all__ = [
     "LAYER_ALIGNMENT_CHOICES",
     "LINEAR",
     "LOCAL_MONOTONE_TOPK_ALIGNMENT",
+    "RECURRENT_COORDINATE_MODES",
+    "RECURRENT_COORDINATE_QK_VALUE_GROUPED",
+    "RECURRENT_COORDINATE_SHARED",
     "Qwen35Map",
     "Qwen35MapArtifact",
     "Qwen35MappedState",
