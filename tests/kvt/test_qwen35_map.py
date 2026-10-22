@@ -2,16 +2,20 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+import pytest
 import torch
 
 from kvt.qwen35_map import (
     ATTENTION,
     LINEAR,
+    LOCAL_MONOTONE_TOPK_ALIGNMENT,
     Qwen35Map,
     Qwen35MappedState,
+    SAME_PHASE_ALIGNMENT,
     load,
     map_state,
     same_type_proportional_bands,
+    stage1_layer_bands,
     weight_name,
 )
 
@@ -110,6 +114,49 @@ def test_same_type_proportional_bands_preserve_delta_phase() -> None:
     assert bands[20] == (4, 8)
     assert bands[3] == (3, 7)
     assert bands[23] == (7, 11)
+
+
+def test_local_monotone_topk_bands_are_local_and_monotone_for_qwen_pair() -> None:
+    source = [LINEAR, LINEAR, LINEAR, ATTENTION] * 8
+    target = [LINEAR, LINEAR, LINEAR, ATTENTION] * 16
+
+    legacy = stage1_layer_bands(source, target, width=4)
+    local = stage1_layer_bands(
+        source,
+        target,
+        width=4,
+        alignment=LOCAL_MONOTONE_TOPK_ALIGNMENT,
+    )
+
+    assert legacy == same_type_proportional_bands(source, target, width=4)
+    assert legacy[0] == (0, 4, 8, 12)
+    assert local[0] == (0, 1, 2, 4)
+    assert local[20] == (8, 9, 10, 12)
+    assert local != legacy
+
+    for kind in (LINEAR, ATTENTION):
+        source_indices = [index for index, value in enumerate(source) if value == kind]
+        target_indices = [index for index, value in enumerate(target) if value == kind]
+        source_rank = {layer: rank for rank, layer in enumerate(source_indices)}
+        rank_bands = [
+            tuple(source_rank[layer] for layer in local[target_layer])
+            for target_layer in target_indices
+        ]
+
+        assert all(len(band) == 4 for band in rank_bands)
+        assert all(band == tuple(range(band[0], band[0] + 4)) for band in rank_bands)
+        assert [band[0] for band in rank_bands] == sorted(band[0] for band in rank_bands)
+        assert [band[-1] for band in rank_bands] == sorted(band[-1] for band in rank_bands)
+        assert all(
+            all(source[layer] == kind for layer in local[target_layer])
+            for target_layer in target_indices
+        )
+
+    assert (
+        stage1_layer_bands(source, target, width=4, alignment=SAME_PHASE_ALIGNMENT) == legacy
+    )
+    with pytest.raises(ValueError, match="unknown layer alignment"):
+        stage1_layer_bands(source, target, width=4, alignment="not-an-alignment")
 
 
 def test_artifact_save_load_and_digest(tmp_path) -> None:

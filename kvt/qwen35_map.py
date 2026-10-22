@@ -27,6 +27,9 @@ from typing import Any
 FORMAT = "qwen35-hybrid-v1"
 ATTENTION = "attention"
 LINEAR = "linear"
+SAME_PHASE_ALIGNMENT = "same-phase"
+LOCAL_MONOTONE_TOPK_ALIGNMENT = "local-monotone-topk"
+LAYER_ALIGNMENT_CHOICES = (SAME_PHASE_ALIGNMENT, LOCAL_MONOTONE_TOPK_ALIGNMENT)
 SLOTS = (
     "attn_key",
     "attn_value",
@@ -133,6 +136,53 @@ def same_type_proportional_bands(
             )[: min(width, len(eligible))]
             bands[target_layer] = tuple(eligible[index] for index in sorted(chosen))
     return [band if band is not None else () for band in bands]
+
+
+def same_type_local_monotone_topk_bands(
+    source_layer_types: Sequence[str],
+    target_layer_types: Sequence[str],
+    width: int = 4,
+) -> list[tuple[int, ...]]:
+    """Choose local monotone top-k bands on each same-type depth axis.
+
+    Unlike :func:`same_type_proportional_bands`' default DeltaNet alignment, linear
+    layers are not split into three phase classes. Every target layer instead
+    selects the nearest ``width`` same-type source layers around its proportional
+    depth. The selected source ranks are contiguous and their endpoints move
+    monotonically with target depth.
+    """
+
+    return same_type_proportional_bands(
+        source_layer_types,
+        target_layer_types,
+        width=width,
+        preserve_linear_phase=False,
+    )
+
+
+def stage1_layer_bands(
+    source_layer_types: Sequence[str],
+    target_layer_types: Sequence[str],
+    width: int = 4,
+    *,
+    alignment: str = SAME_PHASE_ALIGNMENT,
+) -> list[tuple[int, ...]]:
+    """Select stage-1 source bands using a named, CLI-safe alignment strategy."""
+
+    if alignment == SAME_PHASE_ALIGNMENT:
+        return same_type_proportional_bands(
+            source_layer_types,
+            target_layer_types,
+            width=width,
+        )
+    if alignment == LOCAL_MONOTONE_TOPK_ALIGNMENT:
+        return same_type_local_monotone_topk_bands(
+            source_layer_types,
+            target_layer_types,
+            width=width,
+        )
+    choices = ", ".join(LAYER_ALIGNMENT_CHOICES)
+    raise ValueError(f"unknown layer alignment {alignment!r}; expected one of: {choices}")
 
 
 # A shorter alias is convenient in campaign scripts and keeps the intent explicit.
@@ -1093,7 +1143,9 @@ def _torch() -> Any:
 __all__ = [
     "ATTENTION",
     "FORMAT",
+    "LAYER_ALIGNMENT_CHOICES",
     "LINEAR",
+    "LOCAL_MONOTONE_TOPK_ALIGNMENT",
     "Qwen35Map",
     "Qwen35MapArtifact",
     "Qwen35MappedState",
@@ -1105,6 +1157,9 @@ __all__ = [
     "map_state",
     "proportional_layer_bands",
     "recurrent_coordinate_name",
+    "same_type_local_monotone_topk_bands",
     "same_type_proportional_bands",
+    "stage1_layer_bands",
+    "SAME_PHASE_ALIGNMENT",
     "weight_name",
 ]

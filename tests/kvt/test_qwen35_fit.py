@@ -19,7 +19,15 @@ from kvt.qwen35_fit import (
     token_ids_digest,
     write_json_atomic,
 )
-from kvt.qwen35_map import ATTENTION, LINEAR, Qwen35Map, map_state, weight_name
+from kvt.qwen35_map import (
+    ATTENTION,
+    LINEAR,
+    LOCAL_MONOTONE_TOPK_ALIGNMENT,
+    Qwen35Map,
+    SAME_PHASE_ALIGNMENT,
+    map_state,
+    weight_name,
+)
 from tools.fit_qwen35_stage1 import _capture_snapshots, _parser, _snapshot_lengths, _validate_args
 
 
@@ -281,7 +289,19 @@ def test_snapshot_payload_round_trips_metadata_and_accepts_legacy_payload() -> N
 def test_stage1_snapshot_stride_defaults_to_final_only_and_validates() -> None:
     args = _parser().parse_args(["--output", "fit.safetensors"])
     assert args.snapshot_stride == 0
+    assert args.layer_alignment == SAME_PHASE_ALIGNMENT
     _validate_args(args)
+
+    local = _parser().parse_args(
+        [
+            "--output",
+            "fit.safetensors",
+            "--layer-alignment",
+            LOCAL_MONOTONE_TOPK_ALIGNMENT,
+        ]
+    )
+    assert local.layer_alignment == LOCAL_MONOTONE_TOPK_ALIGNMENT
+
     args.documents = 200
     _validate_args(args)
     assert _snapshot_lengths(10, 0) == (10,)

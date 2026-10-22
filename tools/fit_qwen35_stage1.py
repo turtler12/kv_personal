@@ -33,6 +33,8 @@ TOKENIZER_NAMESPACE = "qwen35-stage1-prelim-v1"
 
 
 def _parser() -> argparse.ArgumentParser:
+    from kvt.qwen35_map import LAYER_ALIGNMENT_CHOICES, SAME_PHASE_ALIGNMENT
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True, help="Qwen35Map artifact path")
     parser.add_argument(
@@ -44,6 +46,15 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--sequence-length", type=int, default=256)
     parser.add_argument("--scan-limit", type=int, default=10_000)
     parser.add_argument("--band-width", type=int, default=2)
+    parser.add_argument(
+        "--layer-alignment",
+        choices=LAYER_ALIGNMENT_CHOICES,
+        default=SAME_PHASE_ALIGNMENT,
+        help=(
+            "source-layer alignment: preserve legacy three-phase DeltaNet bands "
+            "or use local monotone same-type top-k bands"
+        ),
+    )
     parser.add_argument("--ridge-alpha", type=float, default=1e-4)
     parser.add_argument("--chunk", type=int, default=256, help="prefill query chunk size")
     parser.add_argument(
@@ -231,7 +242,10 @@ def main() -> int:
         write_json_atomic,
     )
     from kvt.qwen35_loader import TOKENIZER_MODEL_ID, TOKENIZER_REVISION, expected_geometry
-    from kvt.qwen35_map import same_type_proportional_bands
+    from kvt.qwen35_map import (
+        SAME_PHASE_ALIGNMENT,
+        stage1_layer_bands,
+    )
     from kvt.registry import load_model, load_tokenizer, resolve
 
     stats_device = args.stats_device or args.device
@@ -241,7 +255,12 @@ def main() -> int:
     target_registered = expected_geometry(target_spec)
     source_types = _layer_types(source_registered.layers)
     target_types = _layer_types(target_registered.layers)
-    bands = same_type_proportional_bands(source_types, target_types, width=args.band_width)
+    bands = stage1_layer_bands(
+        source_types,
+        target_types,
+        width=args.band_width,
+        alignment=args.layer_alignment,
+    )
 
     tokenizer = load_tokenizer(TARGET)
     documents = _load_documents(args, tokenizer)
@@ -273,7 +292,7 @@ def main() -> int:
         "tokens_source": "fineweb" if args.tokens_json is None else "provided_json",
         "band_width": args.band_width,
         "source_layers": [list(band) for band in bands],
-        "preserve_linear_phase": True,
+        "preserve_linear_phase": args.layer_alignment == SAME_PHASE_ALIGNMENT,
         "linear_phase_count": 3,
         "ridge_alpha": args.ridge_alpha,
         "chunk": args.chunk,
@@ -282,6 +301,8 @@ def main() -> int:
         "statistics_dtype": "float64",
         "code_commit": _git_commit(),
     }
+    if args.layer_alignment != SAME_PHASE_ALIGNMENT:
+        run_provenance["layer_alignment"] = args.layer_alignment
     snapshot_lengths = _snapshot_lengths(args.sequence_length, args.snapshot_stride)
     if args.snapshot_stride > 0:
         run_provenance.update(
