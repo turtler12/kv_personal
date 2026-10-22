@@ -12,7 +12,7 @@ OUT = Path(__file__).resolve().parent
 BENCHMARKS = ["QuALITY", "ContractNLI", "LongHealth", "LongBench v2", "BAMBOO PaperQA"]
 NATIVE_9B = np.array([0.83, 0.76, 0.85, 0.5051546392, 0.8571428571])
 STAGE1 = np.array([0.69, 0.56, 0.72, 0.3711340206, 0.8928571429])
-TASK_CHOICE = np.array([0.70, 0.81, 0.86, 0.4329896907, 0.8571428571])
+TASK_CHOICE = np.array([0.81, 0.79, 0.86, 0.4226804124, 0.8928571429])
 NATIVE_27B = np.array([0.83, 0.77, 0.90, 0.5567010309, 0.8809523810])
 
 NATIVE_9B_TTFT_MS = 264.555
@@ -53,7 +53,7 @@ def plot() -> None:
                 (1.0, native9_mean), xytext=(10, 8), textcoords="offset points", fontsize=10, fontweight="bold")
 
     deployment = [
-        ("Cold task-choice", speed(TTFT_MS["cold"]), task_mean, "#e59f2a", "X"),
+        ("Cold grouped map", speed(TTFT_MS["cold"]), task_mean, "#e59f2a", "X"),
         ("Source-cache hit", speed(TTFT_MS["source-cache hit"]), task_mean, "#56b870", "o"),
         ("Mapped-cache hit", speed(TTFT_MS["mapped-cache hit"]), task_mean, "#167a35", "o"),
     ]
@@ -62,7 +62,7 @@ def plot() -> None:
     ax.plot(frontier_x, frontier_y, color="#174f2a", linewidth=2.6, zorder=2)
     for label, x, y, color, marker in deployment:
         ax.scatter(x, y, s=220, marker=marker, color=color, edgecolor="black", linewidth=1.2, zorder=6)
-        offset = (10, -22) if label == "Cold task-choice" else (10, 8)
+        offset = (10, -22) if label == "Cold grouped map" else (10, 8)
         ax.annotate(f"{label}\n{x:.2f}×, {y:.3f}", (x, y), xytext=offset,
                     textcoords="offset points", fontsize=10)
 
@@ -77,7 +77,7 @@ def plot() -> None:
     ax.set_ylim(0.62, 0.81)
     ax.set_xlabel("TTFT speedup versus native Qwen3.5-9B  →  faster")
     ax.set_ylabel("unweighted mean accuracy across five benchmarks")
-    ax.set_title("Quality-speed Pareto frontier after task-matched cache training", fontsize=17, fontweight="bold")
+    ax.set_title("Quality-speed Pareto frontier after grouped task-matched training", fontsize=17, fontweight="bold")
     ax.grid(color="#d7dee2", linewidth=0.8)
     ax.set_axisbelow(True)
 
@@ -87,7 +87,7 @@ def plot() -> None:
     series = [
         ("Qwen3.5-9B native", NATIVE_9B, "white"),
         ("Stage-1 mapped", STAGE1, "#9bcf93"),
-        ("Task-choice mapped", TASK_CHOICE, "#2faa54"),
+        ("Grouped task-choice", TASK_CHOICE, "#2faa54"),
         ("Qwen3.8-27B native", NATIVE_27B, "black"),
     ]
     offsets = (np.arange(len(series)) - (len(series) - 1) / 2) * width
@@ -104,7 +104,7 @@ def plot() -> None:
 
     fig.suptitle("Qwen3.5-9B → Qwen3.8-27B hybrid-cache transfer", fontsize=22, y=0.985)
     fig.text(0.5, 0.951,
-             "Task-choice training maps only the document boundary, replays the query natively, and optimizes answer-choice KL.",
+             "Grouped recurrent coordinates plus task-choice training map the document boundary and optimize answer-choice KL.",
              ha="center", fontsize=11, color="#333")
     fig.text(0.5, 0.927,
              "Mapped-cache-hit TTFT is 51.9 ms versus 264.6 ms native 9B; 32-token generation remains slower on the 27B receiver.",

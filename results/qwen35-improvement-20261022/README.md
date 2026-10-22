@@ -301,4 +301,17 @@ Canonical 100-example acceptance:
 | ContractNLI | **0.81** | 0.79 | 0.76 | 0.77 |
 | two-benchmark mean | 0.755 | **0.800** | 0.795 | 0.800 |
 
-The grouped mapper is the first transfer candidate to exceed native 9B on the primary two-benchmark mean, while matching native 27B's mean. It trades 2 ContractNLI points for 11 QuALITY points relative to the shared task-choice mapper. A full five-benchmark screen is running before promotion.
+The grouped mapper is the first transfer candidate to exceed native 9B on the primary two-benchmark mean, while matching native 27B's mean. It trades 2 ContractNLI points for 11 QuALITY points relative to the shared task-choice mapper.
+
+The full canonical screen completed as follows:
+
+| Benchmark | grouped task-choice | native 9B | native 27B |
+|---|---:|---:|---:|
+| QuALITY | 0.810 | 0.830 | 0.830 |
+| ContractNLI | **0.790** | 0.760 | 0.770 |
+| LongHealth | **0.860** | 0.850 | 0.900 |
+| LongBench v2 | 0.423 | 0.505 | 0.557 |
+| BAMBOO PaperQA | **0.893** | 0.857 | 0.881 |
+| simple mean | **0.755** | 0.760 | 0.788 |
+
+This is within 0.54 accuracy points of native 9B on the five-benchmark mean and beats native 9B on three of five benchmarks. LongBench v2 is now the dominant remaining quality gap. At the previously validated mapped-cache-hit deployment point, the grouped artifact therefore delivers 5.09x native-9B TTFT speed at near-native aggregate quality. It is promoted as the current Pareto winner, while LongBench-focused and broader-data iterations continue.
