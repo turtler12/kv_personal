@@ -288,3 +288,17 @@ The completed five-benchmark screen shows that the improvement generalizes beyon
 The task-choice mapper gains 8.5 macro points over the promoted stage-1 base and comes within 2.8 points of native 9B. It beats native 9B on ContractNLI and LongHealth, ties it on BAMBOO, and remains below it on QuALITY and LongBench v2. Combined with mapped-cache-hit TTFT at 5.09x native-9B speed, this is a much stronger quality-speed Pareto point, but it does not yet satisfy the user's requirement of matching or beating native-9B quality overall. Grouped recurrent-coordinate, transition, and rank-32 task-choice arms remain active.
 
 The consolidated quality-speed frontier and canonical benchmark screen are rendered in `qwen35-task-choice-pareto.png` and `qwen35-task-choice-pareto.pdf`. The mapped-cache-hit point uses the exact cache-reuse TTFT probe. Its quality is the task-choice artifact's canonical five-benchmark mean because cache materialization is outside the measured request path and does not alter the mapped state.
+
+## 09:20 UTC grouped recurrent-coordinate breakthrough
+
+The QK-group/value-head-specific recurrent-coordinate arm reached held-out choice KL 0.1191 at step 96. Its initial save exposed a real artifact-assembly bug: finalization copied the stage-1 base metadata instead of the initialized grouped artifact metadata, causing rank-3 coordinate factors to be validated as shared rank-2 factors. Commit `671c03d9` fixes this and adds an end-to-end regression assertion. The completed best checkpoint was recovered without retraining and saved as SHA-256 `bea776a82d680e2112491c9e3860a8aa32d6ef63b28deec1d2cde89fe6a123b4`.
+
+Canonical 100-example acceptance:
+
+| Benchmark | shared task-choice | grouped task-choice | native 9B | native 27B |
+|---|---:|---:|---:|---:|
+| QuALITY | 0.70 | **0.81** | 0.83 | 0.83 |
+| ContractNLI | **0.81** | 0.79 | 0.76 | 0.77 |
+| two-benchmark mean | 0.755 | **0.800** | 0.795 | 0.800 |
+
+The grouped mapper is the first transfer candidate to exceed native 9B on the primary two-benchmark mean, while matching native 27B's mean. It trades 2 ContractNLI points for 11 QuALITY points relative to the shared task-choice mapper. A full five-benchmark screen is running before promotion.
