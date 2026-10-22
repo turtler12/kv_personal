@@ -73,7 +73,12 @@ Progress:
 - 22:51 knee sweep running (after the Blackwell smoke; env / sdpa / kernels / graphs / e2e evals PASS with the 12.9 ptxas).
   Blackwell cc 10.3 notes: cuDNN attention unusable (dropped automatically); Triton needs the CUDA 12.9 ptxas
   (TRITON_PTXAS_PATH) or the paged decode / CUDA graphs / fusion fall back to slow paths.
-- next: knee table + plot -> nu -> stage 2 -> screen6 x 100 -> `final_plots/ministral-3b_mistral-128b.png`.
+- 23:51 knee sweep done (stats dfe561a8e4a60405, nu-sweep-5ce07d2667d50092; plot `final_plots/layers/`). NOT usable
+  as is: held-out NLL 4: 2.52, 8: 2.55, 12: 1.62, 16: 2.74 and key NRMSE 4: .32, 8: 1.70, 12: .32, 16: 1.73 (> 1 =
+  worse than predicting zero, and a superset band cannot fit worse) -> a numerical / data problem, not a knee.
+  Kept as `nu-sweep-5ce07d2667d50092-fp32`; rerun with every ridge solve in float64 (`knee64.py`) to test the float32
+  solve (the config's `fit.solve_dtype`) on Mistral's un-normalised keys (Qwen3 keys are k_norm'ed).
+- next: debug the knee -> nu (user) -> stage 2 -> screen6 x 100 -> `final_plots/ministral-3b_mistral-128b.png`.
 
 Results: (pending) `/workspace/kvt/{stats,maps,results,runs/mistral}`; sweep table + knee plot under
 `stats/ministral-3b__mistral-128b/<stats_key>/nu-sweep-<key>/`.

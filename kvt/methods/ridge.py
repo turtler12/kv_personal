@@ -2,10 +2,12 @@
 uncentered, uncentered + intercept column), the single-source same-head R^2 layer scores, the relative-depth band and
 the top-k layer order, and the small helpers that turn per-(target layer, slot) solves into a :class:`SlotMap`.
 
-Numerics follow the old code: ``solve_spd`` = ``~/kvt_ref/kvt/ridge.py`` ``_solve_spd`` (Cholesky, direct-solve
-fallback) on ``gram + lam * I`` formed in the solve dtype (``GlobalsConfig.fit.solve_dtype``), re-solved in float64
-only when a float32 solve comes out non-finite (``ridge_from_moments``); both fallbacks are counted for the stage-1
-record. Centered systems are ``G - xs xs^T / n`` (symmetrised), uncentered ones the raw
+Numerics: ``solve_spd`` = Cholesky of ``gram + lam * I`` formed in the solve dtype (``GlobalsConfig.fit.solve_dtype``),
+as the old ``_solve_spd``; when that Cholesky fails or its solution is non-finite, the system is re-solved in float64
+(Cholesky, then a direct solve). A float32 system that does not factor is numerically singular (``lam`` on the summed
+Gram is tiny next to its diagonal), and a float32 direct solve of it returns finite garbage: Ministral-3B ->
+Mistral-128B nu 8 / 16 gave key NRMSE 1.7 instead of 0.31 (28 of 176 solves, up to 81% off the float64 solution).
+Both fallbacks are counted for the stage-1 record. Centered systems are ``G - xs xs^T / n`` (symmetrised), uncentered ones the raw
 ``G`` (``glm5_map.solve_base``), and the intercept variant augments the design with a column of ones (lambda on it
 too). Bands and top-k orders keep the old ``select_top_k_source_layers`` order (by score, ties -> lower layer), which
 is also the design column order of the old fits.
@@ -31,7 +33,8 @@ log = logging.getLogger(__name__)
 _DTYPES = {"float32": torch.float32, "float64": torch.float64}
 LAYER_SCORER = "same-head single-source centered ridge R^2, mean over dims and heads (r2-float-sst-v2)"
 Fallbacks = Counter
-"""Solve fallbacks of one fit: ``"lu"`` (Cholesky failed) and ``"float64"`` (float32 solve was non-finite)."""
+"""Solve fallbacks of one fit: ``"float64"`` (the float32 Cholesky failed or its solution was non-finite) and ``"lu"``
+(the float64 Cholesky failed too: a direct solve)."""
 
 
 def stage1_rules() -> GlobalsConfig:
@@ -68,21 +71,23 @@ def _spd(matrix: Tensor, rhs: Tensor, fallbacks: Fallbacks | None = None) -> Ten
 
 def solve_spd(gram: Tensor, rhs: Tensor, lam: float, *, dtype: str, fallbacks: Fallbacks | None = None) -> Tensor:
     """``(gram + lam I)^-1 rhs`` with both cast to ``dtype`` first (the old fits form the system in the solve dtype).
-    A non-finite float32 solution (near-singular in float32) is re-solved in float64 and cast back, as
-    ``ridge_from_moments`` did; a non-finite float64 solution raises. ``fallbacks`` counts both fallbacks."""
+    A float32 system whose Cholesky fails or whose solution is non-finite is re-solved in float64 (module doc) and
+    cast back; a non-finite float64 solution raises. ``fallbacks`` counts both fallbacks."""
     work = _dtype(dtype)
-    eye = torch.eye(gram.shape[-1], dtype=work, device=gram.device)
-    coef = _spd(gram.to(work) + lam * eye, rhs.to(work), fallbacks)
-    if bool(torch.isfinite(coef).all().item()):
-        return coef
     if work != torch.float64:
-        log.warning("ridge solve non-finite in %s (p=%d); re-solving in float64", dtype, gram.shape[-1])
+        eye = torch.eye(gram.shape[-1], dtype=work, device=gram.device)
+        factor, info = torch.linalg.cholesky_ex(gram.to(work) + lam * eye)
+        if bool((info == 0).all().item()):
+            coef = torch.cholesky_solve(rhs.to(work), factor)
+            if bool(torch.isfinite(coef).all().item()):
+                return coef
+        log.info("ridge solve: %s Cholesky failed or non-finite (p=%d); re-solving in float64", dtype, gram.shape[-1])
         if fallbacks is not None:
             fallbacks["float64"] += 1
-        eye64 = torch.eye(gram.shape[-1], dtype=torch.float64, device=gram.device)
-        coef = _spd(gram.to(torch.float64) + lam * eye64, rhs.to(torch.float64), fallbacks).to(work)
-        if bool(torch.isfinite(coef).all().item()):
-            return coef
+    eye64 = torch.eye(gram.shape[-1], dtype=torch.float64, device=gram.device)
+    coef = _spd(gram.to(torch.float64) + lam * eye64, rhs.to(torch.float64), fallbacks).to(work)
+    if bool(torch.isfinite(coef).all().item()):
+        return coef
     raise FloatingPointError(f"ridge solve is non-finite even in float64 (p={gram.shape[-1]})")
 
 
