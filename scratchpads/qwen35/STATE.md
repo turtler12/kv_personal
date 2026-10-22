@@ -100,3 +100,14 @@ Then end-to-end baseline: stage 1 (fixed) -> answers (4B) -> stage 2 (monitored)
   every stat equal to results/plots/qwen3.5-0.8b_qwen3.5-4b.json. DevEval qonly was never run (pending).
 * The branch-era tools (decode/run_screen.py, plot_export.py, screen6_*.sh) use the old eval ids and pair maps: they
   do not run on the merged code; new evals go through the pipeline (`kvt eval` / `kvt run`).
+
+## 2B ladder (2026-10-22; configs/pipelines/qwen3.5-2b-ladder.toml, commits 00e1e896 + next)
+* Models qwen3.5-{2b,9b,27b} (pins 15852e8c / c2022362 / fc05daec; weight_gb 3.76 / 17.91 / 53.79 meta build; card
+  sampling, 2B = small-model profiles as the 0.8B), pairs qwen3.5-2b__qwen3.5-{4b,9b,27b} (pool generic-mix-v1-qwen3.5;
+  tokenizer.json byte-identical across 0.8B..27B), pipeline: screen6 n=100, sup1k_s2, natives + qonly, 3 pair plots +
+  ladder plot. Key snapshot vs d473ac85: every existing key / DAG unchanged.
+* Sizes (scratchpads/qwen35/ladder/bands_and_memory.py): stage-1 map fp32 4B / 9B 9.81 GB, 27B 24.52 GB (6.13B params);
+  stage-1 moments fp64 69.9 / 69.9 / 158.2 GB (host), per-doc fp32 C product on the source GPU 14.5 / 14.5 / 43.5 GB.
+  Stage 2 2B->27B on ONE H100: 83.0 GB before activations -> no; the planner gives 2 GPUs (receiver [0, 1], map on 0).
+* Multi-GPU hybrid: Qwen35Adapter.load / from_slots / recording / decode state are per-layer-device; first 2-device
+  test tests/models_qwen35/test_qwen35_multigpu.py (CPU-only pass here; must pass on 2 GPUs before the 27B runs).
