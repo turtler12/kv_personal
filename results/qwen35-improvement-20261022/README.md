@@ -223,4 +223,19 @@ Receiver replay improves the promoted mapper but does not close the gap: at 1,02
 
 The promoted mapper's larger joint attention maps increase fused M0 TTFT to 456.1 ms for the context split and 434.3 ms for the full split. This is 1.77x and 1.86x faster than native 27B respectively, but slower than the smaller attention-oriented mapper because joint maps increase mapping cost. Quality and speed therefore both enter the final promotion decision.
 
-Raw benchmark and timing logs are archived under `raw/` in this result directory. `SHA256SUMS` currently covers 16 evidence files and can be verified from the repository root with `shasum -a 256 -c results/qwen35-improvement-20261022/SHA256SUMS`.
+Raw benchmark and timing logs are archived under `raw/` in this result directory. `SHA256SUMS` currently covers 17 evidence files and can be verified from the repository root with `shasum -a 256 -c results/qwen35-improvement-20261022/SHA256SUMS`.
+
+## 07:16 UTC promoted five-benchmark screen
+
+The promoted `local8-joint-content` stage-1 artifact completed the full canonical long-context screen:
+
+| Benchmark | native 9B | mapped M0 | native 27B |
+|---|---:|---:|---:|
+| QuALITY | 0.830 | 0.690 | 0.830 |
+| ContractNLI | 0.760 | 0.560 | 0.770 |
+| LongHealth | 0.850 | 0.720 | 0.900 |
+| LongBench v2 | 0.505 | 0.371 | 0.557 |
+| BAMBOO PaperQA | 0.857 | **0.893** | 0.881 |
+| simple mean | 0.760 | 0.647 | 0.788 |
+
+This is a real but task-specific success: the transferred cache beats both native 9B and native 27B on BAMBOO PaperQA, while the five-benchmark mean remains 11.4 points below native 9B. The result rules out a universal failure of the handoff, but also shows that the remaining discrepancy is concentrated in tasks requiring exact entailment, answer-option discrimination, and long-horizon state preservation. The next iteration therefore starts from this promoted layer/coordinate mapper and trains matched KL, multi-step transition, and transition-plus-state corrections before another downstream promotion decision.
