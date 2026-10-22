@@ -331,6 +331,12 @@ class Models:
             lay = None if self.devices else rank_layout(self.fi.src, self.fi.tgt,
                                                         stage_tokens(self.fi.ctx.rules, self.fi.method), train=True)
 
+            share = self.speed.receiver_first_share
+            if lay is not None and share != "auto" and len(lay.receiver) > 1:
+                from dataclasses import replace
+
+                lay = replace(lay, first_share=float(share))   # GPU 0 also holds the map (speed only)
+
             def place(role: str) -> Placement:
                 return Placement(self.devices) if lay is None else lay.placement(role)   # type: ignore[arg-type]
 
