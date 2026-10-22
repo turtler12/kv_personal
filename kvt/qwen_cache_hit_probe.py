@@ -34,11 +34,54 @@ def _legacy(cache: Any) -> tuple[tuple[Any, Any], ...]:
     return tuple(to_legacy_cache(cache))
 
 
+def _cache_entries(cache: Any) -> tuple[tuple[str, Any], ...]:
+    """Return every state tensor from legacy or typed Qwen3.5 caches."""
+
+    from .qwen35 import FullAttentionState, LinearAttentionState, Qwen35Cache
+
+    if isinstance(cache, Qwen35Cache):
+        entries: list[tuple[str, Any]] = []
+        for index, layer in enumerate(cache.layers):
+            if isinstance(layer, FullAttentionState):
+                if layer.keys is not None:
+                    entries.append((f"{index}:attention:key", layer.keys))
+                    entries.append((f"{index}:attention:value", layer.values))
+            elif isinstance(layer, LinearAttentionState):
+                if layer.conv_state is not None:
+                    entries.append((f"{index}:linear:conv", layer.conv_state))
+                if layer.recurrent_state is not None:
+                    entries.append((f"{index}:linear:recurrent", layer.recurrent_state))
+        return tuple(entries)
+    return tuple(
+        (f"{index}:{kind}", tensor)
+        for index, layer in enumerate(_legacy(cache))
+        for kind, tensor in zip(("key", "value"), layer, strict=True)
+    )
+
+
+def _cache_metadata(cache: Any) -> tuple[Any, ...]:
+    from .qwen35 import FullAttentionState, LinearAttentionState, Qwen35Cache
+
+    if not isinstance(cache, Qwen35Cache):
+        return ("legacy", len(_legacy(cache)))
+    layers = []
+    for layer in cache.layers:
+        if isinstance(layer, FullAttentionState):
+            layers.append((layer.layer_type, layer.is_initialized))
+        elif isinstance(layer, LinearAttentionState):
+            layers.append((
+                layer.layer_type,
+                layer.is_conv_state_initialized,
+                layer.is_recurrent_state_initialized,
+                layer.has_previous_state,
+            ))
+    return ("qwen35", cache.sequence_length, tuple(layers))
+
+
 def cache_nbytes(cache: Any) -> int:
     return sum(
         int(tensor.numel()) * int(tensor.element_size())
-        for layer in _legacy(cache)
-        for tensor in layer
+        for _label, tensor in _cache_entries(cache)
     )
 
 
@@ -46,29 +89,33 @@ def cache_fingerprint(cache: Any) -> str:
     """Exact, device-independent SHA-256 of cache metadata and tensor bytes."""
 
     digest = hashlib.sha256()
-    for layer_index, layer in enumerate(_legacy(cache)):
-        for kind, tensor in zip(("key", "value"), layer, strict=True):
-            meta = (
-                layer_index,
-                kind,
-                tuple(int(value) for value in tensor.shape),
-                str(tensor.dtype),
-            )
-            digest.update(repr(meta).encode("utf-8"))
-            raw = tensor.detach().contiguous().view(dtype=__import__("torch").uint8).cpu().numpy()
-            digest.update(memoryview(raw))
+    digest.update(repr(_cache_metadata(cache)).encode("utf-8"))
+    for label, tensor in _cache_entries(cache):
+        meta = (label, tuple(int(value) for value in tensor.shape), str(tensor.dtype))
+        digest.update(repr(meta).encode("utf-8"))
+        raw = tensor.detach().contiguous().view(dtype=__import__("torch").uint8).cpu().numpy()
+        digest.update(memoryview(raw))
     return digest.hexdigest()
 
 
 def caches_equal(left: Any, right: Any) -> bool:
-    first, second = _legacy(left), _legacy(right)
-    if len(first) != len(second):
+    first, second = _cache_entries(left), _cache_entries(right)
+    if _cache_metadata(left) != _cache_metadata(right) or len(first) != len(second):
         return False
     return all(
-        a.shape == b.shape and a.dtype == b.dtype and bool(a.equal(b))
-        for left_layer, right_layer in zip(first, second, strict=True)
-        for a, b in zip(left_layer, right_layer, strict=True)
+        left_label == right_label
+        and a.shape == b.shape
+        and a.dtype == b.dtype
+        and bool(a.equal(b))
+        for (left_label, a), (right_label, b) in zip(first, second, strict=True)
     )
+
+
+def _cache_mode(args: argparse.Namespace) -> str:
+    if args.cache_mode != "auto":
+        return args.cache_mode
+    pair = (args.source, args.target)
+    return "qwen35" if pair == ("qwen35-9B", "qwen38-27B") else "generic"
 
 
 def _sync(torch: Any, devices: tuple[str, str]) -> None:
@@ -172,6 +219,30 @@ def _decode_from_mapped(
     return _rollout(torch, target_model, boundary, tokens=continuation_tokens)
 
 
+def _qwen35_decode_from_mapped(
+    torch: Any,
+    target_model: Any,
+    boundary_token: Any,
+    mapped_cache: Any,
+    *,
+    continuation_tokens: int,
+) -> tuple[int, list[int]]:
+    """Decode exclusively through the typed Qwen3.5 cache primitives."""
+
+    from .qwen35 import prefill
+
+    logits, cache = prefill(target_model, boundary_token, mapped_cache)
+    first_token = int(torch.argmax(logits, dim=-1).item())
+    generated: list[int] = []
+    for offset in range(continuation_tokens):
+        token = int(torch.argmax(logits, dim=-1).item())
+        generated.append(token)
+        if offset + 1 < continuation_tokens:
+            token_tensor = torch.tensor([[token]], dtype=torch.long, device=boundary_token.device)
+            logits, cache = prefill(target_model, token_tensor, cache)
+    return first_token, generated
+
+
 def _validate_args(args: argparse.Namespace) -> None:
     if args.source_device == args.target_device:
         raise ValueError("the production probe requires distinct source and target devices")
@@ -181,6 +252,8 @@ def _validate_args(args: argparse.Namespace) -> None:
         raise ValueError("repetitions must be positive")
     if args.continuation_tokens != 32:
         raise ValueError("production acceptance requires exactly 32 continuation tokens")
+    if args.cache_mode == "qwen35" and (args.source, args.target) != ("qwen35-9B", "qwen38-27B"):
+        raise ValueError("qwen35 mode requires qwen35-9B -> qwen38-27B")
 
 
 def run_probe(args: argparse.Namespace) -> dict[str, Any]:
@@ -188,8 +261,6 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
     import torch
 
     from .decode import empty_cuda, model_device
-    from .mapper import load_mapper_artifact
-    from .modeling import QwenRotaryAdapter
     from .registry import load_model
 
     if not torch.cuda.is_available() or torch.cuda.device_count() < 2:
@@ -202,9 +273,19 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
                         local_files_only=args.local_files_only)
     source.model.eval().requires_grad_(False)
     target.model.eval().requires_grad_(False)
-    artifact = load_mapper_artifact(args.mapper, device=args.target_device)
-    source_rope = QwenRotaryAdapter(source.model)
-    target_rope = QwenRotaryAdapter(target.model)
+    mode = _cache_mode(args)
+    if mode == "qwen35":
+        from .qwen35_map import load as load_qwen35_map
+
+        artifact = load_qwen35_map(args.mapper, device=args.target_device)
+        source_rope = target_rope = None
+    else:
+        from .mapper import load_mapper_artifact
+        from .modeling import QwenRotaryAdapter
+
+        artifact = load_mapper_artifact(args.mapper, device=args.target_device)
+        source_rope = QwenRotaryAdapter(source.model)
+        target_rope = QwenRotaryAdapter(target.model)
 
     token_ids = target.tokenizer.apply_chat_template(
         [{"role": "user", "content": args.prompt}],
@@ -214,24 +295,61 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
     )
     if len(token_ids) < 2:
         raise ValueError("rendered prompt must contain at least two tokens")
-    prompt = torch.tensor([token_ids], dtype=torch.long, device=model_device(source.model))
-    prefix, boundary_token = prompt[:, :-1], prompt[:, -1:].to(model_device(target.model))
+    if mode == "qwen35":
+        from .qwen35 import input_device
 
-    def map_cache(source_cache: Any) -> Any:
-        return bridge_cache(
-            source.model,
-            target.model,
-            artifact,
-            source_cache,
-            bridge="mapped",
-            source_rope=source_rope,
-            target_rope=target_rope,
-        )
+        source_input_device = input_device(source.model)
+        target_input_device = input_device(target.model)
+    else:
+        source_input_device = model_device(source.model)
+        target_input_device = model_device(target.model)
+    prompt = torch.tensor([token_ids], dtype=torch.long, device=source_input_device)
+    prefix, boundary_token = prompt[:, :-1], prompt[:, -1:].to(target_input_device)
+
+    if mode == "qwen35":
+        from .qwen35 import from_dynamic, prefill_cache, to_dynamic
+        from .qwen35_map import map_state
+
+        embedding = target.model.get_input_embeddings().weight
+        placed_artifact = artifact.to(device=embedding.device)
+
+        def source_prefill() -> Any:
+            return prefill_cache(source.model, prefix)
+
+        def map_cache(source_cache: Any) -> Any:
+            target_cache = to_dynamic(target.model, None)
+            map_state(
+                placed_artifact,
+                source_cache,
+                target_cache,
+                device=embedding.device,
+                dtype=embedding.dtype,
+                compute_dtype=torch.float32,
+            )
+            return from_dynamic(target_cache)
+
+        decode_from_mapped = _qwen35_decode_from_mapped
+    else:
+        def source_prefill() -> Any:
+            return native_prefix_cache(source.model, prefix, cache_only=True)
+
+        def map_cache(source_cache: Any) -> Any:
+            return bridge_cache(
+                source.model,
+                target.model,
+                artifact,
+                source_cache,
+                bridge="mapped",
+                source_rope=source_rope,
+                target_rope=target_rope,
+            )
+
+        decode_from_mapped = _decode_from_mapped
 
     def cold_once() -> tuple[int, list[int]]:
-        source_cache = native_prefix_cache(source.model, prefix, cache_only=True)
+        source_cache = source_prefill()
         mapped = map_cache(source_cache)
-        return _decode_from_mapped(
+        return decode_from_mapped(
             torch, target.model, boundary_token, mapped,
             continuation_tokens=args.continuation_tokens,
         )
@@ -243,12 +361,12 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
     )
     cold_output = cold_once()
 
-    source_parent = native_prefix_cache(source.model, prefix, cache_only=True)
+    source_parent = source_prefill()
     source_before = cache_fingerprint(source_parent)
 
     def source_hit_once(source_cache: Any = source_parent) -> tuple[int, list[int]]:
         mapped = map_cache(source_cache)
-        return _decode_from_mapped(
+        return decode_from_mapped(
             torch, target.model, boundary_token, mapped,
             continuation_tokens=args.continuation_tokens,
         )
@@ -263,7 +381,7 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
 
     mapped_parent = map_cache(source_parent)
     mapped_before = cache_fingerprint(mapped_parent)
-    cold_mapped = map_cache(native_prefix_cache(source.model, prefix, cache_only=True))
+    cold_mapped = map_cache(source_prefill())
     source_hit_mapped = map_cache(source_parent)
     mapped_state_identical = caches_equal(cold_mapped, mapped_parent) and caches_equal(
         source_hit_mapped, mapped_parent
@@ -272,7 +390,7 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
     empty_cuda()
 
     def mapped_hit_once() -> tuple[int, list[int]]:
-        return _decode_from_mapped(
+        return decode_from_mapped(
             torch, target.model, boundary_token, mapped_parent,
             continuation_tokens=args.continuation_tokens,
         )
@@ -316,6 +434,7 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
         "models": {"source": args.source, "target": args.target},
         "devices": {"source": args.source_device, "target": args.target_device},
         "dtype": args.dtype,
+        "cache_mode": mode,
         "mapper": {"path": str(args.mapper), "digest": artifact.digest(), "fused": args.fused_map},
         "prompt_tokens": len(token_ids),
         "continuation_tokens": args.continuation_tokens,
@@ -334,6 +453,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--source", default="1.7B")
     parser.add_argument("--target", default="8B")
+    parser.add_argument("--cache-mode", choices=("auto", "generic", "qwen35"), default="auto")
     parser.add_argument("--source-device", default="cuda:0")
     parser.add_argument("--target-device", default="cuda:1")
     parser.add_argument("--dtype", choices=("bfloat16", "float32"), default="bfloat16")
