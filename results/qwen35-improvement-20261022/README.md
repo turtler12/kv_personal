@@ -171,3 +171,27 @@ This closes several causal questions with downstream evidence:
 Four additional completed factorial cells are now running the same canonical screen: `local8-joint-content`, `same8-joint-cache`, `local4-head-content`, and `same8-joint-content`. Six missing cells are fitting from the identical frozen 200-document, four-boundary token list on six additional H100s. A 16-token exact receiver-transition refinement is also running on a separate pair. This fills the interaction table instead of inferring a winner from training NRMSE or continuation KL.
 
 Commit `8e778c6c` removes the unused source LM-head projection from cache-transfer prefill. The production fused timing CLI is being rerun on two H100s with this cache-only path and writable local result roots. This optimization can reduce overhead versus native 27B, but it cannot by itself make sequential source prefill faster than running the 9B source model alone. The realistic acceptance target remains quality above native 9B with useful TTFT speedup versus native 27B.
+
+## 07:03 UTC expanded factorial and timing result
+
+Four more matched candidates completed the same real screen:
+
+| Candidate | Layer alignment | Attention transform | Key space | QuALITY | ContractNLI |
+|---|---|---|---|---:|---:|
+| `local8-joint-content` | local monotone top-8 | joint cross-head | content | **0.69** | **0.56** |
+| `same8-joint-content` | same-phase top-8 | joint cross-head | content | 0.56 | 0.43 |
+| `same8-joint-cache` | same-phase top-8 | joint cross-head | cache | 0.56 | 0.44 |
+| `local4-head-content` | local monotone top-4 | head-preserving | content | 0.41 | 0.36 |
+
+The best interaction is now unambiguous: local monotone layer neighborhoods, a joint cross-head attention transform, content-space key fitting, and a wider top-8 source band. `local8-joint-content` improves over `local4-joint-content` by 6 QuALITY points and 4 ContractNLI points, while removing either local alignment or cross-head mixing loses 13 to 28 points. It is promoted to a five-benchmark M0 screen and a matched 1,024-token replay screen. It still has not cleared native 9B on the two completed benchmarks.
+
+The production two-H100 timing run completed with fused mapping and cache-only source prefill on a 7,353-token QuALITY item:
+
+| Mode | Median TTFT | Speed versus native 27B |
+|---|---:|---:|
+| native Qwen3.5-9B | 255.2 ms | 3.17x |
+| mapped M0, context split | 407.9 ms | **1.98x** |
+| mapped M0, full split | 383.0 ms | **2.11x** |
+| native Qwen3.8-27B | 809.3 ms | 1.00x |
+
+For the context split, the measured median components were 250.6 ms source prefill, 54.2 ms mapping, 1.9 ms transfer, and 86.8 ms receiver decode. Cache-only prefill therefore preserves an almost 2x speedup versus native 27B, but the sequential architecture remains 152.7 ms slower than native 9B because the source prefill alone approximately equals the native-9B request. Meeting a literal faster-than-native-9B TTFT target requires overlapping or avoiding source prefill, not only improving mapper quality.
