@@ -4,8 +4,19 @@ Rank r of ``world`` holds the KV heads :func:`kv_slice` and the query heads :fun
 ``world`` > n_kv the KV heads are replicated: rank r holds KV head ``r * n_kv // world``, as vLLM). ``q_proj`` /
 ``k_proj`` / ``v_proj`` and the MLP's ``gate_proj`` / ``up_proj`` are column-parallel, ``o_proj`` / ``down_proj``
 row-parallel (:class:`RowParallelLinear`: local product, all-reduce, then the bias once); embeddings, ``lm_head``,
-norms (incl. Qwen3's per-head-dim ``q_norm`` / ``k_norm``), the rotary module and MoE blocks are replicated. The
-residual stream is identical on every rank after each all-reduce, so the logits are too.
+norms (incl. Qwen3's per-head-dim ``q_norm`` / ``k_norm``) and the rotary module are replicated. The residual stream
+is identical on every rank after each all-reduce, so the logits are too.
+
+**MoE blocks: expert parallel** (:func:`shard_moe_block`; ERNIE-4.5-21B-A3B, and any HF MoE block whose ``experts``
+hold 3-D ``gate_up_proj`` / ``down_proj`` [experts, ...] next to a ``gate`` router, as GLM-4.7-Flash / GLM-5.3). The
+router (``gate``, incl. its score-correction bias) is replicated, so every rank routes every token identically; rank r
+holds the whole experts :func:`expert_slice` (every experts tensor whose first dim is the expert count is cut there)
+and runs the routed tokens of its own experts only (the others' ids become HF's expert-parallel sentinel = the local
+expert count, their weights 0: every HF experts implementation skips them). The shared experts (a dense MLP) are
+column / row cut WITHOUT their own all-reduce (or, when their width does not split, they are not plain linears or
+their down projection has a bias, run whole on rank 0 alone), so the block's output is a partial sum on every rank
+and ONE all-reduce per block (a forward hook) makes it whole; Megatron's f on the block input sums the input
+gradient. TP 1 is untouched.
 
 :func:`shard_gqa_model` keeps q / k / v and gate / up as plain ``nn.Linear`` holding their local rows (so
 ``kvt.models.gqa_decode.fuse_qkv`` fuses the local projections unchanged) and puts Megatron's f
@@ -199,7 +210,8 @@ def _dense_mlp(mlp: nn.Module) -> bool:
 
 
 def shard_plan(model: nn.Module, rank: int, world: int) -> ShardPlan:
-    """The cuts of ``model`` (a HF Qwen3 / Ministral3 / ERNIE-4.5 causal LM, ``model.model.layers``) for ``rank``."""
+    """The cuts of ``model`` (a HF Qwen3 / Ministral3 / ERNIE-4.5 (MoE) causal LM, ``model.model.layers``) for
+    ``rank``: heads, dense-MLP widths and (MoE blocks) whole experts + shared-expert widths (:func:`moe_cuts`)."""
     n_q, n_kv, hd = _text_geometry(model.config)
     q, kv = q_slice(n_q, n_kv, world, rank), kv_slice(n_kv, world, rank)
     cuts: dict[str, tuple[int, slice]] = {}
@@ -219,7 +231,131 @@ def shard_plan(model: nn.Module, rank: int, world: int) -> ShardPlan:
                 if getattr(mlp, proj).bias is not None:
                     cuts[f"{base}.mlp.{proj}.bias"] = (0, inter)
             cuts[f"{base}.mlp.down_proj.weight"] = (1, inter)
+        elif moe_experts(mlp) is not None:
+            cuts.update(moe_cuts(f"{base}.mlp", mlp, rank, world))
     return ShardPlan(rank=rank, world=world, n_q=n_q, n_kv=n_kv, head_dim=hd, q=q, kv=kv, cuts=cuts)
+
+
+# ------------------------------------------------------------------------------------------------- MoE: expert parallel
+def moe_experts(mlp: nn.Module) -> nn.Module | None:
+    """The routed-experts module of an HF MoE block (``mlp.experts`` holding a 3-D ``gate_up_proj`` [experts, ...]
+    next to a ``gate`` router), else None (a dense MLP or no MLP)."""
+    ex = getattr(mlp, "experts", None)
+    w = getattr(ex, "gate_up_proj", None) if isinstance(ex, nn.Module) else None
+    return ex if isinstance(w, Tensor) and w.ndim == 3 and getattr(mlp, "gate", None) is not None else None
+
+
+def expert_slice(n_experts: int, world: int, rank: int) -> slice:
+    """The routed experts of ``rank``: ``n_experts / world`` whole experts, contiguous (``world`` must divide)."""
+    return _even(n_experts, world, rank, "the routed experts")
+
+
+def _expert_tensors(ex: nn.Module) -> list[tuple[str, Tensor]]:
+    """The experts module's own parameters and buffers whose first dim is the expert count (weights, biases, FP8
+    scales), by name."""
+    n = int(ex.gate_up_proj.shape[0])
+    own = [*ex.named_parameters(recurse=False), *ex.named_buffers(recurse=False)]
+    return [(name, t) for name, t in own if t is not None and t.ndim and int(t.shape[0]) == n]
+
+
+def _shared_split(mlp: nn.Module, world: int, rank: int) -> slice | None:
+    """The shared-expert width slice of ``rank``, or None when the shared experts run whole on rank 0 (their width does
+    not split over ``world``, they are not plain linears, or their down projection has a bias)."""
+    shared = getattr(mlp, "shared_experts", None)
+    if (shared is None or not _dense_mlp(shared) or int(shared.gate_proj.out_features) % world
+            or shared.down_proj.bias is not None):
+        return None
+    return _even(int(shared.gate_proj.out_features), world, rank, "the shared-expert width")
+
+
+def moe_cuts(prefix: str, mlp: nn.Module, rank: int, world: int) -> dict[str, tuple[int, slice]]:
+    """The checkpoint cuts of MoE block ``mlp`` at ``prefix`` (``model.layers.<i>.mlp``) for ``rank``: every experts
+    tensor of :func:`_expert_tensors` on its expert dim, the shared experts' gate / up rows and down columns."""
+    ex = moe_experts(mlp)
+    if ex is None:
+        raise ValueError(f"{prefix}: not an MoE block with 3-D experts")
+    es = expert_slice(int(ex.gate_up_proj.shape[0]), world, rank)
+    cuts = {f"{prefix}.experts.{name}": (0, es) for name, _ in _expert_tensors(ex)}
+    inter = _shared_split(mlp, world, rank)
+    if inter is not None:
+        shared = mlp.shared_experts
+        for proj in ("gate_proj", "up_proj"):
+            cuts[f"{prefix}.shared_experts.{proj}.weight"] = (0, inter)
+            if getattr(shared, proj).bias is not None:
+                cuts[f"{prefix}.shared_experts.{proj}.bias"] = (0, inter)
+        cuts[f"{prefix}.shared_experts.down_proj.weight"] = (1, inter)
+    return cuts
+
+
+class _LocalExperts:
+    """Forward pre-hook of a sharded experts module: the global expert ids of the routed tokens become local ids
+    (``id - start``), every other rank's expert the sentinel ``n`` (= the local expert count) with weight 0, which
+    every HF experts implementation skips (expert parallel)."""
+
+    def __init__(self, start: int, n: int) -> None:
+        self.start, self.n = start, n
+
+    def remap(self, idx: Tensor, w: Tensor) -> tuple[Tensor, Tensor]:
+        local = idx - self.start
+        inside = (local >= 0) & (local < self.n)
+        return torch.where(inside, local, torch.full_like(local, self.n)), w * inside.to(w.dtype)
+
+    def __call__(self, mod: nn.Module, args: tuple, kwargs: dict) -> tuple[tuple, dict]:
+        if len(args) >= 3:              # (hidden_states, top_k_index, top_k_weights, ...)
+            idx, w = self.remap(args[1], args[2])
+            return (args[0], idx, w, *args[3:]), kwargs
+        names = [k for k in kwargs if "ind" in k] + [k for k in kwargs if "weight" in k]
+        if len(args) == 1 and len(names) == 2:
+            idx, w = self.remap(kwargs[names[0]], kwargs[names[1]])
+            return args, {**kwargs, names[0]: idx, names[1]: w}
+        raise ValueError(f"{type(mod).__name__}: no (expert ids, routing weights) arguments to remap")
+
+
+def _zeros_like_input(x: Tensor, *args: Any, **kwargs: Any) -> Tensor:
+    """The shared experts of ranks other than 0 when they run whole on rank 0: a zero partial sum."""
+    return torch.zeros_like(x)
+
+
+def _reduce_output(mod: nn.Module, args: tuple, out: Any) -> Any:
+    """Forward hook of an expert-parallel MoE block: the ranks' partial outputs summed (Megatron's g; a tuple output's
+    first element). The output is cloned under autograd (it may be a view of the block's buffer)."""
+    first = out[0] if isinstance(out, tuple) else out
+    if torch.is_grad_enabled() and first.requires_grad:
+        first = first.clone()
+    first = tp.reduce_from(first)
+    return (first, *out[1:]) if isinstance(out, tuple) else first
+
+
+def shard_moe_block(mlp: nn.Module, *, rank: int, world: int) -> None:
+    """Expert-parallel ``mlp`` in place (module doc): the experts tensors cut to :func:`expert_slice` (``num_experts``
+    local, ids remapped by a pre-hook), the shared experts width-cut without all-reduce (or zero on ranks other than 0),
+    Megatron's f on the block input and one all-reduce of its output. The router stays whole."""
+    ex = moe_experts(mlp)
+    if ex is None:
+        raise ValueError(f"{type(mlp).__name__}: not an MoE block with 3-D experts")
+    es = expert_slice(int(ex.gate_up_proj.shape[0]), world, rank)
+    for name, t in _expert_tensors(ex):
+        piece = _take(t.detach(), 0, es)
+        if name in ex._parameters:
+            ex._parameters[name] = nn.Parameter(piece, requires_grad=t.requires_grad)
+        else:
+            ex._buffers[name] = piece
+    if isinstance(getattr(ex, "num_experts", None), int):
+        ex.num_experts = es.stop - es.start
+    ex._is_expert_parallel = True   # HF grouped_mm / batched_mm mask the sentinel rows only with this flag set
+    ex.register_forward_pre_hook(_LocalExperts(es.start, es.stop - es.start), with_kwargs=True)
+    shared = getattr(mlp, "shared_experts", None)
+    inter = _shared_split(mlp, world, rank)
+    if inter is not None:
+        _slice_linear(shared.gate_proj, inter)
+        _slice_linear(shared.up_proj, inter)
+        _slice_cols(shared.down_proj, inter)
+        if hasattr(shared, "intermediate_size"):
+            shared.intermediate_size = inter.stop - inter.start
+    elif shared is not None and rank != 0:
+        shared.forward = _zeros_like_input
+    mlp.register_forward_pre_hook(_input_hook, with_kwargs=True)
+    mlp.register_forward_hook(_reduce_output)
 
 
 def _input_hook(mod: nn.Module, args: tuple, kwargs: dict) -> tuple[tuple, dict] | None:
@@ -242,11 +378,20 @@ def _slice_linear(lin: nn.Linear, rows: slice) -> None:
     lin.out_features = rows.stop - rows.start
 
 
+def _slice_cols(lin: nn.Linear, cols: slice) -> None:
+    """``lin`` (no bias) keeps input ``cols`` in place: a partial product, NOT all-reduced (the caller sums)."""
+    if lin.bias is not None:
+        raise ValueError("a partial-sum linear must have no bias")
+    lin.weight = nn.Parameter(_take(lin.weight.detach(), 1, cols), requires_grad=lin.weight.requires_grad)
+    lin.in_features = cols.stop - cols.start
+
+
 def shard_gqa_model(model: nn.Module, *, rank: int | None = None, world: int | None = None) -> ShardPlan | None:
     """Shard ``model`` (real or meta tensors) in place over ``world`` ranks (default: the ``tp`` group) and return
     its :class:`ShardPlan` (also ``model._kvt_tp``); world 1 leaves the model untouched and returns None. Column
     slices for q / k / v (+ the local ``num_key_value_groups``) and dense-MLP gate / up, :class:`RowParallelLinear`
-    for o_proj / down_proj, Megatron's f as a pre-hook on each attention and dense MLP; MoE blocks stay replicated."""
+    for o_proj / down_proj, Megatron's f as a pre-hook on each attention and dense MLP; MoE blocks expert parallel
+    (:func:`shard_moe_block`)."""
     rank = tp.rank if rank is None else rank
     world = tp.world if world is None else world
     if world == 1:
@@ -275,5 +420,7 @@ def shard_gqa_model(model: nn.Module, *, rank: int | None = None, world: int | N
             if hasattr(mlp, "intermediate_size"):
                 mlp.intermediate_size = inter.stop - inter.start
             mlp.register_forward_pre_hook(_input_hook, with_kwargs=True)
+        elif moe_experts(mlp) is not None:
+            shard_moe_block(mlp, rank=rank, world=world)
     model._kvt_tp = plan
     return plan

@@ -8,7 +8,9 @@ backward at all. :func:`install` replaces both names in the modeling module with
 gradient runs the fast kernel; a call that does (grad mode on and an input requiring grad, the frozen prefix's S
 included) runs the fast kernel when :func:`fast_backward` holds for it on that device, else transformers' torch
 reference (the same math in float32; slower, more memory). The choice is made at forward time from the inputs, so a
-recomputed forward (activation checkpointing) makes the same one.
+recomputed forward (activation checkpointing) makes the same one. Under tensor parallelism (``docs/TP.md``) the kernels
+see this rank's heads only, and the probe's verdict is agreed over the ranks (``tp.agree_min``: the reference unless
+every rank's fast kernel passed), so every rank runs the same kernel.
 
 :func:`fast_backward` probes once per (kernel, device), in a fresh thread (outside the caller's grad mode and saved-
 tensor hooks): a small forward + backward of the fast kernel at the real head dim against the reference; a refusal,
@@ -122,6 +124,10 @@ def fast_backward(d: Dispatch, device: torch.device) -> bool:
         else:
             with ThreadPoolExecutor(1) as pool:
                 ok, why = pool.submit(_probe, d, device).result()
+            from kvt.dist import tp
+
+            if tp.active:   # every tensor-parallel rank runs the same kernel (identical loss on every rank)
+                ok = bool(tp.agree_min(int(ok)))
             _FAST_BWD[key] = ok
             log.warning("%s on %s with grad: %s (%s)", d.name, device, "fast kernel" if ok else "torch reference", why)
     return _FAST_BWD[key]

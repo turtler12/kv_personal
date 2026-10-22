@@ -44,7 +44,19 @@ same cache layout is one more entry.
 **Loading.** GLM-5.3's FP8 checkpoint stores the indexer's ``weights_proj`` in bf16 but its config's
 ``modules_to_not_convert`` names it ``indexers_proj`` (not a module of transformers' tree), so it is added explicitly
 and checked after load (:func:`check_bf16_modules`); FP8 row chunking is installed (``kvt/models/fp8_grad.py``).
+``$KVT_FP8_KERNEL_DIR`` loads the FP8 Triton kernels from a local snapshot (no Hub call per process:
+:func:`use_local_fp8_kernels`).
 Placement: the byte-balanced map of ``kvt/models/placement.py``.
+
+**Tensor parallelism** (``docs/TP.md``; :mod:`kvt.dist.mla`, :mod:`kvt.dist.moe`): on ``kvt.dist.shard.tp_placement()``
+at world > 1 each rank streams only its attention heads (q / kv_b column, o_proj row + all-reduce), its routed experts
+(expert parallel, one all-reduce per MoE block with the shared experts) and its dense-MLP columns onto ``tp.device()``;
+latent / rope-key projections, the DSA indexer, router, norms, embeddings and ``lm_head`` are replicated, so the cache,
+the slots, the indexer's top-k and the logits are identical on every rank and ``to_slots`` / ``from_slots`` / the
+decode state need no collective. ``adapter.tp`` is the rank's plan with ONE replicated KV head (``n_kv = 1``): maps,
+whole-slot views and stage-2 gradient sums treat the latent like a GQA KV head held by every rank (each rank's slot
+gradient covers its query heads; ``GradSync`` sums it). ``o_proj_inputs`` all-gathers the heads; ``attention_mass``
+sums the heads over ranks. At world 1 the load is today's ``from_pretrained`` (on ``tp.device()``).
 
 **Capabilities:** ATTENTION_SCORES only. ``attention_mass`` is NEW code with no reference in the old code base: the
 retrieval mass of absorbed queries over the cached latents + rope keys with a DENSE causal softmax (the DSA top-k
@@ -55,6 +67,7 @@ every head).
 from __future__ import annotations
 
 import functools
+import types
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import AbstractContextManager, contextmanager, nullcontext
 from dataclasses import dataclass
@@ -85,6 +98,7 @@ if TYPE_CHECKING:
     from transformers import PretrainedConfig
 
     from kvt.config.schema import ModelSpec
+    from kvt.dist.shard import ShardPlan
 
 MIN_TRANSFORMERS = (5, 15)
 """Oldest transformers with the compressed MLA cache and the GlmMoeDsa / Glm4MoeLite classes (a true constant)."""
@@ -177,6 +191,33 @@ def check_bf16_modules(model: nn.Module, bf16_in_ckpt: Sequence[str]) -> None:
                            "modules_to_not_convert did not reach the quantizer")
 
 
+FP8_KERNEL_DIR_ENV = "KVT_FP8_KERNEL_DIR"
+"""Env: a local snapshot of ``kernels-community/finegrained-fp8`` (``.../snapshots/<sha>``) to load the FP8 Triton
+kernels from (:func:`use_local_fp8_kernels`) instead of resolving them on the Hub in every process."""
+
+
+def use_local_fp8_kernels() -> str | None:
+    """When ``$KVT_FP8_KERNEL_DIR`` is set: register that local ``finegrained-fp8`` kernel snapshot with transformers'
+    hub-kernel loader and drop the optional DeepGEMM kernel from its Hub table (FP8 linears / experts then run the
+    Triton kernels, the path every H200 run took), so a load makes NO Hub API call. Each rank of a tensor-parallel
+    launch would otherwise resolve both kernels on the Hub (several API requests per process: 8 ranks hit the account's
+    rate limit, a 429 that fails the load). Returns the directory used (None: unset, the Hub as before)."""
+    import os
+
+    path = os.environ.get(FP8_KERNEL_DIR_ENV)
+    if not path:
+        return None
+    from pathlib import Path
+
+    from kernels import get_local_kernel
+    from transformers.integrations import hub_kernels
+
+    if not isinstance(hub_kernels._KERNEL_MODULE_MAPPING.get("finegrained-fp8"), types.ModuleType):
+        hub_kernels._KERNEL_MODULE_MAPPING["finegrained-fp8"] = get_local_kernel(Path(path), trust_remote_code=True)
+    hub_kernels._HUB_KERNEL_MAPPING.pop("deep-gemm", None)
+    return path
+
+
 def _text_config(hf_config: PretrainedConfig) -> PretrainedConfig:
     return hf_config.get_text_config() if hasattr(hf_config, "get_text_config") else hf_config
 
@@ -192,6 +233,8 @@ class MlaDsaAdapter(ModelAdapter):
     capabilities: ClassVar[Capability] = Capability.ATTENTION_SCORES
     engine: ClassVar[Literal["ring", "padded"]] = "padded"
     kind: ClassVar[AdapterKind] = "mla_dsa"
+    tp: ShardPlan | None = None
+    """Tensor parallel (``kvt.dist.mla``): this rank's shard, ONE replicated KV head (slots are the whole model's)."""
     ROUTES: ClassVar[Mapping[str, tuple[str, ...]]] = {
         "rope_k": ("rope_k",), "latent": ("latent",), "index": ("rope_k", "latent")}
     """Same-kind routing (critic #1; old ``glm5_map.py:203-213, 258``): rope keys from rope keys, latents from
@@ -242,6 +285,8 @@ class MlaDsaAdapter(ModelAdapter):
         from transformers import AutoModelForCausalLM
 
         from kvt import paths
+        from kvt.dist import tp
+        from kvt.dist.shard import is_tp_placement, shard_of
         from kvt.models import registry
         from kvt.models.fp8_grad import install_fp8_row_chunking
         from kvt.models.fuse import fuse_elementwise
@@ -259,11 +304,19 @@ class MlaDsaAdapter(ModelAdapter):
         if fp8 != (spec.weights == "fp8_native"):
             raise ValueError(f"{spec.name}: weights = {spec.weights!r} but the checkpoint is "
                              f"{'FP8' if fp8 else 'not FP8'}")
-        devices = tuple(placement.devices)
-        dmap = device_map(spec, placement, cfg) if len(devices) > 1 else {"": devices[0]}
-        model = AutoModelForCausalLM.from_pretrained(
-            spec.hf_id, revision=spec.revision, cache_dir=str(paths.weights_cache(spec.hf_cache)), config=cfg,
-            device_map=dmap, dtype=torch.bfloat16, attn_implementation="sdpa").eval()
+        if fp8:
+            use_local_fp8_kernels()      # before any FP8 kernel resolves (from_pretrained may resolve them)
+        sharded = is_tp_placement(placement)
+        devices = (str(tp.device()),) if sharded else tuple(placement.devices)
+        if sharded and tp.world > 1:     # this rank's heads / experts, streamed (kvt.dist.mla)
+            from kvt.dist.mla import load_sharded
+
+            model = load_sharded(spec, cfg, device=devices[0], dtype=torch.bfloat16)
+        else:
+            dmap = device_map(spec, placement, cfg) if len(devices) > 1 else {"": devices[0]}
+            model = AutoModelForCausalLM.from_pretrained(
+                spec.hf_id, revision=spec.revision, cache_dir=str(paths.weights_cache(spec.hf_cache)), config=cfg,
+                device_map=dmap, dtype=torch.bfloat16, attn_implementation="sdpa").eval()
         for p in model.parameters():
             p.requires_grad_(False)
         if fp8:
@@ -272,6 +325,7 @@ class MlaDsaAdapter(ModelAdapter):
         fuse_elementwise(model)
         a = cls()
         a.spec, a.model, a.cache, a.placement = spec, model, cache, placement
+        a.tp = shard_of(model)
         a.tok = registry.load_tokenizer(spec)
         a.prefill_chunk = prefill_chunk
         a.layer_devices = tuple(next(layer.parameters()).device for layer in a.decoder_layers())
@@ -347,7 +401,11 @@ class MlaDsaAdapter(ModelAdapter):
         pos = torch.arange(past, past + ids.shape[1]).expand(ids.shape[0], -1)
         with torch.no_grad(), self._record_outputs(layers, lambda m: m.self_attn.o_proj, inputs=True) as got:
             self.forward(ids, cache, position_ids=pos)
-        return [got[i][:, -1].detach() for i in layers]
+        if self.tp is None:
+            return [got[i][:, -1].detach() for i in layers]
+        from kvt.dist import tp
+
+        return [tp.all_gather(got[i][:, -1].detach().contiguous(), -1) for i in layers]   # every rank's heads
 
     # ---------------------------------------------------------------------------------------------- slots
     def to_slots(self, cache: NativeCache, *, stride: int = 1, positions: Tensor | None = None) -> Slots:
@@ -480,6 +538,11 @@ class MlaDsaAdapter(ModelAdapter):
                         probs = torch.softmax(scores[0].masked_fill(~causal[None], float("-inf")), -1).sum(0)
                         eligible = (keys[None, :] <= (qp[:, None] - min_gap)).float()
                         mass[i, :T] += (probs * eligible).sum(0).cpu()
+        if self.tp is not None and len(qpos):     # this rank's query heads: the sum over all heads
+            from kvt.dist import tp
+
+            comm = tp.device() if tp.backend == "nccl" else torch.device("cpu")
+            mass = tp.all_reduce(mass.to(comm)).cpu()
         mass[:, :sinks] = 0.0
         return mass.view(L, 1, n_samples, stride).sum(-1)
 

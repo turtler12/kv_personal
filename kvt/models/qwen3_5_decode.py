@@ -24,6 +24,10 @@ flash-linear-attention's kernels where installed, exactly as HF's decode on a Dy
 A recurrent state only grows at its end: ``fill`` writes at ``start`` = the slot's length (0 = a fresh row: its old
 state is never read), and ``insert`` takes a whole prefix cache (S cannot be cut back to fewer tokens). Not CUDA-graph
 capturable (host-side lengths: a step reads the active flags on the host, as the MLA state does).
+
+Tensor parallelism (``docs/TP.md``, :mod:`kvt.dist.shard_deltanet`): on a head-sharded adapter every buffer holds this
+rank's heads (``adapter.n_kv``, each DeltaNet layer's local ``conv_dim`` / ``num_v_heads``), so :func:`decode_bytes`
+is per rank; the forwards' all-reduces make the logits identical on every rank, which run the same calls in lockstep.
 """
 
 from __future__ import annotations

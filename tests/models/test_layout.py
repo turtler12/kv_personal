@@ -1,11 +1,15 @@
 """The GPU layout rule (``kvt.models.placement.pair_layout``): derived from per-GPU memory, never a GPU-specific count.
 Pairs x pods (4 x H200 141 GB, 2 x B300 288 GB, 8 x B200 180 GB) give the expected, fitting layouts; the Mistral and
 GLM pipelines plan on a 4 x H200 and a 2 x B300 description; ``ModelSpec.weight_gb`` matches a meta build of each
-pinned config (when its config.json is cached). CPU only."""
+pinned config (when its config.json is cached). With ``SpeedConfig.tensor_parallel = "auto"`` the Mistral, GLM, Qwen
+ladder and smoke pipelines plan their tensor-parallel layouts on 4x141 / 8x141 / 4x288 / 8x180 / 2x288 descriptions
+(the receivers' HF config numbers given here), and ``"off"`` plans exactly the layer split. CPU only."""
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -113,11 +117,18 @@ PIPES = Path(__file__).resolve().parents[2] / "configs" / "pipelines"
 @pytest.mark.parametrize("pod", ["4x141", "2x288"])
 def test_mistral_and_glm_pipelines_plan(pod: str, monkeypatch: pytest.MonkeyPatch) -> None:
     """mistral.toml plans on both pods (fit / mapped evals / 128B natives on 3 H200 or 2 B300, the 3B on 1);
-    glm.toml needs 8 x H200 / 4 x B300 and says so (a plan error naming the GPUs it needs)."""
+    glm.toml needs 8 x H200 / 4 x B300 and says so (a plan error naming the GPUs it needs). The layer split:
+    ``tensor_parallel = "off"`` pinned (whatever the default)."""
     monkeypatch.setenv("HF_HUB_OFFLINE", "1")
     gpus = P.Gpus.parse(pod)
     need = 3 if gpus.mem < 200 * P.GB else 2
-    dag = plan(load_context(PIPES / "mistral.toml", gpus=gpus))
+
+    def load_off(path: Path):  # noqa: ANN202
+        ctx = load_context(path, gpus=gpus)
+        ctx.pipeline = replace(ctx.pipeline, speed=replace(ctx.pipeline.speed, tensor_parallel="off"))
+        return ctx
+
+    dag = plan(load_off(PIPES / "mistral.toml"))
     assert not dag.errors(), "\n".join(map(str, dag.errors()))
     for n in dag.steps.values():
         if n.res.gpus:
@@ -125,7 +136,112 @@ def test_mistral_and_glm_pipelines_plan(pod: str, monkeypatch: pytest.MonkeyPatc
             assert n.res.gpus == (need if big else 1), (n.key, n.res.gpus)
     lines = plan_lines(dag)
     assert lines[0].endswith(f"on {gpus}") and any("ministral-3b -> mistral-128b train @ 32768" in x for x in lines)
-    glm = plan(load_context(PIPES / "glm.toml", gpus=gpus))
+    glm = plan(load_off(PIPES / "glm.toml"))
     want = "needs 8 GPUs of 141.0 GB" if need == 3 else "needs 4 GPUs of 288.0 GB"
     assert any(want in str(e) for e in glm.errors()), "\n".join(map(str, glm.errors()))
     assert not any("GPU" not in str(e) for e in glm.errors()), "\n".join(map(str, glm.errors()))
+
+
+# ------------------------------------------------------------------------------------------------- tensor parallel
+_GLM = dict(kv_lora_rank=512, qk_nope_head_dim=192, qk_rope_head_dim=64, v_head_dim=256, n_shared_experts=1,
+            vocab_size=154880, tie_word_embeddings=False)
+CONFIGS = {   # what kvt.models.placement.tp_dims reads of the pinned config.json of the models TP is planned for
+    "mistral-128b": SimpleNamespace(model_type="ministral3", num_attention_heads=96, num_key_value_heads=8, head_dim=128,
+                                    hidden_size=12288, intermediate_size=28672, num_hidden_layers=88, vocab_size=131072,
+                                    tie_word_embeddings=False),
+    "glm4.7-flash": SimpleNamespace(model_type="glm4_moe_lite", num_attention_heads=20, num_key_value_heads=20,
+                                    hidden_size=2048, intermediate_size=10240, num_hidden_layers=47, q_lora_rank=768,
+                                    n_routed_experts=64, moe_intermediate_size=1536, **_GLM),
+    "glm5.3": SimpleNamespace(model_type="glm_moe_dsa", num_attention_heads=64, num_key_value_heads=64, hidden_size=6144,
+                              intermediate_size=12288, num_hidden_layers=78, q_lora_rank=2048, n_routed_experts=256,
+                              moe_intermediate_size=2048, index_n_heads=32, index_head_dim=128, **_GLM),
+}
+
+
+def _tp_plan(name: str, pod: str, degree: str, monkeypatch: pytest.MonkeyPatch):  # noqa: ANN202
+    """The DAG of pipeline ``name`` on ``pod`` with ``speed.tensor_parallel = degree`` (configs from ``CONFIGS``)."""
+    from kvt.pipeline import dag as D
+
+    def cfg(spec):  # noqa: ANN001, ANN202
+        if spec.name not in CONFIGS:
+            raise AssertionError(f"read the HF config of {spec.name} (fits one GPU: no TP considered)")
+        return CONFIGS[spec.name]
+
+    monkeypatch.setattr(D, "_hf_config", cfg)
+    ctx = load_context(PIPES / f"{name}.toml", gpus=P.Gpus.parse(pod))
+    ctx.pipeline = replace(ctx.pipeline, speed=replace(ctx.pipeline.speed, tensor_parallel=degree))
+    return plan(ctx)
+
+
+def _gpu_steps(dag) -> dict[str, tuple[int, int]]:  # noqa: ANN001
+    """(gpus, tp) per GPU step kind + model of a DAG."""
+    out: dict[str, tuple[int, int]] = {}
+    for n in dag.steps.values():
+        if n.res.gpus:
+            who = str(n.spec.args.get("model") or n.spec.args.get("pair"))
+            out.setdefault(f"{n.key.kind}:{who}", (n.res.gpus, n.res.tp))
+    return out
+
+
+# pipeline, pod -> {step kind:model or pair -> (gpus, tp)}; "auto" (the 128B: TP over 4 H200 / 2 B300 / 4 B200,
+# not a 3-GPU layer split; GLM: TP 4 for the 4 B300 evals with the source sharded; the layer split where TP does not
+# fit: the 60 GB source next to a TP 8 shard of GLM-5.3, its 20 heads not splitting 8 ways)
+TP_AUTO = {
+    ("mistral", "4x141"): {"stats:ministral-3b__mistral-128b": (4, 4), "fit:ministral-3b__mistral-128b": (4, 4),
+                           "eval:ministral-3b__mistral-128b": (4, 4), "native:mistral-128b": (4, 4),
+                           "native:ministral-3b": (1, 1)},
+    ("mistral", "2x288"): {"fit:ministral-3b__mistral-128b": (2, 2), "native:mistral-128b": (2, 2)},
+    ("mistral", "8x180"): {"fit:ministral-3b__mistral-128b": (4, 4), "eval:ministral-3b__mistral-128b": (4, 4)},
+    ("glm", "8x180"): {"fit:glm4.7-flash__glm5.3": (7, 1), "eval:glm4.7-flash__glm5.3": (7, 1)},
+    ("glm", "8x141"): {"fit:glm4.7-flash__glm5.3": (8, 1), "eval:glm4.7-flash__glm5.3": (8, 1)},
+    ("glm", "4x288"): {"fit:glm4.7-flash__glm5.3": (4, 1), "eval:glm4.7-flash__glm5.3": (4, 4)},
+}
+
+
+@pytest.mark.parametrize(("name", "pod"), list(TP_AUTO))
+def test_pipelines_plan_tensor_parallel(name: str, pod: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    dag = _tp_plan(name, pod, "auto", monkeypatch)
+    assert not dag.errors(), "\n".join(map(str, dag.errors()))
+    got = _gpu_steps(dag)
+    for what, want in TP_AUTO[(name, pod)].items():
+        assert got.get(what) == want, (what, got)
+    assert all(tp in (1, g) for g, tp in got.values())          # a TP step takes exactly its ranks' GPUs
+    lines = plan_lines(dag)
+    if any(tp > 1 for _, tp in got.values()):
+        assert any("tensor parallel" in x for x in lines), "\n".join(lines)
+
+
+@pytest.mark.parametrize("pod", ["4x141", "8x141", "4x288", "8x180"])
+@pytest.mark.parametrize("name", ["ladder-qwen1.7b", "smoke"])
+def test_one_gpu_pipelines_are_unchanged_by_auto(name: str, pod: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every Qwen ladder pair fits one GPU on every pod: "auto" plans today's DAG (no HF config read, no TP step);
+    the smoke pipeline's 128B job is the one TP step."""
+    off, auto = (_tp_plan(name, pod, d, monkeypatch) for d in ("off", "auto"))
+    assert not auto.errors(), "\n".join(map(str, auto.errors()))
+    a, o = _gpu_steps(auto), _gpu_steps(off)
+    for what, (g, tp) in a.items():
+        if "mistral-128b" in what:
+            assert tp > 1 and g == tp, (what, g, tp)
+        else:
+            assert (g, tp) == o[what] == (1, 1), what
+    assert all(tp == 1 for _, tp in o.values())
+
+
+@pytest.mark.parametrize("pod", ["4x141", "2x288"])
+def test_off_is_the_layer_split(pod: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """``tensor_parallel = "off"``: the 128B's steps are the layer split (3 H200 / 2 B300), no TP, no config read."""
+    got = _gpu_steps(_tp_plan("mistral", pod, "off", monkeypatch))
+    need = 3 if pod == "4x141" else 2
+    assert got["fit:ministral-3b__mistral-128b"] == (need, 1) and all(tp == 1 for _, tp in got.values())
+
+
+@pytest.mark.parametrize("pod", ["4x141", "8x180"])
+def test_controls_are_planned_without_tensor_parallel(pod: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Controls (LoRA / SFT) train the SOURCE, which stays whole: under ``"auto"`` every control step and every
+    control-arm eval is planned with the layer split (TP 1), while the pipeline's other steps may be tensor parallel."""
+    dag = _tp_plan("smoke", pod, "auto", monkeypatch)
+    assert not dag.errors(), "\n".join(map(str, dag.errors()))
+    controls = [n for n in dag.steps.values() if n.key.kind == "control" or "control" in str(n.spec.args.get("arm"))]
+    assert any(n.key.kind == "control" for n in controls)
+    assert all(n.res.tp == 1 for n in controls), [(n.key, n.res.tp) for n in controls]
+    assert any(n.res.tp > 1 for n in dag.steps.values())     # the 128B steps of the same pipeline are TP

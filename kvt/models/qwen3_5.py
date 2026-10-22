@@ -41,8 +41,16 @@ continuation on a cache attends lower-right causally without a materialised mask
 mask), so S never sees it. ``from_slots`` zeroes the DeltaNet slot columns of left pads (columns before a row's last
 position-0 column) to reproduce that. Right padding would decay S and is not supported.
 
-**Not here (phase 1):** ``new_decode_state`` (no static / paged decode for the hybrid yet: decode with ``forward`` on a
-native cache), no capabilities (attention probes / mass / per-layer capture). Memory: the recorded DeltaNet inputs
+**Tensor parallelism** (``docs/TP.md``): :func:`load_text_model` on ``kvt.dist.shard.tp_placement()`` loads the
+whole checkpoint on the CPU, keeps this rank's heads (:func:`kvt.dist.shard_deltanet.shard_qwen35_model`: attention
+by head as GQA, DeltaNet by value head with the key heads of their groups) and moves it to ``tp.device()``. The adapter
+of a sharded model is LOCAL: ``tp`` = its :class:`~kvt.dist.shard_deltanet.HybridShardPlan`, ``n_kv`` and every
+head-sharded CacheSpec slot count this rank's heads (``k`` / ``v`` its KV heads, ``q_pre`` / ``k_pre`` its key heads,
+``v_pre`` / ``a`` / ``b`` its value heads; ``h`` replicated), so ``to_slots`` / ``from_slots`` / ``fold``, the frozen
+prefix and the decode state work on local heads, unchanged (gathering them: ``shard_deltanet.gather_slots``).
+``o_proj_inputs`` gathers the query heads. At world 1 the load is today's.
+
+**Not here (phase 1):** no capabilities (attention probes / mass / per-layer capture). Memory: the recorded DeltaNet inputs
 cost (conv_dim + 2 Hv + hidden) values per token per DeltaNet layer (4B: 10816 x 24 bf16 = 519 KB / token) on every
 natively filled cache.
 """
@@ -58,6 +66,8 @@ import torch
 import torch.nn.functional as F
 from torch import Tensor, nn
 
+from kvt.dist.shard import shard_of
+from kvt.models import gated_delta
 from kvt.models.base import (
     AdapterKind,
     CacheSpec,
@@ -74,7 +84,6 @@ from kvt.models.base import (
     sdpa_first,
     shifted_feed,
 )
-from kvt.models import gated_delta
 from kvt.models.rope import RotaryCodec, rope_spec
 
 if TYPE_CHECKING:
@@ -116,6 +125,47 @@ def _rotary(text: PretrainedConfig) -> tuple[PretrainedConfig, nn.Module]:
     cfg = copy.deepcopy(text)
     cfg.rope_parameters = {k: v for k, v in dict(text.rope_parameters).items() if not k.startswith("mrope")}
     return cfg, Qwen3_5TextRotaryEmbedding(config=cfg)
+
+
+def load_text_model(spec: ModelSpec, placement: Placement, *, dtype: torch.dtype = torch.bfloat16
+                    ) -> tuple[nn.Module, dict[str, str]]:
+    """The frozen ``Qwen3_5ForCausalLM`` of ``spec`` (text only: HF drops ``model.visual.*`` / ``mtp.*``) over
+    ``placement`` in ``dtype`` and its device map. ``kvt.dist.shard.tp_placement()``: in a tensor-parallel group of
+    world > 1 the checkpoint loads on the CPU, is cut to this rank's heads
+    (:func:`kvt.dist.shard_deltanet.shard_qwen35_model`; a world the heads do not split over is refused before any
+    weight is read) and moves to ``tp.device()``; at world 1 the whole model loads there."""
+    from transformers import Qwen3_5ForCausalLM
+
+    from kvt import paths
+    from kvt.dist import tp
+    from kvt.dist.shard import is_tp_placement
+    from kvt.dist.shard_deltanet import shard_qwen35_model, world_error
+    from kvt.models import registry
+    from kvt.models.placement import device_map
+
+    if spec.weights != "bf16" or spec.skip_modules or spec.weight_key_remap:
+        raise ValueError(f"{spec.name}: Qwen35Adapter loads bf16 weights whole (HF drops visual / mtp)")
+    cfg = registry.hf_config(spec)
+    Qwen35Adapter.cache_spec_for(spec, cfg)
+    sharded = is_tp_placement(placement) and tp.world > 1
+    if is_tp_placement(placement):
+        placement = Placement(devices=(str(tp.device()),))
+    if sharded:
+        why = world_error(cfg, tp.world)
+        if why is not None:
+            raise ValueError(f"{spec.name}: {why}")
+    devices = tuple(placement.devices)
+    dmap = device_map(spec, placement, cfg)
+    model = Qwen3_5ForCausalLM.from_pretrained(
+        spec.hf_id, revision=spec.revision, cache_dir=str(paths.weights_cache(spec.hf_cache)),
+        config=text_config(cfg), dtype=dtype, attn_implementation="sdpa",
+        device_map={"": "cpu"} if sharded else dmap if len(devices) > 1 else {"": devices[0]})
+    if sharded:
+        shard_qwen35_model(model)
+        model = model.to(devices[0])
+    model.eval()
+    model.requires_grad_(False)
+    return model, dmap
 
 
 def _pad_keep(positions: Tensor, t: int) -> Tensor | None:
@@ -219,6 +269,7 @@ class Qwen35Adapter(ModelAdapter):
         self.prefill_chunk = prefill_chunk
         self.train_mode = train
         self.attn_layers, self.delta_layers = layer_ids(model.config)
+        self.tp = shard_of(model)   # the head shard of a tensor-parallel model (None: whole model)
         k = cache.slot("k")
         self.n_kv, self.head_dim = k.heads, k.head_dim
         self.codec = RotaryCodec(k.rope, self.head_dim)
@@ -259,31 +310,18 @@ class Qwen35Adapter(ModelAdapter):
     @classmethod
     def load(cls, spec: ModelSpec, placement: Placement, *, train: bool = False,
              prefill_chunk: int | None = None) -> Qwen35Adapter:
-        """bf16 text model over ``placement`` (frozen weights; ``train`` = autograd-capable forwards), then the RoPE
-        self-check (``rope_provenance``)."""
-        from transformers import Qwen3_5ForCausalLM
-
-        from kvt import paths
-        from kvt.models import registry
-        from kvt.models.placement import device_map
-
-        if spec.weights != "bf16" or spec.skip_modules or spec.weight_key_remap:
-            raise ValueError(f"{spec.name}: Qwen35Adapter loads bf16 weights whole (HF drops visual / mtp)")
-        cfg = registry.hf_config(spec)
-        cls.cache_spec_for(spec, cfg)
-        devices = tuple(placement.devices)
-        dmap = device_map(spec, placement, cfg)
-        model = Qwen3_5ForCausalLM.from_pretrained(
-            spec.hf_id, revision=spec.revision, cache_dir=str(paths.weights_cache(spec.hf_cache)),
-            config=text_config(cfg), dtype=torch.bfloat16, attn_implementation="sdpa",
-            device_map=dmap if len(devices) > 1 else {"": devices[0]})
+        """bf16 text model over ``placement`` (:func:`load_text_model`: frozen weights; ``tp_placement()`` = this
+        rank's head shard), ``train`` = autograd-capable forwards, then the RoPE self-check (``rope_provenance``)."""
+        model, dmap = load_text_model(spec, placement)
         return cls.from_model(spec, model, dmap, placement, train=train, prefill_chunk=prefill_chunk)
 
     @classmethod
     def from_model(cls, spec: ModelSpec, model: nn.Module, dmap: dict[str, str], placement: Placement, *,
                    train: bool = False, prefill_chunk: int | None = None) -> Qwen35Adapter:
-        """Bind a loaded ``Qwen3_5ForCausalLM`` (any dtype; frozen here) to its spec, tokenizer and devices, then run
-        the RoPE self-check (raises on failure). An sdpa model runs the GQA ``CAUSAL_IMPL`` from here on (exact)."""
+        """Bind a loaded ``Qwen3_5ForCausalLM`` (any dtype; frozen here; head-sharded or whole) to its spec, tokenizer
+        and devices, then run the RoPE self-check (raises on failure). An sdpa model runs the GQA ``CAUSAL_IMPL`` from
+        here on (exact). A sharded model (``shard_of``) gets the CacheSpec of its local heads (module doc)."""
+        from kvt.dist.shard_deltanet import local_cache
         from kvt.models import registry
         from kvt.models.gqa import ATTN_IMPL, CAUSAL_IMPL, _register_gqa
         from kvt.models.placement import layer_devices
@@ -293,7 +331,7 @@ class Qwen35Adapter(ModelAdapter):
         _register_gqa()
         if model.config._attn_implementation == ATTN_IMPL:
             model.config._attn_implementation = CAUSAL_IMPL
-        cache = cls.cache_spec_for(spec, model.config)
+        cache = local_cache(cls.cache_spec_for(spec, model.config), shard_of(model))
         a = cls(spec, model, registry.load_tokenizer(spec), cache, placement, layer_devices(dmap, cache.n_layers),
                 prefill_chunk=prefill_chunk, train=train)
         a.rope_provenance = a.rope_selfcheck()
@@ -536,7 +574,8 @@ class Qwen35Adapter(ModelAdapter):
 
     def o_proj_inputs(self, ids: Tensor, cache: NativeCache, layers: Sequence[int]) -> list[Tensor]:
         """Last-position o_proj inputs [B, H*hd] float32 on the CPU of full-attention ``layers`` (DeltaNet layers have
-        no o_proj: refused); ``cache`` is extended by ``ids``."""
+        no o_proj: refused); ``cache`` is extended by ``ids``. Head-sharded: every rank's query heads gathered (all
+        heads, on every rank; collective)."""
         bad = sorted(set(layers) - set(self.attn_layers))
         if bad:
             raise ValueError(f"o_proj_inputs: layers {bad} are DeltaNet layers (attention layers: {self.attn_layers})")
@@ -556,4 +595,8 @@ class Qwen35Adapter(ModelAdapter):
         finally:
             for h in handles:
                 h.remove()
+        if self.tp is not None:
+            from kvt.stats.gather import gather_heads
+
+            return [gather_heads(got[i], self.tp, -1, kv=False) for i in layers]
         return [got[i] for i in layers]

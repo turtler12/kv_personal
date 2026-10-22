@@ -1,0 +1,236 @@
+# TP validation on GPU (GQA stack: Qwen3, Mistral), 2026-10-22
+
+Pod: 4x H200 141 GB, NVLink all-to-all (213.181.111.140). Code: branch `tp` worktree at `9e9a8dcf` plus the other
+agents' uncommitted edits of the night (synced per run by `podtest.sh`): a snapshot of a moving tree.
+Script: `tests/tp/gpu_validate.py` (`run` / `compare` / `evalcmp` / `stage2`; usage in its docstring). Every GPU run
+held `/root/gpu.lock`; private dirs only (`/root/kvt-test/tp-val`, `KVT_DURABLE` a private seeded copy; nothing written
+to `/workspace`). TP1 = today's path (one device, or the byte-balanced layer split for the 128B).
+
+## Bugs and caveats first
+
+1. **`kvt perf` under torchrun hands stage 1 the rank-LOCAL receiver CacheSpec** (`kvt/perf.py`
+   `Perf._stage1_context`, lines 204-206: `routing(..., self.tgt.cache)` and `Stage1Context(tgt_cache=self.tgt.cache)`).
+   Under TP `self.tgt.cache` has the local heads only, while the stage-1 captures are gathered to whole heads
+   (`kvt.stats.capture` uses `full_cache`), so `kvt perf --stage stage1|stage2` under torchrun fails (repro below).
+   `kvt fit` is not affected (it builds the CacheSpecs from the config, `kvt/fit.py:275`). Fix: use
+   `kvt.stats.gather.full_cache(self.tgt)` for both. All stage-2 numbers below ran with the local workaround
+   `gpu_validate.py stage2 --whole-tgt-cache` (it wraps `Stage1Context` with `full_cache`; a no-op at TP1).
+   Repro (4x H200 pod): `torchrun --nproc-per-node 2 tests/tp/gpu_validate.py stage2 --pair qwen3-1.7b__qwen3-32b
+   --map sup1k --steps 2` (no `--whole-tgt-cache`) -> `perf.py:225 stage2 -> perf.py:139 stage1 ->
+   reldepth_ridge.py:289 fit -> nrmse.py:151 heldout_pass -> nrmse.py:119 _accumulate`: `RuntimeError: shape
+   '[4096, 512]' is invalid for input of size 4194304` (local K width 4 heads x 128 vs the gathered 8 x 128).
+2. **The engine's KV pool can be sized larger than the free memory (Mistral-128B TP2 on H200 does not run;
+   the 4-GPU layer split needs `expandable_segments`).** Memory probe, TP2 rank after loading the 128B
+   (`expandable_segments:True`): allocated 119.47 GiB, free 17.16 GiB; after `fuse_qkv` (which
+   `GqaDecodeState.__init__` runs AFTER `_open` has sized the pool) reserved jumps 121.1 -> 133.8 GiB and free drops
+   to 4.53 GiB (the fused-weight copies leave ~12.6 GiB cached); after `empty_cache` free = 16.43 GiB, yet
+   `kv_budget_bytes` for 32 rows = **16.90 GiB > free**: `room_bytes` = 0.9 x (free + reserved-but-unallocated) and
+   the 10% headroom (1.9 GiB here) does not cover the reserved part that cannot be returned plus graph / workspace
+   memory. Result: `TP2 run` dies in `_open` both attempts ("Tried to allocate 198.00 MiB ... 83.06 MiB free",
+   787 pages; the retry re-sizes to the same pages), with and without `expandable_segments`. The TP1 layer split
+   over 4 H200 died the same way with the default allocator ("Tried to allocate 3.12 GiB ... 8.63 GiB reserved but
+   unallocated", 6392 pages, `kvt/models/gqa_decode.py:233`) and runs with `expandable_segments:True`. TP4 and the
+   Qwen runs have tens of GiB spare, so the overshoot never shows. Fix (DECODE owner, `kvt/engine/padded.py` /
+   `kvt/models/gqa_decode.py`): run `fuse_qkv` before `_pool` sizes the pool (or at adapter load), `empty_cache`
+   before sizing, size from the free memory with an absolute reserve (a few GiB for graphs / NCCL / workspaces),
+   and on the OOM retry shrink the pages (e.g. halve) instead of re-sizing to the same number; consider setting
+   `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` in the step launcher. Matters for tomorrow: GLM-5.3 at
+   TP8 on H200 / TP4 on B300 is weight-heavy per GPU, exactly this regime.
+3. **A TP eval step can exit 1 AFTER writing its result: other ranks create CUDA contexts on every GPU at
+   release.** `torchrun --nproc-per-node 4 -m kvt step eval-ministral-3b__mistral-128b/map:sup1k_nu16/quality@off/
+   screen`: the result was written and pushed ("push: 1 files", all 100 rows; accuracy within CI of stored, section
+   3), then ranks 1-3 died in `kvt/pipeline/steps.py:909 run_step -> release_arm (:426) -> kvt/stats/capture.py:301
+   free_device_memory -> kvt/models/placement.py:599 sync_all -> torch.cuda.synchronize(i)` with `CUDA error: out
+   of memory`: `sync_all()` without devices loops over `range(torch.cuda.device_count())`, i.e. every visible GPU,
+   so each rank opens a context on the other ranks' (full) GPUs. The step reports rc 1, so the runner marks it
+   failed and retries (the math500 map step and the runner's native TP4 step got through: it is racy). Fix:
+   under TP `sync_all()` / `free_device_memory()` should synchronize only `tp.device()` (or only devices that
+   already have a context); owners CORE (`placement.sync_all`) or TRAIN (`stats.capture.free_device_memory`).
+4. **CUDA graphs under TP: no FALLBACK anywhere** (Qwen3-8B TP2/TP4, Mistral-128B TP4: `graphs: 1`, the kernel report
+   has no failing check). The layer split runs eager (`graphs: 0`, by design for multi-device layer splits).
+5. **bf16 KL target "< 1e-3" is at the bf16 noise floor, not above it.** Qwen3-8B TP2 vs TP1: mean 9.8e-4, max
+   2.1e-3; TP4: 1.4e-3 / 3.8e-3. But TP1 bf16 itself is 4.7e-4 / 1.1e-3 from the fp32 model, and TP2 / TP4 bf16 are
+   as close to fp32 as TP1 is (3.1e-4 / 7.2e-4, 5.2e-4 / 1.5e-3); in fp32 the sharded model equals TP1 to KL ~1e-8.
+   So the sharding is exact; the TPN-vs-TP1 bf16 KL is two independent bf16 roundings. Not a bug.
+6. Generation text differs between any two runs of a generate eval (TP1 rerun vs the stored ladder: 11-12% of
+   math500 texts identical), so TP2 math500 accuracy vs stored is noise-limited; TP2 vs a same-night TP1 rerun is
+   the fair test (within CI, below).
+
+## 1. Qwen3-8B: TP1 / TP2 / TP4 (torchrun), bf16, CUDA graphs on
+
+8 fixed prompts (`gpu_validate.PROMPTS`): last-token logits from one forward; greedy 64 tokens through
+`kvt.engine.padded.PaddedEngine` (stop ids off); decode = 32 rows x 512-token random prompts x 256 new tokens, timed
+after one warm-up call. Run-to-run: TP1, TP2 and TP4 each reproduce their own logits and greedy tokens bit-exactly.
+
+| | TP1 | TP2 | TP4 |
+|---|---|---|---|
+| KL(TP1 ‖ TPN) last token, mean / max over 8 | 0 | 9.8e-4 / 2.1e-3 | 1.4e-3 / 3.8e-3 |
+| KL(fp32 TP1 ‖ bf16 TPN), mean / max | 4.7e-4 / 1.1e-3 | 3.1e-4 / 7.2e-4 | 5.2e-4 / 1.5e-3 |
+| KL(fp32 TP1 ‖ fp32 TPN), max | 0 | 3e-8 | 9e-8 |
+| top-1 agreement vs TP1 (forward) | 8/8 | 8/8 | 7/8 |
+| greedy agreement length (of 64) | 64 x8 | 64,64,64,64,**0**,64,64,41 | 64,64,54,64,64,64,15,64 |
+| stage-1 capture (gathered K / V) rel err vs fp32 TP1, mean / max | 0.6 / 0.9 %, 1.0 / 1.3 % | 0.6 / 0.9 %, 1.0 / 1.4 % | 0.7 / 1.0 %, 1.1 / 1.5 % |
+| same, fp32 TPN vs fp32 TP1 | 0 | 6.6e-5 / 1.0e-4 | 6.5e-5 / 1.1e-4 |
+| weights per GPU after load (GiB) | 15.3 | 8.8 | 5.6 |
+| decode tok/s, graphs (32 rows) | 3994 | 4623 | 5354 |
+| decode tok/s, eager | 1133 | 740 | 789 |
+| engine peak GiB / GPU (pool sized from free memory) | 127.5 | 82.1 | 42.6 |
+| CUDA graph fallback | none | none | none |
+
+The one greedy divergence at token 0 (TP2, prompt 5) is a near tie: TP1 log-probs of the top two tokens -0.884 /
+-1.009 (the TP2 forward ranks them the same; the engine's prefill picked the other). Eager TP is slower than eager
+TP1 (one NCCL all-reduce pair per layer per step dominates without graphs); with graphs TP2 = 1.16x, TP4 = 1.34x TP1
+at 32 rows (an 8B is memory-bound on one H200; TP pays off for models that do not fit, section 3).
+
+## 2. Qwen3-1.7B -> Qwen3-32B sup1k (map `e60bb6e4a7abb8ec`) at TP2
+
+Evals through the real code: private pipeline (ladder-qwen1.7b reduced to the pair, arms `map:sup1k` +
+`native:receiver`, `quality@off`, `arc@off`, `math500@off`, screen n = 100, `[speed] tensor_parallel = 2`). Native
+arm via `kvt run --only native` (the runner launched the TP2 step itself: one process per rank, 3 evals in 276 s);
+mapped arm via `torchrun --nproc-per-node 2 -m kvt step eval-...`; math500 scored by `kvt step score-...` (CPU).
+Paired difference (new - ref), 95% bootstrap CI over whole documents (2000 draws).
+
+| eval / arm | stored acc | TP2 acc | diff [95% CI] | pred agree | note |
+|---|---|---|---|---|---|
+| quality@off native | 0.82 | 0.82 | 0.00 [0.00, 0.00] | 1.00 | max option-mass diff 0.069 |
+| quality@off map | 0.60 | 0.58 | -0.02 [-0.05, 0.00] | 0.98 | |
+| arc@off native | 0.60 | 0.59 | -0.01 [-0.03, 0.00] | 0.99 | |
+| arc@off map | 0.47 | 0.49 | +0.02 [0.00, +0.05] | 0.98 | |
+| math500@off native | 0.86 | 0.84 | -0.02 [-0.08, +0.03] | | text identical 5% |
+| math500@off map | 0.75 | 0.83 | +0.08 [+0.01, +0.16] | | text identical 4% |
+
+math500 map is just outside the CI vs the stored result, so both math500 arms were re-run at TP1 on the same pod
+(same private pipeline with `tensor_parallel = "off"`):
+
+| math500@off | stored | TP1 rerun | TP2 | stored -> TP1 rerun | TP1 rerun -> TP2 |
+|---|---|---|---|---|---|
+| native | 0.86 | 0.85 | 0.84 | -0.01 [-0.08, +0.05] | -0.01 [-0.06, +0.04] |
+| map | 0.75 | 0.78 | 0.83 | +0.03 [-0.02, +0.09] | +0.05 [-0.02, +0.12] |
+
+TP2 is within the paired CI of the same-night TP1 rerun on every arm; the stored math500 map result drifts by itself
+on a rerun (long greedy generations change text with batch composition / kernels). Choice evals (quality, arc) pick
+the same option on 98-100% of items.
+
+### Stage 2, 20 steps, TP2 vs TP1 (`gpu_validate.py stage2` = `kvt.perf.Perf.stage2`, workaround of bug 1)
+
+From the stored sup1k map (`--base-map`; synthetic examples of the pair's recipe, 16 train / 8 held-out, eff batch 8;
+held-out KL = the stage-2 early-stop metric):
+
+| run | held-out KL step 0 / 10 / 20 | s/step | peak GiB/GPU |
+|---|---|---|---|
+| TP1, recompute off | 0.98580 / 0.07973 / 0.05876 | 5.57 | 112.6 |
+| TP2, recompute off | 0.98624 / 0.07910 / 0.05859 | 3.51 | 96.0 |
+| TP1, recompute on | 0.98580 / 0.07961 / 0.05885 | 6.93 | 89.8 |
+| TP2, recompute on | 0.98637 / 0.07934 / 0.05860 | 5.30 | 57.1 |
+
+TP2 tracks TP1 within 0.0007 held-out KL at every check (<= 0.8% relative; step 0, a forward only, differs by
+4-6e-4 = the bf16 TP rounding of section 1; the TP1 recompute on / off pair differs by <= 1.2e-4). Train losses agree
+to <= 0.0005. TP2 is 1.59x (recompute off) / 1.31x (on) faster per step and needs 15-36% less memory per GPU.
+
+From kvt.perf's own synthetic stage 1 (2 random-token docs; a degenerate map, held-out NRMSE v ~ 126, KL ~ 6.9, so
+the KL there is ill-conditioned and only the s/step is informative): TP1 5.86 s/step (recompute off, peak 112 GiB) /
+7.19 (on, 90 GiB); TP2 3.37-4.09 (off, 86 GiB) / 5.59-5.70 (on, 58 GiB). A fresh TP2 stage-1 capture of those docs
+gives receiver slots within 1.0% mean / 1.9% max relative error of TP1's (bf16 noise; source slots identical; TP2
+reruns bit-identical), and the slot-cache keys are the same at TP1 and TP2 (a TP2 capture is reused by TP1).
+
+## 3. Mistral-Medium-3.5-128B (bf16 dequant, 250 GB)
+
+Decode (same protocol as section 1; reference = TP1 layer split over 4 H200, `expandable_segments:True`, bug 2):
+
+| | layer split (4 GPUs) | TP4 | TP2 (125 GB weights / rank) |
+|---|---|---|---|
+| KL(layer split ‖ TPN), mean / max | 0 | 3.5e-4 / 1.4e-3 | - |
+| top-1 / greedy agreement (of 64) | 8/8, 64 x8 | 8/8; 64,64,64,58,64,64,44,24 | - |
+| capture K / V rel err vs layer split, mean / max | 0 | 0.8 / 1.2 %, 1.7 / 2.6 % | - |
+| load s / weights GiB per GPU | 59.9 / 57.2 (GPU 0) | 45.9 / 62.8 | - |
+| decode tok/s, 32 rows, graphs | 303.6 (eager: graphs off on a split) | **845.9** | OOM at the pool (bug 2) |
+| decode tok/s, eager | 303.6 | 337.5 | |
+| CUDA graph fallback | - | none | - |
+
+Stage 2, 10 steps (`gpu_validate.py stage2`, kvt.perf synthetic stage 1 on 2 docs, recompute off as resolved):
+
+| | layer split (pair layout: 3 GPUs) | TP4 (4 GPUs) |
+|---|---|---|
+| held-out KL step 0 / 5 / 10 | 0.9527 / 0.6704 / 0.5200 | 0.9343 / 0.6526 / 0.5123 |
+| s/step | 20.30 | **9.18** |
+| held-out check s per example | 0.628 | 0.208 |
+| peak GiB / GPU | 105.7 | 118.6 |
+| load s | 52.3 | 47.1 |
+
+(Each run did its own stage-1 capture; NRMSE k 6.02 vs 6.07, v 0.730 vs 0.730, so the step-0 KL differs by 0.02.)
+
+Evals at TP4 through the real code (private pipeline `[speed] tensor_parallel = 4`, pair ministral-3b ->
+mistral-128b, map `sup1k_nu16` = `ac02c04b2b20a7ff`, screen n = 100). Native arm: `kvt run --only native` (the runner
+launched one 4-rank TP step for both evals: 541 s from the weights check to done, load included). Mapped arm:
+`torchrun --nproc-per-node 4 -m kvt step eval-...` per eval (quality: result written, then rc 1 from bug 3). Result
+keys are the stored ones (TP changes no key). Reference = tonight's stored results (layer split).
+
+| eval / arm | stored acc | TP4 acc | diff [95% CI] | pred agree | text identical |
+|---|---|---|---|---|---|
+| quality@off native | 0.87 | 0.87 | 0.00 [0.00, 0.00] | 1.00 | (choice) max option-mass diff 0.097 |
+| quality@off map | 0.69 | 0.68 | -0.01 [-0.03, 0.00] | 0.99 | (choice) max option-mass diff 0.009 |
+| math500@off native | 0.92 | 0.91 | -0.01 [-0.03, 0.00] | | 26% |
+| math500@off map | 0.90 | 0.90 | 0.00 [-0.04, +0.04] | | 30% |
+
+All four arms within the paired 95% CI of the stored layer-split results.
+
+## 4. A real fit through the runner at TP2 (answers + stats + fit + eval)
+
+Private pipelines `tpval-fit-tp2` / `tpval-fit-tp1`: pair `qwen3-1.7b__qwen3-8b`, map `smoke` (`kvlingo-smoke`: 4
+stage-1 docs x 2k, 12 answer rows, 8 stage-2 examples, 4 steps), arm `map:smoke` on `arc@off` n = 10;
+`tensor_parallel = 2` vs `"off"`, fresh private hot / durable each, both runners in parallel (GPUs 0-1 / 2-3).
+
+| step | TP2 (one torchrun step on 2 GPUs) | TP1 |
+|---|---|---|
+| answers (12 rows) | 57 s, rc 0 | 52 s, rc 0 |
+| stats (stage-1 capture + moments) | 50 s, rc 0 | 52 s, rc 0 |
+| fit (stage 1 + stage 2) | 92 s, rc 0 | 86 s, rc 0 |
+| eval map:smoke arc@off n = 10 | 41 s, rc 0 | 40 s, rc 0 |
+| stats key / map key | `6bd719ecefea013a` / `bc53bf903976555f` | identical |
+| stage-1 held-out NRMSE k / v | 3.12 / 169.1 | 3.20 / 166.7 |
+| stage-2 held-out KL step 0 / 2 / 4 | 18.614 / 18.626 / 18.616 | 17.559 / 17.727 / 17.559 |
+
+The whole production path runs at TP2 (runner -> torchrun -> rank 0 writes; keys unchanged). Stage-1 moments: the
+source's (`G`, `xs`) are bitwise equal; the receiver's differ by k `ys` 5.6e-4 / `C` 6.1e-4 / `yy_diag` 4.7e-5 and v
+`ys` 0.86% / `C` 2.1% / `yy_diag` 0.53% (relative norm). The bf16 noise floor of such sums, from section 1's
+captures (Qwen3-8B, 1024 tokens; sums over tokens, all layers):
+
+| moment of the captured slots | bf16 TP1 vs fp32 TP1 | bf16 TP2 vs bf16 TP1 | bf16 TP4 vs fp32 TP1 | fp32 TP2 vs fp32 TP1 |
+|---|---|---|---|---|
+| k: sum y / sum y^2 / sum y y^T | 8.0e-4 / 1.6e-4 / 2.5e-4 | 7.7e-4 / 5.7e-5 / 2.1e-4 | 1.3e-3 / 2.1e-4 / 4.2e-4 | 2e-6 / 1e-6 / 2e-6 |
+| v: sum y / sum y^2 / sum y y^T | 3.2e-3 / 1.7e-3 / 4.7e-3 | 3.2e-3 / 9.1e-4 / 4.9e-3 | 5.7e-3 / 1.5e-3 / 7.2e-3 | 7e-6 / 9e-6 / 2.3e-5 |
+
+So TP moves the moments by what bf16 rounding moves them anyway (fp32 TP = fp32 TP1). The smoke maps themselves
+differ by ~100% relative norm (v layers 28-34 up to 125%) and their held-out KL by 6%: the smoke recipe's solve is
+degenerate (held-out NRMSE 87-169, i.e. worse than predicting zero) and amplifies any perturbation; it is a code-path
+smoke, not a numerics test. The arc results differ in key (`b3db0893e0b4a3cc` vs `12ec923cb6edd1d5`) only because the
+key carries the map's digest, as for any refit (GPU fits are not bitwise reproducible, CLAUDE.md section 9).
+
+## Speed summary (4x H200)
+
+| | today's path | TP | speedup |
+|---|---|---|---|
+| Qwen3-8B decode, 32 rows, graphs | 3994 tok/s (1 GPU) | 4623 (TP2) / 5354 (TP4) | 1.16x / 1.34x |
+| Qwen3-32B stage 2 (from sup1k), recompute off / on | 5.57 / 6.93 s/step (1 GPU) | 3.51 / 5.30 (TP2) | 1.59x / 1.31x |
+| Mistral-128B decode, 32 rows | 303.6 tok/s (layer split 4, eager) | 845.9 (TP4, graphs) | 2.79x |
+| Mistral-128B stage 2 | 20.30 s/step (layer split 3) | 9.18 (TP4) | 2.21x |
+
+## Reproduce
+
+All on the pod under `flock /root/gpu.lock`, from a `podtest.sh` dir (`KVT_HOT` / `KVT_DURABLE` private):
+
+```
+python tests/tp/gpu_validate.py run --model qwen3-8b --out $O --eager-too            # TP1
+torchrun --nproc-per-node 2 tests/tp/gpu_validate.py run --model qwen3-8b --out $O   # TP2 (4: TP4)
+python tests/tp/gpu_validate.py run --model qwen3-8b --out $O --dtype float32 --logits-only   # fp32 reference
+python tests/tp/gpu_validate.py compare --out $O                                       # KL / greedy / capture
+PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python tests/tp/gpu_validate.py run --model mistral-128b \
+    --out $M --layer-split; python tests/tp/gpu_validate.py compare --out $M --ref tp1-layersplit4.pt
+torchrun --nproc-per-node 2 tests/tp/gpu_validate.py stage2 --pair qwen3-1.7b__qwen3-32b --map sup1k --steps 20 \
+    --whole-tgt-cache --recompute off --base-map <hot>/maps/qwen3-1.7b__qwen3-32b/e60bb6e4a7abb8ec/map.safetensors
+python tests/tp/gpu_validate.py evalcmp --label x --ref <stored>.jsonl --new <new>.jsonl \
+    [--ref-scores <stored>.scores/math500@v1.jsonl --new-scores <new>.scores/math500@v1.jsonl]
+python -m kvt run P --only native        # evals: a private pipeline P with [speed] tensor_parallel = N
+python -m torch.distributed.run --standalone --nproc-per-node N -m kvt step "eval-<pair>/map:<m>/<eval>/screen" --pipeline P
+python -m kvt run P                      # section 4: the whole DAG (answers, stats, fit, eval) through the runner
+```

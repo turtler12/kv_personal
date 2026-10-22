@@ -2,27 +2,34 @@
 from the pod's GPU memory), the byte-balanced contiguous-layer device map of one model over its devices
 (:func:`device_map`), and ``sync_all`` / ``free_bytes``.
 
-**Layout rule** (:func:`pair_layout`; directive 5: derived from the device, never a GPU-specific count). With ``M``
-= memory per GPU (:class:`Gpus`), each GPU may hold ``(1 - RESERVE) * M`` of weights and working set; the rest is left
-to what the runtime memory plans size from free memory (prefill-chunk activations, the paged KV pool, memos, the CUDA
+**Layout rule** (:func:`pair_layout`; directive 5: derived from the device, never a GPU-specific count). With ``M`` =
+memory per GPU (:class:`Gpus`), each GPU may hold ``(1 - RESERVE) * M`` of weights and working set; the rest is left to
+what the runtime memory plans size from free memory (prefill-chunk activations, the paged KV pool, memos, the CUDA
 context). A step needs ``total = W_source + W_receiver + work`` bytes: ``W`` = ``ModelSpec.weight_gb`` (the resident
 weights as loaded: bf16 2 B per parameter, ``fp8_dequant`` dequantized to bf16, ``fp8_native`` decoder layers 1 B),
 ``work = tokens * (s + max(s, 3 t))`` for a training step (stats, fit, control: the stage-2 prefix peak of
-``kvt.train.batching.Footprint``) or ``tokens * (s + 2 t)`` for an inference step (evals, answers: the source cache,
-the receiver cache and one transient copy), at the step's longest sequence (:func:`stage_tokens`; ``s`` / ``t`` =
-source / receiver KV bytes per token from ``ModelSpec.geometry``). It takes ``n = ceil(total / ((1 - RESERVE) * M))`` GPUs. On one GPU everything shares it; on
-several, the source, the map and the working set sit on GPU 0 with the receiver's first layers, and the receiver's
-``first_share`` gives every GPU about ``total / n`` bytes; when the source and working set alone fill GPU 0's share,
-the receiver takes GPUs 1..n-1 at equal shares. A single model (natives, answers) is the same rule without a source.
-A pod with too few GPUs is a :class:`LayoutError` (a ``--plan`` error).
+``kvt.train.batching.Footprint``) or ``tokens * (s + 2 t)`` for an inference step (evals, answers: the source cache, the
+receiver cache and one transient copy), at the step's longest sequence (:func:`stage_tokens`; ``s`` / ``t`` = source /
+receiver KV bytes per token from ``ModelSpec.geometry``). It takes ``n = ceil(total / ((1 - RESERVE) * M))`` GPUs. On
+one GPU everything shares it; on several, the source, the map and the working set sit on GPU 0 with the receiver's first
+layers, and the receiver's ``first_share`` gives every GPU about ``total / n`` bytes; when the source and working set
+alone fill GPU 0's share, the receiver takes GPUs 1..n-1 at equal shares. A single model (natives, answers) is the same
+rule without a source. A pod with too few GPUs is a :class:`LayoutError` (a ``--plan`` error).
 
 **Tensor-parallel layout** (:func:`tp_layout`, ``docs/TP.md``; ``SpeedConfig.tensor_parallel``). Instead of the
-layer split, the receiver is sharded by heads over ``N`` GPUs (one process each) and the source replicated on every
-rank. Per rank: ``W_source + (W_receiver - R) / N + R + tokens * (s + max(s, 3 t_N))`` training, ``tokens * (s + 2
-t_N)`` inference, with ``R`` = the replicated receiver bytes (embedding + head) and ``t_N`` = the receiver KV bytes per
-token of one rank's ``max(1, n_kv / N)`` KV heads. ``"auto"`` takes the layer-split layout when it needs one GPU (TP 1
-= today's path), else the smallest power-of-2 ``N`` dividing the query heads whose per-rank bytes fit
-``(1 - RESERVE) * M``; an explicit degree is checked the same way; ``"off"`` = :func:`pair_layout`.
+layer split, the receiver is sharded over ``N`` GPUs (one process each): every family by its :class:`TpDims`
+(:func:`tp_dims`, from the HF config): GQA / MLA attention by heads, Qwen3.5 attention + DeltaNet heads, MoE experts
+whole per rank (expert parallel), dense MLPs by width; ``R`` = what every rank holds whole (embedding + head, MLA
+down-projections / indexer / routers; plus the attention when only the experts split). One rank holds ``R + (W - R) /
+N`` of a model of ``W`` bytes and the KV bytes per token of its ``max(1, n_kv / N)`` KV heads (``t_N``; MLA: the whole
+latent ``t``). Per rank: ``W_src + R + (W_recv - R) / N + tokens * (s + max(s, 3 t_N))`` training, ``tokens * (s + 2
+t_N)`` inference. The source is replicated on every rank when that fits, else sharded over the same ranks by its own
+dims (``Layout.source_tp``; e.g. GLM-4.7-Flash next to GLM-5.3), its bytes and ``s`` then per rank too; only a source
+whose sharded copy still yields the whole model's slots is sharded (MLA, :meth:`TpDims.shards_as_source`). ``"auto"``
+takes the layer-split layout when it needs one GPU (TP 1 = today's path), else the smallest power-of-2 ``N`` that
+splits the receiver and fits ``(1 - RESERVE) * M``; an explicit degree is checked the same way (and may use the reserve,
+never more than ``M``); ``"off"`` = :func:`pair_layout`. A tensor-parallel rank process re-derives the source's
+replication with the same rule (:func:`rank_source_tp`), so every rank decides alike without communication.
 
 **Byte map** (``balanced_map``, the old GLM ``balanced_device_map`` generalised): device i gets a byte budget
 proportional to its weight (``placement.first_share`` for device 0 when there are several devices, else 1). The input
@@ -42,7 +49,7 @@ from __future__ import annotations
 import logging
 import math
 import re
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal
 
@@ -109,7 +116,7 @@ class Layout:
     """Where the models of one step sit, in device ids relative to the step's ``gpus`` contiguous devices
     (``source`` empty for a single-model step); ``note`` = the derivation, printed by ``--plan``. ``tp`` > 1: a
     tensor-parallel step of ``tp`` rank processes (one per GPU), the receiver head-sharded over all of them and the
-    source replicated on each (:func:`tp_layout`)."""
+    source replicated on each, or (``source_tp``) sharded over them too (:func:`tp_layout`)."""
 
     gpus: int
     source: tuple[int, ...]
@@ -117,25 +124,28 @@ class Layout:
     first_share: float
     note: str
     tp: int = 1
+    source_tp: bool = False
 
     def placement(self, role: Literal["source", "receiver"], device_type: str = "cuda") -> Placement:
         """The ``Placement`` of ``role``: the receiver's first device takes ``first_share``; the source equal shares.
         Tensor parallel (inside a rank process): the receiver's ``kvt.dist.shard.tp_placement()``, the source on
-        this rank's device."""
+        this rank's device (``source_tp``: ``tp_placement()`` too)."""
         from kvt.models.base import Placement
 
         if self.tp > 1:
             from kvt.dist import tp
             from kvt.dist.shard import tp_placement
 
-            return tp_placement() if role == "receiver" else Placement(devices=(str(tp.device()),))
+            if role == "receiver" or self.source_tp:
+                return tp_placement()
+            return Placement(devices=(str(tp.device()),))
         ids = self.source if role == "source" else self.receiver
         return Placement(devices=tuple(f"{device_type}:{i}" for i in ids),
                          first_share=self.first_share if role == "receiver" else 1.0)
 
     def __str__(self) -> str:
         if self.tp > 1:
-            src = "source replicated, " if self.source else ""
+            src = f"source {'sharded' if self.source_tp else 'replicated'}, " if self.source else ""
             return f"{self.gpus} GPUs: tensor parallel {self.tp}, {src}receiver head-sharded ({self.note})"
         src = f"source {list(self.source)}, " if self.source else ""
         return (f"{self.gpus} GPU{'s' * (self.gpus > 1)}: {src}receiver {list(self.receiver)}, first_share "
@@ -193,20 +203,147 @@ def pair_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, token
     return Layout(n, (0,) if source else (), recv, share, note)
 
 
-def tp_dims(hf_config: PretrainedConfig) -> tuple[int, float]:
-    """(query heads, replicated bytes = bf16 embedding + untied head) of a receiver config, for :func:`tp_layout`."""
+_MLA_TYPES = frozenset({"glm4_moe_lite", "glm_moe_dsa", "deepseek_v2", "deepseek_v3", "deepseek_v32"})
+EXPERT_ONLY_TYPES: frozenset[str] = frozenset()
+"""Text model types whose sharded loader can split the experts over a world that does NOT split the attention heads
+(attention whole on every rank: :class:`TpDims` ``"experts"`` mode, e.g. GLM-4.7-Flash's 20 heads on 8 ranks). None
+yet (``kvt.dist.mla`` and ``kvt.dist.shard`` require the heads to split), so such worlds are never planned."""
+_EXPERT_FIELDS = ("moe_num_experts", "n_routed_experts", "num_experts", "num_local_experts")
+
+
+@dataclass(frozen=True)
+class TpDims:
+    """How one model splits over ``n`` tensor-parallel ranks, from its HF config (:func:`tp_dims`).
+
+    ``heads`` = (what, query-like heads, KV-like heads) groups that must split: the query-like heads evenly, the KV-like
+    heads evenly or (``n`` a multiple of them) replicated whole (GQA attention; Qwen3.5 adds the DeltaNet value / key
+    heads; MLA its heads with themselves). ``widths`` = other counts ``n`` must divide (dense-MLP widths). ``experts`` =
+    routed experts (0: dense), whole experts per rank, so ``n`` must divide them. ``replicated_bytes`` = what every rank
+    holds whole (embedding + untied head; MLA down-projections, indexer, routers); ``attention_bytes`` = the
+    head-sharded attention. ``kv_heads`` = the heads the KV cache splits by (None: MLA, whose latent cache every rank
+    holds whole). Modes (:meth:`mode`): ``"heads"`` when everything splits (heads, widths, experts); ``"experts"``
+    when only the heads do not and the loader supports it (``expert_only``, :data:`EXPERT_ONLY_TYPES`: experts and
+    widths split, attention replicated, e.g. GLM-4.7-Flash's 20 heads on 8 ranks); else None (:meth:`why`)."""
+
+    n_q: int
+    replicated_bytes: float = 0.0
+    attention_bytes: float = 0.0
+    heads: tuple[tuple[str, int, int], ...] = ()
+    widths: tuple[tuple[str, int], ...] = ()
+    experts: int = 0
+    kv_heads: int | None = None
+    expert_only: bool = False
+
+    def _bad_heads(self, n: int) -> str | None:
+        for what, q, kv in self.heads:
+            if q % n or q % kv or (kv % n and n % kv):
+                return f"{what} {q} query / {kv} KV heads"
+        return None
+
+    def _bad_rest(self, n: int) -> str | None:
+        for what, w in self.widths:
+            if w % n:
+                return f"{what} {w}"
+        return f"{self.experts} experts" if self.experts and self.experts % n else None
+
+    def mode(self, n: int) -> Literal["heads", "experts"] | None:
+        """How ``n`` ranks split the model (class doc); ``"heads"`` at ``n`` = 1."""
+        if n == 1 or (self._bad_heads(n) is None and self._bad_rest(n) is None):
+            return "heads"
+        return "experts" if self.expert_only and self.experts and self._bad_rest(n) is None else None
+
+    def why(self, n: int) -> str:
+        """Why ``n`` ranks cannot split the model (empty when they can)."""
+        if self.mode(n) is not None:
+            return ""
+        return f"does not split {self._bad_rest(n) or self._bad_heads(n)}"
+
+    def rank_bytes(self, weight: float, n: int) -> float:
+        """Bytes one of ``n`` ranks holds of a model of ``weight`` bytes (:meth:`mode`; ``weight`` itself at 1)."""
+        mode = self.mode(n)
+        if n == 1 or mode is None:
+            return weight
+        whole = self.replicated_bytes + (self.attention_bytes if mode == "experts" else 0.0)
+        return whole + (weight - whole) / n
+
+    def shards_as_source(self, n: int) -> bool:
+        """Whether a SOURCE of these dims may be sharded over ``n`` ranks: it splits (:meth:`mode`) and its slots are
+        the whole model's on every rank (MLA: the latent is replicated, ``kv_heads`` None), since the map, the
+        stage-2 bridge and the eval bridge read whole source slots (a GQA source's head shard would need a gather
+        there)."""
+        return self.mode(n) is not None and self.kv_heads is None
+
+    def kv_share(self, n: int) -> float:
+        """The share of the model's KV bytes per token one of ``n`` ranks holds: ``max(1, kv / n) / kv`` of a
+        head-split GQA cache, the whole cache for MLA or attention replicated (``"experts"`` mode)."""
+        if n == 1 or self.kv_heads is None or self.mode(n) != "heads":
+            return 1.0
+        return max(1, self.kv_heads // n) / self.kv_heads
+
+
+def tp_dims(hf_config: PretrainedConfig, weights: str = "bf16") -> TpDims:
+    """The :class:`TpDims` of a model config (no torch; bytes counted as :func:`module_bytes` does: embedding and head
+    at 2 B per parameter, decoder layers at 1 B for ``fp8_native`` weights, else 2). Families by the text config's
+    ``model_type``: MLA (GLM-4.7-Flash, GLM-5.3: query / KV up-projections and o_proj by head, the down-projections,
+    indexer and router whole), Qwen3.5 (attention + DeltaNet heads), any other one GQA (ERNIE-4.5 MoE: its experts)."""
     get = getattr(hf_config, "get_text_config", None)
     text = get(decoder=True) if get is not None else hf_config
-    table = 2 * int(text.vocab_size) * int(text.hidden_size)
-    return int(text.num_attention_heads), float(table * (1 if getattr(text, "tie_word_embeddings", False) else 2))
+
+    def val(name: str, default: int = 0) -> int:
+        v = getattr(text, name, None)
+        return default if v is None else int(v)
+
+    hidden, layers, n_q = val("hidden_size"), val("num_hidden_layers"), val("num_attention_heads")
+    per = 1.0 if weights == "fp8_native" else 2.0
+    table = 2.0 * val("vocab_size") * hidden * (1 if getattr(text, "tie_word_embeddings", False) else 2)
+    experts = next((val(f) for f in _EXPERT_FIELDS if val(f)), 0)
+    widths: tuple[tuple[str, int], ...] = (("MLP width", val("intermediate_size")),) if val("intermediate_size") else ()
+    if experts and val("n_shared_experts"):                               # MLA MoE: shared experts column / row cut
+        widths += (("shared-expert width", val("n_shared_experts") * val("moe_intermediate_size")),)
+    router = experts * hidden * per * layers                              # upper bound: every layer routed
+    mt = str(getattr(text, "model_type", "") or "")
+    if mt in _MLA_TYPES:
+        q_lora, kv_lora, rope = val("q_lora_rank"), val("kv_lora_rank"), val("qk_rope_head_dim")
+        nope, v_dim = val("qk_nope_head_dim"), val("v_head_dim")
+        q_down = hidden * q_lora if q_lora else 0
+        q_up = (q_lora or hidden) * n_q * (nope + rope)
+        index = 0
+        if val("index_n_heads"):
+            ih, idim = val("index_n_heads"), val("index_head_dim")
+            index = (q_lora or hidden) * ih * idim + hidden * idim + hidden * ih
+        whole = q_down + hidden * (kv_lora + rope) + index
+        sharded = q_up + kv_lora * n_q * (nope + v_dim) + n_q * v_dim * hidden
+        return TpDims(n_q=n_q, replicated_bytes=table + layers * whole * per + router,
+                      attention_bytes=layers * sharded * per, heads=(("MLA", n_q, n_q),), widths=widths,
+                      experts=experts, kv_heads=None, expert_only=mt in EXPERT_ONLY_TYPES)
+    n_kv = val("num_key_value_heads", n_q)
+    hd = val("head_dim") or (hidden // max(n_q, 1))
+    heads: tuple[tuple[str, int, int], ...] = (("attention", n_q, n_kv),)
+    attn_layers = layers
+    if val("linear_num_value_heads"):                                     # Qwen3.5: DeltaNet layers
+        heads += (("DeltaNet", val("linear_num_value_heads"), val("linear_num_key_heads")),)
+        kinds = list(getattr(text, "layer_types", None) or ())
+        attn_layers = sum(k == "full_attention" for k in kinds) if kinds else layers
+    attention = attn_layers * per * hidden * hd * (2 * n_q + 2 * n_kv)
+    return TpDims(n_q=n_q, replicated_bytes=table + router, attention_bytes=attention, heads=heads, widths=widths,
+                  experts=experts, kv_heads=n_kv, expert_only=mt in EXPERT_ONLY_TYPES)
 
 
-def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens: int, *, train: bool, n_q: int,
-              replicated_bytes: float = 0.0, degree: int | Literal["auto", "off"] = "auto") -> Layout:
+def _work(tokens: int, s: float, t: float, train: bool) -> float:
+    return tokens * (s + (max(s, 3 * t) if train else 2 * t))
+
+
+def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens: int, *, train: bool,
+              n_q: int | None = None, replicated_bytes: float = 0.0, degree: int | Literal["auto", "off"] = "auto",
+              dims: TpDims | None = None, source_dims: TpDims | Callable[[], TpDims] | None = None) -> Layout:
     """The layout of a step under ``SpeedConfig.tensor_parallel`` = ``degree`` (module doc): ``"off"`` = the layer
-    split; ``"auto"`` = the layer split when it fits one GPU, else the smallest power-of-2 TP degree dividing ``n_q``
-    (the receiver's query heads, :func:`tp_dims`) that fits; an int = that degree (refused when it does not divide
-    ``n_q`` or does not fit). Raises :class:`LayoutError` when nothing fits the pod."""
+    split; ``"auto"`` = the layer split when it fits one GPU, else the smallest power-of-2 TP degree that splits the
+    receiver (``dims``, :func:`tp_dims`; or a GQA receiver of ``n_q`` query heads and ``replicated_bytes``) and fits;
+    an int = that degree (refused when it does not split, or does not fit even into the ``RESERVE`` share: an
+    explicit degree may use the reserve, logged and noted, never more than the GPU). Per degree the source is
+    replicated on every rank when that fits, else sharded over the same ranks (``Layout.source_tp``) when
+    ``source_dims`` (or the callable giving them, read only then) allow it (:meth:`TpDims.shards_as_source`). Raises
+    :class:`LayoutError` when nothing fits the pod."""
     if degree == "off" or gpus.mem is None:
         return pair_layout(source, receiver, gpus, tokens, train=train)
     if degree == "auto":
@@ -216,50 +353,109 @@ def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens:
             single = None
         if single is not None and single.gpus == 1:
             return single
-    n_kv = int(receiver.geometry["kv_heads"])
-
-    def shardable(n: int) -> bool:   # query heads split evenly; KV heads split evenly or replicated
-        return not n_q % n and (not n_kv % n or not n % n_kv)
-
+    if dims is None:
+        if n_q is None or "kv_heads" not in receiver.geometry:
+            raise LayoutError(f"{receiver.name}: tensor-parallel layout needs the receiver's TpDims")
+        kv = int(receiver.geometry["kv_heads"])
+        dims = TpDims(n_q=n_q, replicated_bytes=replicated_bytes, heads=(("attention", n_q, kv),), kv_heads=kv)
     if degree == "auto":
-        candidates = [n for n in (2 ** i for i in range(1, gpus.count.bit_length())) if shardable(n)]
+        candidates = [2 ** i for i in range(1, gpus.count.bit_length())]
     else:
-        if not shardable(degree):
-            raise LayoutError(f"{receiver.name}: tensor_parallel {degree} does not shard {n_q} query / {n_kv} KV heads")
+        if dims.mode(degree) is None:
+            raise LayoutError(f"{receiver.name}: tensor_parallel {degree} {dims.why(degree)}")
         candidates = [degree]
     ws = source.weight_gb * GB if source else 0.0
     wr = receiver.weight_gb * GB
     s = kv_bytes_per_token(source) if source else 0
+    t = kv_bytes_per_token(receiver)
     cap = (1 - RESERVE) * gpus.mem
     who = f"{source.name} -> {receiver.name}" if source else receiver.name
+    src_dims: list[TpDims | None] = []
+
+    def sdims() -> TpDims | None:
+        if not src_dims:
+            src_dims.append(source_dims() if callable(source_dims) else source_dims)
+        return src_dims[0]
+
     tried = []
-    for n in candidates:
-        t = kv_bytes_per_token(receiver) * max(1, n_kv // n) / n_kv
-        work = tokens * (s + (max(s, 3 * t) if train else 2 * t))
-        per = ws + (wr - replicated_bytes) / n + replicated_bytes + work
-        tried.append(f"TP {n}: {per / GB:.1f} GB per GPU")
-        if per <= cap and n <= gpus.count:
-            note = (f"per GPU: weights {ws / GB:.1f} + {(per - ws - work) / GB:.1f} GB, working set {work / GB:.1f} GB "
-                    f"at {tokens} tokens; {cap / GB:.1f} GB usable")
-            ids = tuple(range(n))
-            return Layout(n, ids if source else (), ids, 1.0, note, tp=n)
+    for limit in (cap, float(gpus.mem)) if degree != "auto" else (cap,):
+        for n in candidates:
+            if dims.mode(n) is None:
+                tried.append(f"TP {n}: {dims.why(n)}")
+                continue
+            wr_n, t_n = dims.rank_bytes(wr, n), t * dims.kv_share(n)
+            alone = wr_n + _work(tokens, 0, t_n, train)    # no source could fit next to more than this
+            for sharded in (False, True) if limit == cap else (True, False):   # into the reserve: the leaner first
+                if sharded:                                 # the source's config is read only here
+                    sd = sdims() if source is not None and source_dims is not None and alone <= limit else None
+                    if sd is None or not sd.shards_as_source(n):
+                        continue
+                    ws_n, s_n = sd.rank_bytes(ws, n), s * sd.kv_share(n)
+                else:
+                    ws_n, s_n = ws, s
+                work = _work(tokens, s_n, t_n, train)
+                per = ws_n + wr_n + work
+                if limit == cap:
+                    tried.append(f"TP {n}{' (source sharded)' if sharded else ''}: {per / GB:.1f} GB per GPU")
+                if per <= limit and n <= gpus.count:
+                    held = f"{ws_n / GB:.1f} + {wr_n / GB:.1f}" if source else f"{wr_n / GB:.1f}"
+                    note = (f"per GPU: weights {held} GB, working set {work / GB:.1f} GB at {tokens} tokens; "
+                            f"{cap / GB:.1f} GB usable")
+                    if limit > cap:   # an explicit degree: allowed into the reserve, never past the GPU
+                        note += f", OVER the {RESERVE:.0%} reserve (explicit tensor_parallel {degree})"
+                        log.warning("%s: tensor_parallel %s uses the memory reserve (%s)", receiver.name, degree, note)
+                    ids = tuple(range(n))
+                    return Layout(n, ids if source else (), ids, 1.0, note, tp=n, source_tp=sharded)
     raise LayoutError(f"{who}: no tensor-parallel degree fits {gpus} ({'; '.join(tried) or 'no candidate degree'}; "
-                      f"{cap / GB:.1f} GB usable per GPU, {n_q} query heads)")
+                      f"{cap / GB:.1f} GB usable per GPU, {dims.n_q} query heads)")
 
 
 def step_layout(source: ModelSpec | None, receiver: ModelSpec, tokens: int, *, train: bool) -> Layout:
     """:func:`pair_layout` on this process's visible GPUs: inside a step they are its allocation (the runner sets
     ``CUDA_VISIBLE_DEVICES``), so this is the layout the plan derived for it. Logged once per call. In a
     tensor-parallel rank process (``kvt.dist.tp`` joined, world > 1): the tensor-parallel layout of the group
-    (``Layout.placement``: the receiver head-sharded, the source on this rank's device)."""
+    (``Layout.placement``: the receiver head-sharded, the source on this rank's device, or sharded too when the plan
+    rule says it does not fit replicated: :func:`rank_source_tp`)."""
     from kvt.dist import tp
 
     if tp.active:
         ids = tuple(range(tp.world))
-        return Layout(tp.world, ids if source else (), ids, 1.0, f"rank {tp.rank} of {tp.world}", tp=tp.world)
+        shard = source is not None and rank_source_tp(source, receiver, tokens, train=train, world=tp.world)
+        lay = Layout(tp.world, ids if source else (), ids, 1.0, f"rank {tp.rank} of {tp.world}", tp=tp.world,
+                     source_tp=shard)
+        if tp.is_main:
+            log.info("layout %s%s: %s", f"{source.name} -> " if source else "", receiver.name, lay)
+        return lay
     lay = pair_layout(source, receiver, Gpus.detect(), tokens, train=train)
     log.info("layout %s%s: %s", f"{source.name} -> " if source else "", receiver.name, lay)
     return lay
+
+
+def rank_source_tp(source: ModelSpec, receiver: ModelSpec, tokens: int, *, train: bool, world: int,
+                   gpus: Gpus | None = None,
+                   hf_config: Callable[[ModelSpec], PretrainedConfig] | None = None) -> bool:
+    """Whether a tensor-parallel step of ``world`` ranks shards its source too: the plan's rule (:func:`tp_layout` at
+    degree ``world`` on ``gpus``, default this process's visible GPUs) recomputed in the rank process, so every rank
+    decides alike without communication. When the rule finds no fit (the plan was made for another pod description),
+    the source is sharded iff it splits over ``world``; without CUDA it stays replicated."""
+    gpus = Gpus.detect() if gpus is None else gpus
+    if gpus.mem is None or world == 1:
+        return False
+    if hf_config is None:
+        from kvt.models.registry import hf_config as read
+
+        hf_config = read
+    dims = tp_dims(hf_config(receiver), receiver.weights)
+
+    def sdims() -> TpDims:
+        return tp_dims(hf_config(source), source.weights)
+
+    try:
+        lay = tp_layout(source, receiver, Gpus(max(world, gpus.count), gpus.mem), tokens, train=train, degree=world,
+                        dims=dims, source_dims=sdims)
+    except LayoutError:
+        return sdims().shards_as_source(world)
+    return lay.source_tp
 
 
 # ------------------------------------------------------------------------------------------------- byte map
