@@ -33,3 +33,5 @@ d0fd27638c938c72edc21e45fffc89b5936deab6b51febc214b21af016d02d42  results/qwen35
 67a984e70a26b10b64ef3c043f1295d782d444718fd16639cb6e5082938d26a7  results/qwen35-improvement-20261022/raw/acceptance/local8-choice-transition-h64-w001-two.log
 f7bb0a13f35b36e439875d7c27a91a96558363bf0f4521c8f4ae088d746e0bf4  results/qwen35-improvement-20261022/raw/training/local8-choice-quality-only.log
 9e7746306634fda66df6fc212d4cb842c79e0de43a29c915a7374abf7bee6c9c  results/qwen35-improvement-20261022/raw/training/local8-choice-transition-h64-w001.log
+b4ec5076cc5be53140c5b1da3c3fde55f40ab57d597334ced9f33cac59dd3b50  results/qwen35-improvement-20261022/raw/acceptance/local8-choice-quality-grouped-two.log
+3c064fbb216762d1ccdad33350d912aae3c8427d13e42233e35f0229885ac480  results/qwen35-improvement-20261022/raw/training/local8-choice-quality-grouped.log

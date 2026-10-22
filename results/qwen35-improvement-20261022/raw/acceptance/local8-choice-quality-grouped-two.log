@@ -1,0 +1,7 @@
+prefill=qwen35-9B  examples=100  (acc ± 95% bootstrap half-CI)
+decode      benchmark         A->A          A->B(ctx)@file:/home/ubuntu/qwen35_improvement_campaign/task-choice-quality-grouped-20261022/artifacts/local8-choice-quality-grouped.safetensors  B->B          retention(ctx)  n  
+----------  ----------------  ------------  ------------------------------------------------------------------------------------------------------------------------------------------------  ------------  --------------  ---
+qwen38-27B  quality_abcd      0.830 ±0.070  0.740 ±0.085                                                                                                                                      0.830 ±0.075  0.8448          100
+qwen38-27B  contractnli_abcd  0.760 ±0.080  0.670 ±0.095                                                                                                                                      0.770 ±0.080  0.7710          100
+
+wrote /home/ubuntu/qwen35_campaign/kvt-runtime/runs/20261022T102517Z-evaluate-benchmark/result.json
