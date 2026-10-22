@@ -20,7 +20,9 @@ from kvt.data.pool import load_rule
 
 POOLS = load_rule().builds
 CANONICAL = {"qwen3-1.7b__qwen3-8b": "generic-mix-v1", "ministral-3b__mistral-128b": "generic-mix-v1-mistral-128b",
-             "glm4.7-flash__glm5.3": "generic-mix-v1-glm5.3", "qwen3.5-0.8b__qwen3.5-4b": "generic-mix-v1-qwen3.5"}
+             "glm4.7-flash__glm5.3": "generic-mix-v1-glm5.3", "qwen3.5-0.8b__qwen3.5-4b": "generic-mix-v1-qwen3.5",
+             "qwen3.5-2b__qwen3.5-4b": "generic-mix-v1-qwen3.5", "qwen3.5-2b__qwen3.5-9b": "generic-mix-v1-qwen3.5",
+             "qwen3.5-2b__qwen3.5-27b": "generic-mix-v1-qwen3.5"}
 GENERIC = ("sup1k", "sup1k_nu16", "smoke")
 """The generic pool recipes (task recipes read task docs; the method smokes are 0.6B-pair recipes)."""
 
