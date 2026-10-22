@@ -14,7 +14,7 @@ retries = 3
 retry_backoff_s = [60, 300, 900]     # 3 retries, backoff 1, 5, 15 min
 allow_paid = true                    # the OpenRouter answer set (see above: pending the user's OK)
 screen_n = 100
-evals = ["screen6"]                  # arc@off, quality@off, longbench2@off, deveval@off, math500@off, zebralogic@on
+evals = ["deveval"]                 # user 2026-10-22: DevEval only for the first map check (screen6 later)
 think = ["off"]                      # thinking mode of every unpinned dataset (screen6 pins zebralogic@on)
 pass = "screen"                      # first screen_n items only
 
