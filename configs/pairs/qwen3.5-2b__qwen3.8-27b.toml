@@ -34,4 +34,4 @@ natives = { "qwen3.5-2b" = "hf", "qwen3.8-27b" = "hf" }
 moments_device = "cpu"
 prefill_chunk = 8192
 moments_checkpoint_docs = 1000
-tensor_parallel = 2
+tensor_parallel = 4   # stage 2 on all 4 H200s: stage 1 is restored from its resume unit, so no per-rank 158 GB moments (TP 2 was the host-RAM cap only while loading them)
