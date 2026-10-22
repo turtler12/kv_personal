@@ -6,9 +6,13 @@ node by hand (pipeline claim + push included) and ``kvt answers|fit|eval|score P
 that kind by hand, in dependency order (their dependencies must be done). ``kvt list`` / ``kvt show`` describe the
 configs.
 
-``kvt step`` and ``kvt perf`` launched by ``torchrun`` (a tensor-parallel step, ``kvt.pipeline.tensor_parallel``)
-join the tensor-parallel group first (every rank runs the command; rank 0 writes and prints); ``kvt perf`` on a
-pair whose layout is tensor parallel re-launches itself under ``torchrun``.
+``kvt step``, ``kvt perf`` and ``kvt fit --stage1-only`` launched by ``torchrun`` (a tensor-parallel step,
+``kvt.pipeline.tensor_parallel``) join the tensor-parallel group first (every rank runs the command; rank 0 writes and
+prints). Launched plainly, each re-launches itself under ``torchrun`` when its layout is tensor parallel: ``kvt step``
+when the node's planned ``Resources.tp`` > 1, ``kvt perf`` / ``kvt fit --stage1-only`` when the map recipe's training
+layout under the pair's ``tensor_parallel`` is (:func:`kvt.perf.perf_degree`, as a pipeline plans its stats / fit
+nodes). ``kvt answers|fit|eval|score P`` run a tensor-parallel node as a ``torchrun ... kvt step`` child, the others
+in-process. The runner launches its steps under ``torchrun`` itself (``--from-runner``: no re-launch).
 """
 
 from __future__ import annotations
@@ -17,6 +21,10 @@ import argparse
 import json
 from collections.abc import Callable, Sequence
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from kvt.pipeline.base import Resources
 
 Handler = Callable[[argparse.Namespace], int]
 LIST_KINDS = ("models", "endpoints", "prompts", "evals", "suites", "methods", "controls", "pairs", "pipelines",
@@ -56,12 +64,49 @@ def _in_group(fn: Callable[[], int]) -> int:
         tp.shutdown()
 
 
+def _tp_env(res: Resources) -> dict[str, str]:
+    """The environment of the ``torchrun`` launch of a node of resources ``res`` (``tp`` > 1), as the runner sets it:
+    the plan's source sharding (``placement.SOURCE_TP_ENV``) and, unless set, the node's CPU threads split between
+    the ranks."""
+    import os
+
+    from kvt.models.placement import SOURCE_TP_ENV
+
+    env = dict(os.environ)
+    env[SOURCE_TP_ENV] = "1" if res.source_tp else "0"
+    if "OMP_NUM_THREADS" not in env:
+        env["OMP_NUM_THREADS"] = env["MKL_NUM_THREADS"] = str(max(1, res.cpu_threads // max(1, res.tp)))
+    return env
+
+
+def _relaunch(degree: int, env: dict[str, str] | None = None) -> None:
+    """Replace this plain process by its ``torchrun`` launch of ``degree`` ranks (same command line) when
+    ``degree`` > 1 and it is not a ``torchrun`` rank already; else return."""
+    import os
+    import sys
+
+    from kvt.pipeline.tensor_parallel import launched, torchrun_argv
+
+    if degree > 1 and not launched():
+        argv = torchrun_argv([sys.executable, "-m", "kvt", *sys.argv[1:]], degree)
+        print(f"kvt {sys.argv[1] if len(sys.argv) > 1 else ''}: tensor parallel {degree}, re-launched under torchrun",
+              flush=True)
+        os.execve(argv[0], argv, os.environ if env is None else env)
+
+
 def _step(a: argparse.Namespace) -> int:
     from kvt.models.placement import Gpus
+    from kvt.pipeline.tensor_parallel import launched
+
+    gpus = Gpus.parse(a.gpus) if a.gpus else None
+    if not a.from_runner and not launched():   # by hand: a tensor-parallel node runs as the runner would launch it
+        from kvt.pipeline.runner import planned
+
+        res = planned(a.pipeline, gpus).node(a.step_key).res
+        _relaunch(res.tp, _tp_env(res))
     from kvt.pipeline.steps import run_step
 
-    return _in_group(lambda: run_step(a.pipeline, a.step_key, from_runner=a.from_runner,
-                                      gpus=Gpus.parse(a.gpus) if a.gpus else None))
+    return _in_group(lambda: run_step(a.pipeline, a.step_key, from_runner=a.from_runner, gpus=gpus))
 
 
 KIND_COMMANDS = {"answers": ("answers",), "fit": ("stats", "fit"), "eval": ("native", "eval"), "score": ("score",)}
@@ -82,6 +127,19 @@ def _kind(a: argparse.Namespace) -> int:
         if dag.steps[k].done():
             print(f"{k}: done")
             continue
+        res = dag.steps[k].res
+        if res.tp > 1:   # tensor parallel: a torchrun child of kvt step, as the runner launches it
+            import subprocess
+            import sys
+
+            from kvt.pipeline.tensor_parallel import torchrun_argv
+
+            print(f"{k}: running (tensor parallel {res.tp})", flush=True)
+            argv = torchrun_argv([sys.executable, "-m", "kvt", "step", str(k), "--pipeline", str(a.pipeline)], res.tp)
+            got = subprocess.run(argv, env=_tp_env(res), check=False).returncode
+            if got:
+                raise SystemExit(f"{k}: failed (torchrun exit {got})")
+            continue
         print(f"{k}: running", flush=True)
         rc = run_step(a.pipeline, str(k), from_runner=False) or rc
     return rc
@@ -96,13 +154,24 @@ def _fit(a: argparse.Namespace) -> int:
         return _kind(a)
     if a.pipeline is not None or None in (a.pair, a.map, a.nu):
         raise SystemExit("kvt fit --stage1-only needs --pair, --map and --nu (and no pipeline)")
-    from kvt.config.schema import SpeedConfig
-    from kvt.fit import config_context, fit_inputs, nu_sweep
-
     nus = tuple(int(x) for x in a.nu.split(","))
-    fi = fit_inputs(config_context((a.pair,), maps=(a.map,)), a.pair, a.map)
-    print(nu_sweep(fi, nus, speed=SpeedConfig().over(fi.pair.speed), log=lambda s: print(s, flush=True)))
-    return 0
+    from kvt.perf import perf_degree
+
+    _relaunch(perf_degree(a.pair, map_name=a.map, preset=None))   # the fit node's training layout, as planned
+
+    def body() -> int:
+        from kvt.config.schema import SpeedConfig
+        from kvt.dist import tp
+        from kvt.fit import config_context, fit_inputs, nu_sweep
+
+        fi = fit_inputs(config_context((a.pair,), maps=(a.map,)), a.pair, a.map)
+        out = nu_sweep(fi, nus, speed=SpeedConfig().over(fi.pair.speed),
+                       log=(lambda s: print(s, flush=True)) if tp.is_main else (lambda s: None))
+        if tp.is_main:
+            print(out)
+        return 0
+
+    return _in_group(body)
 
 
 def _plot(a: argparse.Namespace) -> int:
@@ -208,20 +277,14 @@ def _smoke(a: argparse.Namespace) -> int:
 
 
 def _perf(a: argparse.Namespace) -> int:
-    import os
-    import sys
-
     from kvt.perf import perf, perf_degree
-    from kvt.pipeline.tensor_parallel import launched, torchrun_argv
+    from kvt.pipeline.tensor_parallel import launched
 
     nus = tuple(int(x) for x in a.nu.split(",")) if a.nu else ()
     if (a.stage == "nu") != bool(nus):
         raise SystemExit("kvt perf: --nu goes with --stage nu (and only there)")
-    if a.stage != "loop" and not launched():
-        n = perf_degree(a.pair, map_name=a.map, preset=a.preset)
-        if n > 1:   # the pair's layout is tensor parallel: every rank runs perf, rank 0 prints
-            argv = torchrun_argv([sys.executable, "-m", "kvt", *sys.argv[1:]], n)
-            os.execv(argv[0], argv)
+    if a.stage != "loop" and not launched():   # tensor parallel: every rank runs perf, rank 0 prints
+        _relaunch(perf_degree(a.pair, map_name=a.map, preset=a.preset))
 
     def body() -> int:
         from kvt.dist import tp
@@ -343,8 +406,9 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--pair", required=True)
     sp.add_argument("--stage", required=True, choices=("stage1", "nu", "stage2", "answers", "eval", "loop", "all"))
     sp.add_argument("--n", type=int, default=8, help="docs / examples / rows / items per stage")
-    sp.add_argument("--map", help="the map recipe timed on the pair (configs/recipes.toml; or --preset)")
-    sp.add_argument("--preset", help="time this method preset on the pair's models instead of a pair map")
+    what = sp.add_mutually_exclusive_group(required=True)
+    what.add_argument("--map", help="the pair's map whose recipe is timed (configs/recipes.toml; or --preset)")
+    what.add_argument("--preset", help="time this method preset on the pair's models instead of a pair map")
     sp.add_argument("--steps", type=int, default=6, help="stage-2 optimizer steps")
     sp.add_argument("--nu", help="comma-separated nu values of --stage nu")
     sp.add_argument("--out", type=Path, help="also write the JSON here")

@@ -131,8 +131,11 @@ def _engine(args: argparse.Namespace, a, rows: list[list[int]], tp) -> None:  # 
     nccl = grp._all_reduce_
     out: dict[str, dict] = {}
     ref = None
-    for kind in ["nccl", *[k for k in args.symm.split(",") if k]]:
-        if kind != "nccl":
+    kinds = ["nccl", *[k for k in args.symm.split(",") if k], *[f"+{k}" for k in args.patches.split(",") if k]]
+    for kind in kinds:
+        if kind.startswith("+"):
+            _patch(kind[1:], a, tp)
+        elif kind != "nccl":
             hidden = a.model.config.get_text_config().hidden_size
             grp._all_reduce_ = _symm_all_reduce(kind, 256 * hidden, a.dtype, torch.device(a.input_device), nccl)
         _engine_run(a, _requests(rows, 16, "w"), "auto")
@@ -147,7 +150,8 @@ def _engine(args: argparse.Namespace, a, rows: list[list[int]], tp) -> None:  # 
         out[kind] = {"walls": {k: [round(w, 3) for w in v] for k, v in walls.items()}, "ms_per_step": round(ms, 3),
                      "decode_tok_per_s": round(len(rows) * 1e3 / ms, 1), "graphs": stats["graphs"],
                      "greedy_rows_identical_to_nccl": sum(t == r for t, r in zip(toks, ref, strict=True))}
-        grp._all_reduce_ = nccl
+        if not kind.startswith("+"):
+            grp._all_reduce_ = nccl
     if tp.is_main:
         print("ENGINE " + json.dumps({"model": args.model, "tp": tp.world, "rows": len(rows), "budgets": [n1, n2],
                                       "variants": out}), flush=True)
@@ -167,7 +171,8 @@ def main() -> None:
     ap.add_argument("--no-graph", action="store_true", help="eager steps even when the state is graphable")
     ap.add_argument("--trace", help="rank 0 writes a chrome trace here")
     ap.add_argument("--patches", default="", help="cumulative measurement-only patches after the base timing "
-                    "(comma list of noscale, vocab): each re-captured and timed, last-token logits compared")
+                    "(comma list of noscale, vocab): each re-captured and timed, last-token logits compared (with "
+                    "--engine: engine timings and greedy tokens vs NCCL)")
     ap.add_argument("--engine", help="N1,N2: time the real engine at these new-token budgets instead (then exit)")
     ap.add_argument("--blocks", type=int, default=3, help="timed blocks of --steps steps per variant")
     ap.add_argument("--symm", default="", help="also time the step with these torch symmetric-memory all-reduces "
@@ -191,9 +196,11 @@ def main() -> None:
     n_var = 2 + len([k for k in args.symm.split(",") if k]) + len([k for k in args.patches.split(",") if k])
     budget = n_var * ((args.blocks + 1) * args.steps + 8) + args.prof_steps + 64
     state = a.new_decode_state(args.rows, args.prompt_len + budget)
+    t1 = time.perf_counter()
     with torch.inference_mode():
         state.fill(list(range(args.rows)), prompts)
     torch.cuda.synchronize()
+    fill_s = time.perf_counter() - t1
     ids = torch.zeros(args.rows, dtype=torch.long, device=dev)
     act = torch.ones(args.rows, dtype=torch.bool, device=dev)
 
@@ -243,7 +250,10 @@ def main() -> None:
         ag.replay()
         return _timed(ag.replay, 10)
 
+    t1 = time.perf_counter()
     run = capture()
+    torch.cuda.synchronize()
+    capture_s = time.perf_counter() - t1
     variants: dict[str, dict] = {"nccl": {"ms_blocks": blocks(run)}}
     if tp.world > 1:
         variants["nccl"]["ar_only_ms"] = round(ar_only(), 3)
@@ -297,6 +307,7 @@ def main() -> None:
         by_cls[_cls(k)] += ms
     res = {"model": args.model, "tp": tp.world, "layer_split": args.layer_split, "rows": args.rows,
            "prompt_len": args.prompt_len, "graph": graph, "load_s": round(load_s, 1),
+           "fill_s": round(fill_s, 3), "first_capture_s": round(capture_s, 3),
            "variants": {k: v | {"tok_per_s": round(args.rows * 1e3 / min(v["ms_blocks"]), 1)} for k, v in variants.items()},
            "gpu_ms_per_step_by_class": {k: round(v, 3) for k, v in sorted(by_cls.items(), key=lambda kv: -kv[1])},
            "gpu_ms_per_step_total": round(sum(by_cls.values()), 3),

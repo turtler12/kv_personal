@@ -596,7 +596,9 @@ def nu_sweep(fi: FitInputs, nus: tuple[int, ...], *, speed: SpeedConfig, log: Ca
     log(f"nu sweep {fi.pair.name}:{fi.name}: nu {list(nus)}; fixed {json.dumps(fields, sort_keys=True)}; docs "
         f"{s1.docs.spec_str()} ({len(fi.docs.train)} train / {len(fi.docs.select)} select, sha {fi.docs.sha}); "
         f"stats {fi.stats_key}")
-    _restore_stats(fi, log)
+    if tp.is_main:            # tensor parallel: rank 0 restores, the others wait (then agree on the hot file)
+        _restore_stats(fi, log)
+    tp.agree_min(0)
     models = Models(fi, speed, train=False, devices=devices)
     ckpt = for_rank(Checkpoint(job_key("stage1", owner, {}), {"docs": fi.docs.sha}, owner=owner))  # its held-out pass
     ctx, release = _stage1_context(fi, models, ckpt, speed=speed, log=log)

@@ -57,7 +57,7 @@ from kvt.data.base import Example
 from kvt.dist import tp
 from kvt.maps import bridge
 from kvt.maps.artifact import SlotMap
-from kvt.models.base import ModelAdapter, PerLayerTrace, Slots
+from kvt.models.base import ModelAdapter, PerLayerTrace, Slots, sdpa_no_cudnn
 from kvt.models.placement import free_bytes, on_device
 from kvt.train.base import StudentOut, TeacherMemo, TeacherOut
 from kvt.train.loss_terms import LOSS_TERMS, compute_loss, selection_kl_per_example, traced
@@ -163,7 +163,7 @@ class PairObjective:
         hook = self.head.register_forward_pre_hook(lambda _m, args: fed.append(args[0]))
         tr = None
         try:
-            with torch.no_grad():
+            with torch.no_grad(), sdpa_no_cudnn():    # a one-off length: no per-shape cuDNN plan build
                 if cfg is not None:
                     with self._capture(cfg) as tr:
                         out = tgt.forward(ids, tgt.new_cache(1), logits_to_keep=c,
@@ -222,8 +222,9 @@ class PairObjective:
         if hit is not None:
             return hit[1]
         with torch.no_grad():
-            if len(exs) == 1:
-                slots = bridge.source_slots(self.src, _ids(exs[0].source_ids, self.src.input_device))
+            if len(exs) == 1:   # a one-off length: no per-shape cuDNN plan build (packed sources run flash varlen)
+                with sdpa_no_cudnn():
+                    slots = bridge.source_slots(self.src, _ids(exs[0].source_ids, self.src.input_device))
             else:
                 slots = bridge.packed_source_slots(self.src, [e.source_ids for e in exs])
         if heldout and self.speed.src_cache_bytes > 0:

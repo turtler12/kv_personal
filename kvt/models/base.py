@@ -20,6 +20,8 @@ to_slots -> SlotMap.apply -> from_slots" path is :mod:`kvt.maps.bridge`.
 
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import copy
 import enum
 from abc import ABC, abstractmethod
@@ -622,16 +624,37 @@ def shifted_feed(past: int, position_ids: Tensor, attention_mask: Tensor | None)
     return not bool((position_ids == ref).all())
 
 
+_NO_CUDNN: contextvars.ContextVar[bool] = contextvars.ContextVar("kvt_sdpa_no_cudnn", default=False)
+"""Set by :func:`sdpa_no_cudnn`: :func:`sdpa_first` leaves cuDNN out of its priority list."""
+
+
 def sdpa_first() -> AbstractContextManager[None]:
     """The SDPA backend priority of every adapter forward: cuDNN's fused attention first (about 1.9x flash at 32k
     causal GQA on Hopper, forward and backward), then flash, mem-efficient, math, keeping only the backends that work
     on the current CUDA device (:func:`sdpa_backends`). A shape or mask a kept backend refuses falls through to the
     next (CPU: math). The same causal softmax with another tiling: outputs agree to bf16 rounding
-    (tests/perf_eq/stage1_r2_gpu_check.py)."""
-    from torch.nn.attention import sdpa_kernel
+    (tests/perf_eq/stage1_r2_gpu_check.py). Inside :func:`sdpa_no_cudnn` cuDNN is left out (flash first)."""
+    from torch.nn.attention import SDPBackend, sdpa_kernel
 
-    return sdpa_kernel(list(sdpa_backends(torch.cuda.current_device() if torch.cuda.is_available() else None)),
-                       set_priority=True)
+    order = sdpa_backends(torch.cuda.current_device() if torch.cuda.is_available() else None)
+    if _NO_CUDNN.get():
+        order = tuple(b for b in order if b != SDPBackend.CUDNN_ATTENTION)
+    return sdpa_kernel(list(order), set_priority=True)
+
+
+@contextlib.contextmanager
+def sdpa_no_cudnn() -> Iterator[None]:
+    """Adapter forwards inside run without cuDNN attention (flash, mem-efficient, math, in :func:`sdpa_first`'s
+    order). For one-off sequence lengths (stage 2's single-sequence teacher / source prefills): cuDNN builds a new
+    plan per new shape, about 0.5 s of host time per forward on H200 (64 layers share it), which a forward of a
+    length never seen again pays in full; repeated shapes (stage-1 capture at a fixed context) keep cuDNN, whose plan
+    is cached. Same causal softmax, another tiling: outputs agree to bf16 rounding (both backends pass
+    :func:`_check_sdpa`); no key or result format changes (``docs/perf_logs/tp-perf2``)."""
+    tok = _NO_CUDNN.set(True)
+    try:
+        yield
+    finally:
+        _NO_CUDNN.reset(tok)
 
 
 SDPA_TOL = 2e-2

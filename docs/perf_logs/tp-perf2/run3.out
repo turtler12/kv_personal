@@ -1,0 +1,25 @@
+Thu Oct 22 09:59:25 UTC 2026
+rc=0
+RESULT {"tp": 2, "load_s": 22.46, "stage2": {"train_examples": 64, "heldout_examples": 32, "steps": 8, "eff_batch": 8, "s_per_step": 11.486, "heldout_check_s": [32.45, 3.82, 3.82], "heldout_s_per_example": 0.119, "heldout_check_s_at_recipe_n": 11.9, "speed": {"recompute": false, "src_cache_bytes": 18411896832, "pack_bytes": 40319413350, "map_chunk": null, "prefix_bytes": 507904, "cont_bytes": 8995979, "memo_bytes": 1006632960}, "peak_gib": 98.08}, "record": {"rule": "early_stop", "curve": [[0, 6.993745297193527], [4, 6.985036611557007], [8, 6.9947188794612885]], "best_step": 4, "best_kl": 6.985036611557007, "stopped_at": 8, "stop_reason": "steps", "steps": 8, "improved": true, "selection": "train_fp32", "n_train": 64, "n_heldout": 32, "trainable_slots": ["k", "v"], "trainable_params": 18874368, "speed": {"recompute": false, "src_cache_bytes": 18411896832, "pack_bytes": 40319413350, "map_chunk": null, "prefix_bytes": 507904, "cont_bytes": 8995979, "memo_bytes": 1006632960}}}
+PROFILE {"world": 2, "step_s": [88.272, 9.452, 10.503, 9.146, 13.731, 10.502, 9.695, 10.859], "phases_total_s": {"backward": 12.385, "teacher": 83.134, "source": 4.717, "student": 23.145, "heldout": 40.099, "losses": 67.163, "grad_sync": 0.017, "grad_clip": 0.057}, "phases_n": {"backward": 34, "teacher": 160, "source": 57, "student": 57, "heldout": 3, "losses": 24, "grad_sync": 8, "grad_clip": 8}, "window_steps": 2, "kernel_s_by_kind": {"other": 49.013, "nccl": 2.401, "gemm": 8.416, "attention": 0.781}, "kernel_n_by_kind": {"other": 75247, "nccl": 7172, "gemm": 17658, "attention": 1024}, "top_kernels": [[20.132, 1, "ProfilerStep*"], [14.707, 16, "phase::teacher"], [2.93, 6, "phase::losses"], [2.841, 6, "phase::student"], [2.618, 1024, "## Call CompiledFxGraph furduinwmbwbqch5oyybnviekaao7wwlcd6bnyzt66ko2vlftix5 ##"], [1.315, 1888, "nvjet_tst_256x160_64x4_1x2_h_bz_coopA_TNT"], [1.201, 1024, "## Call CompiledFxGraph f3xkz55zce2iqyb64xiioyn2phtzbg3omlmpdx2r3otgezlhz46k ##"], [1.2, 3582, "nccl:all_reduce"], [1.198, 3578, "ncclDevKernel_AllReduce_Sum_bf16_RING_LL(ncclDevKernelArgsStorage<4096ul>)"], [0.982, 384, "void pytorch_flash::flash_bwd_dq_dk_dv_loop_seqk_parallel_kernel<Flash_bwd
+window 20.152 s, kernel busy 12.082 s (60.0%), kernels 70978
+{'gemm': 6.754, 'flash': 2.44, 'nccl': 1.2, 'other': 0.89, 'triton': 0.797}
+phase::backward 6 0.000 s span
+phase::grad_clip 2 0.020 s span
+phase::grad_sync 2 0.005 s span
+phase::losses 6 2.930 s span
+phase::source 6 0.886 s span
+phase::student 6 2.841 s span
+phase::teacher 16 14.707 s span
+Thu Oct 22 10:03:18 UTC 2026
+rc=0
+RESULT {"tp": 1, "load_s": 33.28, "stage2": {"train_examples": 64, "heldout_examples": 32, "steps": 8, "eff_batch": 8, "s_per_step": 19.436, "heldout_check_s": [59.28, 6.54], "heldout_s_per_example": 0.204, "heldout_check_s_at_recipe_n": 20.4, "speed": {"recompute": false, "src_cache_bytes": 18411896832, "pack_bytes": 29123379660, "map_chunk": null, "prefix_bytes": 901120, "cont_bytes": 14208247, "memo_bytes": 1006632960}, "peak_gib": 110.82}, "record": {"rule": "early_stop", "curve": [[0, 6.993745297193527], [4, 6.988736480474472], [8, 6.989265039563179]], "best_step": 4, "best_kl": 6.988736480474472, "stopped_at": 8, "stop_reason": "steps", "steps": 8, "improved": true, "selection": "train_fp32", "n_train": 64, "n_heldout": 32, "trainable_slots": ["k", "v"], "trainable_params": 18874368, "speed": {"recompute": false, "src_cache_bytes": 18411896832, "pack_bytes": 29123379660, "map_chunk": null, "prefix_bytes": 901120, "cont_bytes": 14208247, "memo_bytes": 1006632960}}}
+PROFILE {"world": 1, "step_s": [72.28, 17.065, 18.759, 16.663, 76.632, 18.527, 17.451, 19.447], "phases_total_s": {"backward": 19.277, "teacher": 112.34, "source": 49.229, "student": 74.767, "losses": 122.07, "heldout": 65.818}, "phases_n": {"backward": 73, "teacher": 128, "source": 128, "student": 128, "losses": 64, "heldout": 2}, "window_steps": 2, "kernel_s_by_kind": {"other": 101.582, "gemm": 16.086, "attention": 1.73}, "kernel_n_by_kind": {"other": 130441, "gemm": 32960, "attention": 1472}, "top_kernels": [[35.95, 1, "ProfilerStep*"], [19.95, 16, "phase::teacher"], [11.718, 16, "phase::losses"], [11.619, 16, "phase::student"], [8.319, 16, "phase::source"], [8.029, 1024, "## Call CompiledFxGraph fkbsgq2d7aq3zxlpqabztghxifpqoraza7ol5tfcrute5zthk72d ##"], [2.004, 1024, "void pytorch_flash::flash_bwd_dq_dk_dv_loop_seqk_parallel_kernel<Flash_bwd_kernel_traits<1"], [1.792, 1092, "nvjet_tst_192x192_64x4_1x2_h_bz_coopB_TNN"], [1.73, 1472, "cudnn_generated_fort_native_sdpa_sm90_flash_fprop_wgmma_f16_knob_7_64x128x128_4x1x1_kernel"], [1.432, 688, "nvjet_tst_192x208_64x4_2x1_v_bz_coopB_TNT"], [1.382, 1192, "nvjet_tst_256x160_64x4_1x2_h_bz_coopA_TNT"], [1.357, 836, "nvjet_tst_256x152_64x4
+window 35.956 s, kernel busy 20.405 s (56.7%), kernels 130510
+{'gemm': 13.306, 'flash': 4.51, 'triton': 1.376, 'other': 1.213}
+phase::backward 16 0.000 s span
+phase::losses 16 11.718 s span
+phase::source 16 8.319 s span
+phase::student 16 11.619 s span
+phase::teacher 16 19.950 s span
+Thu Oct 22 10:09:17 UTC 2026
