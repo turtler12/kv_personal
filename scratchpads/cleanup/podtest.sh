@@ -10,7 +10,7 @@ set -euo pipefail
 ID=$1; shift
 # KVT_TEST_POD / KVT_TEST_PORT pick another pod (default: the 2x B300 pod; the 4x H200 ladder pod was stopped 2026-10-22).
 POD="${KVT_TEST_POD:-root@91.199.227.82}"; PORT="${KVT_TEST_PORT:-45840}"; KEY=~/.ssh/id_ed25519
-SRC=/home/xiaoqingsun004/kv_cache
+SRC="${KVT_TEST_SRC:-$(cd "$(dirname "$0")/../.." && pwd)}"   # the checkout this script lives in (lily or a worktree)
 DST=/root/kvc-test/$ID
 # The lead VM -> pod link is slow and lossy (~30-250 KB/s per TCP connection): reuse ONE ssh connection, compress, and
 # seed a new agent dir from the pod's own /root/kvc copy so only changed files cross the link.
