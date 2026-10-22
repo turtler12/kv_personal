@@ -599,6 +599,11 @@ class KVTHTTPServer(ThreadingHTTPServer):
         super().__init__(address, OpenAIHandler)
         self.runtime = runtime
 
+    def get_request(self) -> tuple[socket.socket, Any]:
+        connection, client_address = super().get_request()
+        connection.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        return connection, client_address
+
 
 class OpenAIHandler(BaseHTTPRequestHandler):
     server_version = "KVTQwen3OpenAI/1.0"
