@@ -1,7 +1,8 @@
 """Every artifact / step / resume key of kvt: ``h16`` = the first 16 hex chars of sha256 over the canonical JSON of a
 small, explicit payload. The payload of each key is fixed by scratchpads/cleanup/SCHEMAS.md section 2.
 
-Canonical JSON: dataclasses as objects of every field (the ``kind`` tags included), tuples / lists as lists, Mappings
+Canonical JSON: dataclasses as objects of every field (the ``kind`` tags included; a ``KEY_NEUTRAL`` field only when
+it differs from its no-op default, ``kvt.config.schema.KEY_NEUTRAL``), tuples / lists as lists, Mappings
 as objects with string keys, ``sort_keys``, compact separators, ``ensure_ascii=False``, no NaN / inf, floats by
 ``repr``. Sets are refused (no stable order; callers sort).
 
@@ -13,10 +14,11 @@ Step digests (:func:`step_key`) are DAG-node ids, not artifact keys: their exten
 name the shard.
 
 Globals (SPEC section 2): every artifact key hashes exactly the ``configs/globals.toml`` sections its artifact reads
-(``GlobalsConfig.part``): answers ``sampling`` + ``reask``; stats ``docs``; maps ``docs`` + ``fit`` (+ ``stage2``
-with a stage 2, + ``traces`` on trace data); results ``items`` + ``evals`` (+ ``sampling`` + ``loop`` when the eval
-generates, + ``benches.<bench>`` when the bench has limits); controls ``stage2`` + ``traces`` (+ ``sft``). A change to
-a section re-keys exactly the artifacts that read it.
+(``GlobalsConfig.part``; ``sampling`` = the sampler + the generating model's ``ModelSpec.sampling``): answers
+``sampling`` + ``reask``; stats ``docs``; maps ``docs`` + ``fit`` (+ ``stage2`` with a stage 2, + ``traces`` on trace
+data); results ``items`` + ``evals`` (+ ``sampling`` + ``loop`` when the eval generates, + ``benches.<bench>`` when
+the bench has limits); controls ``stage2`` + ``traces`` (+ ``sft``). A change to a section re-keys exactly the
+artifacts that read it.
 
 Key stability (DECISIONS #18): configs are tagged unions without filler fields and loss terms are a map (absent =
 off), so an additive variant (a new adapter, stopping rule, loss term or data kind) leaves every existing payload,
@@ -32,7 +34,7 @@ from dataclasses import fields, is_dataclass
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from kvt.config.schema import ControlConfig, EvalSpec, GlobalsConfig, MethodConfig, ModelSpec
+    from kvt.config.schema import ControlConfig, EvalSpec, GlobalsConfig, MethodConfig, ModelSpec, SamplingProfiles
     from kvt.evals.base import ArmId, ItemSet
     from kvt.stats.base import FeatureGroup
 
@@ -63,7 +65,8 @@ def _plain(o: object) -> object:
     if o is None or isinstance(o, bool | int | float | str):
         return o
     if is_dataclass(o) and not isinstance(o, type):
-        return {f.name: _plain(getattr(o, f.name)) for f in fields(o)}
+        return {f.name: _plain(getattr(o, f.name)) for f in fields(o)
+                if not (f.metadata.get("key_neutral") and getattr(o, f.name) == f.default)}
     if isinstance(o, Mapping):
         out: dict[str, object] = {}
         for k, v in o.items():
@@ -123,8 +126,8 @@ def answers_key(*, receiver: ModelSpec, prompt_sha: str, cap: int, thinking_rule
     (``h16([[id, assembled_text, thinking], ...])``; the set's name is not hashed, so a renamed TOML keeps the key);
     ``stop_ids`` hashed sorted (a set); ``index_rule`` = the row -> seed index rule (it decides every row's sample
     stream); ``backend`` = ``BackendId.identity()`` (the legacy multi-provider identity for migrated sets); globals
-    ``sampling`` (per thinking flag) + ``reask``. Row count, index map entries, notes and provenance are NOT hashed, so
-    extending a set keeps its key."""
+    ``sampling`` (the sampler + the receiver's ``ModelSpec.sampling`` per thinking flag) + ``reask``. Row count, index
+    map entries, notes and provenance are NOT hashed, so extending a set keeps its key."""
     if thinking_rule not in THINKING_RULES:
         raise KeyPayloadError(f"thinking_rule must be one of {sorted(THINKING_RULES)}, got {thinking_rule!r}")
     if cap < 1:
@@ -133,7 +136,8 @@ def answers_key(*, receiver: ModelSpec, prompt_sha: str, cap: int, thinking_rule
         raise KeyPayloadError("index_rule must name the row -> seed index rule")
     return _key({"format": "kvt-answers-v2", "receiver": receiver.identity(), "prompt_sha": prompt_sha, "cap": cap,
                  "thinking_rule": thinking_rule, "stop_ids": sorted(set(stop_ids)), "seed_rule": seed_rule,
-                 "index_rule": index_rule, "backend": backend, "globals": rules.part("sampling", "reask")})
+                 "index_rule": index_rule, "backend": backend,
+                 "globals": rules.part("sampling", "reask", sampling=receiver.sampling)})
 
 
 def stats_key(*, source: ModelSpec, receiver: ModelSpec, docs_sha: str, stride: int, context_len: int,
@@ -202,9 +206,10 @@ def result_globals(spec: EvalSpec) -> tuple[str, ...]:
 
 
 def result_key(*, spec: EvalSpec, bench_version: str, items: ItemSet, arm: Mapping[str, object],
-               rules: GlobalsConfig) -> str:
+               sampling: SamplingProfiles, rules: GlobalsConfig) -> str:
     """Key of a result RowLog (``results/<eval>/<arm_seg>/<result_key>.jsonl``): eval id, bench + version, item set,
-    the hashed protocol (``EvalSpec.protocol()``: templates included), the globals of :func:`result_globals` and
+    the hashed protocol (``EvalSpec.protocol()``: templates included), the globals of :func:`result_globals` (a
+    generating eval: with ``sampling`` = the DECODING model's profiles, ``ModelSpec.sampling`` of ``ArmId.model``) and
     :func:`arm_fields`. n / screen / fill order / shards / GPU never enter."""
     if items not in ITEM_SETS:
         raise KeyPayloadError(f"items must be one of {sorted(ITEM_SETS)}, got {items!r}")
@@ -214,7 +219,7 @@ def result_key(*, spec: EvalSpec, bench_version: str, items: ItemSet, arm: Mappi
         raise KeyPayloadError(f"{spec.id}: traces protocol runs on task_train / task_val items")
     return _key({"format": "kvt-result-v2", "eval": spec.id, "bench": spec.bench, "bench_version": bench_version,
                  "items": items, "protocol": spec.protocol(), "arm": arm,
-                 "globals": rules.part(*result_globals(spec))})
+                 "globals": rules.part(*result_globals(spec), sampling=sampling)})
 
 
 def control_key(*, control: ControlConfig, model: ModelSpec, receiver: ModelSpec, data_key: str,

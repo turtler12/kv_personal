@@ -41,6 +41,27 @@ def test_model_checks(cfg_root: Path) -> None:
         L.load_model("missing", root=cfg_root)
     with pytest.raises(s.ConfigError, match="bad model name"):
         L.load_model("../x", root=cfg_root)
+    base = (cfg_root / "models/_gqa.toml").read_text()
+    implicit = base.replace("presence_penalty = 0.0 }\nsampling.nothink", "}\nsampling.nothink").replace(", }", " }")
+    assert implicit != base
+    write(cfg_root, "models/implicit.toml", implicit + 'hf_id = "Qwen/Qwen3-1.7B"\ngeometry = { layers = 28 }\n'
+                                                       'revision = "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"\n')
+    with pytest.raises(s.ConfigError, match=r"sampling.think must write every field \(missing \['presence_penalty'\]"):
+        L.load_model("implicit", root=cfg_root)   # a card profile is written out in full, no-op values included
+
+
+def test_model_sampling(cfg_root: Path) -> None:
+    a = L.load_model("tiny-a", root=cfg_root)
+    assert a.sampling.for_thinking(True) == s.Sampling(temperature=0.6, top_p=0.95, top_k=20, min_p=0.0,
+                                                        presence_penalty=0.0)
+    assert a.sampling.for_thinking(False).temperature == 0.7 and "sampling" not in a.identity()
+    write(cfg_root, "models/pen.toml", 'extends = "tiny-a"\nsampling.nothink = { temperature = 1, top_p = 1, '
+                                         'top_k = 20, min_p = 0, presence_penalty = 2 }\n')
+    pen = L.load_model("pen", root=cfg_root)
+    assert pen.sampling.nothink.presence_penalty == 2.0 and pen.sampling.think == a.sampling.think   # tables merge
+    _round_trip(pen)
+    with pytest.raises(s.ConfigError, match="bad sampling"):
+        s.Sampling(temperature=1.0, top_p=1.0, top_k=20, min_p=0.0, presence_penalty=2.5)
 
 
 def test_extends_cycle(cfg_root: Path) -> None:
@@ -451,7 +472,9 @@ def test_globals(cfg_root: Path) -> None:
     """SPEC section 2: one GlobalsConfig per root; keys read named sections; a bench without limits adds nothing."""
     g = L.load_globals(root=cfg_root)
     assert g is L.load_globals(root=cfg_root) and g.runner.heartbeat_s < g.runner.stale_after_s
-    assert g.sampling.for_thinking(True) == s.Sampling(temperature=0.6, top_p=0.95, top_k=20)
+    assert g.sampling.sampler == "continuous-v1"                    # the profiles are per model (ModelSpec.sampling)
+    with pytest.raises(s.ConfigError, match="generating model"):
+        g.part("sampling")
     assert set(g.part("fit", "benches.qmsum", "benches.hellaswag")) == {"fit", "benches.qmsum"}
     assert g.bench("hellaswag") == {} and g.scorer("bcb")["chunk"] == 240 and g.bench("qmsum")["eval"] == (274, 34)
     with pytest.raises(s.ConfigError, match="unknown section"):

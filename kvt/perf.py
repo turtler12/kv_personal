@@ -269,8 +269,8 @@ class Perf:
             tail = chat.tail_ids(fmt, self.tok, think)
             user = chat.user_ids(fmt, self.tok, self.tok.decode(list(self.ids(500 + (i * 977) % 7000))))
             reqs.append(GenRequest(row_id=f"r{i}", prompt_ids=tuple(user + tail), messages=None, thinking=think,
-                                   max_new=cap - len(tail), sampling=self.rules.sampling.for_thinking(think), seed=i,
-                                   stop_ids=frozenset()))
+                                   max_new=cap - len(tail), sampling=self.tgt_spec.sampling.for_thinking(think),
+                                   seed=i, stop_ids=frozenset()))
         got: list[int] = []
         gen = LocalGenerator.from_adapter(self.tgt, speed=self.speed, loop=self.rules.loop)
         _peak_reset()

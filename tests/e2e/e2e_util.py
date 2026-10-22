@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import json
 import shutil
-from dataclasses import fields, replace
+from dataclasses import asdict, fields, replace
 from pathlib import Path
 
 import httpx
@@ -176,6 +176,7 @@ def build_tree(root: Path, tiny: Path) -> Path:
         spec = tm.build(name, tiny).spec
         body = {f.name: getattr(spec, f.name) for f in fields(spec) if f.name != "name"}
         body["context_max"] = 32768           # the globals eval context cap; the tiny prompts stay < 256 tokens
+        body["sampling"] = asdict(spec.sampling)   # every field written out (load_model requires it)
         (cfg / "models" / f"{spec.name}.toml").write_text(toml(body))
     (cfg / "openrouter.toml").write_text(toml({"tiny-glm5-ep": ENDPOINT}))
     (cfg / "pairs").mkdir()

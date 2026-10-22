@@ -38,7 +38,7 @@ def result_path(spec: EvalSpec, arm: ArmId, models: dict[str, ModelSpec], items:
                 shard: int | None = None, root: Callable[[str], Path] = paths.hot) -> Path:
     """``results/<eval>/<arm segment>/<result_key>[.shard<i>].jsonl`` under ``root`` (hot by default)."""
     rkey = result_key(spec=spec, bench_version=get_bench(spec.bench).version, items=items,
-                      arm=arm_fields(arm, models), rules=rules)
+                      arm=arm_fields(arm, models), sampling=models[arm.model].sampling, rules=rules)
     return root(paths.result_rel(spec.id, arm.path_segment(), rkey, shard))
 
 

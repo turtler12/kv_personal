@@ -206,6 +206,7 @@ def run_works(works: Sequence[EvalWork], arm: ArmId, loaded: Loaded, *, models: 
             gjobs = _by_document([GenJob(it, p, prefix(p.ids[:p.context_len])) for it, p in prompts],
                                  key=lambda j: j.prefix.key if j.prefix is not None else j.item.id)
             ctx = RowContext(spec=spec, arm=arm, rules=rules, fmt=for_spec(loaded.model, loaded.tok),
+                             sampling=models[arm.model].sampling,   # the decoding model's (as result_key hashes)
                              keep_ids=spec.mode == "traces" or w.items != "eval")
             plans.append(GenPlan(ctx, gjobs, stop_ids=stop_ids(ctx.fmt, loaded.tok), have=have, sink=writer,
                                  on_done=finish))
@@ -229,7 +230,8 @@ def _open(w: EvalWork, arm: ArmId, loaded: Loaded, *, models: Mapping[str, Model
     wanted = wanted_items(spec.id, eval_items(spec, bench, items, w.filter_tok, rules=rules), w.n, shard=w.shard,
                           n_shards=w.n_shards)
     fields = arm_fields(arm, models)
-    rkey = result_key(spec=spec, bench_version=bench.version, items=items, arm=fields, rules=rules)
+    sampling = models[arm.model].sampling   # the decoding model's profiles
+    rkey = result_key(spec=spec, bench_version=bench.version, items=items, arm=fields, sampling=sampling, rules=rules)
     base = root(paths.result_rel(spec.id, arm.path_segment(), rkey))
     old_header, old_rows = read_with_shards(base)
     have = {rid: ResultRow.from_json(r) for rid, r in old_rows.items()}
@@ -239,7 +241,7 @@ def _open(w: EvalWork, arm: ArmId, loaded: Loaded, *, models: Mapping[str, Model
                           arm_label=arm.label, shard=w.shard, n_shards=w.n_shards,
                           code_commit=code_commit or git_commit(), env=_env(), served_pin=pin,  # type: ignore[arg-type]
                           created=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                          globals=rules.part(*result_globals(spec)))
+                          globals=rules.part(*result_globals(spec), sampling=sampling))
     hdr: dict[str, object] = plain(header)  # type: ignore[assignment]
     writer = _Writer(base if w.shard is None else shard_path(base, w.shard), hdr,
                      pin_from_rows=arm.backend.kind == "openrouter")

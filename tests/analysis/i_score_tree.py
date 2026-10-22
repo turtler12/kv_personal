@@ -42,7 +42,8 @@ def header(spec: EvalSpec, arm: ArmId, models: Mapping[str, ModelSpec], *, gpu: 
            commit: str = "dd434e7e", shard: int | None = None, n_shards: int = 1) -> dict[str, object]:
     af = arm_fields(arm, models)
     return {"format": RESULTS_FORMAT,
-            "result_key": result_key(spec=spec, bench_version=BENCH_VERSION, items="eval", arm=af, rules=RULES),
+            "result_key": result_key(spec=spec, bench_version=BENCH_VERSION, items="eval", arm=af,
+                                     sampling=models[arm.model].sampling, rules=RULES),
             "eval_id": spec.id, "bench": spec.bench, "bench_version": BENCH_VERSION, "items": "eval",
             "protocol": spec.protocol(), "arm": af, "arm_label": arm.label, "shard": shard, "n_shards": n_shards,
             "code_commit": commit, "env": {"gpu": gpu, "tf": "5.20.1", "torch": "2.9.1", "host": "pod-1"},

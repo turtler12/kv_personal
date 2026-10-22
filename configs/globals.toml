@@ -47,10 +47,8 @@ warmup_round = "round_min1"         # max(1, round(warmup_frac * total))
 shuffle_salt = "sft1015"
 drop_looped = true
 
-[sampling]                          # profiles (old reason.SAMPLING / _NOTHINK): rows by thinking flag, evals by name
+[sampling]                          # the sampler; the profiles are per model (configs/models/*.toml, the model card)
 sampler = "continuous-v1"
-think = { temperature = 0.6, top_p = 0.95, top_k = 20 }
-nothink = { temperature = 0.7, top_p = 0.8, top_k = 20 }
 
 [loop]                              # loop detector (old reason.is_looping)
 min_period = 4

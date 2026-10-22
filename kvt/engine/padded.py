@@ -29,9 +29,10 @@ One stream:
    with the same ``prefix.key`` unless the state still holds it. One prompt (or prefix) longer than a forward may
    hold (:func:`fill_limits`, at most ``prefill_chunk``) goes in pieces of that size.
 2. **Sampling on the device, one step ahead of the host.** Token i of a row is drawn with u[i] of the row's own
-   stream ``uniforms(req.seed, max_new)`` (``kvt.engine.base.sample``; greedy when ``req.sampling`` is None), so a
-   row's tokens depend only on its seed and its logits, never on the slot, the width or the other rows. The per-slot
-   streams, sampling parameters, feed tokens and active flags live on the device (:class:`_SlotDraws`); the step's
+   stream ``uniforms(req.seed, max_new)`` (``kvt.engine.base.sample``, after ``penalize`` with the row's presence
+   penalty over its own generated ids; greedy when ``req.sampling`` is None), so a row's tokens depend only on its
+   seed and its logits, never on the slot, the width or the other rows. The per-slot streams, sampling parameters,
+   generated-id masks, feed tokens and active flags live on the device (:class:`_SlotDraws`); the step's
    input tokens are copied to pinned host memory asynchronously and the host reads step t's tokens (row ends, loop
    checks, refills) while step t+1 runs. A finished row so runs up to two more steps before the host sees its end;
    their writes land past the row's need (paged: the scratch page; fixed: ``capacity +`` :data:`LOOKAHEAD`, then the
@@ -58,6 +59,7 @@ from __future__ import annotations
 
 import gc
 import logging
+import math
 from collections import deque
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -67,7 +69,7 @@ import torch
 from torch import Tensor
 
 from kvt.config.schema import LoopConfig
-from kvt.engine.base import sample, uniforms
+from kvt.engine.base import penalize, sample, uniforms
 from kvt.gen.base import Finish, GenRequest, GenResult
 from kvt.models import fuse, kernels
 from kvt.models.base import ModelAdapter
@@ -266,43 +268,54 @@ class _Row:
 class _SlotDraws:
     """Per-slot device state (module doc, 2): ``feed`` = each slot's next input token, ``active``, ``drawn`` = tokens
     drawn by the slot's row, ``u`` = its uniform stream (fp32, as ``sample`` compares it), ``params`` = (temperature,
-    top_p, top_k, greedy) per slot. ``k_max`` / ``greedy`` / the stream width cover the requests seen so far
-    (:meth:`cover` widens them for a follow-up, reallocating the buffers), so a stream without sampled (or greedy)
-    rows skips that path."""
+    top_p, top_k, greedy, presence_penalty, log min_p) per slot, ``seen`` [n_slots, V] bool = the token ids each
+    slot's row has generated (presence penalty; reset when a slot gets a row). ``k_max`` / ``greedy`` / ``penalize``
+    / the stream width cover the requests seen so far (:meth:`cover` widens them for a follow-up, reallocating the
+    buffers), so a stream without sampled (greedy, penalised) rows skips that path."""
 
     def __init__(self, reqs: Iterable[GenRequest], n_slots: int, device: torch.device) -> None:
         self.n_slots, self.device = n_slots, device
-        self.k_max, self.greedy, self.width = 0, False, 1
+        self.k_max, self.greedy, self.penalize, self.width, self.vocab = 0, False, False, 1, 0
         self.feed = torch.zeros(n_slots, dtype=torch.long, device=device)
         self.active = torch.zeros(n_slots, dtype=torch.bool, device=device)
         self.drawn = torch.zeros(n_slots, dtype=torch.long, device=device)
-        self.params = torch.ones(n_slots, 4, dtype=torch.float32, device=device)
+        self.params = torch.ones(n_slots, 6, dtype=torch.float32, device=device)
         self.u = torch.zeros(n_slots, 1, dtype=torch.float32, device=device)
+        self.seen: Tensor | None = None   # allocated once a penalised row and the vocabulary width are known
+        self.true = torch.ones(1, dtype=torch.bool, device=device)
         self.cover(reqs)
 
     def cover(self, reqs: Iterable[GenRequest]) -> bool:
-        """Widen ``k_max`` / ``greedy`` / the stream width for ``reqs``; True when the buffers were reallocated (a
-        captured step must be captured again)."""
+        """Widen ``k_max`` / ``greedy`` / ``penalize`` / the stream width for ``reqs``; True when the buffers were
+        reallocated (a captured step must be captured again)."""
         reqs = list(reqs)
-        k_max = max([self.k_max, *(r.sampling.top_k for r in reqs if r.sampling is not None)])
-        greedy = self.greedy or any(r.sampling is None for r in reqs)
+        sampled = [r.sampling for r in reqs if r.sampling is not None]
+        k_max = max([self.k_max, *(s.top_k for s in sampled)])
+        greedy = self.greedy or len(sampled) < len(reqs)
+        pen = self.penalize or any(s.presence_penalty != 0 for s in sampled)
         width = max([self.width, *(r.max_new for r in reqs)]) if k_max else 1
-        if (k_max, greedy, width) == (self.k_max, self.greedy, self.width):
+        if (k_max, greedy, pen, width) == (self.k_max, self.greedy, self.penalize, self.width):
             return False
-        self.k_max, self.greedy = k_max, greedy
+        self.k_max, self.greedy, self.penalize = k_max, greedy, pen
+        self._alloc_seen()   # a follow-up's first penalised row (the width is known from the stream's first draw)
         if width != self.width:
             u = torch.zeros(self.n_slots, width, dtype=torch.float32, device=self.device)
             u[:, :self.width] = self.u
             self.u, self.width = u, width
         return True
 
+    def _alloc_seen(self) -> None:
+        if self.penalize and self.seen is None and self.vocab:
+            self.seen = torch.zeros(self.n_slots, self.vocab, dtype=torch.bool, device=self.device)
+
     def load(self, slots: Sequence[int], reqs: Sequence[GenRequest]) -> Tensor:
         """Give ``slots`` to ``reqs`` (sampling parameters, streams; host-to-device copies, no sync); returns the
         slots as a device index."""
         dev = self.device
         idx = on_device(torch.tensor(list(slots)), dev)
-        params = [[1.0, 1.0, 1.0, 1.0] if r.sampling is None else
-                  [r.sampling.temperature, r.sampling.top_p, float(r.sampling.top_k), 0.0] for r in reqs]
+        params = [[1.0, 1.0, 1.0, 1.0, 0.0, -math.inf] if (s := r.sampling) is None else
+                  [s.temperature, s.top_p, float(s.top_k), 0.0, s.presence_penalty,
+                   math.log(s.min_p) if s.min_p > 0 else -math.inf] for r in reqs]
         self.params[idx] = on_device(torch.tensor(params), dev)
         if self.k_max:
             u = torch.zeros(len(reqs), self.width, dtype=torch.float32)
@@ -312,28 +325,39 @@ class _SlotDraws:
             self.u[idx] = on_device(u, dev)
         self.drawn.index_fill_(0, idx, 0)   # fills, not scalar assignments: those sync with the host
         self.active.index_fill_(0, idx, True)
+        if self.seen is not None:
+            self.seen.index_fill_(0, idx, False)
         return idx
 
     def move(self, src: Sequence[int], dst: Sequence[int]) -> None:
         if not src:
             return
         s, d = (on_device(torch.tensor(list(x), dtype=torch.long), self.device) for x in (src, dst))
-        for t in (self.feed, self.active, self.drawn, self.params, self.u):
-            t.index_copy_(0, d, t.index_select(0, s))
+        for t in (self.feed, self.active, self.drawn, self.params, self.u, self.seen):
+            if t is not None:
+                t.index_copy_(0, d, t.index_select(0, s))
         self.active.index_fill_(0, s, False)
 
     def draw(self, logits: Tensor, rows: Tensor | slice) -> None:
-        """Draw the next token of the slots ``rows`` from their ``logits`` [n, V] into ``feed`` (on the device)."""
+        """Draw the next token of the slots ``rows`` from their ``logits`` [n, V] into ``feed`` (on the device). The
+        first draw of a stream is a refill's (eager), so ``seen`` is never allocated inside a captured graph."""
+        self.vocab = logits.shape[-1]
+        self._alloc_seen()
         p = self.params[rows]
+        if self.seen is not None:
+            logits = penalize(logits, self.seen[rows], p[:, 4])
         tok = None
         if self.k_max:
             u = self.u[rows].gather(1, self.drawn[rows].clamp(max=self.width - 1)[:, None])[:, 0]
-            tok = sample(logits, u, p[:, 0], p[:, 1], p[:, 2].long(), self.k_max)
+            tok = sample(logits, u, p[:, 0], p[:, 1], p[:, 2].long(), self.k_max, p[:, 5])
         if self.greedy:
             best = logits.float().argmax(-1)
             tok = best if tok is None else torch.where(p[:, 3] > 0, best, tok)
         self.drawn[rows] += 1
         self.feed[rows] = tok
+        if self.seen is not None:
+            at = torch.arange(rows.start, rows.stop, device=self.device) if isinstance(rows, slice) else rows
+            self.seen.index_put_((at, tok), self.true)
 
 
 # ------------------------------------------------------------------------------------------------- states

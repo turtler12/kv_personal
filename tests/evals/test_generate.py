@@ -72,7 +72,7 @@ def test_first_pass_retry_and_rows(roots, bench):
     first = next(c for c in gen.calls if c.row_id == "it0|first")
     assert first.seed == item_seed(0, "it0", "") and first.max_new == 16 and first.thinking
     assert first.stop_loops and first.prefix is not None and first.prefix.length > 0
-    assert first.sampling == RULES.sampling.think
+    assert first.sampling == MODEL.sampling.think
     ok = rows["it0|first"]
     assert (ok.pred, ok.correct, ok.finish, ok.looped, ok.think_closed) == ("B", True, "stop", False, True)
     assert ok.think_tokens == 3 and ok.gen_ids is None and ok.sampler
