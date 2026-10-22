@@ -227,8 +227,25 @@ def renorm_keys(decode_model: Any, layers: list, positions: Any, target_rope: An
     return tuple(out)
 
 
-def native_prefix_cache(model: Any, prefix_tokens: Any) -> tuple:
-    """A model's own legacy cache of ``prefix_tokens`` [1, L] (no logits needed: keep one row)."""
+def _cache_only_qwen_base_model(model: Any) -> Any | None:
+    """Return a verified Qwen backbone whose output cache matches the causal LM wrapper."""
+
+    model_type = str(getattr(getattr(model, "config", None), "model_type", "") or "")
+    if model_type != "qwen3":
+        return None
+    base = getattr(model, "base_model", None)
+    if base is None or base is model:
+        base = getattr(model, "model", None)
+    return None if base is None or base is model else base
+
+
+def native_prefix_cache(model: Any, prefix_tokens: Any, *, cache_only: bool = False) -> tuple:
+    """A model's own cache of ``prefix_tokens`` [1, L].
+
+    ``cache_only`` is an opt-in timing path for verified Qwen wrappers. It calls the
+    base text model directly so the unused final-token LM head is not evaluated.
+    Other families and the default path retain the established causal-LM forward.
+    """
 
     torch = _torch()
     from .glm5 import is_glm5_model
@@ -239,11 +256,15 @@ def native_prefix_cache(model: Any, prefix_tokens: Any) -> tuple:
 
         return prefill(model, prefix_tokens)[1]
     if is_qwen35_model(model):
-        from .qwen35 import prefill
+        from .qwen35 import prefill, prefill_cache
 
-        return prefill(model, prefix_tokens)[1]
+        return prefill_cache(model, prefix_tokens) if cache_only else prefill(model, prefix_tokens)[1]
+    forward = _cache_only_qwen_base_model(model) if cache_only else None
     with phase("source_prefill"), torch.inference_mode():
-        output = model(input_ids=prefix_tokens.to(model_device(model)), use_cache=True, logits_to_keep=1)
+        if forward is None:
+            output = model(input_ids=prefix_tokens.to(model_device(model)), use_cache=True, logits_to_keep=1)
+        else:
+            output = forward(input_ids=prefix_tokens.to(model_device(model)), use_cache=True)
     return _detached_legacy(output.past_key_values)
 
 
@@ -257,6 +278,7 @@ def bridged_prefix_cache(
     source_rope: Any,
     target_rope: Any,
     key_renorm: bool = False,
+    cache_only_source: bool = False,
 ) -> tuple:
     """A (prefill model) prefills ``prefix_tokens`` [1, L]; its cache is bridged into B's space (`bridge_cache`).
     The result depends only on the prefix tokens, so a document's bridged cache serves every question on it."""
@@ -270,10 +292,14 @@ def bridged_prefix_cache(
 
         return glm5_bridged(prefill_model, decode_model, artifact, prefix_tokens)
     if isinstance(artifact, Qwen35Map):
-        from .qwen35 import prefill
+        from .qwen35 import prefill, prefill_cache
 
         with phase("source_prefill"):
-            source_cache = prefill(prefill_model, prefix_tokens)[1]
+            source_cache = (
+                prefill_cache(prefill_model, prefix_tokens)
+                if cache_only_source
+                else prefill(prefill_model, prefix_tokens)[1]
+            )
         return bridge_cache(
             prefill_model,
             decode_model,
@@ -285,10 +311,14 @@ def bridged_prefix_cache(
             key_renorm=key_renorm,
         )
     with phase("source_prefill"), torch.inference_mode():
-        # Only the cache is used from A's prefill -> keep 1 logit row (a 15k-token prefix
-        # would otherwise materialize ~4.6 GB of full-vocab logits).
-        source_output = prefill_model(input_ids=prefix_tokens.to(model_device(prefill_model)), use_cache=True,
-                                      logits_to_keep=1)
+        forward = _cache_only_qwen_base_model(prefill_model) if cache_only_source else None
+        if forward is None:
+            # Only the cache is used from A's prefill -> keep 1 logit row (a 15k-token prefix
+            # would otherwise materialize ~4.6 GB of full-vocab logits).
+            source_output = prefill_model(input_ids=prefix_tokens.to(model_device(prefill_model)), use_cache=True,
+                                          logits_to_keep=1)
+        else:
+            source_output = forward(input_ids=prefix_tokens.to(model_device(prefill_model)), use_cache=True)
     return bridge_cache(
         prefill_model, decode_model, artifact, source_output.past_key_values,
         bridge=bridge, source_rope=source_rope, target_rope=target_rope, key_renorm=key_renorm,
@@ -306,6 +336,7 @@ def bridged_prefix_with_native_window(
     source_rope: Any,
     target_rope: Any,
     key_renorm: bool = False,
+    cache_only_source: bool = False,
 ) -> tuple:
     """Map the early prefix and replay the final ``window`` tokens natively on B.
 
@@ -330,6 +361,7 @@ def bridged_prefix_with_native_window(
         source_rope=source_rope,
         target_rope=target_rope,
         key_renorm=key_renorm,
+        cache_only_source=cache_only_source,
     )
     if not replay:
         return bridged

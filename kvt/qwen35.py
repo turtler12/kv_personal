@@ -238,19 +238,25 @@ def input_device(model: Any) -> Any:
     return model.get_input_embeddings().weight.device
 
 
-def prefill(
+def _cache_only_base_model(model: Any) -> Any:
+    """Return the verified Qwen3.5 text backbone, excluding the causal LM head."""
+
+    base = getattr(model, "base_model", None)
+    if base is None or base is model:
+        base = getattr(model, "model", None)
+    if base is None or base is model:
+        raise TypeError("Qwen3.5 cache-only prefill requires a separate base text model")
+    return base
+
+
+def _prefill(
     model: Any,
     ids: Any,
-    cache: Qwen35Cache | None = None,
+    cache: Qwen35Cache | None,
     *,
-    chunk: int | None = None,
-) -> tuple[Any, Qwen35Cache]:
-    """Run one non-empty token sequence on an optional typed prefix cache.
-
-    Returns detached last-position logits ``[1, vocab]`` and the extended typed
-    cache.  ``chunk`` can bound the number of query tokens per model call.
-    """
-
+    chunk: int | None,
+    return_logits: bool,
+) -> tuple[Any | None, Qwen35Cache]:
     import torch
 
     device = input_device(model)
@@ -265,7 +271,9 @@ def prefill(
 
     start = length(cache)
     dyn = to_dynamic(model, cache)
-    out = None
+    forward = model if return_logits else _cache_only_base_model(model)
+    logits = None
+    ran = False
     with torch.inference_mode():
         for offset in range(0, ids_t.shape[1], chunk):
             piece = ids_t[:, offset : offset + chunk]
@@ -274,18 +282,55 @@ def prefill(
                 start + offset + piece.shape[1],
                 device=device,
             ).unsqueeze(0)
-            out = model(
-                input_ids=piece,
-                past_key_values=dyn,
-                position_ids=positions,
-                use_cache=True,
-                logits_to_keep=1,
-            )
-            dyn = out.past_key_values
+            kwargs = {
+                "input_ids": piece,
+                "past_key_values": dyn,
+                "position_ids": positions,
+                "use_cache": True,
+            }
+            if return_logits:
+                kwargs["logits_to_keep"] = 1
+            out = forward(**kwargs)
+            dyn = getattr(out, "past_key_values", None)
+            if return_logits:
+                logits = out.logits[:, -1, :].detach()
+            ran = True
+            del out
 
-    if out is None or dyn is None:  # pragma: no cover - loop/model contract guard
+    if not ran or dyn is None:  # pragma: no cover - loop/model contract guard
         raise RuntimeError("Qwen3.5 model did not return a cache")
-    return out.logits[:, -1, :].detach(), from_dynamic(dyn)
+    return logits, from_dynamic(dyn)
+
+
+def prefill(
+    model: Any,
+    ids: Any,
+    cache: Qwen35Cache | None = None,
+    *,
+    chunk: int | None = None,
+) -> tuple[Any, Qwen35Cache]:
+    """Run one non-empty token sequence on an optional typed prefix cache.
+
+    Returns detached last-position logits ``[1, vocab]`` and the extended typed
+    cache.  ``chunk`` can bound the number of query tokens per model call.
+    """
+
+    logits, typed = _prefill(model, ids, cache, chunk=chunk, return_logits=True)
+    if logits is None:  # pragma: no cover - internal contract guard
+        raise RuntimeError("Qwen3.5 logits prefill did not return logits")
+    return logits, typed
+
+
+def prefill_cache(
+    model: Any,
+    ids: Any,
+    cache: Qwen35Cache | None = None,
+    *,
+    chunk: int | None = None,
+) -> Qwen35Cache:
+    """Return the exact typed cache without running the unused causal LM head."""
+
+    return _prefill(model, ids, cache, chunk=chunk, return_logits=False)[1]
 
 
 def _transition_forward(model: Any, ids: Any, cache: Qwen35Cache) -> Qwen35Cache:

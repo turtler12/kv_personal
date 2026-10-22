@@ -8,7 +8,8 @@ the headline Qwen3 8B->32B "time saved" table, results/qwen3-8b-to-32b-*/report/
   * kvt.latency.synchronized_benchmark (byte-identical copy of research latency.py): perf_counter
     between synchronizations of BOTH devices around every call; 10 warmups + 30 repetitions
     (>= 30 enforced); p50 / p95 / mean;
-  * every prefill uses logits_to_keep=1 and returns last-position logits;
+  * native arms use logits_to_keep=1 and return last-position logits; cache-transfer source
+    prefills call the verified Qwen text backbone directly because only its cache is consumed;
   * arms:
         native(B)     = B prefills the whole prompt                    ("target_native")
         native(A)     = A prefills the whole prompt (small model alone; extra, not a baseline)
@@ -54,6 +55,7 @@ from .modeling import QwenRotaryAdapter
 from .registry import gpu_budget_gb, load_model, resolve
 
 _LAMBDA, _STRIDE, _STANDARDIZE = 0.01, 4, False  # same mapper settings as evaluate_benchmark
+_SOURCE_PREFILL_MODE = "cache-only-qwen-base-model-v1"
 
 
 def _tokenizer(name: str) -> Any:
@@ -158,6 +160,38 @@ def _with_fused_map_environment(fn: Any) -> Any:
     return wrapped
 
 
+def _source_prefix_cache(arm_module: Any, model: Any, prefix: Any) -> Any:
+    """Canonical timing source prefill: cache only, with no Qwen causal LM head."""
+
+    return arm_module.native_prefix_cache(model, prefix, cache_only=True)
+
+
+def _bridged_source_prefix(
+    arm_module: Any,
+    prefill_model: Any,
+    decode_model: Any,
+    artifact: Any,
+    tokens: Any,
+    *,
+    window: int,
+    source_rope: Any,
+    target_rope: Any,
+) -> Any:
+    """Canonical end-to-end timing bridge using the same cache-only source path."""
+
+    return arm_module.bridged_prefix_with_native_window(
+        prefill_model,
+        decode_model,
+        artifact,
+        tokens,
+        window=window,
+        bridge="mapped",
+        source_rope=source_rope,
+        target_rope=target_rope,
+        cache_only_source=True,
+    )
+
+
 class _Phases:
     """Times + caches individual phases with both devices synchronized (research protocol)."""
 
@@ -179,6 +213,7 @@ class _Phases:
     def key(self, item: str, phase: str, who: str) -> tuple[str, dict[str, Any]]:
         comp = {"item": item, "phase": phase, "who": who, "dtype": self.dtype, "gpu": self.gpu,
                 "protocol": self.protocol, "devices": list(self.devices),
+                "source_prefill_mode": _SOURCE_PREFILL_MODE,
                 "fused_map": self.fused_map,
                 "map_env": self.map_env,
                 "warmups": self.warmups, "repetitions": self.repetitions}
@@ -328,6 +363,7 @@ def run_timing(
     devices = tuple(dict.fromkeys((source_device, target_device)))
     tok = _tokenizer(decode_name)
     report: dict[str, Any] = {"command": "timing", "protocol": protocol, "mode": mode,
+                              "source_prefill_mode": _SOURCE_PREFILL_MODE,
                               "fused_map": fused_map, "prefill": prefill_name,
                               "decode": decode_name, "calibration": calibration, "map_method": map_method,
                               "mapper_file": mapper_path if mapper_file else None,
@@ -397,7 +433,7 @@ def run_timing(
                 boundary = ids_b[:, n:]
 
                 def source_prefill(p=prefix) -> Any:
-                    return arm_mod.native_prefix_cache(A, p)
+                    return _source_prefix_cache(arm_mod, A, p)
 
                 def transfer(cache: Any) -> Any:
                     from .qwen35 import Qwen35Cache
@@ -419,8 +455,8 @@ def run_timing(
                     return arm_mod.run_on_prefix(B, b, mapped).logits
 
                 def e2e() -> Any:
-                    mapped = arm_mod.bridged_prefix_with_native_window(
-                        A, B, artifact, ids_a[:, :n], window=replay, bridge="mapped",
+                    mapped = _bridged_source_prefix(
+                        arm_mod, A, B, artifact, ids_a[:, :n], window=replay,
                         source_rope=srope, target_rope=trope,
                     )
                     return inject(mapped)

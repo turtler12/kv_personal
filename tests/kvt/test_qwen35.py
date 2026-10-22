@@ -97,6 +97,31 @@ class _FakeModel:
         return SimpleNamespace(logits=logits, past_key_values=past_key_values)
 
 
+class _FakeCausalModel:
+    """Causal-LM wrapper whose base model produces the transferable cache."""
+
+    def __init__(self) -> None:
+        self.model = _FakeModel()
+        self.config = SimpleNamespace(
+            model_type="qwen3_5_text",
+            layer_types=self.model.config.layer_types,
+        )
+        self.model.config = self.config
+        self.lm_head_calls = 0
+
+    @property
+    def base_model(self):
+        return self.model
+
+    def get_input_embeddings(self):
+        return self.model.get_input_embeddings()
+
+    def __call__(self, **kwargs):
+        output = self.model(**kwargs)
+        self.lm_head_calls += 1
+        return output
+
+
 @unittest.skipIf(torch is None, "PyTorch required")
 class HybridCacheUnitTest(unittest.TestCase):
     def _native(self):
@@ -204,6 +229,32 @@ class HybridCacheUnitTest(unittest.TestCase):
         self.assertEqual(forwarded.past_key_values.length, 7)
         torch.testing.assert_close(parent[0].conv_state, parent_conv)
 
+    def test_cache_only_prefill_is_exact_and_skips_causal_lm_wrapper(self) -> None:
+        from kvt.qwen35 import FullAttentionState, LinearAttentionState, prefill, prefill_cache
+
+        model = _FakeCausalModel()
+        fake_transformers = SimpleNamespace(DynamicCache=_DynamicCache)
+        with mock.patch.dict(sys.modules, {"transformers": fake_transformers}):
+            _logits, reference = prefill(model, [7, 8, 9], chunk=2)
+            self.assertEqual(model.lm_head_calls, 2)
+            optimized = prefill_cache(model, [7, 8, 9], chunk=2)
+
+        self.assertEqual(model.lm_head_calls, 2)
+        self.assertEqual(optimized.length, reference.length)
+        for got, expected in zip(optimized.layers, reference.layers, strict=True):
+            self.assertIs(type(got), type(expected))
+            if isinstance(expected, LinearAttentionState):
+                torch.testing.assert_close(got.conv_state, expected.conv_state, rtol=0, atol=0)
+                torch.testing.assert_close(got.recurrent_state, expected.recurrent_state, rtol=0, atol=0)
+                self.assertEqual(got.is_conv_state_initialized, expected.is_conv_state_initialized)
+                self.assertEqual(got.is_recurrent_state_initialized, expected.is_recurrent_state_initialized)
+                self.assertEqual(got.has_previous_state, expected.has_previous_state)
+            else:
+                self.assertIsInstance(expected, FullAttentionState)
+                torch.testing.assert_close(got.keys, expected.keys, rtol=0, atol=0)
+                torch.testing.assert_close(got.values, expected.values, rtol=0, atol=0)
+                self.assertEqual(got.is_initialized, expected.is_initialized)
+
     def test_continuous_generation_is_independent_of_slots_and_refills(self) -> None:
         from kvt.qwen35 import generate, prefill
         from kvt.reason import GenJob, item_seed
@@ -285,12 +336,15 @@ class TinyQwen35ExactTest(unittest.TestCase):
             multi_step_transition,
             one_step_transition,
             prefill,
+            prefill_cache,
             to_dynamic,
         )
 
         model = _tiny_qwen35()
         ids = torch.tensor([[2, 3, 5, 7, 11, 13, 17, 19]])
         full_logits, full = prefill(model, ids, chunk=100)
+        with mock.patch.object(model.lm_head, "forward", side_effect=AssertionError("LM head ran")):
+            cache_only = prefill_cache(model, ids, chunk=100)
         _prefix_logits, prefix = prefill(model, ids[:, :5], chunk=2)
         _one_step_logits, expected_one_step = prefill(model, ids[:, :6], chunk=100)
         continued = forward_on_cache(model, ids[:, 5:], prefix)
@@ -299,6 +353,13 @@ class TinyQwen35ExactTest(unittest.TestCase):
 
         torch.testing.assert_close(continued.logits[:, 0], full_logits, rtol=1e-4, atol=1e-4)
         self.assertEqual(full.length, ids.shape[1])
+        for got, expected in zip(cache_only.layers, full.layers, strict=True):
+            if isinstance(expected, LinearAttentionState):
+                torch.testing.assert_close(got.conv_state, expected.conv_state, rtol=0, atol=0)
+                torch.testing.assert_close(got.recurrent_state, expected.recurrent_state, rtol=0, atol=0)
+            else:
+                torch.testing.assert_close(got.keys, expected.keys, rtol=0, atol=0)
+                torch.testing.assert_close(got.values, expected.values, rtol=0, atol=0)
         self.assertEqual(one_step.length, prefix.length + 1)
         for got, expected in zip(one_step.layers, expected_one_step.layers, strict=True):
             if isinstance(expected, LinearAttentionState):

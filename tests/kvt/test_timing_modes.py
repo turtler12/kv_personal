@@ -80,6 +80,53 @@ def test_timing_cache_key_distinguishes_fused_map():
     assert unfused_key != fused_key
 
 
+def test_canonical_timing_uses_cache_only_source_paths():
+    calls = []
+
+    class Arm:
+        @staticmethod
+        def native_prefix_cache(model, prefix, **kwargs):
+            calls.append(("prefill", model, prefix, kwargs))
+            return "source-cache"
+
+        @staticmethod
+        def bridged_prefix_with_native_window(prefill, decode, artifact, tokens, **kwargs):
+            calls.append(("e2e", prefill, decode, artifact, tokens, kwargs))
+            return "mapped-cache"
+
+    assert timing._source_prefix_cache(Arm, "A", "prefix") == "source-cache"
+    assert timing._bridged_source_prefix(
+        Arm, "A", "B", "map", "tokens", window=1024, source_rope="sr", target_rope="tr",
+    ) == "mapped-cache"
+    assert calls == [
+        ("prefill", "A", "prefix", {"cache_only": True}),
+        (
+            "e2e", "A", "B", "map", "tokens",
+            {
+                "window": 1024,
+                "bridge": "mapped",
+                "source_rope": "sr",
+                "target_rope": "tr",
+                "cache_only_source": True,
+            },
+        ),
+    ]
+
+
+def test_timing_cache_key_records_cache_only_source_mode():
+    phase = timing._Phases.__new__(timing._Phases)
+    phase.dtype = "bfloat16"
+    phase.gpu = "GPU"
+    phase.protocol = timing._SPLIT_PROTOCOL
+    phase.devices = ("cuda:0", "cuda:1")
+    phase.warmups = 10
+    phase.repetitions = 30
+    phase.map_env = dict(timing._MAP_ENV_DEFAULTS)
+    phase.fused_map = False
+    _key, components = phase.key("item", "prefill_full", "qwen35-9B")
+    assert components["source_prefill_mode"] == timing._SOURCE_PREFILL_MODE
+
+
 def test_timing_cache_key_includes_effective_fused_chunk_size():
     phase = timing._Phases.__new__(timing._Phases)
     phase.dtype = "bfloat16"
