@@ -45,3 +45,15 @@ Small n (3–6 docs/length; needle ±.1), synthetic concatenated docs, no benchm
 >32k (QuALITY/ContractNLI have no 124k variants), KL-vs-native-under-YaRN measures transfer
 fidelity, not absolute task quality of YaRN'd 72B itself. TTFT via the research path (HF forward),
 not a serving engine. Raw: `raw/long-*.json`; plot: `yarn-long-context.png`.
+
+## The "32k dip" — resolved as noise + a text confound, not an edge effect (dip probe, 2026-10-19)
+
+Fine-grained approach to the boundary (7B ν4, no YaRN, 18 trials/point; `raw/dip-probe-7b.json`):
+20k .39 · 24k .67 · 28k .61 · 30.7k .50 · 31.7k .61.
+
+No monotone degradation toward the 32,768 RoPE/training boundary — needle at 31.7k (.61) matches 24–28k
+and is *above* 20k. The RoPE-edge and map-training-edge hypotheses are refuted. The per-doc pattern
+instead shows failures tracking specific pool slices (the same back-half docs collapse at several
+lengths): the original 32k dip was binomial noise concentrated by a few pathological haystack
+regions shared across all four configurations (which sample the same slices). Conclusion: there is
+no boundary cliff; the earlier 9–18-trial points simply have ±.2 CIs, as the error bars show.
