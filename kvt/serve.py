@@ -612,7 +612,6 @@ class OpenAIHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", content_type)
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Connection", "close")
 
     def _send_json(self, status: HTTPStatus, payload: dict[str, Any]) -> None:
         with serving_metrics.phase("json_write"):
@@ -622,7 +621,6 @@ class OpenAIHandler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
-            self.close_connection = True
 
     def _read_json(self) -> Any:
         content_type = self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
@@ -665,11 +663,21 @@ class OpenAIHandler(BaseHTTPRequestHandler):
                 encoded = payload
             else:
                 encoded = json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
+            event = f"data: {encoded}\n\n".encode("utf-8")
             try:
-                self.wfile.write(f"data: {encoded}\n\n".encode("utf-8"))
+                self.wfile.write(f"{len(event):X}\r\n".encode("ascii"))
+                self.wfile.write(event)
+                self.wfile.write(b"\r\n")
                 self.wfile.flush()
             except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError) as exc:
                 raise ClientDisconnected from exc
+
+    def _finish_sse(self) -> None:
+        try:
+            self.wfile.write(b"0\r\n\r\n")
+            self.wfile.flush()
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError) as exc:
+            raise ClientDisconnected from exc
 
     @staticmethod
     def _chunk(
@@ -819,9 +827,9 @@ class OpenAIHandler(BaseHTTPRequestHandler):
     ) -> None:
         self.send_response(HTTPStatus.OK)
         self._base_headers("text/event-stream")
+        self.send_header("Transfer-Encoding", "chunked")
         self.send_header("X-Accel-Buffering", "no")
         self.end_headers()
-        self.close_connection = True
         try:
             self._write_sse(
                 self._chunk(
@@ -884,7 +892,11 @@ class OpenAIHandler(BaseHTTPRequestHandler):
                 )
                 self._write_sse("[DONE]")
             except ClientDisconnected:
-                pass
+                return
+        try:
+            self._finish_sse()
+        except ClientDisconnected:
+            return
 
     def log_message(self, fmt: str, *args: Any) -> None:
         _LOG.info("%s - %s", self.client_address[0], fmt % args)

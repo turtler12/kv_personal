@@ -34,6 +34,10 @@ class FakeRuntime:
     mapper_digest = DIGEST
     limits = ServiceLimits(max_context_tokens=128, max_new_tokens=16)
 
+    def __init__(self) -> None:
+        self.lock = threading.Lock()
+        self.completed = 0
+
     def health(self) -> dict[str, Any]:
         return {
             "status": "ready",
@@ -46,16 +50,18 @@ class FakeRuntime:
         return PreparedChat(request=request, token_ids=(10, 11, 12), prepare_ms=0.25)
 
     def generate(self, prepared: PreparedChat, emit: Any, cancelled: Any) -> GenerationResult:
-        assert cancelled() is False
-        emit("hello ")
-        emit("world")
-        return GenerationResult(
-            text="hello world",
-            prompt_tokens=len(prepared.token_ids),
-            completion_tokens=2,
-            finish_reason="stop",
-            timings_ms={"ttft_after_queue": 1.0},
-        )
+        with self.lock:
+            assert cancelled() is False
+            emit("hello ")
+            emit("world")
+            self.completed += 1
+            return GenerationResult(
+                text="hello world",
+                prompt_tokens=len(prepared.token_ids),
+                completion_tokens=2,
+                finish_reason="stop",
+                timings_ms={"ttft_after_queue": 1.0},
+            )
 
 
 @pytest.fixture
@@ -91,6 +97,16 @@ def base_payload(**overrides: Any) -> dict[str, Any]:
     }
     payload.update(overrides)
     return payload
+
+
+def post_chat(connection: http.client.HTTPConnection, payload: dict[str, Any]) -> http.client.HTTPResponse:
+    connection.request(
+        "POST",
+        "/v1/chat/completions",
+        body=json.dumps(payload).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    return connection.getresponse()
 
 
 def test_module_contract_can_import_without_torch() -> None:
@@ -474,6 +490,130 @@ def test_stream_chat_completion_sse_contract(server: Any) -> None:
     assert chunks[3]["choices"][0]["finish_reason"] == "stop"
     assert chunks[4]["choices"] == []
     assert chunks[4]["usage"]["total_tokens"] == 5
+
+
+def test_json_completions_reuse_one_http11_connection(server: Any) -> None:
+    connection = http.client.HTTPConnection("127.0.0.1", server.server_address[1], timeout=5)
+    bodies: list[dict[str, Any]] = []
+    socket_object: Any = None
+    try:
+        for _ in range(2):
+            response = post_chat(connection, base_payload())
+            assert response.status == 200
+            assert response.getheader("Content-Type") == "application/json"
+            assert response.getheader("Connection") is None
+            body = response.read()
+            assert response.getheader("Content-Length") == str(len(body))
+            assert response.will_close is False
+            bodies.append(json.loads(body))
+            if socket_object is None:
+                socket_object = connection.sock
+            else:
+                assert connection.sock is socket_object
+    finally:
+        connection.close()
+
+    for payload in bodies:
+        assert payload == {
+            "id": payload["id"],
+            "object": "chat.completion",
+            "created": payload["created"],
+            "model": MODEL,
+            "system_fingerprint": f"kvt-{DIGEST[:12]}",
+            "choices": [
+                {
+                    "index": 0,
+                    "message": {"role": "assistant", "content": "hello world", "refusal": None},
+                    "logprobs": None,
+                    "finish_reason": "stop",
+                }
+            ],
+            "usage": {"prompt_tokens": 3, "completion_tokens": 2, "total_tokens": 5},
+        }
+    assert server.runtime.completed == 2
+    assert not server.runtime.lock.locked()
+
+
+def test_stream_completions_finish_chunks_and_reuse_one_http11_connection(server: Any) -> None:
+    connection = http.client.HTTPConnection("127.0.0.1", server.server_address[1], timeout=5)
+    socket_object: Any = None
+    try:
+        for _ in range(2):
+            response = post_chat(
+                connection,
+                base_payload(stream=True, stream_options={"include_usage": True}),
+            )
+            assert response.status == 200
+            assert response.getheader("Content-Type") == "text/event-stream"
+            assert response.getheader("Transfer-Encoding") == "chunked"
+            assert response.getheader("Content-Length") is None
+            assert response.getheader("Connection") is None
+            assert response.chunked is True
+            assert response.will_close is False
+            body = response.read()
+            if socket_object is None:
+                socket_object = connection.sock
+            else:
+                assert connection.sock is socket_object
+
+            events = [line[6:] for line in body.splitlines() if line.startswith(b"data: ")]
+            first = json.loads(events[0])
+            request_id = first["id"]
+            created = first["created"]
+            fingerprint = f"kvt-{DIGEST[:12]}"
+            expected_payloads = [
+                {
+                    "id": request_id,
+                    "object": "chat.completion.chunk",
+                    "created": created,
+                    "model": MODEL,
+                    "system_fingerprint": fingerprint,
+                    "choices": [{"index": 0, "delta": {"role": "assistant", "content": ""}, "logprobs": None, "finish_reason": None}],
+                },
+                {
+                    "id": request_id,
+                    "object": "chat.completion.chunk",
+                    "created": created,
+                    "model": MODEL,
+                    "system_fingerprint": fingerprint,
+                    "choices": [{"index": 0, "delta": {"content": "hello "}, "logprobs": None, "finish_reason": None}],
+                },
+                {
+                    "id": request_id,
+                    "object": "chat.completion.chunk",
+                    "created": created,
+                    "model": MODEL,
+                    "system_fingerprint": fingerprint,
+                    "choices": [{"index": 0, "delta": {"content": "world"}, "logprobs": None, "finish_reason": None}],
+                },
+                {
+                    "id": request_id,
+                    "object": "chat.completion.chunk",
+                    "created": created,
+                    "model": MODEL,
+                    "system_fingerprint": fingerprint,
+                    "choices": [{"index": 0, "delta": {}, "logprobs": None, "finish_reason": "stop"}],
+                },
+                {
+                    "id": request_id,
+                    "object": "chat.completion.chunk",
+                    "created": created,
+                    "model": MODEL,
+                    "system_fingerprint": fingerprint,
+                    "choices": [],
+                    "usage": {"prompt_tokens": 3, "completion_tokens": 2, "total_tokens": 5},
+                },
+            ]
+            expected_body = b"".join(
+                b"data: " + json.dumps(payload, separators=(",", ":")).encode() + b"\n\n"
+                for payload in expected_payloads
+            ) + b"data: [DONE]\n\n"
+            assert body == expected_body
+    finally:
+        connection.close()
+
+    assert server.runtime.completed == 2
+    assert not server.runtime.lock.locked()
 
 
 def test_http_validation_uses_openai_error_envelope(server: Any) -> None:
