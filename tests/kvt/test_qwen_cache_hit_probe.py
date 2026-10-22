@@ -6,6 +6,7 @@ import pytest
 
 from kvt.qwen_cache_hit_probe import (
     _cache_mode,
+    _normalize_token_ids,
     _qwen35_decode_from_mapped,
     _validate_args,
     build_parser,
@@ -52,6 +53,19 @@ def test_validate_args_requires_split_devices_and_fixed_continuation() -> None:
         _validate_args(argparse.Namespace(**{**vars(valid), "warmups": -1}))
     with pytest.raises(ValueError, match="repetitions"):
         _validate_args(argparse.Namespace(**{**vars(valid), "repetitions": 0}))
+
+
+def test_normalize_token_ids_accepts_transformers_return_conventions() -> None:
+    torch = pytest.importorskip("torch")
+
+    assert _normalize_token_ids([1, 2, 3]) == [1, 2, 3]
+    assert _normalize_token_ids({"input_ids": [4, 5]}) == [4, 5]
+    assert _normalize_token_ids({"input_ids": torch.tensor([[6, 7]])}) == [6, 7]
+
+    with pytest.raises(RuntimeError, match="omitted input_ids"):
+        _normalize_token_ids({"attention_mask": [1, 1]})
+    with pytest.raises(RuntimeError, match="invalid token IDs"):
+        _normalize_token_ids({"input_ids": ["6", "7"]})
 
 
 def test_cache_mode_auto_selects_only_the_exact_qwen35_pair() -> None:

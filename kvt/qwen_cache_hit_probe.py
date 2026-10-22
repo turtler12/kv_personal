@@ -19,6 +19,7 @@ import argparse
 import hashlib
 import json
 import os
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, Callable
 
@@ -257,6 +258,26 @@ def _validate_args(args: argparse.Namespace) -> None:
         raise ValueError("qwen35 mode requires qwen35-9B -> qwen38-27B")
 
 
+def _normalize_token_ids(value: Any) -> list[int]:
+    """Normalize pinned tokenizer outputs across Transformers return conventions."""
+
+    if isinstance(value, Mapping):
+        if "input_ids" not in value:
+            raise RuntimeError("pinned tokenizer mapping omitted input_ids")
+        value = value["input_ids"]
+    if hasattr(value, "tolist"):
+        value = value.tolist()
+    if isinstance(value, tuple):
+        value = list(value)
+    if isinstance(value, list) and len(value) == 1 and isinstance(value[0], (list, tuple)):
+        value = list(value[0])
+    if not isinstance(value, list) or not all(
+        isinstance(token, int) and not isinstance(token, bool) for token in value
+    ):
+        raise RuntimeError("pinned tokenizer returned invalid token IDs")
+    return value
+
+
 def run_probe(args: argparse.Namespace) -> dict[str, Any]:
     _validate_args(args)
     import torch
@@ -288,12 +309,12 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
         source_rope = QwenRotaryAdapter(source.model)
         target_rope = QwenRotaryAdapter(target.model)
 
-    token_ids = target.tokenizer.apply_chat_template(
+    token_ids = _normalize_token_ids(target.tokenizer.apply_chat_template(
         [{"role": "user", "content": args.prompt}],
         tokenize=True,
         add_generation_prompt=True,
         enable_thinking=False,
-    )
+    ))
     if len(token_ids) < 2:
         raise ValueError("rendered prompt must contain at least two tokens")
     if mode == "qwen35":
