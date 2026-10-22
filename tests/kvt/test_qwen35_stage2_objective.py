@@ -163,7 +163,7 @@ def test_normalized_state_loss_is_differentiable_through_the_candidate() -> None
 
 def test_transition_loss_fails_closed_without_a_replay_callable() -> None:
     cache = _attention_cache(torch.zeros(1, 1, 2, 1), torch.zeros(1, 1, 2, 1))
-    with pytest.raises(ObjectiveError, match="one-step replay"):
+    with pytest.raises(ObjectiveError, match="receiver replay"):
         transition_loss(
             cache,
             cache,

@@ -553,7 +553,12 @@ def test_cli_exposes_stage2_objective_ablation_controls() -> None:
 
     parser = build_parser()
     options = {action.dest for action in parser._actions}
-    assert {"objective", "state_loss_weight", "transition_loss_weight"} <= options
+    assert {
+        "objective",
+        "state_loss_weight",
+        "transition_loss_weight",
+        "transition_horizon",
+    } <= options
 
     defaults = parser.parse_args(
         ["--base", "b", "--output", "o", "--policy-store", "p"]
@@ -561,6 +566,7 @@ def test_cli_exposes_stage2_objective_ablation_controls() -> None:
     assert defaults.objective == "kl_only"
     assert defaults.state_loss_weight == 0.0
     assert defaults.transition_loss_weight == 0.0
+    assert defaults.transition_horizon == 1
 
 
 def test_cli_config_rejects_an_invalid_objective_before_any_model_loading() -> None:
@@ -588,6 +594,11 @@ def test_stage2_config_default_objective_is_pure_kl_only_bit_for_bit() -> None:
     assert config.objective_spec.kl_weight == 1.0
     assert config.objective_spec.state_weight == 0.0
     assert config.objective_spec.transition_weight == 0.0
+    assert config.transition_horizon == 1
+
+    from kvt.qwen35_refine import _config_record
+
+    assert "transition_horizon" not in _config_record(config)
 
 
 def test_stage2_config_rejects_mismatched_objective_and_weight_combinations() -> None:
@@ -599,6 +610,52 @@ def test_stage2_config_rejects_mismatched_objective_and_weight_combinations() ->
         _cfg(objective=OBJECTIVE_KL_TRANSITION, transition_loss_weight=0.0)
     config = _cfg(objective=OBJECTIVE_KL_TRANSITION_STATE, state_loss_weight=0.3, transition_loss_weight=0.4)
     assert config.objective_spec.wants_state and config.objective_spec.wants_transition
+
+
+@pytest.mark.parametrize("horizon", [16, 64, 256])
+def test_stage2_config_accepts_intended_multi_step_transition_horizons(horizon: int) -> None:
+    config = _cfg(
+        continuation_cap=horizon,
+        context_length=horizon + 32,
+        objective=OBJECTIVE_KL_TRANSITION,
+        transition_loss_weight=0.1,
+        transition_horizon=horizon,
+    )
+    assert config.transition_horizon == horizon
+
+    from kvt.qwen35_refine import _config_record
+
+    assert _config_record(config)["transition_horizon"] == horizon
+
+
+def test_stage2_config_rejects_ignored_or_out_of_range_transition_horizons() -> None:
+    with pytest.raises(ValueError, match="only configurable"):
+        _cfg(transition_horizon=2)
+    with pytest.raises(ValueError, match="positive integer"):
+        _cfg(
+            objective=OBJECTIVE_KL_TRANSITION,
+            transition_loss_weight=0.1,
+            transition_horizon=0,
+        )
+    with pytest.raises(ValueError, match="must not exceed continuation_cap"):
+        _cfg(
+            objective=OBJECTIVE_KL_TRANSITION,
+            transition_loss_weight=0.1,
+            transition_horizon=5,
+        )
+
+
+def test_transition_tokens_cap_the_horizon_to_the_available_policy_turn() -> None:
+    from kvt.qwen35_refine import PolicyDocument, _transition_tokens
+
+    document = PolicyDocument(
+        row_index=0,
+        token_ids=(2, 3, 5, 7, 11),
+        continuation_tokens=3,
+        thinking=False,
+    )
+    assert _transition_tokens(document, 2) == (5, 7)
+    assert _transition_tokens(document, 256) == (5, 7, 11)
 
 
 def test_refine_stage2_wires_typed_one_step_transition_replay(
@@ -675,6 +732,97 @@ def test_refine_stage2_wires_typed_one_step_transition_replay(
     assert [(token, previous) for _, token, previous in replay_calls] == [
         (13, mapped_previous),
         (13, mapped_previous),
+    ]
+
+
+def test_refine_stage2_wires_multi_step_receiver_replay(
+    monkeypatch, tmp_path: Path
+) -> None:
+    import kvt.qwen35_refine as refine
+    from kvt.qwen35 import LinearAttentionState, Qwen35Cache
+
+    base = _artifact()
+    config = _cfg(
+        objective=OBJECTIVE_KL_TRANSITION,
+        transition_loss_weight=1.0,
+        transition_horizon=3,
+    )
+    source = torch.nn.Linear(1, 1)
+    target = torch.nn.Linear(1, 1)
+    target.get_input_embeddings = lambda: SimpleNamespace(weight=torch.empty(1))
+    document = refine.PolicyDocument(
+        row_index=0,
+        token_ids=(11, 13, 17, 19),
+        continuation_tokens=3,
+        thinking=False,
+    )
+    split = refine.PolicySplit(heldout=(document,), train=(document,), provenance={})
+
+    def cache(value: float, *, length: int, requires_grad: bool = False) -> Qwen35Cache:
+        recurrent = torch.full((1, 2, 1, 1), value, requires_grad=requires_grad)
+        return Qwen35Cache(
+            [LinearAttentionState(None, recurrent, False, True, True)],
+            sequence_length=length,
+        )
+
+    native_previous = cache(1.0, length=1)
+    native_next = cache(2.0, length=4)
+    mapped_previous = cache(1.5, length=1, requires_grad=True)
+    teacher_calls = []
+    replay_calls = []
+
+    def fake_teacher(_model, _document, **kwargs):
+        teacher_calls.append(kwargs)
+        return torch.tensor([[1.0, -1.0]]), native_previous, native_next
+
+    def fake_student(*_args, **kwargs):
+        assert kwargs["return_state"] is True
+        return torch.tensor([[0.5, -0.5]], requires_grad=True), mapped_previous
+
+    def fake_replay(model, tokens, previous):
+        replay_calls.append((model, tuple(tokens), previous))
+        return native_next
+
+    def fake_optimize(trainable, _config, *, train_loss, heldout_kl, **_kwargs):
+        value = train_loss(0)
+        assert value.requires_grad
+        assert heldout_kl() >= 0.0
+        return refine.correction_state(trainable), {"steps_run": 0}
+
+    monkeypatch.setattr(refine, "native_teacher_logits", fake_teacher)
+    monkeypatch.setattr(refine, "mapped_student_logits", fake_student)
+    monkeypatch.setattr(refine, "multi_step_transition", fake_replay)
+    monkeypatch.setattr(refine, "optimize_corrections", fake_optimize)
+    monkeypatch.setattr(Qwen35Map, "save", lambda self, path: Path(path).write_bytes(b"test"))
+
+    refine.refine_stage2(
+        source,
+        target,
+        base,
+        split,
+        config,
+        output=tmp_path / "stage2.safetensors",
+        work_dir=tmp_path / "work",
+        provenance={},
+    )
+
+    assert teacher_calls == [
+        {
+            "target_chunk": 4,
+            "return_state": True,
+            "return_transition": True,
+            "transition_horizon": 3,
+        },
+        {
+            "target_chunk": 4,
+            "return_state": True,
+            "return_transition": True,
+            "transition_horizon": 3,
+        },
+    ]
+    assert [(tokens, previous) for _, tokens, previous in replay_calls] == [
+        ((13, 17, 19), mapped_previous),
+        ((13, 17, 19), mapped_previous),
     ]
 
 

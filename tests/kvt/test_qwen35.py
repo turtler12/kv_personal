@@ -168,6 +168,24 @@ class HybridCacheUnitTest(unittest.TestCase):
         self.assertIsNotNone(parent[0].recurrent_state.grad)
         self.assertGreater(int(torch.count_nonzero(parent[0].recurrent_state.grad)), 0)
 
+    def test_multi_step_transition_replays_one_native_sequence_forward(self) -> None:
+        from kvt.qwen35 import from_dynamic, multi_step_transition
+
+        parent = from_dynamic(self._native())
+        parent_conv = parent[0].conv_state.detach().clone()
+        model = _FakeModel()
+        fake_transformers = SimpleNamespace(DynamicCache=_DynamicCache)
+        with mock.patch.dict(sys.modules, {"transformers": fake_transformers}):
+            extended = multi_step_transition(model, [7, 8, 9], parent)
+
+        self.assertEqual(model.calls, [([7, 8, 9], [3, 4, 5])])
+        self.assertEqual(extended.length, 6)
+        torch.testing.assert_close(parent[0].conv_state, parent_conv)
+        torch.testing.assert_close(extended[0].conv_state, parent_conv + 24)
+        extended[0].recurrent_state.sum().backward()
+        self.assertIsNotNone(parent[0].recurrent_state.grad)
+        self.assertGreater(int(torch.count_nonzero(parent[0].recurrent_state.grad)), 0)
+
     def test_prefill_and_forward_on_cache_extend_without_mutating_parent(self) -> None:
         from kvt.qwen35 import forward_on_cache, from_dynamic, prefill
 
@@ -264,6 +282,7 @@ class TinyQwen35ExactTest(unittest.TestCase):
             LinearAttentionState,
             forward_on_cache,
             from_dynamic,
+            multi_step_transition,
             one_step_transition,
             prefill,
             to_dynamic,
@@ -276,6 +295,7 @@ class TinyQwen35ExactTest(unittest.TestCase):
         _one_step_logits, expected_one_step = prefill(model, ids[:, :6], chunk=100)
         continued = forward_on_cache(model, ids[:, 5:], prefix)
         one_step = one_step_transition(model, ids[:, 5], prefix)
+        multi_step = multi_step_transition(model, ids[0, 5:], prefix)
 
         torch.testing.assert_close(continued.logits[:, 0], full_logits, rtol=1e-4, atol=1e-4)
         self.assertEqual(full.length, ids.shape[1])
@@ -287,6 +307,15 @@ class TinyQwen35ExactTest(unittest.TestCase):
             else:
                 torch.testing.assert_close(got.keys, expected.keys)
                 torch.testing.assert_close(got.values, expected.values)
+        for got, expected in zip(multi_step.layers, full.layers, strict=True):
+            if isinstance(expected, LinearAttentionState):
+                torch.testing.assert_close(got.conv_state, expected.conv_state, rtol=1e-4, atol=1e-4)
+                torch.testing.assert_close(
+                    got.recurrent_state, expected.recurrent_state, rtol=1e-4, atol=1e-4
+                )
+            else:
+                torch.testing.assert_close(got.keys, expected.keys, rtol=1e-4, atol=1e-4)
+                torch.testing.assert_close(got.values, expected.values, rtol=1e-4, atol=1e-4)
         self.assertTrue(all(isinstance(full[i], LinearAttentionState) for i in range(3)))
         for layer in full.layers[:3]:
             self.assertTrue(layer.is_conv_state_initialized)

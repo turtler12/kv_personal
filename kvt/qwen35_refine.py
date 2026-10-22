@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
 from .early_stop import PatienceTracker
-from .qwen35 import one_step_transition
+from .qwen35 import multi_step_transition, one_step_transition
 from .qwen35_map import (
     ATTENTION,
     LINEAR,
@@ -80,6 +80,7 @@ class Stage2Config:
     objective: str = OBJECTIVE_KL_ONLY
     state_loss_weight: float = 0.0
     transition_loss_weight: float = 0.0
+    transition_horizon: int = 1
     objective_spec: ObjectiveSpec = None  # type: ignore[assignment]
 
     def __post_init__(self) -> None:
@@ -96,6 +97,7 @@ class Stage2Config:
             "source_chunk": self.source_chunk,
             "target_chunk": self.target_chunk,
             "kl_position_chunk": self.kl_position_chunk,
+            "transition_horizon": self.transition_horizon,
         }
         bad = {name: value for name, value in positive.items() if int(value) < 1}
         if bad:
@@ -126,6 +128,12 @@ class Stage2Config:
         except ObjectiveError as exc:
             raise ValueError(str(exc)) from exc
         object.__setattr__(self, "objective_spec", spec)
+        if self.transition_horizon > self.continuation_cap:
+            raise ValueError("transition_horizon must not exceed continuation_cap")
+        if not spec.wants_transition and self.transition_horizon != 1:
+            raise ValueError(
+                "transition_horizon is only configurable for kl_transition/kl_transition_state"
+            )
 
 
 @dataclass(frozen=True, slots=True)
@@ -147,6 +155,25 @@ class PolicySplit:
     heldout: tuple[PolicyDocument, ...]
     train: tuple[PolicyDocument, ...]
     provenance: dict[str, Any]
+
+
+def _config_record(config: Stage2Config) -> dict[str, Any]:
+    """Serialize config while keeping legacy one-step resume manifests stable."""
+
+    record = asdict(config)
+    if config.transition_horizon == 1:
+        record.pop("transition_horizon")
+    return record
+
+
+def _transition_tokens(document: PolicyDocument, horizon: int) -> tuple[int, ...]:
+    """Return the available teacher-forced prefix of a replay horizon."""
+
+    count = min(int(horizon), document.continuation_tokens)
+    if count < 1:
+        raise ValueError("transition replay needs at least one continuation token")
+    start = document.prefix_tokens
+    return document.token_ids[start : start + count]
 
 
 def _artifact_copy(
@@ -538,14 +565,16 @@ def native_teacher_logits(
     target_chunk: int,
     return_state: bool = False,
     return_transition: bool = False,
+    transition_horizon: int = 1,
 ) -> Any:
     """Receiver-native logits over exactly the stored receiver policy turn.
 
     ``return_state`` also returns the detached typed cache at the
     prefix/continuation boundary. ``return_transition`` implies
     ``return_state`` and additionally returns the detached native cache after
-    exactly the first continuation token, which is the reference for the
-    one-step transition objective.
+    the available prefix of ``transition_horizon`` continuation tokens, which
+    is the receiver-native reference for replay distillation. The default
+    horizon of one preserves the original transition objective.
     """
 
     import torch
@@ -561,11 +590,20 @@ def native_teacher_logits(
             to_dynamic(target_model, cache),
             start=split,
         )
-        next_cache = (
-            one_step_transition(target_model, document.token_ids[split], cache)
-            if return_transition
-            else None
+        transition_tokens = (
+            _transition_tokens(document, transition_horizon) if return_transition else ()
         )
+        if not return_transition:
+            next_cache = None
+        elif len(transition_tokens) == 1:
+            next_cache = one_step_transition(target_model, transition_tokens[0], cache)
+        else:
+            _, next_cache = prefill(
+                target_model,
+                transition_tokens,
+                cache,
+                chunk=target_chunk,
+            )
     if return_transition:
         return logits.detach(), cache.detach(), next_cache.detach()
     if not return_state:
@@ -995,14 +1033,19 @@ def refine_stage2(
     needs_boundary_state = spec.wants_state or spec.wants_transition
 
     def teacher(kind: str, index: int, document: PolicyDocument) -> Any:
+        teacher_options = {
+            "target_chunk": config.target_chunk,
+            "return_state": needs_boundary_state,
+            "return_transition": spec.wants_transition,
+        }
+        if config.transition_horizon != 1:
+            teacher_options["transition_horizon"] = config.transition_horizon
         return memo.get(
             (kind, index),
             lambda: native_teacher_logits(
                 target_model,
                 document,
-                target_chunk=config.target_chunk,
-                return_state=needs_boundary_state,
-                return_transition=spec.wants_transition,
+                **teacher_options,
             ),
         )
 
@@ -1045,14 +1088,18 @@ def refine_stage2(
             )
         transition = None
         if spec.wants_transition:
-            next_token = document.token_ids[document.prefix_tokens]
+            replay_tokens = _transition_tokens(document, config.transition_horizon)
+
+            def replay(previous: Any) -> Any:
+                if len(replay_tokens) == 1:
+                    return one_step_transition(target_model, replay_tokens[0], previous)
+                return multi_step_transition(target_model, replay_tokens, previous)
+
             transition = transition_loss(
                 student_state,
                 teacher_state,
                 teacher_next_state,
-                transition_replay=lambda previous: one_step_transition(
-                    target_model, next_token, previous
-                ),
+                transition_replay=replay,
                 target_qk_heads=artifact.target_linear_qk_heads,
                 target_head_dim=artifact.linear_head_dim,
             )
@@ -1071,7 +1118,7 @@ def refine_stage2(
     run_record = {
         "format": STAGE2_FORMAT,
         "stage1_digest": base.digest(),
-        "config": asdict(config),
+        "config": _config_record(config),
         "policy": split.provenance,
         "provenance": dict(provenance),
     }
@@ -1113,10 +1160,24 @@ def refine_stage2(
                 "state_loss_weight": spec.state_weight,
                 "transition_loss_weight": spec.transition_weight,
                 "calibration_scale_version": spec.calibration_scale_version,
+                **(
+                    {"transition_horizon": config.transition_horizon}
+                    if spec.wants_transition and config.transition_horizon != 1
+                    else {}
+                ),
             },
             "objective_description": "receiver-policy full-vocabulary forward KL"
             + (" + normalized typed-cache state MSE" if spec.wants_state else "")
-            + (" + normalized one-step transition MSE" if spec.wants_transition else ""),
+            + (
+                (
+                    " + normalized one-step transition MSE"
+                    if config.transition_horizon == 1
+                    else " + normalized receiver replay transition MSE "
+                    f"(up to {config.transition_horizon} teacher-forced tokens)"
+                )
+                if spec.wants_transition
+                else ""
+            ),
             "source_frozen": True,
             "receiver_frozen": True,
             "seed": config.seed,

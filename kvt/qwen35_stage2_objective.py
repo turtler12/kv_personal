@@ -7,8 +7,9 @@ opt-in ablation terms on top of that KL:
 * ``state`` -- a normalized MSE between the mapped-and-replayed typed cache
   state and the receiver-native typed cache state, at the same boundary KL
   is already measured at.
-* ``transition`` -- a normalized MSE between one native-recurrence step
-  applied to the mapped state and the corresponding receiver-native step.
+* ``transition`` -- a normalized MSE between a native receiver replay applied
+  to the mapped state and the corresponding receiver-native state after the
+  same teacher-forced token horizon.
 
 Both ablation terms are normalized by **frozen** per-slot calibration scales
 (``CALIBRATION_SCALE_V1``) measured by prior real-weight probes, not by any
@@ -20,11 +21,12 @@ Component replay -- reconstructing a predicted DeltaNet state by replaying
 mapped ``k``/``v``/``beta``/``g`` through Qwen3.8's native recurrence, per
 ``results/qwen35-deltanet-components-20261020/README.md`` -- exists as pure
 math in :mod:`kvt.qwen35_component_replay`. Stage 2 uses the smaller exact
-one-step bridge in :func:`kvt.qwen35.one_step_transition`: the receiver's
-official forward computes the token's native components and applies its
-convolution/recurrent update to a differentiable typed mapped cache. This is
-sufficient for the one-step transition objective without inventing a second
-model interface or detaching the mapped state.
+receiver bridge in :func:`kvt.qwen35.one_step_transition` and
+:func:`kvt.qwen35.multi_step_transition`: the receiver's official forward
+computes each token's native components and applies its convolution/recurrent
+updates to a differentiable typed mapped cache. This supports exact one-step
+compatibility plus opt-in 16/64/256-token replay distillation without
+inventing a second model interface or detaching the mapped state.
 """
 
 from __future__ import annotations
@@ -281,13 +283,15 @@ def transition_loss(
     target_head_dim: int,
     scales: Mapping[str, float] = CALIBRATION_SCALE_V1,
 ) -> Any:
-    """One-step receiver-native transition consistency on typed caches.
+    """Receiver-native replay consistency on typed caches.
 
-    ``transition_replay`` must apply the receiver's official one-token update
-    to ``previous_mapped`` and return the resulting typed cache. Stage 2 wires
-    this to :func:`kvt.qwen35.one_step_transition`, which preserves gradients
-    through the mapped boundary state while the frozen receiver computes the
-    exact token-dependent DeltaNet components and native recurrence update.
+    ``transition_replay`` must apply the receiver's official update over the
+    configured teacher-forced token horizon to ``previous_mapped`` and return
+    the resulting typed cache. Stage 2 wires this to
+    :func:`kvt.qwen35.one_step_transition` for the legacy horizon and
+    :func:`kvt.qwen35.multi_step_transition` for longer replay, preserving
+    gradients through the mapped boundary state while the frozen receiver
+    computes exact token-dependent DeltaNet components and recurrence updates.
     The loss compares only ``linear_recurrent`` slots; attention history is
     deliberately excluded because it is not part of the DeltaNet transition.
     Passing ``transition_replay=None`` fails closed rather than silently
@@ -296,7 +300,7 @@ def transition_loss(
 
     if transition_replay is None:
         raise ObjectiveError(
-            "transition loss requires an explicit typed-cache one-step replay callable"
+            "transition loss requires an explicit typed-cache receiver replay callable"
         )
     predicted_next = transition_replay(previous_mapped)
     if len(predicted_next) != len(native_previous):

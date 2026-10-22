@@ -288,31 +288,15 @@ def prefill(
     return out.logits[:, -1, :].detach(), from_dynamic(dyn)
 
 
-def one_step_transition(model: Any, token_ids: Any, cache: Qwen35Cache) -> Qwen35Cache:
-    """Apply exactly one differentiable receiver-native transition to ``cache``.
-
-    ``token_ids`` supplies one token per cache batch row (a scalar is accepted
-    for the stage-2 batch-size-one path). The model's official forward computes
-    the token-dependent DeltaNet components and applies its native convolution
-    and recurrent update, while :func:`to_dynamic` keeps the typed parent cache
-    immutable. Unlike :func:`prefill`, this helper intentionally does not enter
-    inference mode or detach the result, so stage-2 transition loss can
-    backpropagate into the mapped boundary state.
-    """
+def _transition_forward(model: Any, ids: Any, cache: Qwen35Cache) -> Qwen35Cache:
+    """Run one differentiable native receiver forward over ``ids``."""
 
     import torch
 
     if not isinstance(cache, Qwen35Cache):
-        raise TypeError(f"one_step_transition needs a Qwen35Cache, got {type(cache).__name__}")
-    device = input_device(model)
-    ids = torch.as_tensor(token_ids, dtype=torch.long, device=device)
-    if ids.ndim == 0:
-        ids = ids.reshape(1, 1)
-    elif ids.ndim == 1:
-        ids = ids.reshape(-1, 1)
-    elif ids.ndim != 2 or ids.shape[1] != 1:
-        raise ValueError(f"one_step_transition needs exactly one token per row, got {tuple(ids.shape)}")
-
+        raise TypeError(f"receiver transition needs a Qwen35Cache, got {type(cache).__name__}")
+    if ids.ndim != 2 or ids.shape[1] < 1:
+        raise ValueError(f"receiver transition token IDs must be [batch, sequence], got {tuple(ids.shape)}")
     batch = next(
         (
             int(tensor.shape[0])
@@ -327,7 +311,7 @@ def one_step_transition(model: Any, token_ids: Any, cache: Qwen35Cache) -> Qwen3
     )
     if batch is not None and ids.shape[0] != batch:
         raise ValueError(
-            f"one_step_transition token batch is {ids.shape[0]}, but cache batch is {batch}"
+            f"receiver transition token batch is {ids.shape[0]}, but cache batch is {batch}"
         )
 
     dynamic_cache = to_dynamic(model, cache)
@@ -346,8 +330,13 @@ def one_step_transition(model: Any, token_ids: Any, cache: Qwen35Cache) -> Qwen3
                 return new
 
             layer.update_recurrent_state = update_recurrent_state
-
-    position = torch.tensor([cache.length], device=device, dtype=torch.long)
+    device = ids.device
+    positions = torch.arange(
+        cache.length,
+        cache.length + ids.shape[1],
+        device=device,
+        dtype=torch.long,
+    )
     # Transformers normally selects the fused recurrent kernel for cached
     # one-token decode. Its current backward cannot compute gradients through
     # the decay gate ``g``, which makes an otherwise correct transition loss
@@ -365,17 +354,69 @@ def one_step_transition(model: Any, token_ids: Any, cache: Qwen35Cache) -> Qwen3
         output = model(
             input_ids=ids,
             past_key_values=dynamic_cache,
-            cache_position=position,
-            position_ids=position.unsqueeze(0).expand(ids.shape[0], -1),
+            cache_position=positions,
+            position_ids=positions.unsqueeze(0).expand(ids.shape[0], -1),
             use_cache=True,
+            **({"logits_to_keep": 1} if ids.shape[1] > 1 else {}),
         )
     finally:
         if recurrent is not None and chunk is not None:
             setattr(modeling, "torch_recurrent_gated_delta_rule", recurrent)
     dynamic = getattr(output, "past_key_values", None)
     if dynamic is None:
-        raise RuntimeError("Qwen3.5 one-step transition did not return a cache")
+        raise RuntimeError("Qwen3.5 receiver transition did not return a cache")
     return from_dynamic(dynamic)
+
+
+def one_step_transition(model: Any, token_ids: Any, cache: Qwen35Cache) -> Qwen35Cache:
+    """Apply exactly one differentiable receiver-native transition to ``cache``.
+
+    ``token_ids`` supplies one token per cache batch row (a scalar is accepted
+    for the stage-2 batch-size-one path). The model's official forward computes
+    the token-dependent DeltaNet components and applies its native convolution
+    and recurrent update, while :func:`to_dynamic` keeps the typed parent cache
+    immutable. Unlike :func:`prefill`, this helper intentionally does not enter
+    inference mode or detach the result, so stage-2 transition loss can
+    backpropagate into the mapped boundary state.
+    """
+
+    import torch
+
+    device = input_device(model)
+    ids = torch.as_tensor(token_ids, dtype=torch.long, device=device)
+    if ids.ndim == 0:
+        ids = ids.reshape(1, 1)
+    elif ids.ndim == 1:
+        ids = ids.reshape(-1, 1)
+    elif ids.ndim != 2 or ids.shape[1] != 1:
+        raise ValueError(f"one_step_transition needs exactly one token per row, got {tuple(ids.shape)}")
+    return _transition_forward(model, ids, cache)
+
+
+def multi_step_transition(model: Any, token_ids: Any, cache: Qwen35Cache) -> Qwen35Cache:
+    """Replay a non-empty token sequence through the differentiable receiver.
+
+    A one-dimensional sequence is treated as the single-row stage-2 path;
+    two-dimensional input is ``[batch, sequence]``. The whole horizon is sent
+    through one native receiver forward, so 16/64/256-token replay objectives
+    do not pay Python-level decode overhead for every transition. The returned
+    typed cache remains attached to the mapped boundary state and the parent
+    cache remains immutable.
+    """
+
+    import torch
+
+    device = input_device(model)
+    ids = torch.as_tensor(token_ids, dtype=torch.long, device=device)
+    if ids.ndim == 1:
+        ids = ids.unsqueeze(0)
+    elif ids.ndim != 2:
+        raise ValueError(
+            f"multi_step_transition needs [sequence] or [batch, sequence], got {tuple(ids.shape)}"
+        )
+    if ids.shape[1] < 1:
+        raise ValueError("multi_step_transition needs at least one token")
+    return _transition_forward(model, ids, cache)
 
 
 @dataclass(frozen=True, slots=True)
@@ -584,6 +625,8 @@ __all__ = [
     "generate",
     "is_qwen35_model",
     "length",
+    "multi_step_transition",
+    "one_step_transition",
     "prefill",
     "to_dynamic",
 ]

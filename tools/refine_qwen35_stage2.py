@@ -76,11 +76,8 @@ def build_parser() -> argparse.ArgumentParser:
         help=(
             "stage-2 loss: 'kl_only' is the frozen production default (exact pure receiver-policy "
             "forward KL). 'kl_state'/'kl_transition'/'kl_transition_state' are explicit ablations "
-            "that add a normalized, frozen-calibration-scale typed-cache state and/or one-step "
-            "transition term; see kvt.qwen35_stage2_objective. 'kl_transition*' additionally "
-            "require a typed-cache component replay bridge (kvt.qwen35_component_replay has the "
-            "underlying recurrence math, but nothing wires it to typed caches yet), so "
-            "refine_stage2 will refuse to run them."
+            "that add a normalized, frozen-calibration-scale typed-cache state and/or exact "
+            "receiver replay transition term; see kvt.qwen35_stage2_objective."
         ),
     )
     parser.add_argument(
@@ -93,7 +90,16 @@ def build_parser() -> argparse.ArgumentParser:
         "--transition-loss-weight",
         type=float,
         default=0.0,
-        help="weight of the normalized one-step transition MSE ablation term (only for --objective kl_transition/kl_transition_state; not yet runnable, see --objective help)",
+        help="weight of the normalized receiver replay transition MSE ablation term (only for --objective kl_transition/kl_transition_state)",
+    )
+    parser.add_argument(
+        "--transition-horizon",
+        type=int,
+        default=1,
+        help=(
+            "maximum teacher-forced receiver replay tokens for transition objectives; default 1 "
+            "preserves the existing objective, with 16/64/256 intended multi-step horizons"
+        ),
     )
     parser.add_argument("--no-resume", action="store_true")
     parser.add_argument("--stop-file", type=Path, help="stop at the next heldout check while preserving best/resume")
@@ -135,6 +141,7 @@ def _config(args: argparse.Namespace) -> Any:
         objective=args.objective,
         state_loss_weight=args.state_loss_weight,
         transition_loss_weight=args.transition_loss_weight,
+        transition_horizon=args.transition_horizon,
     )
 
 
