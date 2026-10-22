@@ -262,3 +262,14 @@ The version-2 probe added a directly matched native-Qwen3.5-9B arm and separate 
 | mapped-cache hit | **51.9 ms** | **5.09x** | 1,676.4 ms |
 
 This closes the latency question precisely. Reusing a source cache already beats native 9B on TTFT, and reusing a mapped cache is 5.09x faster, with identical mapped state, first receiver token, and receiver continuation across all transfer arms. Cold sequential transfer remains slower than native 9B because it still performs source prefill and mapping on the request path. The 27B receiver is also slower over a full 32-token generation, so the transfer system is a TTFT Pareto optimization, not a throughput win. Quality must still reach the native-9B frontier before the combined target is met.
+
+## 09:00 UTC task-matched stage-2 breakthrough
+
+The first document-boundary, task-choice stage-2 artifact completed at held-out choice KL 0.1417 on step 104. Artifact SHA-256: `1f49680b9d0252739773556f4d1d6f1accf2e171e152918a2db904efdf98ee30`.
+
+| Benchmark | stage-1 mapped | task-choice mapped | native 9B | native 27B |
+|---|---:|---:|---:|---:|
+| QuALITY | 0.69 | **0.70** | 0.83 | 0.83 |
+| ContractNLI | 0.56 | **0.81** | 0.76 | 0.77 |
+
+This is the first transferred artifact in the campaign to beat both native models on ContractNLI, by 5 points over native 9B and 4 points over native 27B. It validates the root-cause diagnosis: mapping only the document boundary, replaying the question/options natively, and optimizing choice-restricted answer KL fixes a failure that generic continuation KL did not. QuALITY improves only one point and remains 13 points below native 9B, so this artifact is not yet a universal promotion. A full five-benchmark screen is running, alongside grouped recurrent-coordinate, transition, and rank-32 task-choice arms.
