@@ -19,7 +19,9 @@ node), and the reconcile (``done()`` of every node). Speed knobs are the pair's 
 
 from __future__ import annotations
 
+import atexit
 import json
+import shutil
 import tempfile
 import time
 from collections.abc import Callable, Sequence
@@ -115,6 +117,7 @@ class Perf:
         self.tok = self.tgt.tok
         self.gen = torch.Generator().manual_seed(0)
         self.tmp = Path(tempfile.mkdtemp(prefix="kvt-perf-"))
+        atexit.register(shutil.rmtree, self.tmp, ignore_errors=True)   # checkpoints / stats of the timed run (GBs)
         self.base = None
 
     def ids(self, n: int) -> tuple[int, ...]:
