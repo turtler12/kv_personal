@@ -916,17 +916,8 @@ def _apply_attention(
     work_dtype = compute_dtype or weight.dtype
     work = [tensor.to(device=weight.device, dtype=work_dtype) for tensor in tensors]
     content_keys = slot == "attn_key" and artifact.metadata.get("attention_key_space") == "content"
-    if content_keys:
-        source_rope = artifact.metadata["source_attention_rope"]
-        work = [
-            rotate_attention_keys(
-                tensor,
-                theta=float(source_rope["theta"]),
-                rotary_dim=int(source_rope["rotary_dim"]),
-                inverse=True,
-            )
-            for tensor in work
-        ]
+    source_rope = artifact.metadata.get("source_attention_rope") if content_keys else None
+    target_rope = artifact.metadata.get("target_attention_rope") if content_keys else None
     weight = weight.to(dtype=work_dtype)
     factors = None
     if correction is not None:
@@ -935,10 +926,34 @@ def _apply_attention(
     if weight.ndim == 2 and tuple(weight.shape) == (band * head_dim, head_dim):
         if artifact.target_attention_heads != source_heads:
             raise ValueError("head-preserving attention weight cannot change the head count")
-        x = torch.cat(work, dim=-1)
-        output = x @ weight
-        if factors is not None:
-            output = output + (x @ factors[0]) @ factors[1]
+        chunks = []
+        for start in range(0, sequence, _ATTENTION_SEQUENCE_CHUNK):
+            stop = min(sequence, start + _ATTENTION_SEQUENCE_CHUNK)
+            parts = [tensor[:, :, start:stop, :] for tensor in work]
+            if source_rope is not None:
+                parts = [
+                    rotate_attention_keys(
+                        tensor,
+                        theta=float(source_rope["theta"]),
+                        rotary_dim=int(source_rope["rotary_dim"]),
+                        inverse=True,
+                        position_offset=start,
+                    )
+                    for tensor in parts
+                ]
+            x = torch.cat(parts, dim=-1)
+            projected = x @ weight
+            if factors is not None:
+                projected = projected + (x @ factors[0]) @ factors[1]
+            if target_rope is not None:
+                projected = rotate_attention_keys(
+                    projected,
+                    theta=float(target_rope["theta"]),
+                    rotary_dim=int(target_rope["rotary_dim"]),
+                    position_offset=start,
+                )
+            chunks.append(projected)
+        output = torch.cat(chunks, dim=2)
     else:
         if weight.ndim == 2:
             expected = (
@@ -967,8 +982,20 @@ def _apply_attention(
         chunks = []
         for start in range(0, sequence, _ATTENTION_SEQUENCE_CHUNK):
             stop = min(sequence, start + _ATTENTION_SEQUENCE_CHUNK)
+            parts = [tensor[:, :, start:stop, :] for tensor in work]
+            if source_rope is not None:
+                parts = [
+                    rotate_attention_keys(
+                        tensor,
+                        theta=float(source_rope["theta"]),
+                        rotary_dim=int(source_rope["rotary_dim"]),
+                        inverse=True,
+                        position_offset=start,
+                    )
+                    for tensor in parts
+                ]
             x = torch.stack(
-                [tensor[:, :, start:stop, :].permute(0, 2, 1, 3) for tensor in work], dim=2
+                [tensor.permute(0, 2, 1, 3) for tensor in parts], dim=2
             )
             x = x.reshape(batch, stop - start, band * source_heads * head_dim)
             if weight.ndim == 2:
@@ -981,15 +1008,16 @@ def _apply_attention(
                     )
             else:
                 projected = torch.einsum("bsi,hid->bshd", x, weight)
-            chunks.append(projected.permute(0, 2, 1, 3).contiguous())
+            projected = projected.permute(0, 2, 1, 3).contiguous()
+            if target_rope is not None:
+                projected = rotate_attention_keys(
+                    projected,
+                    theta=float(target_rope["theta"]),
+                    rotary_dim=int(target_rope["rotary_dim"]),
+                    position_offset=start,
+                )
+            chunks.append(projected)
         output = torch.cat(chunks, dim=2)
-    if content_keys:
-        target_rope = artifact.metadata["target_attention_rope"]
-        output = rotate_attention_keys(
-            output,
-            theta=float(target_rope["theta"]),
-            rotary_dim=int(target_rope["rotary_dim"]),
-        )
     return output
 
 
@@ -999,6 +1027,7 @@ def rotate_attention_keys(
     theta: float,
     rotary_dim: int,
     inverse: bool = False,
+    position_offset: int = 0,
 ) -> Any:
     """Apply or remove default partial RoPE on ``[batch, heads, sequence, dim]`` keys.
 
@@ -1020,7 +1049,14 @@ def rotate_attention_keys(
     frequency_dtype = torch.float64 if keys.dtype == torch.float64 else torch.float32
     indices = torch.arange(0, rotary_dim, 2, device=keys.device, dtype=frequency_dtype)
     inv_freq = theta ** (-indices / rotary_dim)
-    positions = torch.arange(keys.shape[2], device=keys.device, dtype=frequency_dtype)
+    if int(position_offset) < 0:
+        raise ValueError("attention RoPE position_offset must be non-negative")
+    positions = torch.arange(
+        int(position_offset),
+        int(position_offset) + keys.shape[2],
+        device=keys.device,
+        dtype=frequency_dtype,
+    )
     angles = torch.outer(positions, inv_freq)
     embeddings = torch.cat((angles, angles), dim=-1)
     cos = embeddings.cos().to(dtype=keys.dtype)[None, None, :, :]

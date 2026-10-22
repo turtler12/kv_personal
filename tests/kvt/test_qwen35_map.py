@@ -195,7 +195,10 @@ def test_rotate_attention_keys_round_trips_partial_rope() -> None:
     torch.testing.assert_close(rotated[..., 4:], keys[..., 4:])
 
 
-def test_map_state_can_transform_keys_in_content_space_between_rope_coordinates() -> None:
+def test_map_state_can_transform_keys_in_content_space_between_rope_coordinates(
+    monkeypatch,
+) -> None:
+    monkeypatch.setattr("kvt.qwen35_map._ATTENTION_SEQUENCE_CHUNK", 2)
     content = torch.tensor(
         [[[[1.0, 2.0, 3.0, 4.0], [2.0, -1.0, 0.5, 3.0], [4.0, 1.0, -2.0, 0.0]]]],
         dtype=torch.float64,
