@@ -95,7 +95,12 @@ Progress:
 - 00:50 nu-independent steps launched on the B300 while nu is pending (`kvt run ... --only native --only answers`).
 - 01:06 no nu from the user after ~30 min -> the rule's nu 16 (sup1k_nu16); runner restarted with the fit
   (`--takeover --no-restore`; the running 128B natives were adopted). The fit (stage-1 solve + stage 2) follows them.
-- next: stage 2 -> map evals -> screen6 x 100 plot -> `final_plots/ministral-3b_mistral-128b.png`.
+- 01:45 fit done: stage 2 early-stopped at step 135, best held-out KL .1229 @ 115 (1018 nu16+BOS: .1230 @ 120).
+- 02:06 every SAMPLED generation eval (deveval / math500 / zebralogic, natives and map) failed 3x: the 128B over 2 GPUs
+  computes logits on GPU 1, the sampler's state sits on GPU 0 (single-GPU runs, e.g. the ladder, never hit it). Fixed
+  681c5b93 (logits moved to the draws' device; reproduced on the old code and passing on the new on a forced 2-GPU
+  32B on the H200 pod); runner restarted on it 02:13 (attempts reset).
+- next: map + native generation evals -> screen6 x 100 plot -> `final_plots/ministral-3b_mistral-128b.png`.
 
 Results: (pending) `/workspace/kvt/{stats,maps,results,runs/mistral}`; sweep table + knee plot under
 `stats/ministral-3b__mistral-128b/<stats_key>/nu-sweep-<key>/`.
