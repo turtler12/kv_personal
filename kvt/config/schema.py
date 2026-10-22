@@ -1343,6 +1343,8 @@ class SpeedConfig(_Config):
     option_batch: int | Auto = "auto"              # choice-mode options per forward
     ring_slots: int | Auto = "auto"                # decode slots of the generation engines
     cuda_graphs: bool | Auto = "auto"              # auto = on for dense single-GPU models
+    receiver_first_share: float | Auto = "auto"    # training steps: the receiver's GPU-0 share on a multi-GPU layout
+                                                   # (auto = pair_layout's; lower it when GPU 0 also holds a big map)
     rw_query_block: int = 256                      # rwridge sampled queries per softmax block
 
     def over(self, other: SpeedConfig) -> SpeedConfig:

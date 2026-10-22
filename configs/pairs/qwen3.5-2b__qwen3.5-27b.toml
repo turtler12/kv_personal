@@ -20,3 +20,6 @@ prefill_chunk = 8192
 # more than /dev/shm (469 GB, minus 85 GB weights) or the 500 GB disk. No mid-pass checkpoints (a crash restarts the
 # remaining docs from the last good slot).
 moments_checkpoint_docs = 1000
+# Stage 2 OOMed on GPU 0 (2B + the 24.5 GB fp32 map + 0.67 of the receiver's first-GPU share): keep most of the 27B on
+# GPU 1 (speed only; pair_layout does not count the map)
+receiver_first_share = 0.12
