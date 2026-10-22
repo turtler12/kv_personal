@@ -5,9 +5,9 @@ section 4): the receiver's own turns to a pinned prompt set, the stored continua
   separate from the trained length, which stage 2 truncates to), the receiver's ``ModelSpec.sampling`` per thinking
   flag, the thinking rule (``ModelSpec.thinking``), chat format, tail and stop ids, the seed rule and the backend.
   Immutable once written: a later run must plan the identical header (``created`` / ``notes`` aside).
-* **Rows**: row r is the receiver's turn after ``user_ids(head + context + instruction) + tail_ids(flag)`` (the user
-  text as ``kvt/data/prompts.py`` assembled it), ``flag`` = ``kvt.models.thinking.prompt_row_thinking`` of the row
-  (toggle: the prompt row's own flag; always / never: on / off; the backend must serve it), sampled with
+* **Rows**: row r is the receiver's turn after ``user_ids(head_for(flag) + context + instruction) + tail_ids(flag)``
+  (the user text as ``kvt/data/prompts.py`` assembled it), ``flag`` = ``kvt.models.thinking.prompt_row_thinking`` of
+  the row (toggle: the prompt row's own flag; always / never: on / off; the backend must serve it), sampled with
   ``sampling[flag]`` for at most ``cap - len(tail_ids[flag])`` tokens (stop id kept) from the item stream
   ``item_seed(0, str(seed_index[r]))`` (local) or with that value ``% (2**31 - 1)`` as the provider seed (OpenRouter;
   provider-side sampling, recorded). Loops are kept (on-policy text, old ``stop_loops=False``).
@@ -72,10 +72,11 @@ def seed_rule(backend: BackendId) -> dict[str, object]:
 
 def prompt_ids(header: AnswerSetHeader, row: PromptRow, tok: PreTrainedTokenizerBase, *, thinking: bool,
                fmt: chat.ChatFormat | None = None) -> tuple[int, ...]:
-    """Prompt ids of a row: head + user text (``context + instruction``) in one piece, then the assistant-open tail
-    of its resolved thinking flag (``prompt_row_thinking``)."""
+    """Prompt ids of a row: ``head_for(thinking)`` + user text (``context + instruction``) in one piece, then the
+    assistant-open tail of its resolved thinking flag (``prompt_row_thinking``)."""
     fmt = fmt or chat.chat_format(header.chat, header.chat_options)
-    return tuple(chat.user_ids(fmt, tok, row.context + row.instruction)) + tuple(header.tail_ids[flag_key(thinking)])
+    return tuple(chat.user_ids(fmt, tok, row.context + row.instruction, thinking=thinking)) \
+        + tuple(header.tail_ids[flag_key(thinking)])
 
 
 # ------------------------------------------------------------------------------------------------- header

@@ -341,8 +341,8 @@ def task_documents(bench: str, split: Literal["train", "val"]) -> list[tuple[str
 
 
 class TaskSource:
-    """``task`` docs (module docstring). ``chat`` = the DECODING model's chat format (its head opens every doc, as in
-    the eval prompts); task docs are chat sequences, so ``seq_prefix`` does not apply (the head's start ids are
+    """``task`` docs (module docstring). ``chat`` = the DECODING model's chat format (its thinking-off ``head`` opens
+    every doc, as in the eval prompts; a thinking-on prompt's ``think_system`` is not part of a task doc); task docs are chat sequences, so ``seq_prefix`` does not apply (the head's start ids are
     checked instead)."""
 
     kind: ClassVar[str] = "task"

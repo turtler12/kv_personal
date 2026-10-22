@@ -9,14 +9,20 @@ A one-user-turn prompt is laid out as ::
 ``head`` opens the conversation and the user turn (it owns the format's start tokens: Mistral ``<s>``, GLM
 ``[gMASK]<sop>``, ERNIE ``<|begin_of_sentence|>``); ``tail`` closes the user turn and opens the assistant turn;
 ``think_on`` / ``think_off`` follow ``tail`` for a thinking-on / -off turn (Qwen3 off = the empty think block of
-``enable_thinking=False``; GLM-4.7 on = the template's own ``<think>``). A format without a thinking toggle serves every
-request as the plain turn (``tail`` alone). Every string is byte-equal to the pinned ``chat_template`` output
+``enable_thinking=False``; GLM-4.7 on = the template's own ``<think>``). ``think_system`` (Qwen3.8 only; "" elsewhere)
+goes BEFORE ``head`` on a thinking-on turn: :meth:`ChatFormat.head_for` is the head of a turn with a given flag, and
+every builder of a user turn takes the flag (``head`` alone = the thinking-off head). A format without a thinking
+toggle serves every request as the plain turn (``tail`` alone). Every string is byte-equal to the pinned ``chat_template`` output
 (``tests/models/test_chat.py``):
 
 =============  =========================================================================================================
 qwen3          ``<|im_start|>user\\n`` .. ``<|im_end|>\\n<|im_start|>assistant\\n``; off: + ``<think>\\n\\n</think>\\n\\n``
 qwen3_5        Qwen3.5 (both sizes): qwen3's turn, but the TAIL opens the reasoning block: on: + ``<think>\\n``, off: +
                ``<think>\\n\\n</think>\\n\\n`` (rendered from the flag, never the template default: 0.8B off, 4B on)
+qwen3_8        Qwen3.8: qwen3_5's turn, and a thinking-ON turn opens with the template's reasoning-effort system
+               message (``think_system``, option ``reasoning_effort`` = the template kwarg: xhigh (its default) | medium
+               | low): ``<|im_start|>system\\nReasoning effort is set to xhigh. ...<|im_end|>\\n`` + the head
+               (``medium``: no system message, as the template); thinking off: exactly qwen3_5's turn
 mistral3       Mistral-Medium-3.5-128B's template (used by BOTH Mistral models, so every arm sees identical ids) with
                an empty system prompt and ``reasoning_effort="none"``: ``<s>[SYSTEM_PROMPT][/SYSTEM_PROMPT]
                [MODEL_SETTINGS]{"reasoning_effort": "none"}[/MODEL_SETTINGS][INST]`` .. ``[/INST]``; no toggle
@@ -31,6 +37,12 @@ glm5           GLM-5.3's template with ``reasoning_effort`` = option ``effort`` 
 Encoding always uses ``add_special_tokens=False``; the start tokens come from the head, and every builder checks them
 with :func:`kvt.models.base.exactly_one_start`. Eval prompts are tokenised piecewise exactly as the old
 ``kvt.reason.build_ids`` (:func:`prompt_ids`).
+
+**Which format renders a pair's shared ids.** A mapped arm, stage-2 example or answer row is rendered ONCE in the
+RECEIVER's format with the receiver's tokenizer (``kvt.evals.run``: the decoder's ``tok``; ``kvt.fit``:
+``ctx.tokenizer(receiver)``); the source prefills the first ``split`` ids of exactly that sequence (``head_for(flag)``
++ the context), so it never re-tokenises. A native source arm renders its own format (``native:source`` keys do not
+depend on the pair).
 
 **The assistant turn** (DECISIONS #17; the ONLY place that knows reasoning markers). A turn = the ids the model
 generates after ``assistant_open(thinking)`` (what answer rows, eval rows and traces store). :meth:`ChatFormat.split_turn`
@@ -51,8 +63,8 @@ family's own markers and whitespace:
 =============  =========================================================================================================
 qwen3          ``<think>\n`` + reasoning.strip() + ``\n</think>\n\n`` + content.strip() (old ``gold_traces`` /
                ``selfstudy_teacher`` layout, == the template's rendering of a stripped reasoning turn)
-qwen3_5        reasoning.strip() + ``\n</think>\n\n`` + content.strip() (the tail opened the block; == the template's
-               rendering of a reasoning turn after its ``<think>\n``)
+qwen3_5,       reasoning.strip() + ``\n</think>\n\n`` + content.strip() (the tail opened the block; == the template's
+qwen3_8        rendering of a reasoning turn after its ``<think>\n``)
 glm4_flash,    reasoning + ``</think>`` + content, verbatim (the tail opened the block; old ``or_native.reply_text``)
 glm5
 mistral3,      no reasoning block: content only (thinking on is refused)
@@ -117,6 +129,7 @@ class ChatFormat:
     reasoning_open: str | None        # join_turn: text before the reasoning ("" = the tail opened the block)
     reasoning_close: str | None       # join_turn: text between reasoning and content (the close marker + whitespace)
     reasoning_strip: bool             # join_turn strips the reasoning and the content
+    think_system: str = ""            # before ``head`` on a thinking-on turn (Qwen3.8's reasoning-effort system message)
     options: Mapping[str, Mapping[str, str]] = field(default_factory=dict)
     chosen: Mapping[str, str] = field(default_factory=dict)
     think_ids: ThinkIds | None = None  # set by bind(): the markers' ids in the bound tokenizer
@@ -208,6 +221,11 @@ class ChatFormat:
             return self.reasoning_open + r
         return self.reasoning_open + r + self.reasoning_close + c
 
+    def head_for(self, thinking: bool) -> str:
+        """The head of a turn with this thinking flag: ``think_system + head`` for a thinking-on turn of a format with a
+        toggle, else ``head``."""
+        return self.think_system + self.head if thinking and self.supports_thinking else self.head
+
     def assistant_open(self, thinking: bool) -> str:
         """The text after the user content: ``tail`` + the thinking-on / -off opening (a format without a toggle:
         ``tail`` alone, whatever ``thinking`` says)."""
@@ -217,7 +235,7 @@ class ChatFormat:
 
     def turn(self, content: str, thinking: bool) -> str:
         """The whole one-user-turn prompt text (== the template's generation prompt)."""
-        return self.head + content + self.assistant_open(thinking)
+        return self.head_for(thinking) + content + self.assistant_open(thinking)
 
     def strip_stops(self, text: str) -> str:
         """``text`` without the stop-token strings (stored generations keep the token that ended them)."""
@@ -227,6 +245,14 @@ class ChatFormat:
 
 
 _GLM_START = ("[gMASK]", "<sop>")
+_QWEN38_EFFORT = {   # Qwen3.8-27B chat_template.jinja (pin 1d4bf0f2): reasoning_instructions per reasoning_effort
+    "xhigh": "Reasoning effort is set to xhigh. Please think carefully through the task, validate key assumptions, "
+             "consider plausible alternatives, and prioritize correctness, consistency, and clarity in the final "
+             "answer.",
+    "medium": "",
+    "low": "Reasoning effort is set to low. Keep your thinking brief and focused, moving directly to the conclusion "
+           "without unnecessary elaboration.",
+}
 _GLM_STOP = ("<|user|>", "<|observation|>", "<|endoftext|>")
 
 FORMATS: dict[str, ChatFormat] = {f.name: f for f in (
@@ -240,6 +266,14 @@ FORMATS: dict[str, ChatFormat] = {f.name: f for f in (
         think_on="<think>\n", think_off="<think>\n\n</think>\n\n", supports_thinking=True, think_open="<think>",
         think_close="</think>", stop=("<|im_end|>", "<|endoftext|>"), merge_trailing_space=False,
         reasoning_open="", reasoning_close="\n</think>\n\n", reasoning_strip=True),
+    ChatFormat(
+        name="qwen3_8", start=(), head="<|im_start|>user\n", tail="<|im_end|>\n<|im_start|>assistant\n",
+        think_on="<think>\n", think_off="<think>\n\n</think>\n\n", supports_thinking=True, think_open="<think>",
+        think_close="</think>", stop=("<|im_end|>", "<|endoftext|>"), merge_trailing_space=False,
+        reasoning_open="", reasoning_close="\n</think>\n\n", reasoning_strip=True,
+        think_system="{reasoning_effort}",
+        options={"reasoning_effort": {k: f"<|im_start|>system\n{v}<|im_end|>\n" if v else ""
+                                      for k, v in _QWEN38_EFFORT.items()}}),
     ChatFormat(
         name="mistral3", start=("<s>",),
         head='<s>[SYSTEM_PROMPT][/SYSTEM_PROMPT][MODEL_SETTINGS]{"reasoning_effort": "none"}[/MODEL_SETTINGS][INST]',
@@ -271,13 +305,14 @@ def chat_format(name: str, options: Mapping[str, str], tok: PreTrainedTokenizerB
     fmt = FORMATS[name]
     if set(options) != set(fmt.options):
         raise ValueError(f"chat format {name!r} takes options {sorted(fmt.options)}, got {sorted(options)}")
-    head = fmt.head
+    head, system = fmt.head, fmt.think_system
     for key, value in options.items():
         allowed = fmt.options[key]
         if value not in allowed:
             raise ValueError(f"chat format {name!r}: {key} must be one of {sorted(allowed)}, got {value!r}")
         head = head.replace("{" + key + "}", allowed[value])
-    out = replace(fmt, head=head, chosen=dict(options))
+        system = system.replace("{" + key + "}", allowed[value])
+    out = replace(fmt, head=head, think_system=system, chosen=dict(options))
     return out if tok is None else out.bind(tok)
 
 
@@ -329,9 +364,9 @@ def raw_ids(spec: ModelSpec, tok: PreTrainedTokenizerBase, text: str) -> list[in
     return ids
 
 
-def user_ids(fmt: ChatFormat, tok: PreTrainedTokenizerBase, content: str) -> list[int]:
-    """``head + content`` encoded in ONE piece (stage-2 self-study prompts), start tokens checked."""
-    ids = encode(tok, fmt.head + content)
+def user_ids(fmt: ChatFormat, tok: PreTrainedTokenizerBase, content: str, *, thinking: bool) -> list[int]:
+    """``head_for(thinking) + content`` encoded in ONE piece (stage-2 self-study prompts), start tokens checked."""
+    ids = encode(tok, fmt.head_for(thinking) + content)
     exactly_one_start(ids, start_ids(fmt, tok))
     return ids
 
@@ -344,12 +379,12 @@ def tail_ids(fmt: ChatFormat, tok: PreTrainedTokenizerBase, thinking: bool) -> l
 def prompt_ids(fmt: ChatFormat, tok: PreTrainedTokenizerBase, *, first: str, rest: str,
                thinking: bool) -> tuple[list[int], int]:
     """(ids, split) of one eval prompt, tokenised piecewise exactly as the old ``kvt.reason.build_ids``:
-    ``[head + first]`` + ``[rest + assistant_open(thinking)]``; ``split`` = tokens of the first piece (the span the
+    ``[head_for(thinking) + first]`` + ``[rest + assistant_open(thinking)]``; ``split`` = tokens of the first piece (the span the
     source prefills). The user text is joined by the caller, the one home of that rule (``kvt/evals/protocol.py`` with
     ``PromptTemplate.chat_joiner``): ``first`` = the context piece with its joiner (``""`` = question only), ``rest`` =
     the question. With ``merge_trailing_space``, a first piece ending in a space is tokenised with the rest and
     ``split`` = the tokens of its space-stripped text (asserted to be a token boundary)."""
-    first = fmt.head + first
+    first = fmt.head_for(thinking) + first
     rest = rest + fmt.assistant_open(thinking)
     if fmt.merge_trailing_space and first.endswith(" "):
         ids = encode(tok, first + rest)

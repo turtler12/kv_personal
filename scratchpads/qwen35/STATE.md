@@ -138,3 +138,24 @@ Then end-to-end baseline: stage 1 (fixed) -> answers (4B) -> stage 2 (monitored)
   Stage 2 2B->27B on ONE H100: 83.0 GB before activations -> no; the planner gives 2 GPUs (receiver [0, 1], map on 0).
 * Multi-GPU hybrid: Qwen35Adapter.load / from_slots / recording / decode state are per-layer-device; first 2-device
   test tests/models_qwen35/test_qwen35_multigpu.py (CPU-only pass here; must pass on 2 GPUs before the 27B runs).
+
+## Qwen3.8-27B rung (branch q38-27b, 2026-10-22; pair qwen3.5-2b__qwen3.8-27b, 4x H200 141 GB)
+* Model configs/models/qwen3.8-27b.toml: Qwen/Qwen3.8-27B @1d4bf0f2 (= the Qwen3.5-27B architecture; weight_gb 53.79
+  meta build, identical to 3.5-27B), card sampling (thinking presence_penalty 0.0!), chat `qwen3_8` = qwen3_5 + the
+  template's reasoning-effort xhigh system message on thinking-ON turns (tests/models/test_chat_qwen38.py, vendored
+  template). `output_gate_type: "swish"` = the DeltaNet gated-RMSNorm activation (vLLM / SGLang read it there;
+  swish == SiLU == transformers' hardcoded Qwen3_5RMSNormGated); the full-attention gate stays sigmoid: no adapter change.
+* Tokenizer: same fingerprint as Qwen3.5's (the 7 extra tokenizer.json tokens 248070-248076 are in 3.5's
+  tokenizer_config.json): the pair check passes unchanged.
+* Pipelines: configs/pipelines/qwen3.5-2b-q38.toml (the compute: one job, pair plot qwen3.5-2b_qwen3.8-27b) and
+  qwen3.5-2b-ladder-q38.toml (4B / 9B jobs = the ladder's keys, + the 27B job; ladder plot qwen3.5-2b-ladder-q38).
+  Run the q38 pipeline for the compute; the ladder pipeline only for its plot (its restore would pull the 4B / 9B
+  stats, 70 GB each, into hot).
+* Speed: tensor_parallel 2 (TP 4 cannot: every rank holds the whole 158 GB fp64 moments on the host in stats / fit).
+  Stats step host peak ~690 GB of the 755 GB cgroup (2 x 158 accumulators + 158 write snapshot + 158 file on /dev/shm
+  + 60 GB weights): run it ALONE first. Fallback if it is OOM-killed: tensor_parallel = "off" in the pair for the
+  stats step only (speed, never keyed: 1 GPU, ~535 GB host), then back to 2.
+* Hot on /dev/shm (352 GB): weights 60 + 27B stats 158 + answers / teacher memo (~15 GB) + maps (24.5 fp32) ~= 260 GB.
+  The slot cache (_hot/slots) may take half of the free hot disk: symlink it to the container disk. Push: big
+  non-JSONL files (stats, maps) now go WITHOUT a hot snapshot (kvt/store/sync.py DIRECT_MIN), else the first push of
+  the 158 GB stats needed 158 GB more /dev/shm (ENOSPC, retried every round).
