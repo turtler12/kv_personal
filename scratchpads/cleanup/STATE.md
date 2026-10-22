@@ -52,6 +52,43 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   (rebuild it from ~/kvt_ref_venv_manifest.txt only if a task needs old-code golden values).
 
 ## Current step
+- 2026-10-22 14:00 UTC: OVERNIGHT TP RESULT (branch tp, worktree ~/kv_cache_tp; lily untouched except small fixes):
+  * TP for Qwen3, Mistral, ERNIE (MoE expert parallel), Qwen3.5 (DeltaNet heads) and GLM (MLA heads, latent /
+    indexer replicated, expert-parallel MoE, sharded FP8 loader, expert-only Flash source); training (capture, nu
+    sweep, stage 2) + generation; tensor_parallel = "auto" default on tp; never in a key.
+  * Measured on 4x H200 (docs/TP_VALIDATION.md): Mistral-128B decode 304 -> 846 tok/s at TP4 (2.8x; +1.15-1.2x
+    from NCCL_GRAPH_MIXING_SUPPORT=0), stage 2 20.3 -> 9.2 -> ~4.2 s/step at TP4; Qwen3-32B stage 2 5.9 -> 3.8 s/step
+    TP2 (+1.5x flash backend); evals within the paired CI of the stored ladder / Mistral results; GLM-5.3 4-layer cut
+    TP4 vs TP1 KL 5e-4, grads within 2%.
+  * Iterations: tp-build review+fix, tp-families review+fix, GLM-morning agent, rounds 1, 2, 3, 4, 8, 9, 10 (+ round 7
+    breaker); full CPU suite on tp: 0 failures (lily: ~30 GPU-only failures with GPUs hidden).
+  * Morning: docs/GLM_MORNING.md (tp branch). Pod 4x H200 213.181.111.140:10759 can be stopped after the final push.
+- 2026-10-22 04:50 UTC: OVERNIGHT TP (user, plan ~/.claude/plans/rippling-doodling-gray.md; HARD deadline 15:00 UTC = 08:00 PT).
+  * Branch `tp` in worktree ~/kv_cache_tp (lily untouched; lily has only the small fixes cherry-picked both ways).
+  * Pod: 4x H200 root@213.181.111.140 -p 10759 (/root/kvc = tp checkout; bootstrap log /root/bootstrap.log).
+  * Done: tp-build (wf_154ad3b1-6f9: GQA TP core / decode / maps+run / stage 2 + capture, reviewed + fixed),
+    qwen35 merged into tp (632be775). Running: tp-families (wf_b3304437-916: GLM, Qwen3.5, hooks+layout, GPU validator,
+    then review + fix). Next: tp-rounds (>= 10 breaker / perf / fix rounds over past workloads), then GLM morning
+    readiness (glm.toml, layouts for 8x141 / 4x288 / 8x180, a smoke command) + docs + push tp by 14:30.
+  * GLM-5.3 answers (1,048 missing) generating on OpenRouter from the pod (KVT_HOT=/root/kvt-glm, log
+    /root/glm_answers.log, pipeline copy /root/glm_answers.toml with gpus = 8); a lead-side watcher pushes policy/glm5.3
+    when done. Fixes on lily + tp: raw-file id escaping (be512014), 0-reasoning-token replies kept (72b03e1d).
+  * 07:30 UTC: tp-families builders done (GLM, Qwen3.5, hooks, validator: docs/TP_VALIDATION.md; Mistral-128B decode
+    2.8x / stage 2 2.2x at TP4, evals within CI); tp snapshot 337db3b8 pushed. Running: tp-families review+fix
+    (wf_b3304437-916), rounds 1-6 (wf_dc884216-ead, args {start:0,n:6}) and rounds 7-12 (wf_7f13b41f-f88,
+    {start:6,n:6}); script ~/.claude/jobs/9e8f97b3/tmp/tp_rounds.js. GLM answers DONE (1380 rows on /workspace).
+    Pod disk: agents' scratch in /root/kvt-test/* (delete finished ones when < 100 GB free).
+  * 09:05 UTC: tp-families DONE (GLM TP works: GLM-5.3 cut to 4 layers TP4 vs TP1 KL 5e-4, grads within 2%; 12 review
+    findings fixed). tp 3ee63c8b + cf06e7d4 (tensor_parallel default "auto" on tp). FINAL-PHASE TODO (14:00-14:30):
+    morning GLM instructions must include the FP8 kernel prefetch (transformers resolves kernels-community/
+    finegrained-fp8 via the Hub in every rank -> HTTP 429 rate limit): fetch once online, then launch with
+    HF_HUB_OFFLINE=1 KVT_FP8_KERNEL_DIR=$HF_HUB_CACHE/kernels--kernels-community--finegrained-fp8/snapshots/<sha>;
+    both GLM checkpoints cached before launch (kvt weights); docs/TP.md still says "not tonight: GLM" -> update;
+    GLM 8-GPU layout gap (expert-only Flash source) is in round 11 of batch B.
+  * 10:40 UTC: rounds are TIME-BOXED now (script ~/.claude/jobs/9e8f97b3/tmp/tp_rounds_tb.js): batch A
+    wf_10405a4f-e00 {start:1,n:5} (rounds 2-6), batch B wf_edc67c1d-2a1 {start:7,n:5,carry} (rounds 8-12). Round 1
+    done (933f6e44); round 7's breaker done (its 3 findings: 2 already handled, the pool-OOM one carried into round 8).
+    Old untimed runs wf_dc884216-ead / wf_7f13b41f-f88 stopped (their STALE lines are expected).
 - 2026-10-22 03:05 UTC (newest first; details in docs/RUN_TRACKER.md):
   * Qwen ladder DONE (518/518, full n + deveval/math500 reasoning on); final_plots/ committed; pushed to /workspace; the user
     STOPPED the 4x H200 ladder pod (~02:50). podtest.sh now defaults to the 2x B300 (root@91.199.227.82 -p 45840).
