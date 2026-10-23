@@ -299,10 +299,29 @@ def _load_dynamic_cache_class() -> type[object]:
 
 
 def _dynamic_from_legacy(legacy: LegacyCache, dynamic_cache_class: type[object]) -> object:
+    # New Transformers DynamicCache layers expose their backing tensors directly.
+    # Adopt the mapped tensors instead of `from_legacy_cache`, whose first update
+    # concatenates into a second full-size allocation. That duplicate is fatal for
+    # million-token caches even though the original cache itself fits.
+    cache = dynamic_cache_class()
+    layers = getattr(cache, "layers", None)
+    layer_class = getattr(cache, "layer_class_to_replicate", None)
+    if isinstance(layers, list) and isinstance(layer_class, type):
+        for key, value in legacy:
+            layer = layer_class()
+            if not all(hasattr(layer, name) for name in ("keys", "values", "is_initialized")):
+                break
+            layer.keys = key
+            layer.values = value
+            layer.is_initialized = True
+            layers.append(layer)
+        else:
+            return cache
+        layers.clear()
+
     from_legacy = getattr(dynamic_cache_class, "from_legacy_cache", None)
     if callable(from_legacy):
         return from_legacy(legacy)
-    cache = dynamic_cache_class()
     update = getattr(cache, "update", None)
     if callable(update):
         for index, (key, value) in enumerate(legacy):
