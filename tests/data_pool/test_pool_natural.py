@@ -206,6 +206,7 @@ def test_build_end_to_end_nested_doc_sets(hot: Path, monkeypatch: pytest.MonkeyP
     assert out["strata"]["code"]["scanned"] == next(n for n in range(1, 121) if sum(i % 7 != 3 for i in range(n)) == 96)
     sel = load_globals().docs
     monkeypatch.setattr("kvt.data.sources.TokCache", NoCache)
+    monkeypatch.setattr("kvt.data.sources.tok_fingerprint", lambda tok: TOK["fingerprint"])   # the toy's (no HF API)
 
     def docset(n: int, ctx: int, fam: dict[str, int]):   # noqa: ANN202
         cfg = DocSetConfig(source="pool", name="longdoc-v1-mistral-128b", families=fam, n_train=n, n_select=0,

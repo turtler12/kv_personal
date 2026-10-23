@@ -8,6 +8,22 @@
 # build (docs/MIGRATION.md); until then only pairs with this tokenizer run task maps / controls.
 taskdata = "qwen3-1.7b"
 
+# The pinned tokenizers' fingerprints (kvt.models.registry.tokenizer_fingerprint of each model's tokenizer_id @
+# tokenizer_revision), so the plan-time guard needs no tokenizer files for these models; a model not listed is
+# fingerprinted from its cached files (and left unchecked, with a warning, when they are not cached).
+# tests/config/test_data_tokenizer_guard.py recomputes every entry whose files are cached. Qwen3 sizes share one
+# tokenizer, Ministral-3B pins the 128B's, GLM-4.7-Flash pins GLM-5.3's.
+[fingerprints]
+"qwen3-1.7b" = "2eb4363eec701dc7"
+"qwen3-4b" = "2eb4363eec701dc7"
+"qwen3-8b" = "2eb4363eec701dc7"
+"qwen3-14b" = "2eb4363eec701dc7"
+"qwen3-32b" = "2eb4363eec701dc7"
+"ministral-3b" = "d80161d12491b5df"
+"mistral-128b" = "d80161d12491b5df"
+"glm4.7-flash" = "4bcd6aa8e95b9f15"
+"glm5.3" = "4bcd6aa8e95b9f15"
+
 # Evals whose item set was generated in one tokenizer: bench -> {data pin -> model}.
 [benches.ruler_gen]
 "eval-ruler-mistral" = "mistral-128b"   # RULER generated with the Mistral-Medium-3.5-128B tokenizer (ruler_mistral)

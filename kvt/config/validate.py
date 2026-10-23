@@ -371,19 +371,26 @@ def check_data_tokenizers(pair: PairConfig, *, eval_ids: Iterable[str], models: 
     refused), the self-study prompt set (``provenance.count_tokenizer``: each ``<id>@<rev>`` resolved to a configured
     model, and its ``fingerprint`` when recorded), task data (``configs/data_tokenizers.toml`` ``taskdata``) and a
     generated eval set (``[benches.<bench>]``); an unfilled pair data slot is refused too. Tokenizers compare by
-    ``(tokenizer_id, revision)`` first, else by ``fingerprint`` (``registry.tokenizer_fingerprint``; it raises when
-    a pinned tokenizer is not cached, which the caller reports as unchecked). Returns the problems."""
+    ``(tokenizer_id, revision)`` first, else by fingerprint: the one recorded in ``configs/data_tokenizers.toml
+    [fingerprints]``, else ``fingerprint(spec)`` (``registry.tokenizer_fingerprint``; it raises when a pinned
+    tokenizer is not cached, which the caller reports as unchecked). Returns the problems."""
     from kvt.config.load import load_models, unfilled_slots
 
     every = {**load_models(root=root), **models}
     rcv = every[pair.receiver]
     builds, dt = pool_builds(root), data_tokenizers(root)
+    recorded = dt.get("fingerprints", {})
     out: list[str] = []
+
+    def fp_of(spec: ModelSpec) -> str:
+        """The recorded fingerprint of ``spec`` (configs/data_tokenizers.toml), else ``fingerprint(spec)``."""
+        got = recorded.get(spec.name) if isinstance(recorded, Mapping) else None
+        return str(got) if got else fingerprint(spec)
 
     def same(spec: ModelSpec) -> bool:
         if (spec.tokenizer_id, spec.tokenizer_revision) == (rcv.tokenizer_id, rcv.tokenizer_revision):
             return True
-        return fingerprint(spec) == fingerprint(rcv)
+        return fp_of(spec) == fp_of(rcv)
 
     def counted_by(model: str, what: str) -> None:
         if model not in every:
@@ -417,9 +424,9 @@ def check_data_tokenizers(pair: PairConfig, *, eval_ids: Iterable[str], models: 
         if other:
             out.append(f"{what}: prompt set {name} was counted with {', '.join(other)}, not the receiver {rcv.name}'s "
                        "tokenizer (decision 4: build the pair's own set, name it in [data])")
-        if "fingerprint" in ct and ct["fingerprint"] != fingerprint(rcv):
+        if "fingerprint" in ct and ct["fingerprint"] != fp_of(rcv):
             out.append(f"{what}: prompt set {name} records tokenizer fingerprint {ct['fingerprint']}, the receiver "
-                       f"{rcv.name}'s is {fingerprint(rcv)}")
+                       f"{rcv.name}'s is {fp_of(rcv)}")
 
     for name, entry in pair.maps.items():
         what, m = f"map {name}", entry.method

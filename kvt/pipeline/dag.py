@@ -814,7 +814,8 @@ class _Builder:
         try:
             return check(pair, eval_ids=ids, models=self.ctx.models, prompts=self.ctx.prompts, evals=self.ctx.evals,
                          rules=self.rules, fingerprint=lambda m: self.ctx.cached(("fingerprint", m.name),
-                                                                                 lambda: tokenizer_fingerprint(m)))
+                                                                                 lambda: tokenizer_fingerprint(m)),
+                         root=configs_root(self.ctx.path))
         except ConfigError as e:
             return [str(e)]
         except Exception as e:  # noqa: BLE001 - a tokenizer not cached (or no hot root): reported, never fatal here

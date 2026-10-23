@@ -33,8 +33,8 @@ The previous canonical recipe `sup1k` (no token features) stays as an explicit, 
 | data | `generic-selfstudy-v*` of the pair's receiver tokenizer: 1,380 rows (v1 families), named in the pair's `[data]` | per-tokenizer build |
 | task mix | OPEN: the generic `tasks` family (10 capability subtypes from ordinary documents) is under test (`sup1k_tok_tasks`) | added only if it wins on RULER + MRCR without a screen6 cost |
 | context cap | 8,192 prompt tokens (context_len 9,216) | 32k stage-2 contexts = tie |
-| question placement | mapped with the context (`mapped = "context+instruction"`) | native question = tie (round 3) |
-| chats in prompts | real prior turns in the receiver's chat format (mapped prefix); the self-study question is a new final user turn | user decision |
+| question placement | NATIVE on every row (see D27): the source maps only the context | native question = tie on Qwen3 (round 3); matches the eval protocol |
+| chats in prompts | real prior turns in the receiver's chat format = the mapped context; the self-study question is a new native final user turn | user decision |
 | optimizer | lr 3e-4 constant, warmup 32, eff_batch 8, clip 1, cap 640 steps | |
 | stopping | early stop on held-out KL every 5 steps, patience 4 | |
 | seed | 0 | |
@@ -48,7 +48,18 @@ The previous canonical recipe `sup1k` (no token features) stays as an explicit, 
 | GLM-4.7-Flash -> GLM-5.3 | MLA | `sup1k` (explicit non-token) until a GPU smoke of `sup1k_tok` | same (CPU-exactness-tested) |
 | Gemma-4 (gemma4_kv) | own KV adapter | the Gemma branch's recipes | token features not implemented for gemma4_kv |
 
-## 2. Evals (canonical protocol: fair-evals)
+## 2. The mapping protocol (D27) — what the source does vs the receiver
+The SOURCE prefills ONLY the context. The RECEIVER processes natively everything else: the opening chat head (incl. any
+system / thinking / reasoning-effort message), the question / final user turn, the assistant opening, thinking and
+decoding. The source still reads the head before the context (so its context KV is computed as usual), but only the
+context part is mapped; the head KV is the receiver's own (identical for every request of a format: computed once).
+Same layout in evals and in stage-2 training. Examples (Qwen3; [R] receiver-native, [S] source-prefilled + mapped):
+* long QA: [R] `<|im_start|>user\n` · [S] document · [R] question `<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n` · [R] decode
+* Qwen3.8 thinking on: [R] reasoning-effort system message + head · [S] document · [R] question + assistant + `<think>\n` · [R] reasoning + answer
+* chat history (MRCR, stage-2 chat rows): [R] opening head · [S] all prior turns incl. their turn markers · [R] the new final user turn + assistant opening · [R] decode
+* stage-2 row: [R] head · [S] document · [R] instruction + assistant opening · [R] the receiver's stored answer (KL)
+
+## 3. Evals (canonical protocol: fair-evals)
 * Item sets as published, no length filters; each pair's window = min(source, receiver context_max) counted in each
   model's own tokenizer; items beyond it are counted and never run.
 * Suite `screen8` = ARC, QuALITY, LongBench v2 (all 503), DevEval, MATH-500, ZebraLogic (thinking on), RULER, MRCR;
@@ -59,19 +70,19 @@ The previous canonical recipe `sup1k` (no token features) stays as an explicit, 
   (`ruler_vt@on`): the map reaches ~.85 with thinking on vs ~.20 off.
 * Comparisons: paired by item, 95% bootstrap CI; "winning = clearly winning".
 
-## 3. Rules that are part of the recipe
+## 4. Rules that are part of the recipe
 * No default tokenizer or chat format anywhere: every count, cut, filter and rendering uses the pair's own; a plan-time
   guard refuses a pool / prompt set built with another tokenizer.
 * Chats are always rendered in the model's own chat template; past assistant reasoning follows that template's rule.
 * No receiver forward pass on the context at inference.
 * One knob per contrast; never delete results (new pins get new names; old = legacy).
 
-## 4. Known limitations (measured)
+## 5. Known limitations (measured)
 * Multi-hop: variable tracking ~.20 with thinking off (native 8B .53); ~.85 with the receiver thinking (native 1.00).
 * Length decay: the gap to native grows with context (Qwen3 4k -.12 -> 16k -.23; Mistral: a map .92 at 4k -> .60 at 128k).
 * Token features cost ~.01-.02 on short multiple-choice tasks (ARC / QuALITY; significant at 4B).
 
-## 5. Decision log
+## 6. Decision log
 | # | decision | owner | evidence / note |
 |---|---|---|---|
 | D1 | canonical recipe = token features (`embed_t_tm1`) | user (2026-10-23) | RULER +.05-.07 on 3 receivers, MRCR up |
@@ -100,3 +111,5 @@ The previous canonical recipe `sup1k` (no token features) stays as an explicit, 
 | D24 | thinking-on chat head unified with Gemma's head_think | user (F10) | |
 | D25 | tasks-v3 MRCR decontamination by the receiver-window rule | agent default (F11) — open for review | |
 | D26 | synthetic needle eval and its FineWeb haystack reservation dropped | user | no FineWeb rows reserved for new pins |
+| D28 | turn markers inside a chat history are part of the mapped context (one contiguous block); only the opening head and the final user turn are native | user | native-marker variant = optional later diagnostic (MRCR / chat recall) |
+| D27 | mapping protocol: source prefills ONLY the context; receiver natively handles head (incl. system / thinking / effort), question, assistant opening, thinking, decode; in evals AND stage 2 (supersedes D17 / F3: every row's question native) | user | fixes mapped thinking heads (Qwen3.8 / Gemma); train = eval layout |

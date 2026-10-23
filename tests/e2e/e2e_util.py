@@ -109,17 +109,23 @@ def _evals_toml() -> str:
 
 
 MAP_OVERRIDE = {
-    "stage1.docs.name": "tiny-pool", "stage1.docs.n_train": 2, "stage1.docs.n_select": 1,
+    "stage1.docs.n_train": 2, "stage1.docs.n_select": 1,
     "stage1.docs.context_len": 40, "stage1.docs.stride": 2, "stage1.docs.scan_limit": 100, "stage1.nu": 2,
-    "stage2.data.prompts": "tiny-prompts", "stage2.data.n_train": 4, "stage2.data.n_heldout": 2,
+    "stage2.data.n_train": 4, "stage2.data.n_heldout": 2,
     "stage2.data.prompt_cap": 48, "stage2.data.context_len": 60, "stage2.data.answers_cap": 12,
     "stage2.cont.length": 12, "stage2.adapter.rank": 2, "stage2.optim.steps": 3, "stage2.optim.eff_batch": 2,
     "stage2.optim.warmup_steps": 1, "stage2.heldout.every": 1,
 }
 
 
-def _pair(src: str, tgt: str, answers: str) -> str:
-    return toml({"source": src, "receiver": tgt, "backends": {"answers": answers, "natives": {src: "hf", tgt: "hf"}}})
+DATA = {"gqa": {"pool": "tiny-pool", "prompts": "tiny-prompts"},
+        "mla": {"pool": "tiny-pool-mla", "prompts": "tiny-prompts-mla"}}
+"""Each pair's own data pins ([data]; lily-merge decision 4): built for its receiver's tokenizer."""
+
+
+def _pair(src: str, tgt: str, answers: str, data: dict[str, str]) -> str:
+    return toml({"source": src, "receiver": tgt, "backends": {"answers": answers, "natives": {src: "hf", tgt: "hf"}},
+                 "data": data})
 
 
 RECIPES = f'[maps.kvl]\npreset = "kvlingo"\nevals = "selection"\noverride = {_toml_value(MAP_OVERRIDE)}\n'
@@ -181,18 +187,26 @@ def build_tree(root: Path, tiny: Path) -> Path:
     (cfg / "openrouter.toml").write_text(toml({"tiny-glm5-ep": ENDPOINT}))
     (cfg / "pairs").mkdir()
     (cfg / "recipes.toml").write_text(RECIPES)
-    (cfg / "pairs" / f"{PAIRS['gqa']}.toml").write_text(_pair("tiny-qwen3", "tiny-qwen3_big", "hf"))
+    (cfg / "pairs" / f"{PAIRS['gqa']}.toml").write_text(_pair("tiny-qwen3", "tiny-qwen3_big", "hf", DATA["gqa"]))
     (cfg / "pairs" / f"{PAIRS['mla']}.toml").write_text(
-        _pair("tiny-glm4_moe_lite", "tiny-glm_moe_dsa", "openrouter:tiny-glm5-ep"))
+        _pair("tiny-glm4_moe_lite", "tiny-glm_moe_dsa", "openrouter:tiny-glm5-ep", DATA["mla"]))
+    receivers = {"gqa": tm.build(GQA[1], tiny).spec, "mla": tm.build(MLA[1], tiny).spec}
+    (cfg / "pools").mkdir()
+    (cfg / "pools" / "tiny.toml").write_text("[builds]\n" + "".join(f'"{DATA[k]["pool"]}" = "{s.name}"\n'
+                                                                    for k, s in receivers.items()))
     (cfg / "pipelines").mkdir()
     pipe = cfg / "pipelines" / "tiny.toml"
     pipe.write_text(PIPELINE.format(**PAIRS))
     hot = paths.hot_root()
-    write_pin(hot, "tiny-pool", [{"id": f"p{i}", "family": "web", "text": _ids(60, i)} for i in range(6)],
-              provenance=POOL_PROV)
+    from kvt.models.registry import load_tokenizer, tokenizer_fingerprint
+
     rows = [{"id": f"q{i}", "family": "fam", "thinking": True, "context": _ids(14, 300 + i),
              "instruction": _ids(3, 400 + i)} for i in range(8)]
-    write_prompt_set(hot, cfg, "tiny-prompts", rows)
+    for k, spec in receivers.items():
+        write_pin(hot, DATA[k]["pool"], [{"id": f"p{i}", "family": "web", "text": _ids(60, i)} for i in range(6)],
+                  provenance=POOL_PROV)
+        fp = tokenizer_fingerprint(load_tokenizer(spec, local_files_only=True))
+        write_prompt_set(hot, cfg, DATA[k]["prompts"], rows, count_tokenizer={"cut": "t@r", "fingerprint": fp})
     return pipe
 
 

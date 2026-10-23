@@ -16,12 +16,12 @@ import dataclasses
 
 import pytest
 import torch
-from mla_helpers import CPU, load, model_config, rel, tiny
+from mla_helpers import load, model_config, rel, tiny
 
 from kvt.models.base import is_shifted, routing
 from kvt.models.mla_absorb import rotate
 from kvt.models.mla_dsa import VARIANTS, MlaDsaAdapter, index_layers, rope_interleave, variant
-from kvt.models.rope import RopeSelfCheckError, inv_freq_sha, model_rotary
+from kvt.models.rope import inv_freq_sha, model_rotary
 from tests.fixtures.tiny_models import TinyModel
 
 GLM = ("glm4_moe_lite", "glm_moe_dsa")
@@ -207,10 +207,11 @@ def test_from_slots_marks_shifted_positions_and_decode_refuses(fixtures: dict[st
 
 
 def test_load_refuses_a_wrong_convention(fixtures: dict[str, TinyModel]) -> None:
-    """A GLM rope slot declared ``interleaved`` (GLM writes half-split on the de-interleaved key) strips wrongly at
-    the far position, so the self-check at the end of ``load`` refuses the model."""
+    """A GLM rope slot declared ``interleaved`` (GLM writes half-split on the de-interleaved key) is refused when the
+    spec is built: the even/odd convention no longer exists (removed 2026-10-23 with the only model family that used
+    it; before that the load-time self-check refused it at the far position)."""
+    from kvt.config.schema import ConfigError
+
     fx = fixtures["glm4_moe_lite"]
-    spec = dataclasses.replace(fx.spec, rope={"rope_k": "interleaved", "latent": "none"})
-    assert MlaDsaAdapter.cache_spec_for(spec, fx.hf_config()).slot("rope_k").rope.convention == "interleaved"
-    with pytest.raises(RopeSelfCheckError, match="rope_k"):
-        MlaDsaAdapter.load(spec, CPU)
+    with pytest.raises(ConfigError, match="rope"):
+        dataclasses.replace(fx.spec, rope={"rope_k": "interleaved", "latent": "none"})

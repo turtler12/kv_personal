@@ -115,6 +115,27 @@ def test_generated_eval_sets_follow_their_tokenizer() -> None:
     assert len(errs) == 1 and "eval-ruler-mistral" in errs[0]
 
 
+def test_recorded_fingerprints_match_the_tokenizer_files() -> None:
+    """configs/data_tokenizers.toml [fingerprints] == registry.tokenizer_fingerprint of each pinned tokenizer (those
+    cached locally; the rest skip)."""
+    from huggingface_hub import constants
+
+    from kvt.config.validate import data_tokenizers
+    from kvt.models.registry import load_tokenizer, tokenizer_fingerprint
+
+    models, checked = load_models(), 0
+    for name, want in data_tokenizers()["fingerprints"].items():   # type: ignore[union-attr]
+        spec = models[name]
+        try:
+            tok = load_tokenizer(spec, cache_dir=constants.HF_HUB_CACHE, local_files_only=True)
+        except OSError:
+            continue
+        assert tokenizer_fingerprint(tok) == want, name
+        checked += 1
+    if not checked:
+        pytest.skip("no pinned tokenizer files in the local HF cache")
+
+
 def test_unknown_pool_pin_is_refused() -> None:
     builds = pool_builds()
     assert builds["generic-mix-v1"] == "qwen3-1.7b" and builds["generic-mix-v1-mistral-128b"] == "mistral-128b"

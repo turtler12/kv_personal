@@ -55,10 +55,14 @@ def write_pin(hot: Path, pin: str, rows: Sequence[Mapping[str, object]], *, prov
     return root
 
 
-def write_prompt_set(hot: Path, cfg_root: Path, name: str, rows: Sequence[Mapping[str, object]]) -> None:
+def write_prompt_set(hot: Path, cfg_root: Path, name: str, rows: Sequence[Mapping[str, object]],
+                     count_tokenizer: Mapping[str, str] | None = None) -> None:
     """A prompt set from old-format rows ``{id, family, thinking, context, instruction}``: ``<cfg_root>/prompts/
     <name>.toml`` (one ``{q}`` template per family, ``""`` for families without instructions) + its contexts pin
-    (context right-stripped, as the old builder stored it; fill ``q`` = the row's instruction)."""
+    (context right-stripped, as the old builder stored it; fill ``q`` = the row's instruction). ``count_tokenizer``
+    (default ``{cut = "t@r"}``) is written to both provenance blocks (e.g. with the receiver's ``fingerprint``, which
+    the data-tokenizer guard compares)."""
+    ct = dict(count_tokenizer or PROMPT_PROV["count_tokenizer"])   # type: ignore[arg-type]
     fams: dict[str, bool] = {}
     for r in rows:
         fams[str(r["family"])] = bool(r["thinking"])
@@ -70,13 +74,14 @@ def write_prompt_set(hot: Path, cfg_root: Path, name: str, rows: Sequence[Mappin
         text = "{q}" if has[f] else ""
         lines += [f"[families.{f}]", f"thinking = {str(think).lower()}",
                   f'templates = [{{ name = "x", text = "{text}" }}]']
-    lines += ["[provenance]", 'context_cap = 7500', 'max_prompt = 8192', 'count_tokenizer = { cut = "t@r" }',
+    ct_toml = "{ " + ", ".join(f'{k} = "{v}"' for k, v in ct.items()) + " }"
+    lines += ["[provenance]", 'context_cap = 7500', 'max_prompt = 8192', f"count_tokenizer = {ct_toml}",
               'derived_from = { file = "f.jsonl", sha256 = "0" }', "[provenance.rules]", 'rows = "fixture"']
     (cfg_root / "prompts").mkdir(parents=True, exist_ok=True)
     (cfg_root / "prompts" / f"{name}.toml").write_text("\n".join(lines) + "\n")
     ctx = [{"id": r["id"], "family": r["family"], "context": str(r["context"]).rstrip(),
             "fill": {"q": r["instruction"]} if r["instruction"] else {}} for r in rows]
-    write_pin(hot, name, ctx, provenance=PROMPT_PROV, file="contexts.jsonl")
+    write_pin(hot, name, ctx, provenance={**PROMPT_PROV, "count_tokenizer": ct}, file="contexts.jsonl")
 
 
 class CountingTok:
