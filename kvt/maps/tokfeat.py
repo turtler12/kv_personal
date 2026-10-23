@@ -10,13 +10,23 @@ features), the previous-token half zero at a sequence start: token position 0, i
 each sequence of a packed feed and of a left-padded row (its pads too). Position-free, so it joins the RoPE-free design
 (keys are mapped RoPE-free and the receiver's RoPE re-applied, as always).
 
+``embed_win`` (2026-10-23, round 5: context bound across several tokens): a causal window of the same embedding rows,
+``x_win(t) = [E_t, E_{t-1}, mean E_{t-2..t-5}, mean E_{t-6..t-13}, mean E_{t-14..t-29}]`` (:data:`WINDOWS`; Qwen3-1.7B:
+5 x 2048 = 10240 features) in the slot :data:`TOKWIN`. Lag ``j`` of column t is used iff the column's token position
+is ``>= j`` (the token ``j`` back is in the same sequence), so the window resets exactly where ``embed_t_tm1``'s
+previous token does (a sequence start, each sequence of a packed feed, a left-padded row and its pads). A mean is over
+the lags available (zeros when none), summed in float32 in ascending lag order and rounded to the table dtype; the
+first two blocks are bitwise ``embed_t_tm1``. Every producer below passes the WHOLE id sequence with absolute columns,
+so a piece's window reads the ids before the piece (up to :func:`lookback` = 29 tokens back).
+
 **In the fit.** The feature groups of the pair gain ONE shared block named :data:`TOK` (``FeatureGroup.shared``): every
 target (slot, layer) design is ``[band KV features | x_tok]`` and its map's inputs end with ``(SHARED_LAYER, "tok")``
 (``kvt.methods.ridge.fit_layers``). The moments accumulate it like any slot (bf16 values, fp64 sums); the stats key
-changes through the groups (new moments), every key without the knob is unchanged.
+changes through the groups (new moments), every key without the knob is unchanged. ``embed_win`` is the same with the
+block :data:`TOKWIN` (width :func:`width`) in place of ``tok``.
 
 **Wherever a map runs.** The features are table lookups of the token ids the SOURCE prefills: no receiver layer runs
-on the context (the speedup is kept). A source adapter switched on with :func:`enable` gets ``"tok"`` attached
+on the context (the speedup is kept). A source adapter switched on with :func:`enable` gets its kind's slot attached
 (:func:`attach`, on its input device) by every producer of source slots from ids:
 
 * ``kvt.maps.bridge.source_slots`` / ``packed_source_slots``: stage 2 (training, held-out KL, tensor-parallel
@@ -47,9 +57,19 @@ if TYPE_CHECKING:
     from kvt.models.base import ModelAdapter, Slots
 
 TOK = "tok"
-"""The source feature slot of the token features (a shared block on :data:`SHARED_LAYER`)."""
-KINDS: dict[str, str] = {"embed_t_tm1": TOK}
+"""The source feature slot of the ``embed_t_tm1`` features (a shared block on :data:`SHARED_LAYER`)."""
+TOKWIN = "tokwin"
+"""The source feature slot of the ``embed_win`` features (its own slot: a map names its kind by the slot it reads)."""
+KINDS: dict[str, str] = {"embed_t_tm1": TOK, "embed_win": TOKWIN}
 """``token_features`` kind -> the source slot that carries it."""
+WINDOWS: dict[str, tuple[tuple[int, int], ...]] = {
+    "embed_t_tm1": ((0, 0), (1, 1)),
+    "embed_win": ((0, 0), (1, 1), (2, 5), (6, 13), (14, 29)),
+}
+"""``token_features`` kind -> its blocks as inclusive lag ranges ``(lo, hi)``: one embedding row (``lo == hi``) or the
+mean of the rows ``lo..hi`` tokens back (module doc)."""
+_COLS = 4096
+"""Columns per block of :func:`window_features` (bounds its float32 temporaries)."""
 ATTR = "_kvt_token_features"
 """Adapter attribute holding the switched-on kind (:func:`enable`)."""
 
@@ -69,8 +89,12 @@ def hidden_size(hf_config: PretrainedConfig) -> int:
 
 def width(kind: str, hidden: int) -> int:
     """Features per token of ``kind`` on a source with embedding width ``hidden``."""
-    _check_kind(kind)
-    return 2 * int(hidden)
+    return len(WINDOWS[_check_kind(kind)]) * int(hidden)
+
+
+def lookback(kind: str) -> int:
+    """How many tokens back ``kind``'s features of a column read."""
+    return max(hi for _lo, hi in WINDOWS[_check_kind(kind)])
 
 
 def with_tokens(groups: Sequence[FeatureGroup], kind: str, hidden: int) -> tuple[FeatureGroup, ...]:
@@ -125,10 +149,14 @@ def table(adapter: ModelAdapter) -> Tensor:
     return emb.weight
 
 
-def features(emb: Tensor, ids: Tensor, cols: Tensor, positions: Tensor | None = None) -> Tensor:
-    """``embed_t_tm1`` features [B, len(cols), 2d] in ``emb``'s dtype, on its device, of token columns ``cols`` of
-    ``ids`` [B, T]: ``[E[id_c], E[id_{c-1}]]``, the second half zero where the column's token position is 0
-    (``positions`` [B or 1, T]; None = column c holds position c)."""
+def features(emb: Tensor, ids: Tensor, cols: Tensor, positions: Tensor | None = None, *,
+             kind: str = "embed_t_tm1") -> Tensor:
+    """``kind``'s features [B, len(cols), width] in ``emb``'s dtype, on its device, of token columns ``cols`` of
+    ``ids`` [B, T] (``positions`` [B or 1, T]; None = column c holds position c). ``embed_t_tm1``:
+    ``[E[id_c], E[id_{c-1}]]``, the second half zero where the column's token position is 0; any other kind:
+    :func:`window_features` of its :data:`WINDOWS`."""
+    if _check_kind(kind) != "embed_t_tm1":
+        return window_features(emb, ids, cols, positions, windows=WINDOWS[kind])
     dev = emb.device
     ids = ids.to(dev)
     cols = cols.to(dev)
@@ -140,10 +168,46 @@ def features(emb: Tensor, ids: Tensor, cols: Tensor, positions: Tensor | None = 
     return torch.cat([cur_e, prev_e], dim=-1)
 
 
+def window_features(emb: Tensor, ids: Tensor, cols: Tensor, positions: Tensor | None = None, *,
+                    windows: Sequence[tuple[int, int]]) -> Tensor:
+    """Windowed token features [B, len(cols), len(windows) * d] in ``emb``'s dtype, on its device (module doc,
+    ``embed_win``): per block ``(lo, hi)`` the mean of ``E[id_{c-j}]`` over the lags ``j`` in ``lo..hi`` with
+    ``position(c) >= j`` (float32 sum in ascending lag order divided by their count, rounded to ``emb``'s dtype; zeros
+    when there is none); a one-lag block is the row itself (zero when unavailable; lag 0 always). ``ids`` [B, T] holds
+    every column the windows read (the whole sequence up to the last column); ``positions`` as :func:`features`.
+    Computed :data:`_COLS` columns at a time."""
+    dev = emb.device
+    ids = ids.to(dev)
+    cols = cols.to(dev)
+    pos_all = cols[None] if positions is None else positions.to(dev)[:, cols]
+    acc = torch.promote_types(emb.dtype, torch.float32)
+    zero, acc_zero = torch.zeros((), dtype=emb.dtype, device=dev), torch.zeros((), dtype=acc, device=dev)
+    out = []
+    for a in range(0, int(cols.shape[0]), _COLS):
+        c, pos = cols[a:a + _COLS], pos_all[:, a:a + _COLS]
+        parts = []
+        for lo, hi in windows:
+            if lo == hi:
+                e = torch.nn.functional.embedding(ids[:, (c - lo).clamp(min=0)], emb)
+                parts.append(e if lo == 0 else torch.where((pos >= lo)[..., None], e, zero))
+                continue
+            total, count = acc_zero, acc_zero
+            for j in range(lo, hi + 1):
+                ok = pos >= j
+                e = torch.nn.functional.embedding(ids[:, (c - j).clamp(min=0)], emb).to(acc)
+                total = total + torch.where(ok[..., None], e, acc_zero)
+                count = count + ok.to(acc)
+            parts.append((total / count.clamp(min=1)[..., None]).to(emb.dtype))
+        out.append(torch.cat(parts, dim=-1))
+    if not out:
+        return torch.empty(int(ids.shape[0]), 0, len(windows) * int(emb.shape[1]), dtype=emb.dtype, device=dev)
+    return torch.cat(out, dim=1)
+
+
 def attach(slots: Slots, adapter: ModelAdapter, ids: Tensor, *, start: int = 0, stride: int = 1,
            rows: int | None = None, positions: Tensor | None = None) -> Slots:
     """``slots`` (the source's, columns ``start, start + stride, ...``: ``rows`` of them, default every one of the
-    first slot) with the token features of those columns of ``ids`` [B, T] added as :data:`TOK` (layer
+    first slot) with the token features of those columns of ``ids`` [B, T] added as its kind's slot (:data:`KINDS`; layer
     :data:`SHARED_LAYER`; a new dict) when ``adapter`` has them switched on (:func:`enable`), else ``slots`` itself."""
     kind = kind_of(adapter)
     if kind is None:
@@ -155,5 +219,5 @@ def attach(slots: Slots, adapter: ModelAdapter, ids: Tensor, *, start: int = 0, 
         raise ValueError(f"token features: column {int(cols[-1])} outside the {int(ids.shape[-1])} ids")
     n = len(next(iter(slots.values())))
     per: list[Tensor | None] = [None] * max(n, SHARED_LAYER + 1)
-    per[SHARED_LAYER] = features(table(adapter), ids if ids.ndim == 2 else ids[None], cols, positions)
+    per[SHARED_LAYER] = features(table(adapter), ids if ids.ndim == 2 else ids[None], cols, positions, kind=kind)
     return {**slots, KINDS[kind]: per}

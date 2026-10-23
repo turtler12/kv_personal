@@ -136,6 +136,19 @@ override = { "stage1.token_features" = "embed_t_tm1", "stage2.data.prompts" = "g
 preset = "kvlingo"
 evals = "selection"
 override = { "stage1.token_features" = "embed_t_tm1" }
+# Causal token window (round 5, 2026-10-23: the mapped cache lacks context bound across several tokens; vt never
+# follows a reverse hop, mk3 falls back to recent look-alike lines): one knob vs s1_tok / sup1k_tok =
+# stage1.token_features embed_t_tm1 -> embed_win = [E_t, E_{t-1}, mean E_{t-2..t-5}, mean E_{t-6..t-13},
+# mean E_{t-14..t-29}] (5 x 2048 = 10240 features for Qwen3-1.7B; kvt/maps/tokfeat.py). New moments (~47 GB fp64 for
+# 1.7B -> 8B; the feature groups change); same docs, nu 8, lam, stage 2.
+[maps.s1_tokwin]                  # stage 1 alone (vs s1_tok)
+preset = "kvlingo"
+evals = "selection"
+override = { "stage2" = "none", "stage1.token_features" = "embed_win" }
+[maps.sup1k_tokwin]               # + sup1k's stage 2 (vs sup1k_tok)
+preset = "kvlingo"
+evals = "selection"
+override = { "stage1.token_features" = "embed_win" }
 
 # Qwen3.5 hybrid pair (qwen3.5-0.8b__qwen3.5-4b, branch qwen35-mapper): stage-1 nu counts BLOCKS of (L, L, L, F)
 # (kvt/methods/reldepth_ridge.py reldepth_bands), so nu 2 here is not the Qwen3 ladder's nu 2.
