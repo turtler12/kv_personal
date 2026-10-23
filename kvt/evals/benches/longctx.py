@@ -37,6 +37,11 @@ __all__ = ["LONGCTX_PIN", "MRCR_DIR", "RULER_DIR", "MrcrBench", "RulerBench", "b
 LONGCTX_PIN = "eval-longctx"
 RULER_DIR = "ruler/24adceac8a0e"
 RULER_LENGTHS = (4096, 8192, 16384)
+RULER_CATEGORY = {**{t: "retrieval" for t in ("niah_single_1", "niah_single_2", "niah_single_3", "niah_multikey_1",
+                                             "niah_multikey_2", "niah_multikey_3", "niah_multivalue",
+                                             "niah_multiquery")},
+                  "vt": "multi-hop tracing", "cwe": "aggregation", "fwe": "aggregation", "qa_1": "QA", "qa_2": "QA"}
+"""RULER's four task categories (Hsieh et al., 2024, section 3): the plot splits the eval by them (``plot_split``)."""
 MRCR_DIR = "mrcr/f4c69fae7cf8"
 MRCR_FILES = tuple(f"{k}needle/{k}needle_{i}.parquet" for k in (2, 4, 8) for i in (0, 1))
 
@@ -74,7 +79,8 @@ class RulerBench(BenchBase):
                     fields={"context": r["context"], "question": r["question"].strip(),
                             "answer_prefix": r["answer_prefix"].strip()},
                     gold=json.dumps([str(a) for a in r["answer"]]),
-                    meta={"task": task, "length": str(length), "max_new_tokens": str(r["max_new_tokens"])}))
+                    meta={"task": task, "category": RULER_CATEGORY[task], "length": str(length),
+                          "max_new_tokens": str(r["max_new_tokens"])}))
         return round_robin_cells(cells, "ruler-v1", int(self.limits(rules)["per_cell"]))
 
 

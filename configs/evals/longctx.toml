@@ -35,6 +35,7 @@ bench = "ruler"
 n = 390
 scorer = "ruler"
 label = "RULER (4k-16k)"
+plot_split = "category"              # one plot group per RULER task category (retrieval, multi-hop, aggregation, QA)
 [ruler.prompt]
 context = "{context}"
 question = "{question}\n\nAnswer in the form: {answer_prefix} ..."

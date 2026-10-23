@@ -488,7 +488,8 @@ def _diffs(arm: str, low: str, high: str, have: Mapping[str, set[str]], vals: Ma
 
 def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, models: Mapping[str, ModelSpec],
            rules: GlobalsConfig, screen_n: int | None, *, diff_pairs: Sequence[tuple[str, str, str]],
-           windows: Mapping[str, tuple[str, int]], max_prefill: int | None = None, common: bool = False) -> Group:
+           windows: Mapping[str, tuple[str, int]], max_prefill: int | None = None, common: bool = False,
+           split: tuple[str, str] | None = None) -> Group:
     """``screen_n`` None = the full phase; ``diff_pairs`` = (bar key, low native key, high native key): paired
     differences + gap recovered; ``windows`` = pair -> (its receiver, its window) for every pair of the group (module
     doc: the items used are those within every pair's window, and at most ``max_prefill`` context tokens)."""
@@ -498,6 +499,10 @@ def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, m
     n = min(n, len(items.ids))
     N = n if screen_n is None or spec.screen_all else min(screen_n, n)
     target = items.prefix(N)
+    if split is not None:                    # one value of EvalSpec.plot_split: this group's share of the target
+        key, value = split
+        target = tuple(i for i in target if items.meta.get(i, {}).get(key) == value)
+        N = len(target)
     lens: dict[str, Mapping[str, ItemLength]] = {}
     if inp.lengths_of is not None:
         for receiver, _ in windows.values():
@@ -574,7 +579,9 @@ def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, m
     open_ = [b for b in bars if b.status not in ("ok", "refused")]
     note = refused or (f"{len(open_)} arm(s) incomplete" if open_ else "")
     buckets = tuple(b for b in BUCKETS if any(b in x.by_length for x in (*bars, *qonly)))
-    return Group(eval_id=spec.id, label=spec.label, detail=detail, dataset=spec.dataset,
+    eval_id, label = (spec.id, spec.label) if split is None else (f"{spec.id}[{split[1]}]", f"{spec.label}: {split[1]}")
+    return Group(eval_id=eval_id, label=label, detail=detail,
+                 dataset=spec.dataset if split is None else f"{spec.dataset}[{split[1]}]",
                  section=SECTIONS[spec.input], reasoning=spec.thinking, output=spec.output_len, n=n, N=N, clusters=G,
                  chance=_chance(spec, items, wanted), bars=tuple(bars), qonly=tuple(qonly),
                  scorer=score_file_name(spec.scorer) if spec.scorer else None, harness_lock=lock, note=note,
@@ -672,8 +679,14 @@ def build_table(cfg: PlotConfig, pipeline: PipelineConfig, *, phase: Phase, inpu
         here = [(p, jobs[p.name][1]) for p in pairs if eid in per_pair[p.name]]
         specs, dp = _arm_specs(here, spec, cfg, inputs, registry, endpoints, models)
         windows = {p.name: (p.receiver, pair_window(p, models, rules)) for p, _ in here}
-        groups.append(_group(spec, n, specs, inputs, models, rules, screen_n, diff_pairs=dp, windows=windows,
-                             max_prefill=cfg.max_prefill, common=cfg.common))
+        splits: list[tuple[str, str] | None] = [None]
+        if spec.plot_split is not None:      # one group per value (e.g. RULER's task categories), in first-seen order
+            items = inputs.items_of(spec)
+            values = dict.fromkeys(items.meta.get(i, {}).get(spec.plot_split, "") for i in items.ids)
+            splits = [(spec.plot_split, v) for v in values if v]
+        for sp in splits:
+            groups.append(_group(spec, n, specs, inputs, models, rules, screen_n, diff_pairs=dp, windows=windows,
+                                 max_prefill=cfg.max_prefill, common=cfg.common, split=sp))
     groups, omitted = _arrange(groups)
     sources = dict.fromkeys(_name(models, p.source) for p in pairs)
     route = (f"{next(iter(sources))} → {' / '.join(_name(models, p.receiver) for p in pairs)}" if len(sources) == 1

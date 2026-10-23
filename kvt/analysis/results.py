@@ -25,7 +25,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable, Collection, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -57,6 +57,7 @@ class ItemList:
     ids: tuple[str, ...]
     docs: Mapping[str, str]
     n_options: Mapping[str, int]
+    meta: Mapping[str, Mapping[str, str]] = field(default_factory=dict)   # item -> BenchItem.meta (plot splits)
 
     def prefix(self, n: int) -> tuple[str, ...]:
         return self.ids[:n]
@@ -65,7 +66,7 @@ class ItemList:
 def item_list_of(items: Sequence[BenchItem]) -> ItemList:
     """The item list of ``items`` (cluster = ``BenchItem.doc``, ``GlobalsConfig.plot.cluster_by = "doc"``)."""
     return ItemList(ids=tuple(it.id for it in items), docs={it.id: it.doc for it in items},
-                    n_options={it.id: len(it.options) for it in items})
+                    n_options={it.id: len(it.options) for it in items}, meta={it.id: dict(it.meta) for it in items})
 
 
 def item_list(spec: EvalSpec, filter_tok: Callable[[], PreTrainedTokenizerBase], *, rules: GlobalsConfig) -> ItemList:

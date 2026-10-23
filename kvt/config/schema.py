@@ -1210,7 +1210,8 @@ class EvalSpec(_Config):
     every mode; never hashed): ``input`` = its prompt / context length (the plot's short / long context section) and
     ``output`` = its output length with reasoning off (:attr:`output_len` = ``long`` with reasoning on; the plot's
     shading). ``screen_all`` (never hashed) = the screen runs every one of its ``n`` items instead of the first
-    ``screen_n`` (LongBench v2: most of its items are beyond a 32k window and cost nothing)."""
+    ``screen_n`` (LongBench v2: most of its items are beyond a 32k window and cost nothing). ``plot_split`` (never
+    hashed) = an item meta key whose values split the eval into one plot group each (RULER: ``category``)."""
 
     id: str
     dataset: str
@@ -1236,6 +1237,7 @@ class EvalSpec(_Config):
     input: Literal["short", "long"]
     output: Literal["short", "long"]
     screen_all: bool = False
+    plot_split: str | None = None
 
     def _check(self) -> None:
         self._require(self.n >= 1, f"{self.id}: n >= 1")
