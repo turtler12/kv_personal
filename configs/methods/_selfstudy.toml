@@ -1,8 +1,9 @@
-# Generic stage-2 data: the receiver's stored answers (cap 1024) to the generic-selfstudy-v1 prompts, supervised over
+# Generic stage-2 data: the receiver's stored answers (cap 1024) to the PAIR's self-study prompts ("{prompts}" = the
+# pair's [data].prompts; the Qwen3 pairs name generic-selfstudy-v1, the old default, keys unchanged), supervised over
 # the whole turn's first 1024 tokens (legacy mask; DECISIONS #15 / #19). An extends base of kvlingo / heterofold.
 [stage2.data]
 kind = "selfstudy"
-prompts = "generic-selfstudy-v1"
+prompts = "{prompts}"           # the pair's [data].prompts (kvt.config.load.PAIR_SLOTS)
 mapped = "context+instruction"
 n_train = 1280
 n_heldout = 100

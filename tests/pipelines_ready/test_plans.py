@@ -11,6 +11,7 @@ import pytest
 from kvt.models.placement import Gpus
 from kvt.pipeline.dag import Dag, PlanContext, load_context, plan, plan_lines
 from kvt.pipeline.steps import missing_bodies
+from tests.pins_pending import pipeline_param
 
 PIPELINES = Path(__file__).resolve().parents[2] / "configs" / "pipelines"
 READY = ("ladder-qwen1.7b", "mistral", "glm", "qwen8b-task")
@@ -28,7 +29,7 @@ def planned() -> Iterator[dict[str, tuple[PlanContext, Dag]]]:
         yield {n: (c, plan(c)) for n, c in ctxs.items()}
 
 
-@pytest.mark.parametrize("name", READY)
+@pytest.mark.parametrize("name", [pipeline_param(n) for n in READY])
 def test_plans(name: str, planned: dict[str, tuple[PlanContext, Dag]]) -> None:
     ctx, dag = planned[name]
     assert not dag.errors(), "\n".join(map(str, dag.errors()))

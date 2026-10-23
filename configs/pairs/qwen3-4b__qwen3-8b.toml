@@ -2,6 +2,13 @@
 source = "qwen3-4b"
 receiver = "qwen3-8b"
 
+# The pair's own data pins (required; lily-merge 2026-10-23, decision 4): the stage-1 pool and the stage-2 self-study
+# prompt set, both counted with this pair's (Qwen3) tokenizer. kvt.config.validate.check_data_tokenizers refuses a pin
+# counted with another tokenizer.
+[data]
+pool = "generic-mix-v1"
+prompts = "generic-selfstudy-v1"
+
 [backends]
 answers = "hf"
 natives = { "qwen3-4b" = "hf", "qwen3-8b" = "hf" }

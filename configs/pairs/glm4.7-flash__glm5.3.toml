@@ -7,9 +7,17 @@
 #     intercept, keep the lower held-out NRMSE.
 source = "glm4.7-flash"
 receiver = "glm5.3"
-map_override = { "stage1.intercept" = { index = "auto" }, "stage1.docs.name" = "generic-mix-v1-glm5.3" }
+map_override = { "stage1.intercept" = { index = "auto" } }
 # GPU layout: derived from the pod's GPU memory at plan time (kvt.models.placement.pair_layout; --plan prints it):
 # 8 x H200 or 7 x B200 (745 GB of FP8 weights + the 60 GB source).
+
+# The pair's own data pins (required; lily-merge 2026-10-23, decision 4). pool = its own build of the generic-mix rule
+# (configs/pools/generic-mix-v1.toml [builds]; moved here from map_override "stage1.docs.name", same value, same keys).
+# prompts = generic-selfstudy-v1 is still the QWEN-counted set: check_data_tokenizers REFUSES it for this pair until
+# its own v2 set (generic-selfstudy-v2-<tokenizer>, lily-merge track C) replaces it here.
+[data]
+pool = "generic-mix-v1-glm5.3"
+prompts = "generic-selfstudy-v1"
 
 [backends]
 # Generations are pinned: GLM-5.3 on Z.AI fp8, GLM-4.7-Flash on Venice fp8.

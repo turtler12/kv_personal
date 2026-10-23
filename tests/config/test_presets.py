@@ -44,7 +44,7 @@ from kvt.config.schema import (
 
 CONFIGS = paths.configs_dir()
 LEGACY_RC = paths.repo_root() / "scratchpads" / "cleanup" / "legacy_rc"
-PAIR_KEYS = {"source", "receiver", "backends", "map_override", "speed"}
+PAIR_KEYS = {"source", "receiver", "backends", "map_override", "speed", "data"}
 """Everything a pair file may hold: what depends on its two models (user rule 2026-10-21)."""
 
 
@@ -206,7 +206,10 @@ def test_pipeline_loads(name: str) -> None:
 # ------------------------------------------------------------------------------------------------- legacy rcs
 def _on_pair(pair: str, override: Mapping[str, object]) -> MethodConfig:
     """``kvlingo`` + ``override`` under the pair's model rules (its map_override), as a recipe resolves for it."""
-    return resolve_map_method("kvlingo", override, map_override=load_pair(pair).map_override)
+    p = load_pair(pair)
+    assert p.data is not None
+    return resolve_map_method("kvlingo", override, map_override=p.map_override,
+                              data={"pool": p.data.pool, "prompts": p.data.prompts})
 
 
 # legacy rc file stem -> (replacement method, extra expected new fields that no rc field states)
@@ -216,8 +219,9 @@ GLM_INTERCEPT = {"stage1.intercept": {"*": "none", "index": "auto"}}   # old har
 # per-tokenizer pools (2026-10-21); the clean code still expresses them as kvlingo + these overrides on the pair.
 # The no-<s> Mistral ones differ in base.bos only, a model property now (DECISIONS #7).
 QWEN_CUT = {"stage1.docs.name": "generic-mix-v1"}
+QWEN3_DATA = {"pool": "generic-mix-v1", "prompts": "generic-selfstudy-v1"}   # the Qwen3 pairs' [data] (1017 rcs)
 REPLACEMENT: dict[str, tuple[Callable[[], MethodConfig], dict[str, object]]] = {
-    "1017_receiver_sup1k": (lambda: load_method("kvlingo"), NO_INTERCEPT),
+    "1017_receiver_sup1k": (lambda: load_method("kvlingo", data=QWEN3_DATA), NO_INTERCEPT),
     "1018_glm5_sup1k": (lambda: _on_pair("glm4.7-flash__glm5.3", {**QWEN_CUT, "stage1.docs.context_len": 31488}),
                         GLM_INTERCEPT),
     "1018_glm5_sup1k_nu16": (lambda: _on_pair("glm4.7-flash__glm5.3", {**QWEN_CUT, "stage1.docs.context_len": 31488,
@@ -230,7 +234,8 @@ REPLACEMENT: dict[str, tuple[Callable[[], MethodConfig], dict[str, object]]] = {
         **QWEN_CUT, "stage1.docs.context_len": 31500, "stage1.nu": 16}), NO_INTERCEPT),
     # stage-1-only base fit of the Mistral run (no pair entry: kvlingo with stage 2 switched off)
     "1018_mistral_base_nu8_L31500": (lambda: load_method("kvlingo", {"stage1.docs.context_len": 31500,
-                                                                     "stage2": "none"}), NO_INTERCEPT),
+                                                                     "stage2": "none"}, data=QWEN3_DATA),
+                                     NO_INTERCEPT),
 }
 # fair-evals: ZebraLogic and LongBench v2 have no task pool (their old pools are eval items now: every grid size / every
 # question); their 1013 task rcs stay in legacy_rc as history, with no template to reproduce them.

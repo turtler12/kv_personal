@@ -43,6 +43,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import weakref
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from itertools import islice
@@ -196,6 +197,18 @@ def _take(elig: Iterable[tuple[Record, list[int]]], first: int, second: int, quo
     return a, b
 
 
+_FINGERPRINTS: weakref.WeakKeyDictionary[object, str] = weakref.WeakKeyDictionary()
+
+
+def tok_fingerprint(tok: PreTrainedTokenizerBase) -> str:
+    """``registry.tokenizer_fingerprint`` of a loaded tokenizer, computed once per tokenizer object."""
+    from kvt.models.registry import tokenizer_fingerprint
+
+    if tok not in _FINGERPRINTS:
+        _FINGERPRINTS[tok] = tokenizer_fingerprint(tok)
+    return _FINGERPRINTS[tok]
+
+
 class _RawSource:
     """Shared selection of the pool and hf sources (module docstring): subclasses give ``_ranked`` records."""
 
@@ -208,6 +221,9 @@ class _RawSource:
         """(token-cache pin string, records of the first ``scan_limit`` rows in key order)."""
         raise NotImplementedError
 
+    def _check_tokenizer(self, name: str, tok: PreTrainedTokenizerBase) -> None:
+        """Refuse a source counted with another tokenizer than ``tok`` (decision 4); nothing to check by default."""
+
     def _pick(self, name: str, scan_limit: int, families: Mapping[str, int], tok: PreTrainedTokenizerBase,
               context_len: int, first: int, second: int, *, quota_first: bool, exclude: frozenset[str] = frozenset()
               ) -> tuple[Picked, Picked]:
@@ -217,6 +233,7 @@ class _RawSource:
         if families and sum(families.values()) != (first if quota_first else second):
             raise ValueError(f"{what}: family quotas {dict(families)} must sum to n_train")
         pin, ranked = self._ranked(name, scan_limit)
+        self._check_tokenizer(name, tok)
         unknown = set(families) - {r.family for r in ranked}
         if unknown:
             raise ValueError(f"{what}: no family {sorted(unknown)}")
@@ -257,6 +274,17 @@ class PoolSource(_RawSource):
     ``provenance.selection = {namespace, dataset_name, split}`` names the selection-key parameters."""
 
     kind: ClassVar[str] = "pool"
+
+    def _check_tokenizer(self, name: str, tok: PreTrainedTokenizerBase) -> None:
+        """The runtime half of decision 4 (lily-merge 2026-10-23; the plan-time half is
+        ``kvt.config.validate.check_data_tokenizers``): a pool whose manifest records the tokenizer that counted it
+        (``provenance.count_tokenizer.fingerprint``, every ``kvt.data.pool build``) is refused for another tokenizer."""
+        ct = read_json(pin_manifest(name))["provenance"].get("count_tokenizer")
+        fp = ct.get("fingerprint") if isinstance(ct, dict) else None
+        if fp is not None and fp != tok_fingerprint(tok):
+            raise ValueError(f"pool pin {name!r} was counted with {ct.get('model') or ct.get('id')} (tokenizer "
+                             f"fingerprint {fp}), not this pair's tokenizer ({tok_fingerprint(tok)}): build the pair's "
+                             "own pool (configs/pools) and name it in the pair's [data] (decision 4)")
 
     def _ranked(self, name: str, scan_limit: int) -> tuple[str, list[Record]]:
         man, sha, rows = read_pin(name)

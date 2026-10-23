@@ -1,0 +1,13 @@
+# The model whose tokenizer counted each data source that records no tokenizer fingerprint of its own (lily-merge
+# 2026-10-23, decision 4: nothing defaults to a Qwen tokenizer). kvt.config.validate.check_data_tokenizers refuses, at
+# plan time, a pair whose receiver tokenizer differs from the one a source was counted with. Pool pins name their
+# model in configs/pools/*.toml [builds]; prompt sets in configs/prompts/<set>.toml provenance.count_tokenizer.
+
+# taskdata/<bench>-v1.json task pools (task stage-1 docs, task traces / controls) and the configs/methods/_tasks.toml
+# counts: built with Qwen3-1.7B counts and the Qwen head (docs/TOKENIZER_ISSUES.md). Per-tokenizer task data is a later
+# build (docs/MIGRATION.md); until then only pairs with this tokenizer run task maps / controls.
+taskdata = "qwen3-1.7b"
+
+# Evals whose item set was generated in one tokenizer: bench -> {data pin -> model}.
+[benches.ruler_gen]
+"eval-ruler-mistral" = "mistral-128b"   # RULER generated with the Mistral-Medium-3.5-128B tokenizer (ruler_mistral)

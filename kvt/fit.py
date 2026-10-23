@@ -50,6 +50,7 @@ from kvt.config.schema import (
     MethodConfig,
     ModelSpec,
     PairConfig,
+    PromptSetConfig,
     SelfStudyData,
     SpeedConfig,
     TraceData,
@@ -260,6 +261,7 @@ def fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
 def _fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
     from functools import partial
 
+    from kvt.config.load import unfilled_slots
     from kvt.data.base import tokens_sha
     from kvt.data.corpora import corpus_docs
     from kvt.methods.base import stage1_plugin
@@ -270,6 +272,9 @@ def _fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
     pair = ctx.pairs[pair_name]
     entry = pair.maps[map_name]
     m = entry.method
+    unfilled = unfilled_slots(m)
+    if unfilled:
+        raise ValueError(f"{pair_name}:{map_name}: unfilled pair data slots {unfilled} (the pair TOML's [data])")
     src, tgt = ctx.models[pair.source], ctx.models[pair.receiver]
     tok = ctx.tokenizer(tgt.name)
     docs = doc_set(ctx, m.stage1.docs, src, tgt, tok)
@@ -300,6 +305,7 @@ def _fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
     if s2 is not None:
         data = s2.data
         if isinstance(data, SelfStudyData):
+            check_prompt_tokenizer(ctx.prompts[data.prompts], tok, f"{pair_name}:{map_name}")
             pset = ctx.prompt_set(data.prompts)
             stored = getattr(s2, "cont", None) is not None and s2.cont.source == "stored"
             answers = answer_set(ctx, pair, data.answers_cap, tok, pset) if stored else None
@@ -318,6 +324,18 @@ def _fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
                      src_cache=src_cache, tgt_cache=tgt_cache, route=route, groups=groups, schemes=schemes,
                      stats_key=skey, stage1_key=s1key, stage2_inputs=inputs, run_key=rkey, answers=answers, pset=pset,
                      extra=extra)
+
+
+def check_prompt_tokenizer(ps: PromptSetConfig, tok: PreTrainedTokenizerBase, where: str) -> None:
+    """Runtime half of decision 4 for a prompt set: one whose provenance records the fingerprint of the tokenizer that
+    counted it (``count_tokenizer.fingerprint``, every ``kvt.data.selfstudy_build`` set) is refused for another
+    tokenizer (a set without one, e.g. generic-selfstudy-v1, is checked at plan time by its ``<id>@<rev>``)."""
+    from kvt.data.sources import tok_fingerprint
+
+    fp = ps.provenance.count_tokenizer.get("fingerprint")
+    if fp is not None and fp != tok_fingerprint(tok):
+        raise ValueError(f"{where}: prompt set {ps.name} was counted with tokenizer fingerprint {fp}, not the "
+                         f"receiver's ({tok_fingerprint(tok)}): build the pair's own set (decision 4)")
 
 
 def token_feature_adapters() -> tuple[str, ...]:

@@ -267,6 +267,9 @@ natives = { "tiny-a" = "hf", "tiny-b" = "openrouter:tiny-b-pinned" }
 parity_n = 20
 [speed]
 teacher_memo_gb = 420
+[data]
+pool = "generic-mix-v1"
+prompts = "generic-selfstudy-v1"
 """,
     "recipes.toml": """
 [maps.sup1k]

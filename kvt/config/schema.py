@@ -1483,15 +1483,29 @@ class ControlEntry(_Config):
 
 
 @config_dataclass
+class PairData(_Config):
+    """The pair's generic data pins (``[data]`` of ``configs/pairs/<pair>.toml``; lily-merge 2026-10-23, decision 4:
+    nothing defaults to a Qwen tokenizer): ``pool`` = the stage-1 pool pin built with the pair's tokenizer and chat
+    format, ``prompts`` = the stage-2 self-study prompt set built with it. They fill the presets' ``"{pool}"`` /
+    ``"{prompts}"`` placeholders (``kvt.config.load.PAIR_SLOTS``); a recipe's own override still wins.
+    ``kvt.config.validate.check_data_tokenizers`` refuses a pin counted with another tokenizer."""
+
+    pool: str
+    prompts: str
+
+
+@config_dataclass
 class PairConfig(_Config):
     """``configs/pairs/<source>__<receiver>.toml`` (``name`` = the file stem = the durable ``<pair>`` dir): ONLY what
-    depends on the two models (SPEC section 2): ``source`` / ``receiver``, ``backends`` (where each model generates), ``map_override`` (model-specific method rules, applied to every
-    map: e.g. GLM's index-slot intercept, the pool cut with the pair's tokenizer) and ``speed`` (auto). Which evals,
+    depends on the two models (SPEC section 2): ``source`` / ``receiver``, ``backends`` (where each model generates),
+    ``data`` (:class:`PairData`: the pair's own pool and prompt-set pins, required in the TOML), ``map_override``
+    (model-specific method rules, applied to every map: e.g. GLM's index-slot intercept) and ``speed`` (auto). Which evals,
     maps, controls and arms run is the pipeline job's (:class:`JobConfig`).
 
     ``maps`` / ``controls`` are derived, never written: the recipes a caller asked ``kvt.config.load.load_pair`` for
     (``configs/recipes.toml``), resolved for this pair (key-neutral: only the resolved method is hashed): preset (a task
-    template filled with the entry's task row) -> ``map_override`` -> the entry's ``override``. Plots name models by
+    template filled with the entry's task row; ``"{pool}"`` / ``"{prompts}"`` filled from ``data``) -> ``map_override``
+    -> the entry's ``override``. Plots name models by
     ``ModelSpec.label``."""
 
     name: str
@@ -1499,6 +1513,7 @@ class PairConfig(_Config):
     receiver: str
     backends: BackendsConfig
     map_override: Mapping[str, object] = field(default_factory=FrozenMap)
+    data: PairData | None = field(default=None, metadata=KEY_NEUTRAL)   # required in pair TOMLs (load_pair)
     maps: Mapping[str, MapEntry] = field(default_factory=FrozenMap)
     controls: Mapping[str, ControlEntry] = field(default_factory=FrozenMap)
     speed: SpeedConfig = field(default_factory=SpeedConfig)

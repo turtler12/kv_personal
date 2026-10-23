@@ -30,6 +30,9 @@ A job on its pair (``check_job``):
   locally when a control runs (the job picks the thinking modes, ``think``, and may pin one per dataset: a
   never-thinking receiver runs ``think = ["off"]``, e.g. ``zebralogic@off`` = its visible-CoT protocol); every stage-2 recipe / control's ``supervise`` passes ``check_supervise`` against the
   receiver and the backend its data comes from (the answers backend for stored self-study turns, local otherwise).
+* **Data tokenizers** (decision 4, lily-merge 2026-10-23; :func:`check_data_tokenizers`, run by ``kvt run --plan``
+  with the pinned tokenizers' fingerprints): every pool, prompt set, task data set and generated eval set a job's pair
+  reads was counted with the receiver's tokenizer.
 * **Lengths** (#32): every stage-1 ``context_len`` and stage-2 ``context_len`` is at most ``min(source,
   receiver).context_max``. Evals have no length cap to check: each item runs within its pair's own window
   (``kvt.evals.lengths``, fair-evals).
@@ -43,12 +46,14 @@ an OpenRouter native, a judge-scored eval) needs ``allow_paid``.
 from __future__ import annotations
 
 import fnmatch
-from collections.abc import Iterable, Mapping
+import re
+from collections.abc import Callable, Iterable, Mapping
 from pathlib import Path
 
 from kvt.config.schema import (
     BackendId,
     ConfigError,
+    CorpusData,
     EvalRegistry,
     EvalSpec,
     GlobalsConfig,
@@ -326,6 +331,126 @@ def check_pipeline(pipe: PipelineConfig, *, pairs: Mapping[str, PairConfig], mod
             elif p not in jobs:
                 out.append(f"plot {plot.name}: pair {p} is in no job (a plot draws its jobs' evals and arms)")
     _raise(f"pipeline {pipe.name}", out)
+
+
+# ------------------------------------------------------------------------------------------------- data tokenizers
+TOKENIZER_PIN = re.compile(r"^[\w.-]+/[\w.-]+@[0-9a-f]{40}$")
+"""A ``"<hf id>@<40-hex revision>"`` count-tokenizer entry of a prompt set's provenance."""
+
+
+def pool_builds(root: Path | None = None) -> dict[str, str]:
+    """Pool pin -> the model whose tokenizer counted it: every ``configs/pools/*.toml [builds]`` entry (a model name,
+    or a table with a ``model`` key)."""
+    from kvt.config.load import config_root, read_toml
+
+    d = (config_root() if root is None else Path(root)) / "pools"
+    out: dict[str, str] = {}
+    for p in sorted(d.glob("*.toml")):
+        for pin, v in read_toml(p).get("builds", {}).items():   # type: ignore[union-attr]
+            model = v.get("model") if isinstance(v, Mapping) else v
+            if not isinstance(model, str) or pin in out:
+                raise ConfigError(f"{p}: [builds] {pin!r} must name one model, once across configs/pools")
+            out[pin] = model
+    return out
+
+
+def data_tokenizers(root: Path | None = None) -> dict[str, object]:
+    """``configs/data_tokenizers.toml``: ``taskdata`` = the model that counted the task data, ``benches.<bench>`` =
+    data pin -> the model whose tokenizer generated that eval set."""
+    from kvt.config.load import config_root, read_toml
+
+    p = (config_root() if root is None else Path(root)) / "data_tokenizers.toml"
+    return read_toml(p) if p.is_file() else {}
+
+
+def check_data_tokenizers(pair: PairConfig, *, eval_ids: Iterable[str], models: Mapping[str, ModelSpec],
+                          prompts: Mapping[str, PromptSetConfig], evals: EvalRegistry, rules: GlobalsConfig,
+                          fingerprint: Callable[[ModelSpec], str], root: Path | None = None) -> list[str]:
+    """Decision 4 (lily-merge 2026-10-23): every data source a pair's maps, controls and evals read was counted with
+    the RECEIVER's tokenizer: the stage-1 / corpus pool (``configs/pools`` ``[builds]``; a pin in no rule is
+    refused), the self-study prompt set (``provenance.count_tokenizer``: each ``<id>@<rev>`` resolved to a configured
+    model, and its ``fingerprint`` when recorded), task data (``configs/data_tokenizers.toml`` ``taskdata``) and a
+    generated eval set (``[benches.<bench>]``); an unfilled pair data slot is refused too. Tokenizers compare by
+    ``(tokenizer_id, revision)`` first, else by ``fingerprint`` (``registry.tokenizer_fingerprint``; it raises when
+    a pinned tokenizer is not cached, which the caller reports as unchecked). Returns the problems."""
+    from kvt.config.load import load_models, unfilled_slots
+
+    every = {**load_models(root=root), **models}
+    rcv = every[pair.receiver]
+    builds, dt = pool_builds(root), data_tokenizers(root)
+    out: list[str] = []
+
+    def same(spec: ModelSpec) -> bool:
+        if (spec.tokenizer_id, spec.tokenizer_revision) == (rcv.tokenizer_id, rcv.tokenizer_revision):
+            return True
+        return fingerprint(spec) == fingerprint(rcv)
+
+    def counted_by(model: str, what: str) -> None:
+        if model not in every:
+            out.append(f"{what}: counted with {model!r}, which is no configured model")
+        elif not same(every[model]):
+            out.append(f"{what} was counted with {model}'s tokenizer, not the receiver {rcv.name}'s (decision 4: "
+                       "build the pair's own pin and name it in the pair's [data] / the recipe)")
+
+    def pool(name: str, what: str) -> None:
+        if name not in builds:
+            out.append(f"{what}: pool pin {name!r} is built by no configs/pools/*.toml [builds] rule")
+        else:
+            counted_by(builds[name], f"{what}: pool {name}")
+
+    def prompt_set(name: str, what: str) -> None:
+        ps = prompts.get(name)
+        if ps is None:
+            return                                                          # check_job reports the unknown set
+        ct = ps.provenance.count_tokenizer
+        pins = [v for k, v in ct.items() if k != "fingerprint" and TOKENIZER_PIN.match(v)]
+        if not pins and "fingerprint" not in ct:
+            out.append(f"{what}: prompt set {name} records no count tokenizer")
+        other = []
+        for pin in dict.fromkeys(pins):
+            tid, rev = pin.split("@")
+            spec = next((m for m in every.values() if (m.tokenizer_id, m.tokenizer_revision) == (tid, rev)), None)
+            if spec is None:
+                out.append(f"{what}: prompt set {name} was counted with {pin}, the tokenizer of no configured model")
+            elif not same(spec):
+                other.append(f"{spec.name} ({pin})")
+        if other:
+            out.append(f"{what}: prompt set {name} was counted with {', '.join(other)}, not the receiver {rcv.name}'s "
+                       "tokenizer (decision 4: build the pair's own set, name it in [data])")
+        if "fingerprint" in ct and ct["fingerprint"] != fingerprint(rcv):
+            out.append(f"{what}: prompt set {name} records tokenizer fingerprint {ct['fingerprint']}, the receiver "
+                       f"{rcv.name}'s is {fingerprint(rcv)}")
+
+    for name, entry in pair.maps.items():
+        what, m = f"map {name}", entry.method
+        out += [f"{what}: unfilled pair data slot {s} (the pair TOML needs [data])" for s in unfilled_slots(m)]
+        docs = getattr(m.stage1, "docs", None)
+        if docs is not None and docs.name not in ("{pool}",):
+            if docs.source == "pool":
+                pool(docs.name, f"{what} stage 1")
+            elif docs.source == "task":
+                counted_by(str(dt.get("taskdata", "")), f"{what} stage 1: task data {docs.name}")
+        data = getattr(m.stage2, "data", None)
+        if isinstance(data, SelfStudyData) and data.prompts != "{prompts}":
+            prompt_set(data.prompts, f"{what} stage 2")
+        elif isinstance(data, TraceData):
+            counted_by(str(dt.get("taskdata", "")), f"{what} stage 2: task {data.task} traces")
+        elif isinstance(data, CorpusData) and data.source == "pool":
+            pool(data.name, f"{what} stage 2 corpus")
+    for name, entry in pair.controls.items():
+        counted_by(str(dt.get("taskdata", "")), f"control {name}: task {getattr(entry.control, 'task', '?')}")
+    gen = dt.get("benches", {})
+    for e in dict.fromkeys(eval_ids):
+        spec = evals.evals.get(e)
+        if spec is None or not isinstance(gen, Mapping) or spec.bench not in gen:
+            continue
+        pin = rules.bench(spec.bench).get("pin")
+        model = gen[spec.bench].get(pin) if isinstance(gen[spec.bench], Mapping) else None
+        if model is None:
+            out.append(f"eval {e}: bench {spec.bench} pin {pin!r} has no generating model in configs/data_tokenizers.toml")
+        else:
+            counted_by(str(model), f"eval {e}: {spec.bench} set {pin}")
+    return list(dict.fromkeys(out))
 
 
 def validate_all(*, root: Path | None = None, fingerprints: Mapping[str, str] | None = None) -> None:

@@ -6,9 +6,16 @@
 # own doc set, no shorter context_len).
 source = "ministral-3b"
 receiver = "mistral-128b"
-map_override = { "stage1.docs.name" = "generic-mix-v1-mistral-128b" }
 # GPU layout: derived from the pod's GPU memory at plan time (kvt.models.placement.pair_layout; --plan prints it):
 # 3 x H200 or 2 x B300, the source + map on the 128B's first GPU.
+
+# The pair's own data pins (required; lily-merge 2026-10-23, decision 4). pool = its own build of the generic-mix rule
+# (configs/pools/generic-mix-v1.toml [builds]; moved here from map_override "stage1.docs.name", same value, same keys).
+# prompts = generic-selfstudy-v1 is still the QWEN-counted set: check_data_tokenizers REFUSES it for this pair until
+# its own v2 set (generic-selfstudy-v2-<tokenizer>, lily-merge track C) replaces it here.
+[data]
+pool = "generic-mix-v1-mistral-128b"
+prompts = "generic-selfstudy-v1"
 
 [backends]
 answers = "hf"

@@ -22,6 +22,7 @@ from kvt.pipeline.dag import Dag, Node, StepSpec
 from kvt.pipeline.ledger import Ledger
 from kvt.pipeline.runner import EXIT_FAILED, EXIT_OK, EXIT_STOPPED, EXIT_WRITER, IoWorker, Runner, visible_devices
 from kvt.pipeline.scheduler import Scheduler
+from tests.pins_pending import PINS_PENDING
 
 FAKE = Path(__file__).with_name("fake_step.py")
 REPO = Path(__file__).resolve().parents[2]
@@ -336,6 +337,7 @@ def test_io_worker_cadence() -> None:
     assert calls[-1] == "all"
 
 
+@PINS_PENDING
 def test_entry_points_plan_status_and_missing_bodies(env: Path, capsys: pytest.CaptureFixture[str]) -> None:
     smoke = REPO / "configs" / "pipelines" / "smoke.toml"
     assert runner_mod.run(smoke, plan_only=True, takeover=False, gpus="8x141") == EXIT_OK
@@ -363,6 +365,7 @@ def test_stop_finalize_only_for_training_steps(env: Path) -> None:
     assert runner_mod.stop("nothing-*", mode="pause") == 1
 
 
+@PINS_PENDING
 def test_planned_frozen_plan_and_step_context(env: Path) -> None:
     from kvt.pipeline.dag import load_context, plan
     from kvt.store import atomic

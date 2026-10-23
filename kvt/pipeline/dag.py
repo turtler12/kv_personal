@@ -800,6 +800,28 @@ class _Builder:
                        "fetches the pinned tokenizers")
             return None
 
+    def data_tokenizers(self, pair: PairConfig, check: Callable[..., list[str]]) -> list[str]:
+        """``check_data_tokenizers`` of ``pair`` over its jobs' evals (decision 4): the problems; a pinned tokenizer
+        that is not cached leaves the check undone (a warning; the runtime checks in ``kvt.data.sources`` /
+        ``kvt.fit`` still refuse a mismatched pin)."""
+        ids: list[str] = []
+        for j in self.ctx.pipeline.jobs:
+            if j.pair == pair.name:
+                try:
+                    ids += j.eval_ids(self.ctx.evals)
+                except ConfigError:
+                    pass                                                  # check_job reports it
+        try:
+            return check(pair, eval_ids=ids, models=self.ctx.models, prompts=self.ctx.prompts, evals=self.ctx.evals,
+                         rules=self.rules, fingerprint=lambda m: self.ctx.cached(("fingerprint", m.name),
+                                                                                 lambda: tokenizer_fingerprint(m)))
+        except ConfigError as e:
+            return [str(e)]
+        except Exception as e:  # noqa: BLE001 - a tokenizer not cached (or no hot root): reported, never fatal here
+            self.issue("warning", pair.name, f"data tokenizers unchecked ({type(e).__name__}: {e}); kvt weights "
+                       "fetches the pinned tokenizers")
+            return []
+
     # -- plots and finish ---------------------------------------------------------------------------------------------
     def plots(self) -> None:
         for cfg in self.ctx.pipeline.plots:
@@ -917,7 +939,7 @@ def tokenizer_fingerprint(spec: ModelSpec) -> str:
 
 def plan(ctx: PlanContext) -> Dag:
     """Build the DAG and run every plan check (``dag.issues``; :meth:`Dag.errors` stop ``kvt run``)."""
-    from kvt.config.validate import check_pair, check_pipeline
+    from kvt.config.validate import check_data_tokenizers, check_pair, check_pipeline
 
     b = _Builder(ctx)
     problems = []
@@ -934,6 +956,7 @@ def plan(ctx: PlanContext) -> Dag:
             check_pair(p, models=ctx.models, endpoints=ctx.endpoints, fingerprints=b.fingerprints(p))
         except ConfigError as e:
             problems += [(name, m) for m in _problems(e)]
+        problems += [(name, m) for m in b.data_tokenizers(p, check_data_tokenizers)]
     for where, msg in problems:
         b.issue("error", where, msg)
     return _build(b)

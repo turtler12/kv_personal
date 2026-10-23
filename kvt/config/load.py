@@ -11,6 +11,10 @@ Mechanics shared by every config kind:
   plus its columns), merged with the template's own optional ``[tasks.<key>]`` row (per-template columns; when the
   table exists it lists the tasks the template supports). A value that is exactly ``"{column}"`` takes the column's
   value (any type); other strings are ``str.format``-ed. A recipe names a template with ``tasks = [...]`` (below).
+* **Pair data slots** (:data:`PAIR_SLOTS`; lily-merge 2026-10-23). A preset value that is exactly ``"{pool}"`` or
+  ``"{prompts}"`` is NOT a task column: it is the pair's own pin, filled from the pair's ``[data]`` table when a pair
+  resolves the recipe (:func:`load_pair`). Without a pair (``load_method``, ``load_recipes``) it stays unfilled, and
+  using an unfilled slot raises (``kvt.config.validate.check_data_tokenizers``, ``kvt.fit``).
 * **Globals.** ``globals.toml`` (:class:`GlobalsConfig`) is loaded once per root (:func:`load_globals`).
 * **Dotted overrides** (:func:`apply_overrides`): ``{"stage1.docs.context_len": 31488}`` sets one leaf. A table value
   merges into the table already there, under the same ``kind`` rule. Every intermediate segment must already exist as
@@ -59,9 +63,10 @@ loaded on its own.
   ``preset`` (``configs/controls``), ``tasks``, ``evals`` and an optional ``override``. ``method`` / ``control`` are
   derived and may not be written.
 * ``pairs/<source>__<receiver>.toml``: the :class:`PairConfig` fields that depend on the two models (no ``maps``,
-  ``controls``, ``evals`` or ``arms``: pipeline choices). ``name`` defaults to the stem. :func:`load_pair` resolves the
-  recipes a caller names for this pair: preset (filled), then the pair's ``map_override``, then the entry's
-  ``override``. Checks here: the source, receiver and every native model have model files; every backend string
+  ``controls``, ``evals`` or ``arms``: pipeline choices) and a REQUIRED ``[data]`` table (``pool``, ``prompts``: the
+  pair's own pins, :class:`~kvt.config.schema.PairData`). ``name`` defaults to the stem. :func:`load_pair` resolves the
+  recipes a caller names for this pair: preset (filled, pair data slots too), then the pair's ``map_override``, then
+  the entry's ``override``. Checks here: the source, receiver and every native model have model files; every backend string
   parses (``"hf"`` | ``"openrouter:<endpoint>"``); an OpenRouter backend names a non-legacy endpoint standing for that
   model (answers: the receiver). Cross-file rules are ``kvt.config.validate``.
 * ``pipelines/<name>.toml`` (or any path given to :func:`load_pipeline`): the :class:`PipelineConfig` fields, with
@@ -106,6 +111,8 @@ from kvt.config.schema import (
 
 T = TypeVar("T")
 NONE = "none"   # the TOML spelling of None for ``X | None`` fields
+PAIR_SLOTS: dict[str, str] = {"{pool}": "pool", "{prompts}": "prompts"}
+"""Preset placeholder -> the :class:`~kvt.config.schema.PairData` field that fills it (module doc)."""
 
 
 # ------------------------------------------------------------------------------------------------- files
@@ -409,7 +416,7 @@ def task_table(*, root: Path | None = None) -> dict[str, dict[str, object]]:
 
 def _is_template(v: object) -> bool:
     if isinstance(v, str):
-        return "{" in v
+        return "{" in v and v not in PAIR_SLOTS
     if isinstance(v, Mapping):
         return any(_is_template(x) for x in v.values())
     if isinstance(v, list):
@@ -417,12 +424,35 @@ def _is_template(v: object) -> bool:
     return False
 
 
+def _fill_pair(v: object, data: Mapping[str, str]) -> object:
+    """``v`` with every pair data slot (:data:`PAIR_SLOTS`) replaced by the pair's pin."""
+    if isinstance(v, Mapping):
+        return {k: _fill_pair(x, data) for k, x in v.items()}
+    if isinstance(v, list):
+        return [_fill_pair(x, data) for x in v]
+    return data[PAIR_SLOTS[v]] if isinstance(v, str) and v in PAIR_SLOTS else v
+
+
+def unfilled_slots(m: MethodConfig) -> list[str]:
+    """The pair data slots a resolved method still holds (a pair-less load), as ``"<field>={slot}"``."""
+    out = []
+    docs = getattr(m.stage1, "docs", None)
+    if docs is not None and docs.name in PAIR_SLOTS:
+        out.append(f"stage1.docs.name={docs.name}")
+    data = getattr(m.stage2, "data", None)
+    for f in ("prompts", "name"):
+        v = getattr(data, f, None)
+        if isinstance(v, str) and v in PAIR_SLOTS:
+            out.append(f"stage2.data.{f}={v}")
+    return out
+
+
 def _fill(v: object, row: Mapping[str, object], where: str) -> object:
     if isinstance(v, Mapping):
         return {k: _fill(x, row, f"{where}.{k}") for k, x in v.items()}
     if isinstance(v, list):
         return [_fill(x, row, where) for x in v]
-    if not isinstance(v, str) or "{" not in v:
+    if not isinstance(v, str) or "{" not in v or v in PAIR_SLOTS:
         return v
     if v.startswith("{") and v.endswith("}") and v[1:-1] in row:
         return row[v[1:-1]]
@@ -464,9 +494,13 @@ def preset_instances(kind: Literal["methods", "controls"], *, root: Path | None 
 
 
 # ------------------------------------------------------------------------------------------------- methods
-def _method_data(preset: str, task: str | None, root: Path | None) -> dict[str, object]:
+def _method_data(preset: str, task: str | None, root: Path | None,
+                 data: Mapping[str, str] | None = None) -> dict[str, object]:
+    """A preset's data (a task template filled with row ``task``), its pair data slots filled from ``data`` (a pair's
+    ``[data]``; None = left unfilled)."""
     path = _dir(root, "methods") / f"{check_name(preset, 'method preset')}.toml"
-    return _instantiate(read_toml(path), task, f"method preset {preset!r}", root)
+    out = _instantiate(read_toml(path), task, f"method preset {preset!r}", root)
+    return out if data is None else _fill_pair(out, data)  # type: ignore[return-value]
 
 
 def _build_method(preset: str, data: Mapping[str, object]) -> MethodConfig:
@@ -477,9 +511,10 @@ def _build_method(preset: str, data: Mapping[str, object]) -> MethodConfig:
 
 
 def load_method(preset: str, override: Mapping[str, object] | None = None, *, task: str | None = None,
-                root: Path | None = None) -> MethodConfig:
-    """``configs/methods/<preset>.toml`` (a task template filled with row ``task``) with dotted ``override``."""
-    return _build_method(preset, apply_overrides(_method_data(preset, task, root), override or {}))
+                root: Path | None = None, data: Mapping[str, str] | None = None) -> MethodConfig:
+    """``configs/methods/<preset>.toml`` (a task template filled with row ``task``; pair data slots filled from
+    ``data``, else left unfilled) with dotted ``override``."""
+    return _build_method(preset, apply_overrides(_method_data(preset, task, root, data), override or {}))
 
 
 # ------------------------------------------------------------------------------------------------- controls
@@ -617,10 +652,12 @@ def _scope(body: Mapping[str, object]) -> object:
 
 
 def resolve_map_method(preset: str, override: Mapping[str, object], *, map_override: Mapping[str, object],
-                       task: str | None = None, root: Path | None = None) -> MethodConfig:
-    """A map's method for one pair: preset (filled with ``task``) -> the pair's ``map_override`` -> ``override``."""
-    return _build_method(preset, apply_overrides(apply_overrides(_method_data(preset, task, root), map_override),
-                                                 override))
+                       task: str | None = None, root: Path | None = None,
+                       data: Mapping[str, str] | None = None) -> MethodConfig:
+    """A map's method for one pair: preset (filled with ``task`` and the pair's ``data`` slots) -> the pair's
+    ``map_override`` -> ``override``."""
+    return _build_method(preset, apply_overrides(apply_overrides(_method_data(preset, task, root, data),
+                                                                 map_override), override))
 
 
 def recipe_table(*, root: Path | None = None) -> dict[str, dict[str, tuple[str | None, dict]]]:
@@ -641,11 +678,11 @@ def recipe_table(*, root: Path | None = None) -> dict[str, dict[str, tuple[str |
 
 
 def _map_entry(name: str, task: str | None, b: Mapping[str, object], map_override: Mapping[str, object],
-               root: Path | None) -> MapEntry:
+               root: Path | None, data: Mapping[str, str] | None = None) -> MapEntry:
     override = b.get("override", {})
     try:
         method = resolve_map_method(b["preset"], override, map_override=map_override, task=task,  # type: ignore[arg-type]
-                                    root=root)
+                                    root=root, data=data)
         return MapEntry(preset=b["preset"], task=task, override=_freeze(override), method=method,  # type: ignore[arg-type]
                         evals=_scope(b))  # type: ignore[arg-type]
     except ConfigError as e:
@@ -676,6 +713,17 @@ def _mapping(data: Mapping[str, object], key: str) -> Mapping[str, object]:
     return v  # type: ignore[return-value]
 
 
+def _pair_data(data: Mapping[str, object]) -> dict[str, str]:
+    """The pair TOML's REQUIRED ``[data]`` table (``pool``, ``prompts``: :class:`~kvt.config.schema.PairData`)."""
+    pd = data.get("data")
+    if not isinstance(pd, Mapping) or set(pd) != {"pool", "prompts"} or not all(isinstance(v, str) for v in pd.values()):
+        raise ConfigError("[data] must give exactly pool = <pool pin> and prompts = <prompt set>, the pair's own pins "
+                          "(nothing defaults to another model's tokenizer; docs/MIGRATION.md)")
+    for v in pd.values():
+        check_name(v, "data pin")
+    return dict(pd)  # type: ignore[arg-type]
+
+
 def load_pair(name: str, *, maps: Iterable[str] = (), controls: Iterable[str] = (),
               root: Path | None = None) -> PairConfig:
     """``configs/pairs/<name>.toml`` with the recipes ``maps`` / ``controls`` (``configs/recipes.toml``) resolved for
@@ -694,7 +742,8 @@ def load_pair(name: str, *, maps: Iterable[str] = (), controls: Iterable[str] = 
             if unknown:
                 raise ConfigError(f"unknown {kind[:-1]} recipe(s) {unknown} (configs/recipes.toml)")
         mo = _mapping(data, "map_override")
-        data["maps"] = {m: _map_entry(m, *table["maps"][m], mo, root) for m in maps}
+        pd = _pair_data(data)
+        data["maps"] = {m: _map_entry(m, *table["maps"][m], mo, root, pd) for m in maps}
         data["controls"] = {c: _control_entry(c, *table["controls"][c], root) for c in controls}  # type: ignore[arg-type]
     except ConfigError as e:
         raise ConfigError(f"pair {name!r}: {e}") from None
