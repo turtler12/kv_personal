@@ -1,0 +1,26 @@
+{
+ "prefill": "q25-3B",
+ "decode": "q25-72B",
+ "method": "ridge_distill",
+ "k": 8,
+ "run_hash": "b1058ecfeb9f",
+ "reps": 3,
+ "lengths": {
+  "32768": {
+   "anchor": {
+    "128": {
+     "transfer_ms_p50": 2030.5067780427635,
+     "transfer_ms_all": [
+      2030.5067780427635,
+      2028.5571370040998,
+      2031.3246890436858
+     ],
+     "prefill_plus_map_ms_p50": 1661.802142043598
+    }
+   }
+  }
+ },
+ "mapper_path": "/home/ubuntu/kvt/mappers/q25-3B-to-q25-72B/mapper-k8-l0.01-s16-std0-d327c010c5c3-ridge_distill.safetensors",
+ "packed": true,
+ "map_fp32": false
+}

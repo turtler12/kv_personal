@@ -1,0 +1,129 @@
+{
+  "fit": {
+    "baseline": {
+      "base_heldout_kl": 2.6634,
+      "best_heldout_kl": 0.4516,
+      "curve": [
+        [
+          2,
+          1.1346
+        ],
+        [
+          4,
+          0.8036
+        ],
+        [
+          6,
+          0.6487
+        ],
+        [
+          8,
+          0.515
+        ],
+        [
+          10,
+          0.4516
+        ]
+      ],
+      "gpu_peak_gib": 14.3,
+      "trainable_params": 7864320,
+      "wall_seconds": 198
+    },
+    "embedding": {
+      "base_heldout_kl": 2.6634,
+      "best_heldout_kl": 0.4611,
+      "curve": [
+        [
+          2,
+          1.1401
+        ],
+        [
+          4,
+          0.7965
+        ],
+        [
+          6,
+          0.6499
+        ],
+        [
+          8,
+          0.5148
+        ],
+        [
+          10,
+          0.4611
+        ]
+      ],
+      "gpu_peak_gib": 14.4,
+      "trainable_params": 13107200,
+      "wall_seconds": 188
+    }
+  },
+  "paired": {
+    "by_benchmark": {
+      "contractnli_d50q10_abcd": {
+        "baseline": 0.48,
+        "delta": 0.0,
+        "embedding": 0.48,
+        "losses": 1,
+        "n": 150,
+        "ties": 148,
+        "wins": 1
+      },
+      "quality_d50q10_abcd": {
+        "baseline": 0.47333333333333333,
+        "delta": 0.006666666666666667,
+        "embedding": 0.48,
+        "losses": 1,
+        "n": 150,
+        "ties": 147,
+        "wins": 2
+      }
+    },
+    "pooled": {
+      "ci95": [
+        -0.01,
+        0.016666666666666666
+      ],
+      "delta": 0.0033333333333333335,
+      "losses": 2,
+      "n": 300,
+      "probability_positive": 0.5905,
+      "ties": 295,
+      "wins": 3
+    }
+  },
+  "quality": {
+    "baseline": {
+      "contractnli": 0.48,
+      "pooled": 0.4766666666666667,
+      "quality": 0.47333333333333333
+    },
+    "embedding": {
+      "contractnli": 0.48,
+      "pooled": 0.48,
+      "quality": 0.48
+    }
+  },
+  "ttft_32k_m128": {
+    "baseline": {
+      "all_ms": [
+        1388.5208969004452,
+        1390.4298309935257,
+        1386.643790989183
+      ],
+      "p50_ms": 1388.5208969004452,
+      "prefill_plus_map_p50_ms": 1021.647063898854
+    },
+    "embedding": {
+      "all_ms": [
+        2030.5067780427635,
+        2028.5571370040998,
+        2031.3246890436858
+      ],
+      "p50_ms": 2030.5067780427635,
+      "prefill_plus_map_p50_ms": 1661.802142043598
+    },
+    "relative_overhead": 0.4623523366305864
+  }
+}
