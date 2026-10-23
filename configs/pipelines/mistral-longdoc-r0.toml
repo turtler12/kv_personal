@@ -1,0 +1,29 @@
+# Round 0 of mistral-longdoc.toml alone (R0 natives + qonly, B0 sup1k_nu16 / s1_nu16), the same evals, items and
+# [speed]: the plan reports round 0 to the user before round 1, and running it first keeps one Mistral stats node on
+# /dev/shm at a time (docs/DATA.md "Mistral long-document round"). Result keys do not depend on the pipeline, so
+# mistral-longdoc.toml then finds every round-0 row as a hit. Comments on every setting: mistral-longdoc.toml.
+gpus = "auto"
+retries = 1
+retry_backoff_s = [60]
+allow_paid = false
+screen_n = 455
+evals = ["ruler_mistral", "mrcr"]
+think = ["off"]
+pass = "screen"
+
+[[jobs]]
+pair = "ministral-3b__mistral-128b"
+maps = ["sup1k_nu16", "s1_nu16"]
+controls = []
+arms = ["native:source", "native:receiver", "qonly:receiver", "map:*"]
+
+[[plots]]
+name = "ministral-3b_mistral-128b-longdoc-r0"
+pairs = ["ministral-3b__mistral-128b"]
+arms = ["natives", "generic", "qonly"]
+
+[speed]
+moments_device = "cpu"
+moments_checkpoint_docs = 1000
+tensor_parallel = 4
+prefill_chunk = 8192
