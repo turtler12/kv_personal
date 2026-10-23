@@ -698,6 +698,7 @@ def pipelined_bridged_prefix_cache(
     target_rope: Any,
     chunk_size: int,
     enabled: bool = False,
+    overlap: bool = True,
     max_in_flight: int = 2,
     fallback: bool = True,
     key_renorm: bool = False,
@@ -706,9 +707,11 @@ def pipelined_bridged_prefix_cache(
     """Prefill A in chunks while mapping completed chunks on B's GPU.
 
     This is deliberately opt-in.  With ``enabled=False`` it executes the existing
-    serial path.  Each source forward receives absolute ``cache_position`` values,
-    and each mapped chunk receives the same absolute positions for RoPE strip and
-    reapplication.  A bounded queue limits retained source chunks.
+    monolithic serial path.  With ``enabled=True, overlap=False`` it runs the same
+    chunked prefill and chunk mapping schedule serially, providing a matched control
+    for ``overlap=True``.  Each source forward receives absolute ``cache_position``
+    values, and each mapped chunk receives the same absolute positions for RoPE strip
+    and reapplication.  A bounded queue limits retained source chunks when overlapped.
     """
 
     if chunk_size <= 0:
@@ -758,43 +761,48 @@ def pipelined_bridged_prefix_cache(
         if errors:
             raise errors[0]
 
-    def consume() -> None:
+    def consume_item(item: Any) -> None:
         nonlocal assembled_layers
+        start, stop, source_chunk, source_embeddings, ready = item
+        with torch.cuda.device(target_device), torch.cuda.stream(target_stream):
+            target_stream.wait_event(ready)
+            map_start = torch.cuda.Event(enable_timing=True)
+            map_stop = torch.cuda.Event(enable_timing=True)
+            map_start.record(target_stream)
+            positions = torch.arange(start, stop, device=target_device)
+            mapped = bridge_cache(
+                prefill_model, decode_model, artifact, source_chunk,
+                bridge="mapped", source_rope=source_rope, target_rope=target_rope,
+                positions=positions, source_embeddings=source_embeddings,
+                non_blocking_transfer=True,
+            )
+            map_stop.record(target_stream)
+        map_events.append((map_start, map_stop))
+        assembly_start = torch.cuda.Event(enable_timing=True)
+        assembly_stop = torch.cuda.Event(enable_timing=True)
+        with torch.cuda.device(target_device), torch.cuda.stream(target_stream):
+            assembly_start.record(target_stream)
+            assembled_layers = _store_cache_chunk(
+                assembled_layers, mapped, start=start, stop=stop, total_length=length
+            )
+            assembly_stop.record(target_stream)
+        assembly_events.append((assembly_start, assembly_stop))
+
+    def consume() -> None:
         try:
             while True:
                 item = work.get()
                 if item is sentinel:
                     return
-                start, stop, source_chunk, source_embeddings, ready = item
-                with torch.cuda.device(target_device), torch.cuda.stream(target_stream):
-                    target_stream.wait_event(ready)
-                    map_start = torch.cuda.Event(enable_timing=True)
-                    map_stop = torch.cuda.Event(enable_timing=True)
-                    map_start.record(target_stream)
-                    positions = torch.arange(start, stop, device=target_device)
-                    mapped = bridge_cache(
-                        prefill_model, decode_model, artifact, source_chunk,
-                        bridge="mapped", source_rope=source_rope, target_rope=target_rope,
-                        positions=positions, source_embeddings=source_embeddings,
-                        non_blocking_transfer=True,
-                    )
-                    map_stop.record(target_stream)
-                map_events.append((map_start, map_stop))
-                assembly_start = torch.cuda.Event(enable_timing=True)
-                assembly_stop = torch.cuda.Event(enable_timing=True)
-                with torch.cuda.device(target_device), torch.cuda.stream(target_stream):
-                    assembly_start.record(target_stream)
-                    assembled_layers = _store_cache_chunk(
-                        assembled_layers, mapped, start=start, stop=stop, total_length=length
-                    )
-                    assembly_stop.record(target_stream)
-                assembly_events.append((assembly_start, assembly_stop))
+                consume_item(item)
         except BaseException as exc:
             errors.append(exc)
             stopped.set()
 
-    consumer = threading.Thread(target=consume, name="kvt-map-consumer", daemon=True)
-    consumer.start()
+    consumer = None
+    if overlap:
+        consumer = threading.Thread(target=consume, name="kvt-map-consumer", daemon=True)
+        consumer.start()
     cache: Any = StaticCache(config=prefill_model.config, max_cache_len=length)
     try:
         with torch.inference_mode(), torch.cuda.device(source_device):
@@ -819,9 +827,16 @@ def pipelined_bridged_prefix_cache(
                     source_embeddings = prefill_model.get_input_embeddings()(tokens[:, start:stop]).detach().clone()
                 end.record(source_stream)
                 source_events.append((begin, end))
-                put((start, stop, source_chunk, source_embeddings, end))
-        put(sentinel)
-        consumer.join()
+                item = (start, stop, source_chunk, source_embeddings, end)
+                if overlap:
+                    put(item)
+                else:
+                    consume_item(item)
+                    target_stream.synchronize()
+        if overlap:
+            put(sentinel)
+            assert consumer is not None
+            consumer.join()
         if errors:
             raise errors[0]
         target_stream.synchronize()
@@ -834,11 +849,12 @@ def pipelined_bridged_prefix_cache(
         assembled = tuple(assembled_layers)
     except BaseException:
         stopped.set()
-        try:
-            work.put_nowait(sentinel)
-        except queue.Full:
-            pass
-        consumer.join(timeout=1.0)
+        if consumer is not None:
+            try:
+                work.put_nowait(sentinel)
+            except queue.Full:
+                pass
+            consumer.join(timeout=1.0)
         raise
 
     return PipelinedCacheResult(
@@ -849,7 +865,7 @@ def pipelined_bridged_prefix_cache(
             "mapping_work": sum(a.elapsed_time(b) for a, b in map_events),
             "final_assembly": sum(a.elapsed_time(b) for a, b in assembly_events),
         },
-        used_pipeline=True,
+        used_pipeline=overlap,
     )
 
 
