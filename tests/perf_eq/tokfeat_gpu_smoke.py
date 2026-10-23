@@ -1,4 +1,4 @@
-"""GPU closeness smoke of the token-identity features (``ReldepthRidgeConfig.token_features``, ``kvt.maps.tokfeat``)
+"""GPU (or ``--device cpu``) closeness smoke of the token-identity features (``ReldepthRidgeConfig.token_features``, ``kvt.maps.tokfeat``)
 on the real pair Qwen3-1.7B -> Qwen3-8B, two docs, one GPU. Not a pytest file (run by hand on the pod)::
 
     source scripts/env.sh; PY=$UV_PROJECT_ENVIRONMENT/bin/python
@@ -61,8 +61,13 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--tokens", type=int, default=1024)
     ap.add_argument("--nu", type=int, default=8)
+    ap.add_argument("--device", default="cuda:0", help="cpu: the same checks without a GPU (CUDA_VISIBLE_DEVICES=)")
     args = ap.parse_args()
-    dev = "cuda:0"
+    dev = args.device
+
+    def sync() -> None:
+        if torch.device(dev).type == "cuda":
+            torch.cuda.synchronize()
     s_spec, t_spec = load_model("qwen3-1.7b"), load_model("qwen3-8b")
     speed = SpeedConfig(moments_device="cpu")
     src = registry.load(s_spec, Placement((dev,)), speed=speed)
@@ -196,11 +201,11 @@ def main() -> None:
         ts = []
         for _rep in range(3):
             for d in docs_ids:
-                torch.cuda.synchronize()
+                sync()
                 t0 = time.perf_counter()
                 with torch.inference_mode():
                     bridge.mapped_prefix(src, tgt, mp_, torch.tensor([d]), map_dtype=torch.bfloat16)
-                torch.cuda.synchronize()
+                sync()
                 ts.append(time.perf_counter() - t0)
         print(f"TIMING mapped prefix ({name}): median {sorted(ts)[len(ts) // 2] * 1e3:.1f} ms per {args.tokens}-token "
               f"doc")
