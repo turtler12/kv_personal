@@ -7,7 +7,8 @@ configs, and checked by ``kvt run --plan`` before anything runs.
     scorer_env(scorer)                              once per harness scorer
     answers(receiver answer set)  ─┐               maps with selfstudy data and stored continuations
     traces(<eval>, task_train|val) ┼→ fit(map) ──→ eval(map:<m>, e, screen) → eval(…, full)
-    stats(docs)  ──────────────────┘               moments-based stage 1 (shared by every nu variant)
+    stats(docs)  ──────────────────┘               moments-based stage 1 (shared by every nu variant; a map
+                                                    with stage1.token_features: its own node per kind)
     traces / native eval_rows ───→ control(c) ──→ eval(control:<c>, e, screen) → eval(…, full)
     native(model, e, screen) → native(model, e, full)          independent of every fit (shared across pairs)
     score(e, screen) after its eval (and scorer_env); score(full) after eval(full) and score(screen)
@@ -579,10 +580,7 @@ class _Builder:
         m, deps, loads = entry.method, [], (src.name, tgt.name)
         s1 = self.capabilities(m, src, tgt, where)
         if s1 is not None and s1.stats == "moments":
-            out = h16({"format": "kvt-plan-stats-v2", "source": src.identity(), "receiver": tgt.identity(),
-                       "docs": plain(m.stage1.docs), "target_cov": s1.target_cov, "globals": self.rules.part("docs")})
-            deps.append(self.add("stats", (pair.name, out[:8]), None, out=out, args={"pair": pair.name, "map": name},
-                                 res=_gpu_res(self.pair_gpus(pair, m, train=True, step="stats")), loads=loads))
+            deps.append(self.stats(pair, name, s1.target_cov))
             self.check_moments_device(pair, m, src, tgt, where)
         s2 = m.stage2
         if isinstance(s2, KLDistillConfig) and isinstance(s2.data, SelfStudyData) and s2.cont.source == "stored":
@@ -594,6 +592,26 @@ class _Builder:
                         res=_gpu_res(self.pair_gpus(pair, m, train=True, step="fit",
                                                     stats=s1 is not None and s1.stats == "moments")),
                         deps=deps, loads=loads)
+
+    def stats(self, pair: PairConfig, name: str, target_cov: bool) -> str:
+        """The stats node map ``name`` reads its stage-1 moments from: one node per moments CONTENT (the fit's
+        ``stats_key``, :func:`kvt.fit._fit_inputs`, is a function of the docs, the feature groups and target_cov), so
+        every map sharing those moments shares the node (nu variants, stage-2-only variants) and no two maps capture
+        the same moments concurrently. A map with ``stage1.token_features`` reads DIFFERENT moments (its groups gain the
+        token block, ``kvt.maps.tokfeat.with_tokens``): ``token_features`` joins the node's identity, so it gets its own
+        node shared by the maps with the same docs and kind, and never pulls in the plain moments of its docs (which it
+        does not read). Without the knob the identity is the one every existing plan has (no new field)."""
+        m, src, tgt = pair.maps[name].method, self.model(pair.source), self.model(pair.receiver)
+        fields: dict[str, object] = {"format": "kvt-plan-stats-v2", "source": src.identity(),
+                                     "receiver": tgt.identity(), "docs": plain(m.stage1.docs),
+                                     "target_cov": target_cov, "globals": self.rules.part("docs")}
+        tokens = str(getattr(m.stage1, "token_features", "none"))   # = kvt.fit.token_features (no heavy import here)
+        if tokens != "none":
+            fields["token_features"] = tokens
+        out = h16(fields)
+        return self.add("stats", (pair.name, out[:8]), None, out=out, args={"pair": pair.name, "map": name},
+                        res=_gpu_res(self.pair_gpus(pair, m, train=True, step="stats")),
+                        loads=(src.name, tgt.name))
 
     def check_moments_device(self, pair: PairConfig, method: MethodConfig, src: ModelSpec, tgt: ModelSpec,
                              where: str) -> None:

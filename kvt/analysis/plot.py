@@ -865,6 +865,7 @@ def plot(cfg: PlotConfig, pipeline: PipelineConfig, *, phase: Phase, out: Path,
 
 EVAL_COLORS = ("#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9", "#000000", "#882255", "#999933",
                "#44AA99", "#AA4499", "#117733")   # one per eval on the by-length figures
+MAP_MARKERS = ("o", "s", "^", "D", "v", "P")   # one per map of a pair on the by-length figures (first map: "o")
 
 
 def _bucket_pos(tokens: int) -> float:
@@ -878,8 +879,9 @@ def _bucket_pos(tokens: int) -> float:
 
 def render_by_length(table: Table, out: Path) -> list[Path]:
     """One figure per pair (module doc): score against context-piece length, one colour per eval (solid map, dashed
-    receiver native, dotted source native), with n per map point. ``out`` names the figure of a one-pair plot; with
-    several pairs each gets ``<out stem>-<pair>.png``. No file for a pair whose evals have no lengths."""
+    receiver native, dotted source native), with n per map point; several maps of a pair (side-by-side recipes) differ by
+    marker (:data:`MAP_MARKERS`, in bar order; one map: "o", as always). ``out`` names the figure of a one-pair plot;
+    with several pairs each gets ``<out stem>-<pair>.png``. No file for a pair whose evals have no lengths."""
     import matplotlib
 
     matplotlib.use("Agg")
@@ -892,15 +894,22 @@ def render_by_length(table: Table, out: Path) -> list[Path]:
     colour = {g.eval_id: EVAL_COLORS[k % len(EVAL_COLORS)] for k, g in enumerate(groups)}
     for pair, (source, receiver, window) in table.pairs.items():
         lines: list[tuple[str, str, str, Mapping[str, Stat], int | None]] = []   # eval, colour, style, points, trained
+        marks: list[str | None] = []                                               # per line: the map's marker
+        maps = list(dict.fromkeys(b.arm for g in groups for b in g.bars
+                                  if b.role == "map" and b.pair == pair and not b.hatch))
+        marker = {a: MAP_MARKERS[k % len(MAP_MARKERS)] for k, a in enumerate(maps)}
         for g in groups:
             name = f"{g.label} ({'on' if g.reasoning else 'off'})"
             for b in g.bars:
                 if b.role == "map" and b.pair == pair and not b.hatch:
                     lines.append((name, colour[g.eval_id], "-", b.by_length, b.trained))
+                    marks.append(marker[b.arm])
                 elif b.arm == f"native:{receiver}":
                     lines.append((name, colour[g.eval_id], "--", b.by_length, None))
+                    marks.append(None)
                 elif b.arm == f"native:{source}":
                     lines.append((name, colour[g.eval_id], ":", b.by_length, None))
+                    marks.append(None)
         if not any(pts for *_, pts, _ in lines):
             continue
         used = [BUCKETS.index(k) for *_, pts, _ in lines for k in pts]
@@ -908,11 +917,11 @@ def render_by_length(table: Table, out: Path) -> list[Path]:
         lo = min(used) - 0.5
         hi = max([*used, _bucket_pos(window), *(_bucket_pos(t) for t in trained)]) + 0.5
         fig, ax = plt.subplots(figsize=(11, 6.2))
-        for _, col, style, pts, _t in lines:
+        for (_, col, style, pts, _t), mk in zip(lines, marks, strict=True):
             xs = sorted((BUCKETS.index(k), st) for k, st in pts.items())
             if not xs:
                 continue
-            ax.plot([x for x, _ in xs], [st.mean for _, st in xs], style, color=col, marker="o" if style == "-" else None,
+            ax.plot([x for x, _ in xs], [st.mean for _, st in xs], style, color=col, marker=mk,
                     markersize=4, linewidth=2.0 if style == "-" else 1.2, alpha=1.0 if style == "-" else 0.8)
             if style == "-":
                 for x, st in xs:
@@ -940,9 +949,12 @@ def render_by_length(table: Table, out: Path) -> list[Path]:
         names = dict.fromkeys(n for n, *_ in lines)
         handles = [Line2D([0], [0], color=c, linewidth=2.0, label=n)
                    for n, c in dict.fromkeys((n, col) for n, col, *_ in lines)]
+        if len(maps) > 1:
+            handles += [Line2D([0], [0], color="#333333", linestyle="-", marker=marker[a], linewidth=1.6,
+                               label=f"map {a.removeprefix('map:').split('@')[0]} (n per point)") for a in maps]
+        styles = (("--", f"{receiver} native"), (":", f"{source} native"))
         handles += [Line2D([0], [0], color="#333333", linestyle=s_, linewidth=1.6, label=lab)
-                    for s_, lab in (("-", "map (n per point)"), ("--", f"{receiver} native"),
-                                    (":", f"{source} native"))]
+                    for s_, lab in ((("-", "map (n per point)"),) if len(maps) <= 1 else ()) + styles]
         ax.legend(handles=handles, fontsize=8, loc="center left", bbox_to_anchor=(1.01, 0.5), frameon=False)
         ax.set_title(f"{source} -> {receiver}: score vs prefill length, one line per eval "
                      f"({len(names)} evals; {table.phase})", fontsize=11)

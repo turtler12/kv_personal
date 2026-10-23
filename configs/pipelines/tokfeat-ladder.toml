@@ -1,0 +1,60 @@
+# Winner rollout, SIDE BY SIDE (user 2026-10-23: the winner is sup1k_tok = sup1k + stage1.token_features
+# "embed_t_tm1"; do not override the old recipe's results): every Qwen3-1.7B ladder receiver gets sup1k AND sup1k_tok
+# on screen8, one knob per pair (token_features none -> embed_t_tm1; same docs, nu, stage 2, seed). The old recipe stays
+# canonical in ladder-qwen1.7b.toml and final_plots/*.png; this pipeline writes only its own plot names.
+# * 4B / 8B: every node is a cache hit (datamix-8b.toml fitted sup1k_tok on both and ran ruler + mrcr + screen6;
+#   ladder-qwen1.7b(-longctx).toml ran sup1k and the natives on screen8). They are jobs here so the plots draw them.
+# * 14B: sup1k + natives are the ladder's (cache hits); new = the token stats node of the 14B pair (its own moments:
+#   feature groups + the 4096-wide token block; kvt.pipeline.dag _Builder.stats), the sup1k_tok fit (1 GPU) and its
+#   screen8 evals.
+# * 32B: not here (next session: see the tokstats report for moments size, TP and disk).
+# Plots go to runs/tokfeat-ladder/plots/; final_plots/tokfeat/ is copied from them by hand (never final_plots/*.png).
+gpus = "auto"
+retries = 3
+retry_backoff_s = [60, 300, 900]
+allow_paid = false
+screen_n = 100
+evals = ["screen8"]                  # screen6 + RULER + MRCR, reasoning off except zebralogic@on (as the ladder)
+think = ["off"]
+pass = "full"
+
+[speed]                              # speed only, never keyed
+moments_checkpoint_docs = 1000       # token moments are big fp64 sums: no mid-pass checkpoint copies (disk budget)
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-4b"
+maps = ["sup1k", "sup1k_tok"]
+controls = []
+arms = ["native:source", "map:*", "native:receiver"]
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-8b"
+maps = ["sup1k", "sup1k_tok"]
+controls = []
+arms = ["native:source", "map:*", "native:receiver"]
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-14b"
+maps = ["sup1k", "sup1k_tok"]
+controls = []
+arms = ["native:source", "map:*", "native:receiver"]
+
+[[plots]]                            # every native + both maps of the 3 pairs, per eval (one hue per receiver)
+name = "qwen3-ladder-tokfeat"
+pairs = ["qwen3-1.7b__qwen3-4b", "qwen3-1.7b__qwen3-8b", "qwen3-1.7b__qwen3-14b"]
+arms = ["natives", "generic"]
+
+[[plots]]
+name = "qwen1.7b-4b-sup1k-vs-tok"
+pairs = ["qwen3-1.7b__qwen3-4b"]
+arms = ["natives", "generic"]
+
+[[plots]]
+name = "qwen1.7b-8b-sup1k-vs-tok"
+pairs = ["qwen3-1.7b__qwen3-8b"]
+arms = ["natives", "generic"]
+
+[[plots]]
+name = "qwen1.7b-14b-sup1k-vs-tok"
+pairs = ["qwen3-1.7b__qwen3-14b"]
+arms = ["natives", "generic"]

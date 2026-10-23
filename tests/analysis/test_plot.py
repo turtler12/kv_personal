@@ -356,3 +356,34 @@ def test_window_beyond_and_by_length(tmp_path: Path) -> None:
     shared = short & set(vals["zebralogic@on"]["map"])
     assert all(x.have == len(shared) for x in z2.bars) and "prefill <= 4800" in t2.title
     assert all(x.stat is not None and x.stat.n == len(shared) for x in z2.bars)
+
+
+def test_by_length_tells_maps_of_a_pair_apart(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Side-by-side recipes (tokfeat ladder: sup1k vs sup1k_tok): two maps of one pair are solid lines of the eval's
+    colour with different markers (first map "o", as a one-map figure always had)."""
+    from dataclasses import replace
+
+    import matplotlib.axes
+
+    from kvt.analysis.plot import MAP_MARKERS, render_by_length
+
+    _tree(tmp_path)
+    pipe = _pipeline()
+    t = build_table(pipe.plots[0], pipe, phase="full", inputs=replace(_inputs(tmp_path), lengths_of=_lengths(4)))
+    seen: list[object] = []
+    real = matplotlib.axes.Axes.plot
+
+    def spy(self, *a, **k):  # noqa: ANN001, ANN002, ANN003, ANN202
+        if len(a) > 2 and a[2] == "-":
+            seen.append(k.get("marker"))
+        return real(self, *a, **k)
+
+    monkeypatch.setattr(matplotlib.axes.Axes, "plot", spy)
+    render_by_length(t, tmp_path / "one.png")
+    assert seen and set(seen) == {"o"}                                   # one map: unchanged
+    two = replace(t, groups=tuple(replace(g, bars=tuple(x for b in g.bars for x in (
+        (b, replace(b, arm=b.arm.replace("map:sup1k", "map:sup1k_tok"))) if b.role == "map" else (b,))))
+        for g in t.groups))
+    seen.clear()
+    (fig,) = render_by_length(two, tmp_path / "two.png")
+    assert fig.exists() and set(seen) == set(MAP_MARKERS[:2]) and seen.count("o") == seen.count("s")
