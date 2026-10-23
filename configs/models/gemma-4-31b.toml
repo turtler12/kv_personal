@@ -1,0 +1,44 @@
+# Gemma-4-31B-it (dense; the RECEIVER of gemma-4-e2b__gemma-4-31b): the TEXT model (gemma4_text) of a
+# Gemma4ForConditionalGeneration checkpoint (vision tower + embed_vision not loaded). 60 layers in blocks of
+# (S, S, S, S, S, F) x 10: 50 sliding-window layers (window 1024; 16 KV heads x 256, half-split RoPE theta 1e4, full
+# rotary) and 10 full-attention layers (num_global_key_value_heads 4 x global_head_dim 512, attention_k_eq_v: no v_proj,
+# value = v_norm(raw k_proj output), key = RoPE(k_norm(raw)); "proportional" RoPE theta 1e6, partial_rotary_factor
+# 0.25); q / k / v norms, attention scaling 1.0; 32 query heads; final_logit_softcapping 30; lm_head tied to the
+# embedding. Pinned config / template / tokenizer files: /tmp/gemma4ref (sha256 config.json e967dd38..8dd1, template
+# ae53464b..c6d4, tokenizer.json cc8d3a0c..fe0f = the E2B's, byte for byte).
+# Thinking: the pinned template's enable_thinking (default off) puts <|think|> in a system turn before the user turn;
+# kvt renders on / off explicitly from the requested flag (chat format "gemma4"; off = the empty
+# <|channel>thought\n<channel|> block this template prefills).
+label = "Gemma-4-31B"
+hf_id = "google/gemma-4-31B-it"
+revision = "842da3794eaa0b77d5f08bae87a17459d91ff475"
+adapter = "gemma4"
+adapter_options = {}
+tokenizer_id = "google/gemma-4-31B-it"
+tokenizer_revision = "842da3794eaa0b77d5f08bae87a17459d91ff475"
+chat = "gemma4"
+chat_options = {}
+thinking = "toggle"
+seq_prefix = ["<bos>"]        # the template opens every conversation with <bos> (bos_token_id 2); raw docs too
+weights = "bf16"
+fp8_bwd_dtype = "none"
+# cache slots (kvt.models.gemma4): k_sw / v_sw on the 50 sliding layers, k_g on the 10 full layers (its value is
+# DERIVED from the RoPE-free key: k_eq_v, no v_g slot), h = the residual stream (a source feature, never mapped)
+rope = { k_sw = "half", v_sw = "none", k_g = "half", h = "none" }
+# geometry = kvt.models.gemma4.geometry() (asserted at load): kv_layers = KV-owning layers, sliding_layers = KV-owning
+# sliding layers; kv_heads / head_dim = sliding layers, global_* = full layers
+geometry = { layers = 60, kv_layers = 60, sliding_layers = 50, kv_heads = 16, head_dim = 256, global_kv_heads = 4, global_head_dim = 512, sliding_window = 1024 }
+context_max = 262144          # pinned config max_position_embeddings (= the card's 256K)
+hf_cache = "shm"
+# Sampling = the Gemma 4 model card (README.md "Best Practices" / "1. Sampling Parameters", lines 362-368: "Use the
+# following standardized sampling configuration across all use cases": temperature 1.0, top_p 0.95, top_k 64; =
+# generation_config.json); one profile for both thinking modes, no min_p / presence penalty.
+sampling.think = { temperature = 1.0, top_p = 0.95, top_k = 64, min_p = 0.0, presence_penalty = 0.0 }
+sampling.nothink = { temperature = 1.0, top_p = 0.95, top_k = 64, min_p = 0.0, presence_penalty = 0.0 }
+weight_gb = 61.39             # bf16 text weights, pinned safetensors headers (model.language_model.*, 2026-10-22)
+# The 10 full layers have head_dim 512, which the flash SDPA kernel does not take: cap prefill pieces at 4096 tokens so
+# a fallback kernel never holds a 32 x 32k x 32k score tensor (speed / memory only; chunked prefill = same causal
+# attention, float noise)
+prefill_chunk = 4096
+skip_modules = ["vision_tower", "embed_vision"]
+weight_key_remap = { "model.language_model." = "model." }

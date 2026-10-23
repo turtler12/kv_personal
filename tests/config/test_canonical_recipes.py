@@ -16,12 +16,14 @@ PIPELINES = Path(__file__).resolve().parents[2] / "configs" / "pipelines"
 # source adapter -> canonical generic map. qwen3_5 / mla_dsa: the EXPLICIT non-token recipe until a GPU smoke of token
 # features there (then sup1k_s2_tok / sup1k_tok).
 CANONICAL = {"gqa": "sup1k_tok", "qwen3_5": "sup1k_s2", "mla_dsa": "sup1k"}
-PAIR_CANONICAL = {"ministral-3b__mistral-128b": "sup1k_nu16_tok"}     # user F1: its nu-16 twin (one knob: the features)
+PAIR_CANONICAL = {"ministral-3b__mistral-128b": "sup1k_nu16_tok",    # user F1: its nu-16 twin (one knob: the features)
+                  # gemma4_kv (no token features): per PAIR, nu 15 = every E2B own-KV layer (an E4B has 24: none yet)
+                  "gemma-4-e2b__gemma-4-31b": "sup1k_nu15_p128"}
 TOKEN_RECIPES = {"sup1k_tok", "sup1k_nu16_tok", "sup1k_s2_tok", "smoke_tok"}
 
 # The production pipelines (experiment pipelines stay unchanged as records; smoke checks code paths, not recipes).
 PRODUCTION = ("ladder-qwen1.7b", "ladder-qwen1.7b-longctx", "mistral", "mistral-longctx", "glm", "qwen8b-task",
-              "qwen3.5", "qwen3.5-2b-ladder", "qwen3.5-2b-ladder-q38", "qwen3.5-2b-q38", "example")
+              "qwen3.5", "qwen3.5-2b-ladder", "qwen3.5-2b-ladder-q38", "qwen3.5-2b-q38", "example", "gemma4")
 
 
 def _canonical(pair: str) -> str:
@@ -38,7 +40,7 @@ def test_generic_map_is_the_canonical_recipe(name: str) -> None:
     for job in pipe.jobs:
         want = _canonical(job.pair)
         assert job.maps[0] == want, f"{name}: {job.pair} runs generic map {job.maps[0]!r}, canonical is {want!r}"
-        assert f"map:{want}" in job.arms, (name, job.pair)
+        assert any(a.split("+")[0] == f"map:{want}" for a in job.arms), (name, job.pair)   # (+nativehead: same map)
 
 
 def test_canonical_recipes_differ_only_by_token_features() -> None:

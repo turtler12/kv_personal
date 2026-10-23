@@ -741,12 +741,13 @@ class _Builder:
                     res, loads = _gpu_res(lay), (dec.name,)
             else:
                 kind = "eval"
-                name = arm.label.split(":", 1)[1]
+                name = arm.entry
                 segs = [pair.name, arm.label, spec.id]
                 args = {"eval": spec.id, "pair": pair.name, "arm": arm.label, "items": "eval"}
                 if arm.kind == "mapped":
-                    out = self.result_out(spec, "eval", {"kind": "mapped", "map": self.fit_out(pair, pair.maps[name]),
-                                                         "map_dtype": spec.map_dtype}, tgt)
+                    keyed = {"kind": "mapped", "map": self.fit_out(pair, pair.maps[name]), "map_dtype": spec.map_dtype}
+                    out = self.result_out(spec, "eval", {**keyed, "native_head": True} if arm.native_head else keyed,
+                                          tgt)
                     args["tokens"], lay = self.eval_tokens(spec, arm, n, pair)
                     res, loads = _gpu_res(lay), (src.name, tgt.name)
                     deps = [fits[name]]

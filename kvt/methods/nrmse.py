@@ -173,7 +173,8 @@ def _run(maps: Mapping[str, SlotMap], ctx: Stage1Context, out: dict[str, Heldout
     resident = need <= 0.5 * free_bytes(dev)
     on_dev = {k: m.to(dev) for k, m in maps.items()} if resident else dict(maps)
     s_look, t_look = Lookup(src, 1 if nll else stride), Lookup(tgt, stride)   # the boundary NLL maps every token
-    chunk = capture_chunk([src, tgt], (1, max(len(docs.select[i].ids) for i in todo)), stride)
+    chunk = capture_chunk([src, tgt], (1, max(len(docs.select[i].ids) for i in todo)), stride,
+                          held=[nll, False])          # the source's pieces are kept for the NLL, the receiver's not
     t0 = time.time()
     for i in todo:
         ids = docs.select[i].ids

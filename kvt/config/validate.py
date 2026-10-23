@@ -49,6 +49,7 @@ import fnmatch
 import re
 from collections.abc import Callable, Iterable, Mapping
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from kvt.config.schema import (
     BackendId,
@@ -69,6 +70,9 @@ from kvt.config.schema import (
     SftControl,
     TraceData,
 )
+
+if TYPE_CHECKING:
+    from kvt.models.chat import ChatFormat
 
 
 def _raise(what: str, problems: list[str]) -> None:
@@ -215,13 +219,20 @@ def check_job(pair: PairConfig, job: JobConfig, *, models: Mapping[str, ModelSpe
     out += [f"unknown control {c!r}" for c in job.controls if c not in controls]
 
     # arms
+    from kvt.evals.base import MAP_VARIANTS
+
     for arm in job.arms:
         kind, _, what = arm.partition(":")
         if kind in ("native", "qonly"):
             if what not in ("source", "receiver") and what not in natives:
                 out.append(f"arm {arm!r}: an extra model needs a backend in the job's natives")
-        elif kind == "map" and not fnmatch.filter(maps, what):
-            out.append(f"arm {arm!r}: no map of the job matches")
+        elif kind == "map":
+            name, *variants = what.split("+")
+            bad = [v for v in variants if v not in MAP_VARIANTS]
+            if bad or len(set(variants)) != len(variants):
+                out.append(f"arm {arm!r}: map variants are +{'|+'.join(MAP_VARIANTS)}, each once")
+            elif not fnmatch.filter(maps, name):
+                out.append(f"arm {arm!r}: no map of the job matches")
         elif kind == "control" and not fnmatch.filter(controls, what):
             out.append(f"arm {arm!r}: no control of the job matches")
 
@@ -354,6 +365,39 @@ def pool_builds(root: Path | None = None) -> dict[str, str]:
     return out
 
 
+def pool_chat_formats(root: Path | None = None) -> dict[str, tuple[str, str]]:
+    """Pool pin -> how its chat docs are rendered: ``("none", "")`` for a rule without a ``chat`` family,
+    ``("model", <build model>)`` for a ``chat_render = "receiver"`` rule (the build model's own chat format), else
+    ``("format", <format>)`` = the format its units pin stores its chat units in (``configs/data_tokenizers.toml
+    [chat_units]``; ``""`` = not recorded)."""
+    from kvt.config.load import config_root, read_toml
+
+    d = (config_root() if root is None else Path(root)) / "pools"
+    stored = data_tokenizers(root).get("chat_units", {})
+    out: dict[str, tuple[str, str]] = {}
+    for p in sorted(d.glob("*.toml")):
+        rule = read_toml(p)
+        for pin, v in rule.get("builds", {}).items():   # type: ignore[union-attr]
+            model = v.get("model") if isinstance(v, Mapping) else v
+            units = v.get("units", rule.get("units")) if isinstance(v, Mapping) else rule.get("units")
+            if "chat" not in rule.get("families", ()):          # type: ignore[operator]
+                out[pin] = ("none", "")                         # no chat docs (longdoc-v1)
+            elif rule.get("chat_render") == "receiver":
+                out[pin] = ("model", str(model))
+            else:
+                out[pin] = ("format", str(stored.get(units, "")) if isinstance(stored, Mapping) else "")
+    return out
+
+
+def same_chat_units(a: ChatFormat, b: ChatFormat) -> bool:
+    """Chat formats ``a`` and ``b`` render a stage-1 chat unit (one exchange with a reasoning block,
+    ``kvt.models.chat.unit_text``) to the same text (Qwen3.5 and Qwen3.8 do; a Qwen3-markup unit and Gemma's do not)."""
+    from kvt.models.chat import Message, unit_text
+
+    probe = (Message("user", "Q"), Message("assistant", "A", reasoning="R"))
+    return unit_text(a, probe) == unit_text(b, probe)
+
+
 def data_tokenizers(root: Path | None = None) -> dict[str, object]:
     """``configs/data_tokenizers.toml``: ``taskdata`` = the model that counted the task data, ``benches.<bench>`` =
     data pin -> the model whose tokenizer generated that eval set."""
@@ -378,7 +422,7 @@ def check_data_tokenizers(pair: PairConfig, *, eval_ids: Iterable[str], models: 
 
     every = {**load_models(root=root), **models}
     rcv = every[pair.receiver]
-    builds, dt = pool_builds(root), data_tokenizers(root)
+    builds, dt, chats = pool_builds(root), data_tokenizers(root), pool_chat_formats(root)
     recorded = dt.get("fingerprints", {})
     out: list[str] = []
 
@@ -402,8 +446,23 @@ def check_data_tokenizers(pair: PairConfig, *, eval_ids: Iterable[str], models: 
     def pool(name: str, what: str) -> None:
         if name not in builds:
             out.append(f"{what}: pool pin {name!r} is built by no configs/pools/*.toml [builds] rule")
+            return
+        counted_by(builds[name], f"{what}: pool {name}")
+        from kvt.models.chat import chat_format, for_spec
+
+        how, who = chats[name]
+        if how == "none":
+            return
+        if how == "model" and who in every:
+            fmt, label = for_spec(every[who]), f"{who}'s chat format"
+        elif how == "format" and who:
+            fmt, label = chat_format(who, {}), f"the {who} chat format (its units pin's)"
         else:
-            counted_by(builds[name], f"{what}: pool {name}")
+            out.append(f"{what}: pool {name} records no chat format for its chat units")
+            return
+        if not same_chat_units(fmt, for_spec(rcv)):
+            out.append(f"{what}: pool {name} renders its chat docs in {label}, not the receiver {rcv.name}'s (decision "
+                       "6: chats in the receiver's own template; use its generic-mix-v2 build)")
 
     def prompt_set(name: str, what: str) -> None:
         ps = prompts.get(name)

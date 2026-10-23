@@ -11,8 +11,8 @@ across every pair, refit and nu sweep that uses them (``kvt.stats.capture`` does
 * **File:** safetensors (tensors ``<slot>.<layer>`` [rows, width]; data aligned to ``ALIGN``), written atomically by
   the slot-cache writer thread from host copies; a failed write logs and leaves no entry.
 * **Budget:** at most ``DISK_SHARE`` of (the hot disk's free bytes + the bytes the cache already holds); the least
-  recently used entries (mtime; a hit touches it) are evicted first, and an entry larger than the budget is not
-  written.
+  recently used entries (mtime; a hit touches it) are evicted first, and an entry larger than ``ENTRY_SHARE``
+  of the budget is not written.
 * **Reads:** rows [r0, r1) of every tensor, ``READ_THREADS`` parallel ``preadv`` calls into one (pinned) host buffer.
   A missing, unreadable or mismatched entry is a miss (the doc is prefilled again).
 """
@@ -42,6 +42,7 @@ log = logging.getLogger(__name__)
 
 SLOTS_FORMAT = "kvt-slots-v1"
 DISK_SHARE = 0.5          # share of (free hot disk + the cache's own bytes) the cache may fill
+ENTRY_SHARE = 0.25        # largest entry, as a share of that budget (bigger: the next doc would evict it unread)
 READ_THREADS = 8          # parallel preads per read (one thread reads a few GB/s; the pod's disk ~50 GB/s)
 ALIGN = 4096              # data offset of an entry (page-aligned reads)
 PIECE = 64 << 20          # bytes per pread call
@@ -194,9 +195,9 @@ class SlotCache:
                         entries.append((st.st_mtime, st.st_size, f))
         held = sum(size for _t, size, _f in entries)
         budget = DISK_SHARE * (shutil.disk_usage(top).free + held)
-        if nbytes > budget:
-            log.warning("slot cache: a %.1f GB entry exceeds the %.1f GB budget; not cached", nbytes / 1e9,
-                        budget / 1e9)
+        if nbytes > ENTRY_SHARE * budget:
+            log.warning("slot cache: a %.1f GB entry exceeds %.0f%% of the %.1f GB budget; not cached", nbytes / 1e9,
+                        100 * ENTRY_SHARE, budget / 1e9)
             return False
         for _t, size, f in sorted(entries):
             if held + nbytes <= budget:

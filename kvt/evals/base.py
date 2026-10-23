@@ -27,27 +27,46 @@ RESULTS_FORMAT = "kvt-results-v1"
 SCORES_FORMAT = "kvt-scores-v1"
 
 
+MAP_VARIANTS = ("nativehead",)
+"""Suffixes of a map arm (``map:<name or glob>+<variant>``): ``nativehead`` = the receiver's cache rows of its chat
+head come from its own prefill of the head ids, not from the map (``kvt.maps.bridge.HeadRows``; keyed only when set:
+``ArmId.native_head``)."""
+
+
 @dataclass(frozen=True)
 class ArmRef:
     """An arm as written in ``JobConfig.arms``: ``native:source|receiver|<model>``, ``qonly:<same>``,
-    ``map:<name or glob>``, ``control:<name or glob>``."""
+    ``map:<name or glob>[+<variant>...]`` (:data:`MAP_VARIANTS`), ``control:<name or glob>``. ``name`` is the entry
+    name or glob alone; ``variants`` the map arm's suffixes in written order."""
 
     kind: Literal["native", "qonly", "map", "control"]
     name: str
+    variants: tuple[str, ...] = ()
 
     @classmethod
     def parse(cls, s: str) -> ArmRef:
         kind, sep, name = s.partition(":")
         if not sep or not name or kind not in ("native", "qonly", "map", "control"):
             raise ValueError(f"bad arm {s!r} (native:|qonly:|map:|control:<name>)")
-        return cls(kind=kind, name=name)  # type: ignore[arg-type]
+        variants: tuple[str, ...] = ()
+        if kind == "map" and "+" in name:
+            name, *rest = name.split("+")
+            variants = tuple(rest)
+            bad = [v for v in variants if v not in MAP_VARIANTS]
+            if not name or bad or len(set(variants)) != len(variants):
+                raise ValueError(f"bad arm {s!r}: map variants are +{'|+'.join(MAP_VARIANTS)}, each once")
+        return cls(kind=kind, name=name, variants=variants)  # type: ignore[arg-type]
 
     def matches(self, name: str) -> bool:
         """Glob match for ``map:task_*`` / ``control:*``."""
         return fnmatch.fnmatchcase(name, self.name)
 
+    def label(self, name: str) -> str:
+        """The resolved arm label of entry ``name`` under this ref: ``<kind>:<name>`` + its variants."""
+        return f"{self.kind}:{name}" + "".join(f"+{v}" for v in self.variants)
+
     def __str__(self) -> str:
-        return f"{self.kind}:{self.name}"
+        return self.label(self.name)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -56,7 +75,8 @@ class ArmId:
     identity); mapped = (map digest, source and receiver identity, map_dtype); control = (model identity, checkpoint
     digest). ``label`` (the config arm string) and ``pair`` are for display / paths only. ``map_run_key`` (mapped) /
     ``control_key`` (control) LOCATE the artifact (``maps/<pair>/<map_run_key>/``, ``controls/<pair>/<control_key>/``)
-    and are never keyed: the digest is."""
+    and are never keyed: the digest is. ``native_head`` (mapped, ``map:<name>+nativehead``): the receiver's chat-head
+    rows are its own (``kvt.maps.bridge.HeadRows``); keyed only when set, so a plain mapped arm's key is unchanged."""
 
     kind: ArmKind
     label: str
@@ -69,6 +89,7 @@ class ArmId:
     map_run_key: str | None = None     # mapped: directory key of the map (path only, not keyed)
     ckpt_digest: str | None = None
     control_key: str | None = None     # control: directory key of the checkpoint (path only, not keyed)
+    native_head: bool = False          # mapped: the receiver's own chat-head rows (keyed only when set)
 
     def __post_init__(self) -> None:
         mapped = (self.source, self.map_digest, self.map_dtype, self.map_run_key)
@@ -79,8 +100,14 @@ class ArmId:
             ok = mapped == (None,) * 4 and self.pair is not None and None not in control
         else:
             ok = mapped == (None,) * 4 and control == (None, None)
+        ok = ok and (not self.native_head or self.kind == "mapped")
         if not ok or (self.kind in ("mapped", "control") and self.backend.kind != "hf"):
             raise ValueError(f"inconsistent ArmId {self}")
+
+    @property
+    def entry(self) -> str:
+        """The map / control entry name of a mapped / control arm (its label without kind and variants)."""
+        return ArmRef.parse(self.label).name
 
     def path_segment(self) -> str:
         """``native/<model>`` (native and qonly), ``mapped/<pair>``, ``control/<pair>``."""

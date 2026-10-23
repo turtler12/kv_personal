@@ -1,0 +1,19 @@
+# Gemma-4-E4B -> Gemma-4-31B (2026-10-23 map iteration; everything else as the E2B pair). The E4B shares the E2B's
+# tokenizer (byte-identical tokenizer.json) and the receiver is the same 31B, so the pair uses the E2B pair's data pins.
+# Stage-1 features = the E4B's own K / V on its 24 KV-owning layers (adapter "gemma4_kv"; nu counts those layers). No
+# canonical recipe and no pipeline yet: the iteration's E4B recipes (sup1k_nu8_p32 / nu12_p32 / nu24_p128) are not
+# part of the merge (docs/RUN_TRACKER.md keeps their results); pick one explicitly before running this pair.
+source = "gemma-4-e4b"
+receiver = "gemma-4-31b"
+
+[data]
+pool = "generic-mix-v2-gemma4"
+prompts = "generic-selfstudy-v2-gemma4"
+
+[backends]
+answers = "openrouter:gemma4-31b-crusoe-bf16"   # the 31B's answers (the same set as the E2B pair's: same receiver)
+natives = { "gemma-4-e4b" = "hf", "gemma-4-31b" = "hf" }
+
+[speed]
+moments_device = "cpu"   # the GPU-validated staged host path of fast-moments (bitwise = the old sums, ~12x)
+tensor_parallel = 2      # the E4B stage 2 OOM'd twice at ~1 GB headroom on one H200 (31B + E4B + map + optimizer)

@@ -1,0 +1,28 @@
+# Gemma-4-E2B -> Gemma-4-31B (user 2026-10-22; docs/GEMMA4.md, docs/RUN_TRACKER.md Gemma section = the pre-canonical
+# iteration on the legacy pins). Canonical recipe sup1k_nu15_p128 (configs/recipes.toml: nu 15 = every E2B own-KV
+# layer, early-stop patience 128; non-token: token features are not implemented for gemma4_kv sources) on the pair's
+# v2 pins ([data] of configs/pairs/gemma-4-e2b__gemma-4-31b.toml), screen8 at n = 100 (fair-evals; thinking off except
+# zebralogic@on), the map arm with the receiver's native chat head (+nativehead; D27 for the head only: the question is
+# native in every split = "ctx" eval already).
+# allow_paid: the stage-2 answer set is generated on OpenRouter (Crusoe bf16; 1,380 prompts of <= 8,192 tokens + <=
+# 1,024 answer tokens, about $1-2 at the listed prices); the user's OK to pay is PENDING: until it is given run only
+# unpaid nodes (`kvt run <this file> --only native`), or set the pair's answers backend to "hf" to generate locally.
+gpus = "auto"                        # every visible GPU (step GPUs derive from their memory; --plan lists the layouts)
+retries = 3
+retry_backoff_s = [60, 300, 900]     # 3 retries, backoff 1, 5, 15 min
+allow_paid = true                    # the OpenRouter answer set (see above: pending the user's OK)
+screen_n = 100
+evals = ["screen8"]                  # screen6 (arc, quality, longbench2, deveval, math500 off; zebralogic on) + ruler, mrcr
+think = ["off"]                      # thinking mode of every unpinned dataset (screen8 pins zebralogic@on)
+pass = "screen"                      # first screen_n items only
+
+[[jobs]]
+pair = "gemma-4-e2b__gemma-4-31b"
+maps = ["sup1k_nu15_p128"]
+controls = []
+arms = ["native:source", "map:sup1k_nu15_p128+nativehead", "native:receiver", "qonly:receiver"]
+
+[[plots]]
+name = "gemma-4-e2b_gemma-4-31b"
+pairs = ["gemma-4-e2b__gemma-4-31b"]
+arms = ["natives", "generic", "qonly"]

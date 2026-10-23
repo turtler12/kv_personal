@@ -30,6 +30,8 @@ taskdata = "qwen3-1.7b"
 "qwen3.5-9b" = "0ca095440a3ae55e"
 "qwen3.5-27b" = "0ca095440a3ae55e"
 "qwen3.8-27b" = "0ca095440a3ae55e"
+# Gemma-4-31B (the Gemma pairs' receiver; computed on the pod from the pinned revision, the gemma4 pins' manifests)
+"gemma-4-31b" = "cb7cebd439ad854e"
 
 # The chat format each units pin stores its chat units in (lily-merge 2026-10-23, decision 6): the old builder
 # rendered every AM exchange (prompt, <think> reasoning, answer) in the Qwen3 template. kvt.data.chatunits reads them
@@ -37,6 +39,7 @@ taskdata = "qwen3-1.7b"
 [chat_units]
 "generic-mix-units-v1" = "qwen3"
 "generic-selfstudy-chat-units-v1" = "qwen3"
+"generic-selfstudy-units-v1" = "qwen3"          # its chat family = AM user prompts after the Qwen3 user head
 
 # Evals whose item set was generated in one tokenizer: bench -> {data pin -> model}.
 [benches.ruler_gen]

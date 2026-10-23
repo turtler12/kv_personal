@@ -1,0 +1,24 @@
+# Gemma-4-E2B -> Gemma-4-31B (sliding-window / full-attention hybrid, kvt.models.gemma4; user 2026-10-22). One tokenizer
+# (tokenizer.json byte-identical across the two pins). A pair holds only what depends on its models; the recipe
+# (sup1k_nu15_p128), evals and arms are the pipeline's (configs/pipelines/gemma4.toml).
+# Stage-1 features = the source's own K / V only (user 2026-10-22; the e2b toml's adapter "gemma4_kv"): k_src + v_src
+# on E2B's 15 KV-owning layers, so stage-1 nu counts those layers (docs/GEMMA4.md).
+source = "gemma-4-e2b"
+receiver = "gemma-4-31b"
+
+# The pair's own data pins (docs/MIGRATION.md pin table): pool = the gemma-4-31b build of the generic-mix-v2 rule (chat
+# units rendered in the 31B's own template, configs/pools/generic-mix-v2.toml [builds]); prompts = generic-selfstudy-v1's
+# rule counted in the 31B's tokenizer and chat head, the pool's documents excluded by identity. The pre-canonical maps
+# (docs/RUN_TRACKER.md, Gemma) ran on generic-mix-v1-gemma4 + generic-selfstudy-v1 (legacy keys).
+[data]
+pool = "generic-mix-v2-gemma4"
+prompts = "generic-selfstudy-v2-gemma4"
+
+[backends]
+# Stage-2 answers (the 31B's own answers to generic-selfstudy-v2-gemma4, cap 1024): OpenRouter, pinned to Crusoe's bf16
+# endpoint (configs/openrouter.toml); PAID, pending the user's OK. Natives: local HF bf16.
+answers = "openrouter:gemma4-31b-crusoe-bf16"
+natives = { "gemma-4-e2b" = "hf", "gemma-4-31b" = "hf" }
+
+[speed]
+moments_device = "cpu"   # the GPU-validated staged host path of fast-moments (bitwise = the old sums, ~12x)

@@ -32,6 +32,9 @@ from pathlib import Path
 import pytest
 
 from kvt.data import tasks_gen as TG
+from kvt.models.chat import FORMATS
+
+QWEN3 = FORMATS["qwen3"]   # the toy units below are stored in the Qwen3 format (as generic-selfstudy-chat-units-v1)
 
 
 class ToyTok:
@@ -160,7 +163,7 @@ def dialogue_ctx(seed: int) -> str:
 def chat_ctx(seed: int, n: int = 5) -> tuple[str, list[str]]:
     rng = random.Random(seed)
     cats = [rng.choice(("math", "math", "code", "science")) for _ in range(n)]
-    plain = [TG.plain_conversation(chat_conv(seed * 100 + i, c)) for i, c in enumerate(cats)]
+    plain = [TG.plain_conversation(chat_conv(seed * 100 + i, c), QWEN3) for i, c in enumerate(cats)]
     assert all(p is not None for p in plain)
     return TG.CHAT_SEP.join(plain), cats  # type: ignore[arg-type]
 
@@ -299,14 +302,14 @@ def test_chat_units_have_no_role_labels() -> None:
 
 def test_plain_conversation() -> None:
     conv = "<|im_start|>user\nWhat is 2 + 2?<|im_end|>\n<|im_start|>assistant\n<think>\nadd them\n</think>\n\n4<|im_end|>"
-    assert TG.plain_conversation(conv) == "User: What is 2 + 2?\n\nAssistant: 4"
+    assert TG.plain_conversation(conv, QWEN3) == "User: What is 2 + 2?\n\nAssistant: 4"
     assert TG.messages("User: a\nb\n\nc\n\nAssistant: d") == [("user", "a\nb\n\nc", 6), ("assistant", "d", 25)]
     bad = [conv.replace("2 + 2?", "2 + 2?\nAssistant: 5"),                      # a label line: ambiguous parse
            conv.replace("2 + 2?", "<|endoftext|>"), conv.replace("2 + 2?", "[INST] hi [/INST]"),
            conv.replace("\n4", "\n<think>4"), conv.replace("</think>", ""),     # think left / unclosed
            conv.replace("<|im_start|>user", "<|im_start|>system"), conv.replace("What is 2 + 2?", " "),
            conv + "\ntrailing"]
-    assert all(TG.plain_conversation(b) is None for b in bad)
+    assert all(TG.plain_conversation(b, QWEN3) is None for b in bad)
 
 
 def test_special_token_guard() -> None:

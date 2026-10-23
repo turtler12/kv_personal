@@ -43,6 +43,25 @@ reasoning_returned = "full"
 rpm = 600
 workers = 24
 
+# Gemma-4-31B answers (pair gemma-4-e2b__gemma-4-31b; user 2026-10-22, paid calls pending the user's OK). Provider =
+# Crusoe, one of the two bf16 (unquantised) endpoints of google/gemma-4-31b-it in the /endpoints listing of 2026-10-22
+# (Crusoe crusoe/bf16: 262144 context, max_completion 262141, uptime 100%; Novita novita/bf16 uptime 93%; the others
+# fp4 / fp8 / unknown); it takes top_k / min_p / presence_penalty / seed. Not new-account limited as far as known ->
+# unthrottled. Gemma 4 toggles thinking (enable_thinking): both modes; the reasoning text comes back. effort "high" =
+# the GLM pins' value, sent only to switch reasoning on (Gemma has no effort levels); confirm the served mode with an
+# /endpoints probe and the first rows (a wrong-mode row is ServedDrift).
+["gemma4-31b-crusoe-bf16"]
+model = "gemma-4-31b"
+slug = "google/gemma-4-31b-it"
+provider = "crusoe"
+quantization = "bf16"
+reasoning = {}
+effort = "high"
+thinking_modes = ["on", "off"]
+reasoning_returned = "full"
+rpm = 600
+workers = 24
+
 # QMSum key-fact judge (old tools/qmsum_score.py JUDGE_MODEL = "google/gemini-2.5-flash", REASONING =
 # {"max_tokens": 1024, "exclude": true}: it reasons, the reasoning is not returned; temperature 0 and max_tokens 4096 are
 # scorer constants; its 6-attempt retry rule is the scorer's, so no re-ask of empty replies here). The old judge never

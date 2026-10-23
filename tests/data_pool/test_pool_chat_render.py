@@ -89,7 +89,7 @@ def test_rules() -> None:
         == {k: getattr(V2, k) for k in ("units", "families", "sources", "docs_per_family", "doc_tokens", "joiner",
                                         "max_chars", "selection")}   # one knob: chat_render
     assert dict(V2.builds) == {"generic-mix-v2-mistral-128b": "mistral-128b", "generic-mix-v2-glm5.3": "glm5.3",
-                               "generic-mix-v2-qwen3.5": "qwen3.5-4b"}
+                               "generic-mix-v2-qwen3.5": "qwen3.5-4b", "generic-mix-v2-gemma4": "gemma-4-31b"}
     assert all(V2.units_for(p) == V2.units for p in V2.builds)
 
 

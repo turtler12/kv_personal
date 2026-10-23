@@ -420,6 +420,17 @@ class ModelAdapter(ABC):
         activations (the capture then chunks by ``prefill_chunk`` only)."""
         return self.dtype.itemsize * sum(s.width * len(s.layers) for s in self.cache.slots), 0
 
+    def slot_rows(self, slot: str, total: int) -> int:
+        """How many of the LAST positions of slot ``slot`` ``from_slots`` reads when the cache holds ``total``
+        positions (a sliding-window layer keeps only its tail): what a map must compute (``kvt.maps.bridge.
+        mapped_cache``). Default: every position."""
+        return int(total)
+
+    def cache_bytes(self, tokens: int) -> int:
+        """Bytes of the native cache after a ``tokens``-token no-grad prefill: sizing only (``capture_chunk``, the nu
+        sweep's map room). Default: ``capture_bytes()[0]`` per token (a cache that holds every position)."""
+        return self.capture_bytes()[0] * int(tokens)
+
     def mappable_prefix(self, length: int) -> int:
         """The longest prefix length <= ``length`` the cache can be split at (a block cache rounds down to a block
         boundary). Default: every length."""
@@ -657,6 +668,26 @@ def sdpa_no_cudnn() -> Iterator[None]:
         yield
     finally:
         _NO_CUDNN.reset(tok)
+
+
+def sdpa_checkpoint_context() -> tuple[AbstractContextManager[None], AbstractContextManager[None]]:
+    """``torch.utils.checkpoint`` ``context_fn``: (forward, recompute) contexts of a checkpointed module. Its recompute
+    runs in backward, outside the forward's :func:`sdpa_first`; it re-enters the same priority (with the forward's
+    :func:`sdpa_no_cudnn` state) so both passes pick the same kernel. Another kernel saves tensors of another shape:
+    CheckpointError on Gemma-4's masked sliding attention, cuDNN forward vs mem-efficient recompute, every stage 2 on
+    the 4x H200 (2026-10-23)."""
+    no_cudnn = _NO_CUDNN.get()
+
+    @contextlib.contextmanager
+    def again() -> Iterator[None]:
+        tok = _NO_CUDNN.set(no_cudnn)
+        try:
+            with sdpa_first():
+                yield
+        finally:
+            _NO_CUDNN.reset(tok)
+
+    return contextlib.nullcontext(), again()
 
 
 SDPA_TOL = 2e-2

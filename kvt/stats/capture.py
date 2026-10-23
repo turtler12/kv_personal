@@ -109,19 +109,27 @@ def available_bytes(device: torch.device) -> int:
     return free_bytes(device) + torch.cuda.memory_reserved(device) - torch.cuda.memory_allocated(device)
 
 
-def capture_chunk(adapters: Sequence[ModelAdapter], shape: tuple[int, int], stride: int) -> int:
+def capture_chunk(adapters: Sequence[ModelAdapter], shape: tuple[int, int], stride: int,
+                  held: Sequence[bool] | None = None) -> int:
     """Query tokens per forward when ``adapters`` prefill [B, T] = ``shape`` side by side (the held-out pass runs
-    source and receiver in lockstep): T (one forward) when every KV cache, its slots at ``stride`` and the largest
-    forward's activations (``ModelAdapter.capture_bytes``) fit in ``CAPTURE_SHARE`` of the free memory of the
-    devices they use, else as many tokens as fit there, a multiple of ``stride``; never above a ``prefill_chunk``.
+    source and receiver in lockstep): T (one forward) when every KV cache (``ModelAdapter.cache_bytes``), its slots at
+    ``stride`` and the largest forward's activations (``ModelAdapter.capture_bytes``) fit in ``CAPTURE_SHARE`` of the
+    free memory of the devices they use, else as many tokens as fit there, a multiple of ``stride``; never above a
+    ``prefill_chunk``. ``held[i]`` False = adapter i's slots are consumed piece by piece (the held-out pass's receiver):
+    only one chunk of them is resident, so they cost per chunk token, not per doc token (default: every adapter's
+    slots held for the whole doc, as ``doc_slots`` joins them). A per-doc count for a 32k Gemma-31B receiver at stride
+    1 (~49 GB) left no room on a 141 GB H200 and fell to 1-token forwards (2026-10-23).
     Sizing only: a chunked prefill is the same causal attention on the growing cache (float noise). With a
     head-sharded adapter: the minimum over ranks (collective)."""
     b, tokens = shape
+    held = [True] * len(adapters) if held is None else list(held)
     costs = [a.capture_bytes() for a in adapters]
-    keep = sum(b * kv * (tokens + -(-tokens // stride)) for kv, _ in costs)
-    act = max(act for _, act in costs)
+    keep = sum(b * (a.cache_bytes(tokens) + (kv * -(-tokens // stride) if whole else 0))
+               for a, (kv, _), whole in zip(adapters, costs, held, strict=True))
+    per = max(act for _, act in costs) + sum(-(-kv // stride) for (kv, _), whole in zip(costs, held, strict=True)
+                                             if not whole)
     devices = {torch.device(d) for a in adapters for d in a.layer_devices}
-    chunk = tokens if act == 0 else int((CAPTURE_SHARE * min(map(available_bytes, devices)) - keep) // (b * act))
+    chunk = tokens if per == 0 else int((CAPTURE_SHARE * min(map(available_bytes, devices)) - keep) // (b * per))
     chunk = min([tokens, chunk, *(a.prefill_chunk for a in adapters if a.prefill_chunk)])
     if any(plan_of(a) is not None for a in adapters):
         chunk = tp.agree_min(chunk)

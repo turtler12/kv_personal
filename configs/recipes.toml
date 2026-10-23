@@ -235,6 +235,14 @@ override = { "stage1.token_features" = "embed_t_tm1", "stage2.loss.terms.attn_ma
 preset = "kvlingo"
 evals = "selection"
 override = { "stage1.token_features" = "embed_t_tm1", "stage2.adapter" = { kind = "mlp", hidden = 16, activation = "gelu_erf", init_std = 0.02, train_means = false } }
+[maps.sup1k_nu15]               # Gemma-4 E2B -> 31B: every E2B own-KV layer (15) per target (its nu sweep's best)
+preset = "kvlingo"
+evals = "selection"
+override = { "stage1.nu" = 15 }
+[maps.sup1k_nu15_p128]          # CANONICAL for gemma-4-e2b -> gemma-4-31b (pre-D27 evidence): vs sup1k_nu15
+preset = "kvlingo"              # stage2.stop.patience 4 -> 128 checks (= the 640-step cap; keep the best): Gemma
+evals = "selection"             # stopped at step 80 = half an epoch (planning panel 10-23)
+override = { "stage1.nu" = 15, "stage2.stop.patience" = 128 }
 
 # Qwen3.5 hybrid pair (qwen3.5-0.8b__qwen3.5-4b, branch qwen35-mapper): stage-1 nu counts BLOCKS of (L, L, L, F)
 # (kvt/methods/reldepth_ridge.py reldepth_bands), so nu 2 here is not the Qwen3 ladder's nu 2.
@@ -319,6 +327,11 @@ tasks = ["quality", "contractnli", "bamboo", "longhealth", "deveval", "qmsum", "
 evals = "own_task"
 # The plotted MATH-500 / BCB task maps are the 1015 trace-tokens-1024 refits (rc-cdb7968ee8e1 / rc-3301dd41ada8): one
 # knob vs the 4096 recipes (+ the coupled continuation), on the same 4096-budget traces (DECISIONS #41).
+[maps."task_{task}_nu15"]         # Gemma-4 E2B -> 31B: the task map at nu 15 (every E2B own-KV layer; its generic best)
+preset = "kvlingo-task"
+tasks = ["deveval"]
+evals = "own_task"
+override = { "stage1.nu" = 15, "stage1.docs.name" = "deveval" }   # the pair forces the generic pool name
 [maps."task_{task}_t1024"]
 preset = "kvlingo-task"
 tasks = ["math500", "bcb"]

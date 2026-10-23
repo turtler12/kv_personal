@@ -52,7 +52,7 @@ import math
 import re
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 from kvt import paths
 from kvt.config.schema import GlobalsConfig, MethodConfig, ModelSpec, SelfStudyData
@@ -159,12 +159,20 @@ class Layout:
                 f"{self.first_share:g} ({self.note})")
 
 
-def kv_bytes_per_token(spec: ModelSpec) -> int:
+def kv_bytes_per_token(spec: ModelSpec, tokens: int | None = None) -> int:
     """bf16 cache bytes per token over every layer, from ``spec.geometry``: GQA keys + values (on the
-    ``attention_layers`` of a hybrid such as Qwen3.5, whose DeltaNet state is fixed per sequence), or MLA latent + rope
-    key (+ the indexer keys on its layers)."""
+    ``attention_layers`` of a hybrid such as Qwen3.5, whose DeltaNet state is fixed per sequence; Gemma-4: per layer
+    type), or MLA latent + rope key (+ the indexer keys on its layers). ``tokens`` given: sliding-window layers count
+    only ``window / tokens`` of a position each (a ``tokens``-long sequence holds at most ``window`` of their
+    positions: stage 2's mapped prefix and eval decoders keep only that tail; capture keeps every position)."""
     g = spec.geometry
-    if "kv_heads" in g:
+    if "global_kv_heads" in g:     # Gemma-4: the KV-owning sliding layers + full layers
+        full = g["kv_layers"] - g["sliding_layers"]
+        share = min(1.0, g["sliding_window"] / tokens) if tokens else 1.0
+        per = 2 * (g["sliding_layers"] * g["kv_heads"] * g["head_dim"] * share
+                   + full * g["global_kv_heads"] * g["global_head_dim"])
+        return int(2 * per)
+    elif "kv_heads" in g:
         per = g.get("attention_layers", g["layers"]) * 2 * g["kv_heads"] * g["head_dim"]
     else:
         per = g["layers"] * (g["latent"] + g["rope_k"]) + g.get("index_layers", 0) * g.get("index", 0)
@@ -198,15 +206,18 @@ Work = bool | Literal["capture"]
 (evals, answers; the fit's held-out pass), ``"capture"`` = the stage-1 capture (stats)."""
 
 
-def work_bytes(tokens: int, s: float, t: float, train: Work) -> float:
-    """The working set of a step at ``tokens`` (``s`` / ``t`` = source / receiver KV bytes per token on one rank):
-    training ``tokens * (s + max(s, 3 t))`` (the stage-2 prefix peak, ``kvt.train.batching.Footprint``); inference
-    ``tokens * (s + 2 t)`` (both caches + one transient copy of the receiver's); capture ``tokens * (s + t)`` (the
-    source and the receiver prefill one after the other on a growing cache, ``kvt.stats.capture``: one doc's caches,
-    whose strided slots are a 1/stride share; the fp64 moment sums are NOT counted: under ``moments_device = "cpu"``
-    they live on the host)."""
+def work_bytes(tokens: int, s: float, t: float, train: Work, s_all: float | None = None,
+               t_all: float | None = None) -> float:
+    """The working set of a step at ``tokens`` (``s`` / ``t`` = source / receiver KV bytes per token on one rank, as a
+    ``tokens``-long sequence keeps them: sliding-window layers count their window share, :func:`kv_bytes_per_token`;
+    ``s_all`` / ``t_all`` = every position kept, default ``s`` / ``t``): training ``tokens * (s + max(s, 3 t))`` (the
+    stage-2 prefix peak, ``kvt.train.batching.Footprint``); inference ``tokens * (s + 2 t)`` (both caches + one
+    transient copy of the receiver's); capture ``tokens * (s_all + t_all)`` (the source and the receiver prefill one
+    after the other on a growing cache that keeps every position, ``kvt.stats.capture``: one doc's caches, whose
+    strided slots are a 1/stride share; the fp64 moment sums are NOT counted: under ``moments_device = "cpu"`` they
+    live on the host)."""
     if train == "capture":
-        return tokens * (s + t)
+        return tokens * ((s if s_all is None else s_all) + (t if t_all is None else t_all))
     return tokens * (s + (max(s, 3 * t) if train else 2 * t))
 
 
@@ -271,9 +282,10 @@ def pair_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, token
         return Layout(1, (0,) if source else (), (0,), 1.0, "CPU run")
     ws = source.weight_gb * GB if source else 0.0
     wr = receiver.weight_gb * GB
-    s = kv_bytes_per_token(source) if source else 0
-    t = kv_bytes_per_token(receiver)
-    work = work_bytes(tokens, s, t, train)
+    s = kv_bytes_per_token(source, tokens) if source else 0
+    t = kv_bytes_per_token(receiver, tokens)
+    s_all = kv_bytes_per_token(source) if source else 0
+    work = work_bytes(tokens, s, t, train, s_all, kv_bytes_per_token(receiver))
     cap = (1 - RESERVE) * gpus.mem
     total = ws + wr + work
     who = f"{source.name} -> {receiver.name}" if source else receiver.name
@@ -414,6 +426,8 @@ def tp_dims(hf_config: PretrainedConfig, weights: str = "bf16") -> TpDims:
         return TpDims(n_q=n_q, replicated_bytes=table + layers * whole * per + router,
                       attention_bytes=layers * sharded * per, heads=(("MLA", n_q, n_q),), widths=widths,
                       experts=experts, kv_heads=None, expert_only=mt in EXPERT_ONLY_TYPES)
+    if mt == "gemma4_text":                   # per-layer head geometry (the global attributes are refused)
+        return _gemma4_dims(text, val, table, widths, per)
     n_kv = val("num_key_value_heads", n_q)
     hd = val("head_dim") or (hidden // max(n_q, 1))
     heads: tuple[tuple[str, int, int], ...] = (("attention", n_q, n_kv),)
@@ -427,7 +441,38 @@ def tp_dims(hf_config: PretrainedConfig, weights: str = "bf16") -> TpDims:
                   experts=experts, kv_heads=n_kv, expert_only=mt in EXPERT_ONLY_TYPES)
 
 
-_work = work_bytes   # (the tensor-parallel rule's name for it; "capture" counts as training for the expert-only check)
+def _gemma4_dims(text: Any, val: Callable[..., int], table: float, widths: tuple[tuple[str, int], ...],
+                 per: float) -> TpDims:
+    """Gemma-4 (``gemma4_text``, ``kvt.models.gemma4.shard_gemma4_model``): the query heads split once, the KV heads
+    per layer type (each type's ``per_layer_config[i]`` KV heads x head dim, as the attention modules are built; no
+    v_proj on full layers under ``attention_k_eq_v``), each evenly or replicated (31B: 16
+    sliding / 4 full KV heads, so TP 8 replicates the full layers' heads). The MLP width splits (double-wide on an
+    E2B's KV-shared layers: twice the same width). Replicated: the embedding (tied head) and the per-layer-input
+    embedding / projection (E2B). ``kv_heads`` = the smaller KV head count (the full layers' cache, the one that grows
+    with the context, splits by it: a conservative ``kv_share``)."""
+    hidden, layers, n_q = val("hidden_size"), val("num_hidden_layers"), val("num_attention_heads")
+    kinds = list(text.layer_types)
+    geo: dict[str, set[tuple[int, int]]] = {"sliding_attention": set(), "full_attention": set()}
+    for i, kind in enumerate(kinds):
+        c = text.per_layer_config[i]
+        geo[kind].add((int(c.num_key_value_heads), int(c.head_dim)))
+    if any(len(g) != 1 for g in geo.values()):
+        raise LayoutError(f"gemma4_text: KV geometry per layer type {geo}: need one per type")
+    (n_kv, hd), (n_kv_g, hd_g) = next(iter(geo["sliding_attention"])), next(iter(geo["full_attention"]))
+    full = sum(k == "full_attention" for k in kinds)
+    own = layers - val("num_kv_shared_layers")
+    own_full = sum(k == "full_attention" for k in kinds[:own])
+    kv_proj = 1 if getattr(text, "attention_k_eq_v", False) else 2
+    attention = per * hidden * ((layers - full) * 2 * n_q * hd + full * 2 * n_q * hd_g
+                                + (own - own_full) * 2 * n_kv * hd + own_full * kv_proj * n_kv_g * hd_g)
+    ple = val("hidden_size_per_layer_input")
+    per_layer = (2.0 * val("vocab_size_per_layer_input") * layers * ple + per * hidden * layers * ple) if ple else 0.0
+    heads = (("sliding attention", n_q, n_kv), ("full attention", n_q, n_kv_g))
+    return TpDims(n_q=n_q, replicated_bytes=table + per_layer, attention_bytes=attention, heads=heads, widths=widths,
+                  kv_heads=min(n_kv, n_kv_g))
+
+
+_work = work_bytes   # (the tensor-parallel rule's name for it)
 
 
 def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens: int, *, train: Work,
@@ -469,8 +514,10 @@ def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens:
         candidates = [degree]
     ws = source.weight_gb * GB if source else 0.0
     wr = receiver.weight_gb * GB
-    s = kv_bytes_per_token(source) if source else 0
-    t = kv_bytes_per_token(receiver)
+    s = kv_bytes_per_token(source, tokens) if source else 0
+    t = kv_bytes_per_token(receiver, tokens)
+    s_all = kv_bytes_per_token(source) if source else 0
+    t_all = kv_bytes_per_token(receiver)
     cap = (1 - TP_RESERVE) * gpus.mem
     who = f"{source.name} -> {receiver.name}" if source else receiver.name
     src_dims: list[TpDims | None] = []
@@ -492,7 +539,7 @@ def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens:
                 tried.append(f"TP {n}: the receiver's heads do not split (expert-only: inference only)")
                 continue
             wr_n, t_n = dims.rank_bytes(wr, n), t * dims.kv_share(n)
-            alone = wr_n + _work(tokens, 0, t_n, train)    # no source could fit next to more than this
+            alone = wr_n + _work(tokens, 0, t_n, train, 0, t_all * dims.kv_share(n))   # no source fits more
             for sharded in (False, True) if limit <= cap else (True, False):   # into the reserve: the leaner first
                 if sharded:                                 # the source's config is read only here
                     sd = sdims() if source is not None and source_dims is not None and alone <= limit else None
@@ -501,7 +548,8 @@ def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens:
                     ws_n, s_n = sd.rank_bytes(ws, n), s * sd.kv_share(n)
                 else:
                     ws_n, s_n = ws, s
-                work = _work(tokens, s_n, t_n, train)
+                s_full = s_all * (s_n / s if s else 1.0)              # the sharded source's every-position bytes
+                work = _work(tokens, s_n, t_n, train, s_full, t_all * dims.kv_share(n))
                 per = ws_n + wr_n + work
                 if limit == cap or (degree == "auto" and limit == roomy and roomy == cap):
                     tried.append(f"TP {n}{' (source sharded)' if sharded else ''}: {per / GB:.1f} GB per GPU")
@@ -625,7 +673,7 @@ def module_bytes(model: nn.Module, weights: Literal["bf16", "fp8_dequant", "fp8_
         leaf = path.split(".")[-1]
         if leaf in _LAST:
             last.append((path, b))
-        elif leaf.startswith("embed") or b == 0.0:
+        elif leaf.startswith(("embed", "per_layer")) or b == 0.0:   # per_layer_*: Gemma-4-E2B's per-layer inputs
             first.append((path, b))
         else:
             raise ValueError(f"{type(model).__name__}: no placement rule for top-level module {path!r} ({b:.0f} B)")

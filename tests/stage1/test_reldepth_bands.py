@@ -114,3 +114,23 @@ def test_hybrid_band_refusals() -> None:
     route = routing("qwen3_5", "qwen3_5", src, odd)
     with pytest.raises(ValueError, match="per target block"):
         reldepth_bands(src, odd, route, feature_groups(route, src), 1)
+
+
+def test_capture_chunk_counts_piecewise_slots_per_chunk(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A receiver whose slots the held-out pass consumes piece by piece (held=False) costs per chunk token, not per
+    doc token: a 32k doc whose whole-doc slots exceed the budget still runs in large pieces, not stride-sized ones."""
+    from types import SimpleNamespace
+
+    import kvt.stats.capture as cap
+
+    def fake(kv: int, act: int, cache: int) -> SimpleNamespace:
+        return SimpleNamespace(capture_bytes=lambda: (kv, act), cache_bytes=lambda t: cache, layer_devices=("cpu",),
+                               prefill_chunk=None)
+
+    monkeypatch.setattr(cap, "available_bytes", lambda d: 60 * 2**30)
+    monkeypatch.setattr(cap, "plan_of", lambda a: None)
+    src, tgt = fake(30_000, 50_000, 2**30), fake(1_500_000, 200_000, 4 * 2**30)
+    whole = cap.capture_chunk([src, tgt], (1, 32768), 1)                     # receiver slots for all 32768 rows
+    piece = cap.capture_chunk([src, tgt], (1, 32768), 1, held=[True, False])
+    assert whole == 1 and piece >= 32768 // 2
+    assert cap.capture_chunk([src, tgt], (1, 4096), 1) == 4096             # fits whole: unchanged default

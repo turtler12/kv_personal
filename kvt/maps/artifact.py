@@ -36,7 +36,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sys
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, ClassVar, Literal, get_args
@@ -263,15 +263,17 @@ class SlotMap:
                 h.update(_fp32_bytes(t))
         return h.hexdigest()[:16]
 
-    def apply(self, src: Slots, *, dtype: torch.dtype) -> Slots:
-        """Source slots (RoPE-free, per source layer [B, T, w]) -> target slots: for every target slot of the map a list
-        of ``n_target_layers`` entries ([B, T, d_out] in ``dtype``, None for layers without a map). Eval: ``dtype`` =
-        ``EvalSpec.map_dtype`` (bf16 default, matching today's eval arithmetic).
+    def apply(self, src: Slots, *, dtype: torch.dtype, only: Collection[str] | None = None) -> Slots:
+        """Source slots (RoPE-free, per source layer [B, T, w]) -> target slots: for every target slot of the map (of
+        ``only`` when given) a list of ``n_target_layers`` entries ([B, T, d_out] in ``dtype``, None for layers
+        without a map). Eval: ``dtype`` = ``EvalSpec.map_dtype`` (bf16 default, matching today's eval arithmetic).
 
         Inputs of one target layer are concatenated on the device of its first input (other inputs are moved there);
         the output stays on that device (the adapter's ``from_slots`` places each layer)."""
-        out: Slots = {s: [None] * self.n_target_layers for s in self.target_slots()}
+        out: Slots = {s: [None] * self.n_target_layers for s in self.target_slots() if only is None or s in only}
         for m in self.layers:
+            if m.target_slot not in out:
+                continue
             pieces = []
             for layer, slot in m.inputs:
                 per_layer = src.get(slot)

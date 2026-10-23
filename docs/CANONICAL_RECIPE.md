@@ -46,7 +46,7 @@ The previous canonical recipe `sup1k` (no token features) stays as an explicit, 
 | Ministral-3B -> Mistral-128B | GQA | `sup1k_nu16_tok` (= its sup1k_nu16 + token features; one knob vs the current Mistral map) | user (F1); to be refit |
 | Qwen3.5 / Qwen3.8 | hybrid (DeltaNet + attention) | `sup1k_s2` (explicit non-token; nu 2 blocks) until a GPU smoke of `sup1k_s2_tok` | token features supported in code (the token block joins every k / v / h group), CPU-exactness-tested, not GPU-validated |
 | GLM-4.7-Flash -> GLM-5.3 | MLA | `sup1k` (explicit non-token) until a GPU smoke of `sup1k_tok` | same (CPU-exactness-tested) |
-| Gemma-4 (gemma4_kv) | own KV adapter | the Gemma branch's recipes | token features not implemented for gemma4_kv |
+| Gemma-4-E2B -> Gemma-4-31B | gemma4_kv (sliding + full) | `sup1k_nu15_p128` (non-token; nu 15 = every E2B own-KV layer, stop patience 128, D32) | token features not implemented for gemma4_kv; per PAIR (an E4B source has 24 own-KV layers: no recipe yet) |
 
 ## 2. The mapping protocol (D27) — what the source does vs the receiver
 The SOURCE prefills ONLY the context. The RECEIVER processes natively everything else: the opening chat head (incl. any
@@ -116,3 +116,6 @@ Same layout in evals and in stage-2 training. Examples (Qwen3; [R] receiver-nati
 | D29 | per-pair stage-2 sets = v1's length rule (contexts <= 7,500, user turn <= 8,192) counted in the receiver's own tokenizer and chat head (`--length-rule v1`) | lily-merge plan (C6), user-reviewed | a Qwen3 receiver reproduces generic-selfstudy-v1 byte for byte |
 | D30 | the self-study units pin stays v1's frozen one (no legacy re-export): its web candidates still omit the 232 docs of the old FineWeb 32k base (5 self-study-side docs) | agent default (track C) — open for review | dropping it needs a legacy re-export + decontam re-scan |
 | D31 | tasks v3 built with its statistical gates reported, not enforced: last position decile 6.8% (gate 7%; v2 7.1%) | agent default (track C) — open for review | only the 85 chat rows differ from v2; the tasks mix is still OPEN (D13) |
+| D32 | Gemma canonical = `sup1k_nu15_p128`: nu 15 (all own-KV layers) and early-stop patience 128 instead of 4 (Gemma stopped at half an epoch with 4) | merge scope (Gemma session) — measured pre-D27 on legacy pins; refit on the v2 pins | the patience divergence from §1.2 is Gemma-only |
+| D33 | Gemma pairs' data = `generic-mix-v2-gemma4` / `generic-selfstudy-v2-gemma4` (31B tokenizer + template; one pin pair serves E2B and E4B: same tokenizer, same receiver) | merge (handoff plan) | docs/MIGRATION.md pins |
+| D34 | the native chat head is an eval arm variant (`+nativehead`) for now; prompts must open with the whole head (refused otherwise); stage 2 still maps the head | agent default (merge) — open: D27 as the protocol for every map + stage 2 | |

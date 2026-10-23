@@ -44,7 +44,8 @@ def test_shipped_tree_is_valid() -> None:
 
 def test_shipped_jobs_pass(tree: dict[str, object]) -> None:
     for pipeline, pair in (("ladder-qwen1.7b", "qwen3-1.7b__qwen3-4b"), ("qwen8b-task", "qwen3-1.7b__qwen3-8b"),
-                           ("glm", "glm4.7-flash__glm5.3"), ("mistral", "ministral-3b__mistral-128b")):
+                           ("glm", "glm4.7-flash__glm5.3"), ("mistral", "ministral-3b__mistral-128b"),
+                           ("gemma4", "gemma-4-e2b__gemma-4-31b")):
         assert _problems(*_job(pipeline, pair), tree) == [], pipeline
 
 
@@ -146,3 +147,13 @@ def test_pipeline_rules(tree: dict[str, object]) -> None:
                        (R(pipe, plots=(*pipe.plots, orphan)), "is in no job")):
         with pytest.raises(s.ConfigError, match=match):
             check_pipeline(bad, **kw)   # type: ignore[arg-type]
+
+
+def test_native_head_arm_validates(tree: dict[str, object]) -> None:
+    """``map:<name or glob>+nativehead`` matches the job's maps by the name / glob before the variant."""
+    pair, job = _job("ladder-qwen1.7b", "qwen3-1.7b__qwen3-4b")
+    maps = [a for a in job.arms if a.startswith("map:")]
+    assert maps
+    assert _problems(pair, R(job, arms=(*job.arms, maps[0] + "+nativehead")), tree) == []
+    _fails(pair, R(job, arms=(*job.arms, "map:task_*+nativehead")), tree, "no map of the job matches")
+    _fails(pair, R(job, arms=(*job.arms, maps[0] + "+other")), tree, "map variants are")

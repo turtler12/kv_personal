@@ -5,7 +5,7 @@
   HF templates) rendered as transformers renders them (sandboxed jinja, ``trim_blocks`` / ``lstrip_blocks``, the
   template's default kwargs except the ones kvt sets: ``enable_thinking``, Qwen3.8 ``reasoning_effort``, GLM-5
   ``reasoning_effort``, Mistral's empty system message) == kvt's rendering, for one turn, several turns with reasoning
-  (each template's past-reasoning rule: Qwen3 / Qwen3.5 / GLM-4.7 drop it, Qwen3.8 / Mistral / GLM-5 keep it), two
+  (each template's past-reasoning rule: Qwen3 / Qwen3.5 / GLM-4.7 / Gemma 4 drop it, Qwen3.8 / Mistral / GLM-5 keep it), two
   consecutive user messages (MRCR opens that way; Mistral merges them), empty / whitespace reasoning and contents, and
   both thinking flags. GLM-5's template has no thinking switch (its generation prompt always opens ``<think>``): a
   thinking-off turn is kvt's empty block, compared on the text without the generation prompt.
@@ -30,7 +30,9 @@ FORMATS = {"qwen3": ({}, "qwen3-8b", "qwen3-8b", False),
            "qwen3_8": ({"reasoning_effort": "xhigh"}, "qwen3.8-27b", "qwen3.8-27b", False),
            "mistral3": ({}, "mistral-128b", "mistral-128b", False),
            "glm4_flash": ({}, "glm4.7-flash", "glm4.7-flash", True),
-           "glm5": ({"effort": "high"}, "glm5.3", "glm5.3", False)}
+           "glm5": ({"effort": "high"}, "glm5.3", "glm5.3", False),
+           "gemma4": ({}, "gemma-4-31b", "gemma-4-31b", False),
+           "gemma4_e2b": ({}, "gemma-4-e2b", "gemma-4-e2b", False)}
 
 HIST = [M("user", "What is 2 + 2?"), M("assistant", "It is 4.", reasoning="Two plus two.\nFour."),
         M("user", "And 3 + 3?"), M("assistant", "6", reasoning="")]
@@ -61,6 +63,8 @@ def _kwargs(name: str, thinking: bool) -> dict[str, object]:
         kw = {"reasoning_effort": "high"}
     if name == "mistral3":
         kw = {"reasoning_effort": "none", "bos_token": "<s>", "eos_token": "</s>"}
+    if name.startswith("gemma4"):
+        kw["bos_token"] = "<bos>"
     return kw
 
 

@@ -286,6 +286,7 @@ PINNED_ANSWERS = {
 OLD_QWEN35_ANSWERS = {"qwen3.5-0.8b": "2c31aa29f36b05b6", "qwen3.5-4b": "291d4e53c35f7637"}   # Qwen3 profile
 NEW_QWEN35 = {"qwen3.5-2b", "qwen3.5-9b", "qwen3.5-27b"}   # the 2B ladder (2026-10-22): card profiles from the start
 NEW_QWEN38 = {"qwen3.8-27b"}   # 2026-10-22: its card's thinking profile has presence_penalty 0.0
+NEW_GEMMA4 = {"gemma-4-e2b", "gemma-4-31b", "gemma-4-e4b"}   # 2026-10-22: the Gemma 4 card profile (T 1.0, top_p .95, top_k 64)
 PINNED_RESULTS = {   # (model, eval) -> native hf result key on the eval items
     ("qwen3-1.7b", "zebralogic@on"): "8d65e8c96a32a3c4", ("qwen3-1.7b", "math500@on"): "b92bbde64f97aed2",
     ("qwen3-1.7b", "deveval@on"): "437e80be68af214d", ("qwen3-1.7b", "quality@off"): "51e2ab2ba2e4052d",
@@ -309,7 +310,7 @@ def test_model_sampling_keeps_existing_keys() -> None:
     from kvt.evals.benches import bench as get_bench
 
     models, g, reg = L.load_models(), L.load_globals(), L.load_evals()
-    assert set(models) == set(PINNED_ANSWERS) | set(OLD_QWEN35_ANSWERS) | NEW_QWEN35 | NEW_QWEN38
+    assert set(models) == set(PINNED_ANSWERS) | set(OLD_QWEN35_ANSWERS) | NEW_QWEN35 | NEW_QWEN38 | NEW_GEMMA4
     for name, m in models.items():
         key = K.answers_key(receiver=m, prompt_sha="0123456789abcdef", cap=8192, thinking_rule=m.thinking,
                             stop_ids=(1, 2), seed_rule={"fn": "item_seed"}, index_rule="prompt_order",
@@ -320,6 +321,8 @@ def test_model_sampling_keeps_existing_keys() -> None:
             assert m.sampling.think.presence_penalty == 1.5, name
         elif name in NEW_QWEN38:
             assert m.sampling.think.presence_penalty == 0.0 and m.sampling.nothink.presence_penalty == 1.5, name
+        elif name in NEW_GEMMA4:
+            assert m.sampling.think == m.sampling.nothink and m.sampling.think.top_k == 64, name
         else:
             assert key == PINNED_ANSWERS[name], name
 
@@ -339,3 +342,30 @@ def test_model_sampling_keeps_existing_keys() -> None:
                                 ckpt_digest="c" * 16, control_key="k" * 16),
                "native": ArmId(kind="native", label="native:receiver", model=rcv, backend=HF)}[kind]
         assert rkey(eid, items, arm) == want, (src, rcv, eid, items, kind)
+
+
+PINNED_MAPPED_RESULT_KEY = "15628dd2f3ea1fce"   # branch gemma4 faefa36f "aaba1017a8e8a682", re-keyed by lily-merge
+#                                                (filter_tokenizer removal: every result key changes, MIGRATION.md)
+
+
+def test_native_head_keyed_only_when_set(cfg_root: Path) -> None:
+    """``ArmId.native_head`` (``map:<name>+nativehead``) enters ``arm_fields`` only when set: a plain mapped arm keeps
+    its exact fields and result key (pinned against the code before the knob existed); the variant gets its own."""
+    g = L.load_globals(root=cfg_root)
+    src, rcv = _models(cfg_root)
+    think = L.load_evals(root=cfg_root).evals["quality@on"]
+    models = {"tiny-a": src, "tiny-b": rcv}
+    arm = ArmId(kind="mapped", label="map:sup1k", model="tiny-b", backend=HF, source="tiny-a",
+                pair="tiny-a__tiny-b", map_digest="50ee6faa75361234", map_dtype="bf16", map_run_key="r" * 16)
+    fields = K.arm_fields(arm, models)
+    assert set(fields) == {"kind", "map", "source", "receiver", "map_dtype"}
+    key = K.result_key(rules=g, spec=think, bench_version="v1", items="eval", arm=fields, sampling=rcv.sampling)
+    assert key == PINNED_MAPPED_RESULT_KEY
+    head = dataclasses.replace(arm, label="map:sup1k+nativehead", native_head=True)
+    hf = K.arm_fields(head, models)
+    assert hf == {**fields, "native_head": True}
+    assert K.result_key(rules=g, spec=think, bench_version="v1", items="eval", arm=hf, sampling=rcv.sampling) != key
+    for bad in ({"kind": "native", "source": None, "pair": None, "map_digest": None, "map_dtype": None,
+                 "map_run_key": None},):
+        with pytest.raises(ValueError):                 # the variant is a mapped arm's only
+            dataclasses.replace(head, **bad)

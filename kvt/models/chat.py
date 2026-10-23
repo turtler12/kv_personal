@@ -32,6 +32,12 @@ glm4_flash     GLM-4.7-Flash's own template (its native arms): ``[gMASK]<sop><|u
 glm5           GLM-5.3's template with ``reasoning_effort`` = option ``effort`` (max | high | low):
                ``[gMASK]<sop><|system|>Reasoning Effort: High<|user|>`` .. ``<|assistant|>`` + ``<think>`` (on) /
                ``<think></think>`` (off: the empty block the template renders for a non-thinking assistant turn)
+gemma4         Gemma-4-31B's template (the receiver; ``enable_thinking``): ``<bos><|turn>user\n`` ..
+               ``<turn|>\n<|turn>model\n``; on: the head is ``<bos><|turn>system\n<|think|>\n<turn|>\n<|turn>user\n``
+               and the model opens its own ``<|channel>thought\n`` block; off: + ``<|channel>thought\n<channel|>`` (the
+               empty block the 31B / 26B template prefills for a thinking-off turn)
+gemma4_e2b     Gemma-4-E2B's template (its native arms): gemma4, but thinking off adds nothing after the tail (the
+               E2B / E4B template has no empty block; the card: those sizes emit no tags when thinking is off)
 =============  =========================================================================================================
 
 Encoding always uses ``add_special_tokens=False``; the start tokens come from the head, and every builder checks them
@@ -68,6 +74,8 @@ qwen3_8        keep          as qwen3_5 (``preserve_thinking`` defaults to true)
 mistral3       keep          ``[THINK]`` r ``[/THINK]`` c when r; else c; consecutive users merged with "\\n\\n"
 glm4_flash     drop          ``<think>`` r.strip() ``</think>`` c.strip() when r; else ``</think>`` c.strip()
 glm5           keep          ``<think>`` r ``</think>`` c.strip() always (``clear_thinking`` defaults to false)
+gemma4,        drop          ``<|channel>thought\\n`` r ``\\n<channel|>`` c.strip() when r; else c.strip() (users stripped;
+gemma4_e2b                   ``preserve_thinking`` applies to tool calls only; consecutive users stay separate turns)
 =============  ============  =========================================================================================
 
 :func:`conversation_ids` = a history (real prior turns, ending with an assistant turn) + a NEW final user turn and the
@@ -99,6 +107,8 @@ qwen3_5,       reasoning.strip() + ``\n</think>\n\n`` + content.strip() (the tai
 qwen3_8        rendering of a reasoning turn after its ``<think>\n``)
 glm4_flash,    reasoning + ``</think>`` + content, verbatim (the tail opened the block; old ``or_native.reply_text``)
 glm5
+gemma4,        ``<|channel>thought\n`` + reasoning + ``<channel|>`` + content, verbatim (the model card's generation
+gemma4_e2b     layout ``<|channel>thought\n[reasoning]<channel|>[answer]``; the model opens the block itself)
 mistral3       no reasoning block: content only (thinking on is refused)
 =============  =========================================================================================================
 """
@@ -112,8 +122,9 @@ from typing import TYPE_CHECKING, Any
 from kvt.models.base import exactly_one_start
 
 __all__ = ["FORMATS", "ChatFormat", "Message", "ThinkIds", "TurnSpans", "chat_format", "check_plain",
-           "conversation_ids", "encode", "for_spec", "message_texts", "parse_unit", "plain_problems", "prompt_ids", "raw_ids", "seq_prefix_ids",
-           "special_ids", "start_ids", "stop_ids", "tail_ids", "token_ids", "unit_text", "user_ids"]
+           "conversation_ids", "encode", "for_spec", "has_think_marker", "message_texts", "parse_unit",
+           "plain_problems", "prompt_ids", "raw_ids", "seq_prefix_ids", "special_ids", "start_ids", "stop_ids",
+           "tail_ids", "token_ids", "unit_text", "user_ids"]
 
 STRIPS = ("none", "space", "newlines", "lead_newlines")
 """Text cuts of :meth:`ChatFormat.render`: verbatim | ``str.strip()`` (jinja ``trim``) | ``strip("\\n")`` |
@@ -222,7 +233,6 @@ class ChatFormat:
     options: Mapping[str, Mapping[str, str]] = field(default_factory=dict)
     chosen: Mapping[str, str] = field(default_factory=dict)
     think_ids: ThinkIds | None = None  # set by bind(): the markers' ids in the bound tokenizer
-
     def __post_init__(self) -> None:
         heads = (self.head,) + (() if self.head_think is None else (self.head_think,))
         if not self.user_open or not all(h.endswith(self.user_open) for h in heads):
@@ -418,6 +428,18 @@ _QWEN35_TURNS: dict[str, Any] = dict(
 _GLM_TURNS: dict[str, Any] = dict(
     user_open="<|user|>", user_close="", assistant_end="", turn_think=("<think>", "</think>"), content_strip="space",
     after_think_strip="none", user_strip="none", merge_users=None)
+# Gemma 4 (pinned chat_template.jinja of google/gemma-4-31B-it / -E2B-it): enable_thinking puts ``<|think|>`` at the top
+# of a system turn BEFORE the user turn; stop = generation_config.json eos_token_id [1, 106, 50] = <eos>, <turn|>,
+# <|tool_response>.
+_GEMMA4_HEAD_THINK = "<bos><|turn>system\n<|think|>\n<turn|>\n<|turn>user\n"
+_GEMMA4_STOP = ("<turn|>", "<eos>", "<|tool_response>")
+# A rendered history turn's reasoning block closes with "\n<channel|>" (the template), unlike join_turn's generation
+# layout (reasoning_close "<channel|>"); past reasoning is dropped before the last user message (its thinking gate).
+_GEMMA4_TURNS: dict[str, Any] = dict(
+    user_open="<|turn>user\n", user_close="<turn|>\n", assistant_end="<turn|>\n",
+    turn_think=("<|channel>thought\n", "\n<channel|>"), think_strip="none", content_strip="space",
+    after_think_strip="none", user_strip="space", block_when="reasoning", no_think="", past_reasoning="drop",
+    merge_users=None)
 
 FORMATS: dict[str, ChatFormat] = {f.name: f for f in (
     ChatFormat(
@@ -462,6 +484,17 @@ FORMATS: dict[str, ChatFormat] = {f.name: f for f in (
         reasoning_open="", reasoning_close="</think>", reasoning_strip=False,
         **_GLM_TURNS, think_strip="none", block_when="always", no_think="<think></think>", past_reasoning="keep",
         options={"effort": {"max": "Max", "high": "High", "low": "Low"}}),
+    ChatFormat(
+        name="gemma4", start=("<bos>",), head="<bos><|turn>user\n", head_think=_GEMMA4_HEAD_THINK,
+        tail="<turn|>\n<|turn>model\n", think_on="", think_off="<|channel>thought\n<channel|>",
+        supports_thinking=True, think_open="<|channel>", think_close="<channel|>", stop=_GEMMA4_STOP,
+        merge_trailing_space=True, reasoning_open="<|channel>thought\n", reasoning_close="<channel|>",
+        reasoning_strip=False, **_GEMMA4_TURNS),
+    ChatFormat(
+        name="gemma4_e2b", start=("<bos>",), head="<bos><|turn>user\n", head_think=_GEMMA4_HEAD_THINK,
+        tail="<turn|>\n<|turn>model\n", think_on="", think_off="", supports_thinking=True, think_open="<|channel>",
+        think_close="<channel|>", stop=_GEMMA4_STOP, merge_trailing_space=True,
+        reasoning_open="<|channel>thought\n", reasoning_close="<channel|>", reasoning_strip=False, **_GEMMA4_TURNS),
 )}
 
 
@@ -591,6 +624,11 @@ def check_plain(tok: PreTrainedTokenizerBase, texts: Sequence[str], what: str) -
     if hit:
         raise ValueError(f"{what}: its text encodes to special tokens of the tokenizer "
                          f"({tok.convert_ids_to_tokens(sorted(set(hit)))[:5]})")
+
+
+def has_think_marker(fmt: ChatFormat, text: str) -> bool:
+    """``text`` holds one of ``fmt``'s reasoning markers (``think_open`` / ``think_close``)."""
+    return any(m and m in text for m in (fmt.think_open, fmt.think_close))
 
 
 def message_texts(history: Sequence[Message]) -> list[str]:

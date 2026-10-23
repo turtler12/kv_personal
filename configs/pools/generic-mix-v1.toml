@@ -21,8 +21,12 @@ selection = { dataset_name = "kvt-domain/generic-mix-v1", split = "train" }
 
 # pool pin -> the model whose tokenizer counts its docs (add_special_tokens=False, as stage-1 eligibility counts).
 # generic-mix-v1 (Qwen3-1.7B) reproduces the original 2026-10-16 file byte for byte.
+# The non-Qwen builds are LEGACY records (their pre-canonical maps): their chat docs carry the units' Qwen3 markup, so
+# the plan-time guard (kvt.config.validate.check_data_tokenizers) refuses them for any pair whose receiver renders a
+# chat unit differently; those pairs use their generic-mix-v2 build.
 [builds]
 "generic-mix-v1" = "qwen3-1.7b"
 "generic-mix-v1-mistral-128b" = "mistral-128b"
 "generic-mix-v1-glm5.3" = "glm5.3"
 "generic-mix-v1-qwen3.5" = "qwen3.5-4b"          # Qwen3.5 post-trained sizes share one tokenizer
+"generic-mix-v1-gemma4" = "gemma-4-31b"         # Gemma-4-E2B / -31B share one tokenizer (tokenizer.json identical)

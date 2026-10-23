@@ -40,7 +40,7 @@ from kvt.models.thinking import resolve_thinking
 if TYPE_CHECKING:
     from transformers import PreTrainedTokenizerBase
 
-__all__ = ["Prompt", "build_prompt", "chat_question", "eval_items", "option_list", "round_robin"]
+__all__ = ["Prompt", "build_prompt", "chat_question", "eval_items", "head_ids", "option_list", "round_robin"]
 
 
 @dataclass(frozen=True)
@@ -131,6 +131,16 @@ def _choice_prompt(spec: EvalSpec, item: BenchItem, model: ModelSpec, tok: PreTr
     exactly_one_start(ids, pre)
     return Prompt(ids=tuple(ids), context_len=_context_len(spec, len(ids), split, qonly, item),
                   options=tuple(tuple(encode(tok, c)) for c in conts))
+
+
+def head_ids(spec: EvalSpec, model: ModelSpec, tok: PreTrainedTokenizerBase, thinking: bool) -> tuple[int, ...]:
+    """The context-free head every prompt of ``spec`` opens with for decoding model ``model``: a chat prompt's
+    ``encode(head_for(thinking))`` (Gemma 4: ``<bos><|turn>user\n``), a raw (choice) prompt's ``seq_prefix`` ids
+    (``()`` = none). The ``+nativehead`` arms' receiver head (``kvt.maps.bridge.head_rows`` checks that the prompt's
+    own ids open with it)."""
+    if spec.mode == "choice":
+        return tuple(seq_prefix_ids(model, tok))
+    return tuple(encode(tok, for_spec(model).head_for(thinking)))
 
 
 def build_prompt(spec: EvalSpec, item: BenchItem, model: ModelSpec, tok: PreTrainedTokenizerBase, *,

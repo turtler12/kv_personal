@@ -74,6 +74,7 @@ from typing import Any
 
 from kvt import paths
 from kvt.config.schema import InstructionTemplate, PromptSetConfig
+from kvt.data.chatunits import parse_stored, stored_format
 from kvt.data.prompts import _fields, _template
 from kvt.data.sources import read_pin
 from kvt.store.atomic import read_bytes, read_json, sha256_bytes, write_bytes_atomic, write_json_atomic
@@ -394,9 +395,10 @@ def family_rows(fam: str, units: Any, need: int, fit: Fit, cfg: PromptSetConfig)
         for u in units:
             if len(out) >= need:
                 break
-            if not u["prefix"].startswith(LEGACY_HEAD):
-                raise ValueError(f"chat unit {u['uid']}: prefix does not open with the legacy user head")
-            add(u["uid"], "am-qwen3", u["prefix"][len(LEGACY_HEAD):], 0, {})
+            head = stored_format(UNITS_PIN).head          # the units pin's stored format (data_tokenizers.toml)
+            if not u["prefix"].startswith(head):
+                raise ValueError(f"chat unit {u['uid']}: prefix does not open with its stored user head {head!r}")
+            add(u["uid"], "am-qwen3", u["prefix"][len(head):], 0, {})
     if len(out) < need:
         raise RuntimeError(f"self-study {fam}: only {len(out)} rows (need {need})")
     return out
@@ -894,6 +896,27 @@ def _tokenizer(model: str, cache_dir: Path | None) -> tuple[Any, Any, str]:
     return spec, tok, tokenizer_fingerprint(tok)
 
 
+def check_base_tokenizer(base: PromptSetConfig, spec: Any, fp: str) -> None:
+    """The ``--add-family`` builders keep ``base``'s rows (cut and packed in ITS count tokenizer) verbatim: refuse a
+    receiver ``spec`` (tokenizer fingerprint ``fp``) whose tokenizer is not the one ``base`` was counted with (its
+    ``provenance.count_tokenizer`` pins, by pin or by their models' recorded fingerprints in
+    ``configs/data_tokenizers.toml``), e.g. a Gemma receiver on generic-selfstudy-v1's Qwen-counted rows."""
+    from kvt.config.load import load_models
+    from kvt.config.validate import TOKENIZER_PIN, data_tokenizers
+
+    ct = base.provenance.count_tokenizer
+    pins = {v for k, v in ct.items() if k != "fingerprint" and TOKENIZER_PIN.match(v)}
+    recorded = data_tokenizers().get("fingerprints", {})
+    want = {ct["fingerprint"]} if "fingerprint" in ct else set()
+    want |= {str(recorded[m.name]) for m in load_models().values()
+             if f"{m.tokenizer_id}@{m.tokenizer_revision}" in pins and m.name in recorded}
+    if f"{spec.tokenizer_id}@{spec.tokenizer_revision}" in pins or fp in want:
+        return
+    raise ValueError(f"--add-family: the base set {base.name} was counted with {sorted(pins) or sorted(want)}, not "
+                     f"receiver {spec.name}'s tokenizer (fingerprint {fp}); its rows are not this receiver's (build the "
+                     "receiver's own base set first)")
+
+
 def long_stats(fam_rows: Mapping[str, Sequence[Built]]) -> dict[str, Any]:
     """Rows of each family at or above 16k / 30k whole-prompt tokens."""
     return {f: {"rows_ge_16k": sum(r.prompt_tokens >= 16_384 for r in rs),
@@ -1209,6 +1232,7 @@ def _build_added_retrieval(model: str, context_len: int, answers_cap: int, pin: 
     t0 = time.time()
     cfg = load_prompts(TEMPLATE_SET)
     spec, tok, fp = _tokenizer(model, cache_dir)
+    check_base_tokenizer(cfg, spec, fp)
     fmt = for_spec(spec)
     thinking = {f: prompt_row_thinking(cfg.families[f].thinking, spec, None, None) for f in FAMILIES}
     thinking[RETR_FAMILY] = prompt_row_thinking(False, spec, None, None)
@@ -1545,6 +1569,7 @@ def _build_added_copy(model: str, context_len: int, answers_cap: int, pin: str, 
         raise ValueError(f"--add-heldout {n_heldout_add} must lie in (0, --add-rows {n_add})")
     cfg = load_prompts(TEMPLATE_SET)
     spec, tok, fp = _tokenizer(model, cache_dir)
+    check_base_tokenizer(cfg, spec, fp)
     fmt = for_spec(spec)
     thinking = {f: prompt_row_thinking(cfg.families[f].thinking, spec, None, None) for f in FAMILIES}
     thinking[COPY_FAMILY] = prompt_row_thinking(False, spec, None, None)
@@ -1864,6 +1889,7 @@ def _build_added_chain(model: str, context_len: int, answers_cap: int, pin: str,
         raise ValueError(f"--add-heldout {n_heldout_add} must lie in (0, --add-rows {n_add})")
     cfg = load_prompts(TEMPLATE_SET)
     spec, tok, fp = _tokenizer(model, cache_dir)
+    check_base_tokenizer(cfg, spec, fp)
     fmt = for_spec(spec)
     thinking = {f: prompt_row_thinking(cfg.families[f].thinking, spec, None, None) for f in FAMILIES}
     thinking[CHAIN_FAMILY] = prompt_row_thinking(False, spec, None, None)
@@ -2092,14 +2118,13 @@ def _chat_convs(fit: BudgetFit, exclude: set[str], salt: str) -> tuple[list[dict
     assistant answer stripped as in the transcript, the answer's reasoning kept: kvt.data.chatunits), in sha256(salt
     \\0 chat \\0 uid) order."""
     from kvt.data import tasks_gen as TG
-    from kvt.data.chatunits import parse_stored
 
     man, sha, rows = read_pin(CHAT_UNITS_PIN)
     us, unclean = [], []
     for r in rows:
         if r["side"] not in TASKS_CHAT_SIDES or r["uid"] in exclude:
             continue
-        plain = TG.plain_conversation(r["text"])
+        plain = TG.plain_conversation(r["text"], stored_format(CHAT_UNITS_PIN))
         if plain is None:
             unclean.append(r["uid"])
             continue
@@ -2556,6 +2581,7 @@ def _build_added_tasks(model: str, context_len: int, answers_cap: int, pin: str,
         raise ValueError(f"--add-heldout {n_heldout_add} must lie in (0, --add-rows {n_add})")
     cfg = load_prompts(TEMPLATE_SET)
     spec, tok, fp = _tokenizer(model, cache_dir)
+    check_base_tokenizer(cfg, spec, fp)
     fmt = for_spec(spec)
     thinking = {f: prompt_row_thinking(cfg.families[f].thinking, spec, None, None) for f in FAMILIES}
     thinking[TASKS_FAMILY] = prompt_row_thinking(False, spec, None, None)
@@ -2786,8 +2812,10 @@ def pin_chat_units(draw: Path) -> Path:
             raise ValueError(f"{draw}: {uid} differs from (or is missing in) the {UNITS_PIN} chat prefix")
         if side == 0:
             continue
-        if not r["prefix"].startswith(LEGACY_HEAD) or not r["response"].rstrip().endswith("<|im_end|>"):
-            raise ValueError(f"{draw}: {uid} is not one complete user / assistant exchange")
+        try:
+            parse_stored(CHAT_UNITS_PIN, r["prefix"] + r["response"])
+        except ValueError as e:
+            raise ValueError(f"{draw}: {uid} is not one complete user / assistant exchange") from e
         rows.append({"key": "chat", "family": "chat", "source": "am-qwen3", "uid": uid, "group": uid,
                      "side": name, "category": r["category"], "text": r["prefix"] + r["response"]})
     if sides["selfstudy"] != len(known):

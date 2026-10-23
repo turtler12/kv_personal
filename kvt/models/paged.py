@@ -28,6 +28,12 @@ then its slot ids at column 2 + W]``.
 Exact: every query attends to exactly the tokens ``[0, lens[b])`` of its own slot, fp32 scores and softmax, the
 probabilities rounded to the value dtype before the value product (as flash / flex decoding do); the cascade only
 splits the same sum in two and merges it as split-KV decoding merges its splits.
+
+**Sliding windows and rings** (Gemma-4's sliding layers, :mod:`kvt.models.gemma4_decode`): ``window`` W > 0 = a query
+attends only to its slot's last W tokens ``[lens[b] - W, lens[b])`` (the kernels start at that window's first chunk and
+mask the tokens before it); ``ring`` R > 0 = the slot's table holds R pages used circularly (token t at page
+``table[b, (t // PAGE) % R]``), so a sliding layer keeps a fixed R pages per slot whatever its length (R = :func:`ring`:
+every window of W tokens fits). Head dims above 256 read 32-token chunks (the key / value tiles stay in shared memory).
 """
 
 from __future__ import annotations
@@ -37,7 +43,8 @@ import functools
 import torch
 from torch import Tensor
 
-__all__ = ["PAGE", "decode_attention", "fast", "gather_pages", "group_slots", "splits_for", "write_tokens"]
+__all__ = ["PAGE", "decode_attention", "fast", "gather_pages", "gather_tokens", "group_slots", "ring", "splits_for",
+           "write_tokens"]
 
 PAGE = 128                  # tokens per page (= the 128-column KV block every decode kernel reads)
 CHUNK = 64                  # tokens per inner kernel step (two per page: 16 KB key tiles fit every recent GPU)
@@ -58,6 +65,28 @@ def group_slots(n_q: int, n_kv: int) -> int:
     return max(1, GROUP_ROWS // (n_q // n_kv))
 
 
+def ring(window: int) -> int:
+    """Pages of a sliding ring of window ``window``: the fewest R whose circular pages hold every window of
+    ``window`` consecutive tokens ((R - 1) * PAGE + 1 >= window: the newest page may hold a single token)."""
+    return -(-(window - 1) // PAGE) + 1
+
+
+def gather_tokens(pool: Tensor, pages: Tensor, lo: int, n: int, ring: int = 0) -> Tensor:
+    """Tokens ``[lo, n)`` of a slot whose page row is ``pages`` (circular over ``ring`` pages when > 0), as
+    ``[1, n_kv, n - lo, D]`` contiguous (a copy)."""
+    t = torch.arange(lo, n, device=pages.device)
+    idx = t // PAGE
+    if ring:
+        idx = idx % ring
+    g = pool[pages[idx].long().to(pool.device), :, (t % PAGE).to(pool.device)]          # [m, n_kv, D]
+    return g.transpose(0, 1)[None].contiguous()
+
+
+def _chunk(dp: int) -> int:
+    """Tokens per inner kernel step for padded head dim ``dp``: :data:`CHUNK`, halved above 256 (512-wide heads)."""
+    return CHUNK if dp <= 256 else CHUNK // 2
+
+
 def gather_pages(pool: Tensor, pages: Tensor, n: int) -> Tensor:
     """The first ``n`` tokens of a slot whose page list is ``pages`` [>= ceil(n / PAGE)], as ``[1, n_kv, n, D]``
     contiguous (a copy: for the prefix of a refill forward)."""
@@ -66,23 +95,31 @@ def gather_pages(pool: Tensor, pages: Tensor, n: int) -> Tensor:
     return g.transpose(0, 1).reshape(1, g.shape[1], k * PAGE, g.shape[3])[:, :, :n].contiguous()
 
 
-def fast(device: torch.device | str | None = None) -> bool:
+def fast(device: torch.device | str | None = None, *, wide: bool = False) -> bool:
     """The Triton kernels run on ``device`` (default: the current CUDA device): CUDA, Triton importable, and the
     once-per-process check against the reference passed (``kvt.models.kernels``); else the gathered-keys path, which
-    syncs and so cannot be captured in a CUDA graph."""
+    syncs and so cannot be captured in a CUDA graph. ``wide`` = the sliding-window / ring / wide-head variants
+    (:func:`_check_wide`), checked on their own."""
     from kvt.models.kernels import decide
 
     if not torch.cuda.is_available() or _triton() is None:
         return False
-    return decide("triton paged decode", device if device is not None else "cuda", _check)
+    dev = device if device is not None else "cuda"
+    if wide:
+        return decide("triton paged decode (window, ring, wide heads)", dev, _check_wide)
+    return decide("triton paged decode", dev, _check)
 
 
-def decode_attention(q: Tensor, pool_k: Tensor, pool_v: Tensor, meta: Tensor, scale: float) -> Tensor:
+def decode_attention(q: Tensor, pool_k: Tensor, pool_v: Tensor, meta: Tensor, scale: float, *, window: int = 0,
+                     ring: int = 0) -> Tensor:
     """Attention of one token per slot (module doc). ``q`` [B, Hq, D]; ``pool_k`` / ``pool_v`` [P, n_kv, PAGE, D];
-    ``meta`` [B or 2 * slots, C] int32 (module doc). Returns [B, Hq, D] in ``q.dtype``."""
-    if q.is_cuda and fast(q.device):
-        return _cuda(q, pool_k, pool_v, meta, scale)
-    return _reference(q, pool_k, pool_v, meta, scale)
+    ``meta`` [B or 2 * slots, C] int32 (module doc); ``window`` / ``ring`` (module doc; 0 = none; no shared-prefix
+    groups with either). Returns [B, Hq, D] in ``q.dtype``."""
+    if (window or ring) and meta.shape[0] > q.shape[0]:
+        raise ValueError("sliding-window / ring attention takes no shared-prefix groups")
+    if q.is_cuda and fast(q.device, wide=bool(window or ring or q.shape[-1] > 128)):
+        return _cuda(q, pool_k, pool_v, meta, scale, window, ring)
+    return _reference(q, pool_k, pool_v, meta, scale, window, ring)
 
 
 def _check(dev: torch.device) -> str | None:
@@ -122,7 +159,33 @@ def _check(dev: torch.device) -> str | None:
     return None
 
 
-def _reference(q: Tensor, pool_k: Tensor, pool_v: Tensor, meta: Tensor, scale: float) -> Tensor:
+def _check_wide(dev: torch.device) -> str | None:
+    """``kvt.models.kernels`` check of the window / ring / wide-head variants on ``dev`` against :func:`_reference`
+    (Gemma-4's shapes): head dim 256, 2 query heads per KV head, window 300 over a 4-page ring (slots of 1 to 900
+    tokens, so the window wraps the ring); head dim 512, 8 query heads per KV head, no window (slots of 1 to 700)."""
+    from kvt.models.kernels import close
+
+    gen = torch.Generator().manual_seed(1)
+    for d, hk, g, window, lens in ((256, 2, 2, 300, (900, 301, 37, 1)), (512, 1, 8, 0, (700, 129, 2, 1))):
+        r = ring(window) if window else 0
+        cols = r if r else -(-max(lens) // PAGE)
+        pages = 1 + len(lens) * cols
+        pool_k, pool_v = (torch.randn(pages, hk, PAGE, d, generator=gen).to(dev, torch.bfloat16) for _ in range(2))
+        meta = torch.zeros(len(lens), 2 + cols, dtype=torch.int32)
+        for b, n in enumerate(lens):
+            meta[b, 0] = n
+            meta[b, 2:] = torch.arange(1 + b * cols, 1 + (b + 1) * cols, dtype=torch.int32)
+        meta = meta.to(dev)
+        q = torch.randn(len(lens), hk * g, d, generator=gen).to(dev, torch.bfloat16)
+        ref = _reference(q, pool_k, pool_v, meta, 0.06, window, r)
+        bad = close(_cuda(q, pool_k, pool_v, meta, 0.06, window, r), ref, 2e-2)
+        if bad is not None:
+            return f"decode (head dim {d}, window {window}, ring {r}): {bad}"
+    return None
+
+
+def _reference(q: Tensor, pool_k: Tensor, pool_v: Tensor, meta: Tensor, scale: float, window: int = 0,
+               ring: int = 0) -> Tensor:
     """The same attention on gathered keys, slot by slot (CPU and devices without Triton)."""
     b, hq, d = q.shape
     hk = pool_k.shape[1]
@@ -130,8 +193,9 @@ def _reference(q: Tensor, pool_k: Tensor, pool_v: Tensor, meta: Tensor, scale: f
     lens = meta[:b, 0].tolist()
     for i in range(b):
         n = int(lens[i])
-        k = gather_pages(pool_k, meta[i, 2:], n)[0].float()     # [n_kv, n, D]
-        v = gather_pages(pool_v, meta[i, 2:], n)[0]
+        lo = max(0, n - window) if window else 0
+        k = gather_tokens(pool_k, meta[i, 2:], lo, n, ring)[0].float()     # [n_kv, n - lo, D]
+        v = gather_tokens(pool_v, meta[i, 2:], lo, n, ring)[0]
         s = (q[i].float().reshape(hk, hq // hk, d) @ k.transpose(1, 2)) * scale   # [n_kv, G, n]
         p = torch.softmax(s, dim=-1).to(v.dtype)
         out[i] = (p.float() @ v.float()).reshape(hq, d).to(q.dtype)
@@ -178,13 +242,17 @@ def _kernels():  # noqa: ANN202
     def own_kernel(Q, K, V, META, O, PM, PL, PO, s_qb, s_qh, s_kp, s_kh, s_kt, s_mb, s_ob, s_oh, scale,
                    G: tl.constexpr, GP: tl.constexpr, D: tl.constexpr, DP: tl.constexpr, PAGE: tl.constexpr,
                    BN: tl.constexpr, SPLITS: tl.constexpr, S_TOT: tl.constexpr, DIRECT: tl.constexpr,
-                   IEEE: tl.constexpr):
+                   IEEE: tl.constexpr, WIN: tl.constexpr, RING: tl.constexpr):
         b = tl.program_id(0)
         hk = tl.program_id(1)
         s = tl.program_id(2)
         n = tl.load(META + b * s_mb)
         cpp: tl.constexpr = PAGE // BN
         first = tl.load(META + b * s_mb + 1) * cpp                # chunks of shared pages (read by the group)
+        lo = n * 0
+        if WIN > 0:                                              # a sliding window: the slot's last WIN tokens
+            lo = tl.maximum(n - WIN, 0)
+            first = tl.maximum(first, lo // BN)
         n_chunks = tl.cdiv(n, BN)
         per = tl.cdiv(n_chunks - first, SPLITS)
         c0 = first + s * per
@@ -200,9 +268,13 @@ def _kernels():  # noqa: ANN202
         l = tl.zeros([GP], tl.float32)
         acc = tl.zeros([GP, DP], tl.float32)
         for c in range(c0, c1):
-            page = tl.load(META + b * s_mb + 2 + c // cpp).to(tl.int64)
+            pi = c // cpp
+            if RING > 0:                                         # circular page table
+                pi = pi % RING
+            page = tl.load(META + b * s_mb + 2 + pi).to(tl.int64)
             offs = page * s_kp + hk * s_kh + (c % cpp) * BN * s_kt + t[:, None] * s_kt + d[None, :]
-            tok = (c * BN + t) < n                                 # a page's tail past the slot's tokens: never read
+            pos = c * BN + t
+            tok = (pos < n) & (pos >= lo)                          # a page's tail past the slot's tokens: never read
             m, l, acc = online(q, K, V, offs, tok, dm, m, l, acc, scale * 1.4426950408889634, IEEE)
         if DIRECT:
             tl.store(O + b * s_ob + heads[:, None] * s_oh + d[None, :], (acc / l[:, None]).to(O.dtype.element_ty),
@@ -298,12 +370,14 @@ def _write_cuda(pool_k: Tensor, pool_v: Tensor, k: Tensor, v: Tensor, page: Tens
                                          *v.stride()[:2], D=d, DP=1 << (d - 1).bit_length(), num_warps=1)
 
 
-def _cuda(q: Tensor, pool_k: Tensor, pool_v: Tensor, meta: Tensor, scale: float) -> Tensor:
+def _cuda(q: Tensor, pool_k: Tensor, pool_v: Tensor, meta: Tensor, scale: float, window: int = 0,
+          ring: int = 0) -> Tensor:
     with torch.cuda.device(q.device):     # Triton launches on the CURRENT device (a model over several GPUs)
-        return _cuda_on_device(q, pool_k, pool_v, meta, scale)
+        return _cuda_on_device(q, pool_k, pool_v, meta, scale, window, ring)
 
 
-def _cuda_on_device(q: Tensor, pool_k: Tensor, pool_v: Tensor, meta: Tensor, scale: float) -> Tensor:
+def _cuda_on_device(q: Tensor, pool_k: Tensor, pool_v: Tensor, meta: Tensor, scale: float, window: int = 0,
+                    ring: int = 0) -> Tensor:
     own_kernel, group_kernel, merge_kernel, _ = _kernels()
     b, hq, d = q.shape
     _, hk, page, _ = pool_k.shape
@@ -321,11 +395,11 @@ def _cuda_on_device(q: Tensor, pool_k: Tensor, pool_v: Tensor, meta: Tensor, sca
         torch.empty(b, hq, s_tot, device=dev, dtype=torch.float32),
         torch.empty(b, hq, s_tot, device=dev, dtype=torch.float32),
         torch.empty(b, hq, s_tot, dp, device=dev, dtype=torch.float32))
-    common = dict(D=d, DP=dp, PAGE=page, BN=CHUNK, S_TOT=s_tot, IEEE=q.dtype == torch.float32, num_warps=4,
+    common = dict(D=d, DP=dp, PAGE=page, BN=_chunk(dp), S_TOT=s_tot, IEEE=q.dtype == torch.float32, num_warps=4,
                   num_stages=2)
     own_kernel[(b, hk, own)](q, pool_k, pool_v, meta, out, pm, pl, po, q.stride(0), q.stride(1), *pool_k.stride()[:3],
                              meta.stride(0), out.stride(0), out.stride(1), scale, G=g, GP=gp, SPLITS=own,
-                             DIRECT=direct, **common)
+                             DIRECT=direct, WIN=int(window), RING=int(ring), **common)
     if grouped:
         spg = group_slots(hq, hk)
         group_kernel[(b, hk, shared)](q, pool_k, pool_v, meta, pm, pl, po, q.stride(0), q.stride(1),

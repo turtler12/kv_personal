@@ -51,9 +51,12 @@ from bisect import bisect_right
 from collections import Counter
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from kvt.data import copy_gen as CG
+
+if TYPE_CHECKING:
+    from kvt.models.chat import ChatFormat
 
 __all__ = ["BANNED", "CHAT_LABELS", "CHAT_SEP", "PHRASINGS", "SUBTYPES", "Task", "banned_in", "chat_messages",
            "generate", "messages", "phrasing_ngrams", "plain_conversation", "verify"]
@@ -321,7 +324,6 @@ _FILE = re.compile(r"^# file: (\S.*)$")
 _DEF = re.compile(r"^(\s*)(?:async\s+)?def (\w+)\s*\(")
 _CLASS = re.compile(r"^(\s*)class (\w+)\b")
 _SPEAKER = re.compile(r"^(Speaker \d+): ?(.*)$")
-_SRC_MSG = re.compile(r"<\|im_start\|>(\w+)\n(.*?)<\|im_end\|>", re.S)   # the chat UNITS' markup (parsed, never emitted)
 _ROLE_HEAD = re.compile(r"(?:\A|(?<=\n\n))(User|Assistant): ")
 _LABEL_LINE = re.compile(r"(?m)^\s*(?:User|Assistant):")
 
@@ -381,24 +383,25 @@ def turns(ctx: str) -> list[tuple[int, str, str, int]]:
     return out
 
 
-def plain_conversation(text: str) -> str | None:
-    """A chat-units conversation (Qwen3 markup: ``<|im_start|>role\ncontent<|im_end|>`` messages) as the plain
-    transcript of the module docstring, or None when it cannot be rendered cleanly."""
-    ms = _SRC_MSG.findall(text)
-    if not ms or _SRC_MSG.sub("", text).strip():
+def plain_conversation(text: str, fmt: ChatFormat) -> str | None:
+    """A stored chat unit (one exchange in chat format ``fmt``, the units pin's: ``kvt.data.chatunits.stored_format``,
+    read by ``kvt.models.chat.parse_unit``) as the plain transcript of the module docstring (the reasoning block
+    dropped), or None when it cannot be rendered cleanly (no lossless parse, reasoning markers inside the reasoning, an
+    empty message, a role-label line or chat markup in a message)."""
+    from kvt.models.chat import has_think_marker, parse_unit
+
+    try:
+        msgs = parse_unit(fmt, text)
+    except ValueError:
+        return None
+    if has_think_marker(fmt, msgs[1].reasoning):
         return None
     out = []
-    for i, (role, c) in enumerate(ms):
-        if role != ("user", "assistant")[i % 2]:
+    for m in msgs:
+        c = m.content.strip()
+        if not c or _LABEL_LINE.search(c) or any(x in c for x in CHAT_MARKUP):
             return None
-        if role == "assistant":
-            if c.count("<think>") != c.count("</think>") or c.count("</think>") > 1:
-                return None
-            c = c.split("</think>", 1)[1] if "</think>" in c else c       # the reasoning block is dropped
-        c = c.strip()
-        if not c or _LABEL_LINE.search(c) or any(m in c for m in CHAT_MARKUP):
-            return None
-        out.append(CHAT_LABELS[role] + c)
+        out.append(CHAT_LABELS[m.role] + c)
     return CHAT_SEP.join(out)
 
 

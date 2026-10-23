@@ -91,16 +91,26 @@ def check_rope_config(hf_config: PretrainedConfig) -> tuple[dict[str, object], s
     refusals; raises :class:`RopeConfigError` naming the unsupported feature."""
     cfg = _text_config(hf_config)
     name = type(cfg).__name__
-    nope = getattr(cfg, "no_rope_layers", None)
-    if nope:
-        raise RopeConfigError(f"{name}: no_rope_layers {list(nope)!r} (per-layer NoPE) is not supported")
-    if getattr(cfg, "no_rope_layer_interval", None):
-        raise RopeConfigError(f"{name}: no_rope_layer_interval {cfg.no_rope_layer_interval!r} is not supported")
+    _check_nope(cfg, name)
     params = dict(getattr(cfg, "rope_parameters", None) or {})
     nested = sorted(k for k, v in params.items() if isinstance(v, Mapping))
     if nested:
         raise RopeConfigError(f"{name}: per-layer-type rope_parameters {nested} (one RopeSpec per slot cannot hold "
                               "them) are not supported")
+    return check_rope_params(params, name)
+
+
+def _check_nope(cfg: PretrainedConfig, name: str) -> None:
+    nope = getattr(cfg, "no_rope_layers", None)
+    if nope:
+        raise RopeConfigError(f"{name}: no_rope_layers {list(nope)!r} (per-layer NoPE) is not supported")
+    if getattr(cfg, "no_rope_layer_interval", None):
+        raise RopeConfigError(f"{name}: no_rope_layer_interval {cfg.no_rope_layer_interval!r} is not supported")
+
+
+def check_rope_params(params: dict[str, object], name: str) -> tuple[dict[str, object], str]:
+    """(``params``, rope type) of ONE flat ``rope_parameters`` dict (a whole config's, or one layer type's entry of a
+    nested one) after the R1 / R4 refusals: mrope, length-dependent or unknown rope types, unknown keys, no theta."""
     if any(k.startswith("mrope") for k in params):
         raise RopeConfigError(f"{name}: multimodal rope (mrope) {sorted(k for k in params if k.startswith('mrope'))} "
                               "is not supported")
@@ -163,6 +173,53 @@ def rope_spec(convention: Literal["half"], hf_config: PretrainedConfig, *,
                     scaling=None if rope_type == "default" else params,
                     attention_scaling=float(rot.attention_scaling), inv_freq=tuple(float(x) for x in freq.tolist()),
                     rope_interleave=bool(rope_interleave))
+
+
+def layer_type_rope_spec(convention: Literal["half", "interleaved"], hf_config: PretrainedConfig, layer_type: str,
+                         *, rotary: nn.Module, rotary_dim: int | None = None) -> RopeSpec:
+    """The :class:`RopeSpec` of the slots of ONE layer type of a model whose ``rope_parameters`` are nested per layer
+    type and whose single rotary module keeps one frequency set per type (Gemma-4: ``sliding_attention`` = default
+    RoPE, theta 1e4, over the whole 256-dim head; ``full_attention`` = ``proportional``, theta 1e6, partial factor
+    0.25 of the 512-dim head). The type's entry is checked like a flat config (:func:`check_rope_params`); the
+    frequencies and cos/sin factor come from the live module's ``<layer_type>_inv_freq`` /
+    ``<layer_type>_attention_scaling`` (``rotary.rope_type[layer_type]`` must name the same type).
+
+    HF ``proportional`` (``modeling_rope_utils._compute_proportional_rope_parameters``): the first
+    ``partial_rotary_factor * head_dim / 2`` pairs get ``theta ** (-2i / head_dim)`` (the exponent divides by the
+    WHOLE head dim, not the rotated width), the remaining pairs frequency 0; the half-split rotation then pairs dim i
+    with i + head_dim / 2 over the whole head. So ``inv_freq`` has head_dim / 2 entries, ``rotary_dim`` = head_dim,
+    and the zero-frequency pairs pass through the codec unchanged (cos 1, sin 0), which is exactly the model."""
+    cfg = _text_config(hf_config)
+    name = f"{type(cfg).__name__}[{layer_type}]"
+    _check_nope(cfg, type(cfg).__name__)
+    nested = dict(getattr(cfg, "rope_parameters", None) or {})
+    sub = nested.get(layer_type)
+    if not isinstance(sub, Mapping):
+        raise RopeConfigError(f"{name}: rope_parameters has no per-layer-type entry {layer_type!r} "
+                              f"(keys {sorted(nested)})")
+    params, rope_type = check_rope_params(dict(sub), name)
+    types = getattr(rotary, "rope_type", None)
+    module_type = str(types.get(layer_type)) if isinstance(types, Mapping) else str(types)
+    if module_type != rope_type:
+        raise RopeConfigError(f"{name}: rotary module type {module_type!r} != config {rope_type!r}")
+    live = getattr(rotary, f"{layer_type}_inv_freq", None)
+    if not isinstance(live, Tensor):
+        raise RopeConfigError(f"{name}: the rotary module has no {layer_type}_inv_freq buffer")
+    if live.dtype != torch.float32:
+        raise RopeConfigError(f"{name}: rotary inv_freq is {live.dtype}, not float32")
+    freq = live.detach().to("cpu", torch.float32)
+    width = 2 * int(freq.numel())
+    if rotary_dim is not None and int(rotary_dim) != width:
+        raise RopeConfigError(f"{name}: the adapter expects rotary_dim {rotary_dim}, the rotary module rotates "
+                              f"{width} dims (2 * len(inv_freq))")
+    theta = float(params.pop("rope_theta"))
+    params.pop("partial_rotary_factor", None)
+    if rope_type != "default" and "max_position_embeddings" not in params:
+        params["max_position_embeddings"] = int(cfg.max_position_embeddings)
+    scale = float(getattr(rotary, f"{layer_type}_attention_scaling", 1.0))
+    return RopeSpec(convention=convention, rotary_dim=width, theta=theta,
+                    scaling=None if rope_type == "default" else params, attention_scaling=scale,
+                    inv_freq=tuple(float(x) for x in freq.tolist()))
 
 
 def inv_freq(rope: RopeSpec) -> tuple[Tensor, float]:
@@ -330,7 +387,9 @@ def rope_selfcheck(adapter: ModelAdapter, *, ids: Sequence[int] | None = None, p
 
     1. Static: each slot's codec equals the live rotary module (float32 ``inv_freq`` bitwise, ``attention_scaling``,
        a static rope type, ``rotary_dim == 2 * len(inv_freq)``). ``static=False`` skips it (models without an HF
-       rotary module, e.g. test fakes; tests of the functional checks).
+       rotary module, e.g. test fakes; tests of the functional checks). An adapter whose rotary module keeps one
+       frequency set per layer type (Gemma-4) defines ``live_rope(slot) -> (inv_freq, attention_scaling, rope_type)``
+       and each slot is checked against its own set.
     2. Position shift: the same 8 tokens prefilled at positions 0..7 and at P..P+7 (fresh caches, batch 1,
        ``P = position`` or :func:`selfcheck_position`) strip (``to_slots(positions=...)``) to the same layer-0
        content of every RoPE slot. Catches a wrong convention, theta, rotary_dim or scaling, length-dependent
@@ -342,23 +401,28 @@ def rope_selfcheck(adapter: ModelAdapter, *, ids: Sequence[int] | None = None, p
     if not slots:
         return {"position": None, "slots": {}}
     codecs = {s.name: RotaryCodec(s.rope, s.head_dim) for s in slots}
-    rot = live_rotary(adapter.model) if static else None
-    if static and rot is None:
+    live_rope = getattr(adapter, "live_rope", None) if static else None
+    rot = live_rotary(adapter.model) if static and live_rope is None else None
+    if static and live_rope is None and rot is None:
         raise RopeSelfCheckError(f"{adapter.spec.name}: no rotary module to check the codecs against")
-    if rot is not None:
-        for name, codec in codecs.items():
-            what = f"{adapter.spec.name} slot {name} ({dict(describe(codec.rope))})"
-            live = rot.inv_freq.detach()
-            if live.dtype != torch.float32:
-                raise RopeSelfCheckError(f"{what}: live inv_freq is {live.dtype}, not float32")
-            if not torch.equal(codec.inv_freq.cpu(), live.cpu()):
-                raise RopeSelfCheckError(f"{what}: codec inv_freq != the live rotary module's")
-            if abs(codec.scaling - float(rot.attention_scaling)) > 1e-6:
-                raise RopeSelfCheckError(f"{what}: attention_scaling {codec.scaling} != live {rot.attention_scaling}")
-            if str(getattr(rot, "rope_type", "default")) not in STATIC_ROPE_TYPES:
-                raise RopeSelfCheckError(f"{what}: live rope type {rot.rope_type!r} is not static")
-            if codec.rope.rotary_dim != 2 * live.numel():
-                raise RopeSelfCheckError(f"{what}: rotary_dim {codec.rope.rotary_dim} != 2 * {live.numel()}")
+    for name, codec in codecs.items() if static else ():
+        what = f"{adapter.spec.name} slot {name} ({dict(describe(codec.rope))})"
+        if live_rope is not None:     # a per-layer-type rotary module (Gemma-4): the slot's own frequency set
+            live, scaling, rtype = live_rope(name)
+        else:
+            assert rot is not None
+            live, scaling, rtype = rot.inv_freq, rot.attention_scaling, getattr(rot, "rope_type", "default")
+        live = live.detach()
+        if live.dtype != torch.float32:
+            raise RopeSelfCheckError(f"{what}: live inv_freq is {live.dtype}, not float32")
+        if not torch.equal(codec.inv_freq.cpu(), live.cpu()):
+            raise RopeSelfCheckError(f"{what}: codec inv_freq != the live rotary module's")
+        if abs(codec.scaling - float(scaling)) > 1e-6:
+            raise RopeSelfCheckError(f"{what}: attention_scaling {codec.scaling} != live {scaling}")
+        if str(rtype) not in STATIC_ROPE_TYPES:
+            raise RopeSelfCheckError(f"{what}: live rope type {rtype!r} is not static")
+        if codec.rope.rotary_dim != 2 * live.numel():
+            raise RopeSelfCheckError(f"{what}: rotary_dim {codec.rope.rotary_dim} != 2 * {live.numel()}")
     n = SELFCHECK_TOKENS
     p = selfcheck_position(adapter, n) if position is None else int(position)
     dev = adapter.input_device
@@ -368,7 +432,9 @@ def rope_selfcheck(adapter: ModelAdapter, *, ids: Sequence[int] | None = None, p
     pos0 = torch.arange(n, device=dev)[None]
     pos_p = pos0 + p
     low = adapter.dtype in (torch.bfloat16, torch.float16)
-    tol_shift = SELFCHECK_TOL["shift"]["low" if low else "fp32"]
+    # float32 caches: cos / sin of angles up to P rad carry ~P * 2^-24 absolute error, so the shift tolerance grows
+    # with P (the real Gemma-4-31B at fp32, P = 262136: 3.9e-4); a wrong rope is off by O(1)
+    tol_shift = SELFCHECK_TOL["shift"]["low"] if low else max(SELFCHECK_TOL["shift"]["fp32"], 4e-9 * p)
     tol_rt = SELFCHECK_TOL["round_trip"]["low" if low else "fp32"]
     with torch.no_grad():
         s0 = adapter.to_slots(adapter.prefill(x, position_ids=pos0).cache, positions=pos0)
@@ -378,7 +444,9 @@ def rope_selfcheck(adapter: ModelAdapter, *, ids: Sequence[int] | None = None, p
     for s in slots:
         layer = s.layers[0]
         a, b, r = s0[s.name][layer], s_p[s.name][layer], back[s.name][layer]
-        shift, rt = _rel(a, b), _rel(a, r)
+        # a slot kept only on a tail of the positions by from_slots (a sliding window shorter than the check, e.g.
+        # Gemma-4 test configs) round-trips that tail
+        shift, rt = _rel(a, b), _rel(a[:, -int(r.shape[1]):], r)
         what = f"{adapter.spec.name} slot {s.name} ({dict(describe(s.rope))})"
         if shift > tol_shift:
             raise RopeSelfCheckError(f"{what}: layer-{layer} content at positions 0 vs {p} differs by {shift:.3e} "

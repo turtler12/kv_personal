@@ -12,7 +12,7 @@ Onboarding: `STARTUP.md`. Current state: this file's §0.
   adapter (`configs/recipes.toml` header; `tests/config/test_canonical_recipes.py` checks the production pipelines):
   GQA (Qwen3) `sup1k_tok` = KVLingo `sup1k` + `stage1.token_features = "embed_t_tm1"`; Ministral -> Mistral
   `sup1k_nu16_tok`; Qwen3.5 / Qwen3.8 the explicit non-token `sup1k_s2`; GLM (MLA) the explicit non-token `sup1k`;
-  Gemma-4 its branch's non-token recipe. Token features work for `gqa`, `qwen3_5`, `mla_dsa` sources
+  Gemma-4-E2B -> 31B the non-token `sup1k_nu15_p128` (docs/GEMMA4.md). Token features work for `gqa`, `qwen3_5`, `mla_dsa` sources
   (`ModelAdapter.token_features`); switch the last two after a GPU smoke. Task maps keep the non-token recipe.
 * **fair-evals is the canonical eval format** (BENCHMARKS.md top): items as published, no length filters, per-pair
   windows counted in each model's own tokenizer, RULER + MRCR, suite `screen8`, by-length plots. The old format is

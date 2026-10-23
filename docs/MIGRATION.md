@@ -23,7 +23,7 @@ eval format are read under that tag only (BENCHMARKS.md "Legacy").
 | `gqa` | Ministral-3B -> Mistral-128B | `sup1k_nu16_tok` (its `sup1k_nu16` + token features; user F1) | to be refit |
 | `qwen3_5` | Qwen3.5 / Qwen3.8 pairs | `sup1k_s2` (EXPLICIT non-token) | `sup1k_s2_tok` defined; switch after a GPU smoke |
 | `mla_dsa` | GLM-4.7-Flash -> GLM-5.3 | `sup1k` (EXPLICIT non-token) | `sup1k_tok` works for it; switch after a GPU smoke |
-| `gemma4_kv` | Gemma-4 pairs (branch gemma4) | the gemma4 branch's non-token recipe | token features not implemented for gemma4_kv (refused) |
+| `gemma4_kv` | Gemma-4-E2B -> Gemma-4-31B | `sup1k_nu15_p128` (non-token; per pair) | token features not implemented for gemma4_kv (refused) |
 
 Task-specific maps (`task_*` of qwen8b-task) keep the non-token recipe (user F2). Experiment pipelines (datamix-8b,
 tokfeat-*, chainrev, selfstudy-*, mistral-longdoc*, vt-think, recipe-block) are unchanged records.
@@ -166,7 +166,8 @@ byte (pod test). Every build below was run twice (a /dev/shm scratch root and /r
 | `generic-selfstudy-v2-qwen3.8` | qwen3.8-27b | `d7c00f089169093c...` (`754e1c0792512e6a`) | same with `--model qwen3.8-27b --pool-pin generic-mix-v2-qwen3.5` | 2B -> Qwen3.8 (built with Qwen3.8's own thinking-on head; its contexts came out byte-equal to the Qwen3.5 set's) |
 | `generic-selfstudy-tasks-qwen3-v3` | qwen3-8b | `ab2849258db2d755...` (facts `e9a52180ac304e2a...`; `f87d5d1977ff8c5a`) | `python -m kvt.data.selfstudy_build build --model qwen3-8b --context-len 9216 --answers-cap 1024 --length-rule budget --add-family tasks --add-rows 590 --add-heldout 45 --add-salt generic-tasks-v1 --report-gates --out-pin generic-selfstudy-tasks-qwen3-v3 --config-out configs/prompts/generic-selfstudy-tasks-qwen3-v3.toml` | `sup1k_tok_tasks`, `sup1k_tok_tasks_qn` |
 | `eval-deveval-v2` | none | `b97be573601ad002...` | `python -m kvt.evals.benches.deveval_build --out-pin eval-deveval-v2` | deveval (loader v2) |
-| `generic-mix-v2-gemma4`, `generic-selfstudy-v2-gemma4` | gemma-4-31b | - | the Gemma session (below) | the Gemma pairs |
+| `generic-mix-v2-gemma4` | gemma-4-31b / gemma4 (fingerprint `cb7cebd439ad854e`) | `2630a07fa20d1252...` | `python -m kvt.data.pool build generic-mix-v2-gemma4 --rule generic-mix-v2 --cache-dir /dev/shm/hf-hub` | both Gemma pairs |
+| `generic-selfstudy-v2-gemma4` | gemma-4-31b | `e10e2f19e61b31e3...` (prompt_sha `6f4253989980f49c`) | `python -m kvt.data.selfstudy_build build --model gemma-4-31b --context-len 9216 --answers-cap 1024 --length-rule v1 --pool-pin generic-mix-v2-gemma4 --out-pin generic-selfstudy-v2-gemma4 --cache-dir /dev/shm/hf-hub --config-out configs/prompts/generic-selfstudy-v2-gemma4.toml` | both Gemma pairs (E2B / E4B: same tokenizer, same receiver) |
 
 Checks (pod, 2026-10-23): every v2 pool has 240 docs (48 per family, >= 32,768 tokens), its 48 chat docs in the
 receiver's own template (Mistral `[INST]` / `[THINK]`, GLM `<|user|>` / `<|assistant|>`, Qwen3.5 `<|im_start|>`; no
@@ -186,31 +187,31 @@ re-enabled the builder reproduces `deveval-eval-v1.json` item for item (pod test
 Durable copies: the pins are on the pod's hot disk (`/root/kvt/data/<pin>`) only; push them with one serialized writer
 (`kvt push data/<pin>` per pin, ~220 MB in all) before relying on another pod.
 
-### Gemma handoff
+### Gemma merge (2026-10-23, branch gemma4 head 9a69fbb6)
 
-* After merging lily (with the `gemma4` chat format fields below and a `chat.parse_unit` path for its stored units):
-  1. `configs/pools/generic-mix-v2.toml [builds]`: `"generic-mix-v2-gemma4" = "gemma-4-31b"`;
-  2. `python -m kvt.data.pool build generic-mix-v2-gemma4 --rule generic-mix-v2 --cache-dir $HF_HUB_CACHE`;
-  3. `python -m kvt.data.selfstudy_build build --model gemma-4-31b --context-len 9216 --answers-cap 1024 --length-rule
-     v1 --pool-pin generic-mix-v2-gemma4 --out-pin generic-selfstudy-v2-gemma4 --cache-dir $HF_HUB_CACHE --config-out
-     configs/prompts/generic-selfstudy-v2-gemma4.toml` (another Gemma receiver whose tokenizer or thinking head
-     differs gets its own `generic-selfstudy-v2-<receiver>`);
-  4. each Gemma pair's `[data]` (required: `load_pair` refuses a pair without it) and the Gemma tokenizers in
-     `configs/data_tokenizers.toml [fingerprints]`. The data-tokenizer guard refuses the Gemma pipelines until then.
-* `gemma4_kv` adapters keep `token_features = False` (the default): a token-feature recipe on a Gemma source is refused.
-* Chat format fields for `gemma4` (track B6, read from the pinned `google/gemma-4-31B-it@842da379` chat_template.jinja;
-  verify `gemma4_e2b` against its own template): `user_open = "<|turn>user\n"`, `user_close = "<turn|>\n"`,
-  `assistant_end = "<turn|>\n"` (assistant head `<|turn>model\n`), `turn_think = ("<|channel>thought\n",
-  "\n<channel|>")` (NOTE the newline before `<channel|>` in a RENDERED history turn, unlike the generation layout of
-  `join_turn`), `think_strip = "none"`, `content_strip = "space"` (`strip_thinking(...) | trim`), `user_strip =
-  "space"` (`| trim`), `after_think_strip = "none"`, `block_when = "reasoning"`, `no_think = ""`, `past_reasoning =
-  "drop"` (thinking gate: only turns after the last user message; `preserve_thinking` applies to tool calls only),
-  `merge_users = None` (consecutive users are separate turns; consecutive assistant messages merge into one model
-  turn, which `render` refuses). Add a `gemma4` case to `tests/models/test_chat_multiturn.py` (vendor the template).
-  Its pool chat units then read `<|turn>user\n{prompt}<turn|>\n<|turn>model\n<|channel>thought\n{think}\n<channel|>
-  {answer}<turn|>` (thinking-off head; the Gemma session notes' render lacked the `\n` before `<channel|>`).
-* Conflicts to expect (from the audit): `kvt/models/chat.py` (add `gemma4` / `gemma4_e2b`; the `ernie4_5` format is
-  gone), `kvt/models/placement.py` (take Gemma's `_work` and `_gemma4_dims`, alias `work_bytes`), `kvt/pipeline/dag.py`
-  (keep `eval_tokens` / `lay`, add `native_head`; `plan()` now also calls `check_data_tokenizers`), `kvt/evals/run.py`
-  (union of imports; `filter_tok` is gone everywhere), `configs/recipes.toml` and the test registries / presets
-  (union; the model count drops by the 2 ERNIE models), every other file either side.
+Merged: the Gemma-4 adapter (`kvt/models/gemma4.py`, kinds `gemma4` / `gemma4_kv`; the fixed-capacity decode state
+removed: the paged state is the only decode path), paged decode, rope / registry, chat formats `gemma4` / `gemma4_e2b`
+with the multi-turn fields (pinned by `tests/models/test_chat_multiturn.py` against the vendored 31B / E2B templates;
+`past_reasoning = "drop"`, rendered block `<|channel>thought\n` .. `\n<channel|>`), the `+nativehead` map arm (now strict:
+a prompt must open with the whole head; an empty head = nothing native), the infra fixes (capture / held-out sizing,
+`slot_rows` tail-only mapping, SDPA recompute context, no-cuDNN student, turn_mask native rows, runner skipping done
+steps, engine slot shrink, restore skipping `_raw`, slot-cache `ENTRY_SHARE`), configs (models gemma-4-{e2b,e4b,31b},
+pairs gemma-4-{e2b,e4b}__gemma-4-31b with `[data]`, pipeline `gemma4` on screen8 n = 100 with `sup1k_nu15_p128`),
+recipes `sup1k_nu15` / `sup1k_nu15_p128`, docs/GEMMA4.md, the RUN_TRACKER Gemma section (labelled pre-canonical),
+`final_plots/layers/gemma-4-e2b_gemma-4-31b.png`.
+Dropped (stay on branch gemma4): pipelines gemma4-night / -h / -kvh / -frame / -nativehead, models gemma-4-e2b-h / -kvh
+and their pairs, kind `gemma4_kvh` (+ the per-slot `band_record` form), the stage-1 `frame` knob, recipes
+`sup1k_nu15_{r64,lr1e3,ctx,frame,p128_ctx,p128_frame}`, `sup1k_nu{24,12,8}_p32`, `sup1k_nu24_p128`, the env knobs
+`KVT_STAGE1_HELDOUT` (it made a fit record depend on the shell; the held-out pass always runs again) and
+`KVT_SLOT_CACHE_SHARE` (unused after the h sources; `DISK_SHARE` is a constant again), the module flag
+`VALUE_RENORM` (always on). Placement: one `work_bytes(tokens, s, t, kind, s_all, t_all)` (windowed per-token bytes;
+capture keeps every position).
+Guards added with the merge: the data guard refuses a pool whose chat docs are not rendered like the receiver's own
+template (`kvt.config.validate.same_chat_units`: a probe exchange rendered by the pool's format vs the receiver's), so
+the non-Qwen `generic-mix-v1-*` builds are legacy-only; the `--add-family` self-study builders refuse a receiver whose
+tokenizer is not the base set's count tokenizer (`check_base_tokenizer`); stored chat units are parsed with their
+recorded format (`kvt.data.chatunits.stored_format`, `chat.parse_unit`) in `tasks_gen.plain_conversation` and the
+self-study chat family (same output on all 5,417 chat units, pod check).
+Re-keys: the Gemma maps (new pins, recipe); `tests/config/test_config_keys.py` PINNED_MAPPED_RESULT_KEY re-pinned
+(filter_tokenizer removal, as every result key).
+The two Gemma pins were built once (CPU, from this tree), not with the twice-built equal-sha check of the other pins.

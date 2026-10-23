@@ -24,7 +24,9 @@ if TYPE_CHECKING:
     from transformers import PretrainedConfig, PreTrainedTokenizerBase
 
 ADAPTERS: dict[AdapterKind, str] = {"gqa": "kvt.models.gqa:GqaAdapter", "mla_dsa": "kvt.models.mla_dsa:MlaDsaAdapter",
-                                    "qwen3_5": "kvt.models.qwen3_5:Qwen35Adapter"}
+                                    "qwen3_5": "kvt.models.qwen3_5:Qwen35Adapter",
+                                    "gemma4": "kvt.models.gemma4:Gemma4Adapter",
+                                    "gemma4_kv": "kvt.models.gemma4:Gemma4KvAdapter"}
 """Adapter kind -> ``module:Class``. A new family is one line here (``ModelSpec.adapter`` names a key)."""
 
 
