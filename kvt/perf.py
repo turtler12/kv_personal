@@ -104,7 +104,7 @@ class Perf:
     def __post_init__(self) -> None:
         from kvt.config.load import load_evals, load_globals, load_models
         from kvt.models import registry
-        from kvt.models.placement import stage_tokens
+        from kvt.models.placement import perf_need
         from kvt.pipeline.tensor_parallel import rank_layout as step_layout
 
         self.models, self.rules, self.evals = load_models(), load_globals(), load_evals()
@@ -113,7 +113,8 @@ class Perf:
         self.method = load_method(self.preset) if self.preset else self.pair.maps[self.map_name].method
         self.speed = SpeedConfig().over(self.pair.speed)
         self.src_spec, self.tgt_spec = self.models[self.pair.source], self.models[self.pair.receiver]
-        lay = step_layout(self.src_spec, self.tgt_spec, stage_tokens(self.rules, self.method), train=True)
+        tokens, work = perf_need(self.rules, self.method, self.src_spec, self.tgt_spec)
+        lay = step_layout(self.src_spec, self.tgt_spec, tokens, train=work)
         t0 = time.perf_counter()
         self.src = registry.load(self.src_spec, lay.placement("source"), speed=self.speed)
         self.tgt = registry.load(self.tgt_spec, lay.placement("receiver"), train=True, speed=self.speed)
@@ -392,7 +393,7 @@ def perf_degree(pair: str, *, map_name: str | None, preset: str | None) -> int:
     """The tensor-parallel degree ``kvt perf`` runs ``pair`` at on this host's GPUs (the training layout of the timed
     recipe under the pair's ``tensor_parallel``, as a pipeline plans it): 1 = one process."""
     from kvt.config.load import load_globals, load_method, load_models, load_pair
-    from kvt.models.placement import Gpus, stage_tokens
+    from kvt.models.placement import Gpus, perf_need
     from kvt.pipeline.tensor_parallel import plan_layout
 
     if map_name is None and preset is None:
@@ -400,8 +401,9 @@ def perf_degree(pair: str, *, map_name: str | None, preset: str | None) -> int:
     p = load_pair(pair, maps=() if map_name is None else (map_name,))
     method = load_method(preset) if preset else p.maps[str(map_name)].method
     models, speed = load_models(), SpeedConfig().over(p.speed)
-    lay = plan_layout(models[p.source], models[p.receiver], Gpus.detect(), stage_tokens(load_globals(), method),
-                      train=True, degree=speed.tensor_parallel)
+    tokens, work = perf_need(load_globals(), method, models[p.source], models[p.receiver])
+    lay = plan_layout(models[p.source], models[p.receiver], Gpus.detect(), tokens, train=work,
+                      degree=speed.tensor_parallel)
     return lay.tp
 
 

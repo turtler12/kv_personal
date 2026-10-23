@@ -240,7 +240,8 @@ class AnswersBody(_Body):
             from kvt.pipeline.tensor_parallel import rank_layout
 
             devs = local_devices()
-            place = Placement(devs) if devs else rank_layout(None, self.recv, stage_tokens(rules),
+            tokens = int(self.args.get("tokens", stage_tokens(rules)))   # type: ignore[call-overload]  # as planned
+            place = Placement(devs) if devs else rank_layout(None, self.recv, tokens,
                                                              train=False).placement("receiver")
             adapter = registry.load(self.recv, place, speed=sctx.speed)
             gen = LocalGenerator.from_adapter(adapter, speed=sctx.speed, loop=rules.loop)
@@ -307,8 +308,8 @@ class FitBody(_Body):
 
         devs = local_devices()
         if self.stats_only:
-            moments(self.fi, Models(self.fi, sctx.speed, train=False, devices=devs), speed=sctx.speed, log=sctx.log,
-                    keep=False)
+            moments(self.fi, Models(self.fi, sctx.speed, train=False, devices=devs, step="stats"), speed=sctx.speed,
+                    log=sctx.log, keep=False)
             return
         fit(self.fi, speed=sctx.speed, stop=LedgerStopSignal(self.node.key), log=sctx.log, devices=devs)
         rec = load_record(paths.hot(paths.map_record_rel(self.fi.pair.name, self.fi.run_key)))

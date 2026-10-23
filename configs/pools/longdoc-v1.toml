@@ -1,0 +1,39 @@
+# THE build rule of the stage-1 NATURAL long-document pool longdoc-v1 (kvt/data/pool.py, mode "natural"): fewer,
+# longer stage-1 docs for a pair whose window is long (Ministral-3B -> Mistral-128B: 262,144 tokens).
+#
+# Doc rule (one per pair): a doc = ONE natural document of the units pin (a whole code repo, a PG19 book, a Hansard
+# bound volume), never packed with another and never char-capped; eligible when its natural length reaches
+# doc_tokens = L1 tokens of the build's tokenizer (the pair's own, add_special_tokens=False), and the stored doc is its
+# head cut at a whitespace boundary just past L1 tokens. L1 = min(context_max of source, receiver) of the pair the build
+# serves (doc_tokens = "L1": kvt.data.pool.resolve_doc_tokens; Ministral-3B / Mistral-128B: 262144, both at the 128B
+# tokenizer pin 22b2b868). Stage 1 reads <s> + the first context_len - 1 content tokens of a doc (BOS included in
+# context_len, DocRules.count_prefix), so one pool serves every context_len <= L1 (200 x 32,768 and 25 x 262,144 of
+# the same docs: nested, configs/recipes.toml s1_ld200x32k / s1_ld25x256k).
+#
+# Families: code, books, dialogue. chat and puzzle are dropped (no natural source reaches 256k; their stored units
+# carry Qwen chat markup, docs/TOKENIZER_ISSUES.md). Per family the first docs_per_family eligible units in the units
+# pin's order; a family short of them is REPORTED (manifest provenance.shortfalls, stderr), not raised, and the rows
+# interleave the families in proportion to the docs each has (equal counts: code, books, dialogue, code, ... so the
+# first 25 rows are 9 / 8 / 8 and the 72nd code doc is row 213). If the Hansard volume unit does not verify, the units pin
+# simply has no dialogue rows: the pool is code + books, and the recipes' family quotas change to 104 / 96 and 13 / 12.
+#
+# Units pin "longdoc-units-v1" (NOT BUILT YET; the build refuses with a message until data/longdoc-units-v1 exists):
+# units.jsonl rows {key, uid, source, text, license, side}, ONE ROW PER NATURAL DOCUMENT, in a fixed hashed order per
+# key (e.g. sha256 order of the doc id, as generic-mix-units-v1); key = code (one repo of codeparrot/github-code-clean
+# @c48d40f9, its files joined in path order, vendor / venv / generated paths dropped) | books (one PG19 book) | dialogue
+# (one Hansard bound volume); side = the generic-v1 hash split side, decontaminated against RULER, MRCR, QuALITY and
+# LongBench v2 (title + 13-gram) and the evals' own docs. Only the stream side is read here (`sides`); the selfstudy
+# side is stage 2's.
+mode = "natural"
+units = "longdoc-units-v1"
+families = ["code", "books", "dialogue"]
+sources = { code = ["code"], books = ["books"], dialogue = ["dialogue"] }
+sides = ["stream"]
+docs_per_family = 96            # 72 / 64 / 64 train at 200 docs (+ spare for a disjoint replicate draw)
+doc_tokens = "L1"
+selection = { dataset_name = "kvt-domain/longdoc-v1", split = "train" }
+
+# pool pin -> the model whose tokenizer counts its docs; doc_tokens resolves against the pair(s) with this receiver
+# and its tokenizer.
+[builds]
+"longdoc-v1-mistral-128b" = "mistral-128b"

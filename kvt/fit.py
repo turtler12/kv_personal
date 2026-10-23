@@ -39,7 +39,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from kvt import paths
 from kvt.config.keys import h16, job_key, plain, run_key, stats_key
@@ -317,19 +317,22 @@ class Models:
     """Source and receiver on the pair's layout (``kvt.models.placement.step_layout``), loaded on first use (one
     load per process). ``devices`` overrides the layout (CPU runs)."""
 
-    def __init__(self, fi: FitInputs, speed: SpeedConfig, *, train: bool, devices: tuple[str, ...] | None) -> None:
-        self.fi, self.speed, self.train, self.devices = fi, speed, train, devices
+    def __init__(self, fi: FitInputs, speed: SpeedConfig, *, train: bool, devices: tuple[str, ...] | None,
+                 step: Literal["stats", "fit"] = "fit") -> None:
+        self.fi, self.speed, self.train, self.devices, self.step = fi, speed, train, devices, step
         self._pair: tuple[ModelAdapter, ModelAdapter] | None = None
 
     def __call__(self) -> tuple[ModelAdapter, ModelAdapter]:
         if self._pair is None:
             from kvt.models import registry
             from kvt.models.base import Placement
-            from kvt.models.placement import stage_tokens
+            from kvt.models.placement import step_need
             from kvt.pipeline.tensor_parallel import rank_layout
 
-            lay = None if self.devices else rank_layout(self.fi.src, self.fi.tgt,
-                                                        stage_tokens(self.fi.ctx.rules, self.fi.method), train=True)
+            fi = self.fi    # sized as the plan sized this step (kvt.pipeline.dag pair_gpus)
+            tokens, work = step_need(fi.ctx.rules, fi.method, fi.src, fi.tgt, step=self.step,
+                                     stats=fi.stats_key is not None)
+            lay = None if self.devices else rank_layout(fi.src, fi.tgt, tokens, train=work)
 
             share = self.speed.receiver_first_share
             if lay is not None and share != "auto" and len(lay.receiver) > 1:
