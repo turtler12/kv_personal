@@ -268,6 +268,11 @@ are unchanged (`:213-226`). It is never selected on eval benchmarks.
 * The source corpus is FineWeb, an eval-matched corpus or a task corpus; anything else is refused
   (`kvt/learn.py:430-434`). The base is cached in `_base_cache` (`:468-487`). The held-out NRMSE on the selection docs is
   a diagnostic only (`:563`).
+* **Token-identity features (opt-in, 2026-10-23, `stage1.token_features = "embed_t_tm1"`; `kvt/maps/tokfeat.py`):**
+  every target (slot, layer) design becomes `[band KV features | E_src[id_t] | E_src[id_{t-1}]]` (the source's input
+  embedding rows, zero previous token at position 0; one shared block of the feature groups, map input
+  `(0, "tok")`), solved by the same ridge. Every application (stage-1 held-out pass, stage 2, eval prefixes) looks
+  the rows up from the token ids: no receiver forward on the context. Off by default and key-neutral.
 
 ### 4.2 Stage 2: rank-16 adapter distilled by final-logit forward KL, corpus version (`distill_artifact`, `kvt/distill.py:710-955`)
 * **What is trained** (`init_trainable`, `kvt/distill.py:425-457`): per target layer and kind, `W = W0 + A B`, with

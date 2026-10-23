@@ -6,7 +6,8 @@ names (slot-major inputs), solved per (target layer, slot) from the fp64 moments
 no-bias map, ``center = false``) or centered. Per-slot ``intercept``: ``none``; ``fit`` (uncentered + a column of
 ones, its weight stored as ``y_mean``); ``auto`` = fit both and keep the intercept only where it lowers that slot's
 held-out NRMSE (strictly; ``glm5_map.py:978-989``, the GLM index slot). The held-out NRMSE of the final map is
-recorded (diagnostic) whenever the doc set has select docs.
+recorded (diagnostic) whenever the doc set has select docs. ``token_features`` (``kvt.maps.tokfeat``): every design
+ends with the groups' shared token-identity block (``kvt.methods.ridge.fit_layers``), the same for every nu.
 
 Solved maps go to host memory as they are solved (:class:`_Spill`), so no solve holds an earlier one on the device.
 
@@ -32,6 +33,7 @@ import torch
 from torch import Tensor
 
 from kvt.config.schema import ReldepthRidgeConfig
+from kvt.maps import tokfeat
 from kvt.maps.artifact import SlotLayerMap, SlotMap
 from kvt.methods.base import Record, Stage1Context, register_stage1
 from kvt.methods.nrmse import Heldout, heldout_pass
@@ -174,6 +176,10 @@ def _solve(cfg: ReldepthRidgeConfig, ctx: Stage1Context, *, every_choice: bool) 
     m = ctx.moments()
     tgt = ctx.tgt_cache
     bands = reldepth_bands(ctx.src_cache, tgt, ctx.routing, ctx.groups, cfg.nu)
+    want = () if cfg.token_features == "none" else (tokfeat.KINDS[cfg.token_features],)
+    if any(g.shared != want for g in ctx.groups):
+        raise ValueError(f"reldepth_ridge: token_features {cfg.token_features!r} but the feature groups' shared "
+                         f"blocks are {[g.shared for g in ctx.groups]} (kvt.fit.fit_inputs adds them)")
 
     train: dict[tuple[bool, str, int], tuple[float, float]] = {}
     t_in = [0.0]
@@ -208,6 +214,8 @@ def _solve(cfg: ReldepthRidgeConfig, ctx: Stage1Context, *, every_choice: bool) 
     rec: dict[str, object] = {"kind": ReldepthRidge.kind, "nu": cfg.nu, "center": cfg.center,
                               "bands": band_record(bands, ctx.routing, ctx.groups, tgt),
                               "solve_fallbacks": dict(fallbacks)}   # no timings: a sweep's record == a single fit's
+    if cfg.token_features != "none":   # the shared token-identity block every design ends with (kvt.maps.tokfeat)
+        rec["token_features"] = cfg.token_features
     return Solved(cfg=cfg, auto=auto, base=base, with_icpt=with_icpt, keeps=tuple(keeps), rec=rec,
                   seconds=time.perf_counter() - t0 - t_in[0], train=train)
 

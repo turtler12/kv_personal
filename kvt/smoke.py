@@ -88,7 +88,10 @@ def smoke_pair(source: ModelSpec, receiver: ModelSpec, slot_map, *, map_dtype: t
     """The receiver over a mapped prefix vs over its own prefill (module doc)."""
     from kvt.maps.bridge import mapped_prefix
 
+    from kvt.maps import tokfeat
+
     src, tgt = _load(source, devices, length), _load(receiver, devices, length)
+    tokfeat.enable(src, tokfeat.map_kind(slot_map))
     ids = _ids(tgt, length, seed)
     native = tgt.prefill(ids[:, :-1].to(tgt.input_device)).cache
     mapped = mapped_prefix(src, tgt, slot_map.to(tgt.input_device), ids[:, :-1], map_dtype=map_dtype)

@@ -1,0 +1,17 @@
+# Token-identity stage-1 features on Qwen3-1.7B -> Qwen3-8B (2026-10-23): one knob (stage1.token_features =
+# "embed_t_tm1") vs the datamix maps s1_nu8 (stage 1 alone) and sup1k (+ stage 2). RULER by category (thinking off),
+# as datamix-8b.toml job 1, whose natives and baselines are cache hits. Each map fits on ONE GPU.
+gpus = "auto"
+retries = 3
+retry_backoff_s = [60, 300, 900]
+allow_paid = false
+screen_n = 100
+evals = ["ruler"]
+think = ["off"]
+pass = "full"
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-8b"
+maps = ["s1_tok", "sup1k_tok"]
+controls = []
+arms = ["native:source", "map:*", "native:receiver"]

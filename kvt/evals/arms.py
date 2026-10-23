@@ -30,6 +30,7 @@ from torch import Tensor
 from kvt.config.schema import BackendId, EvalRegistry, EvalSpec, JobConfig, MapDtype, OpenRouterEndpoint, PairConfig
 from kvt.config.validate import scope_evals
 from kvt.evals.base import ArmId, ArmRef
+from kvt.maps import tokfeat
 from kvt.maps.artifact import SlotMap
 from kvt.maps.bridge import mapped_cache, mapped_prefix
 from kvt.models.base import ModelAdapter, NativeCache, PrefixProvider
@@ -165,6 +166,7 @@ class MappedPrefix:
         start = 0
         for part in self.source.capture_chunks(ids, stride=1, chunk=src):
             m = int(next(x for per in part.values() for x in per if x is not None).shape[1])
+            part = tokfeat.attach(part, self.source, ids, start=start, rows=m)   # switched on: id lookups
             step = max(1, (budget - m * kv) // (t + t * dtype.itemsize // receiver.dtype.itemsize))
             for a in range(0, m, step):
                 sub = {k: [None if x is None else x[:, a:a + step] for x in per] for k, per in part.items()}

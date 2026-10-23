@@ -26,7 +26,7 @@ from kvt.config.load import load_globals
 from kvt.config.schema import GlobalsConfig
 from kvt.maps.artifact import SlotLayerMap, SlotMap
 from kvt.models.base import CacheSpec, Routing, input_order
-from kvt.stats.base import FeatureGroup, GroupMoments, Moments
+from kvt.stats.base import SHARED_LAYER, FeatureGroup, GroupMoments, Moments
 
 log = logging.getLogger(__name__)
 
@@ -286,7 +286,8 @@ def fit_layers(m: Moments, route: Routing, groups: Sequence[FeatureGroup], tgt: 
                                                                                     Tensor | None]],
                slot_kwargs: Callable[[str], Mapping[str, object]] | None = None) -> list[SlotLayerMap]:
     """Per MAPPED target slot and layer: the band of source layer POSITIONS (``bands(t)``, mapped to the group's layer ids),
-    the slot-major inputs, and ``solve(gm, x_index, slot, pos, width=..., **slot_kwargs(slot))`` -> SlotLayerMap."""
+    the slot-major inputs (then the group's shared blocks, ``FeatureGroup.shared``: read by every target layer), and
+    ``solve(gm, x_index, slot, pos, width=..., **slot_kwargs(slot))`` -> SlotLayerMap."""
     out: list[SlotLayerMap] = []
     for slot in tgt.mapped_slots:
         sources = route[slot.name]
@@ -294,7 +295,7 @@ def fit_layers(m: Moments, route: Routing, groups: Sequence[FeatureGroup], tgt: 
         gm = m.groups[grp.name]
         for pos, t in enumerate(slot.layers):
             band = tuple(grp.layers[i] for i in bands(t))
-            inputs = input_order(sources, band)
+            inputs = input_order(sources, band) + tuple((SHARED_LAYER, sh) for sh in grp.shared)
             W, xm, ym = solve(gm, grp.index(inputs), slot.name, pos, width=slot.width,
                               **(slot_kwargs(slot.name) if slot_kwargs else {}))
             out.append(SlotLayerMap(target_layer=t, target_slot=slot.name, inputs=inputs, heads=slot.heads, W=W,

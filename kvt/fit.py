@@ -277,6 +277,16 @@ def _fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
     src_cache, tgt_cache = (ctx.cached(("cache_spec", s.name), partial(cache_spec, s)) for s in (src, tgt))
     route = routing(src_cls, tgt_cls, src_cache, tgt_cache)
     groups = feature_groups(route, src_cache)
+    tokens = token_features(m)
+    if tokens != "none":   # one shared block of exact token-identity features in every design (kvt.maps.tokfeat)
+        from kvt.maps.tokfeat import hidden_size, with_tokens
+        from kvt.models.registry import hf_config
+
+        if src.adapter != "gqa":
+            raise ValueError(f"{pair_name}:{map_name}: stage1.token_features is implemented for GQA sources only "
+                             f"(source adapter {src.adapter!r})")
+        hidden = ctx.cached(("hidden_size", src.name), lambda: hidden_size(hf_config(src)))
+        groups = with_tokens(groups, tokens, hidden)
     schemes = {"source": src_cls.SLOT_SCHEME, "receiver": tgt_cls.SLOT_SCHEME}
     s1 = stage1_plugin(m.stage1.kind)
     skey = None
@@ -312,10 +322,16 @@ def _fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
                      extra=extra)
 
 
+def token_features(m: MethodConfig) -> str:
+    """The stage-1 ``token_features`` knob of ``m`` (``"none"`` for stage-1 kinds without it)."""
+    return str(getattr(m.stage1, "token_features", "none"))
+
+
 # ------------------------------------------------------------------------------------------------- models
 class Models:
     """Source and receiver on the pair's layout (``kvt.models.placement.step_layout``), loaded on first use (one
-    load per process). ``devices`` overrides the layout (CPU runs)."""
+    load per process), the source's token features switched on per the method (``kvt.maps.tokfeat``). ``devices``
+    overrides the layout (CPU runs)."""
 
     def __init__(self, fi: FitInputs, speed: SpeedConfig, *, train: bool, devices: tuple[str, ...] | None) -> None:
         self.fi, self.speed, self.train, self.devices = fi, speed, train, devices
@@ -342,6 +358,9 @@ class Models:
 
             src = registry.load(self.fi.src, place("source"), speed=self.speed)
             tgt = registry.load(self.fi.tgt, place("receiver"), train=self.train, speed=self.speed)
+            from kvt.maps import tokfeat
+
+            tokfeat.enable(src, token_features(self.fi.method))   # every source slot of this fit carries them
             self._pair = (src, tgt)
         return self._pair
 

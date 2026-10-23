@@ -550,7 +550,13 @@ class ReldepthRidgeConfig(_Config):
     ridge with ``lam`` (scaling and solve dtype: ``GlobalsConfig.fit``), uncentered
     (``center=False``: the paper's no-bias map) or centered. ``intercept`` per TARGET slot
     (key ``"*"`` = every slot not listed): ``none``; ``fit`` (augmented ones column, also penalised); ``auto`` = fit
-    both and keep the intercept only if its held-out NRMSE is strictly lower (GLM index, ``glm5_map.py:978-989``)."""
+    both and keep the intercept only if its held-out NRMSE is strictly lower (GLM index, ``glm5_map.py:978-989``).
+
+    ``token_features`` (2026-10-23; :data:`KEY_NEUTRAL`, so every key without it is unchanged): ``none``, or exact
+    token-identity features appended to every target (slot, layer) design after its band's KV features
+    (``kvt.maps.tokfeat``): ``embed_t_tm1`` = ``[E_src[id_t], E_src[id_{t-1}]]`` from the SOURCE's input embedding
+    table (zeros for the previous token at a sequence start), one block shared by every target layer; position-free,
+    so it joins the RoPE-free design. Every map application supplies it from the token ids (no receiver forward)."""
 
     kind: Literal["reldepth_ridge"] = "reldepth_ridge"
     docs: DocSetConfig
@@ -558,6 +564,7 @@ class ReldepthRidgeConfig(_Config):
     lam: float
     center: bool
     intercept: Mapping[str, Literal["none", "fit", "auto"]]
+    token_features: Literal["none", "embed_t_tm1"] = field(default="none", metadata=KEY_NEUTRAL)
 
     def _check(self) -> None:
         self._require(self.nu >= 1 and self.lam > 0, "nu >= 1, lam > 0")

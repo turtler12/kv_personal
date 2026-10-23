@@ -58,6 +58,18 @@ override = { "stage2" = "none", "stage1.docs.name" = "generic-mix-v1-retr" }
 preset = "kvlingo"
 evals = "selection"
 override = { "stage1.docs.name" = "generic-mix-v1-retr", "stage2.data.prompts" = "generic-selfstudy-retr-qwen3-v1", "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768 }
+# Token-identity features in stage 1 (2026-10-23, after sup1k lost UUID keys / values on RULER): one knob vs s1_nu8 /
+# sup1k = stage1.token_features: every target (slot, layer) design gets [E_src[id_t], E_src[id_{t-1}]] (the source's
+# input embedding rows, 2 x 2048 for Qwen3-1.7B) appended to its band's KV features (kvt/maps/tokfeat.py). New moments
+# (the feature groups change); same docs, nu 8, lam, stage 2.
+[maps.s1_tok]                     # stage 1 alone (vs s1_nu8)
+preset = "kvlingo"
+evals = "selection"
+override = { "stage2" = "none", "stage1.token_features" = "embed_t_tm1" }
+[maps.sup1k_tok]                  # + sup1k's stage 2 (vs sup1k)
+preset = "kvlingo"
+evals = "selection"
+override = { "stage1.token_features" = "embed_t_tm1" }
 
 # Qwen3.5 hybrid pair (qwen3.5-0.8b__qwen3.5-4b, branch qwen35-mapper): stage-1 nu counts BLOCKS of (L, L, L, F)
 # (kvt/methods/reldepth_ridge.py reldepth_bands), so nu 2 here is not the Qwen3 ladder's nu 2.
