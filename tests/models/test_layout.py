@@ -149,6 +149,11 @@ CONFIGS = {   # what kvt.models.placement.tp_dims reads of the pinned config.jso
     "mistral-128b": SimpleNamespace(model_type="ministral3", num_attention_heads=96, num_key_value_heads=8, head_dim=128,
                                     hidden_size=12288, intermediate_size=28672, num_hidden_layers=88, vocab_size=131072,
                                     tie_word_embeddings=False),
+    # the text_config of the pinned Ministral-3-3B config.json (b6d637be): read since the stats step is sized by the
+    # stage-1 capture (kvt.models.placement.step_need), which lets the TP planner consider the source on 8x180
+    "ministral-3b": SimpleNamespace(model_type="ministral3", num_attention_heads=32, num_key_value_heads=8, head_dim=128,
+                                    hidden_size=3072, intermediate_size=9216, num_hidden_layers=26, vocab_size=131072,
+                                    tie_word_embeddings=True),
     "glm4.7-flash": SimpleNamespace(model_type="glm4_moe_lite", num_attention_heads=20, num_key_value_heads=20,
                                     hidden_size=2048, intermediate_size=10240, num_hidden_layers=47, q_lora_rank=768,
                                     n_routed_experts=64, moe_intermediate_size=1536, **_GLM),

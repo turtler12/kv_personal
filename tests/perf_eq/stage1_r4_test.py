@@ -81,6 +81,32 @@ def test_cached_moments_equal_uncached(tmp_path: Path, monkeypatch: pytest.Monke
         assert torch.equal(cold[name], t), name
 
 
+def test_slot_cache_off_reads_and_writes_nothing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """KVT_SLOT_CACHE=off: no entry written, an existing entry not read (every doc prefilled), the same sums."""
+    src, tgt = gqa_pair()
+    docs = docset(3, 0)
+    monkeypatch.setenv("KVT_SLOT_CACHE", "off")
+    off = moments(src, tgt, docs, tmp_path / "a")
+    assert entries() == []
+    monkeypatch.setenv("KVT_SLOT_CACHE", "on")
+    on = moments(src, tgt, docs, tmp_path / "b")
+    assert len(entries()) == 2 * 3
+    monkeypatch.setenv("KVT_SLOT_CACHE", "off")
+    calls = {"n": 0}
+    for a in (src, tgt):
+        real = a.capture_slots
+
+        def counted(*args, _real=real, **kw):  # noqa: ANN002, ANN003, ANN202
+            calls["n"] += 1
+            return _real(*args, **kw)
+
+        a.capture_slots = counted  # type: ignore[method-assign]
+    again = moments(src, tgt, docs, tmp_path / "c")
+    assert calls["n"] > 0                                # the entries exist but are not read
+    for name, t in on.items():
+        assert torch.equal(off[name], t) and torch.equal(again[name], t), name
+
+
 def test_shared_model_is_prefilled_once_across_pairs(tmp_path: Path) -> None:
     from tests.fakes.fake_adapter import FakeAdapter, FakeConfig
 

@@ -136,6 +136,22 @@ def test_longdoc_pipeline_plans(pod: str, monkeypatch: pytest.MonkeyPatch) -> No
     lines = D.plan_lines(dag)
     assert any("ministral-3b -> mistral-128b capture @ 262144 tensor_parallel 4" in x for x in lines), "\n".join(lines)
     assert ctx.pipeline.speed.moments_device == "cpu"
+    assert not [i for i in dag.issues if "moment sums" in i.msg]
+
+
+def test_moment_sums_are_not_in_the_stats_size(models, monkeypatch: pytest.MonkeyPatch) -> None:  # noqa: ANN001
+    """The stats step is sized by the capture alone: right only with the sums on the host. Under any other
+    moments_device a stats step longer than evals.context_cap is a plan warning naming the ~49.7 GB sums."""
+    from kvt.models.placement import Gpus
+    from kvt.pipeline import dag as D
+
+    assert P.moment_sums_bytes(models["ministral-3b"], models["mistral-128b"]) == 2 * 8 * (26624 ** 2 + 26624 * 90112)
+    monkeypatch.setenv("HF_HUB_OFFLINE", "1")
+    monkeypatch.setattr(D, "_hf_config", lambda spec: CONFIGS[spec.name])
+    ctx = D.load_context(PIPES / "mistral-longdoc.toml", gpus=Gpus.parse("4x150.75"))
+    ctx.pipeline = replace(ctx.pipeline, speed=replace(ctx.pipeline.speed, moments_device="auto"))
+    warned = [i for i in D.plan(ctx).issues if "moment sums" in i.msg]
+    assert len(warned) == 1 and "262144" in warned[0].msg and "49.7 GB" in warned[0].msg, warned
 
 
 def test_moments_device_values() -> None:

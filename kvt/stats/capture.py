@@ -372,8 +372,13 @@ class Lookup:
     def put(self, path: Path, host: list[tuple[Future[Any], int]]) -> None:
         """Hand one doc's host pieces (:func:`_host`) to the background writer, first waiting for earlier slot writes
         while those in flight would hold more than ``HOST_SHARE`` of the host's free memory. Tensor parallel: rank 0
-        only (every rank holds the same slots)."""
+        only (every rank holds the same slots). Slot cache switched off (``KVT_SLOT_CACHE=off``): the copies are
+        awaited (the GPU slots are released as before) and nothing is written."""
         if not tp.is_main:
+            return
+        if not self.cache.enabled:
+            for f, _n in host:
+                f.result()
             return
         nbytes = sum(n for _f, n in host)
         for f, _n in host:   # the doc's GPU slots stay referenced until their host copies ran: wait for them, so the

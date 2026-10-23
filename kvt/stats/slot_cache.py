@@ -53,6 +53,14 @@ def root() -> Path:
     return paths.hot_only() / "slots"
 
 
+def enabled() -> bool:
+    """False when ``KVT_SLOT_CACHE=off``: every lookup is a miss (the doc is prefilled) and nothing is written. For a
+    run whose entries the hot disk cannot hold beside other pipelines' (a 262,144-token doc of Ministral-3B ->
+    Mistral-128B is ~7.6 GB of slots; the budget would evict the other entries first). Speed only: results are the
+    same either way (a hit is bitwise the prefill)."""
+    return paths.slot_cache_on()
+
+
 @functools.cache
 def _code_sha(module: str) -> str:
     return h16([atomic.sha256_file(Path(importlib.import_module(m).__file__))  # type: ignore[arg-type]
@@ -77,13 +85,17 @@ class SlotCache:
                                  "dtype": str(adapter.dtype), "code": _code_sha(cls.__module__),
                                  "torch": torch.__version__, "transformers": transformers.__version__})
         self.names = [(s, layer) for s in adapter.cache.slot_names for layer in adapter.cache.slot(s).layers]
+        self.enabled = enabled()
 
     def path(self, ids: Sequence[int]) -> Path:
         return self.dir / f"{h16(list(ids))}-s{self.stride}.safetensors"
 
     # ---------------------------------------------------------------------------------------------- read
     def header(self, path: Path) -> tuple[int, dict[str, tuple[int, int]]] | None:
-        """(rows, name -> (data offset, row bytes)) of an entry of this model, or None (missing / mismatched)."""
+        """(rows, name -> (data offset, row bytes)) of an entry of this model, or None (missing / mismatched / the
+        cache switched off)."""
+        if not self.enabled:
+            return None
         try:
             with open(path, "rb") as fh:
                 n = int.from_bytes(fh.read(8), "little")

@@ -27,6 +27,7 @@ ENV_TP_TIMEOUT = "KVT_TP_TIMEOUT_S"             # seconds a TP collective may wa
 ENV_TP_SOURCE_SHARDED = "KVT_TP_SOURCE_SHARDED"  # runner -> rank processes: the plan's source sharding ("1" / "0")
 ENV_TP_SPLIT_SOURCE = "KVT_TP_SPLIT_SOURCE"      # "0": every rank prefills every replicated-source doc (A/B, exact)
 ENV_FP8_KERNEL_DIR = "KVT_FP8_KERNEL_DIR"        # local finegrained-fp8 kernel snapshot (kvt.models.mla_dsa)
+ENV_SLOT_CACHE = "KVT_SLOT_CACHE"                # "off": the per-model slot cache neither reads nor writes
 HOT_ONLY = "_hot"
 SHM_WEIGHTS = Path("/dev/shm/hf-hub")   # ModelSpec.hf_cache == "shm": RAM-backed HF hub cache (small models)
 ARM_KINDS = ("native", "mapped", "control")
@@ -97,6 +98,12 @@ def tp_split_source() -> bool:
     source's prefills over the ranks and all-gather the slots (bitwise the same slots; ``"0"`` = every rank prefills
     every doc, the A/B reference)."""
     return os.environ.get(ENV_TP_SPLIT_SOURCE, "1") != "0"
+
+
+def slot_cache_on() -> bool:
+    """``$KVT_SLOT_CACHE`` not ``"off"`` / ``"0"`` (default on): the per-model slot cache (kvt.stats.slot_cache) is
+    used. Off = every lookup is a miss and nothing is written (speed only: a hit is bitwise the prefill)."""
+    return os.environ.get(ENV_SLOT_CACHE, "on").strip().lower() not in ("off", "0")
 
 
 def fp8_kernel_dir_env() -> str | None:

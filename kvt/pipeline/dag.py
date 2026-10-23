@@ -583,6 +583,7 @@ class _Builder:
                        "docs": plain(m.stage1.docs), "target_cov": s1.target_cov, "globals": self.rules.part("docs")})
             deps.append(self.add("stats", (pair.name, out[:8]), None, out=out, args={"pair": pair.name, "map": name},
                                  res=_gpu_res(self.pair_gpus(pair, m, train=True, step="stats")), loads=loads))
+            self.check_moments_device(pair, m, src, tgt, where)
         s2 = m.stage2
         if isinstance(s2, KLDistillConfig) and isinstance(s2.data, SelfStudyData) and s2.cont.source == "stored":
             deps.append(self.answers(pair, s2.data, where))
@@ -593,6 +594,25 @@ class _Builder:
                         res=_gpu_res(self.pair_gpus(pair, m, train=True, step="fit",
                                                     stats=s1 is not None and s1.stats == "moments")),
                         deps=deps, loads=loads)
+
+    def check_moments_device(self, pair: PairConfig, method: MethodConfig, src: ModelSpec, tgt: ModelSpec,
+                             where: str) -> None:
+        """A stats step is sized for the capture alone (``placement.step_need``): its fp64 moment sums are NOT in that
+        size. With ``speed.moments_device`` "cpu" they live on the host (TP: sharded over the ranks' hosts), which is
+        what the size assumes. Otherwise ("auto": the 0.8-of-free-memory rule, which does not reserve the capture's
+        own peak; or an explicit CUDA device) the sums may sit on the GPU next to the capture: a warning once the
+        capture is longer than ``evals.context_cap`` (where the capture, not the training working set, sizes the
+        step), naming the estimated sums (:func:`placement.moment_sums_bytes`)."""
+        from kvt.models.placement import moment_sums_bytes
+
+        speed = self.ctx.pipeline.speed.over(pair.speed)
+        l1 = method.stage1.docs.context_len
+        if speed.moments_device == "cpu" or l1 <= self.rules.evals.context_cap:
+            return
+        self.issue("warning", where, f"stats at {l1} tokens are sized for the capture only; its fp64 moment sums "
+                   f"(~{moment_sums_bytes(src, tgt) / 1e9:.1f} GB, reldepth layout) are not counted and moments_device "
+                   f"{speed.moments_device!r} may put them on the GPU beside the capture: set speed.moments_device = "
+                   "\"cpu\"")
 
     def answers(self, pair: PairConfig, data: SelfStudyData, where: str) -> str:
         recv = self.model(pair.receiver)

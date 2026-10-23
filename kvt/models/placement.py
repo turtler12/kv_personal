@@ -221,7 +221,13 @@ def step_need(rules: GlobalsConfig, method: MethodConfig, source: ModelSpec, rec
       a captures method), the capture itself. A stage-1-only fit on stored moments with no held-out docs runs no
       sequence: (0, False), the weights alone.
 
-    So a 262,144-token stage 1 with a short stage 2 sizes its fit by the stage 2, its stats by the capture."""
+    So a 262,144-token stage 1 with a short stage 2 sizes its fit by the stage 2, its stats by the capture.
+
+    The stats size leaves out the fp64 moment sums (:func:`moment_sums_bytes`, ~49.7 GB for Ministral-3B ->
+    Mistral-128B at any doc length): right with ``speed.moments_device = "cpu"`` (the sums on the host; TP: sharded
+    over the ranks' hosts), which every long-capture pipeline sets (configs/pipelines/mistral-longdoc.toml); the plan
+    warns on a stats step longer than ``evals.context_cap`` under any other moments_device
+    (``kvt.pipeline.dag._Builder.check_moments_device``)."""
     l1 = method.stage1.docs.context_len
     if step == "stats":
         return l1, "capture"
@@ -233,6 +239,15 @@ def step_need(rules: GlobalsConfig, method: MethodConfig, source: ModelSpec, rec
     if not stats:
         needs.append((l1, "capture"))
     return _largest(needs, source, receiver)
+
+
+def moment_sums_bytes(source: ModelSpec, receiver: ModelSpec) -> int:
+    """Estimated float64 bytes of a stage-1 capture's moment sums in the relative-depth layout (every source K / V
+    feature of every layer against itself and every receiver K / V feature): ``2 (K, V) x 8 x (S^2 + S T)`` with S, T
+    the per-token K features of source and receiver (``kv_bytes_per_token / 4``). Sizing text only (the exact count is
+    ``kvt.stats.moments.accumulator_bytes`` of the method's groups and routing)."""
+    s, t = kv_bytes_per_token(source) // 4, kv_bytes_per_token(receiver) // 4
+    return 2 * 8 * (s * s + s * t)
 
 
 def _largest(needs: Sequence[tuple[int, Work]], source: ModelSpec, receiver: ModelSpec) -> tuple[int, Work]:
