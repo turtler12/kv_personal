@@ -319,37 +319,41 @@ def _mapped_packed_streaming(
 
     keys0 = source[0][0]
     runtime = _packed_runtime(artifact, keys0.device, map_dtype)
-    needed = sorted({s for lm in runtime.layer_maps for s in lm.source_layers})
     with _maybe_phase(timer, "strip"):
         # cos/sin computed at map_dtype (what the unpacked fp32 path sees from fp32 keys)
         cos_s, sin_s = _adapter_cos_sin(mapping_rope, keys0.to(map_dtype), positions)
-        flat_keys: dict[int, Any] = {}
-        flat_values: dict[int, Any] = {}
-        for index in needed:
-            k, v = source[index]
-            flat_keys[index] = _flatten_heads(
-                invert_rope(k.to(map_dtype), cos_s, sin_s)
-            ).contiguous()
-            flat_values[index] = _flatten_heads(v).contiguous()  # cast to fp32 per use
     decode_layers = decode_model.model.layers
     out: list[tuple[Any, Any]] = []
     with _maybe_phase(timer, "map"):
         cos_t = sin_t = None
         for lm in runtime.layer_maps:
-            features = _concat([flat_keys[s] for s in lm.source_layers], axis=-1)
-            value_features = _concat(
-                [flat_values[s] for s in lm.source_layers], axis=-1
-            ).to(map_dtype)
+            # At 1M tokens, retaining flattened copies for every source layer can duplicate the
+            # complete source cache. Gather only this target's selected layers and release them
+            # before the next target. Keys and values are also staged separately to cap scratch.
+            key_parts = [
+                _flatten_heads(invert_rope(source[s][0].to(map_dtype), cos_s, sin_s)).contiguous()
+                for s in lm.source_layers
+            ]
+            features = _concat(key_parts, axis=-1)
+            del key_parts
             keys = _apply_packed_map(
                 features, lm.key_head_weights, lm.key_x_means, lm.key_y_means,
                 target_kv_heads=lm.target_kv_heads, head_dim=lm.head_dim,
                 x_shared=lm.key_x_shared,
             )
+            del features
+            value_parts = [
+                _flatten_heads(source[s][1]).contiguous().to(map_dtype)
+                for s in lm.source_layers
+            ]
+            value_features = _concat(value_parts, axis=-1)
+            del value_parts
             values = _apply_packed_map(
                 value_features, lm.value_head_weights, lm.value_x_means, lm.value_y_means,
                 target_kv_heads=lm.target_kv_heads, head_dim=lm.head_dim,
                 x_shared=lm.value_x_shared,
             )
+            del value_features
             if target_rope is not None:
                 if cos_t is None:
                     cos_t, sin_t = _adapter_cos_sin(target_rope, keys, positions)

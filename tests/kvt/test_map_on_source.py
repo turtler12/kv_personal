@@ -106,6 +106,52 @@ def _identity_artifact():
     )
 
 
+def _two_layer_identity_artifact():
+    def target(layer):
+        def head(kind):
+            return LinearHeadMap(
+                weights=torch.eye(2), x_mean=torch.zeros(2), y_mean=torch.zeros(2),
+                source_layers=(layer,), target_layer=layer, target_head=0, kind=kind,
+            )
+        return TargetLayerMap(layer, (layer,), (head("key"),), (head("value"),))
+
+    return TransferMapArtifact(
+        source_model_id="s", source_revision="r", target_model_id="t", target_revision="r",
+        layer_maps=(target(0), target(1)), source_kv_heads=1, head_dim=2,
+    )
+
+
+class _IdentityCosSinRope:
+    def _cos_sin(self, keys, positions):
+        shape = (1, 1, positions.numel(), keys.shape[-1])
+        return torch.ones(shape, device=keys.device, dtype=keys.dtype), torch.zeros(
+            shape, device=keys.device, dtype=keys.dtype
+        )
+
+
+def test_bounded_packed_streaming_matches_full_packed_map():
+    from kvt.arm import _mapped_packed, _mapped_packed_streaming
+
+    source = tuple(
+        (torch.randn(1, 1, 4, 2), torch.randn(1, 1, 4, 2)) for _ in range(2)
+    )
+    decode = SimpleNamespace(model=SimpleNamespace(layers=[torch.nn.Linear(1, 1) for _ in range(2)]))
+    artifact = _two_layer_identity_artifact()
+    positions = torch.arange(4)
+    rope = _IdentityCosSinRope()
+    full = _mapped_packed(
+        decode, artifact, source, positions, mapping_rope=rope, target_rope=rope,
+        timer=None, out_dtype=torch.float32,
+    )
+    bounded = _mapped_packed_streaming(
+        decode, artifact, source, positions, mapping_rope=rope, target_rope=rope,
+        timer=None, map_dtype=torch.float32, out_dtype=torch.float32,
+    )
+    for (full_k, full_v), (bounded_k, bounded_v) in zip(full, bounded, strict=True):
+        assert torch.equal(full_k, bounded_k)
+        assert torch.equal(full_v, bounded_v)
+
+
 def test_mapper_applies_target_rope_before_layer_routing():
     rope = _RecordingRope()
     keys = torch.arange(6, dtype=torch.float32).reshape(1, 1, 3, 2)
