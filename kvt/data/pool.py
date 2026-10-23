@@ -48,6 +48,7 @@ class PoolRule:
     max_chars: int
     selection: Mapping[str, str]          # namespace, dataset_name, split
     builds: Mapping[str, str]             # pool pin -> model name
+    retrieval: Mapping[str, Any] | None = None   # the synthetic 'retrieval' family (generic-mix-v1-retr.toml)
 
     def key(self, row: int, example_id: str, text: str) -> str:
         return selection_key(row=row, example_id=example_id, text=text.strip(), **self.selection)
@@ -57,7 +58,8 @@ class PoolRule:
                 "max_chars": self.max_chars, "families": list(self.families), "docs_per_family": self.docs_per_family,
                 "sources": {k: list(v) for k, v in self.sources.items()},
                 "interleave": "row i = family families[i % n_families]; its id nonce puts its selection key in the "
-                              "i-th of n equal key ranges"}
+                              "i-th of n equal key ranges",
+                **({} if self.retrieval is None else {"retrieval": dict(self.retrieval)})}
 
 
 def load_rule(name: str = "generic-mix-v1", *, root: Path | None = None) -> PoolRule:
@@ -75,7 +77,14 @@ def load_rule(name: str = "generic-mix-v1", *, root: Path | None = None) -> Pool
     return PoolRule(units=str(d["units"]), families=fams, sources=srcs, docs_per_family=int(d["docs_per_family"]),
                     doc_tokens=int(d["doc_tokens"]), joiner=str(d["joiner"]), max_chars=int(d["max_chars"]),
                     selection={"namespace": load_globals(root=root).docs.namespace, **sel},
-                    builds=dict(d["builds"]))  # type: ignore[arg-type]
+                    builds=dict(d["builds"]),  # type: ignore[arg-type]
+                    retrieval=dict(d["retrieval"]) if "retrieval" in d else None)  # type: ignore[call-overload]
+
+
+def load_rules(*, root: Path | None = None) -> dict[str, PoolRule]:
+    """Every pool rule ``configs/pools/*.toml`` by name."""
+    d = (root or paths.configs_dir()) / "pools"
+    return {p.stem: load_rule(p.stem, root=root) for p in sorted(d.glob("*.toml"))}
 
 
 @dataclass(frozen=True)
@@ -137,6 +146,9 @@ def family_docs(units: Mapping[str, Sequence[Unit]], count: Count, rule: PoolRul
     """``rule.docs_per_family`` docs of every family (several sources: rotating); raises when a family falls short."""
     out = {}
     for fam in rule.families:
+        if rule.retrieval is not None and fam == RETR_FAMILY:
+            out[fam] = [d | {"family": fam} for d in retrieval_docs(units.get(RETR_FAMILY, ()), count, rule)]
+            continue
         per_src = {s: pack(units.get(s, ()), count, rule.docs_per_family, rule) for s in rule.sources[fam]}
         docs: list[dict[str, Any]] = []
         for s in itertools.cycle(rule.sources[fam]):
@@ -149,6 +161,81 @@ def family_docs(units: Mapping[str, Sequence[Unit]], count: Count, rule: PoolRul
                                f"({rule.docs_per_family} needed)")
         out[fam] = [d | {"family": fam} for d in docs]
     return out
+
+
+RETR_FAMILY = "retrieval"
+
+
+def retrieval_docs(haystacks: Sequence[Unit], count: Count, rule: PoolRule) -> list[dict[str, Any]]:
+    """``rule.docs_per_family`` synthetic retrieval docs (``[retrieval]`` table of the rule; kvt/data/retrieval_gen.py):
+    doc j = ONE haystack (the first unused of ``haystacks``, given in salted order, whose head reaches the need) with
+    the records of fact groups of every subtype inserted densely -- one record per D tokens, D = U[density] drawn per
+    doc -- the haystack head sized so the whole doc reaches ``doc_tokens`` (+ ``margin``) tokens of ``count``. Each doc
+    dict carries ``facts`` (the records, offsets, groups; the sidecar)."""
+    import hashlib
+    import random
+
+    from kvt.data import retrieval_gen as RG
+
+    r = rule.retrieval
+    assert r is not None
+    lo, hi = (int(x) for x in r["density_tokens_per_record"])
+    target, margin = rule.doc_tokens, int(r["margin"])
+
+    docs: list[dict[str, Any]] = []
+    used: set[str] = set()
+    it = iter(haystacks)
+    for j in range(rule.docs_per_family):
+        rng = random.Random(int(hashlib.sha256("\0".join((r["salt"], "pool", str(j))).encode()).hexdigest(), 16))
+        dens = rng.randrange(lo, hi + 1)
+        recs, fracs, groups = RG.dense_records(rng, max(1, target // dens))
+        rec_tok = count("\n".join(recs)) + 2 * len(recs)
+        need = target + margin - rec_tok
+        text = ""
+        for u in it:   # the first unused haystack whose head covers the need (+ 1,024 tokens of headroom)
+            if u.uid in used:
+                continue
+            head = u.text[: 8 * (need + 2048)]
+            if count(head) < need + 1024:
+                continue
+            n_hay = need
+            for _ in range(20):
+                hay = _head_tokens(head, n_hay, count)
+                text, offs = RG.insert_records(hay, recs, fracs)
+                text = text.strip()
+                n = count(text)
+                if n >= target:
+                    break
+                n_hay += target - n + 16
+            if n >= target:
+                used.add(u.uid)
+                break
+        else:
+            raise RuntimeError(f"pool retrieval doc {j}: no haystack reaches {target} tokens with its records")
+        if any(text.count(x) != 1 for x in recs):
+            raise AssertionError(f"pool retrieval doc {j}: a record is missing or repeated")
+        docs.append({"text": text, "n_tokens": n, "parts": [u.uid], "source": "fineweb+synthetic",
+                     "facts": {"haystack": u.uid, "density_tokens_per_record": dens, "records": len(recs),
+                               "groups": groups, "offsets": [text.index(x) for x in recs]}})
+    return docs
+
+
+def _head_tokens(text: str, n: int, count: Count) -> str:
+    """The longest prefix of ``text`` ending at a line end (else a sentence end) whose count is <= ``n`` -- found by
+    bisection on characters (``count`` is the only tokenizer access here)."""
+    lo, hi = 0, len(text)
+    while lo < hi:
+        mid = (lo + hi + 1) // 2
+        if count(text[:mid]) <= n:
+            lo = mid
+        else:
+            hi = mid - 1
+    cut = text[:lo]
+    for sep in ("\n", ". "):
+        k = cut.rfind(sep)
+        if k >= len(cut) // 2:
+            return cut[: k + len(sep)].rstrip()
+    return cut
 
 
 def grind_id(base: str, slot: int, n_slots: int, text: str, rule: PoolRule) -> str:
@@ -171,7 +258,8 @@ def pool_rows(units: Mapping[str, Sequence[Unit]], count: Count, rule: PoolRule)
         f = rule.families[slot % len(rule.families)]
         d = fam[f][pos[f]]
         rows.append({"row": slot, "id": grind_id(f"{f}-{pos[f]:02d}", slot, n, d["text"], rule), "family": f,
-                     "source": d["source"], "n_tokens": d["n_tokens"], "parts": d["parts"], "text": d["text"]})
+                     "source": d["source"], "n_tokens": d["n_tokens"], "parts": d["parts"], "text": d["text"],
+                     **({"facts": d["facts"]} if "facts" in d else {})})
         pos[f] += 1
     keys = [rule.key(r["row"], r["id"], r["text"]) for r in rows]
     if keys != sorted(keys):
@@ -195,11 +283,15 @@ def read_units(pin: str) -> tuple[str, dict[str, list[Unit]]]:
     return sha, out
 
 
-def _write_pin(pin: str, file: str, payload: bytes, provenance: Mapping[str, Any], source: str) -> Path:
+def _write_pin(pin: str, file: str, payload: bytes, provenance: Mapping[str, Any], source: str,
+               extra: Mapping[str, bytes] | None = None) -> Path:
     base = paths.hot(paths.data_rel(pin))
     write_bytes_atomic(base / file, payload)
+    for name, data in (extra or {}).items():
+        write_bytes_atomic(base / name, data)
     write_json_atomic(base / "MANIFEST.json", {
-        "pin": pin, "files": [{"path": file, "size": len(payload), "sha256": sha256_bytes(payload)}],
+        "pin": pin, "files": [{"path": file, "size": len(payload), "sha256": sha256_bytes(payload)}]
+        + [{"path": k, "size": len(v), "sha256": sha256_bytes(v)} for k, v in (extra or {}).items()],
         "source": source, "provenance": dict(provenance)})
     return base
 
@@ -231,7 +323,11 @@ def build(pin: str, tok: Any, tokenizer: Mapping[str, str], rule: PoolRule) -> d
     from kvt.models.chat import encode
 
     units_sha, units = read_units(rule.units)
+    retr_prov: dict[str, Any] = {}
+    if rule.retrieval is not None:
+        units[RETR_FAMILY], retr_prov = haystack_units(rule)
     rows = pool_rows(units, lambda t: len(encode(tok, t)), rule)
+    facts = [{"id": r["id"], "row": r["row"], **r.pop("facts")} for r in rows if "facts" in r]
     payload = encode_rows(rows)
     lic = {u.uid: u.license for us in units.values() for u in us}
 
@@ -241,23 +337,64 @@ def build(pin: str, tok: Any, tokenizer: Mapping[str, str], rule: PoolRule) -> d
     stats = {f: {"docs": len(of(f)), "units": sum(len(r["parts"]) for r in of(f)),
                  "tokens_min_max": [min(r["n_tokens"] for r in of(f)), max(r["n_tokens"] for r in of(f))],
                  "sources": dict(Counter(r["source"] for r in of(f)))} for f in rule.families}
+    if rule.retrieval is not None:   # (generic-mix-v1's manifest stays as it was built)
+        for f in rule.families:
+            stats[f]["tokens_total"] = sum(r["n_tokens"] for r in of(f))
     prov = {**rule.provenance(), "units": {"pin": rule.units, "sha256": units_sha},
             "count_tokenizer": dict(tokenizer), "strata": stats,
-            "licenses": dict(Counter(lic[p] for r in rows for p in r["parts"] if lic[p] is not None))}
-    _write_pin(pin, f"{pin}.jsonl", payload, prov, f"kvt.data.pool build {pin} (tokenizer {tokenizer['model']})")
+            "licenses": dict(Counter(lic[p] for r in rows for p in r["parts"] if lic.get(p) is not None))}
+    extra = None
+    if rule.retrieval is not None:
+        prov["retrieval_build"] = {**retr_prov, "records_per_doc_min_max": [min(x["records"] for x in facts),
+                                                                             max(x["records"] for x in facts)],
+                                   "density_min_max": [min(x["density_tokens_per_record"] for x in facts),
+                                                       max(x["density_tokens_per_record"] for x in facts)],
+                                   "sidecar": "retrieval_docs.json: per retrieval doc id, row, haystack, density, "
+                                              "records, fact groups (subtype, would-be question / answer), offsets"}
+        extra = {"retrieval_docs.json": (json.dumps(facts, ensure_ascii=False, indent=0) + "\n").encode("utf-8")}
+    _write_pin(pin, f"{pin}.jsonl", payload, prov, f"kvt.data.pool build {pin} (tokenizer {tokenizer['model']})",
+               extra)
     return {"pin": pin, "sha256": sha256_bytes(payload), "strata": stats}
 
 
+def haystack_units(rule: PoolRule) -> tuple[list[Unit], dict[str, Any]]:
+    """The retrieval family's candidate haystacks (``[retrieval]`` of the rule): the web units of ``haystack_pin`` on
+    ``sides``, minus every doc used by a web / retrieval row of ``exclude_prompt_pins`` and every part of
+    ``exclude_pool_pins`` (pins missing on hot disk are refused), in ``sha256(salt \\0 haystack \\0 uid)`` order."""
+    import hashlib
+
+    r = rule.retrieval
+    assert r is not None
+    _man, sha, rows = read_pin(str(r["haystack_pin"]))
+    excl: set[str] = set()
+    for pp in r["exclude_prompt_pins"]:
+        _m, _s, prow = read_pin(str(pp), "contexts.jsonl")
+        excl |= {x["id"].split(":", 1)[1].rsplit("#", 1)[0] for x in prow if x["family"] in ("web", RETR_FAMILY)}
+    n_prompt = len(excl)
+    for pp in r["exclude_pool_pins"]:
+        _m, _s, prow = read_pin(str(pp))
+        excl |= {p for x in prow for p in x["parts"]}
+    sides = set(r["sides"])
+    us = [Unit(key=RETR_FAMILY, uid=x["uid"], source="fineweb", text=x["text"]) for x in rows
+          if x["key"] == "web" and x["side"] in sides and x["uid"] not in excl]
+    us.sort(key=lambda u: hashlib.sha256("\0".join((str(r["salt"]), "haystack", u.uid)).encode()).hexdigest())
+    return us, {"haystack_pin": r["haystack_pin"], "haystack_sha256": sha, "candidates": len(us),
+                "excluded_prompt_docs": n_prompt, "excluded_total": len(excl)}
+
+
 def main(argv: Sequence[str] | None = None) -> int:
-    rule = load_rule()
     ap = argparse.ArgumentParser(prog="python -m kvt.data.pool", description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     u = sub.add_parser("pin-units", help="pin the original builder's exported pool-side units")
     u.add_argument("export_dir", type=Path)
     b = sub.add_parser("build", help="build one pool pin of the rule's builds with its tokenizer")
-    b.add_argument("pin", choices=sorted(rule.builds))
+    b.add_argument("pin")
+    b.add_argument("--rule", default="generic-mix-v1", help="configs/pools/<rule>.toml (default generic-mix-v1)")
     b.add_argument("--cache-dir", type=Path, required=True, help="HF hub cache holding the tokenizer files")
     a = ap.parse_args(argv)
+    rule = load_rule(getattr(a, "rule", "generic-mix-v1"))
+    if a.cmd == "build" and a.pin not in rule.builds:
+        ap.error(f"pin {a.pin!r} is not a build of pools/{a.rule}.toml ({sorted(rule.builds)})")
     if a.cmd == "pin-units":
         print(pin_units(a.export_dir, rule))
         return 0

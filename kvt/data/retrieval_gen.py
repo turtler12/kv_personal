@@ -37,6 +37,10 @@ _SYL = ("ka", "lo", "mer", "vin", "tas", "rel", "dor", "pha", "sil", "quen", "br
         "gor", "bel", "fen", "ru", "sa", "tor", "vel", "zan", "mi", "os", "ar", "el", "un", "ith", "cre", "dal", "hesk")
 _VOWELS = "aeiou"
 _DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+_ABBREV = frozenset(("al", "sp", "spp", "vs", "dr", "mr", "mrs", "ms", "st", "no", "fig", "figs", "eq", "vol", "pp",
+                     "ed", "eds", "inc", "ltd", "co", "jr", "sr", "approx", "ca", "cf", "ref", "refs", "dept", "gen",
+                     "gov", "prof", "rev", "sec", "jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep", "sept", "oct",
+                     "nov", "dec", "mt", "ft", "op", "cit", "ibid", "ch", "art", "nos"))
 _ORD = ("first", "second", "third", "fourth", "fifth", "sixth")
 
 # ---------------------------------------------------------------------------------------------------- phrasings
@@ -177,8 +181,8 @@ class Facts:
     detail: dict[str, Any] = field(default_factory=dict)
 
 
-def _kv(rng: random.Random) -> Facts:
-    taken: set[str] = set()
+def _kv(rng: random.Random, taken: set[str] | None = None) -> Facts:
+    taken = set() if taken is None else taken
     label, attr = rng.choice(_KV_DOMAINS)
     fmt = rng.choice(("uuid", "hex", "code", "number"))
     two = rng.random() < 0.25
@@ -231,8 +235,8 @@ def _kv(rng: random.Random) -> Facts:
     return Facts("kv", recs, False, q, ans, {"format": fmt, "keys": len(keys), "queried": t, "values": vals})
 
 
-def _multihop(rng: random.Random) -> Facts:
-    taken: set[str] = set()
+def _multihop(rng: random.Random, taken: set[str] | None = None) -> Facts:
+    taken = set() if taken is None else taken
     kind = rng.choice(_HOP_KINDS)
     fmt = rng.choice(("uuid", "hex", "code", "number"))
     hops = rng.randrange(2, 6)
@@ -259,8 +263,8 @@ def _multihop(rng: random.Random) -> Facts:
                                                   "distractor_chains": distract})
 
 
-def _ordinal(rng: random.Random) -> Facts:
-    taken: set[str] = set()
+def _ordinal(rng: random.Random, taken: set[str] | None = None) -> Facts:
+    taken = set() if taken is None else taken
     event, unit = rng.choice(_EVENTS)
     subj = name(rng, taken)
     others = [lookalike(rng, subj, taken), name(rng, taken)]
@@ -285,8 +289,8 @@ def _ordinal(rng: random.Random) -> Facts:
                                                               "asked": which + 1, "field": fld, "records": mine})
 
 
-def _aggregate(rng: random.Random) -> Facts:
-    taken: set[str] = set()
+def _aggregate(rng: random.Random, taken: set[str] | None = None) -> Facts:
+    taken = set() if taken is None else taken
     kind, attr, cats = rng.choice(_AGG)
     cats = list(cats)
     rng.shuffle(cats)
@@ -314,20 +318,27 @@ def _aggregate(rng: random.Random) -> Facts:
     return Facts("aggregate", recs, True, q, ans, {"mode": mode, "category": cat, "counts": cnt, "items": n})
 
 
-def make_facts(subtype: str, rng: random.Random) -> Facts:
-    """The facts of one row of ``subtype``."""
-    return {"kv": _kv, "multihop": _multihop, "ordinal": _ordinal, "aggregate": _aggregate}[subtype](rng)
+def make_facts(subtype: str, rng: random.Random, taken: set[str] | None = None) -> Facts:
+    """The facts of one row of ``subtype``; ``taken`` = names already used in the same document (shared, extended)."""
+    return {"kv": _kv, "multihop": _multihop, "ordinal": _ordinal, "aggregate": _aggregate}[subtype](rng, taken)
 
 
 # ---------------------------------------------------------------------------------------------------- insertion
 def boundaries(text: str) -> list[int]:
-    """Insertion points: the text start, every paragraph start (after a newline) and sentence start (after '. ')."""
+    """Insertion points: the text start, every paragraph start (after a newline), every sentence start (after '. '
+    followed by an upper-case letter, the word before the period not a single letter, dotted or an abbreviation of
+    :data:`_ABBREV`: never inside 'et al. 2009', 'n. sp.', 'U.S. Army', 'Dr. Smith') and the text end."""
     out = {0}
     for i, c in enumerate(text):
         if c == "\n" and i + 1 < len(text):
             out.add(i + 1)
-        elif c == "." and text[i + 1: i + 2] == " ":
-            out.add(i + 2)
+        elif c == "." and text[i + 1: i + 2] == " " and text[i + 2: i + 3].isupper():
+            j = i
+            while j > 0 and not text[j - 1].isspace():
+                j -= 1
+            word = text[j:i].lstrip("([\"'")
+            if len(word) >= 2 and "." not in word and word.lower() not in _ABBREV:
+                out.add(i + 2)
     out.add(len(text))
     return sorted(out)
 
@@ -361,3 +372,26 @@ def fractions(rng: random.Random, n: int, ordered: bool) -> list[float]:
     """Positions (fractions of the haystack) of ``n`` records: uniform; sorted when their order must be kept."""
     f = [rng.random() for _ in range(n)]
     return sorted(f) if ordered else f
+
+
+# ---------------------------------------------------------------------------------------------------- stage-1 docs
+def dense_records(rng: random.Random, n_records: int) -> tuple[list[str], list[float], list[dict[str, Any]]]:
+    """Records of fact groups of every subtype in turn (kv, multihop, ordinal, aggregate, kv, ...) until at least
+    ``n_records``, with their positions (fractions; sorted within an ordered group, so its text order = its record
+    order) -- the facts of a stage-1 retrieval document (no question). Returns (records, fractions, groups); each group
+    keeps the question / answer it would have had (analysis only)."""
+    recs: list[str] = []
+    fracs: list[float] = []
+    groups: list[dict[str, Any]] = []
+    k = 0
+    taken: set[str] = set()
+    while len(recs) < n_records:
+        f = make_facts(SUBTYPES[k % len(SUBTYPES)], rng, taken)
+        if any(r in recs for r in f.records):
+            continue
+        groups.append({"subtype": f.subtype, "first": len(recs), "n": len(f.records), "question": f.question,
+                       "answer": f.answer})
+        recs += f.records
+        fracs += fractions(rng, len(f.records), f.ordered)
+        k += 1
+    return recs, fracs, groups

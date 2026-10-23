@@ -186,3 +186,11 @@ def test_retrieval_rows_and_added_pin(roots: Path, tmp_path: Path, monkeypatch) 
             n = len(user_ids(fmt, tok, r.context + r.instruction, thinking=False)) + len(tail_ids(fmt, tok, False))
             s = next(x for x in side if x["id"] == r.id)
             assert n == s["prompt_tokens"] and r.instruction.endswith(s["question"])
+
+
+def test_retrieval_boundaries_skip_abbreviations() -> None:
+    from kvt.data import retrieval_gen as RG
+
+    t = "Smith et al. 2009 found it. The species n. sp. lives here. U.S. Army data per Dr. Lee. Then A. Brown left. Done"
+    got = {t[b:b + 4] for b in RG.boundaries(t)}
+    assert {"The ", "Done", "Smit", "Then"} <= got and not {"2009", "sp. ", "Army", "Lee.", "Brow"} & got

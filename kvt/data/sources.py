@@ -77,13 +77,13 @@ def pin_manifest(pin: str) -> Path:
     if man.is_file():
         return man
     try:
-        from kvt.data.pool import load_rule
+        from kvt.data.pool import load_rules
 
-        builds = load_rule().builds
+        builds = {p: (m, name) for name, r in load_rules().items() for p, m in r.builds.items()}
     except Exception:  # noqa: BLE001 -- the hint must never hide the missing pin
         builds = {}
-    how = (f"build it once (CPU, the {builds[pin]} tokenizer): python -m kvt.data.pool build {pin} --cache-dir "
-           f"<HF hub cache>, then push data/{pin} to the durable root" if pin in builds
+    how = (f"build it once (CPU, the {builds[pin][0]} tokenizer): python -m kvt.data.pool build {pin} --rule "
+           f"{builds[pin][1]} --cache-dir <HF hub cache>, then push data/{pin} to the durable root" if pin in builds
            else "restore it from the durable root (data/ is restored whole)")
     raise FileNotFoundError(f"{man} missing: data pin {pin!r} is not on hot disk; {how}")
 
