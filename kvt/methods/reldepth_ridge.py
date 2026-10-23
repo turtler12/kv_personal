@@ -8,6 +8,10 @@ ones, its weight stored as ``y_mean``); ``auto`` = fit both and keep the interce
 held-out NRMSE (strictly; ``glm5_map.py:978-989``, the GLM index slot). The held-out NRMSE of the final map is
 recorded (diagnostic) whenever the doc set has select docs.
 
+``k_gain = "variance"`` (:func:`k_gains`): each solved ``k`` map's output columns are scaled per kv head by
+``g = sqrt(Syy / (Syy - SSE))`` (clipped to [1, 4]) right after its solve, from the moments the solve already holds;
+the gains go to the record (``k_gain``) and the log. ``"none"`` never enters that code (the old solve, bitwise).
+
 Solved maps go to host memory as they are solved (:class:`_Spill`), so no solve holds an earlier one on the device.
 
 :func:`sweep` fits several ``nu`` from the same moments and scores them with the boundary NLL of
@@ -41,6 +45,7 @@ from kvt.methods.ridge import (
     fit_layers,
     group_for,
     insample_sse,
+    insample_sse_columns,
     relative_depth_band,
     ridge_from_moments,
     stage1_rules,
@@ -118,6 +123,20 @@ class Solved:
         return {_name(self, k): self.map(ctx, k) for k in self.keeps}
 
 
+K_GAIN_SLOT = "k"
+K_GAIN_CLIP = (1.0, 4.0)
+
+
+def k_gains(sse: Tensor, syy: Tensor, heads: int) -> Tensor:
+    """[heads] float64 variance-calibration gains of one (target layer, ``k``) map from its per-column in-sample SSE
+    and sum of y^2 (:func:`kvt.methods.ridge.insample_sse_columns`): per head (contiguous column blocks)
+    ``g = sqrt(Syy_h / (Syy_h - SSE_h))``, clipped to :data:`K_GAIN_CLIP` (``Syy_h - SSE_h <= 0``: the upper clip)."""
+    yy = syy.to(torch.float64).reshape(heads, -1).sum(1)
+    fit = yy - sse.to(torch.float64).reshape(heads, -1).sum(1)
+    g = torch.where(fit > 0, torch.sqrt(yy / fit.clamp_min(1e-300)), torch.full_like(yy, K_GAIN_CLIP[1]))
+    return g.clamp(*K_GAIN_CLIP)
+
+
 @functools.cache
 def _spiller() -> ThreadPoolExecutor:
     """The one thread that copies solved map tensors to the host."""
@@ -176,13 +195,23 @@ def _solve(cfg: ReldepthRidgeConfig, ctx: Stage1Context, *, every_choice: bool) 
     bands = reldepth_bands(ctx.src_cache, tgt, ctx.routing, ctx.groups, cfg.nu)
 
     train: dict[tuple[bool, str, int], tuple[float, float]] = {}
+    gains: dict[tuple[bool, int], list[float]] = {}
     t_in = [0.0]
+    if cfg.k_gain != "none" and K_GAIN_SLOT not in slots:
+        raise ValueError(f"reldepth_ridge: k_gain {cfg.k_gain!r} needs a {K_GAIN_SLOT!r} target slot, got {slots}")
 
     def to_host(gm: GroupMoments, x_index: Tensor, slot: str, pos: int, **kw: object) -> tuple[Tensor | None, ...]:
         # each layer's solution leaves the moments' device as it is solved (_Spill): the moments and a sweep's maps
         # never share it (Qwen3.5 nu 1..6: 85 GiB of moments + 94 GiB of maps); its in-sample SSE is read off the
         # moments first
         got = ridge_from_moments(gm, x_index, slot, pos, **kw)  # type: ignore[arg-type]
+        if cfg.k_gain == "variance" and slot == K_GAIN_SLOT:
+            W, xm, ym = got
+            heads = tgt.slot(slot).heads
+            g = k_gains(*insample_sse_columns(gm, x_index, slot, pos, W=W, y_mean=ym), heads)
+            gains[(bool(kw["intercept"]), tgt.slot(slot).layers[pos])] = g.tolist()
+            cols = g.to(W.device, torch.float32).repeat_interleave(W.shape[1] // heads)
+            got = (W * cols, xm, None if ym is None else ym * cols)
         t1 = time.perf_counter()
         train[(bool(kw["intercept"]), slot, tgt.slot(slot).layers[pos])] = insample_sse(
             gm, x_index, slot, pos, W=got[0], x_mean=got[1], y_mean=got[2])
@@ -208,6 +237,14 @@ def _solve(cfg: ReldepthRidgeConfig, ctx: Stage1Context, *, every_choice: bool) 
     rec: dict[str, object] = {"kind": ReldepthRidge.kind, "nu": cfg.nu, "center": cfg.center,
                               "bands": band_record(bands, ctx.routing, ctx.groups, tgt),
                               "solve_fallbacks": dict(fallbacks)}   # no timings: a sweep's record == a single fit's
+    if cfg.k_gain != "none":
+        rec["k_gain"] = {"rule": cfg.k_gain, "slot": K_GAIN_SLOT, "clip": list(K_GAIN_CLIP),
+                         "gains": {f"{t}{'+icpt' if icpt else ''}": g for (icpt, t), g in sorted(gains.items())}}
+        flat = sorted(x for (icpt, _), g in gains.items() if not icpt for x in g)
+        if flat:
+            ctx.log(f"reldepth_ridge nu={cfg.nu}: k_gain {cfg.k_gain} over {len(flat)} (layer, head): min "
+                    f"{flat[0]:.3f} median {flat[len(flat) // 2]:.3f} max {flat[-1]:.3f}; at the upper clip "
+                    f"{sum(x >= K_GAIN_CLIP[1] for x in flat)}")
     return Solved(cfg=cfg, auto=auto, base=base, with_icpt=with_icpt, keeps=tuple(keeps), rec=rec,
                   seconds=time.perf_counter() - t0 - t_in[0], train=train)
 

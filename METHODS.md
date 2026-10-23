@@ -265,6 +265,11 @@ are unchanged (`:213-226`). It is never selected on eval benchmarks.
   * `W` solves `(Σ x xᵀ + λ I) W = Σ x yᵀ` on the **raw** (uncentered) unnormalised second moments, λ = 0.01, fp32
     solve with the fp64 fallback;
   * shapes per target layer and kind: `W [2048, 1024]`.
+* **Variance-calibrated K option** (`stage1.k_gain = "variance"`, `ReldepthRidgeConfig.k_gain`, default `"none"` =
+  the solve above bitwise, key-neutral; `kvt/methods/reldepth_ridge.py` `k_gains`): after each `k` solve, per (target
+  layer, kv head) the mapped K columns are scaled by `g = sqrt(Σyy / (Σyy − SSE))` (in-sample, from the moments:
+  `ridge.insample_sse_columns`, summed over the head's columns), clipped to [1, 4]; V never. Undoes the regression's
+  shrinkage of the key scale (`Σŷ² ≈ R² Σy²`). Uncentered maps only; gains in the stage-1 record (`k_gain.gains`).
 * The source corpus is FineWeb, an eval-matched corpus or a task corpus; anything else is refused
   (`kvt/learn.py:430-434`). The base is cached in `_base_cache` (`:468-487`). The held-out NRMSE on the selection docs is
   a diagnostic only (`:563`).
@@ -302,6 +307,12 @@ are unchanged (`:213-226`). It is never selected on eval benchmarks.
      up to `KVT_TEACHER_MEMO_GB` = 24 (`:671-693`).
   6. **Loss** = the full-vocab forward `KL(teacher ‖ student)` from fp32 log-softmax, averaged over the continuation
      positions (`full_forward_kl`, `:215-227`). `loss_kl = 1`, and the per-layer terms are 0.
+* **Copy-weighted KL option** (`stage2.loss.terms.kl.copy_weight` / `copy_ngram`, `KLTerm`, defaults 0 / 2 = the
+  unweighted mean bitwise, key-neutral; `kvt/train/loss_terms.py` `copy_rows`): supervised row j (predicting
+  `cont[j+1]`) is a copy row when the `copy_ngram` tokens ending at `cont[j+1]` (in `prefix + cont`) occur contiguously
+  in the mapped prefix; weight `1 + copy_weight` there, 1 elsewhere, and the example's KL is the weighted row mean.
+  The held-out early-stop KL uses the same weights (declared coupling). Flags from token ids on the host, once per
+  example (`PairObjective.copy_flags`); no forward added, teacher memo unchanged.
 * **Optimisation** (`:893-919`):
   * `eff_batch = 8` docs per step by gradient accumulation (each doc's loss ÷ 8), doc index
     `di = (step·8 + j) mod n_train`;

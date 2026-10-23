@@ -218,6 +218,30 @@ def insample_sse(m: GroupMoments, x_index: Tensor, target_slot: str, target_laye
     return sse, syy
 
 
+def insample_sse_columns(m: GroupMoments, x_index: Tensor, target_slot: str, target_layer_pos: int, *, W: Tensor,
+                         y_mean: Tensor | None) -> tuple[Tensor, Tensor]:
+    """(SSE [width], sum y^2 [width]) float64 per OUTPUT COLUMN of :func:`insample_sse`'s map (uncentered, ``x_mean``
+    None; ``y_mean`` = an intercept or None): the same terms summed over the input rows only,
+    ``SSE_c = Syy_c - 2 (W^T C)_cc + (W^T G W)_cc [- 2 b_c ys_c + 2 b_c (xs W)_c + n b_c^2]``; their sums are
+    :func:`insample_sse`'s up to float order (the variance-calibrated K gain, :mod:`kvt.methods.reldepth_ridge`)."""
+    dev = m.G.device
+    f64 = torch.float64
+    idx = x_index.to(dev)
+    width = W.shape[1]
+    cols = slice(target_layer_pos * width, (target_layer_pos + 1) * width)
+    g = _square(m.G, idx)
+    c = m.C[target_slot][:, cols][idx]
+    at = _solve_device(dev, g.numel() + 3 * c.numel())
+    g, c, w = g.to(at, f64), c.to(at, f64), W.to(at, f64)
+    syy = m.yy_diag[target_slot][cols].to(at, f64)
+    sse = syy - 2.0 * (w * c).sum(0) + ((g @ w) * w).sum(0)
+    if y_mean is not None:
+        b = y_mean.to(at, f64).reshape(-1)
+        ys, xs = m.ys[target_slot][cols].to(at, f64), m.xs[idx].to(at, f64)
+        sse = sse - 2.0 * b * ys + 2.0 * b * (xs @ w) + float(m.n) * b * b
+    return sse.cpu(), syy.cpu()
+
+
 def single_source_r2(m: GroupMoments, target_slot: str, *, source_slot: str, heads: int, lam: float) -> Tensor:
     """[T_layers, S_layers] float64 mean R^2 of each single source layer (group layer order) for each layer of
     ``target_slot`` (its ``Slot.layers`` order): the old same-head probes (``layer_selection.

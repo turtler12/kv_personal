@@ -550,7 +550,14 @@ class ReldepthRidgeConfig(_Config):
     ridge with ``lam`` (scaling and solve dtype: ``GlobalsConfig.fit``), uncentered
     (``center=False``: the paper's no-bias map) or centered. ``intercept`` per TARGET slot
     (key ``"*"`` = every slot not listed): ``none``; ``fit`` (augmented ones column, also penalised); ``auto`` = fit
-    both and keep the intercept only if its held-out NRMSE is strictly lower (GLM index, ``glm5_map.py:978-989``)."""
+    both and keep the intercept only if its held-out NRMSE is strictly lower (GLM index, ``glm5_map.py:978-989``).
+
+    ``k_gain`` (closed form, :data:`KEY_NEUTRAL` at ``"none"`` = the old solve bitwise): ``"variance"`` scales the
+    mapped output of the receiver's ``k`` slot (never ``v``), per (target layer, kv head), by
+    ``g = sqrt(Syy / (Syy - SSE))`` from the fit's own moments (``Syy`` = the head's sum of y^2, ``SSE`` its in-sample
+    squared error, both summed over the head's columns), clipped to [1, 4]: undoes the regression's shrinkage
+    (``sum yhat^2 ~ R^2 sum y^2``) so the mapped keys' second moment matches the receiver's (RoPE-free keys: the gain
+    commutes with the RoPE applied after the map)."""
 
     kind: Literal["reldepth_ridge"] = "reldepth_ridge"
     docs: DocSetConfig
@@ -558,10 +565,12 @@ class ReldepthRidgeConfig(_Config):
     lam: float
     center: bool
     intercept: Mapping[str, Literal["none", "fit", "auto"]]
+    k_gain: Literal["none", "variance"] = field(default="none", metadata=KEY_NEUTRAL)
 
     def _check(self) -> None:
         self._require(self.nu >= 1 and self.lam > 0, "nu >= 1, lam > 0")
         self._require("*" in self.intercept, "intercept needs a '*' entry")
+        self._require(self.k_gain == "none" or not self.center, "k_gain 'variance' applies to the uncentered map")
 
     def intercept_for(self, slot: str) -> Literal["none", "fit", "auto"]:
         return self.intercept.get(slot, self.intercept["*"])
@@ -815,16 +824,28 @@ AdapterConfig: TypeAlias = LowRankAdapter | MlpAdapter | FullAdapter
 @config_dataclass
 class KLTerm(_Config):
     """Final-logit KL per supervised row: ``forward`` = KL(teacher || student), ``reverse`` = KL(student || teacher);
-    ``teacher_topk`` = the biased top-K teacher (None = exact full vocabulary)."""
+    ``teacher_topk`` = the biased top-K teacher (None = exact full vocabulary).
+
+    Copy-weighted KL (``copy_weight`` > 0; :func:`kvt.train.loss_terms.copy_rows`): a supervised row j (the
+    distribution after ``cont[j]``, predicting ``cont[j + 1]``) is a COPY row when the ``copy_ngram`` tokens ending at
+    the token it predicts (``(prefix + cont)[p + j + 2 - copy_ngram .. p + j + 1]``, ``p`` = prefix length; they may
+    start inside the prefix) occur contiguously in the mapped ``prefix``; its weight is ``1 + copy_weight`` (1
+    otherwise; the last row predicts past the continuation: never a copy row), and the example's value is the WEIGHTED
+    mean over its rows (so ``reduce`` still averages examples). Coupling (one knob): the held-out selection KL (early
+    stop / checkpoint pick) uses the same row weights. ``copy_weight = 0`` (default) is the old unweighted path
+    bitwise; both fields are :data:`KEY_NEUTRAL` at their defaults (every existing key unchanged)."""
 
     kind: Literal["kl"] = "kl"
     weight: float
     divergence: Literal["forward", "reverse"]
     teacher_topk: int | None
+    copy_weight: float = field(default=0.0, metadata=KEY_NEUTRAL)
+    copy_ngram: int = field(default=2, metadata=KEY_NEUTRAL)
 
     def _check(self) -> None:
         self._require(self.weight > 0 and (self.teacher_topk is None or self.teacher_topk >= 1),
                       "weight > 0, teacher_topk >= 1")
+        self._require(self.copy_weight >= 0 and self.copy_ngram >= 1, "copy_weight >= 0, copy_ngram >= 1")
 
 
 @config_dataclass
