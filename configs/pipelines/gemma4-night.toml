@@ -4,6 +4,7 @@
 #   A gemma-4-e2b-h  sup1k            : every 31B slot reads the E2B's h (nu 8 of 35 layers)  [features]
 #   B gemma-4-e2b    sup1k_nu15_r64   : stage-2 adapter rank 16 -> 64                         [stage-2 capacity]
 #   C gemma-4-e2b    sup1k_nu15_lr1e3 : stage-2 lr 3e-4 -> 1e-3                               [stage-2 optimiser]
+#   D gemma-4-e2b    sup1k_nu15_p128  : early-stop patience 4 -> 128 (full 640-step cap)      [stage-2 stop rule]
 gpus = "auto"
 retries = 3
 retry_backoff_s = [60, 300, 900]
@@ -21,10 +22,10 @@ arms = ["native:source", "map:sup1k", "native:receiver", "qonly:receiver"]
 
 [[jobs]]
 pair = "gemma-4-e2b__gemma-4-31b"
-maps = ["sup1k_nu15", "sup1k_nu15_r64", "sup1k_nu15_lr1e3"]
+maps = ["sup1k_nu15", "sup1k_nu15_r64", "sup1k_nu15_lr1e3", "sup1k_nu15_p128"]
 controls = []
-arms = ["native:source", "map:sup1k_nu15", "map:sup1k_nu15_r64", "map:sup1k_nu15_lr1e3", "native:receiver",
-        "qonly:receiver"]
+arms = ["native:source", "map:sup1k_nu15", "map:sup1k_nu15_r64", "map:sup1k_nu15_lr1e3", "map:sup1k_nu15_p128",
+        "native:receiver", "qonly:receiver"]
 
 [[plots]]
 name = "gemma4-night"

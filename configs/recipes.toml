@@ -25,6 +25,10 @@ override = { "stage1.nu" = 15, "stage2.adapter.rank" = 64 }
 preset = "kvlingo"
 evals = "selection"
 override = { "stage1.nu" = 15, "stage2.optim.lr" = 1e-3 }
+[maps.sup1k_nu15_p128]          # one-knob contrast vs sup1k_nu15: stage2.stop.patience 4 -> 128 checks (= the 640-step
+preset = "kvlingo"              # cap; keep the best): Gemma stopped at step 80 = half an epoch (planning panel 10-23)
+evals = "selection"
+override = { "stage1.nu" = 15, "stage2.stop.patience" = 128 }
 
 # Qwen3.5 hybrid pair (qwen3.5-0.8b__qwen3.5-4b, branch qwen35-mapper): stage-1 nu counts BLOCKS of (L, L, L, F)
 # (kvt/methods/reldepth_ridge.py reldepth_bands), so nu 2 here is not the Qwen3 ladder's nu 2.
