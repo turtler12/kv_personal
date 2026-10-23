@@ -23,6 +23,13 @@ taskdata = "qwen3-1.7b"
 "mistral-128b" = "d80161d12491b5df"
 "glm4.7-flash" = "4bcd6aa8e95b9f15"
 "glm5.3" = "4bcd6aa8e95b9f15"
+# Qwen3.5 sizes and Qwen3.8-27B: one fingerprint (computed on the pod from the pinned revisions, lily-merge track C)
+"qwen3.5-0.8b" = "0ca095440a3ae55e"
+"qwen3.5-2b" = "0ca095440a3ae55e"
+"qwen3.5-4b" = "0ca095440a3ae55e"
+"qwen3.5-9b" = "0ca095440a3ae55e"
+"qwen3.5-27b" = "0ca095440a3ae55e"
+"qwen3.8-27b" = "0ca095440a3ae55e"
 
 # The chat format each units pin stores its chat units in (lily-merge 2026-10-23, decision 6): the old builder
 # rendered every AM exchange (prompt, <think> reasoning, answer) in the Qwen3 template. kvt.data.chatunits reads them

@@ -1,7 +1,7 @@
 # Qwen3.5-2B -> Qwen3.8-27B (Gated DeltaNet hybrid; same qwen3_5 architecture, configs/models/qwen3.8-27b.toml): the
 # Qwen3.5 2B ladder's 27B rung with the Qwen3.8 receiver (configs/pipelines/qwen3.5-2b-q38.toml and
 # qwen3.5-2b-ladder-q38.toml). Tokenizers: the loaded Qwen3.8 and Qwen3.5 tokenizers have one fingerprint (#20; the
-# 7 audio / tts tokens Qwen3.8's tokenizer.json adds are in Qwen3.5's tokenizer_config.json). Stage-1 docs: generic-mix-v1 built with the Qwen3.5 tokenizer (cut
+# 7 audio / tts tokens Qwen3.8's tokenizer.json adds are in Qwen3.5's tokenizer_config.json). Stage-1 docs: the generic-mix pool ([data].pool) built with the Qwen3.5 tokenizer (cut
 # points = Qwen3.8 token counts too), 32768 tokens each. Shared ids: every mapped prompt / stage-2 example / answer row
 # is rendered once in the RECEIVER's chat format (qwen3_8: thinking-on turns open with the reasoning-effort xhigh
 # system message) by the receiver's tokenizer; the 2B prefills its first `split` ids (system message + user head +
@@ -10,13 +10,16 @@
 source = "qwen3.5-2b"
 receiver = "qwen3.8-27b"
 
-# The pair's own data pins (required; lily-merge 2026-10-23, decision 4). pool = its own build of the generic-mix rule
-# (configs/pools/generic-mix-v1.toml [builds]; moved here from map_override "stage1.docs.name", same value, same keys).
-# prompts = generic-selfstudy-v1 is still the QWEN-counted set: check_data_tokenizers REFUSES it for this pair until
-# its own v2 set (generic-selfstudy-v2-<tokenizer>, lily-merge track C) replaces it here.
+# The pair's own data pins (required; lily-merge 2026-10-23, decision 4; docs/MIGRATION.md pin table): pool = its
+# build of the generic-mix-v2 rule (configs/pools/generic-mix-v2.toml [builds]: v1's rule, chat units rendered in the
+# receiver's chat format), prompts = generic-selfstudy-v1's rule counted in the receiver's own tokenizer and chat head,
+# the pool's documents excluded by identity (configs/prompts/<prompts>.toml). Until track C: generic-mix-v1-<tok> and
+# the Qwen-counted generic-selfstudy-v1 (legacy maps keep those keys).
+# Qwen3.8 has the Qwen3.5 tokenizer fingerprint and renders a one-exchange chat unit as Qwen3.5 does, so its pool is
+# the Qwen3.5 build; its prompt set is its own (its thinking-on head carries the reasoning-effort system message).
 [data]
-pool = "generic-mix-v1-qwen3.5"
-prompts = "generic-selfstudy-v1"
+pool = "generic-mix-v2-qwen3.5"
+prompts = "generic-selfstudy-v2-qwen3.8"
 
 [backends]
 answers = "hf"

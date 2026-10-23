@@ -1,21 +1,22 @@
 # Ministral-3-3B -> Mistral-Medium-3.5-128B (1018). Both use the 128B's tokenizer and chat template (critic #25); BOS
 # is a model property (seq_prefix = ["<s>"]). The receiver never thinks: stage 2 supervises "both" = the whole turn
 # (DECISIONS #40), and its jobs name thinking-off variants (suite mistral13: zebralogic_cot for zebralogic).
-# Model-specific map rule (map_override, every map): stage-1 docs = generic-mix-v1 built with the 128B tokenizer
-# (configs/pools/generic-mix-v1.toml), 32768 tokens each in that tokenizer (the rule of 2026-10-21: each tokenizer its
+# Model-specific map rule (map_override, every map): stage-1 docs = the generic-mix pool ([data].pool) built with the 128B tokenizer
+# (configs/pools/generic-mix-v2.toml), 32768 tokens each in that tokenizer (the rule of 2026-10-21: each tokenizer its
 # own doc set, no shorter context_len).
 source = "ministral-3b"
 receiver = "mistral-128b"
 # GPU layout: derived from the pod's GPU memory at plan time (kvt.models.placement.pair_layout; --plan prints it):
 # 3 x H200 or 2 x B300, the source + map on the 128B's first GPU.
 
-# The pair's own data pins (required; lily-merge 2026-10-23, decision 4). pool = its own build of the generic-mix rule
-# (configs/pools/generic-mix-v1.toml [builds]; moved here from map_override "stage1.docs.name", same value, same keys).
-# prompts = generic-selfstudy-v1 is still the QWEN-counted set: check_data_tokenizers REFUSES it for this pair until
-# its own v2 set (generic-selfstudy-v2-<tokenizer>, lily-merge track C) replaces it here.
+# The pair's own data pins (required; lily-merge 2026-10-23, decision 4; docs/MIGRATION.md pin table): pool = its
+# build of the generic-mix-v2 rule (configs/pools/generic-mix-v2.toml [builds]: v1's rule, chat units rendered in the
+# receiver's chat format), prompts = generic-selfstudy-v1's rule counted in the receiver's own tokenizer and chat head,
+# the pool's documents excluded by identity (configs/prompts/<prompts>.toml). Until track C: generic-mix-v1-<tok> and
+# the Qwen-counted generic-selfstudy-v1 (legacy maps keep those keys).
 [data]
-pool = "generic-mix-v1-mistral-128b"
-prompts = "generic-selfstudy-v1"
+pool = "generic-mix-v2-mistral-128b"
+prompts = "generic-selfstudy-v2-mistral-128b"
 
 [backends]
 answers = "hf"

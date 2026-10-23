@@ -1,0 +1,91 @@
+# generic-selfstudy-v2-glm5.3: generic-selfstudy-v1's build rule with every token count in receiver glm5.3's OWN
+# tokenizer and chat head (v1: Qwen3-8B / Qwen3-1.7B counts, the Qwen3 head): contexts <= 7,500 tokens, user turn <=
+# 8,192 tokens; the documents of the pair's stage-1 pool pin generic-mix-v2-glm5.3 excluded by identity (D19). Same
+# units (pinned sources, side split, decontamination, order), templates + assignment, families, 1,380 rows (276 per
+# family, interleaved, first 100 held out), row-id scheme (lily-merge 2026-10-23, decision 4). Built by python -m
+# kvt.data.selfstudy_build build --model glm5.3 --context-len 9216 --answers-cap 1024 --length-rule v1 --select
+# natural --pool-pin generic-mix-v2-glm5.3 --out-pin generic-selfstudy-v2-glm5.3 (kvt/data/selfstudy_build.py; its
+# check-v1 reproduces the v1 pin byte for byte with v1's length rule).
+
+contexts = { pin = "generic-selfstudy-v2-glm5.3", file = "contexts.jsonl" }
+
+# Row r of family f gets template int(sha256("generic-v1\0template\0" + row_id), 16) % len(templates) of f; a template
+# whose fill value ({speaker} / {topic}) is missing or empty in the row falls back to the family's first template.
+assign = { rule = "sha256_mod", salt = "generic-v1", tag = "template", missing_fill = "first" }
+
+# User-turn text = context + "\n\n" + instruction; the context alone when the instruction is "" (chat family).
+# The chat format wraps it (Qwen3: "<|im_start|>user\n" + text + tail).
+assemble = { template = "{context}\n\n{instruction}", empty_instruction = "{context}" }
+
+# Per family: the thinking flag (mapped through the receiver's thinking rule: toggle = per row, always = on,
+# never = off; DECISIONS #23) and the instruction templates in assignment order.
+[families.code]
+thinking = false
+templates = [
+  { name = "implement", text = "Choose one function or class defined in the code above. Write its docstring in the style the file uses, then implement it from scratch so that it satisfies that docstring." },
+  { name = "complete", text = "The last file above is truncated. Complete the rest of that file." },
+  { name = "explain", text = "Explain what the code above does: its purpose, its main classes and functions, and how they fit together." },
+  { name = "tests", text = "Write unit tests (pytest) for the main functions or classes of the code above." },
+  { name = "refactor", text = "Refactor the code above for readability and add type hints to its functions. Return the refactored code." },
+]
+
+[families.dialogue]
+thinking = false
+templates = [
+  { name = "summarize", text = "Summarize the meeting above." },
+  { name = "speaker", text = "What did {speaker} argue or propose in the meeting above, and what was decided?" },
+  { name = "actions", text = "List the action items, decisions and votes from the meeting above." },
+  { name = "topic", text = "Answer the following question about the meeting above: what was discussed regarding {topic}?" },
+]
+
+[families.web]
+thinking = false
+templates = [
+  { name = "summarize", text = "Summarize the text above." },
+  { name = "argument", text = "Explain the main argument of the text above and the evidence it gives for it." },
+  { name = "question", text = "Answer this question about the text above: what is its central topic, and what are the most important facts it states about it?" },
+  { name = "continue", text = "The text above is cut off. Continue it for a few paragraphs in the same style." },
+]
+
+[families.puzzle]
+thinking = true
+templates = [
+  { name = "solve", text = "Solve the problem step by step." },
+]
+
+[families.chat]
+thinking = true
+templates = [
+  { name = "as-is", text = "" },
+]
+
+# How the contexts were BUILT (recorded provenance; the pin manifest's provenance block must match).
+[provenance]
+context_cap = 7500
+max_prompt = 8192
+context_len = 9216
+answers_cap = 1024
+count_tokenizer = { cut = "zai-org/GLM-5.3@ba32f8c19c8738e2c57c71798c601d477a7bf844", pack = "zai-org/GLM-5.3@ba32f8c19c8738e2c57c71798c601d477a7bf844", fingerprint = "4bcd6aa8e95b9f15" }
+derived_from = { builder = "kvt/data/selfstudy_build.py (python -m kvt.data.selfstudy_build build --length-rule v1)", units_pin = "generic-selfstudy-units-v1", units_sha256 = "d2acbb2a0f677dc0123d0d121f4bb1687cfe01649cf4a7cff860196d6fb14839", templates = "configs/prompts/generic-selfstudy-v1.toml", model = "glm5.3", length_rule = "v1", pool_pin = "generic-mix-v2-glm5.3", pool_sha256 = "95cdcec6f0fd13666f98dba128af8a1075c927ad8a029c6cc0399cd39bd68290" }
+
+[provenance.rules]
+chat = "the AM-Qwen3 prompt prefix as drawn (seed 1, 6,000 rows; earlier assistant turns = final answers), stored verbatim (not right-stripped); a prefix over 7,500 tokens was skipped whole"
+code = "whole files of one repo ('# file: repo/path' header) joined by blank lines while the sum of their glm5.3 token counts <= 7,500 (the first file always), then the cut rule; one row per repo"
+complete_cut = "template 'complete': keep the first 50-80% of ALL context lines (fraction 0.5 + 0.3 * (int(sha256('generic-v1\\0cut\\0' + row_id)[:8], 16) % 1000) / 1000)"
+contexts_strip = "code / dialogue / web / puzzle contexts are stored right-stripped; chat contexts verbatim"
+cut_rule = "head_tokens: decode the first 7,500 tokens, cut at the last newline (else the last '. ') when it lies in the second half, right-strip, shrink by 5% until <= 7,500 tokens"
+decontam = "ZebraLogic: any shared 13-gram drops the unit; DevEval / QMSum / long QA: the refined 13-gram rule (bench common 3, pool common 10, drop frac 0.03, drop count 100, copy frac 0.3)"
+dialogue = "meeting segments joined by blank lines while their glm5.3 token sum <= 7,500, at most 8 chunk rounds (first chunks of every meeting, then second chunks, ...), then the cut rule (fill read from the cut text)"
+fill = "speaker = the most common 'Speaker N:' label of the chunk; topic = the first segment reference of >= 4 words, its first 14 words, first letter lower-cased (unless the first two letters are upper case)"
+length = "generic-selfstudy-v1's length rule with every count in receiver glm5.3's own tokenizer (add_special_tokens=False): code / dialogue / web contexts cut to <= 7,500 tokens (cut_rule), the user turn (glm5.3's chat head of format glm5 for the row's mapped thinking flag + context + '\\n\\n' + instruction; kvt.models.chat.user_ids) <= 8,192 tokens (rows over it are not built), a chat prefix whose user turn exceeds 7,500 tokens skipped whole; the assistant-open tail is not counted (v1: the same rule counted with Qwen3-8B / Qwen3-1.7B and the Qwen3 head)"
+min_context = "code 512, dialogue 1024, web 1024, puzzle 1, chat 1 glm5.3 tokens (shorter units skipped)"
+puzzle = "the problem text only (OpenThoughts math / biology / physics / chemistry / puzzle, Knights-and-Knaves people3-8, FLD.v2), sources in rotation; no context cap"
+row_id = "<family>:<unit id>#<chunk index>"
+rows = "1,380 rows = 276 per family, interleaved (row i = family (code, dialogue, web, puzzle, chat)[i % 5]); the first 100 rows (20 per family) are the held-out rows"
+select = "natural: v1's packing (code files / meeting segments up to the context cap, at most 8 dialogue chunk rounds), every family from the v1 units"
+side_split = "units / repos / meetings with sha256('generic-v1\\0side\\0' + group)[:8] % 10 == 1 (the self-study side; 0 = the generic-mix-v1 pool, 2-9 = the scaling stream)"
+special_tokens = "a row whose context or instruction encodes to special tokens of the receiver's tokenizer (kvt.models.chat.plain_problems: turn markers come from the chat format only) is not built, the next unit is taken: 0 skipped"
+stage1_exclusion = "the documents of the pair's stage-1 pool pin generic-mix-v2-glm5.3 (sha256 95cdcec6f0fd..., units pin generic-mix-units-v1) are excluded BY IDENTITY: every self-study unit whose uid is a part of a pool row, or whose group (repo / meeting / unit) is the group of one (5,039 parts, 4,833 groups; 0 self-study units excluded: the generic-v1 side split already keeps the pool side apart); no re-tokenizing or re-counting of stage 1 (lily-merge 2026-10-23, user D19; the old Qwen-counted web_excluded_rows rule is not applied by this build)"
+unit_order = "units in sha256('generic-v1\\0order\\0' + uid) order; code by repo hash, then path"
+units = "the self-study side kept units of pin generic-selfstudy-units-v1 (sha256 d2acbb2a0f67...), unit order as stored"
+web = "the head of one FineWeb-long document (rows250k-2250k, sha256 a3eac51c...): the self-study side web candidates of the units pin generic-selfstudy-units-v1 in its order (its 3,000 hash-ordered candidates were drawn by the legacy builder, which left out the 232 docs of the old FineWeb 32k base: a frozen, tokenizer-free input; nothing is counted for it at build time)"

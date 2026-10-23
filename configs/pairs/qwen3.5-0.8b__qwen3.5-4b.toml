@@ -1,18 +1,19 @@
 # Qwen3.5-0.8B -> Qwen3.5-4B (Gated DeltaNet hybrid, branch qwen35-mapper; scratchpads/qwen35/PLAN.md): one tokenizer,
-# local HF bf16. Stage-1 docs: generic-mix-v1 built with the Qwen3.5 tokenizer (configs/pools/generic-mix-v1.toml),
+# local HF bf16. Stage-1 docs: the generic-mix pool ([data].pool) built with the Qwen3.5 tokenizer (configs/pools/generic-mix-v2.toml),
 # 32768 tokens each in that tokenizer (map_override below: each tokenizer its own doc set). Its map recipes (stage-1 nu
 # counts BLOCKS of (L, L, L, F) on this pair, kvt/methods/reldepth_ridge.py reldepth_bands) are the Qwen3.5 section of
 # configs/recipes.toml; evals, maps and arms are the pipeline's (configs/pipelines/qwen3.5.toml).
 source = "qwen3.5-0.8b"
 receiver = "qwen3.5-4b"
 
-# The pair's own data pins (required; lily-merge 2026-10-23, decision 4). pool = its own build of the generic-mix rule
-# (configs/pools/generic-mix-v1.toml [builds]; moved here from map_override "stage1.docs.name", same value, same keys).
-# prompts = generic-selfstudy-v1 is still the QWEN-counted set: check_data_tokenizers REFUSES it for this pair until
-# its own v2 set (generic-selfstudy-v2-<tokenizer>, lily-merge track C) replaces it here.
+# The pair's own data pins (required; lily-merge 2026-10-23, decision 4; docs/MIGRATION.md pin table): pool = its
+# build of the generic-mix-v2 rule (configs/pools/generic-mix-v2.toml [builds]: v1's rule, chat units rendered in the
+# receiver's chat format), prompts = generic-selfstudy-v1's rule counted in the receiver's own tokenizer and chat head,
+# the pool's documents excluded by identity (configs/prompts/<prompts>.toml). Until track C: generic-mix-v1-<tok> and
+# the Qwen-counted generic-selfstudy-v1 (legacy maps keep those keys).
 [data]
-pool = "generic-mix-v1-qwen3.5"
-prompts = "generic-selfstudy-v1"
+pool = "generic-mix-v2-qwen3.5"
+prompts = "generic-selfstudy-v2-qwen3.5"
 
 [backends]
 answers = "hf"
