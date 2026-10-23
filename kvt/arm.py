@@ -18,7 +18,12 @@ from typing import Any, Literal
 
 from .cache_adapter import to_legacy_cache
 from .decode import _torch, decode_boundary, model_device
-from .device import DeviceBridgedRopeAdapter, cache_to_device, source_cache_rope_for_device
+from .device import (
+    DeviceBridgedRopeAdapter,
+    cache_to_device,
+    source_cache_rope_for_device,
+    target_cache_rope_for_device,
+)
 from .map_fused import fused_enabled, map_cache
 from .mapper import nearest_layer_copy
 
@@ -115,34 +120,65 @@ def bridge_cache(
     torch = _torch()
     source_device = model_device(prefill_model)
     target_device = model_device(decode_model)
-    with _maybe_phase(timer, "transfer"):
-        layers = cache_to_device(source_cache, target_device)
+    map_on_source = bridge == "mapped" and os.environ.get("KVT_MAP_ON_SOURCE") == "1"
+    if map_on_source:
+        from .mapper import normalise_cache_layers
+
+        layers = normalise_cache_layers(source_cache)
+        if not layers:
+            raise ValueError("source_cache must contain at least one layer")
+        if any(str(x.device) != str(source_device) for layer in layers for x in (layer.keys, layer.values)):
+            raise ValueError("KVT_MAP_ON_SOURCE=1 requires the complete source cache on the source model device")
+    else:
+        with _maybe_phase(timer, "transfer"):
+            layers = cache_to_device(source_cache, target_device)
     source = tuple((layer.keys, layer.values) for layer in layers)
     out_dtype = source[0][0].dtype
     map_fp32 = bridge == "mapped" and os.environ.get("KVT_MAP_FP32") == "1"
 
     if bridge == "mapped":
-        positions = torch.arange(source[0][0].shape[2], device=target_device)
-        mapping_rope = source_cache_rope_for_device(
-            source_model=prefill_model,
-            target_model=decode_model,
-            source_rope=source_rope,
-            target_rope=target_rope,
-            source_device=str(source_device),
-            target_device=str(target_device),
-        )
-        # Apply order: the PACKED fast path (KVT_PACKED, default on; round 3 W-B) unless KVT_MAP_FUSED=1
-        # (lily's fused apply, kvt/map_fused.py) or the artifact carries non-linear (mlp) residuals /
-        # non-fast ropes -- those fall through to map_cache, which dispatches fused vs the per-head path.
-        packed = (not fused_enabled() and not getattr(artifact, "has_mlp", False)
-                  and os.environ.get("KVT_PACKED", "1") != "0" and _fast_path_ropes(
-                      mapping_rope, None if key_renorm else target_rope, key_renorm=key_renorm))
-        if packed:
-            out = _mapped_packed(
-                decode_model, artifact, source, positions,
-                mapping_rope=mapping_rope, target_rope=None if key_renorm else target_rope,
-                timer=timer, map_dtype=torch.float32 if map_fp32 else None, out_dtype=out_dtype,
+        mapping_device = source_device if map_on_source else target_device
+        positions = torch.arange(source[0][0].shape[2], device=mapping_device)
+        if map_on_source:
+            mapping_rope = source_rope
+            mapping_target_rope = target_cache_rope_for_device(
+                source_model=prefill_model, target_model=decode_model,
+                source_rope=source_rope, target_rope=target_rope,
+                source_device=str(source_device), target_device=str(target_device),
             )
+            layer_devices = _decoder_layer_devices(decode_model)
+        else:
+            mapping_rope = source_cache_rope_for_device(
+                source_model=prefill_model,
+                target_model=decode_model,
+                source_rope=source_rope,
+                target_rope=target_rope,
+                source_device=str(source_device),
+                target_device=str(target_device),
+            )
+            mapping_target_rope = target_rope
+            layer_devices = None
+        # Apply order: the PACKED fast path (KVT_PACKED, default on; round 3 W-B), always used by
+        # KVT_MAP_ON_SOURCE when eligible so outputs can stream, unless the artifact carries non-linear
+        # (mlp) residuals / non-fast ropes. The legacy path still honors KVT_MAP_FUSED=1.
+        packed = ((map_on_source or not fused_enabled()) and not getattr(artifact, "has_mlp", False)
+                  and os.environ.get("KVT_PACKED", "1") != "0" and _fast_path_ropes(
+                      mapping_rope, None if key_renorm else mapping_target_rope, key_renorm=key_renorm))
+        if packed:
+            if map_on_source:
+                out = _mapped_packed_streaming(
+                    decode_model, artifact, source, positions,
+                    mapping_rope=mapping_rope,
+                    target_rope=None if key_renorm else mapping_target_rope,
+                    timer=timer, map_dtype=torch.float32 if map_fp32 else out_dtype,
+                    out_dtype=out_dtype,
+                )
+            else:
+                out = _mapped_packed(
+                    decode_model, artifact, source, positions,
+                    mapping_rope=mapping_rope, target_rope=None if key_renorm else target_rope,
+                    timer=timer, map_dtype=torch.float32 if map_fp32 else None, out_dtype=out_dtype,
+                )
         else:
             if map_fp32:
                 # diagnostic: apply the map (RoPE strip, linear maps, RoPE) in fp32 -- maps are TRAINED in fp32
@@ -150,7 +186,8 @@ def bridge_cache(
             with _maybe_phase(timer, "map"):
                 mapped = map_cache(
                     source, artifact, positions=positions,
-                    source_rope=mapping_rope, target_rope=None if key_renorm else target_rope,
+                    source_rope=mapping_rope, target_rope=None if key_renorm else mapping_target_rope,
+                    layer_devices=layer_devices,
                 )
                 out = tuple((layer.keys, layer.values) for layer in mapped)
         if key_renorm:  # re-impose B's own k_norm invariant, then B's RoPE
@@ -334,6 +371,12 @@ def _per_layer_devices(decode_model: Any, cache: tuple) -> tuple:
         device = next(layers[index].parameters()).device
         out.append((keys.to(device), values.to(device)))
     return tuple(out)
+
+
+def _decoder_layer_devices(decode_model: Any) -> tuple[Any, ...]:
+    """Decoder layer destinations in target-layer order."""
+
+    return tuple(next(layer.parameters()).device for layer in decode_model.model.layers)
 
 
 def _module_param(module: Any, name: str) -> Any:

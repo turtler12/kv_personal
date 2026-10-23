@@ -247,6 +247,7 @@ class PackedLinearMapperRuntime:
         source_rope: Any | None = None,
         target_rope: Any | None = None,
         negative_control: NegativeControl = "none",
+        layer_devices: Any | None = None,
     ) -> tuple[CacheLayer, ...]:
         return map_source_cache_to_target_cache_packed(
             source_cache,
@@ -255,6 +256,7 @@ class PackedLinearMapperRuntime:
             source_rope=source_rope,
             target_rope=target_rope,
             negative_control=negative_control,
+            layer_devices=layer_devices,
         )
 
 
@@ -266,6 +268,7 @@ def map_source_cache_to_target_cache(
     source_rope: Any | None = None,
     target_rope: Any | None = None,
     negative_control: NegativeControl = "none",
+    layer_devices: Any | None = None,
 ) -> tuple[CacheLayer, ...]:
     """Map a source cache into a target cache using the artifact's layer maps.
 
@@ -311,6 +314,9 @@ def map_source_cache_to_target_cache(
             keys = _call_rope(
                 target_rope, "apply", keys, positions, layer_map.target_layer
             )
+        if layer_devices is not None:
+            device = layer_devices[layer_map.target_layer]
+            keys, values = keys.to(device), values.to(device)
         mapped_layers.append(CacheLayer(keys=keys, values=values))
 
     result = tuple(mapped_layers)
@@ -392,6 +398,7 @@ def map_source_cache_to_target_cache_packed(
     source_rope: Any | None = None,
     target_rope: Any | None = None,
     negative_control: NegativeControl = "none",
+    layer_devices: Any | None = None,
 ) -> tuple[CacheLayer, ...]:
     """Map a torch cache with device-resident, prepacked affine transforms."""
 
@@ -451,6 +458,9 @@ def map_source_cache_to_target_cache_packed(
             keys = _call_rope(
                 target_rope, "apply", keys, positions, layer_map.target_layer
             )
+        if layer_devices is not None:
+            device = layer_devices[layer_map.target_layer]
+            keys, values = keys.to(device), values.to(device)
         mapped_layers.append(CacheLayer(keys=keys, values=values))
 
     result = tuple(mapped_layers)

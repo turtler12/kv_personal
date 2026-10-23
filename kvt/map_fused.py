@@ -339,10 +339,13 @@ def map_cache(
     target_rope: Any | None = None,
     negative_control: NegativeControl = "none",
     fused: bool | None = None,
+    layer_devices: Any | None = None,
 ) -> tuple[CacheLayer, ...]:
     """The eval path's map apply: the fused path when ``fused`` (default: ``KVT_MAP_FUSED=1``) and the artifact is
     fusable, else ``kvt.mapper.map_source_cache_to_target_cache`` (unchanged)."""
     use = fused_enabled() if fused is None else fused
+    if layer_devices is not None:
+        use = False  # the per-layer mapper routes completed layers without a monolithic target cache
     if use:
         layers = normalise_cache_layers(source_cache)
         if layers and _is_torch_tensor(layers[0].keys):
@@ -354,4 +357,5 @@ def map_cache(
                     negative_control=negative_control)
         source_cache = layers
     return map_source_cache_to_target_cache(source_cache, artifact, positions=positions, source_rope=source_rope,
-                                            target_rope=target_rope, negative_control=negative_control)
+                                            target_rope=target_rope, negative_control=negative_control,
+                                            layer_devices=layer_devices)

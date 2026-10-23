@@ -26,6 +26,34 @@ def _config_value(config: Any, name: str) -> Any:
     return getattr(config, name, None) if config is not None else None
 
 
+def _rope_config_signature(model: Any) -> tuple[tuple[str, Any], ...]:
+    """Conservative signature for reusing one model's rotary geometry for another.
+
+    Values are taken from config rather than model size identity. Unknown or newly-added
+    rotary fields make the models incompatible instead of silently guessing.
+    """
+
+    config = getattr(model, "config", None)
+    head_dim = _config_value(config, "head_dim")
+    if head_dim is None:
+        hidden = _config_value(config, "hidden_size")
+        heads = _config_value(config, "num_attention_heads")
+        head_dim = hidden // heads if hidden is not None and heads else None
+    fields = (
+        "rope_theta",
+        "rope_scaling",
+        "rope_parameters",
+        "max_position_embeddings",
+        "original_max_position_embeddings",
+        "partial_rotary_factor",
+        "rotary_pct",
+        "rotary_dim",
+    )
+    values = [(name, _config_value(config, name)) for name in fields]
+    values.append(("effective_head_dim", head_dim))
+    return tuple(values)
+
+
 def _sibling_rope_compatible(source_model: Any, target_model: Any) -> bool:
     source_config = getattr(source_model, "config", None)
     target_config = getattr(target_model, "config", None)
@@ -41,6 +69,21 @@ def _sibling_rope_compatible(source_model: Any, target_model: Any) -> bool:
     return all(
         _config_value(source_config, name) == _config_value(target_config, name) for name in fields
     )
+
+
+def _rope_geometry_compatible(source_model: Any, target_model: Any) -> bool:
+    """Whether source rotary can safely stand in for target rotary."""
+
+    source = _rope_config_signature(source_model)
+    target = _rope_config_signature(target_model)
+    source_values = dict(source)
+    target_values = dict(target)
+    # Do not infer compatibility for arbitrary configs that expose no usable geometry.
+    if source_values["rope_theta"] is None or source_values["effective_head_dim"] is None:
+        return False
+    if target_values["rope_theta"] is None or target_values["effective_head_dim"] is None:
+        return False
+    return source == target
 
 
 @dataclass(frozen=True, slots=True)
@@ -85,3 +128,21 @@ def source_cache_rope_for_device(
     if _sibling_rope_compatible(source_model, target_model):
         return target_rope
     return DeviceBridgedRopeAdapter(source_rope, source_device)
+
+
+def target_cache_rope_for_device(
+    *, source_model: Any, target_model: Any, source_rope: Any, target_rope: Any,
+    source_device: str, target_device: str,
+) -> Any:
+    """Apply target rotary geometry where mapping runs, without moving the target module.
+
+    Compatible siblings may use the source adapter because its actual rotary-relevant
+    configuration is identical. Otherwise the target adapter executes on its own device
+    and only the one in-flight target layer crosses devices.
+    """
+
+    if source_device == target_device:
+        return target_rope
+    if _rope_geometry_compatible(source_model, target_model):
+        return source_rope
+    return DeviceBridgedRopeAdapter(target_rope, target_device)
