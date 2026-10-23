@@ -354,7 +354,7 @@ def resolve_doc_tokens(rule: PoolRule, pin: str, *, root: Path | None = None) ->
 
 
 RETR_FAMILY = "retrieval"
-HAYSTACK_FAMILIES = ("web", RETR_FAMILY, "copy")   # prompt-set families whose row unit is a FineWeb-long doc
+HAYSTACK_FAMILIES = ("web", RETR_FAMILY, "copy", "chain")   # prompt-set families whose row unit is a FineWeb-long doc
 
 
 def retrieval_docs(haystacks: Sequence[Unit], count: Count, rule: PoolRule) -> list[dict[str, Any]]:

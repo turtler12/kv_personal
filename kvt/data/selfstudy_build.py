@@ -7,7 +7,7 @@ tokenizer + chat format, context length L, answer budget A)::
     python -m kvt.data.selfstudy_build pin-units <export_dir>                   # once: the units pin (see below)
     python -m kvt.data.selfstudy_build build ... --select long [--min-context-tokens M]   # whole long documents
     python -m kvt.data.selfstudy_build pin-units --long <export_dir>            # once: the long units pin
-    python -m kvt.data.selfstudy_build build ... --add-family retrieval|copy    # v1's rows + a generated family
+    python -m kvt.data.selfstudy_build build ... --add-family retrieval|copy|chain  # v1's rows + a generated family
 
 It is the old ``kvt.generic_data.selfstudy_rows_for`` / ``build_selfstudy`` (the builder of ``generic-selfstudy-v1``)
 with ONE thing changed, the length rule:
@@ -963,7 +963,7 @@ def config_toml_added(name: str, prov: Mapping[str, Any], *, model: str, context
     return head + body + fam + "\n" + _prov_lines(prov)
 
 
-ADD_FAMILIES = (RETR_FAMILY, "copy")
+ADD_FAMILIES = (RETR_FAMILY, "copy", "chain")
 
 
 def build_added(model: str, context_len: int, answers_cap: int, pin: str, *, add_family: str, n_add: int | None = None,
@@ -971,11 +971,12 @@ def build_added(model: str, context_len: int, answers_cap: int, pin: str, *, add
                 cache_dir: Path | None = None, config_out: Path | None = None,
                 log: Callable[[str], None] = print) -> dict[str, Any]:
     """``pin`` = generic-selfstudy-v1's rows verbatim + ``n_add`` generated rows of ``add_family``:
-    ``retrieval`` (:func:`_build_added_retrieval`; ``n_add`` = 276 = the base rows per family) or ``copy``
-    (:func:`_build_added_copy`; ``n_add`` default :data:`COPY_ROWS`, ``n_heldout_add`` of them held out)."""
+    ``retrieval`` (:func:`_build_added_retrieval`; ``n_add`` = 276 = the base rows per family), ``copy``
+    (:func:`_build_added_copy`; ``n_add`` default :data:`COPY_ROWS`, ``n_heldout_add`` of them held out) or ``chain``
+    (:func:`_build_added_chain`; ``n_add`` default :data:`CHAIN_ROWS`, ``n_heldout_add`` of them held out)."""
     if add_family == RETR_FAMILY:
         if n_heldout_add is not None:
-            raise ValueError("--add-heldout applies to --add-family copy only (retrieval: 20 per family)")
+            raise ValueError("--add-heldout applies to --add-family copy / chain only (retrieval: 20 per family)")
         return _build_added_retrieval(model, context_len, answers_cap, pin, add_family=add_family,
                                       n_add=276 if n_add is None else n_add, salt=salt or RETR_SALT,
                                       exclude_pins=RETR_EXCLUDE_PINS if exclude_pins is None else exclude_pins,
@@ -986,6 +987,12 @@ def build_added(model: str, context_len: int, answers_cap: int, pin: str, *, add
         return _build_added_copy(model, context_len, answers_cap, pin, n_add=COPY_ROWS if n_add is None else n_add,
                                  n_heldout_add=COPY_HELDOUT if n_heldout_add is None else n_heldout_add,
                                  salt=salt or COPY_SALT, cache_dir=cache_dir, config_out=config_out, log=log)
+    if add_family == CHAIN_FAMILY:
+        if exclude_pins is not None:
+            raise ValueError("--add-family chain: the exclusions are CHAIN_EXCLUDE_PROMPT_PINS / COPY_EXCLUDE_POOL_PINS")
+        return _build_added_chain(model, context_len, answers_cap, pin, n_add=CHAIN_ROWS if n_add is None else n_add,
+                                  n_heldout_add=CHAIN_HELDOUT if n_heldout_add is None else n_heldout_add,
+                                  salt=salt or CHAIN_SALT, cache_dir=cache_dir, config_out=config_out, log=log)
     raise ValueError(f"--add-family: one of {ADD_FAMILIES}, got {add_family!r}")
 
 
@@ -1477,6 +1484,316 @@ def _build_added_copy(model: str, context_len: int, answers_cap: int, pin: str, 
             "heldout": n_held, "train": n_train, "per_family": st, "copy": counts, "seconds": round(time.time() - t0)}
 
 
+# ------------------------------------------------------------------------------------------------- chain family
+CHAIN_FAMILY = "chain"
+CHAIN_SALT = "generic-chain-v1"
+CHAIN_ROWS, CHAIN_HELDOUT = 400, 29   # 400 / (1,380 + 400) = 22.5%; held out 29 / 129 = 22.5%, train 371 / 1,651 = 22.5%
+CHAIN_MIN_HAY = 200                   # haystack tokens at least (a target too small for the lines is raised)
+CHAIN_LOG2_LO = 10.0                  # targets: 2 ** U(10, log2(L - A)) whole-prompt tokens (1,024 - 8,192 at L = 9,216)
+CHAIN_EXCLUDE_PROMPT_PINS = (*COPY_EXCLUDE_PROMPT_PINS, "generic-selfstudy-copy-qwen3-v1")
+
+
+def chain_rows(cands: Sequence[Mapping[str, Any]], n: int, fit: BudgetFit, salt: str,
+               log: Callable[[str], None] = print) -> tuple[list[Built], list[dict[str, Any]]]:
+    """``n`` rows of the chain family (:mod:`kvt.data.chain_gen`) and their sidecar records, in k order.
+
+    Row k: ``rng = Random(sha256(salt \\0 row \\0 k))``; target whole prompt ``round(2 ** U(10, log2(L - A)))`` (first
+    draw); style ``STYLES[k % 4]``, question mode ``MODES[k % 10]`` (70% reverse, 30% forward); the task from
+    ``Random(sha256(salt \\0 block \\0 k))``; line positions = uniform fractions from ``rng`` (sorted when the row's
+    lines keep their order). A target below question + lines + :data:`CHAIN_MIN_HAY` haystack tokens is raised to
+    that. Haystacks as :func:`copy_rows`: ``cands`` in salted order, rows in decreasing target order (ties: k) take the
+    first unused doc whose natural length covers the need + 64; the doc head is cut by the head_tokens rule so the
+    whole prompt (lines inserted, question) is <= the target. Every row is re-derived by
+    :func:`kvt.data.chain_gen.verify` and checked for banned phrases."""
+    import random
+
+    from kvt.data import chain_gen as CH
+    from kvt.data import copy_gen as CG
+    from kvt.data import retrieval_gen as RG
+
+    F = CHAIN_FAMILY
+    plans: list[dict[str, Any]] = []
+    for k in range(n):
+        rng = random.Random(int(_hs(salt, "row", str(k)), 16))
+        target = min(fit.budget, CG.log_uniform(rng, 2 ** CHAIN_LOG2_LO, fit.budget))
+        t = CH.make_task(CH.STYLES[k % len(CH.STYLES)], CH.MODES[k % len(CH.MODES)],
+                         random.Random(int(_hs(salt, "block", str(k)), 16)))
+        over = fit.prompt_tokens(F, "", t.question)
+        blk = sum(fit.count(b) for b in t.blocks) + 2 * len(t.blocks)
+        need = target - over - blk
+        raised = need < CHAIN_MIN_HAY
+        if raised:
+            need, target = CHAIN_MIN_HAY, over + blk + CHAIN_MIN_HAY
+        if target > fit.budget:
+            raise RuntimeError(f"chain row {k}: question + lines + {CHAIN_MIN_HAY} haystack tokens exceed L - A")
+        plans.append({"k": k, "task": t, "target": target, "raised": raised, "need": need,
+                      "fracs": RG.fractions(rng, len(t.blocks), t.ordered)})
+
+    def realise(pl: Mapping[str, Any], text: str) -> tuple[str, list[int]]:
+        t = pl["task"]
+
+        def ins(c: str) -> str:
+            return CG.insert_blocks(c.rstrip(), t.blocks, pl["fracs"], t.sep)[0].rstrip()
+
+        cut = head_cut(fit.tok, text, pl["need"], lambda c: fit.prompt_tokens(F, ins(c), t.question) <= pl["target"])
+        ctx, offs = CG.insert_blocks(cut.rstrip(), t.blocks, pl["fracs"], t.sep)
+        return ctx.rstrip(), offs
+
+    known: dict[str, tuple[int, bool]] = {}
+    used: set[str] = set()
+    got_of: dict[int, tuple[Mapping[str, Any], tuple[str, list[int]]]] = {}
+    for pl in sorted(plans, key=lambda p: (-p["target"], p["k"])):
+        want = pl["need"] + 64
+        for u in cands:
+            if u["uid"] in used:
+                continue
+            got = known.get(u["uid"])
+            if got is None or (not got[1] and got[0] < want):
+                got = known[u["uid"]] = natural_tokens(fit, u["text"], want)
+            if got[0] < want:
+                continue
+            used.add(u["uid"])
+            got_of[pl["k"]] = (u, realise(pl, u["text"]))
+            break
+        else:
+            raise RuntimeError(f"chain row {pl['k']}: no unused haystack reaches {want} tokens")
+    rows, side = [], []
+    for pl in plans:
+        t = pl["task"]
+        u, (ctx, offs) = got_of[pl["k"]]
+        bad = CH.verify(ctx, t) + [f"banned phrase {b!r}" for b in CH.banned_in(t)]
+        if bad:
+            raise AssertionError(f"chain row {pl['k']} ({t.style} / {t.mode}): {bad}")
+        rid = f"{F}:{u['uid']}#0"
+        n_prompt = fit.prompt_tokens(F, ctx, t.question)
+        if not n_prompt <= pl["target"] <= fit.budget:
+            raise AssertionError(f"chain row {pl['k']}: prompt {n_prompt} > target {pl['target']} or L - A")
+        n_ctx = fit.count(ctx)
+        rows.append(Built(rid, F, "fineweb+synthetic", "question", ctx, {"question": t.question}, n_prompt, n_ctx,
+                          {"style": t.style, "mode": t.mode, "target": pl["target"], "side": u["side"]}))
+        side.append({"id": rid, "k": pl["k"], "style": t.style, "mode": t.mode, "ordered": t.ordered,
+                     "target_tokens": pl["target"], "target_raised": pl["raised"], "prompt_tokens": n_prompt,
+                     "context_tokens": n_ctx, "gold_tokens": fit.count(t.gold),
+                     "haystack": {"uid": u["uid"], "side": u["side"]},
+                     "blocks": [{"text": b, "offset": o} for b, o in zip(t.blocks, offs, strict=True)],
+                     "question": t.question, "gold": t.gold, "detail": t.detail})
+    log(f"[selfstudy] chain: {len(rows)} rows, {len(known)} haystack candidates measured")
+    return rows, side
+
+
+def chain_counts(side: Sequence[Mapping[str, Any]], heldout: set[str]) -> dict[str, Any]:
+    """Per-style / per-mode counts and token quantiles of the chain rows (the provenance's chain_counts)."""
+    from kvt.data import chain_gen as CH
+
+    out: dict[str, Any] = {}
+    for st in CH.STYLES:
+        rs = [r for r in side if r["style"] == st]
+        out[st] = {"rows": len(rs), "heldout": sum(r["id"] in heldout for r in rs),
+                   "modes": dict(sorted(Counter(r["mode"] for r in rs).items())),
+                   "ordered": sum(r["ordered"] for r in rs),
+                   "context_p10_p50_p90_max": _q([r["context_tokens"] for r in rs] or [0])}
+    d = [r["detail"] for r in side]
+    out["modes"] = {m: {"rows": sum(r["mode"] == m for r in side),
+                        "heldout": sum(r["mode"] == m and r["id"] in heldout for r in side),
+                        "gold_tokens_p10_p50_p90_max": _q([r["gold_tokens"] for r in side if r["mode"] == m] or [0])}
+                    for m in ("reverse", "forward")}
+    out["hops"] = dict(sorted(Counter(x["hops"] for x in d).items()))
+    out["distractor_chains"] = dict(sorted(Counter(len(x["distractor_chains"]) for x in d).items()))
+    out["value_kinds"] = dict(sorted(Counter(x["value_kind"] for x in d).items()))
+    out["lookalike_value_rows"] = sum(x["lookalike_value"] for x in d)
+    out["shared_prefix_rows"] = sum(x["shared_prefix"] for x in d)
+    out["lines_p10_p50_p90_max"] = _q([len(r["blocks"]) for r in side])
+    out["targets_raised"] = sum(r["target_raised"] for r in side)
+    out["prompt_p10_p50_p90_max"] = _q([r["prompt_tokens"] for r in side])
+    out["haystack_sides"] = dict(Counter(r["haystack"]["side"] for r in side))
+    lens = [r["context_tokens"] for r in side]
+    out["context_tokens_by_octave"] = {f"{2 ** e}-{2 ** (e + 1)}": sum(2 ** e <= x < 2 ** (e + 1) for x in lens)
+                                       for e in range(9, 14)}
+    ratio = sorted(r["prompt_tokens"] / r["target_tokens"] for r in side)
+    out["achieved_over_target_p10_p50_min"] = [round(ratio[len(ratio) // 10], 3), round(ratio[len(ratio) // 2], 3),
+                                               round(ratio[0], 3)]
+    return out
+
+
+def config_toml_chain(name: str, prov: Mapping[str, Any], *, model: str, context_len: int, answers_cap: int,
+                      n_add: int, n_heldout_add: int, n_rows: int, n_heldout: int, salt: str,
+                      root: Path | None = None) -> str:
+    """``configs/prompts/<name>.toml`` of a v1 + chain set: v1's families / templates / assign / assemble verbatim
+    plus the chain family (one template ``{question}``: each row's question is its fill), and the provenance."""
+    src = ((root or paths.configs_dir()) / "prompts" / f"{TEMPLATE_SET}.toml").read_text()
+    i, j = src.index("# Row r of family f gets template"), src.index("# How the contexts were BUILT")
+    body = src[i:j].rstrip() + "\n"
+    cmd = (f"python -m kvt.data.selfstudy_build build --model {model} --context-len {context_len} --answers-cap "
+           f"{answers_cap} --add-family chain --add-rows {n_add} --add-heldout {n_heldout_add} --add-salt {salt} "
+           f"--out-pin {name}")
+    what = (f"{name}: generic-selfstudy-v1's 1,380 rows verbatim (same ids, contexts, instructions) plus a 6th family "
+            f"'chain' of {n_add} rows ({n_add / n_rows:.1%} of the set), the multi-hop ceiling test: name -> name -> "
+            "literal assignment chains of 2-6 hops + 2-4 distractor chains (look-alike names / values), one line each "
+            "spread through one FineWeb-long haystack, in shell / python / yaml-interpolation / prose formats; 70% of "
+            "the questions ask the REVERSE direction (list every name that ends up holding a value), 30% forward (the "
+            "value a name ends up with). Our own phrasings, no RULER template and no 'VAR' (see [provenance.rules] "
+            f"chain_*). Each chain row's whole prompt (receiver {model}'s chat head + context + question + "
+            f"assistant-open tail) hits a target drawn log2-uniform in [1024, {context_len} - {answers_cap}] tokens of "
+            f"{model}'s tokenizer. Rows: the first {n_heldout} rows (v1's 100 held-out rows + {n_heldout_add} chain "
+            f"rows) are held out, then the 1,280 v1 train rows + {n_add - n_heldout_add} chain rows, chain rows spread "
+            "evenly in each block. The generator's gold answers are in the pin's chain_facts.json (not used in "
+            f"training). Built by {cmd} (kvt/data/selfstudy_build.py + kvt/data/chain_gen.py).")
+    head = (textwrap.fill(what, width=118, initial_indent="# ", subsequent_indent="# ", break_on_hyphens=False)
+            + f'\n\ncontexts = {{ pin = "{name}", file = "contexts.jsonl" }}\n\n')
+    fam = ("\n# The chain family: each row's instruction is its own generated question (the fill 'question'; the "
+           "phrasings\n# are in [provenance.rules] chain_phrasings). Thinking off, like code / dialogue / web.\n"
+           "[families.chain]\nthinking = false\ntemplates = [\n"
+           '  { name = "question", text = "{question}" },\n]\n')
+    return head + body + fam + "\n" + _prov_lines(prov)
+
+
+def _build_added_chain(model: str, context_len: int, answers_cap: int, pin: str, *, n_add: int, n_heldout_add: int,
+                       salt: str, cache_dir: Path | None = None, config_out: Path | None = None,
+                       log: Callable[[str], None] = print) -> dict[str, Any]:
+    """``pin`` = generic-selfstudy-v1's rows verbatim + ``n_add`` chain rows (:func:`chain_rows`): held-out block =
+    v1's first 100 rows :func:`interleave`-d with the first ``n_heldout_add`` chain rows, then v1's 1,280 train rows
+    with the rest (the copy family's layout). Writes ``data/<pin>/{contexts.jsonl, chain_facts.json, MANIFEST.json}``
+    (+ the TOML)."""
+    from kvt.config.load import load_prompts
+    from kvt.data import chain_gen as CH
+    from kvt.data.pool import haystack_candidates
+    from kvt.data.prompts import assemble
+    from kvt.models.chat import for_spec, user_ids
+    from kvt.models.thinking import prompt_row_thinking
+
+    t0 = time.time()
+    if not 0 < n_heldout_add < n_add:
+        raise ValueError(f"--add-heldout {n_heldout_add} must lie in (0, --add-rows {n_add})")
+    cfg = load_prompts(TEMPLATE_SET)
+    spec, tok, fp = _tokenizer(model, cache_dir)
+    fmt = for_spec(spec)
+    thinking = {f: prompt_row_thinking(cfg.families[f].thinking, spec, None, None) for f in FAMILIES}
+    thinking[CHAIN_FAMILY] = prompt_row_thinking(False, spec, None, None)
+    fit = BudgetFit(tok, fmt, thinking, context_len, answers_cap)
+    _man, base_sha, base = read_pin(cfg.contexts.pin, cfg.contexts.file)
+    if len(base) <= N_HELDOUT:
+        raise ValueError(f"{cfg.contexts.pin}: {len(base)} rows")
+    cands, hinfo = haystack_candidates(LONG_UNITS_PIN, salt=salt, sides=COPY_SIDES,
+                                       exclude_prompt_pins=CHAIN_EXCLUDE_PROMPT_PINS,
+                                       exclude_pool_pins=COPY_EXCLUDE_POOL_PINS)
+    log(f"[selfstudy] chain haystack candidates: {hinfo}")
+    chain, side = chain_rows(cands, n_add, fit, salt, log)
+    add = [r.pin_row() for r in chain]
+    out = interleave(base[:N_HELDOUT], add[:n_heldout_add]) + interleave(base[N_HELDOUT:], add[n_heldout_add:])
+    n_held = N_HELDOUT + n_heldout_add
+    held_ids = {r["id"] for r in out[:n_held]}
+    pos = {r["id"]: i for i, r in enumerate(out)}
+    for s in side:
+        s["position"], s["heldout"] = pos[s["id"]], s["id"] in held_ids
+    payload = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in out).encode("utf-8")
+    side_bytes = (json.dumps(side, ensure_ascii=False, indent=0) + "\n").encode("utf-8")
+    fams = (*FAMILIES, CHAIN_FAMILY)
+    ntok: dict[str, list[int]] = {f: [] for f in fams}
+    nuser: list[int] = []
+    for r in out:
+        if r["family"] == CHAIN_FAMILY:
+            continue
+        a = assemble(cfg, r)
+        n_u = len(user_ids(fmt, tok, a.context + a.instruction, thinking=thinking[r["family"]]))
+        nuser.append(n_u)
+        ntok[r["family"]].append(n_u + fit.tail[r["family"]])
+    ntok[CHAIN_FAMILY] = [r.prompt_tokens for r in chain]
+    if max(nuser) > fit.budget or max(ntok[CHAIN_FAMILY]) > fit.budget:
+        raise AssertionError("a v1 row's user turn or a chain row's whole prompt exceeds context_len - answers_cap")
+    counts = chain_counts(side, held_ids)
+    b = fit.budget
+    n_rows = len(out)
+    n_train = n_rows - n_held
+    rules = dict(cfg.provenance.rules)
+    rules.update({
+        "rows": f"{n_rows:,} rows = generic-selfstudy-v1's {len(base):,} + {n_add} chain rows ({n_add / n_rows:.1%}); "
+                f"held-out = the first {n_held} rows = v1's {N_HELDOUT} held-out rows + chain rows 0-"
+                f"{n_heldout_add - 1} ({n_heldout_add / n_held:.1%} chain), train = the next {n_train:,} = v1's "
+                f"{len(base) - N_HELDOUT:,} train rows + chain rows {n_heldout_add}-{n_add - 1} "
+                f"({(n_add - n_heldout_add) / n_train:.1%} chain); in each block (b base + c chain rows, each in its "
+                "own order) position i holds the next chain row iff floor((i + 1) c / (b + c)) > floor(i c / (b + c))",
+        "base_rows": f"code / dialogue / web / puzzle / chat rows = generic-selfstudy-v1's {len(base):,} rows verbatim "
+                     f"and in v1 order (pin generic-selfstudy-v1 contexts.jsonl sha256 {base_sha}; same ids, contexts, "
+                     f"fill, templates); their own build rules (context_cap 7,500, max_prompt 8,192) are v1's; every v1 "
+                     f"user turn <= {b:,} {spec.name} tokens (max {max(nuser):,}; whole prompt incl. the "
+                     f"assistant-open tail max {max(max(ntok[f]) for f in FAMILIES):,})",
+        "row_id": rules["row_id"] + "; chain rows: chain:<haystack uid>#0",
+        "chain_length": f"row k's target whole prompt = round(2 ** (10 + (log2({b}) - 10) * u)) tokens, u = the first "
+                        "draw of Random(int(sha256(salt \\0 'row' \\0 k))); the whole prompt (receiver head + context + "
+                        "'\\n\\n' + question + assistant-open tail) is cut to <= the target (<= context_len - "
+                        f"answers_cap = {b:,}); a target below question + lines + {CHAIN_MIN_HAY} haystack tokens is "
+                        "raised to that",
+        "chain_haystack": "one FineWeb-long document per row from pin generic-selfstudy-long-units-v1 "
+                          f"(sha256 {hinfo['haystack_sha256'][:12]}...; side(s) {', '.join(COPY_SIDES)} only, never "
+                          "the pool side, decontaminated as v1), minus every doc used by a web / retrieval / copy row "
+                          "of " + ", ".join(CHAIN_EXCLUDE_PROMPT_PINS) + " and every part of the stage-1 pools "
+                          + ", ".join(COPY_EXCLUDE_POOL_PINS) + f" ({hinfo['candidates']:,} candidates; "
+                          "kvt.data.pool.haystack_candidates); candidates in sha256(salt \\0 'haystack' \\0 uid) "
+                          "order, rows take docs in decreasing target order, each the first unused doc whose natural "
+                          "length >= its haystack need + 64; the doc head is cut by the head_tokens rule",
+        "chain_tasks": f"row k: style = {CH.STYLES}[k % 4], question mode = {CH.MODES}[k % 10] (7 reverse : 3 "
+                       f"forward); the task from Random(sha256(salt \\0 'block' \\0 k)): a chain of {CH.HOPS[0]}-"
+                       f"{CH.HOPS[1]} hops (names[0] holds a literal, names[i] copies names[i - 1]) + "
+                       f"{CH.DISTRACTORS[0]}-{CH.DISTRACTORS[1]} distractor chains of {CH.DISTRACTOR_HOPS[0]}-"
+                       f"{CH.DISTRACTOR_HOPS[1]} hops with other literals (the first starts from a one-character "
+                       "look-alike of a chain name; in half the rows the second's literal is a one-character "
+                       f"look-alike of the value); values {CH.VALUE_KINDS} (prose: no base64); names <prefix>_<2-4 "
+                       "alnum> (one shared prefix in half the rows; shell: upper case in half), no name / value a "
+                       "substring of another, never 'var'; reverse = list every name whose final value is the value "
+                       "(gold = the chain's names in hop order, any order correct), forward = the value the chain's "
+                       "last name ends up with (all hops)",
+        "chain_insertion": "each assignment line at the haystack boundary (text start, paragraph start, sentence "
+                           "start, end) nearest its own uniform fraction (second+ draws of the row rng; sorted when "
+                           "ordered), on a line of its own; at a sentence start the line is broken there (the space "
+                           "before it dropped). shell / python / yaml rows keep definition order (literal before its "
+                           "copies, chains interleaved); prose rows are ordered or shuffled (50%)",
+        "chain_checks": "every row re-derived from its final context alone (kvt.data.chain_gen.verify): every line "
+                        "parsed by the row style's patterns, every chain / distractor name defined exactly once, the "
+                        "set of names resolving to the value == the chain (reverse gold), the asked name resolves to "
+                        "the value (forward gold), every distractor resolves to its own literal, the value occurs once, "
+                        "ordered rows define every name before it is referenced; no banned phrase",
+        "chain_salt": salt,
+        "chain_thinking": "off (through the receiver's thinking rule: toggle = off)",
+        "chain_phrasings": json.dumps(CH.PHRASINGS, sort_keys=True),
+        "chain_banned": "no generated line or question contains " + ", ".join(repr(x) for x in CH.BANNED)
+                        + " or 'var' in any case (no RULER template / VAR prefix / essay / noise text)",
+        "chain_counts": json.dumps(counts, sort_keys=True),
+        "chain_sidecar": "chain_facts.json: per chain row id, k, position, heldout, style, mode, ordered, target / "
+                         "prompt / context / gold tokens, haystack uid + side, the inserted lines (text, char offset), "
+                         "question, gold answer (the generator's; the stage-2 target is the receiver's own answer), "
+                         "generator detail (names, value, distractor chains; not used in training)",
+    })
+    prov = {"context_cap": b, "max_prompt": b, "context_len": context_len, "answers_cap": answers_cap,
+            "count_tokenizer": {"cut": f"{spec.tokenizer_id}@{spec.tokenizer_revision}", "fingerprint": fp,
+                                "base_rows": "generic-selfstudy-v1's (cut Qwen/Qwen3-8B, pack Qwen/Qwen3-1.7B)"},
+            "derived_from": {"builder": "kvt/data/selfstudy_build.py + kvt/data/chain_gen.py (python -m "
+                                        "kvt.data.selfstudy_build build --add-family chain)",
+                             "base_pin": TEMPLATE_SET, "base_sha256": base_sha, "long_units_pin": LONG_UNITS_PIN,
+                             "long_units_sha256": hinfo["haystack_sha256"], "model": spec.name},
+            "rules": dict(sorted(rules.items()))}
+    base_dir = paths.hot(paths.data_rel(pin))
+    write_bytes_atomic(base_dir / "contexts.jsonl", payload)
+    write_bytes_atomic(base_dir / "chain_facts.json", side_bytes)
+    st = {f: {"rows": len(ntok[f]), "heldout": sum(r["family"] == f for r in out[:n_held]),
+              "prompt_tokens_p10_p50_p90_max": _q(ntok[f])} for f in fams}
+    cmd = (f"python -m kvt.data.selfstudy_build build --model {model} --context-len {context_len} --answers-cap "
+           f"{answers_cap} --add-family chain --add-rows {n_add} --add-heldout {n_heldout_add} --add-salt {salt} "
+           f"--out-pin {pin}")
+    write_json_atomic(base_dir / "MANIFEST.json", {
+        "pin": pin, "files": [{"path": "contexts.jsonl", "size": len(payload), "sha256": sha256_bytes(payload)},
+                              {"path": "chain_facts.json", "size": len(side_bytes),
+                               "sha256": sha256_bytes(side_bytes)}],
+        "source": cmd, "provenance": prov, "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "stats": {"rows": n_rows, "heldout": n_held, "train": n_train, "thinking": thinking, "per_family": st,
+                  "chain": counts, "haystacks": hinfo, "built_seconds": round(time.time() - t0)}})
+    if config_out is not None:
+        config_out.write_text(config_toml_chain(pin, prov, model=spec.name, context_len=context_len,
+                                                answers_cap=answers_cap, n_add=n_add, n_heldout_add=n_heldout_add,
+                                                n_rows=n_rows, n_heldout=n_held, salt=salt))
+    return {"pin": pin, "sha256": sha256_bytes(payload), "facts_sha256": sha256_bytes(side_bytes), "rows": n_rows,
+            "heldout": n_held, "train": n_train, "per_family": st, "chain": counts, "seconds": round(time.time() - t0)}
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m kvt.data.selfstudy_build", description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1494,11 +1811,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     b.add_argument("--add-family", choices=ADD_FAMILIES, default=None,
                    help="generic-selfstudy-v1's rows verbatim + this generated family (6 families)")
     b.add_argument("--add-rows", "--retr-rows", dest="add_rows", type=int, default=None,
-                   help=f"--add-family: rows (retrieval: 276 = the rows per family; copy: {COPY_ROWS})")
+                   help=f"--add-family: rows (retrieval: 276 = the rows per family; copy: {COPY_ROWS}; chain: "
+                        f"{CHAIN_ROWS})")
     b.add_argument("--add-salt", "--retr-salt", dest="add_salt", default=None,
-                   help=f"--add-family: generator salt (retrieval {RETR_SALT}, copy {COPY_SALT})")
+                   help=f"--add-family: generator salt (retrieval {RETR_SALT}, copy {COPY_SALT}, chain {CHAIN_SALT})")
     b.add_argument("--add-heldout", type=int, default=None,
-                   help=f"--add-family copy: copy rows in the held-out block (default {COPY_HELDOUT})")
+                   help=f"--add-family copy / chain: added rows in the held-out block (default copy {COPY_HELDOUT}, "
+                        f"chain {CHAIN_HELDOUT})")
     b.add_argument("--out-pin", required=True)
     b.add_argument("--cache-dir", type=Path, default=None, help="HF hub cache holding the tokenizer files")
     b.add_argument("--config-out", type=Path, default=None, help="write the prompt-set TOML here")
