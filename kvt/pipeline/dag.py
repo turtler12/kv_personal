@@ -321,15 +321,19 @@ class Dag:
 
     def order(self, keys: Iterable[StepKey]) -> list[StepKey]:
         """``keys`` in scheduling order: steps of no eval first, then eval / native / score steps by phase (every
-        screen before any full pass) and by the eval's place in the pipeline's eval list (its suite order: screen8 =
-        DevEval, RULER, MRCR, ..., ZebraLogic last; user 2026-10-24); then critical path, kind tier, key."""
+        screen before any full pass), by the eval's place in the pipeline's eval list (its suite order: screen8 =
+        DevEval, RULER, MRCR, ..., ZebraLogic last; user 2026-10-24) and mapped arms before natives; then critical
+        path, kind tier, key."""
         pri = self.priorities()
         rank = {e: i for i, e in enumerate(self.eval_order)}
 
         def key(k: StepKey) -> tuple[object, ...]:
             n = self.steps[k]
             e = n.spec.args.get("eval")
-            first = (0, -1) if e is None else (int(n.phase == "full"), rank.get(e, len(rank)))
+            # mapped arms before the natives of the same eval (user 2026-10-24: the map contrast first; natives are
+            # the reference bars)
+            first = (0, -1, 0) if e is None else (int(n.phase == "full"), rank.get(e, len(rank)),
+                                                  int(k.kind == "native"))
             return (*first, -pri[k], TIER.get((k.kind, n.phase), 9), str(k))
 
         return sorted(keys, key=key)
