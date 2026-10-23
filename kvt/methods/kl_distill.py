@@ -47,9 +47,9 @@ from kvt.maps.trainable import TrainableMap
 from kvt.methods.base import Record, Stage2Context, register_stage2
 from kvt.models.base import Capability
 from kvt.store import atomic
-from kvt.train.batching import PairObjective, resolve_speed
+from kvt.train.batching import PairObjective, resolve_speed, trace_bytes
 from kvt.train.loop import ckpt_every_s, stage2_rules, train_loop
-from kvt.train.loss_terms import kl_copy, reduce_weights, teacher_topk
+from kvt.train.loss_terms import kl_copy, reduce_weights, teacher_topk, traced
 from kvt.train.parallel import agree, agree_flag, full_numel
 
 CKPT_NAME = "stage2"
@@ -163,7 +163,10 @@ class KLDistill:
         slots = [s.name for s in tgt.cache.slots if s.trainable and s.name in base.target_slots()]
         torch.manual_seed(ctx.method.seed)
         tmap = TrainableMap(base, cfg.adapter, slots, device=device, tp=getattr(tgt, "tp", None))
-        speed = resolve_speed(ctx.speed, src=src, tgt=tgt, train=train_ex, heldout=held_ex, device=device)
+        # a per-layer term (attn_map / attn_out / hidden): one training example per forward, planned with its trace
+        per_layer = bool(traced(cfg.loss))
+        speed = resolve_speed(ctx.speed, src=src, tgt=tgt, train=train_ex, heldout=held_ex, device=device,
+                              trace=trace_bytes(tgt, cfg.loss))
         copy_weight, copy_ngram = kl_copy(cfg.loss)    # copy-weighted KL: training AND held-out selection (one knob)
         obj = PairObjective(src, tgt, ctx.teacher, teacher_topk=teacher_topk(cfg.loss), speed=speed, device=device,
                             memo_train=True,     # hidden-state entries are small: every teacher is kept (and on disk)
@@ -186,7 +189,7 @@ class KLDistill:
         def step_loss(examples: Sequence[Example]) -> torch.Tensor:
             total = torch.zeros((), device=device)
             weights = reduce_weights(cfg.loss.reduce, examples)
-            packs = obj.packs(examples)
+            packs = [[i] for i in range(len(examples))] if per_layer else obj.packs(examples)  # traces: unpacked
             obj.schedule([[examples[i] for i in pack] for pack in packs])   # tensor parallel: ranks split sources
             for pack in packs:                          # one forward + backward per pack of examples
                 values = obj.losses([examples[i] for i in pack], tmap, cfg.loss).unbind(0)

@@ -57,3 +57,13 @@ maps = ["sup1k", "sup1k_tok", "sup1k_tok_copy"]
 controls = []
 evals = ["screen6"]
 arms = ["native:source", "map:*", "native:receiver"]
+
+# Round 5 (branch attnmap-r5; PLANNED, enable only after tests/perf_eq/attnmap_smoke.py passes on one free GPU):
+# one knob each vs sup1k_tok (base = s1_tok's stage-1 map, cache hit): sup1k_tok_attn (+ attn_map W 0.13, layer_every
+# 4), sup1k_tok_mlp (adapter mlp hidden 16); RULER + MRCR as the round-4 arms. sup1k_tok_attn_w2 only if time allows.
+# [[jobs]]
+# pair = "qwen3-1.7b__qwen3-8b"
+# maps = ["sup1k_tok_attn", "sup1k_tok_mlp"]
+# controls = []
+# evals = ["ruler", "mrcr"]
+# arms = ["map:*"]

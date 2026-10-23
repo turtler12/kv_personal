@@ -46,7 +46,7 @@ holds collectives), so the room is the minimum over ranks (:func:`room_bytes`) a
 from __future__ import annotations
 
 import functools
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 
@@ -221,7 +221,13 @@ class PairObjective:
     def _teacher_forward(self, ex: Example, cfg: LossConfig | None = None) -> tuple[Tensor, PerLayerTrace | None]:
         """The teacher's final hidden states [c, d] at every continuation row of ``ex`` (one unpadded forward; the
         output-embedding input), plus the per-layer trace of ``cfg``'s per-layer terms when ``cfg`` is given. The
-        first forward checks that the output embedding of those rows is the forward's logits."""
+        first forward checks that the output embedding of those rows is the forward's logits.
+
+        With ``cfg`` the teacher runs as two forwards on one native cache: the prefix (no capture), then the
+        continuation on that cache inside the capture, so the trace holds the CONTINUATION queries only (attention
+        maps [1, H, c, p + c], the student's shape) instead of every query of the sequence ([H, p + c, p + c] per
+        traced layer: 49 GB over 9 layers at 9216 tokens on Qwen3-8B). The same keys and queries as one forward of
+        the whole sequence (float noise only)."""
         tgt, c = self.tgt, len(ex.cont)
         dev = tgt.input_device
         ids = _ids((*ex.prefix, *ex.cont), dev)
@@ -231,9 +237,14 @@ class PairObjective:
         try:
             with torch.no_grad(), sdpa_no_cudnn():    # a one-off length: no per-shape cuDNN plan build
                 if cfg is not None:
+                    p = len(ex.prefix)
+                    cache = tgt.new_cache(1)
+                    if p:
+                        tgt.forward(ids[:, :p], cache, logits_to_keep=1,
+                                    position_ids=torch.arange(p, device=dev)[None])
                     with self._capture(cfg) as tr:
-                        out = tgt.forward(ids, tgt.new_cache(1), logits_to_keep=c,
-                                          position_ids=torch.arange(ids.shape[1], device=dev)[None])
+                        out = tgt.forward(ids[:, p:], cache, logits_to_keep=c,
+                                          position_ids=torch.arange(p, p + c, device=dev)[None])
                 else:
                     out = tgt.prefill(ids, logits_to_keep=c)
         finally:
@@ -405,12 +416,12 @@ class PairObjective:
 
     def _pack_traces(self, ex: Example, s_tr: PerLayerTrace, t_tr: PerLayerTrace) -> tuple[PerLayerTrace,
                                                                                            PerLayerTrace]:
-        """Both traces at the supervised rows (student query j = row j; teacher query p + j); attention maps
+        """Both traces at the supervised rows (query j = continuation row j on both sides: the teacher's traced
+        forward is its continuation on its own prefix cache, :meth:`_teacher_forward`); attention maps
         ``[R, H, p + c]`` over the example's keys in sequence order (both forwards see exactly those keys)."""
-        p, dev = len(ex.prefix), self.device
+        dev = self.device
         rows = self.rows(ex)
-        s_rows = slice(None) if rows is None else rows
-        t_rows = slice(p, None) if rows is None else rows + p
+        s_rows = t_rows = slice(None) if rows is None else rows
         s_out, t_out = PerLayerTrace(), PerLayerTrace()
         for name in ("attn_out", "hidden", "attn_probs"):
             s_map, t_map = getattr(s_tr, name), getattr(t_tr, name)
@@ -619,6 +630,44 @@ def device_shares(src: ModelAdapter, tgt: ModelAdapter, fp: Footprint, device: t
             for d in devs}
 
 
+def query_heads(adapter: ModelAdapter) -> int:
+    """The receiver's attention (query) heads: the HF text config's ``num_attention_heads``, else the most heads of a
+    cache slot (test fakes)."""
+    cfg = getattr(getattr(adapter, "model", None), "config", None)
+    get = getattr(cfg, "get_text_config", None)
+    text = get(decoder=True) if callable(get) else cfg
+    n = getattr(text, "num_attention_heads", None)
+    return int(n) if isinstance(n, int) else max(s.heads for s in adapter.cache.slots)
+
+
+def trace_bytes(tgt: ModelAdapter, cfg: LossConfig) -> Callable[[Example], int] | None:
+    """Bytes a per-layer trace (``cfg``'s per-layer terms; None when there are none) adds to one TRAINING example's
+    forward + backward on top of its :class:`Footprint` estimate. Per traced layer, with ``a = c * H * (p + c)``
+    attention entries (H query heads, whole model: a head-sharded rank gathers every head): the student's saved eager
+    softmax (fp32) and probabilities (model dtype), the teacher's probabilities (model dtype) and both sides'
+    repeated K / V; ``attn_out`` / ``hidden``: both sides' [c, d] rows in fp32. Plus one traced layer's transient
+    (its fp32 scores and the per-chunk fp32 terms of the checkpointed attention KL, ``loss_terms``)."""
+    fields = traced(cfg)
+    if not fields:
+        return None
+    n = tgt.cache.n_layers
+    layers = {i for k, t in cfg.terms.items() if LOSS_TERMS[k].trace is not None
+              for i in per_layer_layers(n, t.layer_every)}  # type: ignore[union-attr]
+    heads, item = query_heads(tgt), tgt.dtype.itemsize
+    head_dim = max(s.head_dim for s in tgt.cache.slots)
+    d = int(output_head(tgt).weight.shape[1])
+    rows_per = 2 * 4 * d * (("attn_out" in fields) + ("hidden" in fields))
+
+    def extra(e: Example) -> int:
+        c, k = len(e.cont), len(e.prefix) + len(e.cont)
+        a = c * heads * k
+        probs = (a * (4 + 2 * item) + 2 * heads * k * head_dim * item) if "attn_probs" in fields else 0
+        transient = a * (4 + item) if "attn_probs" in fields else 0
+        return len(layers) * (probs + c * rows_per) + transient
+
+    return extra
+
+
 @dataclass(frozen=True)
 class Stage2Speed:
     """Resolved exact speed knobs of one stage 2 (recorded, never hashed): recompute, the held-out source cache, the
@@ -648,7 +697,8 @@ class Stage2Speed:
 
 
 def resolve_speed(speed: SpeedConfig, *, src: ModelAdapter, tgt: ModelAdapter, train: Sequence[Example],
-                  heldout: Sequence[Example], device: torch.device | str, free: int | None = None) -> Stage2Speed:
+                  heldout: Sequence[Example], device: torch.device | str, free: int | None = None,
+                  trace: Callable[[Example], int] | None = None) -> Stage2Speed:
     """Explicit ``SpeedConfig`` values win; ``"auto"`` ones come from ONE plan of the room on ``device``
     (:func:`room_bytes` now; ``free`` overrides the available memory, for tests) against the :class:`Footprint`
     estimates, in priority order:
@@ -671,6 +721,10 @@ def resolve_speed(speed: SpeedConfig, *, src: ModelAdapter, tgt: ModelAdapter, t
     estimated bytes takes ``share * x`` on each device, while the memo, the map chunk and the held-out source cache sit
     on ``device`` alone. On one device this is the single-room plan above.
 
+    ``trace`` (:func:`trace_bytes`; a per-layer loss term is on): each TRAINING forward also holds ``trace(e)`` bytes
+    and never recomputes (the traced student keeps its graph; ``PairObjective.student``), so ``recompute`` is off and
+    the plan sizes the training forwards with it (held-out forwards carry no trace). None: the plan above, unchanged.
+
     On OOM the runner halves the auto knobs; every knob is exact, so this never changes results beyond float noise."""
     dev = torch.device(device)
     fp = footprint(src, tgt, probe=bool(train))
@@ -678,6 +732,11 @@ def resolve_speed(speed: SpeedConfig, *, src: ModelAdapter, tgt: ModelAdapter, t
 
     def need(exs: Sequence[Example], rc: bool) -> int:
         return max((fp.example(e, recompute=rc) for e in exs), default=0)
+
+    def need_train(rc: bool) -> int:
+        if trace is None:
+            return need(train, rc)
+        return max((fp.example(e, recompute=False) + trace(e) for e in train), default=0)
 
     shares = device_shares(src, tgt, fp, dev)
     rooms = {d: room_bytes(d, free if d == dev else None) for d in shares}
@@ -687,15 +746,17 @@ def resolve_speed(speed: SpeedConfig, *, src: ModelAdapter, tgt: ModelAdapter, t
         return int(min((rooms[d] - (own if d == dev else 0)) / sh for d, sh in shares.items() if sh > 0))
 
     map_min = fp.map_token * min(p_max, MIN_MAP_CHUNK)
-    floor = max(need(train, True), need(heldout, False))
+    floor = max(need_train(True), need(heldout, False))
     memo = max(0, min(sum(len(e.cont) for e in (*train, *heldout)) * fp.teacher_row,
                       rooms[dev] - int(shares[dev] * floor) - map_min))
     rooms[dev] -= memo
-    if speed.recompute == "auto":
+    if trace is not None:
+        recompute = False                    # a traced forward keeps its graph (module doc)
+    elif speed.recompute == "auto":
         recompute = bool(train) and need(train, False) > most(map_min)
     else:
         recompute = bool(speed.recompute)
-    fwd = max(need(train, recompute), need(heldout, False))
+    fwd = max(need_train(recompute), need(heldout, False))
     left = rooms[dev] - int(shares[dev] * fwd)
     chunk = None if fp.map_token * p_max <= left else max(MIN_MAP_CHUNK, left // fp.map_token)
     left -= fp.map_token * min(p_max, chunk or p_max)
