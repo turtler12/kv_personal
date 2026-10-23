@@ -10,7 +10,6 @@ Families (``FAMILIES``, keyed by the text config's ``model_type``; any other mod
   checkpoint's key-prefix remap and ``skip_modules``, FP8 tensors dequantized to bf16. The tokenizer gets the old
   ``<s> $A`` post-processor (old ``mistral3.load_tokenizer``); kvt itself always encodes with
   ``add_special_tokens=False``.
-* ``ernie4_5`` / ``ernie4_5_moe`` -- ERNIE-4.5 dense / MoE (interleaved RoPE in float32).
 
 Slots ``k`` / ``v`` (width n_kv * head_dim, head-major): ``k`` is the RoPE-free key (Qwen3: the ``k_norm`` output),
 stripped in float32 at each column's token position and rounded once to the cache dtype (as the old capture and
@@ -96,8 +95,6 @@ class GqaFamily:
 FAMILIES: dict[str, GqaFamily] = {f.model_type: f for f in (
     GqaFamily("qwen3"),
     GqaFamily("ministral3", query_scale=True, bos_post_processor=True),
-    GqaFamily("ernie4_5"),
-    GqaFamily("ernie4_5_moe", graphs=False),
 )}
 
 ATTN_IMPL = "sdpa"            # the attention the models load with (as the old loaders)
@@ -563,6 +560,7 @@ class GqaAdapter(ModelAdapter):
     kind: ClassVar[AdapterKind] = "gqa"
     ROUTES: ClassVar[Mapping[str, tuple[str, ...]]] = {"k": ("k",), "v": ("v",)}
     SLOT_SCHEME: ClassVar[str] = "gqa-fp32strip-v1"
+    token_features: ClassVar[bool] = True       # GPU-validated (canonical sup1k_tok)
     """``k`` = the cached key with RoPE stripped in float32 at its token position, rounded once to the cache dtype;
     ``v`` = the cached value."""
 
@@ -589,8 +587,8 @@ class GqaAdapter(ModelAdapter):
         text = text_config(hf_config)
         family_of(text)
         _check_full_attention(text)
-        if set(spec.rope) != {"k", "v"} or spec.rope["v"] != "none" or spec.rope["k"] not in ("half", "interleaved"):
-            raise ValueError(f"{spec.name}: GQA rope must be {{k = half|interleaved, v = none}}, got {dict(spec.rope)}")
+        if set(spec.rope) != {"k", "v"} or spec.rope["v"] != "none" or spec.rope["k"] != "half":
+            raise ValueError(f"{spec.name}: GQA rope must be {{k = half, v = none}}, got {dict(spec.rope)}")
         n, _n_q, n_kv, hd = _geometry(text)
         rope = rope_spec(spec.rope["k"], text)
         got = {"layers": n, "kv_heads": n_kv, "head_dim": hd}

@@ -305,7 +305,7 @@ EXPERT_ONLY_TYPES: frozenset[str] = frozenset({"glm4_moe_lite"})
 """Text model types whose sharded loader can split the experts over a world that does NOT split the attention heads
 (attention whole on every rank: :class:`TpDims` ``"experts"`` mode, e.g. GLM-4.7-Flash's 20 heads on 8 ranks:
 ``kvt.dist.mla.mla_mode``). Inference only (a source, an eval receiver): :func:`tp_layout` never plans a training
-receiver this way. ``kvt.dist.shard`` (GQA, ERNIE) requires the heads to split."""
+receiver this way. ``kvt.dist.shard`` (GQA) requires the heads to split."""
 _EXPERT_FIELDS = ("moe_num_experts", "n_routed_experts", "num_experts", "num_local_experts")
 
 
@@ -383,7 +383,7 @@ def tp_dims(hf_config: PretrainedConfig, weights: str = "bf16") -> TpDims:
     """The :class:`TpDims` of a model config (no torch; bytes counted as :func:`module_bytes` does: embedding and head
     at 2 B per parameter, decoder layers at 1 B for ``fp8_native`` weights, else 2). Families by the text config's
     ``model_type``: MLA (GLM-4.7-Flash, GLM-5.3: query / KV up-projections and o_proj by head, the down-projections,
-    indexer and router whole), Qwen3.5 (attention + DeltaNet heads), any other one GQA (ERNIE-4.5 MoE: its experts)."""
+    indexer and router whole), Qwen3.5 (attention + DeltaNet heads), any other one GQA (dense: an MoE GQA block is refused by ``kvt.dist.shard``)."""
     get = getattr(hf_config, "get_text_config", None)
     text = get(decoder=True) if get is not None else hf_config
 

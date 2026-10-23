@@ -31,7 +31,7 @@ from kvt.models.thinking import prompt_row_thinking
 INPUTS = golden("inputs")
 P = INPUTS["params"]
 GOLD = golden("selfstudy")
-RECEIVER = {"qwen3": "qwen3-8b", "mistral3": "mistral-128b", "ernie4_5": "ernie-21b"}
+RECEIVER = {"qwen3": "qwen3-8b", "mistral3": "mistral-128b"}
 CAP = 48
 
 

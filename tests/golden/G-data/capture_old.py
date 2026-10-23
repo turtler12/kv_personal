@@ -19,7 +19,6 @@ import hashlib
 import json
 import os
 import random
-import sys
 import tempfile
 from pathlib import Path
 
@@ -65,14 +64,6 @@ def mistral_tok():
     from kvt.mistral3 import load_tokenizer
 
     return load_tokenizer(local_files_only=True)
-
-
-def ernie_tok():
-    from kvt.registry import resolve
-    from transformers import AutoTokenizer
-
-    spec = resolve("ernie-0.3B")
-    return AutoTokenizer.from_pretrained(spec.model_id, revision=spec.revision, local_files_only=True)
 
 
 def enc(tok, s: str) -> list[int]:
@@ -217,10 +208,7 @@ def main() -> int:
     dump("pool", [capture_pool(pool, "qwen3", q, False), capture_pool(pool, "mistral3", m, True)])
     dump("task_docs", capture_task_docs(q))
     toks = {"qwen3": q, "mistral3": m}
-    try:
-        toks["ernie4_5"] = ernie_tok()
-    except OSError as e:
-        print(f"ERNIE tokenizer missing: {e}", file=sys.stderr)
+    # (2026-10-23: the removed model family's entries were dropped here and stripped from the goldens)
     dump("selfstudy", capture_selfstudy(ss, toks))
     dump("traces", capture_traces(q))
     return 0

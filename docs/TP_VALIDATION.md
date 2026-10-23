@@ -400,8 +400,8 @@ The moments are bitwise equal (sha of every moment tensor), as on CPU (`test_cap
 Round-3 breaker, rwridge_smoke picking k = 1 at TP2 vs k = 4 at TP1: the held-out pass itself (NRMSE + the k rule's
 boundary NLL through the sharded mapped cache) is exact under TP for FIXED maps (`test_heldout_pass_tp_equals_tp1`,
 TP2 / TP4 vs TP1 at 1e-5, fp32 CPU). The flip comes from the smoke fit (2 docs x 2k; k = 1 has a held-out NRMSE of
-1.39, worse than predicting the mean), which amplifies the bf16 receiver rounding, as in section 4. ERNIE MoE: the
-gathered stage-1 capture slots at TP2 / TP4 equal TP1 at 1e-5 (`test_moe_gqa_expert_parallel_loaded`).
+1.39, worse than predicting the mean), which amplifies the bf16 receiver rounding, as in section 4. (A GQA-MoE expert-parallel capture check stood here; that path and its model family were
+removed 2026-10-23, docs/MIGRATION.md.)
 
 Round-9 fixer (12:45-12:49 UTC, 4x H200): the Qwen3.5 pair's stage-1 pin `generic-mix-v1-qwen3.5` was missing from
 durable (the breaker's restore failure); it is built on CPU in < 1 min by `python -m kvt.data.pool build

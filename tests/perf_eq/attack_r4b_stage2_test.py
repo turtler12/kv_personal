@@ -1,7 +1,7 @@
 """Round-4 adversarial checks of the stage-2 changes (CPU).
 
 * ``saved_bytes_per_token`` (the activation probe every auto plan runs) works on every adapter family as stage 2
-  loads it (train-mode GQA: Qwen3, Ministral-3, ERNIE, ERNIE-MoE; MLA: GLM-4.7-Flash, GLM-5.3 DSA), leaves no trace
+  loads it (train-mode GQA: Qwen3, Ministral-3; MLA: GLM-4.7-Flash, GLM-5.3 DSA), leaves no trace
   (RNG state, parameter grads, the next forward's logits) and ``resolve_speed`` plans with it.
 * ``mapped_cache`` now casts the RoPE-free slots to the cache dtype inside ``map_chunked``: on a bf16 receiver (GQA
   and MLA with the indexer) the cache and the map's gradients equal the previous code (``map_slots`` then
@@ -26,7 +26,7 @@ from tests.fixtures.tiny_models import build
 from tests.stage2.conftest import distill_cfg, toy_map
 
 CPU = Placement(devices=("cpu",))
-FAMILIES = ("qwen3", "mistral3", "ernie4_5", "ernie4_5_moe", "glm4_moe_lite", "glm_moe_dsa")
+FAMILIES = ("qwen3", "mistral3", "glm4_moe_lite", "glm_moe_dsa")
 
 
 @pytest.fixture(scope="module")

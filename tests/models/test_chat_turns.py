@@ -19,13 +19,12 @@ REASONING = "Let me think.\nThe meeting voted 7-2, so two members were against."
 CONTENT = "Two members voted against."
 USER = "Some content.\n\nHow many voted against?"
 ON = ("qwen3", "qwen3_5", "glm4_flash", "glm5")            # formats with a reasoning block
-OFF = ("qwen3", "qwen3_5", "glm4_flash", "glm5", "mistral3", "ernie4_5")
+OFF = ("qwen3", "qwen3_5", "glm4_flash", "glm5", "mistral3")
 TEMPLATE_KW = {"qwen3": ({"enable_thinking": True}, {"enable_thinking": False}),
                "qwen3_5": ({"enable_thinking": True}, {"enable_thinking": False}),
                "glm4_flash": ({"enable_thinking": True}, {"enable_thinking": False}),
                "glm5": ({"reasoning_effort": "high"}, {"reasoning_effort": "high"}),
-               "mistral3": (None, {"reasoning_effort": "none"}),
-               "ernie4_5": (None, {})}
+               "mistral3": (None, {"reasoning_effort": "none"})}
 
 
 def _fmt(name: str):
@@ -60,7 +59,7 @@ def _template_turn(name: str, *, thinking: bool, reasoning: str | None) -> list[
     prompt = chat.encode(tok, prompt_text)
     if full[: len(prompt)] == prompt:
         ids = full[len(prompt):]
-    else:   # a tail ending in a space (ERNIE): the whole-text encoding glues it to the answer; a generation does not
+    else:   # a tail ending in a space: the whole-text encoding glues it to the answer; a generation does not
         assert fmt.merge_trailing_space and prompt_text.endswith(" "), name
         ids = chat.encode(tok, text[len(prompt_text):])
     stops = chat.stop_ids(fmt, tok)
@@ -141,7 +140,7 @@ def test_truncated_turn(name: str) -> None:
     assert fmt.think_close not in joined and fmt.split_turn(chat.encode(tok, joined), thinking=True).closed is False
 
 
-@pytest.mark.parametrize("name", ["mistral3", "ernie4_5"])
+@pytest.mark.parametrize("name", ["mistral3"])
 def test_formats_without_reasoning_refuse_thinking(name: str) -> None:
     fmt, _ = _fmt(name)
     for call in (lambda: fmt.split_turn([5, 6], thinking=True), lambda: fmt.strip_think("x", thinking=True),
@@ -178,7 +177,6 @@ DATA = Path.home() / "kvt_data_ref" / "kvt"
 LEGACY = [   # (result file, model whose tokenizer decoded it, format, compare think_tokens)
     ("reason/qmsum/native/8B/full-2bae3b6135.jsonl", "qwen3-8b", "qwen3", True),
     ("reason/bamboo_paperqa_16k_think/1.7B-to-8B/A-_B@rc-559663c46e98-97dd9ba333.jsonl", "qwen3-8b", "qwen3", True),
-    ("nonqwen1018/reason/qmsum/native/ernie-21B/full-cf39784a50.jsonl", "ernie-21b", "ernie4_5", True),
     # OpenRouter rows: think_tokens is the provider's reasoning-token count, only think_closed is comparable
     ("glm1018/reason/qmsum_think/native/glm5.3/full-4ee1cdfd65.jsonl", "glm5.3", "glm5", False),
 ]

@@ -45,7 +45,7 @@ def _old_bands(groups, tgt: CacheSpec, nu: int) -> dict[int, tuple[int, ...]]:  
 
 
 def test_pairs_are_listed() -> None:
-    assert len(PAIRS) >= 11 and ("glm4.7-flash", "glm5.3") in PAIRS and ("ernie-0.3b", "ernie-21b") in PAIRS
+    assert len(PAIRS) >= 10 and ("glm4.7-flash", "glm5.3") in PAIRS
     assert ("ministral-3b", "mistral-128b") in PAIRS and ("qwen3-1.7b", "qwen3-8b") in PAIRS
 
 

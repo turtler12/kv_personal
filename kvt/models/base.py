@@ -2,7 +2,7 @@
 providers, slot routing between two adapters, and the shared start-token guard.
 
 Everything outside ``kvt/models/`` talks to a model ONLY through these types (no model-name or model-type branches
-elsewhere). Adapters: ``kvt/models/gqa.py`` (GqaAdapter: Qwen3, Ministral3 / Mistral-Medium-3.5, ERNIE-4.5; agent A)
+elsewhere). Adapters: ``kvt/models/gqa.py`` (GqaAdapter: Qwen3, Ministral3 / Mistral-Medium-3.5; agent A)
 and ``kvt/models/mla_dsa.py`` (MlaDsaAdapter: GLM-4.7-Flash, GLM-5.3; agent B).
 
 Slots (frozen): GQA ``k`` and ``v`` (width n_kv * head_dim, heads = n_kv, head-major inside the width); MLA
@@ -60,8 +60,8 @@ class RopeSpec:
     """RoPE of one slot, resolved by the adapter (:func:`kvt.models.rope.rope_spec`) from ``ModelSpec.rope`` (the
     convention, explicit) and the model's OWN rotary class (frequencies and scaling, never recomputed from theta).
 
-    ``convention``: ``half`` = half-split rotate (Qwen, Mistral, GLM's de-interleaved write); ``interleaved`` = even/odd
-    pairs (ERNIE-4.5). ``rotary_dim`` = ``2 * len(inv_freq)`` (the cos width HF slices by); < the head width = partial
+    ``convention``: ``half`` = half-split rotate (Qwen, Mistral, GLM's de-interleaved write; the only convention).
+    ``rotary_dim`` = ``2 * len(inv_freq)`` (the cos width HF slices by); < the head width = partial
     RoPE on the first dims (GLM index: 64 of 128), and zero-frequency pairs inside it pass through. ``theta`` /
     ``scaling`` = the config's ``rope_theta`` and non-default ``rope_parameters`` (provenance only). ``attention_scaling``
     = yarn's cos/sin factor (Mistral-128B 1.416), inverted by the strip. ``inv_freq`` = the rotary module's float32
@@ -70,7 +70,7 @@ class RopeSpec:
     projection that HF de-interleaves before rotating (GLM: True), which permutes the stripped basis; it must match
     across a source / receiver pair (:func:`routing`)."""
 
-    convention: Literal["half", "interleaved"]
+    convention: Literal["half"]
     rotary_dim: int
     theta: float
     scaling: Mapping[str, float | str] | None
@@ -305,7 +305,8 @@ class ModelAdapter(ABC):
     (same-kind slot routing: target slot -> the source slots it reads, slot-major; :func:`routing`), ``SLOT_SCHEME``
     (a version tag of what its slots contain, hashed into stats / run keys next to ``MOMENTS_SCHEME``) and
     ``left_padded_batches`` (False: the adapter's forward cannot take a left-padded batch, so batched callers fall
-    back to batch 1).
+    back to batch 1) and ``token_features`` (True: the adapter may be a SOURCE whose stage-1 design carries exact
+    token-identity features, ``kvt.maps.tokfeat``; ``kvt.fit.check_token_source`` refuses any other).
 
     Instance attributes set by ``load``: ``spec``, ``model``, ``tok``, ``cache``, ``placement``, ``layer_devices``,
     ``prefill_chunk``, ``dtype`` (the compute / cache dtype: what ``from_slots`` callers pass for the receiver's cache
@@ -318,6 +319,7 @@ class ModelAdapter(ABC):
     ROUTES: ClassVar[Mapping[str, tuple[str, ...]]]
     SLOT_SCHEME: ClassVar[str]
     left_padded_batches: ClassVar[bool] = True
+    token_features: ClassVar[bool] = False
 
     spec: ModelSpec
     model: nn.Module

@@ -320,17 +320,23 @@ def _fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
                      extra=extra)
 
 
-TOKEN_FEATURE_ADAPTERS = frozenset({"gqa", "qwen3_5", "mla_dsa"})
-"""Source adapters whose stage-1 design may carry token features (``kvt.maps.tokfeat``): GPU-validated on gqa;
-qwen3_5 (the token block joins every k / v / h group) and mla_dsa CPU-exactness-tested only (2026-10-23; their
-canonical recipes stay the non-token ones until a GPU smoke, configs/recipes.toml). Any other adapter is refused."""
+def token_feature_adapters() -> tuple[str, ...]:
+    """The source adapters whose stage-1 design may carry token features (``ModelAdapter.token_features``;
+    ``kvt.maps.tokfeat``): GPU-validated on GQA; the Qwen3.5 hybrid (the token block joins every k / v / h group) and
+    MLA adapters CPU-exactness-tested only (2026-10-23; their canonical recipes stay the non-token ones until a GPU
+    smoke, configs/recipes.toml)."""
+    from kvt.models.registry import ADAPTERS, adapter_class
+
+    return tuple(sorted(k for k in ADAPTERS if adapter_class(k).token_features))
 
 
 def check_token_source(adapter: str, where: str) -> None:
-    """Refuse ``stage1.token_features`` on a source adapter outside :data:`TOKEN_FEATURE_ADAPTERS` (naming it)."""
-    if adapter not in TOKEN_FEATURE_ADAPTERS:
-        raise ValueError(f"{where}: stage1.token_features is implemented for source adapters "
-                         f"{sorted(TOKEN_FEATURE_ADAPTERS)} only, not {adapter!r}")
+    """Refuse ``stage1.token_features`` on a source adapter without ``token_features`` (an unknown one too), naming
+    it."""
+    ok = token_feature_adapters()
+    if adapter not in ok:
+        raise ValueError(f"{where}: stage1.token_features is implemented for source adapters {list(ok)} only, "
+                         f"not {adapter!r}")
 
 
 def token_features(m: MethodConfig) -> str:

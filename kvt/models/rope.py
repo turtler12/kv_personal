@@ -11,8 +11,6 @@ Conventions (``RopeSpec.convention``, explicit per slot in ``ModelSpec.rope``):
   interleaved RoPE de-interleaved, ``cat(x_even*cos - x_odd*sin, x_odd*cos + x_even*sin)``, which IS the half-split
   rotation of the de-interleaved content, so ``half`` strips / re-applies GLM's ``rope_k`` and ``index`` slots exactly
   (``glm5_map.py:5-9``); ``RopeSpec.rope_interleave`` records that the stripped basis is that permutation.
-* ``interleaved`` -- pairs ``(2i, 2i + 1)`` (ERNIE-4.5): float32 angles (ERNIE's rotary module keeps full precision),
-  float32 math, result cast back to the key dtype (``modeling_ernie4_5.apply_rotary_pos_emb``).
 * partial -- ``rotary_dim`` < head width: the convention acts on ``x[..., :rotary_dim]``, the rest passes through
   (GLM-5.3 ``index``: 64 of 128). Zero-frequency pairs inside ``rotary_dim`` (HF ``proportional`` with a partial
   factor) pass through too (cos 1, sin 0).
@@ -136,7 +134,7 @@ def model_rotary(hf_config: PretrainedConfig) -> nn.Module:
     return next(iter(found.values()))(config=cfg)
 
 
-def rope_spec(convention: Literal["half", "interleaved"], hf_config: PretrainedConfig, *,
+def rope_spec(convention: Literal["half"], hf_config: PretrainedConfig, *,
               rotary_dim: int | None = None, rotary: nn.Module | None = None,
               rope_interleave: bool = False) -> RopeSpec:
     """The :class:`RopeSpec` of one slot. The convention comes from the adapter (``ModelSpec.rope``), never from the
@@ -189,10 +187,6 @@ def _rotate_half(x: Tensor) -> Tensor:
     return torch.cat((-x[..., half:], x[..., :half]), dim=-1)
 
 
-def _rotate_interleaved(x: Tensor) -> Tensor:
-    return torch.stack((-x[..., 1::2], x[..., 0::2]), dim=-1).flatten(-2)
-
-
 class RotaryCodec:
     """Strip / re-apply one slot's RoPE on ``[..., T, head_dim]`` tensors at absolute positions (``[T]`` shared by
     the batch, or ``[B, T]`` with ``B = x.shape[0]``). ``strip`` is the exact inverse of the model's forward rotation
@@ -200,8 +194,9 @@ class RotaryCodec:
     tensors ``[B, T, heads * head_dim]`` (head-major width)."""
 
     def __init__(self, rope: RopeSpec, head_dim: int, *, device: torch.device | str = "cpu") -> None:
-        if rope.convention not in ("half", "interleaved"):
-            raise ValueError(f"unknown RoPE convention {rope.convention!r}")
+        if rope.convention != "half":
+            raise ValueError(f"unknown RoPE convention {rope.convention!r} (only 'half'; the even/odd 'interleaved' "
+                             "convention was removed 2026-10-23, docs/MIGRATION.md)")
         if rope.rotary_dim > head_dim:
             raise ValueError(f"rotary_dim {rope.rotary_dim} > head_dim {head_dim}")
         self.rope = rope
@@ -227,9 +222,8 @@ class RotaryCodec:
         return (emb.cos() * self.scaling).to(dtype), (emb.sin() * self.scaling).to(dtype)
 
     def _angles_for(self, x: Tensor, positions: Tensor) -> tuple[Tensor, Tensor]:
-        """Angles broadcast against ``x`` [..., T, d] (float32 for interleaved, x.dtype for half)."""
-        dtype = torch.float32 if self.rope.convention == "interleaved" else x.dtype
-        cos, sin = self.angles(positions, dtype=dtype, device=x.device)
+        """Angles broadcast against ``x`` [..., T, d] in x.dtype (half-split)."""
+        cos, sin = self.angles(positions, dtype=x.dtype, device=x.device)
         if cos.shape[-2] != x.shape[-2]:
             raise ValueError(f"{cos.shape[-2]} positions for {x.shape[-2]} tokens")
         if cos.ndim == 3:   # [B, T, d] -> [B, 1.., T, d]
@@ -237,10 +231,6 @@ class RotaryCodec:
                 raise ValueError(f"positions batch {cos.shape[0]} does not match x {tuple(x.shape)}")
             shape = (cos.shape[0],) + (1,) * (x.ndim - 3) + tuple(cos.shape[1:])
             cos, sin = cos.reshape(shape), sin.reshape(shape)
-        if self.rope.convention == "interleaved":
-            half = cos.shape[-1] // 2
-            cos = cos[..., :half].repeat_interleave(2, dim=-1)
-            sin = sin[..., :half].repeat_interleave(2, dim=-1)
         return cos, sin
 
     def _rotate(self, x: Tensor, positions: Tensor, inverse: bool) -> Tensor:
@@ -252,22 +242,12 @@ class RotaryCodec:
         part = x if rd == self.head_dim else x[..., :rd]
         cos, sin = self._angles_for(part, positions)
         s = self.scaling
-        if self.rope.convention == "half":
-            if inverse:
-                out = (part * cos) + (_rotate_half(part) * -sin)
-                if s != 1.0:
-                    out = out / (s * s)
-            else:
-                out = (part * cos) + (_rotate_half(part) * sin)
+        if inverse:
+            out = (part * cos) + (_rotate_half(part) * -sin)
+            if s != 1.0:
+                out = out / (s * s)
         else:
-            f = part.float()
-            if inverse:
-                out = (f * cos) - (_rotate_interleaved(f) * sin)
-                if s != 1.0:
-                    out = out / (s ** 2)
-            else:
-                out = (f * cos) + (_rotate_interleaved(f) * sin)
-            out = out.to(part.dtype)
+            out = (part * cos) + (_rotate_half(part) * sin)
         return out if rd == self.head_dim else torch.cat([out, x[..., rd:]], dim=-1)
 
     def strip(self, x: Tensor, positions: Tensor) -> Tensor:

@@ -73,9 +73,9 @@ def test_scopes_and_own_task(tree: dict[str, object]) -> None:
     assert scope_evals(pair.maps["task_deveval"], ids, evals) == ("deveval@off",)
     assert scope_evals(pair.maps["ridge_task_quality"], ids, evals) == ("quality@on",)   # its traces eval's flag
     assert scope_evals(pair.controls["ft_distill_quality"], ids, evals) == ("quality@on",)
-    assert scope_evals(pair.maps["sup1k"], ids, evals) == ids
-    bad = R(pair.maps["sup1k"], evals=("qmsum@on",))
-    _fails(R(pair, maps={**pair.maps, "sup1k": bad}), job, tree, "is not one of the job's evals")
+    assert scope_evals(pair.maps["sup1k_tok"], ids, evals) == ids
+    bad = R(pair.maps["sup1k_tok"], evals=("qmsum@on",))
+    _fails(R(pair, maps={**pair.maps, "sup1k_tok": bad}), job, tree, "is not one of the job's evals")
 
 
 def test_trace_and_sft_references(tree: dict[str, object]) -> None:
@@ -113,10 +113,10 @@ def test_thinking_rules(tree: dict[str, object]) -> None:
 
 def test_length_and_effort_rules(tree: dict[str, object]) -> None:
     pair, job = _job("ladder-qwen1.7b", "qwen3-1.7b__qwen3-4b")
-    entry = pair.maps["sup1k"]
+    entry = pair.maps["sup1k_tok"]
     docs = R(entry.method.stage1.docs, context_len=40000)
     m = R(entry.method, stage1=R(entry.method.stage1, docs=docs))
-    _fails(R(pair, maps={**pair.maps, "sup1k": R(entry, method=m)}), job, tree, "context_max 32768")
+    _fails(R(pair, maps={**pair.maps, "sup1k_tok": R(entry, method=m)}), job, tree, "context_max 32768")
     # fair-evals: no eval length cap is checked (each item runs within its pair's own window, kvt.evals.lengths)
     glm = L.load_pair("glm4.7-flash__glm5.3")
     eps = dict(tree["endpoints"])   # type: ignore[call-overload]

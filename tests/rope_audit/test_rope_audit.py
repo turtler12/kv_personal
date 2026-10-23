@@ -14,7 +14,7 @@ reimplementation of HF's rotation):
 5. Qwen3 k_norm BEFORE RoPE: stripped key == k_norm(k_proj(x)), nothing re-normalizes;
 6. Ministral3 / Mistral-Medium yarn: inv_freq / attention_scaling of the codec == the model's rotary module; cache =
    s * R(k); Llama-4 query scaling touches queries only;
-7. ERNIE interleaved; 8. GLM MLA rope key (de-interleaved write), DSA indexer partial rope, latent without rope;
+7. (removed 2026-10-23: the even/odd convention); 8. GLM MLA rope key (de-interleaved write), DSA indexer partial rope, latent without rope;
 9. FUTURE static rope types (default, linear, yarn, llama3, proportional) on tiny Qwen3 configs, at lengths below and
    beyond the original max (dynamic / longrope are refused: tests/contract/test_rope_selfcheck.py);
 10. the new codec vs the OLD ``QwenRotaryAdapter`` (goldens from ~/kvt_ref, tests/golden/rope_audit/capture_old.py).
@@ -37,7 +37,7 @@ import pytest
 import torch
 from torch import Tensor, nn
 
-from kvt.models.base import Placement, RopeSpec
+from kvt.models.base import Placement
 from kvt.models.gqa import GqaAdapter, _geometry
 from kvt.models.mla_dsa import MlaDsaAdapter
 from kvt.models.rope import RotaryCodec
@@ -71,7 +71,6 @@ QWEN_DEFAULT = {"rope_type": "default", "rope_theta": 1_000_000.0}
 MISTRAL_YARN = {"rope_type": "yarn", "type": "yarn", "rope_theta": 1_000_000.0, "factor": 64.0,
                 "original_max_position_embeddings": 16, "beta_fast": 4.0, "beta_slow": 1.0, "mscale": 1.0,
                 "mscale_all_dim": 0.0, "llama_4_scaling_beta": 0.1}
-ERNIE_DEFAULT = {"rope_type": "default", "rope_theta": 500_000.0}
 GLM_DEFAULT = {"rope_type": "default", "rope_theta": 1_000_000.0}
 
 
@@ -113,20 +112,6 @@ def make_model(family: str, *, rope: dict | None = None, dtype: torch.dtype = to
                                   tie_word_embeddings=False, sliding_window=None, initializer_range=0.1,
                                   pad_token_id=0, **extra)
         return _seeded(lambda: tf.Ministral3ForCausalLM(cfg), seed, dtype)
-    if family == "ernie4_5":
-        cfg = tf.Ernie4_5Config(vocab_size=VOCAB, hidden_size=64, intermediate_size=96, num_hidden_layers=layers,
-                                num_attention_heads=4, num_key_value_heads=2, head_dim=head_dim,
-                                max_position_embeddings=max_pos, rope_parameters=dict(rope or ERNIE_DEFAULT),
-                                tie_word_embeddings=True, use_bias=False, initializer_range=0.1, pad_token_id=0)
-        return _seeded(lambda: tf.Ernie4_5ForCausalLM(cfg), seed, dtype)
-    if family == "ernie4_5_moe":
-        cfg = tf.Ernie4_5_MoeConfig(vocab_size=VOCAB, hidden_size=64, intermediate_size=96, moe_intermediate_size=32,
-                                    num_hidden_layers=max(layers, 2), num_attention_heads=4, num_key_value_heads=2,
-                                    max_position_embeddings=max_pos, moe_num_experts=4, moe_k=2,
-                                    moe_num_shared_experts=1, moe_layer_start_index=1, moe_layer_interval=1,
-                                    rope_parameters=dict(rope or ERNIE_DEFAULT), tie_word_embeddings=True,
-                                    use_bias=False, initializer_range=0.1, pad_token_id=0)
-        return _seeded(lambda: tf.Ernie4_5_MoeForCausalLM(cfg), seed, dtype)
     mla = dict(vocab_size=VOCAB, hidden_size=64, intermediate_size=96, moe_intermediate_size=32,
                num_attention_heads=4, num_key_value_heads=4, kv_lora_rank=16, q_lora_rank=24,
                qk_rope_head_dim=extra.pop("qk_rope_head_dim", 8), qk_nope_head_dim=8, v_head_dim=8,
@@ -145,9 +130,8 @@ def make_model(family: str, *, rope: dict | None = None, dtype: torch.dtype = to
     raise ValueError(family)
 
 
-GQA_FAMILIES = ("qwen3", "ministral3", "ernie4_5", "ernie4_5_moe")
-CONVENTION = {"qwen3": "half", "llama": "half", "ministral3": "half", "ernie4_5": "interleaved",
-              "ernie4_5_moe": "interleaved"}
+GQA_FAMILIES = ("qwen3", "ministral3")
+CONVENTION = {"qwen3": "half", "llama": "half", "ministral3": "half"}
 
 
 # ================================================================================================= adapters / specs
@@ -283,8 +267,7 @@ def content(model: nn.Module, cap: dict, slot: str, i: int) -> Tensor:
     raise KeyError(slot)
 
 
-ALL_FAMILIES = ("qwen3", "ministral3", "ernie4_5", "ernie4_5_moe", "glm4_moe_lite", "glm4_moe_lite_noil",
-                "glm_moe_dsa")
+ALL_FAMILIES = ("qwen3", "ministral3", "glm4_moe_lite", "glm4_moe_lite_noil", "glm_moe_dsa")
 
 
 def build_family(fam: str, dtype: torch.dtype, **kw: object) -> nn.Module:
@@ -325,19 +308,36 @@ def test_strip_recovers_prerope_and_apply_reproduces_cache(fam: str, dtype: torc
             assert torch.equal(lat, cap["pre_latent"][i]), f"layer {i}: latent cache != kv_a_layernorm output"
 
 
-@pytest.mark.parametrize("fam", ["qwen3", "ernie4_5", "glm4_moe_lite", "glm_moe_dsa"])
+def _strip_even_odd(codec: RotaryCodec, x: Tensor, pos: Tensor) -> Tensor:
+    """The inverse rotation of the even/odd (``(2i, 2i + 1)``) pairing at ``codec``'s frequencies: the WRONG convention
+    for every supported model (``RotaryCodec`` itself only does half-split), float32 math."""
+    rd = codec.rope.rotary_dim
+    part = x[..., :rd].float()
+    cos, sin = codec.angles(pos, dtype=torch.float32, device=x.device)
+    if cos.ndim == 3:   # [B, T, d] -> [B, 1.., T, d]
+        shape = (cos.shape[0],) + (1,) * (x.ndim - 3) + tuple(cos.shape[1:])
+        cos, sin = cos.reshape(shape), sin.reshape(shape)
+    half = cos.shape[-1] // 2
+    cos, sin = cos[..., :half].repeat_interleave(2, dim=-1), sin[..., :half].repeat_interleave(2, dim=-1)
+    rot = torch.stack((-part[..., 1::2], part[..., 0::2]), dim=-1).flatten(-2)
+    out = part * cos - rot * sin
+    s = codec.scaling
+    if s != 1.0:
+        out = out / (s * s)
+    return torch.cat([out.to(x.dtype), x[..., rd:]], dim=-1)
+
+
+@pytest.mark.parametrize("fam", ["qwen3", "ministral3", "glm4_moe_lite", "glm_moe_dsa"])
 def test_convention_is_discriminating(fam: str) -> None:
-    """Sanity of the audit itself: the WRONG convention fails (half <-> interleaved), so (1) can catch a mix-up."""
+    """Sanity of the audit itself: the WRONG (even/odd) pairing fails, so (1) can catch a mix-up."""
     model = build_family(fam, torch.float32)
     ids, pos = ids_pos()
     cap = capture(model, ids, pos)
     for slot, codec in codecs_of(model).items():
-        wrong = "interleaved" if codec.rope.convention == "half" else "half"
-        bad = RotaryCodec(RopeSpec(wrong, codec.rope.rotary_dim, codec.rope.theta, codec.rope.scaling,
-                                   codec.rope.attention_scaling), codec.head_dim)
+        assert codec.rope.convention == "half"
         i = next(j for j, c in enumerate(cap[slot]) if c is not None)
-        e = rel(bad.strip(cap[slot][i], pos), content(model, cap, slot, i))
-        note(f"{fam:20s} {slot:7s} wrong convention {wrong!r}: strip error {e:.2e}")
+        e = rel(_strip_even_odd(codec, cap[slot][i], pos), content(model, cap, slot, i))
+        note(f"{fam:20s} {slot:7s} wrong (even/odd) pairing: strip error {e:.2e}")
         assert e > 1e-2
 
 
@@ -422,7 +422,6 @@ CROSS = {
     "ministral3 128b->3b (s 1.416->1.0)": ("ministral3", {"rope": REAL_YARN["mistral-128b"], "max_pos": 262144,
                                                           "head_dim": 128},
                                            {"rope": REAL_YARN["ministral-3b"], "max_pos": 262144, "head_dim": 128}),
-    "ernie 5e5->1e4": ("ernie4_5", {}, {"rope": {"rope_type": "default", "rope_theta": 10_000.0}}),
     "glm4.7 1e6->8e6": ("glm4_moe_lite", {"qk_rope_head_dim": 64},
                         {"rope": {"rope_type": "default", "rope_theta": 8_000_000.0}, "qk_rope_head_dim": 64}),
     "glm-dsa 1e6->8e6": ("glm_moe_dsa", {"qk_rope_head_dim": 64},
@@ -671,7 +670,7 @@ def test_inv_freq_stays_fp32_on_load(tmp_path: Path) -> None:
     the cache would then be rotated with bf16-rounded frequencies that no strip undoes at long positions (measured)."""
     from transformers import AutoModelForCausalLM
 
-    for fam in ("qwen3", "ministral3", "ernie4_5", "glm4_moe_lite", "glm_moe_dsa"):
+    for fam in ("qwen3", "ministral3", "glm4_moe_lite", "glm_moe_dsa"):
         d = tmp_path / fam
         make_model(fam).save_pretrained(d)
         m = AutoModelForCausalLM.from_pretrained(d, dtype=torch.bfloat16)
@@ -688,8 +687,6 @@ def test_inv_freq_stays_fp32_on_load(tmp_path: Path) -> None:
 # ================================================================================================= real configs
 PINNED = {
     "qwen3-8b": ("Qwen/Qwen3-8B", "b968826d9c46dd6066d109eabc6255188de91218"),
-    "ernie-0.3b": ("baidu/ERNIE-4.5-0.3B-PT", "b565cf6caebdb7a1eadf00100857b1ed5e044f12"),
-    "ernie-21b": ("baidu/ERNIE-4.5-21B-A3B-PT", "87db95487941cb39592ee0abca3b9155a6d19c5c"),
     "ministral-3b": ("mistralai/Ministral-3-3B-Instruct-2512-BF16", "b6d637bef2393152b3da2b2fde72eecdee30557e"),
     "mistral-128b": ("mistralai/Mistral-Medium-3.5-128B", "22b2b868a15677cfa6061277ed2f653d1349a9ab"),
     "glm4.7-flash": ("zai-org/GLM-4.7-Flash", "7dd20894a642a0aa287e9827cb1a1f7f91386b67"),
@@ -764,7 +761,7 @@ def _old_cases() -> list[tuple[str, str]]:
 @pytest.mark.parametrize(("group", "slot_key"), _old_cases())
 def test_matches_old_qwen_rotary_adapter(group: str, slot_key: str) -> None:
     """New codec (pinned config -> cache_spec_for under tf 5.20.1) vs the OLD QwenRotaryAdapter.strip_keys /
-    apply_keys on the model's own rotary module (tf 4.57.3 for Qwen3 / ERNIE / Mistral, tf 5.x for GLM), random keys,
+    apply_keys on the model's own rotary module (tf 4.57.3 for Qwen3 / Mistral, tf 5.x for GLM), random keys,
     fp32 + bf16, positions [T], [B, T] incl. 31490, 16381.. (across Ministral's original 16384) and 262000."""
     from safetensors.torch import load_file
 

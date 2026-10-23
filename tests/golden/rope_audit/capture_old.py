@@ -7,7 +7,7 @@ sets including far / beyond-original-max positions. Never imported by the test s
     cd /tmp && PYTHONPATH=/home/xiaoqingsun004/kvt_ref OMP_NUM_THREADS=4 /home/xiaoqingsun004/kv_cache/.venv/bin/python \
         /home/xiaoqingsun004/kv_cache/tests/golden/rope_audit/capture_old.py tf5
 
-tf4 (old production runtime for these): Qwen3, ERNIE-4.5, Ministral-3B / Mistral-Medium-3.5 (old kvt.mistral3
+tf4 (old production runtime for these): Qwen3, Ministral-3B / Mistral-Medium-3.5 (old kvt.mistral3
 MistralConfig + MistralRotaryEmbedding). tf5 (the old GLM code ran on transformers 5.x): GLM-4.7-Flash, GLM-5.3.
 Outputs ``old_<group>.safetensors`` + ``old_<group>.json``.
 """
@@ -26,8 +26,6 @@ from safetensors.torch import save_file
 OUT = Path(__file__).resolve().parent
 PINS = {
     "qwen3-8b": ("Qwen/Qwen3-8B", "b968826d9c46dd6066d109eabc6255188de91218"),
-    "ernie-0.3b": ("baidu/ERNIE-4.5-0.3B-PT", "b565cf6caebdb7a1eadf00100857b1ed5e044f12"),
-    "ernie-21b": ("baidu/ERNIE-4.5-21B-A3B-PT", "87db95487941cb39592ee0abca3b9155a6d19c5c"),
     "ministral-3b": ("mistralai/Ministral-3-3B-Instruct-2512-BF16", "b6d637bef2393152b3da2b2fde72eecdee30557e"),
     "mistral-128b": ("mistralai/Mistral-Medium-3.5-128B", "22b2b868a15677cfa6061277ed2f653d1349a9ab"),
     "glm4.7-flash": ("zai-org/GLM-4.7-Flash", "7dd20894a642a0aa287e9827cb1a1f7f91386b67"),
@@ -59,10 +57,8 @@ def rotary_tf4(name: str):
     cfg = AutoConfig.from_pretrained(str(Path(cfg_path(name)).parent))
     if cfg.model_type == "qwen3":
         from transformers.models.qwen3.modeling_qwen3 import Qwen3RotaryEmbedding as R
-    elif cfg.model_type == "ernie4_5":
-        from transformers.models.ernie4_5.modeling_ernie4_5 import Ernie4_5RotaryEmbedding as R
     else:
-        from transformers.models.ernie4_5_moe.modeling_ernie4_5_moe import Ernie4_5_MoeRotaryEmbedding as R
+        raise ValueError(f"{name}: unsupported model type {cfg.model_type!r}")
     return cfg, R(config=cfg)
 
 
@@ -89,7 +85,7 @@ def main(group: str) -> None:
     from kvt.modeling import QwenRotaryAdapter
 
     names = ["glm4.7-flash", "glm5.3"] if group == "tf5" else \
-        ["qwen3-8b", "ernie-0.3b", "ernie-21b", "ministral-3b", "mistral-128b"]
+        ["qwen3-8b", "ministral-3b", "mistral-128b"]
     getter = rotary_tf5 if group == "tf5" else rotary_tf4
     g = torch.Generator().manual_seed(1234)
     tensors: dict[str, torch.Tensor] = {}

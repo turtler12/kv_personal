@@ -259,6 +259,7 @@ class Qwen35Adapter(ModelAdapter):
     """Type-matched routing: attention k / v from the source's attention k / v; every DeltaNet target from the
     source's DeltaNet feature slot ``h`` (module doc)."""
     SLOT_SCHEME: ClassVar[str] = "qwen3_5-fp32strip-preconv-hfeat-v2"
+    token_features: ClassVar[bool] = True       # CPU-exactness-tested (the block joins k / v / h); GPU smoke pending
     """``k`` = the cached key with its partial RoPE stripped in float32 at its token position, rounded once; ``v`` =
     the cached value; DeltaNet targets = the per-token pre-conv ``in_proj_qkv`` blocks and ``in_proj_a`` / ``_b``, read
     from the DeltaNet feature ``h`` = the projections' input (v1: the DeltaNet targets read the source's own

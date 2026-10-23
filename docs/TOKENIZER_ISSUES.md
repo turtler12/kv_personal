@@ -19,12 +19,10 @@ the pools / prompt sets are rebuilt and the maps refit.
    Qwen3.8 (another model's chat format as plain text / foreign special tokens) and, arguably, Qwen3 (its own format,
    but chat-templated text where plain documents were meant). Fix: store chat units as role / content and render each
    build with that model's own `ChatFormat` (or as plain text), rebuild the pools, refit.
-2. **The ERNIE pair uses the Qwen-cut pool.** `configs/pairs/ernie-0.3b__ernie-21b.toml` has no
-   `stage1.docs.name` override, so it gets `generic-mix-v1` (cut with Qwen3-1.7B, `configs/pools/generic-mix-v1.toml`);
-   no `generic-mix-v1-ernie` build exists, and nothing checks that a pool's recorded `count_tokenizer` fingerprint
-   matches the pair (`kvt/data/sources.py` `PoolSource._ranked`; `kvt/config/validate.py` only compares source vs
-   receiver). Affected: the ERNIE smoke job and the migrated ERNIE `sup1k` map. Fix: an ERNIE build + override, and a
-   fingerprint check that refuses a mismatched pool for any pair.
+2. **RESOLVED 2026-10-23 (lily-merge, decision 8): the pair that ran on the Qwen-cut pool without an override was
+   removed from the repo** together with its model family (configs, recipes, suites, code paths; docs/MIGRATION.md).
+   The plan-time / runtime check that refuses a pool whose `count_tokenizer` fingerprint differs from the pair's
+   receiver is the A7 guard of the lily-merge plan (status in docs/MIGRATION.md).
 3. **The stage-2 self-study prompt set was cut with Qwen counts.** `configs/prompts/generic-selfstudy-v1.toml` (contexts
    cut to 7,500 Qwen3-8B tokens, MIN_CONTEXT / max_prompt 8192 in Qwen3-8B tokens, code packing in Qwen3-1.7B counts);
    one byte-identical set for every pair (`docs/DATA.md`). The runtime `prompt_cap` uses the receiver's tokenizer, but

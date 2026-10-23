@@ -89,7 +89,7 @@ def chat_tokens() -> tuple[str, ...]:
 @cache
 def model_words() -> tuple[str, ...]:
     """Lower-case family words of every configured model: the leading letters of each model name, HF org and repo
-    name, tokenizer repo, chat format and adapter family table key (``qwen``, ``glm``, ``zai``, ``ernie``, ...)."""
+    name, tokenizer repo, chat format and adapter family table key (``qwen``, ``glm``, ``zai``, ``mistral``, ...)."""
     from kvt.config.load import load_models
     from kvt.models.gqa import FAMILIES
     from kvt.models.mla_dsa import VARIANTS
@@ -106,7 +106,7 @@ def test_derived_lists_are_not_empty() -> None:
     """The gates below are only as good as these lists (a renamed field must not silently empty them)."""
     assert {"<think>", "</think>"} <= set(think_markers())
     assert {"<|im_start|>", "<|im_end|>", "[INST]"} <= set(chat_tokens())
-    assert {"qwen", "glm", "ernie", "mistral"} <= set(model_words())
+    assert {"qwen", "glm", "mistral"} <= set(model_words())
 
 
 def test_think_markers_only_in_chat_format() -> None:

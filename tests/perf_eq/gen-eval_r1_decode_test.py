@@ -20,7 +20,7 @@ from tests.fixtures.tiny_models import build
 from tests.models_gqa.conftest import CPU, rel
 
 GOLDEN = Path(__file__).resolve().parents[1] / "golden" / "gen-eval_r1"
-FAMILIES = ("qwen3", "ernie4_5")
+FAMILIES = ("qwen3",)
 FP32 = 1e-5
 PROMPTS = {0: (150, 1, 31), 1: (60, 2, 1), 2: (205, 3, 9)}   # slot: (prompt length, seed, tail run by extend)
 CAPACITY = 230

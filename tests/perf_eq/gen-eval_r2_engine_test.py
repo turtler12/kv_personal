@@ -85,7 +85,7 @@ def test_engine_tokens_match_round1(name: str, tmp_path: Path) -> None:
         assert _run(a, order, slots) == want, f"{name}: slots {slots}"
 
 
-@pytest.mark.parametrize("family", ["qwen3", "ernie4_5"])
+@pytest.mark.parametrize("family", ["qwen3"])
 def test_fill_equals_full_forward(family: str, tmp_path: Path) -> None:
     """``GqaDecodeState.fill``: k right-padded prompts in one forward, written over a used slot, give each prompt's
     full-forward logits; the next step on the filled slots sees exactly their prompts."""

@@ -17,11 +17,11 @@ from kvt.models.base import StartTokenError, exactly_one_start
 GOLDEN = Path(__file__).resolve().parents[1] / "golden" / "P1-models"
 OLD = {**json.loads((GOLDEN / "chat_tf4.json").read_text()), **json.loads((GOLDEN / "chat_tf5.json").read_text())}
 # new (format, options) -> old family name
-OLD_NAME = {("qwen3", ()): "qwen3", ("ernie4_5", ()): "ernie4_5", ("mistral3", ()): "mistral3",
+OLD_NAME = {("qwen3", ()): "qwen3", ("mistral3", ()): "mistral3",
             ("glm4_flash", ()): "glm4_flash", ("glm5", ("high",)): "glm5_high", ("glm5", ("max",)): "glm5_max",
             ("glm5", ("low",)): "glm5_low"}
 # the model whose tokenizer pin serves each format
-MODEL_OF = {"qwen3": "qwen3-8b", "ernie4_5": "ernie-0.3b", "mistral3": "mistral-128b", "glm4_flash": "glm4.7-flash",
+MODEL_OF = {"qwen3": "qwen3-8b", "mistral3": "mistral-128b", "glm4_flash": "glm4.7-flash",
             "glm5": "glm5.3", "qwen3_5": "qwen3.5-4b", "qwen3_8": "qwen3.8-27b"}
 ITEMS = {"a": ("The committee met on 3 March 2019 in Geneva.\n\nIt voted 7-2.  ", "  How many members voted against?"),
          "b": ("Ctx text.", "Q?"),
@@ -65,7 +65,7 @@ def test_strings_equal_old(name: str, opts: tuple[str, ...]) -> None:
         old_open = old["tail"] + (old["think_on"] if (th and old["supports_thinking"]) else old["no_think"])
         assert fmt.assistant_open(th) == old_open
     assert set(old["stop_tokens"]) <= set(fmt.stop)
-    # start tokens: the old GLM start_tokens / Mistral BOS guard; ERNIE's head start is now guarded too
+    # start tokens: the old GLM start_tokens / Mistral BOS guard
     assert fmt.head.startswith("".join(fmt.start))
     if old["start_tokens"]:
         assert list(fmt.start) == old["start_tokens"]
@@ -122,18 +122,6 @@ def test_qwen3_5_vs_template(model: str) -> None:
     assert sorted(chat.stop_ids(fmt, tok)) == sorted(tok.convert_tokens_to_ids(["<|im_end|>", "<|endoftext|>"]))
 
 
-def test_ernie_vs_template() -> None:
-    fmt, tok = chat.chat_format("ernie4_5", {}), _need("ernie-0.3b")
-    want = _template_ids(tok, [{"role": "user", "content": CONTENT}])
-    for th in (True, False):   # no toggle: both flags are the plain turn
-        assert _pids(fmt, tok, "Some content.", "What is the answer?", th)[0] \
-            == want
-    q_only = _template_ids(tok, [{"role": "user", "content": "What is the answer?"}])
-    ids, split = _pids(fmt, tok, None, "What is the answer?", True)
-    assert ids == q_only and ids[:split] == chat.encode(tok, "<|begin_of_sentence|>User:")
-    assert chat.start_ids(fmt, tok) == (ids[0],)
-
-
 def test_mistral3_vs_template() -> None:
     """Both Mistral models use the 128B's template: system "", reasoning_effort "none", <s> exactly once."""
     fmt, tok = chat.chat_format("mistral3", {}), _need("mistral-128b")
@@ -186,7 +174,7 @@ def test_eos_is_a_stop_token(name: str) -> None:
 
 
 def test_seq_prefix_and_raw_ids() -> None:
-    for model, want in (("mistral-128b", (1,)), ("glm5.3", (154822, 154824)), ("qwen3-8b", ()), ("ernie-0.3b", ())):
+    for model, want in (("mistral-128b", (1,)), ("glm5.3", (154822, 154824)), ("qwen3-8b", ())):
         spec = registry.model_spec(model)
         tok = _need(model)
         assert chat.seq_prefix_ids(spec, tok) == want
@@ -207,7 +195,7 @@ def test_user_and_tail_ids() -> None:
 
 
 def test_options_validated() -> None:
-    assert set(chat.FORMATS) == {"qwen3", "qwen3_5", "qwen3_8", "mistral3", "ernie4_5", "glm4_flash", "glm5"}
+    assert set(chat.FORMATS) == {"qwen3", "qwen3_5", "qwen3_8", "mistral3", "glm4_flash", "glm5"}
     with pytest.raises(ValueError):
         chat.chat_format("glm5", {})
     with pytest.raises(ValueError):

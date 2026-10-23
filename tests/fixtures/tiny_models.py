@@ -11,9 +11,6 @@ Families (``RECIPES``; the real model each one mirrors is in its ``note``):
                     128B checkpoint layout (``model.language_model.*``, ``model.vision_tower.*``, ``lm_head.*``),
                     so the spec carries ``skip_modules`` and ``weight_key_remap`` like
                     ``configs/models/mistral-128b.toml``.
-* ``ernie4_5``      Ernie4_5ForCausalLM (ERNIE-4.5-0.3B): INTERLEAVED RoPE, tied embeddings.
-* ``ernie4_5_moe``  Ernie4_5_MoeForCausalLM (ERNIE-4.5-21B-A3B): interleaved RoPE, MoE (every expert active, see
-                    ROUTING), no ``head_dim`` in the config.
 * ``glm4_moe_lite`` Glm4MoeLiteForCausalLM (GLM-4.7-Flash): MLA (latent + rope key), MoE (every expert active).
 * ``glm_moe_dsa``   GlmMoeDsaForCausalLM (GLM-5.3): MLA + DSA indexer, indexer keys on the "full" layers only;
                     ``index_topk`` larger than any contract sequence, so the indexer runs and caches its keys but
@@ -39,7 +36,7 @@ What a fixture is:
   ``from_pretrained`` reads a local directory directly (the revision is ignored), so adapters must load through
   ``from_pretrained``-style calls that accept a path, never through hub-only APIs.
 * Weights are drawn with a fixed seed per family (HF init with ``initializer_range`` = ``INIT_RANGE`` /
-  ``MOE_INIT_RANGE`` / ``MLA_INIT_RANGE``, larger than the HF default so attention is sharp and a RoPE / position bug
+  ``MLA_INIT_RANGE``, larger than the HF default so attention is sharp and a RoPE / position bug
   moves the logits far beyond bf16 noise), rounded to bf16 and
   saved in bf16 (``dtype = bfloat16`` in config.json, as the real checkpoints). :meth:`TinyModel.reference` reloads
   them in bf16 or fp32 (lossless) as a plain HF causal LM: the reference for native logits and greedy ``generate``.
@@ -64,13 +61,12 @@ from kvt.models.rope import rope_spec
 from tests.fakes.fake_adapter import QWEN3_SAMPLING
 
 __all__ = ["CONTEXT_MAX", "CONTINUOUS", "DSA_DENSE_TOPK", "DSA_SPARSE_TOPK", "INIT_RANGE", "MLA_INIT_RANGE",
-           "MOE_INIT_RANGE", "N_SPECIAL", "RECIPES", "REL_TOL", "TINY", "VOCAB", "TinyModel", "TinyRecipe", "build",
+           "N_SPECIAL", "RECIPES", "REL_TOL", "TINY", "VOCAB", "TinyModel", "TinyRecipe", "build",
            "build_all", "random_ids", "rel_err"]
 
 VOCAB = 97
 N_SPECIAL = 16           # ids < N_SPECIAL are special / filler tokens; random test ids avoid them
 INIT_RANGE = 0.1         # GQA families
-MOE_INIT_RANGE = 0.15    # ERNIE MoE: the expert mixture damps the attention signal
 MLA_INIT_RANGE = 0.2     # MLA families: their 8-dim rope key needs sharper attention to show a position error
 CONTEXT_MAX = 256
 
@@ -121,31 +117,6 @@ def _mistral3() -> nn.Module:
                                  head_dim=8, image_size=28, patch_size=14, initializer_range=INIT_RANGE)
     cfg = Mistral3Config(text_config=text, vision_config=vision, image_token_index=10, tie_word_embeddings=False)
     return Mistral3ForConditionalGeneration(cfg)
-
-
-def _ernie4_5() -> nn.Module:
-    from transformers import Ernie4_5Config, Ernie4_5ForCausalLM
-
-    cfg = Ernie4_5Config(vocab_size=VOCAB, hidden_size=64, intermediate_size=128, num_hidden_layers=3,
-                         num_attention_heads=4, num_key_value_heads=2, head_dim=16, max_position_embeddings=CONTEXT_MAX,
-                         rope_parameters={"rope_type": "default", "rope_theta": 500_000.0}, tie_word_embeddings=True,
-                         use_bias=False, initializer_range=INIT_RANGE, pad_token_id=0, bos_token_id=1, eos_token_id=2)
-    return Ernie4_5ForCausalLM(cfg)
-
-
-def _ernie4_5_moe() -> nn.Module:
-    from transformers import Ernie4_5_MoeConfig, Ernie4_5_MoeForCausalLM
-
-    # no head_dim (as ERNIE-4.5-21B-A3B): 64 / 4 heads = 16. Every expert active (moe_k = moe_num_experts): see
-    # ROUTING in the module docstring.
-    cfg = Ernie4_5_MoeConfig(vocab_size=VOCAB, hidden_size=64, intermediate_size=128, moe_intermediate_size=32,
-                             num_hidden_layers=4, num_attention_heads=4, num_key_value_heads=2,
-                             max_position_embeddings=CONTEXT_MAX, moe_num_experts=4, moe_k=4, moe_num_shared_experts=1,
-                             moe_layer_start_index=1, moe_layer_end_index=3, moe_layer_interval=1,
-                             rope_parameters={"rope_type": "default", "rope_theta": 500_000.0},
-                             tie_word_embeddings=True, use_bias=False, initializer_range=MOE_INIT_RANGE, pad_token_id=0,
-                             bos_token_id=1, eos_token_id=2)
-    return Ernie4_5_MoeForCausalLM(cfg)
 
 
 def _mla(experts_per_tok: int) -> dict[str, object]:
@@ -211,7 +182,6 @@ class TinyRecipe:
 
 
 _GQA_ROPE = {"k": "half", "v": "none"}
-_ERNIE_ROPE = {"k": "interleaved", "v": "none"}
 _DSA_ROPE = {"rope_k": "half", "latent": "none", "index": "half"}
 _GLM_SPECIALS = ("<|endoftext|>", "[gMASK]", "<sop>", "<|user|>", "<|assistant|>", "<|system|>", "<|observation|>",
                  "<think>", "</think>")
@@ -225,12 +195,6 @@ RECIPES: dict[str, TinyRecipe] = {r.name: r for r in (
                chat="mistral3", chat_options={}, thinking="never", seq_prefix=("<s>",), rope=_GQA_ROPE,
                text_prefix="model.language_model.", skip_modules=("vision_tower", "multi_modal_projector"),
                weight_key_remap={"model.language_model.": "model.", "lm_head.": "lm_head."}),
-    TinyRecipe("ernie4_5", "ERNIE-4.5-0.3B (interleaved RoPE)", "gqa", _ernie4_5, 3,
-               ("<unk>", "<s>", "</s>", "<|begin_of_sentence|>"), pad=0, bos=1, eos=(2,),
-               chat="ernie4_5", chat_options={}, thinking="never", seq_prefix=(), rope=_ERNIE_ROPE),
-    TinyRecipe("ernie4_5_moe", "ERNIE-4.5-21B-A3B (interleaved RoPE, MoE)", "gqa", _ernie4_5_moe, 4,
-               ("<unk>", "<s>", "</s>", "<|begin_of_sentence|>"), pad=0, bos=1, eos=(2,),
-               chat="ernie4_5", chat_options={}, thinking="never", seq_prefix=(), rope=_ERNIE_ROPE),
     TinyRecipe("glm4_moe_lite", "GLM-4.7-Flash (MLA)", "mla_dsa", _glm4_moe_lite, 5, _GLM_SPECIALS, pad=0,
                bos=None, eos=(0, 3), chat="glm4_flash", chat_options={}, thinking="always",
                seq_prefix=("[gMASK]", "<sop>"), rope={"rope_k": "half", "latent": "none"}),

@@ -1,7 +1,7 @@
 """Round-4 adversarial checks of the stage-1 changes (CPU): the per-model slot cache (``kvt.stats.slot_cache`` via
 ``kvt.stats.capture.Lookup``) and the chunked long-context capture / lockstep held-out pass.
 
-* Real tiny adapters of every family (GQA: Qwen3, Ministral-3, ERNIE, ERNIE-MoE; MLA: GLM-4.7-Flash, GLM-5.3 with the
+* Real tiny adapters of every family (GQA: Qwen3, Ministral-3; MLA: GLM-4.7-Flash, GLM-5.3 with the
   DSA indexer) in their load dtype: every slot is in the adapter dtype (the cache file is written with it), a hit is
   ``torch.equal`` to the miss that wrote it, whole and in pieces; ``capture_chunks`` equals a chunked
   ``capture_slots``.
@@ -31,7 +31,7 @@ from tests.perf_eq.stage1_r4_test import candidates
 from tests.stage1.stage1_helpers import SPEED, context, docset, gqa_pair, groups_of
 
 CPU = Placement(devices=("cpu",))
-FAMILIES = ("qwen3", "mistral3", "ernie4_5", "ernie4_5_moe", "glm4_moe_lite", "glm_moe_dsa")
+FAMILIES = ("qwen3", "mistral3", "glm4_moe_lite", "glm_moe_dsa")
 _LOADED: dict[str, object] = {}
 
 

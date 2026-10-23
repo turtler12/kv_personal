@@ -283,6 +283,7 @@ class MlaDsaAdapter(ModelAdapter):
     """Same-kind routing (critic #1; old ``glm5_map.py:203-213, 258``): rope keys from rope keys, latents from
     latents; the indexer key (a different projection of the same hidden state) reads both, slot-major."""
     SLOT_SCHEME: ClassVar[str] = "mla-dsa-fp32strip-v1"
+    token_features: ClassVar[bool] = True       # CPU-exactness-tested; GPU smoke pending
     """What the slots hold: ``latent`` = ``kv_a_layernorm(c_kv)`` as cached; ``rope_k`` = the shared rope key, RoPE
     stripped in float32 (half-split on the de-interleaved write) and rounded once to the cache dtype; ``index`` = the
     indexer key with its first ``rotary_dim`` dims stripped the same way, on the indexer's full layers."""

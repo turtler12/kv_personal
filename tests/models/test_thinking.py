@@ -12,7 +12,7 @@ from kvt.models.thinking import ThinkingUnsupported, check_supervise, prompt_row
 
 QWEN = SimpleNamespace(name="qwen3-8b", thinking="toggle")
 GLM = SimpleNamespace(name="glm5.3", thinking="always")
-ERNIE = SimpleNamespace(name="ernie-21b", thinking="never")
+NEVER = SimpleNamespace(name="mistral-128b", thinking="never")
 HF = SimpleNamespace(kind="hf", endpoint=None)
 
 
@@ -29,12 +29,12 @@ def test_local_model_rules(backend: object) -> None:
     for req in (True, False):
         assert resolve_thinking(req, QWEN, backend, None) is req
     assert resolve_thinking(True, GLM, backend, None) is True
-    assert resolve_thinking(False, ERNIE, backend, None) is False
-    assert resolve_thinking(None, GLM, backend, None) is True and resolve_thinking(None, ERNIE, backend, None) is False
+    assert resolve_thinking(False, NEVER, backend, None) is False
+    assert resolve_thinking(None, GLM, backend, None) is True and resolve_thinking(None, NEVER, backend, None) is False
     with pytest.raises(ThinkingUnsupported, match="always"):   # GLM has no real off mode: refused, never mapped
         resolve_thinking(False, GLM, backend, None)
     with pytest.raises(ThinkingUnsupported, match="never"):
-        resolve_thinking(True, ERNIE, backend, None)
+        resolve_thinking(True, NEVER, backend, None)
     with pytest.raises(ThinkingUnsupported, match="toggles"):  # a toggle model has no default
         resolve_thinking(None, QWEN, backend, None)
 
@@ -61,7 +61,7 @@ def test_prompt_rows_follow_the_receiver_rule() -> None:
     flags = [True, False, True, False, False]
     assert [prompt_row_thinking(f, QWEN, None, None) for f in flags] == flags
     assert [prompt_row_thinking(f, GLM, openrouter(endpoint("glm5.3", ("on",))), None) for f in flags] == [True] * 5
-    assert [prompt_row_thinking(f, ERNIE, None, None) for f in flags] == [False] * 5
+    assert [prompt_row_thinking(f, NEVER, None, None) for f in flags] == [False] * 5
     with pytest.raises(ThinkingUnsupported):   # a toggle row the endpoint cannot serve
         prompt_row_thinking(False, QWEN, openrouter(endpoint("qwen3-8b", ("on",))), None)
 
@@ -70,17 +70,17 @@ def test_supervise() -> None:
     hides = openrouter(endpoint("glm5.3", ("on",), returned="none"))
     summary = openrouter(endpoint("qwen3-8b", ("on", "off"), returned="summary"))
     full = openrouter(endpoint("glm5.3", ("on",)))
-    for model, backend in ((GLM, hides), (QWEN, summary), (ERNIE, None), (QWEN, None)):
+    for model, backend in ((GLM, hides), (QWEN, summary), (NEVER, None), (QWEN, None)):
         check_supervise("answer", model, backend, None)                       # always allowed
     check_supervise("think", GLM, full, None)
     check_supervise("both", QWEN, None, None)
-    check_supervise("both", ERNIE, None, None)                                # == answer on a never model
+    check_supervise("both", NEVER, None, None)                                # == answer on a never model
     with pytest.raises(ThinkingUnsupported, match="returns 'none'"):         # an endpoint that hides reasoning
         check_supervise("think", GLM, hides, None)
     with pytest.raises(ThinkingUnsupported, match="returns 'summary'"):
         check_supervise("both", QWEN, summary, None)
     with pytest.raises(ThinkingUnsupported, match="never thinks"):
-        check_supervise("think", ERNIE, None, None)
+        check_supervise("think", NEVER, None, None)
     with pytest.raises(ValueError):
         check_supervise("all", QWEN, None, None)  # type: ignore[arg-type]
 

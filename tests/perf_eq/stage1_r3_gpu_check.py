@@ -213,7 +213,7 @@ def main(parts: list[str]) -> None:
     out(check="env", torch=torch.__version__, gpu=torch.cuda.get_device_name(0))
     parts = parts or ["fuse", "grad", "mla", "save"]
     if "fuse" in parts:
-        fuse_check([pair.source, pair.receiver, "ernie-0.3b", "ministral-3b"], {pair.source, pair.receiver})
+        fuse_check([pair.source, pair.receiver, "ministral-3b"], {pair.source, pair.receiver})
     if "grad" in parts:
         grad_check(pair.source)
     if "mla" in parts:

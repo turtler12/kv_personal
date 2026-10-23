@@ -23,7 +23,7 @@ CPU = Placement(devices=("cpu",))
 
 
 @pytest.mark.parametrize("cfg", [FakeConfig(), FakeConfig(family="mla_dsa", index=0, dtype_bits=16),
-                                 FakeConfig(convention="interleaved", seed=5, theta=500)])
+                                 FakeConfig(seed=5, theta=500)])
 def test_spec_round_trip(cfg: FakeConfig) -> None:
     spec = fake_spec(cfg, "x")
     assert FakeConfig.from_spec(spec) == cfg
@@ -83,7 +83,7 @@ def test_pair_routes_and_maps(family: str) -> None:
         assert "index" in tgt.cache.slot_names and "index" not in src.cache.slot_names
 
 
-@pytest.mark.parametrize("cfg", [FakeConfig(convention="interleaved", dtype_bits=16, seed=1),
+@pytest.mark.parametrize("cfg", [FakeConfig(dtype_bits=16, seed=1),
                                  FakeConfig(family="mla_dsa", index=0, dtype_bits=16, seed=3)])
 def test_bf16_fakes_are_position_sensitive(cfg: FakeConfig) -> None:
     a = (FakeAdapter if cfg.family == "gqa" else FakeMlaAdapter).build(cfg)

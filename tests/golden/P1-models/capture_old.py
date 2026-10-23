@@ -33,8 +33,6 @@ from safetensors.torch import save_file
 OUT = Path(__file__).resolve().parent
 PINS = {
     "qwen3-8b": ("Qwen/Qwen3-8B", "b968826d9c46dd6066d109eabc6255188de91218"),
-    "ernie-0.3b": ("baidu/ERNIE-4.5-0.3B-PT", "b565cf6caebdb7a1eadf00100857b1ed5e044f12"),
-    "ernie-21b": ("baidu/ERNIE-4.5-21B-A3B-PT", "87db95487941cb39592ee0abca3b9155a6d19c5c"),
     "ministral-3b": ("mistralai/Ministral-3-3B-Instruct-2512-BF16", "b6d637bef2393152b3da2b2fde72eecdee30557e"),
     "mistral-128b": ("mistralai/Mistral-Medium-3.5-128B", "22b2b868a15677cfa6061277ed2f653d1349a9ab"),
     "glm4.7-flash": ("zai-org/GLM-4.7-Flash", "7dd20894a642a0aa287e9827cb1a1f7f91386b67"),
@@ -64,10 +62,8 @@ def rotary_tf4(name: str):
     cfg = AutoConfig.from_pretrained(str(Path(cfg_path(name)).parent))
     if cfg.model_type == "qwen3":
         from transformers.models.qwen3.modeling_qwen3 import Qwen3RotaryEmbedding as R
-    elif cfg.model_type == "ernie4_5":
-        from transformers.models.ernie4_5.modeling_ernie4_5 import Ernie4_5RotaryEmbedding as R
     else:
-        from transformers.models.ernie4_5_moe.modeling_ernie4_5_moe import Ernie4_5_MoeRotaryEmbedding as R
+        raise ValueError(f"{name}: unsupported model type {cfg.model_type!r}")
     return cfg, R(config=cfg), None, float(cfg.rope_theta)
 
 
@@ -180,13 +176,12 @@ def main(group: str) -> None:
         return
     if group == "tf4":
         gqa = lambda n: [("k", 2, 128)]  # noqa: E731
-        tensors, meta = rope_cases(["qwen3-8b", "ernie-0.3b", "ernie-21b", "ministral-3b", "mistral-128b"],
+        tensors, meta = rope_cases(["qwen3-8b", "ministral-3b", "mistral-128b"],
                                    rotary_tf4, gqa)
         from kvt.mistral3 import load_tokenizer as mistral_tok
 
-        toks = {"qwen3": tok_tf("qwen3-8b"), "ernie4_5": tok_tf("ernie-0.3b"),
-                "mistral3": mistral_tok(local_files_only=True)}
-        chat = chat_dump(["qwen3", "ernie4_5", "mistral3"], toks)
+        toks = {"qwen3": tok_tf("qwen3-8b"), "mistral3": mistral_tok(local_files_only=True)}
+        chat = chat_dump(["qwen3", "mistral3"], toks)
     elif group == "tf5":
         from kvt.glm5 import device_map_for
         from transformers import AutoConfig

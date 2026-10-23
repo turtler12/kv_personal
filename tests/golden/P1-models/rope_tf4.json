@@ -3,22 +3,6 @@
   "torch": "2.9.1+cu128",
   "transformers": "4.57.3"
  },
- "ernie-0.3b.k": {
-  "attention_scaling": 1.0,
-  "convention": "interleaved",
-  "head_dim": 128,
-  "rotary_dim": 128,
-  "scaling": null,
-  "theta": 500000.0
- },
- "ernie-21b.k": {
-  "attention_scaling": 1.0,
-  "convention": "interleaved",
-  "head_dim": 128,
-  "rotary_dim": 128,
-  "scaling": null,
-  "theta": 500000.0
- },
  "ministral-3b.k": {
   "attention_scaling": 1.0,
   "convention": "half",

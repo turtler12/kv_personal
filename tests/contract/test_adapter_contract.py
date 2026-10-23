@@ -52,7 +52,7 @@ CPU = Placement(devices=("cpu",))
 
 FAKES: dict[str, FakeConfig] = {
     "fake-gqa-fp32": FakeConfig(family="gqa", seed=0),
-    "fake-gqa-interleaved-bf16": FakeConfig(family="gqa", convention="interleaved", dtype_bits=16, seed=1),
+    "fake-gqa-bf16": FakeConfig(family="gqa", dtype_bits=16, seed=1),
     "fake-mla-fp32": FakeConfig(family="mla_dsa", seed=2),
     "fake-mla-noindex-bf16": FakeConfig(family="mla_dsa", index=0, dtype_bits=16, seed=3),
 }

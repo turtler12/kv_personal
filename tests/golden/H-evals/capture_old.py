@@ -46,14 +46,6 @@ def mistral_tok():
     return load_tokenizer(local_files_only=True)
 
 
-def ernie_tok():
-    from kvt.registry import resolve
-    from transformers import AutoTokenizer
-
-    spec = resolve("ernie-0.3B")
-    return AutoTokenizer.from_pretrained(spec.model_id, revision=spec.revision, local_files_only=True)
-
-
 def dump(name: str, rec: dict) -> None:
     path = OUT / f"{name}.json"
     path.write_text(json.dumps(rec, separators=(",", ":"), ensure_ascii=False) + "\n")
@@ -113,14 +105,14 @@ def chat(reason_bench: str, tok, tok_name: str, chat_fmt, *, thinking: bool, out
 def main() -> int:
     from kvt.chat import MISTRAL3, QWEN3
 
-    q, m, e = qwen_tok(), mistral_tok(), ernie_tok()
+    q, m = qwen_tok(), mistral_tok()
+    # (2026-10-23: the removed model family's entries were dropped here and stripped from the goldens)
     long_qa = ("quality_d50q10", "contractnli_d50q10", "bamboo_paperqa_16k", "longhealth_test", "longbench2_28k")
     for b in long_qa:
         letters(b, q, "qwen3")
         chat(f"{b}_think", q, "qwen3", QWEN3, thinking=True, out=f"chat_{b}_think_qwen3")
     letters("quality_d50q10", m, "mistral3", bos=True, n_items=2)
     letters("quality_d50q10", q, "qwen3", qonly=True, n_items=2)
-    letters("quality_d50q10", e, "ernie4_5", n_items=2)
     chat("quality_d50q10_think", q, "qwen3", QWEN3, thinking=True, out="chat_quality_d50q10_think_qonly_qwen3",
          n_items=2, qonly=True)
     chat("zebralogic", q, "qwen3", QWEN3, thinking=True, out="chat_zebralogic_qwen3")

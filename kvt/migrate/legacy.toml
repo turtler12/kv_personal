@@ -16,8 +16,6 @@ spot_tol = 0.0006   # [[spot]] numbers are written with 3 decimals
 "qwen3-32b" = "32B"
 "ministral-3b" = "ministral-3B"
 "mistral-128b" = "mistral-128B"
-"ernie-0.3b" = "ernie-0.3B"
-"ernie-21b" = "ernie-21B"
 "glm4.7-flash" = "glm4.7-flash"
 "glm5.3" = "glm5.3"
 
@@ -94,14 +92,6 @@ path = "policy_answers/mistral-128B/cap1024"
 receiver = "mistral-128b"
 prompt_set = "generic-selfstudy-v1"
 pair = "ministral-3b__mistral-128b"
-
-[[answers]]
-name = "ernie-21b-sup1k"
-format = "policy_store"
-path = "policy_answers/ernie-21B/cap1024"
-receiver = "ernie-21b"
-prompt_set = "generic-selfstudy-v1"
-pair = "ernie-0.3b__ernie-21b"
 
 [[answers]]
 # KVT_GLM5_POLICY contract (+ .manifest.json), split over z-ai/fp8 + sail-research/fp8 (row_provider).
@@ -295,16 +285,6 @@ trained = { source = { seq_prefix = [] }, receiver = { seq_prefix = [] } }
 notes = ["fitted on stage-1 docs without <s> (old base.bos false); today's Mistral identity prefixes <s>"]
 
 [[studies]]
-pair = "ernie-0.3b__ernie-21b"
-reason = ["nonqwen1018/reason"]
-cache = ["nonqwen1018/cache"]
-[studies.maps.sup1k]
-store = ["nonqwen1018/mappers"]
-cfg_on = "rc-8660e1807241"
-cfg_off = "rc-8660e1807241"
-answers = "ernie-21b-sup1k"
-
-[[studies]]
 pair = "glm4.7-flash__glm5.3"
 reason = ["glm1018/reason"]
 cache = []
@@ -384,24 +364,3 @@ arm = "map:sup1k"
 mean = 0.423
 n = 97
 source = "reports/1017_receiver_size.md:142"
-[[spot]]
-pair = "ernie-0.3b__ernie-21b"
-eval = "quality_off"
-arm = "map:sup1k"
-mean = 0.530
-n = 500
-source = "reports/1018_nonqwen_generic.md:79"
-[[spot]]
-pair = "ernie-0.3b__ernie-21b"
-eval = "quality_off"
-arm = "native:receiver"
-mean = 0.692
-n = 500
-source = "reports/1018_nonqwen_generic.md:80"
-[[spot]]
-pair = "ernie-0.3b__ernie-21b"
-eval = "deveval"
-arm = "map:sup1k"
-mean = 0.208
-n = 500
-source = "reports/1018_nonqwen_generic.md:91"

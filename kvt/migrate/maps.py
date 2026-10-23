@@ -2,7 +2,7 @@
 ``map.safetensors``, ``record.json`` and a ``LEGACY.md`` listing how the recipe differs from the clean code (SPEC
 section 10), with the arithmetic kept.
 
-* **TransferMapArtifact** (Qwen / Mistral / ERNIE; ridge, HeteroFold, rwridge, KVLingo): per target layer and kind
+* **TransferMapArtifact** (Qwen / Mistral; ridge, HeteroFold, rwridge, KVLingo): per target layer and kind
   (key -> slot ``k``, value -> slot ``v``) the per-head maps are concatenated along the output (head h = columns
   ``[h*hd, (h+1)*hd)``); ``inputs`` = the layer's source layers in their stored order (one block per source layer of
   the same slot, head-major as the old ``_flatten_heads``). ``x_mean`` is ``[1, d_in]`` when every head has the same

@@ -25,7 +25,7 @@ target (slot, layer) design is ``[band KV features | x_tok]`` and its map's inpu
 changes through the groups (new moments), every key without the knob is unchanged. ``embed_win`` is the same with the
 block :data:`TOKWIN` (width :func:`width`) in place of ``tok``.
 
-**Source adapters** (``kvt.fit.TOKEN_FEATURE_ADAPTERS``): ``gqa`` (GPU-validated), ``qwen3_5`` and ``mla_dsa``
+**Source adapters** (``ModelAdapter.token_features``): ``gqa`` (GPU-validated), ``qwen3_5`` and ``mla_dsa``
 (CPU-exactness-tested, tests/models_qwen35/test_qwen35_tokfeat.py, tests/models_mla/test_mla_tokfeat.py). Everything
 above is per feature group: on a Qwen3.5 source the block joins every group (``k``, ``v`` and the DeltaNet ``h``;
 replicated under head sharding, ``kvt.dist.shard_deltanet.REPLICATED_SLOTS``), on GLM the ``latent`` / ``rope_k``

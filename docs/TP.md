@@ -8,7 +8,7 @@ a SPEED knob only: no result / answers / map key changes, so existing results st
 Why our own TP (not vLLM): one multi-GPU path for generation AND training (vLLM has no backward), same receiver numerics
 as the map was trained against, one venv (vLLM pins torch 2.13 vs our 2.9.1).
 
-**Status (2026-10-22, second fixer pass).** Built and tested for Qwen3 / Mistral (GQA), ERNIE (MoE GQA), Qwen3.5
+**Status (2026-10-22, second fixer pass).** Built and tested for Qwen3 / Mistral (GQA), Qwen3.5
 (attention + DeltaNet) and GLM-4.7-Flash / GLM-5.3 (MLA + DSA + MoE): CPU gloo TP2 / TP4 vs TP1 at 1e-5 (`tests/tp`),
 GPU checks on 4x H200 (`docs/TP_VALIDATION.md`: Qwen3-8B / 32B, Mistral-128B logits, decode, stage 2, evals; GLM and
 Qwen3.5 numbers in the builders' tests `tests/tp/test_glm.py` / `test_qwen35.py`). `SpeedConfig.tensor_parallel`
@@ -23,7 +23,7 @@ Per family (receiver = head-sharded; source = replicated, or sharded too when it
 
 | family | TP as receiver (stage 1, stage 2, evals) | TP as source | notes |
 |---|---|---|---|
-| Qwen3 / Mistral / ERNIE (GQA) | heads (+ ERNIE experts) | replicated only | a head-sharded GQA source would need gathered slots in the bridge |
+| Qwen3 / Mistral (GQA) | heads (a GQA MoE block is refused: the GQA expert-parallel path was removed 2026-10-23) | replicated only | a head-sharded GQA source would need gathered slots in the bridge |
 | Qwen3.5 | attention + DeltaNet heads; maps / captures / stage 2 per slot (`shard_deltanet.slot_plan`) | replicated only | 0.8B / 4B fit one GPU: TP only with an explicit int |
 | GLM-5.3 / GLM-4.7-Flash (MLA) | heads + experts (degree must divide the heads) | heads + experts, or expert-only | Flash's 20 heads on 8 ranks: expert-only (attention whole, inference only) |
 
@@ -164,7 +164,7 @@ from kvt.dist.launch import spawn       # spawn(fn, world, backend="gloo") -> ru
    GLM is unproven beyond equal step time on the 4-layer cut; the first steps at a new degree pay FP8 Triton autotune.
 
 ## Testing (light, per the user): no exhaustive suites
-* CPU: `tests/tp/` with `kvt.dist.launch.spawn` (gloo, 2 / 4 processes, tiny random Qwen3 / ministral3 / ERNIE /
+* CPU: `tests/tp/` with `kvt.dist.launch.spawn` (gloo, 2 / 4 processes, tiny random Qwen3 / ministral3 /
   Qwen3.5 / GLM fp32): TP vs TP1 logits ≤ 1e-5 relative, greedy tokens identical, gathered caches / grads equal
   (`spawn` returns any `torch.save`-able result, read while the ranks run).
 * GPU (4x H200 when the user gives it): Qwen3-8B TP2/TP4 vs TP1 logit KL at bf16 noise; Mistral-128B decode tok/s and

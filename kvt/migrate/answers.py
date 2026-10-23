@@ -1,7 +1,7 @@
 """Legacy policy answers -> answer sets ``policy/<receiver>/<answers_key>/`` (SCHEMAS.md section 4), keyed by the new
 ``answers_key`` (globals ``sampling`` + ``reask``, prompt CONTENT sha).
 
-* **Local group stores** (Qwen / Mistral / ERNIE, ``policy_answers/<M>/cap<N>/``: one store JSON per thinking group +
+* **Local group stores** (Qwen / Mistral, ``policy_answers/<M>/cap<N>/``: one store JSON per thinking group +
   ``manifest.json``). Each store row is the receiver's turn for one prompt row in the old fit order (train = prompt
   rows ``n_heldout..``, then held-out = rows ``0..n_heldout-1``), sampled from ``item_seed(0, str(fit index))``.
   Migrated: ``index_rule = "legacy_fit_order(n_train=..,n_heldout=..)"`` with the fit index per row (critic #8),

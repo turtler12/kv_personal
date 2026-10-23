@@ -17,7 +17,7 @@ from kvt.models.base import ModelAdapter
 GOLDEN = Path(__file__).resolve().parents[1] / "golden" / "P1-models"
 PINS = json.loads((GOLDEN / "pins.json").read_text())
 OLD_NAME = {"qwen3-0.6b": "0.6B", "qwen3-1.7b": "1.7B", "qwen3-4b": "4B", "qwen3-8b": "8B", "qwen3-14b": "14B",
-            "qwen3-32b": "32B", "ernie-0.3b": "ernie-0.3B", "ernie-21b": "ernie-21B", "ministral-3b": "ministral-3B",
+            "qwen3-32b": "32B", "ministral-3b": "ministral-3B",
             "mistral-128b": "mistral-128B", "glm4.7-flash": "glm4.7-flash", "glm5.3": "glm5.3"}
 QWEN35 = {"qwen3.5-0.8b": ("Qwen/Qwen3.5-0.8B", "2fc06364715b967f1860aea9cf38778875588b17", 24),
           "qwen3.5-2b": ("Qwen/Qwen3.5-2B", "15852e8c16360a2fea060d615a32b45270f8a8fc", 24),
@@ -81,8 +81,6 @@ def test_family_properties(specs) -> None:
             assert (s.tokenizer_id, s.tokenizer_revision) == (s.hf_id, s.revision) and s.prefill_chunk is None
         elif fam == "qwen3":
             assert (s.chat, s.thinking, s.seq_prefix, s.rope["k"]) == ("qwen3", "toggle", (), "half")
-        elif fam == "ernie":
-            assert (s.chat, s.thinking, s.seq_prefix, s.rope["k"]) == ("ernie4_5", "never", (), "interleaved")
         elif fam in ("ministral", "mistral"):
             assert (s.chat, s.thinking, s.seq_prefix, s.rope["k"]) == ("mistral3", "never", ("<s>",), "half")
             assert s.skip_modules == tuple(PINS["mistral_skip"])
@@ -93,7 +91,7 @@ def test_family_properties(specs) -> None:
     assert specs["glm5.3"].chat_options == {"effort": "high"} and specs["glm5.3"].weights == "fp8_native"
     assert specs["glm5.3"].fp8_bwd_dtype == "bf16" and specs["mistral-128b"].weights == "fp8_dequant"
     assert specs["qwen3.8-27b"].chat_options == {"reasoning_effort": "xhigh"}
-    assert len({str(s.identity()) for s in specs.values()}) == len(specs) == 18
+    assert len({str(s.identity()) for s in specs.values()}) == len(specs) == 16   # 18 - the 2 removed models (2026-10-23)
 
 
 def test_adapter_table_lazy() -> None:
@@ -145,10 +143,10 @@ def test_tokenizer_fingerprint() -> None:
     across families (skips without the local tokenizer files)."""
     from tests.models.test_chat import _tok
 
-    toks = {m: _tok(m) for m in ("qwen3-1.7b", "qwen3-8b", "glm5.3", "ernie-0.3b")}
+    toks = {m: _tok(m) for m in ("qwen3-1.7b", "qwen3-8b", "glm5.3", "mistral-128b")}
     if any(t is None for t in toks.values()):
         pytest.skip("tokenizer files not in the local HF cache")
     fp = {m: registry.tokenizer_fingerprint(t) for m, t in toks.items()}
     assert fp["qwen3-1.7b"] == fp["qwen3-8b"]
-    assert len({fp["qwen3-8b"], fp["glm5.3"], fp["ernie-0.3b"]}) == 3
+    assert len({fp["qwen3-8b"], fp["glm5.3"], fp["mistral-128b"]}) == 3
     assert all(len(v) == 16 for v in fp.values())

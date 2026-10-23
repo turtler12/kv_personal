@@ -40,7 +40,7 @@ preset = "lora-r3"
 tasks = ["quality"]
 evals = "own_task"
 [evals]
-suite = "ernie3"
+suite = "off12"
 add = ["quality_think"]
 n_all = 4
 """

@@ -17,7 +17,7 @@ from kvt.models.gqa import GqaAdapter, load_text_model
 from tests.models_gqa.conftest import CPU, GOLDEN, local_spec, ministral3_spec, rel
 
 FP32 = 1e-5
-GQA_TINY = ("qwen3", "mistral3", "ernie4_5", "ernie4_5_moe")
+GQA_TINY = ("qwen3", "mistral3")
 
 
 def _fp32(spec) -> GqaAdapter:  # noqa: ANN001
@@ -184,7 +184,7 @@ def test_decode_state_capacity_and_refusals(tiny) -> None:  # noqa: ANN001
     a = GqaAdapter.load(fx.spec, CPU)
     from kvt.models.gqa import FAMILIES
 
-    assert not FAMILIES["ernie4_5_moe"].graphs         # MoE expert loops decode eagerly
+    assert set(FAMILIES) == {"qwen3", "ministral3"} and all(f.graphs for f in FAMILIES.values())
     ds = a.new_decode_state(2, 10)
     assert ds.capacity == 10 and not ds.graphable and ds.pool_pages == 2   # a CPU state: one page per slot
     with pytest.raises(ValueError):

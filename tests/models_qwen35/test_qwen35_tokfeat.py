@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 import torch
 
-from kvt.fit import TOKEN_FEATURE_ADAPTERS, check_token_source
+from kvt.fit import check_token_source, token_feature_adapters
 from kvt.maps import tokfeat
 from kvt.stats.base import SHARED_LAYER
 from tests.models_qwen35.q35_tiny import tiny_adapter
@@ -73,7 +73,7 @@ def test_token_slots_are_replicated_under_head_sharding(tmp_path: Path) -> None:
 
 
 def test_fit_refuses_unknown_source_adapters() -> None:
-    assert {"gqa", "qwen3_5", "mla_dsa"} == set(TOKEN_FEATURE_ADAPTERS)
+    assert {"gqa", "qwen3_5", "mla_dsa"} == set(token_feature_adapters())
     for ok in ("gqa", "qwen3_5", "mla_dsa"):
         check_token_source(ok, "p:m")
     with pytest.raises(ValueError, match="gemma4_kv"):

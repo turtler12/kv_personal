@@ -7,7 +7,7 @@ A one-user-turn prompt is laid out as ::
     head + <user content> + tail + (think_on | think_off)        (the model then generates its assistant turn)
 
 ``head`` opens the conversation and the user turn (it owns the format's start tokens: Mistral ``<s>``, GLM
-``[gMASK]<sop>``, ERNIE ``<|begin_of_sentence|>``); ``tail`` closes the user turn and opens the assistant turn;
+``[gMASK]<sop>``); ``tail`` closes the user turn and opens the assistant turn;
 ``think_on`` / ``think_off`` follow ``tail`` for a thinking-on / -off turn (Qwen3 off = the empty think block of
 ``enable_thinking=False``; GLM-4.7 on = the template's own ``<think>``). ``think_system`` (Qwen3.8 only; "" elsewhere)
 goes BEFORE ``head`` on a thinking-on turn: :meth:`ChatFormat.head_for` is the head of a turn with a given flag, and
@@ -26,7 +26,6 @@ qwen3_8        Qwen3.8: qwen3_5's turn, and a thinking-ON turn opens with the te
 mistral3       Mistral-Medium-3.5-128B's template (used by BOTH Mistral models, so every arm sees identical ids) with
                an empty system prompt and ``reasoning_effort="none"``: ``<s>[SYSTEM_PROMPT][/SYSTEM_PROMPT]
                [MODEL_SETTINGS]{"reasoning_effort": "none"}[/MODEL_SETTINGS][INST]`` .. ``[/INST]``; no toggle
-ernie4_5       ``<|begin_of_sentence|>User: `` .. ``\\nAssistant: ``; no toggle
 glm4_flash     GLM-4.7-Flash's own template (its native arms): ``[gMASK]<sop><|user|>`` .. ``<|assistant|>`` + ``<think>``
                (on) / ``</think>`` (off, ``enable_thinking=False``)
 glm5           GLM-5.3's template with ``reasoning_effort`` = option ``effort`` (max | high | low):
@@ -67,8 +66,7 @@ qwen3_5,       reasoning.strip() + ``\n</think>\n\n`` + content.strip() (the tai
 qwen3_8        rendering of a reasoning turn after its ``<think>\n``)
 glm4_flash,    reasoning + ``</think>`` + content, verbatim (the tail opened the block; old ``or_native.reply_text``)
 glm5
-mistral3,      no reasoning block: content only (thinking on is refused)
-ernie4_5
+mistral3       no reasoning block: content only (thinking on is refused)
 =============  =========================================================================================================
 """
 
@@ -112,7 +110,7 @@ class ChatFormat:
     """One family's one-user-turn markup (see the module docstring). ``options`` declares the format's options and
     their allowed values, each mapped to the text substituted for ``{<option>}`` in ``head``; ``chosen`` holds the
     resolved values (:func:`chat_format`). ``merge_trailing_space``: a first piece ending in a space is tokenised
-    together with the rest (SentencePiece glues the space to the next word; ERNIE's ``User: `` head without context);
+    together with the rest (SentencePiece glues the space to the next word: mistral3, GLM);
     False keeps the frozen Qwen3 piecewise encoding."""
 
     name: str
@@ -279,11 +277,6 @@ FORMATS: dict[str, ChatFormat] = {f.name: f for f in (
         head='<s>[SYSTEM_PROMPT][/SYSTEM_PROMPT][MODEL_SETTINGS]{"reasoning_effort": "none"}[/MODEL_SETTINGS][INST]',
         tail="[/INST]", think_on="", think_off="", supports_thinking=False, think_open=None, think_close=None,
         stop=("</s>",), merge_trailing_space=True, reasoning_open=None, reasoning_close=None, reasoning_strip=False),
-    ChatFormat(
-        name="ernie4_5", start=("<|begin_of_sentence|>",), head="<|begin_of_sentence|>User: ", tail="\nAssistant: ",
-        think_on="", think_off="", supports_thinking=False, think_open=None, think_close=None,
-        stop=("<|end_of_sentence|>", "</s>"), merge_trailing_space=True, reasoning_open=None, reasoning_close=None,
-        reasoning_strip=False),
     ChatFormat(
         name="glm4_flash", start=_GLM_START, head="[gMASK]<sop><|user|>", tail="<|assistant|>", think_on="<think>",
         think_off="</think>", supports_thinking=True, think_open="<think>", think_close="</think>", stop=_GLM_STOP,

@@ -72,7 +72,7 @@ def test_selfcheck_passes_with_a_far_position_shift(name: str, tiny_root: Path, 
     assert a.rope_selfcheck()["position"] >= a.spec.context_max - 8   # the default P runs past the model's window
 
 
-@pytest.mark.parametrize("name", ["qwen3", "ernie4_5", "glm4_moe_lite"])
+@pytest.mark.parametrize("name", ["qwen3", "mistral3", "glm4_moe_lite"])
 def test_selfcheck_catches_wrong_frequencies(name: str, tiny_root: Path, roots: Path) -> None:
     """A model whose rotary module rotates 1% faster than the spec: the static comparison fails, and so does the
     functional position-shift check on its own (the codec keeps the spec's frequencies)."""

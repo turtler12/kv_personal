@@ -3,7 +3,7 @@ eval and pipeline tests run without transformers models.
 
 Two families, mirroring the real slot layouts (``kvt/models/base.py``):
 
-* :class:`FakeAdapter` (kind ``gqa``): GQA attention; slots ``k`` (RoPE, ``half`` or ``interleaved``) and ``v``, width
+* :class:`FakeAdapter` (kind ``gqa``): GQA attention; slots ``k`` (RoPE, ``half``) and ``v``, width
   ``kv_heads * head_dim``, ``heads = kv_heads``. Capabilities ATTENTION_OUTPUT, ATTENTION_SCORES, ATTENTION_PROBS.
 * :class:`FakeMlaAdapter` (kind ``mla_dsa``): MLA attention over a shared ``latent`` (RMS-normed, no RoPE) and a
   one-head ``rope_k``; with ``index > 0`` an ``index`` slot (partial RoPE on the first ``rope_k`` dims,
@@ -80,7 +80,7 @@ class FakeConfig:
     index: int = 8
     index_every: int = 2
     vocab: int = 61
-    convention: Literal["half", "interleaved"] = "half"
+    convention: Literal["half"] = "half"
     theta: int = 10_000
     seed: int = 0
     dtype_bits: int = 32

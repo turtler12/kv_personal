@@ -75,7 +75,7 @@ def _near_tie_equal(got: list[int], ref: list[int], ref_logits: torch.Tensor, to
     return len(ref)
 
 
-@pytest.mark.parametrize("name", ["qwen3", "mistral3", "ernie4_5", "glm4_moe_lite", "glm_moe_dsa"])
+@pytest.mark.parametrize("name", ["qwen3", "mistral3", "glm4_moe_lite", "glm_moe_dsa"])
 def test_greedy_equals_hf_generate(name: str, roots: Path, tmp_path_factory: pytest.TempPathFactory) -> None:
     from transformers import GenerationConfig
 

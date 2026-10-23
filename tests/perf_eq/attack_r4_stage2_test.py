@@ -1,7 +1,7 @@
 """Round-4 adversarial checks of the stage-2 memory plan and long-context changes (CPU).
 
 * ``saved_bytes_per_token`` (the activation probe every ``resolve_speed`` with train examples runs) works on every
-  receiver family (GQA Qwen3 / Ministral-3 / ERNIE / ERNIE-MoE, MLA GLM-4.7-Flash / GLM-5.3 with the DSA indexer) and
+  receiver family (GQA Qwen3 / Ministral-3, MLA GLM-4.7-Flash / GLM-5.3 with the DSA indexer) and
   is about linear in tokens.
 * The chunked map (``bridge.mapped_cache(chunk=...)``) on real MLA receivers (latent cast as made, RoPE slots in
   fp32 into ``from_slots``) equals one application, including under autograd.
@@ -28,7 +28,7 @@ from tests.fixtures.tiny_models import build
 from tests.perf_eq.stage2_r2_unpadded_test import _tiny_qwen3
 
 CPU = Placement(devices=("cpu",))
-FAMILIES = ("qwen3", "mistral3", "ernie4_5", "ernie4_5_moe", "glm4_moe_lite", "glm_moe_dsa")
+FAMILIES = ("qwen3", "mistral3", "glm4_moe_lite", "glm_moe_dsa")
 _LOADED: dict[str, object] = {}
 
 

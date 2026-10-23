@@ -138,7 +138,7 @@ Raw numbers: `docs/perf_logs/perf_r1_gen-eval.json`. GPU check: `tests/perf_eq/g
 - **Eager GPU decode** (MoE, multi-device) calls a standalone `torch.compile(flex_attention)`. The CPU path stays eager.
 - **Files:** `kvt/models/gqa.py` (decode state and attention only), plus the capacity numbers in `tests/models_gqa/test_gqa_adapter.py`.
 - **Why exact:** every query attends to exactly the same key set as before (prefix plus the current column). Only the accumulation changes: fp32 online softmax instead of bf16-rounded scores followed by `.float()`.
-- **CPU equivalence test:** `tests/perf_eq/gen-eval_r1_decode_test.py`. It uses fp32 qwen3 (half-split RoPE) and ernie4_5 (interleaved RoPE). Three slots straddle the 128-column blocks, with a 31-token tail, a refill, an idle slot and a finished slot. Every extend and step logit is checked against (a) goldens written by the old kernel and (b) a full HF forward, at rel 1e-5. `tests/models_gqa` `test_fp32_decode_state_matches_full_forwards` still passes for all 4 GQA families.
+- **CPU equivalence test:** `tests/perf_eq/gen-eval_r1_decode_test.py`. It uses fp32 qwen3 (half-split RoPE; a second family with even/odd RoPE was covered until it was removed from the repo, 2026-10-23, docs/MIGRATION.md). Three slots straddle the 128-column blocks, with a 31-token tail, a refill, an idle slot and a finished slot. Every extend and step logit is checked against (a) goldens written by the old kernel and (b) a full HF forward, at rel 1e-5. `tests/models_gqa` `test_fp32_decode_state_matches_full_forwards` still passes for all 4 GQA families.
 - **GPU closeness:** against a native full forward at 300, 2.1k and 9k tokens, eager and graphed, max rel err is 0.8–5% (bf16 noise) and greedy argmax agrees 100%.
 - **Measured step, 8B, graphed:**
 
@@ -464,7 +464,7 @@ The cold row also includes compile-cache effects between the two runs, so treat 
 - **Files:** `kvt/engine/padded.py`, `kvt/models/gqa.py` (`SlotLayer`, `GqaDecodeState`, the extend branch of `_slot_attention`).
 - **Why exact:**
   - Every real token attends to exactly the same keys as in a full forward of its own sequence, and pads come after every real token. Rows are independent, so refill timing does not change any row.
-  - CPU test `test_fill_equals_full_forward` (fp32 qwen3 and ernie4_5) covers fresh prompts written over a used slot, tails after one prefix in 3 slots, a one-row extend and the following step. All match a full HF forward at rel 1e-5.
+  - CPU test `test_fill_equals_full_forward` (fp32 qwen3) covers fresh prompts written over a used slot, tails after one prefix in 3 slots, a one-row extend and the following step. All match a full HF forward at rel 1e-5.
   - GPU (`fill_closeness` in the GPU check), 16 fresh prompts in one fill vs a batch-1 prefill each: max rel 1.3% (1.7B) and 1.1% (8B), which is bf16 GEMM-shape noise (round 1 measured 0.8–5% for its paths). Argmax agrees on 15/16 and 16/16.
   - 8 tails after a 3000-token prefix: max rel < 5e-5, argmax 8/8.
   - Greedy 64-token rows match the round-1 engine on 27/32 (1.7B) and 28/32 (8B) rows. The others diverge at a bf16 near-tie.
@@ -835,7 +835,6 @@ Sanity numbers from the shared H200 dev pod (other agents' jobs ran at times, so
   |---|---|---|
   | Qwen3 1.7B | 0.0115 / 0.0217 / 0.0169 | 0.0092 / 0.0169 / 0.0135 |
   | Qwen3 8B | 0.0134 / 0.0227 / 0.0157 | 0.0123 / 0.0214 / 0.0167 |
-  | ERNIE 0.3B | 0.0064 / 0.0138 / 0.0155 | 0.0062 / 0.0132 / 0.0135 |
   | Ministral 3B | 0.0138 / 0.0238 / 0.0072 | 0.0128 / 0.0223 / 0.0069 |
 
   Stage-2 path (train-mode receiver over a grad-carrying frozen prefix, 1.7B): prefix-gradient rel. error vs float32

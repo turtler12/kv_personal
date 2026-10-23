@@ -3,7 +3,7 @@
 A mode must be supported by BOTH the model and the backend, and is checked at ``kvt run --plan``, never assumed:
 
 * model: ``ModelSpec.thinking`` -- ``toggle`` (Qwen3: on and off), ``always`` (GLM: no real off mode; the old
-  ``<think></think>`` off form was a declared deviation and is not used silently), ``never`` (ERNIE, Ministral-3B,
+  ``<think></think>`` off form was a declared deviation and is not used silently), ``never`` (Ministral-3B,
   Mistral-Medium in its ``reasoning_effort = "none"`` markup);
 * backend: local HF runs whatever the model supports; an OpenRouter endpoint honours only its
   ``OpenRouterEndpoint.thinking_modes`` (subset of ``on`` / ``off``) and returns the reasoning text per
@@ -102,7 +102,7 @@ def check_supervise(supervise: Literal["think", "answer", "both"], model: ModelS
       not ``full`` (the reasoning tokens are missing or a summary);
     * ``both``: refused on an endpoint that does not return the full reasoning of a thinking model (its turns would
       lack their reasoning block). On a ``never`` model ``both`` is the whole turn, identical to ``answer``, and is
-      allowed (the legacy presets' mode for the Mistral / ERNIE pairs)."""
+      allowed (the legacy presets' mode for the Mistral pair)."""
     if supervise not in ("think", "answer", "both"):
         raise ValueError(f"unknown supervise mode {supervise!r}")
     if supervise == "answer":

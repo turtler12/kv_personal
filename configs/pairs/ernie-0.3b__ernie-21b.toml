@@ -1,8 +1,0 @@
-# ERNIE-4.5-0.3B -> ERNIE-4.5-21B-A3B (1018): local HF. The receiver never thinks: stage 2 supervises "both" = the
-# whole turn (DECISIONS #40); its evals are thinking-off only (suites ernie3 / off12).
-source = "ernie-0.3b"
-receiver = "ernie-21b"
-
-[backends]
-answers = "hf"
-natives = { "ernie-0.3b" = "hf", "ernie-21b" = "hf" }

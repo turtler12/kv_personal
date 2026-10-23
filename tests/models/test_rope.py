@@ -70,7 +70,7 @@ def test_matches_old_adapter_bitwise(group: str, slot: str) -> None:
     assert n == 4
 
 
-@pytest.mark.parametrize("conv", ["half", "interleaved"])
+@pytest.mark.parametrize("conv", ["half"])
 @pytest.mark.parametrize(("rotary_dim", "yarn", "s"), [
     (16, False, 1.0),
     (8, False, 1.0),   # partial: the last 8 dims pass through
@@ -93,6 +93,12 @@ def test_round_trip(conv: str, rotary_dim: int, yarn: bool, s: float) -> None:
     # bf16 round trip: float noise only
     xb = x.bfloat16()
     torch.testing.assert_close(codec.strip(codec.apply(xb, pos), pos).float(), xb.float(), rtol=0.05, atol=0.05)
+
+
+def test_interleaved_convention_is_refused() -> None:
+    """The even/odd ``interleaved`` convention was removed with the only model family that used it (2026-10-23)."""
+    with pytest.raises(ValueError, match="unknown RoPE convention"):
+        RotaryCodec(RopeSpec(convention="interleaved", rotary_dim=16, theta=1e6, scaling=None), 16)  # type: ignore[arg-type]
 
 
 def test_slot_layout_equals_head_layout() -> None:
@@ -161,21 +167,6 @@ def test_ministral3_yarn_matches_tf5_rotation() -> None:
         k = torch.randn(2, 2, 7, 16).to(dt)
         _, k_rot = apply_rotary_pos_emb(k, k, cos, sin)
         assert torch.equal(codec.apply(k, pos), k_rot)
-
-
-def test_ernie_interleaved_matches_tf5_rotation() -> None:
-    from transformers import Ernie4_5Config
-    from transformers.models.ernie4_5.modeling_ernie4_5 import Ernie4_5RotaryEmbedding, apply_rotary_pos_emb
-
-    cfg = Ernie4_5Config(hidden_size=64, num_attention_heads=4, num_key_value_heads=2, head_dim=16,
-                         rope_parameters={"rope_type": "default", "rope_theta": 5e5})
-    rot = Ernie4_5RotaryEmbedding(cfg)
-    codec = RotaryCodec(rope_spec("interleaved", cfg, rotary_dim=16), 16)
-    assert torch.equal(codec.inv_freq, rot.inv_freq)
-    pos, cos, sin = _cos_sin(rot, 7, torch.bfloat16)
-    k = torch.randn(2, 2, 7, 16).bfloat16()
-    _, k_rot = apply_rotary_pos_emb(k, k, cos, sin)
-    assert torch.equal(codec.apply(k, pos), k_rot)
 
 
 def test_glm_deinterleaved_write_is_half_split() -> None:
