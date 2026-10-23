@@ -41,4 +41,4 @@ natives = { "qwen3.5-4b" = "hf", "qwen3.8-27b" = "hf" }
 moments_device = "cpu"
 prefill_chunk = 8192
 moments_checkpoint_docs = 1000
-tensor_parallel = 4   # stage 2 on all 4 H200s: stage 1 is restored from its resume unit, so no per-rank 158 GB moments (TP 2 was the host-RAM cap only while loading them)
+tensor_parallel = 2   # two TP2 steps side by side on 4 H200 (plain + tok fits share one mmapped page-cache copy of the tok stats since 1d58079c); --plan: per GPU 8.4 + 29.4 GB weights + <= 25.4 GB working set of 123.4 usable
