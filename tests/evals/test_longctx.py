@@ -12,12 +12,15 @@ from h_evals_util import RULES
 from kvt.config.keys import result_key
 from kvt.config.load import load_evals, load_model
 from kvt.evals import benches
+from kvt.evals.base import BenchItem, ResultRow
 from kvt.evals.benches.core import Record
 from kvt.evals.benches.longctx import (LONGCTX_PIN, RULER_CATEGORY, RULER_DIR, RULER_LENGTHS, RULER_SOURCES,
-                                       build_ruler_pin, mrcr_bin, mrcr_transcript, round_robin_cells, ruler_set,
-                                       split_ruler_input)
+                                       RulerBench, build_ruler_pin, mrcr_bin, mrcr_transcript, round_robin_cells,
+                                       ruler_set, ruler_tasks, split_ruler_input)
+from kvt.models.chat import chat_format
+from kvt.scoring.common import Reply
 from kvt.scoring.mrcr import grade
-from kvt.scoring.ruler import ruler_score
+from kvt.scoring.ruler import ruler_score, score
 
 
 def test_ruler_metric() -> None:
@@ -149,3 +152,87 @@ def test_existing_longctx_keys_unchanged() -> None:
         assert result_key(spec=spec, bench_version=benches.bench(spec.bench).version, items="eval",
                           arm={"kind": "native", "model": model}, sampling=load_model(model).sampling,
                           rules=RULES) == key, (eid, model)
+
+
+# ------------------------------------------------- ruler_vt (RULER variable tracking only; thinking off + on, rulervt)
+def _fake_ruler_pin(hot: Path, rows_per_task: int) -> None:
+    """The published RULER layout (eval-longctx pin): per length, rows grouped by task, ``rows_per_task`` each."""
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    for length in RULER_LENGTHS:
+        rows = [{"context": f"ctx {length} {t} {i}", "question": f" Question: {t} {i}? ",
+                 "answer_prefix": " Answer: ", "answer": [f"a{i}"], "task": t, "max_new_tokens": 30}
+                for t in RULER_CATEGORY for i in range(rows_per_task)]
+        p = hot / "data" / LONGCTX_PIN / RULER_DIR / str(length) / "test-00000-of-00001.parquet"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        pq.write_table(pa.Table.from_pylist(rows), p)
+
+
+def test_ruler_vt_items(roots: Path) -> None:
+    """ruler_vt = ruler's vt rows only: 30 per length (90), ruler's ids / fields; its first 10 per length = ruler's vt
+    items in ruler's order; ruler itself unchanged (13 tasks x 3 lengths x 10)."""
+    _fake_ruler_pin(roots, 40)
+    evals = load_evals().evals
+    spec, vspec = evals["ruler@off"], evals["ruler_vt@off"]
+    full = RulerBench(name="ruler").items("eval", prompt=spec.prompt, rules=RULES)      # fresh instances: no cache
+    vt = RulerBench(name="ruler_vt").items("eval", prompt=vspec.prompt, rules=RULES)
+    assert len(full) == 390 and len({(i.meta["length"], i.meta["task"]) for i in full}) == 39
+    assert len(vt) == 90 and {i.meta["task"] for i in vt} == {"vt"}
+    assert {L: sum(i.meta["length"] == str(L) for i in vt) for L in RULER_LENGTHS} == {L: 30 for L in RULER_LENGTHS}
+    assert [i.meta["length"] for i in vt[:3]] == [str(L) for L in RULER_LENGTHS]          # round robin over lengths
+    assert len({i.id for i in vt}) == 90 and all(i.id.split("-")[1] == "vt" for i in vt)
+    full_vt = [i for i in full if i.meta["task"] == "vt"]
+    assert vt[:30] == full_vt                       # the overlap: same ids, texts, gold, meta and order as ruler's vt
+    for i in vt:                                    # ids name the task's own row of the file
+        length, _, j = i.id.split("-")
+        assert i.context == f"ctx {length} vt {j}" and i.gold == json.dumps([f"a{j}"])
+    assert ruler_tasks(RULES.bench("ruler")) is None and ruler_tasks(RULES.bench("ruler_gen")) is None
+    assert ruler_tasks(RULES.bench("ruler_vt")) == {"vt"} and RULES.bench("ruler_vt")["per_cell"] == 30
+    with pytest.raises(ValueError, match="tasks"):
+        ruler_tasks({"tasks": "vt,nope"})
+
+
+def test_ruler_vt_spec() -> None:
+    """ruler_vt@off = ruler@off's protocol exactly (only the bench / n differ); ruler_vt@on = thinking on as
+    zebralogic@on (think sampling, 4096 -> retry 8192) scored after </think>; both modes with ruler's prompt."""
+    evals = load_evals().evals
+    ruler, off, on = evals["ruler@off"], evals["ruler_vt@off"], evals["ruler_vt@on"]
+    assert off.protocol() == ruler.protocol() and off.scorer == on.scorer == "ruler"
+    assert (off.thinking, off.sampling, off.budget_first, off.budget_retry) == (False, "nothink", 128, None)
+    assert (on.thinking, on.mode, on.format, on.sampling, on.budget_first, on.budget_retry, on.score_after_think) == (
+        True, "generate", "chat", "think", 4096, 8192, True)
+    zl = evals["zebralogic@on"]
+    assert (on.sampling, on.budget_first, on.budget_retry) == (zl.sampling, zl.budget_first, zl.budget_retry)
+    assert on.prompt == off.prompt == ruler.prompt and on.split == off.split == "ctx"
+    assert (off.bench, off.n, off.screen_all, on.n, on.screen_all) == ("ruler_vt", 90, True, 90, True)
+    assert on.map_dtype == off.map_dtype == ruler.map_dtype and on.seed == off.seed == ruler.seed
+
+
+def test_ruler_scorer_thinking_on() -> None:
+    """The ruler scorer under thinking on: the text after </think> is scored; an unclosed block, a looped or an
+    out-of-budget row score 0 and are counted (one score row each)."""
+    spec = load_evals().evals["ruler_vt@on"]
+    model = load_model("qwen3-8b")
+    reply = Reply(fmt=chat_format(model.chat, dict(model.chat_options)), thinking=True,
+                  after_think=spec.score_after_think, answer_pattern=None, boxed_fallback=False)
+    item = BenchItem(id="4096-vt-0", doc="d", context="c", question="q", options=(), gold=json.dumps(["XK", "YQ"]),
+                     meta={"task": "vt", "length": "4096"})
+
+    def row(rid: str, text: str, *, closed: bool, finish: str = "stop", looped: bool = False) -> ResultRow:
+        return ResultRow(id=rid, doc="d", arm="a", pass_="first", pred=None, gold=None, correct=None, score=None,
+                         finish=finish, looped=looped, think_closed=closed, think_tokens=0, gen_tokens=0,  # type: ignore[arg-type]
+                         prompt_tokens=0, context_tokens=0, max_new=4096, text=text, gen_ids=None, option_nll=None,
+                         option_mass=None, sampler=None)
+
+    rows = [row("ok", "<think>\nmaybe ZZ\n</think>\n\nAnswer: XK YQ<|im_end|>", closed=True),
+            row("think_only", "<think>\nXK YQ\n</think>\n\nAnswer: XK<|im_end|>", closed=True),
+            row("unclosed", "<think>\nXK YQ", closed=False),
+            row("loop", "<think>\nXK YQ XK YQ", closed=False, finish="length", looped=True),
+            row("oob", "<think>\nXK YQ", closed=False, finish="length")]
+    out = {s.id: s for s in score(rows, {r.id: item for r in rows}, harness=None, reply=reply)}
+    assert len(out) == 5
+    assert out["ok"].score == 1.0 and out["ok"].correct
+    assert out["think_only"].score == 0.5                        # YQ inside the think block does not count
+    assert [out[k].score for k in ("unclosed", "loop", "oob")] == [0.0, 0.0, 0.0]
+    assert [out[k].detail["kind"] for k in ("ok", "unclosed", "loop", "oob")] == ["ok", "ok", "looped", "out_of_budget"]

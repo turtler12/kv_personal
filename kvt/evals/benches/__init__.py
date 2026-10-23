@@ -19,6 +19,7 @@ qmsum                  generation.QmsumBench (all 281 queries)      qmsum (train
 math500                reasoning.Math500Bench                       math500
 ruler                  longctx.RulerBench (pin eval-longctx)        -
 ruler_gen              longctx.RulerBench (pin in its globals)      -
+ruler_vt               longctx.RulerBench (ruler's tasks subset)    -
 mrcr                   longctx.MrcrBench (pin eval-longctx)         -
 =====================  ===========================================  ==========================================
 """
@@ -43,6 +44,7 @@ BENCHES: dict[str, BenchBase] = {b.name: b for b in (
     BcbBench(name="bcb", task="bcb"),
     RulerBench(name="ruler"),
     RulerBench(name="ruler_gen"),
+    RulerBench(name="ruler_vt"),
     MrcrBench(name="mrcr"),
 )}
 

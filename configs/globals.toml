@@ -104,6 +104,11 @@ pin = "eval-ruler-mistral"          # the data pin (MANIFEST: RULER commit, toke
 dir = "ruler/c3f5e3b4f87f"          # <dir>/<window>/test-00000-of-00001.parquet inside the pin
 windows = [4096, 8192, 16384, 32768, 65536, 131072, 262144]
 salt = "ruler-mistral-v1"           # item order within a (window, task) cell
+# RULER variable tracking only (eval ruler_vt, 2026-10-23: does a thinking receiver lift multi-hop?): the published
+# set, ruler's ids / salt / round robin; its first 10 per cell = ruler's vt items
+[benches.ruler_vt]
+per_cell = 30                       # items per (length, task) cell: 1 task x 3 lengths x 30 = 90
+tasks = "vt"                        # comma-separated RULER task names (a Setting holds no string list)
 [benches.mrcr]
 per_cell = 10                       # items per (needles, length bin) cell: 3 x 8 x 10 = 240 (stratified sample)
 [benches.math500]

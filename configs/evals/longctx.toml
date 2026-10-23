@@ -94,3 +94,33 @@ context = "{context}"
 question = "{question}\n\nAnswer in the form: {answer_prefix} ..."
 [ruler_mistral.off]
 budget_first = 128
+
+# RULER variable tracking with the receiver thinking (rulervt, 2026-10-23; bench ruler_vt = ruler's vt task only, 30 per
+# length = 90 items, ruler's ids / order; its first 10 per length are ruler's vt items): multi-hop sits at .20 for every
+# map arm with thinking off (natives 8B .53, 1.7B .65); does letting the receiver think help? Paired on the same items:
+# off = exactly ruler's protocol (nothink, one pass at 128, no retry); on = thinking on like gen.toml [defaults.on] /
+# zebralogic@on (think sampling, 4096 -> retry 8192), scored on the reply after </think> (score_after_think: a block
+# that never closed has no answer; looped / out-of-budget rows score 0 and are counted). Same prompt in both modes: the
+# reply after the think block still answers "in the form: <answer prefix> ..." and the ruler scorer is a substring
+# match of the references, so no prompt change is needed. screen_all: the screen runs all 90.
+[ruler_vt]
+modes = ["off", "on"]
+input = "long"
+output = "short"
+bench = "ruler_vt"
+n = 90
+screen_all = true
+scorer = "ruler"
+label = "RULER variable tracking"
+[ruler_vt.prompt]
+context = "{context}"
+question = "{question}\n\nAnswer in the form: {answer_prefix} ..."
+[ruler_vt.off]
+budget_first = 128
+[ruler_vt.on]
+mode = "generate"
+format = "chat"
+sampling = "think"
+budget_first = 4096
+budget_retry = 8192
+score_after_think = true

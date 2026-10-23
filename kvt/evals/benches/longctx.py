@@ -20,6 +20,11 @@
   table (``pin`` / ``dir`` / ``windows`` / ``salt``; today the Mistral-Medium-3.5-128B set, eval ``ruler_mistral``);
   loader, ids (``<window>-<task>-<row>``), round-robin order and scorer as ``ruler``.
 
+* **RULER task subsets** (``ruler_vt``) = the published RULER set (pin, ids, salt and round-robin rule as ``ruler``)
+  restricted to the tasks its ``globals [benches.<name>]`` table lists (``tasks``), ``per_cell`` from that table: today
+  variable tracking only (``vt``, 30 per length = 90 items, eval ``ruler_vt``: the multi-hop thinking-on test). Its
+  first ``[benches.ruler] per_cell`` items of a cell are exactly ``ruler``'s items of that cell (same salt, same sort).
+
 No bench filters by length (``kvt.evals.lengths``: items beyond a window are counted, never run).
 """
 
@@ -40,7 +45,8 @@ if TYPE_CHECKING:
     from kvt.config.schema import GlobalsConfig
 
 __all__ = ["LONGCTX_PIN", "MRCR_DIR", "RULER_DIR", "MrcrBench", "RulerBench", "build_pin", "build_ruler_pin",
-           "round_robin_cells", "ruler_set", "split_ruler_input"]
+           "round_robin_cells", "ruler_set", "ruler_tasks",
+           "split_ruler_input"]
 
 LONGCTX_PIN = "eval-longctx"
 RULER_DIR = "ruler/24adceac8a0e"
@@ -88,7 +94,9 @@ class RulerBench(BenchBase):
     def _load_eval(self, rules: GlobalsConfig, filter_tok: PreTrainedTokenizerBase | None) -> list[Record]:
         import pyarrow.parquet as pq
 
-        pin, ruler_dir, lengths, salt = ruler_set(self.limits(rules))
+        limits = self.limits(rules)
+        pin, ruler_dir, lengths, salt = ruler_set(limits)
+        tasks = ruler_tasks(limits)
         cells: dict[tuple[object, ...], list[Record]] = {}
         for length in lengths:
             rows = pq.read_table(pin_file(f"{ruler_dir}/{length}/test-00000-of-00001.parquet", pin)).to_pylist()
@@ -96,6 +104,8 @@ class RulerBench(BenchBase):
             for r in rows:
                 task = str(r["task"])
                 j = seen[task] = seen.get(task, -1) + 1
+                if tasks is not None and task not in tasks:
+                    continue
                 rid = f"{length}-{task}-{j}"
                 cells.setdefault((length, task), []).append(Record(
                     id=rid, doc=f"document:{rid}",
@@ -104,7 +114,21 @@ class RulerBench(BenchBase):
                     gold=json.dumps([str(a) for a in r["answer"]]),
                     meta={"task": task, "category": RULER_CATEGORY[task], "length": str(length),
                           "max_new_tokens": str(r["max_new_tokens"])}))
-        return round_robin_cells(cells, salt, int(self.limits(rules)["per_cell"]))
+        if tasks is not None and {t for _, t in cells} != set(tasks):
+            raise ValueError(f"{self.name}: tasks {sorted(tasks)} but the set holds {sorted({t for _, t in cells})}")
+        return round_robin_cells(cells, salt, int(limits["per_cell"]))
+
+
+def ruler_tasks(limits: Mapping[str, object]) -> frozenset[str] | None:
+    """The RULER tasks a bench keeps (its limits table's ``tasks``: comma-separated task names, since a globals
+    setting holds no string list), None = every task (``ruler``, ``ruler_gen``)."""
+    if "tasks" not in limits:
+        return None
+    raw = limits["tasks"]
+    tasks = [t.strip() for t in raw.split(",")] if isinstance(raw, str) else []
+    if not tasks or any(t not in RULER_CATEGORY for t in tasks):
+        raise ValueError(f"RULER 'tasks' must be comma-separated names of {sorted(RULER_CATEGORY)}, got {raw!r}")
+    return frozenset(tasks)
 
 
 def mrcr_bin(n_chars: int) -> int:
