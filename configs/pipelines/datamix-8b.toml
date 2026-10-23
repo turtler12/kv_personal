@@ -4,6 +4,8 @@
 # = a wider relative-depth band (28 = every source layer; moments shared with sup1k); s1_retr = stage 1 on
 # generic-mix-v1-retr alone. Read the UUID / multikey / variable-tracking subtasks pooled; stage-1-only maps lose gist.
 # Job 2: R2 sup1k_s1retr (retrieval family in the stage-1 pool only), R3 sup1k_retr_both (both stages), + MRCR.
+# Job 2 also: sup1k_nu16 / sup1k_nu28 = sup1k with a wider stage-1 band (stage-1-only screens: nu lifts plain needles
+# .17 -> .58 -> .88 at nu 8 / 16 / 28 but not UUIDs).
 # Job 3: the existing sup1k map applied in fp32 (ruler_fp32; the natives do not depend on the map dtype).
 # (R1 sup1k_retr tied sup1k on the first retrieval self-study pin; not rerun on the boundary-fixed pin.)
 gpus = "auto"
@@ -23,7 +25,7 @@ arms = ["native:source", "map:*", "native:receiver"]
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-8b"
-maps = ["sup1k_s1retr", "sup1k_retr_both"]
+maps = ["sup1k_s1retr", "sup1k_retr_both", "sup1k_nu16", "sup1k_nu28"]
 controls = []
 evals = ["ruler", "mrcr"]
 arms = ["map:*"]

@@ -13,6 +13,10 @@ evals = "selection"
 preset = "kvlingo"
 evals = "selection"
 override = { "stage1.nu" = 16 }
+[maps.sup1k_nu28]                 # datamix: every source layer in the band (Qwen3-1.7B has 28); stage 2 = sup1k's
+preset = "kvlingo"
+evals = "selection"
+override = { "stage1.nu" = 28 }
 # Stage 2 on LONG self-study contexts (user 2026-10-23): one knob vs sup1k = the stage-2 prompt set, built with the
 # pair's own tokenizer at stage-2 context length L = 32768 and answer budget A = 1024 (scripts/build_selfstudy.py;
 # every prompt <= L - A); prompt_cap / context_len follow it (coupled: context_len = prompt_cap + cont.length). Same
