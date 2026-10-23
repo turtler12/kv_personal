@@ -24,7 +24,10 @@ done check (which rows it waits for) and the plots (which items a bar averages; 
 from __future__ import annotations
 
 import json
+import multiprocessing
+import os
 from collections.abc import Callable, Mapping, Sequence
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -78,12 +81,36 @@ def item_lengths(spec: EvalSpec, items: Sequence[BenchItem], model: ModelSpec, t
     have: dict[str, list[int]] = json.loads(path.read_text()) if path.exists() else {}
     todo = [it for it in items if it.id not in have]
     if todo:
-        for it in todo:
+        def one(it: BenchItem) -> list[int]:
             n = item_length(spec, build_prompt(spec, it, model, tok, qonly=qonly))
-            have[it.id] = [n.context, n.prompt, n.need]
+            return [n.context, n.prompt, n.need]
+
+        # a first plan builds every prompt of an eval (long contexts: minutes on one core); forked workers share the
+        # loaded tokenizer and items, results come back in item order
+        jobs = min(len(todo) // 16, os.cpu_count() or 1, 32)
+        if jobs > 1:
+            global _TODO
+            _TODO = (one, todo)
+            with ProcessPoolExecutor(jobs, mp_context=multiprocessing.get_context("fork")) as pool:
+                rows = list(pool.map(_one, range(len(todo)), chunksize=4))
+            _TODO = None
+        else:
+            rows = [one(it) for it in todo]
+        for it, row in zip(todo, rows, strict=True):
+            have[it.id] = row
         path.parent.mkdir(parents=True, exist_ok=True)
         write_text_atomic(path, json.dumps(have, sort_keys=True))
     return {it.id: ItemLength(*have[it.id]) for it in items}
+
+
+_TODO: tuple[Callable[[BenchItem], list[int]], Sequence[BenchItem]] | None = None
+
+
+def _one(i: int) -> list[int]:
+    """One item of the forked :func:`item_lengths` pool (reads the fork-inherited ``_TODO``)."""
+    assert _TODO is not None
+    one, todo = _TODO
+    return one(todo[i])
 
 
 def model_window(model: ModelSpec, rules: GlobalsConfig) -> int:

@@ -51,3 +51,24 @@ def test_pair_walk_answers_n_items_in_both_tokenizers() -> None:
     every, k3 = pair_walk(ids, 500, 40, [src, rcv])
     assert len(every) == 7 and k3 == 3                                              # ran out: 7 < 500, reported
     assert pair_walk(ids, 5, 60, [src, rcv]) == (ids[:5], 0)                        # a larger window: nothing skipped
+
+
+def test_item_lengths_in_forked_workers_match_serial(monkeypatch, tmp_path) -> None:
+    """A first plan builds every prompt in forked workers: same rows, in item order, as one by one."""
+    import kvt.evals.benches.sources as sources
+    import kvt.evals.protocol as protocol
+    from kvt import paths
+    from kvt.evals.base import BenchItem
+    from kvt.evals.lengths import item_lengths
+
+    spec = load_evals().evals["quality@off"]
+    model = load_models()["qwen3-8b"]
+    items = [BenchItem(id=f"i{j}", doc=f"d{j}", context="x" * j, question="q", options=("a", "bb"), gold="A")
+             for j in range(80)]
+    monkeypatch.setattr(protocol, "build_prompt",
+                        lambda spec, it, model, tok, qonly=False: Prompt(ids=tuple(range(len(it.context) + 3)),
+                                                                         context_len=len(it.context), options=((1,),)))
+    monkeypatch.setattr(sources, "tokenizer_digest", lambda tok: "t")
+    monkeypatch.setattr(paths, "tokcache_dir", lambda: tmp_path)
+    got = item_lengths(spec, items, model, None, bench_version="v")             # 80 items: 5 forked workers
+    assert got == {f"i{j}": ItemLength(j, j + 3, j + 4) for j in range(80)}
