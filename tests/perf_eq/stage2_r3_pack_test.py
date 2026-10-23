@@ -27,7 +27,8 @@ def _examples():  # noqa: ANN202
     return [with_rows(ex[0], 2), ex[1], with_rows(ex[2], 1, 3), ex[3], ex[4]]
 
 
-def _setup(tmp: Path, speed: Stage2Speed, adapter: str = "lowrank", **loss: object):  # noqa: ANN202
+def _setup(tmp: Path, speed: Stage2Speed, adapter: str = "lowrank", copy: tuple[float, int] = (0.0, 2),
+           **loss: object):  # noqa: ANN202
     src, tgt = _tiny_qwen3(tmp)
     torch.manual_seed(0)
     tm = TrainableMap(toy_map(src, tgt), distill_cfg(adapter=adapter).adapter,
@@ -37,8 +38,11 @@ def _setup(tmp: Path, speed: Stage2Speed, adapter: str = "lowrank", **loss: obje
         for p in tm.parameters():
             p.add_(torch.randn(p.shape, generator=g) * 0.05)
     cfg = loss_cfg(**loss)
+    if copy[0] > 0:  # copy-weighted KL: the loss term and the objective (flags, held-out weights) carry the knob
+        kl = replace(cfg.terms["kl"], copy_weight=copy[0], copy_ngram=copy[1])
+        cfg = replace(cfg, terms={**cfg.terms, "kl": kl})
     obj = PairObjective(src, tgt, TeacherCache(gpu_gb=0, host_gb=1, disk_dir=None), teacher_topk=teacher_topk(cfg),
-                        speed=speed, device="cpu", memo_train=True)
+                        speed=speed, device="cpu", memo_train=True, copy_weight=copy[0], copy_ngram=copy[1])
     return src, tgt, tm, cfg, obj
 
 
@@ -55,7 +59,7 @@ def test_packed_source_slots_equal_each_sequence(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize("case", [("lowrank", {}), ("mlp", {}), ("lowrank", {"teacher_topk": 5}),
-                                  ("lowrank", {"divergence": "reverse"})])
+                                  ("lowrank", {"divergence": "reverse"}), ("lowrank", {"copy": (20.0, 1)})])
 def test_packed_forward_equals_one_example_per_forward(case: tuple[str, dict], tmp_path: Path) -> None:
     adapter, loss = case
     ex = _examples()
@@ -64,6 +68,9 @@ def test_packed_forward_equals_one_example_per_forward(case: tuple[str, dict], t
         _src, _tgt, tm, cfg, obj = _setup(tmp_path, speed, adapter, **loss)
         packs = obj.packs(ex)
         assert len(packs) == (len(ex) if speed is ONE else 1)
+        if obj.copy_weight > 0:  # the copy flags are non-trivial on these examples (some rows, not all)
+            flags = torch.cat([torch.as_tensor(obj.copy_flags(e)) for e in ex])
+            assert 0 < int(flags.sum()) < flags.numel()
         vals = torch.cat([obj.losses([ex[i] for i in p], tm, cfg) for p in packs])
         vals.mean().backward()
         held = obj.heldout_kls(ex, tm)
