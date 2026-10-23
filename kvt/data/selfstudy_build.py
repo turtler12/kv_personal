@@ -1130,7 +1130,8 @@ def config_toml_added(name: str, prov: Mapping[str, Any], *, model: str, context
     i, j = src.index("# Row r of family f gets template"), src.index("# How the contexts were BUILT")
     body = src[i:j].rstrip() + "\n"
     cmd = (f"python -m kvt.data.selfstudy_build build --model {model} --context-len {context_len} --answers-cap "
-           f"{answers_cap} --add-family retrieval --retr-rows {n_add} --retr-salt {salt} --out-pin {name}")
+           f"{answers_cap} --length-rule budget --add-family retrieval --retr-rows {n_add} --retr-salt {salt} "
+           f"--out-pin {name}")
     what = (f"{name}: generic-selfstudy-v1's 1,380 rows verbatim (same ids, contexts, instructions) plus a 6th family "
             f"'retrieval' of {n_add} rows: one FineWeb-long haystack per row with synthetic records inserted (key -> "
             "high-entropy value lookups with look-alike keys, multi-hop reference chains, ordinal near-duplicate "
@@ -1155,7 +1156,7 @@ ADD_FAMILIES = (RETR_FAMILY, "copy", "chain", "tasks")
 def build_added(model: str, context_len: int, answers_cap: int, pin: str, *, add_family: str, n_add: int | None = None,
                 salt: str | None = None, exclude_pins: Sequence[str] | None = None, n_heldout_add: int | None = None,
                 cache_dir: Path | None = None, config_out: Path | None = None,
-                log: Callable[[str], None] = print) -> dict[str, Any]:
+                log: Callable[[str], None] = print, report_gates: bool = False) -> dict[str, Any]:
     """``pin`` = generic-selfstudy-v1's rows verbatim + ``n_add`` generated rows of ``add_family``:
     ``retrieval`` (:func:`_build_added_retrieval`; ``n_add`` = 276 = the base rows per family) or ``copy``
     (:func:`_build_added_copy`; ``n_add`` default :data:`COPY_ROWS`, ``n_heldout_add`` of them held out)."""
@@ -1178,12 +1179,15 @@ def build_added(model: str, context_len: int, answers_cap: int, pin: str, *, add
         return _build_added_chain(model, context_len, answers_cap, pin, n_add=CHAIN_ROWS if n_add is None else n_add,
                                   n_heldout_add=CHAIN_HELDOUT if n_heldout_add is None else n_heldout_add,
                                   salt=salt or CHAIN_SALT, cache_dir=cache_dir, config_out=config_out, log=log)
+    if report_gates and add_family != "tasks":
+        raise ValueError("--report-gates applies to --add-family tasks only")
     if add_family == "tasks":
         if exclude_pins is not None:
             raise ValueError("--add-family tasks: the exclusions are TASKS_EXCLUDE_PROMPT_PINS / TASKS_EXCLUDE_POOL_PINS")
         return _build_added_tasks(model, context_len, answers_cap, pin, n_add=TASKS_ROWS if n_add is None else n_add,
                                   n_heldout_add=TASKS_HELDOUT if n_heldout_add is None else n_heldout_add,
-                                  salt=salt or TASKS_SALT, cache_dir=cache_dir, config_out=config_out, log=log)
+                                  salt=salt or TASKS_SALT, cache_dir=cache_dir, config_out=config_out, log=log,
+                                  gates=not report_gates)
     raise ValueError(f"--add-family: one of {ADD_FAMILIES}, got {add_family!r}")
 
 
@@ -1499,7 +1503,8 @@ def config_toml_copy(name: str, prov: Mapping[str, Any], *, model: str, context_
     i, j = src.index("# Row r of family f gets template"), src.index("# How the contexts were BUILT")
     body = src[i:j].rstrip() + "\n"
     cmd = (f"python -m kvt.data.selfstudy_build build --model {model} --context-len {context_len} --answers-cap "
-           f"{answers_cap} --add-family copy --add-rows {n_add} --add-heldout {n_heldout_add} --add-salt {salt} "
+           f"{answers_cap} --length-rule budget --add-family copy --add-rows {n_add} --add-heldout {n_heldout_add} "
+           f"--add-salt {salt} "
            f"--out-pin {name}")
     what = (f"{name}: generic-selfstudy-v1's 1,380 rows verbatim (same ids, contexts, instructions) plus a 6th family "
             f"'copy' of {n_add} rows ({n_add / n_rows:.0%} of the set) whose WHOLE answer is a verbatim copy from the "
@@ -1658,7 +1663,8 @@ def _build_added_copy(model: str, context_len: int, answers_cap: int, pin: str, 
     st = {f: {"rows": len(ntok[f]), "heldout": sum(r["family"] == f for r in out[:n_held]),
               "prompt_tokens_p10_p50_p90_max": _q(ntok[f])} for f in fams}
     cmd = (f"python -m kvt.data.selfstudy_build build --model {model} --context-len {context_len} --answers-cap "
-           f"{answers_cap} --add-family copy --add-rows {n_add} --add-heldout {n_heldout_add} --add-salt {salt} "
+           f"{answers_cap} --length-rule budget --add-family copy --add-rows {n_add} --add-heldout {n_heldout_add} "
+           f"--add-salt {salt} "
            f"--out-pin {pin}")
     write_json_atomic(base_dir / "MANIFEST.json", {
         "pin": pin, "files": [{"path": "contexts.jsonl", "size": len(payload), "sha256": sha256_bytes(payload)},
@@ -1815,7 +1821,8 @@ def config_toml_chain(name: str, prov: Mapping[str, Any], *, model: str, context
     i, j = src.index("# Row r of family f gets template"), src.index("# How the contexts were BUILT")
     body = src[i:j].rstrip() + "\n"
     cmd = (f"python -m kvt.data.selfstudy_build build --model {model} --context-len {context_len} --answers-cap "
-           f"{answers_cap} --add-family chain --add-rows {n_add} --add-heldout {n_heldout_add} --add-salt {salt} "
+           f"{answers_cap} --length-rule budget --add-family chain --add-rows {n_add} --add-heldout {n_heldout_add} "
+           f"--add-salt {salt} "
            f"--out-pin {name}")
     what = (f"{name}: generic-selfstudy-v1's 1,380 rows verbatim (same ids, contexts, instructions) plus a 6th family "
             f"'chain' of {n_add} rows ({n_add / n_rows:.1%} of the set), the multi-hop ceiling test: name -> name -> "
@@ -1968,7 +1975,8 @@ def _build_added_chain(model: str, context_len: int, answers_cap: int, pin: str,
     st = {f: {"rows": len(ntok[f]), "heldout": sum(r["family"] == f for r in out[:n_held]),
               "prompt_tokens_p10_p50_p90_max": _q(ntok[f])} for f in fams}
     cmd = (f"python -m kvt.data.selfstudy_build build --model {model} --context-len {context_len} --answers-cap "
-           f"{answers_cap} --add-family chain --add-rows {n_add} --add-heldout {n_heldout_add} --add-salt {salt} "
+           f"{answers_cap} --length-rule budget --add-family chain --add-rows {n_add} --add-heldout {n_heldout_add} "
+           f"--add-salt {salt} "
            f"--out-pin {pin}")
     write_json_atomic(base_dir / "MANIFEST.json", {
         "pin": pin, "files": [{"path": "contexts.jsonl", "size": len(payload), "sha256": sha256_bytes(payload)},
@@ -2475,9 +2483,10 @@ def config_toml_tasks(name: str, prov: Mapping[str, Any], *, model: str, context
     src = ((root or paths.configs_dir()) / "prompts" / f"{TEMPLATE_SET}.toml").read_text()
     i, j = src.index("# Row r of family f gets template"), src.index("# How the contexts were BUILT")
     body = src[i:j].rstrip() + "\n"
+    gates = " --report-gates" if "REPORTED" in str(prov["rules"].get("tasks_gates", "")) else ""
     cmd = (f"python -m kvt.data.selfstudy_build build --model {model} --context-len {context_len} --answers-cap "
-           f"{answers_cap} --add-family tasks --add-rows {n_add} --add-heldout {n_heldout_add} --add-salt {salt} "
-           f"--out-pin {name}")
+           f"{answers_cap} --length-rule budget --add-family tasks --add-rows {n_add} --add-heldout {n_heldout_add} "
+           f"--add-salt {salt}{gates} --out-pin {name}")
     what = (f"{name}: generic-selfstudy-v1's 1,380 rows verbatim (same ids, contexts, instructions) plus a 6th family "
             f"'tasks' of {n_add} rows ({n_add / n_rows:.0%} of the set): questions whose answer depends on one "
             "located detail of an ORDINARY document of the stage-1 source families (code repos, MeetingBank meetings, "
@@ -2711,6 +2720,9 @@ def _build_added_tasks(model: str, context_len: int, answers_cap: int, pin: str,
                         "message's content and reasoning + the question) encodes to ZERO "
                         "special / added tokens of the receiver tokenizer (all_special_ids + the added vocabulary: no "
                         "chat markup as text)",
+        "tasks_gates": ("enforced (a failing gate refuses the build)" if gates else
+                        "the statistical gates (position deciles, look-alike-after share, absent share) REPORTED, not "
+                        "enforced (--report-gates): " + ("; ".join(gate_fail) if gate_fail else "none failed")),
         "tasks_salt": salt,
         "tasks_thinking": "off (through the receiver's thinking rule: toggle = off)",
         "tasks_phrasings": json.dumps(TG.PHRASINGS, sort_keys=True),
@@ -2737,8 +2749,8 @@ def _build_added_tasks(model: str, context_len: int, answers_cap: int, pin: str,
     st = {f: {"rows": len(ntok[f]), "heldout": sum(r["family"] == f for r in out[:n_held]),
               "prompt_tokens_p10_p50_p90_max": _q(ntok[f])} for f in fams}
     cmd = (f"python -m kvt.data.selfstudy_build build --model {model} --context-len {context_len} --answers-cap "
-           f"{answers_cap} --add-family tasks --add-rows {n_add} --add-heldout {n_heldout_add} --add-salt {salt} "
-           f"--out-pin {pin}")
+           f"{answers_cap} --length-rule budget --add-family tasks --add-rows {n_add} --add-heldout {n_heldout_add} "
+           f"--add-salt {salt}{'' if gates else ' --report-gates'} --out-pin {pin}")
     write_json_atomic(base_dir / "MANIFEST.json", {
         "pin": pin, "files": [{"path": "contexts.jsonl", "size": len(payload), "sha256": sha256_bytes(payload)},
                               {"path": "tasks_facts.json", "size": len(side_bytes),
@@ -2821,6 +2833,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                    help=f"--add-family: generator salt (retrieval {RETR_SALT}, copy {COPY_SALT}, tasks {TASKS_SALT})")
     b.add_argument("--add-heldout", type=int, default=None,
                    help=f"--add-family copy / tasks: added rows in the held-out block (default {COPY_HELDOUT} / {TASKS_HELDOUT})")
+    b.add_argument("--report-gates", action="store_true",
+                   help="--add-family tasks: report the statistical gates in the provenance instead of refusing the "
+                        "build (each failure is recorded in [provenance.rules] tasks_gates)")
     b.add_argument("--out-pin", required=True)
     b.add_argument("--cache-dir", type=Path, default=None, help="HF hub cache holding the tokenizer files")
     b.add_argument("--config-out", type=Path, default=None, help="write the prompt-set TOML here")
@@ -2846,7 +2861,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             raise SystemExit("--add-family: --length-rule budget, no --pool-pin (each family names its exclusions)")
         out = build_added(a.model, a.context_len, a.answers_cap, a.out_pin, add_family=a.add_family,
                           n_add=a.add_rows, salt=a.add_salt, n_heldout_add=a.add_heldout, cache_dir=a.cache_dir,
-                          config_out=a.config_out)
+                          config_out=a.config_out, report_gates=a.report_gates)
         print(json.dumps(out, indent=1))
         return 0
     if a.pool_pin is None:
