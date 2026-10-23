@@ -1,0 +1,389 @@
+{
+  "all_schedule_equivalence_checks_passed": true,
+  "campaigns": [
+    {
+      "identity": {
+        "chunk_size": 2048,
+        "lengths": [
+          262144,
+          524288,
+          1000000
+        ],
+        "mappers": {
+          "cache_only": {
+            "path": "/home/ubuntu/kvt/mappers/q25-3B-to-q25-72B/mapper-k8-l0.01-s16-std0-268fe75a2b96-ridge_distill.safetensors",
+            "sha256": "6e6dff14853cc0a3681a5d23ad738b3b64f94b70c00fc2fd5d8f6972802b6583"
+          }
+        },
+        "reps": 1,
+        "source": "q25-3B",
+        "source_device": "cuda:7",
+        "target": "q25-72B",
+        "warmups": 0
+      },
+      "source_file": "cache-long.json",
+      "status": "running"
+    },
+    {
+      "identity": {
+        "chunk_size": 2048,
+        "lengths": [
+          32768,
+          65536,
+          126976
+        ],
+        "mappers": {
+          "cache_only": {
+            "path": "/home/ubuntu/kvt/mappers/q25-3B-to-q25-72B/mapper-k8-l0.01-s16-std0-268fe75a2b96-ridge_distill.safetensors",
+            "sha256": "6e6dff14853cc0a3681a5d23ad738b3b64f94b70c00fc2fd5d8f6972802b6583"
+          }
+        },
+        "reps": 3,
+        "source": "q25-3B",
+        "source_device": "cuda:7",
+        "target": "q25-72B",
+        "warmups": 1
+      },
+      "source_file": "cache-short.json",
+      "status": "complete"
+    },
+    {
+      "identity": {
+        "chunk_size": 2048,
+        "lengths": [
+          262144
+        ],
+        "mappers": {
+          "token_embeddings": {
+            "path": "/home/ubuntu/kvt/mappers/q25-3B-to-q25-72B/mapper-k8-l0.01-s16-std0-d327c010c5c3-ridge_distill.safetensors",
+            "sha256": "cb21a362c434593de92a45b83ceb871432e7500c7238878614f8c2dadc1af881"
+          }
+        },
+        "reps": 1,
+        "source": "q25-3B",
+        "source_device": "cuda:7",
+        "target": "q25-72B",
+        "warmups": 0
+      },
+      "source_file": "embedding-262k.json",
+      "status": "complete"
+    },
+    {
+      "identity": {
+        "chunk_size": 8192,
+        "lengths": [
+          262144,
+          524288,
+          1000000
+        ],
+        "mappers": {
+          "token_embeddings": {
+            "path": "/home/ubuntu/kvt/mappers/q25-3B-to-q25-72B/mapper-k8-l0.01-s16-std0-d327c010c5c3-ridge_distill.safetensors",
+            "sha256": "cb21a362c434593de92a45b83ceb871432e7500c7238878614f8c2dadc1af881"
+          }
+        },
+        "reps": 1,
+        "source": "q25-3B",
+        "source_device": "cuda:7",
+        "target": "q25-72B",
+        "warmups": 0
+      },
+      "source_file": "embedding-long-chunk8k.json",
+      "status": "complete"
+    },
+    {
+      "identity": {
+        "chunk_size": 8192,
+        "lengths": [
+          32768,
+          65536,
+          126976
+        ],
+        "mappers": {
+          "token_embeddings": {
+            "path": "/home/ubuntu/kvt/mappers/q25-3B-to-q25-72B/mapper-k8-l0.01-s16-std0-d327c010c5c3-ridge_distill.safetensors",
+            "sha256": "cb21a362c434593de92a45b83ceb871432e7500c7238878614f8c2dadc1af881"
+          }
+        },
+        "reps": 3,
+        "source": "q25-3B",
+        "source_device": "cuda:7",
+        "target": "q25-72B",
+        "warmups": 1
+      },
+      "source_file": "embedding-short-chunk8k.json",
+      "status": "complete"
+    },
+    {
+      "identity": {
+        "chunk_size": 2048,
+        "lengths": [
+          32768,
+          65536,
+          126976
+        ],
+        "mappers": {
+          "token_embeddings": {
+            "path": "/home/ubuntu/kvt/mappers/q25-3B-to-q25-72B/mapper-k8-l0.01-s16-std0-d327c010c5c3-ridge_distill.safetensors",
+            "sha256": "cb21a362c434593de92a45b83ceb871432e7500c7238878614f8c2dadc1af881"
+          }
+        },
+        "reps": 3,
+        "source": "q25-3B",
+        "source_device": "cuda:7",
+        "target": "q25-72B",
+        "warmups": 1
+      },
+      "source_file": "embedding-short.json",
+      "status": "complete"
+    }
+  ],
+  "equivalence_failures": [],
+  "failed_points": [
+    {
+      "chunk_size": 8192,
+      "context_tokens": 1000000,
+      "errors": {
+        "overlap": [
+          {
+            "at": "2026-10-23T23:56:01.578095+00:00",
+            "message": "CUDA out of memory. Tried to allocate 15.26 GiB. GPU 7 has a total capacity of 79.18 GiB of which 7.58 GiB is free. Including non-PyTorch memory, this process has 71.59 GiB memory in use. Of the allocated memory 55.54 GiB is allocated by PyTorch, and 15.32 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)",
+            "traceback": "Traceback (most recent call last):\n  File \"/home/ubuntu/kv_1m/tools/overlap_scaling_campaign.py\", line 373, in main\n    row, observation = run_schedule(\n                       ^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv_1m/tools/overlap_scaling_campaign.py\", line 197, in run_schedule\n    result = pipelined_bridged_prefix_cache(\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv_1m/kvt/arm.py\", line 814, in pipelined_bridged_prefix_cache\n    output = prefill_model(\n             ^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1775, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1786, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/transformers/utils/generic.py\", line 918, in wrapper\n    output = func(self, *args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/transformers/models/qwen2/modeling_qwen2.py\", line 449, in forward\n    outputs: BaseModelOutputWithPast = self.model(\n                                       ^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1775, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1786, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/transformers/utils/generic.py\", line 1072, in wrapper\n    outputs = func(self, *args, **kwargs)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/transformers/models/qwen2/modeling_qwen2.py\", line 384, in forward\n    hidden_states = decoder_layer(\n                    ^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/transformers/modeling_layers.py\", line 94, in __call__\n    return super().__call__(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntorch.OutOfMemoryError: CUDA out of memory. Tried to allocate 15.26 GiB. GPU 7 has a total capacity of 79.18 GiB of which 7.58 GiB is free. Including non-PyTorch memory, this process has 71.59 GiB memory in use. Of the allocated memory 55.54 GiB is allocated by PyTorch, and 15.32 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)\n",
+            "type": "OutOfMemoryError"
+          }
+        ],
+        "serial_chunked": [
+          {
+            "at": "2026-10-23T23:55:50.701575+00:00",
+            "message": "CUDA out of memory. Tried to allocate 15.26 GiB. GPU 7 has a total capacity of 79.18 GiB of which 7.58 GiB is free. Including non-PyTorch memory, this process has 71.59 GiB memory in use. Of the allocated memory 55.54 GiB is allocated by PyTorch, and 15.32 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)",
+            "traceback": "Traceback (most recent call last):\n  File \"/home/ubuntu/kv_1m/tools/overlap_scaling_campaign.py\", line 373, in main\n    row, observation = run_schedule(\n                       ^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv_1m/tools/overlap_scaling_campaign.py\", line 197, in run_schedule\n    result = pipelined_bridged_prefix_cache(\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv_1m/kvt/arm.py\", line 814, in pipelined_bridged_prefix_cache\n    output = prefill_model(\n             ^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1775, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1786, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/transformers/utils/generic.py\", line 918, in wrapper\n    output = func(self, *args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/transformers/models/qwen2/modeling_qwen2.py\", line 449, in forward\n    outputs: BaseModelOutputWithPast = self.model(\n                                       ^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1775, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1786, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/transformers/utils/generic.py\", line 1072, in wrapper\n    outputs = func(self, *args, **kwargs)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/transformers/models/qwen2/modeling_qwen2.py\", line 384, in forward\n    hidden_states = decoder_layer(\n                    ^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/transformers/modeling_layers.py\", line 94, in __call__\n    return super().__call__(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntorch.OutOfMemoryError: CUDA out of memory. Tried to allocate 15.26 GiB. GPU 7 has a total capacity of 79.18 GiB of which 7.58 GiB is free. Including non-PyTorch memory, this process has 71.59 GiB memory in use. Of the allocated memory 55.54 GiB is allocated by PyTorch, and 15.32 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)\n",
+            "type": "OutOfMemoryError"
+          }
+        ]
+      },
+      "source_file": "embedding-long-chunk8k.json",
+      "variant": "token_embeddings"
+    }
+  ],
+  "points": [
+    {
+      "chunk_size": 2048,
+      "context_tokens": 32768,
+      "equivalence": {
+        "argmax_equal": true,
+        "cache": {
+          "exact": true,
+          "max_abs": 0.0,
+          "ok": true
+        },
+        "logits_max_abs": 0.0,
+        "ok": true,
+        "overlap_argmax": 374,
+        "serial_argmax": 374
+      },
+      "overlap_count": 3,
+      "overlap_p50_ms": 3725.8012695237994,
+      "serial_count": 3,
+      "serial_p50_ms": 4961.661855690181,
+      "source_file": "cache-short.json",
+      "speedup": 1.3317033026628227,
+      "variant": "cache_only"
+    },
+    {
+      "chunk_size": 2048,
+      "context_tokens": 65536,
+      "equivalence": {
+        "argmax_equal": true,
+        "cache": {
+          "exact": true,
+          "max_abs": 0.0,
+          "ok": true
+        },
+        "logits_max_abs": 0.0,
+        "ok": true,
+        "overlap_argmax": 576,
+        "serial_argmax": 576
+      },
+      "overlap_count": 3,
+      "overlap_p50_ms": 13458.98639690131,
+      "serial_count": 3,
+      "serial_p50_ms": 16073.882077820599,
+      "source_file": "cache-short.json",
+      "speedup": 1.194286226600342,
+      "variant": "cache_only"
+    },
+    {
+      "chunk_size": 2048,
+      "context_tokens": 126976,
+      "equivalence": {
+        "argmax_equal": true,
+        "cache": {
+          "exact": true,
+          "max_abs": 0.0,
+          "ok": true
+        },
+        "logits_max_abs": 0.0,
+        "ok": true,
+        "overlap_argmax": 279,
+        "serial_argmax": 279
+      },
+      "overlap_count": 3,
+      "overlap_p50_ms": 45582.85678457469,
+      "serial_count": 3,
+      "serial_p50_ms": 52832.18056894839,
+      "source_file": "cache-short.json",
+      "speedup": 1.1590361880703117,
+      "variant": "cache_only"
+    },
+    {
+      "chunk_size": 2048,
+      "context_tokens": 262144,
+      "equivalence": {
+        "argmax_equal": true,
+        "cache": {
+          "exact": true,
+          "max_abs": 0.0,
+          "ok": true
+        },
+        "logits_max_abs": 0.0,
+        "ok": true,
+        "overlap_argmax": 16,
+        "serial_argmax": 16
+      },
+      "overlap_count": 1,
+      "overlap_p50_ms": 185270.01171559095,
+      "serial_count": 1,
+      "serial_p50_ms": 187850.03462806344,
+      "source_file": "cache-long.json",
+      "speedup": 1.0139257448552068,
+      "variant": "cache_only"
+    },
+    {
+      "chunk_size": 8192,
+      "context_tokens": 32768,
+      "equivalence": {
+        "argmax_equal": true,
+        "cache": {
+          "exact": true,
+          "max_abs": 0.0,
+          "ok": true
+        },
+        "logits_max_abs": 0.0,
+        "ok": true,
+        "overlap_argmax": 5480,
+        "serial_argmax": 5480
+      },
+      "overlap_count": 3,
+      "overlap_p50_ms": 4291.922538541257,
+      "serial_count": 3,
+      "serial_p50_ms": 4306.238716468215,
+      "source_file": "embedding-short-chunk8k.json",
+      "speedup": 1.003335609577852,
+      "variant": "token_embeddings"
+    },
+    {
+      "chunk_size": 8192,
+      "context_tokens": 65536,
+      "equivalence": {
+        "argmax_equal": true,
+        "cache": {
+          "exact": true,
+          "max_abs": 0.0,
+          "ok": true
+        },
+        "logits_max_abs": 0.0,
+        "ok": true,
+        "overlap_argmax": 279,
+        "serial_argmax": 279
+      },
+      "overlap_count": 3,
+      "overlap_p50_ms": 14130.795220844448,
+      "serial_count": 3,
+      "serial_p50_ms": 13590.993165038526,
+      "source_file": "embedding-short-chunk8k.json",
+      "speedup": 0.961799598156397,
+      "variant": "token_embeddings"
+    },
+    {
+      "chunk_size": 8192,
+      "context_tokens": 126976,
+      "equivalence": {
+        "argmax_equal": true,
+        "cache": {
+          "exact": true,
+          "max_abs": 0.0,
+          "ok": true
+        },
+        "logits_max_abs": 0.0,
+        "ok": true,
+        "overlap_argmax": 19,
+        "serial_argmax": 19
+      },
+      "overlap_count": 3,
+      "overlap_p50_ms": 45772.7522412315,
+      "serial_count": 3,
+      "serial_p50_ms": 45653.59458979219,
+      "source_file": "embedding-short-chunk8k.json",
+      "speedup": 0.9973967558076621,
+      "variant": "token_embeddings"
+    },
+    {
+      "chunk_size": 8192,
+      "context_tokens": 262144,
+      "equivalence": {
+        "argmax_equal": true,
+        "cache": {
+          "exact": true,
+          "max_abs": 0.0,
+          "ok": true
+        },
+        "logits_max_abs": 0.0,
+        "ok": true,
+        "overlap_argmax": 374,
+        "serial_argmax": 374
+      },
+      "overlap_count": 1,
+      "overlap_p50_ms": 181628.63648682833,
+      "serial_count": 1,
+      "serial_p50_ms": 182243.92050970346,
+      "source_file": "embedding-long-chunk8k.json",
+      "speedup": 1.0033875936899397,
+      "variant": "token_embeddings"
+    },
+    {
+      "chunk_size": 8192,
+      "context_tokens": 524288,
+      "equivalence": {
+        "argmax_equal": true,
+        "cache": {
+          "exact": true,
+          "max_abs": 0.0,
+          "ok": true
+        },
+        "logits_max_abs": 0.0,
+        "ok": true,
+        "overlap_argmax": 11,
+        "serial_argmax": 11
+      },
+      "overlap_count": 1,
+      "overlap_p50_ms": 703033.175451681,
+      "serial_count": 1,
+      "serial_p50_ms": 703648.6522527412,
+      "source_file": "embedding-long-chunk8k.json",
+      "speedup": 1.000875459114237,
+      "variant": "token_embeddings"
+    }
+  ],
+  "quality_reference": {
+    "confidence_interval": [
+      -0.01,
+      0.0167
+    ],
+    "delta": 0.0033,
+    "interpretation": "effectively tied; scheduling equivalence means overlap does not alter adapter outputs",
+    "pooled_cache_only": 0.4767,
+    "pooled_token_embeddings": 0.48,
+    "source": "results/token-embedding-adapter-20261023/summary.json"
+  },
+  "schema": "kvt-overlap-scaling-summary-v1"
+}

@@ -1,0 +1,508 @@
+{
+  "completed_at": "2026-10-23T23:56:09.029291+00:00",
+  "identity": {
+    "chunk_size": 8192,
+    "lengths": [
+      262144,
+      524288,
+      1000000
+    ],
+    "mappers": {
+      "token_embeddings": {
+        "path": "/home/ubuntu/kvt/mappers/q25-3B-to-q25-72B/mapper-k8-l0.01-s16-std0-d327c010c5c3-ridge_distill.safetensors",
+        "sha256": "cb21a362c434593de92a45b83ceb871432e7500c7238878614f8c2dadc1af881"
+      }
+    },
+    "reps": 1,
+    "source": "q25-3B",
+    "source_device": "cuda:7",
+    "target": "q25-72B",
+    "warmups": 0
+  },
+  "metadata": {
+    "created_at": "2026-10-23T23:25:37.397737+00:00",
+    "environment": {
+      "HF_HOME": "/home/ubuntu/hf",
+      "KVT_MAP_ON_SOURCE": "0",
+      "KVT_ROOT": "/home/ubuntu/kvt",
+      "KVT_SHARD": "q25-72B=cuda:0,1,2,3,4,5,6",
+      "KVT_SHARD_FRAC": "0.55",
+      "KVT_YARN": "factor=32"
+    },
+    "git": {
+      "commit": "2b1d97d8005988859bec1c50ef45b5e2e8695630",
+      "dirty": true
+    },
+    "gpus": [
+      {
+        "index": 0,
+        "name": "NVIDIA H100 80GB HBM3",
+        "total_bytes": 85017624576
+      },
+      {
+        "index": 1,
+        "name": "NVIDIA H100 80GB HBM3",
+        "total_bytes": 85017624576
+      },
+      {
+        "index": 2,
+        "name": "NVIDIA H100 80GB HBM3",
+        "total_bytes": 85017624576
+      },
+      {
+        "index": 3,
+        "name": "NVIDIA H100 80GB HBM3",
+        "total_bytes": 85017624576
+      },
+      {
+        "index": 4,
+        "name": "NVIDIA H100 80GB HBM3",
+        "total_bytes": 85017624576
+      },
+      {
+        "index": 5,
+        "name": "NVIDIA H100 80GB HBM3",
+        "total_bytes": 85017624576
+      },
+      {
+        "index": 6,
+        "name": "NVIDIA H100 80GB HBM3",
+        "total_bytes": 85017624576
+      },
+      {
+        "index": 7,
+        "name": "NVIDIA H100 80GB HBM3",
+        "total_bytes": 85017624576
+      }
+    ],
+    "target_mapping_device": "cuda:0"
+  },
+  "schema": "overlap-scaling/v1",
+  "status": "complete",
+  "variants": {
+    "token_embeddings": {
+      "has_embedding_residual": true,
+      "lengths": {
+        "1000000": {
+          "overlap": [
+            {
+              "error": {
+                "at": "2026-10-23T23:56:01.578095+00:00",
+                "message": "CUDA out of memory. Tried to allocate 15.26 GiB. GPU 7 has a total capacity of 79.18 GiB of which 7.58 GiB is free. Including non-PyTorch memory, this process has 71.59 GiB memory in use. Of the allocated memory 55.54 GiB is allocated by PyTorch, and 15.32 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)",
+                "traceback": "Traceback (most recent call last):\n  File \"/home/ubuntu/kv_1m/tools/overlap_scaling_campaign.py\", line 373, in main\n    row, observation = run_schedule(\n                       ^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv_1m/tools/overlap_scaling_campaign.py\", line 197, in run_schedule\n    result = pipelined_bridged_prefix_cache(\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv_1m/kvt/arm.py\", line 814, in pipelined_bridged_prefix_cache\n    output = prefill_model(\n             ^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1775, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1786, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/transformers/utils/generic.py\", line 918, in wrapper\n    output = func(self, *args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/transformers/models/qwen2/modeling_qwen2.py\", line 449, in forward\n    outputs: BaseModelOutputWithPast = self.model(\n                                       ^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1775, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1786, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/transformers/utils/generic.py\", line 1072, in wrapper\n    outputs = func(self, *args, **kwargs)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/transformers/models/qwen2/modeling_qwen2.py\", line 384, in forward\n    hidden_states = decoder_layer(\n                    ^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/transformers/modeling_layers.py\", line 94, in __call__\n    return super().__call__(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntorch.OutOfMemoryError: CUDA out of memory. Tried to allocate 15.26 GiB. GPU 7 has a total capacity of 79.18 GiB of which 7.58 GiB is free. Including non-PyTorch memory, this process has 71.59 GiB memory in use. Of the allocated memory 55.54 GiB is allocated by PyTorch, and 15.32 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)\n",
+                "type": "OutOfMemoryError"
+              },
+              "gpu_peaks": [
+                {
+                  "allocated_bytes": 21619679744,
+                  "index": 0,
+                  "reserved_bytes": 21623734272
+                },
+                {
+                  "allocated_bytes": 22854406144,
+                  "index": 1,
+                  "reserved_bytes": 22856859648
+                },
+                {
+                  "allocated_bytes": 22854406144,
+                  "index": 2,
+                  "reserved_bytes": 22856859648
+                },
+                {
+                  "allocated_bytes": 22854406144,
+                  "index": 3,
+                  "reserved_bytes": 22856859648
+                },
+                {
+                  "allocated_bytes": 22854406144,
+                  "index": 4,
+                  "reserved_bytes": 22856859648
+                },
+                {
+                  "allocated_bytes": 22854406144,
+                  "index": 5,
+                  "reserved_bytes": 22856859648
+                },
+                {
+                  "allocated_bytes": 11336438272,
+                  "index": 6,
+                  "reserved_bytes": 11339300864
+                },
+                {
+                  "allocated_bytes": 74996033536,
+                  "index": 7,
+                  "reserved_bytes": 76088868864
+                }
+              ],
+              "ok": false,
+              "repetition": 0
+            }
+          ],
+          "overlap_speedup": null,
+          "overlap_summary": {
+            "count": 0,
+            "max_ms": null,
+            "mean_ms": null,
+            "min_ms": null,
+            "p50_ms": null
+          },
+          "serial_chunked": [
+            {
+              "error": {
+                "at": "2026-10-23T23:55:50.701575+00:00",
+                "message": "CUDA out of memory. Tried to allocate 15.26 GiB. GPU 7 has a total capacity of 79.18 GiB of which 7.58 GiB is free. Including non-PyTorch memory, this process has 71.59 GiB memory in use. Of the allocated memory 55.54 GiB is allocated by PyTorch, and 15.32 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)",
+                "traceback": "Traceback (most recent call last):\n  File \"/home/ubuntu/kv_1m/tools/overlap_scaling_campaign.py\", line 373, in main\n    row, observation = run_schedule(\n                       ^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv_1m/tools/overlap_scaling_campaign.py\", line 197, in run_schedule\n    result = pipelined_bridged_prefix_cache(\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv_1m/kvt/arm.py\", line 814, in pipelined_bridged_prefix_cache\n    output = prefill_model(\n             ^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1775, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1786, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/transformers/utils/generic.py\", line 918, in wrapper\n    output = func(self, *args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/transformers/models/qwen2/modeling_qwen2.py\", line 449, in forward\n    outputs: BaseModelOutputWithPast = self.model(\n                                       ^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1775, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1786, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/transformers/utils/generic.py\", line 1072, in wrapper\n    outputs = func(self, *args, **kwargs)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/transformers/models/qwen2/modeling_qwen2.py\", line 384, in forward\n    hidden_states = decoder_layer(\n                    ^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/transformers/modeling_layers.py\", line 94, in __call__\n    return super().__call__(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntorch.OutOfMemoryError: CUDA out of memory. Tried to allocate 15.26 GiB. GPU 7 has a total capacity of 79.18 GiB of which 7.58 GiB is free. Including non-PyTorch memory, this process has 71.59 GiB memory in use. Of the allocated memory 55.54 GiB is allocated by PyTorch, and 15.32 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)\n",
+                "type": "OutOfMemoryError"
+              },
+              "gpu_peaks": [
+                {
+                  "allocated_bytes": 21619679744,
+                  "index": 0,
+                  "reserved_bytes": 21623734272
+                },
+                {
+                  "allocated_bytes": 22854406144,
+                  "index": 1,
+                  "reserved_bytes": 22856859648
+                },
+                {
+                  "allocated_bytes": 22854406144,
+                  "index": 2,
+                  "reserved_bytes": 22856859648
+                },
+                {
+                  "allocated_bytes": 22854406144,
+                  "index": 3,
+                  "reserved_bytes": 22856859648
+                },
+                {
+                  "allocated_bytes": 22854406144,
+                  "index": 4,
+                  "reserved_bytes": 22856859648
+                },
+                {
+                  "allocated_bytes": 22854406144,
+                  "index": 5,
+                  "reserved_bytes": 22856859648
+                },
+                {
+                  "allocated_bytes": 11336438272,
+                  "index": 6,
+                  "reserved_bytes": 11339300864
+                },
+                {
+                  "allocated_bytes": 74996033536,
+                  "index": 7,
+                  "reserved_bytes": 76088868864
+                }
+              ],
+              "ok": false,
+              "repetition": 0
+            }
+          ],
+          "serial_summary": {
+            "count": 0,
+            "max_ms": null,
+            "mean_ms": null,
+            "min_ms": null,
+            "p50_ms": null
+          }
+        },
+        "262144": {
+          "equivalence": {
+            "argmax_equal": true,
+            "cache": {
+              "exact": true,
+              "max_abs": 0.0,
+              "ok": true
+            },
+            "logits_max_abs": 0.0,
+            "ok": true,
+            "overlap_argmax": 374,
+            "serial_argmax": 374
+          },
+          "overlap": [
+            {
+              "boundary_ms": 193.66007763892412,
+              "cache_ready_ms": 181434.9764091894,
+              "gpu_peaks": [
+                {
+                  "allocated_bytes": 43028450304,
+                  "index": 0,
+                  "reserved_bytes": 46464499712
+                },
+                {
+                  "allocated_bytes": 50772720640,
+                  "index": 1,
+                  "reserved_bytes": 51212451840
+                },
+                {
+                  "allocated_bytes": 50772720640,
+                  "index": 2,
+                  "reserved_bytes": 51212451840
+                },
+                {
+                  "allocated_bytes": 50772720640,
+                  "index": 3,
+                  "reserved_bytes": 51212451840
+                },
+                {
+                  "allocated_bytes": 50772720640,
+                  "index": 4,
+                  "reserved_bytes": 51212451840
+                },
+                {
+                  "allocated_bytes": 50772720640,
+                  "index": 5,
+                  "reserved_bytes": 51212451840
+                },
+                {
+                  "allocated_bytes": 22074883584,
+                  "index": 6,
+                  "reserved_bytes": 22250782720
+                },
+                {
+                  "allocated_bytes": 29959824896,
+                  "index": 7,
+                  "reserved_bytes": 32478593024
+                }
+              ],
+              "ok": true,
+              "pipeline_timings_ms": {
+                "final_assembly": 73.72185468673706,
+                "mapping_work": 175961.31253051758,
+                "pipeline_total": 181432.4446739629,
+                "source_prefill_work": 174442.83203125
+              },
+              "recorded_at": "2026-10-23T23:32:19.842300+00:00",
+              "repetition": 0,
+              "total_ms": 181628.63648682833,
+              "used_pipeline": true
+            }
+          ],
+          "overlap_speedup": 1.0033875936899397,
+          "overlap_summary": {
+            "count": 1,
+            "max_ms": 181628.63648682833,
+            "mean_ms": 181628.63648682833,
+            "min_ms": 181628.63648682833,
+            "p50_ms": 181628.63648682833
+          },
+          "serial_chunked": [
+            {
+              "boundary_ms": 482.20372293144464,
+              "cache_ready_ms": 181761.716786772,
+              "gpu_peaks": [
+                {
+                  "allocated_bytes": 42994895872,
+                  "index": 0,
+                  "reserved_bytes": 46430945280
+                },
+                {
+                  "allocated_bytes": 50772720640,
+                  "index": 1,
+                  "reserved_bytes": 51212451840
+                },
+                {
+                  "allocated_bytes": 50772720640,
+                  "index": 2,
+                  "reserved_bytes": 51212451840
+                },
+                {
+                  "allocated_bytes": 50772720640,
+                  "index": 3,
+                  "reserved_bytes": 51212451840
+                },
+                {
+                  "allocated_bytes": 50772720640,
+                  "index": 4,
+                  "reserved_bytes": 51212451840
+                },
+                {
+                  "allocated_bytes": 50772720640,
+                  "index": 5,
+                  "reserved_bytes": 51212451840
+                },
+                {
+                  "allocated_bytes": 22041329152,
+                  "index": 6,
+                  "reserved_bytes": 22217228288
+                },
+                {
+                  "allocated_bytes": 29231986688,
+                  "index": 7,
+                  "reserved_bytes": 32478593024
+                }
+              ],
+              "ok": true,
+              "pipeline_timings_ms": {
+                "final_assembly": 76.28835338354111,
+                "mapping_work": 8444.57763671875,
+                "pipeline_total": 181755.68219926208,
+                "source_prefill_work": 173228.5283203125
+              },
+              "recorded_at": "2026-10-23T23:29:18.031297+00:00",
+              "repetition": 0,
+              "total_ms": 182243.92050970346,
+              "used_pipeline": false
+            }
+          ],
+          "serial_summary": {
+            "count": 1,
+            "max_ms": 182243.92050970346,
+            "mean_ms": 182243.92050970346,
+            "min_ms": 182243.92050970346,
+            "p50_ms": 182243.92050970346
+          }
+        },
+        "524288": {
+          "equivalence": {
+            "argmax_equal": true,
+            "cache": {
+              "exact": true,
+              "max_abs": 0.0,
+              "ok": true
+            },
+            "logits_max_abs": 0.0,
+            "ok": true,
+            "overlap_argmax": 11,
+            "serial_argmax": 11
+          },
+          "overlap": [
+            {
+              "boundary_ms": 318.6649112030864,
+              "cache_ready_ms": 702714.5105404779,
+              "gpu_peaks": [
+                {
+                  "allocated_bytes": 64570395648,
+                  "index": 0,
+                  "reserved_bytes": 68006445056
+                },
+                {
+                  "allocated_bytes": 78690008064,
+                  "index": 1,
+                  "reserved_bytes": 79129739264
+                },
+                {
+                  "allocated_bytes": 78690008064,
+                  "index": 2,
+                  "reserved_bytes": 79129739264
+                },
+                {
+                  "allocated_bytes": 78690008064,
+                  "index": 3,
+                  "reserved_bytes": 79129739264
+                },
+                {
+                  "allocated_bytes": 78690008064,
+                  "index": 4,
+                  "reserved_bytes": 79129739264
+                },
+                {
+                  "allocated_bytes": 78690008064,
+                  "index": 5,
+                  "reserved_bytes": 79129739264
+                },
+                {
+                  "allocated_bytes": 32812301824,
+                  "index": 6,
+                  "reserved_bytes": 32988200960
+                },
+                {
+                  "allocated_bytes": 52510497280,
+                  "index": 7,
+                  "reserved_bytes": 59938701312
+                }
+              ],
+              "ok": true,
+              "pipeline_timings_ms": {
+                "final_assembly": 95.67574647068977,
+                "mapping_work": 691868.8984375,
+                "pipeline_total": 702710.5798041448,
+                "source_prefill_work": 688781.7314453125
+              },
+              "recorded_at": "2026-10-23T23:55:47.009198+00:00",
+              "repetition": 0,
+              "total_ms": 703033.175451681,
+              "used_pipeline": true
+            }
+          ],
+          "overlap_speedup": 1.000875459114237,
+          "overlap_summary": {
+            "count": 1,
+            "max_ms": 703033.175451681,
+            "mean_ms": 703033.175451681,
+            "min_ms": 703033.175451681,
+            "p50_ms": 703033.175451681
+          },
+          "serial_chunked": [
+            {
+              "boundary_ms": 318.61839070916176,
+              "cache_ready_ms": 703330.033862032,
+              "gpu_peaks": [
+                {
+                  "allocated_bytes": 64536841216,
+                  "index": 0,
+                  "reserved_bytes": 67972890624
+                },
+                {
+                  "allocated_bytes": 78690008064,
+                  "index": 1,
+                  "reserved_bytes": 79129739264
+                },
+                {
+                  "allocated_bytes": 78690008064,
+                  "index": 2,
+                  "reserved_bytes": 79129739264
+                },
+                {
+                  "allocated_bytes": 78690008064,
+                  "index": 3,
+                  "reserved_bytes": 79129739264
+                },
+                {
+                  "allocated_bytes": 78690008064,
+                  "index": 4,
+                  "reserved_bytes": 79129739264
+                },
+                {
+                  "allocated_bytes": 78690008064,
+                  "index": 5,
+                  "reserved_bytes": 79129739264
+                },
+                {
+                  "allocated_bytes": 32812301824,
+                  "index": 6,
+                  "reserved_bytes": 32988200960
+                },
+                {
+                  "allocated_bytes": 51816225280,
+                  "index": 7,
+                  "reserved_bytes": 59938701312
+                }
+              ],
+              "ok": true,
+              "pipeline_timings_ms": {
+                "final_assembly": 93.2610555589199,
+                "mapping_work": 16934.112014770508,
+                "pipeline_total": 703326.7066245899,
+                "source_prefill_work": 686284.400390625
+              },
+              "recorded_at": "2026-10-23T23:44:03.743672+00:00",
+              "repetition": 0,
+              "total_ms": 703648.6522527412,
+              "used_pipeline": false
+            }
+          ],
+          "serial_summary": {
+            "count": 1,
+            "max_ms": 703648.6522527412,
+            "mean_ms": 703648.6522527412,
+            "min_ms": 703648.6522527412,
+            "p50_ms": 703648.6522527412
+          }
+        }
+      }
+    }
+  }
+}

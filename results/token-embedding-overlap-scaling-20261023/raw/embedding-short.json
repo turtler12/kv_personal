@@ -1,0 +1,1214 @@
+{
+  "completed_at": "2026-10-23T23:06:14.648514+00:00",
+  "identity": {
+    "chunk_size": 2048,
+    "lengths": [
+      32768,
+      65536,
+      126976
+    ],
+    "mappers": {
+      "token_embeddings": {
+        "path": "/home/ubuntu/kvt/mappers/q25-3B-to-q25-72B/mapper-k8-l0.01-s16-std0-d327c010c5c3-ridge_distill.safetensors",
+        "sha256": "cb21a362c434593de92a45b83ceb871432e7500c7238878614f8c2dadc1af881"
+      }
+    },
+    "reps": 3,
+    "source": "q25-3B",
+    "source_device": "cuda:7",
+    "target": "q25-72B",
+    "warmups": 1
+  },
+  "metadata": {
+    "created_at": "2026-10-23T22:56:04.774981+00:00",
+    "environment": {
+      "HF_HOME": "/home/ubuntu/hf",
+      "KVT_MAP_ON_SOURCE": "0",
+      "KVT_ROOT": "/home/ubuntu/kvt",
+      "KVT_SHARD": "q25-72B=cuda:0,1,2,3,4,5,6",
+      "KVT_SHARD_FRAC": "0.55",
+      "KVT_YARN": "factor=32"
+    },
+    "git": {
+      "commit": "2b1d97d8005988859bec1c50ef45b5e2e8695630",
+      "dirty": true
+    },
+    "gpus": [
+      {
+        "index": 0,
+        "name": "NVIDIA H100 80GB HBM3",
+        "total_bytes": 85017624576
+      },
+      {
+        "index": 1,
+        "name": "NVIDIA H100 80GB HBM3",
+        "total_bytes": 85017624576
+      },
+      {
+        "index": 2,
+        "name": "NVIDIA H100 80GB HBM3",
+        "total_bytes": 85017624576
+      },
+      {
+        "index": 3,
+        "name": "NVIDIA H100 80GB HBM3",
+        "total_bytes": 85017624576
+      },
+      {
+        "index": 4,
+        "name": "NVIDIA H100 80GB HBM3",
+        "total_bytes": 85017624576
+      },
+      {
+        "index": 5,
+        "name": "NVIDIA H100 80GB HBM3",
+        "total_bytes": 85017624576
+      },
+      {
+        "index": 6,
+        "name": "NVIDIA H100 80GB HBM3",
+        "total_bytes": 85017624576
+      },
+      {
+        "index": 7,
+        "name": "NVIDIA H100 80GB HBM3",
+        "total_bytes": 85017624576
+      }
+    ],
+    "target_mapping_device": "cuda:0"
+  },
+  "schema": "overlap-scaling/v1",
+  "status": "complete",
+  "variants": {
+    "token_embeddings": {
+      "has_embedding_residual": true,
+      "lengths": {
+        "126976": {
+          "equivalence": {
+            "argmax_equal": true,
+            "cache": {
+              "exact": true,
+              "max_abs": 0.0,
+              "ok": true
+            },
+            "logits_max_abs": 0.0,
+            "ok": true,
+            "overlap_argmax": 19,
+            "serial_argmax": 19
+          },
+          "overlap": [
+            {
+              "boundary_ms": 301.0069504380226,
+              "cache_ready_ms": 68151.99087560177,
+              "gpu_peaks": [
+                {
+                  "allocated_bytes": 32492325376,
+                  "index": 0,
+                  "reserved_bytes": 33361494016
+                },
+                {
+                  "allocated_bytes": 36377836032,
+                  "index": 1,
+                  "reserved_bytes": 36507222016
+                },
+                {
+                  "allocated_bytes": 36377836032,
+                  "index": 2,
+                  "reserved_bytes": 36507222016
+                },
+                {
+                  "allocated_bytes": 36377836032,
+                  "index": 3,
+                  "reserved_bytes": 36507222016
+                },
+                {
+                  "allocated_bytes": 36377836032,
+                  "index": 4,
+                  "reserved_bytes": 36507222016
+                },
+                {
+                  "allocated_bytes": 36377836032,
+                  "index": 5,
+                  "reserved_bytes": 36507222016
+                },
+                {
+                  "allocated_bytes": 16538369024,
+                  "index": 6,
+                  "reserved_bytes": 16586375168
+                },
+                {
+                  "allocated_bytes": 13554690048,
+                  "index": 7,
+                  "reserved_bytes": 13816037376
+                }
+              ],
+              "ok": true,
+              "pipeline_timings_ms": {
+                "final_assembly": 180.1475868523121,
+                "mapping_work": 67224.11560058594,
+                "pipeline_total": 68147.81434182078,
+                "source_prefill_work": 45221.32971191406
+              },
+              "recorded_at": "2026-10-23T23:03:56.480836+00:00",
+              "repetition": 0,
+              "total_ms": 68452.99782603979,
+              "used_pipeline": true
+            },
+            {
+              "boundary_ms": 225.0137059018016,
+              "cache_ready_ms": 70583.36111623794,
+              "gpu_peaks": [
+                {
+                  "allocated_bytes": 32525879808,
+                  "index": 0,
+                  "reserved_bytes": 33395048448
+                },
+                {
+                  "allocated_bytes": 36377836032,
+                  "index": 1,
+                  "reserved_bytes": 36507222016
+                },
+                {
+                  "allocated_bytes": 36377836032,
+                  "index": 2,
+                  "reserved_bytes": 36507222016
+                },
+                {
+                  "allocated_bytes": 36377836032,
+                  "index": 3,
+                  "reserved_bytes": 36507222016
+                },
+                {
+                  "allocated_bytes": 36377836032,
+                  "index": 4,
+                  "reserved_bytes": 36507222016
+                },
+                {
+                  "allocated_bytes": 36377836032,
+                  "index": 5,
+                  "reserved_bytes": 36507222016
+                },
+                {
+                  "allocated_bytes": 16538369024,
+                  "index": 6,
+                  "reserved_bytes": 16586375168
+                },
+                {
+                  "allocated_bytes": 13554690048,
+                  "index": 7,
+                  "reserved_bytes": 13816037376
+                }
+              ],
+              "ok": true,
+              "pipeline_timings_ms": {
+                "final_assembly": 210.39999940991402,
+                "mapping_work": 69599.38302612305,
+                "pipeline_total": 70579.58231400698,
+                "source_prefill_work": 45140.774658203125
+              },
+              "recorded_at": "2026-10-23T23:05:07.520301+00:00",
+              "repetition": 1,
+              "total_ms": 70808.37482213974,
+              "used_pipeline": true
+            },
+            {
+              "boundary_ms": 136.18755154311657,
+              "cache_ready_ms": 66536.02543938905,
+              "gpu_peaks": [
+                {
+                  "allocated_bytes": 32559434240,
+                  "index": 0,
+                  "reserved_bytes": 33428602880
+                },
+                {
+                  "allocated_bytes": 36377836032,
+                  "index": 1,
+                  "reserved_bytes": 36507222016
+                },
+                {
+                  "allocated_bytes": 36377836032,
+                  "index": 2,
+                  "reserved_bytes": 36507222016
+                },
+                {
+                  "allocated_bytes": 36377836032,
+                  "index": 3,
+                  "reserved_bytes": 36507222016
+                },
+                {
+                  "allocated_bytes": 36377836032,
+                  "index": 4,
+                  "reserved_bytes": 36507222016
+                },
+                {
+                  "allocated_bytes": 36377836032,
+                  "index": 5,
+                  "reserved_bytes": 36507222016
+                },
+                {
+                  "allocated_bytes": 16538369024,
+                  "index": 6,
+                  "reserved_bytes": 16586375168
+                },
+                {
+                  "allocated_bytes": 13554690048,
+                  "index": 7,
+                  "reserved_bytes": 13816037376
+                }
+              ],
+              "ok": true,
+              "pipeline_timings_ms": {
+                "final_assembly": 159.86268788576126,
+                "mapping_work": 65632.3525390625,
+                "pipeline_total": 66533.18962361664,
+                "source_prefill_work": 45199.12664794922
+              },
+              "recorded_at": "2026-10-23T23:06:14.381022+00:00",
+              "repetition": 2,
+              "total_ms": 66672.21299093217,
+              "used_pipeline": true
+            }
+          ],
+          "overlap_speedup": 0.8652367526798788,
+          "overlap_summary": {
+            "count": 3,
+            "max_ms": 70808.37482213974,
+            "mean_ms": 68644.52854637057,
+            "min_ms": 66672.21299093217,
+            "p50_ms": 68452.99782603979
+          },
+          "serial_chunked": [
+            {
+              "boundary_ms": 133.36394634097815,
+              "cache_ready_ms": 59063.21244314313,
+              "gpu_peaks": [
+                {
+                  "allocated_bytes": 32391662080,
+                  "index": 0,
+                  "reserved_bytes": 33260830720
+                },
+                {
+                  "allocated_bytes": 36377836032,
+                  "index": 1,
+                  "reserved_bytes": 36507222016
+                },
+                {
+                  "allocated_bytes": 36377836032,
+                  "index": 2,
+                  "reserved_bytes": 36507222016
+                },
+                {
+                  "allocated_bytes": 36377836032,
+                  "index": 3,
+                  "reserved_bytes": 36507222016
+                },
+                {
+                  "allocated_bytes": 36377836032,
+                  "index": 4,
+                  "reserved_bytes": 36507222016
+                },
+                {
+                  "allocated_bytes": 36377836032,
+                  "index": 5,
+                  "reserved_bytes": 36507222016
+                },
+                {
+                  "allocated_bytes": 16538369024,
+                  "index": 6,
+                  "reserved_bytes": 16586375168
+                },
+                {
+                  "allocated_bytes": 13381122048,
+                  "index": 7,
+                  "reserved_bytes": 13656653824
+                }
+              ],
+              "ok": true,
+              "pipeline_timings_ms": {
+                "final_assembly": 55.44579163193703,
+                "mapping_work": 15047.53286743164,
+                "pipeline_total": 59061.21306680143,
+                "source_prefill_work": 43949.76824951172
+              },
+              "recorded_at": "2026-10-23T23:00:49.171397+00:00",
+              "repetition": 0,
+              "total_ms": 59196.57638948411,
+              "used_pipeline": false
+            },
+            {
+              "boundary_ms": 133.19768942892551,
+              "cache_ready_ms": 59094.85186077654,
+              "gpu_peaks": [
+                {
+                  "allocated_bytes": 32425216512,
+                  "index": 0,
+                  "reserved_bytes": 33294385152
+                },
+                {
+                  "allocated_bytes": 36377836032,
+                  "index": 1,
+                  "reserved_bytes": 36507222016
+                },
+                {
+                  "allocated_bytes": 36377836032,
+                  "index": 2,
+                  "reserved_bytes": 36507222016
+                },
+                {
+                  "allocated_bytes": 36377836032,
+                  "index": 3,
+                  "reserved_bytes": 36507222016
+                },
+                {
+                  "allocated_bytes": 36377836032,
+                  "index": 4,
+                  "reserved_bytes": 36507222016
+                },
+                {
+                  "allocated_bytes": 36377836032,
+                  "index": 5,
+                  "reserved_bytes": 36507222016
+                },
+                {
+                  "allocated_bytes": 16538369024,
+                  "index": 6,
+                  "reserved_bytes": 16586375168
+                },
+                {
+                  "allocated_bytes": 13381122048,
+                  "index": 7,
+                  "reserved_bytes": 13656653824
+                }
+              ],
+              "ok": true,
+              "pipeline_timings_ms": {
+                "final_assembly": 53.621534928679466,
+                "mapping_work": 15069.888961791992,
+                "pipeline_total": 59092.07148756832,
+                "source_prefill_work": 43959.43688964844
+              },
+              "recorded_at": "2026-10-23T23:01:48.503522+00:00",
+              "repetition": 1,
+              "total_ms": 59228.04955020547,
+              "used_pipeline": false
+            },
+            {
+              "boundary_ms": 135.22140216082335,
+              "cache_ready_ms": 59141.4410462603,
+              "gpu_peaks": [
+                {
+                  "allocated_bytes": 32458770944,
+                  "index": 0,
+                  "reserved_bytes": 33327939584
+                },
+                {
+                  "allocated_bytes": 36377836032,
+                  "index": 1,
+                  "reserved_bytes": 36507222016
+                },
+                {
+                  "allocated_bytes": 36377836032,
+                  "index": 2,
+                  "reserved_bytes": 36507222016
+                },
+                {
+                  "allocated_bytes": 36377836032,
+                  "index": 3,
+                  "reserved_bytes": 36507222016
+                },
+                {
+                  "allocated_bytes": 36377836032,
+                  "index": 4,
+                  "reserved_bytes": 36507222016
+                },
+                {
+                  "allocated_bytes": 36377836032,
+                  "index": 5,
+                  "reserved_bytes": 36507222016
+                },
+                {
+                  "allocated_bytes": 16538369024,
+                  "index": 6,
+                  "reserved_bytes": 16586375168
+                },
+                {
+                  "allocated_bytes": 13381122048,
+                  "index": 7,
+                  "reserved_bytes": 13656653824
+                }
+              ],
+              "ok": true,
+              "pipeline_timings_ms": {
+                "final_assembly": 54.85417577624321,
+                "mapping_work": 15112.592697143555,
+                "pipeline_total": 59138.759701512754,
+                "source_prefill_work": 43961.73498535156
+              },
+              "recorded_at": "2026-10-23T23:02:47.882370+00:00",
+              "repetition": 2,
+              "total_ms": 59276.66244842112,
+              "used_pipeline": false
+            }
+          ],
+          "serial_summary": {
+            "count": 3,
+            "max_ms": 59276.66244842112,
+            "mean_ms": 59233.7627960369,
+            "min_ms": 59196.57638948411,
+            "p50_ms": 59228.04955020547
+          }
+        },
+        "32768": {
+          "equivalence": {
+            "argmax_equal": true,
+            "cache": {
+              "exact": true,
+              "max_abs": 0.0,
+              "ok": true
+            },
+            "logits_max_abs": 0.0,
+            "ok": true,
+            "overlap_argmax": 5480,
+            "serial_argmax": 5480
+          },
+          "overlap": [
+            {
+              "boundary_ms": 120.05830183625221,
+              "cache_ready_ms": 8095.4150054603815,
+              "gpu_peaks": [
+                {
+                  "allocated_bytes": 24372186112,
+                  "index": 0,
+                  "reserved_bytes": 25241321472
+                },
+                {
+                  "allocated_bytes": 26345094144,
+                  "index": 1,
+                  "reserved_bytes": 26474446848
+                },
+                {
+                  "allocated_bytes": 26345094144,
+                  "index": 2,
+                  "reserved_bytes": 26474446848
+                },
+                {
+                  "allocated_bytes": 26345094144,
+                  "index": 3,
+                  "reserved_bytes": 26474446848
+                },
+                {
+                  "allocated_bytes": 26345094144,
+                  "index": 4,
+                  "reserved_bytes": 26474446848
+                },
+                {
+                  "allocated_bytes": 26345094144,
+                  "index": 5,
+                  "reserved_bytes": 26474446848
+                },
+                {
+                  "allocated_bytes": 12679642624,
+                  "index": 6,
+                  "reserved_bytes": 12727615488
+                },
+                {
+                  "allocated_bytes": 8345136128,
+                  "index": 7,
+                  "reserved_bytes": 8472494080
+                }
+              ],
+              "ok": true,
+              "pipeline_timings_ms": {
+                "final_assembly": 66.75116923451424,
+                "mapping_work": 7810.912536621094,
+                "pipeline_total": 8093.7983058393,
+                "source_prefill_work": 3545.3741149902344
+              },
+              "recorded_at": "2026-10-23T22:57:29.403472+00:00",
+              "repetition": 0,
+              "total_ms": 8215.473307296634,
+              "used_pipeline": true
+            },
+            {
+              "boundary_ms": 191.93068705499172,
+              "cache_ready_ms": 6971.242289058864,
+              "gpu_peaks": [
+                {
+                  "allocated_bytes": 24405740544,
+                  "index": 0,
+                  "reserved_bytes": 25274875904
+                },
+                {
+                  "allocated_bytes": 26345094144,
+                  "index": 1,
+                  "reserved_bytes": 26474446848
+                },
+                {
+                  "allocated_bytes": 26345094144,
+                  "index": 2,
+                  "reserved_bytes": 26474446848
+                },
+                {
+                  "allocated_bytes": 26345094144,
+                  "index": 3,
+                  "reserved_bytes": 26474446848
+                },
+                {
+                  "allocated_bytes": 26345094144,
+                  "index": 4,
+                  "reserved_bytes": 26474446848
+                },
+                {
+                  "allocated_bytes": 26345094144,
+                  "index": 5,
+                  "reserved_bytes": 26474446848
+                },
+                {
+                  "allocated_bytes": 12679642624,
+                  "index": 6,
+                  "reserved_bytes": 12727615488
+                },
+                {
+                  "allocated_bytes": 8345136128,
+                  "index": 7,
+                  "reserved_bytes": 8472494080
+                }
+              ],
+              "ok": true,
+              "pipeline_timings_ms": {
+                "final_assembly": 40.037631034851074,
+                "mapping_work": 6710.067123413086,
+                "pipeline_total": 6969.876396469772,
+                "source_prefill_work": 3609.4153442382812
+              },
+              "recorded_at": "2026-10-23T22:57:36.653819+00:00",
+              "repetition": 1,
+              "total_ms": 7163.172976113856,
+              "used_pipeline": true
+            },
+            {
+              "boundary_ms": 192.06489901989698,
+              "cache_ready_ms": 7198.456765152514,
+              "gpu_peaks": [
+                {
+                  "allocated_bytes": 24439294976,
+                  "index": 0,
+                  "reserved_bytes": 25308430336
+                },
+                {
+                  "allocated_bytes": 26345094144,
+                  "index": 1,
+                  "reserved_bytes": 26474446848
+                },
+                {
+                  "allocated_bytes": 26345094144,
+                  "index": 2,
+                  "reserved_bytes": 26474446848
+                },
+                {
+                  "allocated_bytes": 26345094144,
+                  "index": 3,
+                  "reserved_bytes": 26474446848
+                },
+                {
+                  "allocated_bytes": 26345094144,
+                  "index": 4,
+                  "reserved_bytes": 26474446848
+                },
+                {
+                  "allocated_bytes": 26345094144,
+                  "index": 5,
+                  "reserved_bytes": 26474446848
+                },
+                {
+                  "allocated_bytes": 12679642624,
+                  "index": 6,
+                  "reserved_bytes": 12727615488
+                },
+                {
+                  "allocated_bytes": 8345136128,
+                  "index": 7,
+                  "reserved_bytes": 8472494080
+                }
+              ],
+              "ok": true,
+              "pipeline_timings_ms": {
+                "final_assembly": 77.05331556499004,
+                "mapping_work": 6899.412902832031,
+                "pipeline_total": 7197.040875442326,
+                "source_prefill_work": 3626.9378662109375
+              },
+              "recorded_at": "2026-10-23T22:57:44.175705+00:00",
+              "repetition": 2,
+              "total_ms": 7390.521664172411,
+              "used_pipeline": true
+            }
+          ],
+          "overlap_speedup": 0.9963526157824782,
+          "overlap_summary": {
+            "count": 3,
+            "max_ms": 8215.473307296634,
+            "mean_ms": 7589.7226491943,
+            "min_ms": 7163.172976113856,
+            "p50_ms": 7390.521664172411
+          },
+          "serial_chunked": [
+            {
+              "boundary_ms": 123.13850596547127,
+              "cache_ready_ms": 7240.427086129785,
+              "gpu_peaks": [
+                {
+                  "allocated_bytes": 24237968384,
+                  "index": 0,
+                  "reserved_bytes": 25107103744
+                },
+                {
+                  "allocated_bytes": 26345094144,
+                  "index": 1,
+                  "reserved_bytes": 26474446848
+                },
+                {
+                  "allocated_bytes": 26345094144,
+                  "index": 2,
+                  "reserved_bytes": 26474446848
+                },
+                {
+                  "allocated_bytes": 26345094144,
+                  "index": 3,
+                  "reserved_bytes": 26474446848
+                },
+                {
+                  "allocated_bytes": 26345094144,
+                  "index": 4,
+                  "reserved_bytes": 26474446848
+                },
+                {
+                  "allocated_bytes": 26345094144,
+                  "index": 5,
+                  "reserved_bytes": 26474446848
+                },
+                {
+                  "allocated_bytes": 12646088192,
+                  "index": 6,
+                  "reserved_bytes": 12694061056
+                },
+                {
+                  "allocated_bytes": 8138012672,
+                  "index": 7,
+                  "reserved_bytes": 8252293120
+                }
+              ],
+              "ok": true,
+              "pipeline_timings_ms": {
+                "final_assembly": 38.17312075197697,
+                "mapping_work": 3925.6448364257812,
+                "pipeline_total": 7239.627888426185,
+                "source_prefill_work": 3273.1871948242188
+              },
+              "recorded_at": "2026-10-23T22:56:58.265931+00:00",
+              "repetition": 0,
+              "total_ms": 7363.565592095256,
+              "used_pipeline": false
+            },
+            {
+              "boundary_ms": 120.88906671851873,
+              "cache_ready_ms": 7234.503655694425,
+              "gpu_peaks": [
+                {
+                  "allocated_bytes": 24271522816,
+                  "index": 0,
+                  "reserved_bytes": 25140658176
+                },
+                {
+                  "allocated_bytes": 26345094144,
+                  "index": 1,
+                  "reserved_bytes": 26474446848
+                },
+                {
+                  "allocated_bytes": 26345094144,
+                  "index": 2,
+                  "reserved_bytes": 26474446848
+                },
+                {
+                  "allocated_bytes": 26345094144,
+                  "index": 3,
+                  "reserved_bytes": 26474446848
+                },
+                {
+                  "allocated_bytes": 26345094144,
+                  "index": 4,
+                  "reserved_bytes": 26474446848
+                },
+                {
+                  "allocated_bytes": 26345094144,
+                  "index": 5,
+                  "reserved_bytes": 26474446848
+                },
+                {
+                  "allocated_bytes": 12646088192,
+                  "index": 6,
+                  "reserved_bytes": 12694061056
+                },
+                {
+                  "allocated_bytes": 8138012672,
+                  "index": 7,
+                  "reserved_bytes": 8252293120
+                }
+              ],
+              "ok": true,
+              "pipeline_timings_ms": {
+                "final_assembly": 38.69916696846485,
+                "mapping_work": 3918.856170654297,
+                "pipeline_total": 7233.817034401,
+                "source_prefill_work": 3273.659454345703
+              },
+              "recorded_at": "2026-10-23T22:57:05.702392+00:00",
+              "repetition": 1,
+              "total_ms": 7355.392722412944,
+              "used_pipeline": false
+            },
+            {
+              "boundary_ms": 121.7396492138505,
+              "cache_ready_ms": 7252.121515572071,
+              "gpu_peaks": [
+                {
+                  "allocated_bytes": 24305077248,
+                  "index": 0,
+                  "reserved_bytes": 25174212608
+                },
+                {
+                  "allocated_bytes": 26345094144,
+                  "index": 1,
+                  "reserved_bytes": 26474446848
+                },
+                {
+                  "allocated_bytes": 26345094144,
+                  "index": 2,
+                  "reserved_bytes": 26474446848
+                },
+                {
+                  "allocated_bytes": 26345094144,
+                  "index": 3,
+                  "reserved_bytes": 26474446848
+                },
+                {
+                  "allocated_bytes": 26345094144,
+                  "index": 4,
+                  "reserved_bytes": 26474446848
+                },
+                {
+                  "allocated_bytes": 26345094144,
+                  "index": 5,
+                  "reserved_bytes": 26474446848
+                },
+                {
+                  "allocated_bytes": 12646088192,
+                  "index": 6,
+                  "reserved_bytes": 12694061056
+                },
+                {
+                  "allocated_bytes": 8138012672,
+                  "index": 7,
+                  "reserved_bytes": 8252293120
+                }
+              ],
+              "ok": true,
+              "pipeline_timings_ms": {
+                "final_assembly": 37.70879904925823,
+                "mapping_work": 3939.014617919922,
+                "pipeline_total": 7251.435734331608,
+                "source_prefill_work": 3271.943161010742
+              },
+              "recorded_at": "2026-10-23T22:57:13.158559+00:00",
+              "repetition": 2,
+              "total_ms": 7373.861164785922,
+              "used_pipeline": false
+            }
+          ],
+          "serial_summary": {
+            "count": 3,
+            "max_ms": 7373.861164785922,
+            "mean_ms": 7364.273159764707,
+            "min_ms": 7355.392722412944,
+            "p50_ms": 7363.565592095256
+          }
+        },
+        "65536": {
+          "equivalence": {
+            "argmax_equal": true,
+            "cache": {
+              "exact": true,
+              "max_abs": 0.0,
+              "ok": true
+            },
+            "logits_max_abs": 0.0,
+            "ok": true,
+            "overlap_argmax": 279,
+            "serial_argmax": 279
+          },
+          "overlap": [
+            {
+              "boundary_ms": 152.71081496030092,
+              "cache_ready_ms": 25234.455352649093,
+              "gpu_peaks": [
+                {
+                  "allocated_bytes": 27257867264,
+                  "index": 0,
+                  "reserved_bytes": 28127002624
+                },
+                {
+                  "allocated_bytes": 29834755072,
+                  "index": 1,
+                  "reserved_bytes": 29964107776
+                },
+                {
+                  "allocated_bytes": 29834755072,
+                  "index": 2,
+                  "reserved_bytes": 29964107776
+                },
+                {
+                  "allocated_bytes": 29834755072,
+                  "index": 3,
+                  "reserved_bytes": 29964107776
+                },
+                {
+                  "allocated_bytes": 29834755072,
+                  "index": 4,
+                  "reserved_bytes": 29964107776
+                },
+                {
+                  "allocated_bytes": 29834755072,
+                  "index": 5,
+                  "reserved_bytes": 29964107776
+                },
+                {
+                  "allocated_bytes": 14021819904,
+                  "index": 6,
+                  "reserved_bytes": 14069792768
+                },
+                {
+                  "allocated_bytes": 10157337600,
+                  "index": 7,
+                  "reserved_bytes": 10351542272
+                }
+              ],
+              "ok": true,
+              "pipeline_timings_ms": {
+                "final_assembly": 128.01238358020782,
+                "mapping_work": 24702.01937866211,
+                "pipeline_total": 25232.96024557203,
+                "source_prefill_work": 12620.395538330078
+              },
+              "recorded_at": "2026-10-23T22:59:10.119558+00:00",
+              "repetition": 0,
+              "total_ms": 25387.166167609394,
+              "used_pipeline": true
+            },
+            {
+              "boundary_ms": 128.22076864540577,
+              "cache_ready_ms": 19570.436926558614,
+              "gpu_peaks": [
+                {
+                  "allocated_bytes": 27291421696,
+                  "index": 0,
+                  "reserved_bytes": 28160557056
+                },
+                {
+                  "allocated_bytes": 29834755072,
+                  "index": 1,
+                  "reserved_bytes": 29964107776
+                },
+                {
+                  "allocated_bytes": 29834755072,
+                  "index": 2,
+                  "reserved_bytes": 29964107776
+                },
+                {
+                  "allocated_bytes": 29834755072,
+                  "index": 3,
+                  "reserved_bytes": 29964107776
+                },
+                {
+                  "allocated_bytes": 29834755072,
+                  "index": 4,
+                  "reserved_bytes": 29964107776
+                },
+                {
+                  "allocated_bytes": 29834755072,
+                  "index": 5,
+                  "reserved_bytes": 29964107776
+                },
+                {
+                  "allocated_bytes": 14021819904,
+                  "index": 6,
+                  "reserved_bytes": 14069792768
+                },
+                {
+                  "allocated_bytes": 10157337600,
+                  "index": 7,
+                  "reserved_bytes": 10351542272
+                }
+              ],
+              "ok": true,
+              "pipeline_timings_ms": {
+                "final_assembly": 70.57590299844742,
+                "mapping_work": 19112.040161132812,
+                "pipeline_total": 19568.93872190267,
+                "source_prefill_work": 12688.001953125
+              },
+              "recorded_at": "2026-10-23T22:59:29.914585+00:00",
+              "repetition": 1,
+              "total_ms": 19698.65769520402,
+              "used_pipeline": true
+            },
+            {
+              "boundary_ms": 128.81640996783972,
+              "cache_ready_ms": 19641.85413904488,
+              "gpu_peaks": [
+                {
+                  "allocated_bytes": 27324976128,
+                  "index": 0,
+                  "reserved_bytes": 28194111488
+                },
+                {
+                  "allocated_bytes": 29834755072,
+                  "index": 1,
+                  "reserved_bytes": 29964107776
+                },
+                {
+                  "allocated_bytes": 29834755072,
+                  "index": 2,
+                  "reserved_bytes": 29964107776
+                },
+                {
+                  "allocated_bytes": 29834755072,
+                  "index": 3,
+                  "reserved_bytes": 29964107776
+                },
+                {
+                  "allocated_bytes": 29834755072,
+                  "index": 4,
+                  "reserved_bytes": 29964107776
+                },
+                {
+                  "allocated_bytes": 29834755072,
+                  "index": 5,
+                  "reserved_bytes": 29964107776
+                },
+                {
+                  "allocated_bytes": 14021819904,
+                  "index": 6,
+                  "reserved_bytes": 14069792768
+                },
+                {
+                  "allocated_bytes": 10157337600,
+                  "index": 7,
+                  "reserved_bytes": 10351542272
+                }
+              ],
+              "ok": true,
+              "pipeline_timings_ms": {
+                "final_assembly": 45.95532697439194,
+                "mapping_work": 19206.255264282227,
+                "pipeline_total": 19639.87024873495,
+                "source_prefill_work": 12659.156127929688
+              },
+              "recorded_at": "2026-10-23T22:59:49.781986+00:00",
+              "repetition": 2,
+              "total_ms": 19770.67054901272,
+              "used_pipeline": true
+            }
+          ],
+          "overlap_speedup": 1.0112105831022982,
+          "overlap_summary": {
+            "count": 3,
+            "max_ms": 25387.166167609394,
+            "mean_ms": 21618.83147060871,
+            "min_ms": 19698.65769520402,
+            "p50_ms": 19770.67054901272
+          },
+          "serial_chunked": [
+            {
+              "boundary_ms": 122.92756699025631,
+              "cache_ready_ms": 19913.066709414124,
+              "gpu_peaks": [
+                {
+                  "allocated_bytes": 27157203968,
+                  "index": 0,
+                  "reserved_bytes": 28026339328
+                },
+                {
+                  "allocated_bytes": 29834755072,
+                  "index": 1,
+                  "reserved_bytes": 29964107776
+                },
+                {
+                  "allocated_bytes": 29834755072,
+                  "index": 2,
+                  "reserved_bytes": 29964107776
+                },
+                {
+                  "allocated_bytes": 29834755072,
+                  "index": 3,
+                  "reserved_bytes": 29964107776
+                },
+                {
+                  "allocated_bytes": 29834755072,
+                  "index": 4,
+                  "reserved_bytes": 29964107776
+                },
+                {
+                  "allocated_bytes": 29834755072,
+                  "index": 5,
+                  "reserved_bytes": 29964107776
+                },
+                {
+                  "allocated_bytes": 14021819904,
+                  "index": 6,
+                  "reserved_bytes": 14069792768
+                },
+                {
+                  "allocated_bytes": 9983785984,
+                  "index": 7,
+                  "reserved_bytes": 10194255872
+                }
+              ],
+              "ok": true,
+              "pipeline_timings_ms": {
+                "final_assembly": 44.371457278728485,
+                "mapping_work": 7821.051605224609,
+                "pipeline_total": 19911.720440723002,
+                "source_prefill_work": 12041.597778320312
+              },
+              "recorded_at": "2026-10-23T22:58:04.502613+00:00",
+              "repetition": 0,
+              "total_ms": 20035.99427640438,
+              "used_pipeline": false
+            },
+            {
+              "boundary_ms": 125.54135732352734,
+              "cache_ready_ms": 19825.659301131964,
+              "gpu_peaks": [
+                {
+                  "allocated_bytes": 27190758400,
+                  "index": 0,
+                  "reserved_bytes": 28059893760
+                },
+                {
+                  "allocated_bytes": 29834755072,
+                  "index": 1,
+                  "reserved_bytes": 29964107776
+                },
+                {
+                  "allocated_bytes": 29834755072,
+                  "index": 2,
+                  "reserved_bytes": 29964107776
+                },
+                {
+                  "allocated_bytes": 29834755072,
+                  "index": 3,
+                  "reserved_bytes": 29964107776
+                },
+                {
+                  "allocated_bytes": 29834755072,
+                  "index": 4,
+                  "reserved_bytes": 29964107776
+                },
+                {
+                  "allocated_bytes": 29834755072,
+                  "index": 5,
+                  "reserved_bytes": 29964107776
+                },
+                {
+                  "allocated_bytes": 14021819904,
+                  "index": 6,
+                  "reserved_bytes": 14069792768
+                },
+                {
+                  "allocated_bytes": 9983785984,
+                  "index": 7,
+                  "reserved_bytes": 10194255872
+                }
+              ],
+              "ok": true,
+              "pipeline_timings_ms": {
+                "final_assembly": 46.55622315406799,
+                "mapping_work": 7744.078872680664,
+                "pipeline_total": 19824.459749273956,
+                "source_prefill_work": 12028.88558959961
+              },
+              "recorded_at": "2026-10-23T22:58:24.541248+00:00",
+              "repetition": 1,
+              "total_ms": 19951.20065845549,
+              "used_pipeline": false
+            },
+            {
+              "boundary_ms": 124.69648104161024,
+              "cache_ready_ms": 19867.614813148975,
+              "gpu_peaks": [
+                {
+                  "allocated_bytes": 27224312832,
+                  "index": 0,
+                  "reserved_bytes": 28093448192
+                },
+                {
+                  "allocated_bytes": 29834755072,
+                  "index": 1,
+                  "reserved_bytes": 29964107776
+                },
+                {
+                  "allocated_bytes": 29834755072,
+                  "index": 2,
+                  "reserved_bytes": 29964107776
+                },
+                {
+                  "allocated_bytes": 29834755072,
+                  "index": 3,
+                  "reserved_bytes": 29964107776
+                },
+                {
+                  "allocated_bytes": 29834755072,
+                  "index": 4,
+                  "reserved_bytes": 29964107776
+                },
+                {
+                  "allocated_bytes": 29834755072,
+                  "index": 5,
+                  "reserved_bytes": 29964107776
+                },
+                {
+                  "allocated_bytes": 14021819904,
+                  "index": 6,
+                  "reserved_bytes": 14069792768
+                },
+                {
+                  "allocated_bytes": 9983785984,
+                  "index": 7,
+                  "reserved_bytes": 10194255872
+                }
+              ],
+              "ok": true,
+              "pipeline_timings_ms": {
+                "final_assembly": 44.26057717204094,
+                "mapping_work": 7778.990310668945,
+                "pipeline_total": 19866.540831513703,
+                "source_prefill_work": 12038.593841552734
+              },
+              "recorded_at": "2026-10-23T22:58:44.622283+00:00",
+              "repetition": 2,
+              "total_ms": 19992.311294190586,
+              "used_pipeline": false
+            }
+          ],
+          "serial_summary": {
+            "count": 3,
+            "max_ms": 20035.99427640438,
+            "mean_ms": 19993.16874301682,
+            "min_ms": 19951.20065845549,
+            "p50_ms": 19992.311294190586
+          }
+        }
+      }
+    }
+  }
+}
