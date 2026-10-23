@@ -7,6 +7,7 @@ tokenizer + chat format, context length L, answer budget A)::
     python -m kvt.data.selfstudy_build pin-units <export_dir>                   # once: the units pin (see below)
     python -m kvt.data.selfstudy_build build ... --select long [--min-context-tokens M]   # whole long documents
     python -m kvt.data.selfstudy_build pin-units --long <export_dir>            # once: the long units pin
+    python -m kvt.data.selfstudy_build build ... --add-family retrieval|copy    # v1's rows + a generated family
 
 It is the old ``kvt.generic_data.selfstudy_rows_for`` / ``build_selfstudy`` (the builder of ``generic-selfstudy-v1``)
 with ONE thing changed, the length rule:
@@ -962,13 +963,39 @@ def config_toml_added(name: str, prov: Mapping[str, Any], *, model: str, context
     return head + body + fam + "\n" + _prov_lines(prov)
 
 
-def build_added(model: str, context_len: int, answers_cap: int, pin: str, *, add_family: str, n_add: int,
-                salt: str = RETR_SALT, exclude_pins: Sequence[str] = RETR_EXCLUDE_PINS,
+ADD_FAMILIES = (RETR_FAMILY, "copy")
+
+
+def build_added(model: str, context_len: int, answers_cap: int, pin: str, *, add_family: str, n_add: int | None = None,
+                salt: str | None = None, exclude_pins: Sequence[str] | None = None, n_heldout_add: int | None = None,
                 cache_dir: Path | None = None, config_out: Path | None = None,
                 log: Callable[[str], None] = print) -> dict[str, Any]:
-    """``pin`` = generic-selfstudy-v1's rows verbatim + ``n_add`` rows of ``add_family`` (only ``retrieval``),
-    interleaved as row i = FAMILIES6[i % 6] (v1 row j -> 6 * (j // 5) + j % 5; held-out = the first 120 = 20 per
-    family). Writes ``data/<pin>/{contexts.jsonl, retrieval_facts.json, MANIFEST.json}`` (+ the TOML)."""
+    """``pin`` = generic-selfstudy-v1's rows verbatim + ``n_add`` generated rows of ``add_family``:
+    ``retrieval`` (:func:`_build_added_retrieval`; ``n_add`` = 276 = the base rows per family) or ``copy``
+    (:func:`_build_added_copy`; ``n_add`` default :data:`COPY_ROWS`, ``n_heldout_add`` of them held out)."""
+    if add_family == RETR_FAMILY:
+        if n_heldout_add is not None:
+            raise ValueError("--add-heldout applies to --add-family copy only (retrieval: 20 per family)")
+        return _build_added_retrieval(model, context_len, answers_cap, pin, add_family=add_family,
+                                      n_add=276 if n_add is None else n_add, salt=salt or RETR_SALT,
+                                      exclude_pins=RETR_EXCLUDE_PINS if exclude_pins is None else exclude_pins,
+                                      cache_dir=cache_dir, config_out=config_out, log=log)
+    if add_family == COPY_FAMILY:
+        if exclude_pins is not None:
+            raise ValueError("--add-family copy: the exclusions are COPY_EXCLUDE_PROMPT_PINS / COPY_EXCLUDE_POOL_PINS")
+        return _build_added_copy(model, context_len, answers_cap, pin, n_add=COPY_ROWS if n_add is None else n_add,
+                                 n_heldout_add=COPY_HELDOUT if n_heldout_add is None else n_heldout_add,
+                                 salt=salt or COPY_SALT, cache_dir=cache_dir, config_out=config_out, log=log)
+    raise ValueError(f"--add-family: one of {ADD_FAMILIES}, got {add_family!r}")
+
+
+def _build_added_retrieval(model: str, context_len: int, answers_cap: int, pin: str, *, add_family: str, n_add: int,
+                           salt: str = RETR_SALT, exclude_pins: Sequence[str] = RETR_EXCLUDE_PINS,
+                           cache_dir: Path | None = None, config_out: Path | None = None,
+                           log: Callable[[str], None] = print) -> dict[str, Any]:
+    """``pin`` = generic-selfstudy-v1's rows verbatim + ``n_add`` rows of the ``retrieval`` family, interleaved as
+    row i = FAMILIES6[i % 6] (v1 row j -> 6 * (j // 5) + j % 5; held-out = the first 120 = 20 per family). Writes
+    ``data/<pin>/{contexts.jsonl, retrieval_facts.json, MANIFEST.json}`` (+ the TOML)."""
     from kvt.config.load import load_prompts
     from kvt.data import retrieval_gen as RG
     from kvt.data.prompts import assemble
@@ -1087,6 +1114,369 @@ def build_added(model: str, context_len: int, answers_cap: int, pin: str, *, add
             "seconds": round(time.time() - t0)}
 
 
+# ------------------------------------------------------------------------------------------------- copy family
+COPY_FAMILY = "copy"
+COPY_SALT = "generic-copy-v1"
+COPY_ROWS, COPY_HELDOUT = 590, 45     # 590 / (1,380 + 590) = 30%; held out 45 / 145 = 31%, train 545 / 1,825 = 30%
+COPY_MIN_HAY = 200                    # haystack tokens at least (a target too small for the blocks is raised)
+COPY_LOG2_LO = 10.0                   # targets: 2 ** U(10, log2(L - A)) whole-prompt tokens (1,024 - 8,192 at L = 9,216)
+COPY_SIDES = ("stream",)              # the stream side of the long units (as the stage-1 pool's retrieval haystacks)
+COPY_EXCLUDE_PROMPT_PINS = (TEMPLATE_SET, "generic-selfstudy-L32k-qwen3-v1", "generic-selfstudy-retr-qwen3-v1")
+COPY_EXCLUDE_POOL_PINS = ("generic-mix-v1", "generic-mix-v1-mistral-128b", "generic-mix-v1-glm5.3",
+                          "generic-mix-v1-gemma4", "generic-mix-v1-retr")
+
+
+def interleave(base: Sequence[Any], add: Sequence[Any]) -> list[Any]:
+    """``base`` and ``add`` merged in their own orders, position i of the ``b + c`` rows taking the next ``add`` row
+    iff ``floor((i + 1) c / (b + c)) > floor(i c / (b + c))`` (evenly spread, exactly ``c`` added rows)."""
+    b, c = len(base), len(add)
+    out, ib, ia = [], 0, 0
+    for i in range(b + c):
+        if (i + 1) * c // (b + c) > i * c // (b + c):
+            out.append(add[ia])
+            ia += 1
+        else:
+            out.append(base[ib])
+            ib += 1
+    assert ib == b and ia == c
+    return out
+
+
+def copy_rows(cands: Sequence[Mapping[str, Any]], n: int, fit: BudgetFit, salt: str,
+              log: Callable[[str], None] = print) -> tuple[list[Built], list[dict[str, Any]]]:
+    """``n`` rows of the copy family (:mod:`kvt.data.copy_gen`) and their sidecar records, in k order.
+
+    Row k: ``rng = Random(sha256(salt \\0 row \\0 k))``; target whole prompt ``round(2 ** U(10, log2(L - A)))`` (first
+    draw); subtype ``SUBTYPES[k % 5]``; table / log / chain / freq: size (second draw) and the task from
+    ``Random(sha256(salt \\0 block \\0 k))`` sized by :func:`kvt.data.copy_gen.plan`, block positions from ``rng``;
+    span: the paragraph drawn by ``Random(sha256(salt \\0 span \\0 k))`` from the cut haystack. Haystacks: ``cands``
+    (already filtered, in salted order); rows in decreasing target order (ties: k) take the first unused doc whose
+    natural length covers the need + 64 (span rows: whose cut also holds an eligible paragraph); the doc head is cut
+    by the head_tokens rule so the whole prompt (blocks inserted, question) is <= the target."""
+    import random
+
+    from kvt.data import copy_gen as CG
+
+    F = COPY_FAMILY
+
+    def over(q: str) -> int:
+        return fit.prompt_tokens(F, "", q)
+
+    plans: list[dict[str, Any]] = []
+    for k in range(n):
+        rng = random.Random(int(_hs(salt, "row", str(k)), 16))
+        target = min(fit.budget, CG.log_uniform(rng, 2 ** COPY_LOG2_LO, fit.budget))
+        st = CG.SUBTYPES[k % len(CG.SUBTYPES)]
+        pl: dict[str, Any] = {"k": k, "subtype": st, "target": target, "raised": False, "size": 0}
+        if st == "span":
+            q_est = CG.PHRASINGS["span"]["question"][0].format(start=" ".join(["placeholder"] * CG.SPAN_WORDS))
+            pl.update(need=target - over(q_est), q_est=q_est, seed=int(_hs(salt, "span", str(k)), 16))
+        else:
+            task, t2, raised, need, size = CG.plan(st, rng, int(_hs(salt, "block", str(k)), 16), target, fit.count,
+                                                   over, COPY_MIN_HAY)
+            if t2 > fit.budget:
+                raise RuntimeError(f"copy row {k}: question + blocks + {COPY_MIN_HAY} haystack tokens exceed L - A")
+            pl.update(task=task, target=t2, raised=raised, need=need, size=size,
+                      fracs=[rng.random() for _ in task.blocks])
+        plans.append(pl)
+
+    def realise(pl: Mapping[str, Any], text: str) -> tuple[str, Any, list[int]] | None:
+        if pl["subtype"] == "span":
+            q = pl["q_est"]
+            for _ in range(6):
+                cut = head_cut(fit.tok, text, pl["need"],
+                               lambda c, q=q: fit.prompt_tokens(F, c, q) <= pl["target"]).rstrip()
+                t = CG.span_task(random.Random(pl["seed"]), cut, fit.count)
+                if t is None:
+                    return None
+                if fit.prompt_tokens(F, cut, t.question) <= pl["target"]:
+                    return cut, t, []
+                q = t.question
+            return None
+        t = pl["task"]
+
+        def ins(c: str) -> str:
+            return CG.insert_blocks(c.rstrip(), t.blocks, pl["fracs"], t.sep)[0].rstrip()
+
+        cut = head_cut(fit.tok, text, pl["need"], lambda c: fit.prompt_tokens(F, ins(c), t.question) <= pl["target"])
+        ctx, offs = CG.insert_blocks(cut.rstrip(), t.blocks, pl["fracs"], t.sep)
+        return ctx.rstrip(), t, offs
+
+    known: dict[str, tuple[int, bool]] = {}
+    used: set[str] = set()
+    got_of: dict[int, tuple[Mapping[str, Any], tuple[str, Any, list[int]]]] = {}
+    skipped: Counter[str] = Counter()
+    for pl in sorted(plans, key=lambda p: (-p["target"], p["k"])):
+        want = pl["need"] + 64
+        for u in cands:
+            if u["uid"] in used:
+                continue
+            got = known.get(u["uid"])
+            if got is None or (not got[1] and got[0] < want):
+                got = known[u["uid"]] = natural_tokens(fit, u["text"], want)
+            if got[0] < want:
+                continue
+            r = realise(pl, u["text"])
+            if r is None:
+                skipped[pl["subtype"]] += 1
+                continue
+            used.add(u["uid"])
+            got_of[pl["k"]] = (u, r)
+            break
+        else:
+            raise RuntimeError(f"copy row {pl['k']}: no unused haystack reaches {want} tokens")
+    rows, side = [], []
+    for pl in plans:
+        u, (ctx, t, offs) = got_of[pl["k"]]
+        bad = CG.verify(ctx, t) + [f"banned phrase {b!r}" for b in CG.banned_in(t)]
+        if bad:
+            raise AssertionError(f"copy row {pl['k']} ({t.subtype}): {bad}")
+        rid = f"{F}:{u['uid']}#0"
+        n_prompt = fit.prompt_tokens(F, ctx, t.question)
+        if not n_prompt <= pl["target"] <= fit.budget:
+            raise AssertionError(f"copy row {pl['k']}: prompt {n_prompt} > target {pl['target']} or L - A")
+        n_ctx = fit.count(ctx)
+        rows.append(Built(rid, F, "fineweb" if t.subtype == "span" else "fineweb+synthetic", "question", ctx,
+                          {"question": t.question}, n_prompt, n_ctx,
+                          {"subtype": t.subtype, "target": pl["target"], "side": u["side"]}))
+        side.append({"id": rid, "k": pl["k"], "subtype": t.subtype, "target_tokens": pl["target"],
+                     "target_raised": pl["raised"], "size": pl["size"], "prompt_tokens": n_prompt,
+                     "context_tokens": n_ctx, "gold_tokens": fit.count(t.gold),
+                     "haystack": {"uid": u["uid"], "side": u["side"]},
+                     "blocks": [{"text": b, "offset": o} for b, o in zip(t.blocks, offs, strict=True)],
+                     "question": t.question, "gold": t.gold, "detail": t.detail})
+    log(f"[selfstudy] copy: {len(rows)} rows, {len(known)} haystack candidates measured, span docs without an "
+        f"eligible paragraph {dict(skipped)}")
+    return rows, side
+
+
+def copy_counts(side: Sequence[Mapping[str, Any]], heldout: set[str]) -> dict[str, Any]:
+    """Per-subtype counts and token quantiles of the copy rows (the provenance's copy_counts)."""
+    from kvt.data import copy_gen as CG
+
+    out: dict[str, Any] = {}
+    for st in CG.SUBTYPES:
+        rs = [r for r in side if r["subtype"] == st]
+        d = [r["detail"] for r in rs]
+        c: dict[str, Any] = {"rows": len(rs), "heldout": sum(r["id"] in heldout for r in rs),
+                             "target_p10_p50_p90_max": _q([r["target_tokens"] for r in rs]),
+                             "prompt_p10_p50_p90_max": _q([r["prompt_tokens"] for r in rs]),
+                             "context_p10_p50_p90_max": _q([r["context_tokens"] for r in rs]),
+                             "gold_tokens_p10_p50_p90_max": _q([r["gold_tokens"] for r in rs]),
+                             "targets_raised": sum(r["target_raised"] for r in rs)}
+        if st == "span":
+            c["span_tokens_p10_p50_p90_max"] = _q([x["span_tokens"] for x in d])
+        elif st == "table":
+            c.update(formats=dict(Counter(x["format"] for x in d)), id_kinds=dict(Counter(x["id_kind"] for x in d)),
+                     value_kinds=dict(Counter(x["value_kind"] for x in d)),
+                     rows_p10_p50_p90_max=_q([x["rows"] for x in d]),
+                     asked=dict(sorted(Counter(len(x["asked"]) for x in d).items())),
+                     lookalike_rows=sum(x["lookalikes"] for x in d))
+        elif st == "log":
+            c.update(formats=dict(Counter(x["format"] for x in d)), lines_p10_p50_p90_max=_q([x["lines"] for x in d]),
+                     matches=dict(sorted(Counter(x["matches"] for x in d).items())))
+        elif st == "chain":
+            c.update(styles=dict(Counter(x["style"] for x in d)),
+                     vars=dict(sorted(Counter(x["vars"] for x in d).items())),
+                     value_kinds=dict(Counter(x["value_kind"] for x in d)))
+        else:
+            c.update(kinds=dict(Counter(x["kind"] for x in d)), tags_p10_p50_p90_max=_q([x["tags"] for x in d]))
+        out[st] = c
+    out["haystack_sides"] = dict(Counter(r["haystack"]["side"] for r in side))
+    lens = [r["context_tokens"] for r in side]
+    out["context_tokens_by_octave"] = {f"{2 ** e}-{2 ** (e + 1)}": sum(2 ** e <= x < 2 ** (e + 1) for x in lens)
+                                       for e in range(9, 14)}
+    ratio = sorted(r["prompt_tokens"] / r["target_tokens"] for r in side)
+    out["achieved_over_target_p10_p50_min"] = [round(ratio[len(ratio) // 10], 3), round(ratio[len(ratio) // 2], 3),
+                                               round(ratio[0], 3)]
+    return out
+
+
+def config_toml_copy(name: str, prov: Mapping[str, Any], *, model: str, context_len: int, answers_cap: int,
+                     n_add: int, n_heldout_add: int, n_rows: int, n_heldout: int, salt: str,
+                     root: Path | None = None) -> str:
+    """``configs/prompts/<name>.toml`` of a v1 + copy set: v1's families / templates / assign / assemble verbatim plus
+    the copy family (one template ``{question}``: each row's question is its fill), and the provenance."""
+    src = ((root or paths.configs_dir()) / "prompts" / f"{TEMPLATE_SET}.toml").read_text()
+    i, j = src.index("# Row r of family f gets template"), src.index("# How the contexts were BUILT")
+    body = src[i:j].rstrip() + "\n"
+    cmd = (f"python -m kvt.data.selfstudy_build build --model {model} --context-len {context_len} --answers-cap "
+           f"{answers_cap} --add-family copy --add-rows {n_add} --add-heldout {n_heldout_add} --add-salt {salt} "
+           f"--out-pin {name}")
+    what = (f"{name}: generic-selfstudy-v1's 1,380 rows verbatim (same ids, contexts, instructions) plus a 6th family "
+            f"'copy' of {n_add} rows ({n_add / n_rows:.0%} of the set) whose WHOLE answer is a verbatim copy from the "
+            "context or computed from it: repeat a paragraph given its first 8 words, look up 3-8 high-entropy ids in "
+            "an inserted CSV / JSON table, grep a synthetic log for one request id, resolve a shell / dotenv / make "
+            "variable chain, and the 10 most frequent tags of a Zipf tag list (one FineWeb-long haystack per row, our "
+            "own phrasings, no RULER template; see [provenance.rules] copy_*). Each copy row's whole prompt (receiver "
+            f"{model}'s chat head + context + question + assistant-open tail) hits a target drawn log2-uniform in "
+            f"[1024, {context_len} - {answers_cap}] tokens of {model}'s tokenizer. Rows: the first {n_heldout} rows "
+            f"(v1's 100 held-out rows + {n_heldout_add} copy rows) are held out, then the 1,280 v1 train rows + "
+            f"{n_add - n_heldout_add} copy rows, copy rows spread evenly in each block. The generator's gold answers "
+            f"are in the pin's copy_facts.json (not used in training). Built by {cmd} (kvt/data/selfstudy_build.py + "
+            "kvt/data/copy_gen.py).")
+    head = (textwrap.fill(what, width=118, initial_indent="# ", subsequent_indent="# ", break_on_hyphens=False)
+            + f'\n\ncontexts = {{ pin = "{name}", file = "contexts.jsonl" }}\n\n')
+    fam = ("\n# The copy family: each row's instruction is its own generated question (the fill 'question'; the "
+           "phrasing\n# templates per subtype are in [provenance.rules] copy_phrasings). Thinking off, like code / "
+           "dialogue / web.\n[families.copy]\nthinking = false\ntemplates = [\n"
+           '  { name = "question", text = "{question}" },\n]\n')
+    return head + body + fam + "\n" + _prov_lines(prov)
+
+
+def _build_added_copy(model: str, context_len: int, answers_cap: int, pin: str, *, n_add: int, n_heldout_add: int,
+                      salt: str, cache_dir: Path | None = None, config_out: Path | None = None,
+                      log: Callable[[str], None] = print) -> dict[str, Any]:
+    """``pin`` = generic-selfstudy-v1's rows verbatim + ``n_add`` copy rows (:func:`copy_rows`): held-out block =
+    v1's first 100 rows :func:`interleave`-d with the first ``n_heldout_add`` copy rows, then v1's 1,280 train rows
+    with the rest. Writes ``data/<pin>/{contexts.jsonl, copy_facts.json, MANIFEST.json}`` (+ the TOML)."""
+    from kvt.config.load import load_prompts
+    from kvt.data import copy_gen as CG
+    from kvt.data.pool import haystack_candidates
+    from kvt.data.prompts import assemble
+    from kvt.models.chat import for_spec, user_ids
+    from kvt.models.thinking import prompt_row_thinking
+
+    t0 = time.time()
+    if not 0 < n_heldout_add < n_add:
+        raise ValueError(f"--add-heldout {n_heldout_add} must lie in (0, --add-rows {n_add})")
+    cfg = load_prompts(TEMPLATE_SET)
+    spec, tok, fp = _tokenizer(model, cache_dir)
+    fmt = for_spec(spec)
+    thinking = {f: prompt_row_thinking(cfg.families[f].thinking, spec, None, None) for f in FAMILIES}
+    thinking[COPY_FAMILY] = prompt_row_thinking(False, spec, None, None)
+    fit = BudgetFit(tok, fmt, thinking, context_len, answers_cap)
+    _man, base_sha, base = read_pin(cfg.contexts.pin, cfg.contexts.file)
+    if len(base) <= N_HELDOUT:
+        raise ValueError(f"{cfg.contexts.pin}: {len(base)} rows")
+    cands, hinfo = haystack_candidates(LONG_UNITS_PIN, salt=salt, sides=COPY_SIDES,
+                                       exclude_prompt_pins=COPY_EXCLUDE_PROMPT_PINS,
+                                       exclude_pool_pins=COPY_EXCLUDE_POOL_PINS)
+    log(f"[selfstudy] copy haystack candidates: {hinfo}")
+    copy, side = copy_rows(cands, n_add, fit, salt, log)
+    add = [r.pin_row() for r in copy]
+    out = interleave(base[:N_HELDOUT], add[:n_heldout_add]) + interleave(base[N_HELDOUT:], add[n_heldout_add:])
+    n_held = N_HELDOUT + n_heldout_add
+    held_ids = {r["id"] for r in out[:n_held]}
+    pos = {r["id"]: i for i, r in enumerate(out)}
+    for s in side:
+        s["position"], s["heldout"] = pos[s["id"]], s["id"] in held_ids
+    payload = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in out).encode("utf-8")
+    side_bytes = (json.dumps(side, ensure_ascii=False, indent=0) + "\n").encode("utf-8")
+    fams = (*FAMILIES, COPY_FAMILY)
+    ntok: dict[str, list[int]] = {f: [] for f in fams}
+    nuser: list[int] = []
+    for r in out:
+        if r["family"] == COPY_FAMILY:
+            continue
+        a = assemble(cfg, r)
+        n_u = len(user_ids(fmt, tok, a.context + a.instruction, thinking=thinking[r["family"]]))
+        nuser.append(n_u)
+        ntok[r["family"]].append(n_u + fit.tail[r["family"]])
+    ntok[COPY_FAMILY] = [r.prompt_tokens for r in copy]
+    if max(nuser) > fit.budget or max(ntok[COPY_FAMILY]) > fit.budget:
+        raise AssertionError("a v1 row's user turn or a copy row's whole prompt exceeds context_len - answers_cap")
+    counts = copy_counts(side, held_ids)
+    b = fit.budget
+    n_rows = len(out)
+    n_train = n_rows - n_held
+    rules = dict(cfg.provenance.rules)
+    rules.update({
+        "rows": f"{n_rows:,} rows = generic-selfstudy-v1's {len(base):,} + {n_add} copy rows ({n_add / n_rows:.1%}); "
+                f"held-out = the first {n_held} rows = v1's {N_HELDOUT} held-out rows + copy rows 0-{n_heldout_add - 1}"
+                f" ({n_heldout_add / n_held:.1%} copy), train = the next {n_train:,} = v1's {len(base) - N_HELDOUT:,} "
+                f"train rows + copy rows {n_heldout_add}-{n_add - 1} ({(n_add - n_heldout_add) / n_train:.1%} copy); "
+                "in each block (b base + c copy rows, each in its own order) position i holds the next copy row iff "
+                "floor((i + 1) c / (b + c)) > floor(i c / (b + c))",
+        "base_rows": f"code / dialogue / web / puzzle / chat rows = generic-selfstudy-v1's {len(base):,} rows verbatim "
+                     f"and in v1 order (pin generic-selfstudy-v1 contexts.jsonl sha256 {base_sha}; same ids, contexts, "
+                     f"fill, templates); their own build rules (context_cap 7,500, max_prompt 8,192) are v1's; every v1 "
+                     f"user turn <= {b:,} {spec.name} tokens (max {max(nuser):,}; whole prompt incl. the "
+                     f"assistant-open tail max {max(max(ntok[f]) for f in FAMILIES):,})",
+        "row_id": rules["row_id"] + "; copy rows: copy:<haystack uid>#0",
+        "copy_length": f"row k's target whole prompt = round(2 ** (10 + (log2({b}) - 10) * u)) tokens, u = the first "
+                       "draw of Random(int(sha256(salt \\0 'row' \\0 k))); the whole prompt (receiver head + context + "
+                       "'\\n\\n' + question + assistant-open tail) is cut to <= the target (<= context_len - "
+                       f"answers_cap = {b:,}); a target below question + blocks + {COPY_MIN_HAY} haystack tokens is "
+                       "raised to that",
+        "copy_haystack": "one FineWeb-long document per row from pin generic-selfstudy-long-units-v1 "
+                         f"(sha256 {hinfo['haystack_sha256'][:12]}...; side(s) {', '.join(COPY_SIDES)} only, never "
+                         "the pool side, decontaminated as v1), minus every doc used by a web / retrieval / copy row of "
+                         + ", ".join(COPY_EXCLUDE_PROMPT_PINS) + " and every part of the stage-1 pools "
+                         + ", ".join(COPY_EXCLUDE_POOL_PINS) + f" ({hinfo['candidates']:,} candidates; "
+                         "kvt.data.pool.haystack_candidates, the pool retrieval family's rule); candidates in "
+                         "sha256(salt \\0 'haystack' \\0 uid) order, rows take docs in decreasing target order, each "
+                         "the first unused doc whose natural length >= its haystack need + 64 (span rows: and whose cut "
+                         "holds an eligible paragraph); the doc head is cut by the head_tokens rule",
+        "copy_subtypes": f"row k's subtype = (span, table, log, chain, freq)[k % 5] ({n_add // 5} each); span = repeat "
+                         f"the paragraph (one haystack line, not the last, {CG.SPAN_TOKENS[0]}-{CG.SPAN_TOKENS[1]} "
+                         f"tokens) that begins with its first {CG.SPAN_WORDS} words (start and paragraph unique in the "
+                         f"context, drawn by Random(sha256(salt \\0 'span' \\0 k))); table = CSV / JSON block of "
+                         f"{CG.SIZES['table'][0]}-{CG.SIZES['table'][1]} rows (id uuid / hex / base64, a low-entropy "
+                         "column, a value uuid / hex / base64 / 7-12 digit number), one-character look-alikes of the "
+                         "asked ids, 3-8 ids asked, answer 'id: value' lines in the order asked; log = "
+                         f"{CG.SIZES['log'][0]}-{CG.SIZES['log'][1]}+ synthetic log lines (iso / clf / logfmt) with "
+                         "UUID request ids, the asked id on 2-6 lines and a look-alike (same first 19 characters) on "
+                         "1-3, answer = those lines verbatim in order; chain = shell / dotenv / make assignments, a "
+                         f"chain of {CG.CHAIN_VARS[0]}-{CG.CHAIN_VARS[1]} variables ending in a high-entropy literal + "
+                         "2-4 distractor chains (one from a one-character look-alike of a chain variable), one line "
+                         "each spread through the haystack, answer 'A -> B -> ... -> value'; freq = "
+                         f"{CG.SIZES['freq'][0]}-{CG.SIZES['freq'][1]} tags (25-70 invented words or code identifiers, "
+                         "Zipf s ~ U(0.9, 1.3), top 11 counts distinct), answer the 10 most frequent as 'tag: count' "
+                         "lines; sizes drawn uniform (second draw of the row rng), the block from Random(sha256(salt "
+                         f"\\0 'block' \\0 k)), shrunk by 15% steps (to the minimum) until it is <= {CG.BLOCK_SHARE} of "
+                         "target - question (kvt/data/copy_gen.py)",
+        "copy_insertion": "table / log / freq: one block at the haystack boundary (text start, paragraph start, "
+                          "sentence start, end) nearest a uniform fraction of the way through it, with a blank line "
+                          "before and after; chain: each assignment line at its own uniform fraction, on a line of its "
+                          "own; at a sentence start the line is broken there (the space before it dropped); every "
+                          "block appears exactly once (checked)",
+        "copy_checks": "every row re-derived from its final context (kvt.data.copy_gen.verify): span and its quoted "
+                       "start occur exactly once; every asked table id on exactly one line, with its value; the "
+                       "request-id grep equals the gold lines; the chain re-resolved by parsing the context equals the "
+                       "gold; the tags re-counted from the block give the gold top 10 (top 11 distinct)",
+        "copy_salt": salt,
+        "copy_thinking": "off (through the receiver's thinking rule: toggle = off)",
+        "copy_phrasings": json.dumps(CG.PHRASINGS, sort_keys=True),
+        "copy_banned": "no generated block or question contains " + ", ".join(repr(x) for x in CG.BANNED)
+                       + " (no RULER template / essay / noise text)",
+        "copy_counts": json.dumps(counts, sort_keys=True),
+        "copy_sidecar": "copy_facts.json: per copy row id, k, position, heldout, subtype, target / prompt / context / "
+                        "gold tokens, size, haystack uid + side, the inserted blocks (text, char offset), question, "
+                        "gold answer (the generator's; the stage-2 target is the receiver's own answer), generator "
+                        "detail (not used in training)",
+    })
+    prov = {"context_cap": b, "max_prompt": b, "context_len": context_len, "answers_cap": answers_cap,
+            "count_tokenizer": {"cut": f"{spec.tokenizer_id}@{spec.tokenizer_revision}", "fingerprint": fp,
+                                "base_rows": "generic-selfstudy-v1's (cut Qwen/Qwen3-8B, pack Qwen/Qwen3-1.7B)"},
+            "derived_from": {"builder": "kvt/data/selfstudy_build.py + kvt/data/copy_gen.py (python -m "
+                                        "kvt.data.selfstudy_build build --add-family copy)",
+                             "base_pin": TEMPLATE_SET, "base_sha256": base_sha, "long_units_pin": LONG_UNITS_PIN,
+                             "long_units_sha256": hinfo["haystack_sha256"], "model": spec.name},
+            "rules": dict(sorted(rules.items()))}
+    base_dir = paths.hot(paths.data_rel(pin))
+    write_bytes_atomic(base_dir / "contexts.jsonl", payload)
+    write_bytes_atomic(base_dir / "copy_facts.json", side_bytes)
+    st = {f: {"rows": len(ntok[f]), "heldout": sum(r["family"] == f for r in out[:n_held]),
+              "prompt_tokens_p10_p50_p90_max": _q(ntok[f])} for f in fams}
+    cmd = (f"python -m kvt.data.selfstudy_build build --model {model} --context-len {context_len} --answers-cap "
+           f"{answers_cap} --add-family copy --add-rows {n_add} --add-heldout {n_heldout_add} --add-salt {salt} "
+           f"--out-pin {pin}")
+    write_json_atomic(base_dir / "MANIFEST.json", {
+        "pin": pin, "files": [{"path": "contexts.jsonl", "size": len(payload), "sha256": sha256_bytes(payload)},
+                              {"path": "copy_facts.json", "size": len(side_bytes),
+                               "sha256": sha256_bytes(side_bytes)}],
+        "source": cmd, "provenance": prov, "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "stats": {"rows": n_rows, "heldout": n_held, "train": n_train, "thinking": thinking, "per_family": st,
+                  "copy": counts, "haystacks": hinfo, "built_seconds": round(time.time() - t0)}})
+    if config_out is not None:
+        config_out.write_text(config_toml_copy(pin, prov, model=spec.name, context_len=context_len,
+                                               answers_cap=answers_cap, n_add=n_add, n_heldout_add=n_heldout_add,
+                                               n_rows=n_rows, n_heldout=n_held, salt=salt))
+    return {"pin": pin, "sha256": sha256_bytes(payload), "facts_sha256": sha256_bytes(side_bytes), "rows": n_rows,
+            "heldout": n_held, "train": n_train, "per_family": st, "copy": counts, "seconds": round(time.time() - t0)}
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m kvt.data.selfstudy_build", description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1101,10 +1491,14 @@ def main(argv: Sequence[str] | None = None) -> int:
                    help="natural = v1's packing; long = whole naturally long code / web / dialogue documents")
     b.add_argument("--min-context-tokens", type=int, default=None,
                    help="--select long: minimum natural document length (default: the row's context budget)")
-    b.add_argument("--add-family", choices=(RETR_FAMILY,), default=None,
+    b.add_argument("--add-family", choices=ADD_FAMILIES, default=None,
                    help="generic-selfstudy-v1's rows verbatim + this generated family (6 families)")
-    b.add_argument("--retr-rows", type=int, default=276, help="--add-family retrieval: rows (= rows per family)")
-    b.add_argument("--retr-salt", default=RETR_SALT, help="--add-family retrieval: generator salt")
+    b.add_argument("--add-rows", "--retr-rows", dest="add_rows", type=int, default=None,
+                   help=f"--add-family: rows (retrieval: 276 = the rows per family; copy: {COPY_ROWS})")
+    b.add_argument("--add-salt", "--retr-salt", dest="add_salt", default=None,
+                   help=f"--add-family: generator salt (retrieval {RETR_SALT}, copy {COPY_SALT})")
+    b.add_argument("--add-heldout", type=int, default=None,
+                   help=f"--add-family copy: copy rows in the held-out block (default {COPY_HELDOUT})")
     b.add_argument("--out-pin", required=True)
     b.add_argument("--cache-dir", type=Path, default=None, help="HF hub cache holding the tokenizer files")
     b.add_argument("--config-out", type=Path, default=None, help="write the prompt-set TOML here")
@@ -1122,7 +1516,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         if a.select != "natural" or a.min_context_tokens is not None:
             raise SystemExit("--add-family builds on generic-selfstudy-v1's rows: no --select long / --min-context-tokens")
         out = build_added(a.model, a.context_len, a.answers_cap, a.out_pin, add_family=a.add_family,
-                          n_add=a.retr_rows, salt=a.retr_salt, cache_dir=a.cache_dir, config_out=a.config_out)
+                          n_add=a.add_rows, salt=a.add_salt, n_heldout_add=a.add_heldout, cache_dir=a.cache_dir,
+                          config_out=a.config_out)
         print(json.dumps(out, indent=1))
         return 0
     out = build(a.model, a.context_len, a.answers_cap, a.out_pin, select=a.select,

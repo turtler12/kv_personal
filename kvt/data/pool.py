@@ -164,6 +164,7 @@ def family_docs(units: Mapping[str, Sequence[Unit]], count: Count, rule: PoolRul
 
 
 RETR_FAMILY = "retrieval"
+HAYSTACK_FAMILIES = ("web", RETR_FAMILY, "copy")   # prompt-set families whose row unit is a FineWeb-long doc
 
 
 def retrieval_docs(haystacks: Sequence[Unit], count: Count, rule: PoolRule) -> list[dict[str, Any]]:
@@ -357,29 +358,39 @@ def build(pin: str, tok: Any, tokenizer: Mapping[str, str], rule: PoolRule) -> d
     return {"pin": pin, "sha256": sha256_bytes(payload), "strata": stats}
 
 
-def haystack_units(rule: PoolRule) -> tuple[list[Unit], dict[str, Any]]:
-    """The retrieval family's candidate haystacks (``[retrieval]`` of the rule): the web units of ``haystack_pin`` on
-    ``sides``, minus every doc used by a web / retrieval row of ``exclude_prompt_pins`` and every part of
-    ``exclude_pool_pins`` (pins missing on hot disk are refused), in ``sha256(salt \\0 haystack \\0 uid)`` order."""
+def haystack_candidates(haystack_pin: str, *, salt: str, sides: Sequence[str], exclude_prompt_pins: Sequence[str],
+                        exclude_pool_pins: Sequence[str]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """The candidate FineWeb-long haystacks of a generated family (the pool's retrieval docs, the self-study ``copy``
+    family): the web rows of ``haystack_pin`` on ``sides``, minus every doc used by a web / retrieval / copy row of
+    ``exclude_prompt_pins`` and every part of ``exclude_pool_pins`` (pins missing on hot disk are refused), in
+    ``sha256(salt \\0 haystack \\0 uid)`` order. Returns (units-pin rows, info)."""
     import hashlib
 
-    r = rule.retrieval
-    assert r is not None
-    _man, sha, rows = read_pin(str(r["haystack_pin"]))
+    _man, sha, rows = read_pin(str(haystack_pin))
     excl: set[str] = set()
-    for pp in r["exclude_prompt_pins"]:
+    for pp in exclude_prompt_pins:
         _m, _s, prow = read_pin(str(pp), "contexts.jsonl")
-        excl |= {x["id"].split(":", 1)[1].rsplit("#", 1)[0] for x in prow if x["family"] in ("web", RETR_FAMILY)}
+        excl |= {x["id"].split(":", 1)[1].rsplit("#", 1)[0] for x in prow if x["family"] in HAYSTACK_FAMILIES}
     n_prompt = len(excl)
-    for pp in r["exclude_pool_pins"]:
+    for pp in exclude_pool_pins:
         _m, _s, prow = read_pin(str(pp))
         excl |= {p for x in prow for p in x["parts"]}
-    sides = set(r["sides"])
-    us = [Unit(key=RETR_FAMILY, uid=x["uid"], source="fineweb", text=x["text"]) for x in rows
-          if x["key"] == "web" and x["side"] in sides and x["uid"] not in excl]
-    us.sort(key=lambda u: hashlib.sha256("\0".join((str(r["salt"]), "haystack", u.uid)).encode()).hexdigest())
-    return us, {"haystack_pin": r["haystack_pin"], "haystack_sha256": sha, "candidates": len(us),
+    side_set = set(sides)
+    us = [x for x in rows if x["key"] == "web" and x["side"] in side_set and x["uid"] not in excl]
+    us.sort(key=lambda x: hashlib.sha256("\0".join((str(salt), "haystack", x["uid"])).encode()).hexdigest())
+    return us, {"haystack_pin": haystack_pin, "haystack_sha256": sha, "candidates": len(us),
                 "excluded_prompt_docs": n_prompt, "excluded_total": len(excl)}
+
+
+def haystack_units(rule: PoolRule) -> tuple[list[Unit], dict[str, Any]]:
+    """The retrieval family's candidate haystacks (``[retrieval]`` of the rule): :func:`haystack_candidates` of its
+    ``haystack_pin`` / ``sides`` / ``exclude_prompt_pins`` / ``exclude_pool_pins`` / ``salt``, as units."""
+    r = rule.retrieval
+    assert r is not None
+    rows, info = haystack_candidates(str(r["haystack_pin"]), salt=str(r["salt"]), sides=list(r["sides"]),
+                                     exclude_prompt_pins=list(r["exclude_prompt_pins"]),
+                                     exclude_pool_pins=list(r["exclude_pool_pins"]))
+    return [Unit(key=RETR_FAMILY, uid=x["uid"], source="fineweb", text=x["text"]) for x in rows], info
 
 
 def main(argv: Sequence[str] | None = None) -> int:
