@@ -12,15 +12,22 @@
   The context piece = every message before the final ask as a plain ``User:`` / ``Assistant:`` transcript (one
   document a source can prefill; OpenAI sends real chat turns), the question piece = the final ask. ``gold`` = the
   reference answer, ``meta["prefix"]`` = the random string it must start with.
+* **Generated RULER** (``ruler_gen``) = the same 13 RULER tasks generated in a pair's OWN tokenizer by NVIDIA/RULER
+  @ c3f5e3b4f87f ``prepare.py`` (``scripts/ruler_generate.sh``; template ``base``, seed 42) at max_seq_length =
+  window - 192, so prompt + the 128-token budget fit the window; converted to the simonjegou schema by
+  :func:`build_ruler_pin` (context / question split as kvpress' ``create_huggingface_dataset.py``; ``answer_prefix`` =
+  RULER's own field). Its data pin, directory, windows and item salt are the bench's ``globals [benches.ruler_gen]``
+  table (``pin`` / ``dir`` / ``windows`` / ``salt``; today the Mistral-Medium-3.5-128B set, eval ``ruler_mistral``);
+  loader, ids (``<window>-<task>-<row>``), round-robin order and scorer as ``ruler``.
 
-Neither bench filters by length (``kvt.evals.lengths``: items beyond a window are counted, never run).
+No bench filters by length (``kvt.evals.lengths``: items beyond a window are counted, never run).
 """
 
 from __future__ import annotations
 
 import json
 import math
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
@@ -32,7 +39,8 @@ if TYPE_CHECKING:
 
     from kvt.config.schema import GlobalsConfig
 
-__all__ = ["LONGCTX_PIN", "MRCR_DIR", "RULER_DIR", "MrcrBench", "RulerBench", "build_pin", "round_robin_cells"]
+__all__ = ["LONGCTX_PIN", "MRCR_DIR", "RULER_DIR", "MrcrBench", "RulerBench", "build_pin", "build_ruler_pin",
+           "round_robin_cells", "ruler_set", "split_ruler_input"]
 
 LONGCTX_PIN = "eval-longctx"
 RULER_DIR = "ruler/24adceac8a0e"
@@ -46,11 +54,10 @@ MRCR_DIR = "mrcr/f4c69fae7cf8"
 MRCR_FILES = tuple(f"{k}needle/{k}needle_{i}.parquet" for k in (2, 4, 8) for i in (0, 1))
 
 
-def pin_file(rel: str):  # noqa: ANN201 - a Path
-    p = paths.hot(f"{paths.data_rel(LONGCTX_PIN)}/{rel}")
+def pin_file(rel: str, pin: str = LONGCTX_PIN):  # noqa: ANN201 - a Path
+    p = paths.hot(f"{paths.data_rel(pin)}/{rel}")
     if not p.is_file():
-        raise FileNotFoundError(f"{p} missing: data pin {LONGCTX_PIN!r} lacks {rel} (restore the pin; evals never "
-                                f"fetch)")
+        raise FileNotFoundError(f"{p} missing: data pin {pin!r} lacks {rel} (restore the pin; evals never fetch)")
     return p
 
 
@@ -61,14 +68,30 @@ def round_robin_cells(cells: dict[tuple[object, ...], list[Record]], salt: str, 
     return [ranked[c][k] for k in range(per_cell) for c in order if k < len(ranked[c])]
 
 
+def ruler_set(limits: Mapping[str, object]) -> tuple[str, str, tuple[int, ...], str]:
+    """(data pin, directory, lengths, item salt) of a RULER bench: its limits table's ``pin`` / ``dir`` / ``windows``
+    / ``salt`` when it names a pin (a generated set), else the published simonjegou set (``ruler``)."""
+    if "pin" not in limits:
+        salt = "ruler-v1"
+        return LONGCTX_PIN, RULER_DIR, RULER_LENGTHS, salt
+    windows = limits["windows"]
+    if not isinstance(windows, tuple) or not windows:
+        raise ValueError(f"RULER set {limits['pin']!r}: 'windows' must be a non-empty list of token counts")
+    return str(limits["pin"]), str(limits["dir"]), tuple(int(w) for w in windows), str(limits["salt"])
+
+
 @dataclass
 class RulerBench(BenchBase):
+    """A RULER set in the simonjegou layout, ``<dir>/<length>/test-00000-of-00001.parquet`` of a data pin, chosen by
+    :func:`ruler_set` from the bench's limits (module doc)."""
+
     def _load_eval(self, rules: GlobalsConfig, filter_tok: PreTrainedTokenizerBase | None) -> list[Record]:
         import pyarrow.parquet as pq
 
+        pin, ruler_dir, lengths, salt = ruler_set(self.limits(rules))
         cells: dict[tuple[object, ...], list[Record]] = {}
-        for length in RULER_LENGTHS:
-            rows = pq.read_table(pin_file(f"{RULER_DIR}/{length}/test-00000-of-00001.parquet")).to_pylist()
+        for length in lengths:
+            rows = pq.read_table(pin_file(f"{ruler_dir}/{length}/test-00000-of-00001.parquet", pin)).to_pylist()
             seen: dict[str, int] = {}
             for r in rows:
                 task = str(r["task"])
@@ -81,7 +104,7 @@ class RulerBench(BenchBase):
                     gold=json.dumps([str(a) for a in r["answer"]]),
                     meta={"task": task, "category": RULER_CATEGORY[task], "length": str(length),
                           "max_new_tokens": str(r["max_new_tokens"])}))
-        return round_robin_cells(cells, "ruler-v1", int(self.limits(rules)["per_cell"]))
+        return round_robin_cells(cells, salt, int(self.limits(rules)["per_cell"]))
 
 
 def mrcr_bin(n_chars: int) -> int:
@@ -170,9 +193,139 @@ def build_pin() -> None:
             "builder": "python -m kvt.evals.benches.longctx build"}})
 
 
+
+# ---------------------------------------------------------------- a generated RULER pin (NVIDIA/RULER, not fetched)
+RULER_COMMIT = "c3f5e3b4f87f97e048793bb510a3a6b19a46bf3a"
+RULER_MAX_NEW = {"niah": 128, "vt": 30, "cwe": 120, "fwe": 50, "qa": 32}
+"""RULER's ``tokens_to_generate`` per task family (``scripts/data/synthetic/constants.py``; kvpress MAX_NEW_TOKENS)."""
+RULER_QUESTION = {"niah": r"What (?:is|are all) the special magic",
+                  "vt": r"Question: Find all variables that are assigned the value",
+                  "cwe": r"Question: What are the 10 most common words in the above list\?",
+                  "fwe": r"Question: Do not provide any explanation\.",
+                  "qa": r"Answer the question based on the given documents\."}
+"""Where the question starts (its LAST match): kvpress ``create_huggingface_dataset.py`` QUESTION_PATTERNS, the split
+the simonjegou set used."""
+RULER_SOURCES = {
+    "PaulGrahamEssays.json": "RULER json/download_paulgraham_essay.py (gkamradt/LLMTest_NeedleInAHaystack + "
+                             "paulgraham.com, fetched 2026-10-23)",
+    "squad.json": "https://rajpurkar.github.io/SQuAD-explorer/dataset/dev-v2.0.json",
+    "hotpotqa.json": "https://huggingface.co/datasets/namlh2004/hotpotqa/resolve/"
+                     "7e54db4656209750ff487f6fdf8e39a66dba136b/hotpot_dev_distractor_v1.json",
+    "english_words.json": f"https://media.githubusercontent.com/media/NVIDIA/RULER/{RULER_COMMIT}/scripts/data/"
+                          "synthetic/json/english_words.json (git-lfs oid sha256 affcd6d4...)"}
+"""The generator's inputs (copied into the pin's ``sources/``) and where ``scripts/ruler_generate.sh`` got them."""
+RULER_GEN_DEPS = {"wonderwords": "2.2.0", "tenacity": "9.1.2", "html2text": "2025.4.15", "beautifulsoup4": "4.13.4",
+                  "soupsieve": "2.7", "scipy": "1.16.2"}
+
+
+def split_ruler_input(task: str, text: str) -> tuple[str, str]:
+    """(context, question) of a RULER ``input`` (the prompt without its answer prefix): the question starts at the
+    last match of the task family's :data:`RULER_QUESTION` pattern."""
+    import re
+
+    hits = list(re.finditer(RULER_QUESTION[task.split("_")[0]], text))
+    if not hits:
+        raise ValueError(f"ruler {task}: no question in the input")
+    i = hits[-1].start()
+    return text[:i], text[i:]
+
+
+def build_ruler_pin(bench: str, work: str, tokenizer_dir: str, tokenizer_id: str, tokenizer_revision: str, *,
+                    num_samples: int = 10) -> None:
+    """Convert the RULER ``prepare.py`` output of ``scripts/ruler_generate.sh`` (``<work>/out/<window>/<task>/
+    validation.jsonl``) into the data pin that ``globals [benches.<bench>]`` names (``pin`` / ``dir`` / ``windows``):
+    one simonjegou-schema parquet per window (rows grouped by task in :data:`RULER_CATEGORY` order, RULER's order
+    within a task), the generator inputs under ``sources/`` and ``MANIFEST.json`` (size + sha256 per file, provenance
+    incl. the tokenizer files' sha256, RULER's own token counts per cell). Refuses a cell without exactly
+    ``num_samples`` rows, an unsplittable input or an empty answer prefix / answer list."""
+    import hashlib
+    import shutil
+    import time
+    from pathlib import Path
+
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    from kvt.config.load import load_globals
+    from kvt.store.atomic import write_json_atomic
+
+    pin, ruler_dir, windows, _ = ruler_set(load_globals().bench(bench))
+    if pin == LONGCTX_PIN:
+        raise ValueError(f"globals [benches.{bench}] names no generated pin")
+    src, tokdir = Path(work), Path(tokenizer_dir)
+    root = paths.hot(paths.data_rel(pin))
+    schema = pa.schema([("context", pa.string()), ("question", pa.string()), ("answer_prefix", pa.string()),
+                        ("answer", pa.list_(pa.string())), ("task", pa.string()), ("max_new_tokens", pa.int64())])
+
+    def sha(p: Path) -> str:
+        h = hashlib.sha256()
+        with open(p, "rb") as fh:
+            for chunk in iter(lambda: fh.read(1 << 24), b""):
+                h.update(chunk)
+        return h.hexdigest()
+
+    files, cells = [], {}
+    for window in windows:
+        cols: dict[str, list[object]] = {n: [] for n in schema.names}
+        for task in RULER_CATEGORY:
+            rows = [json.loads(line) for line in (src / "out" / str(window) / task / "validation.jsonl")
+                    .read_text().splitlines() if line.strip()]
+            if len(rows) != num_samples:
+                raise ValueError(f"ruler {window}/{task}: {len(rows)} rows, want {num_samples}")
+            for r in rows:
+                context, question = split_ruler_input(task, r["input"])
+                prefix, answer = r["answer_prefix"].strip(), [str(a) for a in r["outputs"]]
+                if not prefix or not answer:
+                    raise ValueError(f"ruler {window}/{task} row {r['index']}: empty answer prefix or answer")
+                for k, v in (("context", context), ("question", question), ("answer_prefix", prefix),
+                             ("answer", answer), ("task", task),
+                             ("max_new_tokens", RULER_MAX_NEW[task.split("_")[0]])):
+                    cols[k].append(v)
+            ruler_len = [int(r["length"]) for r in rows]
+            cells[f"{window}/{task}"] = {"rows": len(rows), "ruler_length_min": min(ruler_len),
+                                         "ruler_length_max": max(ruler_len)}
+        rel = f"{ruler_dir}/{window}/test-00000-of-00001.parquet"
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        pq.write_table(pa.table(cols, schema=schema), root / rel)
+        files.append(rel)
+    for name in RULER_SOURCES:
+        (root / "sources").mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src / "sources" / name, root / "sources" / name)
+        files.append(f"sources/{name}")
+    listed = [{"path": rel, "sha256": sha(root / rel), "size": (root / rel).stat().st_size} for rel in files]
+    for f in listed:
+        print(f["path"], f["size"], f["sha256"][:16], flush=True)
+    write_json_atomic(root / "MANIFEST.json", {
+        "pin": pin, "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "files": listed,
+        "source": "generated (NVIDIA/RULER prepare.py, CPU)", "bench": bench, "cells": cells, "provenance": {
+            "ruler": {"repo": "https://github.com/NVIDIA/RULER", "commit": RULER_COMMIT,
+                      "command": "scripts/data/prepare.py --benchmark synthetic --tokenizer_type hf "
+                                 "--model_template_type base --random_seed 42 --num_samples "
+                                 f"{num_samples} --max_seq_length <window - 192>",
+                      "tasks": list(RULER_CATEGORY), "windows": list(windows),
+                      "max_seq_length": "window - 192 (RULER counts the template-filled prompt incl. its answer "
+                                        "prefix + the task's tokens_to_generate; no BOS, no chat format)",
+                      "random_seed": 42, "env": {"PYTHONHASHSEED": "0"}, "deps": RULER_GEN_DEPS,
+                      "patch": "scripts/ruler_qa_floor.patch: qa.py's haystack shrink stops at the question's own "
+                               "documents (upstream steps below them and loops forever: HotpotQA at window 4096); "
+                               "output unchanged wherever upstream terminates"},
+            "tokenizer": {"id": tokenizer_id, "revision": tokenizer_revision,
+                          "files_sha256": {p.name: sha(p) for p in sorted(tokdir.glob("tokenizer*.json"))}},
+            "sources": RULER_SOURCES,
+            "split": "context / question at the last RULER_QUESTION match (kvpress create_huggingface_dataset.py); "
+                     "answer_prefix = RULER's answer_prefix field, stripped; max_new_tokens = RULER tokens_to_generate",
+            "generator": f"scripts/ruler_generate.sh <work> <tokenizer_dir> <jobs> {num_samples}",
+            "builder": f"python -m kvt.evals.benches.longctx build-ruler {bench} <work> <tokenizer_dir> "
+                       f"{tokenizer_id} {tokenizer_revision}"}})
+
+
 if __name__ == "__main__":
     import sys
 
-    if sys.argv[1:] != ["build"]:
-        raise SystemExit("usage: python -m kvt.evals.benches.longctx build")
-    build_pin()
+    if sys.argv[1:] == ["build"]:
+        build_pin()
+    elif sys.argv[1:2] == ["build-ruler"] and len(sys.argv) == 7:
+        build_ruler_pin(*sys.argv[2:7])
+    else:
+        raise SystemExit("usage: python -m kvt.evals.benches.longctx build | build-ruler <bench> <work> "
+                         "<tokenizer_dir> <tokenizer_id> <tokenizer_revision>")

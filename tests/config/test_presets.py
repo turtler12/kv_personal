@@ -109,11 +109,13 @@ def test_eval_registry() -> None:
     assert list(core13) == [e if e != "zebralogic@off" else "zebralogic@on" for e in mistral13]
     assert [i for i in core13 if reg.evals[i].thinking] == ["zebralogic@on"]
     assert set(reg.select(("screen6",), off)) <= set(core13)
-    assert len(reg.datasets) == 15 and {d for d, m in reg.datasets.items() if m == ("off",)} == {"hellaswag", "piqa",
-                                                                                               "arc", "ruler", "mrcr"}
+    # + ruler_fp32 (datamix f9053df5: the fp32-map diagnostic twin) and ruler_mistral (RULER in the Mistral tokenizer)
+    longctx = ("ruler", "ruler_fp32", "ruler_mistral", "mrcr")
+    assert len(reg.datasets) == 17 and {d for d, m in reg.datasets.items() if m == ("off",)} == {"hellaswag", "piqa",
+                                                                                               "arc", *longctx}
     # dataset x think: every (dataset, mode) is one eval, its trace protocol one more
     assert set(reg.evals) == {f"{d}@{m}" for d, ms in reg.datasets.items() for m in ms} | {   # no task pool: short QA,
-        f"{d}@traces" for d in reg.datasets if d not in ("hellaswag", "piqa", "arc", "ruler", "mrcr", *RETIRED_TASKS)}   # RETIRED_TASKS
+        f"{d}@traces" for d in reg.datasets if d not in ("hellaswag", "piqa", "arc", *longctx, *RETIRED_TASKS)}   # RETIRED_TASKS
     assert all(e.dataset in reg.datasets and e.output == reg.evals[f"{e.dataset}@{reg.datasets[e.dataset][0]}"].output
                for e in reg.evals.values())                                       # output is per dataset
     g = load_globals()
