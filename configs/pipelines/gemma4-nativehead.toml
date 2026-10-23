@@ -1,0 +1,24 @@
+# Gemma-4-E2B -> Gemma-4-31B, map iteration 2026-10-23: the KV-only baseline map (configs/pipelines/gemma4.toml,
+# sup1k_nu15, already fitted: no new fit) with ONE eval-time change, the native chat head: the 31B's cache rows of the
+# prompt's constant head (<bos><|turn>user\n; context-free) come from its own prefill of those ids, not from the map
+# (arm "map:sup1k_nu15+nativehead", kvt.maps.bridge.HeadRows). Sliding layers keep the last 1023 positions, so on a
+# longer prefix only the 10 full layers get the native head rows. DevEval n = 200, against the plain map arm.
+gpus = "auto"
+retries = 3
+retry_backoff_s = [60, 300, 900]
+allow_paid = true                    # the shared 31B answer set (already generated; no new paid rows)
+screen_n = 200
+evals = ["deveval"]
+think = ["off"]
+pass = "screen"
+
+[[jobs]]
+pair = "gemma-4-e2b__gemma-4-31b"
+maps = ["sup1k_nu15"]
+controls = []
+arms = ["native:source", "map:sup1k_nu15", "map:sup1k_nu15+nativehead", "native:receiver", "qonly:receiver"]
+
+[[plots]]
+name = "gemma-4-e2b_gemma-4-31b_nativehead"
+pairs = ["gemma-4-e2b__gemma-4-31b"]
+arms = ["natives", "generic", "qonly"]

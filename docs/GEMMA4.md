@@ -95,3 +95,15 @@ smoke in the next section was run.
 * The answers step (OpenRouter, paid; the provider and effort settings are unprobed).
 * Multi-GPU runs: layer split over 2 GPUs, NCCL tensor parallelism, multi-GPU paged decode.
 * The h-feature routes (kind `gemma4` as a source). They are kept in the adapter but are not used by this pair.
+
+## Native chat head arm (`map:<recipe>+nativehead`, 2026-10-23)
+
+A mapped arm variant: the 31B's cache rows of the prompt's constant chat head (`<bos><|turn>user\n` = 4 ids with
+thinking off; the 11-id system `<|think|>` head with thinking on) come from the 31B's own prefill of exactly those
+ids (`kvt.maps.bridge.native_head_slots`, computed once per receiver and head), every other row from the map. The
+swap runs on the mapped slots before `from_slots`, so a prefix longer than 1023 tokens gets the native head rows in
+the 10 full layers only (the sliding tail starts past the head). The head is matched against the prompt's own ids
+(longest common prefix; a context starting with `\n` merges with the head's last `\n`, so only 3 rows are swapped).
+Keyed as `native_head: true` in the arm fields only when set (plain map arms keep their result keys). Pipeline:
+`configs/pipelines/gemma4-nativehead.toml` (DevEval n = 200, plain vs native-head arm of `sup1k_nu15`, no new fit).
+Tests: `tests/models_gemma4/test_native_head.py`.

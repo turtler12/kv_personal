@@ -210,13 +210,20 @@ def check_job(pair: PairConfig, job: JobConfig, *, models: Mapping[str, ModelSpe
     out += [f"unknown control {c!r}" for c in job.controls if c not in controls]
 
     # arms
+    from kvt.evals.base import MAP_VARIANTS
+
     for arm in job.arms:
         kind, _, what = arm.partition(":")
         if kind in ("native", "qonly"):
             if what not in ("source", "receiver") and what not in natives:
                 out.append(f"arm {arm!r}: an extra model needs a backend in the job's natives")
-        elif kind == "map" and not fnmatch.filter(maps, what):
-            out.append(f"arm {arm!r}: no map of the job matches")
+        elif kind == "map":
+            name, *variants = what.split("+")
+            bad = [v for v in variants if v not in MAP_VARIANTS]
+            if bad or len(set(variants)) != len(variants):
+                out.append(f"arm {arm!r}: map variants are +{'|+'.join(MAP_VARIANTS)}, each once")
+            elif not fnmatch.filter(maps, name):
+                out.append(f"arm {arm!r}: no map of the job matches")
         elif kind == "control" and not fnmatch.filter(controls, what):
             out.append(f"arm {arm!r}: no control of the job matches")
 

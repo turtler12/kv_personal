@@ -10,11 +10,20 @@ Tensor parallelism (``docs/TP.md``): the source is replicated (whole slots on ev
 (``receiver.tp``) gets the map's OUTPUT columns of its local heads only (:meth:`SlotMap.shard`, a no-op on a map
 already sharded, e.g. once at eval load), and ``from_slots`` builds the rank's local-head cache. A callable mapper must
 already output local heads (``TrainableMap(..., tp=plan)``).
+
+Native chat head (eval arm ``map:<name>+nativehead``, :class:`HeadRows`): the receiver's cache rows of the first
+positions, where the mapped span holds the receiver's constant chat head (``ChatFormat.head_for(flag)``: Gemma 4's
+``<bos><|turn>user\n``), come from the receiver's OWN prefill of exactly those head ids (:func:`native_head_slots`:
+context-free, computed once per receiver and head) instead of from the map; every other row is the map's. The swap
+runs on the mapped slots before ``from_slots``, so it reaches exactly the slots the receiver keeps at those positions
+(a prefix longer than a sliding window keeps them in its full layers only).
 """
 
 from __future__ import annotations
 
+import weakref
 from collections.abc import Callable, Collection, Mapping, Sequence
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, TypeAlias
 
 import torch
@@ -27,8 +36,8 @@ if TYPE_CHECKING:
 
 Mapper: TypeAlias = "SlotMap | Callable[[Slots], Slots]"
 
-__all__ = ["Mapper", "map_chunked", "map_slots", "mapped_cache", "mapped_prefix", "packed_source_slots",
-           "source_slots", "stacked"]
+__all__ = ["HeadRows", "Mapper", "head_rows", "map_chunked", "map_slots", "mapped_cache", "mapped_prefix",
+           "native_head_slots", "packed_source_slots", "source_slots", "stacked"]
 
 
 def source_slots(source: ModelAdapter, ids: Tensor, *, stride: int = 1) -> Slots:
@@ -121,9 +130,101 @@ def map_chunked(slots: Slots, mapper: Mapper, *, map_dtype: torch.dtype | None, 
     return out
 
 
+@dataclass(frozen=True)
+class HeadRows:
+    """Receiver slots that replace the mapped rows of the first positions (module doc, native chat head): ``slots`` =
+    the receiver's own RoPE-free slots of its native prefill of the head ids (mapped slots only, [1, h, w] per layer,
+    :func:`native_head_slots`), ``lengths`` [B] int64 = how many leading positions of each row hold those head ids
+    (the matched head prefix, ``<= h``; 0 = none: the row keeps the map's rows)."""
+
+    slots: Slots
+    lengths: Tensor
+
+
+_HEADS: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()   # receiver -> {head ids: Slots}
+
+
+def native_head_slots(receiver: ModelAdapter, head: Sequence[int]) -> Slots:
+    """The receiver's own RoPE-free slots of its native prefill of the ``head`` ids at positions 0..h-1 (its mapped
+    slots only, [1, h, w] per layer on the layer's device, in the cache dtype), computed once per receiver and head
+    and kept while the receiver lives (a context-free piece of receiver state: identical in every prompt). Collective
+    on a head-sharded receiver (every rank prefills; its slots are the rank's heads)."""
+    key = tuple(int(i) for i in head)
+    if not key:
+        raise ValueError("native_head_slots: an empty head")
+    memo = _HEADS.setdefault(receiver, {})
+    if key not in memo:
+        names = [s.name for s in receiver.cache.slots if getattr(s, "mapped", True)]
+        with torch.no_grad():
+            ids = torch.tensor([key], dtype=torch.long, device=receiver.input_device)
+            out = receiver.prefill(ids, logits_to_keep=1)
+            got = receiver.to_slots(out.cache)
+            del out
+        for name in names:
+            short = [i for i, x in enumerate(got[name]) if x is not None and x.shape[1] != len(key)]
+            if short:
+                raise ValueError(f"native head: slot {name} layers {short} hold fewer than the {len(key)} head rows")
+        memo[key] = {n: [None if x is None else x.detach() for x in got[n]] for n in names}
+    return memo[key]
+
+
+def head_rows(receiver: ModelAdapter, ids: Tensor, head: Sequence[int] | None) -> HeadRows | None:
+    """The :class:`HeadRows` of unpadded ``ids`` [B, T] (positions 0..T-1) for the receiver's ``head`` ids: per row
+    the longest common prefix of its ids and ``head`` (a row whose span does not open with the whole head keeps the
+    map's rows past the match: the native rows of a head prefix are those of its own prefill, attention being causal);
+    None when ``head`` is None or no row matches a single id."""
+    if head is None or not len(head):
+        return None
+    h = torch.tensor(list(head), dtype=torch.long)
+    n = min(len(h), int(ids.shape[1]))
+    same = (ids[:, :n].cpu() == h[:n]).long()
+    lengths = same.cumprod(dim=1).sum(dim=1)
+    if not bool((lengths > 0).any()):
+        return None
+    return HeadRows(slots=native_head_slots(receiver, head), lengths=lengths)
+
+
+def _put_head(mapped: Slots, head: HeadRows, positions: Tensor) -> None:
+    """Overwrite, in ``mapped`` (per layer [B, n, w]: the last n of the T columns at ``positions`` [T] or [B, T]),
+    every row at a REAL position p < ``head.lengths[b]`` with the native head slot's row p (cast to the mapped dtype);
+    each layer's tensor and list are replaced, never written in place (a callable mapper may return its input).
+    Left-padded rows: pad columns are clamped to position 0, so the real position-0 column of a row is its LAST column
+    at 0."""
+    pos = positions.long().cpu()
+    b = int(next(x for per in mapped.values() for x in per if x is not None).shape[0])
+    pos = (pos[None] if pos.ndim == 1 else pos).expand(b, -1)
+    lengths = head.lengths.long().cpu().expand(b)
+    if int(lengths.max()) == 0 or int(pos.min()) >= int(lengths.max()):
+        return                                                      # no head position in these columns
+    t = int(pos.shape[1])
+    cols = torch.arange(t)
+    zero = torch.where(pos == 0, cols, -1).amax(dim=1, keepdim=True)  # the real position-0 column (-1: none)
+    sel = ((pos > 0) | (cols[None] == zero)) & (pos < lengths[:, None])
+    for name in list(mapped):
+        src = head.slots.get(name)
+        if src is None:
+            continue
+        per = mapped[name] = list(mapped[name])                    # a fresh list: the mapper's may be the caller's
+        for i, x in enumerate(per):
+            if x is None:
+                continue
+            if src[i] is None:
+                raise ValueError(f"native head: slot {name} layer {i} is mapped but has no native head rows")
+            n = int(x.shape[1])
+            s, p = sel[:, t - n:], pos[:, t - n:]
+            if not bool(s.any()):
+                continue                                            # a sliding tail past the head
+            m = int(s.nonzero()[:, 1].max()) + 1                    # head rows sit in the leading m columns
+            rows = src[i].to(x.device, x.dtype).expand(b, -1, -1)
+            idx = p[:, :m].clamp(0, int(rows.shape[1]) - 1).to(x.device)
+            got = torch.gather(rows, 1, idx[..., None].expand(-1, -1, int(x.shape[2])))
+            lead = torch.where(s[:, :m, None].to(x.device), got, x[:, :m])
+            per[i] = lead if m == n else torch.cat([lead, x[:, m:]], dim=1)
+
+
 def mapped_cache(slots: Slots, mapper: Mapper, receiver: ModelAdapter, *, positions: Tensor,
                  map_dtype: torch.dtype | None, cache_dtype: torch.dtype | None = None,
-                 frozen: bool, chunk: int | None = None) -> NativeCache:
+                 frozen: bool, chunk: int | None = None, head: HeadRows | None = None) -> NativeCache:
     """The receiver cache of already captured source ``slots``: map them (:func:`map_chunked`, ``chunk`` tokens at a
     time; slots without RoPE cast to the cache dtype as they are made, the first thing ``from_slots`` does with
     them), then ``receiver.from_slots`` at token ``positions`` ([T] or [B, T]; left-padded rows: pads clamped to 0) in
@@ -133,7 +234,11 @@ def mapped_cache(slots: Slots, mapper: Mapper, receiver: ModelAdapter, *, positi
     Only what ``from_slots`` reads is mapped: a slot the receiver keeps the last ``receiver.slot_rows`` positions of
     (Gemma-4's sliding layers: W - 1) is mapped on those source rows alone (the map is row-wise, so the kept rows are
     bitwise those of a full map; on a 32k Gemma prefix 50 of 60 layers map 1023 rows, not 32768). Packed sequences
-    (1-D ``positions`` that restart) map every row."""
+    (1-D ``positions`` that restart) map every row.
+
+    ``head`` (:class:`HeadRows`, module doc): the mapped rows at real positions below each row's matched head length
+    are replaced by the receiver's native head rows before ``from_slots`` (only the rows a slot keeps: none of a
+    sliding tail that starts past the head). Not for packed sequences."""
     dtype = receiver.dtype if cache_dtype is None else cache_dtype
     if isinstance(mapper, SlotMap):
         mapper = mapper.shard(getattr(receiver, "tp", None))   # a head-sharded receiver: its heads' columns only
@@ -143,6 +248,8 @@ def mapped_cache(slots: Slots, mapper: Mapper, receiver: ModelAdapter, *, positi
     rows = getattr(receiver, "slot_rows", None)          # None: a receiver without the hook (test fakes)
     names = [s.name for s in receiver.cache.slots if getattr(s, "mapped", True)]
     tails = {} if packed or rows is None else {s: n for s in names if (n := rows(s, t)) < t}
+    if head is not None and packed:
+        raise ValueError("mapped_cache: a native head needs one sequence per row, not packed positions")
     if not tails:
         mapped = map_chunked(slots, mapper, map_dtype=map_dtype, chunk=chunk, cast=cast)
     else:
@@ -152,6 +259,8 @@ def mapped_cache(slots: Slots, mapper: Mapper, receiver: ModelAdapter, *, positi
             tail = {k: [None if x is None else x[:, t - n:] for x in per] for k, per in slots.items()}
             mapped.update(map_chunked(tail, mapper, map_dtype=map_dtype, chunk=chunk, cast=cast,
                                       only=[s for s, m in tails.items() if m == n]))
+    if head is not None:
+        _put_head(mapped, head, positions)
     cache = receiver.from_slots(mapped, positions=positions.to(receiver.input_device), dtype=dtype, frozen=frozen)
     del mapped
     return cache
@@ -159,11 +268,13 @@ def mapped_cache(slots: Slots, mapper: Mapper, receiver: ModelAdapter, *, positi
 
 def mapped_prefix(source: ModelAdapter, receiver: ModelAdapter, mapper: Mapper, ids: Tensor, *,
                   map_dtype: torch.dtype | None, cache_dtype: torch.dtype | None = None,
-                  frozen: bool = False) -> NativeCache:
+                  frozen: bool = False, head: Sequence[int] | None = None) -> NativeCache:
     """A mapped prefix of unpadded ``ids`` [B, T] end to end: the source prefills and strips
     (:func:`source_slots`), the map runs, the receiver re-applies its RoPE at 0..T-1 (:func:`mapped_cache`). The
-    eval arm path: ``map_dtype`` = ``EvalSpec.map_dtype``, ``frozen=False``. Runs under the caller's grad mode."""
+    eval arm path: ``map_dtype`` = ``EvalSpec.map_dtype``, ``frozen=False``. ``head`` = the receiver's chat head ids:
+    the rows of each row's matched head prefix are the receiver's native ones (:func:`head_rows`; None = all mapped).
+    Runs under the caller's grad mode."""
     slots = source_slots(source, ids)
     positions = torch.arange(ids.shape[1], dtype=torch.long)
     return mapped_cache(slots, mapper, receiver, positions=positions, map_dtype=map_dtype, cache_dtype=cache_dtype,
-                        frozen=frozen)
+                        frozen=frozen, head=head_rows(receiver, ids, head))

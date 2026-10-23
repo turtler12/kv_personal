@@ -46,7 +46,7 @@ from kvt.evals.base import RESULTS_FORMAT, ArmId, BenchItem, ItemSet, ResultHead
 from kvt.evals.benches import bench as get_bench
 from kvt.evals.choice import ChoiceJob, run_choice
 from kvt.evals.generate import GenJob, GenPlan, RowContext, out_of_budget, run_plans, shard_items
-from kvt.evals.protocol import build_prompt, eval_items
+from kvt.evals.protocol import Prompt, build_prompt, eval_items, head_ids
 from kvt.gen.base import Generator
 from kvt.maps.artifact import SlotMap
 from kvt.models.base import ModelAdapter, Placement
@@ -184,11 +184,13 @@ def run_works(works: Sequence[EvalWork], arm: ArmId, loaded: Loaded, *, models: 
     plans: list[GenPlan] = []
     bases: list[Path] = []
 
-    def prefix(ids: tuple[int, ...]):  # noqa: ANN202
+    def prefix(spec: EvalSpec, p: Prompt):  # noqa: ANN202
+        ids = p.ids[:p.context_len]
         if not ids or arm.backend.kind != "hf":
             return None             # nothing to prefill / a remote backend receives the whole turn
         key = arm.label + "|" + hashlib.sha256(json.dumps(list(ids)).encode()).hexdigest()[:16]
-        return prefix_provider(arm, key, ids, source=loaded.source, slot_map=loaded.slot_map)
+        head = head_ids(spec, loaded.model, loaded.tok, p.thinking) if arm.native_head else None
+        return prefix_provider(arm, key, ids, source=loaded.source, slot_map=loaded.slot_map, head=head)
 
     try:
         for w in works:
@@ -206,14 +208,14 @@ def run_works(works: Sequence[EvalWork], arm: ArmId, loaded: Loaded, *, models: 
             if spec.mode == "choice":
                 if loaded.decoder is None:
                     raise ValueError(f"{spec.id}: choice evals need a local decoding model")
-                jobs = [ChoiceJob(it, p, prefix(p.ids[:p.context_len])) for it, p in prompts]
+                jobs = [ChoiceJob(it, p, prefix(spec, p)) for it, p in prompts]
                 run_choice(spec, arm, jobs, loaded.decoder, speed=speed, served=dict(loaded.served or {}),
                            sink=writer)
                 finish()
                 continue
             if gen is None:
                 raise ValueError(f"{spec.id}: generate / traces evals need a generator")
-            gjobs = _by_document([GenJob(it, p, prefix(p.ids[:p.context_len])) for it, p in prompts],
+            gjobs = _by_document([GenJob(it, p, prefix(spec, p)) for it, p in prompts],
                                  key=lambda j: j.prefix.key if j.prefix is not None else j.item.id)
             ctx = RowContext(spec=spec, arm=arm, rules=rules, fmt=for_spec(loaded.model, loaded.tok),
                              sampling=models[arm.model].sampling,   # the decoding model's (as result_key hashes)
