@@ -18,18 +18,21 @@ from kvt import paths
 from kvt.config.load import load_model, load_pair, load_prompts, read_toml, recipe_table, to_dict
 from kvt.data.pool import load_rule
 
-POOLS = load_rule().builds
-CANONICAL = {"qwen3-1.7b__qwen3-8b": "generic-mix-v1", "ministral-3b__mistral-128b": "generic-mix-v1-mistral-128b",
-             "glm4.7-flash__glm5.3": "generic-mix-v1-glm5.3", "qwen3.5-0.8b__qwen3.5-4b": "generic-mix-v1-qwen3.5",
-             "qwen3.5-2b__qwen3.5-4b": "generic-mix-v1-qwen3.5", "qwen3.5-2b__qwen3.5-9b": "generic-mix-v1-qwen3.5",
-             "qwen3.5-2b__qwen3.5-27b": "generic-mix-v1-qwen3.5"}
+V2 = load_rule("generic-mix-v2").builds
+POOLS = {**load_rule("generic-mix-v1").builds, **V2}
+# lily-merge track C: the Qwen3 pairs keep generic-mix-v1 (its v2 build is byte-identical); every other pair its own
+# generic-mix-v2 build (chat units in its receiver's format; Qwen3.8 = the Qwen3.5 build: one tokenizer, one render)
+CANONICAL = {"qwen3-1.7b__qwen3-8b": "generic-mix-v1", "ministral-3b__mistral-128b": "generic-mix-v2-mistral-128b",
+             "glm4.7-flash__glm5.3": "generic-mix-v2-glm5.3", "qwen3.5-0.8b__qwen3.5-4b": "generic-mix-v2-qwen3.5",
+             "qwen3.5-2b__qwen3.5-4b": "generic-mix-v2-qwen3.5", "qwen3.5-2b__qwen3.5-9b": "generic-mix-v2-qwen3.5",
+             "qwen3.5-2b__qwen3.5-27b": "generic-mix-v2-qwen3.5", "qwen3.5-2b__qwen3.8-27b": "generic-mix-v2-qwen3.5"}
 GENERIC = ("sup1k", "sup1k_nu16", "smoke")
 """The generic pool recipes (task recipes read task docs; the method smokes are 0.6B-pair recipes)."""
 
 
 @pytest.mark.parametrize("pair", sorted(CANONICAL))
 def test_current_maps_use_their_tokenizers_pool_at_32768(pair: str) -> None:
-    assert set(POOLS) == set(CANONICAL.values())
+    assert set(V2) | {"generic-mix-v1"} == set(CANONICAL.values())       # every v2 build serves a pair
     assert set(GENERIC) <= set(recipe_table()["maps"])
     p = load_pair(pair, maps=GENERIC)
     pool = CANONICAL[pair]

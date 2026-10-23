@@ -16,7 +16,6 @@ import pytest
 from kvt.config.load import load_globals, load_models
 from kvt.models import placement as P
 from kvt.pipeline.dag import load_context, plan, plan_lines
-from tests.pins_pending import PINS_PENDING, pipeline_param
 
 H200, B300, B200 = P.Gpus.parse("4x141"), P.Gpus.parse("2x288"), P.Gpus.parse("8x180")
 PAIRS = {"qwen": ("qwen3-1.7b", "qwen3-8b"), "mistral": ("ministral-3b", "mistral-128b"),
@@ -115,7 +114,6 @@ def test_weight_gb_matches_meta_build(name: str) -> None:
 PIPES = Path(__file__).resolve().parents[2] / "configs" / "pipelines"
 
 
-@PINS_PENDING
 @pytest.mark.parametrize("pod", ["4x141", "2x288"])
 def test_mistral_and_glm_pipelines_plan(pod: str, monkeypatch: pytest.MonkeyPatch) -> None:
     """mistral.toml plans on both pods (fit / mapped evals / 128B natives on 3 H200 or 2 B300, the 3B on 1);
@@ -205,7 +203,7 @@ TP_AUTO = {
 }
 
 
-@pytest.mark.parametrize(("name", "pod"), [pipeline_param(n, p) for n, p in TP_AUTO])
+@pytest.mark.parametrize(("name", "pod"), list(TP_AUTO))
 def test_pipelines_plan_tensor_parallel(name: str, pod: str, monkeypatch: pytest.MonkeyPatch) -> None:
     dag = _tp_plan(name, pod, "auto", monkeypatch)
     assert not dag.errors(), "\n".join(map(str, dag.errors()))
@@ -219,7 +217,7 @@ def test_pipelines_plan_tensor_parallel(name: str, pod: str, monkeypatch: pytest
 
 
 @pytest.mark.parametrize("pod", ["4x141", "8x141", "4x288", "8x180"])
-@pytest.mark.parametrize("name", [pipeline_param("ladder-qwen1.7b"), pipeline_param("smoke")])
+@pytest.mark.parametrize("name", ["ladder-qwen1.7b", "smoke"])
 def test_one_gpu_pipelines_are_unchanged_by_auto(name: str, pod: str, monkeypatch: pytest.MonkeyPatch) -> None:
     """Every Qwen ladder pair fits one GPU on every pod: "auto" plans today's DAG (no HF config read, no TP step);
     the smoke pipeline's 128B job is the one TP step."""
@@ -242,7 +240,6 @@ def test_off_is_the_layer_split(pod: str, monkeypatch: pytest.MonkeyPatch) -> No
     assert got["fit:ministral-3b__mistral-128b"] == (need, 1) and all(tp == 1 for _, tp in got.values())
 
 
-@PINS_PENDING
 @pytest.mark.parametrize("pod", ["4x141", "8x180"])
 def test_controls_are_planned_without_tensor_parallel(pod: str, monkeypatch: pytest.MonkeyPatch) -> None:
     """Controls (LoRA / SFT) train the SOURCE, which stays whole: under ``"auto"`` every control step and every

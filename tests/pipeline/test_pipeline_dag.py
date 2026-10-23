@@ -24,7 +24,6 @@ from kvt.models.placement import Gpus
 from kvt.pipeline.base import StepKey
 from kvt.pipeline.dag import Dag, PlanContext, load_context, plan, plan_diff, plan_lines
 from kvt.pipeline.runner import restrict
-from tests.pins_pending import PINS_PENDING, pipeline_param
 
 HEADER = """gpus = {gpus}
 retries = 3
@@ -86,7 +85,7 @@ def errors(dag: Dag) -> str:
     return "\n".join(str(i) for i in dag.errors())
 
 
-@pytest.mark.parametrize("name", [pipeline_param("smoke"), pipeline_param("example")])
+@pytest.mark.parametrize("name", ["smoke", "example"])
 def test_repo_pipelines_plan_cleanly_and_stably(name: str) -> None:
     path = Path(__file__).resolve().parents[2] / "configs" / "pipelines" / f"{name}.toml"
     a, b = plan(load_context(path, gpus=POD)), plan(load_context(path, gpus=POD))
@@ -107,7 +106,6 @@ def test_natives_shared_across_pairs_collapse() -> None:
     assert by_kind(dag)["answers"] == 5                                       # one answer set per receiver
 
 
-@PINS_PENDING
 def test_stats_shared_by_nu_variants(tmp_path: Path) -> None:
     arms = ["native:source", "map:sup1k", "native:receiver"]
     dag = plan(ctx_for(tmp_path, job(GLM, ["sup1k", "sup1k_nu16"], evals=["zebralogic@on"], arms=arms)))
@@ -205,7 +203,6 @@ def test_trace_budget_must_fit(tmp_path: Path) -> None:
     assert not ok.errors(), errors(ok)
 
 
-@PINS_PENDING
 def test_openrouter_natives_are_planned(tmp_path: Path) -> None:
     dag = plan(ctx_for(tmp_path, job(GLM, ["sup1k"], evals=["zebralogic@on"])))
     assert not dag.errors(), errors(dag)

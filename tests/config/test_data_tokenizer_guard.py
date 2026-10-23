@@ -43,17 +43,25 @@ def check(pair: str, maps=(), controls=(), evals=()) -> list[str]:  # noqa: ANN0
 
 
 # Resolved map methods (h16 of the canonical JSON) on datamix ff7cc23d, before [data] existed (computed on the pod):
-# the Qwen3 pairs' generic / task maps, and the pools moved from map_override to [data], are byte-equal.
+# the Qwen3 pairs' generic / task maps are byte-equal. (The Mistral / GLM / Qwen3.5 / Qwen3.8 maps RE-KEY with their own
+# v2 pins of lily-merge track C: user-accepted, the maps are redone; their old keys were 3baa1fe0bcefb4a2 (Mistral
+# sup1k_nu16), d656c0619580ada0 (GLM sup1k), 2cc502ee01fdd425 (Qwen3.5 2B -> 4B sup1k_s2).)
 UNCHANGED = {
     ("qwen3-1.7b__qwen3-8b", "sup1k"): "17d0eb234a986aa7",
     ("qwen3-1.7b__qwen3-8b", "sup1k_tok"): "e4b023b1437bd136",
     ("qwen3-1.7b__qwen3-8b", "sup1k_tok_copy"): "243c49ddcb5df5dd",
     ("qwen3-1.7b__qwen3-8b", "task_quality"): "945f791d6af2769e",
     ("qwen3-0.6b__qwen3-1.7b", "smoke"): "1b4441ab35b8e4b6",
-    ("ministral-3b__mistral-128b", "sup1k_nu16"): "3baa1fe0bcefb4a2",
-    ("glm4.7-flash__glm5.3", "sup1k"): "d656c0619580ada0",
-    ("qwen3.5-2b__qwen3.5-4b", "sup1k_s2"): "2cc502ee01fdd425",
 }
+# The non-Qwen3 pairs' own data (track C pins) and their canonical generic map (configs/recipes.toml header).
+OWN = {"ministral-3b__mistral-128b": ("sup1k_nu16_tok", "generic-mix-v2-mistral-128b",
+                                      "generic-selfstudy-v2-mistral-128b"),
+       "glm4.7-flash__glm5.3": ("sup1k", "generic-mix-v2-glm5.3", "generic-selfstudy-v2-glm5.3"),
+       "qwen3.5-0.8b__qwen3.5-4b": ("sup1k_s2", "generic-mix-v2-qwen3.5", "generic-selfstudy-v2-qwen3.5"),
+       "qwen3.5-2b__qwen3.5-4b": ("sup1k_s2", "generic-mix-v2-qwen3.5", "generic-selfstudy-v2-qwen3.5"),
+       "qwen3.5-2b__qwen3.5-9b": ("sup1k_s2", "generic-mix-v2-qwen3.5", "generic-selfstudy-v2-qwen3.5"),
+       "qwen3.5-2b__qwen3.5-27b": ("sup1k_s2", "generic-mix-v2-qwen3.5", "generic-selfstudy-v2-qwen3.5"),
+       "qwen3.5-2b__qwen3.8-27b": ("sup1k_s2", "generic-mix-v2-qwen3.5", "generic-selfstudy-v2-qwen3.8")}
 
 
 @pytest.mark.parametrize(("pair", "m"), list(UNCHANGED))
@@ -94,20 +102,41 @@ def test_qwen3_pairs_pass() -> None:
     assert check("qwen3-0.6b__qwen3-1.7b", maps=["smoke", "smoke_tok", "ridge_smoke"]) == []
 
 
+def _on_prompts(pair: str, m: str, prompts: str) -> list[str]:
+    """check() of ``pair``'s map ``m`` with its stage-2 prompt set replaced by ``prompts``."""
+    from dataclasses import replace
+
+    p = load_pair(pair, maps=[m])
+    e = p.maps[m]
+    s2 = e.method.stage2
+    meth = replace(e.method, stage2=replace(s2, data=replace(s2.data, prompts=prompts)))   # type: ignore[arg-type]
+    p = replace(p, maps={m: replace(e, method=meth)})
+    return check_data_tokenizers(p, eval_ids=(), models=load_models(), prompts=load_prompt_sets(),
+                                 evals=load_evals(), rules=load_globals(), fingerprint=fake_fp)
+
+
+@pytest.mark.parametrize("pair", sorted(OWN))
+def test_non_qwen3_pairs_plan_on_their_own_pins(pair: str) -> None:
+    m, pool, prompts = OWN[pair]
+    p = load_pair(pair, maps=[m])
+    assert (p.data.pool, p.data.prompts) == (pool, prompts)                         # type: ignore[union-attr]
+    assert check(pair, maps=[m]) == []
+    errs = _on_prompts(pair, m, "generic-selfstudy-v1")                              # the Qwen-counted v1 set
+    assert len(errs) == 1 and "prompt set generic-selfstudy-v1" in errs[0], errs
+
+
+def test_a_set_of_another_family_is_refused() -> None:
+    errs = _on_prompts("qwen3.5-2b__qwen3.5-4b", "sup1k_s2", "generic-selfstudy-v2-mistral-128b")
+    assert len(errs) >= 1 and all("generic-selfstudy-v2-mistral-128b" in e for e in errs)
+    assert _on_prompts("qwen3.5-2b__qwen3.5-4b", "sup1k_s2", "generic-selfstudy-v2-qwen3.8") == []   # one tokenizer
+
+
 def test_mistral_on_qwen_data_is_refused() -> None:
-    errs = check("ministral-3b__mistral-128b", maps=["sup1k_nu16_tok"])
-    assert len(errs) == 1 and "generic-selfstudy-v1" in errs[0] and "qwen3-8b" in errs[0]   # its pool is its own
     errs = check("ministral-3b__mistral-128b", maps=["sup1k_tok_copy"])
     assert any("generic-selfstudy-copy-qwen3-v1" in e for e in errs)
     errs = check("ministral-3b__mistral-128b", maps=["task_quality"], controls=["lora_r3_task_quality"])
     assert any("task data" in e for e in errs) and any("control lora_r3_task_quality" in e for e in errs)
     assert check("ministral-3b__mistral-128b", evals=["ruler_mistral@off"]) == []          # its own tokenizer's RULER
-
-
-def test_glm_and_qwen35_on_qwen_prompts_are_refused() -> None:
-    for pair, m in (("glm4.7-flash__glm5.3", "sup1k"), ("qwen3.5-2b__qwen3.5-4b", "sup1k_s2")):
-        errs = check(pair, maps=[m])
-        assert len(errs) == 1 and "prompt set generic-selfstudy-v1" in errs[0], (pair, errs)
 
 
 def test_generated_eval_sets_follow_their_tokenizer() -> None:

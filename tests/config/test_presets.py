@@ -517,8 +517,8 @@ def test_model_rules_of_the_non_qwen_pairs() -> None:
         d = load_pair(pair, maps=(recipe,)).maps[recipe].method.stage1.docs
         return d.name, d.context_len
 
-    assert docs("ministral-3b__mistral-128b", "sup1k_nu16") == ("generic-mix-v1-mistral-128b", 32768)
-    assert docs("glm4.7-flash__glm5.3") == ("generic-mix-v1-glm5.3", 32768)
+    assert docs("ministral-3b__mistral-128b", "sup1k_nu16") == ("generic-mix-v2-mistral-128b", 32768)   # track C
+    assert docs("glm4.7-flash__glm5.3") == ("generic-mix-v2-glm5.3", 32768)
     assert docs("qwen3-1.7b__qwen3-8b") == ("generic-mix-v1", 32768)
     glm = load_pair("glm4.7-flash__glm5.3", maps=("sup1k",)).maps["sup1k"].method.stage1
     assert dict(glm.intercept) == {"*": "none", "index": "auto"}   # type: ignore[union-attr]

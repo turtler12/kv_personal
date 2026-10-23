@@ -19,7 +19,6 @@ import pytest
 from kvt.config.load import load_globals, load_models, load_pair, recipe_table
 from kvt.config.schema import ConfigError, SpeedConfig
 from kvt.models import placement as P
-from tests.pins_pending import PINS_PENDING
 
 PAIR = "ministral-3b__mistral-128b"
 MAPS = ("s1_nu16", "s1_ld200x32k", "s1_ld25x256k", "sup1k_nu16")
@@ -119,7 +118,6 @@ def test_256k_stage1_fits_4_h200_at_tp4(models, pod: str) -> None:  # noqa: ANN0
         P.tp_layout(src, tgt, gpus, 262144, train=True, degree=4, dims=dims)
 
 
-@PINS_PENDING
 @pytest.mark.parametrize("pod", ["4x150.75", "4x141"])
 def test_longdoc_pipeline_plans(pod: str, monkeypatch: pytest.MonkeyPatch) -> None:
     from kvt.models.placement import Gpus
