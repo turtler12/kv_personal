@@ -17,6 +17,14 @@ override = { "stage1.nu" = 16 }
 preset = "kvlingo"
 evals = "selection"
 override = { "stage1.nu" = 15 }
+[maps.sup1k_nu15_r64]           # one-knob contrast vs sup1k_nu15: stage2.adapter.rank 16 -> 64 (Gemma map iteration)
+preset = "kvlingo"
+evals = "selection"
+override = { "stage1.nu" = 15, "stage2.adapter.rank" = 64 }
+[maps.sup1k_nu15_lr1e3]         # one-knob contrast vs sup1k_nu15: stage2.optim.lr 3e-4 -> 1e-3 (Gemma map iteration)
+preset = "kvlingo"
+evals = "selection"
+override = { "stage1.nu" = 15, "stage2.optim.lr" = 1e-3 }
 
 # Qwen3.5 hybrid pair (qwen3.5-0.8b__qwen3.5-4b, branch qwen35-mapper): stage-1 nu counts BLOCKS of (L, L, L, F)
 # (kvt/methods/reldepth_ridge.py reldepth_bands), so nu 2 here is not the Qwen3 ladder's nu 2.
