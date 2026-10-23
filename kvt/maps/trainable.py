@@ -44,7 +44,7 @@ MLA ``("rope_k", "latent")``). Parameters stay one per (map, part); frozen tenso
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Collection, Iterable, Sequence
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any
 
@@ -337,17 +337,21 @@ class TrainableMap(nn.Module):
             y = y + ym[:, None]
         return y if r is None else y + r
 
-    def forward(self, src: Slots) -> Slots:
+    def forward(self, src: Slots, only: Collection[str] | None = None) -> Slots:
         """Source slots (RoPE-free, per source layer [B, T, w]) -> target slots [B, T, d_out] fp32 on ``device``
-        (None for layers without a map). Trainable layers are differentiable in the adapter parameters."""
-        out: Slots = {s: [None] * self.base.n_target_layers for s in self.base.target_slots()}
+        (None for layers without a map); ``only`` = compute these target slots alone. Trainable layers are
+        differentiable in the adapter parameters."""
+        out: Slots = {s: [None] * self.base.n_target_layers for s in self.base.target_slots()
+                      if only is None or s in only}
         for g in self._groups:
+            if g.slot not in out:
+                continue
             y = self._group(g, src)
             lead = _blocks(g.maps[0], src)[0].shape[:-1]
             for t, yi in zip(g.layers, y.unbind(0), strict=True):      # unbind: one stacked gradient in backward
                 out[g.slot][t] = yi.reshape(*lead, -1)
         for m in self.base.layers:
-            if not self.trainable(m.target_layer, m.target_slot):
+            if m.target_slot in out and not self.trainable(m.target_layer, m.target_slot):
                 x = torch.cat([b.to(self.device) for b in _blocks(m, src)], dim=-1)
                 out[m.target_slot][m.target_layer] = m.apply(x, dtype=torch.float32)
         return out

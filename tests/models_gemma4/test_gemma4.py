@@ -466,3 +466,64 @@ def test_tp2_equals_tp1(tiny_root: Path, name: str) -> None:
     for rank, errs in enumerate(spawn(_tp_rank, 2, "gloo", str(tiny_root), name, threads=THREADS)):
         bad = {k: v for k, v in errs.items() if not v <= (2e-4 if k.startswith("grad") else TOL)}
         assert not bad, f"rank {rank}: {bad}"
+
+
+def _random_e2b_31b_map(src, tgt, seed: int = 0):  # noqa: ANN001, ANN202
+    """A random uncentred SlotMap e2b (gemma4_kv) -> 31b: every target layer of k_sw / v_sw / k_g reads every own-KV
+    source layer's k_src then v_src (nu = all)."""
+    from kvt.maps.artifact import SlotLayerMap, SlotMap
+    from kvt.models.gemma4 import SRC_K, SRC_V
+
+    g = torch.Generator().manual_seed(seed)
+    own = src.lay.own
+    inputs = tuple((i, SRC_K) for i in own) + tuple((i, SRC_V) for i in own)
+    d_in = 2 * len(own) * src.cache.slot(SRC_K).width
+    layers = []
+    for name in ("k_sw", "v_sw", "k_g"):
+        s = tgt.cache.slot(name)
+        for t in s.layers:
+            w = torch.randn(d_in, s.width, generator=g) * d_in ** -0.5
+            layers.append(SlotLayerMap(t, name, inputs, s.heads, w, None, None))
+    return SlotMap({}, {}, tgt.lay.n_layers, tuple(layers), {})
+
+
+def test_mapped_cache_maps_only_the_sliding_tail(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """``mapped_cache`` maps the sliding slots on their last W - 1 source rows only (``slot_rows``) and the full slots
+    on every row: the cache, and the next tokens' logits through it, equal those of mapping every row (SlotMap plain,
+    TrainableMap frozen; the map is row-wise: float tiling noise only)."""
+    from kvt.maps import bridge
+    from kvt.maps.trainable import TrainableMap
+    from kvt.models.base import ModelAdapter
+    from tests.stage2.conftest import distill_cfg
+
+    src, tgt = tiny_kv_adapter(tmp_path / "kv"), tiny_adapter(tmp_path, "31b")
+    assert tgt.slot_rows("k_sw", 30) == W - 1 and tgt.slot_rows("k_g", 30) == 30 and tgt.slot_rows("v_sw", 5) == 5
+    sm = _random_e2b_31b_map(src, tgt)
+    torch.manual_seed(0)
+    tm = TrainableMap(sm, distill_cfg(adapter="lowrank").adapter, [s.name for s in tgt.cache.slots if s.trainable])
+    with torch.no_grad():
+        for prm in tm.parameters():
+            prm.add_(torch.randn(prm.shape, generator=torch.Generator().manual_seed(9)) * 0.05)
+    t, p = 31, 23                                   # p > W: the sliding tail is a strict suffix
+    ids = _ids(t, 11)[None]
+    slots = bridge.source_slots(src, ids[:, :p])
+    calls: list[int] = []
+    real = bridge.map_slots
+
+    def spy(part, mapper, **kw):  # noqa: ANN001, ANN003, ANN202
+        calls.append(int(next(x for per in part.values() for x in per if x is not None).shape[1]))
+        return real(part, mapper, **kw)
+
+    def run(mapper, dtype, frozen: bool) -> torch.Tensor:  # noqa: ANN001
+        cache = bridge.mapped_cache(slots, mapper, tgt, positions=torch.arange(p), map_dtype=dtype, frozen=frozen)
+        return tgt.forward(ids[:, p:], cache, position_ids=torch.arange(p, t)[None], logits_to_keep=t - p).logits
+
+    monkeypatch.setattr(bridge, "map_slots", spy)
+    with torch.no_grad():
+        tail = [run(sm, torch.float32, False), run(tm, None, True)]
+    assert sorted(set(calls)) == [W - 1, p]                     # the sliding slots saw W - 1 rows, the full slots p
+    monkeypatch.setattr(type(tgt), "slot_rows", ModelAdapter.slot_rows)   # every slot on every row (the old path)
+    with torch.no_grad():
+        full = [run(sm, torch.float32, False), run(tm, None, True)]
+    for a, b in zip(tail, full, strict=True):
+        assert _rel(a, b) < 1e-4                    # fp32 GEMM tiling over fewer rows only

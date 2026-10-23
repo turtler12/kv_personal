@@ -14,7 +14,7 @@ already output local heads (``TrainableMap(..., tp=plan)``).
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from typing import TYPE_CHECKING, TypeAlias
 
 import torch
@@ -72,22 +72,31 @@ def stacked(slots: Slots) -> Slots:
     return out
 
 
-def map_slots(slots: Slots, mapper: Mapper, *, map_dtype: torch.dtype | None) -> Slots:
-    """Source slots -> target slots: ``SlotMap.apply(dtype=map_dtype)`` (``map_dtype`` required), or the callable
-    (``map_dtype`` must be None: a callable owns its dtype)."""
+def map_slots(slots: Slots, mapper: Mapper, *, map_dtype: torch.dtype | None,
+              only: Collection[str] | None = None) -> Slots:
+    """Source slots -> target slots (``only``: these target slots alone): ``SlotMap.apply(dtype=map_dtype)``
+    (``map_dtype`` required), or the callable (``map_dtype`` must be None: a callable owns its dtype; a
+    ``TrainableMap`` computes ``only``, any other callable everything, then filtered)."""
     if isinstance(mapper, SlotMap):
         if map_dtype is None:
             raise ValueError("a SlotMap needs an explicit map_dtype")
-        return mapper.apply(slots, dtype=map_dtype)
+        return mapper.apply(slots, dtype=map_dtype, only=only)
     if map_dtype is not None:
         raise ValueError("map_dtype is only for SlotMap mappers")
-    return mapper(slots)
+    if only is None:
+        return mapper(slots)
+    from kvt.maps.trainable import TrainableMap
+
+    if isinstance(mapper, TrainableMap):
+        return mapper(slots, only=only)
+    return {k: v for k, v in mapper(slots).items() if k in only}
 
 
 def map_chunked(slots: Slots, mapper: Mapper, *, map_dtype: torch.dtype | None, chunk: int | None,
-                cast: Mapping[str, torch.dtype] | None = None) -> Slots:
-    """:func:`map_slots` of ``slots`` [B, T, w] ``chunk`` tokens at a time (None: all at once), the pieces joined per
-    layer; the slots named in ``cast`` come back in that dtype (each piece cast as it is made). A map is row-wise, so
+                cast: Mapping[str, torch.dtype] | None = None, only: Collection[str] | None = None) -> Slots:
+    """:func:`map_slots` of ``slots`` [B, T, w] (``only`` its target slots) ``chunk`` tokens at a time (None: all at
+    once), the pieces joined per layer; the slots named in ``cast`` come back in that dtype (each piece cast as it is
+    made). A map is row-wise, so
     this equals one application (only GEMM tiling changes) while its fp32 intermediates (the product, the centred
     and residual terms: several times the mapped slots) exist for one chunk only, which is what bounds a long
     prefix's memory; under autograd every chunk is its own graph, so backward is chunked too."""
@@ -99,7 +108,7 @@ def map_chunked(slots: Slots, mapper: Mapper, *, map_dtype: torch.dtype | None, 
         part = slots if len(starts) == 1 else {k: [None if x is None else x[:, a:a + chunk] for x in per]
                                               for k, per in slots.items()}
         pieces.append({k: [None if x is None else x.to(cast[k]) for x in per] if k in cast else per
-                       for k, per in map_slots(part, mapper, map_dtype=map_dtype).items()})
+                       for k, per in map_slots(part, mapper, map_dtype=map_dtype, only=only).items()})
     if len(pieces) == 1:
         return pieces[0]
     out: Slots = {}
@@ -119,12 +128,30 @@ def mapped_cache(slots: Slots, mapper: Mapper, receiver: ModelAdapter, *, positi
     time; slots without RoPE cast to the cache dtype as they are made, the first thing ``from_slots`` does with
     them), then ``receiver.from_slots`` at token ``positions`` ([T] or [B, T]; left-padded rows: pads clamped to 0) in
     ``cache_dtype`` (default the receiver's ``dtype``). ``frozen=True`` = a grad-carrying stage-2 prefix. A
-    head-sharded receiver takes the SlotMap's columns of its heads (module doc)."""
+    head-sharded receiver takes the SlotMap's columns of its heads (module doc).
+
+    Only what ``from_slots`` reads is mapped: a slot the receiver keeps the last ``receiver.slot_rows`` positions of
+    (Gemma-4's sliding layers: W - 1) is mapped on those source rows alone (the map is row-wise, so the kept rows are
+    bitwise those of a full map; on a 32k Gemma prefix 50 of 60 layers map 1023 rows, not 32768). Packed sequences
+    (1-D ``positions`` that restart) map every row."""
     dtype = receiver.dtype if cache_dtype is None else cache_dtype
     if isinstance(mapper, SlotMap):
         mapper = mapper.shard(getattr(receiver, "tp", None))   # a head-sharded receiver: its heads' columns only
-    mapped = map_chunked(slots, mapper, map_dtype=map_dtype, chunk=chunk,
-                         cast={s.name: dtype for s in receiver.cache.slots if s.rope is None})
+    cast = {s.name: dtype for s in receiver.cache.slots if s.rope is None}
+    t = next(x for per in slots.values() for x in per if x is not None).shape[1]
+    packed = positions.ndim == 1 and positions.numel() > 1 and bool((positions.diff() != 1).any())
+    rows = getattr(receiver, "slot_rows", None)          # None: a receiver without the hook (test fakes)
+    names = [s.name for s in receiver.cache.slots if getattr(s, "mapped", True)]
+    tails = {} if packed or rows is None else {s: n for s in names if (n := rows(s, t)) < t}
+    if not tails:
+        mapped = map_chunked(slots, mapper, map_dtype=map_dtype, chunk=chunk, cast=cast)
+    else:
+        full = [s for s in names if s not in tails]
+        mapped = map_chunked(slots, mapper, map_dtype=map_dtype, chunk=chunk, cast=cast, only=full) if full else {}
+        for n in sorted(set(tails.values())):
+            tail = {k: [None if x is None else x[:, t - n:] for x in per] for k, per in slots.items()}
+            mapped.update(map_chunked(tail, mapper, map_dtype=map_dtype, chunk=chunk, cast=cast,
+                                      only=[s for s, m in tails.items() if m == n]))
     cache = receiver.from_slots(mapped, positions=positions.to(receiver.input_device), dtype=dtype, frozen=frozen)
     del mapped
     return cache

@@ -418,6 +418,12 @@ class ModelAdapter(ABC):
         activations (the capture then chunks by ``prefill_chunk`` only)."""
         return self.dtype.itemsize * sum(s.width * len(s.layers) for s in self.cache.slots), 0
 
+    def slot_rows(self, slot: str, total: int) -> int:
+        """How many of the LAST positions of slot ``slot`` ``from_slots`` reads when the cache holds ``total``
+        positions (a sliding-window layer keeps only its tail): what a map must compute (``kvt.maps.bridge.
+        mapped_cache``). Default: every position."""
+        return int(total)
+
     def cache_bytes(self, tokens: int) -> int:
         """Bytes of the native cache after a ``tokens``-token no-grad prefill: sizing only (``capture_chunk``, the nu
         sweep's map room). Default: ``capture_bytes()[0]`` per token (a cache that holds every position)."""

@@ -949,6 +949,11 @@ class Gemma4Adapter(ModelAdapter):
         inter = max(int(layer.mlp.gate_proj.out_features) for layer in self._layers())
         return elem * kv, elem * (3 * inter + 6 * self.lay.hidden)
 
+    def slot_rows(self, slot: str, total: int) -> int:
+        """Base-class contract: ``k_sw`` / ``v_sw`` the last W - 1 positions (all :meth:`from_slots` keeps of a
+        sliding layer), every other slot all ``total``."""
+        return min(int(total), self.lay.window - 1) if slot in ("k_sw", "v_sw") else int(total)
+
     def cache_bytes(self, tokens: int) -> int:
         """Base-class contract: sliding layers hold at most W positions, full layers every one (K and V each; whole-
         model heads, an upper bound under TP). The 31B at 32k: ~3.5 GB, not the ~49 GB of every slot at stride 1."""
