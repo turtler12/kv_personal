@@ -12,6 +12,8 @@ eval-longctx pin for the MRCR / eval-prompt n-gram checks) runs on the pod:
   rows, carry rows byte-identical to the copy pin, units never reused / never excluded ones, every whole prompt <= its
   target <= L - A, deterministic sha, TOML + pin load, prompt tokens match the receiver's chat format.
 * pin_chat_units: side split, the self-study prefixes checked against the units pin.
+* Chat contexts are plain role-labelled text (no chat markup, think blocks dropped); the build refuses any row whose
+  user text encodes to special / added tokens of the receiver tokenizer (:func:`special_token_rows`).
 """
 
 from __future__ import annotations
@@ -155,8 +157,9 @@ def dialogue_ctx(seed: int) -> str:
 def chat_ctx(seed: int, n: int = 5) -> tuple[str, list[str]]:
     rng = random.Random(seed)
     cats = [rng.choice(("math", "math", "code", "science")) for _ in range(n)]
-    full = "\n".join(chat_conv(seed * 100 + i, c) for i, c in enumerate(cats)) + "\n<|im_start|>user"
-    return full[len(TG.CHAT_HEAD):], cats
+    plain = [TG.plain_conversation(chat_conv(seed * 100 + i, c)) for i, c in enumerate(cats)]
+    assert all(p is not None for p in plain)
+    return TG.CHAT_SEP.join(plain), cats  # type: ignore[arg-type]
 
 
 CTX = {"code": code_ctx(1), "dialogue": dialogue_ctx(2), "web": web_doc(3)}
@@ -272,7 +275,37 @@ def test_chat_parsing() -> None:
     ms = TG.messages(ctx)
     assert [m[0] for m in ms] == ["user", "assistant"] * 4
     assert all(ctx[o:o + len(c)] == c for _r, c, o in ms)
-    assert ctx.endswith("<|im_end|>\n<|im_start|>user")
+    assert ctx.startswith("User: ") and not any(m in ctx for m in TG.CHAT_MARKUP)
+    assert all(c == c.strip() and c for _r, c, _o in ms)
+    src = [chat_conv(700 + i, c) for i, c in enumerate(cats)]
+    for (_r, c, _o), s in zip(ms[1::2], src, strict=True):          # the reply = the final answer, reasoning dropped
+        assert c == s.split("</think>", 1)[1].removesuffix("<|im_end|>").strip()
+
+
+def test_plain_conversation() -> None:
+    conv = "<|im_start|>user\nWhat is 2 + 2?<|im_end|>\n<|im_start|>assistant\n<think>\nadd them\n</think>\n\n4<|im_end|>"
+    assert TG.plain_conversation(conv) == "User: What is 2 + 2?\n\nAssistant: 4"
+    assert TG.messages("User: a\nb\n\nc\n\nAssistant: d") == [("user", "a\nb\n\nc", 6), ("assistant", "d", 25)]
+    bad = [conv.replace("2 + 2?", "2 + 2?\nAssistant: 5"),                      # a label line: ambiguous parse
+           conv.replace("2 + 2?", "<|endoftext|>"), conv.replace("2 + 2?", "[INST] hi [/INST]"),
+           conv.replace("\n4", "\n<think>4"), conv.replace("</think>", ""),     # think left / unclosed
+           conv.replace("<|im_start|>user", "<|im_start|>system"), conv.replace("What is 2 + 2?", " "),
+           conv + "\ntrailing"]
+    assert all(TG.plain_conversation(b) is None for b in bad)
+
+
+def test_special_token_guard() -> None:
+    from g_data_util import tokenizer
+
+    from kvt.data import selfstudy_build as SB
+
+    tok = tokenizer("qwen3-8b")
+    ctx, _cats = chat_ctx(3, 4)
+    marked = "\n".join(chat_conv(300 + i, "math") for i in range(2))
+    got = SB.special_token_rows(tok, {"plain": ctx + "\n\nRepeat my second message.", "marked": marked,
+                                      "think": "a <think> b", "end": "x<|endoftext|>"})
+    assert set(got) == {"marked", "think", "end"}
+    assert set(got["marked"]) >= set(tok.convert_tokens_to_ids(["<|im_start|>", "<|im_end|>", "<think>"]))
 
 
 def test_phrasings_clean() -> None:
@@ -414,7 +447,8 @@ def test_tasks_build(roots: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatc
         t = TG.Task(s["subtype"], s["source"], s["question"], s["gold"], s["detail"], s["pos"], s["absent"])
         assert TG.verify(r["context"], t) == [], s["id"]
         if s["source"] == "chat":
-            assert r["context"].endswith("<|im_end|>\n<|im_start|>user") and "<|im_start|>assistant" in r["context"]
+            assert r["context"].startswith("User: ") and "\n\nAssistant: " in r["context"]
+            assert not any(m in r["context"] for m in TG.CHAT_MARKUP)
         assert not TG.banned_in(s["question"])
     assert all(by_id[s["id"]]["id"].startswith(f"tasks:{s['subtype']}:") for s in side)
     pset = load_prompt_set("tasks-fixture", root=cfg_root)
@@ -430,6 +464,46 @@ def test_tasks_build(roots: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatc
     assert sum(r.family == "tasks" for r in train) == n_add - n_held
     held_units = {u for s in side if s["heldout"] for u in s["units"]}
     assert not held_units & {u for s in side if not s["heldout"] for u in s["units"]}
+
+
+class SpecialToyTok(ToyTok):
+    """ToyTok with Qwen3's chat markers as single special tokens (ids 10**6 + i)."""
+
+    MARKS = ("<|im_start|>", "<|im_end|>", "<think>", "</think>")
+    all_special_ids = tuple(10**6 + i for i in range(len(MARKS)))
+
+    def encode(self, text: str, add_special_tokens: bool = False) -> list[int]:
+        out: list[int] = []
+        for part in re.split("(" + "|".join(re.escape(m) for m in self.MARKS) + ")", text):
+            out += [10**6 + self.MARKS.index(part)] if part in self.MARKS else super().encode(part)
+        return out
+
+
+def test_tasks_build_refuses_markup(roots: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A row whose text holds chat markup (here: the old open user turn appended to a generated context) makes the
+    build refuse: zero special tokens per row is enforced by the builder itself."""
+    from kvt.config.load import load_model
+    from kvt.data import selfstudy_build as SB
+
+    spec = load_model("qwen3-8b")
+    monkeypatch.setattr(SB, "_tokenizer", lambda model, cache_dir: (spec, SpecialToyTok(), "fp"))
+    _fixture_pins(roots)
+    SB.build_added("qwen3-8b", 9216, 1024, SB.TASKS_CARRY_PIN, add_family="copy", n_add=20, n_heldout_add=5,
+                   log=lambda _m: None)
+    kw = {"n_add": 60, "n_heldout_add": 10, "salt": "t", "log": lambda _m: None, "check_evals": False,
+          "gates": False}
+    SB._build_added_tasks("qwen3-8b", 9216, 1024, "tasks-ok", **kw)              # plain chat: builds
+    orig = SB.tasks_rows
+
+    def marked(*a: object, **k: object) -> tuple:
+        rows, side, info = orig(*a, **k)
+        i = next(i for i, r in enumerate(rows) if ":carry:" not in r["id"])
+        rows[i] = {**rows[i], "context": rows[i]["context"] + "\n<|im_start|>user"}
+        return rows, side, info
+
+    monkeypatch.setattr(SB, "tasks_rows", marked)
+    with pytest.raises(AssertionError, match="special / added tokens"):
+        SB._build_added_tasks("qwen3-8b", 9216, 1024, "tasks-bad", **kw)
 
 
 def test_pin_chat_units(roots: Path, tmp_path: Path) -> None:

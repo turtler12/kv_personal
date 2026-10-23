@@ -169,18 +169,20 @@ override = { "stage1.token_features" = "embed_t_tm1", "stage2.data.prompts" = "g
 # def, k-th occurrence of a recurring term, a speaker's / my k-th turn, which quote is earlier / document order,
 # counts + enumerations, definition / callers / alias / who-said, file + scope / turn / paragraph of a quote, the
 # reply to my k-th request of a kind, + 40 of copy's table / log rows verbatim. Contexts 1k-8k (prompts <= 8,192
-# Qwen3-8B tokens), thinking off. configs/prompts/generic-selfstudy-tasks-qwen3-v1.toml (kvt/data/tasks_gen.py).
+# Qwen3-8B tokens), thinking off. configs/prompts/generic-selfstudy-tasks-qwen3-v2.toml (kvt/data/tasks_gen.py; v2 =
+# v1 with chat-sourced contexts as PLAIN "User: / Assistant:" transcripts, think blocks dropped: v1 held Qwen3 chat
+# markup as text and the stage-2 loader refused it).
 # Coupled, as the copy arms: n_train / n_heldout = v1's 1,280 / 100 + 545 / 45 tasks rows = 1,825 / 145, prompt_cap
 # 8,192, context_len 9,216. Held fixed: s1_tok's stage-1 map (embed_t_tm1, nu 8, generic-mix-v1 200 x 32k), answers
 # cap 1,024, supervise both, rank-16 linear adapter, lr / optimizer / constant schedule, early stop, seed 0.
 [maps.sup1k_tok_tasks]            # E1 vs sup1k_tok: stage2.data.prompts v1 -> tasks (question mapped, as sup1k_tok)
 preset = "kvlingo"
 evals = "selection"
-override = { "stage1.token_features" = "embed_t_tm1", "stage2.data.prompts" = "generic-selfstudy-tasks-qwen3-v1", "stage2.data.n_train" = 1825, "stage2.data.n_heldout" = 145, "stage2.data.prompt_cap" = 8192, "stage2.data.context_len" = 9216 }
+override = { "stage1.token_features" = "embed_t_tm1", "stage2.data.prompts" = "generic-selfstudy-tasks-qwen3-v2", "stage2.data.n_train" = 1825, "stage2.data.n_heldout" = 145, "stage2.data.prompt_cap" = 8192, "stage2.data.context_len" = 9216 }
 [maps.sup1k_tok_tasks_qn]         # E2 vs sup1k_tok_copy: stage2.data.prompts copy -> tasks, nothing else (question native)
 preset = "kvlingo"
 evals = "selection"
-override = { "stage1.token_features" = "embed_t_tm1", "stage2.data.prompts" = "generic-selfstudy-tasks-qwen3-v1", "stage2.data.n_train" = 1825, "stage2.data.n_heldout" = 145, "stage2.data.prompt_cap" = 8192, "stage2.data.context_len" = 9216, "stage2.data.mapped" = "context" }
+override = { "stage1.token_features" = "embed_t_tm1", "stage2.data.prompts" = "generic-selfstudy-tasks-qwen3-v2", "stage2.data.n_train" = 1825, "stage2.data.n_heldout" = 145, "stage2.data.prompt_cap" = 8192, "stage2.data.context_len" = 9216, "stage2.data.mapped" = "context" }
 # Causal token window (round 5, 2026-10-23: the mapped cache lacks context bound across several tokens; vt never
 # follows a reverse hop, mk3 falls back to recent look-alike lines): one knob vs s1_tok / sup1k_tok =
 # stage1.token_features embed_t_tm1 -> embed_win = [E_t, E_{t-1}, mean E_{t-2..t-5}, mean E_{t-6..t-13},

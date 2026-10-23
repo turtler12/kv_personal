@@ -22,6 +22,15 @@ Subtypes (:data:`SUBTYPES`; the 10th, ``carry``, is copy's table / log rows take
   number + first sentence of a web sentence.
 * ``chatrecall``: in a transcript of several AM-Qwen3 chats, the reply to the k-th request of a category.
 
+**Chat contexts are plain text** (:func:`plain_conversation`, :func:`messages`): stage data never carries a model's
+chat markup as text (the receiver's own chat format wraps the whole user turn only). A chat-units conversation (stored
+with Qwen3 markup, the source of stage 1's chat text) is rendered as role-labelled plain text: every message
+``"User: " + content`` / ``"Assistant: " + content`` (content stripped), messages and packed conversations joined by
+one blank line (:data:`CHAT_SEP`); an assistant message's ``<think>...</think>`` reasoning block is DROPPED (the final
+answer only). A conversation is not used when a message is empty, holds a line starting ``User:`` / ``Assistant:``
+(the transcript must parse back unambiguously), any chat markup of any model (:data:`CHAT_MARKUP`), an unclosed think
+block, or a role other than user / assistant.
+
 Every generator has the signature ``(rng, context, src, u_pos, count, **opts) -> Task | None`` and works on the FINAL
 (cut) context; :func:`verify` re-derives the gold from the context and the task's ``detail`` alone. Quotes are
 unique in the context and never come from the last line (the cut may end inside it); absent variants quote a
@@ -43,7 +52,8 @@ from typing import Any
 
 from kvt.data import copy_gen as CG
 
-__all__ = ["BANNED", "PHRASINGS", "SUBTYPES", "Task", "banned_in", "generate", "phrasing_ngrams", "verify"]
+__all__ = ["BANNED", "CHAT_LABELS", "CHAT_SEP", "PHRASINGS", "SUBTYPES", "Task", "banned_in", "generate", "messages",
+           "phrasing_ngrams", "plain_conversation", "verify"]
 
 SUBTYPES = ("next", "span", "kth", "turn", "order", "count", "xref", "locate", "chatrecall", "carry")
 GENERATED = SUBTYPES[:-1]
@@ -62,7 +72,10 @@ LOOKALIKE_JACCARD = 0.5
 TAIL_POS = 0.85                   # kth / turn / chatrecall: from this u_pos on, a gold without a later look-alike is allowed
 CAT_PHRASE = {"math": "solve a math problem", "code": "solve a programming problem",
               "science": "answer a science question"}
-CHAT_HEAD = "<|im_start|>user\n"
+CHAT_LABELS = {"user": "User: ", "assistant": "Assistant: "}   # the plain chat transcript format (module docstring)
+CHAT_SEP = "\n\n"
+CHAT_MARKUP = ("<|", "|>", "<think>", "</think>", "[INST]", "[/INST]", "<start_of_turn>", "<end_of_turn>", "<s>",
+               "</s>", "<bos>", "<eos>")     # chat-template markup of any model: a conversation holding one is dropped
 
 Count = Callable[[str], int]
 
@@ -289,7 +302,9 @@ _FILE = re.compile(r"^# file: (\S.*)$")
 _DEF = re.compile(r"^(\s*)(?:async\s+)?def (\w+)\s*\(")
 _CLASS = re.compile(r"^(\s*)class (\w+)\b")
 _SPEAKER = re.compile(r"^(Speaker \d+): ?(.*)$")
-_MSG = re.compile(r"<\|im_start\|>(user|assistant)\n(.*?)<\|im_end\|>", re.S)
+_SRC_MSG = re.compile(r"<\|im_start\|>(\w+)\n(.*?)<\|im_end\|>", re.S)   # the chat UNITS' markup (parsed, never emitted)
+_ROLE_HEAD = re.compile(r"(?:\A|(?<=\n\n))(User|Assistant): ")
+_LABEL_LINE = re.compile(r"(?m)^\s*(?:User|Assistant):")
 
 
 @dataclass
@@ -347,15 +362,36 @@ def turns(ctx: str) -> list[tuple[int, str, str, int]]:
     return out
 
 
+def plain_conversation(text: str) -> str | None:
+    """A chat-units conversation (Qwen3 markup: ``<|im_start|>role\ncontent<|im_end|>`` messages) as the plain
+    transcript of the module docstring, or None when it cannot be rendered cleanly."""
+    ms = _SRC_MSG.findall(text)
+    if not ms or _SRC_MSG.sub("", text).strip():
+        return None
+    out = []
+    for i, (role, c) in enumerate(ms):
+        if role != ("user", "assistant")[i % 2]:
+            return None
+        if role == "assistant":
+            if c.count("<think>") != c.count("</think>") or c.count("</think>") > 1:
+                return None
+            c = c.split("</think>", 1)[1] if "</think>" in c else c       # the reasoning block is dropped
+        c = c.strip()
+        if not c or _LABEL_LINE.search(c) or any(m in c for m in CHAT_MARKUP):
+            return None
+        out.append(CHAT_LABELS[role] + c)
+    return CHAT_SEP.join(out)
+
+
 def messages(ctx: str) -> list[tuple[str, str, int]]:
-    """(role, content, offset of the content in ``ctx``) of every complete chat message (the context starts after the
-    receiver's user head)."""
-    full = CHAT_HEAD + ctx
-    return [(m[1], m[2], m.start(2) - len(CHAT_HEAD)) for m in _MSG.finditer(full)]
-
-
-def final_answer(content: str) -> str:
-    return (content.split("</think>", 1)[1] if "</think>" in content else content).strip()
+    """(role, content, offset of the content in ``ctx``) of every message of a plain chat transcript (a message runs
+    from its ``User: `` / ``Assistant: `` label, at the start or after a blank line, to the next label's blank line)."""
+    heads = list(_ROLE_HEAD.finditer(ctx))
+    out = []
+    for i, m in enumerate(heads):
+        end = heads[i + 1].start() - len(CHAT_SEP) if i + 1 < len(heads) else len(ctx)
+        out.append((m[1].lower(), ctx[m.end():end], m.end()))
+    return out
 
 
 def _quote(rng: random.Random, s: str, code: bool) -> str:
@@ -553,6 +589,8 @@ def _term_units(ctx: str, src: str, lo: int, hi: int) -> dict[str, list[Unit]]:
     for w, n in c.items():
         if not lo <= n <= hi or w.lower() in _STOP or w in _CODE_SKIP or banned_in(w) or "'" in w:
             continue
+        if src == "chat" and w + ": " in CHAT_LABELS.values():          # a role label is not a term
+            continue
         occ = _occ(ctx, w)
         if len(occ) != n:
             continue
@@ -667,7 +705,7 @@ def gen_turn(rng: random.Random, ctx: str, src: str, u_pos: float, count: Count,
         else:
             if j + 1 >= len(ms) or ms[j + 1][0] != "assistant":
                 continue
-            g = final_answer(ms[j + 1][1])
+            g = ms[j + 1][1].strip()
             lo, hi = REPLY_TOKENS["turn"]
             off = ms[j + 1][2] + ms[j + 1][1].index(g) if g else 0      # the reproduced reply's position
         if not g or banned_in(g) or any(m in g for m in _MARKUP):
@@ -696,7 +734,9 @@ def _verify_turn(ctx: str, t: Task) -> list[str]:
     if len(users) != d["n"]:
         return ["user message count differs"]
     j = users[d["k"] - 1]
-    g = ms[j][1].strip() if d["form"] == "my" else final_answer(ms[j + 1][1])
+    if j + (d["form"] != "my") >= len(ms):
+        return ["chat turn missing"]
+    g = ms[j][1].strip() if d["form"] == "my" else ms[j + 1][1].strip()
     return [] if g == t.gold else ["chat turn differs from the gold"]
 
 
@@ -1131,7 +1171,7 @@ def gen_chatrecall(rng: random.Random, ctx: str, src: str, u_pos: float, count: 
             j = users[k]
             if not ok or j + 1 >= len(ms) or ms[j + 1][0] != "assistant":
                 continue
-            g = final_answer(ms[j + 1][1])
+            g = ms[j + 1][1].strip()
             if g and not banned_in(g) and not any(x in g for x in _MARKUP):
                 cands.append((c, i, m, j, g, ms[j + 1][2] + ms[j + 1][1].index(g)))   # the reply's position
     for c, i, m, j, g, off in _nearest(cands, lambda x: x[5] / len(ctx), u_pos)[:6]:
@@ -1160,7 +1200,7 @@ def _verify_chatrecall(ctx: str, t: Task) -> list[str]:
     if len(same) != d["m"] or same[d["i"] - 1] != d["request_index"]:
         return ["category index differs"]
     j = users[d["request_index"]]
-    if not ms[j][1].strip().startswith(d["request"]) or final_answer(ms[j + 1][1]) != t.gold:
+    if j + 1 >= len(ms) or not ms[j][1].strip().startswith(d["request"]) or ms[j + 1][1].strip() != t.gold:
         return ["reply differs from the gold"]
     return []
 
