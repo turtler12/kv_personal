@@ -1,5 +1,5 @@
-# Ministral-3-3B -> Mistral-Medium-3.5-128B: the generic KVLingo map (sup1k recipe at the knee nu of the stage-1 sweep,
-# docs/RUN_TRACKER.md), then the screen evals, then the pair plot. Same recipe and eval flow as the Qwen ladder
+# Ministral-3-3B -> Mistral-Medium-3.5-128B: the generic KVLingo map sup1k_nu16_tok (the canonical gqa recipe of
+# 2026-10-23 = token features embed_t_tm1, at the knee nu 16 of the stage-1 sweep, docs/RUN_TRACKER.md), then the screen evals, then the pair plot. Same recipe and eval flow as the Qwen ladder
 # (ladder-qwen1.7b.toml); the receiver never thinks, so ZebraLogic is its visible-CoT protocol (zebralogic@off).
 # Iterate with `evals` + `think` and `pass` (docs/RUN.md, "Choosing evals and passes"); `kvt run <this file> --replan`.
 # As committed: step 1 (screen6 at n = 100; user 2026-10-21: no n > 100 yet).
@@ -16,9 +16,9 @@ pass = "screen"                      # first screen_n items only
 
 [[jobs]]
 pair = "ministral-3b__mistral-128b"
-maps = ["sup1k_nu16"]
+maps = ["sup1k_nu16_tok"]
 controls = []
-arms = ["native:source", "map:sup1k_nu16", "native:receiver", "qonly:receiver"]
+arms = ["native:source", "map:sup1k_nu16_tok", "native:receiver", "qonly:receiver"]
 
 [[plots]]
 name = "ministral-3b_mistral-128b"

@@ -13,6 +13,8 @@ screen_n = "none"                    # globals runner.screen_n (100)
 
 [[jobs]]
 pair = "glm4.7-flash__glm5.3"
+# sup1k = the EXPLICIT non-token recipe: token features for mla_dsa sources are CPU-tested only; switch to sup1k_tok
+# after a GPU smoke (configs/recipes.toml, canonical table).
 maps = ["sup1k"]
 controls = []
 evals = ["think_only"]

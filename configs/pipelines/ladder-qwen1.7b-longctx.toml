@@ -13,27 +13,27 @@ pass = "full"                        # "screen" = first screen_n items only; "fu
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-4b"
-maps = ["sup1k"]
+maps = ["sup1k_tok"]
 controls = []
-arms = ["native:source", "map:sup1k", "native:receiver", "qonly:receiver"]
+arms = ["native:source", "map:sup1k_tok", "native:receiver", "qonly:receiver"]
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-8b"
-maps = ["sup1k"]
+maps = ["sup1k_tok"]
 controls = []
-arms = ["native:source", "map:sup1k", "native:receiver", "qonly:receiver"]
+arms = ["native:source", "map:sup1k_tok", "native:receiver", "qonly:receiver"]
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-14b"
-maps = ["sup1k"]
+maps = ["sup1k_tok"]
 controls = []
-arms = ["native:source", "map:sup1k", "native:receiver", "qonly:receiver"]
+arms = ["native:source", "map:sup1k_tok", "native:receiver", "qonly:receiver"]
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-32b"
-maps = ["sup1k"]
+maps = ["sup1k_tok"]
 controls = []
-arms = ["native:source", "map:sup1k", "native:receiver", "qonly:receiver"]
+arms = ["native:source", "map:sup1k_tok", "native:receiver", "qonly:receiver"]
 
 [[plots]]                            # every native + the generic map of the 4 pairs, per eval (one hue per receiver)
 name = "qwen-ladder-longctx"

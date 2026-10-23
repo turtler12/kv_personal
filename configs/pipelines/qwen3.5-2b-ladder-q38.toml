@@ -1,3 +1,5 @@
+# Recipe (2026-10-23): sup1k_s2 is the EXPLICIT non-token canonical recipe of qwen3_5 sources; switch to sup1k_s2_tok
+# (+ token features) after a GPU smoke (configs/recipes.toml, canonical table).
 # The Qwen3.5 2B receiver ladder with the Qwen3.8 27B rung: Qwen3.5-2B into Qwen3.5-4B / Qwen3.5-9B / Qwen3.8-27B (the
 # 27B is QWEN3.8: its ModelSpec.label "Qwen3.8-27B" names it in the title, the legend and the map caption). The 4B / 9B
 # jobs are byte-for-byte the jobs of configs/pipelines/qwen3.5-2b-ladder.toml and every pipeline-level knob equals that

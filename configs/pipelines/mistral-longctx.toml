@@ -15,9 +15,9 @@ pass = "full"                        # RULER: all 390 (13 tasks x 4k/8k/16k); MR
 
 [[jobs]]
 pair = "ministral-3b__mistral-128b"
-maps = ["sup1k_nu16"]
+maps = ["sup1k_nu16_tok"]
 controls = []
-arms = ["native:source", "map:sup1k_nu16", "native:receiver", "qonly:receiver"]
+arms = ["native:source", "map:sup1k_nu16_tok", "native:receiver", "qonly:receiver"]
 
 [[plots]]
 name = "ministral-3b_mistral-128b-longctx"

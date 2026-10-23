@@ -1,3 +1,5 @@
+# Recipe (2026-10-23): sup1k_s2 is the EXPLICIT non-token canonical recipe of qwen3_5 sources; switch to sup1k_s2_tok
+# (+ token features) after a GPU smoke (configs/recipes.toml, canonical table).
 # Qwen3.5-0.8B -> Qwen3.5-4B (Gated DeltaNet hybrid; branch qwen35-mapper, scratchpads/qwen35/STATE.md): the stage-2
 # map sup1k_s2 (nu = 2 blocks, kvlingo rank-16 KL adapter; configs/recipes.toml, Qwen3.5 section) on screen6 at
 # n = 100 with each model's recommended sampling (ModelSpec.sampling), and the pair plot. The branch's contrasts

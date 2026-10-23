@@ -1,4 +1,5 @@
-# Qwen3 receiver ladder: the generic KVLingo map "sup1k" (nu 8) from Qwen3-1.7B into 4B / 8B / 14B / 32B, the ladder
+# Qwen3 receiver ladder: the generic KVLingo map "sup1k_tok" (the canonical gqa recipe 2026-10-23: sup1k + token
+# features embed_t_tm1, nu 8; configs/recipes.toml) from Qwen3-1.7B into 4B / 8B / 14B / 32B, the ladder
 # plot and one pair plot per receiver. The four jobs are identical apart from the pair (answers cap 1024, user decision
 # 2026-10-21); answers and natives (local HF bf16) are generated fresh.
 # Iterate with `evals` + `think` (which datasets, which thinking modes) and `pass` (docs/RUN.md, "Choosing evals and
@@ -22,27 +23,27 @@ pass = "full"                        # "screen" = first screen_n items only; "fu
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-4b"
-maps = ["sup1k"]
+maps = ["sup1k_tok"]
 controls = []
-arms = ["native:source", "map:sup1k", "native:receiver", "qonly:receiver"]
+arms = ["native:source", "map:sup1k_tok", "native:receiver", "qonly:receiver"]
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-8b"
-maps = ["sup1k"]
+maps = ["sup1k_tok"]
 controls = []
-arms = ["native:source", "map:sup1k", "native:receiver", "qonly:receiver"]
+arms = ["native:source", "map:sup1k_tok", "native:receiver", "qonly:receiver"]
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-14b"
-maps = ["sup1k"]
+maps = ["sup1k_tok"]
 controls = []
-arms = ["native:source", "map:sup1k", "native:receiver", "qonly:receiver"]
+arms = ["native:source", "map:sup1k_tok", "native:receiver", "qonly:receiver"]
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-32b"
-maps = ["sup1k"]
+maps = ["sup1k_tok"]
 controls = []
-arms = ["native:source", "map:sup1k", "native:receiver", "qonly:receiver"]
+arms = ["native:source", "map:sup1k_tok", "native:receiver", "qonly:receiver"]
 
 [[plots]]                            # every native + the generic map of the 4 pairs, per eval (one hue per receiver)
 name = "qwen-ladder"

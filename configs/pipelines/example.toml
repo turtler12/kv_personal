@@ -1,4 +1,5 @@
-# Example production pipeline (design.md section 3 "pod-1020"): the GLM sup1k map and the Qwen 1.7B-source ladder on
+# Example production pipeline (design.md section 3 "pod-1020"): the GLM sup1k map and the Qwen 1.7B-source sup1k_tok
+# ladder on
 # one 8 x H200 pod, with the GLM pair plot and the receiver-ladder plot. Phases are fixed (answers / traces || stats ->
 # fit -> screen -> score -> plot -> full -> score -> plot); natives are independent nodes shared across pairs.
 gpus = "auto"                        # every visible GPU (step GPUs derive from their memory; --plan lists the layouts)
@@ -9,6 +10,8 @@ screen_n = "none"                    # globals runner.screen_n (100)
 
 [[jobs]]
 pair = "glm4.7-flash__glm5.3"
+# GLM keeps sup1k (explicit non-token: token features for mla_dsa are CPU-tested only; switch
+# to sup1k_tok after a GPU smoke). The Qwen jobs run the canonical gqa recipe sup1k_tok.
 maps = ["sup1k"]
 controls = []
 evals = ["think_only"]
@@ -18,35 +21,35 @@ arms = ["native:source", "map:sup1k", "native:receiver"]
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-4b"
-maps = ["sup1k"]
+maps = ["sup1k_tok"]
 controls = []
 evals = ["core13"]
 think = ["off"]
-arms = ["native:source", "map:sup1k", "native:receiver", "qonly:receiver"]
+arms = ["native:source", "map:sup1k_tok", "native:receiver", "qonly:receiver"]
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-8b"
-maps = ["sup1k"]
+maps = ["sup1k_tok"]
 controls = []
 evals = ["core13"]
 think = ["off"]
-arms = ["native:source", "map:sup1k", "native:receiver", "qonly:receiver"]
+arms = ["native:source", "map:sup1k_tok", "native:receiver", "qonly:receiver"]
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-14b"
-maps = ["sup1k"]
+maps = ["sup1k_tok"]
 controls = []
 evals = ["core13"]
 think = ["off"]
-arms = ["native:source", "map:sup1k", "native:receiver", "qonly:receiver"]
+arms = ["native:source", "map:sup1k_tok", "native:receiver", "qonly:receiver"]
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-32b"
-maps = ["sup1k"]
+maps = ["sup1k_tok"]
 controls = []
 evals = ["core13"]
 think = ["off"]
-arms = ["native:source", "map:sup1k", "native:receiver", "qonly:receiver"]
+arms = ["native:source", "map:sup1k_tok", "native:receiver", "qonly:receiver"]
 
 [[plots]]
 name = "glm-pair"

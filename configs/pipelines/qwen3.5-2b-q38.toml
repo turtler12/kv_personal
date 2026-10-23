@@ -1,3 +1,5 @@
+# Recipe (2026-10-23): sup1k_s2 is the EXPLICIT non-token canonical recipe of qwen3_5 sources; switch to sup1k_s2_tok
+# (+ token features) after a GPU smoke (configs/recipes.toml, canonical table).
 # Qwen3.5-2B -> Qwen3.8-27B: the Qwen3.5 2B ladder's recipe (configs/pipelines/qwen3.5-2b-ladder.toml) with the Qwen3.8
 # 27B receiver. Map sup1k_s2 (configs/recipes.toml, Qwen3.5 section: reldepth ridge at nu = 2 BLOCKS of (L, L, L, F),
 # DeltaNet features = the source's normalized layer input h, then the kvlingo rank-16 KL adapter on the receiver's own

@@ -5,14 +5,28 @@
 # `evals` = the job evals a recipe's arm runs on: "selection" (all of them) | "own_task" (its own bench, its training
 # data's thinking flag) | a list.
 
+#
+# CANONICAL generic map per SOURCE adapter (user decision 2026-10-23; tests/config/test_canonical_recipes.py checks
+# every ready pipeline's generic map against this table):
+#   gqa      (Qwen3, Ministral)  -> sup1k_tok       (sup1k + stage1.token_features = "embed_t_tm1"); the Mistral pair
+#                                   runs its nu-16 twin sup1k_nu16_tok (one knob vs its old sup1k_nu16: the features)
+#   qwen3_5  (Qwen3.5 hybrid)    -> sup1k_s2        EXPLICIT non-token recipe; switch to sup1k_s2_tok after a GPU smoke
+#                                   (token features for qwen3_5 sources are CPU-tested only)
+#   mla_dsa  (GLM)               -> sup1k           EXPLICIT non-token recipe; switch to sup1k_tok after a GPU smoke
+#   gemma4*  (Gemma-4)           -> the gemma4 branch's non-token recipe (token features not wired for gemma4_kv)
+
 # ------------------------------------------------------------------------------------------------- generic maps
-[maps.sup1k]                    # the canonical KVLingo recipe (stage-1 docs at 32768 tokens, nu 8)
-preset = "kvlingo"
+[maps.sup1k]                    # the non-token KVLingo baseline (stage-1 docs at 32768 tokens, nu 8); the canonical
+preset = "kvlingo"              # recipe of mla_dsa (GLM) sources until a GPU smoke of token features there
 evals = "selection"
-[maps.sup1k_nu16]
+[maps.sup1k_nu16]               # the non-token baseline at nu 16 (Mistral's knee; that pair's legacy canonical)
 preset = "kvlingo"
 evals = "selection"
 override = { "stage1.nu" = 16 }
+[maps.sup1k_nu16_tok]           # CANONICAL for ministral-3b -> mistral-128b: sup1k_nu16 + token features (one knob)
+preset = "kvlingo"
+evals = "selection"
+override = { "stage1.nu" = 16, "stage1.token_features" = "embed_t_tm1" }
 [maps.sup1k_nu28]                 # datamix: every source layer in the band (Qwen3-1.7B has 28); stage 2 = sup1k's
 preset = "kvlingo"
 evals = "selection"
@@ -143,7 +157,7 @@ override = { "stage1.token_features" = "embed_t_tm1", "stage2.data.prompts" = "g
 preset = "kvlingo"                # identity x copy-dense stage-2 data; compare with sup1k_copy only)
 evals = "selection"
 override = { "stage1.token_features" = "embed_t_tm1", "stage2.data.prompts" = "generic-selfstudy-copy-qwen3-v1", "stage2.data.n_train" = 1825, "stage2.data.n_heldout" = 145, "stage2.data.prompt_cap" = 8192, "stage2.data.context_len" = 9216, "stage2.data.mapped" = "context" }
-[maps.sup1k_tok]                  # + sup1k's stage 2 (vs sup1k)
+[maps.sup1k_tok]                  # CANONICAL for gqa sources (Qwen3): + sup1k's stage 2 (vs sup1k)
 preset = "kvlingo"
 evals = "selection"
 override = { "stage1.token_features" = "embed_t_tm1" }
@@ -226,10 +240,14 @@ override = { "stage1.token_features" = "embed_t_tm1", "stage2.adapter" = { kind 
 preset = "kvlingo"              # (branch name "sup1k"; renamed: sup1k is the canonical recipe here)
 evals = "selection"
 override = { "stage1.nu" = 2, "stage2" = "none" }
-[maps.sup1k_s2]                 # stage 2 (kvlingo rank-16 KL adapter) on the same nu = 2 stage-1 map
-preset = "kvlingo"
+[maps.sup1k_s2]                 # stage 2 (kvlingo rank-16 KL adapter) on the same nu = 2 stage-1 map; the CANONICAL
+preset = "kvlingo"              # (explicit non-token) recipe of qwen3_5 sources until a GPU smoke of sup1k_s2_tok
 evals = "selection"
 override = { "stage1.nu" = 2 }
+[maps.sup1k_s2_tok]             # sup1k_s2 + token features (option A: the tok block joins every k / v / h group);
+preset = "kvlingo"              # defined, NOT run: the qwen3_5 canonical once a GPU smoke passes
+evals = "selection"
+override = { "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1" }
 [maps.sup1k_s2_nu3]             # one-knob contrast vs sup1k_s2: stage1.nu 2 -> 3 blocks
 preset = "kvlingo"
 evals = "selection"
@@ -263,6 +281,10 @@ override = { "stage2" = "none", "stage1.nu" = 16, "stage1.docs.name" = "longdoc-
 [maps.smoke]
 preset = "kvlingo-smoke"
 evals = "selection"
+[maps.smoke_tok]                # the smoke map + token features (the canonical gqa recipe's stage-1 path, shrunk)
+preset = "kvlingo-smoke"
+evals = "selection"
+override = { "stage1.token_features" = "embed_t_tm1" }
 [maps.ridge_smoke]
 preset = "ridge"
 evals = "selection"

@@ -1,6 +1,7 @@
 # GPU smoke pipeline (PLAN phase 4 step 3; S4 / S5 / S6): one tiny fit per model family through the real runner
-# (answers / stats -> fit -> natives -> screen -> score -> plot), Qwen / ERNIE / Mistral side by side, plus every method
-# and both controls once on the 0.6B -> 1.7B method-smoke pair (DECISIONS #9). The "smoke" map of each pair =
+# (answers / stats -> fit -> natives -> screen -> score -> plot), Qwen / Mistral side by side, plus every method (and
+# the canonical gqa token-feature path, smoke_tok) and both controls once on the 0.6B -> 1.7B method-smoke pair
+# (DECISIONS #9). The "smoke" map of each pair =
 # configs/methods/kvlingo-smoke.toml (4 stage-1 docs x 2k, 8 stage-2 examples, 4 steps). Retries are short so the
 # injected crash of S6 is retried within minutes.
 # No paid steps (DECISIONS #4): allow_paid = false, so `kvt run --plan` refuses any OpenRouter call. That is why the GLM
@@ -23,13 +24,6 @@ evals = ["quality", "zebralogic@on"]
 arms = ["native:source", "map:smoke", "native:receiver", "qonly:receiver"]
 
 [[jobs]]
-pair = "ernie-0.3b__ernie-21b"
-maps = ["smoke"]
-controls = []
-evals = ["quality", "deveval"]
-arms = ["native:source", "map:smoke", "native:receiver"]
-
-[[jobs]]
 pair = "ministral-3b__mistral-128b"
 maps = ["smoke"]
 controls = []
@@ -38,7 +32,7 @@ arms = ["native:source", "map:smoke", "native:receiver"]
 
 [[jobs]]
 pair = "qwen3-0.6b__qwen3-1.7b"
-maps = ["smoke", "ridge_smoke", "heterofold_smoke", "rwridge_smoke"]
+maps = ["smoke", "smoke_tok", "ridge_smoke", "heterofold_smoke", "rwridge_smoke"]
 controls = ["lora_smoke"]   # sft_smoke: no SFT example builder yet (steps.control_ref raises)
 evals = ["quality", "zebralogic@on"]
 arms = ["native:source", "map:*", "control:*", "native:receiver"]
