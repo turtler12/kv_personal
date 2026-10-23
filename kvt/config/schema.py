@@ -1676,7 +1676,8 @@ class SamplingRules(_Config):
 
 @config_dataclass
 class EvalRules(_Config):
-    """Evals: ``context_cap`` (retry cap min(budget_retry, cap - prompt)), ``retry_on``, ``option_score``, ``qonly_chat``
+    """Evals: ``context_cap`` (despite its section: the TRAINING-side sequence size of answers / traces steps,
+    ``placement.stage_tokens``; evals never use it, ``kvt.evals.lengths``), ``retry_on``, ``option_score``, ``qonly_chat``
     (drop = a chat qonly prompt drops the context; choice formats use ``prompt.qonly_context``)."""
 
     context_cap: int

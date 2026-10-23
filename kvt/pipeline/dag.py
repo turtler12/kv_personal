@@ -74,7 +74,7 @@ from kvt.config.schema import (
     SftControl,
     TraceData,
 )
-from kvt.models.placement import Gpus, Layout, LayoutError, eval_tokens, stage_tokens
+from kvt.models.placement import Gpus, Layout, LayoutError, stage_tokens
 from kvt.pipeline.base import Phase, Resources, StepContext, StepKey, StepKind
 from kvt.pipeline.steps import STEP_KINDS, NoStepBody, StepBody
 
@@ -423,13 +423,74 @@ class _Builder:
     def pair_gpus(self, pair: PairConfig, method: MethodConfig | None, *, train: bool,
                   tensor_parallel: bool = True) -> Layout:
         """The layout of a pair step: stats / fit (``method``), control (None) or a mapped eval (``train`` False)."""
-        src, rcv = self.model(pair.source), self.model(pair.receiver)
-        tokens = stage_tokens(self.rules, method) if train or method is not None else eval_tokens(self.rules, src, rcv)
-        return self.gpus_for(src, rcv, tokens, train, pair, tensor_parallel=tensor_parallel)
+        return self.gpus_for(self.model(pair.source), self.model(pair.receiver), stage_tokens(self.rules, method),
+                             train, pair, tensor_parallel=tensor_parallel)
 
-    def model_gpus(self, model: ModelSpec, pair: PairConfig | None = None, *, tensor_parallel: bool = True) -> Layout:
-        """The layout of a one-model inference step (natives, answers, traces, control evals) of ``pair``."""
-        return self.gpus_for(None, model, eval_tokens(self.rules, model), False, pair, tensor_parallel=tensor_parallel)
+    def model_gpus(self, model: ModelSpec, pair: PairConfig | None = None, *, tensor_parallel: bool = True,
+                   tokens: int | None = None) -> Layout:
+        """The layout of a one-model inference step (natives, answers, traces, control evals) of ``pair`` at ``tokens``
+        (None: :func:`stage_tokens`, the answers / traces prompts + continuations)."""
+        return self.gpus_for(None, model, stage_tokens(self.rules) if tokens is None else tokens, False, pair,
+                             tensor_parallel=tensor_parallel)
+
+    def eval_tokens(self, spec: EvalSpec, arm: object, n: int, pair: PairConfig, *,
+                    tensor_parallel: bool = True) -> tuple[int, Layout]:
+        """(tokens, layout) of an eval node (``kvt.evals.lengths``): the longest ``need`` (prompt + largest decode, in
+        the decoding model's tokenizer and chat format) among its first ``n`` items within the arm's window, so a
+        step is sized for what it runs, never for a fixed length. When that does not fit this pod, the largest length
+        that does (items above it stay pending, a warning names how many); when the item lengths cannot be computed
+        here (no data pin / tokenizer: CPU planning), :func:`stage_tokens` with a warning. The step reads the tokens
+        from its args and runs only items within them (``EvalBody.wanted``)."""
+        from kvt.evals.benches import bench
+        from kvt.evals.lengths import arm_window, item_lengths
+        from kvt.pipeline.steps import eval_items_of
+
+        src = self.model(arm.source) if arm.source else None          # type: ignore[attr-defined]
+        dec = self.model(arm.model)                                   # type: ignore[attr-defined]
+        models = {m.name: m for m in (src, dec) if m is not None}
+        window = arm_window(arm, models, self.rules)                  # type: ignore[arg-type]
+        where = f"{pair.name}:{spec.id}:{arm.label}"                  # type: ignore[attr-defined]
+        try:
+            items = eval_items_of(self.ctx, spec, "eval")[:n]
+            lens = self.ctx.cached(("lengths", spec.id, dec.name, arm.kind), lambda: item_lengths(  # type: ignore[attr-defined]
+                spec, eval_items_of(self.ctx, spec, "eval"), dec, self.ctx.tokenizer(dec.name),
+                bench_version=bench(spec.bench).version, qonly=arm.kind == "qonly"))   # type: ignore[attr-defined]
+            needs = [lens[it.id].need for it in items if lens[it.id].need <= window]
+            want = max(needs, default=1)
+        except (FileNotFoundError, OSError, ValueError, KeyError) as e:
+            needs, want = [], min(window, stage_tokens(self.rules))
+            self.issue("warning", where, f"item lengths unknown here ({type(e).__name__}): sized for {want} tokens "
+                       "(the step runs only items within that)")
+        tokens = self._fit_tokens(src, dec, want, pair, tensor_parallel=tensor_parallel)
+        if tokens < want:
+            over = sum(1 for x in needs if x > tokens)
+            self.issue("warning", where, f"{over} item(s) need more than {tokens} tokens, the most this pod holds "
+                       f"(window {window}): pending here, run on a bigger pod")
+        return tokens, self.gpus_for(src, dec, tokens, False, pair, tensor_parallel=tensor_parallel)
+
+    def _fit_tokens(self, src: ModelSpec | None, dec: ModelSpec, want: int, pair: PairConfig, *,
+                    tensor_parallel: bool) -> int:
+        """``want``, or the largest token count below it whose inference layout fits this pod (bisection)."""
+        from kvt.pipeline.tensor_parallel import plan_layout
+
+        speed = self.ctx.pipeline.speed.over(pair.speed)
+        degree = speed.tensor_parallel if tensor_parallel else "off"
+
+        def fits(t: int) -> bool:
+            try:
+                plan_layout(src, dec, self.ctx.devices(), t, train=False, degree=degree,
+                            hf_config=lambda spec: self.ctx.cached(("hf_config", spec.name), lambda: _hf_config(spec)))
+                return True
+            except (LayoutError, OSError, ValueError):
+                return False
+
+        if fits(want):
+            return want
+        lo, hi = 0, want
+        while hi - lo > max(256, want // 256):
+            mid = (lo + hi) // 2
+            lo, hi = (mid, hi) if fits(mid) else (lo, mid)
+        return max(lo, 1)
 
     def issue(self, level: Literal["error", "warning"], where: str, msg: str) -> None:
         i = PlanIssue(level, where, msg)
@@ -621,7 +682,11 @@ class _Builder:
                 args = {"eval": spec.id, "model": dec.name, "arm": arm.kind, "backend": arm.backend.spec_str(),
                         "items": "eval", "pair": pair.name}
                 api = arm.backend.kind == "openrouter"
-                res, loads = (_api_res(arm.backend), ()) if api else (_gpu_res(self.model_gpus(dec, pair)), (dec.name,))
+                if api:
+                    res, loads = _api_res(arm.backend), ()
+                else:
+                    args["tokens"], lay = self.eval_tokens(spec, arm, n, pair)
+                    res, loads = _gpu_res(lay), (dec.name,)
             else:
                 kind = "eval"
                 name = arm.label.split(":", 1)[1]
@@ -630,13 +695,15 @@ class _Builder:
                 if arm.kind == "mapped":
                     out = self.result_out(spec, "eval", {"kind": "mapped", "map": self.fit_out(pair, pair.maps[name]),
                                                          "map_dtype": spec.map_dtype}, tgt)
-                    res, loads = _gpu_res(self.pair_gpus(pair, None, train=False)), (src.name, tgt.name)
+                    args["tokens"], lay = self.eval_tokens(spec, arm, n, pair)
+                    res, loads = _gpu_res(lay), (src.name, tgt.name)
                     deps = [fits[name]]
                 else:
                     out = self.result_out(spec, "eval", {"kind": "control",
                                                          "ckpt": self.control_out(pair, pair.controls[name].control)},
                                           src)
-                    res, loads = _gpu_res(self.model_gpus(src, pair, tensor_parallel=False)), (src.name,)
+                    args["tokens"], lay = self.eval_tokens(spec, arm, n, pair, tensor_parallel=False)
+                    res, loads = _gpu_res(lay), (src.name,)
                     deps = [ctrls[name]]   # controls (fit and eval: LoRA on whole weights) are not tensor parallel
             screen = self.add(kind, (*segs, "screen"), "screen", n=screen_n, out=out, args=args, res=res,
                               deps=deps, loads=loads)

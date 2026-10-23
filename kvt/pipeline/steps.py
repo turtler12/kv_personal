@@ -236,11 +236,11 @@ class AnswersBody(_Body):
             from kvt.gen.local import LocalGenerator
             from kvt.models import registry
             from kvt.models.base import Placement
-            from kvt.models.placement import eval_tokens
+            from kvt.models.placement import stage_tokens
             from kvt.pipeline.tensor_parallel import rank_layout
 
             devs = local_devices()
-            place = Placement(devs) if devs else rank_layout(None, self.recv, eval_tokens(rules, self.recv),
+            place = Placement(devs) if devs else rank_layout(None, self.recv, stage_tokens(rules),
                                                              train=False).placement("receiver")
             adapter = registry.load(self.recv, place, speed=sctx.speed)
             gen = LocalGenerator.from_adapter(adapter, speed=sctx.speed, loop=rules.loop)
@@ -526,9 +526,15 @@ class EvalBody(_Body):
             return items
         key = ("within_window", self.spec.id, self.items, self.n, self.shard, self.n_shards, arm.model, arm.source,
                arm.kind)
-        return self.ctx.cached(key, lambda: within_window(
+        return self.ctx.cached((*key, self.tokens), lambda: within_window(
             self.spec, items, arm, models=self.models(), rules=self.ctx.rules, tok=self.ctx.tokenizer(arm.model),
-            bench_version=bench(self.spec.bench).version))
+            bench_version=bench(self.spec.bench).version, max_tokens=self.tokens))
+
+    @property
+    def tokens(self) -> int | None:
+        """The sequence size this node was planned for (args ``tokens``; ``kvt.pipeline.dag._Builder.eval_tokens``)."""
+        t = self.args.get("tokens")
+        return None if t is None else int(t)   # type: ignore[call-overload]
 
     # -- Step body ------------------------------------------------------------------------------------------------
     def outputs(self) -> tuple[str, ...]:
@@ -588,8 +594,10 @@ class EvalBody(_Body):
         if arm is None:
             raise RuntimeError(f"{first.node.key}: the arm's map / control does not exist yet")
         works = [EvalWork(b.spec, b.items, b.n, b.shard, b.n_shards, filter_tok(b.ctx, b.spec, b.items),  # type: ignore[arg-type]
-                          on_done=lambda b=b: on_done(b)) for b in bodies]
-        run_works(works, arm, first.loaded(arm, sctx.speed), models=first.models(), speed=sctx.speed,
+                          on_done=lambda b=b: on_done(b), tokens=b.tokens) for b in bodies]
+        sizes = [b.tokens for b in bodies if b.tokens is not None]
+        run_works(works, arm, first.loaded(arm, sctx.speed, max(sizes) if sizes else None), models=first.models(),
+                  speed=sctx.speed,
                   rules=first.ctx.rules)
 
     def streams_with(self, other: object, speed: SpeedConfig, other_speed: SpeedConfig) -> bool:
@@ -599,7 +607,7 @@ class EvalBody(_Body):
                 and "choice" not in (self.spec.mode, other.spec.mode) and other.arm() == self.arm()
                 and other.outputs() != self.outputs())
 
-    def loaded(self, arm, speed: SpeedConfig) -> Loaded:  # noqa: ANN001 - an ArmId
+    def loaded(self, arm, speed: SpeedConfig, tokens: int | None = None) -> Loaded:  # noqa: ANN001 - an ArmId
         """The arm's models (``kvt.evals.run.load_arm``): the ones this process holds for the same arm and speed
         knobs (``run_step`` batches), else a fresh load once the held arm is released; plus a generator on them when
         this eval generates and the held arm was loaded for a choice eval."""
@@ -607,10 +615,12 @@ class EvalBody(_Body):
         from kvt.gen.local import LocalGenerator
 
         held = _HELD.get("arm")
-        if held is None or held[0] != (arm, speed):
+        size = tokens if tokens is not None else self.tokens
+        if held is None or held[0] != (arm, speed) or (size or 0) > (_HELD.get("tokens") or 0):
             release_arm()
             _HELD["arm"] = ((arm, speed), load_arm(self.spec, arm, self.pair, models=self.models(), speed=speed,
-                                                   rules=self.ctx.rules, devices=local_devices()))
+                                                   rules=self.ctx.rules, devices=local_devices(), tokens=size))
+            _HELD["tokens"] = size     # a held load serves any later eval of the arm needing no more tokens
         loaded: Loaded = _HELD["arm"][1]   # type: ignore[index]
         if loaded.generator is None and self.spec.mode != "choice" and loaded.decoder is not None:
             loaded.generator = LocalGenerator.from_adapter(loaded.decoder, speed=speed, loop=self.ctx.rules.loop)

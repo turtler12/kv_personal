@@ -16,7 +16,8 @@
   budget, never clipped; choice: the longest option), counted with the decoding model's tokenizer and chat format. A
   model's window = its `ModelSpec.context_max` (native windows, no YaRN; `globals runner.eval_window` can cap it, default
   none), so windows are pair-dependent (Qwen3 32k; Mistral, Qwen3.5 262k; GLM-5.3 1M); a pair's = the smaller of its two
-  models'. Eval steps are sized for that window (`kvt/models/placement.py` `eval_tokens`). Training stays at 32k (the
+  models'. Each eval step is sized for the longest item it runs (`kvt/pipeline/dag.py` `_Builder.eval_tokens`); on a pod
+  too small for the longest items they stay pending (the plan warns how many). Training stays at 32k (the
   Qwen3 window the recipes were set on), so longer items measure how a map generalises beyond its training length. An
   arm runs only the items that fit; the others are **beyond the window**: never truncated, never run, never scored.
 * **Plots** (`kvt/analysis/plot.py`): every bar averages the target items that fit every plotted pair's window, and each

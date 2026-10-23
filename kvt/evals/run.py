@@ -164,6 +164,7 @@ class EvalWork:
     n_shards: int = 1
     filter_tok: PreTrainedTokenizerBase | None = None
     on_done: Callable[[], None] = lambda: None
+    tokens: int | None = None          # the step's planned sequence size (node args): items beyond it stay pending
 
 
 def run_loaded(spec: EvalSpec, arm: ArmId, loaded: Loaded, *, models: Mapping[str, ModelSpec], n: int,
@@ -242,10 +243,12 @@ def _open(w: EvalWork, arm: ArmId, loaded: Loaded, *, models: Mapping[str, Model
         raise ValueError(f"{spec.id}: traces run locally on task_train / task_val (ids are trained on as generated)")
     wanted = wanted_items(spec.id, eval_items(spec, bench, items, w.filter_tok, rules=rules), w.n, shard=w.shard,
                           n_shards=w.n_shards)
-    fit = within_window(spec, wanted, arm, models=models, rules=rules, tok=loaded.tok, bench_version=bench.version)
+    fit = within_window(spec, wanted, arm, models=models, rules=rules, tok=loaded.tok, bench_version=bench.version,
+                        max_tokens=w.tokens)
     if len(fit) < len(wanted):
-        log.info("%s %s: %d of %d items are beyond the window (prompt + largest decode > %d tokens); not run",
-                 spec.id, arm.label, len(wanted) - len(fit), len(wanted), arm_window(arm, models, rules))
+        limit = arm_window(arm, models, rules) if w.tokens is None else min(w.tokens, arm_window(arm, models, rules))
+        log.info("%s %s: %d of %d items need more than %d tokens (prompt + largest decode); not run here",
+                 spec.id, arm.label, len(wanted) - len(fit), len(wanted), limit)
     wanted = fit
     fields = arm_fields(arm, models)
     sampling = models[arm.model].sampling   # the decoding model's profiles
@@ -283,14 +286,17 @@ def _open(w: EvalWork, arm: ArmId, loaded: Loaded, *, models: Mapping[str, Model
 
 # ------------------------------------------------------------------------------------------------- loading
 def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Mapping[str, ModelSpec],
-             speed: SpeedConfig, rules: GlobalsConfig, devices: tuple[str, ...] | None = None) -> Loaded:
+             speed: SpeedConfig, rules: GlobalsConfig, devices: tuple[str, ...] | None = None,
+             tokens: int | None = None) -> Loaded:
     """Load the arm's models (module doc). Native / qonly: the model on its layout (``placement.step_layout``) or
     the OpenRouter generator; mapped: source and receiver on the pair's layout + the map; control:
     the source with its control weights. ``devices`` overrides every placement (CPU
-    runs)."""
+    runs). ``tokens`` = the sequence size the layout is planned for (the step's node args; None: ``stage_tokens``)."""
     from kvt.models import registry
-    from kvt.models.placement import eval_tokens
+    from kvt.models.placement import stage_tokens
     from kvt.pipeline.tensor_parallel import rank_layout as step_layout
+
+    size = stage_tokens(rules) if tokens is None else tokens
 
     model = models[arm.model]
     if arm.backend.kind != "hf":
@@ -307,8 +313,7 @@ def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Map
     if arm.kind == "mapped":
         if pair is None or arm.source is None or arm.map_run_key is None:
             raise ValueError(f"{arm.label}: a mapped arm needs its pair, source and map key")
-        lay = None if devices else step_layout(models[arm.source], model, eval_tokens(rules, models[arm.source], model),
-                                               train=False)
+        lay = None if devices else step_layout(models[arm.source], model, size, train=False)
         source = registry.load(models[arm.source], Placement(devices) if lay is None else lay.placement("source"),
                                speed=speed)
         decoder = registry.load(model, Placement(devices) if lay is None else lay.placement("receiver"), speed=speed)
@@ -321,7 +326,7 @@ def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Map
         src = source   # each layer map on the device of its first source layer, cast once to the eval's map dtype
         slot_map = slot_map.to(lambda m: src.layer_devices[m.inputs[0][0]], MAP_DTYPES[arm.map_dtype])
     else:
-        place = Placement(devices) if devices else step_layout(None, model, eval_tokens(rules, model),
+        place = Placement(devices) if devices else step_layout(None, model, size,
                                                                train=False).placement("receiver")
         decoder = registry.load(model, place, speed=speed)
         if arm.kind == "control":

@@ -117,9 +117,7 @@ def test_length_and_effort_rules(tree: dict[str, object]) -> None:
     docs = R(entry.method.stage1.docs, context_len=40000)
     m = R(entry.method, stage1=R(entry.method.stage1, docs=docs))
     _fails(R(pair, maps={**pair.maps, "sup1k": R(entry, method=m)}), job, tree, "context_max 32768")
-    rules = tree["rules"]
-    small = R(rules, evals=R(rules.evals, context_cap=40000))   # type: ignore[attr-defined]
-    _fails(pair, job, {**tree, "rules": small}, "evals.context_cap 40000")
+    # fair-evals: no eval length cap is checked (each item runs within its pair's own window, kvt.evals.lengths)
     glm = L.load_pair("glm4.7-flash__glm5.3")
     eps = dict(tree["endpoints"])   # type: ignore[call-overload]
     eps["glm5.3-zai-fp8"] = R(eps["glm5.3-zai-fp8"], effort="low")

@@ -1,6 +1,6 @@
 """fair-evals: the one context-window rule (kvt.evals.lengths): need = prompt + the eval's largest decode; a window is
-the model's context_max (capped by runner.eval_window when set), an arm's also its source's; eval steps are sized for
-it (placement.eval_tokens)."""
+the model's context_max (capped by runner.eval_window when set), an arm's also its source's; a pipeline step is sized
+for the longest item it runs (dag._Builder.eval_tokens)."""
 
 from __future__ import annotations
 
@@ -24,15 +24,11 @@ def test_need_counts_the_largest_decode() -> None:
 
 def test_windows() -> None:
     models, g = load_models(), load_globals()
-    from kvt.models.placement import eval_tokens, stage_tokens
-
     assert g.runner.eval_window is None                                                     # pair-dependent windows
     assert model_window(models["qwen3-8b"], g) == 32768                                     # native windows
     assert model_window(models["qwen3.5-27b"], g) == model_window(models["mistral-128b"], g) == 262144
     capped = replace(g, runner=replace(g.runner, eval_window=32768))
     assert model_window(models["qwen3.5-27b"], capped) == 32768
-    assert eval_tokens(g, models["qwen3-8b"]) == stage_tokens(g) == 32768                     # Qwen3: layouts unchanged
-    assert eval_tokens(g, models["ministral-3b"], models["mistral-128b"]) == 262144
     big = g
     hf = BackendId.parse("hf", {})
     mapped = ArmId(kind="mapped", label="map:x", model="qwen3.5-27b", backend=hf, source="qwen3-8b", pair="p",

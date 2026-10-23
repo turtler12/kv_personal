@@ -30,8 +30,9 @@ A job on its pair (``check_job``):
   locally when a control runs (the job picks the thinking modes, ``think``, and may pin one per dataset: a
   never-thinking receiver runs ``think = ["off"]``, e.g. ``zebralogic@off`` = its visible-CoT protocol); every stage-2 recipe / control's ``supervise`` passes ``check_supervise`` against the
   receiver and the backend its data comes from (the answers backend for stored self-study turns, local otherwise).
-* **Lengths** (#32): every stage-1 ``context_len``, stage-2 ``context_len`` and the eval context cap
-  (``globals.evals.context_cap``) is at most ``min(source, receiver).context_max``.
+* **Lengths** (#32): every stage-1 ``context_len`` and stage-2 ``context_len`` is at most ``min(source,
+  receiver).context_max``. Evals have no length cap to check: each item runs within its pair's own window
+  (``kvt.evals.lengths``, fair-evals).
 
 A pipeline (``check_pipeline``, #4, ext A1 #15): jobs name known pairs and pass ``check_job`` (whether each step's
 GPUs fit the pod is the plan's check, ``kvt.pipeline.dag``); every plotted pair is in a job (a plot draws its jobs' evals and arms) and a ladder plot's
@@ -265,8 +266,6 @@ def check_job(pair: PairConfig, job: JobConfig, *, models: Mapping[str, ModelSpe
             out.append(f"{where}: {msg} (#23)")
 
     # evals x models / backends
-    if ids and rules.evals.context_cap > window:
-        out.append(f"globals evals.context_cap {rules.evals.context_cap} > context_max {window}")
     runs = [(pair.receiver, local)]                                       # mapped arms decode locally
     runs += [(m, BackendId.parse(b, endpoints)) for m, b in natives.items() if m in models]
     if controls:

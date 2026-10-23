@@ -7,8 +7,9 @@ done check (which rows it waits for) and the plots (which items a bar averages; 
   longest option continuation). Built with :func:`kvt.evals.protocol.build_prompt` (the exact ids the step runs) and
   cached as ``_hot/tokcache/lengths-<eval>-<h16>.json`` (only ever grows).
 * **Window**: a model's ``ModelSpec.context_max`` (its native window), capped by ``globals [runner].eval_window`` when
-  that is set (default none: pair-dependent windows; eval steps are sized for them, ``placement.eval_tokens``). An
-  arm's window = its decoding model's, and also its source's for a mapped arm; a pair's = the smaller of its two.
+  that is set (default none: pair-dependent windows). An arm's window = its decoding model's, and also its source's
+  for a mapped arm; a pair's = the smaller of its two. A pipeline step is sized for the longest item it runs
+  (``kvt.pipeline.dag._Builder.eval_tokens``, node args ``tokens``), never for a fixed length.
 * **Rule**: an item fits a window when ``need <= window``; it is never truncated and never dropped from the eval: an
   arm runs only the items that fit its window, every plot bar of a pair averages only the items that fit the pair's
   window, and the plots count the rest as "beyond the window". Nothing about fitting is stored in result files, so a
@@ -98,9 +99,14 @@ def pair_window(pair: PairConfig, models: Mapping[str, ModelSpec], rules: Global
 
 
 def within_window(spec: EvalSpec, items: Sequence[BenchItem], arm: ArmId, *, models: Mapping[str, ModelSpec],
-                  rules: GlobalsConfig, tok: PreTrainedTokenizerBase, bench_version: str) -> list[BenchItem]:
-    """The ``items`` an arm runs: those whose prompt plus largest decode fits the arm's window (module doc)."""
+                  rules: GlobalsConfig, tok: PreTrainedTokenizerBase, bench_version: str,
+                  max_tokens: int | None = None) -> list[BenchItem]:
+    """The ``items`` an arm runs: those whose prompt plus largest decode fits the arm's window (module doc) and, in a
+    pipeline step, the tokens the step was sized for (``max_tokens``, node args: smaller only when this pod cannot
+    hold the longest items; those stay pending)."""
     lengths = item_lengths(spec, items, models[arm.model], tok, bench_version=bench_version,
                            qonly=arm.kind == "qonly")
     window = arm_window(arm, models, rules)
+    if max_tokens is not None:
+        window = min(window, max_tokens)
     return [it for it in items if lengths[it.id].need <= window]

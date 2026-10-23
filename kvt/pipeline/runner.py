@@ -278,6 +278,27 @@ class _Child:
     batch: list[StepKey] = field(default_factory=list)   # further nodes this process runs (module doc: Batches)
 
 
+
+def unneeded_steps(dag: Dag, done: set[StepKey]) -> set[StepKey]:
+    """Steps not done that nothing still needs: a not-done step is needed when nothing depends on it (an output the
+    pipeline wants) or a needed step depends on it; the rest are inputs of outputs that already exist (e.g. the stage-1
+    stats of a fitted map on a pod that restored only the map). Re-evaluated at every runner start, so a step whose
+    output disappears makes its inputs needed again."""
+    dependents: dict[StepKey, set[StepKey]] = {k: set() for k in dag.steps}
+    for k, n in dag.steps.items():
+        for d in n.deps:
+            dependents.setdefault(d, set()).add(k)
+    needed = {k for k in dag.steps if k not in done and not dependents[k]}
+    changed = True
+    while changed:
+        changed = False
+        for k in dag.steps:
+            if k not in done and k not in needed and dependents[k] & needed:
+                needed.add(k)
+                changed = True
+    return {k for k in dag.steps if k not in done and k not in needed}
+
+
 class Runner:
     """Ticks the DAG to completion (module doc). ``command`` builds a step's argv (tests pass fake steps); ``io`` =
     the I/O thread (None: no WRITER heartbeat / pushes)."""
@@ -328,6 +349,8 @@ class Runner:
         for k, n in self.dag.steps.items():
             led.ensure(k, n.phase)
         rows = {r["step_key"]: r for r in led.rows()}
+        done = {k for k, n in self.dag.steps.items() if self._done(n)}
+        unneeded = unneeded_steps(self.dag, done)
         for k, n in self.dag.steps.items():
             r = rows.get(str(k), {})
             st = r.get("status", "pending")
@@ -335,10 +358,14 @@ class Runner:
                 continue
             if st == "running":
                 self.event(k, "requeue", {"reason": "process gone", "pid": r.get("pid")})
-            if self._done(n):
+            if k in done:
                 if st != "done":
                     led.mark(k, "done", finished=self.clock())
                     self.event(k, "done", {"verified": True})
+                continue
+            if k in unneeded:   # an input of finished outputs only (e.g. the stats of a fitted map): not rebuilt
+                led.mark(k, "done", finished=self.clock())
+                self.event(k, "skipped", {"reason": "every step that needs it is done"})
                 continue
             led.clear_stop(k)
             fresh = st in ("failed", "blocked", "paused")

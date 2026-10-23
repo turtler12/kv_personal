@@ -58,8 +58,8 @@ check_every = 256
 stop = true
 
 [evals]
-context_cap = 32768                 # sequence length the GPU layouts are sized for (kept: hashed; the retry
-                                    # budget is budget_retry, items fit runner.eval_window: kvt.evals.lengths)
+context_cap = 32768                 # TRAINING-side sequence size (answers / traces prompts + continuations,
+                                    # placement.stage_tokens); kept: hashed. Evals never use it (kvt.evals.lengths)
 retry_on = "out_of_budget"
 option_score = "mean_nll"
 qonly_chat = "drop"
@@ -87,7 +87,7 @@ push_resume_every_s = 1800
 heartbeat_s = 30
 stale_after_s = 300
 eval_window = "none"                # optional cap on an eval's prompt + decode; none = each model's own context_max
-                                    # (pair-dependent windows; eval steps are sized for them: placement.eval_tokens)
+                                    # (pair-dependent windows; each eval step is sized for the longest item it runs)
 
 [benches.quality_d50q10]
 max_article_chars = 100000          # old benchmarks/quality._MAX_ARTICLE_CHARS
