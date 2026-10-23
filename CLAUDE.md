@@ -20,8 +20,10 @@ Onboarding: `STARTUP.md`. Current state: this file's §0.
 * **Per-pair data, no default tokenizer** (decision 4): every pair TOML has a REQUIRED `[data]` table (`pool`,
   `prompts`) that fills the presets' `"{pool}"` / `"{prompts}"`; `check_data_tokenizers` refuses at plan time any pool,
   prompt set, task data or generated eval set counted with another tokenizer than the receiver's (the pool source
-  refuses a mismatched pin at run time). The Mistral / GLM / Qwen3.5 pairs plan with that error until their own v2
-  pins exist (docs/MIGRATION.md, `tests/pins_pending.py`).
+  refuses a mismatched pin at run time). Pins per pair (docs/DATA.md table, shas + commands in docs/MIGRATION.md):
+  Qwen3 `generic-mix-v1` / `generic-selfstudy-v1`; every other pair its own `generic-mix-v2-<tok>` (chats in the
+  receiver's template) / `generic-selfstudy-v2-<receiver>` (v1's rule in the receiver's tokens, the stage-1 pool's
+  documents excluded by identity). DevEval = `eval-deveval-v2` (no length rule).
 * **Chat format rule**: chats are ALWAYS rendered in the model's own chat template (`kvt/models/chat.py`), never as
   plain "User:/Assistant:" text, in training data and eval prompts; past assistant reasoning follows each template's
   own rule (`ChatFormat.render`, pinned against every template in `tests/models/test_chat_multiturn.py`). Stage-1

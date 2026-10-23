@@ -17,7 +17,11 @@
   Mistral merges the two opening user messages, Qwen3.5 / 3.8 strip contents, ...), the mapped piece = the opener and
   every prior turn with its markers, the ask = a new native user turn; qonly = the ask alone; an API backend receives
   the real messages (`kvt.models.chat.conversation_ids`, `kvt.evals.protocol`).
-* Pending (docs/MIGRATION.md): DevEval v2 without the 28k Qwen rule (track C).
+* **DevEval v2** (lily-merge track C, decision 5; loader v2, re-keyed DevEval): the same selection (scorable items,
+  repositories in hash order, <= 10 per repository, 500 items) with NO length rule, built by
+  `python -m kvt.evals.benches.deveval_build --out-pin eval-deveval-v2` (data pin `eval-deveval-v2`,
+  `deveval-eval-v2.json`). Against v1: `peewee.sort_models` (dropped by v1's 28k Qwen3 rule) is in, and
+  `playhouse.signals.Signal.disconnect` (peewee's 10th item in hash order) is out; the other 499 items are byte-equal.
 * Dropped: the synthetic FineWeb needle evals (`needle2s` / `needle2c`) and the FineWeb rows reserved as their
   haystacks (user, 2026-10-23); RULER / MRCR are the long-context retrieval measures.
 
@@ -29,8 +33,8 @@
   questions (bench `longbench2`; was `longbench2_28k`, 97 questions <= 28k Qwen3 tokens); **QMSum** = all 281 test
   queries / 35 meetings (was 274 / 34 <= 28k); **ZebraLogic** = every grid size 2x2 ... 6x6, 991 puzzles (was 474 of 12
   "Medium + Large" sizes). Their old task pools are eval items now, so ZebraLogic and LongBench v2 have no task maps /
-  task controls. Still to do: DevEval's frozen file was built with a 28k rule that dropped one scorable item
-  (`peewee.sort_models`); rebuilding it needs a new raw-pin file.
+  task controls. DevEval: v2 (lily-merge track C) drops the 28k rule of v1's frozen file (which had dropped one
+  scorable item, `peewee.sort_models`): see above.
 * **Tokenizers**: never a common default (Qwen) tokenizer; every count uses the pair's own tokenizer and chat format.
   Training-data issues and their fix status: `docs/TOKENIZER_ISSUES.md`.
 * **Windows** (`kvt/evals/lengths.py`): an item needs `prompt + the eval's largest decode` tokens (generate: the retry

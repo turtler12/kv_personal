@@ -10,7 +10,7 @@ then the user decisions of 2026-10-23 (binding; the canonical recipe and its dec
 |---|---|---|
 | A | merge, canonical recipe, token features for `qwen3_5` / `mla_dsa` sources, ERNIE removal, `filter_tokenizer` removal, per-pair `[data]` + data-tokenizer guard, explicit-model builders, docs | done (this branch) |
 | B | chat rendering: multi-turn chat API, stage-1 chat units in the receiver's template, stage-2 chat rows as real prior turns, MRCR as a real multi-turn chat | done (this branch; code + CPU tests, no pins) |
-| C | per-pair pins on the pod (pools, self-study sets, tasks v3, DevEval v2), `[data]` of the non-Qwen3 pairs, removal of the `tests/pins_pending.py` marks | open |
+| C | per-pair pins on the pod (pools, self-study sets, tasks v3, DevEval v2), `[data]` of the non-Qwen3 pairs, removal of the `tests/pins_pending.py` marks | done (this branch; pins on the pod's hot disk, see Pins) |
 
 Legacy eval format: the coordinator tags `lily` as `legacy-evals-v1` before pushing the merge; results of the old
 eval format are read under that tag only (BENCHMARKS.md "Legacy").
@@ -84,12 +84,12 @@ Answer-set keys, stats keys and generic map keys do NOT change. Goldens recomput
   recorded fingerprint differs.
 * Qwen3 pairs: `generic-mix-v1` / `generic-selfstudy-v1`, byte-equal to the old defaults: every Qwen3 map key is
   unchanged (golden in `tests/config/test_data_tokenizer_guard.py`).
-* Mistral, GLM, Qwen3.5 / Qwen3.8 pairs: `[data].pool` = their existing per-tokenizer pool (moved from
-  `map_override "stage1.docs.name"`, same keys); `[data].prompts` is still the Qwen-counted `generic-selfstudy-v1`,
-  so their plans are REFUSED until track C names their own v2 sets. Every test that plans them is marked
-  `tests/pins_pending.py PINS_PENDING` (xfail strict): track C removes the marks and that file.
+* Mistral, GLM, Qwen3.5 / Qwen3.8 pairs: their own v2 pins (track C, table below). (Track A had moved their
+  per-tokenizer v1 pools from `map_override "stage1.docs.name"` into `[data]` and left the Qwen-counted
+  `generic-selfstudy-v1` refused, with `tests/pins_pending.py` xfail marks; track C removed both.)
 * Builders take an explicit rule and model: `python -m kvt.data.pool build <pin> --rule <rule>` (and `pin-units
-  --rule`); `kvt.data.selfstudy_build check-v1` / `LegacyV1Fit` are the legacy v1 reproduction proof only.
+  --rule`); `python -m kvt.data.selfstudy_build build --model <receiver> --length-rule v1|budget --pool-pin <pool>`
+  (`check-v1` stays the legacy v1 reproduction proof).
 
 ### Chat rendering (track B, decision 6)
 
@@ -131,36 +131,72 @@ Answer-set keys, stats keys and generic map keys do NOT change. Goldens recomput
 
 ### What re-keys
 
-* Every eval result (filter_tokenizer, track A); MRCR again (multi-turn, track B: loader v2); DevEval when its v2
-  eval file lands (track C).
-* Every map of the Mistral, GLM, Qwen3.5 / Qwen3.8 and Gemma pairs, through their new pools and prompt sets (track C;
-  the user redoes the maps).
-* `sup1k_tok_tasks*` (tasks v3, track C); task maps (their traces' result keys, this track).
+* Every eval result (filter_tokenizer, track A); MRCR again (multi-turn, track B: loader v2); DevEval again (track C:
+  loader v2 on `eval-deveval-v2`).
+* Every map of the Mistral, GLM, Qwen3.5 / Qwen3.8 pairs (track C: their pair `[data]`) and, once its pins exist, of
+  the Gemma pairs; the user redoes the maps. This includes the EXPERIMENT pipelines of those pairs (mistral-longdoc*,
+  the qwen3.5 ladders): their `{pool}` / `{prompts}` maps now plan on the v2 pins (their recipes are unchanged; their
+  old results stay on disk under the old keys).
+* `sup1k_tok_tasks*` (tasks v3, track C); task maps (their traces' result keys, track A).
 * NOT: Qwen3 pools, `generic-selfstudy-v1` and the Qwen3 generic maps (`sup1k`, `sup1k_tok`): only their evals rerun.
 
-### Pins (track C; new names, never overwrite an existing pin)
+### Pins (track C, built 2026-10-23 on the pod, CPU; new names, never overwrite an existing pin)
 
-Self-study / stage-2 documents of a new pin exclude exactly the documents of the pair's stage-1 pool pin, matched by
-document identity (uids read from the pool pin), with no re-tokenizing or re-counting of stage 1 (user, D19); the old
-`web_excluded_rows` rule (first 232 FineWeb-long docs reaching 32,768 Qwen tokens) is not used for any new pin (old
-pins untouched). No FineWeb rows are reserved (D26).
+Rules (user): self-study / stage-2 documents exclude exactly the documents of the pair's stage-1 pool pin, matched by
+document identity (`--pool-pin`: every self-study unit whose uid, or whose repo / meeting group, is a part of a pool
+row; read from the pins, nothing re-tokenized or re-counted, D19); the old `web_excluded_rows` rule is not applied by
+any new build. No FineWeb rows are reserved (D26). The self-study units are v1's frozen, tokenizer-free units pin
+`generic-selfstudy-units-v1` (no re-export): its web candidates were drawn by the legacy builder, which had left the
+232 docs of the old FineWeb 32k base out of the first 3,000 hash-ordered candidates (38 of them would fall inside; 5 on
+the self-study side, 4 of which would reach v1's 276 web rows). That residue is kept (dropping it needs a legacy
+re-export and re-scan; flagged for the user). Identity exclusion against every v2 pool: 0 units (the generic-v1 side
+split already keeps the pool side apart). Self-study length rule = v1's own (contexts <= 7,500, user turn <= 8,192) in
+the RECEIVER's tokenizer and chat head (`--length-rule v1`); a Qwen3 receiver reproduces `generic-selfstudy-v1` byte for
+byte (pod test). Every build below was run twice (a /dev/shm scratch root and /root/kvt): equal sha256.
 
-| pin | tokenizer | used by | status |
-|---|---|---|---|
-| `generic-mix-v1`, `generic-selfstudy-v1` | Qwen3 | Qwen3 pairs | unchanged |
-| `generic-mix-v2-mistral-128b` / `generic-selfstudy-v2-mistral-128b` | mistral-128b | Ministral -> Mistral | track C |
-| `generic-mix-v2-glm5.3` / `generic-selfstudy-v2-glm5.3` | glm5.3 | GLM (answers: paid OpenRouter, only when GLM is refit; F6) | track C |
-| `generic-mix-v2-qwen3.5` / `generic-selfstudy-v2-qwen3.5` | qwen3.5-4b | Qwen3.5 pairs | track C |
-| `generic-selfstudy-v2-qwen3.8` (+ `generic-mix-v2-qwen3.8` if its render differs) | qwen3.8-27b | Qwen3.5-2B -> Qwen3.8-27B | track C |
-| `generic-selfstudy-tasks-qwen3-v3` | qwen3-8b | `sup1k_tok_tasks*` | track C |
-| `eval-deveval-v2` | none | deveval, deveval_think | track C |
-| `generic-mix-v2-gemma4`, `generic-selfstudy-v2-gemma4` | gemma-4-31b | the 4 Gemma pairs | Gemma session (below) |
+| pin | tokenizer / format | sha256 (data file) | built by (on the pod, `source scripts/env.sh`, `--cache-dir $HF_HUB_CACHE`) | used by |
+|---|---|---|---|---|
+| `generic-mix-v1`, `generic-selfstudy-v1` | Qwen3 | unchanged | - | Qwen3 pairs |
+| `generic-mix-v2-mistral-128b` | mistral-128b / mistral3 | `f221e933ddba8e92...` | `python -m kvt.data.pool build generic-mix-v2-mistral-128b --rule generic-mix-v2` | Ministral -> Mistral |
+| `generic-mix-v2-glm5.3` | glm5.3 / glm5 (effort high) | `95cdcec6f0fd1366...` | `python -m kvt.data.pool build generic-mix-v2-glm5.3 --rule generic-mix-v2` | GLM |
+| `generic-mix-v2-qwen3.5` | qwen3.5-4b / qwen3_5 | `d138c0b103998a71...` | `python -m kvt.data.pool build generic-mix-v2-qwen3.5 --rule generic-mix-v2` | the 4 Qwen3.5 pairs + 2B -> Qwen3.8 (one tokenizer fingerprint, one unit render) |
+| `generic-selfstudy-v2-mistral-128b` | mistral-128b | `90d36c68b9428fe2...` (prompt_sha `2ce700c871ec4a13`) | `python -m kvt.data.selfstudy_build build --model mistral-128b --context-len 9216 --answers-cap 1024 --length-rule v1 --pool-pin generic-mix-v2-mistral-128b --out-pin generic-selfstudy-v2-mistral-128b --config-out configs/prompts/generic-selfstudy-v2-mistral-128b.toml` | Ministral -> Mistral |
+| `generic-selfstudy-v2-glm5.3` | glm5.3 | `956eb723b8712ff2...` (`7f66d2f6fa62bd1c`) | same with `--model glm5.3 --pool-pin generic-mix-v2-glm5.3` | GLM (its answers are paid OpenRouter generations: only when GLM is refit, F6) |
+| `generic-selfstudy-v2-qwen3.5` | qwen3.5-4b | `d7c00f089169093c...` (`754e1c0792512e6a`) | same with `--model qwen3.5-4b --pool-pin generic-mix-v2-qwen3.5` (9B / 27B build the same bytes: pod test) | the 4 Qwen3.5 pairs |
+| `generic-selfstudy-v2-qwen3.8` | qwen3.8-27b | `d7c00f089169093c...` (`754e1c0792512e6a`) | same with `--model qwen3.8-27b --pool-pin generic-mix-v2-qwen3.5` | 2B -> Qwen3.8 (built with Qwen3.8's own thinking-on head; its contexts came out byte-equal to the Qwen3.5 set's) |
+| `generic-selfstudy-tasks-qwen3-v3` | qwen3-8b | `ab2849258db2d755...` (facts `e9a52180ac304e2a...`; `f87d5d1977ff8c5a`) | `python -m kvt.data.selfstudy_build build --model qwen3-8b --context-len 9216 --answers-cap 1024 --length-rule budget --add-family tasks --add-rows 590 --add-heldout 45 --add-salt generic-tasks-v1 --report-gates --out-pin generic-selfstudy-tasks-qwen3-v3 --config-out configs/prompts/generic-selfstudy-tasks-qwen3-v3.toml` | `sup1k_tok_tasks`, `sup1k_tok_tasks_qn` |
+| `eval-deveval-v2` | none | `b97be573601ad002...` | `python -m kvt.evals.benches.deveval_build --out-pin eval-deveval-v2` | deveval (loader v2) |
+| `generic-mix-v2-gemma4`, `generic-selfstudy-v2-gemma4` | gemma-4-31b | - | the Gemma session (below) | the Gemma pairs |
+
+Checks (pod, 2026-10-23): every v2 pool has 240 docs (48 per family, >= 32,768 tokens), its 48 chat docs in the
+receiver's own template (Mistral `[INST]` / `[THINK]`, GLM `<|user|>` / `<|assistant|>`, Qwen3.5 `<|im_start|>`; no
+other family's markers in any doc), 0 of 583 chat units dropped for special tokens. Every v2 self-study set: 1,380 rows,
+0 rows skipped for special tokens, 0 texts encoding to special tokens, no chat markup of any format in a text, and the
+stage-2 loader (`kvt.data.examples.selfstudy_prompts`, each pair's canonical recipe) keeps 1,280 train + 100 held-out
+rows with 0 refusals and 0 over-cap drops (on v1 the Mistral pair dropped 1 and the Qwen3.5 pairs 2 over the cap).
+Tasks v3 (Qwen3-8B): 1,970 rows (145 held out), the same 505 non-chat tasks rows as v2 and 85 chat rows as real turns
+(rendered as Qwen3 prior turns, the question a new native user turn); every row re-derived and verified by the builder,
+0 MRCR-contaminated conversations; the loader keeps 1,825 + 145 rows. GATE MISS (recorded, not enforced:
+`--report-gates`, `[provenance.rules] tasks_gates`): position deciles [.114 .108 .074 .116 .116 .099 .108 .097 .099
+.068], the last decile 24 of 352 rows (6.8% < the 7% gate; v2: 25 = 7.1%, its chat rows had 1 there, v3's 0); look-
+alike-after .856, absent .10 pass. DevEval v2: 500 items / 76 repositories; vs v1, `peewee.sort_models` (dropped by
+v1's 28k rule) is in and `playhouse.signals.Signal.disconnect` out, the other 499 byte-equal; with the 28k Qwen3 rule
+re-enabled the builder reproduces `deveval-eval-v1.json` item for item (pod test).
+
+Durable copies: the pins are on the pod's hot disk (`/root/kvt/data/<pin>`) only; push them with one serialized writer
+(`kvt push data/<pin>` per pin, ~220 MB in all) before relying on another pod.
 
 ### Gemma handoff
 
-* After merging lily: add the Gemma build to the v2 pool rule (track C names it), build the pool and the self-study set
-  with the commands track C records here, and set each Gemma pair's `[data]` (required: `load_pair` refuses a pair
-  without it). The data-tokenizer guard refuses the Gemma pipelines until those pins exist.
+* After merging lily (with the `gemma4` chat format fields below and a `chat.parse_unit` path for its stored units):
+  1. `configs/pools/generic-mix-v2.toml [builds]`: `"generic-mix-v2-gemma4" = "gemma-4-31b"`;
+  2. `python -m kvt.data.pool build generic-mix-v2-gemma4 --rule generic-mix-v2 --cache-dir $HF_HUB_CACHE`;
+  3. `python -m kvt.data.selfstudy_build build --model gemma-4-31b --context-len 9216 --answers-cap 1024 --length-rule
+     v1 --pool-pin generic-mix-v2-gemma4 --out-pin generic-selfstudy-v2-gemma4 --cache-dir $HF_HUB_CACHE --config-out
+     configs/prompts/generic-selfstudy-v2-gemma4.toml` (another Gemma receiver whose tokenizer or thinking head
+     differs gets its own `generic-selfstudy-v2-<receiver>`);
+  4. each Gemma pair's `[data]` (required: `load_pair` refuses a pair without it) and the Gemma tokenizers in
+     `configs/data_tokenizers.toml [fingerprints]`. The data-tokenizer guard refuses the Gemma pipelines until then.
 * `gemma4_kv` adapters keep `token_features = False` (the default): a token-feature recipe on a Gemma source is refused.
 * Chat format fields for `gemma4` (track B6, read from the pinned `google/gemma-4-31B-it@842da379` chat_template.jinja;
   verify `gemma4_e2b` against its own template): `user_open = "<|turn>user\n"`, `user_close = "<turn|>\n"`,

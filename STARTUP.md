@@ -40,5 +40,5 @@ python -m pytest tests/stage1/test_token_features.py -q # token features == an e
 python -m pytest tests/pipelines_ready -q               # the ready pipelines plan cleanly (tokenizers cached)
 python -m pytest tests -q                               # everything (~45 min on a pod; GPU-free)
 ```
-From the lead VM, run them on a pod with `scratchpads/cleanup/podtest.sh <id> <pytest command>`. A test marked
-`PINS_PENDING` (`tests/pins_pending.py`) is an expected failure until the per-pair pins of lily-merge track C exist.
+From the lead VM, run them on a pod with `scratchpads/cleanup/podtest.sh <id> <pytest command>`. Tests that read
+real pins run when `KVT_TEST_REAL_HOT` names a hot root holding them (e.g. the pod's `/root/kvt`), else they skip.

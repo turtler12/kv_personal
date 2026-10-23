@@ -43,7 +43,11 @@ PROMPT_SHAS = {"generic-selfstudy-v1": "7ddff239c36d1cb5", "generic-selfstudy-L3
                "generic-selfstudy-chain-qwen3-v1": "7eddbab1e26ddfbc",
                "generic-selfstudy-copy-qwen3-v1": "47946aba19f872d0",
                "generic-selfstudy-tasks-qwen3-v1": "7b3935e9648e7461",
-               "generic-selfstudy-tasks-qwen3-v2": "c1e8fb4f922162b1"}
+               "generic-selfstudy-tasks-qwen3-v2": "c1e8fb4f922162b1",
+               # lily-merge track C (built on the pod 2026-10-23; the Qwen3.8 set's contexts equal the Qwen3.5 set's)
+               "generic-selfstudy-v2-mistral-128b": "2ce700c871ec4a13", "generic-selfstudy-v2-glm5.3": "7f66d2f6fa62bd1c",
+               "generic-selfstudy-v2-qwen3.5": "754e1c0792512e6a", "generic-selfstudy-v2-qwen3.8": "754e1c0792512e6a",
+               "generic-selfstudy-tasks-qwen3-v3": "f87d5d1977ff8c5a"}
 
 
 @pytest.mark.parametrize("name", sorted(PROMPT_SHAS))

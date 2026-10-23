@@ -1,16 +1,16 @@
-# Tokenizer / chat-format problems (found 2026-10-22; being fixed by lily-merge 2026-10-23)
+# Tokenizer / chat-format problems (found 2026-10-22; fixed 2026-10-23 by lily-merge tracks A / B / C)
 
 Fix status (user decision 5, 2026-10-23: fix EVERY item; docs/MIGRATION.md tracks A / B / C):
 
 | item | status |
 |---|---|
-| 1 stage-1 chat units in Qwen3 markup | CODE FIXED (track B): `configs/pools/generic-mix-v2.toml` (`chat_render = "receiver"`) parses each unit back into messages (`kvt/data/chatunits.py` + `chat.parse_unit` with the stored format named in `configs/data_tokenizers.toml [chat_units]`, lossless) and renders it in the build model's own template (`chat.unit_text`); a Qwen3 build reproduces `generic-mix-v1` byte for byte, so the Qwen3 pairs keep v1; the non-Qwen pools are built by track C |
-| chat rows of the tasks family as plain "User:/Assistant:" text (`generic-selfstudy-tasks-qwen3-v2`) | CODE FIXED (track B): chat rows store real turns (`messages`), rendered by the receiver's template as prior turns, the question a new native user turn; the v3 pin is built by track C |
+| 1 stage-1 chat units in Qwen3 markup | FIXED (track B code, track C pins): `configs/pools/generic-mix-v2.toml` (`chat_render = "receiver"`) parses each unit back into messages (`kvt/data/chatunits.py` + `chat.parse_unit` with the stored format named in `configs/data_tokenizers.toml [chat_units]`, lossless) and renders it in the build model's own template (`chat.unit_text`); a Qwen3 build reproduces `generic-mix-v1` byte for byte, so the Qwen3 pairs keep v1; pins `generic-mix-v2-mistral-128b`, `-glm5.3`, `-qwen3.5` (also the Qwen3.8 pair's), named in each pair's `[data].pool`; Gemma: its session builds `generic-mix-v2-gemma4` (docs/MIGRATION.md) |
+| chat rows of the tasks family as plain "User:/Assistant:" text (`generic-selfstudy-tasks-qwen3-v2`) | FIXED (track B code, track C pin): chat rows store real turns (`messages`), rendered by the receiver's template as prior turns, the question a new native user turn; pin `generic-selfstudy-tasks-qwen3-v3` (the `sup1k_tok_tasks*` recipes; one position gate missed by one row, recorded: docs/MIGRATION.md) |
 | MRCR flattened into a plain transcript | FIXED (track B): real multi-turn chat in each receiver's format (re-keyed MRCR) |
 | 2 the Qwen-cut pool without an override | FIXED by removal (decision 8, lily-merge track A) |
-| 3 stage-2 prompt set cut with Qwen counts | GUARDED (track A: `[data].prompts` per pair + `check_data_tokenizers` refuses a set counted with another tokenizer; the non-Qwen3 pairs plan with an error until fixed); rebuild per tokenizer = track C (`generic-selfstudy-v2-<tokenizer>`) |
-| 4 web-unit exclusion in Qwen tokens | REPLACED (user, D19): new self-study pins exclude exactly the stage-1 pool pin's documents by identity (no re-counting); old pins untouched; track C |
-| 5 DevEval eval file built with a 28k Qwen rule | open: track C (`eval-deveval-v2`) |
+| 3 stage-2 prompt set cut with Qwen counts | FIXED (track A guard, track C pins): v1's rule counted in each receiver's own tokenizer and chat head (`selfstudy_build build --length-rule v1`): `generic-selfstudy-v2-mistral-128b`, `-glm5.3`, `-qwen3.5`, `-qwen3.8`, named in each pair's `[data].prompts`; `check_data_tokenizers` refuses a set counted with another tokenizer |
+| 4 web-unit exclusion in Qwen tokens | REPLACED (user, D19; track C): the v2 self-study pins exclude exactly the documents of the pair's stage-1 pool pin by identity (`--pool-pin`; no re-counting; 0 units for every v2 pool); the builder applies no web_excluded_rows rule. Residue kept: the frozen units pin's web candidates were drawn by the legacy builder without those 232 rows (5 self-study-side docs; docs/MIGRATION.md) |
+| 5 DevEval eval file built with a 28k Qwen rule | FIXED (track C): `eval-deveval-v2` (`kvt/evals/benches/deveval_build.py`, no length rule; loader v2; `peewee.sort_models` in, `playhouse.signals.Signal.disconnect` out) |
 | dormant `[items] filter_tokenizer` | FIXED (track A; re-keyed every result) |
 | task data in Qwen3-1.7B counts | GUARDED (track A: `configs/data_tokenizers.toml taskdata`; a non-Qwen3 task map / control is refused at plan time); per-tokenizer task data deferred until a non-Qwen experiment needs it |
 

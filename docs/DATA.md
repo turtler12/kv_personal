@@ -4,13 +4,25 @@
 required `[data]` table of `configs/pairs/<pair>.toml` (`pool` = its stage-1 pool, `prompts` = its stage-2 self-study
 set); the presets read them as `"{pool}"` / `"{prompts}"`. A plan-time guard (`kvt.config.validate.
 check_data_tokenizers`) refuses any pool, prompt set, task data or generated eval set counted with another tokenizer
-than the pair's receiver's, and the pool source refuses a mismatched pin at run time. Today: the Qwen3 pairs name
-`generic-mix-v1` / `generic-selfstudy-v1` (unchanged); the Mistral, GLM and Qwen3.5 pairs name their own pool and
-still the Qwen-counted `generic-selfstudy-v1`, which the guard refuses until their v2 sets exist (track C,
-docs/MIGRATION.md). New self-study pins exclude exactly the documents of the pair's stage-1 pool pin by document
-identity (no re-tokenizing; the old Qwen-counted `web_excluded_rows` rule is not used for new pins), and no FineWeb
-rows are reserved any more (the synthetic needle evals were dropped). Builders take an explicit rule and model
-(`python -m kvt.data.pool build <pin> --rule <rule>`). The sections below describe the v1 data.
+than the pair's receiver's, and the pool source refuses a mismatched pin at run time. The pins (lily-merge track C,
+docs/MIGRATION.md has their shas and build commands):
+
+| pair(s) | `[data].pool` | `[data].prompts` |
+|---|---|---|
+| Qwen3 (ladder, 0.6B smoke) | `generic-mix-v1` | `generic-selfstudy-v1` |
+| Ministral-3B -> Mistral-128B | `generic-mix-v2-mistral-128b` | `generic-selfstudy-v2-mistral-128b` |
+| GLM-4.7-Flash -> GLM-5.3 | `generic-mix-v2-glm5.3` | `generic-selfstudy-v2-glm5.3` |
+| Qwen3.5 0.8B -> 4B, 2B -> 4B / 9B / 27B | `generic-mix-v2-qwen3.5` | `generic-selfstudy-v2-qwen3.5` |
+| Qwen3.5-2B -> Qwen3.8-27B | `generic-mix-v2-qwen3.5` | `generic-selfstudy-v2-qwen3.8` |
+
+The v2 pools = v1's rule with the chat units rendered in the receiver's own template (below). The v2 self-study sets =
+v1's rule (contexts <= 7,500, user turn <= 8,192) counted in the receiver's own tokenizer and chat head
+(`python -m kvt.data.selfstudy_build build --model <receiver> --context-len 9216 --answers-cap 1024 --length-rule v1
+--pool-pin <its pool> --out-pin <pin>`), the documents of the pair's stage-1 pool pin excluded by identity (no
+re-tokenizing; the old Qwen-counted `web_excluded_rows` rule is not applied), rows whose text encodes to special tokens
+of the receiver skipped (none). No FineWeb rows are reserved any more (the synthetic needle evals were dropped).
+Builders take an explicit rule and model (`python -m kvt.data.pool build <pin> --rule <rule>`). The sections below
+describe the v1 data; v2 differs only as just said.
 
 The canonical thing is the BUILD RULE, not one fixed set of bytes: every pair's data is built the same way (same
 sources, same families, same split, same order, same cut rule), with token counts taken in that pair's own tokenizer,
@@ -26,7 +38,7 @@ part of the recipe.
 | size | 200 train + 32 select docs | 1,280 train + 100 held-out prompts (1,380 rows) |
 | length | exactly 32,768 tokens **in the pair's own tokenizer** | prompt <= 8,192 tokens; answer continuation 1,024 tokens (context_len 9,216) |
 | families | code, dialogue, web, puzzle, chat (48 docs each in the 240-doc pool) | the same five, 276 rows each, interleaved |
-| per-pair? | yes: one build per tokenizer (same sources, order and split; only cut points differ) | **no: byte-identical text for every pair** |
+| per-pair? | yes: one build per tokenizer (same sources, order and split; only cut points differ) | v1: one Qwen-counted set for every pair (legacy for non-Qwen3 pairs); v2: one build per receiver tokenizer + chat head (track C) |
 
 ## Stage 1 docs: `generic-mix-v1`
 - **v2 rule** (`configs/pools/generic-mix-v2.toml`, lily-merge track B): v1's rule + `chat_render = "receiver"`: the
