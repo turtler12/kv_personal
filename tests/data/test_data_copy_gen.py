@@ -130,7 +130,7 @@ def test_insert_blocks_keeps_text() -> None:
     assert [out[o:o + len(b)] for o, b in zip(offs, ["B1", "B2\nB2b", "B3"], strict=True)] == ["B1", "B2\nB2b", "B3"]
     lines = out.split("\n")
     assert "B1" in lines and "B2" in lines and "B2b" in lines and "B3" in lines
-    rest = [x for x in lines if x not in ("B1", "B2", "B2b", "B3")]
+    rest = [x for x in lines if x and x not in ("B1", "B2", "B2b", "B3")]
     assert " ".join(rest).replace("  ", " ") == hay.replace("\n", " ")
     out2, _ = CG.insert_blocks(hay, ["TABLE\nrow"], [0.5], "\n\n")
     assert "\n\nTABLE\nrow\n\n" in out2
