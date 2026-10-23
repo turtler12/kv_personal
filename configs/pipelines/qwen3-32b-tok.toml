@@ -1,0 +1,33 @@
+# Qwen3 -> Qwen3-32B, the canonical recipe on the canonical protocol (user 2026-10-23): plain vs token features first,
+# BIGGER source first. One knob per pair: sup1k (token_features none) vs sup1k_tok (embed_t_tm1); same docs, nu 8,
+# lam .01, stage 2, seed. Protocol D27 (the source prefills only the context; the receiver's head / question /
+# assistant opening / decode are native) and eval size D29 (screen = 100 answered items, full = 500, pair window).
+# Order: the 4B -> 32B job runs first; the 1.7B -> 32B job is added when the 4B pair's screen is in (one source at a
+# time). Stage-1 stats were precomputed by tok32-stats.toml (datamix): plain + token for 4B, token for 1.7B.
+# Placement (32B): 1 GPU per stats / fit step, no TP for the fit; moments on the host (they do not fit beside the
+# capture); stats dirs /root/kvt/stats/<pair> -> /dev/shm/kvt_stats/<pair> (root disk is tight).
+# 32B answers: the answers step reuses every stored row of an existing qwen3-32b set whose generation prompt matches
+# (hot /root/kvt/policy/qwen3-32b/{692745fdc16ab55b,a2ef05866d3c829e}) and generates only the missing rows.
+gpus = "auto"
+retries = 3
+retry_backoff_s = [60, 300, 900]
+allow_paid = false
+screen_n = 100
+evals = ["screen8"]                  # ARC, QuALITY, LongBench v2, DevEval, MATH-500, ZebraLogic@on, RULER, MRCR
+think = ["off"]
+pass = "screen"                      # screen first; "full" (500 answered) after the screen is read
+
+[speed]                              # speed only, never keyed
+moments_device = "cpu"
+moments_checkpoint_docs = 1000
+
+[[jobs]]
+pair = "qwen3-4b__qwen3-32b"
+maps = ["sup1k", "sup1k_tok"]
+controls = []
+arms = ["native:source", "map:*", "native:receiver"]
+
+[[plots]]
+name = "qwen3-4b-32b-sup1k-vs-tok"
+pairs = ["qwen3-4b__qwen3-32b"]
+arms = ["natives", "generic"]
