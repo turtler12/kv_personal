@@ -1,14 +1,23 @@
-"""Stage-2 self-study prompt sets of the generic-v1 split, PARAMETRIC in the stage-2 length, one build per (receiver
-tokenizer + chat format, context length L, answer budget A)::
+"""Stage-2 self-study prompt sets of the generic-v1 split, one build per receiver tokenizer + chat format (and, under
+the budget rule, context length L and answer budget A)::
 
+    python -m kvt.data.selfstudy_build build --model mistral-128b --context-len 9216 --answers-cap 1024 \\
+        --length-rule v1 --pool-pin generic-mix-v2-mistral-128b --out-pin generic-selfstudy-v2-mistral-128b \\
+        --cache-dir $HF_HUB_CACHE --config-out configs/prompts/generic-selfstudy-v2-mistral-128b.toml   # a pair's set
     python -m kvt.data.selfstudy_build build --model qwen3-8b --context-len 32768 --answers-cap 1024 \\
-        --out-pin generic-selfstudy-L32k-qwen3-v1 --cache-dir $HF_HUB_CACHE [--config-out configs/prompts/<pin>.toml]
+        --length-rule budget --pool-pin generic-mix-v1 --out-pin <pin> --cache-dir $HF_HUB_CACHE   # (L, A) budget rule
     python -m kvt.data.selfstudy_build check-v1 --cache-dir $HF_HUB_CACHE      # LEGACY v1 reproduction proof only
     python -m kvt.data.selfstudy_build pin-units <export_dir>                   # once: the units pin (see below)
     python -m kvt.data.selfstudy_build build ... --select long [--min-context-tokens M]   # whole long documents
     python -m kvt.data.selfstudy_build pin-units --long <export_dir>            # once: the long units pin
-    python -m kvt.data.selfstudy_build build ... --add-family retrieval|copy|chain|tasks  # v1's rows + a generated family
+    python -m kvt.data.selfstudy_build build ... --length-rule budget --add-family retrieval|copy|chain|tasks
     python -m kvt.data.selfstudy_build pin-chat-units <am-qwen3 draw.jsonl>     # once: the tasks family's chat units
+
+**Per-pair sets** (lily-merge 2026-10-23, decision 4): ``--length-rule v1`` = v1's own rule (:class:`LegacyV1Fit`)
+with every count in the receiver's tokenizer and chat head (a Qwen3 receiver reproduces ``generic-selfstudy-v1`` byte
+for byte), ``--pool-pin`` = the pair's stage-1 pool pin, whose documents are left out BY IDENTITY (uid / group,
+:func:`pool_exclusion`; nothing re-tokenized, D19), and a row whose text encodes to special tokens of the receiver's
+tokenizer is not built (the next unit is taken; counted).
 
 It is the old ``kvt.generic_data.selfstudy_rows_for`` / ``build_selfstudy`` (the builder of ``generic-selfstudy-v1``)
 with ONE thing changed, the length rule:
@@ -114,20 +123,25 @@ def head_cut(tok: Any, text: str, limit: int, fits: Callable[[str], bool]) -> st
 
 # ------------------------------------------------------------------------------------------------- length rules
 class LegacyV1Fit:
-    """generic-selfstudy-v1's length rule (old CONTEXT_TOKENS = 7,500 / MAX_PROMPT = 8,192; Qwen3 head, no tail):
-    LEGACY v1 REPRODUCTION PROOF ONLY (:func:`check_v1`); per-pair builds use :class:`BudgetFit` in the receiver's own
-    tokenizer and chat format."""
+    """generic-selfstudy-v1's length rule (old CONTEXT_TOKENS = 7,500 / MAX_PROMPT = 8,192, no tail): contexts cut to
+    <= 7,500 tokens, ``head + user text`` <= 8,192 tokens, a chat prefix over 7,500 skipped. ``head(family)`` = the
+    user head the rule counts: v1's own Qwen3 head (default; :func:`check_v1`, the legacy reproduction proof), or the
+    RECEIVER's ``ChatFormat.head_for(row thinking flag)`` (``--length-rule v1``, the per-pair v2 sets of lily-merge
+    2026-10-23: v1's rule with every count in the receiver's own tokenizer and chat head; a Qwen3 receiver reproduces
+    v1 byte for byte). :class:`BudgetFit` is the parametric (L, A) rule."""
 
     name = "v1"
 
-    def __init__(self, tok: Any) -> None:
+    def __init__(self, tok: Any, head: Callable[[str], str] | None = None) -> None:
         self.tok = tok
+        self.head = head or (lambda _family: LEGACY_HEAD)
+        self.special: list[str] = []          # row ids skipped: their text encodes to special tokens (_make_row)
 
     def count(self, text: str) -> int:
         return len(self.tok.encode(text, add_special_tokens=False))
 
     def prompt_tokens(self, family: str, context: str, instruction: str) -> int:
-        return self.count(LEGACY_HEAD + user_text(family, context, instruction))
+        return self.count(self.head(family) + user_text(family, context, instruction))
 
     def pack_cap(self, family: str, instruction: str) -> int:
         return V1_CONTEXT_CAP
@@ -155,6 +169,7 @@ class BudgetFit:
             raise ValueError(f"answers_cap {answers_cap} must lie in (0, context_len {context_len})")
         self.tok, self.fmt, self.thinking = tok, fmt, dict(thinking)
         self.budget = context_len - answers_cap
+        self.special: list[str] = []          # row ids skipped: their text encodes to special tokens (_make_row)
         self.tail = {f: len(tail_ids(fmt, tok, t)) for f, t in self.thinking.items()}
 
     def count(self, text: str) -> int:
@@ -268,6 +283,11 @@ def _make_row(fam: str, uid: str, source: str, context: str, idx: int, fill: Map
         context = "\n".join(lines[: max(1, int(len(lines) * frac))])
     n_ctx = fit.count(context)
     if n_ctx < MIN_CONTEXT[fam] or not fit.fits(fam, context, ins):
+        return None
+    from kvt.models.chat import plain_problems
+
+    if plain_problems(fit.tok, [context, ins]):   # turn markers come from the chat format only (the loader's guard)
+        fit.special.append(rid)
         return None
     stored = context if fam == "chat" else context.rstrip()
     return Built(rid, fam, source, t.name, stored, fill, fit.prompt_tokens(fam, context, ins), n_ctx)
@@ -556,12 +576,21 @@ def stats(rows: Sequence[Built], fam_rows: Mapping[str, Sequence[Built]], n_held
 
 # ------------------------------------------------------------------------------------------------- provenance + TOML
 def provenance(base: PromptSetConfig, *, context_len: int, answers_cap: int, tokenizer: str, fingerprint: str,
-               model: str, chat: str, units_sha: str, long: Mapping[str, Any] | None = None) -> dict[str, Any]:
-    """The provenance block of a budget build: v1's rules with the length rules replaced (module doc); ``long`` =
+               model: str, chat: str, units_sha: str, long: Mapping[str, Any] | None = None,
+               length_rule: str = "budget", exclusion: Mapping[str, Any] | None = None,
+               special: Sequence[str] = ()) -> dict[str, Any]:
+    """The provenance block of a build: v1's rules with the length rules replaced (module doc); ``long`` =
     ``{units_sha, units_prov, min_context_tokens, counts}`` of a ``--select long`` build (its document rules,
-    sources, minimum and counts)."""
+    sources, minimum and counts); ``length_rule = "v1"``: v1's own rule counted in the receiver's tokenizer and chat
+    head (:func:`v1_provenance`); ``exclusion`` = :func:`pool_exclusion`'s record (the pair's stage-1 pool documents
+    left out by identity); ``special`` = the row ids skipped because their text encodes to special tokens."""
+    if length_rule == "v1":
+        return v1_provenance(base, context_len=context_len, answers_cap=answers_cap, tokenizer=tokenizer,
+                             fingerprint=fingerprint, model=model, chat=chat, units_sha=units_sha,
+                             exclusion=exclusion, special=special)
     b = context_len - answers_cap
     rules = dict(base.provenance.rules)
+    rules.update(_exclusion_rules(exclusion, special))
     rules.update({
         "length": f"per row, the WHOLE prompt the receiver is fed (kvt.models.chat user_ids + tail_ids of model "
                   f"{model}, chat format {chat}: head for the row's mapped thinking flag + context + '\\n\\n' + "
@@ -593,7 +622,8 @@ def provenance(base: PromptSetConfig, *, context_len: int, answers_cap: int, tok
     })
     derived = {"builder": "kvt/data/selfstudy_build.py (python -m kvt.data.selfstudy_build build)",
                "units_pin": UNITS_PIN, "units_sha256": units_sha,
-               "templates": f"configs/prompts/{TEMPLATE_SET}.toml", "model": model}
+               "templates": f"configs/prompts/{TEMPLATE_SET}.toml", "model": model,
+               **_exclusion_derived(exclusion)}
     rules["select"] = ("natural: v1's packing (code files / meeting segments up to the row's context budget, at "
                        "most 8 dialogue chunk rounds), every family from the v1 units")
     if long is not None:
@@ -632,6 +662,107 @@ def provenance(base: PromptSetConfig, *, context_len: int, answers_cap: int, tok
             "derived_from": derived, "rules": dict(sorted(rules.items()))}
 
 
+def _exclusion_rules(exclusion: Mapping[str, Any] | None, special: Sequence[str]) -> dict[str, str]:
+    """The [provenance.rules] entries of the identity exclusion and the special-token skip (none when absent)."""
+    out = {}
+    if exclusion is not None:
+        out["stage1_exclusion"] = (
+            f"the documents of the pair's stage-1 pool pin {exclusion['pool_pin']} (sha256 "
+            f"{exclusion['pool_sha256'][:12]}..., units pin {exclusion['units_pin']}) are excluded BY IDENTITY: every "
+            "self-study unit whose uid is a part of a pool row, or whose group (repo / meeting / unit) is the group of "
+            f"one ({exclusion['parts']:,} parts, {exclusion['groups']:,} groups; {exclusion['excluded']} self-study "
+            "units excluded: the generic-v1 side split already keeps the pool side apart); no re-tokenizing or "
+            "re-counting of stage 1 (lily-merge 2026-10-23, user D19; the old Qwen-counted web_excluded_rows rule is "
+            "not applied by this build)")
+    if exclusion is not None or special:
+        out["special_tokens"] = ("a row whose context or instruction encodes to special tokens of the receiver's "
+                                 "tokenizer (kvt.models.chat.plain_problems: turn markers come from the chat format "
+                                 f"only) is not built, the next unit is taken: {len(special)} skipped"
+                                 + (f" ({', '.join(special[:8])}{', ...' if len(special) > 8 else ''})"
+                                    if special else ""))
+    return out
+
+
+def _exclusion_derived(exclusion: Mapping[str, Any] | None) -> dict[str, str]:
+    if exclusion is None:
+        return {}
+    return {"pool_pin": str(exclusion["pool_pin"]), "pool_sha256": str(exclusion["pool_sha256"])}
+
+
+def v1_provenance(base: PromptSetConfig, *, context_len: int, answers_cap: int, tokenizer: str, fingerprint: str,
+                  model: str, chat: str, units_sha: str, exclusion: Mapping[str, Any] | None,
+                  special: Sequence[str]) -> dict[str, Any]:
+    """The provenance of a ``--length-rule v1`` build: v1's rules verbatim except that every count is the receiver's
+    (tokenizer + chat head) and the stage-1 documents are excluded by identity (D19)."""
+    rules = dict(base.provenance.rules)
+    rules.update(_exclusion_rules(exclusion, special))
+    rules.update({
+        "length": f"generic-selfstudy-v1's length rule with every count in receiver {model}'s own tokenizer "
+                  f"(add_special_tokens=False): code / dialogue / web contexts cut to <= {V1_CONTEXT_CAP:,} tokens "
+                  f"(cut_rule), the user turn ({model}'s chat head of format {chat} for the row's mapped thinking flag "
+                  "+ context + '\\n\\n' + instruction; kvt.models.chat.user_ids) <= "
+                  f"{V1_MAX_PROMPT:,} tokens (rows over it are not built), a chat prefix whose user turn exceeds "
+                  f"{V1_CONTEXT_CAP:,} tokens skipped whole; the assistant-open tail is not counted (v1: the same "
+                  "rule counted with Qwen3-8B / Qwen3-1.7B and the Qwen3 head)",
+        "code": f"whole files of one repo ('# file: repo/path' header) joined by blank lines while the sum of their "
+                f"{model} token counts <= {V1_CONTEXT_CAP:,} (the first file always), then the cut rule; one row per "
+                "repo",
+        "dialogue": f"meeting segments joined by blank lines while their {model} token sum <= {V1_CONTEXT_CAP:,}, at "
+                    f"most {DIALOGUE_ROUNDS} chunk rounds (first chunks of every meeting, then second chunks, ...), "
+                    "then the cut rule (fill read from the cut text)",
+        "min_context": f"code 512, dialogue 1024, web 1024, puzzle 1, chat 1 {model} tokens (shorter units skipped)",
+        "web": "the head of one FineWeb-long document (rows250k-2250k, sha256 a3eac51c...): the self-study side web "
+               f"candidates of the units pin {UNITS_PIN} in its order (its 3,000 hash-ordered candidates were drawn "
+               "by the legacy builder, which left out the 232 docs of the old FineWeb 32k base: a frozen, tokenizer-"
+               "free input; nothing is counted for it at build time)",
+        "units": f"the self-study side kept units of pin {UNITS_PIN} (sha256 {units_sha[:12]}...), unit order as "
+                 "stored",
+        "select": "natural: v1's packing (code files / meeting segments up to the context cap, at most 8 dialogue "
+                  "chunk rounds), every family from the v1 units",
+    })
+    derived = {"builder": "kvt/data/selfstudy_build.py (python -m kvt.data.selfstudy_build build --length-rule v1)",
+               "units_pin": UNITS_PIN, "units_sha256": units_sha,
+               "templates": f"configs/prompts/{TEMPLATE_SET}.toml", "model": model, "length_rule": "v1",
+               **_exclusion_derived(exclusion)}
+    return {"context_cap": V1_CONTEXT_CAP, "max_prompt": V1_MAX_PROMPT, "context_len": context_len,
+            "answers_cap": answers_cap,
+            "count_tokenizer": {"cut": tokenizer, "pack": tokenizer, "fingerprint": fingerprint},
+            "derived_from": derived, "rules": dict(sorted(rules.items()))}
+
+
+def pool_exclusion(pool_pin: str) -> dict[str, Any]:
+    """The documents of stage-1 pool pin ``pool_pin`` by identity (D19): every unit uid that is a part of one of its
+    rows, and the groups (repo / meeting / unit) of those units, read from the pool's units pin (named in its
+    manifest). Nothing is tokenized."""
+    man, sha, rows = read_pin(pool_pin)
+    parts = {str(p) for r in rows for p in r["parts"]}
+    units_pin = str(man["provenance"]["units"]["pin"])
+    _m, _s, urows = read_pin(units_pin)
+    group = {str(u["uid"]): str(u.get("group", u["uid"])) for u in urows}
+    missing = sorted(p for p in parts if p not in group)
+    if missing:
+        raise ValueError(f"pool pin {pool_pin}: {len(missing)} parts are not units of {units_pin} ({missing[:3]})")
+    groups = {group[p] for p in parts}
+    return {"pool_pin": pool_pin, "pool_sha256": sha, "units_pin": units_pin, "uids": parts, "group_set": groups,
+            "parts": len(parts), "groups": len(groups)}
+
+
+def exclude_units(units: Mapping[str, list[dict[str, Any]]], exclusion: dict[str, Any]
+                  ) -> dict[str, list[dict[str, Any]]]:
+    """``units`` minus every unit whose uid or group is in ``exclusion`` (:func:`pool_exclusion`); adds the count to
+    ``exclusion["excluded"]`` (per source key: ``exclusion["excluded_by_key"]``)."""
+    uids, groups = exclusion["uids"], exclusion["group_set"]
+    out: dict[str, list[dict[str, Any]]] = {}
+    by_key: Counter[str] = Counter(exclusion.get("excluded_by_key", {}))
+    for key, us in units.items():
+        keep = [u for u in us if u["uid"] not in uids and u.get("group", u["uid"]) not in groups]
+        by_key[key] += len(us) - len(keep)
+        out[key] = keep
+    exclusion["excluded_by_key"] = {k: v for k, v in sorted(by_key.items()) if v}
+    exclusion["excluded"] = sum(by_key.values())
+    return out
+
+
 def _toml_value(v: Any) -> str:
     if isinstance(v, bool):
         return "true" if v else "false"
@@ -646,16 +777,15 @@ def _toml_value(v: Any) -> str:
 
 
 def config_toml(name: str, prov: Mapping[str, Any], *, model: str, context_len: int, answers_cap: int,
-                select: str = "natural", min_context_tokens: int | None = None, root: Path | None = None) -> str:
+                select: str = "natural", min_context_tokens: int | None = None, root: Path | None = None,
+                length_rule: str | None = None, pool_pin: str | None = None) -> str:
     """``configs/prompts/<name>.toml``: the families / templates / assign / assemble block of TEMPLATE_SET's TOML
     verbatim, this build's contexts pin and provenance."""
     src = ((root or paths.configs_dir()) / "prompts" / f"{TEMPLATE_SET}.toml").read_text()
     i, j = src.index("# Row r of family f gets template"), src.index("# How the contexts were BUILT")
     body = src[i:j].rstrip() + "\n"
-    cmd = (f"python -m kvt.data.selfstudy_build build --model {model} --context-len {context_len} --answers-cap "
-           f"{answers_cap} --select {select}"
-           + ("" if min_context_tokens is None else f" --min-context-tokens {min_context_tokens}")
-           + f" --out-pin {name}")
+    cmd = build_command(model, context_len, answers_cap, name, select=select, min_context_tokens=min_context_tokens,
+                        length_rule=length_rule, pool_pin=pool_pin)
     budget = (f"every row's whole prompt (receiver {model}'s chat head + context + instruction + assistant-open "
               f"tail) is <= context_len - answers_cap = {context_len} - {answers_cap} tokens of {model}'s own "
               "tokenizer (v1: contexts cut to 7,500 Qwen3-8B tokens)")
@@ -665,6 +795,13 @@ def config_toml(name: str, prov: Mapping[str, Any], *, model: str, context_len: 
                 f"interleaved, first 100 held out) and row-id scheme, with LONG contexts: {budget}. Code / web / "
                 f"dialogue rows are whole naturally long documents (one repo / FineWeb doc / meeting of natural "
                 f"length >= {mtxt}, widened candidate sources: see [provenance.rules]); puzzle / chat rows are v1's.")
+    elif length_rule == "v1":
+        what = (f"{name}: generic-selfstudy-v1's build rule with every token count in receiver {model}'s OWN "
+                f"tokenizer and chat head (v1: Qwen3-8B / Qwen3-1.7B counts, the Qwen3 head): contexts <= "
+                f"{V1_CONTEXT_CAP:,} tokens, user turn <= {V1_MAX_PROMPT:,} tokens; the documents of the pair's "
+                f"stage-1 pool pin {pool_pin} excluded by identity (D19). Same units (pinned sources, side split, "
+                "decontamination, order), templates + assignment, families, 1,380 rows (276 per family, interleaved, "
+                "first 100 held out), row-id scheme (lily-merge 2026-10-23, decision 4).")
     else:
         what = (f"{name}: generic-selfstudy-v1 with ONE change, the length rule: {budget}. Same units (pinned "
                 "sources, side split, decontamination, order), templates + assignment, families, 1,380 rows (276 per "
@@ -763,13 +900,26 @@ def long_stats(fam_rows: Mapping[str, Sequence[Built]]) -> dict[str, Any]:
                 "rows_ge_30k": sum(r.prompt_tokens >= 30_000 for r in rs)} for f, rs in fam_rows.items()}
 
 
-def build(model: str, context_len: int, answers_cap: int, pin: str, *, select: str = "natural",
-          min_context_tokens: int | None = None, cache_dir: Path | None = None, config_out: Path | None = None,
-          log: Callable[[str], None] = print) -> dict[str, Any]:
-    """Build prompt-set pin ``pin`` for receiver ``model`` at (L, A) and write it (+ the TOML at ``config_out``).
-    ``select``: ``natural`` (v1's packing over the v1 units) or ``long`` (whole naturally long code / web / dialogue
-    documents of the long units pin with natural length >= ``min_context_tokens``, default the row's context
-    budget; puzzle / chat as v1)."""
+def build_command(model: str, context_len: int, answers_cap: int, pin: str, *, select: str = "natural",
+                  min_context_tokens: int | None = None, length_rule: str | None = None,
+                  pool_pin: str | None = None) -> str:
+    """The CLI line that builds ``pin`` (recorded in its manifest and TOML)."""
+    return (f"python -m kvt.data.selfstudy_build build --model {model} --context-len {context_len} --answers-cap "
+            f"{answers_cap}" + (f" --length-rule {length_rule}" if length_rule else "") + f" --select {select}"
+            + ("" if min_context_tokens is None else f" --min-context-tokens {min_context_tokens}")
+            + (f" --pool-pin {pool_pin}" if pool_pin else "") + f" --out-pin {pin}")
+
+
+def build(model: str, context_len: int, answers_cap: int, pin: str, *, length_rule: str, pool_pin: str,
+          select: str = "natural", min_context_tokens: int | None = None, cache_dir: Path | None = None,
+          config_out: Path | None = None, log: Callable[[str], None] = print) -> dict[str, Any]:
+    """Build prompt-set pin ``pin`` for receiver ``model`` and write it (+ the TOML at ``config_out``).
+    ``length_rule``: ``v1`` (:class:`LegacyV1Fit` in the receiver's tokenizer + chat head; needs ``context_len -
+    answers_cap`` = 8,192 and the natural selection) or ``budget`` (:class:`BudgetFit` at (L, A)). ``pool_pin`` = the
+    pair's stage-1 pool pin: its documents are excluded by identity (:func:`pool_exclusion`, D19). ``select``:
+    ``natural`` (v1's packing over the v1 units) or ``long`` (whole naturally long code / web / dialogue documents of
+    the long units pin with natural length >= ``min_context_tokens``, default the row's context budget; puzzle / chat
+    as v1)."""
     from kvt.config.load import load_prompts
     from kvt.models.chat import for_spec
     from kvt.models.thinking import prompt_row_thinking
@@ -778,13 +928,23 @@ def build(model: str, context_len: int, answers_cap: int, pin: str, *, select: s
         raise ValueError(f"select must be natural | long, got {select!r}")
     if min_context_tokens is not None and select != "long":
         raise ValueError("--min-context-tokens applies to --select long only")
+    if length_rule not in ("v1", "budget"):
+        raise ValueError(f"length_rule must be v1 | budget, got {length_rule!r}")
+    if length_rule == "v1" and (select != "natural" or context_len - answers_cap != V1_MAX_PROMPT):
+        raise ValueError(f"--length-rule v1 is v1's natural selection with context_len - answers_cap = "
+                         f"{V1_MAX_PROMPT} (got --select {select}, {context_len} - {answers_cap})")
     t0 = time.time()
     cfg = load_prompts(TEMPLATE_SET)
     spec, tok, fp = _tokenizer(model, cache_dir)
     fmt = for_spec(spec)
     thinking = {f: prompt_row_thinking(cfg.families[f].thinking, spec, None, None) for f in FAMILIES}
     units_sha, units = read_units()
-    fit = BudgetFit(tok, fmt, thinking, context_len, answers_cap)
+    exclusion = pool_exclusion(pool_pin)
+    units = exclude_units(units, exclusion)
+    log(f"[selfstudy] stage-1 pool {pool_pin}: {exclusion['parts']} parts, {exclusion['excluded']} self-study units "
+        "excluded by identity")
+    fit: Fit = (LegacyV1Fit(tok, lambda f: fmt.head_for(thinking[f])) if length_rule == "v1"
+                else BudgetFit(tok, fmt, thinking, context_len, answers_cap))
     long = None
     counts: dict[str, Any] = {}
     if select == "long":
@@ -792,6 +952,7 @@ def build(model: str, context_len: int, answers_cap: int, pin: str, *, select: s
         long_units: dict[str, list[dict[str, Any]]] = {}
         for r in long_rows:
             long_units.setdefault(r["key"], []).append(r)
+        long_units = exclude_units(long_units, exclusion)
         rows, fam_rows = build_rows(units, fit, cfg, log=log, long_units=long_units,
                                     min_context_tokens=min_context_tokens, counts=counts)
         for f, c in long_stats(fam_rows).items():
@@ -801,24 +962,27 @@ def build(model: str, context_len: int, answers_cap: int, pin: str, *, select: s
     else:
         rows, fam_rows = build_rows(units, fit, cfg, log=log)
     payload = encode_rows(rows)
+    excl_rec = {k: v for k, v in exclusion.items() if k not in ("uids", "group_set")}
     prov = provenance(cfg, context_len=context_len, answers_cap=answers_cap,
                       tokenizer=f"{spec.tokenizer_id}@{spec.tokenizer_revision}", fingerprint=fp, model=spec.name,
-                      chat=spec.chat, units_sha=units_sha, long=long)
+                      chat=spec.chat, units_sha=units_sha, long=long, length_rule=length_rule, exclusion=excl_rec,
+                      special=fit.special)
     st = stats(rows, fam_rows)
     if max(r.prompt_tokens for r in rows) > context_len - answers_cap:
         raise AssertionError("a row's whole prompt exceeds context_len - answers_cap")
-    cmd = (f"python -m kvt.data.selfstudy_build build --model {model} --context-len {context_len} --answers-cap "
-           f"{answers_cap} --select {select}"
-           + ("" if min_context_tokens is None else f" --min-context-tokens {min_context_tokens}") + f" --out-pin {pin}")
+    cmd = build_command(model, context_len, answers_cap, pin, select=select, min_context_tokens=min_context_tokens,
+                        length_rule=length_rule, pool_pin=pool_pin)
     _write_pin(pin, payload, "contexts.jsonl", prov, cmd,
                {"stats": {"rows": len(rows), "heldout": N_HELDOUT, "thinking": thinking, "per_family": st,
-                          "long": counts, "built_seconds": round(time.time() - t0)}})
+                          "long": counts, "stage1_exclusion": excl_rec, "skipped_special": list(fit.special),
+                          "built_seconds": round(time.time() - t0)}})
     if config_out is not None:
         config_out.write_text(config_toml(pin, prov, model=spec.name, context_len=context_len,
                                           answers_cap=answers_cap, select=select,
-                                          min_context_tokens=min_context_tokens))
+                                          min_context_tokens=min_context_tokens, length_rule=length_rule,
+                                          pool_pin=pool_pin))
     return {"pin": pin, "sha256": sha256_bytes(payload), "rows": len(rows), "per_family": st, "long": counts,
-            "seconds": round(time.time() - t0)}
+            "stage1_exclusion": excl_rec, "skipped_special": list(fit.special), "seconds": round(time.time() - t0)}
 
 
 def check_v1(cache_dir: Path | None = None, log: Callable[[str], None] = print) -> dict[str, Any]:
@@ -2638,6 +2802,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     b.add_argument("--model", required=True, help="receiver model (configs/models/<name>.toml)")
     b.add_argument("--context-len", type=int, required=True, help="stage-2 context length L")
     b.add_argument("--answers-cap", type=int, required=True, help="answer budget A (prompt <= L - A)")
+    b.add_argument("--length-rule", choices=("v1", "budget"), required=True,
+                   help="v1 = generic-selfstudy-v1's rule (contexts <= 7,500, user turn <= 8,192) counted in the "
+                        "receiver's tokenizer + chat head (needs L - A = 8,192); budget = whole prompt <= L - A "
+                        "(every --add-family build)")
+    b.add_argument("--pool-pin", default=None,
+                   help="the pair's stage-1 pool pin: its documents are excluded by identity (required without "
+                        "--add-family; D19)")
     b.add_argument("--select", choices=("natural", "long"), default="natural",
                    help="natural = v1's packing; long = whole naturally long code / web / dialogue documents")
     b.add_argument("--min-context-tokens", type=int, default=None,
@@ -2671,13 +2842,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     if a.add_family:
         if a.select != "natural" or a.min_context_tokens is not None:
             raise SystemExit("--add-family builds on generic-selfstudy-v1's rows: no --select long / --min-context-tokens")
+        if a.length_rule != "budget" or a.pool_pin is not None:
+            raise SystemExit("--add-family: --length-rule budget, no --pool-pin (each family names its exclusions)")
         out = build_added(a.model, a.context_len, a.answers_cap, a.out_pin, add_family=a.add_family,
                           n_add=a.add_rows, salt=a.add_salt, n_heldout_add=a.add_heldout, cache_dir=a.cache_dir,
                           config_out=a.config_out)
         print(json.dumps(out, indent=1))
         return 0
-    out = build(a.model, a.context_len, a.answers_cap, a.out_pin, select=a.select,
-                min_context_tokens=a.min_context_tokens, cache_dir=a.cache_dir, config_out=a.config_out)
+    if a.pool_pin is None:
+        raise SystemExit("build: --pool-pin (the pair's stage-1 pool pin) is required: its documents are excluded")
+    out = build(a.model, a.context_len, a.answers_cap, a.out_pin, length_rule=a.length_rule, pool_pin=a.pool_pin,
+                select=a.select, min_context_tokens=a.min_context_tokens, cache_dir=a.cache_dir,
+                config_out=a.config_out)
     print(json.dumps(out, indent=1))
     return 0
 
