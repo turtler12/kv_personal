@@ -57,3 +57,12 @@ maps = ["sup1k", "sup1k_tok", "sup1k_tok_copy", "sup1k_tok_r1"]
 controls = []
 evals = ["screen6"]
 arms = ["native:source", "map:*", "native:receiver"]
+
+# Cross-receiver check of the token-feature trade-off (round 4: +RULER/+MRCR, ~-.015 on screen6 at 1.7B->8B):
+# the same one-knob contrast sup1k_tok vs sup1k on Qwen3-1.7B -> Qwen3-4B (both fit in this run, same code).
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-4b"
+maps = ["sup1k", "sup1k_tok"]
+controls = []
+evals = ["ruler", "mrcr", "screen6"]
+arms = ["native:source", "map:*", "native:receiver"]
