@@ -228,6 +228,7 @@ def test_application_paths_supply_the_same_features(tmp_path: Path) -> None:
     def close(a, b) -> None:  # noqa: ANN001 - the trainable product is a split bf16 GEMM (~1e-5)
         for s in ("k", "v"):
             for x, y in zip(a[s], b[s], strict=True):
+                x, y = x.detach(), y.detach()
                 assert float((x - y).abs().max()) <= 1e-4 * float(y.abs().max())
 
     close(tm(sl), m.apply(sl, dtype=torch.float32))

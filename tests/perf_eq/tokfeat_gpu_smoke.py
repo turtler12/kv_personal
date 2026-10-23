@@ -138,42 +138,67 @@ def main() -> None:
     print(f"MOMENTS max rel {worst_g:.2e}; PREDICTIONS max rel {worst_p:.2e}")
     m = None   # noqa: F841 - free the host sums (ctx's lambda reads the name)
 
+    # the token-free nu-8 map of the same docs: the reference for the piecewise build's float noise and the timing
+    off_groups = feature_groups(route, src.cache)
+    tokfeat_off = ReldepthRidgeConfig(docs=DOCS, nu=args.nu, lam=0.01, center=False, intercept={"*": "none"})
+    m_off = capture_moments(src, tgt, docs, route, off_groups, stride=1, target_cov=False,
+                            ckpt=Checkpoint("tokfeat-smoke-off", {"t": time.time()}, root=root), speed=speed,
+                            log=lambda s: None)
+    ctx_off = Stage1Context(**{**ctx.__dict__, "groups": off_groups, "moments": lambda: m_off})
+    plain_map, _ = stage1_plugin("reldepth_ridge")().fit(tokfeat_off, ctx_off)
+    m_off = None   # noqa: F841
+    plain_dev = plain_map.to(dev, torch.bfloat16)
+
     # 3. eval path
     smap_dev = smap.to(dev, torch.bfloat16)
     from kvt.evals.arms import MappedPrefix
 
-    worst_kl = worst_kl_pieces = 0.0
+    def kl(p_logits, q_logits) -> float:  # noqa: ANN001 - KL(p || q) of two next-token logit vectors
+        return float(F.kl_div(F.log_softmax(q_logits, -1), F.log_softmax(p_logits, -1), log_target=True,
+                              reduction="sum"))
+
+    def assembled(pieces):  # noqa: ANN001, ANN202 - one cache from the pieces' RoPE'd K / V, positions 0..T-1
+        cache = tgt.new_cache(1)
+        kvs = [tgt._kv(pc) for pc in pieces]
+        for layer_i, layer in enumerate(cache.layers[:tgt.cache.n_layers]):
+            k = torch.cat([kv[layer_i][0] for kv in kvs], dim=2)
+            v = torch.cat([kv[layer_i][1] for kv in kvs], dim=2)
+            layer.lazy_initialization(k, v)
+            layer.keys, layer.values = k, v
+        return cache
+
+    worst_kl = 0.0
+    worst_pieces = {"token features": 0.0, "no token features": 0.0}
     for i, d in enumerate(docs_ids):
         ids = torch.tensor([d[:-1]])
+        last = torch.tensor([[d[-1]]], device=dev)
+        p_pos = torch.tensor([[len(d) - 1]], device=dev)
+
+        def logits(cache):  # noqa: ANN001, ANN202
+            return tgt.forward(last, cache, position_ids=p_pos).logits[0, -1].float()
+
         with torch.inference_mode():
-            built = bridge.mapped_prefix(src, tgt, smap_dev, ids, map_dtype=torch.bfloat16)
+            a = logits(bridge.mapped_prefix(src, tgt, smap_dev, ids, map_dtype=torch.bfloat16))
             sl = src.to_slots(src.prefill(ids.to(dev)).cache)
-            man_cache = bridge.mapped_cache({**sl, "tok": [ref_tok(emb, d[:-1])[None]] + [None] * 27}, smap_dev, tgt,
-                                            positions=torch.arange(len(d) - 1), map_dtype=torch.bfloat16, frozen=False)
-            last = torch.tensor([[d[-1]]], device=dev)
-            p_pos = torch.tensor([[len(d) - 1]], device=dev)
-
-            def logits(cache):  # noqa: ANN001, ANN202
-                return tgt.forward(last, cache, position_ids=p_pos).logits[0, -1].float()
-
-            a, b = logits(built), logits(man_cache)
-            kl = float(F.kl_div(F.log_softmax(a, -1), F.log_softmax(b, -1), log_target=True, reduction="sum"))
-            mp = MappedPrefix(key="d", ids=tuple(d[:-1]), source=src, slot_map=smap_dev, map_dtype="bf16")
-            pieces = list(mp.pieces(tgt, chunk=args.tokens // 4))     # receiver caches of consecutive ranges (RoPE'd in place)
-            whole = bridge.mapped_prefix(src, tgt, smap_dev, ids, map_dtype=torch.bfloat16)
-            kl_p = 0.0
-            for layer, (k_w, v_w) in enumerate(tgt._kv(whole)):
-                for j, ref_t in ((0, k_w), (1, v_w)):
-                    cat = torch.cat([tgt._kv(pc)[layer][j] for pc in pieces], dim=2)
-                    kl_p = max(kl_p, float((cat.float() - ref_t.float()).abs().max() / ref_t.float().abs().max()))
+            tok = [ref_tok(emb, d[:-1])[None]] + [None] * (src.cache.n_layers - 1)
+            b = logits(bridge.mapped_cache({**sl, "tok": tok}, smap_dev, tgt, positions=torch.arange(len(d) - 1),
+                                           map_dtype=torch.bfloat16, frozen=False))
+            del sl
             native = logits(tgt.prefill(ids.to(dev)).cache)
-            kl_n = float(F.kl_div(F.log_softmax(a, -1), F.log_softmax(native, -1), log_target=True, reduction="sum"))
-        worst_kl, worst_kl_pieces = max(worst_kl, kl), max(worst_kl_pieces, kl_p)
-        print(f"  doc {i}: KL(manual || mapped_prefix) {kl:.3e}, pieces[{len(pieces)}] vs whole cache max rel {kl_p:.2e}; "
-              f"(reference: KL(native || mapped) {kl_n:.3f}, argmax mapped {int(a.argmax())} native "
-              f"{int(native.argmax())})")
-    print(f"EVAL PATH max KL {worst_kl:.3e} (whole build vs by-hand features), pieces vs whole cache max rel "
-          f"{worst_kl_pieces:.2e}")
+            row = []
+            for name, mdev in (("token features", smap_dev), ("no token features", plain_dev)):
+                whole = a if mdev is smap_dev else logits(bridge.mapped_prefix(src, tgt, mdev, ids,
+                                                                               map_dtype=torch.bfloat16))
+                mp = MappedPrefix(key="d", ids=tuple(d[:-1]), source=src, slot_map=mdev, map_dtype="bf16")
+                pc = logits(assembled(list(mp.pieces(tgt, chunk=args.tokens // 4))))
+                worst_pieces[name] = max(worst_pieces[name], kl(whole, pc))
+                row.append(f"{name}: KL(native || mapped) {kl(native, whole):.4f}, KL(whole || pieces) "
+                           f"{kl(whole, pc):.2e}")
+        worst_kl = max(worst_kl, kl(b, a))
+        print(f"  doc {i}: KL(by-hand features || mapped_prefix) {kl(b, a):.3e}; " + "; ".join(row))
+    print(f"EVAL PATH max KL {worst_kl:.3e} (whole build vs by-hand token features); piecewise vs whole build max KL "
+          f"{worst_pieces['token features']:.2e} (token map) / {worst_pieces['no token features']:.2e} (token-free "
+          f"map: the chunked source prefill's own float noise)")
 
     # 4. stage 2 init
     from kvt.maps.trainable import TrainableMap
@@ -190,18 +215,12 @@ def main() -> None:
     print(f"STAGE 2 init vs base map (packed 2 x 512, token features exact): max rel {e2:.2e}")
 
     # 5. timing with / without token features (GPU only)
-    ok = worst_g < 1e-5 and worst_kl < 1e-3 and worst_kl_pieces < 5e-2 and e2 < 1e-2 and math.isfinite(worst_p)
+    worst_kl_pieces = worst_pieces["token features"]
+    ok = worst_g < 1e-5 and worst_kl < 1e-3 and worst_kl_pieces < max(1e-2, 10 * worst_pieces["no token features"]) \
+        and e2 < 1e-2 and math.isfinite(worst_p)
     if torch.device(dev).type != "cuda":
         print("PASS" if ok else "FAIL")
         return
-    off_groups = feature_groups(route, src.cache)
-    tokfeat_off = ReldepthRidgeConfig(docs=DOCS, nu=args.nu, lam=0.01, center=False, intercept={"*": "none"})
-    m_off = capture_moments(src, tgt, docs, route, off_groups, stride=1, target_cov=False,
-                            ckpt=Checkpoint("tokfeat-smoke-off", {"t": time.time()}, root=root), speed=speed,
-                            log=lambda s: None)
-    ctx_off = Stage1Context(**{**ctx.__dict__, "groups": off_groups, "moments": lambda: m_off})
-    plain_map, _ = stage1_plugin("reldepth_ridge")().fit(tokfeat_off, ctx_off)
-    plain_dev = plain_map.to(dev, torch.bfloat16)
     for name, mp_ in (("token features", smap_dev), ("no token features", plain_dev)):
         ts = []
         for _rep in range(3):
