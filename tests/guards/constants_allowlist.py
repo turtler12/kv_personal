@@ -68,6 +68,9 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/evals/benches/longctx.py::RULER_LENGTHS": (
         "definition", "the three context lengths the pinned RULER set publishes (its file layout)"),
     "kvt/evals/benches/longctx.py::MRCR_FILES": ("definition", "the six parquet files of the pinned openai/mrcr set"),
+    "kvt/evals/benches/longctx.py::RULER_MAX_NEW": (
+        "definition", "RULER's tokens_to_generate per task family, stored as max_new_tokens of a generated pin "
+                      "(the simonjegou schema; the eval's budget is its own budget_first)"),
     "kvt/evals/benches/longctx.py::joiner '\\n\\n'": (
         "definition", "MRCR transcript turn separator (the bench's documented prompt layout)"),
     "kvt/evals/benches/generation.py::QMSUM_QUERIES_TEST": (

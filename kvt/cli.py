@@ -283,14 +283,19 @@ def _perf(a: argparse.Namespace) -> int:
     nus = tuple(int(x) for x in a.nu.split(",")) if a.nu else ()
     if (a.stage == "nu") != bool(nus):
         raise SystemExit("kvt perf: --nu goes with --stage nu (and only there)")
+    speed = None
+    if a.speed_of is not None:              # a pipeline's [speed] (moments_device, tensor_parallel, prefill_chunk ...)
+        from kvt.config.load import load_pipeline
+
+        speed = load_pipeline(a.speed_of).speed
     if a.stage != "loop" and not launched():   # tensor parallel: every rank runs perf, rank 0 prints
-        _relaunch(perf_degree(a.pair, map_name=a.map, preset=a.preset))
+        _relaunch(perf_degree(a.pair, map_name=a.map, preset=a.preset, speed=speed))
 
     def body() -> int:
         from kvt.dist import tp
 
-        got = json.dumps(perf(a.pair, a.stage, n=a.n, map_name=a.map, preset=a.preset, steps=a.steps, nus=nus),
-                         indent=1, default=str)
+        got = json.dumps(perf(a.pair, a.stage, n=a.n, map_name=a.map, preset=a.preset, steps=a.steps, nus=nus,
+                              speed=speed), indent=1, default=str)
         if tp.is_main:
             if a.out is not None:
                 a.out.write_text(got + "\n")
@@ -412,6 +417,9 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--steps", type=int, default=6, help="stage-2 optimizer steps")
     sp.add_argument("--nu", help="comma-separated nu values of --stage nu")
     sp.add_argument("--out", type=Path, help="also write the JSON here")
+    sp.add_argument("--speed-of", type=Path, metavar="PIPELINE",
+                    help="run with this pipeline TOML's [speed] (its steps' moments_device, tensor_parallel, "
+                         "prefill_chunk ...) instead of the defaults; the pair's own speed still over it")
 
     sp = cmd("bench", _bench, "Prefill-speedup benchmark of a mapped arm (rule 6).")
     sp.add_argument("--pair", required=True)

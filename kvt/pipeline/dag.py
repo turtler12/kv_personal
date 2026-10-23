@@ -74,7 +74,7 @@ from kvt.config.schema import (
     SftControl,
     TraceData,
 )
-from kvt.models.placement import Gpus, Layout, LayoutError, stage_tokens
+from kvt.models.placement import Gpus, Layout, LayoutError, Work, answers_tokens, stage_tokens, step_need
 from kvt.pipeline.base import Phase, Resources, StepContext, StepKey, StepKind
 from kvt.pipeline.steps import STEP_KINDS, NoStepBody, StepBody
 
@@ -397,7 +397,7 @@ class _Builder:
         self.full = (ctx.pipeline.pass_ or ctx.rules.runner.pass_) == "full"
         self.layouts: dict[str, str] = {}
 
-    def gpus_for(self, source: ModelSpec | None, receiver: ModelSpec, tokens: int, train: bool,
+    def gpus_for(self, source: ModelSpec | None, receiver: ModelSpec, tokens: int, train: Work,
                  pair: PairConfig | None = None, *, tensor_parallel: bool = True) -> Layout:
         """The layout of a step holding ``source`` (None: ``receiver`` alone) and ``receiver`` at ``tokens``
         (``kvt.pipeline.tensor_parallel.plan_layout`` under the pipeline's ``tensor_parallel``, overridden by
@@ -407,7 +407,8 @@ class _Builder:
 
         speed = self.ctx.pipeline.speed if pair is None else self.ctx.pipeline.speed.over(pair.speed)
         degree = speed.tensor_parallel if tensor_parallel else "off"
-        what = (f"{source.name} -> " if source else "") + f"{receiver.name} {'train' if train else 'infer'} @ {tokens}"
+        kind = "capture" if train == "capture" else "train" if train else "infer"
+        what = (f"{source.name} -> " if source else "") + f"{receiver.name} {kind} @ {tokens}"
         if degree != "off":   # the default: today's --plan lines
             what += f" tensor_parallel {degree}"
         try:
@@ -421,10 +422,19 @@ class _Builder:
         return lay
 
     def pair_gpus(self, pair: PairConfig, method: MethodConfig | None, *, train: bool,
-                  tensor_parallel: bool = True) -> Layout:
-        """The layout of a pair step: stats / fit (``method``), control (None) or a mapped eval (``train`` False)."""
-        return self.gpus_for(self.model(pair.source), self.model(pair.receiver), stage_tokens(self.rules, method),
-                             train, pair, tensor_parallel=tensor_parallel)
+                  tensor_parallel: bool = True, step: Literal["stats", "fit"] | None = None,
+                  stats: bool = True) -> Layout:
+        """The layout of a pair step: ``step`` stats / fit of ``method`` (sized by ``placement.step_need``, as the
+        step body loads it; ``stats`` = its stage-1 statistics come from a stats node) or a control (``method`` None:
+        :func:`stage_tokens`)."""
+        src, tgt = self.model(pair.source), self.model(pair.receiver)
+        tokens: int
+        work: Work
+        if method is not None and step is not None:
+            tokens, work = step_need(self.rules, method, src, tgt, step=step, stats=stats)
+        else:
+            tokens, work = stage_tokens(self.rules, method), train
+        return self.gpus_for(src, tgt, tokens, work, pair, tensor_parallel=tensor_parallel)
 
     def model_gpus(self, model: ModelSpec, pair: PairConfig | None = None, *, tensor_parallel: bool = True,
                    tokens: int | None = None) -> Layout:
@@ -572,15 +582,37 @@ class _Builder:
             out = h16({"format": "kvt-plan-stats-v2", "source": src.identity(), "receiver": tgt.identity(),
                        "docs": plain(m.stage1.docs), "target_cov": s1.target_cov, "globals": self.rules.part("docs")})
             deps.append(self.add("stats", (pair.name, out[:8]), None, out=out, args={"pair": pair.name, "map": name},
-                                 res=_gpu_res(self.pair_gpus(pair, m, train=True)), loads=loads))
+                                 res=_gpu_res(self.pair_gpus(pair, m, train=True, step="stats")), loads=loads))
+            self.check_moments_device(pair, m, src, tgt, where)
         s2 = m.stage2
         if isinstance(s2, KLDistillConfig) and isinstance(s2.data, SelfStudyData) and s2.cont.source == "stored":
             deps.append(self.answers(pair, s2.data, where))
         if s2 is not None and isinstance(s2.data, TraceData):
             deps += self.traces(pair, s2.data.traces_eval, s2.data.n_train, s2.data.n_heldout, where)
         return self.add("fit", (pair.name, name), None, out=self.fit_out(pair, entry),
-                        args={"pair": pair.name, "map": name}, res=_gpu_res(self.pair_gpus(pair, m, train=True)),
+                        args={"pair": pair.name, "map": name},
+                        res=_gpu_res(self.pair_gpus(pair, m, train=True, step="fit",
+                                                    stats=s1 is not None and s1.stats == "moments")),
                         deps=deps, loads=loads)
+
+    def check_moments_device(self, pair: PairConfig, method: MethodConfig, src: ModelSpec, tgt: ModelSpec,
+                             where: str) -> None:
+        """A stats step is sized for the capture alone (``placement.step_need``): its fp64 moment sums are NOT in that
+        size. With ``speed.moments_device`` "cpu" they live on the host (TP: sharded over the ranks' hosts), which is
+        what the size assumes. Otherwise ("auto": the 0.8-of-free-memory rule, which does not reserve the capture's
+        own peak; or an explicit CUDA device) the sums may sit on the GPU next to the capture: a warning once the
+        capture is longer than ``evals.context_cap`` (where the capture, not the training working set, sizes the
+        step), naming the estimated sums (:func:`placement.moment_sums_bytes`)."""
+        from kvt.models.placement import moment_sums_bytes
+
+        speed = self.ctx.pipeline.speed.over(pair.speed)
+        l1 = method.stage1.docs.context_len
+        if speed.moments_device == "cpu" or l1 <= self.rules.evals.context_cap:
+            return
+        self.issue("warning", where, f"stats at {l1} tokens are sized for the capture only; its fp64 moment sums "
+                   f"(~{moment_sums_bytes(src, tgt) / 1e9:.1f} GB, reldepth layout) are not counted and moments_device "
+                   f"{speed.moments_device!r} may put them on the GPU beside the capture: set speed.moments_device = "
+                   "\"cpu\"")
 
     def answers(self, pair: PairConfig, data: SelfStudyData, where: str) -> str:
         recv = self.model(pair.receiver)
@@ -589,11 +621,13 @@ class _Builder:
         out = h16({"format": "kvt-plan-answers-v2", "receiver": recv.identity(), "prompts": data.prompts,
                    "cap": data.answers_cap, "thinking_rule": recv.thinking, "backend": backend.identity(),
                    "globals": self.rules.part("sampling", "reask", sampling=recv.sampling)})
+        tokens = answers_tokens(self.rules, data)
         return self.add("answers", (recv.name, data.prompts, f"cap{data.answers_cap}", backend.spec_str()), None,
                         out=out, n=data.n_heldout + data.n_train,
                         args={"pair": pair.name, "receiver": recv.name, "prompts": data.prompts,
-                              "cap": data.answers_cap, "backend": backend.spec_str()},
-                        res=_api_res(backend) if api else _gpu_res(self.model_gpus(recv, pair)),
+                              "cap": data.answers_cap, "backend": backend.spec_str(),
+                              **({"tokens": tokens} if tokens != stage_tokens(self.rules) else {})},
+                        res=_api_res(backend) if api else _gpu_res(self.model_gpus(recv, pair, tokens=tokens)),
                         loads=() if api else (recv.name,))
 
     def capabilities(self, m: MethodConfig, src: ModelSpec, tgt: ModelSpec, where: str) -> type[Stage1] | None:
