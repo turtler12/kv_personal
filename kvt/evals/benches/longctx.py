@@ -294,7 +294,10 @@ def build_ruler_mistral_pin(work: str, tokenizer_dir: str, num_samples: int = 10
                       "tasks": list(RULER_CATEGORY), "windows": list(RULER_MISTRAL_LENGTHS),
                       "max_seq_length": "window - 192 (RULER counts the template-filled prompt incl. its answer "
                                         "prefix + the task's tokens_to_generate; no BOS, no chat format)",
-                      "random_seed": 42, "env": {"PYTHONHASHSEED": "0"}, "deps": RULER_GEN_DEPS},
+                      "random_seed": 42, "env": {"PYTHONHASHSEED": "0"}, "deps": RULER_GEN_DEPS,
+                      "patch": "scripts/ruler_qa_floor.patch: qa.py's haystack shrink stops at the question's own "
+                               "documents (upstream steps below them and loops forever: HotpotQA at window 4096); "
+                               "output unchanged wherever upstream terminates"},
             "tokenizer": {"id": "mistralai/Mistral-Medium-3.5-128B",
                           "revision": "22b2b868a15677cfa6061277ed2f653d1349a9ab",
                           "tokenizer.json sha256": sha(tokdir / "tokenizer.json"),

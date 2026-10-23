@@ -5,7 +5,8 @@
 #   scripts/ruler_generate.sh <work_dir> <tokenizer_dir> [jobs] [num_samples]
 #
 # <work_dir>/RULER        = NVIDIA/RULER at RULER_COMMIT (cloned when missing)
-# <work_dir>/pylib        = RULER's extra deps at pinned versions (uv pip --target; the kvt venv supplies the rest)
+# $RULER_PYLIB (default <work_dir>/pylib) = RULER's extra deps at pinned versions (uv pip --target; the kvt venv
+#                           supplies the rest); on an exec-capable filesystem (scipy's .so; /dev/shm may be noexec)
 # <work_dir>/sources      = the haystack / QA inputs (Paul Graham essays, SQuAD v2.0 dev, HotpotQA dev distractor),
 #                           fetched once by RULER's own download scripts, then copied into the pin (sources/) so the
 #                           set is reproducible without the live websites
@@ -16,6 +17,7 @@
 set -euo pipefail
 
 WORK=$(realpath "$1"); TOK=$(realpath "$2"); JOBS=${3:-12}; NUM=${4:-10}
+PYLIB=${RULER_PYLIB:-$WORK/pylib}
 RULER_COMMIT=c3f5e3b4f87f97e048793bb510a3a6b19a46bf3a
 TASKS="niah_single_1 niah_single_2 niah_single_3 niah_multikey_1 niah_multikey_2 niah_multikey_3 niah_multivalue
 niah_multiquery vt cwe fwe qa_1 qa_2"
@@ -28,7 +30,15 @@ fi
 if [ "$(git -C "$WORK/RULER" rev-parse HEAD)" != "$RULER_COMMIT" ]; then
   git -C "$WORK/RULER" checkout -q "$RULER_COMMIT"
 fi
-uv pip install -q --python "$PY" --target "$WORK/pylib" --no-deps wonderwords==2.2.0 tenacity==9.1.2 \
+# One local fix (scripts/ruler_qa_floor.patch): qa.py shrinks an item's haystack by 10 documents after a too-long draw
+# and, upstream, can step below the question's own documents (HotpotQA: 10), where every draw raises and the loop
+# never ends (Mistral tokenizer, window 4096, HotpotQA item 7). The fix stops the shrink at the question's own
+# documents; wherever upstream terminates, its output is unchanged.
+PATCH="$(dirname "$(realpath "$0")")/ruler_qa_floor.patch"
+if ! git -C "$WORK/RULER" apply --reverse --check "$PATCH" 2>/dev/null; then
+  git -C "$WORK/RULER" apply "$PATCH"
+fi
+uv pip install -q --python "$PY" --target "$PYLIB" --no-deps wonderwords==2.2.0 tenacity==9.1.2 \
   html2text==2025.4.15 beautifulsoup4==4.13.4 soupsieve==2.7 scipy==1.16.2
 
 J="$WORK/RULER/scripts/data/synthetic/json"
@@ -51,7 +61,7 @@ if [ ! -f "$J/hotpotqa.json" ]; then   # RULER's pinned HF mirror (its download_
   wget -q https://huggingface.co/datasets/namlh2004/hotpotqa/resolve/7e54db4656209750ff487f6fdf8e39a66dba136b/hotpot_dev_distractor_v1.json -O "$J/hotpotqa.json"
 fi
 if [ ! -f "$J/PaulGrahamEssays.json" ]; then
-  (cd "$J" && PYTHONPATH="$WORK/pylib" "$PY" download_paulgraham_essay.py)
+  (cd "$J" && PYTHONPATH="$PYLIB" "$PY" download_paulgraham_essay.py)
 fi
 for f in PaulGrahamEssays.json squad.json hotpotqa.json; do
   [ -f "$WORK/sources/$f" ] || cp "$J/$f" "$WORK/sources/$f"
@@ -60,7 +70,7 @@ done
 # prepare.py runs its task script as `python ...`: the kvt venv's python (first on PATH; no wrapper in <work_dir>, which
 # may be the noexec /dev/shm), RULER's deps on the path, offline tokenizer
 mkdir -p "$WORK/nltk_data" "$WORK/logs"
-export PATH="$(dirname "$PY"):$PATH" PYTHONPATH="$WORK/pylib" NLTK_DATA="$WORK/nltk_data" HF_HUB_OFFLINE=1
+export PATH="$(dirname "$PY"):$PATH" PYTHONPATH="$PYLIB" NLTK_DATA="$WORK/nltk_data" HF_HUB_OFFLINE=1
 [ "$(command -v python)" = "$PY" ] || { echo "python on PATH is not $PY" >&2; exit 1; }
 export CUDA_VISIBLE_DEVICES="" TOKENIZERS_PARALLELISM=false RAYON_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONHASHSEED=0
 "$PY" -c "import nltk; nltk.download('punkt', '$WORK/nltk_data', quiet=True); nltk.download('punkt_tab', '$WORK/nltk_data', quiet=True)"
