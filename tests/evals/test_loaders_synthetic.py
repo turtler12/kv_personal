@@ -20,8 +20,8 @@ from kvt.evals.protocol import build_prompt
 from tests.fakes.fake_adapter import FakeConfig, fake_spec
 
 
-def write_raw(hot, rel, data):  # noqa: ANN001, ANN201
-    p = hot / "data" / sources.RAW_PIN / rel
+def write_raw(hot, rel, data, pin=sources.RAW_PIN):  # noqa: ANN001, ANN201
+    p = hot / "data" / pin / rel
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_bytes(data if isinstance(data, bytes) else json.dumps(data).encode())
     return p
@@ -86,9 +86,11 @@ def test_qmsum_loader(roots, monkeypatch):
 
 def test_frozen_deveval_and_bcb(roots):
     q = "Please complete the f function based on the code above.\n\nThe code to be completed is:\n```Python\ndef f():\n```"
-    write_raw(roots, "deveval/deveval-eval-v1.json", {"items": [
+    from kvt.evals.benches.deveval_build import EVAL_FILE, EVAL_PIN
+
+    write_raw(roots, EVAL_FILE, {"items": [            # loader v2: the eval-deveval-v2 pin (no length rule)
         {"id": "pkg.f", "context": "```Python\nimport os\n```", "question": q,
-         "meta": {"name": "f", "document": "repo1", "context_tokens": 5}}]})
+         "meta": {"name": "f", "document": "repo1"}}]}, pin=EVAL_PIN)
     evals = load_evals().evals
 
     def load(b, eval_id):  # noqa: ANN001, ANN202

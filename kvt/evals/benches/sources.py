@@ -37,20 +37,21 @@ RAW_PIN = "eval-raw"
 HF_PIN = "eval-hf-datasets"
 
 
-def raw_file(rel: str) -> Path:
-    """``<hot>/data/eval-raw/<rel>``; raises when the pin lacks it."""
-    p = paths.hot(f"{paths.data_rel(RAW_PIN)}/{rel}")
+def raw_file(rel: str, pin: str = RAW_PIN) -> Path:
+    """``<hot>/data/<pin>/<rel>`` (default the ``eval-raw`` pin; a bench with its own eval-file pin names it, e.g.
+    DevEval's ``eval-deveval-v2``); raises when the pin lacks it."""
+    p = paths.hot(f"{paths.data_rel(pin)}/{rel}")
     if not p.exists():
-        raise FileNotFoundError(f"{p} missing: data pin {RAW_PIN!r} lacks {rel} (restore the pin; evals never fetch)")
+        raise FileNotFoundError(f"{p} missing: data pin {pin!r} lacks {rel} (restore the pin; evals never fetch)")
     return p
 
 
-def raw_text(rel: str) -> str:
-    return read_text(raw_file(rel))
+def raw_text(rel: str, pin: str = RAW_PIN) -> str:
+    return read_text(raw_file(rel, pin))
 
 
-def raw_json(rel: str) -> Any:
-    return json.loads(raw_text(rel))
+def raw_json(rel: str, pin: str = RAW_PIN) -> Any:
+    return json.loads(raw_text(rel, pin))
 
 
 def parquet_rows(rel: str) -> list[dict[str, Any]]:

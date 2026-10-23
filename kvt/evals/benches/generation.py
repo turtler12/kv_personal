@@ -5,8 +5,10 @@ BigCodeBench (``bcb``).
   pin, every file checked against its ``manifest.json``). Eval = every TEST query (281, 35 meetings; no length rule:
   a transcript longer than a model's window is beyond it, ``kvt.evals.lengths``), in sha256("qmsum-v1" NUL id) order;
   ids ``<meeting>#g<i>`` / ``#s<i>``; ``doc`` = ``document:<meeting>``.
-* DevEval / BCB (old ``gen_deveval`` / ``gen_bcb``): the FROZEN eval files ``deveval/deveval-eval-v1.json`` and
-  ``bcb/bcb-eval-v1.json`` (built once from the harness gold checks; the builders stay with the scorer harnesses).
+* DevEval / BCB (old ``gen_deveval`` / ``gen_bcb``): the FROZEN eval files ``deveval-eval-v2.json`` of the data pin
+  ``eval-deveval-v2`` (loader v2, lily-merge 2026-10-23: the legacy selection WITHOUT its 28k Qwen3 length rule,
+  ``kvt/evals/benches/deveval_build.py``; v1 = ``eval-raw/deveval/deveval-eval-v1.json``, legacy) and
+  ``bcb/bcb-eval-v1.json`` (built once from the harness gold checks; the scorer harnesses stay as they were).
   The eval's templates must re-render their stored context / question byte for byte (a template edit that would
   change these prompts fails instead of silently drifting from the frozen set).
 """
@@ -66,9 +68,10 @@ class QmsumBench(BenchBase):
         return sorted(recs, key=lambda r: salted_sha("qmsum-v1", r.id))
 
 
-def _frozen_records(rel: str, fields_of: Callable[[Mapping[str, Any]], dict[str, str]]) -> list[Record]:
+def _frozen_records(rel: str, fields_of: Callable[[Mapping[str, Any]], dict[str, str]], pin: str = sources.RAW_PIN
+                    ) -> list[Record]:
     out = []
-    for r in sources.raw_json(rel)["items"]:
+    for r in sources.raw_json(rel, pin)["items"]:
         meta = r.get("meta", {})
         out.append(Record(id=r["id"], fields=fields_of(r), doc=f"document:{meta['document']}",
                           meta={k: str(v) for k, v in meta.items() if isinstance(v, (str, int, float))},
@@ -86,7 +89,9 @@ class DevEvalBench(BenchBase):
                 raise ValueError(f"deveval item {r['id']}: question does not open with the local-completion head")
             return {"code_above": r["context"], "name": name, "completion": r["question"][len(head):]}
 
-        return _frozen_records("deveval/deveval-eval-v1.json", fields)
+        from kvt.evals.benches.deveval_build import EVAL_FILE, EVAL_PIN
+
+        return _frozen_records(EVAL_FILE, fields, EVAL_PIN)
 
 
 @dataclass

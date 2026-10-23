@@ -14,7 +14,8 @@ longhealth_test        options.OptionBench                          longhealth (
 longbench2             options.OptionBench (all 503 questions)      - (its 28k-32k pool overlaps the eval)
 zebralogic             reasoning.ZebraBench (every grid size)       - (its pool used the other sizes)
 zebralogic_cot         reasoning.ZebraBench                         -
-deveval, bcb           generation (frozen eval files)               deveval, bcb
+deveval, bcb           generation (frozen eval files; DevEval v2:   deveval, bcb
+                       pin eval-deveval-v2, no length rule)
 qmsum                  generation.QmsumBench (all 281 queries)      qmsum (train / val meetings)
 math500                reasoning.Math500Bench                       math500
 ruler                  longctx.RulerBench (pin eval-longctx)        -
@@ -38,7 +39,7 @@ BENCHES: dict[str, BenchBase] = {b.name: b for b in (
     *option_benches(),
     ZebraBench(name="zebralogic", version="v2"),
     ZebraBench(name="zebralogic_cot", version="v2"),
-    DevEvalBench(name="deveval", task="deveval"),
+    DevEvalBench(name="deveval", task="deveval", version="v2"),   # v2: eval-deveval-v2 (no 28k Qwen3 rule)
     QmsumBench(name="qmsum", task="qmsum", version="v2"),
     Math500Bench(name="math500", task="math500"),
     BcbBench(name="bcb", task="bcb"),
