@@ -68,6 +68,9 @@ class DistillConfig:
     # (``trainable_rank``); distill_rank and distill_init_std are then unused. The artifact is the trained W (folded
     # linear maps, the usual format). Needs no distill_alpha.
     adapter: str = "linear"
+    # Optional controlled linear arm. The cache and frozen source-token embedding branches share the same latent and
+    # down projection: ((x_c @ A_cache) + (embed @ A_embed)) @ B. Disabled by default for artifact compatibility.
+    token_embedding_conditioning: bool = False
     # 1015 null-map CONTROL (kvt.runconfig.DistillStage.pair_shuffle): "cross_doc" = stage 1 and stage 2 see mismatched
     # (source doc d, target doc sigma(d)) pairs; sigma = :func:`pair_partner` within the train docs and within the
     # held-out docs. "none" = the normal aligned fit (bitwise unchanged).
@@ -238,6 +241,10 @@ class DistillConfig:
             raise ValueError(f"DistillConfig: adapter must be 'linear', 'mlp' or 'full', got {self.adapter!r}")
         if self.adapter == "full" and self.distill_alpha is not None:
             raise ValueError("DistillConfig: adapter='full' trains W itself (no low-rank residual): no distill_alpha")
+        if self.token_embedding_conditioning and (self.adapter != "linear" or int(self.distill_rank) < 1):
+            raise ValueError("DistillConfig: token_embedding_conditioning needs adapter='linear' and distill_rank >= 1")
+        if self.token_embedding_conditioning and self.data == "traces":
+            raise ValueError("DistillConfig: token_embedding_conditioning is not supported for trace distillation")
         if self.pair_shuffle not in ("none", "cross_doc"):
             raise ValueError(f"DistillConfig: pair_shuffle must be 'none' or 'cross_doc', got {self.pair_shuffle!r}")
         if self.adapter == "mlp" and (int(self.distill_rank) < 1 or self.distill_alpha is not None):
@@ -776,7 +783,8 @@ class PerLayerCapture:
             h.remove()
 
 
-def init_trainable(base: TransferMapArtifact, cfg: DistillConfig, train_dev: Any) -> tuple[list, dict, dict, dict]:
+def init_trainable(base: TransferMapArtifact, cfg: DistillConfig, train_dev: Any, *, embed_dim: int | None = None
+                   ) -> tuple[list, dict, dict, dict]:
     """Trainable state initialised from the ridge ``base``: ``(params, coefs, lora, means)``, keyed by
     ``(layer index, kind)``. Means are frozen unless ``cfg.train_means``. rank==0 trains the full coef;
     rank>0 freezes W0 (``coefs``) and trains only the low-rank residual A@B (B init 0 => starts at the base).
@@ -807,6 +815,12 @@ def init_trainable(base: TransferMapArtifact, cfg: DistillConfig, train_dev: Any
                     b1 = torch.zeros(rank, device=train_dev).requires_grad_(True)
                     lora[(li, kind)] = (a, b1, b)
                     params += [a, b1, b]
+                elif cfg.token_embedding_conditioning:
+                    if embed_dim is None:
+                        raise ValueError("token_embedding_conditioning requires the source embedding dimension")
+                    ae = (torch.randn(embed_dim, rank, device=train_dev) * cfg.distill_init_std).requires_grad_(True)
+                    lora[(li, kind)] = (a, ae, b)
+                    params += [a, ae, b]
                 else:
                     lora[(li, kind)] = (a, b)
                     params += [a, b]
@@ -819,24 +833,31 @@ def init_trainable(base: TransferMapArtifact, cfg: DistillConfig, train_dev: Any
 
 
 def adapter_maps(head_maps: tuple[LinearHeadMap, ...], coef: Any, y_mean: Any, entry: Any, *, rank: int,
-                 cfg: DistillConfig, head_dim: int) -> tuple[tuple[LinearHeadMap, ...], Any]:
+                 cfg: DistillConfig, head_dim: int) -> tuple[tuple[LinearHeadMap, ...], Any, Any]:
     """One layer + kind of a trained state as ``(head maps, MlpResidual | None)``: linear adapters fold into the head
     weights (W0 + scale * A @ B; rank 0: ``entry`` is the full coef); the mlp adapter keeps W0 in the head maps and
     returns its (U, b1, V) as a :class:`kvt.mapper.MlpResidual` (detached, on the CPU)."""
-    from .mapper import MlpResidual
+    from .mapper import EmbeddingResidual, MlpResidual
 
     if rank > 0 and getattr(cfg, "adapter", "linear") == "mlp":
         u, b1, v = entry
         mlp = MlpResidual(up=u.detach().cpu().contiguous(), bias=b1.detach().cpu().contiguous(),
                           down=v.detach().cpu().contiguous())
-        return reslice_layer_affine(head_maps, coef.detach(), y_mean.detach(), head_dim), mlp
+        return reslice_layer_affine(head_maps, coef.detach(), y_mean.detach(), head_dim), mlp, None
+    if rank > 0 and cfg.token_embedding_conditioning:
+        cache_up, embed_up, down = entry
+        scale = 1.0 if cfg.distill_alpha is None else cfg.distill_alpha / rank
+        residual = EmbeddingResidual(cache_up=(cache_up.detach() * scale).cpu().contiguous(),
+                                     embed_up=(embed_up.detach() * scale).cpu().contiguous(),
+                                     down=down.detach().cpu().contiguous())
+        return reslice_layer_affine(head_maps, coef.detach(), y_mean.detach(), head_dim), None, residual
     if rank > 0:
         a, b = entry
         scale = 1.0 if cfg.distill_alpha is None else cfg.distill_alpha / rank
         eff = coef.detach() + scale * (a.detach() @ b.detach())
     else:
         eff = entry.detach()
-    return reslice_layer_affine(head_maps, eff, y_mean.detach(), head_dim), None
+    return reslice_layer_affine(head_maps, eff, y_mean.detach(), head_dim), None, None
 
 
 def clone_state(state: dict) -> dict:
@@ -979,6 +1000,7 @@ class DocObjective:
         self.coefs, self.lora, self.means, self.teacher, self.plc = coefs, lora, means, teacher, plc
         self.rank = 0 if getattr(cfg, "adapter", "linear") == "full" else int(cfg.distill_rank)  # trainable_rank
         self.mlp = self.rank > 0 and getattr(cfg, "adapter", "linear") == "mlp"
+        self.embedding_conditioned = self.rank > 0 and cfg.token_embedding_conditioning
         self.z_stats: ZStats | None = None  # set while held-out checks run (mlp adapter: non-linearity diagnostic)
         self.cont_len = cfg.continuation_len
         self.train_dev, self.rt_dtype = train_dev, rt_dtype
@@ -1064,6 +1086,14 @@ class DocObjective:
             return self.doc_rows[di, lo:hi].unsqueeze(0).to(device)
         return self.torch.tensor([doc[lo:hi]], device=device, dtype=self.torch.long)
 
+    def source_embeddings(self, docs: list[list[int]], dis: list[int], length: int) -> Any | None:
+        """Frozen SOURCE-model input embeddings for mapped prefix rows, on the training device."""
+        if not self.embedding_conditioned:
+            return None
+        ids = self.torch.cat([self._ids(doc, di, 0, length, self.src_dev) for doc, di in zip(docs, dis)])
+        with self.torch.no_grad():
+            return self.source_model.get_input_embeddings()(ids).detach().to(self.train_dev, self.torch.float32)
+
     # ---- moment (manifold) penalty -----------------------------------------------------------------
 
     def _mapped_stats(self, mapped: list[tuple[Any, Any]]) -> list[tuple[Any, ...]]:
@@ -1105,7 +1135,8 @@ class DocObjective:
                 total = total + ((m_ - n_.to(m_.device)) ** 2).sum().to(self.train_dev) / d
         return total
 
-    def map_layer(self, lm: TargetLayerMap, src_layers: list[CacheLayer], positions: Any) -> tuple[Any, Any]:
+    def map_layer(self, lm: TargetLayerMap, src_layers: list[CacheLayer], positions: Any,
+                  source_embeddings: Any | None = None) -> tuple[Any, Any]:
         """One target layer's mapped (key, value) [1, n_kv, s, d] from the source content cache (keys get
         the target's RoPE). Differentiable w.r.t. the trainable params."""
 
@@ -1125,10 +1156,18 @@ class DocObjective:
                 if self.z_stats is not None:
                     self.z_stats.add(layer, kind, z)
                 flat = flat + torch.nn.functional.gelu(z) @ v
-            elif rank > 0:  # + low-rank residual A@B (differentiable), optionally scaled alpha / r
-                a, b = self.lora[(layer, kind)]
+            elif rank > 0:  # + low-rank residual, optionally with a frozen source-token embedding branch
+                entry = self.lora[(layer, kind)]
+                if self.embedding_conditioned:
+                    if source_embeddings is None:
+                        raise ValueError("embedding-conditioned distillation requires source token embeddings")
+                    a, ae, b = entry
+                    latent = (centered @ a) + (source_embeddings.to(centered.device, centered.dtype) @ ae)
+                else:
+                    a, b = entry
+                    latent = centered @ a
                 scale = 1.0 if self.cfg.distill_alpha is None else self.cfg.distill_alpha / rank
-                flat = flat + scale * ((centered @ a) @ b)
+                flat = flat + scale * (latent @ b)
             bsz, s = flat.shape[0], flat.shape[1]
             heads = flat.view(bsz, s, self.tgt_kv, self.head_dim).permute(0, 2, 1, 3)  # [B, tgt_kv, s, d]
             if kind == "key" and self.cfg.key_renorm:  # same math as kvt.arm.renorm_keys (before B's RoPE)
@@ -1142,14 +1181,15 @@ class DocObjective:
             out_kv[kind] = heads.to(self.rt_dtype)
         return out_kv["key"], out_kv["value"]
 
-    def map_cache(self, src_layers: list[CacheLayer], positions: Any) -> list[tuple[Any, Any]]:
+    def map_cache(self, src_layers: list[CacheLayer], positions: Any, source_embeddings: Any | None = None
+                  ) -> list[tuple[Any, Any]]:
         """All target layers (ascending target layer); each recomputed in backward when grad is on."""
 
         from torch.utils.checkpoint import checkpoint
 
         if not self.torch.is_grad_enabled() or not self.recompute:
-            return [self.map_layer(lm, src_layers, positions) for lm in self.ordered]
-        return [tuple(checkpoint(self.map_layer, lm, src_layers, positions, use_reentrant=False))
+            return [self.map_layer(lm, src_layers, positions, source_embeddings) for lm in self.ordered]
+        return [tuple(checkpoint(self.map_layer, lm, src_layers, positions, source_embeddings, use_reentrant=False))
                 for lm in self.ordered]
 
     def source_layers(self, prefix: list[int], di: int | None = None) -> list[CacheLayer]:
@@ -1286,7 +1326,8 @@ class DocObjective:
             src_layers = [CacheLayer(keys=torch.cat([per_doc[i][li].keys for i in range(bsz)]),
                                      values=torch.cat([per_doc[i][li].values for i in range(bsz)]))
                           for li in range(len(per_doc[0]))]
-        mapped = self.map_cache(src_layers, torch.arange(split, device=train_dev))
+        source_embeddings = self.source_embeddings(docs, dis, split)
+        mapped = self.map_cache(src_layers, torch.arange(split, device=train_dev), source_embeddings)
         cache = prefix_cache([(k.to(tgt_dev), v.to(tgt_dev)) for k, v in mapped])
         del mapped, src_layers, batch_layers, per_doc
         cont_tokens = torch.cat([self._ids(d, di, split, split + cont_len, tgt_dev) for d, di in zip(docs, dis)])
@@ -1360,6 +1401,7 @@ class DocObjective:
                              f"non-empty mapped prefix (doc length {len(doc)}, continuation {cont_len})")
         map_split = split - anchor  # source prefills / map bridges [0, map_split); B recomputes [map_split, split)
         src_layers = self.source_layers(doc[:map_split], di)
+        source_embeddings = self.source_embeddings([doc], [di], map_split)
         layer_devs = [next(l.parameters()).device for l in self.target_model.model.layers]
         training = torch.is_grad_enabled() and not pure_kl
         onpolicy = (training and cfg.onpolicy_frac > 0 and not per_layer
@@ -1368,13 +1410,13 @@ class DocObjective:
         cont_input = doc[split:split + cont_len]
         if onpolicy:  # sample the continuation from the CURRENT adapter's mapped cache (no grad)
             with torch.no_grad():
-                samp = self.map_cache(src_layers, torch.arange(map_split, device=train_dev))
+                samp = self.map_cache(src_layers, torch.arange(map_split, device=train_dev), source_embeddings)
                 cont_input = self._rollout(
                     [(k.to(layer_devs[i]), v.to(layer_devs[i])) for i, (k, v) in enumerate(samp)],
                     doc[split], split, cont_len)
             del samp
             self.onpolicy_docs += 1
-        mapped = self.map_cache(src_layers, torch.arange(map_split, device=train_dev))
+        mapped = self.map_cache(src_layers, torch.arange(map_split, device=train_dev), source_embeddings)
         mapped_stats = self._mapped_stats(mapped) if moment else None
         cache = prefix_cache([(k.to(layer_devs[i]), v.to(layer_devs[i])) for i, (k, v) in enumerate(mapped)])
         del mapped, src_layers  # still referenced by the cache / the map's checkpoints as needed
@@ -1640,7 +1682,8 @@ def distill_artifact(
 
     # ---- trainable params init from ridge; means frozen by default (see init_trainable) ----
     rank = cfg.trainable_rank  # adapter="full": 0 (the whole W trains)
-    params, coefs, lora, means = init_trainable(base, cfg, train_dev)
+    embed_dim = int(source.model.get_input_embeddings().weight.shape[1]) if cfg.token_embedding_conditioning else None
+    params, coefs, lora, means = init_trainable(base, cfg, train_dev, embed_dim=embed_dim)
     opt = make_optimizer(params, cfg)
     n_trainable = sum(int(p.numel()) for p in params)
     print(f"distill {prefill}->{decode}: adapter={cfg.adapter} trainable params {n_trainable:,} "
@@ -1748,6 +1791,7 @@ def distill_artifact(
                 source_layers=lm.source_layers,
                 key_maps=kinds["key"][0], value_maps=kinds["value"][0],
                 key_mlp=kinds["key"][1], value_mlp=kinds["value"][1],
+                key_embedding=kinds["key"][2], value_embedding=kinds["value"][2],
             ))
         return out
 
@@ -1911,6 +1955,10 @@ def distill_artifact(
                      "distill_best_heldout_kl": repr(float(best["loss"]))})
         print(f"distill {prefill}->{decode}: mlp adapter: best-step z {_zfmt(best['z'] if improved else z_init)} "
               f"(init {_zfmt(z_init)})", flush=True)
+    if cfg.token_embedding_conditioning:
+        meta.update({"distill_token_embedding_conditioning": "true",
+                     "distill_source_embedding_dim": str(embed_dim),
+                     "distill_best_heldout_kl": repr(float(best["loss"]))})
     if policy_stats is not None:  # (only the chat policy + natural mode)
         import json
 

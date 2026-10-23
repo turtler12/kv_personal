@@ -135,6 +135,8 @@ def bridge_cache(
     key_renorm: bool = False,
     head_norm_stats: Any | None = None,
     timer: Any | None = None,
+    prefix_token_ids: Any | None = None,
+    source_embeddings: Any | None = None,
 ) -> tuple:
     """Bridge a prefill-model (A) cache covering positions [0, L) into a decode-model (B)
     legacy cache on B's device. Split out of `run_bridged` so a context prefix can be
@@ -169,7 +171,18 @@ def bridge_cache(
     map_fp32 = bridge == "mapped" and os.environ.get("KVT_MAP_FP32") == "1"
 
     if bridge == "mapped":
+        if getattr(artifact, "has_embedding_residual", False) and source_embeddings is None:
+            if prefix_token_ids is None:
+                raise ValueError("embedding-conditioned mapper requires prefix_token_ids or source_embeddings")
+            with torch.inference_mode():
+                prefix_token_ids = torch.as_tensor(prefix_token_ids, dtype=torch.long, device=source_device)
+                if prefix_token_ids.ndim == 1:
+                    prefix_token_ids = prefix_token_ids.unsqueeze(0)
+                source_embeddings = prefill_model.get_input_embeddings()(
+                    prefix_token_ids).detach()
         mapping_device = source_device if map_on_source else target_device
+        if source_embeddings is not None:
+            source_embeddings = source_embeddings.to(mapping_device)
         positions = torch.arange(source[0][0].shape[2], device=mapping_device)
         if map_on_source:
             mapping_rope = source_rope
@@ -194,6 +207,7 @@ def bridge_cache(
         # KVT_MAP_ON_SOURCE when eligible so outputs can stream, unless the artifact carries non-linear
         # (mlp) residuals / non-fast ropes. The legacy path still honors KVT_MAP_FUSED=1.
         packed = ((map_on_source or not fused_enabled()) and not getattr(artifact, "has_mlp", False)
+                  and not getattr(artifact, "has_embedding_residual", False)
                   and os.environ.get("KVT_PACKED", "1") != "0" and _fast_path_ropes(
                       mapping_rope, None if key_renorm else mapping_target_rope, key_renorm=key_renorm))
         if packed:
@@ -219,7 +233,7 @@ def bridge_cache(
                 mapped = map_cache(
                     source, artifact, positions=positions,
                     source_rope=mapping_rope, target_rope=None if key_renorm else mapping_target_rope,
-                    layer_devices=layer_devices,
+                    layer_devices=layer_devices, source_embeddings=source_embeddings,
                 )
                 out = tuple((layer.keys, layer.values) for layer in mapped)
         if key_renorm:  # re-impose B's own k_norm invariant, then B's RoPE
@@ -540,7 +554,7 @@ def bridged_prefix_cache(
     return bridge_cache(
         prefill_model, decode_model, artifact, source_output.past_key_values,
         bridge=bridge, source_rope=source_rope, target_rope=target_rope, key_renorm=key_renorm,
-        timer=timer,
+        timer=timer, prefix_token_ids=prefix_tokens,
     )
 
 

@@ -151,7 +151,8 @@ def fold_lora(base: Any, coefs: dict, lora: dict, means: dict, state: dict | Non
                                        head_dim=base.head_dim)
         layer_maps.append(TargetLayerMap(target_layer=lm.target_layer, source_layers=lm.source_layers,
                                          key_maps=kinds["key"][0], value_maps=kinds["value"][0],
-                                         key_mlp=kinds["key"][1], value_mlp=kinds["value"][1]))
+                                         key_mlp=kinds["key"][1], value_mlp=kinds["value"][1],
+                                         key_embedding=kinds["key"][2], value_embedding=kinds["value"][2]))
     return replace(base, layer_maps=tuple(layer_maps))
 
 

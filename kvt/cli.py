@@ -56,6 +56,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_learn.add_argument("--distill-rank", type=int, default=None,
                          help="ridge_distill: low-rank residual rank for Stage 2 (0 = full weights); "
                               "overrides the config default. Smaller rank regularises the adapter.")
+    p_learn.add_argument("--distill-token-embedding", action="store_true",
+                         help="ridge_distill: condition the low-rank linear residual on frozen source token "
+                              "embeddings as well as cache features (disabled by default)")
     p_learn.add_argument("--distill-steps", type=int, default=None,
                          help="ridge_distill: number of Stage-2 AdamW steps; overrides the config "
                               "default (scale with --distill-docs to keep epochs constant).")
@@ -314,7 +317,8 @@ def learn_stage_configs(args: Any) -> tuple[Any, Any]:
 
     from .distill import DISTILL_CONFIGS, DistillConfig
     base_distill = DISTILL_CONFIGS["distill-smoke"] if args.distill_smoke else DistillConfig()
-    _distill_over = {"center_ridge": args.center_ridge}
+    _distill_over = {"center_ridge": args.center_ridge,
+                     "token_embedding_conditioning": args.distill_token_embedding}
     if args.distill_docs is not None:
         _distill_over["distill_docs"] = args.distill_docs
     if args.distill_rank is not None:

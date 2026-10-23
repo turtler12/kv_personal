@@ -78,6 +78,75 @@ class TestAffineRoundTrip(unittest.TestCase):
 
 
 @unittest.skipUnless(HAVE_TORCH, "torch required")
+class TestTokenEmbeddingResidual(unittest.TestCase):
+    def _artifact(self, down=None):
+        from kvt.mapper import EmbeddingResidual, LinearHeadMap, TargetLayerMap, TransferMapArtifact
+
+        down = torch.zeros(2, 2) if down is None else down
+        head = LinearHeadMap(weights=torch.tensor([[1.0, 0.0], [0.0, 1.0]]), x_mean=torch.zeros(2),
+                             y_mean=torch.zeros(2), source_layers=(0,), target_layer=0, target_head=0, kind="key")
+        value = LinearHeadMap(weights=head.weights.clone(), x_mean=head.x_mean.clone(), y_mean=head.y_mean.clone(),
+                              source_layers=(0,), target_layer=0, target_head=0, kind="value")
+        residual = EmbeddingResidual(cache_up=torch.tensor([[1.0, 0.0], [0.0, 1.0]]),
+                                     embed_up=torch.tensor([[2.0, 0.0], [0.0, 3.0], [1.0, -1.0]]), down=down)
+        layer = TargetLayerMap(target_layer=0, source_layers=(0,), key_maps=(head,), value_maps=(value,),
+                               key_embedding=residual, value_embedding=residual)
+        return TransferMapArtifact("source", "rev", "target", "rev", (layer,), source_kv_heads=1, head_dim=2)
+
+    def test_zero_down_starts_exactly_at_base(self) -> None:
+        from kvt.mapper import CacheLayer, map_source_cache_to_target_cache
+
+        cache = (CacheLayer(keys=torch.tensor([[[[1.0, 2.0], [3.0, 4.0]]]]),
+                            values=torch.tensor([[[[5.0, 6.0], [7.0, 8.0]]]])),)
+        embeddings = torch.randn(1, 2, 3)
+        mapped = map_source_cache_to_target_cache(cache, self._artifact(), source_embeddings=embeddings)
+        self.assertTrue(torch.equal(mapped[0].keys, cache[0].keys))
+        self.assertTrue(torch.equal(mapped[0].values, cache[0].values))
+
+    def test_public_mapper_requires_and_consumes_embeddings(self) -> None:
+        from kvt.mapper import CacheLayer, map_source_cache_to_target_cache
+
+        cache = (CacheLayer(keys=torch.tensor([[[[1.0, 2.0]]]]), values=torch.tensor([[[[3.0, 4.0]]]])),)
+        artifact = self._artifact(torch.eye(2))
+        with self.assertRaisesRegex(ValueError, "source_embeddings"):
+            map_source_cache_to_target_cache(cache, artifact)
+        embeddings = torch.tensor([[[1.0, 2.0, 3.0]]])
+        mapped = map_source_cache_to_target_cache(cache, artifact, source_embeddings=embeddings)
+        # key base [1,2] + cache latent [1,2] + embedding latent [5,3]
+        self.assertTrue(torch.equal(mapped[0].keys, torch.tensor([[[[7.0, 7.0]]]])))
+        self.assertTrue(torch.equal(mapped[0].values, torch.tensor([[[[11.0, 11.0]]]])))
+
+    def test_artifact_round_trip_and_digest(self) -> None:
+        import importlib.util
+        import tempfile
+
+        from kvt.mapper import load_mapper_artifact, save_mapper_artifact
+
+        if importlib.util.find_spec("safetensors") is None:
+            self.skipTest("safetensors required")
+        artifact = self._artifact(torch.eye(2))
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "mapper.safetensors"
+            save_mapper_artifact(artifact, path)
+            loaded = load_mapper_artifact(path)
+        self.assertEqual(loaded.digest(), artifact.digest())
+        self.assertTrue(loaded.has_embedding_residual)
+        self.assertTrue(torch.equal(loaded.layer_maps[0].key_embedding.embed_up,
+                                    artifact.layer_maps[0].key_embedding.embed_up))
+
+    def test_trainable_branch_shapes_and_zero_B(self) -> None:
+        from kvt.distill import DistillConfig, init_trainable
+
+        cfg = DistillConfig(distill_rank=2, token_embedding_conditioning=True)
+        params, _coefs, lora, _means = init_trainable(self._artifact(), cfg, torch.device("cpu"), embed_dim=3)
+        cache_up, embed_up, down = lora[(0, "key")]
+        self.assertEqual(tuple(cache_up.shape), (2, 2))
+        self.assertEqual(tuple(embed_up.shape), (3, 2))
+        self.assertTrue(torch.count_nonzero(down) == 0)
+        self.assertTrue(any(parameter is embed_up for parameter in params))
+
+
+@unittest.skipUnless(HAVE_TORCH, "torch required")
 class TestForwardKL(unittest.TestCase):
     def test_full_kl_zero_when_identical(self) -> None:
         from kvt.distill import full_forward_kl

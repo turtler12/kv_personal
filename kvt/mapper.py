@@ -95,6 +95,36 @@ class MlpResidual:
 
 
 @dataclass(frozen=True, slots=True)
+class EmbeddingResidual:
+    """Low-rank linear residual conditioned jointly on cache features and source token embeddings.
+
+    ``((cache_centered @ cache_up) + (source_embeddings @ embed_up)) @ down``.
+    Kept separate from the folded affine map because the embedding input is only available at runtime.
+    """
+
+    cache_up: Any
+    embed_up: Any
+    down: Any
+
+    @property
+    def rank(self) -> int:
+        return int(self.down.shape[0])
+
+    def apply(self, centered: Any, source_embeddings: Any) -> Any:
+        if not _is_torch_tensor(centered) or not _is_torch_tensor(source_embeddings):
+            raise TypeError("EmbeddingResidual.apply needs torch tensors")
+        import torch
+
+        cache_up = torch.as_tensor(self.cache_up, dtype=centered.dtype, device=centered.device)
+        embed_up = torch.as_tensor(self.embed_up, dtype=centered.dtype, device=centered.device)
+        down = torch.as_tensor(self.down, dtype=centered.dtype, device=centered.device)
+        embeddings = source_embeddings.to(device=centered.device, dtype=centered.dtype)
+        if embeddings.shape[:-1] != centered.shape[:-1]:
+            raise ValueError("source embeddings must match cache batch and sequence axes")
+        return ((centered @ cache_up) + (embeddings @ embed_up)) @ down
+
+
+@dataclass(frozen=True, slots=True)
 class TargetLayerMap:
     """All K and V head maps for one target layer (+ optional non-linear residuals, None = the linear map)."""
 
@@ -104,6 +134,8 @@ class TargetLayerMap:
     value_maps: tuple[LinearHeadMap, ...]
     key_mlp: MlpResidual | None = None
     value_mlp: MlpResidual | None = None
+    key_embedding: EmbeddingResidual | None = None
+    value_embedding: EmbeddingResidual | None = None
 
     def __post_init__(self) -> None:
         if not self.source_layers:
@@ -164,11 +196,19 @@ class TransferMapArtifact:
                 if mlp is not None:
                     for tensor in (mlp.up, mlp.bias, mlp.down):
                         _update_tensor_hash(h, tensor)
+            for residual in (layer_map.key_embedding, layer_map.value_embedding):
+                if residual is not None:
+                    for tensor in (residual.cache_up, residual.embed_up, residual.down):
+                        _update_tensor_hash(h, tensor)
         return h.hexdigest()
 
     @property
     def has_mlp(self) -> bool:
         return any(lm.key_mlp is not None or lm.value_mlp is not None for lm in self.layer_maps)
+
+    @property
+    def has_embedding_residual(self) -> bool:
+        return any(lm.key_embedding is not None or lm.value_embedding is not None for lm in self.layer_maps)
 
 
 @dataclass(frozen=True, slots=True)
@@ -269,6 +309,7 @@ def map_source_cache_to_target_cache(
     target_rope: Any | None = None,
     negative_control: NegativeControl = "none",
     layer_devices: Any | None = None,
+    source_embeddings: Any | None = None,
 ) -> tuple[CacheLayer, ...]:
     """Map a source cache into a target cache using the artifact's layer maps.
 
@@ -283,6 +324,8 @@ def map_source_cache_to_target_cache(
     positions = (
         positions if positions is not None else _default_positions(layers[0].keys)
     )
+    if artifact.has_embedding_residual and source_embeddings is None:
+        raise ValueError("embedding-conditioned mapper requires source_embeddings for the mapped prefix")
 
     mapped_layers: list[CacheLayer] = []
     for layer_map in sorted(artifact.layer_maps, key=lambda item: item.target_layer):
@@ -310,6 +353,12 @@ def map_source_cache_to_target_cache(
             keys = keys + _apply_mlp_residual(features, layer_map.key_maps, layer_map.key_mlp)
         if layer_map.value_mlp is not None:
             values = values + _apply_mlp_residual(value_features, layer_map.value_maps, layer_map.value_mlp)
+        if layer_map.key_embedding is not None:
+            keys = keys + _apply_embedding_residual(features, layer_map.key_maps, layer_map.key_embedding,
+                                                     source_embeddings)
+        if layer_map.value_embedding is not None:
+            values = values + _apply_embedding_residual(value_features, layer_map.value_maps,
+                                                         layer_map.value_embedding, source_embeddings)
         if target_rope is not None:
             keys = _call_rope(
                 target_rope, "apply", keys, positions, layer_map.target_layer
@@ -339,6 +388,8 @@ def pack_linear_mapper(
     in BF16. This still eliminates request-time parameter transfers and stacking.
     Source-feature gathering and mapped-cache outputs remain request allocations.
     """
+    if artifact.has_mlp or artifact.has_embedding_residual:
+        raise ValueError("packed linear mapper does not support residual artifacts")
 
     import torch
 
@@ -574,6 +625,12 @@ def save_mapper_artifact(artifact: TransferMapArtifact, path: str | Path) -> Non
                 tensors[f"{base}.up"] = _to_torch_tensor(mlp.up)
                 tensors[f"{base}.bias"] = _to_torch_tensor(mlp.bias)
                 tensors[f"{base}.down"] = _to_torch_tensor(mlp.down)
+        for prefix, residual in (("key", layer_map.key_embedding), ("value", layer_map.value_embedding)):
+            if residual is not None:
+                base = f"layer.{layer_map.target_layer}.{prefix}.embedding"
+                tensors[f"{base}.cache_up"] = _to_torch_tensor(residual.cache_up)
+                tensors[f"{base}.embed_up"] = _to_torch_tensor(residual.embed_up)
+                tensors[f"{base}.down"] = _to_torch_tensor(residual.down)
     destination = Path(path)
     destination.parent.mkdir(parents=True, exist_ok=True)
     # Keep exactly one safetensors metadata entry. ``_artifact_json`` already
@@ -1014,6 +1071,7 @@ def load_mapper_artifact(
                 )
             maps_by_kind[kind] = tuple(head_maps)
         mlps: dict[str, MlpResidual | None] = {}
+        embeddings: dict[str, EmbeddingResidual | None] = {}
         for kind in ("key", "value"):
             mlps[kind] = None
             if f"{kind}_mlp" in layer_description:  # non-linear residual (absent for linear maps)
@@ -1026,6 +1084,16 @@ def load_mapper_artifact(
                 if mlps[kind].hidden != int(desc["hidden"]) or desc.get("activation") != "gelu":
                     raise ValueError(f"mapper artifact: layer {target_layer} {kind} mlp {desc} does not match its "
                                      f"tensors / is not the gelu residual this loader applies")
+            embeddings[kind] = None
+            if f"{kind}_embedding" in layer_description:
+                base = f"layer.{target_layer}.{kind}.embedding"
+                cache_up, embed_up, down = (tensors[f"{base}.{n}"] for n in ("cache_up", "embed_up", "down"))
+                if dtype is not None:
+                    cache_up, embed_up, down = (x.to(dtype=dtype) for x in (cache_up, embed_up, down))
+                embeddings[kind] = EmbeddingResidual(cache_up=cache_up, embed_up=embed_up, down=down)
+                desc = layer_description[f"{kind}_embedding"]
+                if embeddings[kind].rank != int(desc["rank"]):
+                    raise ValueError(f"mapper artifact: layer {target_layer} {kind} embedding residual rank mismatch")
         layer_maps.append(
             TargetLayerMap(
                 target_layer=target_layer,
@@ -1034,6 +1102,8 @@ def load_mapper_artifact(
                 value_maps=maps_by_kind["value"],
                 key_mlp=mlps["key"],
                 value_mlp=mlps["value"],
+                key_embedding=embeddings["key"],
+                value_embedding=embeddings["value"],
             )
         )
     if not isinstance(tensors[next(iter(tensors))], torch.Tensor):
@@ -1339,6 +1409,20 @@ def _apply_mlp_residual(features: Any, maps: Sequence[LinearHeadMap], mlp: MlpRe
     return flat.view(batch, seq, len(maps), head_dim).permute(0, 2, 1, 3)
 
 
+def _apply_embedding_residual(features: Any, maps: Sequence[LinearHeadMap], residual: EmbeddingResidual,
+                              source_embeddings: Any) -> Any:
+    """Embedding-conditioned residual as [batch, n_kv, seq, head_dim]."""
+    if source_embeddings is None:
+        raise ValueError("embedding-conditioned mapper requires source_embeddings for the mapped prefix")
+    import torch
+
+    x_mean = torch.as_tensor(maps[0].x_mean, device=features.device, dtype=features.dtype)
+    flat = residual.apply(features - x_mean, source_embeddings)
+    batch, seq = int(flat.shape[0]), int(flat.shape[1])
+    head_dim = int(flat.shape[-1]) // len(maps)
+    return flat.view(batch, seq, len(maps), head_dim).permute(0, 2, 1, 3)
+
+
 def _pack_head_maps(
     maps: Sequence[LinearHeadMap], *, device: Any, dtype: Any | None
 ) -> tuple[Any, Any, Any, Any, Any]:
@@ -1557,6 +1641,9 @@ def _artifact_json(artifact: TransferMapArtifact) -> dict[str, Any]:
         for kind, mlp in (("key", layer_map.key_mlp), ("value", layer_map.value_mlp)):
             if mlp is not None:  # only when present: a linear map's JSON (and digest) is unchanged
                 out[f"{kind}_mlp"] = {"hidden": mlp.hidden, "activation": "gelu"}
+        for kind, residual in (("key", layer_map.key_embedding), ("value", layer_map.value_embedding)):
+            if residual is not None:  # absent by default, preserving legacy JSON and digests
+                out[f"{kind}_embedding"] = {"rank": residual.rank}
         return out
 
     return {

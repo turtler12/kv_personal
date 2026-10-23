@@ -212,6 +212,7 @@ class DistillStage:
     # cache, no teacher; early stopping on the val CE)
     trace_target: str = "model"
     trace_loss: str = "kl"
+    token_embedding_conditioning: bool = False
     # DistillConfig.adapter: "linear" (low-rank x A B, folded into W) | "mlp" (non-linear gelu(x U + b1) V residual,
     # hidden width = rank, carried in the artifact; kvt.mapper.MlpResidual) | "full" (the whole W trained directly from
     # W0, saved as the folded linear map; rank and init_std are unused -- slug "rank<r> adapter:full" keeps them visible)
@@ -317,6 +318,8 @@ class DistillStage:
             s += " docs:overlap-base"
         if self.pair_shuffle != "none":
             s += " shuffle:cross-doc"
+        if self.token_embedding_conditioning:
+            s += " token-embed"
         return s
 
 
@@ -330,7 +333,7 @@ _HASH_IF_SET = ("lr_schedule", "stopping", "es_patience", "es_min_delta", "es_ev
                 # 1017 anchor-aware distillation (DistillStage only)
                 "anchor_tokens",
                 "draw_len", "prefix_mix", "continuation_source", "chat_layout", "continuation_mode", "min_response", "trace_target", "trace_loss",
-                "adapter", "pair_shuffle")  # warmup_frac, draw_len: CalibStage only (DistillStage's: no default, kept)
+                "adapter", "pair_shuffle", "token_embedding_conditioning")  # opt-in fields preserve old hashes
 
 
 def _base_dict(base: BaseFit) -> dict[str, Any]:
@@ -560,7 +563,8 @@ class RunConfig:
                                   continuation_source=d.continuation_source, chat_layout=d.chat_layout,
                                   continuation_mode=d.continuation_mode, min_response=d.min_response,
                                   trace_target=d.trace_target, trace_loss=d.trace_loss,
-                                  adapter=d.adapter, pair_shuffle=d.pair_shuffle)
+                                  adapter=d.adapter, pair_shuffle=d.pair_shuffle,
+                                  token_embedding_conditioning=d.token_embedding_conditioning)
             else:
                 distill = base
         return attn, distill
@@ -646,7 +650,8 @@ def _distill_stage(d: Any) -> DistillStage:
                         anchor_tokens=d.anchor_tokens, prefix_mix=tuple(d.prefix_mix),
                         continuation_source=d.continuation_source, chat_layout=d.chat_layout,
                         continuation_mode=d.continuation_mode, min_response=d.min_response,
-                        trace_target=d.trace_target, trace_loss=d.trace_loss)
+                        trace_target=d.trace_target, trace_loss=d.trace_loss,
+                        token_embedding_conditioning=d.token_embedding_conditioning)
 
 
 def from_learn_args(map_method: str, calibration: str, flags: list[str] | tuple[str, ...] = (),

@@ -359,10 +359,10 @@ def _transfer_split_result(
     ctx_ids, tail_ids = _split_tokens(dtok, row)
     clock = prefixes.clock
 
-    def _bridge(source: tuple) -> tuple:
+    def _bridge(source: tuple, prefix_ids: Any) -> tuple:
         return arm_mod.bridge_cache(pmodel, dmodel, artifact, source, bridge=bridge,
                                     source_rope=srope, target_rope=trope, key_renorm=key_renorm,
-                                    head_norm_stats=head_norm_stats)
+                                    head_norm_stats=head_norm_stats, prefix_token_ids=prefix_ids)
 
     if split == "ctx":
         w, pre_ids, b_ids = split_ctx_window(ctx_ids, tail_ids, window=window, sink=sink,
@@ -370,7 +370,7 @@ def _transfer_split_result(
         a_pre = prefixes.get(row.context, f"A:-{w}" if w else "A", lambda: _prefill(pmodel, pre_ids), lat)
 
         def _anchored() -> tuple:
-            bridged = _bridge(a_pre)
+            bridged = _bridge(a_pre, pre_ids)
             if not sink:
                 return bridged
             native = prefixes.get(row.context, f"Bsink:{sink}", lambda: _prefill(dmodel, ctx_ids[:sink]))
@@ -388,7 +388,7 @@ def _transfer_split_result(
         cut = len(tail_ids) - 1 if cut is None else cut
         a_prefix = a_ctx if cut == 0 else _timed(
             clock, lat, "A-extend", lambda: _decode_tail(pmodel, tail_ids[:cut], a_ctx)[1])
-        bridged = _timed(clock, lat, "bridge", lambda: _bridge(a_prefix))
+        bridged = _timed(clock, lat, "bridge", lambda: _bridge(a_prefix, ctx_ids + tail_ids[:cut]))
         logits, cache = _timed(clock, lat, "tail", lambda: _decode_tail(dmodel, tail_ids[cut:], bridged))
     return _score(dmodel, dtok, row, logits, cache)
 
