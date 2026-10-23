@@ -328,6 +328,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         load_device = target_device if variant == "token_embeddings" else "cpu"
         artifact = load_mapper_artifact(path, device=load_device)
         variant_entry["has_embedding_residual"] = bool(artifact.has_embedding_residual)
+        if not artifact.has_embedding_residual:
+            # Resident mapper packing is process setup, not per-request TTFT.  Build it
+            # once before the measured schedule so the first serial point is not a cold
+            # 1.3 GB weight-pack outlier.
+            arm_module._packed_runtime(artifact, torch.device(target_device), torch.bfloat16)
         atomic_json(output, payload)
         for length in lengths:
             length_entry = variant_entry["lengths"].setdefault(str(length), {})
@@ -337,7 +342,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                 completed = len([row for row in rows if row.get("ok")])
                 if completed >= args.reps:
                     continue
-                for warmup in range(args.warmups):
+                # Warm each schedule only at the smallest context.  Repeating warmups
+                # at 262K-1M would double campaign cost without warming new kernels.
+                for warmup in range(args.warmups if length == lengths[0] else 0):
                     try:
                         row, _ = run_schedule(
                             torch=torch,
