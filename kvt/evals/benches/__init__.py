@@ -19,7 +19,7 @@ qmsum                  generation.QmsumBench (all 281 queries)      qmsum (train
 math500                reasoning.Math500Bench                       math500
 ruler                  longctx.RulerBench (pin eval-longctx)        -
 ruler_gen              longctx.RulerBench (pin in its globals)      -
-mrcr                  longctx.MrcrBench (pin eval-longctx)         -
+mrcr                   longctx.MrcrBench (pin eval-longctx)         -
 =====================  ===========================================  ==========================================
 """
 
