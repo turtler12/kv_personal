@@ -38,3 +38,9 @@ Engineering notes from the round: GPU smokes passed functionally for both levers
 within the token-free map's own noise; attn: 30 GiB peak at 8k, 7.2 s/step); the attention-map path was fixed to run
 at all (it crashed on packed batches and needed ~140 GB extra at 8k, now ~23 GB); embed_win moments are 47 GB fp64
 (run with moments_checkpoint_docs = 1000 and stats/resume on /dev/shm).
+
+![candidates by length](figures/1023_datamix/datamix_candidates_by_length.png)
+
+`figures/1023_datamix/datamix_candidates_by_length.png`: RULER by category x length and MRCR by bin for sup1k,
+sup1k_tok, sup1k_tok_copy vs both natives (bands = 95% bootstrap CI). `figures/1023_datamix/qwen1.7b-8b-datamix-full.png`:
+the pipeline's bar plot over every datamix arm.
