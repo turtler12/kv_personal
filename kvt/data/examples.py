@@ -88,6 +88,8 @@ def turn_mask(cont: ContinuationConfig, fmt: chat.ChatFormat, turn: Sequence[int
     sel = {"think": spans.think, "answer": spans.answer, "both": slice(0, len(turn))}[cont.supervise]
     start = sel.start if cont.window == "span" else 0
     budget = cont.length - (tail if cont.window == "turn_prefix" and not traces else 0)
+    if cont.supervise == "both" and not traces and native > 0:
+        budget -= 1    # the last native row (predicting the tail's first token) is supervised too (mapped "context")
     n = min(len(turn), start + budget)
     if cont.mode == "fixed" and n - start < budget:
         return "short"
