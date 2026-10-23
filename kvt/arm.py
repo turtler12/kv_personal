@@ -71,6 +71,38 @@ def _detached_legacy(cache: Any) -> tuple:
     return tuple((key.detach(), value.detach()) for key, value in to_legacy_cache(cache))
 
 
+def _prefill_output(model: Any, tokens: Any) -> Any:
+    """Prefill once, or in bounded chunks when ``KVT_PREFILL_CHUNK`` is set.
+
+    A one-shot million-token forward needs a very large attention workspace even
+    when the final KV cache itself fits. StaticCache plus explicit cache positions
+    keeps the KV allocation fixed while bounding that workspace by the chunk size.
+    """
+
+    torch = _torch()
+    tokens = tokens.to(model_device(model))
+    chunk = int(os.environ.get("KVT_PREFILL_CHUNK", "0") or 0)
+    if chunk <= 0 or tokens.shape[1] <= chunk:
+        return model(input_ids=tokens, use_cache=True, logits_to_keep=1)
+
+    from transformers import StaticCache
+
+    cache = StaticCache(config=model.config, max_cache_len=tokens.shape[1])
+    output = None
+    for start in range(0, tokens.shape[1], chunk):
+        stop = min(start + chunk, tokens.shape[1])
+        cache_position = torch.arange(start, stop, device=tokens.device)
+        output = model(
+            input_ids=tokens[:, start:stop],
+            past_key_values=cache,
+            cache_position=cache_position,
+            use_cache=True,
+            logits_to_keep=1,
+        )
+    assert output is not None
+    return output
+
+
 def run_native(model: Any, prompt_tokens: Any, *, capture_attention: bool = False) -> BoundaryResult:
     """Native arm (prefill == decode == model): full prefill of the prompt."""
 
@@ -78,11 +110,11 @@ def run_native(model: Any, prompt_tokens: Any, *, capture_attention: bool = Fals
     tokens = prompt_tokens.to(model_device(model))
     if capture_attention:
         with AttentionCapture(model) as captured, torch.inference_mode():
-            output = model(input_ids=tokens, use_cache=True, logits_to_keep=1)
+            output = _prefill_output(model, tokens)
         attentions = list(captured)
     else:
         with torch.inference_mode():
-            output = model(input_ids=tokens, use_cache=True, logits_to_keep=1)
+            output = _prefill_output(model, tokens)
         attentions = None
     return BoundaryResult(
         logits=output.logits[:, -1, :].detach(),
@@ -481,7 +513,7 @@ def native_prefix_cache(model: Any, prefix_tokens: Any) -> tuple:
 
     torch = _torch()
     with torch.inference_mode():
-        output = model(input_ids=prefix_tokens.to(model_device(model)), use_cache=True, logits_to_keep=1)
+        output = _prefill_output(model, prefix_tokens)
     return _detached_legacy(output.past_key_values)
 
 
@@ -504,8 +536,7 @@ def bridged_prefix_cache(
     with _maybe_phase(timer, "A_prefill"), torch.inference_mode():
         # Only the cache is used from A's prefill -> keep 1 logit row (a 15k-token prefix
         # would otherwise materialize ~4.6 GB of full-vocab logits).
-        source_output = prefill_model(input_ids=prefix_tokens.to(model_device(prefill_model)), use_cache=True,
-                                      logits_to_keep=1)
+        source_output = _prefill_output(prefill_model, prefix_tokens)
     return bridge_cache(
         prefill_model, decode_model, artifact, source_output.past_key_values,
         bridge=bridge, source_rope=source_rope, target_rope=target_rope, key_renorm=key_renorm,
