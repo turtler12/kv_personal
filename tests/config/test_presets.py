@@ -106,7 +106,7 @@ def test_eval_registry() -> None:
     reg = load_evals()
     assert {k: len(v) for k, v in reg.suites.items()} == {"full18": 18, "ladder": 20, "core13": 13, "screen6": 6,
                                                            "screen8": 8, "think_only": 10, "mistral13": 13, "off12": 12}
-    assert list(reg.suites["screen8"]) == [*reg.suites["screen6"], "ruler", "mrcr"]
+    assert set(reg.suites["screen8"]) == {*reg.suites["screen6"], "ruler", "mrcr"}        # run order: test_eval_order
     assert set(reg.suites["ladder"]) == set(reg.suites["full18"]) | {"deveval@on", "bcb@on"}
     off = ("off",)
     # the Qwen ladder suite (user, 2026-10-21): mistral13 with ZebraLogic pinned on; with think off only it thinks

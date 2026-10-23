@@ -23,8 +23,10 @@ core13 = ["hellaswag", "piqa", "arc", "zebralogic@on", "quality", "contractnli",
 # A small first set (e.g. a pipeline's evals = ["screen6"]): one dataset per family of core13 (short choice, long QA
 # x2, code, math, reasoning), no paid judge.
 screen6 = ["arc", "quality", "longbench2", "deveval", "math500", "zebralogic@on"]
-# screen6 + the two synthetic long-context evals (fair-evals, 2026-10-22): RULER and OpenAI MRCR, thinking off.
-screen8 = ["arc", "quality", "longbench2", "deveval", "math500", "zebralogic@on", "ruler", "mrcr"]
+# screen6 + the two synthetic long-context evals (fair-evals, 2026-10-22): RULER and OpenAI MRCR, thinking off. The
+# list order is the canonical run order (user 2026-10-24; kvt.pipeline.dag.Dag.order): DevEval first, then RULER and
+# MRCR, the short / long QA, MATH-500, ZebraLogic (thinking on, the longest decode) last.
+screen8 = ["deveval", "ruler", "mrcr", "arc", "quality", "longbench2", "math500", "zebralogic@on"]
 # Thinking always on (GLM-5.3 has no thinking-off mode): every dataset with a thinking-on protocol.
 think_only = ["zebralogic@on", "quality@on", "contractnli@on", "bamboo@on", "longhealth@on", "longbench2@on",
               "deveval@on", "qmsum@on", "math500@on", "bcb@on"]

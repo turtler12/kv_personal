@@ -259,6 +259,7 @@ class Dag:
     pipeline: str = ""
     devices: str = ""                                  # the GPUs planned for (Gpus)
     layouts: tuple[str, ...] = ()                      # every derived layout, one line each
+    eval_order: tuple[str, ...] = ()                   # eval ids in the pipeline's eval (suite) order: scheduling
 
     def __post_init__(self) -> None:
         for n in self.steps.values():
@@ -319,9 +320,19 @@ class Dag:
         return pri
 
     def order(self, keys: Iterable[StepKey]) -> list[StepKey]:
-        """``keys`` in scheduling order: critical path, then kind tier, then key."""
+        """``keys`` in scheduling order: steps of no eval first, then eval / native / score steps by phase (every
+        screen before any full pass) and by the eval's place in the pipeline's eval list (its suite order: screen8 =
+        DevEval, RULER, MRCR, ..., ZebraLogic last; user 2026-10-24); then critical path, kind tier, key."""
         pri = self.priorities()
-        return sorted(keys, key=lambda k: (-pri[k], TIER.get((k.kind, self.steps[k].phase), 9), str(k)))
+        rank = {e: i for i, e in enumerate(self.eval_order)}
+
+        def key(k: StepKey) -> tuple[object, ...]:
+            n = self.steps[k]
+            e = n.spec.args.get("eval")
+            first = (0, -1) if e is None else (int(n.phase == "full"), rank.get(e, len(rank)))
+            return (*first, -pri[k], TIER.get((k.kind, n.phase), 9), str(k))
+
+        return sorted(keys, key=key)
 
     def errors(self) -> list[PlanIssue]:
         return [i for i in self.issues if i.level == "error"]
@@ -928,7 +939,8 @@ class _Builder:
                             spec=StepSpec(kind=r.kind, phase=r.phase, out=r.out, extent=FrozenMap(ext),
                                           args=FrozenMap(r.args)))
         return Dag(steps=steps, issues=list(self.issues), pipeline=self.ctx.pipeline.name,
-                   devices=str(self.ctx.devices()), layouts=self.frozen_layouts or tuple(self.layouts.values()))
+                   devices=str(self.ctx.devices()), layouts=self.frozen_layouts or tuple(self.layouts.values()),
+                   eval_order=tuple(dict.fromkeys(str(r.args["eval"]) for r in reqs.values() if "eval" in r.args)))
 
 
 def _extent(r: _Req) -> dict[str, object]:
