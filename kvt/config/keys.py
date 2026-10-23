@@ -184,7 +184,8 @@ def run_key(*, method: MethodConfig, source: ModelSpec, receiver: ModelSpec, doc
 
 def arm_fields(arm: ArmId, models: Mapping[str, ModelSpec]) -> dict[str, object]:
     """The keyed fields of an arm: native / qonly ``{kind, model, backend}``; mapped ``{kind, map, source, receiver,
-    map_dtype}``; control ``{kind, model, ckpt}``. ``models`` = ModelSpec by name. Labels and pair names are not keyed."""
+    map_dtype}`` (+ ``native_head: true`` only when set, so every plain mapped key is unchanged); control ``{kind,
+    model, ckpt}``. ``models`` = ModelSpec by name. Labels and pair names are not keyed."""
     def ident(name: str | None) -> dict[str, object]:
         if name is None or name not in models:
             raise KeyPayloadError(f"arm {arm.label!r}: no ModelSpec for {name!r}")
@@ -193,8 +194,9 @@ def arm_fields(arm: ArmId, models: Mapping[str, ModelSpec]) -> dict[str, object]
     if arm.kind in ("native", "qonly"):
         return {"kind": arm.kind, "model": ident(arm.model), "backend": arm.backend.identity()}
     if arm.kind == "mapped":
-        return {"kind": "mapped", "map": arm.map_digest, "source": ident(arm.source), "receiver": ident(arm.model),
-                "map_dtype": arm.map_dtype}
+        out = {"kind": "mapped", "map": arm.map_digest, "source": ident(arm.source), "receiver": ident(arm.model),
+               "map_dtype": arm.map_dtype}
+        return {**out, "native_head": True} if arm.native_head else out
     return {"kind": "control", "model": ident(arm.model), "ckpt": arm.ckpt_digest}
 
 

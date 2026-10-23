@@ -467,7 +467,7 @@ class EvalBody(_Body):
 
     def _resolve(self):  # noqa: ANN202
         from kvt.config.schema import BackendId
-        from kvt.evals.base import ArmId
+        from kvt.evals.base import ArmId, ArmRef
         from kvt.evals.traces import receiver_arm
 
         a, ctx = self.args, self.ctx
@@ -477,7 +477,8 @@ class EvalBody(_Body):
         if label in ("native", "qonly"):
             return ArmId(kind=label, label=f"{label}:{a['model']}", model=str(a["model"]),
                          backend=ctx.backend(str(a["backend"])))
-        kind, name = label.split(":", 1)
+        arm_ref = ArmRef.parse(label)
+        kind, name = arm_ref.kind, arm_ref.name
         pair = self.pair
         assert pair is not None
         hf = BackendId(kind="hf")
@@ -488,7 +489,8 @@ class EvalBody(_Body):
             if ref is None:
                 return None
             return ArmId(kind="mapped", label=label, model=pair.receiver, backend=hf, source=pair.source,
-                         pair=pair.name, map_digest=ref[1], map_dtype=self.spec.map_dtype, map_run_key=ref[0])
+                         pair=pair.name, map_digest=ref[1], map_dtype=self.spec.map_dtype, map_run_key=ref[0],
+                         native_head="nativehead" in arm_ref.variants)
         import json
 
         from kvt import paths

@@ -247,3 +247,32 @@ def test_plan_diff_lists_added_removed_and_changed_nodes(tmp_path: Path) -> None
     ctx = ctx_for(tmp_path, job(Q8, ["sup1k"], evals=["deveval"]))
     changed = plan_diff(a.to_json(), plan(replace(ctx, evals=edited)))
     assert changed and all(x.startswith("~ ") and "deveval" in x for x in changed)
+
+
+def test_native_head_arm_is_its_own_eval_node(tmp_path: Path) -> None:
+    """``map:sup1k+nativehead`` next to ``map:sup1k``: its own eval nodes (own logical result key, the variant keyed),
+    waiting on the SAME fit; the plain arm's nodes are those of a job without the variant."""
+    plain = plan(ctx_for(tmp_path, job(GLM, ["sup1k"], evals=["zebralogic@on"],
+                                       arms=["native:source", "map:sup1k", "native:receiver"])))
+    both = plan(ctx_for(tmp_path, job(GLM, ["sup1k"], evals=["zebralogic@on"],
+                                      arms=["native:source", "map:sup1k", "map:sup1k+nativehead",
+                                            "native:receiver"])))
+    assert not both.errors(), errors(both)
+    a, b = nodes(both, "eval", arm="map:sup1k"), nodes(both, "eval", arm="map:sup1k+nativehead")
+    assert {n.phase for n in b} == {"screen", "full"} and len(a) == len(b)
+    fit = nodes(both, "fit")
+    assert len(fit) == 1 and all(fit[0].key in n.deps for n in a + b if n.phase == "screen")
+    assert {n.spec.out for n in a}.isdisjoint({n.spec.out for n in b})
+    assert {(n.key, n.spec.out) for n in a} == {(n.key, n.spec.out) for n in nodes(plain, "eval", arm="map:sup1k")}
+
+
+def test_gemma4_nativehead_pipeline_plans() -> None:
+    """configs/pipelines/gemma4-nativehead.toml on the 4 x H200: the plain and the native-head arm of sup1k_nu15 on
+    DevEval, one fit shared by both."""
+    path = Path(__file__).resolve().parents[2] / "configs" / "pipelines" / "gemma4-nativehead.toml"
+    dag = plan(load_context(path, gpus=Gpus.parse("4x141")))
+    assert not dag.errors(), errors(dag)
+    head = nodes(dag, "eval", arm="map:sup1k_nu15+nativehead", eval="deveval@off")
+    plain = nodes(dag, "eval", arm="map:sup1k_nu15", eval="deveval@off")
+    assert head and plain and len(nodes(dag, "fit")) == 1
+    assert {n.spec.out for n in head}.isdisjoint({n.spec.out for n in plain})

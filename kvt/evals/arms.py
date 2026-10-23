@@ -2,7 +2,7 @@
 (adapter-generic ``PrefixProvider``s).
 
 Grammar (``JobConfig.arms``, DECISIONS #25): ``native:source|receiver|<model>`` and ``qonly:<same>`` (the model's
-backend: the pair's ``BackendsConfig.natives``, else the job's ``natives``), ``map:<name or glob>``,
+backend: the pair's ``BackendsConfig.natives``, else the job's ``natives``), ``map:<name or glob>[+nativehead]``,
 ``control:<name or glob>`` (over the job's maps / controls). A mapped arm decodes on the receiver from the source's
 mapped prefix; a control arm is the source with its LoRA / FT weights, decoding alone. A map / control arm runs on the
 job's evals its entry's ``evals`` scope allows (``kvt.config.validate.scope_evals``: ``selection``, ``own_task`` = its
@@ -17,6 +17,11 @@ never exists next to the pool; ``build_bytes()`` -> what a piecewise build holds
 * :class:`MappedPrefix`: the source's prefill mapped into the receiver (``kvt.maps.bridge.mapped_prefix`` at the
   eval's ``map_dtype``; old ``arm.bridged_prefix_cache`` with ``bridge="mapped"``); its pieces are the mapped caches
   of consecutive token ranges, the source prefilling them on its own growing cache.
+
+A ``map:<name>+nativehead`` arm (``ArmId.native_head``) is the same mapped arm, except that the receiver's cache rows
+of the prompt's leading chat head (``MappedPrefix.head``: the receiver format's ``head_for(flag)`` ids, or a raw
+prompt's ``seq_prefix``; the matched prefix of the mapped span only) are the receiver's own native prefill of those
+ids (``kvt.maps.bridge.HeadRows``), cached once per receiver and head.
 """
 
 from __future__ import annotations
@@ -31,7 +36,7 @@ from kvt.config.schema import BackendId, EvalRegistry, EvalSpec, JobConfig, MapD
 from kvt.config.validate import scope_evals
 from kvt.evals.base import ArmId, ArmRef
 from kvt.maps.artifact import SlotMap
-from kvt.maps.bridge import mapped_cache, mapped_prefix
+from kvt.maps.bridge import head_rows, mapped_cache, mapped_prefix
 from kvt.models.base import ModelAdapter, NativeCache, PrefixProvider
 
 __all__ = ["MAP_DTYPES", "ArtifactRef", "MappedPrefix", "NativePrefix", "prefix_provider", "resolve_arms"]
@@ -87,13 +92,14 @@ def resolve_arms(pair: PairConfig, job: JobConfig, spec: EvalSpec, *, maps: Mapp
         for name in names:
             if spec.id not in scope_evals(entries[name], selection, evals):
                 continue
-            label = f"{ref.kind}:{name}"
+            label = ref.label(name)
             if ref.kind == "map":
                 if name not in maps:
                     raise KeyError(f"{pair.name}: map {name!r} has no fitted artifact")
                 arm = ArmId(kind="mapped", label=label, model=pair.receiver, backend=BackendId(kind="hf"),
                             source=pair.source, pair=pair.name, map_digest=maps[name].digest,
-                            map_dtype=spec.map_dtype, map_run_key=maps[name].key)
+                            map_dtype=spec.map_dtype, map_run_key=maps[name].key,
+                            native_head="nativehead" in ref.variants)
             else:
                 if name not in controls:
                     raise KeyError(f"{pair.name}: control {name!r} has no trained checkpoint")
@@ -131,13 +137,15 @@ class NativePrefix:
 
 @dataclass
 class MappedPrefix:
-    """The source's prefill of ``ids`` mapped into the receiver (module doc)."""
+    """The source's prefill of ``ids`` mapped into the receiver (module doc). ``head`` = the receiver's chat head ids
+    of a ``+nativehead`` arm (the rows of their matched prefix of ``ids`` are the receiver's own); None = all mapped."""
 
     key: str
     ids: tuple[int, ...]
     source: ModelAdapter
     slot_map: SlotMap
     map_dtype: MapDtype
+    head: tuple[int, ...] | None = None
 
     @property
     def length(self) -> int:
@@ -146,7 +154,7 @@ class MappedPrefix:
     def build(self, receiver: ModelAdapter) -> NativeCache:
         with torch.inference_mode():
             return mapped_prefix(self.source, receiver, self.slot_map, torch.tensor([self.ids], dtype=torch.long),
-                                 map_dtype=MAP_DTYPES[self.map_dtype])
+                                 map_dtype=MAP_DTYPES[self.map_dtype], head=self.head)
 
     def pieces(self, receiver: ModelAdapter, chunk: int) -> Iterator[NativeCache]:
         """The mapped cache of consecutive token ranges, within the memory of a ``chunk``-token receiver forward: the
@@ -162,6 +170,7 @@ class MappedPrefix:
         src = max(1, budget // (kv + act))
         src = min(src, self.source.prefill_chunk or src)
         ids = torch.tensor([self.ids], dtype=torch.long, device=self.source.input_device)
+        head = head_rows(receiver, ids, self.head)
         start = 0
         for part in self.source.capture_chunks(ids, stride=1, chunk=src):
             m = int(next(x for per in part.values() for x in per if x is not None).shape[1])
@@ -169,7 +178,7 @@ class MappedPrefix:
             for a in range(0, m, step):
                 sub = {k: [None if x is None else x[:, a:a + step] for x in per] for k, per in part.items()}
                 yield mapped_cache(sub, self.slot_map, receiver, map_dtype=dtype, frozen=False,
-                                   positions=torch.arange(start + a, start + min(a + step, m)))
+                                   positions=torch.arange(start + a, start + min(a + step, m)), head=head)
             start += m
 
     def build_bytes(self) -> dict[torch.device, int]:
@@ -180,12 +189,16 @@ class MappedPrefix:
 
 
 def prefix_provider(arm: ArmId, key: str, ids: tuple[int, ...], *, source: ModelAdapter | None,
-                    slot_map: SlotMap | None) -> PrefixProvider:
+                    slot_map: SlotMap | None, head: tuple[int, ...] | None = None) -> PrefixProvider:
     """The prefix of ``ids`` under ``arm``: mapped arms need the loaded ``source`` and ``slot_map`` (at the arm's
-    ``map_dtype``, the eval's); every other arm prefills natively on the decoding model (control arms: the adapted
-    source passed to ``build``)."""
+    ``map_dtype``, the eval's) and, with ``native_head``, the receiver's ``head`` ids of this prompt
+    (:func:`kvt.evals.protocol.head_ids`); every other arm prefills natively on the decoding model (control arms: the
+    adapted source passed to ``build``)."""
     if arm.kind == "mapped":
         if source is None or slot_map is None or arm.map_dtype is None:
             raise ValueError(f"{arm.label}: a mapped prefix needs the source adapter and the map")
-        return MappedPrefix(key=key, ids=ids, source=source, slot_map=slot_map, map_dtype=arm.map_dtype)
+        if arm.native_head and not head:
+            raise ValueError(f"{arm.label}: a native-head arm needs the receiver's head ids")
+        return MappedPrefix(key=key, ids=ids, source=source, slot_map=slot_map, map_dtype=arm.map_dtype,
+                            head=head if arm.native_head else None)
     return NativePrefix(key=key, ids=ids)

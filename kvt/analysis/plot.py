@@ -362,19 +362,20 @@ def _arm_specs(pairs: Sequence[tuple[PairConfig, JobConfig]], spec: EvalSpec, cf
                 label = f"{disp} without context" if a.kind == "qonly" else f"{disp} native"
                 mine.append(_ArmSpec(a, key, pair.name, role, label, face, edge, "", None))
             elif a.kind == "mapped":
-                name = a.label.split(":", 1)[1]
+                name = a.entry
                 method = pair.maps[name].method
                 task = method.task() is not None
                 if ("task" if task else "generic") not in cfg.arms:
                     continue
                 tint = MAP_TINTS[0] if task else MAP_TINTS[n_generic % len(MAP_TINTS)]
                 n_generic += not task
-                mine.append(_ArmSpec(a, f"map:{name}@{pair.name}", pair.name, "map",
-                                     f"{S}→{R} {'task map' if task else 'map'} ({name})",
+                head = " + native head" if a.native_head else ""
+                mine.append(_ArmSpec(a, f"{a.label}@{pair.name}", pair.name, "map",
+                                     f"{S}→{R} {'task map' if task else 'map'} ({name}{head})",
                                      _tint(hue, tint), hue, HATCH["task"] if task else "",
                                      "not fitted" if a.map_digest == PENDING else None))
             elif "controls" in cfg.arms:
-                name = a.label.split(":", 1)[1]
+                name = a.entry
                 mine.append(_ArmSpec(a, f"control:{name}@{pair.name}", pair.name, "control",
                                      f"{S} + {control_label(pair.controls[name].control)} ({name}, for {R})",
                                      _tint(hue, MAP_TINTS[0]), hue, HATCH["control"],
@@ -589,7 +590,8 @@ def build_table(cfg: PlotConfig, pipeline: PipelineConfig, *, phase: Phase, inpu
     title = f"KV-cache transfer, accuracy per benchmark: {route}"
     if phase == "screen":
         title += " — screen (each eval's first screen_n items)"
-    used = {b.arm for g in groups for b in g.bars if b.role == "map"}
+    used = {b.arm.rsplit("@", 1)[0].split("+")[0] + "@" + b.arm.rsplit("@", 1)[1]   # a +variant: its map's caption
+            for g in groups for b in g.bars if b.role == "map"}
     sub = [f"{_name(models, p.source)}→{_name(models, p.receiver)}: " + "; ".join(names) for p in pairs
            if (names := _map_caption(p, {m for m in p.maps if f"map:{m}@{p.name}" in used}))]
     rule = ["white = source native, solid = receiver native, light = map (one hue per receiver)"]

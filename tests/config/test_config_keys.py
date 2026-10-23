@@ -336,3 +336,29 @@ def test_model_sampling_keeps_existing_keys() -> None:
                                 ckpt_digest="c" * 16, control_key="k" * 16),
                "native": ArmId(kind="native", label="native:receiver", model=rcv, backend=HF)}[kind]
         assert rkey(eid, items, arm) == want, (src, rcv, eid, items, kind)
+
+
+PINNED_MAPPED_RESULT_KEY = "aaba1017a8e8a682"   # computed on branch gemma4 at faefa36f (before the knob)
+
+
+def test_native_head_keyed_only_when_set(cfg_root: Path) -> None:
+    """``ArmId.native_head`` (``map:<name>+nativehead``) enters ``arm_fields`` only when set: a plain mapped arm keeps
+    its exact fields and result key (pinned against the code before the knob existed); the variant gets its own."""
+    g = L.load_globals(root=cfg_root)
+    src, rcv = _models(cfg_root)
+    think = L.load_evals(root=cfg_root).evals["quality@on"]
+    models = {"tiny-a": src, "tiny-b": rcv}
+    arm = ArmId(kind="mapped", label="map:sup1k", model="tiny-b", backend=HF, source="tiny-a",
+                pair="tiny-a__tiny-b", map_digest="50ee6faa75361234", map_dtype="bf16", map_run_key="r" * 16)
+    fields = K.arm_fields(arm, models)
+    assert set(fields) == {"kind", "map", "source", "receiver", "map_dtype"}
+    key = K.result_key(rules=g, spec=think, bench_version="v1", items="eval", arm=fields, sampling=rcv.sampling)
+    assert key == PINNED_MAPPED_RESULT_KEY
+    head = dataclasses.replace(arm, label="map:sup1k+nativehead", native_head=True)
+    hf = K.arm_fields(head, models)
+    assert hf == {**fields, "native_head": True}
+    assert K.result_key(rules=g, spec=think, bench_version="v1", items="eval", arm=hf, sampling=rcv.sampling) != key
+    for bad in ({"kind": "native", "source": None, "pair": None, "map_digest": None, "map_dtype": None,
+                 "map_run_key": None},):
+        with pytest.raises(ValueError):                 # the variant is a mapped arm's only
+            dataclasses.replace(head, **bad)
