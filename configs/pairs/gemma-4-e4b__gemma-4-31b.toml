@@ -19,3 +19,4 @@ natives = { "gemma-4-e4b" = "hf", "gemma-4-31b" = "hf" }
 
 [speed]
 moments_device = "cpu"   # the GPU-validated staged host path of fast-moments (bitwise = the old sums, ~12x)
+tensor_parallel = 2      # the E4B stage 2 OOM'd twice at ~1 GB headroom on one H200 (31B + E4B + map + optimizer)
