@@ -15,3 +15,8 @@ pair = "qwen3-1.7b__qwen3-8b"
 maps = ["s1_tok", "sup1k_tok"]
 controls = []
 arms = ["native:source", "map:*", "native:receiver"]
+
+[[plots]]
+name = "qwen1.7b-8b-tokfeat"
+pairs = ["qwen3-1.7b__qwen3-8b"]
+arms = ["natives", "generic"]
