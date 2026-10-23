@@ -31,6 +31,7 @@ from kvt.config.schema import BackendId, OpenRouterEndpoint, SpeedConfig
 from kvt.data.base import PromptRow
 from kvt.engine.base import item_seed
 from kvt.gen.answers import (
+    REUSED,
     answers_dir,
     ensure_answers,
     extend_seed_index,
@@ -38,6 +39,7 @@ from kvt.gen.answers import (
     plan_header,
     prompt_ids,
     read_answers,
+    read_header,
     read_index_map,
 )
 from kvt.gen.base import GenRequest, GenResult
@@ -516,3 +518,52 @@ def test_strict_check_with_prior_turns(qwen: TinyModel, tmp_path: Path) -> None:
         run(generator(qwen.spec, FakeOpenRouter(), tmp_path), [replace(r, prompt_ids=tuple(ids[:-1]))])
     with pytest.raises(ValueError, match="final user"):
         run(generator(qwen.spec, FakeOpenRouter(), tmp_path), [replace(r, messages=msgs[:2])])
+
+
+def test_rows_reused_from_stored_sets(glm: TinyModel, tmp_path: Path) -> None:
+    """Restore as much as possible, generate the rest (``reuse_rows``): a re-keyed set takes every stored row (hot or
+    durable) of the same receiver / chat format / sampling whose generation-prompt sha and flag match, generates only
+    the others, and records the reuse in its header notes and each row's ``served``; a longer stored turn is cut to the
+    new budget; a changed prompt is never reused."""
+    import shutil
+
+    tok = chat_tok(glm.spec)
+    ep = BackendId(kind="openrouter", endpoint=endpoint(glm.spec.name))
+
+    def header(sha: str, cap: int = 40):  # noqa: ANN202
+        return plan_header(glm.spec, ep, prompt_set="p", prompt_sha=sha, cap=cap, index_rule="prompt_order",
+                           rules=RULES, tok=tok)
+
+    def fill(h, prompts) -> list[str]:  # noqa: ANN001
+        fake = FakeOpenRouter()
+        ensure(h, prompts, extend_seed_index(read_index_map(h), [p.id for p in prompts]),
+               generator(glm.spec, fake, tmp_path), tok, glm.spec)
+        return [b["messages"][0]["content"] for b in fake.calls]
+
+    a = header("abc")
+    assert len(fill(a, rows(4))) == 4
+    got_a = read_answers(a)
+    b = header("def")                                            # another prompt-set sha: another key
+    assert b.answers_key != a.answers_key
+    assert fill(b, rows(6)) == ["t24 t25\n\nt60", "t25 t26\n\nt60"]   # only the two new prompts generated
+    got_b = read_answers(b)
+    for rid, r in got_a.items():
+        q = got_b[rid]
+        assert (q.ids, q.finish, q.seed_index, q.prompt_sha) == (r.ids, r.finish, r.seed_index, r.prompt_sha)
+        assert q.served[REUSED] == a.answers_key and q.served["reused_rid"] == rid
+    assert REUSED not in got_b["code-4"].served
+    assert any(f"reused 4 rows of answer set {a.answers_key}" in n for n in read_header(glm.spec.name,
+                                                                                         b.answers_key).notes)
+    # durable sets count too; a smaller cap cuts longer turns to its budget (finish "length")
+    hot, durable = tmp_path / "hot" / "policy", tmp_path / "durable" / "policy"
+    durable.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(hot), str(durable))
+    c = header("ghi", cap=5)
+    budget = 5 - len(c.tail_ids["think"])
+    assert fill(c, rows(6)) == []
+    for rid, r in read_answers(c).items():
+        full = got_b[rid].ids
+        assert r.ids == full[:budget] and r.finish == ("length" if len(full) > budget else got_b[rid].finish)
+    # a changed prompt (same ids, other instruction) is generated, never reused
+    changed = [replace(p, instruction="\n\nt61") for p in rows(2)]
+    assert len(fill(header("jkl"), changed)) == 2
