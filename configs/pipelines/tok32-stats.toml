@@ -9,6 +9,7 @@ screen_n = 100
 evals = ["ruler"]
 think = ["off"]
 pass = "full"
+plots = []
 
 [speed]
 moments_device = "cpu"
