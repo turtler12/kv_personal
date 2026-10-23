@@ -62,7 +62,10 @@ def item_lengths(spec: EvalSpec, items: Sequence[BenchItem], model: ModelSpec, t
     from kvt.evals.benches.sources import tokenizer_digest
     from kvt.evals.protocol import build_prompt
 
-    key = h16({"bench": spec.bench, "version": bench_version, "protocol": spec.protocol(), "model": model.identity(),
+    # everything build_prompt reads of the model (tokenizer, chat format, BOS prefix, thinking capability): models of
+    # one family share the table (e.g. every Qwen3 size)
+    key = h16({"bench": spec.bench, "version": bench_version, "protocol": spec.protocol(), "chat": model.chat,
+               "chat_options": dict(model.chat_options), "seq_prefix": list(model.seq_prefix),
                "thinking": model.thinking, "qonly": qonly, "tok": tokenizer_digest(tok)})
     path = paths.tokcache_dir() / f"lengths-{spec.id}-{key}.json"
     have: dict[str, list[int]] = json.loads(path.read_text()) if path.exists() else {}

@@ -478,7 +478,7 @@ def test_job_evals_are_what_ran() -> None:
     # thinking-on evals its task maps / controls are evaluated on (own_task)
     screen6 = list(reg.select(("screen6",), ("off",)))
     screen8 = list(reg.select(("screen8",), ("off",)))         # screen6 + RULER + MRCR (fair-evals, user 2026-10-22)
-    assert set(map(tuple, ids("ladder-qwen1.7b").values())) == {tuple(screen8 + ["deveval@on", "math500@on"])}
+    assert set(map(tuple, ids("ladder-qwen1.7b").values())) == {tuple(screen8)}       # only zebralogic thinks
     assert set(screen6) < set(core13)
     assert ids("qwen8b-task") == {"qwen3-1.7b__qwen3-8b": core13 + [
         "quality@on", "contractnli@on", "bamboo@on", "longhealth@on", "longbench2@on"]}
