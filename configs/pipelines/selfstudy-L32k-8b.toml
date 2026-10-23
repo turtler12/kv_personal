@@ -3,14 +3,16 @@
 #   sup1k       = canonical (generic-selfstudy-v1: contexts <= 7,500 Qwen3 tokens),
 #   sup1k_L32k  = the same recipe on generic-selfstudy-L32k-qwen3-v1 (every prompt <= 32768 - 1024 tokens of the pair's
 #                 own tokenizer; prompt_cap / context_len coupled), same stage 1, same sup1k supervision.
-# The 8B answers to the new prompts are generated here (cap 1024, as sup1k). Eval: RULER full (390, 4k-16k configs,
-# prefill up to ~22k Qwen3 tokens) + the by-length figure. sup1k and the natives are cache hits from the ladder.
+# The 8B answers to the new prompts are generated here (cap 1024, as sup1k). The question (user 2026-10-23): is long
+# stage-2 context important for RULER / MRCR? Evals: RULER full (390; prefill up to ~22k Qwen3 tokens) and MRCR (the
+# 93 of 240 items within the 32k window) + the by-length figure (the 16k-32k bucket is the test). sup1k and the
+# natives are cache hits from the ladder.
 gpus = "auto"
 retries = 3
 retry_backoff_s = [60, 300, 900]
 allow_paid = false
 screen_n = 100
-evals = ["ruler"]
+evals = ["ruler", "mrcr"]
 think = ["off"]
 pass = "full"
 
