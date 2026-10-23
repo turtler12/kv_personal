@@ -9,18 +9,19 @@ A one-user-turn prompt is laid out as ::
 ``head`` opens the conversation and the user turn (it owns the format's start tokens: Mistral ``<s>``, GLM
 ``[gMASK]<sop>``); ``tail`` closes the user turn and opens the assistant turn;
 ``think_on`` / ``think_off`` follow ``tail`` for a thinking-on / -off turn (Qwen3 off = the empty think block of
-``enable_thinking=False``; GLM-4.7 on = the template's own ``<think>``). ``think_system`` (Qwen3.8 only; "" elsewhere)
-goes BEFORE ``head`` on a thinking-on turn: :meth:`ChatFormat.head_for` is the head of a turn with a given flag, and
-every builder of a user turn takes the flag (``head`` alone = the thinking-off head). A format without a thinking
-toggle serves every request as the plain turn (``tail`` alone). Every string is byte-equal to the pinned ``chat_template`` output
-(``tests/models/test_chat.py``):
+``enable_thinking=False``; GLM-4.7 on = the template's own ``<think>``). A format whose thinking switch sits BEFORE the
+user turn (Qwen3.8: the reasoning-effort system message; Gemma 4: a ``<|think|>`` system turn) has a second head,
+``head_think``, for thinking-on turns: :meth:`ChatFormat.head_for` is the head of a turn with a given flag, and every
+builder of a user turn takes the flag (``head`` alone = the thinking-off head). A format without a thinking toggle
+serves every request as the plain turn (``tail`` alone). Every string is byte-equal to the pinned ``chat_template``
+output (``tests/models/test_chat.py``):
 
 =============  =========================================================================================================
 qwen3          ``<|im_start|>user\\n`` .. ``<|im_end|>\\n<|im_start|>assistant\\n``; off: + ``<think>\\n\\n</think>\\n\\n``
 qwen3_5        Qwen3.5 (both sizes): qwen3's turn, but the TAIL opens the reasoning block: on: + ``<think>\\n``, off: +
                ``<think>\\n\\n</think>\\n\\n`` (rendered from the flag, never the template default: 0.8B off, 4B on)
 qwen3_8        Qwen3.8: qwen3_5's turn, and a thinking-ON turn opens with the template's reasoning-effort system
-               message (``think_system``, option ``reasoning_effort`` = the template kwarg: xhigh (its default) | medium
+               message (``head_think``, option ``reasoning_effort`` = the template kwarg: xhigh (its default) | medium
                | low): ``<|im_start|>system\\nReasoning effort is set to xhigh. ...<|im_end|>\\n`` + the head
                (``medium``: no system message, as the template); thinking off: exactly qwen3_5's turn
 mistral3       Mistral-Medium-3.5-128B's template (used by BOTH Mistral models, so every arm sees identical ids) with
@@ -42,6 +43,38 @@ RECEIVER's format with the receiver's tokenizer (``kvt.evals.run``: the decoder'
 ``ctx.tokenizer(receiver)``); the source prefills the first ``split`` ids of exactly that sequence (``head_for(flag)``
 + the context), so it never re-tokenises. A native source arm renders its own format (``native:source`` keys do not
 depend on the pair).
+
+**Conversations** (lily-merge 2026-10-23, decision 6: chats are ALWAYS real turns in the model's own template, never
+plain "User: / Assistant:" text). :class:`Message` = (role, content, reasoning). :meth:`ChatFormat.render` lays out a
+whole conversation exactly as the pinned ``chat_template`` does (no tools, no system message: the opener is the head
+without its ``user_open``), from these per-format fields (``tests/models/test_chat_multiturn.py`` pins every format
+against its vendored template and tokenizer):
+
+* a user turn = ``user_open`` + content (``user_strip``) + ``user_close``; consecutive user messages are joined with
+  ``merge_users`` into one turn when the template merges them (Mistral: "\\n\\n"), else rendered as separate turns;
+* an assistant turn = ``assistant_head`` (= ``tail`` after ``user_close``) + its text + ``assistant_end``; its text =
+  ``turn_think[0]`` + reasoning (``think_strip``) + ``turn_think[1]`` + content (``content_strip``, then
+  ``after_think_strip``) when its reasoning block is SHOWN and ``block_when`` asks for one (``always`` | ``reasoning``:
+  non-empty reasoning | ``reasoning_or_last``: non-empty or the conversation's last message), else ``no_think`` +
+  content. A turn's block is shown when ``past_reasoning = "keep"`` or the turn comes after the last user message;
+  ``"drop"`` = earlier turns lose their reasoning (each template's own rule, its default kwargs):
+
+=============  ============  =========================================================================================
+format         past          assistant text (shown block; else)
+=============  ============  =========================================================================================
+qwen3          drop          ``<think>\\n`` r.strip("\\n") ``\\n</think>\\n\\n`` c.lstrip("\\n") when r or last; else c
+qwen3_5        drop          ``<think>\\n`` r.strip() ``\\n</think>\\n\\n`` c.strip() always; else c.strip() (users stripped)
+qwen3_8        keep          as qwen3_5 (``preserve_thinking`` defaults to true)
+mistral3       keep          ``[THINK]`` r ``[/THINK]`` c when r; else c; consecutive users merged with "\\n\\n"
+glm4_flash     drop          ``<think>`` r.strip() ``</think>`` c.strip() when r; else ``</think>`` c.strip()
+glm5           keep          ``<think>`` r ``</think>`` c.strip() always (``clear_thinking`` defaults to false)
+=============  ============  =========================================================================================
+
+:func:`conversation_ids` = a history (real prior turns, ending with an assistant turn) + a NEW final user turn and the
+assistant opening, split after the history (the history is the mapped prefix; the final turn is native; asserted to be
+a token boundary). :func:`unit_text` = a whole conversation as stage-1 document text (the thinking-off opener, no
+generation prompt, start tokens removed). Message text never carries special tokens (:func:`check_plain`): the turn
+markers come from the format only.
 
 **The assistant turn** (DECISIONS #17; the ONLY place that knows reasoning markers). A turn = the ids the model
 generates after ``assistant_open(thinking)`` (what answer rows, eval rows and traces store). :meth:`ChatFormat.split_turn`
@@ -74,12 +107,56 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from kvt.models.base import exactly_one_start
 
-__all__ = ["FORMATS", "ChatFormat", "ThinkIds", "TurnSpans", "chat_format", "encode", "for_spec", "prompt_ids",
-           "raw_ids", "seq_prefix_ids", "start_ids", "stop_ids", "tail_ids", "token_ids", "user_ids"]
+__all__ = ["FORMATS", "ChatFormat", "Message", "ThinkIds", "TurnSpans", "chat_format", "check_plain",
+           "conversation_ids", "encode", "for_spec", "message_texts", "plain_problems", "prompt_ids", "raw_ids", "seq_prefix_ids",
+           "special_ids", "start_ids", "stop_ids", "tail_ids", "token_ids", "unit_text", "user_ids"]
+
+STRIPS = ("none", "space", "newlines", "lead_newlines")
+"""Text cuts of :meth:`ChatFormat.render`: verbatim | ``str.strip()`` (jinja ``trim``) | ``strip("\\n")`` |
+``lstrip("\\n")``."""
+BLOCK_WHEN = ("always", "reasoning", "reasoning_or_last")
+
+
+def _strip(text: str, how: str) -> str:
+    if how == "space":
+        return text.strip()
+    if how == "newlines":
+        return text.strip("\n")
+    if how == "lead_newlines":
+        return text.lstrip("\n")
+    return text
+
+
+@dataclass(frozen=True)
+class Message:
+    """One chat message: ``role`` user | assistant, ``content``, and an assistant turn's ``reasoning`` ("" = none;
+    rendered or dropped by the format's ``past_reasoning`` rule)."""
+
+    role: str
+    content: str
+    reasoning: str = ""
+
+    def __post_init__(self) -> None:
+        if self.role not in ("user", "assistant"):
+            raise ValueError(f"chat message role must be user or assistant, got {self.role!r}")
+        if self.role == "user" and self.reasoning:
+            raise ValueError("a user message has no reasoning")
+
+    def as_api(self) -> dict[str, str]:
+        """The OpenAI-style message (``reasoning`` only when non-empty)."""
+        return {"role": self.role, "content": self.content, **({"reasoning": self.reasoning} if self.reasoning else {})}
+
+    @classmethod
+    def of(cls, d: Mapping[str, object]) -> Message:
+        """From a ``{"role", "content"[, "reasoning"]}`` mapping (stored rows, API messages); other keys refused."""
+        extra = set(d) - {"role", "content", "reasoning"}
+        if extra or not isinstance(d.get("content"), str):
+            raise ValueError(f"chat message {dict(d)!r}: needs role / content (+ reasoning) strings only")
+        return cls(role=str(d["role"]), content=str(d["content"]), reasoning=str(d.get("reasoning") or ""))
 
 
 @dataclass(frozen=True)
@@ -127,10 +204,35 @@ class ChatFormat:
     reasoning_open: str | None        # join_turn: text before the reasoning ("" = the tail opened the block)
     reasoning_close: str | None       # join_turn: text between reasoning and content (the close marker + whitespace)
     reasoning_strip: bool             # join_turn strips the reasoning and the content
-    think_system: str = ""            # before ``head`` on a thinking-on turn (Qwen3.8's reasoning-effort system message)
+    # conversations (module doc "Conversations"): the template's layout of whole conversations
+    user_open: str                    # opens a user turn; ``head`` == opener + user_open
+    user_close: str                   # closes a user turn; ``tail`` == user_close + the assistant head
+    assistant_end: str                # closes an assistant turn
+    turn_think: tuple[str, str]       # the reasoning block of a rendered assistant turn: (open, close)
+    think_strip: str                  # STRIPS: the reasoning inside the block
+    content_strip: str                # STRIPS: an assistant turn's content
+    after_think_strip: str            # STRIPS: the content after a rendered block (on top of content_strip)
+    user_strip: str                   # STRIPS: a user turn's content
+    block_when: str                   # BLOCK_WHEN: when a shown turn renders its block
+    no_think: str                     # an assistant turn without a block opens with this
+    past_reasoning: str               # "drop" | "keep": turns before the last user message keep their reasoning?
+    merge_users: str | None           # consecutive user messages joined into one turn with this (None: separate turns)
+    head_think: str | None = None     # the head of a thinking-ON turn when it differs from ``head`` (Qwen3.8's
+    #                                   reasoning-effort system message, Gemma 4's ``<|think|>`` turn); None = ``head``
     options: Mapping[str, Mapping[str, str]] = field(default_factory=dict)
     chosen: Mapping[str, str] = field(default_factory=dict)
     think_ids: ThinkIds | None = None  # set by bind(): the markers' ids in the bound tokenizer
+
+    def __post_init__(self) -> None:
+        heads = (self.head,) + (() if self.head_think is None else (self.head_think,))
+        if not self.user_open or not all(h.endswith(self.user_open) for h in heads):
+            raise ValueError(f"chat {self.name}: every head must end with user_open {self.user_open!r}")
+        if not self.tail.startswith(self.user_close):
+            raise ValueError(f"chat {self.name}: tail must start with user_close {self.user_close!r}")
+        bad = [x for x in (self.think_strip, self.content_strip, self.after_think_strip, self.user_strip)
+               if x not in STRIPS]
+        if bad or self.block_when not in BLOCK_WHEN or self.past_reasoning not in ("drop", "keep"):
+            raise ValueError(f"chat {self.name}: bad conversation fields {bad or (self.block_when, self.past_reasoning)}")
 
     @property
     def has_reasoning(self) -> bool:
@@ -219,10 +321,65 @@ class ChatFormat:
             return self.reasoning_open + r
         return self.reasoning_open + r + self.reasoning_close + c
 
-    def head_for(self, thinking: bool) -> str:
-        """The head of a turn with this thinking flag: ``think_system + head`` for a thinking-on turn of a format with a
-        toggle, else ``head``."""
-        return self.think_system + self.head if thinking and self.supports_thinking else self.head
+    def head_for(self, thinking: bool | None) -> str:
+        """The head of a turn with this thinking flag: ``head_think`` for a thinking-on turn of a format that has one,
+        else ``head``. ``thinking`` None (a caller that does not know the flag) is refused for such a format."""
+        if self.head_think is None or not self.supports_thinking:
+            return self.head
+        if thinking is None:
+            raise ValueError(f"chat {self.name}: the head depends on the thinking flag; pass thinking=")
+        return self.head_think if thinking else self.head
+
+    # -- conversations (module doc) ---------------------------------------------------------------------------------
+    @property
+    def assistant_head(self) -> str:
+        """What opens an assistant turn (``tail`` after ``user_close``)."""
+        return self.tail[len(self.user_close):]
+
+    def opener(self, thinking: bool | None) -> str:
+        """The conversation's opening before its first user turn: the flag's head without ``user_open``."""
+        return self.head_for(thinking)[: -len(self.user_open)]
+
+    def _messages(self, history: Sequence[Message]) -> list[Message]:
+        """``history`` checked (opens with a user message, no two assistant messages in a row) with consecutive user
+        messages merged when the template merges them."""
+        if not history or history[0].role != "user":
+            raise ValueError(f"chat {self.name}: a conversation opens with a user message")
+        out: list[Message] = []
+        for m in history:
+            if out and m.role == out[-1].role:
+                if m.role == "assistant":
+                    raise ValueError(f"chat {self.name}: two assistant messages in a row")
+                if self.merge_users is not None:
+                    out[-1] = Message("user", out[-1].content + self.merge_users + m.content)
+                    continue
+            out.append(m)
+        return out
+
+    def _assistant_text(self, m: Message, *, shown: bool, last: bool) -> str:
+        c = _strip(m.content, self.content_strip)
+        block = shown and (self.block_when == "always" or bool(m.reasoning)
+                           or (self.block_when == "reasoning_or_last" and last))
+        if not block:
+            return self.no_think + c
+        return self.turn_think[0] + _strip(m.reasoning, self.think_strip) + self.turn_think[1] \
+            + _strip(c, self.after_think_strip)
+
+    def render(self, history: Sequence[Message], *, thinking: bool | None, then_user: bool = False) -> str:
+        """The conversation as the template renders it, without a generation prompt: ``opener(thinking)`` + every turn
+        (module doc). ``then_user``: a new user message follows (every assistant turn is then before the last user
+        message: :func:`conversation_ids`)."""
+        msgs = self._messages(history)
+        last_user = len(msgs) if then_user else max(i for i, m in enumerate(msgs) if m.role == "user")
+        out = [self.opener(thinking)]
+        for i, m in enumerate(msgs):
+            if m.role == "user":
+                out.append(self.user_open + _strip(m.content, self.user_strip) + self.user_close)
+                continue
+            shown = self.past_reasoning == "keep" or i > last_user
+            out.append(self.assistant_head + self._assistant_text(m, shown=shown, last=not then_user
+                                                                  and i == len(msgs) - 1) + self.assistant_end)
+        return "".join(out)
 
     def assistant_open(self, thinking: bool) -> str:
         """The text after the user content: ``tail`` + the thinking-on / -off opening (a format without a toggle:
@@ -252,40 +409,58 @@ _QWEN38_EFFORT = {   # Qwen3.8-27B chat_template.jinja (pin 1d4bf0f2): reasoning
            "without unnecessary elaboration.",
 }
 _GLM_STOP = ("<|user|>", "<|observation|>", "<|endoftext|>")
+_QWEN_TURNS: dict[str, Any] = dict(
+    user_open="<|im_start|>user\n", user_close="<|im_end|>\n", assistant_end="<|im_end|>\n",
+    turn_think=("<think>\n", "\n</think>\n\n"), no_think="", merge_users=None)
+_QWEN35_TURNS: dict[str, Any] = dict(
+    _QWEN_TURNS, think_strip="space", content_strip="space", after_think_strip="none", user_strip="space",
+    block_when="always")
+_GLM_TURNS: dict[str, Any] = dict(
+    user_open="<|user|>", user_close="", assistant_end="", turn_think=("<think>", "</think>"), content_strip="space",
+    after_think_strip="none", user_strip="none", merge_users=None)
 
 FORMATS: dict[str, ChatFormat] = {f.name: f for f in (
     ChatFormat(
         name="qwen3", start=(), head="<|im_start|>user\n", tail="<|im_end|>\n<|im_start|>assistant\n",
         think_on="", think_off="<think>\n\n</think>\n\n", supports_thinking=True, think_open="<think>",
         think_close="</think>", stop=("<|im_end|>", "<|endoftext|>"), merge_trailing_space=False,
-        reasoning_open="<think>\n", reasoning_close="\n</think>\n\n", reasoning_strip=True),
+        reasoning_open="<think>\n", reasoning_close="\n</think>\n\n", reasoning_strip=True,
+        **_QWEN_TURNS, think_strip="newlines", content_strip="none", after_think_strip="lead_newlines",
+        user_strip="none", block_when="reasoning_or_last", past_reasoning="drop"),
     ChatFormat(
         name="qwen3_5", start=(), head="<|im_start|>user\n", tail="<|im_end|>\n<|im_start|>assistant\n",
         think_on="<think>\n", think_off="<think>\n\n</think>\n\n", supports_thinking=True, think_open="<think>",
         think_close="</think>", stop=("<|im_end|>", "<|endoftext|>"), merge_trailing_space=False,
-        reasoning_open="", reasoning_close="\n</think>\n\n", reasoning_strip=True),
+        reasoning_open="", reasoning_close="\n</think>\n\n", reasoning_strip=True,
+        **_QWEN35_TURNS, past_reasoning="drop"),
     ChatFormat(
         name="qwen3_8", start=(), head="<|im_start|>user\n", tail="<|im_end|>\n<|im_start|>assistant\n",
         think_on="<think>\n", think_off="<think>\n\n</think>\n\n", supports_thinking=True, think_open="<think>",
         think_close="</think>", stop=("<|im_end|>", "<|endoftext|>"), merge_trailing_space=False,
         reasoning_open="", reasoning_close="\n</think>\n\n", reasoning_strip=True,
-        think_system="{reasoning_effort}",
+        **_QWEN35_TURNS, past_reasoning="keep",
+        head_think="{reasoning_effort}<|im_start|>user\n",
         options={"reasoning_effort": {k: f"<|im_start|>system\n{v}<|im_end|>\n" if v else ""
                                       for k, v in _QWEN38_EFFORT.items()}}),
     ChatFormat(
         name="mistral3", start=("<s>",),
         head='<s>[SYSTEM_PROMPT][/SYSTEM_PROMPT][MODEL_SETTINGS]{"reasoning_effort": "none"}[/MODEL_SETTINGS][INST]',
         tail="[/INST]", think_on="", think_off="", supports_thinking=False, think_open=None, think_close=None,
-        stop=("</s>",), merge_trailing_space=True, reasoning_open=None, reasoning_close=None, reasoning_strip=False),
+        stop=("</s>",), merge_trailing_space=True, reasoning_open=None, reasoning_close=None, reasoning_strip=False,
+        user_open="[INST]", user_close="[/INST]", assistant_end="</s>", turn_think=("[THINK]", "[/THINK]"),
+        think_strip="none", content_strip="none", after_think_strip="none", user_strip="none", block_when="reasoning",
+        no_think="", past_reasoning="keep", merge_users="\n\n"),
     ChatFormat(
         name="glm4_flash", start=_GLM_START, head="[gMASK]<sop><|user|>", tail="<|assistant|>", think_on="<think>",
         think_off="</think>", supports_thinking=True, think_open="<think>", think_close="</think>", stop=_GLM_STOP,
-        merge_trailing_space=True, reasoning_open="", reasoning_close="</think>", reasoning_strip=False),
+        merge_trailing_space=True, reasoning_open="", reasoning_close="</think>", reasoning_strip=False,
+        **_GLM_TURNS, think_strip="space", block_when="reasoning", no_think="</think>", past_reasoning="drop"),
     ChatFormat(
         name="glm5", start=_GLM_START, head="[gMASK]<sop><|system|>Reasoning Effort: {effort}<|user|>",
         tail="<|assistant|>", think_on="<think>", think_off="<think></think>", supports_thinking=True,
         think_open="<think>", think_close="</think>", stop=_GLM_STOP, merge_trailing_space=True,
         reasoning_open="", reasoning_close="</think>", reasoning_strip=False,
+        **_GLM_TURNS, think_strip="none", block_when="always", no_think="<think></think>", past_reasoning="keep",
         options={"effort": {"max": "Max", "high": "High", "low": "Low"}}),
 )}
 
@@ -298,14 +473,14 @@ def chat_format(name: str, options: Mapping[str, str], tok: PreTrainedTokenizerB
     fmt = FORMATS[name]
     if set(options) != set(fmt.options):
         raise ValueError(f"chat format {name!r} takes options {sorted(fmt.options)}, got {sorted(options)}")
-    head, system = fmt.head, fmt.think_system
+    head, head_think = fmt.head, fmt.head_think
     for key, value in options.items():
         allowed = fmt.options[key]
         if value not in allowed:
             raise ValueError(f"chat format {name!r}: {key} must be one of {sorted(allowed)}, got {value!r}")
         head = head.replace("{" + key + "}", allowed[value])
-        system = system.replace("{" + key + "}", allowed[value])
-    out = replace(fmt, head=head, think_system=system, chosen=dict(options))
+        head_think = None if head_think is None else head_think.replace("{" + key + "}", allowed[value])
+    out = replace(fmt, head=head, head_think=head_think, chosen=dict(options))
     return out if tok is None else out.bind(tok)
 
 
@@ -390,3 +565,69 @@ def prompt_ids(fmt: ChatFormat, tok: PreTrainedTokenizerBase, *, first: str, res
         ids, split = a + encode(tok, rest), len(a)
     exactly_one_start(ids, start_ids(fmt, tok))
     return ids, split
+
+
+# ------------------------------------------------------------------------------------------------- conversations
+def special_ids(tok: PreTrainedTokenizerBase) -> frozenset[int]:
+    """The tokenizer's special ids: ``all_special_ids`` + every added token flagged special (turn markers, BOS / EOS,
+    Mistral's control tokens). Qwen3's ``<think>`` / ``</think>`` are added but NOT special: text may hold them."""
+    out = {int(i) for i in getattr(tok, "all_special_ids", ()) or ()}
+    for i, t in (getattr(tok, "added_tokens_decoder", {}) or {}).items():
+        if getattr(t, "special", False):
+            out.add(int(i))
+    return frozenset(out)
+
+
+def plain_problems(tok: PreTrainedTokenizerBase, texts: Sequence[str]) -> list[int]:
+    """The special ids (:func:`special_ids`) that ``texts`` encode to, each text on its own ([] = plain text)."""
+    sp = special_ids(tok)
+    return [i for t in texts if t for i in encode(tok, t) if i in sp]
+
+
+def check_plain(tok: PreTrainedTokenizerBase, texts: Sequence[str], what: str) -> None:
+    """Refuse message / context text that encodes to special tokens: turn markers come from the chat format only,
+    never from content (the stage-2 loader guard, applied to message text)."""
+    hit = plain_problems(tok, texts)
+    if hit:
+        raise ValueError(f"{what}: its text encodes to special tokens of the tokenizer "
+                         f"({tok.convert_ids_to_tokens(sorted(set(hit)))[:5]})")
+
+
+def message_texts(history: Sequence[Message]) -> list[str]:
+    """Every content and reasoning text of ``history`` (what :func:`check_plain` checks)."""
+    return [t for m in history for t in (m.content, m.reasoning)]
+
+
+def conversation_ids(fmt: ChatFormat, tok: PreTrainedTokenizerBase, history: Sequence[Message], final_user: str, *,
+                     thinking: bool) -> tuple[list[int], int]:
+    """(ids, split) of real prior turns + a NEW final user turn + the assistant opening of ``thinking``: ``ids[:split]``
+    = ``render(history, then_user=True)`` (the opener and every prior turn with its markers: the mapped prefix),
+    ``ids[split:]`` = ``user_open + final_user + assistant_open(thinking)`` (native). The history ends with an assistant
+    turn; the two pieces must encode exactly as the whole text (asserted). No history = :func:`prompt_ids` with
+    ``first=""`` (one user turn; split = the head)."""
+    if not history:
+        return prompt_ids(fmt, tok, first="", rest=final_user, thinking=thinking)
+    if history[-1].role != "assistant":
+        raise ValueError(f"chat {fmt.name}: a history before a new user turn must end with an assistant turn")
+    first = fmt.render(history, thinking=thinking, then_user=True)
+    rest = fmt.user_open + _strip(final_user, fmt.user_strip) + fmt.assistant_open(thinking)
+    a, b = encode(tok, first), encode(tok, rest)
+    if encode(tok, first + rest) != a + b:
+        raise ValueError(f"chat {fmt.name}: the history / final user turn boundary is not a token boundary")
+    exactly_one_start(a + b, start_ids(fmt, tok))
+    return a + b, len(a)
+
+
+def unit_text(fmt: ChatFormat, messages: Sequence[Message]) -> str:
+    """A whole conversation as stage-1 document text: the thinking-off opener + every turn as the template renders it
+    (the last assistant turn's reasoning block included where the template shows it), no generation prompt; the
+    format's start tokens removed (a document carries the model's own sequence prefix) and the final newline of the
+    end marker dropped (units are joined by the pool's joiner)."""
+    if not messages or messages[-1].role != "assistant":
+        raise ValueError(f"chat {fmt.name}: a chat unit ends with an assistant turn")
+    text = fmt.render(messages, thinking=False)
+    start = "".join(fmt.start)
+    if not text.startswith(start):
+        raise ValueError(f"chat {fmt.name}: the rendered conversation does not open with {start!r}")
+    text = text[len(start):]
+    return text.removesuffix("\n") if fmt.assistant_end.endswith("\n") else text
