@@ -1,5 +1,13 @@
 # Qwen2.5 3B → 72B long-context GPU campaign (2026-10-22)
 
+## Visual summary
+
+![TTFT and context scaling](figures/ttft-context-scaling.png)
+
+![Production quality benchmarks](figures/quality-benchmarks.png)
+
+Vector versions are available in the same directory as `.svg` files. Reproduce all figures with `python make_figures.py` from this results directory.
+
 ## Decision
 
 For the current BF16 research path, **8× H100 80GB is a validated 524K-token configuration**, but it is not a safe 1M-token serving configuration. The 1M attempt completed source prefill and mapped-cache construction, then ran out of memory at the first 72B boundary token with the fullest target GPU at roughly 77.8 GiB allocated.
