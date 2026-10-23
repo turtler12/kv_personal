@@ -76,7 +76,7 @@ evals = "selection"
 override = { "stage1.docs.name" = "generic-mix-v1-retr", "stage2.data.prompts" = "generic-selfstudy-retr-qwen3-v1", "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768 }
 # copykl (RULER UUID copying): two opt-in knobs, one per recipe.
 # * Copy-weighted stage-2 KL (KLTerm.copy_weight / copy_ngram, kvt/train/loss_terms.py copy_rows): a supervised row
-#   whose predicted token + its previous token (2-gram) occur contiguously in the mapped prefix weighs 1 + 20; the
+#   whose predicted token + its 7 previous tokens (8-gram) occur contiguously in the mapped prefix weighs 1 + 10; the
 #   example value is the weighted row mean. Coupling (declared): the held-out early-stop KL uses the same weights.
 # * Variance-calibrated K (ReldepthRidgeConfig.k_gain, closed form): per (target layer, kv head) the mapped K is scaled
 #   by sqrt(Syy / (Syy - SSE)) in [1, 4] (undoes the ridge's shrinkage of the key scale); V untouched.
@@ -84,14 +84,20 @@ override = { "stage1.docs.name" = "generic-mix-v1-retr", "stage2.data.prompts" =
 preset = "kvlingo"
 evals = "selection"
 override = { "stage2" = "none", "stage1.k_gain" = "variance" }
-[maps.sup1k_copykl]               # vs sup1k: copy_weight 0 -> 20
+# 8-grams, not 2-grams: on real self-study rows 2-gram copy rows are ~32% of supervised rows (common bigrams); 8-grams
+# ~9% (long verbatim copies), so at weight 10 copy rows carry ~half of each example's loss.
+[maps.sup1k_copykl]               # vs sup1k: copy_weight 0 -> 10
 preset = "kvlingo"
 evals = "selection"
-override = { "stage2.loss.terms.kl.copy_weight" = 20.0, "stage2.loss.terms.kl.copy_ngram" = 2 }
-[maps.sup1k_qnative_copykl]       # vs sup1k_qnative: copy_weight 0 -> 20
+override = { "stage2.loss.terms.kl.copy_weight" = 10.0, "stage2.loss.terms.kl.copy_ngram" = 8 }
+[maps.sup1k_qnative_copykl]       # vs sup1k_qnative: copy_weight 0 -> 10
 preset = "kvlingo"
 evals = "selection"
-override = { "stage2.data.mapped" = "context", "stage2.loss.terms.kl.copy_weight" = 20.0, "stage2.loss.terms.kl.copy_ngram" = 2 }
+override = { "stage2.data.mapped" = "context", "stage2.loss.terms.kl.copy_weight" = 10.0, "stage2.loss.terms.kl.copy_ngram" = 8 }
+[maps.sup1k_retr_qnative_copykl]  # vs sup1k_retr_qnative: copy_weight 0 -> 10 (the stage-2 set with UUID copies)
+preset = "kvlingo"
+evals = "selection"
+override = { "stage2.data.prompts" = "generic-selfstudy-retr-qwen3-v1", "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage2.data.mapped" = "context", "stage2.loss.terms.kl.copy_weight" = 10.0, "stage2.loss.terms.kl.copy_ngram" = 8 }
 
 # Qwen3.5 hybrid pair (qwen3.5-0.8b__qwen3.5-4b, branch qwen35-mapper): stage-1 nu counts BLOCKS of (L, L, L, F)
 # (kvt/methods/reldepth_ridge.py reldepth_bands), so nu 2 here is not the Qwen3 ladder's nu 2.
