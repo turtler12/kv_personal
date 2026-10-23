@@ -311,7 +311,15 @@ def run_ttft(*, torch: Any, length: int, prefix: Any, source: Any, target: Any, 
             record_subresult(out, payload, native if arm == "native" else transfer, row)
         torch.cuda.empty_cache() if torch.cuda.is_available() else None
 
+    requested_arms = {
+        item.strip() for item in os.environ.get("KVT_TTFT_ARMS", "native,transfer").split(",") if item.strip()
+    }
+    unknown_arms = requested_arms - {"native", "transfer"}
+    if unknown_arms:
+        raise ValueError(f"unsupported KVT_TTFT_ARMS values: {sorted(unknown_arms)}")
     for arm, rows in (("native", native), ("transfer", transfer)):
+        if arm not in requested_arms:
+            continue
         if len([row for row in rows if row.get("ok")]) >= reps:
             continue
         for warmup in range(warmups):
