@@ -4,19 +4,22 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+from kvt.pipeline.base import StepKey
 from kvt.pipeline.runner import unneeded_steps
 
 
 def test_inputs_of_done_outputs_are_not_needed() -> None:
-    dag = SimpleNamespace(steps={
-        "stats": SimpleNamespace(deps=()), "fit": SimpleNamespace(deps=("stats",)),
-        "weights": SimpleNamespace(deps=()), "eval": SimpleNamespace(deps=("fit", "weights")),
-        "score": SimpleNamespace(deps=("eval",)), "plot": SimpleNamespace(deps=("score",)),
-        "stats2": SimpleNamespace(deps=()), "fit2": SimpleNamespace(deps=("stats2",)),
-        "eval2": SimpleNamespace(deps=("fit2",))})
+    k = {n: StepKey(n.rstrip("2"), n) for n in ("stats", "fit", "weights", "eval", "score", "plot", "stats2", "fit2",
+                                                  "eval2", "native")}
+    deps = {"stats": (), "fit": ("stats",), "weights": (), "eval": ("fit", "weights"), "score": ("eval",),
+            "plot": ("score",), "stats2": (), "fit2": ("stats2",), "eval2": ("fit2",), "native": ()}
+    dag = SimpleNamespace(steps={k[n]: SimpleNamespace(deps=tuple(k[d] for d in ds)) for n, ds in deps.items()})
     # fit done (its map exists), stats not: stats is not rebuilt; the evals still need weights
-    assert unneeded_steps(dag, {"fit"}) == {"stats"}
+    assert unneeded_steps(dag, {k["fit"]}) == {k["stats"]}
     # fit2 not done: its stats are needed again
-    assert "stats2" not in unneeded_steps(dag, {"fit"})
+    assert k["stats2"] not in unneeded_steps(dag, {k["fit"]})
+    # an eval step is never skipped, even when its score / plot read done (a score's done ignores missing rows)
+    assert k["native"] not in unneeded_steps(dag, {k["fit"], k["score"], k["plot"]})
+    assert k["eval"] not in unneeded_steps(dag, {k["fit"], k["score"], k["plot"], k["weights"]})
     # nothing done: nothing is skipped
     assert unneeded_steps(dag, set()) == set()

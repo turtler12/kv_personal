@@ -279,11 +279,17 @@ class _Child:
 
 
 
+SKIPPABLE_KINDS = frozenset({"stats", "answers"})
+"""Training inputs a runner may skip when every step that consumes them is done (their outputs are big and only
+feed fits). Eval / native / score / plot steps are never skipped: a score step's ``done`` only checks the rows that
+exist, so it can read done while its eval still owes rows."""
+
+
 def unneeded_steps(dag: Dag, done: set[StepKey]) -> set[StepKey]:
-    """Steps not done that nothing still needs: a not-done step is needed when nothing depends on it (an output the
-    pipeline wants) or a needed step depends on it; the rest are inputs of outputs that already exist (e.g. the stage-1
-    stats of a fitted map on a pod that restored only the map). Re-evaluated at every runner start, so a step whose
-    output disappears makes its inputs needed again."""
+    """Not-done :data:`SKIPPABLE_KINDS` steps that nothing still needs: a not-done step is needed when nothing depends
+    on it (an output the pipeline wants) or a needed step depends on it (e.g. the stage-1 stats of a fitted map on a
+    pod that restored only the map are not needed). Re-evaluated at every runner start, so a step whose output
+    disappears makes its inputs needed again."""
     dependents: dict[StepKey, set[StepKey]] = {k: set() for k in dag.steps}
     for k, n in dag.steps.items():
         for d in n.deps:
@@ -296,7 +302,7 @@ def unneeded_steps(dag: Dag, done: set[StepKey]) -> set[StepKey]:
             if k not in done and k not in needed and dependents[k] & needed:
                 needed.add(k)
                 changed = True
-    return {k for k in dag.steps if k not in done and k not in needed}
+    return {k for k in dag.steps if k not in done and k not in needed and k.kind in SKIPPABLE_KINDS}
 
 
 class Runner:

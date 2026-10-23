@@ -13,6 +13,14 @@ evals = "selection"
 preset = "kvlingo"
 evals = "selection"
 override = { "stage1.nu" = 16 }
+# Stage 2 on LONG self-study contexts (user 2026-10-23): one knob vs sup1k = the stage-2 prompt set, built with the
+# pair's own tokenizer at stage-2 context length L = 32768 and answer budget A = 1024 (scripts/build_selfstudy.py;
+# every prompt <= L - A); prompt_cap / context_len follow it (coupled: context_len = prompt_cap + cont.length). Same
+# stage 1, same supervision (sup1k: the receiver's first 1024 answer tokens), same optimizer / stopping.
+[maps.sup1k_L32k]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage2.data.prompts" = "generic-selfstudy-L32k-qwen3-v1", "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768 }
 
 # Qwen3.5 hybrid pair (qwen3.5-0.8b__qwen3.5-4b, branch qwen35-mapper): stage-1 nu counts BLOCKS of (L, L, L, F)
 # (kvt/methods/reldepth_ridge.py reldepth_bands), so nu 2 here is not the Qwen3 ladder's nu 2.
