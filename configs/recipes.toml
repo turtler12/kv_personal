@@ -16,7 +16,7 @@ override = { "stage1.nu" = 16 }
 [maps.sup1k_nu15]               # Gemma-4 E2B -> 31B: every E2B own-KV layer (15) per target (its nu sweep's best)
 preset = "kvlingo"
 evals = "selection"
-override = { "stage1.nu" = 15 }
+override = { "stage1.nu" = 15, "stage1.docs.name" = "deveval" }   # the pair forces the generic pool name
 [maps.sup1k_nu15_r64]           # one-knob contrast vs sup1k_nu15: stage2.adapter.rank 16 -> 64 (Gemma map iteration)
 preset = "kvlingo"
 evals = "selection"
@@ -103,6 +103,11 @@ tasks = ["zebralogic", "quality", "contractnli", "bamboo", "longhealth", "longbe
 evals = "own_task"
 # The plotted MATH-500 / BCB task maps are the 1015 trace-tokens-1024 refits (rc-cdb7968ee8e1 / rc-3301dd41ada8): one
 # knob vs the 4096 recipes (+ the coupled continuation), on the same 4096-budget traces (DECISIONS #41).
+[maps."task_{task}_nu15"]         # Gemma-4 E2B -> 31B: the task map at nu 15 (every E2B own-KV layer; its generic best)
+preset = "kvlingo-task"
+tasks = ["deveval"]
+evals = "own_task"
+override = { "stage1.nu" = 15, "stage1.docs.name" = "deveval" }   # the pair forces the generic pool name
 [maps."task_{task}_t1024"]
 preset = "kvlingo-task"
 tasks = ["math500", "bcb"]
