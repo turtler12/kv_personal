@@ -112,7 +112,7 @@ from typing import TYPE_CHECKING, Any
 from kvt.models.base import exactly_one_start
 
 __all__ = ["FORMATS", "ChatFormat", "Message", "ThinkIds", "TurnSpans", "chat_format", "check_plain",
-           "conversation_ids", "encode", "for_spec", "message_texts", "plain_problems", "prompt_ids", "raw_ids", "seq_prefix_ids",
+           "conversation_ids", "encode", "for_spec", "message_texts", "parse_unit", "plain_problems", "prompt_ids", "raw_ids", "seq_prefix_ids",
            "special_ids", "start_ids", "stop_ids", "tail_ids", "token_ids", "unit_text", "user_ids"]
 
 STRIPS = ("none", "space", "newlines", "lead_newlines")
@@ -631,3 +631,23 @@ def unit_text(fmt: ChatFormat, messages: Sequence[Message]) -> str:
         raise ValueError(f"chat {fmt.name}: the rendered conversation does not open with {start!r}")
     text = text[len(start):]
     return text.removesuffix("\n") if fmt.assistant_end.endswith("\n") else text
+
+
+def parse_unit(fmt: ChatFormat, text: str) -> tuple[Message, Message]:
+    """(user, assistant with its reasoning) of ONE exchange stored as ``fmt``'s :func:`unit_text` (the thinking-off
+    opener, the user turn, the assistant turn with a reasoning block): read with the format's own fields, and refused
+    unless lossless (``unit_text(fmt, parsed) == text``)."""
+    import re
+
+    start = "".join(fmt.start)
+    end = fmt.assistant_end.removesuffix("\n") if fmt.assistant_end.endswith("\n") else fmt.assistant_end
+    pattern = (re.escape(fmt.opener(False)[len(start):] + fmt.user_open) + "(.*?)"
+               + re.escape(fmt.user_close + fmt.assistant_head + fmt.turn_think[0]) + "(.*?)"
+               + re.escape(fmt.turn_think[1]) + "(.*)" + re.escape(end))
+    m = re.fullmatch(pattern, text, re.S)
+    if m is None:
+        raise ValueError(f"chat unit is not one {fmt.name} exchange with a reasoning block: {text[:80]!r}")
+    msgs = (Message("user", m[1]), Message("assistant", m[3], reasoning=m[2]))
+    if unit_text(fmt, msgs) != text:
+        raise ValueError(f"chat unit does not round-trip through the {fmt.name} render: {text[:80]!r}")
+    return msgs

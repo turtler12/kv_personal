@@ -71,8 +71,6 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/evals/benches/longctx.py::RULER_MAX_NEW": (
         "definition", "RULER's tokens_to_generate per task family, stored as max_new_tokens of a generated pin "
                       "(the simonjegou schema; the eval's budget is its own budget_first)"),
-    "kvt/evals/benches/longctx.py::joiner '\\n\\n'": (
-        "definition", "MRCR transcript turn separator (the bench's documented prompt layout)"),
     "kvt/evals/benches/generation.py::QMSUM_QUERIES_TEST": (
         "check", "row count of the pinned QMSum test split (load refuses a different file)"),
     # ---- data

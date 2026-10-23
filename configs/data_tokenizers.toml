@@ -24,6 +24,13 @@ taskdata = "qwen3-1.7b"
 "glm4.7-flash" = "4bcd6aa8e95b9f15"
 "glm5.3" = "4bcd6aa8e95b9f15"
 
+# The chat format each units pin stores its chat units in (lily-merge 2026-10-23, decision 6): the old builder
+# rendered every AM exchange (prompt, <think> reasoning, answer) in the Qwen3 template. kvt.data.chatunits reads them
+# back into messages with that format's fields (losslessly), so each build renders them in its own receiver format.
+[chat_units]
+"generic-mix-units-v1" = "qwen3"
+"generic-selfstudy-chat-units-v1" = "qwen3"
+
 # Evals whose item set was generated in one tokenizer: bench -> {data pin -> model}.
 [benches.ruler_gen]
 "eval-ruler-mistral" = "mistral-128b"   # RULER generated with the Mistral-Medium-3.5-128B tokenizer (ruler_mistral)

@@ -20,7 +20,7 @@ import pytest
 
 from kvt import paths
 from kvt.data import pool as P
-from kvt.data.chatunits import parse_qwen_unit
+from kvt.data.chatunits import parse_stored, stored_format
 from kvt.data.sources import read_pin
 from kvt.models import chat
 from kvt.models.chat import Message as M
@@ -147,14 +147,20 @@ def test_builds_table_names_a_units_pin(tmp_path: Path) -> None:
 
 
 def test_qwen3_5_and_qwen3_8_render_one_exchange_alike() -> None:
-    msgs = parse_qwen_unit(qwen_unit(5))
+    msgs = parse_stored("generic-mix-units-v1", qwen_unit(5))
     assert chat.unit_text(chat.chat_format("qwen3_5", {}), msgs) \
         == chat.unit_text(chat.chat_format("qwen3_8", {"reasoning_effort": "xhigh"}), msgs)
     assert msgs == (M("user", "Question 5: what is 5 + 5?"), M("assistant", "The answer is 10.", reasoning="Add 5 and 5."))
-    with pytest.raises(ValueError, match="one Qwen3-rendered exchange"):
-        parse_qwen_unit(qwen_unit(5) + "\n")
+    assert stored_format("generic-mix-units-v1").name == stored_format("generic-selfstudy-chat-units-v1").name == "qwen3"
+    with pytest.raises(KeyError, match="chat_units"):
+        stored_format("no-such-units")
+    for name, opts in (("mistral3", {}), ("glm5", {"effort": "high"}), ("qwen3_5", {})):   # any format parses its own
+        f = chat.chat_format(name, opts)
+        assert chat.parse_unit(f, chat.unit_text(f, msgs)) == msgs
+    with pytest.raises(ValueError, match="one qwen3 exchange"):
+        parse_stored("generic-mix-units-v1", qwen_unit(5) + "\n")
     with pytest.raises(ValueError, match="round-trip"):     # Qwen3 strips the reasoning's newlines: not lossless
-        parse_qwen_unit(qwen_unit(5).replace("<think>\nAdd", "<think>\n\nAdd"))
+        parse_stored("generic-mix-units-v1", qwen_unit(5).replace("<think>\nAdd", "<think>\n\nAdd"))
 
 
 # ------------------------------------------------------------------------------------------------- real data
@@ -172,7 +178,7 @@ def test_real_units_round_trip_and_v2_qwen3_build_is_v1(hot: Path) -> None:
     _sha, units = P.read_units("generic-mix-units-v1")
     assert len(units["chat"]) == 583
     for u in units["chat"]:
-        parse_qwen_unit(u.text)                     # lossless (asserted inside)
+        parse_stored("generic-mix-units-v1", u.text)                     # lossless (asserted inside)
     spec = load_model("qwen3-1.7b")
     try:
         tok = load_tokenizer(spec, cache_dir=constants.HF_HUB_CACHE, local_files_only=True)

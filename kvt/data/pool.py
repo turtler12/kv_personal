@@ -113,8 +113,9 @@ class PoolRule:
                 **({} if self.chat_render is None else {"chat_render": CHAT_RENDER_RULE})}
 
 
-CHAT_RENDER_RULE = ("chat units (one AM-Qwen3 exchange each, stored in Qwen3 markup) parsed back into messages "
-                    "(kvt.data.chatunits.parse_qwen_unit, lossless) and rendered in the BUILD model's own chat format "
+CHAT_RENDER_RULE = ("chat units (one exchange each, stored in the chat format configs/data_tokenizers.toml "
+                    "[chat_units] names for the units pin) parsed back into messages (kvt.data.chatunits.parse_stored, "
+                    "lossless) and rendered in the BUILD model's own chat format "
                     "(kvt.models.chat.unit_text: the thinking-off opener + the user turn + the assistant turn with its "
                     "reasoning block as the template shows it, no generation prompt, start tokens removed); a unit "
                     "whose message text encodes to special tokens of the build's tokenizer is dropped (counted)")
@@ -590,19 +591,19 @@ def pin_units(export_dir: Path, rule: PoolRule) -> Path:
                       "scratchpads/cleanup/pool/old_units_export.py")
 
 
-def render_chat_units(units: dict[str, list[Unit]], rule: PoolRule, fmt: ChatFormat, tok: Any
+def render_chat_units(units: dict[str, list[Unit]], units_pin: str, rule: PoolRule, fmt: ChatFormat, tok: Any
                       ) -> dict[str, Any]:
     """``chat_render = "receiver"``: every unit of the chat family's sources re-rendered in ``fmt`` (in place; module
     doc of :mod:`kvt.data.chatunits`); a unit whose message text holds special tokens of ``tok`` is dropped. Returns the
     provenance record."""
-    from kvt.data.chatunits import parse_qwen_unit
+    from kvt.data.chatunits import parse_stored
     from kvt.models.chat import message_texts, plain_problems, unit_text
 
     n, dropped = 0, []
     for key in rule.sources.get("chat", ()):
         kept = []
         for u in units.get(key, []):
-            msgs = parse_qwen_unit(u.text)
+            msgs = parse_stored(units_pin, u.text)
             if plain_problems(tok, message_texts(msgs)):
                 dropped.append(u.uid)
                 continue
@@ -628,7 +629,7 @@ def build(pin: str, tok: Any, tokenizer: Mapping[str, str], rule: PoolRule, *, c
     if rule.chat_render is not None:
         if fmt is None:
             raise ValueError(f"pool build {pin!r}: the rule renders chat units in the receiver's format; pass fmt")
-        render = render_chat_units(units, rule, fmt, tok)
+        render = render_chat_units(units, units_pin, rule, fmt, tok)
     retr_prov: dict[str, Any] = {}
     if rule.retrieval is not None:
         units[RETR_FAMILY], retr_prov = haystack_units(rule)

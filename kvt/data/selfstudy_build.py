@@ -1920,7 +1920,7 @@ def _chat_convs(fit: BudgetFit, exclude: set[str], salt: str) -> tuple[list[dict
     assistant answer stripped as in the transcript, the answer's reasoning kept: kvt.data.chatunits), in sha256(salt
     \\0 chat \\0 uid) order."""
     from kvt.data import tasks_gen as TG
-    from kvt.data.chatunits import parse_qwen_unit
+    from kvt.data.chatunits import parse_stored
 
     man, sha, rows = read_pin(CHAT_UNITS_PIN)
     us, unclean = [], []
@@ -1931,7 +1931,7 @@ def _chat_convs(fit: BudgetFit, exclude: set[str], salt: str) -> tuple[list[dict
         if plain is None:
             unclean.append(r["uid"])
             continue
-        u, a = parse_qwen_unit(r["text"])
+        u, a = parse_stored(CHAT_UNITS_PIN, r["text"])
         msgs = [{"role": "user", "content": u.content.strip()},
                 {"role": "assistant", "content": a.content.strip(), "reasoning": a.reasoning}]
         if TG.chat_messages(plain) != [{"role": m["role"], "content": m["content"]} for m in msgs]:
