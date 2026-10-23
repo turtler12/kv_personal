@@ -21,6 +21,9 @@ FLOPs and a 2-D mask (and the mask is what keeps attention off flash), so nothin
 Supervised rows = ``Example.mask`` (the only loss mask; built by ``kvt/data/examples.py``): every output is packed at
 exactly those rows; a teacher memo entry holds every continuation row, so one entry serves any mask. Index tensors are
 built on the host and sent with non-blocking copies from page-locked memory, so a forward never waits on the host.
+Copy-weighted KL (``KLTerm.copy_weight`` > 0, ``PairObjective(copy_weight=..., copy_ngram=...)``): the copy-row flags
+of each example's supervised rows (``loss_terms.copy_rows``, from token ids only) are built once per example on the
+host and ride along as ``StudentOut.copy``; no extra forward, the teacher memo untouched.
 
 Long context: the map runs ``Stage2Speed.map_chunk`` prefix tokens at a time (``bridge.map_chunked``; row-wise, so
 exact), so its fp32 intermediates never exist for the whole prefix; memory is linear in the prefix (about the source
@@ -61,7 +64,7 @@ from kvt.maps.artifact import SlotMap
 from kvt.models.base import ModelAdapter, PerLayerTrace, Slots, sdpa_no_cudnn
 from kvt.models.placement import free_bytes, on_device
 from kvt.train.base import StudentOut, TeacherMemo, TeacherOut
-from kvt.train.loss_terms import LOSS_TERMS, compute_loss, selection_kl_per_example, traced
+from kvt.train.loss_terms import LOSS_TERMS, compute_loss, copy_rows, selection_kl_per_example, traced
 from kvt.train.teacher import TeacherCache
 
 
@@ -155,11 +158,15 @@ class PairObjective:
 
     ``teacher`` = the memo of teacher hidden states (``teacher_topk`` = the KL term's top-K setting, None = exact);
     train teachers are memoised with ``memo_train``, held-out teachers always. Held-out source slots are kept on
-    ``device`` up to ``speed.src_cache_bytes`` (the source is frozen: exact)."""
+    ``device`` up to ``speed.src_cache_bytes`` (the source is frozen: exact). ``copy_weight`` / ``copy_ngram`` = the KL
+    term's copy weighting (``loss_terms.kl_copy``; 0 = off: no copy flags, the old held-out KL)."""
 
     def __init__(self, src: ModelAdapter, tgt: ModelAdapter, teacher: TeacherMemo, *, teacher_topk: int | None,
-                 speed: Stage2Speed, device: torch.device | str, memo_train: bool) -> None:
+                 speed: Stage2Speed, device: torch.device | str, memo_train: bool, copy_weight: float = 0.0,
+                 copy_ngram: int = 2) -> None:
         self.src, self.tgt, self.teacher, self.topk = src, tgt, teacher, teacher_topk
+        self.copy_weight, self.copy_ngram = float(copy_weight), int(copy_ngram)
+        self._copy: dict[int, tuple[Example, list[bool]]] = {}
         self.speed, self.device, self.memo_train = speed, torch.device(device), memo_train
         self._keys: dict[int, tuple[Example, str]] = {}
         self._rows: dict[int, tuple[Example, Tensor | None]] = {}
@@ -180,6 +187,14 @@ class PairObjective:
         hit = self._rows.get(id(ex))
         if hit is None:
             self._rows[id(ex)] = hit = (ex, None if all(ex.mask) else on_device(mask_rows(ex), self.device))
+        return hit[1]
+
+    def copy_flags(self, ex: Example) -> list[bool]:
+        """The copy flags of ``ex``'s supervised rows (``loss_terms.copy_rows`` at ``copy_ngram``), built once."""
+        hit = self._copy.get(id(ex))
+        if hit is None:
+            flags = copy_rows(ex.prefix, ex.cont, self.copy_ngram)
+            self._copy[id(ex)] = hit = (ex, [f for f, m in zip(flags, ex.mask, strict=True) if m])
         return hit[1]
 
     # -------------------------------------------------------------------------------------------- teacher
@@ -362,6 +377,10 @@ class PairObjective:
         example = torch.cat([torch.full((n if r is None else int(r.shape[0]),), i, dtype=torch.long)
                              for i, (n, r) in enumerate(zip(c, rows, strict=True))])
         example = example.pin_memory() if self.device.type == "cuda" else example
+        copy = None
+        if self.copy_weight > 0:
+            copy = torch.tensor([f for e in exs for f in self.copy_flags(e)], dtype=torch.bool)
+            copy = copy.pin_memory() if self.device.type == "cuda" else copy
         tr = None
         if len(exs) == 1:
             if cfg is not None:
@@ -382,7 +401,7 @@ class PairObjective:
                                   logits_to_keep=keep)
             logits = out.logits[0]
         del out
-        return StudentOut(logits=logits.to(self.device), example=example, trace=None), tr
+        return StudentOut(logits=logits.to(self.device), example=example, trace=None, copy=copy), tr
 
     def _pack_traces(self, ex: Example, s_tr: PerLayerTrace, t_tr: PerLayerTrace) -> tuple[PerLayerTrace,
                                                                                            PerLayerTrace]:
@@ -438,8 +457,8 @@ class PairObjective:
                 exs = [examples[i] for i in pack]
                 teacher = self._teacher_pack(exs, [self.teacher_hidden(e, heldout=True) for e in exs])
                 student, _ = self.student(exs, mapper, map_dtype=map_dtype, heldout=True)
-                for i, v in zip(pack, selection_kl_per_example(student, teacher).to(self.device).unbind(0),
-                                strict=True):
+                kls = selection_kl_per_example(student, teacher, self.copy_weight)
+                for i, v in zip(pack, kls.to(self.device).unbind(0), strict=True):
                     vals[i] = v
         return torch.stack(vals).tolist() if vals else []  # type: ignore[arg-type]
 

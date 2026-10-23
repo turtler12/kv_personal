@@ -49,7 +49,7 @@ from kvt.models.base import Capability
 from kvt.store import atomic
 from kvt.train.batching import PairObjective, resolve_speed
 from kvt.train.loop import ckpt_every_s, stage2_rules, train_loop
-from kvt.train.loss_terms import reduce_weights, teacher_topk
+from kvt.train.loss_terms import kl_copy, reduce_weights, teacher_topk
 from kvt.train.parallel import agree, agree_flag, full_numel
 
 CKPT_NAME = "stage2"
@@ -115,10 +115,14 @@ def step0_key(cfg: KLDistillConfig, base: SlotMap, held: Sequence[Example], ctx:
     """What the step-0 held-out KL is a function of (module doc)."""
     examples = [[e.id, list(e.prefix), list(e.cont), list(e.mask), list(e.source_ids)] for e in held]
     digest = ctx.ckpt.fields.get("base") or base.digest()     # kvt.fit pins the stage-2 checkpoint to the base digest
-    return h16({"format": "kvt-step0-kl-v2", "base": digest, "heldout": h16(examples),
-                "path": cfg.heldout.path, "adapter": plain(cfg.adapter), "teacher_topk": teacher_topk(cfg.loss),
-                "source": plain(ctx.src.spec.identity()), "receiver": plain(ctx.tgt.spec.identity()),
-                "globals": plain(rules)})
+    payload = {"format": "kvt-step0-kl-v2", "base": digest, "heldout": h16(examples),
+               "path": cfg.heldout.path, "adapter": plain(cfg.adapter), "teacher_topk": teacher_topk(cfg.loss),
+               "source": plain(ctx.src.spec.identity()), "receiver": plain(ctx.tgt.spec.identity()),
+               "globals": plain(rules)}
+    weight, ngram = kl_copy(cfg.loss)
+    if weight > 0:                  # the copy-weighted selection KL (KLTerm.copy_weight); absent = every old key
+        payload["copy"] = [weight, ngram]
+    return h16(payload)
 
 
 def cached_kl0(path: Path, compute: Callable[[], float], log: Callable[[str], None]) -> Callable[[], float]:
@@ -160,11 +164,19 @@ class KLDistill:
         torch.manual_seed(ctx.method.seed)
         tmap = TrainableMap(base, cfg.adapter, slots, device=device, tp=getattr(tgt, "tp", None))
         speed = resolve_speed(ctx.speed, src=src, tgt=tgt, train=train_ex, heldout=held_ex, device=device)
+        copy_weight, copy_ngram = kl_copy(cfg.loss)    # copy-weighted KL: training AND held-out selection (one knob)
         obj = PairObjective(src, tgt, ctx.teacher, teacher_topk=teacher_topk(cfg.loss), speed=speed, device=device,
-                            memo_train=True)     # hidden-state entries are small: every teacher is kept (and on disk)
+                            memo_train=True,     # hidden-state entries are small: every teacher is kept (and on disk)
+                            copy_weight=copy_weight, copy_ngram=copy_ngram)
         n_params = full_numel(tmap)                     # the whole map's (tensor parallel: not this rank's share)
         ctx.log(f"kl_distill: adapter {cfg.adapter.kind} on {slots}, {n_params:,} trainable params; "
                 f"{len(train_ex)} train / {len(held_ex)} held-out examples; speed {speed.record()}")
+        copy_frac = None
+        if copy_weight > 0:
+            flags = [f for e in (*train_ex, *held_ex) for f in obj.copy_flags(e)]
+            copy_frac = sum(flags) / max(1, len(flags))
+            ctx.log(f"kl_distill: copy-weighted KL x{1 + copy_weight:g} on copy rows ({copy_ngram}-gram in the mapped "
+                    f"prefix): {copy_frac:.4f} of {len(flags):,} supervised rows")
 
         def heldout_kl() -> float:
             if cfg.heldout.path == "eval_dtype":
@@ -202,6 +214,8 @@ class KLDistill:
             "n_train": len(train_ex), "n_heldout": len(held_ex), "trainable_slots": slots,
             "trainable_params": n_params, "speed": speed.record(),
         }
+        if copy_frac is not None:
+            record["copy_row_frac"] = copy_frac
         ctx.log(f"kl_distill: best held-out KL {result.best_kl:.5f} @ step {result.best_step} "
                 f"(stopped at {result.stopped_at}, {result.stop_reason})")
         return tmap.fold(gather=tmap.tp is not None), record

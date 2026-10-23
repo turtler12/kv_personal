@@ -26,6 +26,7 @@ class StudentOut:
     logits: Tensor
     example: Tensor
     trace: PerLayerTrace | None
+    copy: Tensor | None = None     # [N] bool on the host: copy rows (loss_terms.copy_rows); None = not computed
 
 
 @dataclass

@@ -22,6 +22,11 @@ Terms (a new kind = one ``@register_term`` function + its schema arm; an absent 
 
 Checkpoint selection always uses the forward KL (exact, or top-K for a top-K teacher, as the old held-out check),
 whatever the divergence: :func:`selection_kl_per_example` (``GlobalsConfig.stage2.heldout_metric = "forward_kl"``).
+
+Copy-weighted KL (``KLTerm.copy_weight`` > 0): ``student.copy`` [N] marks the copy rows (:func:`copy_rows`, built on
+the host from token ids by ``PairObjective``, no forward); the ``kl`` term and the selection KL become the weighted
+mean over the example's rows with weight ``1 + copy_weight`` on copy rows (:func:`weighted_mean`). ``copy_weight = 0``
+takes the old :func:`segment_mean` path (bitwise).
 """
 
 from __future__ import annotations
@@ -75,6 +80,39 @@ def segment_mean(values: Tensor, example: Tensor, n: int) -> Tensor:
     return segment_sum(values, example, n) / segment_sum(torch.ones_like(values), example, n)
 
 
+def weighted_mean(values: Tensor, example: Tensor, n: int, copy: Tensor, copy_weight: float) -> Tensor:
+    """[n] per-example weighted mean of ``values`` [N], weight ``1 + copy_weight`` on rows where ``copy`` [N] is true
+    and 1 elsewhere."""
+    w = 1.0 + copy_weight * copy.to(values.device, torch.float32, non_blocking=True)
+    return segment_sum(values * w, example, n) / segment_sum(w, example, n)
+
+
+def row_mean(values: Tensor, student: StudentOut, copy_weight: float) -> Tensor:
+    """[n] per-example row mean: :func:`segment_mean` (``copy_weight = 0``: the old path) or the copy-weighted
+    :func:`weighted_mean`."""
+    n = n_examples_of(student)
+    if copy_weight == 0:
+        return segment_mean(values, student.example, n)
+    if student.copy is None:
+        raise ValueError("copy_weight > 0 needs StudentOut.copy (PairObjective(copy_ngram=...))")
+    return weighted_mean(values, student.example, n, student.copy, copy_weight)
+
+
+def copy_rows(prefix: Sequence[int], cont: Sequence[int], ngram: int) -> list[bool]:
+    """One flag per continuation row: row j (the distribution after ``cont[j]``) predicts ``cont[j + 1]``; it is a
+    copy row when the ``ngram`` tokens ``seq[p + j + 2 - ngram .. p + j + 1]`` of ``seq = prefix + cont`` (the
+    predicted token and its ``ngram - 1`` predecessors, which may start inside the prefix; ``p = len(prefix)``) occur
+    contiguously somewhere in ``prefix``. The last row predicts past the continuation: never a copy row; a row whose
+    n-gram would start before the sequence is not one either."""
+    p, seq = len(prefix), (*prefix, *cont)
+    grams = {tuple(prefix[i:i + ngram]) for i in range(p - ngram + 1)}
+    out = []
+    for j in range(len(cont)):
+        end = p + j + 2                          # exclusive end: the predicted token is seq[p + j + 1]
+        out.append(end <= len(seq) and end - ngram >= 0 and tuple(seq[end - ngram:end]) in grams)
+    return out
+
+
 def n_examples_of(student: StudentOut) -> int:
     return int(student.example.max()) + 1
 
@@ -85,13 +123,14 @@ def _topk_rows(teacher: TeacherOut, student: StudentOut) -> Tensor:
     return topk_kl_rows(teacher.topk_indices, teacher.topk_values, student.logits)
 
 
-def selection_kl_per_example(student: StudentOut, teacher: TeacherOut) -> Tensor:
-    """[n] the held-out selection KL: exact forward KL, or the top-K forward KL for a top-K teacher."""
+def selection_kl_per_example(student: StudentOut, teacher: TeacherOut, copy_weight: float = 0.0) -> Tensor:
+    """[n] the held-out selection KL: exact forward KL, or the top-K forward KL for a top-K teacher; the row mean is
+    copy-weighted with the KL term's ``copy_weight`` (:func:`row_mean`; 0 = the old unweighted mean)."""
     if teacher.logits is None:
         rows = _topk_rows(teacher, student)
     else:
         rows = forward_kl_rows(teacher.logits.to(student.logits.device), student.logits)
-    return segment_mean(rows, student.example, n_examples_of(student))
+    return row_mean(rows, student, copy_weight)
 
 
 # ------------------------------------------------------------------------------------------------- the registry
@@ -118,6 +157,12 @@ def register_term(kind: str, *, trace: str | None = None,
     return deco
 
 
+def kl_copy(cfg: LossConfig) -> tuple[float, int]:
+    """(copy_weight, copy_ngram) of ``cfg``'s ``kl`` term ((0.0, 2) without one: off)."""
+    kl = cfg.terms.get("kl")
+    return (0.0, 2) if kl is None else (kl.copy_weight, kl.copy_ngram)  # type: ignore[union-attr]
+
+
 def teacher_topk(cfg: LossConfig) -> int | None:
     """The top-K teacher setting of ``cfg`` (the ``kl`` term's; None = exact)."""
     kl = cfg.terms.get("kl")
@@ -138,7 +183,7 @@ def kl_term(cfg: KLTerm, student: StudentOut, teacher: TeacherOut) -> Tensor:
     else:
         t = teacher.logits.to(student.logits.device)
         rows = (forward_kl_rows if cfg.divergence == "forward" else reverse_kl_rows)(t, student.logits)
-    return segment_mean(rows, student.example, n_examples_of(student))
+    return row_mean(rows, student, cfg.copy_weight)
 
 
 def _rel_mse(s: Tensor, t: Tensor, example: Tensor, n: int) -> Tensor:
