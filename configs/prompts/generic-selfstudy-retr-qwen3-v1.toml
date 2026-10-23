@@ -1,0 +1,106 @@
+# generic-selfstudy-retr-qwen3-v1: generic-selfstudy-v1's 1,380 rows verbatim (same ids, contexts, instructions) plus
+# a 6th family 'retrieval' of 276 rows: one FineWeb-long haystack per row with synthetic records inserted (key ->
+# high-entropy value lookups with look-alike keys, multi-hop reference chains, ordinal near-duplicate records,
+# aggregation / counting) and a question about them, in our own phrasings (no RULER template, see [provenance.rules]
+# retrieval_*). Each retrieval row's whole prompt (receiver qwen3-8b's chat head + context + question + assistant-open
+# tail) hits a target drawn log2-uniform in [1024, 32768 - 1024] tokens of qwen3-8b's tokenizer. Rows: row i = (code,
+# dialogue, web, puzzle, chat, retrieval)[i % 6], the first 120 rows (20 per family) held out. Built by python -m
+# kvt.data.selfstudy_build build --model qwen3-8b --context-len 32768 --answers-cap 1024 --add-family retrieval
+# --retr-rows 276 --retr-salt generic-retr-v1 --out-pin generic-selfstudy-retr-qwen3-v1 (kvt/data/selfstudy_build.py +
+# kvt/data/retrieval_gen.py).
+
+contexts = { pin = "generic-selfstudy-retr-qwen3-v1", file = "contexts.jsonl" }
+
+# Row r of family f gets template int(sha256("generic-v1\0template\0" + row_id), 16) % len(templates) of f; a template
+# whose fill value ({speaker} / {topic}) is missing or empty in the row falls back to the family's first template.
+assign = { rule = "sha256_mod", salt = "generic-v1", tag = "template", missing_fill = "first" }
+
+# User-turn text = context + "\n\n" + instruction; the context alone when the instruction is "" (chat family).
+# The chat format wraps it (Qwen3: "<|im_start|>user\n" + text + tail).
+assemble = { template = "{context}\n\n{instruction}", empty_instruction = "{context}" }
+
+# Per family: the thinking flag (mapped through the receiver's thinking rule: toggle = per row, always = on,
+# never = off; DECISIONS #23) and the instruction templates in assignment order.
+[families.code]
+thinking = false
+templates = [
+  { name = "implement", text = "Choose one function or class defined in the code above. Write its docstring in the style the file uses, then implement it from scratch so that it satisfies that docstring." },
+  { name = "complete", text = "The last file above is truncated. Complete the rest of that file." },
+  { name = "explain", text = "Explain what the code above does: its purpose, its main classes and functions, and how they fit together." },
+  { name = "tests", text = "Write unit tests (pytest) for the main functions or classes of the code above." },
+  { name = "refactor", text = "Refactor the code above for readability and add type hints to its functions. Return the refactored code." },
+]
+
+[families.dialogue]
+thinking = false
+templates = [
+  { name = "summarize", text = "Summarize the meeting above." },
+  { name = "speaker", text = "What did {speaker} argue or propose in the meeting above, and what was decided?" },
+  { name = "actions", text = "List the action items, decisions and votes from the meeting above." },
+  { name = "topic", text = "Answer the following question about the meeting above: what was discussed regarding {topic}?" },
+]
+
+[families.web]
+thinking = false
+templates = [
+  { name = "summarize", text = "Summarize the text above." },
+  { name = "argument", text = "Explain the main argument of the text above and the evidence it gives for it." },
+  { name = "question", text = "Answer this question about the text above: what is its central topic, and what are the most important facts it states about it?" },
+  { name = "continue", text = "The text above is cut off. Continue it for a few paragraphs in the same style." },
+]
+
+[families.puzzle]
+thinking = true
+templates = [
+  { name = "solve", text = "Solve the problem step by step." },
+]
+
+[families.chat]
+thinking = true
+templates = [
+  { name = "as-is", text = "" },
+]
+
+# The retrieval family: each row's instruction is its own generated question (the fill 'question'; the phrasing
+# templates per subtype are in [provenance.rules] retrieval_phrasings). Thinking off, like code / dialogue / web.
+[families.retrieval]
+thinking = false
+templates = [
+  { name = "question", text = "{question}" },
+]
+
+# How the contexts were BUILT (recorded provenance; the pin manifest's provenance block must match).
+[provenance]
+context_cap = 31744
+max_prompt = 31744
+context_len = 32768
+answers_cap = 1024
+count_tokenizer = { cut = "Qwen/Qwen3-8B@b968826d9c46dd6066d109eabc6255188de91218", fingerprint = "2eb4363eec701dc7", base_rows = "generic-selfstudy-v1's (cut Qwen/Qwen3-8B, pack Qwen/Qwen3-1.7B)" }
+derived_from = { builder = "kvt/data/selfstudy_build.py + kvt/data/retrieval_gen.py (python -m kvt.data.selfstudy_build build --add-family retrieval)", base_pin = "generic-selfstudy-v1", base_sha256 = "edd6509046fc345f24f2ac9af300b8bb5b1c142226ff65022b330d4daa493de4", long_units_pin = "generic-selfstudy-long-units-v1", long_units_sha256 = "763a7bbdfdf79a4bae3c0bfaab1c585cd2a238b0dff64d9d95b7fe4a7350fde4", model = "qwen3-8b" }
+
+[provenance.rules]
+base_rows = "code / dialogue / web / puzzle / chat rows = generic-selfstudy-v1's 1,380 rows verbatim (pin generic-selfstudy-v1 contexts.jsonl sha256 edd6509046fc345f24f2ac9af300b8bb5b1c142226ff65022b330d4daa493de4; same ids, contexts, fill, templates), v1 row j at position 6 * (j // 5) + j % 5; their own build rules (context_cap 7,500, max_prompt 8,192) are v1's"
+chat = "the AM-Qwen3 prompt prefix as drawn (seed 1, 6,000 rows; earlier assistant turns = final answers), stored verbatim (not right-stripped); a prefix over 7,500 tokens was skipped whole"
+code = "whole files of one repo ('# file: repo/path' header) joined by blank lines while the 1.7B sum <= 7,500 (the first file always), then head_tokens; one row per repo"
+complete_cut = "template 'complete': keep the first 50-80% of ALL context lines (fraction 0.5 + 0.3 * (int(sha256('generic-v1\\0cut\\0' + row_id)[:8], 16) % 1000) / 1000)"
+contexts_strip = "code / dialogue / web / puzzle contexts are stored right-stripped; chat contexts verbatim"
+cut_rule = "head_tokens: decode the first 7,500 tokens, cut at the last newline (else the last '. ') when it lies in the second half, right-strip, shrink by 5% until <= 7,500 tokens"
+decontam = "ZebraLogic: any shared 13-gram drops the unit; DevEval / QMSum / long QA: the refined 13-gram rule (bench common 3, pool common 10, drop frac 0.03, drop count 100, copy frac 0.3)"
+dialogue = "meeting segments joined by blank lines while the 8B sum <= 7,500, at most 8 chunk rounds (first chunks of every meeting, then second chunks, ...), then head_tokens"
+fill = "speaker = the most common 'Speaker N:' label of the chunk; topic = the first segment reference of >= 4 words, its first 14 words, first letter lower-cased (unless the first two letters are upper case)"
+min_context = "code 512, dialogue 1024, web 1024, puzzle 1, chat 1 tokens (shorter units skipped)"
+puzzle = "the problem text only (OpenThoughts math / biology / physics / chemistry / puzzle, Knights-and-Knaves people3-8, FLD.v2), sources in rotation; no context cap"
+retrieval_banned = "no record or question contains 'magic number', 'special magic', 'grass is green', 'sky is blue', 'paul graham', 'one of the special', 'needle', 'haystack', 'memorize' (no RULER template / essay / noise text)"
+retrieval_counts = "{\"achieved_over_target_p10_p50_min\": [0.926, 0.988, 0.585], \"aggregate\": {\"modes\": {\"count\": 24, \"list\": 24, \"most\": 21}, \"prompt_p10_p50_p90_max\": [1721, 7137, 24815, 31277], \"records_p50_max\": [10, 16], \"rows\": 69, \"target_p10_p50_p90_max\": [1755, 7370, 24913, 31358], \"targets_raised\": 0}, \"haystack_sides\": {\"selfstudy\": 25, \"stream\": 251}, \"kv\": {\"prompt_p10_p50_p90_max\": [1188, 3165, 20037, 28842], \"records_p50_max\": [8, 13], \"rows\": 69, \"target_p10_p50_p90_max\": [1317, 3206, 20075, 29048], \"targets_raised\": 0, \"two_key_questions\": 11, \"value_formats\": {\"code\": 12, \"hex\": 18, \"number\": 20, \"uuid\": 19}}, \"multihop\": {\"hops\": {\"2\": 14, \"3\": 22, \"4\": 20, \"5\": 13}, \"prompt_p10_p50_p90_max\": [1293, 5202, 27550, 30900], \"records_p50_max\": [12, 18], \"rows\": 69, \"target_p10_p50_p90_max\": [1426, 5288, 27590, 30941], \"targets_raised\": 0}, \"ordinal\": {\"fields\": {\"code\": 13, \"day\": 10, \"item\": 14, \"person\": 18, \"qty\": 14}, \"prompt_p10_p50_p90_max\": [1500, 6619, 25432, 31251], \"records_p50_max\": [7, 10], \"rows\": 69, \"target_p10_p50_p90_max\": [1633, 6651, 25476, 31557], \"targets_raised\": 0}, \"prompt_tokens_by_octave\": {\"1024-2048\": 57, \"16384-32768\": 61, \"2048-4096\": 53, \"4096-8192\": 50, \"512-1024\": 5, \"8192-16384\": 50}}"
+retrieval_haystack = "one FineWeb-long document per row from pin generic-selfstudy-long-units-v1 (sha256 763a7bbdfdf7...; self-study + stream sides, never the pool side, decontaminated as v1), minus every doc used by a web row of generic-selfstudy-v1, generic-selfstudy-L32k-qwen3-v1; candidates in sha256(salt \\0 'haystack' \\0 uid) order, rows take docs in decreasing target order, each the first unused doc whose natural length >= its haystack need + 64; the doc head is cut by the head_tokens rule"
+retrieval_insertion = "records at the haystack boundary (text start, paragraph start, sentence start, end) nearest a uniform fraction of the way through it (sorted for ordinal / aggregate so text order = record order); at a paragraph start / the end a record is its own line, else its own sentence; every record appears exactly once (checked)"
+retrieval_length = "row k's target whole prompt = round(2 ** (10 + (log2(31744) - 10) * u)) tokens, u = the first draw of Random(int(sha256(salt \\0 'row' \\0 k))); the whole prompt (receiver head + context + '\\n\\n' + question + assistant-open tail) is cut to <= the target (<= context_len - answers_cap = 31,744); a target below question + records + 200 haystack tokens is raised to that"
+retrieval_phrasings = "{\"aggregate\": {\"count\": [\"How many {kind}s mentioned in the text above have the {attr} {cat}? Answer with a number only.\", \"Count the {kind}s in the text above whose {attr} is {cat}. Reply with the count.\"], \"list\": [\"List the ids of all {kind}s whose {attr} is {cat}, in the order they appear in the text above. Answer with the ids only, separated by commas.\"], \"most\": [\"Which {attr} occurs most often among the {kind}s mentioned in the text above? Answer with that {attr} only.\"], \"record\": [\"{kind_cap} {id} was classified as {cat}.\", \"During the review, {kind} {id} turned out to be {cat}.\", \"The {kind} labelled {id} is {cat}.\", \"For {kind} {id}, the {attr} was recorded as {cat}.\"]}, \"kv\": {\"question1\": [\"What is the {attr} of {key}? Reply with the {attr} only.\", \"According to the text above, which {attr} belongs to {key}? Answer concisely.\", \"Find {key} in the text above and give its {attr}. Answer with the value alone.\"], \"question2\": [\"What are the {attr}s of {key} and {key2}? Give both values, in that order, and nothing else.\", \"Give the {attr} of {key}, then the {attr} of {key2}. Answer concisely.\"], \"record\": [\"The {attr} for {key} is {value}.\", \"For {key}, the {attr} on file reads {value}.\", \"{key} was issued the {attr} {value}.\", \"Records show that the {attr} of {key} is {value}.\", \"Please note that {key} uses the {attr} {value}.\", \"When {key} was registered, it received the {attr} {value}.\"]}, \"multihop\": {\"final\": [\"{a} holds the code {value}.\", \"The code kept under {a} is {value}.\", \"{a} was assigned the code {value}.\"], \"link\": [\"{a} is just another name for {b}.\", \"Anything filed under {a} was moved to {b}.\", \"{a} now points to {b}.\", \"Requests for {a} are handled by {b}.\", \"The team renamed {a} to {b}.\"], \"question\": [\"Start at {start} and follow each reference in the text above until you reach a code. What is that code? Answer with the code only.\", \"{start} leads, through one or more references in the text above, to a code. Which code? Answer concisely.\", \"Trace {start} through the text above to the final code it resolves to, and state that code only.\"]}, \"ordinal\": {\"question\": [\"Counting only the {event}s to {subject}, in the order they appear in the text above, what was the {field} of the {ordinal} one? Answer concisely.\", \"In order of appearance in the text above, which {field} is given for the {ordinal} {event} to {subject}? Reply with the {field} only.\"], \"record\": [\"A {event} to {subject} came on {day}: {qty} {unit} of {item}, signed for by {person} under reference {code}.\", \"On {day}, {person} logged a {event} to {subject} with {qty} {unit} of {item} (reference {code}).\", \"{subject} received a {event} on {day}; it carried {qty} {unit} of {item} and was checked by {person}, reference {code}.\"]}}"
+retrieval_salt = "generic-retr-v1"
+retrieval_sidecar = "retrieval_facts.json: per retrieval row id, k, subtype, target / prompt tokens, haystack uid + side, the inserted records (text, char offset), question, intended answer, generator detail (not used in training)"
+retrieval_subtypes = "row k's subtype = (kv, multihop, ordinal, aggregate)[k % 4] (69 each); kv = key -> high-entropy value (uuid / hex / code / long number) with look-alike keys, 1 or 2 asked; multihop = 2-5 hop reference chains + 2-3 distractor chains (one from a look-alike node); ordinal = 3-6 near-identical records of one subject among look-alike subjects, the n-th / last asked; aggregate = 6-16 labelled items, count / most frequent / list of a category (kvt/data/retrieval_gen.py)"
+row_id = "<family>:<unit id>#<chunk index>; retrieval rows: retrieval:<haystack uid>#0"
+rows = "1,656 rows = 276 per family, interleaved (row i = family (code, dialogue, web, puzzle, chat, retrieval)[i % 6]); the first 120 rows (20 per family) are the held-out rows, train = the next 1,536"
+side_split = "units / repos / meetings with sha256('generic-v1\\0side\\0' + group)[:8] % 10 == 1 (the self-study side; 0 = the generic-mix-v1 pool, 2-9 = the scaling stream)"
+unit_order = "units in sha256('generic-v1\\0order\\0' + uid) order; code by repo hash, then path"
+web = "the head of one FineWeb-long document (rows250k-2250k, sha256 a3eac51c..., first 3,000 candidates in hash order, the 232 stage-1 base docs excluded)"

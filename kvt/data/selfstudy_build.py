@@ -652,6 +652,10 @@ def config_toml(name: str, prov: Mapping[str, Any], *, model: str, context_len: 
              "v1's length rule).")
     head = (textwrap.fill(what, width=118, initial_indent="# ", subsequent_indent="# ", break_on_hyphens=False)
             + f'\n\ncontexts = {{ pin = "{name}", file = "contexts.jsonl" }}\n\n')
+    return head + body + "\n" + _prov_lines(prov)
+
+
+def _prov_lines(prov: Mapping[str, Any]) -> str:
     p = dict(prov)
     lines = ["# How the contexts were BUILT (recorded provenance; the pin manifest's provenance block must match).",
              "[provenance]"]
@@ -659,7 +663,7 @@ def config_toml(name: str, prov: Mapping[str, Any], *, model: str, context_len: 
         lines.append(f"{k} = {_toml_value(p[k])}")
     lines += ["", "[provenance.rules]"]
     lines += [f"{k} = {_toml_value(v)}" for k, v in p["rules"].items()]
-    return head + body + "\n" + "\n".join(lines) + "\n"
+    return "\n".join(lines) + "\n"
 
 
 # ------------------------------------------------------------------------------------------------- pins
@@ -811,6 +815,278 @@ def check_v1(cache_dir: Path | None = None, log: Callable[[str], None] = print) 
             "rows_differing": len(diff), "first_differing": diff[:5]}
 
 
+# ------------------------------------------------------------------------------------------------- added family
+RETR_FAMILY = "retrieval"
+RETR_SALT = "generic-retr-v1"
+RETR_MIN_HAY = 200            # haystack tokens at least (a target too small for the records is raised to fit them)
+RETR_LOG2_LO = 10.0           # targets: 2 ** U(10, log2(L - A)) whole-prompt tokens
+RETR_EXCLUDE_PINS = (TEMPLATE_SET, "generic-selfstudy-L32k-qwen3-v1")   # their web rows' docs are never haystacks
+FAMILIES6 = (*FAMILIES, RETR_FAMILY)
+
+
+def _hs(salt: str, *parts: str) -> str:
+    return hashlib.sha256("\0".join((salt, *parts)).encode()).hexdigest()
+
+
+def retrieval_rows(web_units: Sequence[Mapping[str, Any]], exclude: set[str], n: int, fit: BudgetFit, salt: str,
+                   log: Callable[[str], None] = print) -> tuple[list[Built], list[dict[str, Any]]]:
+    """``n`` rows of the retrieval family (module doc of :mod:`kvt.data.retrieval_gen`) and their sidecar records.
+
+    Row k: ``rng = Random(sha256(salt \0 row \0 k))``; target whole-prompt length ``round(2 ** U(10, log2(L - A)))``
+    (first draw); subtype ``SUBTYPES[k % 4]``; facts + positions from the same rng. Haystacks: the FineWeb-long docs of
+    ``web_units`` not in ``exclude``, in ``sha256(salt \0 haystack \0 uid)`` order; rows take docs in decreasing
+    target order (ties: k), each the first unused doc whose natural length covers its haystack need. The doc head is
+    cut by the head_tokens rule so the whole prompt (records inserted, question) is <= the target, then the records
+    are inserted at paragraph / sentence boundaries. Rows are returned in k order."""
+    import math
+    import random
+
+    from kvt.data import retrieval_gen as RG
+
+    lo, hi = RETR_LOG2_LO, math.log2(fit.budget)
+    plans = []
+    for k in range(n):
+        rng = random.Random(int(_hs(salt, "row", str(k)), 16))
+        target = min(fit.budget, int(round(2 ** (lo + (hi - lo) * rng.random()))))
+        facts = RG.make_facts(RG.SUBTYPES[k % len(RG.SUBTYPES)], rng)
+        fr = RG.fractions(rng, len(facts.records), facts.ordered)
+        over = fit.prompt_tokens(RETR_FAMILY, "", facts.question)
+        rec_tok = fit.count("\n".join(facts.records)) + 2 * len(facts.records)
+        need = target - over - rec_tok
+        raised = need < RETR_MIN_HAY
+        if raised:
+            need, target = RETR_MIN_HAY, over + rec_tok + RETR_MIN_HAY
+        plans.append({"k": k, "target": target, "raised": raised, "facts": facts, "fracs": fr, "need": need})
+    cands = sorted((u for u in web_units if u["uid"] not in exclude), key=lambda u: _hs(salt, "haystack", u["uid"]))
+    known: dict[str, tuple[int, bool]] = {}
+    used: set[str] = set()
+    doc_of: dict[int, Mapping[str, Any]] = {}
+    for pl in sorted(plans, key=lambda p: (-p["target"], p["k"])):
+        want = pl["need"] + 64
+        for u in cands:
+            if u["uid"] in used:
+                continue
+            got = known.get(u["uid"])
+            if got is None or (not got[1] and got[0] < want):
+                got = known[u["uid"]] = natural_tokens(fit, u["text"], want)
+            if got[0] >= want:
+                used.add(u["uid"])
+                doc_of[pl["k"]] = u
+                break
+        else:
+            raise RuntimeError(f"retrieval row {pl['k']}: no unused haystack reaches {want} tokens")
+    rows, side = [], []
+    for pl in plans:
+        u, f = doc_of[pl["k"]], pl["facts"]
+
+        def ins(c: str, f: Any = f, pl: dict = pl) -> str:
+            return RG.insert_records(c.rstrip(), f.records, pl["fracs"])[0]
+
+        def fits(c: str, f: Any = f, pl: dict = pl) -> bool:
+            return fit.prompt_tokens(RETR_FAMILY, ins(c), f.question) <= pl["target"]
+
+        cut = head_cut(fit.tok, u["text"], pl["need"], fits)
+        context, offs = RG.insert_records(cut.rstrip(), f.records, pl["fracs"])
+        context = context.rstrip()
+        if any(context.count(r) != 1 for r in f.records):
+            raise AssertionError(f"retrieval row {pl['k']}: a record is missing or repeated in its context")
+        rid = f"{RETR_FAMILY}:{u['uid']}#0"
+        n_prompt = fit.prompt_tokens(RETR_FAMILY, context, f.question)
+        rows.append(Built(rid, RETR_FAMILY, "fineweb+synthetic", "question", context, {"question": f.question},
+                          n_prompt, fit.count(context),
+                          {"subtype": f.subtype, "target": pl["target"], "side": u["side"]}))
+        side.append({"id": rid, "k": pl["k"], "subtype": f.subtype, "target_tokens": pl["target"],
+                     "target_raised": pl["raised"], "prompt_tokens": n_prompt,
+                     "haystack": {"uid": u["uid"], "side": u["side"]},
+                     "records": [{"text": r, "offset": o} for r, o in zip(f.records, offs, strict=True)],
+                     "question": f.question, "answer": f.answer, "detail": f.detail})
+    log(f"[selfstudy] retrieval: {len(rows)} rows, {len(known)} haystack candidates measured")
+    return rows, side
+
+
+def _q(xs: Sequence[int]) -> list[int]:
+    s = sorted(xs)
+    return [s[min(len(s) - 1, int(len(s) * f))] for f in (0.1, 0.5, 0.9)] + [s[-1]]
+
+
+def retrieval_counts(side: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    from kvt.data import retrieval_gen as RG
+
+    out: dict[str, Any] = {}
+    for st in RG.SUBTYPES:
+        rs = [r for r in side if r["subtype"] == st]
+        out[st] = {"rows": len(rs), "target_p10_p50_p90_max": _q([r["target_tokens"] for r in rs]),
+                   "prompt_p10_p50_p90_max": _q([r["prompt_tokens"] for r in rs]),
+                   "targets_raised": sum(r["target_raised"] for r in rs),
+                   "records_p50_max": [_q([len(r["records"]) for r in rs])[1], max(len(r["records"]) for r in rs)]}
+    out["kv"]["two_key_questions"] = sum(r["subtype"] == "kv" and ", " in r["answer"] for r in side)
+    out["kv"]["value_formats"] = dict(Counter(r["detail"]["format"] for r in side if r["subtype"] == "kv"))
+    out["multihop"]["hops"] = dict(sorted(Counter(r["detail"]["hops"] for r in side if r["subtype"] == "multihop")
+                                          .items()))
+    out["ordinal"]["fields"] = dict(Counter(r["detail"]["field"] for r in side if r["subtype"] == "ordinal"))
+    out["aggregate"]["modes"] = dict(Counter(r["detail"]["mode"] for r in side if r["subtype"] == "aggregate"))
+    out["haystack_sides"] = dict(Counter(r["haystack"]["side"] for r in side))
+    lens = [r["prompt_tokens"] for r in side]
+    out["prompt_tokens_by_octave"] = {f"{2 ** e}-{2 ** (e + 1)}": sum(2 ** e <= x < 2 ** (e + 1) for x in lens)
+                                      for e in range(9, 15)}
+    ratio = sorted(r["prompt_tokens"] / r["target_tokens"] for r in side)
+    out["achieved_over_target_p10_p50_min"] = [round(ratio[len(ratio) // 10], 3), round(ratio[len(ratio) // 2], 3),
+                                               round(ratio[0], 3)]
+    return out
+
+
+def config_toml_added(name: str, prov: Mapping[str, Any], *, model: str, context_len: int, answers_cap: int,
+                      n_add: int, salt: str, root: Path | None = None) -> str:
+    """``configs/prompts/<name>.toml`` of a v1 + retrieval set: v1's families / templates / assign / assemble verbatim
+    plus the retrieval family (one template ``{question}``: each row's question is its fill), and the provenance."""
+    src = ((root or paths.configs_dir()) / "prompts" / f"{TEMPLATE_SET}.toml").read_text()
+    i, j = src.index("# Row r of family f gets template"), src.index("# How the contexts were BUILT")
+    body = src[i:j].rstrip() + "\n"
+    cmd = (f"python -m kvt.data.selfstudy_build build --model {model} --context-len {context_len} --answers-cap "
+           f"{answers_cap} --add-family retrieval --retr-rows {n_add} --retr-salt {salt} --out-pin {name}")
+    what = (f"{name}: generic-selfstudy-v1's 1,380 rows verbatim (same ids, contexts, instructions) plus a 6th family "
+            f"'retrieval' of {n_add} rows: one FineWeb-long haystack per row with synthetic records inserted (key -> "
+            "high-entropy value lookups with look-alike keys, multi-hop reference chains, ordinal near-duplicate "
+            "records, aggregation / counting) and a question about them, in our own phrasings (no RULER template, "
+            "see [provenance.rules] retrieval_*). Each retrieval row's whole prompt (receiver "
+            f"{model}'s chat head + context + question + assistant-open tail) hits a target drawn log2-uniform in "
+            f"[1024, {context_len} - {answers_cap}] tokens of {model}'s tokenizer. Rows: row i = (code, dialogue, "
+            "web, puzzle, chat, retrieval)[i % 6], the first 120 rows (20 per family) held out. Built by " + cmd
+            + " (kvt/data/selfstudy_build.py + kvt/data/retrieval_gen.py).")
+    head = (textwrap.fill(what, width=118, initial_indent="# ", subsequent_indent="# ", break_on_hyphens=False)
+            + f'\n\ncontexts = {{ pin = "{name}", file = "contexts.jsonl" }}\n\n')
+    fam = ("\n# The retrieval family: each row's instruction is its own generated question (the fill 'question'; the "
+           "phrasing\n# templates per subtype are in [provenance.rules] retrieval_phrasings). Thinking off, like "
+           "code / dialogue / web.\n[families.retrieval]\nthinking = false\ntemplates = [\n"
+           '  { name = "question", text = "{question}" },\n]\n')
+    return head + body + fam + "\n" + _prov_lines(prov)
+
+
+def build_added(model: str, context_len: int, answers_cap: int, pin: str, *, add_family: str, n_add: int,
+                salt: str = RETR_SALT, exclude_pins: Sequence[str] = RETR_EXCLUDE_PINS,
+                cache_dir: Path | None = None, config_out: Path | None = None,
+                log: Callable[[str], None] = print) -> dict[str, Any]:
+    """``pin`` = generic-selfstudy-v1's rows verbatim + ``n_add`` rows of ``add_family`` (only ``retrieval``),
+    interleaved as row i = FAMILIES6[i % 6] (v1 row j -> 6 * (j // 5) + j % 5; held-out = the first 120 = 20 per
+    family). Writes ``data/<pin>/{contexts.jsonl, retrieval_facts.json, MANIFEST.json}`` (+ the TOML)."""
+    from kvt.config.load import load_prompts
+    from kvt.data import retrieval_gen as RG
+    from kvt.data.prompts import assemble
+    from kvt.models.chat import for_spec, user_ids
+    from kvt.models.thinking import prompt_row_thinking
+
+    if add_family != RETR_FAMILY:
+        raise ValueError(f"--add-family: only {RETR_FAMILY!r} is implemented")
+    t0 = time.time()
+    cfg = load_prompts(TEMPLATE_SET)
+    spec, tok, fp = _tokenizer(model, cache_dir)
+    fmt = for_spec(spec)
+    thinking = {f: prompt_row_thinking(cfg.families[f].thinking, spec, None, None) for f in FAMILIES}
+    thinking[RETR_FAMILY] = prompt_row_thinking(False, spec, None, None)
+    fit = BudgetFit(tok, fmt, thinking, context_len, answers_cap)
+    _man, base_sha, base = read_pin(cfg.contexts.pin, cfg.contexts.file)
+    per = len(base) // len(FAMILIES)
+    if n_add != per or len(base) != per * len(FAMILIES):
+        raise ValueError(f"--retr-rows {n_add} must equal the base set's rows per family ({per})")
+    exclude: set[str] = set()
+    for ep in exclude_pins:
+        _m, _s, rows_ = read_pin(ep, "contexts.jsonl")
+        exclude |= {r["id"].split(":", 1)[1].rsplit("#", 1)[0] for r in rows_ if r["family"] == "web"}
+    long_man, long_sha, long_rows = read_pin(LONG_UNITS_PIN)
+    web = [r for r in long_rows if r["key"] == "web"]
+    retr, side = retrieval_rows(web, exclude, n_add, fit, salt, log)
+    by_fam = {f: [r for r in base if r["family"] == f] for f in FAMILIES}
+    by_fam[RETR_FAMILY] = [r.pin_row() for r in retr]
+    out: list[dict[str, Any]] = []
+    pos: Counter[str] = Counter()
+    for i in range(per * len(FAMILIES6)):
+        f = FAMILIES6[i % len(FAMILIES6)]
+        out.append(by_fam[f][pos[f]])
+        pos[f] += 1
+    payload = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in out).encode("utf-8")
+    side_bytes = (json.dumps(side, ensure_ascii=False, indent=0) + "\n").encode("utf-8")
+    ntok: dict[str, list[int]] = {f: [] for f in FAMILIES6}
+    for r in out:
+        if r["family"] == RETR_FAMILY:
+            continue
+        a = assemble(cfg, r)
+        ntok[r["family"]].append(len(user_ids(fmt, tok, a.context + a.instruction, thinking=thinking[r["family"]]))
+                                 + fit.tail[r["family"]])
+    ntok[RETR_FAMILY] = [r.prompt_tokens for r in retr]
+    if max(max(v) for v in ntok.values()) > fit.budget:
+        raise AssertionError("a row's whole prompt exceeds context_len - answers_cap")
+    counts = retrieval_counts(side)
+    b = fit.budget
+    rules = dict(cfg.provenance.rules)
+    rules.update({
+        "rows": f"{per * 6:,} rows = {per} per family, interleaved (row i = family (code, dialogue, web, puzzle, "
+                "chat, retrieval)[i % 6]); the first 120 rows (20 per family) are the held-out rows, train = the "
+                "next 1,536",
+        "base_rows": f"code / dialogue / web / puzzle / chat rows = generic-selfstudy-v1's {len(base):,} rows verbatim "
+                     f"(pin generic-selfstudy-v1 contexts.jsonl sha256 {base_sha}; same ids, contexts, fill, "
+                     "templates), v1 row j at position 6 * (j // 5) + j % 5; their own build rules (context_cap 7,500, "
+                     "max_prompt 8,192) are v1's",
+        "row_id": rules["row_id"] + "; retrieval rows: retrieval:<haystack uid>#0",
+        "retrieval_length": f"row k's target whole prompt = round(2 ** (10 + (log2({b}) - 10) * u)) tokens, u = the "
+                            "first draw of Random(int(sha256(salt \\0 'row' \\0 k))); the whole prompt (receiver "
+                            "head + context + '\\n\\n' + question + assistant-open tail) is cut to <= the target "
+                            f"(<= context_len - answers_cap = {b:,}); a target below question + records + "
+                            f"{RETR_MIN_HAY} haystack tokens is raised to that",
+        "retrieval_haystack": "one FineWeb-long document per row from pin generic-selfstudy-long-units-v1 "
+                              f"(sha256 {long_sha[:12]}...; self-study + stream sides, never the pool side, "
+                              "decontaminated as v1), minus every doc used by a web row of "
+                              + ", ".join(exclude_pins) + "; candidates in sha256(salt \\0 'haystack' \\0 uid) "
+                              "order, rows take docs in decreasing target order, each the first unused doc whose "
+                              "natural length >= its haystack need + 64; the doc head is cut by the head_tokens rule",
+        "retrieval_subtypes": "row k's subtype = (kv, multihop, ordinal, aggregate)[k % 4] (69 each); kv = key -> "
+                              "high-entropy value (uuid / hex / code / long number) with look-alike keys, 1 or 2 "
+                              "asked; multihop = 2-5 hop reference chains + 2-3 distractor chains (one from a "
+                              "look-alike node); ordinal = 3-6 near-identical records of one subject among look-alike "
+                              "subjects, the n-th / last asked; aggregate = 6-16 labelled items, count / most "
+                              "frequent / list of a category (kvt/data/retrieval_gen.py)",
+        "retrieval_insertion": "records at the haystack boundary (text start, paragraph start, sentence start, end) "
+                               "nearest a uniform fraction of the way through it (sorted for ordinal / aggregate so "
+                               "text order = record order); at a paragraph start / the end a record is its own line, "
+                               "else its own sentence; every record appears exactly once (checked)",
+        "retrieval_salt": salt,
+        "retrieval_phrasings": json.dumps(RG.PHRASINGS, sort_keys=True),
+        "retrieval_banned": "no record or question contains " + ", ".join(repr(x) for x in RG.BANNED)
+                            + " (no RULER template / essay / noise text)",
+        "retrieval_counts": json.dumps(counts, sort_keys=True),
+        "retrieval_sidecar": "retrieval_facts.json: per retrieval row id, k, subtype, target / prompt tokens, "
+                             "haystack uid + side, the inserted records (text, char offset), question, intended "
+                             "answer, generator detail (not used in training)",
+    })
+    prov = {"context_cap": b, "max_prompt": b, "context_len": context_len, "answers_cap": answers_cap,
+            "count_tokenizer": {"cut": f"{spec.tokenizer_id}@{spec.tokenizer_revision}", "fingerprint": fp,
+                                "base_rows": "generic-selfstudy-v1's (cut Qwen/Qwen3-8B, pack Qwen/Qwen3-1.7B)"},
+            "derived_from": {"builder": "kvt/data/selfstudy_build.py + kvt/data/retrieval_gen.py (python -m "
+                                        "kvt.data.selfstudy_build build --add-family retrieval)",
+                             "base_pin": TEMPLATE_SET, "base_sha256": base_sha, "long_units_pin": LONG_UNITS_PIN,
+                             "long_units_sha256": long_sha, "model": spec.name},
+            "rules": dict(sorted(rules.items()))}
+    base_dir = paths.hot(paths.data_rel(pin))
+    write_bytes_atomic(base_dir / "contexts.jsonl", payload)
+    write_bytes_atomic(base_dir / "retrieval_facts.json", side_bytes)
+    st = {f: {"rows": len(ntok[f]), "heldout": sum(r["family"] == f for r in out[:120]),
+              "prompt_tokens_p10_p50_p90_max": _q(ntok[f])} for f in FAMILIES6}
+    write_json_atomic(base_dir / "MANIFEST.json", {
+        "pin": pin, "files": [{"path": "contexts.jsonl", "size": len(payload), "sha256": sha256_bytes(payload)},
+                              {"path": "retrieval_facts.json", "size": len(side_bytes),
+                               "sha256": sha256_bytes(side_bytes)}],
+        "source": f"python -m kvt.data.selfstudy_build build --model {model} --context-len {context_len} "
+                  f"--answers-cap {answers_cap} --add-family {add_family} --retr-rows {n_add} --retr-salt {salt} "
+                  f"--out-pin {pin}",
+        "provenance": prov, "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "stats": {"rows": len(out), "heldout": 120, "thinking": thinking, "per_family": st, "retrieval": counts,
+                  "built_seconds": round(time.time() - t0)}})
+    if config_out is not None:
+        config_out.write_text(config_toml_added(pin, prov, model=spec.name, context_len=context_len,
+                                                answers_cap=answers_cap, n_add=n_add, salt=salt))
+    return {"pin": pin, "sha256": sha256_bytes(payload), "rows": len(out), "per_family": st, "retrieval": counts,
+            "seconds": round(time.time() - t0)}
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m kvt.data.selfstudy_build", description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -825,6 +1101,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                    help="natural = v1's packing; long = whole naturally long code / web / dialogue documents")
     b.add_argument("--min-context-tokens", type=int, default=None,
                    help="--select long: minimum natural document length (default: the row's context budget)")
+    b.add_argument("--add-family", choices=(RETR_FAMILY,), default=None,
+                   help="generic-selfstudy-v1's rows verbatim + this generated family (6 families)")
+    b.add_argument("--retr-rows", type=int, default=276, help="--add-family retrieval: rows (= rows per family)")
+    b.add_argument("--retr-salt", default=RETR_SALT, help="--add-family retrieval: generator salt")
     b.add_argument("--out-pin", required=True)
     b.add_argument("--cache-dir", type=Path, default=None, help="HF hub cache holding the tokenizer files")
     b.add_argument("--config-out", type=Path, default=None, help="write the prompt-set TOML here")
@@ -838,6 +1118,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         out = check_v1(a.cache_dir)
         print(json.dumps(out, indent=1))
         return 0 if out["equal"] else 1
+    if a.add_family:
+        if a.select != "natural" or a.min_context_tokens is not None:
+            raise SystemExit("--add-family builds on generic-selfstudy-v1's rows: no --select long / --min-context-tokens")
+        out = build_added(a.model, a.context_len, a.answers_cap, a.out_pin, add_family=a.add_family,
+                          n_add=a.retr_rows, salt=a.retr_salt, cache_dir=a.cache_dir, config_out=a.config_out)
+        print(json.dumps(out, indent=1))
+        return 0
     out = build(a.model, a.context_len, a.answers_cap, a.out_pin, select=a.select,
                 min_context_tokens=a.min_context_tokens, cache_dir=a.cache_dir, config_out=a.config_out)
     print(json.dumps(out, indent=1))

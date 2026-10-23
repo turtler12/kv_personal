@@ -102,3 +102,87 @@ def test_long_selection(roots: Path) -> None:
     assert [r.id for r in fam2["web"]] == ["web:fineweb:1#0", "web:fineweb:3#0"]        # the two longest, in order
     assert c2["web"]["rows_fallback"] == 2 and c2["web"]["rows_below_budget"] == 0
     assert all(r.prompt_tokens <= L - A for f in fam2.values() for r in f)
+
+
+# ------------------------------------------------------------------------------------------------- retrieval family
+def test_retrieval_generator_properties() -> None:
+    """Over many seeds: deterministic, no RULER phrase, the answer is recoverable from the records."""
+    import random
+
+    from kvt.data import retrieval_gen as RG
+
+    for seed in range(400):
+        st = RG.SUBTYPES[seed % 4]
+        a, b = RG.make_facts(st, random.Random(seed)), RG.make_facts(st, random.Random(seed))
+        assert a == b
+        text = " ".join(a.records + [a.question]).lower()
+        assert not any(p in text for p in RG.BANNED)
+        assert len(set(a.records)) == len(a.records)
+        if st == "kv":
+            for v in a.answer.split(", "):
+                assert sum(v in r for r in a.records) == 1          # each asked value stated exactly once
+        elif st == "multihop":
+            assert sum(a.answer in r for r in a.records) == 1 and 2 <= a.detail["hops"] <= 5
+        elif st == "ordinal":
+            mine = [r for r in a.records if f" {a.detail['subject']} " in f" {r} " or
+                    r.startswith(a.detail["subject"] + " ")]
+            assert len(mine) == a.detail["n_subject"] and a.answer in mine[a.detail["asked"] - 1]
+        else:
+            c = a.detail["counts"]
+            assert sorted(c.values())[-1] > sorted(c.values())[-2]
+    hay = "First paragraph here. Second sentence.\nNext paragraph. More text. End"
+    out, offs = RG.insert_records(hay, ["R1.", "R2.", "R3."], [0.0, 0.5, 1.0])
+    assert [out[o:o + 3] for o in offs] == ["R1.", "R2.", "R3."] and out.startswith("R1.\n")
+    assert out.replace("R1.\n", "").replace("R2. ", "").replace("R2.\n", "").replace("\nR3.\n", "") == hay
+
+
+def test_retrieval_rows_and_added_pin(roots: Path, tmp_path: Path, monkeypatch) -> None:
+    """build_added on fixture pins: v1 rows verbatim at 6 * (j // 5) + j % 5, retrieval rows deterministic, every
+    whole prompt <= its target <= L - A, records present once, excluded docs never used, TOML + pin load."""
+    from g_data_util import write_pin
+
+    from kvt.data import retrieval_gen as RG
+
+    tok = tokenizer("qwen3-8b")
+    spec = load_model("qwen3-8b")
+    monkeypatch.setattr(SB, "_tokenizer", lambda model, cache_dir: (spec, tok, "fp"))
+    para = "Sediment builds new land along the delta. The river shifts its course every few decades.\n"
+    web = [{"key": "web", "family": "web", "source": "fineweb", "uid": f"fineweb:{i}", "group": f"fineweb:{i}",
+            "side": ("selfstudy", "stream")[i % 2], "text": (para * 260).strip()} for i in range(12)]
+    write_pin(roots, SB.LONG_UNITS_PIN, web, provenance={"fixture": True}, file="units.jsonl")
+    per = 4
+    base = []
+    for j in range(per * 5):
+        f = SB.FAMILIES[j % 5]
+        base.append({"id": f"{f}:u{j}#0", "family": f, "context": f"context of row {j} " * 30, "fill": {}})
+    v1cfg = load_prompts(SB.TEMPLATE_SET)
+    write_pin(roots, SB.TEMPLATE_SET, base, provenance=to_dict(v1cfg.provenance), file="contexts.jsonl")
+    write_pin(roots, "generic-selfstudy-L32k-qwen3-v1",
+              [{"id": "web:fineweb:0#0", "family": "web", "context": "x", "fill": {}}], provenance={"f": 1},
+              file="contexts.jsonl")
+    cfg_root = tmp_path / "configs"
+    (cfg_root / "prompts").mkdir(parents=True)
+    out1 = SB.build_added("qwen3-8b", L, A, "retr-fixture", add_family="retrieval", n_add=per,
+                          config_out=cfg_root / "prompts" / "retr-fixture.toml", log=lambda _m: None)
+    sha1 = out1["sha256"]
+    assert SB.build_added("qwen3-8b", L, A, "retr-fixture", add_family="retrieval", n_add=per,
+                          log=lambda _m: None)["sha256"] == sha1                     # deterministic
+    rows = [json.loads(x) for x in (roots / "data/retr-fixture/contexts.jsonl").read_bytes().split(b"\n") if x]
+    assert [r["family"] for r in rows] == list(SB.FAMILIES6) * per
+    for j, r in enumerate(base):
+        assert rows[6 * (j // 5) + j % 5] == r
+    side = json.loads((roots / "data/retr-fixture/retrieval_facts.json").read_text())
+    assert [s["subtype"] for s in side] == list(RG.SUBTYPES)
+    assert all(s["haystack"]["uid"] != "fineweb:0" for s in side)                   # excluded (L32k web row)
+    retr = [r for r in rows if r["family"] == "retrieval"]
+    for r, s in zip(retr, side, strict=True):
+        assert r["id"] == s["id"] and r["fill"] == {"question": s["question"]}
+        assert all(r["context"].count(x["text"]) == 1 for x in s["records"])
+        assert s["prompt_tokens"] <= s["target_tokens"] <= L - A
+    pset = load_prompt_set("retr-fixture", root=cfg_root)
+    fmt = for_spec(spec)
+    for r in pset.rows:
+        if r.family == "retrieval":
+            n = len(user_ids(fmt, tok, r.context + r.instruction, thinking=False)) + len(tail_ids(fmt, tok, False))
+            s = next(x for x in side if x["id"] == r.id)
+            assert n == s["prompt_tokens"] and r.instruction.endswith(s["question"])
