@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
 # RULER synthetic set in a pair's OWN tokenizer (NVIDIA/RULER prepare.py, the 13 standard tasks), the raw input of a
-# kvt RULER pin (then: python -m kvt.evals.benches.longctx build-ruler <tag> <work_dir> <tokenizer_dir>). CPU only.
+# kvt RULER pin. CPU only. The windows below must equal the bench's globals [benches.ruler_gen] windows.
 #
 #   scripts/ruler_generate.sh <work_dir> <tokenizer_dir> [jobs] [num_samples]
+#   python -m kvt.evals.benches.longctx build-ruler ruler_gen <work_dir> <tokenizer_dir> <tokenizer_id> <revision>
+#
+# The Mistral pin (eval-ruler-mistral, 2026-10-23, on the pod, CPU): source scripts/env.sh;
+#   RULER_PYLIB=/root/ruler_mistral_pylib nice -n 19 ionice -c3 scripts/ruler_generate.sh /dev/shm/mistral_prep/ruler \
+#     /dev/shm/hf-hub/models--mistralai--Mistral-Medium-3.5-128B/snapshots/22b2b868a15677cfa6061277ed2f653d1349a9ab 12 10
+#   then build-ruler ruler_gen ... mistralai/Mistral-Medium-3.5-128B 22b2b868a15677cfa6061277ed2f653d1349a9ab
 #
 # <work_dir>/RULER        = NVIDIA/RULER at RULER_COMMIT (cloned when missing)
 # $RULER_PYLIB (default <work_dir>/pylib) = RULER's extra deps at pinned versions (uv pip --target; the kvt venv
