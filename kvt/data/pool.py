@@ -493,8 +493,10 @@ def read_units(pin: str) -> tuple[str, dict[str, list[Unit]]]:
     _man, sha, rows = read_pin(pin)
     out: dict[str, list[Unit]] = {}
     for r in rows:
-        out.setdefault(r["key"], []).append(Unit(key=r["key"], uid=r["uid"], source=r["source"], text=r["text"],
-                                                 license=r.get("license"), side=r.get("side")))
+        key = r["key"] if "key" in r else r["family"]   # longdoc-units-v1 rows name their family, no source key
+        lic = r.get("license", (r.get("meta") or {}).get("license"))
+        out.setdefault(key, []).append(Unit(key=key, uid=r["uid"], source=r["source"], text=r["text"], license=lic,
+                                            side=r.get("side")))
     return sha, out
 
 

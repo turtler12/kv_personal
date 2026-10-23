@@ -17,13 +17,16 @@
 # first 25 rows are 9 / 8 / 8 and the 72nd code doc is row 213). If the Hansard volume unit does not verify, the units pin
 # simply has no dialogue rows: the pool is code + books, and the recipes' family quotas change to 104 / 96 and 13 / 12.
 #
-# Units pin "longdoc-units-v1" (NOT BUILT YET; the build refuses with a message until data/longdoc-units-v1 exists):
-# units.jsonl rows {key, uid, source, text, license, side}, ONE ROW PER NATURAL DOCUMENT, in a fixed hashed order per
-# key (e.g. sha256 order of the doc id, as generic-mix-units-v1); key = code (one repo of codeparrot/github-code-clean
-# @c48d40f9, its files joined in path order, vendor / venv / generated paths dropped) | books (one PG19 book) | dialogue
-# (one Hansard bound volume); side = the generic-v1 hash split side, decontaminated against RULER, MRCR, QuALITY and
-# LongBench v2 (title + 13-gram) and the evals' own docs. Only the stream side is read here (`sides`); the selfstudy
-# side is stage 2's.
+# Units pin "longdoc-units-v1" (NOT BUILT YET; the build refuses with a message until data/longdoc-units-v1 exists;
+# made by scripts/longdoc_units_export.py + python -m kvt.data.longdoc pin, branch longdoc-data): units.jsonl rows
+# {family, uid, source, side, group, n_tokens, text, ...}, ONE ROW PER WHOLE NATURAL DOCUMENT, per family in
+# sha256('generic-v1\0order\0' + uid) order; family = code (one repo of codeparrot/github-code-clean @c48d40f9, all
+# 880 shards, files joined in path order, vendor / venv / generated paths dropped) | books (one PG19 book) | dialogue
+# (one Hansard bound volume); side = the generic-v1 hash split of the repo / book / volume, decontaminated against
+# RULER, MRCR, QuALITY, LongBench v2, QMSum and DevEval (13-grams; book titles vs QuALITY). Only the stream side is
+# read here (`sides`); the selfstudy side is stage 2's. Eligibility here counts CONTENT tokens (the stage-1 reader's
+# rule: content >= context_len), so a unit whose pin n_tokens (<s> included) is exactly L1 is skipped (scanned, not
+# found).
 mode = "natural"
 units = "longdoc-units-v1"
 families = ["code", "books", "dialogue"]

@@ -56,16 +56,19 @@ class ToyTok:
 
 
 def doc(key: str, i: int, n_words: int, side: str = "stream") -> dict[str, object]:
-    return {"key": key, "uid": f"{key}:{i}", "source": {"books": "pg19"}.get(key, key), "license": "x", "side": side,
-            "text": "  " + " ".join(f"{key}{i}w{j}" for j in range(n_words)) + "\n"}
+    """A units row in the longdoc-units-v1 schema (kvt/data/longdoc.py LongDoc.row: family, no source key)."""
+    text = "  " + " ".join(f"{key}{i}w{j}" for j in range(n_words)) + "\n"
+    return {"family": key, "source": {"books": "pg19"}.get(key, key), "dataset": "toy@0", "uid": f"{key}:{i}",
+            "group": f"{key}:{i}", "side": side, "n_tokens": n_words + 1, "n_chars": len(text),
+            "meta": {"license": "x"}, "text": text}
 
 
 def units_of(rows: list[dict[str, object]]) -> dict[str, list[P.Unit]]:
     out: dict[str, list[P.Unit]] = {}
     for r in rows:
-        out.setdefault(str(r["key"]), []).append(P.Unit(key=str(r["key"]), uid=str(r["uid"]), source=str(r["source"]),
-                                                        text=str(r["text"]), license=str(r["license"]),
-                                                        side=str(r["side"])))
+        f = str(r["family"])
+        out.setdefault(f, []).append(P.Unit(key=f, uid=str(r["uid"]), source=str(r["source"]), text=str(r["text"]),
+                                            license="x", side=str(r["side"])))
     return out
 
 
@@ -188,6 +191,7 @@ def test_build_end_to_end_nested_doc_sets(hot: Path, monkeypatch: pytest.MonkeyP
     assert all(r["n_tokens"] == 64 == words(r["text"]) and len(r["parts"]) == 1 for r in pool)
     assert not {p for r in pool for p in r["parts"]} & {f"{k}:{900 + i}" for k in RULE.families for i in range(5)}
     assert man["provenance"]["mode"] == "natural" and man["provenance"]["shortfalls"] == {}
+    assert man["provenance"]["licenses"] == {"x": 288}   # from the rows' meta (longdoc-units-v1 schema)
     assert out["strata"]["code"]["scanned"] == next(n for n in range(1, 121) if sum(i % 7 != 3 for i in range(n)) == 96)
     sel = load_globals().docs
     monkeypatch.setattr("kvt.data.sources.TokCache", NoCache)
