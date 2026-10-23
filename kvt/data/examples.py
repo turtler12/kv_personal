@@ -42,7 +42,6 @@ The two legacy rules this reproduces (pinned in ``tests/data``):
 
 from __future__ import annotations
 
-import collections
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from typing import TYPE_CHECKING

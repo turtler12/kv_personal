@@ -25,6 +25,7 @@ from kvt.evals.benches import sources
 
 if TYPE_CHECKING:
     from kvt.config.schema import GlobalsConfig, PromptTemplate
+    from kvt.models.chat import Message
 
 __all__ = ["RENDERED", "BenchBase", "Record", "salted_sha", "task_items"]
 
@@ -50,6 +51,7 @@ class Record:
     doc: str | None = None
     meta: Mapping[str, str] = field(default_factory=dict)
     frozen: tuple[str, str] | None = None
+    history: tuple[Message, ...] = ()        # a multi-turn item's prior turns (BenchItem.history)
 
 
 def task_items(task: str, part: str, train_cap: int) -> list[BenchItem]:
@@ -109,8 +111,10 @@ class BenchBase:
             raise ValueError(f"{self.name} item {r.id}: the templates do not reproduce the frozen prompt")
         doc = r.doc or "doc:" + hashlib.sha1((context or question).encode()).hexdigest()[:12]
         gold = t.letters[r.gold] if isinstance(r.gold, int) else r.gold
+        if r.history and context:
+            raise ValueError(f"{self.name} item {r.id}: a multi-turn item's context is its history (template \"\")")
         return BenchItem(id=r.id, doc=doc, context=context, question=question, options=r.options, gold=gold,
-                         meta=r.meta)
+                         meta=r.meta, history=r.history)
 
     def _load_eval(self, rules: GlobalsConfig) -> list[Record]:
         raise NotImplementedError

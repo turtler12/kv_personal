@@ -52,7 +52,7 @@ screen_all = true
 scorer = "mrcr"
 label = "MRCR (OpenAI)"
 [mrcr.prompt]
-context = "{transcript}"
+context = ""                    # the prior turns are the item's chat history (real turns in each model's format)
 question = "{ask}"
 [mrcr.off]
 budget_first = 1280

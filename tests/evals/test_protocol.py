@@ -71,9 +71,9 @@ def test_qonly():
     p = build_prompt(choice_spec(), it, SPEC, TOK, qonly=True)
     assert list(p.ids[:p.context_len]) == encode(TOK, TEMPLATES.qonly_context)
     c = build_prompt(make_spec(), it, SPEC, TOK, qonly=True)
-    assert c.context_len == 0 and c.user == chat_question(TEMPLATES, it).strip()
+    assert c.context_len == 0 and c.messages == ({"role": "user", "content": chat_question(TEMPLATES, it).strip()},)
     full = build_prompt(make_spec(), it, SPEC, TOK, qonly=False)
-    assert full.user == it.context.strip() + "\n\n" + chat_question(TEMPLATES, it).strip()
+    assert full.messages == ({"role": "user", "content": it.context.strip() + "\n\n" + chat_question(TEMPLATES, it).strip()},)
     assert len(c.ids) < len(full.ids) and full.context_len > 0
     with pytest.raises(ValueError, match="qonly needs a context"):
         build_prompt(choice_spec(), replace(it, context=""), SPEC, TOK, qonly=True)

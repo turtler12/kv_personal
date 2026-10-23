@@ -17,6 +17,7 @@ from typing import TYPE_CHECKING, Literal, Protocol
 from kvt.config.schema import BackendId, MapDtype
 
 if TYPE_CHECKING:
+    from kvt.models.chat import Message
     from kvt.scoring.common import Reply
 
 ArmKind = Literal["native", "qonly", "mapped", "control"]
@@ -181,7 +182,9 @@ class ResultHeader:
 class BenchItem:
     """One eval / task item. ``doc`` = the clustering unit (paired doc-clustered bootstrap); ``context`` = the piece a
     ``ctx`` split maps ("" for short QA: the ``full`` split maps the whole prompt); ``options`` = choice options
-    (letters / option texts); ``gold`` = the reference (letter, option index, answer text or reference code)."""
+    (letters / option texts); ``gold`` = the reference (letter, option index, answer text or reference code);
+    ``history`` = a multi-turn item's prior turns (MRCR: real chat turns in the decoding model's format, the mapped
+    piece; ``context`` is then ""; lily-merge decision 6d), the question its new final user turn."""
 
     id: str
     doc: str
@@ -190,6 +193,7 @@ class BenchItem:
     options: tuple[str, ...]
     gold: str
     meta: Mapping[str, str] = field(default_factory=dict)
+    history: tuple[Message, ...] = ()
 
 
 class Bench(Protocol):

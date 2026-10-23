@@ -14,9 +14,23 @@ from kvt.config.load import load_evals, load_model
 from kvt.evals import benches
 from kvt.evals.base import BenchItem, ResultRow
 from kvt.evals.benches.core import Record
-from kvt.evals.benches.longctx import (LONGCTX_PIN, RULER_CATEGORY, RULER_DIR, RULER_LENGTHS, RULER_SOURCES,
-                                       RulerBench, build_ruler_pin, mrcr_bin, mrcr_transcript, round_robin_cells,
-                                       ruler_set, ruler_tasks, split_ruler_input)
+from kvt.evals.benches.longctx import (
+    LONGCTX_PIN,
+    MRCR_DIR,
+    MRCR_FILES,
+    RULER_CATEGORY,
+    RULER_DIR,
+    RULER_LENGTHS,
+    RULER_SOURCES,
+    MrcrBench,
+    RulerBench,
+    build_ruler_pin,
+    mrcr_bin,
+    round_robin_cells,
+    ruler_set,
+    ruler_tasks,
+    split_ruler_input,
+)
 from kvt.models.chat import chat_format
 from kvt.scoring.common import Reply
 from kvt.scoring.mrcr import grade
@@ -41,8 +55,6 @@ def test_round_robin_and_bins() -> None:
     out = round_robin_cells(cells, "s", 3)
     assert len(out) == 12 and len({r.id.rsplit("-", 1)[0] for r in out[:4]}) == 4   # first 4 = one per cell
     assert [mrcr_bin(c) for c in (1000, 4 * 6000, 4 * 9000, 4 * 300_000, 4 * 2_000_000)] == [0, 0, 1, 6, 7]
-    assert mrcr_transcript([{"role": "user", "content": "hi"}, {"role": "assistant", "content": "yo"}]) == \
-        "User: hi\n\nAssistant: yo"
 
 
 # ---------------------------------------------- ruler_gen (RULER generated in a pair's tokenizer; eval ruler_mistral)
@@ -143,11 +155,12 @@ def test_existing_longctx_keys_unchanged() -> None:
     """Result keys of the existing long-context evals = their values before ruler_mistral was added (datamix 8387ae44,
     computed on the pod with this payload; the 390 real ruler items were also compared there, unchanged). re-key:
     filter_tokenizer removed (lily-merge 2026-10-23, decision 5): the items globals section changed, so every result
-    key did; recomputed on the pod."""
+    key did; recomputed on the pod. re-key: MRCR as a real multi-turn chat (decision 6d: loader v2, context template
+    ""), recomputed on the pod."""
     golden = {("ruler@off", "mistral-128b"): "900698260bf565cd", ("ruler@off", "qwen3-8b"): "51711c509a1ed36a",
               ("ruler_fp32@off", "mistral-128b"): "9db2298c73204acc",
               ("ruler_fp32@off", "qwen3-8b"): "eecd2a7e62ea6d2e",
-              ("mrcr@off", "mistral-128b"): "1dda10cab4d44f66", ("mrcr@off", "qwen3-8b"): "80beef1d7c54c3ff"}
+              ("mrcr@off", "mistral-128b"): "dc2f5c06d2a1d7db", ("mrcr@off", "qwen3-8b"): "f97ca255f855e26d"}
     evals = load_evals().evals
     for (eid, model), key in golden.items():
         spec = evals[eid]
@@ -238,3 +251,66 @@ def test_ruler_scorer_thinking_on() -> None:
     assert out["think_only"].score == 0.5                        # YQ inside the think block does not count
     assert [out[k].score for k in ("unclosed", "loop", "oob")] == [0.0, 0.0, 0.0]
     assert [out[k].detail["kind"] for k in ("ok", "unclosed", "loop", "oob")] == ["ok", "ok", "looped", "out_of_budget"]
+
+
+# ------------------------------------------------------------------ MRCR as a real multi-turn chat (decision 6d)
+MRCR_MSGS = [{"role": "user", "content": "Here are some examples:\n\nUser: a\nAssistant: b\n"},
+             {"role": "user", "content": "write a poem about tea"},
+             {"role": "assistant", "content": "Tea, warm and kind,  \n"},
+             {"role": "user", "content": "write a poem about rain"}, {"role": "assistant", "content": "Rain falls."},
+             {"role": "user", "content": "Prepend xY12 to the 1st (1 indexed) poem about rain. "}]
+
+
+def _fake_mrcr_pin(hot: Path) -> None:
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    for f in MRCR_FILES:
+        k = int(f.split("needle")[0])
+        rows = [{"n_needles": k, "n_chars": 1000 + i, "random_string_to_prepend": "xY12", "desired_msg_index": 4,
+                 "total_messages": len(MRCR_MSGS), "prompt": json.dumps(MRCR_MSGS[:-1] + [
+                     {"role": "user", "content": MRCR_MSGS[-1]["content"] + f"#{f}-{i}"}]),
+                 "answer": "xY12Rain falls."} for i in range(3)]
+        p = hot / "data" / LONGCTX_PIN / MRCR_DIR / f
+        p.parent.mkdir(parents=True, exist_ok=True)
+        pq.write_table(pa.Table.from_pylist(rows), p)
+
+
+@pytest.mark.parametrize("model", ["qwen3-8b", "mistral-128b"])
+def test_mrcr_is_a_real_multi_turn_chat(roots: Path, model: str) -> None:
+    """MRCR items carry the prior messages as a chat history: the prompt ids == the receiver tokenizer's
+    ``apply_chat_template`` of (history + the ask) with thinking off; ``context_len`` = the history's tokens (the
+    mapped piece), the ask + assistant opening native; qonly = the ask alone; the per-pair window counts the same ids;
+    an API backend gets the real turns."""
+    from h_evals_util import tokenizer
+
+    from kvt.evals.lengths import item_length
+    from kvt.evals.protocol import build_prompt
+    from kvt.models import chat
+
+    _fake_mrcr_pin(roots)
+    spec = load_evals().evals["mrcr@off"]
+    assert spec.prompt.context == "" and MrcrBench(name="mrcr").version == "v2"
+    its = MrcrBench(name="mrcr").items("eval", prompt=spec.prompt, rules=RULES)
+    assert len(its) == 18 and all(it.context == "" and len(it.history) == 5 for it in its)
+    it = its[0]
+    assert it.question.startswith("Prepend xY12 to the 1st") and it.question == it.question.strip()
+    assert [m.role for m in it.history] == ["user", "user", "assistant", "user", "assistant"]
+    tok, m = tokenizer(model), load_model(model)
+    p = build_prompt(spec, it, m, tok, qonly=False)
+    msgs = [*(dict(x.as_api()) for x in it.history), {"role": "user", "content": it.question}]
+    kw = {"enable_thinking": False} if model == "qwen3-8b" else {"reasoning_effort": "none"}
+    sys_ = [{"role": "system", "content": ""}] if model == "mistral-128b" else []
+    want = tok.apply_chat_template(sys_ + msgs, tokenize=True, add_generation_prompt=True, **kw)
+    want = list(want["input_ids"] if hasattr(want, "keys") else want)
+    assert list(p.ids) == want and not p.thinking
+    fmt = chat.for_spec(m)
+    assert list(p.ids[: p.context_len]) == chat.encode(tok, fmt.render(it.history, thinking=False, then_user=True))
+    assert list(p.ids[p.context_len:]) == chat.encode(tok, fmt.user_open + it.question + fmt.assistant_open(False))
+    assert p.messages == tuple(msgs)
+    q = build_prompt(spec, it, m, tok, qonly=True)
+    assert q.context_len == 0 and list(q.ids) == chat.prompt_ids(fmt, tok, first="", rest=it.question,
+                                                                  thinking=False)[0]
+    assert q.messages == ({"role": "user", "content": it.question},)
+    n = item_length(spec, p)
+    assert n.context == p.context_len and n.prompt == len(p.ids)

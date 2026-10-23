@@ -119,7 +119,7 @@ def _request(ctx: RowContext, job: GenJob, pass_: Pass, max_new: int, stop_ids: 
     salt = "" if pass_ == "first" else retry_salt(spec)
     assert spec.sampling is not None
     return GenRequest(row_id=f"{job.item.id}|{pass_}", prompt_ids=job.prompt.ids,
-                      messages=({"role": "user", "content": job.prompt.user},), thinking=job.prompt.thinking,
+                      messages=job.prompt.messages, thinking=job.prompt.thinking,
                       max_new=max_new, sampling=getattr(ctx.sampling, spec.sampling),
                       seed=item_seed(spec.seed, job.item.id, salt), stop_ids=stop_ids, prefix=job.prefix,
                       stop_loops=ctx.rules.loop.stop)

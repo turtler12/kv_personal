@@ -17,11 +17,16 @@ item's prompt. Every text piece comes from the eval's templates (``EvalSpec.prom
 * **qonly** arms: choice formats replace the context by ``qonly_context`` (old ``<bench>_qonly``; the placeholder
   piece is the native prefix); chat formats drop it (``globals [evals].qonly_chat = "drop"``, old ``Bq`` / ``Aq``;
   ``context_len`` = 0).
+* **Multi-turn items** (``BenchItem.history``; MRCR, lily-merge decision 6d): the prior turns are rendered as REAL
+  chat turns in the decoding model's format and the question is a new final user turn
+  (:func:`kvt.models.chat.conversation_ids`); ``context_len`` = the history's tokens (the mapped piece: the opener and
+  every prior turn with its markers), the final user turn and the assistant opening are native. qonly drops the
+  history (the ask alone). An API backend receives the prior turns + the ask as messages (:attr:`Prompt.messages`).
 """
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -29,7 +34,7 @@ from kvt.config.schema import EvalSpec, GlobalsConfig, ModelSpec, PromptTemplate
 from kvt.evals.base import BenchItem, ItemSet
 from kvt.evals.benches.core import RENDERED, BenchBase
 from kvt.models.base import exactly_one_start
-from kvt.models.chat import encode, for_spec, prompt_ids, seq_prefix_ids
+from kvt.models.chat import conversation_ids, encode, for_spec, prompt_ids, seq_prefix_ids
 from kvt.models.thinking import resolve_thinking
 
 if TYPE_CHECKING:
@@ -42,14 +47,14 @@ __all__ = ["Prompt", "build_prompt", "chat_question", "eval_items", "option_list
 class Prompt:
     """``ids`` = the whole prompt; ``context_len`` = leading tokens the arm's prefix covers (the mapped prefix of a
     ``ctx`` arm: the context piece; ``full``: all but the last token; 0 for chat qonly); ``options`` = per-option
-    continuation ids (choice formats); ``thinking`` = the resolved thinking flag (chat); ``user`` = the user-turn
-    content text (chat; what an OpenRouter backend receives)."""
+    continuation ids (choice formats); ``thinking`` = the resolved thinking flag (chat); ``messages`` = the chat
+    messages an OpenRouter backend receives (chat: the prior turns of a multi-turn item + the user turn)."""
 
     ids: tuple[int, ...]
     context_len: int
     options: tuple[tuple[int, ...], ...]
     thinking: bool = False
-    user: str = ""
+    messages: tuple[Mapping[str, str], ...] = ()
 
 
 def round_robin(items: Sequence[BenchItem]) -> list[BenchItem]:
@@ -135,10 +140,17 @@ def build_prompt(spec: EvalSpec, item: BenchItem, model: ModelSpec, tok: PreTrai
         return _choice_prompt(spec, item, model, tok, qonly)
     thinking = resolve_thinking(spec.thinking, model, None, None)
     question = chat_question(spec.prompt, item).strip()
+    if item.history and not qonly:
+        if item.context:
+            raise ValueError(f"{spec.id}: item {item.id} has both a context and a chat history")
+        ids, split = conversation_ids(for_spec(model), tok, item.history, question, thinking=thinking)
+        return Prompt(ids=tuple(ids), context_len=_context_len(spec, len(ids), split, qonly, item), options=(),
+                      thinking=thinking,
+                      messages=(*(m.as_api() for m in item.history), {"role": "user", "content": question}))
     if qonly:
         first = ""
     else:
         first = item.context.strip() + spec.prompt.chat_joiner if question else item.context
     ids, split = prompt_ids(for_spec(model), tok, first=first, rest=question, thinking=thinking)
     return Prompt(ids=tuple(ids), context_len=_context_len(spec, len(ids), split, qonly, item), options=(),
-                  thinking=thinking, user=first + question)
+                  thinking=thinking, messages=({"role": "user", "content": first + question},))

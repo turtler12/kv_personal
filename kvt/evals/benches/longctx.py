@@ -9,8 +9,9 @@
   conversations, 2 / 4 / 8 needles). Eval set = ``per_cell`` (``[benches.mrcr]``, 10) items of every (needles, length
   bin) cell, 240, ordered like RULER;
   the bin = OpenAI's power-of-two token bins (4k-8k ... 512k-1M) estimated from the prompt's characters (4 per token).
-  The context piece = every message before the final ask as a plain ``User:`` / ``Assistant:`` transcript (one
-  document a source can prefill; OpenAI sends real chat turns), the question piece = the final ask. ``gold`` = the
+  Every message before the final ask is a REAL prior chat turn (``Record.history``: rendered in each decoding model's
+  own chat format, the mapped piece; lily-merge decision 6d, loader version v2 -- v1 flattened them into a plain
+  ``User:`` / ``Assistant:`` transcript), the question piece = the final ask (a new user turn, native). ``gold`` = the
   reference answer, ``meta["prefix"]`` = the random string it must start with.
 * **Generated RULER** (``ruler_gen``) = the same 13 RULER tasks generated in a pair's OWN tokenizer by NVIDIA/RULER
   @ c3f5e3b4f87f ``prepare.py`` (``scripts/ruler_generate.sh``; template ``base``, seed 42) at max_seq_length =
@@ -32,7 +33,7 @@ from __future__ import annotations
 
 import json
 import math
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
@@ -134,14 +135,14 @@ def mrcr_bin(n_chars: int) -> int:
     return min(7, max(0, math.floor(math.log2(max(n_chars / 4, 4096) / 4096))))
 
 
-def mrcr_transcript(messages: Sequence[dict[str, Any]]) -> str:
-    return "\n\n".join(f"{'User' if m['role'] == 'user' else 'Assistant'}: {m['content']}" for m in messages)
-
-
 @dataclass
 class MrcrBench(BenchBase):
+    version: str = "v2"          # v2: the history as real chat turns (v1: a flattened plain transcript)
+
     def _load_eval(self, rules: GlobalsConfig) -> list[Record]:
         import pyarrow.parquet as pq
+
+        from kvt.models.chat import Message
 
         keys = ("n_needles", "n_chars", "random_string_to_prepend", "desired_msg_index", "total_messages")
         cells: dict[tuple[object, ...], list[Record]] = {}
@@ -171,7 +172,9 @@ class MrcrBench(BenchBase):
             if msgs[-1]["role"] != "user":
                 raise ValueError(f"mrcr {r.id}: the last message is not the user's ask")
             out.append(Record(id=r.id, doc=r.doc, meta=r.meta, gold=str(row["answer"]),
-                              fields={"transcript": mrcr_transcript(msgs[:-1]), "ask": msgs[-1]["content"].strip()}))
+                              fields={"ask": msgs[-1]["content"].strip()},
+                              history=tuple(Message.of({"role": m["role"], "content": m["content"]})
+                                            for m in msgs[:-1])))
         return out
 
 
