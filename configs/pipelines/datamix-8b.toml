@@ -1,0 +1,41 @@
+# datamix rounds on Qwen3-1.7B -> Qwen3-8B (overnight goal 2026-10-23), each map fit on ONE GPU (tensor_parallel auto)
+# so variants train side by side. RULER (by category) is the primary measure; sup1k and the natives are cache hits.
+# Job 1 (critic round 1: where is exact detail lost?), RULER only: s1_nu8 = sup1k's stage 1 alone; s1_nu16 / s1_nu28
+# = a wider relative-depth band (28 = every source layer; moments shared with sup1k); s1_retr = stage 1 on
+# generic-mix-v1-retr alone. Read the UUID / multikey / variable-tracking subtasks pooled; stage-1-only maps lose gist.
+# Job 2: R2 sup1k_s1retr (retrieval family in the stage-1 pool only), R3 sup1k_retr_both (both stages), + MRCR.
+# Job 3: the existing sup1k map applied in fp32 (ruler_fp32; the natives do not depend on the map dtype).
+# (R1 sup1k_retr tied sup1k on the first retrieval self-study pin; not rerun on the boundary-fixed pin.)
+gpus = "auto"
+retries = 3
+retry_backoff_s = [60, 300, 900]
+allow_paid = false
+screen_n = 100
+evals = ["ruler"]
+think = ["off"]
+pass = "full"
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-8b"
+maps = ["sup1k", "s1_nu8", "s1_nu16", "s1_nu28", "s1_retr"]
+controls = []
+arms = ["native:source", "map:*", "native:receiver"]
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-8b"
+maps = ["sup1k_s1retr", "sup1k_retr_both"]
+controls = []
+evals = ["ruler", "mrcr"]
+arms = ["map:*"]
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-8b"
+maps = ["sup1k"]
+controls = []
+evals = ["ruler_fp32"]
+arms = ["map:*"]
+
+[[plots]]
+name = "qwen1.7b-8b-datamix"
+pairs = ["qwen3-1.7b__qwen3-8b"]
+arms = ["natives", "generic"]

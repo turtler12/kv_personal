@@ -30,6 +30,34 @@ override = { "stage2.data.prompts" = "generic-selfstudy-L32k-qwen3-v1", "stage2.
 preset = "kvlingo"
 evals = "selection"
 override = { "stage2.data.prompts" = "generic-selfstudy-retr-qwen3-v1", "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768 }
+# The same retrieval family in STAGE 1 (user: same source distribution in both stages): the stage-1 pool
+# generic-mix-v1-retr = generic-mix-v1's five families + "retrieval" docs (one FineWeb-long haystack per doc, 32768
+# tokens, the four record subtypes inserted densely), the same 200 + 32 docs spread over 6 families.
+[maps.sup1k_s1retr]               # R2: stage-1 pool only (stage 2 = sup1k's v1 data): isolates stage 1
+preset = "kvlingo"
+evals = "selection"
+override = { "stage1.docs.name" = "generic-mix-v1-retr" }
+# datamix diagnostics (stage 1 only = stage2 none; nu = the relative-depth band; stats shared with sup1k)
+[maps.s1_nu8]                     # D1: sup1k's stage 1 alone (how much does stage 2 add on RULER?)
+preset = "kvlingo"
+evals = "selection"
+override = { "stage2" = "none" }
+[maps.s1_nu16]                    # D2: stage-1 capacity
+preset = "kvlingo"
+evals = "selection"
+override = { "stage2" = "none", "stage1.nu" = 16 }
+[maps.s1_nu28]                    # D2: every source layer (Qwen3-1.7B has 28)
+preset = "kvlingo"
+evals = "selection"
+override = { "stage2" = "none", "stage1.nu" = 28 }
+[maps.s1_retr]                    # R2 at stage 1 only: generic-mix-v1-retr vs s1_nu8 (stage 2 cannot confound it)
+preset = "kvlingo"
+evals = "selection"
+override = { "stage2" = "none", "stage1.docs.name" = "generic-mix-v1-retr" }
+[maps.sup1k_retr_both]            # R3: retrieval family in both stages (= sup1k_retr's stage 2 + sup1k_s1retr's stage 1)
+preset = "kvlingo"
+evals = "selection"
+override = { "stage1.docs.name" = "generic-mix-v1-retr", "stage2.data.prompts" = "generic-selfstudy-retr-qwen3-v1", "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768 }
 
 # Qwen3.5 hybrid pair (qwen3.5-0.8b__qwen3.5-4b, branch qwen35-mapper): stage-1 nu counts BLOCKS of (L, L, L, F)
 # (kvt/methods/reldepth_ridge.py reldepth_bands), so nu 2 here is not the Qwen3 ladder's nu 2.

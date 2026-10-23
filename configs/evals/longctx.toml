@@ -56,3 +56,21 @@ context = "{transcript}"
 question = "{ask}"
 [mrcr.off]
 budget_first = 1280
+
+# Diagnostic twin of RULER (datamix, 2026-10-23): the same items and protocol, the map applied in fp32 instead of bf16
+# (EvalSpec.map_dtype is part of the mapped arm's key, so this is a separate eval id). Natives are unaffected.
+[ruler_fp32]
+modes = ["off"]
+input = "long"
+output = "short"
+bench = "ruler"
+n = 390
+scorer = "ruler"
+label = "RULER, map fp32 (diagnostic)"
+plot_split = "category"
+map_dtype = "fp32"
+[ruler_fp32.prompt]
+context = "{context}"
+question = "{question}\n\nAnswer in the form: {answer_prefix} ..."
+[ruler_fp32.off]
+budget_first = 128
