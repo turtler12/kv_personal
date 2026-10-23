@@ -40,6 +40,8 @@ arms = ["native:source", "map:sup1k_nu15", "map:sup1k_nu15_r64", "map:sup1k_nu15
 pair = "gemma-4-e4b__gemma-4-31b"
 maps = ["sup1k_nu24_p128"]
 controls = []
+evals = ["deveval", "longbench2", "zebralogic@on"]   # user: + ZebraLogic (thinking on) as a diagnostic for the E4B map
+think = ["off"]
 arms = ["native:source", "map:sup1k_nu24_p128", "native:receiver", "qonly:receiver"]
 
 [[plots]]
