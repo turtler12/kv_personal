@@ -38,7 +38,7 @@ part of the recipe.
   there stops before any step with that command in the error. The maps fitted at 31,500 /
   31,488 tokens of the Qwen-cut pool are read-only legacy entries.
 
-## Stage 1 long docs: `longdoc-v1` (natural mode; not built yet)
+## Stage 1 long docs: `longdoc-v1` (natural mode)
 - `configs/pools/longdoc-v1.toml`, `mode = "natural"` in `kvt/data/pool.py`: one row = ONE natural document (a code
   repo, a PG19 book, a Hansard bound volume), never packed, no char cap. Eligible when its natural length reaches
   `doc_tokens` = L1 = min(context_max of source, receiver) in the pair's own tokenizer (`doc_tokens = "L1"`, resolved
@@ -46,13 +46,48 @@ part of the recipe.
   tokens. Families code / books / dialogue (chat and puzzle dropped), up to 96 docs each from the stream side; a
   family that falls short is reported (`provenance.shortfalls`), not raised, and the rows interleave the families in
   proportion to their docs.
-- The units pin `longdoc-units-v1` (one row per natural document, with its split `side`) does not exist yet; until it
-  does, `python -m kvt.data.pool build longdoc-v1-mistral-128b --rule longdoc-v1 ...` and any stage-1 read of the pool
-  stop with a message naming it.
-- Recipes `s1_ld200x32k` (200 x 32,768) and `s1_ld25x256k` (25 x 262,144, the first 9 / 8 / 8 docs per family of the
-  same pool: nested), stage 1 only; pipeline `configs/pipelines/mistral-longdoc.toml` (moments on the host:
-  `speed.moments_device = "cpu"`; stats steps sized by the capture, fits by what they run:
-  `kvt.models.placement.step_need`).
+- Units pin `longdoc-units-v1` (`kvt/data/longdoc.py`, `scripts/longdoc_units_export.py` + `python -m kvt.data.longdoc
+  pin`): 3,362 whole documents, units.jsonl sha256 c6795734... (7.46 GB; on the pod's hot disk only, NOT on
+  /workspace: it is over the 5 GB data limit). Stream side: code 1,269, books 1,185, dialogue 556. NOTE: this pin
+  predates the fix of the exporter's special-file rebuild (it passed the raw `--max-repo-chars 0` instead of the
+  resolved cap, so the 579 code repos that hold a file with a special-token string (`<s>`, `[INST]`, ...) were
+  dropped WHOLE instead of losing only those files: a bias away from NLP / HTML-heavy repos). The code is fixed; a
+  re-export would add such repos, which interleave by order key and change the nested selection, so it must be a new
+  pin, never v1 rebuilt in place. Licences as the pin records them: code rows `meta.licenses` (a list), books none
+  (the emozilla/pg19 mirror states none; deepmind/pg19 is apache-2.0), dialogue none per row (Hansard cc-by-4.0 in the
+  units provenance).
+- Pool pin `longdoc-v1-mistral-128b` (built 2026-10-23 on the pod, 495 s on 16 CPU threads): 288 rows = 96 code /
+  96 books / 96 dialogue (no shortfall; the first 96 stream units of each family all reach L1), every doc 262,144 -
+  262,199 content tokens (+ `<s>`), 0.33 GB, jsonl sha256 355bc9ba...; no Qwen chat markup in any row.
+- Recipes `s1_ld200x32k` (E1: 200 x 32,768, quotas 72 / 64 / 64) and `s1_ld25x256k` (E2: 25 x 262,144, the first
+  9 / 8 / 8 docs per family of the same pool), stage 1 only. Checked on the pod with the stage-1 reader: E2's 25 docs
+  are E1's first 9 / 8 / 8 per family, E1's doc is the 32,768-token head of the same document, both 6,553,600 tokens,
+  every doc opens with `<s>` (id 1) and holds no other special id.
+
+## Mistral long-document round (`configs/pipelines/mistral-longdoc.toml`)
+- Rounds 0 + 1 of the judged plan: R0 natives (source + receiver) + receiver qonly, B0 `sup1k_nu16` / `s1_nu16`
+  (generic-mix-v1-mistral-128b, 200 x 32,768), E1, E2; evals `ruler_mistral` (13 tasks x 7 windows 4k ... 256k;
+  `screen_n = 455` = 5 per cell, `pass = "full"` = 10 per cell) + `mrcr`. `mistral-longdoc-r0.toml` = round 0 alone
+  (the same keys; run it first and report).
+- `[speed]`: `tensor_parallel = 4` (every step; the 262,144 capture and the 256k mapped evals only fit TP 4, and the
+  mapped 262,071-token RULER items use the 12.5% memory reserve: 6.9 + 67.3 + 75.1 GB of 150.1 per GPU),
+  `prefill_chunk = 8192`, `moments_device = "cpu"` (the fp64 sums on the hosts, sharded over the ranks; the stats
+  step is sized for the capture alone and the plan warns under any other value), `moments_checkpoint_docs = 1000`
+  (no mid-capture checkpoints: each would be another ~49.7 GB in `/root/kvt/resume`), `retries = 1`.
+- Disk: every stats node writes ~49.7 GB of fp64 sums (any doc length). `/root/kvt/stats/ministral-3b__mistral-128b`
+  is a symlink to `/dev/shm/kvt_stats/ministral-3b__mistral-128b`. B0's stats (`dfe561a8...`) are on durable and are
+  restored (49.7 GB) for the `s1_nu16` fit; E1 and E2 write one each. All three at once = 149 GB of /dev/shm. Run
+  round 0 first, delete the hot copy of the B0 stats once `s1_nu16` is fitted (durable keeps it; a fitted map's
+  stats are never rebuilt), then round 1 needs 99.4 GB (E1 + E2); if /dev/shm has less than ~110 GB free then,
+  delete each round-1 stats dir after its fit (49.7 GB peak).
+- Slot cache: launch with `KVT_SLOT_CACHE=off`. A 262,144-token doc is ~7.6 GB of slots (both models), E1 / E2 ~190
+  GB each, and the cache (on the root disk, budget half of free + held) would evict the other pipelines' entries; no
+  entry would be reused in this round anyway.
+- S0 smoke before the round (GPU, all 4 H200 free): `kvt perf --pair ministral-3b__mistral-128b --stage stage1 --map
+  s1_ld25x256k --n 1 --speed-of configs/pipelines/mistral-longdoc.toml` (one 262,144-token capture at TP 4 with host
+  moments + the solve; prints s/doc and the peak GiB per GPU; writes no stats) and `kvt run
+  configs/pipelines/mistral-longdoc-s0.toml` (sup1k_nu16 mapped on the first 80 ruler_mistral items: 78 cells at 4k
+  ... 128k + 2 at 262k, TP 4; these rows are the round's own).
 
 ## Stage 2 prompts: `generic-selfstudy-v1`
 - Units come from the SELF-STUDY side of the same split (`... % 10 == 1`): same families and sources as stage 1, never

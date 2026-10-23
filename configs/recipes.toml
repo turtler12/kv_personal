@@ -198,7 +198,7 @@ override = { "stage1.nu" = 2, "stage2.optim.lr" = 0.001 }
 # prefix, seed 0, n_select 0 (no held-out docs: with intercept none and one nu the held-out pass is a diagnostic only,
 # and at 262,144 tokens it is unvalidated), 6,553,600 stage-1 tokens, family shares 0.36 / 0.32 / 0.32. Docs = the
 # NATURAL long-document pool longdoc-v1 built with the 128B tokenizer (configs/pools/longdoc-v1.toml: one natural doc
-# per row, each >= L1 = 262,144 tokens, never packed; NOT BUILT YET: the units pin longdoc-units-v1 comes first).
+# per row, each >= L1 = 262,144 tokens, never packed; pin sha256 355bc9ba..., 96 docs per family, docs/DATA.md).
 # MISTRAL ONLY (the pool is the 128B tokenizer's build). Without a dialogue family (Hansard unverified) the quotas
 # become code / books = 104 / 96 and 13 / 12.
 [maps.s1_ld200x32k]               # E1 vs s1_nu16: the pool (generic-mix-v1 packed, 5 families -> longdoc-v1 natural,
