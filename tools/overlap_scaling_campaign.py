@@ -249,6 +249,12 @@ def parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--baseline-mapper", required=True)
     ap.add_argument("--embedding-mapper", required=True)
+    ap.add_argument(
+        "--variants",
+        nargs="+",
+        choices=("cache_only", "token_embeddings"),
+        default=("cache_only", "token_embeddings"),
+    )
     ap.add_argument("--lengths", nargs="+", type=int, required=True)
     ap.add_argument("--chunk-size", type=int, default=2048)
     ap.add_argument("--reps", type=int, default=1)
@@ -276,10 +282,11 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     os.environ["KVT_MAP_ON_SOURCE"] = "0"
     output = Path(args.out).expanduser().resolve()
-    mapper_paths = {
+    all_mapper_paths = {
         "cache_only": Path(args.baseline_mapper).expanduser().resolve(),
         "token_embeddings": Path(args.embedding_mapper).expanduser().resolve(),
     }
+    mapper_paths = {name: all_mapper_paths[name] for name in dict.fromkeys(args.variants)}
     identity = {
         "source": SOURCE,
         "target": TARGET,
