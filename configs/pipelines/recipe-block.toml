@@ -4,7 +4,9 @@
 #   sup1k_tok_chain    vs sup1k_tok       stage-2 prompt set + reverse-chain multi-hop family (multi-hop ceiling test)
 #   sup1k_tok_r64      vs sup1k_tok       stage-2 adapter rank 16 -> 64 (capacity)
 #   sup1k_tok_copy_r64 vs sup1k_tok_copy  the same with the copy-dense family (copy cost MRCR: capacity trade-off?)
-#   (sup1k_tok_tasks vs sup1k_tok, the generic task mix, joins when its prompt set is built)
+#   sup1k_tok_tasks    vs sup1k_tok       stage-2 prompt set + the generic TASKS family (10 capability subtypes from
+#                                         ordinary stage-1-family documents; the data-mix question)
+#   sup1k_tok_tasks_qn vs sup1k_tok_copy  copy family -> tasks family, nothing else (question native as copy)
 # Job 2, Qwen3-1.7B -> 14B: the winner rollout sup1k vs sup1k_tok on screen8 (side-by-side plots then come from
 # tokfeat-ladder.toml, all cache hits). The 14B token moments (38.7 GB fp64) live on /dev/shm (stats/<pair> symlink).
 # Held fixed: stage 1 = generic-mix-v1 200 x 32,768, nu 8, lam .01, uncentered, embed_t_tm1; stage 2 = kvlingo
@@ -23,7 +25,7 @@ moments_checkpoint_docs = 1000
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-8b"
-maps = ["sup1k_tok", "sup1k_tok_copy", "sup1k_tok_chain", "sup1k_tok_r64", "sup1k_tok_copy_r64"]
+maps = ["sup1k_tok", "sup1k_tok_copy", "sup1k_tok_tasks", "sup1k_tok_tasks_qn", "sup1k_tok_chain", "sup1k_tok_r64", "sup1k_tok_copy_r64"]
 controls = []
 arms = ["map:*"]
 
