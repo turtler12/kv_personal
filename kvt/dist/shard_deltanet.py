@@ -57,7 +57,7 @@ __all__ = ["HybridShardPlan", "gather_slots", "hybrid_plan", "local_cache", "sha
 KEY_SLOTS = ("q_pre", "k_pre")
 VALUE_SLOTS = ("v_pre",)
 GATE_SLOTS = ("a", "b")
-REPLICATED_SLOTS = ("h",)
+REPLICATED_SLOTS = ("h", "tok", "tokwin")   # token features (kvt.maps.tokfeat): id lookups, whole on every rank
 
 
 def _text(cfg: Any) -> Any:

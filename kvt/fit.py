@@ -282,9 +282,7 @@ def _fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
         from kvt.maps.tokfeat import hidden_size, with_tokens
         from kvt.models.registry import hf_config
 
-        if src.adapter != "gqa":
-            raise ValueError(f"{pair_name}:{map_name}: stage1.token_features is implemented for GQA sources only "
-                             f"(source adapter {src.adapter!r})")
+        check_token_source(src.adapter, f"{pair_name}:{map_name}")
         hidden = ctx.cached(("hidden_size", src.name), lambda: hidden_size(hf_config(src)))
         groups = with_tokens(groups, tokens, hidden)
     schemes = {"source": src_cls.SLOT_SCHEME, "receiver": tgt_cls.SLOT_SCHEME}
@@ -320,6 +318,19 @@ def _fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
                      src_cache=src_cache, tgt_cache=tgt_cache, route=route, groups=groups, schemes=schemes,
                      stats_key=skey, stage1_key=s1key, stage2_inputs=inputs, run_key=rkey, answers=answers, pset=pset,
                      extra=extra)
+
+
+TOKEN_FEATURE_ADAPTERS = frozenset({"gqa", "qwen3_5", "mla_dsa"})
+"""Source adapters whose stage-1 design may carry token features (``kvt.maps.tokfeat``): GPU-validated on gqa;
+qwen3_5 (the token block joins every k / v / h group) and mla_dsa CPU-exactness-tested only (2026-10-23; their
+canonical recipes stay the non-token ones until a GPU smoke, configs/recipes.toml). Any other adapter is refused."""
+
+
+def check_token_source(adapter: str, where: str) -> None:
+    """Refuse ``stage1.token_features`` on a source adapter outside :data:`TOKEN_FEATURE_ADAPTERS` (naming it)."""
+    if adapter not in TOKEN_FEATURE_ADAPTERS:
+        raise ValueError(f"{where}: stage1.token_features is implemented for source adapters "
+                         f"{sorted(TOKEN_FEATURE_ADAPTERS)} only, not {adapter!r}")
 
 
 def token_features(m: MethodConfig) -> str:

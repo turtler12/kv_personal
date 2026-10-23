@@ -564,6 +564,8 @@ class ReldepthRidgeConfig(_Config):
     (``kvt.maps.tokfeat``): ``embed_t_tm1`` = ``[E_src[id_t], E_src[id_{t-1}]]`` from the SOURCE's input embedding
     table (zeros for the previous token at a sequence start), one block shared by every target layer; position-free,
     so it joins the RoPE-free design. Every map application supplies it from the token ids (no receiver forward).
+    Source adapters: ``gqa``, ``qwen3_5`` (the block joins every k / v / h group) and ``mla_dsa``
+    (``kvt.fit.TOKEN_FEATURE_ADAPTERS``; any other is refused at plan time).
     ``embed_win`` = a causal window of those rows, ``[E_t, E_{t-1}, mean E_{t-2..t-5}, mean E_{t-6..t-13},
     mean E_{t-14..t-29}]`` (means over the lags inside the sequence, zeros when none; resets as ``embed_t_tm1``)."""
 
