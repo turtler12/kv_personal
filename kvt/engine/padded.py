@@ -593,14 +593,17 @@ class PaddedEngine:
         mean = (sum(_pages(need_of(r)) - (r.prefix.length // PAGE if r.prefix is not None else 0) for r in run)
                 + sum(map(_pages, prefixes.values()))) / len(run)
         n = fixed or _pow2(len(run))
-        for _ in range(2):   # the step's logits (and a per-slot cost: Gemma-4's sliding rings) follow the slots
-            budget = kv_budget_bytes(self.adapter, run, n)
-            pages = tp.agree_min(min(max(0, budget - n * per_slot) // page_bytes, n * _pages(capacity + 1),
-                                     cap or 1 << 62))
+        for _ in range(64):   # the step's logits (and a per-slot cost: Gemma-4's sliding rings) follow the slots:
+            budget = kv_budget_bytes(self.adapter, run, n)   # shrink until the slot count is stable (two rounds were
+            pages = tp.agree_min(min(max(0, budget - n * per_slot) // page_bytes, n * _pages(capacity + 1),   # not
+                                     cap or 1 << 62))   # enough: Gemma-31B at 200 requests went 256 -> 128 -> 0 pages)
             if fixed:
                 break
             fit = (pages * page_bytes + n * per_slot) / (mean * page_bytes + per_slot)   # = pages / mean without
-            n = min(n, 1 << max(0, int(fit).bit_length() - 1))
+            m = min(n, 1 << max(0, int(fit).bit_length() - 1))
+            if m == n:
+                break
+            n = m
         return n, pages
 
     # -- refills ----------------------------------------------------------------------------------------------------
