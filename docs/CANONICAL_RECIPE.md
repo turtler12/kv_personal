@@ -1,0 +1,102 @@
+# Canonical KV-map recipe (generic map) — specification + decision log
+
+Status: canonical on `lily` from the 2026-10-23 merge (`lily-merge`). This file is the ONE place the canonical recipe is
+specified. Anything not written here is not part of the recipe. Every choice has an owner in the decision log
+(**user** = decided by the user; **agent default** = chosen by an agent and still open for the user's review).
+Evidence: `reports/1023_datamix_rounds1-3.md`, `reports/1023_datamix_round4.md`, `reports/1023_datamix_round5.md`,
+`reports/1023_mistral_longdoc.md`, `final_plots/tokfeat/`.
+
+## 1. The recipe
+
+Recipe name: `sup1k_tok` (configs/recipes.toml) = preset `kvlingo` + `stage1.token_features = "embed_t_tm1"`.
+The previous canonical recipe `sup1k` (no token features) stays as an explicit, named recipe (legacy / non-GQA pairs).
+
+### 1.1 Stage 1 — closed-form map (`stage1`, kind `reldepth_ridge`)
+| field | value | note |
+|---|---|---|
+| method | relative-depth ridge: each target (slot, layer) is a linear map of the source KV at the `nu` source layers nearest the same relative depth | keys RoPE-free (RoPE stripped before, the receiver's RoPE re-applied after) |
+| `nu` | per pair (Qwen3: 8; Mistral: 16 — the pair's existing value) | ν 16 / 28 on Qwen3 = tie or worse (round 2) |
+| `lam` | 0.01 | |
+| `center` | false (uncentered, no bias) | |
+| `intercept` | none | |
+| `token_features` | `"embed_t_tm1"`: the SOURCE model's input embedding rows of token t and t-1 appended to every design (t-1 = zeros at a sequence start) | embedding lookups only; no receiver forward pass |
+| docs | `generic-mix-*` pool of the pair (5 families: code, dialogue, web, puzzle, chat), 200 train + 32 select docs, named in the pair's `[data].pool` | per-pair build with the pair's own tokenizer |
+| doc length | the pair's training length (Qwen3: 32,768 tokens), many docs | Mistral: 25 x 256k lost to 200 x 32k at every window (-.30) |
+| capture stride | 16 | |
+| chats in docs | rendered in the RECEIVER's own chat template | user decision |
+
+### 1.2 Stage 2 — learned adapter (`stage2`, kind `kl_distill`)
+| field | value | note |
+|---|---|---|
+| adapter | low-rank, rank 16, init_std 0.02 | rank 64 = worse (RULER -.04*, ARC -.02*) |
+| loss | forward KL to the RECEIVER's own answers, first 1,024 answer tokens (`supervise = "both"`, `window = "turn_prefix"`) | copy-weighted KL = tie; attention-map KL = -.021* |
+| data | `generic-selfstudy-v*` of the pair's receiver tokenizer: 1,380 rows (v1 families), named in the pair's `[data]` | per-tokenizer build |
+| task mix | OPEN: the generic `tasks` family (10 capability subtypes from ordinary documents) is under test (`sup1k_tok_tasks`) | added only if it wins on RULER + MRCR without a screen6 cost |
+| context cap | 8,192 prompt tokens (context_len 9,216) | 32k stage-2 contexts = tie |
+| question placement | mapped with the context (`mapped = "context+instruction"`) | native question = tie (round 3) |
+| chats in prompts | real prior turns in the receiver's chat format (mapped prefix); the self-study question is a new final user turn | user decision |
+| optimizer | lr 3e-4 constant, warmup 32, eff_batch 8, clip 1, cap 640 steps | |
+| stopping | early stop on held-out KL every 5 steps, patience 4 | |
+| seed | 0 | |
+
+### 1.3 Pairs and where the recipe applies
+| pair family | source attention | canonical recipe | why |
+|---|---|---|---|
+| Qwen3 ladder (1.7B -> 4B / 8B / 14B / 32B) | GQA | `sup1k_tok` | validated on 4B / 8B (2 seeds) / 14B |
+| Ministral-3B -> Mistral-128B | GQA | `sup1k_nu16_tok` (= its sup1k_nu16 + token features; one knob vs the current Mistral map) | user (F1); to be refit |
+| Qwen3.5 / Qwen3.8 | hybrid (DeltaNet + attention) | `sup1k_s2` (explicit non-token; nu 2 blocks) until a GPU smoke of `sup1k_s2_tok` | token features supported in code (the token block joins every k / v / h group), CPU-exactness-tested, not GPU-validated |
+| GLM-4.7-Flash -> GLM-5.3 | MLA | `sup1k` (explicit non-token) until a GPU smoke of `sup1k_tok` | same (CPU-exactness-tested) |
+| Gemma-4 (gemma4_kv) | own KV adapter | the Gemma branch's recipes | token features not implemented for gemma4_kv |
+
+## 2. Evals (canonical protocol: fair-evals)
+* Item sets as published, no length filters; each pair's window = min(source, receiver context_max) counted in each
+  model's own tokenizer; items beyond it are counted and never run.
+* Suite `screen8` = ARC, QuALITY, LongBench v2 (all 503), DevEval, MATH-500, ZebraLogic (thinking on), RULER, MRCR;
+  every eval thinking off except ZebraLogic.
+* RULER is the primary long-context measure (by category: retrieval / multi-hop / aggregation / QA, and by length).
+* MRCR runs as a real multi-turn chat in each receiver's format.
+* Multi-hop (RULER variable tracking) is reported with thinking off (canonical) and, as a diagnostic, thinking on
+  (`ruler_vt@on`): the map reaches ~.85 with thinking on vs ~.20 off.
+* Comparisons: paired by item, 95% bootstrap CI; "winning = clearly winning".
+
+## 3. Rules that are part of the recipe
+* No default tokenizer or chat format anywhere: every count, cut, filter and rendering uses the pair's own; a plan-time
+  guard refuses a pool / prompt set built with another tokenizer.
+* Chats are always rendered in the model's own chat template; past assistant reasoning follows that template's rule.
+* No receiver forward pass on the context at inference.
+* One knob per contrast; never delete results (new pins get new names; old = legacy).
+
+## 4. Known limitations (measured)
+* Multi-hop: variable tracking ~.20 with thinking off (native 8B .53); ~.85 with the receiver thinking (native 1.00).
+* Length decay: the gap to native grows with context (Qwen3 4k -.12 -> 16k -.23; Mistral: a map .92 at 4k -> .60 at 128k).
+* Token features cost ~.01-.02 on short multiple-choice tasks (ARC / QuALITY; significant at 4B).
+
+## 5. Decision log
+| # | decision | owner | evidence / note |
+|---|---|---|---|
+| D1 | canonical recipe = token features (`embed_t_tm1`) | user (2026-10-23) | RULER +.05-.07 on 3 receivers, MRCR up |
+| D2 | fair-evals = canonical eval format; old = legacy (tag `legacy-evals-v1`) | user (2026-10-22/23) | |
+| D3 | nothing defaults to a Qwen tokenizer / chat format | user | |
+| D4 | chats always in the model's own chat format (stage-1 pools: receiver template; stage-2 chat rows: real prior turns, question = new final user turn) | user | plain "User:/Assistant:" (agent choice) was rejected |
+| D5 | past reasoning in chat histories follows each model's template | user | |
+| D6 | MRCR as a real multi-turn chat | user | |
+| D7 | stage 1 = many docs at the training length (not fewer, longer docs) | evidence (Mistral round) | 25 x 256k vs 200 x 32k: -.30* |
+| D8 | rank 16 (not 64) | evidence | |
+| D9 | plain forward KL (no copy / attention terms) | evidence | |
+| D10 | ERNIE removed from the repo | user | |
+| D11 | non-GQA sources keep their non-token recipe (`sup1k_s2` for qwen3_5, `sup1k` for mla_dsa) until a token-feature GPU smoke | user (decision 2: "canonical recipe stays the EXPLICIT non-token recipe for now") | code supports them (CPU tests); not GPU-validated |
+| D12 | stage-2 context cap 8,192; answers cap 1,024 | carried over (sup1k) — open for review | 32k stage 2 tied |
+| D13 | task mix in stage 2 | OPEN (test running) | |
+| D14 | stage-1 task data (same distribution in both stages) | OPEN, lower priority (user) | |
+| D15 | Mistral canonical = `sup1k_nu16_tok` | user (F1) | one knob vs the current Mistral map |
+| D16 | task-specific maps (qwen8b-task) keep the non-token recipe | user (F2) | |
+| D17 | chat-history stage-2 rows: question native (new final turn); other rows keep the recipe's mapping | user (F3) | |
+| D18 | stage-1 pool chats: receiver template as-is incl. its reasoning block (Mistral [THINK], Qwen3 <think>, Gemma thought channel) | user (F4) | |
+| D19 | stage-2 self-study documents exclude exactly the documents in the pair's stage-1 pool (by document identity; no re-tokenizing) | user (F5, simplified) | replaces the old Qwen-counted web_excluded_rows rule |
+| D20 | GLM v2 self-study pin built now; its paid OpenRouter answers only when GLM is refit | user (F6) | |
+| D21 | ERNIE-only code deleted (GQA-MoE TP coverage dropped; a GQA MoE block is refused loudly) | user (F7) | |
+| D22 | CLAUDE.md fully rewritten; STARTUP.md recreated | user (F8) | |
+| D23 | lily's 8 flagged guard constants allowlisted | user (F9) | |
+| D24 | thinking-on chat head unified with Gemma's head_think | user (F10) | |
+| D25 | tasks-v3 MRCR decontamination by the receiver-window rule | agent default (F11) — open for review | |
+| D26 | synthetic needle eval and its FineWeb haystack reservation dropped | user | no FineWeb rows reserved for new pins |

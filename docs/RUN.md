@@ -11,8 +11,8 @@ on 2026-10-21) and is guarded by `tests/pipelines_ready/test_plans.py`. None has
 | `configs/pipelines/qwen8b-task.toml` (optional) | Qwen3 1.7B → 8B: 10 KVLingo task maps (MATH-500 / BCB as the plotted trace-tokens-1024 refits) + 16 A+LoRA controls (rank 3 and 32), each on its own bench (core13 + the 5 long-QA thinking-on evals `<dataset>@on`); the Qwen3-4B native; pair plot | 723 | 8x H200 |
 
 A pair config (`configs/pairs/*.toml`) holds only what depends on its two models: source, receiver, GPU layout,
-backends and the model-specific map rules (`map_override`: the pool cut with the pair's tokenizer, GLM's index
-intercept). The map / control recipes are named once in `configs/recipes.toml` (`sup1k`, `sup1k_nu16`, `task_{task}`,
+backends, its own data pins (`[data]`: pool and self-study prompt set, counted with its tokenizer; required) and the
+model-specific map rules (`map_override`: GLM's index intercept). The map / control recipes are named once in `configs/recipes.toml` (`sup1k`, `sup1k_nu16`, `task_{task}`,
 `lora_r3_task_{task}`, ...); they reproduce the live legacy run configs in `scratchpads/cleanup/legacy_rc/`
 (`1017_receiver_sup1k`, `1013_task_*`; `tests/config/test_presets.py` checks the field values). A pipeline job picks
 which recipes run (`maps` / `controls`), on which datasets in which thinking modes (`evals` + `think`, with item caps
@@ -42,7 +42,7 @@ the first body that reads a pin. `ls /workspace/kvt/data` must list:
 | pin | what | made by |
 |---|---|---|
 | `generic-selfstudy-v1` | stage-2 prompt contexts (1380 rows) | `python -m kvt migrate apply --only data` (from the legacy built rows) |
-| `generic-mix-v1` | stage-1 pool, Qwen3 tokenizer (240 docs; `-mistral-128b` / `-glm5.3` for the other pairs) | `python -m kvt.data.pool pin-units <export>` then `python -m kvt.data.pool build generic-mix-v1` (POOL agent) |
+| `generic-mix-v1` | stage-1 pool, Qwen3 tokenizer (240 docs; `-mistral-128b` / `-glm5.3` for the other pairs) | `python -m kvt.data.pool pin-units <export> --rule generic-mix-v1` then `python -m kvt.data.pool build generic-mix-v1 --rule generic-mix-v1 --cache-dir $HF_HUB_CACHE` (POOL agent) |
 | `eval-raw` | raw benches (BAMBOO, LongBench v2, ZebraLogic / MATH-500 / BCB parquet, QMSum release, DevEval eval file + repos + constraints + punkt, BCB eval file, taskdata) | copy of `/workspace/lambda_OT/hf/kvt-raw` without `fineweb-long`, `domain`, `logiqa2` and the 4 unused `reason/` sources |
 | `eval-hf-datasets` | datasets cache: HellaSwag, PIQA, ARC, QuALITY, ContractNLI / LongHealth parquet | copy of `/workspace/lambda_OT/hf/datasets` (no `*.lock`) |
 | `qmsum-keyfacts` | `keyfacts_gemini-2.5-flash.json` (QMSum judge input) | copy of `/workspace/lambda_OT/kvt/reason/qmsum/` |

@@ -405,7 +405,7 @@ removed 2026-10-23, docs/MIGRATION.md.)
 
 Round-9 fixer (12:45-12:49 UTC, 4x H200): the Qwen3.5 pair's stage-1 pin `generic-mix-v1-qwen3.5` was missing from
 durable (the breaker's restore failure); it is built on CPU in < 1 min by `python -m kvt.data.pool build
-generic-mix-v1-qwen3.5 --cache-dir /dev/shm/hf-hub` (file sha256 efb5073f...9901f0e, 240 docs; kept at
+generic-mix-v1-qwen3.5 --rule generic-mix-v1 --cache-dir /dev/shm/hf-hub` (file sha256 efb5073f...9901f0e, 240 docs; kept at
 `/root/kvt-test/tp-fix-r9-keep/data/`, to be pushed to `/workspace/kvt/data` by the lead) and a missing pool pin now
 names that command. On it, Qwen3.5 0.8B -> 4B stage-1 capture at TP2 (3 docs x 32k, stride 16, sup1k): split source
 1.75 s/doc, `KVT_TP_SPLIT_SOURCE=0` 3.41 s/doc, moments_sha ffadb9d2ce9df8b4 identical (bitwise). Note: the 0.8B's

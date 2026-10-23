@@ -1,5 +1,12 @@
 # METHODS.md — the three KV-transfer methods exactly as implemented
 
+> **Current state (lily-merge 2026-10-23).** The canonical generic map is KVLingo with token-identity features:
+> `sup1k_tok` for GQA sources (Qwen3; Mistral: `sup1k_nu16_tok`), the explicit non-token `sup1k_s2` (Qwen3.5 sources)
+> and `sup1k` (GLM / MLA sources) until a GPU smoke of their token-feature twins; specification and decision log:
+> `docs/CANONICAL_RECIPE.md`. Every pair's stage-1 pool and stage-2 prompt set are its own, named in its `[data]`
+> table and counted with its own tokenizer (docs/DATA.md, docs/MIGRATION.md). The legacy sections below (FineWeb
+> selection, the 1013 sweep, file:line references into the pre-cleanup toolkit) are history.
+
 What the code in `kvt/` does **right now** (checkout `lily` at `a8d7c88a`, 2026-10-14) for **ridge**, **HeteroFold** and
 **KVLingo** (`ridge_distill`), how the 1013 sweep's **generic** (FineWeb) and **task-specific** maps instantiate them,
 how a fitted map is applied at inference, and the matched **A + LoRA (task)** comparison arm. Every rule and number
@@ -73,7 +80,8 @@ scheme tag `suffstats-fp64-v1`, `kvt/suffstats.py:35`, recorded as `stage1_stats
   * candidates are tokenised without special tokens, docs shorter than `elig` are dropped, and the survivors are
     **truncated** to `context_len` (`:195`; `kvt/data.py:225-255`);
   * the first `n_train` eligible docs in key order are the training docs and the next `n_select` the selection docs (`:208`).
-* **Extra pool** `rows250k-2250k` (FineWeb rows [250k, 2.25M), past the needle rows [200k, 250k);
+* **Extra pool** `rows250k-2250k` (FineWeb rows [250k, 2.25M), past the rows [200k, 250k) that the legacy synthetic
+  needle evals reserved as haystacks: that reservation is dropped for every new pin, 2026-10-23;
   `kvt/fineweb_long.py:36-38`, `kvt/registry.py:70`). When the primary window `[0, scan_limit)` has fewer than
   `n_train + n_select` eligible docs, the whole window is ranked first. The pool's eligible docs are then appended in
   the same key order, skipping any whose content hash equals a primary-window row (`kvt/calibration.py:188-194`,
@@ -277,7 +285,10 @@ are unchanged (`:213-226`). It is never selected on eval benchmarks.
   every target (slot, layer) design becomes `[band KV features | E_src[id_t] | E_src[id_{t-1}]]` (the source's input
   embedding rows, zero previous token at position 0; one shared block of the feature groups, map input
   `(0, "tok")`), solved by the same ridge. Every application (stage-1 held-out pass, stage 2, eval prefixes) looks
-  the rows up from the token ids: no receiver forward on the context. Off by default and key-neutral.
+  the rows up from the token ids: no receiver forward on the context. Off by default and key-neutral. CANONICAL for
+  GQA sources since 2026-10-23 (`sup1k_tok`). Source adapters: `gqa`, `qwen3_5` (the block joins every feature group:
+  k, v and the DeltaNet h; replicated under head sharding) and `mla_dsa` (`ModelAdapter.token_features`; the latter two
+  CPU-exactness-tested, GPU smoke pending); any other source adapter is refused at plan time.
   `stage1.token_features = "embed_win"` (round 5): a causal window instead, `[E_t | E_{t-1} | mean E_{t-2..t-5} |
   mean E_{t-6..t-13} | mean E_{t-14..t-29}]` (5 x 2048 for Qwen3-1.7B; means over the lags inside the sequence, zeros
   when none, resets at sequence / packed / left-pad starts like the previous token), map input `(0, "tokwin")`.

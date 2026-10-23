@@ -1,12 +1,24 @@
-# Tokenizer / chat-format problems (found 2026-10-22; open)
+# Tokenizer / chat-format problems (found 2026-10-22; being fixed by lily-merge 2026-10-23)
+
+Fix status (user decision 5, 2026-10-23: fix EVERY item; docs/MIGRATION.md tracks A / B / C):
+
+| item | status |
+|---|---|
+| 1 stage-1 chat units in Qwen3 markup | open: track B renders chat units in each pool build's receiver template (`generic-mix-v2` rule), track C rebuilds the pools |
+| 2 the Qwen-cut pool without an override | FIXED by removal (decision 8, lily-merge track A) |
+| 3 stage-2 prompt set cut with Qwen counts | GUARDED (track A: `[data].prompts` per pair + `check_data_tokenizers` refuses a set counted with another tokenizer; the non-Qwen3 pairs plan with an error until fixed); rebuild per tokenizer = track C (`generic-selfstudy-v2-<tokenizer>`) |
+| 4 web-unit exclusion in Qwen tokens | REPLACED (user, D19): new self-study pins exclude exactly the stage-1 pool pin's documents by identity (no re-counting); old pins untouched; track C |
+| 5 DevEval eval file built with a 28k Qwen rule | open: track C (`eval-deveval-v2`) |
+| dormant `[items] filter_tokenizer` | FIXED (track A; re-keyed every result) |
+| task data in Qwen3-1.7B counts | GUARDED (track A: `configs/data_tokenizers.toml taskdata`; a non-Qwen3 task map / control is refused at plan time); per-tokenizer task data deferred until a non-Qwen experiment needs it |
 
 User rule (2026-10-22): **never use a common default (Qwen) tokenizer or chat format; every token count, length rule
 and chat rendering of a model pair uses that pair's own tokenizer and chat format.** Training uses 32k because that was
 Qwen3's window; evals are pair-dependent (`kvt/evals/lengths.py`: each model's own tokenizer, chat format and window).
 
-Status: the user decided (2026-10-22) to keep using the existing maps for now; these problems are recorded here and are
-NOT fixed. Every map listed under "affected" below was trained on the data described; do not treat a fix as done until
-the pools / prompt sets are rebuilt and the maps refit.
+History: on 2026-10-22 the user decided to keep using the existing maps for now and to record these problems; every
+map listed under "affected" below was trained on the data described; do not treat a fix as done until the pools /
+prompt sets are rebuilt and the maps refit (the table above says which are).
 
 ## Active (changes results today)
 

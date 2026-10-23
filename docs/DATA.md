@@ -1,5 +1,17 @@
 # The canonical data of every generic run
 
+**lily-merge 2026-10-23 (decision 4: nothing defaults to a Qwen tokenizer).** Every pair names its own data pins in a
+required `[data]` table of `configs/pairs/<pair>.toml` (`pool` = its stage-1 pool, `prompts` = its stage-2 self-study
+set); the presets read them as `"{pool}"` / `"{prompts}"`. A plan-time guard (`kvt.config.validate.
+check_data_tokenizers`) refuses any pool, prompt set, task data or generated eval set counted with another tokenizer
+than the pair's receiver's, and the pool source refuses a mismatched pin at run time. Today: the Qwen3 pairs name
+`generic-mix-v1` / `generic-selfstudy-v1` (unchanged); the Mistral, GLM and Qwen3.5 pairs name their own pool and
+still the Qwen-counted `generic-selfstudy-v1`, which the guard refuses until their v2 sets exist (track C,
+docs/MIGRATION.md). New self-study pins exclude exactly the documents of the pair's stage-1 pool pin by document
+identity (no re-tokenizing; the old Qwen-counted `web_excluded_rows` rule is not used for new pins), and no FineWeb
+rows are reserved any more (the synthetic needle evals were dropped). Builders take an explicit rule and model
+(`python -m kvt.data.pool build <pin> --rule <rule>`). The sections below describe the v1 data.
+
 The canonical thing is the BUILD RULE, not one fixed set of bytes: every pair's data is built the same way (same
 sources, same families, same split, same order, same cut rule), with token counts taken in that pair's own tokenizer,
 so the resulting documents may differ slightly between tokenizers. Source of truth = the files named below (configs +
@@ -30,10 +42,11 @@ part of the recipe.
   until the joined text reaches 32,768 tokens, so a doc is usually longer and stage 1 takes its first 32,768 tokens
   (with the model's `seq_prefix`, e.g. Mistral's `<s>`, counted in). 48 docs per family, 240 in all; their ids put key
   order equal to file order (first 200 = 40 per family).
-- One pin per tokenizer (`builds` in that file), named in the pair config (`map_override "stage1.docs.name"`):
+- One pin per tokenizer (`builds` in that file), named in the pair config (`[data].pool`; until 2026-10-23
+  `map_override "stage1.docs.name"`):
   `generic-mix-v1` (Qwen3-1.7B tokenizer, the Qwen pairs; byte-identical to the original 2026-10-16 file),
   `generic-mix-v1-mistral-128b` (Mistral pair), `generic-mix-v1-glm5.3` (GLM pair), `generic-mix-v1-qwen3.5` (Qwen3.5
-  pair; Qwen3.5-4B tokenizer). A build is made once on CPU (`python -m kvt.data.pool build <pin> --cache-dir <HF hub
+  pair; Qwen3.5-4B tokenizer). A build is made once on CPU (`python -m kvt.data.pool build <pin> --rule generic-mix-v1 --cache-dir <HF hub
   cache>`, reads `generic-mix-units-v1`, writes `data/<pin>/` on hot) and pushed to durable; a pair whose pin is not
   there stops before any step with that command in the error. The maps fitted at 31,500 /
   31,488 tokens of the Qwen-cut pool are read-only legacy entries.

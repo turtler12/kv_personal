@@ -1,5 +1,22 @@
 # Benchmarks (kvt)
 
+## Canonical eval format (lily-merge 2026-10-23)
+
+* **fair-evals is the canonical eval format** (user decision 3): the section right below is the protocol of every
+  current and future result; suite `screen8` = `screen6` (ARC, QuALITY, LongBench v2, DevEval, MATH-500, ZebraLogic
+  thinking on) + RULER + MRCR. Everything further down that describes length filters, Qwen3-token item limits or the
+  `*_28k` / `*_16k` item sets is the **legacy** format: its results are read under the tag `legacy-evals-v1`
+  (`lily` before the merge) and never compared with canonical results.
+* **Every result key changed on the merge** (`[items] filter_tokenizer` removed, docs/MIGRATION.md): old result files
+  stay on disk; canonical evals rerun.
+* **No common tokenizer**: no item set depends on a tokenizer; every window and length is counted in each model's
+  own tokenizer and chat format (`kvt/evals/lengths.py`); a generated eval set (RULER in the Mistral tokenizer,
+  `ruler_mistral`) runs only on pairs with that tokenizer (`configs/data_tokenizers.toml`, plan-time guard).
+* Pending (docs/MIGRATION.md): MRCR as a real multi-turn chat in each receiver's format (track B; re-keys MRCR) and
+  DevEval v2 without the 28k Qwen rule (track C).
+* Dropped: the synthetic FineWeb needle evals (`needle2s` / `needle2c`) and the FineWeb rows reserved as their
+  haystacks (user, 2026-10-23); RULER / MRCR are the long-context retrieval measures.
+
 ## Eval item sets and context windows (fair-evals, 2026-10-22; supersedes every length rule below)
 
 * **No eval set is filtered by length.** Each eval is its benchmark's items as published (the sampling below that is
@@ -11,7 +28,7 @@
   task controls. Still to do: DevEval's frozen file was built with a 28k rule that dropped one scorable item
   (`peewee.sort_models`); rebuilding it needs a new raw-pin file.
 * **Tokenizers**: never a common default (Qwen) tokenizer; every count uses the pair's own tokenizer and chat format.
-  Known training-data violations are listed in `docs/TOKENIZER_ISSUES.md` (open).
+  Training-data issues and their fix status: `docs/TOKENIZER_ISSUES.md`.
 * **Windows** (`kvt/evals/lengths.py`): an item needs `prompt + the eval's largest decode` tokens (generate: the retry
   budget, never clipped; choice: the longest option), counted with the decoding model's tokenizer and chat format. A
   model's window = its `ModelSpec.context_max` (native windows, no YaRN; `globals runner.eval_window` can cap it, default
