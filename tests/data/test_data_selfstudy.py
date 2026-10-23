@@ -160,11 +160,13 @@ def test_masks_on_thinking_turns(pset) -> None:
     assert continue_example(ex, unclosed, cont(supervise="answer"), fmt, tok) == "unclosed"
     with pytest.raises(ValueError, match="never closed"):
         continue_example(ex, unclosed, cont(supervise="answer", on_unclosed="error"), fmt, tok)
-    # mapped = "context": the instruction is receiver-native; both = from the row predicting tail[0] on; with
-    # supervise_question the rows predicting the instruction's tokens 1.. too (every row)
+    # mapped = "context": the instruction is receiver-native; both = from the row predicting tail[0] on (one turn
+    # token less, so exactly cont.length rows are supervised); with supervise_question the rows predicting the
+    # instruction's tokens 1.. too (every row)
     native = Example(id="r", prefix=(1, 2, 3), cont=(7, 8, 9), thinking=True, group="r")
     got = continue_example(native, turn_ids, cont(length=h + 5), fmt, tok)
-    assert got.cont == (7, 8, 9, *tail, *turn_ids[:5]) and rows(got) == list(range(2, 3 + h + 5))
+    assert got.cont == (7, 8, 9, *tail, *turn_ids[:4]) and rows(got) == list(range(2, 3 + h + 4))
+    assert sum(got.mask) == h + 5
     got = continue_example(native, turn_ids, cont(length=h + 5, supervise_question=True), fmt, tok)
     assert got.loss_rows is None
     # fixed mode: a turn shorter than the window is skipped
