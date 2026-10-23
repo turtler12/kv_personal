@@ -1,5 +1,5 @@
 # Gemma-4 E2B -> 31B overnight map iteration on the 4x H200 (2026-10-23): one pipeline, several candidate maps the
-# runner spreads over the GPUs, every map judged on DevEval n = 200 against the KV-only baseline sup1k_nu15
+# runner spreads over the GPUs, every map judged on DevEval (n = 200) + LongBench v2 against the KV-only baseline sup1k_nu15
 # (configs/pipelines/gemma4.toml: map .395, E2B .350, 31B .530, q-only .250). One knob per candidate:
 #   A gemma-4-e2b-h  sup1k            : every 31B slot reads the E2B's h (nu 8 of 35 layers)  [features]
 #   B gemma-4-e2b    sup1k_nu15_r64   : stage-2 adapter rank 16 -> 64                         [stage-2 capacity]
@@ -9,7 +9,7 @@ retries = 3
 retry_backoff_s = [60, 300, 900]
 allow_paid = true                    # the shared 31B answer set (already generated; no new paid rows)
 screen_n = 200
-evals = ["deveval"]
+evals = ["deveval", "longbench2"]      # user 2026-10-23: + LongBench v2 (thinking off; ZebraLogic needs thinking on)
 think = ["off"]
 pass = "screen"
 
