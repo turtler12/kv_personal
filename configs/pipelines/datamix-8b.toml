@@ -53,7 +53,7 @@ arms = ["natives", "generic"]
 # elsewhere? (round-4 critic: the candidate is sup1k_tok; sup1k_tok_r1 = its seed replica on RULER + MRCR)
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-8b"
-maps = ["sup1k", "sup1k_tok", "sup1k_tok_copy"]
+maps = ["sup1k", "sup1k_tok", "sup1k_tok_copy", "sup1k_tok_r1"]
 controls = []
 evals = ["screen6"]
 arms = ["native:source", "map:*", "native:receiver"]
