@@ -136,6 +136,20 @@ override = { "stage1.token_features" = "embed_t_tm1", "stage2.data.prompts" = "g
 preset = "kvlingo"
 evals = "selection"
 override = { "stage1.token_features" = "embed_t_tm1" }
+# Multi-hop ceiling test (branch chainrev, 2026-10-23; side by side with the winner sup1k_tok, which stays as it is):
+# RULER vt stays at .20 in every map arm (native 8B .53, 1.7B .65); the map answers hop 0 only and never follows a
+# reverse hop "Y = X". ONE knob vs sup1k_tok = the stage-2 prompt set: generic-selfstudy-v1's 1,380 rows verbatim + a
+# 6th "chain" family of 400 rows (22.5%): name -> name -> literal chains of 2-6 hops + 2-4 distractor chains in shell /
+# python / yaml-interpolation / prose lines through our own FineWeb haystacks (no RULER phrasing, no VAR), 70% asking
+# the REVERSE direction ("list every name that ends up holding <value>"), 30% forward; contexts 1k-8k, prompts <= 8,192
+# Qwen3-8B tokens, thinking off (configs/prompts/generic-selfstudy-chain-qwen3-v1.toml). Coupled: n_train / n_heldout
+# = v1's 1,280 / 100 + 371 / 29 chain rows (22.5% chain in both); prompt_cap / context_len = v1's 8192 / 9216 (the
+# default, spelled out); question mapped as sup1k_tok (the default). Same stage 1 (s1_tok's map), supervision,
+# optimizer, early stopping.
+[maps.sup1k_tok_chain]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage1.token_features" = "embed_t_tm1", "stage2.data.prompts" = "generic-selfstudy-chain-qwen3-v1", "stage2.data.n_train" = 1651, "stage2.data.n_heldout" = 129, "stage2.data.prompt_cap" = 8192, "stage2.data.context_len" = 9216 }
 # Causal token window (round 5, 2026-10-23: the mapped cache lacks context bound across several tokens; vt never
 # follows a reverse hop, mk3 falls back to recent look-alike lines): one knob vs s1_tok / sup1k_tok =
 # stage1.token_features embed_t_tm1 -> embed_win = [E_t, E_{t-1}, mean E_{t-2..t-5}, mean E_{t-6..t-13},

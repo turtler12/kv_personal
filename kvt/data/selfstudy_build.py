@@ -1498,7 +1498,8 @@ def chain_rows(cands: Sequence[Mapping[str, Any]], n: int, fit: BudgetFit, salt:
     """``n`` rows of the chain family (:mod:`kvt.data.chain_gen`) and their sidecar records, in k order.
 
     Row k: ``rng = Random(sha256(salt \\0 row \\0 k))``; target whole prompt ``round(2 ** U(10, log2(L - A)))`` (first
-    draw); style ``STYLES[k % 4]``, question mode ``MODES[k % 10]`` (70% reverse, 30% forward); the task from
+    draw); (style, question mode) = :func:`kvt.data.chain_gen.row_kind` (``STYLES[k % 4]``, ``MODES[(k // 4) % 10]``:
+    70% reverse, 30% forward in every style); the task from
     ``Random(sha256(salt \\0 block \\0 k))``; line positions = uniform fractions from ``rng`` (sorted when the row's
     lines keep their order). A target below question + lines + :data:`CHAIN_MIN_HAY` haystack tokens is raised to
     that. Haystacks as :func:`copy_rows`: ``cands`` in salted order, rows in decreasing target order (ties: k) take the
@@ -1516,8 +1517,7 @@ def chain_rows(cands: Sequence[Mapping[str, Any]], n: int, fit: BudgetFit, salt:
     for k in range(n):
         rng = random.Random(int(_hs(salt, "row", str(k)), 16))
         target = min(fit.budget, CG.log_uniform(rng, 2 ** CHAIN_LOG2_LO, fit.budget))
-        t = CH.make_task(CH.STYLES[k % len(CH.STYLES)], CH.MODES[k % len(CH.MODES)],
-                         random.Random(int(_hs(salt, "block", str(k)), 16)))
+        t = CH.make_task(*CH.row_kind(k), random.Random(int(_hs(salt, "block", str(k)), 16)))
         over = fit.prompt_tokens(F, "", t.question)
         blk = sum(fit.count(b) for b in t.blocks) + 2 * len(t.blocks)
         need = target - over - blk
@@ -1731,8 +1731,8 @@ def _build_added_chain(model: str, context_len: int, answers_cap: int, pin: str,
                           "kvt.data.pool.haystack_candidates); candidates in sha256(salt \\0 'haystack' \\0 uid) "
                           "order, rows take docs in decreasing target order, each the first unused doc whose natural "
                           "length >= its haystack need + 64; the doc head is cut by the head_tokens rule",
-        "chain_tasks": f"row k: style = {CH.STYLES}[k % 4], question mode = {CH.MODES}[k % 10] (7 reverse : 3 "
-                       f"forward); the task from Random(sha256(salt \\0 'block' \\0 k)): a chain of {CH.HOPS[0]}-"
+        "chain_tasks": f"row k: style = {CH.STYLES}[k % 4], question mode = {CH.MODES}[(k // 4) % 10] (7 "
+                       f"reverse : 3 forward in every style); the task from Random(sha256(salt \\0 'block' \\0 k)): a chain of {CH.HOPS[0]}-"
                        f"{CH.HOPS[1]} hops (names[0] holds a literal, names[i] copies names[i - 1]) + "
                        f"{CH.DISTRACTORS[0]}-{CH.DISTRACTORS[1]} distractor chains of {CH.DISTRACTOR_HOPS[0]}-"
                        f"{CH.DISTRACTOR_HOPS[1]} hops with other literals (the first starts from a one-character "

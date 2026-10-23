@@ -38,7 +38,7 @@ def test_generators() -> None:
     hay = _hay(1)
     looks = 0
     for seed in range(400):
-        style, mode = CH.STYLES[seed % 4], CH.MODES[seed % 10]
+        style, mode = CH.row_kind(seed)
         t = CH.make_task(style, mode, random.Random(seed))
         assert t == CH.make_task(style, mode, random.Random(seed))
         assert not CH.banned_in(t)
@@ -72,7 +72,7 @@ def test_generators() -> None:
 def test_verify_catches_damaged_contexts() -> None:
     hay = _hay(3)
     for seed in range(80):
-        t = CH.make_task(CH.STYLES[seed % 4], CH.MODES[seed % 10], random.Random(seed))
+        t = CH.make_task(*CH.row_kind(seed), random.Random(seed))
         ctx = _place(t, hay, seed)
         link = next(b for b in t.blocks if t.detail["names"][1] in b and t.detail["names"][0] in b)
         assert CH.verify(ctx.replace(link + "\n", "", 1).replace(link, ""), t)              # a hop removed
@@ -103,10 +103,10 @@ def test_parse_styles() -> None:
 
 
 def test_shares() -> None:
-    modes = [CH.MODES[k % len(CH.MODES)] for k in range(400)]
-    assert modes.count("reverse") == 280 and modes.count("forward") == 120
-    styles = [CH.STYLES[k % len(CH.STYLES)] for k in range(400)]
-    assert all(styles.count(s) == 100 for s in CH.STYLES)
+    kinds = [CH.row_kind(k) for k in range(400)]
+    for st in CH.STYLES:                                     # 100 rows per style, 70 reverse / 30 forward each
+        assert sum(s == st for s, _ in kinds) == 100
+        assert sum(s == st and m == "forward" for s, m in kinds) == 30
     for b in ("assigned the value", "find all variables", "variable"):                      # RULER vt wording
         assert b in CH.BANNED
     for q in [*CH.PHRASINGS["reverse"], *CH.PHRASINGS["forward"]]:
@@ -143,7 +143,7 @@ def test_chain_build(roots: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatc
     assert [r["family"] for r in rows[:100 + n_held]].count("chain") == n_held
     assert {r["id"] for r in rows[:100 + n_held] if r["family"] != "chain"} == {r["id"] for r in base[:100]}
     side = json.loads((roots / "data/chain-fixture/chain_facts.json").read_text())
-    assert [(s["style"], s["mode"]) for s in side] == [(CH.STYLES[k % 4], CH.MODES[k % 10]) for k in range(n_add)]
+    assert [(s["style"], s["mode"]) for s in side] == [CH.row_kind(k) for k in range(n_add)]
     used = {s["haystack"]["uid"] for s in side}
     assert len(used) == n_add and not used & {"fineweb:0", "fineweb:1", "fineweb:2", "fineweb:3"}  # excluded docs
     assert {s["haystack"]["side"] for s in side} == {"stream"}
@@ -165,7 +165,8 @@ def test_chain_build(roots: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatc
             s = next(x for x in side if x["id"] == r.id)
             assert n == s["prompt_tokens"] and r.instruction == s["question"]
     train, held = split_rows(pset, n_train=len(rows) - 100 - n_held, n_heldout=100 + n_held)
-    assert sum(r.family == "chain" for r in held) == n_held and sum(r.family == "chain" for r in train) == n_add - n_held
+    assert sum(r.family == "chain" for r in held) == n_held
+    assert sum(r.family == "chain" for r in train) == n_add - n_held
 
 
 def test_real_split_shares() -> None:

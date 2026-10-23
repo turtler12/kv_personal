@@ -1,0 +1,43 @@
+# Multi-hop ceiling test on Qwen3-1.7B -> Qwen3-8B (branch chainrev, 2026-10-23), side by side with the winner
+# sup1k_tok (its fit and eval rows are cache hits from datamix-8b.toml; nothing of it is refit or overwritten):
+# sup1k_tok_chain = sup1k_tok + the stage-2 prompt set generic-selfstudy-chain-qwen3-v1 (v1 + 400 reverse / forward
+# name-chain rows; one knob: the prompt set, n_train / n_heldout coupled). Primary read: RULER vt (variable tracking;
+# every map arm .20, native 8B .53, 1.7B .65) and RULER overall; MRCR; ARC + QuALITY as the canaries of the short-task
+# cost. Thinking off; natives are cache hits. The map fits on ONE GPU.
+#
+# Plan (CPU-checked on the dev pod 2026-10-23, scratchpads/chainrev/verify_chain_pin.py; NOT yet run on a GPU):
+# * Held fixed vs sup1k_tok: stage 1 = s1_tok's map (same fit inputs: generic-mix-v1 docs at 32768, nu 8, lam .01,
+#   uncentered, token_features embed_t_tm1); stage 2 = rank-16 lowrank KL adapter, forward KL, receiver answers cap
+#   1024 (thinking off rows as stored), supervise turn_prefix, mapped context+instruction, prompt_cap 8192 /
+#   context_len 9216, optimizer (640-step cap, eff_batch 8, lr 3e-4 constant, warmup 32, clip 1), early stop on held-out
+#   KL (every 5, patience 4), seed. Resolved recipe diff = stage2.data.{prompts, n_train 1280 -> 1651, n_heldout
+#   100 -> 129} only. Couplings (declared): the early-stop held-out set gains the 29 held-out chain rows; at the same
+#   step cap passes per row drop (1,280 -> 1,651 train rows), as for the copy set.
+# * `kvt run --plan` (CPU, 4x141): 93 steps, 0 plan errors; sup1k_tok's fit digest 6d4085830bec4d66 == datamix-8b's
+#   (and datamix-8b / tokfeat-8b output keys identical to the datamix checkout's). New keys: answers (8B on the chain
+#   set), fit sup1k_tok_chain, its 4 evals + scores, and native 8B on MRCR at screen_n (cache hit if another pipeline
+#   stored it).
+# * Read (report, the user decides): paired deltas vs sup1k_tok with document-clustered 95% CIs on RULER (overall, vt,
+#   without the UUID tasks), MRCR, ARC, QuALITY; vt items' outputs (how many hops are listed). Clearly winning = RULER
+#   CI > 0 or vt clearly up (>= .30 with the items listing >= 2 names) with no ARC / QuALITY / MRCR cost.
+# * Run when GPUs are free (NOT while mistral-longdoc-core holds the pod): pod worktree of branch chainrev, source
+#   /root/kvc/scripts/env.sh, `python -m kvt run configs/pipelines/chainrev-8b.toml --plan`, then the runner.
+gpus = "auto"
+retries = 3
+retry_backoff_s = [60, 300, 900]
+allow_paid = false
+screen_n = 100
+evals = ["ruler", "mrcr", "arc", "quality"]
+think = ["off"]
+pass = "full"
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-8b"
+maps = ["sup1k_tok", "sup1k_tok_chain"]
+controls = []
+arms = ["native:source", "map:*", "native:receiver"]
+
+[[plots]]
+name = "qwen1.7b-8b-chainrev"
+pairs = ["qwen3-1.7b__qwen3-8b"]
+arms = ["natives", "generic"]

@@ -12,10 +12,10 @@ per line, the lines spread through a FineWeb haystack. Questions (:data:`MODES` 
   order is correct; the gold lists them in hop order).
 * ``forward``: "what value does <last name> end up with" -- answer = the literal (all hops followed).
 
-Styles (:data:`STYLES`; one per row, one line format per row): ``shell`` (``export cfg_k3=$cfg_a9``), ``python``
-(``x7 = y2``, string / int literals), ``yaml`` (OmegaConf interpolation ``key: ${other}``; YAML anchors cannot chain
-an alias into a new anchor), ``prose`` (``The setting cfg_k3 is copied from cfg_a9.``, several phrasings per line). In
-the code styles the lines appear in definition order (a name is defined before it is referenced, every chain's order
+Styles (:data:`STYLES`; one per row, one line format per row; :func:`row_kind`): ``shell``
+(``export cfg_k3=$cfg_a9``), ``python`` (``x7 = y2``, string / int literals), ``yaml`` (OmegaConf interpolation
+``key: ${other}``; YAML anchors cannot chain an alias into a new anchor), ``prose`` (``The setting cfg_k3 is copied
+from cfg_a9.``, several phrasings per line). In the code styles the lines appear in definition order (a name is defined before it is referenced, every chain's order
 kept, chains interleaved); prose rows are in definition order or shuffled (50%).
 
 Everything is drawn from ``random.Random`` instances seeded by the caller (deterministic per row). No benchmark text:
@@ -34,7 +34,8 @@ from typing import Any
 
 from kvt.data import copy_gen as CG
 
-__all__ = ["BANNED", "MODES", "PHRASINGS", "STYLES", "ChainTask", "banned_in", "make_task", "parse", "verify"]
+__all__ = ["BANNED", "MODES", "PHRASINGS", "STYLES", "ChainTask", "banned_in", "make_task", "parse",
+           "row_kind", "verify"]
 
 STYLES = ("shell", "python", "yaml", "prose")
 MODES = ("reverse", "reverse", "forward", "reverse", "reverse", "forward", "reverse", "reverse", "forward", "reverse")
@@ -154,6 +155,12 @@ def _line(rng: random.Random, style: str, kind: str, a: str, b: str = "", value:
     if style == "python" and value_kind == "number":
         return ph["final_int"][0].format(a=a, value=value)
     return rng.choice(ph["final"]).format(a=a, value=value)
+
+
+def row_kind(k: int) -> tuple[str, str]:
+    """(style, question mode) of row k: ``STYLES[k % 4]``, ``MODES[(k // 4) % 10]`` (every style 7 reverse : 3
+    forward)."""
+    return STYLES[k % len(STYLES)], MODES[(k // len(STYLES)) % len(MODES)]
 
 
 def make_task(style: str, mode: str, rng: random.Random) -> ChainTask:
