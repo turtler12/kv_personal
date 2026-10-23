@@ -1,0 +1,226 @@
+{
+  "completed_at": "2026-10-23T01:58:53.258788+00:00",
+  "created_at": "2026-10-23T01:14:02.753747+00:00",
+  "errors": [],
+  "identity": {
+    "cont": 16,
+    "device": "cuda:7",
+    "lengths": [
+      1000000
+    ],
+    "mapper_path": "/home/ubuntu/kvt/mappers/q25-3B-to-q25-72B/mapper-k8-l0.01-s16-std0-268fe75a2b96-ridge_distill.safetensors",
+    "mapper_sha256": "6e6dff14853cc0a3681a5d23ad738b3b64f94b70c00fc2fd5d8f6972802b6583",
+    "needle_depths": [
+      0.1,
+      0.5,
+      0.9
+    ],
+    "pool_docs": 64,
+    "quality_docs": 1,
+    "source": "q25-3B",
+    "target": "q25-72B",
+    "ttft_reps": 1,
+    "warmups": 0
+  },
+  "invocations": [
+    {
+      "at": "2026-10-23T01:14:02.753775+00:00",
+      "metrics": [
+        "ttft"
+      ]
+    }
+  ],
+  "lengths": {
+    "1000000": {
+      "length": 1000000,
+      "quality": {},
+      "ttft": {
+        "native": [],
+        "native_summary": {
+          "count": 0,
+          "max_ms": null,
+          "mean_ms": null,
+          "min_ms": null,
+          "p50_ms": null
+        },
+        "speedup": null,
+        "transfer": [
+          {
+            "error": {
+              "at": "2026-10-23T01:58:53.233331+00:00",
+              "context": {},
+              "length": 1000000,
+              "message": "CUDA out of memory. Tried to allocate 1.91 GiB. GPU 0 has a total capacity of 79.18 GiB of which 864.31 MiB is free. Including non-PyTorch memory, this process has 78.33 GiB memory in use. Of the allocated memory 77.80 GiB is allocated by PyTorch, and 18.68 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)",
+              "stage": "ttft.transfer",
+              "traceback": "Traceback (most recent call last):\n  File \"/home/ubuntu/kv_1m/tools/long_context_campaign.py\", line 332, in run_ttft\n    measure(arm, True, repetition)\n  File \"/home/ubuntu/kv_1m/tools/long_context_campaign.py\", line 303, in measure\n    decode_boundary(target.model, boundary, cache)\n  File \"/home/ubuntu/kv_1m/kvt/decode.py\", line 78, in decode_boundary\n    cache = create_dynamic_cache(device_legacy)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv_1m/kvt/cache_adapter.py\", line 88, in create_dynamic_cache\n    return _dynamic_from_legacy(legacy, dynamic_cache)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv_1m/kvt/cache_adapter.py\", line 304, in _dynamic_from_legacy\n    return from_legacy(legacy)\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/transformers/cache_utils.py\", line 1027, in from_legacy_cache\n    cache.update(key_states, value_states, layer_idx)\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/transformers/cache_utils.py\", line 776, in update\n    keys, values = self.layers[layer_idx].update(key_states, value_states, cache_kwargs)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/kv-venv/lib/python3.12/site-packages/transformers/cache_utils.py\", line 120, in update\n    self.values = torch.cat([self.values, value_states], dim=-2)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntorch.OutOfMemoryError: CUDA out of memory. Tried to allocate 1.91 GiB. GPU 0 has a total capacity of 79.18 GiB of which 864.31 MiB is free. Including non-PyTorch memory, this process has 78.33 GiB memory in use. Of the allocated memory 77.80 GiB is allocated by PyTorch, and 18.68 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)\n",
+              "type": "OutOfMemoryError"
+            },
+            "gpu_peaks": [
+              {
+                "allocated_bytes": 83533048320,
+                "index": 0,
+                "name": "NVIDIA H100 80GB HBM3",
+                "reserved_bytes": 83552632832
+              },
+              {
+                "allocated_bytes": 76067749888,
+                "index": 1,
+                "name": "NVIDIA H100 80GB HBM3",
+                "reserved_bytes": 76086771712
+              },
+              {
+                "allocated_bytes": 76067749888,
+                "index": 2,
+                "name": "NVIDIA H100 80GB HBM3",
+                "reserved_bytes": 76086771712
+              },
+              {
+                "allocated_bytes": 76067749888,
+                "index": 3,
+                "name": "NVIDIA H100 80GB HBM3",
+                "reserved_bytes": 76086771712
+              },
+              {
+                "allocated_bytes": 76067749888,
+                "index": 4,
+                "name": "NVIDIA H100 80GB HBM3",
+                "reserved_bytes": 76086771712
+              },
+              {
+                "allocated_bytes": 76067749888,
+                "index": 5,
+                "name": "NVIDIA H100 80GB HBM3",
+                "reserved_bytes": 76086771712
+              },
+              {
+                "allocated_bytes": 31748260352,
+                "index": 6,
+                "name": "NVIDIA H100 80GB HBM3",
+                "reserved_bytes": 31752978432
+              },
+              {
+                "allocated_bytes": 63187821568,
+                "index": 7,
+                "name": "NVIDIA H100 80GB HBM3",
+                "reserved_bytes": 69598183424
+              }
+            ],
+            "ok": false,
+            "recorded_at": "2026-10-23T01:58:53.234415+00:00",
+            "repetition": 0
+          }
+        ],
+        "transfer_summary": {
+          "count": 0,
+          "max_ms": null,
+          "mean_ms": null,
+          "min_ms": null,
+          "p50_ms": null
+        }
+      }
+    }
+  },
+  "metadata": {
+    "environment": {
+      "argv": [
+        "tools/long_context_campaign.py",
+        "--mapper-path",
+        "/home/ubuntu/kvt/mappers/q25-3B-to-q25-72B/mapper-k8-l0.01-s16-std0-268fe75a2b96-ridge_distill.safetensors",
+        "--lengths",
+        "1000000",
+        "--pool-docs",
+        "64",
+        "--cont",
+        "16",
+        "--quality-docs",
+        "1",
+        "--ttft-reps",
+        "1",
+        "--warmups",
+        "0",
+        "--device",
+        "cuda:7",
+        "--out",
+        "/home/ubuntu/results/3b72b-1m/chunk2048-transfer-1m.json",
+        "--metrics",
+        "ttft",
+        "--timeout-seconds",
+        "21600",
+        "--local-files-only"
+      ],
+      "captured": {
+        "HF_HOME": "/home/ubuntu/hf",
+        "KVT_MAP_ON_SOURCE": "1",
+        "KVT_PACKED": "1",
+        "KVT_PREFILL_CHUNK": "2048",
+        "KVT_ROOT": "/home/ubuntu/kvt",
+        "KVT_SHARD": "q25-72B=cuda:0,1,2,3,4,5,6",
+        "KVT_SHARD_FRAC": "0.55",
+        "KVT_TTFT_ARMS": "transfer",
+        "KVT_YARN": "factor=32",
+        "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+      },
+      "platform": "Linux-6.8.0-1046-nvidia-x86_64-with-glibc2.35",
+      "python": "3.12.12 (main, Dec 17 2025, 21:10:06) [Clang 21.1.4 ]",
+      "shard": "q25-72B=cuda:0,1,2,3,4,5,6",
+      "shard_fraction": "0.55",
+      "yarn": "factor=32"
+    },
+    "git": {
+      "commit": "2b1d97d8005988859bec1c50ef45b5e2e8695630",
+      "dirty": true
+    },
+    "pool": {
+      "documents": 64,
+      "needed_tokens": 1000017,
+      "requested_tokens_per_document": 15626,
+      "tokens": 1000064
+    },
+    "started_at": "2026-10-23T01:14:02.753321+00:00",
+    "visible_gpus": [
+      {
+        "index": 0,
+        "name": "NVIDIA H100 80GB HBM3",
+        "total_memory_bytes": 85017624576
+      },
+      {
+        "index": 1,
+        "name": "NVIDIA H100 80GB HBM3",
+        "total_memory_bytes": 85017624576
+      },
+      {
+        "index": 2,
+        "name": "NVIDIA H100 80GB HBM3",
+        "total_memory_bytes": 85017624576
+      },
+      {
+        "index": 3,
+        "name": "NVIDIA H100 80GB HBM3",
+        "total_memory_bytes": 85017624576
+      },
+      {
+        "index": 4,
+        "name": "NVIDIA H100 80GB HBM3",
+        "total_memory_bytes": 85017624576
+      },
+      {
+        "index": 5,
+        "name": "NVIDIA H100 80GB HBM3",
+        "total_memory_bytes": 85017624576
+      },
+      {
+        "index": 6,
+        "name": "NVIDIA H100 80GB HBM3",
+        "total_memory_bytes": 85017624576
+      },
+      {
+        "index": 7,
+        "name": "NVIDIA H100 80GB HBM3",
+        "total_memory_bytes": 85017624576
+      }
+    ]
+  },
+  "schema": "long-context-campaign/v1",
+  "status": "complete",
+  "updated_at": "2026-10-23T01:58:53.258800+00:00"
+}
