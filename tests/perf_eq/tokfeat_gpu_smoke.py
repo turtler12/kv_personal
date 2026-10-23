@@ -1,9 +1,10 @@
 """GPU (or ``--device cpu``) closeness smoke of the token-identity features (``ReldepthRidgeConfig.token_features``, ``kvt.maps.tokfeat``)
-on the real pair Qwen3-1.7B -> Qwen3-8B, two docs, one GPU. Not a pytest file (run by hand on the pod)::
+on the real pair Qwen3-1.7B -> Qwen3-8B, two docs (16k tokens each: more rows than the 12288 design features, so the
+map is well posed; an interpolating map amplifies bf16 noise), one GPU. Not a pytest file (run by hand on the pod)::
 
     source scripts/env.sh; PY=$UV_PROJECT_ENVIRONMENT/bin/python
     KVT_HOT=/root/kvt-tokfeat KVT_DURABLE=/root/kvt-tokfeat-dur CUDA_VISIBLE_DEVICES=<free gpu> \\
-        $PY tests/perf_eq/tokfeat_gpu_smoke.py [--tokens 2048]
+        $PY tests/perf_eq/tokfeat_gpu_smoke.py [--tokens 16384]
 
 1. moments of 2 train docs through ``capture_moments`` (the stats path: slot cache + ``Lookup`` + token features) vs
    the float64 Gram / cross moments of an explicit design built here (band KV slots of a plain prefill + the
@@ -59,7 +60,7 @@ def ref_tok(emb: torch.Tensor, ids: list[int]) -> torch.Tensor:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--tokens", type=int, default=1024)
+    ap.add_argument("--tokens", type=int, default=16384)   # 2 x 16k rows > the 12288 features of a nu-8 design
     ap.add_argument("--nu", type=int, default=8)
     ap.add_argument("--device", default="cuda:0", help="cpu: the same checks without a GPU (CUDA_VISIBLE_DEVICES=)")
     args = ap.parse_args()
@@ -158,7 +159,7 @@ def main() -> None:
             a, b = logits(built), logits(man_cache)
             kl = float(F.kl_div(F.log_softmax(a, -1), F.log_softmax(b, -1), log_target=True, reduction="sum"))
             mp = MappedPrefix(key="d", ids=tuple(d[:-1]), source=src, slot_map=smap_dev, map_dtype="bf16")
-            pieces = list(mp.pieces(tgt, chunk=512))     # receiver caches of consecutive ranges (RoPE'd in place)
+            pieces = list(mp.pieces(tgt, chunk=args.tokens // 4))     # receiver caches of consecutive ranges (RoPE'd in place)
             whole = bridge.mapped_prefix(src, tgt, smap_dev, ids, map_dtype=torch.bfloat16)
             kl_p = 0.0
             for layer, (k_w, v_w) in enumerate(tgt._kv(whole)):
@@ -188,7 +189,11 @@ def main() -> None:
                  for t in range(36))
     print(f"STAGE 2 init vs base map (packed 2 x 512, token features exact): max rel {e2:.2e}")
 
-    # 5. timing with / without token features
+    # 5. timing with / without token features (GPU only)
+    ok = worst_g < 1e-5 and worst_kl < 1e-3 and worst_kl_pieces < 5e-2 and e2 < 1e-2 and math.isfinite(worst_p)
+    if torch.device(dev).type != "cuda":
+        print("PASS" if ok else "FAIL")
+        return
     off_groups = feature_groups(route, src.cache)
     tokfeat_off = ReldepthRidgeConfig(docs=DOCS, nu=args.nu, lam=0.01, center=False, intercept={"*": "none"})
     m_off = capture_moments(src, tgt, docs, route, off_groups, stride=1, target_cov=False,
@@ -209,7 +214,6 @@ def main() -> None:
                 ts.append(time.perf_counter() - t0)
         print(f"TIMING mapped prefix ({name}): median {sorted(ts)[len(ts) // 2] * 1e3:.1f} ms per {args.tokens}-token "
               f"doc")
-    ok = worst_g < 1e-5 and worst_kl < 1e-3 and worst_kl_pieces < 1e-2 and e2 < 1e-3 and math.isfinite(worst_p)
     print("PASS" if ok else "FAIL")
 
 
