@@ -96,8 +96,14 @@ split = [8, 2, 10]                  # train / val / test patients
 split_salt = "longhealth-split-v1"
 [benches.ruler]
 per_cell = 10                       # items per (length, task) cell: 13 tasks x 3 lengths x 10 = 390 (stratified sample)
-[benches.ruler_mistral]
+# RULER generated in a pair's own tokenizer (kvt/evals/benches/longctx.py ruler_gen; scripts/ruler_generate.sh): today
+# the Mistral-Medium-3.5-128B set (eval ruler_mistral), NVIDIA/RULER c3f5e3b4f87f, max_seq_length = window - 192
+[benches.ruler_gen]
 per_cell = 10                       # items per (window, task) cell: 13 tasks x 7 windows (4k ... 256k) x 10 = 910
+pin = "eval-ruler-mistral"          # the data pin (MANIFEST: RULER commit, tokenizer pin + file shas, seeds, inputs)
+dir = "ruler/c3f5e3b4f87f"          # <dir>/<window>/test-00000-of-00001.parquet inside the pin
+windows = [4096, 8192, 16384, 32768, 65536, 131072, 262144]
+salt = "ruler-mistral-v1"           # item order within a (window, task) cell
 [benches.mrcr]
 per_cell = 10                       # items per (needles, length bin) cell: 3 x 8 x 10 = 240 (stratified sample)
 [benches.math500]

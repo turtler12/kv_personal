@@ -13,9 +13,9 @@ from kvt.config.keys import result_key
 from kvt.config.load import load_evals, load_model
 from kvt.evals import benches
 from kvt.evals.benches.core import Record
-from kvt.evals.benches.longctx import (LONGCTX_PIN, RULER_CATEGORY, RULER_DIR, RULER_LENGTHS, RULER_MISTRAL_LENGTHS,
-                                       RULER_MISTRAL_PIN, RULER_SOURCES, build_ruler_mistral_pin, mrcr_bin,
-                                       mrcr_transcript, round_robin_cells, split_ruler_input)
+from kvt.evals.benches.longctx import (LONGCTX_PIN, RULER_CATEGORY, RULER_DIR, RULER_LENGTHS, RULER_SOURCES,
+                                       build_ruler_pin, mrcr_bin, mrcr_transcript, round_robin_cells, ruler_set,
+                                       split_ruler_input)
 from kvt.scoring.mrcr import grade
 from kvt.scoring.ruler import ruler_score
 
@@ -42,7 +42,7 @@ def test_round_robin_and_bins() -> None:
         "User: hi\n\nAssistant: yo"
 
 
-# ------------------------------------------------------------------ ruler_mistral (RULER in the Mistral tokenizer)
+# ---------------------------------------------- ruler_gen (RULER generated in a pair's tokenizer; eval ruler_mistral)
 RULER_INPUTS = {   # RULER prepare.py ``input`` shapes (the prompt without its answer prefix), one per task family
     "niah_single_1": ("A special magic number is hidden within the following text. Make sure to memorize it. I will "
                       "quiz you about the number afterwards.\nThe grass is green.\nOne of the special magic numbers for "
@@ -71,9 +71,12 @@ def test_split_ruler_input() -> None:
         split_ruler_input("vt", "no question here")
 
 
+WINDOWS = tuple(1 << k for k in range(12, 19))
+
+
 def _fake_ruler_work(work: Path, n: int) -> Path:
     """A ruler_generate.sh work dir: n rows per (window, task), the generator inputs; returns a tokenizer dir."""
-    for window in RULER_MISTRAL_LENGTHS:
+    for window in WINDOWS:
         for task in RULER_CATEGORY:
             fam = next((t for t in RULER_INPUTS if t.split("_")[0] == task.split("_")[0]), "niah_single_1")
             ctx, q = RULER_INPUTS[fam]
@@ -92,35 +95,45 @@ def _fake_ruler_work(work: Path, n: int) -> Path:
     return tok
 
 
-def test_ruler_mistral_pin_and_loader(roots: Path, tmp_path: Path) -> None:
+def test_ruler_sets() -> None:
+    """ruler = the published set (no pin in its limits: every key and file unchanged); ruler_gen = the globals table."""
+    assert ruler_set(RULES.bench("ruler")) == (LONGCTX_PIN, RULER_DIR, RULER_LENGTHS, "ruler-v1")
+    assert RULER_LENGTHS == (4096, 8192, 16384) and RULER_DIR == "ruler/24adceac8a0e"
+    assert ruler_set(RULES.bench("ruler_gen")) == ("eval-ruler-mistral", "ruler/c3f5e3b4f87f", WINDOWS,
+                                                   "ruler-mistral-v1")
+    with pytest.raises(ValueError, match="windows"):
+        ruler_set({"pin": "p", "dir": "d", "windows": (), "salt": "s"})
+
+
+def test_ruler_gen_pin_and_loader(roots: Path, tmp_path: Path) -> None:
     tok = _fake_ruler_work(tmp_path / "work", 2)
-    build_ruler_mistral_pin(str(tmp_path / "work"), str(tok), num_samples=2)
-    root = roots / "data" / RULER_MISTRAL_PIN
+    build_ruler_pin("ruler_gen", str(tmp_path / "work"), str(tok), "org/tok", "abc", num_samples=2)
+    root = roots / "data" / "eval-ruler-mistral"
     man = json.loads((root / "MANIFEST.json").read_text())
-    assert len(man["files"]) == 7 + 4 and man["provenance"]["ruler"]["windows"] == list(RULER_MISTRAL_LENGTHS)
+    assert len(man["files"]) == 7 + 4 and man["provenance"]["ruler"]["windows"] == list(WINDOWS)
+    assert man["provenance"]["tokenizer"] == {"id": "org/tok", "revision": "abc", "files_sha256": {
+        n: hashlib.sha256(b"{}").hexdigest() for n in ("tokenizer.json", "tokenizer_config.json")}}
     for f in man["files"]:
         assert hashlib.sha256((root / f["path"]).read_bytes()).hexdigest() == f["sha256"]
     assert man["cells"]["262144/qa_2"] == {"rows": 2, "ruler_length_min": 262144 - 300,
                                            "ruler_length_max": 262145 - 300}
     with pytest.raises(ValueError, match="2 rows, want 3"):                       # a short cell is refused
-        build_ruler_mistral_pin(str(tmp_path / "work"), str(tok), num_samples=3)
+        build_ruler_pin("ruler_gen", str(tmp_path / "work"), str(tok), "org/tok", "abc", num_samples=3)
+    with pytest.raises(ValueError, match="no generated pin"):
+        build_ruler_pin("ruler", str(tmp_path / "work"), str(tok), "org/tok", "abc", num_samples=2)
 
     spec = load_evals().evals["ruler_mistral@off"]
     assert (spec.bench, spec.scorer, spec.n, spec.budget_first, spec.plot_split, spec.data) == (
-        "ruler_mistral", "ruler", 910, 128, "category", ("eval-ruler-mistral",))
-    its = benches.bench("ruler_mistral").items("eval", prompt=spec.prompt, rules=RULES)
+        "ruler_gen", "ruler", 910, 128, "category", ("eval-ruler-mistral",))
+    its = benches.bench("ruler_gen").items("eval", prompt=spec.prompt, rules=RULES)
     assert len(its) == 7 * 13 * 2
     first = {(it.meta["length"], it.meta["task"]) for it in its[:91]}            # round robin: one per cell first
-    assert len(first) == 91 and {int(L) for L, _ in first} == set(RULER_MISTRAL_LENGTHS)
+    assert len(first) == 91 and {int(w) for w, _ in first} == set(WINDOWS)
     it = next(i for i in its if i.id == "262144-vt-1")
     assert it.context == RULER_INPUTS["vt"][0] + "[262144 vt 1]\n"
     assert it.question == RULER_INPUTS["vt"][1] + "\n\nAnswer in the form: Answer: the answer is ..."
     assert json.loads(it.gold) == ["ans1", "x"] and it.meta["max_new_tokens"] == "30"
     assert it.meta["category"] == "multi-hop tracing" and it.doc == "document:262144-vt-1"
-    ruler = benches.bench("ruler")                                    # the existing set: its pin, files, salt unchanged
-    assert (ruler.pin, ruler.ruler_dir, ruler.lengths, ruler.salt) == (LONGCTX_PIN, RULER_DIR, RULER_LENGTHS,
-                                                                        "ruler-v1")
-    assert RULER_LENGTHS == (4096, 8192, 16384) and RULER_DIR == "ruler/24adceac8a0e"
 
 
 def test_existing_longctx_keys_unchanged() -> None:
