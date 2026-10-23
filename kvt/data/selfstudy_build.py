@@ -1894,12 +1894,42 @@ def tasks_schedule(n_add: int, n_held: int) -> list[dict[str, Any]]:
 
 def _chat_convs(fit: BudgetFit, exclude: set[str], salt: str) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """The chat conversation candidates: pin CHAT_UNITS_PIN rows on TASKS_CHAT_SIDES minus ``exclude`` (v1's chat
-    units), in sha256(salt \\0 chat \\0 uid) order."""
+    units), each with ``plain`` = its plain transcript (:func:`kvt.data.tasks_gen.plain_conversation`; a unit that
+    cannot be rendered cleanly is dropped and counted), in sha256(salt \\0 chat \\0 uid) order."""
+    from kvt.data import tasks_gen as TG
+
     man, sha, rows = read_pin(CHAT_UNITS_PIN)
-    us = [r for r in rows if r["side"] in TASKS_CHAT_SIDES and r["uid"] not in exclude]
+    us, unclean = [], []
+    for r in rows:
+        if r["side"] not in TASKS_CHAT_SIDES or r["uid"] in exclude:
+            continue
+        plain = TG.plain_conversation(r["text"])
+        if plain is None:
+            unclean.append(r["uid"])
+            continue
+        us.append({**r, "plain": plain})
     us.sort(key=lambda r: _hs(salt, "chat", r["uid"]))
     return us, {"chat_units_pin": CHAT_UNITS_PIN, "chat_units_sha256": sha, "candidates": len(us),
-                "excluded_v1": len(exclude), "sides": dict(Counter(r["side"] for r in us))}
+                "excluded_v1": len(exclude), "dropped_not_plain": len(unclean),
+                "sides": dict(Counter(r["side"] for r in us))}
+
+
+def special_token_rows(tok: Any, texts: Mapping[str, str]) -> dict[str, list[int]]:
+    """Per row id: the ids of the receiver tokenizer's special / added tokens (``all_special_ids`` = the stage-2
+    loader's check in kvt.data.examples, plus every added-vocabulary id such as Qwen3's ``<think>``) that the row's
+    text encodes to (``add_special_tokens=False``); only rows with at least one are returned."""
+    from kvt.models.chat import encode
+
+    special = {int(i) for i in getattr(tok, "all_special_ids", ()) or ()}
+    get_added = getattr(tok, "get_added_vocab", None)
+    if callable(get_added):
+        special |= {int(i) for i in get_added().values()}
+    out = {}
+    for rid, text in texts.items():
+        hit = [i for i in encode(tok, text) if i in special]
+        if hit:
+            out[rid] = hit
+    return out
 
 
 def _mrcr_ngrams() -> Any:
@@ -1976,7 +2006,8 @@ def tasks_rows(docs: Mapping[str, Sequence[Doc]], convs: Sequence[Mapping[str, A
     stratified uniform), else v. Code / web / dialogue rows take the first unused doc (salted order) whose natural
     length >= need + 64, cut by head_cut so the whole prompt (question included) is <= the target, the generator run
     on the cut (Random(sha256(salt \\0 gen \\0 k))); None -> the next unused doc. Chat rows pack whole conversations
-    (verbatim Qwen3 markup, stage-1's prefix + response text) up to the target, ending with an open user turn."""
+    as plain transcripts (kvt.data.tasks_gen.plain_conversation: 'User: ' / 'Assistant: ' messages, think blocks
+    dropped, no chat markup) up to the target."""
     import math
     import random
 
@@ -2012,7 +2043,7 @@ def tasks_rows(docs: Mapping[str, Sequence[Doc]], convs: Sequence[Mapping[str, A
 
         from kvt.data.longdoc import ngram_hashes
 
-        hit = bool(np.isin(ngram_hashes(c["text"]), mrcr).any())
+        hit = bool(np.isin(ngram_hashes(c["plain"]), mrcr).any())
         (mrcr_hit if hit else mrcr_ok).add(c["uid"])
         return not hit
 
@@ -2129,8 +2160,7 @@ def _realise_chat(fit: BudgetFit, F: str, sub: str, convs: Sequence[Mapping[str,
                   ) -> tuple[str, list[str], tuple[str, Any, int]] | None:
     """A chat row: whole conversations packed (salted order, unused, MRCR-clean) while their tokens fit the target
     (at most 8; turn / chatrecall: at least 3, each at most a third of the budget; chatrecall: at least 2 of one AM
-    category), shuffled by ``prng``,
-    joined by newlines and closed with an open user turn; the context = that text after the leading user head.
+    category), shuffled by ``prng``; the context = their plain transcripts joined by a blank line (no chat markup).
     Up to 20 packings (each skipping the previous packing's first conversation)."""
     import random
 
@@ -2150,7 +2180,7 @@ def _realise_chat(fit: BudgetFit, F: str, sub: str, convs: Sequence[Mapping[str,
             if scanned > TASKS_SCAN:
                 break
             if c["uid"] not in conv_tok:
-                conv_tok[c["uid"]] = fit.count(c["text"])
+                conv_tok[c["uid"]] = fit.count(c["plain"])
             n = conv_tok[c["uid"]] + 1
             if tot + n > budget or n > budget / n_min or not clean(c):
                 continue
@@ -2174,8 +2204,7 @@ def _realise_chat(fit: BudgetFit, F: str, sub: str, convs: Sequence[Mapping[str,
         order = list(chosen)
         prng.shuffle(order)
         while order:
-            full = "\n".join(c["text"] for c in order) + "\n<|im_start|>user"
-            ctx = full[len(TG.CHAT_HEAD):]
+            ctx = TG.CHAT_SEP.join(c["plain"] for c in order)
             o = dict(opts)
             if sub == "chatrecall":
                 o["categories"] = [c["category"] for c in order]
@@ -2344,6 +2373,17 @@ def _build_added_tasks(model: str, context_len: int, answers_cap: int, pin: str,
     if gate_fail and gates:
         raise AssertionError("tasks build gates failed: " + "; ".join(gate_fail))
     out = interleave(base[:N_HELDOUT], trows[:n_heldout_add]) + interleave(base[N_HELDOUT:], trows[n_heldout_add:])
+    user_texts = {}
+    for r in out:     # the stage-2 loader's user text (kvt.data.examples): v1 rows assembled, tasks rows ctx + question
+        if r["family"] == TASKS_FAMILY:
+            user_texts[r["id"]] = user_text(TASKS_FAMILY, r["context"], r["fill"]["question"])
+        else:
+            a = assemble(cfg, r)
+            user_texts[r["id"]] = a.context + a.instruction
+    hit = special_token_rows(tok, user_texts)
+    if hit:
+        raise AssertionError(f"{len(hit)} rows encode to special / added tokens of the {spec.name} tokenizer (chat "
+                             f"markup as text): {sorted(hit)[:5]}")
     n_held = N_HELDOUT + n_heldout_add
     pos = {r["id"]: i for i, r in enumerate(out)}
     for s in side:
@@ -2408,14 +2448,20 @@ def _build_added_tasks(model: str, context_len: int, answers_cap: int, pin: str,
                            "cut the generator returns a task (generator rng Random(sha256(salt \\0 'gen' \\0 k)))",
         "tasks_chat": f"chat rows: whole AM-Qwen3 conversations of pin {CHAT_UNITS_PIN} (sha256 "
                       f"{cinfo['chat_units_sha256'][:12]}...; the legacy builder's AM-Qwen3 draw, seed 1, 6,000 rows, "
-                      "prefix + response verbatim with its <think> block = stage-1's chat unit text), sides "
-                      + ", ".join(TASKS_CHAT_SIDES) + " (never the pool side), minus v1's chat units and every "
-                      "conversation sharing a word 13-gram with the MRCR eval items (all 240 items' user requests; the "
-                      "whole transcripts of the items within 32k), in sha256(salt \\0 'chat' \\0 uid) order; packed "
+                      "one user / assistant exchange each, stored with Qwen3 markup), sides "
+                      + ", ".join(TASKS_CHAT_SIDES) + " (never the pool side), minus v1's chat units, each rendered "
+                      "as a PLAIN transcript (kvt.data.tasks_gen.plain_conversation: 'User: <message>' and "
+                      "'Assistant: <reply>' joined by a blank line, contents stripped, the reply's <think>...</think> "
+                      "reasoning block DROPPED; a conversation with an empty message, a line starting 'User:' / "
+                      "'Assistant:', an unclosed think block or any chat markup of any model is not used: "
+                      f"{cinfo['dropped_not_plain']} dropped), minus every conversation whose plain transcript "
+                      "shares a word 13-gram with the MRCR eval items (all 240 items' user requests; the whole "
+                      "transcripts of the items within 32k), in sha256(salt \\0 'chat' \\0 uid) order; packed "
                       "while their tokens fit the target (at most 8; turn / chatrecall >= 3, each <= a third of the "
-                      "budget; chatrecall >= 2 of one AM category), shuffled by Random(sha256(salt \\0 'pack' \\0 k)), joined by newlines and closed "
-                      "by '\\n<|im_start|>user'; the stored context = that text after its leading user head, so the "
-                      "question is the next user message",
+                      "budget; chatrecall >= 2 of one AM category), shuffled by Random(sha256(salt \\0 'pack' \\0 "
+                      "k)); the stored context = the transcripts joined by a blank line (no chat markup: the "
+                      "receiver's own chat format wraps the whole user turn, the question follows the transcript); "
+                      "'my' = the User side, 'your' = the Assistant side",
         "tasks_subtypes": "next = the line (code) / sentence after (70%) or before a quoted unique anchor (5-40 "
                           "tokens; prefer anchors with a word-Jaccard >= .5 look-alike); span = a paragraph from its "
                           "first 8 words (copy rule) / a whole def or class (60-800 tokens) of a named file; kth = the "
@@ -2434,7 +2480,10 @@ def _build_added_tasks(model: str, context_len: int, answers_cap: int, pin: str,
                         "kvt.data.copy_gen.verify); gates: each position decile 7-13% of the position-bearing rows, "
                         "kth / chatrecall look-alike after the gold >= 60%, absent share of quoted rows 8-12%, no "
                         "banned phrase in any question, no word 8-gram shared by a phrasing and an eval prompt "
-                        "string (configs/evals, RULER questions, MRCR asks), no MRCR 13-gram in a used conversation",
+                        "string (configs/evals, RULER questions, MRCR asks), no MRCR 13-gram in a used conversation; "
+                        "every row's user text (v1 rows assembled, tasks rows context + question) encodes to ZERO "
+                        "special / added tokens of the receiver tokenizer (all_special_ids + the added vocabulary: no "
+                        "chat markup as text)",
         "tasks_salt": salt,
         "tasks_thinking": "off (through the receiver's thinking rule: toggle = off)",
         "tasks_phrasings": json.dumps(TG.PHRASINGS, sort_keys=True),
