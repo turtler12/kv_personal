@@ -24,9 +24,12 @@ The two legacy rules this reproduces (pinned in ``tests/data``):
 
 * selfstudy (``glm5_map.stage2_docs`` layout): ``prefix`` = the decoding model's chat head + the user text in one
   piece (``mapped = "context+instruction"``), or ``head + PromptRow.context`` with ``native`` = the instruction encoded
-  on its own (``mapped = "context"``). Rows whose one-piece prompt exceeds ``prompt_cap`` are skipped and counted
-  (DECISIONS #35); ``mode = "fixed"`` skips (counts) turns shorter than the window. Every stored turn is checked
-  against the prompt it was generated from (``AnswerRow.prompt_sha`` = h16 of the one-piece prompt + tail).
+  on its own (``mapped = "context"``). A chat row (``PromptRow.history``, decision 6b) is
+  ``kvt.models.chat.conversation_ids``: ``prefix`` = the opener + every prior turn in the receiver's format, ``native``
+  = the self-study question as a new final user turn under EITHER ``mapped`` value (F3 / D17). Rows whose prompt
+  exceeds ``prompt_cap`` are skipped and counted (DECISIONS #35); ``mode = "fixed"`` skips (counts) turns shorter
+  than the window. Every stored turn is checked against the prompt it was generated from (``AnswerRow.prompt_sha`` =
+  h16 of the prompt ids + tail). Message / context text never holds special tokens (``chat.check_plain``).
 * traces (old ``task_stage2.build_trace_items``): ``prefix`` / ``native + tail`` = the two pieces of the traces eval's
   prompt; trace = the row's ``gen_ids``, trailing stop ids removed on thinking-off benches; the ``globals [traces]``
   filters drop looped / empty rows and keep or drop out-of-budget rows (all counted).
@@ -128,18 +131,17 @@ def _prompts(data: SelfStudyData, prompts: PromptSet, receiver: ModelSpec, tok: 
     if prompts.name != data.prompts:
         raise ValueError(f"recipe names prompt set {data.prompts!r}, got {prompts.name!r}")
     fmt = chat.for_spec(receiver)
-    special = frozenset(int(i) for i in getattr(tok, "all_special_ids", ()) or ())
-    head_special = {t: collections.Counter(i for i in chat.encode(tok, fmt.head_for(t)) if i in special)
-                    for t in (True, False)}
     train_rows, held_rows = split_rows(prompts, n_train=data.n_train, n_heldout=data.n_heldout)
     notes: dict[str, object] = {"prompt_set": prompts.name, "prompt_sha": prompts.sha, "prompt_cap": data.prompt_cap,
                                 "rows_heldout": len(held_rows), "rows_train": len(train_rows), "dropped_over_cap": []}
 
     def ex(r: PromptRow) -> tuple[Example, str] | None:
         flag = prompt_row_thinking(r.thinking, receiver, None, None)
+        chat.check_plain(tok, [r.context, r.instruction, *chat.message_texts(r.history)],
+                         f"prompt row {r.id} ({fmt.name} tokenizer)")
+        if r.history:
+            return _history_example(r, flag)
         one = tuple(chat.user_ids(fmt, tok, r.context + r.instruction, thinking=flag))
-        if collections.Counter(i for i in one if i in special) != head_special[flag]:
-            raise ValueError(f"prompt row {r.id}: its text encodes to special tokens of the {fmt.name} tokenizer")
         if len(one) > data.prompt_cap:
             _count(notes, "over_cap", r.id)
             return None
@@ -149,6 +151,17 @@ def _prompts(data: SelfStudyData, prompts: PromptSet, receiver: ModelSpec, tok: 
         prefix = tuple(chat.user_ids(fmt, tok, r.context, thinking=flag))
         return Example(id=r.id, prefix=prefix, cont=tuple(chat.encode(tok, r.instruction)), thinking=flag,
                        group=r.id), gen_sha
+
+    def _history_example(r: PromptRow, flag: bool) -> tuple[Example, str] | None:
+        ids, split = chat.conversation_ids(fmt, tok, r.history, r.instruction, thinking=flag)
+        tail = chat.tail_ids(fmt, tok, flag)
+        if tuple(ids[len(ids) - len(tail):]) != tuple(tail):
+            raise ValueError(f"prompt row {r.id}: the assistant opening is not a token boundary of its chat prompt")
+        if len(ids) - len(tail) > data.prompt_cap:
+            _count(notes, "over_cap", r.id)
+            return None
+        return Example(id=r.id, prefix=tuple(ids[:split]), cont=tuple(ids[split: len(ids) - len(tail)]), thinking=flag,
+                       group=r.id), h16(ids)
 
     def keep(rows: Sequence[PromptRow]) -> list[tuple[Example, str]]:
         return [x for x in (ex(r) for r in rows) if x is not None]

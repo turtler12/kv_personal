@@ -35,3 +35,23 @@ def test_generic_selfstudy_v1_equals_legacy(roots) -> None:
     bad = [r.id for r, old in zip(pset.rows, legacy, strict=True)
            if head + r.context + r.instruction != old["prefix"] or r.thinking != old["thinking"]]
     assert bad == []
+
+
+# the prompt_sha of every Qwen3 prompt set as its answer sets on the pod recorded it (policy/*/header.json): the chat
+# row history field (lily-merge decision 6b) re-keys nothing (rows without a history hash as before)
+PROMPT_SHAS = {"generic-selfstudy-v1": "7ddff239c36d1cb5", "generic-selfstudy-L32k-qwen3-v1": "b7fb64d4c0fcd28d",
+               "generic-selfstudy-chain-qwen3-v1": "7eddbab1e26ddfbc",
+               "generic-selfstudy-copy-qwen3-v1": "47946aba19f872d0",
+               "generic-selfstudy-tasks-qwen3-v1": "7b3935e9648e7461",
+               "generic-selfstudy-tasks-qwen3-v2": "c1e8fb4f922162b1"}
+
+
+@pytest.mark.parametrize("name", sorted(PROMPT_SHAS))
+def test_prompt_sha_goldens_on_the_real_pins(name: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    import os
+
+    real = os.environ.get("KVT_TEST_REAL_HOT")
+    if real is None or not (Path(real) / "data" / name).is_dir():
+        pytest.skip("KVT_TEST_REAL_HOT (a hot root with the real prompt-set pins) not set")
+    monkeypatch.setenv("KVT_HOT", real)
+    assert load_prompt_set(name).sha == PROMPT_SHAS[name]

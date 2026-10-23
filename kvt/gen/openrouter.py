@@ -13,12 +13,13 @@ the reasoning field, ``inline`` = a close marker inside the content, ``none``) m
 request on an endpoint whose ``reasoning_returned`` is ``full`` / ``summary`` and ``none`` otherwise. Legacy endpoints
 (``OpenRouterEndpoint.legacy``) only name migrated rows and are refused here.
 
-Requests. One user message (the request's ``messages``); ``max_tokens`` = ``max_new`` (the provider counts reasoning
+Requests. The request's ``messages`` (one user message; a chat row's prior turns + its new user turn); ``max_tokens`` = ``max_new`` (the provider counts reasoning
 + answer tokens); the request's sampling (``keys.plain``: no-op ``min_p`` / ``presence_penalty`` left out; greedy =
 temperature 0); ``seed`` = ``req.seed % (2**31 - 1)`` (sent, but sampling is provider-side: recorded, not
 reproducible); ``reasoning`` = ``{**endpoint.reasoning, "effort": effort}`` (no ``effort`` key when it is None) when
 thinking, ``{"enabled": false}`` when not; ``usage.include``. ``strict_prompt_ids`` requests (answer sets) first check
-that the message re-encodes to ``prompt_ids`` (head + content in one piece, then the assistant-open tail).
+that the messages re-encode to ``prompt_ids`` (one message: head + content in one piece, then the assistant-open tail;
+several: ``kvt.models.chat.conversation_ids``).
 
 Replies. Accepted: finish ``length``, or ``stop`` with a non-empty answer (an empty answer is re-asked, then accepted
 from attempt ``GlobalsConfig.reask.empty_accept_from``). Transient failures back off ``min(90, 2**a) * (1 + U(0, 0.25))`` s for up to
@@ -311,12 +312,17 @@ class OpenRouterGenerator:
         resolve_thinking(req.thinking, self.spec, self.backend, None)   # refused before anything is paid
         msgs = [dict(m) for m in req.messages]
         if req.strict_prompt_ids:
-            if len(msgs) != 1 or msgs[0].get("role") != "user":
-                raise ValueError(f"{req.row_id}: strict prompt ids need exactly one user message")
-            ids = chat.user_ids(self.fmt, self.tok, msgs[0]["content"], thinking=req.thinking) \
-                + chat.tail_ids(self.fmt, self.tok, req.thinking)
+            if msgs[-1].get("role") != "user":
+                raise ValueError(f"{req.row_id}: strict prompt ids need a final user message")
+            if len(msgs) == 1:
+                ids = chat.user_ids(self.fmt, self.tok, msgs[0]["content"], thinking=req.thinking) \
+                    + chat.tail_ids(self.fmt, self.tok, req.thinking)
+            else:     # real prior turns + a new user turn (kvt.models.chat.conversation_ids)
+                history = [chat.Message.of(m) for m in msgs[:-1]]
+                ids, _split = chat.conversation_ids(self.fmt, self.tok, history, str(msgs[-1]["content"]),
+                                                    thinking=req.thinking)
             if tuple(ids) != tuple(req.prompt_ids):
-                raise ValueError(f"{req.row_id}: the user message does not re-encode to the prompt ids")
+                raise ValueError(f"{req.row_id}: the chat messages do not re-encode to the prompt ids")
         return msgs
 
     def _raw_reply(self, req: GenRequest, body: Mapping[str, Any]) -> Reply | None:

@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     from transformers import PreTrainedTokenizerBase
 
     from kvt.config.schema import CorpusData, DocSetConfig
+    from kvt.models.chat import Message
 
 
 @dataclass(frozen=True)
@@ -102,13 +103,18 @@ class Example:
 @dataclass(frozen=True)
 class PromptRow:
     """One prompt of a pinned prompt set (generic-selfstudy-v1): ``context`` (the mapped piece) + ``instruction``,
-    the per-row ``thinking`` flag (ModelSpec.thinking == "toggle" uses it) and the source ``family``."""
+    the per-row ``thinking`` flag (ModelSpec.thinking == "toggle" uses it) and the source ``family``.
+
+    ``history`` (lily-merge 2026-10-23, decision 6b): a chat row's conversation as REAL prior turns (rendered in the
+    receiver's chat format by ``kvt.models.chat.conversation_ids``: the mapped prefix); its ``context`` is then "" and
+    ``instruction`` is the self-study question, a NEW final user turn, always native (F3 / D17)."""
 
     id: str
     context: str
     instruction: str
     thinking: bool
     family: str
+    history: tuple[Message, ...] = ()
 
 
 @dataclass(frozen=True)

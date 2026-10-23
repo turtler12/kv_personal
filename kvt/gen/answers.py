@@ -51,7 +51,7 @@ if TYPE_CHECKING:
 
 __all__ = ["PROMPT_ORDER", "ROWS_FORMAT", "answers_dir", "ensure_answers", "extend_seed_index", "flag_key",
            "header_from_json", "plan_header", "prompt_ids", "read_answers", "read_header", "read_index_map",
-           "seed_rule"]
+           "request_messages", "seed_rule"]
 
 ROWS_FORMAT = "kvt-answers-rows-v1"
 PROMPT_ORDER = "prompt_order"
@@ -73,10 +73,22 @@ def seed_rule(backend: BackendId) -> dict[str, object]:
 def prompt_ids(header: AnswerSetHeader, row: PromptRow, tok: PreTrainedTokenizerBase, *, thinking: bool,
                fmt: chat.ChatFormat | None = None) -> tuple[int, ...]:
     """Prompt ids of a row: ``head_for(thinking)`` + user text (``context + instruction``) in one piece, then the
-    assistant-open tail of its resolved thinking flag (``prompt_row_thinking``)."""
+    assistant-open tail of its resolved thinking flag (``prompt_row_thinking``). A chat row (``row.history``):
+    :func:`kvt.models.chat.conversation_ids` of its real prior turns + the instruction as a new user turn (its tail
+    checked against the header's)."""
     fmt = fmt or chat.chat_format(header.chat, header.chat_options)
-    return tuple(chat.user_ids(fmt, tok, row.context + row.instruction, thinking=thinking)) \
-        + tuple(header.tail_ids[flag_key(thinking)])
+    tail = tuple(header.tail_ids[flag_key(thinking)])
+    if row.history:
+        ids, _split = chat.conversation_ids(fmt, tok, row.history, row.instruction, thinking=thinking)
+        if tuple(ids[len(ids) - len(tail):]) != tail:
+            raise ValueError(f"prompt row {row.id}: its chat prompt does not end with the header's tail ids")
+        return tuple(ids)
+    return tuple(chat.user_ids(fmt, tok, row.context + row.instruction, thinking=thinking)) + tail
+
+
+def request_messages(row: PromptRow) -> tuple[dict[str, str], ...]:
+    """The chat messages an API backend receives for a row: its prior turns (``history``) + the user text."""
+    return (*(m.as_api() for m in row.history), {"role": "user", "content": row.context + row.instruction})
 
 
 # ------------------------------------------------------------------------------------------------- header
@@ -244,7 +256,7 @@ def ensure_answers(header: AnswerSetHeader, prompts: Sequence[PromptRow], seed_i
             budget[p.id] = header.cap - len(header.tail_ids[flag_key(flag)])
             reqs[p.id] = GenRequest(
                 row_id=p.id, prompt_ids=prompt_ids(header, p, tok, thinking=flag, fmt=fmt),
-                messages=({"role": "user", "content": p.context + p.instruction},), thinking=flag,
+                messages=request_messages(p), thinking=flag,
                 max_new=budget[p.id], sampling=header.sampling[flag_key(flag)], seed=item_seed(0, str(index[p.id])),
                 stop_ids=frozenset(header.stop_ids), strict_prompt_ids=True)
         collect = _Collector(log, reqs, budget, index, tok, cut_extra=reask.cut_extra if remote else None)

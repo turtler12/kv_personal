@@ -13,8 +13,15 @@ when the instruction is "". :class:`PromptRow` splits that text at the instructi
 wraps ``context + instruction`` (``kvt.models.chat.user_ids``). Prompts are text, tokenized per receiver.
 
 Identity is content only: ``PromptSet.sha = h16([[id, user text, thinking], ...])`` in row order (the ``prompt_sha``
-of ``answers_key`` / ``run_key``). Split rule of a ``SelfStudyData`` recipe: held-out = the first ``n_heldout`` rows,
-train = the next ``n_train``.
+of ``answers_key`` / ``run_key``); a row with a chat history appends ``[[role, content, reasoning], ...]`` to its entry
+(rows without one hash as before, so every existing set keeps its sha). Split rule of a ``SelfStudyData`` recipe:
+held-out = the first ``n_heldout`` rows, train = the next ``n_train``.
+
+**Chat rows** (lily-merge 2026-10-23, decision 6b): a contexts row may carry ``"messages"`` (``[{"role", "content"[,
+"reasoning"]}, ...]``: a conversation opening with a user message and ending with an assistant reply) with an empty
+``"context"``. Its :class:`PromptRow` has ``history`` = those messages (real prior turns in the receiver's chat format,
+the mapped prefix), ``context`` "" and ``instruction`` = the row's instruction (the assembly template's text after the
+context): the self-study question as a new final user turn.
 """
 
 from __future__ import annotations
@@ -36,7 +43,8 @@ __all__ = ["assemble", "contexts_from_legacy", "load_prompt_set", "prompt_sha", 
 
 def prompt_sha(rows: Sequence[PromptRow]) -> str:
     """The content hash of a prompt set (module docstring)."""
-    return h16([[r.id, r.context + r.instruction, r.thinking] for r in rows])
+    return h16([[r.id, r.context + r.instruction, r.thinking]
+                + ([[[m.role, m.content, m.reasoning] for m in r.history]] if r.history else []) for r in rows])
 
 
 def _fields(text: str) -> set[str]:
@@ -52,18 +60,36 @@ def _template(cfg: PromptSetConfig, family: str, row_id: str, fill: Mapping[str,
 def assemble(cfg: PromptSetConfig, row: Mapping[str, object]) -> PromptRow:
     """The prompt row of one contexts row (module docstring)."""
     rid, family, context, fill = row["id"], row["family"], row["context"], row["fill"]
-    if not (isinstance(rid, str) and isinstance(context, str) and context and isinstance(fill, Mapping)
+    raw = row.get("messages")
+    if not (isinstance(rid, str) and isinstance(context, str) and (context or raw) and isinstance(fill, Mapping)
             and all(isinstance(v, str) for v in fill.values())):
         raise ValueError(f"prompt set {cfg.name}: bad contexts row {rid!r} (id, family, context, fill)")
     if family not in cfg.families:
         raise ValueError(f"prompt set {cfg.name}: row {rid} has unknown family {family!r}")
     instruction = _template(cfg, family, rid, fill).text.format(**fill)
+    if raw is not None:
+        return _chat_row(cfg, rid, str(family), context, instruction, raw)
     if instruction:
         head, tail = cfg.assemble.template.split("{instruction}")
         first, rest = head.format(context=context), instruction + tail.format(context=context)
     else:
         first, rest = cfg.assemble.empty_instruction.format(context=context), ""
     return PromptRow(id=rid, context=first, instruction=rest, thinking=cfg.families[family].thinking, family=family)
+
+
+def _chat_row(cfg: PromptSetConfig, rid: str, family: str, context: str, instruction: str, raw: object) -> PromptRow:
+    """A chat row (module docstring): history = the messages, the instruction a new final user turn."""
+    from kvt.models.chat import Message
+
+    if context or not isinstance(raw, list) or not raw or not instruction:
+        raise ValueError(f"prompt set {cfg.name}: chat row {rid} needs an empty context, messages and an instruction")
+    history = tuple(Message.of(m) for m in raw)
+    if history[0].role != "user" or history[-1].role != "assistant":
+        raise ValueError(f"prompt set {cfg.name}: chat row {rid}'s messages must open with the user and end with an "
+                         "assistant reply")
+    _head, tail = cfg.assemble.template.split("{instruction}")
+    return PromptRow(id=rid, context="", instruction=instruction + tail.format(context=""),
+                     thinking=cfg.families[family].thinking, family=family, history=history)
 
 
 def load_prompt_set(name: str, *, root: Path | None = None) -> PromptSet:

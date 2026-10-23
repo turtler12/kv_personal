@@ -498,3 +498,21 @@ def test_rate_limiter_backoff(tmp_path: Path) -> None:
     lim.backoff(30.0)
     lim.wait()
     assert slept[-1] == pytest.approx(30.0)
+
+
+def test_strict_check_with_prior_turns(qwen: TinyModel, tmp_path: Path) -> None:
+    """A chat row's request (lily-merge decision 6b): prior turns + a new user turn, sent as messages and checked to
+    re-encode (``chat.conversation_ids``) to the prompt ids."""
+    tok, fmt = chat_tok(qwen.spec), chat.for_spec(qwen.spec)
+    hist = [chat.Message("user", "t17 t18"), chat.Message("assistant", "t19", reasoning="t21")]
+    ids, _split = chat.conversation_ids(fmt, tok, hist, "t20", thinking=True)
+    msgs = (*(m.as_api() for m in hist), {"role": "user", "content": "t20"})
+    r = GenRequest(row_id="h", prompt_ids=tuple(ids), messages=msgs, thinking=True, max_new=50, sampling=THINK, seed=7,
+                   stop_ids=chat.stop_ids(fmt, tok), strict_prompt_ids=True)
+    fake = FakeOpenRouter()
+    assert run(generator(qwen.spec, fake, tmp_path), [r])["h"].finish == "stop"
+    assert fake.calls[0]["messages"] == [dict(m) for m in msgs]
+    with pytest.raises(ValueError, match="re-encode"):
+        run(generator(qwen.spec, FakeOpenRouter(), tmp_path), [replace(r, prompt_ids=tuple(ids[:-1]))])
+    with pytest.raises(ValueError, match="final user"):
+        run(generator(qwen.spec, FakeOpenRouter(), tmp_path), [replace(r, messages=msgs[:2])])
