@@ -383,8 +383,9 @@ class Runner:
             self._poll(child, now)
         st = self.statuses()
         done = frozenset(k for k, s in st.items() if s == "done")
-        ready = [k for k in self.dag.ready(done)
-                 if st[k] in ("pending", "ready") and k not in self.children and self.not_before.get(k, 0) <= now]
+        needed = self._needed(done)
+        ready = [k for k in self.dag.ready(done) if k in needed
+                 and st[k] in ("pending", "ready") and k not in self.children and self.not_before.get(k, 0) <= now]
         if not self.stopping():
             ordered = self.dag.order(ready)
             placed = self.sched.pick([(k, self.dag.steps[k].res) for k in ordered])
@@ -396,8 +397,27 @@ class Runner:
             return True
         if self.stopping():
             return False
-        waiting = [k for k in self.dag.ready(done) if st[k] in ("pending", "ready") and k not in self.children]
+        waiting = [k for k in self.dag.ready(done)
+                   if k in needed and st[k] in ("pending", "ready") and k not in self.children]
         return bool(waiting)
+
+    def _needed(self, done: frozenset[StepKey]) -> set[StepKey]:
+        """Steps still worth running: not done, and a sink (nothing depends on it) or a dependency of a needed step.
+        A step whose every consumer is done is skipped: on a fresh pod the restore brings a finished map but not the
+        stats it was fitted from (55 GB of moments; recomputing them cost ~30 GPU-min and 110 GB of disk)."""
+        users: dict[StepKey, list[StepKey]] = defaultdict(list)
+        for k, n in self.dag.steps.items():
+            for d in n.deps:
+                users[d].append(k)
+        memo: dict[StepKey, bool] = {}
+
+        def need(k: StepKey) -> bool:
+            if k not in memo:
+                memo[k] = False                     # a cycle (none in a DAG) would read as not needed
+                memo[k] = k not in done and (not users[k] or any(need(u) for u in users[k]))
+            return memo[k]
+
+        return {k for k in self.dag.steps if need(k)}
 
     def _batches(self, placed: Sequence[Assignment], left: Sequence[StepKey]) -> dict[StepKey, list[StepKey]]:
         """Ready nodes no GPU takes now (``left``, priority order), each given to the least loaded process launched
@@ -527,7 +547,8 @@ class Runner:
             return EXIT_WRITER
         if any(s == "failed" for s in st.values()):
             return EXIT_FAILED
-        if all(s == "done" for s in st.values()):
+        done = frozenset(k for k, s in st.items() if s == "done")
+        if not self._needed(done):              # every step done, or only steps nothing needs (_needed)
             return EXIT_OK
         return EXIT_STOPPED
 

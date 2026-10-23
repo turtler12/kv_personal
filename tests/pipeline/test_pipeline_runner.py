@@ -211,6 +211,18 @@ def test_idempotent_restart_runs_nothing(env: Path) -> None:
     assert [r["key"] for r in runs(env)][-1] == str(keys["b"])
 
 
+def test_dependency_of_done_consumers_is_skipped(env: Path) -> None:
+    """A fresh pod restored a finished map but not its stats: the stats step (every consumer done) never runs, a
+    needed sink still runs after its done dependency, and the run exits OK."""
+    led = Ledger(env / "ledger.sqlite")
+    steps = {"stats": {"gpus": 1}, "fit": {"deps": ["stats"]}, "eval": {"deps": ["fit"]}}
+    dag, keys = make_dag(env, steps, led)
+    (env / "done").mkdir(exist_ok=True)
+    (env / "done" / str(keys["fit"])).touch()
+    assert drive(make_runner(env, dag, led, pipe(2))) == EXIT_OK
+    assert [r["key"] for r in runs(env)] == [str(keys["eval"])]
+
+
 def test_dead_pid_lease_is_requeued(env: Path) -> None:
     led = Ledger(env / "ledger.sqlite")
     dag, keys = make_dag(env, {"x": {"gpus": 1}}, led)
