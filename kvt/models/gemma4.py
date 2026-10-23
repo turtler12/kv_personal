@@ -1089,6 +1089,25 @@ class Gemma4KvAdapter(Gemma4Adapter):
 
 CROSS_ROUTES[("gemma4_kv", "gemma4")] = KV_ROUTES
 
+KVH_ROUTES: dict[str, tuple[str, ...]] = {**KV_ROUTES, "v_sw": (FEATURE,)}
+"""``gemma4_kvh``: the sliding VALUES read the source's ``h`` (all its layers), every other slot its own K/V (2026-10-23:
+on E2B -> 31B the KV-mapped ``v_sw`` alone cost +3.5 nats of boundary NLL while the keys were near native)."""
+
+
+class Gemma4KvhAdapter(Gemma4Adapter):
+    """:class:`Gemma4Adapter` with both feature kinds (``k_src`` / ``v_src`` on the KV-owning layers and ``h`` on every
+    layer) routed per target slot by :data:`KVH_ROUTES` (two feature groups): a source-side kind (``ModelSpec.adapter
+    = "gemma4_kvh"``) through ``CROSS_ROUTES``. As a model of its own (natives, decoding) it is the plain adapter."""
+
+    kind: ClassVar[AdapterKind] = "gemma4_kvh"
+    ROUTES: ClassVar[Mapping[str, tuple[str, ...]]] = KVH_ROUTES
+    H_FEATURE: ClassVar[bool] = True
+    KV_FEATURES: ClassVar[bool] = True
+    SLOT_SCHEME: ClassVar[str] = "gemma4-fp32strip-kvhfeat-v1"
+
+
+CROSS_ROUTES[("gemma4_kvh", "gemma4")] = KVH_ROUTES
+
 
 # ------------------------------------------------------------------------------------------------- decode state
 class _Call:

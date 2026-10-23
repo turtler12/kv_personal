@@ -1,0 +1,22 @@
+# Gemma-4-E2B (KV + h for the sliding values) -> Gemma-4-31B, round 2 of the 2026-10-23 map iteration: the KV-only
+# map (configs/pipelines/gemma4.toml, sup1k_nu15) with ONE change, the 31B's sliding values read the E2B's h
+# (configs/pairs/gemma-4-e2b-kvh__gemma-4-31b.toml); sup1k_nu15; DevEval n = 200 only.
+gpus = "auto"
+retries = 3
+retry_backoff_s = [60, 300, 900]
+allow_paid = true                    # the shared 31B answer set (already generated; no new paid rows)
+screen_n = 200
+evals = ["deveval"]
+think = ["off"]
+pass = "screen"
+
+[[jobs]]
+pair = "gemma-4-e2b-kvh__gemma-4-31b"
+maps = ["sup1k_nu15"]
+controls = []
+arms = ["native:source", "map:sup1k_nu15", "native:receiver", "qonly:receiver"]
+
+[[plots]]
+name = "gemma-4-e2b-kvh_gemma-4-31b"
+pairs = ["gemma-4-e2b-kvh__gemma-4-31b"]
+arms = ["natives", "generic", "qonly"]

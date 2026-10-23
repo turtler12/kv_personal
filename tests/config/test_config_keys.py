@@ -280,7 +280,8 @@ PINNED_ANSWERS = {
     "qwen3-32b": "282435868b5f3c96", "qwen3-4b": "ccffcd2a4b21676a", "qwen3-8b": "1b3f9273d26e8ac4"}
 OLD_QWEN35_ANSWERS = {"qwen3.5-0.8b": "2c31aa29f36b05b6", "qwen3.5-4b": "291d4e53c35f7637"}   # Qwen3 profile
 NEW_QWEN35 = {"qwen3.5-2b", "qwen3.5-9b", "qwen3.5-27b"}   # the 2B ladder (2026-10-22): card profiles from the start
-NEW_GEMMA4 = {"gemma-4-e2b", "gemma-4-31b"}    # 2026-10-22: the Gemma 4 card profile (T 1.0, top_p 0.95, top_k 64)
+NEW_GEMMA4 = {"gemma-4-e2b", "gemma-4-31b",    # 2026-10-22: the Gemma 4 card profile (T 1.0, top_p 0.95, top_k 64);
+              "gemma-4-e2b-h", "gemma-4-e2b-kvh"}   # 2026-10-23: the E2B as h / KV+h feature sources (same weights)
 PINNED_RESULTS = {   # (model, eval) -> native hf result key on the eval items
     ("qwen3-1.7b", "zebralogic@on"): "aae8f5f4cdd49fba", ("qwen3-1.7b", "math500@on"): "354ba817490fc57b",
     ("qwen3-1.7b", "deveval@on"): "31f133eee121cae4", ("qwen3-1.7b", "quality@off"): "5166527ccb03f94a",

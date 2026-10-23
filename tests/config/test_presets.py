@@ -175,17 +175,19 @@ def test_recipes_load() -> None:
     assert all(c.evals == "own_task" for c in controls.values())
 
 
-def test_gemma4_job_is_screen6() -> None:
-    """The Gemma 4 run (user, 2026-10-22): screen6 at n = 100, thinking off except the pinned zebralogic@on, the four
-    standard arms, the pair plot, answers on the pinned OpenRouter bf16 endpoint and local natives."""
+def test_gemma4_job_is_the_deveval_iteration() -> None:
+    """The Gemma 4 runs (user, 2026-10-23): the map iteration on DevEval alone at n = 200 (thinking off), the four
+    standard arms, one plot per source variant, answers on the pinned OpenRouter bf16 endpoint and local natives."""
     reg = load_evals()
-    pipe = _pipeline("gemma4")
-    (job,) = pipe.jobs
-    assert job.think == ("off",) and job.eval_ids(reg) == reg.select(("screen6",), ("off",))
-    assert [i for i in job.eval_ids(reg) if reg.evals[i].thinking] == ["zebralogic@on"]
-    assert (pipe.pass_, pipe.screen_n) == ("screen", 100)
-    assert job.arms == ("native:source", "map:sup1k", "native:receiver", "qonly:receiver")
-    assert [p.name for p in pipe.plots] == ["gemma-4-e2b_gemma-4-31b"]
+    for name, pair, rec in (("gemma4", "gemma-4-e2b__gemma-4-31b", "sup1k_nu15"),
+                            ("gemma4-h", "gemma-4-e2b-h__gemma-4-31b", "sup1k"),
+                            ("gemma4-kvh", "gemma-4-e2b-kvh__gemma-4-31b", "sup1k_nu15")):
+        pipe = _pipeline(name)
+        (job,) = pipe.jobs
+        assert job.pair == pair and job.think == ("off",) and job.eval_ids(reg) == ("deveval@off",)
+        assert (pipe.pass_, pipe.screen_n) == ("screen", 200)
+        assert job.arms == ("native:source", f"map:{rec}", "native:receiver", "qonly:receiver")
+        assert [p.name for p in pipe.plots] == [pair.replace("__", "_")]
     b = load_pair("gemma-4-e2b__gemma-4-31b").backends
     assert b.answers == "openrouter:gemma4-31b-crusoe-bf16" and set(b.natives.values()) == {"hf"}
     src, rcv = load_model("gemma-4-e2b"), load_model("gemma-4-31b")
@@ -496,7 +498,7 @@ def test_job_evals_are_what_ran() -> None:
         "quality@on", "contractnli@on", "bamboo@on", "longhealth@on", "longbench2@on"]}
     assert ids("mistral") == {"ministral-3b__mistral-128b": [i.replace("zebralogic@on", "zebralogic@off")
                                                              for i in screen6]}
-    assert ids("gemma4") == {"gemma-4-e2b__gemma-4-31b": screen6}     # Gemma 4 toggles: as the ladder's screen
+    assert ids("gemma4") == {"gemma-4-e2b__gemma-4-31b": ["deveval@off"]}   # Gemma 4: the DevEval map iteration
     glm = ids("glm")["glm4.7-flash__glm5.3"]
     assert glm == list(reg.select(("think_only",), ("on",))) and len(glm) == 10
     assert set(glm) == {f"{d}@on" for d, m in reg.datasets.items() if "on" in m}           # every thinking-on eval
@@ -607,7 +609,8 @@ REAL_WINDOW = {"qwen3-0.6b": 32768, "qwen3-1.7b": 32768, "qwen3-4b": 32768, "qwe
                "qwen3-32b": 32768, "ministral-3b": 262144, "mistral-128b": 262144, "glm4.7-flash": 202752,
                "glm5.3": 1048576, "ernie-0.3b": 131072, "ernie-21b": 131072, "qwen3.5-0.8b": 262144,
                "qwen3.5-2b": 262144, "qwen3.5-4b": 262144, "qwen3.5-9b": 262144, "qwen3.5-27b": 262144,
-               "gemma-4-e2b": 131072, "gemma-4-31b": 262144}
+               "gemma-4-e2b": 131072, "gemma-4-31b": 262144,
+               "gemma-4-e2b-h": 131072, "gemma-4-e2b-kvh": 131072}
 
 
 def test_context_max_is_the_real_window() -> None:

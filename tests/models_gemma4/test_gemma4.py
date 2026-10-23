@@ -241,6 +241,28 @@ def test_kv_features_and_bands(tmp_path: Path) -> None:
         reldepth_bands(src.cache, tgt.cache, route, groups, n_own + 1)
 
 
+def test_kvh_routes_values_to_h(tmp_path: Path) -> None:
+    """``gemma4_kvh`` source: v_sw reads h (every layer), k_sw / k_g the own K/V; two feature groups (KV on the own
+    layers, h on all), bands of nu layers per group."""
+    from kvt.methods.reldepth_ridge import reldepth_bands
+    from kvt.models.base import Placement, feature_groups, routing
+    from kvt.models.gemma4 import FEATURE, SRC_K, SRC_V, Gemma4Adapter, Gemma4KvhAdapter
+
+    spec = _spec(tmp_path / "kvh", "e2b", kv=True)
+    from dataclasses import replace
+    spec = replace(spec, adapter="gemma4_kvh", rope={**dict(spec.rope), FEATURE: "none"})
+    src = Gemma4KvhAdapter.from_model(spec, _model("e2b"), {"": "cpu"}, Placement(("cpu",)))
+    tgt = tiny_adapter(tmp_path, "31b")
+    route = routing(Gemma4KvhAdapter, Gemma4Adapter, src.cache, tgt.cache)
+    assert route == {"k_sw": (SRC_K, SRC_V), "v_sw": (FEATURE,), "k_g": (SRC_K, SRC_V)}
+    groups = feature_groups(route, src.cache)
+    assert sorted(len(g.layers) for g in groups) == sorted([len(src.lay.own), src.lay.n_layers])
+    s = src.capture_slots(_ids(11, 2)[None])
+    assert FEATURE in s and SRC_K in s and all(s[FEATURE][i] is not None for i in range(src.lay.n_layers))
+    bands = reldepth_bands(src.cache, tgt.cache, route, groups, 2)
+    assert all(len(b) == 2 for per in bands.values() for b in per.values())
+
+
 def test_derived_value_equals_hf(tmp_path: Path) -> None:
     """k_eq_v full layers: the value derived from the RoPE-free key equals HF's ``v_norm(k_proj(h))`` (h = the
     recorded attention input) and the native cache's value."""
