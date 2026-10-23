@@ -1,0 +1,38 @@
+# Ministral-3B -> Mistral-128B long documents, round 1 (judged plan 2026-10-23): does stage 1 on FEWER, LONGER natural
+# docs beat 200 x 32,768 at long context? Stage-1-only maps on the 4k-256k long-context evals:
+#   s1_nu16       = the current stage-1-only baseline (generic-mix-v1 built with the 128B tokenizer, 200 x 32,768)
+#   s1_ld200x32k  = E1: the natural long-document pool longdoc-v1 at the same 200 x 32,768 (the pool swap alone)
+#   s1_ld25x256k  = E2: 25 x 262,144 of E1's first 25 docs (doc length at fixed tokens, vs E1)
+# configs/recipes.toml lists the held-fixed settings. The natives / qonly arms are the long-context first look's
+# (configs/pipelines/mistral-longctx.toml; result keys do not depend on the pipeline, so they are cache hits there).
+# The longdoc-v1-mistral-128b pool is NOT BUILT YET (its units pin longdoc-units-v1 comes first): the plan builds, the
+# stats steps of E1 / E2 fail until the pin exists (kvt.data.sources.pin_manifest says how to build it).
+# RULER here is the 4k-16k pin; the RULER-Mistral 4k-256k set replaces it once it exists (a separate change).
+gpus = "auto"
+retries = 1                          # fail fast: a 256k OOM does not heal by retrying
+retry_backoff_s = [60]
+allow_paid = false
+screen_n = 100
+evals = ["ruler", "mrcr"]
+think = ["off"]                      # the receiver never thinks
+pass = "full"
+
+[[jobs]]
+pair = "ministral-3b__mistral-128b"
+maps = ["s1_nu16", "s1_ld200x32k", "s1_ld25x256k"]
+controls = []
+arms = ["map:*", "native:receiver", "qonly:receiver"]   # no source native: TP 4 would put the 3B on 4 GPUs
+
+[[plots]]
+name = "ministral-3b_mistral-128b-longdoc"
+pairs = ["ministral-3b__mistral-128b"]
+arms = ["natives", "generic", "qonly"]
+
+[speed]                              # speed only, never keyed (docs/TP.md)
+# The fp64 stage-1 moment sums (49.7 GB for this pair, the same at any doc length) on the HOST, sharded over the
+# TP ranks' hosts (kvt.stats.moments.plan_for): "auto" put them on every rank's GPU next to a 262,144-token capture
+# (moments.py moments_device's 0.8 rule), which would OOM; host sums also give the solve on the CPU (minutes).
+moments_device = "cpu"
+tensor_parallel = 4                  # the 128B head-sharded over the 4 H200s for every step (stats at 262,144 fits
+                                     # TP 4: kvt.models.placement.step_need, "capture" working set)
+prefill_chunk = 8192                 # chunked prefills at long context (the models' own setting is unchunked)

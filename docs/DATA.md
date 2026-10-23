@@ -38,6 +38,22 @@ part of the recipe.
   there stops before any step with that command in the error. The maps fitted at 31,500 /
   31,488 tokens of the Qwen-cut pool are read-only legacy entries.
 
+## Stage 1 long docs: `longdoc-v1` (natural mode; not built yet)
+- `configs/pools/longdoc-v1.toml`, `mode = "natural"` in `kvt/data/pool.py`: one row = ONE natural document (a code
+  repo, a PG19 book, a Hansard bound volume), never packed, no char cap. Eligible when its natural length reaches
+  `doc_tokens` = L1 = min(context_max of source, receiver) in the pair's own tokenizer (`doc_tokens = "L1"`, resolved
+  per build: 262,144 for Ministral-3B -> Mistral-128B); the stored doc is its head, cut at a whitespace just past L1
+  tokens. Families code / books / dialogue (chat and puzzle dropped), up to 96 docs each from the stream side; a
+  family that falls short is reported (`provenance.shortfalls`), not raised, and the rows interleave the families in
+  proportion to their docs.
+- The units pin `longdoc-units-v1` (one row per natural document, with its split `side`) does not exist yet; until it
+  does, `python -m kvt.data.pool build longdoc-v1-mistral-128b --rule longdoc-v1 ...` and any stage-1 read of the pool
+  stop with a message naming it.
+- Recipes `s1_ld200x32k` (200 x 32,768) and `s1_ld25x256k` (25 x 262,144, the first 9 / 8 / 8 docs per family of the
+  same pool: nested), stage 1 only; pipeline `configs/pipelines/mistral-longdoc.toml` (moments on the host:
+  `speed.moments_device = "cpu"`; stats steps sized by the capture, fits by what they run:
+  `kvt.models.placement.step_need`).
+
 ## Stage 2 prompts: `generic-selfstudy-v1`
 - Units come from the SELF-STUDY side of the same split (`... % 10 == 1`): same families and sources as stage 1, never
   the same repo / meeting / page.

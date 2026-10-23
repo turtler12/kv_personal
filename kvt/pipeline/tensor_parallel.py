@@ -23,7 +23,7 @@ import sys
 from collections.abc import Callable, Sequence
 from typing import TYPE_CHECKING, Literal
 
-from kvt.models.placement import Gpus, Layout, LayoutError, TpDims, pair_layout, step_layout, tp_dims, tp_layout
+from kvt.models.placement import Gpus, Layout, LayoutError, TpDims, Work, pair_layout, step_layout, tp_dims, tp_layout
 
 if TYPE_CHECKING:
     from transformers import PretrainedConfig
@@ -33,7 +33,7 @@ if TYPE_CHECKING:
 Degree = int | Literal["auto", "off"]
 
 
-def plan_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens: int, *, train: bool,
+def plan_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens: int, *, train: Work,
                 degree: Degree, hf_config: Callable[[ModelSpec], PretrainedConfig] | None = None) -> Layout:
     """The layout a step is planned and launched with (module doc). The receiver's HF config (``hf_config``, default
     ``registry.hf_config``) is read only when tensor parallelism is considered (``"auto"`` on a step that does not fit
@@ -71,7 +71,7 @@ def plan_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, token
     return pair_layout(source, receiver, gpus, tokens, train=train)   # "auto", no degree fits: the layer split
 
 
-def rank_layout(source: ModelSpec | None, receiver: ModelSpec, tokens: int, *, train: bool) -> Layout:
+def rank_layout(source: ModelSpec | None, receiver: ModelSpec, tokens: int, *, train: Work) -> Layout:
     """The layout of a step inside its process, the ONE call every step body uses (fit, evals, perf, smoke, controls):
     ``placement.step_layout``, which in a tensor-parallel rank process (``tp`` joined, world > 1) is the
     tensor-parallel layout of the group (the receiver head-sharded, the source on this rank's device or sharded too,

@@ -31,6 +31,7 @@ The map from the old ``kvt/runconfig.py`` / CLI / ``KVT_*`` fields to these is S
 from __future__ import annotations
 
 import functools
+import re
 import types
 import typing
 from collections.abc import Iterable, Mapping
@@ -1406,6 +1407,9 @@ class SpeedConfig(_Config):
         k = self.moments_batch_docs
         self._require(k == "auto" or (isinstance(k, int) and k >= 1),
                       f"moments_batch_docs must be >= 1 or 'auto', got {k}")
+        md = self.moments_device   # "cpu": fp64 sums on the host (TP: sharded over the ranks' hosts, moments.plan_for)
+        self._require(md == "auto" or (isinstance(md, str) and re.fullmatch(r"cpu|cuda(:\d+)?", md) is not None),
+                      f"moments_device must be 'auto', 'cpu', 'cuda' or 'cuda:<n>', got {md!r}")
 
     def over(self, other: SpeedConfig) -> SpeedConfig:
         """``self`` with every field that ``other`` sets away from the class default taken from ``other``."""

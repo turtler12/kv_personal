@@ -55,7 +55,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal
 
 from kvt import paths
-from kvt.config.schema import GlobalsConfig, MethodConfig, ModelSpec
+from kvt.config.schema import GlobalsConfig, MethodConfig, ModelSpec, SelfStudyData
 
 if TYPE_CHECKING:
     import torch
@@ -179,23 +179,86 @@ def model_window(model: ModelSpec, rules: GlobalsConfig) -> int:
 
 
 def stage_tokens(rules: GlobalsConfig, method: MethodConfig | None = None) -> int:
-    """The longest sequence a TRAINING-side step handles (stats / fit / controls / answers / traces): ``evals.context_cap``
-    (every stage-2 prompt + continuation stays within it), or ``method``'s stage-1 documents when longer. Eval steps
-    are sized for their own longest item instead (``kvt.pipeline.dag._Builder.eval_tokens``)."""
+    """The longest sequence a TRAINING-side step handles (controls / answers / traces; ``kvt perf``):
+    ``evals.context_cap`` (every stage-2 prompt + continuation stays within it), or ``method``'s stage-1 documents when
+    longer. The stats and fit steps are sized by :func:`step_need` (each by what it runs); eval steps for their own
+    longest item (``kvt.pipeline.dag._Builder.eval_tokens``)."""
     return max(rules.evals.context_cap, method.stage1.docs.context_len if method is not None else 0)
 
 
-def pair_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens: int, *, train: bool) -> Layout:
+def answers_tokens(rules: GlobalsConfig, data: SelfStudyData) -> int:
+    """The sequence an answers step generates at for self-study ``data``: its prompts (<= ``prompt_cap``) + the
+    answer cap, or the stage-2 ``context_len``, never below :func:`stage_tokens` (``evals.context_cap``): every
+    current prompt set fits that, so their answers steps are sized as before; a longer stage 2 sizes its own."""
+    return max(stage_tokens(rules), data.prompt_cap + data.answers_cap, data.context_len)
+
+
+Work = bool | Literal["capture"]
+"""A step's working-set kind (:func:`work_bytes`): True = a training step (stage 2 / controls), False = inference
+(evals, answers; the fit's held-out pass), ``"capture"`` = the stage-1 capture (stats)."""
+
+
+def work_bytes(tokens: int, s: float, t: float, train: Work) -> float:
+    """The working set of a step at ``tokens`` (``s`` / ``t`` = source / receiver KV bytes per token on one rank):
+    training ``tokens * (s + max(s, 3 t))`` (the stage-2 prefix peak, ``kvt.train.batching.Footprint``); inference
+    ``tokens * (s + 2 t)`` (both caches + one transient copy of the receiver's); capture ``tokens * (s + t)`` (the
+    source and the receiver prefill one after the other on a growing cache, ``kvt.stats.capture``: one doc's caches,
+    whose strided slots are a 1/stride share; the fp64 moment sums are NOT counted: under ``moments_device = "cpu"``
+    they live on the host)."""
+    if train == "capture":
+        return tokens * (s + t)
+    return tokens * (s + (max(s, 3 * t) if train else 2 * t))
+
+
+def step_need(rules: GlobalsConfig, method: MethodConfig, source: ModelSpec, receiver: ModelSpec, *,
+              step: Literal["stats", "fit"], stats: bool = True) -> tuple[int, Work]:
+    """(tokens, work kind) the ``stats`` or ``fit`` step of ``method`` is sized for (plan and step body alike):
+
+    * ``stats``: the stage-1 capture of the train docs at ``stage1.docs.context_len`` (``"capture"``);
+    * ``fit``: the largest working set among what the fit itself runs (by :func:`work_bytes` at TP 1): stage 2 at
+      ``max(evals.context_cap, stage2.data.context_len)`` (training), the held-out pass over ``n_select`` stage-1 docs
+      at the stage-1 length (inference), and, when the stage-1 statistics are not a ``stats`` node's (``stats`` False:
+      a captures method), the capture itself. A stage-1-only fit on stored moments with no held-out docs runs no
+      sequence: (0, False), the weights alone.
+
+    So a 262,144-token stage 1 with a short stage 2 sizes its fit by the stage 2, its stats by the capture."""
+    l1 = method.stage1.docs.context_len
+    if step == "stats":
+        return l1, "capture"
+    needs: list[tuple[int, Work]] = []
+    if method.stage2 is not None:
+        needs.append((max(rules.evals.context_cap, method.stage2.data.context_len), True))
+    if method.stage1.docs.n_select > 0:
+        needs.append((l1, False))
+    if not stats:
+        needs.append((l1, "capture"))
+    return _largest(needs, source, receiver)
+
+
+def _largest(needs: Sequence[tuple[int, Work]], source: ModelSpec, receiver: ModelSpec) -> tuple[int, Work]:
+    if not needs:
+        return 0, False
+    s = kv_bytes_per_token(source)
+    t = kv_bytes_per_token(receiver)
+    return max(needs, key=lambda n: work_bytes(n[0], s, t, n[1]))
+
+
+def perf_need(rules: GlobalsConfig, method: MethodConfig, source: ModelSpec, receiver: ModelSpec) -> tuple[int, Work]:
+    """``kvt perf``'s size: one load times the capture and stage 2, so the larger of the stats and fit needs."""
+    return _largest([step_need(rules, method, source, receiver, step=s) for s in ("stats", "fit")], source, receiver)
+
+
+def pair_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens: int, *, train: Work) -> Layout:
     """The layout of a step holding ``source`` (None: ``receiver`` alone) and ``receiver`` at ``tokens`` tokens on
-    ``gpus``, training (stats / fit / control) or not (module doc). Raises :class:`LayoutError` when the pod has too
-    few GPUs."""
+    ``gpus``, training (fit / control), capture (stats) or inference (module doc; :func:`work_bytes`). Raises
+    :class:`LayoutError` when the pod has too few GPUs."""
     if gpus.mem is None:
         return Layout(1, (0,) if source else (), (0,), 1.0, "CPU run")
     ws = source.weight_gb * GB if source else 0.0
     wr = receiver.weight_gb * GB
     s = kv_bytes_per_token(source) if source else 0
     t = kv_bytes_per_token(receiver)
-    work = tokens * (s + (max(s, 3 * t) if train else 2 * t))
+    work = work_bytes(tokens, s, t, train)
     cap = (1 - RESERVE) * gpus.mem
     total = ws + wr + work
     who = f"{source.name} -> {receiver.name}" if source else receiver.name
@@ -349,11 +412,10 @@ def tp_dims(hf_config: PretrainedConfig, weights: str = "bf16") -> TpDims:
                   experts=experts, kv_heads=n_kv, expert_only=mt in EXPERT_ONLY_TYPES)
 
 
-def _work(tokens: int, s: float, t: float, train: bool) -> float:
-    return tokens * (s + (max(s, 3 * t) if train else 2 * t))
+_work = work_bytes   # (the tensor-parallel rule's name for it; "capture" counts as training for the expert-only check)
 
 
-def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens: int, *, train: bool,
+def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens: int, *, train: Work,
               n_q: int | None = None, replicated_bytes: float = 0.0, degree: int | Literal["auto", "off"] = "auto",
               dims: TpDims | None = None, source_dims: TpDims | Callable[[], TpDims] | None = None) -> Layout:
     """The layout of a step under ``SpeedConfig.tensor_parallel`` = ``degree`` (module doc): ``"off"`` = the layer
@@ -444,7 +506,7 @@ def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens:
                       f"{cap / GB:.1f} GB usable per GPU, {dims.n_q} query heads)")
 
 
-def step_layout(source: ModelSpec | None, receiver: ModelSpec, tokens: int, *, train: bool) -> Layout:
+def step_layout(source: ModelSpec | None, receiver: ModelSpec, tokens: int, *, train: Work) -> Layout:
     """:func:`pair_layout` on this process's visible GPUs: inside a step they are its allocation (the runner sets
     ``CUDA_VISIBLE_DEVICES``), so this is the layout the plan derived for it. Logged once per call. In a
     tensor-parallel rank process (``kvt.dist.tp`` joined, world > 1): the tensor-parallel layout of the group
@@ -467,7 +529,7 @@ def step_layout(source: ModelSpec | None, receiver: ModelSpec, tokens: int, *, t
     return lay
 
 
-def rank_source_tp(source: ModelSpec, receiver: ModelSpec, tokens: int, *, train: bool, world: int,
+def rank_source_tp(source: ModelSpec, receiver: ModelSpec, tokens: int, *, train: Work, world: int,
                    gpus: Gpus | None = None,
                    hf_config: Callable[[ModelSpec], PretrainedConfig] | None = None) -> bool:
     """Whether a tensor-parallel step of ``world`` ranks shards its source too: the plan's rule (:func:`tp_layout` at

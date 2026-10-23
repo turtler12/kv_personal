@@ -192,6 +192,24 @@ preset = "kvlingo"
 evals = "selection"
 override = { "stage1.nu" = 2, "stage2.optim.lr" = 0.001 }
 
+# Ministral-3B -> Mistral-128B long documents, round 1 (judged plan 2026-10-23; configs/pipelines/mistral-longdoc.toml):
+# does stage 1 on FEWER, LONGER natural docs beat 200 x 32,768 at long context? Stage-1-only maps (stage 2 = none),
+# compared with each other. Held fixed: reldepth_ridge, nu 16, lam 0.01, uncentered, intercept none, stride 16, the <s>
+# prefix, seed 0, n_select 0 (no held-out docs: with intercept none and one nu the held-out pass is a diagnostic only,
+# and at 262,144 tokens it is unvalidated), 6,553,600 stage-1 tokens, family shares 0.36 / 0.32 / 0.32. Docs = the
+# NATURAL long-document pool longdoc-v1 built with the 128B tokenizer (configs/pools/longdoc-v1.toml: one natural doc
+# per row, each >= L1 = 262,144 tokens, never packed; NOT BUILT YET: the units pin longdoc-units-v1 comes first).
+# MISTRAL ONLY (the pool is the 128B tokenizer's build). Without a dialogue family (Hansard unverified) the quotas
+# become code / books = 104 / 96 and 13 / 12.
+[maps.s1_ld200x32k]               # E1 vs s1_nu16: the pool (generic-mix-v1 packed, 5 families -> longdoc-v1 natural,
+preset = "kvlingo"                # 3 families, family quotas coupled) at 200 x 32,768; n_select 32 -> 0 (diagnostic)
+evals = "selection"
+override = { "stage2" = "none", "stage1.nu" = 16, "stage1.docs.name" = "longdoc-v1-mistral-128b", "stage1.docs.families" = { code = 72, books = 64, dialogue = 64 }, "stage1.docs.n_select" = 0 }
+[maps.s1_ld25x256k]               # E2 vs E1: doc length at fixed tokens, 200 x 32,768 -> 25 x 262,144 (= L1); its docs
+preset = "kvlingo"                # are E1's first 9 / 8 / 8 per family in key order (nested; E1 reads their 32k heads)
+evals = "selection"
+override = { "stage2" = "none", "stage1.nu" = 16, "stage1.docs.name" = "longdoc-v1-mistral-128b", "stage1.docs.families" = { code = 9, books = 8, dialogue = 8 }, "stage1.docs.n_train" = 25, "stage1.docs.n_select" = 0, "stage1.docs.context_len" = 262144 }
+
 # ------------------------------------------------------------------------------------------------- smoke recipes
 # configs/methods/kvlingo-smoke.toml (4 stage-1 docs x 2k, 8 stage-2 examples, 4 steps), and every other stage-1 x
 # stage-2 path and both controls once, shrunk to minutes (DECISIONS #9).
