@@ -222,3 +222,18 @@ def test_check_plain(name: str) -> None:
         chat.check_plain(tok, [f"hi {marker} there"], "row")
     with pytest.raises(ValueError, match="special tokens"):
         chat.check_plain(tok, chat.message_texts([M("user", "a"), M("assistant", "b", reasoning=f"{marker}")]), "row")
+
+
+@pytest.mark.parametrize("name", sorted(FORMATS))
+def test_every_prompt_opens_with_the_native_head(name: str) -> None:
+    """The mapping protocol D27: the receiver's chat head (``head_for(flag)``, incl. a thinking-on system / effort
+    message) is the WHOLE leading run of every eval / stage-2 prompt, one-turn (``prompt_ids``) and chat-history
+    (``conversation_ids``: MRCR, stage-2 chat rows) alike, so ``kvt.maps.bridge.head_rows`` swaps exactly the head."""
+    tok, fmt = _need(name), _fmt(name)
+    for flag in ((False, True) if fmt.supports_thinking else (False,)):
+        head = chat.encode(tok, fmt.head_for(flag))
+        prompts = [chat.prompt_ids(fmt, tok, first="def f(x):\n    return x\n\n", rest=FINAL, thinking=flag)[0],
+                   chat.user_ids(fmt, tok, "Paragraph one. " * 3, thinking=flag)]
+        prompts += [chat.conversation_ids(fmt, tok, msgs, FINAL, thinking=flag)[0] for msgs in (HIST, MRCR)]
+        for ids in prompts:
+            assert ids[:len(head)] == head, (name, flag, tok.decode(ids[:len(head) + 2]))

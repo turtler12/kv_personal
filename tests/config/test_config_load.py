@@ -401,8 +401,9 @@ def test_supervision_rules(cfg_root: Path) -> None:
         "both", "turn_prefix", False)
     with pytest.raises(s.ConfigError, match="spelled with window 'turn_prefix'"):
         L.load_method("kvlingo", {"stage2.cont.window": "span"}, root=cfg_root)
-    with pytest.raises(s.ConfigError, match="supervise_question needs mapped"):
-        L.load_method("kvlingo", {"stage2.cont.supervise_question": True}, root=cfg_root)
+    with pytest.raises(s.ConfigError, match="supervise_question needs a native instruction"):
+        L.load_method("kvlingo", {"stage2.cont.supervise_question": True, "stage2.data.mapped": "context+instruction"},
+                      root=cfg_root)
     assert L.load_method("kvlingo", {"stage2.cont.supervise_question": True, "stage2.data.mapped": "context"},
                          root=cfg_root).stage2.data.mapped == "context"
     with pytest.raises(s.ConfigError, match="prompt_cap 8000 \\+ cont.length 1024 != context_len 9216"):

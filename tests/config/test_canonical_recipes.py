@@ -40,7 +40,7 @@ def test_generic_map_is_the_canonical_recipe(name: str) -> None:
     for job in pipe.jobs:
         want = _canonical(job.pair)
         assert job.maps[0] == want, f"{name}: {job.pair} runs generic map {job.maps[0]!r}, canonical is {want!r}"
-        assert any(a.split("+")[0] == f"map:{want}" for a in job.arms), (name, job.pair)   # (+nativehead: same map)
+        assert f"map:{want}" in job.arms, (name, job.pair)
 
 
 def test_canonical_recipes_differ_only_by_token_features() -> None:

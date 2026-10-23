@@ -134,3 +134,21 @@ def test_special_tokens_in_message_text_are_refused(roots: Path, tmp_path: Path)
     pset = make_set(roots, tmp_path / "configs2", "bad2", hist)
     with pytest.raises(ValueError, match="special tokens"):
         selfstudy_prompts(data(prompts="bad2"), pset, receiver, tok)
+
+
+@pytest.mark.parametrize("model", ["qwen3-8b", "mistral-128b", "glm5.3", "qwen3.8-27b", "gemma-4-31b"])
+def test_context_only_marks_the_native_head(roots: Path, tmp_path: Path, model: str) -> None:
+    """``mapped = "context_only"`` (the mapping protocol D27) = ``"context"``'s prefixes and native tokens, plus
+    ``Example.head`` = the receiver's chat head (``head_for(flag)``) every prefix opens with, on plain and chat-history
+    rows alike (the history's own turn markers stay in the mapped part, D28); the other values leave ``head`` 0."""
+    pset = make_set(roots, tmp_path / "configs")
+    receiver, tok = load_model(model), tokenizer(model)
+    fmt = chat.for_spec(receiver, tok)
+    ctx = selfstudy_prompts(data(mapped="context"), pset, receiver, tok)
+    only = selfstudy_prompts(data(mapped="context_only"), pset, receiver, tok)
+    assert {e.head for e in (*ctx.train, *ctx.heldout)} == {0}
+    for a, b in zip((*ctx.train, *ctx.heldout), (*only.train, *only.heldout), strict=True):
+        assert (a.id, a.prefix, a.cont) == (b.id, b.prefix, b.cont)
+        head = chat.encode(tok, fmt.head_for(bool(b.thinking)))
+        assert b.head == len(head) > 0 and list(b.prefix[:b.head]) == head, b.id
+        assert len(b.prefix) > b.head                                   # a context / history is left to map

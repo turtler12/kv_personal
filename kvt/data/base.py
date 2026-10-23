@@ -8,7 +8,7 @@ Token ids here are what the models see: raw sequences (stage-1 docs, corpus exam
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, ClassVar, Protocol
 
 from kvt.config.keys import h16
@@ -70,7 +70,11 @@ class Example:
 
     ``source_prefix`` = the tokens the SOURCE prefills when they differ from ``prefix`` (same length; the corpus
     ``pair_shuffle = "cross_doc"`` null-map control prefills doc sigma(d)'s prefix while student and teacher use doc
-    d); None = ``prefix``."""
+    d); None = ``prefix``.
+
+    ``head`` = the leading prefix tokens that are the receiver's chat head (``ChatFormat.head_for(thinking)``): their
+    cache rows are the receiver's own native prefill, not the map's (the mapping protocol D27, ``SelfStudyData.mapped =
+    "context_only"``; ``kvt.maps.bridge.HeadRows``); 0 = the whole prefix mapped (key-neutral at 0)."""
 
     id: str
     prefix: tuple[int, ...]
@@ -79,12 +83,15 @@ class Example:
     group: str
     loss_rows: tuple[bool, ...] | None = None
     source_prefix: tuple[int, ...] | None = None
+    head: int = field(default=0, metadata={"key_neutral": True})
 
     def __post_init__(self) -> None:
         if self.loss_rows is not None and (len(self.loss_rows) != len(self.cont) or not any(self.loss_rows)
                                            or not all(isinstance(b, bool) for b in self.loss_rows)):
             raise ValueError(f"example {self.id}: loss_rows must be one bool per continuation row "
                              f"({len(self.cont)}), at least one True")
+        if not 0 <= self.head <= len(self.prefix):
+            raise ValueError(f"example {self.id}: head {self.head} outside its {len(self.prefix)}-token prefix")
         if self.source_prefix is not None and len(self.source_prefix) != len(self.prefix):
             raise ValueError(f"example {self.id}: source_prefix has {len(self.source_prefix)} tokens, prefix "
                              f"{len(self.prefix)}")

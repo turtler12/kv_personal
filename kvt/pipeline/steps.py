@@ -483,8 +483,7 @@ class EvalBody(_Body):
             if ref is None:
                 return None
             return ArmId(kind="mapped", label=label, model=pair.receiver, backend=hf, source=pair.source,
-                         pair=pair.name, map_digest=ref[1], map_dtype=self.spec.map_dtype, map_run_key=ref[0],
-                         native_head="nativehead" in arm_ref.variants)
+                         pair=pair.name, map_digest=ref[1], map_dtype=self.spec.map_dtype, map_run_key=ref[0])
         import json
 
         from kvt import paths

@@ -665,14 +665,17 @@ class SelfStudyData(_Config):
     """Generic stage 2 on a prompt set (``prompts`` = ``configs/prompts/<name>.toml``; its CONTENT sha, not the name,
     enters ``run_key`` / ``answers_key``): held-out = the first ``n_heldout`` rows, train = the next ``n_train``.
 
-    ``mapped``: which part of the user turn the SOURCE prefills (DECISIONS #19): ``context+instruction`` (legacy) or
-    ``context``. ``prompt_cap``: a row whose prompt (start tokens + head + assembled text, receiver tokenizer) is longer
+    ``mapped``: which part of the user turn is MAPPED (DECISIONS #19): ``context+instruction`` (legacy: chat head,
+    context and instruction), ``context`` (chat head and context; the instruction native) or ``context_only`` (the
+    mapping protocol D27, docs/CANONICAL_RECIPE.md section 2: the context alone; the source still reads the chat head
+    before it, but the head's cache rows are the receiver's own, ``Example.head``, and the instruction is native; a
+    chat-history row maps its prior turns with their markers, D28). ``prompt_cap``: a row whose prompt (start tokens + head + assembled text, receiver tokenizer) is longer
     is SKIPPED and counted (DECISIONS #35); ``prompt_cap + cont.length == context_len``. ``answers_cap`` (DECISIONS #5)
     = the generation cap of the answer set it trains on (tail + turn tokens); ``cont.length <= answers_cap``."""
 
     kind: Literal["selfstudy"] = "selfstudy"
     prompts: str
-    mapped: Literal["context+instruction", "context"]
+    mapped: Literal["context+instruction", "context", "context_only"]
     n_train: int
     n_heldout: int
     prompt_cap: int
@@ -757,7 +760,7 @@ class ContinuationConfig(_Config):
         (legacy); ``span`` = teacher-force everything up to the span and take its first ``length`` tokens.
         ``both`` has one spelling: ``turn_prefix``.
       * ``supervise_question``: the receiver-native question tokens carry loss too (selfstudy only with ``mapped =
-        "context"``). Legacy false (#39: traces supervise the rows predicting the first ``trace_tokens`` trace tokens,
+        "context"`` / ``"context_only"``). Legacy false (#39: traces supervise the rows predicting the first ``trace_tokens`` trace tokens,
         including the last prompt row that predicts trace[0]).
       * ``on_unclosed``: under ``answer``, a row whose think block never closed is dropped and counted or refused."""
 
@@ -997,8 +1000,8 @@ def _check_data_cont(owner: _Config, d: DataConfig, c: ContinuationConfig) -> No
         owner._require(c.length <= d.answers_cap, f"cont.length {c.length} > answers_cap {d.answers_cap}")
         owner._require(d.prompt_cap + c.length == d.context_len,
                        f"prompt_cap {d.prompt_cap} + cont.length {c.length} != context_len {d.context_len}")
-        owner._require(not c.supervise_question or d.mapped == "context",
-                       "supervise_question needs mapped = 'context' (the source maps the instruction otherwise)")
+        owner._require(not c.supervise_question or d.mapped != "context+instruction",
+                       "supervise_question needs a native instruction (mapped = 'context' / 'context_only')")
 
 
 @config_dataclass

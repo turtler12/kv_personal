@@ -2,7 +2,8 @@
 padded. With ``p`` = prefix length and ``c`` = continuation length, an example takes three forwards:
 
 * SOURCE prefill of ``Example.source_ids`` -> its RoPE-free slots ``[1, p, w]`` (``kvt.maps.bridge.source_slots``).
-* STUDENT: the mapped prefix (``bridge.mapped_cache``) as a frozen receiver cache at positions ``0..p-1``, then the
+* STUDENT: the mapped prefix (``bridge.mapped_cache``; its first ``Example.head`` rows the receiver's own chat-head
+  rows, D27) as a frozen receiver cache at positions ``0..p-1``, then the
   continuation at ``p..p+c-1`` with no mask: each query sees the whole prefix and the continuation causally, which the
   adapters run as lower-right causal attention without a materialised mask (flash on CUDA). Logits of continuation
   row j are the next-token distribution after ``cont[j]``.
@@ -380,9 +381,11 @@ class PairObjective:
         dev = tgt.input_device
         p, c = [len(e.prefix) for e in exs], [len(e.cont) for e in exs]
         positions = torch.cat([torch.arange(n, device=dev) for n in p])
+        heads = [bridge.HeadRows(slots=bridge.native_head_slots(tgt, e.prefix[:e.head]), length=e.head) if e.head
+                 else None for e in exs]          # D27: each example's chat-head rows are the receiver's own
         cache = bridge.mapped_cache(self.source(exs, heldout=heldout), mapper, tgt, positions=positions,
                                     map_dtype=map_dtype, frozen=not isinstance(mapper, SlotMap),
-                                    chunk=self.speed.map_chunk)
+                                    chunk=self.speed.map_chunk, head=heads)
         ids = _ids([t for e in exs for t in e.cont], dev)
         pos = torch.cat([torch.arange(a, a + b, device=dev) for a, b in zip(p, c, strict=True)])[None]
         rows = [self.rows(e) for e in exs]

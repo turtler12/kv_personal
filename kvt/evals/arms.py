@@ -2,7 +2,7 @@
 (adapter-generic ``PrefixProvider``s).
 
 Grammar (``JobConfig.arms``, DECISIONS #25): ``native:source|receiver|<model>`` and ``qonly:<same>`` (the model's
-backend: the pair's ``BackendsConfig.natives``, else the job's ``natives``), ``map:<name or glob>[+nativehead]``,
+backend: the pair's ``BackendsConfig.natives``, else the job's ``natives``), ``map:<name or glob>``,
 ``control:<name or glob>`` (over the job's maps / controls). A mapped arm decodes on the receiver from the source's
 mapped prefix; a control arm is the source with its LoRA / FT weights, decoding alone. A map / control arm runs on the
 job's evals its entry's ``evals`` scope allows (``kvt.config.validate.scope_evals``: ``selection``, ``own_task`` = its
@@ -18,11 +18,12 @@ never exists next to the pool; ``build_bytes()`` -> what a piecewise build holds
   eval's ``map_dtype``; old ``arm.bridged_prefix_cache`` with ``bridge="mapped"``); its pieces are the mapped caches
   of consecutive token ranges, the source prefilling them on its own growing cache.
 
-A ``map:<name>+nativehead`` arm (``ArmId.native_head``) is the same mapped arm, except that the receiver's cache rows
-of the prompt's leading chat head (``MappedPrefix.head``: the receiver format's ``head_for(flag)`` ids, or a raw
-prompt's ``seq_prefix``, which every prompt must open with: refused otherwise) are the receiver's own native prefill
-of those ids (``kvt.maps.bridge.HeadRows``), cached once per receiver and head. An empty head (a raw prompt of a model
-without ``seq_prefix``, e.g. Qwen3 choice evals) leaves nothing native: the plain mapped prefix.
+Mapping protocol (D27, docs/CANONICAL_RECIPE.md section 2): in every mapped arm the receiver's cache rows of the
+prompt's leading chat head (``MappedPrefix.head``: the receiver format's ``head_for(flag)`` ids, or a raw prompt's
+``seq_prefix``, which every prompt must open with: refused otherwise) are the receiver's own native prefill of those
+ids (``kvt.maps.bridge.HeadRows``), computed once per receiver and head; only the context is mapped, the question
+piece is native (the prompt's split). An empty head (a raw prompt of a model without ``seq_prefix``, e.g. Qwen3
+choice evals) leaves nothing native in the prefix.
 """
 
 from __future__ import annotations
@@ -100,8 +101,7 @@ def resolve_arms(pair: PairConfig, job: JobConfig, spec: EvalSpec, *, maps: Mapp
                     raise KeyError(f"{pair.name}: map {name!r} has no fitted artifact")
                 arm = ArmId(kind="mapped", label=label, model=pair.receiver, backend=BackendId(kind="hf"),
                             source=pair.source, pair=pair.name, map_digest=maps[name].digest,
-                            map_dtype=spec.map_dtype, map_run_key=maps[name].key,
-                            native_head="nativehead" in ref.variants)
+                            map_dtype=spec.map_dtype, map_run_key=maps[name].key)
             else:
                 if name not in controls:
                     raise KeyError(f"{pair.name}: control {name!r} has no trained checkpoint")
@@ -140,7 +140,7 @@ class NativePrefix:
 @dataclass
 class MappedPrefix:
     """The source's prefill of ``ids`` mapped into the receiver (module doc). ``head`` = the receiver's chat head ids
-    of a ``+nativehead`` arm (``ids`` open with them; those rows are the receiver's own); None / empty = all mapped."""
+    (``ids`` open with them; those rows are the receiver's own, D27); None / empty = all mapped."""
 
     key: str
     ids: tuple[int, ...]
@@ -194,14 +194,13 @@ class MappedPrefix:
 def prefix_provider(arm: ArmId, key: str, ids: tuple[int, ...], *, source: ModelAdapter | None,
                     slot_map: SlotMap | None, head: tuple[int, ...] | None = None) -> PrefixProvider:
     """The prefix of ``ids`` under ``arm``: mapped arms need the loaded ``source`` and ``slot_map`` (at the arm's
-    ``map_dtype``, the eval's) and, with ``native_head``, the receiver's ``head`` ids of this prompt
-    (:func:`kvt.evals.protocol.head_ids`); every other arm prefills natively on the decoding model (control arms: the
-    adapted source passed to ``build``)."""
+    ``map_dtype``, the eval's) and the receiver's ``head`` ids of this prompt (:func:`kvt.evals.protocol.head_ids`;
+    ``()`` = none); every other arm prefills natively on the decoding model (control arms: the adapted source passed
+    to ``build``)."""
     if arm.kind == "mapped":
         if source is None or slot_map is None or arm.map_dtype is None:
             raise ValueError(f"{arm.label}: a mapped prefix needs the source adapter and the map")
-        if arm.native_head and head is None:
-            raise ValueError(f"{arm.label}: a native-head arm needs the receiver's head ids")
-        return MappedPrefix(key=key, ids=ids, source=source, slot_map=slot_map, map_dtype=arm.map_dtype,
-                            head=head if arm.native_head else None)
+        if head is None:
+            raise ValueError(f"{arm.label}: a mapped prefix needs the receiver's head ids (D27; () = none)")
+        return MappedPrefix(key=key, ids=ids, source=source, slot_map=slot_map, map_dtype=arm.map_dtype, head=head)
     return NativePrefix(key=key, ids=ids)

@@ -55,8 +55,8 @@ def test_native_and_identity_mapped_generate_alike(roots, adapter, monkeypatch):
         assert r.context_tokens == q.context_tokens > 0 and r.served["gpu"] == "cpu"
 
 
-def test_native_head_arm_generates_like_native(roots, adapter, monkeypatch):
-    """``map:ident+nativehead`` through ``run_loaded``: the prompt's chat head ids reach the mapped prefix
+def test_mapped_arm_native_head_generates_like_native(roots, adapter, monkeypatch):
+    """A mapped arm (the D27 protocol) through ``run_loaded``: the prompt's chat head ids reach the mapped prefix
     (``protocol.head_ids`` of the decoding model's format, matched in full), and with an identity map its rows equal
     the native arm's rows."""
     from kvt.gen.local import LocalGenerator
@@ -69,9 +69,8 @@ def test_native_head_arm_generates_like_native(roots, adapter, monkeypatch):
     m = adapter.spec
     smap = identity_map(adapter)
     native = ArmId(kind="native", label="native:receiver", model=m.name, backend=BackendId(kind="hf"))
-    head = ArmId(kind="mapped", label="map:ident+nativehead", model=m.name, backend=BackendId(kind="hf"),
-                 source=m.name, pair="toy__toy", map_digest=smap.digest(), map_dtype="fp32", map_run_key="0" * 16,
-                 native_head=True)
+    head = ArmId(kind="mapped", label="map:ident", model=m.name, backend=BackendId(kind="hf"),
+                 source=m.name, pair="toy__toy", map_digest=smap.digest(), map_dtype="fp32", map_run_key="0" * 16)
     matched: list[list[int]] = []
     real = bridge.head_rows
 
@@ -94,7 +93,7 @@ def test_native_head_arm_generates_like_native(roots, adapter, monkeypatch):
         _, rows = read_with_shards(path)
         out[arm.label] = {rid: ResultRow.from_json(r) for rid, r in rows.items()}
     assert matched and all(h > 0 and n == h for h, n in matched), matched
-    assert out["native:receiver"].keys() == out["map:ident+nativehead"].keys()
+    assert out["native:receiver"].keys() == out["map:ident"].keys()
     for rid, r in out["native:receiver"].items():
-        q = out["map:ident+nativehead"][rid]
+        q = out["map:ident"][rid]
         assert (r.text, r.finish, r.gen_tokens, r.max_new) == (q.text, q.finish, q.gen_tokens, q.max_new), rid

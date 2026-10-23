@@ -1,4 +1,4 @@
-"""The native chat head of a mapped arm (``map:<name>+nativehead``; ``kvt.maps.bridge.HeadRows``) on the tiny Gemma-4
+"""The native chat head of a mapped arm (the mapping protocol D27; ``kvt.maps.bridge.HeadRows``) on the tiny Gemma-4
 pair (``test_gemma4``: e2b ``gemma4_kv`` source -> 31b receiver, sliding window W = 8, so the sliding layers keep the
 last 7 positions), CPU, float32.
 
@@ -7,7 +7,8 @@ give the same cache with and without the swap (its native head prefill is its ow
 random map, the slots ``from_slots`` receives hold the native head slots on the head positions every slot keeps (the
 full layers always, the sliding layers only while the head is inside their tail) and the map's rows everywhere else,
 and the cache's head rows equal the receiver's native prefill of the head; a prompt that does not open with the whole
-head is refused, as are padded [B, T] positions; ``MappedPrefix.pieces`` (the paged decode path) equals ``build``.
+head is refused, as are padded [B, T] positions and a packed head count that does not match;
+``MappedPrefix.pieces`` (the paged decode path) equals ``build``.
 """
 
 from __future__ import annotations
@@ -179,7 +180,9 @@ def test_pieces_equal_build(pair, p: int, monkeypatch: pytest.MonkeyPatch) -> No
         assert torch.equal(joined[:, :H], native_slots["k_g"][i].to(joined.dtype))
 
 
-def test_packed_positions_refused(pair) -> None:  # noqa: ANN001
+def test_packed_positions_need_one_head_per_sequence(pair) -> None:  # noqa: ANN001
+    """Packed positions (stage 2, D27) take one head (or None) per packed sequence; a count that does not match the
+    sequences is refused (the packed swap itself: ``tests/stage2/test_native_head_stage2.py``)."""
     from kvt.maps import bridge
 
     _, tgt, _ = pair
@@ -187,9 +190,9 @@ def test_packed_positions_refused(pair) -> None:  # noqa: ANN001
     slots = {s.name: [torch.zeros(1, 6, s.width) if i in s.layers else None for i in range(tgt.cache.n_layers)]
              for s in tgt.cache.slots if s.name in names}
     head = bridge.HeadRows(slots=bridge.native_head_slots(tgt, HEAD), length=H)
-    with pytest.raises(ValueError, match="packed"):
+    with pytest.raises(ValueError, match="packed sequences"):
         bridge.mapped_cache(slots, lambda s: s, tgt, positions=torch.tensor([0, 1, 2, 0, 1, 2]), map_dtype=None,
-                            frozen=False, head=head)
+                            frozen=False, head=[head])
 
 
 def test_native_head_slots_cached(pair) -> None:  # noqa: ANN001

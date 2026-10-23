@@ -136,8 +136,8 @@ def _choice_prompt(spec: EvalSpec, item: BenchItem, model: ModelSpec, tok: PreTr
 def head_ids(spec: EvalSpec, model: ModelSpec, tok: PreTrainedTokenizerBase, thinking: bool) -> tuple[int, ...]:
     """The context-free head every prompt of ``spec`` opens with for decoding model ``model``: a chat prompt's
     ``encode(head_for(thinking))`` (Gemma 4: ``<bos><|turn>user\n``), a raw (choice) prompt's ``seq_prefix`` ids
-    (``()`` = none). The ``+nativehead`` arms' receiver head (``kvt.maps.bridge.head_rows`` checks that the prompt's
-    own ids open with it)."""
+    (``()`` = none). Every mapped arm's receiver-native head (D27; ``kvt.maps.bridge.head_rows`` checks that the
+    prompt's own ids open with it)."""
     if spec.mode == "choice":
         return tuple(seq_prefix_ids(model, tok))
     return tuple(encode(tok, for_spec(model).head_for(thinking)))

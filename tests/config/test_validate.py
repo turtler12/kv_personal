@@ -149,11 +149,11 @@ def test_pipeline_rules(tree: dict[str, object]) -> None:
             check_pipeline(bad, **kw)   # type: ignore[arg-type]
 
 
-def test_native_head_arm_validates(tree: dict[str, object]) -> None:
-    """``map:<name or glob>+nativehead`` matches the job's maps by the name / glob before the variant."""
+def test_map_arm_names_a_job_map(tree: dict[str, object]) -> None:
+    """``map:<name or glob>`` must match a map of the job; the old ``+nativehead`` suffix is no arm grammar any more
+    (the native chat head is the protocol of every mapped arm, D27)."""
     pair, job = _job("ladder-qwen1.7b", "qwen3-1.7b__qwen3-4b")
     maps = [a for a in job.arms if a.startswith("map:")]
     assert maps
-    assert _problems(pair, R(job, arms=(*job.arms, maps[0] + "+nativehead")), tree) == []
-    _fails(pair, R(job, arms=(*job.arms, "map:task_*+nativehead")), tree, "no map of the job matches")
-    _fails(pair, R(job, arms=(*job.arms, maps[0] + "+other")), tree, "map variants are")
+    assert _problems(pair, job, tree) == []
+    _fails(pair, R(job, arms=(*job.arms, maps[0] + "+nativehead")), tree, "no map of the job matches")

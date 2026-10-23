@@ -6,6 +6,8 @@ new-field table below (critic #3)."""
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import dataclasses
 import hashlib
 import json
@@ -193,7 +195,7 @@ def test_gemma4_job_is_canonical() -> None:
     assert job.pair == "gemma-4-e2b__gemma-4-31b" and job.think == ("off",)
     assert list(job.eval_ids(reg)) == list(reg.select(("screen8",), ("off",)))
     assert (pipe.pass_, pipe.screen_n) == ("screen", 100)
-    assert job.arms == ("native:source", "map:sup1k_nu15_p128+nativehead", "native:receiver", "qonly:receiver")
+    assert job.arms == ("native:source", "map:sup1k_nu15_p128", "native:receiver", "qonly:receiver")
     assert [p.name for p in pipe.plots] == ["gemma-4-e2b_gemma-4-31b"]
     for pair in ("gemma-4-e2b__gemma-4-31b", "gemma-4-e4b__gemma-4-31b"):
         d = load_pair(pair).data
@@ -672,10 +674,12 @@ def test_prompt_set_templates_are_the_old_ones() -> None:
 
 
 def test_stage2_presets_share_the_selfstudy_examples() -> None:
-    """DECISIONS #37: generic HeteroFold trains on exactly the KVLingo self-study examples and answers."""
+    """DECISIONS #37: generic HeteroFold trains on exactly the KVLingo self-study examples and answers, in the pre-D27
+    layout (attn_calib maps whole prefixes: no native chat head; KVLingo follows D27, ``mapped = "context_only"``)."""
     kv, hf = load_method("kvlingo").stage2, load_method("heterofold").stage2
     assert isinstance(kv, KLDistillConfig) and isinstance(hf, AttnCalibConfig)
-    assert isinstance(hf.data, SelfStudyData) and hf.data == kv.data and hf.cont == kv.cont
+    assert isinstance(hf.data, SelfStudyData) and kv.data.mapped == "context_only"
+    assert hf.data == replace(kv.data, mapped="context+instruction") and hf.cont == kv.cont
     assert hf.queries == "native" and hf.tail_window is None
 
 

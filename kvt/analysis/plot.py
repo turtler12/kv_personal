@@ -424,9 +424,8 @@ def _arm_specs(pairs: Sequence[tuple[PairConfig, JobConfig]], spec: EvalSpec, cf
                     continue
                 tint = MAP_TINTS[0] if task else MAP_TINTS[n_generic % len(MAP_TINTS)]
                 n_generic += not task
-                head = " + native head" if a.native_head else ""
                 mine.append(_ArmSpec(a, f"{a.label}@{pair.name}", pair.name, "map",
-                                     f"{S}→{R} {'task map' if task else 'map'} ({name}{head})",
+                                     f"{S}→{R} {'task map' if task else 'map'} ({name})",
                                      _tint(hue, tint), hue, HATCH["task"] if task else "",
                                      "not fitted" if a.map_digest == PENDING else None, trained_len(method)))
             elif "controls" in cfg.arms:
@@ -697,8 +696,7 @@ def build_table(cfg: PlotConfig, pipeline: PipelineConfig, *, phase: Phase, inpu
         title += " — " + ", ".join(([f"items with prefill <= {_k(cfg.max_prefill)} tokens"]
                                     if cfg.max_prefill is not None else [])
                                    + (["every arm on the same items"] if cfg.common else []))
-    used = {b.arm.rsplit("@", 1)[0].split("+")[0] + "@" + b.arm.rsplit("@", 1)[1]   # a +variant: its map's caption
-            for g in groups for b in g.bars if b.role == "map"}
+    used = {b.arm for g in groups for b in g.bars if b.role == "map"}
     sub = [f"{_name(models, p.source)}→{_name(models, p.receiver)}: " + "; ".join(names) for p in pairs
            if (names := _map_caption(p, {m for m in p.maps if f"map:{m}@{p.name}" in used}))]
     rule = ["white = source native, solid = receiver native, light = map (one hue per receiver)"]

@@ -99,42 +99,17 @@ def test_missing_artifacts_and_errors(cfg):
     assert [a.backend.kind for a in got] == ["openrouter", "hf", "openrouter"]       # both GLM natives on OpenRouter
 
 
-def test_native_head_variant(cfg):
-    """``map:<name or glob>+nativehead``: the same mapped arms (same map, digest, dtype) with ``native_head`` set and
-    the variant in the label; plain map arms keep ``native_head`` off; unknown / repeated variants are refused."""
-    from dataclasses import replace
-
+def test_mapped_prefix_carries_the_native_head(cfg):
+    """Every mapped arm's prefix carries the receiver's head ids (D27; refused without them, ``()`` = none); a ``+``
+    suffix is no longer arm grammar (the native head is the protocol, not a variant)."""
+    from kvt.evals.arms import MappedPrefix, prefix_provider
     from kvt.evals.base import ArmRef
 
-    evals, eps, pair, job = cfg
-    both = replace(job, arms=("map:sup1k", "map:sup1k+nativehead", "map:task_*+nativehead"))
-    got = {a.label: a for a in arms(cfg, "quality@on", job=both)}
-    assert list(got) == ["map:sup1k", "map:sup1k+nativehead", "map:task_quality+nativehead"]
-    plain, head = got["map:sup1k"], got["map:sup1k+nativehead"]
-    assert not plain.native_head and head.native_head and head.entry == "sup1k" and plain.entry == "sup1k"
-    assert replace(head, label=plain.label, native_head=False) == plain
-    assert got["map:task_quality+nativehead"].native_head
-    ref = ArmRef.parse("map:task_*+nativehead")
-    assert (ref.name, ref.variants, str(ref)) == ("task_*", ("nativehead",), "map:task_*+nativehead")
-    assert ArmRef.parse("map:sup1k").variants == ()
-    for bad in ("map:sup1k+other", "map:sup1k+nativehead+nativehead", "map:+nativehead"):
-        with pytest.raises(ValueError, match="variants"):
-            ArmRef.parse(bad)
-    assert ArmRef.parse("control:x+y").name == "x+y"            # only map arms take variants
-
-
-def test_native_head_prefix_provider(cfg):
-    """A native-head arm's mapped prefix carries the receiver's head ids (refused without them); a plain mapped arm
-    ignores any head it is given."""
-    from dataclasses import replace
-
-    from kvt.evals.arms import MappedPrefix, prefix_provider
-
-    evals, eps, pair, job = cfg
-    got = {a.label: a for a in arms(cfg, "quality@on", job=replace(job, arms=("map:sup1k", "map:sup1k+nativehead")))}
+    got = {a.label: a for a in arms(cfg, "quality@on")}
     src, sm = object(), object()
-    p = prefix_provider(got["map:sup1k+nativehead"], "k", (1, 2, 3), source=src, slot_map=sm, head=(1, 2))
+    p = prefix_provider(got["map:sup1k"], "k", (1, 2, 3), source=src, slot_map=sm, head=(1, 2))
     assert isinstance(p, MappedPrefix) and p.head == (1, 2)
-    assert prefix_provider(got["map:sup1k"], "k", (1, 2, 3), source=src, slot_map=sm, head=(1, 2)).head is None
+    assert prefix_provider(got["map:sup1k"], "k", (1, 2, 3), source=src, slot_map=sm, head=()).head == ()
     with pytest.raises(ValueError, match="head ids"):
-        prefix_provider(got["map:sup1k+nativehead"], "k", (1, 2, 3), source=src, slot_map=sm)
+        prefix_provider(got["map:sup1k"], "k", (1, 2, 3), source=src, slot_map=sm)
+    assert ArmRef.parse("map:sup1k+nativehead").name == "sup1k+nativehead"     # a name, matching no map

@@ -298,10 +298,11 @@ PINNED_RESULTS = {   # (model, eval) -> native hf result key on the eval items
     ("glm5.3", "zebralogic@on"): "a84daafe694ba158", ("ministral-3b", "math500@off"): "ed493e1dbbd8e0c7",
     ("mistral-128b", "zebralogic@off"): "ceeece15e3776a0f"}
 PINNED_ARMS = {   # (source, receiver, eval, items, arm kind) -> result key (mapped: receiver decodes; control: source)
-    ("qwen3-1.7b", "qwen3-8b", "zebralogic@on", "eval", "mapped"): "e8fac4834d9db18f",
+    # mapped: re-keyed by D27 (the native chat head, arm_fields native_head: true; pre-D27 e8fac483 / 1651e925)
+    ("qwen3-1.7b", "qwen3-8b", "zebralogic@on", "eval", "mapped"): "4c6e0ed2b2f00889",
     ("qwen3-1.7b", "qwen3-8b", "zebralogic@on", "eval", "control"): "357fb37c9a494e04",
     ("qwen3-1.7b", "qwen3-8b", "math500@traces", "task_train", "native"): "bd4a87bb0a347774",
-    ("ministral-3b", "mistral-128b", "zebralogic@off", "eval", "mapped"): "1651e9253a6583f7"}
+    ("ministral-3b", "mistral-128b", "zebralogic@off", "eval", "mapped"): "8583fd11c20b3626"}
 
 
 def test_model_sampling_keeps_existing_keys() -> None:
@@ -344,13 +345,13 @@ def test_model_sampling_keeps_existing_keys() -> None:
         assert rkey(eid, items, arm) == want, (src, rcv, eid, items, kind)
 
 
-PINNED_MAPPED_RESULT_KEY = "15628dd2f3ea1fce"   # branch gemma4 faefa36f "aaba1017a8e8a682", re-keyed by lily-merge
-#                                                (filter_tokenizer removal: every result key changes, MIGRATION.md)
+PINNED_MAPPED_RESULT_KEY = "76f60b94060ffc49"   # D27 (native_head: true); before it "15628dd2f3ea1fce" (lily-merge,
+#                                                filter_tokenizer removal) and "aaba1017a8e8a682" (branch gemma4)
 
 
-def test_native_head_keyed_only_when_set(cfg_root: Path) -> None:
-    """``ArmId.native_head`` (``map:<name>+nativehead``) enters ``arm_fields`` only when set: a plain mapped arm keeps
-    its exact fields and result key (pinned against the code before the knob existed); the variant gets its own."""
+def test_mapped_arm_keys_the_native_head(cfg_root: Path) -> None:
+    """Every mapped arm follows the mapping protocol D27: ``arm_fields`` = the map, both identities, map_dtype and
+    ``native_head: true`` (so no pre-D27 all-mapped result is ever read as a D27 one); the key is pinned."""
     g = L.load_globals(root=cfg_root)
     src, rcv = _models(cfg_root)
     think = L.load_evals(root=cfg_root).evals["quality@on"]
@@ -358,14 +359,9 @@ def test_native_head_keyed_only_when_set(cfg_root: Path) -> None:
     arm = ArmId(kind="mapped", label="map:sup1k", model="tiny-b", backend=HF, source="tiny-a",
                 pair="tiny-a__tiny-b", map_digest="50ee6faa75361234", map_dtype="bf16", map_run_key="r" * 16)
     fields = K.arm_fields(arm, models)
-    assert set(fields) == {"kind", "map", "source", "receiver", "map_dtype"}
+    assert set(fields) == {"kind", "map", "source", "receiver", "map_dtype", "native_head"}
+    assert fields["native_head"] is True
     key = K.result_key(rules=g, spec=think, bench_version="v1", items="eval", arm=fields, sampling=rcv.sampling)
     assert key == PINNED_MAPPED_RESULT_KEY
-    head = dataclasses.replace(arm, label="map:sup1k+nativehead", native_head=True)
-    hf = K.arm_fields(head, models)
-    assert hf == {**fields, "native_head": True}
-    assert K.result_key(rules=g, spec=think, bench_version="v1", items="eval", arm=hf, sampling=rcv.sampling) != key
-    for bad in ({"kind": "native", "source": None, "pair": None, "map_digest": None, "map_dtype": None,
-                 "map_run_key": None},):
-        with pytest.raises(ValueError):                 # the variant is a mapped arm's only
-            dataclasses.replace(head, **bad)
+    pre = {k: v for k, v in fields.items() if k != "native_head"}
+    assert K.result_key(rules=g, spec=think, bench_version="v1", items="eval", arm=pre, sampling=rcv.sampling) != key

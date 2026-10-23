@@ -2,8 +2,8 @@
 # iteration on the legacy pins). Canonical recipe sup1k_nu15_p128 (configs/recipes.toml: nu 15 = every E2B own-KV
 # layer, early-stop patience 128; non-token: token features are not implemented for gemma4_kv sources) on the pair's
 # v2 pins ([data] of configs/pairs/gemma-4-e2b__gemma-4-31b.toml), screen8 at n = 100 (fair-evals; thinking off except
-# zebralogic@on), the map arm with the receiver's native chat head (+nativehead; D27 for the head only: the question is
-# native in every split = "ctx" eval already).
+# zebralogic@on); the map arm and stage 2 follow the mapping protocol D27 (docs/CANONICAL_RECIPE.md section 2: only
+# the context is mapped; the chat head and the question are the receiver's own).
 # allow_paid: the stage-2 answer set is generated on OpenRouter (Crusoe bf16; 1,380 prompts of <= 8,192 tokens + <=
 # 1,024 answer tokens, about $1-2 at the listed prices); the user's OK to pay is PENDING: until it is given run only
 # unpaid nodes (`kvt run <this file> --only native`), or set the pair's answers backend to "hf" to generate locally.
@@ -20,7 +20,7 @@ pass = "screen"                      # first screen_n items only
 pair = "gemma-4-e2b__gemma-4-31b"
 maps = ["sup1k_nu15_p128"]
 controls = []
-arms = ["native:source", "map:sup1k_nu15_p128+nativehead", "native:receiver", "qonly:receiver"]
+arms = ["native:source", "map:sup1k_nu15_p128", "native:receiver", "qonly:receiver"]
 
 [[plots]]
 name = "gemma-4-e2b_gemma-4-31b"

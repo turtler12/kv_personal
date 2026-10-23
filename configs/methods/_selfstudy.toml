@@ -4,7 +4,8 @@
 [stage2.data]
 kind = "selfstudy"
 prompts = "{prompts}"           # the pair's [data].prompts (kvt.config.load.PAIR_SLOTS)
-mapped = "context+instruction"
+mapped = "context_only"         # the mapping protocol D27 (docs/CANONICAL_RECIPE.md section 2): only the context is
+                                # mapped; head + instruction native (legacy "context+instruction" before 2026-10-23)
 n_train = 1280
 n_heldout = 100
 prompt_cap = 8192               # = context_len - cont.length; over-cap rows are skipped (DECISIONS #35)

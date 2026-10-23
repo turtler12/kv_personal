@@ -192,7 +192,7 @@ def run_works(works: Sequence[EvalWork], arm: ArmId, loaded: Loaded, *, models: 
         if not ids or arm.backend.kind != "hf":
             return None             # nothing to prefill / a remote backend receives the whole turn
         key = arm.label + "|" + hashlib.sha256(json.dumps(list(ids)).encode()).hexdigest()[:16]
-        head = head_ids(spec, loaded.model, loaded.tok, p.thinking) if arm.native_head else None
+        head = head_ids(spec, loaded.model, loaded.tok, p.thinking) if arm.kind == "mapped" else None
         return prefix_provider(arm, key, ids, source=loaded.source, slot_map=loaded.slot_map, head=head)
 
     try:

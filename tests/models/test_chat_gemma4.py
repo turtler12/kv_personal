@@ -97,7 +97,7 @@ CODE_STARTS = ("import os", "#!/usr/bin/env python", "def f(x):\n    return x", 
 
 @pytest.mark.parametrize("thinking", [False, True])
 def test_gemma4_native_head_is_the_prompt_prefix(thinking: bool) -> None:
-    """The ``map:<name>+nativehead`` arm's receiver head (``kvt.evals.protocol.head_ids`` of a chat eval for the 31B:
+    """A mapped arm's receiver-native head (D27) (``kvt.evals.protocol.head_ids`` of a chat eval for the 31B:
     off = ``<bos><|turn>user\\n``, 4 ids; on = the ``<|think|>`` system turn + the user head, 11 ids) is the WHOLE
     leading run of the prompt ids ``build_prompt`` makes (its context stripped, then the chat joiner) on the real
     tokenizer, for code-like context starts: ``kvt.maps.bridge.head_rows`` then swaps every head row."""

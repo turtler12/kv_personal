@@ -66,7 +66,15 @@ OWN = {"ministral-3b__mistral-128b": ("sup1k_nu16_tok", "generic-mix-v2-mistral-
 
 @pytest.mark.parametrize(("pair", "m"), list(UNCHANGED))
 def test_map_keys_unchanged(pair: str, m: str) -> None:
-    assert h16(plain(load_pair(pair, maps=[m]).maps[m].method)) == UNCHANGED[(pair, m)]
+    """Byte-equal but for the mapping protocol D27 (2026-10-23): the self-study recipes that took the preset's
+    ``stage2.data.mapped`` ("context+instruction" -> "context_only") re-key by that one field, nothing else."""
+    from dataclasses import replace
+
+    method = load_pair(pair, maps=[m]).maps[m].method
+    data = getattr(method.stage2, "data", None)
+    if getattr(data, "mapped", None) == "context_only":
+        method = replace(method, stage2=replace(method.stage2, data=replace(data, mapped="context+instruction")))
+    assert h16(plain(method)) == UNCHANGED[(pair, m)]
 
 
 def test_every_pair_names_its_data() -> None:

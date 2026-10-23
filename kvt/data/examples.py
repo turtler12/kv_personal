@@ -24,9 +24,12 @@ The two legacy rules this reproduces (pinned in ``tests/data``):
 
 * selfstudy (``glm5_map.stage2_docs`` layout): ``prefix`` = the decoding model's chat head + the user text in one
   piece (``mapped = "context+instruction"``), or ``head + PromptRow.context`` with ``native`` = the instruction encoded
-  on its own (``mapped = "context"``). A chat row (``PromptRow.history``, decision 6b) is
+  on its own (``mapped = "context"``); ``mapped = "context_only"`` (the mapping protocol D27) = ``"context"`` with
+  ``Example.head`` = the chat head's length (its cache rows the receiver's own, ``kvt.maps.bridge.HeadRows``; the
+  prefix must open with the whole head). A chat row (``PromptRow.history``, decision 6b) is
   ``kvt.models.chat.conversation_ids``: ``prefix`` = the opener + every prior turn in the receiver's format, ``native``
-  = the self-study question as a new final user turn under EITHER ``mapped`` value (F3 / D17). Rows whose prompt
+  = the self-study question as a new final user turn under EVERY ``mapped`` value (F3 / D17; D28: the prior turns'
+  markers stay mapped, only the head is native under ``context_only``). Rows whose prompt
   exceeds ``prompt_cap`` are skipped and counted (DECISIONS #35); ``mode = "fixed"`` skips (counts) turns shorter
   than the window. Every stored turn is checked against the prompt it was generated from (``AnswerRow.prompt_sha`` =
   h16 of the prompt ids + tail). Message / context text never holds special tokens (``chat.check_plain``).
@@ -149,7 +152,17 @@ def _prompts(data: SelfStudyData, prompts: PromptSet, receiver: ModelSpec, tok: 
             return Example(id=r.id, prefix=one, cont=(), thinking=flag, group=r.id), gen_sha
         prefix = tuple(chat.user_ids(fmt, tok, r.context, thinking=flag))
         return Example(id=r.id, prefix=prefix, cont=tuple(chat.encode(tok, r.instruction)), thinking=flag,
-                       group=r.id), gen_sha
+                       group=r.id, head=head(r, prefix, flag)), gen_sha
+
+    def head(r: PromptRow, prefix: Sequence[int], flag: bool) -> int:
+        """``Example.head`` (D27 under ``mapped = "context_only"``: the receiver's own chat-head rows), refused unless
+        the prefix opens with the whole head."""
+        if data.mapped != "context_only":
+            return 0
+        h = chat.encode(tok, fmt.head_for(flag))
+        if tuple(prefix[:len(h)]) != tuple(h):
+            raise ValueError(f"prompt row {r.id}: its prefix does not open with the receiver's {len(h)} chat-head ids")
+        return len(h)
 
     def _history_example(r: PromptRow, flag: bool) -> tuple[Example, str] | None:
         ids, split = chat.conversation_ids(fmt, tok, r.history, r.instruction, thinking=flag)
@@ -160,7 +173,7 @@ def _prompts(data: SelfStudyData, prompts: PromptSet, receiver: ModelSpec, tok: 
             _count(notes, "over_cap", r.id)
             return None
         return Example(id=r.id, prefix=tuple(ids[:split]), cont=tuple(ids[split: len(ids) - len(tail)]), thinking=flag,
-                       group=r.id), h16(ids)
+                       group=r.id, head=head(r, ids[:split], flag)), h16(ids)
 
     def keep(rows: Sequence[PromptRow]) -> list[tuple[Example, str]]:
         return [x for x in (ex(r) for r in rows) if x is not None]
