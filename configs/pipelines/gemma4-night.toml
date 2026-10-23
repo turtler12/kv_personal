@@ -1,11 +1,14 @@
 # Gemma-4 E2B -> 31B overnight map iteration on the 4x H200 (2026-10-23): one pipeline, several candidate maps the
-# runner spreads over the GPUs, every map judged on DevEval (n = 200) + LongBench v2 against the KV-only baseline sup1k_nu15
+# runner spreads over the GPUs, every map judged on DevEval (n = 200) + LongBench v2 against the KV-only baseline
+# sup1k_nu15
 # (configs/pipelines/gemma4.toml: map .395, E2B .350, 31B .530, q-only .250). One knob per candidate:
 #   A gemma-4-e2b-h  sup1k            : every 31B slot reads the E2B's h (nu 8 of 35 layers)  [features]
 #   B gemma-4-e2b    sup1k_nu15_r64   : stage-2 adapter rank 16 -> 64                         [stage-2 capacity]
 #   C gemma-4-e2b    sup1k_nu15_lr1e3 : stage-2 lr 3e-4 -> 1e-3                               [stage-2 optimiser]
 #   D gemma-4-e2b    sup1k_nu15_p128  : early-stop patience 4 -> 128 (full 640-step cap)      [stage-2 stop rule]
 #   E gemma-4-e2b    sup1k_nu15_ctx   : stage-2 maps the context only, instruction native      [stage-2 data split]
+#   F gemma-4-e2b    sup1k_nu15+nativehead : the 31B's own KV for the constant chat-head rows    [eval-time, no refit]
+#   G gemma-4-e2b    sup1k_nu15_frame : stage-1 docs framed as the 31B's user turn            [stage-1 docs]
 gpus = "auto"
 retries = 3
 retry_backoff_s = [60, 300, 900]
@@ -23,10 +26,11 @@ arms = ["native:source", "map:sup1k", "native:receiver", "qonly:receiver"]
 
 [[jobs]]
 pair = "gemma-4-e2b__gemma-4-31b"
-maps = ["sup1k_nu15", "sup1k_nu15_r64", "sup1k_nu15_lr1e3", "sup1k_nu15_p128", "sup1k_nu15_ctx"]
+maps = ["sup1k_nu15", "sup1k_nu15_r64", "sup1k_nu15_lr1e3", "sup1k_nu15_p128", "sup1k_nu15_ctx", "sup1k_nu15_frame"]
 controls = []
 arms = ["native:source", "map:sup1k_nu15", "map:sup1k_nu15_r64", "map:sup1k_nu15_lr1e3", "map:sup1k_nu15_p128",
-        "map:sup1k_nu15_ctx", "native:receiver", "qonly:receiver"]
+        "map:sup1k_nu15_ctx", "map:sup1k_nu15+nativehead", "map:sup1k_nu15_frame", "native:receiver",
+        "qonly:receiver"]
 
 [[plots]]
 name = "gemma4-night"
