@@ -144,6 +144,41 @@ def test_safetensors_roundtrip_matches_load_file(tmp_path):
     assert torch.equal(got["view"], x[1])
 
 
+def test_map_bytes_parse_is_bitwise_and_private(tmp_path, monkeypatch):
+    """A mapped safetensors file parses to the read file's bits; the tensors are views of the private mapping (alive
+    after the mapping object is dropped; a write never reaches the file); a FUSE path / an empty file is read whole."""
+    import gc
+    import mmap
+
+    p = tmp_path / "m.safetensors"
+    ts = {"G": torch.randn(64, 64, dtype=torch.float64), "xs": torch.randn(64, dtype=torch.float64)}
+    atomic.save_safetensors_atomic(p, ts, {"kvt": "{}"})
+    before = p.read_bytes()
+    buf = atomic.map_bytes(p)
+    assert isinstance(buf, mmap.mmap) and not atomic.on_fuse(p)
+    got, meta = atomic.parse_safetensors(buf, name=str(p))
+    ref, _ = atomic.load_safetensors(p)
+    del buf
+    gc.collect()
+    assert meta == {"kvt": "{}"} and all(torch.equal(got[k], ref[k]) and torch.equal(got[k], ts[k]) for k in ts)
+    got["G"].add_(1.0)                              # copy-on-write: the file keeps its bytes
+    assert p.read_bytes() == before and torch.equal(got["G"], ts["G"] + 1.0)
+    monkeypatch.setattr(atomic, "on_fuse", lambda path: True)
+    assert isinstance(atomic.map_bytes(p), bytearray)
+    (tmp_path / "empty").write_bytes(b"")
+    monkeypatch.undo()
+    assert atomic.map_bytes(tmp_path / "empty") == bytearray()
+
+
+def test_on_fuse_reads_the_mount_table(tmp_path, monkeypatch):
+    table = "rootfs / overlay rw 0 0\ns3 /kvt-fuse-test fuse.geesefs rw 0 0\ntmpfs /dev/shm tmpfs rw 0 0\n"
+    real = atomic.Path.read_text
+    monkeypatch.setattr(atomic.Path, "read_text", lambda self, *a, **k: table if str(self) == "/proc/self/mounts"
+                        else real(self, *a, **k))
+    assert atomic.on_fuse(atomic.Path("/kvt-fuse-test/kvt/stats/x"))
+    assert not atomic.on_fuse(atomic.Path("/kvt-fuse-testx/y")) and not atomic.on_fuse(atomic.Path("/dev/shm/z"))
+
+
 def test_parse_torn_safetensors_raises(tmp_path):
     p = tmp_path / "t.safetensors"
     atomic.save_safetensors_atomic(p, {"a": torch.randn(100)}, {})

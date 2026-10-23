@@ -8,7 +8,8 @@ configs, and checked by ``kvt run --plan`` before anything runs.
     answers(receiver answer set)  ─┐               maps with selfstudy data and stored continuations
     traces(<eval>, task_train|val) ┼→ fit(map) ──→ eval(map:<m>, e, screen) → eval(…, full)
     stats(docs)  ──────────────────┘               moments-based stage 1 (shared by every nu variant; a map
-                                                    with stage1.token_features: its own node per kind)
+                                                    with stage1.token_features: its own node per kind, which a
+                                                    plain map of the same docs reads too: _Builder.moments_map)
     traces / native eval_rows ───→ control(c) ──→ eval(control:<c>, e, screen) → eval(…, full)
     native(model, e, screen) → native(model, e, full)          independent of every fit (shared across pairs)
     score(e, screen) after its eval (and scorer_env); score(full) after eval(full) and score(screen)
@@ -580,7 +581,7 @@ class _Builder:
         m, deps, loads = entry.method, [], (src.name, tgt.name)
         s1 = self.capabilities(m, src, tgt, where)
         if s1 is not None and s1.stats == "moments":
-            deps.append(self.stats(pair, name, s1.target_cov))
+            deps.append(self.stats(pair, self.moments_map(pair, name, s1.target_cov), s1.target_cov))
             self.check_moments_device(pair, m, src, tgt, where)
         s2 = m.stage2
         if isinstance(s2, KLDistillConfig) and isinstance(s2.data, SelfStudyData) and s2.cont.source == "stored":
@@ -612,6 +613,34 @@ class _Builder:
         return self.add("stats", (pair.name, out[:8]), None, out=out, args={"pair": pair.name, "map": name},
                         res=_gpu_res(self.pair_gpus(pair, m, train=True, step="stats")),
                         loads=(src.name, tgt.name))
+
+    def moments_map(self, pair: PairConfig, name: str, target_cov: bool) -> str:
+        """The map whose stats node map ``name`` reads: itself, or for a plain recipe (no ``token_features``) the first
+        token-feature recipe of the pair with the same stage-1 docs and target covariances (kinds in
+        ``kvt.maps.tokfeat.KINDS`` order, as the fit looks for their files, then by name), whose moments hold the plain
+        ones as a sub-block (``kvt.fit.moments_files``): the plain stats pass is then never planned."""
+        from kvt.maps.tokfeat import KINDS
+        from kvt.methods.base import stage1_plugin
+
+        def tokens(m: MethodConfig) -> str:
+            return str(getattr(m.stage1, "token_features", "none"))
+
+        m = pair.maps[name].method
+        if tokens(m) != "none":
+            return name
+        order = list(KINDS)
+        found = [k for k in pair.maps if tokens(pair.maps[k].method) in order]
+        for other in sorted(found, key=lambda k: (order.index(tokens(pair.maps[k].method)), k)):
+            o = pair.maps[other].method
+            if o.stage1.docs != m.stage1.docs:
+                continue
+            try:
+                p = stage1_plugin(o.stage1.kind)
+            except ConfigError:   # reported by that map's own capabilities check
+                continue
+            if p.stats == "moments" and p.target_cov == target_cov:
+                return other
+        return name
 
     def check_moments_device(self, pair: PairConfig, method: MethodConfig, src: ModelSpec, tgt: ModelSpec,
                              where: str) -> None:

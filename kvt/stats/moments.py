@@ -985,6 +985,26 @@ def load_moments(path: Path, device: str | torch.device = "cpu", *, data: bytear
                    target_cov=bool(meta["target_cov"]), scheme=meta["scheme"])
 
 
+def drop_shared(m: Moments, groups: Sequence[FeatureGroup]) -> Moments:
+    """The moments of ``groups`` (no shared blocks) read off ``m``, whose groups are the same ones (same order) with
+    shared blocks appended (``kvt.maps.tokfeat.with_tokens``: a token-feature recipe's moments of the same docs).
+    Shared blocks come last in the feature vector (``FeatureGroup.offset``), so each group's moments are the leading
+    ``n_features`` rows / columns of ``G``, ``xs`` and ``C``; the target sums are unchanged. Views, no copy."""
+    if len(groups) != len(m.groups):
+        raise ValueError(f"drop_shared: {len(groups)} groups vs {len(m.groups)} in the moments")
+    out = {}
+    for g, gm in zip(groups, m.groups.values(), strict=True):
+        big = gm.group
+        if g.shared or (g.slots, g.layers, g.widths) != (big.slots, big.layers, big.widths):
+            raise ValueError(f"drop_shared: group {g} is not {big} without its shared blocks")
+        n = g.n_features
+        out[g.name] = GroupMoments(group=g, n=gm.n, G=gm.G[:n, :n], xs=gm.xs[:n],
+                                   C={s: c[:n] for s, c in gm.C.items()}, ys=gm.ys, yy_diag=gm.yy_diag,
+                                   yy_block=gm.yy_block)
+    return Moments(groups=out, docs_sha=m.docs_sha, stride=m.stride, n_docs=m.n_docs, target_cov=m.target_cov,
+                   scheme=m.scheme)
+
+
 # ------------------------------------------------------------------------------------------------- device choice
 def moments_device(speed: SpeedConfig, need_bytes: int, *, headroom: float = 0.8) -> torch.device:
     """``SpeedConfig.moments_device``: an explicit device as given; ``"auto"`` = the visible GPU with the most free

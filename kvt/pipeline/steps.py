@@ -297,8 +297,10 @@ class FitBody(_Body):
         from kvt import paths
 
         fi = self.fi
-        if self.stats_only:
-            return paths.hot(paths.stats_moments_rel(fi.pair.name, fi.stats_key)).exists()   # type: ignore[arg-type]
+        if self.stats_only:   # its own moments, or a token-feature recipe's that hold them (kvt.fit.moments_files)
+            from kvt.fit import moments_files
+
+            return any(p.exists() for p in moments_files(fi))
         return paths.hot(paths.map_record_rel(fi.pair.name, fi.run_key)).exists()
 
     def run(self, sctx: StepContext) -> None:
