@@ -365,9 +365,11 @@ class _Req:
 
 def _gpu_res(lay: Layout) -> Resources:
     """A GPU step on ``lay``: its GPUs (and, ``lay.tp`` > 1, its tensor-parallel rank processes)."""
-    gpus = lay.gpus
-    return Resources(gpus=gpus, cpu_threads=8 * gpus, host_ram_gb=float(32 * gpus), tp=lay.tp,
-                     source_tp=lay.tp > 1 and lay.source_tp)
+    return _gpus_res(lay.gpus, lay.tp, lay.tp > 1 and lay.source_tp)
+
+
+def _gpus_res(gpus: int, tp: int, source_tp: bool) -> Resources:
+    return Resources(gpus=gpus, cpu_threads=8 * gpus, host_ram_gb=float(32 * gpus), tp=tp, source_tp=source_tp)
 
 
 def _hf_config(spec: ModelSpec):  # noqa: ANN202 - a transformers PretrainedConfig
@@ -389,8 +391,13 @@ def _local_arm(model: ModelSpec, backend: BackendId) -> dict[str, object]:
 
 
 class _Builder:
-    def __init__(self, ctx: PlanContext) -> None:
+    def __init__(self, ctx: PlanContext, frozen: Mapping[str, object] | None = None) -> None:
         self.ctx = ctx
+        # kvt step / kvt status (:func:`nodes`): the frozen plan's steps, when planned for these GPUs (eval_size)
+        same = frozen is not None and frozen.get("devices") == str(ctx.devices())
+        self.frozen: dict[str, Mapping[str, object]] = \
+            {s["key"]: s for s in frozen["steps"]} if same else {}   # type: ignore[index,union-attr,misc]
+        self.frozen_layouts: tuple[str, ...] = tuple(frozen["layouts"]) if same else ()   # type: ignore[index,arg-type]
         self.rules = ctx.rules
         self.reqs: dict[str, _Req] = {}
         self.issues: list[PlanIssue] = []
@@ -445,6 +452,20 @@ class _Builder:
         (None: :func:`stage_tokens`, the answers / traces prompts + continuations)."""
         return self.gpus_for(None, model, stage_tokens(self.rules) if tokens is None else tokens, False, pair,
                              tensor_parallel=tensor_parallel)
+
+    def eval_size(self, kind: StepKind, segs: list[str], spec: EvalSpec, arm: object, n: int, pair: PairConfig, *,
+                  tensor_parallel: bool = True) -> tuple[int, Resources]:
+        """(tokens, resources) of the eval node ``<kind>-<segs>``: with a frozen plan (``kvt step`` / ``kvt status``)
+        its screen node's ``tokens`` arg and GPUs as ``kvt run`` sized them (args and resources are not in the digest,
+        the configs behind them are: ``Planned.node`` refuses an edit since), so a step process does not load every
+        eval's items, tokenizers and D29 walks for nodes it never runs (the body walks its own items); else
+        :meth:`eval_tokens`."""
+        s = self.frozen.get(str(StepKey(kind, "/".join([*segs, "screen"]))))
+        if s is not None and "tokens" in s["args"]:   # type: ignore[operator]
+            return int(s["args"]["tokens"]), _gpus_res(int(s["gpus"]), int(s.get("tp", 1)),   # type: ignore[index,call-overload]
+                                                       bool(s.get("source_tp", False)))
+        tokens, lay = self.eval_tokens(spec, arm, n, pair, tensor_parallel=tensor_parallel)
+        return tokens, _gpu_res(lay)
 
     def eval_tokens(self, spec: EvalSpec, arm: object, n: int, pair: PairConfig, *,
                     tensor_parallel: bool = True) -> tuple[int, Layout]:
@@ -774,8 +795,8 @@ class _Builder:
                 if api:
                     res, loads = _api_res(arm.backend), ()
                 else:
-                    args["tokens"], lay = self.eval_tokens(spec, arm, n, pair)
-                    res, loads = _gpu_res(lay), (dec.name,)
+                    args["tokens"], res = self.eval_size(kind, segs, spec, arm, n, pair)
+                    loads = (dec.name,)
             else:
                 kind = "eval"
                 name = arm.entry
@@ -784,15 +805,15 @@ class _Builder:
                 if arm.kind == "mapped":
                     out = self.result_out(spec, "eval", {"kind": "mapped", "map": self.fit_out(pair, pair.maps[name]),
                                                          "map_dtype": spec.map_dtype, "native_head": True}, tgt)
-                    args["tokens"], lay = self.eval_tokens(spec, arm, n, pair)
-                    res, loads = _gpu_res(lay), (src.name, tgt.name)
+                    args["tokens"], res = self.eval_size(kind, segs, spec, arm, n, pair)
+                    loads = (src.name, tgt.name)
                     deps = [fits[name]]
                 else:
                     out = self.result_out(spec, "eval", {"kind": "control",
                                                          "ckpt": self.control_out(pair, pair.controls[name].control)},
                                           src)
-                    args["tokens"], lay = self.eval_tokens(spec, arm, n, pair, tensor_parallel=False)
-                    res, loads = _gpu_res(lay), (src.name,)
+                    args["tokens"], res = self.eval_size(kind, segs, spec, arm, n, pair, tensor_parallel=False)
+                    loads = (src.name,)
                     deps = [ctrls[name]]   # controls (fit and eval: LoRA on whole weights) are not tensor parallel
             screen = self.add(kind, (*segs, "screen"), "screen", n=screen_n, out=out, args=args, res=res,
                               deps=deps, loads=loads)
@@ -904,7 +925,7 @@ class _Builder:
                             spec=StepSpec(kind=r.kind, phase=r.phase, out=r.out, extent=FrozenMap(ext),
                                           args=FrozenMap(r.args)))
         return Dag(steps=steps, issues=list(self.issues), pipeline=self.ctx.pipeline.name,
-                   devices=str(self.ctx.devices()), layouts=tuple(self.layouts.values()))
+                   devices=str(self.ctx.devices()), layouts=self.frozen_layouts or tuple(self.layouts.values()))
 
 
 def _extent(r: _Req) -> dict[str, object]:
@@ -1000,11 +1021,13 @@ def plan(ctx: PlanContext) -> Dag:
     return _build(b)
 
 
-def nodes(ctx: PlanContext) -> Dag:
+def nodes(ctx: PlanContext, frozen: Mapping[str, object] | None = None) -> Dag:
     """The DAG without :func:`plan`'s cross-file config checks, for ``kvt step`` and ``kvt status``: ``kvt run``
     checked the same configs and the frozen plan's digests refuse an edit since; the checks load and fingerprint every
-    pinned tokenizer (seconds per model, in every step process)."""
-    return _build(_Builder(ctx))
+    pinned tokenizer (seconds per model, in every step process). With the ``frozen`` plan (``runs/<p>/plan.json``,
+    planned for these GPUs) the eval nodes' sizes and the layout lines are the frozen ones (:meth:`_Builder.eval_size`:
+    no per-eval item / tokenizer / D29 loads for nodes this process never runs)."""
+    return _build(_Builder(ctx, frozen))
 
 
 def _build(b: _Builder) -> Dag:

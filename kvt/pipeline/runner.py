@@ -726,7 +726,7 @@ def planned(pipeline: Path, gpus: Gpus | None = None) -> Planned:
     frozen plan."""
     ctx = load_context(Path(pipeline), gpus=gpus)
     frozen = frozen_plan(ctx.pipeline.name)
-    return Planned(nodes(ctx), ctx, {s["key"]: s["digest"] for s in frozen["steps"]} if frozen else {})  # type: ignore[index]
+    return Planned(nodes(ctx, frozen), ctx, {s["key"]: s["digest"] for s in frozen["steps"]} if frozen else {})  # type: ignore[index]
 
 
 def step_context(node: Node, ctx: PlanContext, ledger: Ledger, log_fn: Callable[[str], None] = print) -> StepContext:
@@ -810,7 +810,7 @@ def run(pipeline: Path, *, plan_only: bool, takeover: bool, replan: bool = False
 def status(pipeline: Path, *, as_json: bool) -> int:
     """``kvt status [--json]``: the DAG's state from this pod's ledger."""
     ctx = load_context(Path(pipeline))
-    snap = status_snapshot(nodes(ctx), Ledger(), ctx.pipeline, ctx.rules.runner)
+    snap = status_snapshot(nodes(ctx, frozen_plan(ctx.pipeline.name)), Ledger(), ctx.pipeline, ctx.rules.runner)
     print(json.dumps(snap, sort_keys=True) if as_json else "\n".join(status_lines(snap)))
     return 0
 
