@@ -33,7 +33,7 @@ The previous canonical recipe `sup1k` (no token features) stays as an explicit, 
 | data | `generic-selfstudy-v*` of the pair's receiver tokenizer: 1,380 rows (v1 families), named in the pair's `[data]` | per-tokenizer build |
 | task mix | OPEN: the generic `tasks` family (10 capability subtypes from ordinary documents) is under test (`sup1k_tok_tasks`) | added only if it wins on RULER + MRCR without a screen6 cost |
 | context cap | 8,192 prompt tokens (context_len 9,216) | 32k stage-2 contexts = tie |
-| question placement | NATIVE on every row (see D27): the source maps only the context | native question = tie on Qwen3 (round 3); matches the eval protocol |
+| question placement | NATIVE on every row, head native too (D27, `mapped = "context_only"`): the source maps only the context | native question = tie on Qwen3 (round 3); matches the eval protocol |
 | chats in prompts | real prior turns in the receiver's chat format = the mapped context; the self-study question is a new native final user turn | user decision |
 | optimizer | lr 3e-4 constant, warmup 32, eff_batch 8, clip 1, cap 640 steps | |
 | stopping | early stop on held-out KL every 5 steps, patience 4 | |
@@ -59,9 +59,23 @@ Same layout in evals and in stage-2 training. Examples (Qwen3; [R] receiver-nati
 * chat history (MRCR, stage-2 chat rows): [R] opening head · [S] all prior turns incl. their turn markers · [R] the new final user turn + assistant opening · [R] decode
 * stage-2 row: [R] head · [S] document · [R] instruction + assistant opening · [R] the receiver's stored answer (KL)
 
+Implemented (2026-10-23): every mapped eval arm (no `+nativehead` variant any more; `arm_fields` keys
+`native_head: true`) and stage 2 under `stage2.data.mapped = "context_only"` (the `_selfstudy` preset default;
+`Example.head` = the head length). The head's receiver KV is computed once per receiver and head ids
+(`kvt.maps.bridge.native_head_slots`) and spliced in before `from_slots` (packed stage-2 sequences each get their own
+head). HeteroFold (`attn_calib`) keeps the pre-D27 layout explicitly (`mapped = "context+instruction"`). Answer sets
+are unchanged (the receiver's full-prompt answers). Tests: `tests/stage2/test_native_head_stage2.py` (CPU exactness of
+the splice, packed == one per forward, head KV reused), `tests/models_gemma4/test_native_head.py`,
+`tests/models/test_chat_multiturn.py::test_every_prompt_opens_with_the_native_head`.
+
 ## 3. Evals (canonical protocol: fair-evals)
 * Item sets as published, no length filters; each pair's window = min(source, receiver context_max) counted in each
   model's own tokenizer; items beyond it are counted and never run.
+* Eval size (user "D29" eval-size decision, logged as D36: the log number D29 was already the stage-2 length rule): screen = 100 ANSWERED items, full = 500 answered (`globals [runner] screen_n` / `full_n`), filled by
+  walking the eval's canonical order and skipping items beyond the pair window (`kvt.evals.lengths.pair_walk`); the
+  screen is the first 100 of the full 500; every arm of a pair answers the same items; plots report n answered and k
+  skipped, and "n < N: ran out" when a dataset has fewer. RULER draws 13 per (length, task) cell (507), MRCR 60 per
+  (needles, bin) cell (1,440; ~580 fit a 40k window). `screen_all` is gone.
 * Suite `screen8` = ARC, QuALITY, LongBench v2 (all 503), DevEval, MATH-500, ZebraLogic (thinking on), RULER, MRCR;
   every eval thinking off except ZebraLogic.
 * RULER is the primary long-context measure (by category: retrieval / multi-hop / aggregation / QA, and by length).
@@ -112,10 +126,13 @@ Same layout in evals and in stage-2 training. Examples (Qwen3; [R] receiver-nati
 | D25 | tasks-v3 MRCR decontamination by the receiver-window rule | agent default (F11) — open for review | |
 | D26 | synthetic needle eval and its FineWeb haystack reservation dropped | user | no FineWeb rows reserved for new pins |
 | D28 | turn markers inside a chat history are part of the mapped context (one contiguous block); only the opening head and the final user turn are native | user | native-marker variant = optional later diagnostic (MRCR / chat recall) |
-| D27 | mapping protocol: source prefills ONLY the context; receiver natively handles head (incl. system / thinking / effort), question, assistant opening, thinking, decode; in evals AND stage 2 (supersedes D17 / F3: every row's question native) | user | fixes mapped thinking heads (Qwen3.8 / Gemma); train = eval layout |
+| D27 | mapping protocol: source prefills ONLY the context; receiver natively handles head (incl. system / thinking / effort), question, assistant opening, thinking, decode; in evals AND stage 2 (supersedes D17 / F3: every row's question native) | user | IMPLEMENTED (D35); fixes mapped thinking heads (Qwen3.8 / Gemma); train = eval layout |
 | D29 | per-pair stage-2 sets = v1's length rule (contexts <= 7,500, user turn <= 8,192) counted in the receiver's own tokenizer and chat head (`--length-rule v1`) | lily-merge plan (C6), user-reviewed | a Qwen3 receiver reproduces generic-selfstudy-v1 byte for byte |
 | D30 | the self-study units pin stays v1's frozen one (no legacy re-export): its web candidates still omit the 232 docs of the old FineWeb 32k base (5 self-study-side docs) | agent default (track C) — open for review | dropping it needs a legacy re-export + decontam re-scan |
 | D31 | tasks v3 built with its statistical gates reported, not enforced: last position decile 6.8% (gate 7%; v2 7.1%) | agent default (track C) — open for review | only the 85 chat rows differ from v2; the tasks mix is still OPEN (D13) |
 | D32 | Gemma canonical = `sup1k_nu15_p128`: nu 15 (all own-KV layers) and early-stop patience 128 instead of 4 (Gemma stopped at half an epoch with 4) | merge scope (Gemma session) — measured pre-D27 on legacy pins; refit on the v2 pins | the patience divergence from §1.2 is Gemma-only |
 | D33 | Gemma pairs' data = `generic-mix-v2-gemma4` / `generic-selfstudy-v2-gemma4` (31B tokenizer + template; one pin pair serves E2B and E4B: same tokenizer, same receiver) | merge (handoff plan) | docs/MIGRATION.md pins |
-| D34 | the native chat head is an eval arm variant (`+nativehead`) for now; prompts must open with the whole head (refused otherwise); stage 2 still maps the head | agent default (merge) — open: D27 as the protocol for every map + stage 2 | |
+| D34 | (superseded by D27 implemented) the `+nativehead` arm variant is removed: every mapped arm and stage 2 use the native head; prompts must open with the whole head (refused otherwise) | user (D27) | |
+| D35 | D27 implemented: evals (every mapped arm) + stage 2 (`mapped = "context_only"`); HeteroFold keeps the pre-D27 layout | user (D27) / agent default for HeteroFold — open | re-keys every mapped result and every KVLingo map |
+| D36 | D29 implemented: n answered per pair (100 / 500), skipped reported; `per_cell` not hashed (prefix-stable sizing) | user (D29) / agent default for the per_cell values and the un-hashing — open | re-keys RULER / MRCR / ruler_vt / ruler_mistral results |
+| D37 | answer-set row reuse: missing rows are restored from any stored set (hot or durable) with the same receiver identity, chat format, stop ids and sampling whose row prompt_sha + flag match; only the rest is generated | user ("restore as much as possible, generate the rest") | `kvt.gen.answers.reuse_rows` |

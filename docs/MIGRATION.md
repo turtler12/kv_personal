@@ -215,3 +215,25 @@ self-study chat family (same output on all 5,417 chat units, pod check).
 Re-keys: the Gemma maps (new pins, recipe); `tests/config/test_config_keys.py` PINNED_MAPPED_RESULT_KEY re-pinned
 (filter_tokenizer removal, as every result key).
 The two Gemma pins were built once (CPU, from this tree), not with the twice-built equal-sha check of the other pins.
+
+### D27 / D29 / answer reuse (2026-10-23, implementer 2)
+
+* **D27 mapping protocol** (docs/CANONICAL_RECIPE.md section 2): every mapped eval arm takes the receiver's own
+  chat-head rows (the `+nativehead` arm grammar is removed; `configs/pipelines/gemma4.toml` arm is `map:sup1k_nu15_p128`);
+  stage 2: `SelfStudyData.mapped = "context_only"` is the `_selfstudy` preset default (instruction native, head native,
+  context mapped; chat-history rows: prior turns incl. markers mapped, D28). HeteroFold keeps `context+instruction`.
+* **D29 eval size**: `globals [runner] full_n = 500`, `screen_n = 100` = answered items per pair
+  (`kvt.evals.lengths.pair_walk`), `JobConfig.n_for(spec, full)`, `EvalSpec.screen_all` removed, RULER `per_cell` 13,
+  MRCR `per_cell` 60; `per_cell` is not hashed (`schema.BENCH_SIZE_KEYS`).
+* **Answer reuse**: `kvt.gen.answers.reuse_rows` seeds a set's missing rows from stored sets with matching per-row
+  prompt_sha (header `notes` + row `served.reused_from` record it).
+
+What re-keys:
+* every MAPPED eval result (`arm_fields` gains `native_head: true`; goldens: `tests/config/test_config_keys.py`
+  PINNED_ARMS / PINNED_MAPPED_RESULT_KEY);
+* every KVLingo map (the `_selfstudy` preset's `stage2.data.mapped`; the Qwen3 map-key goldens in
+  `tests/config/test_data_tokenizer_guard.py` are checked as "old key + this one field"); recipes that set
+  `mapped = "context"` explicitly (qnative, copy, tasks) are unchanged;
+* RULER / ruler_fp32 / ruler_vt / ruler_mistral / MRCR results (per_cell no longer hashed; goldens
+  `tests/evals/test_longctx.py`);
+* NOT: answer-set keys (the stored sets are reused as they are), stats keys, natives of other evals.
