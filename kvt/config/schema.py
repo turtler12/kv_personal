@@ -513,6 +513,12 @@ class DocSetConfig(_Config):
     With quotas, ``n_train == sum(quotas)`` and the ``n_select`` held-out docs are the next docs in key order among the
     listed families. ``scan_limit`` caps the pool rows scanned (0 = task sets, where it is unused). ``stride`` = capture
     stride (offset, truncation, held-out NRMSE stride and namespace: ``GlobalsConfig.docs``).
+    ``frame`` (pool / hf only; :data:`KEY_NEUTRAL`, so every ``raw`` doc set keeps its key): ``raw`` = ``seq_prefix`` +
+    the content; ``user_turn`` = the RECEIVER's thinking-off user-turn chat head (``ChatFormat.head_for(False)``, its
+    own start tokens in place of ``seq_prefix``) + the same content ids, the head counted in ``context_len`` (the
+    content is cut shorter by the head length), train and select docs alike; the same docs are selected (eligibility
+    is on the content). Both models read these ids: refused unless the pair shares one tokenizer and both chat heads
+    tokenize identically (``kvt.data.corpora.stage1_docs``).
     """
 
     source: Literal["pool", "hf", "task"]
@@ -524,6 +530,7 @@ class DocSetConfig(_Config):
     stride: int
     scan_limit: int
     token_cap: int
+    frame: Literal["raw", "user_turn"] = field(default="raw", metadata=KEY_NEUTRAL)
 
     def _check(self) -> None:
         self._require(self.n_train >= 1 and self.n_select >= 0, "n_train >= 1, n_select >= 0")
@@ -533,9 +540,12 @@ class DocSetConfig(_Config):
         self._require(not self.families or self.source == "pool", "families quotas apply to pool sources only")
         self._require(not self.families or sum(self.families.values()) == self.n_train, "family quotas must sum to "
                       "n_train")
+        self._require(self.frame == "raw" or self.source != "task", "frame applies to pool / hf docs (task docs are "
+                      "chat sequences already)")
 
     def spec_str(self) -> str:
-        return f"{self.source}:{self.name}"
+        """``source:name`` (``+frame`` for a chat-framed set: records only, never hashed)."""
+        return f"{self.source}:{self.name}" + ("" if self.frame == "raw" else f"+{self.frame}")
 
 
 @config_dataclass
