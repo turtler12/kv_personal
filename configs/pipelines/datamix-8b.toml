@@ -74,10 +74,10 @@ arms = ["native:source", "map:*", "native:receiver"]
 # sup1k_tok_attn (+ attn_map W 0.13, layer_every 4; smoke 30 GiB, 7.2 s/step). sup1k_tok_mlp dropped: its GPU step 0 is
 # 0.8% off the base map (not a clean one-knob contrast). RULER + MRCR, and ARC +
 # QuALITY as the canary for the token features' multiple-choice cost (ARC / QuALITY -.038* at 1.7B->4B). s1_tokwin (job
-# 1, vs s1_tok) = the embed_win token window; sup1k_tokwin is added once s1_tokwin has stored its moments.
+# 1, vs s1_tok) = the embed_win token window; sup1k_tokwin (vs sup1k_tok) added after s1_tokwin stored its moments.
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-8b"
-maps = ["sup1k_tok_attn"]
+maps = ["sup1k_tok_attn", "sup1k_tokwin"]
 controls = []
 evals = ["ruler", "mrcr", "arc", "quality"]
 arms = ["map:*"]
