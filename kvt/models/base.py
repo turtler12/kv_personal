@@ -668,6 +668,26 @@ def sdpa_no_cudnn() -> Iterator[None]:
         _NO_CUDNN.reset(tok)
 
 
+def sdpa_checkpoint_context() -> tuple[AbstractContextManager[None], AbstractContextManager[None]]:
+    """``torch.utils.checkpoint`` ``context_fn``: (forward, recompute) contexts of a checkpointed module. Its recompute
+    runs in backward, outside the forward's :func:`sdpa_first`; it re-enters the same priority (with the forward's
+    :func:`sdpa_no_cudnn` state) so both passes pick the same kernel. Another kernel saves tensors of another shape:
+    CheckpointError on Gemma-4's masked sliding attention, cuDNN forward vs mem-efficient recompute, every stage 2 on
+    the 4x H200 (2026-10-23)."""
+    no_cudnn = _NO_CUDNN.get()
+
+    @contextlib.contextmanager
+    def again() -> Iterator[None]:
+        tok = _NO_CUDNN.set(no_cudnn)
+        try:
+            with sdpa_first():
+                yield
+        finally:
+            _NO_CUDNN.reset(tok)
+
+    return contextlib.nullcontext(), again()
+
+
 SDPA_TOL = 2e-2
 """A fused backend's bf16 output vs math in fp32: within this share of the output scale (bf16 rounding)."""
 

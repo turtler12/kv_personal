@@ -58,7 +58,7 @@ from kvt.data.base import Example
 from kvt.dist import tp
 from kvt.maps import bridge
 from kvt.maps.artifact import SlotMap
-from kvt.models.base import ModelAdapter, PerLayerTrace, Slots, sdpa_no_cudnn
+from kvt.models.base import ModelAdapter, PerLayerTrace, Slots, sdpa_checkpoint_context, sdpa_no_cudnn
 from kvt.models.placement import free_bytes, on_device
 from kvt.train.base import StudentOut, TeacherMemo, TeacherOut
 from kvt.train.loss_terms import LOSS_TERMS, compute_loss, selection_kl_per_example, traced
@@ -91,7 +91,8 @@ def recompute_layers(layers: Sequence[nn.Module], enabled: bool) -> Iterator[Non
     saved = []
     for layer in layers:
         saved.append((layer, layer.__dict__.get("forward")))
-        layer.forward = functools.partial(checkpoint, layer.forward, use_reentrant=False)
+        layer.forward = functools.partial(checkpoint, layer.forward, use_reentrant=False,
+                                          context_fn=sdpa_checkpoint_context)   # recompute = the forward's kernel
     try:
         yield
     finally:
