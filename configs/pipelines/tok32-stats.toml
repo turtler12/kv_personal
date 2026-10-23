@@ -1,6 +1,7 @@
 # Precompute (idle GPUs, 2026-10-23) the stage-1 token moments of the canonical recipe sup1k_tok for the two Qwen3 ->
 # 32B pairs the user asked for, ahead of the lily push: stage 1 is untouched by protocol D27 and the Qwen3 data pins are
-# unchanged, so these stats keys carry over. Run with --only stats. 32B token moments ~52 GB fp64 each (RAM disk).
+# unchanged, so these stats keys carry over. Run with --only stats. The 4B pair also gets the plain sup1k stats
+# (its sup1k-vs-sup1k_tok contrast runs first; user 2026-10-23). 32B token moments ~52 GB fp64 each (RAM disk).
 gpus = "auto"
 retries = 1
 retry_backoff_s = [60]
@@ -23,6 +24,6 @@ arms = ["map:*"]
 
 [[jobs]]
 pair = "qwen3-4b__qwen3-32b"
-maps = ["sup1k_tok"]
+maps = ["sup1k", "sup1k_tok"]   # user 2026-10-23: bigger source first, plain vs token features = the first contrast
 controls = []
 arms = ["map:*"]
