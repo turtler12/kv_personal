@@ -2,7 +2,9 @@
 moments of a different content (its feature groups gain the token block, so a different ``stats_key``), so it must
 depend on its OWN stats node, shared by every map with the same docs and token kind, and never on the plain stats node
 of its docs (2026-10-23: the runner recomputed ~30-50 GB of plain moments nobody read, and two token fits sharing new
-moments raced on one resume slot). The plain stats node keeps its identity (existing plans unchanged)."""
+moments raced on one resume slot). The plain stats node keeps its identity (existing plans unchanged). A plain map
+whose docs a token-feature map of the pipeline shares reads the token node instead (its moments hold the plain ones as
+a sub-block, ``kvt.fit.moments_files``): the plain stats pass is not planned at all."""
 
 from __future__ import annotations
 
@@ -33,6 +35,11 @@ def _fit_stats(dag) -> dict[str, StepKey]:  # noqa: ANN001
     return out
 
 
+def _sub(tmp_path: Path, name: str) -> Path:
+    (tmp_path / name).mkdir()
+    return tmp_path / name
+
+
 def _plain_out(ctx) -> str:  # noqa: ANN001
     """The stats node identity every plan had before the fix (no token_features field), for the docs of the job's
     maps (every recipe here reads sup1k's stage-1 docs)."""
@@ -49,25 +56,30 @@ def test_token_maps_get_one_stats_node_per_kind(tmp_path: Path) -> None:
     dag = plan(ctx)
     assert not dag.errors(), errors(dag)
     by_map = _fit_stats(dag)
-    assert len(nodes(dag, "stats")) == 3
-    plain_node, tok_node, win_node = by_map["sup1k"], by_map["sup1k_tok"], by_map["sup1k_tokwin"]
-    assert len({plain_node, tok_node, win_node}) == 3
-    assert all(by_map[m] == plain_node for m in PLAIN)            # nu variants still share the plain moments
+    assert len(nodes(dag, "stats")) == 2
+    tok_node, win_node = by_map["sup1k_tok"], by_map["sup1k_tokwin"]
+    assert tok_node != win_node
     assert all(by_map[m] == tok_node for m in TOK)                # ONE capture of the shared token moments
     assert all(by_map[m] == win_node for m in TOKWIN)
+    # the plain maps (nu variants) read the embed_t_tm1 node: kvt.fit.moments_files looks for that kind first
+    assert all(by_map[m] == tok_node for m in PLAIN)
+    assert all(n.spec.out != _plain_out(ctx) for n in nodes(dag, "stats"))   # no plain stats pass
     # each node captures with a map of its own kind (the stats body resolves stats_key from args["map"])
     tf = lambda k: getattr(ctx.pairs[Q8].maps[str(dag.steps[k].spec.args["map"])].method.stage1,  # noqa: E731
                            "token_features", "none")
-    assert (tf(plain_node), tf(tok_node), tf(win_node)) == ("none", "embed_t_tm1", "embed_win")
+    assert (tf(tok_node), tf(win_node)) == ("embed_t_tm1", "embed_win")
+    by_map = _fit_stats(plan(ctx_for(_sub(tmp_path, "win"), job(Q8, [*PLAIN, *TOKWIN], evals=["ruler"], arms=ARMS))))
+    assert all(by_map[m] == by_map["sup1k_tokwin"] for m in PLAIN)   # the only token kind of the job
 
 
 def test_plain_stats_identity_unchanged(tmp_path: Path) -> None:
-    ctx = ctx_for(tmp_path, job(Q8, [*PLAIN, *TOK], evals=["ruler"], arms=ARMS))
+    ctx = ctx_for(tmp_path, job(Q8, [*PLAIN], evals=["ruler"], arms=ARMS))
     dag = plan(ctx)
     old = _plain_out(ctx)
     plain_node = dag.steps[_fit_stats(dag)["sup1k"]]
     assert plain_node.key == StepKey("stats", f"{Q8}/{old[:8]}") and plain_node.spec.out == old
-    assert dag.steps[_fit_stats(dag)["sup1k_tok"]].spec.out != old
+    tok = plan(ctx_for(_sub(tmp_path, "tok"), job(Q8, ["sup1k_tok"], evals=["ruler"], arms=["map:sup1k_tok"])))
+    assert tok.steps[_fit_stats(tok)["sup1k_tok"]].spec.out != old
 
 
 def test_token_only_job_pulls_no_plain_stats(tmp_path: Path) -> None:
@@ -80,12 +92,13 @@ def test_token_only_job_pulls_no_plain_stats(tmp_path: Path) -> None:
 
 
 def test_plain_moments_skippable_once_plain_fits_are_done(tmp_path: Path) -> None:
-    """The incident: sup1k fitted (its plain moments not on this pod), token fits pending. The plain stats node is no
-    longer needed (nothing pending reads it); the token stats node is."""
+    """The incident: sup1k fitted (its plain moments not on this pod), token fits pending. No plain stats node is
+    planned beside the token maps; the token stats node stays needed (the pending token fits read it)."""
     dag = plan(ctx_for(tmp_path, job(Q8, [*PLAIN, *TOK], evals=["ruler"], arms=ARMS)))
     by_map = _fit_stats(dag)
+    assert len(nodes(dag, "stats")) == 1 and by_map["sup1k"] == by_map["sup1k_tok"]
     skip = unneeded_steps(dag, {StepKey("fit", f"{Q8}/{m}") for m in PLAIN})
-    assert by_map["sup1k"] in skip and by_map["sup1k_tok"] not in skip
+    assert by_map["sup1k_tok"] not in skip
 
 
 def test_stats_nodes_partition_like_moments_keys(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -106,8 +119,12 @@ def test_stats_nodes_partition_like_moments_keys(tmp_path: Path, monkeypatch: py
         keys = {m: kfit.fit_inputs(ctx, Q8, m).stats_key for m in maps}
     except (OSError, ValueError) as e:   # no cached tokenizer / HF config on this host
         pytest.skip(f"fit_inputs needs the cached Qwen3 tokenizer and configs: {type(e).__name__}: {e}")
+    tok_keys = {m: kfit.fit_inputs(ctx, Q8, m).tok_stats_keys for m in maps}
+    made = {keys["s1_tok"], keys["s1_tokwin"]}    # the job's token moments; a plain map reads the first it finds
+    read = {m: next((k for k in (keys[m], *tok_keys[m]) if k in made), keys[m]) for m in maps}
     by_map = _fit_stats(dag)
     for a in maps:
         for b in maps:
-            assert (by_map[a] == by_map[b]) == (keys[a] == keys[b]), (a, b)
+            assert (by_map[a] == by_map[b]) == (read[a] == read[b]), (a, b)
     assert len(set(keys.values())) == 3           # plain (shared by nu 8/16/28), tok, tokwin
+    assert read["s1_nu8"] == keys["s1_tok"]       # the plain maps read the tok moments: no plain pass

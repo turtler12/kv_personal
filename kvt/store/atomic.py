@@ -19,6 +19,7 @@ import errno
 import hashlib
 import json
 import logging
+import mmap
 import os
 import secrets
 import socket
@@ -105,6 +106,36 @@ def read_bytes(path: Path, *, retries: int = 5, backoff_s: float = 1.0, chunk_si
     finally:
         view.release()
     return buf
+
+
+def on_fuse(path: Path) -> bool:
+    """True when ``path`` lies on a FUSE mount (the geesefs durable volume) or the mount table is unreadable."""
+    try:
+        mounts = Path("/proc/self/mounts").read_text().splitlines()
+    except OSError:
+        return True
+    real, best, kind = str(Path(path).resolve()), "", ""
+    for line in mounts:
+        parts = line.split()
+        if len(parts) < 3:
+            continue
+        mnt = parts[1].replace("\\040", " ")
+        if (real == mnt or real.startswith(mnt.rstrip("/") + "/")) and len(mnt) > len(best):
+            best, kind = mnt, parts[2]
+    return kind.startswith("fuse")
+
+
+def map_bytes(path: Path) -> bytearray | mmap.mmap:
+    """The file as a private copy-on-write mapping (``mmap.ACCESS_COPY``) when it is on local disk / tmpfs: processes
+    mapping the same file (the ranks of a tensor-parallel fit) share ONE reclaimable page-cache copy and fault in only
+    the pages they read, and a write never reaches the file. A file on a FUSE mount (geesefs: a long-lived mmap can
+    SIGBUS under load, module doc) or an empty one is read whole with :func:`read_bytes`. Safe for files written by
+    atomic rename (a replaced file keeps its old inode mapped); never map a file that is truncated in place."""
+    path = Path(path)
+    if on_fuse(path) or os.stat(path).st_size == 0:
+        return read_bytes(path)
+    with open(path, "rb") as fh:
+        return mmap.mmap(fh.fileno(), 0, access=mmap.ACCESS_COPY)
 
 
 def read_text(path: Path, *, retries: int = 5) -> str:

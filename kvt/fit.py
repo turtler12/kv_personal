@@ -25,7 +25,8 @@ seed index rule), so migrated sets are cache hits.
 
 **Tensor parallelism** (``docs/TP.md``; a ``kvt step`` rank process, ``kvt.pipeline.tensor_parallel``): every rank
 runs the whole fit on its head shard of the receiver (the source and every stage-1 solve are replicated, from moments
-of the WHOLE receiver caches, ``kvt.stats.capture``); each resume unit goes through
+of the WHOLE receiver caches, ``kvt.stats.capture``; a stored stats file is mapped, so the ranks share one host copy,
+:func:`moments`); each resume unit goes through
 ``kvt.train.parallel.MainCheckpoint`` (rank 0 saves shared state, each rank its own stage-2 columns); what exists on
 disk is decided once for all ranks; rank 0 alone writes the base map, the stats file, the map and its record, and the
 other ranks wait for those writes before returning. At world 1 nothing of this runs.
@@ -156,6 +157,9 @@ class FitInputs:
     answers: AnswerSetHeader | None = None
     pset: PromptSet | None = None
     extra: dict[str, object] = field(default_factory=dict)
+    tok_stats_keys: tuple[str, ...] = ()
+    """A plain moments recipe: the stats keys of the token-feature recipes of the same docs (one per
+    ``kvt.maps.tokfeat.KINDS``), whose moments hold its own as a sub-block (:func:`moments_files`)."""
 
     @property
     def resume_jobs(self) -> dict[str, tuple[str, str]]:
@@ -292,11 +296,21 @@ def _fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
         groups = with_tokens(groups, tokens, hidden)
     schemes = {"source": src_cls.SLOT_SCHEME, "receiver": tgt_cls.SLOT_SCHEME}
     s1 = stage1_plugin(m.stage1.kind)
-    skey = None
-    if s1.stats == "moments":
-        skey = stats_key(source=src, receiver=tgt, docs_sha=docs.sha, stride=m.stage1.docs.stride,
-                         context_len=m.stage1.docs.context_len, groups=groups, target_cov=s1.target_cov,
+    skey, tok_keys = None, []
+
+    def key(gs: tuple[FeatureGroup, ...]) -> str:
+        return stats_key(source=src, receiver=tgt, docs_sha=docs.sha, stride=m.stage1.docs.stride,
+                         context_len=m.stage1.docs.context_len, groups=gs, target_cov=s1.target_cov,
                          scheme=MOMENTS_SCHEME, slot_schemes=schemes, rules=ctx.rules)
+
+    if s1.stats == "moments":
+        skey = key(groups)
+        if tokens == "none" and src.adapter in token_feature_adapters():   # moments holding these as a sub-block
+            from kvt.maps.tokfeat import KINDS, hidden_size, with_tokens
+            from kvt.models.registry import hf_config
+
+            hidden = ctx.cached(("hidden_size", src.name), lambda: hidden_size(hf_config(src)))
+            tok_keys = [key(with_tokens(groups, kind, hidden)) for kind in KINDS]
     s1key = stage1_key(ctx, m.stage1, src, tgt, schemes, docs.sha, skey)
     inputs: dict[str, str | None] | None = None
     answers = pset = None
@@ -323,7 +337,7 @@ def _fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
     return FitInputs(ctx=ctx, pair=pair, name=map_name, method=m, src=src, tgt=tgt, tok=tok, docs=docs,
                      src_cache=src_cache, tgt_cache=tgt_cache, route=route, groups=groups, schemes=schemes,
                      stats_key=skey, stage1_key=s1key, stage2_inputs=inputs, run_key=rkey, answers=answers, pset=pset,
-                     extra=extra)
+                     extra=extra, tok_stats_keys=tuple(tok_keys))
 
 
 def check_prompt_tokenizer(ps: PromptSetConfig, tok: PreTrainedTokenizerBase, where: str) -> None:
@@ -404,30 +418,46 @@ class Models:
 
 
 # ------------------------------------------------------------------------------------------------- moments
+def moments_files(fi: FitInputs) -> list[Path]:
+    """The hot stats files the stage 1 of ``fi`` can read, preferred first: its own, then those of the token-feature
+    recipes of the same docs (a plain recipe: their moments hold its own as the sub-block without the shared token
+    block, :func:`kvt.stats.moments.drop_shared`, so a plain recipe never needs its own stats pass beside them)."""
+    assert fi.stats_key is not None
+    return [paths.hot(paths.stats_moments_rel(fi.pair.name, k)) for k in (fi.stats_key, *fi.tok_stats_keys)]
+
+
 def moments(fi: FitInputs, models: Callable[[], tuple[ModelAdapter, ModelAdapter]], *, speed: SpeedConfig,
             log: Callable[[str], None], wait: bool = True, keep: bool = True) -> Moments | None:
-    """The durable moments of ``fi``: loaded when present (the file is read while the models load), else captured
-    resumably and saved with their record by the background writer (``kvt.stats.capture.write_behind``) from a host
-    snapshot; ``wait=False`` returns without waiting for that write (the caller joins it,
+    """The durable moments of ``fi``: loaded when present (:func:`moments_files`: its own, else the plain block of a
+    token-feature recipe's), else captured resumably and saved with their record by the background writer
+    (``kvt.stats.capture.write_behind``) from a host snapshot; ``wait=False`` returns without waiting for that write (the caller joins it,
     ``kvt.stats.capture.join_writes``). ``keep=False`` (the stats step: only the file is wanted): a fresh pass of
-    sharded sums is gathered onto rank 0's host alone and the other ranks get None (``capture_moments``)."""
-    from concurrent.futures import ThreadPoolExecutor
+    sharded sums is gathered onto rank 0's host alone and the other ranks get None (``capture_moments``).
 
+    A stored file is loaded after the models (no read overlapped with their host-staged load) from a private
+    copy-on-write mapping (``kvt.store.atomic.map_bytes``; the hot root is local disk), not a private read: every rank
+    of a tensor-parallel fit maps the same file, so the host holds ONE reclaimable page-cache copy of the moments
+    instead of one anonymous copy per rank, and a GPU moments device copies straight from it. Bitwise the read file."""
     from kvt.methods.base import stage1_plugin
     from kvt.stats.capture import capture_moments, join_writes
-    from kvt.stats.moments import load_moments, moments_device, save_moments
+    from kvt.stats.moments import drop_shared, load_moments, moments_device, save_moments
     from kvt.store.checkpoint import Checkpoint
-    from kvt.train.parallel import agree_flag, for_rank
+    from kvt.train.parallel import agree, agree_flag, for_rank
 
     assert fi.stats_key is not None
     path = paths.hot(paths.stats_moments_rel(fi.pair.name, fi.stats_key))
-    if agree_flag(path.exists()):   # onto the device a fresh pass would accumulate on, so the solves run there too
+    found = agree(next((str(p) for p in moments_files(fi) if p.exists()), ""))   # rank 0's pick (TP)
+    if agree_flag(found != "" and Path(found).exists()):
         if not keep:
             return None
-        with ThreadPoolExecutor(max_workers=1) as pool:
-            data = pool.submit(atomic.read_bytes, path)
-            models()    # resident first: moments_device sizes against the memory the models leave
-            return load_moments(path, device=moments_device(speed, path.stat().st_size), data=data.result())
+        models()    # resident first: moments_device sizes against the memory the models leave
+        dev = moments_device(speed, Path(found).stat().st_size)   # where a fresh pass accumulates: solves run there
+        # mapped, not read: the ranks of a tensor-parallel fit share one page-cache copy (atomic.map_bytes)
+        m = load_moments(Path(found), device=dev, data=atomic.map_bytes(Path(found)))
+        if found != str(path):    # a token-feature recipe's moments: this plain recipe's are their sub-block
+            log(f"stats {fi.stats_key}: the plain block of token-feature moments {Path(found).parent.name}")
+            m = drop_shared(m, fi.groups)
+        return m
     src, tgt = models()
     started = now()
     owner, job = fi.resume_jobs["moments"]
@@ -609,7 +639,10 @@ def _stage1_context(fi: FitInputs, models: Models, ckpt: Checkpoint, *, speed: S
                            min_gap=s1c.min_gap, sinks=s1c.sinks, speed=speed, log=log)   # type: ignore[union-attr]
 
     def release() -> None:
+        import gc
+
         cache.clear()
+        gc.collect()    # nothing may keep the moments (or their file mapping) alive into stage 2
         free_device_memory()
 
     return Stage1Context(pair=fi.pair, map_name=fi.name, method=m, src_spec=fi.src, tgt_spec=fi.tgt,
