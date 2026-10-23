@@ -341,6 +341,12 @@ def push_report(relpaths: Iterable[str] | None = None, *, resume: ResumeMode = "
 
 
 # ------------------------------------------------------------------------------------------------- restore
+RESTORE_SKIP_DIRS = frozenset({"_raw"})
+"""Durable dirs a restore never walks: ``_raw`` = an answer set's per-row provider responses (audit / resume of a
+generation run on the pod that made them; ``rows.jsonl`` is the artifact). Listing 1,380 of them on geesefs hung the
+restore for 15+ min (2026-10-23)."""
+
+
 def _durable_files(relpaths: Iterable[str]) -> list[str]:
     """Durable data files under ``relpaths`` (files or dirs), sidecars and temporaries excluded; within a dir the
     resume ``SLOT.json`` comes after its slot's files."""
@@ -354,7 +360,7 @@ def _durable_files(relpaths: Iterable[str]) -> list[str]:
         elif start.is_dir():
             cand = []
             for d, dirs, files in os.walk(start):
-                dirs.sort()
+                dirs[:] = sorted(x for x in dirs if x not in RESTORE_SKIP_DIRS)
                 cand += [_rel_of(Path(d) / f, root) for f in sorted(files)]
         else:
             continue
