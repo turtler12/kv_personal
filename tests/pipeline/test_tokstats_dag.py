@@ -34,9 +34,10 @@ def _fit_stats(dag) -> dict[str, StepKey]:  # noqa: ANN001
 
 
 def _plain_out(ctx) -> str:  # noqa: ANN001
-    """The stats node identity every plan had before the fix (no token_features field)."""
+    """The stats node identity every plan had before the fix (no token_features field), for the docs of the job's
+    maps (every recipe here reads sup1k's stage-1 docs)."""
     pair = ctx.pairs[Q8]
-    m = pair.maps["sup1k"].method
+    m = next(iter(pair.maps.values())).method
     src, tgt = ctx.models[pair.source], ctx.models[pair.receiver]
     return h16({"format": "kvt-plan-stats-v2", "source": src.identity(), "receiver": tgt.identity(),
                 "docs": plain(m.stage1.docs), "target_cov": stage1_plugin(m.stage1.kind).target_cov,
