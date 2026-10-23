@@ -100,6 +100,7 @@ class Perf:
     n: int
     preset: str | None = None
     log: Callable[[str], None] = print
+    speed: SpeedConfig | None = None      # the base speed (a pipeline's ``[speed]``; None: the defaults), pair's over it
 
     def __post_init__(self) -> None:
         from kvt.config.load import load_evals, load_globals, load_models
@@ -111,7 +112,7 @@ class Perf:
         from kvt.config.load import load_method
 
         self.method = load_method(self.preset) if self.preset else self.pair.maps[self.map_name].method
-        self.speed = SpeedConfig().over(self.pair.speed)
+        self.speed = (self.speed or SpeedConfig()).over(self.pair.speed)
         self.src_spec, self.tgt_spec = self.models[self.pair.source], self.models[self.pair.receiver]
         tokens, work = perf_need(self.rules, self.method, self.src_spec, self.tgt_spec)
         lay = step_layout(self.src_spec, self.tgt_spec, tokens, train=work)
@@ -181,7 +182,7 @@ class Perf:
         d = s1.docs
         L = context_len or d.context_len
         pre = raw_prefix(self.src_spec, self.tgt_spec, self.tok)
-        n_sel = max(1, n_docs // 4)
+        n_sel = max(1, n_docs // 4) if d.n_select > 0 else 0   # no held-out docs: the fit runs no held-out pass
         docs = [Doc(id=f"d{i}", ids=pre + self.ids(L - len(pre)), family=None) for i in range(n_docs + n_sel)]
         ds = DocSet.of("perf", docs[:n_docs], docs[n_docs:])
         src_cache, tgt_cache = full_cache(self.src), full_cache(self.tgt)   # whole models' (as kvt fit), not a rank's
@@ -398,7 +399,7 @@ def loop(pair: str, map_name: str) -> dict[str, object]:
     return out
 
 
-def perf_degree(pair: str, *, map_name: str | None, preset: str | None) -> int:
+def perf_degree(pair: str, *, map_name: str | None, preset: str | None, speed: SpeedConfig | None = None) -> int:
     """The tensor-parallel degree ``kvt perf`` runs ``pair`` at on this host's GPUs (the training layout of the timed
     recipe under the pair's ``tensor_parallel``, as a pipeline plans it): 1 = one process."""
     from kvt.config.load import load_globals, load_method, load_models, load_pair
@@ -409,7 +410,7 @@ def perf_degree(pair: str, *, map_name: str | None, preset: str | None) -> int:
         return 1
     p = load_pair(pair, maps=() if map_name is None else (map_name,))
     method = load_method(preset) if preset else p.maps[str(map_name)].method
-    models, speed = load_models(), SpeedConfig().over(p.speed)
+    models, speed = load_models(), (speed or SpeedConfig()).over(p.speed)
     tokens, work = perf_need(load_globals(), method, models[p.source], models[p.receiver])
     lay = plan_layout(models[p.source], models[p.receiver], Gpus.detect(), tokens, train=work,
                       degree=speed.tensor_parallel)
@@ -417,9 +418,11 @@ def perf_degree(pair: str, *, map_name: str | None, preset: str | None) -> int:
 
 
 def perf(pair: str, stage: str, *, n: int, map_name: str | None = None, preset: str | None = None,
-         steps: int = 6, nus: tuple[int, ...] = ()) -> dict[str, object]:
+         steps: int = 6, nus: tuple[int, ...] = (), speed: SpeedConfig | None = None) -> dict[str, object]:
     """Time ``stage`` (or ``all``) of ``pair``'s map recipe ``map_name``, or of method preset ``preset`` on the pair's
-    models (e.g. ``kvlingo`` on the 0.6B -> 1.7B smoke pair), at size ``n``."""
+    models (e.g. ``kvlingo`` on the 0.6B -> 1.7B smoke pair), at size ``n``; ``speed`` = the base speed knobs (``kvt
+    perf --speed-of <pipeline>``: that pipeline's ``[speed]``, as its steps run; default: the defaults), the pair's
+    over them."""
     from kvt.config.load import load_pair
 
     if map_name is None and preset is None:
@@ -430,7 +433,7 @@ def perf(pair: str, stage: str, *, n: int, map_name: str | None = None, preset: 
         return {"pair": pair, "map": name, "loop": loop(pair, name)}
     from kvt.dist import tp
 
-    pf = Perf(p, name, n, preset, log=print if tp.is_main else lambda s: None)
+    pf = Perf(p, name, n, preset, log=print if tp.is_main else lambda s: None, speed=speed)
     import transformers
 
     out: dict[str, object] = {
