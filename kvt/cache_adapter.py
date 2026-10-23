@@ -52,6 +52,18 @@ def to_legacy_cache(cache: object) -> LegacyCache:
         if len(keys) != len(values):
             raise ValueError("DynamicCache key/value layer counts differ")
         return tuple((key, value) for key, value in zip(keys, values, strict=True))
+    layers = getattr(cache, "layers", None)
+    get_seq_length = getattr(cache, "get_seq_length", None)
+    if isinstance(layers, Sequence) and callable(get_seq_length):
+        length = int(get_seq_length())
+        pairs = []
+        for layer in layers:
+            key = getattr(layer, "keys", None)
+            value = getattr(layer, "values", None)
+            if key is None or value is None:
+                raise ValueError("StaticCache contains an uninitialized layer")
+            pairs.append((key[..., :length, :], value[..., :length, :]))
+        return tuple(pairs)
     raise TypeError("unsupported cache type")
 
 
