@@ -17,7 +17,13 @@ Merged into `lily-merge` on 2026-10-23 (docs/MIGRATION.md "Gemma merge").
   own-KV layers: `reldepth_bands` reads the nu own-KV layers nearest t * 14 / 59 (nu <= 15). The E4B has 24.
 * Logits are soft-capped (`30 * tanh(lm_head(h) / 30)`) inside `lm_head`, so stage 2's teacher-from-hidden path
   sees the capped logits.
-* Token features (`stage1.token_features`) are not implemented for `gemma4_kv` sources (refused by `kvt.fit`).
+* Token features (`stage1.token_features`, D38): `gemma4_kv` sources use the RAW input-embedding table (no sqrt(hidden)
+  scale, no per-layer input embeddings); the block joins every feature group. CPU-exactness-tested
+  (`tests/models_gemma4/test_gemma4_tokfeat.py`), GPU smoke pending; recipe `sup1k_nu15_p128_tok`.
+* Type bands (`stage1.band = "type_abs_depth"`, D39): per receiver attention type, the nu source layers of that type
+  nearest the absolute depth; own-KV layers give `[K | V]` (`src_kv_sw` / `src_kv_g`), KV-shared layers their h
+  (`src_h_sw` / `src_h_g`; `Gemma4KvAdapter.enable_type_bands`). Recipes `s1_tad_*` / `sup1k_tad_nu<N>_p128[_tok]`,
+  pipeline `configs/pipelines/gemma4-tad.toml` (E4B -> 31B; its SIZING note).
 
 ## The canonical setup
 

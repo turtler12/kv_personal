@@ -310,7 +310,8 @@ def fit_layers(m: Moments, route: Routing, groups: Sequence[FeatureGroup], tgt: 
                                                                                     Tensor | None]],
                slot_kwargs: Callable[[str], Mapping[str, object]] | None = None) -> list[SlotLayerMap]:
     """Per MAPPED target slot and layer: the band of source layer POSITIONS (``bands(t)``, mapped to the group's layer ids),
-    the slot-major inputs (then the group's shared blocks, ``FeatureGroup.shared``: read by every target layer), and
+    the slot-major inputs (each slot on the band layers that hold it, ``FeatureGroup.layers_of``; then the group's
+    shared blocks, ``FeatureGroup.shared``: read by every target layer), and
     ``solve(gm, x_index, slot, pos, width=..., **slot_kwargs(slot))`` -> SlotLayerMap."""
     out: list[SlotLayerMap] = []
     for slot in tgt.mapped_slots:
@@ -319,7 +320,8 @@ def fit_layers(m: Moments, route: Routing, groups: Sequence[FeatureGroup], tgt: 
         gm = m.groups[grp.name]
         for pos, t in enumerate(slot.layers):
             band = tuple(grp.layers[i] for i in bands(t))
-            inputs = input_order(sources, band) + tuple((SHARED_LAYER, sh) for sh in grp.shared)
+            inputs = tuple((layer, s) for layer, s in input_order(sources, band)   # a slot's own layers only
+                           if layer in grp.layers_of(s)) + tuple((SHARED_LAYER, sh) for sh in grp.shared)
             W, xm, ym = solve(gm, grp.index(inputs), slot.name, pos, width=slot.width,
                               **(slot_kwargs(slot.name) if slot_kwargs else {}))
             out.append(SlotLayerMap(target_layer=t, target_slot=slot.name, inputs=inputs, heads=slot.heads, W=W,

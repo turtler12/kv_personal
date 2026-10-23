@@ -13,7 +13,8 @@
 #   qwen3_5  (Qwen3.5 hybrid)    -> sup1k_s2        EXPLICIT non-token recipe; switch to sup1k_s2_tok after a GPU smoke
 #                                   (token features for qwen3_5 sources are CPU-tested only)
 #   mla_dsa  (GLM)               -> sup1k           EXPLICIT non-token recipe; switch to sup1k_tok after a GPU smoke
-#   gemma4*  (Gemma-4)           -> the gemma4 branch's non-token recipe (token features not wired for gemma4_kv)
+#   gemma4*  (Gemma-4)           -> sup1k_nu15_p128 EXPLICIT non-token recipe (E2B); sup1k_nu15_p128_tok defined
+#                                   (token features for gemma4_kv sources are CPU-tested only)
 
 # ------------------------------------------------------------------------------------------------- generic maps
 [maps.sup1k]                    # the non-token KVLingo baseline (stage-1 docs at 32768 tokens, nu 8); the canonical
@@ -243,6 +244,84 @@ override = { "stage1.nu" = 15 }
 preset = "kvlingo"              # stage2.stop.patience 4 -> 128 checks (= the 640-step cap; keep the best): Gemma
 evals = "selection"             # stopped at step 80 = half an epoch (planning panel 10-23)
 override = { "stage1.nu" = 15, "stage2.stop.patience" = 128 }
+[maps.sup1k_nu15_p128_tok]      # sup1k_nu15_p128 + token features (one knob: stage1.token_features embed_t_tm1 = the
+preset = "kvlingo"              # SOURCE's raw input-embedding rows of t and t-1, D38; the block joins the sliding and
+evals = "selection"             # full groups); CPU-exactness-tested, GPU smoke pending
+override = { "stage1.nu" = 15, "stage2.stop.patience" = 128, "stage1.token_features" = "embed_t_tm1" }
+
+# Gemma-4 TYPE BANDS (stage1.band = "type_abs_depth", 2026-10-24, user spec via the Gemma session; D39;
+# kvt.methods.reldepth_ridge.type_abs_depth_bands, kvt.models.gemma4 TYPE_SLOTS): each receiver layer reads the nu
+# source layers of its OWN attention type nearest its ABSOLUTE depth (s / (L_src - 1) vs t / (L_tgt - 1), every layer
+# incl. KV-shared ones; ties -> lower; nu capped at the type's count: E4B 35 sliding / 7 full, E2B 28 / 7); a KV-owning
+# layer gives its own [K | V], a KV-shared layer its attention input h. gemma4_kv sources only. One moments pass serves
+# every nu (plain maps read the token-feature moments' sub-block when both are planned). Sweep (stage 1 only, selected
+# by the held-out boundary NLL = generic val loss, `kvt fit --stage1-only`; lam 0.01 fixed): s1_tad_nu{2,4,8,all},
+# "all" = nu 35 (>= every type count of E2B / E4B). Stage 2 on the chosen nu: sup1k_tad_nu<N>_p128 (+ _tok) = the
+# canonical Gemma stage 2 (patience 128); its stage 1 is the sweep's (same stage-1 key: restored, not refit).
+[maps.s1_tad_nu2]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage2" = "none", "stage1.band" = "type_abs_depth", "stage1.nu" = 2 }
+[maps.s1_tad_nu4]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage2" = "none", "stage1.band" = "type_abs_depth", "stage1.nu" = 4 }
+[maps.s1_tad_nu8]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage2" = "none", "stage1.band" = "type_abs_depth", "stage1.nu" = 8 }
+[maps.s1_tad_nuall]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage2" = "none", "stage1.band" = "type_abs_depth", "stage1.nu" = 35 }
+[maps.s1_tad_tok_nu2]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage2" = "none", "stage1.band" = "type_abs_depth", "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1" }
+[maps.s1_tad_tok_nu4]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage2" = "none", "stage1.band" = "type_abs_depth", "stage1.nu" = 4, "stage1.token_features" = "embed_t_tm1" }
+[maps.s1_tad_tok_nu8]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage2" = "none", "stage1.band" = "type_abs_depth", "stage1.nu" = 8, "stage1.token_features" = "embed_t_tm1" }
+[maps.s1_tad_tok_nuall]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage2" = "none", "stage1.band" = "type_abs_depth", "stage1.nu" = 35, "stage1.token_features" = "embed_t_tm1" }
+[maps.sup1k_tad_nu2_p128]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage1.band" = "type_abs_depth", "stage1.nu" = 2, "stage2.stop.patience" = 128 }
+[maps.sup1k_tad_nu2_p128_tok]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage1.band" = "type_abs_depth", "stage1.nu" = 2, "stage2.stop.patience" = 128, "stage1.token_features" = "embed_t_tm1" }
+[maps.sup1k_tad_nu4_p128]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage1.band" = "type_abs_depth", "stage1.nu" = 4, "stage2.stop.patience" = 128 }
+[maps.sup1k_tad_nu4_p128_tok]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage1.band" = "type_abs_depth", "stage1.nu" = 4, "stage2.stop.patience" = 128, "stage1.token_features" = "embed_t_tm1" }
+[maps.sup1k_tad_nu8_p128]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage1.band" = "type_abs_depth", "stage1.nu" = 8, "stage2.stop.patience" = 128 }
+[maps.sup1k_tad_nu8_p128_tok]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage1.band" = "type_abs_depth", "stage1.nu" = 8, "stage2.stop.patience" = 128, "stage1.token_features" = "embed_t_tm1" }
+[maps.sup1k_tad_nuall_p128]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage1.band" = "type_abs_depth", "stage1.nu" = 35, "stage2.stop.patience" = 128 }
+[maps.sup1k_tad_nuall_p128_tok]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage1.band" = "type_abs_depth", "stage1.nu" = 35, "stage2.stop.patience" = 128, "stage1.token_features" = "embed_t_tm1" }
 
 # Qwen3.5 hybrid pair (qwen3.5-0.8b__qwen3.5-4b, branch qwen35-mapper): stage-1 nu counts BLOCKS of (L, L, L, F)
 # (kvt/methods/reldepth_ridge.py reldepth_bands), so nu 2 here is not the Qwen3 ladder's nu 2.

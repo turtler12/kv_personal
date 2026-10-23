@@ -12,6 +12,11 @@ source features that are not per source layer but read ONCE by every target laye
 per-layer blocks: ``[... per-layer blocks ... | shared_0 | shared_1 | ...]``. A map reads one as the input block
 ``(SHARED_LAYER, name)``; the source slots carry it on that layer only. Today: the token-identity features of
 ``kvt.maps.tokfeat`` (``ReldepthRidgeConfig.token_features``).
+
+**Per-slot layers** (``FeatureGroup.slot_layers``; empty for every group before 2026-10-24, and then left out of the
+keys): the slots of a group may live on DIFFERENT source layers (``ReldepthRidgeConfig.band = "type_abs_depth"`` on
+a Gemma-4 source: own K/V on the KV-owning layers of a type, the attention input h on its KV-shared layers). Each slot
+then has a block on its own layers only; ``layers`` = their union. The layout stays slot-major, then layer.
 """
 
 from __future__ import annotations
@@ -44,19 +49,32 @@ class FeatureGroup:
     widths: tuple[int, ...]
     shared: tuple[str, ...] = field(default=(), metadata=_NEUTRAL)
     shared_widths: tuple[int, ...] = field(default=(), metadata=_NEUTRAL)
+    slot_layers: tuple[tuple[int, ...], ...] = field(default=(), metadata=_NEUTRAL)
+    """Per slot (``slots`` order) the source layers holding it, when they differ between slots (module doc); empty:
+    every slot on ``layers``."""
 
     def __post_init__(self) -> None:
         if len(self.shared) != len(self.shared_widths) or set(self.shared) & set(self.slots):
             raise ValueError(f"group {self.name}: shared {self.shared} / widths {self.shared_widths} malformed")
+        if self.slot_layers and (len(self.slot_layers) != len(self.slots)
+                                 or tuple(sorted({x for ls in self.slot_layers for x in ls})) != self.layers):
+            raise ValueError(f"group {self.name}: slot_layers {self.slot_layers} malformed for layers {self.layers}")
+
+    def layers_of(self, slot: str) -> tuple[int, ...]:
+        """The source layers holding per-layer slot ``slot``."""
+        return self.slot_layers[self.slots.index(slot)] if self.slot_layers else self.layers
 
     @property
     def width(self) -> int:
-        """Features per source layer (all per-layer slots)."""
+        """Features per source layer (all per-layer slots); a group with ``slot_layers`` has none."""
+        if self.slot_layers:
+            raise ValueError(f"group {self.name}: slots on different layers have no per-layer width")
         return sum(self.widths)
 
     @property
     def n_features(self) -> int:
-        return self.width * len(self.layers) + sum(self.shared_widths)
+        per = sum(w * len(self.layers_of(s)) for s, w in zip(self.slots, self.widths, strict=True))
+        return per + sum(self.shared_widths)
 
     def slot_width(self, slot: str) -> int:
         if slot in self.shared:
@@ -65,17 +83,19 @@ class FeatureGroup:
 
     def blocks(self) -> list[tuple[str, int]]:
         """(slot, source layer) of every block in feature order: slot-major per-layer blocks, then the shared ones."""
-        return [(s, layer) for s in self.slots for layer in self.layers] + [(s, SHARED_LAYER) for s in self.shared]
+        return ([(s, layer) for s in self.slots for layer in self.layers_of(s)]
+                + [(s, SHARED_LAYER) for s in self.shared])
 
     def offset(self, slot: str, layer: int) -> int:
         """Start of (slot, layer)'s block in the group feature vector (slot-major, then layer; shared blocks last)."""
         if slot in self.shared:
             if layer != SHARED_LAYER:
                 raise ValueError(f"shared block {slot!r} lives on layer {SHARED_LAYER}, not {layer}")
-            return self.width * len(self.layers) + sum(self.shared_widths[:self.shared.index(slot)])
+            return self.n_features - sum(self.shared_widths[self.shared.index(slot):])
         si = self.slots.index(slot)
-        li = self.layers.index(layer)
-        return sum(self.widths[:si]) * len(self.layers) + li * self.widths[si]
+        li = self.layers_of(slot).index(layer)
+        before = sum(w * len(self.layers_of(s)) for s, w in zip(self.slots[:si], self.widths[:si], strict=True))
+        return before + li * self.widths[si]
 
     def index(self, inputs: tuple[tuple[int, str], ...]) -> torch.Tensor:
         """Feature indices (int64) of a map's ``inputs`` ((source layer, slot) blocks in concat order)."""

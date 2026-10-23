@@ -333,6 +333,9 @@ def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Map
         from kvt.maps import tokfeat
 
         tokfeat.enable(source, tokfeat.map_kind(slot_map))   # a map reading token features: lookups of the ids
+        from kvt.models.gemma4 import enable_type_bands_for
+
+        enable_type_bands_for(source, {s for lm in slot_map.layers for _, s in lm.inputs})   # a type-band map
         assert arm.map_dtype is not None
         slot_map = slot_map.shard(getattr(decoder, "tp", None))   # tensor parallel: the receiver rank's heads only
         src = source   # each layer map on the device of its first source layer, cast once to the eval's map dtype

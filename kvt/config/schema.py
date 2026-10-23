@@ -564,10 +564,16 @@ class ReldepthRidgeConfig(_Config):
     (``kvt.maps.tokfeat``): ``embed_t_tm1`` = ``[E_src[id_t], E_src[id_{t-1}]]`` from the SOURCE's input embedding
     table (zeros for the previous token at a sequence start), one block shared by every target layer; position-free,
     so it joins the RoPE-free design. Every map application supplies it from the token ids (no receiver forward).
-    Source adapters: ``gqa``, ``qwen3_5`` (the block joins every k / v / h group) and ``mla_dsa``
+    Source adapters: ``gqa``, ``qwen3_5`` (the block joins every k / v / h group), ``mla_dsa`` and ``gemma4_kv``
     (``ModelAdapter.token_features``; any other is refused at plan time).
     ``embed_win`` = a causal window of those rows, ``[E_t, E_{t-1}, mean E_{t-2..t-5}, mean E_{t-6..t-13},
-    mean E_{t-14..t-29}]`` (means over the lags inside the sequence, zeros when none; resets as ``embed_t_tm1``)."""
+    mean E_{t-14..t-29}]`` (means over the lags inside the sequence, zeros when none; resets as ``embed_t_tm1``).
+    ``band`` (2026-10-24; :data:`KEY_NEUTRAL`, so every key without it is unchanged): ``relative`` = the band above;
+    ``type_abs_depth`` (Gemma-4 ``gemma4_kv`` sources, ``kvt.models.gemma4`` "type bands") = each receiver layer
+    reads the ``nu`` source layers of its OWN attention type (sliding / full, each model's ``layer_types``) nearest
+    its ABSOLUTE depth (source s at s / (L_src - 1), target t at t / (L_tgt - 1), over every layer incl. KV-shared
+    ones; ties -> lower layer; ``nu`` capped at the type's layer count); a KV-owning source layer gives its own K / V,
+    a KV-shared one its attention input h (``kvt.methods.reldepth_ridge.type_abs_depth_bands``)."""
 
     kind: Literal["reldepth_ridge"] = "reldepth_ridge"
     docs: DocSetConfig
@@ -577,6 +583,7 @@ class ReldepthRidgeConfig(_Config):
     intercept: Mapping[str, Literal["none", "fit", "auto"]]
     k_gain: Literal["none", "variance"] = field(default="none", metadata=KEY_NEUTRAL)
     token_features: Literal["none", "embed_t_tm1", "embed_win"] = field(default="none", metadata=KEY_NEUTRAL)
+    band: Literal["relative", "type_abs_depth"] = field(default="relative", metadata=KEY_NEUTRAL)
 
     def _check(self) -> None:
         self._require(self.nu >= 1 and self.lam > 0, "nu >= 1, lam > 0")

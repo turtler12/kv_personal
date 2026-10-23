@@ -638,6 +638,9 @@ class _Builder:
         tokens = str(getattr(m.stage1, "token_features", "none"))   # = kvt.fit.token_features (no heavy import here)
         if tokens != "none":
             fields["token_features"] = tokens
+        band = str(getattr(m.stage1, "band", "relative"))   # = kvt.fit.band: other feature groups, other moments
+        if band != "relative":
+            fields["band"] = band
         out = h16(fields)
         return self.add("stats", (pair.name, out[:8]), None, out=out, args={"pair": pair.name, "map": name},
                         res=_gpu_res(self.pair_gpus(pair, m, train=True, step="stats")),
@@ -661,7 +664,7 @@ class _Builder:
         found = [k for k in pair.maps if tokens(pair.maps[k].method) in order]
         for other in sorted(found, key=lambda k: (order.index(tokens(pair.maps[k].method)), k)):
             o = pair.maps[other].method
-            if o.stage1.docs != m.stage1.docs:
+            if o.stage1.docs != m.stage1.docs or getattr(o.stage1, "band", None) != getattr(m.stage1, "band", None):
                 continue
             try:
                 p = stage1_plugin(o.stage1.kind)

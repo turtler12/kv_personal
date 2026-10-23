@@ -81,10 +81,12 @@ class SlotCache:
 
         self.adapter, self.stride = adapter, int(stride)
         cls = type(adapter)
+        tag = getattr(adapter, "slot_cache_tag", None)   # extra slots switched on (Gemma-4 type bands): own entries
         self.dir = root() / h16({"format": SLOTS_FORMAT, "model": adapter.spec.identity(),
                                  "scheme": getattr(cls, "SLOT_SCHEME", cls.__qualname__),
                                  "dtype": str(adapter.dtype), "code": _code_sha(cls.__module__),
-                                 "torch": torch.__version__, "transformers": transformers.__version__})
+                                 "torch": torch.__version__, "transformers": transformers.__version__,
+                                 **({"tag": tag} if tag else {})})
         self.names = [(s, layer) for s in adapter.cache.slot_names for layer in adapter.cache.slot(s).layers]
         self.enabled = enabled()
 

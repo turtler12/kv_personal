@@ -577,7 +577,8 @@ def input_order(sources: tuple[str, ...], band: Sequence[int]) -> tuple[tuple[in
 
 def feature_groups(route: Routing, src_spec: CacheSpec) -> tuple[FeatureGroup, ...]:
     """Union-find over source slots co-read by one target slot: GQA ``k``, ``v``; MLA ``rope_k+latent``. Groups and
-    their slots are ordered by first appearance in ``route``; all slots of a group must live on the same layers."""
+    their slots are ordered by first appearance in ``route``. Slots of a group on different layers (Gemma-4
+    ``stage1.band = "type_abs_depth"``: own K/V and the KV-shared layers' h) get ``FeatureGroup.slot_layers``."""
     parent: dict[str, str] = {}
 
     def find(s: str) -> str:
@@ -602,10 +603,15 @@ def feature_groups(route: Routing, src_spec: CacheSpec) -> tuple[FeatureGroup, .
     out = []
     for members in groups.values():
         slots = [src_spec.slot(s) for s in members]
-        if len({sl.layers for sl in slots}) != 1:
-            raise ValueError(f"group {members}: slots live on different layers")
-        out.append(FeatureGroup(name="+".join(members), slots=tuple(members), layers=slots[0].layers,
-                                widths=tuple(sl.width for sl in slots)))
+        if len({sl.layers for sl in slots}) == 1:
+            out.append(FeatureGroup(name="+".join(members), slots=tuple(members), layers=slots[0].layers,
+                                    widths=tuple(sl.width for sl in slots)))
+            continue
+        if len({x for sl in slots for x in sl.layers}) != sum(len(sl.layers) for sl in slots):
+            raise ValueError(f"group {members}: slots on different but overlapping layers")
+        out.append(FeatureGroup(name="+".join(members), slots=tuple(members),
+                                layers=tuple(sorted(x for sl in slots for x in sl.layers)),
+                                widths=tuple(sl.width for sl in slots), slot_layers=tuple(sl.layers for sl in slots)))
     return tuple(out)
 
 

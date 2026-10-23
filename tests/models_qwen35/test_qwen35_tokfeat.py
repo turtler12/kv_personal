@@ -73,11 +73,11 @@ def test_token_slots_are_replicated_under_head_sharding(tmp_path: Path) -> None:
 
 
 def test_fit_refuses_unknown_source_adapters() -> None:
-    assert {"gqa", "qwen3_5", "mla_dsa"} == set(token_feature_adapters())
-    for ok in ("gqa", "qwen3_5", "mla_dsa"):
+    assert {"gqa", "qwen3_5", "mla_dsa", "gemma4_kv"} == set(token_feature_adapters())
+    for ok in ("gqa", "qwen3_5", "mla_dsa", "gemma4_kv"):
         check_token_source(ok, "p:m")
-    with pytest.raises(ValueError, match="gemma4_kv"):
-        check_token_source("gemma4_kv", "p:m")
+    with pytest.raises(ValueError, match="gemma4"):
+        check_token_source("gemma4", "p:m")      # the h-feature Gemma kind: not wired
 
 
 def test_enable_reads_the_source_embedding_table(tmp_path: Path) -> None:

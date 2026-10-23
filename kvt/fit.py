@@ -284,7 +284,12 @@ def _fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
     docs = doc_set(ctx, m.stage1.docs, src, tgt, tok)
     src_cls, tgt_cls = adapter_class(src.adapter), adapter_class(tgt.adapter)
     src_cache, tgt_cache = (ctx.cached(("cache_spec", s.name), partial(cache_spec, s)) for s in (src, tgt))
-    route = routing(src_cls, tgt_cls, src_cache, tgt_cache)
+    if band(m) == "relative":
+        route = routing(src_cls, tgt_cls, src_cache, tgt_cache)
+    else:   # type bands (Gemma-4): the source's per-type feature slots, one group per attention type
+        from kvt.models.gemma4 import type_band_inputs
+
+        src_cache, route = type_band_inputs(src, src_cache, tgt_cache, f"{pair_name}:{map_name}")
     groups = feature_groups(route, src_cache)
     tokens = token_features(m)
     if tokens != "none":   # one shared block of exact token-identity features in every design (kvt.maps.tokfeat)
@@ -354,8 +359,8 @@ def check_prompt_tokenizer(ps: PromptSetConfig, tok: PreTrainedTokenizerBase, wh
 
 def token_feature_adapters() -> tuple[str, ...]:
     """The source adapters whose stage-1 design may carry token features (``ModelAdapter.token_features``;
-    ``kvt.maps.tokfeat``): GPU-validated on GQA; the Qwen3.5 hybrid (the token block joins every k / v / h group) and
-    MLA adapters CPU-exactness-tested only (2026-10-23; their canonical recipes stay the non-token ones until a GPU
+    ``kvt.maps.tokfeat``): GPU-validated on GQA; the Qwen3.5 hybrid (the token block joins every k / v / h group),
+    MLA and Gemma-4 KV (``gemma4_kv``, D38) adapters CPU-exactness-tested only (2026-10-23; their canonical recipes stay the non-token ones until a GPU
     smoke, configs/recipes.toml)."""
     from kvt.models.registry import ADAPTERS, adapter_class
 
@@ -374,6 +379,11 @@ def check_token_source(adapter: str, where: str) -> None:
 def token_features(m: MethodConfig) -> str:
     """The stage-1 ``token_features`` knob of ``m`` (``"none"`` for stage-1 kinds without it)."""
     return str(getattr(m.stage1, "token_features", "none"))
+
+
+def band(m: MethodConfig) -> str:
+    """The stage-1 ``band`` knob of ``m`` (``"relative"`` for stage-1 kinds without it)."""
+    return str(getattr(m.stage1, "band", "relative"))
 
 
 # ------------------------------------------------------------------------------------------------- models
@@ -413,6 +423,10 @@ class Models:
             from kvt.maps import tokfeat
 
             tokfeat.enable(src, token_features(self.fi.method))   # every source slot of this fit carries them
+            if band(self.fi.method) != "relative":
+                from kvt.models.gemma4 import enable_type_bands_for
+
+                enable_type_bands_for(src, None)   # the per-type K/V + h slots (fit_inputs' groups read them)
             self._pair = (src, tgt)
         return self._pair
 
@@ -685,7 +699,7 @@ def nu_sweep(fi: FitInputs, nus: tuple[int, ...], *, speed: SpeedConfig, log: Ca
     s1 = fi.method.stage1
     if s1.kind != "reldepth_ridge":
         raise ValueError(f"{fi.pair.name}:{fi.name}: a nu sweep needs a reldepth_ridge stage 1, not {s1.kind!r}")
-    n_src = len(fi.groups[0].layers)
+    n_src = max(len(g.layers) for g in fi.groups)
     bad = [nu for nu in nus if not 1 <= nu <= n_src]
     if bad or not nus or len(set(nus)) != len(nus):
         raise ValueError(f"nu list {list(nus)}: each nu once, each in [1, {n_src}] (the source's layer count)")
