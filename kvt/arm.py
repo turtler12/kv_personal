@@ -11,6 +11,9 @@ cross-device cache move are preserved verbatim (load-bearing for correct positio
 from __future__ import annotations
 
 import os
+import queue
+import threading
+import time
 
 from contextlib import nullcontext
 from dataclasses import dataclass
@@ -41,6 +44,21 @@ class BoundaryResult:
     logits: Any  # next-token logits after the full prompt, shape [1, vocab]
     cache: tuple  # legacy KV cache covering the full prompt, on the decode model
     attentions: list[Any] | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class PipelinedCacheResult:
+    """Result of :func:`pipelined_bridged_prefix_cache`.
+
+    ``timings_ms`` separates end-to-end latency from summed GPU work.  Source and
+    mapping work may overlap, so their sum is intentionally allowed to exceed
+    ``pipeline_total``.
+    """
+
+    cache: tuple
+    timings_ms: dict[str, float]
+    used_pipeline: bool
+    fallback_reason: str | None = None
 
 
 class AttentionCapture:
@@ -137,6 +155,8 @@ def bridge_cache(
     timer: Any | None = None,
     prefix_token_ids: Any | None = None,
     source_embeddings: Any | None = None,
+    positions: Any | None = None,
+    non_blocking_transfer: bool = False,
 ) -> tuple:
     """Bridge a prefill-model (A) cache covering positions [0, L) into a decode-model (B)
     legacy cache on B's device. Split out of `run_bridged` so a context prefix can be
@@ -165,7 +185,18 @@ def bridge_cache(
             raise ValueError("KVT_MAP_ON_SOURCE=1 requires the complete source cache on the source model device")
     else:
         with _maybe_phase(timer, "transfer"):
-            layers = cache_to_device(source_cache, target_device)
+            if non_blocking_transfer:
+                from .mapper import CacheLayer, normalise_cache_layers
+
+                layers = tuple(
+                    CacheLayer(
+                        keys=layer.keys.to(target_device, non_blocking=True),
+                        values=layer.values.to(target_device, non_blocking=True),
+                    )
+                    for layer in normalise_cache_layers(source_cache)
+                )
+            else:
+                layers = cache_to_device(source_cache, target_device)
     source = tuple((layer.keys, layer.values) for layer in layers)
     out_dtype = source[0][0].dtype
     map_fp32 = bridge == "mapped" and os.environ.get("KVT_MAP_FP32") == "1"
@@ -183,7 +214,12 @@ def bridge_cache(
         mapping_device = source_device if map_on_source else target_device
         if source_embeddings is not None:
             source_embeddings = source_embeddings.to(mapping_device)
-        positions = torch.arange(source[0][0].shape[2], device=mapping_device)
+        if positions is None:
+            positions = torch.arange(source[0][0].shape[2], device=mapping_device)
+        else:
+            positions = torch.as_tensor(positions, dtype=torch.long, device=mapping_device)
+            if positions.ndim != 1 or positions.numel() != source[0][0].shape[2]:
+                raise ValueError("positions must be one-dimensional and match the cache sequence length")
         if map_on_source:
             mapping_rope = source_rope
             mapping_target_rope = target_cache_rope_for_device(
@@ -529,6 +565,292 @@ def native_prefix_cache(model: Any, prefix_tokens: Any) -> tuple:
     with torch.inference_mode():
         output = _prefill_output(model, prefix_tokens)
     return _detached_legacy(output.past_key_values)
+
+
+def _pipeline_unsupported_reason(
+    prefill_model: Any,
+    decode_model: Any,
+    artifact: Any,
+    *,
+    bridge: Bridge,
+    key_renorm: bool,
+    head_norm_stats: Any | None,
+) -> str | None:
+    """Return why the overlap path cannot preserve current bridge semantics."""
+
+    if bridge != "mapped":
+        return "only the mapped bridge supports pipelining"
+    torch = _torch()
+    source_device = model_device(prefill_model)
+    target_device = model_device(decode_model)
+    if not torch.cuda.is_available() or source_device.type != "cuda" or target_device.type != "cuda":
+        return "pipeline requires CUDA source and target devices"
+    if str(source_device) == str(target_device):
+        return "source and target must be on different CUDA devices"
+    if os.environ.get("KVT_MAP_ON_SOURCE") == "1":
+        return "KVT_MAP_ON_SOURCE is incompatible with cross-device overlap"
+    if key_renorm:
+        return "key renormalization is not chunk-pipeline safe"
+    if head_norm_stats is not None:
+        return "head norm matching requires whole-cache statistics"
+    return None
+
+
+def _assemble_cache_chunks(chunks: list[tuple[int, tuple]]) -> tuple:
+    """Concatenate mapped chunks in absolute token order into a legacy cache."""
+
+    if not chunks:
+        raise ValueError("at least one mapped cache chunk is required")
+    torch = _torch()
+    ordered = sorted(chunks, key=lambda item: item[0])
+    layer_count = len(ordered[0][1])
+    if any(len(cache) != layer_count for _, cache in ordered):
+        raise ValueError("mapped chunks have inconsistent layer counts")
+    return tuple(
+        (
+            torch.cat([cache[layer][0] for _, cache in ordered], dim=2),
+            torch.cat([cache[layer][1] for _, cache in ordered], dim=2),
+        )
+        for layer in range(layer_count)
+    )
+
+
+def _store_cache_chunk(
+    destination: list[tuple[Any, Any]] | None,
+    chunk: tuple,
+    *,
+    start: int,
+    stop: int,
+    total_length: int,
+) -> list[tuple[Any, Any]]:
+    """Write one mapped chunk into its absolute slice of a preallocated cache."""
+
+    if stop - start != chunk[0][0].shape[2]:
+        raise ValueError("chunk bounds must match its sequence length")
+    if destination is None:
+        destination = []
+        for keys, values in chunk:
+            key_shape = (*keys.shape[:2], total_length, keys.shape[3])
+            value_shape = (*values.shape[:2], total_length, values.shape[3])
+            destination.append((keys.new_empty(key_shape), values.new_empty(value_shape)))
+    if len(destination) != len(chunk):
+        raise ValueError("mapped chunks have inconsistent layer counts")
+    for (out_keys, out_values), (keys, values) in zip(destination, chunk):
+        out_keys[:, :, start:stop].copy_(keys)
+        out_values[:, :, start:stop].copy_(values)
+    return destination
+
+
+def _chunk_bounds(length: int, chunk_size: int) -> tuple[tuple[int, int], ...]:
+    """Absolute half-open token ranges used by both prefill and mapping."""
+
+    if length < 0 or chunk_size <= 0:
+        raise ValueError("length must be non-negative and chunk_size must be positive")
+    return tuple((start, min(start + chunk_size, length)) for start in range(0, length, chunk_size))
+
+
+def _serial_pipelined_fallback(
+    prefill_model: Any,
+    decode_model: Any,
+    artifact: Any,
+    prefix_tokens: Any,
+    *,
+    bridge: Bridge,
+    source_rope: Any,
+    target_rope: Any,
+    key_renorm: bool,
+    head_norm_stats: Any | None,
+    reason: str,
+) -> PipelinedCacheResult:
+    start = time.perf_counter()
+    prefill_start = time.perf_counter()
+    source_cache = native_prefix_cache(prefill_model, prefix_tokens)
+    prefill_ms = (time.perf_counter() - prefill_start) * 1e3
+    map_start = time.perf_counter()
+    cache = bridge_cache(
+        prefill_model, decode_model, artifact, source_cache,
+        bridge=bridge, source_rope=source_rope, target_rope=target_rope,
+        key_renorm=key_renorm, head_norm_stats=head_norm_stats,
+        prefix_token_ids=prefix_tokens,
+    )
+    map_ms = (time.perf_counter() - map_start) * 1e3
+    return PipelinedCacheResult(
+        cache=cache,
+        timings_ms={
+            "pipeline_total": (time.perf_counter() - start) * 1e3,
+            "source_prefill_work": prefill_ms,
+            "mapping_work": map_ms,
+            "final_assembly": 0.0,
+        },
+        used_pipeline=False,
+        fallback_reason=reason,
+    )
+
+
+def pipelined_bridged_prefix_cache(
+    prefill_model: Any,
+    decode_model: Any,
+    artifact: Any,
+    prefix_tokens: Any,
+    *,
+    bridge: Bridge = "mapped",
+    source_rope: Any,
+    target_rope: Any,
+    chunk_size: int,
+    enabled: bool = False,
+    max_in_flight: int = 2,
+    fallback: bool = True,
+    key_renorm: bool = False,
+    head_norm_stats: Any | None = None,
+) -> PipelinedCacheResult:
+    """Prefill A in chunks while mapping completed chunks on B's GPU.
+
+    This is deliberately opt-in.  With ``enabled=False`` it executes the existing
+    serial path.  Each source forward receives absolute ``cache_position`` values,
+    and each mapped chunk receives the same absolute positions for RoPE strip and
+    reapplication.  A bounded queue limits retained source chunks.
+    """
+
+    if chunk_size <= 0:
+        raise ValueError("chunk_size must be positive")
+    if max_in_flight <= 0:
+        raise ValueError("max_in_flight must be positive")
+    reason = "pipeline not enabled" if not enabled else _pipeline_unsupported_reason(
+        prefill_model, decode_model, artifact, bridge=bridge, key_renorm=key_renorm,
+        head_norm_stats=head_norm_stats,
+    )
+    if reason is not None:
+        if not fallback:
+            raise ValueError(reason)
+        return _serial_pipelined_fallback(
+            prefill_model, decode_model, artifact, prefix_tokens,
+            bridge=bridge, source_rope=source_rope, target_rope=target_rope,
+            key_renorm=key_renorm, head_norm_stats=head_norm_stats, reason=reason,
+        )
+
+    torch = _torch()
+    from transformers import StaticCache
+
+    tokens = prefix_tokens.to(model_device(prefill_model))
+    length = int(tokens.shape[1])
+    if length == 0:
+        raise ValueError("prefix_tokens must contain at least one token")
+    source_device = model_device(prefill_model)
+    target_device = model_device(decode_model)
+    work: queue.Queue[Any] = queue.Queue(maxsize=max_in_flight)
+    sentinel = object()
+    stopped = threading.Event()
+    assembled_layers: list[tuple[Any, Any]] | None = None
+    errors: list[BaseException] = []
+    source_events: list[tuple[Any, Any]] = []
+    map_events: list[tuple[Any, Any]] = []
+    assembly_events: list[tuple[Any, Any]] = []
+    target_stream = torch.cuda.Stream(device=target_device)
+    total_start = time.perf_counter()
+
+    def put(item: Any) -> None:
+        while not stopped.is_set():
+            try:
+                work.put(item, timeout=0.05)
+                return
+            except queue.Full:
+                continue
+        if errors:
+            raise errors[0]
+
+    def consume() -> None:
+        nonlocal assembled_layers
+        try:
+            while True:
+                item = work.get()
+                if item is sentinel:
+                    return
+                start, stop, source_chunk, source_embeddings, ready = item
+                with torch.cuda.device(target_device), torch.cuda.stream(target_stream):
+                    target_stream.wait_event(ready)
+                    map_start = torch.cuda.Event(enable_timing=True)
+                    map_stop = torch.cuda.Event(enable_timing=True)
+                    map_start.record(target_stream)
+                    positions = torch.arange(start, stop, device=target_device)
+                    mapped = bridge_cache(
+                        prefill_model, decode_model, artifact, source_chunk,
+                        bridge="mapped", source_rope=source_rope, target_rope=target_rope,
+                        positions=positions, source_embeddings=source_embeddings,
+                        non_blocking_transfer=True,
+                    )
+                    map_stop.record(target_stream)
+                map_events.append((map_start, map_stop))
+                assembly_start = torch.cuda.Event(enable_timing=True)
+                assembly_stop = torch.cuda.Event(enable_timing=True)
+                with torch.cuda.device(target_device), torch.cuda.stream(target_stream):
+                    assembly_start.record(target_stream)
+                    assembled_layers = _store_cache_chunk(
+                        assembled_layers, mapped, start=start, stop=stop, total_length=length
+                    )
+                    assembly_stop.record(target_stream)
+                assembly_events.append((assembly_start, assembly_stop))
+        except BaseException as exc:
+            errors.append(exc)
+            stopped.set()
+
+    consumer = threading.Thread(target=consume, name="kvt-map-consumer", daemon=True)
+    consumer.start()
+    cache: Any = StaticCache(config=prefill_model.config, max_cache_len=length)
+    try:
+        with torch.inference_mode(), torch.cuda.device(source_device):
+            source_stream = torch.cuda.current_stream(source_device)
+            for start, stop in _chunk_bounds(length, chunk_size):
+                begin = torch.cuda.Event(enable_timing=True)
+                end = torch.cuda.Event(enable_timing=True)
+                begin.record(source_stream)
+                output = prefill_model(
+                    input_ids=tokens[:, start:stop], past_key_values=cache,
+                    cache_position=torch.arange(start, stop, device=source_device),
+                    use_cache=True, logits_to_keep=1,
+                )
+                cache = output.past_key_values
+                legacy = _detached_legacy(cache)
+                source_chunk = tuple(
+                    (keys[:, :, start:stop].clone(), values[:, :, start:stop].clone())
+                    for keys, values in legacy
+                )
+                source_embeddings = None
+                if getattr(artifact, "has_embedding_residual", False):
+                    source_embeddings = prefill_model.get_input_embeddings()(tokens[:, start:stop]).detach().clone()
+                end.record(source_stream)
+                source_events.append((begin, end))
+                put((start, stop, source_chunk, source_embeddings, end))
+        put(sentinel)
+        consumer.join()
+        if errors:
+            raise errors[0]
+        target_stream.synchronize()
+        torch.cuda.synchronize(source_device)
+        for device in dict.fromkeys(str(device) for device in _decoder_layer_devices(decode_model)):
+            if torch.device(device).type == "cuda":
+                torch.cuda.synchronize(device)
+        if assembled_layers is None:
+            raise RuntimeError("pipeline produced no mapped cache chunks")
+        assembled = tuple(assembled_layers)
+    except BaseException:
+        stopped.set()
+        try:
+            work.put_nowait(sentinel)
+        except queue.Full:
+            pass
+        consumer.join(timeout=1.0)
+        raise
+
+    return PipelinedCacheResult(
+        cache=assembled,
+        timings_ms={
+            "pipeline_total": (time.perf_counter() - total_start) * 1e3,
+            "source_prefill_work": sum(a.elapsed_time(b) for a, b in source_events),
+            "mapping_work": sum(a.elapsed_time(b) for a, b in map_events),
+            "final_assembly": sum(a.elapsed_time(b) for a, b in assembly_events),
+        },
+        used_pipeline=True,
+    )
 
 
 def bridged_prefix_cache(
