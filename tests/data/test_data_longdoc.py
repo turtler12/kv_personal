@@ -127,6 +127,22 @@ def test_decontaminate() -> None:
     assert len(drops2) == 13
 
 
+def test_duplicates() -> None:
+    mk = lambda repo: LD.LongDoc("code", "gcc", "d", f"repo:{repo}", repo, "x", {})  # noqa: E731
+    kept, dropped = LD.dedupe_forks([mk("a/TensorFlow"), mk("b/nova"), mk("c/tensorflow"), mk("d/tensorflow2")])
+    assert [d.group for d in kept] == ["a/TensorFlow", "b/nova", "d/tensorflow2"]
+    assert dropped == {"repo:c/tensorflow": "repo:a/TensorFlow"}
+    base = " ".join(f"w{i}" for i in range(40_000))
+    s = {k: LD.gram_sample(LD.ngram_hashes(t)) for k, t in
+         {"a": base, "b": base + " extra words here", "c": " ".join(f"v{i}" for i in range(40_000)),
+          "d": " ".join(f"w{i}" for i in range(18_000)) + " " + " ".join(f"v{i}" for i in range(22_000))}.items()}
+    assert 1_100 < len(s["a"]) < 1_400                # ~1/32 of the 39,988 13-grams
+    # d: ~45% of its n-grams are in a (kept), the rest in c (kept)
+    got = LD.near_duplicates([(k, s[k]) for k in "abcd"])
+    assert set(got) == {"b"} and got["b"]["with"] == "a" and got["b"]["frac"] > 0.95
+    assert set(LD.near_duplicates([(k, s[k]) for k in "abcd"], frac=0.4)) == {"b", "d"}
+
+
 def test_pin_roundtrip(roots: Path, tmp_path: Path) -> None:
     tok = ToyTok()
     docs = sorted([LD.LongDoc("books", "pg19", "pg19@r", f"pg19:{i}", f"pg19:{i}", "w " * (5 + i), {})

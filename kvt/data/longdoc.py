@@ -28,6 +28,11 @@ Sides: the generic-v1 hash split of the unit's group (repo / book / volume; :fun
 ``pool`` (0) is never exported, ``selfstudy`` (1) feeds stage 2, ``stream`` (2-9) stage 1. Order: per family,
 ``sha256('generic-v1\\0order\\0' + uid)`` (:func:`order_key`).
 
+Duplicates: code keeps the first repository (in :func:`order_key` order) of each project name (:func:`fork_key`:
+forks of tensorflow / home-assistant / nova are one document); every family drops a unit when >= ``DUP_FRAC`` (50%)
+of its sampled 13-grams (hash % ``DUP_SAMPLE`` == 0) already occur in an earlier kept unit of the family
+(:func:`near_duplicates`; reprinted editions, re-uploads).
+
 Decontamination (:func:`decontaminate`): word 13-grams (NFKC, lower case, ``[^\\W_]+`` words, as
 ``kvt.domain.ngram_hashes``; hashed by :func:`ngram_hashes`) of every eligible unit against every document of each
 benchmark (QuALITY articles, LongBench v2 contexts, MRCR prompts, RULER haystacks + contexts, QMSum meetings).
@@ -419,6 +424,53 @@ def decontaminate(hits: Mapping[str, Mapping[str, np.ndarray]], benches: Mapping
     return drops, {"boilerplate_ngrams": int(len(boiler)), "units_with_hits": len(worst),
                    "dropped": len(drops), "by_bench": dict(Counter(d["bench"] for d in drops.values())),
                    "closest_kept": [{"uid": k, **v} for k, v in top if k not in drops][:10]}
+
+
+# ------------------------------------------------------------------------------------------------- duplicates
+DUP_SAMPLE = 32          # near-duplicate check on the 13-grams whose hash % DUP_SAMPLE == 0
+DUP_FRAC = 0.5
+
+
+def fork_key(repo: str) -> str:
+    """The project of a repository (its name without the owner, lower case): forks share it."""
+    return repo.rsplit("/", 1)[-1].lower()
+
+
+def dedupe_forks(docs: Sequence[LongDoc]) -> tuple[list[LongDoc], dict[str, str]]:
+    """Code docs in the given (order_key) order, keeping the first repository of each :func:`fork_key` (forks of one
+    project are one natural document). Returns (kept, {dropped uid: the kept uid})."""
+    first: dict[str, str] = {}
+    kept, dropped = [], {}
+    for d in docs:
+        k = fork_key(d.group)
+        if k in first:
+            dropped[d.uid] = first[k]
+        else:
+            first[k] = d.uid
+            kept.append(d)
+    return kept, dropped
+
+
+def gram_sample(grams: np.ndarray, every: int = DUP_SAMPLE) -> np.ndarray:
+    return grams[grams % np.uint64(every) == 0]
+
+
+def near_duplicates(samples: Sequence[tuple[str, np.ndarray]], frac: float = DUP_FRAC) -> dict[str, dict[str, Any]]:
+    """Docs (in the given order) of which >= ``frac`` of the sampled 13-grams already occur in an earlier KEPT doc:
+    {uid: {"frac", "with": the earlier kept doc sharing the most}}."""
+    owner: dict[int, str] = {}
+    out: dict[str, dict[str, Any]] = {}
+    for uid, s in samples:
+        if not len(s):
+            continue
+        prev = Counter(owner[h] for h in s.tolist() if h in owner)
+        f = sum(prev.values()) / len(s)
+        if f >= frac:
+            out[uid] = {"frac": round(f, 4), "with": prev.most_common(1)[0][0]}
+            continue
+        for h in s.tolist():
+            owner.setdefault(h, uid)
+    return out
 
 
 # ------------------------------------------------------------------------------------------------- pin

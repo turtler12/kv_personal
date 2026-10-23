@@ -85,9 +85,9 @@ def _grams(args: tuple[str, str]) -> tuple[str, np.ndarray]:
     return args[0], LD.ngram_hashes(args[1])
 
 
-def _hits(args: tuple[str, str]) -> tuple[str, dict[str, np.ndarray]]:
+def _hits(args: tuple[str, str]) -> tuple[str, dict[str, np.ndarray], np.ndarray]:
     g = LD.ngram_hashes(args[1])
-    return args[0], {b: LD.bench_hits(g, u) for b, u in _UNIV.items()}
+    return args[0], {b: LD.bench_hits(g, u) for b, u in _UNIV.items()}, LD.gram_sample(g)
 
 
 # ------------------------------------------------------------------------------------------------- benchmarks
@@ -273,11 +273,19 @@ def main() -> int:
             log(f"  bench {b}: {len(docs):,d} docs, {len(benches[b].hashes):,d} 13-grams ({time.time() - t0:.0f}s)")
     del texts
     _UNIV = {b: B.universe() for b, B in benches.items()}
-    work = [d for f in LD.FAMILIES for d in elig[f] if d.side in LD.SIDES]
+    for f in LD.FAMILIES:
+        elig[f] = sorted((d for d in elig[f] if d.side in LD.SIDES), key=lambda d: LD.order_key(d.uid))
+    elig["code"], forks = LD.dedupe_forks(elig["code"])
+    work = [d for f in LD.FAMILIES for d in elig[f]]
     hits: dict[str, dict[str, np.ndarray]] = {}
+    samples: dict[str, np.ndarray] = {}
     with mp.get_context("fork").Pool(a.procs) as pool:
-        for uid, h in pool.imap_unordered(_hits, ((d.uid, d.text) for d in work)):
-            hits[uid] = h
+        for uid, h, s in pool.imap_unordered(_hits, ((d.uid, d.text) for d in work)):
+            hits[uid], samples[uid] = h, s
+    dups: dict[str, dict[str, Any]] = {}
+    for f in LD.FAMILIES:
+        dups |= LD.near_duplicates([(d.uid, samples[d.uid]) for d in elig[f]])
+    log(f"duplicates: {len(forks)} code forks, near-duplicates {Counter(u.split(':')[0] for u in dups)}")
     drops, dsumm = LD.decontaminate(hits, benches)
     title_drops = {d.uid: m for d in elig["books"] if (m := LD.title_match(str(d.meta["title"]), qtitles))}
     log(f"decontam: {len(drops)} 13-gram drops {dsumm['by_bench']}, {len(title_drops)} QuALITY title drops")
@@ -285,8 +293,8 @@ def main() -> int:
     # ---- write
     rows = []
     for f in LD.FAMILIES:
-        for d in sorted(elig[f], key=lambda d: LD.order_key(d.uid)):
-            if d.side in LD.SIDES and d.uid not in drops and d.uid not in title_drops:
+        for d in elig[f]:
+            if d.uid not in drops and d.uid not in title_drops and d.uid not in dups:
                 rows.append(d.row(ntok[d.uid]))
     counts = LD.check_rows(rows, l1)
     payload = LD.encode_rows(rows)
@@ -300,6 +308,8 @@ def main() -> int:
                     for f in LD.FAMILIES for s in LD.SIDES},
         "scan": scan, "dropped_special": dropped_special, "special_code_files": special_code_files,
         "decontam": dsumm, "decontam_drops": drops, "title_drops": title_drops, "qwen_markup_docs": markup,
+        "fork_drops": forks, "near_duplicate_drops": dups,
+        "kept_by_side": {f: dict(Counter(r["side"] for r in rows if r["family"] == f)) for f in LD.FAMILIES},
         "code": code_st, "hansard": hans_st, "benches": bprov, "seconds": round(time.time() - t0),
         "params": {
             "pin": LD.PIN, "pair": a.pair, "source": src.name, "receiver": rcv.name, "l1": l1,
@@ -320,7 +330,9 @@ def main() -> int:
                                      "unit": "bound volume: days in date order, new volume when a day's first "
                                              "column < the previous day's last column; kept only when it opens at "
                                              "column 1", "files": {p.name: _sha_file(p) for p in hs_files}}},
-            "special_rule": "a doc whose encoding holds a special id is dropped; code: the files holding a special "
+            "duplicates": {"forks": "code: first repo per project name (repo without owner, lower case)",
+                           "near_dup_sample": LD.DUP_SAMPLE, "near_dup_frac": LD.DUP_FRAC},
+            "special_rule":"a doc whose encoding holds a special id is dropped; code: the files holding a special "
                             "token string are dropped first",
             "decontam": {"ngram": LD.NGRAM, "pool_common": LD.POOL_COMMON, "drop_count": LD.DROP_COUNT,
                          "drop_frac": LD.DROP_FRAC, "benches": sorted(benches), "title_rule": "books vs QuALITY",
