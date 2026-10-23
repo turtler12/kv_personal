@@ -2,7 +2,7 @@
 
 * ``rows <examples-*.npz> ...`` (CPU): per cached stage-2 example set (``kvt.fit`` hot tokcache), its prompt set and
   the copy-row fraction of the supervised rows (``loss_terms.copy_rows``) over the first 50 train examples, at
-  copy_ngram 1 / 2 / 3, and per family (example id prefix).
+  copy_ngram 1 / 2 / 3 / 4 / 6 / 8, and per family (example id prefix).
 * ``smoke <examples-*.npz> [n_examples] [steps]`` (one GPU): Qwen3 1.7B -> 8B on a 2-doc synthetic stage-1 base (as
   ``stage2_r4_gpu_check.py``), ``n`` real examples (default 4) from the set: ``steps`` optimizer steps (AdamW, the
   recipe's lr, every example per step, packed as the planner packs) with copy_weight 0 and 20, the two runs'
@@ -44,7 +44,7 @@ def rows(paths: list[str]) -> None:
                                   "mapped": "context" if any(e.loss_rows is not None for e in exs) else
                                   "context+instruction (every row supervised)",
                                   "prefix_tokens_median": statistics.median(len(e.prefix) for e in exs)}
-        for k in (1, 2, 3):
+        for k in (1, 2, 3, 4, 6, 8):
             flags = [f for e in exs for f, m in zip(copy_rows(e.prefix, e.cont, k), e.mask, strict=True) if m]
             out[f"copy_frac_n{k}"] = round(sum(flags) / len(flags), 4)
         fam: dict[str, list[bool]] = {}
