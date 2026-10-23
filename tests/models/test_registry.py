@@ -26,9 +26,13 @@ QWEN35 = {"qwen3.5-0.8b": ("Qwen/Qwen3.5-0.8B", "2fc06364715b967f1860aea9cf38778
           "qwen3.5-27b": ("Qwen/Qwen3.5-27B", "fc05daec18b0a78c049392ed2e771dde82bdf654", 64)}
 SLOTS = {"gqa": {"k", "v"}, "mla_dsa": {"rope_k", "latent"},
          "qwen3_5": {"k", "v", "q_pre", "k_pre", "v_pre", "a", "b", "h"},
-         "gemma4": {"k_sw", "v_sw", "k_g", "h"}, "gemma4_kv": {"k_sw", "v_sw", "k_g", "v_g", "k_src", "v_src"}}
+         "gemma4": {"k_sw", "v_sw", "k_g", "h"}, "gemma4_kv": {"k_sw", "v_sw", "k_g", "v_g", "k_src", "v_src"},
+         "gemma4_kvh": {"k_sw", "v_sw", "k_g", "v_g", "k_src", "v_src", "h"}}
 GEMMA4 = {"gemma-4-e2b": ("google/gemma-4-E2B-it", "3e22461f65e89153144f8adb70e3b8c2cc9845a7", 35, "gemma4_kv"),
-          "gemma-4-31b": ("google/gemma-4-31B-it", "842da3794eaa0b77d5f08bae87a17459d91ff475", 60, "gemma4")}
+          "gemma-4-31b": ("google/gemma-4-31B-it", "842da3794eaa0b77d5f08bae87a17459d91ff475", 60, "gemma4"),
+          # 2026-10-23 map iteration: the E2B as an h / KV + h feature source (same weights)
+          "gemma-4-e2b-h": ("google/gemma-4-E2B-it", "3e22461f65e89153144f8adb70e3b8c2cc9845a7", 35, "gemma4"),
+          "gemma-4-e2b-kvh": ("google/gemma-4-E2B-it", "3e22461f65e89153144f8adb70e3b8c2cc9845a7", 35, "gemma4_kvh")}
 
 
 @pytest.fixture(scope="module")
@@ -72,6 +76,7 @@ def test_tokenizer_sources(specs) -> None:
 def test_family_properties(specs) -> None:
     for name, s in specs.items():
         slots = SLOTS[s.adapter] | ({"index"} if name == "glm5.3" else set())
+        slots |= {"v_g"} if name == "gemma-4-e2b-h" else set()      # the E2B's full layers keep a value (not k_eq_v)
         assert set(s.rope) == slots, name
         assert s.rope.get("v", "none") == "none" and s.rope.get("latent", "none") == "none"
         fam = name.split("-")[0].split(".")[0]
@@ -96,11 +101,11 @@ def test_family_properties(specs) -> None:
             assert s.rope["rope_k"] == "half"
     assert specs["glm5.3"].chat_options == {"effort": "high"} and specs["glm5.3"].weights == "fp8_native"
     assert specs["glm5.3"].fp8_bwd_dtype == "bf16" and specs["mistral-128b"].weights == "fp8_dequant"
-    assert len({str(s.identity()) for s in specs.values()}) == len(specs) == 19
+    assert len({str(s.identity()) for s in specs.values()}) == len(specs) == 21
 
 
 def test_adapter_table_lazy() -> None:
-    assert set(registry.ADAPTERS) == {"gqa", "mla_dsa", "qwen3_5", "gemma4", "gemma4_kv"}
+    assert set(registry.ADAPTERS) == {"gqa", "mla_dsa", "qwen3_5", "gemma4", "gemma4_kv", "gemma4_kvh"}
     for kind in registry.ADAPTERS:
         cls = registry.adapter_class(kind)
         assert issubclass(cls, ModelAdapter) and cls.kind == kind
@@ -128,7 +133,7 @@ def test_geometry_matches_pinned_configs(specs) -> None:
         if s.adapter == "gqa":
             head_dim = getattr(cfg, "head_dim", None) or cfg.hidden_size // cfg.num_attention_heads
             assert (cfg.num_key_value_heads, head_dim) == (g["kv_heads"], g["head_dim"]), name
-        elif s.adapter in ("gemma4", "gemma4_kv"):
+        elif s.adapter in ("gemma4", "gemma4_kv", "gemma4_kvh"):
             from kvt.models.gemma4 import geometry, layout
 
             assert dict(g) == geometry(layout(cfg)), name
