@@ -162,6 +162,18 @@ def load_model(
     place one big model on several GPUs. Cache tensors follow each layer's own device
     (kvt.arm._per_layer_devices / kvt.decode.decode_boundary)."""
 
+    # KVT_YARN="factor=4" enables static YaRN rope scaling on EVERY model loaded through
+    # this function (both A and B must share the scaling for a transfer to be coherent).
+    # The pinned revision is unchanged; only the rotary tables and max positions scale.
+    yarn = os.environ.get("KVT_YARN", "").strip()
+    extra = None
+    if yarn:
+        factor = float(yarn.split("=")[-1])
+        extra = {
+            "rope_scaling": {"rope_type": "yarn", "factor": factor,
+                              "original_max_position_embeddings": 32768},
+            "max_position_embeddings": int(32768 * factor),
+        }
     for item in os.environ.get("KVT_SHARD", "").split(";"):
         model, _, spec_dev = item.partition("=")
         if model.strip() == name and spec_dev.strip():
@@ -181,7 +193,7 @@ def load_model(
             torch_dtype=dtype,
             device_map="balanced",
             local_files_only=local_files_only,
-            extra_model_kwargs={"max_memory": max_memory},
+            extra_model_kwargs={"max_memory": max_memory, **(extra or {})},
         )
     budget = gpu_budget_gb(name)
     if budget is None:
@@ -190,6 +202,7 @@ def load_model(
             torch_dtype=dtype,
             device_map={"": device},
             local_files_only=local_files_only,
+            extra_model_kwargs=extra,
         )
     return load_pinned_checkpoint(
         resolve(name),
