@@ -19,8 +19,8 @@
 #
 # Units pin "longdoc-units-v1" (units.jsonl sha256 c6795734..., 3,362 docs, 7.46 GB; on the pod's hot disk only;
 # made by scripts/longdoc_units_export.py + python -m kvt.data.longdoc pin; it predates the exporter's special-file
-# fix, docs/DATA.md). Built 2026-10-23: longdoc-v1-mistral-128b = 96 / 96 / 96 docs, sha256 355bc9ba..., no shortfall. units.jsonl rows
-# {family, uid, source, side, group, n_tokens, text, ...}, ONE ROW PER WHOLE NATURAL DOCUMENT, per family in
+# fix, docs/DATA.md). Built 2026-10-23: longdoc-v1-mistral-128b = 96 / 96 / 96 docs, sha256 355bc9ba..., no shortfall.
+# units.jsonl rows {family, uid, source, side, group, n_tokens, text, ...}, ONE ROW PER WHOLE NATURAL DOCUMENT, per family in
 # sha256('generic-v1\0order\0' + uid) order; family = code (one repo of codeparrot/github-code-clean @c48d40f9, all
 # 880 shards, files joined in path order, vendor / venv / generated paths dropped) | books (one PG19 book) | dialogue
 # (one Hansard bound volume); side = the generic-v1 hash split of the repo / book / volume, decontaminated against
