@@ -42,7 +42,7 @@ from kvt.data import longdoc as LD  # noqa: E402
 PG19 = ("emozilla/pg19", "c021754c8e01c5b1cc83a1f549c1f97fbbb756b8")
 HANSARD = ("biglam/hansard_speech", "4eeff3e638c7b46309ee691eed57dc0f368ddd1b")
 CODE = ("codeparrot/github-code-clean", "c48d40f9e70f0196f8236901ee35807f7d6c44c0")
-MARKUP = ("<|im_start|>", "<|im_end|>", "<think>", "</think>")
+from kvt.data.tasks_gen import CHAT_MARKUP as MARKUP  # noqa: E402 - chat markup of EVERY model (not Qwen's only)
 
 _TOK: Any = None
 _SPECIAL: frozenset[int] = frozenset()

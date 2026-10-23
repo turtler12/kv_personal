@@ -1,4 +1,4 @@
-"""Stage-1 generic pools, one build per tokenizer: ``python -m kvt.data.pool build <pin>``.
+"""Stage-1 generic pools, one build per tokenizer: ``python -m kvt.data.pool build <pin> --rule <rule>``.
 
 The build rule lives in ONE place, ``configs/pools/generic-mix-v1.toml`` (:class:`PoolRule`; docs/DATA.md "Stage 1
 docs" explains it): which units, how they are packed into docs, the file order and ids, and which tokenizer counts
@@ -704,12 +704,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     u = sub.add_parser("pin-units", help="pin the original builder's exported pool-side units")
     u.add_argument("export_dir", type=Path)
+    u.add_argument("--rule", required=True, help="configs/pools/<rule>.toml naming the units pin")
     b = sub.add_parser("build", help="build one pool pin of the rule's builds with its tokenizer")
     b.add_argument("pin")
-    b.add_argument("--rule", default="generic-mix-v1", help="configs/pools/<rule>.toml (default generic-mix-v1)")
+    b.add_argument("--rule", required=True, help="configs/pools/<rule>.toml (explicit: no default rule or tokenizer; "
+                                                 "the pin's model comes from the rule's [builds])")
     b.add_argument("--cache-dir", type=Path, required=True, help="HF hub cache holding the tokenizer files")
     a = ap.parse_args(argv)
-    rule = load_rule(getattr(a, "rule", "generic-mix-v1"))
+    rule = load_rule(a.rule)
     if a.cmd == "build" and a.pin not in rule.builds:
         ap.error(f"pin {a.pin!r} is not a build of pools/{a.rule}.toml ({sorted(rule.builds)})")
     if a.cmd == "pin-units":

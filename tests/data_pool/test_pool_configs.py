@@ -58,6 +58,16 @@ def test_the_pool_tokenizer_is_the_pairs(pair: str) -> None:
     assert len(set(fps.values())) == 1, fps
 
 
+def test_pool_cli_needs_an_explicit_rule(capsys: pytest.CaptureFixture[str]) -> None:
+    """lily-merge 2026-10-23 (decision 4): no default rule (and so no default tokenizer) for a pool build."""
+    from kvt.data.pool import main
+
+    for argv in (["build", "generic-mix-v1", "--cache-dir", "/nonexistent"], ["pin-units", "/nonexistent"]):
+        with pytest.raises(SystemExit) as e:
+            main(argv)
+        assert e.value.code == 2 and "--rule" in capsys.readouterr().err
+
+
 def test_no_pair_remaps_the_stage1_length() -> None:
     for f in sorted((paths.configs_dir() / "pairs").glob("*.toml")):
         assert "stage1_context_len" not in read_toml(f), f.name

@@ -3,7 +3,7 @@ tokenizer + chat format, context length L, answer budget A)::
 
     python -m kvt.data.selfstudy_build build --model qwen3-8b --context-len 32768 --answers-cap 1024 \\
         --out-pin generic-selfstudy-L32k-qwen3-v1 --cache-dir $HF_HUB_CACHE [--config-out configs/prompts/<pin>.toml]
-    python -m kvt.data.selfstudy_build check-v1 --cache-dir $HF_HUB_CACHE      # the v1 length rule -> v1, byte for byte
+    python -m kvt.data.selfstudy_build check-v1 --cache-dir $HF_HUB_CACHE      # LEGACY v1 reproduction proof only
     python -m kvt.data.selfstudy_build pin-units <export_dir>                   # once: the units pin (see below)
     python -m kvt.data.selfstudy_build build ... --select long [--min-context-tokens M]   # whole long documents
     python -m kvt.data.selfstudy_build pin-units --long <export_dir>            # once: the long units pin
@@ -114,7 +114,9 @@ def head_cut(tok: Any, text: str, limit: int, fits: Callable[[str], bool]) -> st
 
 # ------------------------------------------------------------------------------------------------- length rules
 class LegacyV1Fit:
-    """generic-selfstudy-v1's length rule (old CONTEXT_TOKENS = 7,500 / MAX_PROMPT = 8,192; Qwen3 head, no tail)."""
+    """generic-selfstudy-v1's length rule (old CONTEXT_TOKENS = 7,500 / MAX_PROMPT = 8,192; Qwen3 head, no tail):
+    LEGACY v1 REPRODUCTION PROOF ONLY (:func:`check_v1`); per-pair builds use :class:`BudgetFit` in the receiver's own
+    tokenizer and chat format."""
 
     name = "v1"
 
@@ -803,7 +805,9 @@ def build(model: str, context_len: int, answers_cap: int, pin: str, *, select: s
 
 
 def check_v1(cache_dir: Path | None = None, log: Callable[[str], None] = print) -> dict[str, Any]:
-    """Build with v1's length rule (Qwen3-8B tokenizer) and compare with the generic-selfstudy-v1 pin byte for byte."""
+    """LEGACY v1 REPRODUCTION PROOF ONLY (never a build path for a pair): build with v1's length rule in v1's own
+    counting tokenizer (Qwen3-8B, the tokenizer generic-selfstudy-v1 was cut with) and compare with the
+    generic-selfstudy-v1 pin byte for byte. Every real build names its receiver (``build --model``)."""
     from kvt.config.load import load_prompts
 
     cfg = load_prompts(TEMPLATE_SET)
