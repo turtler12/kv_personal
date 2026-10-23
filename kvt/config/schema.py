@@ -464,13 +464,18 @@ class PromptSetProvenance(_Config):
     manifest's ``provenance`` block, which ``kvt/data/prompts.py`` checks against this table. ``context_cap`` = the
     contexts were cut to at most this many tokens of ``count_tokenizer["cut"]``; ``max_prompt`` = rows whose built
     prompt exceeded it were not built; ``count_tokenizer`` = role -> ``"<hf id>@<revision>"``; ``derived_from`` = the
-    legacy file the rows were converted from (``file``, ``sha256``); ``rules`` = every other build rule, verbatim."""
+    legacy file the rows were converted from (``file``, ``sha256``), or the builder and its inputs
+    (``kvt/data/selfstudy_build.py``); ``rules`` = every other build rule, verbatim. ``context_len`` / ``answers_cap``
+    (0 = not a length-parametric build, :data:`KEY_NEUTRAL`): a ``kvt.data.selfstudy_build`` set whose every whole
+    prompt (receiver head + text + assistant-open tail) is <= ``context_len - answers_cap`` tokens."""
 
     context_cap: int
     max_prompt: int
     count_tokenizer: Mapping[str, str]
     derived_from: Mapping[str, str]
     rules: Mapping[str, str]
+    context_len: int = field(default=0, metadata=KEY_NEUTRAL)
+    answers_cap: int = field(default=0, metadata=KEY_NEUTRAL)
 
 
 @config_dataclass
