@@ -1,0 +1,27 @@
+# Precompute (idle GPUs, 2026-10-23) the stage-1 token moments of the canonical recipe sup1k_tok for the two Qwen3 ->
+# 32B pairs the user asked for, ahead of the lily push: stage 1 is untouched by protocol D27 and the Qwen3 data pins are
+# unchanged, so these stats keys carry over. Run with --only stats. 32B token moments ~52 GB fp64 each (RAM disk).
+gpus = "auto"
+retries = 1
+retry_backoff_s = [60]
+allow_paid = false
+screen_n = 100
+evals = ["ruler"]
+think = ["off"]
+pass = "full"
+
+[speed]
+moments_device = "cpu"
+moments_checkpoint_docs = 1000
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-32b"
+maps = ["sup1k_tok"]
+controls = []
+arms = ["map:*"]
+
+[[jobs]]
+pair = "qwen3-4b__qwen3-32b"
+maps = ["sup1k_tok"]
+controls = []
+arms = ["map:*"]
