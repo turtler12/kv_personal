@@ -78,7 +78,8 @@ gap_require_positive = false
 require_retry_complete = false
 
 [runner]                            # never hashed
-screen_n = 100
+screen_n = 100                      # D29: the screen = the first 100 ANSWERED items of a pair (kvt.evals.lengths)
+full_n = 500                        # D29: the full pass = 500 answered items (a job's n / n_all clip it)
 pass = "full"                       # "screen": screens only (first screen_n items); "full": screens + full pass
 push_every_s = 600
 push_moments_every_s = 3600
@@ -94,7 +95,8 @@ max_article_chars = 100000          # old benchmarks/quality._MAX_ARTICLE_CHARS
 split = [8, 2, 10]                  # train / val / test patients
 split_salt = "longhealth-split-v1"
 [benches.ruler]
-per_cell = 10                       # items per (length, task) cell: 13 tasks x 3 lengths x 10 = 390 (stratified sample)
+per_cell = 13                       # items per (length, task) cell: 13 tasks x 3 lengths x 13 = 507 (D29: >= 500 answered;
+                                    # the first 10 of a cell = the 390-item set before D29)
 # RULER generated in a pair's own tokenizer (kvt/evals/benches/longctx.py ruler_gen; scripts/ruler_generate.sh): today
 # the Mistral-Medium-3.5-128B set (eval ruler_mistral), NVIDIA/RULER c3f5e3b4f87f, max_seq_length = window - 192
 [benches.ruler_gen]
@@ -109,7 +111,8 @@ salt = "ruler-mistral-v1"           # item order within a (window, task) cell
 per_cell = 30                       # items per (length, task) cell: 1 task x 3 lengths x 30 = 90
 tasks = "vt"                        # comma-separated RULER task names (a Setting holds no string list)
 [benches.mrcr]
-per_cell = 10                       # items per (needles, length bin) cell: 3 x 8 x 10 = 240 (stratified sample)
+per_cell = 60                       # items per (needles, length bin) cell: 3 x 8 x 60 = 1,440 (D29: ~580 fit a 40k window,
+                                    # bins 0-2 + part of 3; the first 10 of a cell = the 240-item set before D29)
 [benches.math500]
 n = 500
 

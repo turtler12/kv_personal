@@ -1,6 +1,6 @@
 # Long-context QA datasets (the document is the context piece: split = ctx, the source prefills it, the receiver the
-# question). n = every eval row (500 / 500 / 84 / 200 / 503, BENCHMARKS.md); sets under 100 items are screened whole
-# (screen_n = n), LongBench v2 too (screen_all). No length filter: an item longer than a pair's window is beyond it
+# question). n = every eval row (500 / 500 / 84 / 200 / 503, BENCHMARKS.md). Eval size = the D29 rule (kvt.evals.lengths):
+# a pair answers the first 100 (screen) / 500 (full) items that fit its window; an item longer than the window is beyond it
 # (kvt.evals.lengths), counted on the plots, never run. chance = 1 / options (4 / 3 / 4 / 5 / 4 options).
 # off    = single-token letter argmax + option mass (old evaluate-benchmark --option-format letters
 #          --transfer-split ctx);
@@ -120,7 +120,6 @@ output = "short"
 bench = "longbench2"
 modes = ["off", "on"]
 n = 503
-screen_all = true                    # every item even in the screen (most are beyond a 32k window; those cost nothing)
 label = "LongBench v2"
 chance = 0.25
 data = ["eval-raw"]

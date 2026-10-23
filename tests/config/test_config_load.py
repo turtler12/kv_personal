@@ -446,7 +446,7 @@ def test_eval_prompt_and_protocol(cfg_root: Path) -> None:
 
 def test_job_evals_and_clip(cfg_root: Path) -> None:
     """ext A1 #16: a job names datasets, pinned evals and suites (expanded in order, no duplicates) under its thinking
-    modes; the n clip is the job's (per eval id or dataset)."""
+    modes; the answered-item count (D29) is the job's n (per eval id or dataset), else n_all, else full_n."""
     reg = L.load_evals(root=cfg_root)
 
     def job(evals: tuple[str, ...], think: tuple[str, ...] = ("off",), **kw: object) -> s.JobConfig:
@@ -455,9 +455,10 @@ def test_job_evals_and_clip(cfg_root: Path) -> None:
 
     j = job(("hellaswag", "core", "quality"), n={"hellaswag": 900, "quality@on": 300}, n_all=200)
     assert j.eval_ids(reg) == ("hellaswag@off", "quality@off", "quality@on")
-    assert j.n_for(reg.evals["hellaswag@off"]) == 500 and j.n_for(reg.evals["quality@on"]) == 300
+    assert j.n_for(reg.evals["hellaswag@off"], 500) == 900 and j.n_for(reg.evals["quality@on"], 500) == 300
+    assert j.n_for(reg.evals["quality@off"], 500) == 200 and job(("quality",)).n_for(reg.evals["quality@off"], 500) == 500
     assert job(("quality",), ("on", "off")).eval_ids(reg) == ("quality@on", "quality@off")
-    assert job(("quality@on", "deveval"), ("off",), n={"quality": 7}).n_for(reg.evals["quality@on"]) == 7
+    assert job(("quality@on", "deveval"), ("off",), n={"quality": 7}).n_for(reg.evals["quality@on"], 500) == 7
     with pytest.raises(s.ConfigError, match="unknown evals / datasets / suites"):
         job(("nope",)).eval_ids(reg)
     with pytest.raises(s.ConfigError, match="trace protocol is never selected"):

@@ -395,6 +395,7 @@ class _Builder:
         self.issues: list[PlanIssue] = []
         self.terminal: dict[tuple[str, Phase], list[str]] = defaultdict(list)
         self.screen = ctx.pipeline.screen_n or ctx.rules.runner.screen_n
+        self.full_n = ctx.rules.runner.full_n
         self.full = (ctx.pipeline.pass_ or ctx.rules.runner.pass_) == "full"
         self.layouts: dict[str, str] = {}
 
@@ -447,14 +448,15 @@ class _Builder:
     def eval_tokens(self, spec: EvalSpec, arm: object, n: int, pair: PairConfig, *,
                     tensor_parallel: bool = True) -> tuple[int, Layout]:
         """(tokens, layout) of an eval node (``kvt.evals.lengths``): the longest ``need`` (prompt + largest decode, in
-        the decoding model's tokenizer and chat format) among its first ``n`` items within the arm's window, so a
-        step is sized for what it runs, never for a fixed length. When that does not fit this pod, the largest length
+        the decoding model's tokenizer and chat format) among the pair's ``n`` items (D29,
+        ``kvt.pipeline.steps.pair_items_of``) within the arm's window, so a step is sized for what it runs, never for
+        a fixed length. When that does not fit this pod, the largest length
         that does (items above it stay pending, a warning names how many); when the item lengths cannot be computed
         here (no data pin / tokenizer: CPU planning), :func:`stage_tokens` with a warning. The step reads the tokens
         from its args and runs only items within them (``EvalBody.wanted``)."""
         from kvt.evals.benches import bench
         from kvt.evals.lengths import arm_window, item_lengths
-        from kvt.pipeline.steps import eval_items_of
+        from kvt.pipeline.steps import eval_items_of, pair_items_of
 
         src = self.model(arm.source) if arm.source else None          # type: ignore[attr-defined]
         dec = self.model(arm.model)                                   # type: ignore[attr-defined]
@@ -462,7 +464,8 @@ class _Builder:
         window = arm_window(arm, models, self.rules)                  # type: ignore[arg-type]
         where = f"{pair.name}:{spec.id}:{arm.label}"                  # type: ignore[attr-defined]
         try:
-            items = eval_items_of(self.ctx, spec, "eval")[:n]
+            keep = set(pair_items_of(self.ctx, spec, pair.name, n)[0])
+            items = [it for it in eval_items_of(self.ctx, spec, "eval") if it.id in keep]
             lens = self.ctx.cached(("lengths", spec.id, dec.name, arm.kind), lambda: item_lengths(  # type: ignore[attr-defined]
                 spec, eval_items_of(self.ctx, spec, "eval"), dec, self.ctx.tokenizer(dec.name),
                 bench_version=bench(spec.bench).version, qonly=arm.kind == "qonly"))   # type: ignore[attr-defined]
@@ -519,8 +522,13 @@ class _Builder:
         r = self.reqs.get(key)
         if r is None:
             r = self.reqs[key] = _Req(kind, name, out, phase, n, dict(extent or {}), dict(args), res)
-        elif n is not None:
-            r.n = max(r.n or 0, n)
+        else:
+            if n is not None:
+                r.n = max(r.n or 0, n)
+            if "pairs" in args:           # a node shared by pairs (a native): the union of their D29 item sets
+                r.args["pairs"] = sorted({*r.args.get("pairs", ()), *args["pairs"]})   # type: ignore[misc]
+            if "tokens" in args:          # sized for the longest item of any of them
+                r.args["tokens"] = max(int(r.args.get("tokens", 0)), int(args["tokens"]))   # type: ignore[call-overload]
         r.deps.update(deps)
         for m in loads:
             r.deps.add(self.add("weights", (m,), None, out=h16(self.ctx.models[m].identity()), args={"model": m},
@@ -706,7 +714,7 @@ class _Builder:
             return                                            # reported by check_pipeline
         for eval_id in ids:
             spec = self.ctx.evals.evals[eval_id]
-            self.eval_arms(pair, job, spec, job.n_for(spec), fits, ctrls, where)
+            self.eval_arms(pair, job, spec, job.n_for(spec, self.full_n), fits, ctrls, where)
 
     def eval_arms(self, pair: PairConfig, job: JobConfig, spec: EvalSpec, n: int, fits: Mapping[str, str],
                   ctrls: Mapping[str, str], where: str) -> None:
@@ -721,7 +729,7 @@ class _Builder:
         except (ValueError, KeyError, ConfigError) as e:
             self.issue("error", where, f"arms: {e}")
             return
-        screen_n = n if spec.screen_all else min(self.screen, n)
+        screen_n = min(self.screen, n)          # D29: the first screen_n of the pair's n answered items
         src, tgt = self.model(pair.source), self.model(pair.receiver)
         for arm in arms:
             deps: list[str] = []
@@ -732,7 +740,7 @@ class _Builder:
                 out = self.result_out(spec, "eval", {"kind": arm.kind, "model": dec.identity(),
                                                      "backend": arm.backend.identity()}, dec)
                 args = {"eval": spec.id, "model": dec.name, "arm": arm.kind, "backend": arm.backend.spec_str(),
-                        "items": "eval", "pair": pair.name}
+                        "items": "eval", "pair": pair.name, "pairs": [pair.name]}
                 api = arm.backend.kind == "openrouter"
                 if api:
                     res, loads = _api_res(arm.backend), ()

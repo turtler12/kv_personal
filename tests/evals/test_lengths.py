@@ -34,3 +34,20 @@ def test_windows() -> None:
     mapped = ArmId(kind="mapped", label="map:x", model="qwen3.5-27b", backend=hf, source="qwen3-8b", pair="p",
                    map_digest="d" * 16, map_dtype="bf16", map_run_key="r" * 16)
     assert arm_window(mapped, models, big) == 32768                                          # the source's window
+
+
+def test_pair_walk_answers_n_items_in_both_tokenizers() -> None:
+    """D29: walk the canonical order, skip every item beyond the pair window in EITHER model's own tokenizer, stop at
+    n answered (k = items walked past); the screen is the full set's prefix; a dataset that runs out gives n < target."""
+    from kvt.evals.lengths import pair_walk
+
+    ids = [f"i{j}" for j in range(10)]
+    src = {i: ItemLength(0, 0, 50 if i in ("i1", "i4") else 10) for i in ids}       # too long for the source
+    rcv = {i: ItemLength(0, 0, 50 if i == "i2" else 10) for i in ids}               # ... and for the receiver
+    full, k = pair_walk(ids, 5, 40, [src, rcv])
+    assert full == ["i0", "i3", "i5", "i6", "i7"] and k == 3
+    screen, k2 = pair_walk(ids, 2, 40, [src, rcv])
+    assert screen == full[:2] and k2 == 2
+    every, k3 = pair_walk(ids, 500, 40, [src, rcv])
+    assert len(every) == 7 and k3 == 3                                              # ran out: 7 < 500, reported
+    assert pair_walk(ids, 5, 60, [src, rcv]) == (ids[:5], 0)                        # a larger window: nothing skipped

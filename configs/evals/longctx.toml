@@ -2,10 +2,10 @@
 # prefill, bounded output, scored in Python (no judge). The context piece is the haystack / conversation (the source
 # prefills it), the question piece the ask; thinking off (generate, the nothink profile), one pass at budget_first
 # (no retry). Items whose prompt + budget_first exceed a pair's window are beyond it (kvt.evals.lengths), never run.
-# ruler = RULER (simonjegou/ruler: 13 tasks x 4k / 8k / 16k), 10 items per (length, task), round-robin, so the first
+# ruler = RULER (simonjegou/ruler: 13 tasks x 4k / 8k / 16k), 13 items per (length, task) (D29: >= 500), round-robin, so the first
 #         100 (the screen) cover every task and length; budget 128 = the set's largest max_new_tokens; scorer ruler.
-# mrcr  = OpenAI MRCR (openai/mrcr, 2 / 4 / 8 needles, 4k ... 1M-token conversations), 10 per (needles, length bin),
-#         every one screened (screen_all: at 32k only the shorter bins fit); budget 1280 >= the longest reference
+# mrcr  = OpenAI MRCR (openai/mrcr, 2 / 4 / 8 needles, 4k ... 1M-token conversations), per (needles, length bin):
+#         60 per cell (D29: 500 answered at a 40k window, where only the shorter bins fit); budget 1280 >= the longest reference
 #         (3,886 characters); scorer mrcr (prefix check + SequenceMatcher ratio, the dataset card's grade).
 # Format: configs/evals/short.toml header.
 
@@ -32,7 +32,7 @@ modes = ["off"]
 input = "long"
 output = "short"
 bench = "ruler"
-n = 390
+n = 507
 scorer = "ruler"
 label = "RULER (4k-16k)"
 plot_split = "category"              # one plot group per RULER task category (retrieval, multi-hop, aggregation, QA)
@@ -47,8 +47,7 @@ modes = ["off"]
 input = "long"
 output = "long"
 bench = "mrcr"
-n = 240
-screen_all = true
+n = 1440
 scorer = "mrcr"
 label = "MRCR (OpenAI)"
 [mrcr.prompt]
@@ -64,7 +63,7 @@ modes = ["off"]
 input = "long"
 output = "short"
 bench = "ruler"
-n = 390
+n = 507
 scorer = "ruler"
 label = "RULER, map fp32 (diagnostic)"
 plot_split = "category"
@@ -102,14 +101,13 @@ budget_first = 128
 # zebralogic@on (think sampling, 4096 -> retry 8192), scored on the reply after </think> (score_after_think: a block
 # that never closed has no answer; looped / out-of-budget rows score 0 and are counted). Same prompt in both modes: the
 # reply after the think block still answers "in the form: <answer prefix> ..." and the ruler scorer is a substring
-# match of the references, so no prompt change is needed. screen_all: the screen runs all 90.
+# match of the references, so no prompt change is needed.
 [ruler_vt]
 modes = ["off", "on"]
 input = "long"
 output = "short"
 bench = "ruler_vt"
 n = 90
-screen_all = true
 scorer = "ruler"
 label = "RULER variable tracking"
 [ruler_vt.prompt]

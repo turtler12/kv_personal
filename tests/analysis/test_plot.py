@@ -128,7 +128,8 @@ def test_pair_plot_full(tmp_path: Path) -> None:
     assert [g.eval_id for g in t.groups] == list(EVAL_IDS)
     g = t.groups[1]                                        # zebralogic
     assert [b.label for b in g.bars] == ["Qwen3-1.7B native", MAP4, "Qwen3-4B native"]
-    assert all(b.status == "ok" and b.n_label == f"n={N_ITEMS}" for b in g.bars) and g.N == N_ITEMS
+    assert all(b.status == "ok" and b.n_label == f"n={N_ITEMS}" for b in g.bars) and g.N == RULES.runner.full_n
+    assert f"n < {RULES.runner.full_n}: ran out" in g.detail             # D29: the eval holds fewer than 500 items
     assert [q.arm for q in g.qonly] == []                  # qonly only on long-input datasets (rows exist here too)
     assert [q.arm for q in t.groups[2].qonly] == ["qonly:qwen3-4b"]                          # quality@off
     boot = _boot("zebralogic@on", vals["zebralogic@on"]["map"])
@@ -179,7 +180,8 @@ def test_screen_target(tmp_path: Path) -> None:
     pipe = _pipeline(screen_n=10)
     t = build_table(pipe.plots[0], pipe, phase="screen", inputs=_inputs(tmp_path))
     z = t.groups[1]
-    assert z.N == 10 and z.n == N_ITEMS and all(b.status == "ok" for b in z.bars) and "(screen of 24)" in z.detail
+    assert z.N == 10 and z.n == RULES.runner.full_n and all(b.status == "ok" for b in z.bars)
+    assert f"(screen of {RULES.runner.full_n})" in z.detail and "ran out" not in z.detail
     d = t.groups[3]
     assert d.N == 10 and (d.bars[1].status, d.bars[1].n_label) == ("partial", "n=5/10") and d.bars[1].stat is not None
     assert "screen" in t.title
@@ -329,7 +331,7 @@ def test_window_beyond_and_by_length(tmp_path: Path) -> None:
     z = t.groups[1]
     used = set(ITEMS["zebralogic@on"].ids[4:])
     src, m, recv = z.bars
-    assert z.beyond == 4 and z.window == 32768 and "4 beyond 32k window" in z.detail
+    assert z.beyond == 4 and z.window == 32768 and "4 skipped (beyond 32k)" in z.detail
     assert (src.want, src.have, src.status) == (N_ITEMS - 4, N_ITEMS - 4, "ok")
     _same(src.stat, _boot("zebralogic@on", used).mean_ci(vals["zebralogic@on"]["src"]))
     assert m.have == len(used & set(vals["zebralogic@on"]["map"])) and m.n_label == f"n={m.have}/{N_ITEMS - 4}"

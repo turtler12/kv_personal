@@ -428,6 +428,21 @@ def release_arm() -> None:
     free_device_memory()
 
 
+def pair_items_of(ctx: PlanContext, spec: EvalSpec, pair: str, n: int) -> tuple[list[str], int]:
+    """(answered item ids, skipped) of ``pair`` on ``spec``'s eval set at size ``n``: the D29 rule
+    (``kvt.evals.lengths.pair_walk`` over the source's and receiver's own item lengths), cached per plan context."""
+    from kvt.evals.benches import bench
+    from kvt.evals.lengths import pair_lengths, pair_walk, pair_window
+
+    def walk() -> tuple[list[str], int]:
+        p = ctx.pairs[pair]
+        every = eval_items_of(ctx, spec, "eval")
+        lens = pair_lengths(spec, every, p, ctx.models, ctx.tokenizer, bench_version=bench(spec.bench).version)
+        return pair_walk([it.id for it in every], n, pair_window(p, ctx.models, ctx.rules), lens)
+
+    return ctx.cached(("pair_items", spec.id, pair, n), walk)
+
+
 def eval_items_of(ctx: PlanContext, spec: EvalSpec, items: str) -> list:
     """The eval's items on ``items`` in fill order (``kvt.evals.protocol.eval_items``), loaded once per plan context:
     every arm, phase, shard, score and plot of an eval shares them."""
@@ -508,14 +523,24 @@ class EvalBody(_Body):
         return result_path(self.spec, arm, self.models(), self.items, rules=self.ctx.rules)   # type: ignore[arg-type]
 
     def wanted(self) -> list:
-        """This node's items (``kvt.evals.run.wanted_items``: the first ``n`` in fill order, then its shard), of them
-        the ones within the arm's window (``kvt.evals.lengths.within_window``, the rule the step runs by)."""
+        """This node's items, then its shard: on the eval set the D29 rule (``kvt.evals.lengths.pair_walk``: the first
+        ``n`` items of the fill order that fit the pair window in the source's and the receiver's own tokenizer, the
+        SAME items for every arm of the pair; a native node shared by several pairs runs the union of their sets,
+        args ``pairs``), on task splits the first ``n``; of them the ones within the arm's window and the step's
+        planned tokens (``kvt.evals.lengths.within_window``: only an extra native model's smaller window or a pod too
+        small for the longest items leaves any out)."""
         from kvt.evals.benches import bench
         from kvt.evals.lengths import within_window
-        from kvt.evals.run import wanted_items
+        from kvt.evals.generate import shard_items
 
-        items = wanted_items(self.spec.id, eval_items_of(self.ctx, self.spec, self.items), self.n, shard=self.shard,
-                             n_shards=self.n_shards)
+        every = eval_items_of(self.ctx, self.spec, self.items)
+        pairs = [str(p) for p in self.args.get("pairs", [self.args["pair"]])]   # type: ignore[union-attr]
+        if self.items == "eval":
+            keep = set().union(*(pair_items_of(self.ctx, self.spec, p, self.n)[0] for p in pairs))
+            items = [it for it in every if it.id in keep]
+        else:
+            items = list(every[:self.n])
+        items = items if self.shard is None else shard_items(items, self.n_shards)[self.shard]
         arm = self.arm()
         if arm is None:
             return items
@@ -589,7 +614,14 @@ class EvalBody(_Body):
         if arm is None:
             raise RuntimeError(f"{first.node.key}: the arm's map / control does not exist yet")
         works = [EvalWork(b.spec, b.items, b.n, b.shard, b.n_shards,  # type: ignore[arg-type]
-                          on_done=lambda b=b: on_done(b), tokens=b.tokens) for b in bodies]
+                          on_done=lambda b=b: on_done(b), tokens=b.tokens, ids=tuple(it.id for it in b.wanted()))
+                 for b in bodies]
+        for b, w in zip(bodies, works, strict=True):
+            if b.items == "eval":      # D29: n answered (target n), k skipped per pair
+                pairs = [str(p) for p in b.args.get("pairs", [b.args["pair"]])]   # type: ignore[union-attr]
+                sets = {p: pair_items_of(b.ctx, b.spec, p, b.n) for p in pairs}
+                sctx.log(f"{b.spec.id}: {len(w.ids or ())} items here; " + "; ".join(
+                    f"{p}: n={len(k)} of {b.n}, {s} skipped beyond its window" for p, (k, s) in sets.items()))
         sizes = [b.tokens for b in bodies if b.tokens is not None]
         run_works(works, arm, first.loaded(arm, sctx.speed, max(sizes) if sizes else None), models=first.models(),
                   speed=sctx.speed,

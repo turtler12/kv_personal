@@ -10,16 +10,21 @@ done check (which rows it waits for) and the plots (which items a bar averages; 
   that is set (default none: pair-dependent windows). An arm's window = its decoding model's, and also its source's
   for a mapped arm; a pair's = the smaller of its two. A pipeline step is sized for the longest item it runs
   (``kvt.pipeline.dag._Builder.eval_tokens``, node args ``tokens``), never for a fixed length.
-* **Rule**: an item fits a window when ``need <= window``; it is never truncated and never dropped from the eval: an
-  arm runs only the items that fit its window, every plot bar of a pair averages only the items that fit the pair's
-  window, and the plots count the rest as "beyond the window". Nothing about fitting is stored in result files, so a
-  larger window later simply makes more items wanted (resumable runs fill them in).
+* **Rule**: an item fits a window when ``need <= window``; it is never truncated and never dropped from the eval.
+* **Eval size (D29, user 2026-10-23; :func:`pair_walk`)**: a pair's item set of size n = the first n ANSWERABLE items
+  of the eval's canonical (fill) order, walking it and skipping every item beyond the PAIR window (min of source /
+  receiver window) counted in EACH model's own tokenizer and chat format (the source's prompt for the source, the
+  receiver's for the receiver and the mapped arms); ``k`` = the items skipped on the way. Every arm of the pair (source
+  native, receiver native, qonly, maps, controls) answers exactly these items; the screen (``runner.screen_n``, 100)
+  is the first items of the full set (``runner.full_n``, 500); a dataset that runs out gives fewer than n, reported.
+  Nothing about fitting is stored in result files (rows are keyed by item id), so a larger window later makes more
+  items wanted and resumable runs fill them in.
 """
 
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -34,7 +39,8 @@ if TYPE_CHECKING:
 
     from kvt.evals.protocol import Prompt
 
-__all__ = ["ItemLength", "arm_window", "item_length", "item_lengths", "model_window", "pair_window", "within_window"]
+__all__ = ["ItemLength", "arm_window", "item_length", "item_lengths", "model_window", "pair_lengths", "pair_walk",
+           "pair_window", "within_window"]
 
 
 @dataclass(frozen=True)
@@ -96,6 +102,32 @@ def arm_window(arm: ArmId, models: Mapping[str, ModelSpec], rules: GlobalsConfig
 def pair_window(pair: PairConfig, models: Mapping[str, ModelSpec], rules: GlobalsConfig) -> int:
     """The window every arm of ``pair`` is compared on: the smaller of its source's and receiver's."""
     return min(model_window(models[pair.source], rules), model_window(models[pair.receiver], rules))
+
+
+def pair_walk(ids: Sequence[str], n: int, window: int,
+              lengths: Sequence[Mapping[str, ItemLength]]) -> tuple[list[str], int]:
+    """(answered, skipped) of the D29 rule (module doc): walk ``ids`` (fill order) and keep each item whose ``need``
+    fits ``window`` under EVERY model's ``lengths`` (the pair's source and receiver), until ``n`` are kept;
+    ``skipped`` = the items walked past (beyond the window). Fewer than ``n`` kept = the eval ran out."""
+    kept: list[str] = []
+    skipped = 0
+    for i in ids:
+        if len(kept) == n:
+            break
+        if all(L[i].need <= window for L in lengths):
+            kept.append(i)
+        else:
+            skipped += 1
+    return kept, skipped
+
+
+def pair_lengths(spec: EvalSpec, items: Sequence[BenchItem], pair: PairConfig, models: Mapping[str, ModelSpec],
+                 tokenizer: Callable[[str], PreTrainedTokenizerBase], *, bench_version: str
+                 ) -> list[Mapping[str, ItemLength]]:
+    """The :func:`item_lengths` of ``items`` for the pair's source and receiver, each in its own tokenizer and chat
+    format (what :func:`pair_walk` checks)."""
+    return [item_lengths(spec, items, models[m], tokenizer(m), bench_version=bench_version)
+            for m in (pair.source, pair.receiver)]
 
 
 def within_window(spec: EvalSpec, items: Sequence[BenchItem], arm: ArmId, *, models: Mapping[str, ModelSpec],

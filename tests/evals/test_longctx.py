@@ -156,11 +156,13 @@ def test_existing_longctx_keys_unchanged() -> None:
     computed on the pod with this payload; the 390 real ruler items were also compared there, unchanged). re-key:
     filter_tokenizer removed (lily-merge 2026-10-23, decision 5): the items globals section changed, so every result
     key did; recomputed on the pod. re-key: MRCR as a real multi-turn chat (decision 6d: loader v2, context template
-    ""), recomputed on the pod."""
-    golden = {("ruler@off", "mistral-128b"): "900698260bf565cd", ("ruler@off", "qwen3-8b"): "51711c509a1ed36a",
-              ("ruler_fp32@off", "mistral-128b"): "9db2298c73204acc",
-              ("ruler_fp32@off", "qwen3-8b"): "eecd2a7e62ea6d2e",
-              ("mrcr@off", "mistral-128b"): "dc2f5c06d2a1d7db", ("mrcr@off", "qwen3-8b"): "f97ca255f855e26d"}
+    ""), recomputed on the pod. re-key: D29 (``per_cell`` sizes the item set and is no longer hashed,
+    ``schema.BENCH_SIZE_KEYS``; before it 900698260bf565cd / 51711c509a1ed36a / 9db2298c73204acc / eecd2a7e62ea6d2e /
+    dc2f5c06d2a1d7db / f97ca255f855e26d), recomputed on the pod."""
+    golden = {("ruler@off", "mistral-128b"): "7b2da0886e038f0e", ("ruler@off", "qwen3-8b"): "7a75b916e1a0b1ec",
+              ("ruler_fp32@off", "mistral-128b"): "091b810b82a535ac",
+              ("ruler_fp32@off", "qwen3-8b"): "d08b2e0620dd0be7",
+              ("mrcr@off", "mistral-128b"): "06595672936f313e", ("mrcr@off", "qwen3-8b"): "30b7fd53214c3fce"}
     evals = load_evals().evals
     for (eid, model), key in golden.items():
         spec = evals[eid]
@@ -185,20 +187,20 @@ def _fake_ruler_pin(hot: Path, rows_per_task: int) -> None:
 
 
 def test_ruler_vt_items(roots: Path) -> None:
-    """ruler_vt = ruler's vt rows only: 30 per length (90), ruler's ids / fields; its first 10 per length = ruler's vt
-    items in ruler's order; ruler itself unchanged (13 tasks x 3 lengths x 10)."""
+    """ruler_vt = ruler's vt rows only: 30 per length (90), ruler's ids / fields; its first 13 per length = ruler's vt
+    items in ruler's order; ruler itself 13 tasks x 3 lengths x 13 (D29: >= 500 items; its first 390 = the old set)."""
     _fake_ruler_pin(roots, 40)
     evals = load_evals().evals
     spec, vspec = evals["ruler@off"], evals["ruler_vt@off"]
     full = RulerBench(name="ruler").items("eval", prompt=spec.prompt, rules=RULES)      # fresh instances: no cache
     vt = RulerBench(name="ruler_vt").items("eval", prompt=vspec.prompt, rules=RULES)
-    assert len(full) == 390 and len({(i.meta["length"], i.meta["task"]) for i in full}) == 39
+    assert len(full) == 507 and len({(i.meta["length"], i.meta["task"]) for i in full}) == 39
     assert len(vt) == 90 and {i.meta["task"] for i in vt} == {"vt"}
     assert {L: sum(i.meta["length"] == str(L) for i in vt) for L in RULER_LENGTHS} == {L: 30 for L in RULER_LENGTHS}
     assert [i.meta["length"] for i in vt[:3]] == [str(L) for L in RULER_LENGTHS]          # round robin over lengths
     assert len({i.id for i in vt}) == 90 and all(i.id.split("-")[1] == "vt" for i in vt)
     full_vt = [i for i in full if i.meta["task"] == "vt"]
-    assert vt[:30] == full_vt                       # the overlap: same ids, texts, gold, meta and order as ruler's vt
+    assert vt[:39] == full_vt                       # the overlap: same ids, texts, gold, meta and order as ruler's vt
     for i in vt:                                    # ids name the task's own row of the file
         length, _, j = i.id.split("-")
         assert i.context == f"ctx {length} vt {j}" and i.gold == json.dumps([f"a{j}"])
@@ -220,7 +222,7 @@ def test_ruler_vt_spec() -> None:
     zl = evals["zebralogic@on"]
     assert (on.sampling, on.budget_first, on.budget_retry) == (zl.sampling, zl.budget_first, zl.budget_retry)
     assert on.prompt == off.prompt == ruler.prompt and on.split == off.split == "ctx"
-    assert (off.bench, off.n, off.screen_all, on.n, on.screen_all) == ("ruler_vt", 90, True, 90, True)
+    assert (off.bench, off.n, on.n) == ("ruler_vt", 90, 90)
     assert on.map_dtype == off.map_dtype == ruler.map_dtype and on.seed == off.seed == ruler.seed
 
 

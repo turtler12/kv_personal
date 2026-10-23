@@ -1238,14 +1238,13 @@ class EvalSpec(_Config):
 
     ``order`` (DECISIONS #43) = the FILL order only (``bench`` canonical; ``round_robin`` = question 1 of every
     document, then 2, ...); rows are keyed by item id, so it is never hashed. :meth:`protocol` lists the hashed fields
-    (``result_key`` adds the globals sections, bench version and arm). ``n`` = the items the eval holds after its
-    filters (pair ``n`` / ``n_all`` and the screen only clip it; traces: the largest train-item count a consumer may
-    ask for). ``scorer``: a ``kvt.scoring.base.SCORERS`` name, or None = ``correct`` is final (choice) / never scored
+    (``result_key`` adds the globals sections, bench version and arm). ``n`` = the items the eval holds (a record of
+    the dataset's size; the eval-set size of a run is the D29 rule, ``JobConfig.n_for`` / ``kvt.evals.lengths``;
+    traces: the largest train-item count a consumer may ask for). ``scorer``: a ``kvt.scoring.base.SCORERS`` name, or None = ``correct`` is final (choice) / never scored
     (traces). ``data`` = the data pins the eval reads. The dataset's two length tags (set on its table, the same for
     every mode; never hashed): ``input`` = its prompt / context length (the plot's short / long context section) and
     ``output`` = its output length with reasoning off (:attr:`output_len` = ``long`` with reasoning on; the plot's
-    shading). ``screen_all`` (never hashed) = the screen runs every one of its ``n`` items instead of the first
-    ``screen_n`` (LongBench v2: most of its items are beyond a 32k window and cost nothing). ``plot_split`` (never
+    shading). ``plot_split`` (never
     hashed) = an item meta key whose values split the eval into one plot group each (RULER: ``category``)."""
 
     id: str
@@ -1271,7 +1270,6 @@ class EvalSpec(_Config):
     data: tuple[str, ...]
     input: Literal["short", "long"]
     output: Literal["short", "long"]
-    screen_all: bool = False
     plot_split: str | None = None
 
     def _check(self) -> None:
@@ -1539,8 +1537,8 @@ class JobConfig(_Config):
     pipeline's (filled in by ``kvt.config.load.load_pipeline``). ``arms`` = WHAT runs on them (DECISIONS #25):
     ``native:source|receiver|<model>``, ``qonly:<same>``, ``map:<name>|<glob>``, ``control:<name>|<glob>`` (globs over
     this job's maps / controls); a map / control arm runs on the evals its entry's ``evals`` scope allows. ``natives``
-    = the backend of each extra native model (not the pair's source / receiver). Items per eval = :meth:`n_for`
-    (``n`` per eval id or dataset, else ``n_all``, else the eval's n; a clip)."""
+    = the backend of each extra native model (not the pair's source / receiver). Answered items per eval =
+    :meth:`n_for` (``n`` per eval id or dataset, else ``n_all``, else ``globals [runner] full_n``; D29)."""
 
     pair: str
     maps: tuple[str, ...]
@@ -1564,10 +1562,10 @@ class JobConfig(_Config):
         """The job's eval ids in order (``EvalRegistry.select`` of ``evals`` under ``think``)."""
         return evals.select(self.evals, self.think)
 
-    def n_for(self, spec: EvalSpec) -> int:
-        """``min(n[id] or n[dataset] if set, else n_all if set, else spec.n; spec.n)``."""
-        want = self.n.get(spec.id, self.n.get(spec.dataset, self.n_all if self.n_all is not None else spec.n))
-        return min(want, spec.n)
+    def n_for(self, spec: EvalSpec, full: int) -> int:
+        """The answered items of ``spec`` (D29): ``n[id]`` or ``n[dataset]`` if set, else ``n_all`` if set, else
+        ``full`` (``globals [runner] full_n``)."""
+        return self.n.get(spec.id, self.n.get(spec.dataset, self.n_all if self.n_all is not None else full))
 
 
 PlotArm: TypeAlias = Literal["natives", "generic", "task", "controls", "qonly"]
@@ -1765,13 +1763,16 @@ class PlotStats(_Config):
 
 @config_dataclass
 class RunnerRules(_Config):
-    """Runner settings (never hashed): screen size (clipped to n; a pipeline's ``screen_n`` wins), the default pass
+    """Runner settings (never hashed): the eval sizes of the D29 rule (``kvt.evals.lengths``: ANSWERED items of a pair,
+    walking the canonical order past items beyond the pair window): ``screen_n`` (100; a pipeline's ``screen_n``
+    wins) = the first items of the full set, ``full_n`` (500; a job's ``n`` / ``n_all`` clip it), the default pass
     (``pass_``, TOML ``pass``: ``"screen"`` = screens only, ``"full"`` = screens and the full pass; a pipeline's
     ``pass`` wins; see :class:`PipelineConfig`), cadences, staleness; ``eval_window`` = an optional cap on the longest
     sequence (prompt + largest decode) an eval runs; None (the default) = every model's own ``context_max``, so windows
     are pair-dependent (``kvt.evals.lengths``: longer items are beyond the window, never truncated or dropped)."""
 
     screen_n: int
+    full_n: int
     pass_: Literal["screen", "full"]
     push_every_s: int
     push_moments_every_s: int
@@ -1782,10 +1783,15 @@ class RunnerRules(_Config):
 
     def _check(self) -> None:
         self._require(1 <= self.heartbeat_s < self.stale_after_s, "1 <= heartbeat_s < stale_after_s")
+        self._require(1 <= self.screen_n <= self.full_n, "1 <= screen_n <= full_n")
         self._require(self.eval_window is None or self.eval_window >= 1, "eval_window >= 1 or none")
 
 
 Setting: TypeAlias = int | float | str | bool | tuple[int, ...]
+BENCH_SIZE_KEYS = frozenset({"per_cell"})
+"""``globals [benches.<id>]`` settings that only size the item set (the first ``per_cell`` of every cell in a fixed
+salted order: a larger value appends items, never changes one), so they never enter a result key (D29: more items
+are simply more rows of the same result file)."""
 
 
 @config_dataclass
@@ -1821,7 +1827,7 @@ class GlobalsConfig(_Config):
 
     def part(self, *names: str, sampling: SamplingProfiles | None = None) -> dict[str, object]:
         """Sections for a key payload; ``"benches.<id>"`` / ``"scorers.<name>"`` pick one table (a bench without limits
-        contributes nothing). ``"sampling"`` = the sampler + ``sampling`` = the GENERATING model's profiles
+        contributes nothing; :data:`BENCH_SIZE_KEYS` never enter: they size a prefix-stable item set, like ``n``). ``"sampling"`` = the sampler + ``sampling`` = the GENERATING model's profiles
         (``ModelSpec.sampling``), as one section ``{"sampler", "think", "nothink"}``."""
         out: dict[str, object] = {}
         for n in names:
@@ -1831,8 +1837,9 @@ class GlobalsConfig(_Config):
                     raise ConfigError("globals 'sampling' hashes the generating model's profiles: pass sampling=")
                 out[n] = {"sampler": self.sampling.sampler, "think": sampling.think, "nothink": sampling.nothink}
             elif head == "benches" and sub:
-                if sub in self.benches:
-                    out[n] = self.benches[sub]
+                table = {k: v for k, v in self.benches.get(sub, {}).items() if k not in BENCH_SIZE_KEYS}
+                if table:
+                    out[n] = table
             elif head == "scorers" and sub:
                 out[n] = self.scorer(sub)
             elif not sub and head in {f.name for f in fields(self)}:

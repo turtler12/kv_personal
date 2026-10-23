@@ -21,13 +21,14 @@ group's target items. Every number comes from :mod:`kvt.analysis.results` (exact
 joined) and :class:`~kvt.analysis.stats.ClusterBoot` with ``GlobalsConfig.plot`` (``n_boot``, ``boot_seed``, the gap
 rule, ``require_retry_complete``).
 
-**Items (DECISIONS #38; windows: ``kvt.evals.lengths``).** A group's target = the eval's first N items (``full``: N =
-the smallest n the plotted pairs' jobs give the eval; ``screen``: N = ``PipelineConfig.screen_n`` else
-``GlobalsConfig.runner.screen_n``, clipped to n; every item with ``EvalSpec.screen_all``), never filtered by length. Of
-them the bars use the items that FIT the window of every plotted pair (prompt + the eval's largest decode, counted with
-each pair's receiver, <= ``pair_window``); the others are "beyond the window", counted under the eval's name and
-never scored, so no arm is judged on a different item set. ``PlotConfig.max_prefill`` further keeps items whose
-context piece is at most that long. Each bar = that arm's mean over EVERY used item it has, with its own
+**Items (DECISIONS #38, D29; windows: ``kvt.evals.lengths``).** A group's target = the D29 item set of every plotted
+pair (``pair_walk``: the first N ANSWERED items of the eval's canonical order, walking past the items whose prompt +
+largest decode exceeds the pair window in its source's or receiver's own tokenizer; ``full``: N = the smallest n the
+plotted pairs' jobs give the eval, ``globals [runner] full_n`` = 500 by default; ``screen``: N =
+``PipelineConfig.screen_n`` else ``GlobalsConfig.runner.screen_n``, 100), the items every pair shares, so no arm is
+judged on a different item set. The detail under the eval's name reports n (items used), the items skipped on the
+way (beyond the window) and "n < N: ran out" when the eval holds fewer such items. ``PlotConfig.max_prefill``
+further keeps items whose context piece is at most that long. Each bar = that arm's mean over EVERY used item it has, with its own
 document-clustered CI and a tiny ``n=k`` (complete) or ``n=k/N`` (items still pending) under it; there is no forced
 intersection unless ``PlotConfig.common``. Paired statistics
 (differences of a map / control / other native vs its pair's source and receiver natives, and gap recovered) are
@@ -230,8 +231,8 @@ class Group:
     (the background); ``n`` = the plotted pairs' (smallest) n for this eval, ``N`` = the phase's target item count
     (screen: the screen size), ``clusters`` = documents among the used items; ``qonly`` = one line per pair that has
     one; ``refused`` = why the group draws no numbers (mixed harness locks), else None; ``window`` = the smallest
-    plotted pair window (None: lengths unknown), ``beyond`` = target items beyond it, ``over_prefill`` = target items
-    within it but longer than ``PlotConfig.max_prefill``; ``buckets`` = the length buckets with items, in order."""
+    plotted pair window (None: lengths unknown), ``beyond`` = items skipped (D29: walked past, beyond the window),
+    ``over_prefill`` = target items longer than ``PlotConfig.max_prefill``; ``buckets`` = the length buckets with items, in order."""
 
     eval_id: str
     label: str
@@ -296,13 +297,14 @@ class Table:
 
 
 # ------------------------------------------------------------------------------------------------- config helpers
-def job_evals(jobs: Sequence[JobConfig], registry: EvalRegistry) -> list[tuple[str, int]]:
-    """(eval id, n) over ``jobs`` (``JobConfig.eval_ids`` / ``n_for``) in first-seen order, the largest n of an eval
+def job_evals(jobs: Sequence[JobConfig], registry: EvalRegistry, full: int) -> list[tuple[str, int]]:
+    """(eval id, n) over ``jobs`` (``JobConfig.eval_ids`` / ``n_for`` with ``full`` = ``globals [runner] full_n``) in
+    first-seen order, the largest n of an eval
     several jobs run (their nodes merge with the largest n)."""
     out: dict[str, int] = {}
     for j in jobs:
         for i in j.eval_ids(registry):
-            out[i] = max(out.get(i, 0), j.n_for(registry.evals[i]))
+            out[i] = max(out.get(i, 0), j.n_for(registry.evals[i], full))
     return list(out.items())
 
 
@@ -486,31 +488,38 @@ def _diffs(arm: str, low: str, high: str, have: Mapping[str, set[str]], vals: Ma
 
 def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, models: Mapping[str, ModelSpec],
            rules: GlobalsConfig, screen_n: int | None, *, diff_pairs: Sequence[tuple[str, str, str]],
-           windows: Mapping[str, tuple[str, int]], max_prefill: int | None = None, common: bool = False,
-           split: tuple[str, str] | None = None) -> Group:
+           windows: Mapping[str, tuple[str, int]], sources: Mapping[str, str], max_prefill: int | None = None,
+           common: bool = False, split: tuple[str, str] | None = None) -> Group:
     """``screen_n`` None = the full phase; ``diff_pairs`` = (bar key, low native key, high native key): paired
-    differences + gap recovered; ``windows`` = pair -> (its receiver, its window) for every pair of the group (module
-    doc: the items used are those within every pair's window, and at most ``max_prefill`` context tokens)."""
+    differences + gap recovered; ``windows`` = pair -> (its receiver, its window), ``sources`` = pair -> its source,
+    for every pair of the group (module doc: the target = the D29 items every pair answers, at most ``max_prefill``
+    context tokens)."""
+    from kvt.evals.lengths import pair_walk
     from kvt.scoring.base import score_file_name, scorer_info
 
     items = inp.items_of(spec)
-    n = min(n, len(items.ids))
-    N = n if screen_n is None or spec.screen_all else min(screen_n, n)
-    target = items.prefix(N)
-    if split is not None:                    # one value of EvalSpec.plot_split: this group's share of the target
-        key, value = split
-        target = tuple(i for i in target if items.meta.get(i, {}).get(key) == value)
-        N = len(target)
+    N = n if screen_n is None else min(screen_n, n)
     lens: dict[str, Mapping[str, ItemLength]] = {}
     if inp.lengths_of is not None:
-        for receiver, _ in windows.values():
-            if receiver not in lens:
-                lens[receiver] = inp.lengths_of(spec, receiver)
-    used = [i for i in target if all(lens[r][i].need <= w for r, w in windows.values())] if lens else list(target)
-    beyond = N - len(used)
+        for p, (receiver, _) in windows.items():
+            for m in (sources[p], receiver):
+                if m not in lens:
+                    lens[m] = inp.lengths_of(spec, m)
+    if lens:                                 # D29: each pair's first N answered items; the group plots the shared ones
+        walks = [pair_walk(items.ids, N, w, [lens[sources[p]], lens[r]]) for p, (r, w) in windows.items()]
+        shared = set.intersection(*(set(kept) for kept, _ in walks))
+        target = [i for i in walks[0][0] if i in shared]
+        beyond = max(skipped for _, skipped in walks)
+    else:
+        target, beyond = list(items.prefix(N)), 0
+    short = N - len(target)                  # the eval ran out of items within the window (or the pairs' sets differ)
+    if split is not None:                    # one value of EvalSpec.plot_split: this group's share of the target
+        key, value = split
+        target = [i for i in target if items.meta.get(i, {}).get(key) == value]
+    used = target
     if max_prefill is not None and lens:
         used = [i for i in used if all(lens[r][i].context <= max_prefill for r, _ in windows.values())]
-    over = N - beyond - len(used)
+    over = len(target) - len(used)
     wanted = tuple(used)
     version = inp.bench_version(spec.bench)
     stats = rules.plot
@@ -569,10 +578,11 @@ def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, m
     metric = METRICS.get(spec.scorer or "")
     detail = f"{len(wanted)} items, {G} {NOUNS.get(spec.bench, 'documents')}" if metric else f"{len(wanted)} questions"
     detail += (f" (screen of {n})" if N < n else "")
-    if beyond or over:
-        cut = ([f"{beyond} beyond {_k(window)} window"] if beyond and window is not None else []) + \
-              ([f"{over} > {_k(max_prefill)} prefill"] if over and max_prefill is not None else [])
-        detail += f"\nof {N}: " + ", ".join(cut)
+    cut = ([f"n < {N}: ran out"] if short and split is None else []) + \
+          ([f"{beyond} skipped (beyond {_k(window)})"] if beyond and window is not None else []) + \
+          ([f"{over} > {_k(max_prefill)} prefill"] if over and max_prefill is not None else [])
+    if cut:
+        detail += "\n" + ", ".join(cut)
     detail += (f"\n{metric}" if metric else "")
     open_ = [b for b in bars if b.status not in ("ok", "refused")]
     note = refused or (f"{len(open_)} arm(s) incomplete" if open_ else "")
@@ -666,7 +676,7 @@ def build_table(cfg: PlotConfig, pipeline: PipelineConfig, *, phase: Phase, inpu
     all_pairs = load_pipeline_pairs(pipeline, root=inputs.configs)
     pairs = [all_pairs[p] for p in cfg.pairs]
     jobs = {p.name: merged_job(pipeline, p.name) for p in pairs}
-    per_pair = {p.name: dict(job_evals(jobs[p.name][0], registry)) for p in pairs}
+    per_pair = {p.name: dict(job_evals(jobs[p.name][0], registry, rules.runner.full_n)) for p in pairs}
     order: dict[str, int] = {}                  # eval -> the smallest n the plotted pairs give it, first-seen order
     for ns in per_pair.values():
         for eid, n in ns.items():
@@ -677,6 +687,7 @@ def build_table(cfg: PlotConfig, pipeline: PipelineConfig, *, phase: Phase, inpu
         here = [(p, jobs[p.name][1]) for p in pairs if eid in per_pair[p.name]]
         specs, dp = _arm_specs(here, spec, cfg, inputs, registry, endpoints, models)
         windows = {p.name: (p.receiver, pair_window(p, models, rules)) for p, _ in here}
+        sources = {p.name: p.source for p, _ in here}
         splits: list[tuple[str, str] | None] = [None]
         if spec.plot_split is not None:      # one group per value (e.g. RULER's task categories), in first-seen order
             items = inputs.items_of(spec)
@@ -684,14 +695,14 @@ def build_table(cfg: PlotConfig, pipeline: PipelineConfig, *, phase: Phase, inpu
             splits = [(spec.plot_split, v) for v in values if v]
         for sp in splits:
             groups.append(_group(spec, n, specs, inputs, models, rules, screen_n, diff_pairs=dp, windows=windows,
-                                 max_prefill=cfg.max_prefill, common=cfg.common, split=sp))
+                                 sources=sources, max_prefill=cfg.max_prefill, common=cfg.common, split=sp))
     groups, omitted = _arrange(groups)
     sources = dict.fromkeys(_name(models, p.source) for p in pairs)
     route = (f"{next(iter(sources))} → {' / '.join(_name(models, p.receiver) for p in pairs)}" if len(sources) == 1
              else " / ".join(f"{_name(models, p.source)}→{_name(models, p.receiver)}" for p in pairs))
     title = f"KV-cache transfer, accuracy per benchmark: {route}"
     if phase == "screen":
-        title += " — screen (each eval's first screen_n items)"
+        title += " — screen (each pair's first screen_n answered items)"
     if cfg.max_prefill is not None or cfg.common:
         title += " — " + ", ".join(([f"items with prefill <= {_k(cfg.max_prefill)} tokens"]
                                     if cfg.max_prefill is not None else [])
@@ -744,10 +755,9 @@ def render(table: Table, out: Path) -> Path:
     st = table.stats
     foot = list(table.warnings) + list(table.footer) + [
         f"inputs {table.inputs_sha}; CIs: 95% document-cluster bootstrap ({st.ci}), {st.n_boot} resamples, seed "
-        f"{st.boot_seed}; items = each eval's target items within the window of every plotted pair (prompt + largest "
-        f"decode <= window = the models' context_max (runner.eval_window caps it when set); never truncated; the rest "
-        f"counted under the eval as "
-        f"'beyond'); each bar = every such item that arm has (n under the bar; n=k/N: items pending); paired "
+        f"{st.boot_seed}; items = each plotted pair's first N answered items of the eval's canonical order (D29: "
+        f"prompt + largest decode <= the pair window = min context_max, in each model's own tokenizer; never "
+        f"truncated; the items walked past counted under the eval as 'skipped'); each bar = every such item that arm has (n under the bar; n=k/N: items pending); paired "
         f"statistics on the items common to the arms compared (n in the JSON)"]
     foot_in = 0.14 * len(foot) + 0.1            # inches of footer text below the group labels
     label_in = foot_in + 0.9                    # top of the group labels (dataset name + up to 4 detail lines)

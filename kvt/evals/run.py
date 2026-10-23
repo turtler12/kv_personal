@@ -7,10 +7,12 @@ with toy adapters). :func:`run_works` runs several evals of one arm (a batched s
 another, every generate / traces eval in ONE generator call, each eval closed (and its node marked done) when its
 last row lands:
 
-1. Items: the eval's items on ``items`` in fill order (``kvt.evals.protocol.eval_items``; traces: the task split), the
-   first ``n`` (n clips the item count), then this shard's part (``generate.shard_items``), then only the items whose
-   prompt plus largest decode fits the arm's window (``kvt.evals.lengths.within_window``; the rest are beyond it and
-   never run, so no prompt is truncated and no budget clipped).
+1. Items: a pipeline node passes its own (``EvalWork.ids``: the pair's D29 set of answered items, its shard, the
+   windows; ``kvt.pipeline.steps.EvalBody.wanted``); otherwise the eval's items on ``items`` in fill order
+   (``kvt.evals.protocol.eval_items``; traces: the task split), the first ``n`` (n clips the item count), then this
+   shard's part (``generate.shard_items``), then only the items whose prompt plus largest decode fits the arm's window
+   (``kvt.evals.lengths.within_window``; the rest are beyond it and never run, so no prompt is truncated and no
+   budget clipped).
 2. File: ``results/<eval>/<arm segment>/<result_key>[.shard<i>].jsonl`` on hot; rows already in the base file or any
    shard count as present, so a larger n, another shard count or a crash resumes without redoing a row.
 3. Prompts in the decoding model's format (``build_prompt``); each item's prefix per arm (``arms.prefix_provider``,
@@ -164,6 +166,7 @@ class EvalWork:
     n_shards: int = 1
     on_done: Callable[[], None] = lambda: None
     tokens: int | None = None          # the step's planned sequence size (node args): items beyond it stay pending
+    ids: tuple[str, ...] | None = None  # a pipeline node's items (its D29 pair set, shard and windows applied)
 
 
 def run_loaded(spec: EvalSpec, arm: ArmId, loaded: Loaded, *, models: Mapping[str, ModelSpec], n: int,
@@ -242,15 +245,20 @@ def _open(w: EvalWork, arm: ArmId, loaded: Loaded, *, models: Mapping[str, Model
     bench = get_bench(spec.bench)
     if spec.mode == "traces" and (items == "eval" or arm.backend.kind != "hf"):
         raise ValueError(f"{spec.id}: traces run locally on task_train / task_val (ids are trained on as generated)")
-    wanted = wanted_items(spec.id, eval_items(spec, bench, items, rules=rules), w.n, shard=w.shard,
-                          n_shards=w.n_shards)
-    fit = within_window(spec, wanted, arm, models=models, rules=rules, tok=loaded.tok, bench_version=bench.version,
-                        max_tokens=w.tokens)
-    if len(fit) < len(wanted):
-        limit = arm_window(arm, models, rules) if w.tokens is None else min(w.tokens, arm_window(arm, models, rules))
-        log.info("%s %s: %d of %d items need more than %d tokens (prompt + largest decode); not run here",
-                 spec.id, arm.label, len(wanted) - len(fit), len(wanted), limit)
-    wanted = fit
+    every = eval_items(spec, bench, items, rules=rules)
+    if w.ids is not None:              # the node's own item set (kvt.pipeline.steps.EvalBody.wanted: D29, windows)
+        keep = set(w.ids)
+        wanted = [it for it in every if it.id in keep]
+    else:
+        wanted = wanted_items(spec.id, every, w.n, shard=w.shard, n_shards=w.n_shards)
+        fit = within_window(spec, wanted, arm, models=models, rules=rules, tok=loaded.tok,
+                            bench_version=bench.version, max_tokens=w.tokens)
+        if len(fit) < len(wanted):
+            limit = arm_window(arm, models, rules) if w.tokens is None else min(w.tokens,
+                                                                                arm_window(arm, models, rules))
+            log.info("%s %s: %d of %d items need more than %d tokens (prompt + largest decode); not run here",
+                     spec.id, arm.label, len(wanted) - len(fit), len(wanted), limit)
+        wanted = fit
     fields = arm_fields(arm, models)
     sampling = models[arm.model].sampling   # the decoding model's profiles
     rkey = result_key(spec=spec, bench_version=bench.version, items=items, arm=fields, sampling=sampling, rules=rules)
