@@ -99,6 +99,24 @@ preset = "kvlingo"
 evals = "selection"
 override = { "stage2.data.prompts" = "generic-selfstudy-retr-qwen3-v1", "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage2.data.mapped" = "context", "stage2.loss.terms.kl.copy_weight" = 10.0, "stage2.loss.terms.kl.copy_ngram" = 8 }
 
+# Stage 2 with a COPY-DENSE family (user 2026-10-23: the 276 short-answer retrieval rows did not fix the map's loss of
+# exact token identity on RULER UUID / multi-value / variable-tracking / common-words): the v1 prompt set unchanged + a
+# 6th "copy" family of 590 rows (30% of the set) whose WHOLE answer is a verbatim copy from the context or computed from
+# it (repeat a paragraph, high-entropy id table lookups, log grep by UUID, variable chains, tag frequency table), our
+# own FineWeb haystacks and phrasings, contexts 1k-8k (prompts <= 8,192 Qwen3-8B tokens), thinking off.
+# configs/prompts/generic-selfstudy-copy-qwen3-v1.toml. Coupled: n_train / n_heldout = v1's 1,280 / 100 + 545 / 45 copy
+# rows (30% / 31% copy); prompt_cap / context_len stay v1's 8192 / 9216. Same stage 1, sup1k supervision, optimizer.
+# sup1k_copy runs the question native (as sup1k_qnative; contrast = the prompt set); sup1k_copy_mapq maps it (as
+# sup1k; contrast = the prompt set); the two differ in stage2.data.mapped only.
+[maps.sup1k_copy]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage2.data.prompts" = "generic-selfstudy-copy-qwen3-v1", "stage2.data.n_train" = 1825, "stage2.data.n_heldout" = 145, "stage2.data.prompt_cap" = 8192, "stage2.data.context_len" = 9216, "stage2.data.mapped" = "context" }
+[maps.sup1k_copy_mapq]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage2.data.prompts" = "generic-selfstudy-copy-qwen3-v1", "stage2.data.n_train" = 1825, "stage2.data.n_heldout" = 145, "stage2.data.prompt_cap" = 8192, "stage2.data.context_len" = 9216 }
+
 # Qwen3.5 hybrid pair (qwen3.5-0.8b__qwen3.5-4b, branch qwen35-mapper): stage-1 nu counts BLOCKS of (L, L, L, F)
 # (kvt/methods/reldepth_ridge.py reldepth_bands), so nu 2 here is not the Qwen3 ladder's nu 2.
 [maps.sup1k_s1_nu2]             # the branch's first signal: the h-feature STAGE-1 map at nu = 2 blocks, no stage 2
