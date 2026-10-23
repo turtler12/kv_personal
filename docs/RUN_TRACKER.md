@@ -126,7 +126,35 @@ Progress:
 - Next (morning, big pod): stage-1 nu sweep -> nu -> stage 2 -> think_only evals, tensor parallel (promoted to lily 2026-10-22; runbook docs/GLM_MORNING.md).
 
 ---------------------------------------------------------------------------------------------------------------------
-## Gemma 4: Gemma-4-E2B (35 layers, 15 own KV) -> Gemma-4-31B (60 layers) (not started; branch gemma4)
+## Gemma 4: Gemma-4-E2B (35 layers, 15 own KV) -> Gemma-4-31B (60 layers) (map iteration 2026-10-22/23; branch gemma4)
+
+**Map iteration (2026-10-23, 4x H200, pipeline configs/pipelines/gemma4-night.toml).** Every arm on the same items:
+DevEval@off n = 200 (33 repos) and LongBench v2@off n = 97 (the 28k set; old eval code). Stage-2 best = held-out KL.
+
+| arm (recipe; one knob vs `sup1k_nu15` unless noted) | stage-2 KL | DevEval | LongBench v2 |
+|---|---|---|---|
+| 31B native / 31B q-only | | .530 / .250 | .567 / .340 |
+| E2B native / E4B native | | .350 / .395 | .351 / .330 |
+| **E2B KV nu15 `sup1k_nu15`** (reference) | .280 | .395 | .320 |
+| D `sup1k_nu15_p128` (patience 4 -> 128) | .251 | .405 | .392 |
+| F `sup1k_nu15+nativehead` (eval-time native chat head) | (same map) | .405 | .392 |
+| I `sup1k_nu15_p128_ctx` (D + mapped "context") | | .390 | .392 |
+| B `sup1k_nu15_r64` (rank 64) | .304 | .370 | .433 |
+| G `sup1k_nu15_frame` / H `_p128_frame` (chat-framed stage-1 docs) | .262 / | .360 / .360 | .268 / .340 |
+| C `sup1k_nu15_lr1e3` | .306 | .355 | .351 |
+| E `sup1k_nu15_ctx` (stage 2 maps the context only) | .298* | .340 | .361 |
+| round 2 `gemma4_kvh` (31B sliding values <- E2B h; B200) | .311 | .345 | |
+| A `gemma-4-e2b-h` `sup1k` (h for every slot, nu 8 of 35) | .473 | .240 | .412 |
+| E4B -> 31B `sup1k_nu8_p32` (E4B source, nu 8 of 24, TP2) | .272 | .365 | (gate) |
+
+ZebraLogic@on (n = 200): 31B .940, E4B .810, E4B -> 31B map .400. *E's KL is on a different split (not comparable).
+No map clearly beats its source: the best E2B maps (.405) are +.055 over the E2B (n.s. at n = 200); the E4B map is
+below the native E4B. Ruled out tonight: h features, lr 1e-3, rank 64, chat framing, the context split; a longer stage
+2 (D) lowers KL (.280 -> .251) for a +.01 DevEval tie. Fixes found on the way (commits on gemma4): held-out chunk
+sizing per piece, checkpointed recompute under the forward's SDPA kernel, no cuDNN attention in the stage-2 student,
+turn_mask native rows, runner skips steps whose consumers are done, engine slot shrink, slot cache budget / tail-only
+sliding maps, restore skips answer `_raw` dirs.
+
 
 Logic: `configs/pipelines/gemma4.toml`; pair `gemma-4-e2b__gemma-4-31b`; models `configs/models/gemma-4-{e2b,31b}.toml`
 (pins E2B 3e22461f, 31B 842da379: HF main on 2026-10-22; text model only, bf16, adapter `gemma4`); stage-1 docs
