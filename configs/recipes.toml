@@ -33,6 +33,10 @@ override = { "stage1.nu" = 15, "stage2.stop.patience" = 128 }
 preset = "kvlingo"
 evals = "selection"
 override = { "stage1.nu" = 24, "stage2.stop.patience" = 128 }
+[maps.sup1k_nu12_p32]           # Gemma-4-E4B -> 31B: nu 12 of 24 (nu 24 = 49k inputs per solve: CPU fallback, 5+ h of
+preset = "kvlingo"              # stage 1) + early-stop patience 32 (the E2B best came at step 175; 128 = all 640 steps)
+evals = "selection"
+override = { "stage1.nu" = 12, "stage2.stop.patience" = 32 }
 [maps.sup1k_nu15_p128_frame]    # one-knob contrast vs sup1k_nu15_p128: stage-1 docs framed as the 31B's user turn
 preset = "kvlingo"
 evals = "selection"
