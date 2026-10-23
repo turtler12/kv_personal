@@ -22,14 +22,17 @@ Subtypes (:data:`SUBTYPES`; the 10th, ``carry``, is copy's table / log rows take
   number + first sentence of a web sentence.
 * ``chatrecall``: in a transcript of several AM-Qwen3 chats, the reply to the k-th request of a category.
 
-**Chat contexts are plain text** (:func:`plain_conversation`, :func:`messages`): stage data never carries a model's
-chat markup as text (the receiver's own chat format wraps the whole user turn only). A chat-units conversation (stored
-with Qwen3 markup, the source of stage 1's chat text) is rendered as role-labelled plain text: every message
-``"User: " + content`` / ``"Assistant: " + content`` (content stripped), messages and packed conversations joined by
-one blank line (:data:`CHAT_SEP`); an assistant message's ``<think>...</think>`` reasoning block is DROPPED (the final
-answer only). A conversation is not used when a message is empty, holds a line starting ``User:`` / ``Assistant:``
-(the transcript must parse back unambiguously), any chat markup of any model (:data:`CHAT_MARKUP`), an unclosed think
-block, or a role other than user / assistant.
+**Chat contexts** (lily-merge 2026-10-23, decision 6b): the receiver sees a chat-sourced row as REAL prior turns in
+its own chat format (the row's ``messages``; ``kvt.models.chat.conversation_ids``), the question as a new final user
+turn. The plain role-labelled transcript (:func:`plain_conversation`, :func:`messages`) is kept ONLY to generate and
+verify golds: every message ``"User: " + content`` / ``"Assistant: " + content`` (content stripped), messages and
+packed conversations joined by one blank line (:data:`CHAT_SEP`), an assistant message's ``<think>...</think>``
+reasoning block left out (golds quote final answers; the stored messages keep the reasoning, which each receiver's
+template drops or keeps). The labels are not part of what the receiver sees, so a chat context's quotable units
+(:func:`units_of`) are its sentences WITHOUT a leading role label, and :func:`chat_messages` (the transcript's messages)
+must equal the stored messages' roles and contents. A conversation is not used when a message is empty, holds a line
+starting ``User:`` / ``Assistant:`` (the transcript must parse back unambiguously), any chat markup of any model
+(:data:`CHAT_MARKUP`), an unclosed think block, or a role other than user / assistant.
 
 Every generator has the signature ``(rng, context, src, u_pos, count, **opts) -> Task | None`` and works on the FINAL
 (cut) context; :func:`verify` re-derives the gold from the context and the task's ``detail`` alone. Quotes are
@@ -52,8 +55,8 @@ from typing import Any
 
 from kvt.data import copy_gen as CG
 
-__all__ = ["BANNED", "CHAT_LABELS", "CHAT_SEP", "PHRASINGS", "SUBTYPES", "Task", "banned_in", "generate", "messages",
-           "phrasing_ngrams", "plain_conversation", "verify"]
+__all__ = ["BANNED", "CHAT_LABELS", "CHAT_SEP", "PHRASINGS", "SUBTYPES", "Task", "banned_in", "chat_messages",
+           "generate", "messages", "phrasing_ngrams", "plain_conversation", "verify"]
 
 SUBTYPES = ("next", "span", "kth", "turn", "order", "count", "xref", "locate", "chatrecall", "carry")
 GENERATED = SUBTYPES[:-1]
@@ -272,7 +275,23 @@ def sentences(ctx: str) -> list[Unit]:
 
 
 def units_of(ctx: str, src: str) -> list[Unit]:
-    return code_lines(ctx) if src == "code" else sentences(ctx)
+    """The quotable units: code lines, else sentences; a chat transcript's sentences lose a leading role label (the
+    receiver sees real turns, never the labels: module doc)."""
+    if src == "code":
+        return code_lines(ctx)
+    if src != "chat":
+        return sentences(ctx)
+    heads = {m.start(): m.end() for m in _ROLE_HEAD.finditer(ctx)}      # label start -> content start
+    out = []
+    for u in sentences(ctx):
+        if u.off in heads:
+            rest = u.text[heads[u.off] - u.off:]
+            t = rest.strip()
+            if not t:
+                continue
+            u = Unit(u.off + (heads[u.off] - u.off) + rest.index(t), t, u.line)
+        out.append(u)
+    return out
 
 
 def unit_word(src: str) -> str:
@@ -392,6 +411,12 @@ def messages(ctx: str) -> list[tuple[str, str, int]]:
         end = heads[i + 1].start() - len(CHAT_SEP) if i + 1 < len(heads) else len(ctx)
         out.append((m[1].lower(), ctx[m.end():end], m.end()))
     return out
+
+
+def chat_messages(ctx: str) -> list[dict[str, str]]:
+    """``{"role", "content"}`` of every message of a plain chat transcript (:func:`messages`): what the stored
+    ``messages`` of a chat row must equal (roles and contents; the reasoning is the stored messages' own)."""
+    return [{"role": r, "content": c} for r, c, _off in messages(ctx)]
 
 
 def _quote(rng: random.Random, s: str, code: bool) -> str:

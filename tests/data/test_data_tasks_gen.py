@@ -12,8 +12,11 @@ eval-longctx pin for the MRCR / eval-prompt n-gram checks) runs on the pod:
   rows, carry rows byte-identical to the copy pin, units never reused / never excluded ones, every whole prompt <= its
   target <= L - A, deterministic sha, TOML + pin load, prompt tokens match the receiver's chat format.
 * pin_chat_units: side split, the self-study prefixes checked against the units pin.
-* Chat contexts are plain role-labelled text (no chat markup, think blocks dropped); the build refuses any row whose
-  user text encodes to special / added tokens of the receiver tokenizer (:func:`special_token_rows`).
+* Chat rows (lily-merge decision 6b): the row stores REAL turns (``messages``, empty context: the receiver renders
+  them in its own chat format, the question a new user turn); golds are generated / verified on the plain
+  role-labelled transcript (sidecar ``plain``) whose messages equal the stored turns, and no quotable unit carries a
+  role label; the build refuses any row whose texts encode to special / added tokens of the receiver tokenizer
+  (:func:`special_token_rows`).
 """
 
 from __future__ import annotations
@@ -282,6 +285,18 @@ def test_chat_parsing() -> None:
         assert c == s.split("</think>", 1)[1].removesuffix("<|im_end|>").strip()
 
 
+def test_chat_units_have_no_role_labels() -> None:
+    """The receiver sees real turns, never the transcript's labels: no quotable chat unit starts with one, and a
+    message's first sentence is its content's (lily-merge decision 6b)."""
+    ctx, _cats = chat_ctx(3, 4)
+    us = TG.units_of(ctx, "chat")
+    assert us and not any(u.text.startswith(("User:", "Assistant:")) for u in us)
+    assert all(ctx[u.off:u.off + len(u.text)] == u.text for u in us)
+    firsts = {c[: 20] for _r, c, _o in TG.messages(ctx)}
+    assert firsts <= {u.text[:20] for u in us}
+    assert any(u.text.startswith("User: ") for u in TG.sentences(ctx))     # the labels the chat units leave out
+
+
 def test_plain_conversation() -> None:
     conv = "<|im_start|>user\nWhat is 2 + 2?<|im_end|>\n<|im_start|>assistant\n<think>\nadd them\n</think>\n\n4<|im_end|>"
     assert TG.plain_conversation(conv) == "User: What is 2 + 2?\n\nAssistant: 4"
@@ -406,7 +421,7 @@ def test_tasks_build(roots: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatc
     from kvt.config.load import load_model
     from kvt.data import selfstudy_build as SB
     from kvt.data.prompts import load_prompt_set, split_rows
-    from kvt.models.chat import for_spec, tail_ids, user_ids
+    from kvt.models.chat import conversation_ids, for_spec, tail_ids, user_ids
 
     spec = load_model("qwen3-8b")
     monkeypatch.setattr(SB, "_tokenizer", lambda model, cache_dir: (spec, TOK, "fp"))
@@ -439,26 +454,37 @@ def test_tasks_build(roots: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatc
     for s in side:
         r = by_id[s["id"]]
         assert r["fill"] == {"question": s["question"]} and s["prompt_tokens"] <= L - A
+        if s["source"] == "chat":            # real turns; the plain transcript only in the sidecar
+            assert r["context"] == "" and r["messages"][0]["role"] == "user" and "plain" in s
+            assert TG.chat_messages(s["plain"]) == [{"role": m["role"], "content": m["content"]}
+                                                    for m in r["messages"]]
+            assert all(m["reasoning"] for m in r["messages"] if m["role"] == "assistant")
+            assert not any(x in t for m in r["messages"] for t in m.values() for x in TG.CHAT_MARKUP)
+            for g in (s["gold"], *s["detail"].get("items", ())):
+                assert not g.startswith(("User: ", "Assistant: ")) and "\nUser: " not in g, s["id"]
         if s["subtype"] == "carry":
             c = copy_rows[s["copy_id"]]
             assert (r["context"], r["fill"]) == (c["context"], c["fill"]) and s["kind"] in ("table", "log")
             continue
         assert s["prompt_tokens"] <= s["target_tokens"]
         t = TG.Task(s["subtype"], s["source"], s["question"], s["gold"], s["detail"], s["pos"], s["absent"])
-        assert TG.verify(r["context"], t) == [], s["id"]
-        if s["source"] == "chat":
-            assert r["context"].startswith("User: ") and "\n\nAssistant: " in r["context"]
-            assert not any(m in r["context"] for m in TG.CHAT_MARKUP)
+        assert TG.verify(s.get("plain", r["context"]), t) == [], s["id"]
         assert not TG.banned_in(s["question"])
     assert all(by_id[s["id"]]["id"].startswith(f"tasks:{s['subtype']}:") for s in side)
     pset = load_prompt_set("tasks-fixture", root=cfg_root)
     fmt = for_spec(spec)
     sp = {s["id"]: s for s in side}
+    n_chat = 0
     for r in pset.rows:
         if r.family == "tasks":
             assert r.thinking is False and r.instruction == sp[r.id]["question"]
-            n = len(user_ids(fmt, TOK, r.context + r.instruction, thinking=False)) + len(tail_ids(fmt, TOK, False))
+            if r.history:
+                n_chat += 1
+                n = len(conversation_ids(fmt, TOK, r.history, r.instruction, thinking=False)[0])
+            else:
+                n = len(user_ids(fmt, TOK, r.context + r.instruction, thinking=False)) + len(tail_ids(fmt, TOK, False))
             assert n == sp[r.id]["prompt_tokens"]
+    assert n_chat == sum(s["source"] == "chat" for s in side) > 0
     train, held = split_rows(pset, n_train=len(rows) - 100 - n_held, n_heldout=100 + n_held)
     assert sum(r.family == "tasks" for r in held) == n_held
     assert sum(r.family == "tasks" for r in train) == n_add - n_held
