@@ -33,13 +33,16 @@ import re
 import sys
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from kvt import paths
 from kvt.data.sources import read_pin, selection_key
 from kvt.store.atomic import read_bytes, read_json, sha256_bytes, write_bytes_atomic, write_json_atomic
+
+if TYPE_CHECKING:
+    from kvt.models.chat import ChatFormat
 
 __all__ = ["PoolRule", "Unit", "build", "encode_rows", "head_cut", "load_rule", "natural_docs", "pack", "pin_units",
            "pool_rows", "proportional_order", "resolve_doc_tokens"]
@@ -68,6 +71,9 @@ class PoolRule:
     selection: Mapping[str, str]          # namespace, dataset_name, split
     builds: Mapping[str, str]             # pool pin -> model name
     retrieval: Mapping[str, Any] | None = None   # the synthetic 'retrieval' family (generic-mix-v1-retr.toml)
+    chat_render: str | None = None        # "receiver": chat units re-rendered in the build model's chat format (None:
+    #                                       the stored text, Qwen3 markup: every v1 rule)
+    build_units: Mapping[str, str] = field(default_factory=dict)   # pool pin -> its own units pin ({model, units})
     mode: str = "packed"                  # "packed" (consecutive units joined) | "natural" (one unit = one doc)
     sides: tuple[str, ...] | None = None  # natural: only units whose ``side`` is listed (None: every unit)
     doc_tokens_rule: str | None = None    # natural: "L1" = doc_tokens resolved per build (resolve_doc_tokens)
@@ -75,6 +81,10 @@ class PoolRule:
     @property
     def natural(self) -> bool:
         return self.mode == "natural"
+
+    def units_for(self, pin: str) -> str:
+        """The units pin a build reads (its ``[builds]`` table's ``units``, else the rule's ``units``)."""
+        return self.build_units.get(pin, self.units)
 
     def key(self, row: int, example_id: str, text: str) -> str:
         return selection_key(row=row, example_id=example_id, text=text.strip(), **self.selection)
@@ -99,7 +109,31 @@ class PoolRule:
                 "sources": {k: list(v) for k, v in self.sources.items()},
                 "interleave": "row i = family families[i % n_families]; its id nonce puts its selection key in the "
                               "i-th of n equal key ranges",
-                **({} if self.retrieval is None else {"retrieval": dict(self.retrieval)})}
+                **({} if self.retrieval is None else {"retrieval": dict(self.retrieval)}),
+                **({} if self.chat_render is None else {"chat_render": CHAT_RENDER_RULE})}
+
+
+CHAT_RENDER_RULE = ("chat units (one AM-Qwen3 exchange each, stored in Qwen3 markup) parsed back into messages "
+                    "(kvt.data.chatunits.parse_qwen_unit, lossless) and rendered in the BUILD model's own chat format "
+                    "(kvt.models.chat.unit_text: the thinking-off opener + the user turn + the assistant turn with its "
+                    "reasoning block as the template shows it, no generation prompt, start tokens removed); a unit "
+                    "whose message text encodes to special tokens of the build's tokenizer is dropped (counted)")
+
+
+def _builds(name: str, raw: Mapping[str, Any]) -> tuple[dict[str, str], dict[str, str]]:
+    """(pool pin -> model, pool pin -> its own units pin) of a ``[builds]`` table: values are a model name or a table
+    ``{model, units}``."""
+    models, units = {}, {}
+    for pin, v in raw.items():
+        if isinstance(v, Mapping):
+            if set(v) - {"model", "units"} or not isinstance(v.get("model"), str):
+                raise ValueError(f"pools/{name}.toml: [builds] {pin!r} must be a model name or {{model, units}}")
+            models[pin] = str(v["model"])
+            if "units" in v:
+                units[pin] = str(v["units"])
+        else:
+            models[pin] = str(v)
+    return models, units
 
 
 def load_rule(name: str = "generic-mix-v1", *, root: Path | None = None) -> PoolRule:
@@ -107,6 +141,10 @@ def load_rule(name: str = "generic-mix-v1", *, root: Path | None = None) -> Pool
     from kvt.config.load import load_globals, read_toml
 
     d = read_toml((root or paths.configs_dir()) / "pools" / f"{name}.toml")
+    builds, build_units = _builds(name, d["builds"])  # type: ignore[arg-type]
+    chat_render = d.get("chat_render")
+    if chat_render not in (None, "receiver"):
+        raise ValueError(f"pools/{name}.toml: chat_render must be \"receiver\" (or absent), got {chat_render!r}")
     sel = dict(d["selection"])  # type: ignore[call-overload]
     if set(sel) != {"dataset_name", "split"}:
         raise ValueError(f"pools/{name}.toml: selection must be {{dataset_name, split}}")
@@ -118,7 +156,7 @@ def load_rule(name: str = "generic-mix-v1", *, root: Path | None = None) -> Pool
     if mode not in MODES:
         raise ValueError(f"pools/{name}.toml: mode must be one of {MODES}, got {mode!r}")
     if mode == "natural":
-        bad = sorted({"joiner", "max_chars", "retrieval"} & set(d))
+        bad = sorted({"joiner", "max_chars", "retrieval", "chat_render"} & set(d))
         if bad:
             raise ValueError(f"pools/{name}.toml: a natural-mode pool has no {bad} (one unit = one doc, never packed "
                              "or char-capped)")
@@ -129,14 +167,15 @@ def load_rule(name: str = "generic-mix-v1", *, root: Path | None = None) -> Pool
         return PoolRule(units=str(d["units"]), families=fams, sources=srcs, docs_per_family=int(d["docs_per_family"]),
                         doc_tokens=dt if isinstance(dt, int) else 0, joiner="", max_chars=0,
                         selection={"namespace": load_globals(root=root).docs.namespace, **sel},
-                        builds=dict(d["builds"]),  # type: ignore[arg-type]
+                        builds=builds, build_units=build_units,
                         mode=mode, sides=None if sides is None else tuple(str(s) for s in sides),  # type: ignore
                         doc_tokens_rule=dt if isinstance(dt, str) else None)
     return PoolRule(units=str(d["units"]), families=fams, sources=srcs, docs_per_family=int(d["docs_per_family"]),
                     doc_tokens=int(d["doc_tokens"]), joiner=str(d["joiner"]), max_chars=int(d["max_chars"]),
                     selection={"namespace": load_globals(root=root).docs.namespace, **sel},
-                    builds=dict(d["builds"]),  # type: ignore[arg-type]
-                    retrieval=dict(d["retrieval"]) if "retrieval" in d else None)  # type: ignore[call-overload]
+                    builds=builds, build_units=build_units,
+                    retrieval=dict(d["retrieval"]) if "retrieval" in d else None,  # type: ignore[call-overload]
+                    chat_render=None if chat_render is None else str(chat_render))
 
 
 def load_rules(*, root: Path | None = None) -> dict[str, PoolRule]:
@@ -551,17 +590,45 @@ def pin_units(export_dir: Path, rule: PoolRule) -> Path:
                       "scratchpads/cleanup/pool/old_units_export.py")
 
 
-def build(pin: str, tok: Any, tokenizer: Mapping[str, str], rule: PoolRule, *, cut: Cut | None = None
-          ) -> dict[str, Any]:
+def render_chat_units(units: dict[str, list[Unit]], rule: PoolRule, fmt: ChatFormat, tok: Any
+                      ) -> dict[str, Any]:
+    """``chat_render = "receiver"``: every unit of the chat family's sources re-rendered in ``fmt`` (in place; module
+    doc of :mod:`kvt.data.chatunits`); a unit whose message text holds special tokens of ``tok`` is dropped. Returns the
+    provenance record."""
+    from kvt.data.chatunits import parse_qwen_unit
+    from kvt.models.chat import message_texts, plain_problems, unit_text
+
+    n, dropped = 0, []
+    for key in rule.sources.get("chat", ()):
+        kept = []
+        for u in units.get(key, []):
+            msgs = parse_qwen_unit(u.text)
+            if plain_problems(tok, message_texts(msgs)):
+                dropped.append(u.uid)
+                continue
+            kept.append(replace(u, text=unit_text(fmt, msgs)))
+            n += 1
+        units[key] = kept
+    return {"format": fmt.name, "options": dict(fmt.chosen), "units": n, "dropped_special": dropped}
+
+
+def build(pin: str, tok: Any, tokenizer: Mapping[str, str], rule: PoolRule, *, cut: Cut | None = None,
+          fmt: ChatFormat | None = None) -> dict[str, Any]:
     """Build pool ``pin`` with ``tok`` from the units pin and write ``data/<pin>/`` on hot disk; returns its stats.
     ``tokenizer`` = ``{"model", "id", "fingerprint"}`` (recorded). A natural-mode rule (module doc) cuts each doc
     with ``cut`` (default: :func:`head_cut` on ``tok``'s counts and token offsets); its missing units pin is refused
-    first, naming it."""
+    first, naming it. ``fmt`` = the build model's chat format (required by a ``chat_render = "receiver"`` rule)."""
     from kvt.models.chat import encode
 
     if rule.natural:
         return _build_natural(pin, tok, tokenizer, rule, cut)
-    units_sha, units = read_units(rule.units)
+    units_pin = rule.units_for(pin)
+    units_sha, units = read_units(units_pin)
+    render: dict[str, Any] = {}
+    if rule.chat_render is not None:
+        if fmt is None:
+            raise ValueError(f"pool build {pin!r}: the rule renders chat units in the receiver's format; pass fmt")
+        render = render_chat_units(units, rule, fmt, tok)
     retr_prov: dict[str, Any] = {}
     if rule.retrieval is not None:
         units[RETR_FAMILY], retr_prov = haystack_units(rule)
@@ -579,8 +646,8 @@ def build(pin: str, tok: Any, tokenizer: Mapping[str, str], rule: PoolRule, *, c
     if rule.retrieval is not None:   # (generic-mix-v1's manifest stays as it was built)
         for f in rule.families:
             stats[f]["tokens_total"] = sum(r["n_tokens"] for r in of(f))
-    prov = {**rule.provenance(), "units": {"pin": rule.units, "sha256": units_sha},
-            "count_tokenizer": dict(tokenizer), "strata": stats,
+    prov = {**rule.provenance(), "units": {"pin": units_pin, "sha256": units_sha},
+            "count_tokenizer": dict(tokenizer), "strata": stats, **({"chat_render_build": render} if render else {}),
             "licenses": dict(Counter(lic[p] for r in rows for p in r["parts"] if lic.get(p) is not None))}
     extra = None
     if rule.retrieval is not None:
@@ -721,12 +788,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     if why is not None:
         ap.error(f"pool build {a.pin!r} (rule {a.rule}): {why}")
     from kvt.config.load import load_model
+    from kvt.models.chat import for_spec
     from kvt.models.registry import load_tokenizer, tokenizer_fingerprint
 
     spec = load_model(rule.builds[a.pin])
     tok = load_tokenizer(spec, cache_dir=a.cache_dir)
     out = build(a.pin, tok, {"model": spec.name, "id": f"{spec.tokenizer_id}@{spec.tokenizer_revision}",
-                             "fingerprint": tokenizer_fingerprint(tok)}, rule)
+                             "fingerprint": tokenizer_fingerprint(tok)}, rule, fmt=for_spec(spec))
     print(json.dumps(out, indent=1))
     for f, s in out.get("shortfalls", {}).items():
         print(f"SHORTFALL {a.pin} {f}: {s['found']} of {s['wanted']} docs reach {out['doc_tokens']} tokens",
