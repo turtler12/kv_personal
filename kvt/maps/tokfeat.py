@@ -1,0 +1,159 @@
+"""Token-identity features: the stage-1 knob ``ReldepthRidgeConfig.token_features`` (2026-10-23).
+
+The relative-depth map reads only the band's KV features, which carry a token's identity only through the source's
+own (lossy) KV projection; a mapped cache then loses the exact identity of high-entropy tokens (RULER UUID keys and
+values). This knob gives the linear map that identity directly:
+
+``embed_t_tm1``: for source token column t, ``x_tok(t) = [E_src[id_t], E_src[id_{t-1}]]`` with ``E_src`` the SOURCE
+model's input embedding table (``get_input_embeddings().weight``, in the model dtype; Qwen3-1.7B: 2 x 2048 = 4096
+features), the previous-token half zero at a sequence start: token position 0, i.e. the first token of a sequence, of
+each sequence of a packed feed and of a left-padded row (its pads too). Position-free, so it joins the RoPE-free design
+(keys are mapped RoPE-free and the receiver's RoPE re-applied, as always).
+
+**In the fit.** The feature groups of the pair gain ONE shared block named :data:`TOK` (``FeatureGroup.shared``): every
+target (slot, layer) design is ``[band KV features | x_tok]`` and its map's inputs end with ``(SHARED_LAYER, "tok")``
+(``kvt.methods.ridge.fit_layers``). The moments accumulate it like any slot (bf16 values, fp64 sums); the stats key
+changes through the groups (new moments), every key without the knob is unchanged.
+
+**Wherever a map runs.** The features are table lookups of the token ids the SOURCE prefills: no receiver layer runs
+on the context (the speedup is kept). A source adapter switched on with :func:`enable` gets ``"tok"`` attached
+(:func:`attach`, on its input device) by every producer of source slots from ids:
+
+* ``kvt.maps.bridge.source_slots`` / ``packed_source_slots``: stage 2 (training, held-out KL, tensor-parallel
+  broadcast of the replicated source's slots), eval prefixes built whole (``mapped_prefix``), ``kvt smoke``;
+* ``kvt.evals.arms.MappedPrefix.pieces``: eval prefixes built piecewise (paged decode);
+* ``kvt.stats.capture.Lookup``: stage-1 moments and the held-out pass (attached after the slot cache, which never
+  stores it).
+
+The switch: ``kvt.fit.Models`` (the fit's source, from the method config) and ``kvt.evals.run`` / ``kvt.smoke`` (from
+the loaded map, :func:`map_kind`). A map that reads ``tok`` from slots that lack it raises KeyError
+(``SlotMap.apply`` / ``TrainableMap``), never maps silently without it.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from typing import TYPE_CHECKING
+
+import torch
+from torch import Tensor
+
+from kvt.stats.base import SHARED_LAYER, FeatureGroup
+
+if TYPE_CHECKING:
+    from transformers import PretrainedConfig
+
+    from kvt.maps.artifact import SlotMap
+    from kvt.models.base import ModelAdapter, Slots
+
+TOK = "tok"
+"""The source feature slot of the token features (a shared block on :data:`SHARED_LAYER`)."""
+KINDS: dict[str, str] = {"embed_t_tm1": TOK}
+"""``token_features`` kind -> the source slot that carries it."""
+ATTR = "_kvt_token_features"
+"""Adapter attribute holding the switched-on kind (:func:`enable`)."""
+
+
+def _check_kind(kind: str) -> str:
+    if kind not in KINDS:
+        raise ValueError(f"unknown token_features {kind!r} (known: none, {', '.join(KINDS)})")
+    return kind
+
+
+def hidden_size(hf_config: PretrainedConfig) -> int:
+    """The input embedding width of a (text) HF config."""
+    get = getattr(hf_config, "get_text_config", None)
+    text = get(decoder=True) if get is not None else hf_config
+    return int(text.hidden_size)
+
+
+def width(kind: str, hidden: int) -> int:
+    """Features per token of ``kind`` on a source with embedding width ``hidden``."""
+    _check_kind(kind)
+    return 2 * int(hidden)
+
+
+def with_tokens(groups: Sequence[FeatureGroup], kind: str, hidden: int) -> tuple[FeatureGroup, ...]:
+    """``groups`` (``kvt.models.base.feature_groups``) each with the shared block of ``kind`` appended (module doc)."""
+    slot, w = KINDS[_check_kind(kind)], width(kind, hidden)
+    return tuple(FeatureGroup(name=f"{g.name}+{slot}", slots=g.slots, layers=g.layers, widths=g.widths,
+                              shared=(*g.shared, slot), shared_widths=(*g.shared_widths, w)) for g in groups)
+
+
+def enable(adapter: ModelAdapter, kind: str | None) -> None:
+    """Switch the source ``adapter``'s token features on (``kind`` None or ``"none"``: nothing). Refuses an adapter
+    whose model has no input embedding table and a second, different kind."""
+    if kind is None or kind == "none":
+        return
+    _check_kind(kind)
+    have = getattr(adapter, ATTR, None)
+    if have is not None and have != kind:
+        raise ValueError(f"source adapter already has token features {have!r}, not {kind!r}")
+    table(adapter)
+    setattr(adapter, ATTR, kind)
+
+
+def kind_of(adapter: ModelAdapter) -> str | None:
+    """The token-feature kind switched on for ``adapter`` (None: off)."""
+    return getattr(adapter, ATTR, None)
+
+
+def token_bytes(adapter: ModelAdapter) -> int:
+    """Bytes per token of the source's token features (0 when off): memory sizing only."""
+    kind = kind_of(adapter)
+    if kind is None:
+        return 0
+    emb = table(adapter)
+    return width(kind, int(emb.shape[1])) * emb.element_size()
+
+
+def map_kind(m: SlotMap) -> str | None:
+    """The token-feature kind a map reads (None: it reads none)."""
+    reads = {slot for lm in m.layers for _layer, slot in lm.inputs}
+    got = [k for k, s in KINDS.items() if s in reads]
+    if len(got) > 1:
+        raise ValueError(f"map reads several token-feature slots {got}")
+    return got[0] if got else None
+
+
+def table(adapter: ModelAdapter) -> Tensor:
+    """The source's input embedding table [V, d] (the model's own weight, its dtype and device)."""
+    get = getattr(adapter.model, "get_input_embeddings", None)
+    emb = get() if callable(get) else None
+    if emb is None or getattr(emb, "weight", None) is None:
+        raise ValueError(f"{type(adapter).__name__}: no input embedding table for token features")
+    return emb.weight
+
+
+def features(emb: Tensor, ids: Tensor, cols: Tensor, positions: Tensor | None = None) -> Tensor:
+    """``embed_t_tm1`` features [B, len(cols), 2d] in ``emb``'s dtype, on its device, of token columns ``cols`` of
+    ``ids`` [B, T]: ``[E[id_c], E[id_{c-1}]]``, the second half zero where the column's token position is 0
+    (``positions`` [B or 1, T]; None = column c holds position c)."""
+    dev = emb.device
+    ids = ids.to(dev)
+    cols = cols.to(dev)
+    prev = (cols - 1).clamp(min=0)
+    pos = cols[None] if positions is None else positions.to(dev)[:, cols]
+    cur_e = torch.nn.functional.embedding(ids[:, cols], emb)
+    prev_e = torch.nn.functional.embedding(ids[:, prev], emb)
+    prev_e = torch.where((pos > 0)[..., None], prev_e, torch.zeros((), dtype=prev_e.dtype, device=dev))
+    return torch.cat([cur_e, prev_e], dim=-1)
+
+
+def attach(slots: Slots, adapter: ModelAdapter, ids: Tensor, *, start: int = 0, stride: int = 1,
+           rows: int | None = None, positions: Tensor | None = None) -> Slots:
+    """``slots`` (the source's, columns ``start, start + stride, ...``: ``rows`` of them, default every one of the
+    first slot) with the token features of those columns of ``ids`` [B, T] added as :data:`TOK` (layer
+    :data:`SHARED_LAYER`; a new dict) when ``adapter`` has them switched on (:func:`enable`), else ``slots`` itself."""
+    kind = kind_of(adapter)
+    if kind is None:
+        return slots
+    if rows is None:
+        rows = next(int(t.shape[1]) for per in slots.values() for t in per if t is not None)
+    cols = torch.arange(start, start + rows * stride, stride, dtype=torch.long)
+    if rows and int(cols[-1]) >= int(ids.shape[-1]):
+        raise ValueError(f"token features: column {int(cols[-1])} outside the {int(ids.shape[-1])} ids")
+    n = len(next(iter(slots.values())))
+    per: list[Tensor | None] = [None] * max(n, SHARED_LAYER + 1)
+    per[SHARED_LAYER] = features(table(adapter), ids if ids.ndim == 2 else ids[None], cols, positions)
+    return {**slots, KINDS[kind]: per}

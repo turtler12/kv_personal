@@ -117,6 +117,10 @@ class Perf:
         t0 = time.perf_counter()
         self.src = registry.load(self.src_spec, lay.placement("source"), speed=self.speed)
         self.tgt = registry.load(self.tgt_spec, lay.placement("receiver"), train=True, speed=self.speed)
+        from kvt.fit import token_features
+        from kvt.maps import tokfeat
+
+        tokfeat.enable(self.src, token_features(self.method))   # as kvt.fit.Models
         self.load_s = round(time.perf_counter() - t0, 2)
         self.tok = self.tgt.tok
         self.gen = torch.Generator().manual_seed(0)
@@ -182,6 +186,11 @@ class Perf:
         src_cache, tgt_cache = full_cache(self.src), full_cache(self.tgt)   # whole models' (as kvt fit), not a rank's
         route = routing(type(self.src), type(self.tgt), src_cache, tgt_cache)
         groups = feature_groups(route, src_cache)
+        from kvt.fit import token_features
+        from kvt.maps import tokfeat
+
+        if token_features(self.method) != "none":   # as kvt.fit.fit_inputs
+            groups = tokfeat.with_tokens(groups, token_features(self.method), tokfeat.hidden_size(self.src.model.config))
         plugin = stage1_plugin(s1.kind)
         out: dict[str, object] = {"docs": n_docs, "select_docs": n_sel, "context_len": L, "stride": d.stride}
         _peak_reset()

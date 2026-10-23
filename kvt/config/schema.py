@@ -557,7 +557,12 @@ class ReldepthRidgeConfig(_Config):
     ``g = sqrt(Syy / (Syy - SSE))`` from the fit's own moments (``Syy`` = the head's sum of y^2, ``SSE`` its in-sample
     squared error, both summed over the head's columns), clipped to [1, 4]: undoes the regression's shrinkage
     (``sum yhat^2 ~ R^2 sum y^2``) so the mapped keys' second moment matches the receiver's (RoPE-free keys: the gain
-    commutes with the RoPE applied after the map)."""
+    commutes with the RoPE applied after the map).
+    ``token_features`` (2026-10-23; :data:`KEY_NEUTRAL`, so every key without it is unchanged): ``none``, or exact
+    token-identity features appended to every target (slot, layer) design after its band's KV features
+    (``kvt.maps.tokfeat``): ``embed_t_tm1`` = ``[E_src[id_t], E_src[id_{t-1}]]`` from the SOURCE's input embedding
+    table (zeros for the previous token at a sequence start), one block shared by every target layer; position-free,
+    so it joins the RoPE-free design. Every map application supplies it from the token ids (no receiver forward)."""
 
     kind: Literal["reldepth_ridge"] = "reldepth_ridge"
     docs: DocSetConfig
@@ -566,6 +571,7 @@ class ReldepthRidgeConfig(_Config):
     center: bool
     intercept: Mapping[str, Literal["none", "fit", "auto"]]
     k_gain: Literal["none", "variance"] = field(default="none", metadata=KEY_NEUTRAL)
+    token_features: Literal["none", "embed_t_tm1"] = field(default="none", metadata=KEY_NEUTRAL)
 
     def _check(self) -> None:
         self._require(self.nu >= 1 and self.lam > 0, "nu >= 1, lam > 0")

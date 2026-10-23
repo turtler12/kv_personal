@@ -45,6 +45,7 @@ from kvt.config.keys import h16
 from kvt.config.schema import SpeedConfig
 from kvt.data.base import Doc, DocSet
 from kvt.dist import tp
+from kvt.maps import tokfeat
 from kvt.models.base import ModelAdapter, Routing, Slots
 from kvt.models.placement import free_bytes, host_copy, sync_all
 from kvt.stats.base import FeatureGroup, Moments
@@ -235,9 +236,32 @@ class Lookup:
         except OSError:
             return None
 
+    def _tokens(self, slots: Slots, ids: Sequence[int], row0: int) -> Slots:
+        """``slots`` (rows ``row0``.. of a doc at this stride) with the source's token features when switched on
+        (``kvt.maps.tokfeat``; computed from the ids, never stored in the slot cache)."""
+        if tokfeat.kind_of(self.adapter) is None:
+            return slots
+        return tokfeat.attach(slots, self.adapter, torch.tensor([list(ids)], dtype=torch.long),
+                              start=row0 * self.stride, stride=self.stride)
+
     def pieces(self, ids: Sequence[int], chunk: int | None = None) -> Iterator[Slots]:
         """The doc's slots in pieces of ``chunk`` tokens (None = one piece): read from its entry, else captured
-        (``ModelAdapter.capture_chunks``) and written as a new entry once every piece has been produced."""
+        (``ModelAdapter.capture_chunks``) and written as a new entry once every piece has been produced; token
+        features attached to each piece (:meth:`_tokens`)."""
+        got = self._pieces(ids, chunk)       # the hit / miss is decided here, as before (collective when sharded)
+        return got if tokfeat.kind_of(self.adapter) is None else self._token_pieces(got, ids)
+
+    def _token_pieces(self, got: Iterator[Slots], ids: Sequence[int]) -> Iterator[Slots]:
+        row0 = 0
+        for piece in got:
+            rows = n_rows_of(piece)
+            box = [self._tokens(piece, ids, row0)]
+            del piece
+            row0 += rows
+            yield box.pop()
+
+    def _pieces(self, ids: Sequence[int], chunk: int | None = None) -> Iterator[Slots]:
+        """:meth:`pieces` without token features (what the slot cache holds)."""
         path = self.cache.path(ids)
         got = (self._ahead.pop(path, None) or _reader().submit(self._open, path, chunk)).result()
         if self._agreed(got is not None):
@@ -278,7 +302,11 @@ class Lookup:
         self.put(path, kept)
 
     def slots(self, docs: Sequence[Doc]) -> list[Slots]:
-        """Whole-doc slots of ``docs`` (equal lengths); the misses share one prefill (:func:`doc_slots`)."""
+        """Whole-doc slots of ``docs`` (equal lengths); the misses share one prefill (:func:`doc_slots`); token
+        features attached (:meth:`_tokens`)."""
+        return [self._tokens(sl, d.ids, 0) for sl, d in zip(self._slots(docs), docs, strict=True)]
+
+    def _slots(self, docs: Sequence[Doc]) -> list[Slots]:
         got: list[Slots | None] = []
         for d in docs:
             path = self.cache.path(d.ids)
@@ -298,6 +326,10 @@ class Lookup:
         return got  # type: ignore[return-value]
 
     def slots_split(self, docs: Sequence[Doc]) -> list[Slots]:
+        """:meth:`_slots_split` with token features attached (:meth:`_tokens`; from the ids on every rank)."""
+        return [self._tokens(sl, d.ids, 0) for sl, d in zip(self._slots_split(docs), docs, strict=True)]
+
+    def _slots_split(self, docs: Sequence[Doc]) -> list[Slots]:
         """:meth:`slots` of a REPLICATED adapter on every rank of a tensor-parallel group (collective), the misses
         split over the ranks: hits are read on every rank (a hit only when every rank read it); the n-th missed doc is
         prefilled at batch 1 by rank ``n % world`` alone (chunk agreed over the ranks) and its slots broadcast from
@@ -355,6 +387,11 @@ class Lookup:
                               > HOST_SHARE * free_bytes(torch.device("cpu"))):
             _IN_FLIGHT.pop(next(iter(_IN_FLIGHT)))[0].result()
         _IN_FLIGHT[path] = (_slot_writer().submit(_write, self.cache, path, [f for f, _n in host]), nbytes)
+
+
+def n_rows_of(slots: Slots) -> int:
+    """Rows (T') of the first slot tensor of a batch-1 piece."""
+    return next(int(t.shape[1]) for per in slots.values() for t in per if t is not None)
 
 
 def row(slots: Slots, b: int) -> Slots:

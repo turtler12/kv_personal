@@ -11,6 +11,7 @@
 # Job 2 also (round 3): copy-weighted KL (8-gram copy rows x11) on sup1k / sup1k_qnative / sup1k_retr_qnative.
 # Job 2 also (round 3b): copy-dense stage-2 set generic-selfstudy-copy-qwen3-v1: sup1k_copy_mapq vs sup1k, sup1k_copy vs
 # sup1k_qnative (the prompt set is the one knob).
+# Round 4: token-identity map inputs (stage1.token_features = embed_t_tm1): s1_tok vs s1_nu8 (job 1), sup1k_tok vs sup1k.
 # Job 3: the existing sup1k map applied in fp32 (ruler_fp32; the natives do not depend on the map dtype).
 gpus = "auto"
 retries = 3
@@ -23,13 +24,13 @@ pass = "full"
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-8b"
-maps = ["sup1k", "s1_nu8", "s1_nu16", "s1_nu28", "s1_retr"]
+maps = ["sup1k", "s1_nu8", "s1_nu16", "s1_nu28", "s1_retr", "s1_tok"]
 controls = []
 arms = ["native:source", "map:*", "native:receiver"]
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-8b"
-maps = ["sup1k_s1retr", "sup1k_retr_both", "sup1k_nu16", "sup1k_nu28", "sup1k_qnative", "sup1k_retr", "sup1k_retr_qnative", "sup1k_copykl", "sup1k_qnative_copykl", "sup1k_retr_qnative_copykl", "sup1k_copy_mapq", "sup1k_copy"]
+maps = ["sup1k_s1retr", "sup1k_retr_both", "sup1k_nu16", "sup1k_nu28", "sup1k_qnative", "sup1k_retr", "sup1k_retr_qnative", "sup1k_copykl", "sup1k_qnative_copykl", "sup1k_retr_qnative_copykl", "sup1k_copy_mapq", "sup1k_copy", "sup1k_tok"]
 controls = []
 evals = ["ruler", "mrcr"]
 arms = ["map:*"]

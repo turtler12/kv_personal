@@ -321,6 +321,9 @@ def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Map
         slot_map = SlotMap.load(paths.hot(rel))
         if slot_map.digest() != arm.map_digest:
             raise ValueError(f"{arm.label}: map digest {slot_map.digest()} != arm digest {arm.map_digest}")
+        from kvt.maps import tokfeat
+
+        tokfeat.enable(source, tokfeat.map_kind(slot_map))   # a map reading token features: lookups of the ids
         assert arm.map_dtype is not None
         slot_map = slot_map.shard(getattr(decoder, "tp", None))   # tensor parallel: the receiver rank's heads only
         src = source   # each layer map on the device of its first source layer, cast once to the eval's map dtype

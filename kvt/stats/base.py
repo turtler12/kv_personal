@@ -6,12 +6,18 @@ inside a slot: ``[slot_0 @ layer_0 | slot_0 @ layer_1 | ... | slot_1 @ layer_0 |
 ``width`` features of that source layer (GQA: head-major, ``h * head_dim + d``). So the inputs of a map that reads a
 band in slot-major order (``kvt.models.base.input_order``) are a gather of whole blocks. Features are rounded to bf16
 before the fp64 accumulation (as the GLM moments were, critic #18), so migrated moments can be extended.
+
+**Shared blocks** (``FeatureGroup.shared``; empty for every group before 2026-10-23, and then left out of the keys):
+source features that are not per source layer but read ONCE by every target layer the group feeds, appended after the
+per-layer blocks: ``[... per-layer blocks ... | shared_0 | shared_1 | ...]``. A map reads one as the input block
+``(SHARED_LAYER, name)``; the source slots carry it on that layer only. Today: the token-identity features of
+``kvt.maps.tokfeat`` (``ReldepthRidgeConfig.token_features``).
 """
 
 from __future__ import annotations
 
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Protocol
 
 import torch
@@ -20,30 +26,53 @@ if TYPE_CHECKING:
     from kvt.models.base import Slots
 
 MOMENTS_SCHEME = "stream-bf16round-fp64-v1"   # capture + accumulation scheme recorded in stats files and stats_key
+SHARED_LAYER = 0
+"""The source layer a shared block lives on in slots and map inputs (module doc)."""
+_NEUTRAL = {"key_neutral": True}   # ``kvt.config.schema.KEY_NEUTRAL`` (not imported: stats types stay config-free)
 
 
 @dataclass(frozen=True)
 class FeatureGroup:
     """Source slots that some target slot co-reads (union-find over routing): GQA ``k``, ``v``; MLA
     ``rope_k+latent``. ``layers`` = the source layers holding every slot of the group (equal for all its slots);
-    ``widths`` = per-slot width, in ``slots`` order."""
+    ``widths`` = per-slot width, in ``slots`` order. ``shared`` / ``shared_widths`` = the shared blocks (module doc;
+    key-neutral while empty)."""
 
     name: str
     slots: tuple[str, ...]
     layers: tuple[int, ...]
     widths: tuple[int, ...]
+    shared: tuple[str, ...] = field(default=(), metadata=_NEUTRAL)
+    shared_widths: tuple[int, ...] = field(default=(), metadata=_NEUTRAL)
+
+    def __post_init__(self) -> None:
+        if len(self.shared) != len(self.shared_widths) or set(self.shared) & set(self.slots):
+            raise ValueError(f"group {self.name}: shared {self.shared} / widths {self.shared_widths} malformed")
 
     @property
     def width(self) -> int:
-        """Features per source layer (all slots)."""
+        """Features per source layer (all per-layer slots)."""
         return sum(self.widths)
 
     @property
     def n_features(self) -> int:
-        return self.width * len(self.layers)
+        return self.width * len(self.layers) + sum(self.shared_widths)
+
+    def slot_width(self, slot: str) -> int:
+        if slot in self.shared:
+            return self.shared_widths[self.shared.index(slot)]
+        return self.widths[self.slots.index(slot)]
+
+    def blocks(self) -> list[tuple[str, int]]:
+        """(slot, source layer) of every block in feature order: slot-major per-layer blocks, then the shared ones."""
+        return [(s, layer) for s in self.slots for layer in self.layers] + [(s, SHARED_LAYER) for s in self.shared]
 
     def offset(self, slot: str, layer: int) -> int:
-        """Start of (slot, layer)'s block in the group feature vector (slot-major, then layer)."""
+        """Start of (slot, layer)'s block in the group feature vector (slot-major, then layer; shared blocks last)."""
+        if slot in self.shared:
+            if layer != SHARED_LAYER:
+                raise ValueError(f"shared block {slot!r} lives on layer {SHARED_LAYER}, not {layer}")
+            return self.width * len(self.layers) + sum(self.shared_widths[:self.shared.index(slot)])
         si = self.slots.index(slot)
         li = self.layers.index(layer)
         return sum(self.widths[:si]) * len(self.layers) + li * self.widths[si]
@@ -53,7 +82,7 @@ class FeatureGroup:
         parts = []
         for layer, slot in inputs:
             start = self.offset(slot, layer)
-            parts.append(torch.arange(start, start + self.widths[self.slots.index(slot)], dtype=torch.int64))
+            parts.append(torch.arange(start, start + self.slot_width(slot), dtype=torch.int64))
         return torch.cat(parts) if parts else torch.empty(0, dtype=torch.int64)
 
 

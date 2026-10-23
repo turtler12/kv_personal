@@ -579,9 +579,13 @@ class Footprint:
 def stage2_token_bytes(a: ModelAdapter, role: str) -> int:
     """Bytes stage 2 holds per prefix token in ``a``'s slots as ``role`` (``"source"`` / ``"receiver"``): the adapter's
     ``stage2_token_bytes(role)`` when it defines one (a hybrid whose capture slots are not what stage 2 holds,
-    ``kvt.models.qwen3_5``), else every cache slot in the model dtype."""
+    ``kvt.models.qwen3_5``), else every cache slot in the model dtype; a source's token features on top
+    (``kvt.maps.tokfeat``)."""
+    from kvt.maps import tokfeat
+
     f = getattr(a, "stage2_token_bytes", None)
-    return int(f(role)) if callable(f) else a.cache.bytes_per_token(a.dtype.itemsize)
+    own = int(f(role)) if callable(f) else a.cache.bytes_per_token(a.dtype.itemsize)
+    return own + (tokfeat.token_bytes(a) if role == "source" else 0)
 
 
 def footprint(src: ModelAdapter, tgt: ModelAdapter, *, probe: bool) -> Footprint:

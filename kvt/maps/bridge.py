@@ -10,6 +10,9 @@ Tensor parallelism (``docs/TP.md``): the source is replicated (whole slots on ev
 (``receiver.tp``) gets the map's OUTPUT columns of its local heads only (:meth:`SlotMap.shard`, a no-op on a map
 already sharded, e.g. once at eval load), and ``from_slots`` builds the rank's local-head cache. A callable mapper must
 already output local heads (``TrainableMap(..., tp=plan)``).
+
+Token features (``kvt.maps.tokfeat``): a source switched on gets its ``tok`` slot from the ids here (embedding
+lookups; the receiver never runs on the context).
 """
 
 from __future__ import annotations
@@ -20,6 +23,7 @@ from typing import TYPE_CHECKING, TypeAlias
 import torch
 from torch import Tensor
 
+from kvt.maps import tokfeat
 from kvt.maps.artifact import SlotMap
 
 if TYPE_CHECKING:
@@ -33,19 +37,21 @@ __all__ = ["Mapper", "map_chunked", "map_slots", "mapped_cache", "mapped_prefix"
 
 def source_slots(source: ModelAdapter, ids: Tensor, *, stride: int = 1) -> Slots:
     """The source's RoPE-free slots of unpadded ``ids`` [B, T] (positions 0..T-1): its prefill, then ``to_slots``,
-    each slot's layers as views of one buffer (:func:`stacked`). The native cache is dropped before returning."""
+    each slot's layers as views of one buffer (:func:`stacked`), plus its token features when switched on
+    (:func:`kvt.maps.tokfeat.attach`). The native cache is dropped before returning."""
     if ids.ndim != 2:
         raise ValueError(f"source_slots takes ids [B, T], got {tuple(ids.shape)}")
     out = source.prefill(ids.to(source.input_device), logits_to_keep=1)
     slots = source.to_slots(out.cache, stride=stride)
     del out
-    return stacked(slots)
+    return tokfeat.attach(stacked(slots), source, ids, stride=stride)
 
 
 def packed_source_slots(source: ModelAdapter, ids: Sequence[Sequence[int]]) -> Slots:
     """The RoPE-free slots ``[1, sum T, w]`` of several unpadded sequences ``ids`` one after another, from ONE packed
     prefill (``source.pack``: each sequence at positions 0..T_i-1, attending to itself only), each slot's layers
-    stacked (:func:`stacked`). Equal to :func:`source_slots` of each sequence, concatenated."""
+    stacked (:func:`stacked`), plus token features (:func:`source_slots`). Equal to :func:`source_slots` of each
+    sequence, concatenated."""
     lens = [len(i) for i in ids]
     dev = source.input_device
     flat = torch.tensor([[t for seq in ids for t in seq]], dtype=torch.long).to(dev, non_blocking=True)
@@ -54,7 +60,7 @@ def packed_source_slots(source: ModelAdapter, ids: Sequence[Sequence[int]]) -> S
         out = source.forward(flat, source.new_cache(1), position_ids=pos, logits_to_keep=1)
     slots = source.to_slots(out.cache, positions=pos)
     del out
-    return stacked(slots)
+    return tokfeat.attach(stacked(slots), source, flat, positions=pos)   # previous token zero at each sequence start
 
 
 def stacked(slots: Slots) -> Slots:

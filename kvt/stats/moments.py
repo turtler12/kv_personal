@@ -536,7 +536,7 @@ class MomentAccumulator:
             xg: dict[str, Tensor] = {}
             yd: dict[str, Tensor] = {}
             for g in self.groups:
-                x = xg[g.name] = features(src, [(s, layer) for s in g.slots for layer in g.layers], sel, work)
+                x = xg[g.name] = features(src, g.blocks(), sel, work)
                 self.xs[g.name] += x.sum(0, dtype=f64).to(acc)
                 for s in self.fed[g.name]:
                     sl = self.tgt.slot(s)
@@ -942,7 +942,9 @@ def save_moments(path: Path, m: Moments, *, source: ModelSpec, receiver: ModelSp
     meta = {"format": STATS_FORMAT, "stats_key": key, "scheme": m.scheme, "docs_sha": m.docs_sha, "stride": m.stride,
             "context_len": context_len, "n_docs": m.n_docs, "target_cov": m.target_cov,
             "groups": [{"name": gm.group.name, "slots": list(gm.group.slots), "layers": list(gm.group.layers),
-                        "widths": list(gm.group.widths), "n": gm.n} for gm in m.groups.values()],
+                        "widths": list(gm.group.widths), "n": gm.n,
+                        **({"shared": list(gm.group.shared), "shared_widths": list(gm.group.shared_widths)}
+                           if gm.group.shared else {})} for gm in m.groups.values()],
             "targets": targets, "source": plain(source.identity()), "receiver": plain(receiver.identity()),
             "slot_schemes": dict(slot_schemes), "globals": plain(rules.part("docs"))}
     save_safetensors_atomic(Path(path), moment_tensors(m.groups), {"kvt": canonical_json(meta)})
@@ -968,7 +970,8 @@ def load_moments(path: Path, device: str | torch.device = "cpu", *, data: bytear
     groups = {}
     for gd in meta["groups"]:
         g = FeatureGroup(name=gd["name"], slots=tuple(gd["slots"]), layers=tuple(gd["layers"]),
-                         widths=tuple(gd["widths"]))
+                         widths=tuple(gd["widths"]), shared=tuple(gd.get("shared", ())),
+                         shared_widths=tuple(gd.get("shared_widths", ())))
         slots = sorted({k.split(".", 2)[2] for k in tensors if k.startswith(f"{g.name}.C.")})
         cov = bool(meta["target_cov"])
         groups[g.name] = GroupMoments(
