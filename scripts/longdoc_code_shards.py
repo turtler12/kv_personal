@@ -67,7 +67,7 @@ def shard(i: int) -> dict:
     c = {"python_files": 0, "non_permissive": 0, "deveval_repo": 0, "empty": 0, "kept": 0}
     rows: dict[str, list] = {"repo_name": [], "path": [], "license": [], "shard": [], "text": []}
     for repo, path, lang, lic, code in zip(*(t.column(k).to_pylist() for k in
-                                             ("repo_name", "path", "language", "license", "code"))):
+                                             ("repo_name", "path", "language", "license", "code")), strict=True):
         if lang != "Python":
             continue
         c["python_files"] += 1
