@@ -770,7 +770,7 @@ def render(table: Table, out: Path) -> Path:
                 st = b.stat
                 ax.bar(x, st.mean, width=w, color=b.face, edgecolor=b.edge, hatch=b.hatch, linewidth=0.8, zorder=3)
                 if math.isfinite(st.lo) and math.isfinite(st.hi):
-                    ax.errorbar(x, st.mean, yerr=[[st.mean - st.lo], [st.hi - st.mean]], fmt="none", ecolor="black",
+                    ax.errorbar(x, st.mean, yerr=[[max(0.0, st.mean - st.lo)], [max(0.0, st.hi - st.mean)]], fmt="none", ecolor="black",
                                 elinewidth=1.0, capsize=2.5, zorder=5)
                 legend.setdefault(b.label, b)
             else:

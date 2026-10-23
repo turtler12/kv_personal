@@ -31,7 +31,7 @@ arms = ["native:source", "map:*", "native:receiver"]
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-8b"
-maps = ["sup1k_s1retr", "sup1k_retr_both", "sup1k_nu16", "sup1k_nu28", "sup1k_qnative", "sup1k_retr", "sup1k_retr_qnative", "sup1k_copykl", "sup1k_qnative_copykl", "sup1k_retr_qnative_copykl", "sup1k_copy_mapq", "sup1k_copy", "sup1k_tok", "sup1k_tok_copy"]
+maps = ["sup1k_s1retr", "sup1k_retr_both", "sup1k_nu16", "sup1k_nu28", "sup1k_qnative", "sup1k_retr", "sup1k_retr_qnative", "sup1k_copykl", "sup1k_qnative_copykl", "sup1k_retr_qnative_copykl", "sup1k_copy_mapq", "sup1k_copy", "sup1k_tok", "sup1k_tok_copy", "sup1k_tok_r1"]
 controls = []
 evals = ["ruler", "mrcr"]
 arms = ["map:*"]
@@ -49,10 +49,11 @@ pairs = ["qwen3-1.7b__qwen3-8b"]
 arms = ["natives", "generic"]
 
 # Winner check (round-4 consolidation): the rest of screen8 (screen6 = ARC, QuALITY, LongBench v2, DevEval, MATH-500,
-# ZebraLogic@on) for sup1k_tok_copy vs sup1k, with the natives: does the RULER gain hold / cost anything elsewhere?
+# ZebraLogic@on) for sup1k_tok and sup1k_tok_copy vs sup1k, with the natives: does the RULER gain hold / cost anything
+# elsewhere? (round-4 critic: the candidate is sup1k_tok; sup1k_tok_r1 = its seed replica on RULER + MRCR)
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-8b"
-maps = ["sup1k", "sup1k_tok_copy"]
+maps = ["sup1k", "sup1k_tok", "sup1k_tok_copy"]
 controls = []
 evals = ["screen6"]
 arms = ["native:source", "map:*", "native:receiver"]
