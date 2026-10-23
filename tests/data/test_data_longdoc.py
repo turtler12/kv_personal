@@ -62,6 +62,10 @@ def test_code_docs_filters_and_cap() -> None:
     docs2, _ = LD.code_docs(units, "gcc@rev", max_repo_chars=None, drop_paths={"o/a": {"pkg/b.py"}})
     assert [x.uid for x in docs2] == sorted(["repo:o/a", "repo:o/big"], key=LD.order_key)
     assert "pkg/b.py" not in next(x for x in docs2 if x.uid == "repo:o/a").meta["paths"]
+    # 0 = no cap, like None (the exporter's special-file rebuild once passed the raw --max-repo-chars 0 and every
+    # rebuilt repo was dropped whole: pin longdoc-units-v1 c6795734 lacks those 579 repos)
+    docs0, st0 = LD.code_docs(units, "gcc@rev", max_repo_chars=0, drop_paths={"o/a": {"pkg/b.py"}})
+    assert [x.uid for x in docs0] == [x.uid for x in docs2] and st0["repos_over_cap"] == {}
 
 
 def _speech(date: str, col: int, n: int, text: str, name: str = "Mr. A", major: str = "BUDGET") -> dict:

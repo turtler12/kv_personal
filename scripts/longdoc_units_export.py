@@ -310,7 +310,7 @@ def main() -> int:
     special_code_files = {k: sorted(v) for k, v in drop_paths.items()}
     if drop_paths:
         redo, _ = LD.code_docs([u for u in code_units if u["group"] in drop_paths], code_ds,
-                               max_repo_chars=a.max_repo_chars, drop_paths=drop_paths)
+                               max_repo_chars=cap, drop_paths=drop_paths)   # cap, not the raw 0 (pin c6795734 bug)
         by = {d.uid: d for d in redo if len(_PREFIX) + len(d.text.encode()) >= l1}
         for g in drop_paths:
             spec.pop(f"repo:{g}", None)

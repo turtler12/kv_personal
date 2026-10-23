@@ -8,7 +8,13 @@ One unit = ONE whole natural document (never packed, never cut here), of one of 
                order (the ``# file: <repo>/<path>`` header of each file kept, as v1). Dropped before joining
                (:func:`code_file_drop`): files under a vendored / virtual-env / site-packages / migrations /
                generated directory, protobuf modules, and files whose first lines declare them machine-generated.
-               A repository whose kept text exceeds ``max_repo_chars`` (if set) is dropped whole.
+               A repository whose kept text exceeds ``max_repo_chars`` (if set; 0 / None = no cap) is dropped whole.
+               NOTE: pin ``longdoc-units-v1`` (units sha c6795734...) was built BEFORE the fix of the exporter's
+               special-file rebuild (``scripts/longdoc_units_export.py`` passed the raw ``--max-repo-chars 0``
+               instead of the resolved cap), so the 579 code repos holding a special-token file were dropped WHOLE
+               instead of losing only those files (bias away from NLP / HTML-heavy repos; the gate passes either
+               way). A re-export with the fixed code adds such repos, which interleave by order_key and change the
+               nested stream selection: publish it as a new pin, never rebuild v1 in place.
 * ``books``    one book of PG19 (``emozilla/pg19``, the parquet mirror of ``deepmind/pg19``; train split only).
 * ``dialogue`` one bound volume of the House of Commons Hansard (``biglam/hansard_speech``): column numbers
                (the ``<date><v>.<column>.<n>`` speech ids) run on across the sitting days of a volume and restart at
@@ -179,7 +185,7 @@ def code_docs(units: Iterable[Mapping[str, Any]], dataset: str, *, max_repo_char
             stats["repos_empty"] += 1
             continue
         text = "\n\n".join(str(u["text"]) for u in kept)
-        if max_repo_chars is not None and len(text) > max_repo_chars:
+        if max_repo_chars and len(text) > max_repo_chars:                     # None / 0 = no cap
             over_cap[repo] = len(text)
             continue
         out.append(LongDoc("code", "github-code-clean", dataset, f"repo:{repo}", repo, text,
