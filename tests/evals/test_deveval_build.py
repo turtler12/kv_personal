@@ -49,7 +49,7 @@ def _raw(hot: Path, n_repos: int = 3, per: int = 12, unscorable: tuple[str, ...]
         info.size = len(data)
         tf.addfile(info, io.BytesIO(data))
     files[D.DATA_TAR] = buf.getvalue()
-    files[D.PROMPTS] = "".join(json.dumps(x) + "\n" for x in prompts).encode()
+    files[D.COMPLETION_FILE] = "".join(json.dumps(x) + "\n" for x in prompts).encode()
     files[D.SCORABLE] = json.dumps({"scorable": [i for i in ids if i not in unscorable]}).encode()
     root = hot / "data" / RAW_PIN
     for rel, b in files.items():

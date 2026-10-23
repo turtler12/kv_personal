@@ -277,6 +277,7 @@ def test_keys_hash_only_the_globals_they_read(cfg_root: Path) -> None:
 # so their keys changed by design; every other pinned key is unchanged.
 # re-key: filter_tokenizer removed (lily-merge 2026-10-23, decision 5): GlobalsConfig.items lost its tokenizer field, so
 # every RESULT key (result_globals hashes the items section) changed by design; answers keys are unchanged.
+# re-key: DevEval loader v2 (lily-merge track C, decision 5: eval-deveval-v2, no 28k Qwen3 rule): the deveval keys below.
 PINNED_ANSWERS = {
     "glm4.7-flash": "4e414a17f144126d",
     "glm5.3": "a786368fb2bddd40", "ministral-3b": "06a17b7f3866164e", "mistral-128b": "e928e1d495207c87",
@@ -287,12 +288,12 @@ NEW_QWEN35 = {"qwen3.5-2b", "qwen3.5-9b", "qwen3.5-27b"}   # the 2B ladder (2026
 NEW_QWEN38 = {"qwen3.8-27b"}   # 2026-10-22: its card's thinking profile has presence_penalty 0.0
 PINNED_RESULTS = {   # (model, eval) -> native hf result key on the eval items
     ("qwen3-1.7b", "zebralogic@on"): "8d65e8c96a32a3c4", ("qwen3-1.7b", "math500@on"): "b92bbde64f97aed2",
-    ("qwen3-1.7b", "deveval@on"): "97b031a15bf7ba87", ("qwen3-1.7b", "quality@off"): "51e2ab2ba2e4052d",
+    ("qwen3-1.7b", "deveval@on"): "437e80be68af214d", ("qwen3-1.7b", "quality@off"): "51e2ab2ba2e4052d",
     ("qwen3-4b", "zebralogic@on"): "db8cad1f3f6faf43", ("qwen3-4b", "math500@off"): "7848e05d8850a1bc",
-    ("qwen3-4b", "deveval@off"): "99c446ac79c33f24", ("qwen3-4b", "qmsum@on"): "2004f56238c79080",
+    ("qwen3-4b", "deveval@off"): "9b0d8c268ef07394", ("qwen3-4b", "qmsum@on"): "2004f56238c79080",
     ("qwen3-8b", "zebralogic@off"): "e64a9b8a81460a2a", ("qwen3-8b", "bcb@on"): "f00c1ca426055e70",
     ("qwen3-14b", "math500@on"): "52bc84a26ac706f9", ("qwen3-32b", "zebralogic@on"): "0f238db95ead8ef9",
-    ("qwen3-0.6b", "hellaswag@off"): "904f51022e52bf04", ("glm4.7-flash", "deveval@on"): "17b66a04180ba705",
+    ("qwen3-0.6b", "hellaswag@off"): "904f51022e52bf04", ("glm4.7-flash", "deveval@on"): "aaa61b3225054ae5",
     ("glm5.3", "zebralogic@on"): "a84daafe694ba158", ("ministral-3b", "math500@off"): "ed493e1dbbd8e0c7",
     ("mistral-128b", "zebralogic@off"): "ceeece15e3776a0f"}
 PINNED_ARMS = {   # (source, receiver, eval, items, arm kind) -> result key (mapped: receiver decodes; control: source)

@@ -43,7 +43,7 @@ EVAL_PIN = "eval-deveval-v2"
 EVAL_FILE = "deveval-eval-v2.json"
 GH_DIR = "deveval/gh-c1653455e0a1"
 DATA_TAR = f"{GH_DIR}/data.tar.gz"
-PROMPTS = f"{GH_DIR}/gpt-4-1106_prompt.jsonl"
+COMPLETION_FILE = f"{GH_DIR}/gpt-4-1106_prompt.jsonl"
 SCORABLE = "deveval/deveval_scorable.json"
 SALT = "deveval-v1"
 EVAL_N, PER_REPO = 500, 10
@@ -90,7 +90,7 @@ def all_items() -> list[dict[str, Any]]:
         assert member is not None
         rows = [json.loads(x) for x in member.read().decode().splitlines() if x.strip()]
     prompts = {}
-    for line in _checked(PROMPTS).decode().splitlines():
+    for line in _checked(COMPLETION_FILE).decode().splitlines():
         if line.strip():
             r = json.loads(line)
             prompts[r["namespace"]] = r["prompt"]
@@ -142,7 +142,7 @@ def build(pin: str = EVAL_PIN) -> dict[str, Any]:
                           "eval_repos": rec["eval_repos"], "items": ev}, ensure_ascii=False).encode("utf-8")
     base = paths.hot(paths.data_rel(pin))
     write_bytes_atomic(base / EVAL_FILE, payload)
-    inputs = {rel: sha256_file(raw_file(rel)) for rel in (DATA_TAR, PROMPTS, SCORABLE)}
+    inputs = {rel: sha256_file(raw_file(rel)) for rel in (DATA_TAR, COMPLETION_FILE, SCORABLE)}
     write_json_atomic(base / "MANIFEST.json", {
         "pin": pin, "files": [{"path": EVAL_FILE, "size": len(payload), "sha256": sha256_bytes(payload)}],
         "source": f"python -m kvt.evals.benches.deveval_build --out-pin {pin}",
@@ -150,8 +150,9 @@ def build(pin: str = EVAL_PIN) -> dict[str, Any]:
         "provenance": {"inputs": {f"{RAW_PIN}/{k}": v for k, v in inputs.items()},
                        "rule": "legacy kvt.gen_deveval eval selection (scorable items; repositories in "
                                "sha256('deveval-v1' + project_path) order, each its first <= 10 items in "
-                               "sha256('deveval-v1' + namespace) order, until 500) with NO length rule (v1: prefill "
-                               "span <= 28,000 Qwen3-1.7B tokens; lily-merge 2026-10-23 decision 5)",
+                               "sha256('deveval-v1' + namespace) order, until 500) with NO length rule (v1: a "
+                               "prefill-span cap of 28,000 tokens of one fixed tokenizer; lily-merge 2026-10-23 "
+                               "decision 5)",
                        "n": len(ev), "repos": len(rec["eval_repos"]), "n_scorable": rec["n_scorable"]}})
     return {"pin": pin, "sha256": sha256_bytes(payload), "n": len(ev), "repos": len(rec["eval_repos"])}
 

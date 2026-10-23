@@ -672,8 +672,8 @@ def _exclusion_rules(exclusion: Mapping[str, Any] | None, special: Sequence[str]
             "self-study unit whose uid is a part of a pool row, or whose group (repo / meeting / unit) is the group of "
             f"one ({exclusion['parts']:,} parts, {exclusion['groups']:,} groups; {exclusion['excluded']} self-study "
             "units excluded: the generic-v1 side split already keeps the pool side apart); no re-tokenizing or "
-            "re-counting of stage 1 (lily-merge 2026-10-23, user D19; the old Qwen-counted web_excluded_rows rule is "
-            "not applied by this build)")
+            "re-counting of stage 1 (lily-merge 2026-10-23, user D19; the old web_excluded_rows rule, counted in one "
+            "fixed tokenizer, is not applied by this build)")
     if exclusion is not None or special:
         out["special_tokens"] = ("a row whose context or instruction encodes to special tokens of the receiver's "
                                  "tokenizer (kvt.models.chat.plain_problems: turn markers come from the chat format "
@@ -703,7 +703,7 @@ def v1_provenance(base: PromptSetConfig, *, context_len: int, answers_cap: int, 
                   "+ context + '\\n\\n' + instruction; kvt.models.chat.user_ids) <= "
                   f"{V1_MAX_PROMPT:,} tokens (rows over it are not built), a chat prefix whose user turn exceeds "
                   f"{V1_CONTEXT_CAP:,} tokens skipped whole; the assistant-open tail is not counted (v1: the same "
-                  "rule counted with Qwen3-8B / Qwen3-1.7B and the Qwen3 head)",
+                  "rule counted with the tokenizers and head recorded in generic-selfstudy-v1's provenance)",
         "code": f"whole files of one repo ('# file: repo/path' header) joined by blank lines while the sum of their "
                 f"{model} token counts <= {V1_CONTEXT_CAP:,} (the first file always), then the cut rule; one row per "
                 "repo",
@@ -797,7 +797,7 @@ def config_toml(name: str, prov: Mapping[str, Any], *, model: str, context_len: 
                 f"length >= {mtxt}, widened candidate sources: see [provenance.rules]); puzzle / chat rows are v1's.")
     elif length_rule == "v1":
         what = (f"{name}: generic-selfstudy-v1's build rule with every token count in receiver {model}'s OWN "
-                f"tokenizer and chat head (v1: Qwen3-8B / Qwen3-1.7B counts, the Qwen3 head): contexts <= "
+                f"tokenizer and chat head (v1: the counts recorded in its own provenance): contexts <= "
                 f"{V1_CONTEXT_CAP:,} tokens, user turn <= {V1_MAX_PROMPT:,} tokens; the documents of the pair's "
                 f"stage-1 pool pin {pool_pin} excluded by identity (D19). Same units (pinned sources, side split, "
                 "decontamination, order), templates + assignment, families, 1,380 rows (276 per family, interleaved, "

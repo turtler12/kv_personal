@@ -71,6 +71,13 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/evals/benches/longctx.py::RULER_MAX_NEW": (
         "definition", "RULER's tokens_to_generate per task family, stored as max_new_tokens of a generated pin "
                       "(the simonjegou schema; the eval's budget is its own budget_first)"),
+    "kvt/evals/benches/deveval_build.py::SALT": (
+        "definition", "DevEval eval selection order (the legacy gen_deveval salt), recorded in the eval-deveval-v2 pin; "
+                      "evals read the pin"),
+    "kvt/evals/benches/deveval_build.py::EVAL_N": (
+        "definition", "DevEval eval set size (legacy rule), recorded in the eval-deveval-v2 pin; evals read the pin"),
+    "kvt/evals/benches/deveval_build.py::PER_REPO": (
+        "definition", "DevEval items per repository (legacy rule), recorded in the eval-deveval-v2 pin"),
     "kvt/evals/benches/generation.py::QMSUM_QUERIES_TEST": (
         "check", "row count of the pinned QMSum test split (load refuses a different file)"),
     # ---- data
