@@ -610,7 +610,8 @@ REAL_WINDOW = {"qwen3-0.6b": 32768, "qwen3-1.7b": 32768, "qwen3-4b": 32768, "qwe
                "glm5.3": 1048576, "ernie-0.3b": 131072, "ernie-21b": 131072, "qwen3.5-0.8b": 262144,
                "qwen3.5-2b": 262144, "qwen3.5-4b": 262144, "qwen3.5-9b": 262144, "qwen3.5-27b": 262144,
                "gemma-4-e2b": 131072, "gemma-4-31b": 262144,
-               "gemma-4-e2b-h": 131072, "gemma-4-e2b-kvh": 131072}
+               "gemma-4-e2b-h": 131072, "gemma-4-e2b-kvh": 131072,
+               "gemma-4-e4b": 131072}
 
 
 def test_context_max_is_the_real_window() -> None:

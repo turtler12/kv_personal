@@ -32,7 +32,8 @@ GEMMA4 = {"gemma-4-e2b": ("google/gemma-4-E2B-it", "3e22461f65e89153144f8adb70e3
           "gemma-4-31b": ("google/gemma-4-31B-it", "842da3794eaa0b77d5f08bae87a17459d91ff475", 60, "gemma4"),
           # 2026-10-23 map iteration: the E2B as an h / KV + h feature source (same weights)
           "gemma-4-e2b-h": ("google/gemma-4-E2B-it", "3e22461f65e89153144f8adb70e3b8c2cc9845a7", 35, "gemma4"),
-          "gemma-4-e2b-kvh": ("google/gemma-4-E2B-it", "3e22461f65e89153144f8adb70e3b8c2cc9845a7", 35, "gemma4_kvh")}
+          "gemma-4-e2b-kvh": ("google/gemma-4-E2B-it", "3e22461f65e89153144f8adb70e3b8c2cc9845a7", 35, "gemma4_kvh"),
+          "gemma-4-e4b": ("google/gemma-4-E4B-it", "ee0ef6023621cff504d758262d4e04895a5af4a2", 42, "gemma4_kv")}
 
 
 @pytest.fixture(scope="module")
@@ -101,7 +102,7 @@ def test_family_properties(specs) -> None:
             assert s.rope["rope_k"] == "half"
     assert specs["glm5.3"].chat_options == {"effort": "high"} and specs["glm5.3"].weights == "fp8_native"
     assert specs["glm5.3"].fp8_bwd_dtype == "bf16" and specs["mistral-128b"].weights == "fp8_dequant"
-    assert len({str(s.identity()) for s in specs.values()}) == len(specs) == 21
+    assert len({str(s.identity()) for s in specs.values()}) == len(specs) == 22
 
 
 def test_adapter_table_lazy() -> None:

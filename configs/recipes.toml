@@ -16,7 +16,7 @@ override = { "stage1.nu" = 16 }
 [maps.sup1k_nu15]               # Gemma-4 E2B -> 31B: every E2B own-KV layer (15) per target (its nu sweep's best)
 preset = "kvlingo"
 evals = "selection"
-override = { "stage1.nu" = 15, "stage1.docs.name" = "deveval" }   # the pair forces the generic pool name
+override = { "stage1.nu" = 15 }
 [maps.sup1k_nu15_r64]           # one-knob contrast vs sup1k_nu15: stage2.adapter.rank 16 -> 64 (Gemma map iteration)
 preset = "kvlingo"
 evals = "selection"
@@ -29,6 +29,10 @@ override = { "stage1.nu" = 15, "stage2.optim.lr" = 1e-3 }
 preset = "kvlingo"              # cap; keep the best): Gemma stopped at step 80 = half an epoch (planning panel 10-23)
 evals = "selection"
 override = { "stage1.nu" = 15, "stage2.stop.patience" = 128 }
+[maps.sup1k_nu24_p128]          # Gemma-4-E4B -> 31B: every E4B own-KV layer (24) + patience 128 (the E2B's best settings)
+preset = "kvlingo"
+evals = "selection"
+override = { "stage1.nu" = 24, "stage2.stop.patience" = 128 }
 [maps.sup1k_nu15_p128_frame]    # one-knob contrast vs sup1k_nu15_p128: stage-1 docs framed as the 31B's user turn
 preset = "kvlingo"
 evals = "selection"
