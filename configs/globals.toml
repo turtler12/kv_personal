@@ -96,6 +96,8 @@ split = [8, 2, 10]                  # train / val / test patients
 split_salt = "longhealth-split-v1"
 [benches.ruler]
 per_cell = 10                       # items per (length, task) cell: 13 tasks x 3 lengths x 10 = 390 (stratified sample)
+[benches.ruler_mistral]
+per_cell = 10                       # items per (window, task) cell: 13 tasks x 7 windows (4k ... 256k) x 10 = 910
 [benches.mrcr]
 per_cell = 10                       # items per (needles, length bin) cell: 3 x 8 x 10 = 240 (stratified sample)
 [benches.math500]

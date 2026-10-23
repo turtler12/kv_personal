@@ -18,6 +18,7 @@ deveval, bcb           generation (frozen eval files)               deveval, bcb
 qmsum                  generation.QmsumBench (all 281 queries)      qmsum (train / val meetings)
 math500                reasoning.Math500Bench                       math500
 ruler                  longctx.RulerBench (pin eval-longctx)        -
+ruler_mistral          longctx.RulerBench (pin eval-ruler-mistral)  -
 mrcr                   longctx.MrcrBench (pin eval-longctx)         -
 =====================  ===========================================  ==========================================
 """
@@ -26,7 +27,8 @@ from __future__ import annotations
 
 from kvt.evals.benches.core import BenchBase
 from kvt.evals.benches.generation import BcbBench, DevEvalBench, QmsumBench
-from kvt.evals.benches.longctx import MrcrBench, RulerBench
+from kvt.evals.benches.longctx import (RULER_MISTRAL_DIR, RULER_MISTRAL_LENGTHS, RULER_MISTRAL_PIN, MrcrBench,
+                                       RulerBench)
 from kvt.evals.benches.options import option_benches
 from kvt.evals.benches.reasoning import Math500Bench, ZebraBench
 
@@ -41,6 +43,8 @@ BENCHES: dict[str, BenchBase] = {b.name: b for b in (
     Math500Bench(name="math500", task="math500"),
     BcbBench(name="bcb", task="bcb"),
     RulerBench(name="ruler"),
+    RulerBench(name="ruler_mistral", pin=RULER_MISTRAL_PIN, ruler_dir=RULER_MISTRAL_DIR, lengths=RULER_MISTRAL_LENGTHS,
+               salt="ruler-mistral-v1"),
     MrcrBench(name="mrcr"),
 )}
 
