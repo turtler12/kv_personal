@@ -29,6 +29,10 @@ part of the recipe.
 | per-pair? | yes: one build per tokenizer (same sources, order and split; only cut points differ) | **no: byte-identical text for every pair** |
 
 ## Stage 1 docs: `generic-mix-v1`
+- **v2 rule** (`configs/pools/generic-mix-v2.toml`, lily-merge track B): v1's rule + `chat_render = "receiver"`: the
+  583 chat units (stored in Qwen3 markup) are parsed back into messages and rendered in each build model's OWN chat
+  template (`kvt/data/chatunits.py`, `kvt.models.chat.unit_text`). Its Qwen3 build is byte-identical to
+  `generic-mix-v1`; the non-Qwen pairs get `generic-mix-v2-<tokenizer>` (track C, docs/MIGRATION.md).
 - Each doc concatenates units of one family (code files of a repo, meeting transcripts, web pages, puzzles, chats)
   until it reaches 32,768 tokens in the tokenizer of the pair (rule, 2026-10-21; before that the count was always the
   Qwen3-1.7B tokenizer, so Mistral / GLM had to use 31,500 / 31,488).

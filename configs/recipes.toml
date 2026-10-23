@@ -185,7 +185,8 @@ override = { "stage1.token_features" = "embed_t_tm1", "stage2.data.prompts" = "g
 # reply to my k-th request of a kind, + 40 of copy's table / log rows verbatim. Contexts 1k-8k (prompts <= 8,192
 # Qwen3-8B tokens), thinking off. configs/prompts/generic-selfstudy-tasks-qwen3-v2.toml (kvt/data/tasks_gen.py; v2 =
 # v1 with chat-sourced contexts as PLAIN "User: / Assistant:" transcripts, think blocks dropped: v1 held Qwen3 chat
-# markup as text and the stage-2 loader refused it).
+# markup as text and the stage-2 loader refused it). v2's plain transcripts are WRONG (user, 2026-10-23, decision 7):
+# the builder now stores chat rows as real turns (lily-merge track B); v3 (track C) replaces v2 here.
 # Coupled, as the copy arms: n_train / n_heldout = v1's 1,280 / 100 + 545 / 45 tasks rows = 1,825 / 145, prompt_cap
 # 8,192, context_len 9,216. Held fixed: s1_tok's stage-1 map (embed_t_tm1, nu 8, generic-mix-v1 200 x 32k), answers
 # cap 1,024, supervise both, rank-16 linear adapter, lr / optimizer / constant schedule, early stop, seed 0.

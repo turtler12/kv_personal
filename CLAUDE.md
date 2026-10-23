@@ -24,7 +24,10 @@ Onboarding: `STARTUP.md`. Current state: this file's §0.
   pins exist (docs/MIGRATION.md, `tests/pins_pending.py`).
 * **Chat format rule**: chats are ALWAYS rendered in the model's own chat template (`kvt/models/chat.py`), never as
   plain "User:/Assistant:" text, in training data and eval prompts; past assistant reasoning follows each template's
-  own rule. (Stage-1 chat units / stage-2 chat rows / MRCR as real turns: lily-merge track B.)
+  own rule (`ChatFormat.render`, pinned against every template in `tests/models/test_chat_multiturn.py`). Stage-1
+  chat units are rendered in each pool build's template (`configs/pools/generic-mix-v2.toml chat_render`), stage-2
+  chat rows are real prior turns + the question as a new native user turn (`PromptRow.history`), MRCR is a real
+  multi-turn chat; message text never carries special tokens (`chat.check_plain`).
 * **No ERNIE** (decision 8): removed with its code paths (interleaved RoPE, GQA expert-parallel MoE);
   `tests/guards/test_no_ernie.py`. No synthetic needle evals, no reserved FineWeb rows.
 * Migration notes, re-keys and the pin table: `docs/MIGRATION.md`. Open tokenizer issues: `docs/TOKENIZER_ISSUES.md`.

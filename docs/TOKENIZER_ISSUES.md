@@ -4,7 +4,9 @@ Fix status (user decision 5, 2026-10-23: fix EVERY item; docs/MIGRATION.md track
 
 | item | status |
 |---|---|
-| 1 stage-1 chat units in Qwen3 markup | open: track B renders chat units in each pool build's receiver template (`generic-mix-v2` rule), track C rebuilds the pools |
+| 1 stage-1 chat units in Qwen3 markup | CODE FIXED (track B): `configs/pools/generic-mix-v2.toml` (`chat_render = "receiver"`) parses each unit back into messages (`kvt/data/chatunits.py`, lossless) and renders it in the build model's own template (`chat.unit_text`); a Qwen3 build reproduces `generic-mix-v1` byte for byte, so the Qwen3 pairs keep v1; the non-Qwen pools are built by track C |
+| chat rows of the tasks family as plain "User:/Assistant:" text (`generic-selfstudy-tasks-qwen3-v2`) | CODE FIXED (track B): chat rows store real turns (`messages`), rendered by the receiver's template as prior turns, the question a new native user turn; the v3 pin is built by track C |
+| MRCR flattened into a plain transcript | FIXED (track B): real multi-turn chat in each receiver's format (re-keyed MRCR) |
 | 2 the Qwen-cut pool without an override | FIXED by removal (decision 8, lily-merge track A) |
 | 3 stage-2 prompt set cut with Qwen counts | GUARDED (track A: `[data].prompts` per pair + `check_data_tokenizers` refuses a set counted with another tokenizer; the non-Qwen3 pairs plan with an error until fixed); rebuild per tokenizer = track C (`generic-selfstudy-v2-<tokenizer>`) |
 | 4 web-unit exclusion in Qwen tokens | REPLACED (user, D19): new self-study pins exclude exactly the stage-1 pool pin's documents by identity (no re-counting); old pins untouched; track C |

@@ -9,7 +9,7 @@ then the user decisions of 2026-10-23 (binding; the canonical recipe and its dec
 | track | what | status |
 |---|---|---|
 | A | merge, canonical recipe, token features for `qwen3_5` / `mla_dsa` sources, ERNIE removal, `filter_tokenizer` removal, per-pair `[data]` + data-tokenizer guard, explicit-model builders, docs | done (this branch) |
-| B | chat rendering: multi-turn chat API, stage-1 chat units in the receiver's template, stage-2 chat rows as real prior turns, MRCR as a real multi-turn chat | open |
+| B | chat rendering: multi-turn chat API, stage-1 chat units in the receiver's template, stage-2 chat rows as real prior turns, MRCR as a real multi-turn chat | done (this branch; code + CPU tests, no pins) |
 | C | per-pair pins on the pod (pools, self-study sets, tasks v3, DevEval v2), `[data]` of the non-Qwen3 pairs, removal of the `tests/pins_pending.py` marks | open |
 
 Legacy eval format: the coordinator tags `lily` as `legacy-evals-v1` before pushing the merge; results of the old
@@ -91,10 +91,48 @@ Answer-set keys, stats keys and generic map keys do NOT change. Goldens recomput
 * Builders take an explicit rule and model: `python -m kvt.data.pool build <pin> --rule <rule>` (and `pin-units
   --rule`); `kvt.data.selfstudy_build check-v1` / `LegacyV1Fit` are the legacy v1 reproduction proof only.
 
+### Chat rendering (track B, decision 6)
+
+* **One multi-turn API** (`kvt/models/chat.py`): `Message(role, content, reasoning)`; `ChatFormat.render` lays out a
+  whole conversation exactly as each pinned template does (fields `user_open` / `user_close` / `assistant_end`, the
+  rendered reasoning block `turn_think`, strip rules, `block_when`, `no_think`, `past_reasoning`, `merge_users`);
+  `conversation_ids` = real prior turns (the mapped prefix) + a NEW native final user turn, split asserted to be a token
+  boundary; `unit_text` = a conversation as stage-1 document text; `check_plain` = no special tokens in message text.
+  Past reasoning at each template's default kwargs: Qwen3 / Qwen3.5 / GLM-4.7-Flash DROP it before the last user
+  message; Qwen3.8 (`preserve_thinking` defaults to true), Mistral (`[THINK]` chunks) and GLM-5 (`clear_thinking`
+  defaults to false) KEEP it. Pinned by `tests/models/test_chat_multiturn.py` (text vs the vendored templates in
+  `tests/models/data`, ids vs the pinned tokenizers).
+* **B0 (F10)**: Qwen3.8's `think_system` became Gemma's `head_think` (option-substituted), `head_for(thinking: bool |
+  None)`; one-turn byte goldens unchanged.
+* **Stage-1 pools (6a)**: `configs/pools/generic-mix-v2.toml` = v1's rule + `chat_render = "receiver"` (chat units
+  parsed back losslessly by `kvt/data/chatunits.py` and rendered with the build model's template, thinking-off opener,
+  the final assistant turn's reasoning block as the template shows it, start tokens removed; units with special-token
+  text dropped and counted: 0 of 583 for every current tokenizer). Its Qwen3 build reproduces `generic-mix-v1` byte for
+  byte (pod test on the real pins), so the Qwen3 pairs keep v1. `[builds]` values may be `{model, units}`. Qwen3.5 and
+  Qwen3.8 render a one-exchange unit identically: `generic-mix-v2-qwen3.5` serves the 2B -> Qwen3.8 pair (no
+  `-qwen3.8` pool needed).
+* **Stage-2 chat rows (6b, 6c, F3)**: a contexts row may carry `messages` (empty `context`): `PromptRow.history`; the
+  example's prefix = the opener + the prior turns in the receiver's format, the self-study question = a new native
+  user turn under either `mapped` value; answer sets / OpenRouter requests send the real turns (strict re-encode check
+  through `conversation_ids`). `prompt_sha` adds the history only for such rows: every existing set keeps its sha
+  (verified on the pod for v1, L32k, chain, copy, tasks v1 / v2). v1's chat family is single user prompts (no change).
+* **tasks family (decision 7 code)**: chat rows store the packed conversations as real turns (`messages`: prompt and
+  answer stripped, the answer's reasoning kept for the receiver's template to drop or keep); golds are generated and
+  verified on the plain transcript (sidecar `plain`; quotable chat units no longer include a role label);
+  `BudgetFit.chat_prompt_tokens` counts `conversation_ids` in the receiver tokenizer; MRCR decontamination by the
+  receiver-window rule (F11: whole conversations of the bins that fit the receiver's window, user requests of the rest;
+  Qwen3 = bins 0-2 as before) over message contents + reasoning. Track C builds `generic-selfstudy-tasks-qwen3-v3`.
+  Not yet handled for a KEEP-reasoning receiver (Mistral / GLM-5 / Qwen3.8 tasks families, deferred): the visible
+  reasoning is not checked for look-alikes of the quoted units.
+* **MRCR (6d)**: loader v2 (`Record.history` / `BenchItem.history`; template `context = ""`), the history = real prior
+  turns in each receiver's format (mapped), the ask a new native user turn; `Prompt.messages` replaces `Prompt.user`
+  (what an API backend receives). Re-keys MRCR results only (RULER keys unchanged; goldens in
+  `tests/evals/test_longctx.py`).
+
 ### What re-keys
 
-* Every eval result (filter_tokenizer, this track); MRCR again when it becomes multi-turn (track B); DevEval when its
-  v2 eval file lands (track C).
+* Every eval result (filter_tokenizer, track A); MRCR again (multi-turn, track B: loader v2); DevEval when its v2
+  eval file lands (track C).
 * Every map of the Mistral, GLM, Qwen3.5 / Qwen3.8 and Gemma pairs, through their new pools and prompt sets (track C;
   the user redoes the maps).
 * `sup1k_tok_tasks*` (tasks v3, track C); task maps (their traces' result keys, this track).
@@ -124,6 +162,17 @@ pins untouched). No FineWeb rows are reserved (D26).
   with the commands track C records here, and set each Gemma pair's `[data]` (required: `load_pair` refuses a pair
   without it). The data-tokenizer guard refuses the Gemma pipelines until those pins exist.
 * `gemma4_kv` adapters keep `token_features = False` (the default): a token-feature recipe on a Gemma source is refused.
+* Chat format fields for `gemma4` (track B6, read from the pinned `google/gemma-4-31B-it@842da379` chat_template.jinja;
+  verify `gemma4_e2b` against its own template): `user_open = "<|turn>user\n"`, `user_close = "<turn|>\n"`,
+  `assistant_end = "<turn|>\n"` (assistant head `<|turn>model\n`), `turn_think = ("<|channel>thought\n",
+  "\n<channel|>")` (NOTE the newline before `<channel|>` in a RENDERED history turn, unlike the generation layout of
+  `join_turn`), `think_strip = "none"`, `content_strip = "space"` (`strip_thinking(...) | trim`), `user_strip =
+  "space"` (`| trim`), `after_think_strip = "none"`, `block_when = "reasoning"`, `no_think = ""`, `past_reasoning =
+  "drop"` (thinking gate: only turns after the last user message; `preserve_thinking` applies to tool calls only),
+  `merge_users = None` (consecutive users are separate turns; consecutive assistant messages merge into one model
+  turn, which `render` refuses). Add a `gemma4` case to `tests/models/test_chat_multiturn.py` (vendor the template).
+  Its pool chat units then read `<|turn>user\n{prompt}<turn|>\n<|turn>model\n<|channel>thought\n{think}\n<channel|>
+  {answer}<turn|>` (thinking-off head; the Gemma session notes' render lacked the `\n` before `<channel|>`).
 * Conflicts to expect (from the audit): `kvt/models/chat.py` (add `gemma4` / `gemma4_e2b`; the `ernie4_5` format is
   gone), `kvt/models/placement.py` (take Gemma's `_work` and `_gemma4_dims`, alias `work_bytes`), `kvt/pipeline/dag.py`
   (keep `eval_tokens` / `lay`, add `native_head`; `plan()` now also calls `check_data_tokenizers`), `kvt/evals/run.py`

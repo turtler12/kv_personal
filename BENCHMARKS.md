@@ -12,8 +12,12 @@
 * **No common tokenizer**: no item set depends on a tokenizer; every window and length is counted in each model's
   own tokenizer and chat format (`kvt/evals/lengths.py`); a generated eval set (RULER in the Mistral tokenizer,
   `ruler_mistral`) runs only on pairs with that tokenizer (`configs/data_tokenizers.toml`, plan-time guard).
-* Pending (docs/MIGRATION.md): MRCR as a real multi-turn chat in each receiver's format (track B; re-keys MRCR) and
-  DevEval v2 without the 28k Qwen rule (track C).
+* **MRCR is a real multi-turn chat** (decision 6d, lily-merge track B; loader v2, re-keyed MRCR): every message
+  before the final ask is a real prior turn in the decoding model's own chat template (each template's own rules:
+  Mistral merges the two opening user messages, Qwen3.5 / 3.8 strip contents, ...), the mapped piece = the opener and
+  every prior turn with its markers, the ask = a new native user turn; qonly = the ask alone; an API backend receives
+  the real messages (`kvt.models.chat.conversation_ids`, `kvt.evals.protocol`).
+* Pending (docs/MIGRATION.md): DevEval v2 without the 28k Qwen rule (track C).
 * Dropped: the synthetic FineWeb needle evals (`needle2s` / `needle2c`) and the FineWeb rows reserved as their
   haystacks (user, 2026-10-23); RULER / MRCR are the long-context retrieval measures.
 
