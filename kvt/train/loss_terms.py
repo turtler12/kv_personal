@@ -191,10 +191,28 @@ def _rel_mse(s: Tensor, t: Tensor, example: Tensor, n: int) -> Tensor:
     return segment_sum(((s - t) ** 2).sum(-1), example, n) / (segment_sum((t ** 2).sum(-1), example, n) + REL_MSE_EPS)
 
 
-def _attn_kl(s: Tensor, t: Tensor, example: Tensor, n: int) -> Tensor:
+ATTN_KL_ROWS = 128      # rows per checkpointed chunk of the attention KL (memory only: each row its own reduction)
+
+
+def _attn_kl_rows(s: Tensor, t: Tensor) -> Tensor:
+    """[R] per row of ``s`` / ``t`` [R, H, K]: ``sum_k t (log t - log s)`` (both clamped), mean over heads (fp32)."""
     t = t.float().to(s.device).clamp_min(PROB_FLOOR)
     s = s.float().clamp_min(PROB_FLOOR)
-    return segment_mean((t * (t.log() - s.log())).sum(-1).mean(-1), example, n)   # sum over keys, mean over heads
+    return (t * (t.log() - s.log())).sum(-1).mean(-1)   # sum over keys, mean over heads
+
+
+def _attn_kl(s: Tensor, t: Tensor, example: Tensor, n: int) -> Tensor:
+    """Per example the row mean of :func:`_attn_kl_rows`. With a gradient, ``ATTN_KL_ROWS`` rows at a time under
+    non-reentrant checkpointing: backward re-runs a chunk's fp32 terms instead of keeping them (at 1024 rows x 32
+    heads x 9216 keys one fp32 copy is 1.2 GB, and the plain graph keeps about three per traced layer); the same
+    values per row."""
+    if not (torch.is_grad_enabled() and s.requires_grad) or s.shape[0] <= ATTN_KL_ROWS:
+        return segment_mean(_attn_kl_rows(s, t), example, n)
+    from torch.utils.checkpoint import checkpoint
+
+    rows = [checkpoint(_attn_kl_rows, s[a:a + ATTN_KL_ROWS], t[a:a + ATTN_KL_ROWS], use_reentrant=False)
+            for a in range(0, s.shape[0], ATTN_KL_ROWS)]
+    return segment_mean(torch.cat(rows), example, n)
 
 
 def _per_layer(field: str, dist: Callable[[Tensor, Tensor, Tensor, int], Tensor]) -> Callable[..., Tensor]:

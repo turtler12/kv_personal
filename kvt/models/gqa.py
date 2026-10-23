@@ -103,6 +103,7 @@ FAMILIES: dict[str, GqaFamily] = {f.model_type: f for f in (
 ATTN_IMPL = "sdpa"            # the attention the models load with (as the old loaders)
 CAUSAL_IMPL = "kvt_causal"    # what an sdpa model runs after ``from_model``: sdpa + lower-right causal flash on a cache
 GQA_IMPL = "kvt_gqa_decode"   # decode-state attention (old reason.GQA_IMPL)
+PROBS_IMPL = "kvt_probs"      # per_layer_capture(attn_probs): eager probabilities on traced layers, CAUSAL_IMPL else
 
 
 def text_config(hf_config: PretrainedConfig) -> PretrainedConfig:
@@ -459,6 +460,49 @@ def _causal_attention(module: nn.Module, query: Tensor, key: Tensor, value: Tens
     return out.transpose(1, 2).contiguous(), None
 
 
+_PROBS_LAYERS: list[frozenset[int]] = []   # the traced layers of the active per_layer_capture(attn_probs) (a stack)
+
+
+def _eager_probs(module: nn.Module, query: Tensor, key: Tensor, value: Tensor, attention_mask: Tensor | None,
+                 scaling: float) -> tuple[Tensor, Tensor]:
+    """HF ``eager_attention_forward`` (repeated KV heads, fp32 softmax cast back to the query dtype, ``probs @ v``)
+    with the mask ``CAUSAL_IMPL`` leaves out built here: ``attention_mask`` None = lower-right causal (every query
+    sees the keys up to its own position, a cache of K - Q earlier keys included); a boolean sdpa mask (True =
+    attend) or an additive float mask otherwise. Masked scores are the dtype's minimum (as HF's eager mask), so their
+    probability is exactly 0. Returns ([B, Q, Hq, D], probs [B, Hq, Q, K])."""
+    from transformers.integrations.sdpa_attention import repeat_kv
+
+    groups = query.shape[1] // key.shape[1]
+    key, value = repeat_kv(key, groups), repeat_kv(value, groups)
+    q, k = query.shape[2], key.shape[2]
+    scores = torch.matmul(query, key.transpose(2, 3)).mul_(scaling)    # matmul saves its inputs: in place is safe
+    neg = torch.finfo(scores.dtype).min
+    if attention_mask is None:
+        cols = torch.arange(k, device=scores.device)
+        rows = torch.arange(k - q, k, device=scores.device)
+        scores.masked_fill_(cols[None, :] > rows[:, None], neg)
+    elif attention_mask.dtype == torch.bool:
+        scores.masked_fill_(~attention_mask[..., :k], neg)
+    else:
+        scores = scores + attention_mask[..., :k]
+    probs = torch.softmax(scores, dim=-1, dtype=torch.float32).to(query.dtype)
+    return torch.matmul(probs, value).transpose(1, 2).contiguous(), probs
+
+
+def _probs_attention(module: nn.Module, query: Tensor, key: Tensor, value: Tensor, attention_mask: Tensor | None,
+                     dropout: float = 0.0, scaling: float | None = None, **kw: Any) -> tuple[Tensor, Tensor | None]:
+    """``PROBS_IMPL``: the layers of the innermost active capture (``_PROBS_LAYERS``) run :func:`_eager_probs` and
+    return their probabilities; every other layer runs ``CAUSAL_IMPL`` (flash where it can). Exact per layer: the
+    same keys per query either way (the old capture ran the WHOLE model eager: [Q, K] fp32 scores and saved
+    probabilities on every layer)."""
+    if _PROBS_LAYERS and getattr(module, "layer_idx", None) in _PROBS_LAYERS[-1]:
+        if _PACKING or dropout:
+            raise ValueError("attention probabilities are captured one unpacked example at a time, without dropout")
+        return _eager_probs(module, query, key, value, attention_mask,
+                            module.scaling if scaling is None else scaling)  # type: ignore[arg-type]
+    return _causal_attention(module, query, key, value, attention_mask, dropout=dropout, scaling=scaling, **kw)
+
+
 def _register_gqa() -> None:
     from transformers.masking_utils import ALL_MASK_ATTENTION_FUNCTIONS, sdpa_mask
     from transformers.modeling_utils import ALL_ATTENTION_FUNCTIONS
@@ -466,6 +510,9 @@ def _register_gqa() -> None:
     if CAUSAL_IMPL not in ALL_ATTENTION_FUNCTIONS:
         ALL_ATTENTION_FUNCTIONS.register(CAUSAL_IMPL, _causal_attention)
         ALL_MASK_ATTENTION_FUNCTIONS.register(CAUSAL_IMPL, _causal_mask)
+    if PROBS_IMPL not in ALL_ATTENTION_FUNCTIONS:
+        ALL_ATTENTION_FUNCTIONS.register(PROBS_IMPL, _probs_attention)
+        ALL_MASK_ATTENTION_FUNCTIONS.register(PROBS_IMPL, _causal_mask)
     if GQA_IMPL not in ALL_ATTENTION_FUNCTIONS:
         from kvt.models.gqa_decode import slot_attention
 
@@ -919,10 +966,11 @@ class GqaAdapter(ModelAdapter):
                           hidden: bool) -> AbstractContextManager[PerLayerTrace]:
         """Hooks recording, for every forward inside the block (the last forward wins per layer), the o_proj output,
         the eager attention probabilities and the decoder-layer output of ``layers`` (old ``distill.PerLayerCapture``;
-        tensors keep their autograd graph). ``attn_probs`` switches the WHOLE model to eager attention inside the
-        block, as the old code did (sdpa returns no probabilities). Head-sharded: the o_proj output and the layer
-        output are already whole; the probabilities are every rank's query heads gathered (differentiable;
-        collective)."""
+        tensors keep their autograd graph). ``attn_probs`` runs ``PROBS_IMPL`` inside the block: eager attention
+        (probabilities materialised) on ``layers`` only, ``CAUSAL_IMPL`` on every other layer (the old code switched
+        the WHOLE model to eager: same values, but [Q, K] fp32 scores saved on every layer). Head-sharded: the o_proj
+        output and the layer output are already whole; the probabilities are every rank's query heads gathered
+        (differentiable; collective)."""
         return self._per_layer_capture(tuple(layers), attn_out, attn_probs, hidden)
 
     @contextmanager
@@ -951,6 +999,13 @@ class GqaAdapter(ModelAdapter):
                 handles.append(layer.self_attn.register_forward_hook(attn_hook(i)))
             if hidden:
                 handles.append(layer.register_forward_hook(self._keep_output(trace.hidden, i)))
-        impl = _attn_impl(self.model, "eager") if attn_probs else nullcontext()
-        with _hooks(handles), impl:
-            yield trace
+        impl = _attn_impl(self.model, PROBS_IMPL) if attn_probs else nullcontext()
+        if attn_probs:
+            _register_gqa()
+            _PROBS_LAYERS.append(frozenset(layers))
+        try:
+            with _hooks(handles), impl:
+                yield trace
+        finally:
+            if attn_probs:
+                _PROBS_LAYERS.pop()
