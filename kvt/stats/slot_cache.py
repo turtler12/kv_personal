@@ -41,7 +41,8 @@ from kvt.store import atomic
 log = logging.getLogger(__name__)
 
 SLOTS_FORMAT = "kvt-slots-v1"
-DISK_SHARE = 0.5          # share of (free hot disk + the cache's own bytes) the cache may fill
+DISK_SHARE = float(os.environ.get("KVT_SLOT_CACHE_SHARE", "0.5"))   # share of (free hot disk + the cache's own
+#                           bytes) the cache may fill; lower it when a run's own artifacts are huge (h-feature moments)
 ENTRY_SHARE = 0.25        # largest entry, as a share of that budget (bigger: the next doc would evict it unread)
 READ_THREADS = 8          # parallel preads per read (one thread reads a few GB/s; the pod's disk ~50 GB/s)
 ALIGN = 4096              # data offset of an entry (page-aligned reads)
