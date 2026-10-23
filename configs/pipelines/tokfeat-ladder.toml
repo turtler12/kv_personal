@@ -5,9 +5,13 @@
 # * 4B / 8B: every node is a cache hit (datamix-8b.toml fitted sup1k_tok on both and ran ruler + mrcr + screen6;
 #   ladder-qwen1.7b(-longctx).toml ran sup1k and the natives on screen8). They are jobs here so the plots draw them.
 # * 14B: sup1k + natives are the ladder's (cache hits); new = the token stats node of the 14B pair (its own moments:
-#   feature groups + the 4096-wide token block; kvt.pipeline.dag _Builder.stats), the sup1k_tok fit (1 GPU) and its
-#   screen8 evals.
-# * 32B: not here (next session: see the tokstats report for moments size, TP and disk).
+#   feature groups + the 4096-wide token block, 38.7 GB fp64 vs 31.9 plain; kvt.pipeline.dag _Builder.stats), the
+#   sup1k_tok fit (1 GPU) and its screen8 evals. The plain 14B stats node is skipped (sup1k is fitted; nothing pending
+#   reads it). Put the 38.7 GB where the disk floor allows (root keeps >= 40 GB free; or /root/kvt/stats/<pair> ->
+#   /dev/shm/kvt_stats/<pair>, as the 4B and Mistral pairs do).
+# * 32B: not here (next session): token moments 51.5 GB fp64 (plain 43.2); 1 GPU, no TP (capture 3.4 + 65.5 + 12.3 GB,
+#   train 3.4 + 65.5 + 29.5 GB of 112.5 usable), but the sums do not fit beside the capture: set speed.moments_device =
+#   "cpu"; disk ~52 GB stats + ~4 GB map + 65.5 GB shm weights.
 # Plots go to runs/tokfeat-ladder/plots/; final_plots/tokfeat/ is copied from them by hand (never final_plots/*.png).
 gpus = "auto"
 retries = 3
