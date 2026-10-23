@@ -278,6 +278,9 @@ are unchanged (`:213-226`). It is never selected on eval benchmarks.
   embedding rows, zero previous token at position 0; one shared block of the feature groups, map input
   `(0, "tok")`), solved by the same ridge. Every application (stage-1 held-out pass, stage 2, eval prefixes) looks
   the rows up from the token ids: no receiver forward on the context. Off by default and key-neutral.
+  `stage1.token_features = "embed_win"` (round 5): a causal window instead, `[E_t | E_{t-1} | mean E_{t-2..t-5} |
+  mean E_{t-6..t-13} | mean E_{t-14..t-29}]` (5 x 2048 for Qwen3-1.7B; means over the lags inside the sequence, zeros
+  when none, resets at sequence / packed / left-pad starts like the previous token), map input `(0, "tokwin")`.
 
 ### 4.2 Stage 2: rank-16 adapter distilled by final-logit forward KL, corpus version (`distill_artifact`, `kvt/distill.py:710-955`)
 * **What is trained** (`init_trainable`, `kvt/distill.py:425-457`): per target layer and kind, `W = W0 + A B`, with

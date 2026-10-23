@@ -4,7 +4,11 @@ map is well posed; an interpolating map amplifies bf16 noise), one GPU. Not a py
 
     source scripts/env.sh; PY=$UV_PROJECT_ENVIRONMENT/bin/python
     KVT_HOT=/root/kvt-tokfeat KVT_DURABLE=/root/kvt-tokfeat-dur CUDA_VISIBLE_DEVICES=<free gpu> \\
-        $PY tests/perf_eq/tokfeat_gpu_smoke.py [--tokens 16384]
+        $PY tests/perf_eq/tokfeat_gpu_smoke.py [--tokens 16384] [--kind embed_win]
+
+``--kind embed_win`` (the causal window, 5 x 2048 features): the same checks, the reference window computed here by
+shifted copies of the looked-up rows (float32 sums in ascending lag order, as the definition says); its nu-8 design
+has 8192 + 10240 = 18432 features, so ``--tokens`` must give 2 x tokens > 18432 rows.
 
 1. moments of 2 train docs through ``capture_moments`` (the stats path: slot cache + ``Lookup`` + token features) vs
    the float64 Gram / cross moments of an explicit design built here (band KV slots of a plain prefill + the
@@ -38,7 +42,8 @@ from kvt.models.base import Placement, feature_groups, routing
 from kvt.stats.capture import capture_moments
 from kvt.store.checkpoint import Checkpoint
 
-KIND = "embed_t_tm1"
+KIND = "embed_t_tm1"   # --kind
+WINDOWS = {"embed_t_tm1": ((0, 0), (1, 1)), "embed_win": ((0, 0), (1, 1), (2, 5), (6, 13), (14, 29))}   # written out
 
 
 def texts_ids(tok, n: int, length: int) -> list[list[int]]:  # noqa: ANN001
@@ -51,11 +56,28 @@ def texts_ids(tok, n: int, length: int) -> list[list[int]]:  # noqa: ANN001
 
 
 def ref_tok(emb: torch.Tensor, ids: list[int]) -> torch.Tensor:
-    """[T, 2d] explicit [E[id_t], E[id_{t-1}]] (zero previous token at t = 0), independent of kvt.maps.tokfeat."""
+    """[T, width] explicit features of ``KIND`` for one sequence, independent of kvt.maps.tokfeat: embed_t_tm1 =
+    [E[id_t], E[id_{t-1}]] (zero previous token at t = 0); a window = per (lo, hi) the rows shifted down by each lag
+    (zero rows before the start), float32 sums in ascending lag order / the number of lags inside the sequence."""
     t = torch.tensor(ids, device=emb.device)
-    cur = emb[t]
-    prev = torch.cat([torch.zeros_like(emb[:1]), emb[t[:-1]]])
-    return torch.cat([cur, prev], -1)
+    rows = emb[t]
+    if KIND == "embed_t_tm1":
+        prev = torch.cat([torch.zeros_like(emb[:1]), emb[t[:-1]]])
+        return torch.cat([rows, prev], -1)
+
+    def shifted(j: int) -> torch.Tensor:
+        return torch.cat([torch.zeros_like(rows[:j]), rows[:len(ids) - j]]) if j else rows
+    blocks = []
+    for lo, hi in WINDOWS[KIND]:
+        if lo == hi:
+            blocks.append(shifted(lo))
+            continue
+        acc = torch.zeros(rows.shape, dtype=torch.float32, device=emb.device)
+        for j in range(lo, hi + 1):
+            acc = acc + shifted(j).float()
+        n = (torch.arange(len(ids), device=emb.device)[:, None] - lo + 1).clamp(min=0, max=hi - lo + 1)
+        blocks.append((acc / n.clamp(min=1).float()).to(emb.dtype))
+    return torch.cat(blocks, -1)
 
 
 def main() -> None:
@@ -63,8 +85,12 @@ def main() -> None:
     ap.add_argument("--tokens", type=int, default=16384)   # 2 x 16k rows > the 12288 features of a nu-8 design
     ap.add_argument("--nu", type=int, default=8)
     ap.add_argument("--device", default="cuda:0", help="cpu: the same checks without a GPU (CUDA_VISIBLE_DEVICES=)")
+    ap.add_argument("--kind", default="embed_t_tm1", choices=sorted(WINDOWS))
     args = ap.parse_args()
     dev = args.device
+    global KIND
+    KIND = args.kind
+    slot = tokfeat.KINDS[KIND]
 
     def sync() -> None:
         if torch.device(dev).type == "cuda":
@@ -113,11 +139,11 @@ def main() -> None:
     for lm in smap.layers:
         if lm.target_layer not in (0, 17, 35):
             continue
-        assert lm.inputs[-1] == (0, "tok") and lm.d_in == args.nu * 1024 + 2 * hidden, lm.inputs
+        assert lm.inputs[-1] == (0, slot) and lm.d_in == args.nu * 1024 + tokfeat.width(KIND, hidden), lm.inputs
         xs, ys = [], []
         for i, d in enumerate(docs_ids):
             sl, tsl = plain_src[i]
-            parts = [sl[slot][layer][0] if slot != "tok" else ref_tok(emb, d) for layer, slot in lm.inputs]
+            parts = [sl[s][layer][0] if s != slot else ref_tok(emb, d) for layer, s in lm.inputs]
             xs.append(torch.cat([p.to(torch.bfloat16).double() for p in parts], -1))
             ys.append(tsl[lm.target_slot][lm.target_layer][0].to(torch.bfloat16).double())
         x, y = torch.cat(xs), torch.cat(ys)
@@ -181,7 +207,7 @@ def main() -> None:
             a = logits(bridge.mapped_prefix(src, tgt, smap_dev, ids, map_dtype=torch.bfloat16))
             sl = src.to_slots(src.prefill(ids.to(dev)).cache)
             tok = [ref_tok(emb, d[:-1])[None]] + [None] * (src.cache.n_layers - 1)
-            b = logits(bridge.mapped_cache({**sl, "tok": tok}, smap_dev, tgt, positions=torch.arange(len(d) - 1),
+            b = logits(bridge.mapped_cache({**sl, slot: tok}, smap_dev, tgt, positions=torch.arange(len(d) - 1),
                                            map_dtype=torch.bfloat16, frozen=False))
             del sl
             native = logits(tgt.prefill(ids.to(dev)).cache)
@@ -208,7 +234,7 @@ def main() -> None:
     with torch.no_grad():
         packed = bridge.packed_source_slots(src, [d[:512] for d in docs_ids])
         want = torch.cat([ref_tok(emb, d[:512]) for d in docs_ids])
-        assert torch.equal(packed["tok"][0][0], want), "packed token features differ"
+        assert torch.equal(packed[slot][0][0], want), "packed token features differ"
         y_t, y_b = tm(packed), smap.to(dev).apply(packed, dtype=torch.float32)
         e2 = max(float((y_t[s][t] - y_b[s][t]).abs().max() / y_b[s][t].abs().max()) for s in ("k", "v")
                  for t in range(36))
