@@ -38,7 +38,7 @@ def setup(roots, monkeypatch):
 def run(spec, n, part="task_train"):  # noqa: ANN001, ANN201
     return run_loaded(spec, receiver_arm(MODEL), Loaded(model=MODEL, tok=TOK, generator=Scripted(script)),
                       models={MODEL.name: MODEL}, n=n, items=part, shard=None, n_shards=1, speed=SpeedConfig(),
-                      rules=RULES, filter_tok=None)
+                      rules=RULES)
 
 
 def test_load_traces(setup):

@@ -4,7 +4,7 @@ item's prompt. Every text piece comes from the eval's templates (``EvalSpec.prom
 * **Raw (choice) formats** (old ``evaluate-benchmark``): ``letters`` = context + question + lettered options + answer
   cue, scored on the letters' continuations (single-token letter argmax + option mass); ``option_nll`` = context +
   question + answer cue, scored on each option's text continuation (mean token NLL). Raw prompts start with the
-  decoding model's ``seq_prefix`` (Mistral ``<s>``; Qwen / ERNIE none), checked by ``exactly_one_start``; a prompt of
+  decoding model's ``seq_prefix`` (Mistral ``<s>``; Qwen none), checked by ``exactly_one_start``; a prompt of
   fewer than 2 tokens is re-encoded with ``short_fallback``.
 * **Chat format** (generate / traces; old ``kvt.reason.build_ids``): the decoding model's chat format, tokenised
   piecewise by :func:`kvt.models.chat.prompt_ids`: ``first`` = the stripped context + ``chat_joiner`` (the context
@@ -62,14 +62,13 @@ def round_robin(items: Sequence[BenchItem]) -> list[BenchItem]:
     return [v[r] for r in range(depth) for v in by_doc.values() if r < len(v)]
 
 
-def eval_items(spec: EvalSpec, bench: BenchBase, which: ItemSet, filter_tok: PreTrainedTokenizerBase | None, *,
-               rules: GlobalsConfig) -> list[BenchItem]:
+def eval_items(spec: EvalSpec, bench: BenchBase, which: ItemSet, *, rules: GlobalsConfig) -> list[BenchItem]:
     """The items of ``spec`` on ``which``, rendered with its templates, in fill order (the first n are the eval's n
     items): eval items in ``spec.order`` (``bench`` canonical, ``round_robin`` across documents); task splits in
     their own order."""
     if spec.bench != bench.name:
         raise ValueError(f"{spec.id} runs bench {spec.bench!r}, not {bench.name!r}")
-    items = list(bench.items(which, prompt=spec.prompt, rules=rules, filter_tok=filter_tok))
+    items = list(bench.items(which, prompt=spec.prompt, rules=rules))
     return round_robin(items) if which == "eval" and spec.order == "round_robin" else items
 
 

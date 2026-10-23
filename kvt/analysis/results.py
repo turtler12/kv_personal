@@ -24,10 +24,9 @@ out-of-budget retry merged, score rows joined, unscored items counted as pending
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable, Collection, Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import TYPE_CHECKING
 
 from kvt import paths
 from kvt.config.keys import arm_fields, result_key
@@ -35,9 +34,6 @@ from kvt.config.schema import EvalSpec, GlobalsConfig, ModelSpec
 from kvt.evals.base import ArmId, BenchItem, ItemSet, ResultRow
 from kvt.scoring.common import text_sha
 from kvt.store.rowlog import read_rowlog, read_union, shard_path
-
-if TYPE_CHECKING:
-    from transformers import PreTrainedTokenizerBase
 
 __all__ = ["SCORE_KEY_FIELDS", "ArmValues", "ItemList", "item_list", "item_list_of", "merge_retry", "pairing",
            "read_result", "read_scores", "result_base", "score_path", "values"]
@@ -69,14 +65,13 @@ def item_list_of(items: Sequence[BenchItem]) -> ItemList:
                     n_options={it.id: len(it.options) for it in items}, meta={it.id: dict(it.meta) for it in items})
 
 
-def item_list(spec: EvalSpec, filter_tok: Callable[[], PreTrainedTokenizerBase], *, rules: GlobalsConfig) -> ItemList:
-    """The eval's items in eval order (``kvt.evals.protocol.eval_items`` on the ``eval`` item set); ``filter_tok`` is
-    called only for a bench that filters by length."""
+def item_list(spec: EvalSpec, *, rules: GlobalsConfig) -> ItemList:
+    """The eval's items in eval order (``kvt.evals.protocol.eval_items`` on the ``eval`` item set)."""
     from kvt.evals.benches import bench
     from kvt.evals.protocol import eval_items
 
     b = bench(spec.bench)
-    return item_list_of(eval_items(spec, b, "eval", filter_tok() if b.uses_filter else None, rules=rules))
+    return item_list_of(eval_items(spec, b, "eval", rules=rules))
 
 
 def pairing(spec: EvalSpec, items: ItemList, keep: Collection[str]) -> tuple[tuple[str, ...], dict[str, str]]:

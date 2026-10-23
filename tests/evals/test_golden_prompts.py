@@ -17,7 +17,7 @@ from kvt.evals.benches import bench
 from kvt.evals.protocol import build_prompt, eval_items
 
 GOLDEN = Path(__file__).resolve().parents[1] / "golden" / "H-evals"
-TOKENIZER_MODEL = {"qwen3": "qwen3-8b", "mistral3": "mistral-128b", "ernie4_5": "ernie-21b"}
+TOKENIZER_MODEL = {"qwen3": "qwen3-8b", "mistral3": "mistral-128b"}
 
 LONG = {"quality_d50q10": "quality", "contractnli_d50q10": "contractnli", "bamboo_paperqa_16k": "bamboo",
         "longhealth_test": "longhealth", "longbench2_28k": "longbench2"}
@@ -25,7 +25,6 @@ LONG = {"quality_d50q10": "quality", "contractnli_d50q10": "contractnli", "bambo
 CASES = [(f"letters_{b}_qwen3", f"{e}@off", "eval", False) for b, e in LONG.items()]
 CASES += [(f"chat_{b}_think_qwen3", f"{e}@on", "eval", False) for b, e in LONG.items()]
 CASES += [("letters_quality_d50q10_mistral3", "quality@off", "eval", False),
-          ("letters_quality_d50q10_ernie4_5", "quality@off", "eval", False),
           ("letters_quality_d50q10_qonly_qwen3", "quality@off", "eval", True),
           ("chat_quality_d50q10_think_qonly_qwen3", "quality@on", "eval", True),
           ("chat_zebralogic_qwen3", "zebralogic@on", "eval", False),
@@ -57,7 +56,7 @@ def test_items_and_prompts_equal_old(golden, eval_id, which, qonly, registry, da
     spec = registry.evals[eval_id]
     model_name = TOKENIZER_MODEL[g["tokenizer"]]
     model, tok = load_model(model_name), tokenizer(model_name)
-    items = eval_items(spec, bench(spec.bench), which, qwen_tok, rules=RULES)
+    items = eval_items(spec, bench(spec.bench), which, rules=RULES)
     if eval_id in SUPERSET:
         key = SUPERSET[eval_id]
         by = {key(it.id): it for it in items}
@@ -89,8 +88,8 @@ def test_task_questions_end_with_the_configured_instruction(registry, data_env):
     for name in ("quality", "contractnli", "longhealth", "bamboo"):
         spec = registry.evals[f"{name}_traces"]
         for part in ("task_train", "task_val"):
-            for it in eval_items(spec, bench(spec.bench), part, None, rules=RULES)[:20]:
+            for it in eval_items(spec, bench(spec.bench), part, rules=RULES)[:20]:
                 assert it.question.endswith(spec.prompt.chat_instruction), (name, it.id)
     spec = registry.evals["math500@traces"]
     q = spec.prompt.question.format_map({})
-    assert all(it.question == q for it in eval_items(spec, bench("math500"), "task_val", None, rules=RULES)[:20])
+    assert all(it.question == q for it in eval_items(spec, bench("math500"), "task_val", rules=RULES)[:20])

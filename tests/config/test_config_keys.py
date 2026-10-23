@@ -275,8 +275,10 @@ def test_keys_hash_only_the_globals_they_read(cfg_root: Path) -> None:
 # over every pair x eval x arm and every pipeline DAG was compared too: 0 changed).
 # fair-evals (2026-10-22): ZebraLogic (every grid size, bench v2) and QMSum (no length rule, bench v2) changed item sets,
 # so their keys changed by design; every other pinned key is unchanged.
+# re-key: filter_tokenizer removed (lily-merge 2026-10-23, decision 5): GlobalsConfig.items lost its tokenizer field, so
+# every RESULT key (result_globals hashes the items section) changed by design; answers keys are unchanged.
 PINNED_ANSWERS = {
-    "ernie-0.3b": "904f075aabf1309a", "ernie-21b": "7f582e5a20bb2a73", "glm4.7-flash": "4e414a17f144126d",
+    "glm4.7-flash": "4e414a17f144126d",
     "glm5.3": "a786368fb2bddd40", "ministral-3b": "06a17b7f3866164e", "mistral-128b": "e928e1d495207c87",
     "qwen3-0.6b": "e03dbb7c3b803ccb", "qwen3-1.7b": "39168c73aec53bbb", "qwen3-14b": "0938a5ec6623d924",
     "qwen3-32b": "282435868b5f3c96", "qwen3-4b": "ccffcd2a4b21676a", "qwen3-8b": "1b3f9273d26e8ac4"}
@@ -284,21 +286,20 @@ OLD_QWEN35_ANSWERS = {"qwen3.5-0.8b": "2c31aa29f36b05b6", "qwen3.5-4b": "291d4e5
 NEW_QWEN35 = {"qwen3.5-2b", "qwen3.5-9b", "qwen3.5-27b"}   # the 2B ladder (2026-10-22): card profiles from the start
 NEW_QWEN38 = {"qwen3.8-27b"}   # 2026-10-22: its card's thinking profile has presence_penalty 0.0
 PINNED_RESULTS = {   # (model, eval) -> native hf result key on the eval items
-    ("qwen3-1.7b", "zebralogic@on"): "f2afa2fac7ff8ea1", ("qwen3-1.7b", "math500@on"): "354ba817490fc57b",
-    ("qwen3-1.7b", "deveval@on"): "31f133eee121cae4", ("qwen3-1.7b", "quality@off"): "5166527ccb03f94a",
-    ("qwen3-4b", "zebralogic@on"): "5030ae7410a7ebcb", ("qwen3-4b", "math500@off"): "525d935227ef5d4f",
-    ("qwen3-4b", "deveval@off"): "76f0bbf85217e937", ("qwen3-4b", "qmsum@on"): "d393903a2e12a2bb",
-    ("qwen3-8b", "zebralogic@off"): "e563dddc7faaf473", ("qwen3-8b", "bcb@on"): "47b49bc39d4a70a8",
-    ("qwen3-14b", "math500@on"): "053941594cf95831", ("qwen3-32b", "zebralogic@on"): "d47fa5fdac538a71",
-    ("qwen3-0.6b", "hellaswag@off"): "65b6912d80a8fc67", ("ernie-0.3b", "zebralogic@off"): "497c95582b89d1ae",
-    ("ernie-21b", "math500@off"): "8f1bc8294c548d11", ("glm4.7-flash", "deveval@on"): "ca8124ec42def7c1",
-    ("glm5.3", "zebralogic@on"): "ed69e444d7cc84d1", ("ministral-3b", "math500@off"): "13d458c6374bc5e3",
-    ("mistral-128b", "zebralogic@off"): "4811d7fd920d8457"}
+    ("qwen3-1.7b", "zebralogic@on"): "8d65e8c96a32a3c4", ("qwen3-1.7b", "math500@on"): "b92bbde64f97aed2",
+    ("qwen3-1.7b", "deveval@on"): "97b031a15bf7ba87", ("qwen3-1.7b", "quality@off"): "51e2ab2ba2e4052d",
+    ("qwen3-4b", "zebralogic@on"): "db8cad1f3f6faf43", ("qwen3-4b", "math500@off"): "7848e05d8850a1bc",
+    ("qwen3-4b", "deveval@off"): "99c446ac79c33f24", ("qwen3-4b", "qmsum@on"): "2004f56238c79080",
+    ("qwen3-8b", "zebralogic@off"): "e64a9b8a81460a2a", ("qwen3-8b", "bcb@on"): "f00c1ca426055e70",
+    ("qwen3-14b", "math500@on"): "52bc84a26ac706f9", ("qwen3-32b", "zebralogic@on"): "0f238db95ead8ef9",
+    ("qwen3-0.6b", "hellaswag@off"): "904f51022e52bf04", ("glm4.7-flash", "deveval@on"): "17b66a04180ba705",
+    ("glm5.3", "zebralogic@on"): "a84daafe694ba158", ("ministral-3b", "math500@off"): "ed493e1dbbd8e0c7",
+    ("mistral-128b", "zebralogic@off"): "ceeece15e3776a0f"}
 PINNED_ARMS = {   # (source, receiver, eval, items, arm kind) -> result key (mapped: receiver decodes; control: source)
-    ("qwen3-1.7b", "qwen3-8b", "zebralogic@on", "eval", "mapped"): "a01df7a7f51bc791",
-    ("qwen3-1.7b", "qwen3-8b", "zebralogic@on", "eval", "control"): "e109dea5b09b23b1",
-    ("qwen3-1.7b", "qwen3-8b", "math500@traces", "task_train", "native"): "f85eae6338c24311",
-    ("ministral-3b", "mistral-128b", "zebralogic@off", "eval", "mapped"): "0342bcffc8bdccc4"}
+    ("qwen3-1.7b", "qwen3-8b", "zebralogic@on", "eval", "mapped"): "e8fac4834d9db18f",
+    ("qwen3-1.7b", "qwen3-8b", "zebralogic@on", "eval", "control"): "357fb37c9a494e04",
+    ("qwen3-1.7b", "qwen3-8b", "math500@traces", "task_train", "native"): "bd4a87bb0a347774",
+    ("ministral-3b", "mistral-128b", "zebralogic@off", "eval", "mapped"): "1651e9253a6583f7"}
 
 
 def test_model_sampling_keeps_existing_keys() -> None:

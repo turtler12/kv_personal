@@ -107,9 +107,9 @@ def test_round_robin_and_eval_order():
     items = [item(0, "a"), item(1, "a"), item(2, "b"), item(3, "a"), item(4, "c")]
     assert [it.id for it in round_robin(items)] == ["it0", "it2", "it4", "it1", "it3"]
     rr = FakeBench(name="fakebench", task="fake", eval_items=items, tasks={"task_train": items})
-    got = eval_items(make_spec(order="round_robin"), rr, "eval", None, rules=RULES)
+    got = eval_items(make_spec(order="round_robin"), rr, "eval", rules=RULES)
     assert [it.id for it in got] == ["it0", "it2", "it4", "it1", "it3"]
-    assert eval_items(make_spec(), rr, "eval", None, rules=RULES) == items
-    assert eval_items(make_spec(order="round_robin"), rr, "task_train", None, rules=RULES) == items
+    assert eval_items(make_spec(), rr, "eval", rules=RULES) == items
+    assert eval_items(make_spec(order="round_robin"), rr, "task_train", rules=RULES) == items
     with pytest.raises(ValueError, match="runs bench"):
-        eval_items(make_spec(bench="other"), rr, "eval", None, rules=RULES)
+        eval_items(make_spec(bench="other"), rr, "eval", rules=RULES)

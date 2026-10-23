@@ -37,8 +37,7 @@ A job on its pair (``check_job``):
 A pipeline (``check_pipeline``, #4, ext A1 #15): jobs name known pairs and pass ``check_job`` (whether each step's
 GPUs fit the pod is the plan's check, ``kvt.pipeline.dag``); every plotted pair is in a job (a plot draws its jobs' evals and arms) and a ladder plot's
 map is a map of each pair; a job that would call OpenRouter (an OpenRouter answers backend for a stored-answer recipe,
-an OpenRouter native, a judge-scored eval) needs ``allow_paid``. **Globals**: ``items.filter_tokenizer`` names a
-model.
+an OpenRouter native, a judge-scored eval) needs ``allow_paid``.
 """
 
 from __future__ import annotations
@@ -335,8 +334,6 @@ def validate_all(*, root: Path | None = None, fingerprints: Mapping[str, str] | 
 
     models = L.load_models(root=root)
     rules = L.load_globals(root=root)
-    if rules.items.filter_tokenizer not in models:
-        raise ConfigError(f"globals items.filter_tokenizer {rules.items.filter_tokenizer!r} names no model")
     endpoints = L.load_endpoints(root=root)
     evals = L.load_evals(root=root)
     prompts = L.load_prompt_sets(root=root)

@@ -87,7 +87,7 @@ class _Bench(BenchBase):
 
     rows: list[BenchItem] = field(default_factory=list)
 
-    def items(self, which, *, prompt, rules, filter_tok=None):  # noqa: ANN001, ANN201
+    def items(self, which, *, prompt, rules):  # noqa: ANN001, ANN201
         return list(self.rows)
 
 
@@ -331,7 +331,7 @@ class Perf:
         try:
             with torch.inference_mode():
                 base = run_loaded(spec, arm, loaded, models={self.tgt_spec.name: self.tgt_spec}, n=n, items="eval",
-                                  shard=None, n_shards=1, speed=self.speed, rules=self.rules, filter_tok=None,
+                                  shard=None, n_shards=1, speed=self.speed, rules=self.rules,
                                   root=lambda rel: root / rel)
         finally:
             if gen is not None:

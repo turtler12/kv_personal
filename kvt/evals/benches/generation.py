@@ -23,8 +23,6 @@ from kvt.evals.benches import sources
 from kvt.evals.benches.core import BenchBase, Record, salted_sha
 
 if TYPE_CHECKING:
-    from transformers import PreTrainedTokenizerBase
-
     from kvt.config.schema import GlobalsConfig
 
 __all__ = ["BcbBench", "DevEvalBench", "QmsumBench"]
@@ -54,7 +52,7 @@ class QmsumBench(BenchBase):
             out.append((key.split("/")[1].removesuffix(".json"), json.loads(data)))
         return out
 
-    def _load_eval(self, rules: GlobalsConfig, filter_tok: PreTrainedTokenizerBase | None) -> list[Record]:
+    def _load_eval(self, rules: GlobalsConfig) -> list[Record]:
         recs, transcripts = [], {}
         for name, rec in self._meetings("test"):
             transcripts[name] = "\n".join(f"{u['speaker']}: {u['content']}" for u in rec["meeting_transcripts"])
@@ -80,7 +78,7 @@ def _frozen_records(rel: str, fields_of: Callable[[Mapping[str, Any]], dict[str,
 
 @dataclass
 class DevEvalBench(BenchBase):
-    def _load_eval(self, rules: GlobalsConfig, filter_tok: PreTrainedTokenizerBase | None) -> list[Record]:
+    def _load_eval(self, rules: GlobalsConfig) -> list[Record]:
         def fields(r: Mapping[str, Any]) -> dict[str, str]:
             name = r["meta"]["name"]
             head = f"Please complete the {name} function based on the code above.\n\n"
@@ -93,7 +91,7 @@ class DevEvalBench(BenchBase):
 
 @dataclass
 class BcbBench(BenchBase):
-    def _load_eval(self, rules: GlobalsConfig, filter_tok: PreTrainedTokenizerBase | None) -> list[Record]:
+    def _load_eval(self, rules: GlobalsConfig) -> list[Record]:
         open_, close = "```python\n", "\n```"
 
         def fields(r: Mapping[str, Any]) -> dict[str, str]:

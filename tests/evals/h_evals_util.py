@@ -72,7 +72,7 @@ class FakeBench(BenchBase):
     eval_items: list[BenchItem] = field(default_factory=list)
     tasks: dict[str, list[BenchItem]] = field(default_factory=dict)
 
-    def items(self, which, *, prompt, rules, filter_tok=None):  # noqa: ANN001, ANN201
+    def items(self, which, *, prompt, rules):  # noqa: ANN001, ANN201
         return list(self.eval_items) if which == "eval" else list(self.tasks[which])
 
 

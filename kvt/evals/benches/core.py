@@ -24,8 +24,6 @@ from kvt.evals.base import BenchItem, ItemSet
 from kvt.evals.benches import sources
 
 if TYPE_CHECKING:
-    from transformers import PreTrainedTokenizerBase
-
     from kvt.config.schema import GlobalsConfig, PromptTemplate
 
 __all__ = ["RENDERED", "BenchBase", "Record", "salted_sha", "task_items"]
@@ -73,13 +71,11 @@ def task_items(task: str, part: str, train_cap: int) -> list[BenchItem]:
 @dataclass
 class BenchBase:
     """Common bench behaviour; subclasses implement :meth:`_load_eval`. ``task`` = the task-split file stem (None: no
-    task splits); ``uses_filter`` = the eval set has a length filter counted with the filter tokenizer (critic #13);
-    ``version`` = the loader logic's version (bumped by hand when a loader's item set or record fields change; the
+    task splits); ``version`` = the loader logic's version (bumped by hand when a loader's item set or record fields change; the
     templates are hashed with the eval, the limits with the globals)."""
 
     name: str
     task: str | None = None
-    uses_filter: bool = False
     version: str = "v1"
     _raw: dict[object, list[Record]] = field(init=False, default_factory=dict, repr=False)
     _items: dict[object, list[BenchItem]] = field(init=False, default_factory=dict, repr=False)
@@ -88,24 +84,24 @@ class BenchBase:
     def task_splits(self) -> bool:
         return self.task is not None
 
-    def items(self, which: ItemSet, *, prompt: PromptTemplate, rules: GlobalsConfig,
-              filter_tok: PreTrainedTokenizerBase | None = None) -> Sequence[BenchItem]:
-        """Eval items in the bench's canonical order rendered with ``prompt``, or the task split's items."""
+    def items(self, which: ItemSet, *, prompt: PromptTemplate, rules: GlobalsConfig) -> Sequence[BenchItem]:
+        """Eval items in the bench's canonical order rendered with ``prompt``, or the task split's items. No item set
+        depends on a tokenizer (lily-merge 2026-10-23: the filter tokenizer is gone; per-pair windows are applied
+        later, in each model's own tokenizer, ``kvt.evals.lengths``)."""
         if which != "eval":
             if self.task is None:
                 raise ValueError(f"{self.name} has no task splits")
             if which not in self._items:
                 self._items[which] = task_items(self.task, which, rules.items.train_cap)
             return self._items[which]
-        tok_key = sources.tokenizer_digest(self.need_filter(filter_tok)) if self.uses_filter else None
-        if tok_key not in self._raw:
-            self._raw[tok_key] = self._load_eval(rules, filter_tok)
-            ids = [r.id for r in self._raw[tok_key]]
+        if "eval" not in self._raw:
+            self._raw["eval"] = self._load_eval(rules)
+            ids = [r.id for r in self._raw["eval"]]
             if len(set(ids)) != len(ids):
                 raise ValueError(f"{self.name}: duplicate item ids")
-        if (tok_key, prompt) not in self._items:
-            self._items[(tok_key, prompt)] = [self._render(prompt, r) for r in self._raw[tok_key]]
-        return self._items[(tok_key, prompt)]
+        if ("eval", prompt) not in self._items:
+            self._items[("eval", prompt)] = [self._render(prompt, r) for r in self._raw["eval"]]
+        return self._items[("eval", prompt)]
 
     def _render(self, t: PromptTemplate, r: Record) -> BenchItem:
         context, question = t.context.format_map(r.fields), t.question.format_map(r.fields)
@@ -116,13 +112,8 @@ class BenchBase:
         return BenchItem(id=r.id, doc=doc, context=context, question=question, options=r.options, gold=gold,
                          meta=r.meta)
 
-    def _load_eval(self, rules: GlobalsConfig, filter_tok: PreTrainedTokenizerBase | None) -> list[Record]:
+    def _load_eval(self, rules: GlobalsConfig) -> list[Record]:
         raise NotImplementedError
-
-    def need_filter(self, filter_tok: PreTrainedTokenizerBase | None) -> PreTrainedTokenizerBase:
-        if filter_tok is None:
-            raise ValueError(f"{self.name}: the eval set has a length filter; pass the filter tokenizer")
-        return filter_tok
 
     def namespace(self, rules: GlobalsConfig, name: str) -> str:
         """The item-sampling namespace of the old spec ``name`` (``globals [items].namespace``)."""

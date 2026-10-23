@@ -428,13 +428,6 @@ def release_arm() -> None:
     free_device_memory()
 
 
-def filter_tok(ctx: PlanContext, spec: EvalSpec, items: str):  # noqa: ANN201 - a tokenizer or None
-    """The pinned filter tokenizer when ``spec``'s bench filters ``items`` by length, else None."""
-    from kvt.evals.benches import bench
-
-    return ctx.tokenizer(ctx.rules.items.filter_tokenizer) if bench(spec.bench).uses_filter and items == "eval" else None
-
-
 def eval_items_of(ctx: PlanContext, spec: EvalSpec, items: str) -> list:
     """The eval's items on ``items`` in fill order (``kvt.evals.protocol.eval_items``), loaded once per plan context:
     every arm, phase, shard, score and plot of an eval shares them."""
@@ -442,7 +435,7 @@ def eval_items_of(ctx: PlanContext, spec: EvalSpec, items: str) -> list:
     from kvt.evals.protocol import eval_items
 
     return ctx.cached(("items", spec.id, items), lambda: eval_items(spec, bench(spec.bench), items,  # type: ignore[arg-type]
-                                                                     filter_tok(ctx, spec, items), rules=ctx.rules))
+                                                                     rules=ctx.rules))
 
 
 @dataclass
@@ -594,7 +587,7 @@ class EvalBody(_Body):
         arm = first.arm()
         if arm is None:
             raise RuntimeError(f"{first.node.key}: the arm's map / control does not exist yet")
-        works = [EvalWork(b.spec, b.items, b.n, b.shard, b.n_shards, filter_tok(b.ctx, b.spec, b.items),  # type: ignore[arg-type]
+        works = [EvalWork(b.spec, b.items, b.n, b.shard, b.n_shards,  # type: ignore[arg-type]
                           on_done=lambda b=b: on_done(b), tokens=b.tokens) for b in bodies]
         sizes = [b.tokens for b in bodies if b.tokens is not None]
         run_works(works, arm, first.loaded(arm, sctx.speed, max(sizes) if sizes else None), models=first.models(),

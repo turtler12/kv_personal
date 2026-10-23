@@ -141,11 +141,13 @@ def test_ruler_gen_pin_and_loader(roots: Path, tmp_path: Path) -> None:
 
 def test_existing_longctx_keys_unchanged() -> None:
     """Result keys of the existing long-context evals = their values before ruler_mistral was added (datamix 8387ae44,
-    computed on the pod with this payload; the 390 real ruler items were also compared there, unchanged)."""
-    golden = {("ruler@off", "mistral-128b"): "16e3df566c1b7682", ("ruler@off", "qwen3-8b"): "02558ffc8182341c",
-              ("ruler_fp32@off", "mistral-128b"): "0a5ba919e841ae81",
-              ("ruler_fp32@off", "qwen3-8b"): "2820d16c8f5de4ca",
-              ("mrcr@off", "mistral-128b"): "23387e85a9ba45ce", ("mrcr@off", "qwen3-8b"): "657838c787e1a6b0"}
+    computed on the pod with this payload; the 390 real ruler items were also compared there, unchanged). re-key:
+    filter_tokenizer removed (lily-merge 2026-10-23, decision 5): the items globals section changed, so every result
+    key did; recomputed on the pod."""
+    golden = {("ruler@off", "mistral-128b"): "900698260bf565cd", ("ruler@off", "qwen3-8b"): "51711c509a1ed36a",
+              ("ruler_fp32@off", "mistral-128b"): "9db2298c73204acc",
+              ("ruler_fp32@off", "qwen3-8b"): "eecd2a7e62ea6d2e",
+              ("mrcr@off", "mistral-128b"): "1dda10cab4d44f66", ("mrcr@off", "qwen3-8b"): "80beef1d7c54c3ff"}
     evals = load_evals().evals
     for (eid, model), key in golden.items():
         spec = evals[eid]

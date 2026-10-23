@@ -162,17 +162,16 @@ class EvalWork:
     n: int
     shard: int | None = None
     n_shards: int = 1
-    filter_tok: PreTrainedTokenizerBase | None = None
     on_done: Callable[[], None] = lambda: None
     tokens: int | None = None          # the step's planned sequence size (node args): items beyond it stay pending
 
 
 def run_loaded(spec: EvalSpec, arm: ArmId, loaded: Loaded, *, models: Mapping[str, ModelSpec], n: int,
                items: ItemSet, shard: int | None, n_shards: int, speed: SpeedConfig, rules: GlobalsConfig,
-               filter_tok: PreTrainedTokenizerBase | None, code_commit: str | None = None,
+               code_commit: str | None = None,
                root: Callable[[str], Path] = paths.hot) -> Path:
     """The step body of one eval on loaded objects (:func:`run_works`); returns its base result path."""
-    return run_works([EvalWork(spec, items, n, shard, n_shards, filter_tok)], arm, loaded, models=models, speed=speed,
+    return run_works([EvalWork(spec, items, n, shard, n_shards)], arm, loaded, models=models, speed=speed,
                      rules=rules, code_commit=code_commit, root=root)[0]
 
 
@@ -241,7 +240,7 @@ def _open(w: EvalWork, arm: ArmId, loaded: Loaded, *, models: Mapping[str, Model
     bench = get_bench(spec.bench)
     if spec.mode == "traces" and (items == "eval" or arm.backend.kind != "hf"):
         raise ValueError(f"{spec.id}: traces run locally on task_train / task_val (ids are trained on as generated)")
-    wanted = wanted_items(spec.id, eval_items(spec, bench, items, w.filter_tok, rules=rules), w.n, shard=w.shard,
+    wanted = wanted_items(spec.id, eval_items(spec, bench, items, rules=rules), w.n, shard=w.shard,
                           n_shards=w.n_shards)
     fit = within_window(spec, wanted, arm, models=models, rules=rules, tok=loaded.tok, bench_version=bench.version,
                         max_tokens=w.tokens)
@@ -350,17 +349,14 @@ def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Map
 def run_eval(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, n: int, items: ItemSet, shard: int | None,
              n_shards: int, speed: SpeedConfig, rules: GlobalsConfig, code_commit: str | None = None,
              devices: tuple[str, ...] | None = None) -> Path:
-    """Load the arm (:func:`load_arm`) and run the step (:func:`run_loaded`); returns the base result path. The
-    filter tokenizer is loaded only for an eval-set step of a bench with a length filter."""
+    """Load the arm (:func:`load_arm`) and run the step (:func:`run_loaded`); returns the base result path."""
     from kvt.config.load import load_model
-    from kvt.evals.benches.sources import filter_tokenizer
 
     models = {m: load_model(m) for m in {arm.model} | ({arm.source} if arm.source else set())}
-    filter_tok = filter_tokenizer(rules) if get_bench(spec.bench).uses_filter and items == "eval" else None
     loaded = load_arm(spec, arm, pair, models=models, speed=speed, rules=rules, devices=devices)
     try:
         return run_loaded(spec, arm, loaded, models=models, n=n, items=items, shard=shard, n_shards=n_shards,
-                          speed=speed, rules=rules, filter_tok=filter_tok, code_commit=code_commit)
+                          speed=speed, rules=rules, code_commit=code_commit)
     finally:
         if loaded.generator is not None:
             loaded.generator.close()

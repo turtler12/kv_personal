@@ -155,7 +155,7 @@ def main() -> None:
         try:
             with torch.inference_mode():
                 res = run_loaded(spec, arm, loaded, models={tgt_spec.name: tgt_spec, src_spec.name: src_spec}, n=n, items="eval", shard=None,
-                                 n_shards=1, speed=speed, rules=rules, filter_tok=None,
+                                 n_shards=1, speed=speed, rules=rules,
                                  root=lambda rel, r=rep: tmp / r / rel)
             st = dict(gen.engine.stats)
         finally:

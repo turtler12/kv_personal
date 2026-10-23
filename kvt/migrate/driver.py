@@ -176,12 +176,10 @@ class PodResolver:
         return load_prompt_set(name)
 
     def items(self, spec: EvalSpec, which: ItemSet, rules: GlobalsConfig) -> Sequence[BenchItem]:
-        from kvt.config.load import load_model
         from kvt.evals.benches import bench
         from kvt.evals.protocol import eval_items
 
-        tok = self.tokenizer(load_model(rules.items.filter_tokenizer))
-        return eval_items(spec, bench(spec.bench), which, tok, rules=rules)
+        return eval_items(spec, bench(spec.bench), which, rules=rules)
 
     def bench(self, name: str) -> tuple[str, str | None]:
         from kvt.evals.benches import bench

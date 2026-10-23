@@ -17,8 +17,6 @@ from typing import TYPE_CHECKING, Literal, Protocol
 from kvt.config.schema import BackendId, MapDtype
 
 if TYPE_CHECKING:
-    from transformers import PreTrainedTokenizerBase
-
     from kvt.scoring.common import Reply
 
 ArmKind = Literal["native", "qonly", "mapped", "control"]
@@ -196,13 +194,13 @@ class BenchItem:
 
 class Bench(Protocol):
     """A kept benchmark loader (``kvt/evals/benches``). ``version`` enters result_key; ``items`` is deterministic and
-    applies the length filters with the ``filter_tokenizer`` (critic #13); task splits exist when ``task_splits``."""
+    tokenizer-free (no length filter); task splits exist when ``task_splits``."""
 
     name: str
     version: str
     task_splits: bool
 
-    def items(self, which: ItemSet, filter_tok: PreTrainedTokenizerBase) -> Sequence[BenchItem]: ...
+    def items(self, which: ItemSet) -> Sequence[BenchItem]: ...
 
     def extract(self, text: str) -> str | None:
         """The answer named by ``text``, or None. ``text`` is ALREADY the answer part of the turn: the caller cut it

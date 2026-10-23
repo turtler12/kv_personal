@@ -44,7 +44,7 @@ def test_native_and_identity_mapped_generate_alike(roots, adapter, monkeypatch):
         loaded = Loaded(model=m, tok=adapter.tok, decoder=adapter, source=adapter, slot_map=smap, generator=gen)
         with torch.no_grad():
             path = run_loaded(spec, arm, loaded, models={m.name: m}, n=4, items="eval", shard=None, n_shards=1,
-                              speed=speed, rules=rules, filter_tok=None)
+                              speed=speed, rules=rules)
         gen.close()
         _, rows = read_with_shards(path)
         out[arm.kind] = {rid: ResultRow.from_json(r) for rid, r in rows.items()}

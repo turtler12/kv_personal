@@ -1,4 +1,4 @@
-"""Where the bench loaders read their pinned inputs, and the filter-tokenizer length cache.
+"""Where the bench loaders read their pinned inputs, and a tokenizer-keyed length cache.
 
 Two declared data pins (SCHEMAS.md section 13; restored to hot before an eval step, never fetched by it):
 
@@ -9,10 +9,10 @@ Two declared data pins (SCHEMAS.md section 13; restored to hot before an eval st
   ContractNLI and LongHealth parquet), read with ``load_dataset`` at the pinned revisions exactly as the old loaders
   did (row order defines the item ids).
 
-A missing file raises ``FileNotFoundError`` naming the pin: eval steps never download. Item-length filters count
-tokens with ONE pinned tokenizer for every pair (:func:`filter_tokenizer`: ``globals [items].filter_tokenizer``, the
-ModelSpec whose tokenizer revision pins it; critic #13); counts are cached in ``_hot/tokcache`` under the tokenizer's
-content digest.
+A missing file raises ``FileNotFoundError`` naming the pin: eval steps never download. No eval item set depends on a
+tokenizer (lily-merge 2026-10-23: the one pinned filter tokenizer, ``globals [items].filter_tokenizer``, was removed;
+each pair's windows are counted in each model's own tokenizer, ``kvt.evals.lengths``). :func:`count_tokens` caches
+counts in ``_hot/tokcache`` under the tokenizer's content digest.
 """
 
 from __future__ import annotations
@@ -30,9 +30,7 @@ from kvt.store.atomic import read_text, write_text_atomic
 if TYPE_CHECKING:
     from transformers import PreTrainedTokenizerBase
 
-    from kvt.config.schema import GlobalsConfig
-
-__all__ = ["HF_PIN", "RAW_PIN", "count_tokens", "filter_tokenizer", "hf_dataset", "parquet_rows", "parquet_url",
+__all__ = ["HF_PIN", "RAW_PIN", "count_tokens", "hf_dataset", "parquet_rows", "parquet_url",
            "raw_file", "raw_json", "raw_text", "tokenizer_digest"]
 
 RAW_PIN = "eval-raw"
@@ -82,14 +80,6 @@ def parquet_url(url: str, *, split: str) -> Sequence[Mapping[str, Any]]:
 
 
 # ------------------------------------------------------------------------------------------------- token counts
-def filter_tokenizer(rules: GlobalsConfig) -> PreTrainedTokenizerBase:
-    """The pinned tokenizer every item-length filter counts with (module doc)."""
-    from kvt.config.load import load_model
-    from kvt.models.registry import load_tokenizer
-
-    return load_tokenizer(load_model(rules.items.filter_tokenizer))
-
-
 _DIGESTS: weakref.WeakKeyDictionary[object, str] = weakref.WeakKeyDictionary()
 
 

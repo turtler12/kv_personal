@@ -4,7 +4,8 @@
 * ``data_hot``: a hot root whose eval data pins point at this node's caches (``~/.cache/huggingface/kvt-raw`` and the
   ``datasets`` cache), so the real loaders run offline; the legacy LongBench v2 token counts (same Qwen3-1.7B
   tokenizer revision) seed the token cache. Skips when the caches are absent (golden checks then run on the pod).
-* ``qwen_tok``: the pinned filter tokenizer from the local HF hub cache (tokenizer files only).
+* ``qwen_tok``: the Qwen3-1.7B tokenizer from the local HF hub cache (tokenizer files only; the legacy goldens'
+  length-filter tokenizer: the filter itself was removed 2026-10-23).
 """
 
 from __future__ import annotations
@@ -61,7 +62,7 @@ def qwen_tok():
 
 @pytest.fixture
 def seeded_tokcache(data_env: Path, qwen_tok) -> None:  # noqa: ANN001
-    """The legacy LongBench v2 prefill counts (Qwen3-1.7B @ 70d244cc86cc = the filter tokenizer pin) as the cache."""
+    """The legacy LongBench v2 prefill counts (Qwen3-1.7B @ 70d244cc86cc, the legacy filter tokenizer) as the cache."""
     path = data_env / "_hot" / "tokcache" / f"longbench2_28k-prefill-{sources.tokenizer_digest(qwen_tok)}.json"
     if not path.exists() and LB2_LEGACY.exists():
         path.parent.mkdir(parents=True, exist_ok=True)

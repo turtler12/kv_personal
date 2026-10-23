@@ -50,7 +50,7 @@ def bench(monkeypatch):
 def run(spec, gen, *, n=6, items="eval", shard=None, n_shards=1, arm=ARM):  # noqa: ANN001, ANN201
     loaded = Loaded(model=MODEL, tok=TOK, generator=gen)
     return run_loaded(spec, arm, loaded, models={MODEL.name: MODEL}, n=n, items=items, shard=shard, n_shards=n_shards,
-                      speed=SpeedConfig(), rules=RULES, filter_tok=None, code_commit="abc")
+                      speed=SpeedConfig(), rules=RULES, code_commit="abc")
 
 
 def rows_of(path):  # noqa: ANN001, ANN201

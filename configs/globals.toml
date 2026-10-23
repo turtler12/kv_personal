@@ -13,7 +13,6 @@ corpus_identity = "doc_id"          # doc_overlap = "exclude" compares doc ids (
 
 [items]                             # eval items
 namespace = "qwen3-kv-transfer-{name}-v1"   # item-sampling namespace (old reason_benches spec names)
-filter_tokenizer = "qwen3-1.7b"     # for a bench with a length filter (none since fair-evals; kept: hashed)
 train_cap = 1280                    # task-train items used (old taskdata.TRAIN_CAP)
 
 [fit]                               # stage-1 solves

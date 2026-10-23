@@ -168,7 +168,7 @@ def config_dataclass(cls: type) -> type:
 
 
 Auto: TypeAlias = Literal["auto"]
-RopeConvention: TypeAlias = Literal["half", "interleaved", "none"]
+RopeConvention: TypeAlias = Literal["half", "none"]
 MapDtype: TypeAlias = Literal["bf16", "fp32"]
 SolveDtype: TypeAlias = Literal["float32", "float64"]
 Supervise: TypeAlias = Literal["think", "answer", "both"]
@@ -239,9 +239,9 @@ class ModelSpec(_Config):
     checkpoint's tokenizer and template so a pair sees identical ids (``ministral-3b`` uses the 128B's, critic #25;
     ``--plan`` refuses differing fingerprints, DECISIONS #20). ``seq_prefix`` = start tokens of RAW sequences only
     (stage-1 docs, raw choice prompts); chat formats own theirs; encoding uses ``add_special_tokens=False``.
-    ``thinking`` (DECISIONS #23): ``toggle`` (Qwen3), ``always`` (GLM) or ``never`` (ERNIE, Mistral), read only by
+    ``thinking`` (DECISIONS #23): ``toggle`` (Qwen3), ``always`` (GLM) or ``never`` (Mistral), read only by
     ``kvt.models.thinking``. ``rope`` = the RoPE convention of EVERY cache slot (``"none"`` without RoPE; ``"half"`` =
-    half-split, incl. GLM's de-interleaved write; ``"interleaved"`` = ERNIE-4.5). ``context_max`` = the REAL trained
+    half-split, incl. GLM's de-interleaved write). ``context_max`` = the REAL trained
     window (DECISIONS #32; Qwen3 32768, not its config's 40960). ``hf_cache`` = the weight cache root ``kvt/paths.py``
     derives (critic #20). ``sampling`` = the model's officially recommended profiles (every generation of this model
     uses them); not in :meth:`identity`: answer / result keys hash them with the globals ``sampling`` section
@@ -565,7 +565,7 @@ class ReldepthRidgeConfig(_Config):
     table (zeros for the previous token at a sequence start), one block shared by every target layer; position-free,
     so it joins the RoPE-free design. Every map application supplies it from the token ids (no receiver forward).
     Source adapters: ``gqa``, ``qwen3_5`` (the block joins every k / v / h group) and ``mla_dsa``
-    (``kvt.fit.TOKEN_FEATURE_ADAPTERS``; any other is refused at plan time).
+    (``ModelAdapter.token_features``; any other is refused at plan time).
     ``embed_win`` = a causal window of those rows, ``[E_t, E_{t-1}, mean E_{t-2..t-5}, mean E_{t-6..t-13},
     mean E_{t-14..t-29}]`` (means over the lags inside the sequence, zeros when none; resets as ``embed_t_tm1``)."""
 
@@ -1640,11 +1640,11 @@ class DocRules(_Config):
 
 @config_dataclass
 class ItemRules(_Config):
-    """Eval items: sampling ``namespace`` (``str.format`` over the bench's sampling ``{name}``); the ModelSpec whose
-    tokenizer measures every item-length filter, for every pair (critic #13); ``train_cap`` task-train items used."""
+    """Eval items: sampling ``namespace`` (``str.format`` over the bench's sampling ``{name}``); ``train_cap``
+    task-train items used. No tokenizer: eval item sets are tokenizer-free (lily-merge 2026-10-23 removed
+    ``filter_tokenizer``; per-pair windows count in each model's own tokenizer, ``kvt.evals.lengths``)."""
 
     namespace: str
-    filter_tokenizer: str
     train_cap: int
 
     def _check(self) -> None:

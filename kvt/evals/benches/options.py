@@ -25,14 +25,12 @@ from kvt.evals.benches.core import BenchBase, Record, salted_sha
 from kvt.evals.benches.select import sampled_documents, select, whole_documents
 
 if TYPE_CHECKING:
-    from transformers import PreTrainedTokenizerBase
-
     from kvt.config.schema import GlobalsConfig
 
 __all__ = ["OptionBench", "option_benches"]
 
 # records(filter tokenizer, the bench's globals limits) -> the dataset rows
-Records = Callable[["PreTrainedTokenizerBase | None", Mapping[str, Any]], Sequence[Mapping[str, Any]]]
+Records = Callable[[Mapping[str, Any]], Sequence[Mapping[str, Any]]]
 
 
 @dataclass
@@ -41,7 +39,7 @@ class OptionBench(BenchBase):
     -> the template fields; ``options(metadata)`` -> the option texts as the prompts use them; ``label(metadata)`` ->
     the correct option index."""
 
-    records: Records = field(default=lambda tok, lim: [], repr=False)
+    records: Records = field(default=lambda lim: [], repr=False)
     spec: str = ""
     dataset: str = ""
     split: str = ""
@@ -54,9 +52,9 @@ class OptionBench(BenchBase):
     options: Callable[[Mapping[str, Any]], list[str]] = field(default=lambda m: [], repr=False)
     label: Callable[[Mapping[str, Any]], int] = field(default=lambda m: 0, repr=False)
 
-    def _load_eval(self, rules: GlobalsConfig, filter_tok: PreTrainedTokenizerBase | None) -> list[Record]:
+    def _load_eval(self, rules: GlobalsConfig) -> list[Record]:
         ns = self.namespace(rules, self.spec)
-        samples = select(self.records(filter_tok, self.limits(rules)), dataset=self.dataset, split=self.split,
+        samples = select(self.records(self.limits(rules)), dataset=self.dataset, split=self.split,
                          text_key=self.text_key, id_key=self.id_key, namespace=ns, metadata_keys=self.metadata_keys)
         if self.doc_sampling is not None:
             assert self.group_key is not None
@@ -70,14 +68,14 @@ class OptionBench(BenchBase):
 
 # ------------------------------------------------------------------------------------------------- record sources
 def _hub(dataset: str, rev: str, split: str, name: str | None = None) -> Records:
-    return lambda tok, lim: sources.hf_dataset(dataset, name=name, split=split, revision=rev)
+    return lambda lim: sources.hf_dataset(dataset, name=name, split=split, revision=rev)
 
 
 # QuALITY ----------------------------------------------------------------------------------------
 QUALITY_REV = "4892b065e6a40f44fa61bc406df4c35fe91e9290"
 
 
-def quality_records(tok: PreTrainedTokenizerBase | None, lim: Mapping[str, Any]) -> list[dict[str, Any]]:
+def quality_records(lim: Mapping[str, Any]) -> list[dict[str, Any]]:
     """The validation rows, each article cut to its first ``max_article_chars`` (old ``_MAX_ARTICLE_CHARS``; no eval
     article is cut)."""
     rows = sources.hf_dataset("tasksource/QuALITY", name=None, split="validation", revision=QUALITY_REV)
@@ -168,7 +166,7 @@ def longbench2_raw() -> tuple[dict[str, Any], ...]:
     return tuple(sources.raw_json(f"longbench2/{LONGBENCH2_REV}/data.json"))
 
 
-def longbench2_records(tok: PreTrainedTokenizerBase | None, lim: Mapping[str, Any]) -> list[dict[str, Any]]:
+def longbench2_records(lim: Mapping[str, Any]) -> list[dict[str, Any]]:
     """Every question of the release (503), sorted by ``_id``; multi-document contexts are one concatenated context,
     never cut."""
     return [{"id": x["_id"], "question": x["question"], "context": x["context"],
@@ -209,21 +207,21 @@ def option_benches() -> list[OptionBench]:
             options=lambda m: [str(o).strip() for o in m["options"]], label=lambda m: int(m["gold_label"]) - 1),
         OptionBench(
             name="contractnli_d50q10", task="contractnli", spec="contractnli",
-            records=lambda tok, lim: sources.parquet_url(CONTRACTNLI_URL, split="test"),
+            records=lambda lim: sources.parquet_url(CONTRACTNLI_URL, split="test"),
             dataset="kiddothe2b/contract-nli", split="test", text_key="hypothesis",
             group_key="premise", doc_sampling=(50, 10), metadata_keys=("premise", "hypothesis", "label"),
             fields=lambda m, t: {"premise": m["premise"], "hypothesis": m["hypothesis"]},
             options=lambda m: list(CONTRACTNLI_OPTIONS), label=lambda m: int(m["label"])),
         OptionBench(
             name="bamboo_paperqa_16k", task="bamboo", spec="bamboo_paperqa_16k",
-            records=lambda tok, lim: bamboo_records(sources.raw_text(bamboo_file("paperqa_16k.jsonl"))),
+            records=lambda lim: bamboo_records(sources.raw_text(bamboo_file("paperqa_16k.jsonl"))),
             dataset="RUCAIBox/BAMBOO", split="paperqa_16k", text_key="question",
             group_key="content", metadata_keys=("content", "question", "options", "label"),
             fields=lambda m, t: {"paper": m["content"].strip(), "question": m["question"]},
             options=lambda m: [str(o).strip() for o in m["options"]], label=lambda m: int(m["label"])),
         OptionBench(
             name="longhealth_test", task="longhealth", spec="longhealth",
-            records=lambda tok, lim: longhealth_records("test", lim),
+            records=lambda lim: longhealth_records("test", lim),
             dataset="HaimingW/ptb-longhealth", split="test", text_key="question_text", id_key="uid",
             group_key="patient_id",
             metadata_keys=("context_text", "question_text", "patient_id", "question_no", "answer", *_LH_LETTERS),

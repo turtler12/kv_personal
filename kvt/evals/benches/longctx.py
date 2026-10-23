@@ -40,8 +40,6 @@ from kvt import paths
 from kvt.evals.benches.core import BenchBase, Record, salted_sha
 
 if TYPE_CHECKING:
-    from transformers import PreTrainedTokenizerBase
-
     from kvt.config.schema import GlobalsConfig
 
 __all__ = ["LONGCTX_PIN", "MRCR_DIR", "RULER_DIR", "MrcrBench", "RulerBench", "build_pin", "build_ruler_pin",
@@ -91,7 +89,7 @@ class RulerBench(BenchBase):
     """A RULER set in the simonjegou layout, ``<dir>/<length>/test-00000-of-00001.parquet`` of a data pin, chosen by
     :func:`ruler_set` from the bench's limits (module doc)."""
 
-    def _load_eval(self, rules: GlobalsConfig, filter_tok: PreTrainedTokenizerBase | None) -> list[Record]:
+    def _load_eval(self, rules: GlobalsConfig) -> list[Record]:
         import pyarrow.parquet as pq
 
         limits = self.limits(rules)
@@ -142,7 +140,7 @@ def mrcr_transcript(messages: Sequence[dict[str, Any]]) -> str:
 
 @dataclass
 class MrcrBench(BenchBase):
-    def _load_eval(self, rules: GlobalsConfig, filter_tok: PreTrainedTokenizerBase | None) -> list[Record]:
+    def _load_eval(self, rules: GlobalsConfig) -> list[Record]:
         import pyarrow.parquet as pq
 
         keys = ("n_needles", "n_chars", "random_string_to_prepend", "desired_msg_index", "total_messages")

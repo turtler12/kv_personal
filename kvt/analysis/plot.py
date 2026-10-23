@@ -154,8 +154,7 @@ class PlotInputs:
 
     @classmethod
     def default(cls, artifacts: Mapping[str, PairArtifacts], *, root: Path | None = None) -> PlotInputs:
-        """Item lists from the bench loaders (data pins + ``GlobalsConfig.items.filter_tokenizer``), versions from the
-        benches."""
+        """Item lists from the bench loaders (data pins; tokenizer-free), versions from the benches."""
         from kvt.analysis.results import item_list
         from kvt.config.load import load_globals, load_model
         from kvt.evals.benches import bench
@@ -164,15 +163,14 @@ class PlotInputs:
         from kvt.models.registry import load_tokenizer
 
         rules = load_globals()
-        tok = cache(lambda: load_tokenizer(load_model(rules.items.filter_tokenizer)))
         tok_of = cache(lambda model: load_tokenizer(load_model(model)))
 
         def lengths_of(spec: EvalSpec, model: str) -> Mapping[str, ItemLength]:
             b = bench(spec.bench)
-            items = eval_items(spec, b, "eval", tok() if b.uses_filter else None, rules=rules)
+            items = eval_items(spec, b, "eval", rules=rules)
             return item_lengths(spec, items, load_model(model), tok_of(model), bench_version=b.version)
 
-        return cls(artifacts=artifacts, items_of=lambda spec: item_list(spec, tok, rules=rules),
+        return cls(artifacts=artifacts, items_of=lambda spec: item_list(spec, rules=rules),
                    bench_version=lambda b: bench(b).version, root=root, lengths_of=lengths_of)
 
 

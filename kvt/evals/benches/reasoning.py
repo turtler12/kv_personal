@@ -19,8 +19,6 @@ from kvt.evals.benches import sources
 from kvt.evals.benches.core import BenchBase, Record, salted_sha
 
 if TYPE_CHECKING:
-    from transformers import PreTrainedTokenizerBase
-
     from kvt.config.schema import GlobalsConfig
 
 __all__ = ["MATH500_FILE", "ZEBRA_FILE", "Math500Bench", "ZebraBench"]
@@ -38,7 +36,7 @@ def _size(row_id: str) -> str:
 
 @dataclass
 class ZebraBench(BenchBase):
-    def _load_eval(self, rules: GlobalsConfig, filter_tok: PreTrainedTokenizerBase | None) -> list[Record]:
+    def _load_eval(self, rules: GlobalsConfig) -> list[Record]:
         by_puzzle: dict[str, dict] = {}
         for r in sources.parquet_rows(ZEBRA_FILE):
             p = r["id"].split("#")[0]
@@ -56,7 +54,7 @@ class ZebraBench(BenchBase):
 
 @dataclass
 class Math500Bench(BenchBase):
-    def _load_eval(self, rules: GlobalsConfig, filter_tok: PreTrainedTokenizerBase | None) -> list[Record]:
+    def _load_eval(self, rules: GlobalsConfig) -> list[Record]:
         n = self.limits(rules)["n"]
         rows = [json.loads(ln) for ln in sources.raw_text(MATH500_FILE).splitlines() if ln.strip()]
         if len(rows) != n or len({r["unique_id"] for r in rows}) != n:

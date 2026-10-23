@@ -99,8 +99,7 @@ def test_endpoints() -> None:
 def test_eval_registry() -> None:
     reg = load_evals()
     assert {k: len(v) for k, v in reg.suites.items()} == {"full18": 18, "ladder": 20, "core13": 13, "screen6": 6,
-                                                           "screen8": 8, "think_only": 10, "mistral13": 13, "off12": 12,
-                                                           "ernie3": 3}
+                                                           "screen8": 8, "think_only": 10, "mistral13": 13, "off12": 12}
     assert list(reg.suites["screen8"]) == [*reg.suites["screen6"], "ruler", "mrcr"]
     assert set(reg.suites["ladder"]) == set(reg.suites["full18"]) | {"deveval@on", "bcb@on"}
     off = ("off",)
@@ -122,7 +121,9 @@ def test_eval_registry() -> None:
     assert all(e.dataset in reg.datasets and e.output == reg.evals[f"{e.dataset}@{reg.datasets[e.dataset][0]}"].output
                for e in reg.evals.values())                                       # output is per dataset
     g = load_globals()
-    assert g.items.filter_tokenizer == "qwen3-1.7b" and g.evals.context_cap == 32768 and g.runner.screen_n == 100
+    assert g.evals.context_cap == 32768 and g.runner.screen_n == 100
+    # lily-merge 2026-10-23 (decision 5): eval item sets are tokenizer-free; no ItemRules field names a tokenizer
+    assert not [f for f in vars(g.items) if "tok" in f]
     assert g.runner.pass_ == "full"
     for e in reg.evals.values():
         assert e.seed == 0 and (e.sampling is None) == (e.mode == "choice")
@@ -493,7 +494,6 @@ def test_job_evals_are_what_ran() -> None:
     assert glm == list(reg.select(("think_only",), ("on",))) and len(glm) == 10
     assert set(glm) == {f"{d}@on" for d, m in reg.datasets.items()                         # every thinking-on eval
                         if "on" in m and d != "ruler_vt"}            # but the rulervt multi-hop diagnostic (Qwen only)
-    assert list(reg.select(("ernie3",), ("off",))) == ["quality@off", "deveval@off", "qmsum@off"]
 
 
 def test_answer_caps() -> None:
@@ -596,7 +596,7 @@ def test_method_smoke_pair_and_smoke_pipeline() -> None:
 # ------------------------------------------------------------------------------------------------- R1 refactor
 REAL_WINDOW = {"qwen3-0.6b": 32768, "qwen3-1.7b": 32768, "qwen3-4b": 32768, "qwen3-8b": 32768, "qwen3-14b": 32768,
                "qwen3-32b": 32768, "ministral-3b": 262144, "mistral-128b": 262144, "glm4.7-flash": 202752,
-               "glm5.3": 1048576, "ernie-0.3b": 131072, "ernie-21b": 131072, "qwen3.5-0.8b": 262144,
+               "glm5.3": 1048576, "qwen3.5-0.8b": 262144,
                "qwen3.5-2b": 262144, "qwen3.5-4b": 262144, "qwen3.5-9b": 262144, "qwen3.5-27b": 262144,
                "qwen3.8-27b": 262144}
 

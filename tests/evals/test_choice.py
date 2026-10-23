@@ -88,7 +88,7 @@ def test_run_choice_rows_and_resume(roots, adapter, monkeypatch):
 
     def go(n):  # noqa: ANN001, ANN202
         return run_loaded(s, arm, loaded, models={adapter.spec.name: adapter.spec}, n=n, items="eval", shard=None,
-                          n_shards=1, speed=SpeedConfig(), rules=RULES, filter_tok=None)
+                          n_shards=1, speed=SpeedConfig(), rules=RULES)
 
     path = go(3)
     _, rows = read_with_shards(path)
