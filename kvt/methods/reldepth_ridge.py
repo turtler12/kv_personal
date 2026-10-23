@@ -292,8 +292,11 @@ class ReldepthRidge:
     target_cov: ClassVar[bool] = False
 
     def fit(self, cfg: ReldepthRidgeConfig, ctx: Stage1Context) -> tuple[SlotMap, Record]:
+        from kvt import paths
+
         s = _solve(cfg, ctx, every_choice=False)
-        got = heldout_pass(s.maps(ctx), ctx, tag="base", nll=False) if ctx.docs().select else {}
+        run = ctx.docs().select and (bool(s.auto) or paths.stage1_heldout())   # off: diagnostic only, map unchanged
+        got = heldout_pass(s.maps(ctx), ctx, tag="base", nll=False) if run else {}
         out, rec, _ = _choose(s, got, ctx)
         return out, rec
 

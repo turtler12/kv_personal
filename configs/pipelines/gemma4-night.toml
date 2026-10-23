@@ -38,11 +38,11 @@ arms = ["native:source", "map:sup1k_nu15", "map:sup1k_nu15_r64", "map:sup1k_nu15
 
 [[jobs]]                             # round 4: a richer source (E4B: 2 KV heads, 24 own-KV layers) with the E2B's best setup
 pair = "gemma-4-e4b__gemma-4-31b"
-maps = ["sup1k_nu12_p32"]
+maps = ["sup1k_nu8_p32"]
 controls = []
 evals = ["deveval", "longbench2", "zebralogic@on"]   # user: + ZebraLogic (thinking on) as a diagnostic for the E4B map
 think = ["off"]
-arms = ["native:source", "map:sup1k_nu12_p32", "native:receiver", "qonly:receiver"]
+arms = ["native:source", "map:sup1k_nu8_p32", "native:receiver", "qonly:receiver"]
 
 [[plots]]
 name = "gemma4-night"

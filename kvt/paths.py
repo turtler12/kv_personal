@@ -71,6 +71,21 @@ def pod_id() -> str:
     return _seg(pod)
 
 
+def slot_cache_share(default: float) -> float:
+    """``$KVT_SLOT_CACHE_SHARE``: the slot cache's share of (free hot disk + its own bytes), else ``default``
+    (``kvt.stats.slot_cache.DISK_SHARE``); lower it when a run's own artifacts are huge (h-feature moments). Speed
+    only: a hit is bitwise the capture."""
+    value = os.environ.get("KVT_SLOT_CACHE_SHARE", "")
+    return float(value) if value else default
+
+
+def stage1_heldout() -> bool:
+    """``$KVT_STAGE1_HELDOUT`` = off: a stage-1 fit whose intercepts need no held-out choice skips its held-out NRMSE
+    pass (a record diagnostic only; the map is unchanged). Speed only, never keyed: an hour per fit on a Gemma-4-E4B
+    source (32 select docs, 31B slots at stride 1). Default on."""
+    return os.environ.get("KVT_STAGE1_HELDOUT", "on") != "off"
+
+
 def tp_lockstep() -> bool:
     """``$KVT_TP_LOCKSTEP`` = 1: tensor-parallel rank processes run the ``kvt.dist.tp.lockstep`` debug checks (ranks
     compare values every rank must compute identically; off = no communication)."""

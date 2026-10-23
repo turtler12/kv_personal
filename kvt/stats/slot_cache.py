@@ -41,8 +41,7 @@ from kvt.store import atomic
 log = logging.getLogger(__name__)
 
 SLOTS_FORMAT = "kvt-slots-v1"
-DISK_SHARE = float(os.environ.get("KVT_SLOT_CACHE_SHARE", "0.5"))   # share of (free hot disk + the cache's own
-#                           bytes) the cache may fill; lower it when a run's own artifacts are huge (h-feature moments)
+DISK_SHARE = 0.5          # share of (free hot disk + the cache's own bytes) the cache may fill (paths.slot_cache_share)
 ENTRY_SHARE = 0.25        # largest entry, as a share of that budget (bigger: the next doc would evict it unread)
 READ_THREADS = 8          # parallel preads per read (one thread reads a few GB/s; the pod's disk ~50 GB/s)
 ALIGN = 4096              # data offset of an entry (page-aligned reads)
@@ -183,7 +182,7 @@ class SlotCache:
                             continue
                         entries.append((st.st_mtime, st.st_size, f))
         held = sum(size for _t, size, _f in entries)
-        budget = DISK_SHARE * (shutil.disk_usage(top).free + held)
+        budget = paths.slot_cache_share(DISK_SHARE) * (shutil.disk_usage(top).free + held)
         if nbytes > ENTRY_SHARE * budget:
             log.warning("slot cache: a %.1f GB entry exceeds %.0f%% of the %.1f GB budget; not cached", nbytes / 1e9,
                         100 * ENTRY_SHARE, budget / 1e9)
