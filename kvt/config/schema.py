@@ -544,7 +544,8 @@ class DocSetConfig(_Config):
                       "chat sequences already)")
 
     def spec_str(self) -> str:
-        return f"{self.source}:{self.name}"
+        """``source:name`` (``+frame`` for a chat-framed set: records only, never hashed)."""
+        return f"{self.source}:{self.name}" + ("" if self.frame == "raw" else f"+{self.frame}")
 
 
 @config_dataclass

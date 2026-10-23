@@ -87,7 +87,7 @@ def test_user_turn_docs(toy) -> None:
     assert for_spec(RCV_SPEC).head_for(False) == HEAD and head[0] == 1 and head.count(1) == 1 and n == 13
     assert [d.id for d in ds.train] == [d.id for d in raw.train]      # same docs (eligibility is on the content)
     assert [d.id for d in ds.select] == [d.id for d in raw.select] and len(ds.select) == 3
-    assert ds.sha != raw.sha and ds.spec == raw.spec
+    assert ds.sha != raw.sha and ds.spec == raw.spec + "+user_turn" and raw.spec == "pool:toy"
     for f, r in zip((*ds.train, *ds.select), (*raw.train, *raw.select), strict=True):
         assert len(f.ids) == 24 and list(f.ids[:n]) == head            # train AND select docs framed, exact length
         assert f.ids[n:] == r.ids[1:1 + 24 - n]                         # the raw docs' content ids, shifted
