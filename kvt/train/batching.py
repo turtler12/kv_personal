@@ -364,24 +364,28 @@ class PairObjective:
                              for i, (n, r) in enumerate(zip(c, rows, strict=True))])
         example = example.pin_memory() if self.device.type == "cuda" else example
         tr = None
-        if len(exs) == 1:
-            if cfg is not None:
-                with self._capture(cfg) as tr:
-                    out = tgt.forward(ids, cache, position_ids=pos, logits_to_keep=c[0])
+        # every step's lengths differ: cuDNN attention builds a plan per new shape and its fused graph failed to
+        # execute mid-run on Gemma-4-E4B -> 31B (H200, 2026-10-23); flash / mem-efficient agree to bf16 rounding
+        with sdpa_no_cudnn():
+            if len(exs) == 1:
+                if cfg is not None:
+                    with self._capture(cfg) as tr:
+                        out = tgt.forward(ids, cache, position_ids=pos, logits_to_keep=c[0])
+                else:
+                    on = torch.is_grad_enabled() and self.speed.recompute
+                    with recompute_layers(tgt.decoder_layers(), enabled=on):
+                        out = tgt.forward(ids, cache, position_ids=pos, logits_to_keep=c[0])
+                logits = out.logits[0] if rows[0] is None else out.logits[0][rows[0].to(out.logits.device)]
             else:
-                with recompute_layers(tgt.decoder_layers(), enabled=torch.is_grad_enabled() and self.speed.recompute):
-                    out = tgt.forward(ids, cache, position_ids=pos, logits_to_keep=c[0])
-            logits = out.logits[0] if rows[0] is None else out.logits[0][rows[0].to(out.logits.device)]
-        else:
-            starts = [sum(c[:i]) for i in range(len(c))]
-            keep: int | Tensor = sum(c)
-            if any(r is not None for r in rows):
-                keep = torch.cat([torch.arange(s0, s0 + n, device=dev) if r is None else r.to(dev) + s0
-                                  for s0, n, r in zip(starts, c, rows, strict=True)])
-            with tgt.pack(c, [a + b for a, b in zip(p, c, strict=True)]):  # type: ignore[attr-defined]
-                out = tgt.forward(ids, tgt.pack_prefix(cache, p, c), position_ids=pos,  # type: ignore[attr-defined]
-                                  logits_to_keep=keep)
-            logits = out.logits[0]
+                starts = [sum(c[:i]) for i in range(len(c))]
+                keep: int | Tensor = sum(c)
+                if any(r is not None for r in rows):
+                    keep = torch.cat([torch.arange(s0, s0 + n, device=dev) if r is None else r.to(dev) + s0
+                                      for s0, n, r in zip(starts, c, rows, strict=True)])
+                with tgt.pack(c, [a + b for a, b in zip(p, c, strict=True)]):  # type: ignore[attr-defined]
+                    out = tgt.forward(ids, tgt.pack_prefix(cache, p, c), position_ids=pos,  # type: ignore[attr-defined]
+                                      logits_to_keep=keep)
+                logits = out.logits[0]
         del out
         return StudentOut(logits=logits.to(self.device), example=example, trace=None), tr
 
