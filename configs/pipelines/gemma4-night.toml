@@ -36,12 +36,6 @@ arms = ["native:source", "map:sup1k_nu15", "map:sup1k_nu15_r64", "map:sup1k_nu15
         "map:sup1k_nu15_ctx", "map:sup1k_nu15+nativehead", "map:sup1k_nu15_frame", "map:sup1k_nu15_p128_frame",
         "map:sup1k_nu15_p128_ctx", "native:receiver", "qonly:receiver"]
 
-[[jobs]]                             # round 3: the DevEval task map (stage 2 on the 31B's own traces of 454 DevEval train
-pair = "gemma-4-e2b__gemma-4-31b"    # items, disjoint from the 200 eval items) and its E2B + LoRA control (same traces)
-maps = ["task_deveval_nu15"]
-controls = ["lora_r3_task_deveval"]
-arms = ["map:task_deveval_nu15", "control:lora_r3_task_deveval"]
-
 [[jobs]]                             # round 4: a richer source (E4B: 2 KV heads, 24 own-KV layers) with the E2B's best setup
 pair = "gemma-4-e4b__gemma-4-31b"
 maps = ["sup1k_nu24_p128"]
@@ -51,4 +45,4 @@ arms = ["native:source", "map:sup1k_nu24_p128", "native:receiver", "qonly:receiv
 [[plots]]
 name = "gemma4-night"
 pairs = ["gemma-4-e2b__gemma-4-31b", "gemma-4-e2b-h__gemma-4-31b", "gemma-4-e4b__gemma-4-31b"]
-arms = ["natives", "generic", "task", "controls", "qonly"]
+arms = ["natives", "generic", "qonly"]
