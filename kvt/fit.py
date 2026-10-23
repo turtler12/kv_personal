@@ -203,18 +203,25 @@ def doc_set(ctx: PlanContext, cfg: DocSetConfig, src: ModelSpec, tgt: ModelSpec,
     """``kvt.data.corpora.stage1_docs`` once per content: per plan context, then from ``_hot/tokcache/docset-<key>
     .npz`` (hot only, never pushed). The key = the doc-set config, globals ``docs``, the tokenizer digest, both
     models' ``seq_prefix`` and the receiver's chat format, the source data's identity and the selection code; the
-    file holds the selected ids and the doc-set sha, so a hit neither encodes the pool nor re-hashes its tokens."""
+    file holds the selected ids and the doc-set sha, so a hit neither encodes the pool nor re-hashes its tokens. A
+    chat-framed set (``cfg.frame != "raw"``) is checked against the source's own tokenizer on every call
+    (``kvt.data.corpora.check_frame``), cache hit or not."""
+    from kvt.data.corpora import check_frame
     from kvt.evals.benches.sources import tokenizer_digest
 
+    src_tok = None
+    if cfg.frame != "raw":
+        src_tok = ctx.tokenizer(src.name)
+        check_frame(cfg, src, tgt, tok, src_tok)
     key = h16({"format": DOCSET_FORMAT, "docs": cfg, "rules": ctx.rules.docs, "tokenizer": tokenizer_digest(tok),
                "seq_prefix": [list(src.seq_prefix), list(tgt.seq_prefix)],
                "chat": [tgt.chat, dict(tgt.chat_options)], "data": _data_digest(cfg),
                "code": _code_digest(*DOCSET_CODE)})
-    return ctx.cached(("docset", key), lambda: _cached_doc_set(key, cfg, src, tgt, tok, ctx.rules.docs))
+    return ctx.cached(("docset", key), lambda: _cached_doc_set(key, cfg, src, tgt, tok, ctx.rules.docs, src_tok))
 
 
 def _cached_doc_set(key: str, cfg: DocSetConfig, src: ModelSpec, tgt: ModelSpec, tok: PreTrainedTokenizerBase,
-                    rules: DocRules) -> DocSet:
+                    rules: DocRules, src_tok: PreTrainedTokenizerBase | None = None) -> DocSet:
     import io
 
     import numpy as np
@@ -231,7 +238,7 @@ def _cached_doc_set(key: str, cfg: DocSetConfig, src: ModelSpec, tgt: ModelSpec,
                 for (i, f), a, b in zip(meta["docs"], [0, *ends[:-1]], ends, strict=True)]
         n = meta["n_train"]
         return DocSet(spec=meta["spec"], train=tuple(docs[:n]), select=tuple(docs[n:]), sha=meta["sha"])
-    ds = stage1_docs(cfg, src, tgt, tok, rules)
+    ds = stage1_docs(cfg, src, tgt, tok, rules, source_tok=src_tok)
     every = (*ds.train, *ds.select)
     meta = {"format": DOCSET_FORMAT, "spec": ds.spec, "sha": ds.sha, "n_train": len(ds.train),
             "docs": [[d.id, d.family] for d in every]}

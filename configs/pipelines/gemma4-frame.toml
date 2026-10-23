@@ -1,0 +1,24 @@
+# Gemma-4 E2B -> 31B map iteration "chat-framed stage-1 docs" (2026-10-23, branch gemma4-frame): one knob vs the KV-only
+# baseline sup1k_nu15 (configs/pipelines/gemma4.toml: DevEval map .395, E2B .350, 31B .530, q-only .250):
+#   sup1k_nu15_frame : stage1.docs.frame raw -> user_turn (each stage-1 train / select doc = the 31B's thinking-off
+#                      user-turn head "<bos><|turn>user\n" + the same text, still 32768 tokens; stage 2 unchanged)
+# sup1k_nu15 is listed so the plot pairs the two maps; its fit and evals are the stored ones (same recipe, same keys).
+gpus = "auto"
+retries = 3
+retry_backoff_s = [60, 300, 900]
+allow_paid = true                    # the shared 31B answer set (already generated; no new paid rows)
+screen_n = 200
+evals = ["deveval", "longbench2"]    # as gemma4-night (thinking off)
+think = ["off"]
+pass = "screen"
+
+[[jobs]]
+pair = "gemma-4-e2b__gemma-4-31b"
+maps = ["sup1k_nu15", "sup1k_nu15_frame"]
+controls = []
+arms = ["native:source", "map:sup1k_nu15", "map:sup1k_nu15_frame", "native:receiver", "qonly:receiver"]
+
+[[plots]]
+name = "gemma4-frame"
+pairs = ["gemma-4-e2b__gemma-4-31b"]
+arms = ["natives", "generic", "qonly"]

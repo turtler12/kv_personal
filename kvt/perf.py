@@ -368,8 +368,9 @@ def loop(pair: str, map_name: str) -> dict[str, object]:
     dag = timed("plan_s", lambda: plan(ctx))
     timed("nodes_s", lambda: nodes(load_context(pipe)))
     fi = timed("fit_inputs_first_s", lambda: fit_inputs(ctx, pair, map_name))
+    src_tok = None if fi.method.stage1.docs.frame == "raw" else ctx.tokenizer(fi.src.name)  # type: ignore[attr-defined]
     timed("select_docs_uncached_s", lambda: stage1_docs(fi.method.stage1.docs, fi.src, fi.tgt, fi.tok,  # type: ignore[attr-defined]
-                                                        ctx.rules.docs))
+                                                        ctx.rules.docs, source_tok=src_tok))
     fresh = load_context(pipe)
     timed("fit_inputs_new_process_s", lambda: fit_inputs(fresh, pair, map_name))
     timed("fit_inputs_memo_s", lambda: fit_inputs(fresh, pair, map_name))

@@ -95,3 +95,14 @@ smoke in the next section was run.
 * The answers step (OpenRouter, paid; the provider and effort settings are unprobed).
 * Multi-GPU runs: layer split over 2 GPUs, NCCL tensor parallelism, multi-GPU paged decode.
 * The h-feature routes (kind `gemma4` as a source). They are kept in the adapter but are not used by this pair.
+
+## Iteration: chat-framed stage-1 docs (branch gemma4-frame, 2026-10-23)
+
+Recipe `sup1k_nu15_frame` (one knob vs `sup1k_nu15`): `stage1.docs.frame = "user_turn"`. Every stage-1 train and select
+doc becomes the 31B's thinking-off user-turn head `<bos><|turn>user\n` + the same pool text, still exactly 32768
+tokens (the head counts toward the length, so the text is cut shorter by the head). The same docs are selected, and
+source and receiver read identical ids. `kvt.data.corpora.check_frame` refuses the frame when the pair's tokenizer
+fingerprints differ or the two thinking-off heads tokenize differently. The field is hashed only when it is set, so
+every existing docs sha, stats_key and run_key is unchanged. Stage 2 is unchanged. Pipeline:
+`configs/pipelines/gemma4-frame.toml` (DevEval + LongBench v2 at n = 200 against `sup1k_nu15`). It needs its own
+stage-1 moments, because the docs sha differs.

@@ -22,6 +22,10 @@ Selection rules (the old ``kvt/calibration.py`` / ``kvt/data.py`` / ``kvt/task_c
   context_len - len(seq_prefix)`` when ``docs.count_prefix`` (else ``context_len``), checked with
   :func:`kvt.models.base.exactly_one_start`; eligibility is on the content alone, so a prefix never changes which docs
   are used.
+* **Chat frame** (``DocSetConfig.frame = "user_turn"``, pool / hf stage-1 docs): a selected doc is the decoding
+  model's thinking-off user-turn head ids (``encode(head_for(False))``, its own start ids, no ``seq_prefix``) +
+  ``content[:context_len - len(head)]``: exactly ``context_len`` tokens whatever ``count_prefix`` says, the same docs
+  and the same content ids as ``raw`` (eligibility unchanged), train and select docs alike.
 * **Stage-1 split**: without family quotas, train = the first ``n_train`` eligible docs in key order and select = the
   next ``n_select``. With quotas (``{family: n}``, summing to ``n_train``), only the listed families are eligible;
   train = in key order, a doc is taken while its family's quota is open; select = the first ``n_select`` eligible docs
@@ -221,22 +225,43 @@ class _RawSource:
                              f"({len(exclude)} excluded)")
         return a, b
 
-    def _docs(self, picked: Picked, prefix: Sequence[int], context_len: int) -> tuple[Doc, ...]:
-        n = context_len - len(prefix) if self.rules.count_prefix else context_len
+    def _docs(self, picked: Picked, prefix: Sequence[int], context_len: int, *, counted: bool | None = None,
+              start: Sequence[int] | None = None) -> tuple[Doc, ...]:
+        """``prefix + content[:n]`` per picked doc, ``n = context_len - len(prefix)`` when the prefix is ``counted``
+        (default: globals ``docs.count_prefix``) else ``context_len``; each checked to open with ``start`` (default:
+        the prefix) exactly once."""
+        n = context_len - len(prefix) if (self.rules.count_prefix if counted is None else counted) else context_len
         if n < 1:
-            raise ValueError(f"seq_prefix of {len(prefix)} tokens leaves no content in {context_len}")
+            raise ValueError(f"a prefix of {len(prefix)} tokens leaves no content in {context_len}")
+        start = prefix if start is None else start
         out = []
         for r, ids in picked:
             doc = (*prefix, *ids[:n])
-            exactly_one_start(doc, prefix)
+            exactly_one_start(doc, start)
             out.append(Doc(id=r.id, ids=tuple(int(i) for i in doc), family=r.family))
         return tuple(out)
 
+    def frame_ids(self, tok: PreTrainedTokenizerBase) -> tuple[tuple[int, ...], tuple[int, ...]]:
+        """(head ids, start ids) of a ``frame = "user_turn"`` doc: the decoding model's thinking-off user-turn head
+        (``ChatFormat.head_for(False)``, encoded alone) and its start ids (checked to open the head exactly once)."""
+        head = tuple(encode(tok, self.chat.head_for(False)))
+        start = start_ids(self.chat, tok)
+        exactly_one_start(head, start)
+        return head, start
+
     def select(self, cfg: DocSetConfig, tok: PreTrainedTokenizerBase, seq_prefix_ids: tuple[int, ...]) -> DocSet:
+        """``frame = "raw"``: ``seq_prefix_ids`` + content (``count_prefix``); ``"user_turn"``: the chat head ids +
+        the same content ids, the head always counted (``seq_prefix_ids`` unused: the head carries the start ids)."""
         train, select = self._pick(cfg.name, cfg.scan_limit, cfg.families, tok, cfg.context_len, cfg.n_train,
                                    cfg.n_select, quota_first=True)
-        return DocSet.of(cfg.spec_str(), self._docs(train, seq_prefix_ids, cfg.context_len),
-                         self._docs(select, seq_prefix_ids, cfg.context_len))
+        if cfg.frame == "raw":
+            return DocSet.of(cfg.spec_str(), self._docs(train, seq_prefix_ids, cfg.context_len),
+                             self._docs(select, seq_prefix_ids, cfg.context_len))
+        if cfg.frame != "user_turn":
+            raise ValueError(f"unknown doc frame {cfg.frame!r}")
+        head, start = self.frame_ids(tok)
+        return DocSet.of(cfg.spec_str(), self._docs(train, head, cfg.context_len, counted=True, start=start),
+                         self._docs(select, head, cfg.context_len, counted=True, start=start))
 
     def corpus(self, cfg: CorpusData, tok: PreTrainedTokenizerBase, seq_prefix_ids: tuple[int, ...],
                exclude: frozenset[str]) -> tuple[tuple[Doc, ...], tuple[Doc, ...]]:
