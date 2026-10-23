@@ -148,7 +148,7 @@ def main() -> None:
             built = bridge.mapped_prefix(src, tgt, smap_dev, ids, map_dtype=torch.bfloat16)
             sl = src.to_slots(src.prefill(ids.to(dev)).cache)
             man_cache = bridge.mapped_cache({**sl, "tok": [ref_tok(emb, d[:-1])[None]] + [None] * 27}, smap_dev, tgt,
-                                            positions=torch.arange(len(d) - 1), map_dtype=torch.bfloat16)
+                                            positions=torch.arange(len(d) - 1), map_dtype=torch.bfloat16, frozen=False)
             last = torch.tensor([[d[-1]]], device=dev)
             p_pos = torch.tensor([[len(d) - 1]], device=dev)
 
