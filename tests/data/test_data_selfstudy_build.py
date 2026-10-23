@@ -71,3 +71,34 @@ def test_budget_rule_and_pin_roundtrip(roots: Path, tmp_path: Path) -> None:
         assert r.id == b.id
         n = len(user_ids(fmt, tok, r.context + r.instruction, thinking=r.thinking)) + len(tail_ids(fmt, tok, r.thinking))
         assert n == b.prompt_tokens <= L - A
+
+
+def test_long_selection(roots: Path) -> None:
+    """--select long: whole documents in candidate order; short ones skipped unless a family runs short, then the
+    longest remaining fill up (counted); every prompt <= L - A and long rows sit near it; puzzle / chat as natural."""
+    tok = tokenizer("qwen3-8b")
+    spec = load_model("qwen3-8b")
+    cfg = load_prompts(SB.TEMPLATE_SET)
+    thinking = {f: cfg.families[f].thinking for f in SB.FAMILIES}
+    fit = SB.BudgetFit(tok, for_spec(spec), thinking, L, A)
+    base = _units()
+    para = "The river delta formed over millennia. Sediment builds new land.\n"
+    web = [{"key": "web", "family": "web", "source": "fineweb", "uid": f"fineweb:{i}", "group": f"fineweb:{i}",
+            "side": "stream", "text": (para * n).strip()} for i, n in enumerate((20, 400, 30, 500, 350))]
+    code = [dict(u, side="selfstudy", shard=i % 5) for i, u in enumerate(base["code"])]
+    dialogue = [dict(u, side="stream") for u in base["dialogue"]]
+    counts: dict = {}
+    rows, fam = SB.build_rows(base, fit, cfg, n=10, log=lambda _m: None,
+                              long_units={"code": code, "web": web, "dialogue": dialogue}, counts=counts)
+    assert [r.id for r in fam["web"]] == ["web:fineweb:1#0", "web:fineweb:3#0"]        # 0 and 2 too short
+    assert all(L - A - 300 < r.prompt_tokens <= L - A for r in fam["web"])
+    assert counts["web"]["rows_fallback"] == 0 and counts["web"]["sides"] == {"stream": 2}
+    natural, _ = SB.build_rows(base, fit, cfg, n=10, log=lambda _m: None)
+    nat = {r.id: r.pin_row() for r in natural}
+    assert all(nat[r.id] == r.pin_row() for f in ("puzzle", "chat") for r in fam[f])
+    m = 100_000                                                    # nothing reaches it: all rows are fallback
+    _, fam2 = SB.build_rows(base, fit, cfg, n=10, log=lambda _m: None, min_context_tokens=m,
+                            long_units={"code": code, "web": web, "dialogue": dialogue}, counts=(c2 := {}))
+    assert [r.id for r in fam2["web"]] == ["web:fineweb:1#0", "web:fineweb:3#0"]        # the two longest, in order
+    assert c2["web"]["rows_fallback"] == 2 and c2["web"]["rows_below_budget"] == 0
+    assert all(r.prompt_tokens <= L - A for f in fam2.values() for r in f)
