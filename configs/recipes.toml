@@ -21,6 +21,15 @@ override = { "stage1.nu" = 16 }
 preset = "kvlingo"
 evals = "selection"
 override = { "stage2.data.prompts" = "generic-selfstudy-L32k-qwen3-v1", "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768 }
+# Stage 2 with an added exact-retrieval / multi-hop family (user 2026-10-23, after sup1k_L32k tied): the v1 prompt set
+# unchanged + a 6th "retrieval" family (276 rows: high-entropy key-value lookups with look-alike distractors,
+# multi-hop chains, ordinal near-duplicates, counting; our own FineWeb haystacks and phrasings, not RULER), lengths
+# spread 1k-31.7k. Coupled: n_train / n_heldout over 6 families (1,536 / 120 = 20 per family held out), prompt_cap /
+# context_len to the 32k budget (the v1 rows are <= 8k and unchanged). Same stage 1, sup1k supervision, optimizer.
+[maps.sup1k_retr]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage2.data.prompts" = "generic-selfstudy-retr-qwen3-v1", "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768 }
 
 # Qwen3.5 hybrid pair (qwen3.5-0.8b__qwen3.5-4b, branch qwen35-mapper): stage-1 nu counts BLOCKS of (L, L, L, F)
 # (kvt/methods/reldepth_ridge.py reldepth_bands), so nu 2 here is not the Qwen3 ladder's nu 2.
