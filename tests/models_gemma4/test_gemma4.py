@@ -261,6 +261,10 @@ def test_kvh_routes_values_to_h(tmp_path: Path) -> None:
     assert FEATURE in s and SRC_K in s and all(s[FEATURE][i] is not None for i in range(src.lay.n_layers))
     bands = reldepth_bands(src.cache, tgt.cache, route, groups, 2)
     assert all(len(b) == 2 for per in bands.values() for b in per.values())
+    from kvt.methods.reldepth_ridge import band_record
+    rec = band_record(bands, route, groups, tgt.cache)                   # keys and values read different groups
+    sw = tgt.lay.sliding[-1]
+    assert set(rec[str(sw)]) == {"k_sw", "v_sw"} and isinstance(rec[str(tgt.lay.full[0])], list)
 
 
 def test_derived_value_equals_hf(tmp_path: Path) -> None:

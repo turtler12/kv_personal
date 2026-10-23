@@ -215,17 +215,22 @@ def _solve(cfg: ReldepthRidgeConfig, ctx: Stage1Context, *, every_choice: bool) 
 
 
 def band_record(bands: Bands, routing: Routing, groups: tuple[FeatureGroup, ...], tgt: CacheSpec
-                ) -> dict[str, list[int]]:
+                ) -> dict[str, list[int] | dict[str, list[int]]]:
     """target layer (str) -> its band as SOURCE LAYER IDS (= positions when the group holds every source layer, the
-    old record), one per target layer: the slots of one layer must share it."""
-    out: dict[str, list[int]] = {}
+    old record) when every slot of the layer reads the same one; else slot -> band (slots routed to different feature
+    groups, e.g. Gemma-4 ``gemma4_kvh``: keys from the own K/V, sliding values from h)."""
+    per: dict[str, dict[str, list[int]]] = {}
     for slot in tgt.mapped_slots:
         grp = group_for(routing[slot.name], groups)
         for t, band in bands[slot.name].items():
-            ids = [grp.layers[i] for i in band]
-            if out.setdefault(str(t), ids) != ids:
-                raise ValueError(f"reldepth_ridge: slots of target layer {t} read different bands")
-    return {str(t): out[str(t)] for t in range(tgt.n_layers) if str(t) in out}
+            per.setdefault(str(t), {})[slot.name] = [grp.layers[i] for i in band]
+    out: dict[str, list[int] | dict[str, list[int]]] = {}
+    for t in range(tgt.n_layers):
+        got = per.get(str(t))
+        if got:
+            first = next(iter(got.values()))
+            out[str(t)] = first if all(b == first for b in got.values()) else got
+    return out
 
 
 def _train_nrmse(s: Solved, chosen: dict[str, str]) -> dict[str, object]:
