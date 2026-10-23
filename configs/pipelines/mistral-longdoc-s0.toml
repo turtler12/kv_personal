@@ -15,6 +15,7 @@ screen_n = 80
 evals = ["ruler_mistral"]
 think = ["off"]
 pass = "screen"
+plots = []                           # a smoke: no plot
 
 [[jobs]]
 pair = "ministral-3b__mistral-128b"
