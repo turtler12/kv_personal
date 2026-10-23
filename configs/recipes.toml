@@ -58,6 +58,18 @@ override = { "stage2" = "none", "stage1.nu" = 28 }
 preset = "kvlingo"
 evals = "selection"
 override = { "stage2" = "none", "stage1.docs.name" = "generic-mix-v1-retr" }
+# The question native in stage 2 (stage2.data.mapped = "context"): the source maps only the context, the receiver
+# processes the instruction itself, as in every split = "ctx" eval (RULER, MRCR, QuALITY, LongBench). The legacy
+# default "context+instruction" maps the question too, so stage 2 never trained a native query against mapped keys.
+# Same stored answers (keyed by the one-piece prompt).
+[maps.sup1k_qnative]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage2.data.mapped" = "context" }
+[maps.sup1k_retr_qnative]         # = sup1k_retr + the native question
+preset = "kvlingo"
+evals = "selection"
+override = { "stage2.data.prompts" = "generic-selfstudy-retr-qwen3-v1", "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage2.data.mapped" = "context" }
 [maps.sup1k_retr_both]            # R3: retrieval family in both stages (= sup1k_retr's stage 2 + sup1k_s1retr's stage 1)
 preset = "kvlingo"
 evals = "selection"
