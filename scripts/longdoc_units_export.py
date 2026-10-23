@@ -2,16 +2,18 @@
 ``python -m kvt.data.longdoc pin <out>`` (pin ``longdoc-units-v1``; rules in kvt/data/longdoc.py).
 
 Sources (local, pinned revisions; fetched once by ``--fetch`` into ``--raw``):
-  code      the code units of the hot pin generic-selfstudy-long-units-v1 (github-code-clean @ c48d40f9, shards 0-63)
+  code      --code-dir: the units-*.parquet of scripts/longdoc_code_shards.py (github-code-clean @ c48d40f9, all 880
+            shards); without it, the code units of the hot pin generic-selfstudy-long-units-v1 (shards 0-63 only)
   books     emozilla/pg19 @ c021754c, train parquet shards (the parquet mirror of deepmind/pg19 @ 4d28bd77)
   dialogue  biglam/hansard_speech @ 4eeff3e6
 Benchmarks for the decontamination (read only): QuALITY (train + validation articles, eval-hf-datasets), LongBench v2
 (eval-raw), MRCR (all 2,400 prompts, eval-longctx), RULER (simonjegou contexts at 4k/8k/16k, eval-longctx, + the
 NVIDIA/RULER haystack sources PaulGrahamEssays.json / squad.json / hotpotqa.json under ``<raw>/ruler``), QMSum
-(eval-raw, all splits). DevEval: the code units already passed its repo filter + refined rule in the long-units pin.
+(eval-raw, all splits), DevEval (every source file of eval-raw/deveval; code repos named like a DevEval project /
+category never enter).
 
     python scripts/longdoc_units_export.py --out <dir> --raw <dir> --pair ministral-3b__mistral-128b \\
-        --max-repo-chars 8000000 --procs 16 [--fetch]
+        --code-dir <dir> --max-repo-chars 0 --procs 16 [--fetch]
 """
 
 from __future__ import annotations
@@ -24,6 +26,7 @@ import multiprocessing as mp
 import os
 import statistics
 import sys
+import tarfile
 import time
 from collections import Counter
 from pathlib import Path
@@ -152,7 +155,58 @@ def bench_texts(data: Path, raw: Path) -> tuple[dict[str, list[tuple[str, str]]]
         qm.append((f"{Path(f).parent.name}/{Path(f).stem}", tr + "\n" + "\n".join(qa)))
     out["qmsum"] = qm
     prov["qmsum"] = {"meetings": len(qm)}
+    tars = sorted(glob.glob(str(data / "eval-raw/deveval/hf-*/Source_Code.tar.gz")))
+    dv = []
+    with tarfile.open(tars[0]) as t:
+        for m in t:
+            if m.isfile() and m.name.endswith(".py"):
+                f = t.extractfile(m)
+                if f is not None:
+                    dv.append((m.name, f.read().decode("utf-8", "replace")))
+    out["deveval"] = sorted(dv)
+    prov["deveval"] = {"file": str(Path(tars[0]).relative_to(data)), "py_files": len(dv)}
     return out, titles, prov
+
+
+def load_code_dir(code_dir: Path, min_bytes: int) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """The file units (key, group, path, license, shard, text) of the repositories whose files total >= ``min_bytes``
+    UTF-8 bytes (no repo below can reach L1 tokens: every token covers >= 1 byte), from ``units-*.parquet``."""
+    import pyarrow.compute as pc
+    import pyarrow.parquet as pq
+
+    files = sorted(code_dir.glob("units-*.parquet"))
+    recs = [json.loads(f.with_suffix(".json").read_text()) for f in files]
+    if sorted(r["shard"] for r in recs) != list(range(880)):
+        raise SystemExit(f"{code_dir}: {len(recs)} shard records, not all 880")
+    size: Counter = Counter()
+    for f in files:
+        t = pq.read_table(f, columns=["repo_name", "text"])
+        for r, n in zip(t.column("repo_name").to_pylist(), pc.binary_length(t.column("text").cast("binary")).to_pylist(),
+                        strict=True):
+            size[r] += n + 2
+    keep = sorted(r for r, n in size.items() if n >= min_bytes)
+    ks = pa_array(keep)
+    units: list[dict[str, Any]] = []
+    for f in files:
+        t = pq.read_table(f)
+        t = t.filter(pc.is_in(t.column("repo_name"), value_set=ks))
+        for r in t.to_pylist():
+            units.append({"key": "code", "group": r["repo_name"], "path": r["path"], "license": r["license"],
+                          "shard": r["shard"], "text": r["text"]})
+    tot = Counter()
+    for r in recs:
+        for k, v in r.items():
+            if k not in ("shard", "file", "sha256"):
+                tot[k] += v
+    return units, {"shards": len(recs), "shard_files_sha256": {r["file"]: r["sha256"] for r in recs},
+                   "file_filter": dict(tot), "repos": len(size), "repos_ge_l1_bytes": len(keep),
+                   "extractor": "scripts/longdoc_code_shards.py"}
+
+
+def pa_array(xs: list[str]) -> Any:
+    import pyarrow as pa
+
+    return pa.array(xs, type=pa.string())
 
 
 # ------------------------------------------------------------------------------------------------- main
@@ -170,7 +224,10 @@ def main() -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--raw", type=Path, required=True)
     ap.add_argument("--pair", required=True)
-    ap.add_argument("--max-repo-chars", type=int, required=True)
+    ap.add_argument("--max-repo-chars", type=int, required=True, help="0 = no cap")
+    ap.add_argument("--code-dir", type=Path, default=None,
+                    help="units-*.parquet of scripts/longdoc_code_shards.py (all 880 shards) instead of the "
+                         "long-units pin")
     ap.add_argument("--procs", type=int, default=16)
     ap.add_argument("--fetch", action="store_true")
     ap.add_argument("--tok-cache", default=os.environ.get("HF_HUB_CACHE", ""))
@@ -203,15 +260,21 @@ def main() -> int:
         f"{len(_SPECIAL)} special ids")
 
     # ---- candidates
-    man, long_sha, long_rows = read_pin(LONG_UNITS_PIN)
-    code_units = [r for r in long_rows if r["key"] == "code"]
-    del long_rows
-    bad_side = sum(r["side"] != LD.side_of(r["group"]) for r in code_units)
-    if bad_side:
-        raise SystemExit(f"{bad_side} long-units code units have side != longdoc.side_of(group)")
-    log(f"long-units pin: {len(code_units):,d} code units, sides agree with side_of")
+    cap = a.max_repo_chars or None
+    if a.code_dir is None:
+        man, long_sha, long_rows = read_pin(LONG_UNITS_PIN)
+        code_units = [r for r in long_rows if r["key"] == "code"]
+        del long_rows
+        bad_side = sum(r["side"] != LD.side_of(r["group"]) for r in code_units)
+        if bad_side:
+            raise SystemExit(f"{bad_side} long-units code units have side != longdoc.side_of(group)")
+        log(f"long-units pin: {len(code_units):,d} code units, sides agree with side_of")
+        code_src: dict[str, Any] = {"via_pin": LONG_UNITS_PIN, "via_pin_sha256": long_sha}
+    else:
+        code_units, code_src = load_code_dir(a.code_dir, l1 - len(_PREFIX))
+        log(f"code dir: {len(code_units):,d} files of repos with >= L1 bytes ({code_src['shards']} shards)")
     code_ds = f"{CODE[0]}@{CODE[1]}"
-    code, code_st = LD.code_docs(code_units, code_ds, max_repo_chars=a.max_repo_chars)
+    code, code_st = LD.code_docs(code_units, code_ds, max_repo_chars=cap)
     pg_files = sorted((a.raw / "pg19").glob("data/train-*.parquet"))
     books = LD.book_docs((r for f in pg_files for r in pq.read_table(f).to_pylist()), f"{PG19[0]}@{PG19[1]}")
     hs_files = sorted((a.raw / "hansard").glob("data/train-*.parquet"))
@@ -319,8 +382,8 @@ def main() -> int:
             "side_rule": "sha256('generic-v1\\0side\\0' + group)[:8] % 10: 0 pool (never exported), 1 selfstudy, "
                          "2-9 stream",
             "order": "families in order code, books, dialogue; within a family sha256('generic-v1\\0order\\0' + uid)",
-            "sources": {"code": {"dataset": code_ds, "via_pin": LONG_UNITS_PIN, "via_pin_sha256": long_sha,
-                                 "max_repo_chars": a.max_repo_chars, "drop_dirs": sorted(LD.CODE_DROP_DIRS),
+            "sources": {"code": {"dataset": code_ds, **code_src,
+                                 "max_repo_chars": cap, "drop_dirs": sorted(LD.CODE_DROP_DIRS),
                                  "drop_names": LD.CODE_DROP_NAME.pattern, "generated_marker": LD.GENERATED.pattern,
                                  "generated_lines": LD.GENERATED_LINES},
                         "books": {"dataset": f"{PG19[0]}@{PG19[1]}", "split": "train",
@@ -335,8 +398,11 @@ def main() -> int:
             "special_rule":"a doc whose encoding holds a special id is dropped; code: the files holding a special "
                             "token string are dropped first",
             "decontam": {"ngram": LD.NGRAM, "pool_common": LD.POOL_COMMON, "drop_count": LD.DROP_COUNT,
-                         "drop_frac": LD.DROP_FRAC, "benches": sorted(benches), "title_rule": "books vs QuALITY",
-                         "deveval": "code units passed the DevEval repo filter + refined rule in the long-units pin"}},
+                         "drop_frac": LD.DROP_FRAC, "frac_min_shared": LD.FRAC_MIN_SHARED, "benches": sorted(benches), "title_rule": "books vs QuALITY",
+                         "deveval": "code files of repos named like a DevEval project / category are dropped "
+                                    "(old repo filter); the 13-gram rule also runs against every DevEval source "
+                                    "file (bench deveval)" if a.code_dir else
+                                    "code units passed the DevEval repo filter + refined rule in the long-units pin"}},
     }
     (a.out / "export.json").write_text(json.dumps(meta, indent=1, sort_keys=True, default=str))
     log(f"wrote {len(rows)} units ({len(payload) / 1e9:.2f} GB) {counts} ({time.time() - t0:.0f}s)")

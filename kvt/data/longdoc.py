@@ -2,13 +2,13 @@
 
 One unit = ONE whole natural document (never packed, never cut here), of one of three families:
 
-* ``code``     one repository of ``codeparrot/github-code-clean`` (the code units of the long units pin
-               ``generic-selfstudy-long-units-v1``: Python, permissive licences, the DevEval repo / refined filters
-               already applied there), files joined by a blank line in path order (the ``# file: <repo>/<path>``
-               header of each file kept, as v1). Dropped before joining (:func:`code_file_drop`): files under a
-               vendored / virtual-env / site-packages / migrations / generated directory, protobuf modules, and
-               files whose first lines declare them machine-generated. A repository whose kept text exceeds
-               ``max_repo_chars`` is dropped whole (machine-generated SDKs, e.g. Azure/azure-sdk-for-python).
+* ``code``     one repository of ``codeparrot/github-code-clean`` @ c48d40f9, ALL 880 shards (a repo's files are
+               spread over the shards; ``scripts/longdoc_code_shards.py``: Python, permissive licences, repos named
+               like a DevEval project / category dropped, as the old builder), files joined by a blank line in path
+               order (the ``# file: <repo>/<path>`` header of each file kept, as v1). Dropped before joining
+               (:func:`code_file_drop`): files under a vendored / virtual-env / site-packages / migrations /
+               generated directory, protobuf modules, and files whose first lines declare them machine-generated.
+               A repository whose kept text exceeds ``max_repo_chars`` (if set) is dropped whole.
 * ``books``    one book of PG19 (``emozilla/pg19``, the parquet mirror of ``deepmind/pg19``; train split only).
 * ``dialogue`` one bound volume of the House of Commons Hansard (``biglam/hansard_speech``): column numbers
                (the ``<date><v>.<column>.<n>`` speech ids) run on across the sitting days of a volume and restart at
@@ -35,12 +35,13 @@ of its sampled 13-grams (hash % ``DUP_SAMPLE`` == 0) already occur in an earlier
 
 Decontamination (:func:`decontaminate`): word 13-grams (NFKC, lower case, ``[^\\W_]+`` words, as
 ``kvt.domain.ngram_hashes``; hashed by :func:`ngram_hashes`) of every eligible unit against every document of each
-benchmark (QuALITY articles, LongBench v2 contexts, MRCR prompts, RULER haystacks + contexts, QMSum meetings).
-Boilerplate = n-grams held by >= ``POOL_COMMON`` (10) candidate units. A unit is dropped when, against ONE benchmark
-document, it shares >= ``DROP_COUNT`` (100) non-boilerplate n-grams or >= ``DROP_FRAC`` (3%) of that document's
-non-boilerplate n-grams (the refined rule's thresholds; the bench-df boilerplate of the refined rule is not used
-because RULER / MRCR items repeat the same haystack text across items). Books are also dropped on a title match
-with a QuALITY article (:func:`title_key`).
+benchmark (QuALITY articles, LongBench v2 contexts, MRCR prompts, RULER haystacks + contexts, QMSum meetings,
+DevEval source files). Boilerplate = n-grams held by >= ``POOL_COMMON`` (10) candidate units. A unit is dropped
+when, against ONE benchmark document, it shares >= ``DROP_COUNT`` (100) non-boilerplate n-grams, or >= ``DROP_FRAC``
+(3%) of that document's non-boilerplate n-grams and at least ``FRAC_MIN_SHARED`` (50) of them (the refined rule's
+thresholds; the floor keeps a ~100-word RULER QA paragraph from dropping a book over one shared phrase; the bench-df
+boilerplate of the refined rule is not used because RULER / MRCR items repeat the same haystack text across items).
+Books are also dropped on a title match with a QuALITY article (:func:`title_key`).
 
     python scripts/longdoc_units_export.py ...          # pod, CPU: units.jsonl + export.json
     python -m kvt.data.longdoc pin <export_dir>         # the pin data/longdoc-units-v1/ on hot disk
@@ -73,6 +74,7 @@ NGRAM = 13
 POOL_COMMON = 10
 DROP_COUNT = 100
 DROP_FRAC = 0.03
+FRAC_MIN_SHARED = 50      # the fraction rule needs at least this many shared n-grams (short RULER QA paragraphs)
 
 # ------------------------------------------------------------------------------------------------- split + order
 
@@ -388,7 +390,7 @@ def bench_hits(grams: np.ndarray, universe: np.ndarray) -> np.ndarray:
 
 def decontaminate(hits: Mapping[str, Mapping[str, np.ndarray]], benches: Mapping[str, Bench],
                   *, pool_common: int = POOL_COMMON, drop_count: int = DROP_COUNT,
-                  drop_frac: float = DROP_FRAC) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
+                  drop_frac: float = DROP_FRAC, frac_min_shared: int = FRAC_MIN_SHARED) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
     """The 13-gram rule (module doc). ``hits[uid][bench]`` = the unit's unique n-grams that occur in that benchmark.
     Returns ({uid: drop info} of the dropped units, summary)."""
     allh = [h for per in hits.values() for h in per.values() if len(h)]
@@ -416,7 +418,7 @@ def decontaminate(hits: Mapping[str, Mapping[str, np.ndarray]], benches: Mapping
                     "max_shared": int(cnt[j]), "max_shared_doc": benches[b].ids[j], "bench_hits": int(len(d))}
             if best is None or (info["frac"], info["max_shared"]) > (best["frac"], best["max_shared"]):
                 best = info
-            if (cnt[j] >= drop_count or frac[i] >= drop_frac) and uid not in drops:
+            if (cnt[j] >= drop_count or (frac[i] >= drop_frac and cnt[i] >= frac_min_shared)) and uid not in drops:
                 drops[uid] = info
         if best is not None:
             worst[uid] = best

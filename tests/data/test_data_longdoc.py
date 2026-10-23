@@ -125,6 +125,12 @@ def test_decontaminate() -> None:
     assert summ["boilerplate_ngrams"] == 128       # the license n-grams held by 12 units
     drops2, _ = LD.decontaminate(hits, bench, pool_common=100)      # boilerplate kept: the license units drop too
     assert len(drops2) == 13
+    # a short bench paragraph (18 n-grams) held whole by a unit: frac 1.0 but < FRAC_MIN_SHARED shared -> kept
+    para = " ".join(f"para{i}" for i in range(30))
+    b2 = {"ruler": LD.Bench.of("ruler", [("hotpot:x", LD.ngram_hashes(para))])}
+    h2 = {"quote": {"ruler": LD.bench_hits(LD.ngram_hashes("a book quoting " + para), b2["ruler"].universe())}}
+    assert LD.decontaminate(h2, b2)[0] == {}
+    assert set(LD.decontaminate(h2, b2, frac_min_shared=10)[0]) == {"quote"}
 
 
 def test_duplicates() -> None:
