@@ -648,27 +648,44 @@ def _build_natural(pin: str, tok: Any, tokenizer: Mapping[str, str], rule: PoolR
 
 
 def haystack_candidates(haystack_pin: str, *, salt: str, sides: Sequence[str], exclude_prompt_pins: Sequence[str],
-                        exclude_pool_pins: Sequence[str]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """The candidate FineWeb-long haystacks of a generated family (the pool's retrieval docs, the self-study ``copy``
-    family): the web rows of ``haystack_pin`` on ``sides``, minus every doc used by a web / retrieval / copy row of
-    ``exclude_prompt_pins`` and every part of ``exclude_pool_pins`` (pins missing on hot disk are refused), in
-    ``sha256(salt \\0 haystack \\0 uid)`` order. Returns (units-pin rows, info)."""
+                        exclude_pool_pins: Sequence[str], keys: Sequence[str] = ("web",)
+                        ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """The candidate documents of a generated family: the ``keys`` rows (default the FineWeb-long ``web`` rows: the
+    pool's retrieval docs, the self-study ``copy`` family; the self-study ``tasks`` family also takes ``code`` and
+    ``dialogue``) of ``haystack_pin`` on ``sides``, minus every unit used by a row of ``exclude_prompt_pins`` (web: the
+    doc of a web / retrieval / copy row; code: the repo of a code row; dialogue: the meeting of a dialogue row) and
+    every part of ``exclude_pool_pins`` (pins missing on hot disk are refused); a unit group (code: a repo) with any
+    excluded unit is excluded whole. Order: ``sha256(salt \\0 haystack \\0 group)``, a group's units contiguous in pin
+    order (web / dialogue: group = uid). Returns (units-pin rows, info)."""
     import hashlib
 
     _man, sha, rows = read_pin(str(haystack_pin))
+    fams = {"web": HAYSTACK_FAMILIES, "code": ("code",), "dialogue": ("dialogue",)}
+    if any(k not in fams for k in keys):
+        raise ValueError(f"haystack_candidates: keys must be among {sorted(fams)}, got {keys}")
+    want = {f for k in keys for f in fams[k]}
     excl: set[str] = set()
     for pp in exclude_prompt_pins:
         _m, _s, prow = read_pin(str(pp), "contexts.jsonl")
-        excl |= {x["id"].split(":", 1)[1].rsplit("#", 1)[0] for x in prow if x["family"] in HAYSTACK_FAMILIES}
+        excl |= {x["id"].split(":", 1)[1].rsplit("#", 1)[0] for x in prow if x["family"] in want}
     n_prompt = len(excl)
     for pp in exclude_pool_pins:
         _m, _s, prow = read_pin(str(pp))
         excl |= {p for x in prow for p in x["parts"]}
-    side_set = set(sides)
-    us = [x for x in rows if x["key"] == "web" and x["side"] in side_set and x["uid"] not in excl]
-    us.sort(key=lambda x: hashlib.sha256("\0".join((str(salt), "haystack", x["uid"])).encode()).hexdigest())
-    return us, {"haystack_pin": haystack_pin, "haystack_sha256": sha, "candidates": len(us),
-                "excluded_prompt_docs": n_prompt, "excluded_total": len(excl)}
+    side_set, key_set = set(sides), set(keys)
+    mine = [x for x in rows if x["key"] in key_set]
+    bad_groups = {x["group"] for x in mine if x["uid"] in excl or x["group"] in excl}
+    us = [(i, x) for i, x in enumerate(mine) if x["side"] in side_set and x["group"] not in bad_groups]
+    us.sort(key=lambda ix: (hashlib.sha256("\0".join((str(salt), "haystack", ix[1]["group"])).encode()).hexdigest(),
+                            ix[0]))
+    info = {"haystack_pin": haystack_pin, "haystack_sha256": sha, "candidates": len(us),
+            "excluded_prompt_docs": n_prompt, "excluded_total": len(excl)}
+    if tuple(keys) != ("web",):
+        info["keys"] = list(keys)
+        info["candidates_by_key"] = dict(Counter(x["key"] for _i, x in us))
+        info["excluded_groups_by_key"] = dict(Counter(x["key"] for x in mine
+                                                      if x["group"] in bad_groups and x["side"] in side_set))
+    return [x for _i, x in us], info
 
 
 def haystack_units(rule: PoolRule) -> tuple[list[Unit], dict[str, Any]]:

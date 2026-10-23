@@ -7,7 +7,8 @@ tokenizer + chat format, context length L, answer budget A)::
     python -m kvt.data.selfstudy_build pin-units <export_dir>                   # once: the units pin (see below)
     python -m kvt.data.selfstudy_build build ... --select long [--min-context-tokens M]   # whole long documents
     python -m kvt.data.selfstudy_build pin-units --long <export_dir>            # once: the long units pin
-    python -m kvt.data.selfstudy_build build ... --add-family retrieval|copy    # v1's rows + a generated family
+    python -m kvt.data.selfstudy_build build ... --add-family retrieval|copy|tasks   # v1's rows + a generated family
+    python -m kvt.data.selfstudy_build pin-chat-units <am-qwen3 draw.jsonl>     # once: the tasks family's chat units
 
 It is the old ``kvt.generic_data.selfstudy_rows_for`` / ``build_selfstudy`` (the builder of ``generic-selfstudy-v1``)
 with ONE thing changed, the length rule:
@@ -963,7 +964,7 @@ def config_toml_added(name: str, prov: Mapping[str, Any], *, model: str, context
     return head + body + fam + "\n" + _prov_lines(prov)
 
 
-ADD_FAMILIES = (RETR_FAMILY, "copy")
+ADD_FAMILIES = (RETR_FAMILY, "copy", "tasks")
 
 
 def build_added(model: str, context_len: int, answers_cap: int, pin: str, *, add_family: str, n_add: int | None = None,
@@ -986,6 +987,12 @@ def build_added(model: str, context_len: int, answers_cap: int, pin: str, *, add
         return _build_added_copy(model, context_len, answers_cap, pin, n_add=COPY_ROWS if n_add is None else n_add,
                                  n_heldout_add=COPY_HELDOUT if n_heldout_add is None else n_heldout_add,
                                  salt=salt or COPY_SALT, cache_dir=cache_dir, config_out=config_out, log=log)
+    if add_family == "tasks":
+        if exclude_pins is not None:
+            raise ValueError("--add-family tasks: the exclusions are TASKS_EXCLUDE_PROMPT_PINS / TASKS_EXCLUDE_POOL_PINS")
+        return _build_added_tasks(model, context_len, answers_cap, pin, n_add=TASKS_ROWS if n_add is None else n_add,
+                                  n_heldout_add=TASKS_HELDOUT if n_heldout_add is None else n_heldout_add,
+                                  salt=salt or TASKS_SALT, cache_dir=cache_dir, config_out=config_out, log=log)
     raise ValueError(f"--add-family: one of {ADD_FAMILIES}, got {add_family!r}")
 
 
@@ -1477,6 +1484,722 @@ def _build_added_copy(model: str, context_len: int, answers_cap: int, pin: str, 
             "heldout": n_held, "train": n_train, "per_family": st, "copy": counts, "seconds": round(time.time() - t0)}
 
 
+# ------------------------------------------------------------------------------------------------- tasks family
+TASKS_FAMILY = "tasks"
+TASKS_SALT = "generic-tasks-v1"
+TASKS_ROWS, TASKS_HELDOUT = 590, 45   # copy's size: 590 / 1,970 = 29.9%; held out 45 / 145, train 545 / 1,825
+TASKS_SIDES = ("stream",)             # code / web / dialogue: the stream side of the long units pin
+TASKS_CHAT_SIDES = ("selfstudy", "stream")   # chat: v1's unused self-study prefixes + the stream side (never pool)
+TASKS_EXCLUDE_PROMPT_PINS = (*COPY_EXCLUDE_PROMPT_PINS, "generic-selfstudy-copy-qwen3-v1")
+TASKS_EXCLUDE_POOL_PINS = COPY_EXCLUDE_POOL_PINS
+TASKS_CARRY_PIN = "generic-selfstudy-copy-qwen3-v1"
+CHAT_UNITS_PIN = "generic-selfstudy-chat-units-v1"
+TASKS_MIN_DOC = 200                   # context tokens at least (a row needing fewer is not built from that doc)
+TASKS_SCAN = 4000                     # candidate units tried per row at most
+# Rows per (subtype, source) over the whole family (the judge's spec; 590 rows): the held-out block gets each
+# subtype's largest-remainder share of n_heldout, each source within it likewise; train = the rest.
+TASKS_SHARES: dict[str, dict[str, int]] = {
+    "next": {"code": 25, "web": 25, "dialogue": 10, "chat": 10},
+    "span": {"web": 20, "dialogue": 15, "code": 15},
+    "kth": {"web": 30, "code": 25, "dialogue": 25, "chat": 10},
+    "turn": {"dialogue": 35, "chat": 25},
+    "order": {"web": 25, "code": 20, "dialogue": 15, "chat": 10},
+    "count": {"code": 25, "dialogue": 25, "web": 20},
+    "xref": {"code": 40, "dialogue": 20},
+    "locate": {"code": 25, "dialogue": 15, "web": 10},
+    "chatrecall": {"chat": 30},
+    "carry": {"copy": 40},
+}
+TASKS_KINDS = {("count", "code"): ("term", "topids", "defs"), ("count", "dialogue"): ("term", "speakers"),
+               ("count", "web"): ("term", "years"),
+               ("xref", "code"): ("defof", "callers", "defof", "callers", "alias", "defof", "callers", "alias")}
+TASKS_MIN_LOG2 = {("xref", "code"): 11.0, ("turn", "chat"): 11.0, ("chatrecall", "chat"): 11.0}  # >= 2,048 tokens
+TASKS_Q_EST = {"order": 220, "count": 40, "span": 50}           # question tokens guessed before the first cut
+POSITION_SUBTYPES = ("next", "span", "kth", "turn", "locate", "chatrecall")
+
+
+def _largest_remainder(total: int, weights: Mapping[str, int]) -> dict[str, int]:
+    s = sum(weights.values())
+    raw = {k: total * w / s for k, w in weights.items()}
+    out = {k: int(v) for k, v in raw.items()}
+    order = sorted(weights, key=lambda k: (-(raw[k] - out[k]), list(weights).index(k)))
+    for k in order[: total - sum(out.values())]:
+        out[k] += 1
+    return out
+
+
+def _round_robin(counts: Mapping[tuple[str, str], int]) -> list[tuple[str, str]]:
+    """``counts`` spread evenly: position i takes the pair with the largest deficit c (i + 1) / n - taken."""
+    n = sum(counts.values())
+    taken = dict.fromkeys(counts, 0)
+    keys = list(counts)
+    out = []
+    for i in range(n):
+        k = max(keys, key=lambda x: (counts[x] * (i + 1) / n - taken[x], -keys.index(x)))
+        taken[k] += 1
+        out.append(k)
+    return out
+
+
+def tasks_schedule(n_add: int, n_held: int) -> list[dict[str, Any]]:
+    """Row k's (subtype, source, kind, clause, absent): held-out rows 0..n_held - 1, then train rows; shares of
+    :data:`TASKS_SHARES` scaled to ``n_add`` (exact at 590), held-out by largest remainder per subtype and per source;
+    within a block a weighted round-robin. Kinds of count / xref rows cycle per (subtype, source); quoted subtypes
+    (next, kth, order, who-said xref) carry the optional absent clause on local indices j % 10 in {2, 5, 8} and are
+    absent at j % 10 == 5 (10%)."""
+    tot_sub = _largest_remainder(n_add, {s: sum(v.values()) for s, v in TASKS_SHARES.items()})
+    held_sub = _largest_remainder(n_held, tot_sub)
+    blocks = []
+    for blk in ("held", "train"):
+        counts: dict[tuple[str, str], int] = {}
+        for s, srcs in TASKS_SHARES.items():
+            tot = _largest_remainder(tot_sub[s], srcs)
+            held = _largest_remainder(held_sub[s], tot)
+            for src in srcs:
+                c = held[src] if blk == "held" else tot[src] - held[src]
+                if c:
+                    counts[(s, src)] = c
+        blocks += _round_robin(counts)
+    local: Counter[tuple[str, str]] = Counter()
+    quoted: Counter[str] = Counter()
+    out = []
+    for k, (s, src) in enumerate(blocks):
+        kinds = TASKS_KINDS.get((s, src))
+        kind = kinds[local[(s, src)] % len(kinds)] if kinds else None
+        local[(s, src)] += 1
+        q = s in ("next", "kth", "order") or (s == "xref" and src == "dialogue")
+        j = quoted[s]
+        if q:
+            quoted[s] += 1
+        out.append({"k": k, "subtype": s, "source": src, "kind": kind, "heldout": k < n_held,
+                    "clause": q and j % 10 in (2, 5, 8), "absent": q and j % 10 == 5})
+    return out
+
+
+def _chat_convs(fit: BudgetFit, exclude: set[str], salt: str) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """The chat conversation candidates: pin CHAT_UNITS_PIN rows on TASKS_CHAT_SIDES minus ``exclude`` (v1's chat
+    units), in sha256(salt \\0 chat \\0 uid) order."""
+    man, sha, rows = read_pin(CHAT_UNITS_PIN)
+    us = [r for r in rows if r["side"] in TASKS_CHAT_SIDES and r["uid"] not in exclude]
+    us.sort(key=lambda r: _hs(salt, "chat", r["uid"]))
+    return us, {"chat_units_pin": CHAT_UNITS_PIN, "chat_units_sha256": sha, "candidates": len(us),
+                "excluded_v1": len(exclude), "sides": dict(Counter(r["side"] for r in us))}
+
+
+def _mrcr_ngrams() -> Any:
+    """Word 13-gram hashes (kvt.data.longdoc.ngram_hashes) of the MRCR eval items: every user request (the asks and
+    the transcripts' User turns) of the 240 picked items, plus the whole transcripts of the items within 32k
+    (bins 0-2)."""
+    import numpy as np
+
+    from kvt.config.load import load_globals
+    from kvt.data.longdoc import ngram_hashes
+    from kvt.evals.benches.longctx import MrcrBench
+
+    recs = MrcrBench(name="mrcr")._load_eval(load_globals(), None)
+    parts = []
+    for r in recs:
+        parts.append(ngram_hashes(r.fields["ask"]))
+        tr = r.fields["transcript"]
+        if int(r.meta["bin"]) <= 2:
+            parts.append(ngram_hashes(tr))
+        else:
+            for m in re.split(r"\n\n(?=User: |Assistant: )", tr):
+                if m.startswith("User: "):
+                    parts.append(ngram_hashes(m))
+    return np.unique(np.concatenate(parts)) if parts else np.empty(0, dtype=np.uint64), len(recs)
+
+
+def _eval_prompt_ngrams(n: int = 8) -> tuple[set[tuple[str, ...]], dict[str, int]]:
+    """Word n-grams of every eval prompt string: every string value of configs/evals/*.toml, every RULER question
+    (4k file of the eval-longctx pin) and every MRCR ask of the eval set."""
+    import tomllib
+
+    from kvt.config.load import load_globals
+    from kvt.evals.benches.longctx import RULER_DIR, MrcrBench, pin_file
+
+    texts: list[str] = []
+
+    def walk(x: Any) -> None:
+        if isinstance(x, str):
+            texts.append(x)
+        elif isinstance(x, Mapping):
+            for v in x.values():
+                walk(v)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v)
+
+    n_cfg = 0
+    for f in sorted((paths.configs_dir() / "evals").glob("*.toml")):
+        walk(tomllib.loads(f.read_text()))
+    n_cfg = len(texts)
+    import pyarrow.parquet as pq
+
+    qs = pq.read_table(pin_file(f"{RULER_DIR}/4096/test-00000-of-00001.parquet"), columns=["question"]).to_pylist()
+    texts += sorted({str(r["question"]) for r in qs})
+    n_ruler = len(texts) - n_cfg
+    texts += [r.fields["ask"] for r in MrcrBench(name="mrcr")._load_eval(load_globals(), None)]
+    out: set[tuple[str, ...]] = set()
+    for t in texts:
+        w = re.findall(r"[a-z0-9']+", t.lower())
+        out |= {tuple(w[i:i + n]) for i in range(len(w) - n + 1)}
+    return out, {"config_strings": n_cfg, "ruler_questions": n_ruler, "mrcr_asks": len(texts) - n_cfg - n_ruler}
+
+
+def tasks_rows(docs: Mapping[str, Sequence[Doc]], convs: Sequence[Mapping[str, Any]], carry: Sequence[dict[str, Any]],
+               n_add: int, n_held: int, fit: BudgetFit, salt: str, *, mrcr: Any = None,
+               log: Callable[[str], None] = print) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
+    """``n_add`` rows of the tasks family in k order: (pin rows, sidecar records, counts). ``docs`` = the candidate
+    documents per source (:class:`Doc`: a repo's files / a FineWeb doc / a meeting's segments), in salted order; ``convs`` = the chat
+    conversation units in salted order; ``carry`` = copy's table / log rows to carry (pin row + facts, in carry order).
+
+    Row k: ``rng = Random(sha256(salt \\0 row \\0 k))``; first draw u -> whole-prompt target ``round(2 ** (10 + 3u))``
+    (``2 ** (11 + 2u)`` for xref-code / turn-chat / chatrecall), capped at L - A; second draw v -> the anchor position:
+    u_pos = (rank + v) / N over the block's N position-bearing rows (rank = sha256(salt \\0 pos \\0 k) order: a
+    stratified uniform), else v. Code / web / dialogue rows take the first unused doc (salted order) whose natural
+    length >= need + 64, cut by head_cut so the whole prompt (question included) is <= the target, the generator run
+    on the cut (Random(sha256(salt \\0 gen \\0 k))); None -> the next unused doc. Chat rows pack whole conversations
+    (verbatim Qwen3 markup, stage-1's prefix + response text) up to the target, ending with an open user turn."""
+    import math
+    import random
+
+    from kvt.data import copy_gen as CG
+    from kvt.data import tasks_gen as TG
+
+    F = TASKS_FAMILY
+    sched = tasks_schedule(n_add, n_held)
+    for blk in (True, False):     # stratified anchor positions per block
+        pb = [s for s in sched if s["heldout"] == blk and (s["subtype"] in POSITION_SUBTYPES
+                                                            or (s["subtype"] == "xref" and s["source"] == "dialogue"))]
+        for rank, s in enumerate(sorted(pb, key=lambda s: _hs(salt, "pos", str(s["k"])))):
+            s["pos_rank"], s["pos_n"] = rank, len(pb)
+    known: dict[str, tuple[int, bool]] = {}
+    used: set[str] = set()
+    conv_tok: dict[str, int] = {}
+    mrcr_hit: set[str] = set()
+    mrcr_ok: set[str] = set()
+    rows, side = [], []
+    fails: Counter[str] = Counter()
+    carry_it = iter(carry)
+    t0 = time.time()
+
+    def unit_id(src: str, d: Doc) -> str:
+        return f"code:{d.uid}" if src == "code" else d.uid
+
+    def clean_conv(c: Mapping[str, Any]) -> bool:
+        if mrcr is None or c["uid"] in mrcr_ok:
+            return True
+        if c["uid"] in mrcr_hit:
+            return False
+        import numpy as np
+
+        from kvt.data.longdoc import ngram_hashes
+
+        hit = bool(np.isin(ngram_hashes(c["text"]), mrcr).any())
+        (mrcr_hit if hit else mrcr_ok).add(c["uid"])
+        return not hit
+
+    for s in sched:
+        k, sub, src = s["k"], s["subtype"], s["source"]
+        if sub == "carry":
+            r, facts = next(carry_it)
+            rid = f"{F}:carry:{r['id'].split(':', 1)[1]}"
+            rows.append({"id": rid, "family": F, "context": r["context"], "fill": dict(r["fill"])})
+            n_prompt = fit.prompt_tokens(F, r["context"], r["fill"]["question"])
+            side.append({"id": rid, "k": k, "subtype": "carry", "source": "copy", "kind": facts["subtype"],
+                         "heldout": s["heldout"], "copy_id": r["id"], "prompt_tokens": n_prompt,
+                         "context_tokens": facts["context_tokens"], "gold_tokens": facts["gold_tokens"],
+                         "target_tokens": facts["target_tokens"], "units": [facts["haystack"]["uid"]],
+                         "question": facts["question"], "gold": facts["gold"], "detail": facts["detail"],
+                         "copy_facts": facts, "pos": None, "absent": False, "quoted": False, "lookalike_after": None})
+            continue
+        rng = random.Random(int(_hs(salt, "row", str(k)), 16))
+        u, v = rng.random(), rng.random()
+        lo = TASKS_MIN_LOG2.get((sub, src), 10.0)
+        target = min(fit.budget, int(round(2 ** (lo + (math.log2(fit.budget) - lo) * u))))
+        u_pos = (s["pos_rank"] + v) / s["pos_n"] if "pos_rank" in s else v
+        seed = int(_hs(salt, "gen", str(k)), 16)
+        opts: dict[str, Any] = {}
+        if s["kind"] is not None:
+            opts["kind"] = s["kind"]
+        if sub in ("next", "kth", "order") or (sub == "xref" and src == "dialogue"):
+            opts.update(absent=s["absent"], clause=s["clause"])
+        got = None
+        tried = 0
+        if src != "chat":
+            for d in docs[src]:
+                uid = unit_id(src, d)
+                if uid in used:
+                    continue
+                tried += 1
+                if tried > TASKS_SCAN:
+                    break
+                text = d.text()
+                q_tok = TASKS_Q_EST.get(sub, 60)
+                r_ = _realise_doc(fit, F, sub, src, text, target, seed, u_pos, q_tok, opts, known, uid)
+                if r_ is None:
+                    fails[f"{sub}/{src}"] += 1
+                    continue
+                got = (uid, [uid], r_)
+                break
+        else:
+            got = _realise_chat(fit, F, sub, convs, used, conv_tok, clean_conv, target, seed, u_pos, opts,
+                                random.Random(int(_hs(salt, "pack", str(k)), 16)), fails)
+        if got is None:
+            raise RuntimeError(f"tasks row {k} ({sub}/{src}, target {target}): no unit yields a task "
+                               f"({tried} tried; fails so far {dict(fails)})")
+        uid, units, (ctx, task, n_prompt) = got
+        used.update(units)
+        bad = TG.verify(ctx, task)
+        if bad:
+            raise AssertionError(f"tasks row {k} ({sub}/{src}): {bad}")
+        rid = f"{F}:{sub}:{uid}#0"
+        rows.append({"id": rid, "family": F, "context": ctx, "fill": {"question": task.question}})
+        side.append({"id": rid, "k": k, "subtype": sub, "source": src, "kind": task.detail.get("kind", s["kind"]),
+                     "heldout": s["heldout"], "target_tokens": target, "prompt_tokens": n_prompt,
+                     "context_tokens": fit.count(ctx), "gold_tokens": fit.count(task.gold), "units": units,
+                     "question": task.question, "gold": task.gold, "detail": task.detail, "pos": task.pos,
+                     "u_pos": round(u_pos, 4), "absent": task.absent, "quoted": task.quoted,
+                     "lookalike_after": task.lookalike_after})
+        if (k + 1) % 25 == 0:
+            log(f"[selfstudy] tasks: {k + 1}/{len(sched)} rows ({time.time() - t0:.0f}s)")
+    bad_c = [s_["id"] for s_ in side if s_["subtype"] == "carry"
+             and CG.verify(rows[s_["k"]]["context"], CG.CopyTask(s_["kind"], [b["text"] for b in s_["copy_facts"]
+                                                                               ["blocks"]], s_["question"],
+                                                                 s_["gold"], detail=s_["detail"]))]
+    if bad_c:
+        raise AssertionError(f"carried copy rows fail copy_gen.verify: {bad_c[:5]}")
+    info = {"failed_attempts": dict(sorted(fails.items())), "doc_candidates_measured": len(known),
+            "chat_convs_tokenised": len(conv_tok), "mrcr_checked": len(mrcr_ok) + len(mrcr_hit),
+            "mrcr_dropped": len(mrcr_hit), "units_used": len(used)}
+    return rows, side, info
+
+
+def _realise_doc(fit: BudgetFit, F: str, sub: str, src: str, text: str, target: int, seed: int, u_pos: float,
+                 q_tok: int, opts: Mapping[str, Any], known: dict[str, tuple[int, bool]], uid: str
+                 ) -> tuple[str, Any, int] | None:
+    """(context, task, whole-prompt tokens) of one row on one document, or None (too short / no task)."""
+    import random
+
+    from kvt.data import tasks_gen as TG
+
+    for _attempt in range(5):
+        ph = " ".join(["word"] * q_tok)
+        need = target - fit.prompt_tokens(F, "", ph)
+        if need < TASKS_MIN_DOC:
+            return None
+        want = need + 64
+        got = known.get(uid)
+        if got is None or (not got[1] and got[0] < want):
+            got = known[uid] = natural_tokens(fit, text, want)
+        if got[0] < want:
+            return None
+        pref = text if got[1] else text[: 6 * want]
+        cut = head_cut(fit.tok, pref, need, lambda c, ph=ph: fit.prompt_tokens(F, c, ph) <= target).rstrip()
+        t = TG.generate(sub, random.Random(seed), cut, src, u_pos, fit.count, **opts)
+        if t is None:
+            return None
+        n = fit.prompt_tokens(F, cut, t.question)
+        if n <= target:
+            return cut, t, n
+        q_tok = fit.count(t.question) + 4
+    return None
+
+
+def _realise_chat(fit: BudgetFit, F: str, sub: str, convs: Sequence[Mapping[str, Any]], used: set[str],
+                  conv_tok: dict[str, int], clean: Callable[[Mapping[str, Any]], bool], target: int, seed: int,
+                  u_pos: float, opts: Mapping[str, Any], prng: Any, fails: Counter[str]
+                  ) -> tuple[str, list[str], tuple[str, Any, int]] | None:
+    """A chat row: whole conversations packed (salted order, unused, MRCR-clean) while their tokens fit the target
+    (at most 8; turn / chatrecall: at least 3, each at most a third of the budget; chatrecall: at least 2 of one AM
+    category), shuffled by ``prng``,
+    joined by newlines and closed with an open user turn; the context = that text after the leading user head.
+    Up to 20 packings (each skipping the previous packing's first conversation)."""
+    import random
+
+    from kvt.data import tasks_gen as TG
+
+    n_min = 3 if sub in ("turn", "chatrecall") else 1
+    skip: set[str] = set()
+    for _attempt in range(20):
+        ph = " ".join(["word"] * 60)
+        budget = target - fit.prompt_tokens(F, "", ph) - 16
+        chosen: list[Mapping[str, Any]] = []
+        tot, cat0, scanned = 0, None, 0
+        for c in convs:
+            if c["uid"] in used or c["uid"] in skip:
+                continue
+            scanned += 1
+            if scanned > TASKS_SCAN:
+                break
+            if c["uid"] not in conv_tok:
+                conv_tok[c["uid"]] = fit.count(c["text"])
+            n = conv_tok[c["uid"]] + 1
+            if tot + n > budget or n > budget / n_min or not clean(c):
+                continue
+            if sub == "chatrecall":
+                if cat0 is None:
+                    cat0 = c["category"]
+                same = sum(x["category"] == cat0 for x in chosen)
+                if c["category"] != cat0 and same < 2 and len(chosen) - same >= 2:
+                    continue
+            chosen.append(c)
+            tot += n
+            same = sum(x["category"] == cat0 for x in chosen) if sub == "chatrecall" else 99
+            if len(chosen) >= 8 or (tot >= 0.85 * budget and len(chosen) >= n_min and same >= 2):
+                break
+        if not chosen:
+            return None
+        skip.add(chosen[0]["uid"])
+        if len(chosen) < n_min or (sub == "chatrecall" and sum(x["category"] == cat0 for x in chosen) < 2):
+            fails[f"{sub}/chat-pack"] += 1
+            continue
+        order = list(chosen)
+        prng.shuffle(order)
+        while order:
+            full = "\n".join(c["text"] for c in order) + "\n<|im_start|>user"
+            ctx = full[len(TG.CHAT_HEAD):]
+            o = dict(opts)
+            if sub == "chatrecall":
+                o["categories"] = [c["category"] for c in order]
+            t = TG.generate(sub, random.Random(seed), ctx, "chat", u_pos, fit.count, **o)
+            if t is None:
+                break
+            n_p = fit.prompt_tokens(F, ctx, t.question)
+            if n_p <= target:
+                return order[0]["uid"], [c["uid"] for c in order], (ctx, t, n_p)
+            order = order[:-1]
+        fails[f"{sub}/chat"] += 1
+    return None
+
+
+def tasks_counts(side: Sequence[Mapping[str, Any]]) -> tuple[dict[str, Any], list[str]]:
+    """(the provenance's tasks_counts, gate failures): rows by subtype x source, token quantiles per subtype, the
+    relative-position decile histogram, look-alike-after / absent / near-duplicate shares."""
+    out: dict[str, Any] = {"rows_by_subtype_source": {}, "tokens": {}}
+    subs = sorted({s["subtype"] for s in side}, key=lambda x: list(TASKS_SHARES).index(x))
+    for st in subs:
+        rs = [s for s in side if s["subtype"] == st]
+        out["rows_by_subtype_source"][st] = {"rows": len(rs), "heldout": sum(s["heldout"] for s in rs),
+                                             **dict(Counter(s["source"] for s in rs))}
+        kinds = Counter(str(s["kind"]) for s in rs if s.get("kind"))
+        if kinds:
+            out["rows_by_subtype_source"][st]["kinds"] = dict(kinds)
+        out["tokens"][st] = {"prompt_p10_p50_p90_max": _q([s["prompt_tokens"] for s in rs]),
+                             "context_p10_p50_p90_max": _q([s["context_tokens"] for s in rs]),
+                             "gold_p10_p50_p90_max": _q([s["gold_tokens"] for s in rs])}
+    pb = [s for s in side if s["pos"] is not None and (s["subtype"] in POSITION_SUBTYPES or s["subtype"] == "xref")]
+    dec = Counter(min(9, int(s["pos"] * 10)) for s in pb)
+    out["position_deciles"] = {"rows": len(pb), "share": [round(dec[i] / max(1, len(pb)), 3) for i in range(10)]}
+    la = [s for s in side if s["subtype"] in ("kth", "chatrecall") and not s["absent"]]
+    out["lookalike_after_share"] = round(sum(bool(s["lookalike_after"]) for s in la) / max(1, len(la)), 3)
+    qa = [s for s in side if s["subtype"] in ("next", "kth", "order")
+          or (s["subtype"] == "xref" and s["source"] == "dialogue")]
+    out["absent_share"] = round(sum(s["absent"] for s in qa) / max(1, len(qa)), 3)
+    nx = [s for s in side if s["subtype"] == "next" and not s["absent"]]
+    out["next_lookalike_anchor_share"] = round(sum(bool(s["detail"].get("lookalike")) for s in nx) / max(1, len(nx)), 3)
+    out["prompt_tokens_by_octave"] = {f"{2 ** e}-{2 ** (e + 1)}": sum(2 ** e <= s["prompt_tokens"] < 2 ** (e + 1)
+                                                                      for s in side) for e in range(9, 14)}
+    fail = []
+    if pb and not all(0.07 <= x <= 0.13 for x in out["position_deciles"]["share"]):
+        fail.append(f"position deciles outside 7-13%: {out['position_deciles']['share']}")
+    if la and out["lookalike_after_share"] < 0.6:
+        fail.append(f"kth / chatrecall look-alike-after share {out['lookalike_after_share']} < 0.6")
+    if qa and not 0.08 <= out["absent_share"] <= 0.12:
+        fail.append(f"absent share {out['absent_share']} outside 8-12%")
+    return out, fail
+
+
+def config_toml_tasks(name: str, prov: Mapping[str, Any], *, model: str, context_len: int, answers_cap: int,
+                      n_add: int, n_heldout_add: int, n_rows: int, n_heldout: int, salt: str,
+                      root: Path | None = None) -> str:
+    """``configs/prompts/<name>.toml`` of a v1 + tasks set: v1's families / templates / assign / assemble verbatim plus
+    the tasks family (one template ``{question}``), and the provenance."""
+    src = ((root or paths.configs_dir()) / "prompts" / f"{TEMPLATE_SET}.toml").read_text()
+    i, j = src.index("# Row r of family f gets template"), src.index("# How the contexts were BUILT")
+    body = src[i:j].rstrip() + "\n"
+    cmd = (f"python -m kvt.data.selfstudy_build build --model {model} --context-len {context_len} --answers-cap "
+           f"{answers_cap} --add-family tasks --add-rows {n_add} --add-heldout {n_heldout_add} --add-salt {salt} "
+           f"--out-pin {name}")
+    what = (f"{name}: generic-selfstudy-v1's 1,380 rows verbatim (same ids, contexts, instructions) plus a 6th family "
+            f"'tasks' of {n_add} rows ({n_add / n_rows:.0%} of the set): questions whose answer depends on one "
+            "located detail of an ORDINARY document of the stage-1 source families (code repos, MeetingBank meetings, "
+            "FineWeb pages, AM-Qwen3 chat transcripts; nothing inserted): the line / sentence next to a quoted anchor, "
+            "a whole paragraph or def, the k-th occurrence of a recurring term, a speaker's / my k-th turn, which "
+            "quote comes first, counts and enumerations, definitions / callers / aliases / who-said, file + scope / "
+            "turn / paragraph of a quote, the reply to my k-th request of a kind, plus 40 of copy's table / log rows "
+            "verbatim (subtypes in [provenance.rules] tasks_*). Each generated row's whole prompt (receiver "
+            f"{model}'s chat head + context + question + assistant-open tail) hits a target drawn log2-uniform in "
+            f"[1024 (2048 for multi-file / multi-turn rows), {context_len} - {answers_cap}] tokens of {model}'s "
+            f"tokenizer. Rows: the first {n_heldout} rows (v1's 100 held-out rows + {n_heldout_add} tasks rows) are "
+            f"held out, then the 1,280 v1 train rows + {n_add - n_heldout_add} tasks rows, tasks rows spread evenly "
+            f"in each block. Gold answers are in the pin's tasks_facts.json (not used in training). Built by {cmd} "
+            "(kvt/data/selfstudy_build.py + kvt/data/tasks_gen.py).")
+    head = (textwrap.fill(what, width=118, initial_indent="# ", subsequent_indent="# ", break_on_hyphens=False)
+            + f'\n\ncontexts = {{ pin = "{name}", file = "contexts.jsonl" }}\n\n')
+    fam = ("\n# The tasks family: each row's instruction is its own generated question (the fill 'question'; the "
+           "phrasing\n# templates per subtype are in [provenance.rules] tasks_phrasings). Thinking off, like code / "
+           "dialogue / web.\n[families.tasks]\nthinking = false\ntemplates = [\n"
+           '  { name = "question", text = "{question}" },\n]\n')
+    return head + body + fam + "\n" + _prov_lines(prov)
+
+
+def _carry_rows(n_held: int, n_train: int) -> tuple[list[tuple[dict[str, Any], dict[str, Any]]], str, str]:
+    """Copy's first table / log rows (copy order) of its held-out block (n_held: table, table, log, ... by the
+    TASKS ratio 21 table : 19 log) and of its train block: (pin row, facts) pairs, held-out first."""
+    man, sha, rows = read_pin(TASKS_CARRY_PIN, "contexts.jsonl")
+    facts = json.loads(bytes(read_bytes(paths.hot(paths.data_rel(TASKS_CARRY_PIN)) / "copy_facts.json")))
+    fby = {f["id"]: f for f in facts}
+    out = []
+    for blk, n in ((True, n_held), (False, n_train)):
+        want = _largest_remainder(n, {"table": 21, "log": 19})
+        got: Counter[str] = Counter()
+        for r in rows:
+            f = fby.get(r["id"])
+            if f is None or f["heldout"] != blk or f["subtype"] not in want or got[f["subtype"]] >= want[f["subtype"]]:
+                continue
+            got[f["subtype"]] += 1
+            out.append((r, f))
+        if sum(got.values()) != n:
+            raise RuntimeError(f"{TASKS_CARRY_PIN}: only {dict(got)} table / log rows in the "
+                               f"{'held-out' if blk else 'train'} block")
+    return out, sha, hashlib.sha256(json.dumps(facts, sort_keys=True).encode()).hexdigest()
+
+
+def _build_added_tasks(model: str, context_len: int, answers_cap: int, pin: str, *, n_add: int, n_heldout_add: int,
+                       salt: str, cache_dir: Path | None = None, config_out: Path | None = None,
+                       log: Callable[[str], None] = print, check_evals: bool = True,
+                       gates: bool = True) -> dict[str, Any]:
+    """``pin`` = generic-selfstudy-v1's rows verbatim + ``n_add`` tasks rows (:func:`tasks_rows`): held-out block =
+    v1's first 100 rows :func:`interleave`-d with tasks rows 0..n_heldout_add - 1, then v1's 1,280 train rows with the
+    rest. Writes ``data/<pin>/{contexts.jsonl, tasks_facts.json, MANIFEST.json}`` (+ the TOML). The build refuses
+    when a gate fails (:func:`tasks_counts`), a question holds a banned phrase, a phrasing shares a word 8-gram with
+    an eval prompt string, or a used chat conversation shares a word 13-gram with the MRCR eval items
+    (``check_evals=False``: the last two checks are skipped, for fixture builds without the eval data pin;
+    ``gates=False``: the statistical gates are reported, not enforced, for fixture builds of a few dozen rows)."""
+    from kvt.config.load import load_prompts
+    from kvt.data import tasks_gen as TG
+    from kvt.data.pool import haystack_candidates
+    from kvt.data.prompts import assemble
+    from kvt.models.chat import for_spec, user_ids
+    from kvt.models.thinking import prompt_row_thinking
+
+    t0 = time.time()
+    if not 0 < n_heldout_add < n_add:
+        raise ValueError(f"--add-heldout {n_heldout_add} must lie in (0, --add-rows {n_add})")
+    cfg = load_prompts(TEMPLATE_SET)
+    spec, tok, fp = _tokenizer(model, cache_dir)
+    fmt = for_spec(spec)
+    thinking = {f: prompt_row_thinking(cfg.families[f].thinking, spec, None, None) for f in FAMILIES}
+    thinking[TASKS_FAMILY] = prompt_row_thinking(False, spec, None, None)
+    fit = BudgetFit(tok, fmt, thinking, context_len, answers_cap)
+    _man, base_sha, base = read_pin(cfg.contexts.pin, cfg.contexts.file)
+    ngram_info: dict[str, Any] = {}
+    mrcr = None
+    if check_evals:
+        ev, ngram_info = _eval_prompt_ngrams(8)
+        hit = sorted(" ".join(g) for g in TG.phrasing_ngrams(8) & ev)
+        if hit:
+            raise AssertionError(f"tasks phrasings share word 8-grams with eval prompt strings: {hit[:5]}")
+        mrcr, n_items = _mrcr_ngrams()
+        ngram_info.update(mrcr_items=n_items, mrcr_13grams=int(len(mrcr)))
+        log(f"[selfstudy] tasks: eval 8-gram check passed ({ngram_info})")
+    sched = tasks_schedule(n_add, n_heldout_add)
+    n_carry_held = sum(s["subtype"] == "carry" and s["heldout"] for s in sched)
+    n_carry = sum(s["subtype"] == "carry" for s in sched)
+    carry, carry_sha, carry_facts_sha = _carry_rows(n_carry_held, n_carry - n_carry_held)
+    cands, hinfo = haystack_candidates(LONG_UNITS_PIN, salt=salt, sides=TASKS_SIDES,
+                                       exclude_prompt_pins=TASKS_EXCLUDE_PROMPT_PINS,
+                                       exclude_pool_pins=TASKS_EXCLUDE_POOL_PINS, keys=("code", "web", "dialogue"))
+    log(f"[selfstudy] tasks candidates: {hinfo}")
+    docs: dict[str, list[Doc]] = {f: long_docs(f, [c for c in cands if c["key"] == f]) for f in LONG_FAMILIES}
+    del cands
+    v1_chat = {r["id"].split(":", 1)[1].rsplit("#", 1)[0] for r in base if r["family"] == "chat"}
+    convs, cinfo = _chat_convs(fit, v1_chat, salt)
+    log(f"[selfstudy] tasks chat conversations: {cinfo}")
+    trows, side, rinfo = tasks_rows(docs, convs, carry, n_add, n_heldout_add, fit, salt, mrcr=mrcr, log=log)
+    bad_q = [(s["id"], TG.banned_in(s["question"])) for s in side if TG.banned_in(s["question"])]
+    if bad_q:
+        raise AssertionError(f"banned phrases in tasks questions: {bad_q[:5]}")
+    counts, gate_fail = tasks_counts(side)
+    counts.update(build=rinfo, haystacks=hinfo, chat=cinfo, eval_ngrams=ngram_info)
+    counts["gate_failures"] = gate_fail
+    if gate_fail and gates:
+        raise AssertionError("tasks build gates failed: " + "; ".join(gate_fail))
+    out = interleave(base[:N_HELDOUT], trows[:n_heldout_add]) + interleave(base[N_HELDOUT:], trows[n_heldout_add:])
+    n_held = N_HELDOUT + n_heldout_add
+    pos = {r["id"]: i for i, r in enumerate(out)}
+    for s in side:
+        s["position"] = pos[s["id"]]
+    payload = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in out).encode("utf-8")
+    side_bytes = (json.dumps(side, ensure_ascii=False, indent=0) + "\n").encode("utf-8")
+    fams = (*FAMILIES, TASKS_FAMILY)
+    ntok: dict[str, list[int]] = {f: [] for f in fams}
+    nuser: list[int] = []
+    for r in out:
+        if r["family"] == TASKS_FAMILY:
+            continue
+        a = assemble(cfg, r)
+        n_u = len(user_ids(fmt, tok, a.context + a.instruction, thinking=thinking[r["family"]]))
+        nuser.append(n_u)
+        ntok[r["family"]].append(n_u + fit.tail[r["family"]])
+    ntok[TASKS_FAMILY] = [s["prompt_tokens"] for s in side]
+    if max(nuser) > fit.budget or max(ntok[TASKS_FAMILY]) > fit.budget:
+        raise AssertionError("a v1 row's user turn or a tasks row's whole prompt exceeds context_len - answers_cap")
+    b = fit.budget
+    n_rows, n_train = len(out), len(out) - n_held
+    rules = dict(cfg.provenance.rules)
+    rules.update({
+        "rows": f"{n_rows:,} rows = generic-selfstudy-v1's {len(base):,} + {n_add} tasks rows ({n_add / n_rows:.1%}); "
+                f"held-out = the first {n_held} rows = v1's {N_HELDOUT} held-out rows + tasks rows 0-{n_heldout_add - 1}"
+                f" ({n_heldout_add / n_held:.1%} tasks), train = the next {n_train:,} = v1's {len(base) - N_HELDOUT:,} "
+                f"train rows + tasks rows {n_heldout_add}-{n_add - 1} ({(n_add - n_heldout_add) / n_train:.1%} tasks); "
+                "in each block (b base + c tasks rows, each in its own order) position i holds the next tasks row iff "
+                "floor((i + 1) c / (b + c)) > floor(i c / (b + c))",
+        "base_rows": f"code / dialogue / web / puzzle / chat rows = generic-selfstudy-v1's {len(base):,} rows verbatim "
+                     f"and in v1 order (pin generic-selfstudy-v1 contexts.jsonl sha256 {base_sha}; same ids, contexts, "
+                     f"fill, templates); their own build rules (context_cap 7,500, max_prompt 8,192) are v1's; every v1 "
+                     f"user turn <= {b:,} {spec.name} tokens (max {max(nuser):,})",
+        "row_id": rules["row_id"] + "; tasks rows: tasks:<subtype>:<unit>#0 (unit: code:<repo> / FineWeb uid / "
+                                    "MeetingBank uid / the first chat conversation's uid / carry: copy's row unit)",
+        "tasks_schedule": "row k's (subtype, source): the shares " + json.dumps(TASKS_SHARES)
+                          + " (rows per subtype and source over the family); held-out block = each subtype's "
+                          "largest-remainder share of the held-out rows, each source within it likewise; within a "
+                          "block a weighted round-robin (position i takes the pair with the largest deficit "
+                          "c (i + 1) / n - taken); count / xref kinds cycle per (subtype, source) "
+                          + json.dumps({f"{a}/{b_}": v for (a, b_), v in TASKS_KINDS.items()})
+                          + "; quoted subtypes (next, kth, order, who-said xref) carry the optional clause 'If that "
+                          "text does not occur above, say so.' on local indices j % 10 in {2, 5, 8} and quote an "
+                          "absent one-word edit at j % 10 == 5",
+        "tasks_length": f"row k's target whole prompt = round(2 ** (lo + (log2({b}) - lo) * u)) tokens, u = the first "
+                        "draw of Random(int(sha256(salt \\0 'row' \\0 k))), lo = 10 (11 for xref-code / turn-chat / "
+                        "chatrecall rows: >= 2 files / 3 turns fit); the whole prompt (receiver head + context + "
+                        f"'\\n\\n' + question + assistant-open tail) is <= the target (<= {b:,})",
+        "tasks_position": "position-bearing rows (next, span, kth, turn, locate, chatrecall, who-said xref): the "
+                          "detail nearest u_pos of the context, u_pos = (rank + v) / N with v = the row rng's second "
+                          "draw and rank = the row's place in sha256(salt \\0 'pos' \\0 k) order among the block's N "
+                          "position-bearing rows (stratified uniform); other rows v",
+        "tasks_documents": "code / web / dialogue: one document per row from pin generic-selfstudy-long-units-v1 "
+                           f"(sha256 {hinfo['haystack_sha256'][:12]}...; side(s) {', '.join(TASKS_SIDES)} only, never "
+                           "the pool side, decontaminated as v1): a repo's files in path order ('# file:' headers), a "
+                           "FineWeb-long doc, a meeting's segments; minus every unit used by a row of "
+                           + ", ".join(TASKS_EXCLUDE_PROMPT_PINS) + " and every part of the stage-1 pools "
+                           + ", ".join(TASKS_EXCLUDE_POOL_PINS) + " (a repo with any excluded file excluded whole; "
+                           f"kvt.data.pool.haystack_candidates keys code / web / dialogue; {hinfo['candidates']:,} "
+                           "candidate units); candidates in sha256(salt \\0 'haystack' \\0 group) order; a row takes "
+                           "the first unused doc whose natural length >= its context need + 64 and on whose head_tokens "
+                           "cut the generator returns a task (generator rng Random(sha256(salt \\0 'gen' \\0 k)))",
+        "tasks_chat": f"chat rows: whole AM-Qwen3 conversations of pin {CHAT_UNITS_PIN} (sha256 "
+                      f"{cinfo['chat_units_sha256'][:12]}...; the legacy builder's AM-Qwen3 draw, seed 1, 6,000 rows, "
+                      "prefix + response verbatim with its <think> block = stage-1's chat unit text), sides "
+                      + ", ".join(TASKS_CHAT_SIDES) + " (never the pool side), minus v1's chat units and every "
+                      "conversation sharing a word 13-gram with the MRCR eval items (all 240 items' user requests; the "
+                      "whole transcripts of the items within 32k), in sha256(salt \\0 'chat' \\0 uid) order; packed "
+                      "while their tokens fit the target (at most 8; turn / chatrecall >= 3, each <= a third of the "
+                      "budget; chatrecall >= 2 of one AM category), shuffled by Random(sha256(salt \\0 'pack' \\0 k)), joined by newlines and closed "
+                      "by '\\n<|im_start|>user'; the stored context = that text after its leading user head, so the "
+                      "question is the next user message",
+        "tasks_subtypes": "next = the line (code) / sentence after (70%) or before a quoted unique anchor (5-40 "
+                          "tokens; prefer anchors with a word-Jaccard >= .5 look-alike); span = a paragraph from its "
+                          "first 8 words (copy rule) / a whole def or class (60-800 tokens) of a named file; kth = the "
+                          "unit holding the k-th (from start / end / first / last) occurrence of a term occurring 3-9 "
+                          "times, each in its own unit (absent: occurrence n + 1); turn = a speaker's k-th turn / who "
+                          "spoke before it / my k-th message / your reply to it; order = which of two quotes is "
+                          "earlier / 4-6 shuffled quotes into document order; count = a term's count + its units, the "
+                          "5 most used identifiers of a file, turns per speaker, years in order, functions of a file; "
+                          "xref = file + def line of a function used in another file, callers of a function, the "
+                          "target of an import alias, the speaker of a sentence + the sentence before; locate = file + "
+                          "enclosing def / class, speaker + turn ordinal, paragraph number + first sentence; "
+                          "chatrecall = the reply to my k-th (from start / end / most recent) request of an AM "
+                          "category (math / code / science); carry = copy's first table / log rows verbatim "
+                          f"(pin {TASKS_CARRY_PIN} contexts sha256 {carry_sha[:12]}..., copy order per block)",
+        "tasks_checks": "every row re-derived from its final context (kvt.data.tasks_gen.verify; carry rows "
+                        "kvt.data.copy_gen.verify); gates: each position decile 7-13% of the position-bearing rows, "
+                        "kth / chatrecall look-alike after the gold >= 60%, absent share of quoted rows 8-12%, no "
+                        "banned phrase in any question, no word 8-gram shared by a phrasing and an eval prompt "
+                        "string (configs/evals, RULER questions, MRCR asks), no MRCR 13-gram in a used conversation",
+        "tasks_salt": salt,
+        "tasks_thinking": "off (through the receiver's thinking rule: toggle = off)",
+        "tasks_phrasings": json.dumps(TG.PHRASINGS, sort_keys=True),
+        "tasks_banned": "no question contains " + ", ".join(repr(x) for x in TG.BANNED),
+        "tasks_counts": json.dumps(counts, sort_keys=True),
+        "tasks_sidecar": "tasks_facts.json: per tasks row id, k, position, heldout, subtype, source, kind, target / "
+                         "prompt / context / gold tokens, units used, question, gold (the generator's; the stage-2 "
+                         "target is the receiver's own answer), detail, relative position, absent / quoted / "
+                         "look-alike-after flags (carry rows: copy's facts) (not used in training)",
+    })
+    prov = {"context_cap": b, "max_prompt": b, "context_len": context_len, "answers_cap": answers_cap,
+            "count_tokenizer": {"cut": f"{spec.tokenizer_id}@{spec.tokenizer_revision}", "fingerprint": fp,
+                                "base_rows": "generic-selfstudy-v1's (cut Qwen/Qwen3-8B, pack Qwen/Qwen3-1.7B)"},
+            "derived_from": {"builder": "kvt/data/selfstudy_build.py + kvt/data/tasks_gen.py (python -m "
+                                        "kvt.data.selfstudy_build build --add-family tasks)",
+                             "base_pin": TEMPLATE_SET, "base_sha256": base_sha, "long_units_pin": LONG_UNITS_PIN,
+                             "long_units_sha256": hinfo["haystack_sha256"], "chat_units_pin": CHAT_UNITS_PIN,
+                             "chat_units_sha256": cinfo["chat_units_sha256"], "carry_pin": TASKS_CARRY_PIN,
+                             "carry_sha256": carry_sha, "carry_facts_sha256": carry_facts_sha, "model": spec.name},
+            "rules": dict(sorted(rules.items()))}
+    base_dir = paths.hot(paths.data_rel(pin))
+    write_bytes_atomic(base_dir / "contexts.jsonl", payload)
+    write_bytes_atomic(base_dir / "tasks_facts.json", side_bytes)
+    st = {f: {"rows": len(ntok[f]), "heldout": sum(r["family"] == f for r in out[:n_held]),
+              "prompt_tokens_p10_p50_p90_max": _q(ntok[f])} for f in fams}
+    cmd = (f"python -m kvt.data.selfstudy_build build --model {model} --context-len {context_len} --answers-cap "
+           f"{answers_cap} --add-family tasks --add-rows {n_add} --add-heldout {n_heldout_add} --add-salt {salt} "
+           f"--out-pin {pin}")
+    write_json_atomic(base_dir / "MANIFEST.json", {
+        "pin": pin, "files": [{"path": "contexts.jsonl", "size": len(payload), "sha256": sha256_bytes(payload)},
+                              {"path": "tasks_facts.json", "size": len(side_bytes),
+                               "sha256": sha256_bytes(side_bytes)}],
+        "source": cmd, "provenance": prov, "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "stats": {"rows": n_rows, "heldout": n_held, "train": n_train, "thinking": thinking, "per_family": st,
+                  "tasks": counts, "built_seconds": round(time.time() - t0)}})
+    if config_out is not None:
+        config_out.write_text(config_toml_tasks(pin, prov, model=spec.name, context_len=context_len,
+                                                answers_cap=answers_cap, n_add=n_add, n_heldout_add=n_heldout_add,
+                                                n_rows=n_rows, n_heldout=n_held, salt=salt))
+    return {"pin": pin, "sha256": sha256_bytes(payload), "facts_sha256": sha256_bytes(side_bytes), "rows": n_rows,
+            "heldout": n_held, "train": n_train, "per_family": st, "tasks": counts, "seconds": round(time.time() - t0)}
+
+
+def pin_chat_units(draw: Path) -> Path:
+    """Pin the legacy builder's AM-Qwen3 draw (seed 1, 6,000 rows of ``{file, start, category, id, prefix,
+    response}``) as ``data/generic-selfstudy-chat-units-v1/units.jsonl``: one row per conversation on the self-study
+    and stream sides (sha256('generic-v1\\0side\\0' + uid)[:8] % 10 >= 1; never the pool side 0), ``text`` = prefix +
+    response verbatim (stage-1's chat unit text). Checked: the self-study side's prefixes equal the units pin's chat
+    prefixes (the same draw)."""
+    payload_in = bytes(read_bytes(draw))
+    raw = [json.loads(x) for x in payload_in.split(b"\n") if x.strip()]
+    _sha, units = read_units()
+    known = {u["uid"]: u["prefix"] for u in units["chat"]}
+    rows, sides = [], Counter()
+    for r in raw:
+        uid = f"am:{r['category']}:{r['start']}"
+        side = int(hashlib.sha256(("generic-v1\0side\0" + uid).encode()).hexdigest()[:8], 16) % 10
+        name = "pool" if side == 0 else "selfstudy" if side == 1 else "stream"
+        sides[name] += 1
+        if side == 1 and known.get(uid) != r["prefix"]:
+            raise ValueError(f"{draw}: {uid} differs from (or is missing in) the {UNITS_PIN} chat prefix")
+        if side == 0:
+            continue
+        if not r["prefix"].startswith(LEGACY_HEAD) or not r["response"].rstrip().endswith("<|im_end|>"):
+            raise ValueError(f"{draw}: {uid} is not one complete user / assistant exchange")
+        rows.append({"key": "chat", "family": "chat", "source": "am-qwen3", "uid": uid, "group": uid,
+                     "side": name, "category": r["category"], "text": r["prefix"] + r["response"]})
+    if sides["selfstudy"] != len(known):
+        raise ValueError(f"{draw}: {sides['selfstudy']} self-study conversations, the units pin has {len(known)}")
+    payload = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows).encode("utf-8")
+    prov = {"draw": str(draw.name), "draw_sha256": sha256_bytes(payload_in), "draw_rows": len(raw),
+            "draw_rule": "the legacy kvt.generic_data AM-Qwen3 draw (a-m-team/AM-Qwen3-Distilled reasoning, seed 1, "
+                         "6,000 rows; decontaminated as v1: 0 dropped), whose self-study side is the units pin's 580 "
+                         "chat prefixes (checked byte for byte) and whose pool side is stage-1's chat units",
+            "sides": "selfstudy (1) + stream (2-9) of sha256('generic-v1\\0side\\0' + uid)[:8] % 10; pool (0) dropped",
+            "text": "prefix + response verbatim (Qwen3 markup, the response's <think> block kept; = stage-1's chat "
+                    "unit text)", "per_side": dict(sides)}
+    return _write_pin(CHAT_UNITS_PIN, payload, "units.jsonl", prov,
+                      f"python -m kvt.data.selfstudy_build pin-chat-units {draw.name}")
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m kvt.data.selfstudy_build", description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1494,19 +2217,24 @@ def main(argv: Sequence[str] | None = None) -> int:
     b.add_argument("--add-family", choices=ADD_FAMILIES, default=None,
                    help="generic-selfstudy-v1's rows verbatim + this generated family (6 families)")
     b.add_argument("--add-rows", "--retr-rows", dest="add_rows", type=int, default=None,
-                   help=f"--add-family: rows (retrieval: 276 = the rows per family; copy: {COPY_ROWS})")
+                   help=f"--add-family: rows (retrieval: 276 = the rows per family; copy: {COPY_ROWS}; tasks: {TASKS_ROWS})")
     b.add_argument("--add-salt", "--retr-salt", dest="add_salt", default=None,
-                   help=f"--add-family: generator salt (retrieval {RETR_SALT}, copy {COPY_SALT})")
+                   help=f"--add-family: generator salt (retrieval {RETR_SALT}, copy {COPY_SALT}, tasks {TASKS_SALT})")
     b.add_argument("--add-heldout", type=int, default=None,
-                   help=f"--add-family copy: copy rows in the held-out block (default {COPY_HELDOUT})")
+                   help=f"--add-family copy / tasks: added rows in the held-out block (default {COPY_HELDOUT} / {TASKS_HELDOUT})")
     b.add_argument("--out-pin", required=True)
     b.add_argument("--cache-dir", type=Path, default=None, help="HF hub cache holding the tokenizer files")
     b.add_argument("--config-out", type=Path, default=None, help="write the prompt-set TOML here")
+    pc = sub.add_parser("pin-chat-units", help="pin the AM-Qwen3 draw's self-study + stream conversations")
+    pc.add_argument("draw", type=Path, help="the legacy builder's am-qwen3-reasoning-s1-n6000.jsonl")
     c = sub.add_parser("check-v1", help="v1's length rule must reproduce the generic-selfstudy-v1 pin")
     c.add_argument("--cache-dir", type=Path, default=None)
     a = ap.parse_args(argv)
     if a.cmd == "pin-units":
         print(pin_long_units(a.export_dir) if a.long else pin_units(a.export_dir))
+        return 0
+    if a.cmd == "pin-chat-units":
+        print(pin_chat_units(a.draw))
         return 0
     if a.cmd == "check-v1":
         out = check_v1(a.cache_dir)

@@ -81,3 +81,14 @@ maps = ["sup1k_tok_attn", "sup1k_tokwin"]
 controls = []
 evals = ["ruler", "mrcr", "arc", "quality"]
 arms = ["map:*"]
+
+# Tasks round (branch tasksmix; not run yet): E1 sup1k_tok_tasks vs sup1k_tok (prompt set v1 -> tasks; couplings
+# n_train / n_heldout 1,825 / 145, prompt_cap 8,192, context_len 9,216, as the copy arms) and E2 sup1k_tok_tasks_qn vs
+# sup1k_tok_copy (prompt set copy -> tasks, nothing else); the baselines are cache hits. RULER + MRCR + ARC + QuALITY
+# (the token features' multiple-choice canary); screen6 after the readout.
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-8b"
+maps = ["sup1k_tok_tasks", "sup1k_tok_tasks_qn"]
+controls = []
+evals = ["ruler", "mrcr", "arc", "quality"]
+arms = ["map:*"]
