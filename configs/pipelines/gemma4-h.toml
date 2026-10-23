@@ -1,0 +1,22 @@
+# Gemma-4-E2B (h features) -> Gemma-4-31B, iteration 2026-10-23: same flow as configs/pipelines/gemma4.toml (KV-only
+# features), source features swapped for the E2B's h (configs/pairs/gemma-4-e2b-h__gemma-4-31b.toml); recipe sup1k
+# (nu 8 of the E2B's 35 layers); DevEval only (the sanity eval while the canonical eval pipeline is being changed).
+gpus = "auto"
+retries = 3
+retry_backoff_s = [60, 300, 900]
+allow_paid = true                    # the shared 31B answer set (already generated; no new paid rows)
+screen_n = 100
+evals = ["deveval"]
+think = ["off"]
+pass = "screen"
+
+[[jobs]]
+pair = "gemma-4-e2b-h__gemma-4-31b"
+maps = ["sup1k"]
+controls = []
+arms = ["native:source", "map:sup1k", "native:receiver", "qonly:receiver"]
+
+[[plots]]
+name = "gemma-4-e2b-h_gemma-4-31b"
+pairs = ["gemma-4-e2b-h__gemma-4-31b"]
+arms = ["natives", "generic", "qonly"]
