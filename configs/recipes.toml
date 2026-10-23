@@ -124,6 +124,10 @@ override = { "stage2.data.prompts" = "generic-selfstudy-copy-qwen3-v1", "stage2.
 preset = "kvlingo"
 evals = "selection"
 override = { "stage2" = "none", "stage1.token_features" = "embed_t_tm1" }
+[maps.sup1k_tok_copy]             # vs sup1k_copy: stage1.token_features none -> embed_t_tm1 (round-4 2x2: token
+preset = "kvlingo"                # identity x copy-dense stage-2 data; compare with sup1k_copy only)
+evals = "selection"
+override = { "stage1.token_features" = "embed_t_tm1", "stage2.data.prompts" = "generic-selfstudy-copy-qwen3-v1", "stage2.data.n_train" = 1825, "stage2.data.n_heldout" = 145, "stage2.data.prompt_cap" = 8192, "stage2.data.context_len" = 9216, "stage2.data.mapped" = "context" }
 [maps.sup1k_tok]                  # + sup1k's stage 2 (vs sup1k)
 preset = "kvlingo"
 evals = "selection"
