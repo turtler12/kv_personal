@@ -30,7 +30,11 @@ the source's ``h`` (every source layer); kind ``gemma4_kv`` (:class:`Gemma4KvAda
 receiver slot reads the source's ``k_src`` + ``v_src`` (:data:`SRC_K`: own K / V of both layer types, zero-padded to
 one width) on its KV-owning layers 0 .. n - num_kv_shared_layers - 1 (the KV-shared layers duplicate them). That group
 is a prefix of the source's layers, which ``reldepth_ridge.reldepth_bands`` bands like a whole source: nu = own-KV
-layers nearest t * (S - 1) / (T - 1) (E2B: S = 15, nu <= 15). A ``gemma4_kv`` model records no ``h`` (no ``h`` slot).
+layers nearest t * (S - 1) / (T - 1) (E2B: S = 15, nu <= 15). A ``gemma4_kv`` model records no ``h`` (no ``h`` slot)
+unless switched to TYPE BANDS (``stage1.band = "type_abs_depth"``, :meth:`Gemma4KvAdapter.enable_type_bands`,
+:data:`TYPE_SLOTS`): then it also has per layer type ``src_kv_*`` = [K | V] on its own-KV layers and ``src_h_*`` = h on
+its KV-shared layers (recorded there only), and each receiver slot reads its own type's pair
+(:func:`type_band_routes`). Token features (``kvt.maps.tokfeat``): the raw ``embed_tokens`` table (D38).
 
 **Caches.** Own cache layer classes (:func:`_layer_classes`), so the mask never comes from HF's cache bookkeeping:
 attention runs ``GEMMA_IMPL`` (:func:`_attention`), which takes the keys a layer returns as the latest positions
@@ -111,6 +115,14 @@ both types, each zero-padded to the widest type's KV width (E2B: 512 = the full 
 H_ROUTES: dict[str, tuple[str, ...]] = {"k_sw": (FEATURE,), "v_sw": (FEATURE,), "k_g": (FEATURE,), "v_g": (FEATURE,)}
 KV_ROUTES: dict[str, tuple[str, ...]] = {s: (SRC_K, SRC_V) for s in ("k_sw", "v_sw", "k_g", "v_g")}
 
+TYPE_SLOTS: dict[str, tuple[str, str]] = {"sliding_attention": ("src_kv_sw", "src_h_sw"),
+                                          "full_attention": ("src_kv_g", "src_h_g")}
+"""Type-band source features (``stage1.band = "type_abs_depth"``, :meth:`Gemma4KvAdapter.enable_type_bands`), per
+layer TYPE: ``src_kv_*`` = ``[RoPE-free key | value]`` of the type's KV-owning layers (unpadded: 2 x kv heads x head
+dim), ``src_h_*`` = the attention input h (input_layernorm output, width hidden) of its KV-shared layers. A receiver
+slot of a type reads its type's pair (:func:`type_band_routes`): one feature group per type, mixed widths."""
+TYPE_SLOT_NAMES = frozenset(s for pair in TYPE_SLOTS.values() for s in pair)
+
 
 # ------------------------------------------------------------------------------------------------- geometry
 def text_config(hf_config: PretrainedConfig) -> PretrainedConfig:
@@ -142,6 +154,10 @@ class Layout:
 
     def is_sliding(self, layer: int) -> bool:
         return self.types[layer] == SLIDING
+
+    def shared_of(self, t: str) -> tuple[int, ...]:
+        """The KV-shared layers of type ``t``."""
+        return tuple(i for i in range(len(self.own), self.n_layers) if self.types[i] == t)
 
 
 def layout(text: PretrainedConfig) -> Layout:
@@ -190,6 +206,56 @@ def geometry(lay: Layout) -> dict[str, int]:
             "sliding_window": lay.window}
 
 
+def type_band_cache(cache: CacheSpec, lay: Layout) -> CacheSpec:
+    """``cache`` (a ``gemma4_kv`` source's) with the type-band feature slots (:data:`TYPE_SLOTS`) appended: per type
+    ``src_kv_*`` on its KV-owning layers and ``src_h_*`` on its KV-shared layers (none when it has no shared layer)."""
+    add = []
+    for t, (kv, h) in TYPE_SLOTS.items():
+        own = lay.sliding if t == SLIDING else lay.full
+        width = 2 * (lay.kv_sw * lay.hd_sw if t == SLIDING else lay.kv_g * lay.hd_g)
+        add.append(Slot(kv, width, 1, None, own, trainable=False, mapped=False))
+        if lay.shared_of(t):
+            add.append(Slot(h, lay.hidden, 1, None, lay.shared_of(t), trainable=False, mapped=False))
+    return CacheSpec(n_layers=cache.n_layers, slots=(*cache.slots, *add))
+
+
+def type_band_routes(src_cache: CacheSpec, tgt_cache: CacheSpec) -> dict[str, tuple[str, ...]]:
+    """Receiver slot -> the type-band source slots of its OWN attention type (``*_sw`` sliding, ``*_g`` full) present
+    in ``src_cache`` (:func:`type_band_cache`), for every mapped slot of a ``gemma4`` receiver."""
+    out = {}
+    for s in tgt_cache.mapped_slots:
+        if s.name not in KV_ROUTES:
+            raise ValueError(f"type bands: receiver slot {s.name!r} is not a Gemma-4 k_sw / v_sw / k_g / v_g slot")
+        pair = TYPE_SLOTS[SLIDING if s.name.endswith("_sw") else FULL]
+        out[s.name] = tuple(n for n in pair if n in src_cache.slot_names)
+    return out
+
+
+def type_band_inputs(spec: ModelSpec, src_cache: CacheSpec, tgt_cache: CacheSpec, where: str
+                     ) -> tuple[CacheSpec, dict[str, tuple[str, ...]]]:
+    """The source CacheSpec and routing of ``stage1.band = "type_abs_depth"`` (``kvt.fit.fit_inputs``): only a
+    ``gemma4_kv`` source (refused otherwise)."""
+    from kvt.models import registry
+
+    if spec.adapter != "gemma4_kv":
+        raise ValueError(f"{where}: stage1.band 'type_abs_depth' is implemented for gemma4_kv sources only, not "
+                         f"{spec.adapter!r}")
+    cache = type_band_cache(src_cache, layout(text_config(registry.hf_config(spec))))
+    return cache, type_band_routes(cache, tgt_cache)
+
+
+def enable_type_bands_for(adapter: ModelAdapter, reads: Sequence[str] | set[str] | None) -> None:
+    """Switch the source ``adapter``'s type-band features on when a map reads any of them (``reads``: the source
+    slots it reads; None: on); a non-``gemma4_kv`` source that should is refused."""
+    if reads is not None and not TYPE_SLOT_NAMES & set(reads):
+        return
+    on = getattr(adapter, "enable_type_bands", None)
+    if on is None:
+        raise ValueError(f"{type(adapter).__name__}: type-band features (stage1.band 'type_abs_depth') need a "
+                         f"gemma4_kv source")
+    on()
+
+
 def _rotary(text: PretrainedConfig) -> nn.Module:
     """The model's own ``Gemma4TextRotaryEmbedding`` of ``text`` on the CPU (one frequency set per layer type)."""
     from transformers.models.gemma4.modeling_gemma4 import Gemma4TextRotaryEmbedding
@@ -225,8 +291,8 @@ class Gemma4ShardPlan(ShardPlan):
         if name in ("k_g", "v_g"):
             return ShardPlan(rank=self.rank, world=self.world, n_q=self.n_q, n_kv=self.n_kv_g,
                              head_dim=self.head_dim_g, q=self.q, kv=self.kv_g)
-        if name in (FEATURE, SRC_K, SRC_V):     # source features: a source is never head-sharded
-            return None
+        if name in (FEATURE, SRC_K, SRC_V, "tok", "tokwin") or name in TYPE_SLOT_NAMES:
+            return None                         # source features: a source is never head-sharded
         raise KeyError(f"Gemma4ShardPlan: unknown slot {name!r}")
 
 
@@ -678,6 +744,8 @@ class Gemma4Adapter(ModelAdapter):
         # record h on every cache this adapter makes (to_slots needs it: stage-1 capture, the mapped arm's source);
         # kvt.evals.run turns it off on decoders (their caches then keep only the sliding tail, no h)
         self.record_inputs = True
+        self.h_layers = frozenset(range(self.lay.n_layers)) if self.H_FEATURE else frozenset()
+        """The layers whose attention input h this adapter records (type bands: the KV-shared ones)."""
         self._rec: Features | None = None
         for i, layer in enumerate(self._layers()):
             layer.self_attn.register_forward_pre_hook(self._recorder(i), with_kwargs=True)
@@ -757,7 +825,7 @@ class Gemma4Adapter(ModelAdapter):
 
     def _recorder(self, layer: int) -> Callable[..., None]:
         def hook(_m: nn.Module, args: tuple, kwargs: dict) -> None:
-            if self._rec is not None:
+            if self._rec is not None and layer in self.h_layers:
                 h = args[0] if args else kwargs["hidden_states"]
                 self._rec.add(layer, h.detach())
         return hook
@@ -772,7 +840,7 @@ class Gemma4Adapter(ModelAdapter):
             layer.tap = tap
             layers.append(layer)
         cache = _cache_of(layers)
-        if features and self.H_FEATURE:
+        if features and self.h_layers:
             setattr(cache, FEATURES_ATTR, Features(self.lay.n_layers))
         return cache
 
@@ -854,6 +922,15 @@ class Gemma4Adapter(ModelAdapter):
                 f = self._flat(x)
                 pad = wide - int(f.shape[-1])
                 out[name][layer] = torch.nn.functional.pad(f, (0, pad)) if pad else f
+        kv = TYPE_SLOTS[self.lay.types[layer]][0]
+        if kv in out:                 # type bands: [key | value], unpadded (TYPE_SLOTS)
+            out[kv][layer] = torch.cat([self._flat(ks), self._flat(v)], dim=-1)
+
+    def _put_h(self, out: Slots, layer: int, h: Tensor | None) -> None:
+        """Write a layer's recorded h into ``h`` and / or its type's type-band slot (whichever ``out`` has)."""
+        for name in (FEATURE, TYPE_SLOTS[self.lay.types[layer]][1]):
+            if name in out and layer in self.cache.slot(name).layers:
+                out[name][layer] = h
 
     def to_slots(self, cache: NativeCache, *, stride: int = 1, positions: Tensor | None = None) -> Slots:
         """Base-class contract. Every slot of a cache that kept every position; a layer that kept only the sliding
@@ -888,11 +965,11 @@ class Gemma4Adapter(ModelAdapter):
                 k, v = k.index_select(2, local), v.index_select(2, local)
             self._layer_slots(i, k, v, pos[:, sel], out)
         rec = getattr(cache, FEATURES_ATTR, None)
-        if rec is not None and FEATURE in out:
-            for i in range(n):
+        if rec is not None:
+            for i in sorted(self.h_layers):
                 if rec.columns(i) == total:
                     h = rec.get(i)
-                    out[FEATURE][i] = h[:, ::stride].contiguous() if stride > 1 else h
+                    self._put_h(out, i, h[:, ::stride].contiguous() if stride > 1 else h)
         return out
 
     def capture_slots(self, ids: Tensor, *, stride: int = 1, chunk: int | None = None) -> Slots:
@@ -927,9 +1004,9 @@ class Gemma4Adapter(ModelAdapter):
                     if stride > 1:
                         k, v = k[:, :, ::stride], v[:, :, ::stride]
                     self._layer_slots(i, k, v, pos, out)
-                for i in range(n) if rec is not None else ():
+                for i in sorted(self.h_layers) if rec is not None else ():
                     h = rec.take(i)
-                    out[FEATURE][i] = None if h is None else (h[:, ::stride].contiguous() if stride > 1 else h)
+                    self._put_h(out, i, None if h is None else (h[:, ::stride].contiguous() if stride > 1 else h))
             box = [out]
             del out           # never hold the piece across a yield: the next forward replaces the tapped columns
             yield box.pop()
@@ -1067,6 +1144,18 @@ class Gemma4KvAdapter(Gemma4Adapter):
     H_FEATURE: ClassVar[bool] = False
     KV_FEATURES: ClassVar[bool] = True
     SLOT_SCHEME: ClassVar[str] = "gemma4-fp32strip-kvfeat-v1"
+    token_features: ClassVar[bool] = True       # CPU-exactness-tested (the block joins every group); GPU smoke pending
+    slot_cache_tag: str | None = None
+    """Set with the type-band slots (:meth:`enable_type_bands`): the stage-1 slot cache keeps their entries apart."""
+
+    def enable_type_bands(self) -> None:
+        """Add the type-band feature slots (:data:`TYPE_SLOTS`, :func:`type_band_cache`) to this source's slots and
+        record h on its KV-shared layers (``stage1.band = "type_abs_depth"``); idempotent."""
+        if self.slot_cache_tag is not None:
+            return
+        self.cache = type_band_cache(self.cache, self.lay)
+        self.h_layers = frozenset(i for t in TYPE_SLOTS for i in self.lay.shared_of(t))
+        self.slot_cache_tag = "type_abs_depth"
 
 
 CROSS_ROUTES[("gemma4_kv", "gemma4")] = KV_ROUTES

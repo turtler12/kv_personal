@@ -92,6 +92,9 @@ def smoke_pair(source: ModelSpec, receiver: ModelSpec, slot_map, *, map_dtype: t
 
     src, tgt = _load(source, devices, length), _load(receiver, devices, length)
     tokfeat.enable(src, tokfeat.map_kind(slot_map))
+    from kvt.models.gemma4 import enable_type_bands_for
+
+    enable_type_bands_for(src, {s for lm in slot_map.layers for _, s in lm.inputs})
     ids = _ids(tgt, length, seed)
     native = tgt.prefill(ids[:, :-1].to(tgt.input_device)).cache
     mapped = mapped_prefix(src, tgt, slot_map.to(tgt.input_device), ids[:, :-1], map_dtype=map_dtype)

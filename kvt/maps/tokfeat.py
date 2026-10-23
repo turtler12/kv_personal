@@ -25,8 +25,10 @@ target (slot, layer) design is ``[band KV features | x_tok]`` and its map's inpu
 changes through the groups (new moments), every key without the knob is unchanged. ``embed_win`` is the same with the
 block :data:`TOKWIN` (width :func:`width`) in place of ``tok``.
 
-**Source adapters** (``ModelAdapter.token_features``): ``gqa`` (GPU-validated), ``qwen3_5`` and ``mla_dsa``
-(CPU-exactness-tested, tests/models_qwen35/test_qwen35_tokfeat.py, tests/models_mla/test_mla_tokfeat.py). Everything
+**Source adapters** (``ModelAdapter.token_features``): ``gqa`` (GPU-validated), ``qwen3_5``, ``mla_dsa`` and
+``gemma4_kv`` (CPU-exactness-tested, tests/models_qwen35/test_qwen35_tokfeat.py, tests/models_mla/test_mla_tokfeat.py,
+tests/models_gemma4/test_gemma4_tokfeat.py; Gemma: the RAW table, its sqrt(hidden) forward scale and per-layer input
+embeddings excluded, D38). Everything
 above is per feature group: on a Qwen3.5 source the block joins every group (``k``, ``v`` and the DeltaNet ``h``;
 replicated under head sharding, ``kvt.dist.shard_deltanet.REPLICATED_SLOTS``), on GLM the ``latent`` / ``rope_k``
 groups. Any other source adapter is refused at plan time.
@@ -107,7 +109,8 @@ def with_tokens(groups: Sequence[FeatureGroup], kind: str, hidden: int) -> tuple
     """``groups`` (``kvt.models.base.feature_groups``) each with the shared block of ``kind`` appended (module doc)."""
     slot, w = KINDS[_check_kind(kind)], width(kind, hidden)
     return tuple(FeatureGroup(name=f"{g.name}+{slot}", slots=g.slots, layers=g.layers, widths=g.widths,
-                              shared=(*g.shared, slot), shared_widths=(*g.shared_widths, w)) for g in groups)
+                              shared=(*g.shared, slot), shared_widths=(*g.shared_widths, w),
+                              slot_layers=g.slot_layers) for g in groups)
 
 
 def enable(adapter: ModelAdapter, kind: str | None) -> None:

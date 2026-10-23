@@ -8,6 +8,8 @@ ones, its weight stored as ``y_mean``); ``auto`` = fit both and keep the interce
 held-out NRMSE (strictly; ``glm5_map.py:978-989``, the GLM index slot). The held-out NRMSE of the final map is
 recorded (diagnostic) whenever the doc set has select docs. ``token_features`` (``kvt.maps.tokfeat``): every design
 ends with the groups' shared token-identity block (``kvt.methods.ridge.fit_layers``), the same for every nu.
+``band = "type_abs_depth"`` (:func:`type_abs_depth_bands`): per receiver attention type, the nu same-type source
+layers nearest the absolute depth (Gemma-4 sources: own K/V or the KV-shared layers' h, mixed widths in one design).
 
 ``k_gain = "variance"`` (:func:`k_gains`): each solved ``k`` map's output columns are scaled per kv head by
 ``g = sqrt(Syy / (Syy - SSE))`` (clipped to [1, 4]) right after its solve, from the moments the solve already holds;
@@ -103,6 +105,31 @@ def reldepth_bands(src: CacheSpec, tgt: CacheSpec, routing: Routing, groups: tup
     return out
 
 
+def abs_depth_band(layers: tuple[int, ...], n_source: int, target_layer: int, n_target: int, nu: int
+                   ) -> tuple[int, ...]:
+    """Positions in ``layers`` (source layer ids) of the ``min(nu, len(layers))`` layers nearest the target layer's
+    ABSOLUTE depth, nearest first, ties -> lower layer: source s at s / (n_source - 1), target t at t / (n_target - 1),
+    compared exactly as ``|s (n_target - 1) - t (n_source - 1)|`` (one model of one layer: depth 0)."""
+    if nu < 1:
+        raise ValueError(f"nu must be >= 1, got {nu}")
+    def dist(i: int) -> tuple[int, int]:
+        return abs(layers[i] * (n_target - 1) - target_layer * (n_source - 1)), layers[i]
+    return tuple(sorted(range(len(layers)), key=dist)[:min(nu, len(layers))])
+
+
+def type_abs_depth_bands(src: CacheSpec, tgt: CacheSpec, routing: Routing, groups: tuple[FeatureGroup, ...],
+                         nu: int) -> Bands:
+    """``ReldepthRidgeConfig.band = "type_abs_depth"``: every (target slot, target layer) reads the ``nu`` layers of
+    its source group nearest its absolute depth (:func:`abs_depth_band`, capped at the group's layer count). The type
+    matching is the routing's: a Gemma-4 type-band source (``kvt.models.gemma4.type_band_routes``) routes each
+    receiver slot to the group of its own attention type (own K/V + h of the type's KV-shared layers), whose
+    ``layers`` are every source layer of that type. A group of every source layer (a single-type source without KV
+    sharing): the relative-depth band, capped."""
+    return {slot.name: {t: abs_depth_band(group_for(routing[slot.name], groups).layers, src.n_layers, t,
+                                          tgt.n_layers, nu) for t in slot.layers}
+            for slot in tgt.mapped_slots}
+
+
 @dataclass(frozen=True)
 class Solved:
     """One nu's solves without (``base``) and with (``with_icpt``) every ``auto`` intercept, the choices a held-out
@@ -196,7 +223,8 @@ def _solve(cfg: ReldepthRidgeConfig, ctx: Stage1Context, *, every_choice: bool) 
     spill = _Spill()
     m = ctx.moments()
     tgt = ctx.tgt_cache
-    bands = reldepth_bands(ctx.src_cache, tgt, ctx.routing, ctx.groups, cfg.nu)
+    band_rule = type_abs_depth_bands if cfg.band == "type_abs_depth" else reldepth_bands
+    bands = band_rule(ctx.src_cache, tgt, ctx.routing, ctx.groups, cfg.nu)
     want = () if cfg.token_features == "none" else (tokfeat.KINDS[cfg.token_features],)
     if any(g.shared != want for g in ctx.groups):
         raise ValueError(f"reldepth_ridge: token_features {cfg.token_features!r} but the feature groups' shared "
@@ -255,6 +283,8 @@ def _solve(cfg: ReldepthRidgeConfig, ctx: Stage1Context, *, every_choice: bool) 
                     f"{sum(x >= K_GAIN_CLIP[1] for x in flat)}")
     if cfg.token_features != "none":   # the shared token-identity block every design ends with (kvt.maps.tokfeat)
         rec["token_features"] = cfg.token_features
+    if cfg.band != "relative":
+        rec["band"] = cfg.band
     return Solved(cfg=cfg, auto=auto, base=base, with_icpt=with_icpt, keeps=tuple(keeps), rec=rec,
                   seconds=time.perf_counter() - t0 - t_in[0], train=train)
 

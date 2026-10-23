@@ -123,6 +123,12 @@ class Perf:
         from kvt.maps import tokfeat
 
         tokfeat.enable(self.src, token_features(self.method))   # as kvt.fit.Models
+        from kvt.fit import band
+
+        if band(self.method) != "relative":
+            from kvt.models.gemma4 import enable_type_bands_for
+
+            enable_type_bands_for(self.src, None)
         self.load_s = round(time.perf_counter() - t0, 2)
         self.tok = self.tgt.tok
         self.gen = torch.Generator().manual_seed(0)
@@ -186,7 +192,14 @@ class Perf:
         docs = [Doc(id=f"d{i}", ids=pre + self.ids(L - len(pre)), family=None) for i in range(n_docs + n_sel)]
         ds = DocSet.of("perf", docs[:n_docs], docs[n_docs:])
         src_cache, tgt_cache = full_cache(self.src), full_cache(self.tgt)   # whole models' (as kvt fit), not a rank's
-        route = routing(type(self.src), type(self.tgt), src_cache, tgt_cache)
+        from kvt.fit import band
+
+        if band(self.method) == "relative":
+            route = routing(type(self.src), type(self.tgt), src_cache, tgt_cache)
+        else:   # as kvt.fit.fit_inputs (the source's cache carries the type-band slots once switched on)
+            from kvt.models.gemma4 import type_band_routes
+
+            route = type_band_routes(src_cache, tgt_cache)
         groups = feature_groups(route, src_cache)
         from kvt.fit import token_features
         from kvt.maps import tokfeat

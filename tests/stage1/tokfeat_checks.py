@@ -134,9 +134,10 @@ def check_fit(src, tgt, docs: DocSet, root: Path, *, nu: int, moments_tol: float
 
 
 def check_paths(src, tgt, docs: DocSet, m: SlotMap, *, plain_src, piece_tol: float = 1e-5,  # noqa: ANN001
-                trainable_slots: tuple[str, ...] = ("k", "v")) -> None:
+                trainable_slots: tuple[str, ...] = ("k", "v"), prefix_tol: float = 0.0) -> None:
     """Every application path supplies the token features (module doc). ``plain_src``: the same source model without
-    the switch (a map reading ``tok`` refuses it)."""
+    the switch (a map reading ``tok`` refuses it). ``prefix_tol``: ``mapped_prefix`` vs the map applied by hand,
+    relative (0 = bitwise; Gemma maps its sliding slots on their tail rows only: fp32 GEMM tiling noise)."""
     assert tokfeat.map_kind(m) == KIND
     emb = emb_of(src)
     ids = list(docs.select[0].ids)
@@ -160,7 +161,8 @@ def check_paths(src, tgt, docs: DocSet, m: SlotMap, *, plain_src, piece_tol: flo
         for x, y in zip(got[s], ref[s], strict=True):
             assert (x is None) == (y is None), s
             if x is not None:
-                assert torch.equal(x, y), s
+                assert torch.equal(x, y) if not prefix_tol else float((x - y).abs().max()) <= prefix_tol * (
+                    float(y.abs().max()) or 1.0), s
     # piecewise eval prefix (paged decode): token features across piece boundaries
     from kvt.evals.arms import MappedPrefix
 
@@ -181,7 +183,7 @@ def check_paths(src, tgt, docs: DocSet, m: SlotMap, *, plain_src, piece_tol: flo
         for layer, w in enumerate(per):
             if w is None:
                 continue
-            cat = torch.cat([p[s][layer] for p in pieces], dim=1)
+            cat = torch.cat([p[s][layer] for p in pieces], dim=1)[:, -w.shape[1]:]   # a window: the whole keeps its tail
             scale = float(w.abs().max()) or 1.0      # a chunked source prefill: float noise only
             assert float((cat - w).abs().max()) <= piece_tol * scale, (s, layer)
     # the stage-1 lookup in chunks (the held-out pass): every piece's token rows
