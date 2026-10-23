@@ -128,6 +128,17 @@ override = { "stage2" = "none", "stage1.token_features" = "embed_t_tm1" }
 preset = "kvlingo"
 evals = "selection"
 override = { "stage1.token_features" = "embed_t_tm1", "seed" = 1 }
+# Stage-2 adapter capacity (user 2026-10-23: "maybe slightly larger rank"): rank 16 -> 64, one knob each vs its rank-16
+# twin (report 1016 found rank 256 ~ rank 16 on the old map/data; re-test with token features and the copy family,
+# where copy data cost MRCR, a possible capacity trade-off).
+[maps.sup1k_tok_r64]              # vs sup1k_tok
+preset = "kvlingo"
+evals = "selection"
+override = { "stage1.token_features" = "embed_t_tm1", "stage2.adapter.rank" = 64 }
+[maps.sup1k_tok_copy_r64]         # vs sup1k_tok_copy
+preset = "kvlingo"
+evals = "selection"
+override = { "stage1.token_features" = "embed_t_tm1", "stage2.data.prompts" = "generic-selfstudy-copy-qwen3-v1", "stage2.data.n_train" = 1825, "stage2.data.n_heldout" = 145, "stage2.data.prompt_cap" = 8192, "stage2.data.context_len" = 9216, "stage2.data.mapped" = "context", "stage2.adapter.rank" = 64 }
 [maps.sup1k_tok_copy]             # vs sup1k_copy: stage1.token_features none -> embed_t_tm1 (round-4 2x2: token
 preset = "kvlingo"                # identity x copy-dense stage-2 data; compare with sup1k_copy only)
 evals = "selection"
