@@ -88,3 +88,33 @@ def test_gemma4_split_turn(model: str) -> None:
     cut = fmt.split_turn(turn[:4], thinking=True)
     assert not cut.closed and cut.answer == slice(4, 4)
     assert fmt.think_stats(turn) == (True, spans.think.stop - 1)
+
+
+CODE_STARTS = ("import os", "#!/usr/bin/env python", "def f(x):\n    return x", '"""Module doc."""', "from a import b",
+               "class A:", "@dataclass", "# comment", "1. item", "(a, b)", '{"k": 1}', "```python\nx = 1\n```",
+               "- bullet", "中文", "\n\n  leading whitespace (stripped by build_prompt)")
+
+
+@pytest.mark.parametrize("thinking", [False, True])
+def test_gemma4_native_head_is_the_prompt_prefix(thinking: bool) -> None:
+    """The ``map:<name>+nativehead`` arm's receiver head (``kvt.evals.protocol.head_ids`` of a chat eval for the 31B:
+    off = ``<bos><|turn>user\\n``, 4 ids; on = the ``<|think|>`` system turn + the user head, 11 ids) is the WHOLE
+    leading run of the prompt ids ``build_prompt`` makes (its context stripped, then the chat joiner) on the real
+    tokenizer, for code-like context starts: ``kvt.maps.bridge.head_rows`` then swaps every head row."""
+    from types import SimpleNamespace
+
+    from kvt.config import load as L
+    from kvt.evals.protocol import head_ids
+    from kvt.models import registry
+
+    m = L.load_models()["gemma-4-31b"]
+    try:                                    # the model's own cache (the pod's weights dir), else the HF hub cache
+        tok = registry.load_tokenizer(m, local_files_only=True)
+    except Exception:  # noqa: BLE001
+        tok = _need("gemma-4-31b")
+    fmt = chat.for_spec(m)
+    head = head_ids(SimpleNamespace(mode="generate"), m, tok, thinking)   # type: ignore[arg-type]
+    assert head == ((2, 105, 9731, 107, 98, 107, 106, 107, 105, 2364, 107) if thinking else (2, 105, 2364, 107))
+    for ctx in CODE_STARTS:
+        ids, split = chat.prompt_ids(fmt, tok, first=ctx.strip() + "\n\n", rest="What is it?", thinking=thinking)
+        assert tuple(ids[:len(head)]) == head and split > len(head), ctx
