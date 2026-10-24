@@ -1,0 +1,46 @@
+{
+  "protocol": {
+    "date": "2026-10-24",
+    "pair": "Qwen2.5 3B to 72B",
+    "benchmarks": [
+      "arc_challenge_abcd",
+      "quality_abcd",
+      "contractnli_abcd",
+      "longhealth_abcd"
+    ],
+    "examples_per_benchmark": 100,
+    "option_format": "letters",
+    "transfer_split": "ctx",
+    "native_sink": 1,
+    "refresh_windows_compared": [128, 2048],
+    "note": "The same deterministic first 100 rows per benchmark were used for every arm. This is a larger smoke confirmation, not the full 12-benchmark campaign."
+  },
+  "quality_means": {
+    "native_3b": 0.6075,
+    "native_7b": 0.675,
+    "frozen_transfer_window128": 0.51,
+    "frozen_transfer_window2048": 0.6,
+    "native_72b": 0.8875
+  },
+  "refresh_effect": {
+    "absolute": 0.09,
+    "relative": 0.17647058823529413,
+    "task_deltas": {
+      "arc_challenge_abcd": 0.0,
+      "quality_abcd": 0.15,
+      "contractnli_abcd": 0.15,
+      "longhealth_abcd": 0.06
+    }
+  },
+  "refreshed_transfer_vs_native": {
+    "native_3b": -0.0075,
+    "native_7b": -0.075,
+    "native_72b": -0.2875
+  },
+  "decision": {
+    "refresh_improvement_replicated": true,
+    "strict_dominance": false,
+    "promote_for_high_risk_contextual_requests": true,
+    "reason": "The 2,048-token refresh improves the frozen transfer control on three contextual tasks and raises the four-task mean from 0.51 to 0.60, but the aggregate remains slightly below native 3B and below native 7B and 72B."
+  }
+}

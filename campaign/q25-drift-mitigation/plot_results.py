@@ -46,12 +46,19 @@ def measured_means(results_dir: Path) -> dict[str, float]:
     return {name: transfer_mean(results_dir / name) for name in LABELS}
 
 
-def benchmark_profiles(results_dir: Path) -> dict[str, dict[str, float]]:
-    """Return exact paired n=20 scores for all four model arms and benchmarks."""
-    paired = json.loads((results_dir / "baseline-win2048-eval.json").read_text())
-    native7 = json.loads((results_dir / "native7-eval.json").read_text())
+def benchmark_profiles(
+    results_dir: Path,
+    *,
+    paired_filename: str = "baseline-win2048-eval.json",
+    native7_filename: str = "native7-eval.json",
+    expected_examples: int | None = 20,
+) -> tuple[dict[str, dict[str, float]], int]:
+    """Return exact paired scores for all four model arms and benchmarks."""
+    paired = json.loads((results_dir / paired_filename).read_text())
+    native7 = json.loads((results_dir / native7_filename).read_text())
     seven_by_benchmark = {row["benchmark"]: float(row["score"]) for row in native7["rows"]}
     profiles: dict[str, dict[str, float]] = {}
+    sample_counts: set[int] = set()
     for row in paired["rows"]:
         benchmark = row["benchmark"]
         transfer_keys = [key for key in row if key.startswith("A->B") and not key.endswith("_ci")]
@@ -59,8 +66,13 @@ def benchmark_profiles(results_dir: Path) -> dict[str, dict[str, float]]:
             raise ValueError(f"expected one transfer score for {benchmark}: {transfer_keys}")
         if benchmark not in seven_by_benchmark:
             raise ValueError(f"native 7B result missing benchmark {benchmark}")
-        if int(row["n"]) != 20:
-            raise ValueError(f"expected 20 paired examples for {benchmark}")
+        row_n = int(row["n"])
+        native7_n = int(next(item["n"] for item in native7["rows"] if item["benchmark"] == benchmark))
+        if row_n != native7_n:
+            raise ValueError(f"paired/native 7B sample mismatch for {benchmark}: {row_n} != {native7_n}")
+        if expected_examples is not None and row_n != expected_examples:
+            raise ValueError(f"expected {expected_examples} paired examples for {benchmark}, got {row_n}")
+        sample_counts.add(row_n)
         profiles[benchmark] = {
             "3B native": float(row["A->A"]),
             "7B native": seven_by_benchmark[benchmark],
@@ -69,16 +81,30 @@ def benchmark_profiles(results_dir: Path) -> dict[str, dict[str, float]]:
         }
     if set(profiles) != set(BENCHMARK_LABELS):
         raise ValueError(f"unexpected benchmark set: {sorted(profiles)}")
-    return profiles
+    if len(sample_counts) != 1:
+        raise ValueError(f"inconsistent sample counts: {sorted(sample_counts)}")
+    return profiles, sample_counts.pop()
 
 
-def render_benchmark_profile(results_dir: Path, output: Path) -> dict[str, Any]:
+def render_benchmark_profile(
+    results_dir: Path,
+    output: Path,
+    *,
+    paired_filename: str = "baseline-win2048-eval.json",
+    native7_filename: str = "native7-eval.json",
+    expected_examples: int | None = 20,
+) -> dict[str, Any]:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     import numpy as np
 
-    profiles = benchmark_profiles(results_dir)
+    profiles, sample_count = benchmark_profiles(
+        results_dir,
+        paired_filename=paired_filename,
+        native7_filename=native7_filename,
+        expected_examples=expected_examples,
+    )
     benchmarks = list(BENCHMARK_LABELS)
     x = np.arange(len(benchmarks))
     width = 0.19
@@ -97,7 +123,7 @@ def render_benchmark_profile(results_dir: Path, output: Path) -> dict[str, Any]:
     ax.set_title("Qwen2.5 3B→72B: quality by benchmark with 2,048-token refresh", pad=58)
     ax.grid(axis="y", alpha=.22)
     ax.legend(frameon=False, loc="lower center", bbox_to_anchor=(.5, 1.01), ncol=4)
-    fig.text(.99, .018, "Exact paired smoke set · letters scoring · n=20 per benchmark and model",
+    fig.text(.99, .018, f"Exact paired smoke set · letters scoring · n={sample_count} per benchmark and model",
              ha="right", va="bottom", fontsize=9, color="#666")
     fig.tight_layout(rect=(0, .04, 1, 1))
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -105,7 +131,7 @@ def render_benchmark_profile(results_dir: Path, output: Path) -> dict[str, Any]:
     if output.suffix.lower() == ".png":
         fig.savefig(output.with_suffix(".pdf"), bbox_inches="tight", facecolor="white")
     plt.close(fig)
-    return {"profiles": profiles, "output": str(output)}
+    return {"profiles": profiles, "examples_per_benchmark": sample_count, "output": str(output)}
 
 
 def render(results_dir: Path, output: Path) -> dict[str, Any]:
@@ -148,10 +174,20 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=Path(__file__).with_name("results") / "drift_mitigation.png")
     parser.add_argument("--benchmark-output", type=Path,
                         default=Path(__file__).with_name("results") / "drift_mitigation_by_benchmark.png")
+    parser.add_argument("--paired-file", default="baseline-win2048-eval.json")
+    parser.add_argument("--native7-file", default="native7-eval.json")
+    parser.add_argument("--expected-examples", type=int, default=20,
+                        help="Required examples per benchmark; use 0 to infer from artifacts")
     args = parser.parse_args()
     report = {
         "summary": render(args.results_dir, args.output),
-        "by_benchmark": render_benchmark_profile(args.results_dir, args.benchmark_output),
+        "by_benchmark": render_benchmark_profile(
+            args.results_dir,
+            args.benchmark_output,
+            paired_filename=args.paired_file,
+            native7_filename=args.native7_file,
+            expected_examples=args.expected_examples or None,
+        ),
     }
     print(json.dumps(report, indent=2, sort_keys=True))
 

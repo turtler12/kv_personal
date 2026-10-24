@@ -150,7 +150,8 @@ def test_measured_smoke_summary_matches_raw_benchmark_rows():
 
 def test_grouped_benchmark_profile_uses_exact_paired_rows():
     results = HERE / "results"
-    profiles = plot_results.benchmark_profiles(results)
+    profiles, sample_count = plot_results.benchmark_profiles(results)
+    assert sample_count == 20
     transfer = "3B→72B transfer\n+ 2,048-token refresh"
     assert profiles == {
         "arc_challenge_abcd": {
@@ -176,3 +177,50 @@ def test_grouped_benchmark_profile_uses_exact_paired_rows():
         transfer: 0.5375,
         "72B native": 0.9125,
     })
+
+
+def test_large_smoke_profile_uses_exact_n100_rows():
+    results = HERE / "results"
+    profiles, sample_count = plot_results.benchmark_profiles(
+        results,
+        paired_filename="baseline-win2048-eval-n100.json",
+        native7_filename="native7-eval-n100.json",
+        expected_examples=100,
+    )
+    transfer = "3B→72B transfer\n+ 2,048-token refresh"
+    assert sample_count == 100
+    assert profiles == {
+        "arc_challenge_abcd": {
+            "3B native": 0.81, "7B native": 0.91, transfer: 0.29, "72B native": 0.97,
+        },
+        "quality_abcd": {
+            "3B native": 0.66, "7B native": 0.70, transfer: 0.75, "72B native": 0.90,
+        },
+        "contractnli_abcd": {
+            "3B native": 0.22, "7B native": 0.27, transfer: 0.69, "72B native": 0.80,
+        },
+        "longhealth_abcd": {
+            "3B native": 0.74, "7B native": 0.82, transfer: 0.67, "72B native": 0.88,
+        },
+    }
+    means = {
+        series: sum(row[series] for row in profiles.values()) / len(profiles)
+        for series, _color in plot_results.PROFILE_SERIES
+    }
+    assert means == pytest.approx({
+        "3B native": 0.6075,
+        "7B native": 0.675,
+        transfer: 0.60,
+        "72B native": 0.8875,
+    })
+
+
+def test_large_smoke_refresh_gain_matches_raw_controls():
+    results = HERE / "results"
+    control = plot_results.transfer_mean(results / "baseline-win128-eval-n100.json")
+    refreshed = plot_results.transfer_mean(results / "baseline-win2048-eval-n100.json")
+    summary = core.load_json(results / "large-smoke-summary.json")
+    assert control == pytest.approx(0.51)
+    assert refreshed == pytest.approx(0.60)
+    assert refreshed - control == pytest.approx(summary["refresh_effect"]["absolute"])
+    assert refreshed / control - 1 == pytest.approx(summary["refresh_effect"]["relative"])

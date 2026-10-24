@@ -107,6 +107,32 @@ python campaign/q25-drift-mitigation/plot_results.py
 The grouped outputs are `results/drift_mitigation_by_benchmark.png` and `.pdf`. Every bar uses
 the same benchmark implementation, letters scoring, deterministic prefix selection, and `n=20`.
 
+Run the larger 100-example confirmation with the same benchmark and scoring contract:
+
+```bash
+python campaign/q25-drift-mitigation/native_baseline.py \
+  --model q25-7B --examples 100 --device cuda:0 \
+  --output campaign/q25-drift-mitigation/results/native7-eval-n100.json
+
+python -m kvt --device cuda:0 --json evaluate-benchmark \
+  --prefill q25-3B --decode q25-72B \
+  --benchmarks arc_challenge quality contractnli longhealth \
+  --examples 100 --transfer-split ctx --option-format letters \
+  --mapper-file /path/to/frozen/mapper-without-safetensors-suffix \
+  --native-sink 1 --native-window 2048 \
+  > campaign/q25-drift-mitigation/results/baseline-win2048-eval-n100.json
+
+python campaign/q25-drift-mitigation/plot_results.py \
+  --paired-file baseline-win2048-eval-n100.json \
+  --native7-file native7-eval-n100.json \
+  --expected-examples 100 \
+  --benchmark-output campaign/q25-drift-mitigation/results/drift_mitigation_by_benchmark_n100.png
+```
+
+The measured n=100 result is documented in `results/LARGE_SMOKE_RESULTS.md`. The 2,048-token
+refresh raises frozen-transfer mean quality from 0.5100 to 0.6000 (+0.090 absolute, +17.6%
+relative). It nearly reaches native 3B at 0.6075 but does not dominate native baselines.
+
 ## Metrics and promotion gates
 
 Each metric row must contain `variant`, `quality_ratio`, `drift_reduction`, and `latency_overhead`. `failure_rate` is optional and defaults to zero. JSON input may be a list, `{ "metrics": [...] }`, `{ "rows": [...] }`, or one row per line in JSONL.
