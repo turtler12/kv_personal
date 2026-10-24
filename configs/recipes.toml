@@ -512,3 +512,15 @@ override = { "stage2.data.prompts" = "generic-selfstudy-v4rc-qwen3", "stage2.dat
 preset = "kvlingo"
 evals = "selection"
 override = { "stage2.data.prompts" = "task-mrcr-v2-qwen3", "stage2.data.n_train" = 240, "stage2.data.n_heldout" = 25, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.token_features" = "embed_t_tm1", "seed" = 1 }
+# mix2: ONE knob vs mix_mrcr_tok = the MRCR share of the stage-2 set (generic-mrcr-mix-v2-qwen3: 74% vs 48%); coupled
+# n_train 5,856 (all rows), n_heldout 145 (the same held-out rows).
+[maps.mix2_mrcr_tok]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage2.data.prompts" = "generic-mrcr-mix-v2-qwen3", "stage2.data.n_train" = 5856, "stage2.data.n_heldout" = 145, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.token_features" = "embed_t_tm1" }
+# student: ONE knob vs task_mrcr_tok = stage2.cont.source "stored" -> "student" (teacher-force the stage-1 base map's own
+# rollouts, the receiver-native distribution as the target on the student's drifted prefixes; brainstorm B #2).
+[maps.task_mrcr_tok_student]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage2.data.prompts" = "task-mrcr-v2-qwen3", "stage2.data.n_train" = 240, "stage2.data.n_heldout" = 25, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.token_features" = "embed_t_tm1", "stage2.cont.source" = "student" }
