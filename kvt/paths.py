@@ -28,6 +28,9 @@ ENV_TP_SOURCE_SHARDED = "KVT_TP_SOURCE_SHARDED"  # runner -> rank processes: the
 ENV_TP_SPLIT_SOURCE = "KVT_TP_SPLIT_SOURCE"      # "0": every rank prefills every replicated-source doc (A/B, exact)
 ENV_FP8_KERNEL_DIR = "KVT_FP8_KERNEL_DIR"        # local finegrained-fp8 kernel snapshot (kvt.models.mla_dsa)
 ENV_SLOT_CACHE = "KVT_SLOT_CACHE"                # "off": the per-model slot cache neither reads nor writes
+ENV_MEM_TRACE = "KVT_MEM_TRACE"                  # "1": stage-2 per-pack CUDA memory lines (kvt.train.memtrace)
+ENV_MEM_HISTORY = "KVT_MEM_HISTORY"              # a directory: also allocator-history snapshots there
+ENV_MEM_HISTORY_PACKS = "KVT_MEM_HISTORY_PACKS"  # snapshots after the first N packs (default 4)
 HOT_ONLY = "_hot"
 SHM_WEIGHTS = Path("/dev/shm/hf-hub")   # ModelSpec.hf_cache == "shm": RAM-backed HF hub cache (small models)
 ARM_KINDS = ("native", "mapped", "control")
@@ -100,6 +103,19 @@ def tp_split_source() -> bool:
     source's prefills over the ranks and all-gather the slots (bitwise the same slots; ``"0"`` = every rank prefills
     every doc, the A/B reference)."""
     return os.environ.get(ENV_TP_SPLIT_SOURCE, "1") != "0"
+
+
+def mem_trace() -> bool:
+    """``$KVT_MEM_TRACE`` set and not ``"0"``: stage 2 logs per-pack CUDA memory (``kvt.train.memtrace``; off by
+    default, measurement only)."""
+    return os.environ.get(ENV_MEM_TRACE, "") not in ("", "0")
+
+
+def mem_history() -> tuple[Path | None, int]:
+    """(``$KVT_MEM_HISTORY`` as a directory or None, ``$KVT_MEM_HISTORY_PACKS`` default 4): where stage 2 writes
+    CUDA allocator-history snapshots, and after how many packs (``kvt.train.memtrace``; measurement only)."""
+    value = os.environ.get(ENV_MEM_HISTORY, "")
+    return (Path(value) if value else None), int(os.environ.get(ENV_MEM_HISTORY_PACKS, "") or 4)
 
 
 def slot_cache_on() -> bool:

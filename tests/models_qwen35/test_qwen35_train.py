@@ -222,6 +222,31 @@ def test_fold_checkpoint_exact_and_lean(pair) -> None:  # noqa: ANN001
     assert b1 < 0.5 * b0, (b1, b0)
 
 
+def test_frozen_conv_state_lean(pair) -> None:  # noqa: ANN001
+    """The frozen prefix's conv state = the last kernel columns of the mapped qkv in their OWN small storage (a
+    zero-pad clone of the whole prefix kept alive by a 4-column view was the old layout), values unchanged; and the
+    kernel warm-up is a no-op off CUDA."""
+    import torch.nn.functional as F
+
+    _, tgt = pair
+    n = 70
+    g = torch.Generator().manual_seed(5)
+    native = tgt.prefill(torch.randint(16, 97, (1, n), generator=g).to(tgt.input_device)).cache
+    slots = {s: [None if t is None else t.detach().clone().requires_grad_(True) for t in per]
+             for s, per in tgt.to_slots(native).items() if tgt.cache.slot(s).mapped}
+    frozen = tgt.from_slots(slots, positions=torch.arange(n), dtype=tgt.dtype, frozen=True)
+    kernel = int(tgt.model.config.linear_conv_kernel_dim)
+    for i in tgt.delta_layers:
+        cols = frozen.layers[i].conv_states[0]
+        qkv = torch.cat([slots[s][i].to(tgt.dtype) for s in ("q_pre", "k_pre", "v_pre")], dim=-1).transpose(1, 2)
+        old = F.pad(qkv, (max(0, kernel - qkv.shape[-1]), 0))[..., -kernel:]
+        assert torch.equal(cols, old)
+        assert cols.untyped_storage().nbytes() == cols.numel() * cols.element_size()
+    assert gated_delta.warm("cpu", heads=2, dk=8, dv=8, max_tokens=100) == []
+    assert tgt.warm_kernels(100) == [] or device().startswith("cuda")
+    assert tgt.stage2_prefix_bytes() > 0
+
+
 def test_fold_checkpoint_objective_equal(pair, monkeypatch: pytest.MonkeyPatch) -> None:  # noqa: ANN001
     """One stage-2 step's per-example losses and adapter gradients equal with the fold checkpoint on and off."""
     res = []

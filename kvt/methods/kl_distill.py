@@ -30,6 +30,7 @@ same SlotMap as TP 1 up to float noise. The step-0 file is read when every rank 
 
 from __future__ import annotations
 
+import time
 from collections.abc import Callable, Sequence
 from dataclasses import replace
 from pathlib import Path
@@ -50,6 +51,7 @@ from kvt.store import atomic
 from kvt.train.batching import PairObjective, resolve_speed, trace_bytes
 from kvt.train.loop import ckpt_every_s, stage2_rules, train_loop
 from kvt.train.loss_terms import kl_copy, reduce_weights, teacher_topk, traced
+from kvt.train.memtrace import MemTrace
 from kvt.train.parallel import agree, agree_flag, full_numel
 
 CKPT_NAME = "stage2"
@@ -181,6 +183,15 @@ class KLDistill:
             ctx.log(f"kl_distill: copy-weighted KL x{1 + copy_weight:g} on copy rows ({copy_ngram}-gram in the mapped "
                     f"prefix): {copy_frac:.4f} of {len(flags):,} supervised rows")
 
+        warm = getattr(tgt, "warm_kernels", None)   # length-bucketed kernel autotunes now, not at a backward's peak
+        if callable(warm) and train_ex:
+            t0 = time.perf_counter()
+            ran = warm(max(len(e.prefix) + len(e.cont) for e in (*train_ex, *held_ex)))
+            if ran:
+                ctx.log(f"kl_distill: kernels warmed at {len(ran)} lengths up to {max(ran)} tokens "
+                        f"({time.perf_counter() - t0:.1f} s)")
+        mem = MemTrace(device, ctx.log)                 # KVT_MEM_TRACE / KVT_MEM_HISTORY (off by default)
+
         def heldout_kl() -> float:
             if cfg.heldout.path == "eval_dtype":
                 return obj.heldout_kl(held_ex, tmap.fold().to(device), map_dtype=tgt.dtype)
@@ -192,9 +203,12 @@ class KLDistill:
             packs = [[i] for i in range(len(examples))] if per_layer else obj.packs(examples)  # traces: unpacked
             obj.schedule([[examples[i] for i in pack] for pack in packs])   # tensor parallel: ranks split sources
             for pack in packs:                          # one forward + backward per pack of examples
-                values = obj.losses([examples[i] for i in pack], tmap, cfg.loss).unbind(0)
-                loss = sum(v * weights[i] for i, v in zip(pack, values, strict=True))
-                loss.backward()                         # type: ignore[union-attr]
+                with mem.pack(sum(len(examples[i].prefix) for i in pack),
+                              sum(len(examples[i].cont) for i in pack)) as forward_done:
+                    values = obj.losses([examples[i] for i in pack], tmap, cfg.loss).unbind(0)
+                    loss = sum(v * weights[i] for i, v in zip(pack, values, strict=True))
+                    forward_done()
+                    loss.backward()                     # type: ignore[union-attr]
                 total += loss.detach().to(device)       # type: ignore[union-attr]
             return total
 

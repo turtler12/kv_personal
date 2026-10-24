@@ -180,3 +180,47 @@ def compare(d: Dispatch, device: torch.device | str, tokens: int, *, heads: int 
     want = run(d.ref)
     names = ("o", "S", "dq", "dk", "dv", "dg", "dbeta", "dS0")
     return {n: _ratio(a, b) for n, a, b in zip(names, got, want, strict=True)}
+
+
+# ------------------------------------------------------------------------------------------------- warm-up
+L2NORM_ROWS = 2048 * 32
+"""fla's in-kernel q / k L2 norm (``fla.modules.l2norm``, D <= 512) autotunes per ``NB = cdiv(rows, L2NORM_ROWS)``
+(rows = B x T x heads): a new length bucket autotunes (25 configs: compile, load, benchmark) at its first call. Met
+first in a backward at peak memory, the module loads fail (``Triton Error [CUDA]: out of memory``: the caching
+allocator holds the device; stage-2 step 31 of qwen3.5-4b__qwen3.8-27b, 2026-10-24)."""
+
+
+def warm(device: torch.device | str, *, heads: int, dk: int, dv: int, max_tokens: int,
+         dtype: torch.dtype = torch.bfloat16) -> list[int]:
+    """Run the chunk kernel forward + backward once per fla L2-norm length bucket up to ``max_tokens`` tokens of
+    ``heads`` (q / k already repeated to the value heads, as the model calls it) x ``dk`` / ``dv`` on ``device``, with
+    and without an initial state, while memory is free, so every autotune and kernel load of the training run's shapes
+    happens here and none at a later peak (:data:`L2NORM_ROWS`). Speed-only: Triton's autotune caches are what change;
+    kernel outputs do not depend on when a config was tuned. A no-op (returns []) unless the fast kernel takes the
+    gradients on ``device`` (:func:`fast_backward`: collective under tensor parallelism, so every rank calls this
+    alike). Returns the token counts run."""
+    dev = torch.device(device)
+    d = chunk()
+    if dev.type != "cuda" or d.fast is d.ref or _MODE[0] == "reference" or not fast_backward(d, dev):
+        return []
+    buckets = -(-max_tokens * heads // L2NORM_ROWS)
+    lengths = sorted({max(1, -(-((n - 1) * L2NORM_ROWS + 1) // heads)) for n in range(1, buckets + 1)} | {max_tokens})
+    g = torch.Generator(device=dev).manual_seed(0)
+    for t in lengths:
+        def rnd(*shape: int, dt: torch.dtype = dtype) -> Tensor:
+            return torch.randn(*shape, generator=g, device=dev).to(dt).requires_grad_(True)
+
+        for s0 in (None, rnd(1, heads, dk, dv, dt=torch.float32)):
+            q, k, v = rnd(1, t, heads, dk), rnd(1, t, heads, dk), rnd(1, t, heads, dv)
+            gate = (-F.softplus(torch.randn(1, t, heads, generator=g, device=dev))).requires_grad_(True)
+            beta = torch.sigmoid(torch.randn(1, t, heads, generator=g, device=dev)).to(dtype).requires_grad_(True)
+            with torch.enable_grad():
+                o, s = d.fast(q, k, v, g=gate, beta=beta, initial_state=s0, output_final_state=True,
+                              use_qk_l2norm_in_kernel=True)
+                (o.float().sum() + s.float().sum()).backward()
+            with torch.no_grad():
+                d.fast(q, k, v, g=gate, beta=beta, initial_state=s0, output_final_state=True,
+                       use_qk_l2norm_in_kernel=True)
+            del q, k, v, gate, beta, o, s
+    torch.cuda.synchronize(dev)
+    return lengths
