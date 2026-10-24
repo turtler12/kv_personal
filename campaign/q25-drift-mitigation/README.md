@@ -6,8 +6,8 @@ This directory is self-contained orchestration around the frozen
 ## Variants
 
 - `baseline-replay`: exact JSON content of the frozen sweep, rewritten only with stable JSON formatting.
-- `anchor-aware`: the frozen recipe with the existing `DistillStage.anchor_tokens=128` knob. This trains in the deploy-matched anchored configuration.
-- `rollout-mlp`: anchor-aware plus a value-only MLP residual, configurable `onpolicy_frac`, and conservative auxiliary losses (`loss_attn_out=0.25`, `loss_hidden=0.1`) alongside the primary KL objective.
+- `anchor-aware`: the frozen stage-1 fit followed by corpus self-distillation with `DistillStage.anchor_tokens=128`. The corpus objective is required by the current anchor-aware position bookkeeping and trains in the deploy-matched anchored configuration.
+- `rollout-mlp`: the frozen reasoning-corpus recipe with a value-only MLP residual, configurable `onpolicy_frac`, and conservative auxiliary losses (`loss_attn_out=0.25`, `loss_hidden=0.1`) alongside the primary KL objective. It intentionally leaves `anchor_tokens=0` because rollout and per-layer auxiliary objectives do not currently compose with anchor-aware training.
 - `smoke-anchor-aware` and `smoke-rollout-mlp`: bounded 16-train/4-held-out, 20-step real-GPU fits used to reject broken or unstable candidates before the full 640-step recipes.
 - `adaptive-refresh.json`: evaluation-only policy. A deterministic weighted risk score selects native windows 128, 256, or 512. Disabled mode returns no override, preserving baseline behavior.
 

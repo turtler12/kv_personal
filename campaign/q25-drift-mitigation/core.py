@@ -100,11 +100,14 @@ def build_variants(base: Mapping[str, Any], onpolicy_frac: float = 0.25) -> dict
     if not 0.0 <= onpolicy_frac <= 1.0:
         raise ValueError("onpolicy_frac must be in [0, 1]")
     baseline = copy.deepcopy(dict(base))
-    anchor = _derived_config(base, {"anchor_tokens": 128}, "anchor")
+    anchor = _derived_config(
+        base,
+        {"anchor_tokens": 128, "data": "corpus", "continuation_mode": "fixed"},
+        "anchor",
+    )
     rollout = _derived_config(
         base,
         {
-            "anchor_tokens": 128,
             "adapter": "mlp",
             "train_roles": "value",
             "onpolicy_frac": float(onpolicy_frac),
@@ -128,12 +131,15 @@ def build_smoke_variants(base: Mapping[str, Any], onpolicy_frac: float = 0.25) -
         "eval_every": 5,
         "es_patience": 2,
     }
-    anchor = _derived_config(base, {**common, "anchor_tokens": 128}, "smoke-anchor")
+    anchor = _derived_config(
+        base,
+        {**common, "anchor_tokens": 128, "data": "corpus", "continuation_mode": "fixed"},
+        "smoke-anchor",
+    )
     rollout = _derived_config(
         base,
         {
             **common,
-            "anchor_tokens": 128,
             "adapter": "mlp",
             "train_roles": "value",
             "onpolicy_frac": float(onpolicy_frac),

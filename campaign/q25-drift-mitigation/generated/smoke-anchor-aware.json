@@ -13,7 +13,7 @@
     "stride": 16
   },
   "base_samples": 409600,
-  "calib_key": "5a6e85f364ba",
+  "calib_key": "22895b69e9d7",
   "k_candidates": [
     1,
     2,
@@ -25,8 +25,6 @@
     "anchor_tokens": 128,
     "context_len": 2048,
     "continuation": 128,
-    "continuation_mode": "natural",
-    "data": "reasoning:generic-selfstudy-q25",
     "doc_overlap": "allow",
     "draw_len": 0,
     "eff_batch": 1,
@@ -52,14 +50,14 @@
     "warmup_frac": 0.05,
     "weight_decay": 0.0
   },
-  "learned_corpus": "reasoning:generic-selfstudy-q25",
+  "learned_corpus": "domain:generic-mix",
   "learned_kind": "DistillStage",
   "legacy_id": "",
   "legacy_v1_doc_order": false,
   "method": "ridge_distill",
   "ridge_lambda": 0.01,
-  "run_hash": "6874c9c0deb2",
+  "run_hash": "18354bba56c4",
   "seed": 0,
-  "slug": "kvlingo \u00b7 domain:generic-mix n200+32 L32768 s16 scan240 \u00b7 base nu8 uncentered \u00b7 distill n16+4 L2048 steps20 (1.2 passes/doc) rank16 cont128:natural data:generic-selfstudy-q25 loss:kl1 anchor128 lr:constant docs:overlap-base \u00b7 stop:early(p2,every5) \u00b7 seed0",
-  "store_tag": "q25-drift-smoke-anchor-6874c9c0"
+  "slug": "kvlingo \u00b7 domain:generic-mix n200+32 L32768 s16 scan240 \u00b7 base nu8 uncentered \u00b7 distill n16+4 L2048 steps20 (1.2 passes/doc) rank16 cont128 loss:kl1 anchor128 lr:constant docs:overlap-base \u00b7 stop:early(p2,every5) \u00b7 seed0",
+  "store_tag": "q25-drift-smoke-anchor-18354bba"
 }

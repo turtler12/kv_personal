@@ -13,7 +13,7 @@
     "stride": 16
   },
   "base_samples": 409600,
-  "calib_key": "196defa0083e",
+  "calib_key": "ac7ef1356d4f",
   "k_candidates": [
     1,
     2,
@@ -23,7 +23,6 @@
   "kv_nu": 8,
   "learned": {
     "adapter": "mlp",
-    "anchor_tokens": 128,
     "context_len": 12288,
     "continuation": 2048,
     "continuation_mode": "natural",
@@ -61,8 +60,8 @@
   "legacy_v1_doc_order": false,
   "method": "ridge_distill",
   "ridge_lambda": 0.01,
-  "run_hash": "57bf27775df0",
+  "run_hash": "a682bd92ffbf",
   "seed": 0,
-  "slug": "kvlingo \u00b7 domain:generic-mix n200+32 L32768 s16 scan240 \u00b7 base nu8 uncentered \u00b7 distill n1280+100 L12288 steps640 (4.0 passes/doc) rank16 adapter:mlp roles:value cont2048:natural data:generic-selfstudy-q25 loss:kl1+attn_out0.25+hidden0.1 onpolicy0.25(T0.6,p0.95,k20) anchor128 lr:constant docs:overlap-base \u00b7 stop:early(p4,every5) \u00b7 seed0",
-  "store_tag": "q25-drift-rollout-mlp-57bf2777"
+  "slug": "kvlingo \u00b7 domain:generic-mix n200+32 L32768 s16 scan240 \u00b7 base nu8 uncentered \u00b7 distill n1280+100 L12288 steps640 (4.0 passes/doc) rank16 adapter:mlp roles:value cont2048:natural data:generic-selfstudy-q25 loss:kl1+attn_out0.25+hidden0.1 onpolicy0.25(T0.6,p0.95,k20) lr:constant docs:overlap-base \u00b7 stop:early(p4,every5) \u00b7 seed0",
+  "store_tag": "q25-drift-rollout-mlp-a682bd92"
 }
