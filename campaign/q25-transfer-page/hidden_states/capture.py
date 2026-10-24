@@ -173,8 +173,12 @@ class LayerCollector:
 def _forward_capture(model: Any, input_ids: Sequence[int], *, cache: Any | None,
                      layer_ids: Sequence[int], local_positions: Sequence[int], attention: bool) -> dict[str, np.ndarray]:
     torch = __import__("torch")
+    from kvt.cache_adapter import create_dynamic_cache
+
     device = _device_for(model)
     ids = torch.tensor([list(input_ids)], device=device, dtype=torch.long)
+    if cache is not None and not hasattr(cache, "get_seq_length"):
+        cache = create_dynamic_cache(_legacy(cache))
     kwargs: dict[str, Any] = {"input_ids": ids, "past_key_values": cache, "use_cache": True,
                               "return_dict": True, "output_attentions": attention}
     # Modern Qwen2.5 avoids allocating [sequence,vocab] for unselected positions.
