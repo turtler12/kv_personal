@@ -20,9 +20,9 @@ pass = "screen"                      # first screen_n items only
 
 [[jobs]]
 pair = "gemma-4-e2b__gemma-4-31b"
-maps = ["sup1k_nu15_p128_tok"]
+maps = ["sup1k_nu15_tok"]                  # default patience 4 (D47, user)
 controls = []
-arms = ["native:source", "map:sup1k_nu15_p128_tok", "native:receiver", "qonly:receiver"]
+arms = ["native:source", "map:sup1k_nu15_tok", "native:receiver", "qonly:receiver"]
 
 [[plots]]
 name = "gemma-4-e2b_gemma-4-31b"

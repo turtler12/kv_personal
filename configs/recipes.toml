@@ -13,7 +13,7 @@
 #                                   runs its nu-16 twin sup1k_nu16_tok (one knob vs its old sup1k_nu16: the features)
 #   qwen3_5  (Qwen3.5 hybrid)    -> sup1k_s2_tok    (token features for qwen3_5 sources: CPU-tested, GPU smoke pending)
 #   mla_dsa  (GLM)               -> sup1k_tok       (token features for mla_dsa sources: CPU-tested, GPU smoke pending)
-#   gemma4*  (Gemma-4)           -> sup1k_nu15_p128_tok (E2B; gemma4_kv token features: CPU-tested, GPU smoke pending)
+#   gemma4*  (Gemma-4)           -> sup1k_nu15_tok (E2B) / sup1k_tad_nu<N>_tok (E4B type bands); default patience (D32 closed)
 # Stage-2 data (D43): every pair's [data].prompts is its generic-selfstudy-v3-* set (6 families incl. multichat, 1,656
 # rows, 120 held out, multichat histories up to 31,744 tokens), so every generic kvlingo recipe on the pair's prompts
 # sets stage2.data n_train 1,536 / n_heldout 120 / prompt_cap 31,744 / context_len 32,768 (the preset _selfstudy keeps
@@ -252,6 +252,10 @@ override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage
 preset = "kvlingo"              # SOURCE's raw input-embedding rows of t and t-1, D38; the block joins the sliding and
 evals = "selection"             # full groups); CPU-exactness-tested, GPU smoke pending
 override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.nu" = 15, "stage2.stop.patience" = 128, "stage1.token_features" = "embed_t_tm1" }
+[maps.sup1k_nu15_tok]            # CANONICAL for gemma-4-e2b -> gemma-4-31b (user 2026-10-24: Gemma stage 2 back to the
+preset = "kvlingo"              # default early stop, patience 4, like Qwen; D32 closed): sup1k_nu15 + token features
+evals = "selection"
+override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.nu" = 15, "stage1.token_features" = "embed_t_tm1" }
 
 # Gemma-4 TYPE BANDS (stage1.band = "type_abs_depth", 2026-10-24, user spec via the Gemma session; D39;
 # kvt.methods.reldepth_ridge.type_abs_depth_bands, kvt.models.gemma4 TYPE_SLOTS): each receiver layer reads the nu
@@ -326,6 +330,24 @@ override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage
 preset = "kvlingo"
 evals = "selection"
 override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.band" = "type_abs_depth", "stage1.nu" = 35, "stage2.stop.patience" = 128, "stage1.token_features" = "embed_t_tm1" }
+# Default-patience (4) type-band token recipes (user 2026-10-24: Gemma stage 2 = the default early stop, like Qwen;
+# D32 closed; the _p128 recipes stay for the runs already trained on them, e.g. E4B sup1k_tad_nu4_p128_tok).
+[maps.sup1k_tad_nu2_tok]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.band" = "type_abs_depth", "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1" }
+[maps.sup1k_tad_nu4_tok]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.band" = "type_abs_depth", "stage1.nu" = 4, "stage1.token_features" = "embed_t_tm1" }
+[maps.sup1k_tad_nu8_tok]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.band" = "type_abs_depth", "stage1.nu" = 8, "stage1.token_features" = "embed_t_tm1" }
+[maps.sup1k_tad_nuall_tok]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.band" = "type_abs_depth", "stage1.nu" = 35, "stage1.token_features" = "embed_t_tm1" }
 
 # Qwen3.5 hybrid pair (qwen3.5-0.8b__qwen3.5-4b, branch qwen35-mapper): stage-1 nu counts BLOCKS of (L, L, L, F)
 # (kvt/methods/reldepth_ridge.py reldepth_bands), so nu 2 here is not the Qwen3 ladder's nu 2.

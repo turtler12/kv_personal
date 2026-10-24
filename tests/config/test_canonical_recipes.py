@@ -18,9 +18,9 @@ PIPELINES = Path(__file__).resolve().parents[2] / "configs" / "pipelines"
 CANONICAL = {"gqa": "sup1k_tok", "qwen3_5": "sup1k_s2_tok", "mla_dsa": "sup1k_tok"}
 PAIR_CANONICAL = {"ministral-3b__mistral-128b": "sup1k_nu16_tok",    # user F1: its nu-16 twin (one knob: the features)
                   # gemma4_kv: per PAIR, nu 15 = every E2B own-KV layer (an E4B has 24: none yet)
-                  "gemma-4-e2b__gemma-4-31b": "sup1k_nu15_p128_tok"}
+                  "gemma-4-e2b__gemma-4-31b": "sup1k_nu15_tok"}
 PLAIN_TWINS = {"sup1k", "sup1k_nu16", "sup1k_s2", "sup1k_nu15_p128"}   # legacy, never in a production pipeline
-TOKEN_RECIPES = {"sup1k_tok", "sup1k_nu16_tok", "sup1k_s2_tok", "smoke_tok", "sup1k_nu15_p128_tok"}
+TOKEN_RECIPES = {"sup1k_tok", "sup1k_nu16_tok", "sup1k_s2_tok", "smoke_tok", "sup1k_nu15_p128_tok", "sup1k_nu15_tok"}
 
 # The production pipelines (experiment pipelines stay unchanged as records; smoke checks code paths, not recipes).
 PRODUCTION = ("ladder-qwen1.7b", "ladder-qwen1.7b-longctx", "mistral", "mistral-longctx", "glm", "qwen8b-task",
@@ -49,7 +49,7 @@ def test_generic_map_is_the_canonical_recipe(name: str) -> None:
 def test_canonical_recipes_differ_only_by_token_features() -> None:
     maps, _ = load_recipes()
     for tok, base in (("sup1k_tok", "sup1k"), ("sup1k_nu16_tok", "sup1k_nu16"), ("sup1k_s2_tok", "sup1k_s2"),
-                      ("smoke_tok", "smoke"), ("sup1k_nu15_p128_tok", "sup1k_nu15_p128"),
+                      ("smoke_tok", "smoke"), ("sup1k_nu15_p128_tok", "sup1k_nu15_p128"), ("sup1k_nu15_tok", "sup1k_nu15"),
                       *((f"s1_tad_tok_nu{n}", f"s1_tad_nu{n}") for n in ("2", "4", "8", "all")),
                       *((f"sup1k_tad_nu{n}_p128_tok", f"sup1k_tad_nu{n}_p128") for n in ("2", "4", "8", "all"))):
         a, b = maps[tok].method, maps[base].method

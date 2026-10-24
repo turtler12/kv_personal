@@ -198,7 +198,7 @@ def test_gemma4_job_is_canonical() -> None:
     assert job.pair == "gemma-4-e2b__gemma-4-31b" and job.think == ("off",)
     assert list(job.eval_ids(reg)) == list(reg.select(("screen9",), ("off",)))
     assert (pipe.pass_, pipe.screen_n) == ("screen", 100)
-    assert job.arms == ("native:source", "map:sup1k_nu15_p128_tok", "native:receiver", "qonly:receiver")   # D42
+    assert job.arms == ("native:source", "map:sup1k_nu15_tok", "native:receiver", "qonly:receiver")   # D42
     assert [p.name for p in pipe.plots] == ["gemma-4-e2b_gemma-4-31b"]
     for pair in ("gemma-4-e2b__gemma-4-31b", "gemma-4-e4b__gemma-4-31b"):
         d = load_pair(pair).data
