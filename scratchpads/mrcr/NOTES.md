@@ -25,8 +25,35 @@ probe, eval-only, scratch root /root/kvt/probe/<tag>), `breakdown.py` (sub-task 
   .182. Gold late: .465 / .598 / .418, mid .170 / .332 / .176, early .185 / .250 / .099. Ordinal 1st: .208 / .250 /
   .113; 2nd: .391 / .561 / .377.
 
-## 2. K/V splice probe (running)
+## 2. K/V splice probe (probe.py; eval-only, native receiver slots spliced into the mapped cache)
 
-## 3. MRCR task-map ceiling `task_mrcr_tok` (running)
+MRCR n = 100 (mapped .244, all-native target .408); vs map = paired diff [95% CI]:
+
+| spliced natively | MRCR | vs map | exact / invented |
+|---|---|---|---|
+| K, all layers (V mapped) | .304 | +.060 [-.009,+.132] | 13 / 19 |
+| V, all layers (K mapped) | .208 | (below) | 2 / 48 |
+| K+V layers 0-11 | .242 | ~0 | |
+| K+V layers 12-23 | .335 | +.091 [+.019,+.166]* | 17 / 14 |
+| RULER: K all layers | .702 (map .667) | +.035 [-.021,+.094] | |
+
+Native V under mapped K is worse than the map (the map's K and V are co-adapted); native K helps; the middle third
+of the layers carries the largest share. No single splice clears the 1.7B source (.290): mid-layer K+V +.045 n.s.
+
+
+## 3. MRCR task-map ceiling `task_mrcr_tok` (done; compare.py, out /root/kvt/logs/mrcr/compare_r1.json)
+
+Held-out MRCR-task KL 0.855 (stage 1 only) -> 0.031 @ step 60 (early stop 80).
+
+| eval | 1.7B | 8B | sup1k_tok | task_mrcr_tok | task - 1.7B | task - sup1k_tok |
+|---|---|---|---|---|---|---|
+| MRCR | .290 | .408 | .244 | .327 | +.036 [-.024,+.097] | +.082 [+.012,+.154]* |
+| LoCoMo (1 conv.) | .334 | .461 | .294 | .277 | -.056 | -.017 |
+| RULER | .878 | .915 | .667 | .662 | -.215* | -.004 |
+| DevEval | .280 | .400 | .280 | .310 | +.030 | +.030 |
+| ZebraLogic | .430 | .480 | .430 | .270 | -.160* | -.160* |
+
+MRCR-matched data buys +.08 (exact 3 -> 11, invented 34 -> 9) but only ties the source and costs ZebraLogic -.16.
+Caveat: the LoCoMo screen is 100 QA of ONE conversation (conv-26): no CI, weak evidence either way.
 pin task-mrcr-v2-qwen3: 265 openai/mrcr conversations no eval uses (ranks 60..99 per cell, bins 0-2, <= 31,744
 tokens), stage 2 on them (240 train / 25 held-out), stage 1 = sup1k_tok's.
