@@ -169,11 +169,41 @@ def test_paid_calls_need_allow_paid(tmp_path: Path) -> None:
     assert not any(k.kind == "parity" for k in dag.steps)        # the paid parity report is by hand, never planned
 
 
-def test_thinking_and_choice_backends_refused(tmp_path: Path) -> None:
+def test_thinking_refused_and_choice_natives_local(tmp_path: Path) -> None:
     dag = plan(ctx_for(tmp_path, job(GLM, ["sup1k"], evals=["think_only", "deveval", "hellaswag"])))
     text = errors(dag)
     assert "thinking off requested, but glm5.3 is thinking='always'" in text
-    assert "choice evals run locally" in text
+    assert "choice evals run locally" not in text
+    hs = nodes(dag, "native", eval="hellaswag@off")      # OpenRouter natives: a choice eval scores them locally
+    assert hs and all(n.spec.args["backend"] == "hf" and n.res.gpus >= 1 for n in hs)
+
+
+def test_receiver_natives_on_openrouter_plan() -> None:
+    """D40 / D41 on the repo pipelines (4 x H200): qwen3.5-4b-q38-tok plans the 27B's generate-eval natives as paid
+    OpenRouter steps (0 GPUs, the endpoint's rate token) and its choice-eval natives (option NLL) locally; the source
+    natives are local; qwen3-32b-tok stays entirely local (user 2026-10-24: no bf16 Qwen3-32B on OpenRouter)."""
+    root = Path(__file__).resolve().parents[2] / "configs" / "pipelines"
+    dag = plan(load_context(root / "qwen3.5-4b-q38-tok.toml", gpus=Gpus.parse("4x141")))
+    assert not dag.errors(), errors(dag)
+    evals = _base()[1].evals
+    ep = "openrouter:qwen3.8-27b-deepinfra-bf16"
+    recv = nodes(dag, "native", model="qwen3.8-27b")
+    gen = [n for n in recv if evals[n.spec.args["eval"]].mode == "generate"]
+    choice = [n for n in recv if evals[n.spec.args["eval"]].mode == "choice"]
+    assert {n.spec.args["eval"] for n in gen} == {"deveval@off", "ruler@off", "mrcr@off", "math500@off",
+                                                  "zebralogic@on"}
+    assert {n.spec.args["eval"] for n in choice} == {"arc@off", "quality@off", "longbench2@off"}
+    assert all(n.spec.args["backend"] == ep and n.res.gpus == 0 and n.res.tokens == {ep: 1} for n in gen)
+    assert all(n.spec.args["backend"] == "hf" and n.res.gpus >= 1 for n in choice)
+    assert all(n.spec.args["backend"] == "hf" for n in nodes(dag, "native", model="qwen3.5-4b"))
+    lines = plan_lines(dag)
+    paid = next(x for x in lines if x.startswith("paid OpenRouter steps:"))
+    assert paid.startswith(f"paid OpenRouter steps: {len(gen)} ")
+    assert not nodes(dag, "answers") or all(n.spec.args["backend"] == "hf" for n in nodes(dag, "answers"))
+    q32 = plan(load_context(root / "qwen3-32b-tok.toml", gpus=Gpus.parse("4x141")))
+    assert not q32.errors(), errors(q32)
+    assert {n.spec.args["backend"] for n in nodes(q32, "native")} == {"hf"}
+    assert not any(t.startswith("openrouter:") for n in q32.steps.values() for t in n.res.tokens)
 
 
 def test_job_evals_must_be_known(tmp_path: Path) -> None:

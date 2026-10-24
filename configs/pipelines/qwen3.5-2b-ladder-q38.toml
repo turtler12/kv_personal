@@ -9,7 +9,7 @@
 gpus = "auto"                        # every visible GPU (step GPUs derive from their memory; --plan lists the layouts)
 retries = 3
 retry_backoff_s = [60, 300, 900]     # 3 retries, backoff 1, 5, 15 min
-allow_paid = false                   # no paid judge or OpenRouter generation in screen6
+allow_paid = true     # the 27B's generate-eval natives on OpenRouter (DeepInfra bf16; user 2026-10-24: paid OK)
 screen_n = 100
 evals = ["screen8"]                  # screen6 (arc, quality, longbench2, deveval, math500 off; zebralogic on) + ruler, mrcr
 think = ["off"]                      # thinking mode of every unpinned dataset (screen6 pins zebralogic@on)

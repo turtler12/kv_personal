@@ -1,6 +1,6 @@
 """Arm resolution on the real pair configs and a job: grammar, globs over the job's maps / controls, the entries' eval
-scopes over the job's evals (own task, DECISIONS #21), qonly only on long-input datasets, missing artifacts, local-only
-choice evals, extra natives and the keyed ArmId fields."""
+scopes over the job's evals (own task, DECISIONS #21), qonly only on long-input datasets, missing artifacts, natives
+of choice evals always local (``native_backend``), extra natives and the keyed ArmId fields."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import pytest
 
 from kvt.config.load import load_endpoints, load_evals, load_pair, recipe_table
 from kvt.config.schema import JobConfig
-from kvt.evals.arms import ArtifactRef, resolve_arms
+from kvt.evals.arms import ArtifactRef, native_backend, resolve_arms
 
 Q8 = "qwen3-1.7b__qwen3-8b"
 
@@ -93,8 +93,8 @@ def test_missing_artifacts_and_errors(cfg):
     gjob = JobConfig(pair=glm.name, maps=("sup1k",), controls=(), evals=("think_only", "quality@off"), think=("on",),
                      arms=("native:source", "map:sup1k", "native:receiver"))
     one = {"sup1k": ArtifactRef("k" * 16, "d" * 16)}
-    with pytest.raises(ValueError, match="choice evals run locally"):
-        arms(cfg, "quality@off", pair=glm, job=gjob, maps=one, controls={})
+    got = arms(cfg, "quality@off", pair=glm, job=gjob, maps=one, controls={})   # choice: natives score locally
+    assert [a.backend.kind for a in got] == ["hf", "hf", "hf"]
     got = arms(cfg, "quality@on", pair=glm, job=gjob, maps=one, controls={})
     assert [a.backend.kind for a in got] == ["openrouter", "hf", "openrouter"]       # both GLM natives on OpenRouter
 
@@ -113,3 +113,25 @@ def test_mapped_prefix_carries_the_native_head(cfg):
     with pytest.raises(ValueError, match="head ids"):
         prefix_provider(got["map:sup1k"], "k", (1, 2, 3), source=src, slot_map=sm)
     assert ArmRef.parse("map:sup1k+nativehead").name == "sup1k+nativehead"     # a name, matching no map
+
+
+def test_native_backend_by_eval_mode(cfg):
+    """D41: the configured native backend runs GENERATE evals; a CHOICE eval (option NLL) always scores locally."""
+    from kvt.config.schema import BackendId
+
+    evals, eps, _, _ = cfg
+    q38 = BackendId.parse("openrouter:qwen3.8-27b-deepinfra-bf16", eps)
+    hf = BackendId(kind="hf")
+    for eid in ("arc@off", "quality@off", "longbench2@off"):
+        assert evals.evals[eid].mode == "choice" and native_backend(q38, evals.evals[eid]) == hf, eid
+    for eid in ("deveval@off", "ruler@off", "mrcr@off", "math500@off", "zebralogic@on", "quality@on"):
+        assert evals.evals[eid].mode == "generate" and native_backend(q38, evals.evals[eid]) == q38, eid
+        assert native_backend(hf, evals.evals[eid]) == hf
+    pair = load_pair("qwen3.5-4b__qwen3.8-27b")
+    job = JobConfig(pair=pair.name, maps=(), controls=(), evals=("screen8",), think=("off",),
+                    arms=("native:source", "native:receiver"))
+    for eid in evals.select(("screen8",), ("off",)):
+        got = {a.label: a.backend for a in resolve_arms(pair, job, evals.evals[eid], maps={}, controls={},
+                                                        endpoints=eps, evals=evals)}
+        assert got["native:source"] == hf
+        assert got["native:receiver"] == (hf if evals.evals[eid].mode == "choice" else q38), eid

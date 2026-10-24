@@ -10,6 +10,9 @@
 # kvt renders on / off explicitly from the requested flag (chat format "gemma4"; off = the empty
 # <|channel>thought\n<channel|> block this template prefills).
 label = "Gemma-4-31B"
+# Served unquantised on OpenRouter (Crusoe bf16, configs/openrouter.toml): a pair's [backends] "auto" runs this
+# model's answer sets and generate-eval natives there (kvt.config.schema.BackendsConfig; not identity).
+openrouter = "gemma4-31b-crusoe-bf16"
 hf_id = "google/gemma-4-31B-it"
 revision = "842da3794eaa0b77d5f08bae87a17459d91ff475"
 adapter = "gemma4"

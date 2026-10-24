@@ -1,5 +1,7 @@
 # Qwen3 32B (dense, GQA 8 KV heads x 128, half-split RoPE theta 1e6). Pin: old kvt/registry.py.
 label = "Qwen3-32B"
+# No `openrouter` endpoint (a pair's [backends] "auto" = local hf): qwen/qwen3-32b is served only at fp8 (DeepInfra,
+# Tenstorrent, SiliconFlow; /endpoints 2026-10-24); user 2026-10-24: answers and natives stay local bf16.
 hf_id = "Qwen/Qwen3-32B"
 revision = "9216db5781bf21249d130ec9da846c4624c16137"
 adapter = "gqa"

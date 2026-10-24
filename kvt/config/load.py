@@ -743,6 +743,7 @@ def load_pair(name: str, *, maps: Iterable[str] = (), controls: Iterable[str] = 
                 raise ConfigError(f"unknown {kind[:-1]} recipe(s) {unknown} (configs/recipes.toml)")
         mo = _mapping(data, "map_override")
         pd = _pair_data(data)
+        data["backends"] = _auto_backends(data, root)
         data["maps"] = {m: _map_entry(m, *table["maps"][m], mo, root, pd) for m in maps}
         data["controls"] = {c: _control_entry(c, *table["controls"][c], root) for c in controls}  # type: ignore[arg-type]
     except ConfigError as e:
@@ -756,6 +757,25 @@ def load_pair(name: str, *, maps: Iterable[str] = (), controls: Iterable[str] = 
             raise ConfigError(f"pair {name!r}: no model file for {model!r}")
     _check_backends(pair, root)
     return pair
+
+
+def _auto_backends(data: Mapping[str, object], root: Path | None) -> dict[str, object]:
+    """The pair TOML's ``[backends]`` with every ``"auto"`` resolved (:class:`~kvt.config.schema.BackendsConfig`):
+    ``"openrouter:<ModelSpec.openrouter>"`` when the model card names its pinned endpoint, else ``"hf"`` (a model
+    without a file stays ``"auto"``: the missing file is reported)."""
+    b = dict(_mapping(data, "backends"))
+
+    def res(spec: object, model: object) -> object:
+        if spec != "auto" or not isinstance(model, str) or not (_dir(root, "models") / f"{model}.toml").is_file():
+            return spec
+        ep = load_model(model, root=root).openrouter
+        return "hf" if ep is None else f"openrouter:{ep}"
+
+    if "answers" in b:
+        b["answers"] = res(b["answers"], data.get("receiver"))
+    if isinstance(b.get("natives"), Mapping):
+        b["natives"] = {m: res(s, m) for m, s in b["natives"].items()}   # type: ignore[union-attr]
+    return b
 
 
 def _check_backends(pair: PairConfig, root: Path | None) -> None:

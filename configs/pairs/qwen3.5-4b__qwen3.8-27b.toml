@@ -18,8 +18,15 @@ pool = "generic-mix-v2-qwen3.5"
 prompts = "generic-selfstudy-v2-qwen3.8"
 
 [backends]
+# Backends (2026-10-24 agent default, open for review; docs/CANONICAL_RECIPE.md decision log): "auto" = the model
+# card's pinned OpenRouter endpoint (configs/models/<m>.toml `openrouter`) when it names one, else local "hf". A
+# native's backend runs its GENERATE evals; CHOICE evals (option NLL: OpenRouter returns no prompt logprobs) always
+# score natives locally on hf (kvt.evals.arms.native_backend).
+# Answers stay "hf": the stored hf answer set of this receiver (3e3f3c6fbc4414a1) is reused; "auto" would re-key
+# it (and every stage-2 map trained on it) to a new OpenRouter set. Natives: the 27B's generate evals on
+# DeepInfra bf16 (user 2026-10-24, paid calls approved), its choice evals and the source locally.
 answers = "hf"
-natives = { "qwen3.5-4b" = "hf", "qwen3.8-27b" = "hf" }
+natives = { "qwen3.5-4b" = "auto", "qwen3.8-27b" = "auto" }
 
 # Speed only (never keyed). Carried from qwen3.5-2b__qwen3.8-27b (the notes below were written for the 2B source;
 # the 4B adds ~4.6 GB of weights per rank and wider source features, so the stage-1 moments are larger: --plan):

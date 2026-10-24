@@ -30,7 +30,7 @@
 gpus = "auto"
 retries = 3
 retry_backoff_s = [60, 300, 900]
-allow_paid = false                   # stage-1 maps only (no answer set)
+allow_paid = true     # the 31B's generate-eval natives on OpenRouter (Crusoe bf16, D40)
 screen_n = 100
 evals = ["deveval"]                  # side column only: the sweep is selected by the held-out val loss
 think = ["off"]
