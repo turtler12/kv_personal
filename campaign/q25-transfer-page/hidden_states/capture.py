@@ -23,6 +23,7 @@ import json
 import os
 import subprocess
 import sys
+from types import SimpleNamespace
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Mapping, Sequence
@@ -312,8 +313,14 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     cfg = CaptureConfig(args.seed, args.max_cases, args.max_layers, args.max_tokens, attention=args.attention)
-    resources = _factory(args.resource_factory)(arms=[], sweep_path=str(args.sweep),
-                                                 provenance={"purpose": "hidden-state-capture", "no_labels_used": True})
+    transfer_arm = SimpleNamespace(
+        name="transfer-3b-72b", kind="transfer", source_model="q25-3B", model="q25-72B",
+        native_sink=1, native_window=128,
+    )
+    resources = _factory(args.resource_factory)(
+        arms=[transfer_arm], sweep_path=str(args.sweep),
+        provenance={"purpose": "hidden-state-capture", "no_labels_used": True},
+    )
     summary = run_capture(args.cases, args.output_dir, resources, cfg, sweep_path=args.sweep,
                           factory_spec=args.resource_factory, overwrite=args.overwrite)
     print(json.dumps(summary, sort_keys=True))
