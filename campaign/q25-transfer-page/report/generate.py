@@ -163,9 +163,15 @@ def _observations(data: Mapping[str, Any]) -> dict[str, Any]:
         delta = row.get("delta")
         if delta is None or row.get("transfer_arm") != "transfer-3b-72b":
             continue
+        low = _finite(row.get("ci95_low"))
+        high = _finite(row.get("ci95_high"))
+        if low is not None and high is not None:
+            outcome = "win" if low > 0 else "loss" if high < 0 else "inconclusive"
+        else:
+            outcome = "win" if delta > 0 else "loss" if delta < 0 else "tie"
         task_results.append({"task": row.get("task"), "baseline_arm": row.get("baseline_arm"),
-                             "delta": delta, "outcome": "win" if delta > 0 else "loss" if delta < 0 else "tie",
-                             "ci95_low": _finite(row.get("ci95_low")), "ci95_high": _finite(row.get("ci95_high")),
+                             "delta": delta, "outcome": outcome,
+                             "ci95_low": low, "ci95_high": high,
                              "n_pairs": row.get("n_pairs")})
 
     ok = {(r["arm"], r["context_length"]): r for r in data["performance"] if r["status"] == "ok"}

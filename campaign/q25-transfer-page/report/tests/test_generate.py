@@ -30,7 +30,7 @@ def test_web_data_labels_missing_oom_negative_and_ttft():
     assert transfer["sunk_source_ttft_ms_p50"] == 5
     observations = data["observations"]
     assert next(r for r in observations["benchmark_wide_quality"] if r["baseline_arm"] == "native-72b")["outcome"] == "loss"
-    assert observations["task_specific"][0]["outcome"] == "loss"
+    assert observations["task_specific"][0]["outcome"] == "inconclusive"
     assert observations["task_specific"][0]["delta"] == -0.05
     assert next(r for r in observations["latency_crossover"] if r["baseline_arm"] == "native-7b" and r["metric"] == "sunk_source_ttft_ms")["first_transfer_not_slower_context"] == 2048
     assert next(r for r in observations["throughput_similarity"] if r["baseline_arm"] == "native-3b")["ratio"] == 0.96
