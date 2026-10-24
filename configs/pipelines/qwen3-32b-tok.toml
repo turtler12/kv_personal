@@ -1,6 +1,7 @@
-# Qwen3 -> Qwen3-32B, the canonical recipe on the canonical protocol (user 2026-10-23): plain vs token features first,
-# BIGGER source first. One knob per pair: sup1k (token_features none) vs sup1k_tok (embed_t_tm1); same docs, nu 8,
-# lam .01, stage 2, seed. Protocol D27 (the source prefills only the context; the receiver's head / question /
+# Recipe (user decision 2026-10-24, D42): TOKEN FEATURES ONLY, the pair's canonical token recipe; the plain twin stays
+# defined in configs/recipes.toml (legacy) but is not run here. Data: the pair's v3 pins (6 families incl. multichat, D43).
+# Qwen3 -> Qwen3-32B, the canonical recipe sup1k_tok (embed_t_tm1, nu 8, lam .01, stage 2, seed 0) on the canonical
+# protocol, BIGGER source first (the plain-vs-token contrast of 2026-10-23 is retired, D42). Protocol D27 (the source prefills only the context; the receiver's head / question /
 # assistant opening / decode are native) and eval size D29 (screen = 100 answered items, full = 500, pair window).
 # Order: the 4B -> 32B job runs first; the 1.7B -> 32B job is added when the 4B pair's screen is in (one source at a
 # time). Stage-1 stats were precomputed by tok32-stats.toml (datamix): plain + token for 4B, token for 1.7B.
@@ -26,7 +27,7 @@ tensor_parallel = 2
 
 [[jobs]]
 pair = "qwen3-4b__qwen3-32b"
-maps = ["sup1k", "sup1k_tok"]
+maps = ["sup1k_tok"]
 controls = []
 arms = ["native:source", "map:*", "native:receiver"]
 

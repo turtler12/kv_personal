@@ -741,6 +741,10 @@ def pool_exclusion(pool_pin: str) -> dict[str, Any]:
     units_pin = str(man["provenance"]["units"]["pin"])
     _m, _s, urows = read_pin(units_pin)
     group = {str(u["uid"]): str(u.get("group", u["uid"])) for u in urows}
+    mc = man["provenance"].get("multichat_build")       # a pool with the multichat family (generic-mix-v3)
+    if mc is not None:
+        _m, _s, mrows = read_pin(str(mc["units"]["pin"]))
+        group.update({str(u["uid"]): str(u["group"]) for u in mrows})
     missing = sorted(p for p in parts if p not in group)
     if missing:
         raise ValueError(f"pool pin {pool_pin}: {len(missing)} parts are not units of {units_pin} ({missing[:3]})")
@@ -2832,6 +2836,177 @@ def pin_chat_units(draw: Path) -> Path:
                       f"python -m kvt.data.selfstudy_build pin-chat-units {draw.name}")
 
 
+# ------------------------------------------------------------------------------------------------- multichat family
+MULTICHAT_FAMILY = "multichat"
+MULTICHAT_UNITS_PIN = "multichat-units-v1"
+FAMILIES_MC = (*FAMILIES, MULTICHAT_FAMILY)
+
+
+def multichat_command(model: str, base: str, pool_pin: str, context_len: int, answers_cap: int, pin: str) -> str:
+    return (f"python -m kvt.data.selfstudy_build add-multichat --model {model} --base {base} --pool-pin {pool_pin} "
+            f"--context-len {context_len} --answers-cap {answers_cap} --out-pin {pin}")
+
+
+def config_toml_multichat(name: str, prov: Mapping[str, Any], *, base: str, cmd: str, n_rows: int,
+                          root: Path | None = None) -> str:
+    """``configs/prompts/<name>.toml``: ``base``'s families / templates / assign / assemble verbatim + the multichat
+    family (one template ``{ask}``: each row's final user turn is its fill), and the provenance."""
+    src = ((root or paths.configs_dir()) / "prompts" / f"{base}.toml").read_text()
+    i, j = src.index("# Row r of family f gets template"), src.index("# How the contexts were BUILT")
+    what = (f"{name}: {base}'s 1,380 rows verbatim (same ids, contexts, instructions; their own length rule) plus a "
+            f"6th family 'multichat' of {n_rows} rows: real multi-turn chats (pin {MULTICHAT_UNITS_PIN}: "
+            "LMSYS-Chat-1M + WildChat-4.8M, kvt/data/multichat.py), each row = the first k exchanges as the chat "
+            "HISTORY (real prior turns in the receiver's chat format: the mapped prefix, markers included, as MRCR v2 "
+            "presents a history) + a NEW native final user turn: half the rows the conversation's own next user "
+            "message, half a refer-back question about an earlier user turn ([provenance.rules] multichat_*). Whole "
+            "prompts <= context_len - answers_cap; histories spread evenly over five length bins up to that budget; "
+            "conversations disjoint from the pair's stage-1 pool. Rows: row i = (code, dialogue, web, puzzle, chat, "
+            "multichat)[i % 6], the first 120 rows (20 per family) held out. Built by " + cmd + ".")
+    head = (textwrap.fill(what, width=118, initial_indent="# ", subsequent_indent="# ", break_on_hyphens=False)
+            + f'\n\ncontexts = {{ pin = "{name}", file = "contexts.jsonl" }}\n\n')
+    fam = ("\n# The multichat family: a chat row (contexts row with \"messages\" and an empty context; kvt/data/prompts.py)"
+           "\n# whose instruction is its own final user turn (the fill 'ask'; kind / refer / turn / cut record how it was"
+           "\n# drawn). Thinking off (agent default), like code / dialogue / web.\n[families.multichat]\nthinking = false"
+           '\ntemplates = [\n  { name = "ask", text = "{ask}" },\n]\n')
+    return head + src[i:j].rstrip() + "\n" + fam + "\n" + _prov_lines(prov)
+
+
+def build_multichat(model: str, base: str, pool_pin: str, context_len: int, answers_cap: int, pin: str, *,
+                    cache_dir: Path | None = None, config_out: Path | None = None,
+                    log: Callable[[str], None] = print) -> dict[str, Any]:
+    """``pin`` = prompt set ``base``'s rows verbatim (the receiver's own v1 / v2 set) + 276 multichat rows
+    (:func:`kvt.data.multichat.stage2_rows`; conversations of the pair's stage-1 pool ``pool_pin`` excluded by uid),
+    interleaved as row i = FAMILIES_MC[i % 6] (base row j -> 6 * (j // 5) + j % 5; held-out = the first 120 = 20 per
+    family). Writes ``data/<pin>/{contexts.jsonl, multichat_rows.json, MANIFEST.json}`` (+ the TOML)."""
+    from kvt.config.load import load_prompts
+    from kvt.data import multichat as MC
+    from kvt.data.prompts import assemble
+    from kvt.models.chat import for_spec, plain_problems, user_ids
+    from kvt.models.thinking import prompt_row_thinking
+
+    t0 = time.time()
+    cfg = load_prompts(base)
+    spec, tok, fp = _tokenizer(model, cache_dir)
+    check_base_tokenizer(cfg, spec, fp)
+    fmt = for_spec(spec)
+    thinking = {f: prompt_row_thinking(cfg.families[f].thinking, spec, None, None) for f in FAMILIES}
+    thinking[MULTICHAT_FAMILY] = prompt_row_thinking(False, spec, None, None)
+    fit = BudgetFit(tok, fmt, thinking, context_len, answers_cap)
+    _man, base_sha, base_rows = read_pin(cfg.contexts.pin, cfg.contexts.file)
+    per = len(base_rows) // len(FAMILIES)
+    if len(base_rows) != per * len(FAMILIES) or [r["family"] for r in base_rows[:5]] != list(FAMILIES):
+        raise ValueError(f"base set {base}: {len(base_rows)} rows are not {len(FAMILIES)} interleaved families")
+    excl = pool_exclusion(pool_pin)
+    _um, units_sha, units = read_pin(MULTICHAT_UNITS_PIN)
+    cands = [u for u in units if u["uid"] not in excl["uids"]]
+    log(f"[multichat] {len(units):,} units, {len(units) - len(cands)} in stage-1 pool {pool_pin} excluded")
+
+    def prompt_tokens(msgs: Sequence[Mapping[str, str]], ask: str) -> int:
+        try:
+            return fit.chat_prompt_tokens(MULTICHAT_FAMILY, msgs, ask)
+        except ValueError:          # the history / final turn boundary is not a token boundary: not built
+            return fit.budget + 1
+
+    rows, counts = MC.stage2_rows(cands, per, history_tokens=lambda m: fit.history_tokens(MULTICHAT_FAMILY, m),
+                                  prompt_tokens=prompt_tokens, plain=lambda t: not plain_problems(tok, t),
+                                  budget=fit.budget, family=MULTICHAT_FAMILY, log=log)
+    side = [{"id": r["id"], **r.pop("_meta"), **r["fill"]} for r in rows]
+    by_fam = {f: [r for r in base_rows if r["family"] == f] for f in FAMILIES}
+    by_fam[MULTICHAT_FAMILY] = rows
+    out: list[dict[str, Any]] = []
+    pos: Counter[str] = Counter()
+    for i in range(per * len(FAMILIES_MC)):
+        f = FAMILIES_MC[i % len(FAMILIES_MC)]
+        out.append(by_fam[f][pos[f]])
+        pos[f] += 1
+    ntok: dict[str, list[int]] = {f: [] for f in FAMILIES_MC}
+    for r in out:
+        if r["family"] == MULTICHAT_FAMILY:
+            continue
+        a = assemble(cfg, r)
+        ntok[r["family"]].append(len(user_ids(fmt, tok, a.context + a.instruction, thinking=thinking[r["family"]]))
+                                 + fit.tail[r["family"]])
+    ntok[MULTICHAT_FAMILY] = [prompt_tokens(r["messages"], r["fill"]["ask"]) for r in rows]
+    if max(max(v) for v in ntok.values()) > fit.budget:
+        raise AssertionError("a row's whole prompt exceeds context_len - answers_cap")
+    payload = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in out).encode("utf-8")
+    side_bytes = (json.dumps(side, ensure_ascii=False, indent=0) + "\n").encode("utf-8")
+    b = fit.budget
+    hist_q = {str(k): _q([x["history_tokens"] for x in side if x["bin"] == k]) for k in range(len(MC.BINS))}
+    mc_counts = {**counts, "kinds": dict(Counter(x["kind"] for x in side)),
+                 "refer": dict(Counter(x["refer"] for x in side if x["refer"])),
+                 "sources": dict(Counter(x["source"] for x in side)),
+                 "conversations": len({x["uid"] for x in side}),
+                 "rows_per_conversation": dict(Counter(Counter(x["uid"] for x in side).values())),
+                 "history_tokens_p10_p50_p90_max_by_bin": hist_q}
+    rules = dict(cfg.provenance.rules)
+    bins = ", ".join(f"[{lo:,}, {min(hi, b):,})" for lo, hi in MC.BINS)
+    rules.update({
+        "rows": f"{per * 6:,} rows = {per} per family, interleaved (row i = family (code, dialogue, web, puzzle, chat, "
+                "multichat)[i % 6]); the first 120 rows (20 per family) are the held-out rows, train = the next "
+                f"{per * 6 - 120:,}",
+        "base_rows": f"code / dialogue / web / puzzle / chat rows = {base}'s {len(base_rows):,} rows verbatim (pin "
+                     f"{cfg.contexts.pin} {cfg.contexts.file} sha256 {base_sha}; same ids, contexts, fill, templates), "
+                     f"base row j at position 6 * (j // 5) + j % 5; their own build rules are {base}'s "
+                     f"(context_cap {cfg.provenance.context_cap:,}, max_prompt {cfg.provenance.max_prompt:,})",
+        "row_id": rules["row_id"] + "; multichat rows: multichat:<conversation uid>#<k> (k = exchanges in the "
+                                    "history)",
+        "multichat_units": f"pin {MULTICHAT_UNITS_PIN} (sha256 {units_sha[:12]}...; LMSYS-Chat-1M + WildChat-4.8M, "
+                           "filters / decontamination / dedupe in its provenance, kvt/data/multichat.py) minus every "
+                           f"conversation of the pair's stage-1 pool {pool_pin} (by uid: {len(units) - len(cands)} "
+                           "excluded)",
+        "multichat_rows": f"history = the conversation's first k exchanges verbatim (messages {{role, content}}; the "
+                          "receiver's template renders them, markers included, as the mapped prefix); the row's "
+                          f"history tokens (the receiver's render before a new user turn, without the opener) in one "
+                          f"of the bins {bins}; rows spread evenly over the bins ({counts['needs_per_bin']}), file "
+                          "order round robin over the bins; conversations in sha256('multichat-v1\\0conv\\0' + uid) "
+                          f"order, each giving rows to its bins longest bin first, one per bin, at most "
+                          f"{MC.MAX_ROWS_PER_CONV} per conversation; the cut within a bin and the refer-back draw from "
+                          "Random(int(sha256('multichat-v1\\0cut\\0' + uid + '\\0' + bin))) (a shuffled list of the "
+                          "bin's cuts, the first that fits); a conversation whose text encodes to special tokens of "
+                          "the receiver's tokenizer, or a cut whose history / final turn boundary is not a token "
+                          "boundary, is not used",
+        "multichat_final_turn": "the native final user turn (the fill 'ask'): row r of the multichat rows in file "
+                                "order is 'followup' for even r (the conversation's own next user message, stripped) "
+                                "and 'refer' for odd r (a template of " + json.dumps(dict(MC.REFER_TEMPLATES))
+                                + " with {nth} = the ordinal of user turn j, j uniform over the history's 1..k user "
+                                "turns, the template uniform)",
+        "multichat_length": f"the whole prompt (history + final user turn + assistant-open tail; "
+                            f"kvt.models.chat.conversation_ids in receiver {spec.name}'s tokenizer and format, the "
+                            f"row's mapped thinking flag) <= context_len - answers_cap = {b:,} tokens",
+        "multichat_thinking": "off (agent default; mapped through the receiver's thinking rule)",
+        "multichat_counts": json.dumps(mc_counts, sort_keys=True),
+        "multichat_sidecar": "multichat_rows.json: per multichat row id, uid, source, source model, bin, history "
+                             "tokens, exchanges, kind, refer template, turn, cut (not used in training)",
+    })
+    prov = {"context_cap": b, "max_prompt": b, "context_len": context_len, "answers_cap": answers_cap,
+            "count_tokenizer": {"cut": f"{spec.tokenizer_id}@{spec.tokenizer_revision}", "fingerprint": fp,
+                                "base_rows": f"{base}'s"},
+            "derived_from": {"builder": "kvt/data/selfstudy_build.py + kvt/data/multichat.py (python -m "
+                                        "kvt.data.selfstudy_build add-multichat)",
+                             "base_set": base, "base_pin": cfg.contexts.pin, "base_sha256": base_sha,
+                             "units_pin": MULTICHAT_UNITS_PIN, "units_sha256": units_sha, "pool_pin": pool_pin,
+                             "pool_sha256": str(excl["pool_sha256"]), "model": spec.name},
+            "rules": dict(sorted(rules.items()))}
+    cmd = multichat_command(model, base, pool_pin, context_len, answers_cap, pin)
+    base_dir = paths.hot(paths.data_rel(pin))
+    write_bytes_atomic(base_dir / "contexts.jsonl", payload)
+    write_bytes_atomic(base_dir / "multichat_rows.json", side_bytes)
+    st = {f: {"rows": len(ntok[f]), "heldout": sum(r["family"] == f for r in out[:120]),
+              "prompt_tokens_p10_p50_p90_max": _q(ntok[f])} for f in FAMILIES_MC}
+    write_json_atomic(base_dir / "MANIFEST.json", {
+        "pin": pin, "files": [{"path": "contexts.jsonl", "size": len(payload), "sha256": sha256_bytes(payload)},
+                              {"path": "multichat_rows.json", "size": len(side_bytes),
+                               "sha256": sha256_bytes(side_bytes)}],
+        "source": cmd, "provenance": prov, "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "stats": {"rows": len(out), "heldout": 120, "thinking": thinking, "per_family": st, "multichat": mc_counts,
+                  "built_seconds": round(time.time() - t0)}})
+    if config_out is not None:
+        config_out.write_text(config_toml_multichat(pin, prov, base=base, cmd=cmd, n_rows=per))
+    return {"pin": pin, "sha256": sha256_bytes(payload), "rows": len(out), "per_family": st, "multichat": mc_counts,
+            "seconds": round(time.time() - t0)}
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m kvt.data.selfstudy_build", description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -2867,6 +3042,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     b.add_argument("--out-pin", required=True)
     b.add_argument("--cache-dir", type=Path, default=None, help="HF hub cache holding the tokenizer files")
     b.add_argument("--config-out", type=Path, default=None, help="write the prompt-set TOML here")
+    m = sub.add_parser("add-multichat", help="a receiver's v1 / v2 set + the multichat family (6 families)")
+    m.add_argument("--model", required=True, help="receiver model (configs/models/<name>.toml)")
+    m.add_argument("--base", required=True, help="the receiver's own 5-family prompt set (configs/prompts/<base>.toml)")
+    m.add_argument("--pool-pin", required=True, help="the pair's stage-1 pool pin (its conversations are excluded)")
+    m.add_argument("--context-len", type=int, required=True)
+    m.add_argument("--answers-cap", type=int, required=True)
+    m.add_argument("--out-pin", required=True)
+    m.add_argument("--cache-dir", type=Path, default=None)
+    m.add_argument("--config-out", type=Path, default=None)
     pc = sub.add_parser("pin-chat-units", help="pin the AM-Qwen3 draw's self-study + stream conversations")
     pc.add_argument("draw", type=Path, help="the legacy builder's am-qwen3-reasoning-s1-n6000.jsonl")
     c = sub.add_parser("check-v1", help="v1's length rule must reproduce the generic-selfstudy-v1 pin")
@@ -2877,6 +3061,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     if a.cmd == "pin-chat-units":
         print(pin_chat_units(a.draw))
+        return 0
+    if a.cmd == "add-multichat":
+        out = build_multichat(a.model, a.base, a.pool_pin, a.context_len, a.answers_cap, a.out_pin,
+                              cache_dir=a.cache_dir, config_out=a.config_out)
+        print(json.dumps(out, indent=1))
         return 0
     if a.cmd == "check-v1":
         out = check_v1(a.cache_dir)

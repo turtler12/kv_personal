@@ -14,6 +14,12 @@ each build (``builds``: pool pin -> model). This module only applies it:
 
 The self-study side of the split (``generic-selfstudy-v1``, stage 2) is a separate pin; nothing here builds it.
 
+**Multichat** (``[multichat]`` in the rule file, ``configs/pools/generic-mix-v3.toml``; :func:`multichat_units`): the
+``multichat`` family's units are whole real conversations of the units pin ``multichat.units``
+(``kvt.data.multichat``), each rendered as the BUILD model's own multi-turn chat (``kvt.models.chat.unit_text``),
+those reaching ``doc_tokens`` taken LONGEST first (by the build's token count; ties: uid), so every doc is ONE
+conversation (never packed with another); the packing rule (``max_chars`` cut) is the pool's as for every family.
+
 **Natural mode** (``mode = "natural"`` in the rule file, e.g. ``configs/pools/longdoc-v1.toml``; :func:`natural_docs`):
 one unit = one natural document (a whole repo, a book, a bound volume), never packed and never capped by chars. A
 unit is eligible when its head reaches ``doc_tokens`` tokens of the build's tokenizer (its natural length is at least
@@ -77,6 +83,7 @@ class PoolRule:
     mode: str = "packed"                  # "packed" (consecutive units joined) | "natural" (one unit = one doc)
     sides: tuple[str, ...] | None = None  # natural: only units whose ``side`` is listed (None: every unit)
     doc_tokens_rule: str | None = None    # natural: "L1" = doc_tokens resolved per build (resolve_doc_tokens)
+    multichat: Mapping[str, str] | None = None   # the 'multichat' family: {units: <pin>, order: "longest"} (module doc)
 
     @property
     def natural(self) -> bool:
@@ -110,7 +117,8 @@ class PoolRule:
                 "interleave": "row i = family families[i % n_families]; its id nonce puts its selection key in the "
                               "i-th of n equal key ranges",
                 **({} if self.retrieval is None else {"retrieval": dict(self.retrieval)}),
-                **({} if self.chat_render is None else {"chat_render": CHAT_RENDER_RULE})}
+                **({} if self.chat_render is None else {"chat_render": CHAT_RENDER_RULE}),
+                **({} if self.multichat is None else {"multichat": {**self.multichat, "rule": MULTICHAT_RULE}})}
 
 
 CHAT_RENDER_RULE = ("chat units (one exchange each, stored in the chat format configs/data_tokenizers.toml "
@@ -119,6 +127,15 @@ CHAT_RENDER_RULE = ("chat units (one exchange each, stored in the chat format co
                     "(kvt.models.chat.unit_text: the thinking-off opener + the user turn + the assistant turn with its "
                     "reasoning block as the template shows it, no generation prompt, start tokens removed); a unit "
                     "whose message text encodes to special tokens of the build's tokenizer is dropped (counted)")
+
+
+MULTICHAT_RULE = ("the multichat family: every conversation of the units pin (kvt.data.multichat) rendered as the BUILD "
+                  "model's whole multi-turn chat (kvt.models.chat.unit_text: thinking-off opener + every turn, no "
+                  "generation prompt, start tokens removed; a conversation whose text encodes to special tokens of "
+                  "the build's tokenizer is dropped, counted); those reaching doc_tokens tokens in LONGEST-first order "
+                  "(the build's token count of the whole rendered chat; ties: uid); one conversation per doc, then "
+                  "the pool's max_chars cut")
+MULTICHAT_FAMILY = "multichat"
 
 
 def _builds(name: str, raw: Mapping[str, Any]) -> tuple[dict[str, str], dict[str, str]]:
@@ -171,12 +188,21 @@ def load_rule(name: str = "generic-mix-v1", *, root: Path | None = None) -> Pool
                         builds=builds, build_units=build_units,
                         mode=mode, sides=None if sides is None else tuple(str(s) for s in sides),  # type: ignore
                         doc_tokens_rule=dt if isinstance(dt, str) else None)
+    mc = d.get("multichat")
+    if mc is not None:
+        if (not isinstance(mc, Mapping) or set(mc) != {"units", "order"} or mc.get("order") != "longest"
+                or MULTICHAT_FAMILY not in fams or srcs[MULTICHAT_FAMILY] != (MULTICHAT_FAMILY,)):
+            raise ValueError(f"pools/{name}.toml: [multichat] must be {{units, order = \"longest\"}} with a family "
+                             f"{MULTICHAT_FAMILY!r} whose sources are [{MULTICHAT_FAMILY!r}]")
+    elif MULTICHAT_FAMILY in fams:
+        raise ValueError(f"pools/{name}.toml: family {MULTICHAT_FAMILY!r} needs a [multichat] table")
     return PoolRule(units=str(d["units"]), families=fams, sources=srcs, docs_per_family=int(d["docs_per_family"]),
                     doc_tokens=int(d["doc_tokens"]), joiner=str(d["joiner"]), max_chars=int(d["max_chars"]),
                     selection={"namespace": load_globals(root=root).docs.namespace, **sel},
                     builds=builds, build_units=build_units,
                     retrieval=dict(d["retrieval"]) if "retrieval" in d else None,  # type: ignore[call-overload]
-                    chat_render=None if chat_render is None else str(chat_render))
+                    chat_render=None if chat_render is None else str(chat_render),
+                    multichat=None if mc is None else {k: str(v) for k, v in mc.items()})  # type: ignore[union-attr]
 
 
 def load_rules(*, root: Path | None = None) -> dict[str, PoolRule]:
@@ -613,6 +639,37 @@ def render_chat_units(units: dict[str, list[Unit]], units_pin: str, rule: PoolRu
     return {"format": fmt.name, "options": dict(fmt.chosen), "units": n, "dropped_special": dropped}
 
 
+def multichat_units(rule: PoolRule, fmt: ChatFormat, tok: Any) -> tuple[list[Unit], dict[str, Any]]:
+    """The multichat family's units in the build's order (module doc): every conversation of ``rule.multichat
+    ["units"]`` reaching ``doc_tokens`` tokens of ``tok`` as ``fmt``'s whole chat, longest first. Returns (units,
+    provenance record)."""
+    from kvt.models.chat import Message, encode, message_texts, plain_problems, unit_text
+
+    assert rule.multichat is not None
+    pin = rule.multichat["units"]
+    _man, sha, rows = read_pin(pin)
+    scored: list[tuple[int, str, Unit]] = []
+    special: list[str] = []
+    for r in rows:
+        if r["chars"] + 16 * len(r["messages"]) < rule.doc_tokens:   # cannot reach doc_tokens (a token is >= 1 char)
+            continue
+        msgs = [Message(m["role"], m["content"]) for m in r["messages"]]
+        if plain_problems(tok, message_texts(msgs)):
+            special.append(r["uid"])
+            continue
+        text = unit_text(fmt, msgs)
+        n = len(encode(tok, text.strip()))
+        if n >= rule.doc_tokens:
+            scored.append((n, r["uid"], Unit(key=MULTICHAT_FAMILY, uid=r["uid"], source=r["source"], text=text,
+                                             license=r.get("license"))))
+    scored.sort(key=lambda x: (-x[0], x[1]))
+    rec = {"units": {"pin": pin, "sha256": sha}, "conversations": len(rows), "reach_doc_tokens": len(scored),
+           "dropped_special": special, "format": fmt.name, "options": dict(fmt.chosen),
+           "chosen_tokens_min_max": ([scored[min(len(scored), rule.docs_per_family) - 1][0], scored[0][0]]
+                                     if scored else [])}
+    return [u for _n, _uid, u in scored], rec
+
+
 def build(pin: str, tok: Any, tokenizer: Mapping[str, str], rule: PoolRule, *, cut: Cut | None = None,
           fmt: ChatFormat | None = None) -> dict[str, Any]:
     """Build pool ``pin`` with ``tok`` from the units pin and write ``data/<pin>/`` on hot disk; returns its stats.
@@ -633,6 +690,11 @@ def build(pin: str, tok: Any, tokenizer: Mapping[str, str], rule: PoolRule, *, c
     retr_prov: dict[str, Any] = {}
     if rule.retrieval is not None:
         units[RETR_FAMILY], retr_prov = haystack_units(rule)
+    mc_prov: dict[str, Any] = {}
+    if rule.multichat is not None:
+        if fmt is None:
+            raise ValueError(f"pool build {pin!r}: the multichat family renders chats in the build's format; pass fmt")
+        units[MULTICHAT_FAMILY], mc_prov = multichat_units(rule, fmt, tok)
     rows = pool_rows(units, lambda t: len(encode(tok, t)), rule)
     facts = [{"id": r["id"], "row": r["row"], **r.pop("facts")} for r in rows if "facts" in r]
     payload = encode_rows(rows)
@@ -649,6 +711,7 @@ def build(pin: str, tok: Any, tokenizer: Mapping[str, str], rule: PoolRule, *, c
             stats[f]["tokens_total"] = sum(r["n_tokens"] for r in of(f))
     prov = {**rule.provenance(), "units": {"pin": units_pin, "sha256": units_sha},
             "count_tokenizer": dict(tokenizer), "strata": stats, **({"chat_render_build": render} if render else {}),
+            **({"multichat_build": mc_prov} if mc_prov else {}),
             "licenses": dict(Counter(lic[p] for r in rows for p in r["parts"] if lic.get(p) is not None))}
     extra = None
     if rule.retrieval is not None:

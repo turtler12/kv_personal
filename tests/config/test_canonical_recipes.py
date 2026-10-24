@@ -1,6 +1,7 @@
-"""The canonical generic map per SOURCE adapter (user decision 2026-10-23; docs/CANONICAL_RECIPE.md; the header block
-of configs/recipes.toml): every production pipeline's generic map (the first map of each job) is the canonical recipe
-of its pair's source adapter. CPU only, config files only."""
+"""The canonical generic map per SOURCE adapter (user decisions 2026-10-23 / 2026-10-24 D42: token features only;
+docs/CANONICAL_RECIPE.md; the header block of configs/recipes.toml): every production pipeline's generic map (the first
+map of each job) is the canonical TOKEN recipe of its pair's source adapter, and no production pipeline lists a plain
+(non-token) twin. CPU only, config files only."""
 
 from __future__ import annotations
 
@@ -13,17 +14,18 @@ from kvt.config.load import load_model, load_pipeline, load_recipes
 
 PIPELINES = Path(__file__).resolve().parents[2] / "configs" / "pipelines"
 
-# source adapter -> canonical generic map. qwen3_5 / mla_dsa: the EXPLICIT non-token recipe until a GPU smoke of token
-# features there (then sup1k_s2_tok / sup1k_tok).
-CANONICAL = {"gqa": "sup1k_tok", "qwen3_5": "sup1k_s2", "mla_dsa": "sup1k"}
+# source adapter -> canonical generic map (D42: the token recipe of every adapter).
+CANONICAL = {"gqa": "sup1k_tok", "qwen3_5": "sup1k_s2_tok", "mla_dsa": "sup1k_tok"}
 PAIR_CANONICAL = {"ministral-3b__mistral-128b": "sup1k_nu16_tok",    # user F1: its nu-16 twin (one knob: the features)
-                  # gemma4_kv (no token features): per PAIR, nu 15 = every E2B own-KV layer (an E4B has 24: none yet)
-                  "gemma-4-e2b__gemma-4-31b": "sup1k_nu15_p128"}
+                  # gemma4_kv: per PAIR, nu 15 = every E2B own-KV layer (an E4B has 24: none yet)
+                  "gemma-4-e2b__gemma-4-31b": "sup1k_nu15_p128_tok"}
+PLAIN_TWINS = {"sup1k", "sup1k_nu16", "sup1k_s2", "sup1k_nu15_p128"}   # legacy, never in a production pipeline
 TOKEN_RECIPES = {"sup1k_tok", "sup1k_nu16_tok", "sup1k_s2_tok", "smoke_tok", "sup1k_nu15_p128_tok"}
 
 # The production pipelines (experiment pipelines stay unchanged as records; smoke checks code paths, not recipes).
 PRODUCTION = ("ladder-qwen1.7b", "ladder-qwen1.7b-longctx", "mistral", "mistral-longctx", "glm", "qwen8b-task",
-              "qwen3.5", "qwen3.5-2b-ladder", "qwen3.5-2b-ladder-q38", "qwen3.5-2b-q38", "example", "gemma4")
+              "qwen3.5", "qwen3.5-2b-ladder", "qwen3.5-2b-ladder-q38", "qwen3.5-2b-q38", "example", "gemma4",
+              "qwen3-32b-tok", "qwen3.5-4b-q38-tok", "qwen3.5-2b-q38-tok")
 
 
 def _canonical(pair: str) -> str:
@@ -40,7 +42,8 @@ def test_generic_map_is_the_canonical_recipe(name: str) -> None:
     for job in pipe.jobs:
         want = _canonical(job.pair)
         assert job.maps[0] == want, f"{name}: {job.pair} runs generic map {job.maps[0]!r}, canonical is {want!r}"
-        assert f"map:{want}" in job.arms, (name, job.pair)
+        assert f"map:{want}" in job.arms or "map:*" in job.arms, (name, job.pair)
+        assert not PLAIN_TWINS & set(job.maps), f"{name}: {job.pair} lists a plain recipe {PLAIN_TWINS & set(job.maps)}"
 
 
 def test_canonical_recipes_differ_only_by_token_features() -> None:

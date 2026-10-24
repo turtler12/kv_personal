@@ -393,6 +393,25 @@ def same_chat_units(a: ChatFormat, b: ChatFormat) -> bool:
     return unit_text(a, probe) == unit_text(b, probe)
 
 
+def same_chat_conversations(a: ChatFormat, b: ChatFormat) -> bool:
+    """Chat formats ``a`` and ``b`` render a whole multi-turn conversation (``kvt.models.chat.unit_text``, the pools'
+    ``multichat`` docs) to the same text (Qwen3.5 and Qwen3.8 do NOT: Qwen3.8 keeps an empty reasoning block on every
+    earlier assistant turn)."""
+    from kvt.models.chat import Message, unit_text
+
+    probe = (Message("user", "Q1"), Message("assistant", "A1"), Message("user", "Q2"), Message("assistant", "A2"))
+    return unit_text(a, probe) == unit_text(b, probe)
+
+
+def pool_multichat(root: Path | None = None) -> set[str]:
+    """The pool pins whose rule has the ``multichat`` family (whole conversations in the build model's format)."""
+    from kvt.config.load import config_root, read_toml
+
+    d = (config_root() if root is None else Path(root)) / "pools"
+    return {pin for p in sorted(d.glob("*.toml")) for rule in [read_toml(p)]
+            if "multichat" in rule.get("families", ()) for pin in rule.get("builds", {})}  # type: ignore[union-attr,operator]
+
+
 def data_tokenizers(root: Path | None = None) -> dict[str, object]:
     """``configs/data_tokenizers.toml``: ``taskdata`` = the model that counted the task data, ``benches.<bench>`` =
     data pin -> the model whose tokenizer generated that eval set."""
@@ -418,6 +437,7 @@ def check_data_tokenizers(pair: PairConfig, *, eval_ids: Iterable[str], models: 
     every = {**load_models(root=root), **models}
     rcv = every[pair.receiver]
     builds, dt, chats = pool_builds(root), data_tokenizers(root), pool_chat_formats(root)
+    multi = pool_multichat(root)
     recorded = dt.get("fingerprints", {})
     out: list[str] = []
 
@@ -458,6 +478,9 @@ def check_data_tokenizers(pair: PairConfig, *, eval_ids: Iterable[str], models: 
         if not same_chat_units(fmt, for_spec(rcv)):
             out.append(f"{what}: pool {name} renders its chat docs in {label}, not the receiver {rcv.name}'s (decision "
                        "6: chats in the receiver's own template; use its generic-mix-v2 build)")
+        if name in multi and not same_chat_conversations(fmt, for_spec(rcv)):
+            out.append(f"{what}: pool {name} renders its multichat docs in {label}, not the receiver {rcv.name}'s "
+                       "multi-turn layout (decision 6: chats in the receiver's own template; use its own build)")
 
     def prompt_set(name: str, what: str) -> None:
         ps = prompts.get(name)

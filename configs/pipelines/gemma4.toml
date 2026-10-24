@@ -1,3 +1,5 @@
+# Recipe (user decision 2026-10-24, D42): TOKEN FEATURES ONLY, the pair's canonical token recipe; the plain twin stays
+# defined in configs/recipes.toml (legacy) but is not run here. Data: the pair's v3 pins (6 families incl. multichat, D43).
 # Gemma-4-E2B -> Gemma-4-31B (user 2026-10-22; docs/GEMMA4.md, docs/RUN_TRACKER.md Gemma section = the pre-canonical
 # iteration on the legacy pins). Canonical recipe sup1k_nu15_p128 (configs/recipes.toml: nu 15 = every E2B own-KV
 # layer, early-stop patience 128; non-token: token features are not implemented for gemma4_kv sources) on the pair's
@@ -18,9 +20,9 @@ pass = "screen"                      # first screen_n items only
 
 [[jobs]]
 pair = "gemma-4-e2b__gemma-4-31b"
-maps = ["sup1k_nu15_p128"]
+maps = ["sup1k_nu15_p128_tok"]
 controls = []
-arms = ["native:source", "map:sup1k_nu15_p128", "native:receiver", "qonly:receiver"]
+arms = ["native:source", "map:sup1k_nu15_p128_tok", "native:receiver", "qonly:receiver"]
 
 [[plots]]
 name = "gemma-4-e2b_gemma-4-31b"

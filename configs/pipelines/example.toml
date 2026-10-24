@@ -10,14 +10,13 @@ screen_n = "none"                    # globals runner.screen_n (100)
 
 [[jobs]]
 pair = "glm4.7-flash__glm5.3"
-# GLM keeps sup1k (explicit non-token: token features for mla_dsa are CPU-tested only; switch
-# to sup1k_tok after a GPU smoke). The Qwen jobs run the canonical gqa recipe sup1k_tok.
-maps = ["sup1k"]
+# Every job runs its canonical TOKEN recipe (user decision 2026-10-24, D42: token features only).
+maps = ["sup1k_tok"]
 controls = []
 evals = ["think_only"]
 think = ["on"]
 n_all = 200
-arms = ["native:source", "map:sup1k", "native:receiver"]
+arms = ["native:source", "map:sup1k_tok", "native:receiver"]
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-4b"

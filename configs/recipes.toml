@@ -6,15 +6,16 @@
 # data's thinking flag) | a list.
 
 #
-# CANONICAL generic map per SOURCE adapter (user decision 2026-10-23; tests/config/test_canonical_recipes.py checks
-# every ready pipeline's generic map against this table):
+# CANONICAL generic map per SOURCE adapter (user decisions 2026-10-23 / 2026-10-24 D42: TOKEN FEATURES ONLY;
+# tests/config/test_canonical_recipes.py checks every production pipeline's generic map against this table and that
+# none lists a plain twin; the plain recipes stay defined as legacy records):
 #   gqa      (Qwen3, Ministral)  -> sup1k_tok       (sup1k + stage1.token_features = "embed_t_tm1"); the Mistral pair
 #                                   runs its nu-16 twin sup1k_nu16_tok (one knob vs its old sup1k_nu16: the features)
-#   qwen3_5  (Qwen3.5 hybrid)    -> sup1k_s2        EXPLICIT non-token recipe; switch to sup1k_s2_tok after a GPU smoke
-#                                   (token features for qwen3_5 sources are CPU-tested only)
-#   mla_dsa  (GLM)               -> sup1k           EXPLICIT non-token recipe; switch to sup1k_tok after a GPU smoke
-#   gemma4*  (Gemma-4)           -> sup1k_nu15_p128 EXPLICIT non-token recipe (E2B); sup1k_nu15_p128_tok defined
-#                                   (token features for gemma4_kv sources are CPU-tested only)
+#   qwen3_5  (Qwen3.5 hybrid)    -> sup1k_s2_tok    (token features for qwen3_5 sources: CPU-tested, GPU smoke pending)
+#   mla_dsa  (GLM)               -> sup1k_tok       (token features for mla_dsa sources: CPU-tested, GPU smoke pending)
+#   gemma4*  (Gemma-4)           -> sup1k_nu15_p128_tok (E2B; gemma4_kv token features: CPU-tested, GPU smoke pending)
+# Stage-2 data (D43): every pair's [data].prompts is its generic-selfstudy-v3-* set (6 families incl. multichat, 1,656
+# rows, 120 held out, multichat histories up to 31,744 tokens), so configs/methods/_selfstudy.toml sizes stage 2 for it.
 
 # ------------------------------------------------------------------------------------------------- generic maps
 [maps.sup1k]                    # the non-token KVLingo baseline (stage-1 docs at 32768 tokens, nu 8); the canonical
@@ -39,7 +40,7 @@ override = { "stage1.nu" = 28 }
 [maps.sup1k_L32k]
 preset = "kvlingo"
 evals = "selection"
-override = { "stage2.data.prompts" = "generic-selfstudy-L32k-qwen3-v1", "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768 }
+override = { "stage2.data.prompts" = "generic-selfstudy-L32k-qwen3-v1", "stage2.data.n_train" = 1280, "stage2.data.n_heldout" = 100, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768 }
 # Stage 2 with an added exact-retrieval / multi-hop family (user 2026-10-23, after sup1k_L32k tied): the v1 prompt set
 # unchanged + a 6th "retrieval" family (276 rows: high-entropy key-value lookups with look-alike distractors,
 # multi-hop chains, ordinal near-duplicates, counting; our own FineWeb haystacks and phrasings, not RULER), lengths

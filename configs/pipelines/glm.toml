@@ -1,4 +1,4 @@
-# GLM-4.7-Flash -> GLM-5.3 (1018 study): the generic KVLingo map "sup1k" (stage-1 docs at 32768 GLM tokens from the
+# GLM-4.7-Flash -> GLM-5.3 (1018 study): the generic KVLingo map "sup1k_tok" (stage-1 docs at 32768 GLM tokens from the
 # GLM-cut pool, index-slot intercept "auto": the pair's map_override) on the think_only suite (10 reasoning-on evals:
 # GLM-5.3 has no thinking-off mode), the first 200 items each (n_all clips), plus the pair plot.
 # Layout (derived from GPU memory, kvt.models.placement.pair_layout; --plan lists it): GLM-5.3 (745 GB FP8) + the 60 GB
@@ -13,14 +13,13 @@ screen_n = "none"                    # globals runner.screen_n (100)
 
 [[jobs]]
 pair = "glm4.7-flash__glm5.3"
-# sup1k = the EXPLICIT non-token recipe: token features for mla_dsa sources are CPU-tested only; switch to sup1k_tok
-# after a GPU smoke (configs/recipes.toml, canonical table).
-maps = ["sup1k"]
+# sup1k_tok (user decision 2026-10-24, D42: token features only; mla_dsa token features are CPU-tested, GPU smoke pending).
+maps = ["sup1k_tok"]
 controls = []
 evals = ["think_only"]
 think = ["on"]                       # always thinks
 n_all = 200
-arms = ["native:source", "map:sup1k", "native:receiver"]
+arms = ["native:source", "map:sup1k_tok", "native:receiver"]
 
 [[plots]]
 name = "glm-pair"
