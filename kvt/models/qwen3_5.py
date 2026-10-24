@@ -31,11 +31,12 @@ flash-linear-attention's kernel when installed, else the torch reference) -> S f
 conv state and S (``initial_state``) but never write them, so the grad-carrying prefix is immutable and recompute
 sees identical state; the conv state of the prefix is the raw slot columns (no separate rounding). The loss reaches
 the slots through the continuation's DeltaNet layers (conv over the prefix's last columns, chunk kernel from the
-grad-carrying S) and through :meth:`fold`. Gated delta rule calls that need a gradient run the fast kernel only where
-its backward works (:mod:`kvt.models.gated_delta`: fla's chunk backward on Hopper needs Triton >= 3.7.1 or tilelang;
-its one-token recurrent kernel has none), else transformers' torch reference. No ``pack``: stage 2 runs one example
-per forward (``PairObjective.packable`` is False for this adapter). Attention runs the GQA ``CAUSAL_IMPL`` (a
-continuation on a cache attends lower-right causally without a materialised mask; flash on CUDA).
+grad-carrying S) and through :meth:`fold` (checkpointed per layer: only its inputs are kept for backward). Gated
+delta rule calls that need a gradient run the fast kernel only where its backward works
+(:mod:`kvt.models.gated_delta`: fla's chunk backward on Hopper needs Triton >= 3.7.1 or tilelang; its one-token
+recurrent kernel has none), else transformers' torch reference. No ``pack``: stage 2 runs one example per forward
+(``PairObjective.packable`` is False for this adapter). Attention runs the GQA ``CAUSAL_IMPL`` (a continuation on a
+cache attends lower-right causally without a materialised mask; flash on CUDA).
 
 **Padding.** Left padding only: a padded column's DeltaNet inputs are zero (HF multiplies the layer input by the 2-D
 mask), so S never sees it. ``from_slots`` zeroes the DeltaNet slot columns of left pads (columns before a row's last
@@ -509,6 +510,23 @@ class Qwen35Adapter(ModelAdapter):
             q, k = q.repeat_interleave(rep, dim=2), k.repeat_interleave(rep, dim=2)
         return gated_delta.final_state(q, k, v, g, beta)
 
+    fold_checkpoint: ClassVar[bool] = True
+    """Under autograd, :meth:`from_slots` runs each layer's :meth:`fold` under non-reentrant activation checkpointing
+    (:meth:`_fold_saving`). Exact (the same forward reruns in backward; the kernel choice is made from the inputs,
+    ``gated_delta``); tests flip it to compare."""
+
+    def _fold_saving(self, layer: int, qkv: Tensor, a: Tensor, b: Tensor) -> Tensor:
+        """:meth:`fold`, checkpointed when it carries a gradient (:attr:`fold_checkpoint`): only its inputs (the
+        mapped slot columns, held by the cache anyway) are kept for backward, and one layer's fold graph is rebuilt at
+        a time there. Without it a grad-carrying prefix keeps every DeltaNet layer's conv output, head-repeated q / k,
+        gates and chunk kernel buffers for the WHOLE prefix until backward (~15 KB / token / layer on a TP4 27B shard:
+        ~23 GB at a 31.6k prefix over 48 layers; stage-2 OOM on the v4 multichat rows, 2026-10-24)."""
+        if self.fold_checkpoint and torch.is_grad_enabled() and any(x.requires_grad for x in (qkv, a, b)):
+            from torch.utils.checkpoint import checkpoint
+
+            return checkpoint(self.fold, layer, qkv, a, b, use_reentrant=False)
+        return self.fold(layer, qkv, a, b)
+
     def from_slots(self, slots: Slots, *, positions: Tensor, dtype: torch.dtype, frozen: bool) -> NativeCache:
         """Base-class contract (module doc); a cache built at positions other than 0..T-1 per row is marked."""
         from transformers.cache_utils import Cache, DynamicCache
@@ -535,7 +553,7 @@ class Qwen35Adapter(ModelAdapter):
             qkv = torch.cat([q, k, v], dim=-1)
             for p, x in zip(PROJ, (qkv, a, b), strict=True):
                 rec.add(p, i, x)
-            delta[i] = (qkv.transpose(1, 2), self.fold(i, qkv, a, b))
+            delta[i] = (qkv.transpose(1, 2), self._fold_saving(i, qkv, a, b))
         kernel = int(self.model.config.linear_conv_kernel_dim)
         if frozen:
             prefix, linear = _cache_layer_classes(), _frozen_linear_class()

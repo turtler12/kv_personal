@@ -179,6 +179,61 @@ def test_final_state_checkpoint_exact() -> None:
     assert torch.allclose(res[0][0], res[1][0], atol=1e-6, rtol=1e-5)
 
 
+def _fold_ckpt_run(tgt, native, cont: torch.Tensor, n: int, ckpt: bool):  # noqa: ANN001, ANN202
+    """(loss, slot grads, bytes autograd saved while building the frozen prefix) with the fold checkpoint on / off."""
+    saved: dict[tuple[int, int], int] = {}
+
+    def pack(x: torch.Tensor) -> torch.Tensor:
+        saved[(x.untyped_storage().data_ptr(), x.storage_offset())] = x.numel() * x.element_size()
+        return x
+
+    slots = {s: [None if t is None else t.detach().clone().requires_grad_(True) for t in per]
+             for s, per in tgt.to_slots(native).items() if tgt.cache.slot(s).mapped}
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(type(tgt), "fold_checkpoint", ckpt)
+        with torch.autograd.graph.saved_tensors_hooks(pack, lambda x: x):
+            frozen = tgt.from_slots(slots, positions=torch.arange(n), dtype=tgt.dtype, frozen=True)
+        c = cont.shape[1]
+        out = tgt.forward(cont, frozen, position_ids=torch.arange(n, n + c)[None], logits_to_keep=c)
+        loss = out.logits.float().log_softmax(-1).pow(2).mean()
+        loss.backward()
+    return loss.detach(), {s: [None if t is None else t.grad for t in per] for s, per in slots.items()}, \
+        sum(saved.values())
+
+
+def test_fold_checkpoint_exact_and_lean(pair) -> None:  # noqa: ANN001
+    """The checkpointed fold (``Qwen35Adapter.fold_checkpoint``: the stage-2 32k OOM fix) on a multi-chunk prefix:
+    the same loss and slot gradients as the plain fold, while the prefix build saves far fewer bytes for backward
+    (only the fold inputs; the plain one keeps every layer's conv output, repeated q / k, gates)."""
+    _, tgt = pair
+    n = 250                                    # 3 full 64-token chunks + a partial one
+    g = torch.Generator().manual_seed(21)
+    native = tgt.prefill(torch.randint(16, 97, (1, n), generator=g).to(tgt.input_device)).cache
+    cont = torch.randint(16, 97, (1, 5), generator=g).to(tgt.input_device)
+    l0, g0, b0 = _fold_ckpt_run(tgt, native, cont, n, ckpt=False)
+    l1, g1, b1 = _fold_ckpt_run(tgt, native, cont, n, ckpt=True)
+    assert torch.allclose(l0, l1, rtol=1e-6, atol=0)
+    for s, per in g0.items():
+        for a, b in zip(per, g1[s], strict=True):
+            assert (a is None) == (b is None), s
+            if a is not None:
+                assert float(a.abs().sum()) > 0 and torch.allclose(a, b, rtol=1e-5, atol=1e-7), (s, _rel(b, a))
+    assert b1 < 0.5 * b0, (b1, b0)
+
+
+def test_fold_checkpoint_objective_equal(pair, monkeypatch: pytest.MonkeyPatch) -> None:  # noqa: ANN001
+    """One stage-2 step's per-example losses and adapter gradients equal with the fold checkpoint on and off."""
+    res = []
+    for ckpt in (False, True):
+        monkeypatch.setattr(type(pair[1]), "fold_checkpoint", ckpt)
+        tm, cfg, obj = _objective(pair, Stage2Speed(recompute=True, src_cache_bytes=0))
+        losses = torch.stack([obj.loss(e, tm, cfg) for e in _examples(3, seed=23)])
+        losses.sum().backward()
+        res.append((losses.detach(), torch.cat([p.grad.flatten() for p in tm.parameters()])))
+    assert torch.allclose(res[0][0], res[1][0], rtol=1e-6, atol=0)
+    assert _rel(res[1][1], res[0][1]) < (5e-3 if _fast_differs() else 1e-5)
+
+
 # ------------------------------------------------------------------------------------------------- objective
 def _objective(pair, speed: Stage2Speed):  # noqa: ANN001, ANN202
     src, tgt = pair
