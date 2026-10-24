@@ -10,7 +10,7 @@ from typing import Any, Mapping, Sequence
 from kvt import store
 from kvt.mapper import load_mapper_artifact
 from kvt.registry import load_model
-from kvt.rope import QwenRotaryAdapter
+from kvt.modeling import QwenRotaryAdapter
 from kvt.runconfig import RunConfig, register
 
 
