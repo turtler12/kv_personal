@@ -53,4 +53,4 @@ natives = { "qwen3.5-4b" = "auto", "qwen3.8-27b" = "auto" }
 moments_device = "cpu"
 prefill_chunk = 8192
 moments_checkpoint_docs = 1000
-tensor_parallel = 2   # two TP2 steps side by side on 4 H200 (plain + tok fits share one mmapped page-cache copy of the tok stats since 1d58079c); --plan: per GPU 8.4 + 29.4 GB weights + <= 25.4 GB working set of 123.4 usable
+tensor_parallel = 4   # 2026-10-24: one map per pair now (sup1k_s2_tok only), so the fit uses all 4 H200s (TP2 left 2 idle)
