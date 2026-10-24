@@ -25,14 +25,26 @@ slot cache that the first one wrote (:mod:`kvt.stats.slot_cache`) instead of pre
 maps go to disk as soon as they are solved (:func:`_park`) and are read back per held-out pass (and for the caller),
 so the host never holds every nu's maps beside the moments (E4B -> 31B nu 2..24 at TP 2: +36 GB per rank, a rank
 OOM-killed, 2026-10-24).
+
+**Reuse across runs.** Each nu has a resume unit (``units(nu)``: ``kvt.fit.nu_sweep`` passes that nu's stage-1 resume
+unit, owned by ``kvt.fit.stage1_key`` of the recipe with that nu = (stats key, recipe minus nu, nu); default
+``ctx.ckpt.root / PARK_DIR / nu<N>``). As soon as a nu is solved its candidate maps are parked in the unit
+(``<unit>/candidates/``) and checkpoint ``nu-solve`` names them (record, solve seconds, in-sample sums, as
+``float.hex``); once all of a nu's candidates are scored, checkpoint ``nu-scores`` keeps their held-out results. A
+later sweep (any nu list) or a single-nu :meth:`ReldepthRidge.fit` of the same recipe restores the solve (and the
+sweep the scores) instead of recomputing them: adding a nu to a finished sweep is one solve + one scoring, a killed
+sweep keeps every nu it finished. Restored maps and results are bitwise the fresh ones (fp32 maps, ``float.hex``
+sums in their order).
 """
 
 from __future__ import annotations
 
 import functools
 import itertools
+import json
 import math
 import time
+import uuid
 from collections.abc import Callable
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, replace
@@ -42,6 +54,7 @@ from typing import ClassVar, Literal
 import torch
 from torch import Tensor
 
+from kvt.config.keys import h16, plain
 from kvt.config.schema import ReldepthRidgeConfig
 from kvt.maps import tokfeat
 from kvt.maps.artifact import SlotLayerMap, SlotMap
@@ -61,6 +74,7 @@ from kvt.methods.ridge import (
 from kvt.models.base import CacheSpec, Capability, Routing
 from kvt.stats.base import FeatureGroup, GroupMoments
 from kvt.stats.capture import CAPTURE_SHARE, available_bytes
+from kvt.store.checkpoint import Checkpoint, hexf, unhexf
 
 Bands = dict[str, dict[int, tuple[int, ...]]]
 """target slot -> target layer -> band: source layer POSITIONS inside the slot's feature group, nearest first."""
@@ -173,6 +187,62 @@ class Solved:
 
 
 PARK_DIR, PARK_BASE, PARK_ICPT = "candidates", "base.safetensors", "icpt.safetensors"
+SOLVE, SCORES = "nu-solve", "nu-scores"     # checkpoint names in a nu's unit (module doc)
+
+
+def nu_unit(ctx: Stage1Context, cfg: ReldepthRidgeConfig) -> Checkpoint:
+    """The default unit of ``cfg``'s nu in :func:`sweep`: ``ctx.ckpt.root / PARK_DIR / nu<N>``, its fields the
+    context checkpoint's, the recipe and the docs (``kvt.fit.nu_sweep`` passes the stage-1 resume units instead)."""
+    from kvt.train.parallel import for_rank
+
+    return for_rank(Checkpoint(f"nu{cfg.nu}", {"ckpt": ctx.ckpt.fields, "cfg": plain(cfg), "docs": ctx.docs().sha},
+                               root=Path(ctx.ckpt.root) / PARK_DIR / f"nu{cfg.nu}"))
+
+
+def _norm(x: object) -> object:
+    return json.loads(json.dumps(plain(x), sort_keys=True))
+
+
+def _keep_solve(s: Solved, unit: Checkpoint, sizes: dict[str, int]) -> str:
+    """Name the parked solve ``s`` in ``unit`` (checkpoint ``SOLVE``, after its files are on disk); its id."""
+    sid = uuid.uuid4().hex
+    unit.save(SOLVE, {}, {"cfg": plain(s.cfg), "id": sid, "auto": list(s.auto), "keeps": [sorted(k) for k in s.keeps],
+                          "rec": s.rec, "seconds": hexf(s.seconds), "sizes": list(sizes.items()),
+                          "train": [[i, sl, t, hexf(a), hexf(b)] for (i, sl, t), (a, b) in s.train.items()]})
+    return sid
+
+
+def _restore_solve(cfg: ReldepthRidgeConfig, unit: Checkpoint) -> tuple[Solved, dict[str, int], str] | None:
+    """The solve of ``cfg`` parked in ``unit`` (:func:`_keep_solve`), its candidates' sizes and its id, or None."""
+    got = unit.load(SOLVE)
+    root = Path(unit.root) / PARK_DIR
+    if got is None or got[1].get("cfg") != _norm(cfg):
+        return None
+    st = got[1]
+    if not all((root / f).is_file() for f in (PARK_BASE, *([PARK_ICPT] if st["auto"] else []))):
+        return None
+    s = Solved(cfg=cfg, auto=tuple(st["auto"]), base=[], with_icpt=[],  # type: ignore[arg-type]
+               keeps=tuple(frozenset(k) for k in st["keeps"]), rec=st["rec"],  # type: ignore[union-attr, arg-type]
+               seconds=unhexf(st["seconds"]),  # type: ignore[arg-type]
+               train={(bool(i), sl, int(t)): (unhexf(a), unhexf(b))
+                      for i, sl, t, a, b in st["train"]},  # type: ignore[union-attr]
+               parked=root)
+    return s, dict(st["sizes"]), str(st["id"])  # type: ignore[call-overload]
+
+
+def _keep_scores(unit: Checkpoint, sid: str, got: dict[str, Heldout]) -> None:
+    """Keep the held-out results of the candidates of solve ``sid`` in ``unit`` (checkpoint ``SCORES``)."""
+    unit.save(SCORES, {}, {"solve": sid, "maps": [
+        [k, [[s, hexf(a), hexf(b)] for s, (a, b) in h.sums.items()], [hexf(x) for x in h.nlls], h.invalid, h.digest]
+        for k, h in got.items()]})
+
+
+def _restore_scores(unit: Checkpoint, sid: str) -> dict[str, Heldout]:
+    got = unit.load(SCORES)
+    if got is None or got[1].get("solve") != sid:
+        return {}
+    return {k: Heldout({s: [unhexf(a), unhexf(b)] for s, a, b in sums}, [unhexf(x) for x in nlls], invalid, digest)
+            for k, sums, nlls, invalid, digest in got[1]["maps"]}  # type: ignore[union-attr]
 
 
 def _park(s: Solved, ctx: Stage1Context, root: Path) -> Solved:
@@ -402,7 +472,12 @@ class ReldepthRidge:
     target_cov: ClassVar[bool] = False
 
     def fit(self, cfg: ReldepthRidgeConfig, ctx: Stage1Context) -> tuple[SlotMap, Record]:
-        s = _solve(cfg, ctx, every_choice=False)
+        got = _restore_solve(cfg, ctx.ckpt)     # a sweep's solve of this recipe in this unit (module doc)
+        if got is None:
+            s = _solve(cfg, ctx, every_choice=False)
+        else:
+            s = replace(got[0], keeps=tuple(dict.fromkeys([frozenset(), frozenset(got[0].auto)])))
+            ctx.log(f"reldepth_ridge nu={cfg.nu}: solve restored from {s.parked}")
         got = heldout_pass(s.maps(ctx), ctx, tag="base", nll=False) if ctx.docs().select else {}
         keep, rec, _ = _choose(s, got, ctx)
         return s.map(ctx, keep), rec
@@ -426,37 +501,55 @@ class NuResult:
 
 
 def sweep(cfg: ReldepthRidgeConfig, nus: tuple[int, ...], ctx: Stage1Context,
-          release: Callable[[], None] = lambda: None) -> list[NuResult]:
+          release: Callable[[], None] = lambda: None,
+          units: Callable[[int], Checkpoint] | None = None) -> list[NuResult]:
     """Fit ``cfg`` at every ``nu`` of ``nus`` (each field of ``cfg`` but ``nu`` as given) from one set of moments, each
-    nu's maps parked on disk as solved (:func:`_park`, under ``ctx.ckpt.root / PARK_DIR``; the caller removes them),
-    call ``release()`` after the last solve (the caller drops the moments), then score every candidate map with the
-    boundary NLL in held-out passes over groups of maps that fit :func:`_map_room` (module doc), each group read back
-    for its pass only."""
+    nu's maps parked in its unit as solved (:func:`_park`; ``units(nu)``, default :func:`nu_unit`), call ``release()``
+    after the last solve (the caller drops the moments), then score every candidate map with the boundary NLL in
+    held-out passes over groups of maps that fit :func:`_map_room` (module doc), each group read back for its pass
+    only. A nu whose unit holds its solve (and scores) restores them instead (module doc)."""
     if not ctx.docs().select:
         raise ValueError("a nu sweep scores held-out select docs (n_select >= 1)")
     if len(set(nus)) != len(nus) or not nus:
         raise ValueError(f"nu list must be non-empty and without repeats, got {nus}")
-    solved: list[Solved] = []
+    unit_of = units or (lambda nu: nu_unit(ctx, replace(cfg, nu=nu)))
+    solved: list[tuple[Solved, Checkpoint, str]] = []
     sizes: dict[str, int] = {}
+    got: dict[str, Heldout] = {}
     for nu in nus:
-        s = _solve(replace(cfg, nu=nu), ctx, every_choice=True)
-        sizes.update({k: _nbytes(m) for k, m in s.maps(ctx).items()})
-        solved.append(_park(s, ctx, Path(ctx.ckpt.root) / PARK_DIR / f"nu{nu}"))
-        del s                 # this nu's maps are on disk only
+        unit, one = unit_of(nu), replace(cfg, nu=nu)
+        kept = _restore_solve(one, unit)
+        if kept is None:
+            s = _solve(one, ctx, every_choice=True)
+            sz = {k: _nbytes(m) for k, m in s.maps(ctx).items()}
+            s = _park(s, ctx, Path(unit.root) / PARK_DIR)    # this nu's maps are on disk only
+            sid = _keep_solve(s, unit, sz)
+        else:
+            s, sz, sid = kept
+            scores = _restore_scores(unit, sid)
+            got.update(scores)
+            ctx.log(f"nu sweep: nu {nu} solve{' and scores' if scores else ''} restored from {unit.root}")
+        sizes.update(sz)
+        solved.append((s, unit, sid))
+        del s
     release()
-    groups = _groups(sizes, _map_room(ctx))
+    todo = {k: b for k, b in sizes.items() if k not in got}
+    groups = _groups(todo, _map_room(ctx)) if todo else []
     if len(groups) > 1:
         ctx.log(f"nu sweep: {sum(map(len, groups))} candidate maps in {len(groups)} held-out passes (device room)")
-    got: dict[str, Heldout] = {}
-    for i, names in enumerate(groups):
+    for names in groups:
         maps: dict[str, SlotMap] = {}
-        for s in solved:
+        for s, _, _ in solved:
             if any(_name(s, k) in names for k in s.keeps):
                 maps.update({k: m for k, m in s.maps(ctx).items() if k in names})
-        got.update(heldout_pass(maps, ctx, tag=f"nu-sweep-{i}", nll=True))
+        got.update(heldout_pass(maps, ctx, tag=f"nu-sweep-{h16(names)}", nll=True))
         del maps
+        for s, unit, sid in solved:      # each nu whose candidates are all scored now: its scores kept in its unit
+            mine = [_name(s, k) for k in s.keeps]
+            if any(k in names for k in mine) and all(k in got for k in mine):
+                _keep_scores(unit, sid, {k: got[k] for k in mine})
     out = []
-    for s in solved:
+    for s, _, _ in solved:
         keep, rec, final = _choose(s, got, ctx)
         assert final is not None
         out.append(NuResult(nu=s.cfg.nu, rec=rec, solve_s=s.seconds, heldout=final,

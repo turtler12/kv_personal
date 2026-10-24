@@ -83,7 +83,7 @@ def test_groups_keep_order_and_room() -> None:
         lm = type("L", (), {"tensors": lambda self: {"W": torch.empty(nbytes // 4)}})()
         return type("M", (), {"layers": (lm,)})()
 
-    maps = {k: fake(b) for k, b in zip("abcde", (40, 40, 100, 8, 8), strict=True)}
+    maps = {k: rr._nbytes(fake(b)) for k, b in zip("abcde", (40, 40, 100, 8, 8), strict=True)}   # name -> bytes
     got = rr._groups(maps, 90)                                      # type: ignore[arg-type]
     assert [list(g) for g in got] == [["a", "b"], ["c"], ["d", "e"]]
     assert [list(g) for g in rr._groups(maps, 10**9)] == [list("abcde")]     # type: ignore[arg-type]

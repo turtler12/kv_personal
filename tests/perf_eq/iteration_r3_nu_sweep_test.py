@@ -7,7 +7,8 @@ stage-1 fits.
   ``auto`` slot (MLA index) and two ``auto`` slots (every mixed choice scored);
 * pipeline level (:func:`kvt.fit.nu_sweep` on the tiny e2e Qwen3 and GLM pairs): the table, markdown and knee plot
   are written, each row equals a from-scratch stage-1 fit of that nu's recipe (map, NRMSE, NLL), and the stage-1
-  resume unit of that recipe is written so its fit restores it; a nu outside the source's layers is refused.
+  resume unit of that recipe is written so its fit restores it; it also keeps the nu's solve and scores, so a later
+  sweep of a subset of the nus solves nothing and gives the same rows; a nu outside the source's layers is refused.
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ import torch
 
 from kvt.config.schema import DocSetConfig, ReldepthRidgeConfig
 from kvt.evals import benches
+from kvt.methods import reldepth_ridge as rr
 from kvt.methods.nrmse import heldout_pass
 from kvt.methods.reldepth_ridge import ReldepthRidge, sweep
 from tests.e2e import e2e_util as E
@@ -134,7 +136,6 @@ def test_nu_sweep_command_equals_single_fits(tmp_path: Path, tiny: Path, monkeyp
     assert [r["nu"] for r in table["rows"]] == [2, 1] and (out / "knee.png").stat().st_size > 0
     assert "| nu | held-out NLL | NRMSE | solve s |" in (out / "table.md").read_text()
     assert any("fixed" in s and '"lam": 0.01' in s for s in logs)               # every fixed field printed
-    assert not list((tmp_path / "a").rglob("candidates"))                       # the parked candidate maps removed
     with pytest.raises(ValueError, match="each in"):
         nu_sweep(fit_inputs(ctx_a, pair, "kvl"), (1, 99), speed=E.SPEED, log=logs.append, devices=("cpu",))
 
@@ -146,7 +147,15 @@ def test_nu_sweep_command_equals_single_fits(tmp_path: Path, tiny: Path, monkeyp
         root = Checkpoint(job_key("stage1", fi.stage1_key, {}), {}, owner=fi.stage1_key).root
         base = SlotMap.load(root / BASE_MAP)
         assert json.loads((root / BASE_RECORD).read_text())["digest"] == base.digest() == row["digest"]  # restorable
+        assert (root / rr.PARK_DIR / rr.PARK_BASE).is_file()                    # the solve kept for later runs
         saved[name] = (row, base)
+
+    solves: list[int] = []                    # a later sweep of a subset (the user's cut list): nothing solved again
+    real = rr._solve
+    monkeypatch.setattr(rr, "_solve", lambda cfg, *a, **k: (solves.append(cfg.nu), real(cfg, *a, **k))[1])
+    again = nu_sweep(fit_inputs(ctx_a, pair, "kvl"), (1,), speed=E.SPEED, log=logs.append, devices=("cpu",))
+    assert solves == [] and json.loads((again / "table.json").read_text())["rows"] == table["rows"][1:]
+    monkeypatch.setattr(rr, "_solve", real)
 
     ctx_b = _tree(tmp_path / "b", tiny, monkeypatch)
     for name, (row, base) in saved.items():

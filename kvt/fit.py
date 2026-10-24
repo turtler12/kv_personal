@@ -707,13 +707,14 @@ def nu_sweep(fi: FitInputs, nus: tuple[int, ...], *, speed: SpeedConfig, log: Ca
     pass over the select docs for every band (:func:`kvt.methods.reldepth_ridge.sweep`: canonical boundary NLL + NRMSE),
     then ``table.json`` / ``table.md`` / ``knee.png`` in ``stats/<pair>/<stats_key>/nu-sweep-<key>/`` (returned). Each
     nu's base map is also written as the stage-1 resume unit of that nu's recipe, so a fit with the chosen nu restores
-    its stage 1. Resumable per select doc."""
-    import shutil
+    its stage 1. Reusable per nu: each nu's solve (as soon as solved) and held-out scores are kept in that same unit
+    (owner :func:`stage1_key` = stats key + recipe with that nu), so a later sweep with any nu list, or a fit of one
+    nu, restores them (``kvt.methods.reldepth_ridge`` module doc). Resumable per select doc."""
     from dataclasses import replace
 
     from kvt.analysis.plot import render_nu_sweep
     from kvt.dist import tp
-    from kvt.methods.reldepth_ridge import PARK_DIR, sweep
+    from kvt.methods.reldepth_ridge import sweep
     from kvt.stats.capture import join_writes
     from kvt.store.checkpoint import Checkpoint
     from kvt.train.parallel import for_rank
@@ -735,8 +736,10 @@ def nu_sweep(fi: FitInputs, nus: tuple[int, ...], *, speed: SpeedConfig, log: Ca
     tp.agree_min(0)
     models = Models(fi, speed, train=False, devices=devices)
     ckpt = for_rank(Checkpoint(job_key("stage1", owner, {}), {"docs": fi.docs.sha}, owner=owner))  # its held-out pass
+    units = {nu: for_rank(Checkpoint(job_key("stage1", keys[nu], {}), {"docs": fi.docs.sha}, owner=keys[nu]))
+             for nu in nus}   # each nu's stage-1 resume unit: its solve and scores live there (reused by later runs)
     ctx, release = _stage1_context(fi, models, ckpt, speed=speed, log=log)
-    got = sweep(s1, nus, ctx, release=release)       # type: ignore[arg-type]
+    got = sweep(s1, nus, ctx, release=release, units=units.__getitem__)       # type: ignore[arg-type]
     rows = []
     for r in got:
         h = r.heldout
@@ -764,10 +767,12 @@ def nu_sweep(fi: FitInputs, nus: tuple[int, ...], *, speed: SpeedConfig, log: Ca
                     footer=f"fixed {json.dumps(fields, sort_keys=True)}; {s1.docs.spec_str()}; "
                            f"{len(fi.docs.select)} select docs at stride {fi.ctx.rules.docs.select_stride}; "
                            f"stats {fi.stats_key}")
-    for r in got:     # each nu's base (read back from the sweep's parked candidates): the unit its recipe restores
-        c = Checkpoint(job_key("stage1", keys[r.nu], {}), {"docs": fi.docs.sha}, owner=keys[r.nu])
-        _save_base(c, r.map, r.rec, seconds=r.solve_s, digest=r.heldout.digest)
-    shutil.rmtree(ckpt.root / PARK_DIR, ignore_errors=True)   # the candidate maps (the other ranks are done with them)
+    for r in got:     # each nu's base (read back from its parked candidates): the unit its recipe restores
+        rec_path = units[r.nu].root / BASE_RECORD
+        if (rec_path.is_file() and (units[r.nu].root / BASE_MAP).is_file()
+                and json.loads(rec_path.read_text()).get("digest") == r.heldout.digest):
+            continue      # written by an earlier sweep (or the fit) of this recipe
+        _save_base(units[r.nu], r.map, r.rec, seconds=r.solve_s, digest=r.heldout.digest)
     join_writes(slots=False)     # the stats file, when this sweep captured the moments
     log(f"nu sweep written to {out}")
     return out
