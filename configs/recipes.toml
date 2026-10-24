@@ -479,3 +479,16 @@ evals = "own_task"
 preset = "kvlingo"
 evals = "selection"
 override = { "stage2.data.prompts" = "task-mrcr-v2-qwen3", "stage2.data.n_train" = 240, "stage2.data.n_heldout" = 25, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.token_features" = "embed_t_tm1" }
+
+# Round 2 of the MRCR ceiling (branch mrcr-investigate): one knob each vs task_mrcr_tok.
+# c64: stage2.cont.length 1024 -> 64 (KL on the first 64 answer tokens only: the tokens that decide WHICH reply is
+# reproduced and copy-vs-compose, instead of a mean over ~500 easy copy tokens); prompt_cap unchanged (31744 fits).
+[maps.task_mrcr_tok_c64]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage2.data.prompts" = "task-mrcr-v2-qwen3", "stage2.data.n_train" = 240, "stage2.data.n_heldout" = 25, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.token_features" = "embed_t_tm1", "stage2.cont.length" = 64 }
+# r64: stage2.adapter.rank 16 -> 64 (capacity of the correction on MRCR-matched data).
+[maps.task_mrcr_tok_r64]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage2.data.prompts" = "task-mrcr-v2-qwen3", "stage2.data.n_train" = 240, "stage2.data.n_heldout" = 25, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.token_features" = "embed_t_tm1", "stage2.adapter.rank" = 64 }
