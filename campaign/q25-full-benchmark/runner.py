@@ -69,11 +69,11 @@ def stable_sha256(value: Any) -> str:
 
 def canonical_case(row: Mapping[str, Any], index: int) -> dict[str, Any]:
     """Normalize generic or imported-RULER input without consulting labels."""
-    case_id = row.get("id") or row.get("exact_id")
+    case_id = row.get("id") or row.get("exact_id") or row.get("case_id")
     if not isinstance(case_id, str) or not case_id:
         raise ValueError(f"case {index}: non-empty id or exact_id required")
     prefix = row.get("prefix", row.get("context", ""))
-    probe = row.get("probe", row.get("tail", row.get("prompt", "")))
+    probe = row.get("probe", row.get("tail", row.get("query", row.get("prompt", ""))))
     if not isinstance(prefix, str) or not isinstance(probe, str):
         raise ValueError(f"{case_id}: prefix/context and probe/tail/prompt must be strings")
     task = row.get("task", row.get("benchmark", "generic"))
@@ -85,7 +85,10 @@ def canonical_case(row: Mapping[str, Any], index: int) -> dict[str, Any]:
         "task": task,
         "prefix": prefix,
         "probe": probe,
-        "expected": row.get("expected", row.get("expected_answer_atoms")),
+        "expected": row.get(
+            "expected",
+            row.get("expected_answer", row.get("answers", row.get("expected_answer_atoms"))),
+        ),
         "source": dict(row),
     }
     payload["case_sha256"] = stable_sha256({k: payload[k] for k in ("id", "task", "prefix", "probe", "expected")})

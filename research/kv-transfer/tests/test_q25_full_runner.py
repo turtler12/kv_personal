@@ -45,6 +45,15 @@ def test_canonical_cases_smoke_and_duplicate_rejection(tmp_path):
         runner.load_cases(path)
 
 
+def test_canonical_case_accepts_dataset_adapter_shape():
+    case = runner.canonical_case({
+        "case_id": "locomo:1", "dataset": "locomo", "context": "conversation",
+        "query": "Who?", "expected_answer": "Alice", "answers": ["Alice"],
+    }, 1)
+    assert case["id"] == "locomo:1"
+    assert case["expected"] == "Alice"
+
+
 def test_atomic_resume_exact_pairing_and_no_reexecution(tmp_path):
     cases_path = tmp_path / "cases.jsonl"
     write_jsonl(cases_path, [{"id": "a", "prompt": "A"}, {"id": "b", "prompt": "B"}])
