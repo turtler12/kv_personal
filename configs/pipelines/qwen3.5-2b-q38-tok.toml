@@ -1,3 +1,5 @@
+# 2026-10-24 (user): token features ONLY (sup1k_s2_tok) on the multichat generic mix; plain sup1k_s2 dropped. qonly:receiver = the
+# receiver with no context (MRCR prefix-only early-stop comparison, Evals note #9).
 # Qwen3.5-2B -> Qwen3.8-27B, recipe contrast (one knob): sup1k_s2 (the explicit non-token qwen3_5 recipe: reldepth
 # ridge at nu = 2 BLOCKS of (L, L, L, F), DeltaNet features = the source's normalized layer input h, kvlingo rank-16
 # KL adapter, early stop) vs sup1k_s2_tok (the same + token features embed_t_tm1; configs/recipes.toml). Held fixed:
@@ -16,11 +18,11 @@ pass = "screen"
 
 [[jobs]]
 pair = "qwen3.5-2b__qwen3.8-27b"
-maps = ["sup1k_s2", "sup1k_s2_tok"]
+maps = ["sup1k_s2_tok"]
 controls = []
-arms = ["native:source", "map:*", "native:receiver"]
+arms = ["native:source", "map:*", "native:receiver", "qonly:receiver"]
 
 [[plots]]
 name = "qwen3.5-2b_qwen3.8-27b"
 pairs = ["qwen3.5-2b__qwen3.8-27b"]
-arms = ["natives", "generic"]
+arms = ["natives", "generic", "qonly"]
