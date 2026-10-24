@@ -12,6 +12,7 @@ import argparse
 import hashlib
 import importlib
 import json
+import os
 import subprocess
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -119,16 +120,20 @@ def select_arms(names: Sequence[str]) -> list[Arm]:
 
 
 def provenance(repo: Path, cases_path: Path, sweep_path: Path) -> dict[str, Any]:
-    commit = subprocess.run(
+    repository_commit = subprocess.run(
         ["git", "rev-parse", "HEAD"], cwd=repo, check=True, text=True,
         stdout=subprocess.PIPE, stderr=subprocess.PIPE,
     ).stdout.strip()
+    commit = os.environ.get("Q25_FULL_CODE_REVISION", repository_commit)
+    if len(commit) != 40:
+        raise ValueError("Q25_FULL_CODE_REVISION must be a full 40-character git commit")
     models = {}
     for name in ("q25-3B", "q25-7B", "q25-72B"):
         pin = resolve(name)
         models[name] = {"model_id": pin.model_id, "revision": pin.revision}
     return {
         "git_commit": commit,
+        "repository_commit": repository_commit,
         "cases_path": str(cases_path),
         "cases_sha256": sha256_file(cases_path),
         "sweep_path": str(sweep_path),

@@ -102,3 +102,15 @@ def test_provenance_contains_immutable_model_and_artifact_pins(tmp_path):
     assert prov["sweep_sha256"] == runner.sha256_file(sweep)
     assert prov["no_test_label_tuning"] is True
     assert all(len(pin["revision"]) == 40 for pin in prov["models"].values())
+
+
+def test_provenance_accepts_deployed_code_revision(tmp_path, monkeypatch):
+    cases = tmp_path / "cases.jsonl"
+    sweep = tmp_path / "sweep.json"
+    cases.write_text('{}\n', encoding="utf-8")
+    sweep.write_text('{"frozen":true}\n', encoding="utf-8")
+    deployed = "a" * 40
+    monkeypatch.setenv("Q25_FULL_CODE_REVISION", deployed)
+    prov = runner.provenance(Path(__file__).parents[3], cases, sweep)
+    assert prov["git_commit"] == deployed
+    assert len(prov["repository_commit"]) == 40
