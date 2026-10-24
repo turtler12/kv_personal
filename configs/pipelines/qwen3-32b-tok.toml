@@ -16,7 +16,7 @@ retries = 3
 retry_backoff_s = [60, 300, 900]
 allow_paid = false
 screen_n = 100
-evals = ["screen8"]                  # ARC, QuALITY, LongBench v2, DevEval, MATH-500, ZebraLogic@on, RULER, MRCR
+evals = ["screen9"]                  # ARC, QuALITY, LongBench v2, DevEval, MATH-500, ZebraLogic@on, RULER, MRCR
 think = ["off"]
 pass = "screen"                      # screen first; "full" (500 answered) after the screen is read
 

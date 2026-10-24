@@ -106,7 +106,7 @@ def test_endpoints() -> None:
 def test_eval_registry() -> None:
     reg = load_evals()
     assert {k: len(v) for k, v in reg.suites.items()} == {"full18": 18, "ladder": 20, "core13": 13, "screen6": 6,
-                                                           "screen8": 8, "think_only": 10, "mistral13": 13, "off12": 12,
+                                                           "screen8": 8, "screen9": 9, "think_only": 10, "mistral13": 13, "off12": 12,
                                                            "longchat": 2}
     assert set(reg.suites["screen8"]) == {*reg.suites["screen6"], "ruler", "mrcr"}        # run order: test_eval_order
     assert set(reg.suites["ladder"]) == set(reg.suites["full18"]) | {"deveval@on", "bcb@on"}
@@ -196,7 +196,7 @@ def test_gemma4_job_is_canonical() -> None:
     pipe = _pipeline("gemma4")
     (job,) = pipe.jobs
     assert job.pair == "gemma-4-e2b__gemma-4-31b" and job.think == ("off",)
-    assert list(job.eval_ids(reg)) == list(reg.select(("screen8",), ("off",)))
+    assert list(job.eval_ids(reg)) == list(reg.select(("screen9",), ("off",)))
     assert (pipe.pass_, pipe.screen_n) == ("screen", 100)
     assert job.arms == ("native:source", "map:sup1k_nu15_p128_tok", "native:receiver", "qonly:receiver")   # D42
     assert [p.name for p in pipe.plots] == ["gemma-4-e2b_gemma-4-31b"]

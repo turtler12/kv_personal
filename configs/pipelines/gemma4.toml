@@ -14,7 +14,7 @@ retries = 3
 retry_backoff_s = [60, 300, 900]     # 3 retries, backoff 1, 5, 15 min
 allow_paid = true                    # the OpenRouter answer set (see above) + the 31B's generate-eval natives (Crusoe bf16, D40)
 screen_n = 100
-evals = ["screen8"]                  # screen6 (arc, quality, longbench2, deveval, math500 off; zebralogic on) + ruler, mrcr
+evals = ["screen9"]                  # screen6 (arc, quality, longbench2, deveval, math500 off; zebralogic on) + ruler, mrcr
 think = ["off"]                      # thinking mode of every unpinned dataset (screen8 pins zebralogic@on)
 pass = "screen"                      # first screen_n items only
 

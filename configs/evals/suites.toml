@@ -27,6 +27,9 @@ screen6 = ["arc", "quality", "longbench2", "deveval", "math500", "zebralogic@on"
 # list order is the canonical run order (user 2026-10-24; kvt.pipeline.dag.Dag.order): DevEval first, then RULER and
 # MRCR, the short / long QA, MATH-500, ZebraLogic (thinking on, the longest decode) last.
 screen8 = ["deveval", "ruler", "mrcr", "arc", "quality", "longbench2", "math500", "zebralogic@on"]
+# screen8 + LoCoMo (user 2026-10-24: "screen9 include locomo"): the canonical suite from now on; LoCoMo sits next to
+# MRCR (the two long multi-turn chat evals), ZebraLogic stays last.
+screen9 = ["deveval", "ruler", "mrcr", "locomo", "arc", "quality", "longbench2", "math500", "zebralogic@on"]
 # The long-conversation evals (user 2026-10-24): OpenAI MRCR + LoCoMo, both real multi-turn chats, thinking off.
 # Whether LoCoMo joins screen8 is open (user).
 longchat = ["mrcr", "locomo"]

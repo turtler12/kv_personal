@@ -12,7 +12,7 @@ retries = 3
 retry_backoff_s = [60, 300, 900]
 allow_paid = true     # the 27B's generate-eval natives on OpenRouter (DeepInfra bf16; user 2026-10-24: paid OK)
 screen_n = 100
-evals = ["screen8"]
+evals = ["screen9"]
 think = ["off"]
 pass = "screen"
 

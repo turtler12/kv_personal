@@ -6,7 +6,7 @@ retries = 3
 retry_backoff_s = [60, 300, 900]
 allow_paid = true
 screen_n = 100
-evals = ["screen8"]
+evals = ["screen9"]
 think = ["off"]
 pass = "screen"                      # n = 100 only (user 2026-10-24: full n = 500 only when asked)
 

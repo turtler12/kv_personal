@@ -9,7 +9,7 @@ retries = 3
 retry_backoff_s = [60, 300, 900]
 allow_paid = false
 screen_n = 100
-evals = ["screen8", "locomo"]   # the main plot (user 2026-10-24): screen8 + LoCoMo, canonical order
+evals = ["screen9"]   # the main plot (user 2026-10-24): screen9 = screen8 + LoCoMo, canonical order
 think = ["off"]
 pass = "screen"
 
