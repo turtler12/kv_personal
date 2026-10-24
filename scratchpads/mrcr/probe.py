@@ -13,6 +13,7 @@ Modes (``--mode``, ``;``-separated ``key=value``):
                    assistant turns (from <|im_start|> to <|im_end|> inclusive, by role), MRCR oracles: only the gold
                    reply's turn / every reply to the same request (native rows computed in the full context), default all
   heads=a-b        KV heads to splice (column blocks of head_dim), default all
+  alpha=f          spliced value = native + f * (mapped - native) (fidelity dose-response; default 0 = native)
 
   python scratchpads/mrcr/probe.py --pipeline configs/pipelines/mrcr-night.toml --eval mrcr@off --mode "slots=k"
 """
@@ -31,7 +32,7 @@ ROOT = Path("/root/kvt/probe")
 
 
 def parse_mode(text: str) -> dict:
-    out = {"slots": (), "layers": None, "rows": "all", "heads": None}
+    out = {"slots": (), "layers": None, "rows": "all", "heads": None, "alpha": 0.0}
     for part in filter(None, (p.strip() for p in text.split(";"))):
         k, v = part.split("=")
         if k == "slots":
@@ -41,6 +42,8 @@ def parse_mode(text: str) -> dict:
             out[k] = (int(a), int(b))
         elif k == "rows":
             out["rows"] = v
+        elif k == "alpha":
+            out["alpha"] = float(v)
         else:
             raise ValueError(f"unknown mode key {k!r}")
     return out
@@ -124,7 +127,8 @@ def install(mode: dict, tok) -> None:
                             hd = x.shape[-1] // receiver_kv_heads(receiver)
                             cols = slice(mode["heads"][0] * hd, (mode["heads"][1] + 1) * hd)
                         z = x.clone()
-                        z[0, r, cols] = y[0, r, cols]
+                        al = mode["alpha"]      # 0 = native rows; alpha = native + alpha * (mapped - native)
+                        z[0, r, cols] = y[0, r, cols] if al == 0 else y[0, r, cols] + al * (x[0, r, cols] - y[0, r, cols])
                         per[i] = z
                 del nat
             cache = receiver.from_slots(mapped, positions=positions.to(receiver.input_device), dtype=receiver.dtype,
