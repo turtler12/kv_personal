@@ -1,124 +1,129 @@
 # Can the map do multi-turn? MRCR night, Qwen3-1.7B -> Qwen3-8B
 
-2026-10-24 night, branch `mrcr-investigate` (pipeline `configs/pipelines/mrcr-night.toml`, tools and running notes in
-`scratchpads/mrcr/`, numbers re-checkable from `/root/kvt/logs/mrcr/*.json` and `/root/kvt/probe/`). Screen n = 100,
+2026-10-24 night, branch `mrcr-investigate` (pipeline `configs/pipelines/mrcr-night.toml`; tools and running notes in
+`scratchpads/mrcr/`; numbers re-checkable from `/root/kvt/logs/mrcr/*.json`, `/root/kvt/probe/*/`). Screen n = 100,
 D29 items, the same items for every arm of an eval; `*` = paired 95% doc-clustered bootstrap CI excludes 0. Bar (the
-user's): above the 1.7B SOURCE native on MRCR without degrading DevEval / ZebraLogic / RULER much.
+user's): above the 1.7B SOURCE native on MRCR without degrading DevEval / ZebraLogic / RULER much. Reviewed by an
+adversarial critic against the result files (its corrections are applied below).
 
 ## Answer
 
-**Partly.** The map does multi-turn GIST: across ten LoCoMo conversations it is at or above its source (.292 vs .242,
-n.s.), carried by multi-hop questions, and a multi-hop chain it misses directly it follows with reasoning on (RULER vt
-.20 -> .71). It does NOT do multi-turn VERBATIM RECALL: on MRCR the canonical map is .244 vs the source's .290 (n.s.
-below) and the 8B's .408, and reasoning does not help (.240 with thinking on).
+**No arm clearly clears the bar tonight.** The canonical generic map ties its source on multi-turn GIST and is below it
+(n.s.) on multi-turn VERBATIM RECALL:
+* LoCoMo, 10 conversations x 10 QA (non-canonical slice): map .292 vs 1.7B .242 (+.050 [-.021,+.115], a tie; 8B .384).
+  On the canonical one-conversation screen (conv-26) the map is .294 vs .334.
+* MRCR: map .244 vs 1.7B .290 (-.046 n.s.), 8B .408. The best MRCR arm, an MRCR-matched task map (seed 1), is .354
+  (+.064 [-.006,+.135] vs the source, n.s. vs the 8B) but costs RULER -.081* and ZebraLogic -.22* (seed 0: .327,
+  ZebraLogic -.16*). The guard-safe version (generic + 48% MRCR rows) is .279 (a tie) with DevEval +.10* (one seed).
 
-**Why (measured, not assumed):** the information MRCR needs (the exact text of an earlier reply, and which of several
-look-alike replies is meant) is not in the mapped cache precisely enough. The map's K / V are uniformly ~.65 relative
-error (V cosine ~.75) in the middle / late layers; MRCR needs that error roughly HALVED (fidelity dose-response: half
-the map's error -> .392 ≈ the 8B). Every same-position feature we tried (the source's residual stream, the 8B's own
-embedding rows, an ordered window of earlier positions) and a nonlinear MLP on the stage-1 features lower that error by
-0-2%: the 1.7B's per-position state does not carry more of the 8B's mid / late K / V than ridge already reads.
-Data can move the stage-2 correction (an MRCR-matched task map reaches .327 / .354 over two seeds, the best at +.064
-[-.006,+.135] over the source) but it buys copy fidelity, not the missing information, and it costs ZebraLogic.
+**Where MRCR is lost (measured):**
+* Outcomes: picking the wrong instance of a repeated request is the RECEIVER's own habit (8B 60/100, map 47). The
+  map's own losses are verbatim copying (exact 3 vs the source's 14) and replies that match no history message (31 vs
+  17).
+* K / V splices: making only the history's ASSISTANT-REPLY rows receiver-native lifts the map to .358 (exact 26,
+  invented 5: 62% of the map-to-native gap); user-request rows .274; the middle third of the layers .335. Teacher-forced
+  copy of the gold reply: per-token top-1 .951 (map) / .980 (task map) / .991 (native reply rows) / .991 (native).
+* Precision: mapped V is ~.65 relative error (cos ~.75) in the middle / late layers, K ~.32-.38 (cos .92-.94), the
+  same for user and assistant rows. Moving every K / V row toward native (alpha x the map's error) gives .38-.43 for
+  alpha <= .5, .300 at .75, .244 at 1: MRCR is very sensitive to the map's precision.
 
-**What would fundamentally help** (ranked; the first two change what the user's claim means and are the user's call):
-1. Receiver-side compute on the content that must be recalled: natively recomputed assistant-reply rows restore native
-   MRCR (.358 with mapped everything else; copy fidelity = native). Cheaper partial forms (only the replies of the
-   asked request: .320) recover less. Breaks "no receiver pass over the context" for those rows.
-2. A cross-position (contextual) learned mapper — a small sequence model over the source states producing receiver
-   K / V — is the only path that keeps the pure "the map does it" claim; the per-position filters say the missing part
-   is contextual, not local. Untested, weeks of work; gate it on an offline held-out-error test against the
-   dose-response target (25% error cut ties the source, 50% reaches the 8B).
-3. MRCR-matched stage-2 data inside a generic mix (keeps the guards; DevEval even +.10*), with the MRCR share raised
-   (74% mix: see table) — a task map, not the generic recipe; at best a tie-to-slightly-above-source on MRCR.
-Not worth it (measured null tonight): KL on the first 64 answer tokens, adapter rank 64, source h features, receiver
-embedding features, ordered windows, nonlinear per-position MLP, copy-aware decoding on top of the map's selection
-(+.01-.03), generic "repeat your answer" rows built from WildChat (the 8B teacher itself copies only 17% of them).
+**What did not recover it:** thinking on (map .244 -> .240; but thinking barely helps the natives on MRCR either, so
+this does not separate "absent" from "reasoning does not help copying"); same-position feature changes in offline
+held-out fits (source residual stream, the 8B's own embedding rows, an ordered t-1 / t-2 window, a small residual MLP:
+0-2% lower V error at layers 18 / 30, 6% at layer 6 for h; possibly data-limited: 36 docs x 4k tokens); stage-2 knobs
+(KL on the first 64 answer tokens, rank 64); generic "repeat your answer" rows (the 8B teacher copies only 17% of
+them: not a copy test); copy-aware decoding on top of the map's own choice (oracle bound +.01-.03).
 
-## 1. Where MRCR fails: outcome breakdown (scratchpads/mrcr/breakdown.py)
+**What could help (the first two are the user's call):**
+1. Receiver-side compute on the replies: .358 is an UPPER bound (native rows from a full-context prefill) and the
+   replies are 73% of MRCR's context tokens (p50 79%), so this is close to a full receiver prefill.
+2. A cross-position (contextual) mapper: untested; the same-position filters did not find the missing precision, so
+   if it exists in the 1.7B's states it is not local — or it is computation the 1.7B never performs (then no mapper
+   over its states supplies it). Gate it on an offline held-out test first; note the alpha curve is not a general
+   target (it moves error only toward native).
+3. MRCR-matched stage-2 data (a task map): the only lever that moved MRCR tonight (+.08 / +.11* vs the canonical map),
+   with guard costs in the pure version; the 74% mix result is below.
 
-Every reply is classified by its best full-ratio match among the history's assistant replies (sibling replies to the
-same request are very unlike each other: gold vs nearest sibling ratio p50 .08, so classes are unambiguous).
+## 1. MRCR outcome breakdown (scratchpads/mrcr/breakdown.py)
 
-| arm | MRCR | exact | right message, not verbatim | wrong instance of the request | invented (matches nothing) |
-|---|---|---|---|---|---|
-| native 1.7B | .290 | 14 | 11 | 48 | 17 |
-| native 8B | .408 | 32 | 5 | 60 | 2 |
-| map sup1k_tok | .244 | 3 | 17 | 47 | 31 |
-| task map task_mrcr_tok | .327 | 11 | 18 | 59 | 7 |
+Each reply is classified by its best full-ratio match among the history's assistant replies (sibling replies to one
+request are very unlike each other: gold vs nearest sibling ratio p50 .08).
 
-Wrong instance is the receiver's own ordinal habit (the 8B: 60/100), not a map failure. The map's own losses are
-copying (exact 3 vs 14) and replies that match nothing (31 vs 17). By sub-task (1.7B / 8B / map): 2 needles .447 /
-.630 / .342, 4 needles .237 / .367 / .196, 8 needles .163 / .188 / .182; gold reply late .465 / .598 / .418, mid
-.170 / .332 / .176, early .185 / .250 / .099.
+| arm | MRCR | exact | right msg, not verbatim | wrong instance | other msg | invented |
+|---|---|---|---|---|---|---|
+| native 1.7B | .290 | 14 | 11 | 48 | 10 | 17 |
+| native 8B | .408 | 32 | 5 | 60 | 1 | 2 |
+| map sup1k_tok | .244 | 3 | 17 | 47 | 2 | 31 |
+| task map task_mrcr_tok | .327 | 11 | 18 | 59 | 5 | 7 |
 
-## 2. Where the information is lost: K / V splice probes (eval-only; scratchpads/mrcr/probe.py)
+By sub-task (1.7B / 8B / map): 2 needles .447 / .630 / .342, 4 needles .237 / .367 / .196, 8 needles .163 / .188 /
+.182; gold reply late .465 / .598 / .418, mid .170 / .332 / .176, early .185 / .250 / .099.
 
-Receiver-native K / V (from its own prefill of the same history) spliced into the mapped cache, MRCR n = 100:
+## 2. K / V splice probes (eval-only; scratchpads/mrcr/probe.py; single runs, re-run noise ~.02)
+
+Receiver-native K / V from its own full-context prefill, spliced into the mapped cache:
 
 | native on | MRCR | exact | invented | select (exact + right) |
 |---|---|---|---|---|
-| nothing (the map) | .244 | 3 | 31 | 20 |
-| everything (sanity; 8B native .408) | .427 | 33 | 2 | 39 |
-| assistant-reply rows only | .358 | 26 | 5 | 31 |
-| replies to the asked request only (no gold leak) | .320 | | | |
+| nothing (the map; re-run = canonical) | .244 | 3 | 31 | 20 |
+| everything (sanity; pipeline 8B .408) | .427 | 33 | 2 | 39 |
+| assistant-reply rows only (73% of tokens) | .358 | 26 | 5 | 31 |
+| replies to the asked request only (gold not singled out) | .320 | | | |
 | user-request rows only | .274 | 3 | 31 | 23 |
 | layers 12-23 / 24-35 / 0-11 | .335 / .294 / .242 | | | |
 | K only / V only | .304 / .208 | | | |
+| task map + assistant-reply rows | .383 (task map re-run .349) | | | |
 
-Fidelity dose-response (all rows, all layers, K / V = native + alpha x (mapped - native)): alpha .25 -> .383, .50 ->
-.392, .75 -> .300, 1 -> .244. Teacher-forced copy of the gold reply (scratchpads/mrcr/copytest.py): per-token top-1
-map .951 (1 reply of 100 flip-free after its first 16 tokens), task map .980 (13), native reply rows .991 (41), native
-.991 (43).
+Dose-response (all rows / layers, native + alpha x (mapped - native)): .25 -> .383, .50 -> .392, .75 -> .300, 1 ->
+.244 (flat ~.38-.43 for alpha <= .5, steep drop above). Copy test (copytest.py; gold reply teacher-forced after the
+native question): flip-free replies after the first 16 tokens: map 1, task map 13, native reply rows 41, native 43.
 
-Mapping error by row role (fidelity.py; ||mapped - native|| / ||native||): assistant rows are NOT mapped worse than
-user rows (V layers 12-23: .645 vs .667) — the map is uniformly imprecise and verbatim recall is the task that cannot
-tolerate it.
-
-## 3. Is the information there at all? Reasoning on, and feature filters
-
-Thinking on (mrcr@on / ruler@on, n = 100, items of the @on window, same for every arm):
+## 3. Reasoning on (mrcr@on / ruler@on)
 
 | | off: 1.7B / 8B / map | on: 1.7B / 8B / map |
 |---|---|---|
-| MRCR | .290 / .408 / .244 | .326 / .425 / .240 |
-| RULER multikey_3 (UUID key -> UUID value) | 1.00 / 1.00 / .00 | .50 / 1.00 / .00 |
-| RULER multikey_2 | 1.00 / 1.00 / .62 | .75 / 1.00 / .62 |
-| RULER vt (multi-hop chain) | .77 / .49 / .20 | .97 / 1.00 / .71 |
+| MRCR (off / on item sets differ; 90 shared: 1.7B .296->.315, 8B .395->.433, map .254->.232) | .290 / .408 / .244 | .326 / .425 / .240 (map -.086* vs 1.7B) |
+| RULER (same items) | .878 / .915 / .667 | .745 / .790 / .568 (map -.178*) |
+| RULER multikey_3 (n = 8) | 1.00 / 1.00 / .00 | .50 / 1.00 / .00 |
+| RULER vt (n = 7) | .77 / .49 / .20 | .97 / 1.00 / .71 |
 
-Offline held-out error of a stage-1-style map (ridge, nu 8 band, 36 pool docs x 4,096 tokens, 12 held out; L18 V /
-L30 V relative error): source K / V + source embeddings (today's design) .714 / .686; + source residual stream h
-.712 / .672; receiver embeddings instead .715 / .686; + ordered window t-1, t-2 .727 / .695; + residual MLP .714 / .672.
-Target from the dose-response: ~.36 / ~.34.
+multikey_3 = 0 is a property of sup1k_tok, not of the source: other 1.7B -> 8B maps on the pod (copy-data recipes)
+score 1-3 of 8 on the same items with thinking off. vt: every arm gains with thinking; the map stays below the source.
 
-## 4. Training-side candidates (one knob each; MRCR / guards)
+## 4. Offline feature filters (NOT results of record; scratchpads/mrcr/feas_*.py)
 
-| map (one knob) | MRCR (vs 1.7B) | RULER | DevEval | ZebraLogic | LoCoMo slice |
+Ridge as stage 1 (nu 8 band, lam .01), 36 pool docs x 4,096 tokens, 12 held out; held-out relative error L18 V / L30 V:
+band K / V + source embeddings (today's design) .714 / .686; band K / V + h (no token features) .712 / .672 (L6 V
+.498 -> .468); receiver embeddings instead .715 / .686; + ordered t-1, t-2 window .727 / .695 (overfits); + residual
+MLP .714 / .672. A 96-doc MLP re-run: see the end.
+
+## 5. Training-side candidates (one knob each)
+
+| map | MRCR (vs 1.7B) | RULER | DevEval | ZebraLogic | LoCoMo slice |
 |---|---|---|---|---|---|
 | native 1.7B / 8B | .290 / .408 | .878 / .915 | .280 / .400 | .430 / .480 | .242 / .384 |
-| sup1k_tok, canonical (seed 0 / seed 1) | .244 / .229 | .667 / .656 | .280 / .300 | .430 / .460 | .292 |
-| task_mrcr_tok (stage-2 prompts = 240 eval-disjoint MRCR conversations), seed 0 | .327 (+.036) | .662 | .310 | .270* | .186 |
+| sup1k_tok canonical, seed 0 / 1 | .244 / .229 | .667 / .656 | .280 / .300 | .430 / .460 | .292 |
+| task_mrcr_tok (240 eval-disjoint MRCR conversations), seed 0 | .327 (+.036) | .662 | .310 | .270* | .186 |
 | task_mrcr_tok, seed 1 | .354 (+.064 [-.006,+.135]) | .585* | .340 | .210* | |
 | + KL on the first 64 answer tokens only | .288 | | | | |
 | + adapter rank 64 | .259 | | | | |
 | mix_mrcr_tok (v4 + 48% MRCR rows) | .279 (-.012) | .680 | .380 (+.100*) | .440 | |
 | mix2_mrcr_tok (74% MRCR rows) | PENDING | | | | |
-| sup1k_tok_rc (v4 + 276 "repeat your answer" rows; teacher copies only 17%) | .249 | .675 | .310 | .440 | |
+| sup1k_tok_rc (v4 + 276 "repeat your answer" rows) | .249 | .675 | .310 | .440 | |
 
-(LoCoMo slice = 10 QA x 10 conversations, a NON-canonical diagnostic: the canonical LoCoMo screen is 100 QA of one
-conversation, one bootstrap cluster; whether the screen should span conversations is an open decision for the user.)
+The LoCoMo slice is a NON-canonical diagnostic (the canonical screen is one conversation, one bootstrap cluster).
 
-## 5. Open decisions for the user
+## 6. Open decisions for the user
 
-* Whether a partial receiver pass over recalled content (two-pass: mapped retrieval, native re-read of the selected
-  reply / replies) is acceptable — it is the only measured path to native-level MRCR tonight.
-* Whether to invest in a cross-position mapper (the only path that keeps the pure claim), gated on an offline test.
-* Whether MRCR-matched data may enter a shipped map (task map) given its ZebraLogic cost in the pure version.
-* The LoCoMo screen definition (one conversation today).
+* Whether a receiver pass over recalled content is acceptable (the measured path toward native MRCR; ~73% of the
+  context in MRCR).
+* Whether to invest in a cross-position mapper (keeps the pure claim; gate on an offline test first).
+* Whether MRCR-matched data may enter a shipped map (task map), given its RULER / ZebraLogic cost in the pure version.
+* The LoCoMo screen definition (one conversation today; a multi-conversation screen would give CIs).
 
 ## Caveats
 
-n = 100 per eval; most splice / oracle arms are single runs (decode nondeterminism ~.02; canonical seed spread .015,
-task-map seed spread .027). The gold-only oracle (.482) is leaky and not used for conclusions. The feature filters are
-offline held-out regressions on 48 pool documents, not end-to-end maps. `cont.source = "student"` (on-policy) exists in
-the schema but is not wired in `kvt/fit.py`: not run.
+n = 100; splice / alpha / slice / copytest arms are single runs without paired CIs (re-run noise ~.02); splices use
+native rows from a full-context prefill (optimistic for any real re-read); offline filters are 2-3 target layers on
+4k-token pool docs; `cont.source = "student"` (on-policy) exists in the schema but is not wired in `kvt/fit.py` (not
+run); MRCR@on / @off item sets differ (90 shared).
