@@ -27,3 +27,16 @@ arms = ["native:source", "map:*", "native:receiver", "qonly:receiver"]
 name = "mc-loop-8b"
 pairs = ["qwen3-1.7b__qwen3-8b"]
 arms = ["natives", "generic"]
+
+# 4B -> 32B confirmation on the same v4 mix (user 2026-10-24: use the idle GPUs; same recipe sup1k_tok, same evals,
+# screen n = 100). Planner "auto" placement (the 32B fits one H200); natives are the screen8 ones (cache hits).
+[[jobs]]
+pair = "qwen3-4b__qwen3-32b"
+maps = ["sup1k_tok"]
+controls = []
+arms = ["native:source", "map:*", "native:receiver", "qonly:receiver"]
+
+[[plots]]
+name = "mc-loop-32b"
+pairs = ["qwen3-4b__qwen3-32b"]
+arms = ["natives", "generic"]
