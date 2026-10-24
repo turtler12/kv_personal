@@ -96,6 +96,12 @@ def test_locomo_normalized_generative_scoring_uses_best_reference():
     assert partial["exact_match"] == 0
 
 
+def test_locomo_adversarial_questions_require_abstention():
+    case = {"dataset": "locomo", "answers": ["No information available"], "metadata": {"category": 5}}
+    assert adapters.score_locomo("That is not mentioned in the conversation.", case)["score"] == 1.0
+    assert adapters.score_locomo("The answer is Tuesday.", case)["score"] == 0.0
+
+
 def test_selection_is_deterministic_and_outcome_blind():
     cases = [{"case_id": f"id-{index}", "expected_answer": f"answer-{index}", "model_score": index} for index in range(12)]
     selected = adapters.select_cases(cases, limit=5, seed="fixed")

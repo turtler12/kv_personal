@@ -64,6 +64,15 @@ def _references(case: Mapping[str, Any]) -> list[str]:
 
 def score_locomo(prediction: str, case: Mapping[str, Any]) -> dict[str, Any]:
     """Score LoCoMo against all references, with token F1 as the primary score."""
+    if int(case.get("metadata", {}).get("category", 0)) == 5:
+        lowered = prediction.lower()
+        correct = float("no information available" in lowered or "not mentioned" in lowered)
+        return {
+            "score": correct,
+            "adversarial_abstention": correct,
+            "exact_match": correct,
+            "contains_reference": correct,
+        }
     references = _references(case)
     normalized_prediction = normalize_text(prediction)
     exact = max(float(normalized_prediction == normalize_text(ref)) for ref in references)
@@ -179,7 +188,8 @@ def adapt_locomo_document(document: Mapping[str, Any], *, conversation_index: in
     for qa_index, qa in enumerate(document["qa"]):
         upstream_id = qa.get("id", qa.get("qa_id"))
         case_id = str(upstream_id) if upstream_id is not None else f"locomo:{conversation_index}:qa:{qa_index}"
-        answer = str(qa["answer"])
+        category = int(qa.get("category", 0))
+        answer = str(qa["answer"]) if "answer" in qa else "No information available"
         yield {
             "case_id": case_id,
             "dataset": "locomo",
@@ -191,7 +201,8 @@ def adapt_locomo_document(document: Mapping[str, Any], *, conversation_index: in
             "metadata": {
                 "conversation_index": conversation_index,
                 "qa_index": qa_index,
-                "category": qa.get("category"),
+                "category": category,
+                "adversarial_answer": qa.get("adversarial_answer"),
                 "evidence": qa.get("evidence", []),
                 "speakers": [conversation.get("speaker_a"), conversation.get("speaker_b")],
             },
