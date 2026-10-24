@@ -83,7 +83,7 @@ def test_measure_is_one_run_and_prepare_is_reused(monkeypatch):
     assert calls == [True, True]
 
 
-def test_prepare_runs_configured_warmups(monkeypatch):
+def test_prepare_does_not_duplicate_campaign_warmups(monkeypatch):
     class FakeCuda:
         @staticmethod
         def empty_cache(): pass
@@ -104,7 +104,7 @@ def test_prepare_runs_configured_warmups(monkeypatch):
     monkeypatch.setattr(backend.gc, "collect", lambda: None)
     monkeypatch.setattr(value, "_run", lambda a, cfg, record: calls.append(record) or {})
     value.prepare(arm, 256, config)
-    assert calls == [False, False, False]
+    assert calls == []
 
 
 def test_device_defaults_and_shard_are_loader_owned(monkeypatch):

@@ -100,10 +100,11 @@ def accounting(sample: Mapping[str, Any], arm: Arm) -> dict[str, float]:
     """Derive the two TTFT definitions from non-overlapping synchronized phases."""
     source = float(sample.get("source_prefill_ms", 0.0))
     mapping = float(sample.get("mapping_ms", 0.0))
+    native_sink = float(sample.get("native_sink_ms", 0.0))
     boundary = float(sample["target_first_token_ms"])
     if arm.kind == "transfer":
-        return {"cold_e2e_ttft_ms": source + mapping + boundary,
-                "sunk_source_ttft_ms": mapping + boundary}
+        return {"cold_e2e_ttft_ms": source + mapping + native_sink + boundary,
+                "sunk_source_ttft_ms": mapping + native_sink + boundary}
     return {"cold_e2e_ttft_ms": boundary, "sunk_source_ttft_ms": boundary}
 
 
@@ -243,7 +244,8 @@ def aggregate(rows: Iterable[Mapping[str, Any]]) -> list[dict[str, Any]]:
             skips[key] = str(row.get("reason", "infeasible"))
     output = []
     metric_names = ("cold_e2e_ttft_ms", "sunk_source_ttft_ms", "total_latency_ms",
-                    "source_prefill_ms", "mapping_ms", "target_first_token_ms", "decode_tps")
+                    "source_prefill_ms", "mapping_ms", "native_sink_ms",
+                    "target_first_token_ms", "decode_tps")
     for arm in ARM_ORDER:
         contexts = sorted({key[1] for key in set(grouped) | set(skips) if key[0] == arm})
         for context in contexts:

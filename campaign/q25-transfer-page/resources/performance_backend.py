@@ -152,19 +152,9 @@ class PerformanceBackend:
         self._prepared = key
         gc.collect()
         torch.cuda.empty_cache()
-        # Materialize lazy kernels and packed mapper state here, then execute the
-        # requested warmups. The outer campaign may discard additional samples,
-        # but every backend deployment is independently prepared before measure.
-        try:
-            for _ in range(max(1, int(config.warmups))):
-                self._run(arm, config, record=False)
-        except torch.OutOfMemoryError as exc:
-            self._oom[(arm.name, context_length)] = f"CUDA OOM during prepare: {exc}"
-            self._prepared = None
-            self._tokens = None
-            gc.collect()
-            torch.cuda.empty_cache()
-            raise RuntimeError(self._oom[(arm.name, context_length)]) from exc
+        # ``run_campaign`` owns the exact warmup count. Keeping prepare free of
+        # model execution avoids silently doubling warmups and makes resumed runs
+        # follow the same protocol as fresh runs.
 
     def measure(self, arm: Any, context_length: int, config: Any) -> Mapping[str, Any]:
         key = (arm.name, context_length, int(config.seed), int(config.decode_tokens))
@@ -198,7 +188,7 @@ class PerformanceBackend:
             torch.cuda.reset_peak_memory_stats(device)
         self._sync(devices)
         total_start = time.perf_counter()
-        source_ms = mapping_ms = 0.0
+        source_ms = mapping_ms = native_sink_ms = 0.0
         tokens = self._tokens
 
         if arm.kind == "transfer":
@@ -213,6 +203,14 @@ class PerformanceBackend:
                                              bridge="mapped", source_rope=self.source_rope,
                                              target_rope=self.target_rope),
             )
+            # Match the frozen quality recipe exactly: replace the mapped KV at
+            # position zero with a native 72B sink token, then recompute the final
+            # 128 context tokens natively on top of the hybrid cache.
+            native_sink, native_sink_ms = self._elapsed(
+                devices,
+                lambda: arm_mod.native_prefix_cache(target, tokens[:, :1]),
+            )
+            cache = arm_mod.splice_native_sink(native_sink, cache, 1)
             boundary, boundary_ms = self._elapsed(devices, lambda: arm_mod.run_on_prefix(target, anchor, cache))
         else:
             # Native TTFT is a single non-overlapping boundary phase: exact context
@@ -244,7 +242,8 @@ class PerformanceBackend:
             "peak_gpu_memory_bytes": peak,
         }
         if arm.kind == "transfer":
-            result.update(source_prefill_ms=source_ms, mapping_ms=mapping_ms)
+            result.update(source_prefill_ms=source_ms, mapping_ms=mapping_ms,
+                          native_sink_ms=native_sink_ms)
         del cache, boundary
         if record:
             return result
