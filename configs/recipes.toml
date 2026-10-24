@@ -507,3 +507,8 @@ override = { "stage2.data.prompts" = "generic-mrcr-mix-v1-qwen3", "stage2.data.n
 preset = "kvlingo"
 evals = "selection"
 override = { "stage2.data.prompts" = "generic-selfstudy-v4rc-qwen3", "stage2.data.n_train" = 1792, "stage2.data.n_heldout" = 140, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.token_features" = "embed_t_tm1" }
+# Seed replica of task_mrcr_tok (seed 0 -> 1): fit-to-fit noise of the MRCR task-map contrasts (n = 100 screen).
+[maps.task_mrcr_tok_r1]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage2.data.prompts" = "task-mrcr-v2-qwen3", "stage2.data.n_train" = 240, "stage2.data.n_heldout" = 25, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.token_features" = "embed_t_tm1", "seed" = 1 }
