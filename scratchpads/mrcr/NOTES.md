@@ -127,3 +127,58 @@ uncentered, lam .01) on 36 pool docs x 4,096 tokens, 12 held out; held-out relat
 L6 K .178 -> .169, V .498 -> .468; L18 K .436 -> .436, V .714 -> .712; L30 K .347 -> .343, V .686 -> .672.
 The source's residual stream adds ~nothing a linear per-position map can use in the mid / late layers: the 8B's V
 there is only ~.7-cosine predictable from the 1.7B's same position. Fix plan #3 (h features) is not worth building.
+
+## 7. Round 3: fidelity dose-response, oracles, seeds, generic candidates (compare_r3.json)
+
+Fidelity dose-response (probe alpha: every K / V row = native + alpha x (mapped - native), all layers):
+
+| alpha (share of the map's error kept) | MRCR |
+|---|---|
+| 0 (all native) | .427 |
+| .25 | .383 |
+| .50 | .392 |
+| .75 | .300 |
+| 1 (the map, sup1k_tok) | .244 |
+| .50 on assistant-reply rows only | .341 |
+
+=> the numeric target for any representation fix: cutting the map's K / V error by ~25% ties the source, by ~50%
+reaches the native 8B. Source h features cut it by ~0% (section 6); every stage-2 data / capacity knob so far leaves
+it roughly where it is (fidelity of sup1k_tok: V ~.65 relative error mid / late layers).
+
+MRCR oracles (native K/V only on): the gold reply's rows .482 (LEAKY upper bound: a lone native message among mapped
+ones stands out; says little about selection); every reply to the asked request (no gold leak) .320.
+
+Seeds and candidates (screen n = 100; vs 1.7B / vs sup1k_tok; * = 95% CI excludes 0):
+
+| map | MRCR | RULER | DevEval | ZebraLogic |
+|---|---|---|---|---|
+| native 1.7B / 8B | .290 / .408 | .878 / .915 | .280 / .400 | .430 / .480 |
+| sup1k_tok (seed 0) | .244 | .667 | .280 | .430 |
+| sup1k_tok_r1 (seed 1) | .229 (-.015 vs seed 0) | .656 | .300 | .460 |
+| task_mrcr_tok (seed 0) | .327 (+.036 / +.082*) | .662 | .310 | .270* |
+| task_mrcr_tok_r1 (seed 1) | .354 (+.064 [-.006,+.135] / +.110*) | .585* | .340 | .210* |
+| mix_mrcr_tok (v4 + 48% MRCR task rows) | .279 (-.012 / +.034) | .680 | .380 (+.100*/+.100*) | .440 |
+| sup1k_tok_rc (generic recall rows) | .249 (+.004) | .675 | .310 | .440 |
+
+* The MRCR task map is ~.34 over two seeds: above the source on the point estimate, not clearly; it costs ZebraLogic
+  (-.16 / -.22) and RULER in one seed. The generic+MRCR mix keeps every guard (DevEval +.10*) but MRCR only +.034.
+* sup1k_tok_rc is NOT a copy test: the 8B teacher reproduced the earlier reply verbatim in 47 / 276 recall rows
+  (median ratio .06): it mostly repeats the USER's message ("Repeat your answer to my nth message" is read as "my nth
+  message") and many WildChat replies exceed the 1,024-token answer cap.
+
+Teacher-forced copy test (copytest.py; gold reply teacher-forced after the native question): sup1k_tok per-token top-1
+.951, median 11 flips per reply, ~0 flip-free replies (the 1009 report's bar for long exact copy: >= .99).
+
+## 8. Brainstorm (three read-only agents, 2026-10-24) — the main ideas, with what tonight's data says
+
+* Representation (A): ridge = conditional mean, shrinks rare-token identity and deflates K norms (flat attention ->
+  blended copies); mid-layer contextual content of the 8B is not in the 1.7B's same-position state (feas_h: h adds 0).
+  Proposed: K gain / manifold projection (old 1009 note: forcing native K norms DESTROYED recall for learned maps),
+  receiver-embedding token features E_rcv[t], E_rcv[t-1] (lookup, no receiver pass), ordered multi-position window,
+  a copy-preserving map class (map into the receiver residual, then the frozen receiver W_k / k_norm / W_v).
+* Training signal (B): the task map's held-out KL .031/token is ~15 nats per 500-token reply; exact copy needs ~0
+  flips, so per-token mean KL optimizes the wrong unit. Proposed: flip / KL-budget diagnostic (done: copytest), on-policy
+  (stage2.cont.source = "student" exists), flip-weighted loss + sequence-level held-out selection, gold-target copy rows.
+* Mechanism (C): copy-aware decoding over the context ids (keeps no receiver pass; changes what "the map" claims),
+  two-pass mapped retrieval + native re-read of the selected message (partial receiver pass: the user's call), source
+  fallback router (ceiling ~ max(map, 1.7B)), nonlinear cross-position mapper (weeks; gated by the alpha target).
