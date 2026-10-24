@@ -24,8 +24,9 @@ from kvt.evaluate_benchmark import (
     split_ctx_window,
 )
 from kvt.decode import _torch
+from kvt.cache_adapter import create_dynamic_cache, to_legacy_cache
 from research.router.research.real_kv_transfer.functional_benchmark_runner import (
-    _greedy_generate,
+    _eos_token_ids,
     extract_final_response,
 )
 
@@ -100,8 +101,48 @@ def _encode(tokenizer: Any, text: str) -> list[int]:
     return list(tokenizer.encode(text, add_special_tokens=False))
 
 
+def _greedy_generate_sharded(
+    model: Any, logits: Any, legacy_cache: Any, *, tokenizer: Any, max_new_tokens: int,
+) -> list[int]:
+    """Greedy decode while keeping each KV layer beside its sharded decoder layer."""
+    torch = _torch()
+    legacy = to_legacy_cache(legacy_cache)
+    layers = model.model.layers
+    moved = tuple(
+        (
+            key.to(device=next(layers[index].parameters()).device),
+            value.to(device=next(layers[index].parameters()).device),
+        )
+        for index, (key, value) in enumerate(legacy)
+    )
+    dynamic = create_dynamic_cache(moved)
+    position = int(moved[0][0].shape[2])
+    device = logits.device
+    eos_ids = _eos_token_ids(tokenizer, model)
+    next_logits = logits
+    generated: list[int] = []
+    for offset in range(max_new_tokens):
+        token = torch.argmax(next_logits, dim=-1, keepdim=True)
+        token_id = int(token.item())
+        generated.append(token_id)
+        if token_id in eos_ids:
+            break
+        cache_position = torch.tensor([position + offset], device=device, dtype=torch.long)
+        with torch.inference_mode():
+            output = model(
+                input_ids=token,
+                past_key_values=dynamic,
+                cache_position=cache_position,
+                position_ids=cache_position.unsqueeze(0),
+                use_cache=True,
+            )
+        dynamic = output.past_key_values
+        next_logits = output.logits[:, -1, :]
+    return generated
+
+
 def _generate(model: Any, tokenizer: Any, logits: Any, cache: Any, max_new_tokens: int) -> Mapping[str, Any]:
-    token_ids = _greedy_generate(
+    token_ids = _greedy_generate_sharded(
         model, logits, cache, tokenizer=tokenizer, max_new_tokens=max_new_tokens,
     )
     return {
