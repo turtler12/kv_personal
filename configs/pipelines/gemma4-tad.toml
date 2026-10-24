@@ -19,9 +19,11 @@
 # On a 503 GB cgroup host with 2 x B300 (268 GB each):
 #   * moments_device = "cpu", TP 2 (sums sharded over the ranks' hosts, half each) with moments_checkpoint_docs >= the
 #     200 train docs (no mid-pass checkpoint: a checkpoint snapshot is a SECOND whole copy on rank 0's host): peak
-#     ~1 x the sums (225 / 250 GB) + the final gather's in-flight piece -> FITS (plain and tok).
-#   * TP 1 (whole sums on the host): the final save snapshots a second whole copy -> 451 GB plain (marginal beside the
-#     process' own memory), 499 GB tok -> does NOT fit; use TP 2.
+#     ~1 x the sums + the final gather's largest piece (one 31B slot's C, 97 / 105 GB) = 322 / 354 GB -> FITS.
+#   * TP 1 (whole sums on the host): since moments-ram (2026-10-24) the final save writes the sums themselves (no
+#     snapshot): ~1 x 225 / 250 GB anon -> FITS (with mid-pass checkpoints 2 x: 451 / 499 GB -> does NOT fit).
+#   * either way the capture's accumulators are dropped after the save and the solves read the mapped file; a nu
+#     sweep parks each nu's maps on disk (nu 35 = ~98 / 107 GB fp32), not in RAM.
 #   * moments_device = a GPU: whole sums per rank (225 / 250 GB) + the 31B (~62 GB bf16; ~31 GB per TP-2 rank) + the
 #     E4B (16 GB) > 268 GB -> NO. moments_gpu_shard (opt-in, not GPU-validated): ~113 / 125 GB per rank's GPU beside
 #     ~47 GB of weights + the capture -> would fit, unvalidated.

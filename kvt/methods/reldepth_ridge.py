@@ -21,7 +21,10 @@ Solved maps go to host memory as they are solved (:class:`_Spill`), so no solve 
 :mod:`kvt.methods.select_k` (the stage-1 held-out loss) in as few held-out passes as the device holds the candidate
 maps for (:func:`_map_room`; one pass when they all fit, as on an H200 at 32k); each nu's map and record equal a
 single-nu :meth:`ReldepthRidge.fit` (``kvt fit --stage1-only``). A later pass reads the select docs' slots from the
-slot cache that the first one wrote (:mod:`kvt.stats.slot_cache`) instead of prefilling them again.
+slot cache that the first one wrote (:mod:`kvt.stats.slot_cache`) instead of prefilling them again. Each nu's solved
+maps go to disk as soon as they are solved (:func:`_park`) and are read back per held-out pass (and for the caller),
+so the host never holds every nu's maps beside the moments (E4B -> 31B nu 2..24 at TP 2: +36 GB per rank, a rank
+OOM-killed, 2026-10-24).
 """
 
 from __future__ import annotations
@@ -33,6 +36,7 @@ import time
 from collections.abc import Callable
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, replace
+from pathlib import Path
 from typing import ClassVar, Literal
 
 import torch
@@ -144,14 +148,48 @@ class Solved:
     rec: dict[str, object]
     seconds: float
     train: dict[tuple[bool, str, int], tuple[float, float]]
+    parked: Path | None = None      # :func:`_park`: ``base`` / ``with_icpt`` are on disk there (the lists empty)
 
-    def map(self, ctx: Stage1Context, keep: frozenset[str]) -> SlotMap:
+    def layers(self) -> tuple[list[SlotLayerMap], list[SlotLayerMap]]:
+        """(``base``, ``with_icpt``): held, or read back from :attr:`parked` (bitwise: fp32 maps)."""
+        if self.parked is None:
+            return self.base, self.with_icpt
+        base = list(SlotMap.load(self.parked / PARK_BASE).layers)
+        if not self.auto:
+            return base, base
+        icpt = {(m.target_layer, m.target_slot): m for m in SlotMap.load(self.parked / PARK_ICPT).layers}
+        return base, [icpt.get((b.target_layer, b.target_slot), b) for b in base]
+
+    def map(self, ctx: Stage1Context, keep: frozenset[str],
+            layers: tuple[list[SlotLayerMap], list[SlotLayerMap]] | None = None) -> SlotMap:
         """The map whose ``auto`` slots in ``keep`` carry their intercept."""
+        base, with_icpt = layers or self.layers()
         return build_map(ctx.src_spec.identity(), ctx.tgt_spec.identity(), ctx.tgt_cache,
-                         [w if b.target_slot in keep else b for b, w in zip(self.base, self.with_icpt, strict=True)])
+                         [w if b.target_slot in keep else b for b, w in zip(base, with_icpt, strict=True)])
 
     def maps(self, ctx: Stage1Context) -> dict[str, SlotMap]:
-        return {_name(self, k): self.map(ctx, k) for k in self.keeps}
+        layers = self.layers()
+        return {_name(self, k): self.map(ctx, k, layers) for k in self.keeps}
+
+
+PARK_DIR, PARK_BASE, PARK_ICPT = "candidates", "base.safetensors", "icpt.safetensors"
+
+
+def _park(s: Solved, ctx: Stage1Context, root: Path) -> Solved:
+    """``s`` with its solved layers written under ``root`` and dropped from memory (:attr:`Solved.parked`): the
+    ``base`` layers, and the ``auto`` slots' ``with_icpt`` layers. Tensor parallel: rank 0's are written and every rank
+    reads them back (one copy on disk; the maps rank 0 solved, as ``kvt.fit.fit`` keeps rank 0's stage 1)."""
+    from kvt.dist import tp
+
+    if tp.is_main:
+        root.mkdir(parents=True, exist_ok=True)
+        ids = (ctx.src_spec.identity(), ctx.tgt_spec.identity(), ctx.tgt_cache)
+        build_map(*ids, s.base).save(root / PARK_BASE)
+        if s.auto:
+            build_map(*ids, [w for w in s.with_icpt if w.target_slot in s.auto]).save(root / PARK_ICPT)
+    if tp.active:
+        tp.agree_min(0)       # rank 0's files are on disk before any rank reads them
+    return replace(s, base=[], with_icpt=[], parked=root)
 
 
 K_GAIN_SLOT = "k"
@@ -324,9 +362,11 @@ def _name(s: Solved, keep: frozenset[str]) -> str:
     return f"nu{s.cfg.nu}:" + ("+".join(sorted(keep)) or "none")
 
 
-def _choose(s: Solved, got: dict[str, Heldout], ctx: Stage1Context) -> tuple[SlotMap, Record, Heldout | None]:
-    """The intercept rule on the pass results ``got`` (empty without select docs): the final map, its record and its
-    held-out result (per-slot sums from the variant each slot keeps; NLLs when the pass scored that map)."""
+def _choose(s: Solved, got: dict[str, Heldout], ctx: Stage1Context
+            ) -> tuple[frozenset[str], Record, Heldout | None]:
+    """The intercept rule on the pass results ``got`` (empty without select docs): the final map's kept intercepts
+    (``s.map(ctx, keep)``), its record and its held-out result (per-slot sums from the variant each slot keeps; NLLs
+    when the pass scored that map)."""
     slots = tuple(s.name for s in ctx.tgt_cache.mapped_slots)
     rec = dict(s.rec)
     chosen = {sl: s.cfg.intercept_for(sl) for sl in slots}
@@ -350,7 +390,7 @@ def _choose(s: Solved, got: dict[str, Heldout], ctx: Stage1Context) -> tuple[Slo
     rec.update(_train_nrmse(s, chosen))
     rec["intercept_rule"] = "auto: keep the intercept iff it lowers the slot's held-out NRMSE"
     ctx.log(f"reldepth_ridge nu={s.cfg.nu}: intercept {chosen}; held-out NRMSE {rec.get('nrmse')}")
-    return s.map(ctx, keep), rec, final
+    return keep, rec, final
 
 
 @register_stage1
@@ -364,44 +404,63 @@ class ReldepthRidge:
     def fit(self, cfg: ReldepthRidgeConfig, ctx: Stage1Context) -> tuple[SlotMap, Record]:
         s = _solve(cfg, ctx, every_choice=False)
         got = heldout_pass(s.maps(ctx), ctx, tag="base", nll=False) if ctx.docs().select else {}
-        out, rec, _ = _choose(s, got, ctx)
-        return out, rec
+        keep, rec, _ = _choose(s, got, ctx)
+        return s.map(ctx, keep), rec
 
 
 @dataclass(frozen=True)
 class NuResult:
-    """One nu of :func:`sweep`: the map and record a single-nu fit gives, the solve seconds, and the held-out result
-    of the final map (pooled NRMSE, per-doc boundary NLLs, invalid reason)."""
+    """One nu of :func:`sweep`: the map (read back from disk on each access: :func:`_park`) and record a single-nu
+    fit gives, the solve seconds, and the held-out result of the final map (pooled NRMSE, per-doc boundary NLLs,
+    invalid reason)."""
 
     nu: int
-    map: SlotMap
     rec: Record
     solve_s: float
     heldout: Heldout
+    load: Callable[[], SlotMap]
+
+    @property
+    def map(self) -> SlotMap:
+        return self.load()
 
 
 def sweep(cfg: ReldepthRidgeConfig, nus: tuple[int, ...], ctx: Stage1Context,
           release: Callable[[], None] = lambda: None) -> list[NuResult]:
-    """Fit ``cfg`` at every ``nu`` of ``nus`` (each field of ``cfg`` but ``nu`` as given) from one set of moments, call
-    ``release()`` (the caller drops the moments), then score every candidate map with the boundary NLL in held-out
-    passes over groups of maps that fit :func:`_map_room` (module doc)."""
+    """Fit ``cfg`` at every ``nu`` of ``nus`` (each field of ``cfg`` but ``nu`` as given) from one set of moments, each
+    nu's maps parked on disk as solved (:func:`_park`, under ``ctx.ckpt.root / PARK_DIR``; the caller removes them),
+    call ``release()`` after the last solve (the caller drops the moments), then score every candidate map with the
+    boundary NLL in held-out passes over groups of maps that fit :func:`_map_room` (module doc), each group read back
+    for its pass only."""
     if not ctx.docs().select:
         raise ValueError("a nu sweep scores held-out select docs (n_select >= 1)")
     if len(set(nus)) != len(nus) or not nus:
         raise ValueError(f"nu list must be non-empty and without repeats, got {nus}")
-    solved = [_solve(replace(cfg, nu=nu), ctx, every_choice=True) for nu in nus]
+    solved: list[Solved] = []
+    sizes: dict[str, int] = {}
+    for nu in nus:
+        s = _solve(replace(cfg, nu=nu), ctx, every_choice=True)
+        sizes.update({k: _nbytes(m) for k, m in s.maps(ctx).items()})
+        solved.append(_park(s, ctx, Path(ctx.ckpt.root) / PARK_DIR / f"nu{nu}"))
+        del s                 # this nu's maps are on disk only
     release()
-    groups = _groups({k: m for s in solved for k, m in s.maps(ctx).items()}, _map_room(ctx))
+    groups = _groups(sizes, _map_room(ctx))
     if len(groups) > 1:
         ctx.log(f"nu sweep: {sum(map(len, groups))} candidate maps in {len(groups)} held-out passes (device room)")
     got: dict[str, Heldout] = {}
-    for i, group in enumerate(groups):
-        got.update(heldout_pass(group, ctx, tag=f"nu-sweep-{i}", nll=True))
+    for i, names in enumerate(groups):
+        maps: dict[str, SlotMap] = {}
+        for s in solved:
+            if any(_name(s, k) in names for k in s.keeps):
+                maps.update({k: m for k, m in s.maps(ctx).items() if k in names})
+        got.update(heldout_pass(maps, ctx, tag=f"nu-sweep-{i}", nll=True))
+        del maps
     out = []
     for s in solved:
-        m, rec, final = _choose(s, got, ctx)
+        keep, rec, final = _choose(s, got, ctx)
         assert final is not None
-        out.append(NuResult(nu=s.cfg.nu, map=m, rec=rec, solve_s=s.seconds, heldout=final))
+        out.append(NuResult(nu=s.cfg.nu, rec=rec, solve_s=s.seconds, heldout=final,
+                            load=functools.partial(s.map, ctx, keep)))
     return out
 
 
@@ -424,16 +483,20 @@ def _map_room(ctx: Stage1Context) -> int:
     return tp.agree_min(room) if tp.active else room
 
 
-def _groups(maps: dict[str, SlotMap], room: int) -> list[dict[str, SlotMap]]:
-    """``maps`` in order, cut into consecutive groups of at most ``room`` tensor bytes (a larger map alone)."""
-    out: list[dict[str, SlotMap]] = []
+def _nbytes(m: SlotMap) -> int:
+    return sum(t.numel() * t.element_size() for lm in m.layers for t in lm.tensors().values())
+
+
+def _groups(sizes: dict[str, int], room: int) -> list[list[str]]:
+    """The map names of ``sizes`` (name -> tensor bytes) in order, cut into consecutive groups of at most ``room``
+    bytes (a larger map alone)."""
+    out: list[list[str]] = []
     size = 0
-    for k, m in maps.items():
-        b = sum(t.numel() * t.element_size() for lm in m.layers for t in lm.tensors().values())
+    for k, b in sizes.items():
         if out and size + b <= room:
-            out[-1][k] = m
+            out[-1].append(k)
             size += b
         else:
-            out.append({k: m})
+            out.append([k])
             size = b
     return out

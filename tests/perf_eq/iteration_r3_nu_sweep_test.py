@@ -134,6 +134,7 @@ def test_nu_sweep_command_equals_single_fits(tmp_path: Path, tiny: Path, monkeyp
     assert [r["nu"] for r in table["rows"]] == [2, 1] and (out / "knee.png").stat().st_size > 0
     assert "| nu | held-out NLL | NRMSE | solve s |" in (out / "table.md").read_text()
     assert any("fixed" in s and '"lam": 0.01' in s for s in logs)               # every fixed field printed
+    assert not list((tmp_path / "a").rglob("candidates"))                       # the parked candidate maps removed
     with pytest.raises(ValueError, match="each in"):
         nu_sweep(fit_inputs(ctx_a, pair, "kvl"), (1, 99), speed=E.SPEED, log=logs.append, devices=("cpu",))
 

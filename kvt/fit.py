@@ -441,58 +441,65 @@ def moments_files(fi: FitInputs) -> list[Path]:
 
 
 def moments(fi: FitInputs, models: Callable[[], tuple[ModelAdapter, ModelAdapter]], *, speed: SpeedConfig,
-            log: Callable[[str], None], wait: bool = True, keep: bool = True) -> Moments | None:
-    """The durable moments of ``fi``: loaded when present (:func:`moments_files`: its own, else the plain block of a
-    token-feature recipe's), else captured resumably and saved with their record by the background writer
-    (``kvt.stats.capture.write_behind``) from a host snapshot; ``wait=False`` returns without waiting for that write (the caller joins it,
-    ``kvt.stats.capture.join_writes``). ``keep=False`` (the stats step: only the file is wanted): a fresh pass of
-    sharded sums is gathered onto rank 0's host alone and the other ranks get None (``capture_moments``).
+            log: Callable[[str], None], keep: bool = True) -> Moments | None:
+    """The durable moments of ``fi``, always solved from the stats FILE: loaded when present (:func:`moments_files`:
+    its own, else the plain block of a token-feature recipe's), else captured resumably first and saved with their
+    record by the background writer (``kvt.stats.capture.write_behind``); ``keep=False`` (the stats step: only the
+    file is wanted) returns None.
 
-    A stored file is loaded after the models (no read overlapped with their host-staged load) from a private
-    copy-on-write mapping (``kvt.store.atomic.map_bytes``; the hot root is local disk), not a private read: every rank
-    of a tensor-parallel fit maps the same file, so the host holds ONE reclaimable page-cache copy of the moments
-    instead of one anonymous copy per rank, and a GPU moments device copies straight from it. Bitwise the read file."""
+    A fresh pass is captured with ``capture_moments(keep=False)``: sharded sums are gathered onto rank 0's host alone
+    (the write), the whole host sums written as they are (no second host copy); once the file is written the
+    accumulators are dropped and every rank maps the file. A fit in the capture's process held the gathered sums as
+    ANONYMOUS memory on every rank through its solves (2026-10-24, E4B -> 31B at TP 2: 188 GB per rank, 407 GB of
+    cgroup anon, a rank OOM-killed in the nu sweep); the mapping is one page-cache copy for every rank.
+
+    The file is loaded after the models (no read overlapped with their host-staged load) from a private copy-on-write
+    mapping (``kvt.store.atomic.map_bytes``; the hot root is local disk), not a private read: every rank of a
+    tensor-parallel fit maps the same file, so the host holds ONE reclaimable page-cache copy of the moments instead
+    of one anonymous copy per rank, and a GPU moments device copies straight from it. Bitwise the read file (so a
+    same-process fit solves from bitwise the moments a later reload reads)."""
     from kvt.methods.base import stage1_plugin
-    from kvt.stats.capture import capture_moments, join_writes
+    from kvt.stats.capture import capture_moments, free_device_memory, join_writes
     from kvt.stats.moments import drop_shared, load_moments, moments_device, save_moments
     from kvt.store.checkpoint import Checkpoint
-    from kvt.train.parallel import agree, agree_flag, for_rank
+    from kvt.train.parallel import agree, agree_flag, barrier, for_rank
 
     assert fi.stats_key is not None
     path = paths.hot(paths.stats_moments_rel(fi.pair.name, fi.stats_key))
     found = agree(next((str(p) for p in moments_files(fi) if p.exists()), ""))   # rank 0's pick (TP)
-    if agree_flag(found != "" and Path(found).exists()):
-        if not keep:
-            return None
-        models()    # resident first: moments_device sizes against the memory the models leave
-        dev = moments_device(speed, Path(found).stat().st_size)   # where a fresh pass accumulates: solves run there
-        # mapped, not read: the ranks of a tensor-parallel fit share one page-cache copy (atomic.map_bytes)
-        m = load_moments(Path(found), device=dev, data=atomic.map_bytes(Path(found)))
-        if found != str(path):    # a token-feature recipe's moments: this plain recipe's are their sub-block
-            log(f"stats {fi.stats_key}: the plain block of token-feature moments {Path(found).parent.name}")
-            m = drop_shared(m, fi.groups)
-        return m
-    src, tgt = models()
-    started = now()
-    owner, job = fi.resume_jobs["moments"]
-    d = fi.method.stage1.docs
-    ckpt = for_rank(Checkpoint(job, {"docs": fi.docs.sha, "stride": d.stride}, owner=owner))
+    if not agree_flag(found != "" and Path(found).exists()):
+        src, tgt = models()
+        started = now()
+        owner, job = fi.resume_jobs["moments"]
+        d = fi.method.stage1.docs
+        ckpt = for_rank(Checkpoint(job, {"docs": fi.docs.sha, "stride": d.stride}, owner=owner))
 
-    def save(host: Moments) -> None:
-        key = save_moments(path, host, source=fi.src, receiver=fi.tgt, context_len=d.context_len,
-                           slot_schemes=fi.schemes, rules=fi.ctx.rules, tgt=fi.tgt_cache)
-        if key != fi.stats_key:
-            raise RuntimeError(f"moments key {key} != planned stats_key {fi.stats_key}")
-        atomic.write_json_atomic(paths.hot(paths.stats_record_rel(fi.pair.name, key)),
-                                 {"format": STATS_RECORD_FORMAT, "stats_key": key, "pair": fi.pair.name,
-                                  "docs": d.spec_str(), "docs_sha": fi.docs.sha, "n_docs": host.n_docs,
-                                  "provenance": provenance(started)})
+        def save(host: Moments) -> None:
+            key = save_moments(path, host, source=fi.src, receiver=fi.tgt, context_len=d.context_len,
+                               slot_schemes=fi.schemes, rules=fi.ctx.rules, tgt=fi.tgt_cache)
+            if key != fi.stats_key:
+                raise RuntimeError(f"moments key {key} != planned stats_key {fi.stats_key}")
+            atomic.write_json_atomic(paths.hot(paths.stats_record_rel(fi.pair.name, key)),
+                                     {"format": STATS_RECORD_FORMAT, "stats_key": key, "pair": fi.pair.name,
+                                      "docs": d.spec_str(), "docs_sha": fi.docs.sha, "n_docs": host.n_docs,
+                                      "provenance": provenance(started)})
 
-    m = capture_moments(src, tgt, fi.docs, fi.route, fi.groups, stride=d.stride,
+        capture_moments(src, tgt, fi.docs, fi.route, fi.groups, stride=d.stride,     # the sums: dropped here
                         target_cov=stage1_plugin(fi.method.stage1.kind).target_cov, ckpt=ckpt, speed=speed, log=log,
-                        save=save, keep=keep)
-    if wait:
-        join_writes(slots=False)
+                        save=save, keep=False)
+        join_writes(slots=False)     # the file (rank 0 writes it) ...
+        barrier()                    # ... is on disk before any rank maps it
+        free_device_memory()
+        found = str(path)
+    if not keep:
+        return None
+    models()    # resident first: moments_device sizes against the memory the models leave
+    dev = moments_device(speed, Path(found).stat().st_size)   # where a fresh pass accumulates: solves run there
+    # mapped, not read: the ranks of a tensor-parallel fit share one page-cache copy (atomic.map_bytes)
+    m = load_moments(Path(found), device=dev, data=atomic.map_bytes(Path(found)))
+    if found != str(path):    # a token-feature recipe's moments: this plain recipe's are their sub-block
+        log(f"stats {fi.stats_key}: the plain block of token-feature moments {Path(found).parent.name}")
+        m = drop_shared(m, fi.groups)
     return m
 
 
@@ -644,7 +651,7 @@ def _stage1_context(fi: FitInputs, models: Models, ckpt: Checkpoint, *, speed: S
 
     def moments_fn() -> Moments:
         if "m" not in cache:
-            cache["m"] = moments(fi, models, speed=speed, log=log, wait=False)
+            cache["m"] = moments(fi, models, speed=speed, log=log)
         return cache["m"]   # type: ignore[return-value]
 
     def captures_fn():  # noqa: ANN202
@@ -701,11 +708,12 @@ def nu_sweep(fi: FitInputs, nus: tuple[int, ...], *, speed: SpeedConfig, log: Ca
     then ``table.json`` / ``table.md`` / ``knee.png`` in ``stats/<pair>/<stats_key>/nu-sweep-<key>/`` (returned). Each
     nu's base map is also written as the stage-1 resume unit of that nu's recipe, so a fit with the chosen nu restores
     its stage 1. Resumable per select doc."""
+    import shutil
     from dataclasses import replace
 
     from kvt.analysis.plot import render_nu_sweep
     from kvt.dist import tp
-    from kvt.methods.reldepth_ridge import sweep
+    from kvt.methods.reldepth_ridge import PARK_DIR, sweep
     from kvt.stats.capture import join_writes
     from kvt.store.checkpoint import Checkpoint
     from kvt.train.parallel import for_rank
@@ -756,9 +764,10 @@ def nu_sweep(fi: FitInputs, nus: tuple[int, ...], *, speed: SpeedConfig, log: Ca
                     footer=f"fixed {json.dumps(fields, sort_keys=True)}; {s1.docs.spec_str()}; "
                            f"{len(fi.docs.select)} select docs at stride {fi.ctx.rules.docs.select_stride}; "
                            f"stats {fi.stats_key}")
-    for r in got:     # each nu's base: the stage-1 unit a fit of that recipe restores
+    for r in got:     # each nu's base (read back from the sweep's parked candidates): the unit its recipe restores
         c = Checkpoint(job_key("stage1", keys[r.nu], {}), {"docs": fi.docs.sha}, owner=keys[r.nu])
         _save_base(c, r.map, r.rec, seconds=r.solve_s, digest=r.heldout.digest)
+    shutil.rmtree(ckpt.root / PARK_DIR, ignore_errors=True)   # the candidate maps (the other ranks are done with them)
     join_writes(slots=False)     # the stats file, when this sweep captured the moments
     log(f"nu sweep written to {out}")
     return out
@@ -848,7 +857,7 @@ def fit(fi: FitInputs, *, speed: SpeedConfig, stop: StopSignal, log: Callable[[s
               "rope": {a.spec.name: plain(getattr(a, "rope_provenance", None)) for a in models()},
               "stage1": plain(rec1), "stage2": plain(rec2), "speed": plain(speed),
               "provenance": provenance(started), "migrated_from": None}
-    join_writes(slots=False)   # the stats file written behind stage 1 (a fit that captured with wait=False)
+    join_writes(slots=False)   # the stats file written behind stage 1 (kvt.fit.moments already waited for it)
     if tp.is_main:             # tensor parallel: rank 0 writes; the others wait for it below
         final = final.to("cpu").with_meta(run_key=rkey, map_name=fi.name, method=plain(m))
         final.save(paths.hot(paths.map_file_rel(pair.name, rkey)))

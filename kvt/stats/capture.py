@@ -484,7 +484,9 @@ def capture_moments(src: ModelAdapter, tgt: ModelAdapter, docs: DocSet, route: R
     checkpoints (sent to rank 0's host) and at the end onto the host, each piece freed once gathered (rank 0: into
     the checkpoint buffers): ``keep`` = on every rank, then moved to :func:`moments_device` chosen with no sums left
     on a GPU (the choice a reload of the stats file makes), else rank 0's host copy only (the durable write; the
-    other ranks return None)."""
+    other ranks return None). A whole layout on the host without ``keep``: ``save`` writes the sums themselves (no
+    snapshot copy; the caller must not add to them). ``kvt.fit.moments`` captures without ``keep`` and solves from
+    the written file (mapped)."""
     every = int(speed.moments_checkpoint_docs)
     if every < 1:
         raise ValueError("moments_checkpoint_docs must be >= 1")
@@ -572,7 +574,10 @@ def capture_moments(src: ModelAdapter, tgt: ModelAdapter, docs: DocSet, route: R
     if acc.whole:
         m = acc.result(docs_sha=docs.sha, stride=stride, n_docs=len(train))
         if save is not None and tp.is_main:
-            write_behind(save, with_tensors(m, _snapshot(acc.state()[0], snap)))
+            # host sums the caller does not keep (nobody adds to them any more): written as they are; a snapshot
+            # would be a SECOND whole host copy (TP 1, E4B -> 31B type bands: 2 x 225-250 GB on a 503 GB host)
+            snap = None if not keep and acc.device.type == "cpu" else _snapshot(acc.state()[0], snap)
+            write_behind(save, m if snap is None else with_tensors(m, snap))
         return m
     # sharded: the whole tensors onto the host (rank 0: into the checkpoint buffers; every rank with ``keep``), each
     # piece freed once copied / sent; then the GPU pieces are gone, so the solve device is chosen as a reload chooses
