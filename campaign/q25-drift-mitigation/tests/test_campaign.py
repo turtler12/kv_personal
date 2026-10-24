@@ -89,8 +89,8 @@ def test_promotion_gates_and_staged_selection():
 
 def test_refresh_policy_tiers_and_disabled_baseline():
     assert core.select_refresh(tier="low")["native_window"] == 128
-    assert core.select_refresh(tier="medium")["native_window"] == 256
-    assert core.select_refresh(tier="high")["native_window"] == 512
+    assert core.select_refresh(tier="medium")["native_window"] == 512
+    assert core.select_refresh(tier="high")["native_window"] == 2048
     assert core.select_refresh({"drift_score": 0.2, "attention_divergence": 0.2,
                                 "hidden_divergence": 0.2})["risk_tier"] == "low"
     assert core.select_refresh({"drift_score": 0.5, "attention_divergence": 0.5,
@@ -105,3 +105,30 @@ def test_refresh_policy_tiers_and_disabled_baseline():
 def test_onpolicy_fraction_is_bounded():
     with pytest.raises(ValueError, match="onpolicy_frac"):
         core.build_variants(core.load_json(BASE), 1.1)
+
+
+def test_measured_smoke_summary_matches_raw_benchmark_rows():
+    results = HERE / "results"
+    summary = core.load_json(results / "smoke-summary.json")
+    files = {
+        "frozen_transfer_window128": "baseline-eval.json",
+        "anchor_aware_window128": "anchor-eval.json",
+        "rollout_value_only_window128": "rollout-eval.json",
+        "frozen_transfer_window512": "baseline-win512-eval.json",
+        "frozen_transfer_window2048": "baseline-win2048-eval.json",
+    }
+
+    def transfer_mean(path: Path) -> float:
+        rows = core.load_json(path)["rows"]
+        scores = []
+        for row in rows:
+            keys = [key for key in row if key.startswith("A->B") and not key.endswith("_ci")]
+            assert len(keys) == 1
+            scores.append(row[keys[0]])
+        return sum(scores) / len(scores)
+
+    for key, filename in files.items():
+        assert transfer_mean(results / filename) == pytest.approx(summary["quality_means"][key])
+    assert summary["decision"]["promote_anchor_aware"] is False
+    assert summary["decision"]["promote_rollout_value_only_mlp"] is False
+    assert summary["decision"]["promote_high_risk_window2048"] is True

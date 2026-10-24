@@ -9,13 +9,13 @@ This directory is self-contained orchestration around the frozen
 - `anchor-aware`: the frozen stage-1 fit followed by corpus self-distillation with `DistillStage.anchor_tokens=128`. The corpus objective is required by the current anchor-aware position bookkeeping and trains in the deploy-matched anchored configuration.
 - `rollout-mlp`: the frozen reasoning-corpus recipe with a value-only MLP residual, configurable `onpolicy_frac`, and conservative auxiliary losses (`loss_attn_out=0.25`, `loss_hidden=0.1`) alongside the primary KL objective. It intentionally leaves `anchor_tokens=0` because rollout and per-layer auxiliary objectives do not currently compose with anchor-aware training.
 - `smoke-anchor-aware` and `smoke-rollout-mlp`: bounded 16-train/4-held-out, 20-step real-GPU fits used to reject broken or unstable candidates before the full 640-step recipes. Anchor smoke uses 2K corpus documents; rollout smoke retains the 12K prompt cap required by the pinned reasoning rows.
-- `adaptive-refresh.json`: evaluation-only policy. A deterministic weighted risk score selects native windows 128, 256, or 512. Disabled mode returns no override, preserving baseline behavior.
+- `adaptive-refresh.json`: evaluation-only policy. A deterministic weighted risk score selects native windows 128, 512, or 2,048. Disabled mode returns no override, preserving baseline behavior. The high-risk tier is backed by the paired smoke evaluation in `results/`, where a 2,048-token native refresh improved the four-task transfer mean from 0.3875 to 0.5375; 512 tokens did not improve the aggregate.
 
 Derived candidates reuse the frozen stage-1 capture through the base-cache identity, but receive their own strict run-config `calib_key`, run hash, and campaign-specific store tag. `manifest.json` pins the source path, SHA-256, frozen run hash, frozen calibration key, and materialization parameter.
 
 ## Exact commands
 
-Run all commands from the repository root.
+Run all commands from the repository root. For recipes derived from the frozen stage-one mapper, set `KVT_STAGE1_MOMENTS=force` so the existing sufficient-statistics base cache is reused instead of attempting a full tensor refit.
 
 Materialize the default campaign:
 
@@ -29,11 +29,11 @@ python campaign/q25-drift-mitigation/cli.py materialize \
 Run the bounded real-GPU smoke fits before committing to the full recipes:
 
 ```bash
-KVT_SHARD="q25-72B=cuda:1,2,3" python -m kvt --device cuda:0 learn \
+KVT_STAGE1_MOMENTS=force KVT_SHARD="q25-72B=cuda:1,2,3" python -m kvt --device cuda:0 learn \
   --prefill q25-3B --decode q25-72B --fit-device cpu \
   --run-config campaign/q25-drift-mitigation/generated/smoke-anchor-aware.json
 
-KVT_SHARD="q25-72B=cuda:1,2,3" python -m kvt --device cuda:0 learn \
+KVT_STAGE1_MOMENTS=force KVT_SHARD="q25-72B=cuda:1,2,3" python -m kvt --device cuda:0 learn \
   --prefill q25-3B --decode q25-72B --fit-device cpu \
   --run-config campaign/q25-drift-mitigation/generated/smoke-rollout-mlp.json
 ```
@@ -111,4 +111,4 @@ Risk is clamped to `[0, 1]` after computing:
 0.5 * drift_score + 0.3 * attention_divergence + 0.2 * hidden_divergence
 ```
 
-The deterministic mapping is low (`<=0.33`) to 128, medium (`<=0.66`) to 256, and high (`>0.66`) to 512 native tokens.
+The deterministic mapping is low (`<=0.33`) to 128, medium (`<=0.66`) to 512, and high (`>0.66`) to 2,048 native tokens. These tiers trade more receiver recomputation for less accumulated transfer error.

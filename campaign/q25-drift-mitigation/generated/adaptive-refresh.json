@@ -15,7 +15,7 @@
   "tiers": {
     "high": {
       "max_risk": 1.0,
-      "native_window": 512
+      "native_window": 2048
     },
     "low": {
       "max_risk": 0.33,
@@ -23,7 +23,7 @@
     },
     "medium": {
       "max_risk": 0.66,
-      "native_window": 256
+      "native_window": 512
     }
   }
 }

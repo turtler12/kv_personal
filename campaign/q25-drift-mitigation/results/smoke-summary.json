@@ -1,0 +1,43 @@
+{
+  "protocol": {
+    "date": "2026-10-24",
+    "pair": "Qwen2.5 3B to 72B",
+    "benchmarks": ["arc_challenge_abcd", "quality_abcd", "contractnli_abcd", "longhealth_abcd"],
+    "examples_per_benchmark": 20,
+    "native_sink": 1,
+    "baseline_native_window": 128,
+    "option_format": "letters",
+    "note": "Smoke screening only. The same first 20 examples were evaluated through the public kvt evaluate-benchmark path."
+  },
+  "training": {
+    "anchor_aware": {
+      "base_heldout_kl": 4.107824206352234,
+      "best_heldout_kl": 0.5938155837357044,
+      "relative_kl_reduction": 0.8554427936,
+      "best_step": 20,
+      "artifact_digest_prefix": "cb18fcc59b81"
+    },
+    "rollout_value_only_mlp": {
+      "base_heldout_kl": 3.772545576095581,
+      "best_heldout_kl": 0.6616230085492134,
+      "relative_kl_reduction": 0.8246205398,
+      "best_step": 20,
+      "artifact_digest_prefix": "e7e84b39d9f4"
+    }
+  },
+  "quality_means": {
+    "native_3b": 0.6875,
+    "native_72b": 0.9125,
+    "frozen_transfer_window128": 0.3875,
+    "anchor_aware_window128": 0.275,
+    "rollout_value_only_window128": 0.3,
+    "frozen_transfer_window512": 0.3875,
+    "frozen_transfer_window2048": 0.5375
+  },
+  "decision": {
+    "promote_anchor_aware": false,
+    "promote_rollout_value_only_mlp": false,
+    "promote_high_risk_window2048": true,
+    "reason": "The trained candidates reduced their own held-out KL but regressed the paired benchmark mean. A 2048-token native refresh improved the frozen mapper mean by 0.15 absolute (38.7% relative), while 512 tokens produced no aggregate improvement."
+  }
+}

@@ -158,8 +158,8 @@ def refresh_policy_config() -> dict[str, Any]:
         "baseline_behavior": {"policy": "disabled", "native_window": None},
         "tiers": {
             "low": {"max_risk": 0.33, "native_window": 128},
-            "medium": {"max_risk": 0.66, "native_window": 256},
-            "high": {"max_risk": 1.0, "native_window": 512},
+            "medium": {"max_risk": 0.66, "native_window": 512},
+            "high": {"max_risk": 1.0, "native_window": 2048},
         },
         "risk": {
             "formula": "0.5*drift_score + 0.3*attention_divergence + 0.2*hidden_divergence",
@@ -188,7 +188,7 @@ def select_refresh(signals: Mapping[str, float] | None = None, *, tier: str | No
         tier = "low" if score <= 0.33 else "medium" if score <= 0.66 else "high"
     else:
         score = risk_score(signals) if signals is not None else None
-    windows = {"low": 128, "medium": 256, "high": 512}
+    windows = {"low": 128, "medium": 512, "high": 2048}
     if tier not in windows:
         raise ValueError("risk tier must be low, medium, or high")
     return {"policy": "adaptive-native-refresh", "risk_tier": tier, "risk_score": score,
