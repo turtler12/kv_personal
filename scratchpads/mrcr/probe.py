@@ -120,6 +120,36 @@ def install(mode: dict, tok) -> None:
     arms.MappedPrefix.pieces = pieces
 
 
+def slice_items(p, ref, ev: str, rule: str) -> list:  # noqa: ANN001
+    """The first K eval items of every document (rule per_doc:K), restricted to the mapped reference arm's window
+    (source and receiver), fixed once in a json file so every arm runs the same ids."""
+    from kvt.evals.benches import bench
+    from kvt.evals.lengths import within_window
+    from kvt.pipeline.steps import eval_items_of
+
+    every = eval_items_of(p.ctx, ref.spec, "eval")
+    by_id = {it.id: it for it in every}
+    f = ROOT / "slices" / f"{ev}-{rule.replace(':', '')}.json"
+    if f.exists():
+        return [by_id[i] for i in json.loads(f.read_text())]
+    k = int(rule.split(":")[1])
+    seen: dict[str, int] = {}
+    picked = []
+    arm = ref.arm()
+    fit = {it.id for it in within_window(ref.spec, every, arm, models=ref.models(), rules=p.ctx.rules,
+                                          tok=p.ctx.tokenizer(arm.model), bench_version=bench(ref.spec.bench).version)}
+    src_arm = type(arm)(kind="native", label="src", model=arm.source, backend=arm.backend)
+    fit &= {it.id for it in within_window(ref.spec, every, src_arm, models=ref.models(), rules=p.ctx.rules,
+                                           tok=p.ctx.tokenizer(arm.source), bench_version=bench(ref.spec.bench).version)}
+    for it in every:
+        if it.id in fit and seen.get(it.doc, 0) < k:
+            seen[it.doc] = seen.get(it.doc, 0) + 1
+            picked.append(it)
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps([it.id for it in picked]))
+    return picked
+
+
 def receiver_kv_heads(receiver) -> int:  # noqa: ANN001
     cfg = getattr(receiver, "config", None) or getattr(receiver.model, "config")
     return int(cfg.num_key_value_heads)
@@ -135,6 +165,10 @@ def main() -> None:
     ap.add_argument("--tag", required=True)
     ap.add_argument("--only", default="", help="comma-separated item-id substrings / RULER task names to keep")
     ap.add_argument("--limit", type=int, default=0, help="first N items only (smoke)")
+    ap.add_argument("--node", default="", help="run this pipeline node's arm instead (e.g. a native node)")
+    ap.add_argument("--slice", default="", help="per_doc:K = the first K eval items of every document (a NON-canonical "
+                                               "diagnostic set; ids fixed once from the mapped node's window, "
+                                               "/root/kvt/probe/slices/<eval>-<slice>.json)")
     a = ap.parse_args()
     from kvt.evals.run import EvalWork, load_arm, run_works
     from kvt.evals.base import ResultRow
@@ -146,10 +180,13 @@ def main() -> None:
 
     t0 = time.time()
     p = planned(Path(a.pipeline), None)
-    node = p.node(f"eval-{a.pair}/map:{a.map}/{a.eval}/screen")
+    ref_node = p.node(f"eval-{a.pair}/map:{a.map}/{a.eval}/screen")
+    node = p.node(a.node) if a.node else ref_node
     body = node.body()
     arm = body.arm()
     items = body.wanted()
+    if a.slice:
+        items = slice_items(p, ref_node.body(), a.eval, a.slice)
     if a.only:
         keys = a.only.split(",")
         items = [it for it in items if any(k in it.id or k == it.meta.get("task") for k in keys)]

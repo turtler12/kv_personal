@@ -40,6 +40,7 @@ def main() -> None:
     ap.add_argument("--arms", nargs="+", required=True)
     ap.add_argument("--by", default="")
     ap.add_argument("--out", default="")
+    ap.add_argument("--probe-only", action="store_true", help="items = the probe arms' common ids (a slice)")
     a = ap.parse_args()
     from kvt.analysis.stats import ClusterBoot
     from kvt.pipeline.runner import planned
@@ -53,7 +54,7 @@ def main() -> None:
         for arm in a.arms:
             kind, name = arm.split(":", 1)
             if kind == "probe":
-                fs = glob.glob(f"/root/kvt/probe/{name}/results/{ev}/mapped/*/*.jsonl")
+                fs = [f for f in glob.glob(f"/root/kvt/probe/{name}/results/{ev}/*/*/*.jsonl") if ".shard" not in f]
                 if not fs:
                     continue
                 vals[arm] = scores(Path(fs[0]), True)
@@ -67,6 +68,9 @@ def main() -> None:
                 if base is None:
                     continue
                 vals[arm] = scores(base, False)
+        if a.probe_only:
+            from kvt.pipeline.steps import eval_items_of
+            items = eval_items_of(p.ctx, ref.spec, "eval")
         ids = [it.id for it in items if all(it.id in v for v in vals.values())]
         docs = {it.id: it.doc for it in items}
         boot = ClusterBoot(ids, docs, n_boot=10000, seed=0)
