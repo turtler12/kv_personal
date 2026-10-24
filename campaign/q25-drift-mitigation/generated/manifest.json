@@ -8,6 +8,16 @@
   "evaluation_policy": "adaptive-refresh.json",
   "onpolicy_frac": 0.25,
   "schema": "q25-drift-mitigation/v1",
+  "smoke_variants": {
+    "anchor-aware": {
+      "file": "smoke-anchor-aware.json",
+      "run_hash": "6874c9c0deb2"
+    },
+    "rollout-mlp": {
+      "file": "smoke-rollout-mlp.json",
+      "run_hash": "740edb39f876"
+    }
+  },
   "variants": {
     "anchor-aware": {
       "file": "anchor-aware.json",
@@ -19,7 +29,7 @@
     },
     "rollout-mlp": {
       "file": "rollout-mlp.json",
-      "run_hash": "b70f56400671"
+      "run_hash": "57bf27775df0"
     }
   }
 }

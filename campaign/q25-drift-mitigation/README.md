@@ -7,7 +7,8 @@ This directory is self-contained orchestration around the frozen
 
 - `baseline-replay`: exact JSON content of the frozen sweep, rewritten only with stable JSON formatting.
 - `anchor-aware`: the frozen recipe with the existing `DistillStage.anchor_tokens=128` knob. This trains in the deploy-matched anchored configuration.
-- `rollout-mlp`: anchor-aware plus `adapter=mlp`, configurable `onpolicy_frac`, and enabled attention-output and hidden-state losses (`loss_attn_out=1.0`, `loss_hidden=1.0`).
+- `rollout-mlp`: anchor-aware plus a value-only MLP residual, configurable `onpolicy_frac`, and conservative auxiliary losses (`loss_attn_out=0.25`, `loss_hidden=0.1`) alongside the primary KL objective.
+- `smoke-anchor-aware` and `smoke-rollout-mlp`: bounded 16-train/4-held-out, 20-step real-GPU fits used to reject broken or unstable candidates before the full 640-step recipes.
 - `adaptive-refresh.json`: evaluation-only policy. A deterministic weighted risk score selects native windows 128, 256, or 512. Disabled mode returns no override, preserving baseline behavior.
 
 Derived candidates preserve the frozen stage-1 `calib_key`, because the base fit is unchanged. They receive new run hashes and campaign-specific store tags. `manifest.json` pins the source path, SHA-256, frozen run hash, frozen calibration key, and materialization parameter.
@@ -23,6 +24,18 @@ python campaign/q25-drift-mitigation/cli.py materialize \
   --base sweeps/1018_g2n8_3b.json \
   --output-dir campaign/q25-drift-mitigation/generated \
   --onpolicy-frac 0.25
+```
+
+Run the bounded real-GPU smoke fits before committing to the full recipes:
+
+```bash
+KVT_SHARD="q25-72B=cuda:1,2,3" python -m kvt learn \
+  --prefill q25-3B --decode q25-72B --device cuda:0 --fit-device cpu \
+  --run-config campaign/q25-drift-mitigation/generated/smoke-anchor-aware.json
+
+KVT_SHARD="q25-72B=cuda:1,2,3" python -m kvt learn \
+  --prefill q25-3B --decode q25-72B --device cuda:0 --fit-device cpu \
+  --run-config campaign/q25-drift-mitigation/generated/smoke-rollout-mlp.json
 ```
 
 Validate deterministic content and immutable provenance:

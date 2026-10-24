@@ -11,6 +11,7 @@ from typing import Any, Iterable, Mapping
 CAMPAIGN_SCHEMA = "q25-drift-mitigation/v1"
 DEFAULT_BASE = Path("sweeps/1018_g2n8_3b.json")
 VARIANT_ORDER = ("baseline-replay", "anchor-aware", "rollout-mlp")
+SMOKE_VARIANTS = ("anchor-aware", "rollout-mlp")
 RUN_FIELDS = {
     "method", "base", "learned_kind", "learned", "ridge_lambda", "k_candidates",
     "kv_nu", "kv_center_ridge", "kv_layer_override", "store_tag", "legacy_id",
@@ -104,13 +105,43 @@ def build_variants(base: Mapping[str, Any], onpolicy_frac: float = 0.25) -> dict
         {
             "anchor_tokens": 128,
             "adapter": "mlp",
+            "train_roles": "value",
             "onpolicy_frac": float(onpolicy_frac),
-            "loss_attn_out": 1.0,
-            "loss_hidden": 1.0,
+            "loss_attn_out": 0.25,
+            "loss_hidden": 0.1,
         },
         "rollout-mlp",
     )
     return {"baseline-replay": baseline, "anchor-aware": anchor, "rollout-mlp": rollout}
+
+
+def build_smoke_variants(base: Mapping[str, Any], onpolicy_frac: float = 0.25) -> dict[str, dict[str, Any]]:
+    """Small real-GPU fits that exercise the exact candidate mechanisms before a full 640-step run."""
+    common = {
+        "n_train": 16,
+        "n_heldout": 4,
+        "context_len": 2048,
+        "continuation": 128,
+        "eff_batch": 1,
+        "steps": 20,
+        "eval_every": 5,
+        "es_patience": 2,
+    }
+    anchor = _derived_config(base, {**common, "anchor_tokens": 128}, "smoke-anchor")
+    rollout = _derived_config(
+        base,
+        {
+            **common,
+            "anchor_tokens": 128,
+            "adapter": "mlp",
+            "train_roles": "value",
+            "onpolicy_frac": float(onpolicy_frac),
+            "loss_attn_out": 0.25,
+            "loss_hidden": 0.1,
+        },
+        "smoke-rollout-mlp",
+    )
+    return {"anchor-aware": anchor, "rollout-mlp": rollout}
 
 
 def refresh_policy_config() -> dict[str, Any]:
@@ -161,8 +192,11 @@ def materialize(base_path: Path, output_dir: Path, onpolicy_frac: float = 0.25) 
     before = base_path.read_bytes()
     base = json.loads(before)
     variants = build_variants(base, onpolicy_frac)
+    smoke = build_smoke_variants(base, onpolicy_frac)
     for name in VARIANT_ORDER:
         atomic_json(output_dir / f"{name}.json", variants[name])
+    for name in SMOKE_VARIANTS:
+        atomic_json(output_dir / f"smoke-{name}.json", smoke[name])
     policy = refresh_policy_config()
     atomic_json(output_dir / "adaptive-refresh.json", policy)
     manifest = {
@@ -171,6 +205,8 @@ def materialize(base_path: Path, output_dir: Path, onpolicy_frac: float = 0.25) 
         "onpolicy_frac": float(onpolicy_frac),
         "variants": {name: {"file": f"{name}.json", "run_hash": variants[name].get("run_hash")}
                      for name in VARIANT_ORDER},
+        "smoke_variants": {name: {"file": f"smoke-{name}.json", "run_hash": smoke[name].get("run_hash")}
+                           for name in SMOKE_VARIANTS},
         "evaluation_policy": "adaptive-refresh.json",
     }
     atomic_json(output_dir / "manifest.json", manifest)
@@ -188,11 +224,18 @@ def validate_materialized(base_path: Path, output_dir: Path) -> list[str]:
     if manifest.get("base") != expected_identity:
         errors.append("immutable base/provenance mismatch")
     expected = build_variants(load_json(base_path), float(manifest.get("onpolicy_frac", 0.25)))
+    expected_smoke = build_smoke_variants(load_json(base_path), float(manifest.get("onpolicy_frac", 0.25)))
     for name in VARIANT_ORDER:
         path = output_dir / f"{name}.json"
         if not path.exists():
             errors.append(f"missing {path.name}")
         elif load_json(path) != expected[name]:
+            errors.append(f"non-deterministic or modified config: {path.name}")
+    for name in SMOKE_VARIANTS:
+        path = output_dir / f"smoke-{name}.json"
+        if not path.exists():
+            errors.append(f"missing {path.name}")
+        elif load_json(path) != expected_smoke[name]:
             errors.append(f"non-deterministic or modified config: {path.name}")
     if load_json(output_dir / "adaptive-refresh.json") != refresh_policy_config():
         errors.append("adaptive refresh policy mismatch")

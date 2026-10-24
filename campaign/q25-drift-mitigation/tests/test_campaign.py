@@ -27,9 +27,10 @@ def test_config_derivation_uses_distill_knobs_and_is_deterministic():
     rollout = first["rollout-mlp"]["learned"]
     assert rollout["anchor_tokens"] == 128
     assert rollout["adapter"] == "mlp"
+    assert rollout["train_roles"] == "value"
     assert rollout["onpolicy_frac"] == 0.4
-    assert rollout["loss_attn_out"] > 0
-    assert rollout["loss_hidden"] > 0
+    assert rollout["loss_attn_out"] == 0.25
+    assert rollout["loss_hidden"] == 0.1
     assert first["anchor-aware"]["run_hash"] != base["run_hash"]
     assert first["rollout-mlp"]["run_hash"] != first["anchor-aware"]["run_hash"]
 
@@ -42,6 +43,18 @@ def test_materialize_does_not_mutate_frozen_baseline(tmp_path):
         json.dumps(json.loads(before), indent=2, sort_keys=True) + "\n"
     ).encode()
     assert core.validate_materialized(BASE, tmp_path) == []
+
+
+def test_smoke_configs_are_bounded_real_gpu_fits():
+    smoke = core.build_smoke_variants(core.load_json(BASE))
+    for candidate in smoke.values():
+        learned = candidate["learned"]
+        assert learned["n_train"] == 16
+        assert learned["n_heldout"] == 4
+        assert learned["context_len"] == 2048
+        assert learned["continuation"] == 128
+        assert learned["steps"] == 20
+    assert smoke["rollout-mlp"]["learned"]["train_roles"] == "value"
 
 
 def test_validation_detects_provenance_or_config_tampering(tmp_path):

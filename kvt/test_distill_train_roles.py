@@ -114,6 +114,7 @@ def test_value_only_allocates_gradients_and_updates_only_values() -> None:
 
 
 def test_value_only_save_load_preserves_frozen_key_and_metadata(tmp_path) -> None:
+    pytest.importorskip("safetensors")
     base = _artifact(key_residual=True)
     cfg = DistillConfig(distill_rank=2, train_roles="value")
     params, coefs, lora, means = init_trainable(base, cfg, torch.device("cpu"))
