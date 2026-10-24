@@ -1,0 +1,30 @@
+# Natives only, full pass (2026-10-24, while the multichat-v3 mix is built; same rule as qwen3.5-q38-natives-full):
+# Qwen3-4B / Qwen3-1.7B sources and the Qwen3-32B receiver on screen8, screens + the full pass (D29: 500 answered
+# items, the pair's window). No maps: native keys do not depend on the recipe, so qwen3-32b-tok reuses these rows.
+# Backends = the pairs' (Qwen3-32B local bf16 by user decision: OpenRouter serves it only in fp8). No TP: every Qwen3
+# model fits one H200 (planner "auto").
+gpus = "auto"
+retries = 3
+retry_backoff_s = [60, 300, 900]
+allow_paid = false
+screen_n = 100
+evals = ["screen8"]
+think = ["off"]
+pass = "full"
+
+[[jobs]]
+pair = "qwen3-4b__qwen3-32b"
+maps = []
+controls = []
+arms = ["native:source", "native:receiver"]
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-32b"
+maps = []
+controls = []
+arms = ["native:source"]
+
+[[plots]]
+name = "qwen3-32b-natives"
+pairs = ["qwen3-4b__qwen3-32b", "qwen3-1.7b__qwen3-32b"]
+arms = ["natives"]
