@@ -110,12 +110,13 @@ with the different held-out docs; not comparable to .714).
 | + KL on the first 64 answer tokens only | .288 | | | | |
 | + adapter rank 64 | .259 | | | | |
 | mix_mrcr_tok (v4 + 48% MRCR rows) | .279 (-.012) | .680 | .380 (+.100*) | .440 | .304 (+.062 [+.003,+.128]*) |
+| mix_mrcr_tok, seed 1 | .266 (-.024) | .639 | .340 (+.060 [+.000,+.126]) | .420 | .290 (+.048 n.s.) |
 | mix2_mrcr_tok (74% MRCR rows) | PENDING | | | | |
 | sup1k_tok_rc (v4 + 276 "repeat your answer" rows) | .249 | .675 | .310 | .440 | |
 
 The LoCoMo slice (vs 1.7B in brackets) is a NON-canonical diagnostic (the canonical screen is one conversation, one
-bootstrap cluster). The generic+MRCR mix is the only arm above the source on it (+.062*, one seed, CI barely clear),
-and it is also the only candidate that keeps every guard (DevEval +.10*).
+bootstrap cluster). The generic+MRCR mix keeps every guard on both seeds (DevEval +.10* / +.06; LoCoMo slice +.062* /
++.048) but ties the source on MRCR (.279 / .266): it is a guard-safe map, not an MRCR fix.
 
 ## 6. Open decisions for the user
 
