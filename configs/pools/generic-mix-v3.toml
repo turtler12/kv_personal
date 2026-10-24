@@ -1,6 +1,6 @@
 # THE build rule of the stage-1 generic pools generic-mix-v3-* (kvt/data/pool.py; docs/DATA.md "Stage 1 docs").
 # ONE knob vs generic-mix-v2.toml (user decision 2026-10-24, D43): a 6th family "multichat" = real multi-turn chats
-# (units pin wildchat-multichat-units-v1: WildChat-4.8M only, filters / decontamination in its provenance,
+# (units pin wildchat-multichat-units-v2: WildChat-4.8M only, filters / decontamination in its provenance,
 # kvt/data/multichat.py), 48 docs, each ONE whole conversation rendered as the BUILD model's own multi-turn chat
 # (kvt.models.chat.unit_text: thinking-off opener + every turn as the template renders it, no generation prompt), the
 # LONGEST conversations of the build's tokenizer first (every one reaches doc_tokens; never packed with another); the
@@ -17,7 +17,7 @@ joiner = "\n\n"
 max_chars = 196608              # 6 x 32768: >= 32768 tokens for any doc under 6 chars / token
 selection = { dataset_name = "kvt-domain/generic-mix-v1", split = "train" }
 chat_render = "receiver"
-multichat = { units = "wildchat-multichat-units-v1", order = "longest" }
+multichat = { units = "wildchat-multichat-units-v2", order = "longest" }
 
 # pool pin -> the model whose tokenizer counts its docs and whose chat format renders its chat units and chats.
 # Qwen3.8 keeps an (empty) reasoning block on EVERY earlier assistant turn, Qwen3.5 drops it, so a multi-turn chat

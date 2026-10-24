@@ -12,6 +12,8 @@ the budget rule, context length L and answer budget A)::
     python -m kvt.data.selfstudy_build pin-units --long <export_dir>            # once: the long units pin
     python -m kvt.data.selfstudy_build build ... --length-rule budget --add-family retrieval|copy|chain|tasks
     python -m kvt.data.selfstudy_build pin-chat-units <am-qwen3 draw.jsonl>     # once: the tasks family's chat units
+    python -m kvt.data.selfstudy_build add-multichat --model M --base <v1 / v2 set> --pool-pin <v3 pool> \\
+        --context-len 32768 --answers-cap 1024 --out-pin generic-selfstudy-v3-<r>   # + the multichat family (D43)
 
 **Per-pair sets** (lily-merge 2026-10-23, decision 4): ``--length-rule v1`` = v1's own rule (:class:`LegacyV1Fit`)
 with every count in the receiver's tokenizer and chat head (a Qwen3 receiver reproduces ``generic-selfstudy-v1`` byte
@@ -2838,7 +2840,7 @@ def pin_chat_units(draw: Path) -> Path:
 
 # ------------------------------------------------------------------------------------------------- multichat family
 MULTICHAT_FAMILY = "multichat"
-MULTICHAT_UNITS_PIN = "wildchat-multichat-units-v1"
+MULTICHAT_UNITS_PIN = "wildchat-multichat-units-v2"
 FAMILIES_MC = (*FAMILIES, MULTICHAT_FAMILY)
 
 
