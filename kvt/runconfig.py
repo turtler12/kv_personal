@@ -216,6 +216,7 @@ class DistillStage:
     # hidden width = rank, carried in the artifact; kvt.mapper.MlpResidual) | "full" (the whole W trained directly from
     # W0, saved as the folded linear map; rank and init_std are unused -- slug "rank<r> adapter:full" keeps them visible)
     adapter: str = "linear"
+    train_roles: str = "both"  # "both" | "key" | "value"; omitted from identity when default
     # 1015 CONTROL (tools/why_long_output.py, never a result map): "cross_doc" = every stage trains on MISMATCHED
     # pairs -- source (A) K/V of document d against target (B) K/V / teacher of document sigma(d) at the same positions
     # (sigma = cyclic shift by one within the run's train docs, and separately within the held-out docs) -> a map with
@@ -234,6 +235,8 @@ class DistillStage:
         if self.adapter not in ("linear", "mlp", "full") or (self.adapter == "mlp" and self.rank < 1):
             raise ValueError(f"DistillStage: adapter must be 'linear', 'mlp' or 'full' (mlp: rank >= 1 = hidden width), got "
                              f"{self.adapter!r} rank {self.rank}")
+        if self.train_roles not in ("both", "key", "value"):
+            raise ValueError(f"DistillStage: train_roles must be 'both', 'key' or 'value', got {self.train_roles!r}")
         if self.continuation_mode not in ("fixed", "natural") or self.chat_layout not in ("prompt", "transcript"):
             raise ValueError(f"DistillStage: continuation_mode {self.continuation_mode!r} / chat_layout "
                              f"{self.chat_layout!r} unknown")
@@ -279,6 +282,7 @@ class DistillStage:
             s = (f"distill traces n{self.n_train}+{self.n_heldout}val T{self.trace_tokens} steps{self.steps}x"
                  f"{self.eff_batch} ({self.steps * self.eff_batch / max(1, self.n_train):.2f} passes/item) "
                  f"rank{self.rank}" + (f" adapter:{self.adapter}" if self.adapter != "linear" else "")
+                 + (f" roles:{self.train_roles}" if self.train_roles != "both" else "")
                  + f" loss:kl{self.loss_kl:g}" + (f" lr:{self.lr_schedule}" if self.lr_schedule != "cosine" else ""))
             if self.trace_target != "model":
                 s += f" targets:{self.trace_target}"
@@ -290,6 +294,7 @@ class DistillStage:
              + (f" prefixes{'+'.join(str(p) for p in self.prefix_mix)}" if self.prefix_mix else "")
              + f" steps{self.steps} ({self.passes_per_doc:.1f} passes/doc) rank{self.rank}"
              + (f" adapter:{self.adapter}" if self.adapter != "linear" else "")
+             + (f" roles:{self.train_roles}" if self.train_roles != "both" else "")
              + (" means:trained" if self.train_means else "") + f" cont{self.continuation}"
              + (f":{self.continuation_source}" if self.continuation_source != "next" else "")
              + (":natural" if self.continuation_mode != "fixed" else ""))
@@ -330,7 +335,7 @@ _HASH_IF_SET = ("lr_schedule", "stopping", "es_patience", "es_min_delta", "es_ev
                 # 1017 anchor-aware distillation (DistillStage only)
                 "anchor_tokens",
                 "draw_len", "prefix_mix", "continuation_source", "chat_layout", "continuation_mode", "min_response", "trace_target", "trace_loss",
-                "adapter", "pair_shuffle")  # warmup_frac, draw_len: CalibStage only (DistillStage's: no default, kept)
+                "adapter", "pair_shuffle", "train_roles")  # defaults omitted for backward-compatible hashes
 
 
 def _base_dict(base: BaseFit) -> dict[str, Any]:
@@ -560,7 +565,7 @@ class RunConfig:
                                   continuation_source=d.continuation_source, chat_layout=d.chat_layout,
                                   continuation_mode=d.continuation_mode, min_response=d.min_response,
                                   trace_target=d.trace_target, trace_loss=d.trace_loss,
-                                  adapter=d.adapter, pair_shuffle=d.pair_shuffle)
+                                  adapter=d.adapter, pair_shuffle=d.pair_shuffle, train_roles=d.train_roles)
             else:
                 distill = base
         return attn, distill
@@ -646,7 +651,7 @@ def _distill_stage(d: Any) -> DistillStage:
                         anchor_tokens=d.anchor_tokens, prefix_mix=tuple(d.prefix_mix),
                         continuation_source=d.continuation_source, chat_layout=d.chat_layout,
                         continuation_mode=d.continuation_mode, min_response=d.min_response,
-                        trace_target=d.trace_target, trace_loss=d.trace_loss)
+                        trace_target=d.trace_target, trace_loss=d.trace_loss, train_roles=d.train_roles)
 
 
 def from_learn_args(map_method: str, calibration: str, flags: list[str] | tuple[str, ...] = (),

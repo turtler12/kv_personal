@@ -132,7 +132,7 @@ class TraceCEObjective(TraceObjective):
 
 
 def fold_lora(base: Any, coefs: dict, lora: dict, means: dict, state: dict | None, *, rank: int,
-              alpha: float | None, adapter: str = "linear") -> Any:
+              alpha: float | None, adapter: str = "linear", train_roles: str = "both") -> Any:
     """The map W0 + scale * A @ B (rank > 0; ``state`` = {(layer, kind): (A, B)}, None = the current params) or the
     full coef (rank 0) as a TransferMapArtifact (the base's metadata). ``adapter="mlp"`` (``state`` entries (U, b1, V)):
     W0 + the non-linear residual, carried as the layer maps' MlpResidual (kvt.distill.adapter_maps; cannot be folded)."""
@@ -141,11 +141,15 @@ def fold_lora(base: Any, coefs: dict, lora: dict, means: dict, state: dict | Non
     from .distill import adapter_maps
     from .mapper import TargetLayerMap
 
-    cfg = DistillConfig(distill_rank=max(rank, 1) if adapter == "mlp" else rank, distill_alpha=alpha, adapter=adapter)
+    cfg = DistillConfig(distill_rank=max(rank, 1) if adapter == "mlp" else rank, distill_alpha=alpha,
+                        adapter=adapter, train_roles=train_roles)
     layer_maps = []
     for li, lm in enumerate(base.layer_maps):
         kinds = {}
         for kind, head_maps in (("key", lm.key_maps), ("value", lm.value_maps)):
+            if train_roles != "both" and train_roles != kind:
+                kinds[kind] = (head_maps, lm.key_mlp if kind == "key" else lm.value_mlp)
+                continue
             entry = (state or (lora if rank > 0 else coefs))[(li, kind)]
             kinds[kind] = adapter_maps(head_maps, coefs[(li, kind)], means[(li, kind)][1], entry, rank=rank, cfg=cfg,
                                        head_dim=base.head_dim)
@@ -235,7 +239,7 @@ def distill_traces(prefill: str, decode: str, base: Any, *, spec: Any, cfg: Dist
         if (step + 1) % cfg.eval_every == 0 or step == cfg.steps - 1:
             state = snapshot()
             if check(step + 1, fold_lora(base, coefs, lora, means, state, rank=rank, alpha=cfg.distill_alpha,
-                                         adapter=cfg.adapter)):
+                                         adapter=cfg.adapter, train_roles=cfg.train_roles)):
                 best_state = state
             print(f"distill(traces): step {step + 1}/{cfg.steps} lr={_cosine_lr(step, cfg):.2e} train KL {tot:.4f}",
                   flush=True)
@@ -245,7 +249,8 @@ def distill_traces(prefill: str, decode: str, base: Any, *, spec: Any, cfg: Dist
                       flush=True)
                 break
     art = base if best_state is None else fold_lora(base, coefs, lora, means, best_state, rank=rank,
-                                                    alpha=cfg.distill_alpha, adapter=cfg.adapter)
+                                                    alpha=cfg.distill_alpha, adapter=cfg.adapter,
+                                                    train_roles=cfg.train_roles)
     del src, tgt, scorer, obj
     empty_cuda()
     improved = tracker.best_step != 0
@@ -265,6 +270,8 @@ def distill_traces(prefill: str, decode: str, base: Any, *, spec: Any, cfg: Dist
         **({"distill_trace_target": cfg.trace_target} if cfg.trace_target != "model" else {}),
         **({"distill_trace_loss": cfg.trace_loss, "distill_selection": "val-item trace CE (first trace_tokens target tokens, evaluation path), early stopping"} if cfg.trace_loss != "kl" else {}),
         **trace_meta("distill", tinfo, vinfo, views, cfg.trace_tokens)})
+    if cfg.train_roles != "both":
+        meta["distill_train_roles"] = cfg.train_roles
     return replace(art, metadata=meta)
 
 

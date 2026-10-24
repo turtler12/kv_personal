@@ -68,6 +68,8 @@ class DistillConfig:
     # (``trainable_rank``); distill_rank and distill_init_std are then unused. The artifact is the trained W (folded
     # linear maps, the usual format). Needs no distill_alpha.
     adapter: str = "linear"
+    # Cache roles Stage 2 may update. "both" is historical behavior; a frozen role is carried through unchanged.
+    train_roles: str = "both"
     # 1015 null-map CONTROL (kvt.runconfig.DistillStage.pair_shuffle): "cross_doc" = stage 1 and stage 2 see mismatched
     # (source doc d, target doc sigma(d)) pairs; sigma = :func:`pair_partner` within the train docs and within the
     # held-out docs. "none" = the normal aligned fit (bitwise unchanged).
@@ -243,6 +245,8 @@ class DistillConfig:
         if self.adapter == "mlp" and (int(self.distill_rank) < 1 or self.distill_alpha is not None):
             raise ValueError("DistillConfig: adapter='mlp' needs distill_rank >= 1 (the hidden width) and no "
                              "distill_alpha")
+        if self.train_roles not in ("both", "key", "value"):
+            raise ValueError(f"DistillConfig: train_roles must be 'both', 'key' or 'value', got {self.train_roles!r}")
         if self.continuation_mode not in ("fixed", "natural"):
             raise ValueError(f"DistillConfig: continuation_mode must be 'fixed' or 'natural', got {self.continuation_mode!r}")
         if self.chat_layout not in ("prompt", "transcript"):
@@ -796,10 +800,11 @@ def init_trainable(base: TransferMapArtifact, cfg: DistillConfig, train_dev: Any
             coef = coef.to(train_dev, torch.float32)
             x_mean = x_mean.to(train_dev, torch.float32)
             y_mean = y_mean.to(train_dev, torch.float32)
-            if cfg.train_means:
+            active = cfg.train_roles == "both" or cfg.train_roles == kind
+            if cfg.train_means and active:
                 y_mean = y_mean.clone().requires_grad_(True)
                 params.append(y_mean)
-            if rank > 0:
+            if rank > 0 and active:
                 in_f, out_f = int(coef.shape[0]), int(coef.shape[1])
                 a = (torch.randn(in_f, rank, device=train_dev) * cfg.distill_init_std).requires_grad_(True)
                 b = torch.zeros(rank, out_f, device=train_dev).requires_grad_(True)
@@ -810,7 +815,7 @@ def init_trainable(base: TransferMapArtifact, cfg: DistillConfig, train_dev: Any
                 else:
                     lora[(li, kind)] = (a, b)
                     params += [a, b]
-            else:
+            elif rank == 0 and active:
                 coef = coef.clone().requires_grad_(True)
                 params.append(coef)
             coefs[(li, kind)] = coef
@@ -1119,13 +1124,13 @@ class DocObjective:
             x_mean, y_mean = self.means[(layer, kind)]
             centered = feats.to(self.train_dev, torch.float32) - x_mean
             flat = centered @ self.coefs[(layer, kind)] + y_mean  # W0 (frozen if rank>0)
-            if self.mlp:  # + non-linear residual gelu(x U + b1) V (differentiable)
+            if self.mlp and (layer, kind) in self.lora:  # + non-linear residual gelu(x U + b1) V
                 u, b1, v = self.lora[(layer, kind)]
                 z = centered @ u + b1
                 if self.z_stats is not None:
                     self.z_stats.add(layer, kind, z)
                 flat = flat + torch.nn.functional.gelu(z) @ v
-            elif rank > 0:  # + low-rank residual A@B (differentiable), optionally scaled alpha / r
+            elif rank > 0 and (layer, kind) in self.lora:  # + low-rank residual A@B, optionally scaled alpha / r
                 a, b = self.lora[(layer, kind)]
                 scale = 1.0 if self.cfg.distill_alpha is None else self.cfg.distill_alpha / rank
                 flat = flat + scale * ((centered @ a) @ b)
@@ -1740,6 +1745,9 @@ def distill_artifact(
             layer = lm.target_layer
             kinds = {}
             for kind, head_maps in (("key", lm.key_maps), ("value", lm.value_maps)):
+                if cfg.train_roles != "both" and cfg.train_roles != kind:
+                    kinds[kind] = (head_maps, lm.key_mlp if kind == "key" else lm.value_mlp)
+                    continue
                 y_mean = state.get((layer, f"{kind}_ymean"), means[(layer, kind)][1])
                 kinds[kind] = adapter_maps(head_maps, coefs[(layer, kind)], y_mean,
                                            state[(layer, kind)], rank=rank, cfg=cfg, head_dim=head_dim)
@@ -1877,6 +1885,8 @@ def distill_artifact(
                          f"hidden={cfg.loss_hidden},every={every}"),
         "distill_selection": "held-out final-logit KL (all objectives)",
     })
+    if cfg.train_roles != "both":
+        meta["distill_train_roles"] = cfg.train_roles
     if cfg.onpolicy_frac > 0:
         meta.update({"distill_onpolicy_frac": str(cfg.onpolicy_frac),
                      "distill_onpolicy_sampling": (f"temp={cfg.onpolicy_temperature},top_p={cfg.onpolicy_top_p},"

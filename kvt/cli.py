@@ -56,6 +56,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_learn.add_argument("--distill-rank", type=int, default=None,
                          help="ridge_distill: low-rank residual rank for Stage 2 (0 = full weights); "
                               "overrides the config default. Smaller rank regularises the adapter.")
+    p_learn.add_argument("--distill-train-roles", choices=("both", "key", "value"), default=None,
+                         help="ridge_distill: train both cache roles (default), keys only, or values only")
     p_learn.add_argument("--distill-steps", type=int, default=None,
                          help="ridge_distill: number of Stage-2 AdamW steps; overrides the config "
                               "default (scale with --distill-docs to keep epochs constant).")
@@ -319,6 +321,8 @@ def learn_stage_configs(args: Any) -> tuple[Any, Any]:
         _distill_over["distill_docs"] = args.distill_docs
     if args.distill_rank is not None:
         _distill_over["distill_rank"] = args.distill_rank
+    if args.distill_train_roles is not None:
+        _distill_over["train_roles"] = args.distill_train_roles
     if args.distill_steps is not None:
         _distill_over["steps"] = args.distill_steps
     if args.distill_seq_len is not None:
