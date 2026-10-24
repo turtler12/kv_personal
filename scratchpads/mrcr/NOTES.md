@@ -182,3 +182,35 @@ Teacher-forced copy test (copytest.py; gold reply teacher-forced after the nativ
 * Mechanism (C): copy-aware decoding over the context ids (keeps no receiver pass; changes what "the map" claims),
   two-pass mapped retrieval + native re-read of the selected message (partial receiver pass: the user's call), source
   fallback router (ceiling ~ max(map, 1.7B)), nonlinear cross-position mapper (weeks; gated by the alpha target).
+
+## 9. Can the map do it WITH REASONING? (user 2026-10-24: "if it cant then its not in the mapped info")
+
+mrcr@on / ruler@on (thinking on: think sampling, 4096 -> retry 8192, scored after </think>; screen n = 100, D29 items
+of the @on window, the same for every arm):
+
+| | off: 1.7B / 8B / map | on: 1.7B / 8B / map |
+|---|---|---|
+| MRCR | .290 / .408 / .244 | .326 / .425 / .240 (map vs 1.7B -.086*) |
+| RULER | .878 / .915 / .667 | .745 / .790 / .568 |
+| RULER multikey_3 | 1.00 / 1.00 / .00 | .50 / 1.00 / .00 |
+| RULER multikey_2 | 1.00 / 1.00 / .62 | .75 / 1.00 / .62 |
+| RULER vt (multi-hop) | .77 / .49 / .20 | .97 / 1.00 / .71 |
+
+(Thinking on costs every arm on cwe / fwe aggregation under the think budget: compare per task.)
+* Verbatim recall (MRCR) and multi-token key binding (multikey_3) are NOT recoverable by reasoning: not in the mapped
+  cache in a usable form. Multi-hop chains (vt) ARE: .20 -> .71 with thinking.
+
+## 10. Teacher-forced copy test (copytest.py) and token-feature filter (feas_tok.py)
+
+| cache | top-1 on gold reply (all 100) | flip-free after 16 tokens | top-1 on the 32 items the 8B copies exactly |
+|---|---|---|---|
+| sup1k_tok | .951 | 1 | .977 |
+| task_mrcr_tok | .980 | 13 | .992 |
+| sup1k_tok + native assistant-reply rows | .991 | 41 | .997 |
+| all native | .991 | 43 | .998 |
+
+Task data halves the per-token copy error but stays far from native; native reply rows = native copy fidelity.
+
+feas_tok (held-out relative error all / rare-token rows): L18 V src_tok .714/.725, rcv_tok (the 8B's own embedding
+rows) .715/.726, + ordered window t-1, t-2 .727/.740; L30 V .686/.703, .686/.703, .695/.715. Receiver embeddings and an
+ordered source window add nothing to a linear per-position map (the window overfits slightly).
