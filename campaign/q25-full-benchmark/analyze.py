@@ -269,39 +269,74 @@ def plot_report(path: Path, aggs: Sequence[Mapping[str, Any]], deltas: Sequence[
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    tasks = sorted({str(r["task"]) for r in aggs if r["task"] != "__overall__"})
+    preferred = [
+        "hellaswag", "piqa", "arc_challenge", "zebralogic", "quality", "contractnli",
+        "bamboo_paperqa", "longhealth", "longbench_v2", "mrcr", "ruler", "locomo",
+    ]
+    observed = {str(r["task"]) for r in aggs if r["task"] != "__overall__"}
+    tasks = [task for task in preferred if task in observed] + sorted(observed - set(preferred))
     score_map = {(str(r["task"]), str(r["arm"])): float(r["mean_score"]) for r in aggs}
-    colors = {"native-3b": "#4C78A8", "native-7b": "#72B7B2", "transfer-3b-72b": "#E45756", "native-72b": "#F2CF5B"}
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(max(10, 1.15 * len(tasks) + 6), 4.8), gridspec_kw={"width_ratios": [1.45, 1]})
-    x = np.arange(len(tasks))
-    width = 0.19
-    for index, arm in enumerate(ARMS):
-        values = [score_map.get((task, arm), np.nan) for task in tasks]
-        ax1.bar(x + (index - 1.5) * width, values, width, label=arm, color=colors[arm], edgecolor="white", linewidth=.5)
-    ax1.set_xticks(x, tasks, rotation=30, ha="right")
-    ax1.set_ylim(0, 1.03)
-    ax1.set_ylabel("Mean score")
-    ax1.set_title("Q25 full benchmark by task")
-    ax1.grid(axis="y", alpha=.22, linewidth=.7)
-    ax1.legend(frameon=False, fontsize=8, ncol=2)
+    labels = {
+        "native-3b": "3B native", "native-7b": "7B native",
+        "transfer-3b-72b": "3B→72B transfer", "native-72b": "72B native",
+    }
+    colors = {"native-3b": "#9AA0A6", "native-7b": "#4C78A8", TRANSFER: "#E45756", "native-72b": "#202124"}
+    markers = {"native-3b": "o", "native-7b": "^", TRANSFER: "D", "native-72b": "s"}
+    fig, (ax1, ax2) = plt.subplots(
+        1, 2, figsize=(10.4, max(5.2, .43 * len(tasks) + 1.5)),
+        gridspec_kw={"width_ratios": [1.08, 1], "wspace": .34},
+    )
+    y = np.arange(len(tasks))
+    offsets = {"native-3b": -.18, "native-7b": -.06, TRANSFER: .06, "native-72b": .18}
+    for arm in ARMS:
+        values = np.asarray([score_map.get((task, arm), np.nan) for task in tasks])
+        ax1.scatter(
+            values, y + offsets[arm], s=30 if arm == TRANSFER else 24,
+            marker=markers[arm], color=colors[arm], edgecolor="white", linewidth=.45,
+            label=labels[arm], zorder=3,
+        )
+    ax1.set_yticks(y, [task.replace("_", " ") for task in tasks])
+    ax1.invert_yaxis()
+    ax1.set_xlim(0, 1.01)
+    ax1.set_xlabel("Benchmark score")
+    ax1.set_title("A   Score by benchmark", loc="left", fontweight="bold", fontsize=10)
+    ax1.grid(axis="x", color="#DADCE0", linewidth=.55, alpha=.75)
+    ax1.legend(frameon=False, fontsize=8, ncol=2, loc="lower left", bbox_to_anchor=(0, 1.01))
 
-    overall = [r for r in deltas if r["task"] == "__overall__"]
-    labels = [str(r["baseline_arm"]) for r in overall]
-    y = np.arange(len(overall))
-    values = np.asarray([float(r["delta"]) for r in overall])
-    lows = np.asarray([float(r["ci95_low"]) for r in overall])
-    highs = np.asarray([float(r["ci95_high"]) for r in overall])
-    if overall:
-        ax2.errorbar(values, y, xerr=np.vstack([values - lows, highs - values]), fmt="o", color=colors[TRANSFER], ecolor="#555555", capsize=4, markersize=7)
-    ax2.axvline(0, color="black", linewidth=.9)
-    ax2.set_yticks(y, [f"vs {label}" for label in labels])
-    ax2.set_xlabel("Transfer score minus native score")
-    ax2.set_title("Overall paired bootstrap 95% CI")
-    ax2.grid(axis="x", alpha=.22, linewidth=.7)
+    delta_map = {(str(r["task"]), str(r["baseline_arm"])): r for r in deltas}
+    for baseline, offset, marker, face in (
+        ("native-3b", -.09, "o", colors[TRANSFER]),
+        ("native-7b", .09, "o", "white"),
+    ):
+        rows = [delta_map.get((task, baseline)) for task in tasks]
+        present = [(index, row) for index, row in enumerate(rows) if row is not None]
+        if not present:
+            continue
+        yy = np.asarray([index + offset for index, _ in present])
+        values = np.asarray([float(row["delta"]) for _, row in present])
+        lows = np.asarray([float(row["ci95_low"]) for _, row in present])
+        highs = np.asarray([float(row["ci95_high"]) for _, row in present])
+        ax2.errorbar(
+            values, yy, xerr=np.vstack([values - lows, highs - values]), fmt=marker,
+            color=colors[TRANSFER], markerfacecolor=face, markeredgecolor=colors[TRANSFER],
+            ecolor="#777777", elinewidth=.85, capsize=2.2, markersize=4.7,
+            label=f"transfer − {labels[baseline]}", zorder=3,
+        )
+    ax2.axvline(0, color="#202124", linewidth=.8, linestyle="--")
+    ax2.set_yticks(y, [""] * len(tasks))
+    ax2.invert_yaxis()
+    ax2.set_xlabel("Paired score difference")
+    ax2.set_title("B   Transfer gain (95% CI)", loc="left", fontweight="bold", fontsize=10)
+    ax2.grid(axis="x", color="#DADCE0", linewidth=.55, alpha=.75)
+    ax2.legend(frameon=False, fontsize=8, loc="lower left", bbox_to_anchor=(0, 1.01))
     for spine in ("top", "right"):
         ax1.spines[spine].set_visible(False)
         ax2.spines[spine].set_visible(False)
-    fig.tight_layout()
+    ax1.spines["left"].set_color("#777777")
+    ax1.spines["bottom"].set_color("#777777")
+    ax2.spines["left"].set_visible(False)
+    ax2.spines["bottom"].set_color("#777777")
+    fig.subplots_adjust(top=.84, bottom=.12, left=.17, right=.98)
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=220, bbox_inches="tight", facecolor="white")
     plt.close(fig)
