@@ -181,9 +181,10 @@ def _forward_capture(model: Any, input_ids: Sequence[int], *, cache: Any | None,
         cache = create_dynamic_cache(_legacy(cache))
     kwargs: dict[str, Any] = {"input_ids": ids, "past_key_values": cache, "use_cache": True,
                               "return_dict": True, "output_attentions": attention}
-    # Modern Qwen2.5 avoids allocating [sequence,vocab] for unselected positions.
-    logit_device = next(model.lm_head.parameters()).device
-    kwargs["logits_to_keep"] = torch.tensor(list(local_positions), device=logit_device, dtype=torch.long)
+    # The capture window is at most 128 tokens, so retaining its logits is small.
+    # Passing tensor indices is unsafe for accelerate-sharded Qwen because final
+    # hidden states and the caller-visible model device may differ.
+    kwargs["logits_to_keep"] = 0
     with torch.inference_mode(), LayerCollector(model, layer_ids, local_positions, attention) as collector:
         try:
             output = model(**kwargs)
@@ -202,8 +203,10 @@ def _forward_capture(model: Any, input_ids: Sequence[int], *, cache: Any | None,
         pos = torch.tensor(absolute, device=k.device, dtype=torch.long)
         key.append(_cpu16(k[0].index_select(-2, pos).movedim(-2, 0)))
         value.append(_cpu16(v[0].index_select(-2, pos).movedim(-2, 0)))
+    logit_positions = torch.tensor(local_positions, device=output.logits.device, dtype=torch.long)
     arrays = {"hidden": np.stack([collector.hidden[i].numpy() for i in layer_ids]),
-              "key": np.stack(key), "value": np.stack(value), "logits": _cpu16(output.logits[0])}
+              "key": np.stack(key), "value": np.stack(value),
+              "logits": _cpu16(output.logits[0].index_select(0, logit_positions))}
     if attention and len(collector.attention) == len(layer_ids):
         arrays["attention"] = np.stack([collector.attention[i].numpy() for i in layer_ids])
     return arrays
