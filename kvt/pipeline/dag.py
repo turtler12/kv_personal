@@ -492,7 +492,7 @@ class _Builder:
         here (no data pin / tokenizer: CPU planning), :func:`stage_tokens` with a warning. The step reads the tokens
         from its args and runs only items within them (``EvalBody.wanted``)."""
         from kvt.evals.benches import bench
-        from kvt.evals.lengths import arm_window, item_lengths
+        from kvt.evals.lengths import LazyLengths, arm_window
         from kvt.pipeline.steps import eval_items_of, pair_items_of
 
         src = self.model(arm.source) if arm.source else None          # type: ignore[attr-defined]
@@ -503,7 +503,7 @@ class _Builder:
         try:
             keep = set(pair_items_of(self.ctx, spec, pair.name, n)[0])
             items = [it for it in eval_items_of(self.ctx, spec, "eval") if it.id in keep]
-            lens = self.ctx.cached(("lengths", spec.id, dec.name, arm.kind), lambda: item_lengths(  # type: ignore[attr-defined]
+            lens = self.ctx.cached(("lengths", spec.id, dec.name, arm.kind), lambda: LazyLengths(  # type: ignore[attr-defined]
                 spec, eval_items_of(self.ctx, spec, "eval"), dec, self.ctx.tokenizer(dec.name),
                 bench_version=bench(spec.bench).version, qonly=arm.kind == "qonly"))   # type: ignore[attr-defined]
             needs = [lens[it.id].need for it in items if lens[it.id].need <= window]

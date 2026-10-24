@@ -66,6 +66,44 @@ part of the recipe.
 | families | code, dialogue, web, puzzle, chat (48 docs each in the 240-doc pool) | the same five, 276 rows each, interleaved |
 | per-pair? | yes: one build per tokenizer (same sources, order and split; only cut points differ) | v1: one Qwen-counted set for every pair (legacy for non-Qwen3 pairs); v2: one build per receiver tokenizer + chat head (track C) |
 
+## Fast data builds (every builder; user 2026-10-24: "this should never happen again")
+
+Adding anything to a data mix, under any context constraint, must take minutes. The v4 multichat mix took hours on
+2026-10-24: every WildChat row (3.2M) turned into Python, every conversation rendered and tokenized in six templates to
+pick 48 docs, every cut point of every scanned conversation tokenized, one core per build. Every builder under
+`kvt/data` (and the eval first plan, `kvt/evals/lengths.py`) follows these rules (helpers: `kvt/data/fastbuild.py`):
+
+1. **Seeded order, stream, stop when the quotas fill**; never scan everything. (`multichat pin-units --max-units N
+   --pin <new>`: seeded file order, early exit; stage-2 multichat rows stop when the bins are full and the history
+   ladder stops at the longest open bin; pool packing stops at `docs_per_family`; D29 eval lengths: `LazyLengths`
+   builds the prompts the walk reaches, not the eval.)
+2. **Cheap filters first**; expensive ones (13-gram decontamination / degeneracy, tokenization, special-token checks)
+   only on the survivors. (pin-units: an arrow prefilter on turn count / language / toxic / chars before any Python
+   row, one-paste and junk before the 13-grams.)
+3. **Length quotas rank by a cheap length and tokenize only what can win.** When the pick must stay exact, rank by an
+   upper bound and stop when the quota-th pick beats the next bound (multichat docs: tokens <= utf-8 bytes + 4 per
+   turn; ~1,300 of 7,196 candidates tokenized). A fixed "4 x quota by chars" is NOT exact here (dense chats reach 0.78
+   tokens / char; it changed a v4 pick). Cut points / bins: count each turn once and add (exact at turn markers) or
+   estimate from a measured chars-per-token, then count the chosen rows exactly and rebuild exactly on any miss.
+4. **Parallelize what is left**: `--jobs`, default `min(cores, 32)` (`fastbuild.pmap`: forked workers, results in
+   order; the same pins at any `--jobs`).
+5. **Builds run concurrently; each step starts when its own input exists** (`python -m kvt.data.fastbuild run
+   <plan.toml>`: `[[step]]` = `makes` / `needs` / `cmd`; pools of every model together, a model's stage-2 set as
+   soon as its pool pin exists; a pool pin is all stage 1 needs).
+
+Exactness: same inputs (+ seed) give the same pins; a fast path that could differ is checked and falls back to the
+exhaustive rule. Existing pins are never rebuilt in place (the plan runner skips a pin that exists); new builds record
+`builder_version` in their manifest. Measured on the pod CPU (2026-10-24, real inputs, scratch root, outputs compared
+byte for byte with the pins):
+
+| build | old path (wall) | fast path (wall, `taskset` 64 cores, `--jobs` 32) | output vs the pin |
+|---|---|---|---|
+| pool `generic-mix-v4-qwen3` | ~6 min | 39 s (multichat walk: 7,196 candidates, ~1,300 tokenized) | `.jsonl` byte-identical (sha256 c9bb5511...); manifest: only `multichat_build` (walk record, `builder_version`) |
+| prompt set `generic-selfstudy-v4-qwen3` (add-multichat) | 175 s (`built_seconds` in its manifest; ~10-12 min wall end to end) | 25 s | `contexts.jsonl` + `multichat_rows.json` byte-identical (d1a89e99..., 1db6e8a9...); manifest: pin names, `builder_version`, seconds |
+
+Not re-timed: the units pin (`multichat pin-units`, ~20 min old) and the eval first plan (D29 lengths, 25+ min old
+single core); their fast paths are covered by the CPU tests (`tests/data/test_fast_builds.py`) only.
+
 ## Stage 1 docs: `generic-mix-v1`
 - **v2 rule** (`configs/pools/generic-mix-v2.toml`, lily-merge track B): v1's rule + `chat_render = "receiver"`: the
   583 chat units (stored in Qwen3 markup) are parsed back into messages and rendered in each build model's OWN chat

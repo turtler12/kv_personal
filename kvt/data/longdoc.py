@@ -370,11 +370,13 @@ class Bench:
         n_doc = np.array([len(g) for _, g in docs], dtype=np.int64)
         hs = np.concatenate([g for _, g in docs]) if docs else np.empty(0, np.uint64)
         dd = np.repeat(np.arange(len(docs), dtype=np.int64), n_doc)
-        o = np.argsort(hs, kind="stable")
+        o = np.argsort(hs)                 # (the order among equal hashes is never read: doc_counts counts them)
         return cls(name, ids, hs[o], dd[o], n_doc)
 
     def universe(self) -> np.ndarray:
-        return np.unique(self.hashes)
+        """The sorted unique hashes (``hashes`` is sorted: one linear pass, no re-sort)."""
+        h = self.hashes
+        return h[np.r_[True, h[1:] != h[:-1]]] if len(h) else h
 
     def doc_counts(self, grams: np.ndarray) -> np.ndarray:
         """Per bench doc: how many of ``grams`` (unique) it holds."""

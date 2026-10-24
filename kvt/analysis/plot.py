@@ -161,7 +161,7 @@ class PlotInputs:
         from kvt.analysis.results import item_list
         from kvt.config.load import load_endpoints, load_globals, load_model, load_pair
         from kvt.evals.benches import bench
-        from kvt.evals.lengths import item_lengths, pair_refused
+        from kvt.evals.lengths import LazyLengths, pair_refused
         from kvt.evals.protocol import eval_items
         from kvt.models.registry import load_tokenizer
 
@@ -171,7 +171,7 @@ class PlotInputs:
         def lengths_of(spec: EvalSpec, model: str) -> Mapping[str, ItemLength]:
             b = bench(spec.bench)
             items = eval_items(spec, b, "eval", rules=rules)
-            return item_lengths(spec, items, load_model(model), tok_of(model), bench_version=b.version)
+            return LazyLengths(spec, items, load_model(model), tok_of(model), bench_version=b.version)
 
         def refused_of(spec: EvalSpec, pair: str) -> Collection[str]:
             items = eval_items(spec, bench(spec.bench), "eval", rules=rules)

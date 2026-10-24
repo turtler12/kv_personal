@@ -47,7 +47,10 @@ def test_filters() -> None:
     assert f(conv(2, 50)["messages"], language="English", flagged=False) == "short"
     echo = [dict(m) for m in ok]     # the last answer echoes the whole transcript
     echo[-1]["content"] = "\n".join(m["content"] for m in ok) * 2
-    assert f(echo, language="English", flagged=False) == "degenerate"
+    assert f(echo, language="English", flagged=False) == "one_paste"   # cheapest first: one paste before 13-grams
+    assert MC.degeneracy(echo)[1] >= MC.ECHO_MAX                         # (the 13-gram rule drops it too)
+    loop = [{"role": m["role"], "content": "the same answer again and again " * 600} for m in ok]
+    assert f(loop, language="English", flagged=False) == "degenerate"
     paste = [dict(m) for m in ok]
     paste[0]["content"] = " ".join(f"p{j}" for j in range(30000))
     assert f(paste, language="English", flagged=False) == "one_paste"
