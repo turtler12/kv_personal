@@ -54,26 +54,40 @@ UNCHANGED = {
     ("qwen3-0.6b__qwen3-1.7b", "smoke"): "1b4441ab35b8e4b6",
 }
 # The non-Qwen3 pairs' own data (track C pins) and their canonical generic map (configs/recipes.toml header).
-OWN = {"ministral-3b__mistral-128b": ("sup1k_nu16_tok", "generic-mix-v2-mistral-128b",
-                                      "generic-selfstudy-v2-mistral-128b"),
-       "glm4.7-flash__glm5.3": ("sup1k", "generic-mix-v2-glm5.3", "generic-selfstudy-v2-glm5.3"),
-       "qwen3.5-0.8b__qwen3.5-4b": ("sup1k_s2", "generic-mix-v2-qwen3.5", "generic-selfstudy-v2-qwen3.5"),
-       "qwen3.5-2b__qwen3.5-4b": ("sup1k_s2", "generic-mix-v2-qwen3.5", "generic-selfstudy-v2-qwen3.5"),
-       "qwen3.5-2b__qwen3.5-9b": ("sup1k_s2", "generic-mix-v2-qwen3.5", "generic-selfstudy-v2-qwen3.5"),
-       "qwen3.5-2b__qwen3.5-27b": ("sup1k_s2", "generic-mix-v2-qwen3.5", "generic-selfstudy-v2-qwen3.5"),
-       "qwen3.5-2b__qwen3.8-27b": ("sup1k_s2", "generic-mix-v2-qwen3.5", "generic-selfstudy-v2-qwen3.8")}
+OWN = {"ministral-3b__mistral-128b": ("sup1k_nu16_tok", "generic-mix-v3-mistral-128b",
+                                      "generic-selfstudy-v3-mistral-128b"),
+       "glm4.7-flash__glm5.3": ("sup1k_tok", "generic-mix-v3-glm5.3", "generic-selfstudy-v3-glm5.3"),
+       "qwen3.5-0.8b__qwen3.5-4b": ("sup1k_s2_tok", "generic-mix-v3-qwen3.5", "generic-selfstudy-v3-qwen3.5"),
+       "qwen3.5-2b__qwen3.5-4b": ("sup1k_s2_tok", "generic-mix-v3-qwen3.5", "generic-selfstudy-v3-qwen3.5"),
+       "qwen3.5-2b__qwen3.5-9b": ("sup1k_s2_tok", "generic-mix-v3-qwen3.5", "generic-selfstudy-v3-qwen3.5"),
+       "qwen3.5-2b__qwen3.5-27b": ("sup1k_s2_tok", "generic-mix-v3-qwen3.5", "generic-selfstudy-v3-qwen3.5"),
+       "qwen3.5-2b__qwen3.8-27b": ("sup1k_s2_tok", "generic-mix-v3-qwen3.8", "generic-selfstudy-v3-qwen3.8"),
+       "qwen3.5-4b__qwen3.8-27b": ("sup1k_s2_tok", "generic-mix-v3-qwen3.8", "generic-selfstudy-v3-qwen3.8"),
+       "gemma-4-e2b__gemma-4-31b": ("sup1k_nu15_p128_tok", "generic-mix-v3-gemma4", "generic-selfstudy-v3-gemma4")}
+
+
+# D43 (2026-10-24): the pairs' data moved to the v3 pins (+ the v3 stage-2 sizing of the generic recipes).
+V3_DATA = {"generic-mix-v3-qwen3": "generic-mix-v1", "generic-selfstudy-v3-qwen3": "generic-selfstudy-v1"}
+V3_SIZE = {"n_train": (1536, 1280), "n_heldout": (120, 100), "prompt_cap": (31744, 8192), "context_len": (32768, 9216)}
 
 
 @pytest.mark.parametrize(("pair", "m"), list(UNCHANGED))
 def test_map_keys_unchanged(pair: str, m: str) -> None:
-    """Byte-equal but for the mapping protocol D27 (2026-10-23): the self-study recipes that took the preset's
-    ``stage2.data.mapped`` ("context+instruction" -> "context_only") re-key by that one field, nothing else."""
+    """Byte-equal but for the mapping protocol D27 (2026-10-23: the self-study recipes that took the preset's
+    ``stage2.data.mapped``, "context+instruction" -> "context_only") and the v3 data of D43 (the pair's v3 pool /
+    prompt set and their stage-2 sizing 1,536 / 120 / 31,744 / 32,768): with those set back, nothing else differs."""
     from dataclasses import replace
 
     method = load_pair(pair, maps=[m]).maps[m].method
+    docs = method.stage1.docs
+    method = replace(method, stage1=replace(method.stage1, docs=replace(docs, name=V3_DATA.get(docs.name, docs.name))))
     data = getattr(method.stage2, "data", None)
-    if getattr(data, "mapped", None) == "context_only":
-        method = replace(method, stage2=replace(method.stage2, data=replace(data, mapped="context+instruction")))
+    if data is not None and hasattr(data, "prompts"):
+        back = {k: old for k, (new, old) in V3_SIZE.items() if getattr(data, k) == new and data.prompts in V3_DATA}
+        data = replace(data, prompts=V3_DATA.get(data.prompts, data.prompts), **back)
+        if data.mapped == "context_only":
+            data = replace(data, mapped="context+instruction")
+        method = replace(method, stage2=replace(method.stage2, data=data))
     assert h16(plain(method)) == UNCHANGED[(pair, m)]
 
 

@@ -189,18 +189,18 @@ def test_recipes_load() -> None:
 def test_gemma4_job_is_canonical() -> None:
     """The Gemma 4 pipeline (merge 2026-10-23): screen8 at n = 100 (thinking off except zebralogic@on), the canonical
     map's native-head arm with the standard arms, one plot, answers and the 31B's natives on the pinned OpenRouter bf16
-    endpoint ("auto", D40; choice evals local, D41), the source local, the pair's v2 pins."""
+    endpoint ("auto", D40; choice evals local, D41), the source local, the pair's v3 pins (D43)."""
     reg = load_evals()
     pipe = _pipeline("gemma4")
     (job,) = pipe.jobs
     assert job.pair == "gemma-4-e2b__gemma-4-31b" and job.think == ("off",)
     assert list(job.eval_ids(reg)) == list(reg.select(("screen8",), ("off",)))
     assert (pipe.pass_, pipe.screen_n) == ("screen", 100)
-    assert job.arms == ("native:source", "map:sup1k_nu15_p128", "native:receiver", "qonly:receiver")
+    assert job.arms == ("native:source", "map:sup1k_nu15_p128_tok", "native:receiver", "qonly:receiver")   # D42
     assert [p.name for p in pipe.plots] == ["gemma-4-e2b_gemma-4-31b"]
     for pair in ("gemma-4-e2b__gemma-4-31b", "gemma-4-e4b__gemma-4-31b"):
         d = load_pair(pair).data
-        assert d is not None and (d.pool, d.prompts) == ("generic-mix-v2-gemma4", "generic-selfstudy-v2-gemma4")
+        assert d is not None and (d.pool, d.prompts) == ("generic-mix-v3-gemma4", "generic-selfstudy-v3-gemma4")   # D43
     b = load_pair("gemma-4-e2b__gemma-4-31b").backends
     assert b.answers == "openrouter:gemma4-31b-crusoe-bf16"
     assert dict(b.natives) == {"gemma-4-e2b": "hf", "gemma-4-31b": "openrouter:gemma4-31b-crusoe-bf16"}
@@ -547,10 +547,10 @@ def test_model_rules_of_the_non_qwen_pairs() -> None:
         d = load_pair(pair, maps=(recipe,)).maps[recipe].method.stage1.docs
         return d.name, d.context_len
 
-    assert docs("ministral-3b__mistral-128b", "sup1k_nu16") == ("generic-mix-v2-mistral-128b", 32768)   # track C
-    assert docs("glm4.7-flash__glm5.3") == ("generic-mix-v2-glm5.3", 32768)
-    assert docs("qwen3-1.7b__qwen3-8b") == ("generic-mix-v1", 32768)
-    assert docs("gemma-4-e2b__gemma-4-31b", "sup1k_nu15_p128") == ("generic-mix-v2-gemma4", 32768)
+    assert docs("ministral-3b__mistral-128b", "sup1k_nu16") == ("generic-mix-v3-mistral-128b", 32768)   # D43
+    assert docs("glm4.7-flash__glm5.3") == ("generic-mix-v3-glm5.3", 32768)
+    assert docs("qwen3-1.7b__qwen3-8b") == ("generic-mix-v3-qwen3", 32768)
+    assert docs("gemma-4-e2b__gemma-4-31b", "sup1k_nu15_p128") == ("generic-mix-v3-gemma4", 32768)
     glm = load_pair("glm4.7-flash__glm5.3", maps=("sup1k",)).maps["sup1k"].method.stage1
     assert dict(glm.intercept) == {"*": "none", "index": "auto"}   # type: ignore[union-attr]
 

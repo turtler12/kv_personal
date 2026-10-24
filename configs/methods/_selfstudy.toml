@@ -6,10 +6,10 @@ kind = "selfstudy"
 prompts = "{prompts}"           # the pair's [data].prompts (kvt.config.load.PAIR_SLOTS)
 mapped = "context_only"         # the mapping protocol D27 (docs/CANONICAL_RECIPE.md section 2): only the context is
                                 # mapped; head + instruction native (legacy "context+instruction" before 2026-10-23)
-n_train = 1536                  # the v3 sets (D43): 1,656 rows = 6 families x 276, the first 120 held out (v1 / v2: the
-n_heldout = 120                 # 1,380-row sets were 1,280 + 100; a recipe naming one sets those explicitly)
-prompt_cap = 31744              # = context_len - cont.length; over-cap rows are skipped (DECISIONS #35). v3: multichat
-context_len = 32768             # histories up to 31,744 tokens (the five base families stay <= 8,192)
+n_train = 1280
+n_heldout = 100
+prompt_cap = 8192               # = context_len - cont.length; over-cap rows are skipped (DECISIONS #35)
+context_len = 9216
 answers_cap = 1024              # DECISIONS #5
 [stage2.cont]
 source = "stored"
