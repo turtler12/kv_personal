@@ -14,7 +14,8 @@ adversarial critic against the result files (its corrections are applied below).
   On the canonical one-conversation screen (conv-26) the map is .294 vs .334.
 * MRCR: map .244 vs 1.7B .290 (-.046 n.s.), 8B .408. The best MRCR arm, an MRCR-matched task map (seed 1), is .354
   (+.064 [-.006,+.135] vs the source, n.s. vs the 8B) but costs RULER -.081* and ZebraLogic -.22* (seed 0: .327,
-  ZebraLogic -.16*). The guard-safe version (generic + 48% MRCR rows) is .279 (a tie) with DevEval +.10* (one seed).
+  ZebraLogic -.16*). The guard-safe version (generic + 48% MRCR rows) ties the source on MRCR on both seeds (.279 /
+  .266) and keeps every guard (DevEval +.10* / +.06); at 74% MRCR rows it is .303 (a tie) and the guards start to slip.
 
 **Where MRCR is lost (measured):**
 * Outcomes: picking the wrong instance of a repeated request is the RECEIVER's own habit (8B 60/100, map 47). The
