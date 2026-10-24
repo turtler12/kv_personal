@@ -37,6 +37,7 @@ def main() -> None:
     ap.add_argument("--lam", type=float, default=0.01)
     ap.add_argument("--hidden", type=int, default=4096)
     ap.add_argument("--epochs", type=int, default=6)
+    ap.add_argument("--stride", type=int, default=6, help="pool rows[::stride] (6 -> 48 docs, 3 -> 96)")
     ap.add_argument("--out", default="/root/kvt/logs/mrcr/feas_mlp.json")
     a = ap.parse_args()
     from kvt.data.sources import read_pin
@@ -53,7 +54,7 @@ def main() -> None:
                       speed=node_speed(p.ctx, node, p.ctx.pipeline), rules=p.ctx.rules, tokens=a.tokens)
     src, rec, tok = loaded.source, loaded.decoder, loaded.tok
     _m, _s, rows = read_pin("generic-mix-v4-qwen3")
-    texts = [r["text"] for r in rows[::6]]
+    texts = [r["text"] for r in rows[::a.stride]]
     S, T = len(src.model.model.layers), len(rec.model.model.layers)
     targets = [int(x) for x in a.targets.split(",")]
     slots = a.slots.split(",")
