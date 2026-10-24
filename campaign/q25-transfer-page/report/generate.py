@@ -18,7 +18,8 @@ COLORS = {"native-3b": "#9AA0A6", "native-7b": "#4C78A8", "transfer-3b-72b": "#E
 FIGURES = (
     "ttft_quality_frontier", "latency_quality_tradeoff", "phase_breakdown",
     "context_ttft", "benchmark_profile", "native_model_size_quality",
-    "memory_context_scaling", "decode_throughput",
+    "memory_context_scaling", "decode_throughput", "ttft_speedup",
+    "context_quality_f1",
 )
 
 
@@ -113,7 +114,7 @@ def build_web_data(quality: Mapping[str, Any], performance: Any,
                        "sunk_source_ttft_ms_p50": _metric(row, "sunk_source_ttft_ms"),
                        "total_latency_ms_p50": _metric(row, "total_latency_ms")})
 
-    return {
+    result = {
         "schema_version": SCHEMA,
         "definitions": {
             "cold_e2e_ttft_ms": "source prefill + mapping/transfer + native sink refresh + target first token",
@@ -133,11 +134,66 @@ def build_web_data(quality: Mapping[str, Any], performance: Any,
                        "context_schema": context.get("schema_version") if context else None,
                        "hidden_schema": hidden.get("schema_version") if hidden else None},
     }
+    result["observations"] = _observations(result)
+    return result
 
 
 def _metric(row: Mapping[str, Any], name: str, stat: str = "p50") -> float | None:
     metrics = row.get("metrics")
     return _finite(metrics.get(name, {}).get(stat)) if isinstance(metrics, dict) else None
+
+
+def _observations(data: Mapping[str, Any]) -> dict[str, Any]:
+    """Summarize only comparisons supported by the supplied report inputs."""
+    overall = {r["arm"]: r["mean_score"] for r in data["quality"]
+               if r["task"] == "__overall__" and r["mean_score"] is not None}
+    transfer_score = overall.get("transfer-3b-72b")
+    benchmark_quality = []
+    if transfer_score is not None:
+        for arm in ARM_ORDER:
+            if arm == "transfer-3b-72b" or arm not in overall:
+                continue
+            delta = transfer_score - overall[arm]
+            benchmark_quality.append({"baseline_arm": arm, "transfer_score": transfer_score,
+                                      "baseline_score": overall[arm], "delta": delta,
+                                      "outcome": "win" if delta > 0 else "loss" if delta < 0 else "tie"})
+
+    task_results = []
+    for row in data["quality_deltas"]:
+        delta = row.get("delta")
+        if delta is None or row.get("transfer_arm") != "transfer-3b-72b":
+            continue
+        task_results.append({"task": row.get("task"), "baseline_arm": row.get("baseline_arm"),
+                             "delta": delta, "outcome": "win" if delta > 0 else "loss" if delta < 0 else "tie",
+                             "ci95_low": _finite(row.get("ci95_low")), "ci95_high": _finite(row.get("ci95_high")),
+                             "n_pairs": row.get("n_pairs")})
+
+    ok = {(r["arm"], r["context_length"]): r for r in data["performance"] if r["status"] == "ok"}
+    crossovers, throughput = [], []
+    for native in ("native-3b", "native-7b", "native-72b"):
+        comparable = sorted(length for arm, length in ok if arm == native and ("transfer-3b-72b", length) in ok)
+        for metric in ("cold_e2e_ttft_ms", "sunk_source_ttft_ms"):
+            points = []
+            for length in comparable:
+                transfer_value, native_value = _metric(ok[("transfer-3b-72b", length)], metric), _metric(ok[(native, length)], metric)
+                if transfer_value is not None and native_value is not None and transfer_value > 0:
+                    points.append({"context_length": length, "speedup": native_value / transfer_value})
+            if points:
+                winners = [p for p in points if p["speedup"] >= 1.0]
+                crossovers.append({"baseline_arm": native, "metric": metric, "points": points,
+                                   "first_transfer_not_slower_context": winners[0]["context_length"] if winners else None})
+        for length in comparable:
+            transfer_tps, native_tps = _metric(ok[("transfer-3b-72b", length)], "decode_tps"), _metric(ok[(native, length)], "decode_tps")
+            if transfer_tps is not None and native_tps is not None and native_tps != 0:
+                throughput.append({"baseline_arm": native, "context_length": length,
+                                   "transfer_tps": transfer_tps, "baseline_tps": native_tps,
+                                   "ratio": transfer_tps / native_tps,
+                                   "relative_difference": (transfer_tps - native_tps) / native_tps})
+
+    ooms = [{"arm": r["arm"], "context_length": r["context_length"], "reason": r["reason"]}
+            for r in data["performance"] if r["status"] == "oom"]
+    return {"benchmark_wide_quality": benchmark_quality, "task_specific": task_results,
+            "latency_crossover": crossovers, "throughput_similarity": throughput, "ooms": ooms}
 
 
 def write_json(path: Path, value: Any) -> None:
@@ -236,6 +292,57 @@ def render_figures(data: Mapping[str, Any], output_dir: Path) -> list[str]:
         xy = [(r["context_length"], _metric(r, "decode_tps")) for r in perf if r["arm"] == arm and _metric(r, "decode_tps") is not None]
         if xy: ax.plot([a for a, _ in xy], [b for _, b in xy], marker="o", color=COLORS[arm], label=ARM_LABELS[arm])
     ax.set(xscale="log", xlabel="Context tokens", ylabel="Decode tokens / second (p50)", title="Decode throughput"); ax.grid(alpha=.25); ax.legend(frameon=False); _note_missing(ax, data); finish(fig, "decode_throughput")
+
+    fig, axes = plt.subplots(1, 2, figsize=(11.2, 4.2), sharey=True, constrained_layout=True)
+    perf_index = {(r["arm"], r["context_length"]): r for r in perf}
+    for ax, metric, title in zip(axes, ("cold_e2e_ttft_ms", "sunk_source_ttft_ms"),
+                                 ("Cold TTFT speedup", "Sunk-source TTFT speedup")):
+        for native in ("native-3b", "native-7b", "native-72b"):
+            xy = []
+            for (arm, length), transfer_row in sorted(perf_index.items(), key=lambda item: item[0][1]):
+                native_row = perf_index.get((native, length))
+                if arm != "transfer-3b-72b" or native_row is None:
+                    continue
+                transfer_value, native_value = _metric(transfer_row, metric), _metric(native_row, metric)
+                if transfer_value is not None and native_value is not None and transfer_value > 0:
+                    xy.append((length, native_value / transfer_value))
+            if xy:
+                ax.plot([x for x, _ in xy], [y for _, y in xy], marker="o", color=COLORS[native], label=f"vs {ARM_LABELS[native]}")
+        ax.axhline(1, color="#555", lw=.9, ls=":")
+        ax.set(xscale="log", xlabel="Context tokens", title=title); ax.grid(alpha=.25)
+        ax.text(.01, .02, ">1× favors transfer", transform=ax.transAxes, fontsize=8, color="#555")
+    axes[0].set_ylabel("Native TTFT / transfer TTFT")
+    axes[1].legend(frameon=False)
+    _note_missing(axes[1], data); finish(fig, "ttft_speedup")
+
+    fig, ax = plt.subplots(figsize=(7.4, 4.6))
+    context = data.get("context_quality") or {}
+    cells = context.get("cells", []) if isinstance(context, dict) else []
+    classes = sorted({str(r.get("benchmark_class", "unknown")) for r in cells})
+    for arm in ARM_ORDER:
+        for klass in classes:
+            xy = sorted((int(r["context_length"]), _finite(r.get("f1"))) for r in cells
+                        if r.get("arm") == arm and str(r.get("benchmark_class", "unknown")) == klass)
+            xy = [(x, y) for x, y in xy if y is not None]
+            if xy:
+                label = ARM_LABELS[arm] if len(classes) == 1 else f"{ARM_LABELS[arm]} ({klass})"
+                ax.plot([x for x, _ in xy], [y for _, y in xy], marker="o", color=COLORS[arm], label=label)
+    if cells:
+        lengths = sorted({int(r["context_length"]) for r in cells})
+        present = {(str(r.get("arm")), int(r["context_length"])) for r in cells}
+        perf_status = {(r["arm"], r["context_length"]): r["status"] for r in data["performance"]}
+        unavailable = [(arm, length, perf_status.get((arm, length), "missing"))
+                       for arm in ARM_ORDER for length in lengths if (arm, length) not in present]
+        for arm, length, status in unavailable:
+            ax.scatter([length], [-.035], marker="x" if status == "oom" else "|", color=COLORS[arm], clip_on=False)
+            ax.annotate(f"{ARM_LABELS[arm]} {status.upper()}", (length, -.035), rotation=45, fontsize=6,
+                        xytext=(2, -2), textcoords="offset points", va="top")
+    else:
+        ax.text(.5, .5, "Context-quality input unavailable", transform=ax.transAxes, ha="center", va="center")
+    ax.set(xscale="log", ylim=(-.08, 1.05), xlabel="Context tokens", ylabel="Controlled F1",
+           title="Controlled context quality across available arms")
+    ax.grid(alpha=.25); ax.legend(frameon=False, fontsize=7, ncol=2) if cells else None
+    finish(fig, "context_quality_f1")
 
     if data.get("hidden_diagnostics"):
         hidden = data["hidden_diagnostics"]; fig, axes = plt.subplots(2, 2, figsize=(9, 6.5), constrained_layout=True)

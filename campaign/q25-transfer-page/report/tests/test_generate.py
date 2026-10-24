@@ -28,6 +28,13 @@ def test_web_data_labels_missing_oom_negative_and_ttft():
     transfer = next(row for row in data["joined_frontier"] if row["arm"] == "transfer-3b-72b" and row["context_length"] == 2048)
     assert transfer["cold_e2e_ttft_ms_p50"] == 15
     assert transfer["sunk_source_ttft_ms_p50"] == 5
+    observations = data["observations"]
+    assert next(r for r in observations["benchmark_wide_quality"] if r["baseline_arm"] == "native-72b")["outcome"] == "loss"
+    assert observations["task_specific"][0]["outcome"] == "loss"
+    assert observations["task_specific"][0]["delta"] == -0.05
+    assert next(r for r in observations["latency_crossover"] if r["baseline_arm"] == "native-7b" and r["metric"] == "sunk_source_ttft_ms")["first_transfer_not_slower_context"] == 2048
+    assert next(r for r in observations["throughput_similarity"] if r["baseline_arm"] == "native-3b")["ratio"] == 0.96
+    assert observations["ooms"] == [{"arm": "native-72b", "context_length": 2048, "reason": "CUDA out of memory"}]
 
 
 def test_generate_is_stable_and_emits_all_figures(tmp_path):
@@ -43,6 +50,8 @@ def test_generate_is_stable_and_emits_all_figures(tmp_path):
     assert set(payload["figures"]) == expected
     assert payload["context_quality"]["schema_version"] == "q25-context-quality-analysis-v1"
     assert payload["hidden_diagnostics"]["schema_version"] == "q25-hidden-state-diagnostics-v1"
+    assert "ttft_speedup" in payload["figures"]
+    assert "context_quality_f1" in payload["figures"]
     for name in expected:
         assert (first / f"{name}.png").read_bytes().startswith(b"\x89PNG")
         assert (first / f"{name}.pdf").read_bytes().startswith(b"%PDF")
@@ -54,6 +63,7 @@ def test_optional_inputs_are_not_fabricated(tmp_path):
     assert payload["context_quality"] is None
     assert payload["hidden_diagnostics"] is None
     assert "hidden_diagnostics" not in payload["figures"]
+    assert "context_quality_f1" in payload["figures"]
     assert not (output / "hidden_diagnostics.png").exists()
 
 
