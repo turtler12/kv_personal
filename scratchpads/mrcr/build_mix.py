@@ -22,7 +22,7 @@ import time
 from kvt import paths
 from kvt.data.sources import read_pin
 
-COPIES = 6
+COPIES = 6   # --copies overrides
 
 
 def interleave(a: list, b: list) -> list:
@@ -40,6 +40,7 @@ def interleave(a: list, b: list) -> list:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out-pin", default="generic-mrcr-mix-v1-qwen3")
+    ap.add_argument("--copies", type=int, default=COPIES)
     a = ap.parse_args()
     t0 = time.time()
     gman, gsha, gen = read_pin("generic-selfstudy-v4-qwen3", "contexts.jsonl")
@@ -47,7 +48,7 @@ def main() -> None:
     assert len(gen) == 1656 and len(mrcr) == 265
     held = interleave(gen[:120], mrcr[:25])
     copies = []
-    for c in range(COPIES):
+    for c in range(a.copies):
         for r in mrcr[25:]:
             copies.append(r if c == 0 else {**r, "id": f"{r['id']}#c{c}"})
     copies.sort(key=lambda r: (r["id"].split("#")[0], r["id"]))   # copies of one conversation adjacent
@@ -68,7 +69,7 @@ def main() -> None:
                          "generic_pin": "generic-selfstudy-v4-qwen3", "generic_sha256": gsha,
                          "mrcr_pin": "task-mrcr-v2-qwen3", "mrcr_sha256": msha},
         "rules": {"rows": "held-out = v4's first 120 + task-mrcr's first 25 interleaved; train = v4 rows 120.. + "
-                          f"task-mrcr rows 25.. x {COPIES} copies (copy c > 0 id '<id>#c<c>') interleaved evenly",
+                          f"task-mrcr rows 25.. x {a.copies} copies (copy c > 0 id '<id>#c<c>') interleaved evenly",
                   "counts": json.dumps(counts, sort_keys=True)},
     }
     man = {"created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
