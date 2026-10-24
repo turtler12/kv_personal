@@ -76,7 +76,7 @@ def main() -> None:
                 y = rs[slot][t][0].float().to(dev)
                 for kind, x in (("base", base), ("h", torch.cat([base, hx], dim=-1))):
                     key = (t, slot, kind)
-                    if d < a.docs - a.heldout:
+                    if d < len(texts) - a.heldout:
                         x64, y64 = x.double(), y.double()
                         c = acc.setdefault(key, {"xx": torch.zeros(x.shape[1], x.shape[1], dtype=torch.float64,
                                                                    device=dev),
