@@ -19,9 +19,9 @@ moments_checkpoint_docs = 1000
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-8b"
-maps = []                            # waiting for the junk-filtered (clean) multichat pins (user)
+maps = ["sup1k_tok"]
 controls = []
-arms = ["native:source", "native:receiver", "qonly:receiver"]   # + "map:*" with the clean pins
+arms = ["native:source", "map:*", "native:receiver", "qonly:receiver"]
 
 [[plots]]
 name = "mc-loop-8b"

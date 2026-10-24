@@ -5,12 +5,12 @@ receiver = "qwen3-14b"
 # The pair's own data pins (required; lily-merge 2026-10-23, decision 4): the stage-1 pool and the stage-2 self-study
 # prompt set, both counted with this pair's (Qwen3) tokenizer. kvt.config.validate.check_data_tokenizers refuses a pin
 # counted with another tokenizer.
-# v3 (user decision 2026-10-24, D43): the pair's generic-mix-v3-* / generic-selfstudy-v3-* pins = its v2 pins (Qwen3:
+# v3 (user decision 2026-10-24, D43): the pair's generic-mix-v4-* / generic-selfstudy-v4-* pins = its v2 pins (Qwen3:
 # v1) + the 6th family multichat (real multi-turn chats in the receiver's template, configs/pools/generic-mix-v3.toml,
 # configs/prompts/<prompts>.toml); maps fitted on the older pins keep their old keys as legacy records.
 [data]
-pool = "generic-mix-v3-qwen3"
-prompts = "generic-selfstudy-v3-qwen3"
+pool = "generic-mix-v4-qwen3"
+prompts = "generic-selfstudy-v4-qwen3"
 
 [backends]
 # Backends (2026-10-24 agent default, open for review; docs/CANONICAL_RECIPE.md decision log): "auto" = the model
