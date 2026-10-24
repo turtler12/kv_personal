@@ -11,7 +11,7 @@ This directory is self-contained orchestration around the frozen
 - `smoke-anchor-aware` and `smoke-rollout-mlp`: bounded 16-train/4-held-out, 20-step real-GPU fits used to reject broken or unstable candidates before the full 640-step recipes.
 - `adaptive-refresh.json`: evaluation-only policy. A deterministic weighted risk score selects native windows 128, 256, or 512. Disabled mode returns no override, preserving baseline behavior.
 
-Derived candidates preserve the frozen stage-1 `calib_key`, because the base fit is unchanged. They receive new run hashes and campaign-specific store tags. `manifest.json` pins the source path, SHA-256, frozen run hash, frozen calibration key, and materialization parameter.
+Derived candidates reuse the frozen stage-1 capture through the base-cache identity, but receive their own strict run-config `calib_key`, run hash, and campaign-specific store tag. `manifest.json` pins the source path, SHA-256, frozen run hash, frozen calibration key, and materialization parameter.
 
 ## Exact commands
 
@@ -29,12 +29,12 @@ python campaign/q25-drift-mitigation/cli.py materialize \
 Run the bounded real-GPU smoke fits before committing to the full recipes:
 
 ```bash
-KVT_SHARD="q25-72B=cuda:1,2,3" python -m kvt learn \
-  --prefill q25-3B --decode q25-72B --device cuda:0 --fit-device cpu \
+KVT_SHARD="q25-72B=cuda:1,2,3" python -m kvt --device cuda:0 learn \
+  --prefill q25-3B --decode q25-72B --fit-device cpu \
   --run-config campaign/q25-drift-mitigation/generated/smoke-anchor-aware.json
 
-KVT_SHARD="q25-72B=cuda:1,2,3" python -m kvt learn \
-  --prefill q25-3B --decode q25-72B --device cuda:0 --fit-device cpu \
+KVT_SHARD="q25-72B=cuda:1,2,3" python -m kvt --device cuda:0 learn \
+  --prefill q25-3B --decode q25-72B --fit-device cpu \
   --run-config campaign/q25-drift-mitigation/generated/smoke-rollout-mlp.json
 ```
 

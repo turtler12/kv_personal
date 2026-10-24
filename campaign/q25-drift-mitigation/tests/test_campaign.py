@@ -18,6 +18,8 @@ BASE = ROOT / "sweeps/1018_g2n8_3b.json"
 
 
 def test_config_derivation_uses_distill_knobs_and_is_deterministic():
+    from kvt.runconfig import RunConfig
+
     base = core.load_json(BASE)
     first = core.build_variants(base, onpolicy_frac=0.4)
     second = core.build_variants(base, onpolicy_frac=0.4)
@@ -33,6 +35,8 @@ def test_config_derivation_uses_distill_knobs_and_is_deterministic():
     assert rollout["loss_hidden"] == 0.1
     assert first["anchor-aware"]["run_hash"] != base["run_hash"]
     assert first["rollout-mlp"]["run_hash"] != first["anchor-aware"]["run_hash"]
+    RunConfig.from_dict(first["anchor-aware"])
+    RunConfig.from_dict(first["rollout-mlp"])
 
 
 def test_materialize_does_not_mutate_frozen_baseline(tmp_path):
@@ -46,6 +50,8 @@ def test_materialize_does_not_mutate_frozen_baseline(tmp_path):
 
 
 def test_smoke_configs_are_bounded_real_gpu_fits():
+    from kvt.runconfig import RunConfig
+
     smoke = core.build_smoke_variants(core.load_json(BASE))
     for candidate in smoke.values():
         learned = candidate["learned"]
@@ -54,6 +60,7 @@ def test_smoke_configs_are_bounded_real_gpu_fits():
         assert learned["context_len"] == 2048
         assert learned["continuation"] == 128
         assert learned["steps"] == 20
+        RunConfig.from_dict(candidate)
     assert smoke["rollout-mlp"]["learned"]["train_roles"] == "value"
 
 

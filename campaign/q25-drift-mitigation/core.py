@@ -87,9 +87,10 @@ def _derived_config(base: Mapping[str, Any], learned_updates: Mapping[str, Any],
         "legacy_v1_doc_order": candidate.legacy_v1_doc_order,
         "base_samples": candidate.base.samples,
         "slug": candidate.slug(),
-        # Stage 1 is byte-for-byte unchanged, so its frozen calibration key remains authoritative even
-        # when the local corpus pin is unavailable or has advanced.
-        "calib_key": source_data["calib_key"],
+        # The typed run-config identity includes the learned stage. Stage-1 capture reuse is handled by
+        # its own base-cache key, while the candidate must carry its rebuilt calibration key so strict
+        # RunConfig.from_dict validation and mapper lookup agree.
+        "calib_key": candidate.calib_key(),
         "run_hash": candidate.run_hash(),
     }
     return result
