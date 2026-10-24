@@ -32,7 +32,8 @@ Cadences, heartbeat and staleness come from ``globals [runner]``.
   descendant ``blocked`` and stays visible; scores therefore only ever run after their eval succeeded.
 * **I/O.** One thread does all durable I/O, serially: the claim heartbeat every ``heartbeat_s`` and before each push
   (losing the claim stops launches and pushes), a push after each finished step and every ``push_every_s``, stage-2 /
-  stage-1 resume slots every ``push_resume_every_s``, mid-pass moments every ``push_moments_every_s``, and a final full
+  stage-1 resume slots every ``push_resume_every_s``, mid-pass moments every ``push_moments_every_s`` (only with
+  ``push_stats``: by default stage-1 moments stay on hot, ``kvt.paths.pushable``), and a final full
   push at exit; then the claim is released.
 * **Stop.** ``kvt stop <glob> --pause`` asks matching steps to checkpoint and exit (training steps poll
   ``LedgerStopSignal``; other steps get SIGTERM, which flushes their RowLogs); a paused step is not retried until the
@@ -212,7 +213,7 @@ class IoWorker:
         p, now = self.rules, self.clock()
         files = self._requested or now - self._last["files"] >= p.push_every_s
         other = now - self._last["other"] >= p.push_resume_every_s
-        moments = now - self._last["moments"] >= p.push_moments_every_s
+        moments = p.push_stats and now - self._last["moments"] >= p.push_moments_every_s   # off: hot-only moments
         if not (files or other or moments):
             return None
         if other and moments:
@@ -743,7 +744,8 @@ def run(pipeline: Path, *, plan_only: bool, takeover: bool, replan: bool = False
         restore: bool = True, gpus: str | None = None) -> int:
     """``kvt run``: plan, then (unless ``plan_only``) claim, restore, check the frozen plan and run (module doc).
     ``kinds`` restricts the run to those step kinds and their dependencies (``scripts/pod_setup.sh``: scorer envs);
-    a restricted run neither checks nor writes the frozen plan. ``gpus`` (``"<n>x<GB>"``, ``plan_only`` only) plans
+    a restricted run neither checks nor writes the frozen plan, except with ``replan``: then it writes the FULL plan
+    (``kvt step`` checks every node it runs against it). ``gpus`` (``"<n>x<GB>"``, ``plan_only`` only) plans
     for other GPUs than this host's."""
     from kvt.models.placement import Gpus
     from kvt.store import writer
@@ -752,17 +754,17 @@ def run(pipeline: Path, *, plan_only: bool, takeover: bool, replan: bool = False
         print("kvt run: --gpus describes another pod; it needs --plan", file=sys.stderr)
         return EXIT_PLAN
     ctx = load_context(Path(pipeline), gpus=None if gpus is None else Gpus.parse(gpus))
-    dag = plan(ctx)
+    full = plan(ctx)
     kinds = tuple(kinds)
-    if kinds:
-        dag = restrict(dag, kinds)
+    dag = restrict(full, kinds) if kinds else full
+    freeze = replan or not kinds        # check / write the frozen plan (always the full one)
     print("\n".join(plan_lines(dag)))
     if dag.errors():
         print(f"kvt run: {len(dag.errors())} plan error(s); nothing ran", file=sys.stderr)
         return EXIT_PLAN
-    frozen = None if kinds else frozen_plan(ctx.pipeline.name)
+    frozen = frozen_plan(ctx.pipeline.name) if freeze else None
     if frozen is not None:
-        print("\n".join(plan_diff(frozen, dag) or ["plan unchanged since the frozen plan.json"]))
+        print("\n".join(plan_diff(frozen, full) or ["plan unchanged since the frozen plan.json"]))
     if plan_only:
         return EXIT_OK
     missing = missing_bodies({k.kind for k in dag.steps})
@@ -777,16 +779,16 @@ def run(pipeline: Path, *, plan_only: bool, takeover: bool, replan: bool = False
     if restore:
         rep = restore_pipeline(dag)
         print(f"restore: {len(rep.copied)} copied, {rep.skipped} up to date, {len(rep.refused)} skipped")
-    if not kinds:
+    if freeze:
         frozen = frozen_plan(ctx.pipeline.name)
-        diff = plan_diff(frozen, dag) if frozen is not None else []
+        diff = plan_diff(frozen, full) if frozen is not None else []
         if diff and not replan:
             print("kvt run: the plan differs from the frozen plan.json (above); rerun with --replan to accept it:\n"
                   + "\n".join(diff), file=sys.stderr)
             return EXIT_PLAN
         from kvt.store import atomic
 
-        atomic.write_json_atomic(paths.hot(paths.run_plan_rel(ctx.pipeline.name)), dag.to_json())
+        atomic.write_json_atomic(paths.hot(paths.run_plan_rel(ctx.pipeline.name)), full.to_json())
     runner: Runner | None = None
 
     def on_term(signum: int, frame: object) -> None:

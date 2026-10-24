@@ -21,7 +21,10 @@ that wedges under concurrent heavy I/O) besides the WRITERS/ claims.
   ``size`` bytes against the durable sidecar, no durable read), or it has no sidecar (a torn push) and is not larger.
   Anything else (another pod's file, a fresh pod that did not restore it) is refused and reported.
 * ``_hot/``, ``WRITERS/``, atomic-write temporaries (``.<name>.<host>.<pid>.<token>.tmp``) and ``*.sha256`` are never
-  pushed.
+  pushed; nor, unless ``globals [runner] push_stats`` (default false, :func:`push_stats`), the stage-1 moments
+  (``stats/<pair>/<key>/moments.safetensors`` and ``moments`` resume slots; ``record.json`` is pushed), which restore
+  then never copies back either: a pod without them recaptures (``kvt.paths.pushable``). Durable copies pushed
+  earlier stay where they are.
 * **Resume slots** (``resume/<owner_key>/<job_key>/<name>/{A,B}/``) are pushed latest-only: per checkpoint name, only the slot
   with the highest ``SLOT.json`` seq, only when its files match the shas ``SLOT.json`` lists (a consistent snapshot),
   with ``SLOT.json`` uploaded after the slot's files. The other slot on durable keeps the previous good state, so a
@@ -65,7 +68,7 @@ log = logging.getLogger(__name__)
 PROBE_TIMEOUT_S = 10
 SLOT_FILE = "SLOT.json"          # kvt.store.checkpoint.SIDECAR
 DIRECT_MIN = 1 << 30             # non-JSONL files this big are pushed without a hot snapshot (module doc)
-MOMENTS_CKPT = "moments"         # kvt.stats.capture.CKPT_NAME
+MOMENTS_CKPT = paths.MOMENTS_CKPT  # kvt.stats.capture.CKPT_NAME
 ResumeMode = Literal["all", "none", "moments", "other"]
 _PROCESS_LOCK = threading.Lock()
 
@@ -164,6 +167,13 @@ def _sha_prefix(path: Path, n: int) -> str:
     return h.hexdigest()
 
 
+def push_stats() -> bool:
+    """``globals [runner] push_stats``: whether stage-1 moments are pushed / restored at all (``paths.pushable``)."""
+    from kvt.config.load import load_globals
+
+    return load_globals().runner.push_stats
+
+
 def _rel_of(path: Path, root: Path) -> str:
     return PurePosixPath(path.relative_to(root)).as_posix()
 
@@ -186,7 +196,8 @@ def _hot_files(relpaths: Iterable[str] | None) -> list[str]:
                 dirs[:] = [x for x in dirs if x != paths.HOT_ONLY]
             for f in files:
                 out.add(_rel_of(dpath / f, root))
-    return sorted(r for r in out if paths.pushable(r) and not _skip_name(PurePosixPath(r).name))
+    stats = push_stats()
+    return sorted(r for r in out if paths.pushable(r, stats=stats) and not _skip_name(PurePosixPath(r).name))
 
 
 def _resume_slot(rel: str) -> tuple[str, str, str, str] | None:
@@ -385,6 +396,7 @@ def _durable_files(relpaths: Iterable[str]) -> list[str]:
     root = paths.durable_root()
     out: list[str] = []
     seen: set[str] = set()
+    stats = push_stats()
     for rel in relpaths:
         start = paths.durable(rel)
         if start.is_file():
@@ -398,7 +410,7 @@ def _durable_files(relpaths: Iterable[str]) -> list[str]:
             continue
         for r in cand:
             name = PurePosixPath(r).name
-            if r not in seen and paths.pushable(r) and not _skip_name(name):
+            if r not in seen and paths.pushable(r, stats=stats) and not _skip_name(name):
                 seen.add(r)
                 out.append(r)
     return sorted(out, key=lambda r: (str(PurePosixPath(r).parent), PurePosixPath(r).name == SLOT_FILE, r))

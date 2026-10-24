@@ -95,6 +95,11 @@ def test_hot_only(roots: tuple[Path, Path]) -> None:
     assert all(p.is_relative_to(hh) for p in (P.venv_dir(), P.tokcache_dir(), P.captures_dir(), P.teacher_dir()))
     assert not P.pushable("_hot/ledger.sqlite") and P.pushable("maps/p/k/map.safetensors")
     assert not P.pushable("WRITERS/p.json") and P.writer_path("p") == roots[0] / "WRITERS/p.json"
+    # stage-1 moments (final file + mid-pass resume slots) are hot-only unless globals [runner] push_stats
+    moments, slot = P.stats_moments_rel("p", "k"), "resume/k/j/moments/A/tensors.safetensors"
+    assert not P.pushable(moments) and not P.pushable(slot) and not P.pushable("resume/k/j/moments/B/SLOT.json")
+    assert P.pushable(moments, stats=True) and P.pushable(slot, stats=True)
+    assert P.pushable(P.stats_record_rel("p", "k")) and P.pushable("resume/k/j/stage2/A/SLOT.json")
     assert P.push_lock_path() == hh / "push.lock" and P.push_snapshot_dir() == hh / "push_snapshot"
     assert P.restore_displaced_dir() == hh / "restore_displaced" and P.setup_log_dir() == hh / "setup"
     assert P.runner_log_path() == hh / "runner.log"

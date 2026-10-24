@@ -84,6 +84,10 @@ pass = "full"                       # "screen": screens only (first screen_n ite
 push_every_s = 600
 push_moments_every_s = 3600
 push_resume_every_s = 1800
+push_stats = false                  # stage-1 moments (stats/<pair>/<key>/moments.safetensors + their mid-pass resume
+                                    # slots) are hot-only: neither pushed to nor restored from durable (record.json
+                                    # still is); a pod without them recaptures (~12-20 min vs ~40 min to push 300 GB
+                                    # over geesefs). true = push / restore them (kvt.paths.pushable)
 heartbeat_s = 30
 stale_after_s = 300
 eval_window = "none"                # optional cap on an eval's prompt + decode; none = each model's own context_max

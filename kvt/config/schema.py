@@ -1776,7 +1776,10 @@ class RunnerRules(_Config):
     (``pass_``, TOML ``pass``: ``"screen"`` = screens only, ``"full"`` = screens and the full pass; a pipeline's
     ``pass`` wins; see :class:`PipelineConfig`), cadences, staleness; ``eval_window`` = an optional cap on the longest
     sequence (prompt + largest decode) an eval runs; None (the default) = every model's own ``context_max``, so windows
-    are pair-dependent (``kvt.evals.lengths``: longer items are beyond the window, never truncated or dropped)."""
+    are pair-dependent (``kvt.evals.lengths``: longer items are beyond the window, never truncated or dropped).
+    ``push_stats`` (default false): stage-1 moments (``stats/<pair>/<key>/moments.safetensors`` and the mid-pass
+    ``moments`` resume slots) go to / come from durable (``kvt.paths.pushable``); off = hot only, their
+    ``record.json`` is still pushed, and a pod without them recaptures (cheaper than a 300 GB geesefs copy)."""
 
     screen_n: int
     full_n: int
@@ -1784,6 +1787,7 @@ class RunnerRules(_Config):
     push_every_s: int
     push_moments_every_s: int
     push_resume_every_s: int
+    push_stats: bool
     heartbeat_s: int
     stale_after_s: int
     eval_window: int | None

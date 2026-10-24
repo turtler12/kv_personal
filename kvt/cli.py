@@ -334,7 +334,8 @@ def build_parser() -> argparse.ArgumentParser:
                     "nothing")
     sp.add_argument("--gpus", metavar="NxGB", help="with --plan: plan for N GPUs of GB each (e.g. 2x288) instead of "
                     "this host's")
-    sp.add_argument("--replan", action="store_true", help="accept a plan that differs from the frozen plan.json")
+    sp.add_argument("--replan", action="store_true",
+                    help="accept a plan that differs from the frozen plan.json (with --only: write the full plan)")
     sp.add_argument("--takeover", action="store_true", help="take over this pipeline's claim from another pod "
                     "(and ignore other pipelines' claims on its outputs)")
     sp.add_argument("--only", action="append", default=[], metavar="KIND",

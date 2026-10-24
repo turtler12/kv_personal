@@ -147,6 +147,7 @@ def test_resume_latest_slot_only_slot_json_last(roots: tuple[Path, Path], monkey
         return real(src, dst)
 
     monkeypatch.setattr(sync.shutil, "copyfile", spy)
+    monkeypatch.setattr(sync, "push_stats", lambda: True)    # moments slots go to durable only with push_stats
     rep = sync.push_report(resume="other")
     assert sorted(rep.copied) == ["resume/own/j1/stage2/B/SLOT.json", "resume/own/j1/stage2/B/state.json",
                                   "resume/own/j1/stage2/B/tensors.safetensors"]
@@ -191,6 +192,7 @@ def test_big_file_is_pushed_without_a_snapshot(roots: tuple[Path, Path], monkeyp
     snapshot (a 158 GB stats file on a RAM-backed hot); its sidecar only when the hot file did not change meanwhile."""
     hot, dur = roots
     monkeypatch.setattr(sync, "DIRECT_MIN", 64)
+    monkeypatch.setattr(sync, "push_stats", lambda: True)
     big, small = b"x" * 100, b"y" * 10
     put(hot, "stats/p/k/moments.safetensors", big)
     put(hot, "stats/p/k/record.json", small)
@@ -216,3 +218,24 @@ def test_big_file_is_pushed_without_a_snapshot(roots: tuple[Path, Path], monkeyp
     assert sync.push() == 0 and atomic.read_sidecar(dur / "maps/p/r/map.safetensors") is None
     monkeypatch.setattr(sync.shutil, "copyfile", copy)
     assert sync.push() == 1 and atomic.read_sidecar(dur / "maps/p/r/map.safetensors") == sha(b"b" * 120)
+
+
+def test_stage1_moments_stay_hot_by_default(roots: tuple[Path, Path]) -> None:
+    """globals [runner] push_stats = false (default): neither the moments file nor its mid-pass resume slots are
+    pushed (a 306 GB file pushes for ~40 min over geesefs); its record.json and other resume slots are; a durable copy
+    pushed earlier is left alone."""
+    from kvt.config.load import load_globals
+
+    hot, dur = roots
+    assert load_globals().runner.push_stats is False and sync.push_stats() is False
+    put(hot, "stats/p/k/moments.safetensors", b"m" * 10)
+    put(hot, "stats/p/k/record.json", b"{}")
+    put(dur, "stats/p/old/moments.safetensors", b"o")
+    _slot(hot, "k/j", "moments", "A", 1, b"mom")
+    _slot(hot, "r/j", "stage2", "A", 1, b"s2")
+    rep = sync.push_report(resume="all")
+    assert sorted(rep.copied) == ["resume/r/j/stage2/A/SLOT.json", "resume/r/j/stage2/A/state.json",
+                                  "resume/r/j/stage2/A/tensors.safetensors", "stats/p/k/record.json"]
+    assert sync.push_report(resume="moments").copied == []
+    assert not (dur / "stats/p/k/moments.safetensors").exists() and not (dur / "resume/k").exists()
+    assert (dur / "stats/p/old/moments.safetensors").read_bytes() == b"o"

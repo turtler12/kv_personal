@@ -331,10 +331,12 @@ def test_io_worker_survives_full_disk() -> None:
 
 
 def test_io_worker_cadence() -> None:
+    from dataclasses import replace
+
     now = [1000.0]
     calls: list[str] = []
-    io = IoWorker(RULES, "pod", events=lambda e, d: None, push_fn=lambda rel, resume: calls.append(resume),
-                  heartbeat_fn=lambda pod: None, clock=lambda: now[0])
+    io = IoWorker(replace(RULES, push_stats=True), "pod", events=lambda e, d: None,
+                  push_fn=lambda rel, resume: calls.append(resume), heartbeat_fn=lambda pod: None, clock=lambda: now[0])
     io.step()
     assert calls == []
     io.request_push()
@@ -346,6 +348,15 @@ def test_io_worker_cadence() -> None:
     now[0] += 1800
     io.step()
     assert calls[-1] == "all"
+    # push_stats off (the default): the hourly mid-pass moments push never comes due
+    assert RULES.push_stats is False
+    now[0], calls[:] = 1000.0, []
+    io = IoWorker(RULES, "pod", events=lambda e, d: None, push_fn=lambda rel, resume: calls.append(resume),
+                  heartbeat_fn=lambda pod: None, clock=lambda: now[0])
+    for _ in range(4):
+        now[0] += 3600
+        io.step()
+    assert calls == ["other"] * 4
 
 
 def test_entry_points_plan_status_and_missing_bodies(env: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -401,6 +412,45 @@ def test_planned_frozen_plan_and_step_context(env: Path) -> None:
     sc = runner_mod.step_context(node, ctx, led)
     assert sc.attempt == 2 and sc.speed.ring_slots == 2 and sc.gpus == tuple(range(node.res.gpus))
     assert sc.hot == Path(os.environ[paths.ENV_HOT])
+
+
+def test_only_replan_rewrites_the_frozen_plan(env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """``kvt run P --only K --replan`` writes the FULL new plan, so the ``kvt step`` children (checked against the
+    frozen plan by ``planned().node``) run instead of failing with "run kvt run --replan" (2026-10-23); ``--only``
+    without ``--replan`` leaves the frozen plan alone."""
+    from kvt.pipeline.dag import load_context, plan
+    from kvt.store import atomic, writer
+
+    smoke = REPO / "configs" / "pipelines" / "smoke.toml"
+    full = plan(load_context(smoke))
+    key = next(k for k in full.steps if k.kind == "fit")
+    stale = full.to_json()
+    for s in stale["steps"]:
+        if s["key"] == str(key):
+            s["digest"] = "0" * 16
+    plan_path = paths.hot(paths.run_plan_rel("smoke"))
+    atomic.write_json_atomic(plan_path, stale)
+
+    class NoRunner:
+        def __init__(self, *a: object, **k: object) -> None: ...
+        def start(self) -> None: ...
+        def loop(self) -> int:
+            return EXIT_OK
+
+    monkeypatch.setattr(runner_mod, "missing_bodies", lambda kinds: [])
+    monkeypatch.setattr(runner_mod.sync, "probe", lambda: None)
+    monkeypatch.setattr(writer, "claim", lambda *a, **k: None)
+    monkeypatch.setattr(writer, "release", lambda *a, **k: None)
+    monkeypatch.setattr(runner_mod, "Runner", NoRunner)
+    monkeypatch.setattr(runner_mod, "IoWorker", NoRunner)
+    assert runner_mod.run(smoke, plan_only=False, takeover=False, kinds=("fit",), restore=False) == EXIT_OK
+    assert json.loads(plan_path.read_text()) == stale                     # --only alone: not checked, not written
+    with pytest.raises(LookupError, match="--replan"):
+        runner_mod.planned(smoke).node(str(key))
+    assert runner_mod.run(smoke, plan_only=False, takeover=False, kinds=("fit",), replan=True,
+                          restore=False) == EXIT_OK
+    assert json.loads(plan_path.read_text()) == json.loads(json.dumps(full.to_json()))   # the full plan, not --only
+    assert runner_mod.planned(smoke).node(str(key)).key == key           # the step children now run
 
 
 def test_visible_devices_maps_through_the_runners_list() -> None:
