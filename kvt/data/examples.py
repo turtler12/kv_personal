@@ -151,17 +151,21 @@ def _prompts(data: SelfStudyData, prompts: PromptSet, receiver: ModelSpec, tok: 
         if data.mapped == "context+instruction":
             return Example(id=r.id, prefix=one, cont=(), thinking=flag, group=r.id), gen_sha
         prefix = tuple(chat.user_ids(fmt, tok, r.context, thinking=flag))
+        if (n_head := head(r, prefix, flag)) is None:
+            return None
         return Example(id=r.id, prefix=prefix, cont=tuple(chat.encode(tok, r.instruction)), thinking=flag,
-                       group=r.id, head=head(r, prefix, flag)), gen_sha
+                       group=r.id, head=n_head), gen_sha
 
-    def head(r: PromptRow, prefix: Sequence[int], flag: bool) -> int:
-        """``Example.head`` (D27 under ``mapped = "context_only"``: the receiver's own chat-head rows), refused unless
-        the prefix opens with the whole head."""
+    def head(r: PromptRow, prefix: Sequence[int], flag: bool) -> int | None:
+        """``Example.head`` (D27 under ``mapped = "context_only"``: the receiver's own chat-head rows); None (the row
+        is dropped and counted in ``dropped_head_merge``, D46) when the prefix does not open with the whole head, i.e.
+        the first message's leading whitespace tokenizes together with the head's last token."""
         if data.mapped != "context_only":
             return 0
         h = chat.encode(tok, fmt.head_for(flag))
         if tuple(prefix[:len(h)]) != tuple(h):
-            raise ValueError(f"prompt row {r.id}: its prefix does not open with the receiver's {len(h)} chat-head ids")
+            _count(notes, "head_merge", r.id)
+            return None
         return len(h)
 
     def _history_example(r: PromptRow, flag: bool) -> tuple[Example, str] | None:
@@ -172,8 +176,10 @@ def _prompts(data: SelfStudyData, prompts: PromptSet, receiver: ModelSpec, tok: 
         if len(ids) - len(tail) > data.prompt_cap:
             _count(notes, "over_cap", r.id)
             return None
+        if (n_head := head(r, ids[:split], flag)) is None:
+            return None
         return Example(id=r.id, prefix=tuple(ids[:split]), cont=tuple(ids[split: len(ids) - len(tail)]), thinking=flag,
-                       group=r.id, head=head(r, ids[:split], flag)), h16(ids)
+                       group=r.id, head=n_head), h16(ids)
 
     def keep(rows: Sequence[PromptRow]) -> list[tuple[Example, str]]:
         return [x for x in (ex(r) for r in rows) if x is not None]

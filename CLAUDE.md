@@ -51,8 +51,9 @@ Onboarding: `STARTUP.md`. Current state: this file's §0.
 5. **Eval-matched / domain data is per eval**: never pool benchmarks into one training corpus.
 6. **Validate every new code path**: a CPU exactness test against a reference (`tests/`), then a few-example GPU smoke
    before the GPU queue uses it. Tests never regress against the branch's own baseline failing list.
-7. **Never delete results, maps, stats or data pins.** New data gets a NEW pin name (old = legacy); results of an old
-   format stay on disk.
+7. **Never delete results, maps or data pins.** New data gets a NEW pin name (old = legacy); results of an old
+   format stay on disk. Stage-1 stats / moments are recomputable caches: deleting obsolete ones to free pod disk is fine
+   (user 2026-10-24; they are not pushed to /workspace by default either, `[runner] push_stats`).
 8. **Report, don't decide**: experiments report measured results next to their baselines; the user makes go / no-go
    calls.
 9. **Check that limits are real** (a scan window or cap is not a dataset limit).
