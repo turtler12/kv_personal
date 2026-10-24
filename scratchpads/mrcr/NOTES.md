@@ -230,3 +230,10 @@ on the same items (sup1k_copy_mapq 3/8, sup1k_tok_copy 2/8, ...): the 0/8 is a p
 limit. MRCR thinking-on also barely helps the natives (90 shared items: 1.7B .296 -> .315, 8B .395 -> .433, map .254
 -> .232), so it cannot separate "absent" from "reasoning does not help copying". task_mrcr_tok_r1 is n.s. vs the 8B
 on MRCR (-.054 [-.132,+.022]). Task map + native reply rows = .383.
+
+## 12. Final candidates (compare_r4 / locslice)
+
+mix_mrcr_tok seed 1: MRCR .266, RULER .639, DevEval .340 (+.060 [+.000,+.126]), ZebraLogic .420, LoCoMo slice .290
+(+.048). mix2_mrcr_tok (74% MRCR rows): MRCR .303 (+.013), RULER .637, DevEval .270, ZebraLogic .390, LoCoMo slice
+.269 (+.027); best held-out KL .126 @ 120. MRCR share 0 / 48 / 74 / 100% -> MRCR .244 / ~.27 / .303 / ~.34,
+ZebraLogic .43 / ~.43 / .39 / ~.24. 96-doc MLP filter: L18 V ridge .649 vs + MLP .646.

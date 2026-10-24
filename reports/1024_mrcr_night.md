@@ -41,8 +41,9 @@ them: not a copy test); copy-aware decoding on top of the map's own choice (orac
    if it exists in the 1.7B's states it is not local — or it is computation the 1.7B never performs (then no mapper
    over its states supplies it). Gate it on an offline held-out test first; note the alpha curve is not a general
    target (it moves error only toward native).
-3. MRCR-matched stage-2 data (a task map): the only lever that moved MRCR tonight (+.08 / +.11* vs the canonical map),
-   with guard costs in the pure version; the 74% mix result is below.
+3. MRCR-matched stage-2 data (a task map): the only lever that moved MRCR tonight (+.08 / +.11* vs the canonical map).
+   It trades against the guards along a line: MRCR share 0% / 48% / 74% / 100% -> MRCR .244 / ~.27 / .303 / ~.34 and
+   ZebraLogic .43 / ~.43 / .39 / ~.24; no share is clearly above the source on MRCR.
 
 ## 1. MRCR outcome breakdown (scratchpads/mrcr/breakdown.py)
 
@@ -111,7 +112,7 @@ with the different held-out docs; not comparable to .714).
 | + adapter rank 64 | .259 | | | | |
 | mix_mrcr_tok (v4 + 48% MRCR rows) | .279 (-.012) | .680 | .380 (+.100*) | .440 | .304 (+.062 [+.003,+.128]*) |
 | mix_mrcr_tok, seed 1 | .266 (-.024) | .639 | .340 (+.060 [+.000,+.126]) | .420 | .290 (+.048 n.s.) |
-| mix2_mrcr_tok (74% MRCR rows) | PENDING | | | | |
+| mix2_mrcr_tok (74% MRCR rows) | .303 (+.013) | .637 | .270 | .390 | .269 (+.027) |
 | sup1k_tok_rc (v4 + 276 "repeat your answer" rows) | .249 | .675 | .310 | .440 | |
 
 The LoCoMo slice (vs 1.7B in brackets) is a NON-canonical diagnostic (the canonical screen is one conversation, one
