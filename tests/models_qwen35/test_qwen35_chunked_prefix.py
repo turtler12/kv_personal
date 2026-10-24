@@ -3,7 +3,8 @@
 source's capture in ranges (``source.capture_chunks``) and mapped range by range, it equals the one-prefill build (the
 source's whole-prefix slots stacked, ``chunk`` None) up to the float noise of a chunked source prefill, with the D27
 native head rows intact: the slots ``from_slots`` receives, and the next tokens' logits on the two caches. (The 4B ->
-27B MRCR evals at ~258k tokens OOMed in the one-prefill build's ``stacked``, 2026-10-24.)"""
+27B MRCR evals at ~258k tokens OOMed in the one-prefill build's ``stacked``, 2026-10-24.) Here the receiver's
+``from_slot_stream`` is switched off, so the ranges are joined into one ``from_slots``."""
 
 from __future__ import annotations
 
@@ -59,6 +60,7 @@ def test_chunked_build_equals_one_prefill_build(tmp_path: Path, monkeypatch: pyt
     g = torch.Generator().manual_seed(4)
     ids = HEAD + tuple(torch.randint(20, 97, (T - len(HEAD),), generator=g).tolist())
     pref = MappedPrefix(key="d", ids=ids, source=src, slot_map=_random_map(src, tgt), map_dtype="fp32", head=head)
+    monkeypatch.setattr(tgt, "from_slot_stream", None)   # the joined path (the stream: test_qwen35_stream_prefix)
     seen = _spy(monkeypatch, tgt)
     ranges: list[int] = []
     real = src.capture_chunks

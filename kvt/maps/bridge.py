@@ -26,7 +26,7 @@ stage-2 sequences each get their own head.
 from __future__ import annotations
 
 import weakref
-from collections.abc import Callable, Collection, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, TypeAlias
 
@@ -314,10 +314,14 @@ def mapped_prefix(source: ModelAdapter, receiver: ModelAdapter, mapper: Mapper, 
 
     ``source_chunk`` (tokens; None = one source prefill): the source prefills in forwards of that many tokens on its
     own growing cache (``source.capture_chunks``, no grad) and each forward's slots are mapped as they come (token
-    features attached per range), so the source's slots of the whole prefix never exist: only the mapped slots the
-    receiver keeps are joined, then the head swap and ONE ``from_slots`` as above. The map is row-wise, so this equals
-    the one-prefill build up to the float noise of a chunked source prefill (the padded decode states' long
-    document prefixes, ``kvt.engine.padded._Fixed``)."""
+    features attached per range, the head rows swapped in per range), so the source's slots of the whole prefix never
+    exist. A receiver with ``from_slot_stream`` (the Qwen3.5 hybrid: its DeltaNet layers fold each range into their
+    running state and keep only the attention K / V) then takes the mapped ranges one by one, so the mapped slots of
+    the whole prefix never exist either (no grad and ``frozen=False`` only); any other receiver gets the kept mapped
+    slots joined (:func:`_joined`) and ONE ``from_slots``. The map is row-wise, so this equals the one-prefill build
+    up to the float noise of a chunked source prefill (and of other DeltaNet fold ranges) (the padded decode states'
+    long document prefixes, ``kvt.engine.padded._Fixed``; a ~258k-token 4B -> 27B MRCR prefix OOMed a TP4 rank on
+    the joined slots, 2026-10-24)."""
     dtype = receiver.dtype if cache_dtype is None else cache_dtype
     positions = torch.arange(ids.shape[1], dtype=torch.long)
     if source_chunk is None:
@@ -331,16 +335,26 @@ def mapped_prefix(source: ModelAdapter, receiver: ModelAdapter, mapper: Mapper, 
     heads = [head_rows(receiver, ids, head)]
     total, cast = int(ids.shape[1]), _casts(receiver, dtype)
     ids = ids.to(source.input_device)
-    parts: list[Slots] = []
-    start = 0
-    for part in source.capture_chunks(ids, stride=1, chunk=source_chunk):
-        m = int(next(x for per in part.values() for x in per if x is not None).shape[1])
-        part = tokfeat.attach(part, source, ids, start=start, rows=m)
-        parts.append(_kept_mapped(part, mapper, receiver, map_dtype=map_dtype, chunk=map_chunk, cast=cast,
-                                  start=start, total=total))
-        del part
-        start += m
-    return _from_mapped(_joined(parts), receiver, positions=positions, dtype=dtype, frozen=frozen, heads=heads)
+
+    def ranges() -> Iterator[Slots]:
+        """The kept mapped slots of each source range, its native head rows swapped in."""
+        start = 0
+        for part in source.capture_chunks(ids, stride=1, chunk=source_chunk):
+            m = int(next(x for per in part.values() for x in per if x is not None).shape[1])
+            part = tokfeat.attach(part, source, ids, start=start, rows=m)
+            box = [_kept_mapped(part, mapper, receiver, map_dtype=map_dtype, chunk=map_chunk, cast=cast,
+                                start=start, total=total)]
+            del part
+            if heads[0] is not None and start < heads[0].length:
+                _put_head(box[0], heads, positions[start:start + m])
+            start += m
+            yield box.pop()     # never hold the range across a yield: the consumer drops it as it goes
+
+    stream = getattr(receiver, "from_slot_stream", None)
+    if stream is not None and not frozen and not torch.is_grad_enabled():
+        return stream(ranges(), length=total, dtype=dtype)
+    return _from_mapped(_joined(list(ranges())), receiver, positions=positions, dtype=dtype, frozen=frozen,
+                        heads=None)
 
 
 def _joined(parts: list[Slots]) -> Slots:

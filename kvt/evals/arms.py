@@ -166,7 +166,8 @@ class MappedPrefix:
         """The whole mapped cache (``mapped_prefix``). ``chunk`` = the receiver forward tokens the caller's memory
         plan allows (the padded engine's ``fill_limits``): the source then prefills in ranges sized as for
         :meth:`pieces` and each range is mapped as it comes, so the source's slots of the whole prefix never exist
-        (equal to the one-prefill build, None, up to the float noise of a chunked source prefill)."""
+        (nor, on a receiver with ``from_slot_stream``, the mapped slots of the whole prefix: ``mapped_prefix``; equal
+        to the one-prefill build, None, up to the float noise of a chunked source prefill)."""
         src, step = (None, None) if chunk is None else self._sizes(receiver, chunk)
         with torch.inference_mode():
             return mapped_prefix(self.source, receiver, self.slot_map, torch.tensor([self.ids], dtype=torch.long),

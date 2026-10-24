@@ -25,7 +25,11 @@ computes it: conv state = the last ``linear_conv_kernel_dim`` columns of [q_pre 
 value heads, and the chunked gated delta rule from S = 0 with in-kernel L2 norm (``torch_chunk_gated_delta_rule``:
 flash-linear-attention's kernel when installed, else the torch reference) -> S float32; without a gradient over
 ``prefill_chunk`` positions at a time, S carried between them (:meth:`Qwen35Adapter.fold`). Attention layers re-apply
-RoPE (cast to the cache dtype first, then rotate). Cache positions come from the attention layers.
+RoPE (cast to the cache dtype first, then rotate). Cache positions come from the attention layers. A long mapped eval
+prefix built from the source's capture in ranges (``kvt.maps.bridge.mapped_prefix`` with ``source_chunk``) takes
+:meth:`Qwen35Adapter.from_slot_stream` instead: the same build range by range (each DeltaNet layer folds a range into
+its running S and keeps its last conv columns, attention K / V are written into the cache), so the mapped slots of the
+whole prefix are never held.
 
 **Frozen prefix** (``frozen=True``, stage 2): attention layers are the GQA ``FrozenPrefixLayer`` (return
 ``cat(prefix, new)``, store nothing); DeltaNet layers are :class:`FrozenLinearLayer`: forwards on top read the prefix
@@ -60,7 +64,7 @@ natively filled cache.
 from __future__ import annotations
 
 import copy
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from contextlib import nullcontext
 from typing import TYPE_CHECKING, Any, ClassVar, Literal
 
@@ -501,15 +505,21 @@ class Qwen35Adapter(ModelAdapter):
         to float noise (a speed knob). (One pass over a ~258k-token mapped MRCR prefix OOMed a TP4 27B rank in the torch
         reference, 2026-10-24.) ``prefill_chunk`` None, or a fold carrying a gradient (stage 2, checkpointed per layer
         by :meth:`_fold_saving`, whose recompute would keep every range's graph anyway): one pass, as before."""
-        t = int(qkv.shape[1])
-        step = self.prefill_chunk
-        if not step or step >= t or (torch.is_grad_enabled() and any(x.requires_grad for x in (qkv, a, b))):
+        if torch.is_grad_enabled() and any(x.requires_grad for x in (qkv, a, b)):
             return self._fold_range(layer, qkv, a, b, 0, None)
+        return self._fold_ranges(layer, qkv, a, b, 0, None)
+
+    def _fold_ranges(self, layer: int, qkv: Tensor, a: Tensor, b: Tensor, skip: int, state: Tensor | None) -> Tensor:
+        """S after ``state`` (None: S = 0) and the tokens of ``a`` / ``b`` [B, t, Hv], whose pre-conv inputs are
+        ``qkv[:, skip:]`` (its first ``skip`` columns: earlier tokens, the conv's left context), folded
+        ``prefill_chunk`` positions at a time (:meth:`fold`; None: one range), each range's conv reading the previous
+        ``linear_conv_kernel_dim - 1`` columns."""
+        t = int(a.shape[1])
+        step = self.prefill_chunk or t
         halo = int(self.model.config.linear_conv_kernel_dim) - 1
-        state = None
         for s in range(0, t, step):
-            e, lo = min(t, s + step), max(0, s - halo)
-            state = self._fold_range(layer, qkv[:, lo:e], a[:, s:e], b[:, s:e], s - lo, state)
+            e, lo = min(t, s + step), max(0, skip + s - halo)
+            state = self._fold_range(layer, qkv[:, lo:skip + e], a[:, s:e], b[:, s:e], skip + s - lo, state)
         return state
 
     def _fold_range(self, layer: int, qkv: Tensor, a: Tensor, b: Tensor, skip: int, state: Tensor | None) -> Tensor:
@@ -624,6 +634,70 @@ class Qwen35Adapter(ModelAdapter):
         p = pos.cpu()
         if not bool((p == torch.arange(p.shape[-1])).all()):
             mark_shifted(cache)
+        return cache
+
+    def from_slot_stream(self, parts: Iterable[Slots], *, length: int, dtype: torch.dtype) -> NativeCache:
+        """:meth:`from_slots` (``frozen=False``) of the mapped slots of consecutive position ranges ``parts`` (each
+        range: every mapped slot of every layer, [B, m, w], the ranges together positions 0..``length``-1) without
+        ever joining them, so a long mapped prefix (``kvt.maps.bridge.mapped_prefix`` with ``source_chunk``) holds
+        one range of mapped slots beside the cache: each range's attention ``k`` / ``v`` get their RoPE and are
+        written into the cache's [B, n_kv, ``length``, hd] tensors (allocated once); each DeltaNet layer folds the
+        range into its running state S (:meth:`_fold_ranges`: ``prefill_chunk`` positions at a time, the conv
+        reading the previous kernel - 1 columns, carried across ranges) and keeps only its last kernel pre-conv
+        columns (the conv state); then the range's slots are dropped (the caller's generator must not keep them).
+        Equal to :meth:`from_slots` of the joined slots up to the float noise of other fold ranges. No grad only
+        (eval prefixes; stage 2's grad-carrying prefixes take :meth:`from_slots`). The cache records no DeltaNet
+        inputs (``to_slots`` of it is refused; a decode state never reads them)."""
+        from transformers import DynamicCache
+
+        if torch.is_grad_enabled():
+            raise ValueError("from_slot_stream builds without grad (a grad-carrying prefix: from_slots)")
+        kernel = int(self.model.config.linear_conv_kernel_dim)
+        keys: dict[int, Tensor] = {}
+        vals: dict[int, Tensor] = {}
+        cols: dict[int, Tensor] = {}            # per DeltaNet layer: its last <= kernel pre-conv columns
+        state: dict[int, Tensor] = {}
+        start = 0
+        for part in parts:
+            if any(len(part[s.name]) != self.cache.n_layers for s in self.cache.slots if s.mapped):
+                raise ValueError(f"every range must hold {self.cache.n_layers} layers per mapped slot")
+            m = int(part["k"][self.attn_layers[0]].shape[1])
+            if start + m > length:
+                raise ValueError(f"the ranges hold more than the {length} positions")
+            for i in self.attn_layers:
+                dev = self.layer_devices[i]
+                k, v = (self._heads(part[s][i], dtype).to(dev) for s in ("k", "v"))
+                part["k"][i] = part["v"][i] = None
+                if i not in keys:
+                    keys[i] = k.new_empty(k.shape[0], k.shape[1], length, k.shape[3])
+                    vals[i] = v.new_empty(v.shape[0], v.shape[1], length, v.shape[3])
+                keys[i][:, :, start:start + m] = self.codec.apply(k, torch.arange(start, start + m, device=dev))
+                vals[i][:, :, start:start + m] = v
+                del k, v
+            for i in self.delta_layers:
+                dev = self.layer_devices[i]
+                q, k, v, a, b = (part[s][i].to(device=dev, dtype=dtype) for s in DELTA_SLOTS)
+                for s in DELTA_SLOTS:
+                    part[s][i] = None
+                qkv, skip = torch.cat([q, k, v], dim=-1), 0
+                del q, k, v
+                if i in cols:                    # the previous range's last columns: the conv's left context
+                    qkv, skip = torch.cat([cols[i], qkv], dim=1), int(cols[i].shape[1])
+                state[i] = self._fold_ranges(i, qkv, a, b, skip, state.get(i))
+                cols[i] = qkv[:, -kernel:].clone()   # a copy: the range's columns can go
+                del qkv, a, b
+            del part
+            start += m
+        if start != length:
+            raise ValueError(f"the ranges hold {start} positions, not {length}")
+        cache = DynamicCache(config=self.model.config)
+        for i, k in keys.items():
+            cache.layers[i].lazy_initialization(k, vals[i])
+            cache.layers[i].keys, cache.layers[i].values = k, vals[i]
+        for i, c in cols.items():
+            cache.update_conv_state(c.transpose(1, 2), i, conv_kernel_size=kernel)
+            cache.update_recurrent_state(state[i], i)
+        setattr(cache, INPUTS_ATTR, DeltaInputs(self.delta_layers))
         return cache
 
     def _heads(self, x: Tensor, dtype: torch.dtype) -> Tensor:
