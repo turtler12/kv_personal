@@ -40,6 +40,27 @@ MRCR n = 100 (mapped .244, all-native target .408); vs map = paired diff [95% CI
 Native V under mapped K is worse than the map (the map's K and V are co-adapted); native K helps; the middle third
 of the layers carries the largest share. No single splice clears the 1.7B source (.290): mid-layer K+V +.045 n.s.
 
+Round 2 (same 100 items; select = exact + right; breakdown.py v2 = full-ratio classifier, critic round 1):
+
+| spliced natively | MRCR | share of map->native gap | select | exact | wrong inst. | invented |
+|---|---|---|---|---|---|---|
+| nothing (mapped re-run; = canonical .244) | .244 | 0 | 20 | 3 | 47 | 31 |
+| everything (sanity; native 8B .408) | .427 | 100% | 39 | 33 | 58 | 2 |
+| assistant-reply rows only, K+V | .358 | 62% | 31 | 26 | 62 | 5 |
+| layers 12-23, K+V | .335 | 50% | 29 | 17 | 55 | 14 |
+| layers 24-35, K+V | .294 | 27% | 24 | 10 | 56 | 16 |
+| user-request rows only, K+V | .274 | 16% | 23 | 3 | 45 | 31 |
+| RULER: mapped re-run / native V | .667 / .590 | | | | | |
+
+* The map's MRCR deficit lives in the mapped ASSISTANT REPLIES (the content to be found and copied): native reply rows
+  restore verbatim copying (exact 3 -> 26, invented 31 -> 5); native request rows (the "keys") do almost nothing.
+* Wrong instance is the receiver's own ordinal habit: it rises to the natives' level (58-62) as soon as copying works.
+* Classifier check: sibling replies to the same request are very unlike each other (gold vs nearest sibling ratio p50
+  .08), <= 2 ambiguous items per arm; "right but not verbatim" replies are full length (len / gold p50 .91-.99): lossy
+  copies, not truncation.
+* Units (user 2026-10-24): KL / NRMSE are compared only within one run (early stopping); across row sets or maps use
+  evals, or a normalized ratio (KL(map) / KL(no-context receiver) on the same rows).
+
 
 ## 3. MRCR task-map ceiling `task_mrcr_tok` (done; compare.py, out /root/kvt/logs/mrcr/compare_r1.json)
 
@@ -57,3 +78,14 @@ MRCR-matched data buys +.08 (exact 3 -> 11, invented 34 -> 9) but only ties the 
 Caveat: the LoCoMo screen is 100 QA of ONE conversation (conv-26): no CI, weak evidence either way.
 pin task-mrcr-v2-qwen3: 265 openai/mrcr conversations no eval uses (ranks 60..99 per cell, bins 0-2, <= 31,744
 tokens), stage 2 on them (240 train / 25 held-out), stage 1 = sup1k_tok's.
+
+## 4. LoCoMo multi-conversation slice (NON-canonical diagnostic; probe.py --slice per_doc:10)
+
+The LoCoMo screen is 100 QA of ONE conversation (conv-26: one bootstrap cluster). Slice = the first 10 QA (canonical
+order) of each of the 10 conversations within the pair window, ids fixed in /root/kvt/probe/slices/locomo@off-per_doc10.json.
+Open decision for the user: whether the LoCoMo screen should be a multi-conversation set (no-silent-conventions).
+
+| arm | slice (100 QA, 10 conv.) | conv-26 screen |
+|---|---|---|
+| map sup1k_tok | .292 | .294 |
+| native 1.7B | .242 | .334 |
