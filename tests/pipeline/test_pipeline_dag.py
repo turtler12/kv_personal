@@ -190,7 +190,7 @@ def test_receiver_natives_on_openrouter_plan() -> None:
     recv = nodes(dag, "native", model="qwen3.8-27b")
     gen = [n for n in recv if evals[n.spec.args["eval"]].mode == "generate"]
     choice = [n for n in recv if evals[n.spec.args["eval"]].mode == "choice"]
-    assert {n.spec.args["eval"] for n in gen} == {"deveval@off", "ruler@off", "mrcr@off", "math500@off",
+    assert {n.spec.args["eval"] for n in gen} == {"deveval@off", "ruler@off", "mrcr@off", "locomo@off", "math500@off",
                                                   "zebralogic@on"}
     assert {n.spec.args["eval"] for n in choice} == {"arc@off", "quality@off", "longbench2@off"}
     assert all(n.spec.args["backend"] == ep and n.res.gpus == 0 and n.res.tokens == {ep: 1} for n in gen)
