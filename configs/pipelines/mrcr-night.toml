@@ -22,6 +22,15 @@ maps = ["sup1k_tok", "task_mrcr_tok", "task_mrcr_tok_c64", "task_mrcr_tok_r64", 
 controls = []
 arms = ["native:source", "map:*", "native:receiver", "qonly:receiver"]
 
+# Thinking-on diagnostic (user 2026-10-24: "CAN IT DO IT WITH REASONING ON FIRST, check, if it cant then its not in
+# the mapped info"): MRCR + RULER with thinking on for the natives and the canonical map only.
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-8b"
+maps = ["sup1k_tok"]
+controls = []
+evals = ["mrcr@on", "ruler@on"]
+arms = ["native:source", "map:*", "native:receiver"]
+
 [[plots]]
 name = "mrcr-night"
 pairs = ["qwen3-1.7b__qwen3-8b"]

@@ -33,7 +33,7 @@ budget_retry = "none"
 score_after_think = false
 
 [ruler]
-modes = ["off"]
+modes = ["off", "on"]
 input = "long"
 output = "short"
 bench = "ruler"
@@ -46,9 +46,18 @@ context = "{context}"
 question = "{question}\n\nAnswer in the form: {answer_prefix} ..."
 [ruler.off]
 budget_first = 128
+# on (branch mrcr-investigate, user 2026-10-24: "CAN IT DO IT WITH REASONING ON FIRST ... if it cant then its not in the
+# mapped info"): thinking on as ruler_vt.on (think sampling, 4096 -> retry 8192, scored on the reply after </think>).
+[ruler.on]
+mode = "generate"
+format = "chat"
+sampling = "think"
+budget_first = 4096
+budget_retry = 8192
+score_after_think = true
 
 [mrcr]
-modes = ["off"]
+modes = ["off", "on"]
 input = "long"
 output = "long"
 bench = "mrcr"
@@ -60,6 +69,14 @@ context = ""                    # the prior turns are the item's chat history (r
 question = "{ask}"
 [mrcr.off]
 budget_first = 1280
+# on (branch mrcr-investigate, as ruler.on): thinking on, think sampling, 4096 -> retry 8192, scored after </think>.
+[mrcr.on]
+mode = "generate"
+format = "chat"
+sampling = "think"
+budget_first = 4096
+budget_retry = 8192
+score_after_think = true
 
 # Diagnostic twin of RULER (datamix, 2026-10-23): the same items and protocol, the map applied in fp32 instead of bf16
 # (EvalSpec.map_dtype is part of the mapped arm's key, so this is a separate eval id). Natives are unaffected.
