@@ -908,9 +908,12 @@ class _Builder:
             phases: list[Phase] = ["screen", "full"] if self.full else ["screen"]
             out = h16({"format": "kvt-plot-v1", "plot": plain(cfg), "stats": plain(self.rules.plot)})
             for phase in phases:
+                deps = [d for p in cfg.pairs for d in self.terminal.get((p, phase), [])]
+                # the identity of what it is drawn over: each terminal step and its output key (a re-keyed eval, e.g.
+                # a new bench version, redraws the plot; kvt.pipeline.steps.PlotBody.done)
+                inputs = h16(sorted([d, self.reqs[d].out] for d in deps))
                 self.add("plot", (cfg.name, phase), phase, out=out, extent={"plot": cfg.name, "phase": phase},
-                         args={"plot": cfg.name}, res=_cpu_res(2, 4.0),
-                         deps=[d for p in cfg.pairs for d in self.terminal.get((p, phase), [])])
+                         args={"plot": cfg.name, "inputs": inputs}, res=_cpu_res(2, 4.0), deps=deps)
 
     def n_shards(self, r: _Req) -> int:
         if r.kind not in ("eval", "native", "traces") or r.phase != "full" or r.res.gpus == 0 or r.n is None:

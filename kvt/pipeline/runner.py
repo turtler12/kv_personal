@@ -284,6 +284,8 @@ SKIPPABLE_KINDS = frozenset({"stats", "answers"})
 """Training inputs a runner may skip when every step that consumes them is done (their outputs are big and only
 feed fits). Eval / native / score / plot steps are never skipped: a score step's ``done`` only checks the rows that
 exist, so it can read done while its eval still owes rows."""
+RESULT_KINDS = frozenset({"eval", "native", "score", "plot"})
+"""Steps whose outputs are results: a not-done one always runs (the runner's tick never treats it as unneeded)."""
 
 
 def unneeded_steps(dag: Dag, done: set[StepKey]) -> set[StepKey]:
@@ -436,9 +438,12 @@ class Runner:
         return bool(waiting)
 
     def _needed(self, done: frozenset[StepKey]) -> set[StepKey]:
-        """Steps still worth running: not done, and a sink (nothing depends on it) or a dependency of a needed step.
-        A step whose every consumer is done is skipped: on a fresh pod the restore brings a finished map but not the
-        stats it was fitted from (55 GB of moments; recomputing them cost ~30 GPU-min and 110 GB of disk)."""
+        """Steps still worth running: not done, and a result (:data:`RESULT_KINDS`: never skipped, like
+        :func:`unneeded_steps`), a sink (nothing depends on it) or a dependency of a needed step. An INPUT step whose
+        every consumer is done is skipped: on a fresh pod the restore brings a finished map but not the stats it was
+        fitted from (55 GB of moments; recomputing them cost ~30 GPU-min and 110 GB of disk). A not-done eval is run
+        even when its plot reads done (2026-10-24: a re-keyed LoCoMo eval under an already drawn plot left the
+        runner idle with the eval pending)."""
         users: dict[StepKey, list[StepKey]] = defaultdict(list)
         for k, n in self.dag.steps.items():
             for d in n.deps:
@@ -448,7 +453,7 @@ class Runner:
         def need(k: StepKey) -> bool:
             if k not in memo:
                 memo[k] = False                     # a cycle (none in a DAG) would read as not needed
-                memo[k] = k not in done and (not users[k] or any(need(u) for u in users[k]))
+                memo[k] = k not in done and (k.kind in RESULT_KINDS or not users[k] or any(need(u) for u in users[k]))
             return memo[k]
 
         return {k for k in self.dag.steps if need(k)}

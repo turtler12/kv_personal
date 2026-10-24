@@ -215,7 +215,8 @@ def test_dependency_of_done_consumers_is_skipped(env: Path) -> None:
     """A fresh pod restored a finished map but not its stats: the stats step (every consumer done) never runs, a
     needed sink still runs after its done dependency, and the run exits OK."""
     led = Ledger(env / "ledger.sqlite")
-    steps = {"stats": {"gpus": 1}, "fit": {"deps": ["stats"]}, "eval": {"deps": ["fit"]}}
+    steps = {"stats": {"gpus": 1, "kind": "stats"}, "fit": {"deps": ["stats"], "kind": "fit"},
+             "eval": {"deps": ["fit"], "kind": "eval"}}
     dag, keys = make_dag(env, steps, led)
     (env / "done").mkdir(exist_ok=True)
     (env / "done" / str(keys["fit"])).touch()

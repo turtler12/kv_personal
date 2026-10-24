@@ -286,3 +286,18 @@ def test_gemma4_pipeline_plans() -> None:
     assert not dag.errors(), errors(dag)
     assert nodes(dag, "eval", arm="map:sup1k_nu15_p128_tok", eval="deveval@off")   # D42
     assert len(nodes(dag, "fit")) == 1
+
+
+def test_plot_is_redrawn_when_an_input_is_rekeyed() -> None:
+    """PlotBody.done compares plan_deps = its deps + args ``inputs`` (h16 of each terminal step and its output key):
+    the same step names over a re-keyed input (e.g. a new bench version) no longer match, so the plot redraws."""
+    from types import SimpleNamespace
+
+    from kvt.pipeline.steps import PlotBody
+
+    def deps_hash(inputs: str) -> str:
+        body = object.__new__(PlotBody)
+        body.node = SimpleNamespace(deps=("score-a/x", "score-b/y"), spec=SimpleNamespace(args={"inputs": inputs}))
+        return body._plan_deps()
+
+    assert deps_hash("aaaa") == deps_hash("aaaa") and deps_hash("aaaa") != deps_hash("bbbb")

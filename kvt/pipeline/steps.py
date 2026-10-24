@@ -732,8 +732,9 @@ class ScoreBody(EvalBody):
 @dataclass
 class PlotBody(_Body):
     """One plot of the pipeline over every artifact its pairs have (``kvt.analysis.plot``). Its key is the plot's
-    config only, so it is done when its files exist AND were drawn over the same terminal steps it depends on now
-    (``plan_deps`` in its JSON): adding evals or arms to a pipeline redraws the plot."""
+    config only, so it is done when its files exist AND were drawn over the same terminal steps, with the same output
+    keys, as it depends on now (``plan_deps`` in its JSON = its deps + args ``inputs``): adding evals or arms, or
+    re-keying an input (e.g. a new bench version), redraws the plot."""
 
     def __post_init__(self) -> None:
         self.cfg = next(p for p in self.ctx.pipeline.plots if p.name == str(self.args["plot"]))
@@ -750,7 +751,7 @@ class PlotBody(_Body):
     def _plan_deps(self) -> str:
         from kvt.config.keys import h16
 
-        return h16(sorted(str(d) for d in self.node.deps))
+        return h16([sorted(str(d) for d in self.node.deps), self.args.get("inputs")])
 
     def done(self) -> bool:
         import json
