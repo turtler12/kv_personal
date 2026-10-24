@@ -49,25 +49,28 @@ def scores_of(path: Path) -> dict[str, float]:
     return out
 
 
-def classify(text: str, item, inst: list[int], gold_i: int) -> str:
+def classify(text: str, item, inst: list[int], gold_i: int) -> tuple[str, float, float]:
+    """(outcome, margin of the best reply's ratio over the second best, len(reply) / len(gold reply)). Full
+    SequenceMatcher ratio against EVERY assistant reply (critic round 1: a quick_ratio pre-filter dropped the gold
+    among look-alike siblings for lossy copies)."""
     pre = item.meta["prefix"]
     t = text.lstrip()
     if not t.startswith(pre):
-        return "no_prefix"
+        return "no_prefix", 0.0, 0.0
     body = t[len(pre):].strip()
+    gold = item.history[gold_i].content if gold_i >= 0 else ""
+    rel = len(body) / max(1, len(gold))
     if len(body) < 20:
-        return "prefix_only"
-    replies = [(i, m.content) for i, m in enumerate(item.history) if m.role == "assistant"]
-    cands = sorted(replies, key=lambda x: -SequenceMatcher(None, body[:2000], x[1][:2000]).quick_ratio())[:6]
-    best_i, best_r = max(((i, SequenceMatcher(None, body[:3000], c[:3000]).ratio()) for i, c in cands),
-                         key=lambda x: x[1])
-    if best_i == gold_i and best_r >= 0.5:
-        return "right"
-    if best_i in inst and best_r >= 0.5:
-        return "wrong_instance"
-    if best_r >= 0.5:
-        return "other_msg"
-    return "invented"
+        return "prefix_only", 0.0, rel
+    rs = sorted(((SequenceMatcher(None, body[:3000], m.content[:3000]).ratio(), i)
+                 for i, m in enumerate(item.history) if m.role == "assistant"), reverse=True)
+    (best_r, best_i), second = rs[0], (rs[1][0] if len(rs) > 1 else 0.0)
+    margin = best_r - second
+    if best_r < 0.5:
+        return "invented", margin, rel
+    if best_i == gold_i:
+        return "right", margin, rel
+    return ("wrong_instance" if best_i in inst else "other_msg"), margin, rel
 
 
 def main() -> None:
@@ -116,17 +119,36 @@ def main() -> None:
             text = rows[iid].get("text") or ""
             text = text.replace("<|im_end|>", "")
             s = sc.get(iid)
-            o = "exact" if s is not None and s >= 0.99 else classify(text, it, meta[iid]["inst"], meta[iid]["gold_i"])
-            out[iid] = {"score": s, "outcome": o}
+            o, margin, rel = classify(text, it, meta[iid]["inst"], meta[iid]["gold_i"])
+            if s is not None and s >= 0.99:
+                o = "exact"
+            out[iid] = {"score": s, "outcome": o, "margin": margin, "len_rel": rel}
         res[arm] = out
     print(f"{len(items)} items")
     print(f"{'arm':28s} {'n':>4s} {'mean':>6s}  outcomes")
     for arm, out in res.items():
         vals = [v["score"] for v in out.values() if v["score"] is not None]
         oc = Counter(v["outcome"] for v in out.values())
-        print(f"{arm:28s} {len(vals):4d} {sum(vals) / max(1, len(vals)):6.3f}  " +
+        amb = sum(1 for v in out.values() if v["outcome"] in ("right", "wrong_instance", "other_msg")
+                  and v["margin"] < 0.1)
+        rl = sorted(v["len_rel"] for v in out.values() if v["outcome"] == "right")
+        print(f"{arm:28s} {len(vals):4d} {sum(vals) / max(1, len(vals)):6.3f}  select={oc['exact'] + oc['right']}  " +
               " ".join(f"{k}={oc[k]}" for k in ("exact", "right", "wrong_instance", "other_msg", "prefix_only",
-                                                 "no_prefix", "invented") if oc[k]))
+                                                 "no_prefix", "invented") if oc[k]) +
+              f"  ambiguous(<.1)={amb}  right len/gold p50={rl[len(rl) // 2] if rl else 0:.2f}")
+    # sibling similarity: how alike the instances of one request are (ratio gold vs its nearest sibling)
+    sib = []
+    for iid, m in meta.items():
+        it = items[iid]
+        g = it.history[m["gold_i"]].content if m["gold_i"] >= 0 else ""
+        rs = [SequenceMatcher(None, g[:3000], it.history[j].content[:3000]).ratio() for j in m["inst"]
+              if j != m["gold_i"]]
+        if rs:
+            sib.append(max(rs))
+    sib.sort()
+    if sib:
+        print(f"gold vs nearest sibling ratio: p10 {sib[len(sib) // 10]:.2f} p50 {sib[len(sib) // 2]:.2f} "
+              f"p90 {sib[9 * len(sib) // 10]:.2f} (n={len(sib)})")
     for field in ("needles", "bin", "ordinal", "gold_pos", "kind"):
         cells = defaultdict(list)
         for iid in items:
