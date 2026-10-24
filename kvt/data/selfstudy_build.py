@@ -2838,7 +2838,7 @@ def pin_chat_units(draw: Path) -> Path:
 
 # ------------------------------------------------------------------------------------------------- multichat family
 MULTICHAT_FAMILY = "multichat"
-MULTICHAT_UNITS_PIN = "multichat-units-v1"
+MULTICHAT_UNITS_PIN = "wildchat-multichat-units-v1"
 FAMILIES_MC = (*FAMILIES, MULTICHAT_FAMILY)
 
 
@@ -2855,7 +2855,7 @@ def config_toml_multichat(name: str, prov: Mapping[str, Any], *, base: str, cmd:
     i, j = src.index("# Row r of family f gets template"), src.index("# How the contexts were BUILT")
     what = (f"{name}: {base}'s 1,380 rows verbatim (same ids, contexts, instructions; their own length rule) plus a "
             f"6th family 'multichat' of {n_rows} rows: real multi-turn chats (pin {MULTICHAT_UNITS_PIN}: "
-            "LMSYS-Chat-1M + WildChat-4.8M, kvt/data/multichat.py), each row = the first k exchanges as the chat "
+            "WildChat-4.8M, kvt/data/multichat.py), each row = the first k exchanges as the chat "
             "HISTORY (real prior turns in the receiver's chat format: the mapped prefix, markers included, as MRCR v2 "
             "presents a history) + a NEW native final user turn: half the rows the conversation's own next user "
             "message, half a refer-back question about an earlier user turn ([provenance.rules] multichat_*). Whole "
@@ -2951,7 +2951,7 @@ def build_multichat(model: str, base: str, pool_pin: str, context_len: int, answ
                      f"(context_cap {cfg.provenance.context_cap:,}, max_prompt {cfg.provenance.max_prompt:,})",
         "row_id": rules["row_id"] + "; multichat rows: multichat:<conversation uid>#<k> (k = exchanges in the "
                                     "history)",
-        "multichat_units": f"pin {MULTICHAT_UNITS_PIN} (sha256 {units_sha[:12]}...; LMSYS-Chat-1M + WildChat-4.8M, "
+        "multichat_units": f"pin {MULTICHAT_UNITS_PIN} (sha256 {units_sha[:12]}...; WildChat-4.8M, "
                            "filters / decontamination / dedupe in its provenance, kvt/data/multichat.py) minus every "
                            f"conversation of the pair's stage-1 pool {pool_pin} (by uid: {len(units) - len(cands)} "
                            "excluded)",

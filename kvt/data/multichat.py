@@ -1,9 +1,8 @@
 """Real multi-turn chats, the 6th generic family ``multichat`` of stage 1 (``configs/pools/generic-mix-v3.toml``) and
-stage 2 (``generic-selfstudy-v3-*``): the units pin ``multichat-units-v1`` and the stage-2 row rule.
+stage 2 (``generic-selfstudy-v3-*``): the units pin ``wildchat-multichat-units-v1`` and the stage-2 row rule.
 
-**Sources** (pinned revisions, :data:`SOURCES`): LMSYS-Chat-1M (user decision 2026-10-24) and WildChat-4.8M (its
-non-toxic release; user 2026-10-24: "find other datasets for the long end, WildChat probably", because LMSYS has one
-genuine chat >= 32k tokens). The source models' assistant turns are kept as the history's assistant turns (that
+**Source** (pinned revision, :data:`SOURCES`): WildChat-4.8M only, its non-toxic release (user decisions 2026-10-24:
+WildChat only). The source models' (GPT-3.5 / 4 / 4o / 4.1 / o1) assistant turns are kept as the history's assistant turns (that
 diversity is wanted); no turn carries reasoning.
 
 **Filters** (in this order; every count is in the pin's provenance; "user" = user decision, "agent" = agent default,
@@ -15,8 +14,7 @@ open for review, docs/CANONICAL_RECIPE.md decision log):
    letters are outside Latin script (agent: WildChat's field is the most frequent per-turn language, so a chat of
    pasted English code with Arabic prose is "English");
 3. moderation: no turn flagged by ``openai_moderation`` (user); WildChat: also ``toxic`` false (its card);
-   ``redacted`` conversations (PII anonymised by the dataset authors, LMSYS's ``NAME_<k>`` placeholders likewise) are
-   kept;
+   ``redacted`` conversations (PII anonymised by the dataset authors) are kept;
 4. no empty message (user);
 5. not an AutoGPT agent-loop log (WildChat's first user message opens with :data:`AUTOGPT_PREFIX`; agent);
 6. at least :data:`MIN_CHARS` chars in all (agent: the pin holds the long chats the family draws from);
@@ -27,12 +25,12 @@ open for review, docs/CANONICAL_RECIPE.md decision log):
    ``kvt.evals.benches`` (MRCR, RULER, QuALITY, LongBench v2, DevEval, MATH-500, ZebraLogic, ARC, ...) and LoCoMo
    (pin ``eval-locomo-v1``) (user);
 10. duplicates: one conversation per first-user-message (sha256 of the stripped text), the longest kept, across AND
-    within sources (lead: across them; agent: within too, which also removes regenerated / continued copies of one
-    session that would otherwise sit on both sides of the stage-1 / stage-2 split).
+    within sources (agent: this also removes regenerated / continued copies of one session that would
+    otherwise sit on both sides of the stage-1 / stage-2 split).
 
 A conversation whose text encodes to special tokens of a build's tokenizer is dropped at build time (the pool's /
 builder's existing ``plain_problems`` rule). Rows: ``{key, uid, group, source, model, license, messages, chars,
-user_turns, redacted}`` (``uid`` = ``lmsys:<conversation_id>`` | ``wildchat:<first turn_identifier>``), in
+user_turns, redacted}`` (``uid`` = ``wildchat:<first turn_identifier>``), in
 ``sha256(SALT \\0 order \\0 uid)`` order.
 
 **Stage 1** (``kvt.data.pool``): one conversation = one doc, rendered as the BUILD model's whole multi-turn chat
@@ -69,11 +67,9 @@ import numpy as np
 __all__ = ["BINS", "REFER_TEMPLATES", "SOURCES", "degeneracy", "filter_conv", "ordinal", "pin_units",
            "stage2_rows"]
 
-PIN = "multichat-units-v1"
+PIN = "wildchat-multichat-units-v1"
 SALT = "multichat-v1"
 SOURCES: dict[str, dict[str, str]] = {
-    "lmsys-chat-1m": {"repo": "lmsys/lmsys-chat-1m", "revision": "200748d9d3cddcc9d782887541057aca0b18c5da",
-                      "files": "data/*.parquet", "license": "LMSYS-Chat-1M Dataset License Agreement (gated)"},
     "wildchat-4.8m": {"repo": "allenai/WildChat-4.8M", "revision": "c827c6df8fcf008219ffaffa4d1dd77491099367",
                       "files": "data/*.parquet", "license": "ODC-BY"},
 }
@@ -205,27 +201,25 @@ def _read_file(args: tuple[str, str]) -> tuple[str, str, Counter[str], list[dict
     src, f = args
     import pyarrow.parquet as pq
 
-    wild = src.startswith("wildchat")
-    cols = (["conversation_hash", "model", "conversation", "language", "openai_moderation", "toxic", "redacted"]
-            if wild else ["conversation_id", "model", "conversation", "language", "openai_moderation"])
+    cols = ["conversation_hash", "model", "conversation", "language", "openai_moderation", "toxic", "redacted"]
     cnt: Counter[str] = Counter()
     out = []
     for row in pq.read_table(f, columns=cols).to_pylist():
         cnt["read"] += 1
         msgs = [{"role": str(m["role"]), "content": m["content"] or ""} for m in row["conversation"]]
-        flagged = bool(row.get("toxic")) or any((x or {}).get("flagged") for x in row["openai_moderation"])
+        flagged = bool(row["toxic"]) or any((x or {}).get("flagged") for x in row["openai_moderation"])
         why = filter_conv(msgs, language=str(row["language"]), flagged=flagged)
         if why is not None:
             cnt[why] += 1
             continue
         cnt["kept"] += 1
-        uid = f"wildchat:{row['conversation'][0]['turn_identifier']}" if wild else f"lmsys:{row['conversation_id']}"
+        uid = f"wildchat:{row['conversation'][0]['turn_identifier']}"
         g = LD.ngram_hashes("\n\n".join(m["content"] for m in msgs))
         hits = {b: h for b, u in _UNIV.items() if len(h := LD.bench_hits(g, u))}
         users = [m["content"] for m in msgs if m["role"] == "user"]
         out.append({"key": "multichat", "uid": uid, "group": uid, "source": src, "model": str(row["model"]),
                     "license": SOURCES[src]["license"], "messages": msgs, "chars": sum(len(m["content"]) for m in msgs),
-                    "user_turns": len(users), "redacted": bool(row.get("redacted", False)),
+                    "user_turns": len(users), "redacted": bool(row["redacted"]),
                     "_first": hashlib.sha256(users[0].strip().encode("utf-8", "surrogatepass")).hexdigest(),
                     "_hits": hits})
     data = Path(f).read_bytes()
@@ -233,7 +227,7 @@ def _read_file(args: tuple[str, str]) -> tuple[str, str, Counter[str], list[dict
 
 
 def pin_units(raw: Mapping[str, Path], *, jobs: int = 48, log: Callable[[str], None] = print) -> dict[str, Any]:
-    """Build ``data/multichat-units-v1/`` on hot disk from the local snapshots ``raw[source]`` of :data:`SOURCES`
+    """Build ``data/wildchat-multichat-units-v1/`` on hot disk from the local snapshots ``raw[source]`` of :data:`SOURCES`
     (``huggingface_hub.snapshot_download(repo, revision=...)`` dirs). Returns the manifest's stats."""
     from kvt import paths
     from kvt.data import longdoc as LD
@@ -281,7 +275,7 @@ def pin_units(raw: Mapping[str, Path], *, jobs: int = 48, log: Callable[[str], N
     per = {s: {**dict(counts[s]), "units": sum(c["source"] == s for c in rows)} for s in SOURCES}
     prov = {"sources": {s: {**SOURCES[s], "parquet": sorted(files[s], key=lambda x: x["file"])} for s in SOURCES},
             "filters": FILTER_RULES, "order": f"sha256('{SALT}\\0order\\0' + uid)",
-            "fields": "key, uid (lmsys:<conversation_id> | wildchat:<first turn_identifier>), group (= uid), source, "
+            "fields": "key, uid (wildchat:<first turn_identifier>), group (= uid), source, "
                       "model, license, messages [{role, content}], chars, user_turns, redacted",
             "decontam": {"rule": "kvt.data.longdoc.decontaminate (pool common 10, drop count 100, drop frac 0.03 with "
                                  ">= 50 shared)", "benches": bprov, **dsumm}, "counts": per}
@@ -309,8 +303,7 @@ FILTER_RULES = {
                   "the other messages",
     "one_paste": f"the longest message holds <= {LONGEST_SHARE:.0%} of the chat's chars",
     "decontam": "13-gram rule vs every kvt.evals.benches eval item set + LoCoMo",
-    "duplicate_first_user": "one conversation per sha256(first user message stripped), the longest kept (ties: "
-                            "source order lmsys, wildchat; then uid), across and within sources",
+    "duplicate_first_user": "one conversation per sha256(first user message stripped), the longest kept (ties: uid)",
 }
 
 
@@ -406,7 +399,7 @@ def _dest(source: str) -> str:
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m kvt.data.multichat", description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    p = sub.add_parser("pin-units", help="build data/multichat-units-v1 from local snapshots of the pinned sources")
+    p = sub.add_parser("pin-units", help="build data/wildchat-multichat-units-v1 from local snapshots of the pinned sources")
     for s in SOURCES:
         p.add_argument(f"--{s}", dest=_dest(s), type=Path, required=True, help=f"snapshot dir of {SOURCES[s]['repo']}@"
                                                                 f"{SOURCES[s]['revision'][:8]}")
