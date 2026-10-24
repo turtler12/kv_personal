@@ -81,13 +81,13 @@ def hot(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setenv("KVT_HOT", str(h))
     monkeypatch.setenv("KVT_DURABLE", str(tmp_path / "durable"))
     write_pin(h, "generic-mix-units-v1", base_rows())
-    write_pin(h, "wildchat-multichat-units-v2", conversations())
+    write_pin(h, "wildchat-multichat-units-v1", conversations())
     return h
 
 
 def test_rule_is_v2_plus_multichat() -> None:
     assert V3.families == (*V2.families, "multichat") and V3.sources["multichat"] == ("multichat",)
-    assert dict(V3.multichat or {}) == {"units": "wildchat-multichat-units-v2", "order": "longest"}
+    assert dict(V3.multichat or {}) == {"units": "wildchat-multichat-units-v1", "order": "longest"}
     for k in ("units", "docs_per_family", "doc_tokens", "joiner", "max_chars", "selection", "chat_render"):
         assert getattr(V3, k) == getattr(V2, k), k
     assert {f: V3.sources[f] for f in V2.families} == dict(V2.sources)

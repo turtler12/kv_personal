@@ -2840,7 +2840,7 @@ def pin_chat_units(draw: Path) -> Path:
 
 # ------------------------------------------------------------------------------------------------- multichat family
 MULTICHAT_FAMILY = "multichat"
-MULTICHAT_UNITS_PIN = "wildchat-multichat-units-v2"
+MULTICHAT_UNITS_PIN = "wildchat-multichat-units-v1"
 FAMILIES_MC = (*FAMILIES, MULTICHAT_FAMILY)
 
 

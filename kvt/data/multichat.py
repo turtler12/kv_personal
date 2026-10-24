@@ -30,6 +30,9 @@ open for review, docs/CANONICAL_RECIPE.md decision log):
     within sources (agent: this also removes regenerated / continued copies of one session that would
     otherwise sit on both sides of the stage-1 / stage-2 split).
 
+Pins: ``wildchat-multichat-units-v1`` = filters 1-10 WITHOUT 8b (the units of the v3 pools / prompt sets, sha256
+e0d912ab...); ``wildchat-multichat-units-v2`` = with 8b (:data:`PIN`, for a later v4 round).
+
 A conversation whose text encodes to special tokens of a build's tokenizer is dropped at build time (the pool's /
 builder's existing ``plain_problems`` rule). Rows: ``{key, uid, group, source, model, license, messages, chars,
 user_turns, redacted}`` (``uid`` = ``wildchat:<first turn_identifier>``), in
