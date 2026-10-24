@@ -54,20 +54,20 @@ UNCHANGED = {
     ("qwen3-0.6b__qwen3-1.7b", "smoke"): "1b4441ab35b8e4b6",
 }
 # The non-Qwen3 pairs' own data (track C pins) and their canonical generic map (configs/recipes.toml header).
-OWN = {"ministral-3b__mistral-128b": ("sup1k_nu16_tok", "generic-mix-v3-mistral-128b",
-                                      "generic-selfstudy-v3-mistral-128b"),
-       "glm4.7-flash__glm5.3": ("sup1k_tok", "generic-mix-v3-glm5.3", "generic-selfstudy-v3-glm5.3"),
-       "qwen3.5-0.8b__qwen3.5-4b": ("sup1k_s2_tok", "generic-mix-v3-qwen3.5", "generic-selfstudy-v3-qwen3.5"),
-       "qwen3.5-2b__qwen3.5-4b": ("sup1k_s2_tok", "generic-mix-v3-qwen3.5", "generic-selfstudy-v3-qwen3.5"),
-       "qwen3.5-2b__qwen3.5-9b": ("sup1k_s2_tok", "generic-mix-v3-qwen3.5", "generic-selfstudy-v3-qwen3.5"),
-       "qwen3.5-2b__qwen3.5-27b": ("sup1k_s2_tok", "generic-mix-v3-qwen3.5", "generic-selfstudy-v3-qwen3.5"),
-       "qwen3.5-2b__qwen3.8-27b": ("sup1k_s2_tok", "generic-mix-v3-qwen3.8", "generic-selfstudy-v3-qwen3.8"),
-       "qwen3.5-4b__qwen3.8-27b": ("sup1k_s2_tok", "generic-mix-v3-qwen3.8", "generic-selfstudy-v3-qwen3.8"),
-       "gemma-4-e2b__gemma-4-31b": ("sup1k_nu15_p128_tok", "generic-mix-v3-gemma4", "generic-selfstudy-v3-gemma4")}
+OWN = {"ministral-3b__mistral-128b": ("sup1k_nu16_tok", "generic-mix-v4-mistral-128b",
+                                      "generic-selfstudy-v4-mistral-128b"),
+       "glm4.7-flash__glm5.3": ("sup1k_tok", "generic-mix-v4-glm5.3", "generic-selfstudy-v4-glm5.3"),
+       "qwen3.5-0.8b__qwen3.5-4b": ("sup1k_s2_tok", "generic-mix-v4-qwen3.5", "generic-selfstudy-v4-qwen3.5"),
+       "qwen3.5-2b__qwen3.5-4b": ("sup1k_s2_tok", "generic-mix-v4-qwen3.5", "generic-selfstudy-v4-qwen3.5"),
+       "qwen3.5-2b__qwen3.5-9b": ("sup1k_s2_tok", "generic-mix-v4-qwen3.5", "generic-selfstudy-v4-qwen3.5"),
+       "qwen3.5-2b__qwen3.5-27b": ("sup1k_s2_tok", "generic-mix-v4-qwen3.5", "generic-selfstudy-v4-qwen3.5"),
+       "qwen3.5-2b__qwen3.8-27b": ("sup1k_s2_tok", "generic-mix-v4-qwen3.8", "generic-selfstudy-v4-qwen3.8"),
+       "qwen3.5-4b__qwen3.8-27b": ("sup1k_s2_tok", "generic-mix-v4-qwen3.8", "generic-selfstudy-v4-qwen3.8"),
+       "gemma-4-e2b__gemma-4-31b": ("sup1k_nu15_p128_tok", "generic-mix-v4-gemma4", "generic-selfstudy-v4-gemma4")}
 
 
 # D43 (2026-10-24): the pairs' data moved to the v3 pins (+ the v3 stage-2 sizing of the generic recipes).
-V3_DATA = {"generic-mix-v3-qwen3": "generic-mix-v1", "generic-selfstudy-v3-qwen3": "generic-selfstudy-v1"}
+V3_DATA = {"generic-mix-v4-qwen3": "generic-mix-v1", "generic-selfstudy-v4-qwen3": "generic-selfstudy-v1"}
 V3_SIZE = {"n_train": (1536, 1280), "n_heldout": (120, 100), "prompt_cap": (31744, 8192), "context_len": (32768, 9216)}
 
 
