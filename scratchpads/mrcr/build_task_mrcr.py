@@ -7,7 +7,8 @@ answers_cap in the Qwen3-8B chat template, thinking off), one multichat row per 
 message but the last (real prior turns, the mapped prefix), fill ask = the last user message stripped (as the eval's
 question). Rows round-robin over the sorted cells by rank, so the first n_heldout rows span every cell.
 
-Run on the pod: python scratchpads/mrcr/build_task_mrcr.py --out-pin task-mrcr-v1-qwen3
+task-mrcr-v1-qwen3 = a broken first build (lengths read as 2: the window rule never applied); unused.
+Run on the pod: python scratchpads/mrcr/build_task_mrcr.py --out-pin task-mrcr-v2-qwen3
 """
 
 from __future__ import annotations
@@ -34,7 +35,7 @@ FINGERPRINT = "2eb4363eec701dc7"
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out-pin", default="task-mrcr-v1-qwen3")
+    ap.add_argument("--out-pin", default="task-mrcr-v2-qwen3")
     a = ap.parse_args()
     from transformers import AutoTokenizer
 
@@ -73,8 +74,9 @@ def main() -> None:
         assert msgs[-1]["role"] == "user" and msgs[-2]["role"] == "assistant" and msgs[0]["role"] == "user", rid
         hist = [{"role": m["role"], "content": m["content"]} for m in msgs[:-1]]
         ask = msgs[-1]["content"].strip()
-        n = len(tok.apply_chat_template(hist + [{"role": "user", "content": ask}], tokenize=True,
-                                        add_generation_prompt=True, enable_thinking=False))
+        text = tok.apply_chat_template(hist + [{"role": "user", "content": ask}], tokenize=False,
+                                       add_generation_prompt=True, enable_thinking=False)
+        n = len(tok(text, add_special_tokens=False)["input_ids"])
         if n > budget:
             dropped += 1
             continue
