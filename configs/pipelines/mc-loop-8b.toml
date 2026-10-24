@@ -19,7 +19,7 @@ moments_checkpoint_docs = 1000
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-8b"
-maps = ["sup1k_tok"]
+maps = ["sup1k_tok", "s1_tok"]   # + s1_tok: stage 1 alone on the same v4 stats (diagnostic: is the loss vs the 1.7B in stage 1 or stage 2?)
 controls = []
 arms = ["native:source", "map:*", "native:receiver", "qonly:receiver"]
 
