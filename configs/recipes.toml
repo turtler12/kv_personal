@@ -493,3 +493,10 @@ override = { "stage2.data.prompts" = "task-mrcr-v2-qwen3", "stage2.data.n_train"
 preset = "kvlingo"
 evals = "selection"
 override = { "stage2.data.prompts" = "task-mrcr-v2-qwen3", "stage2.data.n_train" = 240, "stage2.data.n_heldout" = 25, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.token_features" = "embed_t_tm1", "stage2.adapter.rank" = 64 }
+# mix: ONE knob vs sup1k_tok = the stage-2 prompt set generic-mrcr-mix-v1-qwen3 (v4's 1,656 rows + the MRCR task rows,
+# 48% of train; coupled n_train / n_heldout 2,976 / 145 = all rows); prompt_cap / context_len 31744 / 32768 as
+# task_mrcr_tok (v4's own rows fit). Same stage 1, adapter, optimizer, early stopping (held-out = 120 generic + 25 MRCR).
+[maps.mix_mrcr_tok]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage2.data.prompts" = "generic-mrcr-mix-v1-qwen3", "stage2.data.n_train" = 2976, "stage2.data.n_heldout" = 145, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.token_features" = "embed_t_tm1" }
