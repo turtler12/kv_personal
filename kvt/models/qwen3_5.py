@@ -527,6 +527,28 @@ class Qwen35Adapter(ModelAdapter):
             return checkpoint(self.fold, layer, qkv, a, b, use_reentrant=False)
         return self.fold(layer, qkv, a, b)
 
+    def warm_kernels(self, max_tokens: int) -> list[int]:
+        """Stage 2 (``kvt.methods.kl_distill``), before the first step: :func:`kvt.models.gated_delta.warm` on every
+        device holding a DeltaNet layer, at this rank's value heads and up to ``max_tokens`` tokens, so fla's
+        length-bucketed autotunes run while memory is free, never in a backward at peak. Speed-only."""
+        heads, dk, dv = self.cache.slot("a").heads, self.cache.slot("q_pre").head_dim, self.cache.slot("v_pre").head_dim
+        done: list[int] = []
+        for dev in dict.fromkeys(self.layer_devices[i] for i in self.delta_layers):
+            done = gated_delta.warm(dev, heads=heads, dk=dk, dv=dv, max_tokens=max_tokens, dtype=self.dtype)
+        return done
+
+    def stage2_prefix_bytes(self) -> int:
+        """Bytes per PREFIX token on top of the slot terms of ``batching.Footprint.prefix``: one DeltaNet layer's fold
+        rebuilt in backward (:meth:`_fold_saving`; one at a time) = its conv output, head-repeated and L2-normed q / k,
+        v, gates, the chunk kernel's per-token buffers (w, u, the 64-wide A blocks, the per-chunk fp32 states) and the
+        gradients of the same, at this rank's heads."""
+        heads, dk, dv = self.cache.slot("a").heads, self.cache.slot("q_pre").head_dim, self.cache.slot("v_pre").head_dim
+        conv = sum(self.cache.slot(s).width for s in ("q_pre", "k_pre", "v_pre"))
+        item = self.dtype.itemsize
+        fwd = (conv + 4 * heads * dk + 2 * heads * (dk + dv) + heads * dv) * item + heads * (64 * 4 + 8) \
+            + heads * dk * dv * 4 // 64
+        return 2 * fwd
+
     def from_slots(self, slots: Slots, *, positions: Tensor, dtype: torch.dtype, frozen: bool) -> NativeCache:
         """Base-class contract (module doc); a cache built at positions other than 0..T-1 per row is marked."""
         from transformers.cache_utils import Cache, DynamicCache
@@ -564,8 +586,8 @@ class Qwen35Adapter(ModelAdapter):
                     layers[-1].lazy_initialization(*attn[i])
                     layers[-1].keys, layers[-1].values = attn[i]
                 else:
-                    cols = delta[i][0]
-                    cols = F.pad(cols, (max(0, kernel - cols.shape[-1]), 0))[..., -kernel:]
+                    cols = delta[i][0][..., -kernel:]     # slice BEFORE the pad: a zero pad clones its input, and
+                    cols = F.pad(cols, (kernel - cols.shape[-1], 0))   # a view of a whole-prefix clone kept it alive
                     layers.append(linear(cols, delta[i][1]))
             cache = Cache(layers=layers)
         else:

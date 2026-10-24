@@ -573,7 +573,8 @@ class Footprint:
     * ``prefix`` = s + max(s, 3 t): the source prefill's slots and their stacked copy (source phase, 2 s); then the
       source slots the map's backward reads plus, at most, the receiver cache and the mapped RoPE slots still in fp32
       (map phase), the cache and the copies flash attention saves (student forward), or the fp32 prefix gradients
-      (backward): 2-3 t (measured on Qwen3 1.7B -> 8B at 32k: s + 2.2 t at the peak);
+      (backward): 2-3 t (measured on Qwen3 1.7B -> 8B at 32k: s + 2.2 t at the peak); plus the receiver's
+      ``stage2_prefix_bytes()`` when it has one (a hybrid's per-layer DeltaNet fold rebuilt in backward, qwen3_5);
     * ``map_token`` = 3 t per token of the map chunk in flight (one slot group's fp32 product, centred, mean and
       residual terms; measured 1.8 t);
     * ``cont`` = act (+ one layer's activations and gradients in flight in backward, 2 act / L) + 16 V (bf16 student
@@ -614,7 +615,9 @@ def footprint(src: ModelAdapter, tgt: ModelAdapter, *, probe: bool) -> Footprint
     n_layers, d, vocab = tgt.cache.n_layers, int(output_head(tgt).weight.shape[1]), vocab_size(tgt)
     own_act = getattr(tgt, "stage2_act_bytes", None)
     act = (int(own_act()) if callable(own_act) else saved_bytes_per_token(tgt)) if probe else 0
-    return Footprint(source=s, prefix=s + max(s, 3 * t), map_token=3 * t, cont=act + 2 * act // n_layers + 16 * vocab,
+    own_prefix = getattr(tgt, "stage2_prefix_bytes", None)    # e.g. a hybrid's fold rebuilt in backward (qwen3_5)
+    extra = int(own_prefix()) if callable(own_prefix) and probe else 0
+    return Footprint(source=s, prefix=s + max(s, 3 * t) + extra, map_token=3 * t, cont=act + 2 * act // n_layers + 16 * vocab,
                      cont_recompute=n_layers * d * item + 3 * act // n_layers + 16 * vocab, teacher_row=d * item,
                      logits=16 * vocab)
 
