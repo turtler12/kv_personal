@@ -679,6 +679,20 @@ def _save_base(ckpt: Checkpoint, base: SlotMap, rec: Record, *, seconds: float, 
 NU_SWEEP_FORMAT = "kvt-nu-sweep-v1"
 
 
+def check_nus(method: MethodConfig, groups: tuple[FeatureGroup, ...], src_cache: CacheSpec, nus: tuple[int, ...]
+              ) -> None:
+    """Refuse a nu list of :func:`nu_sweep` with a repeat or a nu outside [1, cap]: cap = the largest feature group's
+    layer count (the relative band), or for ``band = "type_abs_depth"`` the source's layer count (each type's band
+    reads min(nu, its own count), so "all" is one nu for every type, e.g. 35 on E2B whose sliding type has 28)."""
+    if band(method) == "type_abs_depth":
+        n_src, what = src_cache.n_layers, "the source's layer count; each type reads min(nu, its count)"
+    else:
+        n_src, what = max(len(g.layers) for g in groups), "the source's layer count"
+    bad = [nu for nu in nus if not 1 <= nu <= n_src]
+    if bad or not nus or len(set(nus)) != len(nus):
+        raise ValueError(f"nu list {list(nus)}: each nu once, each in [1, {n_src}] ({what})")
+
+
 def nu_sweep(fi: FitInputs, nus: tuple[int, ...], *, speed: SpeedConfig, log: Callable[[str], None],
              devices: tuple[str, ...] | None = None) -> Path:
     """Stage 1 of ``fi`` (a ``reldepth_ridge`` map) at every nu of ``nus`` (``kvt fit --stage1-only``): the nu-free
@@ -699,10 +713,7 @@ def nu_sweep(fi: FitInputs, nus: tuple[int, ...], *, speed: SpeedConfig, log: Ca
     s1 = fi.method.stage1
     if s1.kind != "reldepth_ridge":
         raise ValueError(f"{fi.pair.name}:{fi.name}: a nu sweep needs a reldepth_ridge stage 1, not {s1.kind!r}")
-    n_src = max(len(g.layers) for g in fi.groups)
-    bad = [nu for nu in nus if not 1 <= nu <= n_src]
-    if bad or not nus or len(set(nus)) != len(nus):
-        raise ValueError(f"nu list {list(nus)}: each nu once, each in [1, {n_src}] (the source's layer count)")
+    check_nus(fi.method, fi.groups, fi.src_cache, nus)
     assert fi.stats_key is not None
     keys = {nu: stage1_key(fi.ctx, replace(s1, nu=nu), fi.src, fi.tgt, fi.schemes, fi.docs.sha, fi.stats_key)
             for nu in nus}

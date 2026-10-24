@@ -679,7 +679,10 @@ class _Builder:
         found = [k for k in pair.maps if tokens(pair.maps[k].method) in order]
         for other in sorted(found, key=lambda k: (order.index(tokens(pair.maps[k].method)), k)):
             o = pair.maps[other].method
-            if o.stage1.docs != m.stage1.docs or getattr(o.stage1, "band", None) != getattr(m.stage1, "band", None):
+            # band: = kvt.fit.band ("relative" for stage-1 kinds without the field: the fit's groups are then the
+            # relative-band ones, the sub-block of a relative token map's moments)
+            if o.stage1.docs != m.stage1.docs or (getattr(o.stage1, "band", "relative")
+                                                  != getattr(m.stage1, "band", "relative")):
                 continue
             try:
                 p = stage1_plugin(o.stage1.kind)

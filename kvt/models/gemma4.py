@@ -32,9 +32,9 @@ one width) on its KV-owning layers 0 .. n - num_kv_shared_layers - 1 (the KV-sha
 is a prefix of the source's layers, which ``reldepth_ridge.reldepth_bands`` bands like a whole source: nu = own-KV
 layers nearest t * (S - 1) / (T - 1) (E2B: S = 15, nu <= 15). A ``gemma4_kv`` model records no ``h`` (no ``h`` slot)
 unless switched to TYPE BANDS (``stage1.band = "type_abs_depth"``, :meth:`Gemma4KvAdapter.enable_type_bands`,
-:data:`TYPE_SLOTS`): then it also has per layer type ``src_kv_*`` = [K | V] on its own-KV layers and ``src_h_*`` = h on
-its KV-shared layers (recorded there only), and each receiver slot reads its own type's pair
-(:func:`type_band_routes`). Token features (``kvt.maps.tokfeat``): the raw ``embed_tokens`` table (D38).
+:data:`TYPE_SLOTS`): then it has per layer type ``src_kv_*`` = [K | V] on its own-KV layers and ``src_h_*`` = h on
+its KV-shared layers (recorded there only) in place of ``k_src`` / ``v_src``, and each receiver slot reads its own
+type's pair (:func:`type_band_routes`). Token features (``kvt.maps.tokfeat``): the raw ``embed_tokens`` table (D38).
 
 **Caches.** Own cache layer classes (:func:`_layer_classes`), so the mask never comes from HF's cache bookkeeping:
 attention runs ``GEMMA_IMPL`` (:func:`_attention`), which takes the keys a layer returns as the latest positions
@@ -208,7 +208,9 @@ def geometry(lay: Layout) -> dict[str, int]:
 
 def type_band_cache(cache: CacheSpec, lay: Layout) -> CacheSpec:
     """``cache`` (a ``gemma4_kv`` source's) with the type-band feature slots (:data:`TYPE_SLOTS`) appended: per type
-    ``src_kv_*`` on its KV-owning layers and ``src_h_*`` on its KV-shared layers (none when it has no shared layer)."""
+    ``src_kv_*`` on its KV-owning layers and ``src_h_*`` on its KV-shared layers (none when it has no shared layer),
+    and without the padded ``k_src`` / ``v_src`` (:data:`SRC_K`) a type-band map never reads (not captured: E4B
+    ~3.2 GB bf16 per 32k doc)."""
     add = []
     for t, (kv, h) in TYPE_SLOTS.items():
         own = lay.sliding if t == SLIDING else lay.full
@@ -216,7 +218,8 @@ def type_band_cache(cache: CacheSpec, lay: Layout) -> CacheSpec:
         add.append(Slot(kv, width, 1, None, own, trainable=False, mapped=False))
         if lay.shared_of(t):
             add.append(Slot(h, lay.hidden, 1, None, lay.shared_of(t), trainable=False, mapped=False))
-    return CacheSpec(n_layers=cache.n_layers, slots=(*cache.slots, *add))
+    keep = tuple(sl for sl in cache.slots if sl.name not in (SRC_K, SRC_V))
+    return CacheSpec(n_layers=cache.n_layers, slots=(*keep, *add))
 
 
 def type_band_routes(src_cache: CacheSpec, tgt_cache: CacheSpec) -> dict[str, tuple[str, ...]]:
@@ -1149,8 +1152,9 @@ class Gemma4KvAdapter(Gemma4Adapter):
     """Set with the type-band slots (:meth:`enable_type_bands`): the stage-1 slot cache keeps their entries apart."""
 
     def enable_type_bands(self) -> None:
-        """Add the type-band feature slots (:data:`TYPE_SLOTS`, :func:`type_band_cache`) to this source's slots and
-        record h on its KV-shared layers (``stage1.band = "type_abs_depth"``); idempotent."""
+        """Add the type-band feature slots (:data:`TYPE_SLOTS`, :func:`type_band_cache`) to this source's slots, drop
+        its padded ``k_src`` / ``v_src`` (a relative-band map then refuses this source) and record h on its KV-shared
+        layers (``stage1.band = "type_abs_depth"``); idempotent."""
         if self.slot_cache_tag is not None:
             return
         self.cache = type_band_cache(self.cache, self.lay)

@@ -22,7 +22,9 @@ Merged into `lily-merge` on 2026-10-23 (docs/MIGRATION.md "Gemma merge").
   (`tests/models_gemma4/test_gemma4_tokfeat.py`), GPU smoke pending; recipe `sup1k_nu15_p128_tok`.
 * Type bands (`stage1.band = "type_abs_depth"`, D39): per receiver attention type, the nu source layers of that type
   nearest the absolute depth; own-KV layers give `[K | V]` (`src_kv_sw` / `src_kv_g`), KV-shared layers their h
-  (`src_h_sw` / `src_h_g`; `Gemma4KvAdapter.enable_type_bands`). Recipes `s1_tad_*` / `sup1k_tad_nu<N>_p128[_tok]`,
+  (`src_h_sw` / `src_h_g`; `Gemma4KvAdapter.enable_type_bands`, which also drops the unread padded `k_src` / `v_src`
+  from the capture); a nu sweep takes nu up to the source's layer count ("all" = 35: each type reads min(nu, its
+  count)). Recipes `s1_tad_*` / `sup1k_tad_nu<N>_p128[_tok]`,
   pipeline `configs/pipelines/gemma4-tad.toml` (E4B -> 31B; its SIZING note).
 
 ## The canonical setup

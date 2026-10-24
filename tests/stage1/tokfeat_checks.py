@@ -137,25 +137,32 @@ def check_paths(src, tgt, docs: DocSet, m: SlotMap, *, plain_src, piece_tol: flo
                 trainable_slots: tuple[str, ...] = ("k", "v"), prefix_tol: float = 0.0) -> None:
     """Every application path supplies the token features (module doc). ``plain_src``: the same source model without
     the switch (a map reading ``tok`` refuses it). ``prefix_tol``: ``mapped_prefix`` vs the map applied by hand,
-    relative (0 = bitwise; Gemma maps its sliding slots on their tail rows only: fp32 GEMM tiling noise)."""
-    assert tokfeat.map_kind(m) == KIND
+    relative (0 = bitwise; Gemma maps its sliding slots on their tail rows only: fp32 GEMM tiling noise). A map
+    reading no token features (``plain_src`` None; e.g. a Gemma-4 type-band map): the same paths, the token checks
+    skipped."""
+    tokens = plain_src is not None
+    assert tokfeat.map_kind(m) == (KIND if tokens else None)
     emb = emb_of(src)
     ids = list(docs.select[0].ids)
     t = torch.tensor([ids])
     want = ref_tokens(emb.cpu(), ids, range(len(ids)))
     sl = bridge.source_slots(src, t)
-    assert torch.equal(sl["tok"][SHARED_LAYER][0].cpu(), want)
-    if hasattr(src, "pack"):
+    if tokens:
+        assert torch.equal(sl["tok"][SHARED_LAYER][0].cpu(), want)
+    if tokens and hasattr(src, "pack"):
         a, b = ids[:9], ids[9:20]
         packed = bridge.packed_source_slots(src, [a, b])["tok"][SHARED_LAYER][0].cpu()
         assert torch.equal(packed, torch.cat([ref_tokens(emb.cpu(), a, range(9)), ref_tokens(emb.cpu(), b, range(11))]))
-    assert "tok" not in bridge.source_slots(plain_src, t)
-    with pytest.raises(KeyError, match="tok"):
-        bridge.mapped_prefix(plain_src, tgt, m, t, map_dtype=torch.float32)
+    if tokens:
+        assert "tok" not in bridge.source_slots(plain_src, t)
+        with pytest.raises(KeyError, match="tok"):
+            bridge.mapped_prefix(plain_src, tgt, m, t, map_dtype=torch.float32)
     # the eval prefix: mapped_prefix == the map applied to [source slots | explicit token features]
     got = tgt.to_slots(bridge.mapped_prefix(src, tgt, m, t, map_dtype=torch.float32))
-    manual = m.apply({**src.to_slots(src.prefill(t.to(src.input_device)).cache),
-                      "tok": [want[None].to(emb.device), *[None] * (len(sl["tok"]) - 1)]}, dtype=torch.float32)
+    by_hand = src.to_slots(src.prefill(t.to(src.input_device)).cache)
+    if tokens:
+        by_hand["tok"] = [want[None].to(emb.device), *[None] * (len(sl["tok"]) - 1)]
+    manual = m.apply(by_hand, dtype=torch.float32)
     ref = tgt.to_slots(tgt.from_slots(manual, positions=torch.arange(len(ids)), dtype=tgt.dtype, frozen=False))
     for s in got:
         for x, y in zip(got[s], ref[s], strict=True):
@@ -187,9 +194,10 @@ def check_paths(src, tgt, docs: DocSet, m: SlotMap, *, plain_src, piece_tol: flo
             scale = float(w.abs().max()) or 1.0      # a chunked source prefill: float noise only
             assert float((cat - w).abs().max()) <= piece_tol * scale, (s, layer)
     # the stage-1 lookup in chunks (the held-out pass): every piece's token rows
-    lk = Lookup(src, 2)
-    rows = torch.cat([p["tok"][SHARED_LAYER][0].cpu() for p in lk.pieces(ids, 8)])
-    assert torch.equal(rows, ref_tokens(emb.cpu(), ids, range(0, len(ids), 2)))
+    if tokens:
+        lk = Lookup(src, 2)
+        rows = torch.cat([p["tok"][SHARED_LAYER][0].cpu() for p in lk.pieces(ids, 8)])
+        assert torch.equal(rows, ref_tokens(emb.cpu(), ids, range(0, len(ids), 2)))
     # stage 2: the trainable map at init (B = 0) is the base map on the same source slots
     from kvt.maps.trainable import TrainableMap
 
@@ -201,4 +209,4 @@ def check_paths(src, tgt, docs: DocSet, m: SlotMap, *, plain_src, piece_tol: flo
                 continue
             x, y = x.detach(), y.detach()
             assert float((x - y).abs().max()) <= 1e-4 * (float(y.abs().max()) or 1.0), s
-    assert tokfeat.map_kind(tm.fold()) == KIND
+    assert tokfeat.map_kind(tm.fold()) == (KIND if tokens else None)
