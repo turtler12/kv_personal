@@ -7,6 +7,7 @@ import argparse
 import json
 from pathlib import Path
 
+import kvt.reason_benches  # noqa: F401  # registers public reasoning benchmarks
 from kvt.reason import HEAD, TAIL, REASON_BENCHES
 
 
