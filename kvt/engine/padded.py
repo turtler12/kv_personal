@@ -149,25 +149,30 @@ def _pow2(n: int) -> int:
     return 1 << (max(1, n) - 1).bit_length()
 
 
-def plan_buckets(reqs: Sequence[GenRequest], *, bytes_per_token: int, budget_bytes: int | None,
-                 slots: int | None, slot_bytes: int = 0) -> list[Bucket]:
+def plan_buckets(reqs: Sequence[GenRequest], *, bytes_per_token: int,
+                 budget_bytes: int | Callable[[Sequence[GenRequest]], int] | None, slots: int | None,
+                 slot_bytes: int = 0) -> list[Bucket]:
     """Length buckets of ``reqs`` for fixed-capacity states: needs in power-of-two classes (all up to
     :data:`BUCKET_MIN` in one), longest first; a class joins the bucket before it when that bucket, at its larger
     capacity, still runs at least as many rows at once. Capacity = the bucket's longest need rounded up to
     :data:`BUCKET_MIN`; ``slots`` = a fixed slot count (``SpeedConfig.ring_slots``), else ``budget_bytes //
     (bytes_per_token * capacity + slot_bytes)`` (at least 1; ``slot_bytes`` = a slot's fixed state,
-    :meth:`ModelAdapter.decode_bytes`), then the request count rounded up to a power of two when fewer. Requests keep
-    their input order inside a bucket."""
+    :meth:`ModelAdapter.decode_bytes`), then the request count rounded up to a power of two when fewer. A callable
+    ``budget_bytes`` is the budget of the requests a bucket would hold (:func:`kv_budget_bytes`: it depends on their
+    document prefixes), asked for each candidate group, so one eval's long document (e.g. a 256k-token MRCR prefix
+    whose build leaves no room) sizes only the bucket it is in, never the other evals' buckets of a shared stream.
+    Requests keep their input order inside a bucket."""
     if slots is None and budget_bytes is None:
         raise ValueError("plan_buckets needs a fixed slot count or a memory budget")
 
-    def n_slots(capacity: int, n_reqs: int) -> int:
+    def n_slots(capacity: int, group: Sequence[GenRequest]) -> int:
         if slots is not None:
             room = slots
         else:
             assert budget_bytes is not None
-            room = max(1, int(budget_bytes // (bytes_per_token * capacity + slot_bytes)))
-        return min(room, _pow2(min(room, n_reqs)))
+            budget = budget_bytes(group) if callable(budget_bytes) else budget_bytes
+            room = max(1, int(budget // (bytes_per_token * capacity + slot_bytes)))
+        return min(room, _pow2(min(room, len(group))))
 
     def capacity(group: list[GenRequest]) -> int:
         return -(-max(map(need_of, group)) // BUCKET_MIN) * BUCKET_MIN
@@ -180,12 +185,12 @@ def plan_buckets(reqs: Sequence[GenRequest], *, bytes_per_token: int, budget_byt
         group = classes[c]
         if groups:
             cap, prev = groups[-1]
-            if n_slots(cap, len(prev) + len(group)) >= n_slots(capacity(group), len(group)):
+            if n_slots(cap, prev + group) >= n_slots(capacity(group), group):
                 prev.extend(group)
                 continue
         groups.append((capacity(group), list(group)))
     order = {id(r): i for i, r in enumerate(reqs)}
-    return [Bucket(capacity=cap, slots=n_slots(cap, len(g)), reqs=tuple(sorted(g, key=lambda r: order[id(r)])))
+    return [Bucket(capacity=cap, slots=n_slots(cap, g), reqs=tuple(sorted(g, key=lambda r: order[id(r)])))
             for cap, g in groups]
 
 
@@ -527,10 +532,12 @@ class PaddedEngine:
         fixed = None if self.slots == "auto" else int(self.slots)
         self._prepare()
         if not self.paged:
-            budget = None if fixed else tp.agree_min(kv_budget_bytes(a, queue, _pow2(len(queue))))
+            def budget(group: Sequence[GenRequest]) -> int:   # each candidate bucket's own prefixes and logits
+                return tp.agree_min(kv_budget_bytes(a, group, _pow2(len(group))))
+
             per_token, per_slot = a.decode_bytes()   # Qwen3.5: + each slot's fixed DeltaNet conv / S state
-            bucket = plan_buckets(list(queue), bytes_per_token=per_token, slot_bytes=per_slot, budget_bytes=budget,
-                                  slots=fixed)[0]
+            bucket = plan_buckets(list(queue), bytes_per_token=per_token, slot_bytes=per_slot,
+                                  budget_bytes=None if fixed else budget, slots=fixed)[0]
             taken = {id(r) for r in bucket.reqs}
             rest = [r for r in queue if id(r) not in taken]
             queue.clear()
