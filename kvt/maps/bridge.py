@@ -255,22 +255,46 @@ def mapped_cache(slots: Slots, mapper: Mapper, receiver: ModelAdapter, *, positi
     dtype = receiver.dtype if cache_dtype is None else cache_dtype
     if isinstance(mapper, SlotMap):
         mapper = mapper.shard(getattr(receiver, "tp", None))   # a head-sharded receiver: its heads' columns only
-    cast = {s.name: dtype for s in receiver.cache.slots if s.rope is None}
     t = next(x for per in slots.values() for x in per if x is not None).shape[1]
     packed = positions.ndim == 1 and positions.numel() > 1 and bool((positions.diff() != 1).any())
+    mapped = _kept_mapped(slots, mapper, receiver, map_dtype=map_dtype, chunk=chunk, cast=_casts(receiver, dtype),
+                          start=0, total=None if packed else int(t))
+    heads = [head] if isinstance(head, HeadRows) else head
+    return _from_mapped(mapped, receiver, positions=positions, dtype=dtype, frozen=frozen, heads=heads)
+
+
+def _casts(receiver: ModelAdapter, dtype: torch.dtype) -> dict[str, torch.dtype]:
+    """The receiver slots a map's output is cast to the cache ``dtype`` as it is made (those without RoPE: the first
+    thing ``from_slots`` does with them)."""
+    return {s.name: dtype for s in receiver.cache.slots if s.rope is None}
+
+
+def _kept_mapped(slots: Slots, mapper: Mapper, receiver: ModelAdapter, *, map_dtype: torch.dtype | None,
+                 chunk: int | None, cast: Mapping[str, torch.dtype], start: int, total: int | None) -> Slots:
+    """The mapped slots ``from_slots`` reads of source ``slots`` [B, t, w] = rows [start, start + t) of a
+    ``total``-position prefix (:func:`map_chunked`; :func:`mapped_cache` doc): a slot the receiver keeps the last
+    ``receiver.slot_rows(slot, total)`` positions of is mapped on the rows of those in this range alone, and left out
+    when there are none. ``total`` None (packed sequences) or a receiver without the hook: every row of every slot."""
+    t = next(x for per in slots.values() for x in per if x is not None).shape[1]
     rows = getattr(receiver, "slot_rows", None)          # None: a receiver without the hook (test fakes)
     names = [s.name for s in receiver.cache.slots if getattr(s, "mapped", True)]
-    tails = {} if packed or rows is None else {s: n for s in names if (n := rows(s, t)) < t}
+    tails = {} if total is None or rows is None else \
+        {s: start + t - max(start, total - n) for s in names if (n := rows(s, total)) < total}
     if not tails:
-        mapped = map_chunked(slots, mapper, map_dtype=map_dtype, chunk=chunk, cast=cast)
-    else:
-        full = [s for s in names if s not in tails]
-        mapped = map_chunked(slots, mapper, map_dtype=map_dtype, chunk=chunk, cast=cast, only=full) if full else {}
-        for n in sorted(set(tails.values())):
-            tail = {k: [None if x is None else x[:, t - n:] for x in per] for k, per in slots.items()}
-            mapped.update(map_chunked(tail, mapper, map_dtype=map_dtype, chunk=chunk, cast=cast,
-                                      only=[s for s, m in tails.items() if m == n]))
-    heads = [head] if isinstance(head, HeadRows) else head
+        return map_chunked(slots, mapper, map_dtype=map_dtype, chunk=chunk, cast=cast)
+    full = [s for s in names if s not in tails]
+    mapped = map_chunked(slots, mapper, map_dtype=map_dtype, chunk=chunk, cast=cast, only=full) if full else {}
+    for n in sorted({n for n in tails.values() if n > 0}):
+        tail = {k: [None if x is None else x[:, t - n:] for x in per] for k, per in slots.items()}
+        mapped.update(map_chunked(tail, mapper, map_dtype=map_dtype, chunk=chunk, cast=cast,
+                                  only=[s for s, m in tails.items() if m == n]))
+    return mapped
+
+
+def _from_mapped(mapped: Slots, receiver: ModelAdapter, *, positions: Tensor, dtype: torch.dtype, frozen: bool,
+                 heads: Sequence[HeadRows | None] | None) -> NativeCache:
+    """``receiver.from_slots`` of the ``mapped`` slots at ``positions``, after the native head swap (``heads``,
+    :func:`_put_head`); ``mapped`` is dropped before returning."""
     if heads is not None and any(h is not None for h in heads):
         _put_head(mapped, heads, positions)
     cache = receiver.from_slots(mapped, positions=positions.to(receiver.input_device), dtype=dtype, frozen=frozen)
@@ -280,13 +304,57 @@ def mapped_cache(slots: Slots, mapper: Mapper, receiver: ModelAdapter, *, positi
 
 def mapped_prefix(source: ModelAdapter, receiver: ModelAdapter, mapper: Mapper, ids: Tensor, *,
                   map_dtype: torch.dtype | None, cache_dtype: torch.dtype | None = None,
-                  frozen: bool = False, head: Sequence[int] | None = None) -> NativeCache:
+                  frozen: bool = False, head: Sequence[int] | None = None, source_chunk: int | None = None,
+                  map_chunk: int | None = None) -> NativeCache:
     """A mapped prefix of unpadded ``ids`` [B, T] end to end: the source prefills and strips
-    (:func:`source_slots`), the map runs, the receiver re-applies its RoPE at 0..T-1 (:func:`mapped_cache`). The
-    eval arm path: ``map_dtype`` = ``EvalSpec.map_dtype``, ``frozen=False``. ``head`` = the receiver's chat head ids
-    the prompt opens with: those rows are the receiver's native ones (:func:`head_rows`; None / empty = all mapped).
-    Runs under the caller's grad mode."""
-    slots = source_slots(source, ids)
+    (:func:`source_slots`), the map runs (``map_chunk`` tokens at a time, :func:`map_chunked`), the receiver
+    re-applies its RoPE at 0..T-1 (:func:`mapped_cache`). The eval arm path: ``map_dtype`` = ``EvalSpec.map_dtype``,
+    ``frozen=False``. ``head`` = the receiver's chat head ids the prompt opens with: those rows are the receiver's
+    native ones (:func:`head_rows`; None / empty = all mapped). Runs under the caller's grad mode.
+
+    ``source_chunk`` (tokens; None = one source prefill): the source prefills in forwards of that many tokens on its
+    own growing cache (``source.capture_chunks``, no grad) and each forward's slots are mapped as they come (token
+    features attached per range), so the source's slots of the whole prefix never exist: only the mapped slots the
+    receiver keeps are joined, then the head swap and ONE ``from_slots`` as above. The map is row-wise, so this equals
+    the one-prefill build up to the float noise of a chunked source prefill (the padded decode states' long
+    document prefixes, ``kvt.engine.padded._Fixed``)."""
+    dtype = receiver.dtype if cache_dtype is None else cache_dtype
     positions = torch.arange(ids.shape[1], dtype=torch.long)
-    return mapped_cache(slots, mapper, receiver, positions=positions, map_dtype=map_dtype, cache_dtype=cache_dtype,
-                        frozen=frozen, head=head_rows(receiver, ids, head))
+    if source_chunk is None:
+        return mapped_cache(source_slots(source, ids), mapper, receiver, positions=positions, map_dtype=map_dtype,
+                            cache_dtype=cache_dtype, frozen=frozen, chunk=map_chunk,
+                            head=head_rows(receiver, ids, head))
+    if ids.ndim != 2:
+        raise ValueError(f"mapped_prefix takes ids [B, T], got {tuple(ids.shape)}")
+    if isinstance(mapper, SlotMap):
+        mapper = mapper.shard(getattr(receiver, "tp", None))   # a head-sharded receiver: its heads' columns only
+    heads = [head_rows(receiver, ids, head)]
+    total, cast = int(ids.shape[1]), _casts(receiver, dtype)
+    ids = ids.to(source.input_device)
+    parts: list[Slots] = []
+    start = 0
+    for part in source.capture_chunks(ids, stride=1, chunk=source_chunk):
+        m = int(next(x for per in part.values() for x in per if x is not None).shape[1])
+        part = tokfeat.attach(part, source, ids, start=start, rows=m)
+        parts.append(_kept_mapped(part, mapper, receiver, map_dtype=map_dtype, chunk=map_chunk, cast=cast,
+                                  start=start, total=total))
+        del part
+        start += m
+    return _from_mapped(_joined(parts), receiver, positions=positions, dtype=dtype, frozen=frozen, heads=heads)
+
+
+def _joined(parts: list[Slots]) -> Slots:
+    """The mapped slots of consecutive row ranges ``parts`` joined per layer (a slot a range left out, :func:`
+    _kept_mapped`, contributes nothing); each layer's pieces are dropped once joined, so one layer's copy exists at a
+    time. Empties ``parts``."""
+    out: Slots = {}
+    for k in dict.fromkeys(k for pc in parts for k in pc):
+        have = [pc[k] for pc in parts if k in pc]
+        out[k] = []
+        for i in range(len(have[0])):
+            live = [per[i] for per in have if per[i] is not None]
+            out[k].append(None if not live else live[0] if len(live) == 1 else torch.cat(live, dim=1))
+            for per in have:
+                per[i] = None
+    parts.clear()
+    return out

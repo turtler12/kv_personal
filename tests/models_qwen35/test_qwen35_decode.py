@@ -187,7 +187,7 @@ class _Rebuilt:
     def length(self) -> int:
         return len(self.ids)
 
-    def build(self, receiver: ModelAdapter) -> NativeCache:
+    def build(self, receiver: ModelAdapter, chunk: int | None = None) -> NativeCache:
         with torch.inference_mode():
             cache = receiver.prefill(torch.tensor([self.ids], device=receiver.input_device)).cache
             return _rebuilt(receiver, cache, self.length)

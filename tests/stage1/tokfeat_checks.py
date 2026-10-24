@@ -193,6 +193,17 @@ def check_paths(src, tgt, docs: DocSet, m: SlotMap, *, plain_src, piece_tol: flo
             cat = torch.cat([p[s][layer] for p in pieces], dim=1)[:, -w.shape[1]:]   # a window: the whole keeps its tail
             scale = float(w.abs().max()) or 1.0      # a chunked source prefill: float noise only
             assert float((cat - w).abs().max()) <= piece_tol * scale, (s, layer)
+    # chunked whole build (padded decode): token features of each source range at its own columns
+    src.capture_chunks = lambda i, stride, chunk: orig(i, stride=stride, chunk=7)   # type: ignore[method-assign]
+    try:
+        chunked = tgt.to_slots(mp.build(tgt, 5))
+    finally:
+        src.capture_chunks = orig  # type: ignore[method-assign]
+    for s, per in whole.items():
+        for layer, w in enumerate(per):
+            if w is not None:
+                assert float((chunked[s][layer] - w).abs().max()) <= piece_tol * (float(w.abs().max()) or 1.0), \
+                    (s, layer)
     # the stage-1 lookup in chunks (the held-out pass): every piece's token rows
     if tokens:
         lk = Lookup(src, 2)

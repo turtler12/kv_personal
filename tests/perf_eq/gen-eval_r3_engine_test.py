@@ -43,9 +43,9 @@ class _Prefix(NativePrefix):
 
     builds: list[str] = field(default_factory=list)
 
-    def build(self, receiver: ModelAdapter) -> NativeCache:
+    def build(self, receiver: ModelAdapter, chunk: int | None = None) -> NativeCache:
         self.builds.append(self.key)
-        return super().build(receiver)
+        return super().build(receiver, chunk)
 
     def pieces(self, receiver: ModelAdapter, chunk: int) -> Iterator[torch.Tensor]:
         self.builds.append(self.key)

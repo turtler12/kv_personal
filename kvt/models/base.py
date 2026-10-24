@@ -292,8 +292,10 @@ class PrefixProvider(Protocol):
     key: str
     length: int
 
-    def build(self, receiver: ModelAdapter) -> NativeCache:
-        """Batch-1 cache of the prefix on the receiver's layer devices at positions [0, length)."""
+    def build(self, receiver: ModelAdapter, chunk: int | None = None) -> NativeCache:
+        """Batch-1 cache of the prefix on the receiver's layer devices at positions [0, length). ``chunk`` = the
+        receiver forward tokens the caller's memory plan allows (None: no plan; a speed / memory knob only, the
+        cache is the same up to float noise): a mapped prefix then never holds the source's whole-prefix slots."""
         ...
 
 

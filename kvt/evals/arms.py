@@ -9,7 +9,7 @@ mapped prefix; a control arm is the source with its LoRA / FT weights, decoding 
 job's evals its entry's ``evals`` scope allows (``kvt.config.validate.scope_evals``: ``selection``, ``own_task`` = its
 bench with its training data's thinking flag, or a list; DECISIONS #21).
 
-Prefixes (``PrefixProvider.build(receiver)`` -> a batch-1 cache at positions [0, length); ``pieces(receiver,
+Prefixes (``PrefixProvider.build(receiver, chunk)`` -> a batch-1 cache at positions [0, length); ``pieces(receiver,
 chunk)`` -> the same prefix in pieces that a paged decode state writes straight into its pages, so the whole cache
 never exists next to the pool; ``build_bytes()`` -> what a piecewise build holds outside those pages):
 
@@ -130,7 +130,9 @@ class NativePrefix:
     def length(self) -> int:
         return len(self.ids)
 
-    def build(self, receiver: ModelAdapter) -> NativeCache:
+    def build(self, receiver: ModelAdapter, chunk: int | None = None) -> NativeCache:
+        """The receiver's prefill of the ids (in its own ``prefill_chunk`` forwards; ``chunk`` is not needed: the
+        prefill holds no more than its cache)."""
         with torch.inference_mode():
             ids = torch.tensor([self.ids], dtype=torch.long, device=receiver.input_device)
             return receiver.prefill(ids).cache
@@ -160,31 +162,47 @@ class MappedPrefix:
     def length(self) -> int:
         return len(self.ids)
 
-    def build(self, receiver: ModelAdapter) -> NativeCache:
+    def build(self, receiver: ModelAdapter, chunk: int | None = None) -> NativeCache:
+        """The whole mapped cache (``mapped_prefix``). ``chunk`` = the receiver forward tokens the caller's memory
+        plan allows (the padded engine's ``fill_limits``): the source then prefills in ranges sized as for
+        :meth:`pieces` and each range is mapped as it comes, so the source's slots of the whole prefix never exist
+        (equal to the one-prefill build, None, up to the float noise of a chunked source prefill)."""
+        src, step = (None, None) if chunk is None else self._sizes(receiver, chunk)
         with torch.inference_mode():
             return mapped_prefix(self.source, receiver, self.slot_map, torch.tensor([self.ids], dtype=torch.long),
-                                 map_dtype=MAP_DTYPES[self.map_dtype], head=self.head)
+                                 map_dtype=MAP_DTYPES[self.map_dtype], head=self.head, source_chunk=src,
+                                 map_chunk=step)
 
-    def pieces(self, receiver: ModelAdapter, chunk: int) -> Iterator[NativeCache]:
-        """The mapped cache of consecutive token ranges, within the memory of a ``chunk``-token receiver forward: the
-        source prefills as many tokens per forward as their activations and slots fit (all of a prefix that fits:
-        one forward, as :meth:`build`; else ranges on its own growing cache, ``capture_chunks``), then the map and
-        the receiver's RoPE run on sub-ranges of those slots (the mapped slots in the map dtype and their receiver
-        cache per token). Equal to :meth:`build` up to the float noise of a chunked source prefill (the map is
-        row-wise). Runs under the caller's grad mode."""
+    def _sizes(self, receiver: ModelAdapter, chunk: int, rows: int | None = None) -> tuple[int, int]:
+        """(source tokens per forward, mapped tokens per map application) within the memory of a ``chunk``-token
+        receiver forward (:meth:`pieces`): as many source tokens as their activations and slots fit (at most the
+        source's ``prefill_chunk``), then as many mapped tokens as fit next to ``rows`` (default that many) source
+        slots, counting their receiver cache and the mapped slots in the map dtype."""
         kv, act = self.source.capture_bytes()
         t = receiver.cache.bytes_per_token()
         dtype = MAP_DTYPES[self.map_dtype]
         budget = chunk * (receiver.capture_bytes()[1] or t)
         src = max(1, budget // (kv + act))
         src = min(src, self.source.prefill_chunk or src)
+        m = src if rows is None else rows
+        return src, max(1, (budget - m * kv) // (t + t * dtype.itemsize // receiver.dtype.itemsize))
+
+    def pieces(self, receiver: ModelAdapter, chunk: int) -> Iterator[NativeCache]:
+        """The mapped cache of consecutive token ranges, within the memory of a ``chunk``-token receiver forward: the
+        source prefills as many tokens per forward as their activations and slots fit (all of a prefix that fits:
+        one forward, as :meth:`build`; else ranges on its own growing cache, ``capture_chunks``), then the map and
+        the receiver's RoPE run on sub-ranges of those slots (the mapped slots in the map dtype and their receiver
+        cache per token; :meth:`_sizes`). Equal to :meth:`build` up to the float noise of a chunked source prefill
+        (the map is row-wise). Runs under the caller's grad mode."""
+        src, _ = self._sizes(receiver, chunk)
+        dtype = MAP_DTYPES[self.map_dtype]
         ids = torch.tensor([self.ids], dtype=torch.long, device=self.source.input_device)
         head = head_rows(receiver, ids, self.head)
         start = 0
         for part in self.source.capture_chunks(ids, stride=1, chunk=src):
             m = int(next(x for per in part.values() for x in per if x is not None).shape[1])
             part = tokfeat.attach(part, self.source, ids, start=start, rows=m)   # switched on: id lookups
-            step = max(1, (budget - m * kv) // (t + t * dtype.itemsize // receiver.dtype.itemsize))
+            step = self._sizes(receiver, chunk, rows=m)[1]
             for a in range(0, m, step):
                 sub = {k: [None if x is None else x[:, a:a + step] for x in per] for k, per in part.items()}
                 yield mapped_cache(sub, self.slot_map, receiver, map_dtype=dtype, frozen=False,

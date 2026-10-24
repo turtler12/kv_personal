@@ -180,6 +180,31 @@ def test_pieces_equal_build(pair, p: int, monkeypatch: pytest.MonkeyPatch) -> No
         assert torch.equal(joined[:, :H], native_slots["k_g"][i].to(joined.dtype))
 
 
+@pytest.mark.parametrize("p", LENGTHS)
+def test_chunked_build_equals_build(pair, p: int, monkeypatch: pytest.MonkeyPatch) -> None:  # noqa: ANN001
+    """``MappedPrefix.build(receiver, chunk)`` (the padded decode's path: the source captured and mapped in ranges, the
+    mapped slots joined, one ``from_slots``) hands ``from_slots`` the same slots as the one-prefill build: the full
+    layers every row, the sliding layers only their W - 1 tail (ranges before it map none), the native head rows."""
+    from kvt.evals.arms import MappedPrefix
+
+    src, tgt, sm = pair
+    ids = tuple(int(i) for i in _prompt(p)[0])
+    pref = MappedPrefix(key="k", ids=ids, source=src, slot_map=sm, map_dtype="fp32", head=HEAD)
+    seen = _spy(monkeypatch, tgt)
+    with torch.no_grad():
+        pref.build(tgt)
+        monkeypatch.setattr(src, "prefill_chunk", 4)
+        assert pref._sizes(tgt, 4)[0] <= 4 < p
+        pref.build(tgt, 4)
+    (one, parts) = (s["slots"] for s in seen)
+    assert one.keys() == parts.keys()
+    for name, per in one.items():
+        for i, (a, b) in enumerate(zip(per, parts[name], strict=True)):
+            assert (a is None) == (b is None), (name, i)
+            if a is not None:
+                assert a.shape == b.shape and _rel(b, a) < 1e-5, (name, i)
+
+
 def test_packed_positions_need_one_head_per_sequence(pair) -> None:  # noqa: ANN001
     """Packed positions (stage 2, D27) take one head (or None) per packed sequence; a count that does not match the
     sequences is refused (the packed swap itself: ``tests/stage2/test_native_head_stage2.py``)."""

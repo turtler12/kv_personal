@@ -123,9 +123,9 @@ class _Pre(NativePrefix):
         super().__init__(key, tuple(ids))
         self.builds = builds
 
-    def build(self, receiver):  # noqa: ANN001, ANN201
+    def build(self, receiver, chunk=None):  # noqa: ANN001, ANN201
         self.builds.append(self.key)
-        return super().build(receiver)
+        return super().build(receiver, chunk)
 
     def pieces(self, receiver, chunk):  # noqa: ANN001, ANN201
         self.builds.append(self.key)

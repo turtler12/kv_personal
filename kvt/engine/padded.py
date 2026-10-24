@@ -405,8 +405,10 @@ class _SlotDraws:
 # ------------------------------------------------------------------------------------------------- states
 class _Fixed:
     """A fixed-capacity decode state (MLA, fakes) behind the paged-state calls of the engine: a slot holds up to
-    ``capacity`` tokens, so the pool never runs short; the latest document prefix is built whole (``build``), kept and
-    copied into each slot that starts with it (``insert``); the width is the slot count."""
+    ``capacity`` tokens, so the pool never runs short; the latest document prefix is built whole (``build(adapter,
+    chunk)``: a mapped prefix from the source's capture in ranges of a refill forward's memory, never the source's
+    slots of the whole prefix), kept and copied into each slot that starts with it (``insert``); the width is the slot
+    count."""
 
     graphable = False
     mode = False
@@ -427,7 +429,7 @@ class _Fixed:
 
     def build_prefix(self, slot: int, prefix: Any, chunk: int) -> None:
         self._prefix = None   # free the previous document's prefix first
-        self._prefix = (prefix.key, prefix.build(self._adapter), prefix.length)
+        self._prefix = (prefix.key, prefix.build(self._adapter, chunk), prefix.length)
 
     def share(self, slot: int, key: str) -> int:
         assert self._prefix is not None and self._prefix[0] == key
