@@ -214,3 +214,19 @@ Task data halves the per-token copy error but stays far from native; native repl
 feas_tok (held-out relative error all / rare-token rows): L18 V src_tok .714/.725, rcv_tok (the 8B's own embedding
 rows) .715/.726, + ordered window t-1, t-2 .727/.740; L30 V .686/.703, .686/.703, .695/.715. Receiver embeddings and an
 ordered source window add nothing to a linear per-position map (the window overfits slightly).
+
+## 11. Snap oracle (snap.py; stdout of 2026-10-24 night, recorded here) and the MLP filter
+
+Snap = replace a reply's body with the history reply it best matches (ratio >= tau), keeping the arm's own choice
+(an upper bound for copy-aware decoding, not a decoder). MRCR mean (unsnapped / tau .5 / tau .7):
+1.7B .290 / .305 / .297; 8B .408 / .415 / .415; sup1k_tok .244 / .271 / .261; task_mrcr_tok .327 / .347 / .338;
+task_mrcr_tok_r1 .354 / .371 (+.081 [+.007,+.156]* vs 1.7B) / .365; mix_mrcr_tok .284 / .297 / .295.
+
+feas_mlp (ridge vs ridge + residual 2-layer MLP, src_tok features, 36 x 4k pool docs; held-out relative error, cos):
+L18 V .716 (.688) -> .714 (.691); L18 K .438 -> .437; L30 V .688 (.717) -> .672 (.731); L30 K .348 -> .347.
+
+Critic review of the draft report (2026-10-24): other 1.7B -> 8B maps on the pod score multikey_3 > 0 with thinking off
+on the same items (sup1k_copy_mapq 3/8, sup1k_tok_copy 2/8, ...): the 0/8 is a property of sup1k_tok, not a source
+limit. MRCR thinking-on also barely helps the natives (90 shared items: 1.7B .296 -> .315, 8B .395 -> .433, map .254
+-> .232), so it cannot separate "absent" from "reasoning does not help copying". task_mrcr_tok_r1 is n.s. vs the 8B
+on MRCR (-.054 [-.132,+.022]). Task map + native reply rows = .383.
