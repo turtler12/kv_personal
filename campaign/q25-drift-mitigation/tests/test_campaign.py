@@ -14,6 +14,11 @@ core = importlib.util.module_from_spec(SPEC)
 assert SPEC.loader
 sys.modules[SPEC.name] = core
 SPEC.loader.exec_module(core)
+PLOT_SPEC = importlib.util.spec_from_file_location("q25_drift_plot", HERE / "plot_results.py")
+plot_results = importlib.util.module_from_spec(PLOT_SPEC)
+assert PLOT_SPEC.loader
+sys.modules[PLOT_SPEC.name] = plot_results
+PLOT_SPEC.loader.exec_module(plot_results)
 BASE = ROOT / "sweeps/1018_g2n8_3b.json"
 
 
@@ -132,3 +137,12 @@ def test_measured_smoke_summary_matches_raw_benchmark_rows():
     assert summary["decision"]["promote_anchor_aware"] is False
     assert summary["decision"]["promote_rollout_value_only_mlp"] is False
     assert summary["decision"]["promote_high_risk_window2048"] is True
+    measured = plot_results.measured_means(results)
+    for filename, key in {
+        "baseline-eval.json": "frozen_transfer_window128",
+        "anchor-eval.json": "anchor_aware_window128",
+        "rollout-eval.json": "rollout_value_only_window128",
+        "baseline-win512-eval.json": "frozen_transfer_window512",
+        "baseline-win2048-eval.json": "frozen_transfer_window2048",
+    }.items():
+        assert measured[filename] == pytest.approx(summary["quality_means"][key])
