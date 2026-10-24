@@ -6,7 +6,8 @@
 # 1. code: clone branch lily (or $KVT_BRANCH) into DIR (default /root/kvc), or fast-forward an existing checkout
 #    (never a worktree; agent forwarding with the GitHub key: `ssh-add ~/.ssh/id_ed25519_github; ssh -A ...`);
 # 2. source scripts/env.sh (KVT_DURABLE / KVT_HOT and the local caches);
-# 3. restore the prebuilt env artifact (scripts/venv), then uv sync --locked (+ the "scorers" extra) into
+# 3. restore the prebuilt env artifact (scripts/venv), then uv sync --locked (+ the "scorers" extra, + "ptxas" when
+#    Triton's bundled ptxas lacks the GPU, e.g. the B300) into
 #    $KVT_HOT/_hot/venv with a LOCAL uv cache (a geesefs uv cache fails "Operation not permitted"), deleted afterwards;
 # 4. in parallel: `kvt weights --pipeline P` (pinned revisions from configs/models into each model's own HF cache;
 #    network) and `kvt restore --pipeline P` (the ONE serial /workspace reader: data pins, artifacts, resume state);
@@ -68,6 +69,20 @@ say "venv restore rc=$?: $(tail -n 1 "$LOGS/venv_restore.log")"
 UV_CACHE_DIR="$KVT_HOT/_hot/uv-cache" UV_CONCURRENT_DOWNLOADS=16 UV_HTTP_TIMEOUT=60 UV_HTTP_RETRIES=5 \
   uv sync --locked --extra scorers > "$LOGS/venv.log" 2>&1
 VENV_RC=$?
+# A GPU newer than Triton's bundled ptxas (the B300's sm_103a vs Triton 3.5.1's CUDA 12.8 ptxas): also the "ptxas"
+# extra, a CUDA 12.9 ptxas that kvt.models.kernels.ensure_ptxas hands to Triton. Other pods (H200 sm_90a) skip the wheel.
+CAP=$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader 2> /dev/null | head -n 1 | tr -d ' .')
+BUNDLED=$("$UV_PROJECT_ENVIRONMENT/bin/python" -c "import os, triton; \
+print(os.path.join(os.path.dirname(triton.__file__), 'backends', 'nvidia', 'bin', 'ptxas'))" 2> /dev/null)
+if [ $VENV_RC -eq 0 ] && [ -n "$CAP" ] && [ -x "$BUNDLED" ]; then
+  ARCH="sm_$CAP"; [ "$CAP" -ge 90 ] && ARCH="${ARCH}a"
+  if ! "$BUNDLED" --help 2> /dev/null | grep -qw "$ARCH"; then
+    say "Triton's ptxas has no $ARCH: adding the ptxas extra"
+    UV_CACHE_DIR="$KVT_HOT/_hot/uv-cache" UV_HTTP_TIMEOUT=60 UV_HTTP_RETRIES=5 \
+      uv sync --locked --extra scorers --extra ptxas >> "$LOGS/venv.log" 2>&1
+    VENV_RC=$?
+  fi
+fi
 rm -rf "$KVT_HOT/_hot/uv-cache"
 [ $VENV_RC -eq 0 ] || { say "uv sync failed (rc $VENV_RC): tail $LOGS/venv.log"; tail -n 20 "$LOGS/venv.log"; exit 1; }
 PY="$UV_PROJECT_ENVIRONMENT/bin/python"

@@ -23,6 +23,11 @@ scorers = [
   "math-verify==0.8.0",
   "rouge-score==0.1.2",
 ]
+# A ptxas for GPUs newer than Triton's bundled one (Triton 3.5.1: CUDA 12.8, no sm_103a = the B300): only installed by
+# scripts/pod_setup.sh when that ptxas lacks the pod GPU's architecture; kvt.models.kernels.ensure_ptxas then uses it.
+ptxas = [
+  "nvidia-cuda-nvcc-cu12==12.9.86; sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
 
 [project.scripts]
 kvt = "kvt.cli:main"

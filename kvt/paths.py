@@ -1,7 +1,7 @@
 """Every artifact path of kvt, and the ONLY reader of ``KVT_*`` variables: ``KVT_DURABLE`` / ``KVT_HOT`` (set by
 ``scripts/env.sh``), ``KVT_POD`` (the pod id, :func:`pod_id`), ``KVT_TP_LOCKSTEP`` (:func:`tp_lockstep`) and the tensor-parallel
 plumbing / A-B switches (:func:`tp_timeout_s`, :func:`tp_source_sharded`, :func:`tp_split_source`,
-:func:`fp8_kernel_dir_env`).
+:func:`fp8_kernel_dir_env`), and the one writer of Triton's ``TRITON_PTXAS_PATH`` (:func:`set_triton_ptxas`).
 
 Code writes to hot (``$KVT_HOT``, local disk); the single push writer mirrors hot to durable (``$KVT_DURABLE``, the
 geesefs volume) by relpath, and restore copies back by relpath. So every artifact is named by a *relpath* (``*_rel``
@@ -31,6 +31,7 @@ ENV_SLOT_CACHE = "KVT_SLOT_CACHE"                # "off": the per-model slot cac
 ENV_MEM_TRACE = "KVT_MEM_TRACE"                  # "1": stage-2 per-pack CUDA memory lines (kvt.train.memtrace)
 ENV_MEM_HISTORY = "KVT_MEM_HISTORY"              # a directory: also allocator-history snapshots there
 ENV_MEM_HISTORY_PACKS = "KVT_MEM_HISTORY_PACKS"  # snapshots after the first N packs (default 4)
+ENV_TRITON_PTXAS = "TRITON_PTXAS_PATH"           # Triton's own: the ptxas it compiles with (kvt.models.kernels)
 HOT_ONLY = "_hot"
 SHM_WEIGHTS = Path("/dev/shm/hf-hub")   # ModelSpec.hf_cache == "shm": RAM-backed HF hub cache (small models)
 ARM_KINDS = ("native", "mapped", "control")
@@ -127,6 +128,18 @@ def slot_cache_on() -> bool:
 def fp8_kernel_dir_env() -> str | None:
     """``$KVT_FP8_KERNEL_DIR``: a local ``kernels-community/finegrained-fp8`` snapshot dir (unset / empty: None)."""
     return os.environ.get(ENV_FP8_KERNEL_DIR) or None
+
+
+def triton_ptxas() -> str | None:
+    """``$TRITON_PTXAS_PATH`` (Triton's own variable, unset / empty: None): the ptxas Triton compiles with instead of
+    the one bundled in its wheel (:func:`kvt.models.kernels.ensure_ptxas`)."""
+    return os.environ.get(ENV_TRITON_PTXAS) or None
+
+
+def set_triton_ptxas(path: str) -> None:
+    """Set ``$TRITON_PTXAS_PATH`` for this process and every process it starts (Triton reads it at each compile, so
+    kernels compiled after the call use ``path``). Speed only: the same kernels, compiled for this GPU."""
+    os.environ[ENV_TRITON_PTXAS] = path
 
 
 def repo_root() -> Path:
