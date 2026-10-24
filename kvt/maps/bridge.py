@@ -161,11 +161,20 @@ def native_head_slots(receiver: ModelAdapter, head: Sequence[int]) -> Slots:
     memo = _HEADS.setdefault(receiver, {})
     if key not in memo:
         names = [s.name for s in receiver.cache.slots if getattr(s, "mapped", True)]
-        with torch.no_grad():
-            ids = torch.tensor([key], dtype=torch.long, device=receiver.input_device)
-            out = receiver.prefill(ids, logits_to_keep=1)
-            got = receiver.to_slots(out.cache)
-            del out
+        # a hybrid decoder may run with input recording off (kvt.evals.run: it never calls to_slots), but this head
+        # prefill is read back through to_slots: record its few dozen tokens, then restore the flag
+        rec = getattr(receiver, "record_inputs", None)
+        if rec is False:
+            receiver.record_inputs = True
+        try:
+            with torch.no_grad():
+                ids = torch.tensor([key], dtype=torch.long, device=receiver.input_device)
+                out = receiver.prefill(ids, logits_to_keep=1)
+                got = receiver.to_slots(out.cache)
+                del out
+        finally:
+            if rec is False:
+                receiver.record_inputs = False
         for name in names:
             short = [i for i, x in enumerate(got[name]) if x is not None and x.shape[1] != len(key)]
             if short:
