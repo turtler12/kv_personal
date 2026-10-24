@@ -15,6 +15,11 @@ ARM_LABELS = {
     "transfer-3b-72b": "3B→72B transfer", "native-72b": "72B native",
 }
 COLORS = {"native-3b": "#9AA0A6", "native-7b": "#4C78A8", "transfer-3b-72b": "#E45756", "native-72b": "#202124"}
+TASK_GROUPS = (
+    ("short context · discrete answer", ("hellaswag", "piqa", "arc_challenge", "zebralogic"), "#EAF4E4"),
+    ("long context · discrete answer", ("quality", "contractnli", "bamboo_paperqa", "longhealth", "longbench_v2"), "#EAF4E4"),
+    ("long context · generated answer", ("mrcr", "ruler", "locomo"), "#F8E5E3"),
+)
 FIGURES = (
     "ttft_quality_frontier", "latency_quality_tradeoff", "phase_breakdown",
     "context_ttft", "benchmark_profile", "native_model_size_quality",
@@ -44,7 +49,11 @@ def _quality_from_csv(path: Path) -> dict[str, Any]:
     with path.open(newline="", encoding="utf-8") as handle:
         for row in csv.DictReader(handle):
             if row.get("record_type") == "score":
-                aggregates.append({"task": row["task"], "arm": row["arm"], "n": int(row["n"]), "mean_score": float(row["mean_score"])})
+                aggregates.append({
+                    "task": row["task"], "arm": row["arm"], "n": int(row["n"]),
+                    "mean_score": float(row["mean_score"]),
+                    "ci95_low": _finite(row.get("ci95_low")), "ci95_high": _finite(row.get("ci95_high")),
+                })
             elif row.get("record_type") == "delta":
                 deltas.append({
                     "task": row["task"], "contrast": row["contrast"], "baseline_arm": row["baseline_arm"],
@@ -61,6 +70,25 @@ def load_quality(path: Path) -> dict[str, Any]:
     return payload
 
 
+def _mean_score_intervals(quality: Mapping[str, Any]) -> dict[tuple[str, str], tuple[float, float]]:
+    """Return normal-approximation 95% CIs when row-level scores permit estimation."""
+    scores: dict[tuple[str, str], list[float]] = {}
+    for row in quality.get("scored_rows", []):
+        score = _finite(row.get("score")) if isinstance(row, Mapping) else None
+        if score is not None:
+            key = (str(row.get("task", "unknown")), str(row.get("arm", "unknown")))
+            scores.setdefault(key, []).append(score)
+    intervals = {}
+    for key, values in scores.items():
+        if len(values) < 2:
+            continue
+        mean = sum(values) / len(values)
+        variance = sum((value - mean) ** 2 for value in values) / (len(values) - 1)
+        margin = 1.96 * math.sqrt(variance / len(values))
+        intervals[key] = (mean - margin, mean + margin)
+    return intervals
+
+
 def _status(reason: str | None) -> str:
     text = (reason or "").lower()
     return "oom" if any(token in text for token in ("oom", "out of memory", "memory limit")) else "missing"
@@ -74,10 +102,15 @@ def build_web_data(quality: Mapping[str, Any], performance: Any,
         raise ValueError("performance summary must be a list or contain rows/summary")
 
     quality_rows = []
+    score_intervals = _mean_score_intervals(quality)
     for row in quality.get("aggregates", []):
         score = _finite(row.get("mean_score"))
+        key = (str(row.get("task", "unknown")), str(row.get("arm", "unknown")))
+        derived = score_intervals.get(key)
         quality_rows.append({"task": str(row.get("task", "unknown")), "arm": str(row.get("arm", "unknown")),
                              "n": int(row.get("n", 0)), "mean_score": score,
+                             "ci95_low": derived[0] if derived else _finite(row.get("ci95_low")),
+                             "ci95_high": derived[1] if derived else _finite(row.get("ci95_high")),
                              "negative": score is not None and score < 0})
     deltas = []
     for row in quality.get("deltas", []):
@@ -272,16 +305,58 @@ def render_figures(data: Mapping[str, Any], output_dir: Path) -> list[str]:
             if xy: ax.plot([a for a, _ in xy], [b for _, b in xy], style, marker="o", color=COLORS[arm], label=f"{ARM_LABELS[arm]} {label}")
     ax.set(xscale="log", yscale="log", xlabel="Context tokens", ylabel="p50 TTFT (ms)", title="Context scaling: cold and sunk-source TTFT"); ax.grid(alpha=.25); ax.legend(frameon=False, fontsize=7, ncol=2); _note_missing(ax, data); finish(fig, "context_ttft")
 
-    tasks = sorted({r["task"] for r in data["quality"] if r["task"] != "__overall__"})
-    fig, ax = plt.subplots(figsize=(7.3, max(3.8, .35 * len(tasks) + 1.5)))
-    offsets = {arm: (i - 1.5) * .12 for i, arm in enumerate(ARM_ORDER)}
-    for arm in ARM_ORDER:
-        rows = {(r["task"]): r for r in data["quality"] if r["arm"] == arm}
-        xs, ys = [], []
-        for i, task in enumerate(tasks):
-            if task in rows and rows[task]["mean_score"] is not None: xs.append(rows[task]["mean_score"]); ys.append(i + offsets[arm])
-        ax.scatter(xs, ys, color=COLORS[arm], label=ARM_LABELS[arm], s=25)
-    ax.axvline(0, color="#555", lw=.8); ax.set_yticks(range(len(tasks)), [t.replace("_", " ") for t in tasks]); ax.invert_yaxis(); ax.set(xlabel="Benchmark score (negative values retained)", title="Benchmark quality profile"); ax.grid(axis="x", alpha=.25); ax.legend(frameon=False, ncol=2); finish(fig, "benchmark_profile")
+    observed_tasks = {r["task"] for r in data["quality"] if r["task"] != "__overall__"}
+    grouped_tasks = [task for _, group, _ in TASK_GROUPS for task in group if task in observed_tasks]
+    tasks = grouped_tasks + sorted(observed_tasks - set(grouped_tasks))
+    fig, ax = plt.subplots(figsize=(max(8.8, .72 * len(tasks) + 2.0), 5.1))
+    width = .19
+    x = list(range(len(tasks)))
+    quality_index = {(r["task"], r["arm"]): r for r in data["quality"]}
+    profile_styles = {
+        "native-3b": {"color": "white", "edgecolor": "#666666", "linewidth": .9},
+        "native-7b": {"color": "#4C78A8", "edgecolor": "#4C78A8", "linewidth": .7},
+        "transfer-3b-72b": {"color": "#59A14F", "edgecolor": "#3F7F38", "linewidth": .7},
+        "native-72b": {"color": "#202124", "edgecolor": "#202124", "linewidth": .7},
+    }
+    for group_name, group_tasks, facecolor in TASK_GROUPS:
+        positions = [tasks.index(task) for task in group_tasks if task in tasks]
+        if positions:
+            ax.axvspan(min(positions) - .5, max(positions) + .5, color=facecolor, zorder=0)
+            center = (min(positions) + max(positions)) / 2
+            ax.text(center, 1.025, group_name, transform=ax.get_xaxis_transform(), ha="center", va="bottom", fontsize=8, fontweight="bold")
+    group_ends = []
+    for _, group_tasks, _ in TASK_GROUPS[:-1]:
+        positions = [tasks.index(task) for task in group_tasks if task in tasks]
+        if positions:
+            group_ends.append(max(positions) + .5)
+    for separator in group_ends:
+        ax.axvline(separator, color="#777777", lw=.8, ls="--", alpha=.8, zorder=1)
+    for arm_index, arm in enumerate(ARM_ORDER):
+        centers, values, lower_errors, upper_errors = [], [], [], []
+        for task_index, task in enumerate(tasks):
+            row = quality_index.get((task, arm))
+            if row is None or row["mean_score"] is None:
+                continue
+            mean = row["mean_score"]
+            low, high = _finite(row.get("ci95_low")), _finite(row.get("ci95_high"))
+            centers.append(task_index + (arm_index - 1.5) * width)
+            values.append(mean)
+            lower_errors.append(max(0.0, mean - low) if low is not None else 0.0)
+            upper_errors.append(max(0.0, high - mean) if high is not None else 0.0)
+        if values:
+            ax.bar(centers, values, width=width, label=ARM_LABELS[arm], zorder=2, **profile_styles[arm])
+            if any(lower_errors) or any(upper_errors):
+                ax.errorbar(centers, values, yerr=[lower_errors, upper_errors], fmt="none", ecolor="#444444", elinewidth=.8, capsize=2, zorder=3)
+    task_ns = {task: max((r["n"] for r in data["quality"] if r["task"] == task), default=0) for task in tasks}
+    labels = [f"{task.replace('_', ' ')}\nn={task_ns[task]}" for task in tasks]
+    ax.axhline(0, color="#555", lw=.8, zorder=1)
+    ax.set_xticks(x, labels, rotation=35, ha="right")
+    ax.set(ylabel="Mean benchmark score")
+    ax.grid(axis="y", alpha=.25, zorder=.5)
+    ax.legend(frameon=False, ncol=4, loc="lower center", bbox_to_anchor=(.5, 1.16))
+    fig.suptitle("Qwen2.5 3B→72B KV-cache transfer: quality by benchmark", y=.98, fontsize=13)
+    fig.subplots_adjust(top=.70, bottom=.25)
+    finish(fig, "benchmark_profile")
 
     fig, ax = plt.subplots(figsize=(5.8, 4.1)); native = [(3, overall.get("native-3b")), (7, overall.get("native-7b")), (72, overall.get("native-72b"))]; native = [(x, y) for x, y in native if y is not None]
     if native: ax.plot([x for x, _ in native], [y for _, y in native], marker="o", color="#202124")

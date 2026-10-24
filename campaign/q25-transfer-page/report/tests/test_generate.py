@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -57,6 +58,26 @@ def test_generate_is_stable_and_emits_all_figures(tmp_path):
         assert (first / f"{name}.pdf").read_bytes().startswith(b"%PDF")
 
 
+def test_quality_ci_is_derived_from_scored_rows_and_profile_is_generated(tmp_path):
+    quality = json.loads((FIXTURES / "quality.json").read_text())
+    quality["aggregates"].append({"task": "quality", "arm": "native-7b", "n": 4, "mean_score": 0.5})
+    quality["scored_rows"] = [
+        {"case_id": f"quality:{index}", "task": "quality", "arm": "native-7b", "score": score}
+        for index, score in enumerate((0.0, 0.0, 1.0, 1.0))
+    ]
+    data = generate.build_web_data(quality, json.loads((FIXTURES / "performance.json").read_text()))
+    row = next(r for r in data["quality"] if r["task"] == "quality" and r["arm"] == "native-7b")
+    margin = 1.96 * math.sqrt((1.0 / 3.0) / 4.0)
+    assert math.isclose(row["ci95_low"], 0.5 - margin)
+    assert math.isclose(row["ci95_high"], 0.5 + margin)
+
+    output = tmp_path / "figures"
+    made = generate.render_figures(data, output)
+    assert "benchmark_profile" in made
+    assert (output / "benchmark_profile.png").read_bytes().startswith(b"\x89PNG")
+    assert (output / "benchmark_profile.pdf").read_bytes().startswith(b"%PDF")
+
+
 def test_optional_inputs_are_not_fabricated(tmp_path):
     output = tmp_path / "report"
     payload = generate.generate(FIXTURES / "quality.json", FIXTURES / "performance.json", output)
@@ -76,4 +97,6 @@ def test_quality_csv_is_supported(tmp_path):
     )
     loaded = generate.load_quality(path)
     assert loaded["aggregates"][0]["mean_score"] == -0.2
+    assert loaded["aggregates"][0]["ci95_low"] is None
+    assert loaded["aggregates"][0]["ci95_high"] is None
     assert loaded["deltas"][0]["delta"] == -0.1
