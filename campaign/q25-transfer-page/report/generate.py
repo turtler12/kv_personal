@@ -116,8 +116,8 @@ def build_web_data(quality: Mapping[str, Any], performance: Any,
     return {
         "schema_version": SCHEMA,
         "definitions": {
-            "cold_e2e_ttft_ms": "source prefill + mapping/transfer + target first token",
-            "sunk_source_ttft_ms": "mapping/transfer + target first token; source prefill is treated as already paid",
+            "cold_e2e_ttft_ms": "source prefill + mapping/transfer + native sink refresh + target first token",
+            "sunk_source_ttft_ms": "mapping/transfer + native sink refresh + target first token; source prefill is treated as already paid",
             "missing_policy": "null means unobserved; skipped points retain their reason and are classified as missing or oom",
             "negative_policy": "negative quality scores and deltas are retained and explicitly flagged",
         },
@@ -193,7 +193,10 @@ def render_figures(data: Mapping[str, Any], output_dir: Path) -> list[str]:
     fig, ax = plt.subplots(figsize=(7.2, 4.4))
     transfer = [r for r in perf if r["arm"] == "transfer-3b-72b"]
     x = list(range(len(transfer))); bottoms = [0.0] * len(transfer)
-    for metric, label, color in (("source_prefill_ms", "source prefill (cold only)", "#72B7B2"), ("mapping_ms", "mapping/transfer", "#F2CF5B"), ("target_first_token_ms", "target first token", "#E45756")):
+    for metric, label, color in (("source_prefill_ms", "source prefill (cold only)", "#72B7B2"),
+                                 ("mapping_ms", "mapping/transfer", "#F2CF5B"),
+                                 ("native_sink_ms", "native sink refresh", "#B279A2"),
+                                 ("target_first_token_ms", "native anchor + first token", "#E45756")):
         values = [_metric(r, metric) or 0.0 for r in transfer]
         ax.bar(x, values, bottom=bottoms, label=label, color=color); bottoms = [a + b for a, b in zip(bottoms, values)]
     ax.set_xticks(x, [f"{r['context_length']//1024}K" for r in transfer]); ax.set(ylabel="p50 milliseconds", xlabel="Context", title="Transfer TTFT phase breakdown (cold)"); ax.legend(frameon=False); ax.grid(axis="y", alpha=.25)
