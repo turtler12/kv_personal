@@ -55,6 +55,8 @@ from __future__ import annotations
 import dataclasses
 import json
 import math
+import re
+import textwrap
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from functools import cache
@@ -584,10 +586,10 @@ def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, m
     G = len({items.docs[i] for i in wanted})
     window = min((w for _, w in windows.values()), default=None) if lens else None
     metric = METRICS.get(spec.scorer or "")
-    detail = f"{len(wanted)} items, {G} {NOUNS.get(spec.bench, 'documents')}" if metric else f"{len(wanted)} questions"
-    detail += (f" (screen of {n})" if N < n else "")
+    detail = f"n={len(wanted)}" + (f" of {n}" if N < n else "")           # short: one line per group slot
+    detail += f", {G} {NOUNS.get(spec.bench, 'documents')}" if metric else ""
     cut = ([f"n < {N}: ran out"] if short and split is None else []) + \
-          ([f"{beyond} skipped (beyond {_k(window)})"] if beyond and window is not None else []) + \
+          ([f"{beyond} > {_k(window)} skipped"] if beyond and window is not None else []) + \
           ([f"{over} > {_k(max_prefill)} prefill"] if over and max_prefill is not None else [])
     if cut:
         detail += "\n" + ", ".join(cut)
@@ -595,7 +597,8 @@ def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, m
     open_ = [b for b in bars if b.status not in ("ok", "refused")]
     note = refused or (f"{len(open_)} arm(s) incomplete" if open_ else "")
     buckets = tuple(b for b in BUCKETS if any(b in x.by_length for x in (*bars, *qonly)))
-    eval_id, label = (spec.id, spec.label) if split is None else (f"{spec.id}[{split[1]}]", f"{spec.label}: {split[1]}")
+    eval_id, label = ((spec.id, spec.label) if split is None
+                      else (f"{spec.id}[{split[1]}]", f"{re.sub(r' [(][^)]*[)]$', '', spec.label)}: {split[1]}"))
     return Group(eval_id=eval_id, label=label, detail=detail,
                  dataset=spec.dataset if split is None else f"{spec.dataset}[{split[1]}]",
                  section=SECTIONS[spec.input], reasoning=spec.thinking, output=spec.output_len, n=n, N=N, clusters=G,
@@ -811,20 +814,29 @@ def render(table: Table, out: Path) -> Path:
     bounds = [-1.0] + [(a[1] + b[0]) / 2 for a, b in zip(extent, extent[1:], strict=False)] + [right]
     xaxis, under = ax.get_xaxis_transform(), blended_transform_factory(ax.transData, fig.transFigure)
     label_y = label_in / height
+    chars_per_unit = 0.96 * width / (max(right, 0.5) + 1) / (8.5 * 0.55 / 72)   # axes span (subplots_adjust) / char
+
+    def fit(text: str, span: float) -> str:
+        """``text`` wrapped to the characters a slot of ``span`` x units holds at 8.5 pt (never mid-word)."""
+        cols = max(6, int(span * chars_per_unit))
+        return "\n".join(textwrap.fill(line, cols, break_long_words=False) for line in text.split("\n"))
+
     for k, g in enumerate(table.groups):
         ax.axvspan(bounds[k], bounds[k + 1], color=OUTPUT_BG[g.output], zorder=0, linewidth=0)
         mid = sum(extent[k]) / 2
         ax.text(mid, 1.006, f"reasoning {'on' if g.reasoning else 'off'}", ha="center", va="bottom", fontsize=8,
                 color="#555555", transform=xaxis)
-        ax.text(mid, label_y, "\n" + g.detail, ha="center", va="top", fontsize=8.5, transform=under)
+        ax.text(mid, label_y, "\n" * (1 + fit(g.label, bounds[k + 1] - bounds[k]).count("\n"))
+                + fit(g.detail, bounds[k + 1] - bounds[k]), ha="center", va="top", fontsize=8.5, transform=under)
     for k0, k1 in _runs(table.groups, lambda g: g.section):           # section headers + dashed separators
         ax.text((extent[k0][0] + extent[k1 - 1][1]) / 2, 1.07, table.groups[k0].section, ha="center", va="bottom",
                 fontsize=11, fontweight="bold", transform=xaxis)
         if k0:
             ax.axvline(bounds[k0], color="#444444", linewidth=1.2, linestyle="--", zorder=1)
     for k0, k1 in _runs(table.groups, lambda g: (g.section, g.dataset)):   # one dataset name over its groups
-        ax.text((extent[k0][0] + extent[k1 - 1][1]) / 2, label_y, table.groups[k0].label, ha="center", va="top",
-                fontsize=8.5, transform=under)
+        ax.text((extent[k0][0] + extent[k1 - 1][1]) / 2, label_y,
+                fit(table.groups[k0].label, bounds[k1] - bounds[k0]), ha="center", va="top", fontsize=8.5,
+                transform=under)
     ax.set_xticks(ticks)
     ax.set_xticklabels(ticklabels, rotation=90, fontsize=7)
     ax.tick_params(axis="x", pad=30)                     # room for the n labels between the axis and the ticks
