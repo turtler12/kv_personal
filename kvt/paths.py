@@ -32,6 +32,8 @@ HOT_ONLY = "_hot"
 SHM_WEIGHTS = Path("/dev/shm/hf-hub")   # ModelSpec.hf_cache == "shm": RAM-backed HF hub cache (small models)
 ARM_KINDS = ("native", "mapped", "control")
 WRITERS = "WRITERS"                    # <durable>/WRITERS/<pipeline>.json: per-pipeline pod claims
+STATS_MOMENTS = "moments.safetensors"   # stats/<pair>/<key>/<this>: hot-only unless push_stats (pushable)
+MOMENTS_CKPT = "moments"                # resume/<owner>/<job>/<this>/: kvt.stats.capture.CKPT_NAME (same rule)
 LEGACY_MAPS = "legacy"                  # maps/legacy/<pair>/<rc-hash>/: migrated read-only maps (never a pair name)
 
 
@@ -139,9 +141,16 @@ def durable(rel: str) -> Path:
     return durable_root() / _check_rel(rel)
 
 
-def pushable(rel: str) -> bool:
-    """Whether the push writer may mirror ``rel`` to durable (everything but ``_hot/`` and the ``WRITERS/`` claims)."""
-    return _check_rel(rel).parts[0] not in (HOT_ONLY, WRITERS)
+def pushable(rel: str, *, stats: bool = False) -> bool:
+    """Whether the push writer may mirror ``rel`` to durable and restore may copy it back: everything but ``_hot/``,
+    the ``WRITERS/`` claims and, unless ``stats`` (``globals [runner] push_stats``), the stage-1 moments: the final
+    ``stats/<pair>/<key>/moments.safetensors`` (its ``record.json`` is pushed) and the mid-pass
+    ``resume/<owner>/<job>/moments/`` checkpoints."""
+    parts = _check_rel(rel).parts
+    if not stats and ((len(parts) == 4 and parts[0] == "stats" and parts[3] == STATS_MOMENTS)
+                      or (len(parts) > 4 and parts[0] == "resume" and parts[3] == MOMENTS_CKPT)):
+        return False
+    return parts[0] not in (HOT_ONLY, WRITERS)
 
 
 # ------------------------------------------------------------------------------------------------- relpaths
@@ -204,7 +213,7 @@ def stats_rel(pair: str, stats_key: str) -> str:
 
 
 def stats_moments_rel(pair: str, stats_key: str) -> str:
-    return f"{stats_rel(pair, stats_key)}/moments.safetensors"
+    return f"{stats_rel(pair, stats_key)}/{STATS_MOMENTS}"
 
 
 def stats_record_rel(pair: str, stats_key: str) -> str:

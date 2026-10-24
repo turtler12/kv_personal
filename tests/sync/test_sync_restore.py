@@ -146,3 +146,20 @@ def test_restore_pipeline_scope(roots: tuple[Path, Path], monkeypatch: pytest.Mo
     rep = restore_pipeline(Dag(steps=nodes, pipeline="p"))
     assert sorted(rep.copied) == ["data/pin/MANIFEST.json", "maps/p/a/record.json", "resume/b/j/stage2/A/SLOT.json",
                                   "runs/p/plan.json"]
+
+
+def test_restore_skips_durable_moments_unless_push_stats(roots: tuple[Path, Path],
+                                                         monkeypatch: pytest.MonkeyPatch) -> None:
+    """With push_stats off a restore copies a stats dir's record.json but not its moments (nor a moments resume
+    slot): the stats node is then not done (no hot moments), so it recaptures when a fit still needs it and is
+    skipped otherwise. Durable is never touched. With push_stats on, the moments come back."""
+    hot, dur = roots
+    for rel in ("stats/p/k/moments.safetensors", "stats/p/k/record.json", "resume/k/j/moments/A/SLOT.json"):
+        durable(dur, rel, b"x")
+    rep = sync.restore_report(["stats/p/k", "resume/k/j"])
+    assert rep.copied == ["stats/p/k/record.json"] and not rep.refused
+    assert not (hot / "stats/p/k/moments.safetensors").exists() and not (hot / "resume").exists()
+    assert (dur / "stats/p/k/moments.safetensors").is_file()
+    monkeypatch.setattr(sync, "push_stats", lambda: True)
+    rep = sync.restore_report(["stats/p/k", "resume/k/j"])
+    assert sorted(rep.copied) == ["resume/k/j/moments/A/SLOT.json", "stats/p/k/moments.safetensors"]
