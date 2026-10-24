@@ -58,7 +58,7 @@ natively filled cache.
 from __future__ import annotations
 
 import copy
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from contextlib import nullcontext
 from typing import TYPE_CHECKING, Any, ClassVar, Literal
 
@@ -435,28 +435,57 @@ class Qwen35Adapter(ModelAdapter):
             if pos.ndim != 2 or pos.shape[1] != t0 or pos.shape[0] not in (1, b0):
                 raise ValueError(f"positions must be [B, T] = [{b0}, {t0}] (or [1, {t0}]), got {tuple(pos.shape)}")
             pos = pos[:, ::stride]
+        return self._columns(cache, rec, 0, stride, pos)
+
+    def _columns(self, cache: NativeCache, rec: DeltaInputs, start: int, stride: int, pos: Tensor) -> Slots:
+        """Slots of cache columns start, start + stride, ... (token positions ``pos`` [B or 1, T']): attention from the
+        cache, DeltaNet from ``rec``, which holds exactly the columns from ``start`` on (all of them: ``to_slots``; one
+        forward's: :meth:`capture_chunks`)."""
+        t0 = int(cache.layers[self.attn_layers[0]].keys.shape[2])
         n = self.cache.n_layers
         out: Slots = {s: [None] * n for s in self.cache.slot_names}
         for i in self.attn_layers:
             k, v = cache.layers[i].keys, cache.layers[i].values
             b, h, _t, d = k.shape
-            ks = self.codec.strip(k[:, :, ::stride].float(), pos.to(k.device)).to(k.dtype)
+            ks = self.codec.strip(k[:, :, start::stride].float(), pos.to(k.device)).to(k.dtype)
             m = ks.shape[2]
             out["k"][i] = ks.transpose(1, 2).reshape(b, m, h * d)
-            out["v"][i] = v[:, :, ::stride].transpose(1, 2).reshape(b, m, h * d)
+            out["v"][i] = v[:, :, start::stride].transpose(1, 2).reshape(b, m, h * d)
         kd = self.cache.slot("k_pre").width
         for i in self.delta_layers:
             qkv = rec.get("in_proj_qkv", i)
-            if qkv.shape[1] != t0:
-                raise ValueError(f"layer {i}: {qkv.shape[1]} recorded DeltaNet columns, the cache holds {t0}")
+            if qkv.shape[1] != t0 - start:
+                raise ValueError(f"layer {i}: {qkv.shape[1]} recorded DeltaNet columns, the cache holds {t0 - start} "
+                                 f"from column {start}")
             qkv = qkv[:, ::stride].contiguous() if stride > 1 else qkv   # a copy: the full recording can go
             out["q_pre"][i], out["k_pre"][i], out["v_pre"][i] = qkv[..., :kd], qkv[..., kd:2 * kd], qkv[..., 2 * kd:]
             out["a"][i] = rec.get("in_proj_a", i)[:, ::stride]
             out["b"][i] = rec.get("in_proj_b", i)[:, ::stride]
-            if rec.columns(FEATURE, i) == t0:          # else a rebuilt cache (module doc): no h
-                h = rec.get(FEATURE, i)
-                out[FEATURE][i] = h[:, ::stride].contiguous() if stride > 1 else h
+            if rec.columns(FEATURE, i) == t0 - start:          # else a rebuilt cache (module doc): no h
+                hf = rec.get(FEATURE, i)
+                out[FEATURE][i] = hf[:, ::stride].contiguous() if stride > 1 else hf
         return out
+
+    def capture_chunks(self, ids: Tensor, *, stride: int, chunk: int) -> Iterator[Slots]:
+        """Base-class contract, streamed (as ``GqaAdapter``): each ``chunk``-token forward on the growing cache yields
+        the slots of its own columns (the forwards of :meth:`capture_slots` with that ``chunk``, the same strip) and
+        its recorded DeltaNet inputs leave the cache, so neither the doc's slots nor its recording are ever held whole.
+        (The base default captured the whole doc and sliced it: at 32k a TP2 rank of 4B -> 27B held 48 GiB of both
+        models' whole-doc slots through the held-out pass, OOM on a 141 GB H200 2026-10-24.)"""
+        if stride < 1 or chunk % stride:
+            raise ValueError(f"chunk {chunk} must be a multiple of stride {stride} >= 1")
+        b, total = int(ids.shape[0]), int(ids.shape[1])
+        cache = self.new_cache(b)
+        rec = self._inputs(cache)
+        for a in range(0, total, chunk):
+            e = min(total, a + chunk)
+            with torch.no_grad():
+                self.forward(ids[:, a:e], cache, position_ids=torch.arange(a, e).expand(b, -1), logits_to_keep=1)
+                box = [self._columns(cache, rec, a, stride, torch.arange(a, e, stride)[None])]
+            for per in rec.parts.values():      # this forward's recording now lives only in the piece
+                for parts in per.values():
+                    parts.clear()
+            yield box.pop()     # never hold the piece across a yield: its memory frees with its use
 
     def fold(self, layer: int, qkv: Tensor, a: Tensor, b: Tensor) -> Tensor:
         """S [B, Hv, dk, dv] float32 of DeltaNet ``layer`` after the tokens whose pre-conv inputs are ``qkv``

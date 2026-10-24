@@ -303,6 +303,11 @@ class Lookup:
         for piece in self.adapter.capture_chunks(t, stride=self.stride, chunk=chunk or len(ids)):
             piece = gather_slots(self.adapter, piece)
             if tp.is_main:
+                # a piece's GPU slots stay referenced until its host copy ran: wait for the one before, so at most
+                # this piece and the last are held (a lagging copier kept every gathered piece of a 32k doc on rank 0,
+                # 8 GiB each for 4B -> 27B at 8192 tokens: OOM on GPU 0 only, 2026-10-24)
+                if kept:
+                    kept[-1][0].result()
                 kept.append(_host(piece))
             box = [piece]
             del piece
