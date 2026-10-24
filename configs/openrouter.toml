@@ -64,6 +64,8 @@ thinking_modes = ["on", "off"]
 reasoning_returned = "full"
 rpm = 600
 workers = 24
+context = 262144                # the request gate of qwen3.8-27b-deepinfra-bf16 below (OpenRouter's own pre-check,
+chars_per_token = 3.8           # provider-independent: chars / ~3.92); crusoe serves 262144 (/endpoints 2026-10-22)
 
 # QMSum key-fact judge (old tools/qmsum_score.py JUDGE_MODEL = "google/gemini-2.5-flash", REASONING =
 # {"max_tokens": 1024, "exclude": true}: it reasons, the reasoning is not returned; temperature 0 and max_tokens 4096 are
