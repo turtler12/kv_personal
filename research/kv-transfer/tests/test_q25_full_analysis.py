@@ -65,6 +65,14 @@ def test_repository_native_scoring_routes():
     assert raw_zebra["details"]["expected"] == "B"
 
 
+def test_report_task_groups_campaign_benchmarks():
+    assert analyze.report_task({"task": "generic"}, {"dataset": "mrcr"}) == "mrcr"
+    assert analyze.report_task({"task": "generic"}, {"dataset": "locomo"}) == "locomo"
+    assert analyze.report_task({"task": "niah_multiquery"}, {"task": "niah_multiquery"}) == "ruler"
+    assert analyze.report_task({"task": "bamboo_paperqa_16k"}, {}) == "bamboo_paperqa"
+    assert analyze.report_task({"task": "longbench2_28k"}, {}) == "longbench_v2"
+
+
 def test_paired_bootstrap_is_deterministic_and_paired():
     rows = [
         analyze.Scored("a", "toy", "native-3b", 0.0, "correct", {}),

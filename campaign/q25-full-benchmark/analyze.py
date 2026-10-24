@@ -185,6 +185,20 @@ class Scored:
     details: dict[str, Any]
 
 
+def report_task(row: Mapping[str, Any], case: Mapping[str, Any]) -> str:
+    raw_task = str(row.get("task") or case.get("task") or "unknown")
+    dataset = _dataset(case, raw_task)
+    if dataset in {"mrcr", "locomo"}:
+        return dataset
+    if raw_task.lower().startswith("niah_") or "ruler" in raw_task.lower():
+        return "ruler"
+    aliases = {
+        "bamboo_paperqa_16k": "bamboo_paperqa",
+        "longbench2_28k": "longbench_v2",
+    }
+    return aliases.get(raw_task.lower(), raw_task.lower())
+
+
 def score_rows(results: Sequence[Mapping[str, Any]], cases: Mapping[str, Mapping[str, Any]]) -> list[Scored]:
     scored: list[Scored] = []
     for row in results:
@@ -192,7 +206,7 @@ def score_rows(results: Sequence[Mapping[str, Any]], cases: Mapping[str, Mapping
         if case_id not in cases:
             raise ValueError(f"result references missing canonical case {case_id!r}")
         case = cases[case_id]
-        task = str(row.get("task") or case.get("task") or "unknown")
+        task = report_task(row, case)
         result = score_result(row, case)
         scored.append(Scored(case_id, task, str(row["arm"]), float(result["score"]), str(result["metric"]), dict(result["details"])))
     return scored
