@@ -104,16 +104,18 @@ with the different held-out docs; not comparable to .714).
 | map | MRCR (vs 1.7B) | RULER | DevEval | ZebraLogic | LoCoMo slice |
 |---|---|---|---|---|---|
 | native 1.7B / 8B | .290 / .408 | .878 / .915 | .280 / .400 | .430 / .480 | .242 / .384 |
-| sup1k_tok canonical, seed 0 / 1 | .244 / .229 | .667 / .656 | .280 / .300 | .430 / .460 | .292 |
-| task_mrcr_tok (240 eval-disjoint MRCR conversations), seed 0 | .327 (+.036) | .662 | .310 | .270* | .186 |
-| task_mrcr_tok, seed 1 | .354 (+.064 [-.006,+.135]) | .585* | .340 | .210* | |
+| sup1k_tok canonical, seed 0 / 1 | .244 / .229 | .667 / .656 | .280 / .300 | .430 / .460 | .292 / .293 (+.050 / +.051 n.s.) |
+| task_mrcr_tok (240 eval-disjoint MRCR conversations), seed 0 | .327 (+.036) | .662 | .310 | .270* | .186 (-.056) |
+| task_mrcr_tok, seed 1 | .354 (+.064 [-.006,+.135]) | .585* | .340 | .210* | .225 (-.017) |
 | + KL on the first 64 answer tokens only | .288 | | | | |
 | + adapter rank 64 | .259 | | | | |
-| mix_mrcr_tok (v4 + 48% MRCR rows) | .279 (-.012) | .680 | .380 (+.100*) | .440 | |
+| mix_mrcr_tok (v4 + 48% MRCR rows) | .279 (-.012) | .680 | .380 (+.100*) | .440 | .304 (+.062 [+.003,+.128]*) |
 | mix2_mrcr_tok (74% MRCR rows) | PENDING | | | | |
 | sup1k_tok_rc (v4 + 276 "repeat your answer" rows) | .249 | .675 | .310 | .440 | |
 
-The LoCoMo slice is a NON-canonical diagnostic (the canonical screen is one conversation, one bootstrap cluster).
+The LoCoMo slice (vs 1.7B in brackets) is a NON-canonical diagnostic (the canonical screen is one conversation, one
+bootstrap cluster). The generic+MRCR mix is the only arm above the source on it (+.062*, one seed, CI barely clear),
+and it is also the only candidate that keeps every guard (DevEval +.10*).
 
 ## 6. Open decisions for the user
 
