@@ -1,0 +1,82 @@
+# generic-selfstudy-v4rc-qwen3 (branch mrcr-investigate, 2026-10-24): GENERIC (no eval data) = generic-selfstudy-v4-qwen3's
+# 1,656 rows verbatim + 276 "recall" rows: each v4 multichat row's real WildChat history unchanged with a new final user
+# turn "Repeat your answer to my {nth} message word for word." (the multichat builder's own "repeat" template; nth
+# seeded uniform over the history's user turns). Why: the K/V splice probe puts the generic map's MRCR deficit in the
+# mapped earlier ASSISTANT replies (verbatim reproduction); v4 asks that of ~25 rows. Held-out = v4's 120 + 20 recall
+# rows (first 140), train = 1,536 + 256. Families / templates = v4's (recall rows are multichat rows, "{ask}").
+# Built by python scratchpads/mrcr/build_recall.py (<1 s).
+
+contexts = { pin = "generic-selfstudy-v4rc-qwen3", file = "contexts.jsonl" }
+
+# Row r of family f gets template int(sha256("generic-v1\0template\0" + row_id), 16) % len(templates) of f; a template
+# whose fill value ({speaker} / {topic}) is missing or empty in the row falls back to the family's first template.
+assign = { rule = "sha256_mod", salt = "generic-v1", tag = "template", missing_fill = "first" }
+
+# User-turn text = context + "\n\n" + instruction; the context alone when the instruction is "" (chat family).
+# The chat format wraps it (Qwen3: "<|im_start|>user\n" + text + tail).
+assemble = { template = "{context}\n\n{instruction}", empty_instruction = "{context}" }
+
+# Per family: the thinking flag (mapped through the receiver's thinking rule: toggle = per row, always = on,
+# never = off; DECISIONS #23) and the instruction templates in assignment order.
+[families.code]
+thinking = false
+templates = [
+  { name = "implement", text = "Choose one function or class defined in the code above. Write its docstring in the style the file uses, then implement it from scratch so that it satisfies that docstring." },
+  { name = "complete", text = "The last file above is truncated. Complete the rest of that file." },
+  { name = "explain", text = "Explain what the code above does: its purpose, its main classes and functions, and how they fit together." },
+  { name = "tests", text = "Write unit tests (pytest) for the main functions or classes of the code above." },
+  { name = "refactor", text = "Refactor the code above for readability and add type hints to its functions. Return the refactored code." },
+]
+
+[families.dialogue]
+thinking = false
+templates = [
+  { name = "summarize", text = "Summarize the meeting above." },
+  { name = "speaker", text = "What did {speaker} argue or propose in the meeting above, and what was decided?" },
+  { name = "actions", text = "List the action items, decisions and votes from the meeting above." },
+  { name = "topic", text = "Answer the following question about the meeting above: what was discussed regarding {topic}?" },
+]
+
+[families.web]
+thinking = false
+templates = [
+  { name = "summarize", text = "Summarize the text above." },
+  { name = "argument", text = "Explain the main argument of the text above and the evidence it gives for it." },
+  { name = "question", text = "Answer this question about the text above: what is its central topic, and what are the most important facts it states about it?" },
+  { name = "continue", text = "The text above is cut off. Continue it for a few paragraphs in the same style." },
+]
+
+[families.puzzle]
+thinking = true
+templates = [
+  { name = "solve", text = "Solve the problem step by step." },
+]
+
+[families.chat]
+thinking = true
+templates = [
+  { name = "as-is", text = "" },
+]
+
+# The multichat family: a chat row (contexts row with "messages" and an empty context; kvt/data/prompts.py)
+# whose instruction is its own final user turn (the fill 'ask'; kind / refer / turn / cut record how it was
+# drawn). Thinking off (agent default), like code / dialogue / web.
+[families.multichat]
+thinking = false
+templates = [
+  { name = "ask", text = "{ask}" },
+]
+
+# How the contexts were BUILT (recorded provenance; the pin manifest's provenance block must match).
+[provenance]
+context_cap = 31744
+max_prompt = 31744
+context_len = 32768
+answers_cap = 1024
+count_tokenizer = { cut = "Qwen/Qwen3-8B@b968826d9c46dd6066d109eabc6255188de91218", fingerprint = "2eb4363eec701dc7" }
+derived_from = { builder = "scratchpads/mrcr/build_recall.py (branch mrcr-investigate)", base_pin = "generic-selfstudy-v4-qwen3", base_sha256 = "d1a89e9931d9d346e1ffc5a947a4016353722a14e83973deb615b45dfd2e05df" }
+
+[provenance.rules]
+recall = "one row per v4 multichat row: same history, final user turn 'Repeat your answer to my {nth} message word for word.', nth = 1 + int(sha256('recall-v1' NUL id), 16) % k (k = user turns of the history); id '<id>#recall'"
+order = "held-out = v4's first 120 + their multichat rows' recall rows, interleaved; train = v4's rows 120.. + the other recall rows, interleaved evenly"
+counts = "{\"heldout\": 140, \"recall_heldout\": 20, \"recall_train\": 256, \"rows\": 1932, \"train\": 1792}"
