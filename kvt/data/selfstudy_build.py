@@ -2189,9 +2189,21 @@ def _mrcr_ngrams(window: int) -> Any:
     return np.unique(np.concatenate(parts)) if parts else np.empty(0, dtype=np.uint64), len(recs)
 
 
+def _locomo_ngrams() -> Any:
+    """Word 13-gram hashes of every LoCoMo conversation (pin eval-locomo-v1: every turn, caption and QA; LoCoMo is
+    never training data, 2026-10-24) and the number of conversations."""
+    import numpy as np
+
+    from kvt.data.longdoc import ngram_hashes
+    from kvt.evals.benches.locomo import conversations_text
+
+    convs = conversations_text()
+    return np.unique(np.concatenate([ngram_hashes(t) for _, t in convs])), len(convs)
+
+
 def _eval_prompt_ngrams(n: int = 8) -> tuple[set[tuple[str, ...]], dict[str, int]]:
     """Word n-grams of every eval prompt string: every string value of configs/evals/*.toml, every RULER question
-    (4k file of the eval-longctx pin) and every MRCR ask of the eval set."""
+    (4k file of the eval-longctx pin), every MRCR ask of the eval set and every LoCoMo question (eval-locomo-v1)."""
     import tomllib
 
     from kvt.config.load import load_globals
@@ -2219,11 +2231,16 @@ def _eval_prompt_ngrams(n: int = 8) -> tuple[set[tuple[str, ...]], dict[str, int
     texts += sorted({str(r["question"]) for r in qs})
     n_ruler = len(texts) - n_cfg
     texts += [str(r.fields["ask"]) for r in MrcrBench(name="mrcr")._load_eval(load_globals())]
+    n_mrcr = len(texts) - n_cfg - n_ruler
+    from kvt.evals.benches.locomo import LocomoBench
+
+    texts += [str(r.fields["question"]) for r in LocomoBench(name="locomo")._load_eval(load_globals())]
     out: set[tuple[str, ...]] = set()
     for t in texts:
         w = re.findall(r"[a-z0-9']+", t.lower())
         out |= {tuple(w[i:i + n]) for i in range(len(w) - n + 1)}
-    return out, {"config_strings": n_cfg, "ruler_questions": n_ruler, "mrcr_asks": len(texts) - n_cfg - n_ruler}
+    return out, {"config_strings": n_cfg, "ruler_questions": n_ruler, "mrcr_asks": n_mrcr,
+                 "locomo_questions": len(texts) - n_cfg - n_ruler - n_mrcr}
 
 
 def tasks_rows(docs: Mapping[str, Sequence[Doc]], convs: Sequence[Mapping[str, Any]], carry: Sequence[dict[str, Any]],
@@ -2601,6 +2618,11 @@ def _build_added_tasks(model: str, context_len: int, answers_cap: int, pin: str,
         mrcr, n_items = _mrcr_ngrams(window)
         ngram_info.update(mrcr_items=n_items, mrcr_13grams=int(len(mrcr)), mrcr_window=window,
                           mrcr_whole_bins=mrcr_whole_bins(window))
+        import numpy as np
+
+        loc, n_conv = _locomo_ngrams()        # LoCoMo (2026-10-24): the same 13-gram check as MRCR, whole conversations
+        mrcr = np.unique(np.concatenate([mrcr, loc]))
+        ngram_info.update(locomo_conversations=n_conv, locomo_13grams=int(len(loc)))
         log(f"[selfstudy] tasks: eval 8-gram check passed ({ngram_info})")
     sched = tasks_schedule(n_add, n_heldout_add)
     n_carry_held = sum(s["subtype"] == "carry" and s["heldout"] for s in sched)
@@ -2719,7 +2741,9 @@ def _build_added_tasks(model: str, context_len: int, answers_cap: int, pin: str,
                       f"is not used: {cinfo['dropped_not_plain']} dropped; minus every conversation whose message "
                       "texts (contents + reasoning) share a word 13-gram with the MRCR eval items (all 240 items' "
                       "user requests; every message of the items whose conversation fits the receiver's window: "
-                      f"bins <= {ngram_info.get('mrcr_whole_bins', 'n/a')}), in sha256(salt \\0 'chat' \\0 uid) order; "
+                      f"bins <= {ngram_info.get('mrcr_whole_bins', 'n/a')}) or with a LoCoMo conversation "
+                      f"({ngram_info.get('locomo_conversations', 'n/a')}, pin eval-locomo-v1; builds since "
+                      "2026-10-24), in sha256(salt \\0 'chat' \\0 uid) order; "
                       "packed while their rendered prior turns fit the target (at most 8; turn / chatrecall >= 3, "
                       "each <= a third of the budget; chatrecall >= 2 of one AM category), shuffled by Random(sha256("
                       "salt \\0 'pack' \\0 k)); 'my' = the user side, 'your' = the assistant side",
@@ -2741,7 +2765,8 @@ def _build_added_tasks(model: str, context_len: int, answers_cap: int, pin: str,
                         "kvt.data.copy_gen.verify); gates: each position decile 7-13% of the position-bearing rows, "
                         "kth / chatrecall look-alike after the gold >= 60%, absent share of quoted rows 8-12%, no "
                         "banned phrase in any question, no word 8-gram shared by a phrasing and an eval prompt "
-                        "string (configs/evals, RULER questions, MRCR asks), no MRCR 13-gram in a used conversation; "
+                        "string (configs/evals, RULER questions, MRCR asks, LoCoMo questions), no MRCR / LoCoMo "
+                        "13-gram in a used conversation; "
                         "every row's user text (v1 rows assembled, tasks rows context + question, chat rows every "
                         "message's content and reasoning + the question) encodes to ZERO "
                         "special / added tokens of the receiver tokenizer (all_special_ids + the added vocabulary: no "

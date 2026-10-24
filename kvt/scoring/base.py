@@ -52,6 +52,8 @@ SCORERS: dict[str, ScorerInfo] = {s.name: s for s in (
     # RULER string match (all / part) and OpenAI MRCR SequenceMatcher grade (fair-evals, 2026-10-22); no legacy scores.
     ScorerInfo("ruler", "kvt.scoring.ruler", "v1", None, harness=False, endpoint=None),
     ScorerInfo("mrcr", "kvt.scoring.mrcr", "v1", None, harness=False, endpoint=None),
+    # LoCoMo: the official post-processing + per-category F1 of snap-research/locomo @ 3eb6f2c5 (2026-10-24).
+    ScorerInfo("locomo", "kvt.scoring.locomo", "v1", None, harness=False, endpoint=None),
 )}
 
 

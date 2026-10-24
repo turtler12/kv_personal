@@ -17,6 +17,15 @@
   Mistral merges the two opening user messages, Qwen3.5 / 3.8 strip contents, ...), the mapped piece = the opener and
   every prior turn with its markers, the ask = a new native user turn; qonly = the ask alone; an API backend receives
   the real messages (`kvt.models.chat.conversation_ids`, `kvt.evals.protocol`).
+* **LoCoMo** (user 2026-10-24; eval `locomo`, suite `longchat` = MRCR + LoCoMo; decision log D42): the LoCoMo QA set
+  (snap-research/locomo @ 3eb6f2c5, data pin `eval-locomo-v1`: 10 conversations of 19-32 sessions, 1,986 QA:
+  282 multi-hop, 321 temporal, 96 open-domain, 841 single-hop, 446 adversarial) as a real multi-turn chat: every
+  dialogue turn a prior chat turn in the decoding model's own template (the conversation's first speaker = user, the
+  other = assistant; a session's first turn opens with `[<date_time>] `, a shared photo is its BLIP caption
+  ` [shares a photo: ...]`), the question a new native user turn in the official `QA_PROMPT` with the official
+  category additions; scorer `locomo` = the official post-processing + per-category F1; budget 50; thinking off. Every
+  item fits a 32k Qwen3 window (conversations 13.7k-26.4k Qwen3 tokens). LoCoMo is never training data (decontaminated
+  like MRCR).
 * **DevEval v2** (lily-merge track C, decision 5; loader v2, re-keyed DevEval): the same selection (scorable items,
   repositories in hash order, <= 10 per repository, 500 items) with NO length rule, built by
   `python -m kvt.evals.benches.deveval_build --out-pin eval-deveval-v2` (data pin `eval-deveval-v2`,

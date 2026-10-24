@@ -106,7 +106,8 @@ def test_endpoints() -> None:
 def test_eval_registry() -> None:
     reg = load_evals()
     assert {k: len(v) for k, v in reg.suites.items()} == {"full18": 18, "ladder": 20, "core13": 13, "screen6": 6,
-                                                           "screen8": 8, "think_only": 10, "mistral13": 13, "off12": 12}
+                                                           "screen8": 8, "think_only": 10, "mistral13": 13, "off12": 12,
+                                                           "longchat": 2}
     assert set(reg.suites["screen8"]) == {*reg.suites["screen6"], "ruler", "mrcr"}        # run order: test_eval_order
     assert set(reg.suites["ladder"]) == set(reg.suites["full18"]) | {"deveval@on", "bcb@on"}
     off = ("off",)
@@ -116,9 +117,10 @@ def test_eval_registry() -> None:
     assert [i for i in core13 if reg.evals[i].thinking] == ["zebralogic@on"]
     assert set(reg.select(("screen6",), off)) <= set(core13)
     # + ruler_fp32 (datamix f9053df5: the fp32-map diagnostic twin) and ruler_mistral (RULER in the Mistral tokenizer)
-    longctx = ("ruler", "ruler_fp32", "ruler_mistral", "mrcr")
+    # + locomo (2026-10-24: LoCoMo, the long-conversation eval next to MRCR; suite longchat)
+    longctx = ("ruler", "ruler_fp32", "ruler_mistral", "mrcr", "locomo")
     # + ruler_vt (rulervt: RULER variable tracking only, thinking off AND on; no task pool)
-    assert len(reg.datasets) == 18 and {d for d, m in reg.datasets.items() if m == ("off",)} == {"hellaswag", "piqa",
+    assert len(reg.datasets) == 19 and {d for d, m in reg.datasets.items() if m == ("off",)} == {"hellaswag", "piqa",
                                                                                                "arc", *longctx}
     assert reg.datasets["ruler_vt"] == ("off", "on")
     # dataset x think: every (dataset, mode) is one eval, its trace protocol one more

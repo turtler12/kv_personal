@@ -117,6 +117,18 @@ tasks = "vt"                        # comma-separated RULER task names (a Settin
 [benches.mrcr]
 per_cell = 60                       # items per (needles, length bin) cell: 3 x 8 x 60 = 1,440 (D29: ~580 fit a 40k window,
                                     # bins 0-2 + part of 3; the first 10 of a cell = the 240-item set before D29)
+# LoCoMo (user 2026-10-24; kvt/evals/benches/locomo.py, pin eval-locomo-v1 = snap-research/locomo @ 3eb6f2c5): the
+# conversation as real chat turns (first speaker = user) and the official per-category question texts. Rendering
+# pieces = agent defaults, open for review (docs/CANONICAL_RECIPE.md D42); the question suffixes and the option text =
+# the official task_eval/hf_llm_utils.py strings.
+[benches.locomo]
+session_header = "[{date_time}] "   # prepended to the first turn of each session (open default)
+photo = " [shares a photo: {caption}]"  # appended to a turn that shares an image: its BLIP-2 caption (paper's text setting)
+merge = "\n\n"                      # joins a speaker's last turn of a session and their first of the next (one message)
+temporal_suffix = " Use DATE of CONVERSATION to answer with an approximate date."   # category 2 (official)
+adversarial_suffix = " (a) {a} (b) {b}. Select the correct answer by writing (a) or (b)."   # category 5 (official)
+not_available = "No information available"   # category 5's correct option (official hf_llm_utils.py)
+salt = "locomo-v1"                  # category 5 option order: sha256(salt NUL id), first hex digit even -> (a)
 [benches.math500]
 n = 500
 

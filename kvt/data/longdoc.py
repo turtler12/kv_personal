@@ -41,8 +41,9 @@ of its sampled 13-grams (hash % ``DUP_SAMPLE`` == 0) already occur in an earlier
 
 Decontamination (:func:`decontaminate`): word 13-grams (NFKC, lower case, ``[^\\W_]+`` words, as
 ``kvt.domain.ngram_hashes``; hashed by :func:`ngram_hashes`) of every eligible unit against every document of each
-benchmark (QuALITY articles, LongBench v2 contexts, MRCR prompts, RULER haystacks + contexts, QMSum meetings,
-DevEval source files). Boilerplate = n-grams held by >= ``POOL_COMMON`` (10) candidate units. A unit is dropped
+benchmark (QuALITY articles, LongBench v2 contexts, MRCR prompts, LoCoMo conversations (since 2026-10-24: pins
+built before it, e.g. ``longdoc-units-v1``, were not checked against LoCoMo), RULER haystacks + contexts, QMSum
+meetings, DevEval source files). Boilerplate = n-grams held by >= ``POOL_COMMON`` (10) candidate units. A unit is dropped
 when, against ONE benchmark document, it shares >= ``DROP_COUNT`` (100) non-boilerplate n-grams, or >= ``DROP_FRAC``
 (3%) of that document's non-boilerplate n-grams and at least ``FRAC_MIN_SHARED`` (50) of them (the refined rule's
 thresholds; the floor keeps a ~100-word RULER QA paragraph from dropping a book over one shared phrase; the bench-df

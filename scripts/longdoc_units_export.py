@@ -7,9 +7,9 @@ Sources (local, pinned revisions; fetched once by ``--fetch`` into ``--raw``):
   books     emozilla/pg19 @ c021754c, train parquet shards (the parquet mirror of deepmind/pg19 @ 4d28bd77)
   dialogue  biglam/hansard_speech @ 4eeff3e6
 Benchmarks for the decontamination (read only): QuALITY (train + validation articles, eval-hf-datasets), LongBench v2
-(eval-raw), MRCR (all 2,400 prompts, eval-longctx), RULER (simonjegou contexts at 4k/8k/16k, eval-longctx, + the
-NVIDIA/RULER haystack sources PaulGrahamEssays.json / squad.json / hotpotqa.json under ``<raw>/ruler``), QMSum
-(eval-raw, all splits), DevEval (every source file of eval-raw/deveval; code repos named like a DevEval project /
+(eval-raw), MRCR (all 2,400 prompts, eval-longctx), LoCoMo (the 10 conversations + QA, eval-locomo-v1; since
+2026-10-24), RULER (simonjegou contexts at 4k/8k/16k, eval-longctx, + the NVIDIA/RULER haystack sources
+PaulGrahamEssays.json / squad.json / hotpotqa.json under ``<raw>/ruler``), QMSum (eval-raw, all splits), DevEval (every source file of eval-raw/deveval; code repos named like a DevEval project /
 category never enter).
 
     python scripts/longdoc_units_export.py --out <dir> --raw <dir> --pair ministral-3b__mistral-128b \\
@@ -125,6 +125,10 @@ def bench_texts(data: Path, raw: Path) -> tuple[dict[str, list[tuple[str, str]]]
             mr.append((f"{Path(f).stem}:{i}", "\n".join(str(m.get("content", "")) for m in msgs)))
     out["mrcr"] = mr
     prov["mrcr"] = {"files": [str(Path(f).relative_to(data)) for f in files], "items": len(mr)}
+    from kvt.evals.benches.locomo import LOCOMO_FILE, LOCOMO_PIN, conversations_text
+
+    out["locomo"] = conversations_text()        # every turn + caption + QA of the 10 conversations (one doc each)
+    prov["locomo"] = {"file": f"{LOCOMO_PIN}/{LOCOMO_FILE}", "conversations": len(out["locomo"])}
     ru: dict[str, str] = {}
     files = sorted(glob.glob(str(data / "eval-longctx/ruler/*/*/*.parquet")))
     for f in files:
