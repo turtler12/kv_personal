@@ -5,8 +5,11 @@ Data pin ``eval-locomo-v1`` = ``snap-research/locomo`` @ 3eb6f2c585f5 ``data/loc
 conversations between two people, 19-32 sessions each with a ``session_<k>_date_time``; 1,986 QA), never fetched by
 an eval (:func:`build_pin` stores a file fetched elsewhere after checking its sha256).
 
-* **Items** = every QA in canonical order: conversation (file order), then the conversation's QA order; ids
-  ``<sample_id>-<qa index>``, ``doc`` = the conversation (the bootstrap cluster). Categories exactly as the official
+* **Items** = every QA; ids ``<sample_id>-<qa index>``, ``doc`` = the conversation (the bootstrap cluster). Canonical
+  order (v2, user 2026-10-24: "n=100 (or whatever n) is a SUBSET"; :func:`subset_order`): every prefix is a
+  representative subset of the whole set — the conversations round-robin (10 per conversation in the first 100), and
+  within each conversation its categories interleaved in proportion to their counts (v1 took conversation by
+  conversation in QA order: the 100-item screen was one conversation, its QAs grouped by category). Categories exactly as the official
   ``task_eval/evaluation.py`` scores them and the paper's Table 5 counts them: 1 multi-hop (282), 2 temporal (321),
   3 open-domain (96), 4 single-hop (841), 5 adversarial (446) (``meta["category"]``, the plot split).
 * **History** (the mapped piece; :class:`kvt.models.chat.Message` turns, rendered in each decoding model's own template
@@ -109,9 +112,34 @@ def _question(qa: Mapping[str, Any], rid: str, limits: Mapping[str, object]) -> 
     return q, {}, str(qa["answer"])
 
 
+def subset_order(records: list[Record], salt: str) -> list[Record]:
+    """The canonical item order (module doc): within each conversation (``meta["conv"]``, first-appearance order) its
+    QAs interleave the categories in proportion to their counts — step i takes the category furthest behind its share
+    (i x count / total - taken), ties by the salted sha of each category's next QA, and each category's QAs go in
+    sha256(salt NUL id) order — then the conversations are taken round-robin (the k-th QA of each conversation in
+    turn; a finished conversation drops out). So the first n items of the order hold ~n / 10 QAs per conversation in
+    each conversation's own category mix."""
+    convs: dict[str, dict[str, list[Record]]] = {}
+    for r in records:
+        convs.setdefault(r.meta["conv"], {}).setdefault(r.meta["cat"], []).append(r)
+    per_conv = []
+    for cats in convs.values():
+        queues = {c: sorted(rs, key=lambda r: salted_sha(salt, r.id)) for c, rs in cats.items()}
+        total, taken, seq = sum(len(q) for q in queues.values()), dict.fromkeys(queues, 0), []
+        for i in range(1, total + 1):
+            c = max((c for c in queues if taken[c] < len(queues[c])),
+                    key=lambda c: (i * len(queues[c]) / total - taken[c], salted_sha(salt, queues[c][taken[c]].id)))
+            seq.append(queues[c][taken[c]])
+            taken[c] += 1
+        per_conv.append(seq)
+    return [seq[k] for k in range(max(map(len, per_conv), default=0)) for seq in per_conv if k < len(seq)]
+
+
 @dataclass
 class LocomoBench(BenchBase):
     """The LoCoMo QA set over its conversations as chat histories (module doc)."""
+
+    version: str = "v2"          # v2: the subset order (conversations round-robin, categories in proportion)
 
     def _load_eval(self, rules: GlobalsConfig) -> list[Record]:
         limits = self.limits(rules)
@@ -131,7 +159,7 @@ class LocomoBench(BenchBase):
                                   meta={"category": CATEGORY[cat], "cat": cat, "conv": sid, "qa": str(j),
                                         "evidence": ",".join(map(str, qa["evidence"])), **extra},
                                   history=history))
-        return out
+        return subset_order(out, str(limits["order_salt"]))
 
 
 def conversations_text() -> list[tuple[str, str]]:

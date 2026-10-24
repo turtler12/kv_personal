@@ -19,7 +19,8 @@ from h_evals_util import RULES
 
 from kvt.config.load import load_evals, load_model
 from kvt.evals.base import BenchItem, ResultRow
-from kvt.evals.benches.locomo import CATEGORY, LOCOMO_FILE, LOCOMO_PIN, LocomoBench, build_pin
+from kvt.evals.benches.core import Record
+from kvt.evals.benches.locomo import CATEGORY, LOCOMO_FILE, LOCOMO_PIN, LocomoBench, build_pin, subset_order
 from kvt.models.chat import chat_format
 from kvt.scoring.common import Reply
 from kvt.scoring.locomo import locomo_score, official_answer, score
@@ -127,8 +128,11 @@ def _items(hot: Path) -> list[BenchItem]:
 
 def test_loader_renders_the_conversation_as_chat_turns(roots: Path) -> None:
     _fake_pin(roots)
-    its = _items(roots)
-    assert [i.id for i in its] == ["conv-x-0", "conv-x-1", "conv-x-2", "conv-x-3", "conv-x-4", "conv-y-0"]
+    order = _items(roots)
+    # subset order: conversations round-robin (conv-x's 1st, conv-y's only, then the rest of conv-x)
+    assert order[1].id == "conv-y-0" and sorted(i.id for i in order) == [*(f"conv-x-{j}" for j in range(5)), "conv-y-0"]
+    by_id = {i.id: i for i in order}
+    its = [by_id[f"conv-x-{j}"] for j in range(5)] + [by_id["conv-y-0"]]
     h = its[0].history
     assert [(m.role, m.content) for m in h] == [
         ("user", "[1:00 pm on 1 May, 2023] Hi Ann!"),                     # the first speaker (Bo = speaker_b) = user
@@ -204,12 +208,12 @@ def test_d29_walk_skips_conversations_beyond_the_window(roots: Path) -> None:
     _fake_pin(roots, data)
     spec = load_evals().evals["locomo@off"]
     its = _items(roots)
-    assert [i.id for i in its] == ["conv-y-0", *(f"conv-x-{j}" for j in range(5))]
+    assert its[0].id == "conv-y-0" and sorted(i.id for i in its[1:]) == [f"conv-x-{j}" for j in range(5)]
     lens = item_lengths(spec, its, load_model("qwen3-8b"), tokenizer("qwen3-8b"), bench_version="v1")
     short = max(lens[f"conv-x-{j}"].need for j in range(5))
     assert lens["conv-y-0"].need > short and all(lens[i.id].need == lens[i.id].prompt + 50 for i in its)
     kept, skipped = pair_walk([i.id for i in its], 3, short, [lens, lens])
-    assert (kept, skipped) == (["conv-x-0", "conv-x-1", "conv-x-2"], 1)
+    assert (kept, skipped) == ([i.id for i in its[1:4]], 1)
     assert pair_walk([i.id for i in its], 10, short - 1_000_000, [lens])[0] == []   # ran out: fewer than n
 
 
@@ -249,10 +253,15 @@ def test_real_set(real_pin: Path) -> None:
                                                        "single-hop": 841, "adversarial": 446}
     assert set(CATEGORY.values()) == {i.meta["category"] for i in its}
     convs = list(dict.fromkeys(i.meta["conv"] for i in its))
-    assert len(convs) == 10 and convs[0] == "conv-26" and its[0].id == "conv-26-0"
-    for c in convs:                                  # canonical order: QA order within each conversation
-        assert [int(i.meta["qa"]) for i in its if i.meta["conv"] == c] == list(range(sum(i.meta["conv"] == c
-                                                                                           for i in its)))
+    assert len(convs) == 10 and convs[0] == "conv-26"
+    head = its[:100]                                 # the subset order: 10 per conversation in the first 100
+    assert Counter(i.meta["conv"] for i in head) == dict.fromkeys(convs, 10)
+    for c in convs:                                  # every QA once; its first 10 in the conversation's category mix
+        mine = [i for i in its if i.meta["conv"] == c]
+        assert sorted(int(i.meta["qa"]) for i in mine) == list(range(len(mine)))
+        mix = Counter(i.meta["cat"] for i in mine)
+        for cat, k in Counter(i.meta["cat"] for i in mine[:10]).items():
+            assert abs(k - 10 * mix[cat] / len(mine)) < 1.0 + 1e-9
     for i in its:
         h = i.history
         assert h[0].role == "user" and h[-1].role == "assistant"
@@ -297,3 +306,23 @@ def test_ladder_plans_with_locomo(monkeypatch: pytest.MonkeyPatch) -> None:
     assert names and all("locomo@off" in n.split("/") for n in names)
     assert {"screen", "full"} <= {s for n in names for s in n.split("/")}
     assert load_evals().suites["longchat"] == ("mrcr", "locomo")
+
+
+def test_subset_order_every_prefix_is_representative() -> None:
+    """Conversations round-robin (first-appearance order); within a conversation every prefix holds each category within one item of its share
+    (user 2026-10-24: "n=100 (or whatever n) is a SUBSET"); deterministic; a permutation of the input."""
+    recs = []
+    for conv, mix in (("a", {"1": 30, "4": 60, "5": 10}), ("b", {"2": 5, "4": 15}), ("c", {"3": 7})):
+        for cat, n in mix.items():
+            recs += [Record(id=f"{conv}-{cat}-{j}", doc=conv, fields={}, meta={"conv": conv, "cat": cat})
+                     for j in range(n)]
+    out = subset_order(recs, "s")
+    assert sorted(r.id for r in out) == sorted(r.id for r in recs) and out == subset_order(list(recs), "s")
+    assert [r.meta["conv"] for r in out[:9]] == ["a", "b", "c"] * 3
+    for conv in ("a", "b", "c"):
+        mine = [r for r in out if r.meta["conv"] == conv]
+        total = {cat: sum(r.meta["cat"] == cat for r in mine) for cat in {r.meta["cat"] for r in mine}}
+        for k in range(1, len(mine) + 1):
+            for cat, n in total.items():
+                got = sum(r.meta["cat"] == cat for r in mine[:k])
+                assert abs(got - k * n / len(mine)) < 1.0 + 1e-9, (conv, k, cat)

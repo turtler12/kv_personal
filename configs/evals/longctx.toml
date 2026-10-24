@@ -10,8 +10,9 @@
 # locomo = LoCoMo (snap-research/locomo @ 3eb6f2c5, 10 conversations of 19-32 sessions, 1,986 QA in 5 categories;
 #         pin eval-locomo-v1; kvt/evals/benches/locomo.py): the conversation is the chat history (real turns in each
 #         model's format, the mapped piece), the question a new native user turn in the official QA_PROMPT of
-#         task_eval/hf_llm_utils.py; items in canonical order (conversation, then its QA order); budget 50 = the
-#         official ANS_TOKENS_PER_QUES; scorer locomo (the official post-processing + per-category F1); plot by category.
+#         task_eval/hf_llm_utils.py; items in the subset order (bench v2, D48: conversations round-robin, each
+#         conversation's categories in proportion, so any first n is a representative subset); budget 50 = the
+#         official ANS_TOKENS_PER_QUES; scorer locomo (the official post-processing + per-category F1); one plot group.
 # Format: configs/evals/short.toml header.
 
 extends = "_defaults"
@@ -40,7 +41,7 @@ bench = "ruler"
 n = 507
 scorer = "ruler"
 label = "RULER (4k-16k)"
-plot_split = "category"              # one plot group per RULER task category (retrieval, multi-hop, aggregation, QA)
+# no plot_split (user 2026-10-24: one plot group per eval, not one per RULER / LoCoMo category)
 [ruler.prompt]
 context = "{context}"
 question = "{question}\n\nAnswer in the form: {answer_prefix} ..."
@@ -71,7 +72,6 @@ bench = "ruler"
 n = 507
 scorer = "ruler"
 label = "RULER, map fp32 (diagnostic)"
-plot_split = "category"
 map_dtype = "fp32"
 [ruler_fp32.prompt]
 context = "{context}"
@@ -91,7 +91,6 @@ bench = "ruler_gen"
 n = 910
 scorer = "ruler"
 label = "RULER, Mistral tokenizer (4k-256k)"
-plot_split = "category"
 data = ["eval-ruler-mistral"]
 [ruler_mistral.prompt]
 context = "{context}"
@@ -138,7 +137,6 @@ bench = "locomo"
 n = 1986
 scorer = "locomo"
 label = "LoCoMo (QA F1)"
-plot_split = "category"              # multi-hop, temporal, open-domain, single-hop, adversarial
 data = ["eval-locomo-v1"]
 [locomo.prompt]
 context = ""                         # the conversation is the item's chat history (real turns in each model's format)

@@ -129,6 +129,7 @@ temporal_suffix = " Use DATE of CONVERSATION to answer with an approximate date.
 adversarial_suffix = " (a) {a} (b) {b}. Select the correct answer by writing (a) or (b)."   # category 5 (official)
 not_available = "No information available"   # category 5's correct option (official hf_llm_utils.py)
 salt = "locomo-v1"                  # category 5 option order: sha256(salt NUL id), first hex digit even -> (a)
+order_salt = "locomo-order-v2"      # the subset order (kvt/evals/benches/locomo.py subset_order; user 2026-10-24)
 [benches.math500]
 n = 500
 
