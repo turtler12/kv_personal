@@ -10,7 +10,7 @@ allow_paid = true
 screen_n = 100
 evals = ["screen8"]
 think = ["off"]
-pass = "full"
+pass = "screen"                      # user 2026-10-24: n = 100 only for now (n = 500 overkill); "full" when the user asks
 
 [[jobs]]
 pair = "qwen3.5-4b__qwen3.8-27b"
