@@ -1,0 +1,85 @@
+from __future__ import annotations
+
+import importlib.util
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parents[1]
+ROOT = HERE.parents[1]
+SPEC = importlib.util.spec_from_file_location("q25_drift_core", HERE / "core.py")
+core = importlib.util.module_from_spec(SPEC)
+assert SPEC.loader
+sys.modules[SPEC.name] = core
+SPEC.loader.exec_module(core)
+BASE = ROOT / "sweeps/1018_g2n8_3b.json"
+
+
+def test_config_derivation_uses_distill_knobs_and_is_deterministic():
+    base = core.load_json(BASE)
+    first = core.build_variants(base, onpolicy_frac=0.4)
+    second = core.build_variants(base, onpolicy_frac=0.4)
+    assert first == second
+    assert first["baseline-replay"] == base
+    assert first["anchor-aware"]["learned"]["anchor_tokens"] == 128
+    rollout = first["rollout-mlp"]["learned"]
+    assert rollout["anchor_tokens"] == 128
+    assert rollout["adapter"] == "mlp"
+    assert rollout["onpolicy_frac"] == 0.4
+    assert rollout["loss_attn_out"] > 0
+    assert rollout["loss_hidden"] > 0
+    assert first["anchor-aware"]["run_hash"] != base["run_hash"]
+    assert first["rollout-mlp"]["run_hash"] != first["anchor-aware"]["run_hash"]
+
+
+def test_materialize_does_not_mutate_frozen_baseline(tmp_path):
+    before = BASE.read_bytes()
+    core.materialize(BASE, tmp_path, onpolicy_frac=0.25)
+    assert BASE.read_bytes() == before
+    assert (tmp_path / "baseline-replay.json").read_bytes() == (
+        json.dumps(json.loads(before), indent=2, sort_keys=True) + "\n"
+    ).encode()
+    assert core.validate_materialized(BASE, tmp_path) == []
+
+
+def test_validation_detects_provenance_or_config_tampering(tmp_path):
+    core.materialize(BASE, tmp_path)
+    candidate = core.load_json(tmp_path / "anchor-aware.json")
+    candidate["learned"]["anchor_tokens"] = 64
+    core.atomic_json(tmp_path / "anchor-aware.json", candidate)
+    assert "non-deterministic or modified config: anchor-aware.json" in core.validate_materialized(BASE, tmp_path)
+
+
+def test_promotion_gates_and_staged_selection():
+    passing = {"variant": "anchor-aware", "quality_ratio": 0.995, "drift_reduction": 0.2,
+               "latency_overhead": 0.1, "failure_rate": 0.0}
+    failing = {"variant": "rollout-mlp", "quality_ratio": 0.98, "drift_reduction": 0.3,
+               "latency_overhead": 0.1, "failure_rate": 0.0}
+    assert core.select_runs("smoke") == list(core.VARIANT_ORDER)
+    assert core.promotion_decision(passing)["promote"] is True
+    decision = core.promotion_decision(failing)
+    assert decision["promote"] is False
+    assert decision["checks"]["quality"] is False
+    assert core.select_runs("promote", [passing, failing]) == ["baseline-replay", "anchor-aware"]
+
+
+def test_refresh_policy_tiers_and_disabled_baseline():
+    assert core.select_refresh(tier="low")["native_window"] == 128
+    assert core.select_refresh(tier="medium")["native_window"] == 256
+    assert core.select_refresh(tier="high")["native_window"] == 512
+    assert core.select_refresh({"drift_score": 0.2, "attention_divergence": 0.2,
+                                "hidden_divergence": 0.2})["risk_tier"] == "low"
+    assert core.select_refresh({"drift_score": 0.5, "attention_divergence": 0.5,
+                                "hidden_divergence": 0.5})["risk_tier"] == "medium"
+    assert core.select_refresh({"drift_score": 0.9, "attention_divergence": 0.9,
+                                "hidden_divergence": 0.9})["risk_tier"] == "high"
+    assert core.select_refresh(enabled=False) == {
+        "policy": "disabled", "risk_tier": None, "risk_score": None, "native_window": None,
+    }
+
+
+def test_onpolicy_fraction_is_bounded():
+    with pytest.raises(ValueError, match="onpolicy_frac"):
+        core.build_variants(core.load_json(BASE), 1.1)

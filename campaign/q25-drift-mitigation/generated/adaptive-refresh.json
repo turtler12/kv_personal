@@ -1,0 +1,29 @@
+{
+  "baseline_behavior": {
+    "native_window": null,
+    "policy": "disabled"
+  },
+  "policy": "adaptive-native-refresh",
+  "risk": {
+    "clamp": [
+      0.0,
+      1.0
+    ],
+    "formula": "0.5*drift_score + 0.3*attention_divergence + 0.2*hidden_divergence"
+  },
+  "schema": "q25-drift-mitigation/v1",
+  "tiers": {
+    "high": {
+      "max_risk": 1.0,
+      "native_window": 512
+    },
+    "low": {
+      "max_risk": 0.33,
+      "native_window": 128
+    },
+    "medium": {
+      "max_risk": 0.66,
+      "native_window": 256
+    }
+  }
+}

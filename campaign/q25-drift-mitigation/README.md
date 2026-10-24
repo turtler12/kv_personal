@@ -1,0 +1,101 @@
+# Q25 drift-mitigation campaign
+
+This directory is self-contained orchestration around the frozen
+`sweeps/1018_g2n8_3b.json` recipe. It does not change `kvt` or the frozen sweep and does not launch GPU work.
+
+## Variants
+
+- `baseline-replay`: exact JSON content of the frozen sweep, rewritten only with stable JSON formatting.
+- `anchor-aware`: the frozen recipe with the existing `DistillStage.anchor_tokens=128` knob. This trains in the deploy-matched anchored configuration.
+- `rollout-mlp`: anchor-aware plus `adapter=mlp`, configurable `onpolicy_frac`, and enabled attention-output and hidden-state losses (`loss_attn_out=1.0`, `loss_hidden=1.0`).
+- `adaptive-refresh.json`: evaluation-only policy. A deterministic weighted risk score selects native windows 128, 256, or 512. Disabled mode returns no override, preserving baseline behavior.
+
+Derived candidates preserve the frozen stage-1 `calib_key`, because the base fit is unchanged. They receive new run hashes and campaign-specific store tags. `manifest.json` pins the source path, SHA-256, frozen run hash, frozen calibration key, and materialization parameter.
+
+## Exact commands
+
+Run all commands from the repository root.
+
+Materialize the default campaign:
+
+```bash
+python campaign/q25-drift-mitigation/cli.py materialize \
+  --base sweeps/1018_g2n8_3b.json \
+  --output-dir campaign/q25-drift-mitigation/generated \
+  --onpolicy-frac 0.25
+```
+
+Validate deterministic content and immutable provenance:
+
+```bash
+python campaign/q25-drift-mitigation/cli.py validate \
+  --base sweeps/1018_g2n8_3b.json \
+  --output-dir campaign/q25-drift-mitigation/generated
+```
+
+Select the staged smoke set:
+
+```bash
+python campaign/q25-drift-mitigation/cli.py select --stage smoke
+```
+
+Summarize JSON or JSONL candidate metrics:
+
+```bash
+python campaign/q25-drift-mitigation/cli.py summarize \
+  --input campaign/q25-drift-mitigation/metrics.jsonl \
+  --output campaign/q25-drift-mitigation/summary.json
+```
+
+Select promoted runs from the same metrics:
+
+```bash
+python campaign/q25-drift-mitigation/cli.py select \
+  --stage promote \
+  --metrics campaign/q25-drift-mitigation/metrics.jsonl \
+  --output campaign/q25-drift-mitigation/promote.json
+```
+
+Choose a refresh window from measured signals:
+
+```bash
+python campaign/q25-drift-mitigation/cli.py refresh \
+  --drift-score 0.70 \
+  --attention-divergence 0.60 \
+  --hidden-divergence 0.50
+```
+
+Preserve frozen baseline evaluation behavior explicitly:
+
+```bash
+python campaign/q25-drift-mitigation/cli.py refresh --disabled
+```
+
+Run focused CPU-only tests:
+
+```bash
+pytest -q campaign/q25-drift-mitigation/tests/test_campaign.py
+```
+
+## Metrics and promotion gates
+
+Each metric row must contain `variant`, `quality_ratio`, `drift_reduction`, and `latency_overhead`. `failure_rate` is optional and defaults to zero. JSON input may be a list, `{ "metrics": [...] }`, `{ "rows": [...] }`, or one row per line in JSONL.
+
+A candidate is promoted only when its averaged metrics satisfy all gates:
+
+- quality ratio at least `0.99`
+- drift reduction at least `0.10`
+- latency overhead at most `0.15`
+- failure rate at most `0.01`
+
+The baseline replay is always included in smoke and promote selections as the control.
+
+## Adaptive refresh tiers
+
+Risk is clamped to `[0, 1]` after computing:
+
+```text
+0.5 * drift_score + 0.3 * attention_divergence + 0.2 * hidden_divergence
+```
+
+The deterministic mapping is low (`<=0.33`) to 128, medium (`<=0.66`) to 256, and high (`>0.66`) to 512 native tokens.

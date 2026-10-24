@@ -1,0 +1,25 @@
+{
+  "base": {
+    "calib_key": "df1904e25d27",
+    "path": "sweeps/1018_g2n8_3b.json",
+    "run_hash": "83a7699e5f5d",
+    "sha256": "d5e2acc1730b140261a011dc33f190f710a68268f29df2681570fb85367b8a96"
+  },
+  "evaluation_policy": "adaptive-refresh.json",
+  "onpolicy_frac": 0.25,
+  "schema": "q25-drift-mitigation/v1",
+  "variants": {
+    "anchor-aware": {
+      "file": "anchor-aware.json",
+      "run_hash": "ac0774d1af85"
+    },
+    "baseline-replay": {
+      "file": "baseline-replay.json",
+      "run_hash": "83a7699e5f5d"
+    },
+    "rollout-mlp": {
+      "file": "rollout-mlp.json",
+      "run_hash": "b70f56400671"
+    }
+  }
+}
