@@ -440,9 +440,10 @@ def pair_items_of(ctx: PlanContext, spec: EvalSpec, pair: str, n: int) -> tuple[
     def walk() -> tuple[list[str], int]:
         p = ctx.pairs[pair]
         every = eval_items_of(ctx, spec, "eval")
-        lens = pair_lengths(spec, every, p, ctx.models, ctx.tokenizer, bench_version=bench(spec.bench).version)
-        return pair_walk([it.id for it in every], n, pair_window(p, ctx.models, ctx.rules), lens,
-                         pair_refused_of(ctx, spec, pair))
+        window = pair_window(p, ctx.models, ctx.rules)
+        lens = pair_lengths(spec, every, p, ctx.models, ctx.tokenizer, bench_version=bench(spec.bench).version, n=n,
+                            window=window)
+        return pair_walk([it.id for it in every], n, window, lens, pair_refused_of(ctx, spec, pair))
 
     return ctx.cached(("pair_items", spec.id, pair, n), walk)
 
@@ -804,10 +805,10 @@ class PlotBody(_Body):
         from kvt.evals.benches import bench
         from kvt.pipeline.dag import configs_root
 
-        from kvt.evals.lengths import item_lengths
+        from kvt.evals.lengths import LazyLengths
 
-        def lengths_of(spec, model: str):  # noqa: ANN001, ANN202 - EvalSpec -> item id -> ItemLength
-            return self.ctx.cached(("lengths", spec.id, model), lambda: item_lengths(
+        def lengths_of(spec, model: str):  # noqa: ANN001, ANN202 - EvalSpec -> item id -> ItemLength (lazy)
+            return self.ctx.cached(("lengths", spec.id, model), lambda: LazyLengths(
                 spec, eval_items_of(self.ctx, spec, "eval"), self.ctx.models[model], self.ctx.tokenizer(model),
                 bench_version=bench(spec.bench).version))
 

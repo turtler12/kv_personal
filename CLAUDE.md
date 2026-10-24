@@ -123,6 +123,10 @@ Onboarding: `STARTUP.md`. Current state: this file's §0.
 * `/workspace` died and hung under ~10 concurrent writers: local-first writes, one pusher.
 * Qwen-tokenizer defaults leaked into every pair's data (TOKENIZER_ISSUES): now `[data]` per pair + the guard.
 * Plain "User:/Assistant:" chat text in a task mix was wrong: chats are always in the model's own template.
+* A data mix took hours (10-24 multichat: all 3.2M WildChat rows in Python, every chat tokenized in 6 templates for 48
+  docs, every cut point tokenized, one core): every builder streams in seeded order with early exit, filters cheap
+  first, ranks lengths by a bound and tokenizes only what can win, runs `--jobs` workers, and builds run concurrently
+  (docs/DATA.md "Fast data builds"). A new builder that scans everything or tokenizes every candidate is a bug.
 * Overnight datamix (reports/1023_*): token features lift RULER (+.05-.07 on three receivers) at a small cost on
   short multiple choice; 32k stage-2 contexts, rank 64, copy- / attention-KL terms tie or lose; Mistral: many 32k docs
   beat few 256k docs (-.30); multi-hop (RULER variable tracking) stays the weak spot with thinking off.

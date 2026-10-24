@@ -93,8 +93,10 @@ class PoolRule:
         """The units pin a build reads (its ``[builds]`` table's ``units``, else the rule's ``units``)."""
         return self.build_units.get(pin, self.units)
 
-    def key(self, row: int, example_id: str, text: str) -> str:
-        return selection_key(row=row, example_id=example_id, text=text.strip(), **self.selection)
+    def key(self, row: int, example_id: str, text: str, text_sha256: str | None = None) -> str:
+        """The selection key; ``text_sha256`` = sha256 hex of ``text.strip()`` when known (:func:`grind_id`)."""
+        return selection_key(row=row, example_id=example_id, text=text.strip(), text_sha256=text_sha256,
+                             **self.selection)
 
     def provenance(self) -> dict[str, Any]:
         if self.natural:
@@ -267,14 +269,49 @@ def pack(units: Sequence[Unit], count: Count, n_docs: int, rule: PoolRule) -> li
     return docs
 
 
-def family_docs(units: Mapping[str, Sequence[Unit]], count: Count, rule: PoolRule) -> dict[str, list[dict[str, Any]]]:
-    """``rule.docs_per_family`` docs of every family (several sources: rotating); raises when a family falls short."""
+PREFETCH_CHARS_PER_TOKEN = 8
+"""Fast builds: :func:`prefetch_counts` tokenizes each source's units up to ``docs_per_family x doc_tokens x 8``
+chars, in parallel: the packing reads about ``docs_per_family x doc_tokens x (chars per token)`` chars, and the pinned
+sources run 3-5 chars per token, so it finds every count it needs (a source sparser than 8 is counted as it goes)."""
+
+
+def prefetch_counts(units: Mapping[str, Sequence[Unit]], rule: PoolRule, count: Count, jobs: int | None
+                    ) -> dict[str, int]:
+    """``{stripped unit text: count}`` of the units the packing will read (each packed source's head, by
+    :data:`PREFETCH_CHARS_PER_TOKEN`), counted in ``jobs`` forked workers; a speed-up only (a unit past the head is
+    counted when the packing reaches it)."""
+    from kvt.data.fastbuild import pmap
+
+    texts: list[str] = []
+    for fam in rule.families:
+        if fam in (RETR_FAMILY, MULTICHAT_FAMILY):
+            continue
+        for s in rule.sources[fam]:
+            chars = 0
+            for u in units.get(s, ()):
+                if chars >= rule.docs_per_family * rule.doc_tokens * PREFETCH_CHARS_PER_TOKEN:
+                    break
+                texts.append(u.text.strip())
+                chars += len(texts[-1])
+    return dict(zip(texts, pmap(count, texts, jobs, min_per_job=16), strict=True))
+
+
+def family_docs(units: Mapping[str, Sequence[Unit]], count: Count, rule: PoolRule, *, jobs: int | None = 1
+                ) -> dict[str, list[dict[str, Any]]]:
+    """``rule.docs_per_family`` docs of every family (several sources: rotating); raises when a family falls short.
+    The sources are packed independently, in ``jobs`` forked workers (the docs do not depend on ``jobs``)."""
+    from kvt.data.fastbuild import pmap
+
+    srcs = [s for fam in rule.families if not (rule.retrieval is not None and fam == RETR_FAMILY)
+            for s in rule.sources[fam]]
+    packed = dict(zip(srcs, pmap(lambda s: pack(units.get(s, ()), count, rule.docs_per_family, rule), srcs, jobs,
+                                 min_per_job=1), strict=True))
     out = {}
     for fam in rule.families:
         if rule.retrieval is not None and fam == RETR_FAMILY:
             out[fam] = [d | {"family": fam} for d in retrieval_docs(units.get(RETR_FAMILY, ()), count, rule)]
             continue
-        per_src = {s: pack(units.get(s, ()), count, rule.docs_per_family, rule) for s in rule.sources[fam]}
+        per_src = {s: packed[s] for s in rule.sources[fam]}
         docs: list[dict[str, Any]] = []
         for s in itertools.cycle(rule.sources[fam]):
             if len(docs) == rule.docs_per_family or not any(per_src.values()):
@@ -497,19 +534,24 @@ def _head_tokens(text: str, n: int, count: Count) -> str:
 
 def grind_id(base: str, slot: int, n_slots: int, text: str, rule: PoolRule) -> str:
     """``base~<nonce>``, the first nonce whose selection key lies in the ``slot``-th of ``n_slots`` key ranges."""
+    import hashlib
+
     lo, hi = slot * (1 << 256) // n_slots, (slot + 1) * (1 << 256) // n_slots
+    digest = hashlib.sha256(text.strip().encode("utf-8")).hexdigest()      # once, not once per nonce
     for nonce in itertools.count():
         rid = f"{base}~{nonce}"
-        if lo <= int(rule.key(slot, rid, text), 16) < hi:
+        if lo <= int(rule.key(slot, rid, text, digest), 16) < hi:
             return rid
     raise AssertionError
 
 
-def pool_rows(units: Mapping[str, Sequence[Unit]], count: Count, rule: PoolRule) -> list[dict[str, Any]]:
-    """The pool rows in file order (``row``, ``id``, ``family``, ``source``, ``n_tokens``, ``parts``, ``text``)."""
+def pool_rows(units: Mapping[str, Sequence[Unit]], count: Count, rule: PoolRule, *, jobs: int | None = 1
+              ) -> list[dict[str, Any]]:
+    """The pool rows in file order (``row``, ``id``, ``family``, ``source``, ``n_tokens``, ``parts``, ``text``);
+    ``jobs`` = :func:`family_docs`'s workers."""
     if rule.natural:
         raise ValueError("a natural-mode rule builds its rows with natural_rows")
-    fam = family_docs(units, count, rule)
+    fam = family_docs(units, count, rule, jobs=jobs)
     n = rule.docs_per_family * len(rule.families)
     pos: Counter[str] = Counter()
     rows = []
@@ -617,20 +659,23 @@ def pin_units(export_dir: Path, rule: PoolRule) -> Path:
                       "scratchpads/cleanup/pool/old_units_export.py")
 
 
-def render_chat_units(units: dict[str, list[Unit]], units_pin: str, rule: PoolRule, fmt: ChatFormat, tok: Any
-                      ) -> dict[str, Any]:
+def render_chat_units(units: dict[str, list[Unit]], units_pin: str, rule: PoolRule, fmt: ChatFormat, tok: Any, *,
+                      jobs: int | None = 1) -> dict[str, Any]:
     """``chat_render = "receiver"``: every unit of the chat family's sources re-rendered in ``fmt`` (in place; module
-    doc of :mod:`kvt.data.chatunits`); a unit whose message text holds special tokens of ``tok`` is dropped. Returns the
-    provenance record."""
+    doc of :mod:`kvt.data.chatunits`); a unit whose message text holds special tokens of ``tok`` is dropped (checked
+    in ``jobs`` forked workers). Returns the provenance record."""
     from kvt.data.chatunits import parse_stored
+    from kvt.data.fastbuild import pmap
     from kvt.models.chat import message_texts, plain_problems, unit_text
 
     n, dropped = 0, []
     for key in rule.sources.get("chat", ()):
         kept = []
-        for u in units.get(key, []):
+        us = units.get(key, [])
+        bad = pmap(lambda u: bool(plain_problems(tok, message_texts(parse_stored(units_pin, u.text)))), us, jobs)
+        for u, b in zip(us, bad, strict=True):
             msgs = parse_stored(units_pin, u.text)
-            if plain_problems(tok, message_texts(msgs)):
+            if b:
                 dropped.append(u.uid)
                 continue
             kept.append(replace(u, text=unit_text(fmt, msgs)))
@@ -639,43 +684,96 @@ def render_chat_units(units: dict[str, list[Unit]], units_pin: str, rule: PoolRu
     return {"format": fmt.name, "options": dict(fmt.chosen), "units": n, "dropped_special": dropped}
 
 
-def multichat_units(rule: PoolRule, fmt: ChatFormat, tok: Any) -> tuple[list[Unit], dict[str, Any]]:
-    """The multichat family's units in the build's order (module doc): every conversation of ``rule.multichat
-    ["units"]`` reaching ``doc_tokens`` tokens of ``tok`` as ``fmt``'s whole chat, longest first. Returns (units,
-    provenance record)."""
+MULTICHAT_BUILDER_VERSION = 2
+"""1 = every conversation tokenized (the v3 / v4 pins); 2 = the bounded walk (:func:`multichat_units`; same docs)."""
+
+
+def token_bound(text: str, turns: int) -> int:
+    """An upper bound on the tokens of ``text`` in any tokenizer kvt uses: its utf-8 bytes (a byte-level BPE token
+    covers >= 1 byte; a sentencepiece piece >= 1 char) + 4 per turn + 4 (an inserted prefix space per piece between
+    turn markers). :func:`multichat_units` asserts it on every text it tokenizes."""
+    return len(text.encode("utf-8", "surrogatepass")) + 4 * turns + 4
+
+
+def multichat_units(rule: PoolRule, fmt: ChatFormat, tok: Any, *, jobs: int | None = None,
+                    counts: dict[str, int] | None = None) -> tuple[list[Unit], dict[str, Any]]:
+    """The multichat family's units in the build's order (module doc): the conversations of ``rule.multichat
+    ["units"]`` reaching ``doc_tokens`` tokens of ``tok`` as ``fmt``'s whole chat, longest first (ties: uid).
+
+    Fast, same docs (builder version 2): the conversations are walked in descending order of an upper bound on
+    their tokens (:func:`token_bound` of the rendered chat, computed in ``jobs`` forked workers) and tokenized in
+    batches (workers again: the special-token check, then the count) until the ``docs_per_family``-th token count
+    exceeds the next conversation's bound -- no conversation left can enter the docs, so they are the exhaustive
+    rule's. (Ranking by chars and tokenizing a fixed 4 x quota is NOT exact here: dense chats reach 0.78 tokens /
+    char.) ``counts`` (optional) receives ``{stripped text: tokens}`` and ``{max_chars-cut text: tokens}`` of every
+    tokenized conversation, so the packing never re-tokenizes them. Returns (units, provenance record)."""
+    from kvt.data.fastbuild import pmap
     from kvt.models.chat import Message, encode, message_texts, plain_problems, unit_text
 
     assert rule.multichat is not None
     pin = rule.multichat["units"]
     _man, sha, rows = read_pin(pin)
+    quota = rule.docs_per_family
+
+    def texts(r: Mapping[str, Any]) -> tuple[str, str, str]:
+        """(unit text, its stripped text, the pool's max_chars cut of that)."""
+        text = unit_text(fmt, [Message(m["role"], m["content"]) for m in r["messages"]])
+        s = text.strip()
+        return text, s, (truncate(s, rule.max_chars).strip() if rule.max_chars else s)
+
+    def score(r: Mapping[str, Any]) -> tuple[int, int] | None:
+        """None (special tokens), else the tokens of the stripped unit text and of its max_chars cut."""
+        if plain_problems(tok, message_texts([Message(m["role"], m["content"]) for m in r["messages"]])):
+            return None
+        _t, s, cut = texts(r)
+        n = len(encode(tok, s))
+        return n, (n if cut == s else len(encode(tok, cut)))
+
+    cand = [r for r in rows if r["chars"] + 16 * len(r["messages"]) >= rule.doc_tokens]   # (cannot reach otherwise)
+    bounds = pmap(lambda r: token_bound(texts(r)[1], len(r["messages"])), cand, jobs, min_per_job=64)
+    order = sorted(zip(bounds, cand, strict=True), key=lambda x: (-x[0], x[1]["uid"]))
     scored: list[tuple[int, str, Unit]] = []
     special: list[str] = []
-    for r in rows:
-        if r["chars"] + 16 * len(r["messages"]) < rule.doc_tokens:   # cannot reach doc_tokens (a token is >= 1 char)
-            continue
-        msgs = [Message(m["role"], m["content"]) for m in r["messages"]]
-        if plain_problems(tok, message_texts(msgs)):
-            special.append(r["uid"])
-            continue
-        text = unit_text(fmt, msgs)
-        n = len(encode(tok, text.strip()))
-        if n >= rule.doc_tokens:
-            scored.append((n, r["uid"], Unit(key=MULTICHAT_FAMILY, uid=r["uid"], source=r["source"], text=text,
-                                             license=r.get("license"))))
+    walked = 0
+
+    def kth() -> int:
+        return sorted((n for n, _u, _x in scored), reverse=True)[quota - 1] if len(scored) >= quota else -1
+
+    while walked < len(order) and order[walked][0] >= kth():
+        batch = [r for _b, r in order[walked: walked + max(8 * quota, walked)]]      # few rounds: each waits on its
+        #                                                                                longest conversation
+        walked += len(batch)
+        for r, got in zip(batch, pmap(score, batch, jobs, min_per_job=1), strict=True):
+            if got is None:
+                special.append(r["uid"])
+                continue
+            (n, n_cut), (text, s, cut) = got, texts(r)
+            if n > token_bound(s, len(r["messages"])):
+                raise AssertionError(f"multichat {r['uid']}: {n} tokens exceed token_bound {token_bound(s, 0)}+")
+            if counts is not None:
+                counts[s], counts[cut] = n, n_cut
+            if n >= rule.doc_tokens:
+                scored.append((n, r["uid"], Unit(key=MULTICHAT_FAMILY, uid=r["uid"], source=r["source"], text=text,
+                                                 license=r.get("license"))))
     scored.sort(key=lambda x: (-x[0], x[1]))
-    rec = {"units": {"pin": pin, "sha256": sha}, "conversations": len(rows), "reach_doc_tokens": len(scored),
-           "dropped_special": special, "format": fmt.name, "options": dict(fmt.chosen),
-           "chosen_tokens_min_max": ([scored[min(len(scored), rule.docs_per_family) - 1][0], scored[0][0]]
-                                     if scored else [])}
+    rec = {"units": {"pin": pin, "sha256": sha}, "conversations": len(rows), "builder_version":
+           MULTICHAT_BUILDER_VERSION, "dropped_special": special, "format": fmt.name, "options": dict(fmt.chosen),
+           "chosen_tokens_min_max": ([scored[min(len(scored), quota) - 1][0], scored[0][0]] if scored else []),
+           "walk": {"rule": "conversations in descending token_bound order (utf-8 bytes of the rendered chat + 4 per "
+                            "turn + 4 >= its tokens), tokenized until the docs_per_family-th token count exceeds the "
+                            "next bound: the docs of the exhaustive rule", "candidates": len(order),
+                    "tokenized": walked, "reach_doc_tokens_tokenized": len(scored),
+                    "next_bound": order[walked][0] if walked < len(order) else None}}
     return [u for _n, _uid, u in scored], rec
 
 
 def build(pin: str, tok: Any, tokenizer: Mapping[str, str], rule: PoolRule, *, cut: Cut | None = None,
-          fmt: ChatFormat | None = None) -> dict[str, Any]:
+          fmt: ChatFormat | None = None, jobs: int | None = None) -> dict[str, Any]:
     """Build pool ``pin`` with ``tok`` from the units pin and write ``data/<pin>/`` on hot disk; returns its stats.
     ``tokenizer`` = ``{"model", "id", "fingerprint"}`` (recorded). A natural-mode rule (module doc) cuts each doc
     with ``cut`` (default: :func:`head_cut` on ``tok``'s counts and token offsets); its missing units pin is refused
-    first, naming it. ``fmt`` = the build model's chat format (required by a ``chat_render = "receiver"`` rule)."""
+    first, naming it. ``fmt`` = the build model's chat format (required by a ``chat_render = "receiver"`` rule).
+    ``jobs`` = tokenizer workers (the multichat walk, one source's packing each; default ``min(cores, 32)``)."""
     from kvt.models.chat import encode
 
     if rule.natural:
@@ -686,16 +784,18 @@ def build(pin: str, tok: Any, tokenizer: Mapping[str, str], rule: PoolRule, *, c
     if rule.chat_render is not None:
         if fmt is None:
             raise ValueError(f"pool build {pin!r}: the rule renders chat units in the receiver's format; pass fmt")
-        render = render_chat_units(units, units_pin, rule, fmt, tok)
+        render = render_chat_units(units, units_pin, rule, fmt, tok, jobs=jobs)
     retr_prov: dict[str, Any] = {}
     if rule.retrieval is not None:
         units[RETR_FAMILY], retr_prov = haystack_units(rule)
     mc_prov: dict[str, Any] = {}
+    known: dict[str, int] = {}          # texts the multichat family already tokenized (never re-tokenized)
     if rule.multichat is not None:
         if fmt is None:
             raise ValueError(f"pool build {pin!r}: the multichat family renders chats in the build's format; pass fmt")
-        units[MULTICHAT_FAMILY], mc_prov = multichat_units(rule, fmt, tok)
-    rows = pool_rows(units, lambda t: len(encode(tok, t)), rule)
+        units[MULTICHAT_FAMILY], mc_prov = multichat_units(rule, fmt, tok, jobs=jobs, counts=known)
+    known.update(prefetch_counts(units, rule, lambda t: len(encode(tok, t)), jobs))
+    rows = pool_rows(units, lambda t: known[t] if t in known else len(encode(tok, t)), rule, jobs=jobs)
     facts = [{"id": r["id"], "row": r["row"], **r.pop("facts")} for r in rows if "facts" in r]
     payload = encode_rows(rows)
     lic = {u.uid: u.license for us in units.values() for u in us}
@@ -841,6 +941,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     b.add_argument("--rule", required=True, help="configs/pools/<rule>.toml (explicit: no default rule or tokenizer; "
                                                  "the pin's model comes from the rule's [builds])")
     b.add_argument("--cache-dir", type=Path, required=True, help="HF hub cache holding the tokenizer files")
+    b.add_argument("--jobs", type=int, default=None, help="tokenizer workers (default min(cores, 32); same docs at any)")
     a = ap.parse_args(argv)
     rule = load_rule(a.rule)
     if a.cmd == "build" and a.pin not in rule.builds:
@@ -858,7 +959,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     spec = load_model(rule.builds[a.pin])
     tok = load_tokenizer(spec, cache_dir=a.cache_dir)
     out = build(a.pin, tok, {"model": spec.name, "id": f"{spec.tokenizer_id}@{spec.tokenizer_revision}",
-                             "fingerprint": tokenizer_fingerprint(tok)}, rule, fmt=for_spec(spec))
+                             "fingerprint": tokenizer_fingerprint(tok)}, rule, fmt=for_spec(spec), jobs=a.jobs)
     print(json.dumps(out, indent=1))
     for f, s in out.get("shortfalls", {}).items():
         print(f"SHORTFALL {a.pin} {f}: {s['found']} of {s['wanted']} docs reach {out['doc_tokens']} tokens",

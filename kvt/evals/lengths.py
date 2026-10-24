@@ -22,6 +22,10 @@ done check (which rows it waits for) and the plots (which items a bar averages; 
   it, so no arm requests an item its pair cannot answer natively).
   Nothing about fitting is stored in result files (rows are keyed by item id), so a larger window later makes more
   items wanted and resumable runs fill them in.
+* **Fast first plan** (docs/DATA.md "Fast data builds"): the walk, the step sizing and the plots read lengths through
+  :class:`LazyLengths`, which builds prompts only for the items asked for, a chunk of the fill order at a time (forked
+  workers), so a first plan tokenizes the items the walk reaches (n answered + the skipped + under one chunk of
+  margin), never the whole eval.
 """
 
 from __future__ import annotations
@@ -41,12 +45,14 @@ from kvt.evals.base import ArmId, BenchItem
 from kvt.store.atomic import write_text_atomic
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from transformers import PreTrainedTokenizerBase
 
     from kvt.evals.protocol import Prompt
 
-__all__ = ["ItemLength", "arm_window", "endpoint_refused", "gen_budget", "item_length", "item_lengths", "model_window",
-           "pair_lengths", "pair_refused", "pair_walk", "pair_window", "within_window"]
+__all__ = ["ItemLength", "LazyLengths", "arm_window", "endpoint_refused", "gen_budget", "item_length", "item_lengths",
+           "model_window", "pair_lengths", "pair_refused", "pair_walk", "pair_window", "walk_chunk", "within_window"]
 
 
 @dataclass(frozen=True)
@@ -71,18 +77,24 @@ def gen_budget(spec: EvalSpec) -> int:
     return spec.budget_retry if spec.budget_retry is not None else spec.budget_first
 
 
-def item_lengths(spec: EvalSpec, items: Sequence[BenchItem], model: ModelSpec, tok: PreTrainedTokenizerBase, *,
-                 bench_version: str, qonly: bool = False) -> dict[str, ItemLength]:
-    """item id -> :class:`ItemLength` of ``items`` under ``spec`` for decoding model ``model`` (cached; module doc)."""
+def _cache_path(spec: EvalSpec, model: ModelSpec, tok: PreTrainedTokenizerBase, *, bench_version: str,
+                qonly: bool) -> Path:
+    """``_hot/tokcache/lengths-<eval>-<h16>.json``: everything build_prompt reads of the model (tokenizer, chat
+    format, BOS prefix, thinking capability), so models of one family share the table (e.g. every Qwen3 size)."""
     from kvt.evals.benches.sources import tokenizer_digest
-    from kvt.evals.protocol import build_prompt
 
-    # everything build_prompt reads of the model (tokenizer, chat format, BOS prefix, thinking capability): models of
-    # one family share the table (e.g. every Qwen3 size)
     key = h16({"bench": spec.bench, "version": bench_version, "protocol": spec.protocol(), "chat": model.chat,
                "chat_options": dict(model.chat_options), "seq_prefix": list(model.seq_prefix),
                "thinking": model.thinking, "qonly": qonly, "tok": tokenizer_digest(tok)})
-    path = paths.tokcache_dir() / f"lengths-{spec.id}-{key}.json"
+    return paths.tokcache_dir() / f"lengths-{spec.id}-{key}.json"
+
+
+def item_lengths(spec: EvalSpec, items: Sequence[BenchItem], model: ModelSpec, tok: PreTrainedTokenizerBase, *,
+                 bench_version: str, qonly: bool = False) -> dict[str, ItemLength]:
+    """item id -> :class:`ItemLength` of ``items`` under ``spec`` for decoding model ``model`` (cached; module doc)."""
+    from kvt.evals.protocol import build_prompt
+
+    path = _cache_path(spec, model, tok, bench_version=bench_version, qonly=qonly)
     have: dict[str, list[int]] = json.loads(path.read_text()) if path.exists() else {}
     todo = [it for it in items if it.id not in have]
     if todo:
@@ -106,6 +118,46 @@ def item_lengths(spec: EvalSpec, items: Sequence[BenchItem], model: ModelSpec, t
         path.parent.mkdir(parents=True, exist_ok=True)
         write_text_atomic(path, json.dumps(have, sort_keys=True))
     return {it.id: ItemLength(*have[it.id]) for it in items}
+
+
+class LazyLengths(Mapping[str, ItemLength]):
+    """item id -> :class:`ItemLength` of ``items`` (fill order) under :func:`item_lengths`, built on first access: a
+    miss reads the shared length cache, and when the item is not there builds the uncached items of
+    ``[k, k + max(chunk, k))`` (k = its position; forked workers, cached), so a walk in fill order that stops after m
+    items builds under ``max(chunk, 2 m)`` prompts (``chunk`` = :func:`walk_chunk`: usually one round)."""
+
+    def __init__(self, spec: EvalSpec, items: Sequence[BenchItem], model: ModelSpec, tok: PreTrainedTokenizerBase, *,
+                 bench_version: str, qonly: bool = False, chunk: int = 128) -> None:
+        self._spec, self._model, self._tok, self._version, self._qonly = spec, model, tok, bench_version, qonly
+        self._items = list(items)
+        self._pos = {it.id: k for k, it in enumerate(self._items)}
+        self._have: dict[str, ItemLength] | None = None
+        self._chunk = chunk
+        self.built = 0                                  # prompts this mapping built (not read from the cache)
+
+    def __getitem__(self, key: str) -> ItemLength:
+        if self._have is None or key not in self._have:      # (another mapping of the same table may have built it)
+            path = _cache_path(self._spec, self._model, self._tok, bench_version=self._version, qonly=self._qonly)
+            d = json.loads(path.read_text()) if path.exists() else {}
+            self._have = {i: ItemLength(*d[i]) for i in self._pos if i in d}
+        if key not in self._have:
+            k = self._pos[key]
+            todo = [it for it in self._items[k: k + max(self._chunk, k)] if it.id not in self._have]
+            self._have.update(item_lengths(self._spec, todo, self._model, self._tok, bench_version=self._version,
+                                           qonly=self._qonly))
+            self.built += len(todo)
+        return self._have[key]
+
+    def __iter__(self):  # noqa: ANN204 - Iterator[str]
+        return iter(self._pos)
+
+    def __len__(self) -> int:
+        return len(self._items)
+
+    @property
+    def computed(self) -> int:
+        """Items whose length is known here (built or read from the cache)."""
+        return len(self._have or {})
 
 
 _TODO: tuple[Callable[[BenchItem], list[int]], Sequence[BenchItem]] | None = None
@@ -154,12 +206,33 @@ def pair_walk(ids: Sequence[str], n: int, window: int, lengths: Sequence[Mapping
     return kept, skipped
 
 
+WALK_CHARS_PER_TOKEN = 3.0
+"""Fast first plan: :func:`walk_chunk` estimates an item's tokens as chars / 3 (fewer chars per token than any eval's
+text, so items look longer, more look beyond the window, and the estimate errs toward one long round)."""
+
+
+def walk_chunk(spec: EvalSpec, items: Sequence[BenchItem], n: int, window: int) -> int:
+    """How many items of the fill order a :func:`pair_walk` to ``n`` answered items is expected to read, from the
+    items' chars (:data:`WALK_CHARS_PER_TOKEN`) + a quarter: the first :class:`LazyLengths` round, so a first plan
+    builds the walk's prompts in about one round of forked workers (an estimate only: the walk uses exact lengths)."""
+    decode = 1 if spec.mode == "choice" else gen_budget(spec)
+    fit = 0
+    for i, it in enumerate(items):
+        chars = len(it.context) + len(it.question) + sum(map(len, it.options)) + sum(len(m.content) for m in it.history)
+        fit += chars / WALK_CHARS_PER_TOKEN + decode <= window
+        if fit >= n:
+            return min(len(items), i + 1 + (i + 1) // 4 + 16)
+    return len(items)
+
+
 def pair_lengths(spec: EvalSpec, items: Sequence[BenchItem], pair: PairConfig, models: Mapping[str, ModelSpec],
-                 tokenizer: Callable[[str], PreTrainedTokenizerBase], *, bench_version: str
-                 ) -> list[Mapping[str, ItemLength]]:
-    """The :func:`item_lengths` of ``items`` for the pair's source and receiver, each in its own tokenizer and chat
-    format (what :func:`pair_walk` checks)."""
-    return [item_lengths(spec, items, models[m], tokenizer(m), bench_version=bench_version)
+                 tokenizer: Callable[[str], PreTrainedTokenizerBase], *, bench_version: str, n: int | None = None,
+                 window: int | None = None) -> list[Mapping[str, ItemLength]]:
+    """The item lengths of ``items`` for the pair's source and receiver, each in its own tokenizer and chat format
+    (what :func:`pair_walk` checks), as :class:`LazyLengths`: only the items the walk reaches are built (``n`` /
+    ``window`` = the walk's target and window: the first round = :func:`walk_chunk`)."""
+    chunk = 128 if n is None or window is None else walk_chunk(spec, items, n, window)
+    return [LazyLengths(spec, items, models[m], tokenizer(m), bench_version=bench_version, chunk=chunk)
             for m in (pair.source, pair.receiver)]
 
 

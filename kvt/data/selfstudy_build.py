@@ -213,8 +213,54 @@ class BudgetFit:
         text = self.fmt.render([Message.of(m) for m in history], thinking=flag, then_user=True)
         return self.count(text[len(self.fmt.opener(flag)):])
 
+    def history_ladder(self, family: str, history: Sequence[Mapping[str, str]], cap: int) -> dict[int, int]:
+        """Fast :meth:`history_tokens` of ``history[:2k]`` for k = 1, 2, ... until one reaches ``cap``, each exchange
+        tokenized once: the render of k + 1 exchanges extends the render of k (every turn before a new user turn
+        renders alike) and the extension's tokens are added -- exact when it opens at a token boundary (a turn
+        marker; ``kvt.data.multichat.stage2_rows`` checks it against the exact counts). A render that does not
+        extend the previous one is counted whole."""
+        from kvt.models.chat import Message
+
+        flag = self.thinking[family]
+        op = len(self.fmt.opener(flag))
+        msgs = [Message.of(m) for m in history]
+        out: dict[int, int] = {}
+        prev, total = "", 0
+        for k in range(1, len(msgs) // 2 + 1):
+            text = self.fmt.render(msgs[: 2 * k], thinking=flag, then_user=True)[op:]
+            total = total + self.count(text[len(prev):]) if text.startswith(prev) else self.count(text)
+            out[k], prev = total, text
+            if total >= cap:
+                break
+        return out
+
+    def chat_prompt_estimate(self, family: str, ask: str, history_tokens: int) -> int:
+        """Fast :meth:`chat_prompt_tokens` from the history's :meth:`history_tokens`: the opener's tokens + the
+        history's + those of the new user turn with the assistant opening (``conversation_ids``'s ``rest``) -- exact
+        when the pieces meet at token boundaries (turn markers; ``kvt.data.multichat.stage2_rows`` checks it)."""
+        from kvt.models.chat import _strip
+
+        flag = self.thinking[family]
+        rest = self.fmt.user_open + _strip(ask, self.fmt.user_strip) + self.fmt.assistant_open(flag)
+        return self.count(self.fmt.opener(flag)) + history_tokens + self.count(rest)
+
 
 Fit = LegacyV1Fit | BudgetFit
+
+
+def base_user_tokens(cfg: PromptSetConfig, fmt: Any, tok: Any, thinking: Mapping[str, bool],
+                     rows: Sequence[Mapping[str, Any]], jobs: int | None = None) -> list[int]:
+    """The user-turn tokens (``user_ids`` of the assembled context + instruction, the row's thinking flag) of every
+    base row, in ``jobs`` forked workers (fast builds: the added-family builders' whole-set stats)."""
+    from kvt.data.fastbuild import pmap
+    from kvt.data.prompts import assemble
+    from kvt.models.chat import user_ids
+
+    def one(r: Mapping[str, Any]) -> int:
+        a = assemble(cfg, r)
+        return len(user_ids(fmt, tok, a.context + a.instruction, thinking=thinking[r["family"]]))
+
+    return pmap(one, rows, jobs)
 
 
 # ------------------------------------------------------------------------------------------------- units
@@ -534,23 +580,35 @@ def long_family_rows(fam: str, units: Sequence[Mapping[str, Any]], need: int, fi
 
 def build_rows(units: Mapping[str, list[dict[str, Any]]], fit: Fit, cfg: PromptSetConfig, *, n: int = N_ROWS,
                log: Callable[[str], None] = print, long_units: Mapping[str, list[dict[str, Any]]] | None = None,
-               min_context_tokens: int | None = None, counts: dict[str, Any] | None = None
+               min_context_tokens: int | None = None, counts: dict[str, Any] | None = None, jobs: int | None = 1
                ) -> tuple[list[Built], dict[str, list[Built]]]:
     """(rows in file order, rows per family): ``n // 5`` per family, interleaved (row i = FAMILIES[i % 5]).
     ``long_units`` given: code / web / dialogue by :func:`long_family_rows` (``--select long``; their counts go to
-    ``counts``), puzzle / chat from ``units`` as v1."""
+    ``counts``), puzzle / chat from ``units`` as v1. The families are independent: built in ``jobs`` forked workers
+    (same rows at any ``jobs``)."""
+    from kvt.data.fastbuild import pmap
+
     per = n // len(FAMILIES)
-    fam_rows = {}
-    for fam in FAMILIES:
-        t0 = time.time()
+
+    def one(fam: str) -> tuple[list[Built], dict[str, Any] | None, list[str], float]:
+        """(rows, counts, rows skipped for special tokens, seconds) of one family (families are independent)."""
+        t0, n_special = time.time(), len(fit.special)
         if long_units is not None and fam in LONG_FAMILIES:
-            fam_rows[fam], c = long_family_rows(fam, long_units[fam], per, fit, cfg, min_context_tokens)
-            if counts is not None:
-                counts[fam] = c
+            rows, c = long_family_rows(fam, long_units[fam], per, fit, cfg, min_context_tokens)
         else:
             src = {s: units[s] for s in PUZZLE_SOURCES} if fam == "puzzle" else units[fam]
-            fam_rows[fam] = family_rows(fam, src, per, fit, cfg)
-        log(f"[selfstudy] {fam}: {len(fam_rows[fam])} rows ({time.time() - t0:.0f}s)")
+            rows, c = family_rows(fam, src, per, fit, cfg), None
+        return rows, c, fit.special[n_special:], time.time() - t0
+
+    fam_rows = {}
+    before = list(fit.special)
+    got = pmap(one, FAMILIES, jobs, min_per_job=1)
+    fit.special[:] = before + [x for _r, _c, special, _s in got for x in special]   # (workers' skips, family order)
+    for fam, (rows_f, c, _special, secs) in zip(FAMILIES, got, strict=True):
+        fam_rows[fam] = rows_f
+        if c is not None and counts is not None:
+            counts[fam] = c
+        log(f"[selfstudy] {fam}: {len(rows_f)} rows ({secs:.0f}s)")
     pos: Counter[str] = Counter()
     rows = []
     for i in range(n):
@@ -745,7 +803,9 @@ def pool_exclusion(pool_pin: str) -> dict[str, Any]:
     group = {str(u["uid"]): str(u.get("group", u["uid"])) for u in urows}
     mc = man["provenance"].get("multichat_build")       # a pool with the multichat family (generic-mix-v3)
     if mc is not None:
-        _m, _s, mrows = read_pin(str(mc["units"]["pin"]))
+        from kvt.data.sources import read_pin_shared
+
+        _m, _s, mrows = read_pin_shared(str(mc["units"]["pin"]))
         group.update({str(u["uid"]): str(u["group"]) for u in mrows})
     missing = sorted(p for p in parts if p not in group)
     if missing:
@@ -941,7 +1001,8 @@ def build_command(model: str, context_len: int, answers_cap: int, pin: str, *, s
 
 def build(model: str, context_len: int, answers_cap: int, pin: str, *, length_rule: str, pool_pin: str,
           select: str = "natural", min_context_tokens: int | None = None, cache_dir: Path | None = None,
-          config_out: Path | None = None, log: Callable[[str], None] = print) -> dict[str, Any]:
+          config_out: Path | None = None, log: Callable[[str], None] = print, jobs: int | None = None
+          ) -> dict[str, Any]:
     """Build prompt-set pin ``pin`` for receiver ``model`` and write it (+ the TOML at ``config_out``).
     ``length_rule``: ``v1`` (:class:`LegacyV1Fit` in the receiver's tokenizer + chat head; needs ``context_len -
     answers_cap`` = 8,192 and the natural selection) or ``budget`` (:class:`BudgetFit` at (L, A)). ``pool_pin`` = the
@@ -983,13 +1044,13 @@ def build(model: str, context_len: int, answers_cap: int, pin: str, *, length_ru
             long_units.setdefault(r["key"], []).append(r)
         long_units = exclude_units(long_units, exclusion)
         rows, fam_rows = build_rows(units, fit, cfg, log=log, long_units=long_units,
-                                    min_context_tokens=min_context_tokens, counts=counts)
+                                    min_context_tokens=min_context_tokens, counts=counts, jobs=jobs)
         for f, c in long_stats(fam_rows).items():
             counts.setdefault(f, {}).update(c)
         long = {"units_sha": long_sha, "units_prov": long_man["provenance"],
                 "min_context_tokens": min_context_tokens, "counts": counts}
     else:
-        rows, fam_rows = build_rows(units, fit, cfg, log=log)
+        rows, fam_rows = build_rows(units, fit, cfg, log=log, jobs=jobs)
     payload = encode_rows(rows)
     excl_rec = {k: v for k, v in exclusion.items() if k not in ("uids", "group_set")}
     prov = provenance(cfg, context_len=context_len, answers_cap=answers_cap,
@@ -1014,7 +1075,8 @@ def build(model: str, context_len: int, answers_cap: int, pin: str, *, length_ru
             "stage1_exclusion": excl_rec, "skipped_special": list(fit.special), "seconds": round(time.time() - t0)}
 
 
-def check_v1(cache_dir: Path | None = None, log: Callable[[str], None] = print) -> dict[str, Any]:
+def check_v1(cache_dir: Path | None = None, log: Callable[[str], None] = print, jobs: int | None = None
+             ) -> dict[str, Any]:
     """LEGACY v1 REPRODUCTION PROOF ONLY (never a build path for a pair): build with v1's length rule in v1's own
     counting tokenizer (Qwen3-8B, the tokenizer generic-selfstudy-v1 was cut with) and compare with the
     generic-selfstudy-v1 pin byte for byte. Every real build names its receiver (``build --model``)."""
@@ -1023,7 +1085,7 @@ def check_v1(cache_dir: Path | None = None, log: Callable[[str], None] = print) 
     cfg = load_prompts(TEMPLATE_SET)
     _spec, tok, _fp = _tokenizer("qwen3-8b", cache_dir)
     _units_sha, units = read_units()
-    rows, _ = build_rows(units, LegacyV1Fit(tok), cfg, log=log)
+    rows, _ = build_rows(units, LegacyV1Fit(tok), cfg, log=log, jobs=jobs)
     payload = encode_rows(rows)
     _man, v1_sha, v1_rows = read_pin(cfg.contexts.pin, cfg.contexts.file)
     diff = [r.id for r, o in zip(rows, v1_rows, strict=True) if r.pin_row() != o]
@@ -1091,15 +1153,15 @@ def retrieval_rows(web_units: Sequence[Mapping[str, Any]], exclude: set[str], n:
                 break
         else:
             raise RuntimeError(f"retrieval row {pl['k']}: no unused haystack reaches {want} tokens")
-    rows, side = [], []
-    for pl in plans:
+    from kvt.data.fastbuild import pmap
+
+    def row_of(pl: dict[str, Any]) -> tuple[Built, dict[str, Any]]:
+        """The row of plan ``pl`` on its haystack (rows are independent: cut in forked workers)."""
         u, f = doc_of[pl["k"]], pl["facts"]
 
-        def ins(c: str, f: Any = f, pl: dict = pl) -> str:
-            return RG.insert_records(c.rstrip(), f.records, pl["fracs"])[0]
-
-        def fits(c: str, f: Any = f, pl: dict = pl) -> bool:
-            return fit.prompt_tokens(RETR_FAMILY, ins(c), f.question) <= pl["target"]
+        def fits(c: str) -> bool:
+            return fit.prompt_tokens(RETR_FAMILY, RG.insert_records(c.rstrip(), f.records, pl["fracs"])[0],
+                                     f.question) <= pl["target"]
 
         cut = head_cut(fit.tok, u["text"], pl["need"], fits)
         context, offs = RG.insert_records(cut.rstrip(), f.records, pl["fracs"])
@@ -1108,14 +1170,16 @@ def retrieval_rows(web_units: Sequence[Mapping[str, Any]], exclude: set[str], n:
             raise AssertionError(f"retrieval row {pl['k']}: a record is missing or repeated in its context")
         rid = f"{RETR_FAMILY}:{u['uid']}#0"
         n_prompt = fit.prompt_tokens(RETR_FAMILY, context, f.question)
-        rows.append(Built(rid, RETR_FAMILY, "fineweb+synthetic", "question", context, {"question": f.question},
-                          n_prompt, fit.count(context),
-                          {"subtype": f.subtype, "target": pl["target"], "side": u["side"]}))
-        side.append({"id": rid, "k": pl["k"], "subtype": f.subtype, "target_tokens": pl["target"],
-                     "target_raised": pl["raised"], "prompt_tokens": n_prompt,
-                     "haystack": {"uid": u["uid"], "side": u["side"]},
-                     "records": [{"text": r, "offset": o} for r, o in zip(f.records, offs, strict=True)],
-                     "question": f.question, "answer": f.answer, "detail": f.detail})
+        return (Built(rid, RETR_FAMILY, "fineweb+synthetic", "question", context, {"question": f.question},
+                      n_prompt, fit.count(context), {"subtype": f.subtype, "target": pl["target"], "side": u["side"]}),
+                {"id": rid, "k": pl["k"], "subtype": f.subtype, "target_tokens": pl["target"],
+                 "target_raised": pl["raised"], "prompt_tokens": n_prompt,
+                 "haystack": {"uid": u["uid"], "side": u["side"]},
+                 "records": [{"text": r, "offset": o} for r, o in zip(f.records, offs, strict=True)],
+                 "question": f.question, "answer": f.answer, "detail": f.detail})
+
+    got = pmap(row_of, plans)
+    rows, side = [r for r, _s in got], [s for _r, s in got]
     log(f"[selfstudy] retrieval: {len(rows)} rows, {len(known)} haystack candidates measured")
     return rows, side
 
@@ -1229,8 +1293,7 @@ def _build_added_retrieval(model: str, context_len: int, answers_cap: int, pin: 
     ``data/<pin>/{contexts.jsonl, retrieval_facts.json, MANIFEST.json}`` (+ the TOML)."""
     from kvt.config.load import load_prompts
     from kvt.data import retrieval_gen as RG
-    from kvt.data.prompts import assemble
-    from kvt.models.chat import for_spec, user_ids
+    from kvt.models.chat import for_spec
     from kvt.models.thinking import prompt_row_thinking
 
     if add_family != RETR_FAMILY:
@@ -1265,12 +1328,9 @@ def _build_added_retrieval(model: str, context_len: int, answers_cap: int, pin: 
     payload = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in out).encode("utf-8")
     side_bytes = (json.dumps(side, ensure_ascii=False, indent=0) + "\n").encode("utf-8")
     ntok: dict[str, list[int]] = {f: [] for f in FAMILIES6}
-    for r in out:
-        if r["family"] == RETR_FAMILY:
-            continue
-        a = assemble(cfg, r)
-        ntok[r["family"]].append(len(user_ids(fmt, tok, a.context + a.instruction, thinking=thinking[r["family"]]))
-                                 + fit.tail[r["family"]])
+    base_out = [r for r in out if r["family"] != RETR_FAMILY]
+    for r, n_u in zip(base_out, base_user_tokens(cfg, fmt, tok, thinking, base_out), strict=True):
+        ntok[r["family"]].append(n_u + fit.tail[r["family"]])
     ntok[RETR_FAMILY] = [r.prompt_tokens for r in retr]
     if max(max(v) for v in ntok.values()) > fit.budget:
         raise AssertionError("a row's whole prompt exceeds context_len - answers_cap")
@@ -1566,8 +1626,7 @@ def _build_added_copy(model: str, context_len: int, answers_cap: int, pin: str, 
     from kvt.config.load import load_prompts
     from kvt.data import copy_gen as CG
     from kvt.data.pool import haystack_candidates
-    from kvt.data.prompts import assemble
-    from kvt.models.chat import for_spec, user_ids
+    from kvt.models.chat import for_spec
     from kvt.models.thinking import prompt_row_thinking
 
     t0 = time.time()
@@ -1600,11 +1659,8 @@ def _build_added_copy(model: str, context_len: int, answers_cap: int, pin: str, 
     fams = (*FAMILIES, COPY_FAMILY)
     ntok: dict[str, list[int]] = {f: [] for f in fams}
     nuser: list[int] = []
-    for r in out:
-        if r["family"] == COPY_FAMILY:
-            continue
-        a = assemble(cfg, r)
-        n_u = len(user_ids(fmt, tok, a.context + a.instruction, thinking=thinking[r["family"]]))
+    base_out = [r for r in out if r["family"] != COPY_FAMILY]
+    for r, n_u in zip(base_out, base_user_tokens(cfg, fmt, tok, thinking, base_out), strict=True):
         nuser.append(n_u)
         ntok[r["family"]].append(n_u + fit.tail[r["family"]])
     ntok[COPY_FAMILY] = [r.prompt_tokens for r in copy]
@@ -1886,8 +1942,7 @@ def _build_added_chain(model: str, context_len: int, answers_cap: int, pin: str,
     from kvt.config.load import load_prompts
     from kvt.data import chain_gen as CH
     from kvt.data.pool import haystack_candidates
-    from kvt.data.prompts import assemble
-    from kvt.models.chat import for_spec, user_ids
+    from kvt.models.chat import for_spec
     from kvt.models.thinking import prompt_row_thinking
 
     t0 = time.time()
@@ -1920,11 +1975,8 @@ def _build_added_chain(model: str, context_len: int, answers_cap: int, pin: str,
     fams = (*FAMILIES, CHAIN_FAMILY)
     ntok: dict[str, list[int]] = {f: [] for f in fams}
     nuser: list[int] = []
-    for r in out:
-        if r["family"] == CHAIN_FAMILY:
-            continue
-        a = assemble(cfg, r)
-        n_u = len(user_ids(fmt, tok, a.context + a.instruction, thinking=thinking[r["family"]]))
+    base_out = [r for r in out if r["family"] != CHAIN_FAMILY]
+    for r, n_u in zip(base_out, base_user_tokens(cfg, fmt, tok, thinking, base_out), strict=True):
         nuser.append(n_u)
         ntok[r["family"]].append(n_u + fit.tail[r["family"]])
     ntok[CHAIN_FAMILY] = [r.prompt_tokens for r in chain]
@@ -2150,18 +2202,15 @@ def special_token_rows(tok: Any, texts: Mapping[str, str]) -> dict[str, list[int
     """Per row id: the ids of the receiver tokenizer's special / added tokens (``all_special_ids`` = the stage-2
     loader's check in kvt.data.examples, plus every added-vocabulary id such as Qwen3's ``<think>``) that the row's
     text encodes to (``add_special_tokens=False``); only rows with at least one are returned."""
+    from kvt.data.fastbuild import pmap
     from kvt.models.chat import encode
 
     special = {int(i) for i in getattr(tok, "all_special_ids", ()) or ()}
     get_added = getattr(tok, "get_added_vocab", None)
     if callable(get_added):
         special |= {int(i) for i in get_added().values()}
-    out = {}
-    for rid, text in texts.items():
-        hit = [i for i in encode(tok, text) if i in special]
-        if hit:
-            out[rid] = hit
-    return out
+    hits = pmap(lambda t: [i for i in encode(tok, t) if i in special], list(texts.values()))   # forked workers
+    return {rid: hit for rid, hit in zip(texts, hits, strict=True) if hit}
 
 
 def mrcr_whole_bins(window: int) -> int:
@@ -2181,17 +2230,17 @@ def _mrcr_ngrams(window: int) -> Any:
     import numpy as np
 
     from kvt.config.load import load_globals
+    from kvt.data.fastbuild import pmap
     from kvt.data.longdoc import ngram_hashes
     from kvt.evals.benches.longctx import MrcrBench
 
     recs = MrcrBench(name="mrcr")._load_eval(load_globals())
     whole = mrcr_whole_bins(window)
-    parts = []
+    texts = []
     for r in recs:
-        parts.append(ngram_hashes(str(r.fields["ask"])))
-        for m in r.history:
-            if int(r.meta["bin"]) <= whole or m.role == "user":
-                parts.append(ngram_hashes(m.content))
+        texts.append(str(r.fields["ask"]))
+        texts += [m.content for m in r.history if int(r.meta["bin"]) <= whole or m.role == "user"]
+    parts = pmap(ngram_hashes, texts)                 # forked workers (fast builds)
     return np.unique(np.concatenate(parts)) if parts else np.empty(0, dtype=np.uint64), len(recs)
 
 
@@ -2596,7 +2645,7 @@ def _build_added_tasks(model: str, context_len: int, answers_cap: int, pin: str,
     from kvt.data import tasks_gen as TG
     from kvt.data.pool import haystack_candidates
     from kvt.data.prompts import assemble
-    from kvt.models.chat import for_spec, user_ids
+    from kvt.models.chat import for_spec
     from kvt.models.thinking import prompt_row_thinking
 
     t0 = time.time()
@@ -2677,11 +2726,8 @@ def _build_added_tasks(model: str, context_len: int, answers_cap: int, pin: str,
     fams = (*FAMILIES, TASKS_FAMILY)
     ntok: dict[str, list[int]] = {f: [] for f in fams}
     nuser: list[int] = []
-    for r in out:
-        if r["family"] == TASKS_FAMILY:
-            continue
-        a = assemble(cfg, r)
-        n_u = len(user_ids(fmt, tok, a.context + a.instruction, thinking=thinking[r["family"]]))
+    base_out = [r for r in out if r["family"] != TASKS_FAMILY]
+    for r, n_u in zip(base_out, base_user_tokens(cfg, fmt, tok, thinking, base_out), strict=True):
         nuser.append(n_u)
         ntok[r["family"]].append(n_u + fit.tail[r["family"]])
     ntok[TASKS_FAMILY] = [s["prompt_tokens"] for s in side]
@@ -2866,6 +2912,8 @@ def pin_chat_units(draw: Path) -> Path:
 # ------------------------------------------------------------------------------------------------- multichat family
 MULTICHAT_FAMILY = "multichat"
 FAMILIES_MC = (*FAMILIES, MULTICHAT_FAMILY)
+MULTICHAT_BUILDER_VERSION = 2
+"""1 = every history prefix tokenized whole on one core (the v3 / v4 pins); 2 = the fast build (same rows)."""
 
 
 def multichat_command(model: str, base: str, pool_pin: str, context_len: int, answers_cap: int, pin: str) -> str:
@@ -2899,15 +2947,18 @@ def config_toml_multichat(name: str, prov: Mapping[str, Any], *, base: str, cmd:
 
 def build_multichat(model: str, base: str, pool_pin: str, context_len: int, answers_cap: int, pin: str, *,
                     cache_dir: Path | None = None, config_out: Path | None = None,
-                    log: Callable[[str], None] = print) -> dict[str, Any]:
+                    log: Callable[[str], None] = print, jobs: int | None = None) -> dict[str, Any]:
     """``pin`` = prompt set ``base``'s rows verbatim (the receiver's own v1 / v2 set) + 276 multichat rows
     (:func:`kvt.data.multichat.stage2_rows`; conversations of the pair's stage-1 pool ``pool_pin`` excluded by uid),
     interleaved as row i = FAMILIES_MC[i % 6] (base row j -> 6 * (j // 5) + j % 5; held-out = the first 120 = 20 per
-    family). Writes ``data/<pin>/{contexts.jsonl, multichat_rows.json, MANIFEST.json}`` (+ the TOML)."""
+    family). Writes ``data/<pin>/{contexts.jsonl, multichat_rows.json, MANIFEST.json}`` (+ the TOML). Fast build
+    (same rows): the history ladders are each exchange tokenized once (:meth:`BudgetFit.history_ladder`, checked),
+    the scan stops when the bins are full, and the tokenization runs in ``jobs`` forked workers (default ``min(cores,
+    32)``); a whole prompt is never tokenized twice."""
     from kvt.config.load import load_prompts
     from kvt.data import multichat as MC
-    from kvt.data.prompts import assemble
-    from kvt.models.chat import for_spec, plain_problems, user_ids
+    from kvt.data.sources import read_pin_shared
+    from kvt.models.chat import for_spec, plain_problems
     from kvt.models.thinking import prompt_row_thinking
 
     t0 = time.time()
@@ -2924,7 +2975,7 @@ def build_multichat(model: str, base: str, pool_pin: str, context_len: int, answ
         raise ValueError(f"base set {base}: {len(base_rows)} rows are not {len(FAMILIES)} interleaved families")
     excl = pool_exclusion(pool_pin)
     units_pin = str(read_pin(pool_pin)[0]["provenance"]["multichat_build"]["units"]["pin"])   # the pool's own units
-    _um, units_sha, units = read_pin(units_pin)
+    _um, units_sha, units = read_pin_shared(units_pin)        # (read once: pool_exclusion read it too)
     cands = [u for u in units if u["uid"] not in excl["uids"]]
     log(f"[multichat] {len(units):,} units, {len(units) - len(cands)} in stage-1 pool {pool_pin} excluded")
 
@@ -2936,8 +2987,12 @@ def build_multichat(model: str, base: str, pool_pin: str, context_len: int, answ
 
     rows, counts = MC.stage2_rows(cands, per, history_tokens=lambda m: fit.history_tokens(MULTICHAT_FAMILY, m),
                                   prompt_tokens=prompt_tokens, plain=lambda t: not plain_problems(tok, t),
-                                  budget=fit.budget, family=MULTICHAT_FAMILY, log=log)
+                                  budget=fit.budget, family=MULTICHAT_FAMILY, log=log, jobs=jobs,
+                                  ladder=lambda m, cap: fit.history_ladder(MULTICHAT_FAMILY, m, cap),
+                                  prompt_estimate=lambda ask, h: fit.chat_prompt_estimate(MULTICHAT_FAMILY, ask, h))
+    log(f"[multichat] stage-2 rows ({time.time() - t0:.0f}s)")
     side = [{"id": r["id"], **r.pop("_meta"), **r["fill"]} for r in rows]
+    mc_tokens = [r.pop("_prompt_tokens") for r in rows]       # exact (checked by stage2_rows)
     by_fam = {f: [r for r in base_rows if r["family"] == f] for f in FAMILIES}
     by_fam[MULTICHAT_FAMILY] = rows
     out: list[dict[str, Any]] = []
@@ -2947,13 +3002,11 @@ def build_multichat(model: str, base: str, pool_pin: str, context_len: int, answ
         out.append(by_fam[f][pos[f]])
         pos[f] += 1
     ntok: dict[str, list[int]] = {f: [] for f in FAMILIES_MC}
-    for r in out:
-        if r["family"] == MULTICHAT_FAMILY:
-            continue
-        a = assemble(cfg, r)
-        ntok[r["family"]].append(len(user_ids(fmt, tok, a.context + a.instruction, thinking=thinking[r["family"]]))
-                                 + fit.tail[r["family"]])
-    ntok[MULTICHAT_FAMILY] = [prompt_tokens(r["messages"], r["fill"]["ask"]) for r in rows]
+
+    base_out = [r for r in out if r["family"] != MULTICHAT_FAMILY]
+    for r, n_u in zip(base_out, base_user_tokens(cfg, fmt, tok, thinking, base_out, jobs), strict=True):
+        ntok[r["family"]].append(n_u + fit.tail[r["family"]])
+    ntok[MULTICHAT_FAMILY] = mc_tokens
     if max(max(v) for v in ntok.values()) > fit.budget:
         raise AssertionError("a row's whole prompt exceeds context_len - answers_cap")
     payload = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in out).encode("utf-8")
@@ -3027,7 +3080,7 @@ def build_multichat(model: str, base: str, pool_pin: str, context_len: int, answ
                                "sha256": sha256_bytes(side_bytes)}],
         "source": cmd, "provenance": prov, "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "stats": {"rows": len(out), "heldout": 120, "thinking": thinking, "per_family": st, "multichat": mc_counts,
-                  "built_seconds": round(time.time() - t0)}})
+                  "builder_version": MULTICHAT_BUILDER_VERSION, "built_seconds": round(time.time() - t0)}})
     if config_out is not None:
         config_out.write_text(config_toml_multichat(pin, prov, base=base, cmd=cmd, n_rows=per,
                                                      units_pin=units_pin))
@@ -3070,6 +3123,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     b.add_argument("--out-pin", required=True)
     b.add_argument("--cache-dir", type=Path, default=None, help="HF hub cache holding the tokenizer files")
     b.add_argument("--config-out", type=Path, default=None, help="write the prompt-set TOML here")
+    b.add_argument("--jobs", type=int, default=None, help="workers (default min(cores, 32); same rows at any)")
     m = sub.add_parser("add-multichat", help="a receiver's v1 / v2 set + the multichat family (6 families)")
     m.add_argument("--model", required=True, help="receiver model (configs/models/<name>.toml)")
     m.add_argument("--base", required=True, help="the receiver's own 5-family prompt set (configs/prompts/<base>.toml)")
@@ -3079,6 +3133,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     m.add_argument("--out-pin", required=True)
     m.add_argument("--cache-dir", type=Path, default=None)
     m.add_argument("--config-out", type=Path, default=None)
+    m.add_argument("--jobs", type=int, default=None, help="tokenizer workers (default min(cores, 32); same rows at any)")
     pc = sub.add_parser("pin-chat-units", help="pin the AM-Qwen3 draw's self-study + stream conversations")
     pc.add_argument("draw", type=Path, help="the legacy builder's am-qwen3-reasoning-s1-n6000.jsonl")
     c = sub.add_parser("check-v1", help="v1's length rule must reproduce the generic-selfstudy-v1 pin")
@@ -3092,7 +3147,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     if a.cmd == "add-multichat":
         out = build_multichat(a.model, a.base, a.pool_pin, a.context_len, a.answers_cap, a.out_pin,
-                              cache_dir=a.cache_dir, config_out=a.config_out)
+                              cache_dir=a.cache_dir, config_out=a.config_out, jobs=a.jobs)
         print(json.dumps(out, indent=1))
         return 0
     if a.cmd == "check-v1":
@@ -3113,7 +3168,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         raise SystemExit("build: --pool-pin (the pair's stage-1 pool pin) is required: its documents are excluded")
     out = build(a.model, a.context_len, a.answers_cap, a.out_pin, length_rule=a.length_rule, pool_pin=a.pool_pin,
                 select=a.select, min_context_tokens=a.min_context_tokens, cache_dir=a.cache_dir,
-                config_out=a.config_out)
+                config_out=a.config_out, jobs=a.jobs)
     print(json.dumps(out, indent=1))
     return 0
 

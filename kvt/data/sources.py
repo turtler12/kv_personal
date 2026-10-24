@@ -113,10 +113,28 @@ def read_pin(pin: str, file: str | None = None) -> tuple[dict[str, Any], str, li
     return man, sha, [json.loads(x) for x in bytes(read_bytes(path)).split(b"\n") if x.strip()]
 
 
+_SHARED: dict[tuple[str, str | None], tuple[Any, tuple[dict[str, Any], str, list[dict[str, Any]]]]] = {}
+
+
+def read_pin_shared(pin: str, file: str | None = None) -> tuple[dict[str, Any], str, list[dict[str, Any]]]:
+    """:func:`read_pin`, parsed once per process while its manifest is unchanged (path, size, mtime): a builder
+    that needs a big pin twice (the multichat units: the stage-1 exclusion and the stage-2 rows) reads it once. The
+    rows are SHARED between callers: never mutate them."""
+    man = pin_manifest(pin)
+    st = man.stat()
+    stamp = (str(man), st.st_size, st.st_mtime_ns)
+    hit = _SHARED.get((pin, file))
+    if hit is None or hit[0] != stamp:
+        _SHARED[(pin, file)] = (stamp, read_pin(pin, file))
+    return _SHARED[(pin, file)][1]
+
+
 # ------------------------------------------------------------------------------------------------- shared rules
-def selection_key(*, namespace: str, dataset_name: str, split: str, row: int, example_id: str, text: str) -> str:
-    """The canonical selection key of one record (old ``kvt.data.build_selection_key`` over the stripped text)."""
-    digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+def selection_key(*, namespace: str, dataset_name: str, split: str, row: int, example_id: str, text: str,
+                  text_sha256: str | None = None) -> str:
+    """The canonical selection key of one record (old ``kvt.data.build_selection_key`` over the stripped text);
+    ``text_sha256`` = the text's sha256 hex when the caller has it (an id search keys one text many times)."""
+    digest = text_sha256 or hashlib.sha256(text.encode("utf-8")).hexdigest()
     payload = "\0".join([namespace, dataset_name, split, str(row), str(example_id), digest])
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
