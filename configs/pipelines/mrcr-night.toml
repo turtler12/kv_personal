@@ -1,0 +1,28 @@
+# MRCR investigation (branch mrcr-investigate, user 2026-10-24: "investigate using 1.7B->8B on MRCR ... check it doesnt
+# degrade deveval and zebralogic and RULER too much. aim to be Above 1.7B native"): Qwen3-1.7B -> Qwen3-8B only.
+# Maps: the canonical sup1k_tok (v4 generic; cache hit) and the candidates of the night, each one knob vs sup1k_tok
+# (configs/recipes.toml). Evals: MRCR + LoCoMo (the multi-turn targets) and the guards RULER / DevEval / ZebraLogic,
+# screen n = 100 (D29 sets, the same items for every arm); natives are the ladder's / mc-loop's (cache hits).
+gpus = "auto"
+retries = 2
+retry_backoff_s = [60, 300]
+allow_paid = false
+screen_n = 100
+evals = ["mrcr", "locomo", "ruler", "deveval", "zebralogic@on"]
+think = ["off"]
+pass = "screen"
+
+[speed]
+moments_device = "cpu"
+moments_checkpoint_docs = 1000
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-8b"
+maps = ["sup1k_tok", "task_mrcr_tok"]
+controls = []
+arms = ["native:source", "map:*", "native:receiver", "qonly:receiver"]
+
+[[plots]]
+name = "mrcr-night"
+pairs = ["qwen3-1.7b__qwen3-8b"]
+arms = ["natives", "generic", "task"]

@@ -468,3 +468,14 @@ evals = "own_task"
 preset = "ft-gold"
 tasks = ["deveval", "qmsum", "math500", "bcb"]
 evals = "own_task"
+
+# MRCR task-map CEILING (branch mrcr-investigate, 2026-10-24; user: "MRCR specific task map is a useful ceiling for
+# 'is it limited by data specificness'"). ONE knob vs sup1k_tok = the stage-2 prompt set: task-mrcr-v2-qwen3 (265
+# eval-disjoint openai/mrcr conversations, history mapped, ask native) instead of the generic v4 set; coupled n_train
+# / n_heldout (240 / 25 = all rows). Same stage 1 (sup1k_tok's: generic pool, token features), prompt_cap /
+# context_len, adapter, optimizer, early stopping (held-out = 25 MRCR task rows, not eval items). Eval-matched data:
+# a task map, never a generic recipe.
+[maps.task_mrcr_tok]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage2.data.prompts" = "task-mrcr-v2-qwen3", "stage2.data.n_train" = 240, "stage2.data.n_heldout" = 25, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.token_features" = "embed_t_tm1" }

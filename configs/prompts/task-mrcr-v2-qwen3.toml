@@ -1,0 +1,33 @@
+# task-mrcr-v2-qwen3 (branch mrcr-investigate, 2026-10-24; user: "MRCR specific task map is a useful ceiling for
+# 'is it limited by data specificness'"): an MRCR TASK prompt set (eval-matched, per eval: only for the task map
+# task_mrcr_tok, never pooled into a generic mix). Rows = the openai/mrcr conversations NO eval uses: per (needles,
+# length bin) cell, ranks 60..99 in the MRCR bench's salted-sha order (the eval set takes ranks 0..59, checked
+# disjoint at build time), bins 0-2, whole prompt <= 31,744 Qwen3-8B tokens: 265 rows (p50 11,950 tokens). Each row
+# = a multichat row: the history = every message but the last (real prior turns, the mapped prefix, as the MRCR eval
+# presents it), the final native user turn = the MRCR ask, rendered as the eval renders it ("{ask}", no instruction).
+# Rows round-robin over the 9 cells, so the first n_heldout rows span every cell. Thinking off (as the eval).
+# Built by python scratchpads/mrcr/build_task_mrcr.py (12 s). task-mrcr-v1-qwen3 = a broken first build (unused).
+
+contexts = { pin = "task-mrcr-v2-qwen3", file = "contexts.jsonl" }
+assign = { rule = "sha256_mod", salt = "generic-v1", tag = "template", missing_fill = "first" }
+assemble = { template = "{context}\n\n{instruction}", empty_instruction = "{context}" }
+
+[families.multichat]
+thinking = false
+templates = [
+  { name = "ask", text = "{ask}" },
+]
+
+[provenance]
+context_cap = 31744
+max_prompt = 31744
+context_len = 32768
+answers_cap = 1024
+count_tokenizer = { cut = "Qwen/Qwen3-8B@b968826d9c46dd6066d109eabc6255188de91218", fingerprint = "2eb4363eec701dc7" }
+derived_from = { builder = "scratchpads/mrcr/build_task_mrcr.py (branch mrcr-investigate)", data_pin = "eval-longctx", dataset = "openai/mrcr@f4c69fae7cf81f7ca26b9fee34b392a50f6b8a1d" }
+
+[provenance.rules]
+items = "per (needles, length bin) cell, ranks 60..99 in the MRCR bench's salted-sha order (salt mrcr-v1): the eval set takes ranks 0..59, so no row is an eval item; bins 0-2 (4k-32k estimated)"
+rows = "one multichat row per conversation: messages = every message but the last, fill ask = the last user message stripped; round-robin over sorted cells by rank"
+length = "whole prompt (Qwen3-8B chat template, history + ask + generation prompt, thinking off) <= 31744 tokens, else dropped"
+counts = "{\"cells\": {\"2needle/bin0\": 22, \"2needle/bin1\": 29, \"2needle/bin2\": 29, \"4needle/bin0\": 20, \"4needle/bin1\": 37, \"4needle/bin2\": 38, \"8needle/bin0\": 26, \"8needle/bin1\": 29, \"8needle/bin2\": 35}, \"dropped_over_budget\": 0, \"prompt_tokens_p10_p50_p90_max\": [5541, 11950, 23798, 27885], \"rows\": 265}"
