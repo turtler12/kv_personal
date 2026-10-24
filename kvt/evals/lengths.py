@@ -17,6 +17,9 @@ done check (which rows it waits for) and the plots (which items a bar averages; 
   receiver's for the receiver and the mapped arms); ``k`` = the items skipped on the way. Every arm of the pair (source
   native, receiver native, qonly, maps, controls) answers exactly these items; the screen (``runner.screen_n``, 100)
   is the first items of the full set (``runner.full_n``, 500); a dataset that runs out gives fewer than n, reported.
+  An item a model's native ENDPOINT refuses is beyond the window too (:func:`endpoint_refused`: OpenRouter gates a
+  request on its own over-estimate, ``OpenRouterEndpoint.context`` / ``chars_per_token``; the walk skips and counts
+  it, so no arm requests an item its pair cannot answer natively).
   Nothing about fitting is stored in result files (rows are keyed by item id), so a larger window later makes more
   items wanted and resumable runs fill them in.
 """
@@ -26,14 +29,14 @@ from __future__ import annotations
 import json
 import multiprocessing
 import os
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from kvt import paths
 from kvt.config.keys import h16
-from kvt.config.schema import EvalSpec, GlobalsConfig, ModelSpec, PairConfig
+from kvt.config.schema import BackendId, EvalSpec, GlobalsConfig, ModelSpec, OpenRouterEndpoint, PairConfig
 from kvt.evals.base import ArmId, BenchItem
 from kvt.store.atomic import write_text_atomic
 
@@ -42,8 +45,8 @@ if TYPE_CHECKING:
 
     from kvt.evals.protocol import Prompt
 
-__all__ = ["ItemLength", "arm_window", "item_length", "item_lengths", "model_window", "pair_lengths", "pair_walk",
-           "pair_window", "within_window"]
+__all__ = ["ItemLength", "arm_window", "endpoint_refused", "gen_budget", "item_length", "item_lengths", "model_window",
+           "pair_lengths", "pair_refused", "pair_walk", "pair_window", "within_window"]
 
 
 @dataclass(frozen=True)
@@ -58,12 +61,14 @@ class ItemLength:
 def item_length(spec: EvalSpec, prompt: Prompt) -> ItemLength:
     """The :class:`ItemLength` of a built prompt (module doc)."""
     n = len(prompt.ids)
-    if spec.mode == "choice":
-        decode = max((len(o) for o in prompt.options), default=1)
-    else:
-        assert spec.budget_first is not None
-        decode = spec.budget_retry if spec.budget_retry is not None else spec.budget_first
+    decode = max((len(o) for o in prompt.options), default=1) if spec.mode == "choice" else gen_budget(spec)
     return ItemLength(context=prompt.context_len, prompt=n, need=n + decode)
+
+
+def gen_budget(spec: EvalSpec) -> int:
+    """The largest decode of a generate / traces eval (``budget_retry``, else ``budget_first``)."""
+    assert spec.budget_first is not None
+    return spec.budget_retry if spec.budget_retry is not None else spec.budget_first
 
 
 def item_lengths(spec: EvalSpec, items: Sequence[BenchItem], model: ModelSpec, tok: PreTrainedTokenizerBase, *,
@@ -131,17 +136,18 @@ def pair_window(pair: PairConfig, models: Mapping[str, ModelSpec], rules: Global
     return min(model_window(models[pair.source], rules), model_window(models[pair.receiver], rules))
 
 
-def pair_walk(ids: Sequence[str], n: int, window: int,
-              lengths: Sequence[Mapping[str, ItemLength]]) -> tuple[list[str], int]:
+def pair_walk(ids: Sequence[str], n: int, window: int, lengths: Sequence[Mapping[str, ItemLength]],
+              refused: Collection[str] = ()) -> tuple[list[str], int]:
     """(answered, skipped) of the D29 rule (module doc): walk ``ids`` (fill order) and keep each item whose ``need``
-    fits ``window`` under EVERY model's ``lengths`` (the pair's source and receiver), until ``n`` are kept;
-    ``skipped`` = the items walked past (beyond the window). Fewer than ``n`` kept = the eval ran out."""
+    fits ``window`` under EVERY model's ``lengths`` (the pair's source and receiver) and that no native endpoint of the
+    pair refuses (``refused``: :func:`pair_refused`), until ``n`` are kept; ``skipped`` = the items walked past (beyond
+    the window). Fewer than ``n`` kept = the eval ran out."""
     kept: list[str] = []
     skipped = 0
     for i in ids:
         if len(kept) == n:
             break
-        if all(L[i].need <= window for L in lengths):
+        if i not in refused and all(L[i].need <= window for L in lengths):
             kept.append(i)
         else:
             skipped += 1
@@ -157,15 +163,49 @@ def pair_lengths(spec: EvalSpec, items: Sequence[BenchItem], pair: PairConfig, m
             for m in (pair.source, pair.receiver)]
 
 
+def endpoint_refused(spec: EvalSpec, items: Sequence[BenchItem], backend: BackendId, *,
+                     qonly: bool = False) -> frozenset[str]:
+    """The ids of ``items`` whose request ``backend`` refuses before generating (module doc): on an OpenRouter
+    endpoint with a known gate, those whose estimate ``ceil(message chars / chars_per_token)`` + the largest decode
+    exceeds ``context``; none on hf, on choice evals (natives score them locally) or an endpoint without a gate."""
+    ep = backend.endpoint
+    if backend.kind != "openrouter" or ep is None or ep.context is None or spec.mode == "choice":
+        return frozenset()
+    return frozenset(it.id for it in items if _endpoint_need(spec, it, ep, qonly) > ep.context)
+
+
+def _endpoint_need(spec: EvalSpec, item: BenchItem, ep: OpenRouterEndpoint, qonly: bool) -> int:
+    import math
+
+    from kvt.evals.protocol import api_messages
+
+    assert ep.chars_per_token is not None
+    chars = sum(len(str(m["content"])) for m in api_messages(spec, item, qonly=qonly))
+    return math.ceil(chars / ep.chars_per_token) + gen_budget(spec)
+
+
+def pair_refused(spec: EvalSpec, items: Sequence[BenchItem], pair: PairConfig,
+                 endpoints: Mapping[str, OpenRouterEndpoint]) -> frozenset[str]:
+    """The items the native endpoint of the pair's source or receiver refuses (:func:`endpoint_refused` on their
+    ``pair.backends.natives``): :func:`pair_walk` skips them for every arm of the pair."""
+    out: set[str] = set()
+    for m in (pair.source, pair.receiver):
+        b = pair.backends.natives.get(m)
+        if b is not None:
+            out |= endpoint_refused(spec, items, BackendId.parse(b, endpoints))
+    return frozenset(out)
+
+
 def within_window(spec: EvalSpec, items: Sequence[BenchItem], arm: ArmId, *, models: Mapping[str, ModelSpec],
                   rules: GlobalsConfig, tok: PreTrainedTokenizerBase, bench_version: str,
                   max_tokens: int | None = None) -> list[BenchItem]:
     """The ``items`` an arm runs: those whose prompt plus largest decode fits the arm's window (module doc) and, in a
     pipeline step, the tokens the step was sized for (``max_tokens``, node args: smaller only when this pod cannot
-    hold the longest items; those stay pending)."""
+    hold the longest items; those stay pending), less the items the arm's endpoint refuses (:func:`endpoint_refused`)."""
     lengths = item_lengths(spec, items, models[arm.model], tok, bench_version=bench_version,
                            qonly=arm.kind == "qonly")
     window = arm_window(arm, models, rules)
     if max_tokens is not None:
         window = min(window, max_tokens)
-    return [it for it in items if lengths[it.id].need <= window]
+    refused = endpoint_refused(spec, items, arm.backend, qonly=arm.kind == "qonly")
+    return [it for it in items if lengths[it.id].need <= window and it.id not in refused]

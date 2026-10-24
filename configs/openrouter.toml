@@ -95,6 +95,11 @@ workers = 8
 # prompt_tokens 209 with effort xhigh, with reasoning {} and with enabled true (the template default), 167 with effort
 # high (no preamble: wrong). 14 rows (deveval / ruler / mrcr (multi-turn) / math500 off, zebralogic on, answer-set rows
 # on / off): provider prompt_tokens == local prompt ids on every row; served reasoning "none" off / "field" on.
+# Request gate (2026-10-24, agent value, open for review: context / chars_per_token, OpenRouterEndpoint doc): OpenRouter
+# refused 8 MRCR rows of the screen ("maximum context length is 262144 tokens. However, you requested about 263-305k
+# tokens (1280 output)") whose real need in our ids (= the provider's count) is 221-261k: its pre-check estimates
+# about message chars / 3.92 (refused: 1.03-1.19M chars; accepted up to 0.96M chars). 3.8 = that estimate with a ~3%
+# margin; the D29 walk skips an item over the gate for every arm of the pair (kvt.evals.lengths.endpoint_refused).
 ["qwen3.8-27b-deepinfra-bf16"]
 model = "qwen3.8-27b"
 slug = "qwen/qwen3.8-27b"
@@ -106,3 +111,5 @@ thinking_modes = ["on", "off"]
 reasoning_returned = "full"
 rpm = 600
 workers = 24
+context = 262144
+chars_per_token = 3.8

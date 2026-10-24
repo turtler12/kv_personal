@@ -40,7 +40,7 @@ from kvt.models.thinking import resolve_thinking
 if TYPE_CHECKING:
     from transformers import PreTrainedTokenizerBase
 
-__all__ = ["Prompt", "build_prompt", "chat_question", "eval_items", "head_ids", "option_list", "round_robin"]
+__all__ = ["Prompt", "api_messages", "build_prompt", "chat_question", "eval_items", "head_ids", "option_list", "round_robin"]
 
 
 @dataclass(frozen=True)
@@ -149,18 +149,32 @@ def build_prompt(spec: EvalSpec, item: BenchItem, model: ModelSpec, tok: PreTrai
     if spec.mode == "choice":
         return _choice_prompt(spec, item, model, tok, qonly)
     thinking = resolve_thinking(spec.thinking, model, None, None)
+    question, first = _chat_parts(spec, item, qonly)
+    if first is None:
+        ids, split = conversation_ids(for_spec(model), tok, item.history, question, thinking=thinking)
+    else:
+        ids, split = prompt_ids(for_spec(model), tok, first=first, rest=question, thinking=thinking)
+    return Prompt(ids=tuple(ids), context_len=_context_len(spec, len(ids), split, qonly, item), options=(),
+                  thinking=thinking, messages=api_messages(spec, item, qonly=qonly))
+
+
+def _chat_parts(spec: EvalSpec, item: BenchItem, qonly: bool) -> tuple[str, str | None]:
+    """(question, first) of a chat prompt: ``first`` = the text before the question in ONE user turn, None for a
+    multi-turn item (its prior turns are the history)."""
     question = chat_question(spec.prompt, item).strip()
     if item.history and not qonly:
         if item.context:
             raise ValueError(f"{spec.id}: item {item.id} has both a context and a chat history")
-        ids, split = conversation_ids(for_spec(model), tok, item.history, question, thinking=thinking)
-        return Prompt(ids=tuple(ids), context_len=_context_len(spec, len(ids), split, qonly, item), options=(),
-                      thinking=thinking,
-                      messages=(*(m.as_api() for m in item.history), {"role": "user", "content": question}))
+        return question, None
     if qonly:
-        first = ""
-    else:
-        first = item.context.strip() + spec.prompt.chat_joiner if question else item.context
-    ids, split = prompt_ids(for_spec(model), tok, first=first, rest=question, thinking=thinking)
-    return Prompt(ids=tuple(ids), context_len=_context_len(spec, len(ids), split, qonly, item), options=(),
-                  thinking=thinking, messages=({"role": "user", "content": first + question},))
+        return question, ""
+    return question, (item.context.strip() + spec.prompt.chat_joiner if question else item.context)
+
+
+def api_messages(spec: EvalSpec, item: BenchItem, *, qonly: bool) -> tuple[Mapping[str, str], ...]:
+    """The chat messages an API backend receives for a chat prompt of ``item`` (:attr:`Prompt.messages`; no
+    tokenizer needed)."""
+    question, first = _chat_parts(spec, item, qonly)
+    if first is None:
+        return (*(m.as_api() for m in item.history), {"role": "user", "content": question})
+    return ({"role": "user", "content": first + question},)

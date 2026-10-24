@@ -72,3 +72,49 @@ def test_item_lengths_in_forked_workers_match_serial(monkeypatch, tmp_path) -> N
     monkeypatch.setattr(paths, "tokcache_dir", lambda: tmp_path)
     got = item_lengths(spec, items, model, None, bench_version="v")             # 80 items: 5 forked workers
     assert got == {f"i{j}": ItemLength(j, j + 3, j + 4) for j in range(80)}
+
+
+def _long_items(*sizes: int) -> list:
+    from kvt.evals.base import BenchItem
+
+    return [BenchItem(id=f"i{j}", doc=f"d{j}", context="x" * n, question="q", options=(), gold="[]")
+            for j, n in enumerate(sizes)]
+
+
+def test_an_item_the_native_endpoint_refuses_is_skipped_for_every_arm() -> None:
+    """OpenRouter refuses a request whose OWN estimate (message chars / chars_per_token + the largest decode) exceeds
+    the endpoint's context, though our ids (= the provider's count) fit (MRCR on qwen3.8-27b, 2026-10-24): the D29 walk
+    skips and counts such an item for every arm of the pair, so no native request is refused."""
+    from kvt.config.load import load_endpoints, load_pair
+    from kvt.evals.lengths import endpoint_refused, pair_refused, pair_walk
+
+    reg, eps = load_evals().evals, load_endpoints()
+    ep = eps["qwen3.8-27b-deepinfra-bf16"]
+    assert (ep.context, ep.chars_per_token) == (262144, 3.8)
+    spec = reg["ruler@off"]
+    items = _long_items(900_000, 1_000_000, 10)
+    orr = BackendId.parse("openrouter:qwen3.8-27b-deepinfra-bf16", eps)
+    assert endpoint_refused(spec, items, orr) == {"i1"}                    # 1.0M chars / 3.8 > 262144; 0.9M fits
+    assert endpoint_refused(spec, items, BackendId.parse("hf", {})) == frozenset()          # local: no gate
+    assert endpoint_refused(reg["quality@off"], items, orr) == frozenset()                   # choice: scored locally
+    pair = load_pair("qwen3.5-4b__qwen3.8-27b")
+    assert pair.backends.natives[pair.receiver] == "openrouter:qwen3.8-27b-deepinfra-bf16"
+    refused = pair_refused(spec, items, pair, eps)
+    assert refused == {"i1"}
+    fits = {it.id: ItemLength(0, 0, 10) for it in items}                   # within the token window in both models
+    assert pair_walk([it.id for it in items], 2, 262144, [fits, fits], refused) == (["i0", "i2"], 1)
+
+
+def test_within_window_leaves_out_what_the_arm_endpoint_refuses(monkeypatch) -> None:
+    import kvt.evals.lengths as lengths
+    from kvt.config.load import load_endpoints
+
+    spec, models, g = load_evals().evals["ruler@off"], load_models(), load_globals()
+    items = _long_items(900_000, 1_000_000)
+    monkeypatch.setattr(lengths, "item_lengths", lambda *a, **k: {it.id: ItemLength(0, 0, 10) for it in items})
+    orr = BackendId.parse("openrouter:qwen3.8-27b-deepinfra-bf16", load_endpoints())
+    native = ArmId(kind="native", label="native:qwen3.8-27b", model="qwen3.8-27b", backend=orr)
+    got = lengths.within_window(spec, items, native, models=models, rules=g, tok=None, bench_version="v")
+    assert [it.id for it in got] == ["i0"]
+    local = replace(native, backend=BackendId.parse("hf", {}))
+    assert len(lengths.within_window(spec, items, local, models=models, rules=g, tok=None, bench_version="v")) == 2

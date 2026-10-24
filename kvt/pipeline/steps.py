@@ -432,7 +432,8 @@ def release_arm() -> None:
 
 def pair_items_of(ctx: PlanContext, spec: EvalSpec, pair: str, n: int) -> tuple[list[str], int]:
     """(answered item ids, skipped) of ``pair`` on ``spec``'s eval set at size ``n``: the D29 rule
-    (``kvt.evals.lengths.pair_walk`` over the source's and receiver's own item lengths), cached per plan context."""
+    (``kvt.evals.lengths.pair_walk`` over the source's and receiver's own item lengths and the items their native
+    endpoints refuse), cached per plan context."""
     from kvt.evals.benches import bench
     from kvt.evals.lengths import pair_lengths, pair_walk, pair_window
 
@@ -440,9 +441,18 @@ def pair_items_of(ctx: PlanContext, spec: EvalSpec, pair: str, n: int) -> tuple[
         p = ctx.pairs[pair]
         every = eval_items_of(ctx, spec, "eval")
         lens = pair_lengths(spec, every, p, ctx.models, ctx.tokenizer, bench_version=bench(spec.bench).version)
-        return pair_walk([it.id for it in every], n, pair_window(p, ctx.models, ctx.rules), lens)
+        return pair_walk([it.id for it in every], n, pair_window(p, ctx.models, ctx.rules), lens,
+                         pair_refused_of(ctx, spec, pair))
 
     return ctx.cached(("pair_items", spec.id, pair, n), walk)
+
+
+def pair_refused_of(ctx: PlanContext, spec: EvalSpec, pair: str) -> frozenset[str]:
+    """The eval-set items a native endpoint of ``pair`` refuses (``kvt.evals.lengths.pair_refused``), cached."""
+    from kvt.evals.lengths import pair_refused
+
+    return ctx.cached(("pair_refused", spec.id, pair), lambda: pair_refused(
+        spec, eval_items_of(ctx, spec, "eval"), ctx.pairs[pair], ctx.endpoints))
 
 
 def eval_items_of(ctx: PlanContext, spec: EvalSpec, items: str) -> list:
@@ -623,7 +633,8 @@ class EvalBody(_Body):
                 pairs = [str(p) for p in b.args.get("pairs", [b.args["pair"]])]   # type: ignore[union-attr]
                 sets = {p: pair_items_of(b.ctx, b.spec, p, b.n) for p in pairs}
                 sctx.log(f"{b.spec.id}: {len(w.ids or ())} items here; " + "; ".join(
-                    f"{p}: n={len(k)} of {b.n}, {s} skipped beyond its window" for p, (k, s) in sets.items()))
+                    f"{p}: n={len(k)} of {b.n}, {s} skipped beyond its window or refused by its endpoint"
+                    for p, (k, s) in sets.items()))
         sizes = [b.tokens for b in bodies if b.tokens is not None]
         run_works(works, arm, first.loaded(arm, sctx.speed, max(sizes) if sizes else None), models=first.models(),
                   speed=sctx.speed,
@@ -803,7 +814,7 @@ class PlotBody(_Body):
         inputs = PlotInputs(artifacts=self.artifacts(),
                             items_of=lambda spec: item_list_of(eval_items_of(self.ctx, spec, "eval")),
                             bench_version=lambda b: bench(b).version, configs=configs_root(self.ctx.path),
-                            lengths_of=lengths_of)
+                            lengths_of=lengths_of, refused_of=lambda spec, p: pair_refused_of(self.ctx, spec, p))
         out = plot(self.cfg, self.ctx.pipeline, phase=self.phase, out=paths.hot(self._rel("png")), inputs=inputs)  # type: ignore[arg-type]
         import json
 

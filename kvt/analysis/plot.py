@@ -55,7 +55,7 @@ from __future__ import annotations
 import dataclasses
 import json
 import math
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
@@ -144,7 +144,8 @@ class PlotInputs:
     """What the plot reads besides configs: the pairs' artifacts, each eval's item list (canonical order + clusters),
     each bench's version, the results root (None = hot), the configs root (None = the repo's ``configs/``) and
     ``lengths_of(spec, model)`` = item id -> :class:`~kvt.evals.lengths.ItemLength` of the eval's items for decoding
-    model ``model`` (None: lengths unknown, every item fits and no length plot is drawn)."""
+    model ``model`` (None: lengths unknown, every item fits and no length plot is drawn); ``refused_of(spec, pair)`` = the
+    eval-set ids a native endpoint of the pair refuses (``kvt.evals.lengths.pair_refused``; None: none)."""
 
     artifacts: Mapping[str, PairArtifacts]
     items_of: Callable[[EvalSpec], ItemList]
@@ -152,14 +153,15 @@ class PlotInputs:
     root: Path | None = None
     configs: Path | None = None
     lengths_of: Callable[[EvalSpec, str], Mapping[str, ItemLength]] | None = None
+    refused_of: Callable[[EvalSpec, str], Collection[str]] | None = None
 
     @classmethod
     def default(cls, artifacts: Mapping[str, PairArtifacts], *, root: Path | None = None) -> PlotInputs:
         """Item lists from the bench loaders (data pins; tokenizer-free), versions from the benches."""
         from kvt.analysis.results import item_list
-        from kvt.config.load import load_globals, load_model
+        from kvt.config.load import load_endpoints, load_globals, load_model, load_pair
         from kvt.evals.benches import bench
-        from kvt.evals.lengths import item_lengths
+        from kvt.evals.lengths import item_lengths, pair_refused
         from kvt.evals.protocol import eval_items
         from kvt.models.registry import load_tokenizer
 
@@ -171,8 +173,12 @@ class PlotInputs:
             items = eval_items(spec, b, "eval", rules=rules)
             return item_lengths(spec, items, load_model(model), tok_of(model), bench_version=b.version)
 
+        def refused_of(spec: EvalSpec, pair: str) -> Collection[str]:
+            items = eval_items(spec, bench(spec.bench), "eval", rules=rules)
+            return pair_refused(spec, items, load_pair(pair), load_endpoints())
+
         return cls(artifacts=artifacts, items_of=lambda spec: item_list(spec, rules=rules),
-                   bench_version=lambda b: bench(b).version, root=root, lengths_of=lengths_of)
+                   bench_version=lambda b: bench(b).version, root=root, lengths_of=lengths_of, refused_of=refused_of)
 
 
 # ------------------------------------------------------------------------------------------------- table
@@ -506,7 +512,9 @@ def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, m
                 if m not in lens:
                     lens[m] = inp.lengths_of(spec, m)
     if lens:                                 # D29: each pair's first N answered items; the group plots the shared ones
-        walks = [pair_walk(items.ids, N, w, [lens[sources[p]], lens[r]]) for p, (r, w) in windows.items()]
+        walks = [pair_walk(items.ids, N, w, [lens[sources[p]], lens[r]],
+                           inp.refused_of(spec, p) if inp.refused_of is not None else ())
+                 for p, (r, w) in windows.items()]
         shared = set.intersection(*(set(kept) for kept, _ in walks))
         target = [i for i in walks[0][0] if i in shared]
         beyond = max(skipped for _, skipped in walks)

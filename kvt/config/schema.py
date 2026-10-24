@@ -322,7 +322,11 @@ class OpenRouterEndpoint(_Config):
     the modes the provider honours; ``reasoning_returned`` = whether the reasoning text comes back; ``effort`` = the
     effort sent (None = not sent). Thinking-on sends ``{**reasoning, "effort": effort}`` (``reasoning`` = the OTHER
     provider parameters; ``exclude = true`` means ``reasoning_returned = "none"``), thinking-off ``{"enabled": false}``;
-    a served row in the wrong mode is ``ServedDrift``. Re-ask rules: ``GlobalsConfig.reask``."""
+    a served row in the wrong mode is ``ServedDrift``. Re-ask rules: ``GlobalsConfig.reask``. ``context`` /
+    ``chars_per_token`` = OpenRouter's own pre-request gate (both or neither; not identity): it refuses, before the
+    provider sees it, a request whose ESTIMATE ``ceil(message chars / chars_per_token) + max_tokens`` exceeds
+    ``context`` ("This endpoint's maximum context length is ..."), although the provider's own count is our prompt ids;
+    the D29 walk skips such items (``kvt.evals.lengths.endpoint_refused``)."""
 
     name: str
     model: str | None                # ModelSpec name it stands for; None = a scorer-only endpoint (the QMSum judge)
@@ -336,9 +340,14 @@ class OpenRouterEndpoint(_Config):
     rpm: int
     workers: int
     legacy: bool = False             # read-only: names the served endpoint of migrated rows; never generates
+    context: int | None = None       # OpenRouter's request gate (class doc); None = no gate known
+    chars_per_token: float | None = None
 
     def _check(self) -> None:
         self._require(self.rpm >= 1 and self.workers >= 1, f"{self.name}: rpm and workers >= 1")
+        self._require((self.context is None) == (self.chars_per_token is None)
+                      and (self.context is None or (self.context > 0 and (self.chars_per_token or 0) > 0)),
+                      f"{self.name}: context and chars_per_token are set together, both > 0")
         self._require(bool(self.thinking_modes) and len(set(self.thinking_modes)) == len(self.thinking_modes),
                       f"{self.name}: thinking_modes = a non-empty subset of on / off")
         self._require("effort" not in self.reasoning and "enabled" not in self.reasoning,
