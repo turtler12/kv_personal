@@ -182,7 +182,8 @@ def _forward_capture(model: Any, input_ids: Sequence[int], *, cache: Any | None,
     kwargs: dict[str, Any] = {"input_ids": ids, "past_key_values": cache, "use_cache": True,
                               "return_dict": True, "output_attentions": attention}
     # Modern Qwen2.5 avoids allocating [sequence,vocab] for unselected positions.
-    kwargs["logits_to_keep"] = torch.tensor(list(local_positions), device=device, dtype=torch.long)
+    logit_device = next(model.lm_head.parameters()).device
+    kwargs["logits_to_keep"] = torch.tensor(list(local_positions), device=logit_device, dtype=torch.long)
     with torch.inference_mode(), LayerCollector(model, layer_ids, local_positions, attention) as collector:
         try:
             output = model(**kwargs)
@@ -234,8 +235,14 @@ def capture_case(resources: Mapping[str, Any], case: Mapping[str, Any], cfg: Cap
             bridged = arm_mod.splice_native_sink(native_sink, bridged, cfg.sink)
     mapped = _forward_capture(target, anchor_ids, cache=bridged, layer_ids=layer_ids,
                               local_positions=local_positions, attention=cfg.attention)
-    native = _forward_capture(target, target_ids, cache=None, layer_ids=layer_ids,
-                              local_positions=absolute_positions, attention=cfg.attention)
+    # Compare the same native anchor tokens rather than forwarding the entire
+    # sequence with full hidden/logit outputs. This is mathematically identical
+    # under causal attention and keeps capture memory bounded at long contexts.
+    native_prefix = arm_mod.native_prefix_cache(target, torch.tensor(
+        [target_ids[:-len(anchor_ids)]], device=_device_for(target), dtype=torch.long,
+    ))
+    native = _forward_capture(target, anchor_ids, cache=native_prefix, layer_ids=layer_ids,
+                              local_positions=local_positions, attention=cfg.attention)
     shared = {"context_length": len(target_ids), "effective_anchor": window, "layer_ids": layer_ids,
               "sampled_token_positions": absolute_positions,
               "sampled_token_ids": [target_ids[p] for p in absolute_positions]}
