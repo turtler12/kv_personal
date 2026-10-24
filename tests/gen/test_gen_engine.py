@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
@@ -299,6 +299,24 @@ def test_plan_buckets() -> None:
     assert plan_buckets(many[:5], bytes_per_token=1, budget_bytes=6 * 1024, slots=None)[0].slots == 6
 
 
+def test_plan_buckets_budget_per_group() -> None:
+    """A callable budget is asked per candidate bucket: one request whose document prefix leaves no room (a 256k MRCR
+    item in a batched stream) gets its own 1-slot bucket, and the other evals' requests keep their wide bucket. The
+    whole-queue budget (the old call) made every class 1 slot wide, so all of them merged into ONE 1-slot bucket."""
+    long = _req("long", [1] * 8000, 1000)
+    short = [_req(f"s{i}", [1] * 10, 20) for i in range(100)]
+    reqs = [long, *short]
+    whole = plan_buckets(reqs, bytes_per_token=1, budget_bytes=0, slots=None)
+    assert [(b.capacity, b.slots, len(b.reqs)) for b in whole] == [(9216, 1, 101)]
+
+    def per_group(group: Sequence[GenRequest]) -> int:
+        return 0 if any(r is long for r in group) else 10**9
+
+    split = plan_buckets(reqs, bytes_per_token=1, budget_bytes=per_group, slots=None)
+    assert [(b.capacity, b.slots, [r.row_id for r in b.reqs][:2]) for b in split] == [
+        (9216, 1, ["long"]), (1024, 128, ["s0", "s1"])]
+
+
 def test_decode_states_sized_from_this_pass() -> None:
     a = FakeAdapter.build()
     made: list[tuple[int, int]] = []
@@ -314,6 +332,32 @@ def test_decode_states_sized_from_this_pass() -> None:
     eng = PaddedEngine(a, loop=LOOP, slots=4)
     eng.generate([long_done, *short], lambda r: None, done=frozenset({"long"}))
     assert made == [(4, 1024 + LOOKAHEAD)]      # capacity from the 3 pending requests (not 2030), 3 -> 4 slots
+
+
+def test_fixed_buckets_budget_their_own_prefixes(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A batched stream (several evals in one call): a request whose prefix leaves no pool room runs in its own
+    1-slot bucket; the others get the width their own budget allows (before: the whole queue's budget, 0, put every
+    request into one 1-slot bucket). Rows are unchanged."""
+    from kvt.engine import padded
+
+    a = FakeAdapter.build()
+    made: list[tuple[int, int]] = []
+    orig = a.new_decode_state
+
+    def spy(n_slots: int, capacity: int):  # noqa: ANN202
+        made.append((n_slots, capacity))
+        return orig(n_slots, capacity)
+
+    a.new_decode_state = spy   # type: ignore[method-assign]
+    long = _req("long", [5] * 2000, 4, sampling=THINK, seed=item_seed(0, "long"))
+    short = [_req(f"s{i}", [5 + i] * (4 + i), 6, sampling=THINK, seed=item_seed(0, f"s{i}")) for i in range(3)]
+    monkeypatch.setattr(padded, "kv_budget_bytes",
+                        lambda adapter, reqs, slots: 0 if any(r.row_id == "long" for r in reqs) else 1 << 40)
+    got = _run(a, [long, *short], slots="auto")
+    assert made == [(1, 2048 + LOOKAHEAD), (4, 1024 + LOOKAHEAD)]
+    made.clear()
+    want = {**_run(a, [long], slots=1), **_run(a, short, slots=4)}
+    assert {k: v.ids for k, v in got.items()} == {k: v.ids for k, v in want.items()}
 
 
 # ------------------------------------------------------------------------------------------------- old engine golden
