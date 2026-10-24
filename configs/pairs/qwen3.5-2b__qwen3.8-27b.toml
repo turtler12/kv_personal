@@ -51,4 +51,4 @@ natives = { "qwen3.5-2b" = "auto", "qwen3.8-27b" = "auto" }
 moments_device = "cpu"
 prefill_chunk = 8192
 moments_checkpoint_docs = 1000
-tensor_parallel = 4   # stage 2 on all 4 H200s: stage 1 is restored from its resume unit, so no per-rank 158 GB moments (TP 2 was the host-RAM cap only while loading them)
+tensor_parallel = 2   # as qwen3.5-4b__qwen3.8-27b: two TP2 steps side by side (mmap stage-1 load + streamed held-out capture, 4d35813c); TP 4 left 2 H200s idle behind a 2B native
