@@ -89,3 +89,41 @@ Open decision for the user: whether the LoCoMo screen should be a multi-conversa
 |---|---|---|
 | map sup1k_tok | .292 | .294 |
 | native 1.7B | .242 | .334 |
+| native 8B | .384 (vs 1.7B +.143 [+.090,+.188]*) | .461 |
+| map sup1k_tok (again, paired) | .292 (vs 1.7B +.050 [-.021,+.115]) | .294 |
+| task map task_mrcr_tok | .186 (vs 1.7B -.056 [-.119,+.001]) | .277 |
+
+By category (slice): multi-hop (41) 1.7B .30 / 8B .54 / map .43 / task .27; temporal (43) .20 / .32 / .19 / .13;
+open-domain (14) .15 / .15 / .22 / .10. On ten conversations the generic map is above its source on the point
+estimate (multi-hop carries it); the MRCR task map hurts LoCoMo.
+
+## 5. Round 2 knobs on the task map (one knob each vs task_mrcr_tok; MRCR screen n = 100)
+
+| map | MRCR | vs 1.7B | vs sup1k_tok |
+|---|---|---|---|
+| task_mrcr_tok (round 1) | .327 | +.036 [-.024,+.097] | +.082 [+.012,+.154]* |
+| task_mrcr_tok_c64 (KL over the first 64 answer tokens) | .288 | -.002 [-.071,+.065] | +.044 [-.018,+.108] |
+| task_mrcr_tok_r64 (adapter rank 64) | .259 | -.031 [-.112,+.048] | +.015 [-.052,+.079] |
+
+Neither the "decision tokens" loss (c64) nor capacity (r64) helps: both below task_mrcr_tok (single seed each).
+
+## 6. Where the precision goes (fidelity.py, feas_h.py; unit-free relative error ||m - n|| / ||n||, cosine)
+
+Mapped (sup1k_tok, stage 2 included) vs native slots on 20 MRCR prefixes, by role:
+
+| | user rows | assistant rows | other |
+|---|---|---|---|
+| K L12-23 | .380 (.919) | .329 (.941) | .347 |
+| K L24-35 | .368 | .324 | .455 |
+| V L0-11 | .548 (.827) | .538 (.832) | .605 |
+| V L12-23 | .667 (.737) | .645 (.761) | .690 |
+| V L24-35 | .655 | .649 | .862 |
+
+Assistant replies are NOT mapped worse than other rows: the map is uniformly imprecise (V ~.65 relative error in mid /
+late layers) and verbatim copying of a long earlier reply is the task that cannot tolerate it (gist tasks can).
+
+Feasibility filter for fix plan #3 (source h features; NOT a result of record): stage-1-style ridge (nu 8 band,
+uncentered, lam .01) on 36 pool docs x 4,096 tokens, 12 held out; held-out relative error base K/V -> +h:
+L6 K .178 -> .169, V .498 -> .468; L18 K .436 -> .436, V .714 -> .712; L30 K .347 -> .343, V .686 -> .672.
+The source's residual stream adds ~nothing a linear per-position map can use in the mid / late layers: the 8B's V
+there is only ~.7-cosine predictable from the 1.7B's same position. Fix plan #3 (h features) is not worth building.
