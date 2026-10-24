@@ -18,7 +18,7 @@ moments_checkpoint_docs = 1000
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-8b"
-maps = ["sup1k_tok", "task_mrcr_tok", "task_mrcr_tok_c64", "task_mrcr_tok_r64", "mix_mrcr_tok"]
+maps = ["sup1k_tok", "task_mrcr_tok", "task_mrcr_tok_c64", "task_mrcr_tok_r64", "mix_mrcr_tok", "sup1k_tok_rc"]
 controls = []
 arms = ["native:source", "map:*", "native:receiver", "qonly:receiver"]
 

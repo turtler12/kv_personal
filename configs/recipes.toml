@@ -500,3 +500,10 @@ override = { "stage2.data.prompts" = "task-mrcr-v2-qwen3", "stage2.data.n_train"
 preset = "kvlingo"
 evals = "selection"
 override = { "stage2.data.prompts" = "generic-mrcr-mix-v1-qwen3", "stage2.data.n_train" = 2976, "stage2.data.n_heldout" = 145, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.token_features" = "embed_t_tm1" }
+# rc: GENERIC, ONE knob vs sup1k_tok = the stage-2 prompt set generic-selfstudy-v4rc-qwen3 (v4 + 276 "repeat your answer
+# to my nth message word for word" rows on v4's own WildChat histories; no eval data); coupled n_train / n_heldout
+# 1,792 / 140 (all rows). Same stage 1, prompt_cap / context_len, adapter, optimizer, early stopping.
+[maps.sup1k_tok_rc]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage2.data.prompts" = "generic-selfstudy-v4rc-qwen3", "stage2.data.n_train" = 1792, "stage2.data.n_heldout" = 140, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.token_features" = "embed_t_tm1" }
