@@ -124,7 +124,6 @@ def build_smoke_variants(base: Mapping[str, Any], onpolicy_frac: float = 0.25) -
     common = {
         "n_train": 16,
         "n_heldout": 4,
-        "context_len": 2048,
         "continuation": 128,
         "eff_batch": 1,
         "steps": 20,
@@ -133,13 +132,14 @@ def build_smoke_variants(base: Mapping[str, Any], onpolicy_frac: float = 0.25) -
     }
     anchor = _derived_config(
         base,
-        {**common, "anchor_tokens": 128, "data": "corpus", "continuation_mode": "fixed"},
+        {**common, "context_len": 2048, "anchor_tokens": 128, "data": "corpus", "continuation_mode": "fixed"},
         "smoke-anchor",
     )
     rollout = _derived_config(
         base,
         {
             **common,
+            "context_len": 12288,
             "adapter": "mlp",
             "train_roles": "value",
             "onpolicy_frac": float(onpolicy_frac),

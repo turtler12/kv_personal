@@ -15,7 +15,7 @@
     },
     "rollout-mlp": {
       "file": "smoke-rollout-mlp.json",
-      "run_hash": "3e600ff1da31"
+      "run_hash": "a0dfc94a31dd"
     }
   },
   "variants": {

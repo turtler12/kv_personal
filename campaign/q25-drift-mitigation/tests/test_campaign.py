@@ -58,10 +58,11 @@ def test_smoke_configs_are_bounded_real_gpu_fits():
         learned = candidate["learned"]
         assert learned["n_train"] == 16
         assert learned["n_heldout"] == 4
-        assert learned["context_len"] == 2048
         assert learned["continuation"] == 128
         assert learned["steps"] == 20
         RunConfig.from_dict(candidate).stage_configs()
+    assert smoke["anchor-aware"]["learned"]["context_len"] == 2048
+    assert smoke["rollout-mlp"]["learned"]["context_len"] == 12288
     assert smoke["rollout-mlp"]["learned"]["train_roles"] == "value"
 
 
