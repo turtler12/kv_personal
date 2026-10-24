@@ -208,6 +208,28 @@ Unused pins kept on disk: `multichat-units-v1` (LMSYS + WildChat, superseded by 
 | `generic-selfstudy-v3-mistral-128b` | mistral-128b | `2c16cbeb4d903027...` (`d5f72088c2d1accf`) | `--model mistral-128b --base generic-selfstudy-v2-mistral-128b --pool-pin generic-mix-v3-mistral-128b` | Ministral -> Mistral |
 | `generic-selfstudy-v3-glm5.3` | glm5.3 | `5768660bcd1fdf8b...` (`5d31cee18cd8588e`) | `--model glm5.3 --base generic-selfstudy-v2-glm5.3 --pool-pin generic-mix-v3-glm5.3` | GLM |
 
+**v4 = the pairs' data (2026-10-24, user: "the clean data")**: `configs/pools/generic-mix-v4.toml` = v3's rule with the
+multichat units pin `wildchat-multichat-units-v2` (sha `af99944c79069a3f...`: v1's filters + the junk filter); the prompt
+sets are the same `add-multichat` command on the v4 pools (`--pool-pin generic-mix-v4-<b>`, `--out-pin
+generic-selfstudy-v4-<r>`). v3 stays as legacy. Junk check (> 10% of chars in whitespace-free runs of > 50 chars, on the
+cut doc): v3's 7 junk docs per build are gone; 1-2 genuine code chats per build sit at 10.9-11.9% on their cut head (kept;
+1 of them in the 232 stage-1 docs of Qwen3.5 / Qwen3.8). Qwen3.5 / Qwen3.8 / Gemma v4 pins pushed to /workspace.
+
+| pin | sha256 (data file) | prompt_sha | chats >= 32,768 tokens |
+|---|---|---|---|
+| `generic-mix-v4-qwen3` | `c9bb55111098a041...` | | 542 |
+| `generic-mix-v4-qwen3.5` | `61fd561b875faf31...` | | 578 |
+| `generic-mix-v4-qwen3.8` | `a707f7e3c708d5f9...` | | 580 |
+| `generic-mix-v4-gemma4` | `b37107c0f5e167ab...` | | 597 |
+| `generic-mix-v4-mistral-128b` | `9d0cf89c14a022dc...` | | 570 |
+| `generic-mix-v4-glm5.3` | `c2ef08f648d9a02a...` | | 501 |
+| `generic-selfstudy-v4-qwen3` | `d1a89e9931d9d346...` | `931e1f6c4d8dd0c3` | |
+| `generic-selfstudy-v4-qwen3.5` | `1e978d556e1bfd63...` | `32413d8a62885254` | |
+| `generic-selfstudy-v4-qwen3.8` | `b26cfc77606c9b04...` | `8560dafcb93846a9` | |
+| `generic-selfstudy-v4-gemma4` | `34566eb923f933ca...` | `e692f0e0106ad782` | |
+| `generic-selfstudy-v4-mistral-128b` | `bfe9046e666719b3...` | `660e0d4fd846218c` | |
+| `generic-selfstudy-v4-glm5.3` | `ec34230cbb309729...` | `a6506c896ed7829e` | |
+
 Re-keys: every pair's maps (new stage-1 pool -> new stats keys; new prompt set -> new answer sets: D37 restores the
 1,380 base rows from the stored v1 / v2 sets, only the 276 multichat rows are generated). Production pipelines list the
 token recipes only (D42).
