@@ -20,7 +20,6 @@ an error or a gross mismatch (``PROBE_TOL``) selects the reference. The float-to
 
 from __future__ import annotations
 
-import functools
 import logging
 from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
@@ -89,17 +88,24 @@ def chunk() -> Dispatch:
     return getattr(M, CHUNK)
 
 
-def final_state(q: Tensor, k: Tensor, v: Tensor, g: Tensor, beta: Tensor) -> Tensor:
-    """S [B, Hv, dk, dv] float32 after the sequence from S = 0 (in-kernel q / k L2 norm): the chunk kernel per
-    :class:`Dispatch`. When it is the torch reference with grad, it runs under non-reentrant checkpointing (only its
-    inputs are kept; its own graph, ~2.5 GB per 4B layer at 8k tokens, is rebuilt layer by layer in backward)."""
+def final_state(q: Tensor, k: Tensor, v: Tensor, g: Tensor, beta: Tensor,
+                initial_state: Tensor | None = None) -> Tensor:
+    """S [B, Hv, dk, dv] float32 after the sequence from ``initial_state`` (None: S = 0; in-kernel q / k L2 norm): the
+    chunk kernel per :class:`Dispatch`. When it is the torch reference with grad, it runs under non-reentrant
+    checkpointing (only its inputs are kept; its own graph, ~2.5 GB per 4B layer at 8k tokens, is rebuilt layer by layer
+    in backward). The rule is a recurrence over positions, so the state after a sequence = this run over its later part
+    from the state after its earlier part (up to float noise): ``Qwen35Adapter.fold`` folds a long prefix that way."""
     f = chunk()
-    inputs = (q, k, v, g, beta)
+    inputs = (q, k, v, g, beta) + (() if initial_state is None else (initial_state,))
     fn = f.pick(list(inputs))           # chosen once: a recompute in backward must rerun the same kernel
-    run = functools.partial(fn, initial_state=None, output_final_state=True, use_qk_l2norm_in_kernel=True)
+
+    def run(*xs: Tensor) -> Tensor:
+        return fn(xs[0], xs[1], xs[2], g=xs[3], beta=xs[4], initial_state=xs[5] if len(xs) > 5 else None,
+                  output_final_state=True, use_qk_l2norm_in_kernel=True)[1]
+
     if fn is f.ref and torch.is_grad_enabled() and any(t.requires_grad for t in inputs):
-        return checkpoint(lambda *xs: run(xs[0], xs[1], xs[2], g=xs[3], beta=xs[4])[1], *inputs, use_reentrant=False)
-    return run(q, k, v, g=g, beta=beta)[1]
+        return checkpoint(run, *inputs, use_reentrant=False)
+    return run(*inputs)
 
 
 @contextmanager

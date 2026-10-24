@@ -23,8 +23,9 @@ rebuilt (``from_slots``) cache has no ``h`` (None per layer): the receiver never
 computes it: conv state = the last ``linear_conv_kernel_dim`` columns of [q_pre | k_pre | v_pre]; ``conv1d`` + SiLU
 (``causal_conv1d_fn``), split, ``beta = sigmoid(b)``, ``g = -exp(A_log) * softplus(a + dt_bias)``, q / k repeated to the
 value heads, and the chunked gated delta rule from S = 0 with in-kernel L2 norm (``torch_chunk_gated_delta_rule``:
-flash-linear-attention's kernel when installed, else the torch reference) -> S float32. Attention layers re-apply RoPE
-(cast to the cache dtype first, then rotate). Cache positions come from the attention layers.
+flash-linear-attention's kernel when installed, else the torch reference) -> S float32; without a gradient over
+``prefill_chunk`` positions at a time, S carried between them (:meth:`Qwen35Adapter.fold`). Attention layers re-apply
+RoPE (cast to the cache dtype first, then rotate). Cache positions come from the attention layers.
 
 **Frozen prefix** (``frozen=True``, stage 2): attention layers are the GQA ``FrozenPrefixLayer`` (return
 ``cat(prefix, new)``, store nothing); DeltaNet layers are :class:`FrozenLinearLayer`: forwards on top read the prefix
@@ -492,13 +493,34 @@ class Qwen35Adapter(ModelAdapter):
         """S [B, Hv, dk, dv] float32 of DeltaNet ``layer`` after the tokens whose pre-conv inputs are ``qkv``
         [B, T, conv_dim], ``a`` / ``b`` [B, T, Hv]: the layer's prefill from S = 0 (``Qwen3_5GatedDeltaNet.forward``
         without a cache: its conv1d + SiLU, gates, head repeat and chunked gated delta rule with in-kernel L2 norm;
-        differentiable: :func:`kvt.models.gated_delta.final_state`)."""
+        differentiable: :func:`kvt.models.gated_delta.final_state`).
+
+        Without a gradient (eval prefixes, held-out passes) the positions are folded ``prefill_chunk`` at a time, the
+        state carried from range to range (each range's conv reads the previous ``linear_conv_kernel_dim - 1`` columns),
+        so the kernel's per-token intermediates never exceed the receiver's own prefill forward's; equal to one pass up
+        to float noise (a speed knob). (One pass over a ~258k-token mapped MRCR prefix OOMed a TP4 27B rank in the torch
+        reference, 2026-10-24.) ``prefill_chunk`` None, or a fold carrying a gradient (stage 2, checkpointed per layer
+        by :meth:`_fold_saving`, whose recompute would keep every range's graph anyway): one pass, as before."""
+        t = int(qkv.shape[1])
+        step = self.prefill_chunk
+        if not step or step >= t or (torch.is_grad_enabled() and any(x.requires_grad for x in (qkv, a, b))):
+            return self._fold_range(layer, qkv, a, b, 0, None)
+        halo = int(self.model.config.linear_conv_kernel_dim) - 1
+        state = None
+        for s in range(0, t, step):
+            e, lo = min(t, s + step), max(0, s - halo)
+            state = self._fold_range(layer, qkv[:, lo:e], a[:, s:e], b[:, s:e], s - lo, state)
+        return state
+
+    def _fold_range(self, layer: int, qkv: Tensor, a: Tensor, b: Tensor, skip: int, state: Tensor | None) -> Tensor:
+        """:meth:`fold` of one range from ``state``: ``qkv`` holds ``skip`` earlier columns first (the conv's left
+        context, dropped after the conv), ``a`` / ``b`` the range's own."""
         from transformers.models.qwen3_5.modeling_qwen3_5 import causal_conv1d_fn
 
         la = self._layers()[layer].linear_attn
-        bsz, t, _ = qkv.shape
         x = causal_conv1d_fn(qkv.transpose(1, 2), la.conv1d.weight.squeeze(1), la.conv1d.bias,
-                             activation=la.activation).transpose(1, 2)
+                             activation=la.activation).transpose(1, 2)[:, skip:]
+        bsz, t, _ = x.shape
         q, k, v = torch.split(x, [la.key_dim, la.key_dim, la.value_dim], dim=-1)
         q = q.reshape(bsz, t, -1, la.head_k_dim)
         k = k.reshape(bsz, t, -1, la.head_k_dim)
@@ -508,7 +530,7 @@ class Qwen35Adapter(ModelAdapter):
         rep = la.num_v_heads // la.num_k_heads
         if rep > 1:
             q, k = q.repeat_interleave(rep, dim=2), k.repeat_interleave(rep, dim=2)
-        return gated_delta.final_state(q, k, v, g, beta)
+        return gated_delta.final_state(q, k, v, g, beta, state)
 
     fold_checkpoint: ClassVar[bool] = True
     """Under autograd, :meth:`from_slots` runs each layer's :meth:`fold` under non-reentrant activation checkpointing
