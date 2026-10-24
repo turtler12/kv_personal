@@ -2,7 +2,8 @@
 (adapter-generic ``PrefixProvider``s).
 
 Grammar (``JobConfig.arms``, DECISIONS #25): ``native:source|receiver|<model>`` and ``qonly:<same>`` (the model's
-backend: the pair's ``BackendsConfig.natives``, else the job's ``natives``), ``map:<name or glob>``,
+backend: the pair's ``BackendsConfig.natives``, else the job's ``natives``, on generate evals; choice evals always
+score natives on local ``hf``: :func:`native_backend`), ``map:<name or glob>``,
 ``control:<name or glob>`` (over the job's maps / controls). A mapped arm decodes on the receiver from the source's
 mapped prefix; a control arm is the source with its LoRA / FT weights, decoding alone. A map / control arm runs on the
 job's evals its entry's ``evals`` scope allows (``kvt.config.validate.scope_evals``: ``selection``, ``own_task`` = its
@@ -42,7 +43,8 @@ from kvt.maps.artifact import SlotMap
 from kvt.maps.bridge import head_rows, mapped_cache, mapped_prefix
 from kvt.models.base import ModelAdapter, NativeCache, PrefixProvider
 
-__all__ = ["MAP_DTYPES", "ArtifactRef", "MappedPrefix", "NativePrefix", "prefix_provider", "resolve_arms"]
+__all__ = ["MAP_DTYPES", "ArtifactRef", "MappedPrefix", "NativePrefix", "native_backend", "prefix_provider",
+           "resolve_arms"]
 
 MAP_DTYPES: dict[str, torch.dtype] = {"bf16": torch.bfloat16, "fp32": torch.float32}
 
@@ -64,6 +66,13 @@ def _native_backend(pair: PairConfig, natives: Mapping[str, str], model: str,
     return BackendId.parse(natives[model], endpoints)
 
 
+def native_backend(configured: BackendId, spec: EvalSpec) -> BackendId:
+    """The backend a native / qonly arm of ``spec`` runs on: the configured one on generate evals; local ``hf`` on
+    CHOICE evals whatever is configured (option NLL needs prompt logprobs, which OpenRouter does not return; agent
+    default 2026-10-24, docs/CANONICAL_RECIPE.md decision log, open for review)."""
+    return BackendId(kind="hf") if spec.mode == "choice" else configured
+
+
 def resolve_arms(pair: PairConfig, job: JobConfig, spec: EvalSpec, *, maps: Mapping[str, ArtifactRef],
                  controls: Mapping[str, ArtifactRef], endpoints: Mapping[str, OpenRouterEndpoint],
                  evals: EvalRegistry) -> tuple[ArmId, ...]:
@@ -71,7 +80,7 @@ def resolve_arms(pair: PairConfig, job: JobConfig, spec: EvalSpec, *, maps: Mapp
     ``maps`` / ``controls`` = the fitted artifacts by name (every job map / control in scope must be present); entries
     whose scope (over the job's evals) leaves ``spec`` out are skipped, and qonly arms on every eval whose dataset is not
     long-input (``EvalSpec.input``: dropping a short prompt's "context" drops the question itself, e.g. a MATH-500
-    problem). Choice evals run locally only (an OpenRouter native is refused)."""
+    problem). Natives of choice evals run locally (:func:`native_backend`)."""
     if spec.mode == "traces":
         raise ValueError(f"{spec.id}: traces evals have no pair arms (they are receiver rows for stage 2 / controls)")
     selection = job.eval_ids(evals)
@@ -83,9 +92,7 @@ def resolve_arms(pair: PairConfig, job: JobConfig, spec: EvalSpec, *, maps: Mapp
             if ref.kind == "qonly" and spec.input != "long":
                 continue        # the qonly floor is a long-context control: only on long-input datasets
             model = {"source": pair.source, "receiver": pair.receiver}.get(ref.name, ref.name)
-            backend = _native_backend(pair, natives, model, endpoints)
-            if spec.mode == "choice" and backend.kind != "hf":
-                raise ValueError(f"{spec.id}: choice evals run locally; {text} is on {backend.spec_str()}")
+            backend = native_backend(_native_backend(pair, natives, model, endpoints), spec)
             out.setdefault(text, ArmId(kind=ref.kind, label=text, model=model, backend=backend))
             continue
         entries = pair.maps if ref.kind == "map" else pair.controls

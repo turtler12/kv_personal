@@ -270,6 +270,9 @@ class ModelSpec(_Config):
     label: str | None = None                    # plot display name (None = name; not identity)
     skip_modules: tuple[str, ...] = ()          # modules not loaded (vision tower); load mechanics only
     weight_key_remap: Mapping[str, str] = field(default_factory=FrozenMap)   # checkpoint key prefix -> model prefix
+    # The pinned OpenRouter endpoint (configs/openrouter.toml) serving THIS checkpoint unquantised, or None (not served
+    # there): what a pair's [backends] "auto" resolves to (BackendsConfig). Not identity (the backend is keyed itself).
+    openrouter: str | None = field(default=None, metadata=KEY_NEUTRAL)
 
     def _check(self) -> None:
         self._require(len(self.revision) >= 12, f"{self.name}: revision must be an immutable commit hash")
@@ -1436,8 +1439,14 @@ class SpeedConfig(_Config):
 @config_dataclass
 class BackendsConfig(_Config):
     """``answers`` = backend of the receiver's answer sets; ``natives`` = backend per model name for native / qonly
-    arms (``"hf"`` | ``"openrouter:<endpoint>"``, never a legacy endpoint); ``parity_n`` = rows of the optional,
-    non-blocking parity report run by hand (``kvt.gen.parity``; 0 = none; it costs money, never planned)."""
+    arms (``"hf"`` | ``"openrouter:<endpoint>"``, never a legacy endpoint, | ``"auto"``); ``parity_n`` = rows of the
+    optional, non-blocking parity report run by hand (``kvt.gen.parity``; 0 = none; it costs money, never planned).
+
+    ``"auto"`` (pair TOML only; 2026-10-24 agent default, docs/CANONICAL_RECIPE.md decision log) is resolved when the
+    pair loads (``kvt.config.load.load_pair``): ``"openrouter:<ModelSpec.openrouter>"`` when the model card names its
+    pinned unquantised endpoint, else ``"hf"``; a loaded pair only holds the concrete strings (keys hash those).
+    A native's backend applies to GENERATE evals: a CHOICE eval (option NLL needs prompt logprobs, which OpenRouter
+    does not return) always scores the native locally on ``hf`` (:func:`kvt.evals.arms.native_backend`)."""
 
     answers: str
     natives: Mapping[str, str]

@@ -11,6 +11,9 @@
 # Chat: qwen3_8 = qwen3_5's turn + the template's reasoning-effort system message on thinking-ON turns
 # (reasoning_effort = the template default xhigh, card lines 258-261); off = qwen3_5's.
 label = "Qwen3.8-27B"
+# Served unquantised on OpenRouter (DeepInfra bf16, configs/openrouter.toml): a pair's [backends] "auto" runs this
+# model's answer sets and generate-eval natives there (kvt.config.schema.BackendsConfig; not identity).
+openrouter = "qwen3.8-27b-deepinfra-bf16"
 hf_id = "Qwen/Qwen3.8-27B"
 revision = "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0"
 adapter = "qwen3_5"

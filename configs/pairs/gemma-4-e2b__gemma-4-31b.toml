@@ -15,10 +15,14 @@ pool = "generic-mix-v2-gemma4"
 prompts = "generic-selfstudy-v2-gemma4"
 
 [backends]
-# Stage-2 answers (the 31B's own answers to generic-selfstudy-v2-gemma4, cap 1024): OpenRouter, pinned to Crusoe's bf16
-# endpoint (configs/openrouter.toml); PAID, pending the user's OK. Natives: local HF bf16.
-answers = "openrouter:gemma4-31b-crusoe-bf16"
-natives = { "gemma-4-e2b" = "hf", "gemma-4-31b" = "hf" }
+# Backends (2026-10-24 agent default, open for review; docs/CANONICAL_RECIPE.md decision log): "auto" = the model
+# card's pinned OpenRouter endpoint (configs/models/<m>.toml `openrouter`) when it names one, else local "hf". A
+# native's backend runs its GENERATE evals; CHOICE evals (option NLL: OpenRouter returns no prompt logprobs) always
+# score natives locally on hf (kvt.evals.arms.native_backend).
+# The 31B's answers and generate-eval natives on Crusoe bf16 (PAID; the answers: user OK 2026-10-22, the natives:
+# 2026-10-24 default); the source and choice evals locally.
+answers = "auto"
+natives = { "gemma-4-e2b" = "auto", "gemma-4-31b" = "auto" }
 
 [speed]
 moments_device = "cpu"   # the GPU-validated staged host path of fast-moments (bitwise = the old sums, ~12x)

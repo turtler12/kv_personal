@@ -168,9 +168,11 @@ def check_pair(pair: PairConfig, *, models: Mapping[str, ModelSpec], endpoints: 
     for ep_spec in (pair.backends.answers, *pair.backends.natives.values()):
         ep = _endpoint_of(ep_spec, endpoints)
         if ep is not None and ep.model in models:
-            eff = models[ep.model].chat_options.get("effort")
-            if eff is not None and ep.effort != eff:
-                out.append(f"endpoint {ep.name}: effort {ep.effort!r} != {ep.model} chat_options.effort {eff!r}")
+            opts = models[ep.model].chat_options      # GLM-5 "effort", Qwen3.8 "reasoning_effort": the rendered head
+            for key in ("effort", "reasoning_effort"):
+                eff = opts.get(key)
+                if eff is not None and ep.effort != eff:
+                    out.append(f"endpoint {ep.name}: effort {ep.effort!r} != {ep.model} chat_options.{key} {eff!r}")
     if fingerprints is not None:
         a, b = fingerprints.get(pair.source), fingerprints.get(pair.receiver)
         if a is None or b is None:

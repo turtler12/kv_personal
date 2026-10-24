@@ -43,7 +43,10 @@ reasoning_returned = "full"
 rpm = 600
 workers = 24
 
-# Gemma-4-31B answers (pair gemma-4-e2b__gemma-4-31b; user 2026-10-22, paid calls pending the user's OK). Provider =
+# Gemma-4-31B answers and generate-eval natives (configs/models/gemma-4-31b.toml `openrouter`: the pairs' "auto";
+# answers user 2026-10-22, natives 2026-10-24). Live probe 2026-10-24 (deveval / ruler / mrcr / math500 off,
+# zebralogic on, answer rows on / off; 14 rows): provider prompt_tokens == local prompt ids on every row, served
+# reasoning "none" off / "field" on. Provider =
 # Crusoe, one of the two bf16 (unquantised) endpoints of google/gemma-4-31b-it in the /endpoints listing of 2026-10-22
 # (Crusoe crusoe/bf16: 262144 context, max_completion 262141, uptime 100%; Novita novita/bf16 uptime 93%; the others
 # fp4 / fp8 / unknown); it takes top_k / min_p / presence_penalty / seed. Not new-account limited as far as known ->
@@ -79,3 +82,27 @@ thinking_modes = ["on"]
 reasoning_returned = "none"
 rpm = 600
 workers = 8
+
+# Qwen3.8-27B natives (pairs qwen3.5-{2b,4b}__qwen3.8-27b; user 2026-10-24: receiver natives on OpenRouter, paid calls
+# approved). Provider = DeepInfra, the ONLY bf16 (unquantised) endpoint of qwen/qwen3.8-27b (hugging_face_id
+# Qwen/Qwen3.8-27B) in the /endpoints listing of 2026-10-24 (deepinfra/bf16: context 262144, max_completion 235929,
+# $0.15/M in, $1.875/M out, uptime 100%; takes top_k / min_p / presence_penalty / seed / reasoning; the 18 others are
+# fp4 / fp8 / unknown, Cerebras fp16 caps context at 65536 and takes no top_k / min_p). Not new-account limited as far
+# as known -> unthrottled. Both thinking modes (Qwen3.8 toggles enable_thinking); the reasoning text comes back.
+# effort "xhigh" = the model card's chat_options.reasoning_effort (kvt.config.validate.check_pair): OpenRouter passes it
+# to the template, whose thinking-on turn then opens with the xhigh system message kvt.models.chat qwen3_8 renders.
+# Live probe 2026-10-24 (one zebralogic@on row, 209 local prompt ids incl. the 42-token preamble): provider
+# prompt_tokens 209 with effort xhigh, with reasoning {} and with enabled true (the template default), 167 with effort
+# high (no preamble: wrong). 14 rows (deveval / ruler / mrcr (multi-turn) / math500 off, zebralogic on, answer-set rows
+# on / off): provider prompt_tokens == local prompt ids on every row; served reasoning "none" off / "field" on.
+["qwen3.8-27b-deepinfra-bf16"]
+model = "qwen3.8-27b"
+slug = "qwen/qwen3.8-27b"
+provider = "deepinfra"
+quantization = "bf16"
+reasoning = {}
+effort = "xhigh"
+thinking_modes = ["on", "off"]
+reasoning_returned = "full"
+rpm = 600
+workers = 24

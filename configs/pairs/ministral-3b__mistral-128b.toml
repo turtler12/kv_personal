@@ -19,5 +19,9 @@ pool = "generic-mix-v2-mistral-128b"
 prompts = "generic-selfstudy-v2-mistral-128b"
 
 [backends]
-answers = "hf"
-natives = { "ministral-3b" = "hf", "mistral-128b" = "hf" }
+# Backends (2026-10-24 agent default, open for review; docs/CANONICAL_RECIPE.md decision log): "auto" = the model
+# card's pinned OpenRouter endpoint (configs/models/<m>.toml `openrouter`) when it names one, else local "hf". A
+# native's backend runs its GENERATE evals; CHOICE evals (option NLL: OpenRouter returns no prompt logprobs) always
+# score natives locally on hf (kvt.evals.arms.native_backend).
+answers = "auto"
+natives = { "ministral-3b" = "auto", "mistral-128b" = "auto" }

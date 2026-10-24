@@ -320,6 +320,49 @@ def test_backend_rules(cfg_root: Path) -> None:
         with pytest.raises(s.ConfigError, match=msg):
             L.load_pair("tiny-a__tiny-b", root=cfg_root)
 
+
+def test_auto_backend_resolves_from_the_model_card(cfg_root: Path) -> None:
+    """``"auto"`` = the card's ``openrouter`` endpoint when it names one, else ``hf``; resolved at load (the loaded pair
+    holds concrete strings); the card field is not identity."""
+    before = L.load_model("tiny-b", root=cfg_root).identity()
+    b = (cfg_root / "models/tiny-b.toml").read_text()
+    write(cfg_root, "models/tiny-b.toml", b + 'openrouter = "tiny-b-pinned"\n')
+    assert L.load_model("tiny-b", root=cfg_root).identity() == before
+    text = (cfg_root / "pairs/tiny-a__tiny-b.toml").read_text()
+    write(cfg_root, "pairs/tiny-a__tiny-b.toml", text.replace('answers = "hf"', 'answers = "auto"').replace(
+        '"tiny-a" = "hf", "tiny-b" = "openrouter:tiny-b-pinned"', '"tiny-a" = "auto", "tiny-b" = "auto"'))
+    pair = _tiny_pair(cfg_root)
+    assert pair.backends.answers == "openrouter:tiny-b-pinned"
+    assert dict(pair.backends.natives) == {"tiny-a": "hf", "tiny-b": "openrouter:tiny-b-pinned"}
+    write(cfg_root, "models/tiny-b.toml", b + 'openrouter = "tiny-b-ghost"\n')
+    with pytest.raises(s.ConfigError, match="unknown backend 'openrouter:tiny-b-ghost'"):
+        _tiny_pair(cfg_root)
+
+
+def test_repo_auto_backends_and_endpoints() -> None:
+    """The repo pairs (2026-10-24): Qwen3.8-27B natives on DeepInfra bf16 (answers stay hf: stored set), Gemma-4-31B
+    answers + natives on Crusoe bf16, Qwen3-32B local, every source local."""
+    eps = L.load_endpoints()
+    q38 = eps["qwen3.8-27b-deepinfra-bf16"]
+    assert (q38.model, q38.slug, q38.provider, q38.quantization, q38.effort) == \
+        ("qwen3.8-27b", "qwen/qwen3.8-27b", "deepinfra", "bf16", "xhigh")
+    assert set(q38.thinking_modes) == {"on", "off"} and q38.reasoning_returned == "full"
+    models = L.load_models()
+    assert L.load_model("qwen3.8-27b").chat_options["reasoning_effort"] == q38.effort
+    assert {m: s.openrouter for m, s in models.items() if s.openrouter} == {
+        "qwen3.8-27b": "qwen3.8-27b-deepinfra-bf16", "gemma-4-31b": "gemma4-31b-crusoe-bf16"}
+    for src in ("qwen3.5-2b", "qwen3.5-4b"):
+        p = L.load_pair(f"{src}__qwen3.8-27b")
+        assert p.backends.answers == "hf"
+        assert dict(p.backends.natives) == {src: "hf", "qwen3.8-27b": "openrouter:qwen3.8-27b-deepinfra-bf16"}
+    for src in ("gemma-4-e2b", "gemma-4-e4b"):
+        p = L.load_pair(f"{src}__gemma-4-31b")
+        assert p.backends.answers == "openrouter:gemma4-31b-crusoe-bf16"
+        assert dict(p.backends.natives) == {src: "hf", "gemma-4-31b": "openrouter:gemma4-31b-crusoe-bf16"}
+    for src in ("qwen3-1.7b", "qwen3-4b"):
+        p = L.load_pair(f"{src}__qwen3-32b")
+        assert p.backends.answers == "hf" and set(p.backends.natives.values()) == {"hf"}
+
 # ------------------------------------------------------------------------------------------------- R1 additions
 def test_model_adapter_and_thinking_checks(cfg_root: Path) -> None:
     """ext A2 #1: the adapter names a registry entry; A1 #10: options need the adapter's check_options hook; A1 #17:

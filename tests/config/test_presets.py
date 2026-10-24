@@ -78,12 +78,13 @@ def test_method_preset_loads(preset: str, task: str | None) -> None:
 def test_endpoints() -> None:
     eps = load_endpoints()
     assert sorted(eps) == ["gemma4-31b-crusoe-bf16", "glm4.7-flash-venice-fp8", "glm5.3-zai-fp8",
-                           "qmsum-judge-gemini-2.5-flash"]
+                           "qmsum-judge-gemini-2.5-flash", "qwen3.8-27b-deepinfra-bf16"]
     pin = eps["glm5.3-zai-fp8"]
     assert (pin.model, pin.slug, pin.provider, pin.quantization, dict(pin.reasoning), pin.effort) == (
         "glm5.3", "z-ai/glm-5.3", "z-ai", "fp8", {}, "high")
-    # DECISIONS #23: both GLMs think always; the reasoning text comes back (the judge excludes it); Gemma 4 toggles
-    assert all(e.thinking_modes == ("on",) for n, e in eps.items() if not n.startswith("gemma4"))
+    # DECISIONS #23: both GLMs think always; the reasoning text comes back (the judge excludes it); Gemma 4 and
+    # Qwen3.8 toggle
+    assert all(e.thinking_modes == ("on",) for n, e in eps.items() if not n.startswith(("gemma4", "qwen3.8")))
     gemma = eps["gemma4-31b-crusoe-bf16"]
     assert (gemma.model, gemma.slug, gemma.provider, gemma.quantization, gemma.thinking_modes) == (
         "gemma-4-31b", "google/gemma-4-31b-it", "crusoe", "bf16", ("on", "off"))
@@ -91,7 +92,7 @@ def test_endpoints() -> None:
     reask = load_globals().reask      # shared by every endpoint (old or_native)
     assert reask.empty_accept_from == 3 and (reask.cut_extra, reask.cut_rounds) == (64, 3)
     # old or_native LIMITED_ENDPOINTS: z-ai/fp8 is new-account limited (LIMITED_RPM 18); the others are not
-    assert [eps[n].rpm for n in sorted(eps)] == [600, 600, 18, 600]
+    assert [eps[n].rpm for n in sorted(eps)] == [600, 600, 18, 600, 600]
     models = set(_stems("models"))
     assert {e.model for e in eps.values() if e.model is not None} <= models
     judge = eps["qmsum-judge-gemini-2.5-flash"]
@@ -187,8 +188,8 @@ def test_recipes_load() -> None:
 
 def test_gemma4_job_is_canonical() -> None:
     """The Gemma 4 pipeline (merge 2026-10-23): screen8 at n = 100 (thinking off except zebralogic@on), the canonical
-    map's native-head arm with the standard arms, one plot, answers on the pinned OpenRouter bf16 endpoint and local
-    natives, the pair's v2 pins."""
+    map's native-head arm with the standard arms, one plot, answers and the 31B's natives on the pinned OpenRouter bf16
+    endpoint ("auto", D40; choice evals local, D41), the source local, the pair's v2 pins."""
     reg = load_evals()
     pipe = _pipeline("gemma4")
     (job,) = pipe.jobs
@@ -201,7 +202,8 @@ def test_gemma4_job_is_canonical() -> None:
         d = load_pair(pair).data
         assert d is not None and (d.pool, d.prompts) == ("generic-mix-v2-gemma4", "generic-selfstudy-v2-gemma4")
     b = load_pair("gemma-4-e2b__gemma-4-31b").backends
-    assert b.answers == "openrouter:gemma4-31b-crusoe-bf16" and set(b.natives.values()) == {"hf"}
+    assert b.answers == "openrouter:gemma4-31b-crusoe-bf16"
+    assert dict(b.natives) == {"gemma-4-e2b": "hf", "gemma-4-31b": "openrouter:gemma4-31b-crusoe-bf16"}
     src, rcv = load_model("gemma-4-e2b"), load_model("gemma-4-31b")
     assert (src.chat, rcv.chat) == ("gemma4_e2b", "gemma4") and src.thinking == rcv.thinking == "toggle"
     assert src.seq_prefix == rcv.seq_prefix == ("<bos>",)
