@@ -95,7 +95,9 @@ score 1-3 of 8 on the same items with thinking off. vt: every arm gains with thi
 Ridge as stage 1 (nu 8 band, lam .01), 36 pool docs x 4,096 tokens, 12 held out; held-out relative error L18 V / L30 V:
 band K / V + source embeddings (today's design) .714 / .686; band K / V + h (no token features) .712 / .672 (L6 V
 .498 -> .468); receiver embeddings instead .715 / .686; + ordered t-1, t-2 window .727 / .695 (overfits); + residual
-MLP .714 / .672. A 96-doc MLP re-run: see the end.
+MLP .714 / .672. Re-run with twice the docs (every 3rd pool row: 84 train x 4k tokens, 12 different held-out docs),
+L18 V: ridge .649 (cos .742) vs ridge + MLP .646 (.744): the MLP still adds < 1% with 2x data (the ridge baseline moved
+with the different held-out docs; not comparable to .714).
 
 ## 5. Training-side candidates (one knob each)
 
