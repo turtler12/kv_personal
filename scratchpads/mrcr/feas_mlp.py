@@ -89,7 +89,10 @@ def main() -> None:
         xva = torch.cat(xs[t][n_tr - n_val:n_tr]).to(dev).float()
         xte = torch.cat(xs[t][n_tr:]).to(dev).float()
         mu, sd = xtr.mean(0), xtr.std(0).clamp_min(1e-4)
-        xx = xtr.double().T @ xtr.double()
+        xx = torch.zeros(xtr.shape[1], xtr.shape[1], dtype=torch.float64, device=dev)
+        for i in range(0, xtr.shape[0], 16384):              # chunked: the fp64 design never exists whole
+            c = xtr[i:i + 16384].double()
+            xx += c.T @ c
         reg = a.lam * xx.diagonal().mean()
         lu = torch.linalg.lu_factor(xx + reg * torch.eye(xx.shape[0], dtype=xx.dtype, device=dev))
         del xx
@@ -97,7 +100,11 @@ def main() -> None:
             ytr = torch.cat(ys[(t, s)][:n_tr - n_val]).to(dev)
             yva = torch.cat(ys[(t, s)][n_tr - n_val:n_tr]).to(dev)
             yte = torch.cat(ys[(t, s)][n_tr:]).to(dev)
-            w = torch.linalg.lu_solve(*lu, xtr.double().T @ ytr.double()).float()
+            xy = torch.zeros(xtr.shape[1], ytr.shape[1], dtype=torch.float64, device=dev)
+            for i in range(0, xtr.shape[0], 16384):
+                xy += xtr[i:i + 16384].double().T @ ytr[i:i + 16384].double()
+            w = torch.linalg.lu_solve(*lu, xy).float()
+            del xy
 
             def rel(pred: torch.Tensor, y: torch.Tensor) -> tuple[float, float]:
                 r = ((pred - y).norm(dim=-1) / y.norm(dim=-1).clamp_min(1e-6)).mean()
