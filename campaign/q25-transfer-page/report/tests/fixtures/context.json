@@ -1,0 +1,1 @@
+{"schema_version":"q25-context-quality-analysis-v1","cells":[{"benchmark_class":"official-ruler-compatible","context_length":8192,"arm":"transfer-3b-72b","n":2,"f1":0.75,"exact_match":0.5,"truncation_rate":0.0}],"paired_vs_native_72b":[],"interpretation":{"official-ruler-compatible":"official","synthetic-extension":"stress only"}}

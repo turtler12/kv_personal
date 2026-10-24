@@ -1,0 +1,15 @@
+{
+  "schema_version": "q25-full-analysis-v1",
+  "aggregates": [
+    {"task":"__overall__","arm":"native-3b","n":4,"mean_score":0.40},
+    {"task":"__overall__","arm":"native-7b","n":4,"mean_score":0.55},
+    {"task":"__overall__","arm":"transfer-3b-72b","n":4,"mean_score":0.62},
+    {"task":"__overall__","arm":"native-72b","n":4,"mean_score":0.70},
+    {"task":"quality","arm":"native-3b","n":2,"mean_score":-0.10},
+    {"task":"quality","arm":"transfer-3b-72b","n":2,"mean_score":0.60}
+  ],
+  "deltas": [
+    {"task":"quality","contrast":"transfer-3b-72b-minus-native-7b","baseline_arm":"native-7b","transfer_arm":"transfer-3b-72b","n_pairs":2,"delta":-0.05,"ci95_low":-0.20,"ci95_high":0.10}
+  ],
+  "scored_rows": []
+}

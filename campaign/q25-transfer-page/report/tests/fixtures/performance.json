@@ -1,0 +1,7 @@
+[
+  {"arm":"native-3b","context_length":2048,"status":"ok","repetitions":3,"peak_gpu_memory_bytes":1073741824,"metrics":{"cold_e2e_ttft_ms":{"p50":5},"sunk_source_ttft_ms":{"p50":5},"total_latency_ms":{"p50":25},"target_first_token_ms":{"p50":5},"source_prefill_ms":{"p50":0},"mapping_ms":{"p50":0},"decode_tps":{"p50":500}}},
+  {"arm":"native-7b","context_length":2048,"status":"ok","repetitions":3,"peak_gpu_memory_bytes":2147483648,"metrics":{"cold_e2e_ttft_ms":{"p50":8},"sunk_source_ttft_ms":{"p50":8},"total_latency_ms":{"p50":32},"target_first_token_ms":{"p50":8},"source_prefill_ms":{"p50":0},"mapping_ms":{"p50":0},"decode_tps":{"p50":420}}},
+  {"arm":"transfer-3b-72b","context_length":2048,"status":"ok","repetitions":3,"peak_gpu_memory_bytes":3221225472,"metrics":{"cold_e2e_ttft_ms":{"p50":15},"sunk_source_ttft_ms":{"p50":5},"total_latency_ms":{"p50":30},"target_first_token_ms":{"p50":3},"source_prefill_ms":{"p50":10},"mapping_ms":{"p50":2},"decode_tps":{"p50":480}}},
+  {"arm":"native-72b","context_length":2048,"status":"skipped","reason":"CUDA out of memory"},
+  {"arm":"transfer-3b-72b","context_length":8192,"status":"ok","repetitions":3,"peak_gpu_memory_bytes":4294967296,"metrics":{"cold_e2e_ttft_ms":{"p50":30},"sunk_source_ttft_ms":{"p50":10},"total_latency_ms":{"p50":55},"target_first_token_ms":{"p50":6},"source_prefill_ms":{"p50":20},"mapping_ms":{"p50":4},"decode_tps":{"p50":400}}}
+]

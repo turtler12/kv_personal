@@ -1,0 +1,280 @@
+"""Join Q25 quality and performance artifacts into stable web data and figures."""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import math
+from pathlib import Path
+from typing import Any, Mapping, Sequence
+
+SCHEMA = "q25-transfer-report-v1"
+ARM_ORDER = ("native-3b", "native-7b", "transfer-3b-72b", "native-72b")
+ARM_LABELS = {
+    "native-3b": "3B native", "native-7b": "7B native",
+    "transfer-3b-72b": "3B→72B transfer", "native-72b": "72B native",
+}
+COLORS = {"native-3b": "#9AA0A6", "native-7b": "#4C78A8", "transfer-3b-72b": "#E45756", "native-72b": "#202124"}
+FIGURES = (
+    "ttft_quality_frontier", "latency_quality_tradeoff", "phase_breakdown",
+    "context_ttft", "benchmark_profile", "native_model_size_quality",
+    "memory_context_scaling", "decode_throughput",
+)
+
+
+def _json(path: Path | None) -> Any:
+    if path is None:
+        return None
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _finite(value: Any) -> float | None:
+    if value in (None, ""):
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number if math.isfinite(number) else None
+
+
+def _quality_from_csv(path: Path) -> dict[str, Any]:
+    aggregates, deltas = [], []
+    with path.open(newline="", encoding="utf-8") as handle:
+        for row in csv.DictReader(handle):
+            if row.get("record_type") == "score":
+                aggregates.append({"task": row["task"], "arm": row["arm"], "n": int(row["n"]), "mean_score": float(row["mean_score"])})
+            elif row.get("record_type") == "delta":
+                deltas.append({
+                    "task": row["task"], "contrast": row["contrast"], "baseline_arm": row["baseline_arm"],
+                    "transfer_arm": row["transfer_arm"], "n_pairs": int(row["n_pairs"]),
+                    "delta": float(row["delta"]), "ci95_low": float(row["ci95_low"]), "ci95_high": float(row["ci95_high"]),
+                })
+    return {"schema_version": "q25-full-analysis-csv-v1", "aggregates": aggregates, "deltas": deltas, "scored_rows": []}
+
+
+def load_quality(path: Path) -> dict[str, Any]:
+    payload = _quality_from_csv(path) if path.suffix.lower() == ".csv" else _json(path)
+    if not isinstance(payload, dict) or not isinstance(payload.get("aggregates"), list):
+        raise ValueError("quality input must contain aggregates")
+    return payload
+
+
+def _status(reason: str | None) -> str:
+    text = (reason or "").lower()
+    return "oom" if any(token in text for token in ("oom", "out of memory", "memory limit")) else "missing"
+
+
+def build_web_data(quality: Mapping[str, Any], performance: Any,
+                   context: Mapping[str, Any] | None = None,
+                   hidden: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    perf_rows = performance.get("rows", performance.get("summary", [])) if isinstance(performance, dict) else performance
+    if not isinstance(perf_rows, list):
+        raise ValueError("performance summary must be a list or contain rows/summary")
+
+    quality_rows = []
+    for row in quality.get("aggregates", []):
+        score = _finite(row.get("mean_score"))
+        quality_rows.append({"task": str(row.get("task", "unknown")), "arm": str(row.get("arm", "unknown")),
+                             "n": int(row.get("n", 0)), "mean_score": score,
+                             "negative": score is not None and score < 0})
+    deltas = []
+    for row in quality.get("deltas", []):
+        delta = _finite(row.get("delta"))
+        deltas.append({**{k: row.get(k) for k in ("task", "contrast", "baseline_arm", "transfer_arm", "n_pairs", "ci95_low", "ci95_high")},
+                       "delta": delta, "negative": delta is not None and delta < 0})
+
+    performance_rows = []
+    for row in perf_rows:
+        base = {"arm": str(row.get("arm", "unknown")), "context_length": int(row.get("context_length", 0))}
+        if row.get("status") != "ok":
+            reason = str(row.get("reason", "not measured"))
+            performance_rows.append({**base, "status": _status(reason), "reason": reason, "metrics": None,
+                                     "peak_gpu_memory_bytes": None})
+            continue
+        metrics = {}
+        for name, values in sorted(row.get("metrics", {}).items()):
+            metrics[name] = {stat: _finite(value) for stat, value in sorted(values.items())}
+        performance_rows.append({**base, "status": "ok", "reason": None, "repetitions": int(row.get("repetitions", 0)),
+                                 "metrics": metrics, "peak_gpu_memory_bytes": row.get("peak_gpu_memory_bytes")})
+
+    contexts = sorted({row["context_length"] for row in performance_rows})
+    arms = sorted(set(ARM_ORDER) | {row["arm"] for row in quality_rows + performance_rows}, key=lambda x: (ARM_ORDER.index(x) if x in ARM_ORDER else 99, x))
+    observed = {(row["arm"], row["context_length"]) for row in performance_rows}
+    missing = [{"arm": arm, "context_length": length, "status": "missing", "reason": "no performance row"}
+               for arm in arms for length in contexts if (arm, length) not in observed]
+
+    overall = {row["arm"]: row["mean_score"] for row in quality_rows if row["task"] == "__overall__"}
+    joined = []
+    for row in performance_rows:
+        joined.append({"arm": row["arm"], "context_length": row["context_length"], "status": row["status"],
+                       "quality": overall.get(row["arm"]),
+                       "cold_e2e_ttft_ms_p50": _metric(row, "cold_e2e_ttft_ms"),
+                       "sunk_source_ttft_ms_p50": _metric(row, "sunk_source_ttft_ms"),
+                       "total_latency_ms_p50": _metric(row, "total_latency_ms")})
+
+    return {
+        "schema_version": SCHEMA,
+        "definitions": {
+            "cold_e2e_ttft_ms": "source prefill + mapping/transfer + target first token",
+            "sunk_source_ttft_ms": "mapping/transfer + target first token; source prefill is treated as already paid",
+            "missing_policy": "null means unobserved; skipped points retain their reason and are classified as missing or oom",
+            "negative_policy": "negative quality scores and deltas are retained and explicitly flagged",
+        },
+        "arms": [{"id": arm, "label": ARM_LABELS.get(arm, arm)} for arm in arms],
+        "quality": sorted(quality_rows, key=lambda r: (r["task"], arms.index(r["arm"]) if r["arm"] in arms else 99)),
+        "quality_deltas": sorted(deltas, key=lambda r: (str(r.get("task")), str(r.get("baseline_arm")))),
+        "performance": sorted(performance_rows, key=lambda r: (r["context_length"], arms.index(r["arm"]) if r["arm"] in arms else 99)),
+        "missing_points": sorted(missing, key=lambda r: (r["context_length"], arms.index(r["arm"]))),
+        "joined_frontier": sorted(joined, key=lambda r: (r["context_length"], arms.index(r["arm"]))),
+        "context_quality": context,
+        "hidden_diagnostics": hidden,
+        "provenance": {"quality_schema": quality.get("schema_version"),
+                       "context_schema": context.get("schema_version") if context else None,
+                       "hidden_schema": hidden.get("schema_version") if hidden else None},
+    }
+
+
+def _metric(row: Mapping[str, Any], name: str, stat: str = "p50") -> float | None:
+    metrics = row.get("metrics")
+    return _finite(metrics.get(name, {}).get(stat)) if isinstance(metrics, dict) else None
+
+
+def write_json(path: Path, value: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
+
+
+def _setup_plot():
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False, "figure.facecolor": "white"})
+    return plt
+
+
+def _save(fig: Any, root: Path, name: str) -> None:
+    for suffix in ("png", "pdf"):
+        fig.savefig(root / f"{name}.{suffix}", dpi=220, bbox_inches="tight", facecolor="white")
+
+
+def _note_missing(ax: Any, data: Mapping[str, Any]) -> None:
+    unavailable = [r for r in data["performance"] if r["status"] != "ok"] + data["missing_points"]
+    if unavailable:
+        counts: dict[str, int] = {}
+        for row in unavailable:
+            counts[row["status"]] = counts.get(row["status"], 0) + 1
+        ax.text(.99, .01, "Unavailable: " + ", ".join(f"{k}={v}" for k, v in sorted(counts.items())),
+                transform=ax.transAxes, ha="right", va="bottom", fontsize=7, color="#666")
+
+
+def render_figures(data: Mapping[str, Any], output_dir: Path) -> list[str]:
+    plt = _setup_plot()
+    output_dir.mkdir(parents=True, exist_ok=True)
+    perf = [r for r in data["performance"] if r["status"] == "ok"]
+    overall = {r["arm"]: r["mean_score"] for r in data["quality"] if r["task"] == "__overall__"}
+    made: list[str] = []
+
+    def finish(fig: Any, name: str) -> None:
+        _save(fig, output_dir, name); plt.close(fig); made.append(name)
+
+    for name, latency, title in (("ttft_quality_frontier", "cold_e2e_ttft_ms", "Cold end-to-end TTFT vs quality"),
+                                 ("latency_quality_tradeoff", "total_latency_ms", "End-to-end latency vs quality")):
+        fig, ax = plt.subplots(figsize=(6.4, 4.2))
+        for arm in ARM_ORDER:
+            points = [(r["context_length"], _metric(r, latency), overall.get(arm)) for r in perf if r["arm"] == arm]
+            points = [p for p in points if p[1] is not None and p[2] is not None]
+            if points:
+                ax.plot([p[1] for p in points], [p[2] for p in points], marker="o", color=COLORS[arm], label=ARM_LABELS[arm])
+                for context_length, x, y in points: ax.annotate(f"{context_length//1024}K", (x, y), fontsize=6, xytext=(3, 3), textcoords="offset points")
+        ax.set(xlabel=latency.replace("_", " ") + " (p50)", ylabel="Overall benchmark score", title=title); ax.grid(alpha=.25); ax.legend(frameon=False)
+        _note_missing(ax, data); finish(fig, name)
+
+    fig, ax = plt.subplots(figsize=(7.2, 4.4))
+    transfer = [r for r in perf if r["arm"] == "transfer-3b-72b"]
+    x = list(range(len(transfer))); bottoms = [0.0] * len(transfer)
+    for metric, label, color in (("source_prefill_ms", "source prefill (cold only)", "#72B7B2"), ("mapping_ms", "mapping/transfer", "#F2CF5B"), ("target_first_token_ms", "target first token", "#E45756")):
+        values = [_metric(r, metric) or 0.0 for r in transfer]
+        ax.bar(x, values, bottom=bottoms, label=label, color=color); bottoms = [a + b for a, b in zip(bottoms, values)]
+    ax.set_xticks(x, [f"{r['context_length']//1024}K" for r in transfer]); ax.set(ylabel="p50 milliseconds", xlabel="Context", title="Transfer TTFT phase breakdown (cold)"); ax.legend(frameon=False); ax.grid(axis="y", alpha=.25)
+    ax.text(.01, .01, "Sunk-source TTFT excludes the source-prefill segment.", transform=ax.transAxes, fontsize=8); _note_missing(ax, data); finish(fig, "phase_breakdown")
+
+    fig, ax = plt.subplots(figsize=(7, 4.4))
+    for arm in ARM_ORDER:
+        rows = [r for r in perf if r["arm"] == arm]
+        for metric, style, label in (("cold_e2e_ttft_ms", "-", "cold"), ("sunk_source_ttft_ms", "--", "sunk-source")):
+            xy = [(r["context_length"], _metric(r, metric)) for r in rows if _metric(r, metric) is not None]
+            if xy: ax.plot([a for a, _ in xy], [b for _, b in xy], style, marker="o", color=COLORS[arm], label=f"{ARM_LABELS[arm]} {label}")
+    ax.set(xscale="log", yscale="log", xlabel="Context tokens", ylabel="p50 TTFT (ms)", title="Context scaling: cold and sunk-source TTFT"); ax.grid(alpha=.25); ax.legend(frameon=False, fontsize=7, ncol=2); _note_missing(ax, data); finish(fig, "context_ttft")
+
+    tasks = sorted({r["task"] for r in data["quality"] if r["task"] != "__overall__"})
+    fig, ax = plt.subplots(figsize=(7.3, max(3.8, .35 * len(tasks) + 1.5)))
+    offsets = {arm: (i - 1.5) * .12 for i, arm in enumerate(ARM_ORDER)}
+    for arm in ARM_ORDER:
+        rows = {(r["task"]): r for r in data["quality"] if r["arm"] == arm}
+        xs, ys = [], []
+        for i, task in enumerate(tasks):
+            if task in rows and rows[task]["mean_score"] is not None: xs.append(rows[task]["mean_score"]); ys.append(i + offsets[arm])
+        ax.scatter(xs, ys, color=COLORS[arm], label=ARM_LABELS[arm], s=25)
+    ax.axvline(0, color="#555", lw=.8); ax.set_yticks(range(len(tasks)), [t.replace("_", " ") for t in tasks]); ax.invert_yaxis(); ax.set(xlabel="Benchmark score (negative values retained)", title="Benchmark quality profile"); ax.grid(axis="x", alpha=.25); ax.legend(frameon=False, ncol=2); finish(fig, "benchmark_profile")
+
+    fig, ax = plt.subplots(figsize=(5.8, 4.1)); native = [(3, overall.get("native-3b")), (7, overall.get("native-7b")), (72, overall.get("native-72b"))]; native = [(x, y) for x, y in native if y is not None]
+    if native: ax.plot([x for x, _ in native], [y for _, y in native], marker="o", color="#202124")
+    ax.axhline(0, color="#777", lw=.8); ax.set(xscale="log", xlabel="Native model size (billions of parameters)", ylabel="Overall score", title="Native model-size quality"); ax.grid(alpha=.25); finish(fig, "native_model_size_quality")
+
+    fig, ax = plt.subplots(figsize=(7, 4.3))
+    for arm in ARM_ORDER:
+        xy = [(r["context_length"], r["peak_gpu_memory_bytes"] / (1024 ** 3)) for r in perf if r["arm"] == arm and isinstance(r.get("peak_gpu_memory_bytes"), (int, float))]
+        if xy: ax.plot([a for a, _ in xy], [b for _, b in xy], marker="o", color=COLORS[arm], label=ARM_LABELS[arm])
+    ax.set(xscale="log", xlabel="Context tokens", ylabel="Peak allocated GPU memory (GiB)", title="Memory and context scaling"); ax.grid(alpha=.25); ax.legend(frameon=False); _note_missing(ax, data); finish(fig, "memory_context_scaling")
+
+    fig, ax = plt.subplots(figsize=(7, 4.3))
+    for arm in ARM_ORDER:
+        xy = [(r["context_length"], _metric(r, "decode_tps")) for r in perf if r["arm"] == arm and _metric(r, "decode_tps") is not None]
+        if xy: ax.plot([a for a, _ in xy], [b for _, b in xy], marker="o", color=COLORS[arm], label=ARM_LABELS[arm])
+    ax.set(xscale="log", xlabel="Context tokens", ylabel="Decode tokens / second (p50)", title="Decode throughput"); ax.grid(alpha=.25); ax.legend(frameon=False); _note_missing(ax, data); finish(fig, "decode_throughput")
+
+    if data.get("hidden_diagnostics"):
+        hidden = data["hidden_diagnostics"]; fig, axes = plt.subplots(2, 2, figsize=(9, 6.5), constrained_layout=True)
+        layers = sorted({r["layer"] for r in hidden.get("layer_tokens", [])})
+        if layers: axes[0, 0].plot(layers, [sum(r["hidden_cosine"] for r in hidden["layer_tokens"] if r["layer"] == layer) / len([r for r in hidden["layer_tokens"] if r["layer"] == layer]) for layer in layers], marker="o")
+        axes[0, 0].set(title="Hidden agreement", xlabel="Layer", ylabel="Cosine")
+        for kind in ("key", "value"):
+            rows = hidden.get("kv", []); xy = [(layer, [r["cosine"] for r in rows if r.get("layer") == layer and r.get("kind") == kind]) for layer in layers]; xy = [(x, sum(v)/len(v)) for x, v in xy if v]
+            if xy: axes[0, 1].plot([x for x, _ in xy], [y for _, y in xy], marker="o", label=kind)
+        axes[0, 1].set(title="KV agreement", xlabel="Layer", ylabel="Cosine"); axes[0, 1].legend(frameon=False)
+        conditioned = hidden.get("error_conditioned", {})
+        labels = [k for k in ("correct", "error") if k in conditioned]; axes[1, 0].bar(labels, [conditioned[k].get("hidden_cosine") or 0 for k in labels]); axes[1, 0].set(title="Error-conditioned hidden cosine")
+        trends = hidden.get("context_trends", []); axes[1, 1].plot([r["max_context"] for r in trends], [r.get("hidden_cosine") for r in trends], marker="o"); axes[1, 1].set(title="Context trend", xlabel="Context tokens", ylabel="Hidden cosine")
+        for ax in axes.flat: ax.grid(alpha=.25)
+        finish(fig, "hidden_diagnostics")
+    return made
+
+
+def generate(quality_path: Path, performance_path: Path, output_dir: Path,
+             context_path: Path | None = None, hidden_path: Path | None = None) -> dict[str, Any]:
+    data = build_web_data(load_quality(quality_path), _json(performance_path), _json(context_path), _json(hidden_path))
+    output_dir.mkdir(parents=True, exist_ok=True)
+    data["figures"] = render_figures(data, output_dir)
+    write_json(output_dir / "web-data.json", data)
+    return data
+
+
+def parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--quality", type=Path, required=True, help="q25-full analysis JSON or CSV")
+    p.add_argument("--performance", type=Path, required=True, help="timing harness summary JSON")
+    p.add_argument("--context-quality", type=Path)
+    p.add_argument("--hidden-states", type=Path)
+    p.add_argument("--output-dir", type=Path, required=True)
+    return p
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = parser().parse_args(argv)
+    generate(args.quality, args.performance, args.output_dir, args.context_quality, args.hidden_states)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
