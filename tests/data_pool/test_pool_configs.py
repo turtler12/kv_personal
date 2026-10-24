@@ -18,23 +18,23 @@ from kvt import paths
 from kvt.config.load import load_model, load_pair, load_prompts, read_toml, recipe_table, to_dict
 from kvt.data.pool import load_rule
 
-V3 = load_rule("generic-mix-v3").builds
-POOLS = {**load_rule("generic-mix-v1").builds, **load_rule("generic-mix-v2").builds, **V3}
+V3 = load_rule("generic-mix-v4").builds
+POOLS = {**load_rule("generic-mix-v1").builds, **load_rule("generic-mix-v2").builds, **load_rule("generic-mix-v3").builds, **V3}
 # lily-merge track C: the Qwen3 pairs keep generic-mix-v1 (its v2 build is byte-identical); every other pair its own
 # generic-mix-v2 build (chat units in its receiver's format; Qwen3.8 = the Qwen3.5 build: one tokenizer, one render)
-# D43 (2026-10-24): every pair its own generic-mix-v3 build (+ the multichat family; Qwen3.8 its own build).
-CANONICAL = {"qwen3-1.7b__qwen3-8b": "generic-mix-v3-qwen3", "ministral-3b__mistral-128b": "generic-mix-v3-mistral-128b",
-             "glm4.7-flash__glm5.3": "generic-mix-v3-glm5.3", "qwen3.5-0.8b__qwen3.5-4b": "generic-mix-v3-qwen3.5",
-             "qwen3.5-2b__qwen3.5-4b": "generic-mix-v3-qwen3.5", "qwen3.5-2b__qwen3.5-9b": "generic-mix-v3-qwen3.5",
-             "qwen3.5-2b__qwen3.5-27b": "generic-mix-v3-qwen3.5", "qwen3.5-2b__qwen3.8-27b": "generic-mix-v3-qwen3.8",
-             "gemma-4-e2b__gemma-4-31b": "generic-mix-v3-gemma4"}
+# D43 (2026-10-24): every pair its own generic-mix-v4 build (v3 + the junk-filtered units v2) (+ the multichat family; Qwen3.8 its own build).
+CANONICAL = {"qwen3-1.7b__qwen3-8b": "generic-mix-v4-qwen3", "ministral-3b__mistral-128b": "generic-mix-v4-mistral-128b",
+             "glm4.7-flash__glm5.3": "generic-mix-v4-glm5.3", "qwen3.5-0.8b__qwen3.5-4b": "generic-mix-v4-qwen3.5",
+             "qwen3.5-2b__qwen3.5-4b": "generic-mix-v4-qwen3.5", "qwen3.5-2b__qwen3.5-9b": "generic-mix-v4-qwen3.5",
+             "qwen3.5-2b__qwen3.5-27b": "generic-mix-v4-qwen3.5", "qwen3.5-2b__qwen3.8-27b": "generic-mix-v4-qwen3.8",
+             "gemma-4-e2b__gemma-4-31b": "generic-mix-v4-gemma4"}
 GENERIC = ("sup1k", "sup1k_nu16", "smoke")
 """The generic pool recipes (task recipes read task docs; the method smokes are 0.6B-pair recipes)."""
 
 
 @pytest.mark.parametrize("pair", sorted(CANONICAL))
 def test_current_maps_use_their_tokenizers_pool_at_32768(pair: str) -> None:
-    assert set(V3) == set(CANONICAL.values())       # every v3 build serves a pair
+    assert set(V3) == set(CANONICAL.values())       # every v4 build serves a pair
     assert set(GENERIC) <= set(recipe_table()["maps"])
     p = load_pair(pair, maps=GENERIC)
     pool = CANONICAL[pair]

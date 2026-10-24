@@ -9,12 +9,12 @@ docs/MIGRATION.md has their shas and build commands):
 
 | pair(s) | `[data].pool` | `[data].prompts` |
 |---|---|---|
-| Qwen3 (ladder, 0.6B smoke) | `generic-mix-v3-qwen3` | `generic-selfstudy-v3-qwen3` |
-| Ministral-3B -> Mistral-128B | `generic-mix-v3-mistral-128b` | `generic-selfstudy-v3-mistral-128b` |
-| GLM-4.7-Flash -> GLM-5.3 | `generic-mix-v3-glm5.3` | `generic-selfstudy-v3-glm5.3` |
-| Qwen3.5 0.8B -> 4B, 2B -> 4B / 9B / 27B | `generic-mix-v3-qwen3.5` | `generic-selfstudy-v3-qwen3.5` |
-| Qwen3.5-2B / 4B -> Qwen3.8-27B | `generic-mix-v3-qwen3.8` | `generic-selfstudy-v3-qwen3.8` |
-| Gemma-4-E2B / E4B -> Gemma-4-31B | `generic-mix-v3-gemma4` | `generic-selfstudy-v3-gemma4` |
+| Qwen3 (ladder, 0.6B smoke) | `generic-mix-v4-qwen3` | `generic-selfstudy-v4-qwen3` |
+| Ministral-3B -> Mistral-128B | `generic-mix-v4-mistral-128b` | `generic-selfstudy-v4-mistral-128b` |
+| GLM-4.7-Flash -> GLM-5.3 | `generic-mix-v4-glm5.3` | `generic-selfstudy-v4-glm5.3` |
+| Qwen3.5 0.8B -> 4B, 2B -> 4B / 9B / 27B | `generic-mix-v4-qwen3.5` | `generic-selfstudy-v4-qwen3.5` |
+| Qwen3.5-2B / 4B -> Qwen3.8-27B | `generic-mix-v4-qwen3.8` | `generic-selfstudy-v4-qwen3.8` |
+| Gemma-4-E2B / E4B -> Gemma-4-31B | `generic-mix-v4-gemma4` | `generic-selfstudy-v4-gemma4` |
 
 **v3 (2026-10-24, D43 / D44): the 6th family `multichat`, both stages.** Real multi-turn chats from WildChat-4.8M
 (`allenai/WildChat-4.8M` @ c827c6df, the non-toxic release) in units pin `wildchat-multichat-units-v1`
@@ -35,9 +35,11 @@ rendered as real turns in the receiver's (stage 2) or build model's (stage 1) ow
   [4k, 8k), [8k, 16k), [16k, 31,744) (56 / 55 / 55 / 55 / 55 rows), at most 3 rows per conversation (one per bin);
   thinking off; 1,656 rows interleaved over 6 families, the first 120 held out; whole prompts <= 31,744 tokens. The
   generic kvlingo recipes size stage 2 for it (n_train 1,536, n_heldout 120, prompt_cap 31,744, context_len 32,768).
-* Known issue (open): the longest-first stage-1 order picks 7 junk conversations per build (digit expansions,
-  `\uXXXX`-escaped JSON) that the word-13-gram filter cannot see; `wildchat-multichat-units-v2` (+ the junk filter 8b,
-  pinned, unused) is ready for a v4 round.
+* v3 picked 7 junk conversations per build first (the longest-first order: digit expansions, `\uXXXX`-escaped JSON) that
+  the word-13-gram filter cannot see. **v4 = the pairs' data** (`configs/pools/generic-mix-v4.toml` = v3's rule on
+  `wildchat-multichat-units-v2` = v1's filters + 8b, the junk filter: <= 10% of the chars in whitespace-free runs of
+  > 50 chars; 456 conversations dropped); `generic-selfstudy-v4-*` = the same builder on the v4 pools (the builder reads
+  the pool's own units pin). v3 stays as legacy.
 
 The v2 pools = v1's rule with the chat units rendered in the receiver's own template (below). The v2 self-study sets =
 v1's rule (contexts <= 7,500, user turn <= 8,192) counted in the receiver's own tokenizer and chat head

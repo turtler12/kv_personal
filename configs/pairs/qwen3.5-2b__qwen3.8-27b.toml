@@ -20,6 +20,8 @@ receiver = "qwen3.8-27b"
 # v3 (user decision 2026-10-24, D43): the pair's generic-mix-v4-* / generic-selfstudy-v4-* pins = its v2 pins (Qwen3:
 # v1) + the 6th family multichat (real multi-turn chats in the receiver's template, configs/pools/generic-mix-v3.toml,
 # configs/prompts/<prompts>.toml); maps fitted on the older pins keep their old keys as legacy records.
+# v4 (user 2026-10-24, "the clean data"): the same rules on the junk-filtered units pin wildchat-multichat-units-v2;
+# the v3 pins stay as legacy.
 [data]
 pool = "generic-mix-v4-qwen3.8"
 prompts = "generic-selfstudy-v4-qwen3.8"

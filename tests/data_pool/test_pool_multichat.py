@@ -94,7 +94,7 @@ def test_rule_is_v2_plus_multichat() -> None:
     assert set(V3.builds) == {f"generic-mix-v3-{b}" for b in ("qwen3", "qwen3.5", "qwen3.8", "gemma4", "mistral-128b",
                                                               "glm5.3")}
     assert V3.provenance()["multichat"]["rule"] == P.MULTICHAT_RULE
-    assert pool_multichat() == set(V3.builds)
+    assert set(V3.builds) <= pool_multichat() and set(P.load_rule("generic-mix-v4").builds) <= pool_multichat()
 
 
 @pytest.mark.parametrize(("name", "opts"), [("qwen3", {}), ("gemma4", {}), ("mistral3", {}), ("qwen3_8",
