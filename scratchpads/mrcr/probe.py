@@ -9,8 +9,9 @@ native slots of the same context (its prefill -> ``to_slots``; RoPE-free, so the
 Modes (``--mode``, ``;``-separated ``key=value``):
   slots=k,v        which slots are native (k, v, or both); default none (= the mapped arm, a sanity re-run)
   layers=a-b       receiver layers to splice (inclusive), default all
-  rows=all|user|assistant|ask   positions to splice: every context row, rows inside the history's user / assistant
-                   turns (from <|im_start|> to <|im_end|> inclusive, by role), default all
+  rows=all|user|assistant|gold|instances   positions to splice: every context row, rows inside the history's user /
+                   assistant turns (from <|im_start|> to <|im_end|> inclusive, by role), MRCR oracles: only the gold
+                   reply's turn / every reply to the same request (native rows computed in the full context), default all
   heads=a-b        KV heads to splice (column blocks of head_dim), default all
 
   python scratchpads/mrcr/probe.py --pipeline configs/pipelines/mrcr-night.toml --eval mrcr@off --mode "slots=k"
@@ -45,11 +46,23 @@ def parse_mode(text: str) -> dict:
     return out
 
 
-def role_rows(ids: list[int], tok, role: str) -> torch.Tensor:
-    """Bool [T]: positions inside history turns of ``role`` (<|im_start|>role ... <|im_end|> inclusive)."""
+GOLD: dict[str, tuple[set[int], set[int]]] = {}
+"""MRCR oracle rows: sha of the prefix ids -> (assistant-turn ordinals of the gold reply, of every reply to the same
+request); filled in main for rows=gold / rows=instances."""
+
+
+def prefix_key(ids) -> str:  # noqa: ANN001
+    import hashlib
+
+    return hashlib.sha256(json.dumps([int(i) for i in ids]).encode()).hexdigest()
+
+
+def role_rows(ids: list[int], tok, role: str, which: set[int] | None = None) -> torch.Tensor:
+    """Bool [T]: positions inside history turns of ``role`` (<|im_start|>role ... <|im_end|> inclusive); ``which``
+    = only those turns of the role (0-based ordinal among the role's turns)."""
     start, end = tok.convert_tokens_to_ids("<|im_start|>"), tok.convert_tokens_to_ids("<|im_end|>")
     mask = torch.zeros(len(ids), dtype=torch.bool)
-    i = 0
+    i, n_role = 0, 0
     while i < len(ids):
         if ids[i] == start:
             j = i + 1
@@ -57,7 +70,9 @@ def role_rows(ids: list[int], tok, role: str) -> torch.Tensor:
                 j += 1
             head = tok.decode(ids[i + 1:i + 3])
             if head.startswith(role):
-                mask[i:j + 1] = True
+                if which is None or n_role in which:
+                    mask[i:j + 1] = True
+                n_role += 1
             i = j + 1
         else:
             i += 1
@@ -88,6 +103,10 @@ def install(mode: dict, tok) -> None:
                 del out
                 if mode["rows"] == "all":
                     rows = torch.ones(t, dtype=torch.bool)
+                elif mode["rows"] in ("gold", "instances"):
+                    gold, inst = GOLD[prefix_key(self.ids)]
+                    rows = role_rows(list(self.ids), tok, "assistant", gold if mode["rows"] == "gold" else inst)
+                    assert rows.any(), "oracle rows not found"
                 else:
                     rows = role_rows(list(self.ids), tok, mode["rows"])
                 for name in mode["slots"]:
@@ -195,7 +214,20 @@ def main() -> None:
     speed = node_speed(p.ctx, node, p.ctx.pipeline)
     loaded = load_arm(body.spec, arm, body.pair, models=body.models(), speed=speed, rules=p.ctx.rules,
                       tokens=body.tokens)
-    install(parse_mode(a.mode), loaded.tok)
+    mode = parse_mode(a.mode)
+    if mode["rows"] in ("gold", "instances"):    # MRCR oracle rows (module doc)
+        from kvt.evals.protocol import build_prompt
+
+        for it in items:
+            g = it.gold[len(it.meta["prefix"]):].strip()
+            asst = [i for i, m in enumerate(it.history) if m.role == "assistant"]
+            gi = next(i for i in asst if it.history[i].content.strip() == g)
+            req = it.history[gi - 1].content
+            inst = {asst.index(i + 1) for i, m in enumerate(it.history[:-1]) if m.role == "user" and m.content == req
+                    and it.history[i + 1].role == "assistant"}
+            pr = build_prompt(body.spec, it, loaded.model, loaded.tok, qonly=False)
+            GOLD[prefix_key(pr.ids[:pr.context_len])] = ({asst.index(gi)}, inst)
+    install(mode, loaded.tok)
     root = ROOT / a.tag
     work = EvalWork(body.spec, "eval", body.n, ids=tuple(it.id for it in items), tokens=body.tokens)
     base, = run_works([work], arm, loaded, models=body.models(), speed=speed, rules=p.ctx.rules,
