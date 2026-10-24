@@ -524,3 +524,8 @@ override = { "stage2.data.prompts" = "generic-mrcr-mix-v2-qwen3", "stage2.data.n
 preset = "kvlingo"
 evals = "selection"
 override = { "stage2.data.prompts" = "task-mrcr-v2-qwen3", "stage2.data.n_train" = 240, "stage2.data.n_heldout" = 25, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.token_features" = "embed_t_tm1", "stage2.cont.source" = "student" }
+# Seed replica of mix_mrcr_tok (seed 0 -> 1): the only guard-keeping candidate (DevEval +.10*, LoCoMo slice +.062*).
+[maps.mix_mrcr_tok_r1]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage2.data.prompts" = "generic-mrcr-mix-v1-qwen3", "stage2.data.n_train" = 2976, "stage2.data.n_heldout" = 145, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.token_features" = "embed_t_tm1", "seed" = 1 }
