@@ -15,24 +15,27 @@
 #   mla_dsa  (GLM)               -> sup1k_tok       (token features for mla_dsa sources: CPU-tested, GPU smoke pending)
 #   gemma4*  (Gemma-4)           -> sup1k_nu15_p128_tok (E2B; gemma4_kv token features: CPU-tested, GPU smoke pending)
 # Stage-2 data (D43): every pair's [data].prompts is its generic-selfstudy-v3-* set (6 families incl. multichat, 1,656
-# rows, 120 held out, multichat histories up to 31,744 tokens), so configs/methods/_selfstudy.toml sizes stage 2 for it.
+# rows, 120 held out, multichat histories up to 31,744 tokens), so every generic kvlingo recipe on the pair's prompts
+# sets stage2.data n_train 1,536 / n_heldout 120 / prompt_cap 31,744 / context_len 32,768 (the preset _selfstudy keeps
+# the legacy 1,280 / 100 / 8,192 / 9,216 of the 1,380-row sets, so the legacy run records still reproduce).
 
 # ------------------------------------------------------------------------------------------------- generic maps
 [maps.sup1k]                    # the non-token KVLingo baseline (stage-1 docs at 32768 tokens, nu 8); the canonical
 preset = "kvlingo"              # recipe of mla_dsa (GLM) sources until a GPU smoke of token features there
 evals = "selection"
+override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768 }
 [maps.sup1k_nu16]               # the non-token baseline at nu 16 (Mistral's knee; that pair's legacy canonical)
 preset = "kvlingo"
 evals = "selection"
-override = { "stage1.nu" = 16 }
+override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.nu" = 16 }
 [maps.sup1k_nu16_tok]           # CANONICAL for ministral-3b -> mistral-128b: sup1k_nu16 + token features (one knob)
 preset = "kvlingo"
 evals = "selection"
-override = { "stage1.nu" = 16, "stage1.token_features" = "embed_t_tm1" }
+override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.nu" = 16, "stage1.token_features" = "embed_t_tm1" }
 [maps.sup1k_nu28]                 # datamix: every source layer in the band (Qwen3-1.7B has 28); stage 2 = sup1k's
 preset = "kvlingo"
 evals = "selection"
-override = { "stage1.nu" = 28 }
+override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.nu" = 28 }
 # Stage 2 on LONG self-study contexts (user 2026-10-23): one knob vs sup1k = the stage-2 prompt set, built with the
 # pair's own tokenizer at stage-2 context length L = 32768 and answer budget A = 1024 (scripts/build_selfstudy.py;
 # every prompt <= L - A); prompt_cap / context_len follow it (coupled: context_len = prompt_cap + cont.length). Same
@@ -56,7 +59,7 @@ override = { "stage2.data.prompts" = "generic-selfstudy-retr-qwen3-v1", "stage2.
 [maps.sup1k_s1retr]               # R2: stage-1 pool only (stage 2 = sup1k's v1 data): isolates stage 1
 preset = "kvlingo"
 evals = "selection"
-override = { "stage1.docs.name" = "generic-mix-v1-retr" }
+override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.docs.name" = "generic-mix-v1-retr" }
 # datamix diagnostics (stage 1 only = stage2 none; nu = the relative-depth band; stats shared with sup1k)
 [maps.s1_nu8]                     # D1: sup1k's stage 1 alone (how much does stage 2 add on RULER?)
 preset = "kvlingo"
@@ -81,7 +84,7 @@ override = { "stage2" = "none", "stage1.docs.name" = "generic-mix-v1-retr" }
 [maps.sup1k_qnative]
 preset = "kvlingo"
 evals = "selection"
-override = { "stage2.data.mapped" = "context" }
+override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage2.data.mapped" = "context" }
 [maps.sup1k_retr_qnative]         # = sup1k_retr + the native question
 preset = "kvlingo"
 evals = "selection"
@@ -105,11 +108,11 @@ override = { "stage2" = "none", "stage1.k_gain" = "variance" }
 [maps.sup1k_copykl]               # vs sup1k: copy_weight 0 -> 10
 preset = "kvlingo"
 evals = "selection"
-override = { "stage2.loss.terms.kl.copy_weight" = 10.0, "stage2.loss.terms.kl.copy_ngram" = 8 }
+override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage2.loss.terms.kl.copy_weight" = 10.0, "stage2.loss.terms.kl.copy_ngram" = 8 }
 [maps.sup1k_qnative_copykl]       # vs sup1k_qnative: copy_weight 0 -> 10
 preset = "kvlingo"
 evals = "selection"
-override = { "stage2.data.mapped" = "context", "stage2.loss.terms.kl.copy_weight" = 10.0, "stage2.loss.terms.kl.copy_ngram" = 8 }
+override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage2.data.mapped" = "context", "stage2.loss.terms.kl.copy_weight" = 10.0, "stage2.loss.terms.kl.copy_ngram" = 8 }
 [maps.sup1k_retr_qnative_copykl]  # vs sup1k_retr_qnative: copy_weight 0 -> 10 (the stage-2 set with UUID copies)
 preset = "kvlingo"
 evals = "selection"
@@ -143,14 +146,14 @@ override = { "stage2" = "none", "stage1.token_features" = "embed_t_tm1" }
 [maps.sup1k_tok_r1]               # seed replica of sup1k_tok (seed 0 -> 1): fit-to-fit variance of the token-feature win
 preset = "kvlingo"
 evals = "selection"
-override = { "stage1.token_features" = "embed_t_tm1", "seed" = 1 }
+override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.token_features" = "embed_t_tm1", "seed" = 1 }
 # Stage-2 adapter capacity (user 2026-10-23: "maybe slightly larger rank"): rank 16 -> 64, one knob each vs its rank-16
 # twin (report 1016 found rank 256 ~ rank 16 on the old map/data; re-test with token features and the copy family,
 # where copy data cost MRCR, a possible capacity trade-off).
 [maps.sup1k_tok_r64]              # vs sup1k_tok
 preset = "kvlingo"
 evals = "selection"
-override = { "stage1.token_features" = "embed_t_tm1", "stage2.adapter.rank" = 64 }
+override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.token_features" = "embed_t_tm1", "stage2.adapter.rank" = 64 }
 [maps.sup1k_tok_copy_r64]         # vs sup1k_tok_copy
 preset = "kvlingo"
 evals = "selection"
@@ -162,7 +165,7 @@ override = { "stage1.token_features" = "embed_t_tm1", "stage2.data.prompts" = "g
 [maps.sup1k_tok]                  # CANONICAL for gqa sources (Qwen3): + sup1k's stage 2 (vs sup1k)
 preset = "kvlingo"
 evals = "selection"
-override = { "stage1.token_features" = "embed_t_tm1" }
+override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.token_features" = "embed_t_tm1" }
 # Multi-hop ceiling test (branch chainrev, 2026-10-23; side by side with the winner sup1k_tok, which stays as it is):
 # RULER vt stays at .20 in every map arm (native 8B .53, 1.7B .65); the map answers hop 0 only and never follows a
 # reverse hop "Y = X". ONE knob vs sup1k_tok = the stage-2 prompt set: generic-selfstudy-v1's 1,380 rows verbatim + a
@@ -213,7 +216,7 @@ override = { "stage2" = "none", "stage1.token_features" = "embed_win" }
 [maps.sup1k_tokwin]               # + sup1k's stage 2 (vs sup1k_tok)
 preset = "kvlingo"
 evals = "selection"
-override = { "stage1.token_features" = "embed_win" }
+override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.token_features" = "embed_win" }
 
 # Round 5 (branch attnmap-r5), each ONE knob vs sup1k_tok (same stage 1 = s1_tok's map, same data / optimizer / stop).
 # * sup1k_tok_attn: + stage-2 attention-map distillation (kvt/train/loss_terms.py attn_map: per supervised row and
@@ -228,27 +231,27 @@ override = { "stage1.token_features" = "embed_win" }
 [maps.sup1k_tok_attn]
 preset = "kvlingo"
 evals = "selection"
-override = { "stage1.token_features" = "embed_t_tm1", "stage2.loss.terms.attn_map" = { kind = "attn_map", weight = 0.13, layer_every = 4 } }
+override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.token_features" = "embed_t_tm1", "stage2.loss.terms.attn_map" = { kind = "attn_map", weight = 0.13, layer_every = 4 } }
 [maps.sup1k_tok_attn_w2]
 preset = "kvlingo"
 evals = "selection"
-override = { "stage1.token_features" = "embed_t_tm1", "stage2.loss.terms.attn_map" = { kind = "attn_map", weight = 0.26, layer_every = 4 } }
+override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.token_features" = "embed_t_tm1", "stage2.loss.terms.attn_map" = { kind = "attn_map", weight = 0.26, layer_every = 4 } }
 [maps.sup1k_tok_mlp]
 preset = "kvlingo"
 evals = "selection"
-override = { "stage1.token_features" = "embed_t_tm1", "stage2.adapter" = { kind = "mlp", hidden = 16, activation = "gelu_erf", init_std = 0.02, train_means = false } }
+override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.token_features" = "embed_t_tm1", "stage2.adapter" = { kind = "mlp", hidden = 16, activation = "gelu_erf", init_std = 0.02, train_means = false } }
 [maps.sup1k_nu15]               # Gemma-4 E2B -> 31B: every E2B own-KV layer (15) per target (its nu sweep's best)
 preset = "kvlingo"
 evals = "selection"
-override = { "stage1.nu" = 15 }
+override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.nu" = 15 }
 [maps.sup1k_nu15_p128]          # CANONICAL for gemma-4-e2b -> gemma-4-31b (pre-D27 evidence): vs sup1k_nu15
 preset = "kvlingo"              # stage2.stop.patience 4 -> 128 checks (= the 640-step cap; keep the best): Gemma
 evals = "selection"             # stopped at step 80 = half an epoch (planning panel 10-23)
-override = { "stage1.nu" = 15, "stage2.stop.patience" = 128 }
+override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.nu" = 15, "stage2.stop.patience" = 128 }
 [maps.sup1k_nu15_p128_tok]      # sup1k_nu15_p128 + token features (one knob: stage1.token_features embed_t_tm1 = the
 preset = "kvlingo"              # SOURCE's raw input-embedding rows of t and t-1, D38; the block joins the sliding and
 evals = "selection"             # full groups); CPU-exactness-tested, GPU smoke pending
-override = { "stage1.nu" = 15, "stage2.stop.patience" = 128, "stage1.token_features" = "embed_t_tm1" }
+override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.nu" = 15, "stage2.stop.patience" = 128, "stage1.token_features" = "embed_t_tm1" }
 
 # Gemma-4 TYPE BANDS (stage1.band = "type_abs_depth", 2026-10-24, user spec via the Gemma session; D39;
 # kvt.methods.reldepth_ridge.type_abs_depth_bands, kvt.models.gemma4 TYPE_SLOTS): each receiver layer reads the nu
@@ -294,35 +297,35 @@ override = { "stage2" = "none", "stage1.band" = "type_abs_depth", "stage1.nu" = 
 [maps.sup1k_tad_nu2_p128]
 preset = "kvlingo"
 evals = "selection"
-override = { "stage1.band" = "type_abs_depth", "stage1.nu" = 2, "stage2.stop.patience" = 128 }
+override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.band" = "type_abs_depth", "stage1.nu" = 2, "stage2.stop.patience" = 128 }
 [maps.sup1k_tad_nu2_p128_tok]
 preset = "kvlingo"
 evals = "selection"
-override = { "stage1.band" = "type_abs_depth", "stage1.nu" = 2, "stage2.stop.patience" = 128, "stage1.token_features" = "embed_t_tm1" }
+override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.band" = "type_abs_depth", "stage1.nu" = 2, "stage2.stop.patience" = 128, "stage1.token_features" = "embed_t_tm1" }
 [maps.sup1k_tad_nu4_p128]
 preset = "kvlingo"
 evals = "selection"
-override = { "stage1.band" = "type_abs_depth", "stage1.nu" = 4, "stage2.stop.patience" = 128 }
+override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.band" = "type_abs_depth", "stage1.nu" = 4, "stage2.stop.patience" = 128 }
 [maps.sup1k_tad_nu4_p128_tok]
 preset = "kvlingo"
 evals = "selection"
-override = { "stage1.band" = "type_abs_depth", "stage1.nu" = 4, "stage2.stop.patience" = 128, "stage1.token_features" = "embed_t_tm1" }
+override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.band" = "type_abs_depth", "stage1.nu" = 4, "stage2.stop.patience" = 128, "stage1.token_features" = "embed_t_tm1" }
 [maps.sup1k_tad_nu8_p128]
 preset = "kvlingo"
 evals = "selection"
-override = { "stage1.band" = "type_abs_depth", "stage1.nu" = 8, "stage2.stop.patience" = 128 }
+override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.band" = "type_abs_depth", "stage1.nu" = 8, "stage2.stop.patience" = 128 }
 [maps.sup1k_tad_nu8_p128_tok]
 preset = "kvlingo"
 evals = "selection"
-override = { "stage1.band" = "type_abs_depth", "stage1.nu" = 8, "stage2.stop.patience" = 128, "stage1.token_features" = "embed_t_tm1" }
+override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.band" = "type_abs_depth", "stage1.nu" = 8, "stage2.stop.patience" = 128, "stage1.token_features" = "embed_t_tm1" }
 [maps.sup1k_tad_nuall_p128]
 preset = "kvlingo"
 evals = "selection"
-override = { "stage1.band" = "type_abs_depth", "stage1.nu" = 35, "stage2.stop.patience" = 128 }
+override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.band" = "type_abs_depth", "stage1.nu" = 35, "stage2.stop.patience" = 128 }
 [maps.sup1k_tad_nuall_p128_tok]
 preset = "kvlingo"
 evals = "selection"
-override = { "stage1.band" = "type_abs_depth", "stage1.nu" = 35, "stage2.stop.patience" = 128, "stage1.token_features" = "embed_t_tm1" }
+override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.band" = "type_abs_depth", "stage1.nu" = 35, "stage2.stop.patience" = 128, "stage1.token_features" = "embed_t_tm1" }
 
 # Qwen3.5 hybrid pair (qwen3.5-0.8b__qwen3.5-4b, branch qwen35-mapper): stage-1 nu counts BLOCKS of (L, L, L, F)
 # (kvt/methods/reldepth_ridge.py reldepth_bands), so nu 2 here is not the Qwen3 ladder's nu 2.
@@ -333,19 +336,19 @@ override = { "stage1.nu" = 2, "stage2" = "none" }
 [maps.sup1k_s2]                 # stage 2 (kvlingo rank-16 KL adapter) on the same nu = 2 stage-1 map; the CANONICAL
 preset = "kvlingo"              # (explicit non-token) recipe of qwen3_5 sources until a GPU smoke of sup1k_s2_tok
 evals = "selection"
-override = { "stage1.nu" = 2 }
+override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.nu" = 2 }
 [maps.sup1k_s2_tok]             # sup1k_s2 + token features (option A: the tok block joins every k / v / h group);
 preset = "kvlingo"              # defined, NOT run: the qwen3_5 canonical once a GPU smoke passes
 evals = "selection"
-override = { "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1" }
+override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1" }
 [maps.sup1k_s2_nu3]             # one-knob contrast vs sup1k_s2: stage1.nu 2 -> 3 blocks
 preset = "kvlingo"
 evals = "selection"
-override = { "stage1.nu" = 3 }
+override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.nu" = 3 }
 [maps.sup1k_s2_lr1e3]           # one-knob contrast vs sup1k_s2: stage2.optim.lr 3e-4 -> 1e-3
 preset = "kvlingo"
 evals = "selection"
-override = { "stage1.nu" = 2, "stage2.optim.lr" = 0.001 }
+override = { "stage2.data.n_train" = 1536, "stage2.data.n_heldout" = 120, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768, "stage1.nu" = 2, "stage2.optim.lr" = 0.001 }
 
 # Ministral-3B -> Mistral-128B long documents, round 1 (judged plan 2026-10-23; configs/pipelines/mistral-longdoc.toml):
 # does stage 1 on FEWER, LONGER natural docs beat 200 x 32,768 at long context? Stage-1-only maps (stage 2 = none),

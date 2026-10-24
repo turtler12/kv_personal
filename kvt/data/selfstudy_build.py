@@ -12,6 +12,8 @@ the budget rule, context length L and answer budget A)::
     python -m kvt.data.selfstudy_build pin-units --long <export_dir>            # once: the long units pin
     python -m kvt.data.selfstudy_build build ... --length-rule budget --add-family retrieval|copy|chain|tasks
     python -m kvt.data.selfstudy_build pin-chat-units <am-qwen3 draw.jsonl>     # once: the tasks family's chat units
+    python -m kvt.data.selfstudy_build add-multichat --model M --base <v1 / v2 set> --pool-pin <v3 pool> \\
+        --context-len 32768 --answers-cap 1024 --out-pin generic-selfstudy-v3-<r>   # + the multichat family (D43)
 
 **Per-pair sets** (lily-merge 2026-10-23, decision 4): ``--length-rule v1`` = v1's own rule (:class:`LegacyV1Fit`)
 with every count in the receiver's tokenizer and chat head (a Qwen3 receiver reproduces ``generic-selfstudy-v1`` byte
@@ -2863,7 +2865,6 @@ def pin_chat_units(draw: Path) -> Path:
 
 # ------------------------------------------------------------------------------------------------- multichat family
 MULTICHAT_FAMILY = "multichat"
-MULTICHAT_UNITS_PIN = "wildchat-multichat-units-v1"
 FAMILIES_MC = (*FAMILIES, MULTICHAT_FAMILY)
 
 
@@ -2872,14 +2873,14 @@ def multichat_command(model: str, base: str, pool_pin: str, context_len: int, an
             f"--context-len {context_len} --answers-cap {answers_cap} --out-pin {pin}")
 
 
-def config_toml_multichat(name: str, prov: Mapping[str, Any], *, base: str, cmd: str, n_rows: int,
+def config_toml_multichat(name: str, prov: Mapping[str, Any], *, base: str, cmd: str, n_rows: int, units_pin: str,
                           root: Path | None = None) -> str:
     """``configs/prompts/<name>.toml``: ``base``'s families / templates / assign / assemble verbatim + the multichat
     family (one template ``{ask}``: each row's final user turn is its fill), and the provenance."""
     src = ((root or paths.configs_dir()) / "prompts" / f"{base}.toml").read_text()
     i, j = src.index("# Row r of family f gets template"), src.index("# How the contexts were BUILT")
     what = (f"{name}: {base}'s 1,380 rows verbatim (same ids, contexts, instructions; their own length rule) plus a "
-            f"6th family 'multichat' of {n_rows} rows: real multi-turn chats (pin {MULTICHAT_UNITS_PIN}: "
+            f"6th family 'multichat' of {n_rows} rows: real multi-turn chats (pin {units_pin}: "
             "WildChat-4.8M, kvt/data/multichat.py), each row = the first k exchanges as the chat "
             "HISTORY (real prior turns in the receiver's chat format: the mapped prefix, markers included, as MRCR v2 "
             "presents a history) + a NEW native final user turn: half the rows the conversation's own next user "
@@ -2922,7 +2923,8 @@ def build_multichat(model: str, base: str, pool_pin: str, context_len: int, answ
     if len(base_rows) != per * len(FAMILIES) or [r["family"] for r in base_rows[:5]] != list(FAMILIES):
         raise ValueError(f"base set {base}: {len(base_rows)} rows are not {len(FAMILIES)} interleaved families")
     excl = pool_exclusion(pool_pin)
-    _um, units_sha, units = read_pin(MULTICHAT_UNITS_PIN)
+    units_pin = str(read_pin(pool_pin)[0]["provenance"]["multichat_build"]["units"]["pin"])   # the pool's own units
+    _um, units_sha, units = read_pin(units_pin)
     cands = [u for u in units if u["uid"] not in excl["uids"]]
     log(f"[multichat] {len(units):,} units, {len(units) - len(cands)} in stage-1 pool {pool_pin} excluded")
 
@@ -2976,7 +2978,7 @@ def build_multichat(model: str, base: str, pool_pin: str, context_len: int, answ
                      f"(context_cap {cfg.provenance.context_cap:,}, max_prompt {cfg.provenance.max_prompt:,})",
         "row_id": rules["row_id"] + "; multichat rows: multichat:<conversation uid>#<k> (k = exchanges in the "
                                     "history)",
-        "multichat_units": f"pin {MULTICHAT_UNITS_PIN} (sha256 {units_sha[:12]}...; WildChat-4.8M, "
+        "multichat_units": f"pin {units_pin} (sha256 {units_sha[:12]}...; WildChat-4.8M, "
                            "filters / decontamination / dedupe in its provenance, kvt/data/multichat.py) minus every "
                            f"conversation of the pair's stage-1 pool {pool_pin} (by uid: {len(units) - len(cands)} "
                            "excluded)",
@@ -3010,7 +3012,7 @@ def build_multichat(model: str, base: str, pool_pin: str, context_len: int, answ
             "derived_from": {"builder": "kvt/data/selfstudy_build.py + kvt/data/multichat.py (python -m "
                                         "kvt.data.selfstudy_build add-multichat)",
                              "base_set": base, "base_pin": cfg.contexts.pin, "base_sha256": base_sha,
-                             "units_pin": MULTICHAT_UNITS_PIN, "units_sha256": units_sha, "pool_pin": pool_pin,
+                             "units_pin": units_pin, "units_sha256": units_sha, "pool_pin": pool_pin,
                              "pool_sha256": str(excl["pool_sha256"]), "model": spec.name},
             "rules": dict(sorted(rules.items()))}
     cmd = multichat_command(model, base, pool_pin, context_len, answers_cap, pin)
@@ -3027,7 +3029,8 @@ def build_multichat(model: str, base: str, pool_pin: str, context_len: int, answ
         "stats": {"rows": len(out), "heldout": 120, "thinking": thinking, "per_family": st, "multichat": mc_counts,
                   "built_seconds": round(time.time() - t0)}})
     if config_out is not None:
-        config_out.write_text(config_toml_multichat(pin, prov, base=base, cmd=cmd, n_rows=per))
+        config_out.write_text(config_toml_multichat(pin, prov, base=base, cmd=cmd, n_rows=per,
+                                                     units_pin=units_pin))
     return {"pin": pin, "sha256": sha256_bytes(payload), "rows": len(out), "per_family": st, "multichat": mc_counts,
             "seconds": round(time.time() - t0)}
 

@@ -284,5 +284,5 @@ def test_gemma4_pipeline_plans() -> None:
     path = Path(__file__).resolve().parents[2] / "configs" / "pipelines" / "gemma4.toml"
     dag = plan(load_context(path, gpus=Gpus.parse("4x141")))
     assert not dag.errors(), errors(dag)
-    assert nodes(dag, "eval", arm="map:sup1k_nu15_p128", eval="deveval@off")
+    assert nodes(dag, "eval", arm="map:sup1k_nu15_p128_tok", eval="deveval@off")   # D42
     assert len(nodes(dag, "fit")) == 1

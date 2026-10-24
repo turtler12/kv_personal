@@ -105,10 +105,10 @@ def test_thinking_rules(tree: dict[str, object]) -> None:
     # an answers endpoint that hides the reasoning cannot carry supervise = "think"
     eps = dict(tree["endpoints"])   # type: ignore[call-overload]
     eps["glm5.3-zai-fp8"] = R(eps["glm5.3-zai-fp8"], reasoning_returned="none")
-    entry = glm.maps["sup1k"]
+    entry = glm.maps["sup1k_tok"]
     st2 = entry.method.stage2
     think = R(entry.method, stage2=R(st2, cont=R(st2.cont, supervise="think", window="span")))
-    _fails(R(glm, maps={**glm.maps, "sup1k": R(entry, method=think)}), gjob, {**tree, "endpoints": eps},
+    _fails(R(glm, maps={**glm.maps, "sup1k_tok": R(entry, method=think)}), gjob, {**tree, "endpoints": eps},
            "full reasoning")
 
 

@@ -51,6 +51,9 @@ def test_filters() -> None:
     paste = [dict(m) for m in ok]
     paste[0]["content"] = " ".join(f"p{j}" for j in range(30000))
     assert f(paste, language="English", flagged=False) == "one_paste"
+    junk = [dict(m) for m in ok]
+    junk[1]["content"] += " 0." + "0112359550561797752808988764044943820224719101123595505617977528089887640449438202247" * 300
+    assert f(junk, language="English", flagged=False) == "junk"
 
 
 def _rows(convs: list[dict[str, object]], n: int, budget: int = 32000):  # noqa: ANN202

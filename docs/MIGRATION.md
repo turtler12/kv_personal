@@ -185,6 +185,33 @@ alike-after .856, absent .10 pass. DevEval v2: 500 items / 76 repositories; vs v
 v1's 28k rule) is in and `playhouse.signals.Signal.disconnect` out, the other 499 byte-equal; with the 28k Qwen3 rule
 re-enabled the builder reproduces `deveval-eval-v1.json` item for item (pod test).
 
+### v3 pins: the multichat family (2026-10-24, branch multichat-v3; D42 / D43 / D44)
+
+Built on the pod (CPU, `source scripts/env.sh`, `--cache-dir /dev/shm/hf-hub`); WildChat-4.8M parquets in /dev/shm.
+Unused pins kept on disk: `multichat-units-v1` (LMSYS + WildChat, superseded by the user's "WildChat only"),
+`wildchat-multichat-units-v2` (sha `af99944c79069a3f...`, 25,747 conversations: + the junk filter 8b, 456 dropped; for a v4 round), the LMSYS-based v3 builds in
+`/root/kvt/data_unused/lmsys_wildchat/`.
+
+| pin | tokenizer / format | sha256 (data file) | built by | used by |
+|---|---|---|---|---|
+| `wildchat-multichat-units-v1` | none (26,171 conversations) | `e0d912ab1b22c2d9...` | `python -m kvt.data.multichat pin-units --wildchat-4.8m <snapshot of allenai/WildChat-4.8M@c827c6df> --jobs 64` (code before the 8b junk filter, commit 4efdff08) | every v3 pin |
+| `generic-mix-v3-qwen3` | qwen3-1.7b / qwen3 | `3b95278da4bf4587...` | `python -m kvt.data.pool build generic-mix-v3-qwen3 --rule generic-mix-v3` | Qwen3 pairs |
+| `generic-mix-v3-qwen3.5` | qwen3.5-4b / qwen3_5 | `f3063c6f93fa1bc8...` | same rule | Qwen3.5 receivers |
+| `generic-mix-v3-qwen3.8` | qwen3.8-27b / qwen3_8 | `6a4c491c1665640b...` | same rule | Qwen3.8 pairs |
+| `generic-mix-v3-gemma4` | gemma-4-31b / gemma4 | `d25d7a51723d755d...` | same rule | Gemma pairs |
+| `generic-mix-v3-mistral-128b` | mistral-128b / mistral3 | `f073970874ec82e0...` | same rule | Ministral -> Mistral |
+| `generic-mix-v3-glm5.3` | glm5.3 / glm5 | `131563469d9e8f04...` | same rule | GLM |
+| `generic-selfstudy-v3-qwen3` | qwen3-8b | `8a4b690f523b24ab...` (prompt_sha `1aa550d062ae97eb`) | `python -m kvt.data.selfstudy_build add-multichat --model qwen3-8b --base generic-selfstudy-v1 --pool-pin generic-mix-v3-qwen3 --context-len 32768 --answers-cap 1024 --out-pin generic-selfstudy-v3-qwen3 --config-out configs/prompts/generic-selfstudy-v3-qwen3.toml` | Qwen3 pairs |
+| `generic-selfstudy-v3-qwen3.5` | qwen3.5-4b | `1e82f157ed1f62ef...` (`e497c523d6dde445`) | same with `--model qwen3.5-4b --base generic-selfstudy-v2-qwen3.5 --pool-pin generic-mix-v3-qwen3.5` | Qwen3.5 receivers |
+| `generic-selfstudy-v3-qwen3.8` | qwen3.8-27b | `fe978d811d6534ce...` (`868fe113caf10e68`) | `--model qwen3.8-27b --base generic-selfstudy-v2-qwen3.8 --pool-pin generic-mix-v3-qwen3.8` | Qwen3.8 pairs |
+| `generic-selfstudy-v3-gemma4` | gemma-4-31b | `171d458f554a9af0...` (`dd8ec0ed6a50eb61`) | `--model gemma-4-31b --base generic-selfstudy-v2-gemma4 --pool-pin generic-mix-v3-gemma4` | Gemma pairs |
+| `generic-selfstudy-v3-mistral-128b` | mistral-128b | `2c16cbeb4d903027...` (`d5f72088c2d1accf`) | `--model mistral-128b --base generic-selfstudy-v2-mistral-128b --pool-pin generic-mix-v3-mistral-128b` | Ministral -> Mistral |
+| `generic-selfstudy-v3-glm5.3` | glm5.3 | `5768660bcd1fdf8b...` (`5d31cee18cd8588e`) | `--model glm5.3 --base generic-selfstudy-v2-glm5.3 --pool-pin generic-mix-v3-glm5.3` | GLM |
+
+Re-keys: every pair's maps (new stage-1 pool -> new stats keys; new prompt set -> new answer sets: D37 restores the
+1,380 base rows from the stored v1 / v2 sets, only the 276 multichat rows are generated). Production pipelines list the
+token recipes only (D42).
+
 Durable copies: the pins are on the pod's hot disk (`/root/kvt/data/<pin>`) only; push them with one serialized writer
 (`kvt push data/<pin>` per pin, ~220 MB in all) before relying on another pod.
 

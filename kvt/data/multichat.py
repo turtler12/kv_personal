@@ -1,5 +1,5 @@
 """Real multi-turn chats, the 6th generic family ``multichat`` of stage 1 (``configs/pools/generic-mix-v3.toml``) and
-stage 2 (``generic-selfstudy-v3-*``): the units pin ``wildchat-multichat-units-v1`` and the stage-2 row rule.
+stage 2 (``generic-selfstudy-v3-*``): the units pin ``wildchat-multichat-units-v2`` and the stage-2 row rule.
 
 **Source** (pinned revision, :data:`SOURCES`): WildChat-4.8M only, its non-toxic release (user decisions 2026-10-24:
 WildChat only). The source models' (GPT-3.5 / 4 / 4o / 4.1 / o1) assistant turns are kept as the history's assistant turns (that
@@ -21,12 +21,17 @@ open for review, docs/CANONICAL_RECIPE.md decision log):
 7. not degenerate (user 2026-10-24): the whole chat's unique word-13-gram ratio (unique / all 13-grams) >= 0.5, and
    less than half of its longest message's 13-grams occur in its other messages (no echo of the transcript);
 8. not one big paste: the longest message holds at most :data:`LONGEST_SHARE` of the chat's chars (agent);
+8b. not junk: at most :data:`LONG_WORD_MAX` of the chars sit in whitespace-free runs longer than :data:`LONG_WORD`
+   chars (agent: digit expansions, base64, ``\\uXXXX``-escaped JSON; the word 13-grams of filter 7 cannot see them);
 9. 13-gram decontamination (``kvt.data.longdoc.decontaminate``: the refined rule) against the items of EVERY bench of
    ``kvt.evals.benches`` (MRCR, RULER, QuALITY, LongBench v2, DevEval, MATH-500, ZebraLogic, ARC, ...) and LoCoMo
    (pin ``eval-locomo-v1``) (user);
 10. duplicates: one conversation per first-user-message (sha256 of the stripped text), the longest kept, across AND
     within sources (agent: this also removes regenerated / continued copies of one session that would
     otherwise sit on both sides of the stage-1 / stage-2 split).
+
+Pins: ``wildchat-multichat-units-v1`` = filters 1-10 WITHOUT 8b (the units of the v3 pools / prompt sets, sha256
+e0d912ab...); ``wildchat-multichat-units-v2`` = with 8b (:data:`PIN`, for a later v4 round).
 
 A conversation whose text encodes to special tokens of a build's tokenizer is dropped at build time (the pool's /
 builder's existing ``plain_problems`` rule). Rows: ``{key, uid, group, source, model, license, messages, chars,
@@ -67,7 +72,7 @@ import numpy as np
 __all__ = ["BINS", "REFER_TEMPLATES", "SOURCES", "degeneracy", "filter_conv", "ordinal", "pin_units",
            "stage2_rows"]
 
-PIN = "wildchat-multichat-units-v1"
+PIN = "wildchat-multichat-units-v2"
 SALT = "multichat-v1"
 SOURCES: dict[str, dict[str, str]] = {
     "wildchat-4.8m": {"repo": "allenai/WildChat-4.8M", "revision": "c827c6df8fcf008219ffaffa4d1dd77491099367",
@@ -80,6 +85,7 @@ REP_MIN = 0.5
 ECHO_MAX = 0.5
 LONGEST_SHARE = 0.5
 AUTOGPT_PREFIX = "CONSTRAINTS:"
+LONG_WORD, LONG_WORD_MAX = 50, 0.1
 
 BINS: tuple[tuple[int, int], ...] = ((128, 2_048), (2_048, 4_096), (4_096, 8_192), (8_192, 16_384), (16_384, 1 << 30))
 """History-token bins of the stage-2 rows (the history as the receiver renders it before a new user turn, without
@@ -129,7 +135,7 @@ def degeneracy(messages: Sequence[Mapping[str, str]]) -> tuple[float, float]:
 
 
 def filter_conv(messages: Sequence[Mapping[str, str]], *, language: str, flagged: bool) -> str | None:
-    """The first filter of 1-8 (module doc) that drops a conversation, or None (kept)."""
+    """The first filter of 1-8b (module doc) that drops a conversation, or None (kept)."""
     roles = [m["role"] for m in messages]
     if (len(roles) < 4 or len(roles) % 2 or roles[0::2] != ["user"] * (len(roles) // 2)
             or roles[1::2] != ["assistant"] * (len(roles) // 2)):
@@ -150,6 +156,8 @@ def filter_conv(messages: Sequence[Mapping[str, str]], *, language: str, flagged
         return "degenerate"
     if max(len(m["content"]) for m in messages) > LONGEST_SHARE * len(text):
         return "one_paste"
+    if sum(len(w) for w in text.split() if len(w) > LONG_WORD) > LONG_WORD_MAX * len(text):
+        return "junk"
     return None
 
 
@@ -227,7 +235,7 @@ def _read_file(args: tuple[str, str]) -> tuple[str, str, Counter[str], list[dict
 
 
 def pin_units(raw: Mapping[str, Path], *, jobs: int = 48, log: Callable[[str], None] = print) -> dict[str, Any]:
-    """Build ``data/wildchat-multichat-units-v1/`` on hot disk from the local snapshots ``raw[source]`` of :data:`SOURCES`
+    """Build ``data/wildchat-multichat-units-v2/`` on hot disk from the local snapshots ``raw[source]`` of :data:`SOURCES`
     (``huggingface_hub.snapshot_download(repo, revision=...)`` dirs). Returns the manifest's stats."""
     from kvt import paths
     from kvt.data import longdoc as LD
@@ -302,6 +310,7 @@ FILTER_RULES = {
     "degenerate": f"unique word-13-gram ratio >= {REP_MIN} and < {ECHO_MAX:.0%} of the longest message's 13-grams in "
                   "the other messages",
     "one_paste": f"the longest message holds <= {LONGEST_SHARE:.0%} of the chat's chars",
+    "junk": f"<= {LONG_WORD_MAX:.0%} of the chars in whitespace-free runs longer than {LONG_WORD} chars",
     "decontam": "13-gram rule vs every kvt.evals.benches eval item set + LoCoMo",
     "duplicate_first_user": "one conversation per sha256(first user message stripped), the longest kept (ties: uid)",
 }
@@ -399,7 +408,7 @@ def _dest(source: str) -> str:
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m kvt.data.multichat", description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    p = sub.add_parser("pin-units", help="build data/wildchat-multichat-units-v1 from local snapshots of the pinned sources")
+    p = sub.add_parser("pin-units", help="build data/wildchat-multichat-units-v2 from local snapshots of the pinned sources")
     for s in SOURCES:
         p.add_argument(f"--{s}", dest=_dest(s), type=Path, required=True, help=f"snapshot dir of {SOURCES[s]['repo']}@"
                                                                 f"{SOURCES[s]['revision'][:8]}")
