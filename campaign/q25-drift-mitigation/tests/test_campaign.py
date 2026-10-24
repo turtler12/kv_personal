@@ -146,3 +146,33 @@ def test_measured_smoke_summary_matches_raw_benchmark_rows():
         "baseline-win2048-eval.json": "frozen_transfer_window2048",
     }.items():
         assert measured[filename] == pytest.approx(summary["quality_means"][key])
+
+
+def test_grouped_benchmark_profile_uses_exact_paired_rows():
+    results = HERE / "results"
+    profiles = plot_results.benchmark_profiles(results)
+    transfer = "3B→72B transfer\n+ 2,048-token refresh"
+    assert profiles == {
+        "arc_challenge_abcd": {
+            "3B native": 0.90, "7B native": 0.95, transfer: 0.15, "72B native": 0.95,
+        },
+        "quality_abcd": {
+            "3B native": 0.80, "7B native": 0.60, transfer: 0.70, "72B native": 0.90,
+        },
+        "contractnli_abcd": {
+            "3B native": 0.30, "7B native": 0.30, transfer: 0.65, "72B native": 0.90,
+        },
+        "longhealth_abcd": {
+            "3B native": 0.75, "7B native": 0.80, transfer: 0.65, "72B native": 0.90,
+        },
+    }
+    means = {
+        series: sum(row[series] for row in profiles.values()) / len(profiles)
+        for series, _color in plot_results.PROFILE_SERIES
+    }
+    assert means == pytest.approx({
+        "3B native": 0.6875,
+        "7B native": 0.6625,
+        transfer: 0.5375,
+        "72B native": 0.9125,
+    })

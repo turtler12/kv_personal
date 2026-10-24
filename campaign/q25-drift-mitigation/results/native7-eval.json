@@ -1,0 +1,34 @@
+{
+  "command": "python campaign/q25-drift-mitigation/native_baseline.py --model q25-7B --examples 20 --device cuda:0 --output campaign/q25-drift-mitigation/results/native7-eval.json",
+  "device": "NVIDIA H100 80GB HBM3",
+  "dtype": "bfloat16",
+  "examples": 20,
+  "model": "q25-7B",
+  "option_format": "letters",
+  "rows": [
+    {
+      "benchmark": "arc_challenge_abcd",
+      "correct": 19,
+      "n": 20,
+      "score": 0.95
+    },
+    {
+      "benchmark": "quality_abcd",
+      "correct": 12,
+      "n": 20,
+      "score": 0.6
+    },
+    {
+      "benchmark": "contractnli_abcd",
+      "correct": 6,
+      "n": 20,
+      "score": 0.3
+    },
+    {
+      "benchmark": "longhealth_abcd",
+      "correct": 16,
+      "n": 20,
+      "score": 0.8
+    }
+  ]
+}

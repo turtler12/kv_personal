@@ -15,6 +15,18 @@ LABELS = {
     "baseline-win2048-eval.json": "Frozen map\nrefresh 2,048",
 }
 COLORS = ["#8d949b", "#d95f59", "#e58b45", "#7f8c8d", "#4f8a63"]
+BENCHMARK_LABELS = {
+    "arc_challenge_abcd": "ARC-Challenge",
+    "quality_abcd": "QuALITY",
+    "contractnli_abcd": "ContractNLI",
+    "longhealth_abcd": "LongHealth",
+}
+PROFILE_SERIES = (
+    ("3B native", "#9aa1a7"),
+    ("7B native", "#4c78a8"),
+    ("3B→72B transfer\n+ 2,048-token refresh", "#e45756"),
+    ("72B native", "#202124"),
+)
 
 
 def transfer_mean(path: Path) -> float:
@@ -32,6 +44,68 @@ def transfer_mean(path: Path) -> float:
 
 def measured_means(results_dir: Path) -> dict[str, float]:
     return {name: transfer_mean(results_dir / name) for name in LABELS}
+
+
+def benchmark_profiles(results_dir: Path) -> dict[str, dict[str, float]]:
+    """Return exact paired n=20 scores for all four model arms and benchmarks."""
+    paired = json.loads((results_dir / "baseline-win2048-eval.json").read_text())
+    native7 = json.loads((results_dir / "native7-eval.json").read_text())
+    seven_by_benchmark = {row["benchmark"]: float(row["score"]) for row in native7["rows"]}
+    profiles: dict[str, dict[str, float]] = {}
+    for row in paired["rows"]:
+        benchmark = row["benchmark"]
+        transfer_keys = [key for key in row if key.startswith("A->B") and not key.endswith("_ci")]
+        if len(transfer_keys) != 1:
+            raise ValueError(f"expected one transfer score for {benchmark}: {transfer_keys}")
+        if benchmark not in seven_by_benchmark:
+            raise ValueError(f"native 7B result missing benchmark {benchmark}")
+        if int(row["n"]) != 20:
+            raise ValueError(f"expected 20 paired examples for {benchmark}")
+        profiles[benchmark] = {
+            "3B native": float(row["A->A"]),
+            "7B native": seven_by_benchmark[benchmark],
+            "3B→72B transfer\n+ 2,048-token refresh": float(row[transfer_keys[0]]),
+            "72B native": float(row["B->B"]),
+        }
+    if set(profiles) != set(BENCHMARK_LABELS):
+        raise ValueError(f"unexpected benchmark set: {sorted(profiles)}")
+    return profiles
+
+
+def render_benchmark_profile(results_dir: Path, output: Path) -> dict[str, Any]:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    profiles = benchmark_profiles(results_dir)
+    benchmarks = list(BENCHMARK_LABELS)
+    x = np.arange(len(benchmarks))
+    width = 0.19
+    fig, ax = plt.subplots(figsize=(12.2, 6.3))
+    for index, (series, color) in enumerate(PROFILE_SERIES):
+        values = [profiles[benchmark][series] for benchmark in benchmarks]
+        offset = (index - 1.5) * width
+        bars = ax.bar(x + offset, values, width, label=series, color=color,
+                      edgecolor="#303030", linewidth=0.55)
+        for bar, value in zip(bars, values):
+            ax.text(bar.get_x() + bar.get_width() / 2, value + .018, f"{value:.2f}",
+                    ha="center", va="bottom", fontsize=9, fontweight="bold" if "transfer" in series else "normal")
+    ax.set_xticks(x, [BENCHMARK_LABELS[name] for name in benchmarks])
+    ax.set_ylim(0, 1.08)
+    ax.set_ylabel("Accuracy")
+    ax.set_title("Qwen2.5 3B→72B: quality by benchmark with 2,048-token refresh", pad=58)
+    ax.grid(axis="y", alpha=.22)
+    ax.legend(frameon=False, loc="lower center", bbox_to_anchor=(.5, 1.01), ncol=4)
+    fig.text(.99, .018, "Exact paired smoke set · letters scoring · n=20 per benchmark and model",
+             ha="right", va="bottom", fontsize=9, color="#666")
+    fig.tight_layout(rect=(0, .04, 1, 1))
+    output.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(output, dpi=220, bbox_inches="tight", facecolor="white")
+    if output.suffix.lower() == ".png":
+        fig.savefig(output.with_suffix(".pdf"), bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+    return {"profiles": profiles, "output": str(output)}
 
 
 def render(results_dir: Path, output: Path) -> dict[str, Any]:
@@ -72,8 +146,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results-dir", type=Path, default=Path(__file__).with_name("results"))
     parser.add_argument("--output", type=Path, default=Path(__file__).with_name("results") / "drift_mitigation.png")
+    parser.add_argument("--benchmark-output", type=Path,
+                        default=Path(__file__).with_name("results") / "drift_mitigation_by_benchmark.png")
     args = parser.parse_args()
-    print(json.dumps(render(args.results_dir, args.output), indent=2, sort_keys=True))
+    report = {
+        "summary": render(args.results_dir, args.output),
+        "by_benchmark": render_benchmark_profile(args.results_dir, args.benchmark_output),
+    }
+    print(json.dumps(report, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":

@@ -90,6 +90,23 @@ Run focused CPU-only tests:
 pytest -q campaign/q25-drift-mitigation/tests/test_campaign.py
 ```
 
+Measure native 7B on the exact same deterministic 20-example selections used by the paired smoke screen:
+
+```bash
+python campaign/q25-drift-mitigation/native_baseline.py \
+  --model q25-7B --examples 20 --device cuda:0 \
+  --output campaign/q25-drift-mitigation/results/native7-eval.json
+```
+
+Regenerate both the mitigation summary and the grouped per-benchmark 3B/7B/transfer/72B figure:
+
+```bash
+python campaign/q25-drift-mitigation/plot_results.py
+```
+
+The grouped outputs are `results/drift_mitigation_by_benchmark.png` and `.pdf`. Every bar uses
+the same benchmark implementation, letters scoring, deterministic prefix selection, and `n=20`.
+
 ## Metrics and promotion gates
 
 Each metric row must contain `variant`, `quality_ratio`, `drift_reduction`, and `latency_overhead`. `failure_rate` is optional and defaults to zero. JSON input may be a list, `{ "metrics": [...] }`, `{ "rows": [...] }`, or one row per line in JSONL.
