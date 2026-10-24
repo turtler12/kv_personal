@@ -32,7 +32,9 @@ class KVTBackend:
             os.environ["Q25_FULL_RESOURCES"] = args.resource_factory
         shared = _load_full_factory_module()
         factory = shared._resource_factory()
-        resources = factory(arms=[], sweep_path=str(args.sweep), provenance={"purpose": "transfer-page"})
+        from core import ARMS
+        selected = [ARMS[name] for name in args.arms]
+        resources = factory(arms=selected, sweep_path=str(args.sweep), provenance={"purpose": "transfer-page"})
         if "performance_backend" not in resources:
             raise RuntimeError(
                 "resource factory must return performance_backend for phase-level timing; "

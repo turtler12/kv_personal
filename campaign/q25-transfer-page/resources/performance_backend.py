@@ -92,7 +92,7 @@ class PerformanceBackend:
 
         return {
             "implementation": "q25-transfer-page/resources/performance_backend.py",
-            "models": list(MODEL_NAMES),
+            "models": list(self.models),
             "mapper_path": self.mapper_path,
             "mapper_digest": self.mapper_digest,
             "anchor_tokens": ANCHOR_TOKENS,
@@ -260,38 +260,54 @@ class PerformanceBackend:
 
 def create(*, arms: Sequence[Any], sweep_path: str | Path, provenance: Mapping[str, Any]) -> dict[str, Any]:
     """Load pinned 3B/7B/72B checkpoints and the frozen 3B-to-72B mapper."""
-    del arms, provenance
+    del provenance
     from kvt import store
     from kvt.mapper import load_mapper_artifact
     from kvt.modeling import QwenRotaryAdapter
     from kvt.registry import load_model
     from kvt.runconfig import RunConfig, register
 
+    required: list[str] = []
+    for arm in arms:
+        for name in (arm.source_model, arm.model):
+            if name and name not in required:
+                required.append(name)
+    if not required:
+        raise ValueError("at least one performance arm is required")
+
     models: dict[str, Any] = {}
     tokenizers: dict[str, Any] = {}
-    for name in MODEL_NAMES:
+    for name in required:
         kind = "source" if name == "q25-3B" else "target"
         bundle = load_model(name, device=_device(kind), dtype="bfloat16")
         models[name], tokenizers[name] = bundle.model.eval(), bundle.tokenizer
 
-    rc = RunConfig.from_dict(json.loads(Path(sweep_path).read_text()))
-    calibration = rc.calibration_spec()
-    register(rc)
-    record = store.find("q25-3B", "q25-72B", lam=rc.ridge_lambda,
-                        stride=calibration.capture_stride, standardize=False,
-                        calib_key=calibration.key(), method=rc.method, k=None)
-    if record is None:
-        raise FileNotFoundError(
-            f"missing frozen mapper q25-3B->q25-72B @ {calibration.key()} ({rc.method})"
-        )
     resources: dict[str, Any] = {
         "models": models,
         "tokenizers": tokenizers,
-        "mapper": load_mapper_artifact(record.path, device=_device("target")),
-        "mapper_path": record.path,
-        "mapper_digest": record.digest,
-        "source_rope": QwenRotaryAdapter(models["q25-3B"]),
-        "target_rope": QwenRotaryAdapter(models["q25-72B"]),
+        "mapper": None,
+        "mapper_path": "",
+        "mapper_digest": "",
+        "source_rope": None,
+        "target_rope": None,
     }
+    if any(arm.kind == "transfer" for arm in arms):
+        rc = RunConfig.from_dict(json.loads(Path(sweep_path).read_text()))
+        calibration = rc.calibration_spec()
+        register(rc)
+        record = store.find("q25-3B", "q25-72B", lam=rc.ridge_lambda,
+                            stride=calibration.capture_stride, standardize=False,
+                            calib_key=calibration.key(), method=rc.method, k=None)
+        if record is None:
+            raise FileNotFoundError(
+                f"missing frozen mapper q25-3B->q25-72B @ {calibration.key()} ({rc.method})"
+            )
+        resources.update(
+            mapper=load_mapper_artifact(record.path, device=_device("target")),
+            mapper_path=record.path,
+            mapper_digest=record.digest,
+            source_rope=QwenRotaryAdapter(models["q25-3B"]),
+            target_rope=QwenRotaryAdapter(models["q25-72B"]),
+        )
     resources["performance_backend"] = PerformanceBackend(resources)
     return resources
