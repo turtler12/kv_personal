@@ -22,7 +22,7 @@ import numpy as np
 ARMS = ("native-3b", "native-7b", "transfer-3b-72b", "native-72b")
 TRANSFER = "transfer-3b-72b"
 BASELINES = ("native-3b", "native-7b")
-DEFAULT_SEED = 20251024
+DEFAULT_SEED = 20261024
 DEFAULT_RESAMPLES = 20_000
 
 
@@ -108,7 +108,13 @@ def _dataset(case: Mapping[str, Any], task: str) -> str:
 
 def _expected_atoms(case: Mapping[str, Any]) -> list[str]:
     source = _source(case)
-    value = source.get("expected_answer_atoms", case.get("expected_answer_atoms", case.get("expected")))
+    source_expected = source.get("expected")
+    if isinstance(source_expected, Mapping):
+        source_expected = source_expected.get("expected_answer_atoms", source_expected.get("answer"))
+    value = source.get(
+        "expected_answer_atoms",
+        case.get("expected_answer_atoms", source_expected if source_expected is not None else case.get("expected")),
+    )
     if isinstance(value, str):
         return [value]
     if isinstance(value, Sequence):
@@ -142,7 +148,10 @@ def score_result(row: Mapping[str, Any], case: Mapping[str, Any]) -> dict[str, A
 
         bench = REASON_BENCHES["zebralogic"]
         source = _source(case)
-        expected = source.get("expected", source.get("answer", case.get("expected")))
+        expected = source.get(
+            "expected_answer",
+            source.get("expected", source.get("answer", case.get("expected_answer", case.get("expected")))),
+        )
         item = ReasonItem(
             id=str(case.get("id") or row.get("case_id")),
             context=str(source.get("context", case.get("prefix", ""))),

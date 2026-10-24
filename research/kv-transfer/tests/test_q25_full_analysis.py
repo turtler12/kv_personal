@@ -44,12 +44,25 @@ def test_repository_native_scoring_routes():
     assert ruler["details"]["containment"] == 1.0
     assert ruler["details"]["exact_set_match"] is False
 
+    nested_ruler = analyze.score_result(
+        {"case_id": "r2", "task": "niah_single_2", "output": {"text": "the key is 1234567"}},
+        {"id": "r2", "task": "niah_single_2", "source": {"expected": {"expected_answer_atoms": ["1234567"]}}},
+    )
+    assert nested_ruler["score"] == 1.0
+
     zebra = analyze.score_result(
         {"case_id": "z", "task": "zebralogic", "output": {"text": "</think> Answer: C"}},
         {"id": "z", "task": "zebralogic", "expected": "C", "source": {"answer": "C", "context": "puzzle", "question": "question"}},
     )
     assert zebra["score"] == 1.0
     assert zebra["details"]["extracted"] == "C"
+
+    raw_zebra = analyze.score_result(
+        {"case_id": "z2", "task": "zebralogic", "output": {"text": "Answer: B"}},
+        {"id": "z2", "task": "zebralogic", "expected_answer": "B", "context": "puzzle", "question": "question"},
+    )
+    assert raw_zebra["score"] == 1.0
+    assert raw_zebra["details"]["expected"] == "B"
 
 
 def test_paired_bootstrap_is_deterministic_and_paired():
