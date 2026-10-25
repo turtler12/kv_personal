@@ -83,7 +83,7 @@ def test_bad_components() -> None:
             call()
 
 
-def test_hot_only(roots: tuple[Path, Path]) -> None:
+def test_hot_only(roots: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     _, h = roots
     hh = h / "_hot"
     assert P.weights_cache("disk") == hh / "weights" and P.weights_cache("shm") == P.SHM_WEIGHTS
@@ -106,12 +106,17 @@ def test_hot_only(roots: tuple[Path, Path]) -> None:
     with pytest.raises(ValueError):
         P.weights_cache("nvme")  # type: ignore[arg-type]
     assert P.configs_dir() == P.repo_root() / "configs" and (P.repo_root() / "kvt" / "paths.py").is_file()
+    monkeypatch.setenv(P.ENV_CONFIGS, str(tmp_path / "snap"))
+    assert P.configs_dir() == tmp_path / "snap"
 
 
 def test_pod_id(monkeypatch: pytest.MonkeyPatch) -> None:
-    """``$KVT_POD`` names the pod (per-pod runner files); without it the host name does."""
+    """``$KVT_POD`` names the pod (per-pod runner files), else ``$RUNPOD_POD_ID``, else the host name."""
     monkeypatch.setenv("KVT_POD", "pod-7")
+    monkeypatch.setenv("RUNPOD_POD_ID", "rp-1")
     assert P.pod_id() == "pod-7"
     monkeypatch.delenv("KVT_POD")
+    assert P.pod_id() == "rp-1"
+    monkeypatch.delenv("RUNPOD_POD_ID")
     import socket
     assert P.pod_id() == socket.gethostname()
