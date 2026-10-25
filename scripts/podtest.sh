@@ -12,7 +12,7 @@ SRC="$(git rev-parse --show-toplevel)"
 DST=/root/kvc-test/$ID
 $SSH "mkdir -p $DST && [ -d $DST/kvt ] || cp -a /root/kvc_test/. $DST/"
 rsync -rltz --delete -e "$RSH" --exclude .git --exclude .venv --exclude __pycache__ --exclude '*.pyc' --exclude .claude \
-  --exclude weights --exclude final_plots --exclude reports "$SRC/kvt" "$SRC/configs" "$SRC/tests" "$SRC/scripts" \
+  --exclude weights --exclude final_plots --exclude reports "$SRC/kvt" "$SRC/configs" "$SRC/tests" "$SRC/scripts" "$SRC/docs" "$SRC/CLAUDE.md" \
   "$SRC/pyproject.toml" "$SRC/uv.lock" "$HOST:$DST/"
 rsync -rltRz -e "$RSH" "$SRC/./scratchpads/cleanup/legacy_rc" "$HOST:$DST/" 2>/dev/null || true
 CMD=$(printf '%q ' "$@")
