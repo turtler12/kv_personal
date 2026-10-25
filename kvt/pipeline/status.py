@@ -36,6 +36,7 @@ STALE_S = 120.0
 """A status file older than this (and not final) means its runner is gone or stuck."""
 SMI_HUNG_S = 60.0
 STARTUP_GRACE_S = 60.0   # no idle alerts before the runner's first launches
+LOG_SILENT_S = 1800.0    # a running step whose log is older than this is reported (steps print progress every 60 s)
 DISK_ALERT_FREE = 0.10
 TAIL_BYTES = 8192
 ROW_KINDS = frozenset({"eval", "native"})
@@ -445,6 +446,11 @@ class Monitor:
             hb = s.get("heartbeat_age_s")
             if s["status"] == "running" and hb is not None and hb > runner.rules.stale_after_s:
                 out.append(f"stale heartbeat {hb:.0f}s: {s['key']}")
+            if s["status"] == "running" and s.get("log"):   # a hung step keeps its heartbeat thread alive
+                with contextlib.suppress(OSError):
+                    silent = time.time() - paths.hot(str(s["log"])).stat().st_mtime
+                    if silent > LOG_SILENT_S:
+                        out.append(f"log silent {silent / 60:.0f} min (hung?): {s['key']}")
         done = frozenset(k for k, s in st.items() if s == "done")
         needed = runner._needed(done)
         pending = [k for k, s in st.items() if s in ("pending", "ready") and k in needed]
