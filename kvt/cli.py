@@ -1,18 +1,10 @@
-"""``kvt run|status|stop|step|answers|fit|eval|score|plot|weights|push|restore|list|show|smoke|perf|bench|migrate``.
+"""``kvt run|up|status|stop|step|fit|plot|weights|push|restore|list|show|smoke|perf|bench|migrate``.
 
-argparse parses every subcommand and each handler imports its module only when it runs, so ``kvt --help`` loads no
-torch. Work on artifacts goes through a pipeline: ``kvt run P`` runs its DAG, ``kvt step <key> --pipeline P`` runs one
-node by hand (pipeline claim + push included) and ``kvt answers|fit|eval|score P [--match GLOB]`` run every node of
-that kind by hand, in dependency order (their dependencies must be done). ``kvt list`` / ``kvt show`` describe the
-configs.
-
-``kvt step``, ``kvt perf`` and ``kvt fit --stage1-only`` launched by ``torchrun`` (a tensor-parallel step,
-``kvt.pipeline.tensor_parallel``) join the tensor-parallel group first (every rank runs the command; rank 0 writes and
-prints). Launched plainly, each re-launches itself under ``torchrun`` when its layout is tensor parallel: ``kvt step``
-when the node's planned ``Resources.tp`` > 1, ``kvt perf`` / ``kvt fit --stage1-only`` when the map recipe's training
-layout under the pair's ``tensor_parallel`` is (:func:`kvt.perf.perf_degree`, as a pipeline plans its stats / fit
-nodes). ``kvt answers|fit|eval|score P`` run a tensor-parallel node as a ``torchrun ... kvt step`` child, the others
-in-process. The runner launches its steps under ``torchrun`` itself (``--from-runner``: no re-launch).
+argparse parses every subcommand and each handler imports its module only when it runs (``kvt --help`` loads no
+torch). Work on artifacts goes through a pipeline: ``kvt up P`` starts its runner detached, ``kvt run P [--only KIND]
+[--match GLOB]`` runs (part of) its DAG in the foreground, ``kvt step <key> --pipeline P`` runs one node by hand.
+``kvt step``, ``kvt perf`` and ``kvt fit --stage1-only`` started plainly re-launch themselves under ``torchrun`` when
+their layout is tensor parallel; launched by torchrun they join the group first (rank 0 writes and prints).
 """
 
 from __future__ import annotations
@@ -35,8 +27,14 @@ LIST_KINDS = ("models", "endpoints", "prompts", "evals", "suites", "methods", "c
 def _run(a: argparse.Namespace) -> int:
     from kvt.pipeline.runner import run
 
-    return run(a.pipeline, plan_only=a.plan, takeover=a.takeover, replan=a.replan, kinds=a.only,
+    return run(a.pipeline, plan_only=a.plan, takeover=a.takeover, kinds=a.only, match=a.match,
                restore=not a.no_restore, gpus=a.gpus)
+
+
+def _up(a: argparse.Namespace) -> int:
+    from kvt.pipeline.runner import up
+
+    return up(a.pipelines, takeover=a.takeover)
 
 
 def _status(a: argparse.Namespace) -> int:
@@ -109,51 +107,11 @@ def _step(a: argparse.Namespace) -> int:
     return _in_group(lambda: run_step(a.pipeline, a.step_key, from_runner=a.from_runner, gpus=gpus))
 
 
-KIND_COMMANDS = {"answers": ("answers",), "fit": ("stats", "fit"), "eval": ("native", "eval"), "score": ("score",)}
-
-
-def _kind(a: argparse.Namespace) -> int:
-    """Every not-done node of the command's kinds (``KIND_COMMANDS``) matching ``--match``, by hand."""
-    import fnmatch
-
-    from kvt.pipeline.dag import load_context, plan
-    from kvt.pipeline.steps import run_step
-
-    dag = plan(load_context(a.pipeline))
-    kinds = KIND_COMMANDS[a.command]
-    keys = [k for k in dag.topo() if k.kind in kinds and fnmatch.fnmatchcase(k.name, a.match)]
-    rc = 0
-    for k in keys:
-        if dag.steps[k].done():
-            print(f"{k}: done")
-            continue
-        res = dag.steps[k].res
-        if res.tp > 1:   # tensor parallel: a torchrun child of kvt step, as the runner launches it
-            import subprocess
-            import sys
-
-            from kvt.pipeline.tensor_parallel import torchrun_argv
-
-            print(f"{k}: running (tensor parallel {res.tp})", flush=True)
-            argv = torchrun_argv([sys.executable, "-m", "kvt", "step", str(k), "--pipeline", str(a.pipeline)], res.tp)
-            got = subprocess.run(argv, env=_tp_env(res), check=False).returncode
-            if got:
-                raise SystemExit(f"{k}: failed (torchrun exit {got})")
-            continue
-        print(f"{k}: running", flush=True)
-        rc = run_step(a.pipeline, str(k), from_runner=False) or rc
-    return rc
-
-
 def _fit(a: argparse.Namespace) -> int:
-    """``kvt fit P`` (the pipeline's stats + fit nodes, :func:`_kind`) or ``kvt fit --pair P --map M --stage1-only
-    --nu 2,4,8`` (a stage-1 nu sweep of that map's recipe, :func:`kvt.fit.nu_sweep`)."""
-    if not a.stage1_only:
-        if a.pipeline is None or a.nu is not None or a.pair is not None:
-            raise SystemExit("kvt fit: give a pipeline, or --pair P --map M --stage1-only --nu N,N,...")
-        return _kind(a)
-    if a.pipeline is not None or None in (a.pair, a.map, a.nu):
-        raise SystemExit("kvt fit --stage1-only needs --pair, --map and --nu (and no pipeline)")
+    """``kvt fit --pair P --map M --stage1-only --nu 2,4,8``: a stage-1 nu sweep of that map's recipe
+    (:func:`kvt.fit.nu_sweep`); a pipeline's fits run with ``kvt run P --only fit``."""
+    if not a.stage1_only or None in (a.pair, a.map, a.nu):
+        raise SystemExit("kvt fit: --pair P --map M --stage1-only --nu N,N,... (a pipeline's fits: kvt run P --only fit)")
     nus = tuple(int(x) for x in a.nu.split(","))
     from kvt.perf import perf_degree
 
@@ -330,28 +288,36 @@ def build_parser() -> argparse.ArgumentParser:
 
     sp = cmd("run", _run, "Build the DAG of a pipeline and run it (resumable).")
     sp.add_argument("pipeline", type=Path, help="pipeline TOML")
-    sp.add_argument("--plan", action="store_true", help="build and check the DAG on CPU, diff the frozen plan, run "
-                    "nothing")
+    sp.add_argument("--plan", action="store_true", help="build and check the DAG, show what changed since the last "
+                    "run, run nothing")
     sp.add_argument("--gpus", metavar="NxGB", help="with --plan: plan for N GPUs of GB each (e.g. 2x288) instead of "
                     "this host's")
-    sp.add_argument("--replan", action="store_true",
-                    help="accept a plan that differs from the frozen plan.json (with --only: write the full plan)")
-    sp.add_argument("--takeover", action="store_true", help="take over this pipeline's claim from another pod "
-                    "(and ignore other pipelines' claims on its outputs)")
+    sp.add_argument("--replan", action="store_true", help=argparse.SUPPRESS)   # no-op: the current plan always runs
+    sp.add_argument("--takeover", action="store_true", help="take over a FRESH claim of another pod (a stale one "
+                    "is taken over automatically)")
     sp.add_argument("--only", action="append", default=[], metavar="KIND",
                     help="run only these step kinds and their dependencies (repeatable)")
+    sp.add_argument("--match", default="*", help="run only steps whose logical id matches this glob (and their "
+                    "dependencies), e.g. '<source>__<receiver>/*'")
     sp.add_argument("--no-restore", action="store_true", help="skip the restore before running")
+
+    sp = cmd("up", _up, "Start a pipeline's runner detached (restore + run; log <hot>/_hot/runner-<p>.log).")
+    sp.add_argument("pipelines", type=Path, nargs="+", metavar="pipeline", help="pipeline TOML")
+    sp.add_argument("--takeover", action="store_true", help="take over a fresh claim of another pod")
 
     sp = cmd("status", _status, "Show the DAG, running steps and GPU use.")
     sp.add_argument("pipeline", type=Path, help="pipeline TOML")
     sp.add_argument("--json", action="store_true")
 
-    sp = cmd("stop", _stop, "Stop running steps matching a glob.")
-    sp.add_argument("pattern", help="step-key or kind glob ('*' also stops the runner)")
-    mode = sp.add_mutually_exclusive_group(required=True)
+    sp = cmd("stop", _stop, "Stop the runner (its pipeline, or '*') or running steps matching a glob.")
+    sp.add_argument("pattern", help="the runner's pipeline TOML / name or '*' (stop the runner), or a step-key / kind "
+                    "glob")
+    mode = sp.add_mutually_exclusive_group()
     mode.add_argument("--finalize", dest="mode", action="store_const", const="finalize",
                       help="keep the best checkpoint and finish")
-    mode.add_argument("--pause", dest="mode", action="store_const", const="pause", help="exit, keep resume state")
+    mode.add_argument("--pause", dest="mode", action="store_const", const="pause",
+                      help="exit, keep resume state (the default)")
+    sp.set_defaults(mode="pause")
 
     sp = cmd("step", _step, "Run one DAG step (claims the pipeline and pushes, unless launched by the runner).")
     sp.add_argument("step_key", help="<kind>-<logical id>, as kvt run --plan lists it")
@@ -359,22 +325,13 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--from-runner", action="store_true", help=argparse.SUPPRESS)
     sp.add_argument("--gpus", metavar="NxGB", help=argparse.SUPPRESS)   # the runner's GPUs (see runner.step_command)
 
-    sp = cmd("fit", _fit, "Run the stats and fit steps of a pipeline by hand, or a stage-1 nu sweep of one map.")
-    sp.add_argument("pipeline", type=Path, nargs="?", help="pipeline TOML")
-    sp.add_argument("--match", default="*", help="glob on the step's logical id (e.g. '<source>__<receiver>/*')")
+    sp = cmd("fit", _fit, "A stage-1 nu sweep of one map (a pipeline's fits: kvt run P --only fit).")
     sp.add_argument("--stage1-only", action="store_true",
                     help="nu sweep: stage 1 of --map at every --nu from one moments pass, scored by the held-out "
                          "boundary NLL + NRMSE on its select docs (table + knee plot under stats/<pair>/<stats_key>/)")
     sp.add_argument("--pair", help="the pair (with --stage1-only)")
     sp.add_argument("--map", help="the pair's reldepth_ridge map whose recipe is swept (with --stage1-only)")
     sp.add_argument("--nu", help="comma-separated nu values, e.g. 2,4,8,16 (with --stage1-only)")
-
-    for name, help_ in (("answers", "Generate the answer sets of a pipeline by hand."),
-                        ("eval", "Run the native and mapped / control eval steps of a pipeline by hand."),
-                        ("score", "Run the score steps of a pipeline by hand.")):
-        sp = cmd(name, _kind, help_)
-        sp.add_argument("pipeline", type=Path, help="pipeline TOML")
-        sp.add_argument("--match", default="*", help="glob on the step's logical id (e.g. '<source>__<receiver>/*')")
 
     sp = cmd("plot", _plot, "Draw one plot (pair | ladder) of a pipeline: its plot step, by hand.")
     sp.add_argument("pipeline", type=Path, help="pipeline TOML")
