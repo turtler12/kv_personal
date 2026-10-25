@@ -10,7 +10,7 @@ Timing-only: the random map says nothing about quality.
 
 | pair | host | 8K | 16K | 32K | 64K |
 |---|---|---|---|---|---|
-| Ministral-3-3B → Mistral-Medium-3.5-128B | 4xH100 53.87 | 3289/351 (9.4x) | 7467/621 (12.0x) | 18208/1412 (12.9x) | 49801/4013 (12.4x) |
+| Ministral-3-3B → Mistral-Medium-3.5-128B | 4xH100 53.87 | 3289/351 (9.4x) | 7467/621 (12.0x) | 18208/1412 (12.9x) | 49823/4013 (12.4x) |
 | Qwen3-1.7B → Qwen3-4B | 4xH100 hannah | 231/166 (1.4x) | 568/328 (1.7x) | 1577/772 (2.0x) | ctx limit |
 | Qwen3-1.7B → Qwen3-8B | 4xH100 hannah | 328/169 (1.9x) | 770/332 (2.3x) | 2013/780 (2.6x) | ctx limit |
 | Qwen3-1.7B → Qwen3-14B | 4xH100 hannah | 525/175 (3.0x) | 1222/337 (3.6x) | 3153/784 (4.0x) | ctx limit |
