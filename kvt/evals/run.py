@@ -225,7 +225,8 @@ def run_works(works: Sequence[EvalWork], arm: ArmId, loaded: Loaded, *, models: 
             if spec.mode == "choice":
                 if loaded.decoder is None:
                     raise ValueError(f"{spec.id}: choice evals need a local decoding model")
-                jobs = [ChoiceJob(it, p, prefix(spec, p)) for it, p in prompts]
+                jobs = _by_document([ChoiceJob(it, p, prefix(spec, p)) for it, p in prompts],
+                                    key=lambda j: j.prefix.key if j.prefix is not None else j.item.id)
                 run_choice(spec, arm, jobs, loaded.decoder, speed=speed, served=dict(loaded.served or {}),
                            sink=writer)
                 finish()
