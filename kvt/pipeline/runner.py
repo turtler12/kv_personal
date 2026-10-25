@@ -992,7 +992,7 @@ def restore_token_tables() -> None:
     """Restore the durable eval token tables before planning (best effort: a plan builds what is missing)."""
     try:
         rep = sync.restore_report([paths.TOKEN_TABLES])
-    except (sync.DurableUnavailable, paths.RootNotSet, OSError) as e:
+    except (sync.DurableUnavailable, paths.RootNotSet, OSError, ValueError) as e:
         print(f"restore: token tables skipped ({e})", file=sys.stderr)
         return
     if rep.copied:
