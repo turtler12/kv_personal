@@ -25,7 +25,6 @@ from tests.guards._scan import Source, code_strings, identifiers, report, source
 CHAT = "kvt/models/chat.py"
 MODELS = "kvt/models/"
 PATHS = "kvt/paths.py"
-MIGRATE = "kvt/migrate/"   # reads legacy on-disk formats that were named after models (glm5_map, GLM contract)
 CONFIG = "kvt/config/"     # copies plain TOML tables; load.py checks a format has reasoning markers
 
 ENV_KEYS_ALLOWED = {
@@ -185,7 +184,7 @@ def test_no_model_names_outside_models() -> None:
     pattern = _alternation(model_words())
     hits = []
     for s in sources():
-        if s.under(MODELS, MIGRATE):
+        if s.under(MODELS):
             continue
         hits += [f"{s.rel}:{line}: {text[:80]!r}" for line, text in code_strings(s) if pattern.search(text)]
         hits += [f"{s.rel}:{line}: identifier {name}" for line, name in identifiers(s) if pattern.search(name)]
@@ -215,8 +214,7 @@ def test_no_old_code_imports() -> None:
             mods = [a.name for a in node.names] if isinstance(node, ast.Import) else \
                 [node.module or ""] if isinstance(node, ast.ImportFrom) else []
             hits += [f"{s.rel}:{node.lineno}: import {m}" for m in mods if m.split(".")[0] == "kvt_ref"]
-        if not s.under(MIGRATE):   # migrate runs the old code in a separate process with PYTHONPATH=<kvt_ref>
-            hits += _string_hits([s], re.compile(r"kvt_ref"))
+        hits += _string_hits([s], re.compile(r"kvt_ref"))
     _fail("references to the old code (~/kvt_ref)", hits, "The new kvt never imports or runs the old package.")
 
 

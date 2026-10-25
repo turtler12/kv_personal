@@ -1,9 +1,0 @@
-{
- "base": "1.7B",
- "bench": "qmsum",
- "epoch": 3,
- "name": "q_fkdf_lr5e-06_s0-ep3",
- "digest": "f41fd5aa8077d464",
- "saved": "2026-10-19 20:07:26",
- "tied_embeddings": true
-}

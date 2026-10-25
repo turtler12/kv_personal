@@ -1,4 +1,4 @@
-"""``kvt run|status|stop|step|answers|fit|eval|score|plot|weights|push|restore|list|show|smoke|perf|bench|migrate``.
+"""``kvt run|status|stop|step|answers|fit|eval|score|plot|weights|push|restore|list|show|smoke|perf``.
 
 argparse parses every subcommand and each handler imports its module only when it runs, so ``kvt --help`` loads no
 torch. Work on artifacts goes through a pipeline: ``kvt run P`` runs its DAG, ``kvt step <key> --pipeline P`` runs one
@@ -305,19 +305,6 @@ def _perf(a: argparse.Namespace) -> int:
     return _in_group(body)
 
 
-def _bench(a: argparse.Namespace) -> int:
-    from kvt.bench import bench
-
-    print(json.dumps(bench(a.pair, a.map, a.eval), indent=1, sort_keys=True, default=str))
-    return 0
-
-
-def _migrate(a: argparse.Namespace) -> int:
-    from kvt.migrate.cli import main as migrate_main
-
-    return migrate_main(a.args)
-
-
 # ------------------------------------------------------------------------------------------------- parser
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="kvt", description="Cross-model KV-cache transfer toolkit.")
@@ -421,14 +408,6 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--speed-of", type=Path, metavar="PIPELINE",
                     help="run with this pipeline TOML's [speed] (its steps' moments_device, tensor_parallel, "
                          "prefill_chunk ...) instead of the defaults; the pair's own speed still over it")
-
-    sp = cmd("bench", _bench, "Prefill-speedup benchmark of a mapped arm (rule 6).")
-    sp.add_argument("--pair", required=True)
-    sp.add_argument("--map", required=True)
-    sp.add_argument("--eval", required=True)
-
-    sp = cmd("migrate", _migrate, "One-time migration of legacy artifacts (kvt/migrate/cli.py).")
-    sp.add_argument("args", nargs=argparse.REMAINDER)
     return p
 
 

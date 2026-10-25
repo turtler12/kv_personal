@@ -6,9 +6,8 @@ attribute / dataclass field defaulting to a number other than 0, 1 or -1 (so mov
 not hide it). Enum members are not constants. Numbers used as subscripts (``sha[:16]``) do not count. Bools are not
 numbers.
 
-String rules (outside ``kvt/models/``, where ChatFormat owns prompt markup, and ``kvt/migrate/``, which reads legacy
-formats): a literal salt / namespace (a string literal argument of a seed / hash call, or of a ``salt=`` /
-``namespace=`` keyword), a literal prompt joiner (a whitespace-only literal with two or more newlines), and a
+String rules (outside ``kvt/models/``, where ChatFormat owns prompt markup): a literal salt / namespace (a string
+literal argument of a seed / hash call, or of a ``salt=`` / ``namespace=`` keyword), a literal prompt joiner (a whitespace-only literal with two or more newlines), and a
 module/class string constant named like a rule (``*_SALT``, ``*_PROMPT``, ``*_TEMPLATE``, ...).
 
 Each hit must be listed in ``constants_allowlist.py``; the allowlist may not keep entries that are gone.
@@ -31,7 +30,7 @@ _TRIVIAL = frozenset({0, 1, -1})
 _HINT = ("Each is a hidden constant (SPEC 2). Make it a config field (configs/globals.toml for shared rules), a pin "
          "provenance field, or a [speed] knob; only a true constant / numerics-only / ops value may stay, listed in "
          "tests/guards/constants_allowlist.py with its category and reason.")
-STRING_EXEMPT = ("kvt/models/", "kvt/migrate/")
+STRING_EXEMPT = ("kvt/models/",)
 _HASH_FN = re.compile(r"seed|sha\d*$|hash|digest|salt|^Random$", re.IGNORECASE)
 _SALT_KW = frozenset({"salt", "namespace"})
 _RULE_NAME = re.compile(r"SALT|NAMESPACE|TEMPLATE|PROMPT|JOINER|INSTRUCTION|FALLBACK|(^|_)(SEP|HEAD)$")

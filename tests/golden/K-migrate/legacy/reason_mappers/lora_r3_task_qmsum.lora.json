@@ -1,1 +1,0 @@
-{"kind": "lora_task", "args": {"rank": 3, "alpha": 3.0}, "es_best_step": 0, "selected_step_0": "A", "es_curve": "{\"0\": 0.5}"}

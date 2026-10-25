@@ -93,7 +93,7 @@ Onboarding: `STARTUP.md`. Current state: this file's §0.
   runner builds a DAG of steps (answers, stats, fit, native, eval, score, plot), each keyed by exactly its inputs, so
   nothing done is redone. `kvt run <p> --plan` lists the DAG and every plan error (guards included) without running.
 * Commands (`python -m kvt <cmd>`): `run [--plan|--replan]`, `status`, `stop`, `step`, `fit`, `plot`, `weights`,
-  `push`, `restore`, `list`, `show`, `smoke`, `perf`, `migrate`.
+  `push`, `restore`, `list`, `show`, `smoke`, `perf`.
 * Roots: `KVT_HOT` (local disk, every step writes here) and `KVT_DURABLE` (the shared volume, written only by the push
   writer); `scripts/env.sh` sets both and the venv / HF caches. Data pins live under `<root>/data/<pin>/` with a
   `MANIFEST.json` (files + sha256 + provenance); never overwrite one.

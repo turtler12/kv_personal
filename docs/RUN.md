@@ -41,7 +41,7 @@ the first body that reads a pin. `ls /workspace/kvt/data` must list:
 
 | pin | what | made by |
 |---|---|---|
-| `generic-selfstudy-v1` | stage-2 prompt contexts (1380 rows) | `python -m kvt migrate apply --only data` (from the legacy built rows) |
+| `generic-selfstudy-v1` | stage-2 prompt contexts (1380 rows) | the legacy migration (`kvt migrate`, since removed; git history), from the legacy built rows |
 | `generic-mix-v1` | stage-1 pool, Qwen3 tokenizer (240 docs; `-mistral-128b` / `-glm5.3` for the other pairs) | `python -m kvt.data.pool pin-units <export> --rule generic-mix-v1` then `python -m kvt.data.pool build generic-mix-v1 --rule generic-mix-v1 --cache-dir $HF_HUB_CACHE` (POOL agent) |
 | `eval-raw` | raw benches (BAMBOO, LongBench v2, ZebraLogic / MATH-500 / BCB parquet, QMSum release, DevEval eval file + repos + constraints + punkt, BCB eval file, taskdata) | copy of `/workspace/lambda_OT/hf/kvt-raw` without `fineweb-long`, `domain`, `logiqa2` and the 4 unused `reason/` sources |
 | `eval-hf-datasets` | datasets cache: HellaSwag, PIQA, ARC, QuALITY, ContractNLI / LongHealth parquet | copy of `/workspace/lambda_OT/hf/datasets` (no `*.lock`) |
@@ -50,11 +50,10 @@ the first body that reads a pin. `ls /workspace/kvt/data` must list:
 
 The four plain copies have no `kvt` writer yet: on 2026-10-21 they were made on the dev pod by
 `/root/ladder_ready/stage_pins.sh` (one serial rsync from `/workspace/lambda_OT` into a staging hot root, a
-`MANIFEST.json` per pin with every file's size + sha256 and a provenance block, then `kvt migrate apply --only data`
-and one `kvt push`; see `scratchpads/cleanup/ladder_ready.md`). They are on `/workspace/kvt/data/` now; a NEW durable
-tree needs the same once. Legacy answers / natives / results are NOT migrated for the ladder (user decision
-2026-10-21: fresh answer sets at cap 1024, fresh local-HF natives); `kvt migrate apply` of those kinds would make
-them cache hits (other pipelines may still want it).
+`MANIFEST.json` per pin with every file's size + sha256 and a provenance block, then the legacy migration and one
+`kvt push`; see `scratchpads/cleanup/ladder_ready.md`). They are on `/workspace/kvt/data/` now; a NEW durable tree
+copies them from there. Legacy answers / natives / results were NOT migrated for the ladder (fresh answer sets at cap
+1024, fresh local-HF natives).
 
 ## Commands
 
