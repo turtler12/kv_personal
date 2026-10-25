@@ -49,6 +49,7 @@ from kvt.engine.base import item_seed
 from kvt.gen.base import ANSWERS_FORMAT, AnswerRow, AnswerSetHeader, Generator, GenRequest, GenResult
 from kvt.models import chat
 from kvt.models.thinking import prompt_row_thinking
+from kvt.pipeline.status import Progress
 from kvt.store.atomic import read_json, write_json_atomic
 from kvt.store.rowlog import RowLog, read_rowlog
 
@@ -275,12 +276,13 @@ def ensure_answers(header: AnswerSetHeader, prompts: Sequence[PromptRow], seed_i
         collect = _Collector(log, reqs, budget, index, tok, cut_extra=reask.cut_extra if remote else None)
         batch = list(reqs.values())
         rounds = reask.cut_rounds if remote else 0
-        for last in [False] * rounds + [True]:
-            if not batch:
-                break
-            collect.last = last
-            generator.run(batch, collect, done=frozenset())
-            batch, collect.again = collect.again, []
+        with Progress(f"answers {header.receiver} {header.answers_key}", len(batch), enabled=main) as collect.progress:
+            for last in [False] * rounds + [True]:
+                if not batch:
+                    break
+                collect.last = last
+                generator.run(batch, collect, done=frozenset())
+                batch, collect.again = collect.again, []
         failed = collect.failed
     if failed:
         raise RuntimeError(f"{len(failed)} answer rows failed (a rerun resumes them), e.g. "
@@ -364,6 +366,7 @@ class _Collector:
         self.failed: dict[str, str] = {}
         self.again: list[GenRequest] = []
         self.last = False
+        self.progress: Progress | None = None
 
     def __call__(self, r: GenResult) -> None:
         req, cap = self.reqs[r.row_id], self.budget[r.row_id]
@@ -381,6 +384,8 @@ class _Collector:
                 self.failed[r.row_id] = f"budget-cut turn of {len(ids)} < {cap} tokens"
             return
         self.failed.pop(r.row_id, None)
+        if self.progress is not None:
+            self.progress.add(1, len(ids))
         self.log.append(keys.plain(AnswerRow(
             rid=r.row_id, seed_index=self.index[r.row_id], prompt_sha=keys.h16(list(req.prompt_ids)),
             thinking=req.thinking, ids=tuple(ids), text=self.tok.decode(ids, skip_special_tokens=False),
