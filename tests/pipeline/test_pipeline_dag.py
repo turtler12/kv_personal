@@ -178,9 +178,8 @@ def test_thinking_refused_and_choice_natives_local(tmp_path: Path) -> None:
 
 
 def test_receiver_natives_on_openrouter_plan() -> None:
-    """D40 / D41 on the repo pipelines (4 x H200): qwen3.5-4b-q38-tok plans the 27B's generate-eval natives as paid
-    OpenRouter steps (0 GPUs, the endpoint's rate token) and its choice-eval natives (option NLL) locally; the source
-    natives are local; qwen3-32b-tok stays entirely local (user 2026-10-24: no bf16 Qwen3-32B on OpenRouter)."""
+    """D40 / D49 on the repo pipelines (4 x H200): qwen3.5-4b-q38-tok (screen9chat: no choice evals) plans every 27B
+    native as a paid OpenRouter step (0 GPUs, the endpoint's rate token); the source natives are local; qwen3-32b-tok stays entirely local (user 2026-10-24: no bf16 Qwen3-32B on OpenRouter)."""
     root = Path(__file__).resolve().parents[2] / "configs" / "pipelines"
     dag = plan(load_context(root / "qwen3.5-4b-q38-tok.toml", gpus=Gpus.parse("4x141")))
     assert not dag.errors(), errors(dag)
@@ -189,11 +188,11 @@ def test_receiver_natives_on_openrouter_plan() -> None:
     recv = nodes(dag, "native", model="qwen3.8-27b")
     gen = [n for n in recv if evals[n.spec.args["eval"]].mode == "generate"]
     choice = [n for n in recv if evals[n.spec.args["eval"]].mode == "choice"]
-    assert {n.spec.args["eval"] for n in gen} == {"deveval@off", "ruler@off", "mrcr@off", "locomo@off", "math500@off",
+    assert {n.spec.args["eval"] for n in gen} == {"deveval@off", "ruler@off", "mrcr@off", "locomo@off", "arc_chat@off",
+                                                  "quality_chat@off", "longbench2_chat@off", "math500@off",
                                                   "zebralogic@on"}
-    assert {n.spec.args["eval"] for n in choice} == {"arc@off", "quality@off", "longbench2@off"}
+    assert not choice
     assert all(n.spec.args["backend"] == ep and n.res.gpus == 0 and n.res.tokens == {ep: 1} for n in gen)
-    assert all(n.spec.args["backend"] == "hf" and n.res.gpus >= 1 for n in choice)
     assert all(n.spec.args["backend"] == "hf" for n in nodes(dag, "native", model="qwen3.5-4b"))
     lines = plan_lines(dag)
     paid = next(x for x in lines if x.startswith("paid OpenRouter steps:"))

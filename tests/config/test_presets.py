@@ -100,10 +100,15 @@ def test_endpoints() -> None:
 def test_eval_registry() -> None:
     reg = load_evals()
     assert {k: len(v) for k, v in reg.suites.items()} == {"full18": 18, "ladder": 20, "core13": 13, "screen6": 6,
-                                                           "screen8": 8, "screen9": 9, "think_only": 10, "mistral13": 13, "off12": 12,
+                                                           "screen8": 8, "screen9": 9, "screen9chat": 9,
+                                                           "think_only": 10, "mistral13": 13, "off12": 12,
                                                            "longchat": 2}
     assert set(reg.suites["screen8"]) == {*reg.suites["screen6"], "ruler", "mrcr"}        # run order: test_eval_order
     assert set(reg.suites["ladder"]) == set(reg.suites["full18"]) | {"deveval@on", "bcb@on"}
+    # D49 (user, 2026-10-25): every eval chat-formatted; screen9 with the raw-prompt evals swapped, same order
+    chat = {"arc": "arc_chat", "quality": "quality_chat", "longbench2": "longbench2_chat"}
+    assert reg.suites["screen9chat"] == tuple(chat.get(e, e) for e in reg.suites["screen9"])
+    assert all(reg.evals[e].format == "chat" for e in reg.select(("screen9chat",), ("off",)))
     off = ("off",)
     # the Qwen ladder suite (user, 2026-10-21): mistral13 with ZebraLogic pinned on; with think off only it thinks
     core13, mistral13 = reg.select(("core13",), off), reg.select(("mistral13",), off)
@@ -114,15 +119,16 @@ def test_eval_registry() -> None:
     # + locomo (2026-10-24: LoCoMo, the long-conversation eval next to MRCR; suite longchat)
     longctx = ("ruler", "ruler_fp32", "ruler_mistral", "mrcr", "locomo")
     # + ruler_vt (rulervt: RULER variable tracking only, thinking off AND on; no task pool)
-    # + arc_chat (arc-chat-probe: the ARC items as a chat question, question + options mapped)
-    assert len(reg.datasets) == 20 and {d for d, m in reg.datasets.items() if m == ("off",)} == {"hellaswag", "piqa",
-                                                                                               "arc", "arc_chat",
+    # + arc_chat, quality_chat, longbench2_chat (D49: the raw-prompt QA evals as thinking-off chat questions)
+    chat_qa = ("arc_chat", "quality_chat", "longbench2_chat")
+    assert len(reg.datasets) == 22 and {d for d, m in reg.datasets.items() if m == ("off",)} == {"hellaswag", "piqa",
+                                                                                               "arc", *chat_qa,
                                                                                                *longctx}
     assert reg.datasets["ruler_vt"] == ("off", "on")
     # dataset x think: every (dataset, mode) is one eval, its trace protocol one more
     assert set(reg.evals) == {f"{d}@{m}" for d, ms in reg.datasets.items() for m in ms} | {   # no task pool: short QA,
         f"{d}@traces" for d in reg.datasets
-        if d not in ("hellaswag", "piqa", "arc", "arc_chat", *longctx, "ruler_vt", *RETIRED_TASKS)}   # RETIRED_TASKS
+        if d not in ("hellaswag", "piqa", "arc", *chat_qa, *longctx, "ruler_vt", *RETIRED_TASKS)}   # RETIRED_TASKS
     assert all(e.dataset in reg.datasets and e.output == reg.evals[f"{e.dataset}@{reg.datasets[e.dataset][0]}"].output
                for e in reg.evals.values())                                       # output is per dataset
     g = load_globals()
@@ -189,7 +195,7 @@ def test_gemma4_job_is_canonical() -> None:
     pipe = _pipeline("gemma4")
     (job,) = pipe.jobs
     assert job.pair == "gemma-4-e2b__gemma-4-31b" and job.think == ("off",)
-    assert list(job.eval_ids(reg)) == list(reg.select(("screen9",), ("off",)))
+    assert list(job.eval_ids(reg)) == list(reg.select(("screen9chat",), ("off",)))   # D49
     assert pipe.pass_ == "screen" and pipe.screen_n in (None, 100)   # None = globals [runner] screen_n (100)
     assert job.maps == ("sup1k_nu15_tok",)   # D42
     assert job.arms in (("native:source", "map:sup1k_nu15_tok", "native:receiver", "qonly:receiver"),

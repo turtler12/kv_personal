@@ -113,6 +113,26 @@ def test_question_split_maps_question_and_options():
     assert (chat.bench, chat.order, chat.prompt.question) == (arc.bench, arc.order, arc.prompt.question)
     assert (chat.split, chat.mode, chat.scorer, chat.thinking) == ("question", "generate", "letter", False)
 
+
+@pytest.mark.parametrize("raw", ["quality", "longbench2"])
+def test_long_chat_qa_maps_only_the_document(raw):
+    """quality_chat / longbench2_chat: the same bench and prompt pieces as the raw eval; the document is the mapped
+    prefix, question + options + instruction + assistant opening native; qonly maps nothing."""
+    reg = load_evals()
+    old, spec = reg.evals[f"{raw}@off"], reg.evals[f"{raw}_chat@off"]
+    assert (spec.bench, spec.order, spec.task_splits, spec.prompt.context, spec.prompt.question) == (
+        old.bench, old.order, old.task_splits, old.prompt.context, old.prompt.question)
+    assert (spec.split, spec.mode, spec.format, spec.scorer, spec.thinking) == ("ctx", "generate", "chat", "letter",
+                                                                                False)
+    it, fmt = item(8), for_spec(SPEC)
+    body = it.question + "\nA. option 0\nB. option 1\nC. option 2" + spec.prompt.chat_instruction
+    p = build_prompt(spec, it, SPEC, TOK, qonly=False)
+    assert list(p.ids[: p.context_len]) == encode(TOK, fmt.head_for(False) + it.context.strip() + "\n\n")
+    assert list(p.ids[p.context_len:]) == encode(TOK, body + fmt.assistant_open(False))
+    q = build_prompt(spec, it, SPEC, TOK, qonly=True)
+    assert q.context_len == 0 and q.messages == ({"role": "user", "content": body},)
+
+
 def test_thinking_resolution():
     on, off = make_spec(thinking=True), make_spec(thinking=False)
     with pytest.raises(ThinkingUnsupported):

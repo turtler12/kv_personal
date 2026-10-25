@@ -1,5 +1,5 @@
-# Qwen3.5-2B -> Qwen3.8-27B, canonical sup1k_s2_tok; screen9 n = 100.
-evals = ["screen9"]
+# Qwen3.5-2B -> Qwen3.8-27B, canonical sup1k_s2_tok; screen9chat n = 100.
+evals = ["screen9chat"]
 think = ["off"]
 pass = "screen"
 allow_paid = true   # 27B natives on OpenRouter

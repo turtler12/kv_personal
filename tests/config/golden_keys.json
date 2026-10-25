@@ -2954,6 +2954,12 @@
    "globals": "52512d549d7b1f91",
    "protocol": "4713d2f77c3efa62"
   },
+  "longbench2_chat@off": {
+   "bench": "longbench2",
+   "dataset": "longbench2_chat",
+   "globals": "52512d549d7b1f91",
+   "protocol": "69330ce4c2c477a2"
+  },
   "longhealth@off": {
    "bench": "longhealth_test",
    "dataset": "longhealth",
@@ -3037,6 +3043,12 @@
    "dataset": "quality",
    "globals": "e7b1d410a00a1b33",
    "protocol": "80035e1745414e5a"
+  },
+  "quality_chat@off": {
+   "bench": "quality_d50q10",
+   "dataset": "quality_chat",
+   "globals": "e7b1d410a00a1b33",
+   "protocol": "f3c474699a646643"
   },
   "ruler@off": {
    "bench": "ruler",
@@ -10949,13 +10961,12 @@
   }
  },
  "pipelines": {
-  "arc-chat-probe": "2d5ab84551dc19e6",
   "chainrev-8b": "fc3be7e4500b5fcf",
   "datamix-8b": "a2d8707eac54c4d1",
   "example": "7822072690aedd94",
-  "gemma4": "5b1893c62b32239f",
-  "gemma4-e4b-tok": "4d42501d699321d7",
-  "gemma4-e4b-tok-n500": "f46869f7b3d68df7",
+  "gemma4": "6de12cda3569a664",
+  "gemma4-e4b-tok": "5e5dd32be74a9517",
+  "gemma4-e4b-tok-n500": "11f1345317f03515",
   "gemma4-natives": "e2c947fe128eb92e",
   "gemma4-tad": "59e851ae1382d56a",
   "glm": "1a09d355d8eb6d29",
@@ -10975,9 +10986,9 @@
   "qwen3.5-2b-ladder": "4618b7d4e8fe0662",
   "qwen3.5-2b-ladder-q38": "679956c401bb17c1",
   "qwen3.5-2b-q38": "55e1ec1ef67a2b29",
-  "qwen3.5-2b-q38-tok": "a4de81a8c875d4d9",
-  "qwen3.5-4b-q38-tok": "ce1e4f5be66ee374",
-  "qwen3.5-4b-q38-tok-n500": "3261f57b5ab7df47",
+  "qwen3.5-2b-q38-tok": "b039e7b1dad94be5",
+  "qwen3.5-4b-q38-tok": "ed577a54100c6a21",
+  "qwen3.5-4b-q38-tok-n500": "0d35f089fd6ac4bf",
   "qwen3.5-q38-natives-full": "be2c9c5530e58f46",
   "qwen8b-task": "b69b7cd5dd68fceb",
   "recipe-block": "f4327f4ab3aba106",
@@ -11106,6 +11117,17 @@
    "arc",
    "quality",
    "longbench2",
+   "math500",
+   "zebralogic@on"
+  ],
+  "screen9chat": [
+   "deveval",
+   "ruler",
+   "mrcr",
+   "locomo",
+   "arc_chat",
+   "quality_chat",
+   "longbench2_chat",
    "math500",
    "zebralogic@on"
   ],

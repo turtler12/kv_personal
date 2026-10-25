@@ -19,8 +19,12 @@ core13 = ["hellaswag", "piqa", "arc", "zebralogic@on", "quality", "contractnli",
 screen6 = ["arc", "quality", "longbench2", "deveval", "math500", "zebralogic@on"]
 # List order = run order (kvt.pipeline.dag.Dag.order); ZebraLogic (longest decode) last.
 screen8 = ["deveval", "ruler", "mrcr", "arc", "quality", "longbench2", "math500", "zebralogic@on"]
-# The canonical suite (screen8 + LoCoMo); order = run order.
+# screen8 + LoCoMo; order = run order.
 screen9 = ["deveval", "ruler", "mrcr", "locomo", "arc", "quality", "longbench2", "math500", "zebralogic@on"]
+# The canonical suite (D49, every eval chat-formatted): screen9 with the raw-prompt arc / quality / longbench2
+# replaced by their *_chat versions; same order.
+screen9chat = ["deveval", "ruler", "mrcr", "locomo", "arc_chat", "quality_chat", "longbench2_chat", "math500",
+               "zebralogic@on"]
 # Long multi-turn chat evals.
 longchat = ["mrcr", "locomo"]
 # For receivers with no thinking-off mode (GLM-5.3).
