@@ -1,10 +1,11 @@
-"""The three pod scripts: syntax, what env.sh exports, pod_setup argument handling, watch.sh alert analysis."""
+"""The pod scripts: syntax, what env.sh exports, pod_setup argument handling, watch.sh alert analysis, board.py."""
 
 from __future__ import annotations
 
 import json
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -12,7 +13,7 @@ import pytest
 SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
 
 
-@pytest.mark.parametrize("name", ["env.sh", "pod_setup.sh", "watch.sh"])
+@pytest.mark.parametrize("name", ["env.sh", "pod_setup.sh", "watch.sh", "pod.sh"])
 def test_bash_syntax(name: str) -> None:
     subprocess.run(["bash", "-n", str(SCRIPTS / name)], check=True)
 
@@ -91,3 +92,27 @@ def test_watch_alerts(tmp_path: Path) -> None:
     dead = {**status, "runner_alive": False, "counts": {"pending": 3, "failed": 1}, "steps": []}
     third = "\n".join(run(_probe(dead)))
     assert "ALERT runner not running" in third and "ALERT failed steps 0 -> 1" in third
+
+
+def test_board_reads_runs_and_survives_unreachable_pods(tmp_path: Path) -> None:
+    conf, bin_ = tmp_path / "home" / ".config" / "kvt", tmp_path / "bin"
+    conf.mkdir(parents=True)
+    bin_.mkdir()
+    (conf / "pods").write_text("# name args\nup -p 1 root@a\ndown -p 2 root@b\n")
+    (conf / "runs").write_text("up configs/pipelines/p.toml /root/kvt\ndown configs/pipelines/q.toml /root/kvt\n")
+    snap = {"pipeline": "p", "runner_alive": True, "total": 2, "counts": {"done": 1, "running": 1}, "age_s": 3,
+            "steps": [{"key": "eval-x", "status": "running", "gpus": [0], "elapsed_s": 70, "rows_done": 3,
+                       "rows_total": 9, "eta_s": 120}], "table": [], "alerts": ["disk hot: 1 GB free"]}
+    (tmp_path / "snap.json").write_text(json.dumps(snap))
+    ssh = bin_ / "ssh"
+    ssh.write_text(f"#!/bin/bash\ncase \"$*\" in *root@b*) echo 'connect timed out' >&2; exit 255 ;; esac\n"
+                   f"cat {tmp_path / 'snap.json'}\n")
+    ssh.chmod(0o755)
+    env = {"PATH": f"{bin_}:{os.environ['PATH']}", "HOME": str(tmp_path / "home")}
+    board = [sys.executable, str(SCRIPTS / "board.py")]
+    r = subprocess.run(board, env=env, capture_output=True, text=True, check=True)
+    assert "== up/p  1/2 done  runner alive" in r.stdout and "rows 3/9  eta 2m00s" in r.stdout
+    assert "== down/q  ERROR unreachable: connect timed out" in r.stdout
+    r = subprocess.run([*board, "--alerts"], env=env, capture_output=True, text=True, check=False)
+    assert r.returncode == 1 and [x.split(" ", 2)[2] for x in r.stdout.splitlines()] == [
+        "up/p: disk hot: 1 GB free", "down/q: unreachable: connect timed out"]
