@@ -1,13 +1,11 @@
-# A+LoRA task template (old reason_sft --task; 1013 plot cfgs "lora_r3" / "lora_r32"): a LoRA on the source's
-# q/k/v/o/gate/up/down (alpha = rank: scale 1), trained by the forward KL to the receiver native over the SAME trace items,
-# supervision, steps, batch, lr, warmup and early stopping as the bench's KVLingo task map (tests/config checks the
-# copy). The source then generates alone. An extends base of lora-r3 / lora-r32.
+# A+LoRA task template (extends base of lora-r3 / lora-r32): LoRA on the source trained by forward KL to the receiver.
 kind = "lora_kl"
 task = "{bench}"
 init_std = 0.02
 targets = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
 seed = 0
 data = { kind = "traces", task = "{bench}", traces_eval = "{task}@traces", n_train = "{items_train}", n_heldout = "{items_heldout}", context_len = 32768, trace_tokens = "{trace_tokens}" }
+# data / cont / optim / heldout / stop copy the bench's KVLingo task map (tests/config checks the copy)
 [cont]
 source = "stored"
 mode = "natural"
@@ -21,13 +19,13 @@ steps = 160
 eff_batch = 8
 lr = 0.0003
 schedule = "constant"
-warmup_steps = 8                # old max(1, int(0.05 * 160)) (reason_sft.py:195-198)
+warmup_steps = 8                # = max(1, int(0.05 * 160))
 weight_decay = 0.0
 grad_clip = 1.0
 [heldout]
 every = 5
 source = "same"
-path = "eval_dtype"             # the source + unmerged LoRA forward in the model dtype (old val metric)
+path = "eval_dtype"             # source + unmerged LoRA forward in the model dtype
 [stop]
 kind = "early_stop"
 patience = 4

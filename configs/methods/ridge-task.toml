@@ -1,3 +1,3 @@
-# Top-k ridge task template (1013 task rcs): the bench's task docs, closed form.
+# Top-k ridge task template: the bench's task docs, closed form.
 extends = ["ridge", "_task"]
 stage2 = "none"

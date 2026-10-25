@@ -1,6 +1,4 @@
-# The per-bench table of every task template (methods/*-task.toml, controls/*.toml): row key = the task name used in
-# recipe entries (configs/recipes.toml, tasks = [...]); docs_* = stage-1 task docs, items_* = trace / control items
-# (1013 task rcs).
+# Per-bench values for every task template; row key = task name in configs/recipes.toml tasks = [...].
 [quality]
 bench = "quality_d50q10"
 docs_train = 209

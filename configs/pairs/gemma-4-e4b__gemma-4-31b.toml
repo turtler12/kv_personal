@@ -1,27 +1,16 @@
-# Gemma-4-E4B -> Gemma-4-31B (2026-10-23 map iteration; everything else as the E2B pair). The E4B shares the E2B's
-# tokenizer (byte-identical tokenizer.json) and the receiver is the same 31B, so the pair uses the E2B pair's data pins.
-# Stage-1 features = the E4B's own K / V on its 24 KV-owning layers (adapter "gemma4_kv"; nu counts those layers). No
-# canonical recipe and no pipeline yet: the iteration's E4B recipes (sup1k_nu8_p32 / nu12_p32 / nu24_p128) are not
-# part of the merge (docs/RUN_TRACKER.md keeps their results); pick one explicitly before running this pair.
+# Gemma-4-E4B -> Gemma-4-31B: as the E2B pair (same tokenizer + data pins); nu counts the E4B's 24 KV-owning layers.
+# No canonical recipe or pipeline yet (candidates in docs/RUN_TRACKER.md): pick one explicitly before running this pair.
 source = "gemma-4-e4b"
 receiver = "gemma-4-31b"
 
-# v3 (user decision 2026-10-24, D43): the pair's generic-mix-v4-* / generic-selfstudy-v4-* pins = its v2 pins (Qwen3:
-# v1) + the 6th family multichat (real multi-turn chats in the receiver's template, configs/pools/generic-mix-v3.toml,
-# configs/prompts/<prompts>.toml); maps fitted on the older pins keep their old keys as legacy records.
-# v4 (user 2026-10-24, "the clean data"): the same rules on the junk-filtered units pin wildchat-multichat-units-v2;
-# the v3 pins stay as legacy.
+# Data pins (docs/MIGRATION.md, D43): counted in this pair's tokenizer; changing one re-keys every map fitted on it.
 [data]
 pool = "generic-mix-v4-gemma4"
 prompts = "generic-selfstudy-v4-gemma4"
 
 [backends]
-# Backends (2026-10-24 agent default, open for review; docs/CANONICAL_RECIPE.md decision log): "auto" = the model
-# card's pinned OpenRouter endpoint (configs/models/<m>.toml `openrouter`) when it names one, else local "hf". A
-# native's backend runs its GENERATE evals; CHOICE evals (option NLL: OpenRouter returns no prompt logprobs) always
-# score natives locally on hf (kvt.evals.arms.native_backend).
-# The 31B's answers and generate-eval natives on Crusoe bf16 (PAID; the answers: user OK 2026-10-22, the natives:
-# 2026-10-24 default); the source and choice evals locally.
+# "auto" = the model card's pinned OpenRouter endpoint, else local hf; choice evals always score natives on hf.
+# auto: the 31B's answers + generate-eval natives on OpenRouter Crusoe bf16 (paid); source + choice evals on local hf.
 answers = "auto"
 natives = { "gemma-4-e4b" = "auto", "gemma-4-31b" = "auto" }
 

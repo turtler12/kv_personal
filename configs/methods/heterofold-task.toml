@@ -1,4 +1,4 @@
-# HeteroFold task template (1013 task rcs): calibration on the receiver's traces, 1280 per-layer steps over the items.
+# HeteroFold task template: calibration on the receiver's traces, 1280 per-layer steps over the items.
 extends = ["heterofold", "_task"]
 [stage2]
 item_views = 1280

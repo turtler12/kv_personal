@@ -1,40 +1,29 @@
-# Qwen3.8 27B (post-trained, dense; "built on the architectural foundation of Qwen3.5", card line 20): the Qwen3.5-27B
-# architecture unchanged (Qwen3_5ForConditionalGeneration / qwen3_5_text): blocks (L, L, L, F) x 16; full attention
-# 4 KV heads x 256 (24 query heads) with partial RoPE (64 of 256 dims, half-split, theta 1e7; text mrope == 1-D RoPE);
-# DeltaNet 16 key heads, 48 value heads x 128; vocab 248320; untied lm_head. Loaded text-only (Qwen3_5ForCausalLM; HF
-# drops model.visual.* / mtp.*) by the qwen3_5 adapter. New config keys vs Qwen3.5-27B: bos_token_id 248044 (kvt
-# encodes with add_special_tokens=False, the post-processor adds nothing) and output_gate_type "swish" = the
-# activation of the DeltaNet gated RMSNorm (vLLM / SGLang read it there; "swish" == SiLU == what transformers'
-# Qwen3_5RMSNormGated hardcodes): informational for qwen3_5, the full-attention gate stays sigmoid everywhere.
-# Tokenizer: the Qwen3.5 one (same vocab / merges; tokenizer.json lists 7 more added tokens, ids 248070-248076 audio /
-# tts, which Qwen3.5's tokenizer_config.json already declares): the loaded tokenizers share one fingerprint (#20).
-# Chat: qwen3_8 = qwen3_5's turn + the template's reasoning-effort system message on thinking-ON turns
-# (reasoning_effort = the template default xhigh, card lines 258-261); off = qwen3_5's.
+# Qwen3.8-27B: the Qwen3.5-27B architecture (qwen3_5 adapter, text-only); answers/natives on OpenRouter bf16.
 label = "Qwen3.8-27B"
-# Served unquantised on OpenRouter (DeepInfra bf16, configs/openrouter.toml): a pair's [backends] "auto" runs this
-# model's answer sets and generate-eval natives there (kvt.config.schema.BackendsConfig; not identity).
+# OpenRouter endpoint (DeepInfra bf16, configs/openrouter.toml): backends "auto" runs answers + natives there.
 openrouter = "qwen3.8-27b-deepinfra-bf16"
 hf_id = "Qwen/Qwen3.8-27B"
 revision = "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0"
 adapter = "qwen3_5"
 adapter_options = {}
+# Tokenizer = Qwen3.5's plus 7 audio/tts added tokens (ids 248070-248076): same fingerprint (#20).
 tokenizer_id = "Qwen/Qwen3.8-27B"
 tokenizer_revision = "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0"
 chat = "qwen3_8"
+# qwen3_8 = qwen3_5 + reasoning-effort system message on thinking-on turns; xhigh = template default.
 chat_options = { reasoning_effort = "xhigh" }
 thinking = "toggle"
+# bos_token_id 248044 in config, but kvt encodes with add_special_tokens=False: no prefix.
 seq_prefix = []
 weights = "bf16"
 fp8_bwd_dtype = "none"
 rope = { k = "half", v = "none", q_pre = "none", k_pre = "none", v_pre = "none", a = "none", b = "none", h = "none" }
 geometry = { layers = 64, attention_layers = 16, kv_heads = 4, head_dim = 256, linear_k_heads = 16, linear_v_heads = 48, linear_k_dim = 128, linear_v_dim = 128 }
-context_max = 262144          # pinned config max_position_embeddings (card line 53: 262,144 natively)
+context_max = 262144          # pinned config max_position_embeddings
 hf_cache = "shm"
-# Sampling = the Qwen3.8-27B model card (scratchpads/qwen35/zebra/card/README_Qwen3.8-27B.md "Best Practices", lines
-# 500-503, = the quick-start note lines 252-253): "Thinking Mode" and "Instruct (or non-thinking) mode";
-# repetition_penalty 1.0 (= off) in both. NOTE thinking presence_penalty 0.0 (the Qwen3.5 cards: 1.5). The pinned
-# generation_config.json (T 1.0, top_p 0.95, top_k 20) agrees on the thinking profile; kvt samples from this file.
+# Sampling = Qwen3.8-27B card "Best Practices" (README_Qwen3.8-27B.md lines 500-503);
+# thinking presence_penalty is 0.0 on this card (Qwen3.5 cards: 1.5).
 sampling.think = { temperature = 1.0, top_p = 0.95, top_k = 20, min_p = 0.0, presence_penalty = 0.0 }
 sampling.nothink = { temperature = 0.7, top_p = 0.8, top_k = 20, min_p = 0.0, presence_penalty = 1.5 }
-weight_gb = 53.79             # resident weights as loaded (meta build; GPU layouts)
+weight_gb = 53.79             # GB resident as loaded (meta build)
 prefill_chunk = "none"

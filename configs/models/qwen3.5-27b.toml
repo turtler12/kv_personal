@@ -1,10 +1,4 @@
-# Qwen3.5 27B (post-trained, dense): hybrid of Gated DeltaNet and full attention, blocks (L, L, L, F) x 16; full
-# attention 4 KV heads x 256 (24 query heads) with partial RoPE (64 of 256 dims, half-split, theta 1e7; text mrope ==
-# 1-D RoPE); DeltaNet 16 key heads, 48 value heads x 128; untied lm_head. Loaded text-only (Qwen3_5ForCausalLM; HF
-# drops model.visual.* / mtp.*). Tokenizer byte-identical to the 0.8B / 2B / 4B / 9B ones. Thinking: the pinned template
-# (= the 4B's) defaults to ON; kvt never uses the default: the qwen3_5 chat format renders on / off explicitly from the
-# requested flag. The pinned repo also ships a generation_config.json (T 0.6, top_p 0.95, top_k 20) the others lack;
-# kvt samples from this file, not from it.
+# Qwen3.5-27B: dense hybrid Gated DeltaNet + full attention (L, L, L, F) x 16, text-only, local HF bf16.
 label = "Qwen3.5-27B"
 hf_id = "Qwen/Qwen3.5-27B"
 revision = "fc05daec18b0a78c049392ed2e771dde82bdf654"
@@ -22,12 +16,9 @@ rope = { k = "half", v = "none", q_pre = "none", k_pre = "none", v_pre = "none",
 geometry = { layers = 64, attention_layers = 16, kv_heads = 4, head_dim = 256, linear_k_heads = 16, linear_v_heads = 48, linear_k_dim = 128, linear_v_dim = 128 }
 context_max = 262144          # pinned config max_position_embeddings
 hf_cache = "shm"
-# Sampling = the Qwen3.5-27B model card (scratchpads/qwen35/zebra/card/README_27B.md "Best Practices", lines
-# 1306-1319): "Thinking mode for general tasks" and "Instruct (or non-thinking) mode for general tasks" (the 4B
-# toml's rule); repetition_penalty 1.0 (= off) in both. (The card also lists a non-thinking "reasoning tasks" profile,
-# T 1.0, top_p 1.0 / 0.95, top_k 40 / 20, presence_penalty 2.0 / 1.5 in its two copies, lines 1319 / 1013; not used:
-# one profile per mode.)
+# Sampling = Qwen3.5-27B card "Best Practices", general-task profiles (README_27B.md lines 1306-1319);
+# kvt samples from here, not the repo's generation_config.json.
 sampling.think = { temperature = 1.0, top_p = 0.95, top_k = 20, min_p = 0.0, presence_penalty = 1.5 }
 sampling.nothink = { temperature = 0.7, top_p = 0.8, top_k = 20, min_p = 0.0, presence_penalty = 1.5 }
-weight_gb = 53.79             # resident weights as loaded (meta build; GPU layouts)
+weight_gb = 53.79             # GB resident as loaded (meta build)
 prefill_chunk = "none"

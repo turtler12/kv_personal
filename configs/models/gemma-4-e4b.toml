@@ -1,44 +1,29 @@
-# Gemma-4-E4B (2026-10-23 map iteration: a richer SOURCE for the 31B than the E2B, whose KV-only maps tie the E2B on
-# DevEval): 42 layers, 24 KV-owning (20 sliding W 512 + 4 full), 2 KV heads x 256 / 512, hidden 2560. Pinned revision
-# ee0ef602 (HF API 2026-10-23); tokenizer.json / tokenizer_config / chat_template byte-identical to the E2B's (blob ids
-# 1ff9f3e3 / 6068e357 / fbe3b59b), so the E2B's chat format, the gemma4 pool and the 31B answer set carry over.
-# The TEXT model (gemma4_text) of a Gemma4ForConditionalGeneration checkpoint (audio / vision towers not loaded), the
-# E2B's architecture at a larger size: 42 layers, the first 24 own a KV cache (20 sliding, window 512, + 4 full), the
-# rest reuse the KV of the last earlier layer of their type (the geometry below; kvt.models.gemma4).
-# Thinking: own template (chat format "gemma4_e2b": thinking off adds no empty block; the card: E2B / E4B emit no tags
-# with thinking off); mapped arms prefill in the RECEIVER's format ("gemma4"; kvt/models/chat.py).
+# Gemma-4-E4B-it text model (gemma4_text): 42 layers, 24 own a KV cache; tokenizer + template = the E2B's.
 label = "Gemma-4-E4B"
 hf_id = "google/gemma-4-E4B-it"
 revision = "ee0ef6023621cff504d758262d4e04895a5af4a2"
-# adapter gemma4_kv = the Gemma-4 adapter whose stage-1 features are its own K / V (user 2026-10-22: KV features only,
-# no hidden states): k_src / v_src on the 24 KV-owning layers, so a nu sweep runs nu in [1, 24] (kvt.models.gemma4)
+# gemma4_kv: stage-1 features = own K / V of the 24 KV-owning layers (no hidden states), so nu in [1, 24]
 adapter = "gemma4_kv"
 adapter_options = {}
 tokenizer_id = "google/gemma-4-E4B-it"
 tokenizer_revision = "ee0ef6023621cff504d758262d4e04895a5af4a2"
+# gemma4_e2b: thinking off adds no empty block; mapped arms prefill in the receiver's format ("gemma4")
 chat = "gemma4_e2b"
 chat_options = {}
 thinking = "toggle"
 seq_prefix = ["<bos>"]
 weights = "bf16"
 fp8_bwd_dtype = "none"
-# cache slots (kvt.models.gemma4): k_sw / v_sw on the 20 own-KV sliding layers, k_g / v_g on the 4 own-KV full layers
-# (k != v here), k_src / v_src = the stage-1 features (RoPE-free K / V of all 24 own-KV layers, zero-padded to 512); the
-# 18 KV-shared layers add no slot
+# k_src / v_src = stage-1 features: RoPE-free K / V of the 24 KV-owning layers, zero-padded to 512
 rope = { k_sw = "half", v_sw = "none", k_g = "half", v_g = "none", k_src = "none", v_src = "none" }
-# geometry = kvt.models.gemma4.geometry() (asserted at load): kv_layers = KV-owning layers (0-23), sliding_layers =
-# KV-owning sliding layers (20)
+# asserted vs kvt.models.gemma4.geometry() at load; kv_layers = KV-owning (0-23), sliding_layers = those sliding
 geometry = { layers = 42, kv_layers = 24, sliding_layers = 20, kv_heads = 2, head_dim = 256, global_kv_heads = 2, global_head_dim = 512, sliding_window = 512 }
-context_max = 131072          # pinned config max_position_embeddings (= the card's 128K)
+context_max = 131072          # pinned config max_position_embeddings
 hf_cache = "shm"
-# Sampling = the Gemma 4 model card (README.md "Best Practices" / "1. Sampling Parameters", lines 362-368, the same
-# card text as the 31B): temperature 1.0, top_p 0.95, top_k 64 for every use (= generation_config.json).
+# Sampling = Gemma 4 card "Best Practices" / "1. Sampling Parameters" (= generation_config.json), both modes.
 sampling.think = { temperature = 1.0, top_p = 0.95, top_k = 64, min_p = 0.0, presence_penalty = 0.0 }
 sampling.nothink = { temperature = 1.0, top_p = 0.95, top_k = 64, min_p = 0.0, presence_penalty = 0.0 }
-# bf16 text weights from the pinned safetensors header (model.language_model.*, 2026-10-22; 9.29 GB stored, minus the
-# 0.04 GB of k_proj / v_proj / k_norm the checkpoint keeps for the 20 KV-shared layers, which HF never loads): 4.70 GB
-# are the per-layer input embeddings (embed_tokens_per_layer, 262144 x 35 x 256), 0.81 GB the token embedding
 weight_gb = 15.99
-prefill_chunk = 8192          # head_dim 512 on the full layers (no flash SDPA): bound a fallback kernel's scores
+prefill_chunk = 8192          # full layers' head_dim 512: no flash SDPA, bound fallback scores
 skip_modules = ["vision_tower", "embed_vision", "audio_tower", "embed_audio"]
 weight_key_remap = { "model.language_model." = "model." }

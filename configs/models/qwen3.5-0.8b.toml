@@ -1,8 +1,4 @@
-# Qwen3.5 0.8B (post-trained): hybrid of Gated DeltaNet and full attention, blocks (L, L, L, F) x 6; full attention
-# 2 KV heads x 256 with partial RoPE (64 of 256 dims, half-split, theta 1e7; text mrope == 1-D RoPE). Loaded text-only
-# (Qwen3_5ForCausalLM; HF drops model.visual.* / mtp.*). Tokenizer byte-identical to the 4B's (sha256 5f9e4d49..cb42).
-# Thinking: the pinned template defaults to OFF here (on for the 4B); kvt never uses the default: the qwen3_5 chat
-# format renders on / off explicitly from the requested flag, identically for both models.
+# Qwen3.5-0.8B: hybrid Gated DeltaNet + full attention (L, L, L, F) x 6, text-only, local HF bf16.
 label = "Qwen3.5-0.8B"
 hf_id = "Qwen/Qwen3.5-0.8B"
 revision = "2fc06364715b967f1860aea9cf38778875588b17"
@@ -20,9 +16,8 @@ rope = { k = "half", v = "none", q_pre = "none", k_pre = "none", v_pre = "none",
 geometry = { layers = 24, attention_layers = 6, kv_heads = 2, head_dim = 256, linear_k_heads = 16, linear_v_heads = 16, linear_k_dim = 128, linear_v_dim = 128 }
 context_max = 262144          # pinned config max_position_embeddings
 hf_cache = "shm"
-# Sampling = the Qwen3.5-0.8B model card (scratchpads/qwen35/zebra/card/README_0.8B.md "Best Practices", lines
-# 931-938): "Thinking mode for text tasks" and "Non-thinking mode for text tasks"; repetition_penalty 1.0 (= off) in both.
+# Sampling = Qwen3.5-0.8B card "Best Practices", text-task profiles (README_0.8B.md lines 931-938).
 sampling.think = { temperature = 1.0, top_p = 0.95, top_k = 20, min_p = 0.0, presence_penalty = 1.5 }
 sampling.nothink = { temperature = 1.0, top_p = 1.0, top_k = 20, min_p = 0.0, presence_penalty = 2.0 }
-weight_gb = 1.50              # resident weights as loaded (meta build; GPU layouts)
+weight_gb = 1.50              # GB resident as loaded (meta build)
 prefill_chunk = "none"

@@ -1,5 +1,4 @@
-# KVLingo generic recipe "G2n8-sup1k" (legacy rc-8660e1807241, legacy_rc/1017_receiver_sup1k.json): relative-depth
-# ridge base + rank-16 KL adapter on the receiver's own answers to the generic-selfstudy-v1 prompts.
+# KVLingo generic "G2n8-sup1k" (legacy rc-8660e1807241): reldepth ridge + rank-16 KL adapter on self-study answers.
 extends = ["_generic-docs", "_selfstudy"]
 [stage1]
 kind = "reldepth_ridge"
@@ -13,11 +12,11 @@ kind = "kl_distill"
 kind = "lowrank"
 rank = 16
 init_std = 0.02
-alpha = "none"                  # old DistillConfig.distill_alpha
+alpha = "none"
 train_means = false
 [stage2.loss]
-reduce = "example_mean"         # old distill.py:1796,1804
-[stage2.loss.terms.kl]          # the per-layer terms were weight 0: absent (off)
+reduce = "example_mean"
+[stage2.loss.terms.kl]          # per-layer terms absent (= off)
 kind = "kl"
 weight = 1.0
 divergence = "forward"
@@ -27,10 +26,10 @@ steps = 640                     # a cap: early stop lands at 80-400
 eff_batch = 8
 lr = 0.0003
 schedule = "constant"
-warmup_steps = 32               # old max(1, int(0.05 * 640))
+warmup_steps = 32               # = max(1, int(0.05 * 640))
 weight_decay = 0.0
 grad_clip = 1.0
 [stage2.heldout]
 every = 5
 source = "same"
-path = "train_fp32"             # generic KVLingo selects on its fp32 training objective (old distill.py:1697)
+path = "train_fp32"             # selects on the fp32 training objective

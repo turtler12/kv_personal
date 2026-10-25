@@ -1,5 +1,4 @@
-# A+FT distill-8B: the receiver's rows as targets (traces on DevEval / QMSum, eval rows elsewhere), CE + forward KL to
-# the receiver native, lr 5e-6 (DevEval repo-CV), finished targets only.
+# A+FT distill: receiver rows as targets (traces on DevEval / QMSum), CE + forward KL, lr 5e-6 (DevEval repo-CV).
 extends = "_ft"
 target = "{target}"
 target_eval = "{target_eval}"
@@ -7,6 +6,7 @@ finished_only = true
 kd = true
 kd_weight = 1.0
 lr = 5e-06
+# per-task checkpoint_epoch / eff_batch: tools/ft1015/plot_cfgs_1015.json (eff batch 8 below 500 targets, else 16)
 [tasks]
 quality = { prompts_eval = "quality@on", target = "eval_rows", target_eval = "quality@on", checkpoint_epoch = 3, eff_batch = 16 }
 contractnli = { prompts_eval = "contractnli@on", target = "eval_rows", target_eval = "contractnli@on", checkpoint_epoch = 2, eff_batch = 16 }

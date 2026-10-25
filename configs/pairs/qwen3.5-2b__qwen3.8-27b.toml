@@ -1,39 +1,18 @@
-# Qwen3.5-2B -> Qwen3.8-27B (Gated DeltaNet hybrid; same qwen3_5 architecture, configs/models/qwen3.8-27b.toml): the
-# Qwen3.5 2B ladder's 27B rung with the Qwen3.8 receiver (configs/pipelines/qwen3.5-2b-q38.toml and
-# qwen3.5-2b-ladder-q38.toml). Tokenizers: the loaded Qwen3.8 and Qwen3.5 tokenizers have one fingerprint (#20; the
-# 7 audio / tts tokens Qwen3.8's tokenizer.json adds are in Qwen3.5's tokenizer_config.json). Stage-1 docs: the generic-mix pool ([data].pool) built with the Qwen3.5 tokenizer (cut
-# points = Qwen3.8 token counts too), 32768 tokens each. Shared ids: every mapped prompt / stage-2 example / answer row
-# is rendered once in the RECEIVER's chat format (qwen3_8: thinking-on turns open with the reasoning-effort xhigh
-# system message) by the receiver's tokenizer; the 2B prefills its first `split` ids (system message + user head +
-# context) as they are. The map recipe (sup1k_s2: stage-1 nu = 2 BLOCKS of (L, L, L, F), kvlingo rank-16 stage 2) is
-# the Qwen3.5 section of configs/recipes.toml, as for qwen3.5-2b__qwen3.5-27b.
+# Qwen3.5-2B -> Qwen3.8-27B (same qwen3_5 arch; pipelines qwen3.5-2b-q38*.toml): one tokenizer fingerprint (#20).
+# Shared ids: rows are rendered once in the receiver's (qwen3_8) chat format; the source prefills its first `split` ids.
+# Stage-1 nu counts BLOCKS of (L, L, L, F) layers (reldepth_bands; Qwen3.5 section of configs/recipes.toml).
 source = "qwen3.5-2b"
 receiver = "qwen3.8-27b"
 
-# The pair's own data pins (required; lily-merge 2026-10-23, decision 4; docs/MIGRATION.md pin table): pool = its
-# build of the generic-mix-v2 rule (configs/pools/generic-mix-v2.toml [builds]: v1's rule, chat units rendered in the
-# receiver's chat format), prompts = generic-selfstudy-v1's rule counted in the receiver's own tokenizer and chat head,
-# the pool's documents excluded by identity (configs/prompts/<prompts>.toml). Until track C: generic-mix-v1-<tok> and
-# the Qwen-counted generic-selfstudy-v1 (legacy maps keep those keys).
-# Qwen3.8 has the Qwen3.5 tokenizer fingerprint and renders a one-exchange chat unit as Qwen3.5 does, so its pool is
-# the Qwen3.5 build; its prompt set is its own (its thinking-on head carries the reasoning-effort system message).
-# v3 (user decision 2026-10-24, D43): the pair's generic-mix-v4-* / generic-selfstudy-v4-* pins = its v2 pins (Qwen3:
-# v1) + the 6th family multichat (real multi-turn chats in the receiver's template, configs/pools/generic-mix-v3.toml,
-# configs/prompts/<prompts>.toml); maps fitted on the older pins keep their old keys as legacy records.
-# v4 (user 2026-10-24, "the clean data"): the same rules on the junk-filtered units pin wildchat-multichat-units-v2;
-# the v3 pins stay as legacy.
+# Data pins (docs/MIGRATION.md, D43): counted in this pair's tokenizer; changing one re-keys every map fitted on it.
 [data]
 pool = "generic-mix-v4-qwen3.8"
 prompts = "generic-selfstudy-v4-qwen3.8"
 
 [backends]
-# Backends (2026-10-24 agent default, open for review; docs/CANONICAL_RECIPE.md decision log): "auto" = the model
-# card's pinned OpenRouter endpoint (configs/models/<m>.toml `openrouter`) when it names one, else local "hf". A
-# native's backend runs its GENERATE evals; CHOICE evals (option NLL: OpenRouter returns no prompt logprobs) always
-# score natives locally on hf (kvt.evals.arms.native_backend).
-# Answers stay "hf": the stored hf answer set of this receiver (3e3f3c6fbc4414a1) is reused; "auto" would re-key
-# it (and every stage-2 map trained on it) to a new OpenRouter set. Natives: the 27B's generate evals on
-# DeepInfra bf16 (user 2026-10-24, paid calls approved), its choice evals and the source locally.
+# "auto" = the model card's pinned OpenRouter endpoint, else local hf; choice evals always score natives on hf.
+# answers = "hf" reuses the stored hf answer set 3e3f3c6fbc4414a1; "auto" would re-key it and every stage-2 map on it.
+# natives auto: the 27B's generate evals on OpenRouter DeepInfra bf16 (paid); its choice evals + the source on local hf.
 answers = "hf"
 natives = { "qwen3.5-2b" = "auto", "qwen3.8-27b" = "auto" }
 

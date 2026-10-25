@@ -1,8 +1,4 @@
-# Mistral-Medium-3.5-128B: the TEXT model of a Mistral3ForConditionalGeneration checkpoint (tf5 native ``ministral3``,
-# Llama-4 query scaling beta 0). GQA 8 KV heads x 128, half-split RoPE theta 1e6 with yarn (factor 64, original 4096,
-# attention_scaling 1.416: the key strip divides by s^2). FP8 e4m3 weights with a per-tensor weight_scale_inv,
-# dequantized to bf16 at load (activation_scale dropped). Pin: old kvt/registry.py. Default 3 GPUs (old MODEL_GPUS).
-# Raw sequences open with <s>; reasoning_effort "none", no thinking toggle.
+# Mistral-Medium-3.5-128B (text model of Mistral3ForConditionalGeneration): GQA 8 x 128, yarn RoPE; FP8 -> bf16.
 label = "Mistral-Medium-3.5-128B"
 hf_id = "mistralai/Mistral-Medium-3.5-128B"
 revision = "22b2b868a15677cfa6061277ed2f653d1349a9ab"
@@ -14,17 +10,17 @@ chat = "mistral3"
 chat_options = {}
 thinking = "never"
 seq_prefix = ["<s>"]
+# FP8 e4m3 with per-tensor weight_scale_inv, dequantized to bf16 at load (activation_scale dropped)
 weights = "fp8_dequant"
 fp8_bwd_dtype = "none"
 rope = { k = "half", v = "none" }
 geometry = { layers = 88, kv_heads = 8, head_dim = 128 }
 context_max = 262144          # pinned config max_position_embeddings (#32)
 hf_cache = "shm"
-# Sampling = the Qwen3-card profile every run of this model has used (the old global reason.SAMPLING / _NOTHINK),
-# kept so its answer sets and results keep their keys; NOT this model's own card values.
+# Sampling = the legacy Qwen3-card profile, NOT this model's card: changing it re-keys its answer sets and results.
 sampling.think = { temperature = 0.6, top_p = 0.95, top_k = 20, min_p = 0.0, presence_penalty = 0.0 }
 sampling.nothink = { temperature = 0.7, top_p = 0.8, top_k = 20, min_p = 0.0, presence_penalty = 0.0 }
-weight_gb = 250.05            # resident weights as loaded (meta build; GPU layouts)
+weight_gb = 250.05            # GB resident as loaded (meta build)
 prefill_chunk = "none"
 skip_modules = ["vision_tower", "multi_modal_projector"]
 weight_key_remap = { "model.language_model." = "model.", "lm_head." = "lm_head." }
