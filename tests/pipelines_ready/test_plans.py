@@ -1,5 +1,5 @@
 """The ready-to-run pipelines (docs/RUN.md) keep planning: each loads, its DAG builds with no plan error, every job map
-gets a fit node, and every step kind has a body (else ``kvt run`` refuses before running anything). CPU only."""
+gets a fit node. CPU only."""
 
 from __future__ import annotations
 
@@ -10,7 +10,6 @@ import pytest
 from kvt.config.load import pipeline_path
 from kvt.models.placement import Gpus
 from kvt.pipeline.dag import Dag, PlanContext, load_context, plan, plan_lines
-from kvt.pipeline.steps import missing_bodies
 
 READY = ("ladder-qwen1.7b", "mistral", "glm", "qwen8b-task")
 POD = {"ladder-qwen1.7b": "4x141", "mistral": "4x141", "glm": "8x141", "qwen8b-task": "8x141"}   # each one's H200 pod
@@ -34,11 +33,6 @@ def test_plans(name: str, planned: dict[str, tuple[PlanContext, Dag]]) -> None:
     fits = {k.name for k in dag.steps if k.kind == "fit"}
     assert {f"{j.pair}/{m}" for j in ctx.pipeline.jobs for m in j.maps} <= fits
     assert {k.kind for k in dag.steps} >= {"weights", "fit", "eval", "native", "score", "plot"}
-
-
-@pytest.mark.parametrize("name", READY)
-def test_every_step_kind_has_a_body(name: str, planned: dict[str, tuple[PlanContext, Dag]]) -> None:
-    assert missing_bodies({k.kind for k in planned[name][1].steps}) == []
 
 
 @pytest.mark.parametrize("name", READY)

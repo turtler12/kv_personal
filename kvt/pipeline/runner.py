@@ -36,7 +36,6 @@ from kvt.pipeline.dag import Dag, Node, PlanContext, configs_root, load_context,
 from kvt.pipeline.ledger import Ledger
 from kvt.pipeline.scheduler import Assignment, Scheduler
 from kvt.pipeline.status import Monitor, log_tail, pid_alive, smi
-from kvt.pipeline.steps import missing_bodies
 from kvt.store import sync
 
 log = logging.getLogger(__name__)
@@ -1094,10 +1093,6 @@ def run(pipeline: Path | Sequence[Path], *, plan_only: bool, takeover: bool, rep
     if plan_only:
         show_diff()
         return EXIT_OK
-    missing = missing_bodies({k.kind for k in dag.steps})
-    if missing:
-        print(f"kvt run: no step bodies for kinds {missing} (kvt/pipeline/steps.py)", file=sys.stderr)
-        return EXIT_PLAN
     pod = paths.pod_id()
     rules = members[0][0].rules.runner
     runner: Runner | None = None

@@ -401,7 +401,7 @@ def test_io_worker_cadence() -> None:
     assert [d["refused"] for e, d in events if e == "push"] == [1]
 
 
-def test_entry_points_plan_status_and_missing_bodies(env: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_entry_points_plan_and_status(env: Path, capsys: pytest.CaptureFixture[str]) -> None:
     smoke = REPO / "configs" / "pipelines" / "smoke.toml"
     assert runner_mod.run(smoke, plan_only=True, takeover=False, gpus="8x141") == EXIT_OK
     assert capsys.readouterr().out.startswith("pipeline smoke: ")
@@ -409,11 +409,6 @@ def test_entry_points_plan_status_and_missing_bodies(env: Path, capsys: pytest.C
     from kvt.pipeline.status import show
 
     assert show(smoke, as_json=True) == 1        # no runner wrote runs/smoke/status.json
-    from kvt.pipeline.steps import missing_bodies
-
-    if missing_bodies({"fit"}):     # phase 3 has not registered step bodies yet: run refuses before claiming
-        assert runner_mod.run(smoke, plan_only=False, takeover=False) == runner_mod.EXIT_PLAN
-        assert not (Path(os.environ[paths.ENV_DURABLE]) / "WRITERS").exists()
 
 
 def test_stop_finalize_only_for_training_steps(env: Path) -> None:
@@ -475,7 +470,6 @@ def _fake_run(monkeypatch: pytest.MonkeyPatch, pod: object) -> tuple[dict[str, o
             return EXIT_OK
 
     monkeypatch.setattr(runner_mod, "load_context", lambda path, gpus=None: load_context(path, gpus=pod))
-    monkeypatch.setattr(runner_mod, "missing_bodies", lambda kinds: [])
     monkeypatch.setattr(runner_mod.sync, "probe", lambda: None)
     monkeypatch.setattr(writer, "claim", lambda *a, **k: claims.append((a, k)))
     monkeypatch.setattr(writer, "release", lambda *a, **k: None)

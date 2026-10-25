@@ -53,7 +53,7 @@ from kvt.models.placement import (
     tp_layout,
 )
 from kvt.pipeline.base import Phase, Resources, StepContext, StepKey, StepKind
-from kvt.pipeline.steps import STEP_KINDS, NoStepBody, StepBody
+from kvt.pipeline.steps import STEP_KINDS, StepBody
 
 if TYPE_CHECKING:
     from transformers import PreTrainedTokenizerBase
@@ -181,12 +181,9 @@ class Node:
 
     def body(self) -> StepBody:
         if self._body is None:
-            info = STEP_KINDS.get(self.key.kind)
-            if info is None or info.body is None:
-                raise NoStepBody(f"no step body registered for kind {self.key.kind!r} (kvt/pipeline/steps.py)")
             if self.ctx is None:
-                raise NoStepBody(f"{self.key}: node has no PlanContext")
-            self._body = info.body(self, self.ctx)
+                raise RuntimeError(f"{self.key}: node has no PlanContext")
+            self._body = STEP_KINDS[self.key.kind].body(self, self.ctx)
         return self._body
 
     def outputs(self) -> tuple[str, ...]:
