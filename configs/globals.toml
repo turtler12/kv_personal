@@ -82,8 +82,6 @@ screen_n = 100                      # D29: the screen = the first 100 ANSWERED i
 full_n = 500                        # D29: the full pass = 500 answered items (a job's n / n_all clip it)
 pass = "full"                       # "screen": screens only (first screen_n items); "full": screens + full pass
 push_every_s = 600
-push_moments_every_s = 3600
-push_resume_every_s = 1800
 push_stats = false                  # stage-1 moments (stats/<pair>/<key>/moments.safetensors + their mid-pass resume
                                     # slots) are hot-only: neither pushed to nor restored from durable (record.json
                                     # still is); a pod without them recaptures (~12-20 min vs ~40 min to push 300 GB
