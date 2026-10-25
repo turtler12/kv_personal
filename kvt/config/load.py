@@ -588,20 +588,18 @@ def resolve_map_method(preset: str, override: Mapping[str, object], *, map_overr
 
 
 def recipe_table(*, root: Path | None = None) -> dict[str, dict[str, tuple[str | None, dict]]]:
-    """``recipes.toml`` + ``recipes_legacy.toml`` expanded over tasks: ``"maps"`` / ``"controls"`` -> name -> (task,
-    body).
-    """
+    """``recipes.toml`` expanded over tasks: ``"maps"`` / ``"controls"`` -> name -> (task, body)."""
     out: dict[str, dict[str, tuple[str | None, dict]]] = {"maps": {}, "controls": {}}
-    for path in (_dir(root, "recipes.toml"), _dir(root, "recipes_legacy.toml")):
-        data = read_toml(path) if path.is_file() else {}
-        if set(data) - {"maps", "controls"}:
-            raise ConfigError(f"{path}: only [maps.<name>] and [controls.<name>] tables, found {sorted(data)}")
-        for kind in ("maps", "controls"):
-            for key, body in _mapping(data, kind).items():
-                for name, task, b in _entries(kind, key, body):
-                    if name in out[kind]:
-                        raise ConfigError(f"{path}: {kind}.{name} is defined twice")
-                    out[kind][name] = (task, b)
+    path = _dir(root, "recipes.toml")
+    data = read_toml(path) if path.is_file() else {}
+    if set(data) - {"maps", "controls"}:
+        raise ConfigError(f"{path}: only [maps.<name>] and [controls.<name>] tables, found {sorted(data)}")
+    for kind in ("maps", "controls"):
+        for key, body in _mapping(data, kind).items():
+            for name, task, b in _entries(kind, key, body):
+                if name in out[kind]:
+                    raise ConfigError(f"{path}: {kind}.{name} is defined twice")
+                out[kind][name] = (task, b)
     return out
 
 

@@ -48,7 +48,7 @@ def test_canonical_recipes_differ_only_by_token_features() -> None:
     for tok, base in (("sup1k_tok", "sup1k"), ("sup1k_nu16_tok", "sup1k_nu16"), ("sup1k_s2_tok", "sup1k_s2"),
                       ("smoke_tok", "smoke"), ("sup1k_nu15_p128_tok", "sup1k_nu15_p128"), ("sup1k_nu15_tok", "sup1k_nu15"),
                       *((f"s1_tad_tok_nu{n}", f"s1_tad_nu{n}") for n in ("2", "4", "8", "all")),
-                      *((f"sup1k_tad_nu{n}_p128_tok", f"sup1k_tad_nu{n}_p128") for n in ("2", "4", "8", "all"))):
+                      ("sup1k_tad_nu4_p128_tok", "sup1k_tad_nu4_p128")):
         a, b = maps[tok].method, maps[base].method
         assert a.stage1.token_features == "embed_t_tm1" and b.stage1.token_features == "none", tok
         assert replace(a, stage1=replace(a.stage1, token_features="none")) == b, tok
@@ -60,10 +60,10 @@ def test_token_recipes_exist() -> None:
 
 
 def test_type_band_recipes_differ_only_by_the_band() -> None:
-    """s1_tad_nu<N> / sup1k_tad_nu<N>_p128 = their relative-band twins + stage1.band "type_abs_depth" (one knob)."""
+    """s1_tad_nu<N> / sup1k_tad_nu4_p128 = their relative-band twins + stage1.band "type_abs_depth" (one knob)."""
     maps, _ = load_recipes()
-    for nu, n in (("2", 2), ("4", 4), ("8", 8), ("all", 35)):
-        for name, base in ((f"s1_tad_nu{nu}", "s1_nu8"), (f"sup1k_tad_nu{nu}_p128", "sup1k_nu15_p128")):
-            a, b = maps[name].method, maps[base].method
-            assert a.stage1.band == "type_abs_depth" and b.stage1.band == "relative" and a.stage1.nu == n, name
-            assert replace(a, stage1=replace(a.stage1, band="relative", nu=b.stage1.nu)) == b, name
+    cases = [(f"s1_tad_nu{nu}", "s1_nu8", n) for nu, n in (("2", 2), ("4", 4), ("8", 8), ("all", 35))]
+    for name, base, n in [*cases, ("sup1k_tad_nu4_p128", "sup1k_nu15_p128", 4)]:
+        a, b = maps[name].method, maps[base].method
+        assert a.stage1.band == "type_abs_depth" and b.stage1.band == "relative" and a.stage1.nu == n, name
+        assert replace(a, stage1=replace(a.stage1, band="relative", nu=b.stage1.nu)) == b, name
