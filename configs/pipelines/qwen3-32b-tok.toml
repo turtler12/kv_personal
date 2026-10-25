@@ -1,9 +1,5 @@
 # Qwen3-4B -> Qwen3-32B: canonical sup1k_tok, screen9 n = 100 vs natives; 1.7B -> 32B after the 4B screen.
 # 32B answers reuse stored rows with the same generation prompt (policy/qwen3-32b/{692745fdc16ab55b,a2ef05866d3c829e}).
-gpus = "auto"
-retries = 3
-retry_backoff_s = [60, 300, 900]
-allow_paid = false
 screen_n = 100
 evals = ["screen9"]
 think = ["off"]
@@ -16,7 +12,6 @@ moments_checkpoint_docs = 1000
 [[jobs]]
 pair = "qwen3-4b__qwen3-32b"
 maps = ["sup1k_tok"]
-controls = []
 arms = ["native:source", "map:*", "native:receiver"]
 
 [[plots]]

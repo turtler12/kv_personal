@@ -1,8 +1,5 @@
 # Natives only: Qwen3.5-4B / -2B sources + Qwen3.8-27B receiver on screen9 (n = 100); the q38-tok pipelines reuse them.
 # allow_paid: 27B generate evals on OpenRouter (DeepInfra bf16); choice evals and the sources local.
-gpus = "auto"
-retries = 3
-retry_backoff_s = [60, 300, 900]
 allow_paid = true
 screen_n = 100
 evals = ["screen9"]
@@ -11,14 +8,10 @@ pass = "screen"                      # "full" only when the user asks
 
 [[jobs]]
 pair = "qwen3.5-4b__qwen3.8-27b"
-maps = []
-controls = []
 arms = ["native:source", "native:receiver"]
 
 [[jobs]]
 pair = "qwen3.5-2b__qwen3.8-27b"
-maps = []
-controls = []
 arms = ["native:source"]
 
 [[plots]]

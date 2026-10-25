@@ -1,8 +1,5 @@
 # Gemma-4 natives only: E2B / E4B sources, 31B receiver + its q-only control on screen9 (n = 100). No maps.
 # allow_paid: the 31B generate-eval natives run on OpenRouter (Crusoe bf16); choice evals and sources local.
-gpus = "auto"
-retries = 3
-retry_backoff_s = [60, 300, 900]
 allow_paid = true
 screen_n = 100
 evals = ["screen9"]
@@ -11,14 +8,10 @@ pass = "screen"                      # full n = 500 only when the user asks
 
 [[jobs]]
 pair = "gemma-4-e2b__gemma-4-31b"
-maps = []
-controls = []
 arms = ["native:source", "native:receiver", "qonly:receiver"]
 
 [[jobs]]
 pair = "gemma-4-e4b__gemma-4-31b"
-maps = []
-controls = []
 arms = ["native:source", "native:receiver", "qonly:receiver"]
 
 [[plots]]

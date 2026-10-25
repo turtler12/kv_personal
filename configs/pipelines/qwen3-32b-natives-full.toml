@@ -1,9 +1,5 @@
 # Natives only: Qwen3-4B / -1.7B sources + Qwen3-32B receiver on screen9 (n = 100); qwen3-32b-tok reuses these rows.
 # Qwen3-32B runs local bf16: OpenRouter serves it only in fp8.
-gpus = "auto"
-retries = 3
-retry_backoff_s = [60, 300, 900]
-allow_paid = false
 screen_n = 100
 evals = ["screen9"]
 think = ["off"]
@@ -11,14 +7,10 @@ pass = "screen"
 
 [[jobs]]
 pair = "qwen3-4b__qwen3-32b"
-maps = []
-controls = []
 arms = ["native:source", "native:receiver"]
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-32b"
-maps = []
-controls = []
 arms = ["native:source"]
 
 [[plots]]
