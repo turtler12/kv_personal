@@ -93,7 +93,7 @@ setsid nohup python -m kvt run $(q "$PIPE") $ARGS > $LOG 2>&1 < /dev/null & echo
       # the runner's stdout (its pid from status.json), else kvt up's / pod_setup's log
       remote "pid=\$(grep -o '\"runner_pid\": *\"\\?[0-9]*' \"\$KVT_HOT/runs/$STEM/status.json\" 2>/dev/null | grep -o '[0-9]*\$'); \
 f=\$(readlink \"/proc/\${pid:-0}/fd/1\" 2>/dev/null); [ -f \"\$f\" ] || f=\$KVT_HOT/_hot/runner-$STEM.log; \
-[ -f \"\$f\" ] || f=\$KVT_HOT/_hot/runner.log; echo \"== \$f\"; tail -n $LINES \"\$f\""
+[ -f \"\$f\" ] || f=\$(ls -t \$KVT_HOT/_hot/runner-*$STEM*.log 2>/dev/null | head -1); [ -f \"\$f\" ] || f=\$KVT_HOT/_hot/runner.log; echo \"== \$f\"; tail -n $LINES \"\$f\""
     else
       remote "f=\$(find \"\$KVT_HOT/runs/$STEM/logs\" -name '*.log' -path $(q "*$GLOB*") -printf '%T@ %p\n' 2>/dev/null \
 | sort -n | tail -1 | cut -d' ' -f2-); [ -n \"\$f\" ] || { echo no step log matches $(q "$GLOB") >&2; exit 1; }; \
