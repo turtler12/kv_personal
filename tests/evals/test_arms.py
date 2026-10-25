@@ -41,8 +41,8 @@ def labels(arms):  # noqa: ANN001, ANN201
 def test_task_arms_only_on_their_bench_and_thinking(cfg):
     think = labels(arms(cfg, "quality@on"))
     assert think == ["native:source", "map:sup1k", "map:task_quality", "control:lora_r3_task_quality",
-                     "control:lora_r32_task_quality", "control:ft_distill_quality", "native:qwen3-4b",
-                     "native:receiver", "qonly:receiver"]
+                     "control:ft_distill_quality", "control:lora_r32_task_quality", "native:qwen3-4b",
+                     "native:receiver", "qonly:receiver"]   # recipe-table order: recipes.toml, then recipes_legacy.toml
     off = labels(arms(cfg, "quality@off"))
     assert off == ["native:source", "map:sup1k", "native:qwen3-4b", "native:receiver", "qonly:receiver"]
     math = labels(arms(cfg, "math500@off"))
