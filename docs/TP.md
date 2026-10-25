@@ -146,8 +146,8 @@ from kvt.dist.launch import spawn       # spawn(fn, world, backend="gloo") -> ru
    (`HF_HUB_OFFLINE=1` alone fails: the kernels package cannot resolve its version spec offline). Unset, every
    GLM-5.3 load still takes the ONE snapshot in `$HF_HUB_CACHE` (`mla_dsa.fp8_kernel_dir`). Exact commands:
    `docs/GLM_MORNING.md`.
-3. Degree: `configs/pipelines/glm.toml` sets no `[speed]`, so it runs the default `"auto"` (`"off"` = the layer
-   split; an int forces a degree); check `python -m kvt run configs/pipelines/glm.toml --plan --gpus <N>x<GB>`. Planned on
+3. Degree: `configs/pipelines/archive/glm.toml` sets no `[speed]`, so it runs the default `"auto"` (`"off"` = the layer
+   split; an int forces a degree); check `python -m kvt run configs/pipelines/archive/glm.toml --plan --gpus <N>x<GB>`. Planned on
    2026-10-22 (fit = train step, map evals = infer step, 32768 tokens):
 
    | pod | `"auto"` (TP_RESERVE 12.5 %, 2026-10-22 evening) |

@@ -1,4 +1,4 @@
-"""Step sizing for a long stage 1 (``kvt.models.placement.step_need``; configs/pipelines/mistral-longdoc.toml).
+"""Step sizing for a long stage 1 (``kvt.models.placement.step_need``; configs/pipelines/archive/mistral-longdoc.toml).
 
 * the stats step is sized by the stage-1 capture (``"capture"``: source + receiver cache of one doc), the fit by what
   the fit itself runs (stage 2 at its own context, the held-out pass at the stage-1 length when ``n_select`` > 0, the

@@ -342,7 +342,7 @@ receiver). A training load refuses it, because the stage-2 `GradSync` would coun
 
 **Plan** (`placement.TP_RESERVE` = 0.125, new). A tensor-parallel layout now leaves 12.5 % of each GPU free. The layer
 split keeps `RESERVE` = 25 %, because there GPU 0 carries the source, the map and the working set next to its layers.
-`"auto"` for `configs/pipelines/glm.toml` (`kvt run --plan --gpus ...`, 32768 tokens, no plan errors):
+`"auto"` for `configs/pipelines/archive/glm.toml` (`kvt run --plan --gpus ...`, 32768 tokens, no plan errors):
 
 | pod | train (stats, nu sweep, fit) | infer (map evals) |
 |---|---|---|
