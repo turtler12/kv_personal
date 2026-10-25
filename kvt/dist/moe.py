@@ -27,13 +27,7 @@ import torch
 from torch import Tensor, nn
 
 from kvt.dist import tp
-
-
-def _even(n: int, world: int, rank: int, what: str) -> slice:
-    if n % world:
-        raise ValueError(f"TP world {world} does not divide {what} {n}")
-    per = n // world
-    return slice(rank * per, (rank + 1) * per)
+from kvt.dist.shard import _even
 
 
 def expert_slice(n_experts: int, world: int, rank: int) -> slice:

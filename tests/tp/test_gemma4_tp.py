@@ -29,8 +29,8 @@ from pathlib import Path
 import pytest
 import torch
 
-from kvt.dist.launch import spawn
 from tests.models_gemma4.test_gemma4 import _ids, _model, _rel, _spec, _tp_rank
+from tests.tp.launch import spawn
 
 TOL = 1e-5
 GRAD_TOL = 2e-4

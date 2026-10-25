@@ -19,7 +19,7 @@ from pathlib import Path
 import pytest
 import torch
 
-from kvt.dist.launch import spawn
+from tests.tp.launch import spawn
 
 SHARD_TOL = 1e-9     # sharded vs replicated sums of the same features: float64 placement / blocking only
 MOMENT_TOL = 1e-3    # vs TP 1: sums of bf16-rounded features (a flipped rounding is ~4e-3 of one feature)

@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 import torch
 
-from kvt.dist.launch import spawn
+from tests.tp.launch import spawn
 
 
 @pytest.fixture(scope="module", autouse=True)

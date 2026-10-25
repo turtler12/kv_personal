@@ -43,6 +43,7 @@ from kvt.dist.shard import (
     _input_hook,
     _rows,
     _slice_linear,
+    _text,
     kv_slice,
     q_slice,
     shard_of,
@@ -58,11 +59,6 @@ KEY_SLOTS = ("q_pre", "k_pre")
 VALUE_SLOTS = ("v_pre",)
 GATE_SLOTS = ("a", "b")
 REPLICATED_SLOTS = ("h", "tok", "tokwin")   # token features (kvt.maps.tokfeat): id lookups, whole on every rank
-
-
-def _text(cfg: Any) -> Any:
-    get = getattr(cfg, "get_text_config", None)
-    return get(decoder=True) if get is not None else cfg
 
 
 @dataclass(frozen=True)

@@ -188,9 +188,13 @@ def shard_of(model: nn.Module) -> ShardPlan | None:
     return getattr(model, "_kvt_tp", None)
 
 
-def _text_geometry(cfg: Any) -> tuple[int, int, int]:
+def _text(cfg: Any) -> Any:
     get = getattr(cfg, "get_text_config", None)
-    text = get(decoder=True) if get is not None else cfg
+    return get(decoder=True) if get is not None else cfg
+
+
+def _text_geometry(cfg: Any) -> tuple[int, int, int]:
+    text = _text(cfg)
     n_q = int(text.num_attention_heads)
     n_kv = int(getattr(text, "num_key_value_heads", None) or n_q)
     hd = int(getattr(text, "head_dim", None) or text.hidden_size // n_q)

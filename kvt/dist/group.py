@@ -180,7 +180,7 @@ class TensorParallel:
         self.rank, self.world, self.local_rank, self.backend = dist.get_rank(), dist.get_world_size(), local, backend
 
     def init(self, rank: int, world: int, *, backend: str, init_method: str, local_rank: int | None = None) -> None:
-        """Join an explicit group (tests: :func:`kvt.dist.launch.spawn`); ``world`` 1 is a no-op."""
+        """Join an explicit group (tests: ``tests/tp/launch.py``); ``world`` 1 is a no-op."""
         if world == 1:
             return
         local = rank if local_rank is None else local_rank

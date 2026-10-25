@@ -461,7 +461,7 @@ def _tp_rank(rank: int, root: str, name: str) -> dict[str, float]:
 @pytest.mark.parametrize("name", list(CONFIGS))
 def test_tp2_equals_tp1(tiny_root: Path, name: str) -> None:
     """TP 2 on gloo: e2b replicates its single KV head on both ranks, 31b splits 4 sliding / 2 full KV heads."""
-    from kvt.dist.launch import spawn
+    from tests.tp.launch import spawn
 
     for rank, errs in enumerate(spawn(_tp_rank, 2, "gloo", str(tiny_root), name, threads=THREADS)):
         bad = {k: v for k, v in errs.items() if not v <= (2e-4 if k.startswith("grad") else TOL)}
