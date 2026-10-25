@@ -1,5 +1,5 @@
-"""Push: ledger quick check, snapshot -> hash -> upload, sidecar written last, never deletes / truncates, hot-only and
-temporaries skipped, resume slots latest-only with SLOT.json last, probe failure."""
+"""Push: ledger quick check, one-pass stream + hash, sidecar written last, never deletes / truncates, hot-only and
+temporaries skipped, resume slots latest-only with SLOT.json last and only when asked, probe failure."""
 
 from __future__ import annotations
 
@@ -114,6 +114,8 @@ def test_hot_only_writer_and_temporaries_never_pushed(roots: tuple[Path, Path]) 
     put(hot, "maps/p/k/.tmpfxapxM", b"partial")          # safetensors' Rust tempfile while a save is in progress
     put(hot, "maps/p/k/map.safetensors.sha256", b"x")
     put(hot, "maps/p/k/record.json", b"{}")
+    put(hot, "policy/r/ak/_raw/x.json", b"{}")
+    put(hot, "envs/x.tar", b"x")
     assert sync.push_report().copied == ["maps/p/k/record.json"]
     assert not (dur / "_hot").exists() and not (dur / "WRITERS").exists()
     # explicit relpaths limit the scope
@@ -135,33 +137,25 @@ def test_resume_latest_slot_only_slot_json_last(roots: tuple[Path, Path], monkey
     hot, dur = roots
     _slot(hot, "own/j1", "stage2", "A", 3, b"old")
     _slot(hot, "own/j1", "stage2", "B", 4, b"new")
-    _slot(hot, "own/j1", "moments", "A", 1, b"mom")
     (hot / "resume/own/j1/stage2/stale-abc-seq1").mkdir()
     (hot / "resume/own/j1/stage2/stale-abc-seq1/x").write_bytes(b"stale")
-    uploads: list[str] = []
-    real = sync.shutil.copyfile
-
-    def spy(src: str, dst: str) -> str:
-        if str(dst).startswith(str(dur)):
-            uploads.append(Path(dst).relative_to(dur).as_posix())
-        return real(src, dst)
-
-    monkeypatch.setattr(sync.shutil, "copyfile", spy)
-    monkeypatch.setattr(sync, "push_stats", lambda: True)    # moments slots go to durable only with push_stats
-    rep = sync.push_report(resume="other")
+    assert sync.push_report(resume=False).copied == []            # periodic pushes leave resume slots on hot
+    sidecars: list[str] = []
+    real = atomic.write_sidecar
+    monkeypatch.setattr(sync.atomic, "write_sidecar",
+                        lambda path, sha_=None: sidecars.append(Path(path).relative_to(dur).as_posix()) or real(path, sha_))
+    rep = sync.push_report()
     assert sorted(rep.copied) == ["resume/own/j1/stage2/B/SLOT.json", "resume/own/j1/stage2/B/state.json",
                                   "resume/own/j1/stage2/B/tensors.safetensors"]
-    assert uploads[-1] == "resume/own/j1/stage2/B/SLOT.json"
+    assert sidecars[-1] == "resume/own/j1/stage2/B/SLOT.json"
     assert not (dur / "resume/own/j1/stage2/A").exists() and not (dur / "resume/own/j1/stage2/stale-abc-seq1").exists()
-    assert sync.push_report(resume="moments").copied[-1] == "resume/own/j1/moments/A/SLOT.json"
     # a slot whose files do not match its SLOT.json (being rewritten) is skipped this round
     _slot(hot, "own/j1", "stage2", "A", 5, b"newer", consistent=False)
-    assert sync.push_report(resume="all").copied == []
+    assert sync.push_report().copied == []
     _slot(hot, "own/j1", "stage2", "A", 5, b"newer")
-    assert sync.push_report(resume="all").copied[-1] == "resume/own/j1/stage2/A/SLOT.json"
+    assert sync.push_report().copied[-1] == "resume/own/j1/stage2/A/SLOT.json"
     # durable now holds both A (seq 5) and B (seq 4): the older good state survives
     assert (dur / "resume/own/j1/stage2/B/SLOT.json").exists()
-    assert sync.push_report(resume="none").copied == []
 
 
 def test_real_checkpoint_round_trip(roots: tuple[Path, Path]) -> None:
@@ -187,37 +181,26 @@ def test_probe_failure_raises(roots: tuple[Path, Path], monkeypatch: pytest.Monk
     assert not os.path.exists(dur / "missing")
 
 
-def test_big_file_is_pushed_without_a_snapshot(roots: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch) -> None:
-    """A non-JSONL file of at least DIRECT_MIN bytes (stats moments, maps) is hashed in place and copied: no hot
-    snapshot (a 158 GB stats file on a RAM-backed hot); its sidecar only when the hot file did not change meanwhile."""
+def test_file_changed_while_streamed_is_pushed_next_round(roots: tuple[Path, Path],
+                                                         monkeypatch: pytest.MonkeyPatch) -> None:
+    """A non-JSONL file that changes while it is streamed gets no sidecar and no ledger row; the next push redoes it."""
     hot, dur = roots
-    monkeypatch.setattr(sync, "DIRECT_MIN", 64)
-    monkeypatch.setattr(sync, "push_stats", lambda: True)
-    big, small = b"x" * 100, b"y" * 10
-    put(hot, "stats/p/k/moments.safetensors", big)
-    put(hot, "stats/p/k/record.json", small)
-    snaps: list[str] = []
-    real = sync._Pusher.snapshot
-    monkeypatch.setattr(sync._Pusher, "snapshot", lambda self, rel: snaps.append(rel) or real(self, rel))
-    rep = sync.push_report()
-    assert sorted(rep.copied) == ["stats/p/k/moments.safetensors", "stats/p/k/record.json"]
-    assert snaps == ["stats/p/k/record.json"]
-    assert (dur / "stats/p/k/moments.safetensors").read_bytes() == big
-    assert atomic.read_sidecar(dur / "stats/p/k/moments.safetensors") == sha(big)
-    assert sync.push() == 0
-    # replaced while it is copied: the copy stays torn (no sidecar, no ledger row) and goes again next round
     f = put(hot, "maps/p/r/map.safetensors", b"a" * 100)
-    copy = sync.shutil.copyfile
+    real = sync.os.pread
+    hit = [False]
 
-    def swap(src: str, dst: str) -> str:
-        out = copy(src, dst)
-        f.write_bytes(b"b" * 120)
+    def touch(fd: int, n: int, off: int) -> bytes:
+        out = real(fd, n, off)
+        if not hit[0]:
+            hit[0] = True
+            os.utime(f, ns=(1, 1))
         return out
 
-    monkeypatch.setattr(sync.shutil, "copyfile", swap)
+    monkeypatch.setattr(sync.os, "pread", touch)
     assert sync.push() == 0 and atomic.read_sidecar(dur / "maps/p/r/map.safetensors") is None
-    monkeypatch.setattr(sync.shutil, "copyfile", copy)
-    assert sync.push() == 1 and atomic.read_sidecar(dur / "maps/p/r/map.safetensors") == sha(b"b" * 120)
+    monkeypatch.setattr(sync.os, "pread", real)
+    assert sync.push() == 1 and atomic.read_sidecar(dur / "maps/p/r/map.safetensors") == sha(b"a" * 100)
+    assert sync.push() == 0
 
 
 def test_stage1_moments_stay_hot_by_default(roots: tuple[Path, Path]) -> None:
@@ -233,9 +216,8 @@ def test_stage1_moments_stay_hot_by_default(roots: tuple[Path, Path]) -> None:
     put(dur, "stats/p/old/moments.safetensors", b"o")
     _slot(hot, "k/j", "moments", "A", 1, b"mom")
     _slot(hot, "r/j", "stage2", "A", 1, b"s2")
-    rep = sync.push_report(resume="all")
+    rep = sync.push_report()
     assert sorted(rep.copied) == ["resume/r/j/stage2/A/SLOT.json", "resume/r/j/stage2/A/state.json",
                                   "resume/r/j/stage2/A/tensors.safetensors", "stats/p/k/record.json"]
-    assert sync.push_report(resume="moments").copied == []
     assert not (dur / "stats/p/k/moments.safetensors").exists() and not (dur / "resume/k").exists()
     assert (dur / "stats/p/old/moments.safetensors").read_bytes() == b"o"

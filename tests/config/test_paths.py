@@ -40,8 +40,6 @@ def test_relpaths() -> None:
     assert P.answers_header_rel("qwen3-8b", "ak") == "policy/qwen3-8b/ak/header.json"
     assert P.answers_index_rel("qwen3-8b", "ak") == "policy/qwen3-8b/ak/index_map.json"
     assert P.answers_rows_rel("qwen3-8b", "ak") == "policy/qwen3-8b/ak/rows.jsonl"
-    assert P.answers_raw_rel("qwen3-8b", "ak", "code-17~x3") == "policy/qwen3-8b/ak/_raw/code-17~x3.json"
-    assert P.answers_raw_rel("glm5.3", "ak", "code:o/r#0") == "policy/glm5.3/ak/_raw/code:o%2Fr#0.json"   # separators escaped
     pair = "qwen3-1.7b__qwen3-8b"
     assert P.stats_moments_rel(pair, "sk") == f"stats/{pair}/sk/moments.safetensors"
     assert P.stats_record_rel(pair, "sk") == f"stats/{pair}/sk/record.json"
@@ -100,7 +98,8 @@ def test_hot_only(roots: tuple[Path, Path]) -> None:
     assert not P.pushable(moments) and not P.pushable(slot) and not P.pushable("resume/k/j/moments/B/SLOT.json")
     assert P.pushable(moments, stats=True) and P.pushable(slot, stats=True)
     assert P.pushable(P.stats_record_rel("p", "k")) and P.pushable("resume/k/j/stage2/A/SLOT.json")
-    assert P.push_lock_path() == hh / "push.lock" and P.push_snapshot_dir() == hh / "push_snapshot"
+    assert not P.pushable("policy/r/ak/_raw/x.json") and not P.pushable("migration/x") and not P.pushable("stats/p/k/x")
+    assert P.push_lock_path() == hh / "push.lock"
     assert P.restore_displaced_dir() == hh / "restore_displaced" and P.setup_log_dir() == hh / "setup"
     assert P.runner_log_path() == hh / "runner.log"
     with pytest.raises(ValueError):

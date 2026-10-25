@@ -779,19 +779,18 @@ def nu_sweep(fi: FitInputs, nus: tuple[int, ...], *, speed: SpeedConfig, log: Ca
 
 
 def _restore_stats(fi: FitInputs, log: Callable[[str], None]) -> None:
-    """Copy the durable stats artifact of ``fi`` to hot when only durable has it (the sweep then loads, not
-    captures)."""
+    """Copy the durable stats of ``fi`` to hot when only durable has them (``push_stats`` on; the sweep then loads)."""
+    from kvt.store.sync import push_stats, restore_report
+
     assert fi.stats_key is not None
     rels = [paths.stats_moments_rel(fi.pair.name, fi.stats_key), paths.stats_record_rel(fi.pair.name, fi.stats_key)]
-    if paths.hot(rels[0]).exists():
+    if not push_stats() or paths.hot(rels[0]).exists():
         return
     try:
         if not paths.durable(rels[0]).exists():
             return
     except paths.RootNotSet:
         return
-    from kvt.store.sync import restore_report
-
     rep = restore_report(rels)
     log(f"stats {fi.stats_key}: {len(rep.copied)} files restored from durable")
 

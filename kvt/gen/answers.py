@@ -1,4 +1,4 @@
-"""Answer sets ``policy/<receiver>/<answers_key>/{header.json, index_map.json, rows.jsonl, _raw/}`` (SCHEMAS.md
+"""Answer sets ``policy/<receiver>/<answers_key>/{header.json, index_map.json, rows.jsonl}`` (SCHEMAS.md
 section 4): the receiver's own turns to a pinned prompt set, the stored continuations of a stage-2 recipe.
 
 * **Header** (:func:`plan_header`): receiver identity, prompt set + sha, the generation ``cap`` (tail + turn tokens;
@@ -16,7 +16,7 @@ section 4): the receiver's own turns to a pinned prompt set, the stored continua
   prompt set); extending any set gives the new rows ``max(seed_index) + 1, + 2, ...`` in prompt order
   (:func:`extend_seed_index`), so rows never move and migrated legacy sets keep their legacy fit order.
 * **Resume / extend** (:func:`ensure_answers`): only rows missing from ``rows.jsonl`` are generated, one row at a time
-  (RowLog flushes; OpenRouter raw replies are kept per row under ``_raw/`` and reused). Extending a set with more
+  (RowLog flushes; paid OpenRouter rows at once). Extending a set with more
   prompt rows keeps its key. Failed rows are never written; the call raises after the pass so a rerun resumes them.
   An OpenRouter turn cut by the provider's budget that re-tokenises SHORTER than the budget without a stop id is
   re-asked with ``reask.cut_extra`` more API tokens, at most ``reask.cut_rounds`` times (old ``or_native policy --rows
@@ -389,12 +389,12 @@ class _Collector:
 
 
 def _bind_openrouter(generator: Generator, header: AnswerSetHeader, log: RowLog) -> None:
-    """Point an OpenRouter generator at this set: raw replies under ``_raw/`` and the served pin of the stored rows."""
+    """Point an OpenRouter generator at this set: every paid row flushed at once, the served pin of the stored rows."""
     from kvt.gen.openrouter import DRIFT_KEYS, OpenRouterGenerator
 
     if not isinstance(generator, OpenRouterGenerator):
         return
-    generator.raw_path = lambda rid: paths.hot(paths.answers_raw_rel(header.receiver, header.answers_key, rid))
+    log.flush_rows = 1
     first = next((r for r in log.rows().values() if REUSED not in (r.get("served") or {})), None)   # its own rows
     if first is not None and generator.served_pin is None:
         served = first.get("served") or {}
