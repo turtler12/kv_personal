@@ -264,6 +264,17 @@ def test_runner_batches_one_arm_in_one_process(tmp_path: Path, monkeypatch: pyte
     assert all(led.row(k)["status"] == "done" for k in keys.values())
 
 
+def test_batches_spread_over_the_pod(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """8 ready evals of one arm, 4 GPUs of which 3 look busy (a step just exited): one process takes 2, the rest wait."""
+    steps = {f"e{i}": {"gpus": 1, "sleep": 0.3} for i in range(8)}
+    make, *_ = _runner(tmp_path, monkeypatch, steps, gpus=4)
+    r = make()
+    r.start()
+    r.sched.foreign = {1, 2, 3}
+    r.tick()
+    assert len(r.children) == 1 and len(next(iter(r.children.values())).batch) == 1
+
+
 def test_batch_oom_scales_only_that_node(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     from kvt.pipeline.runner import EXIT_OK
     from tests.pipeline import test_pipeline_runner as T

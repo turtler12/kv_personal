@@ -22,7 +22,7 @@ import subprocess
 import sys
 import threading
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -499,9 +499,16 @@ class Runner:
         for a in placed:
             if (s := sig(a.key)) is not None:
                 owners[s].append(a.key)
+        total = Counter(s for s in map(sig, (*(a.key for a in placed), *left)) if s is not None)
+
+        def cap(s: tuple[object, ...]) -> int:   # spread an arm over the pod: a busy GPU now may free next tick
+            need = int(s[-2])  # type: ignore[call-overload]
+            return total[s] if need == 0 else -(-total[s] // max(1, self.sched.gpus // need))
+
         for k in left:
-            same = [o for o in owners.get(sig(k), ()) if shard_of(k) is None   # sibling shards run in parallel
-                    or shard_of(k) not in {shard_of(x) for x in (o, *out[o])}]
+            s = sig(k)
+            same = [o for o in owners.get(s, ()) if (shard_of(k) is None   # sibling shards run in parallel
+                    or shard_of(k) not in {shard_of(x) for x in (o, *out[o])}) and 1 + len(out[o]) < cap(s)]  # type: ignore[arg-type]
             if same:
                 out[min(same, key=lambda o: len(out[o]))].append(k)
         return out
