@@ -15,6 +15,10 @@ plotted legacy lock to reproduce) also hashes, after one more newline, the input
 showing in the dist-info names (:func:`deveval_extra`): the sha256 of the local dependency time-pin file, the
 repositories installed without it and the venv's interpreter version. A score file written under one lock refuses
 rows under another (its header pins ``harness_lock``), and a plotted group with mixed locks is refused (critic #21).
+
+Archives: a built environment (plus its base interpreter when that lives outside ``/usr`` and the hot root) is stored
+once as ``<durable>/envs/scorer-<scorer>@<version>-<lock>.tar.zst`` (absolute paths, sidecar last); a new pod
+extracts it to the same paths and keeps it only when the recomputed lock equals the archived ``LOCK``.
 """
 
 from __future__ import annotations
@@ -22,6 +26,9 @@ from __future__ import annotations
 import ast
 import hashlib
 import json
+import logging
+import shlex
+import shutil
 import subprocess
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
@@ -31,8 +38,10 @@ from kvt import paths
 from kvt.scoring.base import score_file_name, scorer_info
 from kvt.scoring.harness import scripts
 
-__all__ = ["HARNESSES", "Harness", "HarnessMismatch", "WORKERS_DIR", "check_pinned", "default_env", "deveval_extra",
-           "env_hash", "ensure", "lock", "python_of", "venv_python_version"]
+__all__ = ["HARNESSES", "Harness", "HarnessMismatch", "WORKERS_DIR", "archive_dir", "check_pinned", "default_env",
+           "deveval_extra", "env_hash", "ensure", "lock", "python_of", "venv_python_version"]
+
+log = logging.getLogger(__name__)
 
 WORKERS_DIR = Path(__file__).resolve().parent.parent / "workers"
 BCB_ENV_PIN = "bcb-env"          # data pin: the frozen BCB helper freeze + the plotted keys (old /root/rs/bcb_env)
@@ -64,16 +73,21 @@ def _pin(name: str) -> Path:
     return paths.hot(paths.data_rel(name))
 
 
-def venv_python_version(env: Path) -> str:
-    """The interpreter version of ``env/venv`` from its ``pyvenv.cfg`` (``version`` or uv's ``version_info``)."""
+def _venv_cfg(env: Path, keys: tuple[str, ...]) -> str:
+    """The first of ``keys`` in ``env/venv/pyvenv.cfg``."""
     cfg = Path(env) / "venv" / "pyvenv.cfg"
     if not cfg.exists():
         raise RuntimeError(f"{cfg} missing (scorer environment not built?)")
     for line in cfg.read_text().splitlines():
         k, sep, v = line.partition("=")
-        if sep and k.strip() in ("version", "version_info"):
+        if sep and k.strip() in keys:
             return v.strip()
-    raise RuntimeError(f"{cfg}: no interpreter version")
+    raise RuntimeError(f"{cfg}: no {'/'.join(keys)}")
+
+
+def venv_python_version(env: Path) -> str:
+    """The interpreter version of ``env/venv`` from its ``pyvenv.cfg`` (``version`` or uv's ``version_info``)."""
+    return _venv_cfg(env, ("version", "version_info"))
 
 
 def deveval_extra(env: Path) -> tuple[str, ...]:
@@ -158,6 +172,8 @@ def ensure(scorer: str, env: Path | None = None, *, rebuild: bool = False) -> st
         have = lock(scorer, env)
         if marker.read_text().strip() == have:
             return have
+    if not marker.exists() and not rebuild and (got := _unstash(scorer, env)) is not None:
+        return got
     env.mkdir(parents=True, exist_ok=True)
     script = env / "build.sh"
     script.write_text(HARNESSES[scorer].script(env))
@@ -168,4 +184,85 @@ def ensure(scorer: str, env: Path | None = None, *, rebuild: bool = False) -> st
         raise HarnessMismatch(f"{scorer}: environment lock {have} != the plotted legacy lock {want} (compare the "
                               f"venv's dist-info names with the bcb-env pin's lists)")
     marker.write_text(have + "\n")
+    _stash(env, have)
     return have
+
+
+def archive_dir() -> Path:
+    """``<durable>/envs`` (shared with the kvt env artifacts of scripts/venv)."""
+    return paths.durable_root() / "envs"
+
+
+def _archive_members(env: Path) -> list[str]:
+    """``env`` and its venv's base interpreter install (unless under ``/usr`` or the hot root), relative to ``/``."""
+    out = [env]
+    base = Path(_venv_cfg(env, ("home",))).parent
+    if not any(base.is_relative_to(r) for r in (Path("/usr"), paths.hot_root(), env)):
+        out += dict.fromkeys([base, base.resolve()])
+    return [str(p.relative_to("/")) for p in out]
+
+
+def _stash(env: Path, have: str) -> None:
+    """Store the freshly built ``env`` as ``<durable>/envs/scorer-<env name>-<lock>.tar.zst`` (one serial write)."""
+    from kvt.store import atomic, sync
+
+    dest = archive_dir() / f"scorer-{env.name}-{have}.tar.zst"
+    local = env.parent / f".{dest.name}"
+    try:
+        sync.probe()
+        if atomic.read_sidecar(dest) is not None:
+            return
+        rel = str(env.relative_to("/"))
+        skip = " ".join(f"--exclude={shlex.quote(f'{rel}/{d}')}" for d in ("work", "tmp", "uv-cache"))
+        members = " ".join(map(shlex.quote, _archive_members(env)))
+        subprocess.run(f"tar -C / {skip} -cf - {members} | zstd -q -T0 -3 -f -o {shlex.quote(str(local))}",
+                       shell=True, check=True, executable="/bin/bash")
+        sha = atomic.sha256_file(local)
+        with sync.io_stream():
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(local, dest)
+            atomic.write_sidecar(dest, sha)
+        log.info("scorer env %s stored as %s", env.name, dest)
+    except (OSError, subprocess.CalledProcessError, sync.DurableUnavailable) as e:
+        log.warning("scorer env %s not stored on durable: %r", env.name, e)
+    finally:
+        local.unlink(missing_ok=True)
+
+
+def _unstash(scorer: str, env: Path) -> str | None:
+    """Extract the newest stored archive of ``env`` (the pinned lock's when there is one); its lock when the recomputed
+    lock matches the archived ``LOCK``, else None (``env`` removed: the caller builds)."""
+    from kvt.store import atomic, sync
+
+    try:
+        sync.probe()
+        cands = sorted(archive_dir().glob(f"scorer-{env.name}-*.tar.zst"), key=lambda p: p.stat().st_mtime)
+    except (OSError, sync.DurableUnavailable):
+        return None
+    want = expected_lock(scorer)
+    cands = [c for c in cands if want is None or c.name.endswith(f"-{want}.tar.zst")]
+    sha = atomic.read_sidecar(cands[-1]) if cands else None
+    if sha is None:
+        return None
+    src = cands[-1]
+    local = env.parent / f".{src.name}"
+    try:
+        shutil.rmtree(env, ignore_errors=True)
+        env.parent.mkdir(parents=True, exist_ok=True)
+        with sync.io_stream():
+            ok = sync._copy_verified(src, local, sha, readers=sync.READERS)
+        if ok:
+            subprocess.run(f"zstd -dcq {shlex.quote(str(local))} | tar -x --skip-old-files -C /", shell=True,
+                           check=True, executable="/bin/bash")
+            subprocess.run([str(python_of(env)), "-c", ""], check=True, timeout=120)
+            have = lock(scorer, env)
+            if (env / "LOCK").read_text().strip() == have:
+                log.info("scorer env %s restored from %s", env.name, src)
+                return have
+        log.warning("scorer env archive %s did not verify; building", src)
+    except (OSError, RuntimeError, subprocess.SubprocessError) as e:
+        log.warning("scorer env archive %s unusable (%r); building", src, e)
+    finally:
+        local.unlink(missing_ok=True)
+    shutil.rmtree(env, ignore_errors=True)
+    return None
