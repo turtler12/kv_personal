@@ -354,9 +354,10 @@ def run_log_rel(pipeline: str, step_id: str, pod: str, attempt: int) -> str:
     return f"{run_rel(pipeline)}/logs/{_rel(*step_id.split('/'))}/{_seg(pod)}-{attempt}.log"
 
 
-def run_plot_rel(pipeline: str, plot: str, phase: Literal["screen", "full"], ext: Literal["png", "json"] = "png") -> str:
-    """``runs/<pipeline>/plots/<plot>-<phase>.png`` (``.json``: the table of plotted numbers)."""
-    if phase not in ("screen", "full") or ext not in ("png", "json"):
+def run_plot_rel(pipeline: str, plot: str, phase: Literal["screen", "full"],
+                 ext: Literal["png", "json", "csv"] = "png") -> str:
+    """``runs/<pipeline>/plots/<plot>-<phase>.png`` (``.json``: every plotted number; ``.csv``: the tidy table)."""
+    if phase not in ("screen", "full") or ext not in ("png", "json", "csv"):
         raise ValueError(f"bad plot phase / ext {phase!r} {ext!r}")
     return f"{run_rel(pipeline)}/plots/{_seg(plot)}-{phase}.{ext}"
 

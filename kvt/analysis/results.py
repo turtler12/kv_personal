@@ -40,7 +40,7 @@ __all__ = ["SCORE_KEY_FIELDS", "ArmValues", "ItemList", "item_list", "item_list_
 
 log = logging.getLogger(__name__)
 
-SCORE_KEY_FIELDS = ("format", "result_key", "scorer", "harness_lock", "settings")
+SCORE_KEY_FIELDS = ("format", "result_key", "scorer", "harness_lock")   # header "settings" is informational
 ENV_FIELDS = ("gpu", "tf", "torch", "host")
 
 

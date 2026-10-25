@@ -480,6 +480,7 @@ class EvalBody(_Body):
         self.shard, self.n_shards = (None, 1) if not shard else (int(shard[0]), int(shard[1]))   # type: ignore[index]
         self.pair = self.ctx.pairs.get(str(a["pair"]))
         self._arm: object = None
+        self._scored_inline = False
 
     # -- the arm --------------------------------------------------------------------------------------------------
     def arm(self):  # noqa: ANN201 - an ArmId, or None while its map / control does not exist
@@ -626,8 +627,13 @@ class EvalBody(_Body):
         arm = first.arm()
         if arm is None:
             raise RuntimeError(f"{first.node.key}: the arm's map / control does not exist yet")
+
+        def finished(b: EvalBody) -> None:
+            b.score_inline()
+            on_done(b)
+
         works = [EvalWork(b.spec, b.items, b.n, b.shard, b.n_shards,  # type: ignore[arg-type]
-                          on_done=lambda b=b: on_done(b), tokens=b.tokens, ids=tuple(it.id for it in b.wanted()))
+                          on_done=lambda b=b: finished(b), tokens=b.tokens, ids=tuple(it.id for it in b.wanted()))
                  for b in bodies]
         for b, w in zip(bodies, works, strict=True):
             if b.items == "eval":      # D29: n answered (target n), k skipped per pair
@@ -640,6 +646,39 @@ class EvalBody(_Body):
         run_works(works, arm, first.loaded(arm, sctx.speed, max(sizes) if sizes else None), models=first.models(),
                   speed=sctx.speed,
                   rules=first.ctx.rules)
+        for b in bodies:
+            b.score_inline()
+
+    def items_by_id(self) -> dict:
+        """The eval's items on this node's item set, by id (gold answers for scoring)."""
+        return {it.id: it for it in eval_items_of(self.ctx, self.spec, self.items)}
+
+    def score_inline(self) -> None:
+        """Score this node's rows here when its scorer is pure Python (no harness, no endpoint) and it is unsharded;
+        its score node then reads done. A failure is logged and left to the score node."""
+        from kvt.dist import tp
+
+        if self._scored_inline or self.score_key() is None or not tp.is_main:
+            return
+        from kvt.scoring.score import score_result
+
+        try:
+            base = self.base()
+            if base is not None:
+                s = score_result(self.spec, base, items=self.items_by_id(), rules=self.ctx.rules)
+                log.info("%s: scored inline (%d new, %d pending)", self.node.key, s.new, s.pending)
+                self._scored_inline = True
+        except Exception as e:  # noqa: BLE001 - the score node scores what this left
+            log.warning("%s: inline scoring failed (%r); its score step will score it", self.node.key, e)
+
+    def score_key(self) -> StepKey | None:
+        """The key of this node's inline-scored score node (``kvt.pipeline.dag._Builder.score``), else None."""
+        from kvt.scoring.base import inline_scorer
+
+        if (self.spec.scorer is None or self.shard is not None or self.items != "eval"
+                or self.node.key.kind not in ("eval", "native") or not inline_scorer(self.spec.scorer)):
+            return None
+        return StepKey("score", f"{self.spec.scorer}/{self.node.key.kind}/{self.node.key.name}")
 
     def streams_with(self, other: object, speed: SpeedConfig, other_speed: SpeedConfig) -> bool:
         """``other`` (a body this process also runs) can share this node's decode stream: a generate / traces eval
@@ -702,17 +741,8 @@ class ScoreBody(EvalBody):
         return (str(got[0].parent.resolve().relative_to(paths.hot_root().resolve())),)
 
     def done(self) -> bool:
-        from kvt.analysis.results import read_result, read_scores
-        from kvt.scoring.common import text_sha
-
         got = self._paths()
-        if got is None:
-            return False
-        ids = {it.id for it in self.wanted()}
-        _, rows = read_result(got[0])
-        _, scores = read_scores(got[1])
-        want = [r for r in rows.values() if r.text is not None and r.finish is not None and r.id in ids]
-        return bool(want) and all(f"{r.id}|{r.pass_}|{text_sha(r.text or '')}" in scores for r in want)
+        return got is not None and scored(*got) and super().done()
 
     def run(self, sctx: StepContext) -> None:
         from kvt.scoring.score import score_result
@@ -720,12 +750,38 @@ class ScoreBody(EvalBody):
         got = self._paths()
         if got is None:
             raise RuntimeError(f"{self.node.key}: nothing to score yet")
-        items = self.wanted()
-        s = score_result(self.spec, got[0], items={it.id: it for it in items}, rules=self.ctx.rules,
-                         ids={it.id for it in items})
+        s = score_result(self.spec, got[0], items=self.items_by_id(), rules=self.ctx.rules)
         sctx.log(f"score {s.scorer}: {s.rows} rows, {s.new} new, {s.pending} pending")
         if s.pending:
             raise RuntimeError(f"{s.pending} rows still unscored (a rerun retries them)")
+
+
+_SCORED: dict[tuple[Path, Path], tuple[object, bool]] = {}
+
+
+def scored(base: Path, score: Path) -> bool:
+    """Every finished row of result file ``base`` (+ shards) has a score row in ``score``; cached by (mtime, size)."""
+    from kvt.analysis.results import read_result, read_scores
+    from kvt.scoring.common import text_sha
+
+    files = [base, score, *sorted(base.parent.glob(f"{base.name.removesuffix('.jsonl')}.shard*.jsonl"))]
+    stamp = tuple((st.st_mtime_ns, st.st_size) if (st := _stat(f)) else None for f in files)
+    hit = _SCORED.get((base, score))
+    if hit is not None and hit[0] == stamp:
+        return hit[1]
+    _, rows = read_result(base)
+    _, scores = read_scores(score)
+    want = [r for r in rows.values() if r.text is not None and r.finish is not None]
+    ok = bool(want) and all(f"{r.id}|{r.pass_}|{text_sha(r.text or '')}" in scores for r in want)
+    _SCORED[(base, score)] = (stamp, ok)
+    return ok
+
+
+def _stat(path: Path):  # noqa: ANN202 - os.stat_result | None
+    try:
+        return path.stat()
+    except OSError:
+        return None
 
 
 # ------------------------------------------------------------------------------------------------- plot
@@ -746,7 +802,7 @@ class PlotBody(_Body):
         return paths.run_plot_rel(self.ctx.pipeline.name, self.cfg.name, self.phase, ext)   # type: ignore[arg-type]
 
     def outputs(self) -> tuple[str, ...]:
-        return (self._rel("png"), self._rel("json"))
+        return (self._rel("png"), self._rel("json"), self._rel("csv"))
 
     def _plan_deps(self) -> str:
         from kvt.config.keys import h16
@@ -800,31 +856,54 @@ class PlotBody(_Body):
         return out
 
     def run(self, sctx: StepContext) -> None:
-        from kvt import paths
-        from kvt.analysis.plot import PlotInputs, plot
+        sctx.log(f"plot -> {self.draw()}")
+
+    def inputs_of_plot(self):  # noqa: ANN201 - a kvt.analysis.plot.PlotInputs
+        """What the plot reads besides configs: artifacts, item lists, bench versions, lengths, refused items."""
+        from kvt.analysis.plot import PlotInputs
         from kvt.analysis.results import item_list_of
         from kvt.evals.benches import bench
-        from kvt.pipeline.dag import configs_root
-
         from kvt.evals.lengths import LazyLengths
+        from kvt.pipeline.dag import configs_root
 
         def lengths_of(spec, model: str):  # noqa: ANN001, ANN202 - EvalSpec -> item id -> ItemLength (lazy)
             return self.ctx.cached(("lengths", spec.id, model), lambda: LazyLengths(
                 spec, eval_items_of(self.ctx, spec, "eval"), self.ctx.models[model], self.ctx.tokenizer(model),
                 bench_version=bench(spec.bench).version))
 
-        inputs = PlotInputs(artifacts=self.artifacts(),
-                            items_of=lambda spec: item_list_of(eval_items_of(self.ctx, spec, "eval")),
-                            bench_version=lambda b: bench(b).version, configs=configs_root(self.ctx.path),
-                            lengths_of=lengths_of, refused_of=lambda spec, p: pair_refused_of(self.ctx, spec, p))
-        out = plot(self.cfg, self.ctx.pipeline, phase=self.phase, out=paths.hot(self._rel("png")), inputs=inputs)  # type: ignore[arg-type]
+        return PlotInputs(artifacts=self.artifacts(),
+                          items_of=lambda spec: item_list_of(eval_items_of(self.ctx, spec, "eval")),
+                          bench_version=lambda b: bench(b).version, configs=configs_root(self.ctx.path),
+                          lengths_of=lengths_of, refused_of=lambda spec, p: pair_refused_of(self.ctx, spec, p))
+
+    def draw(self, *, record: bool = True) -> Path:
+        """Compute and draw the plot over whatever results exist; ``record`` = stamp ``plan_deps`` (the runner's
+        drawing; a by-hand draw leaves the plot not done, so the runner redraws it over finished deps)."""
         import json
 
+        from kvt import paths
+        from kvt.analysis.plot import plot
         from kvt.store.atomic import write_json_atomic
 
-        table = paths.hot(self._rel("json"))
-        write_json_atomic(table, {**json.loads(table.read_text()), "plan_deps": self._plan_deps()})
-        sctx.log(f"plot -> {out}")
+        out = plot(self.cfg, self.ctx.pipeline, phase=self.phase,  # type: ignore[arg-type]
+                   out=paths.hot(self._rel("png")), inputs=self.inputs_of_plot())
+        if record:
+            table = paths.hot(self._rel("json"))
+            write_json_atomic(table, {**json.loads(table.read_text()), "plan_deps": self._plan_deps()})
+        return out
+
+
+def plot_body(ctx: PlanContext, plot: str, phase: str) -> PlotBody:
+    """A plot's body without planning the DAG (by-hand draws and ``kvt compare``; never stamps ``plan_deps``)."""
+    from kvt.pipeline.base import Resources
+    from kvt.pipeline.dag import Node, StepSpec
+
+    if plot not in {p.name for p in ctx.pipeline.plots}:
+        raise KeyError(f"no [[plots]] {plot!r} in pipeline {ctx.pipeline.name}")
+    spec = StepSpec(kind="plot", phase=phase, out="", extent={}, args={"plot": plot})  # type: ignore[arg-type]
+    node = Node(StepKey("plot", f"{plot}/{phase}"), (), phase, spec,  # type: ignore[arg-type]
+                Resources(gpus=0, cpu_threads=1, host_ram_gb=1.0), label="", ctx=ctx)
+    return PlotBody(node, ctx)
 
 
 # ------------------------------------------------------------------------------------------------- scorer envs
@@ -936,6 +1015,10 @@ def run_step(pipeline: Path, key: str, *, from_runner: bool, gpus: Gpus | None =
 
     def mark_done(n: Node) -> None:
         if from_runner and main and str(n.key) not in marked and n.done():
+            body = n.body()
+            sk = body.score_key() if isinstance(body, EvalBody) and not isinstance(body, ScoreBody) else None
+            if sk is not None and sk in p.dag.steps and p.dag.steps[sk].done():   # scored inline: no score process
+                led.mark(sk, "done", finished=time.time(), rc=0, error=None, pid=None)
             led.mark(n.key, "done", finished=time.time(), rc=0, error=None, pid=None)
             marked.add(str(n.key))
 

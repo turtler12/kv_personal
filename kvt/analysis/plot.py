@@ -1,53 +1,10 @@
-"""The one config-driven bar plot (old ``tools/plot_1013_p1.py`` look): one bar group per eval with 95%
-document-clustered bootstrap CIs, over the ``pairs`` of a ``[[plots]]`` entry (:class:`~kvt.config.schema.PlotConfig`):
-one pair = a pair plot, one source into several receivers = a receiver ladder, any other grouping = another entry.
+"""The one config-driven bar plot of a ``[[plots]]`` entry: one bar group per eval, 95% document-clustered bootstrap CIs
+(:class:`~kvt.analysis.stats.ClusterBoot`, ``GlobalsConfig.plot``), over the pairs' D29 item sets
+(``kvt.evals.lengths.pair_walk``; each bar = every target item that arm has, paired statistics on common items).
 
-**What is drawn** comes only from config: per pair, the evals = the pipeline jobs' evals of that pair
-(``JobConfig.eval_ids`` + ``n_for``; :func:`job_evals`) and the bars = those jobs' ``arms`` over their ``maps`` /
-``controls``, resolved per eval by ``kvt.evals.arms.resolve_arms`` (each map / control on the evals its entry's
-``evals`` scope allows), kept when their class is in ``PlotConfig.arms`` (``natives``, ``generic`` / ``task`` maps,
-``controls``, ``qonly``). An eval's group holds every pair that runs it, in config order: per pair its source native
-(once per model per group), maps (generic, then task-specific), controls, other natives, receiver native; a ``qonly``
-arm is a dashed line over its pair's bars. Colours: one hue per receiver; light = a map of that receiver (task maps
-hatched ``//``, controls ``xx``), solid = its native, white = a source native, grey = another native. Models are named
-by ``ModelSpec.label``.
-
-Sections (headers + dashed separators) = the dataset's input length (``EvalSpec.input``): short context / long
-context; within a section the groups of one dataset (``EvalSpec.dataset``) sit side by side under one name, reasoning
-off before on, each with a small "reasoning on / off" label (``EvalSpec.thinking``). The background of each group =
-its output length (``EvalSpec.output_len``: green short, red long). An eval none of whose arms has a row in the
-plotted pass is left out (named in the footer). Chance = ``EvalSpec.chance``, else the mean of 1 / options over the
-group's target items. Every number comes from :mod:`kvt.analysis.results` (exact result files, retry merged, scores
-joined) and :class:`~kvt.analysis.stats.ClusterBoot` with ``GlobalsConfig.plot`` (``n_boot``, ``boot_seed``, the gap
-rule, ``require_retry_complete``).
-
-**Items (DECISIONS #38, D29; windows: ``kvt.evals.lengths``).** A group's target = the D29 item set of every plotted
-pair (``pair_walk``: the first N ANSWERED items of the eval's canonical order, walking past the items whose prompt +
-largest decode exceeds the pair window in its source's or receiver's own tokenizer; ``full``: N = the smallest n the
-plotted pairs' jobs give the eval, ``globals [runner] full_n`` = 500 by default; ``screen``: N =
-``PipelineConfig.screen_n`` else ``GlobalsConfig.runner.screen_n``, 100), the items every pair shares, so no arm is
-judged on a different item set. The detail under the eval's name reports n (items used), the items skipped on the
-way (beyond the window) and "n < N: ran out" when the eval holds fewer such items. ``PlotConfig.max_prefill``
-further keeps items whose context piece is at most that long. Each bar = that arm's mean over EVERY used item it has, with its own
-document-clustered CI and a tiny ``n=k`` (complete) or ``n=k/N`` (items still pending) under it; there is no forced
-intersection unless ``PlotConfig.common``. Paired statistics
-(differences of a map / control / other native vs its pair's source and receiver natives, and gap recovered) are
-computed on the items COMMON to the arms compared, each with its own resamples, and every such number carries its own
-n. A map / control without an artifact is "not fitted" / "not trained".
-
-**Footer.** Per arm (arms with identical values share one line): backend, GPU, transformers / torch and code commit
-(``kvt.evals.run.git_commit``) seen in its rows and headers, with a warning when an arm mixes GPUs, versions or
-commits (keys never contain them; rule 8 stays explicit), and a note for arms read from migrated files (their header
-notes go into the JSON). Score rows of a harness scorer must share one harness lock within a group: a group with mixed
-locks is drawn empty with a warning ("refused"), the other groups are unaffected (critic #21). Each map's caption says
-"trained <= L tokens" (DECISIONS #32). The plotted numbers are also written as JSON next to the PNG (``inputs_sha`` =
-h16 of every (eval, arm, result key, scorer, N, items used, items present) read).
-
-**By length** (:func:`render_by_length`, ``<plot>-by-length.png``, ``<plot>-by-length-<pair>.png`` for several pairs):
-one figure per pair, score against the items' context-piece length (powers of two, counted with the pair's receiver),
-one colour per eval: solid = the pair's map, dashed = its receiver native, dotted = its source native; the region
-beyond the pair's window shaded and the map's training length marked: the same items and values as the bars, sliced
-by prefill length.
+:func:`build_table` computes every number (the JSON keeps provenance, notes and paired statistics);
+:func:`write_csv` writes the tidy table (eval, arm, role, label, n, N, mean, lo, hi, status, ...) and :func:`draw`
+renders the PNG from that CSV only (``kvt plot P --redraw``). :func:`render_by_length` draws score vs prefill length.
 """
 
 from __future__ import annotations
@@ -55,11 +12,8 @@ from __future__ import annotations
 import dataclasses
 import json
 import math
-import re
-import textwrap
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field
-from functools import cache
 from pathlib import Path
 from typing import Literal
 
@@ -89,16 +43,14 @@ from kvt.config.schema import (
 from kvt.evals.base import ArmId
 from kvt.evals.lengths import ItemLength, pair_window
 
-__all__ = ["Bar", "Group", "PairArtifacts", "PlotInputs", "Table", "build_table", "job_evals", "length_bucket", "plot",
-           "render", "render_by_length", "trained_len"]
+__all__ = ["Bar", "Group", "PairArtifacts", "PlotInputs", "Table", "build_table", "draw", "job_evals", "length_bucket",
+           "plot", "read_csv", "render", "render_by_length", "trained_len", "write_csv"]
 
 Phase = Literal["screen", "full"]
 Role = Literal["source", "map", "control", "extra", "receiver", "qonly"]
 PENDING = "-"                      # digest / key of an arm whose map / control has no artifact yet
 
 SECTIONS = {"short": "short context", "long": "long context"}          # EvalSpec.input -> section header
-OUTPUT_BG = {"short": "#e8f5e9", "long": "#fdecea"}
-BG_RULE = "background = output length: green short, red long"
 RECEIVER_HUES = ("#0072B2", "#009E73", "#E69F00", "#CC79A7", "#56B4E9", "#D55E00")   # Okabe-Ito, one per receiver
 MAP_TINTS = (0.55, 0.3, 0.75)      # the 1st / 2nd / 3rd generic map of a pair: lighter or darker tints of its hue
 HATCH = {"task": "//", "control": "xx"}
@@ -123,12 +75,8 @@ def length_bucket(tokens: int) -> str:
 
 BUCKETS = (length_bucket(0), *(length_bucket(e + 1) for e in BUCKET_EDGES))   # every bucket, in order
 CHANCE_COLOR = "#b0b0b0"
-METRICS = {"deveval": "pass@1", "bcb": "pass@1", "qmsum_judge": "key-fact recall", "math500": "accuracy (math_verify)"}
-NOUNS = {"zebralogic": "puzzles", "zebralogic_cot": "puzzles", "longhealth_test": "patients",
-         "bamboo_paperqa_16k": "papers", "qmsum": "meetings", "deveval": "repos", "bcb": "library groups",
-         "math500": "problems", "hellaswag": "items", "piqa": "items", "arc_challenge": "items"}
 MIX_FIELDS = ("gpu", "tf", "torch", "code_commit")
-LEGACY_COMMIT = "legacy"                 # code_commit of migrated rows (kvt/migrate/results.py)
+MAX_WIDTH_IN = 20.0                # the bar figure's width cap (inches)
 
 
 # ------------------------------------------------------------------------------------------------- inputs
@@ -156,31 +104,6 @@ class PlotInputs:
     configs: Path | None = None
     lengths_of: Callable[[EvalSpec, str], Mapping[str, ItemLength]] | None = None
     refused_of: Callable[[EvalSpec, str], Collection[str]] | None = None
-
-    @classmethod
-    def default(cls, artifacts: Mapping[str, PairArtifacts], *, root: Path | None = None) -> PlotInputs:
-        """Item lists from the bench loaders (data pins; tokenizer-free), versions from the benches."""
-        from kvt.analysis.results import item_list
-        from kvt.config.load import load_endpoints, load_globals, load_model, load_pair
-        from kvt.evals.benches import bench
-        from kvt.evals.lengths import LazyLengths, pair_refused
-        from kvt.evals.protocol import eval_items
-        from kvt.models.registry import load_tokenizer
-
-        rules = load_globals()
-        tok_of = cache(lambda model: load_tokenizer(load_model(model)))
-
-        def lengths_of(spec: EvalSpec, model: str) -> Mapping[str, ItemLength]:
-            b = bench(spec.bench)
-            items = eval_items(spec, b, "eval", rules=rules)
-            return LazyLengths(spec, items, load_model(model), tok_of(model), bench_version=b.version)
-
-        def refused_of(spec: EvalSpec, pair: str) -> Collection[str]:
-            items = eval_items(spec, bench(spec.bench), "eval", rules=rules)
-            return pair_refused(spec, items, load_pair(pair), load_endpoints())
-
-        return cls(artifacts=artifacts, items_of=lambda spec: item_list(spec, rules=rules),
-                   bench_version=lambda b: bench(b).version, root=root, lengths_of=lengths_of, refused_of=refused_of)
 
 
 # ------------------------------------------------------------------------------------------------- table
@@ -213,23 +136,12 @@ class Bar:
     notes: tuple[str, ...] = ()
     by_length: Mapping[str, Stat] = field(default_factory=dict)
     trained: int | None = None
+    values: Mapping[str, float] = field(default_factory=dict, repr=False, compare=False)   # item -> value (have)
 
     @property
     def n_label(self) -> str:
         """``n=k`` when complete, else ``n=k/N`` (DECISIONS #38)."""
         return f"n={self.have}" if self.have == self.want else f"n={self.have}/{self.want}"
-
-    @property
-    def legacy(self) -> str:
-        """``all`` when every plotted row was migrated (``code_commit`` ``legacy``), ``part`` when some were, else
-        ``none``."""
-        commits = set(self.env.get("code_commit", ()))
-        return "none" if LEGACY_COMMIT not in commits else "all" if commits == {LEGACY_COMMIT} else "part"
-
-    @property
-    def tick_label(self) -> str:
-        """``label`` plus `` (LEGACY)`` / `` (part LEGACY)`` for migrated rows."""
-        return self.label + {"all": " (LEGACY)", "part": " (part LEGACY)", "none": ""}[self.legacy]
 
 
 @dataclass(frozen=True)
@@ -285,7 +197,7 @@ class Table:
             return None if s is None else s.to_json()
 
         def bar(b: Bar) -> dict[str, object]:
-            return {"arm": b.arm, "pair": b.pair, "role": b.role, "label": b.tick_label, "legacy": b.legacy,
+            return {"arm": b.arm, "pair": b.pair, "role": b.role, "label": b.label,
                     "status": b.status, "stat": stat(b.stat), "have": b.have, "want": b.want,
                     "result_key": b.result_key, "retry_pending": b.retry_pending,
                     "diffs": {k: stat(v) for k, v in b.diffs.items()}, "env": {k: list(v) for k, v in b.env.items()},
@@ -396,9 +308,11 @@ def _name(models: Mapping[str, ModelSpec], model: str) -> str:
 
 def _arm_specs(pairs: Sequence[tuple[PairConfig, JobConfig]], spec: EvalSpec, cfg: PlotConfig,
                inp: PlotInputs, registry: EvalRegistry, endpoints: Mapping[str, object],
-               models: Mapping[str, ModelSpec]) -> tuple[list[_ArmSpec], list[tuple[str, str, str]]]:
-    """The bars of one eval over ``pairs`` (each with its merged job; module doc) and the (bar, source native, receiver
-    native) keys of its paired statistics."""
+               models: Mapping[str, ModelSpec], *, many: tuple[bool, bool] = (False, False)
+               ) -> tuple[list[_ArmSpec], list[tuple[str, str, str]]]:
+    """The bars of one eval over ``pairs`` (each with its merged job) and the (bar, source native, receiver native)
+    keys of its paired statistics. ``many`` = (several sources, several receivers) in the plot: legend labels name
+    the model only then."""
     from kvt.evals.arms import resolve_arms
 
     hues: dict[str, str] = {}
@@ -413,6 +327,7 @@ def _arm_specs(pairs: Sequence[tuple[PairConfig, JobConfig]], spec: EvalSpec, cf
                             controls=_refs(job.controls, arts.controls), endpoints=endpoints,  # type: ignore[arg-type]
                             evals=registry)
         S, R = _name(models, pair.source), _name(models, pair.receiver)
+        to = f" → {R}" if many[1] else ""
         mine: list[_ArmSpec] = []
         n_generic = 0
         for a in arms:
@@ -424,7 +339,11 @@ def _arm_specs(pairs: Sequence[tuple[PairConfig, JobConfig]], spec: EvalSpec, cf
                 role, face, edge = ("qonly", QONLY_COLOR, QONLY_COLOR) if a.kind == "qonly" else \
                     ("source", "white", "black") if a.model == pair.source else \
                     ("receiver", hue, hue) if a.model == pair.receiver else ("extra", EXTRA_NATIVE_COLOR, "black")
-                label = f"{disp} without context" if a.kind == "qonly" else f"{disp} native"
+                nc = (f"{R} no-context" if many[1] else "receiver no-context") if a.model == pair.receiver else \
+                    f"{disp} no-context"
+                label = nc if a.kind == "qonly" else \
+                    (f"{S} native" if many[0] else "source native") if role == "source" else \
+                    (f"{R} native" if many[1] else "receiver native") if role == "receiver" else f"{disp} native"
                 mine.append(_ArmSpec(a, key, pair.name, role, label, face, edge, "", None))
             elif a.kind == "mapped":
                 name = a.entry
@@ -435,13 +354,13 @@ def _arm_specs(pairs: Sequence[tuple[PairConfig, JobConfig]], spec: EvalSpec, cf
                 tint = MAP_TINTS[0] if task else MAP_TINTS[n_generic % len(MAP_TINTS)]
                 n_generic += not task
                 mine.append(_ArmSpec(a, f"{a.label}@{pair.name}", pair.name, "map",
-                                     f"{S}→{R} {'task map' if task else 'map'} ({name})",
+                                     f"{'task map' if task else 'map'} {name}{to}",
                                      _tint(hue, tint), hue, HATCH["task"] if task else "",
                                      "not fitted" if a.map_digest == PENDING else None, trained_len(method)))
             elif "controls" in cfg.arms:
                 name = a.entry
                 mine.append(_ArmSpec(a, f"control:{name}@{pair.name}", pair.name, "control",
-                                     f"{S} + {control_label(pair.controls[name].control)} ({name}, for {R})",
+                                     f"control {name}{to}",
                                      _tint(hue, MAP_TINTS[0]), hue, HATCH["control"],
                                      "not trained" if a.ckpt_digest == PENDING else None))
         mine.sort(key=lambda s: roles.index(s.role))            # stable: config order within a role
@@ -497,7 +416,7 @@ def _diffs(arm: str, low: str, high: str, have: Mapping[str, set[str]], vals: Ma
 def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, models: Mapping[str, ModelSpec],
            rules: GlobalsConfig, screen_n: int | None, *, diff_pairs: Sequence[tuple[str, str, str]],
            windows: Mapping[str, tuple[str, int]], sources: Mapping[str, str], max_prefill: int | None = None,
-           common: bool = False, split: tuple[str, str] | None = None) -> Group:
+           common: bool = False) -> Group:
     """``screen_n`` None = the full phase; ``diff_pairs`` = (bar key, low native key, high native key): paired
     differences + gap recovered; ``windows`` = pair -> (its receiver, its window), ``sources`` = pair -> its source,
     for every pair of the group (module doc: the target = the D29 items every pair answers, at most ``max_prefill``
@@ -523,9 +442,6 @@ def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, m
     else:
         target, beyond = list(items.prefix(N)), 0
     short = N - len(target)                  # the eval ran out of items within the window (or the pairs' sets differ)
-    if split is not None:                    # one value of EvalSpec.plot_split: this group's share of the target
-        key, value = split
-        target = [i for i in target if items.meta.get(i, {}).get(key) == value]
     used = target
     if max_prefill is not None and lens:
         used = [i for i in used if all(lens[r][i].context <= max_prefill for r, _ in windows.values())]
@@ -581,26 +497,21 @@ def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, m
                 stat=stat, status=status, env=v.env if v is not None else {}, have=k, want=len(wanted),
                 result_key=v.result_key if v is not None else "", diffs=diffs,
                 retry_pending=v.retry_pending if v is not None else 0, notes=v.notes if v is not None else (),
-                by_length=by_length, trained=s.trained)
+                by_length=by_length, trained=s.trained,
+                values={i: v.values[i] for i in have.get(s.key, ())} if v is not None else {})
         (qonly if s.role == "qonly" else bars).append(b)
     G = len({items.docs[i] for i in wanted})
     window = min((w for _, w in windows.values()), default=None) if lens else None
-    metric = METRICS.get(spec.scorer or "")
-    detail = f"n={len(wanted)}" + (f" of {n}" if N < n else "")           # short: one line per group slot
-    detail += f", {G} {NOUNS.get(spec.bench, 'documents')}" if metric else ""
-    cut = ([f"n < {N}: ran out"] if short and split is None else []) + \
+    detail = f"n={len(wanted)}" + (f" of {n}" if N < n else "")
+    cut = ([f"n < {N}: ran out"] if short else []) + \
           ([f"{beyond} > {_k(window)} skipped"] if beyond and window is not None else []) + \
           ([f"{over} > {_k(max_prefill)} prefill"] if over and max_prefill is not None else [])
     if cut:
         detail += "\n" + ", ".join(cut)
-    detail += (f"\n{metric}" if metric else "")
     open_ = [b for b in bars if b.status not in ("ok", "refused")]
     note = refused or (f"{len(open_)} arm(s) incomplete" if open_ else "")
     buckets = tuple(b for b in BUCKETS if any(b in x.by_length for x in (*bars, *qonly)))
-    eval_id, label = ((spec.id, spec.label) if split is None
-                      else (f"{spec.id}[{split[1]}]", f"{re.sub(r' [(][^)]*[)]$', '', spec.label)}: {split[1]}"))
-    return Group(eval_id=eval_id, label=label, detail=detail,
-                 dataset=spec.dataset if split is None else f"{spec.dataset}[{split[1]}]",
+    return Group(eval_id=spec.id, label=spec.label, detail=detail, dataset=spec.dataset,
                  section=SECTIONS[spec.input], reasoning=spec.thinking, output=spec.output_len, n=n, N=N, clusters=G,
                  chance=_chance(spec, items, wanted), bars=tuple(bars), qonly=tuple(qonly),
                  scorer=score_file_name(spec.scorer) if spec.scorer else None, harness_lock=lock, note=note,
@@ -693,27 +604,20 @@ def build_table(cfg: PlotConfig, pipeline: PipelineConfig, *, phase: Phase, inpu
         for eid, n in ns.items():
             order[eid] = min(order.get(eid, n), n)
     groups: list[Group] = []
+    many = (len({p.source for p in pairs}) > 1, len({p.receiver for p in pairs}) > 1)
     for eid, n in order.items():
         spec = registry.evals[eid]
         here = [(p, jobs[p.name][1]) for p in pairs if eid in per_pair[p.name]]
-        specs, dp = _arm_specs(here, spec, cfg, inputs, registry, endpoints, models)
+        specs, dp = _arm_specs(here, spec, cfg, inputs, registry, endpoints, models, many=many)
         windows = {p.name: (p.receiver, pair_window(p, models, rules)) for p, _ in here}
         sources = {p.name: p.source for p, _ in here}
-        splits: list[tuple[str, str] | None] = [None]
-        if spec.plot_split is not None:      # one group per value (e.g. RULER's task categories), in first-seen order
-            items = inputs.items_of(spec)
-            values = dict.fromkeys(items.meta.get(i, {}).get(spec.plot_split, "") for i in items.ids)
-            splits = [(spec.plot_split, v) for v in values if v]
-        for sp in splits:
-            groups.append(_group(spec, n, specs, inputs, models, rules, screen_n, diff_pairs=dp, windows=windows,
-                                 sources=sources, max_prefill=cfg.max_prefill, common=cfg.common, split=sp))
+        groups.append(_group(spec, n, specs, inputs, models, rules, screen_n, diff_pairs=dp, windows=windows,
+                             sources=sources, max_prefill=cfg.max_prefill, common=cfg.common))
     groups, omitted = _arrange(groups)
     sources = dict.fromkeys(_name(models, p.source) for p in pairs)
-    route = (f"{next(iter(sources))} → {' / '.join(_name(models, p.receiver) for p in pairs)}" if len(sources) == 1
-             else " / ".join(f"{_name(models, p.source)}→{_name(models, p.receiver)}" for p in pairs))
-    title = f"KV-cache transfer, accuracy per benchmark: {route}"
-    if phase == "screen":
-        title += " — screen (each pair's first screen_n answered items)"
+    route = (f"{next(iter(sources))} -> {' / '.join(_name(models, p.receiver) for p in pairs)}" if len(sources) == 1
+             else " / ".join(f"{_name(models, p.source)} -> {_name(models, p.receiver)}" for p in pairs))
+    title = f"{route}  (n={max((b.want for g in groups for b in g.bars), default=0)})"
     if cfg.max_prefill is not None or cfg.common:
         title += " — " + ", ".join(([f"items with prefill <= {_k(cfg.max_prefill)} tokens"]
                                     if cfg.max_prefill is not None else [])
@@ -726,7 +630,7 @@ def build_table(cfg: PlotConfig, pipeline: PipelineConfig, *, phase: Phase, inpu
         rule.append("hatched: // task-specific map, xx control")
     footer, warns = _footer(groups, omitted)
     return Table(plot=cfg.name, phase=phase, title=title, subtitle=tuple(sub), groups=tuple(groups),
-                 footer=tuple(footer), warnings=tuple(warns), rule_box="\n".join([*rule, BG_RULE]),
+                 footer=tuple(footer), warnings=tuple(warns), rule_box="\n".join(rule),
                  inputs_sha=_inputs_sha(groups), stats=rules.plot, omitted=tuple(g.eval_id for g in omitted),
                  pairs={p.name: (p.source, p.receiver, pair_window(p, models, rules)) for p in pairs})
 
@@ -744,147 +648,179 @@ def _arrange(groups: Sequence[Group]) -> tuple[list[Group], list[Group]]:
     return drawn, omitted
 
 
-# ------------------------------------------------------------------------------------------------- draw
-def _runs(groups: Sequence[Group], key: Callable[[Group], object]) -> list[tuple[int, int]]:
-    """[k0, k1) index ranges of consecutive groups with the same ``key``."""
-    cuts = [k for k in range(1, len(groups)) if key(groups[k]) != key(groups[k - 1])]
-    return list(zip([0, *cuts], [*cuts, len(groups)], strict=True)) if groups else []
+# ------------------------------------------------------------------------------------------------- compare
+def compare(table: Table, inputs: PlotInputs, *, base: str | None = None, evals: Collection[str] = (),
+            arms: Collection[str] = ()) -> list[str]:
+    """Lines per eval of ``table``: n, mean [95% CI] per arm and the paired difference vs ``base`` (an arm key or
+    label glob; default the receiver native) on their common items, ``*`` when its CI excludes 0."""
+    from fnmatch import fnmatchcase
+
+    registry, _, _, rules = _load(inputs)
+
+    def match(b: Bar, pats: Collection[str]) -> bool:
+        return not pats or any(fnmatchcase(b.arm, x) or fnmatchcase(b.label, x) for x in pats)
+
+    out: list[str] = []
+    for g in table.groups:
+        if evals and not any(fnmatchcase(g.eval_id, x) for x in evals):
+            continue
+        bars = [b for b in (*g.bars, *g.qonly) if b.stat is not None]
+        ref = next((b for b in bars if match(b, [base])), None) if base else \
+            next((b for b in bars if b.role == "receiver"), None)
+        out.append(f"{g.eval_id}  {g.label}  (N={g.N}" + (f"; base {ref.label}" if ref else "; no base") + ")")
+        boots = _Boots(registry.evals[g.eval_id], inputs.items_of(registry.evals[g.eval_id]), rules.plot)
+        for b in (*g.bars, *g.qonly):
+            if not match(b, arms) and b is not ref:
+                continue
+            st = b.stat
+            line = f"  {b.label:<32} {b.n_label:<12} " + (
+                f"{st.mean:.3f} [{st.lo:.3f}, {st.hi:.3f}]" if st is not None else b.status)
+            common = set(b.values) & set(ref.values) if ref is not None and b is not ref else set()
+            if common and st is not None:
+                d = boots.of(common).diff_ci(b.values, ref.values)   # type: ignore[union-attr]
+                sig = "*" if d.lo > 0 or d.hi < 0 else " "
+                line += f"   diff {d.mean:+.3f} [{d.lo:+.3f}, {d.hi:+.3f}]{sig} n={len(common)}"
+            out.append(line)
+    return out
 
 
-def render(table: Table, out: Path) -> Path:
-    """Draw ``table`` as the old 1013_p1 bar chart (PNG) and write its numbers as JSON beside it."""
+# ------------------------------------------------------------------------------------------------- csv + draw
+CSV_FIELDS = ("eval", "name", "arm", "role", "label", "n", "N", "mean", "lo", "hi", "status", "color", "edge", "hatch")
+
+
+def _num(x: float | None) -> str:
+    return "" if x is None or not math.isfinite(x) else repr(float(x))
+
+
+def table_rows(table: Table) -> list[dict[str, object]]:
+    """The tidy rows of ``table``: one per bar / qonly line (in drawing order) and one ``chance`` row per eval."""
+    labels = [g.label for g in table.groups]
+    rows: list[dict[str, object]] = []
+    for g in table.groups:
+        name = g.label if labels.count(g.label) == 1 else f"{g.label} ({'think' if g.reasoning else 'no think'})"
+        for b in (*g.bars, *g.qonly):
+            st = b.stat
+            rows.append({"eval": g.eval_id, "name": name, "arm": b.arm, "role": b.role, "label": b.label,
+                         "n": b.have, "N": b.want, "mean": _num(st.mean if st else None),
+                         "lo": _num(st.lo if st else None), "hi": _num(st.hi if st else None), "status": b.status,
+                         "color": b.face, "edge": b.edge, "hatch": b.hatch})
+        if g.chance is not None:
+            rows.append({"eval": g.eval_id, "name": name, "arm": "chance", "role": "chance", "label": "chance",
+                         "n": "", "N": "", "mean": _num(g.chance), "lo": "", "hi": "", "status": "ok",
+                         "color": CHANCE_COLOR, "edge": CHANCE_COLOR, "hatch": ""})
+    return rows
+
+
+def write_csv(table: Table, path: Path) -> Path:
+    """The tidy table of ``table`` (a ``# title`` line, then :data:`CSV_FIELDS` rows)."""
+    import csv
+    import io
+
+    buf = io.StringIO()
+    buf.write(f"# {table.title}\n")
+    w = csv.DictWriter(buf, fieldnames=CSV_FIELDS, lineterminator="\n")
+    w.writeheader()
+    w.writerows(table_rows(table))
+    from kvt.store.atomic import write_bytes_atomic
+
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    write_bytes_atomic(path, buf.getvalue().encode("utf-8"))
+    return path
+
+
+def read_csv(path: Path) -> tuple[str, list[dict[str, str]]]:
+    """(title, rows) of a plot CSV."""
+    import csv
+
+    lines = Path(path).read_text(encoding="utf-8").splitlines()
+    title = lines[0][2:] if lines and lines[0].startswith("# ") else ""
+    return title, list(csv.DictReader(lines[1:] if title else lines))
+
+
+def draw(csv_path: Path, out: Path) -> Path:
+    """Render the bar chart PNG ``out`` from a plot CSV only: one group per eval (x tick = its name), one legend entry
+    per arm label, n shown only when partial, missing arms as ``n/a``."""
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from matplotlib.lines import Line2D
     from matplotlib.patches import Patch
-    from matplotlib.transforms import blended_transform_factory
 
-    n_bars = sum(len(g.bars) for g in table.groups)
-    width = min(60.0, max(22.0, 0.2 * n_bars + 0.35 * len(table.groups) + 4))
-    st = table.stats
-    foot = list(table.warnings) + list(table.footer) + [
-        f"inputs {table.inputs_sha}; CIs: 95% document-cluster bootstrap ({st.ci}), {st.n_boot} resamples, seed "
-        f"{st.boot_seed}; items = each plotted pair's first N answered items of the eval's canonical order (D29: "
-        f"prompt + largest decode <= the pair window = min context_max, in each model's own tokenizer; never "
-        f"truncated; the items walked past counted under the eval as 'skipped'); each bar = every such item that arm has (n under the bar; n=k/N: items pending); paired "
-        f"statistics on the items common to the arms compared (n in the JSON)"]
-    foot_in = 0.14 * len(foot) + 0.1            # inches of footer text below the group labels
-    label_in = foot_in + 0.9                    # top of the group labels (dataset name + up to 4 detail lines)
-    tick_in = 0.06 * max((len(b.tick_label) for g in table.groups for b in g.bars), default=0) + 0.5   # + n labels
-    bottom_in = label_in + 0.1 + tick_in
-    height = 5.1 + bottom_in                    # 5.1 in = axes + title, subtitle, legend
-    fig, ax = plt.subplots(figsize=(width, height))
-    x, ticks, ticklabels, extent = 0.0, [], [], []
-    w, gap = 0.82, 1.6
-    legend: dict[str, Bar] = {}                 # label -> its first bar (the legend swatch)
-    qonly_drawn = False
-    for g in table.groups:
+    title, rows = read_csv(csv_path)
+    groups: dict[str, list[dict[str, str]]] = {}
+    for r in rows:
+        groups.setdefault(r["eval"], []).append(r)
+    bars = {e: [r for r in rs if r["role"] not in ("qonly", "chance")] for e, rs in groups.items()}
+    n_bars = sum(len(b) for b in bars.values())
+    width = min(MAX_WIDTH_IN, max(7.0, 0.16 * n_bars + 0.45 * len(groups) + 2.0))
+    fig, ax = plt.subplots(figsize=(width, 5.0))
+    x, gap = 0.0, 1.2
+    ticks, names = [], []
+    legend: dict[str, object] = {}
+    for e, rs in groups.items():
         g0 = x
-        xs: dict[str, list[float]] = {}         # pair -> its bars' x (a qonly line spans them)
-        for b in g.bars:
-            xs.setdefault(b.pair, []).append(x)
-            if b.stat is not None and math.isfinite(b.stat.mean):
-                st = b.stat
-                ax.bar(x, st.mean, width=w, color=b.face, edgecolor=b.edge, hatch=b.hatch, linewidth=0.8, zorder=3)
-                if math.isfinite(st.lo) and math.isfinite(st.hi):
-                    ax.errorbar(x, st.mean, yerr=[[max(0.0, st.mean - st.lo)], [max(0.0, st.hi - st.mean)]], fmt="none", ecolor="black",
-                                elinewidth=1.0, capsize=2.5, zorder=5)
-                legend.setdefault(b.label, b)
+        for r in bars[e]:
+            if r["mean"]:
+                m = float(r["mean"])
+                ax.bar(x, m, width=0.82, color=r["color"], edgecolor=r["edge"], hatch=r["hatch"], linewidth=0.6,
+                       zorder=3)
+                if r["lo"] and r["hi"]:
+                    ax.errorbar(x, m, yerr=[[max(0.0, m - float(r["lo"]))], [max(0.0, float(r["hi"]) - m)]],
+                                fmt="none", ecolor="black", elinewidth=0.8, capsize=2.0, zorder=5)
+                if r["n"] != r["N"]:
+                    ax.text(x, min(0.98, float(r["hi"] or m) + 0.01), f"n={r['n']}/{r['N']}", rotation=90,
+                            fontsize=6, ha="center", va="bottom", color="#555555")
             else:
-                ax.text(x, 0.01, b.status, rotation=90, fontsize=6, ha="center", va="bottom", color="#777777")
-            if b.status not in ("not fitted", "not trained", "refused"):       # tiny n under the bar (DECISIONS #38)
-                ax.text(x, -0.008, b.n_label, rotation=90, fontsize=5.5, ha="center", va="top", color="#333333",
-                        transform=blended_transform_factory(ax.transData, ax.transAxes))
-            ticks.append(x)
-            ticklabels.append(b.tick_label)
+                ax.text(x, 0.01, "n/a" if r["status"] in ("pending", "partial") else r["status"], rotation=90,
+                        fontsize=6, ha="center", va="bottom", color="#777777")
+            legend.setdefault(r["label"], Patch(facecolor=r["color"], edgecolor=r["edge"], hatch=r["hatch"],
+                                                label=r["label"]))
             x += 1.0
-        if g.chance is not None:
-            ax.hlines(g.chance, g0 - 0.5, x - 0.5, colors=CHANCE_COLOR, linewidth=2.0, zorder=6)
-        for q in g.qonly:
-            if q.stat is not None and math.isfinite(q.stat.mean) and xs.get(q.pair):
-                ax.hlines(q.stat.mean, min(xs[q.pair]) - 0.5, max(xs[q.pair]) + 0.5, colors=QONLY_COLOR,
-                          linestyles="--", linewidth=1.8, zorder=6)
-                qonly_drawn = True
-        extent.append((g0, x - 1))
+        for r in rs:
+            if r["role"] == "chance" and r["mean"]:
+                ax.hlines(float(r["mean"]), g0 - 0.5, x - 0.5, colors=CHANCE_COLOR, linewidth=1.5, zorder=6)
+                legend.setdefault("chance", Line2D([0], [0], color=CHANCE_COLOR, linewidth=1.5, label="chance"))
+            elif r["role"] == "qonly" and r["mean"]:
+                ax.hlines(float(r["mean"]), g0 - 0.5, x - 0.5, colors=QONLY_COLOR, linestyles="--", linewidth=1.5,
+                          zorder=6)
+                legend.setdefault(r["label"], Line2D([0], [0], color=QONLY_COLOR, linestyle="--", linewidth=1.5,
+                                                     label=r["label"]))
+        ticks.append((g0 + x - 1) / 2)
+        names.append(rs[0]["name"])
         x += gap
-    right = x - gap + 0.5
-    # each group's span reaches halfway to its neighbours: its background, the section separators
-    bounds = [-1.0] + [(a[1] + b[0]) / 2 for a, b in zip(extent, extent[1:], strict=False)] + [right]
-    xaxis, under = ax.get_xaxis_transform(), blended_transform_factory(ax.transData, fig.transFigure)
-    label_y = label_in / height
-    chars_per_unit = 0.96 * width / (max(right, 0.5) + 1) / (8.5 * 0.55 / 72)   # axes span (subplots_adjust) / char
-
-    def fit(text: str, span: float) -> str:
-        """``text`` wrapped to the characters a slot of ``span`` x units holds at 8.5 pt (never mid-word)."""
-        cols = max(6, int(span * chars_per_unit))
-        return "\n".join(textwrap.fill(line, cols, break_long_words=False) for line in text.split("\n"))
-
-    for k, g in enumerate(table.groups):
-        ax.axvspan(bounds[k], bounds[k + 1], color=OUTPUT_BG[g.output], zorder=0, linewidth=0)
-        mid = sum(extent[k]) / 2
-        ax.text(mid, 1.006, f"reasoning {'on' if g.reasoning else 'off'}", ha="center", va="bottom", fontsize=8,
-                color="#555555", transform=xaxis)
-        ax.text(mid, label_y, "\n" * (1 + fit(g.label, bounds[k + 1] - bounds[k]).count("\n"))
-                + fit(g.detail, bounds[k + 1] - bounds[k]), ha="center", va="top", fontsize=8.5, transform=under)
-    for k0, k1 in _runs(table.groups, lambda g: g.section):           # section headers + dashed separators
-        ax.text((extent[k0][0] + extent[k1 - 1][1]) / 2, 1.07, table.groups[k0].section, ha="center", va="bottom",
-                fontsize=11, fontweight="bold", transform=xaxis)
-        if k0:
-            ax.axvline(bounds[k0], color="#444444", linewidth=1.2, linestyle="--", zorder=1)
-    for k0, k1 in _runs(table.groups, lambda g: (g.section, g.dataset)):   # one dataset name over its groups
-        ax.text((extent[k0][0] + extent[k1 - 1][1]) / 2, label_y,
-                fit(table.groups[k0].label, bounds[k1] - bounds[k0]), ha="center", va="top", fontsize=8.5,
-                transform=under)
     ax.set_xticks(ticks)
-    ax.set_xticklabels(ticklabels, rotation=90, fontsize=7)
-    ax.tick_params(axis="x", pad=30)                     # room for the n labels between the axis and the ticks
-    ax.set_xlim(-1, max(right, 0.5))
+    ax.set_xticklabels(names, rotation=30 if len(names) > 6 else 0, ha="right" if len(names) > 6 else "center",
+                       fontsize=9)
+    ax.set_xlim(-0.8, max(x - gap, 0.5) - 0.2)
     ax.set_ylim(0, 1.0)
-    ax.set_ylabel("score (accuracy / pass@1 / key-fact recall)")
+    ax.set_ylabel("score")
     ax.yaxis.grid(True, color="#dddddd", linewidth=0.6, zorder=0)
     ax.set_axisbelow(True)
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
-    fig.suptitle(table.title, fontsize=12.5, x=0.01, y=0.995, ha="left")         # left: clear of the rule box
-    y = 0.955
-    for line in table.subtitle:
-        fig.text(0.43, y, line, ha="center", fontsize=9.5, color="#333333")
-        y -= 0.015
-    fig.text(0.995, 0.995, table.rule_box, ha="right", va="top", fontsize=11, fontweight="bold", linespacing=1.5,
-             bbox=dict(boxstyle="round,pad=0.5", facecolor="white", edgecolor="#444444", linewidth=1.2))
-    handles: list[object] = [Patch(facecolor=b.face, edgecolor=b.edge, hatch=b.hatch, label=lab)
-                             for lab, b in legend.items()]
-    handles.append(Line2D([0], [0], color=CHANCE_COLOR, linewidth=2.0,
-                          label="chance (uniform guess over each question's options)"))
-    if qonly_drawn:
-        handles.append(Line2D([0], [0], color=QONLY_COLOR, linestyle="--", linewidth=1.8, label="without context"))
-    handles += [Patch(facecolor=OUTPUT_BG["short"], edgecolor="none", label="short output (background)"),
-                Patch(facecolor=OUTPUT_BG["long"], edgecolor="none", label="long output (background)")]
-    entry_in = 0.6 + 0.075 * max(len(str(h.get_label())) for h in handles)    # ~inches per entry at 9.5 pt
-    ncol = max(1, min(len(handles), int(0.95 * width / entry_in)))
-    fig.legend(handles=handles, ncol=ncol, loc="upper center", bbox_to_anchor=(0.5, y), frameon=False, fontsize=9.5)
-    legend_in = 0.2 * math.ceil(len(handles) / ncol) + 0.7                   # legend rows + the section headers
-    fig.text(0.01, 0.005, "\n".join(foot), ha="left", va="bottom", fontsize=7, color="#333333", family="monospace")
-    fig.subplots_adjust(left=0.035, right=0.995, top=min(0.84, y - legend_in / height),
-                        bottom=bottom_in / height)
+    ax.set_title(title, loc="left", fontsize=12)
+    ax.legend(handles=list(legend.values()), loc="upper left", bbox_to_anchor=(1.0, 1.0), frameon=False, fontsize=8.5)
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=130)
+    fig.savefig(out, dpi=130, bbox_inches="tight")
     plt.close(fig)
+    return out
+
+
+def render(table: Table, out: Path) -> Path:
+    """Write ``table`` as CSV and JSON beside ``out`` and draw the PNG from the CSV."""
     from kvt.store.atomic import write_json_atomic
 
+    out = Path(out)
+    draw(write_csv(table, out.with_suffix(".csv")), out)
     write_json_atomic(out.with_suffix(".json"), table.to_json())
     return out
 
 
-def plot(cfg: PlotConfig, pipeline: PipelineConfig, *, phase: Phase, out: Path,
-         inputs: PlotInputs | None = None) -> Path:
-    """Build and draw one plot of ``pipeline``. ``inputs`` None = :meth:`PlotInputs.default` with no artifact
-    known (every map / control "not fitted"): the runner passes every fitted artifact."""
-    if inputs is None:
-        inputs = PlotInputs.default({})
+def plot(cfg: PlotConfig, pipeline: PipelineConfig, *, phase: Phase, out: Path, inputs: PlotInputs) -> Path:
+    """Build and draw one plot of ``pipeline`` (bar chart + by-length figures)."""
     table = build_table(cfg, pipeline, phase=phase, inputs=inputs)
     out = render(table, out)
     render_by_length(table, Path(out).with_name(Path(out).stem + "-by-length.png"))

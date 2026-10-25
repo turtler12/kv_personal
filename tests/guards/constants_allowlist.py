@@ -47,6 +47,7 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/analysis/plot.py::MAP_TINTS": ("style", "tint levels of a pair's 1st / 2nd / 3rd generic map bar"),
     "kvt/analysis/plot.py::BUCKET_EDGES": ("style", "by-length plot buckets (powers of two); slices plotted items only"),
     "kvt/analysis/plot.py::BUCKETS": ("style", "the by-length bucket labels of BUCKET_EDGES"),
+    "kvt/analysis/plot.py::MAX_WIDTH_IN": ("style", "width cap of the bar figure (inches)"),
     # ---- config
     "kvt/config/schema.py::SpeedConfig.moments_checkpoint_docs": ("speed", "resume cadence of moment capture"),
     "kvt/config/schema.py::SpeedConfig.rw_query_block": ("speed", "rwridge query block (hidden_constants R10)"),
@@ -140,6 +141,7 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/pipeline/runner.py::EXIT_WRITER": ("ops", "runner exit code"),
     "kvt/pipeline/runner.py::TERM_AFTER_S": ("ops", "grace before training steps get SIGTERM on a runner stop"),
     "kvt/pipeline/runner.py::KILL_AFTER_S": ("ops", "grace before SIGKILL on a runner stop"),
+    "kvt/pipeline/runner.py::UP_WAIT_S": ("ops", "kvt up wait for the detached runner to plan and claim"),
     "kvt/store/writer.py::TIMEOUT_S": ("ops", "timeout of a claim file operation on durable"),
     "kvt/pipeline/scheduler.py::STARVE_S": ("ops", "starvation guard of big GPU steps"),
     "kvt/pipeline/scheduler.py::TOKEN_CAPS": ("ops", "concurrent io_heavy steps"),

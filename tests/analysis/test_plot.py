@@ -29,7 +29,7 @@ REF = {"qwen3-4b": ArtifactRef(key="1111222233334444", digest="aaaabbbbccccdddd"
        "qwen3-8b": ArtifactRef(key="5555666677778888", digest="eeeeffff00001111")}
 N_ITEMS = 24
 N_BOOT = RULES.plot.n_boot
-MAP4 = "Qwen3-1.7B→Qwen3-4B map (sup1k)"    # the pair's generic map bar
+MAP4 = "map sup1k"                          # the pair's generic map bar
 EVAL_IDS = ("hellaswag@off", "zebralogic@on", "quality@off", "deveval@off")    # the job's (plot) order
 
 
@@ -127,7 +127,7 @@ def test_pair_plot_full(tmp_path: Path) -> None:
     t = build_table(pipe.plots[0], pipe, phase="full", inputs=_inputs(tmp_path))
     assert [g.eval_id for g in t.groups] == list(EVAL_IDS)
     g = t.groups[1]                                        # zebralogic
-    assert [b.label for b in g.bars] == ["Qwen3-1.7B native", MAP4, "Qwen3-4B native"]
+    assert [b.label for b in g.bars] == ["source native", MAP4, "receiver native"]
     assert all(b.status == "ok" and b.n_label == f"n={N_ITEMS}" for b in g.bars) and g.N == RULES.runner.full_n
     assert f"n < {RULES.runner.full_n}: ran out" in g.detail             # D29: the eval holds fewer than 500 items
     assert [q.arm for q in g.qonly] == []                  # qonly only on long-input datasets (rows exist here too)
@@ -144,7 +144,7 @@ def test_pair_plot_full(tmp_path: Path) -> None:
     assert t.groups[3].chance is None and t.groups[3].harness_lock == "a" * 12
     h = t.groups[0]                                        # hellaswag: sorted ids, every item its own cluster
     assert h.bars[0].stat is not None and h.bars[0].stat.clusters == N_ITEMS
-    assert any("mixes gpu" in w and "Qwen3-1.7B native" in w for w in t.warnings)
+    assert any("mixes gpu" in w and "source native" in w for w in t.warnings)
     assert any(line.startswith("scorers:") and "deveval@v2-clean" in line for line in t.footer)
     assert any("sup1k = KVLingo, preset kvlingo" in line and "trained <= " in line for line in t.subtitle)
     out = plot(pipe.plots[0], pipe, phase="full", out=tmp_path / "plots" / "p-full.png", inputs=_inputs(tmp_path))
@@ -184,7 +184,7 @@ def test_screen_target(tmp_path: Path) -> None:
     assert f"n=10 of {RULES.runner.full_n}" in z.detail and "ran out" not in z.detail
     d = t.groups[3]
     assert d.N == 10 and (d.bars[1].status, d.bars[1].n_label) == ("partial", "n=5/10") and d.bars[1].stat is not None
-    assert "screen" in t.title
+    assert t.title == "Qwen3-1.7B -> Qwen3-4B  (n=10)"
     render_out = plot(pipe.plots[0], pipe, phase="screen", out=tmp_path / "s.png", inputs=_inputs(tmp_path))
     assert render_out.exists()
 
@@ -220,14 +220,14 @@ def test_ladder(tmp_path: Path) -> None:
     arts = {f"qwen3-1.7b__{r}": PairArtifacts(maps={"sup1k": REF[r]}) for r in ("qwen3-4b", "qwen3-8b")}
     t = build_table(pipe.plots[0], pipe, phase="full", inputs=_inputs(tmp_path, artifacts=arts))
     (g,) = t.groups
-    assert [b.label for b in g.bars] == ["Qwen3-1.7B native", MAP4, "Qwen3-4B native", MAP4.replace("4B", "8B"),
-                                         "Qwen3-8B native"]
+    assert [b.label for b in g.bars] == ["source native", "map sup1k → Qwen3-4B", "Qwen3-4B native",
+                                         "map sup1k → Qwen3-8B", "Qwen3-8B native"]
     assert all(b.status == "ok" for b in g.bars) and not g.qonly        # default arms: natives + generic maps
     assert set(g.bars[3].diffs) >= {"vs native:qwen3-1.7b", "vs native:qwen3-8b", "gap_recovered"}
     src, m4, n4, m8, n8 = g.bars                           # one hue per receiver: light map, solid native
     assert (src.face, src.edge) == ("white", "black") and n4.face == n4.edge == m4.edge != n8.face == m8.edge
     assert m4.face == _tint(n4.face, MAP_TINTS[0]) and m8.face == _tint(n8.face, MAP_TINTS[0]) and not m4.hatch
-    assert "Qwen3-1.7B → Qwen3-4B / Qwen3-8B" in t.title and "light = map" in t.rule_box
+    assert "Qwen3-1.7B -> Qwen3-4B / Qwen3-8B" in t.title and "light = map" in t.rule_box
     out = plot(pipe.plots[0], pipe, phase="full", out=tmp_path / "ladder.png",
                inputs=_inputs(tmp_path, artifacts=arts))
     assert out.exists()
@@ -244,24 +244,28 @@ def test_arm_classes(tmp_path: Path) -> None:
         "source", "map", "receiver"] and not dflt.groups[1].qonly and "hatched" not in dflt.rule_box
 
 
-def test_legacy_bars_are_labelled(tmp_path: Path) -> None:
-    """Bars whose rows were all migrated read `` (LEGACY)``, a mix `` (part LEGACY)``, in the ticks and the JSON."""
-    from dataclasses import replace
+def test_csv_is_the_drawing_source_and_compare(tmp_path: Path) -> None:
+    """The tidy CSV carries every bar's exact numbers (n=k/N when partial); --redraw renders from it alone; compare
+    prints the plot's means and the paired difference vs the base on the common items."""
+    from kvt.analysis.plot import compare, draw, read_csv
 
-    from kvt.analysis.plot import Bar
-
-    b = Bar(arm="native:qwen3-1.7b", pair=PAIR, role="source", label="Qwen3-1.7B native", face="", edge="", hatch="",
-            stat=None, status="ok", env={"code_commit": ["dd434e7e"]})
-    assert (b.legacy, b.tick_label) == ("none", "Qwen3-1.7B native")
-    old = replace(b, env={"code_commit": ["legacy"]})
-    assert (old.legacy, old.tick_label) == ("all", "Qwen3-1.7B native (LEGACY)")
-    mix = replace(b, env={"code_commit": ["dd434e7e", "legacy"]})
-    assert (mix.legacy, mix.tick_label) == ("part", "Qwen3-1.7B native (part LEGACY)")
-    _tree(tmp_path, **{"zebralogic@on/src": {"commit": "legacy"}})
+    vals = _tree(tmp_path, **{"zebralogic@on/map": {"n": 16}})
     pipe = _pipeline()
-    bars = build_table(pipe.plots[0], pipe, phase="full", inputs=_inputs(tmp_path)).to_json()["groups"][1]["bars"]
-    assert [(x["label"], x["legacy"]) for x in bars] == [("Qwen3-1.7B native (LEGACY)", "all"), (MAP4, "none"),
-                                                         ("Qwen3-4B native", "none")]
+    t = build_table(pipe.plots[0], pipe, phase="full", inputs=_inputs(tmp_path))
+    out = plot(pipe.plots[0], pipe, phase="full", out=tmp_path / "p.png", inputs=_inputs(tmp_path))
+    title, rows = read_csv(out.with_suffix(".csv"))
+    assert title == t.title
+    m = next(r for r in rows if r["eval"] == "zebralogic@on" and r["role"] == "map")
+    bar = t.groups[1].bars[1]
+    assert (float(m["mean"]), float(m["lo"]), m["n"], m["N"]) == (bar.stat.mean, bar.stat.lo, "16", str(N_ITEMS))
+    assert any(r["role"] == "chance" for r in rows)
+    out.unlink()
+    assert draw(out.with_suffix(".csv"), out).exists()
+    lines = compare(t, _inputs(tmp_path), evals=["zebralogic@on"])
+    z = vals["zebralogic@on"]
+    d = _boot("zebralogic@on", z["map"]).diff_ci(z["map"], z["recv"])
+    assert lines[0].startswith("zebralogic@on") and "base receiver native" in lines[0]
+    assert any(ln.lstrip().startswith(MAP4) and f"diff {d.mean:+.3f}" in ln and "n=16" in ln for ln in lines)
 
 
 def test_sections_shading_reasoning_and_omitted(tmp_path: Path) -> None:

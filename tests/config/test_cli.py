@@ -9,7 +9,7 @@ import pytest
 
 from kvt.cli import build_parser, main
 
-COMMANDS = {"run", "up", "status", "stop", "step", "weights", "fit", "plot", "push", "restore", "gc",
+COMMANDS = {"run", "up", "status", "stop", "step", "weights", "fit", "plot", "compare", "push", "restore", "gc",
             "smoke", "bench", "migrate", "perf", "show", "list"}
 
 

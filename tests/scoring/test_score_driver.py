@@ -77,7 +77,7 @@ def test_kill_mid_scoring_keeps_rows(tmp_path: Path, monkeypatch: pytest.MonkeyP
     assert (s.had, s.new, s.pending) == (3, 3, 0)
 
 
-def test_lock_and_settings_pin_refuse_other_environment(tmp_path: Path) -> None:
+def test_lock_pins_environment_settings_do_not(tmp_path: Path) -> None:
     base = write_result(tmp_path, SPEC, ARM, MODELS, _rows(2))
     write_scores(base, "letter@v1", [], lock="0123456789ab")
     with pytest.raises(RowLogError):
@@ -85,8 +85,8 @@ def test_lock_and_settings_pin_refuse_other_environment(tmp_path: Path) -> None:
     other = replace(RULES, scorers={**RULES.scorers, "letter": {"workers": 2}})
     base = write_result(tmp_path / "b", SPEC, ARM, MODELS, _rows(2))
     score_result(SPEC, base, items=_items(2), rules=RULES)
-    with pytest.raises(RowLogError):                                  # other settings never mix into one file
-        score_result(SPEC, base, items=_items(2), rules=other)
+    s = score_result(SPEC, base, items=_items(2), rules=other)       # worker tuning resumes the same file
+    assert (s.had, s.new) == (2, 0) and read_scores(s.path)[0]["settings"] == {}
 
 
 def test_wrong_eval_and_unscored_eval(tmp_path: Path) -> None:
@@ -95,3 +95,22 @@ def test_wrong_eval_and_unscored_eval(tmp_path: Path) -> None:
         score_result(EVALS.evals["contractnli@on"], base, items=_items(2), rules=RULES)
     with pytest.raises(ValueError):
         score_result(EVALS.evals["quality@off"], base, items=_items(2), rules=RULES)
+
+
+def test_score_node_done_needs_every_wanted_row(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A partial result file whose rows are all scored is not done while its eval still owes rows."""
+    from kvt.pipeline import steps
+
+    base = write_result(tmp_path, SPEC, ARM, MODELS, _rows(2))
+    out = score_path(base, "letter@v1")
+    assert not steps.scored(base, out)
+    score_result(SPEC, base, items=_items(2), rules=RULES)
+    assert steps.scored(base, out)
+    body = object.__new__(steps.ScoreBody)
+    monkeypatch.setattr(steps.ScoreBody, "_paths", lambda self: (base, out))
+    monkeypatch.setattr(steps.EvalBody, "done", lambda self: False)          # the eval still owes rows
+    assert not body.done()
+    monkeypatch.setattr(steps.EvalBody, "done", lambda self: True)
+    assert body.done()
+    write_result(tmp_path, SPEC, ARM, MODELS, _rows(3, 2))                   # a new unscored row
+    assert not body.done()

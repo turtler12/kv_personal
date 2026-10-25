@@ -121,13 +121,14 @@ class Judge:
     ``OpenRouterClient`` of the endpoint (built from ``configs/openrouter.toml`` when None)."""
 
     def __init__(self, client: Any = None, *, max_tokens: int, attempts: int,
-                 sleep: Callable[[float], None] = time.sleep) -> None:
+                 sleep: Callable[[float], None] = time.sleep, probe: bool = True) -> None:
         if client is None:
             from kvt.config.load import load_endpoints
             from kvt.gen.openrouter import OpenRouterClient
 
             client = OpenRouterClient(load_endpoints()[str(ENDPOINT)])
-            client.probe()
+            if probe:                 # skipped once the file pins the served endpoint (every row checks drift)
+                client.probe()
         self.client = client
         self.max_tokens, self.attempts, self.sleep = max_tokens, attempts, sleep
         self.served: dict[str, str] | None = None
@@ -203,7 +204,7 @@ def score(rows: Sequence[ResultRow], items: Mapping[str, BenchItem], *, harness:
         judged.append((r, text, detail))
     if not judged:
         return
-    judge = Judge(client, max_tokens=max_tokens, attempts=attempts, sleep=sleep)
+    judge = Judge(client, max_tokens=max_tokens, attempts=attempts, sleep=sleep, probe=not served_pin)
     pin = dict(served_pin) if served_pin else None
     with ThreadPoolExecutor(max_workers=judge.client.endpoint.workers) as pool:
         futs = {pool.submit(judge.ask, support_prompt(facts[r.id], text), len(facts[r.id])): (r, detail)

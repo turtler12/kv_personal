@@ -134,6 +134,7 @@ n = 500
 [scorers.deveval]
 workers = 16
 retry_workers = 8
+copies = 4                          # harness copies: that many arms score in parallel (not in the lock)
 [scorers.bcb]
 workers = 48
 chunk = 240
