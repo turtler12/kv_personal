@@ -3,19 +3,15 @@
 #
 #   bash pod_setup.sh <pipeline.toml> [--takeover] [--no-run] [--checkout DIR]
 #
-# 1. code: clone branch lily (or $KVT_BRANCH) into DIR (default /root/kvc), or fast-forward an existing checkout
-#    (never a worktree; agent forwarding with the GitHub key: `ssh-add ~/.ssh/id_ed25519_github; ssh -A ...`);
-# 2. source scripts/env.sh (KVT_DURABLE / KVT_HOT and the local caches);
-# 3. restore the prebuilt env artifact (scripts/venv), then uv sync --locked (+ the "scorers" extra, + "ptxas" when
-#    Triton's bundled ptxas lacks the GPU, e.g. the B300) into
-#    $KVT_HOT/_hot/venv with a LOCAL uv cache (a geesefs uv cache fails "Operation not permitted"), deleted afterwards;
-# 4. in parallel: `kvt weights --pipeline P` (pinned revisions from configs/models into each model's own HF cache;
-#    network) and `kvt restore --pipeline P` (the ONE serial /workspace reader: data pins, artifacts, resume state);
-# 5. after the restore: the scorer environments (the DAG's scorer_env steps, through the runner), and
-#    /nonexistent_path (BigCodeBench/536 test_case_7 expects it to exist, as on the old pods);
-# 6. `kvt run P --plan`, then `kvt run P` detached (setsid nohup; log $KVT_HOT/_hot/runner.log) unless --no-run.
+# 1. code: clone branch lily (or $KVT_BRANCH) into DIR (default /root/kvc), or fast-forward an existing checkout (a
+#    failed fetch only warns: the checkout runs as it is);
+# 2. source scripts/env.sh; check the secrets (~/.openrouter_key, the HF token);
+# 3. restore the prebuilt env artifact (scripts/venv), then uv sync --locked (+ "scorers", + "ptxas" when Triton's
+#    bundled ptxas lacks the GPU) into $KVT_HOT/_hot/venv with a local uv cache;
+# 4. `kvt up P` (the runner, detached: restore, weights, scorer envs and every step are its DAG), or with --no-run
+#    only `kvt run P --plan`.
 #
-# Every log goes to $KVT_HOT/_hot/setup/. Re-running is safe: each piece skips what is already there.
+# Every log goes to $KVT_HOT/_hot/setup/. Re-running is safe.
 set -uo pipefail
 
 REPO_URL="ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git"
@@ -29,7 +25,7 @@ while [ $# -gt 0 ]; do
     --takeover) TAKEOVER="--takeover" ;;
     --no-run) RUN=0 ;;
     --checkout) CHECKOUT="$2"; shift ;;
-    -h|--help) sed -n '2,18p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
     *) [ -z "$PIPELINE" ] && PIPELINE="$1" || { echo "unexpected argument $1" >&2; exit 2; } ;;
   esac
   shift
@@ -41,7 +37,8 @@ say() { echo "$(date -u +%FT%TZ) $*"; }
 # -- 1. code ---------------------------------------------------------------------------------------------------------
 if [ -d "$CHECKOUT/.git" ]; then
   git -C "$CHECKOUT" fetch -q origin "$BRANCH" && git -C "$CHECKOUT" checkout -q "$BRANCH" \
-    && git -C "$CHECKOUT" merge -q --ff-only "origin/$BRANCH" || { say "git update of $CHECKOUT failed"; exit 1; }
+    && git -C "$CHECKOUT" merge -q --ff-only "origin/$BRANCH" \
+    || say "WARNING: git update of $CHECKOUT failed (no agent forwarding?): running the checkout as it is"
 else
   git clone -q --branch "$BRANCH" "$REPO_URL" "$CHECKOUT" || { say "git clone failed"; exit 1; }
 fi
@@ -58,6 +55,10 @@ mkdir -p "$LOGS" "$KVT_HOT"
 timeout 20 stat "$KVT_DURABLE" > /dev/null 2>&1 || timeout 20 mkdir -p "$KVT_DURABLE" \
   || { say "durable root $KVT_DURABLE unreachable (stat timed out)"; exit 1; }
 say "roots: durable=$KVT_DURABLE hot=$KVT_HOT"
+[ -s "$HOME/.openrouter_key" ] || [ -n "${OPENROUTER_API_KEY:-}" ] && say "secrets: OpenRouter key present" \
+  || say "WARNING: no ~/.openrouter_key (OpenRouter arms and judges will fail)"
+[ -s "${HF_TOKEN_PATH:-$HOME/.cache/huggingface/token}" ] || [ -n "${HF_TOKEN:-}" ] && say "secrets: HF token present" \
+  || say "WARNING: no HF token (gated weights will fail)"
 
 # -- 3. venv ---------------------------------------------------------------------------------------------------------
 command -v uv > /dev/null || { curl -LsSf https://astral.sh/uv/install.sh | sh > "$LOGS/uv_install.log" 2>&1; \
@@ -90,34 +91,14 @@ PY="$UV_PROJECT_ENVIRONMENT/bin/python"
 [torch.cuda.get_device_name(i) for i in range(n)])" 2>&1 | tee -a "$LOGS/venv.log"
 say "venv ok"
 
-# -- 4. weights || restore -------------------------------------------------------------------------------------------
-"$PY" -m kvt weights --pipeline "$PIPELINE" > "$LOGS/weights.log" 2>&1 & W=$!
-"$PY" -m kvt restore --pipeline "$PIPELINE" > "$LOGS/restore.log" 2>&1 & R=$!
-wait $R; RESTORE_RC=$?
-say "restore rc=$RESTORE_RC: $(tail -n 1 "$LOGS/restore.log")"
-
-# -- 5. scorer envs (need the restored data pins) --------------------------------------------------------------------
-mkdir -p /nonexistent_path
-"$PY" -m kvt run "$PIPELINE" --only scorer_env --no-restore $TAKEOVER > "$LOGS/scorer_envs.log" 2>&1
-SCORER_RC=$?
-say "scorer envs rc=$SCORER_RC: $(tail -n 1 "$LOGS/scorer_envs.log")"
-
-wait $W; WEIGHTS_RC=$?
-say "weights rc=$WEIGHTS_RC: $(tail -n 1 "$LOGS/weights.log")"
+# -- 4. the runner ---------------------------------------------------------------------------------------------------
+mkdir -p /nonexistent_path   # BigCodeBench/536 test_case_7 expects it to exist
 df -h / /dev/shm | tail -n 2
-free -g | head -n 2
-
-if [ $RESTORE_RC -ne 0 ] || [ $WEIGHTS_RC -ne 0 ]; then
-  say "setup incomplete (restore rc $RESTORE_RC, weights rc $WEIGHTS_RC); not starting the runner"
-  exit 1
-fi
-
-# -- 6. plan, then the runner ----------------------------------------------------------------------------------------
-"$PY" -m kvt run "$PIPELINE" --plan > "$LOGS/plan.log" 2>&1 || { say "plan failed: see $LOGS/plan.log"; \
-  grep -E '^(ERROR|WARNING)' "$LOGS/plan.log" | head -n 20; exit 1; }
-say "plan ok: $(head -n 1 "$LOGS/plan.log")"
 if [ $RUN -eq 1 ]; then
-  setsid nohup "$PY" -m kvt run "$PIPELINE" $TAKEOVER > "$KVT_HOT/_hot/runner.log" 2>&1 < /dev/null &
-  say "runner started (pid $!); log $KVT_HOT/_hot/runner.log; watch with: kvt status $PIPELINE"
+  "$PY" -m kvt up "$PIPELINE" $TAKEOVER || { say "kvt up failed"; exit 1; }
+else
+  "$PY" -m kvt run "$PIPELINE" --plan > "$LOGS/plan.log" 2>&1 || { say "plan failed: see $LOGS/plan.log"; \
+    grep -E '^(ERROR|WARNING)' "$LOGS/plan.log" | head -n 20; exit 1; }
+  say "plan ok: $(head -n 1 "$LOGS/plan.log")"
 fi
 say SETUP_DONE
