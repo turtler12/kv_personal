@@ -89,7 +89,7 @@ say "venv restore rc=$?: $(tail -n 1 "$LOGS/venv_restore.log")"
 grep -q "WARNING: seeded" "$LOGS/venv_restore.log" \
   && say "HINT: the env artifact is stale for this uv.lock; refresh it once: bash scripts/venv/build_env_artifact.sh"
 UV_CACHE_DIR="$KVT_HOT/_hot/uv-cache" UV_CONCURRENT_DOWNLOADS=16 UV_HTTP_TIMEOUT=60 UV_HTTP_RETRIES=5 \
-  uv sync --locked --extra scorers > "$LOGS/venv.log" 2>&1
+  uv sync --locked --extra scorers --extra deltanet > "$LOGS/venv.log" 2>&1
 VENV_RC=$?
 # A GPU newer than Triton's bundled ptxas (the B300's sm_103a vs Triton 3.5.1's CUDA 12.8 ptxas): also the "ptxas"
 # extra, a CUDA 12.9 ptxas that kvt.models.kernels.ensure_ptxas hands to Triton. Other pods (H200 sm_90a) skip the wheel.
@@ -101,7 +101,7 @@ if [ $VENV_RC -eq 0 ] && [ -n "$CAP" ] && [ -x "$BUNDLED" ]; then
   if ! "$BUNDLED" --help 2> /dev/null | grep -qw "$ARCH"; then
     say "Triton's ptxas has no $ARCH: adding the ptxas extra"
     UV_CACHE_DIR="$KVT_HOT/_hot/uv-cache" UV_HTTP_TIMEOUT=60 UV_HTTP_RETRIES=5 \
-      uv sync --locked --extra scorers --extra ptxas >> "$LOGS/venv.log" 2>&1
+      uv sync --locked --extra scorers --extra deltanet --extra ptxas >> "$LOGS/venv.log" 2>&1
     VENV_RC=$?
   fi
 fi

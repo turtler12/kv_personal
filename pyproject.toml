@@ -29,6 +29,14 @@ ptxas = [
   "nvidia-cuda-nvcc-cu12==12.9.86; sys_platform == 'linux' and platform_machine == 'x86_64'",
 ]
 
+# Fast Gated-DeltaNet kernels for Qwen3.5 / Qwen3.8 (without them transformers silently runs a slow reference path).
+deltanet = [
+  "flash-linear-attention==0.5.2",
+  "fla-core==0.5.2",
+  "einops==0.8.1",
+  "causal-conv1d @ https://github.com/Dao-AILab/causal-conv1d/releases/download/v1.7.0/causal_conv1d-1.7.0+cu12torch2.9cxx11abiTRUE-cp312-cp312-linux_x86_64.whl ; sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+
 [project.scripts]
 kvt = "kvt.cli:main"
 
