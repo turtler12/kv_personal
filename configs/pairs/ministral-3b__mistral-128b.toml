@@ -1,9 +1,9 @@
-# Ministral-3-3B -> Mistral-Medium-3.5-128B: shared 128B tokenizer + template; receiver never thinks (DECISIONS #40).
+# Ministral-3-3B -> Mistral-Medium-3.5-128B: shared 128B tokenizer + template; receiver never thinks.
 # GPU layout from pod memory at plan time (--plan prints it): 3x H200 or 2x B300, source + map on the 128B's first GPU.
 source = "ministral-3b"
 receiver = "mistral-128b"
 
-# Data pins (docs/MIGRATION.md, D43): counted in this pair's tokenizer; changing one re-keys every map fitted on it.
+# Data pins: counted in this pair's tokenizer; changing one re-keys every map fitted on it.
 [data]
 pool = "generic-mix-v4-mistral-128b"
 prompts = "generic-selfstudy-v4-mistral-128b"

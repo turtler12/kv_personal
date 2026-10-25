@@ -28,7 +28,7 @@ scorer = "letter"
 answer_pattern = 'Answer:\s*\**\s*\(?([A-J])\b'
 boxed_fallback = true
 
-# traces: receiver-native rows on task train/val for task stage 2; budget 1088 = trace_tokens + 64 (DECISIONS #41)
+# traces: receiver-native rows on task train/val for task stage 2; budget 1088 = trace_tokens + 64
 [defaults.traces]
 think = "on"
 mode = "traces"

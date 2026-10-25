@@ -5,7 +5,7 @@ receiver = "glm5.3"
 # index intercept "auto": fit the index slot with and without an intercept, keep the lower held-out NRMSE.
 map_override = { "stage1.intercept" = { index = "auto" } }
 
-# Data pins (docs/MIGRATION.md, D43): counted in this pair's tokenizer; changing one re-keys every map fitted on it.
+# Data pins: counted in this pair's tokenizer; changing one re-keys every map fitted on it.
 [data]
 pool = "generic-mix-v4-glm5.3"
 prompts = "generic-selfstudy-v4-glm5.3"

@@ -2,17 +2,17 @@
 [stage2.data]
 kind = "selfstudy"
 prompts = "{prompts}"           # the pair's [data].prompts (kvt.config.load.PAIR_SLOTS)
-mapped = "context_only"         # D27: only the context is mapped; head + instruction native
+mapped = "context_only"         # only the context is mapped; head + instruction native
 n_train = 1280
 n_heldout = 100
-prompt_cap = 8192               # = context_len - cont.length; over-cap rows are skipped (DECISIONS #35)
+prompt_cap = 8192               # = context_len - cont.length; over-cap rows are skipped
 context_len = 9216
-answers_cap = 1024              # DECISIONS #5
+answers_cap = 1024
 [stage2.cont]
 source = "stored"
 mode = "natural"
 length = 1024                   # assistant-open tail included
-# legacy mask: loss over the whole turn's first 1024 tokens (DECISIONS #15 / #19)
+# legacy mask: loss over the whole turn's first 1024 tokens
 supervise = "both"
 window = "turn_prefix"
 supervise_question = false

@@ -1,4 +1,4 @@
-# Stage-1 generic pools generic-mix-v3-*: v2 + a 6th family "multichat" = whole WildChat conversations (D43).
+# Stage-1 generic pools generic-mix-v3-*: v2 + a 6th family "multichat" = whole WildChat conversations.
 units = "generic-mix-units-v1"
 families = ["code", "dialogue", "web", "puzzle", "chat", "multichat"]
 sources = { code = ["code"], dialogue = ["dialogue"], web = ["web"], puzzle = ["openthoughts", "kk", "fld"], chat = ["chat"], multichat = ["multichat"] }

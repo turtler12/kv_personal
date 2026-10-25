@@ -644,7 +644,7 @@ def _pair_data(data: Mapping[str, object]) -> dict[str, str]:
     pd = data.get("data")
     if not isinstance(pd, Mapping) or set(pd) != {"pool", "prompts"} or not all(isinstance(v, str) for v in pd.values()):
         raise ConfigError("[data] must give exactly pool = <pool pin> and prompts = <prompt set>, the pair's own pins "
-                          "(nothing defaults to another model's tokenizer; docs/MIGRATION.md)")
+                          "(nothing defaults to another model's tokenizer)")
     for v in pd.values():
         check_name(v, "data pin")
     return dict(pd)  # type: ignore[arg-type]

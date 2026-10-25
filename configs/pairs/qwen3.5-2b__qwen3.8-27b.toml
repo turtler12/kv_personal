@@ -4,7 +4,7 @@
 source = "qwen3.5-2b"
 receiver = "qwen3.8-27b"
 
-# Data pins (docs/MIGRATION.md, D43): counted in this pair's tokenizer; changing one re-keys every map fitted on it.
+# Data pins: counted in this pair's tokenizer; changing one re-keys every map fitted on it.
 [data]
 pool = "generic-mix-v4-qwen3.8"
 prompts = "generic-selfstudy-v4-qwen3.8"
@@ -16,13 +16,13 @@ prompts = "generic-selfstudy-v4-qwen3.8"
 answers = "hf"
 natives = { "qwen3.5-2b" = "auto", "qwen3.8-27b" = "auto" }
 
-# Speed only (never keyed). Carried from qwen3.5-2b__qwen3.5-27b (4x H100 2026-10-22):
+# Speed only (never keyed). Carried from qwen3.5-2b__qwen3.5-27b (4x H100):
 # * prefill_chunk 8192: the held-out stage-1 pass OOMed with one 32k capture piece;
 # * moments_checkpoint_docs 1000: the stage-1 moments are 158 GB per checkpoint slot and an A/B save needs old slot +
 #   tmp + the other slot: no mid-pass checkpoints (a crash restarts the docs from the last good slot).
 [speed]
 # fast-moments (23b5ae78): the staged host path (batched fp64 on GPU, pinned async copy, threaded add) is GPU-checked
-# bitwise equal to the old path at 12x speed (0.8B->4B TP2, 2026-10-22); the GPU-sharded sums are not GPU-checked yet
+# bitwise equal to the old path at 12x speed (0.8B->4B TP2); the GPU-sharded sums are not GPU-checked yet
 moments_device = "cpu"
 prefill_chunk = 8192
 moments_checkpoint_docs = 1000

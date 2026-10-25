@@ -1,8 +1,8 @@
-# Qwen3-0.6B -> Qwen3-1.7B: the METHOD-SMOKE pair (DECISIONS #9), never a result pair.
+# Qwen3-0.6B -> Qwen3-1.7B: the METHOD-SMOKE pair, never a result pair.
 source = "qwen3-0.6b"
 receiver = "qwen3-1.7b"
 
-# Data pins (docs/MIGRATION.md, D43): counted in this pair's tokenizer; changing one re-keys every map fitted on it.
+# Data pins: counted in this pair's tokenizer; changing one re-keys every map fitted on it.
 [data]
 pool = "generic-mix-v4-qwen3"
 prompts = "generic-selfstudy-v4-qwen3"

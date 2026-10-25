@@ -47,7 +47,8 @@ scripts/pod.sh h200 plots configs/pipelines/X.toml    # plots -> ~/kv_cache/fina
 ## Many sessions / agents
 * One runner per pod. Before using a pod, read the board; add your run to `~/.config/kvt/runs` with your session
   name; remove it when done. To share a pod, run all pipelines in one runner (`up a.toml b.toml`). Never stop or
-  kill another session's runner or steps; `kvt stop` acts on the whole runner.
+  kill another session's runner or steps; `kvt stop <pipeline>` stops the whole runner; a step glob stops single
+  steps.
 * Code lives on `lily` only; never push `main`. Small fixes: commit straight to lily (`git pull --rebase` first; test
   with `scripts/podtest.sh <id> python -m pytest <paths> -n 16`). Bigger changes: a short-lived worktree outside the
   repo (`git worktree add ~/kvwp/<name> -b <name> lily`), rebase on lily, merge the same day, delete the branch.

@@ -2,13 +2,7 @@
 # Per pair (kvt.config.load.load_pair): preset -> the pair's map_override -> the entry's override. "{task}" expands
 # over `tasks`. `evals` (optional): "selection" (all job evals; default) | "own_task" (its bench, its data's thinking
 # flag; default with `tasks`) | a list. Generic maps use preset kvlingo-32k (the v3+ prompt sets); kvlingo = legacy.
-#
-# CANONICAL generic map per source adapter (D42: token features only; tests/config/test_canonical_recipes.py):
-#   gqa         -> sup1k_tok  (ministral-3b__mistral-128b: sup1k_nu16_tok)
-#   qwen3_5     -> sup1k_s2_tok
-#   mla_dsa     -> sup1k_tok
-#   gemma-4-e2b -> sup1k_nu15_tok
-#   gemma-4-e4b -> sup1k_tad_nu4_p128_tok
+# Canonical generic map per pair: docs/CANONICAL_RECIPE.md (pinned by tests/config/test_canonical_recipes.py).
 
 # ------------------------------------------------------------------------------------------------- generic maps
 [maps.sup1k]                    # non-token KVLingo baseline (stage-1 docs 32768 tokens, nu 8)
@@ -76,7 +70,7 @@ override = { "stage1.nu" = 15, "stage2.stop.patience" = 128, "stage1.token_featu
 [maps.sup1k_nu15_tok]            # vs sup1k_nu15: + token features
 preset = "kvlingo-32k"
 override = { "stage1.nu" = 15, "stage1.token_features" = "embed_t_tm1" }
-[maps.s1_tad_tok_nu4]             # vs s1_tad_nu4 (Gemma-4 type bands, D39): + token features
+[maps.s1_tad_tok_nu4]             # vs s1_tad_nu4 (Gemma-4 type bands): + token features
 preset = "kvlingo"
 override = { "stage2" = "none", "stage1.band" = "type_abs_depth", "stage1.nu" = 4, "stage1.token_features" = "embed_t_tm1" }
 [maps.sup1k_tad_nu4_p128_tok]     # vs sup1k_tad_nu4_p128: + token features
@@ -98,7 +92,7 @@ preset = "kvlingo"
 override = { "stage2" = "none", "stage1.nu" = 16, "stage1.docs.name" = "longdoc-v1-mistral-128b", "stage1.docs.families" = { code = 9, books = 8, dialogue = 8 }, "stage1.docs.n_train" = 25, "stage1.docs.n_select" = 0, "stage1.docs.context_len" = 262144 }
 
 # ------------------------------------------------------------------------------------------------- smoke recipes
-# Every stage-1 x stage-2 path and both controls once, shrunk to minutes (DECISIONS #9).
+# Every stage-1 x stage-2 path and both controls once, shrunk to minutes.
 [maps.smoke]
 preset = "kvlingo-smoke"
 [maps.smoke_tok]                # vs smoke: + token features
@@ -124,7 +118,7 @@ tasks = ["qmsum"]
 override = { n_train = 2, kd = true, kd_weight = 1.0, epochs = 1, checkpoint_epoch = 1, eff_batch = 2 }
 
 # ------------------------------------------------------------------------------------------------- task maps
-# One map per bench, stage 2 on the receiver's own traces of that bench (DECISIONS #2 / #26).
+# One map per bench, stage 2 on the receiver's own traces of that bench.
 [maps."task_{task}"]
 preset = "kvlingo-task"
 tasks = ["quality", "contractnli", "bamboo", "longhealth", "deveval", "qmsum", "math500", "bcb"]
@@ -200,7 +194,7 @@ override = { "stage1.token_features" = "embed_t_tm1", "stage2.data.prompts" = "g
 preset = "kvlingo"
 override = { "stage1.token_features" = "embed_t_tm1", "stage2.data.prompts" = "generic-selfstudy-tasks-qwen3-v3", "stage2.data.n_train" = 1825, "stage2.data.n_heldout" = 145, "stage2.data.prompt_cap" = 8192, "stage2.data.context_len" = 9216, "stage2.data.mapped" = "context" }
 
-# Gemma-4 type bands (D39, gemma4_kv only): nu nearest same-type source layers by absolute depth; nu 35 = "all".
+# Gemma-4 type bands (gemma4_kv only): nu nearest same-type source layers by absolute depth; nu 35 = "all".
 # _p128 = stage2.stop.patience 128.
 [maps.s1_tad_nu2]
 preset = "kvlingo"
@@ -227,7 +221,7 @@ override = { "stage2" = "none", "stage1.band" = "type_abs_depth", "stage1.nu" = 
 preset = "kvlingo-32k"
 override = { "stage1.band" = "type_abs_depth", "stage1.nu" = 4, "stage2.stop.patience" = 128 }
 
-[maps."task_{task}_t1024"]        # vs task_{task}: trace_tokens 4096 -> 1024 (+ coupled cont.length); DECISIONS #41
+[maps."task_{task}_t1024"]        # vs task_{task}: trace_tokens 4096 -> 1024 (+ coupled cont.length)
 preset = "kvlingo-task"
 tasks = ["math500", "bcb"]
 override = { "stage2.data.trace_tokens" = 1024, "stage2.cont.length" = 1024 }

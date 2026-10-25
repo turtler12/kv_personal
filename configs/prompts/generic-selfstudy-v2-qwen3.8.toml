@@ -1,8 +1,8 @@
 # generic-selfstudy-v2-qwen3.8: generic-selfstudy-v1's build rule with every token count in receiver qwen3.8-27b's OWN
 # tokenizer and chat head (v1: Qwen3-8B / Qwen3-1.7B counts, the Qwen3 head): contexts <= 7,500 tokens, user turn <=
-# 8,192 tokens; the documents of the pair's stage-1 pool pin generic-mix-v2-qwen3.5 excluded by identity (D19). Same
+# 8,192 tokens; the documents of the pair's stage-1 pool pin generic-mix-v2-qwen3.5 excluded by identity. Same
 # units (pinned sources, side split, decontamination, order), templates + assignment, families, 1,380 rows (276 per
-# family, interleaved, first 100 held out), row-id scheme (lily-merge 2026-10-23, decision 4). Built by python -m
+# family, interleaved, first 100 held out), row-id scheme. Built by python -m
 # kvt.data.selfstudy_build build --model qwen3.8-27b --context-len 9216 --answers-cap 1024 --length-rule v1 --select
 # natural --pool-pin generic-mix-v2-qwen3.5 --out-pin generic-selfstudy-v2-qwen3.8 (kvt/data/selfstudy_build.py; its
 # check-v1 reproduces the v1 pin byte for byte with v1's length rule).
@@ -18,7 +18,7 @@ assign = { rule = "sha256_mod", salt = "generic-v1", tag = "template", missing_f
 assemble = { template = "{context}\n\n{instruction}", empty_instruction = "{context}" }
 
 # Per family: the thinking flag (mapped through the receiver's thinking rule: toggle = per row, always = on,
-# never = off; DECISIONS #23) and the instruction templates in assignment order.
+# never = off) and the instruction templates in assignment order.
 [families.code]
 thinking = false
 templates = [

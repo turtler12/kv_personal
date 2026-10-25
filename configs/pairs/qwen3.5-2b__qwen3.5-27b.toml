@@ -1,9 +1,9 @@
-# Qwen3.5-2B -> Qwen3.5-27B (Gated DeltaNet; pipelines/qwen3.5-2b-ladder.toml): one tokenizer, local HF bf16.
+# Qwen3.5-2B -> Qwen3.5-27B (Gated DeltaNet): one tokenizer, local HF bf16.
 # Stage-1 nu counts BLOCKS of (L, L, L, F) layers (reldepth_bands; Qwen3.5 section of configs/recipes.toml).
 source = "qwen3.5-2b"
 receiver = "qwen3.5-27b"
 
-# Data pins (docs/MIGRATION.md, D43): counted in this pair's tokenizer; changing one re-keys every map fitted on it.
+# Data pins: counted in this pair's tokenizer; changing one re-keys every map fitted on it.
 [data]
 pool = "generic-mix-v4-qwen3.5"
 prompts = "generic-selfstudy-v4-qwen3.5"
@@ -13,7 +13,7 @@ prompts = "generic-selfstudy-v4-qwen3.5"
 answers = "auto"
 natives = { "qwen3.5-2b" = "auto", "qwen3.5-27b" = "auto" }
 
-# Ladder run 2026-10-22: the held-out stage-1 pass OOMed on an 80 GB H100 with one 32k-token capture piece (2B->4B
+# Ladder run: the held-out stage-1 pass OOMed on an 80 GB H100 with one 32k-token capture piece (2B->4B
 # fit, attempts 1-2); cap capture / prefill pieces at 8192 tokens (speed only, never keyed; chunked prefill = same
 # causal attention, float noise).
 [speed]

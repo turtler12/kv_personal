@@ -1,4 +1,4 @@
-# Stage-1 generic pools generic-mix-v2-*: v1's rule + chat units rendered in the build model's chat format (D18).
+# Stage-1 generic pools generic-mix-v2-*: v1's rule + chat units rendered in the build model's chat format.
 # A Qwen3 build would equal generic-mix-v1 byte for byte, so Qwen3 pairs keep generic-mix-v1.
 units = "generic-mix-units-v1"
 families = ["code", "dialogue", "web", "puzzle", "chat"]

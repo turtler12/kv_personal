@@ -3,7 +3,7 @@
 source = "qwen3.5-4b"
 receiver = "qwen3.8-27b"
 
-# Data pins (docs/MIGRATION.md, D43): counted in this pair's tokenizer; changing one re-keys every map fitted on it.
+# Data pins: counted in this pair's tokenizer; changing one re-keys every map fitted on it.
 [data]
 pool = "generic-mix-v4-qwen3.8"
 prompts = "generic-selfstudy-v4-qwen3.8"
@@ -22,7 +22,7 @@ natives = { "qwen3.5-4b" = "auto", "qwen3.8-27b" = "auto" }
 #   tmp + the other slot: no mid-pass checkpoints (a crash restarts the docs from the last good slot).
 [speed]
 # fast-moments (23b5ae78): the staged host path (batched fp64 on GPU, pinned async copy, threaded add) is GPU-checked
-# bitwise equal to the old path at 12x speed (0.8B->4B TP2, 2026-10-22); the GPU-sharded sums are not GPU-checked yet
+# bitwise equal to the old path at 12x speed (0.8B->4B TP2); the GPU-sharded sums are not GPU-checked yet
 moments_device = "cpu"
 prefill_chunk = 8192
 moments_checkpoint_docs = 1000

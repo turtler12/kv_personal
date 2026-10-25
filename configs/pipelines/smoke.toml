@@ -1,4 +1,4 @@
-# GPU smoke: one tiny fit per model family through the real runner + every method and both controls once (DECISIONS #9).
+# GPU smoke: one tiny fit per model family through the real runner + every method and both controls once.
 # No paid steps (allow_paid = false), so the GLM pair (OpenRouter-pinned answers) smokes via `kvt smoke` on the pod.
 gpus = "auto"
 retries = 3
