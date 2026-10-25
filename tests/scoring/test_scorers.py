@@ -200,7 +200,7 @@ def test_deveval_orchestration_with_fake_harness(tmp_path: Path) -> None:
             row("pkg.mod.neg", text="<think>never closed", finish="stop", think_closed=False),
             row("pkg.mod.inc", text="x", finish="length")]
     got = {s.id.split(".")[-1]: s for s in deveval.score(rows, {}, harness=env, reply=QWEN_THINK, workers=2,
-                                                          retry_workers=1)}
+                                                          retry_workers=1, copies=2)}
     assert {k: (s.correct, s.detail["kind"], s.detail["result"]) for k, s in got.items()} == {
         "add": (True, "ok", "Pass"), "sub": (False, "ok", "Error"), "mul": (True, "ok", "Pass"),
         "div": (False, "empty_body", None), "neg": (False, "unparseable", None),
@@ -208,6 +208,18 @@ def test_deveval_orchestration_with_fake_harness(tmp_path: Path) -> None:
     assert got["mul"].detail["timeout_retried"] is True and got["add"].detail["timeout_retried"] is False
     assert got["add"].detail["repo"] == "Topic/repo1"
     assert len({s.harness_lock for s in got.values()}) == 1
+    assert not list((env / "work" / "score").glob("completion_*")), "per-tag files are deleted once scored"
+
+
+def test_deveval_copies_score_in_parallel(tmp_path: Path) -> None:
+    env = _fake_deveval_env(tmp_path)
+    held, k = deveval.acquire(env, 2)                  # copy 0 busy: the next job takes copy 1, made on first use
+    try:
+        held1, k1 = deveval.acquire(env, 2)
+        held1.__exit__()
+    finally:
+        held.__exit__()
+    assert (k, k1) == (0, 1) and (env / "harness_1" / "pass_k.py").exists()
 
 
 def test_deveval_unknown_namespace(tmp_path: Path) -> None:

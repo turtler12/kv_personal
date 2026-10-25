@@ -8,13 +8,14 @@ Kinds: ``looped`` / ``out_of_budget`` (fail, not run), ``unparseable`` (no answe
 (the longest fenced block) and ``no_block`` (no fence: the whole reply is the code; still run). Harness runs: one
 repository's items run sequentially (the harness swaps each completion into the repository file and restores it), up
 to ``workers`` repositories in parallel, biggest first; completions that time out are re-run once afterwards with
-``retry_workers`` repositories in parallel (less CPU contention), as the old scorer did. One harness job per
-Source_Code copy at a time (an fcntl lock in the harness dir); swapped files left by a crashed run are restored before
-and after. Score rows are yielded per repository as its run finishes (kill-safe; ``pass_k.py`` also resumes from its
-own per-tag log).
+``retry_workers`` repositories in parallel (less CPU contention), as the old scorer did. One harness job per harness
+copy at a time (an fcntl lock in it): ``copies`` copies (``env/harness``, ``env/harness_1`` ..., made on first use) let
+that many arms score in parallel; swapped files left by a crashed run are restored before and after. Score rows are
+yielded per repository as its run finishes (kill-safe; ``pass_k.py`` resumes from its per-tag log, deleted once the
+repository's rows are yielded).
 
 Settings (``[scorers.deveval]``, recorded in the score header): ``workers`` repositories in parallel, ``retry_workers``
-for the one TimeOut re-run (old ``gen_deveval`` 16 / 8; CPU load can still turn a pass into a TimeOut). Constant:
+for the one TimeOut re-run, ``copies`` harness copies (old ``gen_deveval`` 16 / 8; CPU load can still turn a pass into a TimeOut). Constant:
 :data:`UNPINNED_EGG_REPOS` = the repositories installed without the dependency time pin. The harness lock covers the
 time-pin file, this list and the interpreter version (``kvt.scoring.harness``), so an environment built differently
 never mixes into a score file.
@@ -130,15 +131,20 @@ def extract_body(text: str, name: str) -> tuple[str, str]:
 
 # ------------------------------------------------------------------------------------------------- harness
 class HarnessLock:
-    """One harness job per Source_Code copy at a time: an fcntl lock in the harness dir (local disk)."""
+    """One harness job per harness copy at a time: an fcntl lock in the copy's dir (local disk)."""
 
-    def __init__(self, h: Path) -> None:
+    def __init__(self, h: Path, *, wait: bool = True) -> None:
         self.path = h / ".kvt_harness.lock"
+        self.wait = wait
         self.f: Any = None
 
     def __enter__(self) -> HarnessLock:
         self.f = open(self.path, "a+")
-        fcntl.flock(self.f, fcntl.LOCK_EX)
+        try:
+            fcntl.flock(self.f, fcntl.LOCK_EX if self.wait else fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            self.f.close()
+            raise
         self.f.seek(0)
         self.f.truncate()
         self.f.write(f"{os.getpid()} {time.strftime('%Y-%m-%d %H:%M:%S')}\n")
@@ -156,18 +162,53 @@ def data_rows(h: Path) -> dict[str, dict[str, Any]]:
     return {r["namespace"]: r for r in rows}
 
 
-def _tmpdir(env: Path, repo: str | None) -> Path:
-    d = env / "tmp" / (_sha(repo)[:12] if repo else "_norepo")
+def harness_copy(env: Path, k: int) -> Path:
+    """Harness copy ``k``: ``env/harness`` (0, the built one), else ``env/harness_<k>``."""
+    return env / "harness" if k == 0 else env / f"harness_{k}"
+
+
+def _make_copy(env: Path, k: int) -> Path:
+    """Copy ``k`` of the harness (once; swapped files a running job left in the source are restored before use)."""
+    dst = harness_copy(env, k)
+    if dst.exists():
+        return dst
+    tmp = env / f".harness_{k}.{os.getpid()}.tmp"
+    shutil.rmtree(tmp, ignore_errors=True)
+    shutil.copytree(env / "harness", tmp, symlinks=True, ignore=shutil.ignore_patterns(".kvt_harness.lock"))
+    try:
+        tmp.rename(dst)
+    except OSError:               # another process made it first
+        shutil.rmtree(tmp, ignore_errors=True)
+    return dst
+
+
+def acquire(env: Path, copies: int) -> tuple[HarnessLock, int]:
+    """The lock of the first free harness copy (made on first use), else wait for copy ``pid % copies``."""
+    for k in range(max(1, copies)):
+        lk = HarnessLock(_make_copy(env, k) if k else harness_copy(env, 0), wait=False)
+        try:
+            lk.__enter__()
+        except BlockingIOError:
+            continue
+        return lk, k
+    k = os.getpid() % max(1, copies)
+    lk = HarnessLock(harness_copy(env, k))
+    lk.__enter__()
+    return lk, k
+
+
+def _tmpdir(env: Path, repo: str | None, k: int = 0) -> Path:
+    d = (env / "tmp" if k == 0 else env / "tmp" / f"copy{k}") / (_sha(repo)[:12] if repo else "_norepo")
     d.mkdir(parents=True, exist_ok=True)
     return d
 
 
-def _clear_tmp(env: Path, repo: str | None) -> None:
-    for p in _tmpdir(env, repo).iterdir():
+def _clear_tmp(env: Path, repo: str | None, k: int = 0) -> None:
+    for p in _tmpdir(env, repo, k).iterdir():
         shutil.rmtree(p, ignore_errors=True) if p.is_dir() and not p.is_symlink() else p.unlink(missing_ok=True)
 
 
-def _sub_env(env: Path, repo: str | None = None) -> dict[str, str]:
+def _sub_env(env: Path, repo: str | None = None, k: int = 0) -> dict[str, str]:
     """Environment of a harness subprocess: the harness venv first on PATH, the harness's LOCAL constraints file as
     PIP_CONSTRAINT (except the unpinned repositories), nltk data, a per-repository TMPDIR emptied after each job."""
     h, venv = env / "harness", env / "venv"
@@ -176,14 +217,15 @@ def _sub_env(env: Path, repo: str | None = None) -> dict[str, str]:
     return {"PATH": f"{venv / 'bin'}:/usr/local/bin:/usr/bin:/bin", "HOME": os.environ.get("HOME", "/root"),
             "NLTK_DATA": str(h / "nltk_data"), "LANG": "C.UTF-8", "PIP_NO_INPUT": "1",
             "PIP_DISABLE_PIP_VERSION_CHECK": "1", **({"PIP_CONSTRAINT": str(local)} if pin else {}),
-            "TMPDIR": str(_tmpdir(env, repo))}
+            "TMPDIR": str(_tmpdir(env, repo, k))}
 
 
-def restore_source(env: Path) -> int:
-    """DevEval's check_source_code.py: moves back every tmp_* file a crashed run left swapped; returns how many."""
-    h = env / "harness"
+def restore_source(env: Path, k: int = 0) -> int:
+    """DevEval's check_source_code.py on copy ``k``: moves back every tmp_* file a crashed run left swapped; returns
+    how many."""
+    h = harness_copy(env, k)
     p = subprocess.run([str(python_of(env)), "check_source_code.py", str(h / "Source_Code")], cwd=h,
-                       env=_sub_env(env), capture_output=True, text=True, check=True)
+                       env=_sub_env(env, None, k), capture_output=True, text=True, check=True)
     return p.stdout.count("---------------------")
 
 
@@ -194,12 +236,18 @@ def check_harness(env: Path) -> None:
             raise FileNotFoundError(f"DevEval harness incomplete: {p} missing (kvt.scoring.harness.ensure('deveval'))")
 
 
-def run_pass_k(env: Path, tag: str, comps: list[dict[str, str]], repo: str | None = None) -> dict[str, str]:
-    """DevEval's pass_k.py on ``comps`` ([{namespace, completion}], ONE repository; sequential, files swapped in place
-    and restored). Resumes from an existing log of the same tag. Returns namespace -> Pass / Error / OOM / TimeOut."""
+def _work(env: Path, k: int) -> Path:
+    return env / "work" / ("score" if k == 0 else f"score_{k}")
+
+
+def run_pass_k(env: Path, tag: str, comps: list[dict[str, str]], repo: str | None = None, k: int = 0
+               ) -> dict[str, str]:
+    """DevEval's pass_k.py on harness copy ``k`` on ``comps`` ([{namespace, completion}], ONE repository; sequential,
+    files swapped in place and restored). Resumes from an existing log of the same tag. Returns namespace -> Pass /
+    Error / OOM / TimeOut."""
     if not comps:
         return {}
-    h, work = env / "harness", env / "work" / "score"
+    h, work = harness_copy(env, k), _work(env, k)
     work.mkdir(parents=True, exist_ok=True)
     out, log = work / f"completion_{tag}.jsonl", work / f"test_output_{tag}.jsonl"
     out.write_text("".join(json.dumps({"namespace": c["namespace"], "completion": c["completion"]}) + "\n"
@@ -208,13 +256,13 @@ def run_pass_k(env: Path, tag: str, comps: list[dict[str, str]], repo: str | Non
            "--source_code_root", str(h / "Source_Code"), "--data_file", str(h / "data.jsonl"), "--n", "1", "--k", "1"]
     budget = 600 + 180 * len(comps)  # DevEval's own limit is 60 s per item; this only guards a hung harness
     try:
-        p = subprocess.run(cmd, cwd=h, env=_sub_env(env, repo), check=False, capture_output=True, text=True,
+        p = subprocess.run(cmd, cwd=h, env=_sub_env(env, repo, k), check=False, capture_output=True, text=True,
                            timeout=budget)
         if p.returncode != 0:
             (work / f"stderr_{tag}.txt").write_text(p.stderr[-20000:])
     except subprocess.TimeoutExpired:
         (work / f"stderr_{tag}.txt").write_text(f"pass_k.py exceeded {budget} s")
-    _clear_tmp(env, repo)
+    _clear_tmp(env, repo, k)
     res: dict[str, str] = {}
     if log.exists():
         for line in log.read_text().splitlines():
@@ -230,13 +278,19 @@ def _tag(prefix: str, repo: str, comps: list[dict[str, str]]) -> str:
     return f"{prefix}_{_sha(score_file_name(NAME) + '|' + repo)[:12]}_{_sha(json.dumps(comps, sort_keys=True))[:10]}"
 
 
-def run_repos(env: Path, jobs: Mapping[str, tuple[str, list[dict[str, str]]]], workers: int
+def _drop_tag(env: Path, k: int, tag: str) -> None:
+    """Delete a tag's completion / log files once its rows are yielded (the score file holds them)."""
+    for f in (f"completion_{tag}.jsonl", f"test_output_{tag}.jsonl"):
+        (_work(env, k) / f).unlink(missing_ok=True)
+
+
+def run_repos(env: Path, jobs: Mapping[str, tuple[str, list[dict[str, str]]]], workers: int, k: int = 0
               ) -> Iterator[tuple[str, dict[str, str]]]:
-    """``jobs``: repository -> (tag, completions). Repositories in parallel (biggest first); yields (repository,
-    namespace -> result) as each finishes."""
+    """``jobs``: repository -> (tag, completions). Repositories in parallel (biggest first) on harness copy ``k``;
+    yields (repository, namespace -> result) as each finishes."""
     order = sorted(jobs, key=lambda r: -len(jobs[r][1]))
     with ThreadPoolExecutor(max(1, workers)) as ex:
-        futs = {ex.submit(run_pass_k, env, jobs[r][0], jobs[r][1], r): r for r in order}
+        futs = {ex.submit(run_pass_k, env, jobs[r][0], jobs[r][1], r, k): r for r in order}
         for fut in as_completed(futs):
             yield futs[fut], fut.result()
 
@@ -244,7 +298,7 @@ def run_repos(env: Path, jobs: Mapping[str, tuple[str, list[dict[str, str]]]], w
 # ------------------------------------------------------------------------------------------------- scoring
 @register_scorer(NAME)
 def score(rows: Sequence[ResultRow], items: Mapping[str, BenchItem], *, harness: Path | None, reply: Reply,
-          workers: int, retry_workers: int) -> Iterator[ScoreRow]:
+          workers: int, retry_workers: int, copies: int) -> Iterator[ScoreRow]:
     lk = harness_lock(harness)
     assert harness is not None
     env = Path(harness)
@@ -278,28 +332,33 @@ def score(rows: Sequence[ResultRow], items: Mapping[str, BenchItem], *, harness:
         comps = [{"namespace": r.id, "completion": body} for r, _k, body in xs]
         jobs[repo] = (_tag("score", repo, comps), comps)
     again: dict[str, list[tuple[ResultRow, str, str]]] = defaultdict(list)
-    with HarnessLock(env / "harness"):
-        restore_source(env)
-        for repo, res in run_repos(env, jobs, workers):
+    held, k = acquire(env, copies)
+    try:
+        restore_source(env, k)
+        for repo, res in run_repos(env, jobs, workers, k):
             for r, kind, body in by_repo[repo]:
                 result = res.get(r.id)
                 if result is None:
                     raise RuntimeError(f"deveval: no harness result for {r.id} ({jobs[repo][0]}); see "
-                                       f"{env}/work/score/stderr_{jobs[repo][0]}.txt")
+                                       f"{_work(env, k)}/stderr_{jobs[repo][0]}.txt")
                 if result == "TimeOut":
                     again[repo].append((r, kind, body))
                     continue
                 yield score_row(r, name, correct=result == "Pass", score=float(result == "Pass"), harness_lock=lk,
                                 detail={"repo": repo, "kind": kind, "result": result, "timeout_retried": False})
+            _drop_tag(env, k, jobs[repo][0])
         if again:
             rjobs = {}
             for repo, xs in again.items():
                 comps = [{"namespace": r.id, "completion": body} for r, _k, body in xs]
                 rjobs[repo] = (_tag("scoreretry", jobs[repo][0], comps), comps)
-            for repo, res in run_repos(env, rjobs, retry_workers):
+            for repo, res in run_repos(env, rjobs, retry_workers, k):
                 for r, kind, _body in again[repo]:
                     result = res.get(r.id, "TimeOut")
                     yield score_row(r, name, correct=result == "Pass", score=float(result == "Pass"),
                                     harness_lock=lk, detail={"repo": repo, "kind": kind, "result": result,
                                                              "timeout_retried": True})
-        restore_source(env)
+                _drop_tag(env, k, rjobs[repo][0])
+        restore_source(env, k)
+    finally:
+        held.__exit__()

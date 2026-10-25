@@ -76,5 +76,9 @@ def link_venv(env: Path) -> Path:
     """A scorer environment whose ``venv`` is the repo's own .venv (symlinked; tests only)."""
     env.mkdir(parents=True, exist_ok=True)
     venv = Path(__file__).resolve().parents[2] / ".venv"
+    if not venv.exists():          # a synced test tree (podtest): the running interpreter's venv
+        import sys
+
+        venv = Path(sys.prefix)
     (env / "venv").symlink_to(venv, target_is_directory=True)
     return env
