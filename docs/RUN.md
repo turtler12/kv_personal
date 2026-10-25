@@ -73,15 +73,16 @@ prints the plan and starts the runner detached (`--no-run` stops before that). L
 Watching and stopping (on the pod, after `source /root/kvc/scripts/env.sh`):
 ```
 python -m kvt run configs/pipelines/<p>.toml --plan      # the DAG, nothing runs
-python -m kvt status configs/pipelines/<p>.toml          # every step's state, running steps, GPUs (--json for tools)
+python -m kvt status configs/pipelines/<p>.toml          # runs/<p>/status.json: progress/ETA, failures, eval x arm, alerts
 python -m kvt stop '*' --pause                           # stop the runner and every step, keep resume state
 python -m kvt stop 'fit-*' --finalize                    # keep the best stage-2 checkpoint and finish now
 python -m kvt run configs/pipelines/<p>.toml             # resume (each step resumes from its last checkpoint)
 python -m kvt plot configs/pipelines/<p>.toml <plot> --phase screen   # redraw one plot by hand
 ```
-From your own machine: `bash scripts/watch.sh configs/pipelines/<p>.toml 300` (pod address in
-`~/.config/kvt/pod_addr`) prints one line per alert (pod unreachable, runner dead, stale heartbeat, idle held GPUs,
-failed steps, disk / shm / RAM, the `/workspace` probe).
+From the lead VM (pods in `~/.config/kvt/pods`, runs in `~/.config/kvt/runs`, formats in the scripts' headers):
+`python3 scripts/board.py [--watch 60] [--table]` shows every run; `--alerts --watch 300` prints only new alerts
+(for a Monitor tool); `--html FILE` writes an auto-refreshing page. `bash scripts/pod.sh <pod> deploy|up|stop|status|logs`
+drives one pod. (`scripts/watch.sh` still works on the same status.json.)
 
 ### Plots
 
