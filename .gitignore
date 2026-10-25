@@ -19,4 +19,6 @@ plots/
 
 # local Claude Code overrides (personal, per-machine)
 .claude/settings.local.json
-/weights/                    # local copies of trained maps (artifacts never in git)
+# local copies of trained maps (artifacts; never in git)
+/weights/
+.claude/worktrees/
