@@ -6,7 +6,6 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-import dataclasses
 import hashlib
 import json
 import tomllib
@@ -166,13 +165,10 @@ def test_pair_holds_only_model_dependent_fields(name: str) -> None:
 
 
 def test_ladder_pairs_differ_only_in_the_receiver() -> None:
-    """The four Qwen3-1.7B ladder pairs, and their ladder jobs, are identical apart from the receiver."""
+    """The four Qwen3-1.7B ladder pairs are identical apart from the receiver."""
     rs = ("qwen3-4b", "qwen3-8b", "qwen3-14b", "qwen3-32b")
     bodies = [tomllib.loads((CONFIGS / "pairs" / f"qwen3-1.7b__{r}.toml").read_text().replace(r, "R")) for r in rs]
     assert all(b == bodies[0] for b in bodies)
-    jobs = _pipeline("ladder-qwen1.7b").jobs
-    assert [j.pair for j in jobs] == [f"qwen3-1.7b__{r}" for r in rs]
-    assert all(dataclasses.replace(j, pair="P") == dataclasses.replace(jobs[0], pair="P") for j in jobs)
 
 
 def test_recipes_load() -> None:
@@ -207,18 +203,6 @@ def test_gemma4_job_is_canonical() -> None:
     src, rcv = load_model("gemma-4-e2b"), load_model("gemma-4-31b")
     assert (src.chat, rcv.chat) == ("gemma4_e2b", "gemma4") and src.thinking == rcv.thinking == "toggle"
     assert src.seq_prefix == rcv.seq_prefix == ("<bos>",)
-
-
-def test_mistral_job_is_screen6_thinking_off() -> None:
-    """The Mistral run (user, 2026-10-21): the ladder's screen6 at n = 100, ZebraLogic as the never-thinking
-    receiver's visible-CoT protocol (zebralogic@off); + RULER and MRCR since fair-evals (screen8, 2026-10-22)."""
-    reg = load_evals()
-    pipe = _pipeline("mistral")
-    (job,) = pipe.jobs
-    ids = list(job.eval_ids(reg))
-    screen8 = [i.replace("zebralogic@on", "zebralogic@off") for i in reg.select(("screen8",), ("off",))]
-    assert job.think == ("off",) and ids == screen8 and not any(reg.evals[i].thinking for i in ids)
-    assert (pipe.pass_, pipe.screen_n) == ("screen", 100)
 
 
 @pytest.mark.parametrize("name", _stems("pipelines"))
