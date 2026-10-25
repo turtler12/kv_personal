@@ -20,7 +20,9 @@ The eval protocol of every current result. Definitions live in `configs/evals/*.
   conversations with categories in proportion). Plots report n answered and k skipped.
 * **Arms**: `native:source|receiver|<model>`, `map:<recipe>`, `control:<recipe>`, `qonly:<model>` (question without
   the context; long-input datasets only). In a mapped arm the source prefills only the context piece (`split = "ctx"`;
-  short QA `split = "full"` maps the whole prompt) and the receiver supplies the chat head natively.
+  short QA `split = "full"` maps the whole prompt; `split = "question"` (`arc_chat`) maps question + options, the
+  instruction native) and the receiver supplies the chat head natively. The `*_chat` QA evals ask the same items as
+  a thinking-off chat question answered "Answer: X" (long: document mapped, question + options + instruction native).
 * **Chats** are real multi-turn chats in the decoding model's own template (MRCR, LoCoMo: every prior turn mapped with
   its markers, the ask a new native user turn); an API backend receives the real messages.
 * **Backends**: choice evals always run locally on HF (prompt logprobs); generate-eval natives may run on OpenRouter
@@ -46,11 +48,13 @@ Scored text: thinking on = the text after the think block (an unclosed block = n
 | `hellaswag` | HellaSwag | off | short / short | option_nll | - | - |
 | `piqa` | PIQA | off | short / short | option_nll | - | - |
 | `arc` | ARC-Challenge | off | short / short | option_nll | - | - |
+| `arc_chat` | ARC-Challenge (chat), split `question` | off | short / short | generate | `letter` | 256 / 512 |
 | `quality` | QuALITY | off, on | long / short | letters / generate | `letter` (on) | 4096 / 8192 (on) |
 | `contractnli` | ContractNLI | off, on | long / short | letters / generate | `letter` (on) | 4096 / 8192 (on) |
 | `bamboo` | BAMBOO PaperQA | off, on | long / short | letters / generate | `letter` (on) | 4096 / 8192 (on) |
 | `longhealth` | LongHealth | off, on | long / short | letters / generate | `letter` (on) | 4096 / 8192 (on) |
 | `longbench2` | LongBench v2 (all 503) | off, on | long / short | letters / generate | `letter` (on) | 4096 / 8192 (on) |
+| `quality_chat`, `longbench2_chat` | QuALITY / LongBench v2 (chat) | off | long / short | generate | `letter` | 256 / 512 |
 | `zebralogic` | ZebraLogic | off, on | short / long | generate | `letter` | 4096 / 8192 |
 | `deveval` | DevEval (code, `eval-deveval-v2`) | off, on | long / long | generate | `deveval` (pass@1, harness) | 1024 / 4096; on 4096 / 8192 |
 | `qmsum` | QMSum (summarization) | off, on | long / long | generate | `qmsum_judge` (key-fact recall, paid judge) | 512 / 1024; on 4096 / 8192 |
@@ -70,7 +74,8 @@ training set is decontaminated against them (`docs/DATA.md`).
 
 | suite | evals |
 |---|---|
-| `screen9` (canonical) | deveval, ruler, mrcr, locomo, arc, quality, longbench2, math500, zebralogic@on |
+| `screen9chat` (canonical, D49: chat-formatted only) | deveval, ruler, mrcr, locomo, arc_chat, quality_chat, longbench2_chat, math500, zebralogic@on |
+| `screen9` | `screen9chat` with the raw-prompt arc, quality, longbench2 |
 | `screen8` | `screen9` without locomo |
 | `longchat` | mrcr, locomo |
 | `screen6` | arc, quality, longbench2, deveval, math500, zebralogic@on |
