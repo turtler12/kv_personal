@@ -366,7 +366,8 @@ class Runner:
         for k, n in self.dag.steps.items():
             led.ensure(k, n.phase)
         widened = led.layouts()
-        self.wide = {k: widened[str(k)] for k in self.dag.steps if str(k) in widened}
+        self.wide = {k: widened[str(k)] for k in self.dag.steps
+                     if str(k) in widened and widened[str(k)][0] <= self.sched.gpus}
         rows = {r["step_key"]: r for r in led.rows()}
         done = {k for k, n in self.dag.steps.items() if self._done(n)}
         unneeded = unneeded_steps(self.dag, done)
@@ -388,6 +389,9 @@ class Runner:
                 continue
             led.clear_stop(k)
             fresh = st in ("failed", "blocked", "paused")
+            if fresh:   # a fresh set of retries starts from the planned layout at full memory
+                led.clear_oom(k)
+                self.wide.pop(k, None)
             led.mark(k, "pending", pid=None, pgid=None, gpus=None, **({"attempt": 0} if fresh else {}))
         led.set_meta(RUNNER_STOP, None)
         self.write_status(force=True)

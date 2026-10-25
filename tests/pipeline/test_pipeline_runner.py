@@ -171,6 +171,16 @@ def test_oom_with_nothing_left_to_change_fails(env: Path) -> None:
     assert row["attempt"] == 3 and "needs a bigger pod" in row["error"]
 
 
+def test_fresh_retries_forget_the_oom_state(env: Path) -> None:
+    led = Ledger(env / "ledger.sqlite")
+    dag, keys = make_dag(env, {"x": {"gpus": 1}}, led)
+    led.mark(keys["x"], "failed", attempt=3)
+    led.add_oom(keys["x"])
+    led.set_layout(keys["x"], 8, 8)                                     # widened on a bigger pod
+    assert drive(make_runner(env, dag, led, pipe(1))) == EXIT_OK
+    assert runs(env)[0]["mem_scale"] == "1.0" and led.layout(keys["x"]) is None
+
+
 def test_wider() -> None:
     from kvt.pipeline.runner import wider
 
