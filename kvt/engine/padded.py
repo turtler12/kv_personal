@@ -55,6 +55,12 @@ take; it is also capped by the device's FREE memory (less ``HEADROOM`` and :data
 blocks inside segments that still hold live tensors (freed weight copies) cannot back a pool. A pool allocation that
 still fails is retried once at half the pages (every rank alike).
 
+**Out of memory** (one GPU, not tensor parallel): an OOM in a refill, a prefix build, a decode step or a graph capture
+drops the decode state, puts its unfinished rows back at the front of the queue (they rerun from token 0 of their own
+streams: the same tokens; finished rows have already streamed out), halves the engine's memory scale (the pool
+budget, the refill limits and a fixed slot count) and opens a new state; below :data:`MIN_SCALE` the OOM is raised.
+Under tensor parallelism an OOM is raised (a rank cannot leave its peers mid all-reduce).
+
 :meth:`PaddedEngine.next_logprobs` writes prompts the same way and reads their next-token log-probabilities (choice
 scoring), with no decoding.
 
@@ -93,8 +99,8 @@ from kvt.gen.base import Finish, GenRequest, GenResult
 from kvt.models import fuse, kernels
 from kvt.models.base import ModelAdapter
 from kvt.models.paged import PAGE
-from kvt.models.placement import free_bytes, on_device, sync_all
-from kvt.train.batching import HEADROOM, room_bytes, vocab_size
+from kvt.models.placement import HEADROOM, free_bytes, is_oom, on_device, room, sync_all
+from kvt.train.batching import vocab_size
 
 __all__ = ["BUCKET_MIN", "LOOKAHEAD", "Bucket", "PaddedEngine", "Sink", "fill_groups", "fill_limits", "is_looping",
            "kv_budget_bytes", "plan_buckets"]
@@ -106,6 +112,7 @@ LOOKAHEAD = 1                # tokens past a row's need for the steps a finished
 KEY_COPIES = 4               # transient copies of one layer's KV per key of a batched refill (fill_limits)
 REFILL_SHARE = 16            # refill once n_slots // REFILL_SHARE slots are free (module doc, 1)
 POOL_RESERVE = 1 << 30       # bytes of FREE memory a decode state's budget leaves (NCCL / cuBLAS workspaces, graphs)
+MIN_SCALE = 1 / 16           # the smallest memory scale an in-process OOM recovery goes down to (module doc)
 
 Sink = Callable[[GenResult], "Iterable[GenRequest] | None"]
 """Receives each finished row; may return follow-up requests (they join the same stream)."""
@@ -196,12 +203,12 @@ def plan_buckets(reqs: Sequence[GenRequest], *, bytes_per_token: int,
 
 def kv_budget_bytes(adapter: ModelAdapter, reqs: Sequence[GenRequest], slots: int) -> int:
     """Bytes of decode-state KV (all layers) the adapter's devices give a call of ``reqs`` on ``slots`` slots: per
-    device, its room (``room_bytes``: the available memory less the shared headroom) less what the call computes next
-    to the state (the step's logits at ``slots`` rows: the logits, their fp32 copy and the sampler's; the largest
-    prefix build's memory outside the state, ``PrefixProvider.build_bytes``, plus for a fixed-capacity state the
-    built cache and its copy), over the device's layer share; the smallest over devices. The room is at most the
-    device's free memory less ``HEADROOM`` and :data:`POOL_RESERVE` (module doc, pool memory). Refill forwards size
-    themselves from what is left (:func:`fill_limits`)."""
+    device, its room (``placement.room``: the available memory less the shared headroom) less what the call
+    computes next to the state (the step's logits at ``slots`` rows: the logits, their fp32 copy and the sampler's;
+    the largest prefix build's memory outside the state, ``PrefixProvider.build_bytes``, plus for a fixed-capacity
+    state the built cache and its copy), over the device's layer share; the smallest over devices. The room is at
+    most the device's free memory less ``HEADROOM`` and :data:`POOL_RESERVE` (module doc, pool memory). Refill
+    forwards size themselves from what is left (:func:`fill_limits`)."""
     devs = [torch.device(d) for d in adapter.layer_devices]
     step = slots * vocab_size(adapter) * (adapter.dtype.itemsize + 8)
     paged = bool(getattr(adapter, "paged_decode", False))
@@ -215,16 +222,13 @@ def kv_budget_bytes(adapter: ModelAdapter, reqs: Sequence[GenRequest], slots: in
 
 
 def _pool_room(device: torch.device) -> int:
-    """``room_bytes(device)`` capped by the device's free memory less ``HEADROOM`` and :data:`POOL_RESERVE` (CUDA
-    only: what counts as free elsewhere is the host's)."""
-    room = room_bytes(device)
-    if device.type != "cuda":
-        return room
-    return min(room, int((1 - HEADROOM) * free_bytes(device)) - POOL_RESERVE)
+    """``room(device)``, on CUDA at most the free memory less ``HEADROOM`` and :data:`POOL_RESERVE`."""
+    r = room(device)
+    return r if device.type != "cuda" else min(r, int((1 - HEADROOM) * free_bytes(device)) - POOL_RESERVE)
 
 
 def fill_limits(adapter: ModelAdapter) -> tuple[int, int]:
-    """(new tokens, rows x keys) one batched refill forward may hold, from the room left now (``room_bytes``: the pool
+    """(new tokens, rows x keys) one batched refill forward may hold, from the room left now (``room``: the pool
     plan leaves the shared headroom and the step's share; smallest over the layer devices): half for the new tokens'
     activations (``ModelAdapter.capture_bytes``: one decoder layer's live activations per token; the token's KV over
     all layers when the adapter does not say) and half for the per-row key windows (:data:`KEY_COPIES` copies of one
@@ -233,7 +237,7 @@ def fill_limits(adapter: ModelAdapter) -> tuple[int, int]:
     Sizing only: rows are independent, and a longer prompt or prefix goes in pieces of the token limit (exact: causal
     attention on the growing cache)."""
     bpt = adapter.cache.bytes_per_token()
-    half = min(room_bytes(d) for d in set(adapter.layer_devices)) / 2
+    half = min(room(d) for d in set(adapter.layer_devices)) / 2
     tokens = max(1, int(half // (adapter.capture_bytes()[1] or bpt)))
     keys = max(1, int(half // (KEY_COPIES * bpt / adapter.cache.n_layers)))
     return (min(tokens, adapter.prefill_chunk) if adapter.prefill_chunk else tokens), keys
@@ -465,6 +469,7 @@ class PaddedEngine:
         self.served = dict(served or {})
         self.paged = bool(getattr(adapter, "paged_decode", False))
         self.stats: dict[str, float] = {}
+        self.scale = 1.0   # halved by each recovered OOM (module doc)
 
     # -- one call ---------------------------------------------------------------------------------------------------
     def generate(self, reqs: Sequence[GenRequest], sink: Sink, *, done: frozenset[str]) -> None:
@@ -472,12 +477,20 @@ class PaddedEngine:
         queue = self._start([r for r in reqs if r.row_id not in done])
         while queue:   # a freed state stays in the caching allocator (:func:`room`): the next one reuses it
             state, run = self._open(queue)
+            why = None
             try:
                 self._decode(state, run, queue, sink)
+            except Exception as e:
+                if not self._recoverable(e):
+                    raise
+                queue.extendleft(reversed(run))   # the state's unfinished rows first
+                why = str(e).splitlines()[0][:200] if str(e) else type(e).__name__
             finally:
                 del state
                 if not self.paged:
                     gc.collect()   # a fixed state is only freed by the cyclic GC (two at once -> OOM)
+            if why is not None:
+                self._shrink(why)
 
     def next_logprobs(self, reqs: Sequence[GenRequest], ids: Callable[[GenRequest], Sequence[int]],
                       sink: Callable[[GenRequest, Tensor], None]) -> None:
@@ -490,19 +503,43 @@ class PaddedEngine:
         cap = sum(_pages(len(r.prompt_ids) + 1) for r in queue) + sum(map(_pages, prefixes.values()))   # all at once
         while queue:
             state, run = self._open(queue, cap)
+            why = None
             try:
                 while run:
                     take = self._take(state, run, state.n_slots, 0)
-                    logp = self._fill(state, list(range(len(take))), take).log_softmax(-1)
+                    try:
+                        logp = self._fill(state, list(range(len(take))), take).log_softmax(-1)
+                    except Exception:
+                        run.extendleft(reversed(take))
+                        raise
                     want = [list(ids(r)) for r in take]
                     got = torch.cat([logp[s, w] for s, w in enumerate(want)]).cpu().split([len(w) for w in want])
                     for s, (r, x) in enumerate(zip(take, got, strict=True)):
                         state.evict(s)
                         sink(r, x)
+            except Exception as e:
+                if not self._recoverable(e):
+                    raise
+                queue.extendleft(reversed(run))
+                why = str(e).splitlines()[0][:200] if str(e) else type(e).__name__
             finally:
                 del state
                 if not self.paged:
                     gc.collect()
+            if why is not None:
+                self._shrink(why)
+
+    def _recoverable(self, e: BaseException) -> bool:
+        """Whether ``e`` is an OOM this engine recovers from in-process (one GPU, scale above :data:`MIN_SCALE`)."""
+        return tp.world == 1 and is_oom(e) and self.scale / 2 >= MIN_SCALE
+
+    def _shrink(self, why: str) -> None:
+        """Halve the memory scale after a recovered OOM (the state is already dropped)."""
+        self.scale /= 2
+        self.stats["oom_retries"] = self.stats.get("oom_retries", 0) + 1
+        gc.collect()
+        log.warning("%s: out of memory in the decode engine (%s): rows requeued, memory scale %g",
+                    self.adapter.spec.name, why, self.scale)
 
     def _start(self, reqs: Iterable[GenRequest]) -> deque[GenRequest]:
         """A new call: its queue (checked, unique row ids) and fresh ``stats``."""
@@ -531,11 +568,11 @@ class PaddedEngine:
         model's context, its slots and pool from the free memory (:meth:`_pool`; at most ``cap`` pages); fixed = the
         longest bucket (:func:`plan_buckets`)."""
         a = self.adapter
-        fixed = None if self.slots == "auto" else int(self.slots)
+        fixed = None if self.slots == "auto" else max(1, int(int(self.slots) * self.scale))
         self._prepare()
         if not self.paged:
             def budget(group: Sequence[GenRequest]) -> int:   # each candidate bucket's own prefixes and logits
-                return tp.agree_min(kv_budget_bytes(a, group, _pow2(len(group))))
+                return tp.agree_min(int(kv_budget_bytes(a, group, _pow2(len(group))) * self.scale))
 
             per_token, per_slot = a.decode_bytes()   # Qwen3.5: + each slot's fixed DeltaNet conv / S state
             bucket = plan_buckets(list(queue), bytes_per_token=per_token, slot_bytes=per_slot,
@@ -603,9 +640,9 @@ class PaddedEngine:
                 + sum(map(_pages, prefixes.values()))) / len(run)
         n = fixed or _pow2(len(run))
         for _ in range(64):   # the step's logits (and a per-slot cost: Gemma-4's sliding rings) follow the slots:
-            budget = kv_budget_bytes(self.adapter, run, n)   # shrink until the slot count is stable (two rounds were
-            pages = tp.agree_min(min(max(0, budget - n * per_slot) // page_bytes, n * _pages(capacity + 1),   # not
-                                     cap or 1 << 62))   # enough: Gemma-31B at 200 requests went 256 -> 128 -> 0 pages)
+            budget = int(kv_budget_bytes(self.adapter, run, n) * self.scale)   # shrink until the slot count is stable
+            pages = tp.agree_min(min(max(0, budget - n * per_slot) // page_bytes, n * _pages(capacity + 1),
+                                     cap or 1 << 62))
             if fixed:
                 break
             fit = (pages * page_bytes + n * per_slot) / (mean * page_bytes + per_slot)   # = pages / mean without
@@ -652,6 +689,7 @@ class PaddedEngine:
         in pieces of that size."""
         out: list[Tensor | None] = [None] * len(reqs)
         limits = fill_limits(self.adapter)
+        limits = (max(1, int(limits[0] * self.scale)), max(1, int(limits[1] * self.scale)))
         if tp.world > 1:
             limits = (tp.agree_min(limits[0]), tp.agree_min(limits[1]))
         chunk = limits[0]
@@ -754,8 +792,11 @@ class PaddedEngine:
             reqs = self._take(state, run, len(free), len(live()))
             take = free[:len(reqs)]
             if take:
-                logits = self._fill(state, take, reqs)
-                draws.draw(logits, draws.load(take, reqs))
+                try:
+                    draws.draw(self._fill(state, take, reqs), draws.load(take, reqs))
+                except Exception:
+                    run.extendleft(reversed(reqs))
+                    raise
                 for s, r in zip(take, reqs, strict=True):
                     order += 1
                     rows[s] = _Row(r, self.loop if r.stop_loops else None, slot=s, held=len(r.prompt_ids),
@@ -790,9 +831,9 @@ class PaddedEngine:
             self.stats["graphs"] += 1
             return g
 
-        refill()
         pending: tuple[Tensor, Any, list[_Row | None]] | None = None
         try:
+            refill()
             while pending is not None or live():
                 launched = None
                 if live():
@@ -809,6 +850,8 @@ class PaddedEngine:
                         try:
                             graphs[key] = capture(w)
                         except RuntimeError as e:   # this device cannot capture the step: eager steps from now on
+                            if self._recoverable(e):
+                                raise
                             why = f"capture failed: {str(e).splitlines()[0][:200]}"
                         if tp.world > 1 and not tp.agree_min(why is None):   # failed on some rank: eager on all
                             why = why or "capture failed on another tensor-parallel rank"
@@ -862,5 +905,10 @@ class PaddedEngine:
                                            or not live()):
                         refill()
                 pending = launched
+        except Exception as e:
+            if self._recoverable(e):   # the unfinished rows rerun on the next state (module doc, out of memory)
+                run.extendleft(r.req for r in sorted((r for r in rows if r is not None and not r.dropped),
+                                                     key=lambda r: r.order, reverse=True))
+            raise
         finally:
             graphs.clear()

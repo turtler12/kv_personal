@@ -159,7 +159,7 @@ def test_pool_and_slots_follow_the_room(qwen3: ModelAdapter, monkeypatch: pytest
     step = v * (qwen3.dtype.itemsize + 8)
     got = {}
     for pages in (16, 32):
-        monkeypatch.setattr(padded, "room_bytes", lambda d, p=pages: p * PAGE * t + 64 * step)
+        monkeypatch.setattr(padded, "room", lambda d, p=pages: p * PAGE * t + 64 * step)
         got[pages] = eng._pool(run, 1024, None, None)
     assert got[16] == (16, 16 + (64 - 16) * step // (PAGE * t)) and got[32][0] == 32
     pre = MappedPrefix("doc", tuple([30] * 90), source=qwen3, slot_map=identity_map(qwen3), map_dtype="bf16")
