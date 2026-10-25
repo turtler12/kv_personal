@@ -2,19 +2,21 @@
 
 Verification runs in the scorer's own pinned environment (``kvt/scoring/workers/math_verify_worker.py``); looped /
 out-of-budget / unboxed replies score as wrong without verification. ``timeout_s`` must equal the worker's pinned value.
+:func:`score_lenient` writes the separate format-lenient side score (an unboxed final answer is verified too).
 """
 
 from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import tempfile
 from collections.abc import Iterator, Mapping, Sequence
 from pathlib import Path
 
 from kvt.evals.base import BenchItem, ResultRow, ScoreRow
-from kvt.scoring.base import SCORERS, register_scorer, score_file_name
+from kvt.scoring.base import LENIENT, SCORERS, register_scorer, score_file_name
 from kvt.scoring.common import Reply, gen_outcome, score_row
 from kvt.scoring.harness import check_pinned, lock, python_of
 
@@ -73,31 +75,80 @@ def verify_pairs(pairs: Sequence[tuple[str, str]], python: Path, *, workers: int
     return [{"ok": bool(res[i]["ok"]), "err": res[i].get("err")} for i in range(len(pairs))]
 
 
-@register_scorer(NAME)
-def score(rows: Sequence[ResultRow], items: Mapping[str, BenchItem], *, harness: Path | None, reply: Reply,
-          workers: int, timeout_s: int) -> Iterator[ScoreRow]:
+_MATH = re.compile(r"\$\$(.+?)\$\$|\$(.+?)\$|\\\((.+?)\\\)|\\\[(.+?)\\\]", re.S)
+_NUM = re.compile(r"\\[dt]?frac\{[^{}]+\}\{[^{}]+\}|-?\d+(?:,\d{3})*(?:\.\d+)?(?:/\d+)?")
+_PHRASES = ("answer is", "therefore")
+
+
+def lenient_answer(text: str | None) -> tuple[str | None, str]:
+    """(answer, source): the last box; else the math span / number ending last in the last 2 non-empty lines; else
+    the text after the last "answer is" (else "Therefore")."""
+    if not text:
+        return None, "none"
+    if (b := last_boxed(text)) is not None:
+        return b, "boxed"
+    starts, pos = [], 0
+    for ln in text.splitlines(keepends=True):
+        if ln.strip():
+            starts.append(pos)
+        pos += len(ln)
+    start = starts[-2:][0] if starts else len(text)
+    found = [(m.end(), next(g for g in m.groups() if g is not None).rsplit("=", 1)[-1].strip(), "math")
+             for m in _MATH.finditer(text) if m.end() > start]
+    masked = _MATH.sub(lambda m: " " * len(m.group()), text)       # numbers outside math spans, same offsets
+    found += [(m.end(), m.group().replace(",", ""), "number") for m in _NUM.finditer(masked, start)]
+    if found:
+        _, ans, source = max(found)
+        return ans or None, source
+    for kw in _PHRASES:
+        if ms := re.findall(rf"{kw}[:,]?\s*(.+?)(?:\.\s|\.?$)", text, flags=re.I | re.M):
+            return ms[-1].strip() or None, "phrase"
+    return None, "none"
+
+
+def _score(rows: Sequence[ResultRow], items: Mapping[str, BenchItem], *, harness: Path | None, reply: Reply,
+           workers: int, timeout_s: int, name: str, lenient: bool) -> Iterator[ScoreRow]:
     lk = harness_lock(harness)
     assert harness is not None
     check_pinned(WORKER, "OUTER_TIMEOUT_S", timeout_s)
-    name = score_file_name(NAME)
-    todo: list[tuple[ResultRow, str, str]] = []
+    todo: list[tuple[ResultRow, str, str, dict[str, object]]] = []
+    no_pred = "no_pred" if lenient else "no_boxed"
     for r in rows:
         key = answer_key(items[r.id])
         kind = gen_outcome(r)
         text = reply.text(r) if kind is None else None
         if kind is None and text is None:
             kind = "no_answer"
-        pred = last_boxed(text) if text is not None else None
-        base = {"key": key, "pred": pred}
+        extra: dict[str, object] = {}
+        if lenient:
+            pred, source = lenient_answer(text) if text is not None else (None, "none")
+            extra = {"source": source}
+        else:
+            pred = last_boxed(text) if text is not None else None
+        base = {"key": key, "pred": pred, **extra}
         if kind is not None:
             yield score_row(r, name, correct=False, score=0.0, harness_lock=lk, detail={**base, "kind": kind})
         elif pred is None or key is None:
             yield score_row(r, name, correct=False, score=0.0, harness_lock=lk,
-                            detail={**base, "kind": "no_boxed" if pred is None else "no_key"})
+                            detail={**base, "kind": no_pred if pred is None else "no_key"})
         else:
-            todo.append((r, key, pred))
-    res = verify_pairs([(k, p) for _, k, p in todo], python_of(harness), workers=workers)
-    for (r, key, pred), v in zip(todo, res, strict=True):
+            todo.append((r, key, pred, extra))
+    res = verify_pairs([(k, p) for _, k, p, _ in todo], python_of(harness), workers=workers)
+    for (r, key, pred, extra), v in zip(todo, res, strict=True):
         ok = bool(v["ok"])
         yield score_row(r, name, correct=ok, score=float(ok), harness_lock=lk,
-                        detail={"key": key, "pred": pred, "kind": "ok", "verify_err": v["err"]})
+                        detail={"key": key, "pred": pred, **extra, "kind": "ok", "verify_err": v["err"]})
+
+
+@register_scorer(NAME)
+def score(rows: Sequence[ResultRow], items: Mapping[str, BenchItem], *, harness: Path | None, reply: Reply,
+          workers: int, timeout_s: int) -> Iterator[ScoreRow]:
+    return _score(rows, items, harness=harness, reply=reply, workers=workers, timeout_s=timeout_s,
+                  name=score_file_name(NAME), lenient=False)
+
+
+def score_lenient(rows: Sequence[ResultRow], items: Mapping[str, BenchItem], *, harness: Path | None, reply: Reply,
+                  workers: int, timeout_s: int) -> Iterator[ScoreRow]:
+    """:func:`score` with :func:`lenient_answer` for the prediction, rows named ``LENIENT[NAME]``."""
+    return _score(rows, items, harness=harness, reply=reply, workers=workers, timeout_s=timeout_s,
+                  name=LENIENT[NAME], lenient=True)

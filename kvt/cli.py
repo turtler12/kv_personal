@@ -1,4 +1,4 @@
-"""``kvt run|up|status|stop|step|fit|plot|compare|weights|push|restore|gc|list|show|smoke|perf``.
+"""``kvt run|up|status|stop|step|fit|score|plot|compare|weights|push|restore|gc|list|show|smoke|perf``.
 
 Handlers import their modules lazily (``kvt --help`` loads no torch). ``kvt step``, ``kvt perf`` and ``kvt fit``
 re-launch themselves under ``torchrun`` when their layout is tensor parallel (rank 0 writes and prints).
@@ -123,6 +123,35 @@ def _fit(a: argparse.Namespace) -> int:
         return 0
 
     return _in_group(body)
+
+
+def _score(a: argparse.Namespace) -> int:
+    """Write the format-lenient side scores of every result file a pipeline's score steps cover (CPU, incremental)."""
+    from kvt.analysis.results import read_scores, score_path
+    from kvt.pipeline.dag import load_context, nodes
+    from kvt.pipeline.steps import ScoreBody
+    from kvt.scoring.base import LENIENT
+
+    if not a.lenient:
+        print("kvt score writes side scores only (--lenient); strict scores: kvt run P --only score")
+        return 2
+    ctx = load_context(a.pipeline, gpus=_host_gpus())
+    seen: set[Path] = set()
+    for n in nodes(ctx).steps.values():
+        if n.key.kind != "score" or n.spec.args.get("scorer") not in LENIENT:
+            continue
+        body = n.body()
+        assert isinstance(body, ScoreBody) and body.spec.scorer is not None
+        base = body.base()
+        if base is None or base in seen or not any(base.parent.glob(base.name.removesuffix(".jsonl") + "*.jsonl")):
+            continue
+        seen.add(base)
+        body.score_lenient(print)
+        got = [read_scores(score_path(base, f))[1].values() for f in (body.scorer, LENIENT[body.spec.scorer])]
+        print(f"  {n.key.name}: " + ", ".join(f"{k} {sum(bool(r.get('correct')) for r in rs)}/{len(rs)}"
+                                              for k, rs in zip(("strict", "lenient"), got, strict=True)))
+    print(f"{len(seen)} result file(s); redraw with: kvt plot {a.pipeline} --phase <screen|full>")
+    return 0
 
 
 def _plot(a: argparse.Namespace) -> int:
@@ -391,6 +420,11 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--pair", required=True, help="the pair")
     sp.add_argument("--map", required=True, help="the pair's reldepth_ridge map whose recipe is swept")
     sp.add_argument("--nu", required=True, help="comma-separated nu values, e.g. 2,4,8,16")
+
+    sp = cmd("score", _score, "Write format-lenient MATH-500 side scores for a pipeline's existing results (CPU).")
+    sp.add_argument("pipeline", type=Path, help="pipeline TOML")
+    sp.add_argument("--lenient", action="store_true", help="the format-lenient side score (unboxed final answers "
+                    "verified too); the plot draws it as a light grey segment")
 
     sp = cmd("plot", _plot, "Draw a pipeline's plots over the results that exist (read-only), or --redraw from CSV.")
     sp.add_argument("pipeline", type=Path, help="pipeline TOML")

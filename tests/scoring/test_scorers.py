@@ -152,6 +152,40 @@ def test_math500_with_real_worker(tmp_path: Path) -> None:
     assert {s.harness_lock for s in got.values()} == {lock("math500", env)}
 
 
+@pytest.mark.parametrize(("text", "want"), [
+    ("Pairs: $\\binom{16}{2} = 120$ counted twice.\n\nTherefore, 60 handshakes took place.", ("60", "number")),
+    ("So the probability is $\\frac{1}{2}$.", ("\\frac{1}{2}", "math")),
+    ("Final:\n\\[ x = \\frac{3}{4} \\]", ("\\frac{3}{4}", "math")),
+    ("we get $5$ then \\boxed{7}, check $8$", ("7", "boxed")),
+    ("Total: 1,234 apples", ("1234", "number")),
+    ("Hence the answer is east.", ("east", "phrase")),
+    ("I could not solve it.", (None, "none")),
+    ("", (None, "none")),
+])
+def test_math500_lenient_answer(text: str, want: tuple[str | None, str]) -> None:
+    assert math500.lenient_answer(text) == want
+
+
+def test_math500_lenient_with_real_worker(tmp_path: Path) -> None:
+    """The lenient side score verifies unboxed final answers; boxed rows match strict; looped / cut rows stay wrong."""
+    env = link_venv(tmp_path / "mvenv")
+    rows = [row("p1", text="so \\boxed{0.5}<|im_end|>"), row("p2", text="Therefore, 60 handshakes.<|im_end|>"),
+            row("p3", text="no idea<|im_end|>"), row("p4", text="it is 1", finish="length"),
+            row("p5", text="it is 1<|im_end|>", looped=True), row("p6", text="It is $\\frac{2}{4}$.<|im_end|>")]
+    items = {i: item(i, g) for i, g in (("p1", "\\frac{1}{2}"), ("p2", "60"), ("p3", "1"), ("p4", "1"), ("p5", "1"),
+                                        ("p6", "\\frac{1}{2}"))}
+    kw = {**SETTINGS("math500"), "workers": 2}
+    strict = {s.id: s for s in math500.score(rows, items, harness=env, reply=QWEN, **kw)}
+    got = {s.id: s for s in math500.score_lenient(rows, items, harness=env, reply=QWEN, **kw)}
+    assert {s.scorer for s in got.values()} == {"math500_lenient@v1"} and strict["p2"].scorer == "math500@v1"
+    assert {i: (s.correct, s.detail["kind"]) for i, s in got.items()} == {
+        "p1": (True, "ok"), "p2": (True, "ok"), "p3": (False, "no_pred"), "p4": (False, "out_of_budget"),
+        "p5": (False, "looped"), "p6": (True, "ok")}
+    assert [strict[i].correct for i in ("p1", "p2", "p6")] == [True, False, False]
+    assert "source" not in strict["p1"].detail and got["p2"].detail["source"] == "number"
+    assert {s.harness_lock for s in got.values()} == {s.harness_lock for s in strict.values()}
+
+
 # ------------------------------------------------------------------------------------------------- deveval
 FAKE_PASS_K = r'''
 import argparse, json, os

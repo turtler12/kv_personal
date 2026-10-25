@@ -393,3 +393,69 @@ def test_by_length_tells_maps_of_a_pair_apart(tmp_path: Path, monkeypatch: pytes
     seen.clear()
     (fig,) = render_by_length(two, tmp_path / "two.png")
     assert fig.exists() and set(seen) == set(MAP_MARKERS[:2]) and seen.count("o") == seen.count("s")
+
+
+def test_lenient_segment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A format-lenient side score > strict + 0.01 draws a light grey segment and one legend entry from the CSV's
+    ``lenient`` column; strict bars are unchanged and an old CSV without the column still redraws."""
+    import csv
+
+    import matplotlib.axes
+
+    from kvt.analysis.plot import LENIENT_COLOR, LENIENT_LABEL, draw, read_csv
+    from kvt.analysis.results import result_base
+    from kvt.scoring import base as scoring_base
+
+    vals = _tree(tmp_path)
+    pipe = _pipeline()
+    before = build_table(pipe.plots[0], pipe, phase="full", inputs=_inputs(tmp_path))
+    name = "deveval_lenient@v1"
+    monkeypatch.setitem(scoring_base.LENIENT, "deveval", name)
+    spec, arms = EVALS.evals["deveval@off"], _arms()
+    for key, bump in (("recv", True), ("map", False)):
+        base = result_base(spec, arms[key], models=MODELS, rules=RULES, bench_version=BENCH_VERSION, root=tmp_path)
+        v = {i: 1.0 if bump else x for i, x in vals["deveval@off"][key].items()}
+        write_scores(base, name, [ScoreRow(id=i, pass_="first", text_sha=text_sha(f"{arms[key].label} {i} {x > 0}"),
+                                           scorer=name, harness_lock="a" * 12, correct=v[i] > 0, score=v[i])
+                                  for i, x in vals["deveval@off"][key].items()], lock="a" * 12)
+    t = build_table(pipe.plots[0], pipe, phase="full", inputs=_inputs(tmp_path))
+    src, mp, recv = t.groups[3].bars
+    assert src.lenient is None and recv.lenient == 1.0 and mp.lenient == pytest.approx(mp.stat.mean)
+    assert [b.stat for b in t.groups[3].bars] == [b.stat for b in before.groups[3].bars]
+    assert all(b.lenient is None for g in t.groups[:3] for b in g.bars)
+    bars: list[object] = []
+    labels: list[str] = []
+    real_bar, real_legend = matplotlib.axes.Axes.bar, matplotlib.axes.Axes.legend
+
+    def bar_spy(self, *a, **k):  # noqa: ANN001, ANN002, ANN003, ANN202
+        bars.append((k.get("color"), k.get("bottom")))
+        return real_bar(self, *a, **k)
+
+    def legend_spy(self, *a, handles=(), **k):  # noqa: ANN001, ANN002, ANN003, ANN202
+        labels.extend(h.get_label() for h in handles)
+        return real_legend(self, *a, handles=handles, **k)
+
+    monkeypatch.setattr(matplotlib.axes.Axes, "bar", bar_spy)
+    monkeypatch.setattr(matplotlib.axes.Axes, "legend", legend_spy)
+    out = plot(pipe.plots[0], pipe, phase="full", out=tmp_path / "l.png", inputs=_inputs(tmp_path))
+    _, rows = read_csv(out.with_suffix(".csv"))
+    dv = {r["role"]: r["lenient"] for r in rows if r["eval"] == "deveval@off"}
+    assert (dv["source"], dv["receiver"]) == ("", "1.0") and float(dv["map"]) == pytest.approx(mp.stat.mean)
+    assert [b for b in bars if b[0] == LENIENT_COLOR] == [(LENIENT_COLOR, recv.stat.mean)]   # map: no gain, no segment
+    assert labels.count(LENIENT_LABEL) == 1
+    bars.clear()
+    labels.clear()
+    assert draw(out.with_suffix(".csv"), tmp_path / "redraw.png").exists()
+    assert [b for b in bars if b[0] == LENIENT_COLOR] == [(LENIENT_COLOR, recv.stat.mean)]
+    title, rows = read_csv(out.with_suffix(".csv"))         # an old CSV (no lenient column) still redraws
+    old = tmp_path / "old.csv"
+    with old.open("w", encoding="utf-8") as f:
+        f.write(f"# {title}\n")
+        w = csv.DictWriter(f, fieldnames=[k for k in rows[0] if k != "lenient"], extrasaction="ignore",
+                           lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+    bars.clear()
+    labels.clear()
+    assert draw(old, tmp_path / "old.png").exists() and LENIENT_LABEL not in labels
+    assert not any(b[0] == LENIENT_COLOR for b in bars)

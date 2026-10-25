@@ -73,6 +73,8 @@ def length_bucket(tokens: int) -> str:
 
 BUCKETS = (length_bucket(0), *(length_bucket(e + 1) for e in BUCKET_EDGES))
 CHANCE_COLOR = "#b0b0b0"
+LENIENT_COLOR = "#d9d9d9"   # strict mean -> format-lenient mean, drawn when it is > 0.01 higher
+LENIENT_LABEL = "format-lenient (unboxed answers)"
 MIX_FIELDS = ("gpu", "tf", "torch", "code_commit")
 MAX_WIDTH_IN = 20.0  # inches
 
@@ -126,6 +128,7 @@ class Bar:
     notes: tuple[str, ...] = ()
     by_length: Mapping[str, Stat] = field(default_factory=dict)
     trained: int | None = None
+    lenient: float | None = None   # the format-lenient side score's mean on the same items
     values: Mapping[str, float] = field(default_factory=dict, repr=False, compare=False)  # item -> value (have)
 
     @property
@@ -186,7 +189,7 @@ class Table:
                     "result_key": b.result_key, "retry_pending": b.retry_pending,
                     "diffs": {k: stat(v) for k, v in b.diffs.items()}, "env": {k: list(v) for k, v in b.env.items()},
                     "notes": list(b.notes), "by_length": {k: stat(v) for k, v in b.by_length.items()},
-                    "trained": b.trained}
+                    "trained": b.trained, "lenient": b.lenient}
 
         return {"plot": self.plot, "phase": self.phase, "title": self.title,
                 "inputs_sha": self.inputs_sha, "stats": dataclasses.asdict(self.stats),
@@ -397,7 +400,7 @@ def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, m
     its window and ``max_prefill``.
     """
     from kvt.evals.lengths import pair_walk
-    from kvt.scoring.base import score_file_name, scorer_info
+    from kvt.scoring.base import LENIENT, score_file_name, scorer_info
 
     items = inp.items_of(spec)
     N = n if screen_n is None else min(screen_n, n)
@@ -429,6 +432,9 @@ def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, m
         if s.missing is None:
             vals[s.key] = values(spec, s.arm, wanted=wanted, models=models, rules=rules, bench_version=version,
                                  root=inp.root)
+    lenient = {s.key: values(spec, s.arm, wanted=wanted, models=models, rules=rules, bench_version=version,
+                             root=inp.root, score_file=LENIENT[spec.scorer])
+               for s in specs if s.missing is None and spec.scorer in LENIENT}
     have = {k: set(v.values) for k, v in vals.items()}
     if common:  # every bar on the items every arm with rows has (PlotConfig.common)
         shared = set.intersection(*(h for h in have.values() if h)) if any(have.values()) else set()
@@ -451,6 +457,7 @@ def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, m
         stat: Stat | None = None
         diffs: dict[str, Stat | None] = {}
         by_length: dict[str, Stat] = {}
+        len_mean: float | None = None
         if s.missing is not None:
             status = s.missing
         elif refused is not None:
@@ -459,6 +466,9 @@ def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, m
             status = "ok" if k and k == len(wanted) else "partial" if k else "pending"
             if k:
                 stat = boots.of(have[s.key]).mean_ci(v.values)  # type: ignore[union-attr]
+                lv = lenient[s.key].values if s.key in lenient else {}
+                if have[s.key] <= lv.keys():
+                    len_mean = sum(lv[i] for i in have[s.key]) / k
                 for arm, low, high in diff_pairs:
                     if arm == s.key:
                         diffs = _diffs(arm, low, high, have, vals, boots, stats)
@@ -472,7 +482,7 @@ def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, m
                 stat=stat, status=status, env=v.env if v is not None else {}, have=k, want=len(wanted),
                 result_key=v.result_key if v is not None else "", diffs=diffs,
                 retry_pending=v.retry_pending if v is not None else 0, notes=v.notes if v is not None else (),
-                by_length=by_length, trained=s.trained,
+                by_length=by_length, trained=s.trained, lenient=len_mean,
                 values={i: v.values[i] for i in have.get(s.key, ())} if v is not None else {})
         (qonly if s.role == "qonly" else bars).append(b)
     G = len({items.docs[i] for i in wanted})
@@ -658,7 +668,8 @@ def compare(table: Table, inputs: PlotInputs, *, base: str | None = None, evals:
 
 
 # --- csv + draw ---
-CSV_FIELDS = ("eval", "name", "arm", "role", "label", "n", "N", "mean", "lo", "hi", "status", "color", "edge", "hatch")
+CSV_FIELDS = ("eval", "name", "arm", "role", "label", "n", "N", "mean", "lo", "hi", "status", "color", "edge", "hatch",
+              "lenient")
 
 
 def _num(x: float | None) -> str:
@@ -676,11 +687,11 @@ def table_rows(table: Table) -> list[dict[str, object]]:
             rows.append({"eval": g.eval_id, "name": name, "arm": b.arm, "role": b.role, "label": b.label,
                          "n": b.have, "N": b.want, "mean": _num(st.mean if st else None),
                          "lo": _num(st.lo if st else None), "hi": _num(st.hi if st else None), "status": b.status,
-                         "color": b.face, "edge": b.edge, "hatch": b.hatch})
+                         "color": b.face, "edge": b.edge, "hatch": b.hatch, "lenient": _num(b.lenient)})
         if g.chance is not None:
             rows.append({"eval": g.eval_id, "name": name, "arm": "chance", "role": "chance", "label": "chance",
                          "n": "", "N": "", "mean": _num(g.chance), "lo": "", "hi": "", "status": "ok",
-                         "color": CHANCE_COLOR, "edge": CHANCE_COLOR, "hatch": ""})
+                         "color": CHANCE_COLOR, "edge": CHANCE_COLOR, "hatch": "", "lenient": ""})
     return rows
 
 
@@ -731,6 +742,7 @@ def draw(csv_path: Path, out: Path) -> Path:
     x, gap = 0.0, 1.2
     ticks, names = [], []
     legend: dict[str, object] = {}
+    lenient_seen = False
     for e, rs in groups.items():
         g0 = x
         for r in bars[e]:
@@ -738,6 +750,10 @@ def draw(csv_path: Path, out: Path) -> Path:
                 m = float(r["mean"])
                 ax.bar(x, m, width=0.82, color=r["color"], edgecolor=r["edge"], hatch=r["hatch"], linewidth=0.6,
                        zorder=3)
+                if r.get("lenient") and float(r["lenient"]) > m + 0.01:
+                    ax.bar(x, float(r["lenient"]) - m, bottom=m, width=0.82, color=LENIENT_COLOR, linewidth=0,
+                           zorder=2)
+                    lenient_seen = True
                 if r["lo"] and r["hi"]:
                     ax.errorbar(x, m, yerr=[[max(0.0, m - float(r["lo"]))], [max(0.0, float(r["hi"]) - m)]],
                                 fmt="none", ecolor="black", elinewidth=0.8, capsize=2.0, zorder=5)
@@ -773,6 +789,8 @@ def draw(csv_path: Path, out: Path) -> Path:
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
     ax.set_title(title, loc="left", fontsize=12)
+    if lenient_seen:
+        legend[LENIENT_LABEL] = Patch(facecolor=LENIENT_COLOR, edgecolor="none", label=LENIENT_LABEL)
     ax.legend(handles=list(legend.values()), loc="upper left", bbox_to_anchor=(1.0, 1.0), frameon=False, fontsize=8.5)
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)

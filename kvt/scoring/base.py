@@ -46,6 +46,10 @@ SCORERS: dict[str, ScorerInfo] = {s.name: s for s in (
 )}
 
 
+# Format-lenient side scores (not an eval's scorer): scorer -> its lenient score file ``<name>@<version>``.
+LENIENT: dict[str, str] = {"math500": "math500_lenient@v1"}
+
+
 def scorer_info(name: str) -> ScorerInfo:
     if name not in SCORERS:
         raise KeyError(f"unknown scorer {name!r} (known: {sorted(SCORERS)})")

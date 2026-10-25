@@ -67,6 +67,7 @@ python -m kvt stop P                    # pause the runner (default --pause); '*
 python -m kvt stop 'fit-*' --finalize   # keep the best stage-2 checkpoint and finish now
 python -m kvt compare P --phase screen [--evals 'ruler*'] [--arms ...] [--base 'receiver native']
 python -m kvt plot P [plot] --phase screen [--redraw] [--export [DIR]]
+python -m kvt score P --lenient         # format-lenient MATH-500 side scores of existing results (CPU); then kvt plot P
 python -m kvt gc [--dry-run] [--compile-caches]   # free hot caches no pending step of any pipeline needs
 ```
 * Several pipelines in one `up` / `run` share one runner and one DAG; a step they share runs once.
@@ -75,6 +76,9 @@ python -m kvt gc [--dry-run] [--compile-caches]   # free hot caches no pending s
   CSV (~1 s); `--export` copies PNG + CSV to `<durable>/final_plots/`. Plot files: `runs/<p>/plots/<plot>-<phase>.png`
   + `.json` (every number) + `.csv`.
 * `compare` prints per eval n, mean [95% CI] per arm and the paired difference vs `--base` (`*`: the CI excludes 0).
+* MATH-500 bars get a light grey segment up to the format-lenient score (`<result>.scores/math500_lenient@v1.jsonl`:
+  an unboxed final answer is verified too) when it is > 0.01 above the strict mean; strict scores are unchanged.
+  The math500 score step writes it going forward; `kvt score P --lenient` back-fills existing results.
 
 ## Screen vs full
 `pass = "screen"` (default) runs each eval's first 100 answered items per pair, scores and plots them, then the
