@@ -1,0 +1,91 @@
+{
+ "docs": "pool:generic-mix-v1-qwen3.5",
+ "docs_sha": "c890a56028a9939d",
+ "fixed": {
+  "center": false,
+  "intercept": {
+   "*": "none"
+  },
+  "kind": "reldepth_ridge",
+  "lam": 0.01
+ },
+ "format": "kvt-nu-sweep-v1",
+ "loss": "mean held-out boundary NLL (kvt.methods.select_k), lower is better",
+ "map": "sup1k",
+ "nus": [
+  2
+ ],
+ "pair": "qwen3.5-0.8b__qwen3.5-4b",
+ "provenance": {
+  "finished": "2026-10-21T21:16:32Z",
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "gpus": 1,
+  "host": "27b028db1789",
+  "started": "2026-10-21T21:16:32Z",
+  "tf": "5.20.1",
+  "torch": "2.9.1"
+ },
+ "rows": [
+  {
+   "digest": "7f857fad936a194c",
+   "heldout_nll": 1.9535914040925775,
+   "intercept": {
+    "a": "none",
+    "b": "none",
+    "k": "none",
+    "k_pre": "none",
+    "q_pre": "none",
+    "v": "none",
+    "v_pre": "none"
+   },
+   "invalid": null,
+   "nrmse": 0.3385489528786218,
+   "nrmse_slots": {
+    "a": 0.24873933947135893,
+    "b": 0.20545098347746552,
+    "k": 0.5058374715113574,
+    "k_pre": 0.2937857983901106,
+    "q_pre": 0.32134334916630064,
+    "v": 0.4082973867239736,
+    "v_pre": 0.3604972295937586
+   },
+   "nrmse_train": {
+    "a": 0.23748060432196277,
+    "b": 0.19494386312344728,
+    "k": 0.5017377471056399,
+    "k_pre": 0.2829035600868856,
+    "pooled": 0.3273797822435518,
+    "q_pre": 0.30989830900316373,
+    "v": 0.40355419027318845,
+    "v_pre": 0.3467444308550691
+   },
+   "nu": 2,
+   "solve_fallbacks": {},
+   "solve_s": 457.281,
+   "stage1_key": "39b4866232944835"
+  }
+ ],
+ "select_stride": 1,
+ "selection_docs": 32,
+ "stage1": {
+  "center": false,
+  "docs": {
+   "context_len": 32768,
+   "families": {},
+   "n_select": 32,
+   "n_train": 200,
+   "name": "generic-mix-v1-qwen3.5",
+   "scan_limit": 160000,
+   "source": "pool",
+   "stride": 16,
+   "token_cap": 0
+  },
+  "intercept": {
+   "*": "none"
+  },
+  "kind": "reldepth_ridge",
+  "lam": 0.01,
+  "nu": 2
+ },
+ "stats_key": "d24d376dee72f1ec"
+}

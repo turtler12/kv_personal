@@ -1,0 +1,24 @@
+# Qwen3.5-27B: dense hybrid Gated DeltaNet + full attention (L, L, L, F) x 16, text-only, local HF bf16.
+label = "Qwen3.5-27B"
+hf_id = "Qwen/Qwen3.5-27B"
+revision = "fc05daec18b0a78c049392ed2e771dde82bdf654"
+adapter = "qwen3_5"
+adapter_options = {}
+tokenizer_id = "Qwen/Qwen3.5-27B"
+tokenizer_revision = "fc05daec18b0a78c049392ed2e771dde82bdf654"
+chat = "qwen3_5"
+chat_options = {}
+thinking = "toggle"
+seq_prefix = []
+weights = "bf16"
+fp8_bwd_dtype = "none"
+rope = { k = "half", v = "none", q_pre = "none", k_pre = "none", v_pre = "none", a = "none", b = "none", h = "none" }
+geometry = { layers = 64, attention_layers = 16, kv_heads = 4, head_dim = 256, linear_k_heads = 16, linear_v_heads = 48, linear_k_dim = 128, linear_v_dim = 128 }
+context_max = 262144          # pinned config max_position_embeddings
+hf_cache = "shm"
+# Sampling = Qwen3.5-27B card "Best Practices", general-task profiles (README_27B.md lines 1306-1319);
+# kvt samples from here, not the repo's generation_config.json.
+sampling.think = { temperature = 1.0, top_p = 0.95, top_k = 20, min_p = 0.0, presence_penalty = 1.5 }
+sampling.nothink = { temperature = 0.7, top_p = 0.8, top_k = 20, min_p = 0.0, presence_penalty = 1.5 }
+weight_gb = 53.79             # GB resident as loaded (meta build)
+prefill_chunk = "none"

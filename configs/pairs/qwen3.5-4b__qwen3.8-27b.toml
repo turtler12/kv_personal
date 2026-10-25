@@ -1,0 +1,28 @@
+# Qwen3.5-4B -> Qwen3.8-27B: mirrors qwen3.5-2b__qwen3.8-27b but the source (pipeline qwen3.5-4b-q38-tok.toml).
+# Shared ids: rows are rendered once in the receiver's (qwen3_8) chat format; the source prefills its first `split` ids.
+source = "qwen3.5-4b"
+receiver = "qwen3.8-27b"
+
+# Data pins: counted in this pair's tokenizer; changing one re-keys every map fitted on it.
+[data]
+pool = "generic-mix-v4-qwen3.8"
+prompts = "generic-selfstudy-v4-qwen3.8"
+
+[backends]
+# "auto" = the model card's pinned OpenRouter endpoint, else local hf; choice evals always score natives on hf.
+# answers = "hf" reuses the stored hf answer set 3e3f3c6fbc4414a1; "auto" would re-key it and every stage-2 map on it.
+# natives auto: the 27B's generate evals on OpenRouter DeepInfra bf16 (paid); its choice evals + the source on local hf.
+answers = "hf"
+natives = { "qwen3.5-4b" = "auto", "qwen3.8-27b" = "auto" }
+
+# Speed only (never keyed). Carried from qwen3.5-2b__qwen3.8-27b (the notes below were written for the 2B source;
+# the 4B adds ~4.6 GB of weights per rank and wider source features, so the stage-1 moments are larger: --plan):
+# * prefill_chunk 8192: the held-out stage-1 pass OOMed with one 32k capture piece;
+# * moments_checkpoint_docs 1000: the stage-1 moments are 158 GB per checkpoint slot and an A/B save needs old slot +
+#   tmp + the other slot: no mid-pass checkpoints (a crash restarts the docs from the last good slot).
+[speed]
+# fast-moments (23b5ae78): the staged host path (batched fp64 on GPU, pinned async copy, threaded add) is GPU-checked
+# bitwise equal to the old path at 12x speed (0.8B->4B TP2); the GPU-sharded sums are not GPU-checked yet
+moments_device = "cpu"
+prefill_chunk = 8192
+moments_checkpoint_docs = 1000

@@ -1,0 +1,135 @@
+# Canonical KV-map recipe (generic map) — specification + decision log
+
+The ONE place the canonical recipe is specified; anything not written here is not part of it. Every choice has an
+owner in the decision log (**user** = decided by the user; **agent default** = open for the user's review).
+Evidence: `reports/1023_datamix_rounds1-3.md`, `reports/1023_datamix_round4.md`, `reports/1023_datamix_round5.md`,
+`reports/1023_mistral_longdoc.md`, `final_plots/`. Methods in general: `METHODS.md`.
+
+## 1. The recipe
+
+`sup1k_tok` (`configs/recipes.toml`) = preset `kvlingo` + `stage1.token_features = "embed_t_tm1"`. The non-token
+recipes (`sup1k`, `sup1k_s2`, `sup1k_nu15`, ...) stay defined for finished runs; no production pipeline lists them
+(`tests/config/test_canonical_recipes.py`).
+
+### 1.1 Stage 1 — closed-form map (`reldepth_ridge`)
+| field | value | note |
+|---|---|---|
+| band | each target (slot, layer) reads the source KV at the `nu` source layers nearest the same relative depth | keys RoPE-free (stripped before, the receiver's RoPE re-applied after) |
+| `nu` | per pair (Qwen3 8; Mistral 16; Qwen3.5 2 blocks; Gemma E2B 15; Gemma E4B type bands nu 4) | Qwen3 nu 16 / 28 = tie or worse |
+| `lam` / `center` / `intercept` | 0.01 / false (uncentered, no bias) / none | |
+| `token_features` | `embed_t_tm1`: the SOURCE input-embedding rows of tokens t and t-1 (t-1 = zeros at a sequence start) | lookups only; no receiver forward on the context |
+| docs | the pair's `generic-mix-v4-*` pool (6 families: code, dialogue, web, puzzle, chat, multichat; 48 docs each); 200 train + 32 select in key order | built per pair with its own tokenizer and chat template (`docs/DATA.md`) |
+| doc length | the pair's training length (32,768 tokens) | many docs beat fewer longer docs |
+| stride | 16 (train), 1 (select) | |
+
+### 1.2 Stage 2 — learned adapter (`kl_distill`)
+| field | value | note |
+|---|---|---|
+| adapter | low-rank, rank 16, init_std 0.02 | rank 64 worse |
+| loss | forward KL to the RECEIVER's own answers, first 1,024 answer tokens (`supervise = "both"`) | copy-weighted KL tie; attention-map KL worse |
+| data | the pair's `generic-selfstudy-v4-*`: 1,380 base rows + 276 multichat rows = 1,656; first 120 held out, 1,536 train | per receiver (`docs/DATA.md`) |
+| context cap | prompts <= 31,744 tokens (context_len 32,768); base families <= 8,192 | |
+| layout | `mapped = "context_only"`: only the context is mapped, head and question native (§2) | train = eval layout |
+| optimizer | AdamW lr 3e-4 constant, warmup 32, eff_batch 8, clip 1, cap 640 steps, seed 0 | |
+| stopping | held-out KL every 5 steps, patience 4, keep the best | |
+| task mix | OPEN: generic `tasks` family under test (`sup1k_tok_tasks`) | added only if it wins on RULER + MRCR at no screen cost |
+
+### 1.3 Canonical recipe per pair (source adapter)
+| pair family | source attention | recipe |
+|---|---|---|
+| Qwen3 (1.7B / 4B -> 4B / 8B / 14B / 32B) | GQA | `sup1k_tok` |
+| Ministral-3B -> Mistral-128B | GQA | `sup1k_nu16_tok` |
+| Qwen3.5 -> Qwen3.5 / Qwen3.8 | hybrid (DeltaNet + attention) | `sup1k_s2_tok` |
+| GLM-4.7-Flash -> GLM-5.3 | MLA | `sup1k_tok` |
+| Gemma-4-E2B -> Gemma-4-31B | gemma4_kv (sliding + full) | `sup1k_nu15_tok` |
+| Gemma-4-E4B -> Gemma-4-31B | gemma4_kv, type bands | `sup1k_tad_nu4_p128_tok` (trained; best step = what patience 4 keeps) |
+
+Task-specific maps (Qwen3 only) keep the non-token recipe.
+
+## 2. The mapping protocol — what the source does vs the receiver
+The SOURCE prefills ONLY the context. The RECEIVER handles natively the opening chat head (incl. any system /
+thinking / reasoning-effort message), the question / final user turn, the assistant opening, thinking and decoding.
+The source still reads the head before the context, but only the context is mapped; the head KV is the receiver's own
+(computed once per receiver and head, `kvt.maps.bridge.native_head_slots`). Same layout in evals and stage 2.
+Examples (Qwen3; [R] receiver-native, [S] source-prefilled + mapped):
+* long QA: [R] `<|im_start|>user\n` · [S] document · [R] question `<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n` · [R] decode
+* thinking on (Qwen3.8): [R] reasoning-effort system message + head · [S] document · [R] question + assistant + `<think>\n` · [R] reasoning + answer
+* chat history (MRCR, LoCoMo, stage-2 multichat rows): [R] opening head · [S] all prior turns incl. their turn markers · [R] the new final user turn + assistant opening · [R] decode
+* stage-2 row: [R] head · [S] document · [R] instruction + assistant opening · [R] the receiver's stored answer (KL)
+
+HeteroFold (`attn_calib`) keeps mapping context + instruction. Answer sets are the receiver's full-prompt answers.
+
+## 3. Evals
+Protocol: `BENCHMARKS.md`. Items as published; per-pair windows in each model's own tokenizer; screen = 100 answered
+items, full = 500; every arm of a pair answers the same items. Canonical suite `screen9chat` (D49: every eval in the
+chat template) = DevEval, RULER, MRCR, LoCoMo, ARC, QuALITY, LongBench v2 (the three as thinking-off chat questions),
+MATH-500 (thinking off), ZebraLogic (thinking on); `screen9` = the same with raw-prompt ARC / QuALITY / LongBench v2. RULER is the primary
+long-context measure, MRCR and LoCoMo the long multi-turn chat measures. RULER variable tracking is reported thinking
+off (canonical) and thinking on (`ruler_vt@on`, diagnostic). Comparisons paired by item, 95% bootstrap CI;
+"winning = clearly winning".
+
+## 4. Rules that are part of the recipe
+* No default tokenizer or chat format: every count, cut, filter and rendering uses the pair's own; a plan-time guard
+  refuses a pool / prompt set built with another tokenizer.
+* Chats are always rendered in the model's own chat template; past assistant reasoning follows that template's rule.
+* No receiver forward pass on the context at inference.
+* One knob per contrast; never delete results (new pins get new names).
+
+## 5. Known limitations (measured)
+* Multi-hop: variable tracking ~.20 thinking off (native 8B .53); ~.85 with the receiver thinking (native 1.00).
+* Length decay: the gap to native grows with context (Qwen3 4k -.12 -> 16k -.23; Mistral .92 at 4k -> .60 at 128k).
+* Token features cost ~.01-.02 on short multiple-choice tasks (ARC / QuALITY; significant at 4B).
+
+## 6. Decision log
+| # | decision | owner | evidence / note |
+|---|---|---|---|
+| D1 | canonical recipe = token features (`embed_t_tm1`) | user | RULER +.05-.07 on 3 receivers, MRCR up |
+| D2 | fair-evals = canonical eval format; old = legacy (tag `legacy-evals-v1`) | user | |
+| D3 | nothing defaults to a Qwen tokenizer / chat format | user | |
+| D4 | chats always in the model's own chat format (pools: receiver template; stage-2 chat rows: real prior turns + new final user turn) | user | plain "User:/Assistant:" rejected |
+| D5 | past reasoning in chat histories follows each model's template | user | |
+| D6 | MRCR as a real multi-turn chat | user | |
+| D7 | stage 1 = many docs at the training length | evidence | Mistral 25 x 256k vs 200 x 32k: -.30* |
+| D8 | rank 16 (not 64) | evidence | |
+| D9 | plain forward KL (no copy / attention terms) | evidence | |
+| D10 | ERNIE removed from the repo | user | |
+| D11 | non-GQA sources keep the non-token recipe until a GPU smoke | user | superseded by D42 |
+| D12 | stage-2 context cap 8,192; answers cap 1,024 | carried over, open | cap superseded by D44f (31,744) |
+| D13 | task mix in stage 2 | OPEN | test running |
+| D14 | stage-1 task data (same distribution in both stages) | OPEN, low priority | |
+| D15 | Mistral canonical = `sup1k_nu16_tok` | user | one knob vs the Mistral map |
+| D16 | task-specific maps keep the non-token recipe | user | |
+| D17 | chat-history stage-2 rows: question native | user | superseded by D27 |
+| D18 | pool chats in the receiver template incl. its reasoning block | user | |
+| D19 | self-study docs exclude exactly the pair's stage-1 pool docs (by identity) | user | replaces `web_excluded_rows` |
+| D20 | GLM v2 self-study pin built; its paid answers only when GLM is refit | user | |
+| D21 | ERNIE-only code deleted; a GQA MoE block is refused | user | |
+| D22 | CLAUDE.md rewritten; STARTUP.md recreated | user | |
+| D23 | 8 flagged guard constants allowlisted | user | |
+| D24 | thinking-on chat head unified with Gemma's head_think | user | |
+| D25 | tasks-v3 MRCR decontamination by the receiver-window rule | agent default, open | |
+| D26 | synthetic needle eval and its FineWeb reservation dropped | user | |
+| D27 | mapping protocol: source maps only the context; head, question, opening, thinking, decode native; evals and stage 2 | user | §2; implemented (D35) |
+| D28 | turn markers inside a chat history are part of the mapped context | user | native-marker variant = optional diagnostic |
+| D29 | per-pair stage-2 sets = v1's length rule in the receiver's tokenizer and head | user-reviewed | Qwen3 reproduces v1 byte for byte |
+| D30 | the self-study units pin stays v1's (its web candidates omit 5 legacy-excluded docs) | agent default, open | |
+| D31 | tasks v3 statistical gates reported, not enforced (position decile 6.8% vs gate 7%) | agent default, open | |
+| D32 | Gemma stage-2 patience 128 | merge scope | closed by D47 |
+| D33 | Gemma pairs share one pin pair (31B tokenizer + template) for E2B and E4B | merge | |
+| D34 | `+nativehead` arm variant removed (every mapped arm uses the native head) | user | |
+| D35 | D27 implemented in evals and stage 2; HeteroFold keeps the old layout | user / agent default for HeteroFold | re-keyed mapped results and KVLingo maps |
+| D36 | eval size = n answered per pair (100 / 500), skipped reported; `per_cell` not hashed | user / agent default | re-keyed RULER / MRCR results |
+| D37 | answer-set rows reused from any stored set with the same receiver, format, stop ids, sampling and prompt sha | user | `kvt.gen.answers.reuse_rows` |
+| D38 | Gemma token features = the RAW input-embedding table (no sqrt(hidden) scale, no per-layer embeddings) | agent default, open | `tests/models_gemma4/test_gemma4_tokfeat.py` |
+| D39 | `stage1.band = "type_abs_depth"`: per attention type, nu same-type source layers nearest the absolute depth (gemma4_kv) | user rule / agent default layout | `tests/models_gemma4/test_gemma4_type_bands.py` |
+| D40 | backend `"auto"` = the model card's pinned unquantised OpenRouter endpoint, else local `hf` | user / agent default shape | qwen3.8-27b DeepInfra bf16, gemma-4-31b Crusoe bf16; qwen3-32b stays local |
+| D41 | choice-eval natives always run locally on `hf` (no prompt logprobs on OpenRouter) | agent default, open | |
+| D42 | canonical generic recipe = token features for every source adapter | user | supersedes D11 |
+| D43 | 6th family `multichat` (WildChat-4.8M real chats) in both stages | user | `kvt/data/multichat.py`; v4 pins |
+| D44 | multichat filters, bins, row counts and stage-2 sizing (n_train 1,536, held out 120, prompt cap 31,744) | agent default, open | `docs/DATA.md` |
+| D45 | LoCoMo eval: official prompt + scorer, real multi-turn chat, first speaker = user | user / agent default details | `kvt/evals/benches/locomo.py` |
+| D46 | stage-2 rows whose prefix does not open with the native head are dropped and counted | agent default, open | alternative: strip leading whitespace |
+| D47 | Gemma stage 2 uses the default patience 4 (closes D32); E4B keeps its trained `_p128` map | user | E4B best KL @ step 120 |
+| D48 | every eval's first n items are a representative subset (round-robin cells / conversations); no per-category plot split | user | `tests/evals/test_locomo.py` |
+| D49 | evals chat-formatted only: only the map's performance in chat matters; suite `screen9chat` (arc / quality / longbench2 -> `*_chat`, thinking off, "Answer: X" letter-scored) replaces `screen9` in the live pipelines | user (2026-10-25) | raw-prompt evals and their results kept; `configs/evals/suites.toml` |
+| D50 | thinking-off generate budgets >= 2048 first pass ("let it say whatever"): arc / quality / longbench2 `*_chat` 256/512 -> 2048/4096, RULER 128 -> 2048, MRCR 1280 -> 2048, DevEval 1024 -> 2048 (retry 4096 kept), LoCoMo 50 -> 2048 (official 50: LoCoMo's scorer keeps the reply's first line, so a longer budget only changes rows the 50 cap cut) | user rule (2026-10-25) | re-keyed those results; stopped first-pass rows of local arms reused (`kvt.evals.run._reused`), OpenRouter rows regenerated |

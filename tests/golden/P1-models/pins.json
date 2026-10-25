@@ -1,0 +1,121 @@
+{
+ "custom_loaders": {
+  "glm4.7-flash": "glm5",
+  "glm5.3": "glm5",
+  "ministral-3B": "mistral3",
+  "mistral-128B": "mistral3"
+ },
+ "glm5_tokenizer_name": "glm5.3",
+ "mistral_prefixes": [
+  [
+   "model.language_model.",
+   "model."
+  ],
+  [
+   "language_model.model.",
+   "model."
+  ],
+  [
+   "language_model.lm_head.",
+   "lm_head."
+  ],
+  [
+   "lm_head.",
+   "lm_head."
+  ]
+ ],
+ "mistral_skip": [
+  "vision_tower",
+  "multi_modal_projector"
+ ],
+ "mistral_tokenizer_repo": [
+  "mistralai/Mistral-Medium-3.5-128B",
+  "22b2b868a15677cfa6061277ed2f653d1349a9ab"
+ ],
+ "model_gpus": {
+  "glm5.3": 7,
+  "mistral-128B": 3
+ },
+ "registry": {
+  "0.6B": {
+   "head_dim": 128,
+   "kv_heads": 8,
+   "layers": 28,
+   "model_id": "Qwen/Qwen3-0.6B",
+   "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+   "rope_theta": null
+  },
+  "1.7B": {
+   "head_dim": 128,
+   "kv_heads": 8,
+   "layers": 28,
+   "model_id": "Qwen/Qwen3-1.7B",
+   "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+   "rope_theta": null
+  },
+  "14B": {
+   "head_dim": 128,
+   "kv_heads": 8,
+   "layers": 40,
+   "model_id": "Qwen/Qwen3-14B",
+   "revision": "40c069824f4251a91eefaf281ebe4c544efd3e18",
+   "rope_theta": null
+  },
+  "32B": {
+   "head_dim": 128,
+   "kv_heads": 8,
+   "layers": 64,
+   "model_id": "Qwen/Qwen3-32B",
+   "revision": "9216db5781bf21249d130ec9da846c4624c16137",
+   "rope_theta": null
+  },
+  "4B": {
+   "head_dim": 128,
+   "kv_heads": 8,
+   "layers": 36,
+   "model_id": "Qwen/Qwen3-4B",
+   "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+   "rope_theta": null
+  },
+  "8B": {
+   "head_dim": 128,
+   "kv_heads": 8,
+   "layers": 36,
+   "model_id": "Qwen/Qwen3-8B",
+   "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+   "rope_theta": null
+  },
+  "glm4.7-flash": {
+   "head_dim": null,
+   "kv_heads": 20,
+   "layers": 47,
+   "model_id": "zai-org/GLM-4.7-Flash",
+   "revision": "7dd20894a642a0aa287e9827cb1a1f7f91386b67",
+   "rope_theta": null
+  },
+  "glm5.3": {
+   "head_dim": null,
+   "kv_heads": 64,
+   "layers": 78,
+   "model_id": "zai-org/GLM-5.3",
+   "revision": "ba32f8c19c8738e2c57c71798c601d477a7bf844",
+   "rope_theta": null
+  },
+  "ministral-3B": {
+   "head_dim": 128,
+   "kv_heads": 8,
+   "layers": 26,
+   "model_id": "mistralai/Ministral-3-3B-Instruct-2512-BF16",
+   "revision": "b6d637bef2393152b3da2b2fde72eecdee30557e",
+   "rope_theta": 1000000.0
+  },
+  "mistral-128B": {
+   "head_dim": 128,
+   "kv_heads": 8,
+   "layers": 88,
+   "model_id": "mistralai/Mistral-Medium-3.5-128B",
+   "revision": "22b2b868a15677cfa6061277ed2f653d1349a9ab",
+   "rope_theta": 1000000.0
+  }
+ }
+}

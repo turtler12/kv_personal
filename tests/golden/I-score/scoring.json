@@ -1,0 +1,274 @@
+{
+ "texts": [
+  {
+   "text": "<think>\nLet me see. Answer: A is tempting.\n</think>\n\nAnswer: B<|im_end|>",
+   "final_part": "\n\nAnswer: B",
+   "think_answer": "\n\nAnswer: B",
+   "letter": "B",
+   "last_boxed": null,
+   "extract_body": [
+    "no_block",
+    "Answer: B"
+   ]
+  },
+  {
+   "text": "<think>\nhmm\n</think>\n\nThe answer is \\boxed{\\text{C}}.<|im_end|>",
+   "final_part": "\n\nThe answer is \\boxed{\\text{C}}.",
+   "think_answer": "\n\nThe answer is \\boxed{\\text{C}}.",
+   "letter": "C",
+   "last_boxed": "\\text{C}",
+   "extract_body": [
+    "no_block",
+    "The answer is \\boxed{\\text{C}}."
+   ]
+  },
+  {
+   "text": "<think>\nnever closes... Answer: D",
+   "final_part": "<think>\nnever closes... Answer: D",
+   "think_answer": null,
+   "letter": "D",
+   "last_boxed": null,
+   "extract_body": [
+    "no_block",
+    "<think>\nnever closes... Answer: D"
+   ]
+  },
+  {
+   "text": "Answer: **(e)** because<|im_end|>",
+   "final_part": "Answer: **(e)** because",
+   "think_answer": null,
+   "letter": "E",
+   "last_boxed": null,
+   "extract_body": [
+    "no_block",
+    "Answer: **(e)** because"
+   ]
+  },
+  {
+   "text": "no letter here<|im_end|>",
+   "final_part": "no letter here",
+   "think_answer": null,
+   "letter": null,
+   "last_boxed": null,
+   "extract_body": [
+    "no_block",
+    "no letter here"
+   ]
+  },
+  {
+   "text": "<think>a</think>b</think>\n\nAnswer: c<|endoftext|>",
+   "final_part": "\n\nAnswer: c",
+   "think_answer": "\n\nAnswer: c",
+   "letter": "C",
+   "last_boxed": null,
+   "extract_body": [
+    "no_block",
+    "Answer: c"
+   ]
+  },
+  {
+   "text": "So $x = \\boxed{\\frac{1}{2}}$ and then \\boxed{0.5}.<|im_end|>",
+   "final_part": "So $x = \\boxed{\\frac{1}{2}}$ and then \\boxed{0.5}.",
+   "think_answer": null,
+   "letter": null,
+   "last_boxed": "0.5",
+   "extract_body": [
+    "no_block",
+    "So $x = \\boxed{\\frac{1}{2}}$ and then \\boxed{0.5}."
+   ]
+  },
+  {
+   "text": "Final: \\boxed 42\nmore",
+   "final_part": "Final: \\boxed 42\nmore",
+   "think_answer": null,
+   "letter": null,
+   "last_boxed": "42",
+   "extract_body": [
+    "no_block",
+    "Final: \\boxed 42\nmore"
+   ]
+  },
+  {
+   "text": "\\fbox{x^2+1} end",
+   "final_part": "\\fbox{x^2+1} end",
+   "think_answer": null,
+   "letter": null,
+   "last_boxed": "x^2+1",
+   "extract_body": [
+    "no_block",
+    "\\fbox{x^2+1} end"
+   ]
+  },
+  {
+   "text": "unbalanced \\boxed{1 + {2}",
+   "final_part": "unbalanced \\boxed{1 + {2}",
+   "think_answer": null,
+   "letter": null,
+   "last_boxed": null,
+   "extract_body": [
+    "no_block",
+    "unbalanced \\boxed{1 + {2}"
+   ]
+  },
+  {
+   "text": "```python\ndef add(a, b):\n    \"\"\"Add.\"\"\"\n    return a + b\n```\n<|im_end|>",
+   "final_part": "```python\ndef add(a, b):\n    \"\"\"Add.\"\"\"\n    return a + b\n```\n",
+   "think_answer": null,
+   "letter": null,
+   "last_boxed": null,
+   "extract_body": [
+    "ok",
+    "    return a + b\n"
+   ]
+  },
+  {
+   "text": "Here:\n```py\ndef add(a, b): return a + b\n```\nand a shorter\n```\nx = 1\n```",
+   "final_part": "Here:\n```py\ndef add(a, b): return a + b\n```\nand a shorter\n```\nx = 1\n```",
+   "think_answer": null,
+   "letter": null,
+   "last_boxed": null,
+   "extract_body": [
+    "ok",
+    "    return a + b\n"
+   ]
+  },
+  {
+   "text": "```python\ndef add(a, b):\n    pass\n```",
+   "final_part": "```python\ndef add(a, b):\n    pass\n```",
+   "think_answer": null,
+   "letter": null,
+   "last_boxed": null,
+   "extract_body": [
+    "empty_body",
+    "    pass\n"
+   ]
+  },
+  {
+   "text": "    return a + b\n",
+   "final_part": "    return a + b\n",
+   "think_answer": null,
+   "letter": null,
+   "last_boxed": null,
+   "extract_body": [
+    "no_block",
+    "return a + b"
+   ]
+  },
+  {
+   "text": "```python\ndef other(x):\n    return x\n```",
+   "final_part": "```python\ndef other(x):\n    return x\n```",
+   "think_answer": null,
+   "letter": null,
+   "last_boxed": null,
+   "extract_body": [
+    "ok",
+    "def other(x):\n    return x\n"
+   ]
+  },
+  {
+   "text": "```python\ndef add(a, b)\n    return a +\n```",
+   "final_part": "```python\ndef add(a, b)\n    return a +\n```",
+   "think_answer": null,
+   "letter": null,
+   "last_boxed": null,
+   "extract_body": [
+    "unparseable",
+    "def add(a, b)\n    return a +\n"
+   ]
+  },
+  {
+   "text": "",
+   "final_part": "",
+   "think_answer": null,
+   "letter": null,
+   "last_boxed": null,
+   "extract_body": [
+    "empty_body",
+    "    pass\n"
+   ]
+  },
+  {
+   "text": "<think>\nplan\n</think>\n\n```python\ndef add(a, b):\n    total = a + b\n    return total\n```<|im_end|>",
+   "final_part": "\n\n```python\ndef add(a, b):\n    total = a + b\n    return total\n```",
+   "think_answer": "\n\n```python\ndef add(a, b):\n    total = a + b\n    return total\n```",
+   "letter": null,
+   "last_boxed": null,
+   "extract_body": [
+    "ok",
+    "    total = a + b\n    return total\n"
+   ]
+  }
+ ],
+ "support": [
+  {
+   "reply": "[1, 3]",
+   "n": 3,
+   "parsed": [
+    1,
+    3
+   ]
+  },
+  {
+   "reply": "```json\n[2]\n```",
+   "n": 3,
+   "parsed": [
+    2
+   ]
+  },
+  {
+   "reply": "[]",
+   "n": 3,
+   "parsed": []
+  },
+  {
+   "reply": "[1] and [2]",
+   "n": 3,
+   "parsed": null
+  },
+  {
+   "reply": "[0, 1]",
+   "n": 3,
+   "parsed": null
+  },
+  {
+   "reply": "none",
+   "n": 3,
+   "parsed": null
+  },
+  {
+   "reply": "[1, true]",
+   "n": 3,
+   "parsed": null
+  },
+  {
+   "reply": "Supported: [3, 1, 3]",
+   "n": 3,
+   "parsed": [
+    1,
+    3
+   ]
+  },
+  {
+   "reply": null,
+   "n": 3,
+   "parsed": null
+  },
+  {
+   "reply": "[4]",
+   "n": 3,
+   "parsed": null
+  }
+ ],
+ "env_hash": {
+  "dists": [
+   "numpy-1.21.2.dist-info",
+   "pandas-1.3.5.dist-info",
+   "bigcodebench-0.1.9.dist-info",
+   "math_verify-0.8.0.dist-info",
+   "antlr4_python3_runtime-4.13.2.dist-info",
+   "zz_last-1.0.dist-info"
+  ],
+  "math500": "f3c2dc441800",
+  "bcb": "94802a0a0596"
+ }
+}

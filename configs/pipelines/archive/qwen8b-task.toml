@@ -1,0 +1,25 @@
+# Qwen3-1.7B -> Qwen3-8B task maps + A+LoRA controls (r3 / r32), each on its own bench, + pair plot (1013 / 1015).
+gpus = "auto"
+retries = 3
+retry_backoff_s = [60, 300, 900]
+allow_paid = true                    # QMSum judge only
+screen_n = "none"                    # globals runner.screen_n (100)
+pass = "full"
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-8b"
+maps = ["sup1k_tok", "task_quality", "task_contractnli", "task_bamboo", "task_longhealth", "task_deveval", "task_qmsum",
+        "task_math500_t1024", "task_bcb_t1024"]     # no ZebraLogic / LongBench v2 task maps: their pools are eval items
+controls = ["lora_r3_task_quality", "lora_r3_task_contractnli", "lora_r3_task_longhealth", "lora_r3_task_bamboo",
+            "lora_r3_task_qmsum", "lora_r3_task_deveval", "lora_r32_task_quality", "lora_r32_task_contractnli",
+            "lora_r32_task_longhealth", "lora_r32_task_bamboo", "lora_r32_task_qmsum", "lora_r32_task_deveval"]
+evals = ["core13", "quality@on", "contractnli@on", "bamboo@on", "longhealth@on", "longbench2@on"]
+think = ["off"]
+arms = ["native:source", "map:sup1k_tok", "map:task_*", "control:*", "native:qwen3-4b", "native:receiver",
+        "qonly:receiver"]
+natives = { "qwen3-4b" = "hf" }      # the extra native model's backend
+
+[[plots]]
+name = "qwen8b-task"
+pairs = ["qwen3-1.7b__qwen3-8b"]
+arms = ["natives", "generic", "task", "controls", "qonly"]

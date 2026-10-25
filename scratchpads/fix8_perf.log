@@ -1,0 +1,12 @@
+fixer r8 (tp-fix-r8), 4x H200, Mistral-128B TP4 stage 2 (ministral-3b__mistral-128b, sup1k_nu16, n16, 10 steps,
+eff_batch 8, perf_stage2.py --prof-skip 6 --prof-steps 2 --whole-tgt-cache), scripts/_fix8_perf.sh
+BEFORE (KVT_TP_SPLIT_SOURCE=0) 11:09 UTC: step_s [133.074, 10.775, 4.286, 4.107, 4.292, 7.217, 4.709, 4.137, 7.428, 4.099]
+  pack_bytes 26629309440 src_cache 4919689216 ahead 0; phases source 7.705 s / 57 calls; profile window 8.52 s; peak 118.62 GiB
+  curve [0.93558, 0.65106, 0.51213]
+AFTER v1 (ahead taken from the cache room; pack_bytes shrank to 23.86 GB -> more packs; superseded)
+AFTER (final, ahead = half the slack a pack leaves) 11:20 UTC: step_s [121.286, 10.283, 3.842, 3.611, 3.833, 14.377,
+  4.014, 3.643, 6.866, 3.733]; pack_bytes 26620815974 src_cache 4919689216 ahead 5059155952; phases source 2.95 s /
+  53 calls; profile window 7.566 s; peak 120.4 GiB; curve [0.93558 (kl0 cached by BEFORE), 0.65182, 0.51208]
+  step index 5 includes the first held-out check (9.23 s: kl0 came from the step-0 disk cache the BEFORE run wrote).
+steady (idx 2,3,4,6,7,9): BEFORE mean 4.272 s, AFTER mean 3.779 s -> 1.13x; profile window 8.52 -> 7.57 s (1.13x)
+GPU smoke tests/tp/_fix8_bcast.py ministral-3b TP4: broadcast slots == own prefill bitwise, single + packed, every root.

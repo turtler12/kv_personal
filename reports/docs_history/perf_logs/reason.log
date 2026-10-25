@@ -1,0 +1,18 @@
+06:26:09 1792477569.49 [reason] zebralogic B: slots 32 (batch 32), 32 to run -> /root/kvt_old_data/kvt/reason/zebralogic/native/8B/full-1ea65533a7.jsonl
+06:26:12 1792477572.65 Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:00<00:02,  1.52it/s]Loading checkpoint shards:  40%|████      | 2/5 [00:01<00:01,  1.54it/s]Loading checkpoint shards:  60%|██████    | 3/5 [00:01<00:01,  1.69it/s]Loading checkpoint shards:  80%|████████  | 4/5 [00:02<00:00,  1.90it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  2.44it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  2.04it/s]
+06:26:12 1792477572.68 [perf] load_model 2.98s 8B peak_alloc=15.3GiB
+06:26:30 1792477590.01 /root/kvt_old/research/kv-transfer/.venv/lib/python3.12/site-packages/torch/_inductor/compile_fx.py:312: UserWarning: TensorFloat32 tensor cores for float32 matrix multiplication available but not enabled. Consider setting `torch.set_float32_matmul_precision('high')` for better performance.
+06:26:30 1792477590.01   warnings.warn(
+06:27:01 1792477621.73 [reason] zebralogic B step 1024: 32/32 rows live, 32 started, 44.9 ms/step, cache 4672
+06:27:14 1792477634.26 [reason] zebralogic B step 2048: 32/32 rows live, 32 started, 28.6 ms/step, cache 4672
+06:27:26 1792477646.84 [reason] zebralogic B step 3072: 27/32 rows live, 32 started, 23.1 ms/step, cache 4672
+06:27:39 1792477659.44 [reason] zebralogic B: 32 items in 86s (2s prefill), 4095 steps, 20.4 ms/step, rows live 0.93, 1463 tok/s, cache 4672, peak 38.9 GB
+06:27:39 1792477659.45 [reason] zebralogic B: acc 0.344 (n=32), finished 0.34, looped 0.00, mean gen 3829 tok
+06:27:39 1792477659.45 [reason] zebralogic B: outcomes correct 11, wrong 0, unparseable 0, looped 0, out_of_budget 21
+06:27:39 1792477659.45   --- lgp-test-6x3-39#mc-14 gold='D' pred=None correct=False gen=4096
+06:27:39 1792477659.45   " Bob, Eric. Bob is already assigned (child Timothy). Alice is in house 4 (child Alice). The person in house 6 is someone (could be Arnold, Peter, Carol, or Eric) with child Meredith. So the remaining people are Arnold, Peter, Carol, Eric. Let me think.\n\nSo, the person in house 3 has child Samantha. Who is that person? Let's think.\n\nSo, the person in house 3 has child Samantha. The person in house "
+06:27:39 1792477659.45   --- lgp-test-6x2-23#mc-11 gold='C' pred=None correct=False gen=4096
+06:27:39 1792477659.45   " in 3,4,5,6. But house 4 is Bob, 5 is Peter, 6 is Eric. So Alice must be in 3. Therefore, house 3 is Alice. Then, the people in house 1 and 2 would be Carol and Arnold. Now, let's check clue 6: Carol is to the right of jazz. So jazz must be in some house, and Carol is to the right. Let's see what genres are left.\n\nGenres assigned so far:\n\nHouse 1: pop\n\nHouse 2: classical\n\nHouse 4: country\n\nHouse 5"
+06:27:39 1792477659.49 {"B": 0.34375}
+06:27:39 1792477659.52 [perf] TOTAL 93.7s
+EXIT 0

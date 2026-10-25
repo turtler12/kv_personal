@@ -1,0 +1,1255 @@
+{
+ "footer": [
+  "every arm: backend hf; GPU NVIDIA H100 80GB HBM3; tf 5.20.1; torch 2.9.1+cu128; commit qwen35-mapper-worktree",
+  "Qwen3.5-0.8B native: read from migrated files (6 provenance note(s) in the JSON)",
+  "Qwen3.5-0.8B→Qwen3.5-4B map (sup1k_s2): read from migrated files (6 provenance note(s) in the JSON)",
+  "Qwen3.5-4B native: read from migrated files (6 provenance note(s) in the JSON)",
+  "Qwen3.5-4B without context: read from migrated files (2 provenance note(s) in the JSON)",
+  "scorers: deveval@v2-clean (harness lock 08b358904931); letter@v1 (harness lock -); math500@v1 (harness lock 9899c2d7a885)"
+ ],
+ "groups": [
+  {
+   "N": 100,
+   "bars": [
+    {
+     "arm": "native:qwen3.5-0.8b",
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 100,
+     "label": "Qwen3.5-0.8B native",
+     "legacy": "none",
+     "notes": [
+      "rekeyed copy of /root/kvt-q35/DECODE/results/arc/native/qwen3.5-0.8b/dee6ee110b328c96.jsonl (branch qwen35-mapper, eval id 'arc', key dee6ee110b328c96); rows unchanged"
+     ],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "4c7a461e5e0501d2",
+     "retry_pending": 0,
+     "role": "source",
+     "stat": {
+      "clusters": 100,
+      "hi": 0.49,
+      "items_sha": "2e5374702e459e26",
+      "lo": 0.3,
+      "mean": 0.39,
+      "n": 100,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 100
+    },
+    {
+     "arm": "map:sup1k_s2@qwen3.5-0.8b__qwen3.5-4b",
+     "diffs": {
+      "gap_recovered": {
+       "clusters": 100,
+       "hi": 0.5,
+       "items_sha": "2e5374702e459e26",
+       "lo": -1.75,
+       "mean": -0.2222222222222222,
+       "n": 100,
+       "sig": false
+      },
+      "vs native:qwen3.5-0.8b": {
+       "clusters": 100,
+       "hi": 0.05,
+       "items_sha": "2e5374702e459e26",
+       "lo": -0.09,
+       "mean": -0.02,
+       "n": 100,
+       "sig": false
+      },
+      "vs native:qwen3.5-4b": {
+       "clusters": 100,
+       "hi": -0.03,
+       "items_sha": "2e5374702e459e26",
+       "lo": -0.19,
+       "mean": -0.11,
+       "n": 100,
+       "sig": true
+      }
+     },
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 100,
+     "label": "Qwen3.5-0.8B→Qwen3.5-4B map (sup1k_s2)",
+     "legacy": "none",
+     "notes": [
+      "rekeyed copy of /root/kvt-q35/DECODE/results/arc/mapped/qwen3.5-0.8b__qwen3.5-4b/c31b23ed24c68887.jsonl (branch qwen35-mapper, eval id 'arc', key c31b23ed24c68887); rows unchanged"
+     ],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "c63f680d4e3c1e15",
+     "retry_pending": 0,
+     "role": "map",
+     "stat": {
+      "clusters": 100,
+      "hi": 0.46,
+      "items_sha": "2e5374702e459e26",
+      "lo": 0.28,
+      "mean": 0.37,
+      "n": 100,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 100
+    },
+    {
+     "arm": "native:qwen3.5-4b",
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 100,
+     "label": "Qwen3.5-4B native",
+     "legacy": "none",
+     "notes": [
+      "rekeyed copy of /root/kvt-q35/DECODE/results/arc/native/qwen3.5-4b/0626a588caebb72e.jsonl (branch qwen35-mapper, eval id 'arc', key 0626a588caebb72e); rows unchanged"
+     ],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "8432220a33f0d024",
+     "retry_pending": 0,
+     "role": "receiver",
+     "stat": {
+      "clusters": 100,
+      "hi": 0.58,
+      "items_sha": "2e5374702e459e26",
+      "lo": 0.38,
+      "mean": 0.48,
+      "n": 100,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 100
+    }
+   ],
+   "chance": 0.25,
+   "clusters": 100,
+   "dataset": "arc",
+   "detail": "100 questions (screen of 500)",
+   "eval": "arc@off",
+   "harness_lock": null,
+   "label": "ARC-Challenge",
+   "n": 500,
+   "output": "short",
+   "qonly": [],
+   "reasoning": false,
+   "refused": null,
+   "scorer": null,
+   "screen": true,
+   "section": "short context"
+  },
+  {
+   "N": 100,
+   "bars": [
+    {
+     "arm": "native:qwen3.5-0.8b",
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 100,
+     "label": "Qwen3.5-0.8B native",
+     "legacy": "none",
+     "notes": [
+      "rekeyed copy of /root/kvt-q35/DECODE/results/math500/native/qwen3.5-0.8b/02c188be48f73fa3.jsonl (branch qwen35-mapper, eval id 'math500', key 02c188be48f73fa3); rows unchanged"
+     ],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "2df12b8a41cb47c0",
+     "retry_pending": 0,
+     "role": "source",
+     "stat": {
+      "clusters": 100,
+      "hi": 0.38,
+      "items_sha": "374a84059b333df9",
+      "lo": 0.2,
+      "mean": 0.29,
+      "n": 100,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 100
+    },
+    {
+     "arm": "map:sup1k_s2@qwen3.5-0.8b__qwen3.5-4b",
+     "diffs": {
+      "gap_recovered": {
+       "clusters": 100,
+       "hi": 0.9565217391304348,
+       "items_sha": "374a84059b333df9",
+       "lo": 0.7288135593220338,
+       "mean": 0.8461538461538461,
+       "n": 100,
+       "sig": true
+      },
+      "vs native:qwen3.5-0.8b": {
+       "clusters": 100,
+       "hi": 0.65,
+       "items_sha": "374a84059b333df9",
+       "lo": 0.45,
+       "mean": 0.55,
+       "n": 100,
+       "sig": true
+      },
+      "vs native:qwen3.5-4b": {
+       "clusters": 100,
+       "hi": -0.03,
+       "items_sha": "374a84059b333df9",
+       "lo": -0.18,
+       "mean": -0.1,
+       "n": 100,
+       "sig": true
+      }
+     },
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 100,
+     "label": "Qwen3.5-0.8B→Qwen3.5-4B map (sup1k_s2)",
+     "legacy": "none",
+     "notes": [
+      "rekeyed copy of /root/kvt-q35/DECODE/results/math500/mapped/qwen3.5-0.8b__qwen3.5-4b/231e1fdf7f51b9ff.jsonl (branch qwen35-mapper, eval id 'math500', key 231e1fdf7f51b9ff); rows unchanged"
+     ],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "c814e3664420e30d",
+     "retry_pending": 0,
+     "role": "map",
+     "stat": {
+      "clusters": 100,
+      "hi": 0.91,
+      "items_sha": "374a84059b333df9",
+      "lo": 0.76,
+      "mean": 0.84,
+      "n": 100,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 100
+    },
+    {
+     "arm": "native:qwen3.5-4b",
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 100,
+     "label": "Qwen3.5-4B native",
+     "legacy": "none",
+     "notes": [
+      "rekeyed copy of /root/kvt-q35/DECODE/results/math500/native/qwen3.5-4b/edc1878fe2282319.jsonl (branch qwen35-mapper, eval id 'math500', key edc1878fe2282319); rows unchanged"
+     ],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "009573b3c009faab",
+     "retry_pending": 0,
+     "role": "receiver",
+     "stat": {
+      "clusters": 100,
+      "hi": 0.98,
+      "items_sha": "374a84059b333df9",
+      "lo": 0.89,
+      "mean": 0.94,
+      "n": 100,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 100
+    }
+   ],
+   "chance": null,
+   "clusters": 100,
+   "dataset": "math500",
+   "detail": "100 items, 100 problems (screen of 500)\naccuracy (math_verify)",
+   "eval": "math500@off",
+   "harness_lock": "9899c2d7a885",
+   "label": "MATH-500 (math)",
+   "n": 500,
+   "output": "long",
+   "qonly": [],
+   "reasoning": false,
+   "refused": null,
+   "scorer": "math500@v1",
+   "screen": true,
+   "section": "short context"
+  },
+  {
+   "N": 100,
+   "bars": [
+    {
+     "arm": "native:qwen3.5-0.8b",
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 100,
+     "label": "Qwen3.5-0.8B native",
+     "legacy": "none",
+     "notes": [
+      "rekeyed copy of /root/kvt-q35/DECODE/results/zebralogic/native/qwen3.5-0.8b/11a01862646009db.jsonl (branch qwen35-mapper, eval id 'zebralogic', key 11a01862646009db); rows unchanged"
+     ],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "0d05f9d83f727a16",
+     "retry_pending": 0,
+     "role": "source",
+     "stat": {
+      "clusters": 100,
+      "hi": 0.0,
+      "items_sha": "24356db2f729cdc1",
+      "lo": 0.0,
+      "mean": 0.0,
+      "n": 100,
+      "sig": false
+     },
+     "status": "ok",
+     "want": 100
+    },
+    {
+     "arm": "map:sup1k_s2@qwen3.5-0.8b__qwen3.5-4b",
+     "diffs": {
+      "gap_recovered": {
+       "clusters": 100,
+       "hi": 0.5370370370370371,
+       "items_sha": "24356db2f729cdc1",
+       "lo": 0.25862068965517243,
+       "mean": 0.39285714285714285,
+       "n": 100,
+       "sig": true
+      },
+      "vs native:qwen3.5-0.8b": {
+       "clusters": 100,
+       "hi": 0.3,
+       "items_sha": "24356db2f729cdc1",
+       "lo": 0.14,
+       "mean": 0.22,
+       "n": 100,
+       "sig": true
+      },
+      "vs native:qwen3.5-4b": {
+       "clusters": 100,
+       "hi": -0.24,
+       "items_sha": "24356db2f729cdc1",
+       "lo": -0.45,
+       "mean": -0.34,
+       "n": 100,
+       "sig": true
+      }
+     },
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 100,
+     "label": "Qwen3.5-0.8B→Qwen3.5-4B map (sup1k_s2)",
+     "legacy": "none",
+     "notes": [
+      "rekeyed copy of /root/kvt-q35/DECODE/results/zebralogic/mapped/qwen3.5-0.8b__qwen3.5-4b/3e60c780163599d4.jsonl (branch qwen35-mapper, eval id 'zebralogic', key 3e60c780163599d4); rows unchanged"
+     ],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "d414ee1c7ff23345",
+     "retry_pending": 0,
+     "role": "map",
+     "stat": {
+      "clusters": 100,
+      "hi": 0.3,
+      "items_sha": "24356db2f729cdc1",
+      "lo": 0.14,
+      "mean": 0.22,
+      "n": 100,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 100
+    },
+    {
+     "arm": "native:qwen3.5-4b",
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 100,
+     "label": "Qwen3.5-4B native",
+     "legacy": "none",
+     "notes": [
+      "rekeyed copy of /root/kvt-q35/DECODE/results/zebralogic/native/qwen3.5-4b/0a50996e7664cadc.jsonl (branch qwen35-mapper, eval id 'zebralogic', key 0a50996e7664cadc); rows unchanged"
+     ],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "ad53bdd87e22eceb",
+     "retry_pending": 0,
+     "role": "receiver",
+     "stat": {
+      "clusters": 100,
+      "hi": 0.66,
+      "items_sha": "24356db2f729cdc1",
+      "lo": 0.46,
+      "mean": 0.56,
+      "n": 100,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 100
+    }
+   ],
+   "chance": 0.2445,
+   "clusters": 100,
+   "dataset": "zebralogic",
+   "detail": "100 questions (screen of 200)",
+   "eval": "zebralogic@on",
+   "harness_lock": null,
+   "label": "ZebraLogic",
+   "n": 200,
+   "output": "long",
+   "qonly": [],
+   "reasoning": true,
+   "refused": null,
+   "scorer": "letter@v1",
+   "screen": true,
+   "section": "short context"
+  },
+  {
+   "N": 100,
+   "bars": [
+    {
+     "arm": "native:qwen3.5-0.8b",
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 100,
+     "label": "Qwen3.5-0.8B native",
+     "legacy": "none",
+     "notes": [
+      "rekeyed copy of /root/kvt-q35/DECODE/results/quality_off/native/qwen3.5-0.8b/39598114264e8ebd.jsonl (branch qwen35-mapper, eval id 'quality_off', key 39598114264e8ebd); rows unchanged"
+     ],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "80271566c439c0c9",
+     "retry_pending": 0,
+     "role": "source",
+     "stat": {
+      "clusters": 10,
+      "hi": 0.53,
+      "items_sha": "e5d931b49410840e",
+      "lo": 0.33,
+      "mean": 0.43,
+      "n": 100,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 100
+    },
+    {
+     "arm": "map:sup1k_s2@qwen3.5-0.8b__qwen3.5-4b",
+     "diffs": {
+      "gap_recovered": {
+       "clusters": 10,
+       "hi": 0.615425531914893,
+       "items_sha": "e5d931b49410840e",
+       "lo": 0.13333333333333333,
+       "mean": 0.3888888888888889,
+       "n": 100,
+       "sig": true
+      },
+      "vs native:qwen3.5-0.8b": {
+       "clusters": 10,
+       "hi": 0.24,
+       "items_sha": "e5d931b49410840e",
+       "lo": 0.04,
+       "mean": 0.14,
+       "n": 100,
+       "sig": true
+      },
+      "vs native:qwen3.5-4b": {
+       "clusters": 10,
+       "hi": -0.13,
+       "items_sha": "e5d931b49410840e",
+       "lo": -0.31,
+       "mean": -0.22,
+       "n": 100,
+       "sig": true
+      }
+     },
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 100,
+     "label": "Qwen3.5-0.8B→Qwen3.5-4B map (sup1k_s2)",
+     "legacy": "none",
+     "notes": [
+      "rekeyed copy of /root/kvt-q35/DECODE/results/quality_off/mapped/qwen3.5-0.8b__qwen3.5-4b/b14a32993b117604.jsonl (branch qwen35-mapper, eval id 'quality_off', key b14a32993b117604); rows unchanged"
+     ],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "73c41c6fe7af80b9",
+     "retry_pending": 0,
+     "role": "map",
+     "stat": {
+      "clusters": 10,
+      "hi": 0.65,
+      "items_sha": "e5d931b49410840e",
+      "lo": 0.49,
+      "mean": 0.57,
+      "n": 100,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 100
+    },
+    {
+     "arm": "native:qwen3.5-4b",
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 100,
+     "label": "Qwen3.5-4B native",
+     "legacy": "none",
+     "notes": [
+      "rekeyed copy of /root/kvt-q35/DECODE/results/quality_off/native/qwen3.5-4b/0a028719dc8b8f2e.jsonl (branch qwen35-mapper, eval id 'quality_off', key 0a028719dc8b8f2e); rows unchanged"
+     ],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "fbb07be8a3dbc0a8",
+     "retry_pending": 0,
+     "role": "receiver",
+     "stat": {
+      "clusters": 10,
+      "hi": 0.83,
+      "items_sha": "e5d931b49410840e",
+      "lo": 0.75,
+      "mean": 0.79,
+      "n": 100,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 100
+    }
+   ],
+   "chance": 0.25,
+   "clusters": 10,
+   "dataset": "quality",
+   "detail": "100 questions (screen of 500)",
+   "eval": "quality@off",
+   "harness_lock": null,
+   "label": "QuALITY",
+   "n": 500,
+   "output": "short",
+   "qonly": [
+    {
+     "arm": "qonly:qwen3.5-4b",
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 100,
+     "label": "Qwen3.5-4B without context",
+     "legacy": "none",
+     "notes": [
+      "rekeyed copy of /root/kvt-q35/DECODE/results/quality_off/native/qwen3.5-4b/5f7ba616d7b8ff70.jsonl (branch qwen35-mapper, eval id 'quality_off', key 5f7ba616d7b8ff70); rows unchanged"
+     ],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "2f343fb1d378b09c",
+     "retry_pending": 0,
+     "role": "qonly",
+     "stat": {
+      "clusters": 10,
+      "hi": 0.47,
+      "items_sha": "e5d931b49410840e",
+      "lo": 0.29,
+      "mean": 0.38,
+      "n": 100,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 100
+    }
+   ],
+   "reasoning": false,
+   "refused": null,
+   "scorer": null,
+   "screen": true,
+   "section": "long context"
+  },
+  {
+   "N": 97,
+   "bars": [
+    {
+     "arm": "native:qwen3.5-0.8b",
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 97,
+     "label": "Qwen3.5-0.8B native",
+     "legacy": "none",
+     "notes": [
+      "rekeyed copy of /root/kvt-q35/DECODE/results/longbench2_off/native/qwen3.5-0.8b/4efbc5b64b739c99.jsonl (branch qwen35-mapper, eval id 'longbench2_off', key 4efbc5b64b739c99); rows unchanged"
+     ],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "2ea901815623985e",
+     "retry_pending": 0,
+     "role": "source",
+     "stat": {
+      "clusters": 96,
+      "hi": 0.41237113402061853,
+      "items_sha": "a888e138764e70e2",
+      "lo": 0.2268041237113402,
+      "mean": 0.31958762886597936,
+      "n": 97,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 97
+    },
+    {
+     "arm": "map:sup1k_s2@qwen3.5-0.8b__qwen3.5-4b",
+     "diffs": {
+      "gap_recovered": {
+       "clusters": 96,
+       "hi": 2.5,
+       "items_sha": "a888e138764e70e2",
+       "lo": -4.0,
+       "mean": -0.1,
+       "n": 97,
+       "sig": false
+      },
+      "vs native:qwen3.5-0.8b": {
+       "clusters": 96,
+       "hi": 0.09375,
+       "items_sha": "a888e138764e70e2",
+       "lo": -0.1134020618556701,
+       "mean": -0.010309278350515464,
+       "n": 97,
+       "sig": false
+      },
+      "vs native:qwen3.5-4b": {
+       "clusters": 96,
+       "hi": -0.030927835051546393,
+       "items_sha": "a888e138764e70e2",
+       "lo": -0.19791666666666666,
+       "mean": -0.1134020618556701,
+       "n": 97,
+       "sig": true
+      }
+     },
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 97,
+     "label": "Qwen3.5-0.8B→Qwen3.5-4B map (sup1k_s2)",
+     "legacy": "none",
+     "notes": [
+      "rekeyed copy of /root/kvt-q35/DECODE/results/longbench2_off/mapped/qwen3.5-0.8b__qwen3.5-4b/9761a90bedded36d.jsonl (branch qwen35-mapper, eval id 'longbench2_off', key 9761a90bedded36d); rows unchanged"
+     ],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "88f7577d93b69336",
+     "retry_pending": 0,
+     "role": "map",
+     "stat": {
+      "clusters": 96,
+      "hi": 0.40625,
+      "items_sha": "a888e138764e70e2",
+      "lo": 0.21649484536082475,
+      "mean": 0.30927835051546393,
+      "n": 97,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 97
+    },
+    {
+     "arm": "native:qwen3.5-4b",
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 97,
+     "label": "Qwen3.5-4B native",
+     "legacy": "none",
+     "notes": [
+      "rekeyed copy of /root/kvt-q35/DECODE/results/longbench2_off/native/qwen3.5-4b/9586271730b8f653.jsonl (branch qwen35-mapper, eval id 'longbench2_off', key 9586271730b8f653); rows unchanged"
+     ],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "0146b7e2034bf7fb",
+     "retry_pending": 0,
+     "role": "receiver",
+     "stat": {
+      "clusters": 96,
+      "hi": 0.5208333333333334,
+      "items_sha": "a888e138764e70e2",
+      "lo": 0.3229166666666667,
+      "mean": 0.422680412371134,
+      "n": 97,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 97
+    }
+   ],
+   "chance": 0.25,
+   "clusters": 96,
+   "dataset": "longbench2",
+   "detail": "97 questions",
+   "eval": "longbench2@off",
+   "harness_lock": null,
+   "label": "LongBench v2",
+   "n": 97,
+   "output": "short",
+   "qonly": [
+    {
+     "arm": "qonly:qwen3.5-4b",
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 97,
+     "label": "Qwen3.5-4B without context",
+     "legacy": "none",
+     "notes": [
+      "rekeyed copy of /root/kvt-q35/DECODE/results/longbench2_off/native/qwen3.5-4b/503de1b183c7cf76.jsonl (branch qwen35-mapper, eval id 'longbench2_off', key 503de1b183c7cf76); rows unchanged"
+     ],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "faad3372c2e46361",
+     "retry_pending": 0,
+     "role": "qonly",
+     "stat": {
+      "clusters": 96,
+      "hi": 0.3854166666666667,
+      "items_sha": "a888e138764e70e2",
+      "lo": 0.19791666666666666,
+      "mean": 0.28865979381443296,
+      "n": 97,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 97
+    }
+   ],
+   "reasoning": false,
+   "refused": null,
+   "scorer": null,
+   "screen": false,
+   "section": "long context"
+  },
+  {
+   "N": 100,
+   "bars": [
+    {
+     "arm": "native:qwen3.5-0.8b",
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 100,
+     "label": "Qwen3.5-0.8B native",
+     "legacy": "none",
+     "notes": [
+      "rekeyed copy of /root/kvt-q35/DECODE/results/deveval/native/qwen3.5-0.8b/44406fdc1ec9bb72.jsonl (branch qwen35-mapper, eval id 'deveval', key 44406fdc1ec9bb72); rows unchanged"
+     ],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "101bc0cf9a7dbf79",
+     "retry_pending": 0,
+     "role": "source",
+     "stat": {
+      "clusters": 16,
+      "hi": 0.09774640405361226,
+      "items_sha": "f635d892ec520b74",
+      "lo": 0.010416666666666666,
+      "mean": 0.05,
+      "n": 100,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 100
+    },
+    {
+     "arm": "map:sup1k_s2@qwen3.5-0.8b__qwen3.5-4b",
+     "diffs": {
+      "gap_recovered": {
+       "clusters": 16,
+       "hi": 1.0,
+       "items_sha": "f635d892ec520b74",
+       "lo": 0.38461538461538464,
+       "mean": 0.7142857142857143,
+       "n": 100,
+       "sig": true
+      },
+      "vs native:qwen3.5-0.8b": {
+       "clusters": 16,
+       "hi": 0.3218439509059029,
+       "items_sha": "f635d892ec520b74",
+       "lo": 0.08888888888888889,
+       "mean": 0.2,
+       "n": 100,
+       "sig": true
+      },
+      "vs native:qwen3.5-4b": {
+       "clusters": 16,
+       "hi": 0.0,
+       "items_sha": "f635d892ec520b74",
+       "lo": -0.15386029411764707,
+       "mean": -0.08,
+       "n": 100,
+       "sig": false
+      }
+     },
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 100,
+     "label": "Qwen3.5-0.8B→Qwen3.5-4B map (sup1k_s2)",
+     "legacy": "none",
+     "notes": [
+      "rekeyed copy of /root/kvt-q35/DECODE/results/deveval/mapped/qwen3.5-0.8b__qwen3.5-4b/15e0ff6c7caf0178.jsonl (branch qwen35-mapper, eval id 'deveval', key 15e0ff6c7caf0178); rows unchanged"
+     ],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "e6a958a93543ce63",
+     "retry_pending": 0,
+     "role": "map",
+     "stat": {
+      "clusters": 16,
+      "hi": 0.37097189890256066,
+      "items_sha": "f635d892ec520b74",
+      "lo": 0.13888201320132015,
+      "mean": 0.25,
+      "n": 100,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 100
+    },
+    {
+     "arm": "native:qwen3.5-4b",
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 100,
+     "label": "Qwen3.5-4B native",
+     "legacy": "none",
+     "notes": [
+      "rekeyed copy of /root/kvt-q35/DECODE/results/deveval/native/qwen3.5-4b/ab0bf38d50749606.jsonl (branch qwen35-mapper, eval id 'deveval', key ab0bf38d50749606); rows unchanged"
+     ],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "b8bd600afc1c180a",
+     "retry_pending": 0,
+     "role": "receiver",
+     "stat": {
+      "clusters": 16,
+      "hi": 0.4044943820224719,
+      "items_sha": "f635d892ec520b74",
+      "lo": 0.2530085860684116,
+      "mean": 0.33,
+      "n": 100,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 100
+    }
+   ],
+   "chance": null,
+   "clusters": 16,
+   "dataset": "deveval",
+   "detail": "100 items, 16 repos (screen of 500)\npass@1",
+   "eval": "deveval@off",
+   "harness_lock": "08b358904931",
+   "label": "DevEval (code)",
+   "n": 500,
+   "output": "long",
+   "qonly": [
+    {
+     "arm": "qonly:qwen3.5-4b",
+     "diffs": {},
+     "env": {},
+     "have": 0,
+     "label": "Qwen3.5-4B without context",
+     "legacy": "none",
+     "notes": [],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "804e38a8b5ccf6ad",
+     "retry_pending": 0,
+     "role": "qonly",
+     "stat": null,
+     "status": "pending",
+     "want": 100
+    }
+   ],
+   "reasoning": false,
+   "refused": null,
+   "scorer": "deveval@v2-clean",
+   "screen": true,
+   "section": "long context"
+  }
+ ],
+ "inputs_sha": "3a5ba939b777d247",
+ "omitted": [],
+ "phase": "screen",
+ "plan_deps": "589964cdeec8eb0e",
+ "plot": "qwen3.5-0.8b_qwen3.5-4b",
+ "stats": {
+  "boot_seed": 0,
+  "ci": "percentile95",
+  "cluster_by": "doc",
+  "gap_require_positive": false,
+  "gap_require_sig": false,
+  "n_boot": 10000,
+  "require_retry_complete": false
+ },
+ "title": "KV-cache transfer, accuracy per benchmark: Qwen3.5-0.8B → Qwen3.5-4B — screen (each eval's first screen_n items)",
+ "warnings": []
+}

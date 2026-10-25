@@ -1,0 +1,142 @@
+2026-10-21T21:06:49Z start GPU 0 hot /root/kvt-q35/q35s1fix
+2026-10-21T21:06:49Z POOL_DONE
+Q35-EXACT {"model": "qwen3.5-4b", "prefix": 3072, "k_rel_maxabs": 0.0049019609577953815, "v_bitwise": true, "conv_bitwise": true, "S_rel_fro_max": 0.0, "S_maxabs": 0.0, "logits0_maxabs": 0.125, "logits0_scale": 30.125, "batch3_native_logits0_maxabs": 0.15625, "argmax0_equal": true, "greedy_equal": true, "greedy_agree": 16, "frozen_vs_plain_maxabs": 0.0, "from_slots_s": 0.034}
+Q35-EXACT {"model": "qwen3.5-0.8b", "prefix": 3072, "k_rel_maxabs": 0.004999999888241291, "v_bitwise": true, "conv_bitwise": true, "S_rel_fro_max": 0.0, "S_maxabs": 0.0, "logits0_maxabs": 0.1328125, "logits0_scale": 26.875, "batch3_native_logits0_maxabs": 0.15625, "argmax0_equal": true, "greedy_equal": true, "greedy_agree": 16, "frozen_vs_plain_maxabs": 0.0, "from_slots_s": 0.027}
+2026-10-21T21:07:24Z TESTS_DONE
+nu sweep qwen3.5-0.8b__qwen3.5-4b:sup1k: nu [2]; fixed {"center": false, "intercept": {"*": "none"}, "kind": "reldepth_ridge", "lam": 0.01}; docs pool:generic-mix-v1-qwen3.5 (200 train / 32 select, sha c890a56028a9939d); stats d24d376dee72f1ec
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights:   4%|▍         | 12/320 [00:00<00:02, 118.50it/s]Loading weights:  37%|███▋      | 117/320 [00:00<00:00, 661.62it/s]Loading weights:  66%|██████▌   | 210/320 [00:00<00:00, 779.29it/s]Loading weights:  96%|█████████▌| 307/320 [00:00<00:00, 847.49it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 767.01it/s]
+Loading weights:   0%|          | 0/426 [00:00<?, ?it/s]Loading weights:   0%|          | 1/426 [00:00<01:09,  6.08it/s]Loading weights:   8%|▊         | 36/426 [00:00<00:02, 154.38it/s]Loading weights:  15%|█▍        | 62/426 [00:00<00:01, 194.55it/s]Loading weights:  21%|██        | 89/426 [00:00<00:01, 216.34it/s]Loading weights:  27%|██▋       | 113/426 [00:00<00:01, 220.73it/s]Loading weights:  32%|███▏      | 137/426 [00:00<00:01, 208.32it/s]Loading weights:  37%|███▋      | 159/426 [00:00<00:01, 208.05it/s]Loading weights:  43%|████▎     | 185/426 [00:00<00:01, 222.81it/s]Loading weights:  49%|████▉     | 208/426 [00:01<00:01, 215.54it/s]Loading weights:  56%|█████▌    | 238/426 [00:01<00:00, 234.61it/s]Loading weights:  62%|██████▏   | 262/426 [00:01<00:00, 218.46it/s]Loading weights:  68%|██████▊   | 291/426 [00:01<00:00, 232.57it/s]Loading weights:  74%|███████▍  | 315/426 [00:01<00:00, 226.07it/s]Loading weights:  81%|████████  | 345/426 [00:01<00:00, 246.21it/s]Loading weights:  87%|████████▋ | 370/426 [00:01<00:00, 238.61it/s]Loading weights:  93%|█████████▎| 397/426 [00:01<00:00, 242.48it/s]Loading weights:  99%|█████████▉| 422/426 [00:01<00:00, 231.49it/s]Loading weights: 100%|██████████| 426/426 [00:01<00:00, 217.92it/s]
+stage-1 capture 10/200 docs, 28s
+stage-1 capture 20/200 docs, 40s
+stage-1 capture 30/200 docs, 65s
+stage-1 capture 40/200 docs, 77s
+stage-1 capture 50/200 docs, 116s
+stage-1 capture 60/200 docs, 127s
+stage-1 capture 70/200 docs, 154s
+stage-1 capture 80/200 docs, 165s
+stage-1 capture 90/200 docs, 200s
+stage-1 capture 100/200 docs, 211s
+stage-1 capture 110/200 docs, 237s
+stage-1 capture 120/200 docs, 249s
+stage-1 capture 130/200 docs, 281s
+stage-1 capture 140/200 docs, 293s
+stage-1 capture 150/200 docs, 324s
+stage-1 capture 160/200 docs, 336s
+stage-1 capture 170/200 docs, 368s
+stage-1 capture 180/200 docs, 380s
+stage-1 capture 190/200 docs, 412s
+stage-1 capture 200/200 docs, 424s
+held-out pass (nu-sweep) docs 8/32, 17s
+held-out pass (nu-sweep) docs 16/32, 32s
+held-out pass (nu-sweep) docs 24/32, 48s
+held-out pass (nu-sweep) docs 32/32, 64s
+reldepth_ridge nu=2: intercept {'k': 'none', 'v': 'none', 'q_pre': 'none', 'k_pre': 'none', 'v_pre': 'none', 'a': 'none', 'b': 'none'}; held-out NRMSE {'a': 0.24873933947135893, 'b': 0.20545098347746552, 'k_pre': 0.2937857983901106, 'q_pre': 0.32134334916630064, 'v_pre': 0.3604972295937586, 'k': 0.5058374715113574, 'v': 0.4082973867239736, 'pooled': 0.3385489528786218}
+| nu | held-out NLL | NRMSE | solve s |
+|---|---|---|---|
+| 2 | 1.95359 | 0.33855 | 457.28 |
+nu sweep written to /root/kvt-q35/q35s1fix/stats/qwen3.5-0.8b__qwen3.5-4b/d24d376dee72f1ec/nu-sweep-fb275c0601fa17cc
+/root/kvt-q35/q35s1fix/stats/qwen3.5-0.8b__qwen3.5-4b/d24d376dee72f1ec/nu-sweep-fb275c0601fa17cc
+2026-10-21T21:16:56Z SWEEP_DONE
+stage 1 restored: 7f857fad936a194c
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights:  12%|█▏        | 38/320 [00:00<00:00, 379.52it/s]Loading weights:  42%|████▏     | 133/320 [00:00<00:00, 706.65it/s]Loading weights:  70%|███████   | 224/320 [00:00<00:00, 792.17it/s]Loading weights:  98%|█████████▊| 312/320 [00:00<00:00, 819.50it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 777.29it/s]
+Loading weights:   0%|          | 0/426 [00:00<?, ?it/s]Loading weights:   0%|          | 1/426 [00:00<01:21,  5.22it/s]Loading weights:   6%|▌         | 25/426 [00:00<00:03, 103.88it/s]Loading weights:  11%|█         | 46/426 [00:00<00:02, 141.73it/s]Loading weights:  15%|█▌        | 65/426 [00:00<00:02, 153.58it/s]Loading weights:  19%|█▉        | 83/426 [00:00<00:02, 161.78it/s]Loading weights:  24%|██▎       | 101/426 [00:00<00:02, 159.09it/s]Loading weights:  30%|███       | 128/426 [00:00<00:01, 183.05it/s]Loading weights:  35%|███▍      | 147/426 [00:00<00:01, 180.91it/s]Loading weights:  39%|███▉      | 168/426 [00:01<00:01, 186.98it/s]Loading weights:  44%|████▍     | 187/426 [00:01<00:01, 173.70it/s]Loading weights:  48%|████▊     | 205/426 [00:01<00:01, 173.87it/s]Loading weights:  53%|█████▎    | 226/426 [00:01<00:01, 178.06it/s]Loading weights:  59%|█████▉    | 251/426 [00:01<00:00, 192.43it/s]Loading weights:  64%|██████▍   | 272/426 [00:01<00:00, 186.99it/s]Loading weights:  69%|██████▊   | 292/426 [00:01<00:00, 187.11it/s]Loading weights:  73%|███████▎  | 311/426 [00:01<00:00, 180.64it/s]Loading weights:  78%|███████▊  | 332/426 [00:01<00:00, 184.56it/s]Loading weights:  84%|████████▎ | 356/426 [00:02<00:00, 199.52it/s]Loading weights:  88%|████████▊ | 377/426 [00:02<00:00, 194.63it/s]Loading weights:  93%|█████████▎| 397/426 [00:02<00:00, 189.75it/s]Loading weights:  98%|█████████▊| 417/426 [00:02<00:00, 171.44it/s]Loading weights: 100%|██████████| 426/426 [00:02<00:00, 173.67it/s]
+fit qwen3.5-0.8b__qwen3.5-4b:sup1k: map 39aa08c0bb4c5ba7 digest 7f857fad936a194c
+RUN_KEY 39aa08c0bb4c5ba7 MAP_DIR /root/kvt-q35/q35s1fix/maps/qwen3.5-0.8b__qwen3.5-4b/39aa08c0bb4c5ba7
+2026-10-21T21:17:32Z FIT_DONE
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights:  13%|█▎        | 41/320 [00:00<00:00, 404.54it/s]Loading weights:  47%|████▋     | 151/320 [00:00<00:00, 810.61it/s]Loading weights:  78%|███████▊  | 248/320 [00:00<00:00, 880.43it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 832.18it/s]
+Loading weights:   0%|          | 0/426 [00:00<?, ?it/s]Loading weights:   0%|          | 1/426 [00:00<01:20,  5.28it/s]Loading weights:   6%|▌         | 26/426 [00:00<00:03, 100.93it/s]Loading weights:  11%|█         | 47/426 [00:00<00:02, 136.56it/s]Loading weights:  18%|█▊        | 75/426 [00:00<00:01, 179.77it/s]Loading weights:  22%|██▏       | 95/426 [00:00<00:01, 170.57it/s]Loading weights:  28%|██▊       | 118/426 [00:00<00:01, 183.60it/s]Loading weights:  32%|███▏      | 138/426 [00:00<00:01, 187.23it/s]Loading weights:  37%|███▋      | 158/426 [00:00<00:01, 178.94it/s]Loading weights:  42%|████▏     | 181/426 [00:01<00:01, 191.13it/s]Loading weights:  47%|████▋     | 201/426 [00:01<00:01, 177.07it/s]Loading weights:  53%|█████▎    | 224/426 [00:01<00:01, 186.17it/s]Loading weights:  57%|█████▋    | 243/426 [00:01<00:00, 186.80it/s]Loading weights:  62%|██████▏   | 262/426 [00:01<00:00, 178.56it/s]Loading weights:  67%|██████▋   | 287/426 [00:01<00:00, 195.59it/s]Loading weights:  72%|███████▏  | 307/426 [00:01<00:00, 183.14it/s]Loading weights:  77%|███████▋  | 330/426 [00:01<00:00, 192.26it/s]Loading weights:  82%|████████▏ | 350/426 [00:01<00:00, 193.12it/s]Loading weights:  87%|████████▋ | 370/426 [00:02<00:00, 182.77it/s]Loading weights:  92%|█████████▏| 394/426 [00:02<00:00, 192.30it/s]Loading weights:  97%|█████████▋| 414/426 [00:02<00:00, 187.46it/s]Loading weights: 100%|██████████| 426/426 [00:02<00:00, 176.65it/s]
+doc 1/32 8s native_4b=0.005 native_0.8b=0.007 oracle_identity_map=0.004 zeroS_trueattn=11.365 nu2.all_mapped=0.027
+doc 2/32 13s native_4b=0.063 native_0.8b=0.026 oracle_identity_map=0.056 zeroS_trueattn=6.592 nu2.all_mapped=0.404
+doc 3/32 17s native_4b=0.000 native_0.8b=0.000 oracle_identity_map=0.000 zeroS_trueattn=8.529 nu2.all_mapped=0.000
+doc 4/32 21s native_4b=0.000 native_0.8b=0.000 oracle_identity_map=0.000 zeroS_trueattn=5.248 nu2.all_mapped=0.000
+doc 5/32 26s native_4b=0.000 native_0.8b=0.000 oracle_identity_map=0.000 zeroS_trueattn=6.446 nu2.all_mapped=0.109
+doc 6/32 30s native_4b=0.467 native_0.8b=1.176 oracle_identity_map=0.467 zeroS_trueattn=10.716 nu2.all_mapped=1.770
+doc 7/32 34s native_4b=0.131 native_0.8b=0.092 oracle_identity_map=0.145 zeroS_trueattn=12.034 nu2.all_mapped=0.622
+doc 8/32 39s native_4b=2.046 native_0.8b=1.880 oracle_identity_map=2.021 zeroS_trueattn=2.584 nu2.all_mapped=1.864
+doc 9/32 43s native_4b=0.586 native_0.8b=0.546 oracle_identity_map=0.586 zeroS_trueattn=8.513 nu2.all_mapped=6.563
+doc 10/32 47s native_4b=0.951 native_0.8b=1.354 oracle_identity_map=0.952 zeroS_trueattn=7.013 nu2.all_mapped=0.913
+doc 11/32 52s native_4b=0.863 native_0.8b=0.856 oracle_identity_map=0.863 zeroS_trueattn=4.936 nu2.all_mapped=1.199
+doc 12/32 56s native_4b=9.202 native_0.8b=11.075 oracle_identity_map=9.206 zeroS_trueattn=13.073 nu2.all_mapped=8.966
+doc 13/32 60s native_4b=2.927 native_0.8b=2.645 oracle_identity_map=2.925 zeroS_trueattn=5.814 nu2.all_mapped=2.427
+doc 14/32 64s native_4b=0.180 native_0.8b=0.000 oracle_identity_map=0.202 zeroS_trueattn=6.793 nu2.all_mapped=0.897
+doc 15/32 68s native_4b=0.004 native_0.8b=0.002 oracle_identity_map=0.004 zeroS_trueattn=5.720 nu2.all_mapped=0.004
+doc 16/32 73s native_4b=0.005 native_0.8b=0.009 oracle_identity_map=0.005 zeroS_trueattn=14.429 nu2.all_mapped=0.464
+doc 17/32 77s native_4b=0.108 native_0.8b=0.022 oracle_identity_map=0.108 zeroS_trueattn=10.360 nu2.all_mapped=0.221
+doc 18/32 81s native_4b=7.820 native_0.8b=7.601 oracle_identity_map=7.809 zeroS_trueattn=12.848 nu2.all_mapped=7.178
+doc 19/32 86s native_4b=0.035 native_0.8b=0.028 oracle_identity_map=0.035 zeroS_trueattn=9.573 nu2.all_mapped=0.067
+doc 20/32 90s native_4b=0.000 native_0.8b=0.002 oracle_identity_map=0.000 zeroS_trueattn=7.760 nu2.all_mapped=0.029
+doc 21/32 95s native_4b=0.004 native_0.8b=0.004 oracle_identity_map=0.003 zeroS_trueattn=11.326 nu2.all_mapped=2.690
+doc 22/32 99s native_4b=0.429 native_0.8b=0.343 oracle_identity_map=0.425 zeroS_trueattn=9.047 nu2.all_mapped=0.605
+doc 23/32 103s native_4b=4.099 native_0.8b=6.115 oracle_identity_map=4.102 zeroS_trueattn=15.087 nu2.all_mapped=5.753
+doc 24/32 108s native_4b=6.598 native_0.8b=10.209 oracle_identity_map=6.598 zeroS_trueattn=11.308 nu2.all_mapped=12.068
+doc 25/32 112s native_4b=0.000 native_0.8b=0.000 oracle_identity_map=0.000 zeroS_trueattn=7.318 nu2.all_mapped=0.174
+doc 26/32 116s native_4b=0.000 native_0.8b=0.000 oracle_identity_map=0.000 zeroS_trueattn=8.091 nu2.all_mapped=0.650
+doc 27/32 120s native_4b=0.633 native_0.8b=0.677 oracle_identity_map=0.634 zeroS_trueattn=4.527 nu2.all_mapped=1.986
+doc 28/32 125s native_4b=0.014 native_0.8b=0.024 oracle_identity_map=0.014 zeroS_trueattn=10.379 nu2.all_mapped=0.071
+doc 29/32 129s native_4b=0.000 native_0.8b=0.000 oracle_identity_map=0.000 zeroS_trueattn=6.424 nu2.all_mapped=0.000
+doc 30/32 133s native_4b=1.701 native_0.8b=1.139 oracle_identity_map=1.701 zeroS_trueattn=9.226 nu2.all_mapped=2.616
+doc 31/32 138s native_4b=0.001 native_0.8b=0.000 oracle_identity_map=0.001 zeroS_trueattn=9.091 nu2.all_mapped=0.000
+doc 32/32 142s native_4b=2.767 native_0.8b=2.373 oracle_identity_map=2.749 zeroS_trueattn=9.767 nu2.all_mapped=2.159
+# Stage-1 checks qwen3.5-0.8b__qwen3.5-4b:sup1k, h-feature scheme (32 held-out select docs x 32768 tokens, one process)
+
+Boundary NLL = NLL of token L-1, cache of [0, L-2), decode token L-2 (mean over docs).
+
+| arm | mean NLL |
+|---|---|
+| native_4b | 1.3012 |
+| native_0.8b | 1.5064 |
+| oracle_identity_map | 1.3004 |
+| zeroS_trueattn | 8.8105 |
+
+| nu | all_mapped | all mapped via mapped_cache |
+|---|---|---|
+| 2 | 1.9530 | 1.9536 |
+
+## NRMSE per slot: in-sample (train, off the moments) / held-out (select docs)
+
+| nu | k train / held | v train / held | q_pre train / held | k_pre train / held | v_pre train / held | a train / held | b train / held | fallbacks |
+|---|---|---|---|---|---|---|---|---|
+| 2 | 0.5017 / 0.5058 | 0.4036 / 0.4083 | 0.3099 / 0.3213 | 0.2829 / 0.2938 | 0.3467 / 0.3605 | 0.2375 / 0.2487 | 0.1949 / 0.2055 | {} |
+
+### nu = 2, attention layers: train / held-out NRMSE
+
+| layer | k | v |
+|---|---|---|
+| 3 | 0.4786 / 0.4880 | 0.6553 / 0.6648 |
+| 7 | 0.4897 / 0.4958 | 0.5700 / 0.5768 |
+| 11 | 0.5346 / 0.5379 | 0.6168 / 0.6219 |
+| 15 | 0.5532 / 0.5550 | 0.6549 / 0.6587 |
+| 19 | 0.5136 / 0.5152 | 0.6007 / 0.6050 |
+| 23 | 0.4924 / 0.4951 | 0.5730 / 0.5789 |
+| 27 | 0.4718 / 0.4765 | 0.5013 / 0.5072 |
+| 31 | 0.4572 / 0.4627 | 0.2504 / 0.2541 |
+
+### nu = 2, DeltaNet layers: train / held-out NRMSE
+
+| layer | q_pre | k_pre | v_pre | a | b |
+|---|---|---|---|---|---|
+| 0 | 0.1746 / 0.1841 | 0.1739 / 0.1832 | 0.1581 / 0.1674 | 0.1612 / 0.1694 | 0.1429 / 0.1506 |
+| 1 | 0.2830 / 0.2987 | 0.3587 / 0.3787 | 0.3625 / 0.3831 | 0.1932 / 0.2026 | 0.1527 / 0.1606 |
+| 2 | 0.3679 / 0.3862 | 0.3972 / 0.4165 | 0.3856 / 0.4056 | 0.2461 / 0.2588 | 0.1898 / 0.2006 |
+| 4 | 0.4356 / 0.4572 | 0.3957 / 0.4158 | 0.4569 / 0.4806 | 0.2368 / 0.2513 | 0.1631 / 0.1742 |
+| 5 | 0.3854 / 0.4020 | 0.3970 / 0.4148 | 0.4494 / 0.4705 | 0.2417 / 0.2537 | 0.1639 / 0.1734 |
+| 6 | 0.4529 / 0.4681 | 0.3900 / 0.4051 | 0.4684 / 0.4875 | 0.2690 / 0.2796 | 0.1610 / 0.1694 |
+| 8 | 0.4537 / 0.4683 | 0.4001 / 0.4145 | 0.4626 / 0.4799 | 0.2564 / 0.2702 | 0.1690 / 0.1787 |
+| 9 | 0.4376 / 0.4503 | 0.4195 / 0.4329 | 0.4740 / 0.4899 | 0.2470 / 0.2587 | 0.1847 / 0.1948 |
+| 10 | 0.4876 / 0.5014 | 0.4309 / 0.4440 | 0.4807 / 0.4960 | 0.2522 / 0.2625 | 0.1708 / 0.1786 |
+| 12 | 0.4519 / 0.4649 | 0.4090 / 0.4207 | 0.4453 / 0.4584 | 0.2508 / 0.2623 | 0.1673 / 0.1760 |
+| 13 | 0.4967 / 0.5087 | 0.4308 / 0.4421 | 0.4655 / 0.4784 | 0.2870 / 0.2970 | 0.2085 / 0.2164 |
+| 14 | 0.4498 / 0.4602 | 0.4010 / 0.4108 | 0.4692 / 0.4815 | 0.2924 / 0.3017 | 0.2192 / 0.2271 |
+| 16 | 0.4421 / 0.4526 | 0.4097 / 0.4202 | 0.4686 / 0.4810 | 0.2895 / 0.3011 | 0.1700 / 0.1783 |
+| 17 | 0.4188 / 0.4288 | 0.4028 / 0.4127 | 0.4465 / 0.4584 | 0.3238 / 0.3360 | 0.2294 / 0.2389 |
+| 18 | 0.3988 / 0.4105 | 0.3953 / 0.4058 | 0.4217 / 0.4339 | 0.2964 / 0.3077 | 0.2026 / 0.2118 |
+| 20 | 0.3182 / 0.3279 | 0.2880 / 0.2971 | 0.2875 / 0.2961 | 0.2370 / 0.2486 | 0.1939 / 0.2064 |
+| 21 | 0.3210 / 0.3315 | 0.2604 / 0.2696 | 0.3061 / 0.3164 | 0.2354 / 0.2459 | 0.2025 / 0.2146 |
+| 22 | 0.3354 / 0.3469 | 0.3094 / 0.3195 | 0.3577 / 0.3699 | 0.2732 / 0.2841 | 0.2655 / 0.2782 |
+| 24 | 0.2856 / 0.2983 | 0.2431 / 0.2540 | 0.3184 / 0.3322 | 0.2259 / 0.2378 | 0.2236 / 0.2373 |
+| 25 | 0.2973 / 0.3114 | 0.2075 / 0.2184 | 0.2966 / 0.3105 | 0.2409 / 0.2529 | 0.2585 / 0.2711 |
+| 26 | 0.3065 / 0.3218 | 0.2451 / 0.2576 | 0.3310 / 0.3468 | 0.2444 / 0.2584 | 0.2248 / 0.2380 |
+| 28 | 0.1948 / 0.2044 | 0.2278 / 0.2381 | 0.3354 / 0.3517 | 0.2045 / 0.2153 | 0.2616 / 0.2765 |
+| 29 | 0.2625 / 0.2756 | 0.2279 / 0.2395 | 0.3482 / 0.3656 | 0.2076 / 0.2200 | 0.1943 / 0.2066 |
+| 30 | 0.2102 / 0.2205 | 0.2328 / 0.2438 | 0.2947 / 0.3094 | 0.2005 / 0.2117 | 0.1730 / 0.1851 |
+2026-10-21T21:20:17Z DIAG_DONE

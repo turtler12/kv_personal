@@ -1,0 +1,35 @@
+{
+ "method": "ridge_distill",
+ "base": {
+  "corpus": "domain:generic-mix",
+  "n_train": 200,
+  "n_select": 32,
+  "context_len": 31500,
+  "stride": 16,
+  "draw_len": 0,
+  "scan_limit": 160000,
+  "extra_pool": "",
+  "reseed": 0,
+  "chat_wrap": false,
+  "dedupe": false
+ },
+ "learned_kind": null,
+ "learned": null,
+ "ridge_lambda": 0.01,
+ "k_candidates": [
+  1,
+  2,
+  4
+ ],
+ "kv_nu": 8,
+ "kv_center_ridge": false,
+ "seed": 0,
+ "store_tag": "base-nu8",
+ "legacy_id": "",
+ "learned_corpus": null,
+ "legacy_v1_doc_order": false,
+ "base_samples": 393800,
+ "slug": "kvlingo \u00b7 domain:generic-mix n200+32 L31500 s16 scan160000 \u00b7 base nu8 uncentered \u00b7 no learned stage \u00b7 seed0",
+ "calib_key": "3b1546d5a7a4",
+ "run_hash": "5e8e943f7ce6"
+}

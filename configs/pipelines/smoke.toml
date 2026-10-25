@@ -1,0 +1,31 @@
+# GPU smoke: one tiny fit per model family through the real runner + the KVLingo paths and the LoRA control once.
+# No paid steps (allow_paid = false), so the GLM pair (OpenRouter-pinned answers) smokes via `kvt smoke` on the pod.
+# short (seconds) so the injected crash of S6 is retried within minutes
+retry_backoff_s = [10, 30, 60]
+screen_n = 10
+pass = "screen"
+think = ["off"]
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-4b"
+maps = ["smoke"]
+evals = ["quality", "zebralogic@on"]
+arms = ["native:source", "map:smoke", "native:receiver", "qonly:receiver"]
+
+[[jobs]]
+pair = "ministral-3b__mistral-128b"
+maps = ["smoke"]
+evals = ["quality", "zebralogic"]
+arms = ["native:source", "map:smoke", "native:receiver"]
+
+[[jobs]]
+pair = "qwen3-0.6b__qwen3-1.7b"
+maps = ["smoke", "smoke_tok"]
+controls = ["lora_smoke"]
+evals = ["quality", "zebralogic@on"]
+arms = ["native:source", "map:*", "control:*", "native:receiver"]
+
+[[plots]]
+name = "qwen-smoke"
+pairs = ["qwen3-1.7b__qwen3-4b"]
+arms = ["natives", "generic", "task", "controls", "qonly"]

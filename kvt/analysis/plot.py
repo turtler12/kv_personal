@@ -1,0 +1,977 @@
+"""The config-driven bar plot of a ``[[plots]]`` entry: one bar group per eval, 95% document-clustered bootstrap CIs,
+paired statistics on the items common to the compared arms (``-withbreakdown``: one sub-group per ``plot_split`` value).
+
+:func:`build_table` computes every number, :func:`write_csv` writes the tidy table and :func:`draw` renders the PNG
+from that CSV only; :func:`render_by_length` draws score vs prefill length.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import json
+import math
+from collections.abc import Callable, Collection, Mapping, Sequence
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Literal
+
+from kvt.analysis.results import ArmValues, ItemList, pairing, values
+from kvt.analysis.stats import ClusterBoot, Stat
+from kvt.config.keys import h16
+from kvt.config.schema import (
+    EvalRegistry,
+    EvalSpec,
+    GlobalsConfig,
+    JobConfig,
+    MethodConfig,
+    ModelSpec,
+    PairConfig,
+    PipelineConfig,
+    PlotConfig,
+    PlotStats,
+)
+from kvt.evals.base import ArmId
+from kvt.evals.lengths import ItemLength, pair_window
+
+__all__ = ["Bar", "Group", "PairArtifacts", "PlotInputs", "Table", "breakdown_path", "build_table", "draw", "job_evals",
+           "length_bucket", "plot", "read_csv", "render", "render_by_length", "trained_len", "write_csv"]
+
+Phase = Literal["screen", "full"]
+Role = Literal["source", "map", "control", "extra", "receiver", "qonly"]
+PENDING = "-"  # an arm whose map / control has no artifact yet
+
+SECTIONS = {"short": "short context", "long": "long context"}  # EvalSpec.input -> section header
+RECEIVER_HUES = ("#0072B2", "#009E73", "#E69F00", "#CC79A7", "#56B4E9", "#D55E00")  # Okabe-Ito, one per receiver
+MAP_TINTS = (0.55, 0.3, 0.75)  # 1st / 2nd / 3rd generic map of a pair: tints of its hue
+HATCH = {"task": "//", "control": "xx"}
+EXTRA_NATIVE_COLOR = "#9e9e9e"
+QONLY_COLOR = "#404040"
+BUCKET_EDGES = tuple(1024 * 2 ** k for k in range(11))  # 1k ... 1M context-piece tokens
+
+
+def _k(t: int) -> str:
+    return f"{t // 1048576}M" if t >= 1048576 and t % 1048576 == 0 else f"{t // 1024}k" if t % 1024 == 0 else str(t)
+
+
+def length_bucket(tokens: int) -> str:
+    """The by-length bucket of a context piece of ``tokens`` tokens: ``<=1k``, ``1k-2k``, ..., ``512k-1M``, ``>1M``."""
+    if tokens <= BUCKET_EDGES[0]:
+        return f"<={_k(BUCKET_EDGES[0])}"
+    for lo, hi in zip(BUCKET_EDGES, BUCKET_EDGES[1:], strict=False):
+        if tokens <= hi:
+            return f"{_k(lo)}-{_k(hi)}"
+    return f">{_k(BUCKET_EDGES[-1])}"
+
+
+BUCKETS = (length_bucket(0), *(length_bucket(e + 1) for e in BUCKET_EDGES))
+CHANCE_COLOR = "#b0b0b0"
+LENIENT_COLOR = "#d9d9d9"   # strict mean -> format-lenient mean, drawn when it is > 0.01 higher
+LENIENT_LABEL = "format-lenient (unboxed answers)"
+MIX_FIELDS = ("gpu", "tf", "torch", "code_commit")
+MAX_WIDTH_IN = 20.0  # inches
+
+
+# --- inputs ---
+@dataclass(frozen=True)
+class PairArtifacts:
+    """The fitted artifacts of one pair: map / control name -> ``ArtifactRef``; a missing map is drawn "not fitted"."""
+
+    maps: Mapping[str, object] = field(default_factory=dict)
+    controls: Mapping[str, object] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class PlotInputs:
+    """What the plot reads besides configs: artifacts, item lists, bench versions, roots, and the
+    ``lengths_of`` / ``refused_of`` lookups (None: lengths unknown / nothing refused).
+    """
+
+    artifacts: Mapping[str, PairArtifacts]
+    items_of: Callable[[EvalSpec], ItemList]
+    bench_version: Callable[[str], str]
+    root: Path | None = None
+    configs: Path | None = None
+    lengths_of: Callable[[EvalSpec, str], Mapping[str, ItemLength]] | None = None
+    refused_of: Callable[[EvalSpec, str], Collection[str]] | None = None
+
+
+# --- table ---
+@dataclass(frozen=True)
+class Bar:
+    """One bar (or qonly line): the arm's mean over the target items it has, its ``status`` and paired ``diffs``
+    (each Stat on its own common items).
+    """
+
+    arm: str
+    pair: str
+    role: Role
+    label: str
+    face: str
+    edge: str
+    hatch: str
+    stat: Stat | None
+    status: str
+    env: Mapping[str, Sequence[str]]
+    have: int = 0
+    want: int = 0
+    result_key: str = ""
+    diffs: Mapping[str, Stat | None] = field(default_factory=dict)
+    retry_pending: int = 0
+    notes: tuple[str, ...] = ()
+    by_length: Mapping[str, Stat] = field(default_factory=dict)
+    trained: int | None = None
+    lenient: float | None = None   # the format-lenient side score's mean on the same items
+    values: Mapping[str, float] = field(default_factory=dict, repr=False, compare=False)  # item -> value (have)
+
+    @property
+    def n_label(self) -> str:
+        """``n=k`` when complete, else ``n=k/N``."""
+        return f"n={self.have}" if self.have == self.want else f"n={self.have}/{self.want}"
+
+
+@dataclass(frozen=True)
+class Group:
+    """One eval's bar group: labels, section, n / N, the q-only lines and why it draws no numbers (``refused``)."""
+
+    eval_id: str
+    label: str
+    detail: str
+    dataset: str
+    section: str
+    reasoning: bool
+    output: str
+    n: int
+    N: int
+    clusters: int
+    chance: float | None
+    bars: tuple[Bar, ...]
+    qonly: tuple[Bar, ...]
+    scorer: str | None
+    harness_lock: str | None
+    note: str
+    refused: str | None = None
+    window: int | None = None
+    beyond: int = 0
+    over_prefill: int = 0
+    buckets: tuple[str, ...] = ()
+    category: str | None = None   # the ``plot_split`` value of a breakdown sub-group
+
+
+@dataclass(frozen=True)
+class Table:
+    plot: str
+    phase: Phase
+    title: str
+    subtitle: tuple[str, ...]
+    groups: tuple[Group, ...]
+    footer: tuple[str, ...]
+    warnings: tuple[str, ...]
+    rule_box: str
+    inputs_sha: str
+    stats: PlotStats
+    omitted: tuple[str, ...] = ()
+    pairs: Mapping[str, tuple[str, str, int]] = field(default_factory=dict)  # pair -> (source, receiver, window)
+
+    def to_json(self) -> dict[str, object]:
+        def stat(s: Stat | None) -> object:
+            return None if s is None else s.to_json()
+
+        def bar(b: Bar) -> dict[str, object]:
+            return {"arm": b.arm, "pair": b.pair, "role": b.role, "label": b.label,
+                    "status": b.status, "stat": stat(b.stat), "have": b.have, "want": b.want,
+                    "result_key": b.result_key, "retry_pending": b.retry_pending,
+                    "diffs": {k: stat(v) for k, v in b.diffs.items()}, "env": {k: list(v) for k, v in b.env.items()},
+                    "notes": list(b.notes), "by_length": {k: stat(v) for k, v in b.by_length.items()},
+                    "trained": b.trained, "lenient": b.lenient}
+
+        return {"plot": self.plot, "phase": self.phase, "title": self.title,
+                "inputs_sha": self.inputs_sha, "stats": dataclasses.asdict(self.stats),
+                "warnings": list(self.warnings), "footer": list(self.footer), "omitted": list(self.omitted),
+                "groups": [{"eval": g.eval_id, "label": g.label, "detail": g.detail, "dataset": g.dataset,
+                            "section": g.section, "reasoning": g.reasoning, "output": g.output, "n": g.n, "N": g.N,
+                            "screen": g.N < g.n, "clusters": g.clusters, "chance": g.chance, "scorer": g.scorer,
+                            "harness_lock": g.harness_lock, "refused": g.refused, "window": g.window,
+                            "beyond": g.beyond, "over_prefill": g.over_prefill, "buckets": list(g.buckets),
+                            **({} if g.category is None else {"category": g.category}),
+                            "bars": [bar(b) for b in g.bars],
+                            "qonly": [bar(q) for q in g.qonly]} for g in self.groups]}
+
+
+# --- config helpers ---
+def job_evals(jobs: Sequence[JobConfig], registry: EvalRegistry, full: int) -> list[tuple[str, int]]:
+    """(eval id, n) over ``jobs`` in first-seen order, the largest n when several jobs run an eval."""
+    out: dict[str, int] = {}
+    for j in jobs:
+        for i in j.eval_ids(registry):
+            out[i] = max(out.get(i, 0), j.n_for(registry.evals[i], full))
+    return list(out.items())
+
+
+def merged_job(pipeline: PipelineConfig, pair: str) -> tuple[list[JobConfig], JobConfig]:
+    """The pipeline's jobs of ``pair`` merged into one job (first-seen order): what the plot draws of that pair."""
+    jobs = [j for j in pipeline.jobs if j.pair == pair]
+    if not jobs:
+        raise ValueError(f"pair {pair} is in no job of pipeline {pipeline.name} (a plot draws its jobs' evals, arms)")
+
+    def union(attr: str) -> tuple[str, ...]:
+        return tuple(dict.fromkeys(x for j in jobs for x in getattr(j, attr)))
+
+    return jobs, JobConfig(pair=pair, maps=union("maps"), controls=union("controls"), evals=union("evals"),
+                           think=union("think"), arms=union("arms"),
+                           natives={k: v for j in jobs for k, v in j.natives.items()})
+
+
+def trained_len(m: MethodConfig) -> int:
+    """The longest sequence a map recipe trains on: its stage-1 doc length and its stage-2 data length."""
+    return max(m.stage1.docs.context_len, m.stage2.data.context_len if m.stage2 is not None else 0)
+
+
+def method_label(m: MethodConfig) -> str:
+    return "KVLingo" if m.stage2 is not None else "rel-depth ridge"
+
+
+def _tint(hex_color: str, f: float) -> str:
+    h = hex_color.lstrip("#")
+    r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+    return "#{:02x}{:02x}{:02x}".format(*(round(c + (255 - c) * f) for c in (r, g, b)))
+
+
+# --- arm specs ---
+@dataclass(frozen=True)
+class _ArmSpec:
+    arm: ArmId
+    key: str  # Bar.arm
+    pair: str
+    role: Role
+    label: str
+    face: str
+    edge: str
+    hatch: str
+    missing: str | None  # "not fitted" / "not trained": no artifact
+    trained: int | None = None
+
+
+def _refs(names: Sequence[str], have: Mapping[str, object]) -> dict[str, object]:
+    from kvt.evals.arms import ArtifactRef
+
+    return {n: have.get(n) or ArtifactRef(key=PENDING, digest=PENDING) for n in names}
+
+
+def _name(models: Mapping[str, ModelSpec], model: str) -> str:
+    """The display name of a model (``ModelSpec.label``, else its config name)."""
+    return models[model].label or model
+
+
+def _arm_specs(pairs: Sequence[tuple[PairConfig, JobConfig]], spec: EvalSpec, cfg: PlotConfig,
+               inp: PlotInputs, registry: EvalRegistry, endpoints: Mapping[str, object],
+               models: Mapping[str, ModelSpec], *, many: tuple[bool, bool] = (False, False)
+               ) -> tuple[list[_ArmSpec], list[tuple[str, str, str]]]:
+    """The bars of one eval over ``pairs`` and the (bar, source native, receiver native) keys of its paired stats."""
+    from kvt.evals.arms import resolve_arms
+
+    hues: dict[str, str] = {}
+    roles = ("source", "map", "control", "extra", "receiver", "qonly")  # bar order within a pair
+    out: list[_ArmSpec] = []
+    diffs: list[tuple[str, str, str]] = []
+    seen: set[str] = set()
+    for pair, job in pairs:
+        hue = hues.setdefault(pair.receiver, RECEIVER_HUES[len(hues) % len(RECEIVER_HUES)])
+        arts = inp.artifacts.get(pair.name, PairArtifacts())
+        arms = resolve_arms(pair, job, spec, maps=_refs(job.maps, arts.maps),            # type: ignore[arg-type]
+                            controls=_refs(job.controls, arts.controls), endpoints=endpoints,  # type: ignore[arg-type]
+                            evals=registry)
+        S, R = _name(models, pair.source), _name(models, pair.receiver)
+        to = f" → {R}" if many[1] else ""
+        mine: list[_ArmSpec] = []
+        n_generic = 0
+        for a in arms:
+            if a.kind in ("native", "qonly"):
+                key = f"{a.kind}:{a.model}"
+                if (("qonly" if a.kind == "qonly" else "natives") not in cfg.arms) or key in seen:
+                    continue  # a model's native is drawn once per group
+                disp = _name(models, a.model)
+                role, face, edge = ("qonly", QONLY_COLOR, QONLY_COLOR) if a.kind == "qonly" else \
+                    ("source", "white", "black") if a.model == pair.source else \
+                    ("receiver", hue, hue) if a.model == pair.receiver else ("extra", EXTRA_NATIVE_COLOR, "black")
+                nc = (f"{R} no-context" if many[1] else "receiver no-context") if a.model == pair.receiver else \
+                    f"{disp} no-context"
+                label = nc if a.kind == "qonly" else \
+                    (f"{S} native" if many[0] else "source native") if role == "source" else \
+                    (f"{R} native" if many[1] else "receiver native") if role == "receiver" else f"{disp} native"
+                mine.append(_ArmSpec(a, key, pair.name, role, label, face, edge, "", None))
+            elif a.kind == "mapped":
+                name = a.entry
+                method = pair.maps[name].method
+                task = method.task() is not None
+                if ("task" if task else "generic") not in cfg.arms:
+                    continue
+                tint = MAP_TINTS[0] if task else MAP_TINTS[n_generic % len(MAP_TINTS)]
+                n_generic += not task
+                mine.append(_ArmSpec(a, f"{a.label}@{pair.name}", pair.name, "map",
+                                     f"{'task map' if task else 'map'} {name}{to}",
+                                     _tint(hue, tint), hue, HATCH["task"] if task else "",
+                                     "not fitted" if a.map_digest == PENDING else None, trained_len(method)))
+            elif "controls" in cfg.arms:
+                name = a.entry
+                mine.append(_ArmSpec(a, f"control:{name}@{pair.name}", pair.name, "control",
+                                     f"control {name}{to}",
+                                     _tint(hue, MAP_TINTS[0]), hue, HATCH["control"],
+                                     "not trained" if a.ckpt_digest == PENDING else None))
+        mine.sort(key=lambda s: roles.index(s.role))  # stable: config order within a role
+        seen.update(s.key for s in mine)
+        out += mine
+        diffs += [(s.key, f"native:{pair.source}", f"native:{pair.receiver}") for s in mine
+                  if s.role in ("map", "control", "extra")]
+    return out, diffs
+
+
+# --- one group ---
+def _chance(spec: EvalSpec, items: ItemList, ids: Sequence[str]) -> float | None:
+    if spec.chance is not None:
+        return spec.chance
+    k = [items.n_options.get(i, 0) for i in ids]
+    if not k or not all(k):
+        return None
+    return sum(1.0 / x for x in k) / len(k)
+
+
+class _Boots:
+    """One :class:`ClusterBoot` per distinct paired item list of a group, sharing ``n_boot`` / ``boot_seed``."""
+
+    def __init__(self, spec: EvalSpec, items: ItemList, stats: PlotStats) -> None:
+        self.spec, self.items, self.stats = spec, items, stats
+        self.cache: dict[tuple[str, ...], ClusterBoot] = {}
+
+    def of(self, keep: set[str]) -> ClusterBoot:
+        ids, clusters = pairing(self.spec, self.items, keep)
+        if ids not in self.cache:
+            self.cache[ids] = ClusterBoot(ids, clusters, n_boot=self.stats.n_boot, seed=self.stats.boot_seed)
+        return self.cache[ids]
+
+
+def _diffs(arm: str, low: str, high: str, have: Mapping[str, set[str]], vals: Mapping[str, ArmValues],
+           boots: _Boots, stats: PlotStats) -> dict[str, Stat | None]:
+    """Paired differences of ``arm`` vs the ``low`` / ``high`` natives and its gap recovered, on common items."""
+    out: dict[str, Stat | None] = {}
+    for other in (low, high):
+        common = have[arm] & have.get(other, set())
+        if other and common:
+            out[f"vs {other}"] = boots.of(common).diff_ci(vals[arm].values, vals[other].values)
+    common3 = have[arm] & have.get(low, set()) & have.get(high, set())
+    if low and high and common3:
+        out["gap_recovered"] = boots.of(common3).gap_recovered(
+            vals[arm].values, vals[low].values, vals[high].values, require_sig=stats.gap_require_sig,
+            require_positive=stats.gap_require_positive)
+    return out
+
+
+def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, models: Mapping[str, ModelSpec],
+           rules: GlobalsConfig, screen_n: int | None, *, diff_pairs: Sequence[tuple[str, str, str]],
+           windows: Mapping[str, tuple[str, int]], sources: Mapping[str, str], max_prefill: int | None = None,
+           common: bool = False, category: str | None = None) -> Group:
+    """One eval's :class:`Group`; ``screen_n`` None = the full phase. The target = the items every pair answers within
+    its window and ``max_prefill`` (and, with ``category``, whose ``plot_split`` meta value is that category).
+    """
+    from kvt.evals.lengths import pair_walk
+    from kvt.scoring.base import LENIENT, score_file_name, scorer_info
+
+    items = inp.items_of(spec)
+    N = n if screen_n is None else min(screen_n, n)
+    lens: dict[str, Mapping[str, ItemLength]] = {}
+    if inp.lengths_of is not None:
+        for p, (receiver, _) in windows.items():
+            for m in (sources[p], receiver):
+                if m not in lens:
+                    lens[m] = inp.lengths_of(spec, m)
+    if lens:  # each pair's first N answered items; the group plots the shared ones
+        walks = [pair_walk(items.ids, N, w, [lens[sources[p]], lens[r]],
+                           inp.refused_of(spec, p) if inp.refused_of is not None else ())
+                 for p, (r, w) in windows.items()]
+        shared = set.intersection(*(set(kept) for kept, _ in walks))
+        target = [i for i in walks[0][0] if i in shared]
+        beyond = max(skipped for _, skipped in walks)
+    else:
+        target, beyond = list(items.prefix(N)), 0
+    short = N - len(target)  # the eval ran out of items within the window (or the pairs' sets differ)
+    used = target
+    if max_prefill is not None and lens:
+        used = [i for i in used if all(lens[r][i].context <= max_prefill for r, _ in windows.values())]
+    over = len(target) - len(used)
+    if category is not None:
+        used = [i for i in used if items.meta.get(i, {}).get(spec.plot_split or "") == category]
+    wanted = tuple(used)
+    version = inp.bench_version(spec.bench)
+    stats = rules.plot
+    vals: dict[str, ArmValues] = {}
+    for s in specs:
+        if s.missing is None:
+            vals[s.key] = values(spec, s.arm, wanted=wanted, models=models, rules=rules, bench_version=version,
+                                 root=inp.root)
+    lenient = {s.key: values(spec, s.arm, wanted=wanted, models=models, rules=rules, bench_version=version,
+                             root=inp.root, score_file=LENIENT[spec.scorer])
+               for s in specs if s.missing is None and spec.scorer in LENIENT}
+    have = {k: set(v.values) for k, v in vals.items()}
+    if common:  # every bar on the items every arm with rows has (PlotConfig.common)
+        shared = set.intersection(*(h for h in have.values() if h)) if any(have.values()) else set()
+        have = {k: h & shared for k, h in have.items()}
+    lock, refused = None, None
+    if spec.scorer is not None and scorer_info(spec.scorer).harness:
+        locks = {x for k, v in vals.items() if have[k] for x in v.harness_locks}
+        if len(locks) > 1:
+            refused = f"{spec.id}: score rows under harness locks {sorted(map(str, locks))}; re-score every arm in " \
+                      f"one environment"
+        else:
+            lock = next(iter(locks), None)
+    boots = _Boots(spec, items, stats)
+    bucket_of: dict[str, dict[str, str]] = {r: {i: length_bucket(L[i].context) for i in wanted}
+                                           for r, L in lens.items()}
+    bars, qonly = [], []
+    for s in specs:
+        v = vals.get(s.key)
+        k = len(have.get(s.key, ()))
+        stat: Stat | None = None
+        diffs: dict[str, Stat | None] = {}
+        by_length: dict[str, Stat] = {}
+        len_mean: float | None = None
+        if s.missing is not None:
+            status = s.missing
+        elif refused is not None:
+            status = "refused"
+        else:
+            status = "ok" if k and k == len(wanted) else "partial" if k else "pending"
+            if k:
+                stat = boots.of(have[s.key]).mean_ci(v.values)  # type: ignore[union-attr]
+                lv = lenient[s.key].values if s.key in lenient else {}
+                if have[s.key] <= lv.keys():
+                    len_mean = sum(lv[i] for i in have[s.key]) / k
+                for arm, low, high in diff_pairs:
+                    if arm == s.key:
+                        diffs = _diffs(arm, low, high, have, vals, boots, stats)
+                if s.pair in windows and windows[s.pair][0] in bucket_of:
+                    where = bucket_of[windows[s.pair][0]]
+                    for b in BUCKETS:
+                        ids = {i for i in have[s.key] if where[i] == b}
+                        if ids:
+                            by_length[b] = boots.of(ids).mean_ci(v.values)  # type: ignore[union-attr]
+        b = Bar(arm=s.key, pair=s.pair, role=s.role, label=s.label, face=s.face, edge=s.edge, hatch=s.hatch,
+                stat=stat, status=status, env=v.env if v is not None else {}, have=k, want=len(wanted),
+                result_key=v.result_key if v is not None else "", diffs=diffs,
+                retry_pending=v.retry_pending if v is not None else 0, notes=v.notes if v is not None else (),
+                by_length=by_length, trained=s.trained, lenient=len_mean,
+                values={i: v.values[i] for i in have.get(s.key, ())} if v is not None else {})
+        (qonly if s.role == "qonly" else bars).append(b)
+    G = len({items.docs[i] for i in wanted})
+    window = min((w for _, w in windows.values()), default=None) if lens else None
+    detail = f"n={len(wanted)}" + (f" of {n}" if N < n and category is None else "")
+    cut = ([f"n < {N}: ran out"] if short else []) + \
+          ([f"{beyond} > {_k(window)} skipped"] if beyond and window is not None else []) + \
+          ([f"{over} > {_k(max_prefill)} prefill"] if over and max_prefill is not None else [])
+    if cut:
+        detail += "\n" + ", ".join(cut)
+    open_ = [b for b in bars if b.status not in ("ok", "refused")]
+    note = refused or (f"{len(open_)} arm(s) incomplete" if open_ else "")
+    buckets = tuple(b for b in BUCKETS if any(b in x.by_length for x in (*bars, *qonly)))
+    shown = f"{category} {spec.plot_split}" if category is not None and category.isdigit() else category  # 2 needles
+    label = spec.label if category is None else f"{spec.label}: {shown} (n={len(wanted)})"
+    return Group(eval_id=spec.id, label=label, detail=detail, dataset=spec.dataset,
+                 section=SECTIONS[spec.input], reasoning=spec.thinking, output=spec.output_len, n=n, N=N, clusters=G,
+                 chance=_chance(spec, items, wanted), bars=tuple(bars), qonly=tuple(qonly),
+                 scorer=score_file_name(spec.scorer) if spec.scorer else None, harness_lock=lock, note=note,
+                 refused=refused, window=window, beyond=beyond, over_prefill=over, buckets=buckets, category=category)
+
+
+# --- footer ---
+def _footer(groups: Sequence[Group], omitted: Sequence[Group]) -> tuple[list[str], list[str]]:
+    per: dict[str, dict[str, set[str]]] = {}
+    for g in groups:
+        for b in (*g.bars, *g.qonly):
+            d = per.setdefault(b.label, {})
+            for k, vs in b.env.items():
+                d.setdefault(k, set()).update(vs)
+            if b.notes:
+                d.setdefault("notes", set()).update(b.notes)
+    lines, warns = [], []
+    same: dict[str, list[str]] = {}  # one line per distinct provenance, naming the arms that share it
+    for label, d in per.items():
+        if not d:
+            continue
+        parts = [f"backend {'/'.join(sorted(d.get('backend', set()))) or '?'}",
+                 f"GPU {', '.join(sorted(d.get('gpu', set()))) or '?'}",
+                 f"tf {'/'.join(sorted(d.get('tf', set()))) or '?'}",
+                 f"torch {'/'.join(sorted(d.get('torch', set()))) or '?'}",
+                 f"commit {', '.join(sorted(d.get('code_commit', set()))) or '?'}"]
+        if d.get("served"):
+            parts.append(f"served {', '.join(sorted(d['served']))}")
+        same.setdefault("; ".join(parts), []).append(label)
+        if d.get("notes"):
+            lines.append(f"{label}: read from migrated files ({len(d['notes'])} provenance note(s) in the JSON)")
+        for k in MIX_FIELDS:
+            if len(d.get(k, ())) > 1:
+                warns.append(f"WARNING: {label} mixes {k} {', '.join(sorted(d[k]))}")
+    lines[:0] = [f"{'every arm' if len(same) == 1 < len(arms) else ', '.join(arms)}: {env}"
+                 for env, arms in same.items()]
+    if omitted:
+        lines.append("omitted (no rows in this pass): " + ", ".join(
+            f"{g.label} (reasoning {'on' if g.reasoning else 'off'}; {g.eval_id})" for g in omitted))
+    scorers = {}
+    for g in groups:
+        if g.scorer:
+            scorers.setdefault(g.scorer, set()).add(g.harness_lock or "-")
+    if scorers:
+        lines.append("scorers: " + "; ".join(f"{s} (harness lock {', '.join(sorted(locks))})"
+                                             for s, locks in sorted(scorers.items())))
+    warns += [f"WARNING: refused {g.refused}" for g in groups if g.refused]
+    return lines, warns
+
+
+def _inputs_sha(groups: Sequence[Group]) -> str:
+    rows = sorted([g.eval_id, b.arm, b.result_key, g.scorer or "", g.N, b.want, b.have]
+                  for g in groups for b in (*g.bars, *g.qonly))
+    return h16(rows)
+
+
+# --- build ---
+def _load(inp: PlotInputs) -> tuple[EvalRegistry, dict[str, ModelSpec], dict[str, object], GlobalsConfig]:
+    from kvt.config.load import load_endpoints, load_evals, load_globals, load_models
+
+    root = inp.configs
+    return (load_evals(root=root), load_models(root=root), load_endpoints(root=root),  # type: ignore[return-value]
+            load_globals(root=root))
+
+
+def _map_caption(pair: PairConfig, names: set[str]) -> list[str]:
+    out = []
+    for name in sorted(names):
+        e = pair.maps[name]
+        ov = ", ".join(f"{k}={json.dumps(v, default=str)}" for k, v in e.override.items())
+        out.append(f"{name} = {method_label(e.method)}, preset {e.preset}" + (f" + {ov}" if ov else "")
+                   + f"; trained <= {trained_len(e.method)} tokens")
+    return out
+
+
+def _categories(spec: EvalSpec, items: ItemList) -> list[str]:
+    """The eval's ``plot_split`` values: first-seen item order, numeric values ascending."""
+    seen = dict.fromkeys(v for i in items.ids if (v := items.meta.get(i, {}).get(spec.plot_split or "")))
+    return sorted(seen, key=int) if all(v.isdigit() for v in seen) else list(seen)
+
+
+def build_table(cfg: PlotConfig, pipeline: PipelineConfig, *, phase: Phase, inputs: PlotInputs,
+                breakdown: bool = False) -> Table:
+    """Every plotted number of ``cfg``; ``breakdown`` = one sub-group per ``plot_split`` category of an eval."""
+    from kvt.config.load import load_pipeline_pairs
+
+    registry, models, endpoints, rules = _load(inputs)
+    if rules.plot.ci != "percentile95" or rules.plot.cluster_by != "doc":
+        raise ValueError(f"plot statistics {rules.plot.ci} / cluster_by {rules.plot.cluster_by} are not implemented")
+    screen_n = None if phase == "full" else (pipeline.screen_n or rules.runner.screen_n)
+    all_pairs = load_pipeline_pairs(pipeline, root=inputs.configs)
+    pairs = [all_pairs[p] for p in cfg.pairs]
+    jobs = {p.name: merged_job(pipeline, p.name) for p in pairs}
+    per_pair = {p.name: dict(job_evals(jobs[p.name][0], registry, rules.runner.full_n)) for p in pairs}
+    order: dict[str, int] = {}  # eval -> the smallest n the plotted pairs give it, first-seen order
+    for ns in per_pair.values():
+        for eid, n in ns.items():
+            order[eid] = min(order.get(eid, n), n)
+    groups: list[Group] = []
+    many = (len({p.source for p in pairs}) > 1, len({p.receiver for p in pairs}) > 1)
+    for eid, n in order.items():
+        spec = registry.evals[eid]
+        here = [(p, jobs[p.name][1]) for p in pairs if eid in per_pair[p.name]]
+        specs, dp = _arm_specs(here, spec, cfg, inputs, registry, endpoints, models, many=many)
+        windows = {p.name: (p.receiver, pair_window(p, models, rules)) for p, _ in here}
+        sources = {p.name: p.source for p, _ in here}
+        cats: list[str | None] = [None]
+        if breakdown and spec.plot_split is not None:
+            cats = [*_categories(spec, inputs.items_of(spec))] or [None]
+        for cat in cats:
+            g = _group(spec, n, specs, inputs, models, rules, screen_n, diff_pairs=dp, windows=windows,
+                       sources=sources, max_prefill=cfg.max_prefill, common=cfg.common, category=cat)
+            if cat is None or any(b.want for b in g.bars):   # a category with no target items is not drawn
+                groups.append(g)
+    groups, omitted = _arrange(groups)
+    sources = dict.fromkeys(_name(models, p.source) for p in pairs)
+    route = (f"{next(iter(sources))} -> {' / '.join(_name(models, p.receiver) for p in pairs)}" if len(sources) == 1
+             else " / ".join(f"{_name(models, p.source)} -> {_name(models, p.receiver)}" for p in pairs))
+    title = f"{route}  (n={max((b.want for g in groups for b in g.bars), default=0)})"
+    if cfg.max_prefill is not None or cfg.common:
+        title += " — " + ", ".join(([f"items with prefill <= {_k(cfg.max_prefill)} tokens"]
+                                    if cfg.max_prefill is not None else [])
+                                   + (["every arm on the same items"] if cfg.common else []))
+    used = {b.arm for g in groups for b in g.bars if b.role == "map"}
+    sub = [f"{_name(models, p.source)}→{_name(models, p.receiver)}: " + "; ".join(names) for p in pairs
+           if (names := _map_caption(p, {m for m in p.maps if f"map:{m}@{p.name}" in used}))]
+    rule = ["white = source native, solid = receiver native, light = map (one hue per receiver)"]
+    if {"task", "controls"} & set(cfg.arms):
+        rule.append("hatched: // task-specific map, xx control")
+    footer, warns = _footer(groups, omitted)
+    return Table(plot=cfg.name, phase=phase, title=title, subtitle=tuple(sub), groups=tuple(groups),
+                 footer=tuple(footer), warnings=tuple(warns), rule_box="\n".join(rule),
+                 inputs_sha=_inputs_sha(groups), stats=rules.plot, omitted=tuple(g.eval_id for g in omitted),
+                 pairs={p.name: (p.source, p.receiver, pair_window(p, models, rules)) for p in pairs})
+
+
+def _arrange(groups: Sequence[Group]) -> tuple[list[Group], list[Group]]:
+    """(drawn, omitted) groups in section / dataset / reasoning order; evals with no rows this pass are omitted."""
+    rank = {name: i for i, name in enumerate(SECTIONS.values())}
+    first: dict[str, int] = {}
+    for g in groups:
+        first.setdefault(g.dataset, len(first))
+    drawn, omitted = [], []
+    for g in sorted(groups, key=lambda g: (rank[g.section], first[g.dataset], g.reasoning)):
+        (drawn if any(b.have for b in (*g.bars, *g.qonly)) else omitted).append(g)
+    return drawn, omitted
+
+
+# --- compare ---
+def compare(table: Table, inputs: PlotInputs, *, base: str | None = None, evals: Collection[str] = (),
+            arms: Collection[str] = ()) -> list[str]:
+    """Lines per eval: n, mean [95% CI] per arm and the paired difference vs ``base`` (``*`` when its CI excludes 0)."""
+    from fnmatch import fnmatchcase
+
+    registry, _, _, rules = _load(inputs)
+
+    def match(b: Bar, pats: Collection[str]) -> bool:
+        return not pats or any(fnmatchcase(b.arm, x) or fnmatchcase(b.label, x) for x in pats)
+
+    out: list[str] = []
+    for g in table.groups:
+        if evals and not any(fnmatchcase(g.eval_id, x) for x in evals):
+            continue
+        bars = [b for b in (*g.bars, *g.qonly) if b.stat is not None]
+        ref = next((b for b in bars if match(b, [base])), None) if base else \
+            next((b for b in bars if b.role == "receiver"), None)
+        out.append(f"{g.eval_id}  {g.label}  (N={g.N}" + (f"; base {ref.label}" if ref else "; no base") + ")")
+        boots = _Boots(registry.evals[g.eval_id], inputs.items_of(registry.evals[g.eval_id]), rules.plot)
+        for b in (*g.bars, *g.qonly):
+            if not match(b, arms) and b is not ref:
+                continue
+            st = b.stat
+            line = f"  {b.label:<32} {b.n_label:<12} " + (
+                f"{st.mean:.3f} [{st.lo:.3f}, {st.hi:.3f}]" if st is not None else b.status)
+            common = set(b.values) & set(ref.values) if ref is not None and b is not ref else set()
+            if common and st is not None:
+                d = boots.of(common).diff_ci(b.values, ref.values)   # type: ignore[union-attr]
+                sig = "*" if d.lo > 0 or d.hi < 0 else " "
+                line += f"   diff {d.mean:+.3f} [{d.lo:+.3f}, {d.hi:+.3f}]{sig} n={len(common)}"
+            out.append(line)
+    return out
+
+
+# --- csv + draw ---
+CSV_FIELDS = ("eval", "name", "arm", "role", "label", "n", "N", "mean", "lo", "hi", "status", "color", "edge", "hatch",
+              "lenient")
+
+
+def _num(x: float | None) -> str:
+    return "" if x is None or not math.isfinite(x) else repr(float(x))
+
+
+def table_rows(table: Table) -> list[dict[str, object]]:
+    """The tidy rows of ``table``: one per bar / qonly line (in drawing order) and one ``chance`` row per group."""
+    labels = [g.label for g in table.groups]
+    rows: list[dict[str, object]] = []
+    for g in table.groups:
+        name = g.label if labels.count(g.label) == 1 else f"{g.label} ({'think' if g.reasoning else 'no think'})"
+        cat = {} if g.category is None else {"category": g.category}
+        for b in (*g.bars, *g.qonly):
+            st = b.stat
+            rows.append({"eval": g.eval_id, **cat, "name": name, "arm": b.arm, "role": b.role, "label": b.label,
+                         "n": b.have, "N": b.want, "mean": _num(st.mean if st else None),
+                         "lo": _num(st.lo if st else None), "hi": _num(st.hi if st else None), "status": b.status,
+                         "color": b.face, "edge": b.edge, "hatch": b.hatch, "lenient": _num(b.lenient)})
+        if g.chance is not None:
+            rows.append({"eval": g.eval_id, **cat, "name": name, "arm": "chance", "role": "chance", "label": "chance",
+                         "n": "", "N": "", "mean": _num(g.chance), "lo": "", "hi": "", "status": "ok",
+                         "color": CHANCE_COLOR, "edge": CHANCE_COLOR, "hatch": "", "lenient": ""})
+    return rows
+
+
+def write_csv(table: Table, path: Path) -> Path:
+    """The tidy table of ``table`` (a ``# title`` line, then :data:`CSV_FIELDS` rows; + ``category`` if split)."""
+    import csv
+    import io
+
+    buf = io.StringIO()
+    buf.write(f"# {table.title}\n")
+    split = any(g.category is not None for g in table.groups)
+    fields = (CSV_FIELDS[0], "category", *CSV_FIELDS[1:]) if split else CSV_FIELDS
+    w = csv.DictWriter(buf, fieldnames=fields, lineterminator="\n", restval="")
+    w.writeheader()
+    w.writerows(table_rows(table))
+    from kvt.store.atomic import write_bytes_atomic
+
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    write_bytes_atomic(path, buf.getvalue().encode("utf-8"))
+    return path
+
+
+def read_csv(path: Path) -> tuple[str, list[dict[str, str]]]:
+    """(title, rows) of a plot CSV."""
+    import csv
+
+    lines = Path(path).read_text(encoding="utf-8").splitlines()
+    title = lines[0][2:] if lines and lines[0].startswith("# ") else ""
+    return title, list(csv.DictReader(lines[1:] if title else lines))
+
+
+def draw(csv_path: Path, out: Path) -> Path:
+    """Render the bar chart PNG ``out`` from a plot CSV only."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Patch
+
+    title, rows = read_csv(csv_path)
+    groups: dict[tuple[str, str], list[dict[str, str]]] = {}   # (eval, breakdown category) -> rows
+    for r in rows:
+        groups.setdefault((r["eval"], r.get("category") or ""), []).append(r)
+    bars = {e: [r for r in rs if r["role"] not in ("qonly", "chance")] for e, rs in groups.items()}
+    n_bars = sum(len(b) for b in bars.values())
+    cap = max(MAX_WIDTH_IN, 1.1 * len(groups))
+    width = min(cap, max(7.0, 0.16 * n_bars + 0.45 * len(groups) + 2.0))
+    fig, ax = plt.subplots(figsize=(width, 5.0))
+    x = 0.0
+    keys = list(groups)
+    ticks, names = [], []
+    spans: dict[str, tuple[str, list[float]]] = {}   # split eval id -> (its label, x extents of its category groups)
+    legend: dict[str, object] = {}
+    lenient_seen = False
+    for k, e in enumerate(keys):
+        rs = groups[e]
+        g0 = x
+        for r in bars[e]:
+            if r["mean"]:
+                m = float(r["mean"])
+                ax.bar(x, m, width=0.82, color=r["color"], edgecolor=r["edge"], hatch=r["hatch"], linewidth=0.6,
+                       zorder=3)
+                if r.get("lenient") and float(r["lenient"]) > m + 0.01:
+                    ax.bar(x, float(r["lenient"]) - m, bottom=m, width=0.82, color=LENIENT_COLOR, linewidth=0,
+                           zorder=2)
+                    lenient_seen = True
+                if r["lo"] and r["hi"]:
+                    ax.errorbar(x, m, yerr=[[max(0.0, m - float(r["lo"]))], [max(0.0, float(r["hi"]) - m)]],
+                                fmt="none", ecolor="black", elinewidth=0.8, capsize=2.0, zorder=5)
+                if r["n"] != r["N"]:
+                    ax.text(x, min(0.98, float(r["hi"] or m) + 0.01), f"n={r['n']}/{r['N']}", rotation=90,
+                            fontsize=6, ha="center", va="bottom", color="#555555")
+            else:
+                ax.text(x, 0.01, "n/a" if r["status"] in ("pending", "partial") else r["status"], rotation=90,
+                        fontsize=6, ha="center", va="bottom", color="#777777")
+            legend.setdefault(r["label"], Patch(facecolor=r["color"], edgecolor=r["edge"], hatch=r["hatch"],
+                                                label=r["label"]))
+            x += 1.0
+        for r in rs:
+            if r["role"] == "chance" and r["mean"]:
+                ax.hlines(float(r["mean"]), g0 - 0.5, x - 0.5, colors=CHANCE_COLOR, linewidth=1.5, zorder=6)
+                legend.setdefault("chance", Line2D([0], [0], color=CHANCE_COLOR, linewidth=1.5, label="chance"))
+            elif r["role"] == "qonly" and r["mean"]:
+                ax.hlines(float(r["mean"]), g0 - 0.5, x - 0.5, colors=QONLY_COLOR, linestyles="--", linewidth=1.5,
+                          zorder=6)
+                legend.setdefault(r["label"], Line2D([0], [0], color=QONLY_COLOR, linestyle="--", linewidth=1.5,
+                                                     label=r["label"]))
+        ticks.append((g0 + x - 1) / 2)
+        name = rs[0]["name"]
+        cut = name[:name.rfind(" (n=")].rfind(": ") if e[1] else -1   # "<eval>: <category> (n=k)"
+        names.append(name[cut + 2:] if cut >= 0 else name)
+        if cut >= 0:
+            spans.setdefault(e[0], (name[:cut], []))[1].extend((g0 - 0.4, x - 0.6))
+        gap = 0.6 if k + 1 < len(keys) and keys[k + 1][0] == e[0] else 1.2   # an eval's categories sit closer
+        x += gap
+    ax.set_xticks(ticks)
+    ax.set_xticklabels(names, rotation=30 if len(names) > 6 else 0, ha="right" if len(names) > 6 else "center",
+                       fontsize=9)
+    ax.set_xlim(-0.8, max(x - gap, 0.5) - 0.2)
+    if spans:  # each split eval's name under a bracket spanning its categories, below the tick labels
+        fig.canvas.draw()
+        low = min(t.get_window_extent().y0 for t in ax.get_xticklabels())
+        y = ax.transAxes.inverted().transform((0, low))[1] - 0.02
+        for ev, xs in spans.values():
+            tr = ax.get_xaxis_transform()
+            ax.plot([min(xs), max(xs)], [y, y], color="#555555", linewidth=0.9, transform=tr, clip_on=False)
+            ax.text((min(xs) + max(xs)) / 2, y - 0.015, ev, transform=tr, ha="center", va="top", fontsize=9.5,
+                    fontweight="bold", clip_on=False)
+    ax.set_ylim(0, 1.0)
+    ax.set_ylabel("score")
+    ax.yaxis.grid(True, color="#dddddd", linewidth=0.6, zorder=0)
+    ax.set_axisbelow(True)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    ax.set_title(title, loc="left", fontsize=12)
+    if lenient_seen:
+        legend[LENIENT_LABEL] = Patch(facecolor=LENIENT_COLOR, edgecolor="none", label=LENIENT_LABEL)
+    ax.legend(handles=list(legend.values()), loc="upper left", bbox_to_anchor=(1.0, 1.0), frameon=False, fontsize=8.5)
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=130, bbox_inches="tight")
+    plt.close(fig)
+    return out
+
+
+def render(table: Table, out: Path) -> Path:
+    """Write ``table`` as CSV and JSON beside ``out`` and draw the PNG from the CSV."""
+    from kvt.store.atomic import write_json_atomic
+
+    out = Path(out)
+    draw(write_csv(table, out.with_suffix(".csv")), out)
+    write_json_atomic(out.with_suffix(".json"), table.to_json())
+    return out
+
+
+def breakdown_path(out: Path) -> Path:
+    """The ``-withbreakdown`` PNG beside the plot PNG ``out``."""
+    return Path(out).with_name(Path(out).stem + "-withbreakdown.png")
+
+
+def plot(cfg: PlotConfig, pipeline: PipelineConfig, *, phase: Phase, out: Path, inputs: PlotInputs) -> Path:
+    """Build and draw one plot of ``pipeline`` (bar chart, by-length figures, ``-withbreakdown`` bar chart + CSV)."""
+    table = build_table(cfg, pipeline, phase=phase, inputs=inputs)
+    out = render(table, out)
+    render_by_length(table, Path(out).with_name(Path(out).stem + "-by-length.png"))
+    split = build_table(cfg, pipeline, phase=phase, inputs=inputs, breakdown=True)
+    split = dataclasses.replace(split, title=split.title + " — by category")
+    draw(write_csv(split, breakdown_path(out).with_suffix(".csv")), breakdown_path(out))
+    return out
+
+
+EVAL_COLORS = ("#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9", "#000000", "#882255", "#999933",
+               "#44AA99", "#AA4499", "#117733")  # one per eval on the by-length figures
+MAP_MARKERS = ("o", "s", "^", "D", "v", "P")  # one per map of a pair on the by-length figures
+
+
+def _bucket_pos(tokens: int) -> float:
+    """x of a token count on the by-length axis (bucket j centred at j; log2 inside a bucket)."""
+    j = BUCKETS.index(length_bucket(tokens))
+    lo = BUCKET_EDGES[j - 1] if j else BUCKET_EDGES[0] // 2
+    hi = BUCKET_EDGES[j] if j < len(BUCKET_EDGES) else BUCKET_EDGES[-1] * 2
+    t = min(max(tokens, lo), hi)
+    return j - 0.5 + (math.log2(t) - math.log2(lo)) / (math.log2(hi) - math.log2(lo))
+
+
+def render_by_length(table: Table, out: Path) -> list[Path]:
+    """One figure per pair: score vs context-piece length, one colour per eval, marker per map; several pairs write
+    ``<out stem>-<pair>.png``. No file for a pair without lengths.
+    """
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
+
+    out = Path(out)
+    written: list[Path] = []
+    groups = [g for g in table.groups if g.buckets]
+    colour = {g.eval_id: EVAL_COLORS[k % len(EVAL_COLORS)] for k, g in enumerate(groups)}
+    for pair, (source, receiver, window) in table.pairs.items():
+        lines: list[tuple[str, str, str, Mapping[str, Stat], int | None]] = []  # eval, colour, style, points, trained
+        marks: list[str | None] = []
+        maps = list(dict.fromkeys(b.arm for g in groups for b in g.bars
+                                  if b.role == "map" and b.pair == pair and not b.hatch))
+        marker = {a: MAP_MARKERS[k % len(MAP_MARKERS)] for k, a in enumerate(maps)}
+        for g in groups:
+            name = f"{g.label} ({'on' if g.reasoning else 'off'})"
+            for b in g.bars:
+                if b.role == "map" and b.pair == pair and not b.hatch:
+                    lines.append((name, colour[g.eval_id], "-", b.by_length, b.trained))
+                    marks.append(marker[b.arm])
+                elif b.arm == f"native:{receiver}":
+                    lines.append((name, colour[g.eval_id], "--", b.by_length, None))
+                    marks.append(None)
+                elif b.arm == f"native:{source}":
+                    lines.append((name, colour[g.eval_id], ":", b.by_length, None))
+                    marks.append(None)
+        if not any(pts for *_, pts, _ in lines):
+            continue
+        used = [BUCKETS.index(k) for *_, pts, _ in lines for k in pts]
+        trained = sorted({t for *_, t in lines if t})
+        lo = min(used) - 0.5
+        hi = max([*used, _bucket_pos(window), *(_bucket_pos(t) for t in trained)]) + 0.5
+        fig, ax = plt.subplots(figsize=(11, 6.2))
+        for (_, col, style, pts, _t), mk in zip(lines, marks, strict=True):
+            xs = sorted((BUCKETS.index(k), st) for k, st in pts.items())
+            if not xs:
+                continue
+            ax.plot([x for x, _ in xs], [st.mean for _, st in xs], style, color=col, marker=mk,
+                    markersize=4, linewidth=2.0 if style == "-" else 1.2, alpha=1.0 if style == "-" else 0.8)
+            if style == "-":
+                for x, st in xs:
+                    if math.isfinite(st.lo) and math.isfinite(st.hi):
+                        ax.vlines(x, st.lo, st.hi, color=col, linewidth=0.8, alpha=0.5)
+                    ax.annotate(f"{st.n}", (x, st.mean), fontsize=6, color="#555555", xytext=(3, 3),
+                                textcoords="offset points")
+        w = _bucket_pos(window)
+        if w < hi:
+            ax.axvspan(w, hi, color="#eeeeee", zorder=0)
+            ax.text(w, 0.99, f" beyond the {_k(window)} window (not run)", fontsize=8, va="top", color="#777777",
+                    transform=ax.get_xaxis_transform())
+        for t in trained:
+            ax.axvline(_bucket_pos(t), color="#555555", linestyle="-.", linewidth=1.0)
+            ax.text(_bucket_pos(t), 0.02, f" map trained <= {_k(t)}", fontsize=8, rotation=90, va="bottom",
+                    color="#555555", transform=ax.get_xaxis_transform())
+        ticks = list(range(math.ceil(lo), math.floor(hi) + 1))
+        ax.set_xticks(ticks)
+        ax.set_xticklabels([BUCKETS[t] for t in ticks], fontsize=8)
+        ax.set_xlim(lo, hi)
+        ax.set_ylim(0, 1)
+        ax.set_xlabel("context-piece (prefill) length, tokens of the receiver's tokenizer")
+        ax.set_ylabel("score (accuracy / pass@1 / recall / similarity)")
+        ax.grid(True, color="#eeeeee", linewidth=0.6)
+        names = dict.fromkeys(n for n, *_ in lines)
+        handles = [Line2D([0], [0], color=c, linewidth=2.0, label=n)
+                   for n, c in dict.fromkeys((n, col) for n, col, *_ in lines)]
+        if len(maps) > 1:
+            handles += [Line2D([0], [0], color="#333333", linestyle="-", marker=marker[a], linewidth=1.6,
+                               label=f"map {a.removeprefix('map:').split('@')[0]} (n per point)") for a in maps]
+        styles = (("--", f"{receiver} native"), (":", f"{source} native"))
+        handles += [Line2D([0], [0], color="#333333", linestyle=s_, linewidth=1.6, label=lab)
+                    for s_, lab in ((("-", "map (n per point)"),) if len(maps) <= 1 else ()) + styles]
+        ax.legend(handles=handles, fontsize=8, loc="center left", bbox_to_anchor=(1.01, 0.5), frameon=False)
+        ax.set_title(f"{source} -> {receiver}: score vs prefill length, one line per eval "
+                     f"({len(names)} evals; {table.phase})", fontsize=11)
+        fig.text(0.01, 0.005, f"inputs {table.inputs_sha}; same items and values as the bar plot "
+                 f"({table.plot}); points = mean over that bucket's items (95% document-cluster CI on the map)",
+                 fontsize=7, color="#333333")
+        fig.tight_layout(rect=(0, 0.03, 1, 1))
+        dst = out if len(table.pairs) == 1 else out.with_name(f"{out.stem}-{pair}.png")
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(dst, dpi=130)
+        plt.close(fig)
+        written.append(dst)
+    return written
+
+
+def render_nu_sweep(rows: Sequence[Mapping[str, object]], out: Path, *, title: str, footer: str) -> Path:
+    """The stage-1 nu sweep knee plot: held-out boundary NLL and NRMSE vs log2 nu, one panel each."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    ink, mark = "#333333", RECEIVER_HUES[0]
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
+    for ax, key, label in ((axes[0], "heldout_nll", "mean held-out boundary NLL (nats)"),
+                           (axes[1], "nrmse", "pooled held-out NRMSE")):
+        pts = [(int(r["nu"]), float(r[key])) for r in rows if r[key] is not None]   # type: ignore[arg-type]
+        if pts:
+            ax.plot(*zip(*pts, strict=True), color=mark, linewidth=2, marker="o", markersize=8)
+            nu, v = min(pts, key=lambda p: (p[1], p[0]))
+            ax.annotate(f"nu={nu}: {v:.4g}", (nu, v), textcoords="offset points", xytext=(6, 8), color=ink,
+                        fontsize=9)
+        ax.set_xscale("log", base=2)
+        ax.set_xticks([int(r["nu"]) for r in rows], [str(r["nu"]) for r in rows])   # type: ignore[call-overload]
+        ax.minorticks_off()
+        ax.set_xlabel("nu (source layers per target layer)", color=ink)
+        ax.set_ylabel(label, color=ink)
+        ax.grid(True, color="#e0e0e0", linewidth=0.8)
+        for side in ("top", "right"):
+            ax.spines[side].set_visible(False)
+    fig.suptitle(title, fontsize=11, color=ink)
+    fig.text(0.01, 0.01, footer, fontsize=7, color="#666666", wrap=True)
+    fig.tight_layout(rect=(0, 0.06, 1, 0.95))
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=130)
+    plt.close(fig)
+    return out

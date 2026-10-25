@@ -1,0 +1,66 @@
+# Tensor parallelism
+
+TP is a speed knob: no key carries the degree, so a result made at TP 4 is a cache hit for a TP 1 run. Each degree is
+bit-reproducible run to run; TP N vs TP 1 differ by bf16 reduction order (long sampled generations diverge after some
+tokens, accuracy within rerun noise). Code: `kvt/dist/` (group, collectives, sharded layers), `kvt/models/placement.py`
+(layouts), `kvt/pipeline/tensor_parallel.py` (launch). Validation record: `reports/docs_history/TP_VALIDATION.md`.
+
+## How it runs
+* One process per GPU under `torchrun` (NCCL; gloo on CPU for tests). Rank 0 alone writes artifacts, ledger rows and
+  logs. Logits are identical on every rank, so seeded sampling gives identical tokens and control flow; anything sized
+  from local memory is agreed (`tp.agree_min`).
+* The receiver is head-sharded (Megatron: q/k/v and gate/up column-parallel, o_proj / down_proj row-parallel +
+  all-reduce; embeddings, head, norms replicated). The source is replicated, or sharded too when it does not fit and
+  splits. A map applies only the output columns of the rank's local heads (`SlotMap.shard`).
+* With a replicated source the ranks split the source prefills and broadcast the slots (stage 2 and stage-1
+  capture), bitwise what every rank would compute. Stage-1 fp64 moments that do not fit one GPU are sharded over the
+  ranks' hosts (`moments_shard`), gathered on rank 0 for the stats file.
+* `kvt step`, `kvt perf` and `kvt fit` started by hand re-launch themselves under `torchrun` at the
+  planned degree (the runner passes the plan's source sharding as `KVT_TP_SOURCE_SHARDED`).
+
+## Per family
+
+| family | as receiver | as source |
+|---|---|---|
+| GQA (Qwen3, Mistral) | heads (a GQA MoE block is refused) | replicated |
+| Qwen3.5 / Qwen3.8 | attention + DeltaNet heads, per-slot head plans (`shard_deltanet.slot_plan`) | replicated |
+| MLA (GLM-4.7-Flash, GLM-5.3) | heads + whole experts per rank; degree must divide the heads; else expert-only (attention whole, inference only) | heads + experts, or expert-only |
+| Gemma-4 | heads | replicated |
+
+## How the degree is chosen (automatic, per step)
+`--plan` lists every layout. For each step `placement.tp_layout`: the layer split when the step fits one GPU (TP 1);
+else the smallest power-of-2 degree whose ranks split the receiver and fit `(1 - TP_RESERVE)` = 87.5% of a GPU; else
+the layer split over `ceil(total / 0.75 M)` GPUs (weights + map + working set, 25% reserve). Controls always plan
+without TP. Configs keep `[speed] tensor_parallel = "auto"`; never pin a degree. Plan for another pod with
+`kvt run P --plan --gpus 4x288`.
+
+A big-receiver fit (over `WIDE_SHARE` of a GPU) may launch at any fitting TP degree up to the planned widest (`--plan`
+shows `gpus=2|4`). At launch it takes its share of the free GPUs (a ready stats step feeding another such fit counts
+too). Stage-2 per-rank state pins the degree that wrote it. An int `tensor_parallel` fixes the degree.
+
+## OOM handling
+* A GPU OOM (exit 75, or a rank's `out of memory` ledger error) is retried at once at memory scale `0.5 ** OOMs`
+  (`KVT_MEM_SCALE`: every `"auto"` sizer multiplies its room by it). The second OOM widens the layout
+  (`runner.wider`: twice the TP degree when the receiver splits, else a layer split over twice the GPUs). A fresh set
+  of retries starts again from the planned layout at full memory.
+* In-process: decode pools retry once at half the pages (every rank alike); at TP 1 the engine and choice evals
+  recover from an OOM without a restart. A host OOM (cgroup `oom_kill`) fails the step at once.
+
+## Env knobs
+| variable | effect |
+|---|---|
+| `KVT_TP_TIMEOUT_S` | collective timeout (default 7200 s, not NCCL's 10 min) |
+| `KVT_TP_SPLIT_SOURCE=0` | every rank prefills every replicated-source doc (A/B check, exact) |
+| `KVT_TP_LOCKSTEP=1` | debug: raise when ranks disagree at `tp.lockstep` tags |
+| `NCCL_GRAPH_MIXING_SUPPORT=0` | set for rank processes unless already set (faster captured decode graphs) |
+| `KVT_FP8_KERNEL_DIR` | local `finegrained-fp8` kernel snapshot (see below) |
+
+## GLM-5.3 launch checklist
+1. Weights local before launch (a TP launch never downloads): `python -m kvt weights --model glm5.3` and
+   `--model glm4.7-flash` (set `HF_TOKEN` for the Hub rate limit).
+2. FP8 kernels without the Hub (8 ranks hit its rate limit): once online,
+   `python -c "from transformers.integrations.hub_kernels import lazy_load_kernel; lazy_load_kernel('finegrained-fp8')"`,
+   then for the runner `export HF_HUB_OFFLINE=1 KVT_FP8_KERNEL_DIR=$HF_HUB_CACHE/kernels--kernels-community--finegrained-fp8/snapshots/<sha>`.
+   Unset, a load takes the one snapshot in `$HF_HUB_CACHE`. MLA decode under TP runs eager (no CUDA graphs).
+
+Tests: CPU `tests/tp/` (gloo, 2 / 4 ranks, tiny models; TP vs TP 1 logits <= 1e-5), GPU `tests/tp/gpu_validate.py`.

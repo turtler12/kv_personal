@@ -1,0 +1,23 @@
+# S0 smoke of mistral-longdoc.toml: mapped RULER-Mistral items up to 262k on TP 4 with prefill_chunk 8192.
+# screen_n 80 = one item of each of the 78 cells at 4k ... 128k + the first two 262,144-window cells.
+gpus = "auto"
+retries = 0                          # a smoke: an OOM is the answer, not something to retry
+retry_backoff_s = []
+allow_paid = false
+screen_n = 80
+evals = ["ruler_mistral"]
+think = ["off"]
+pass = "screen"
+plots = []
+
+[[jobs]]
+pair = "ministral-3b__mistral-128b"
+maps = ["sup1k_nu16"]
+controls = []
+arms = ["map:sup1k_nu16"]
+n = { ruler_mistral = 80 }
+
+[speed]                              # = mistral-longdoc.toml's
+moments_device = "cpu"
+moments_checkpoint_docs = 1000
+prefill_chunk = 8192

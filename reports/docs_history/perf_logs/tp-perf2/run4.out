@@ -1,0 +1,21 @@
+Thu Oct 22 10:16:38 UTC 2026
+rc=0
+RESULT {"tp": 2, "load_s": 23.33, "stage2": {"train_examples": 64, "heldout_examples": 32, "steps": 8, "eff_batch": 8, "s_per_step": 8.133, "heldout_check_s": [19.03, 3.85], "heldout_s_per_example": 0.12, "heldout_check_s_at_recipe_n": 12.0, "speed": {"recompute": false, "src_cache_bytes": 18411896832, "pack_bytes": 40319442841, "map_chunk": null, "prefix_bytes": 507904, "cont_bytes": 8995979, "memo_bytes": 1006632960}, "peak_gib": 98.08}, "record": {"rule": "early_stop", "curve": [[0, 6.993745297193527], [4, 6.991663336753845], [8, 6.993030339479446]], "best_step": 4, "best_kl": 6.991663336753845, "stopped_at": 8, "stop_reason": "steps", "steps": 8, "improved": true, "selection": "train_fp32", "n_train": 64, "n_heldout": 32, "trainable_slots": ["k", "v"], "trainable_params": 18874368, "speed": {"recompute": false, "src_cache_bytes": 18411896832, "pack_bytes": 40319442841, "map_chunk": n
+PROFILE {"world": 2, "step_s": [52.858, 6.073, 7.026, 5.695, 25.644, 7.082, 6.36, 8.055], "phases_total_s": {"backward": 12.33, "teacher": 42.875, "source": 4.761, "student": 19.671, "losses": 40.478, "grad_sync": 0.017, "grad_clip": 0.06, "heldout": 22.884}, "phases_n": {"backward": 34, "teacher": 128, "source": 46, "student": 46, "losses": 24, "grad_sync": 8, "grad_clip": 8, "heldout": 2}, "window_steps": 2, "kernel_s_by_kind": {"other": 35.502, "nccl": 2.845, "gemm": 9.902}, "kernel_n_by_kind": {"other": 74222, "nccl": 7172, "gemm": 18682}, "top_kernels": [[13.369, 1, "ProfilerStep*"], [7.902, 16, "phase::teacher"], [2.978, 6, "phase::losses"], [2.882, 6, "phase::student"], [2.597, 1024, "## Call CompiledFxGraph furduinwmbwbqch5oyybnviekaao7wwlcd6bnyzt66ko2vlftix5 ##"], [2.205, 1576, "void pytorch_flash::flash_fwd_kernel<Flash_fwd_kernel_traits<128, 128, 64, 4, false, false"], [1.423,
+teacher: span 7.902 s, kernel busy 7.794 s (98.6%); gaps>1ms total 0.024 s
+gap 5.2 ms: [(5.3, 'aten::linear'), (5.3, 'aten::matmul'), (5.2, 'aten::mm')]
+gap 3.7 ms: [(4.0, 'aten::linear'), (4.0, 'aten::matmul'), (4.0, 'aten::mm')]
+gap 2.5 ms: [(2.5, 'aten::linear'), (2.5, 'aten::matmul'), (2.5, 'aten::mm')]
+gap 2.3 ms: [(2.4, 'aten::linear'), (2.4, 'aten::matmul'), (2.4, 'aten::mm')]
+gap 2.1 ms: [(2.2, 'aten::linear'), (2.2, 'aten::matmul'), (2.2, 'aten::mm')]
+gap 1.8 ms: [(1.7, 'aten::linear'), (1.7, 'aten::matmul'), (1.7, 'aten::mm')]
+window 13.393 s, kernel busy 13.004 s (97.1%), kernels 70978
+{'gemm': 6.713, 'flash': 3.186, 'nccl': 1.423, 'other': 0.889, 'triton': 0.794}
+phase::backward 6 0.000 s span
+phase::grad_clip 2 0.022 s span
+phase::grad_sync 2 0.005 s span
+phase::losses 6 2.978 s span
+phase::source 6 0.895 s span
+phase::student 6 2.882 s span
+phase::teacher 16 7.902 s span
+Thu Oct 22 10:19:53 UTC 2026

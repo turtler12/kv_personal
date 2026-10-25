@@ -1,0 +1,11 @@
+--- a/scripts/data/synthetic/qa.py
++++ b/scripts/data/synthetic/qa.py
+@@ -203,7 +203,7 @@
+                 break
+             except:
+                 if used_docs > incremental:
+-                    used_docs -= incremental
++                    used_docs = max(used_docs - incremental, len(QAS[index + args.pre_samples]['context']))
+
+         if args.remove_newline_tab:
+             input_text = ' '.join(input_text.replace('\n', ' ').replace('\t', ' ').strip().split())

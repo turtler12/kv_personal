@@ -1,0 +1,29 @@
+{
+ "pair": "qwen3-1.7b__qwen3-8b",
+ "map": "sup1k",
+ "n": 8,
+ "load_s": 11.1,
+ "gpu": "NVIDIA H200",
+ "torch": "2.9.1+cu128",
+ "tf": "5.20.1",
+ "time": "2026-10-21T10:01:30Z",
+ "stage2": {
+  "train_examples": 16,
+  "heldout_examples": 8,
+  "steps": 6,
+  "eff_batch": 8,
+  "s_per_step": 3.967,
+  "heldout_check_s": [
+   3.77,
+   0.89,
+   0.89
+  ],
+  "heldout_s_per_example": 0.111,
+  "heldout_check_s_at_recipe_n": 11.1,
+  "speed": {
+   "recompute": false,
+   "src_cache_bytes": 5839568896
+  },
+  "peak_gib": 53.66
+ }
+}

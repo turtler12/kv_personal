@@ -1,0 +1,160 @@
+/root/kvc-test/tp-fix-r2/.venv/lib/python3.12/site-packages/torch/profiler/profiler.py:509: UserWarning: Profiler won't be using warmup, this can skew profiler results
+  warn("Profiler won't be using warmup, this can skew profiler results")
+/root/kvc-test/tp-fix-r2/.venv/lib/python3.12/site-packages/torch/profiler/profiler.py:509: UserWarning: Profiler won't be using warmup, this can skew profiler results
+  warn("Profiler won't be using warmup, this can skew profiler results")
+2026-10-22 10:31:51,552 r0 kvt.models.placement INFO layout qwen3-1.7b -> qwen3-32b: 2 GPUs: tensor parallel 2, source replicated, receiver head-sharded (rank 0 of 2)
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   1%|          | 2/311 [00:00<00:29, 10.46it/s]Loading weights:   1%|          | 2/311 [00:00<00:25, 11.89it/s]Loading weights:  13%|█▎        | 39/311 [00:00<00:01, 159.99it/s]Loading weights:  16%|█▌        | 49/311 [00:00<00:01, 216.30it/s]Loading weights:  23%|██▎       | 72/311 [00:00<00:01, 221.55it/s]Loading weights:  29%|██▉       | 90/311 [00:00<00:00, 291.53it/s]Loading weights:  35%|███▌      | 109/311 [00:00<00:00, 271.20it/s]Loading weights:  41%|████      | 126/311 [00:00<00:00, 309.53it/s]Loading weights:  46%|████▌     | 142/311 [00:00<00:00, 288.86it/s]Loading weights:  51%|█████▏    | 160/311 [00:00<00:00, 314.34it/s]Loading weights:  58%|█████▊    | 180/311 [00:00<00:00, 313.52it/s]Loading weights:  64%|██████▍   | 199/311 [00:00<00:00, 338.46it/s]Loading weights:  69%|██████▉   | 214/311 [00:00<00:00, 318.42it/s]Loading weights:  76%|███████▌  | 235/311 [00:00<00:00, 337.59it/s]Loading weights:  80%|███████▉  | 248/311 [00:00<00:00, 316.81it/s]Loading weights:  87%|████████▋ | 270/311 [00:00<00:00, 321.87it/s]Loading weights:  90%|█████████ | 281/311 [00:01<00:00, 318.37it/s]Loading weights:  97%|█████████▋| 303/311 [00:01<00:00, 322.29it/s]Loading weights: 100%|██████████| 311/311 [00:01<00:00, 303.85it/s]
+Loading weights: 100%|██████████| 311/311 [00:01<00:00, 283.00it/s]
+2026-10-22 10:31:54,687 r0 kvt.models.kernels INFO kernels: inductor fusion on cuda:0 (capability 9.0): fast path
+2026-10-22 10:31:54,930 r0 httpx INFO HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen3-1.7B/tree/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+2026-10-22 10:31:55,056 r0 httpx INFO HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen3-1.7B/tree/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e?recursive=true&expand=false "HTTP/1.1 200 OK"
+2026-10-22 10:31:55,646 r0 httpx INFO HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen3-1.7B "HTTP/1.1 200 OK"
+2026-10-22 10:32:01,221 r0 kvt.models.kernels INFO kernels: sdpa cudnn_attention on cuda:0 (capability 9.0): fast path
+2026-10-22 10:32:01,239 r0 kvt.models.kernels INFO kernels: sdpa flash_attention on cuda:0 (capability 9.0): fast path
+2026-10-22 10:32:01,256 r0 kvt.models.kernels INFO kernels: sdpa efficient_attention on cuda:0 (capability 9.0): fast path
+Loading weights:   0%|          | 0/707 [00:00<?, ?it/s]Loading weights:   0%|          | 0/707 [00:00<?, ?it/s]Loading weights: 100%|██████████| 707/707 [00:00<00:00, 9734.28it/s]
+Loading weights: 100%|██████████| 707/707 [00:00<00:00, 8829.01it/s]
+2026-10-22 10:32:11,139 r0 httpx INFO HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen3-32B/tree/9216db5781bf21249d130ec9da846c4624c16137/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+2026-10-22 10:32:11,255 r0 httpx INFO HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen3-32B/tree/9216db5781bf21249d130ec9da846c4624c16137?recursive=true&expand=false "HTTP/1.1 200 OK"
+2026-10-22 10:32:11,877 r0 httpx INFO HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen3-32B "HTTP/1.1 200 OK"
+2026-10-22 10:32:14,340 r0 kvt.models.kernels INFO kernels: bf16 gemm fp32 out on cuda:0 (capability 9.0): fast path
+stage-1 capture 2/2 docs, 0s (slot cache hits: source 2, receiver 2)
+2026-10-22 10:32:14,531 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:14,636 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:14,705 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:14,776 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:14,856 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:14,929 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:15,002 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:15,076 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:15,149 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:15,222 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:15,295 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:15,367 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:15,440 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:15,513 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:15,586 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:15,660 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:15,733 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:15,806 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:15,880 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:15,953 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:16,027 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:16,100 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:16,174 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:16,247 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:16,321 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:16,394 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:16,467 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:16,541 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:16,614 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:16,687 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:16,760 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:16,834 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:16,907 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:16,981 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:17,055 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:17,128 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:17,202 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:17,275 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:17,348 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:17,422 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:17,495 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:17,569 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:17,642 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:17,716 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:17,789 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:17,863 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:17,937 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:18,010 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:18,083 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:18,153 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:18,226 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:18,300 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:18,373 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:18,447 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:18,520 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:18,593 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:18,667 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:18,740 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:18,813 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:18,886 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:18,959 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:19,033 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:19,106 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:19,179 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:19,253 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:19,290 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:19,328 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:19,365 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:19,402 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:19,440 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:19,477 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:19,514 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:19,551 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:19,588 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:19,625 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:19,663 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:19,700 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:19,737 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:19,774 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:19,811 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:19,848 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:19,885 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:19,922 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:19,960 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:19,996 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:20,031 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:20,066 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:20,103 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:20,140 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:20,177 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:20,214 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:20,285 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:20,358 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:20,431 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:20,504 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:20,578 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:20,651 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:20,724 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:20,797 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:20,871 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:20,944 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:21,017 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:21,090 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:21,163 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:21,237 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:21,310 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:21,381 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:21,449 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:21,523 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:21,597 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:21,671 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:21,745 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:21,819 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:21,893 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:21,967 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:22,042 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:22,116 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:22,191 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:22,265 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:22,340 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:22,414 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:22,489 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:22,563 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:22,638 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:22,712 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:22,786 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:22,861 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+2026-10-22 10:32:22,935 r0 kvt.methods.ridge INFO ridge solve: float32 Cholesky failed or non-finite (p=8192); re-solving in float64
+held-out pass (base) docs 1/1, 2s (slot cache hits: source 1, receiver 1)
+reldepth_ridge nu=8: intercept {'k': 'none', 'v': 'none'}; held-out NRMSE {'k': 8.591499902663621, 'v': 129.90763911894666, 'pooled': 88.46091544878396}
+kl_distill: adapter lowrank on ['k', 'v'], 18,874,368 trainable params; 64 train / 32 held-out examples; speed {'recompute': False, 'src_cache_bytes': 18411896832, 'pack_bytes': 40229022822, 'map_chunk': None, 'prefix_bytes': 507904, 'cont_bytes': 8995979, 'memo_bytes': 1006632960}
+stage 2 step 0 held-out KL from step0-59095bf7aaf80739.json
+stage 2 step 0 (untrained) held-out KL 6.99375
+2026-10-22 10:32:36,589 r0 kvt.models.kernels INFO kernels: flash varlen on cuda:0 (capability 9.0): fast path
+stage 2 step 4/8: train loss 6.99958, held-out KL 6.98385 (best 6.98385 @ 4), 11.13s/step
+stage 2 step 8/8: train loss 6.97700, held-out KL 6.98461 (best 6.98385 @ 4), 9.55s/step
+kl_distill: best held-out KL 6.98385 @ step 4 (stopped at 8, steps)
+RESULT {"tp": 2, "load_s": 22.6, "stage2": {"train_examples": 64, "heldout_examples": 32, "steps": 8, "eff_batch": 8, "s_per_step": 8.098, "heldout_check_s": [18.99, 3.85], "heldout_s_per_example": 0.12, "heldout_check_s_at_recipe_n": 12.0, "speed": {"recompute": false, "src_cache_bytes": 18411896832, "pack_bytes": 40229022822, "map_chunk": null, "prefix_bytes": 507904, "cont_bytes": 8995979, "memo_bytes": 1006632960}, "peak_gib": 98.31}, "record": {"rule": "early_stop", "curve": [[0, 6.993745863437653], [4, 6.983849763870239], [8, 6.984609961509705]], "best_step": 4, "best_kl": 6.983849763870239, "stopped_at": 8, "stop_reason": "steps", "steps": 8, "improved": true, "selection": "train_fp32", "n_train": 64, "n_heldout": 32, "trainable_slots": ["k", "v"], "trainable_params": 18874368, "speed": {"recompute": false, "src_cache_bytes": 18411896832, "pack_bytes": 40229022822, "map_chunk": null, "prefix_bytes": 507904, "cont_bytes": 8995979, "memo_bytes": 1006632960}}}
+PROFILE {"world": 2, "step_s": [51.428, 6.022, 7.008, 5.765, 25.478, 7.069, 6.346, 8.052], "phases_total_s": {"backward": 12.385, "teacher": 42.804, "source": 4.753, "student": 19.72, "losses": 40.406, "grad_sync": 0.019, "grad_clip": 0.061, "heldout": 22.833}, "phases_n": {"backward": 34, "teacher": 128, "source": 46, "student": 46, "losses": 24, "grad_sync": 8, "grad_clip": 8, "heldout": 2}, "window_steps": 2, "kernel_s_by_kind": {"other": 35.475, "nccl": 2.832, "gemm": 9.923}, "kernel_n_by_kind": {"other": 74223, "nccl": 7172, "gemm": 18682}, "top_kernels": [[13.348, 1, "ProfilerStep*"], [7.898, 16, "phase::teacher"], [2.97, 6, "phase::losses"], [2.881, 6, "phase::student"], [2.607, 1024, "## Call CompiledFxGraph furduinwmbwbqch5oyybnviekaao7wwlcd6bnyzt66ko2vlftix5 ##"], [2.207, 1576, "void pytorch_flash::flash_fwd_kernel<Flash_fwd_kernel_traits<128, 128, 64, 4, false, false"], [1.416, 3582, "nccl:all_reduce"], [1.408, 3578, "ncclDevKernel_AllReduce_Sum_bf16_RING_LL(ncclDevKernelArgsStorage<4096ul>)"], [1.314, 1888, "nvjet_tst_256x160_64x4_1x2_h_bz_coopA_TNT"], [1.197, 1024, "## Call CompiledFxGraph f3xkz55zce2iqyb64xiioyn2phtzbg3omlmpdx2r3otgezlhz46k ##"], [0.968, 384, "void pytorch_flash::flash_bwd_dq_dk_dv_loop_seqk_parallel_kernel<Flash_bwd_kernel_traits<1"], [0.889, 6, "phase::source"], [0.786, 1364, "nvjet_tst_320x128_64x3_1x2_h_bz_coopB_TNT"], [0.551, 596, "nvjet_tst_256x152_64x4_1x2_h_bz_coopA_TNT"], [0.504, 2036, "nvjet_tst_320x128_64x3_1x2_h_bz_coopB_NNT"], [0.411, 440, "nvjet_tst_192x208_64x4_2x1_v_bz_coopB_TNT"], [0.392, 384, "## Call CompiledFxGraph fa5z3ntpl635mh5po5l35leylkaoebhsi4ggwqtszln6mabdlcld ##"], [0.376, 384, "## Call CompiledFxGraph f3zwymlaijqf3khx6pblull3lfdlb44chxvi6tezkjtrllcdczuk ##"], [0.366, 576, "nvjet_tst_256x160_64x4_2x1_v_bz_coopA_TNT"], [0.337, 440, "nvjet_tst_192x192_64x4_1x2_h_bz_coopB_TNN"], [0.298, 168, "## Call CompiledFxGraph fapplykzzeovg7elhxm5fg37emyg2a5apbnb7djin7wxu6mbnmdz ##"], [0.276, 632, "nvjet_tst_128x272_64x4_2x1_v_bz_coopA_TNT"], [0.263, 512, "nvjet_tst_168x128_64x5_1x2_h_bz_TNN"], [0.258, 1198, "## Call CompiledFxGraph fch5xy3pqkdepxo54xlq3jkrh2pmmol34qgoh7sd46eq67lt4fdi ##"], [0.24, 1576, "triton_poi_fused__unsafe_view_mul_silu_0"]]}

@@ -1,0 +1,2 @@
+# Experiment outputs are immutable artifacts. Preserve bytes and avoid text normalization.
+results/** binary

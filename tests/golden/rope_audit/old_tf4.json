@@ -1,0 +1,24 @@
+{
+ "_env": {
+  "torch": "2.9.1+cu128",
+  "transformers": "4.57.3"
+ },
+ "ministral-3b.k": {
+  "attention_scaling": 1.0,
+  "convention": "half_split",
+  "head_dim": 128,
+  "rotary_dim": 128
+ },
+ "mistral-128b.k": {
+  "attention_scaling": 1.4158883083359672,
+  "convention": "half_split",
+  "head_dim": 128,
+  "rotary_dim": 128
+ },
+ "qwen3-8b.k": {
+  "attention_scaling": 1.0,
+  "convention": "half_split",
+  "head_dim": 128,
+  "rotary_dim": 128
+ }
+}

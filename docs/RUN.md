@@ -1,0 +1,127 @@
+# Running experiments
+
+An experiment is one pipeline TOML (`configs/pipelines/<p>.toml`). The runner builds its DAG (answers / traces,
+stats -> fit, natives, controls, evals, scores, plots), runs every step that is not done, and pushes results to
+durable storage. Every step is keyed by its inputs, so re-running only adds what changed.
+
+## The pipeline file
+
+Minimal (`configs/pipelines/example.toml`):
+```toml
+evals = ["screen9"]
+think = ["off"]
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-8b"
+maps = ["sup1k_tok"]
+```
+
+| field | default | meaning |
+|---|---|---|
+| `evals` | - (pipeline or job) | datasets, pinned ids `"<dataset>@<mode>"`, suites (`configs/evals/suites.toml`; canonical `screen9chat`: every eval chat-formatted, D49) |
+| `think` | - (pipeline or job) | thinking modes for unpinned datasets: `["off"]`, `["on"]`, `["off", "on"]` |
+| `pass` | `"screen"` (globals `[runner]`) | `"screen"` = first `screen_n` answered items; `"full"` = screens + `full_n` (500) |
+| `screen_n` | 100 (globals `[runner]`) | screen size |
+| `allow_paid` | false | needed for any OpenRouter step (answers / natives on an `openrouter:` backend, QMSum judge) |
+| `gpus` | `"auto"` | every visible GPU |
+| `retries`, `retry_backoff_s` | 3, `[60, 300, 900]` (globals) | step retries |
+| `[speed]` | all `"auto"` | speed-only knobs (`kvt.config.schema.SpeedConfig`), never keyed |
+| `[[jobs]] pair` | required | `configs/pairs/<src>__<rcv>.toml` |
+| `maps`, `controls` | none | recipe names from `configs/recipes.toml` |
+| `evals`, `think` | the pipeline's | per-job override |
+| `arms` | both natives, every map / control, `qonly:receiver` | `native:source\|receiver\|<model>`, `qonly:<model>`, `map:<name\|glob>`, `control:<name\|glob>` |
+| `natives` | none | backend per extra native model (`"hf"`, `"openrouter:<endpoint>"`, `"auto"`) |
+| `n`, `n_all` | `full_n` | answered items per eval id / dataset, or for all evals |
+| `[[plots]] name, pairs` | one plot per pair | pairs drawn side by side (one source into several receivers = a ladder) |
+| `arms` (plot) | `["natives", "generic", "qonly"]` when defaulted | also `task`, `controls` |
+| `max_prefill`, `common` | none, false | only items with context <= L tokens; every bar on the items every arm has |
+
+Inspect: `python -m kvt show pipelines <p>` (resolved config + plan), `python -m kvt list pipelines|pairs|evals|steps`.
+
+## Driving a run (lead VM)
+
+Registry: `~/.config/kvt/pods` (`<name> <ssh args...>` per line) and `~/.config/kvt/runs` (`<pod> <pipeline.toml>
+<hot root> [checkout dir]`, `#` comments), read by `scripts/board.py` and `scripts/pod.sh`.
+```
+scripts/pod.sh <pod> setup configs/pipelines/X.toml   # new pod: code + venv + weights + kvt up (scripts/pod_setup.sh)
+scripts/pod.sh <pod> deploy [branch]                  # existing pod: fetch + fast-forward the checkout (default lily)
+scripts/pod.sh <pod> up configs/pipelines/X.toml [Y.toml ...]   # start the runner detached (one runner, one DAG)
+python3 scripts/board.py --watch 60                   # every run: progress, ETA, failures, GPUs, alerts
+python3 scripts/board.py --alerts --watch 300         # only new alerts (for a Monitor tool); --html FILE: a page
+scripts/pod.sh <pod> status configs/pipelines/X.toml  # kvt status on the pod
+scripts/pod.sh <pod> logs X [step glob] [-n 200]      # runner log, or the newest log of a matching step
+scripts/pod.sh <pod> stop configs/pipelines/X.toml    # pause the runner; partial rows are pushed
+scripts/pod.sh <pod> plots configs/pipelines/X.toml   # plots -> ~/kv_cache/final_plots/
+```
+To change evals, `n`, `pass` or maps: edit the TOML, commit, push, `pod.sh <pod> deploy`, `pod.sh <pod> up` again.
+There are no flags: the runner always runs the current plan, adds only the new nodes and reuses everything done.
+`up` after `stop` resumes on any pod (each step from its last checkpoint; durable state is restored first).
+
+## On the pod (`cd /root/kvc && source scripts/env.sh`)
+```
+python -m kvt up P [P2 ...]             # runner detached, log $KVT_HOT/_hot/runner-<p>.log; returns once planned + claimed
+python -m kvt run P [--only fit] [--match '<src>__<rcv>/*']   # foreground (part of) the DAG
+python -m kvt run P --plan [--gpus 2x150]   # DAG, layouts, paid steps, what changed; runs nothing
+python -m kvt status P [--json]         # reads runs/<p>/status.json (<1 s): steps, progress, ETA, eval x arm, alerts
+python -m kvt stop P                    # pause the runner (default --pause); '*' = any runner; a step glob = those steps
+python -m kvt stop 'fit-*' --finalize   # keep the best stage-2 checkpoint and finish now
+python -m kvt compare P --phase screen [--evals 'ruler*'] [--arms ...] [--base 'receiver native']
+python -m kvt plot P [plot] --phase screen [--redraw] [--export [DIR]]
+python -m kvt score P --lenient         # format-lenient MATH-500 side scores of existing results (CPU); then kvt plot P
+python -m kvt gc [--dry-run] [--compile-caches]   # free hot caches no pending step of any pipeline needs
+```
+* Several pipelines in one `up` / `run` share one runner and one DAG; a step they share runs once.
+* `compare` and `plot` default to `--phase full`; pass `--phase screen` for screen results. Both are read-only (no
+  claim, no push) over whatever results exist on hot; missing arms show n/a. `--redraw` re-renders the PNG from its
+  CSV (~1 s); `--export` copies PNG + CSV to `<durable>/final_plots/`. Plot files: `runs/<p>/plots/<plot>-<phase>.png`
+  + `.json` (every number) + `.csv`.
+* `compare` prints per eval n, mean [95% CI] per arm and the paired difference vs `--base` (`*`: the CI excludes 0).
+* MATH-500 bars get a light grey segment up to the format-lenient score (`<result>.scores/math500_lenient@v1.jsonl`:
+  an unboxed final answer is verified too) when it is > 0.01 above the strict mean; strict scores are unchanged.
+  The math500 score step writes it going forward; `kvt score P --lenient` back-fills existing results.
+
+## Screen vs full
+`pass = "screen"` (default) runs each eval's first 100 answered items per pair, scores and plots them, then the
+runner exits. Stay at screen until the user asks for 500: then `pass = "full"` adds only the full nodes (a screen is a
+prefix of the full set; keys depend on (eval, arm, n), never on the pass or the eval list).
+
+## Choosing nu (stage-1 sweep)
+```
+python -m kvt fit --pair qwen3-1.7b__qwen3-8b --map sup1k_tok --nu 2,4,8,16
+```
+One moments pass (the durable stats artifact when it exists), every nu solved and scored on the select docs by the
+held-out boundary NLL + NRMSE; output `$KVT_HOT/stats/<pair>/<stats_key>/nu-sweep-<key>/` (`table.md`, `table.json`,
+`knee.png`). Resumable; each nu's solve is reused by a later fit of that nu. The user picks nu; set it in the recipe.
+Timing without data: `python -m kvt perf --pair P --map M --stage nu --nu 2,4,8 --n 8`.
+
+## Pods and GPUs
+* `gpus = "auto"`: every visible GPU. Each step's GPU count, layout and TP degree are chosen from GPU memory
+  (`docs/TP.md`); `--plan` lists them. Plan for another pod: `kvt run P --plan --gpus 2x150` (count x GB).
+* A GPU holding > 2 GB that no step of this runner holds counts as busy. One runner per pod: share a pod by running
+  all its pipelines in one `up`.
+* `/dev/shm` must hold the weights of models with `hf_cache = "shm"` (all models of the job's pairs); large models
+  (`hf_cache = "disk"`) go to `$KVT_HOT/_hot/weights`.
+
+## Storage
+
+| where | what | durable? |
+|---|---|---|
+| `/workspace/kvt` (geesefs, `KVT_DURABLE`) | `data/` pins, `policy/` answer sets, `maps/`, `controls/`, `results/` + scores, `runs/<p>/` (plan, status, events, plots), `stats/*/*/record.json`, resume A/B slots, `final_plots/`, `WRITERS/` claims | yes: the one durable root |
+| `/root/kvt` (`KVT_HOT`) | every step writes here; the runner pushes durable paths as outputs land (partial rows every `push_every_s`, and on stop) | mirror |
+| `/root/kvt/_hot` | venv, scorer envs, compile caches, teacher memos, tokcache, ledgers, runner logs | hot only |
+| `/dev/shm/hf-hub`, `_hot/weights` | model weights | hot only (re-fetched) |
+| `stats/<pair>/<key>/moments*`, moments resume slots | stage-1 fp64 sums | hot only (`push_stats = false`; recomputed) |
+
+Restore (start of every run, or `kvt restore --pipeline P`) copies only what the plan needs: data pins, the run dir,
+training outputs, results, big files last, then resume state; 4 parallel streams, hung reads retried. A hot file newer
+than its last push is kept. Only one process pushes; never bulk-copy within `/workspace`.
+
+## Troubleshooting
+* **Step failed**: `kvt status P` shows the error line and log path; `pod.sh <pod> logs X <step glob>`. Python
+  errors (ValueError, KeyError, ...) fail at once and block descendants (plots still draw); fix, deploy, `up`.
+* **Plan error**: `kvt run P --plan` names it (data counted with another tokenizer, a paid step without
+  `allow_paid`, a thinking mode the model cannot serve, a layout that does not fit the pod).
+* **Claim held**: a pipeline is claimed by one pod (`WRITERS/<p>.json`); a stale claim is taken over automatically,
+  `--takeover` takes a fresh one (only when that pod is gone).
+* **Runner gone / status stale**: the board flags a status older than 2 min; `up` again resumes.
+* **Disk full**: `kvt gc --dry-run`, then `kvt gc`; obsolete stats moments may be deleted.

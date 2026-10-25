@@ -1,0 +1,5 @@
+Thu Oct 22 10:13:33 UTC 2026
+ENGINE {"model": "mistral-128b", "tp": 4, "rows": 32, "budgets": [64, 192], "variants": {"nccl": {"walls": {"64": [3.935, 3.938], "192": [7.077, 7.084]}, "ms_per_step": 24.552, "decode_tok_per_s": 1303.3, "graphs": 1, "greedy_rows_identical_to_nccl": 32}, "+noscale": {"walls": {"64": [3.849, 4.288], "192": [6.87, 6.988]}, "ms_per_step": 23.606, "decode_tok_per_s": 1355.6, "graphs": 1, "greedy_rows_identical_to_nccl": 32}, "+vocab": {"walls": {"64": [3.831, 3.827], "192": [6.769, 6.769]}, "ms_per_step": 22.983, "decode_tok_per_s": 1392.3, "graphs": 1, "greedy_rows_identical_to_nccl": 32}}}
+Thu Oct 22 10:15:40 UTC 2026
+RESULT {"model": "mistral-128b", "tp": 4, "layer_split": false, "rows": 32, "prompt_len": 512, "graph": true, "load_s": 44.8, "fill_s": 3.508, "first_capture_s": 0.908, "variants": {"nccl": {"ms_blocks": [24.469], "ar_only_ms": 2.382, "tok_per_s": 1307.8}}, "gpu_ms_per_step_by_class": {}, "gpu_ms_per_step_total": 0, "weights_gib_local": 62.72, "top": []}
+Thu Oct 22 10:16:38 UTC 2026

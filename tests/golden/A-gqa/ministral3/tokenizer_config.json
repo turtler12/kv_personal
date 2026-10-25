@@ -1,0 +1,25 @@
+{
+  "backend": "tokenizers",
+  "bos_token": "<s>",
+  "eos_token": "</s>",
+  "extra_special_tokens": [
+    "<s>",
+    "[INST]",
+    "[/INST]",
+    "<extra_5>",
+    "<extra_6>",
+    "<extra_7>",
+    "<extra_8>",
+    "<extra_9>",
+    "<extra_10>",
+    "<extra_11>",
+    "<extra_12>",
+    "<extra_13>",
+    "<extra_14>",
+    "<extra_15>"
+  ],
+  "model_max_length": 1000000000000000019884624838656,
+  "pad_token": "<unk>",
+  "tokenizer_class": "TokenizersBackend",
+  "unk_token": "<unk>"
+}

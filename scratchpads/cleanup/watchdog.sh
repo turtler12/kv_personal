@@ -1,0 +1,29 @@
+#!/bin/bash
+# Overnight watchdog status (lead VM): one compact report for the lead's 10-min check.
+#   - newest workflow run: per-agent transcript age (STALE if no write for > STALE_MIN minutes) + journal tail
+#   - pod: reachable?, GPU util/mem, python processes under /root/kvc-test with elapsed time
+#   - lead VM disk, UTC / Pacific time
+STALE_MIN=${STALE_MIN:-30}
+PROJ=/home/xiaoqingsun004/.claude/projects/-home-xiaoqingsun004
+now=$(date +%s)
+echo "== $(date -u +%H:%MZ) / $(TZ=America/Los_Angeles date +%H:%M) PT"
+for RUN in $(ls -td "$PROJ"/*/subagents/workflows/wf_* 2> /dev/null | xargs -n1 basename | awk '!seen[$0]++' | head -n "${RUNS:-2}"); do
+  # One run can have transcript dirs under several session dirs (e.g. after /branch): merge them, newest write wins.
+  DIRS=$(ls -d "$PROJ"/*/subagents/workflows/"$RUN")
+  echo " run $RUN"
+  done_ids=$(cat $(for d in $DIRS; do echo "$d/journal.jsonl"; done) 2> /dev/null | grep -o '"type":"result"[^}]*"agentId":"[^"]*"' | grep -o 'agentId":"[^"]*' | cut -d'"' -f3)
+  for id in $(for d in $DIRS; do ls "$d" 2> /dev/null; done | grep -o '^agent-[a-z0-9]*' | sort -u | sed 's/^agent-//'); do
+    newest=$(for d in $DIRS; do stat -c %Y "$d/agent-$id.jsonl" "$d/agent-$id.meta.json" 2> /dev/null; done | sort -n | tail -n 1)
+    label=$(cat $(for d in $DIRS; do echo "$d/agent-$id.meta.json"; done) 2> /dev/null | grep -o '"description":"[^"]*' | head -n 1 | cut -d'"' -f4)
+    age=$(( (now - newest) / 60 ))
+    st=""; echo "$done_ids" | grep -q "$id" && st=" done"
+    [ -z "$st" ] && [ $age -gt $STALE_MIN ] && st=" STALE"
+    printf '  %-22s %4d min since write%s\n' "${label:-$id}" "$age" "$st"
+  done
+done
+# (the 4x H200 ladder pod was stopped by the user 2026-10-22 ~02:50 UTC after the ladder finished)
+# (the 2x B300 was stopped by the user 2026-10-22 ~03:50 UTC; the 4x H200 TP pod is the only pod overnight)
+timeout 40 ssh -o BatchMode=yes -o ConnectTimeout=15 -p 10759 -i ~/.ssh/id_ed25519 root@213.181.111.140 \
+  'nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader | tr "\n" " "; tail -n 1 /root/bootstrap.log 2>/dev/null; df -h / | tail -1 | awk "{print \"disk \" \$4 \" free\"}"' \
+  2> /dev/null | sed 's/^/  h200: /' || echo "  h200 pod: UNREACHABLE"
+echo "  disk: $(df -h / | awk 'NR==2 {print $4 " free"}')"

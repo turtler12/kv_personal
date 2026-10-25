@@ -1,0 +1,7 @@
+# Minimal pipeline: one pair, its canonical map, screen9 screens (n = 100) and one plot; the rest is defaulted.
+evals = ["screen9"]
+think = ["off"]
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-8b"
+maps = ["sup1k_tok"]

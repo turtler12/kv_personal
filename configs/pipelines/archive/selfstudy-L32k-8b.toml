@@ -1,0 +1,22 @@
+# Long-context stage-2 test, Qwen3-1.7B -> Qwen3-8B: sup1k_L32k vs sup1k on RULER + MRCR (+ by-length figure).
+gpus = "auto"
+retries = 3
+retry_backoff_s = [60, 300, 900]
+allow_paid = false
+screen_n = 100
+evals = ["ruler", "mrcr"]
+think = ["off"]
+pass = "full"
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-8b"
+maps = ["sup1k", "sup1k_L32k"]
+controls = []
+arms = ["native:source", "map:sup1k", "map:sup1k_L32k", "native:receiver"]
+
+[[plots]]
+name = "qwen1.7b-8b-selfstudy-L32k"
+pairs = ["qwen3-1.7b__qwen3-8b"]
+arms = ["natives", "generic"]
+
+[speed]                              # speed only, never keyed (docs/TP.md)

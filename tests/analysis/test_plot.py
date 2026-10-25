@@ -1,0 +1,494 @@
+"""The config-driven plot renders from a fixture result tree: bars / order / names from the real pair configs and the
+jobs; each bar = a direct ClusterBoot (GlobalsConfig.plot) over EVERY target item its arm has, with ``n=k`` / ``n=k/N``
+(DECISIONS #38); paired differences on the common items only; the screen target; chance and qonly lines; footer mix
+warnings; a mixed harness lock refuses that group only; not-fitted maps; the "trained <= L" caption; several pairs in
+one plot (the receiver ladder: one hue per receiver, light = map, solid = native) and the arm classes a plot draws."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from kvt.analysis.plot import MAP_TINTS, PairArtifacts, PlotInputs, _tint, build_table, plot
+from kvt.analysis.results import item_list_of, pairing
+from kvt.analysis.stats import ClusterBoot
+from kvt.config.load import build, load_evals, load_models
+from kvt.config.schema import PipelineConfig
+from kvt.evals.arms import ArtifactRef
+from kvt.evals.base import BenchItem, ScoreRow
+from kvt.scoring.common import text_sha
+from tests.analysis.i_score_tree import BENCH_VERSION, RULES, mapped, native, row, write_result, write_scores
+
+EVALS = load_evals()
+MODELS = load_models()
+PAIR = "qwen3-1.7b__qwen3-4b"
+REF = {"qwen3-4b": ArtifactRef(key="1111222233334444", digest="aaaabbbbccccdddd"),
+       "qwen3-8b": ArtifactRef(key="5555666677778888", digest="eeeeffff00001111")}
+N_ITEMS = 24
+N_BOOT = RULES.plot.n_boot
+MAP4 = "map sup1k"                          # the pair's generic map bar
+EVAL_IDS = ("hellaswag@off", "zebralogic@on", "quality@off", "deveval@off")    # the job's (plot) order
+
+
+def _items(eid: str) -> list[BenchItem]:
+    opts = {"zebralogic": None, "deveval": 0, "bcb": 0}.get(eid.split("@")[0], 4)
+    out = []
+    for i in range(N_ITEMS):
+        k = (3 + i % 3) if opts is None else opts
+        out.append(BenchItem(id=f"{eid}-{i:02d}", doc=f"doc{i // 4}", context="c", question="q",
+                             options=tuple("abcdef"[:k]), gold="A"))
+    return out
+
+
+ITEMS = {e: item_list_of(_items(e)) for e in (*EVAL_IDS, "quality@on", "bcb@off")}
+
+
+ARMS = ["native:source", "map:sup1k", "native:receiver", "qonly:receiver"]   # the ladder jobs' arms
+
+
+def _pipeline(screen_n: int | None = None, plots: list[dict] | None = None, jobs: list[dict] | None = None
+              ) -> PipelineConfig:
+    jobs = jobs or [{"pair": PAIR, "maps": ["sup1k"], "controls": [], "evals": list(EVAL_IDS)}]
+    return build(PipelineConfig, {
+        "name": "fixture", "gpus": 1, "retries": 0, "retry_backoff_s": [], "allow_paid": False, "screen_n": screen_n,
+        "jobs": [{"arms": ARMS, "think": ["off"], **j} for j in jobs],
+        "plots": plots or [{"name": "fixture-pair", "pairs": [PAIR], "arms": ["natives", "generic", "qonly"]}],
+        "speed": {}})
+
+
+def _arms(receiver: str = "qwen3-4b") -> dict[str, object]:
+    pair = f"qwen3-1.7b__{receiver}"
+    return {"src": native("qwen3-1.7b", "native:source"),
+            "map": mapped(pair, "qwen3-1.7b", receiver, digest=REF[receiver].digest, key=REF[receiver].key),
+            "recv": native(receiver, "native:receiver"),
+            "qonly": native(receiver, "qonly:receiver", kind="qonly")}
+
+
+def _fill(root: Path, eid: str, arm, p: float, *, n: int = N_ITEMS, seed: int = 0, lock: str | None = None,  # noqa: ANN001
+          gpu: str = "NVIDIA H200", commit: str = "dd434e7e") -> dict[str, float]:
+    spec = EVALS.evals[eid]
+    rng = np.random.default_rng(seed)
+    vals = {}
+    rows = []
+    for i in range(n):
+        iid = f"{eid}-{i:02d}"
+        ok = bool(rng.random() < p)
+        vals[iid] = float(ok)
+        served = {"gpu": gpu if i % 2 else "NVIDIA H200", "tf": "5.20.1", "torch": "2.9.1"}
+        if spec.mode == "choice":
+            rows.append(row(iid, doc=f"doc{i // 4}", finish=None, correct=ok, served=served))
+        else:
+            rows.append(row(iid, doc=f"doc{i // 4}", text=f"{arm.label} {iid} {ok}", served=served))
+    base = write_result(root, spec, arm, MODELS, rows, commit=commit)
+    if spec.scorer is not None:
+        name = {"letter": "letter@v1", "deveval": "deveval@v2-clean"}[spec.scorer]
+        write_scores(base, name, [ScoreRow(id=r.id, pass_="first", text_sha=text_sha(r.text), scorer=name,
+                                           harness_lock=lock, correct=vals[r.id] > 0, score=vals[r.id])
+                                  for r in rows], lock=lock)
+    return vals
+
+
+def _inputs(root: Path, artifacts: dict | None = None) -> PlotInputs:
+    return PlotInputs(artifacts=artifacts if artifacts is not None else
+                      {PAIR: PairArtifacts(maps={"sup1k": REF["qwen3-4b"]})},
+                      items_of=lambda spec: ITEMS[spec.id], bench_version=lambda b: BENCH_VERSION, root=root)
+
+
+def _tree(root: Path, **over: dict) -> dict[str, dict[str, dict[str, float]]]:
+    arms = _arms()
+    out: dict[str, dict[str, dict[str, float]]] = {}
+    for k, eid in enumerate(EVAL_IDS):
+        out[eid] = {}
+        for j, (name, arm) in enumerate(arms.items()):
+            if name == "qonly" and eid in ("hellaswag@off",):
+                continue
+            kw = {"seed": 10 * k + j, "lock": "a" * 12 if eid == "deveval@off" else None}
+            kw.update(over.get(f"{eid}/{name}", {}))
+            out[eid][name] = _fill(root, eid, arm, {"src": 0.3, "map": 0.5, "recv": 0.8, "qonly": 0.2}[name], **kw)
+    return out
+
+
+def _boot(eid: str, keep) -> ClusterBoot:  # noqa: ANN001
+    ids, cl = pairing(EVALS.evals[eid], ITEMS[eid], set(keep))
+    return ClusterBoot(ids, cl, n_boot=N_BOOT, seed=RULES.plot.boot_seed)
+
+
+def _same(got, want) -> None:  # noqa: ANN001
+    assert got is not None and (got.n, got.mean, got.lo, got.hi, got.items_sha) == (want.n, want.mean, want.lo,
+                                                                                   want.hi, want.items_sha)
+
+
+def test_pair_plot_full(tmp_path: Path) -> None:
+    vals = _tree(tmp_path, **{"zebralogic@on/src": {"gpu": "NVIDIA H100"}})
+    pipe = _pipeline()
+    t = build_table(pipe.plots[0], pipe, phase="full", inputs=_inputs(tmp_path))
+    assert [g.eval_id for g in t.groups] == list(EVAL_IDS)
+    g = t.groups[1]                                        # zebralogic
+    assert [b.label for b in g.bars] == ["source native", MAP4, "receiver native"]
+    assert all(b.status == "ok" and b.n_label == f"n={N_ITEMS}" for b in g.bars) and g.N == RULES.runner.full_n
+    assert f"n < {RULES.runner.full_n}: ran out" in g.detail             # D29: the eval holds fewer than 500 items
+    assert [q.arm for q in g.qonly] == []                  # qonly only on long-input datasets (rows exist here too)
+    assert [q.arm for q in t.groups[2].qonly] == ["qonly:qwen3-4b"]                          # quality@off
+    boot = _boot("zebralogic@on", vals["zebralogic@on"]["map"])
+    _same(g.bars[1].stat, boot.mean_ci(vals["zebralogic@on"]["map"]))
+    z = vals["zebralogic@on"]
+    _same(g.bars[1].diffs["vs native:qwen3-1.7b"], boot.diff_ci(z["map"], z["src"]))
+    gap = g.bars[1].diffs["gap_recovered"]
+    _same(gap, boot.gap_recovered(z["map"], z["src"], z["recv"],
+                                  require_sig=False, require_positive=False))
+    assert t.groups[2].chance == 0.25                      # quality_off: configured
+    assert g.chance == pytest.approx(np.mean([1 / (3 + i % 3) for i in range(N_ITEMS)]))   # computed from options
+    assert t.groups[3].chance is None and t.groups[3].harness_lock == "a" * 12
+    h = t.groups[0]                                        # hellaswag: sorted ids, every item its own cluster
+    assert h.bars[0].stat is not None and h.bars[0].stat.clusters == N_ITEMS
+    assert any("mixes gpu" in w and "source native" in w for w in t.warnings)
+    assert any(line.startswith("scorers:") and "deveval@v2-clean" in line for line in t.footer)
+    assert any("sup1k = KVLingo, preset kvlingo" in line and "trained <= " in line for line in t.subtitle)
+    out = plot(pipe.plots[0], pipe, phase="full", out=tmp_path / "plots" / "p-full.png", inputs=_inputs(tmp_path))
+    assert out.exists() and out.stat().st_size > 10_000
+    js = json.loads(out.with_suffix(".json").read_text())
+    assert js["inputs_sha"] == t.inputs_sha and js["groups"][1]["bars"][1]["stat"]["mean"] == g.bars[1].stat.mean
+    assert js["stats"]["n_boot"] == N_BOOT and js["groups"][1]["bars"][1]["have"] == N_ITEMS
+
+
+def test_every_arm_shows_all_its_items(tmp_path: Path) -> None:
+    """DECISIONS #38: no forced intersection; a partial arm is drawn on its own items with n=k/N, the complete arms on
+    all of theirs, and paired statistics use only the common items."""
+    vals = _tree(tmp_path, **{"zebralogic@on/map": {"n": 16}, "deveval@off/map": {"n": 5}})
+    pipe = _pipeline()
+    t = build_table(pipe.plots[0], pipe, phase="full", inputs=_inputs(tmp_path))
+    z = t.groups[1]
+    src, m, recv = z.bars
+    assert (m.status, m.have, m.want, m.n_label) == ("partial", 16, N_ITEMS, f"n=16/{N_ITEMS}")
+    _same(m.stat, _boot("zebralogic@on", vals["zebralogic@on"]["map"]).mean_ci(vals["zebralogic@on"]["map"]))
+    _same(src.stat, _boot("zebralogic@on", vals["zebralogic@on"]["src"]).mean_ci(vals["zebralogic@on"]["src"]))
+    assert src.stat is not None and src.stat.n == N_ITEMS and src.status == "ok"
+    d = m.diffs["vs native:qwen3-1.7b"]
+    assert d is not None and d.n == 16
+    common = _boot("zebralogic@on", vals["zebralogic@on"]["map"])
+    _same(d, common.diff_ci(vals["zebralogic@on"]["map"], vals["zebralogic@on"]["src"]))
+    assert "1 arm(s) incomplete" in z.note
+    js = t.to_json()
+    assert js["groups"][1]["bars"][1]["diffs"]["vs native:qwen3-1.7b"]["n"] == 16
+
+
+def test_screen_target(tmp_path: Path) -> None:
+    _tree(tmp_path, **{"zebralogic@on/map": {"n": 16}, "deveval@off/map": {"n": 5}})
+    pipe = _pipeline(screen_n=10)
+    t = build_table(pipe.plots[0], pipe, phase="screen", inputs=_inputs(tmp_path))
+    z = t.groups[1]
+    assert z.N == 10 and z.n == RULES.runner.full_n and all(b.status == "ok" for b in z.bars)
+    assert f"n=10 of {RULES.runner.full_n}" in z.detail and "ran out" not in z.detail
+    d = t.groups[3]
+    assert d.N == 10 and (d.bars[1].status, d.bars[1].n_label) == ("partial", "n=5/10") and d.bars[1].stat is not None
+    assert t.title == "Qwen3-1.7B -> Qwen3-4B  (n=10)"
+    render_out = plot(pipe.plots[0], pipe, phase="screen", out=tmp_path / "s.png", inputs=_inputs(tmp_path))
+    assert render_out.exists()
+
+
+def test_mixed_harness_lock_refuses_that_group_only(tmp_path: Path) -> None:
+    _tree(tmp_path, **{"deveval@off/map": {"lock": "b" * 12}})
+    pipe = _pipeline()
+    t = build_table(pipe.plots[0], pipe, phase="full", inputs=_inputs(tmp_path))
+    d = t.groups[3]
+    assert d.refused is not None and all(b.status == "refused" and b.stat is None for b in d.bars)
+    assert all(b.status == "ok" for g in t.groups[:3] for b in g.bars)
+    assert any(w.startswith("WARNING: refused deveval") for w in t.warnings)
+    assert plot(pipe.plots[0], pipe, phase="full", out=tmp_path / "r.png", inputs=_inputs(tmp_path)).exists()
+
+
+def test_unfitted_map_is_pending(tmp_path: Path) -> None:
+    _tree(tmp_path)
+    pipe = _pipeline()
+    t = build_table(pipe.plots[0], pipe, phase="full", inputs=_inputs(tmp_path, artifacts={}))
+    assert [b.status for b in t.groups[0].bars] == ["ok", "not fitted", "ok"]
+
+
+def test_ladder(tmp_path: Path) -> None:
+    for receiver, seed in (("qwen3-4b", 1), ("qwen3-8b", 2)):
+        arms = _arms(receiver)
+        _fill(tmp_path, "quality@off", arms["src"], 0.3, seed=0)
+        _fill(tmp_path, "quality@off", arms["map"], 0.5, seed=seed)
+        _fill(tmp_path, "quality@off", arms["recv"], 0.8, seed=seed + 10)
+    jobs = [{"pair": f"qwen3-1.7b__{r}", "maps": ["sup1k"], "controls": [], "evals": ["quality@off"]}
+            for r in ("qwen3-4b", "qwen3-8b")]
+    plots = [{"name": "ladder", "pairs": [f"qwen3-1.7b__{r}" for r in ("qwen3-4b", "qwen3-8b")]}]
+    pipe = _pipeline(plots=plots, jobs=jobs)
+    arts = {f"qwen3-1.7b__{r}": PairArtifacts(maps={"sup1k": REF[r]}) for r in ("qwen3-4b", "qwen3-8b")}
+    t = build_table(pipe.plots[0], pipe, phase="full", inputs=_inputs(tmp_path, artifacts=arts))
+    (g,) = t.groups
+    assert [b.label for b in g.bars] == ["source native", "map sup1k → Qwen3-4B", "Qwen3-4B native",
+                                         "map sup1k → Qwen3-8B", "Qwen3-8B native"]
+    assert all(b.status == "ok" for b in g.bars) and not g.qonly        # default arms: natives + generic maps
+    assert set(g.bars[3].diffs) >= {"vs native:qwen3-1.7b", "vs native:qwen3-8b", "gap_recovered"}
+    src, m4, n4, m8, n8 = g.bars                           # one hue per receiver: light map, solid native
+    assert (src.face, src.edge) == ("white", "black") and n4.face == n4.edge == m4.edge != n8.face == m8.edge
+    assert m4.face == _tint(n4.face, MAP_TINTS[0]) and m8.face == _tint(n8.face, MAP_TINTS[0]) and not m4.hatch
+    assert "Qwen3-1.7B -> Qwen3-4B / Qwen3-8B" in t.title and "light = map" in t.rule_box
+    out = plot(pipe.plots[0], pipe, phase="full", out=tmp_path / "ladder.png",
+               inputs=_inputs(tmp_path, artifacts=arts))
+    assert out.exists()
+
+
+def test_arm_classes(tmp_path: Path) -> None:
+    """``PlotConfig.arms`` picks the arm classes drawn; the default is natives + generic maps (no qonly line)."""
+    _tree(tmp_path)
+    pipe = _pipeline(plots=[{"name": "natives", "pairs": [PAIR], "arms": ["natives"]},
+                            {"name": "dflt", "pairs": [PAIR]}])
+    only, dflt = (build_table(c, pipe, phase="full", inputs=_inputs(tmp_path)) for c in pipe.plots)
+    assert [b.arm for b in only.groups[1].bars] == ["native:qwen3-1.7b", "native:qwen3-4b"] and not only.groups[1].qonly
+    assert pipe.plots[1].arms == ("natives", "generic") and [b.role for b in dflt.groups[1].bars] == [
+        "source", "map", "receiver"] and not dflt.groups[1].qonly and "hatched" not in dflt.rule_box
+
+
+def test_csv_is_the_drawing_source_and_compare(tmp_path: Path) -> None:
+    """The tidy CSV carries every bar's exact numbers (n=k/N when partial); --redraw renders from it alone; compare
+    prints the plot's means and the paired difference vs the base on the common items."""
+    from kvt.analysis.plot import compare, draw, read_csv
+
+    vals = _tree(tmp_path, **{"zebralogic@on/map": {"n": 16}})
+    pipe = _pipeline()
+    t = build_table(pipe.plots[0], pipe, phase="full", inputs=_inputs(tmp_path))
+    out = plot(pipe.plots[0], pipe, phase="full", out=tmp_path / "p.png", inputs=_inputs(tmp_path))
+    title, rows = read_csv(out.with_suffix(".csv"))
+    assert title == t.title
+    m = next(r for r in rows if r["eval"] == "zebralogic@on" and r["role"] == "map")
+    bar = t.groups[1].bars[1]
+    assert (float(m["mean"]), float(m["lo"]), m["n"], m["N"]) == (bar.stat.mean, bar.stat.lo, "16", str(N_ITEMS))
+    assert any(r["role"] == "chance" for r in rows)
+    out.unlink()
+    assert draw(out.with_suffix(".csv"), out).exists()
+    lines = compare(t, _inputs(tmp_path), evals=["zebralogic@on"])
+    z = vals["zebralogic@on"]
+    d = _boot("zebralogic@on", z["map"]).diff_ci(z["map"], z["recv"])
+    assert lines[0].startswith("zebralogic@on") and "base receiver native" in lines[0]
+    assert any(ln.lstrip().startswith(MAP4) and f"diff {d.mean:+.3f}" in ln and "n=16" in ln for ln in lines)
+
+
+def test_sections_shading_reasoning_and_omitted(tmp_path: Path) -> None:
+    """Sections = the dataset's input length (short / long context; a generation eval sits under its own input
+    length), one dataset's two reasoning modes side by side (off first), background = output length (reasoning on =>
+    long, else the dataset's tag), an eval with no rows in the pass left out and named in the footer, and one
+    provenance line for arms that share it."""
+    arms = _arms()
+    for k, eid in enumerate(("quality@on", "deveval@off", "hellaswag@off", "quality@off", "zebralogic@on")):
+        for j, name in enumerate(("src", "map", "recv")):
+            _fill(tmp_path, eid, arms[name], 0.5, seed=10 * k + j, lock="a" * 12 if eid == "deveval@off" else None)
+    order = ["quality@on", "deveval@off", "hellaswag@off", "bcb@off", "quality@off", "zebralogic@on"]     # bcb: no rows
+    pipe = _pipeline(jobs=[{"pair": PAIR, "maps": ["sup1k"], "controls": [], "evals": order}])
+    t = build_table(pipe.plots[0], pipe, phase="full", inputs=_inputs(tmp_path))
+    assert [(g.eval_id, g.section, g.label, g.reasoning, g.output) for g in t.groups] == [
+        ("hellaswag@off", "short context", "HellaSwag", False, "short"),
+        ("zebralogic@on", "short context", "ZebraLogic", True, "long"),
+        ("quality@off", "long context", "QuALITY", False, "short"),
+        ("quality@on", "long context", "QuALITY", True, "long"),
+        ("deveval@off", "long context", "DevEval (code)", False, "long")]
+    assert t.omitted == ("bcb@off",)
+    assert "omitted (no rows in this pass): BigCodeBench (code) (reasoning off; bcb@off)" in t.footer
+    assert any(line.startswith("every arm: backend hf;") and "commit dd434e7e" in line for line in t.footer)
+    js = t.to_json()
+    assert js["omitted"] == ["bcb@off"]
+    assert [g["output"] for g in js["groups"]] == ["short", "long", "short", "long", "long"]
+    assert plot(pipe.plots[0], pipe, phase="full", out=tmp_path / "mixed.png", inputs=_inputs(tmp_path)).exists()
+
+
+def test_output_length() -> None:
+    """``EvalSpec.output_len`` (the background): reasoning on is always long, else the dataset's ``output``; in the
+    configs every choice eval is short output and every code / math / summary eval long."""
+    ev = list(EVALS.evals.values())
+    assert all(e.output_len == ("long" if e.thinking else e.output) for e in ev)
+    on, off = EVALS.evals["quality@on"], EVALS.evals["quality@off"]
+    assert (on.output, on.output_len, off.output, off.output_len) == ("short", "long", "short", "short")
+    assert all(e.output_len == "short" for e in ev if e.mode == "choice")
+    assert all(e.output_len == "long" for e in ev if e.scorer in ("deveval", "bcb", "math500", "qmsum_judge"))
+
+
+def _lengths(beyond: int = 4) -> object:
+    """lengths_of: the first ``beyond`` target items of every eval need more than any window; the others have context
+    pieces from 600 to ~23k tokens (several length buckets)."""
+    from kvt.evals.lengths import ItemLength
+
+    def of(spec, model: str):  # noqa: ANN001, ANN202
+        out = {}
+        for k, i in enumerate(ITEMS[spec.id].ids):
+            ctx = 600 * 2 ** (k % 6)
+            out[i] = ItemLength(context=ctx, prompt=ctx + 50, need=10 ** 7 if k < beyond else ctx + 60)
+        return out
+    return of
+
+
+def test_window_beyond_and_by_length(tmp_path: Path) -> None:
+    """fair-evals: items beyond the pair's window are never used by any bar and are counted on the group; each bar's
+    by-length points slice exactly its used items; max_prefill and common restrict further; the by-length figure
+    renders."""
+    from dataclasses import replace
+
+    from kvt.analysis.plot import length_bucket, render_by_length
+
+    vals = _tree(tmp_path, **{"zebralogic@on/map": {"n": 16}})
+    pipe = _pipeline()
+    inp = replace(_inputs(tmp_path), lengths_of=_lengths(4))
+    t = build_table(pipe.plots[0], pipe, phase="full", inputs=inp)
+    z = t.groups[1]
+    used = set(ITEMS["zebralogic@on"].ids[4:])
+    src, m, recv = z.bars
+    assert z.beyond == 4 and z.window == 32768 and "4 > 32k skipped" in z.detail
+    assert (src.want, src.have, src.status) == (N_ITEMS - 4, N_ITEMS - 4, "ok")
+    _same(src.stat, _boot("zebralogic@on", used).mean_ci(vals["zebralogic@on"]["src"]))
+    assert m.have == len(used & set(vals["zebralogic@on"]["map"])) and m.n_label == f"n={m.have}/{N_ITEMS - 4}"
+    assert sum(st.n for st in src.by_length.values()) == src.have
+    b = length_bucket(600)
+    want = {i for k, i in enumerate(ITEMS["zebralogic@on"].ids) if i in used and k % 6 == 0}
+    _same(src.by_length[b], _boot("zebralogic@on", want).mean_ci(vals["zebralogic@on"]["src"]))
+    (fig,) = render_by_length(t, tmp_path / "bl.png")          # one pair: one figure, one line per eval and arm
+    assert fig == tmp_path / "bl.png" and fig.exists() and t.pairs[PAIR][2] == 32768
+    js = t.to_json()
+    assert js["groups"][1]["beyond"] == 4 and js["groups"][1]["bars"][0]["by_length"][b]["n"] == len(want)
+    # max_prefill: also drop items whose context piece is longer; common: every bar on the shared items
+    cut = build(PipelineConfig, {**json.loads(json.dumps({"name": "fixture", "gpus": 1, "retries": 0,
+                                                          "retry_backoff_s": [], "allow_paid": False,
+                                                          "screen_n": None, "speed": {}})),
+                                 "jobs": [{"arms": ARMS, "think": ["off"], "pair": PAIR, "maps": ["sup1k"],
+                                           "controls": [], "evals": list(EVAL_IDS)}],
+                                 "plots": [{"name": "le", "pairs": [PAIR], "arms": ["natives", "generic"],
+                                            "max_prefill": 4800, "common": True}]})
+    t2 = build_table(cut.plots[0], cut, phase="full", inputs=inp)
+    z2 = t2.groups[1]
+    short = {i for k, i in enumerate(ITEMS["zebralogic@on"].ids) if i in used and 600 * 2 ** (k % 6) <= 4800}
+    assert z2.over_prefill == len(used) - len(short) and z2.beyond == 4
+    shared = short & set(vals["zebralogic@on"]["map"])
+    assert all(x.have == len(shared) for x in z2.bars) and "prefill <= 4800" in t2.title
+    assert all(x.stat is not None and x.stat.n == len(shared) for x in z2.bars)
+
+
+def test_by_length_tells_maps_of_a_pair_apart(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Side-by-side recipes (tokfeat ladder: sup1k vs sup1k_tok): two maps of one pair are solid lines of the eval's
+    colour with different markers (first map "o", as a one-map figure always had)."""
+    from dataclasses import replace
+
+    import matplotlib.axes
+
+    from kvt.analysis.plot import MAP_MARKERS, render_by_length
+
+    _tree(tmp_path)
+    pipe = _pipeline()
+    t = build_table(pipe.plots[0], pipe, phase="full", inputs=replace(_inputs(tmp_path), lengths_of=_lengths(4)))
+    seen: list[object] = []
+    real = matplotlib.axes.Axes.plot
+
+    def spy(self, *a, **k):  # noqa: ANN001, ANN002, ANN003, ANN202
+        if len(a) > 2 and a[2] == "-":
+            seen.append(k.get("marker"))
+        return real(self, *a, **k)
+
+    monkeypatch.setattr(matplotlib.axes.Axes, "plot", spy)
+    render_by_length(t, tmp_path / "one.png")
+    assert seen and set(seen) == {"o"}                                   # one map: unchanged
+    two = replace(t, groups=tuple(replace(g, bars=tuple(x for b in g.bars for x in (
+        (b, replace(b, arm=b.arm.replace("map:sup1k", "map:sup1k_tok"))) if b.role == "map" else (b,))))
+        for g in t.groups))
+    seen.clear()
+    (fig,) = render_by_length(two, tmp_path / "two.png")
+    assert fig.exists() and set(seen) == set(MAP_MARKERS[:2]) and seen.count("o") == seen.count("s")
+
+
+def test_lenient_segment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A format-lenient side score > strict + 0.01 draws a light grey segment and one legend entry from the CSV's
+    ``lenient`` column; strict bars are unchanged and an old CSV without the column still redraws."""
+    import csv
+
+    import matplotlib.axes
+
+    from kvt.analysis.plot import LENIENT_COLOR, LENIENT_LABEL, draw, read_csv, render
+    from kvt.analysis.results import result_base
+    from kvt.scoring import base as scoring_base
+
+    vals = _tree(tmp_path)
+    pipe = _pipeline()
+    before = build_table(pipe.plots[0], pipe, phase="full", inputs=_inputs(tmp_path))
+    name = "deveval_lenient@v1"
+    monkeypatch.setitem(scoring_base.LENIENT, "deveval", name)
+    spec, arms = EVALS.evals["deveval@off"], _arms()
+    for key, bump in (("recv", True), ("map", False)):
+        base = result_base(spec, arms[key], models=MODELS, rules=RULES, bench_version=BENCH_VERSION, root=tmp_path)
+        v = {i: 1.0 if bump else x for i, x in vals["deveval@off"][key].items()}
+        write_scores(base, name, [ScoreRow(id=i, pass_="first", text_sha=text_sha(f"{arms[key].label} {i} {x > 0}"),
+                                           scorer=name, harness_lock="a" * 12, correct=v[i] > 0, score=v[i])
+                                  for i, x in vals["deveval@off"][key].items()], lock="a" * 12)
+    t = build_table(pipe.plots[0], pipe, phase="full", inputs=_inputs(tmp_path))
+    src, mp, recv = t.groups[3].bars
+    assert src.lenient is None and recv.lenient == 1.0 and mp.lenient == pytest.approx(mp.stat.mean)
+    assert [b.stat for b in t.groups[3].bars] == [b.stat for b in before.groups[3].bars]
+    assert all(b.lenient is None for g in t.groups[:3] for b in g.bars)
+    bars: list[object] = []
+    labels: list[str] = []
+    real_bar, real_legend = matplotlib.axes.Axes.bar, matplotlib.axes.Axes.legend
+
+    def bar_spy(self, *a, **k):  # noqa: ANN001, ANN002, ANN003, ANN202
+        bars.append((k.get("color"), k.get("bottom")))
+        return real_bar(self, *a, **k)
+
+    def legend_spy(self, *a, handles=(), **k):  # noqa: ANN001, ANN002, ANN003, ANN202
+        labels.extend(h.get_label() for h in handles)
+        return real_legend(self, *a, handles=handles, **k)
+
+    monkeypatch.setattr(matplotlib.axes.Axes, "bar", bar_spy)
+    monkeypatch.setattr(matplotlib.axes.Axes, "legend", legend_spy)
+    out = render(t, tmp_path / "l.png")                     # the main chart only (plot() also draws the breakdown)
+    _, rows = read_csv(out.with_suffix(".csv"))
+    dv = {r["role"]: r["lenient"] for r in rows if r["eval"] == "deveval@off"}
+    assert (dv["source"], dv["receiver"]) == ("", "1.0") and float(dv["map"]) == pytest.approx(mp.stat.mean)
+    assert [b for b in bars if b[0] == LENIENT_COLOR] == [(LENIENT_COLOR, recv.stat.mean)]   # map: no gain, no segment
+    assert labels.count(LENIENT_LABEL) == 1
+    bars.clear()
+    labels.clear()
+    assert draw(out.with_suffix(".csv"), tmp_path / "redraw.png").exists()
+    assert [b for b in bars if b[0] == LENIENT_COLOR] == [(LENIENT_COLOR, recv.stat.mean)]
+    title, rows = read_csv(out.with_suffix(".csv"))         # an old CSV (no lenient column) still redraws
+    old = tmp_path / "old.csv"
+    with old.open("w", encoding="utf-8") as f:
+        f.write(f"# {title}\n")
+        w = csv.DictWriter(f, fieldnames=[k for k in rows[0] if k != "lenient"], extrasaction="ignore",
+                           lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+    bars.clear()
+    labels.clear()
+    assert draw(old, tmp_path / "old.png").exists() and LENIENT_LABEL not in labels
+    assert not any(b[0] == LENIENT_COLOR for b in bars)
+
+
+def test_withbreakdown_splits_by_the_eval_category(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """An eval with ``plot_split`` keeps one group on the main plot and one sub-group per category (CIs on that
+    category's items, same ClusterBoot) on the -withbreakdown plot + CSV; other evals stay one group."""
+    import dataclasses
+
+    import kvt.analysis.plot as P
+    from kvt.analysis.plot import breakdown_path, read_csv
+
+    vals = _tree(tmp_path)
+    reg = dataclasses.replace(EVALS, evals={**EVALS.evals, "hellaswag@off": dataclasses.replace(
+        EVALS.evals["hellaswag@off"], plot_split="category")})
+    real = P._load
+    monkeypatch.setattr(P, "_load", lambda inp: (reg, *real(inp)[1:]))
+    cat = {f"hellaswag@off-{i:02d}": "b" if i % 3 else "a" for i in range(N_ITEMS)}
+    items = {**ITEMS, "hellaswag@off": dataclasses.replace(ITEMS["hellaswag@off"],
+                                                          meta={i: {"category": c} for i, c in cat.items()})}
+    inp = dataclasses.replace(_inputs(tmp_path), items_of=lambda spec: items[spec.id])
+    pipe = _pipeline()
+    main = build_table(pipe.plots[0], pipe, phase="full", inputs=inp)
+    t = build_table(pipe.plots[0], pipe, phase="full", inputs=inp, breakdown=True)
+    assert [g.eval_id for g in main.groups] == list(EVAL_IDS)
+    assert [(g.eval_id, g.category, g.label) for g in t.groups[:2]] == [
+        ("hellaswag@off", "a", "HellaSwag: a (n=8)"), ("hellaswag@off", "b", "HellaSwag: b (n=16)")]
+    assert [g.eval_id for g in t.groups[2:]] == list(EVAL_IDS[1:]) and t.groups[2].category is None
+    a = {i: v for i, v in vals["hellaswag@off"]["map"].items() if cat[i] == "a"}
+    _same(t.groups[0].bars[1].stat, _boot("hellaswag@off", a).mean_ci(a))
+    out = plot(pipe.plots[0], pipe, phase="full", out=tmp_path / "p-full.png", inputs=inp)
+    assert breakdown_path(out).exists() and "category" not in read_csv(out.with_suffix(".csv"))[1][0]
+    _, rows = read_csv(breakdown_path(out).with_suffix(".csv"))
+    m = next(r for r in rows if r["eval"] == "hellaswag@off" and r["category"] == "a" and r["role"] == "map")
+    assert (m["n"], float(m["mean"])) == ("8", t.groups[0].bars[1].stat.mean)

@@ -1,0 +1,15 @@
+# Stage-1 natural long-document pool longdoc-v1 (kvt/data/pool.py, mode "natural"): one whole document per doc.
+# Units pin longdoc-units-v1 lives on the pod's hot disk only; one pool serves every context_len <= L1 (nested).
+mode = "natural"
+units = "longdoc-units-v1"
+families = ["code", "books", "dialogue"]
+sources = { code = ["code"], books = ["books"], dialogue = ["dialogue"] }
+sides = ["stream"]
+docs_per_family = 96            # 72 / 64 / 64 train at 200 docs (+ spare for a disjoint replicate draw)
+# "L1" = min(context_max of source, receiver) (kvt.data.pool.resolve_doc_tokens)
+doc_tokens = "L1"
+selection = { dataset_name = "kvt-domain/longdoc-v1", split = "train" }
+
+# pool pin -> the model whose tokenizer counts docs; L1 resolves against the pair(s) with this receiver.
+[builds]
+"longdoc-v1-mistral-128b" = "mistral-128b"

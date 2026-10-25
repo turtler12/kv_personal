@@ -1,0 +1,7 @@
+Thu Oct 22 10:19:53 UTC 2026
+ 10:19:53 up 2 days,  6:03,  0 user,  load average: 5.16, 6.68, 7.20
+[rank1]: FileNotFoundError: [Errno 2] No such file or directory: '/root/kvt-test/tp-perf7/dot/graph_r1_mixdefault.dot'
+[rank0]: FileNotFoundError: [Errno 2] No such file or directory: '/root/kvt-test/tp-perf7/dot/graph_r0_mixdefault.dot'
+[rank0]: FileNotFoundError: [Errno 2] No such file or directory: '/root/kvt-test/tp-perf7/dot/graph_r0_mixdefault.dot'
+[rank1]: FileNotFoundError: [Errno 2] No such file or directory: '/root/kvt-test/tp-perf7/dot/graph_r1_mixdefault.dot'
+[rank1]: FileNotFoundError: [Errno 2] No such file or directory: '/root/kvt-test/tp-perf7/dot/graph_r1_mix0.dot'

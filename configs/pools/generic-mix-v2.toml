@@ -1,0 +1,18 @@
+# Stage-1 generic pools generic-mix-v2-*: v1's rule + chat units rendered in the build model's chat format.
+# A Qwen3 build would equal generic-mix-v1 byte for byte, so Qwen3 pairs keep generic-mix-v1.
+units = "generic-mix-units-v1"
+families = ["code", "dialogue", "web", "puzzle", "chat"]
+sources = { code = ["code"], dialogue = ["dialogue"], web = ["web"], puzzle = ["openthoughts", "kk", "fld"], chat = ["chat"] }
+docs_per_family = 48
+doc_tokens = 32768
+joiner = "\n\n"
+max_chars = 196608              # 6 x 32768: >= 32768 tokens for any doc under 6 chars / token
+selection = { dataset_name = "kvt-domain/generic-mix-v1", split = "train" }
+chat_render = "receiver"
+
+# pool pin -> the model whose tokenizer counts docs and renders chat units. The Qwen3.5 build serves Qwen3.8 pairs too.
+[builds]
+"generic-mix-v2-mistral-128b" = "mistral-128b"
+"generic-mix-v2-glm5.3" = "glm5.3"
+"generic-mix-v2-qwen3.5" = "qwen3.5-4b"
+"generic-mix-v2-gemma4" = "gemma-4-31b"          # Gemma-4-E2B / -E4B / -31B share one tokenizer

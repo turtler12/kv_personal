@@ -1,0 +1,24 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+.venv/
+**/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.pyright/
+.ruff_cache/
+.mypy_cache/
+build/
+/dist/
+*.egg-info/
+
+# kvt generated heatmaps
+plots/
+
+# local Claude Code overrides (personal, per-machine)
+.claude/settings.local.json
+# local copies of trained maps (artifacts; never in git)
+/weights/
+.claude/worktrees/

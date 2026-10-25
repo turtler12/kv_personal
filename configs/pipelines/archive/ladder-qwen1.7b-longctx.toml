@@ -1,0 +1,57 @@
+# Qwen3-1.7B ladder (4B / 8B / 14B / 32B) sup1k_tok on RULER + MRCR only; ladder-qwen1.7b.toml reuses the rows.
+gpus = "auto"
+retries = 3
+retry_backoff_s = [60, 300, 900]
+allow_paid = true                    # the QMSum judge once core13 is selected (no OpenRouter generation here)
+screen_n = 100
+evals = ["ruler", "mrcr"]
+think = ["off"]
+pass = "full"
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-4b"
+maps = ["sup1k_tok"]
+controls = []
+arms = ["native:source", "map:sup1k_tok", "native:receiver", "qonly:receiver"]
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-8b"
+maps = ["sup1k_tok"]
+controls = []
+arms = ["native:source", "map:sup1k_tok", "native:receiver", "qonly:receiver"]
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-14b"
+maps = ["sup1k_tok"]
+controls = []
+arms = ["native:source", "map:sup1k_tok", "native:receiver", "qonly:receiver"]
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-32b"
+maps = ["sup1k_tok"]
+controls = []
+arms = ["native:source", "map:sup1k_tok", "native:receiver", "qonly:receiver"]
+
+[[plots]]
+name = "qwen-ladder-longctx"
+pairs = ["qwen3-1.7b__qwen3-4b", "qwen3-1.7b__qwen3-8b", "qwen3-1.7b__qwen3-14b", "qwen3-1.7b__qwen3-32b"]
+
+[[plots]]
+name = "qwen1.7b-4b-longctx"
+pairs = ["qwen3-1.7b__qwen3-4b"]
+arms = ["natives", "generic", "qonly"]
+
+[[plots]]
+name = "qwen1.7b-8b-longctx"
+pairs = ["qwen3-1.7b__qwen3-8b"]
+arms = ["natives", "generic", "qonly"]
+
+[[plots]]
+name = "qwen1.7b-14b-longctx"
+pairs = ["qwen3-1.7b__qwen3-14b"]
+arms = ["natives", "generic", "qonly"]
+
+[[plots]]
+name = "qwen1.7b-32b-longctx"
+pairs = ["qwen3-1.7b__qwen3-32b"]
+arms = ["natives", "generic", "qonly"]

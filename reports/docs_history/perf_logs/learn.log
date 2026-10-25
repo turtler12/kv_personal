@@ -1,0 +1,91 @@
+06:15:32 1792476932.07 run config rc-996df8ffcb90: kvlingo · domain:generic-mix n8+4 L32768 s16 scan160000 · base nu8 uncentered · distill n1280+100 L9216 steps640 (4.0 passes/doc) rank16 cont1024:policy:natural data:generic-selfstudy loss:kl1 lr:constant docs:overlap-base · stop:early(p4,every5) · seed0
+06:15:37 1792476937.77 Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  2.07it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  3.56it/s]
+06:15:37 1792476937.80 [perf] load_model 1.29s 1.7B peak_alloc=3.8GiB
+06:15:44 1792476944.04 [perf] capture_content_cache(no load) 6.22s docs=8 tokens=262144 stride=16 peak_alloc=8.5GiB
+06:15:44 1792476944.13 capstore: stored 1.7B 8 docs stride 16 (1.9 GB) -> /dev/shm/kvt-old-cap/e27539c8c44477e7b0b9
+06:15:44 1792476944.17 [perf] capture(incl load) 7.69s model=1.7B docs=8 tokens=262144 stride=16 peak_alloc=8.5GiB
+06:15:47 1792476947.09 Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:00<00:02,  1.54it/s]Loading checkpoint shards:  40%|████      | 2/5 [00:01<00:01,  1.56it/s]Loading checkpoint shards:  60%|██████    | 3/5 [00:01<00:01,  1.71it/s]Loading checkpoint shards:  80%|████████  | 4/5 [00:02<00:00,  1.93it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  2.48it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  2.07it/s]
+06:15:47 1792476947.11 [perf] load_model 2.92s 8B peak_alloc=15.3GiB
+06:16:03 1792476963.08 [perf] capture_content_cache(no load) 15.93s docs=8 tokens=262144 stride=16 peak_alloc=23.2GiB
+06:16:03 1792476963.19 capstore: stored 8B 8 docs stride 16 (2.4 GB) -> /dev/shm/kvt-old-cap/88a0cf53ba1e36bc2aca
+06:16:03 1792476963.23 [perf] capture(incl load) 19.06s model=8B docs=8 tokens=262144 stride=16 peak_alloc=23.2GiB
+06:16:03 1792476963.23 learn 1.7B->8B: stage-1 sufficient statistics (16384 rows, 30.7 GB float64 K+V on cuda:0)
+06:16:06 1792476966.00 [perf] moments 2.77s rows=16384 peak_alloc=31.4GiB
+06:16:06 1792476966.00 learn 1.7B->8B: statistics in 3s
+06:16:10 1792476970.61 [perf] base_solve 4.52s  peak_alloc=31.5GiB
+06:16:16 1792476976.35 Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  2.07it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  3.55it/s]
+06:16:16 1792476976.38 [perf] load_model 1.00s 1.7B peak_alloc=31.5GiB
+06:16:19 1792476979.14 Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:00<00:02,  1.53it/s]Loading checkpoint shards:  40%|████      | 2/5 [00:01<00:01,  1.56it/s]Loading checkpoint shards:  60%|██████    | 3/5 [00:01<00:01,  1.71it/s]Loading checkpoint shards:  80%|████████  | 4/5 [00:02<00:00,  1.93it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  2.47it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  2.06it/s]
+06:16:19 1792476979.17 [perf] load_model 2.79s 8B peak_alloc=31.5GiB
+06:16:19 1792476979.84 [perf] capture_content_cache(no load) 0.66s docs=1 tokens=32768 stride=1 peak_alloc=31.5GiB
+06:16:21 1792476981.77 [perf] capture_content_cache(no load) 1.94s docs=1 tokens=32768 stride=1 peak_alloc=31.5GiB
+06:16:23 1792476983.30 [perf] capture_content_cache(no load) 0.66s docs=1 tokens=32768 stride=1 peak_alloc=36.1GiB
+06:16:25 1792476985.24 [perf] capture_content_cache(no load) 1.94s docs=1 tokens=32768 stride=1 peak_alloc=36.1GiB
+06:16:26 1792476986.76 [perf] capture_content_cache(no load) 0.66s docs=1 tokens=32768 stride=1 peak_alloc=38.4GiB
+06:16:28 1792476988.71 [perf] capture_content_cache(no load) 1.95s docs=1 tokens=32768 stride=1 peak_alloc=38.4GiB
+06:16:30 1792476990.22 [perf] capture_content_cache(no load) 0.66s docs=1 tokens=32768 stride=1 peak_alloc=38.4GiB
+06:16:32 1792476992.17 [perf] capture_content_cache(no load) 1.95s docs=1 tokens=32768 stride=1 peak_alloc=38.4GiB
+06:16:33 1792476993.14 [perf] base_heldout_nrmse 17.76s sel_docs=4 peak_alloc=38.4GiB
+06:16:37 1792476997.21 Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  1.98it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  3.39it/s]
+06:16:37 1792476997.23 [perf] load_model 0.98s 1.7B peak_alloc=38.4GiB
+06:16:45 1792477005.59 distill 1.7B->8B: data reasoning:generic-selfstudy layout prompt continuation natural 1024: 1280+100 docs, tokens 21-7541, supervised 6900 tokens
+06:16:48 1792477008.39 Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:00<00:02,  1.55it/s]Loading checkpoint shards:  40%|████      | 2/5 [00:01<00:01,  1.57it/s]Loading checkpoint shards:  60%|██████    | 3/5 [00:01<00:01,  1.71it/s]Loading checkpoint shards:  80%|████████  | 4/5 [00:02<00:00,  1.93it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  2.48it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  2.07it/s]
+06:16:48 1792477008.42 [perf] load_model 2.82s 8B peak_alloc=38.4GiB
+06:16:48 1792477008.56 [kvt] distill policy continuations from /root/kvt_old_data/kvt/policy_cont/8B-c1019-stop-n552-abecfac019fd5ec6.json
+06:16:48 1792477008.56 [perf] policy_continuations 0.07s n=552 peak_alloc=38.4GiB
+06:16:48 1792477008.97 [kvt] distill policy continuations from /root/kvt_old_data/kvt/policy_cont/8B-c1015-stop-n828-3be78d75c85845ce.json
+06:16:48 1792477008.97 [perf] policy_continuations 0.41s n=828 peak_alloc=38.4GiB
+06:16:49 1792477009.63 [kvt] distill policy natural, per-row thinking: {'thinking_on': {'n': 552, 'cap': 1019, 'stopped': 12, 'capped': 540, 'loops': 0, 'loops_capped': 0, 'len_min': 328, 'len_p25': 1019, 'len_p50': 1019, 'len_p75': 1019, 'len_p90': 1019, 'len_max': 1019, 'len_mean': 1012.2}, 'thinking_off': {'n': 828, 'cap': 1015, 'stopped': 571, 'capped': 257, 'loops': 5, 'loops_capped': 5, 'len_min': 70, 'len_p25': 518, 'len_p50': 769, 'len_p75': 1015, 'len_p90': 1015, 'len_max': 1015, 'len_mean': 732.8}}
+06:16:49 1792477010.00 distill 1.7B->8B: adapter=linear trainable params 10,616,832 (0.04 GiB fp32; + grads 0.04 GiB + AdamW state 0.08 GiB)
+06:17:24 1792477044.40 [perf] prefill_heldout_teachers 34.40s  peak_alloc=38.4GiB
+06:17:51 1792477071.94 [perf] heldout_check 24.86s n=100 eval_batch=1 peak_alloc=38.4GiB
+06:17:51 1792477071.95 distill 1.7B->8B: base (step -1) heldout KL=0.5138 (rank=16, docs=1280, cont=1024, steps=640)
+06:17:58 1792477078.36 [perf] optstep 1 since_prev=nans peak_alloc=38.4GiB peak_reserved=41.9GiB
+06:18:03 1792477083.25 [perf] optstep 2 since_prev=4.89s peak_alloc=38.4GiB peak_reserved=41.9GiB
+06:18:10 1792477090.54 [perf] optstep 3 since_prev=7.29s peak_alloc=38.4GiB peak_reserved=41.9GiB
+06:18:15 1792477095.78 [perf] optstep 4 since_prev=5.24s peak_alloc=38.4GiB peak_reserved=41.9GiB
+06:18:21 1792477101.97 [perf] optstep 5 since_prev=6.20s peak_alloc=38.4GiB peak_reserved=41.9GiB
+06:18:49 1792477129.23 [perf] heldout_check 27.26s n=100 eval_batch=1 peak_alloc=38.4GiB
+06:18:49 1792477129.54 distill 1.7B->8B: step 5/640 lr=4.69e-05 best heldout KL=0.4958 @ step 4 gpu_peak alloc=38.4GiB reserved=41.9GiB 11.5s/step
+06:18:58 1792477138.04 [perf] optstep 6 since_prev=36.07s peak_alloc=38.4GiB peak_reserved=41.9GiB
+06:19:03 1792477143.15 [perf] optstep 7 since_prev=5.11s peak_alloc=38.4GiB peak_reserved=41.9GiB
+06:19:09 1792477149.13 [perf] optstep 8 since_prev=5.99s peak_alloc=38.4GiB peak_reserved=41.9GiB
+06:19:13 1792477153.99 [perf] optstep 9 since_prev=4.86s peak_alloc=38.4GiB peak_reserved=41.9GiB
+06:19:20 1792477160.21 [perf] optstep 10 since_prev=6.22s peak_alloc=38.4GiB peak_reserved=41.9GiB
+06:19:47 1792477187.96 [perf] heldout_check 27.76s n=100 eval_batch=1 peak_alloc=38.4GiB
+06:19:48 1792477188.26 distill 1.7B->8B: step 10/640 lr=9.37e-05 best heldout KL=0.4395 @ step 9 gpu_peak alloc=38.4GiB reserved=41.9GiB 11.6s/step
+06:19:55 1792477195.94 [perf] optstep 11 since_prev=35.73s peak_alloc=38.4GiB peak_reserved=41.9GiB
+06:20:00 1792477200.52 [perf] optstep 12 since_prev=4.58s peak_alloc=38.4GiB peak_reserved=41.9GiB
+06:20:05 1792477205.94 [perf] optstep 13 since_prev=5.42s peak_alloc=38.4GiB peak_reserved=41.9GiB
+06:20:11 1792477211.33 [perf] optstep 14 since_prev=5.39s peak_alloc=38.4GiB peak_reserved=41.9GiB
+06:20:17 1792477217.75 [perf] optstep 15 since_prev=6.41s peak_alloc=38.4GiB peak_reserved=41.9GiB
+06:20:45 1792477245.53 [perf] heldout_check 27.78s n=100 eval_batch=1 peak_alloc=38.4GiB
+06:20:45 1792477245.84 distill 1.7B->8B: step 15/640 lr=1.41e-04 best heldout KL=0.3530 @ step 14 gpu_peak alloc=38.4GiB reserved=41.9GiB 11.6s/step
+06:20:53 1792477253.95 [perf] optstep 16 since_prev=36.20s peak_alloc=38.4GiB peak_reserved=41.9GiB
+06:20:58 1792477258.72 [perf] optstep 17 since_prev=4.77s peak_alloc=38.4GiB peak_reserved=41.9GiB
+06:21:04 1792477264.87 [perf] optstep 18 since_prev=6.14s peak_alloc=38.4GiB peak_reserved=41.9GiB
+06:21:12 1792477272.21 [perf] optstep 19 since_prev=7.34s peak_alloc=38.4GiB peak_reserved=41.9GiB
+06:21:18 1792477278.09 [perf] optstep 20 since_prev=5.88s peak_alloc=38.4GiB peak_reserved=41.9GiB
+06:21:43 1792477303.90 [perf] heldout_check 25.81s n=100 eval_batch=1 peak_alloc=38.4GiB
+06:21:44 1792477304.21 distill 1.7B->8B: step 20/640 lr=1.87e-04 best heldout KL=0.3108 @ step 19 gpu_peak alloc=38.4GiB reserved=41.9GiB 11.6s/step
+06:21:51 1792477311.13 [perf] optstep 21 since_prev=33.04s peak_alloc=38.4GiB peak_reserved=41.9GiB
+06:21:55 1792477315.73 [perf] optstep 22 since_prev=4.60s peak_alloc=38.4GiB peak_reserved=41.9GiB
+06:22:01 1792477321.94 [perf] optstep 23 since_prev=6.21s peak_alloc=38.4GiB peak_reserved=41.9GiB
+06:22:06 1792477326.94 [perf] optstep 24 since_prev=5.00s peak_alloc=38.4GiB peak_reserved=41.9GiB
+06:22:11 1792477331.82 [perf] optstep 25 since_prev=4.89s peak_alloc=38.4GiB peak_reserved=41.9GiB
+06:22:36 1792477356.07 [perf] heldout_check 24.24s n=100 eval_batch=1 peak_alloc=38.4GiB
+06:22:36 1792477356.37 distill 1.7B->8B: step 25/640 lr=2.34e-04 best heldout KL=0.2926 @ step 24 gpu_peak alloc=38.4GiB reserved=41.9GiB 11.4s/step
+06:22:42 1792477362.72 [perf] optstep 26 since_prev=30.89s peak_alloc=38.4GiB peak_reserved=41.9GiB
+06:22:48 1792477368.44 [perf] optstep 27 since_prev=5.72s peak_alloc=38.4GiB peak_reserved=41.9GiB
+06:22:55 1792477375.73 [perf] optstep 28 since_prev=7.29s peak_alloc=38.4GiB peak_reserved=41.9GiB
+06:23:01 1792477381.81 [perf] optstep 29 since_prev=6.08s peak_alloc=38.4GiB peak_reserved=41.9GiB
+06:23:07 1792477387.16 [perf] optstep 30 since_prev=5.35s peak_alloc=38.4GiB peak_reserved=41.9GiB
+06:23:31 1792477411.40 [perf] heldout_check 24.24s n=100 eval_batch=1 peak_alloc=38.4GiB
+06:23:31 1792477411.70 distill 1.7B->8B: step 30/640 lr=2.81e-04 best heldout KL=0.2661 @ step 29 gpu_peak alloc=38.4GiB reserved=41.9GiB 11.3s/step
+06:23:31 1792477411.70 distill 1.7B->8B: STOPPED by /root/kvt_old/logs/STOP_DISTILL at step 30/640 (NOT converged: 0 checks without a new best, patience 4); best heldout KL=0.2661 @ step 29
+06:23:43 1792477423.01 learn 1.7B->8B: ridge_distill nu=8 DISTILLED -> digest 4a7013a21260
+06:23:44 1792477424.83 1.7B -> 8B: k=8 /root/kvt_old_data/kvt/mappers/1.7B-to-8B/mapper-k8-l0.01-s16-std0-cfd6ee655837-ridge_distill.safetensors
+06:23:44 1792477424.83 
+06:23:44 1792477424.83 wrote /root/kvt_old_data/kvt/runs/20261020T062344Z-learn/result.json
+06:23:44 1792477424.84 [perf] TOTAL 492.8s
+EXIT 0

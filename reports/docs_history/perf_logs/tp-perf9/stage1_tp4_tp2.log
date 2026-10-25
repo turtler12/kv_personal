@@ -1,0 +1,24 @@
+Thu Oct 22 12:02:37 UTC 2026
+== 4 tests/tp/perf_stage1.py --pair qwen3-1.7b__qwen3-32b --map sup1k --docs 8
+stage-1 capture: source prefills split over 4 ranks
+stage-1 capture 8/8 docs, 16s (slot cache hits: source 0, receiver 0)
+PROFILE {"tp": 4, "rank": 0, "load_s": 21.49, "docs": 8, "select_docs": 2, "context_len": 32768, "stride": 16, "capture_moments_s_per_doc": 2.035, "acc_device": "cuda:0", "doc_s": [9.074, 7.637], "steady_doc_s": 7.637, "steady_per_doc_s": 1.909, "moments_sha": "157cddf6a2f90518", "phases_steady": {"chunk": 0.0017, "src_prefill": 0.1754, "gather": 0.0115, "put": 0.1586, "agree": 0.0004, "tgt_prefill": 1.5118, "moments": 0.0669}, "phase_calls": {"chunk": 16, "src_prefill": 2, "gather": 10, "put": 16, "agree": 8, "tgt_prefill": 8, "moments": 8}, "peak_gib": 70.2}
+== 4 tests/tp/perf_stage1.py --pair qwen3-1.7b__qwen3-32b --map sup1k --docs 8 --no-timers
+stage-1 capture: source prefills split over 4 ranks
+stage-1 capture 8/8 docs, 16s (slot cache hits: source 0, receiver 0)
+PROFILE {"tp": 4, "rank": 0, "load_s": 21.35, "docs": 8, "select_docs": 2, "context_len": 32768, "stride": 16, "capture_moments_s_per_doc": 2.012, "acc_device": "cuda:0", "doc_s": [9.089, 7.467], "steady_doc_s": 7.467, "steady_per_doc_s": 1.867, "moments_sha": "157cddf6a2f90518", "phases_steady": {}, "phase_calls": {}, "peak_gib": 70.2}
+== 4 tests/tp/perf_stage1.py --pair qwen3-1.7b__qwen3-32b --map sup1k --docs 8 --no-timers --put-nowait
+stage-1 capture: source prefills split over 4 ranks
+stage-1 capture 8/8 docs, 16s (slot cache hits: source 0, receiver 0)
+PROFILE {"tp": 4, "rank": 0, "load_s": 21.4, "docs": 8, "select_docs": 2, "context_len": 32768, "stride": 16, "capture_moments_s_per_doc": 2.018, "acc_device": "cuda:0", "doc_s": [9.421, 7.182], "steady_doc_s": 7.182, "steady_per_doc_s": 1.796, "moments_sha": "157cddf6a2f90518", "phases_steady": {}, "phase_calls": {}, "peak_gib": 70.2}
+== 2 tests/tp/perf_stage1.py --pair qwen3-1.7b__qwen3-32b --map sup1k --docs 8 --no-timers
+stage-1 capture: source prefills split over 2 ranks
+stage-1 capture 8/8 docs, 27s (slot cache hits: source 0, receiver 0)
+PROFILE {"tp": 2, "rank": 0, "load_s": 23.72, "docs": 8, "select_docs": 2, "context_len": 32768, "stride": 16, "capture_moments_s_per_doc": 3.41, "acc_device": "cuda:0", "doc_s": [8.008, 6.586, 6.592, 6.543], "steady_doc_s": 6.574, "steady_per_doc_s": 3.287, "moments_sha": "3e4a575f24546cfd", "phases_steady": {}, "phase_calls": {}, "peak_gib": 84.4}
+== 4 tests/tp/perf_stage1.py --pair qwen3-1.7b__qwen3-32b --map sup1k --docs 6 --prof
+stage-1 capture: source prefills split over 4 ranks
+stage-1 capture 6/6 docs, 13s (slot cache hits: source 0, receiver 0)
+PROFILE {"tp": 4, "rank": 0, "load_s": 21.98, "docs": 6, "select_docs": 1, "context_len": 32768, "stride": 16, "capture_moments_s_per_doc": 2.206, "acc_device": "cuda:0", "doc_s": [9.161, 4.151], "steady_doc_s": 4.151, "steady_per_doc_s": 1.384, "moments_sha": "45e37ada943924b0", "phases_steady": {"chunk": 0.0018, "src_prefill": 0.2476, "gather": 0.0179, "put": 0.1471, "agree": 0.0005, "tgt_prefill": 1.5142, "moments": 0.0684}, "phase_calls": {"chunk": 12, "src_prefill": 2, "gather": 8, "put": 12, "agree": 6, "tgt_prefill": 6, "moments": 6}, "peak_gib": 70.2, "kernel_s": {"other": 7.54, "copy": 0.25, "nccl": 1.081, "gemm": 1.517, "attention": 1.125}, "top": [[3.035, "phase::tgt_prefill"], [2.269, "ProfilerStep*"], [1.125, "cudnn_generated_fort_native_sdpa_sm90_flash_fprop_wgmma_f16_knob_7_64x128x128_4x1x1_kernel"], [0.779, "## Call CompiledFxGraph f7sllnpp7f5owei6yyfpheqxeoobnsd2bftdwilrpamqgbo4abwa ##"], [0.714, "nvjet_tst_320x128_64x3_1x2_h_bz_coopB_TNT"], [0.648, "nvjet_tst_256x128_64x4_1x2_h_bz_coopA_TNT"], [0.496, "nccl:all_reduce"], [0.494, "ncclDevKernel_AllReduce_Sum_bf16_RING_LL(ncclDevKernelArgsStorage<4096ul>)"], [0.385, "phase::src_prefill"], [0.352, "## Call CompiledFxGraph f63obexofrfexsshocejii4udqnnoswf4zmgeclsgnodjqmovke4 ##"], [0.133, "phase::moments"], [0.133, "Memcpy DtoH (Device -> Pageable)"], [0.104, "## Call CompiledFxGraph fapplykzzeovg7elhxm5fg37emyg2a5apbnb7djin7wxu6mbnmdz ##"], [0.079, "## Call CompiledFxGraph fch5xy3pqkdepxo54xlq3jkrh2pmmol34qgoh7sd46eq67lt4fdi ##"], [0.077, "triton_poi_fused__unsafe_view_mul_silu_0"]], "phase_cpu": {"phase::chunk": 0.0, "phase::src_prefill": 0.0, "phase::gather": 0.0, "phase::put": 0.295, "phase::agree": 0.0, "phase::tgt_prefill": 0.0, "phase::moments": 0.0}}
+Thu Oct 22 12:21:19 UTC 2026
+
+[exited with code 0]

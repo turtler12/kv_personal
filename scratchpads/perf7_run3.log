@@ -1,0 +1,15 @@
+Thu Oct 22 08:31:54 UTC 2026
+  File "/root/kvc-test/tp-perf7/.venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 357, in wrapper
+    raise ChildFailedError(
+torch.distributed.elastic.multiprocessing.errors.ChildFailedError: 
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+Thu Oct 22 08:32:57 UTC 2026
+AR-NOMIX {"rows": 32, "hidden": 5120, "world": 4, "nccl_us": 9.87, "one_shot_us": 11.61, "one_shot_minus_copy_us": 10.61, "one_shot_maxdiff_vs_nccl": 0.0625, "one_shot_ranks_identical": true, "two_shot_us": 10.33, "two_shot_minus_copy_us": 9.16, "two_shot_maxdiff_vs_nccl": 0.0625, "two_shot_ranks_identical": true, "multimem_us": 8.35, "multimem_minus_copy_us": 7.17, "multimem_maxdiff_vs_nccl": 0.0625, "multimem_ranks_identical": true}
+AR-NOMIX {"rows": 32, "hidden": 12288, "world": 4, "nccl_us": 13.53, "one_shot_us": 16.13, "one_shot_minus_copy_us": 14.8, "one_shot_maxdiff_vs_nccl": 0.0625, "one_shot_ranks_identical": true, "two_shot_us": 12.39, "two_shot_minus_copy_us": 11.06, "two_shot_maxdiff_vs_nccl": 0.0625, "two_shot_ranks_identical": true, "multimem_us": 10.87, "multimem_minus_copy_us": 9.54, "multimem_maxdiff_vs_nccl": 0.0625, "multimem_ranks_identical": true}
+torch.distributed.elastic.multiprocessing.errors.ChildFailedError: 
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+Thu Oct 22 08:34:08 UTC 2026

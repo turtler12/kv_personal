@@ -1,0 +1,20 @@
+# Multi-hop ceiling test, Qwen3-1.7B -> Qwen3-8B: sup1k_tok_chain vs sup1k_tok on RULER / MRCR / ARC / QuALITY.
+gpus = "auto"
+retries = 3
+retry_backoff_s = [60, 300, 900]
+allow_paid = false
+screen_n = 100
+evals = ["ruler", "mrcr", "arc", "quality"]
+think = ["off"]
+pass = "full"
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-8b"
+maps = ["sup1k_tok", "sup1k_tok_chain"]
+controls = []
+arms = ["native:source", "map:*", "native:receiver"]
+
+[[plots]]
+name = "qwen1.7b-8b-chainrev"
+pairs = ["qwen3-1.7b__qwen3-8b"]
+arms = ["natives", "generic"]
