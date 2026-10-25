@@ -119,12 +119,26 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any
 
-from kvt.models.base import exactly_one_start
-
 __all__ = ["FORMATS", "ChatFormat", "Message", "ThinkIds", "TurnSpans", "chat_format", "check_plain",
            "conversation_ids", "encode", "for_spec", "has_think_marker", "message_texts", "parse_unit",
            "plain_problems", "prompt_ids", "raw_ids", "seq_prefix_ids", "special_ids", "start_ids", "stop_ids",
            "tail_ids", "token_ids", "unit_text", "user_ids"]
+
+class StartTokenError(ValueError):
+    """A sequence does not start with exactly one copy of its start sequence."""
+
+
+def exactly_one_start(ids: Sequence[int], start: Sequence[int]) -> None:
+    """The one start-token guard of stage 1, stage 2 and eval: ``ids`` must begin with ``start`` exactly once
+    (raw sequences: ``seq_prefix`` ids; chat sequences: the chat head's start ids). Empty ``start`` passes."""
+    n = len(start)
+    if n == 0:
+        return
+    if list(ids[:n]) != list(start):
+        raise StartTokenError(f"sequence does not start with {list(start)}: {list(ids[:n])}")
+    if list(ids[n:2 * n]) == list(start):
+        raise StartTokenError(f"start sequence {list(start)} appears twice")
+
 
 STRIPS = ("none", "space", "newlines", "lead_newlines")
 """Text cuts of :meth:`ChatFormat.render`: verbatim | ``str.strip()`` (jinja ``trim``) | ``strip("\\n")`` |

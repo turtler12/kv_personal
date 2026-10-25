@@ -34,7 +34,7 @@ loaded on its own.
 
 * ``models/<name>.toml``: the :class:`ModelSpec` fields. ``name`` defaults to the stem (if given it must equal it).
   ``sampling.think`` / ``sampling.nothink`` (the card's profiles) write out every :class:`Sampling` field.
-  ``adapter`` must name an entry of ``kvt.models.registry.ADAPTERS`` (its class validates ``adapter_options`` with
+  ``adapter`` must name an entry of ``kvt.models.ADAPTERS`` (its class validates ``adapter_options`` with
   ``ModelAdapter.check_options``); ``chat`` must name a format in
   ``kvt.models.chat.FORMATS``, which supports a thinking toggle when ``thinking = "toggle"`` and has reasoning
   markers unless ``thinking = "never"``.
@@ -326,14 +326,16 @@ def check_chat(spec: ModelSpec) -> None:
 
 
 def check_adapter(spec: ModelSpec) -> None:
-    """``spec.adapter`` names an entry of ``kvt.models.registry.ADAPTERS``; non-empty ``adapter_options`` are validated
+    """``spec.adapter`` names an entry of ``kvt.models.ADAPTERS``; non-empty ``adapter_options`` are validated
     by the adapter class (``ModelAdapter.check_options``; imported only then, so plain configs load without model code)."""
-    from kvt.models import registry
+    from kvt.models import ADAPTERS
 
-    if spec.adapter not in registry.ADAPTERS:
-        raise ConfigError(f"model {spec.name}: unknown adapter {spec.adapter!r} (known: {sorted(registry.ADAPTERS)})")
+    if spec.adapter not in ADAPTERS:
+        raise ConfigError(f"model {spec.name}: unknown adapter {spec.adapter!r} (known: {sorted(ADAPTERS)})")
     if not spec.adapter_options:
         return
+    from kvt.models import registry
+
     try:
         registry.adapter_class(spec.adapter).check_options(dict(spec.adapter_options))
     except (TypeError, ValueError) as e:

@@ -33,6 +33,7 @@ from typing import TYPE_CHECKING, Any, ClassVar, Literal, Protocol, TypeAlias
 import torch
 from torch import Tensor, nn
 
+from kvt.models.chat import StartTokenError, exactly_one_start  # noqa: F401 - re-exported (torch-free home)
 from kvt.stats.base import FeatureGroup
 
 if TYPE_CHECKING:
@@ -186,10 +187,6 @@ class CapabilityError(RuntimeError):
         self.adapter = adapter
         self.capability = capability
         super().__init__(f"{adapter.__name__} lacks {capability.name}" + (f": {detail}" if detail else ""))
-
-
-class StartTokenError(ValueError):
-    """A sequence does not start with exactly one copy of its start sequence."""
 
 
 # ------------------------------------------------------------------------------------------------- outputs
@@ -760,18 +757,6 @@ def _check_sdpa(backend: Any, dev: torch.device) -> str | None:
             if bad is not None:
                 return f"{name}: {bad}"
     return None
-
-
-def exactly_one_start(ids: Sequence[int], start: Sequence[int]) -> None:
-    """The one start-token guard of stage 1, stage 2 and eval: ``ids`` must begin with ``start`` exactly once
-    (raw sequences: ``seq_prefix`` ids; chat sequences: the chat head's start ids). Empty ``start`` passes."""
-    n = len(start)
-    if n == 0:
-        return
-    if list(ids[:n]) != list(start):
-        raise StartTokenError(f"sequence does not start with {list(start)}: {list(ids[:n])}")
-    if list(ids[n:2 * n]) == list(start):
-        raise StartTokenError(f"start sequence {list(start)} appears twice")
 
 
 # ------------------------------------------------------------------------------------------------- prefill
