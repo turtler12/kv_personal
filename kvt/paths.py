@@ -422,16 +422,6 @@ def restore_displaced_dir() -> Path:
     return hot_only() / "restore_displaced"
 
 
-def setup_log_dir() -> Path:
-    """``scripts/pod_setup.sh`` logs."""
-    return hot_only() / "setup"
-
-
-def runner_log_path() -> Path:
-    """The detached runner's own log."""
-    return hot_only() / "runner.log"
-
-
 def ratelimit_dir() -> Path:
     """Hot-disk dir of the cross-process OpenRouter fcntl locks."""
     return hot_only() / "ratelimit"

@@ -95,8 +95,7 @@ def test_hot_only(roots: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch, tmp
     assert P.pushable(P.stats_record_rel("p", "k")) and P.pushable("resume/k/j/stage2/A/SLOT.json")
     assert not P.pushable("policy/r/ak/_raw/x.json") and not P.pushable("migration/x") and not P.pushable("stats/p/k/x")
     assert P.push_lock_path() == hh / "push.lock"
-    assert P.restore_displaced_dir() == hh / "restore_displaced" and P.setup_log_dir() == hh / "setup"
-    assert P.runner_log_path() == hh / "runner.log"
+    assert P.restore_displaced_dir() == hh / "restore_displaced"
     with pytest.raises(ValueError):
         P.weights_cache("nvme")  # type: ignore[arg-type]
     assert P.configs_dir() == P.repo_root() / "configs" and (P.repo_root() / "kvt" / "paths.py").is_file()
