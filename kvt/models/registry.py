@@ -25,7 +25,6 @@ if TYPE_CHECKING:
     from transformers import PretrainedConfig, PreTrainedTokenizerBase
 
 
-
 def model_spec(name: str, *, root: Path | None = None) -> ModelSpec:
     """``configs/models/<name>.toml`` (``root`` = another ``configs/`` dir)."""
     return load_model(name, root=root)

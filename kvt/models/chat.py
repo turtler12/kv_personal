@@ -124,6 +124,7 @@ __all__ = ["FORMATS", "ChatFormat", "Message", "ThinkIds", "TurnSpans", "chat_fo
            "plain_problems", "prompt_ids", "raw_ids", "seq_prefix_ids", "special_ids", "start_ids", "stop_ids",
            "tail_ids", "token_ids", "unit_text", "user_ids"]
 
+
 class StartTokenError(ValueError):
     """A sequence does not start with exactly one copy of its start sequence."""
 
