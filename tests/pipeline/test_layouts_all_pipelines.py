@@ -44,9 +44,8 @@ def test_every_pipeline_lays_out(name: str, pod: str) -> None:
 
 @pytest.mark.parametrize("pod", PODS)
 @pytest.mark.parametrize("name", sorted(p.stem for p in ROOT.glob("*.toml")))
-def test_big_receiver_stats_and_fits_take_the_widest_degree(name: str, pod: str) -> None:
-    """A stats / fit step whose receiver is over WIDE_SHARE of one GPU runs at the widest TP degree its heads split
-    into (the idle GPUs train with it)."""
+def test_big_receiver_fits_take_the_widest_degree(name: str, pod: str) -> None:
+    """A fit step whose receiver is over WIDE_SHARE of one GPU runs at the widest TP degree its heads split into."""
     gpus = Gpus.parse(pod)
     try:
         ctx = load_context(ROOT / f"{name}.toml", gpus=gpus)
@@ -55,7 +54,7 @@ def test_big_receiver_stats_and_fits_take_the_widest_degree(name: str, pod: str)
         pytest.skip(f"{name}: {type(e).__name__}")
     unplaced = " ".join(i.where for i in dag.errors())
     for n in dag.steps.values():
-        if n.key.kind not in ("stats", "fit"):
+        if n.key.kind != "fit":
             continue
         pair = ctx.pairs[str(n.spec.args["pair"])]
         recv = ctx.models[pair.receiver]

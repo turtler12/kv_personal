@@ -221,7 +221,7 @@ def test_pipelines_plan_tensor_parallel(name: str, pod: str, monkeypatch: pytest
 @pytest.mark.parametrize("pod", ["4x141", "8x141", "4x288", "8x180"])
 @pytest.mark.parametrize("name", ["ladder-qwen1.7b", "smoke"])
 def test_one_gpu_pipelines_are_unchanged_by_auto(name: str, pod: str, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Every Qwen ladder pair fits one GPU on every pod: "auto" plans today's DAG (no TP step) except the stats / fit
+    """Every Qwen ladder pair fits one GPU on every pod: "auto" plans today's DAG (no TP step) except the fit
     of a receiver over WIDE_SHARE of a GPU (the 32B below 288 GB), at the widest degree (every GPU of the pod); the
     smoke pipeline's 128B job is the one other TP step."""
     off, auto = (_tp_plan(name, pod, d, monkeypatch) for d in ("off", "auto"))
@@ -231,7 +231,7 @@ def test_one_gpu_pipelines_are_unchanged_by_auto(name: str, pod: str, monkeypatc
     for what, (g, tp) in a.items():
         if "mistral-128b" in what:
             assert tp > 1 and g == tp, (what, g, tp)
-        elif "qwen3-32b" in what and what.split(":")[0] in ("stats", "fit") and gpus.mem < 65.52 * P.GB / P.WIDE_SHARE:
+        elif "qwen3-32b" in what and what.split(":")[0] == "fit" and gpus.mem < 65.52 * P.GB / P.WIDE_SHARE:
             assert (g, tp) == (gpus.count, gpus.count), (what, g, tp)
         else:
             assert (g, tp) == o[what] == (1, 1), what

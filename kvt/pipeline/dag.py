@@ -425,7 +425,7 @@ class _Builder:
             tokens, work = step_need(self.rules, method, src, tgt, step=step, stats=stats)
         else:
             tokens, work = stage_tokens(self.rules, method), train
-        return self.gpus_for(src, tgt, tokens, work, pair, tensor_parallel=tensor_parallel, widest=step is not None)
+        return self.gpus_for(src, tgt, tokens, work, pair, tensor_parallel=tensor_parallel, widest=step == "fit")
 
     def model_gpus(self, model: ModelSpec, pair: PairConfig | None = None, *, tensor_parallel: bool = True,
                    tokens: int | None = None) -> Layout:

@@ -31,7 +31,7 @@ RESERVE = 0.25
 TP_RESERVE = 0.125
 """Share of each GPU a tensor-parallel layout leaves free (every rank's bytes are counted exactly)."""
 WIDE_SHARE = 0.25
-"""A stats / fit step whose receiver weights exceed this share of one GPU takes the widest TP degree that fits."""
+"""A fit step whose receiver weights exceed this share of one GPU takes the widest TP degree that fits (stats: smallest)."""
 HEADROOM = 0.1
 """Share of the available memory no runtime sizer uses (fragmentation, kernel workspaces)."""
 OOM_PATTERNS = ("CUDA out of memory", "OutOfMemoryError", "CUBLAS_STATUS_ALLOC_FAILED", "cudaErrorMemoryAllocation")
