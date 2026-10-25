@@ -432,8 +432,8 @@ class Runner:
                  and st[k] in ("pending", "ready") and k not in self.children and self.not_before.get(k, 0) <= now]
         if not self.stopping():
             ordered = self.dag.order(ready)
-            if self.gpu_probe is not None and len(self.sched.busy()) < self.sched.gpus \
-                    and any(self._res(k).gpus for k in ordered):
+            own = {g for p in self.sched.placed.values() for g in p.gpus}   # foreign marks are re-probed every tick
+            if self.gpu_probe is not None and len(own) < self.sched.gpus and any(self._res(k).gpus for k in ordered):
                 self._foreign_busy()
             placed = self.sched.pick([(k, self._res(k)) for k in ordered])
             batches = self._batches(placed, [k for k in ordered if k not in {a.key for a in placed}])

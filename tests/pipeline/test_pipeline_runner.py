@@ -661,3 +661,18 @@ def test_openrouter_evals_of_one_endpoint_share_a_process() -> None:
     a, b = (node("native", f"m/ep/native/{e}/eval/screen", {"openrouter:ep": 1}) for e in ("x", "y"))
     assert runner_mod.arm_signature(a) == runner_mod.arm_signature(b) is not None
     assert runner_mod.arm_signature(node("score", "s", {})) is None
+
+
+def test_gpus_marked_foreign_are_probed_again(env: Path) -> None:
+    """Every GPU marked foreign once (e.g. memory still freeing after a kill) is re-probed, so steps still launch."""
+    led = Ledger(env / "ledger.sqlite")
+    dag, keys = make_dag(env, {"x": {"gpus": 1}}, led)
+    r = make_runner(env, dag, led, pipe(2))
+    calls = []
+
+    def probe(n: int, visible: str | None) -> dict[int, float]:
+        calls.append(n)
+        return {0: 100.0, 1: 100.0} if len(calls) == 1 else {0: 0.0, 1: 0.0}
+
+    r.gpu_probe = probe
+    assert drive(r) == EXIT_OK and len(calls) >= 2 and led.row(keys["x"])["status"] == "done"
