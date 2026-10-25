@@ -14,8 +14,9 @@ if str(ROOT) not in sys.path:
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-from core import (DEFAULT_BASE, atomic_json, materialize, read_metrics, select_refresh,
-                  select_runs, summarize_metrics, validate_materialized)
+from core import (DEFAULT_BASE, MIN_TRANSFER_CONTEXT_TOKENS, atomic_json, materialize,
+                  read_metrics, route_request, select_refresh, select_runs, summarize_metrics,
+                  validate_materialized)
 
 
 def parser() -> argparse.ArgumentParser:
@@ -46,6 +47,13 @@ def parser() -> argparse.ArgumentParser:
     refresh.add_argument("--attention-divergence", type=float)
     refresh.add_argument("--hidden-divergence", type=float)
     refresh.add_argument("--disabled", action="store_true", help="preserve frozen baseline behavior")
+
+    route = sub.add_parser("route", help="route one request to transfer or native decode")
+    route.add_argument("--context-tokens", type=int, required=True)
+    route.add_argument("--no-reusable-context", action="store_true",
+                       help="the request has no context prefix that can be prefilled once and reused")
+    route.add_argument("--min-context-tokens", type=int, default=MIN_TRANSFER_CONTEXT_TOKENS)
+    route.add_argument("--tier", choices=("low", "medium", "high"), default="high")
     return root
 
 
@@ -71,6 +79,11 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "summarize":
         emit(summarize_metrics(read_metrics(args.input)), args.output)
+        return 0
+    if args.command == "route":
+        emit(route_request(context_tokens=args.context_tokens,
+                           reusable_context=not args.no_reusable_context,
+                           tier=args.tier, min_context_tokens=args.min_context_tokens))
         return 0
     signals = None
     values = (args.drift_score, args.attention_divergence, args.hidden_divergence)

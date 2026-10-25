@@ -19,6 +19,11 @@ plot_results = importlib.util.module_from_spec(PLOT_SPEC)
 assert PLOT_SPEC.loader
 sys.modules[PLOT_SPEC.name] = plot_results
 PLOT_SPEC.loader.exec_module(plot_results)
+NINE_SPEC = importlib.util.spec_from_file_location("q25_drift_nine", HERE / "build_nine_summary.py")
+nine = importlib.util.module_from_spec(NINE_SPEC)
+assert NINE_SPEC.loader
+sys.modules[NINE_SPEC.name] = nine
+NINE_SPEC.loader.exec_module(nine)
 BASE = ROOT / "sweeps/1018_g2n8_3b.json"
 
 
@@ -110,6 +115,24 @@ def test_refresh_policy_tiers_and_disabled_baseline():
 def test_onpolicy_fraction_is_bounded():
     with pytest.raises(ValueError, match="onpolicy_frac"):
         core.build_variants(core.load_json(BASE), 1.1)
+
+
+def test_routing_sends_short_or_contextless_requests_native():
+    short = core.route_request(context_tokens=180, tier="high")
+    assert short == {"route": "native-decode",
+                     "reason": "context shorter than 1024 tokens", "refresh": None}
+    contextless = core.route_request(context_tokens=9000, reusable_context=False, tier="high")
+    assert contextless["route"] == "native-decode"
+    assert contextless["reason"] == "no reusable context"
+    long_request = core.route_request(context_tokens=9000, tier="high")
+    assert long_request["route"] == "transfer"
+    assert long_request["refresh"]["native_window"] == 2048
+    degenerate = core.route_request(context_tokens=1500, tier="high")
+    assert degenerate == {"route": "native-decode",
+                          "reason": "refresh window covers the whole context", "refresh": None}
+    assert core.refresh_policy_config()["routing"]["min_context_tokens"] == 1024
+    with pytest.raises(ValueError, match="context_tokens"):
+        core.route_request(context_tokens=-1)
 
 
 def test_measured_smoke_summary_matches_raw_benchmark_rows():
@@ -224,3 +247,42 @@ def test_large_smoke_refresh_gain_matches_raw_controls():
     assert refreshed == pytest.approx(0.60)
     assert refreshed - control == pytest.approx(summary["refresh_effect"]["absolute"])
     assert refreshed / control - 1 == pytest.approx(summary["refresh_effect"]["relative"])
+
+
+def test_nine_benchmark_summary_matches_raw_artifacts():
+    results = HERE / "results"
+    summary = core.load_json(results / "nine-benchmark-summary-n100.json")
+    rebuilt = nine.build_summary(results, ROOT / "campaign/q25-full-benchmark/results/q25-full.json")
+    assert summary == json.loads(json.dumps(rebuilt))
+    means = summary["means"]
+    assert means["routed_system"] == pytest.approx(0.7245862652048218)
+    assert means["native_3b"] == pytest.approx(0.5767452135493373)
+    assert means["native_7b"] == pytest.approx(0.6460808378334151)
+    assert means["native_72b"] == pytest.approx(0.7948769977635957)
+    assert means["routed_system"] > means["native_3b"]
+    assert means["routed_system"] > means["native_7b"]
+    assert summary["routed_vs"]["fraction_of_72b"] == pytest.approx(0.9115703023781813)
+    # routing is consistent with the policy: every native-decode benchmark would be
+    # routed native by context length, every transfer benchmark would be transferred
+    for name, row in summary["benchmarks"].items():
+        if row["route"] == "native-decode":
+            assert row["routed_system"] == row["native_72b"]
+        else:
+            assert row["routed_system"] == row["transfer"]
+    assert sorted(summary["benchmarks"]) == sorted(nine.BENCH_ORDER)
+
+
+def test_nine_benchmark_routed_values_come_from_measured_rows():
+    results = HERE / "results"
+    summary = core.load_json(results / "nine-benchmark-summary-n100.json")
+    extra = nine.paired_rows(results / "baseline-win2048-extra5-n100.json")
+    assert extra["bamboo_paperqa_16k_abcd"]["transfer"] == pytest.approx(
+        summary["benchmarks"]["bamboo_paperqa_16k_abcd"]["routed_system"])
+    assert extra["longbench2_28k_abcd"]["transfer"] == pytest.approx(
+        summary["benchmarks"]["longbench2_28k_abcd"]["routed_system"])
+    assert extra["hellaswag_abcd"]["native_72b"] == pytest.approx(
+        summary["benchmarks"]["hellaswag_abcd"]["routed_system"])
+    zebra = nine.zebra_subset(ROOT / "campaign/q25-full-benchmark/results/q25-full.json")
+    assert zebra["n"] == 100
+    assert zebra["means"]["native-72b"] == pytest.approx(
+        summary["benchmarks"]["zebralogic"]["routed_system"])

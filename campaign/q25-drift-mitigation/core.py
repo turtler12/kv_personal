@@ -151,11 +151,19 @@ def build_smoke_variants(base: Mapping[str, Any], onpolicy_frac: float = 0.25) -
     return {"anchor-aware": anchor, "rollout-mlp": rollout}
 
 
+MIN_TRANSFER_CONTEXT_TOKENS = 1024
+
+
 def refresh_policy_config() -> dict[str, Any]:
     return {
         "schema": CAMPAIGN_SCHEMA,
         "policy": "adaptive-native-refresh",
         "baseline_behavior": {"policy": "disabled", "native_window": None},
+        "routing": {
+            "min_context_tokens": MIN_TRANSFER_CONTEXT_TOKENS,
+            "native_decode": "requests without a reusable context, or with fewer context tokens "
+                             "than min_context_tokens, decode natively on the receiver",
+        },
         "tiers": {
             "low": {"max_risk": 0.33, "native_window": 128},
             "medium": {"max_risk": 0.66, "native_window": 512},
@@ -175,6 +183,33 @@ def risk_score(signals: Mapping[str, float]) -> float:
         raise ValueError(f"missing risk signals: {', '.join(missing)}")
     score = 0.5 * float(signals[required[0]]) + 0.3 * float(signals[required[1]]) + 0.2 * float(signals[required[2]])
     return min(1.0, max(0.0, score))
+
+
+def route_request(*, context_tokens: int, reusable_context: bool = True,
+                  signals: Mapping[str, float] | None = None, tier: str | None = None,
+                  min_context_tokens: int = MIN_TRANSFER_CONTEXT_TOKENS) -> dict[str, Any]:
+    """Deterministic transfer-or-native routing for one request.
+
+    KV-cache transfer only pays off when a long context prefill can be amortized on the
+    small sender. Requests without a reusable context (plain short prompts), or whose
+    context is shorter than ``min_context_tokens``, are decoded natively on the receiver:
+    their native prefill is already cheap and transfer would only add mapping error.
+    Everything else uses the adaptive native-refresh window.
+    """
+    if context_tokens < 0:
+        raise ValueError("context_tokens must be non-negative")
+    if min_context_tokens < 1:
+        raise ValueError("min_context_tokens must be positive")
+    if not reusable_context or context_tokens < min_context_tokens:
+        reason = "no reusable context" if not reusable_context else (
+            f"context shorter than {min_context_tokens} tokens")
+        return {"route": "native-decode", "reason": reason, "refresh": None}
+    refresh = select_refresh(signals, tier=tier)
+    # a refresh window that covers the whole context would degenerate into native decode
+    if refresh["native_window"] is not None and refresh["native_window"] >= context_tokens:
+        return {"route": "native-decode",
+                "reason": "refresh window covers the whole context", "refresh": None}
+    return {"route": "transfer", "reason": "reusable long context", "refresh": refresh}
 
 
 def select_refresh(signals: Mapping[str, float] | None = None, *, tier: str | None = None,

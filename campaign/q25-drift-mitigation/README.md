@@ -133,6 +133,32 @@ The measured n=100 result is documented in `results/LARGE_SMOKE_RESULTS.md`. The
 refresh raises frozen-transfer mean quality from 0.5100 to 0.6000 (+0.090 absolute, +17.6%
 relative). It nearly reaches native 3B at 0.6075 but does not dominate native baselines.
 
+## Routed system (nine benchmarks)
+
+Transfer only helps when there is a long reusable context to amortize. The routing policy
+sends everything else to plain native receiver decode:
+
+```bash
+python campaign/q25-drift-mitigation/cli.py route --context-tokens 180          # native-decode
+python campaign/q25-drift-mitigation/cli.py route --context-tokens 9000        # transfer + 2,048 refresh
+python campaign/q25-drift-mitigation/cli.py route --context-tokens 9000 --no-reusable-context
+```
+
+Build the routed nine-benchmark summary and figure from the measured artifacts:
+
+```bash
+python campaign/q25-drift-mitigation/build_nine_summary.py
+python campaign/q25-drift-mitigation/plot_results.py \
+  --paired-file baseline-win2048-eval-n100.json \
+  --native7-file native7-eval-n100.json --expected-examples 100 \
+  --nine-summary campaign/q25-drift-mitigation/results/nine-benchmark-summary-n100.json
+```
+
+The measured outcome is in `results/NINE_BENCHMARK_RESULTS.md`: the routed system scores
+0.725 across nine benchmarks versus 0.577 for native 3B, 0.646 for native 7B, and 0.795 for
+native 72B (91.2% of 72B). The round-5 XL mapper and fractional refresh windows were
+evaluated and rejected (no aggregate gain; evidence in `results/xl-*.json`).
+
 ## Metrics and promotion gates
 
 Each metric row must contain `variant`, `quality_ratio`, `drift_reduction`, and `latency_overhead`. `failure_rate` is optional and defaults to zero. JSON input may be a list, `{ "metrics": [...] }`, `{ "rows": [...] }`, or one row per line in JSONL.

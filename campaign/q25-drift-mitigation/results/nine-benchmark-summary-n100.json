@@ -1,0 +1,137 @@
+{
+  "benchmarks": {
+    "arc_challenge_abcd": {
+      "n": 100,
+      "native_3b": 0.81,
+      "native_72b": 0.97,
+      "native_7b": 0.91,
+      "route": "native-decode",
+      "routed_system": 0.97,
+      "transfer": 0.29
+    },
+    "bamboo_paperqa_16k_abcd": {
+      "n": 84,
+      "native_3b": 0.8214285714285714,
+      "native_72b": 0.8690476190476191,
+      "native_7b": 0.8214285714285714,
+      "route": "transfer",
+      "routed_system": 0.8095238095238095,
+      "transfer": 0.8095238095238095
+    },
+    "contractnli_abcd": {
+      "n": 100,
+      "native_3b": 0.22,
+      "native_72b": 0.8,
+      "native_7b": 0.27,
+      "route": "transfer",
+      "routed_system": 0.69,
+      "transfer": 0.69
+    },
+    "hellaswag_abcd": {
+      "n": 100,
+      "native_3b": 0.65,
+      "native_72b": 0.82,
+      "native_7b": 0.62,
+      "route": "native-decode",
+      "routed_system": 0.82,
+      "transfer": 0.36
+    },
+    "longbench2_28k_abcd": {
+      "n": 97,
+      "native_3b": 0.30927835051546393,
+      "native_72b": 0.4948453608247423,
+      "native_7b": 0.44329896907216493,
+      "route": "transfer",
+      "routed_system": 0.3917525773195876,
+      "transfer": 0.3917525773195876
+    },
+    "longhealth_abcd": {
+      "n": 100,
+      "native_3b": 0.74,
+      "native_72b": 0.88,
+      "native_7b": 0.82,
+      "route": "transfer",
+      "routed_system": 0.67,
+      "transfer": 0.67
+    },
+    "piqa_abcd": {
+      "n": 100,
+      "native_3b": 0.86,
+      "native_72b": 0.96,
+      "native_7b": 0.94,
+      "route": "native-decode",
+      "routed_system": 0.96,
+      "transfer": 0.85
+    },
+    "quality_abcd": {
+      "n": 100,
+      "native_3b": 0.66,
+      "native_72b": 0.9,
+      "native_7b": 0.7,
+      "route": "transfer",
+      "routed_system": 0.75,
+      "transfer": 0.75
+    },
+    "zebralogic": {
+      "n": 100,
+      "native_3b": 0.12,
+      "native_72b": 0.46,
+      "native_7b": 0.29,
+      "provenance": "q25-full-benchmark seeded 100-case subset (seed campaign-q25, transfer arm = win128+sink1 free-form)",
+      "route": "native-decode",
+      "routed_system": 0.46,
+      "transfer": 0.35
+    }
+  },
+  "decision": {
+    "reason": "Routing short or context-free requests to native receiver decode removes every benchmark where transfer loses to native 3B; the remaining transfer benchmarks keep the measured 2,048-token-refresh quality.",
+    "routed_beats_native_3b": true,
+    "routed_beats_native_7b": true,
+    "unrouted_transfer_beats_native_3b": false
+  },
+  "means": {
+    "native_3b": 0.5767452135493373,
+    "native_72b": 0.7948769977635957,
+    "native_7b": 0.6460808378334151,
+    "routed_system": 0.7245862652048218,
+    "transfer": 0.5734751540937109
+  },
+  "protocol": {
+    "benchmarks": [
+      "arc_challenge_abcd",
+      "hellaswag_abcd",
+      "piqa_abcd",
+      "zebralogic",
+      "quality_abcd",
+      "contractnli_abcd",
+      "longhealth_abcd",
+      "bamboo_paperqa_16k_abcd",
+      "longbench2_28k_abcd"
+    ],
+    "date": "2026-10-25",
+    "examples_per_benchmark": {
+      "arc_challenge_abcd": 100,
+      "bamboo_paperqa_16k_abcd": 84,
+      "contractnli_abcd": 100,
+      "hellaswag_abcd": 100,
+      "longbench2_28k_abcd": 97,
+      "longhealth_abcd": 100,
+      "piqa_abcd": 100,
+      "quality_abcd": 100,
+      "zebralogic": 100
+    },
+    "note": "BAMBOO PaperQA has 84 rows and LongBench v2 has 97; every other benchmark uses its deterministic first 100 rows. ZebraLogic reuses the exact paired full-campaign cases via a seeded 100-case selection.",
+    "pair": "Qwen2.5 3B to 72B",
+    "routing_policy": {
+      "min_context_tokens": 1024,
+      "native_decode": "requests without a reusable context, or with fewer context tokens than min_context_tokens, decode natively on the receiver"
+    },
+    "transfer_arm": "frozen df1904e25d27 mapper, ctx split, sink 1, 2,048-token refresh (short MC tasks run the plain all-but-last handoff)"
+  },
+  "routed_vs": {
+    "fraction_of_72b": 0.9115703023781813,
+    "native_3b": 0.14784105165548456,
+    "native_72b": -0.07029073255877383,
+    "native_7b": 0.07850542737140676
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "command": "campaign/q25-drift-mitigation/native_baseline.py",
+  "device": "NVIDIA H100 80GB HBM3",
+  "dtype": "bfloat16",
+  "examples": 100,
+  "model": "q25-7B",
+  "option_format": "letters",
+  "rows": [
+    {
+      "benchmark": "bamboo_paperqa_16k_abcd",
+      "correct": 69,
+      "n": 84,
+      "score": 0.8214285714285714
+    },
+    {
+      "benchmark": "longbench2_28k_abcd",
+      "correct": 43,
+      "n": 97,
+      "score": 0.44329896907216493
+    },
+    {
+      "benchmark": "hellaswag_abcd",
+      "correct": 62,
+      "n": 100,
+      "score": 0.62
+    },
+    {
+      "benchmark": "piqa_abcd",
+      "correct": 94,
+      "n": 100,
+      "score": 0.94
+    }
+  ]
+}

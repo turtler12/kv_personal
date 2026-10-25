@@ -134,6 +134,71 @@ def render_benchmark_profile(
     return {"profiles": profiles, "examples_per_benchmark": sample_count, "output": str(output)}
 
 
+NINE_BENCHMARK_LABELS = {
+    "arc_challenge_abcd": "ARC-C",
+    "hellaswag_abcd": "HellaSwag",
+    "piqa_abcd": "PIQA",
+    "zebralogic": "ZebraLogic",
+    "quality_abcd": "QuALITY",
+    "contractnli_abcd": "ContractNLI",
+    "longhealth_abcd": "LongHealth",
+    "bamboo_paperqa_16k_abcd": "BAMBOO\nPaperQA",
+    "longbench2_28k_abcd": "LongBench v2",
+}
+NINE_SERIES = (
+    ("native_3b", "3B native", "#9aa1a7"),
+    ("native_7b", "7B native", "#4c78a8"),
+    ("routed_system", "Routed 3B\u219272B system", "#e45756"),
+    ("native_72b", "72B native", "#202124"),
+)
+
+
+def render_nine_benchmark(summary_path: Path, output: Path) -> dict[str, Any]:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    summary = json.loads(summary_path.read_text())
+    benchmarks = [name for name in summary["protocol"]["benchmarks"]]
+    if set(benchmarks) != set(NINE_BENCHMARK_LABELS):
+        raise ValueError(f"unexpected nine-benchmark set: {sorted(benchmarks)}")
+    x = np.arange(len(benchmarks))
+    width = 0.2
+    fig, ax = plt.subplots(figsize=(15.5, 6.6))
+    for index, (key, label, color) in enumerate(NINE_SERIES):
+        values = [summary["benchmarks"][name][key] for name in benchmarks]
+        offset = (index - 1.5) * width
+        bars = ax.bar(x + offset, values, width, label=f"{label} (mean {summary['means'][key]:.3f})",
+                      color=color, edgecolor="#303030", linewidth=0.5)
+        for bar, value in zip(bars, values):
+            ax.text(bar.get_x() + bar.get_width() / 2, value + .014, f"{value:.2f}",
+                    ha="center", va="bottom", fontsize=7.6,
+                    fontweight="bold" if key == "routed_system" else "normal")
+    for index, name in enumerate(benchmarks):
+        route = summary["benchmarks"][name]["route"]
+        ax.text(index, -0.085, "native route" if route == "native-decode" else "transfer route",
+                ha="center", va="top", fontsize=8,
+                color="#57606a" if route == "native-decode" else "#b4231f", transform=ax.get_xaxis_transform())
+    ax.set_xticks(x, [NINE_BENCHMARK_LABELS[name] for name in benchmarks])
+    ax.set_ylim(0, 1.1)
+    ax.set_ylabel("Accuracy / score")
+    ax.set_title("Qwen2.5 3B\u219272B routed transfer system: nine benchmarks, n\u2248100 each", pad=56)
+    ax.grid(axis="y", alpha=.22)
+    ax.legend(frameon=False, loc="lower center", bbox_to_anchor=(.5, 1.01), ncol=4)
+    fig.text(.99, .015,
+             "Routing: contexts <1,024 tokens decode natively on 72B; long contexts use frozen "
+             "3B\u219272B transfer with sink splice + 2,048-token refresh \u00b7 letters scoring",
+             ha="right", va="bottom", fontsize=8.6, color="#666")
+    fig.tight_layout(rect=(0, .05, 1, 1))
+    output.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(output, dpi=220, bbox_inches="tight", facecolor="white")
+    if output.suffix.lower() == ".png":
+        fig.savefig(output.with_suffix(".pdf"), bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+    return {"means": summary["means"], "output": str(output)}
+
+
 def render(results_dir: Path, output: Path) -> dict[str, Any]:
     import matplotlib
     matplotlib.use("Agg")
@@ -178,6 +243,10 @@ def main() -> None:
     parser.add_argument("--native7-file", default="native7-eval.json")
     parser.add_argument("--expected-examples", type=int, default=20,
                         help="Required examples per benchmark; use 0 to infer from artifacts")
+    parser.add_argument("--nine-summary", type=Path, default=None,
+                        help="Optional nine-benchmark summary JSON to render")
+    parser.add_argument("--nine-output", type=Path,
+                        default=Path(__file__).with_name("results") / "nine_benchmark_routed.png")
     args = parser.parse_args()
     report = {
         "summary": render(args.results_dir, args.output),
@@ -189,6 +258,8 @@ def main() -> None:
             expected_examples=args.expected_examples or None,
         ),
     }
+    if args.nine_summary:
+        report["nine_benchmark"] = render_nine_benchmark(args.nine_summary, args.nine_output)
     print(json.dumps(report, indent=2, sort_keys=True))
 
 
