@@ -155,9 +155,6 @@ def _run(maps: Mapping[str, SlotMap], ctx: Stage1Context, out: dict[str, Heldout
     for i in todo:
         ids = docs.select[i].ids
         L = len(ids)
-        for d in docs.select[i:i + 2]:          # this doc (first in the queue), then the next one ahead
-            s_look.prefetch(d.ids, chunk)
-            t_look.prefetch(d.ids, chunk)
         kept: list[Slots] = []
         doc: dict[str, dict[str, Tensor]] = {k: {} for k in on_dev}
         with torch.no_grad():
@@ -203,5 +200,4 @@ def _run(maps: Mapping[str, SlotMap], ctx: Stage1Context, out: dict[str, Heldout
             ctx.ckpt.save(name, {}, {"docs_done": i + 1, "docs_sha": docs.sha, "digests": hashed.result(), "nll": nll,
                                      "maps": {k: h.state() for k, h in out.items()}})
         if (i + 1) % 8 == 0 or i + 1 == len(docs.select):
-            ctx.log(f"held-out pass ({tag}) docs {i + 1}/{len(docs.select)}, {time.time() - t0:.0f}s (slot cache "
-                    f"hits: source {s_look.hits}, receiver {t_look.hits})")
+            ctx.log(f"held-out pass ({tag}) docs {i + 1}/{len(docs.select)}, {time.time() - t0:.0f}s")

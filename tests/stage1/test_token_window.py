@@ -240,7 +240,6 @@ def _win_map(tmp_path: Path):  # noqa: ANN202
 
 # ------------------------------------------------------------------------------------------------- applications
 def test_application_paths_supply_the_same_window(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("KVT_SLOT_CACHE", "on")
     src, tgt, docs, m = _win_map(tmp_path)
     emb = src.model.embed.weight.detach()
     ids = list(docs.select[0].ids)
@@ -287,13 +286,11 @@ def test_application_paths_supply_the_same_window(tmp_path: Path, monkeypatch: p
             cat = torch.cat([tgt.to_slots(p)[s][layer] for p in pieces], dim=1)
             scale = float(whole[s][layer].abs().max())   # a chunked source prefill: float noise only
             assert float((cat - whole[s][layer]).abs().max()) <= 1e-5 * scale
-    # the stage-1 lookup in chunks (moments capture stride / held-out pass): every piece's rows, captured or read
+    # the stage-1 lookup in chunks (moments capture stride / held-out pass): every piece's rows
     for stride in (1, 2, 3):
         lk = Lookup(src, stride)
-        for _ in range(2):
-            rows = torch.cat([p[SLOT][SHARED_LAYER][0] for p in lk.pieces(ids, 8)])
-            assert torch.equal(rows, np_window(emb, ids, range(0, len(ids), stride))), stride
-        assert lk.hits >= 1
+        rows = torch.cat([p[SLOT][SHARED_LAYER][0] for p in lk.pieces(ids, 8)])
+        assert torch.equal(rows, np_window(emb, ids, range(0, len(ids), stride))), stride
         whole_doc = lk.slots([docs.select[0]])[0]
         assert torch.equal(whole_doc[SLOT][SHARED_LAYER][0], np_window(emb, ids, range(0, len(ids), stride)))
     # packed stage-2 sources (bridge.packed_source_slots' attach: flat ids + per-sequence positions; the toy adapter

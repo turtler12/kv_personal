@@ -1026,16 +1026,16 @@ class Gemma4KvAdapter(Gemma4Adapter):
     KV_FEATURES: ClassVar[bool] = True
     SLOT_SCHEME: ClassVar[str] = "gemma4-fp32strip-kvfeat-v1"
     token_features: ClassVar[bool] = True       # GPU smoke pending
-    slot_cache_tag: str | None = None
-    """Set with the type-band slots (:meth:`enable_type_bands`): the stage-1 slot cache keeps their entries apart."""
+    type_bands: bool = False
+    """Set by :meth:`enable_type_bands`."""
 
     def enable_type_bands(self) -> None:
         """Add the type-band feature slots and drop the padded ``k_src`` / ``v_src``; idempotent."""
-        if self.slot_cache_tag is not None:
+        if self.type_bands:
             return
         self.cache = type_band_cache(self.cache, self.lay)
         self.h_layers = frozenset(i for t in TYPE_SLOTS for i in self.lay.shared_of(t))
-        self.slot_cache_tag = "type_abs_depth"
+        self.type_bands = True
 
 
 CROSS_ROUTES[("gemma4_kv", "gemma4")] = KV_ROUTES

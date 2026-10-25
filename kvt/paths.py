@@ -22,7 +22,6 @@ ENV_TP_SOURCE_SHARDED = "KVT_TP_SOURCE_SHARDED"
 ENV_MEM_SCALE = "KVT_MEM_SCALE"                  # 0.5 ** the step's OOM count
 ENV_TP_SPLIT_SOURCE = "KVT_TP_SPLIT_SOURCE"
 ENV_FP8_KERNEL_DIR = "KVT_FP8_KERNEL_DIR"
-ENV_SLOT_CACHE = "KVT_SLOT_CACHE"
 ENV_MEM_TRACE = "KVT_MEM_TRACE"
 ENV_MEM_HISTORY = "KVT_MEM_HISTORY"
 ENV_MEM_HISTORY_PACKS = "KVT_MEM_HISTORY_PACKS"
@@ -116,11 +115,6 @@ def mem_history() -> tuple[Path | None, int]:
     """(``$KVT_MEM_HISTORY`` dir or None, ``$KVT_MEM_HISTORY_PACKS`` default 4): stage-2 allocator-history snapshots."""
     value = os.environ.get(ENV_MEM_HISTORY, "")
     return (Path(value) if value else None), int(os.environ.get(ENV_MEM_HISTORY_PACKS, "") or 4)
-
-
-def slot_cache_on() -> bool:
-    """``$KVT_SLOT_CACHE`` = ``"on"`` / ``"1"`` (default off): use the per-model slot cache."""
-    return os.environ.get(ENV_SLOT_CACHE, "off").strip().lower() in ("on", "1")
 
 
 def fp8_kernel_dir_env() -> str | None:

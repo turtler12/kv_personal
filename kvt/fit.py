@@ -430,7 +430,7 @@ def moments(fi: FitInputs, models: Callable[[], tuple[ModelAdapter, ModelAdapter
         capture_moments(src, tgt, fi.docs, fi.route, fi.groups, stride=d.stride,
                         target_cov=stage1_plugin(fi.method.stage1.kind).target_cov, ckpt=ckpt, speed=speed, log=log,
                         save=save, keep=False)
-        join_writes(slots=False)
+        join_writes()
         barrier()  # the file is on disk before any rank maps it
         free_device_memory()
         found = str(path)
@@ -704,7 +704,7 @@ def nu_sweep(fi: FitInputs, nus: tuple[int, ...], *, speed: SpeedConfig, log: Ca
                 and json.loads(rec_path.read_text()).get("digest") == r.heldout.digest):
             continue
         _save_base(units[r.nu], r.map, r.rec, seconds=r.solve_s, digest=r.heldout.digest)
-    join_writes(slots=False)
+    join_writes()
     log(f"nu sweep written to {out}")
     return out
 
@@ -792,7 +792,7 @@ def fit(fi: FitInputs, *, speed: SpeedConfig, stop: StopSignal, log: Callable[[s
               "rope": {a.spec.name: plain(getattr(a, "rope_provenance", None)) for a in models()},
               "stage1": plain(rec1), "stage2": plain(rec2), "speed": plain(speed),
               "provenance": provenance(started), "migrated_from": None}
-    join_writes(slots=False)
+    join_writes()
     if tp.is_main:  # TP: rank 0 writes; the others wait below
         final = final.to("cpu").with_meta(run_key=rkey, map_name=fi.name, method=plain(m))
         final.save(paths.hot(paths.map_file_rel(pair.name, rkey)))

@@ -16,7 +16,7 @@ blocks (``kvt.models.gemma4.TYPE_SLOTS``, ``kvt.methods.reldepth_ridge.type_abs_
   (``enable_type_bands_for``);
 * the plain type-band moments read off the token type-band moments (``drop_shared``) == a real plain pass, bitwise;
 * knob off: the switched-on source's other slots are bitwise unchanged; no key (the stage-1 config, stats_key's
-  feature groups, the SlotCache dir) carries a new field.
+  feature groups) carries a new field.
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ from pathlib import Path
 import pytest
 import torch
 
-from kvt.config.keys import h16, plain
+from kvt.config.keys import plain
 from kvt.config.load import load_model
 from kvt.config.schema import ReldepthRidgeConfig
 from kvt.methods.base import Stage1Context, stage1_plugin
@@ -314,9 +314,9 @@ def test_application_paths(tmp_path: Path, tokens: bool) -> None:
     fresh = tiny_kv_adapter(tmp_path / "kv-eval")
     tokfeat.enable(fresh, tokfeat.map_kind(m))
     enable_type_bands_for(fresh, {SRC_K, SRC_V})
-    assert fresh.slot_cache_tag is None and SRC_K in fresh.cache.slot_names
+    assert not fresh.type_bands and SRC_K in fresh.cache.slot_names
     enable_type_bands_for(fresh, reads)
-    assert fresh.slot_cache_tag == "type_abs_depth" and fresh.cache == src.cache
+    assert fresh.type_bands and fresh.cache == src.cache
     t = torch.tensor([list(docs.select[0].ids)])
     a, b = (tgt.to_slots(bridge.mapped_prefix(x, tgt, m, t, map_dtype=torch.float32)) for x in (fresh, src))
     for s in b:
@@ -358,14 +358,11 @@ def test_plain_moments_from_token_moments(tmp_path: Path) -> None:
 
 
 def test_knob_off_is_unchanged(tmp_path: Path) -> None:
-    """The default path: no key carries a new field (the stage-1 config, the feature groups of ``stats_key``, the
-    SlotCache dir; the DAG's plain stats node identity: tests/pipeline/test_tokstats_dag.py
-    ``test_plain_stats_identity_unchanged``) and the relative-band fit reads the plain source's ``k_src+v_src``; a
-    switched-on source has its own SlotCache dir and no ``k_src`` / ``v_src`` (a relative-band route refuses it)."""
-    import transformers
-
+    """The default path: no key carries a new field (the stage-1 config, the feature groups of ``stats_key``; the
+    DAG's plain stats node identity: tests/pipeline/test_tokstats_dag.py ``test_plain_stats_identity_unchanged``) and
+    the relative-band fit reads the plain source's ``k_src+v_src``; a switched-on source has no ``k_src`` / ``v_src``
+    (a relative-band route refuses it)."""
     from kvt.models.base import routing
-    from kvt.stats.slot_cache import SLOTS_FORMAT, SlotCache, _code_sha, root
 
     docs = docset(4, 2, lengths=(40, 37, 44), vocab=97)
     cfg = ReldepthRidgeConfig(docs=tc.DOCS, nu=2, lam=0.01, center=False, intercept={"*": "none"})
@@ -376,12 +373,7 @@ def test_knob_off_is_unchanged(tmp_path: Path) -> None:
     assert [set(plain(g)) for g in ctx.groups] == [{"name", "slots", "layers", "widths"}]   # stats_key's groups
     m, rec = stage1_plugin("reldepth_ridge")().fit(cfg, ctx)
     assert "band" not in rec and {s for lm in m.layers for _, s in lm.inputs} == {SRC_K, SRC_V}
-    cls = type(src)
-    want = root() / h16({"format": SLOTS_FORMAT, "model": src.spec.identity(), "scheme": cls.SLOT_SCHEME,
-                         "dtype": str(src.dtype), "code": _code_sha(cls.__module__), "torch": torch.__version__,
-                         "transformers": transformers.__version__})
-    assert SlotCache(src, 2).dir == want
     src.enable_type_bands()
-    assert SlotCache(src, 2).dir != want and not {SRC_K, SRC_V} & set(src.cache.slot_names)
+    assert not {SRC_K, SRC_V} & set(src.cache.slot_names)
     with pytest.raises(ValueError, match="source lacks"):
         routing(type(src), type(tgt), src.cache, tgt.cache)

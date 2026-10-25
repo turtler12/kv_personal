@@ -56,14 +56,3 @@ def gather_slots(adapter: ModelAdapter, slots: Slots) -> Slots:
     from kvt.dist.shard_deltanet import gather_slots as gather_each
 
     return gather_each(slots, plan)
-
-
-class WholeView:
-    """``adapter`` seen with its whole-receiver CacheSpec; every other attribute is the adapter's."""
-
-    def __init__(self, adapter: ModelAdapter) -> None:
-        self._adapter = adapter
-        self.cache = full_cache(adapter)
-
-    def __getattr__(self, name: str) -> Any:
-        return getattr(self._adapter, name)
