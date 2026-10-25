@@ -85,6 +85,43 @@ MMSU k=4 -8.4 points.
    **rollout/token agreement with the verifier**, not cache reconstruction + task
    accuracy. That is the concrete next experiment.
 
+## Phase 2: verifier-agreement distillation (same day)
+
+Hypothesis from phase 1: the ridge mapper loses acceptance because it optimizes cache
+reconstruction, not token agreement. Test: fine-tune the mapper weights (134M params,
+per-head K/V maps + output means, frozen centering) by teacher-forced cross-entropy on
+the 70B's greedy 64-token continuations, decoded through the frozen 8B from the mapped
+cache. 288 training samples (indices 0-287 with teachers), 600 steps, AdamW lr 2e-4
+cosine, 16 loss tokens, loss 2.4 -> 0.09 EMA, 80 s on one H100.
+
+| Lane | Native-8B draft | Ridge mapper | Distilled mapper |
+|---|---:|---:|---:|
+| OpenBookQA k=4 mean acceptance | 79.2% | 74.3% | **76.1%** |
+| OpenBookQA k=8 mean acceptance | 68.8% | 63.9% | **65.9%** |
+| MMSU k=4 mean acceptance | 71.3% | 62.9% | **53.3%** |
+
+- **In-domain, distillation works as predicted**: +1.8/+2.0 points over ridge on
+  OpenBookQA, closing ~40% of the gap to the native draft. The mechanism is real.
+- **It did not beat the native draft** anywhere, and MMSU regressed 9.6 points:
+  600 steps on 288 OpenBookQA-only samples overfits the training domain, the same
+  failure mode as the 8B->1B MC-only residual.
+- Quality stayed at verifier level everywhere (84-85% OBQA, 59% MMSU).
+- Artifact: `distilled-verifier-agreement.safetensors` on both nodes; trainer
+  `specdec/distill.py`; teachers `specdec/teachers-*.json` (64-token 70B greedy).
+
+Plot: `specdec_distilled_vs_ridge.png`.
+
+### What it would take to actually win
+
+1. **Mixed-domain teacher data** (conversation, open QA, multiple VoiceBench suites),
+   which fixed the same overfit in the 8B->1B campaign.
+2. **Rollout-aware training**: train on the draft's own sampled trajectories, not only
+   teacher-forced prefixes, so the draft stays aligned after its own mistakes.
+3. **Beat-the-native gate**: the mapped draft must exceed the native draft's ~69-88%
+   acceptance; the structural advantage available is the 70B-specific context detail
+   that the 8B prefill cannot see. The current linear per-head map may simply lack the
+   capacity to express it; a small nonlinear head or residual is the next escalation.
+
 ## Artifacts
 
 - Per-sample JSON + summaries: `~/ultravox_campaign/specdec/{obqa-k2,obqa-k4,obqa-k8,mmsu-k4}/` on the two nodes.
