@@ -63,6 +63,12 @@ def scorer_info(name: str) -> ScorerInfo:
     return SCORERS[name]
 
 
+def inline_scorer(name: str) -> bool:
+    """Pure Python (no harness, no endpoint): scored inside the eval step that wrote the rows."""
+    info = scorer_info(name)
+    return not info.harness and info.endpoint is None
+
+
 def scorer_module(name: str) -> ModuleType:
     """The scorer's module (imported on demand; it may pull in scorer-only dependencies)."""
     return importlib.import_module(scorer_info(name).module)

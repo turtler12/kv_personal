@@ -7,8 +7,8 @@ them (RowLog: flushed every 32 rows / 30 s, at exit and on SIGTERM; a torn last 
 Scorers never write a row for a judgment they could not make (a missing QMSum judgment stays pending and is retried
 by the next run). The scorer's settings (``GlobalsConfig.scorer(name)``: workers, chunks, timeouts, judge budget;
 none for ``letter``) are passed as its keyword options. The score file's header pins ``(format, result_key, scorer,
-harness_lock, settings)``: rows scored under a different scorer environment or settings are refused instead of mixed
-into one file (worker counts can turn a pass into a timeout). The score function is the registry's
+harness_lock)``: rows scored under a different scorer environment are refused instead of mixed into one file; the
+settings are recorded in the header for information (worker tuning never refuses an existing file). The score function is the registry's
 (``kvt.scoring.base.scorer_fn``, which checks the module's ``NAME`` / ``VERSION``); the reply rule comes from the
 result header and the eval (:meth:`kvt.scoring.common.Reply.of`).
 """
