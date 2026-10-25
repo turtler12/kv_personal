@@ -288,11 +288,14 @@ def _open(w: EvalWork, arm: ArmId, loaded: Loaded, *, models: Mapping[str, Model
     writer = _Writer(base if w.shard is None else shard_path(base, w.shard), hdr,
                      pin_from_rows=arm.backend.kind == "openrouter")
     gen = loaded.generator
-    if arm.backend.kind == "openrouter" and gen is not None and getattr(gen, "served_pin", None) is None:
+    if arm.backend.kind == "openrouter" and gen is not None:
         pin = hdr.get("served_pin") or next(({k: r.served[k] for k in PIN_KEYS if k in r.served}
                                              for r in have.values()), None)
-        if pin:
+        held = getattr(gen, "served_pin", None)
+        if pin and held is None:
             gen.served_pin = pin   # type: ignore[attr-defined]  # drift vs the stored rows raises
+        elif pin and dict(pin) != dict(held):   # a batched process's generator serves every eval of the endpoint
+            raise ValueError(f"{spec.id} {arm.label}: stored rows were served by {pin}, this generator by {held}")
 
     def finished(it: BenchItem) -> bool:
         first = have.get(f"{it.id}|first")

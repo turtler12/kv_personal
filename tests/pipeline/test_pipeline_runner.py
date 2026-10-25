@@ -653,3 +653,17 @@ def test_steps_land_on_the_runners_own_gpus(env: Path, monkeypatch: pytest.Monke
     assert drive(make_runner(env, dag, led, pipe(2))) == EXIT_OK
     got = sorted((r["gpus"] for r in runs(env)), key=len)
     assert got[1] == "6,7" and got[0] in ("6", "7")
+
+
+def test_openrouter_evals_of_one_endpoint_share_a_process() -> None:
+    """A 0-GPU OpenRouter native has an arm signature (it joins a launched process of its endpoint); a scorer does
+    not."""
+    def node(kind: str, name: str, tokens: dict[str, int]) -> Node:
+        spec = StepSpec(kind=kind, phase="screen", out=name, extent={},   # type: ignore[arg-type]
+                        args={"model": "m", "arm": "native", "backend": "openrouter:ep", "pair": "p"})
+        return Node(key=StepKey(kind, name), deps=(), phase="screen", spec=spec,   # type: ignore[arg-type]
+                    res=Resources(gpus=0, cpu_threads=2, host_ram_gb=4.0, tokens=tokens), label=name)
+
+    a, b = (node("native", f"m/ep/native/{e}/eval/screen", {"openrouter:ep": 1}) for e in ("x", "y"))
+    assert runner_mod.arm_signature(a) == runner_mod.arm_signature(b) is not None
+    assert runner_mod.arm_signature(node("score", "s", {})) is None
