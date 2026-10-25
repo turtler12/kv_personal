@@ -43,7 +43,6 @@ def test_plan_lines_summarise_kinds_and_paid_steps(name: str, planned: dict[str,
     counts = [int(x.rsplit("x", 1)[1]) for x in lines[i + 1:] if x.startswith("  ") and " gpus=" in x]
     assert sum(counts) == len(dag.steps)
     assert any(x.startswith("paid OpenRouter steps: ") for x in lines)
-    assert not any(k.kind == "parity" for k in dag.steps)          # the paid parity report is never planned
 
 
 def test_morning_pipelines_can_run_together(planned: dict[str, tuple[PlanContext, Dag]]) -> None:

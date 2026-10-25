@@ -1178,10 +1178,6 @@ class BackendsConfig(_Config):
 
     answers: str
     natives: Mapping[str, str]
-    parity_n: int = 0
-
-    def _check(self) -> None:
-        self._require(self.parity_n >= 0, "parity_n >= 0")
 
 
 def _check_scope(owner: _Config, evals: object, task: str | None) -> None:

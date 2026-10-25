@@ -14,4 +14,3 @@ prompts = "generic-selfstudy-v4-glm5.3"
 # Generations are pinned: GLM-5.3 on Z.AI fp8, GLM-4.7-Flash on Venice fp8.
 answers = "openrouter:glm5.3-zai-fp8"
 natives = { "glm4.7-flash" = "openrouter:glm4.7-flash-venice-fp8", "glm5.3" = "openrouter:glm5.3-zai-fp8" }
-parity_n = 20
