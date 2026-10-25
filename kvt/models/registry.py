@@ -75,8 +75,10 @@ def load_tokenizer(spec: ModelSpec, *, cache_dir: Path | str | None = None, loca
     """The pinned tokenizer (``tokenizer_id@tokenizer_revision``) alone, without weights."""
     from transformers import AutoTokenizer
 
-    return AutoTokenizer.from_pretrained(spec.tokenizer_id, revision=spec.tokenizer_revision,
-                                         cache_dir=_cache(spec, cache_dir), local_files_only=local_files_only)
+    tok = AutoTokenizer.from_pretrained(spec.tokenizer_id, revision=spec.tokenizer_revision,
+                                        cache_dir=_cache(spec, cache_dir), local_files_only=local_files_only)
+    tok.model_max_length = 1 << 30   # no "sequence length is longer than" warnings; kvt never truncates
+    return tok
 
 
 def resolve_prefill_chunk(spec: ModelSpec, speed: SpeedConfig) -> int | None:
