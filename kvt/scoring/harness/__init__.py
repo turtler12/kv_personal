@@ -27,6 +27,7 @@ import ast
 import hashlib
 import json
 import logging
+import os
 import shlex
 import shutil
 import subprocess
@@ -177,7 +178,8 @@ def ensure(scorer: str, env: Path | None = None, *, rebuild: bool = False) -> st
     env.mkdir(parents=True, exist_ok=True)
     script = env / "build.sh"
     script.write_text(HARNESSES[scorer].script(env))
-    subprocess.run(["bash", str(script)], check=True)
+    subprocess.run(["bash", str(script)], check=True,
+                   env={k: v for k, v in os.environ.items() if not k.startswith("PYTHON")})   # nothing of kvt leaks in
     have = lock(scorer, env)
     want = expected_lock(scorer)
     if want is not None and want != have:
