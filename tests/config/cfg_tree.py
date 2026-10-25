@@ -264,7 +264,6 @@ receiver = "tiny-b"
 [backends]
 answers = "hf"
 natives = { "tiny-a" = "hf", "tiny-b" = "openrouter:tiny-b-pinned" }
-parity_n = 20
 [speed]
 teacher_memo_gb = 420
 [data]

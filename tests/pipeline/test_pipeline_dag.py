@@ -166,7 +166,6 @@ def test_paid_calls_need_allow_paid(tmp_path: Path) -> None:
     text = errors(dag)
     assert "paid OpenRouter calls without allow_paid" in text and "'answers'" in text
     assert "'native:glm5.3'" in text and "qmsum_judge" in text
-    assert not any(k.kind == "parity" for k in dag.steps)        # the paid parity report is by hand, never planned
 
 
 def test_thinking_refused_and_choice_natives_local(tmp_path: Path) -> None:

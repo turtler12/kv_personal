@@ -90,8 +90,6 @@ eval length walk, `kvt/evals/lengths.py`) follows these rules (helpers `kvt/data
 3. **Rank by a cheap length bound, tokenize only what can win**; stop when the quota-th pick beats the next bound.
    Count the chosen rows exactly and rebuild exactly on any miss.
 4. **Parallelize what is left**: `--jobs` (default `min(cores, 32)`, `fastbuild.pmap`; same pins at any `--jobs`).
-5. **Builds run concurrently**, each step when its input exists: `python -m kvt.data.fastbuild run <plan.toml>`
-   (`[[step]]` = `makes` / `needs` / `cmd`).
 
 Same inputs + seed give the same pins; a fast path that could differ is checked and falls back to the exhaustive rule.
 Existing pins are never rebuilt in place; manifests record `builder_version`. Tests: `tests/data/test_fast_builds.py`.

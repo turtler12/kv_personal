@@ -13,7 +13,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from kvt.config.load import load_globals, load_models, pipeline_path
+from kvt.config.load import load_globals, load_model, load_models, pipeline_path
 from kvt.models import placement as P
 from kvt.pipeline.dag import load_context, plan, plan_lines
 
@@ -101,7 +101,7 @@ def test_weight_gb_matches_meta_build(name: str) -> None:
 
     from kvt.models import registry
 
-    spec = registry.model_spec(name)
+    spec = load_model(name)
     try:
         cfg = registry.hf_config(spec, cache_dir=constants.HF_HUB_CACHE, local_files_only=True)
     except Exception:  # noqa: BLE001

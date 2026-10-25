@@ -283,7 +283,6 @@ class OpenRouterEndpoint(_Config):
     reasoning_returned: Literal["full", "summary", "none"]
     rpm: int
     workers: int
-    legacy: bool = False             # read-only: names the served endpoint of migrated rows; never generates
     context: int | None = None       # OpenRouter's pre-request length gate; None = none known
     chars_per_token: float | None = None
 
@@ -306,49 +305,33 @@ class OpenRouterEndpoint(_Config):
 
 @config_dataclass
 class BackendId(_Config):
-    """Where generations come from: local ``hf``, a pinned ``openrouter`` endpoint, or a read-only ``legacy``
-    multi-provider set of migrated rows. Part of every native result key and the answers key."""
+    """Where generations come from: local ``hf`` or a pinned ``openrouter`` endpoint. Part of every native result
+    key and the answers key."""
 
-    kind: Literal["hf", "openrouter", "legacy"]
+    kind: Literal["hf", "openrouter"]
     endpoint: OpenRouterEndpoint | None = None
-    endpoints: tuple[OpenRouterEndpoint, ...] = ()
 
     def _check(self) -> None:
         self._require((self.endpoint is not None) == (self.kind == "openrouter"), "openrouter needs an endpoint")
-        self._require((len(self.endpoints) >= 2) == (self.kind == "legacy"),
-                      "a legacy multi-provider backend names >= 2 endpoints; other kinds none")
 
     def identity(self) -> dict[str, object]:
         if self.kind == "hf":
             return {"kind": "hf"}
-        if self.kind == "legacy":
-            return {"kind": "legacy-multi-provider", "endpoints": [e.identity() for e in self.endpoints]}
         assert self.endpoint is not None
         return {"kind": "openrouter", **self.endpoint.identity()}
 
     def spec_str(self) -> str:
-        if self.kind == "legacy":
-            return "legacy:" + "+".join(e.name for e in self.endpoints)
         return "hf" if self.endpoint is None else f"openrouter:{self.endpoint.name}"
 
     @classmethod
     def parse(cls, spec: str, endpoints: Mapping[str, OpenRouterEndpoint]) -> BackendId:
-        """Parse ``"hf"`` | ``"openrouter:<endpoint name>"``; legacy sets come only from :meth:`legacy_set`."""
+        """Parse ``"hf"`` | ``"openrouter:<endpoint name>"``."""
         if spec == "hf":
             return cls(kind="hf")
         kind, _, name = spec.partition(":")
         if kind != "openrouter" or name not in endpoints:
             raise ConfigError(f"unknown backend {spec!r} (endpoints: {sorted(endpoints)})")
         return cls(kind="openrouter", endpoint=endpoints[name])
-
-    @classmethod
-    def legacy_set(cls, names: Iterable[str], endpoints: Mapping[str, OpenRouterEndpoint]) -> BackendId:
-        """The multi-provider backend of migrated rows mixing the endpoints ``names`` (``kvt.migrate``)."""
-        names = tuple(names)
-        missing = [n for n in names if n not in endpoints]
-        if missing:
-            raise ConfigError(f"legacy backend: unknown endpoints {missing}")
-        return cls(kind="legacy", endpoints=tuple(endpoints[n] for n in names))
 
 
 # ------------------------------------------------------------------------------------------------- prompt sets
@@ -1195,10 +1178,6 @@ class BackendsConfig(_Config):
 
     answers: str
     natives: Mapping[str, str]
-    parity_n: int = 0
-
-    def _check(self) -> None:
-        self._require(self.parity_n >= 0, "parity_n >= 0")
 
 
 def _check_scope(owner: _Config, evals: object, task: str | None) -> None:

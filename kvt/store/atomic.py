@@ -315,11 +315,3 @@ def read_sidecar(path: Path) -> str | None:
     if not parts or len(parts[0]) != 64:
         return None
     return parts[0].lower()
-
-
-def check_sidecar(path: Path) -> bool:
-    """True iff ``path`` and its sidecar exist and the file's sha256 equals the recorded one."""
-    want = read_sidecar(path)
-    if want is None or not Path(path).exists():
-        return False
-    return sha256_file(path) == want

@@ -92,7 +92,6 @@ def test_endpoints() -> None:
     assert {e.model for e in eps.values() if e.model is not None} <= models
     judge = eps["qmsum-judge-gemini-2.5-flash"]
     assert judge.model is None and dict(judge.reasoning) == {"max_tokens": 1024, "exclude": True}   # typed, as sent
-    assert not any(e.legacy for e in eps.values())                   # no read-only endpoint is declared
     from kvt.scoring.base import SCORERS
     assert all(sc.endpoint is None or (sc.endpoint in eps and eps[sc.endpoint].model is None)
                for sc in SCORERS.values())

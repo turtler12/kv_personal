@@ -30,13 +30,12 @@ from typing import IO, Literal
 
 from kvt import paths
 from kvt.config.schema import PipelineConfig, RunnerRules, SpeedConfig
-from kvt.models.placement import GB, MEM_SCALE_ENV, Gpus, oom_kills
+from kvt.models.placement import GB, Gpus, oom_kills
 from kvt.pipeline.base import Resources, StepContext, StepKey
 from kvt.pipeline.dag import Dag, Node, PlanContext, configs_root, load_context, nodes, plan, plan_diff, plan_lines
 from kvt.pipeline.ledger import Ledger
 from kvt.pipeline.scheduler import Assignment, Scheduler
-from kvt.pipeline.status import Monitor
-from kvt.pipeline.steps import missing_bodies
+from kvt.pipeline.status import Monitor, log_tail, pid_alive, smi
 from kvt.store import sync
 
 log = logging.getLogger(__name__)
@@ -93,22 +92,6 @@ def visible_devices(gpus: Sequence[int], parent: str | None) -> str:
         log.warning("CUDA_VISIBLE_DEVICES=%s lists fewer devices than the planned GPUs %s: passing the indices as they "
                     "are", parent, list(gpus))
     return ",".join(str(g) for g in gpus)
-
-
-def pid_alive(pid: int | None) -> bool:
-    if not pid:
-        return False
-    try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
-        return False
-    except PermissionError:
-        return True
-    try:
-        with open(f"/proc/{pid}/stat", encoding="ascii", errors="replace") as f:
-            return f.read().rsplit(")", 1)[-1].split()[0] != "Z"
-    except OSError:
-        return True
 
 
 def cmdline_of(pid: int) -> str:
@@ -527,7 +510,7 @@ class Runner:
         res = self._res(k)
         ranks = max(1, res.tp)
         env["OMP_NUM_THREADS"] = env["MKL_NUM_THREADS"] = str(max(1, res.cpu_threads // ranks))
-        env[MEM_SCALE_ENV] = str(0.5 ** self.ledger.ooms(k))
+        env[paths.ENV_MEM_SCALE] = str(0.5 ** self.ledger.ooms(k))
         argv = list(own.command(k))
         if ranks > 1:   # tensor parallel: one rank process per GPU under torchrun
             from kvt.models.placement import SOURCE_TP_ENV
@@ -606,7 +589,7 @@ class Runner:
             self._block(k)
             return
         log_path = child.log_path or (paths.hot(str(row["log"])) if row.get("log") else None)
-        line = "" if rc == 0 else error_line(_log_tail(log_path), k)
+        line = "" if rc == 0 else error_line(log_tail(log_path, LOG_TAIL_BYTES), k)
         self._failure(node, attempt, rc, why, oom=oom, line=line)
 
     def _failure(self, node: Node, attempt: int, rc: int | None, why: str, *, oom: bool, line: str = "") -> None:
@@ -730,18 +713,6 @@ class Runner:
         return rc
 
 
-def _log_tail(path: Path | None) -> str:
-    if path is None:
-        return ""
-    try:
-        with open(path, "rb") as f:
-            f.seek(0, os.SEEK_END)
-            f.seek(max(0, f.tell() - LOG_TAIL_BYTES))
-            return f.read().decode(errors="replace")
-    except OSError:
-        return ""
-
-
 def wider(res: Resources, pod: int, tp_ok: Callable[[int], bool] = lambda n: False) -> Resources | None:
     """Next layout after repeated OOMs within ``pod``: double TP degree if possible, else double the layer split."""
     gpus = min(pod, 2 * max(1, res.gpus))
@@ -758,17 +729,10 @@ def _with_layout(res: Resources, gpus: int, tp: int) -> Resources:
 
 def gpu_used_gb(count: int, parent: str | None) -> dict[int, float]:
     """GB in use on each of ``count`` GPUs (``nvidia-smi``, no CUDA context); {} when unreadable."""
-    try:
-        out = subprocess.run(["nvidia-smi", "--query-gpu=index,uuid,memory.used", "--format=csv,noheader,nounits"],
-                             capture_output=True, text=True, timeout=10, check=True).stdout
-    except (OSError, subprocess.SubprocessError):
-        return {}
     used: dict[str, float] = {}
-    for line in out.splitlines():
-        parts = [p.strip() for p in line.split(",")]
-        if len(parts) == 3:
-            with contextlib.suppress(ValueError):
-                used[parts[0]] = used[parts[1]] = float(parts[2]) / 1024
+    for index, uuid, mib in smi("index,uuid,memory.used"):
+        with contextlib.suppress(ValueError):
+            used[index] = used[uuid] = float(mib) / 1024
     entries = visible_devices(range(count), parent).split(",")
     return {g: used[e] for g, e in enumerate(entries) if e in used}
 
@@ -1099,14 +1063,13 @@ def _members(pipelines: Sequence[Path], gpus: str | None, kinds: tuple[str, ...]
     return out, union
 
 
-def run(pipeline: Path | Sequence[Path], *, plan_only: bool, takeover: bool, replan: bool = False,
-        kinds: Iterable[str] = (), restore: bool = True, gpus: str | None = None, match: str = "*") -> int:
+def run(pipelines: Sequence[Path], *, plan_only: bool, takeover: bool, kinds: Iterable[str] = (),
+        restore: bool = True, gpus: str | None = None, match: str = "*") -> int:
     """``kvt run P [P2 ...]``: plan, then (unless ``plan_only``) lock, claim, restore, snapshot and run as one DAG.
-    ``kinds`` / ``match`` restrict the run; ``replan`` is ignored; ``gpus`` plans for another pod (``plan_only``)."""
+    ``kinds`` / ``match`` restrict the run; ``gpus`` plans for another pod (``plan_only``)."""
     from kvt.store import atomic, writer
 
-    del replan
-    pipelines = [Path(pipeline)] if isinstance(pipeline, str | Path) else [Path(p) for p in pipeline]
+    pipelines = [Path(p) for p in pipelines]
     if gpus is not None and not plan_only:
         print("kvt run: --gpus describes another pod; it needs --plan", file=sys.stderr)
         return EXIT_PLAN
@@ -1129,10 +1092,6 @@ def run(pipeline: Path | Sequence[Path], *, plan_only: bool, takeover: bool, rep
     if plan_only:
         show_diff()
         return EXIT_OK
-    missing = missing_bodies({k.kind for k in dag.steps})
-    if missing:
-        print(f"kvt run: no step bodies for kinds {missing} (kvt/pipeline/steps.py)", file=sys.stderr)
-        return EXIT_PLAN
     pod = paths.pod_id()
     rules = members[0][0].rules.runner
     runner: Runner | None = None
@@ -1238,7 +1197,7 @@ def up(pipelines: Sequence[Path], *, takeover: bool = False, wait_s: float = UP_
     while time.monotonic() < end:
         rc = proc.poll()
         if rc is not None:
-            print(f"runner exited with {rc} before starting:\n" + "\n".join(_log_tail(log_path).splitlines()[-30:]),
+            print(f"runner exited with {rc} before starting:\n" + "\n".join(log_tail(log_path, LOG_TAIL_BYTES).splitlines()[-30:]),
                   file=sys.stderr)
             return rc or EXIT_FAILED
         if Ledger().meta("runner_pid") == str(proc.pid):

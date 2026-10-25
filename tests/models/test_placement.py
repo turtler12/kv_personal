@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+from kvt.config.load import load_model
 from kvt.models import placement as P
 from kvt.models import registry
 from kvt.models.base import Placement
@@ -88,7 +89,7 @@ def test_module_bytes_tiny_models() -> None:
         assert dict(mb.first) == {"model.embed_tokens": 100 * 16 * 2.0, "model.rotary_emb": 0.0}
         assert dict(mb.last) == {"model.norm": 16 * 2.0, "lm_head": 0.0 if tied else 100 * 16 * 2.0}
         assert P.module_bytes(m, "fp8_native").layers == (per_layer / 2,) * 3
-        spec = registry.model_spec("qwen3-0.6b")
+        spec = load_model("qwen3-0.6b")
         dmap = P.device_map(spec, Placement(("cuda:0", "cuda:1")), cfg)
         assert set(dmap) == {"model.embed_tokens", "model.rotary_emb", "model.layers.0", "model.layers.1",
                              "model.layers.2", "model.norm", "lm_head"}
@@ -97,7 +98,7 @@ def test_module_bytes_tiny_models() -> None:
 def _real_config(name: str):
     from huggingface_hub import constants
 
-    spec = registry.model_spec(name)
+    spec = load_model(name)
     try:
         return spec, registry.hf_config(spec, cache_dir=constants.HF_HUB_CACHE, local_files_only=True)
     except Exception:  # noqa: BLE001

@@ -31,7 +31,7 @@ scripts/pod.sh h200 plots configs/pipelines/X.toml    # plots -> ~/kv_cache/fina
   everything else has defaults. To change evals / pass / maps: edit, commit, push, `deploy`, `up` again. No flags.
 * On the pod: `kvt status P` (<1 s table), `kvt compare P` (paired diffs vs a base arm), `kvt plot P --redraw`,
   `kvt run P --plan [--gpus 2x150]` (layouts, steps), `kvt gc --dry-run`.
-* nu sweep: `kvt fit --pair P --map R --stage1-only --nu 2,4,8` (the user picks nu).
+* nu sweep: `kvt fit --pair P --map R --nu 2,4,8` (the user picks nu).
 * GPUs: layouts are automatic per step (TP only when a step needs it or a lone fit can use idle GPUs); an OOM halves
   that step's memory and retries at once, then widens. Never pin `tensor_parallel` in configs.
 * Registry files on the lead VM: `~/.config/kvt/pods` (`<name> <ssh args>`; paste a new pod's ssh line here) and

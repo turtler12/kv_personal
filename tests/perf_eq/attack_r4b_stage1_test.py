@@ -1,12 +1,8 @@
-"""Round-4 adversarial checks of the stage-1 changes (CPU): the per-model slot cache (``kvt.stats.slot_cache`` via
-``kvt.stats.capture.Lookup``) and the chunked long-context capture / lockstep held-out pass.
+"""Round-4 adversarial checks of the stage-1 changes (CPU): the chunked long-context capture / lockstep held-out pass.
 
 * Real tiny adapters of every family (GQA: Qwen3, Ministral-3; MLA: GLM-4.7-Flash, GLM-5.3 with the
-  DSA indexer) in their load dtype: every slot is in the adapter dtype (the cache file is written with it), a hit is
-  ``torch.equal`` to the miss that wrote it, whole and in pieces; ``capture_chunks`` equals a chunked
-  ``capture_slots``.
-* An entry evicted (another process's ``_make_room``) between two pieces of a chunked read is a miss, not a crash.
-* A capture killed mid-run and resumed with half its docs in the cache gives the uninterrupted run's moments bitwise.
+  DSA indexer): ``capture_chunks`` equals a chunked ``capture_slots``.
+* A capture killed mid-run and resumed gives the uninterrupted run's moments bitwise.
 * Duplicate docs inside one batched forward and an MLA pair through the chunked lockstep held-out pass.
 """
 
@@ -22,7 +18,7 @@ from kvt.methods import nrmse
 from kvt.methods.nrmse import heldout_pass
 from kvt.models import registry
 from kvt.models.base import Placement
-from kvt.stats import capture, slot_cache
+from kvt.stats import capture
 from kvt.stats.capture import Lookup, capture_moments, join_writes
 from kvt.stats.moments import MomentAccumulator, moment_tensors
 from kvt.store.checkpoint import Checkpoint
@@ -74,24 +70,6 @@ def _cat(pieces: list[dict]) -> dict:
 
 # ------------------------------------------------------------------------------------------------- real adapters
 @pytest.mark.parametrize("name", FAMILIES)
-def test_real_adapter_slot_cache_roundtrip(name: str, tiny_root: Path) -> None:
-    a, fx = _adapter(name, tiny_root)
-    d = Doc(id="d", ids=tuple(int(v) for v in fx.ids(40, 5)), family=None)
-    cold = Lookup(a, 2).slots([d])[0]
-    join_writes()
-    for s, per in cold.items():
-        for t in per:
-            assert t is None or t.dtype == a.dtype, (s, t.dtype, a.dtype)   # the file is written in a.dtype
-    warm_look = Lookup(a, 2)
-    warm = warm_look.slots([d])[0]
-    assert warm_look.hits == 1
-    _equal(warm, cold)
-    pieces = list(Lookup(a, 2).pieces(d.ids, 16))                          # a hit read in pieces of 16 tokens
-    assert len(pieces) == 3
-    _equal(_cat(pieces), cold)
-
-
-@pytest.mark.parametrize("name", FAMILIES)
 @pytest.mark.parametrize("stride", [1, 4])
 def test_real_capture_chunks_equal_chunked_capture(name: str, stride: int, tiny_root: Path) -> None:
     a, fx = _adapter(name, tiny_root)
@@ -109,30 +87,7 @@ def tiny_qwen_fp32(tiny_root: Path):  # noqa: ANN201
     return _adapter("qwen3", tiny_root, torch.float32)[0]
 
 
-def test_entry_evicted_between_pieces_is_a_miss(tiny_qwen_fp32, tmp_path: Path,  # noqa: ANN001
-                                               monkeypatch: pytest.MonkeyPatch) -> None:
-    a = tiny_qwen_fp32
-    docs = docset(3, 2, lengths=(60, 53), vocab=90)
-    cands = candidates(context(a, a, docs, tmp_path / "fit"))
-    monkeypatch.setattr(nrmse, "capture_chunk", lambda *args, **kw: 16)
-    cold = heldout_pass(cands, context(a, a, docs, tmp_path / "cold"), tag="t", nll=True)
-    join_writes()
-    real = slot_cache.SlotCache.read
-
-    def evicting(self, path, layout, r0, r1):  # noqa: ANN001, ANN202
-        out = real(self, path, layout, r0, r1)
-        if r0 == 0:
-            path.unlink(missing_ok=True)          # another process's _make_room evicts it mid-doc
-        return out
-
-    monkeypatch.setattr(slot_cache.SlotCache, "read", evicting)
-    warm = heldout_pass(cands, context(a, a, docs, tmp_path / "warm"), tag="t", nll=True)
-    for k in cands:
-        assert warm[k].sums == cold[k].sums and warm[k].nlls == cold[k].nlls, k
-
-
-def test_crash_and_resume_with_cached_docs_equals_uninterrupted(tmp_path: Path,
-                                                                monkeypatch: pytest.MonkeyPatch) -> None:
+def test_crash_and_resume_equals_uninterrupted(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     src, tgt = gqa_pair()
     docs = docset(7, 0)
     route, groups = groups_of(src, tgt)
@@ -160,7 +115,7 @@ def test_crash_and_resume_with_cached_docs_equals_uninterrupted(tmp_path: Path,
         run(tmp_path / "crash")
     join_writes()
     monkeypatch.setattr(MomentAccumulator, "add", real)
-    got = run(tmp_path / "crash")                          # resumes from the docs-4 checkpoint, docs 0-5 cached
+    got = run(tmp_path / "crash")                          # resumes from the docs-4 checkpoint
     for k, t in ref.items():
         assert torch.equal(got[k], t), k
 
@@ -183,17 +138,14 @@ def test_duplicate_docs_in_one_batched_forward(tmp_path: Path, monkeypatch: pyte
 
     monkeypatch.setenv("KVT_HOT", str(tmp_path / "hot"))
     cold, warm = run("a"), run("b")
-    monkeypatch.setattr(capture, "Lookup", _NoCache)
+    monkeypatch.setattr(capture, "Lookup", _PerDoc)
     plain = run("c")
     for k, t in plain.items():
         assert torch.equal(cold[k], t) and torch.equal(warm[k], t), k
 
 
-class _NoCache(Lookup):
-    """A Lookup that never hits and never writes (the uncached reference)."""
-
-    def prefetch(self, ids, chunk=None) -> None:  # noqa: ANN001
-        return None
+class _PerDoc(Lookup):
+    """A Lookup that prefills each doc alone (the unbatched reference)."""
 
     def slots(self, docs):  # noqa: ANN001, ANN201
         return [capture.row(capture.doc_slots(self.adapter, torch.tensor([list(d.ids)]), stride=self.stride), 0)

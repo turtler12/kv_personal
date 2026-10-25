@@ -27,6 +27,7 @@ import pytest
 import torch
 from torch import Tensor
 
+from kvt.config.load import load_model
 from kvt.config.schema import Sampling
 from kvt.engine.padded import PaddedEngine
 from kvt.evals.arms import NativePrefix
@@ -269,7 +270,7 @@ def real(request: pytest.FixtureRequest):  # noqa: ANN201
 
     if not torch.cuda.is_available():
         pytest.skip("needs CUDA")
-    spec = registry.model_spec(request.param)
+    spec = load_model(request.param)
     try:
         registry.hf_config(spec, local_files_only=True)
     except Exception as e:  # noqa: BLE001

@@ -1,6 +1,6 @@
 """Device placement: how many GPUs a step needs and where its models sit (:func:`pair_layout` layer split,
 :func:`tp_layout` tensor parallel), a model's byte-balanced device map (:func:`device_map`), and the one free-memory
-probe every "auto" sizer uses (:func:`free_bytes` / :func:`room`, scaled by :func:`mem_scale` after OOMs).
+probe every "auto" sizer uses (:func:`free_bytes` / :func:`room`, scaled by :func:`kvt.paths.mem_scale` after OOMs).
 A step needs ``W_source + fixed + W_receiver + work`` bytes. No torch import until :meth:`Gpus.detect`.
 """
 
@@ -34,8 +34,6 @@ WIDE_SHARE = 0.25
 """A stats / fit step whose receiver weights exceed this share of one GPU takes the widest TP degree that fits."""
 HEADROOM = 0.1
 """Share of the available memory no runtime sizer uses (fragmentation, kernel workspaces)."""
-MEM_SCALE_ENV = paths.ENV_MEM_SCALE
-"""Runner -> step: 0.5 ** (OOMs of this step so far); every "auto" sizer multiplies its room by it."""
 OOM_PATTERNS = ("CUDA out of memory", "OutOfMemoryError", "CUBLAS_STATUS_ALLOC_FAILED", "cudaErrorMemoryAllocation")
 
 
@@ -727,13 +725,8 @@ def on_device(t: torch.Tensor, device: str | torch.device) -> torch.Tensor:
     return t.to(device)
 
 
-def mem_scale() -> float:
-    """The runner's ``0.5 ** OOMs`` of this step (1 when unset)."""
-    return paths.mem_scale() or 1.0
-
-
 def free_bytes(device: str | torch.device) -> int:
-    """Free bytes on ``device`` now: CUDA free memory times :func:`mem_scale` (0 without CUDA); ``"cpu"``: host available, cgroup-capped."""
+    """Free bytes on ``device`` now: CUDA free memory times :func:`kvt.paths.mem_scale` (0 without CUDA); ``"cpu"``: host available, cgroup-capped."""
     import torch
 
     dev = torch.device(device)
@@ -741,7 +734,7 @@ def free_bytes(device: str | torch.device) -> int:
         if not torch.cuda.is_available():
             return 0
         free, _total = torch.cuda.mem_get_info(dev)
-        return int(free * mem_scale())
+        return int(free * (paths.mem_scale() or 1.0))
     if dev.type != "cpu":
         raise ValueError(f"free_bytes: unsupported device type {dev.type!r}")
     host = _mem_available()
@@ -802,7 +795,7 @@ def oom_kills(root: str = CGROUP) -> int | None:
 
 
 def room(device: str | torch.device, free: int | None = None) -> int:
-    """What a sizer may use on ``device``: free memory plus the allocator's unused reserve, times :func:`mem_scale`,
+    """What a sizer may use on ``device``: free memory plus the allocator's unused reserve, times :func:`kvt.paths.mem_scale`,
     less :data:`HEADROOM` (``free`` overrides the probe). Local to this rank.
     """
     import torch
@@ -810,7 +803,7 @@ def room(device: str | torch.device, free: int | None = None) -> int:
     dev = torch.device(device)
     if free is None:
         cached = torch.cuda.memory_reserved(dev) - torch.cuda.memory_allocated(dev) if dev.type == "cuda" else 0
-        free = free_bytes(dev) + int(cached * mem_scale())
+        free = free_bytes(dev) + int(cached * (paths.mem_scale() or 1.0))
     return int((1 - HEADROOM) * free)
 
 

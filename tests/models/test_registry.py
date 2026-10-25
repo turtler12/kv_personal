@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+from kvt.config.load import load_models
 from kvt.config.schema import SpeedConfig
 from kvt.models import chat, registry
 from kvt.models.base import ModelAdapter
@@ -35,7 +36,7 @@ GEMMA4 = {"gemma-4-e2b": ("google/gemma-4-E2B-it", "3e22461f65e89153144f8adb70e3
 
 @pytest.fixture(scope="module")
 def specs():
-    return registry.model_specs()
+    return load_models()
 
 
 def test_all_load(specs) -> None:

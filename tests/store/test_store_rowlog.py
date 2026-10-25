@@ -16,7 +16,6 @@ from kvt.store.rowlog import (
     read_rowlog,
     read_union,
     read_with_shards,
-    rows_of_pass,
     shard_path,
     shard_paths,
     todo,
@@ -39,9 +38,6 @@ def test_write_read_dedup(tmp_path):
     header, rows = read_rowlog(p)
     assert header == H
     assert rows["q1|first"]["v"] == 1 and rows["q1|retry"]["v"] == 3
-    assert set(rows_of_pass(rows, "retry")) == {"q1|retry"}
-    with pytest.raises(ValueError):
-        rows_of_pass(rows, "third")
     # duplicates already on disk (e.g. two writers' shards copied together): first wins on read too
     with open(p, "a") as fh:
         fh.write(json.dumps(_row(1, v=9)) + "\n")

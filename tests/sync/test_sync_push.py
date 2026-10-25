@@ -63,7 +63,8 @@ def test_growing_jsonl_is_recopied_whole(roots: tuple[Path, Path]) -> None:
         fh.write(b'{"rid": "1"}\n')
     assert sync.push_report().copied == ["results/e/native/m/r.jsonl"]   # durable was a prefix: allowed
     assert (dur / "results/e/native/m/r.jsonl").read_bytes() == f.read_bytes()
-    assert atomic.check_sidecar(dur / "results/e/native/m/r.jsonl")
+    out = dur / "results/e/native/m/r.jsonl"
+    assert atomic.read_sidecar(out) == atomic.sha256_file(out)
 
 
 def test_never_deletes(roots: tuple[Path, Path]) -> None:

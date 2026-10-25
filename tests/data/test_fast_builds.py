@@ -287,26 +287,3 @@ def test_pool_sources_packed_in_parallel_equal_serial() -> None:
         return len(t.split())
 
     assert P.pool_rows(units, count, rule, jobs=1) == P.pool_rows(units, count, rule, jobs=4)
-
-
-def test_mix_plan_runs_each_step_when_its_pins_exist(roots: Path, tmp_path: Path) -> None:
-    import sys
-
-    def make(pin: str, wait: float = 0.0) -> str:
-        return (f"{sys.executable} -c \"import pathlib, time; time.sleep({wait}); p = pathlib.Path(r'{roots}') / "
-                f"'data' / '{pin}'; p.mkdir(parents=True); (p / 'MANIFEST.json').write_text('{{}}')\"")
-
-    (roots / "data" / "old").mkdir(parents=True)
-    (roots / "data" / "old" / "MANIFEST.json").write_text("{}")
-    plan = tmp_path / "mix.toml"
-    plan.write_text("\n".join([
-        "[[step]]", 'makes = "pool-a"', f"cmd = '''{make('pool-a', 0.5)}'''",
-        "[[step]]", 'makes = "pool-b"', f"cmd = '''{make('pool-b')}'''",
-        "[[step]]", 'makes = "set-a"', 'needs = ["pool-a", "old"]', f"cmd = '''{make('set-a')}'''",
-        "[[step]]", 'makes = "set-x"', 'needs = ["missing"]', f"cmd = '''{make('set-x')}'''",
-        "[[step]]", 'makes = "old"', f"cmd = '''{make('old')}'''"]) + "\n")
-    lines: list[str] = []
-    out = FB.run_plan(plan, poll=0.05, log=lines.append)
-    assert out == {"old": "exists", "pool-a": 0, "pool-b": 0, "set-a": 0, "set-x": "blocked"}
-    started = [x.split(":")[0].removeprefix("[mix] ") for x in lines if "started" in x]
-    assert started.index("set-a") > started.index("pool-a") and set(started[:2]) == {"pool-a", "pool-b"}

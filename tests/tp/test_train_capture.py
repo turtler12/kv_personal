@@ -36,7 +36,6 @@ def kvt_roots(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Path]:
     with pytest.MonkeyPatch.context() as mp:
         mp.setenv("KVT_HOT", str(base / "hot"))
         mp.setenv("KVT_DURABLE", str(base / "durable"))
-        mp.setenv("KVT_SLOT_CACHE", "on")        # the hit / miss runs cover the slot cache (default off)
         yield base
 
 
@@ -252,7 +251,7 @@ def _capture(rank: int, root: str, tmp: str) -> dict[str, float]:
     for k in s1:
         for layer, (a, b) in enumerate(zip(s1[k], s2[k], strict=True)):
             errs[f"slots {k}{layer}"] = _rel(b, a)
-    # moments of the whole receiver: TP 1 (its own slot cache), then sharded (miss, rank 0 writes), then a hit
+    # moments of the whole receiver: TP 1, then sharded (source prefills split over the ranks)
     route = routing(type(src), type(ref), src.cache, ref.cache)
     groups = feature_groups(route, src.cache)
     docs = tuple(Doc(id=f"d{i}", ids=tuple(fx.ids(24, seed=10 + i).tolist()), family=None) for i in range(3))
@@ -270,23 +269,16 @@ def _capture(rank: int, root: str, tmp: str) -> dict[str, float]:
         return m
 
     ref_m = moments(ref, Path(tmp) / f"hot-ref{rank}", "ref")
-    for run in ("miss", "hit"):
-        logs.clear()
-        got = moments(sh, Path(tmp) / "hot-tp", f"tp-{run}")
-        for name, g in ref_m.groups.items():
-            h = got.groups[name]
-            scale = TOL / MOMENT_TOL
-            errs[f"{run} {name} G"], errs[f"{run} {name} xs"] = _rel(h.G, g.G) * scale, _rel(h.xs, g.xs) * scale
-            for part in ("C", "ys", "yy_diag", "yy_block"):
-                for s, t in getattr(g, part).items():
-                    errs[f"{run} {name} {part}.{s}"] = _rel(getattr(h, part)[s], t) * scale
-        hits = int(logs[-1].split("receiver ")[-1].rstrip(")"))
-        errs[f"{run} receiver hits"] = float(hits != (0 if run == "miss" else len(docs)))
-        src_hits = int(logs[-1].split("source ")[-1].split(",")[0])
-        errs[f"{run} source hits"] = float(src_hits != (0 if run == "miss" else len(docs)))
-        errs[f"{run} source split"] = float(not any("prefills split" in line for line in logs))
-        if run == "miss":
-            split_m = got
+    logs.clear()
+    split_m = moments(sh, Path(tmp) / "hot-tp", "tp-split")
+    scale = TOL / MOMENT_TOL
+    for name, g in ref_m.groups.items():
+        h = split_m.groups[name]
+        errs[f"tp {name} G"], errs[f"tp {name} xs"] = _rel(h.G, g.G) * scale, _rel(h.xs, g.xs) * scale
+        for part in ("C", "ys", "yy_diag", "yy_block"):
+            for s, t in getattr(g, part).items():
+                errs[f"tp {name} {part}.{s}"] = _rel(getattr(h, part)[s], t) * scale
+    errs["tp source split"] = float(not any("prefills split" in line for line in logs))
     # the split source prefills (Lookup.slots_split) give bitwise the moments of every rank prefilling every doc
     os.environ["KVT_TP_SPLIT_SOURCE"] = "0"
     try:

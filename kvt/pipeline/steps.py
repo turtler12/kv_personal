@@ -1,7 +1,6 @@
 """Step kinds (``STEP_KINDS``: outputs, ``done()``, resume unit, body factory) and ``kvt step <key> --pipeline P``.
 
-A body factory ``(node, ctx) -> StepBody`` (:func:`register_body`) reads ``spec.args`` and the plan context; a kind
-without one cannot run. Every ``done()`` is a predicate on the hot mirror of the durable outputs; content keys are
+A body factory ``(node, ctx) -> StepBody`` reads ``spec.args`` and the plan context. Every ``done()`` is a predicate on the hot mirror of the durable outputs; content keys are
 resolved from configs + data pins (``kvt.fit.fit_inputs``), so bodies need no pointer files."""
 
 from __future__ import annotations
@@ -25,10 +24,6 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 
-class NoStepBody(NotImplementedError):
-    """No body factory is registered for a step kind."""
-
-
 class StepBody(Protocol):
     """The work of one node (``kvt.pipeline.base.Step`` minus the DAG fields)."""
 
@@ -48,46 +43,12 @@ class StepBody(Protocol):
 BodyFactory = Callable[["Node", "PlanContext"], StepBody]
 
 
-@dataclass
+@dataclass(frozen=True)
 class StepKindInfo:
     """``doc`` = what the kind does / writes / when done / resumes from (``kvt list steps``)."""
 
     doc: str
-    body: BodyFactory | None = None
-
-
-STEP_KINDS: dict[str, StepKindInfo] = {
-    "weights": StepKindInfo("pinned weights + tokenizer of one model into its own HF cache (hot only); done = the "
-                            "snapshot is cached"),
-    "scorer_env": StepKindInfo("one harness scorer's environment (_hot/scorer_envs/<scorer>@<version>); done = built"),
-    "answers": StepKindInfo("receiver answer set (policy/<receiver>/<answers_key>/); done = rows >= n; resumes per row"),
-    "traces": StepKindInfo("receiver traces on a bench's task_train / task_val items (results/<traces eval>/...); "
-                           "done = rows >= n; resumes per row"),
-    "stats": StepKindInfo("stage-1 moments (stats/<pair>/<stats_key>/); done = record exists; resumes every N docs"),
-    "fit": StepKindInfo("one map: stage 1 (+ stage 2) -> maps/<pair>/<run_key>/; done = record exists; resumes at "
-                        "every held-out check"),
-    "control": StepKindInfo("one A+LoRA / A+FT control -> controls/<pair>/<control_key>/; done = record exists"),
-    "native": StepKindInfo("native / qonly arm rows (results/<eval>/native/<model>/); done = rows >= n; per row"),
-    "eval": StepKindInfo("mapped / control arm rows (results/<eval>/<mapped|control>/<pair>/); done = rows >= n"),
-    "score": StepKindInfo("score file of one result file (<result>.scores/<scorer>.jsonl); done = no pending row "
-                          "among the first n"),
-    "plot": StepKindInfo("one plot of the pipeline (runs/<p>/plots/<plot>-<phase>.png + .json)"),
-}
-
-
-def register_body(kind: str) -> Callable[[BodyFactory], BodyFactory]:
-    """Decorator: register the body factory of a step kind."""
-    def deco(fn: BodyFactory) -> BodyFactory:
-        info = STEP_KINDS[kind]
-        if info.body is not None and info.body is not fn:
-            raise ValueError(f"step kind {kind!r} has two body factories")
-        info.body = fn
-        return fn
-    return deco
-
-
-def missing_bodies(kinds: set[str]) -> list[str]:
-    return sorted(k for k in kinds if STEP_KINDS[k].body is None)
+    body: BodyFactory
 
 
 # -- weights
@@ -137,7 +98,6 @@ class WeightsBody:
         ctx.log(f"weights {self.spec.name}: {fetch_weights(self.spec)}")
 
 
-@register_body("weights")
 def _weights(node: Node, ctx: PlanContext) -> StepBody:
     return WeightsBody(ctx.models[str(node.spec.args["model"])])
 
@@ -890,15 +850,29 @@ class ScorerEnvBody(_Body):
         sctx.log(f"scorer env {self.args['scorer']}: lock {ensure(str(self.args['scorer']))}")
 
 
-register_body("answers")(AnswersBody)
-register_body("stats")(lambda node, ctx: FitBody(node, ctx, stats_only=True))
-register_body("fit")(FitBody)
-register_body("control")(ControlBody)
-for _kind in ("native", "traces", "eval"):
-    register_body(_kind)(EvalBody)
-register_body("score")(ScoreBody)
-register_body("plot")(PlotBody)
-register_body("scorer_env")(ScorerEnvBody)
+STEP_KINDS: dict[str, StepKindInfo] = {
+    "weights": StepKindInfo("pinned weights + tokenizer of one model into its own HF cache (hot only); done = the "
+                            "snapshot is cached", _weights),
+    "scorer_env": StepKindInfo("one harness scorer's environment (_hot/scorer_envs/<scorer>@<version>); done = built",
+                               ScorerEnvBody),
+    "answers": StepKindInfo("receiver answer set (policy/<receiver>/<answers_key>/); done = rows >= n; resumes per row",
+                            AnswersBody),
+    "traces": StepKindInfo("receiver traces on a bench's task_train / task_val items (results/<traces eval>/...); "
+                           "done = rows >= n; resumes per row", EvalBody),
+    "stats": StepKindInfo("stage-1 moments (stats/<pair>/<stats_key>/); done = record exists; resumes every N docs",
+                          lambda node, ctx: FitBody(node, ctx, stats_only=True)),
+    "fit": StepKindInfo("one map: stage 1 (+ stage 2) -> maps/<pair>/<run_key>/; done = record exists; resumes at "
+                        "every held-out check", FitBody),
+    "control": StepKindInfo("one A+LoRA / A+FT control -> controls/<pair>/<control_key>/; done = record exists",
+                            ControlBody),
+    "native": StepKindInfo("native / qonly arm rows (results/<eval>/native/<model>/); done = rows >= n; per row",
+                           EvalBody),
+    "eval": StepKindInfo("mapped / control arm rows (results/<eval>/<mapped|control>/<pair>/); done = rows >= n",
+                         EvalBody),
+    "score": StepKindInfo("score file of one result file (<result>.scores/<scorer>.jsonl); done = no pending row "
+                          "among the first n", ScoreBody),
+    "plot": StepKindInfo("one plot of the pipeline (runs/<p>/plots/<plot>-<phase>.png + .json)", PlotBody),
+}
 
 
 # -- kvt step

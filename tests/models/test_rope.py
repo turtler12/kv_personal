@@ -10,6 +10,7 @@ import pytest
 import torch
 from safetensors.torch import load_file
 
+from kvt.config.load import load_models
 from kvt.models.base import RopeSpec
 from kvt.models.rope import RopeConfigError, RotaryCodec, describe, inv_freq, inv_freq_sha, rope_spec
 
@@ -212,12 +213,10 @@ def test_rope_spec_from_real_configs() -> None:
     from huggingface_hub import hf_hub_download
     from transformers import AutoConfig
 
-    from kvt.models import registry
-
     _, meta4 = _golden("tf4")
     _, meta5 = _golden("tf5")
     meta = {**meta4, **meta5}
-    specs = registry.model_specs()
+    specs = load_models()
     checked = 0
     for key, m in meta.items():
         name, slot = key.rsplit(".", 1)

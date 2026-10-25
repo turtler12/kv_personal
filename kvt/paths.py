@@ -22,7 +22,6 @@ ENV_TP_SOURCE_SHARDED = "KVT_TP_SOURCE_SHARDED"
 ENV_MEM_SCALE = "KVT_MEM_SCALE"                  # 0.5 ** the step's OOM count
 ENV_TP_SPLIT_SOURCE = "KVT_TP_SPLIT_SOURCE"
 ENV_FP8_KERNEL_DIR = "KVT_FP8_KERNEL_DIR"
-ENV_SLOT_CACHE = "KVT_SLOT_CACHE"
 ENV_MEM_TRACE = "KVT_MEM_TRACE"
 ENV_MEM_HISTORY = "KVT_MEM_HISTORY"
 ENV_MEM_HISTORY_PACKS = "KVT_MEM_HISTORY_PACKS"
@@ -116,11 +115,6 @@ def mem_history() -> tuple[Path | None, int]:
     """(``$KVT_MEM_HISTORY`` dir or None, ``$KVT_MEM_HISTORY_PACKS`` default 4): stage-2 allocator-history snapshots."""
     value = os.environ.get(ENV_MEM_HISTORY, "")
     return (Path(value) if value else None), int(os.environ.get(ENV_MEM_HISTORY_PACKS, "") or 4)
-
-
-def slot_cache_on() -> bool:
-    """``$KVT_SLOT_CACHE`` = ``"on"`` / ``"1"`` (default off): use the per-model slot cache."""
-    return os.environ.get(ENV_SLOT_CACHE, "off").strip().lower() in ("on", "1")
 
 
 def fp8_kernel_dir_env() -> str | None:
@@ -263,33 +257,9 @@ def map_record_rel(pair: str, run_key: str) -> str:
     return f"{map_rel(pair, run_key)}/record.json"
 
 
-def legacy_map_rel(pair: str, legacy_run_key: str) -> str:
-    """``maps/legacy/<pair>/<legacy_run_key>``: a migrated read-only map (``map.safetensors``, ``record.json``, ``LEGACY.md``)."""
-    if not (legacy_run_key.startswith("rc-") and len(legacy_run_key) == 15):
-        raise ValueError(f"legacy run key must be 'rc-<12 hex>', got {legacy_run_key!r}")
-    return _rel("maps", LEGACY_MAPS, pair, legacy_run_key)
-
-
-def legacy_map_file_rel(pair: str, legacy_run_key: str) -> str:
-    return f"{legacy_map_rel(pair, legacy_run_key)}/map.safetensors"
-
-
-def legacy_map_record_rel(pair: str, legacy_run_key: str) -> str:
-    return f"{legacy_map_rel(pair, legacy_run_key)}/record.json"
-
-
-def legacy_map_notes_rel(pair: str, legacy_run_key: str) -> str:
-    """``LEGACY.md``: how a migrated map's recipe differs from the clean code."""
-    return f"{legacy_map_rel(pair, legacy_run_key)}/LEGACY.md"
-
-
 def control_rel(pair: str, control_key: str) -> str:
     """``controls/<pair>/<control_key>``: one control checkpoint + its record."""
     return _rel("controls", pair, control_key)
-
-
-def control_weights_rel(pair: str, control_key: str) -> str:
-    return f"{control_rel(pair, control_key)}/weights.safetensors"
 
 
 def control_record_rel(pair: str, control_key: str) -> str:
@@ -304,24 +274,9 @@ def result_rel(eval_id: str, arm_segment: str, result_key: str, shard: int | Non
     return f"{_rel('results', eval_id)}/{_arm(arm_segment)}/{_seg(result_key)}{suffix}"
 
 
-def scores_rel(eval_id: str, arm_segment: str, result_key: str, scorer: str) -> str:
-    """``results/<eval_id>/<arm_segment>/<result_key>.scores/<scorer>.jsonl``; ``scorer`` = "<name>@<version>"."""
-    name, at, version = scorer.partition("@")
-    if not (name and at and version and "@" not in version):
-        raise ValueError(f"scorer must be '<name>@<version>', got {scorer!r}")
-    return f"{_rel('results', eval_id)}/{_arm(arm_segment)}/{_seg(result_key)}.scores/{_seg(scorer)}.jsonl"
-
-
 def resume_rel(owner_key: str, job_key: str) -> str:
     """``resume/<owner_key>/<job_key>``: one resume unit's checkpoints, grouped under the owning artifact key."""
     return _rel("resume", owner_key, job_key)
-
-
-def resume_slot_rel(owner_key: str, job_key: str, name: str, slot: Literal["A", "B"]) -> str:
-    """``resume/<owner_key>/<job_key>/<name>/<A|B>``: one alternating checkpoint slot."""
-    if slot not in ("A", "B"):
-        raise ValueError(f"slot must be 'A' or 'B', got {slot!r}")
-    return f"{resume_rel(owner_key, job_key)}/{_rel(name, slot)}"
 
 
 def run_rel(pipeline: str) -> str:
@@ -335,7 +290,7 @@ def run_events_rel(pipeline: str, pod: str) -> str:
 
 
 def run_plan_rel(pipeline: str) -> str:
-    """``runs/<pipeline>/plan.json``: the frozen plan; ``--replan`` diffs against it."""
+    """``runs/<pipeline>/plan.json``: the last plan; ``kvt run --plan`` diffs against it."""
     return f"{run_rel(pipeline)}/plan.json"
 
 
@@ -368,11 +323,6 @@ def writer_path(pipeline: str) -> Path:
     return durable(writer_rel(pipeline))
 
 
-def migration_rel() -> str:
-    """``migration``: digest maps, verify reports and the bitwise gate report."""
-    return "migration"
-
-
 # ---- hot only
 def weights_cache(kind: Literal["shm", "disk"]) -> Path:
     """HF hub cache of a model: ``shm`` = /dev/shm, ``disk`` = ``<hot>/_hot/weights``."""
@@ -381,10 +331,6 @@ def weights_cache(kind: Literal["shm", "disk"]) -> Path:
     if kind == "disk":
         return hot_only() / "weights"
     raise ValueError(f"hf_cache must be 'shm' or 'disk', got {kind!r}")
-
-
-def venv_dir() -> Path:
-    return hot_only() / "venv"
 
 
 def teacher_dir() -> Path:
@@ -445,16 +391,6 @@ def push_lock_path() -> Path:
 def restore_displaced_dir() -> Path:
     """Hot files a restore replaced (``<relpath>.<unix ts>``; files over 100 MB are deleted instead)."""
     return hot_only() / "restore_displaced"
-
-
-def setup_log_dir() -> Path:
-    """``scripts/pod_setup.sh`` logs."""
-    return hot_only() / "setup"
-
-
-def runner_log_path() -> Path:
-    """The detached runner's own log."""
-    return hot_only() / "runner.log"
 
 
 def ratelimit_dir() -> Path:

@@ -11,23 +11,12 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from kvt import paths
-from kvt.config.load import load_model, load_models
 from kvt.config.schema import ModelSpec, SpeedConfig
 from kvt.models import ADAPTERS
 from kvt.models.base import AdapterKind, CacheSpec, ModelAdapter, Placement
 
 if TYPE_CHECKING:
     from transformers import PretrainedConfig, PreTrainedTokenizerBase
-
-
-def model_spec(name: str, *, root: Path | None = None) -> ModelSpec:
-    """``configs/models/<name>.toml`` (``root`` = another ``configs/`` dir)."""
-    return load_model(name, root=root)
-
-
-def model_specs(*, root: Path | None = None) -> dict[str, ModelSpec]:
-    """Every model TOML, by name."""
-    return load_models(root=root)
 
 
 def adapter_class(kind: AdapterKind) -> type[ModelAdapter]:

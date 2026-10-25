@@ -135,13 +135,14 @@ class _Tail:
             self.vals[item] = (pass_ == "retry", float(v))   # type: ignore[arg-type]
 
 
-def _log_tail(path: Path | None) -> str:
+def log_tail(path: Path | None, nbytes: int = TAIL_BYTES) -> str:
+    """The last ``nbytes`` of a log ("" when unreadable)."""
     if path is None:
         return ""
     try:
         with open(path, "rb") as f:
             f.seek(0, os.SEEK_END)
-            f.seek(max(0, f.tell() - TAIL_BYTES))
+            f.seek(max(0, f.tell() - nbytes))
             return f.read().decode(errors="replace")
     except OSError:
         return ""
@@ -155,18 +156,22 @@ def _last_line(tail: str, *, error: bool = False) -> str | None:
     return lines[-1][:240] if lines else None
 
 
-def gpu_use() -> list[dict[str, object]]:
-    """Per-GPU memory and utilisation from ``nvidia-smi`` ([] without it)."""
+def smi(fields: str, timeout: float = 10) -> list[list[str]]:
+    """``nvidia-smi --query-gpu=<fields>`` rows split on commas (no CUDA context); [] when unreadable."""
     try:
-        out = subprocess.run(["nvidia-smi", "--query-gpu=index,memory.used,memory.total,utilization.gpu",
-                              "--format=csv,noheader,nounits"], capture_output=True, text=True, timeout=10,
-                             check=True).stdout
+        out = subprocess.run(["nvidia-smi", f"--query-gpu={fields}", "--format=csv,noheader,nounits"],
+                             capture_output=True, text=True, timeout=timeout, check=True).stdout
     except (OSError, subprocess.SubprocessError):
         return []
+    n = fields.count(",") + 1
+    return [parts for line in out.splitlines() if len(parts := [p.strip() for p in line.split(",")]) == n]
+
+
+def gpu_use() -> list[dict[str, object]]:
+    """Per-GPU memory and utilisation from ``nvidia-smi`` ([] without it)."""
     gpus = []
-    for line in out.splitlines():
+    for i, used, total, util in smi("index,memory.used,memory.total,utilization.gpu"):
         with contextlib.suppress(ValueError):
-            i, used, total, util = (x.strip() for x in line.split(","))
             gpus.append({"index": int(i), "mem_used_gb": round(float(used) / 1024, 1),
                          "mem_total_gb": round(float(total) / 1024, 1), "util": int(float(util))})
     return gpus
@@ -215,7 +220,11 @@ def pid_alive(pid: object) -> bool:
         return False
     except PermissionError:
         return True
-    return True
+    try:
+        with open(f"/proc/{pid}/stat", encoding="ascii", errors="replace") as f:
+            return f.read().rsplit(")", 1)[-1].split()[0] != "Z"
+    except OSError:
+        return True
 
 
 def _group(args: Mapping[str, object]) -> tuple[str, str, str]:
@@ -347,7 +356,7 @@ class Monitor:
                 busy.update(item["gpus"])   # type: ignore[arg-type]
                 item.update(self.progress(n, r, now))
             elif s == "failed" and r.get("log"):
-                item["last"] = _last_line(_log_tail(paths.hot(str(r["log"]))), error=True)
+                item["last"] = _last_line(log_tail(paths.hot(str(r["log"]))), error=True)
             steps.append(item)
         snap: dict[str, object] = {
             "pipeline": m.pipeline.name, "pod": runner.pod, "time": now, "final": final,
@@ -365,7 +374,7 @@ class Monitor:
     def progress(self, node: Node, row: Mapping[str, object], now: float) -> dict[str, object]:
         """Rows done / total (eval, native, answers) or the stage-2 step (fit), a rate and ETA, the last log line."""
         k, attempt = str(node.key), int(row.get("attempt") or 0)   # type: ignore[call-overload]
-        tail = _log_tail(paths.hot(str(row["log"]))) if row.get("log") else ""
+        tail = log_tail(paths.hot(str(row["log"]))) if row.get("log") else ""
         out: dict[str, object] = {"last": _last_line(tail)}
         with contextlib.suppress(Exception):
             if node.key.kind in ROW_KINDS:

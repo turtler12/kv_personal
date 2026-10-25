@@ -175,8 +175,8 @@ def check_job(pair: PairConfig, job: JobConfig, *, models: Mapping[str, ModelSpe
         except ConfigError as e:
             out.append(f"natives.{m}: {e}")
             continue
-        if ep is not None and (ep.legacy or ep.model != m):
-            out.append(f"natives.{m}: {spec!r} must name a non-legacy endpoint standing for {m}")
+        if ep is not None and ep.model != m:
+            out.append(f"natives.{m}: {spec!r} must name an endpoint standing for {m}")
     maps = {m: pair.maps[m] for m in job.maps if m in pair.maps}
     controls = {c: pair.controls[c] for c in job.controls if c in pair.controls}
     out += [f"unknown map {m!r}" for m in job.maps if m not in maps]

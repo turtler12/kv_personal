@@ -3,14 +3,11 @@
 * ``Qwen35Adapter.capture_chunks`` streams: each piece equals the chunked whole capture's slice (bitwise), its tensors
   live in storage of ONE chunk (not views of the whole doc's recording) and the cache's DeltaNet recording is empty
   after every piece (the base default captured the whole doc and sliced it);
-* ``Lookup._capture`` keeps at most two pieces waiting for their host copies (it kept every piece of the doc while the
-  copier lagged);
 * the held-out NRMSE of a fit is bitwise the one with the old (whole-then-sliced) pieces.
 """
 
 from __future__ import annotations
 
-from concurrent.futures import Future
 from pathlib import Path
 
 import pytest
@@ -21,8 +18,7 @@ from kvt.methods import nrmse
 from kvt.methods.base import stage1_plugin
 from kvt.models.base import ModelAdapter
 from kvt.models.qwen3_5 import INPUTS_ATTR, Qwen35Adapter
-from kvt.stats import capture
-from kvt.stats.capture import Lookup, join_writes
+from kvt.stats.capture import join_writes
 from tests.models_qwen35.q35_tiny import tiny_adapter
 from tests.stage1.stage1_helpers import context, docset
 
@@ -65,44 +61,6 @@ def test_capture_chunks_stream(ad: Qwen35Adapter, stride: int, monkeypatch: pyte
                 assert torch.equal(torch.cat([p[s][layer] for p in pieces], dim=1), t), (s, layer)
 
 
-class _Lazy(Future):
-    """A host copy that runs only when awaited (the slowest copier): its slots stay referenced until then."""
-
-    def __init__(self, run) -> None:  # noqa: ANN001
-        super().__init__()
-        self._run = run
-
-    def result(self, timeout=None):  # noqa: ANN001, ANN201
-        if not self.done():
-            self.set_result(self._run().result())
-            self._run = None
-        return super().result(timeout)
-
-
-def test_capture_keeps_at_most_two_pieces(ad: Qwen35Adapter, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    join_writes()
-    monkeypatch.setenv("KVT_HOT", str(tmp_path / "hot"))
-    monkeypatch.setenv("KVT_SLOT_CACHE", "on")
-    made: list[_Lazy] = []
-    real = capture._host
-
-    def lazy(slots):  # noqa: ANN001, ANN202
-        f = _Lazy(lambda: real(slots)[0])
-        made.append(f)
-        return f, 0
-
-    monkeypatch.setattr(capture, "_host", lazy)
-    ids = tuple(int(v) for v in _ids(T, 4)[0])
-    look = Lookup(ad, 1)
-    pending = []
-    for _piece in look.pieces(ids, CHUNK):
-        pending.append(sum(not f.done() for f in made))
-    join_writes()
-    assert len(pending) == -(-T // CHUNK) and max(pending) <= 2, pending
-    assert all(f.done() for f in made)
-    assert next(look.pieces(ids, CHUNK)) is not None and look.hits == 1      # the entry was written
-
-
 DOCS = DocSetConfig(source="pool", name="test", families={}, n_train=4, n_select=2, context_len=44, stride=2,
                     scan_limit=10, token_cap=0)
 
@@ -118,7 +76,6 @@ def test_heldout_nrmse_unchanged(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
         if name == "sliced":            # the old pieces: the base default (whole capture, sliced)
             monkeypatch.setattr(Qwen35Adapter, "capture_chunks", ModelAdapter.capture_chunks)
         join_writes()
-        monkeypatch.setenv("KVT_HOT", str(tmp_path / f"hot-{name}"))        # empty slot cache: every doc prefilled
         _m, rec = stage1_plugin("reldepth_ridge")().fit(cfg, context(src, tgt, docs, tmp_path / name))
         got[name] = rec["nrmse"]
     join_writes()

@@ -1,6 +1,5 @@
 """Stage-2 round 3: several examples packed into ONE forward (source prefill, map, student; ``GqaAdapter.pack``) give
-each example's own losses, gradients and held-out KLs (tiny fp32 Qwen3 on CPU: the per-segment attention fallback;
-the flash varlen path is checked on the GPU by ``stage2_r3_gpu_check.py``)."""
+each example's own losses, gradients and held-out KLs (tiny fp32 Qwen3 on CPU: the per-segment attention fallback)."""
 
 from __future__ import annotations
 

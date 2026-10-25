@@ -23,15 +23,11 @@ class ThinkingUnsupported(ValueError):
 
 
 def _endpoints(backend: BackendId | None, endpoint: OpenRouterEndpoint | None) -> tuple[OpenRouterEndpoint, ...]:
-    """The OpenRouter endpoints in play (() = local HF); a legacy multi-provider backend contributes all it mixes."""
+    """The OpenRouter endpoints in play (() = local HF)."""
     if backend is not None and backend.kind == "hf":
         if endpoint is not None:
             raise ValueError(f"local backend with an OpenRouter endpoint {endpoint.name!r}")
         return ()
-    if backend is not None and backend.kind == "legacy":
-        if endpoint is not None and endpoint not in backend.endpoints:
-            raise ValueError(f"endpoint {endpoint.name!r} is not in legacy backend {backend.spec_str()!r}")
-        return tuple(backend.endpoints)
     via_backend = None if backend is None else backend.endpoint
     if endpoint is not None and via_backend is not None and endpoint != via_backend:
         raise ValueError(f"backend endpoint {via_backend.name!r} != endpoint {endpoint.name!r}")

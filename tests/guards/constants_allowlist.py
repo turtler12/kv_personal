@@ -170,11 +170,7 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     # ---- stats
     "kvt/stats/moments.py::CHUNK_ROWS": ("numerics", "rows per accumulation GEMM (hidden_constants R3)"),
     "kvt/stats/capture.py::CAPTURE_SHARE": ("numerics", "free-memory share a capture prefill chunk may use"),
-    "kvt/stats/capture.py::HOST_SHARE": ("numerics", "host-memory bound of slot-cache writes in flight"),
-    "kvt/stats/capture.py::MAX_IN_FLIGHT": ("numerics", "slot-cache writes queued at once (GPU memory bound only)"),
     "kvt/stats/capture.py::SPLIT_SHARE": ("numerics", "free-memory share of a split source group (memory)"),
-    "kvt/stats/slot_cache.py::DISK_SHARE": ("numerics", "free-disk share of the slot cache (bitwise hits)"),
-    "kvt/stats/slot_cache.py::ENTRY_SHARE": ("numerics", "largest slot-cache entry, share of its budget (hits bitwise)"),
     "kvt/methods/ridge.py::SOLVE_GPU_SHARE": ("numerics", "GPU memory share a host-moment solve may take there"),
     "kvt/stats/moments.py::STAGE_BYTES": ("numerics", "fast-moments host staging buffer size (sums bitwise)"),
     "kvt/stats/moments.py::BATCH_SHARE": ("numerics", "GPU share of the K-doc product batch (sums bitwise)"),
@@ -182,9 +178,6 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/stats/moments.py::ALIGN": ("ops", "byte alignment of staged moment copies"),
     "kvt/stats/moments.py::COMM_BYTES": ("ops", "bytes per moment gather message (TP / sharded sums)"),
     "kvt/stats/moments.py::PRODUCT_BLOCK_BYTES": ("numerics", "bytes per accumulation product block"),
-    "kvt/stats/slot_cache.py::READ_THREADS": ("ops", "parallel preads of a slot-cache entry"),
-    "kvt/stats/slot_cache.py::ALIGN": ("ops", "data offset alignment of a slot-cache file"),
-    "kvt/stats/slot_cache.py::PIECE": ("ops", "bytes per pread of a slot-cache read"),
     # ---- store
     "kvt/store/atomic.py::CHUNK": ("ops", "bytes per read() of the robust reader"),
     "kvt/store/sync.py::PROBE_TIMEOUT_S": ("ops", "durable-volume probe timeout"),

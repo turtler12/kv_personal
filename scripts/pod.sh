@@ -4,7 +4,7 @@
 #   pod.sh <name> ssh [cmd...]                       a shell (or one command) on the pod
 #   pod.sh <name> setup <pipeline...> [args]        new pod: clone / update the checkout + scripts/pod_setup.sh (foreground)
 #   pod.sh <name> deploy [branch]                    fetch + checkout + fast-forward the pod checkout (default lily), print HEAD
-#   pod.sh <name> up <pipeline> [--hot DIR] [args]   start the runner detached (kvt up, else setsid nohup kvt run [args])
+#   pod.sh <name> up <pipeline> [--hot DIR] [args]   start the runner detached (kvt up [args])
 #   pod.sh <name> stop <pipeline> [--hot DIR]        pause every step under the run's hot root and stop its runner (kvt stop '*' --pause)
 #   pod.sh <name> status <pipeline> [--hot DIR]      kvt status
 #   pod.sh <name> logs <pipeline> [step glob] [--hot DIR] [-n LINES]   tail the runner log, or the newest step log
@@ -79,21 +79,18 @@ bash $(q "$CO")/scripts/pod_setup.sh $ARGS" ;;
     "${SSHA_FWD[@]}" "${SSHA[@]}" "set -e; cd $(q "$CHECKOUT"); git fetch -q origin $(q "$BRANCH"); \
 git checkout -q $(q "$BRANCH"); git merge -q --ff-only $(q "origin/$BRANCH"); git log -1 --format='%h %s (%cr)'" ;;
   up)
-    LOG="\$KVT_HOT/_hot/runner-$STEM.log"
     ARGS=""
     [ ${#EXTRA[@]} -gt 0 ] && ARGS=$(printf '%q ' "${EXTRA[@]}")
-    remote "if python -m kvt up --help >/dev/null 2>&1; then python -m kvt up $(q "$PIPE") $ARGS; else \
-setsid nohup python -m kvt run $(q "$PIPE") $ARGS > $LOG 2>&1 < /dev/null & echo \"runner pid \$! log $LOG\"; fi" ;;
+    remote "python -m kvt up $(q "$PIPE") $ARGS" ;;
   stop)
     remote "python -m kvt stop '*' --pause; sleep 2; python -m kvt status $(q "$PIPE") | head -1" ;;
   status)
     remote "python -m kvt status $(q "$PIPE")" ;;
   logs)
     if [ -z "$GLOB" ]; then
-      # the runner's stdout (its pid from status.json), else kvt up's / pod_setup's log
-      remote "pid=\$(grep -o '\"runner_pid\": *\"\\?[0-9]*' \"\$KVT_HOT/runs/$STEM/status.json\" 2>/dev/null | grep -o '[0-9]*\$'); \
-f=\$(readlink \"/proc/\${pid:-0}/fd/1\" 2>/dev/null); [ -f \"\$f\" ] || f=\$KVT_HOT/_hot/runner-$STEM.log; \
-[ -f \"\$f\" ] || f=\$(ls -t \$KVT_HOT/_hot/runner-*$STEM*.log 2>/dev/null | head -1); [ -f \"\$f\" ] || f=\$KVT_HOT/_hot/runner.log; echo \"== \$f\"; tail -n $LINES \"\$f\""
+      # kvt up's log (runner-<p>[+<p2>...].log, the newest naming this pipeline)
+      remote "f=\$(ls -t \$KVT_HOT/_hot/runner-*$STEM*.log 2>/dev/null | head -1); \
+[ -n \"\$f\" ] || { echo no runner log for $STEM >&2; exit 1; }; echo \"== \$f\"; tail -n $LINES \"\$f\""
     else
       remote "f=\$(find \"\$KVT_HOT/runs/$STEM/logs\" -name '*.log' -path $(q "*$GLOB*") -printf '%T@ %p\n' 2>/dev/null \
 | sort -n | tail -1 | cut -d' ' -f2-); [ -n \"\$f\" ] || { echo no step log matches $(q "$GLOB") >&2; exit 1; }; \

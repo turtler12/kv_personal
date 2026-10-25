@@ -1,7 +1,7 @@
 """Stage-1 round 3 equivalence (CPU): (1) the durable stats file is written by the background writer from a host
 snapshot that holds exactly the returned moments (a failed write raises at ``join_writes``); (2) ``kvt.fit.moments``
 reads a cached file while the models load and gives the same moments as a plain load; (3) the element-wise fusion
-(``kvt.models.fuse``) leaves a CPU model untouched (the CUDA side is ``stage1_r3_gpu_check.py``)."""
+(``kvt.models.fuse``) leaves a CPU model untouched."""
 
 from __future__ import annotations
 

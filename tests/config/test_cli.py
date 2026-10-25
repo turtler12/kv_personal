@@ -21,7 +21,6 @@ def test_every_command_parses() -> None:
     assert a.plan and not a.takeover and [str(x) for x in a.pipelines] == ["x.toml"]
     assert p.parse_args(["stop", "fit-*", "--pause"]).mode == "pause"
     assert p.parse_args(["stop", "fit-*"]).mode == "pause"                           # pause by default
-    assert p.parse_args(["run", "x.toml", "--replan"]).match == "*"                  # --replan: an accepted no-op
     assert [str(x) for x in p.parse_args(["up", "a.toml", "b.toml"]).pipelines] == ["a.toml", "b.toml"]
     with pytest.raises(SystemExit) as e:
         main(["--help"])

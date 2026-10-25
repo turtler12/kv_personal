@@ -192,14 +192,14 @@ def test_sidecar(tmp_path):
 
     p = tmp_path / "f.bin"
     p.write_bytes(b"hello")
-    assert not atomic.check_sidecar(p) and atomic.read_sidecar(p) is None
+    assert atomic.read_sidecar(p) is None
     sha = atomic.write_sidecar(p)
     assert sha == hashlib.sha256(b"hello").hexdigest() == atomic.sha256_file(p)
     assert atomic.sidecar_path(p).read_text() == f"{sha}  f.bin\n"
-    assert atomic.check_sidecar(p)
+    assert atomic.read_sidecar(p) == atomic.sha256_file(p)
     p.write_bytes(b"hellO")
-    assert not atomic.check_sidecar(p)
+    assert atomic.read_sidecar(p) != atomic.sha256_file(p)
     assert atomic.write_sidecar(p, atomic.sha256_bytes(b"hellO")) == atomic.sha256_file(p)
-    assert atomic.check_sidecar(p)
+    assert atomic.read_sidecar(p) == atomic.sha256_file(p)
     with pytest.raises(ValueError):
         atomic.write_sidecar(p, "nothex")

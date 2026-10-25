@@ -1,5 +1,5 @@
 """The ready-to-run pipelines (docs/RUN.md) keep planning: each loads, its DAG builds with no plan error, every job map
-gets a fit node, and every step kind has a body (else ``kvt run`` refuses before running anything). CPU only."""
+gets a fit node. CPU only."""
 
 from __future__ import annotations
 
@@ -10,7 +10,6 @@ import pytest
 from kvt.config.load import pipeline_path
 from kvt.models.placement import Gpus
 from kvt.pipeline.dag import Dag, PlanContext, load_context, plan, plan_lines
-from kvt.pipeline.steps import missing_bodies
 
 READY = ("qwen3-32b-tok", "qwen3.5-2b-q38-tok", "example")
 POD = {"qwen3-32b-tok": "4x141", "qwen3.5-2b-q38-tok": "4x141", "example": "8x141"}   # each one's H200 pod
@@ -37,11 +36,6 @@ def test_plans(name: str, planned: dict[str, tuple[PlanContext, Dag]]) -> None:
 
 
 @pytest.mark.parametrize("name", READY)
-def test_every_step_kind_has_a_body(name: str, planned: dict[str, tuple[PlanContext, Dag]]) -> None:
-    assert missing_bodies({k.kind for k in planned[name][1].steps}) == []
-
-
-@pytest.mark.parametrize("name", READY)
 def test_plan_lines_summarise_kinds_and_paid_steps(name: str, planned: dict[str, tuple[PlanContext, Dag]]) -> None:
     dag = planned[name][1]
     lines = plan_lines(dag)
@@ -49,7 +43,6 @@ def test_plan_lines_summarise_kinds_and_paid_steps(name: str, planned: dict[str,
     counts = [int(x.rsplit("x", 1)[1]) for x in lines[i + 1:] if x.startswith("  ") and " gpus=" in x]
     assert sum(counts) == len(dag.steps)
     assert any(x.startswith("paid OpenRouter steps: ") for x in lines)
-    assert not any(k.kind == "parity" for k in dag.steps)          # the paid parity report is never planned
 
 
 def test_pipelines_can_run_together(planned: dict[str, tuple[PlanContext, Dag]]) -> None:
