@@ -365,9 +365,9 @@ def test_entry_points_plan_status_and_missing_bodies(env: Path, capsys: pytest.C
     assert runner_mod.run(smoke, plan_only=True, takeover=False, gpus="8x141") == EXIT_OK
     assert capsys.readouterr().out.startswith("pipeline smoke: ")
     assert runner_mod.run(smoke, plan_only=False, takeover=False, gpus="8x141") == runner_mod.EXIT_PLAN   # plan only
-    assert runner_mod.status(smoke, as_json=True) == 0
-    snap = json.loads(capsys.readouterr().out)
-    assert snap["pipeline"] == "smoke" and snap["counts"] == {"pending": sum(snap["counts"].values())}
+    from kvt.pipeline.status import show
+
+    assert show(smoke, as_json=True) == 1        # no runner wrote runs/smoke/status.json
     from kvt.pipeline.steps import missing_bodies
 
     if missing_bodies({"fit"}):     # phase 3 has not registered step bodies yet: run refuses before claiming

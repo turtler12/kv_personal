@@ -1,4 +1,4 @@
-"""``kvt run | status | stop``: the one pipeline runner.
+"""``kvt run | stop``: the one pipeline runner.
 
 ``kvt run P``: build and check the DAG (``kvt.pipeline.dag.plan``; ``--plan`` stops here and prints the diff against
 the frozen plan), claim ``<durable>/WRITERS/<p>.json`` (``kvt.store.writer``: refused while another pod runs P
@@ -40,8 +40,8 @@ Cadences, heartbeat and staleness come from ``globals [runner]``.
   next ``kvt run``. ``--finalize`` asks training steps (fit, control) to keep their best checkpoint and finish. The
   glob ``*`` also stops the runner from launching anything new.
 
-Events go to the ledger and ``runs/<p>/events.<pod>.jsonl``; ``runs/<p>/status.json`` is the last ``kvt status
---json``.
+Events go to the ledger and ``runs/<p>/events.<pod>.jsonl``; ``runs/<p>/status.json`` (``kvt.pipeline.status``) is
+what ``kvt status`` shows.
 """
 
 from __future__ import annotations
@@ -69,6 +69,7 @@ from kvt.pipeline.base import StepContext, StepKey
 from kvt.pipeline.dag import Dag, Node, PlanContext, load_context, nodes, plan, plan_diff, plan_lines
 from kvt.pipeline.ledger import Ledger, effective_speed, halve_auto
 from kvt.pipeline.scheduler import Assignment, Scheduler
+from kvt.pipeline.status import Monitor
 from kvt.pipeline.steps import missing_bodies
 from kvt.store import sync
 
@@ -85,7 +86,6 @@ OOM_PATTERNS = ("CUDA out of memory", "OutOfMemoryError", "CUBLAS_STATUS_ALLOC_F
 LOG_TAIL_BYTES = 16384
 POLLING_KINDS = frozenset({"fit", "control"})
 """Step kinds whose bodies poll the ledger stop signal (others are paused with SIGTERM)."""
-STATUS_EVERY_S = 30.0
 RUNNER_STOP = "stop_runner"
 EXIT_OK, EXIT_FAILED, EXIT_PLAN, EXIT_STOPPED, EXIT_WRITER = 0, 1, 2, 3, 4
 
@@ -321,7 +321,7 @@ class Runner:
         self.pod = paths.pod_id()
         self.children: dict[StepKey, _Child] = {}
         self.not_before: dict[StepKey, float] = {}
-        self._status_at = -float("inf")
+        self.monitor = Monitor()
         self._events_lock = threading.Lock()
 
     # -- events / status ----------------------------------------------------------------------------------------------
@@ -333,16 +333,8 @@ class Runner:
             with open(path, "a", encoding="utf-8") as f:
                 f.write(json.dumps(line, sort_keys=True) + "\n")
 
-    def write_status(self, force: bool = False) -> None:
-        now = self.clock()
-        if not force and now - self._status_at < STATUS_EVERY_S:
-            return
-        self._status_at = now
-        from kvt.store import atomic
-
-        with contextlib.suppress(OSError):
-            atomic.write_json_atomic(paths.hot(paths.run_status_rel(self.pipeline.name)),
-                                     status_snapshot(self.dag, self.ledger, self.pipeline, self.rules))
+    def write_status(self, force: bool = False, final: bool = False) -> None:
+        self.monitor.write(self, force=force, final=final)
 
     # -- start --------------------------------------------------------------------------------------------------------
     def _done(self, node: Node) -> bool:
@@ -596,7 +588,7 @@ class Runner:
             while self.tick():
                 self._wait()
         finally:
-            self.write_status(force=True)
+            self.write_status(force=True, final=True)
             if self.io is not None:
                 self.io.close(final_push=final_push)
             self.ledger.set_meta(RUNNER_STOP, None)
@@ -616,46 +608,6 @@ def _log_has_oom(path: Path | None) -> bool:
     except OSError:
         return False
     return any(p in tail for p in OOM_PATTERNS)
-
-
-# ------------------------------------------------------------------------------------------------- status
-def status_snapshot(dag: Dag, ledger: Ledger, pipeline: PipelineConfig, rules: RunnerRules) -> dict[str, object]:
-    """The ``kvt status --json`` object: counts per status, every non-pending step, GPU use, runner liveness."""
-    now = time.time()
-    rows = {r["step_key"]: r for r in ledger.rows()}
-    counts: dict[str, int] = {}
-    steps, busy = [], []
-    for k, n in dag.steps.items():
-        r = rows.get(str(k), {})
-        st = str(r.get("status", "pending"))
-        counts[st] = counts.get(st, 0) + 1
-        if st == "running":
-            busy += list(r.get("gpus") or ())  # type: ignore[arg-type]
-        if st != "pending":
-            hb = r.get("heartbeat")
-            steps.append({"key": str(k), "kind": k.kind, "phase": n.phase, "label": n.label, "status": st,
-                          "attempt": r.get("attempt"), "gpus": list(r.get("gpus") or ()), "pid": r.get("pid"),  # type: ignore[arg-type]
-                          "heartbeat_age_s": None if not isinstance(hb, int | float) else round(now - hb, 1),
-                          "error": r.get("error"), "log": r.get("log")})
-    runner_pid = ledger.meta("runner_pid")
-    return {"pipeline": pipeline.name, "time": now, "runner_pid": runner_pid,
-            "runner_alive": pid_alive(int(runner_pid)) if runner_pid and runner_pid.isdigit() else False,
-            "pod": ledger.meta("pod"), "gpus": {"total": dag.devices, "busy": sorted(set(busy))},
-            "counts": counts, "stale_after_s": rules.stale_after_s, "steps": steps}
-
-
-def status_lines(snap: Mapping[str, object]) -> list[str]:
-    counts = snap["counts"]
-    gpus = snap["gpus"]
-    out = [f"pipeline {snap['pipeline']}  runner {'alive' if snap['runner_alive'] else 'not running'}"
-           f" (pid {snap['runner_pid']})  GPUs busy {len(gpus['busy'])}/{gpus['total']}",  # type: ignore[index]
-           "  " + "  ".join(f"{k}={v}" for k, v in sorted(counts.items()))]  # type: ignore[union-attr]
-    for s in snap["steps"]:  # type: ignore[attr-defined]
-        if s["status"] in ("running", "failed", "paused"):
-            extra = f" gpus={s['gpus']} hb={s['heartbeat_age_s']}s" if s["status"] == "running" else \
-                f" error={s['error']}"
-            out.append(f"  {s['status']:8s} {s['key']}  {s['label']}  attempt={s['attempt']}{extra}")
-    return out
 
 
 # ------------------------------------------------------------------------------------------------- entry points
@@ -812,14 +764,6 @@ def run(pipeline: Path, *, plan_only: bool, takeover: bool, replan: bool = False
     finally:
         with contextlib.suppress(OSError):
             writer.release(ctx.pipeline.name, pod)
-
-
-def status(pipeline: Path, *, as_json: bool) -> int:
-    """``kvt status [--json]``: the DAG's state from this pod's ledger."""
-    ctx = load_context(Path(pipeline))
-    snap = status_snapshot(nodes(ctx, frozen_plan(ctx.pipeline.name)), Ledger(), ctx.pipeline, ctx.rules.runner)
-    print(json.dumps(snap, sort_keys=True) if as_json else "\n".join(status_lines(snap)))
-    return 0
 
 
 def stop(pattern: str, *, mode: Literal["finalize", "pause"]) -> int:

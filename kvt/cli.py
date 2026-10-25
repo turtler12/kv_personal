@@ -40,9 +40,9 @@ def _run(a: argparse.Namespace) -> int:
 
 
 def _status(a: argparse.Namespace) -> int:
-    from kvt.pipeline.runner import status
+    from kvt.pipeline.status import show
 
-    return status(a.pipeline, as_json=a.json)
+    return show(a.pipeline, as_json=a.json)
 
 
 def _stop(a: argparse.Namespace) -> int:
@@ -342,8 +342,8 @@ def build_parser() -> argparse.ArgumentParser:
                     help="run only these step kinds and their dependencies (repeatable)")
     sp.add_argument("--no-restore", action="store_true", help="skip the restore before running")
 
-    sp = cmd("status", _status, "Show the DAG, running steps and GPU use.")
-    sp.add_argument("pipeline", type=Path, help="pipeline TOML")
+    sp = cmd("status", _status, "Show the runner's status.json: steps, progress, eval x arm table, alerts.")
+    sp.add_argument("pipeline", type=Path, help="pipeline TOML (or its name)")
     sp.add_argument("--json", action="store_true")
 
     sp = cmd("stop", _stop, "Stop running steps matching a glob.")

@@ -56,6 +56,7 @@ from kvt.gen.base import Generator
 from kvt.maps.artifact import SlotMap
 from kvt.models.base import ModelAdapter, Placement
 from kvt.models.chat import for_spec, stop_ids
+from kvt.pipeline.status import Progress
 from kvt.store.rowlog import RowLog, read_with_shards, shard_path
 
 if TYPE_CHECKING:
@@ -137,8 +138,13 @@ class _Writer:
         self.log: RowLog | None = None
         self.n = 0
         self.writes = tp.is_main
+        self.progress: Progress | None = None
+        self.retries = False
 
     def __call__(self, row: ResultRow) -> None:
+        if self.progress is not None:   # an item is done at its retry row, or a first row needing none
+            done = row.pass_ == "retry" or not (self.retries and out_of_budget(row))
+            self.progress.add(int(done), row.gen_tokens)
         if not self.writes:
             self.n += 1
             return
@@ -198,12 +204,17 @@ def run_works(works: Sequence[EvalWork], arm: ArmId, loaded: Loaded, *, models: 
         head = head_ids(spec, loaded.model, loaded.tok, p.thinking) if arm.kind == "mapped" else None
         return prefix_provider(arm, key, ids, source=loaded.source, slot_map=loaded.slot_map, head=head)
 
+    ids = [w.spec.id for w in works]
+    progress = Progress(f"{arm.label} {','.join(ids[:3])}{f' +{len(ids) - 3}' if len(ids) > 3 else ''}", 0,
+                        enabled=tp.is_main).__enter__()
     try:
         for w in works:
             spec = w.spec
             prompts, have, writer, base = _open(w, arm, loaded, models=models, rules=rules, code_commit=code_commit,
                                                 root=root)
             writers.append(writer)
+            writer.progress, writer.retries = progress, spec.budget_retry is not None
+            progress.total += len(prompts)
             bases.append(base)
 
             def finish(writer: _Writer = writer, w: EvalWork = w) -> None:
@@ -234,6 +245,7 @@ def run_works(works: Sequence[EvalWork], arm: ArmId, loaded: Loaded, *, models: 
     finally:
         for writer in writers:
             writer.close()
+        progress.__exit__()
     return bases
 
 
