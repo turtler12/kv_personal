@@ -1,0 +1,34 @@
+{
+ "source": "mistralai/Ministral-3-3B-Instruct-2512",
+ "target": "mistralai/Mistral-Medium-3.5-128B",
+ "reps": 2,
+ "dtype": "bfloat16",
+ "gpus": 4,
+ "gpu_name": "NVIDIA H100 80GB HBM3",
+ "contexts": {
+  "65536": {
+   "native_ms": [
+    49800.63069600146,
+    49844.46690697223
+   ],
+   "transfer": {
+    "prefill_ms": [
+     3604.6891619917005,
+     3605.337386019528
+    ],
+    "map_ms": [
+     138.04374996107072,
+     135.42843610048294
+    ],
+    "boundary_ms": [
+     272.19503303058445,
+     271.16187603678554
+    ],
+    "total_ms": [
+     4014.9279449833557,
+     4011.9276981567964
+    ]
+   }
+  }
+ }
+}
