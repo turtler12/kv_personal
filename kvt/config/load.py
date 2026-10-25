@@ -56,7 +56,8 @@ loaded on its own.
   (``id``, ``dataset``, ``think`` are derived, never written). An optional ``[suites]`` table maps names to arrays of
   datasets and pinned evals. Dataset and suite names must be unique across files. Every ``scorer`` must name a
   ``kvt.scoring.base.SCORERS`` entry (or ``"none"``).
-* ``recipes.toml``: the named map / control recipes every pair shares (a pipeline job picks them by name). Each
+* ``recipes.toml`` (+ ``recipes_legacy.toml``, finished experiments' recipes): the named map / control recipes every
+  pair shares (a pipeline job picks them by name). Each
   ``[maps.<name>]`` gives ``preset``, ``evals`` (``"selection"`` | ``"own_task"`` | a list) and an optional
   ``override`` table (default empty) and, for a task template, ``tasks = [<row keys>]``: one entry per task, named by
   the entry key with ``{task}`` replaced (several tasks need ``{task}`` in the key). Each ``[controls.<name>]`` gives
@@ -664,19 +665,19 @@ def resolve_map_method(preset: str, override: Mapping[str, object], *, map_overr
 
 
 def recipe_table(*, root: Path | None = None) -> dict[str, dict[str, tuple[str | None, dict]]]:
-    """``configs/recipes.toml`` expanded over tasks: ``"maps"`` / ``"controls"`` -> name -> (task, body)."""
-    path = _dir(root, "recipes.toml")
-    data = read_toml(path) if path.is_file() else {}
-    if set(data) - {"maps", "controls"}:
-        raise ConfigError(f"{path}: only [maps.<name>] and [controls.<name>] tables, found {sorted(data)}")
-    out: dict[str, dict[str, tuple[str | None, dict]]] = {}
-    for kind in ("maps", "controls"):
-        out[kind] = {}
-        for key, body in _mapping(data, kind).items():
-            for name, task, b in _entries(kind, key, body):
-                if name in out[kind]:
-                    raise ConfigError(f"{path}: {kind}.{name} is defined twice")
-                out[kind][name] = (task, b)
+    """``configs/recipes.toml`` + ``recipes_legacy.toml`` expanded over tasks: ``"maps"`` / ``"controls"`` -> name ->
+    (task, body)."""
+    out: dict[str, dict[str, tuple[str | None, dict]]] = {"maps": {}, "controls": {}}
+    for path in (_dir(root, "recipes.toml"), _dir(root, "recipes_legacy.toml")):
+        data = read_toml(path) if path.is_file() else {}
+        if set(data) - {"maps", "controls"}:
+            raise ConfigError(f"{path}: only [maps.<name>] and [controls.<name>] tables, found {sorted(data)}")
+        for kind in ("maps", "controls"):
+            for key, body in _mapping(data, kind).items():
+                for name, task, b in _entries(kind, key, body):
+                    if name in out[kind]:
+                        raise ConfigError(f"{path}: {kind}.{name} is defined twice")
+                    out[kind][name] = (task, b)
     return out
 
 
