@@ -127,7 +127,7 @@ edit them and `kvt run <p> --replan`:
 - `think = ["off"]` | `["on"]` | `["off", "on"]`: the thinking modes every unpinned dataset runs in (those it has; a
   dataset with none of them is an error). `--plan` refuses a mode the model cannot serve (Mistral never thinks,
   GLM-5.3 always does). Every job uses the pipeline's `evals` / `think` unless it sets its own;
-- `pass = "screen" | "full"` (default `configs/globals.toml [runner] pass = "full"`): `"screen"` = each eval's first
+- `pass = "screen" | "full"` (default `configs/globals.toml [runner] pass = "screen"`): `"screen"` = each eval's first
   `screen_n` items (default 100), scored and plotted (`runs/<p>/plots/*-screen.png`), then the runner exits;
   `"full"` = the screens AND every item (`*-full.png`).
 

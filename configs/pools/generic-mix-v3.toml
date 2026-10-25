@@ -1,13 +1,4 @@
-# THE build rule of the stage-1 generic pools generic-mix-v3-* (kvt/data/pool.py; docs/DATA.md "Stage 1 docs").
-# ONE knob vs generic-mix-v2.toml (user decision 2026-10-24, D43): a 6th family "multichat" = real multi-turn chats
-# (units pin wildchat-multichat-units-v1: WildChat-4.8M only, filters / decontamination in its provenance,
-# kvt/data/multichat.py), 48 docs, each ONE whole conversation rendered as the BUILD model's own multi-turn chat
-# (kvt.models.chat.unit_text: thinking-off opener + every turn as the template renders it, no generation prompt), the
-# LONGEST conversations of the build's tokenizer first (every one reaches doc_tokens; never packed with another); the
-# pool's max_chars cut applies as for every family. The five v2 families are unchanged (same units, packing, sizes:
-# the docs of each family are the v2 build's); only the interleave and the ids change (6 families, 288 docs; the
-# canonical stage 1 reads the first 200 + 32 in key order, spread over the 6 families).
-# A Qwen3 build renders the chat units in Qwen3's own format = the stored units (v2 rule == v1 for Qwen3).
+# Stage-1 generic pools generic-mix-v3-*: v2 + a 6th family "multichat" = whole WildChat conversations (D43).
 units = "generic-mix-units-v1"
 families = ["code", "dialogue", "web", "puzzle", "chat", "multichat"]
 sources = { code = ["code"], dialogue = ["dialogue"], web = ["web"], puzzle = ["openthoughts", "kk", "fld"], chat = ["chat"], multichat = ["multichat"] }
@@ -19,13 +10,11 @@ selection = { dataset_name = "kvt-domain/generic-mix-v1", split = "train" }
 chat_render = "receiver"
 multichat = { units = "wildchat-multichat-units-v1", order = "longest" }
 
-# pool pin -> the model whose tokenizer counts its docs and whose chat format renders its chat units and chats.
-# Qwen3.8 keeps an (empty) reasoning block on EVERY earlier assistant turn, Qwen3.5 drops it, so a multi-turn chat
-# renders differently: Qwen3.8 gets its own build (kvt.config.validate.same_chat_conversations guards this).
+# pool pin -> build model. Qwen3.8 renders multi-turn chats unlike Qwen3.5: own build (validate guards it).
 [builds]
 "generic-mix-v3-qwen3" = "qwen3-1.7b"              # every Qwen3 size: one tokenizer, one chat format
 "generic-mix-v3-qwen3.5" = "qwen3.5-4b"            # Qwen3.5 sizes share one tokenizer and format
 "generic-mix-v3-qwen3.8" = "qwen3.8-27b"
-"generic-mix-v3-gemma4" = "gemma-4-31b"            # Gemma-4-E2B / -E4B / -31B share one tokenizer; the 31B's template
+"generic-mix-v3-gemma4" = "gemma-4-31b"            # Gemma-4-E2B / -E4B / -31B share one tokenizer
 "generic-mix-v3-mistral-128b" = "mistral-128b"
 "generic-mix-v3-glm5.3" = "glm5.3"

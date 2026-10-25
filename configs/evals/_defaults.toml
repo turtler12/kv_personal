@@ -1,13 +1,8 @@
-# Defaults shared by every eval group file (extends base: holds only [defaults]). seed 0 (old --seed 0); map_dtype bf16
-# = today's eval map arithmetic (old mapper.py:975-985 casts to the runtime dtype). Shared eval rules (sampling, loop
-# detector, context cap, filter tokenizer, screen size): configs/globals.toml.
+# Defaults every eval group file extends (holds only [defaults]); shared eval rules: configs/globals.toml.
 [defaults]
 seed = 0
 map_dtype = "bf16"
-# The prompt templates every eval starts from (DECISIONS #16; field meanings: kvt.config.schema.PromptTemplate). Each
-# eval entry overrides its bench's fields in [<id>.prompt]. chat_joiner = old reason.build_ids' "\n\n" between the
-# stripped context and the stripped question; short_fallback = old evaluate_benchmark._encode's "Question: " for a raw
-# prompt of < 2 tokens; answer_pattern "none" = free text (the scorer reads it). R2-evals owns the template texts.
+# Base prompt template (DECISIONS #16; fields: kvt.config.schema.PromptTemplate); evals override in [<id>.prompt].
 [defaults.prompt]
 context = ""
 question = ""
