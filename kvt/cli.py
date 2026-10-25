@@ -183,17 +183,14 @@ def _compare(a: argparse.Namespace) -> int:
 
 def _host_gpus():  # noqa: ANN202 - a kvt.models.placement.Gpus, or None (then the plan detects with torch)
     """This host's GPUs from ``nvidia-smi`` (no CUDA context), for plans that only name artifacts."""
-    import subprocess
-
     from kvt.models.placement import Gpus
+    from kvt.pipeline.status import smi
 
     try:
-        out = subprocess.run(["nvidia-smi", "--query-gpu=memory.total", "--format=csv,noheader,nounits"],
-                             capture_output=True, text=True, timeout=60, check=True).stdout.split()
-        mib = [int(x) for x in out]
-    except (OSError, ValueError, subprocess.SubprocessError):
+        mib = [int(r[0]) for r in smi("memory.total", timeout=60)]
+    except ValueError:
         return None
-    return Gpus(count=len(mib), mem=min(mib) << 20 if mib else None)
+    return Gpus(count=len(mib), mem=min(mib) << 20) if mib else None
 
 
 def _plan_light(pipeline: Path):  # noqa: ANN202

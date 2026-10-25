@@ -35,7 +35,7 @@ from kvt.pipeline.base import Resources, StepContext, StepKey
 from kvt.pipeline.dag import Dag, Node, PlanContext, configs_root, load_context, nodes, plan, plan_diff, plan_lines
 from kvt.pipeline.ledger import Ledger
 from kvt.pipeline.scheduler import Assignment, Scheduler
-from kvt.pipeline.status import Monitor
+from kvt.pipeline.status import Monitor, log_tail, pid_alive, smi
 from kvt.pipeline.steps import missing_bodies
 from kvt.store import sync
 
@@ -93,22 +93,6 @@ def visible_devices(gpus: Sequence[int], parent: str | None) -> str:
         log.warning("CUDA_VISIBLE_DEVICES=%s lists fewer devices than the planned GPUs %s: passing the indices as they "
                     "are", parent, list(gpus))
     return ",".join(str(g) for g in gpus)
-
-
-def pid_alive(pid: int | None) -> bool:
-    if not pid:
-        return False
-    try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
-        return False
-    except PermissionError:
-        return True
-    try:
-        with open(f"/proc/{pid}/stat", encoding="ascii", errors="replace") as f:
-            return f.read().rsplit(")", 1)[-1].split()[0] != "Z"
-    except OSError:
-        return True
 
 
 def cmdline_of(pid: int) -> str:
@@ -606,7 +590,7 @@ class Runner:
             self._block(k)
             return
         log_path = child.log_path or (paths.hot(str(row["log"])) if row.get("log") else None)
-        line = "" if rc == 0 else error_line(_log_tail(log_path), k)
+        line = "" if rc == 0 else error_line(log_tail(log_path, LOG_TAIL_BYTES), k)
         self._failure(node, attempt, rc, why, oom=oom, line=line)
 
     def _failure(self, node: Node, attempt: int, rc: int | None, why: str, *, oom: bool, line: str = "") -> None:
@@ -730,18 +714,6 @@ class Runner:
         return rc
 
 
-def _log_tail(path: Path | None) -> str:
-    if path is None:
-        return ""
-    try:
-        with open(path, "rb") as f:
-            f.seek(0, os.SEEK_END)
-            f.seek(max(0, f.tell() - LOG_TAIL_BYTES))
-            return f.read().decode(errors="replace")
-    except OSError:
-        return ""
-
-
 def wider(res: Resources, pod: int, tp_ok: Callable[[int], bool] = lambda n: False) -> Resources | None:
     """Next layout after repeated OOMs within ``pod``: double TP degree if possible, else double the layer split."""
     gpus = min(pod, 2 * max(1, res.gpus))
@@ -758,17 +730,10 @@ def _with_layout(res: Resources, gpus: int, tp: int) -> Resources:
 
 def gpu_used_gb(count: int, parent: str | None) -> dict[int, float]:
     """GB in use on each of ``count`` GPUs (``nvidia-smi``, no CUDA context); {} when unreadable."""
-    try:
-        out = subprocess.run(["nvidia-smi", "--query-gpu=index,uuid,memory.used", "--format=csv,noheader,nounits"],
-                             capture_output=True, text=True, timeout=10, check=True).stdout
-    except (OSError, subprocess.SubprocessError):
-        return {}
     used: dict[str, float] = {}
-    for line in out.splitlines():
-        parts = [p.strip() for p in line.split(",")]
-        if len(parts) == 3:
-            with contextlib.suppress(ValueError):
-                used[parts[0]] = used[parts[1]] = float(parts[2]) / 1024
+    for index, uuid, mib in smi("index,uuid,memory.used"):
+        with contextlib.suppress(ValueError):
+            used[index] = used[uuid] = float(mib) / 1024
     entries = visible_devices(range(count), parent).split(",")
     return {g: used[e] for g, e in enumerate(entries) if e in used}
 
@@ -1238,7 +1203,7 @@ def up(pipelines: Sequence[Path], *, takeover: bool = False, wait_s: float = UP_
     while time.monotonic() < end:
         rc = proc.poll()
         if rc is not None:
-            print(f"runner exited with {rc} before starting:\n" + "\n".join(_log_tail(log_path).splitlines()[-30:]),
+            print(f"runner exited with {rc} before starting:\n" + "\n".join(log_tail(log_path, LOG_TAIL_BYTES).splitlines()[-30:]),
                   file=sys.stderr)
             return rc or EXIT_FAILED
         if Ledger().meta("runner_pid") == str(proc.pid):
