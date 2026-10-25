@@ -7,9 +7,11 @@ from dataclasses import replace
 import pytest
 from h_evals_util import RULES, TEMPLATES, ChatTok, FakeBench, item, make_spec
 
+from kvt.config.load import load_evals
+from kvt.config.schema import ConfigError
 from kvt.evals.protocol import build_prompt, chat_question, eval_items, round_robin
 from kvt.models.base import StartTokenError
-from kvt.models.chat import encode
+from kvt.models.chat import encode, for_spec
 from kvt.models.thinking import ThinkingUnsupported
 from tests.fakes.fake_adapter import FakeConfig, fake_spec
 
@@ -90,6 +92,26 @@ def test_chat_question_strip_rule():
     with pytest.raises(ValueError, match="rendered chat question"):
         build_prompt(choice_spec(), rendered, SPEC, TOK, qonly=False)
 
+
+def test_question_split_maps_question_and_options():
+    """split question: the head + question + options + joiner are the mapped prefix; the instruction and the
+    assistant opening are native; the API turn is the same user text."""
+    spec = make_spec(split="question", thinking=False, sampling="nothink")
+    it, fmt = item(7, context=""), for_spec(SPEC)
+    body = it.question + "\nA. option 0\nB. option 1\nC. option 2\n\n"
+    instr = TEMPLATES.chat_instruction.strip()
+    p = build_prompt(spec, it, SPEC, TOK, qonly=False)
+    assert list(p.ids[: p.context_len]) == encode(TOK, fmt.head_for(False) + body)
+    assert list(p.ids[p.context_len:]) == encode(TOK, instr + fmt.assistant_open(False))
+    assert p.messages == ({"role": "user", "content": body + instr},)
+    with pytest.raises(ValueError, match="split question"):
+        build_prompt(spec, item(7), SPEC, TOK, qonly=False)
+    with pytest.raises(ConfigError, match="split question"):
+        make_spec(split="question", mode="choice", format="letters", budget_first=None, budget_retry=None,
+                  sampling=None, scorer=None)
+    arc, chat = load_evals().evals["arc@off"], load_evals().evals["arc_chat@off"]
+    assert (chat.bench, chat.order, chat.prompt.question) == (arc.bench, arc.order, arc.prompt.question)
+    assert (chat.split, chat.mode, chat.scorer, chat.thinking) == ("question", "generate", "letter", False)
 
 def test_thinking_resolution():
     on, off = make_spec(thinking=True), make_spec(thinking=False)

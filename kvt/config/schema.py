@@ -1008,7 +1008,7 @@ class EvalSpec(_Config):
     bench: str
     mode: Literal["choice", "generate", "traces"]
     format: Literal["letters", "option_nll", "chat"]
-    split: Literal["ctx", "full"]
+    split: Literal["ctx", "full", "question"]
     budget_first: int | None
     budget_retry: int | None
     sampling: Literal["think", "nothink"] | None
@@ -1047,6 +1047,8 @@ class EvalSpec(_Config):
         self._require(self.order == "bench" or self.format == "chat", f"{self.id}: round_robin is a chat-format order")
         self._require(self.input == "short" or self.split == "ctx", f"{self.id}: a long-input eval has a context piece "
                       "(split ctx)")
+        self._require(self.split != "question" or (self.mode == "generate" and self.input == "short"),
+                      f"{self.id}: split question = a short-input generate eval (question + options mapped)")
 
     @property
     def thinking(self) -> bool:
