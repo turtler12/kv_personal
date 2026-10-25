@@ -21,3 +21,12 @@ Values are native_ms/transfer_ms (speedup). Raw JSON in this directory.
 Caveats: single prompt shape, HF research path (no vLLM/chunked prefill), 2 reps,
 27B pair ran target on one GPU (except the 32K native fill on 2xH100), Qwen3
 pairs capped at 32K by max_position_embeddings 40960.
+
+## v2 rerun (same day): four-phase breakdown
+
+`v2/` re-measures every pair with transfer time split into **source prefill /
+KV map matmul / cross-GPU cache move / first-token decode** (the v1 "boundary"
+phase mixed move+decode). Same protocol. Totals agree with v1 within noise.
+Example (Ministral→Medium-128B @32K): 1131 + 39 + 62 + 213 ms. The 27B pair's
+v2 run used chunked source prefill, so its absolute prefill numbers are
+slightly faster than v1. Mistral 64K transfer OOMed in v2 (use v1's value).
