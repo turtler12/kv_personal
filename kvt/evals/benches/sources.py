@@ -102,8 +102,8 @@ def tokenizer_digest(tok: PreTrainedTokenizerBase) -> str:
 def count_tokens(name: str, tok: PreTrainedTokenizerBase, texts: Mapping[str, str | None],
                  compute: Callable[[str], int] | None = None) -> dict[str, int]:
     """key -> token count of ``texts[key]`` with ``tok`` (``add_special_tokens=False``); a None text counts -1 (too long
-    to tokenize). Cached as ``_hot/tokcache/<name>-<tokenizer digest>.json`` (only ever grows)."""
-    path = paths.tokcache_dir() / f"{name}-{tokenizer_digest(tok)}.json"
+    to tokenize). Cached as ``<hot>/tokcache/<name>-<tokenizer digest>.json`` (durable; only ever grows)."""
+    path = paths.token_table(f"{name}-{tokenizer_digest(tok)}.json")
     have: dict[str, int] = json.loads(read_text(path)) if path.exists() else {}
     todo = [k for k in texts if k not in have]
     if todo:

@@ -119,3 +119,13 @@ def test_pod_id(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("RUNPOD_POD_ID")
     import socket
     assert P.pod_id() == socket.gethostname()
+
+
+def test_token_tables_are_durable_and_adopt_the_old_hot_copy(roots: tuple[Path, Path]) -> None:
+    assert P.pushable("tokcache/lengths-ruler@off-0123456789abcdef.json")
+    assert not P.pushable("tokcache/docset-k.npz") and not P.pushable("tokcache/x/y.json")
+    old = P.tokcache_dir() / "lengths-e-k.json"
+    old.parent.mkdir(parents=True)
+    old.write_text('{"i0": [1, 2, 3]}')
+    assert P.token_table("lengths-e-k.json") == roots[1] / "tokcache" / "lengths-e-k.json"
+    assert P.token_table("lengths-e-k.json").read_text() == old.read_text()

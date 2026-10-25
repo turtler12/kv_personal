@@ -69,7 +69,7 @@ def test_item_lengths_in_forked_workers_match_serial(monkeypatch, tmp_path) -> N
                         lambda spec, it, model, tok, qonly=False: Prompt(ids=tuple(range(len(it.context) + 3)),
                                                                          context_len=len(it.context), options=((1,),)))
     monkeypatch.setattr(sources, "tokenizer_digest", lambda tok: "t")
-    monkeypatch.setattr(paths, "tokcache_dir", lambda: tmp_path)
+    monkeypatch.setattr(paths, "token_table", lambda name: tmp_path / name)
     got = item_lengths(spec, items, model, None, bench_version="v")             # 80 items: 5 forked workers
     assert got == {f"i{j}": ItemLength(j, j + 3, j + 4) for j in range(80)}
 
