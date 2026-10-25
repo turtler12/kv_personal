@@ -29,7 +29,8 @@ ptxas = [
   "nvidia-cuda-nvcc-cu12==12.9.86; sys_platform == 'linux' and platform_machine == 'x86_64'",
 ]
 
-# Fast Gated-DeltaNet kernels for Qwen3.5 / Qwen3.8 (without them transformers silently runs a slow reference path).
+# Fast Gated-DeltaNet kernels for Qwen3.5 / Qwen3.8 inference. OPT-IN (not installed by pod_setup): with them a TP stage-2
+# fit hung on 2xH200 (2026-10-25, kvt.models.gated_delta dispatch + Triton < 3.7.1 on Hopper); fix before defaulting.
 deltanet = [
   "flash-linear-attention==0.5.2",
   "fla-core==0.5.2",
