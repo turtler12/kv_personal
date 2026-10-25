@@ -48,7 +48,7 @@ WINDOWS = {"embed_t_tm1": ((0, 0), (1, 1)), "embed_win": ((0, 0), (1, 1), (2, 5)
 
 def texts_ids(tok, n: int, length: int) -> list[list[int]]:  # noqa: ANN001
     """``n`` docs of ``length`` tokens from the repo's own markdown (real text, no dataset access)."""
-    text = "\n\n".join(p.read_text() for p in sorted(Path(".").glob("*.md")) + sorted(Path("docs").glob("*.md")))
+    text = "\n\n".join(p.read_text() for p in sorted(Path(".").glob("*.md")) + sorted(Path("docs").glob("*.md")) + sorted(Path("reports").rglob("*.md")))
     ids = tok.encode(text, add_special_tokens=False)
     if len(ids) < n * length:
         raise SystemExit(f"only {len(ids)} tokens of text for {n} x {length}")
