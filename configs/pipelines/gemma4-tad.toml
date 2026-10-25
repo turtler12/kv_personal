@@ -41,7 +41,6 @@ pass = "screen"
 [speed]                              # speed only, never keyed
 moments_device = "cpu"
 moments_checkpoint_docs = 1000       # no mid-pass checkpoint (see SIZING)
-tensor_parallel = 2
 
 [[jobs]]
 pair = "gemma-4-e4b__gemma-4-31b"

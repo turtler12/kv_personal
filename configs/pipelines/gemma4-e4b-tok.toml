@@ -16,7 +16,6 @@ pass = "screen"
 [speed]                              # speed only, never keyed (gemma4-tad.toml SIZING)
 moments_device = "cpu"
 moments_checkpoint_docs = 1000
-tensor_parallel = 2
 
 [[jobs]]
 pair = "gemma-4-e4b__gemma-4-31b"

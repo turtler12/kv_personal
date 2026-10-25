@@ -41,19 +41,9 @@ natives = { "qwen3.5-2b" = "auto", "qwen3.8-27b" = "auto" }
 # * prefill_chunk 8192: the held-out stage-1 pass OOMed with one 32k capture piece;
 # * moments_checkpoint_docs 1000: the stage-1 moments are 158 GB per checkpoint slot and an A/B save needs old slot +
 #   tmp + the other slot: no mid-pass checkpoints (a crash restarts the docs from the last good slot).
-# tensor_parallel 2 (4x H200 141 GB; the user wants TP, the layer split is slow): every 2B + 27B step (stats, fit,
-# mapped evals) and every 27B-only step (answers, natives) runs as 2 ranks, so two steps run side by side.
-# * GPU per rank: 2B 3.8 (replicated) + 27B 29.4 (embedding + head 5.1 whole, the rest / 2) + the stage-2 map side
-#   halved (fp32 map 24.5 / 2 + its held-out fold + mapped fp32 prefix slots: >= ~72 GB whole on H100) ~= 70-80 GB
-#   of 141. (The layer split would put a training step on ONE GPU: the planner does not count the map.)
-# * Not 4: under TP every rank accumulates (stats) and loads (fit) the WHOLE fp64 stage-1 moments, 158 GB, on the
-#   host (they do not fit a GPU): 4 x 158 + the stats file on /dev/shm + weights > the 755 GB cgroup. At 2 the stats
-#   step peaks at ~690 GB host (2 x 158 accumulators + 158 write snapshot + 158 file on /dev/shm + 60 GB weights):
-#   run it with no other step on the pod (scratchpads/qwen35/STATE.md, Qwen3.8 section).
 [speed]
 # fast-moments (23b5ae78): the staged host path (batched fp64 on GPU, pinned async copy, threaded add) is GPU-checked
 # bitwise equal to the old path at 12x speed (0.8B->4B TP2, 2026-10-22); the GPU-sharded sums are not GPU-checked yet
 moments_device = "cpu"
 prefill_chunk = 8192
 moments_checkpoint_docs = 1000
-tensor_parallel = 2   # as qwen3.5-4b__qwen3.8-27b: two TP2 steps side by side (mmap stage-1 load + streamed held-out capture, 4d35813c); TP 4 left 2 H200s idle behind a 2B native

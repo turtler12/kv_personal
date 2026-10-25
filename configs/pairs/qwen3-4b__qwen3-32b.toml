@@ -22,7 +22,5 @@ prompts = "generic-selfstudy-v4-qwen3"
 answers = "auto"
 natives = { "qwen3-4b" = "auto", "qwen3-32b" = "auto" }
 
-# Speed only (never keyed). v4 stage-2 rows reach ~32k tokens (multichat histories): the 32B student step OOMs on one
-# H200 (139.65 GiB in use at a 32k row, 2026-10-24), so every 32B step of this pair runs as 2 tensor-parallel ranks.
+# Speed only (never keyed).
 [speed]
-tensor_parallel = 4                   # fit on all 4 H200s (the only runnable step; evals go back to 2)

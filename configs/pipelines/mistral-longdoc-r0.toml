@@ -25,5 +25,4 @@ arms = ["natives", "generic", "qonly"]
 [speed]
 moments_device = "cpu"
 moments_checkpoint_docs = 1000
-tensor_parallel = 4
 prefill_chunk = 8192
