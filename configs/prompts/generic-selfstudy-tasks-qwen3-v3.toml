@@ -25,7 +25,7 @@ assign = { rule = "sha256_mod", salt = "generic-v1", tag = "template", missing_f
 assemble = { template = "{context}\n\n{instruction}", empty_instruction = "{context}" }
 
 # Per family: the thinking flag (mapped through the receiver's thinking rule: toggle = per row, always = on,
-# never = off) and the instruction templates in assignment order.
+# never = off; DECISIONS #23) and the instruction templates in assignment order.
 [families.code]
 thinking = false
 templates = [

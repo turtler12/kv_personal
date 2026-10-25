@@ -1,4 +1,4 @@
-# generic-selfstudy-v1: the generic self-study prompt set of the KVLingo / HeteroFold generic recipes.
+# generic-selfstudy-v1: the generic self-study prompt set of the KVLingo / HeteroFold generic recipes (DECISIONS #16).
 # Every instruction the receiver is asked is visible here. Templates, the assignment rule and the assembly are ported
 # verbatim from the old builder (~/kvt_ref/kvt/generic_data.py: TEMPLATES :165-189, THINKING :97, _pick / _h :213 /
 # :839, _prompt :857-860); kvt/data/prompts.py assembles every row from this file + the pinned contexts, and
@@ -20,7 +20,7 @@ assign = { rule = "sha256_mod", salt = "generic-v1", tag = "template", missing_f
 assemble = { template = "{context}\n\n{instruction}", empty_instruction = "{context}" }
 
 # Per family: the thinking flag (mapped through the receiver's thinking rule: toggle = per row, always = on,
-# never = off) and the instruction templates in assignment order.
+# never = off; DECISIONS #23) and the instruction templates in assignment order.
 [families.code]
 thinking = false
 templates = [
@@ -61,7 +61,7 @@ templates = [
   { name = "as-is", text = "" },
 ]
 
-# How the contexts were BUILT (recorded provenance; the pin manifest's provenance block must match).
+# How the contexts were BUILT (recorded provenance, DECISIONS #33 (b); the pin manifest's provenance block must match).
 # Nothing here is re-derived at fit time.
 [provenance]
 context_cap = 7500        # generic_data.CONTEXT_TOKENS: code / dialogue / web contexts cut to <= 7,500 tokens
