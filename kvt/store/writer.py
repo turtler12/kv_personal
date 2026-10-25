@@ -18,6 +18,9 @@ from typing import TypeVar
 
 from kvt import paths
 
+UNREADABLE = "<unreadable claim>"
+_BEAT = threading.Lock()
+
 TIMEOUT_S = 30.0
 T = TypeVar("T")
 
@@ -79,7 +82,7 @@ def read_claim(path: Path) -> dict[str, object] | None:
         obj = json.loads(text)
     except ValueError:
         obj = None
-    return obj if isinstance(obj, dict) else {"pod": "<unreadable claim>", "pipeline": None, "heartbeat": None}
+    return obj if isinstance(obj, dict) else {"pod": UNREADABLE, "pipeline": None, "heartbeat": None}
 
 
 def _write(path: Path, claim: dict[str, object]) -> None:
@@ -145,10 +148,16 @@ def heartbeat(pipeline: str, pod_id: str) -> None:
     """Refresh the heartbeat; :class:`WriterHeld` if ``pod_id`` no longer holds the claim."""
     def body() -> None:
         path = paths.writer_path(pipeline)
-        have = read_claim(path)
-        if have is None or have.get("pod") != pod_id or have.get("released"):
-            raise WriterHeld(f"{path} is now held by {None if have is None else have.get('pod')!r}, not {pod_id!r}")
-        _write(path, {**have, "heartbeat": _now(), "pid": os.getpid()})
+        with _BEAT:   # the runner's threads never write one claim at once
+            have = read_claim(path)
+            if have is not None and have.get("pod") == UNREADABLE:   # a torn read: look once more, else transient
+                time.sleep(1.0)
+                have = read_claim(path)
+                if have is not None and have.get("pod") == UNREADABLE:
+                    raise OSError(f"{path}: claim unreadable")
+            if have is None or have.get("pod") != pod_id or have.get("released"):
+                raise WriterHeld(f"{path} is now held by {None if have is None else have.get('pod')!r}, not {pod_id!r}")
+            _write(path, {**have, "heartbeat": _now(), "pid": os.getpid()})
 
     _timed(body, f"heartbeat {pipeline}")
 

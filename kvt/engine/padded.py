@@ -512,7 +512,8 @@ class PaddedEngine:
         state, pages, longest = None, 0, max(map(need_of, run))
         for attempt in (0, 1):
             n_slots, pages = self._pool(run, capacity, fixed,
-                                        cap if not attempt else max(_pages(longest + LOOKAHEAD), pages // 2))
+                                        cap if not attempt else max(_pages(longest + LOOKAHEAD), pages // 2),
+                                        need=_pages(longest + LOOKAHEAD))
             if pages < _pages(longest + LOOKAHEAD):   # an OOM (every rank alike): the runner halves
                 free = min(free_bytes(torch.device(d)) for d in set(a.layer_devices)) / 2**30
                 raise torch.OutOfMemoryError(
@@ -547,7 +548,8 @@ class PaddedEngine:
             sync_all([str(d) for d in devs])
             torch.cuda.empty_cache()
 
-    def _pool(self, run: Sequence[GenRequest], capacity: int, fixed: int | None, cap: int | None) -> tuple[int, int]:
+    def _pool(self, run: Sequence[GenRequest], capacity: int, fixed: int | None, cap: int | None,
+              need: int = 0) -> tuple[int, int]:
         """(slots, KV pages) of a paged state for ``run``; ``"auto"`` slots = the largest power of two whose rows at
         the run's mean need fit the pages.
         """
@@ -563,6 +565,9 @@ class PaddedEngine:
                                      cap or 1 << 62))
             if fixed:
                 break
+            if pages < need and n > 1:   # fewer slots leave more pages for the longest request
+                n //= 2
+                continue
             fit = (pages * page_bytes + n * per_slot) / (mean * page_bytes + per_slot)   # = pages / mean without
             m = min(n, 1 << max(0, int(fit).bit_length() - 1))
             if m == n:

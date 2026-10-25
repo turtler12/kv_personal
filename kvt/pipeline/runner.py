@@ -495,13 +495,21 @@ class Runner:
 
         def sig(k: StepKey) -> tuple[object, ...] | None:   # a process runs nodes of its own pipeline only
             s = arm_signature(self.dag.steps[k])
-            return None if s is None else (self.owner[k].pipeline.name, *s)
+            if s is None or self.ledger.ooms(k) or k in self.wide:   # an OOMed node runs alone, at its own layout
+                return None
+            res = self._res(k)
+            return (self.owner[k].pipeline.name, *s[:-2], res.gpus, res.tp)
+
+        def shard_of(k: StepKey) -> tuple[object, ...] | None:
+            n = self.dag.steps[k]
+            return (n.spec.args.get("eval"), n.phase) if n.spec.args.get("shard") else None
 
         for a in placed:
             if (s := sig(a.key)) is not None:
                 owners[s].append(a.key)
         for k in left:
-            same = owners.get(sig(k))
+            same = [o for o in owners.get(sig(k), ()) if shard_of(k) is None   # sibling shards run in parallel
+                    or shard_of(k) not in {shard_of(x) for x in (o, *out[o])}]
             if same:
                 out[min(same, key=lambda o: len(out[o]))].append(k)
         return out

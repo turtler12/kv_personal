@@ -354,7 +354,8 @@ class Monitor:
             "runner_pid": os.getpid(), "runner_alive": not final, "stopping": runner.stopping(),
             "runner_exit": None if not final else {"error": None if exc is None else repr(exc)[:400]},
             "stale_after_s": runner.rules.stale_after_s, "total": len(dag.steps), "counts": counts,
-            "gpus": {"total": runner.sched.gpus, "busy": sorted(busy), "devices": dag.devices, "smi": self.smi.gpus,
+            "gpus": {"total": runner.sched.gpus,
+                     "busy": sorted(busy | {g for c in getattr(runner, "children", {}).values() for g in c.gpus}), "devices": dag.devices, "smi": self.smi.gpus,
                      "smi_age_s": None if self.smi.at is None else round(now - self.smi.at, 1)},
             "disk": {"hot": disk_free(paths.hot_root()), "shm": disk_free("/dev/shm")},
             "status_cost_s": round(self.cost_s, 3), "steps": steps, "table": self.table(dag, st)}
