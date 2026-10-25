@@ -7,7 +7,7 @@ Code writes to hot (``$KVT_HOT``, local disk); the single push writer mirrors ho
 geesefs volume) by relpath, and restore copies back by relpath. So every artifact is named by a *relpath* (``*_rel``
 functions, POSIX strings, layout = scratchpads/cleanup/SCHEMAS.md section 1) and turned into a location with
 :func:`hot` or :func:`durable`. ``<hot>/_hot/`` holds hot-only state (weights, venvs, captures, teacher logits,
-tokcache, scorer envs, rate-limit locks, ledgers) and is never pushed (:func:`pushable`).
+tokcache, scorer envs, rate-limit locks, ledgers) and is never pushed; :func:`pushable` is the durable table.
 
 The roots are read from the environment on every call (no caching), so tests can point them at temporary dirs.
 """
@@ -27,7 +27,7 @@ ENV_TP_TIMEOUT = "KVT_TP_TIMEOUT_S"             # seconds a TP collective may wa
 ENV_TP_SOURCE_SHARDED = "KVT_TP_SOURCE_SHARDED"  # runner -> rank processes: the plan's source sharding ("1" / "0")
 ENV_TP_SPLIT_SOURCE = "KVT_TP_SPLIT_SOURCE"      # "0": every rank prefills every replicated-source doc (A/B, exact)
 ENV_FP8_KERNEL_DIR = "KVT_FP8_KERNEL_DIR"        # local finegrained-fp8 kernel snapshot (kvt.models.mla_dsa)
-ENV_SLOT_CACHE = "KVT_SLOT_CACHE"                # "off": the per-model slot cache neither reads nor writes
+ENV_SLOT_CACHE = "KVT_SLOT_CACHE"                # "on": use the per-model slot cache (default off)
 ENV_MEM_TRACE = "KVT_MEM_TRACE"                  # "1": stage-2 per-pack CUDA memory lines (kvt.train.memtrace)
 ENV_MEM_HISTORY = "KVT_MEM_HISTORY"              # a directory: also allocator-history snapshots there
 ENV_MEM_HISTORY_PACKS = "KVT_MEM_HISTORY_PACKS"  # snapshots after the first N packs (default 4)
@@ -120,9 +120,8 @@ def mem_history() -> tuple[Path | None, int]:
 
 
 def slot_cache_on() -> bool:
-    """``$KVT_SLOT_CACHE`` not ``"off"`` / ``"0"`` (default on): the per-model slot cache (kvt.stats.slot_cache) is
-    used. Off = every lookup is a miss and nothing is written (speed only: a hit is bitwise the prefill)."""
-    return os.environ.get(ENV_SLOT_CACHE, "on").strip().lower() not in ("off", "0")
+    """``$KVT_SLOT_CACHE`` = ``"on"`` / ``"1"`` (default off): use the per-model slot cache (kvt.stats.slot_cache)."""
+    return os.environ.get(ENV_SLOT_CACHE, "off").strip().lower() in ("on", "1")
 
 
 def fp8_kernel_dir_env() -> str | None:
@@ -170,16 +169,23 @@ def durable(rel: str) -> Path:
     return durable_root() / _check_rel(rel)
 
 
+DURABLE_TOPS = ("data", "policy", "maps", "controls", "results", "runs", "stats", "resume")
+"""Top-level dirs that have durable copies (:func:`pushable` narrows ``policy``, ``stats`` and ``resume``)."""
+
+
 def pushable(rel: str, *, stats: bool = False) -> bool:
-    """Whether the push writer may mirror ``rel`` to durable and restore may copy it back: everything but ``_hot/``,
-    the ``WRITERS/`` claims and, unless ``stats`` (``globals [runner] push_stats``), the stage-1 moments: the final
-    ``stats/<pair>/<key>/moments.safetensors`` (its ``record.json`` is pushed) and the mid-pass
-    ``resume/<owner>/<job>/moments/`` checkpoints."""
+    """Whether ``rel`` is durable (pushed and restored): ``data``, ``policy`` (not ``_raw/``), ``maps``,
+    ``controls``, ``results``, ``runs``, ``stats/*/*/record.json`` (every stats file with ``stats``) and resume A/B
+    slot files (not ``moments`` slots unless ``stats``); everything else is hot-only."""
     parts = _check_rel(rel).parts
-    if not stats and ((len(parts) == 4 and parts[0] == "stats" and parts[3] == STATS_MOMENTS)
-                      or (len(parts) > 4 and parts[0] == "resume" and parts[3] == MOMENTS_CKPT)):
-        return False
-    return parts[0] not in (HOT_ONLY, WRITERS)
+    top = parts[0]
+    if top == "policy":
+        return "_raw" not in parts
+    if top == "stats":
+        return stats or (len(parts) == 4 and parts[3] == "record.json")
+    if top == "resume":
+        return len(parts) == 6 and parts[4] in ("A", "B") and (stats or parts[3] != MOMENTS_CKPT)
+    return top in DURABLE_TOPS
 
 
 # ------------------------------------------------------------------------------------------------- relpaths
@@ -227,13 +233,6 @@ def answers_index_rel(receiver: str, answers_key: str) -> str:
 
 def answers_rows_rel(receiver: str, answers_key: str) -> str:
     return f"{policy_rel(receiver, answers_key)}/rows.jsonl"
-
-
-def answers_raw_rel(receiver: str, answers_key: str, rid: str) -> str:
-    """Raw OpenRouter reply of row ``rid`` (paid; durable). Row ids may hold path separators (``code:owner/repo#0``):
-    those are escaped (``/`` -> ``%2F``, ``\\`` -> ``%5C``), every other id keeps its file name."""
-    safe = rid.replace("%", "%25").replace("/", "%2F").replace("\\", "%5C") if any(c in rid for c in "/\\") else rid
-    return f"{policy_rel(receiver, answers_key)}/_raw/{_seg(safe)}.json"
 
 
 def stats_rel(pair: str, stats_key: str) -> str:
@@ -392,7 +391,7 @@ def venv_dir() -> Path:
 
 
 def teacher_dir() -> Path:
-    """Persisted held-out teacher logits."""
+    """Memoized receiver hidden states of stage-2 examples (``kvt.train.teacher``)."""
     return hot_only() / "teacher"
 
 
@@ -434,13 +433,8 @@ def push_lock_path() -> Path:
     return hot_only() / "push.lock"
 
 
-def push_snapshot_dir() -> Path:
-    """Local snapshots of growing files the push copies whole."""
-    return hot_only() / "push_snapshot"
-
-
 def restore_displaced_dir() -> Path:
-    """Hot files a restore replaced (``<relpath>.<unix ts>``; never deleted)."""
+    """Hot files a restore replaced (``<relpath>.<unix ts>``; files over 100 MB are deleted instead)."""
     return hot_only() / "restore_displaced"
 
 

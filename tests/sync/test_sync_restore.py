@@ -1,5 +1,6 @@
-"""Restore: only what is asked, sidecar-verified, skip when the sha matches, keep hot files that extend durable,
-displace (never delete) differing hot files, SLOT.json last, never durable -> durable, no re-push afterwards."""
+"""Restore: only what is asked, sidecar-verified, skip when the sha matches, keep hot files that extend durable or are
+newer than their last sync, displace differing hot files, parallel range reads with a hang watchdog, SLOT.json last,
+never durable -> durable, no re-push afterwards, the pipeline's scoped two-wave restore."""
 
 from __future__ import annotations
 
@@ -67,6 +68,46 @@ def test_differing_hot_file_is_displaced_not_deleted(roots: tuple[Path, Path]) -
     assert len(kept) == 1 and kept[0].read_bytes() == b"local edit"
 
 
+def test_newer_hot_work_is_kept(roots: tuple[Path, Path]) -> None:
+    """Durable unchanged since this pod last synced the file: hot is newer local work and stays."""
+    hot, dur = roots
+    (hot / "policy/r/ak").mkdir(parents=True)
+    f = hot / "policy/r/ak/index_map.json"
+    f.write_bytes(b'{"a": 0}')
+    sync.push()
+    f.write_bytes(b'{"a": 0, "b": 1}')
+    rep = sync.restore_report(["policy"])
+    assert rep.copied == [] and f.read_bytes() == b'{"a": 0, "b": 1}'
+    assert not paths.restore_displaced_dir().exists() or not any(paths.restore_displaced_dir().rglob("*"))
+
+
+def test_big_file_parallel_ranges_and_hang_retry(roots: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch) -> None:
+    """A big file is read in parallel ranges on fresh fds; a range read that hangs is abandoned and re-read."""
+    import threading
+
+    hot, dur = roots
+    monkeypatch.setattr(sync, "CHUNK", 8)
+    monkeypatch.setattr(sync, "BIG", 16)
+    monkeypatch.setattr(sync, "CHUNK_TIMEOUT_S", 0.2)
+    monkeypatch.setattr(sync.time, "sleep", lambda s: None)
+    data = bytes(range(256)) * 2
+    durable(dur, "maps/p/k/map.safetensors", data)
+    durable(dur, "maps/p/k/record.json", b"{}")
+    real, hung, gate = sync.os.pread, [], threading.Event()
+
+    def pread(fd: int, n: int, off: int) -> bytes:
+        if off == 40 and not hung:
+            hung.append(off)
+            gate.wait(5)                           # the first read of this range hangs
+        return real(fd, n, off)
+
+    monkeypatch.setattr(sync.os, "pread", pread)
+    rep = sync.restore_report(["maps"])
+    gate.set()
+    assert sorted(rep.copied) == ["maps/p/k/map.safetensors", "maps/p/k/record.json"] and hung == [40]
+    assert (hot / "maps/p/k/map.safetensors").read_bytes() == data
+
+
 def test_corrupt_durable_file_is_not_restored(roots: tuple[Path, Path]) -> None:
     hot, dur = roots
     p = durable(dur, "maps/p/k/record.json", b"good")
@@ -85,16 +126,16 @@ def test_slot_json_restored_last() -> None:
 def test_slot_order_in_restore(roots: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch) -> None:
     hot, dur = roots
     for f in ("SLOT.json", "state.json", "tensors.safetensors"):
-        durable(dur, f"resume/j/stage2/A/{f}", f.encode())
+        durable(dur, f"resume/o/j/stage2/A/{f}", f.encode())
     seen: list[str] = []
     real = sync._copy_verified
 
-    def spy(src: Path, dest: Path, want: str) -> bool:
+    def spy(src: Path, dest: Path, want: str, **kw: object) -> bool:
         seen.append(dest.name)
-        return real(src, dest, want)
+        return real(src, dest, want, **kw)  # type: ignore[arg-type]
 
     monkeypatch.setattr(sync, "_copy_verified", spy)
-    sync.restore(["resume/j"])
+    sync.restore(["resume/o"])
     assert seen[-1] == "SLOT.json" and len(seen) == 3
 
 
@@ -107,8 +148,9 @@ def test_never_durable_to_durable(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
 
 
 def test_restore_pipeline_scope(roots: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch) -> None:
-    """data/ first (bodies read the data pins to name their inputs), then runs/<p>/ + every node's inputs and outputs,
-    then resume state only of the nodes not done after that."""
+    """The plan's data (all of data/ when a body cannot name its inputs without it), runs/<p>/ without logs, the
+    training nodes' rels, then the result nodes' (named only once the map record is on hot), then resume state only
+    of the nodes not done after that."""
     from kvt.pipeline.base import Resources, StepKey
     from kvt.pipeline.dag import Dag, Node, StepSpec
     from kvt.pipeline.runner import restore_pipeline
@@ -117,11 +159,11 @@ def test_restore_pipeline_scope(roots: tuple[Path, Path], monkeypatch: pytest.Mo
     monkeypatch.setattr(sync, "probe", lambda: None)
 
     class Body:
-        def __init__(self, out: str, resume: str) -> None:
-            self.out, self.resume = out, resume
+        def __init__(self, out: str, resume: str, needs: str | None = None) -> None:
+            self.out, self.resume, self.needs = out, resume, needs
 
         def outputs(self) -> tuple[str, ...]:
-            return (self.out,)
+            return (self.out,) if self.needs is None or (hot / self.needs).is_file() else ()
 
         def inputs(self) -> tuple[str, ...]:
             if not (hot / "data/pin/MANIFEST.json").is_file():   # like read_pin on a fresh pod
@@ -134,18 +176,20 @@ def test_restore_pipeline_scope(roots: tuple[Path, Path], monkeypatch: pytest.Mo
         def done(self) -> bool:
             return (hot / self.out).exists()
 
-    for rel in ("data/pin/MANIFEST.json", "runs/p/plan.json", "maps/p/a/record.json", "resume/a/j/stage2/A/SLOT.json",
-                "resume/b/j/stage2/A/SLOT.json", "other/x"):
+    for rel in ("data/pin/MANIFEST.json", "runs/p/plan.json", "runs/p/logs/fit/a/pod-1.log", "maps/p/a/record.json",
+                "resume/a/j/stage2/A/SLOT.json", "resume/b/j/stage2/A/SLOT.json", "results/e/a.jsonl", "other/x"):
         durable(dur, rel, b"x")
     nodes = {}
-    for name in ("a", "b"):
-        k = StepKey("fit", f"p/{name}")
+    for kind, name, body in (("fit", "a", Body("maps/p/a/record.json", "resume/a")),
+                             ("fit", "b", Body("maps/p/b/record.json", "resume/b")),
+                             ("eval", "a", Body("results/e/a.jsonl", "resume/x", needs="maps/p/a/record.json"))):
+        k = StepKey(kind, f"p/{name}")
         nodes[k] = Node(key=k, deps=(), phase=None, res=Resources(0, 1, 1.0), label=name,
-                        spec=StepSpec(kind="fit", phase=None, out=name, extent={}, args={}),
-                        _body=Body(f"maps/p/{name}/record.json", f"resume/{name}"))   # type: ignore[arg-type]
+                        spec=StepSpec(kind=kind, phase=None, out=name, extent={}, args={}),
+                        _body=body)   # type: ignore[arg-type]
     rep = restore_pipeline(Dag(steps=nodes, pipeline="p"))
-    assert sorted(rep.copied) == ["data/pin/MANIFEST.json", "maps/p/a/record.json", "resume/b/j/stage2/A/SLOT.json",
-                                  "runs/p/plan.json"]
+    assert sorted(rep.copied) == ["data/pin/MANIFEST.json", "maps/p/a/record.json", "results/e/a.jsonl",
+                                  "resume/b/j/stage2/A/SLOT.json", "runs/p/plan.json"]
 
 
 def test_restore_skips_durable_moments_unless_push_stats(roots: tuple[Path, Path],

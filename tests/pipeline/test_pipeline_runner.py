@@ -332,32 +332,34 @@ def test_io_worker_survives_full_disk() -> None:
 
 
 def test_io_worker_cadence() -> None:
-    from dataclasses import replace
+    """Files every push_every_s and on request; resume slots only on a resume request and in the final push;
+    each refused relpath is reported once."""
+    from kvt.store.sync import SyncReport
 
     now = [1000.0]
-    calls: list[str] = []
-    io = IoWorker(replace(RULES, push_stats=True), "pod", events=lambda e, d: None,
-                  push_fn=lambda rel, resume: calls.append(resume), heartbeat_fn=lambda pod: None, clock=lambda: now[0])
+    calls: list[bool] = []
+    events: list[tuple[str, dict]] = []
+
+    def push(rel: object, resume: bool) -> SyncReport:
+        calls.append(resume)
+        return SyncReport(refused=[("maps/x/record.json", "differs")])
+
+    io = IoWorker(RULES, "pod", events=lambda e, d: events.append((e, dict(d))), push_fn=push,
+                  heartbeat_fn=lambda pod: None, clock=lambda: now[0])
     io.step()
     assert calls == []
     io.request_push()
     io.step()
-    assert calls == ["none"]
-    now[0] += 1800
+    assert calls == [False]
+    now[0] += RULES.push_every_s
     io.step()
-    assert calls[-1] == "other"
-    now[0] += 1800
+    io.request_push(resume=True)
+    io.request_push()
     io.step()
-    assert calls[-1] == "all"
-    # push_stats off (the default): the hourly mid-pass moments push never comes due
-    assert RULES.push_stats is False
-    now[0], calls[:] = 1000.0, []
-    io = IoWorker(RULES, "pod", events=lambda e, d: None, push_fn=lambda rel, resume: calls.append(resume),
-                  heartbeat_fn=lambda pod: None, clock=lambda: now[0])
-    for _ in range(4):
-        now[0] += 3600
-        io.step()
-    assert calls == ["other"] * 4
+    assert calls == [False, False, True]
+    io.close()
+    assert calls[-1] is True
+    assert [d["refused"] for e, d in events if e == "push"] == [1]
 
 
 def test_entry_points_plan_status_and_missing_bodies(env: Path, capsys: pytest.CaptureFixture[str]) -> None:

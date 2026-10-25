@@ -55,10 +55,7 @@ def root() -> Path:
 
 
 def enabled() -> bool:
-    """False when ``KVT_SLOT_CACHE=off``: every lookup is a miss (the doc is prefilled) and nothing is written. For a
-    run whose entries the hot disk cannot hold beside other pipelines' (a 262,144-token doc of Ministral-3B ->
-    Mistral-128B is ~7.6 GB of slots; the budget would evict the other entries first). Speed only: results are the
-    same either way (a hit is bitwise the prefill)."""
+    """True only with ``KVT_SLOT_CACHE=on`` (it may fill half the free hot disk, RAM on a /dev/shm hot)."""
     return paths.slot_cache_on()
 
 

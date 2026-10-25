@@ -36,6 +36,7 @@ def kvt_roots(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Path]:
     with pytest.MonkeyPatch.context() as mp:
         mp.setenv("KVT_HOT", str(base / "hot"))
         mp.setenv("KVT_DURABLE", str(base / "durable"))
+        mp.setenv("KVT_SLOT_CACHE", "on")        # the hit / miss runs cover the slot cache (default off)
         yield base
 
 

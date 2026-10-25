@@ -32,11 +32,14 @@ and the Qwen natives with the ladder: start it after the ladder's runner has exi
 runs). A runner killed with SIGKILL leaves its claim unreleased; `kvt run <its pipeline> --takeover` on a new pod (or
 `--takeover` on the blocked pipeline) clears that.
 
-`kvt restore --pipeline P` (step 4 of `pod_setup.sh`, and the start of every `kvt run`) restores the whole `data/`
-tree first (the pinned pools, prompt contexts and eval caches the step bodies read), serially, then what the DAG names.
+`kvt restore --pipeline P` (step 4 of `pod_setup.sh`, and the start of every `kvt run`) restores the data pins the
+plan names (pair pools / prompt sets, eval and scorer pins; all of `data/` only when a step body cannot name its files
+without one), then what the DAG names: training outputs first, then eval / score rels, big files (maps) last, then the
+resume state of unfinished steps. Hot files newer than their last push are kept. `kvt gc [--dry-run]` frees hot caches
+no pending step needs.
 
 Prerequisite, once per durable tree: the **data pins** under `<durable>/data/` (every step body reads them from hot;
-`kvt restore` copies the whole `data/` tree first, ≈2 GB). Without them `kvt restore --pipeline` / `kvt run` stop at
+`kvt restore` copies the pins the plan names). Without them `kvt restore --pipeline` / `kvt run` stop at
 the first body that reads a pin. `ls /workspace/kvt/data` must list:
 
 | pin | what | made by |

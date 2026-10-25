@@ -33,8 +33,7 @@ tail (``ChatFormat.join_turn``; a length stop inside the reasoning leaves the bl
 GLM ``<|user|>``), the ids are cut at the first stop id (kept) and at ``max_new`` (a cut turn is ``length``).
 ``prompt_tokens`` = the provider's count, ``prompt_tokens_local`` = ``len(prompt_ids)`` (compared and recorded, never
 asserted: critic #23); ``gen_tokens`` = the provider's completion count; ``reasoning`` / ``content`` keep the two reply
-texts. Raw replies (paid) are written atomically per
-row when ``raw_path`` is set and reused instead of re-asking on a rerun with the same request.
+texts.
 
 The API key comes from ``$OPENROUTER_API_KEY`` or ``~/.openrouter_key`` and is never printed, logged or written.
 """
@@ -58,7 +57,6 @@ from kvt.gen.base import Finish, GenRequest, GenResult
 from kvt.gen.ratelimit import RateLimiter
 from kvt.models import chat
 from kvt.models.thinking import resolve_thinking
-from kvt.store.atomic import write_json_atomic
 
 if TYPE_CHECKING:
     import httpx
@@ -272,8 +270,7 @@ def check_served(pin: Mapping[str, str] | None, served: Mapping[str, str]) -> No
 # ------------------------------------------------------------------------------------------------- generator
 class OpenRouterGenerator:
     """Generator on a pinned OpenRouter endpoint (module doc). ``reask`` = the globals re-ask rule (empty answers);
-    ``served_pin`` = the pin of rows already stored for this set (first row's ``served``); ``raw_path(rid)`` = where a
-    row's raw reply is kept (None: not kept);
+    ``served_pin`` = the pin of rows already stored for this set (first row's ``served``);
     ``client`` / ``api_key`` / ``tok`` / ``lock_dir`` default to a live httpx client, :func:`read_key`, the pinned
     receiver tokenizer and ``kvt.paths.ratelimit_dir()``."""
 
@@ -282,7 +279,7 @@ class OpenRouterGenerator:
     def __init__(self, spec: ModelSpec, endpoint: OpenRouterEndpoint, *, speed: SpeedConfig, reask: ReaskConfig,
                  client: httpx.Client | None = None, api_key: str | None = None,
                  tok: PreTrainedTokenizerBase | None = None, lock_dir: Path | None = None,
-                 raw_path: Callable[[str], Path] | None = None, served_pin: Mapping[str, str] | None = None,
+                 served_pin: Mapping[str, str] | None = None,
                  sleep: Callable[[float], None] = time.sleep) -> None:
         if endpoint.legacy:
             raise ValueError(f"endpoint {endpoint.name} is legacy (read-only): it names migrated rows and never "
@@ -300,7 +297,6 @@ class OpenRouterGenerator:
         self.tok = tok
         self.fmt = chat.for_spec(spec, tok)
         self._end_id = chat.token_ids(tok, self.fmt.stop[:1], f"chat {self.fmt.name} end")[0]
-        self.raw_path = raw_path
         self.reasoning_skipped = 0           # thinking-on replies with 0 reasoning tokens, kept (:meth:`_served`)
         self.served_pin: Mapping[str, str] | None = dict(served_pin) if served_pin else None
         self._probed = False
@@ -325,33 +321,10 @@ class OpenRouterGenerator:
                 raise ValueError(f"{req.row_id}: the chat messages do not re-encode to the prompt ids")
         return msgs
 
-    def _raw_reply(self, req: GenRequest, body: Mapping[str, Any]) -> Reply | None:
-        """A stored raw reply of exactly this request (else None; a stale one is moved under ``_superseded/``)."""
-        if self.raw_path is None:
-            return None
-        path = self.raw_path(req.row_id)
-        if not path.exists():
-            return None
-        rec = json.loads(path.read_text())
-        if rec.get("request") == _request_record(body):
-            return Reply.parse(rec["reply"], int(rec.get("attempts", 1)))
-        old = path.parent / "_superseded" / f"{path.stem}.{int(time.time())}.json"
-        old.parent.mkdir(parents=True, exist_ok=True)
-        path.replace(old)
-        return None
-
     def _ask(self, req: GenRequest) -> Reply:
         body = self.client.body(self._content(req), max_tokens=req.max_new, sampling=req.sampling, seed=req.seed,
                                 thinking=req.thinking)
-        stored = self._raw_reply(req, body)
-        if stored is not None:
-            return stored
-        reply = self.client.ask(body, empty_accept_from=self.reask.empty_accept_from)
-        if reply.finish in ("stop", "length") and self.raw_path is not None:
-            write_json_atomic(self.raw_path(req.row_id), {"rid": req.row_id, "request": _request_record(body),
-                                                          "reply": dict(reply.raw), "attempts": reply.attempts},
-                              indent=None)
-        return reply
+        return self.client.ask(body, empty_accept_from=self.reask.empty_accept_from)
 
     # -- results ----------------------------------------------------------------------------------------------------
     def _served(self, reply: Reply, req: GenRequest) -> dict[str, str]:
@@ -442,8 +415,3 @@ class OpenRouterGenerator:
 def _norm(name: str) -> str:
     """A provider display name compared loosely ("Z.AI" == "z-ai"): lower-case letters and digits only."""
     return "".join(c for c in name.lower() if c.isalnum())
-
-
-def _request_record(body: Mapping[str, Any]) -> dict[str, Any]:
-    """The request fields a raw reply is matched on (everything but the messages, which the row id implies)."""
-    return json.loads(json.dumps({k: v for k, v in body.items() if k != "messages"}, sort_keys=True))

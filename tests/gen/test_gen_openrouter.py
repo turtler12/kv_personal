@@ -349,11 +349,10 @@ def test_openrouter_answer_set_resume_extend(glm: TinyModel, tmp_path: Path) -> 
         ensure(h, prompts, index, generator(glm.spec, broken, tmp_path), tok, glm.spec)
     have = read_answers(h)
     assert sorted(have) == ["code-0", "code-1", "code-3"]
-    # every row thinking-on under GLM's "always" rule, seeded from its index, the raw reply kept
+    # every row thinking-on under GLM's "always" rule, seeded from its index; no per-row raw files
     assert all(r.thinking for r in have.values())
     assert {b["seed"] for b in broken.calls} >= {request_seed(item_seed(0, str(i))) for i in (0, 1, 3)}
-    raw = answers_dir(h) / "_raw"
-    assert sorted(p.name for p in raw.glob("*.json")) == ["code-0.json", "code-1.json", "code-3.json"]
+    assert not (answers_dir(h) / "_raw").exists()
     r0 = have["code-0"]
     assert r0.prompt_sha == keys.h16(list(prompt_ids(h, prompts[0], tok, thinking=True))) and r0.seed_index == 0
     assert r0.text == tok.decode(list(r0.ids), skip_special_tokens=False) and r0.finish == "stop"
@@ -378,18 +377,26 @@ def test_openrouter_answer_set_resume_extend(glm: TinyModel, tmp_path: Path) -> 
         ensure(h, more, index2, generator(glm.spec, fake2, tmp_path), tok, replace(glm.spec, name="other"))
 
 
-def test_raw_reply_reused_after_crash(glm: TinyModel, tmp_path: Path) -> None:
+def test_paid_rows_reach_disk_before_a_crash(glm: TinyModel, tmp_path: Path) -> None:
     h = or_header(glm)
     tok = chat_tok(glm.spec)
-    prompts = rows(2)
+    prompts = rows(3)
     index = extend_seed_index({}, [p.id for p in prompts])
-    ensure(h, prompts, index, generator(glm.spec, FakeOpenRouter(), tmp_path), tok, glm.spec)
+    seen: list[int] = []
+
+    def die(body: dict) -> int | None:
+        seen.append(1)
+        if len(seen) == 2:
+            raise SystemExit("pod killed")                       # not an HTTP error: the process dies here
+        return None
+
+    with pytest.raises(SystemExit):
+        ensure(h, prompts, index, generator(glm.spec, FakeOpenRouter(fail=die), tmp_path), tok, glm.spec)
     rows_path = answers_dir(h) / "rows.jsonl"
-    lines = rows_path.read_text().splitlines()
-    rows_path.write_text("\n".join(lines[:2]) + "\n")          # the last row never reached rows.jsonl
+    assert len(rows_path.read_text().splitlines()) == 2          # header + the one paid row
     fake = FakeOpenRouter()
     ensure(h, prompts, index, generator(glm.spec, fake, tmp_path), tok, glm.spec)
-    assert fake.calls == [] and len(read_answers(h)) == 2       # rebuilt from _raw/, nothing paid twice
+    assert len(fake.calls) == 2 and len(read_answers(h)) == 3    # nothing paid twice
 
 
 def test_drift_across_resume(glm: TinyModel, tmp_path: Path) -> None:

@@ -31,10 +31,9 @@ Cadences, heartbeat and staleness come from ``globals [runner]``.
   speed knobs (``kvt.pipeline.ledger.halve_auto``; recipe fields never change). A final failure marks every
   descendant ``blocked`` and stays visible; scores therefore only ever run after their eval succeeded.
 * **I/O.** One thread does all durable I/O, serially: the claim heartbeat every ``heartbeat_s`` and before each push
-  (losing the claim stops launches and pushes), a push after each finished step and every ``push_every_s``, stage-2 /
-  stage-1 resume slots every ``push_resume_every_s``, mid-pass moments every ``push_moments_every_s`` (only with
-  ``push_stats``: by default stage-1 moments stay on hot, ``kvt.paths.pushable``), and a final full
-  push at exit; then the claim is released.
+  (losing the claim stops launches and pushes), a push after each finished step and every ``push_every_s`` (open
+  RowLogs of running steps included), resume slots after a pause and in the final push at exit; then the claim is
+  released.
 * **Stop.** ``kvt stop <glob> --pause`` asks matching steps to checkpoint and exit (training steps poll
   ``LedgerStopSignal``; other steps get SIGTERM, which flushes their RowLogs); a paused step is not retried until the
   next ``kvt run``. ``--finalize`` asks training steps (fit, control) to keep their best checkpoint and finish. The
@@ -151,7 +150,8 @@ def node_speed(ctx: PlanContext | None, node: Node, pipeline: PipelineConfig) ->
 
 # ------------------------------------------------------------------------------------------------- I/O thread
 class IoWorker:
-    """The runner's single durable-I/O thread: WRITER heartbeat, periodic and on-demand pushes, final push."""
+    """The runner's single durable-I/O thread: WRITER heartbeat, a push every ``push_every_s`` and on request (open
+    RowLogs included), resume slots only on a pause and in the final push."""
 
     def __init__(self, rules: RunnerRules, pod: str, *, events: Callable[[str, Mapping[str, object]], None],
                  heartbeat_fn: Callable[[str], None], push_fn: Callable[..., object] | None = None,
@@ -162,9 +162,10 @@ class IoWorker:
         self.lost: Exception | None = None
         self._wake = threading.Event()
         self._halt = threading.Event()
-        self._requested = False
+        self._requested: bool | None = None   # None: no request; else whether it includes resume slots
+        self._refused: set[str] = set()
         now = clock()
-        self._last = {"heartbeat": now, "files": now, "other": now, "moments": now}
+        self._last = {"heartbeat": now, "files": now}
         self._thread = threading.Thread(target=self._loop, name="kvt-io", daemon=True)
 
     def _event(self, name: str, detail: Mapping[str, object]) -> None:
@@ -177,8 +178,8 @@ class IoWorker:
     def start(self) -> None:
         self._thread.start()
 
-    def request_push(self) -> None:
-        self._requested = True
+    def request_push(self, *, resume: bool = False) -> None:
+        self._requested = bool(self._requested) or resume
         self._wake.set()
 
     def _heartbeat(self) -> bool:
@@ -195,7 +196,7 @@ class IoWorker:
         self._last["heartbeat"] = self.clock()
         return True
 
-    def _push(self, resume: Literal["all", "none", "moments", "other"]) -> None:
+    def _push(self, resume: bool) -> None:
         if not self._heartbeat():
             return
         try:
@@ -204,36 +205,27 @@ class IoWorker:
             self._event("push_failed", {"error": repr(e), "resume": resume})
             return
         copied = list(getattr(rep, "copied", []))
-        refused = list(getattr(rep, "refused", []))
-        if copied or refused:
-            self._event("push", {"resume": resume, "copied": len(copied), "refused": [r for r, _ in refused][:20]})
+        new = sorted({r for r, _ in getattr(rep, "refused", [])} - self._refused)
+        self._refused.update(new)
+        if copied or new:
+            self._event("push", {"resume": resume, "copied": len(copied), "refused": len(new), "first": new[:5]})
 
-    def due(self) -> Literal["all", "none", "moments", "other"] | None:
-        """Which push is due now (None: nothing)."""
-        p, now = self.rules, self.clock()
-        files = self._requested or now - self._last["files"] >= p.push_every_s
-        other = now - self._last["other"] >= p.push_resume_every_s
-        moments = p.push_stats and now - self._last["moments"] >= p.push_moments_every_s   # off: hot-only moments
-        if not (files or other or moments):
-            return None
-        if other and moments:
-            return "all"
-        return "other" if other else "moments" if moments else "none"
+    def due(self) -> bool | None:
+        """None: no push due; else whether the due push includes resume slots."""
+        if self._requested is not None:
+            return self._requested
+        return False if self.clock() - self._last["files"] >= self.rules.push_every_s else None
 
     def step(self) -> None:
         """One iteration (the thread body; tests call it directly)."""
         if self.lost is not None:
             return
-        mode = self.due()
+        resume = self.due()
         now = self.clock()
-        if mode is not None:
-            self._requested = False
-            self._push(mode)
+        if resume is not None:
+            self._requested = None
+            self._push(resume)
             self._last["files"] = now
-            if mode in ("all", "other"):
-                self._last["other"] = now
-            if mode in ("all", "moments"):
-                self._last["moments"] = now
         elif now - self._last["heartbeat"] >= self.rules.heartbeat_s:
             self._heartbeat()
 
@@ -252,7 +244,7 @@ class IoWorker:
         if self._thread.is_alive():
             self._thread.join(timeout=600)
         if final_push and self.lost is None:
-            self._push("all")
+            self._push(True)
 
 
 # ------------------------------------------------------------------------------------------------- runner
@@ -529,11 +521,14 @@ class Runner:
             led.clear_stop(k)
             led.mark(k, "paused", finished=now, rc=rc, pid=None)
             self.event(k, "pause", {"attempt": attempt, "rc": rc})
+            if self.io is not None:
+                self.io.request_push(resume=True)
             return
         if (rc in (0, None) or row.get("status") == "done") and self._done(node):   # done: the process marked it
             led.clear_stop(k)
             led.mark(k, "done", finished=now, rc=rc, error=None, pid=None)
             self.event(k, "done", {"attempt": attempt, "rc": rc})
+            release_hot(self.dag, k, self.statuses())
             if self.io is not None:
                 self.io.request_push()
             return
@@ -635,18 +630,99 @@ def _take_ledger(ledger: Ledger, ctx: PlanContext, pod: str, dag: Dag) -> None:
         ledger.set_meta(k, v)
 
 
+TEACHER_KINDS = frozenset({"fit", "control"})
+
+
+def _receiver(node: Node) -> str | None:
+    pair = node.spec.args.get("pair")
+    if node.key.kind not in TEACHER_KINDS or node.ctx is None or pair not in node.ctx.pairs:
+        return None
+    return node.ctx.pairs[str(pair)].receiver
+
+
+def _own_units(node: Node) -> tuple[str, ...]:
+    """The resume units a done node owns: a stats node only its mid-pass moments unit, a fit / control all of its."""
+    if node.key.kind == "stats":
+        fi = getattr(node.body(), "fi", None)
+        job = None if fi is None else fi.resume_jobs.get("moments")
+        return () if job is None else (paths.resume_rel(*job),)
+    return node.resume_rels() if node.key.kind in TEACHER_KINDS else ()
+
+
+def release_hot(dag: Dag, key: StepKey, statuses: Mapping[StepKey, str]) -> list[Path]:
+    """Delete the hot caches a done node leaves behind: its own resume units and its receiver's teacher memo, each
+    unless a not-done node of the plan still uses it. Returns the removed paths."""
+    import shutil
+
+    node = dag.steps[key]
+    rest = [n for k, n in dag.steps.items() if k != key and statuses.get(k) != "done"]
+    try:
+        keep = {r for n in rest for r in n.resume_rels()}
+        drop = [paths.hot(r) for r in _own_units(node) if r not in keep]
+        recv = _receiver(node)
+        if recv is not None and not any(_receiver(n) == recv for n in rest):
+            drop.append(paths.teacher_path(recv, "x").parent)
+    except Exception as e:  # noqa: BLE001 - a cache cleanup never fails the run
+        log.warning("release_hot %s: %r", key, e)
+        return []
+    gone = [d for d in drop if d.is_dir()]
+    for d in gone:
+        shutil.rmtree(d, ignore_errors=True)
+    return gone
+
+
+def _runtime_pins() -> set[str]:
+    """Data pins benches and scorers read by constant name (not named in any config)."""
+    from kvt.evals.benches.deveval_build import EVAL_PIN
+    from kvt.evals.benches.locomo import LOCOMO_PIN
+    from kvt.evals.benches.longctx import LONGCTX_PIN
+    from kvt.evals.benches.sources import HF_PIN, RAW_PIN
+    from kvt.scoring.harness import BCB_ENV_PIN
+    from kvt.scoring.qmsum_judge import KEYFACTS_PIN
+
+    return {EVAL_PIN, LOCOMO_PIN, LONGCTX_PIN, HF_PIN, RAW_PIN, BCB_ENV_PIN, KEYFACTS_PIN}
+
+
+def plan_data_rels(dag: Dag) -> list[str]:
+    """``data/<pin>`` of the durable pins the plan's configs name (quoted in their repr) plus :func:`_runtime_pins`."""
+    try:
+        have = sorted(os.listdir(paths.durable("data")))
+    except OSError:
+        return []
+    ctxs = {id(n.ctx): n.ctx for n in dag.steps.values() if n.ctx is not None}
+    text = "\n".join([*map(repr, ctxs.values()), *(repr(n.spec) for n in dag.steps.values())])
+    want = _runtime_pins()
+    return [paths.data_rel(p) for p in have if p in want or f"'{p}'" in text]
+
+
 def restore_pipeline(dag: Dag) -> sync.SyncReport:
-    """What a fresh pod restores (serially, durable -> hot): first the whole ``data/`` tree (building a step body
-    reads the data pins that name its inputs), then ``runs/<p>/`` and every node's inputs and outputs, then the resume
-    state of the nodes that are not done on the restored tree."""
-    reps = [sync.restore_report(["data"])]
-    rels = [paths.run_rel(dag.pipeline), *(r for n in dag.steps.values() for r in (*n.inputs(), *n.outputs()))]
-    reps.append(sync.restore_report(list(dict.fromkeys(rels)), probe_first=False))
-    resume = [r for n in dag.steps.values() if not n.done() for r in n.resume_rels()]
-    if resume:
-        reps.append(sync.restore_report(list(dict.fromkeys(resume)), probe_first=False))
-    return sync.SyncReport(copied=[c for r in reps for c in r.copied], skipped=sum(r.skipped for r in reps),
-                           refused=[x for r in reps for x in r.refused])
+    """Fresh-pod restore (durable -> hot): the plan's data pins, ``runs/<p>/`` (no logs), the rels of the training
+    nodes, then of the result nodes (a mapped arm's rels name the map record restored before), their big files
+    (maps, control weights), then the resume state of the nodes still not done. A body that cannot name its rels
+    without a data file it reads gets all of ``data/`` first."""
+    sync.probe()
+    rep = sync.restore_report([*plan_data_rels(dag), paths.run_rel(dag.pipeline)], probe_first=False)
+    late = RESULT_KINDS | {"traces"}
+    whole_data = [False]
+
+    def rels(first: bool) -> list[str]:
+        nodes_ = [n for n in dag.steps.values() if (n.key.kind not in late) == first]
+        try:
+            return list(dict.fromkeys(r for n in nodes_ for r in (*n.inputs(), *n.outputs())))
+        except FileNotFoundError as e:
+            if whole_data[0]:
+                raise
+            log.warning("restore: %s; restoring all of data/", e)
+            whole_data[0] = True
+            rep.merge(sync.restore_report(["data"], probe_first=False))
+            return rels(first)
+
+    rep.merge(sync.restore_report(rels(True), probe_first=False, defer_over=sync.BIG))
+    rep.merge(sync.restore_report(rels(False), probe_first=False, defer_over=sync.BIG))
+    deferred, rep.deferred = rep.deferred, []
+    rep.merge(sync.restore_report(deferred, probe_first=False))
+    resume = list(dict.fromkeys(r for n in dag.steps.values() if not n.done() for r in n.resume_rels()))
+    return rep.merge(sync.restore_report(resume, probe_first=False)) if resume else rep
 
 
 def frozen_plan(pipeline: str) -> dict[str, object] | None:

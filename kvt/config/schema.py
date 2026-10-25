@@ -1803,8 +1803,6 @@ class RunnerRules(_Config):
     full_n: int
     pass_: Literal["screen", "full"]
     push_every_s: int
-    push_moments_every_s: int
-    push_resume_every_s: int
     push_stats: bool
     heartbeat_s: int
     stale_after_s: int

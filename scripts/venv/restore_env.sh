@@ -56,7 +56,8 @@ say "extracted in $((SECONDS - T0)) s"
 if [ $MODE = seed ]; then
   "$DEST/bin/python" -I -c 'import sys; print(sys.version.split()[0])' > /dev/null || { say "seed python broken"; exit 1; }
   echo "seed $AKEY" > "$DEST/.kvt-env-key"
-  say "seeded from $AKEY (lock changed; uv sync applies the delta)"; exit 0
+  say "WARNING: seeded from $AKEY, not $KEY (uv.lock changed; uv sync applies the delta from slow PyPI)."
+  say "WARNING: refresh the artifact once: bash scripts/venv/build_env_artifact.sh"; exit 0
 fi
 T0=$SECONDS
 "$DEST/bin/python" -I "$HERE/verify_env.py" "$REPO" || { say "verification FAILED"; exit 1; }
