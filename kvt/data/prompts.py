@@ -1,27 +1,9 @@
-"""Prompt sets (DECISIONS #16): ``configs/prompts/<name>.toml`` + its pinned contexts -> assembled prompt rows.
+"""Prompt sets: ``configs/prompts/<name>.toml`` + its pinned contexts -> assembled prompt rows (text, tokenized per
+receiver).
 
-The TOML (:class:`kvt.config.schema.PromptSetConfig`) holds every instruction the receiver is asked, the per-family
-thinking flags, the template-assignment rule and the assembly; the pin ``data/<contexts.pin>/<contexts.file>`` holds
-only the contexts, rows ``{"id", "family", "context", "fill"}`` in prompt order (SCHEMAS.md section 13), and its
-manifest's ``provenance`` block must equal the TOML's ``[provenance]`` table.
-
-Row r of family f: template ``t = templates[int(sha256(salt \\0 tag \\0 id), 16) % len(templates)]``, or
-``templates[0]`` when a ``{field}`` of ``t`` is missing or empty in the row's ``fill``; instruction =
-``t.text.format(**fill)``; user text = ``assemble.template`` over (context, instruction), ``assemble.empty_instruction``
-when the instruction is "". :class:`PromptRow` splits that text at the instruction: ``context`` = the text before it
-(what the source prefills under ``SelfStudyData.mapped = "context"``), ``instruction`` = the rest; the chat format
-wraps ``context + instruction`` (``kvt.models.chat.user_ids``). Prompts are text, tokenized per receiver.
-
-Identity is content only: ``PromptSet.sha = h16([[id, user text, thinking], ...])`` in row order (the ``prompt_sha``
-of ``answers_key`` / ``run_key``); a row with a chat history appends ``[[role, content, reasoning], ...]`` to its entry
-(rows without one hash as before, so every existing set keeps its sha). Split rule of a ``SelfStudyData`` recipe:
-held-out = the first ``n_heldout`` rows, train = the next ``n_train``.
-
-**Chat rows** (lily-merge 2026-10-23, decision 6b): a contexts row may carry ``"messages"`` (``[{"role", "content"[,
-"reasoning"]}, ...]``: a conversation opening with a user message and ending with an assistant reply) with an empty
-``"context"``. Its :class:`PromptRow` has ``history`` = those messages (real prior turns in the receiver's chat format,
-the mapped prefix), ``context`` "" and ``instruction`` = the row's instruction (the assembly template's text after the
-context): the self-study question as a new final user turn.
+Each row's template is picked by a salted sha256 of its id; :class:`PromptRow` splits the user text into ``context``
+(the source's prefill) and ``instruction``; chat rows carry real prior turns as ``history``. Identity is content only
+(:func:`prompt_sha`); held-out = the first ``n_heldout`` rows, train = the next ``n_train``.
 """
 
 from __future__ import annotations
@@ -42,7 +24,7 @@ __all__ = ["assemble", "contexts_from_legacy", "load_prompt_set", "prompt_sha", 
 
 
 def prompt_sha(rows: Sequence[PromptRow]) -> str:
-    """The content hash of a prompt set (module docstring)."""
+    """The content hash of a prompt set: h16 of ``[[id, user text, thinking(, history)], ...]`` in row order."""
     return h16([[r.id, r.context + r.instruction, r.thinking]
                 + ([[[m.role, m.content, m.reasoning] for m in r.history]] if r.history else []) for r in rows])
 
@@ -58,7 +40,7 @@ def _template(cfg: PromptSetConfig, family: str, row_id: str, fill: Mapping[str,
 
 
 def assemble(cfg: PromptSetConfig, row: Mapping[str, object]) -> PromptRow:
-    """The prompt row of one contexts row (module docstring)."""
+    """The prompt row of one contexts row."""
     rid, family, context, fill = row["id"], row["family"], row["context"], row["fill"]
     raw = row.get("messages")
     if not (isinstance(rid, str) and isinstance(context, str) and (context or raw) and isinstance(fill, Mapping)
@@ -78,7 +60,7 @@ def assemble(cfg: PromptSetConfig, row: Mapping[str, object]) -> PromptRow:
 
 
 def _chat_row(cfg: PromptSetConfig, rid: str, family: str, context: str, instruction: str, raw: object) -> PromptRow:
-    """A chat row (module docstring): history = the messages, the instruction a new final user turn."""
+    """A chat row: history = the messages, the instruction a new final user turn."""
     from kvt.models.chat import Message
 
     if context or not isinstance(raw, list) or not raw or not instruction:
@@ -93,8 +75,7 @@ def _chat_row(cfg: PromptSetConfig, rid: str, family: str, context: str, instruc
 
 
 def load_prompt_set(name: str, *, root: Path | None = None) -> PromptSet:
-    """The prompt set ``<root or configs>/prompts/<name>.toml`` assembled over its pinned contexts (pin sha / size and
-    the provenance block checked, row ids unique)."""
+    """The prompt set ``prompts/<name>.toml`` assembled over its pinned contexts (pin sha, provenance, ids checked)."""
     return prompt_set_of(load_prompts(name, root=root))
 
 
@@ -120,9 +101,9 @@ def split_rows(prompts: PromptSet, *, n_train: int, n_heldout: int) -> tuple[tup
 
 
 def contexts_from_legacy(cfg: PromptSetConfig, rows: Sequence[Mapping[str, object]], head: str) -> list[dict]:
-    """The contexts pin rows of legacy built rows ``{id, family, template, prefix}`` (``prefix`` = ``head`` + the user
-    text; the pin build of SCHEMAS.md section 13): the context and the template's fill values are read back by matching
-    the row's template under the assembly. Refuses a row the TOML does not reproduce."""
+    """The contexts pin rows of legacy built rows, read back by matching each row's template; refuses unreproducible
+    rows.
+    """
     out = []
     for r in rows:
         rid, family, prefix = str(r["id"]), str(r["family"]), str(r["prefix"])

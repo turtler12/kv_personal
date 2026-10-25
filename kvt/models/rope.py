@@ -1,30 +1,8 @@
-"""RoPE strip / apply for one cache slot, without the model: the slot's keys move between the model's rotated cache
-and RoPE-free "content" space (``to_slots`` strips, ``from_slots`` re-applies, possibly at the other model's theta),
-plus the load-time self-check every adapter runs (:func:`rope_selfcheck`, ``scratchpads/cleanup/rope_audit.md``
-section 4).
+"""RoPE strip / apply for one cache slot without the model: keys move between the rotated cache and RoPE-free content
+space (``to_slots`` strips, ``from_slots`` re-applies), plus the load-time :func:`rope_selfcheck` every adapter runs.
 
-Conventions (``RopeSpec.convention``, explicit per slot in ``ModelSpec.rope``):
-
-* ``half`` -- half-split pairs ``(i, i + d/2)`` (Qwen3, Ministral3 / Mistral-Medium-3.5, GLM). The angles are cast to
-  the key dtype and the rotation runs in the key dtype, exactly as the models' own ``apply_rotary_pos_emb`` (and the
-  old ``kvt.rope.apply_rope``) compute it; adapters strip in float32 and round once (DECISIONS #24 B1). GLM writes its
-  interleaved RoPE de-interleaved, ``cat(x_even*cos - x_odd*sin, x_odd*cos + x_even*sin)``, which IS the half-split
-  rotation of the de-interleaved content, so ``half`` strips / re-applies GLM's ``rope_k`` and ``index`` slots exactly
-  (``glm5_map.py:5-9``); ``RopeSpec.rope_interleave`` records that the stripped basis is that permutation.
-* partial -- ``rotary_dim`` < head width: the convention acts on ``x[..., :rotary_dim]``, the rest passes through
-  (GLM-5.3 ``index``: 64 of 128). Zero-frequency pairs inside ``rotary_dim`` (HF ``proportional`` with a partial
-  factor) pass through too (cos 1, sin 0).
-* ``attention_scaling`` (yarn's cos/sin factor ``s``; Mistral-Medium-3.5: 1.416) -- the forward rotation is ``s * R``,
-  so the strip is ``R^T / s`` = ``(x cos' - rot(x) sin') / s^2`` with the scaled angles ``cos' = s cos`` (the division
-  happens only when ``s != 1``, in the math dtype of the convention).
-
-Frequencies come from the model's OWN rotary class (:func:`model_rotary`, instantiated from the HF config once per
-adapter; DECISIONS #24 R2): ``RopeSpec.inv_freq`` = its float32 ``inv_freq``, ``attention_scaling`` = its factor,
-``rotary_dim = 2 * len(inv_freq)``. Angles are then ``freqs = pos * inv_freq`` in float32, ``cos = cos(cat(freqs,
-freqs)) * s``, as the HF modules compute them. Only rope types whose frequencies are STATIC are accepted
-(:data:`STATIC_ROPE_TYPES`; R1): ``dynamic`` and ``longrope`` change their frequencies with the sequence length, so no
-single set strips their caches. Config shapes one RopeSpec per slot cannot express are refused (R4): mrope, nested
-per-layer-type ``rope_parameters``, ``no_rope_layers``, unknown ``rope_parameters`` keys.
+Only the ``half`` convention (partial ``rotary_dim`` and yarn ``attention_scaling`` supported); frequencies come from
+the model's own rotary class, and only static (sequence-length-independent) rope types are accepted.
 """
 
 from __future__ import annotations
@@ -80,15 +58,15 @@ class RopeSelfCheckError(RuntimeError):
     """The load-time RoPE self-check failed: the codec does not invert what the loaded model writes."""
 
 
-# ------------------------------------------------------------------------------------------------- config checks
+# -- config checks
 def _text_config(hf_config: PretrainedConfig) -> PretrainedConfig:
     get = getattr(hf_config, "get_text_config", None)
     return get(decoder=True) if callable(get) else hf_config
 
 
 def check_rope_config(hf_config: PretrainedConfig) -> tuple[dict[str, object], str]:
-    """(``rope_parameters`` as a plain dict, rope type) of a tf5 (standardized) text config, after the R1 / R4
-    refusals; raises :class:`RopeConfigError` naming the unsupported feature."""
+    """(``rope_parameters`` dict, rope type) of a standardized text config; :class:`RopeConfigError` names any
+    unsupported feature."""
     cfg = _text_config(hf_config)
     name = type(cfg).__name__
     _check_nope(cfg, name)
@@ -109,8 +87,8 @@ def _check_nope(cfg: PretrainedConfig, name: str) -> None:
 
 
 def check_rope_params(params: dict[str, object], name: str) -> tuple[dict[str, object], str]:
-    """(``params``, rope type) of ONE flat ``rope_parameters`` dict (a whole config's, or one layer type's entry of a
-    nested one) after the R1 / R4 refusals: mrope, length-dependent or unknown rope types, unknown keys, no theta."""
+    """(``params``, rope type) of one flat ``rope_parameters`` dict, refusing mrope, length-dependent or unknown types,
+    unknown keys and a missing theta."""
     if any(k.startswith("mrope") for k in params):
         raise RopeConfigError(f"{name}: multimodal rope (mrope) {sorted(k for k in params if k.startswith('mrope'))} "
                               "is not supported")
@@ -131,8 +109,8 @@ def check_rope_params(params: dict[str, object], name: str) -> tuple[dict[str, o
 
 
 def model_rotary(hf_config: PretrainedConfig) -> nn.Module:
-    """The model's own rotary embedding module, built from its (text) config on CPU: the single ``*RotaryEmbedding``
-    class of ``transformers.models.<model_type>.modeling_<model_type>``, called as ``Cls(config=text_config)``."""
+    """The model's own ``*RotaryEmbedding`` module (the single one in its HF modeling file), built on CPU from its
+    text config."""
     cfg = _text_config(hf_config)
     mt = str(cfg.model_type)
     mod = importlib.import_module(f"transformers.models.{mt}.modeling_{mt}")
@@ -147,11 +125,8 @@ def model_rotary(hf_config: PretrainedConfig) -> nn.Module:
 def rope_spec(convention: Literal["half"], hf_config: PretrainedConfig, *,
               rotary_dim: int | None = None, rotary: nn.Module | None = None,
               rope_interleave: bool = False) -> RopeSpec:
-    """The :class:`RopeSpec` of one slot. The convention comes from the adapter (``ModelSpec.rope``), never from the
-    config; the config is checked (:func:`check_rope_config`); ``inv_freq`` / ``attention_scaling`` come from
-    ``rotary`` (default: :func:`model_rotary` of the config). ``rotary_dim`` (optional) is the width the adapter
-    expects and must equal ``2 * len(inv_freq)``. ``rope_interleave`` comes from the adapter, which knows its
-    modeling code (GLM-4.7-Flash: ``config.rope_interleave``; GLM-5.3's modeling always interleaves)."""
+    """The :class:`RopeSpec` of one slot: convention and ``rope_interleave`` from the adapter, ``inv_freq`` /
+    ``attention_scaling`` from ``rotary`` (default :func:`model_rotary`); ``rotary_dim`` must be 2 * len(inv_freq)."""
     params, rope_type = check_rope_config(hf_config)
     cfg = _text_config(hf_config)
     rot = model_rotary(hf_config) if rotary is None else rotary
@@ -177,18 +152,8 @@ def rope_spec(convention: Literal["half"], hf_config: PretrainedConfig, *,
 
 def layer_type_rope_spec(convention: Literal["half", "interleaved"], hf_config: PretrainedConfig, layer_type: str,
                          *, rotary: nn.Module, rotary_dim: int | None = None) -> RopeSpec:
-    """The :class:`RopeSpec` of the slots of ONE layer type of a model whose ``rope_parameters`` are nested per layer
-    type and whose single rotary module keeps one frequency set per type (Gemma-4: ``sliding_attention`` = default
-    RoPE, theta 1e4, over the whole 256-dim head; ``full_attention`` = ``proportional``, theta 1e6, partial factor
-    0.25 of the 512-dim head). The type's entry is checked like a flat config (:func:`check_rope_params`); the
-    frequencies and cos/sin factor come from the live module's ``<layer_type>_inv_freq`` /
-    ``<layer_type>_attention_scaling`` (``rotary.rope_type[layer_type]`` must name the same type).
-
-    HF ``proportional`` (``modeling_rope_utils._compute_proportional_rope_parameters``): the first
-    ``partial_rotary_factor * head_dim / 2`` pairs get ``theta ** (-2i / head_dim)`` (the exponent divides by the
-    WHOLE head dim, not the rotated width), the remaining pairs frequency 0; the half-split rotation then pairs dim i
-    with i + head_dim / 2 over the whole head. So ``inv_freq`` has head_dim / 2 entries, ``rotary_dim`` = head_dim,
-    and the zero-frequency pairs pass through the codec unchanged (cos 1, sin 0), which is exactly the model."""
+    """The :class:`RopeSpec` of one layer type of a model with per-layer-type ``rope_parameters`` (Gemma-4), from the
+    live module's ``<layer_type>_inv_freq``. HF ``proportional`` zero-frequency pairs pass through unchanged."""
     cfg = _text_config(hf_config)
     name = f"{type(cfg).__name__}[{layer_type}]"
     _check_nope(cfg, type(cfg).__name__)
@@ -223,8 +188,8 @@ def layer_type_rope_spec(convention: Literal["half", "interleaved"], hf_config: 
 
 
 def inv_freq(rope: RopeSpec) -> tuple[Tensor, float]:
-    """(float32 inverse frequencies [rotary_dim / 2], attention scaling) of ``rope``: its stored ``inv_freq``; a
-    synthetic spec without one must be default RoPE (``1 / theta ** (arange(0, d, 2) / d)``, scaling 1)."""
+    """(float32 inverse frequencies [rotary_dim / 2], attention scaling) of ``rope``; a spec without stored
+    ``inv_freq`` must be default RoPE."""
     d = int(rope.rotary_dim)
     if d <= 0 or d % 2:
         raise ValueError(f"rotary_dim must be positive and even, got {d}")
@@ -245,10 +210,8 @@ def _rotate_half(x: Tensor) -> Tensor:
 
 
 class RotaryCodec:
-    """Strip / re-apply one slot's RoPE on ``[..., T, head_dim]`` tensors at absolute positions (``[T]`` shared by
-    the batch, or ``[B, T]`` with ``B = x.shape[0]``). ``strip`` is the exact inverse of the model's forward rotation
-    (``attention_scaling`` included); ``apply`` reproduces it. :meth:`strip_slot` / :meth:`apply_slot` take slot
-    tensors ``[B, T, heads * head_dim]`` (head-major width)."""
+    """Strip / re-apply one slot's RoPE on ``[..., T, head_dim]`` at absolute positions (``[T]`` or ``[B, T]``).
+    ``strip`` exactly inverts the model's rotation (scaling included); ``*_slot`` take ``[B, T, heads * head_dim]``."""
 
     def __init__(self, rope: RopeSpec, head_dim: int, *, device: torch.device | str = "cpu") -> None:
         if rope.convention != "half":
@@ -260,7 +223,7 @@ class RotaryCodec:
         self.head_dim = int(head_dim)
         freq, _ = inv_freq(rope)
         self.inv_freq = freq.to(device)
-        self._freq: dict[torch.device, Tensor] = {}       # inv_freq per device: no host copy (and sync) per call
+        self._freq: dict[torch.device, Tensor] = {}       # per-device cache: no host copy (and sync) per call
 
     @property
     def scaling(self) -> float:
@@ -338,18 +301,16 @@ def inv_freq_sha(rope: RopeSpec) -> str:
 
 
 def describe(rope: RopeSpec) -> Mapping[str, object]:
-    """Plain JSON-able form of a RopeSpec (records, goldens): every field except the raw frequencies, which are
-    represented by :func:`inv_freq_sha`."""
+    """JSON-able form of a RopeSpec (frequencies represented by :func:`inv_freq_sha`)."""
     return {"convention": rope.convention, "rotary_dim": rope.rotary_dim, "theta": rope.theta,
             "scaling": None if rope.scaling is None else dict(rope.scaling),
             "attention_scaling": rope.attention_scaling, "rope_interleave": rope.rope_interleave,
             "inv_freq_sha": inv_freq_sha(rope)}
 
 
-# ------------------------------------------------------------------------------------------------- self-check
+# -- self-check
 def live_rotary(model: nn.Module) -> nn.Module | None:
-    """The loaded model's text rotary module (the one ``*RotaryEmbedding`` module outside any vision tower), or
-    None when the model has none (fakes)."""
+    """The loaded model's text ``*RotaryEmbedding`` module (outside any vision tower), or None (fakes)."""
     found = [m for n, m in model.named_modules() if type(m).__name__.endswith("RotaryEmbedding") and "vision" not in n]
     if len(found) > 1:
         raise RopeSelfCheckError(f"{type(model).__name__}: several rotary modules {[type(m).__name__ for m in found]}")
@@ -369,8 +330,7 @@ def _selfcheck_ids(adapter: ModelAdapter, n: int) -> list[int]:
 
 
 def selfcheck_position(adapter: ModelAdapter, n: int = SELFCHECK_TOKENS) -> int:
-    """P of the position-shift check: ``max(original_max_position_embeddings or 0, context_max - n)`` (at least
-    ``n``), so the check runs past every rope threshold the model may cross."""
+    """P of the position-shift check, chosen past every rope threshold the model may cross."""
     cfg = _text_config(adapter.model.config)
     orig = (getattr(cfg, "rope_parameters", None) or {}).get("original_max_position_embeddings") or 0
     return max(int(orig), int(adapter.spec.context_max) - n, n)
@@ -383,20 +343,8 @@ def _rel(a: Tensor, b: Tensor) -> float:
 
 def rope_selfcheck(adapter: ModelAdapter, *, ids: Sequence[int] | None = None, position: int | None = None,
                    static: bool = True) -> dict[str, object]:
-    """rope_audit section 4 on a loaded adapter, for every slot with RoPE; raises :class:`RopeSelfCheckError`.
-
-    1. Static: each slot's codec equals the live rotary module (float32 ``inv_freq`` bitwise, ``attention_scaling``,
-       a static rope type, ``rotary_dim == 2 * len(inv_freq)``). ``static=False`` skips it (models without an HF
-       rotary module, e.g. test fakes; tests of the functional checks). An adapter whose rotary module keeps one
-       frequency set per layer type (Gemma-4) defines ``live_rope(slot) -> (inv_freq, attention_scaling, rope_type)``
-       and each slot is checked against its own set.
-    2. Position shift: the same 8 tokens prefilled at positions 0..7 and at P..P+7 (fresh caches, batch 1,
-       ``P = position`` or :func:`selfcheck_position`) strip (``to_slots(positions=...)``) to the same layer-0
-       content of every RoPE slot. Catches a wrong convention, theta, rotary_dim or scaling, length-dependent
-       frequencies, a norm applied after RoPE and custom rotary code.
-    3. Round trip: ``to_slots(from_slots(to_slots(cache)))`` reproduces the slots (plumbing only).
-
-    Returns ``{"position": P, "slots": {slot: {"rope": describe(...), "shift_err", "round_trip_err"}}}``."""
+    """Check every RoPE slot of a loaded adapter: codec == live rotary module (``static``), the same tokens at
+    positions 0 and P strip to the same content, and a slot round trip; raises :class:`RopeSelfCheckError`."""
     slots = [s for s in adapter.cache.slots if s.rope is not None]
     if not slots:
         return {"position": None, "slots": {}}
@@ -407,7 +355,7 @@ def rope_selfcheck(adapter: ModelAdapter, *, ids: Sequence[int] | None = None, p
         raise RopeSelfCheckError(f"{adapter.spec.name}: no rotary module to check the codecs against")
     for name, codec in codecs.items() if static else ():
         what = f"{adapter.spec.name} slot {name} ({dict(describe(codec.rope))})"
-        if live_rope is not None:     # a per-layer-type rotary module (Gemma-4): the slot's own frequency set
+        if live_rope is not None:     # per-layer-type rotary module (Gemma-4)
             live, scaling, rtype = live_rope(name)
         else:
             assert rot is not None
@@ -432,8 +380,7 @@ def rope_selfcheck(adapter: ModelAdapter, *, ids: Sequence[int] | None = None, p
     pos0 = torch.arange(n, device=dev)[None]
     pos_p = pos0 + p
     low = adapter.dtype in (torch.bfloat16, torch.float16)
-    # float32 caches: cos / sin of angles up to P rad carry ~P * 2^-24 absolute error, so the shift tolerance grows
-    # with P (the real Gemma-4-31B at fp32, P = 262136: 3.9e-4); a wrong rope is off by O(1)
+    # fp32: cos / sin error grows ~P * 2^-24 with the angle, so the shift tolerance scales with P; a wrong rope is O(1)
     tol_shift = SELFCHECK_TOL["shift"]["low"] if low else max(SELFCHECK_TOL["shift"]["fp32"], 4e-9 * p)
     tol_rt = SELFCHECK_TOL["round_trip"]["low" if low else "fp32"]
     with torch.no_grad():
@@ -444,8 +391,7 @@ def rope_selfcheck(adapter: ModelAdapter, *, ids: Sequence[int] | None = None, p
     for s in slots:
         layer = s.layers[0]
         a, b, r = s0[s.name][layer], s_p[s.name][layer], back[s.name][layer]
-        # a slot kept only on a tail of the positions by from_slots (a sliding window shorter than the check, e.g.
-        # Gemma-4 test configs) round-trips that tail
+        # a slot kept only on a tail of positions by from_slots (short sliding window) round-trips that tail
         shift, rt = _rel(a, b), _rel(a[:, -int(r.shape[1]):], r)
         what = f"{adapter.spec.name} slot {s.name} ({dict(describe(s.rope))})"
         if shift > tol_shift:

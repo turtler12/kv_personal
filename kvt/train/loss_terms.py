@@ -1,32 +1,9 @@
-"""Stage-2 loss terms (``LossConfig.terms`` -> the ``LOSS_TERMS`` registry) and the held-out selection KL. Pure tensor
-math (no models).
+"""Stage-2 loss terms (``LossConfig.terms`` -> the ``LOSS_TERMS`` registry) and the held-out selection KL; pure tensor
+math.
 
-Inputs are PACKED over supervised rows: ``student.logits`` / ``teacher.logits`` [N, V] (any float dtype; every KL is
-computed on ``float()`` log-softmaxes, as the old ``distill.full_forward_kl``), ``student.example`` [N] = the example
-of each supervised row (every example 0..n-1 has at least one), kept on the host (page-locked on CUDA) so the example
-count and the segment sums never wait on the device. A term returns one value per example [n]; the loss of an
-example = sum over ``LossConfig.terms`` of weight x value, and :func:`reduce_weights` turns ``LossConfig.reduce`` into
-the per-example weights of a step.
-
-Terms (a new kind = one ``@register_term`` function + its schema arm; an absent term is off):
-
-* ``kl``: mean over the example's rows of the forward ``KL(teacher || student)`` = ``sum p_t (log p_t - log p_s)``
-  (``divergence = "forward"``) or the reverse ``KL(student || teacher)``. With ``teacher_topk`` the teacher is its
-  renormalised top-K support (``topk_values`` / ``topk_indices`` [N, K]) and the row value is the BIASED old
-  ``topk_forward_kl``: ``sum_K q (log(q + 1e-9) - log p_s[idx])`` (forward only).
-* per-layer terms (``trace`` set on both sides, packed per layer: ``attn_out`` / ``hidden`` [N, d], ``attn_probs``
-  [N, H, K] over the example's real keys in sequence order, zero beyond), on every ``layer_every``-th traced layer plus
-  the last: ``attn_out`` / ``hidden`` = ``sum ||s - t||^2 / (sum ||t||^2 + 1e-6)`` over the example's rows;
-  ``attn_map`` = the mean over (rows, heads) of ``sum_k t (log t - log s)``, both clamped at 1e-12; each averaged over
-  its layers (old ``distill.PerLayerCapture.loss``).
-
-Checkpoint selection always uses the forward KL (exact, or top-K for a top-K teacher, as the old held-out check),
-whatever the divergence: :func:`selection_kl_per_example` (``GlobalsConfig.stage2.heldout_metric = "forward_kl"``).
-
-Copy-weighted KL (``KLTerm.copy_weight`` > 0): ``student.copy`` [N] marks the copy rows (:func:`copy_rows`, built on
-the host from token ids by ``PairObjective``, no forward); the ``kl`` term and the selection KL become the weighted
-mean over the example's rows with weight ``1 + copy_weight`` on copy rows (:func:`weighted_mean`). ``copy_weight = 0``
-takes the old :func:`segment_mean` path (bitwise).
+Inputs are packed over supervised rows (logits [N, V], ``student.example`` [N] on the host); every KL is computed on
+fp32 log-softmaxes and a term returns one value per example [n]. Selection always uses the forward KL (top-K for a top-K
+teacher); ``copy_weight = 0`` keeps the plain row mean bitwise.
 """
 
 from __future__ import annotations
@@ -50,7 +27,7 @@ REL_MSE_EPS = 1e-6
 PROB_FLOOR = 1e-12
 
 
-# ------------------------------------------------------------------------------------------------- row values
+# --- row values ---
 def forward_kl_rows(teacher_logits: Tensor, student_logits: Tensor) -> Tensor:
     """[N] exact forward KL(teacher || student) per row (fp32)."""
     tp = torch.log_softmax(teacher_logits.float(), dim=-1)
@@ -81,15 +58,13 @@ def segment_mean(values: Tensor, example: Tensor, n: int) -> Tensor:
 
 
 def weighted_mean(values: Tensor, example: Tensor, n: int, copy: Tensor, copy_weight: float) -> Tensor:
-    """[n] per-example weighted mean of ``values`` [N], weight ``1 + copy_weight`` on rows where ``copy`` [N] is true
-    and 1 elsewhere."""
+    """[n] per-example weighted mean of ``values`` [N], weight ``1 + copy_weight`` where ``copy`` [N] is true."""
     w = 1.0 + copy_weight * copy.to(values.device, torch.float32, non_blocking=True)
     return segment_sum(values * w, example, n) / segment_sum(w, example, n)
 
 
 def row_mean(values: Tensor, student: StudentOut, copy_weight: float) -> Tensor:
-    """[n] per-example row mean: :func:`segment_mean` (``copy_weight = 0``: the old path) or the copy-weighted
-    :func:`weighted_mean`."""
+    """[n] per-example row mean: :func:`segment_mean` if ``copy_weight = 0``, else :func:`weighted_mean`."""
     n = n_examples_of(student)
     if copy_weight == 0:
         return segment_mean(values, student.example, n)
@@ -99,16 +74,14 @@ def row_mean(values: Tensor, student: StudentOut, copy_weight: float) -> Tensor:
 
 
 def copy_rows(prefix: Sequence[int], cont: Sequence[int], ngram: int) -> list[bool]:
-    """One flag per continuation row: row j (the distribution after ``cont[j]``) predicts ``cont[j + 1]``; it is a
-    copy row when the ``ngram`` tokens ``seq[p + j + 2 - ngram .. p + j + 1]`` of ``seq = prefix + cont`` (the
-    predicted token and its ``ngram - 1`` predecessors, which may start inside the prefix; ``p = len(prefix)``) occur
-    contiguously somewhere in ``prefix``. The last row predicts past the continuation: never a copy row; a row whose
-    n-gram would start before the sequence is not one either."""
+    """One flag per continuation row: True when the predicted token and its ``ngram - 1`` predecessors occur
+    contiguously in ``prefix``; the last row is never a copy row.
+    """
     p, seq = len(prefix), (*prefix, *cont)
     grams = {tuple(prefix[i:i + ngram]) for i in range(p - ngram + 1)}
     out = []
     for j in range(len(cont)):
-        end = p + j + 2                          # exclusive end: the predicted token is seq[p + j + 1]
+        end = p + j + 2  # exclusive end: the predicted token is seq[p + j + 1]
         out.append(end <= len(seq) and end - ngram >= 0 and tuple(seq[end - ngram:end]) in grams)
     return out
 
@@ -124,8 +97,7 @@ def _topk_rows(teacher: TeacherOut, student: StudentOut) -> Tensor:
 
 
 def selection_kl_per_example(student: StudentOut, teacher: TeacherOut, copy_weight: float = 0.0) -> Tensor:
-    """[n] the held-out selection KL: exact forward KL, or the top-K forward KL for a top-K teacher; the row mean is
-    copy-weighted with the KL term's ``copy_weight`` (:func:`row_mean`; 0 = the old unweighted mean)."""
+    """[n] the held-out selection KL: exact (or top-K) forward KL, row mean copy-weighted like the KL term."""
     if teacher.logits is None:
         rows = _topk_rows(teacher, student)
     else:
@@ -133,11 +105,12 @@ def selection_kl_per_example(student: StudentOut, teacher: TeacherOut, copy_weig
     return row_mean(rows, student, copy_weight)
 
 
-# ------------------------------------------------------------------------------------------------- the registry
+# --- the registry ---
 @dataclass(frozen=True)
 class LossTerm:
-    """A loss term: ``fn(term_cfg, student, teacher) -> [n]``; ``trace`` = the ``PerLayerTrace`` field it reads on
-    both sides (None: final logits only); ``requires`` = the receiver capability that trace needs."""
+    """A loss term ``fn(term_cfg, student, teacher) -> [n]``; ``trace`` = the per-layer field it reads (None: logits
+    only).
+    """
 
     fn: Callable[[LossTermConfig, StudentOut, TeacherOut], Tensor]
     trace: str | None = None
@@ -191,21 +164,20 @@ def _rel_mse(s: Tensor, t: Tensor, example: Tensor, n: int) -> Tensor:
     return segment_sum(((s - t) ** 2).sum(-1), example, n) / (segment_sum((t ** 2).sum(-1), example, n) + REL_MSE_EPS)
 
 
-ATTN_KL_ROWS = 128      # rows per checkpointed chunk of the attention KL (memory only: each row its own reduction)
+ATTN_KL_ROWS = 128  # memory only: each row is its own reduction
 
 
 def _attn_kl_rows(s: Tensor, t: Tensor) -> Tensor:
     """[R] per row of ``s`` / ``t`` [R, H, K]: ``sum_k t (log t - log s)`` (both clamped), mean over heads (fp32)."""
     t = t.float().to(s.device).clamp_min(PROB_FLOOR)
     s = s.float().clamp_min(PROB_FLOOR)
-    return (t * (t.log() - s.log())).sum(-1).mean(-1)   # sum over keys, mean over heads
+    return (t * (t.log() - s.log())).sum(-1).mean(-1)
 
 
 def _attn_kl(s: Tensor, t: Tensor, example: Tensor, n: int) -> Tensor:
-    """Per example the row mean of :func:`_attn_kl_rows`. With a gradient, ``ATTN_KL_ROWS`` rows at a time under
-    non-reentrant checkpointing: backward re-runs a chunk's fp32 terms instead of keeping them (at 1024 rows x 32
-    heads x 9216 keys one fp32 copy is 1.2 GB, and the plain graph keeps about three per traced layer); the same
-    values per row."""
+    """Per example the row mean of :func:`_attn_kl_rows`, checkpointed in ``ATTN_KL_ROWS`` chunks under grad (same
+    values).
+    """
     if not (torch.is_grad_enabled() and s.requires_grad) or s.shape[0] <= ATTN_KL_ROWS:
         return segment_mean(_attn_kl_rows(s, t), example, n)
     from torch.utils.checkpoint import checkpoint
@@ -222,7 +194,7 @@ def _per_layer(field: str, dist: Callable[[Tensor, Tensor, Tensor, int], Tensor]
         s_map, t_map = getattr(student.trace, field), getattr(teacher.trace, field)
         if not s_map or sorted(s_map) != sorted(t_map):
             raise ValueError(f"{field}: student layers {sorted(s_map)} != teacher layers {sorted(t_map)}")
-        keys = sorted(s_map)          # every traced layer; the last one is every term's last
+        keys = sorted(s_map)  # every traced layer; the last one is every term's last
         layers = [i for i in keys if (i + 1) % cfg.layer_every == 0 or i == keys[-1]]  # type: ignore[union-attr]
         n = n_examples_of(student)
         return torch.stack([dist(s_map[i], t_map[i], student.example, n) for i in layers]).mean(0)
@@ -234,15 +206,14 @@ register_term("hidden", trace="hidden", requires=Capability.ATTENTION_PROBS)(_pe
 register_term("attn_map", trace="attn_probs", requires=Capability.ATTENTION_PROBS)(_per_layer("attn_probs", _attn_kl))
 
 
-# ------------------------------------------------------------------------------------------------- the loss
+# --- the loss ---
 def compute_loss(cfg: LossConfig, student: StudentOut, teacher: TeacherOut) -> Tensor:
     """[n] per-example loss = sum over the terms of weight x term value."""
     return sum(t.weight * LOSS_TERMS[k].fn(t, student, teacher) for k, t in cfg.terms.items())  # type: ignore[return-value]
 
 
 def reduce_weights(reduce: str, examples: Sequence[Example]) -> list[float]:
-    """Per-example weights of one step, summing to 1: ``example_mean`` = equal; ``token_mean`` = by supervised rows
-    (a mean over every supervised row of the step for row-mean terms)."""
+    """Per-example weights of one step, summing to 1: ``example_mean`` = equal; ``token_mean`` = by supervised rows."""
     w = [1.0 if reduce == "example_mean" else float(sum(e.mask)) for e in examples]
     total = sum(w)
     return [x / total for x in w]

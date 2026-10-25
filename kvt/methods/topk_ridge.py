@@ -1,8 +1,6 @@
-"""Stage1 top-k R^2 ridge (the original ``ridge`` method): source layers ranked per target layer by the mean
-single-source same-head ridge R^2 over ``score_slots`` (probe lambda ``score_lam``, read off the moments), the top-k
-layers' slot features (routed, slot-major) -> ridge (``lam``, centered when ``center``, ``GlobalsConfig.fit``
-solve dtype) per (target layer, slot); every k of ``k_candidates`` is fitted (no early stop), then the k rule
-(:func:`kvt.methods.select_k.select`, which also records each candidate's held-out NRMSE as a diagnostic).
+"""Stage-1 top-k R^2 ridge: source layers ranked per target layer by single-source ridge R^2 over ``score_slots``,
+the top-k layers' features -> ridge per (target layer, slot); every k of ``k_candidates`` is fitted, then
+:func:`kvt.methods.select_k.select` picks k.
 """
 
 from __future__ import annotations

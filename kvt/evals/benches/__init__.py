@@ -1,29 +1,7 @@
-"""The bench registry: every kept benchmark loader, a ``kvt.evals.base.Bench`` (DECISIONS #8 + PLAN: what the plots
-of record, their arms and the task maps / controls use). A new bench = a loader + one entry here; its evals' prompt
-templates live in ``configs/evals/*.toml``, its limits in ``globals.toml [benches.<name>]``.
+"""The bench registry: every kept benchmark loader (a ``kvt.evals.base.Bench``), one instance per name.
 
-=====================  ===========================================  ==========================================
-bench                  loader                                       task split file (``taskdata/<task>-v1``)
-=====================  ===========================================  ==========================================
-hellaswag, piqa,       options.OptionBench (option-text NLL)        -
-arc_challenge
-quality_d50q10         options.OptionBench                          quality
-contractnli_d50q10     options.OptionBench                          contractnli
-bamboo_paperqa_16k     options.OptionBench                          bamboo
-longhealth_test        options.OptionBench                          longhealth (the train / val patients)
-longbench2             options.OptionBench (all 503 questions)      - (its 28k-32k pool overlaps the eval)
-zebralogic             reasoning.ZebraBench (every grid size)       - (its pool used the other sizes)
-zebralogic_cot         reasoning.ZebraBench                         -
-deveval, bcb           generation (frozen eval files; DevEval v2:   deveval, bcb
-                       pin eval-deveval-v2, no length rule)
-qmsum                  generation.QmsumBench (all 281 queries)      qmsum (train / val meetings)
-math500                reasoning.Math500Bench                       math500
-ruler                  longctx.RulerBench (pin eval-longctx)        -
-ruler_gen              longctx.RulerBench (pin in its globals)      -
-ruler_vt               longctx.RulerBench (ruler's tasks subset)    -
-mrcr                   longctx.MrcrBench (pin eval-longctx)         -
-locomo                 locomo.LocomoBench (pin eval-locomo-v1)      -
-=====================  ===========================================  ==========================================
+A new bench = a loader + one entry here; its prompt templates live in ``configs/evals/*.toml``, its limits in
+``globals.toml [benches.<name>]`` and its task split (if any) in ``taskdata/<task>-v1``.
 """
 
 from __future__ import annotations
@@ -41,7 +19,7 @@ BENCHES: dict[str, BenchBase] = {b.name: b for b in (
     *option_benches(),
     ZebraBench(name="zebralogic", version="v2"),
     ZebraBench(name="zebralogic_cot", version="v2"),
-    DevEvalBench(name="deveval", task="deveval", version="v2"),   # v2: eval-deveval-v2 (no 28k Qwen3 rule)
+    DevEvalBench(name="deveval", task="deveval", version="v2"),  # eval-deveval-v2, no length rule
     QmsumBench(name="qmsum", task="qmsum", version="v2"),
     Math500Bench(name="math500", task="math500"),
     BcbBench(name="bcb", task="bcb"),

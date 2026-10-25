@@ -1,19 +1,6 @@
-"""Where the bench loaders read their pinned inputs, and a tokenizer-keyed length cache.
-
-Two declared data pins (SCHEMAS.md section 13; restored to hot before an eval step, never fetched by it):
-
-* ``data/eval-raw/``: raw files in the old ``$HF_HOME/kvt-raw`` layout (BAMBOO jsonl, LongBench v2 ``data.json``,
-  ZebraLogic / MATH-500 files under ``reason/<repo>/<rev12>/``, the QMSum release, the frozen DevEval / BCB eval
-  files, the task-split files ``taskdata/<bench>-v1.json``).
-* ``data/eval-hf-datasets/``: the ``datasets`` cache of the HF-hosted benches (HellaSwag, PIQA, ARC, QuALITY,
-  ContractNLI and LongHealth parquet), read with ``load_dataset`` at the pinned revisions exactly as the old loaders
-  did (row order defines the item ids).
-
-A missing file raises ``FileNotFoundError`` naming the pin: eval steps never download. No eval item set depends on a
-tokenizer (lily-merge 2026-10-23: the one pinned filter tokenizer, ``globals [items].filter_tokenizer``, was removed;
-each pair's windows are counted in each model's own tokenizer, ``kvt.evals.lengths``). :func:`count_tokens` caches
-counts in ``_hot/tokcache`` under the tokenizer's content digest.
-"""
+"""Where the bench loaders read their pinned inputs (``data/eval-raw/`` raw files, ``data/eval-hf-datasets/`` the HF
+``datasets`` cache), and a tokenizer-keyed length cache. A missing file raises ``FileNotFoundError`` naming the pin:
+eval steps never download. No eval item set depends on a tokenizer."""
 
 from __future__ import annotations
 
@@ -38,8 +25,7 @@ HF_PIN = "eval-hf-datasets"
 
 
 def raw_file(rel: str, pin: str = RAW_PIN) -> Path:
-    """``<hot>/data/<pin>/<rel>`` (default the ``eval-raw`` pin; a bench with its own eval-file pin names it, e.g.
-    DevEval's ``eval-deveval-v2``); raises when the pin lacks it."""
+    """``<hot>/data/<pin>/<rel>`` (default the ``eval-raw`` pin); raises when the pin lacks it."""
     p = paths.hot(f"{paths.data_rel(pin)}/{rel}")
     if not p.exists():
         raise FileNotFoundError(f"{p} missing: data pin {pin!r} lacks {rel} (restore the pin; evals never fetch)")
@@ -73,8 +59,7 @@ def hf_dataset(dataset_id: str, *, name: str | None, split: str, revision: str) 
 
 
 def parquet_url(url: str, *, split: str) -> Sequence[Mapping[str, Any]]:
-    """``load_dataset("parquet", data_files={split: url})`` from the pinned datasets cache (old ContractNLI /
-    LongHealth readers: the Hub's parquet files at a pinned commit)."""
+    """``load_dataset("parquet", data_files={split: url})`` from the pinned datasets cache."""
     from datasets import load_dataset
 
     return load_dataset("parquet", data_files={split: url}, split=split, cache_dir=_hf_cache())
@@ -85,15 +70,14 @@ _DIGESTS: weakref.WeakKeyDictionary[object, str] = weakref.WeakKeyDictionary()
 
 
 def tokenizer_digest(tok: PreTrainedTokenizerBase) -> str:
-    """sha256 (16 hex) of the tokenizer's serialized backend (its vocabulary, merges, normalizer and pre-tokenizer):
-    two tokenizers with one digest count tokens alike."""
+    """sha256 (16 hex) of the tokenizer's serialized backend: equal digests count tokens alike."""
     if tok not in _DIGESTS:
         backend = getattr(tok, "backend_tokenizer", None)
         if backend is not None:
             blob = backend.to_str()
         elif hasattr(tok, "get_vocab"):
             blob = json.dumps(sorted(tok.get_vocab().items()))
-        else:   # a vocabulary-less stand-in (tests): its class and size
+        else:  # a vocabulary-less stand-in (tests)
             blob = json.dumps([type(tok).__qualname__, getattr(tok, "vocab_size", None)])
         _DIGESTS[tok] = hashlib.sha256(blob.encode()).hexdigest()[:16]
     return _DIGESTS[tok]
@@ -101,8 +85,8 @@ def tokenizer_digest(tok: PreTrainedTokenizerBase) -> str:
 
 def count_tokens(name: str, tok: PreTrainedTokenizerBase, texts: Mapping[str, str | None],
                  compute: Callable[[str], int] | None = None) -> dict[str, int]:
-    """key -> token count of ``texts[key]`` with ``tok`` (``add_special_tokens=False``); a None text counts -1 (too long
-    to tokenize). Cached as ``_hot/tokcache/<name>-<tokenizer digest>.json`` (only ever grows)."""
+    """key -> token count of ``texts[key]`` (no special tokens; None counts -1), cached in ``_hot/tokcache`` under the
+    tokenizer digest."""
     path = paths.tokcache_dir() / f"{name}-{tokenizer_digest(tok)}.json"
     have: dict[str, int] = json.loads(read_text(path)) if path.exists() else {}
     todo = [k for k in texts if k not in have]

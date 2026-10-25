@@ -1,10 +1,7 @@
 """Token-count cache for deterministic doc selection: ``_hot/tokcache/docs-<pin sha>-<tokenizer digest>.json``.
 
-Selection walks a dataset in canonical key order and keeps the docs that reach a length; counting (encoding) every
-candidate again on each fit is the slow part for long docs, so counts are cached per (dataset pin, tokenizer content
-digest) and keyed by ``"<row>:<text sha16>"``: a row whose text changed is a different entry, never a stale count.
-Counts are ``len(tok.encode(text, add_special_tokens=False))`` of the text as selection normalises it (stripped).
-The cache only ever grows; it is hot-only (never pushed) and changes no result, only speed.
+Keyed by ``"<row>:<text sha16>"`` so changed text is a new entry, never a stale count; counts are
+``len(tok.encode(text.strip(), add_special_tokens=False))``. Grow-only, hot-only; affects speed, never results.
 """
 
 from __future__ import annotations
@@ -28,8 +25,7 @@ FORMAT = "kvt-tokcache-v1"
 
 
 class TokCache:
-    """Token counts of one dataset pin's rows under one tokenizer (see the module docstring). ``dataset_pin`` is any
-    stable pin string (``pool:generic-mix-v1@<file sha>``, an ``hf`` spec, ...)."""
+    """Token counts of one dataset pin's rows under one tokenizer; ``dataset_pin`` is any stable pin string."""
 
     def __init__(self, dataset_pin: str, tok: PreTrainedTokenizerBase) -> None:
         self.dataset_pin = dataset_pin
@@ -58,7 +54,7 @@ class TokCache:
             self._dirty = True
 
     def flush(self) -> None:
-        """Write the cache if it gained entries (atomic; the file only ever grows)."""
+        """Write the cache if it gained entries (atomic)."""
         if not self._dirty:
             return
         self.path.parent.mkdir(parents=True, exist_ok=True)

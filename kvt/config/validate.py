@@ -1,46 +1,8 @@
-"""Cross-file config checks: the rules ``kvt run --plan`` enforces before any step runs, so a pair or pipeline that
-cannot run as written fails at plan time with every problem listed, never mid-run. One config's own rules live in
-its ``_check`` (``kvt/config/schema.py``); here are the rules that need several files: pair x models x endpoints, and
-pipeline job x pair x models x evals x endpoints x prompt sets.
+"""Cross-file config checks ``kvt run --plan`` enforces before any step runs, so a broken pair or pipeline fails at
+plan time with every problem listed, never mid-run.
 
-``check_pair`` / ``check_pipeline`` collect every problem and raise ONE :class:`ConfigError` listing them
-(``check_job`` returns a job's problems). :func:`validate_all` loads the whole ``configs/`` tree and checks every
-recipe, pair and pipeline (the tests and ``kvt list`` run it). Docs: ``docs/CONFIGS.md`` (what each kind references).
-
-Rules (DECISIONS item in brackets). A pair (``check_pair``):
-
-* **Effort**: an endpoint standing for a model with a ``chat_options.effort`` sends the same effort.
-* **Tokenizers** (#20): when fingerprints are given (``kvt run --plan`` computes them from the pinned tokenizer files,
-  ``kvt.models.registry``), source and receiver must share one.
-
-A job on its pair (``check_job``):
-
-* **Evals** (#8, #25): every name is an eval id or a suite; ``n`` keys are job evals; extra ``natives`` name known
-  models without a pair backend, on a non-legacy endpoint of that model.
-* **Arms** (#25): ``native`` / ``qonly`` name ``source`` / ``receiver`` or an extra model with a native backend (the
-  pair's or the job's); ``map`` / ``control`` patterns match at least one of the job's maps / controls.
-* **Eval scopes** (#21 / #30): an explicit list is a subset of the job's evals (``own_task`` = the job's evals of the
-  recipe's bench with its traces / prompts eval's thinking flag; it may select none: trained, not evaluated).
-* **References**: every trace consumer names a ``traces`` eval of its bench whose generation budget holds its
-  training ``trace_tokens`` (+ ``globals.traces.think_margin`` when thinking; DECISIONS #41) and whose ``n`` covers
-  its train items; every SFT control's ``prompts_eval`` / ``target_eval`` exist with the right mode, bench and task
-  splits; every self-study recipe names an existing prompt set.
-* **Thinking** (#23), through the ONE resolver ``kvt.models.thinking``: every job generation eval's mode is served
-  (``resolve_thinking``) by the receiver locally (mapped arms), by each native model on its backend and by the source
-  locally when a control runs (the job picks the thinking modes, ``think``, and may pin one per dataset: a
-  never-thinking receiver runs ``think = ["off"]``, e.g. ``zebralogic@off`` = its visible-CoT protocol); every stage-2 recipe / control's ``supervise`` passes ``check_supervise`` against the
-  receiver and the backend its data comes from (the answers backend for stored self-study turns, local otherwise).
-* **Data tokenizers** (decision 4, lily-merge 2026-10-23; :func:`check_data_tokenizers`, run by ``kvt run --plan``
-  with the pinned tokenizers' fingerprints): every pool, prompt set, task data set and generated eval set a job's pair
-  reads was counted with the receiver's tokenizer.
-* **Lengths** (#32): every stage-1 ``context_len`` and stage-2 ``context_len`` is at most ``min(source,
-  receiver).context_max``. Evals have no length cap to check: each item runs within its pair's own window
-  (``kvt.evals.lengths``, fair-evals).
-
-A pipeline (``check_pipeline``, #4, ext A1 #15): jobs name known pairs and pass ``check_job`` (whether each step's
-GPUs fit the pod is the plan's check, ``kvt.pipeline.dag``); every plotted pair is in a job (a plot draws its jobs' evals and arms) and a ladder plot's
-map is a map of each pair; a job that would call OpenRouter (an OpenRouter answers backend for a stored-answer recipe,
-an OpenRouter native, a judge-scored eval) needs ``allow_paid``.
+``check_pair`` / ``check_pipeline`` raise ONE :class:`ConfigError` listing all problems (``check_job`` returns them);
+:func:`validate_all` checks the whole ``configs/`` tree. Single-config rules live in ``kvt/config/schema.py``.
 """
 
 from __future__ import annotations
@@ -109,7 +71,7 @@ def _entry_thinking(entry: object, evals: EvalRegistry) -> bool | None:
 
 
 def scope_evals(entry: object, selection: tuple[str, ...], evals: EvalRegistry) -> tuple[str, ...]:
-    """The evals a map / control entry's arm runs on (``MapEntry.evals`` / ``ControlEntry.evals`` rule)."""
+    """The evals a map / control entry's arm runs on."""
     scope = entry.evals   # type: ignore[attr-defined]
     if scope == "selection":
         return selection
@@ -163,12 +125,12 @@ def _thinking_problem(fn: object, *args: object) -> str | None:
 
 def check_pair(pair: PairConfig, *, models: Mapping[str, ModelSpec], endpoints: Mapping[str, OpenRouterEndpoint],
                fingerprints: Mapping[str, str] | None = None) -> None:
-    """The model-level rules of one pair (module docstring); raises one ConfigError listing every problem."""
+    """The model-level rules of one pair; raises one ConfigError listing every problem."""
     out = [f"no model {m!r}" for m in (pair.source, pair.receiver, *pair.backends.natives) if m not in models]
     for ep_spec in (pair.backends.answers, *pair.backends.natives.values()):
         ep = _endpoint_of(ep_spec, endpoints)
         if ep is not None and ep.model in models:
-            opts = models[ep.model].chat_options      # GLM-5 "effort", Qwen3.8 "reasoning_effort": the rendered head
+            opts = models[ep.model].chat_options  # the rendered head (GLM-5 "effort", Qwen3.8 "reasoning_effort")
             for key in ("effort", "reasoning_effort"):
                 eff = opts.get(key)
                 if eff is not None and ep.effort != eff:
@@ -190,7 +152,7 @@ def job_natives(pair: PairConfig, job: JobConfig) -> dict[str, str]:
 def check_job(pair: PairConfig, job: JobConfig, *, models: Mapping[str, ModelSpec], evals: EvalRegistry,
               endpoints: Mapping[str, OpenRouterEndpoint], prompts: Mapping[str, PromptSetConfig],
               rules: GlobalsConfig) -> list[str]:
-    """Every cross-file rule of one job on its pair (module docstring): the problems found."""
+    """Every cross-file rule of one job on its pair: the problems found."""
     if pair.source not in models or pair.receiver not in models:
         return []                                                         # check_pair reports it
     out: list[str] = []
@@ -220,7 +182,6 @@ def check_job(pair: PairConfig, job: JobConfig, *, models: Mapping[str, ModelSpe
     out += [f"unknown map {m!r}" for m in job.maps if m not in maps]
     out += [f"unknown control {c!r}" for c in job.controls if c not in controls]
 
-    # arms
     for arm in job.arms:
         kind, _, what = arm.partition(":")
         if kind in ("native", "qonly"):
@@ -231,7 +192,6 @@ def check_job(pair: PairConfig, job: JobConfig, *, models: Mapping[str, ModelSpe
         elif kind == "control" and not fnmatch.filter(controls, what):
             out.append(f"arm {arm!r}: no control of the job matches")
 
-    # entries: scopes, references, thinking, lengths
     from kvt.models.thinking import check_supervise, resolve_thinking
 
     window = min(src.context_max, rcv.context_max)
@@ -239,7 +199,7 @@ def check_job(pair: PairConfig, job: JobConfig, *, models: Mapping[str, ModelSpe
     answers_backend = BackendId.parse(pair.backends.answers, endpoints)
     entries: list[tuple[str, object]] = [*(("maps." + k, v) for k, v in maps.items()),
                                          *(("controls." + k, v) for k, v in controls.items())]
-    for where, entry in entries:   # an own_task entry may select none of the job's evals: trained, not evaluated
+    for where, entry in entries:  # an own_task entry may select no evals
         scope = entry.evals   # type: ignore[attr-defined]
         if isinstance(scope, tuple):
             out += [f"{where}.evals: {i!r} is not one of the job's evals" for i in scope if i not in ids]
@@ -275,7 +235,6 @@ def check_job(pair: PairConfig, job: JobConfig, *, models: Mapping[str, ModelSpe
         if msg:
             out.append(f"{where}: {msg} (#23)")
 
-    # evals x models / backends
     runs = [(pair.receiver, local)]                                       # mapped arms decode locally
     runs += [(m, BackendId.parse(b, endpoints)) for m, b in natives.items() if m in models]
     if controls:
@@ -292,8 +251,7 @@ def check_job(pair: PairConfig, job: JobConfig, *, models: Mapping[str, ModelSpe
 def check_pipeline(pipe: PipelineConfig, *, pairs: Mapping[str, PairConfig], models: Mapping[str, ModelSpec],
                    evals: EvalRegistry, endpoints: Mapping[str, OpenRouterEndpoint],
                    prompts: Mapping[str, PromptSetConfig], rules: GlobalsConfig) -> None:
-    """Every cross-file rule of one pipeline and its jobs (module docstring); raises one ConfigError listing every
-    problem."""
+    """Every cross-file rule of one pipeline and its jobs; raises one ConfigError listing every problem."""
     from kvt.scoring.base import SCORERS
 
     out: list[str] = []
@@ -345,8 +303,7 @@ TOKENIZER_PIN = re.compile(r"^[\w.-]+/[\w.-]+@[0-9a-f]{40}$")
 
 
 def pool_builds(root: Path | None = None) -> dict[str, str]:
-    """Pool pin -> the model whose tokenizer counted it: every ``configs/pools/*.toml [builds]`` entry (a model name,
-    or a table with a ``model`` key)."""
+    """Pool pin -> the model whose tokenizer counted it (every ``configs/pools/*.toml [builds]`` entry)."""
     from kvt.config.load import config_root, read_toml
 
     d = (config_root() if root is None else Path(root)) / "pools"
@@ -361,10 +318,8 @@ def pool_builds(root: Path | None = None) -> dict[str, str]:
 
 
 def pool_chat_formats(root: Path | None = None) -> dict[str, tuple[str, str]]:
-    """Pool pin -> how its chat docs are rendered: ``("none", "")`` for a rule without a ``chat`` family,
-    ``("model", <build model>)`` for a ``chat_render = "receiver"`` rule (the build model's own chat format), else
-    ``("format", <format>)`` = the format its units pin stores its chat units in (``configs/data_tokenizers.toml
-    [chat_units]``; ``""`` = not recorded)."""
+    """Pool pin -> how its chat docs are rendered: ``("none", "")``, ``("model", <build model>)`` or
+    ``("format", <format>)`` (``""`` = not recorded)."""
     from kvt.config.load import config_root, read_toml
 
     d = (config_root() if root is None else Path(root)) / "pools"
@@ -376,7 +331,7 @@ def pool_chat_formats(root: Path | None = None) -> dict[str, tuple[str, str]]:
             model = v.get("model") if isinstance(v, Mapping) else v
             units = v.get("units", rule.get("units")) if isinstance(v, Mapping) else rule.get("units")
             if "chat" not in rule.get("families", ()):          # type: ignore[operator]
-                out[pin] = ("none", "")                         # no chat docs (longdoc-v1)
+                out[pin] = ("none", "")
             elif rule.get("chat_render") == "receiver":
                 out[pin] = ("model", str(model))
             else:
@@ -385,8 +340,7 @@ def pool_chat_formats(root: Path | None = None) -> dict[str, tuple[str, str]]:
 
 
 def same_chat_units(a: ChatFormat, b: ChatFormat) -> bool:
-    """Chat formats ``a`` and ``b`` render a stage-1 chat unit (one exchange with a reasoning block,
-    ``kvt.models.chat.unit_text``) to the same text (Qwen3.5 and Qwen3.8 do; a Qwen3-markup unit and Gemma's do not)."""
+    """Whether chat formats ``a`` and ``b`` render a stage-1 chat unit to the same text."""
     from kvt.models.chat import Message, unit_text
 
     probe = (Message("user", "Q"), Message("assistant", "A", reasoning="R"))
@@ -394,9 +348,7 @@ def same_chat_units(a: ChatFormat, b: ChatFormat) -> bool:
 
 
 def same_chat_conversations(a: ChatFormat, b: ChatFormat) -> bool:
-    """Chat formats ``a`` and ``b`` render a whole multi-turn conversation (``kvt.models.chat.unit_text``, the pools'
-    ``multichat`` docs) to the same text (Qwen3.5 and Qwen3.8 do NOT: Qwen3.8 keeps an empty reasoning block on every
-    earlier assistant turn)."""
+    """Whether chat formats ``a`` and ``b`` render a whole multi-turn conversation to the same text."""
     from kvt.models.chat import Message, unit_text
 
     probe = (Message("user", "Q1"), Message("assistant", "A1"), Message("user", "Q2"), Message("assistant", "A2"))
@@ -404,7 +356,7 @@ def same_chat_conversations(a: ChatFormat, b: ChatFormat) -> bool:
 
 
 def pool_multichat(root: Path | None = None) -> set[str]:
-    """The pool pins whose rule has the ``multichat`` family (whole conversations in the build model's format)."""
+    """The pool pins whose rule has the ``multichat`` family."""
     from kvt.config.load import config_root, read_toml
 
     d = (config_root() if root is None else Path(root)) / "pools"
@@ -413,8 +365,7 @@ def pool_multichat(root: Path | None = None) -> set[str]:
 
 
 def data_tokenizers(root: Path | None = None) -> dict[str, object]:
-    """``configs/data_tokenizers.toml``: ``taskdata`` = the model that counted the task data, ``benches.<bench>`` =
-    data pin -> the model whose tokenizer generated that eval set."""
+    """``configs/data_tokenizers.toml``: ``taskdata`` model and ``benches.<bench>`` = data pin -> generating model."""
     from kvt.config.load import config_root, read_toml
 
     p = (config_root() if root is None else Path(root)) / "data_tokenizers.toml"
@@ -424,14 +375,10 @@ def data_tokenizers(root: Path | None = None) -> dict[str, object]:
 def check_data_tokenizers(pair: PairConfig, *, eval_ids: Iterable[str], models: Mapping[str, ModelSpec],
                           prompts: Mapping[str, PromptSetConfig], evals: EvalRegistry, rules: GlobalsConfig,
                           fingerprint: Callable[[ModelSpec], str], root: Path | None = None) -> list[str]:
-    """Decision 4 (lily-merge 2026-10-23): every data source a pair's maps, controls and evals read was counted with
-    the RECEIVER's tokenizer: the stage-1 / corpus pool (``configs/pools`` ``[builds]``; a pin in no rule is
-    refused), the self-study prompt set (``provenance.count_tokenizer``: each ``<id>@<rev>`` resolved to a configured
-    model, and its ``fingerprint`` when recorded), task data (``configs/data_tokenizers.toml`` ``taskdata``) and a
-    generated eval set (``[benches.<bench>]``); an unfilled pair data slot is refused too. Tokenizers compare by
-    ``(tokenizer_id, revision)`` first, else by fingerprint: the one recorded in ``configs/data_tokenizers.toml
-    [fingerprints]``, else ``fingerprint(spec)`` (``registry.tokenizer_fingerprint``; it raises when a pinned
-    tokenizer is not cached, which the caller reports as unchecked). Returns the problems."""
+    """Problems where a data source a pair reads was not counted with the RECEIVER's tokenizer.
+
+    Tokenizers compare by ``(tokenizer_id, revision)``, else by fingerprint; an uncached pinned tokenizer raises
+    (the caller reports it as unchecked)."""
     from kvt.config.load import load_models, unfilled_slots
 
     every = {**load_models(root=root), **models}
@@ -442,7 +389,7 @@ def check_data_tokenizers(pair: PairConfig, *, eval_ids: Iterable[str], models: 
     out: list[str] = []
 
     def fp_of(spec: ModelSpec) -> str:
-        """The recorded fingerprint of ``spec`` (configs/data_tokenizers.toml), else ``fingerprint(spec)``."""
+        """The recorded fingerprint of ``spec``, else ``fingerprint(spec)``."""
         got = recorded.get(spec.name) if isinstance(recorded, Mapping) else None
         return str(got) if got else fingerprint(spec)
 

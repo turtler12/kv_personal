@@ -1,11 +1,6 @@
-"""Model lookup and loading: ``configs/models/<name>.toml`` -> :class:`ModelSpec` (``kvt.config.load``), the adapter
-table (adapter kind -> class, imported lazily so CPU-only steps never import model code), the pinned HF config and
-tokenizer, ``load(spec, placement)`` and the tokenizer fingerprint (:func:`tokenizer_fingerprint`; a source and a
-receiver must share a tokenizer, DECISIONS #20).
-
-Files come from the model's own HF hub cache (``ModelSpec.hf_cache`` -> ``kvt.paths.weights_cache``); ``kvt weights``
-fetches the checkpoint AND the ``tokenizer_id@tokenizer_revision`` tokenizer files into that cache. Tests and tools
-pass ``cache_dir`` explicitly.
+"""Model lookup and loading: ``configs/models/<name>.toml`` -> :class:`ModelSpec`, the lazily imported adapter table,
+the pinned HF config/tokenizer, :func:`load` and :func:`tokenizer_fingerprint` (a source and receiver must share a
+tokenizer). Files come from the model's HF hub cache (``kvt weights`` fetches them); tests pass ``cache_dir``.
 """
 
 from __future__ import annotations
@@ -60,7 +55,7 @@ def hf_config(spec: ModelSpec, *, cache_dir: Path | str | None = None, local_fil
 
 
 def cache_spec(spec: ModelSpec, *, cache_dir: Path | str | None = None, local_files_only: bool = False) -> CacheSpec:
-    """The slot geometry of ``spec`` (its adapter's ``cache_spec_for`` on the pinned config; asserts the geometry)."""
+    """The slot geometry of ``spec`` via its adapter's ``cache_spec_for`` on the pinned config."""
     cfg = hf_config(spec, cache_dir=cache_dir, local_files_only=local_files_only)
     return adapter_class(spec.adapter).cache_spec_for(spec, cfg)
 
@@ -82,9 +77,7 @@ def resolve_prefill_chunk(spec: ModelSpec, speed: SpeedConfig) -> int | None:
 
 
 def load(spec: ModelSpec, placement: Placement, *, train: bool = False, speed: SpeedConfig) -> ModelAdapter:
-    """Load ``spec`` over ``placement`` with its adapter (weights at the pinned revision). The SDPA backends of its
-    GPUs are checked here (``kvt.models.base.sdpa_backends``), before any forward runs under autograd hooks or a CUDA
-    graph capture."""
+    """Load ``spec`` over ``placement`` with its adapter; checks its GPUs' SDPA backends before any forward."""
     import torch
 
     from kvt.models.base import sdpa_backends
@@ -97,10 +90,8 @@ def load(spec: ModelSpec, placement: Placement, *, train: bool = False, speed: S
 
 
 def tokenizer_fingerprint(tok: PreTrainedTokenizerBase) -> str:
-    """sha256 (16 hex) of what decides a tokenizer's ids: the vocabulary (token -> id), the added tokens (id, content,
-    special) and the backend's normalizer / pre-tokenizer / model / post-processor JSON. Two pins with equal
-    fingerprints tokenize every text identically (the Qwen3 pairs use different repos for one tokenizer, so the pin
-    names cannot be compared)."""
+    """sha256 (16 hex) of vocab, added tokens and backend pipeline JSON: equal fingerprints tokenize identically
+    (pin names can't be compared: some pairs use different repos for one tokenizer)."""
     from kvt.config.keys import h16
 
     backend = getattr(tok, "backend_tokenizer", None)

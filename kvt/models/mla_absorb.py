@@ -1,26 +1,8 @@
-"""Absorbed-MLA attention over the compressed cache (GLM-4.7-Flash ``glm4_moe_lite``, GLM-5.3 ``glm_moe_dsa``).
+"""Absorbed-MLA decode over the compressed latent cache (GLM-4.7-Flash, GLM-5.3), instead of re-expanding it.
 
-transformers' MLA attention re-expands the WHOLE cache at every step (``expand_kv``: ``kv_b_proj`` over [B, T, 512]
--> per-head keys / values [B, H, T, 192 + 256]), so one decode step costs O(B * T * H * 448) multiply-adds and
-[B, H, T, 448] of transient memory per layer. With ``kv_b_proj``'s weight split per head into W_uk [nope, 512] and
-W_uv [v, 512], the same attention is
-
-    score_h(t) = scaling * ((W_uk_h^T q_nope_h) . c_t + q_rot_h . k_rot_t)      (c_t = the cached latent)
-    out_h      = W_uv_h (sum_t p_h(t) c_t)
-
--- the absorbed form (DeepSeek-V2 / vLLM MLA decode): queries are mapped into the latent space once per step and the
-attention runs over [B, T, 512 + 64]. The DSA indexer runs unchanged (same top-k, same mask).
-
-Precision: an FP8 ``kv_b_proj`` quantises its activations DYNAMICALLY (per token, per 128-dim group, e4m3, scale =
-amax / 448), so the expanded path sees ``fq(c_t)``, not c_t; :func:`fake_quant` applies the same quantise-dequantise
-to the cached latents, with W dequantised blockwise (``kvt.models.fp8_grad.dequant_fp8_block``). The scores, softmax
-and context run in float32; what remains is accumulation order (float tolerance vs the expanded path).
-
-Use: :func:`install_absorbed_decode` patches every MLA attention module of a model, but the absorbed form only runs
-for one-query calls on a cache that opts in (``kvt_absorb = True``: the static decode state of
-``kvt.models.mla_dsa``); every other call (prefill, stage-2 forwards, plain DynamicCache decode) takes the
-transformers path unchanged. Both GLM families use it: the math is the same MLA (the old ``kvt/glm5_absorb.py``
-patched GLM-5.3 only, so Flash native decode differs from the old rows by float noise).
+Queries are mapped into the latent space once per step (``score = scaling * ((W_uk^T q) . c_t + q_rot . k_rot)``,
+``out = W_uv sum_t p(t) c_t``); FP8 latents are fake-quantised like the expanded path, so outputs match it up to
+float noise. Runs only for one-query calls on a cache with ``kvt_absorb = True``; every other call is unchanged.
 """
 
 from __future__ import annotations
@@ -37,8 +19,7 @@ FP8_MAX = 448.0
 
 
 def fake_quant(x: Tensor, group: int = 128) -> Tensor:
-    """Per-row, per-``group`` e4m3 quantise-dequantise with scale = amax / 448 (the dynamic activation quantisation
-    of the fine-grained FP8 linear); returns float32."""
+    """Per-``group`` e4m3 quantise-dequantise with scale = amax / 448, as the FP8 linear does; returns float32."""
     shape = x.shape
     g = x.reshape(*shape[:-1], shape[-1] // group, group).to(torch.float32)
     s = (g.abs().amax(-1, keepdim=True) / FP8_MAX).clamp_min(1e-12)
@@ -46,13 +27,12 @@ def fake_quant(x: Tensor, group: int = 128) -> Tensor:
 
 
 def is_mla_attention(m: nn.Module) -> bool:
-    """A transformers MLA attention module (compressed latent cache: ``kv_a_proj_with_mqa`` + ``kv_b_proj``)."""
+    """A transformers MLA attention module."""
     return hasattr(m, "kv_b_proj") and hasattr(m, "kv_a_proj_with_mqa") and hasattr(m, "kv_lora_rank")
 
 
 def absorb_weights(attn: nn.Module) -> tuple[Tensor, Tensor, bool]:
-    """(W_uk [H, nope, C], W_uv [H, v, C]) float32 on the layer's device (cached on the module), and whether
-    ``kv_b_proj`` is FP8 (then the latents are fake-quantised before use)."""
+    """(W_uk [H, nope, C], W_uv [H, v, C] float32, ``kv_b_proj`` is FP8), cached on the module."""
     cached = attn.__dict__.get("_kvt_absorb")
     if cached is not None:
         return cached
@@ -71,8 +51,7 @@ def absorb_weights(attn: nn.Module) -> tuple[Tensor, Tensor, bool]:
 
 
 def rotate(attn: nn.Module, q_rot: Tensor, k_rot: Tensor, cos: Tensor, sin: Tensor) -> tuple[Tensor, Tensor]:
-    """The attention module's own RoPE of (queries [B, H, S, r], keys [B, 1, S, r]): interleaved or not per the
-    model type's rule (:func:`kvt.models.mla_dsa.rope_interleave`, the same rule the slots' RopeSpec records)."""
+    """The module's own RoPE (interleaved or not per model type) of queries [B, H, S, r] and keys [B, 1, S, r]."""
     from kvt.models.mla_dsa import rope_interleave
 
     mod = sys.modules[type(attn).__module__]
@@ -81,8 +60,7 @@ def rotate(attn: nn.Module, q_rot: Tensor, k_rot: Tensor, cos: Tensor, sin: Tens
 
 
 def queries(attn: nn.Module, hidden: Tensor) -> tuple[Tensor | None, Tensor, Tensor]:
-    """(q_resid [B, S, q_lora] or None, q_pass [B, H, S, nope], q_rot [B, H, S, r] before RoPE) as the module
-    computes them."""
+    """(q_resid or None, q_pass [B, H, S, nope], q_rot [B, H, S, r] before RoPE) as the module computes them."""
     bsz, seq = hidden.shape[:-1]
     if getattr(attn, "q_lora_rank", None) is None:
         q_resid, q_states = None, attn.q_proj(hidden)
@@ -96,9 +74,7 @@ def queries(attn: nn.Module, hidden: Tensor) -> tuple[Tensor | None, Tensor, Ten
 
 def latent_scores(attn: nn.Module, q_pass: Tensor, q_rot: Tensor, latent: Tensor, rope_k: Tensor
                   ) -> tuple[Tensor, Tensor]:
-    """Absorbed attention logits: (scores [B, H, S, T] float32 incl. ``attn.scaling``, the float32 latents used
-    [B, T, C]) for queries ``q_pass`` / RoPE'd ``q_rot`` [B, H, S, .] over the cache ``latent`` [B, T, C] and
-    RoPE'd ``rope_k`` [B, T, r]."""
+    """(scaled float32 scores [B, H, S, T], float32 latents used [B, T, C]) over the cached ``latent`` / ``rope_k``."""
     w_uk, _w_uv, fp8 = absorb_weights(attn)
     lat = fake_quant(latent) if fp8 else latent.to(torch.float32)
     q_lat = torch.einsum("bhsd,hdc->bhsc", q_pass.to(torch.float32), w_uk)
@@ -109,8 +85,7 @@ def latent_scores(attn: nn.Module, q_pass: Tensor, q_rot: Tensor, latent: Tensor
 
 def absorbed_attention(attn: nn.Module, q_pass: Tensor, q_rot: Tensor, latent: Tensor, rope_k: Tensor,
                        mask: Tensor, out_dtype: torch.dtype) -> Tensor:
-    """Attention output after ``o_proj`` [B, S, d_model] in the absorbed form. ``mask`` [B, S, T] bool (True =
-    attend) over the cache ``latent`` [B, T, C] / ``rope_k`` [B, T, r]."""
+    """Attention output after ``o_proj`` [B, S, d_model]; ``mask`` [B, S, T] bool, True = attend."""
     bsz, _, seq, _ = q_pass.shape
     _w_uk, w_uv, _fp8 = absorb_weights(attn)
     scores, lat = latent_scores(attn, q_pass, q_rot, latent, rope_k)
@@ -122,9 +97,7 @@ def absorbed_attention(attn: nn.Module, q_pass: Tensor, q_rot: Tensor, latent: T
 
 def absorbed_forward(self: nn.Module, hidden_states: Tensor, position_embeddings: tuple[Tensor, Tensor],
                      attention_mask: Tensor | None, past_key_values: Any = None, **kwargs: Any) -> tuple[Any, ...]:
-    """The MLA attention forward for one-query calls on an opted-in cache (``past_key_values.kvt_absorb``) with a
-    bool 4-D mask, in the absorbed form; every other call goes to the module's original forward. Returns what the
-    original returns: (out, None, topk) on GLM-5.3, (out, None) on GLM-4.7-Flash."""
+    """Absorbed forward for one-query calls on an opted-in cache with a bool mask, else the original; same returns."""
     if (hidden_states.shape[1] != 1 or not getattr(past_key_values, "kvt_absorb", False) or attention_mask is None
             or attention_mask.dtype != torch.bool):
         return self._kvt_orig_forward(hidden_states, position_embeddings, attention_mask,
@@ -157,8 +130,7 @@ def absorbed_forward(self: nn.Module, hidden_states: Tensor, position_embeddings
 
 
 def install_absorbed_decode(model: nn.Module) -> int:
-    """Patch every MLA attention module of ``model`` with :func:`absorbed_forward` (idempotent); returns the number of
-    modules patched by this call."""
+    """Patch every MLA attention module with :func:`absorbed_forward` (idempotent); returns how many were patched."""
     n = 0
     for m in model.modules():
         if is_mla_attention(m) and "_kvt_orig_forward" not in m.__dict__:

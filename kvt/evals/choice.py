@@ -1,17 +1,8 @@
-"""Choice mode (old ``evaluate-benchmark``; local HF only): ``letters`` = argmax over the single-token letter
-continuations plus the option mass (probability on the letters), ``option_nll`` = the option text continuation with
-the lowest mean token NLL (``globals [evals].option_score = "mean_nll"``; argmin, first minimum). One row per item,
-``pass = "first"``.
+"""Choice mode (local HF only): ``letters`` = argmax over single-token letter continuations (+ option mass),
+``option_nll`` = the option with the lowest mean token NLL (first minimum). One row per item, ``pass = "first"``.
 
-Per item the arm's document prefix (``PrefixProvider``) is built once per consecutive run of items with the same
-prefix key (one document's questions share it). The option tokens are known, so nothing is decoded token by token:
-every option is one row ``rest of the prompt + option[:-1]`` (right-padded; padding sits after every real token, so
-causal attention never lets it reach a scored position) on its own copy of the prefix, ``SpeedConfig.option_batch``
-rows per forward (``"auto"`` = as many as the free memory holds, :class:`OptionWidth`; one GPU: halved and the group
-retried on an OOM), and the logits at the last prompt token and the option tokens score the option. Single-token
-options (letters) need only one row. NLLs are fp32 cross entropies of the fp32 logits, summed over the option's tokens
-and divided by its length (old ``decode.score_continuation``).
-"""
+Nothing is decoded token by token: each option is one right-padded row ``prompt rest + option[:-1]`` on its own copy
+of the prefix; NLLs are fp32 cross entropies averaged over the option's tokens."""
 
 from __future__ import annotations
 
@@ -45,8 +36,8 @@ class ChoiceJob:
 
 @dataclass
 class OptionWidth:
-    """Options per forward: ``fixed`` (``SpeedConfig.option_batch``; None = ``"auto"``, sized from free memory), at
-    most ``cap``, which an OOM sets to half the width that failed (for the rest of the run)."""
+    """Options per forward: ``fixed`` (None = sized from free memory), at most ``cap``, which an OOM sets to half the
+    failing width."""
 
     fixed: int | None = None
     cap: int | None = None
@@ -77,9 +68,8 @@ class OptionWidth:
 
 def option_scores(decoder: ModelAdapter, cache: NativeCache, prompt: Prompt, *,
                   option_batch: int | None | OptionWidth) -> tuple[list[float], float | None]:
-    """(mean NLL per option, option mass or None) of ``prompt`` given the prefix ``cache`` of its first
-    ``prompt.context_len`` tokens (left unchanged). Option mass = total softmax probability on the options' first
-    tokens, when every option is a single token (old letters reliability check)."""
+    """(mean NLL per option, option mass or None) of ``prompt`` given the prefix ``cache`` (left unchanged); mass
+    only when every option is one token."""
     opts = [list(o) for o in prompt.options]
     if not opts or any(not o for o in opts):
         raise ValueError("choice scoring needs non-empty option continuations")
@@ -121,10 +111,8 @@ def option_scores(decoder: ModelAdapter, cache: NativeCache, prompt: Prompt, *,
 
 def run_choice(spec: EvalSpec, arm: ArmId, jobs: Sequence[ChoiceJob], decoder: ModelAdapter, *, speed: SpeedConfig,
                served: dict[str, str], sink: Callable[[ResultRow], None]) -> None:
-    """Score every job on ``decoder`` (the arm's decoding model; module doc) and hand each row to ``sink``. Items
-    whose options are single tokens (letters) are scored together through the decode engine
-    (``PaddedEngine.next_logprobs``: many questions per forward, a document's prefix built once and shared); the
-    others one item at a time (:func:`option_scores`)."""
+    """Score every job on ``decoder`` and hand each row to ``sink``: single-token options batched through the decode
+    engine, the others item by item."""
     from kvt.engine.padded import PaddedEngine
     from kvt.gen.base import GenRequest
 

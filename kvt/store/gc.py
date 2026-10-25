@@ -27,7 +27,7 @@ def size_of(p: Path) -> int:
 
 
 def pending_uses(plans: list[Path], gpus: object = None) -> tuple[set[str], set[str], set[str]]:
-    """(resume rels, stats rels, teacher receivers) the not-done stats / fit / control nodes of ``plans`` use."""
+    """(resume rels, stats rels, teacher receivers) used by not-done stats / fit / control nodes of ``plans``."""
     from kvt.pipeline.dag import load_context, plan
     from kvt.pipeline.runner import _receiver
 
@@ -48,8 +48,8 @@ def pending_uses(plans: list[Path], gpus: object = None) -> tuple[set[str], set[
 
 def candidates(plans: list[Path], *, compile_caches: bool = False, gpus: object = None,
                log: Callable[[str], None] = print) -> list[Path]:
-    """Hot paths ``kvt gc`` deletes: teacher memos and resume units / stage-1 moments no pending node uses, the slot
-    cache, displaced restore files (and with ``compile_caches`` the inductor / triton caches)."""
+    """Hot paths ``kvt gc`` deletes: unused teacher memos, resume units and moments, the slot cache, displaced restore
+    files (+ compile caches)."""
     hh = paths.hot_only()
     out = [hh / "slots", paths.restore_displaced_dir(), hh / "push_snapshot"]
     if compile_caches:

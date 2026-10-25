@@ -1,43 +1,8 @@
-"""GqaAdapter: grouped-query-attention decoders on transformers 5.20 native classes.
+"""GqaAdapter: grouped-query-attention decoders (``FAMILIES``) on native transformers classes.
 
-Families (``FAMILIES``, keyed by the text config's ``model_type``; any other model type is a hard error):
-
-* ``qwen3`` -- Qwen3 (``q_norm`` / ``k_norm`` before RoPE, half-split RoPE).
-* ``ministral3`` -- Ministral-3 / Mistral-Medium-3.5: the TEXT model of a ``Mistral3ForConditionalGeneration``
-  checkpoint, built as the native ``Ministral3ForCausalLM`` (yarn RoPE, Llama-4 query scaling
-  ``1 + beta * log(1 + floor(pos / original_max))`` applied to the queries AFTER RoPE, so cached keys are plain RoPE'd
-  keys). The vision tower is never built: the weights are streamed by :mod:`kvt.models.fp8_dequant` with the
-  checkpoint's key-prefix remap and ``skip_modules``, FP8 tensors dequantized to bf16. The tokenizer gets the old
-  ``<s> $A`` post-processor (old ``mistral3.load_tokenizer``); kvt itself always encodes with
-  ``add_special_tokens=False``.
-
-Slots ``k`` / ``v`` (width n_kv * head_dim, head-major): ``k`` is the RoPE-free key (Qwen3: the ``k_norm`` output),
-stripped in float32 at each column's token position and rounded once to the cache dtype (as the old capture and
-stage-2 paths did); ``v`` the value. RoPE frequencies come from the model's own rotary class (``rope_spec``) and
-``load`` ends with the RoPE self-check (``rope_provenance``). A cache whose columns may not hold positions 0..T-1 (a
-left-padded or position-shifted ``forward``, or ``from_slots`` at other positions) is marked with the shared rule of
-``kvt.models.base``; ``to_slots`` then needs ``positions`` and the decode state refuses it as a prefix.
-``from_slots`` re-applies RoPE in the target dtype (cast first, then rotate, as the old stage-2
-``DocObjective.map_layer`` and the bf16 eval bridge did), on each layer's device. ``frozen=True`` gives the old
-``distill.prefix_cache``: a cache whose layers return ``cat(prefix, new)`` and never store, so the grad-carrying prefix
-is immutable and activation recompute sees identical keys.
-
-Decoding (``new_decode_state``): :class:`kvt.models.gqa_decode.GqaDecodeState`, a paged KV pool per layer (slots list
-their pages; document prefixes are shared by reference) with a split-KV Triton decode kernel over each slot's live
-tokens (:mod:`kvt.models.paged`); its steps are CUDA-graph capturable on one device, MoE families decode eagerly
-(``GqaFamily.graphs``).
-
-Tensor parallelism (``docs/TP.md``): ``load_text_model`` on ``kvt.dist.shard.tp_placement()`` loads only this rank's
-heads on ``tp.device()`` (:func:`kvt.dist.shard.shard_gqa_model`; streamed checkpoints are cut tensor by tensor into a
-sharded meta model, plain ones load on the CPU, are cut, then moved). The adapter of a sharded model is LOCAL: ``n_heads``
-/ ``n_kv`` and the CacheSpec slot widths count this rank's heads, so the RoPE codec, ``to_slots`` / ``from_slots`` and
-the captures all work on local heads (gathering them is the caller's job). At world 1 the load is today's.
-
-Capabilities: ATTENTION_OUTPUT (``attention_probe``, the HeteroFold teacher of the old ``attn_calib``),
-ATTENTION_SCORES (``attention_mass``, the old ``rwridge.retrieval_attention_mass``) and ATTENTION_PROBS
-(``per_layer_capture``, the old ``distill.PerLayerCapture``). Queries for the first two are recomputed from the
-attention input exactly as the model computes them (``q_proj`` -> ``q_norm`` if any -> RoPE -> ministral3 query
-scale), in the model dtype for the probe (old attn_calib) and in float32 for the mass (old rwridge).
+Slots ``k`` (RoPE-free key, stripped in float32 at each column's position, rounded once) and ``v``; ``from_slots``
+re-applies RoPE in the target dtype; ``frozen=True`` gives a never-stored prefix cache so recompute sees identical keys.
+Under tensor parallelism the adapter is LOCAL: head counts and slot widths are this rank's (docs/TP.md).
 """
 
 from __future__ import annotations
@@ -78,13 +43,11 @@ if TYPE_CHECKING:
     from kvt.models.gqa_decode import GqaDecodeState
 
 
-# ------------------------------------------------------------------------------------------------- families
+# -- families
 @dataclass(frozen=True)
 class GqaFamily:
-    """What differs between the GQA model types. ``query_scale``: Llama-4 query scaling after RoPE
-    (``rope_parameters["llama_4_scaling_beta"]`` / ``original_max_position_embeddings``). ``bos_post_processor``: the
-    tokenizer prepends its BOS when asked for special tokens (old Mistral3 tokenizer). ``graphs``: decode steps may be
-    CUDA-graphed (False for MoE: the old code decoded expert loops eagerly)."""
+    """What differs between the GQA model types: ``query_scale`` (Llama-4 query scaling after RoPE),
+    ``bos_post_processor`` (BOS prepended when special tokens are asked for), ``graphs`` (CUDA-graphed decode)."""
 
     model_type: str
     query_scale: bool = False
@@ -97,9 +60,9 @@ FAMILIES: dict[str, GqaFamily] = {f.model_type: f for f in (
     GqaFamily("ministral3", query_scale=True, bos_post_processor=True),
 )}
 
-ATTN_IMPL = "sdpa"            # the attention the models load with (as the old loaders)
+ATTN_IMPL = "sdpa"            # the attention the models load with
 CAUSAL_IMPL = "kvt_causal"    # what an sdpa model runs after ``from_model``: sdpa + lower-right causal flash on a cache
-GQA_IMPL = "kvt_gqa_decode"   # decode-state attention (old reason.GQA_IMPL)
+GQA_IMPL = "kvt_gqa_decode"   # decode-state attention
 PROBS_IMPL = "kvt_probs"      # per_layer_capture(attn_probs): eager probabilities on traced layers, CAUSAL_IMPL else
 
 
@@ -136,7 +99,7 @@ def _check_full_attention(text: PretrainedConfig) -> None:
         raise ValueError(f"{text.model_type}: layer types {sorted(kinds)} (full_attention only)")
 
 
-# ------------------------------------------------------------------------------------------------- loading
+# -- loading
 def _weights_cache(spec: ModelSpec) -> str:
     from kvt import paths
 
@@ -160,10 +123,8 @@ def _set_tensor(model: nn.Module, name: str, tensor: Tensor) -> None:
 
 def _load_streamed(spec: ModelSpec, text: PretrainedConfig, dmap: dict[str, str], dtype: torch.dtype, *,
                    shard: bool = False) -> nn.Module:
-    """Meta-device text model, then every checkpoint tensor streamed to its device (remap, skip, FP8 dequant), the
-    rotary buffers computed on the embedding device, tied head re-tied, accelerate hooks when multi-device (old
-    ``mistral3.load_ministral3`` / ``load_weights`` / ``_finish``). ``shard``: the meta model is head-sharded over the
-    ``tp`` group first and each tensor is cut to this rank's slice as it arrives."""
+    """Meta-device text model with every checkpoint tensor streamed to its device (remap, skip, FP8 dequant);
+    ``shard``: head-sharded over the ``tp`` group, each tensor cut to this rank's slice as it arrives."""
     from transformers import AutoModelForCausalLM
 
     from kvt.dist.shard import shard_gqa_model
@@ -217,8 +178,7 @@ def _load_pretrained(spec: ModelSpec, dmap: dict[str, str], dtype: torch.dtype) 
 
 def _load_sharded(spec: ModelSpec, text: PretrainedConfig, dmap: dict[str, str], dtype: torch.dtype, *,
                   streamed: bool) -> nn.Module:
-    """This rank's head shard (module doc): streamed checkpoints cut tensor by tensor, plain ones loaded on the CPU
-    through ``from_pretrained`` (its key conversions included), cut, then moved to the rank's device."""
+    """This rank's head shard: streamed checkpoints cut tensor by tensor, plain ones loaded on CPU, cut, then moved."""
     from kvt.dist.shard import shard_gqa_model
 
     if streamed:
@@ -230,10 +190,8 @@ def _load_sharded(spec: ModelSpec, text: PretrainedConfig, dmap: dict[str, str],
 
 def load_text_model(spec: ModelSpec, placement: Placement, *, dtype: torch.dtype = torch.bfloat16
                     ) -> tuple[nn.Module, dict[str, str]]:
-    """The frozen text causal LM of ``spec`` over ``placement`` (eval mode, no parameter grads) and its device map.
-    Checkpoints whose keys or dtypes differ from the text model (a ``weight_key_remap``, ``fp8_dequant`` weights, a
-    multimodal config) are streamed; plain ones load through ``from_pretrained``. ``kvt.dist.shard.tp_placement()``
-    loads this rank's head shard on ``tp.device()`` (module doc; at world 1 the whole model there)."""
+    """The frozen text causal LM of ``spec`` over ``placement`` (eval mode, no grads) and its device map; streamed when
+    keys/dtypes differ from the text model, else ``from_pretrained``. Under TP placement, this rank's head shard."""
     from kvt.dist import tp
     from kvt.dist.shard import is_tp_placement
     from kvt.models import registry
@@ -266,8 +224,8 @@ def load_text_model(spec: ModelSpec, placement: Placement, *, dtype: torch.dtype
 
 
 def load_gqa_tokenizer(spec: ModelSpec, hf_config: PretrainedConfig) -> PreTrainedTokenizerBase:
-    """The pinned tokenizer; families with ``bos_post_processor`` get the old Mistral3 ``<s> $A`` post-processor
-    (BOS prepended only when special tokens are requested; kvt encodes with ``add_special_tokens=False``)."""
+    """The pinned tokenizer; ``bos_post_processor`` families get a ``<s> $A`` post-processor (BOS only with special
+    tokens; kvt encodes with ``add_special_tokens=False``)."""
     from kvt.models import registry
 
     tok = registry.load_tokenizer(spec)
@@ -283,7 +241,7 @@ def load_gqa_tokenizer(spec: ModelSpec, hf_config: PretrainedConfig) -> PreTrain
     return tok
 
 
-# ------------------------------------------------------------------------------------------------- caches
+# -- caches
 def _cache_layer_classes() -> type:
     """The frozen prefix layer class (and the packed one), built lazily (transformers imported on first use)."""
     if _CLASSES:
@@ -291,18 +249,15 @@ def _cache_layer_classes() -> type:
     from transformers.cache_utils import DynamicLayer
 
     class FrozenPrefixLayer(DynamicLayer):
-        """A FIXED prefix (old ``distill._PrefixLayer``): ``update`` returns ``cat(prefix, new)`` exactly as
-        DynamicLayer does but stores nothing, so a forward leaves the cache unchanged (activation recompute in
-        backward sees identical keys) and the prefix is never copied into the cache."""
+        """A fixed prefix: ``update`` returns ``cat(prefix, new)`` but stores nothing, so a forward leaves the cache
+        unchanged (recompute in backward sees identical keys)."""
 
         def update(self, key_states: Tensor, value_states: Tensor, *args: Any, **kwargs: Any) -> tuple[Tensor, Tensor]:
             return torch.cat([self.keys, key_states], dim=-2), torch.cat([self.values, value_states], dim=-2)
 
     class PackedPrefixLayer(FrozenPrefixLayer):
-        """The fixed prefixes of several packed examples (``keys`` / ``values`` = their columns one after another,
-        ``prefix`` = their lengths): ``update`` splits the new keys / values by ``cont`` (each example's query count)
-        and returns ``[prefix_1, new_1, prefix_2, new_2, ...]``, the key layout of :meth:`GqaAdapter.pack`. Stores
-        nothing."""
+        """The fixed prefixes of several packed examples: ``update`` returns ``[prefix_1, new_1, prefix_2, ...]`` (the
+        :meth:`GqaAdapter.pack` key layout). Stores nothing."""
 
         def __init__(self, keys: Tensor, values: Tensor, prefix: Sequence[int], cont: Sequence[int]) -> None:
             super().__init__()
@@ -329,10 +284,9 @@ def _cache_of(layers: list[Any]) -> NativeCache:
     return Cache(layers=layers)
 
 
-# ------------------------------------------------------------------------------------------------- attention
+# -- attention
 def _causal_mask(*args: Any, **kw: Any) -> Tensor | None:
-    """``CAUSAL_IMPL``'s mask: None (no mask is built) when it would be the plain causal mask aligned to the last key
-    (no padding, no extra mask function, a cache of exactly ``q_offset`` past columns); else sdpa's boolean mask."""
+    """``CAUSAL_IMPL``'s mask: None when it would be the plain causal mask aligned to the last key, else sdpa's."""
     from transformers.masking_utils import sdpa_mask
 
     q_off, kv_off = kw.get("q_offset", 0), kw.get("kv_offset", 0)
@@ -345,8 +299,7 @@ def _causal_mask(*args: Any, **kw: Any) -> Tensor | None:
 
 @dataclass(frozen=True)
 class _Packing:
-    """Segments of a packed feed (:meth:`GqaAdapter.pack`): per example its query and key counts, and their offsets
-    (``cu_*`` int32 on the device, for flash varlen)."""
+    """Segments of a packed feed: per example its query and key counts and offsets (``cu_*`` int32, flash varlen)."""
 
     q_lens: tuple[int, ...]
     k_lens: tuple[int, ...]
@@ -360,8 +313,7 @@ _PACKING: list[_Packing] = []
 def _packed_attention(module: nn.Module, query: Tensor, key: Tensor, value: Tensor, pk: _Packing,
                       scaling: float | None) -> tuple[Tensor, None]:
     """Each packed segment's queries attend lower-right causally to that segment's keys only (exactly the example run
-    alone): flash varlen with grouped KV heads on CUDA (its causal mask is aligned to each segment's last key), else
-    one :func:`_causal_attention` per segment. Returns [1, Q, Hq, D]."""
+    alone): flash varlen on CUDA, else one :func:`_causal_attention` per segment. Returns [1, Q, Hq, D]."""
     from torch.backends.cuda import SDPAParams, can_use_flash_attention
 
     from kvt.models.kernels import decide
@@ -389,8 +341,7 @@ def _flash_varlen(query: Tensor, key: Tensor, value: Tensor, pk: _Packing, scali
 
 
 def _check_varlen(dev: torch.device) -> str | None:
-    """``kvt.models.kernels`` check: flash varlen on two GQA segments (5 queries on 12 keys, 9 on 9) forward and
-    backward vs each segment's lower-right causal attention in fp32."""
+    """``kvt.models.kernels`` check: flash varlen on two GQA segments, forward and backward, vs per-segment fp32."""
     from torch.nn.attention.bias import causal_lower_right
 
     from kvt.models.kernels import close
@@ -418,10 +369,8 @@ def _check_varlen(dev: torch.device) -> str | None:
 
 def _causal_attention(module: nn.Module, query: Tensor, key: Tensor, value: Tensor, attention_mask: Tensor | None,
                       dropout: float = 0.0, scaling: float | None = None, **kw: Any) -> tuple[Tensor, None]:
-    """``CAUSAL_IMPL``: sdpa, except that Q > 1 queries on a cache of more keys with no mask (``_causal_mask``) run
-    SDPA with a lower-right ``CausalBias``: every query sees all earlier keys, as the boolean mask said, but no mask is
-    built, so CUDA dispatches to flash attention with grouped KV heads (or, off flash, to the masked-free efficient
-    kernel on repeated heads). Returns [B, Q, Hq, D] like ``sdpa_attention_forward``."""
+    """``CAUSAL_IMPL``: sdpa, but maskless Q > 1 queries on a longer cache run with a lower-right ``CausalBias`` so CUDA
+    can dispatch to flash with grouped KV heads. Returns [B, Q, Hq, D] like ``sdpa_attention_forward``."""
     from transformers.integrations.sdpa_attention import repeat_kv, sdpa_attention_forward
 
     if _PACKING and kw.pop("packed", True):
@@ -433,9 +382,7 @@ def _causal_attention(module: nn.Module, query: Tensor, key: Tensor, value: Tens
     causal = kw.get("is_causal", getattr(module, "is_causal", True))
     groups = query.shape[1] // key.shape[1]
     if q == 1 and groups > 1 and not dropout and attention_mask is not None and attention_mask.shape[1] == attention_mask.shape[2] == 1:
-        # one-token decode feed (e.g. the hybrid decode state's masked steps): the query heads of one KV head become
-        # that head's query rows (head h = kv * groups + g, as repeat_kv orders them), so the keys are never repeated
-        # (repeat_kv copied [B, Hq, W, D] twice per layer and step); the same keys and mask per query: exact.
+        # one-token decode feed: fold each KV head's query heads into query rows so keys are never repeated (exact)
         b, hq, _, d = query.shape
         hk = key.shape[1]
         mask = attention_mask[..., :key.shape[2]].expand(b, 1, groups, key.shape[2])
@@ -457,16 +404,13 @@ def _causal_attention(module: nn.Module, query: Tensor, key: Tensor, value: Tens
     return out.transpose(1, 2).contiguous(), None
 
 
-_PROBS_LAYERS: list[frozenset[int]] = []   # the traced layers of the active per_layer_capture(attn_probs) (a stack)
+_PROBS_LAYERS: list[frozenset[int]] = []   # stack of traced layers of active per_layer_capture(attn_probs)
 
 
 def _eager_probs(module: nn.Module, query: Tensor, key: Tensor, value: Tensor, attention_mask: Tensor | None,
                  scaling: float) -> tuple[Tensor, Tensor]:
-    """HF ``eager_attention_forward`` (repeated KV heads, fp32 softmax cast back to the query dtype, ``probs @ v``)
-    with the mask ``CAUSAL_IMPL`` leaves out built here: ``attention_mask`` None = lower-right causal (every query
-    sees the keys up to its own position, a cache of K - Q earlier keys included); a boolean sdpa mask (True =
-    attend) or an additive float mask otherwise. Masked scores are the dtype's minimum (as HF's eager mask), so their
-    probability is exactly 0. Returns ([B, Q, Hq, D], probs [B, Hq, Q, K])."""
+    """HF ``eager_attention_forward`` with the mask ``CAUSAL_IMPL`` omits built here (None = lower-right causal);
+    masked probabilities are exactly 0. Returns ([B, Q, Hq, D], probs [B, Hq, Q, K])."""
     from transformers.integrations.sdpa_attention import repeat_kv
 
     groups = query.shape[1] // key.shape[1]
@@ -488,10 +432,8 @@ def _eager_probs(module: nn.Module, query: Tensor, key: Tensor, value: Tensor, a
 
 def _probs_attention(module: nn.Module, query: Tensor, key: Tensor, value: Tensor, attention_mask: Tensor | None,
                      dropout: float = 0.0, scaling: float | None = None, **kw: Any) -> tuple[Tensor, Tensor | None]:
-    """``PROBS_IMPL``: the layers of the innermost active capture (``_PROBS_LAYERS``) run :func:`_eager_probs` and
-    return their probabilities; every other layer runs ``CAUSAL_IMPL`` (flash where it can). Exact per layer: the
-    same keys per query either way (the old capture ran the WHOLE model eager: [Q, K] fp32 scores and saved
-    probabilities on every layer)."""
+    """``PROBS_IMPL``: the innermost capture's traced layers run :func:`_eager_probs` and return probabilities; every
+    other layer runs ``CAUSAL_IMPL``. Exact per layer."""
     if _PROBS_LAYERS and getattr(module, "layer_idx", None) in _PROBS_LAYERS[-1]:
         if _PACKING or dropout:
             raise ValueError("attention probabilities are captured one unpacked example at a time, without dropout")
@@ -551,7 +493,7 @@ def _local_cache(cache: CacheSpec, n_kv: int) -> CacheSpec:
     return replace(cache, slots=tuple(replace(s, width=n_kv * s.head_dim, heads=n_kv) for s in cache.slots))
 
 
-# ------------------------------------------------------------------------------------------------- adapter
+# -- adapter
 class GqaAdapter(ModelAdapter):
     capabilities: ClassVar[Capability] = (Capability.ATTENTION_OUTPUT | Capability.ATTENTION_SCORES
                                           | Capability.ATTENTION_PROBS)
@@ -560,7 +502,7 @@ class GqaAdapter(ModelAdapter):
     kind: ClassVar[AdapterKind] = "gqa"
     ROUTES: ClassVar[Mapping[str, tuple[str, ...]]] = {"k": ("k",), "v": ("v",)}
     SLOT_SCHEME: ClassVar[str] = "gqa-fp32strip-v1"
-    token_features: ClassVar[bool] = True       # GPU-validated (canonical sup1k_tok)
+    token_features: ClassVar[bool] = True       # GPU-validated
     """``k`` = the cached key with RoPE stripped in float32 at its token position, rounded once to the cache dtype;
     ``v`` = the cached value."""
 
@@ -581,7 +523,7 @@ class GqaAdapter(ModelAdapter):
         self.codec = RotaryCodec(cache.slot("k").rope, self.head_dim)
         self.dtype = model.model.embed_tokens.weight.dtype
 
-    # ---------------------------------------------------------------------------------------------- geometry / load
+    # -- geometry / load
     @classmethod
     def cache_spec_for(cls, spec: ModelSpec, hf_config: PretrainedConfig) -> CacheSpec:
         text = text_config(hf_config)
@@ -607,10 +549,8 @@ class GqaAdapter(ModelAdapter):
     @classmethod
     def from_model(cls, spec: ModelSpec, model: nn.Module, dmap: dict[str, str], placement: Placement, *,
                    train: bool = False, prefill_chunk: int | None = None) -> GqaAdapter:
-        """Bind an already loaded text model (:func:`load_text_model`, any dtype) to its spec, tokenizer and devices,
-        then run the RoPE self-check (raises on failure; ``rope_provenance`` = its report). An sdpa model runs
-        ``CAUSAL_IMPL`` from here on (exact: the same keys per query, without a materialised mask), with its
-        element-wise ops fused on CUDA (:func:`kvt.models.fuse.fuse_elementwise`)."""
+        """Bind a loaded text model to its spec, tokenizer and devices, then run the RoPE self-check (raises;
+        ``rope_provenance`` = report). An sdpa model runs ``CAUSAL_IMPL`` from here on."""
         from kvt.models.fuse import fuse_elementwise
         from kvt.models.placement import layer_devices
 
@@ -627,7 +567,7 @@ class GqaAdapter(ModelAdapter):
         a.rope_provenance = a.rope_selfcheck()
         return a
 
-    # ---------------------------------------------------------------------------------------------- forward
+    # -- forward
     def _grad(self) -> AbstractContextManager[Any]:
         return nullcontext() if self.train_mode else torch.no_grad()
 
@@ -641,10 +581,8 @@ class GqaAdapter(ModelAdapter):
 
     def forward(self, ids: Tensor, cache: NativeCache, *, position_ids: Tensor, attention_mask: Tensor | None = None,
                 logits_to_keep: int | slice = 1, hidden_layers: Sequence[int] = ()) -> ForwardOut:
-        """One forward on ``cache`` (extended in place; a frozen prefix is never extended). Logits come back in the
-        model dtype; ``position_ids`` may be [T] or [B, T]. A train-mode adapter keeps autograd, an eval-mode one runs
-        under ``no_grad``. A left-padded or position-shifted feed marks the cache (module docstring). Attention runs
-        :func:`~kvt.models.base.sdpa_first`."""
+        """One forward on ``cache`` (extended in place; a frozen prefix never is); logits in the model dtype. A
+        left-padded or position-shifted feed marks the cache."""
         dev = self.input_device
         pos = position_ids if position_ids.ndim == 2 else position_ids[None]
         if not is_shifted(cache) and shifted_feed(int(cache.get_seq_length()), pos, attention_mask):
@@ -663,7 +601,7 @@ class GqaAdapter(ModelAdapter):
             store[i] = out[0] if isinstance(out, tuple) else out
         return hook
 
-    # ---------------------------------------------------------------------------------------------- slots
+    # -- slots
     def _kv(self, cache: NativeCache) -> list[tuple[Tensor, Tensor]]:
         n = self.cache.n_layers
         if len(cache.layers) < n or any(not layer.is_initialized for layer in cache.layers[:n]):
@@ -671,8 +609,7 @@ class GqaAdapter(ModelAdapter):
         return [(layer.keys, layer.values) for layer in cache.layers[:n]]
 
     def to_slots(self, cache: NativeCache, *, stride: int = 1, positions: Tensor | None = None) -> Slots:
-        """Base-class contract: ``positions`` [B, T] (or [1, T]) = each column's token position, required for a
-        marked (left-padded / shifted) cache; the strip runs in float32 and rounds once."""
+        """``positions`` [B, T] required for a marked (left-padded / shifted) cache; strip in float32, rounded once."""
         if stride < 1:
             raise ValueError(f"stride must be >= 1, got {stride}")
         kv = self._kv(cache)
@@ -690,8 +627,7 @@ class GqaAdapter(ModelAdapter):
         return self._strip(kv, 0, stride, pos)
 
     def _strip(self, kv: list[tuple[Tensor, Tensor]], start: int, stride: int, pos: Tensor) -> Slots:
-        """Slots of cache columns start, start + stride, ... (token positions ``pos``): RoPE stripped in float32,
-        rounded once to the cache dtype."""
+        """Slots of cache columns start, start + stride, ... at ``pos``: RoPE stripped in fp32, rounded once."""
         out: Slots = {"k": [], "v": []}
         for k, v in kv:
             b, h, _t, d = k.shape
@@ -703,8 +639,7 @@ class GqaAdapter(ModelAdapter):
         return out
 
     def capture_chunks(self, ids: Tensor, *, stride: int, chunk: int) -> Iterator[Slots]:
-        """Base-class contract, streamed: each ``chunk``-token forward on the growing cache yields the slots of its
-        own columns (the same forwards and strip as :meth:`capture_slots` with that ``chunk``)."""
+        """Streamed :meth:`capture_slots`: each ``chunk``-token forward yields its own columns' slots."""
         b, total = int(ids.shape[0]), int(ids.shape[1])
         cache = self.new_cache(b)
         for a in range(0, total, chunk):
@@ -713,13 +648,11 @@ class GqaAdapter(ModelAdapter):
                 self.forward(ids[:, a:e], cache, position_ids=torch.arange(a, e).expand(b, -1), logits_to_keep=1)
                 kv = self._kv(cache)
                 box = [self._strip(kv, a, stride, torch.arange(a, e, stride, device=kv[0][0].device))]
-            del kv            # never hold the old cache tensors (or the piece) across a yield: the next forward
+            del kv            # never hold old cache tensors across a yield: the next forward
             yield box.pop()   # replaces them
 
     def capture_bytes(self) -> tuple[int, int]:
-        """Base-class contract: K and V of every layer, and one decoder layer's live activations per token (hidden
-        states, attention projections and MLP intermediates: about 3 x intermediate + 6 x hidden values; measured
-        82 / 41 KB per token for Qwen3 8B / 1.7B against this estimate's 123 / 61)."""
+        """Bytes per token: K and V of every layer, and one decoder layer's live activations (an over-estimate)."""
         cfg = text_config(self.model.config)
         elem = self.dtype.itemsize
         return (elem * 2 * self.n_kv * self.head_dim * self.cache.n_layers,
@@ -733,7 +666,7 @@ class GqaAdapter(ModelAdapter):
         return x.to(dtype).reshape(b, t, self.n_kv, self.head_dim).transpose(1, 2)
 
     def from_slots(self, slots: Slots, *, positions: Tensor, dtype: torch.dtype, frozen: bool) -> NativeCache:
-        """Base-class contract; a cache built at positions other than 0..T-1 per row is marked shifted (B2)."""
+        """A cache built at positions other than 0..T-1 per row is marked shifted."""
         n = self.cache.n_layers
         if len(slots["k"]) != n or len(slots["v"]) != n:
             raise ValueError(f"slots must hold {n} layers")
@@ -753,15 +686,11 @@ class GqaAdapter(ModelAdapter):
             mark_shifted(cache)
         return cache
 
-    # ---------------------------------------------------------------------------------------------- packed feeds
+    # -- packed feeds
     @contextmanager
     def pack(self, q_lens: Sequence[int], k_lens: Sequence[int]) -> Iterator[None]:
-        """Forwards inside the block take a PACKED feed of several examples (B = 1): example i's ``q_lens[i]`` query
-        tokens follow the earlier examples' (each at its own ``position_ids``), and its keys are its own
-        ``k_lens[i]`` columns, laid out ``[keys_1, keys_2, ...]`` (a fresh cache: prefill of each example; a
-        :meth:`pack_prefix` cache: each prefix followed by its new tokens). Every query attends lower-right causally
-        to its own example's keys only, so each example's outputs are those of its own forward (flash varlen on CUDA,
-        one attention call per example elsewhere). No attention mask, recompute or chunked prefill inside."""
+        """Forwards inside the block take a PACKED feed (B = 1) of several examples, keys laid out ``[keys_1, keys_2,
+        ...]``; each query attends only its own example's keys, so outputs equal per-example forwards. No mask."""
         dev = self.input_device
 
         def offsets(lens: Sequence[int]) -> Tensor:
@@ -774,9 +703,7 @@ class GqaAdapter(ModelAdapter):
             _PACKING.pop()
 
     def pack_prefix(self, cache: NativeCache, prefix: Sequence[int], cont: Sequence[int]) -> NativeCache:
-        """A frozen cache over the packed prefixes in ``cache`` (``from_slots`` of their columns one after another,
-        lengths ``prefix``) for a :meth:`pack` feed of continuations of lengths ``cont``: each layer returns
-        ``[prefix_1, cont_1, prefix_2, cont_2, ...]`` and stores nothing."""
+        """A frozen cache over the packed prefixes in ``cache`` for a :meth:`pack` feed of continuations ``cont``."""
         _cache_layer_classes()
         packed = _CLASSES["packed"]
         out = _cache_of([packed(layer.keys, layer.values, prefix, cont) for layer in cache.layers])
@@ -784,17 +711,15 @@ class GqaAdapter(ModelAdapter):
             mark_shifted(out)
         return out
 
-    # ---------------------------------------------------------------------------------------------- decode / misc
+    # -- decode / misc
     def prepare_decode(self) -> None:
-        """Fuse q / k / v once (:func:`kvt.models.gqa_decode.fuse_qkv`, which every decode state also calls), before
-        the engine sizes its pool: the fused weights are allocated here, not next to a pool sized without them."""
+        """Fuse q / k / v once before the engine sizes its pool, so the fused weights are allocated before the pool."""
         from kvt.models.gqa_decode import fuse_qkv
 
         fuse_qkv(self.model)
 
     def new_decode_state(self, n_slots: int, capacity: int, *, pool_pages: int | None = None) -> GqaDecodeState:
-        """A paged decode state (:mod:`kvt.models.gqa_decode`); ``pool_pages`` = its KV pool in pages (default: every
-        slot full)."""
+        """A paged decode state; ``pool_pages`` = its KV pool in pages (default: every slot full)."""
         from kvt.models.gqa_decode import GqaDecodeState
 
         return GqaDecodeState(self, n_slots, capacity, pool_pages=pool_pages)
@@ -803,9 +728,8 @@ class GqaAdapter(ModelAdapter):
         return list(self._layers())
 
     def o_proj_inputs(self, ids: Tensor, cache: NativeCache, layers: Sequence[int]) -> list[Tensor]:
-        """Last-position o_proj inputs [B, H*hd] float32 on the CPU (old ``arm.AttentionCapture``); ``cache`` is
-        extended by ``ids`` at positions continuing from its length. Head-sharded: every rank's heads gathered (all
-        H; collective)."""
+        """Last-position o_proj inputs [B, H*hd] float32 on CPU; ``cache`` is extended by ``ids``. Head-sharded:
+        all ranks' heads gathered (collective)."""
         got: dict[int, Tensor] = {}
         plan = self.tp
 
@@ -826,12 +750,10 @@ class GqaAdapter(ModelAdapter):
             return [gather_heads(got[i], plan, -1, kv=False).cpu() for i in layers]
         return [got[i] for i in layers]
 
-    # ---------------------------------------------------------------------------------------------- capabilities
+    # -- capabilities
     def queries(self, layer: int, hidden: Tensor, positions: Tensor, *, dtype: torch.dtype) -> Tensor:
-        """The effective queries [B, H, Q, hd] of decoder ``layer`` for attention inputs ``hidden`` [B, Q, d_model]
-        at absolute ``positions`` [Q]: ``q_proj`` -> ``q_norm`` (when the model has one) -> RoPE in ``dtype`` ->
-        the ministral3 Llama-4 query scale (``scale.to(dtype)``, as the model). In the model dtype this is exactly
-        the query the model attends with."""
+        """The effective queries [B, H, Q, hd] of ``layer`` for attention inputs ``hidden`` at ``positions``
+        (q_proj -> q_norm -> RoPE -> query scale); in the model dtype exactly the query the model attends with."""
         attn = self._layers()[layer].self_attn
         b, q_len, _ = hidden.shape
         q = attn.q_proj(hidden).view(b, q_len, -1, self.head_dim)
@@ -851,8 +773,8 @@ class GqaAdapter(ModelAdapter):
 
     def _capture_inputs(self, ids: Tensor, layers: Sequence[int], q_positions: Tensor, *,
                         outputs: bool) -> tuple[NativeCache, dict[int, Tensor], dict[int, Tensor]]:
-        """One native forward of ``ids`` [1, T] (no grad): (cache, attention inputs at ``q_positions`` per layer,
-        o_proj outputs at ``q_positions`` per layer when ``outputs``)."""
+        """One native no-grad forward of ``ids`` [1, T]: (cache, attention inputs and optionally o_proj outputs at
+        ``q_positions`` per layer)."""
         if ids.ndim != 2 or ids.shape[0] != 1:
             raise ValueError(f"ids must be [1, T], got {tuple(ids.shape)}")
         hid: dict[int, Tensor] = {}
@@ -882,10 +804,8 @@ class GqaAdapter(ModelAdapter):
         return cache, hid, outs
 
     def attention_probe(self, ids: Tensor, layers: Sequence[int], q_positions: Tensor) -> AttnProbe:
-        """Native attention at ``q_positions`` (old ``attn_calib._native_attention_capture``): ``q`` [H, Q, hd] in the
-        model dtype (the model's own query, incl. the ministral3 scale), ``k`` / ``v`` [n_kv, T, hd] the native
-        cache, ``o`` [Q, d_model] the o_proj output, ``w_o`` [d_model, H*hd] float32; all on the CPU. Head-sharded:
-        the whole model's (every rank's query / KV heads and o_proj columns gathered; collective)."""
+        """Native attention at ``q_positions``: model-dtype ``q`` [H, Q, hd], cache ``k`` / ``v``, o_proj output ``o``,
+        fp32 ``w_o``; all on CPU, whole model (gathered across ranks; collective)."""
         from kvt.stats.gather import gather_heads
 
         layers = tuple(int(i) for i in layers)
@@ -910,11 +830,8 @@ class GqaAdapter(ModelAdapter):
 
     def attention_mass(self, ids: Tensor, *, query_every: int, min_gap: int, sinks: int, stride: int,
                        query_block: int) -> Tensor:
-        """Old ``rwridge.retrieval_attention_mass`` for one doc: float32 queries (RoPE re-applied in float32) at
-        q = min_gap, min_gap + query_every, ...; causal softmax over keys <= q in query blocks; mass of keys
-        t <= q - min_gap summed over each KV group's query heads; sinks zeroed; summed per stride window. CPU float32
-        [L, n_kv, ceil(T / stride)]. Head-sharded: the whole model's KV heads (gathered; a KV head replicated over
-        ranks sums its ranks' query heads; collective)."""
+        """Per-doc retrieval attention mass: fp32 queries every ``query_every`` from ``min_gap``, mass on keys at least
+        ``min_gap`` back, summed per KV group and stride window; sinks zeroed. CPU fp32 [L, n_kv, ceil(T / stride)]."""
         if min(stride, min_gap, query_every, query_block) < 1 or sinks < 0:
             raise ValueError("stride, min_gap, query_every and query_block must be positive, sinks >= 0")
         n_layers, group = self.cache.n_layers, self.n_heads // self.n_kv
@@ -962,13 +879,8 @@ class GqaAdapter(ModelAdapter):
 
     def per_layer_capture(self, layers: Sequence[int], *, attn_out: bool, attn_probs: bool,
                           hidden: bool) -> AbstractContextManager[PerLayerTrace]:
-        """Hooks recording, for every forward inside the block (the last forward wins per layer), the o_proj output,
-        the eager attention probabilities and the decoder-layer output of ``layers`` (old ``distill.PerLayerCapture``;
-        tensors keep their autograd graph). ``attn_probs`` runs ``PROBS_IMPL`` inside the block: eager attention
-        (probabilities materialised) on ``layers`` only, ``CAUSAL_IMPL`` on every other layer (the old code switched
-        the WHOLE model to eager: same values, but [Q, K] fp32 scores saved on every layer). Head-sharded: the o_proj
-        output and the layer output are already whole; the probabilities are every rank's query heads gathered
-        (differentiable; collective)."""
+        """Hooks recording, per forward in the block (last wins), the o_proj output, eager attention probabilities and
+        layer output of ``layers`` (autograd kept); ``attn_probs`` runs eager only on ``layers``. Collective in TP."""
         return self._per_layer_capture(tuple(layers), attn_out, attn_probs, hidden)
 
     @contextmanager

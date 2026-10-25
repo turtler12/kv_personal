@@ -1,22 +1,8 @@
-"""``Checkpoint(job_key, fields)``: crash-resume state of one resumable unit (moments pass, select_k, NRMSE, stage 2,
-attn_calib, control), as tensors + JSON state in alternating A / B slots.
+"""``Checkpoint(job_key, fields)``: crash-resume state of one unit, as tensors + JSON in alternating A / B slots.
 
-Layout (SCHEMAS.md "Checkpoint A/B slots"): ``resume/<owner_key>/<job_key>/<name>/{A,B}/`` on hot
-(``kvt.paths.resume_rel``; ``owner_key`` = the stats / run / control key the state belongs to), each slot holding
-``tensors.safetensors``, ``state.json`` and ``SLOT.json``. ``SLOT.json`` = ``{"seq", "job_key", "name", "fields",
-"files": {file: sha256}, "saved"}`` is written LAST, so a slot without it is incomplete.
-
-* ``save`` writes into the slot that does NOT hold the newest valid state: it deletes that slot's ``SLOT.json``
-  first, writes both files atomically, then ``SLOT.json`` with ``seq`` = 1 + the highest seq seen. A crash at any
-  point leaves the other slot (the last good state) untouched; so does a torn push of the slot being written.
-* ``load`` returns ``(tensors, state)`` of the valid slot with the highest seq, else None. Valid = ``SLOT.json``
-  present and readable, ``fields`` equal to this run's, and both files' sha256 equal to the recorded ones.
-* ``fields`` = everything the saved state depends on beyond ``job_key`` (compared after a JSON round trip). A
-  mismatch is a clean start (``load`` -> None) that keeps the old state: the first ``save`` moves the newest
-  mismatching slot aside to ``<name>/stale-<fields hash>-seq<seq>/`` (a rename on hot) and reuses the other.
-* The state is plain JSON (tuples come back as lists); store floats with :func:`hexf` where a resumed run must take
-  bit-identical decisions. Tensors come back on CPU.
-"""
+``save`` writes the slot NOT holding the newest valid state, ``SLOT.json`` (seq, fields, file sha256s) last, so a
+crash leaves the last good state intact. ``load`` returns the valid slot with the highest seq; a ``fields`` mismatch
+is a clean start that keeps the old state aside. Use :func:`hexf` for floats a resume must reproduce bit-exactly."""
 
 from __future__ import annotations
 
@@ -69,8 +55,7 @@ class _SlotInfo:
 
 
 class Checkpoint:
-    """Resume state of one job (module doc) under ``root``, the job directory: by default
-    ``hot(resume_rel(owner, job_key))`` (exactly one of ``owner`` / ``root``)."""
+    """Resume state of one job under ``root`` (default ``hot(resume_rel(owner, job_key))``; exactly one of the two)."""
 
     def __init__(self, job_key: str, fields: Mapping[str, object], *, owner: str | None = None,
                  root: Path | None = None) -> None:
@@ -89,7 +74,7 @@ class Checkpoint:
 
     # -- public -----------------------------------------------------------------------------------------------------
     def save(self, name: str, tensors: Mapping[str, Tensor], state: Mapping[str, object]) -> None:
-        """Atomically save ``(tensors, state)`` as the newest state of ``name`` (module doc)."""
+        """Atomically save ``(tensors, state)`` as the newest state of ``name``."""
         _check_name(name)
         ndir = self.root / name
         infos = {i.slot: i for i in (self._info(name, s) for s in SLOTS) if i is not None}
@@ -112,8 +97,8 @@ class Checkpoint:
         self._current[name] = (target, seq)
 
     def load(self, name: str) -> tuple[dict[str, Tensor], dict[str, object]] | None:
-        """``(tensors, state)`` of the newest valid slot of ``name``, or None (nothing saved, every slot torn, or a
-        ``fields`` mismatch: a clean start that keeps the old files)."""
+        """``(tensors, state)`` of the newest valid slot of ``name``, or None (nothing saved, torn, or ``fields``
+        mismatch)."""
         _check_name(name)
         infos = [i for i in (self._info(name, s) for s in SLOTS) if i is not None]
         for info in sorted(infos, key=lambda i: -i.seq):
@@ -156,8 +141,7 @@ class Checkpoint:
             return False
 
     def _newest_valid(self, name: str, infos: Mapping[str, _SlotInfo]) -> str | None:
-        """The slot holding the newest valid state of this run's fields (cached after a save / load by this object,
-        else verified by sha), or None."""
+        """The slot holding the newest valid state of this run's fields, or None."""
         cur = self._current.get(name)
         if cur is not None and cur[0] in infos and infos[cur[0]].seq == cur[1]:
             return cur[0]
@@ -167,7 +151,7 @@ class Checkpoint:
         return None
 
     def _keep_stale(self, name: str, infos: dict[str, _SlotInfo], newest: str | None) -> None:
-        """Before the first save over a mismatching state, move its newest slot aside so it is kept (module doc)."""
+        """Before the first save over a mismatching state, move its newest slot aside so it is kept."""
         stale = [i for i in infos.values() if i.fields != self.fields]
         if not stale:
             return

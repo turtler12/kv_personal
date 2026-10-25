@@ -1,58 +1,7 @@
-"""Real multi-turn chats, the 6th generic family ``multichat`` of stage 1 (``configs/pools/generic-mix-v3.toml``) and
-stage 2 (``generic-selfstudy-v3-*``): the units pin ``wildchat-multichat-units-v2`` and the stage-2 row rule.
-
-**Source** (pinned revision, :data:`SOURCES`): WildChat-4.8M only, its non-toxic release (user decisions 2026-10-24:
-WildChat only). The source models' (GPT-3.5 / 4 / 4o / 4.1 / o1) assistant turns are kept as the history's assistant turns (that
-diversity is wanted); no turn carries reasoning.
-
-**Filters** (in this order; every count is in the pin's provenance; "user" = user decision, "agent" = agent default,
-open for review, docs/CANONICAL_RECIPE.md decision log). Fast builds (units builder version 2, docs/DATA.md "Fast data
-builds"; same kept set): an arrow prefilter applies 1 (turn count), 2 (the language field), 3 (toxic) and 6 to the
-parquet columns before any row becomes Python, and 8 / 8b run before the 13-gram check 7 (cheapest first):
-
-1. shape: the turns alternate user / assistant, opening with a user turn and closing with an assistant turn, and there
-   are >= 2 user turns (user);
-2. English: the dataset's conversation language field is ``English`` (user) and at most :data:`NONLATIN_MAX` of the
-   letters are outside Latin script (agent: WildChat's field is the most frequent per-turn language, so a chat of
-   pasted English code with Arabic prose is "English");
-3. moderation: no turn flagged by ``openai_moderation`` (user); WildChat: also ``toxic`` false (its card);
-   ``redacted`` conversations (PII anonymised by the dataset authors) are kept;
-4. no empty message (user);
-5. not an AutoGPT agent-loop log (WildChat's first user message opens with :data:`AUTOGPT_PREFIX`; agent);
-6. at least :data:`MIN_CHARS` chars in all (agent: the pin holds the long chats the family draws from);
-7. not degenerate (user 2026-10-24): the whole chat's unique word-13-gram ratio (unique / all 13-grams) >= 0.5, and
-   less than half of its longest message's 13-grams occur in its other messages (no echo of the transcript);
-8. not one big paste: the longest message holds at most :data:`LONGEST_SHARE` of the chat's chars (agent);
-8b. not junk: at most :data:`LONG_WORD_MAX` of the chars sit in whitespace-free runs longer than :data:`LONG_WORD`
-   chars (agent: digit expansions, base64, ``\\uXXXX``-escaped JSON; the word 13-grams of filter 7 cannot see them);
-9. 13-gram decontamination (``kvt.data.longdoc.decontaminate``: the refined rule) against the items of EVERY bench of
-   ``kvt.evals.benches`` (MRCR, RULER, QuALITY, LongBench v2, DevEval, MATH-500, ZebraLogic, ARC, ...) and LoCoMo
-   (pin ``eval-locomo-v1``) (user);
-10. duplicates: one conversation per first-user-message (sha256 of the stripped text), the longest kept, across AND
-    within sources (agent: this also removes regenerated / continued copies of one session that would
-    otherwise sit on both sides of the stage-1 / stage-2 split).
-
-Pins: ``wildchat-multichat-units-v1`` = filters 1-10 WITHOUT 8b (the units of the v3 pools / prompt sets, sha256
-e0d912ab...); ``wildchat-multichat-units-v2`` = with 8b (:data:`PIN`, for a later v4 round).
-
-A conversation whose text encodes to special tokens of a build's tokenizer is dropped at build time (the pool's /
-builder's existing ``plain_problems`` rule). Rows: ``{key, uid, group, source, model, license, messages, chars,
-user_turns, redacted}`` (``uid`` = ``wildchat:<first turn_identifier>``), in
-``sha256(SALT \\0 order \\0 uid)`` order.
-
-**Stage 1** (``kvt.data.pool``): one conversation = one doc, rendered as the BUILD model's whole multi-turn chat
-(``kvt.models.chat.unit_text``: the thinking-off opener + every turn, no generation prompt), the LONGEST
-conversations by that build's token count first (user); then the pool's own rule (a doc reaches ``doc_tokens``; a doc
-over ``max_chars`` is cut at a space).
-
-**Stage 2** (:func:`stage2_rows`): ``n`` rows from conversations disjoint (by uid) from the pair's stage-1 pool. A row
-= a cut of one conversation: history = its first ``k`` exchanges (real turns, the mapped prefix incl. markers), the
-final native user turn = the conversation's own next user message (``followup``) or a refer-back question about an
-earlier user turn (``refer``: :data:`REFER_TEMPLATES`, user turn ``j`` uniform over the history's), half each.
-Lengths: the history's tokens (as the receiver renders it before a new user turn) fall into :data:`BINS`, the rows
-spread evenly over the bins; at most :data:`MAX_ROWS_PER_CONV` rows per conversation (one per bin), the whole prompt
-<= the builder's budget (context_len - answers_cap). Supervision = the receiver's own answer (the answers step).
-"""
+"""Real multi-turn WildChat chats: the ``multichat`` generic family of stage 1 and stage 2. Pins the filtered units
+(:data:`PIN`; filters in :data:`FILTER_RULES`, decontaminated against every bench + LoCoMo) and builds stage-2 rows
+(:func:`stage2_rows`): a history cut + a native user turn (a followup or a refer-back question), spread evenly over
+the history-token :data:`BINS`. Chats are rendered in each build model's template."""
 
 from __future__ import annotations
 
@@ -121,8 +70,7 @@ def nonlatin_share(text: str) -> float:
 
 
 def degeneracy(messages: Sequence[Mapping[str, str]]) -> tuple[float, float]:
-    """(the chat's unique word-13-gram ratio, the share of its longest message's 13-grams that occur in its other
-    messages) -- filter 7 (module doc)."""
+    """(unique word-13-gram ratio, share of the longest message's 13-grams found in the other messages)."""
     from kvt.data import longdoc as LD
 
     text = "\n\n".join(m["content"] for m in messages)
@@ -137,9 +85,7 @@ def degeneracy(messages: Sequence[Mapping[str, str]]) -> tuple[float, float]:
 
 
 def filter_conv(messages: Sequence[Mapping[str, str]], *, language: str, flagged: bool) -> str | None:
-    """The first filter of 1-8b (module doc) that drops a conversation, or None (kept). Cheapest first (fast
-    builds, units builder version 2): 8 and 8b run before the 13-gram degeneracy check 7 (same kept set; a chat
-    failing several is counted under the first in this order)."""
+    """The first filter that drops a conversation (cheapest first), or None when kept."""
     roles = [m["role"] for m in messages]
     if (len(roles) < 4 or len(roles) % 2 or roles[0::2] != ["user"] * (len(roles) // 2)
             or roles[1::2] != ["assistant"] * (len(roles) // 2)):
@@ -166,10 +112,8 @@ def filter_conv(messages: Sequence[Mapping[str, str]], *, language: str, flagged
 
 
 def prefilter(tbl: Any) -> tuple[np.ndarray, Counter[str]]:
-    """(keep mask, drop counts) of a WildChat parquet table by the filters that need no Python rows (fast builds:
-    arrow columns): shape by turn count (>= 4, even), the language field, the toxic flag, total chars >=
-    :data:`MIN_CHARS`. Every row it drops :func:`filter_conv` drops too (counted under the first failing of these four,
-    in this order); the survivors still go through :func:`filter_conv`."""
+    """(keep mask, drop counts) of a WildChat parquet table by the filters that need no Python rows; every row it drops
+    :func:`filter_conv` drops too."""
     import pyarrow.compute as pc
 
     conv = tbl.column("conversation").combine_chunks()
@@ -195,7 +139,7 @@ _UNIV: dict[str, np.ndarray] = {}
 
 
 def _bench_texts(b: str) -> list[tuple[str, str]]:
-    """(item id, the item's text: every string field, option, gold and history message) of one bench's eval items."""
+    """(item id, all of the item's text) for each eval item of bench ``b``."""
     from kvt.config.load import load_globals
     from kvt.evals.benches import bench
 
@@ -208,9 +152,7 @@ def _bench_texts(b: str) -> list[tuple[str, str]]:
 
 
 def eval_benches(jobs: int | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
-    """({bench: longdoc.Bench} of every bench's eval items + LoCoMo's conversations and QA, provenance). Fast builds:
-    the benches load in ``jobs`` forked workers, then every item's 13-grams are hashed in workers (default
-    ``min(cores, 32)``)."""
+    """({bench: longdoc.Bench} of every bench's eval items + LoCoMo, provenance), built in ``jobs`` workers."""
     from kvt.data import longdoc as LD
     from kvt.data.fastbuild import pmap
     from kvt.evals.benches import names
@@ -242,7 +184,7 @@ def eval_benches(jobs: int | None = None) -> tuple[dict[str, Any], dict[str, Any
 
 
 def _read_file(args: tuple[str, str]) -> tuple[str, str, Counter[str], list[dict[str, Any]], dict[str, Any]]:
-    """One parquet file of ``source``: (source, file, filter counts, kept candidates with their bench hits, file info)."""
+    """One parquet file: (source, file, filter counts, kept candidates with bench hits, file info)."""
     from kvt.data import longdoc as LD
 
     src, f = args
@@ -250,7 +192,7 @@ def _read_file(args: tuple[str, str]) -> tuple[str, str, Counter[str], list[dict
 
     cols = ["conversation_hash", "model", "conversation", "language", "openai_moderation", "toxic", "redacted"]
     tbl = pq.read_table(f, columns=cols)
-    keep, cnt = prefilter(tbl)                 # cheap columns first: Python rows only for the survivors
+    keep, cnt = prefilter(tbl)
     cnt["read"] += len(keep)
     out = []
     for row in tbl.filter(keep).to_pylist():
@@ -284,12 +226,8 @@ the duplicate rule drop ~7%), then the pin keeps its first ``max_units`` units."
 
 def pin_units(raw: Mapping[str, Path], *, jobs: int | None = None, max_units: int | None = None, pin: str = PIN,
               log: Callable[[str], None] = print) -> dict[str, Any]:
-    """Build ``data/<pin>/`` (default :data:`PIN`) on hot disk from the local snapshots ``raw[source]`` of
-    :data:`SOURCES` (``huggingface_hub.snapshot_download(repo, revision=...)`` dirs). Returns the manifest's stats.
-    ``jobs`` = file workers (default ``min(cores, 32)``). ``max_units`` (fast builds; a NEW pin, the v1 / v2 pins
-    hold every unit): the parquet files in ``sha256(SALT \\0 'file' \\0 source \\0 name)`` order, read until the
-    filtered candidates reach ``QUOTA_MARGIN x max_units`` (early exit), and the pin = the first ``max_units`` units
-    in pin order of those read."""
+    """Build ``data/<pin>/`` on hot disk from local snapshots of :data:`SOURCES`; returns the manifest stats.
+    ``max_units`` (a NEW pin) reads files in seeded order with early exit and keeps the first ``max_units`` units."""
     from kvt import paths
     from kvt.data import longdoc as LD
     from kvt.data.fastbuild import default_jobs
@@ -312,12 +250,12 @@ def pin_units(raw: Mapping[str, Path], *, jobs: int | None = None, max_units: in
     cands: list[dict[str, Any]] = []
     with mp.get_context("fork").Pool(min(jobs or default_jobs(), len(work))) as pool:
         it = pool.imap_unordered(_read_file, work) if max_units is None else pool.imap(_read_file, work)
-        for src, _f, cnt, rows, info in it:      # (quota: in file order, so the files read are deterministic)
+        for src, _f, cnt, rows, info in it:  # quota: in file order, so the files read are deterministic
             counts[src].update(cnt)
             files[src].append(info)
             cands += rows
             if max_units is not None and len(cands) >= QUOTA_MARGIN * max_units:
-                break                            # early exit: the pool's other workers are terminated
+                break
     n_read = sum(len(v) for v in files.values())
     log(f"[multichat] read {n_read} of {len(work)} files: {sum(c['kept'] for c in counts.values()):,} kept "
         f"({time.time() - t0:.0f}s)")
@@ -393,7 +331,7 @@ def bin_needs(n: int) -> list[int]:
 
 
 def slot_order(needs: Sequence[int]) -> list[tuple[int, int]]:
-    """The (bin, index) of every row in file order: round robin over the bins (index 0 of every bin, then 1, ...)."""
+    """(bin, index) of every row in file order: round robin over the bins."""
     return [(b, s) for s in range(max(needs)) for b in range(len(needs)) if s < needs[b]]
 
 
@@ -404,7 +342,7 @@ LADDER_CHECK = 8
 
 
 def exact_ladder(history_tokens: Callable[[Sequence[Mapping[str, str]]], int]) -> Ladder:
-    """The exact :data:`Ladder`: every history counted whole (the original rule; O(exchanges^2) tokens)."""
+    """The exact :data:`Ladder`: every history counted whole."""
     def ladder(msgs: Sequence[Mapping[str, str]], cap: int) -> dict[int, int]:
         hist: dict[int, int] = {}
         for k in range(1, len(msgs) // 2 + 1):
@@ -420,22 +358,9 @@ def stage2_rows(convs: Sequence[Mapping[str, Any]], n: int, *, history_tokens: C
                 budget: int, family: str = "multichat", log: Callable[[str], None] = print,
                 ladder: Ladder | None = None, prompt_estimate: Callable[[str, int], int] | None = None,
                 jobs: int | None = 1) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """(``n`` stage-2 rows in file order, counts) of the module doc's rule. ``convs`` = candidate units (already
-    disjoint from the stage-1 pool) in pin order; ``history_tokens(msgs)`` / ``prompt_tokens(msgs, ask)`` = the
-    receiver's counts (``BudgetFit.history_tokens`` / ``chat_prompt_tokens``); ``plain(texts)`` = no special tokens.
-    Rows ``{id, family, context: "", fill: {ask, kind, refer, turn, cut}, messages}`` (+ ``_meta`` and
-    ``_prompt_tokens`` for the builder); row kind: slot rank r (file order) even = followup, odd = refer.
-    Conversations are taken in ``sha256(SALT \\0 'conv' \\0 uid)`` order; each gives rows to its bins scarcest-first
-    (the longest bin first), at most one per bin and :data:`MAX_ROWS_PER_CONV` in all; the cut within a bin and the
-    refer-back draw come from ``Random(sha256(SALT \\0 'cut' \\0 uid \\0 bin))``.
-
-    Fast builds (same rows): the scan stops when every bin is full; a conversation's history ladder stops at the
-    longest bin still open; the plain check and the ladders of the next conversations are computed ahead in ``jobs``
-    forked workers. Optional fast counts decide, then are CHECKED: ``ladder`` (e.g. ``BudgetFit.history_ladder``:
-    each exchange tokenized once) and ``prompt_estimate(ask, history tokens)`` (``BudgetFit.chat_prompt_estimate``);
-    afterwards the exact ``history_tokens`` of every k of the first :data:`LADDER_CHECK` plain conversations and of
-    every chosen row, and the exact ``prompt_tokens`` of every cut tried, are computed in parallel -- any difference
-    and the rows are rebuilt with the exact counts (counted ``fast_fallback``)."""
+    """(``n`` stage-2 rows in file order, counts) from ``convs`` (disjoint from the stage-1 pool), using the receiver's
+    token counts. Optional fast counts (``ladder``, ``prompt_estimate``) are checked against the exact ones
+    afterwards; any difference rebuilds with exact counts, so the rows are identical either way."""
     from kvt.data.fastbuild import default_jobs, pmap
 
     exact = exact_ladder(history_tokens)
@@ -449,14 +374,14 @@ def stage2_rows(convs: Sequence[Mapping[str, Any]], n: int, *, history_tokens: C
     cnt: Counter[str] = Counter()
     queue = sorted(convs, key=lambda c: _h("conv", c["uid"]))
     ahead: list[tuple[bool, dict[int, int] | None]] = []
-    check: list[tuple[Sequence[Mapping[str, str]], dict[int, int]]] = []   # (msgs, fast ladder): checked exactly
-    tried: list[tuple[Sequence[Mapping[str, str]], str, int]] = []        # every cut tried: (history, ask, tokens)
+    check: list[tuple[Sequence[Mapping[str, str]], dict[int, int]]] = []
+    tried: list[tuple[Sequence[Mapping[str, str]], str, int]] = []
     for i, c in enumerate(queue):
         if all(fill_n[b] >= needs[b] for b in range(len(BINS))):
             break
-        if i >= len(ahead):                  # the plain check + ladders of the next batch, in parallel
+        if i >= len(ahead):
             cap = min(budget, max(BINS[b][1] for b in range(len(BINS)) if fill_n[b] < needs[b]))
-            batch = queue[i: i + max(16, 8 * jobs, len(ahead) // 2)]       # batches grow: few forks
+            batch = queue[i: i + max(16, 8 * jobs, len(ahead) // 2)]  # batches grow: few forks
 
             def pre(c: Mapping[str, Any], cap: int = cap) -> tuple[bool, dict[int, int] | None]:
                 ok = plain([m["content"] for m in c["messages"]])

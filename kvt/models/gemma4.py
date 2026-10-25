@@ -1,63 +1,9 @@
-"""Gemma4Adapter: Gemma-4 text decoders (``gemma4_text``: Gemma-4-E2B, Gemma-4-31B), loaded text-only as
-``Gemma4ForCausalLM`` from the multimodal ``Gemma4ForConditionalGeneration`` checkpoint (vision / audio towers never
-built: the weights stream into a meta-device text model with the spec's ``weight_key_remap`` / ``skip_modules``), bf16.
+"""Gemma4Adapter: Gemma-4 text decoders (Gemma-4-E2B, Gemma-4-31B), loaded text-only in bf16 from
+the multimodal checkpoint.
 
-**Architecture** (HF transformers 5.20 ``modeling_gemma4``). Layers are ``sliding_attention`` (window W: a query at
-position q sees keys q - W + 1 .. q) or ``full_attention`` (``layer_types``; the 31B: 50 sliding, W 1024, 16 KV heads
-x 256, and 10 full, 4 KV heads x 512; the E2B: 28 sliding, W 512, and 7 full, 1 KV head x 256 / 512). Keys are
-``RoPE(k_norm(k_proj h))``, values ``v_norm(v_proj h)`` (``v_norm`` = RMS norm WITHOUT a scale); attention scaling 1.0.
-Full layers of an ``attention_k_eq_v`` model (the 31B) have no ``v_proj``: value = ``v_norm(raw)`` and key =
-``RoPE(k_norm(raw))`` of the SAME raw ``k_proj`` output, so value = ``v_norm(content / k_norm.weight)`` with content =
-the RoPE-free key (exact up to rounding: ``content / w = raw / rms(raw)``, whose v_norm is itself). RoPE per layer
-type: sliding = default RoPE, theta 1e4, over the whole head; full = HF ``proportional``, theta 1e6, partial factor
-0.25 (:func:`kvt.models.rope.layer_type_rope_spec`). ``num_kv_shared_layers`` (E2B: 20): layers >= n - 20 own no K/V
-and reuse the last earlier layer of their type's (``shared_kv_states``, per forward); only the first n - 20 layers have
-cache entries. Logits are soft-capped: ``30 * tanh(lm_head(h) / 30)``.
-
-**Slots** (one entry per token, every position: captures and maps see the whole sequence). On the KV-owning sliding
-layers ``k_sw`` (RoPE-free key, the ``k_norm`` output with RoPE stripped in float32 at each column's token position,
-rounded once to the cache dtype) and ``v_sw`` (the value); on the KV-owning full layers ``k_g`` (RoPE-free key) and,
-only on a model WITHOUT ``attention_k_eq_v`` (the E2B), ``v_g`` (its value); on a k_eq_v model the full-layer value is
-DERIVED from ``k_g`` in :meth:`Gemma4Adapter.from_slots` (never mapped). Feature slot ``h`` (``mapped=False``,
-``trainable=False``, every layer incl. the KV-shared ones, width hidden_size): the attention input = the
-``input_layernorm`` output, recorded by a pre-hook on each ``self_attn`` of every cache this adapter creates while
-``record_inputs`` is True (evals turn it off on decoders). ``to_slots`` of a rebuilt (``from_slots``) cache has no
-``h``.
-
-**Routes** (explicit): kind ``gemma4`` (:attr:`Gemma4Adapter.ROUTES`, a same-kind pair) = every receiver slot reads
-the source's ``h`` (every source layer); kind ``gemma4_kv`` (:class:`Gemma4KvAdapter`, a SOURCE through
-:data:`kvt.models.base.CROSS_ROUTES`; the gemma-4-e2b toml, user decision 2026-10-22: KV features only) = every
-receiver slot reads the source's ``k_src`` + ``v_src`` (:data:`SRC_K`: own K / V of both layer types, zero-padded to
-one width) on its KV-owning layers 0 .. n - num_kv_shared_layers - 1 (the KV-shared layers duplicate them). That group
-is a prefix of the source's layers, which ``reldepth_ridge.reldepth_bands`` bands like a whole source: nu = own-KV
-layers nearest t * (S - 1) / (T - 1) (E2B: S = 15, nu <= 15). A ``gemma4_kv`` model records no ``h`` (no ``h`` slot)
-unless switched to TYPE BANDS (``stage1.band = "type_abs_depth"``, :meth:`Gemma4KvAdapter.enable_type_bands`,
-:data:`TYPE_SLOTS`): then it has per layer type ``src_kv_*`` = [K | V] on its own-KV layers and ``src_h_*`` = h on
-its KV-shared layers (recorded there only) in place of ``k_src`` / ``v_src``, and each receiver slot reads its own
-type's pair (:func:`type_band_routes`). Token features (``kvt.maps.tokfeat``): the raw ``embed_tokens`` table (D38).
-
-**Caches.** Own cache layer classes (:func:`_layer_classes`), so the mask never comes from HF's cache bookkeeping:
-attention runs ``GEMMA_IMPL`` (:func:`_attention`), which takes the keys a layer returns as the latest positions
-ending at the last query (true for every cache here: unpadded, lower-right aligned) and applies causal + sliding-band
-masking itself (blockwise for long sliding feeds, flash / lower-right causal otherwise). ``new_cache`` keeps every
-position on every layer while ``record_inputs`` is True (``to_slots`` / the mapped source need all of them) and only
-the last W - 1 positions on sliding layers otherwise (a decoder's prefix: HF's own sliding cache keeps W - 1).
-``from_slots`` keeps only that tail on sliding layers (the earlier positions are never attended again); full layers
-keep everything. ``frozen=True``: layers return ``cat(prefix, new)`` and store nothing (stage 2). No padded batches
-(``left_padded_batches = False``), no packing (stage 2 runs one example per forward).
-
-**Decoding**: by default the engine's PAGED path (:class:`kvt.models.gemma4_decode.Gemma4PagedState`: full layers
-in growing pages, sliding layers in a fixed ring of pages per slot, Triton split-KV steps with the sliding window,
-CUDA-graph capturable); the only decode path.
-
-**Tensor parallelism** (``docs/TP.md``): :func:`load_text_model` on ``kvt.dist.shard.tp_placement()`` streams this
-rank's heads into a meta model cut by :func:`shard_gemma4_model` (query heads, sliding and full KV heads, MLP width;
-o_proj / down_proj row-parallel; embeddings, norms, per-layer-input modules, rotary and head replicated). The plan
-(:class:`Gemma4ShardPlan`) gives each slot its own head geometry (``slot_plan``): ``k_sw`` / ``v_sw`` over the sliding
-KV heads, ``k_g`` / ``v_g`` over the full-layer KV heads, ``h`` replicated.
-
-**Not here:** capabilities (attention probes / mass / per-layer capture), packed feeds.
-"""
+Slots: RoPE-free keys ``k_sw`` / ``k_g`` and values ``v_sw`` / ``v_g`` on the KV-owning layers (a k_eq_v model's
+full-layer value is derived from ``k_g``, never mapped); feature ``h`` = the attention input on every layer. Masks come
+from :func:`_attention`, never HF's cache bookkeeping. Details: docs/GEMMA4.md, docs/TP.md."""
 
 from __future__ import annotations
 
@@ -133,10 +79,7 @@ def text_config(hf_config: PretrainedConfig) -> PretrainedConfig:
 
 @dataclass(frozen=True)
 class Layout:
-    """Layer structure of a ``gemma4_text`` config: ``types`` per layer, ``own`` = the KV-owning layers (0 ..
-    n - num_kv_shared_layers - 1), ``sliding`` / ``full`` = the KV-owning layers of each type, ``window`` = the sliding
-    window W, query heads, the KV heads x head dim of each type, ``k_eq_v`` (full layers derive V from K), hidden
-    width and the soft cap of the logits (None: none)."""
+    """Layer structure of a ``gemma4_text`` config; ``own`` = the KV-owning layers 0 .. n - num_kv_shared_layers - 1."""
 
     n_layers: int
     types: tuple[str, ...]
@@ -161,9 +104,7 @@ class Layout:
 
 
 def layout(text: PretrainedConfig) -> Layout:
-    """The :class:`Layout` of a ``gemma4_text`` config; other model types, MoE blocks, bidirectional text attention
-    and layer types other than sliding / full are refused. Per-layer geometry is the config's own
-    ``per_layer_config[layer]`` (what the attention modules are built from)."""
+    """The :class:`Layout` of a ``gemma4_text`` config; MoE, bidirectional text and other layer types are refused."""
     mt = getattr(text, "model_type", None)
     if mt != MODEL_TYPE:
         raise ValueError(f"Gemma4Adapter: model_type {mt!r} is not {MODEL_TYPE!r}")
@@ -207,10 +148,7 @@ def geometry(lay: Layout) -> dict[str, int]:
 
 
 def type_band_cache(cache: CacheSpec, lay: Layout) -> CacheSpec:
-    """``cache`` (a ``gemma4_kv`` source's) with the type-band feature slots (:data:`TYPE_SLOTS`) appended: per type
-    ``src_kv_*`` on its KV-owning layers and ``src_h_*`` on its KV-shared layers (none when it has no shared layer),
-    and without the padded ``k_src`` / ``v_src`` (:data:`SRC_K`) a type-band map never reads (not captured: E4B
-    ~3.2 GB bf16 per 32k doc)."""
+    """``cache`` with the type-band slots (:data:`TYPE_SLOTS`) added and the padded ``k_src`` / ``v_src`` dropped."""
     add = []
     for t, (kv, h) in TYPE_SLOTS.items():
         own = lay.sliding if t == SLIDING else lay.full
@@ -223,8 +161,7 @@ def type_band_cache(cache: CacheSpec, lay: Layout) -> CacheSpec:
 
 
 def type_band_routes(src_cache: CacheSpec, tgt_cache: CacheSpec) -> dict[str, tuple[str, ...]]:
-    """Receiver slot -> the type-band source slots of its OWN attention type (``*_sw`` sliding, ``*_g`` full) present
-    in ``src_cache`` (:func:`type_band_cache`), for every mapped slot of a ``gemma4`` receiver."""
+    """Receiver slot -> the type-band source slots of its own attention type present in ``src_cache``."""
     out = {}
     for s in tgt_cache.mapped_slots:
         if s.name not in KV_ROUTES:
@@ -236,8 +173,7 @@ def type_band_routes(src_cache: CacheSpec, tgt_cache: CacheSpec) -> dict[str, tu
 
 def type_band_inputs(spec: ModelSpec, src_cache: CacheSpec, tgt_cache: CacheSpec, where: str
                      ) -> tuple[CacheSpec, dict[str, tuple[str, ...]]]:
-    """The source CacheSpec and routing of ``stage1.band = "type_abs_depth"`` (``kvt.fit.fit_inputs``): only a
-    ``gemma4_kv`` source (refused otherwise)."""
+    """Source CacheSpec and routing for ``stage1.band = "type_abs_depth"``; only a ``gemma4_kv`` source is accepted."""
     from kvt.models import registry
 
     if spec.adapter != "gemma4_kv":
@@ -248,8 +184,7 @@ def type_band_inputs(spec: ModelSpec, src_cache: CacheSpec, tgt_cache: CacheSpec
 
 
 def enable_type_bands_for(adapter: ModelAdapter, reads: Sequence[str] | set[str] | None) -> None:
-    """Switch the source ``adapter``'s type-band features on when a map reads any of them (``reads``: the source
-    slots it reads; None: on); a non-``gemma4_kv`` source that should is refused."""
+    """Turn on the source's type-band features if the map reads any (``reads`` None: on); refuses non-``gemma4_kv``."""
     if reads is not None and not TYPE_SLOT_NAMES & set(reads):
         return
     on = getattr(adapter, "enable_type_bands", None)
@@ -260,14 +195,14 @@ def enable_type_bands_for(adapter: ModelAdapter, reads: Sequence[str] | set[str]
 
 
 def _rotary(text: PretrainedConfig) -> nn.Module:
-    """The model's own ``Gemma4TextRotaryEmbedding`` of ``text`` on the CPU (one frequency set per layer type)."""
+    """The model's own ``Gemma4TextRotaryEmbedding`` of ``text`` on the CPU."""
     from transformers.models.gemma4.modeling_gemma4 import Gemma4TextRotaryEmbedding
 
     return Gemma4TextRotaryEmbedding(config=text)
 
 
 def _shared_kv_key(name: str, lay: Layout) -> bool:
-    """A checkpoint tensor of a KV-shared layer's (absent) K/V projections or norms, which HF ignores on load."""
+    """True for a checkpoint tensor of a KV-shared layer's (absent) K/V projections or norms."""
     parts = name.split(".")
     if len(parts) < 5 or parts[:2] != ["model", "layers"] or parts[3] != "self_attn":
         return False
@@ -277,17 +212,14 @@ def _shared_kv_key(name: str, lay: Layout) -> bool:
 # ------------------------------------------------------------------------------------------------- tensor parallel
 @dataclass(frozen=True)
 class Gemma4ShardPlan(ShardPlan):
-    """One rank's head shard of a Gemma-4 model. The inherited fields are the SLIDING layers' geometry (``n_kv`` /
-    ``kv`` / ``head_dim``); ``n_kv_g`` / ``kv_g`` / ``head_dim_g`` the full layers' (query heads ``q`` are the same
-    contiguous block on both types)."""
+    """One rank's head shard of a Gemma-4 model; inherited fields are the sliding layers', ``*_g`` the full layers'."""
 
     n_kv_g: int = 0
     head_dim_g: int = 0
     kv_g: slice = slice(0, 0)
 
     def slot_plan(self, name: str) -> ShardPlan | None:
-        """The head geometry of slot ``name`` as a plain :class:`ShardPlan` (``k_sw`` / ``v_sw``: sliding KV heads,
-        ``k_g`` / ``v_g``: full-layer KV heads); None for the replicated feature ``h``."""
+        """Head geometry of slot ``name`` as a plain :class:`ShardPlan`; None for replicated source features."""
         if name in ("k_sw", "v_sw"):
             return ShardPlan(rank=self.rank, world=self.world, n_q=self.n_q, n_kv=self.n_kv, head_dim=self.head_dim,
                              q=self.q, kv=self.kv)
@@ -300,9 +232,7 @@ class Gemma4ShardPlan(ShardPlan):
 
 
 def gemma4_shard_plan(model: nn.Module, rank: int, world: int) -> Gemma4ShardPlan:
-    """The cuts of a ``Gemma4ForCausalLM`` (real or meta) for ``rank`` of ``world``: per layer q_proj rows by the
-    rank's query heads, k_proj / v_proj rows (where the layer owns them) by its KV heads of the layer's type, o_proj
-    columns by its query heads, the dense MLP's width (gate / up rows, down columns)."""
+    """The TP cuts of a ``Gemma4ForCausalLM`` for ``rank`` of ``world``: q/k/v/o by heads, the MLP by width."""
     from kvt.dist.shard import _even, _rows, kv_slice, q_slice
 
     lay = layout(model.config)
@@ -334,10 +264,7 @@ def gemma4_shard_plan(model: nn.Module, rank: int, world: int) -> Gemma4ShardPla
 
 def shard_gemma4_model(model: nn.Module, *, rank: int | None = None, world: int | None = None
                        ) -> Gemma4ShardPlan | None:
-    """Head-shard ``model`` in place (real or meta tensors) over ``world`` ranks (default: the ``tp`` group) and
-    return its plan (also ``model._kvt_tp``); world 1 leaves it untouched (None). Column slices of q / k / v and the
-    MLP gate / up (+ the attention's local ``num_key_value_groups``), :class:`~kvt.dist.shard.RowParallelLinear` for
-    o_proj / down_proj, Megatron's f as a pre-hook on each attention and MLP (``kvt.dist.shard`` primitives)."""
+    """Head-shard ``model`` in place over ``world`` ranks (default: ``tp``) and return its plan; world 1: None."""
     from kvt.dist import tp
     from kvt.dist.shard import RowParallelLinear, _input_hook, _rows, _slice_linear
 
@@ -383,10 +310,7 @@ def _build(text: PretrainedConfig, dtype: torch.dtype) -> nn.Module:
 
 
 def device_map(text: PretrainedConfig, placement: Placement, dtype: torch.dtype = torch.bfloat16) -> dict[str, str]:
-    """The byte-balanced contiguous device map of a Gemma-4 text model (``kvt.models.placement.balanced_map``): the
-    embeddings, the per-layer-input embedding / projection / norm (E2B) and the rotary module on the first device,
-    the final norm and the (tied) head on the last, layers by parameter bytes. (``placement.device_map`` refuses the
-    per-layer-input modules: no placement rule for them there.)"""
+    """Byte-balanced contiguous device map: embeddings / per-layer-input modules / rotary first, norm + head last."""
     from kvt.models.placement import balanced_map
 
     with torch.device("meta"):
@@ -412,10 +336,7 @@ def device_map(text: PretrainedConfig, placement: Placement, dtype: torch.dtype 
 
 def _load_streamed(spec: ModelSpec, text: PretrainedConfig, dmap: dict[str, str], dtype: torch.dtype, *,
                    shard: bool) -> nn.Module:
-    """Meta-device text model (head-sharded first when ``shard``), every checkpoint tensor streamed to its device as
-    the rank's slice (remap / skip of the spec; the KV-shared layers' K/V weights and a tied head's copy dropped), then
-    the non-persistent buffers rebuilt (rotary frequencies, embedding scales), the head tied and, multi-device,
-    accelerate's dispatch hooks."""
+    """Meta-device text model (head-sharded when ``shard``) with every checkpoint tensor streamed to its device."""
     from kvt.models.fp8_dequant import CheckpointIndex, checkpoint_dir, stream_state_dict
     from kvt.models.gqa import _set_tensor, _weights_cache
     from kvt.models.placement import module_device
@@ -425,7 +346,7 @@ def _load_streamed(spec: ModelSpec, text: PretrainedConfig, dmap: dict[str, str]
         model = _build(text, dtype)
     plan = shard_gemma4_model(model) if shard else None
     tied = bool(getattr(text, "tie_word_embeddings", False))
-    expected = set(model.state_dict())          # parameters + persistent buffers (layer_scalar)
+    expected = set(model.state_dict())
     if tied:
         expected.discard("lm_head.weight")
     index = CheckpointIndex.of(checkpoint_dir(spec.hf_id, spec.revision, cache_dir=_weights_cache(spec)))
@@ -441,7 +362,7 @@ def _load_streamed(spec: ModelSpec, text: PretrainedConfig, dmap: dict[str, str]
         loaded.add(name)
     missing = expected - loaded
     scalars = {n for n in missing if n.endswith(".layer_scalar")}
-    if scalars and len(scalars) == lay.n_layers:     # an older checkpoint without them: HF's init (ones)
+    if scalars and len(scalars) == lay.n_layers:     # older checkpoints lack it: HF's init (ones)
         log.warning("%s: no layer_scalar in the checkpoint; using ones (HF init)", spec.name)
         for n in scalars:
             _set_tensor(model, n, torch.ones(1, dtype=dtype, device=module_device(dmap, n)))
@@ -449,9 +370,9 @@ def _load_streamed(spec: ModelSpec, text: PretrainedConfig, dmap: dict[str, str]
     if missing:
         raise KeyError(f"{spec.name}: {len(missing)} model tensors not in the checkpoint, e.g. {sorted(missing)[:5]}")
     dev0 = torch.device(module_device(dmap, "model.embed_tokens"))
-    model.model.rotary_emb = type(model.model.rotary_emb)(config=model.config).to(dev0)   # float32 inv_freq
+    model.model.rotary_emb = type(model.model.rotary_emb)(config=model.config).to(dev0)
     for mod in model.modules():
-        if hasattr(mod, "scalar_embed_scale"):   # Gemma4TextScaledWordEmbedding: non-persistent scale buffer
+        if hasattr(mod, "scalar_embed_scale"):   # non-persistent scale buffer
             mod.embed_scale = torch.tensor(float(mod.scalar_embed_scale), dtype=dtype, device=mod.weight.device)
     if tied:
         model.lm_head.weight = model.model.embed_tokens.weight
@@ -467,10 +388,7 @@ def _load_streamed(spec: ModelSpec, text: PretrainedConfig, dmap: dict[str, str]
 
 def load_text_model(spec: ModelSpec, placement: Placement, *, dtype: torch.dtype = torch.bfloat16
                     ) -> tuple[nn.Module, dict[str, str]]:
-    """The frozen ``Gemma4ForCausalLM`` of ``spec`` over ``placement`` and its device map: always streamed
-    (:func:`_load_streamed`; a multimodal checkpoint needs ``weight_key_remap``, e.g. ``model.language_model.`` ->
-    ``model.``, and ``skip_modules`` for its towers). ``kvt.dist.shard.tp_placement()``: this rank's head shard on
-    ``tp.device()`` (world 1: the whole model there)."""
+    """The frozen ``Gemma4ForCausalLM`` of ``spec`` over ``placement`` and its device map."""
     from kvt.dist import tp
     from kvt.dist.shard import is_tp_placement
     from kvt.models import registry
@@ -494,11 +412,8 @@ def load_text_model(spec: ModelSpec, placement: Placement, *, dtype: torch.dtype
 
 # ------------------------------------------------------------------------------------------------- output head
 class SoftcapHead(nn.Module):
-    """The model's ``lm_head`` followed by Gemma's final-logit soft cap, ``cap * tanh(logits / cap)`` in the logits'
-    dtype (HF ``Gemma4ForCausalLM.forward``'s ops, in its order). Installed AS ``model.lm_head`` (the model config's
-    ``final_logit_softcapping`` then set to None), so the forward, ``get_output_embeddings()`` and stage 2's
-    ``output_head`` (which rebuilds teacher logits from the head's input) all see the capped logits. ``weight`` is the
-    wrapped linear's (tied: the embedding)."""
+    """``lm_head`` followed by Gemma's final-logit soft cap ``cap * tanh(logits / cap)``; installed as ``model.lm_head``
+    so every consumer of the head sees capped logits."""
 
     def __init__(self, linear: nn.Module, cap: float) -> None:
         super().__init__()
@@ -536,10 +451,7 @@ def install_softcap(model: nn.Module) -> float | None:
 def _attention(module: nn.Module, query: Tensor, key: Tensor, value: Tensor, attention_mask: Tensor | None,
                dropout: float = 0.0, scaling: float | None = None, sliding_window: int | None = None,
                **kw: Any) -> tuple[Tensor, None]:
-    """``GEMMA_IMPL``. An explicit ``attention_mask`` (the decode state's per-row boolean masks) is used as given.
-    Without one, the keys are the latest positions ending at the last query (every cache of this adapter): lower-right
-    causal (``kvt.models.gqa`` ``_causal_attention``: flash / no mask tensor on CUDA), plus the band
-    ``q - k < sliding_window`` on sliding layers whose keys reach further back than the window (:func:`_banded`).
+    """``GEMMA_IMPL``: an explicit mask is used as given, else lower-right causal plus the sliding band.
     Returns [B, Q, H, D]."""
     from kvt.models.gqa import _causal_attention
 
@@ -554,9 +466,7 @@ def _attention(module: nn.Module, query: Tensor, key: Tensor, value: Tensor, att
 
 def _banded(module: nn.Module, query: Tensor, key: Tensor, value: Tensor, window: int, dropout: float,
             scaling: float | None, kw: dict[str, Any]) -> tuple[Tensor, None]:
-    """Sliding-window attention of Q queries on K >= Q lower-right-aligned keys, ``window`` queries at a time: each
-    block attends only to its keys ``[q0 - window + 1, q1]`` under the boolean causal-band mask (memory O(Q * 2W),
-    not O(Q * K)). Exact: every query sees the same keys as with one whole mask."""
+    """Sliding-window attention computed ``window`` queries at a time (memory O(Q * 2W)); exact."""
     from transformers.integrations.sdpa_attention import sdpa_attention_forward
 
     q, k = query.shape[2], key.shape[2]
@@ -592,13 +502,11 @@ def _no_masks(full: Tensor | None = None, sliding: Tensor | None = None) -> dict
 # ------------------------------------------------------------------------------------------------- caches
 @functools.cache
 def _layer_classes() -> tuple[type, type, type]:
-    """(full-history, sliding-tail, frozen) cache layers, built lazily (transformers imported on first use). Each
-    reports the TOKEN count it has seen as ``get_seq_length`` (the model's layer 0 is a sliding layer)."""
+    """(full-history, sliding-tail, frozen) cache layer classes; each reports its TOKEN count as ``get_seq_length``."""
     from transformers.cache_utils import DynamicLayer
 
     class FullLayer(DynamicLayer):
-        """Every position (a full layer, or a sliding layer of a cache whose slots are read). ``tap``: the last
-        update's new keys / values are kept in ``new`` (streamed captures)."""
+        """Every position kept; ``tap``: the last update's new keys / values are kept in ``new``."""
 
         tap = False
         new: tuple[Tensor, Tensor] | None = None
@@ -624,8 +532,7 @@ def _layer_classes() -> tuple[type, type, type]:
             return int(self.keys.shape[-2]) if self.is_initialized else 0
 
     class TailLayer(FullLayer):
-        """A sliding layer keeping the last ``keep`` (= W - 1) positions; ``update`` returns the kept tail + the new
-        columns (what this forward's queries attend to), as HF's ``DynamicSlidingWindowLayer``."""
+        """A sliding layer keeping the last ``keep`` (= W - 1) positions; ``update`` returns tail + new."""
 
         def __init__(self, keep: int) -> None:
             super().__init__()
@@ -653,8 +560,7 @@ def _layer_classes() -> tuple[type, type, type]:
             return self.length
 
     class FrozenLayer(DynamicLayer):
-        """A FIXED prefix (stage 2): ``update`` returns ``cat(prefix, new)`` and stores nothing; ``length`` = the
-        prefix's tokens (a sliding layer holds only their tail)."""
+        """A fixed prefix (stage 2): ``update`` returns ``cat(prefix, new)`` and stores nothing."""
 
         def __init__(self, keys: Tensor, values: Tensor, length: int) -> None:
             super().__init__()
@@ -677,7 +583,7 @@ def _cache_of(layers: list[Any]) -> NativeCache:
 
 
 class Features:
-    """The feature ``h`` a cache has seen, per layer in column order (module doc)."""
+    """The feature ``h`` a cache has seen, per layer in column order."""
 
     def __init__(self, n_layers: int) -> None:
         self.parts: dict[int, list[Tensor]] = {i: [] for i in range(n_layers)}
@@ -695,7 +601,7 @@ class Features:
         return ps[0]
 
     def take(self, layer: int) -> Tensor | None:
-        """The recorded columns of ``layer``, cleared (a streamed capture's piece)."""
+        """The recorded columns of ``layer``, cleared."""
         ps = self.parts[layer]
         if not ps:
             return None
@@ -739,13 +645,12 @@ class Gemma4Adapter(ModelAdapter):
         if self.lay.n_layers != cache.n_layers or len(self.layer_devices) != cache.n_layers:
             raise ValueError(f"{spec.name}: {self.lay.n_layers} layers, cache spec {cache.n_layers}, "
                              f"{len(self.layer_devices)} devices")
-        self.tp = shard_of(model)   # the head shard of a tensor-parallel model (None: whole model)
+        self.tp = shard_of(model)
         k_sw, k_g = cache.slot("k_sw"), cache.slot("k_g")
         self.codec_sw, self.codec_g = RotaryCodec(k_sw.rope, k_sw.head_dim), RotaryCodec(k_g.rope, k_g.head_dim)
         self.dtype = model.model.embed_tokens.weight.dtype
         self.softcap = model.lm_head.cap if isinstance(model.lm_head, SoftcapHead) else None
-        # record h on every cache this adapter makes (to_slots needs it: stage-1 capture, the mapped arm's source);
-        # kvt.evals.run turns it off on decoders (their caches then keep only the sliding tail, no h)
+        # record h on every cache (to_slots needs it); kvt.evals.run turns it off on decoders
         self.record_inputs = True
         self.h_layers = frozenset(range(self.lay.n_layers)) if self.H_FEATURE else frozenset()
         """The layers whose attention input h this adapter records (type bands: the KV-shared ones)."""
@@ -789,17 +694,14 @@ class Gemma4Adapter(ModelAdapter):
     @classmethod
     def load(cls, spec: ModelSpec, placement: Placement, *, train: bool = False,
              prefill_chunk: int | None = None) -> Gemma4Adapter:
-        """bf16 text model over ``placement`` (:func:`load_text_model`; ``tp_placement()`` = this rank's head shard),
-        ``train`` = autograd-capable forwards, then the RoPE self-check (``rope_provenance``)."""
+        """bf16 text model over ``placement`` (``tp_placement()`` = this rank's head shard), RoPE self-checked."""
         model, dmap = load_text_model(spec, placement)
         return cls.from_model(spec, model, dmap, placement, train=train, prefill_chunk=prefill_chunk)
 
     @classmethod
     def from_model(cls, spec: ModelSpec, model: nn.Module, dmap: dict[str, str], placement: Placement, *,
                    train: bool = False, prefill_chunk: int | None = None) -> Gemma4Adapter:
-        """Bind a loaded ``Gemma4ForCausalLM`` (any dtype; frozen here; head-sharded or whole) to its spec, tokenizer
-        and devices: attention ``GEMMA_IMPL``, the soft cap moved into the head (:func:`install_softcap`), the
-        CacheSpec of the local heads when sharded, then the RoPE self-check (raises on failure)."""
+        """Bind a loaded ``Gemma4ForCausalLM`` to spec, tokenizer and devices; raises if the RoPE self-check fails."""
         from kvt.dist.shard_deltanet import local_cache
         from kvt.models import registry
         from kvt.models.placement import layer_devices
@@ -816,8 +718,7 @@ class Gemma4Adapter(ModelAdapter):
         return a
 
     def live_rope(self, slot: str) -> tuple[Tensor, float, str]:
-        """(inv_freq, attention_scaling, rope type) of the live rotary module for ``slot``'s layer type (the RoPE
-        self-check's static part, :func:`kvt.models.rope.rope_selfcheck`)."""
+        """(inv_freq, attention_scaling, rope type) of the live rotary module for ``slot``'s layer type."""
         t = SLIDING if slot.endswith("_sw") else FULL
         rot = self.model.model.rotary_emb
         return getattr(rot, f"{t}_inv_freq"), float(getattr(rot, f"{t}_attention_scaling")), str(rot.rope_type[t])
@@ -834,8 +735,7 @@ class Gemma4Adapter(ModelAdapter):
         return hook
 
     def _new_cache(self, *, history: bool, tap: bool, features: bool) -> NativeCache:
-        """Growable cache: sliding layers keep every position (``history``) or the last W - 1; ``tap`` = layers keep
-        their last update's new columns; ``features`` = forwards on it record ``h``."""
+        """Growable cache: sliding layers keep every position (``history``) or the last W - 1."""
         full_cls, tail_cls, _ = _layer_classes()
         layers = []
         for i in self.lay.own:
@@ -848,15 +748,12 @@ class Gemma4Adapter(ModelAdapter):
         return cache
 
     def new_cache(self, batch: int = 1) -> NativeCache:
-        """Base-class contract: every position kept (and ``h`` recorded) while ``record_inputs``, else the sliding
-        tail only (module doc)."""
+        """Every position kept (and ``h`` recorded) while ``record_inputs``, else the sliding tail only."""
         return self._new_cache(history=self.record_inputs, tap=False, features=self.record_inputs)
 
     def forward(self, ids: Tensor, cache: NativeCache, *, position_ids: Tensor, attention_mask: Tensor | None = None,
                 logits_to_keep: int | slice = 1, hidden_layers: Sequence[int] = ()) -> ForwardOut:
-        """One forward on ``cache`` (extended in place; a frozen prefix is never extended); logits soft-capped, in the
-        model dtype. Unpadded rows only: a 2-D ``attention_mask`` with a zero is refused (an all-ones one is
-        ignored). A position-shifted feed marks the cache. A train-mode adapter keeps autograd."""
+        """One forward extending ``cache`` in place (a frozen prefix never); logits soft-capped. Unpadded rows only."""
         dev = self.input_device
         pos = position_ids if position_ids.ndim == 2 else position_ids[None]
         if attention_mask is not None and not bool(attention_mask.bool().all()):
@@ -872,7 +769,7 @@ class Gemma4Adapter(ModelAdapter):
             return hook
 
         handles = [self._layers()[i].register_forward_hook(keep(i)) for i in set(hidden_layers)]
-        self._rec = rec           # caches made while record_inputs (and capture caches) carry a recorder
+        self._rec = rec
         try:
             with (nullcontext() if self.train_mode else torch.no_grad()), sdpa_first():
                 out = self.model(input_ids=ids.to(dev), past_key_values=cache, position_ids=pos.to(dev),
@@ -908,8 +805,7 @@ class Gemma4Adapter(ModelAdapter):
         return x.to(dtype).reshape(b, t, s.heads, s.head_dim).transpose(1, 2)
 
     def _layer_slots(self, layer: int, k: Tensor, v: Tensor, pos: Tensor, out: Slots) -> None:
-        """Write layer ``layer``'s K / V columns (cache layout [B, H, m, D], token positions ``pos`` [B or 1, m]) into
-        ``out``: key stripped in float32, rounded once to the cache dtype."""
+        """Write layer ``layer``'s K / V columns into ``out``: key RoPE-stripped in float32, rounded once."""
         sliding = self.lay.is_sliding(layer)
         codec = self.codec_sw if sliding else self.codec_g
         ks = codec.strip(k.float(), pos.to(k.device)).to(k.dtype)
@@ -919,26 +815,24 @@ class Gemma4Adapter(ModelAdapter):
             out["k_g"][layer] = self._flat(ks)
             if "v_g" in out:
                 out["v_g"][layer] = self._flat(v)
-        if SRC_K in out:              # the KV features, zero-padded to the common width (SRC_K)
+        if SRC_K in out:
             wide = self.cache.slot(SRC_K).width
             for name, x in ((SRC_K, ks), (SRC_V, v)):
                 f = self._flat(x)
                 pad = wide - int(f.shape[-1])
                 out[name][layer] = torch.nn.functional.pad(f, (0, pad)) if pad else f
         kv = TYPE_SLOTS[self.lay.types[layer]][0]
-        if kv in out:                 # type bands: [key | value], unpadded (TYPE_SLOTS)
+        if kv in out:
             out[kv][layer] = torch.cat([self._flat(ks), self._flat(v)], dim=-1)
 
     def _put_h(self, out: Slots, layer: int, h: Tensor | None) -> None:
-        """Write a layer's recorded h into ``h`` and / or its type's type-band slot (whichever ``out`` has)."""
+        """Write a layer's recorded h into ``h`` and / or its type's type-band slot."""
         for name in (FEATURE, TYPE_SLOTS[self.lay.types[layer]][1]):
             if name in out and layer in self.cache.slot(name).layers:
                 out[name][layer] = h
 
     def to_slots(self, cache: NativeCache, *, stride: int = 1, positions: Tensor | None = None) -> Slots:
-        """Base-class contract. Every slot of a cache that kept every position; a layer that kept only the sliding
-        tail (a decoder's or a rebuilt cache) gives the stride columns inside its tail only. ``h`` where recorded
-        (None per layer otherwise). ``positions`` required for a marked cache."""
+        """Base-class contract. A layer that kept only the sliding tail gives only columns inside it."""
         if stride < 1:
             raise ValueError(f"stride must be >= 1, got {stride}")
         total = int(cache.get_seq_length())
@@ -976,8 +870,7 @@ class Gemma4Adapter(ModelAdapter):
         return out
 
     def capture_slots(self, ids: Tensor, *, stride: int = 1, chunk: int | None = None) -> Slots:
-        """Base-class contract: the pieces of :meth:`capture_chunks` joined (``chunk`` rounded down to a multiple of
-        ``stride``; None = ``prefill_chunk`` or the whole sequence)."""
+        """Base-class contract: the pieces of :meth:`capture_chunks` joined."""
         total = int(ids.shape[1])
         c = int(chunk or self.prefill_chunk or total)
         c = max(stride, c // stride * stride)
@@ -986,8 +879,7 @@ class Gemma4Adapter(ModelAdapter):
                     for i in range(self.cache.n_layers)] for s in pieces[0]}
 
     def capture_chunks(self, ids: Tensor, *, stride: int, chunk: int) -> Iterator[Slots]:
-        """Base-class contract, streamed: each ``chunk``-token forward on a growing cache (sliding layers keep their
-        tail only, every layer taps its new columns) yields the slots of its own columns and its ``h``."""
+        """Base-class contract, streamed: each ``chunk``-token forward yields its own columns' slots and ``h``."""
         if chunk % stride:
             raise ValueError(f"chunk {chunk} must be a multiple of stride {stride}")
         b, total = int(ids.shape[0]), int(ids.shape[1])
@@ -1015,29 +907,24 @@ class Gemma4Adapter(ModelAdapter):
             yield box.pop()
 
     def capture_bytes(self) -> tuple[int, int]:
-        """Base-class contract: every own layer's K and V plus ``h`` of every layer per token; one decoder layer's
-        live activations per token (~3 x the widest MLP + 6 x hidden values)."""
+        """Base-class contract: own-layer K + V and every layer's ``h`` per token, plus one layer's activations."""
         elem = self.dtype.itemsize
         kv = sum(s.width * len(s.layers) for s in self.cache.slots)
         inter = max(int(layer.mlp.gate_proj.out_features) for layer in self._layers())
         return elem * kv, elem * (3 * inter + 6 * self.lay.hidden)
 
     def slot_rows(self, slot: str, total: int) -> int:
-        """Base-class contract: ``k_sw`` / ``v_sw`` the last W - 1 positions (all :meth:`from_slots` keeps of a
-        sliding layer), every other slot all ``total``."""
+        """Base-class contract: ``k_sw`` / ``v_sw`` the last W - 1 positions, every other slot all ``total``."""
         return min(int(total), self.lay.window - 1) if slot in ("k_sw", "v_sw") else int(total)
 
     def cache_bytes(self, tokens: int) -> int:
-        """Base-class contract: sliding layers hold at most W positions, full layers every one (K and V each; whole-
-        model heads, an upper bound under TP). The 31B at 32k: ~3.5 GB, not the ~49 GB of every slot at stride 1."""
+        """Base-class contract: sliding layers hold at most W positions, full layers all (upper bound under TP)."""
         lay, t = self.lay, int(tokens)
         cols = len(lay.sliding) * min(t, lay.window) * lay.kv_sw * lay.hd_sw + len(lay.full) * t * lay.kv_g * lay.hd_g
         return 2 * self.dtype.itemsize * cols
 
     def _derived_value(self, layer: int, content: Tensor, dtype: torch.dtype) -> Tensor:
-        """A k_eq_v full layer's value [B, H, T, D] in ``dtype`` from its RoPE-free key content [B, T, H * D]:
-        ``v_norm(content / k_norm.weight)`` in float32 (module doc: on a mapped key it keeps the value at the unit
-        RMS per head the receiver's own ``v_norm`` always gives)."""
+        """A k_eq_v full layer's value [B, H, T, D] from RoPE-free key content: ``v_norm(content / k_norm.weight)``."""
         attn = self._layers()[layer].self_attn
         s = self.cache.slot("k_g")
         b, t, _w = content.shape
@@ -1046,9 +933,7 @@ class Gemma4Adapter(ModelAdapter):
         return attn.v_norm(x).to(dtype)
 
     def from_slots(self, slots: Slots, *, positions: Tensor, dtype: torch.dtype, frozen: bool) -> NativeCache:
-        """Base-class contract (module doc): sliding layers keep the last W - 1 positions (RoPE re-applied there), full
-        layers every position; a k_eq_v full layer's value is derived from ``k_g`` (:meth:`_derived_value`). Slots of
-        a sliding layer may hold every position or only that tail. A cache at positions other than 0..T-1 is marked."""
+        """Base-class contract: sliding layers keep the last W - 1 positions, full layers all; k_eq_v values derived."""
         full_cls, tail_cls, frozen_cls = _layer_classes()
         pos = torch.as_tensor(positions).long()
         total = int(pos.shape[-1])
@@ -1079,9 +964,7 @@ class Gemma4Adapter(ModelAdapter):
 
     # ---------------------------------------------------------------------------------------------- decode / misc
     def stage2_token_bytes(self, role: str) -> int:
-        """bf16 bytes stage 2 holds per PREFIX token (``kvt.train.batching.resolve_speed``): ``"source"`` = every
-        capture slot (``h`` + the own K/V: the route reads ``h``, ``to_slots`` returns all), ``"receiver"`` = the
-        mapped slots at every position (the map writes them all; ``from_slots`` keeps the sliding tail)."""
+        """bf16 bytes stage 2 holds per PREFIX token for ``"source"`` (capture slots) or ``"receiver"`` (mapped)."""
         if role not in ("source", "receiver"):
             raise ValueError(f"role {role!r}")
         keep = (lambda s: True) if role == "source" else (lambda s: s.mapped)
@@ -1094,15 +977,13 @@ class Gemma4Adapter(ModelAdapter):
         fuse_qkv(self.model)
 
     def new_decode_state(self, n_slots: int, capacity: int, *, pool_pages: int | None = None) -> DecodeState:
-        """The paged state (:class:`kvt.models.gemma4_decode.Gemma4PagedState`; ``pool_pages`` = its full-layer pool,
-        default every slot full)."""
+        """The paged state (``pool_pages`` = its full-layer pool, default every slot full)."""
         from kvt.models.gemma4_decode import Gemma4PagedState
 
         return Gemma4PagedState(self, n_slots, capacity, pool_pages=pool_pages)   # type: ignore[return-value]
 
     def decode_bytes(self) -> tuple[int, int]:
-        """Base-class contract: per token the full layers' K + V, per slot the sliding ring sets
-        (:func:`kvt.models.gemma4_decode.decode_bytes`)."""
+        """Base-class contract: per token the full layers' K + V, per slot the sliding ring sets."""
         from kvt.models.gemma4_decode import decode_bytes
 
         return decode_bytes(self)
@@ -1111,8 +992,7 @@ class Gemma4Adapter(ModelAdapter):
         return list(self._layers())
 
     def o_proj_inputs(self, ids: Tensor, cache: NativeCache, layers: Sequence[int]) -> list[Tensor]:
-        """Last-position o_proj inputs [B, H*hd] float32 on the CPU (hd = the layer type's head dim); ``cache`` is
-        extended by ``ids``. Head-sharded: every rank's query heads gathered (collective)."""
+        """Last-position o_proj inputs [B, H*hd] float32 on the CPU; extends ``cache``; collective under TP."""
         got: dict[int, Tensor] = {}
 
         def pre(i: int) -> Callable[..., None]:
@@ -1137,24 +1017,20 @@ class Gemma4Adapter(ModelAdapter):
 
 
 class Gemma4KvAdapter(Gemma4Adapter):
-    """:class:`Gemma4Adapter` whose features for a ``gemma4`` receiver are its own K/V on its KV-owning layers
-    (``k_src`` / ``v_src``, :data:`SRC_K`; :data:`KV_ROUTES`, module doc), without ``h``: a source-side kind
-    (``ModelSpec.adapter = "gemma4_kv"``), routed through ``CROSS_ROUTES``. As a model of its own (natives, decoding)
-    it is the plain adapter."""
+    """:class:`Gemma4Adapter` whose source features are its own K/V (``k_src`` / ``v_src``) instead of ``h``;
+    as a model of its own it is the plain adapter."""
 
     kind: ClassVar[AdapterKind] = "gemma4_kv"
     ROUTES: ClassVar[Mapping[str, tuple[str, ...]]] = KV_ROUTES
     H_FEATURE: ClassVar[bool] = False
     KV_FEATURES: ClassVar[bool] = True
     SLOT_SCHEME: ClassVar[str] = "gemma4-fp32strip-kvfeat-v1"
-    token_features: ClassVar[bool] = True       # CPU-exactness-tested (the block joins every group); GPU smoke pending
+    token_features: ClassVar[bool] = True       # GPU smoke pending
     slot_cache_tag: str | None = None
     """Set with the type-band slots (:meth:`enable_type_bands`): the stage-1 slot cache keeps their entries apart."""
 
     def enable_type_bands(self) -> None:
-        """Add the type-band feature slots (:data:`TYPE_SLOTS`, :func:`type_band_cache`) to this source's slots, drop
-        its padded ``k_src`` / ``v_src`` (a relative-band map then refuses this source) and record h on its KV-shared
-        layers (``stage1.band = "type_abs_depth"``); idempotent."""
+        """Add the type-band feature slots and drop the padded ``k_src`` / ``v_src``; idempotent."""
         if self.slot_cache_tag is not None:
             return
         self.cache = type_band_cache(self.cache, self.lay)

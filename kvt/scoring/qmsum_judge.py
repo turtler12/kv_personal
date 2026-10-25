@@ -1,25 +1,8 @@
-"""QMSum key-fact recall (old ``tools/qmsum_score.py judge``): the share of the reference's frozen key facts that the
-pinned judge (endpoint ``qmsum-judge-gemini-2.5-flash`` of ``configs/openrouter.toml``, called through
-``kvt.gen.openrouter.OpenRouterClient``: provider pinned, no fallbacks, the shared rate limiter) finds stated in or
-clearly implied by the answer; plus ROUGE-L (stemmed) and the answer length in words, recorded in ``detail``.
-
-* The answer = :meth:`Reply.text` with surrounding whitespace stripped (old ``answer_text``).
-* ``looped`` / ``out_of_budget`` rows, rows with no answer (an unclosed think block under ``score_after_think``) and
-  empty answers score 0 without a judge call (``zero_reason``).
-* Key facts: the frozen extraction ``keyfacts_gemini-2.5-flash.json`` of the ``qmsum-keyfacts`` data pin (2-8 facts per
-  eval reference; built once by the old ``facts`` command and never rebuilt here).
-* A judge reply counts only with finish ``stop`` and exactly one JSON list of fact numbers in 1..n (a ```json fence
-  is allowed); otherwise it is re-asked (up to ``attempts``, exponential backoff + jitter). A row whose judgment
-  is still missing is NOT written: it stays pending (the plot shows the arm as pending) and the next run re-asks.
-* Paid calls: the runner's ``--plan`` refuses this scorer unless ``PipelineConfig.allow_paid``. The served dated slug /
-  provider is recorded per row (``detail.served``) and must stay equal to the first one recorded in the file
-  (``ServedDrift`` otherwise).
-* Settings (``[scorers.qmsum_judge]``, recorded in the score header): ``max_tokens`` judge tokens (reasoning
-  included; old 4096), ``attempts`` (old 6), ``sampling = "provider_default"`` (the only rule: no sampling parameters
-  and no seed are sent, as the old judge did). Constant (a change is a new scorer version): :data:`SUPPORT_PROMPT`
-  (verbatim; its sha is recorded on every judged row as ``detail.prompt_sha``). Parallel requests = the endpoint's
-  ``workers`` (rate mechanics).
-"""
+"""QMSum key-fact recall: the share of the reference's frozen key facts (``qmsum-keyfacts`` pin) that the pinned
+OpenRouter judge finds stated or implied by the answer, plus ROUGE-L and answer length in ``detail``. Unanswered /
+looped / out-of-budget rows score 0 without a call; a row whose judgment stays missing after ``attempts`` is not
+written (pending, re-asked next run). Paid: ``--plan`` refuses it unless ``allow_paid``; served-slug drift raises.
+:data:`SUPPORT_PROMPT` is constant (a change is a new scorer version)."""
 
 from __future__ import annotations
 
@@ -45,7 +28,7 @@ VERSION = SCORERS[NAME].version
 ENDPOINT = SCORERS[NAME].endpoint
 KEYFACTS_PIN = "qmsum-keyfacts"
 KEYFACTS_FILE = "keyfacts_gemini-2.5-flash.json"
-# the pilot's judge prompt (old tools/gen_pilot.py JUDGE_API_SUPPORT), verbatim
+# the pilot's judge prompt, verbatim
 SUPPORT_PROMPT = ("Below are numbered facts and a summary. For each fact, decide whether it is stated in, or clearly "
                   "implied by, the summary. Reply with JSON only: a list of the numbers of the supported facts, e.g. "
                   "[1, 3]. Reply [] if none.\n\nFacts:\n{facts}\n\nSummary:\n{summary}")
@@ -59,8 +42,7 @@ def harness_lock(harness: Path | None) -> None:
 
 # ------------------------------------------------------------------------------------------------- pure parts
 def parse_support(text: str | None, n_facts: int) -> list[int] | None:
-    """Supported fact numbers of a judge reply: exactly one JSON list of integers in 1..n_facts (a ```json fence is
-    allowed). None = missing (empty, no list, several lists, numbers out of range)."""
+    """Supported fact numbers of a judge reply: exactly one JSON list of integers in 1..n_facts; None = missing."""
     if text is None:
         return None
     t = re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip()).strip()
@@ -90,7 +72,7 @@ def _rouge() -> Any:
 
 
 def rouge_l(reference: str, text: str) -> float:
-    """ROUGE-L F-measure, stemmed (rouge-score; the pilot's setting)."""
+    """ROUGE-L F-measure, stemmed (rouge-score)."""
     return float(_rouge().score(reference, text)["rougeL"].fmeasure)
 
 
@@ -117,8 +99,7 @@ def keyfacts(path: Path | None = None) -> tuple[dict[str, list[str]], str]:
 
 # ------------------------------------------------------------------------------------------------- judge
 class Judge:
-    """The pinned judge endpoint: ``ask(prompt) -> (supported numbers | None, info)``. ``client`` = an
-    ``OpenRouterClient`` of the endpoint (built from ``configs/openrouter.toml`` when None)."""
+    """The pinned judge endpoint: ``ask(prompt) -> (supported numbers | None, info)``."""
 
     def __init__(self, client: Any = None, *, max_tokens: int, attempts: int,
                  sleep: Callable[[float], None] = time.sleep, probe: bool = True) -> None:
@@ -127,7 +108,7 @@ class Judge:
             from kvt.gen.openrouter import OpenRouterClient
 
             client = OpenRouterClient(load_endpoints()[str(ENDPOINT)])
-            if probe:                 # skipped once the file pins the served endpoint (every row checks drift)
+            if probe:  # skipped once the file pins the served endpoint
                 client.probe()
         self.client = client
         self.max_tokens, self.attempts, self.sleep = max_tokens, attempts, sleep
@@ -136,7 +117,7 @@ class Judge:
     def body(self, prompt: str) -> dict[str, Any]:
         b = self.client.body([{"role": "user", "content": prompt}], max_tokens=self.max_tokens, sampling=None, seed=0,
                              thinking=True)
-        b.pop("seed", None)           # provider_default: the judge never sent a seed
+        b.pop("seed", None)
         return b
 
     def ask(self, prompt: str, n_facts: int) -> tuple[list[int] | None, dict[str, Any]]:
@@ -176,10 +157,8 @@ def score(rows: Sequence[ResultRow], items: Mapping[str, BenchItem], *, harness:
           max_tokens: int, attempts: int, sampling: str, client: Any = None, keyfacts_path: Path | None = None,
           served_pin: Mapping[str, str] | None = None, sleep: Callable[[float], None] = time.sleep
           ) -> Iterator[ScoreRow]:
-    """``max_tokens`` / ``attempts`` / ``sampling`` = the settings (module doc); ``client`` = the judge's
-    ``OpenRouterClient`` (tests: a fake with ``body`` / ``ask`` / ``endpoint``); ``served_pin`` = the served endpoint
-    recorded by the file's first judged row (None: pinned by this run's first); ``sleep`` = the retry backoff's
-    sleep."""
+    """Score rows with the judge; ``served_pin`` = the served endpoint the file's first judged row recorded (None: this
+    run's first pins it)."""
     if sampling != "provider_default":
         raise ValueError(f"qmsum judge: sampling {sampling!r} is not implemented (provider_default only)")
     facts, kf_sha = keyfacts(keyfacts_path)

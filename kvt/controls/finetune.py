@@ -1,43 +1,8 @@
-"""Control arms (METHODS.md "Controls"): the SOURCE model tuned on the task, then evaluated alone (``control:<name>``).
-
-* **A+LoRA** (``LoraKLControl``, port of the old ``reason_sft --task``): a LoRA on the source's ``targets`` linears,
-  ``y = W x + (alpha / rank) * ((x.float() @ A) @ B).to(x.dtype)`` with ``A ~ N(0, init_std)`` (global RNG seeded by
-  ``seed``, drawn on each linear's device in module order) and ``B = 0``, trained by the exact forward KL(receiver
-  native || source + LoRA) over the supervised rows of the trace examples (``Example.mask``; the student reads the
-  whole example natively), per-example mean then mean over the step's examples, on ``kvt.train.loop`` (schedule,
-  held-out checks from step 0 = the source itself, the stop rule, best snapshot, resume, stop signal). Held-out metric =
-  the same KL over the held-out examples with the unmerged LoRA. Selecting step 0 stores no tensors (the arm equals the
-  source native).
-* **A+FT** (``SftControl``, port of the old ``sft_small train``): completion-only SFT of the source. ``full``: fp32
-  master weights with autocast to the model's dtype (when it is not fp32), fused AdamW on CUDA; ``lora``: LoRA as above
-  but ``A`` kaiming-uniform (``U(-1/sqrt(in), 1/sqrt(in))`` from a CPU generator seeded by ``seed``; PEFT's default),
-  dropout on the LoRA input. Loss per optimizer step = (sum of token CE over the targets [+ ``kd_weight`` x the
-  forward KL(receiver || student) summed over the same rows, teacher logits rounded to bf16 as before]) / the step's
-  target tokens. Order: a seeded permutation per epoch (``random.Random(f"{salt}|{seed}|{epoch}")``);
-  ``ceil(n / eff_batch)`` steps per epoch; linear warmup over ``max(1, round(warmup_frac x total))`` steps of the
-  ``epochs``-epoch schedule, then cosine to 0 or constant; training stops after ``checkpoint_epoch`` epochs and that
-  state is the control. The salt, reduction, precision, LoRA init and warmup rounding are ``GlobalsConfig.sft``; AdamW
-  betas / eps ``GlobalsConfig.stage2``. One example per forward (the old micro-batch 1).
-
-Supervision (both controls; ``supervise`` honoured through the mask): the targets are the tokens the supervised rows
-of ``Example.mask`` predict (row r of the continuation = the logits at position ``len(prefix) + r``, target
-``seq[len(prefix) + r + 1]``). The data builder (``kvt/data/examples.py``) resolves ``ControlContext.data`` and builds
-the masks from ``supervise`` / ``on_unclosed`` (so a gold / eval-row target example carries the prompt's last token as
-``cont[0]``, the row that predicts the first answer token); it also drops looped targets (and, with
-``finished_only``, out-of-budget ones) and keeps the first ``n_train`` task-train items.
-
-Checkpoint (SCHEMAS.md section 8): ``<out_dir>/weights.safetensors`` + ``record.json``. LoRA tensors
-``lora.<module path>.A`` [in, r] / ``.B`` [r, out] fp32 unmerged; full tensors = the trained parameters under their HF
-names in the model's dtype (tied parameters once). ``__metadata__`` = format, kind, digest and the canonical structure
-JSON; the digest is sha256 (16 hex) of ``kvt-control-v1`` + the structure JSON + the tensor bytes in sorted name order.
-:func:`apply_control` loads it into the source adapter of an eval arm (LoRA merged as ``W + scale (A B)^T`` in fp32,
-rounded once to W's dtype).
-
-Speed (exact): ``SpeedConfig.recompute`` (``auto`` = on when the longest sequence's estimated activations exceed a
-quarter of the free memory) re-runs each decoder layer in backward on an empty frozen prefix cache (a forward that
-never mutates its cache); teachers come from ``ControlContext.teacher`` through ``PairObjective`` (keyed by the example
-and its mask, so lora_kl shares the held-out teachers of the task map on the same traces).
-"""
+"""Control arms: the SOURCE model tuned on the task, then evaluated alone (``control:<name>``).
+A+LoRA (``LoraKLControl``): LoRA trained by forward KL(receiver native || source + LoRA) on ``kvt.train.loop``.
+A+FT (``SftControl``): completion-only SFT (``full`` or ``lora``), optional KD term; stops after ``checkpoint_epoch``.
+Targets = the tokens the supervised rows of ``Example.mask`` predict. Checkpoint = ``weights.safetensors`` (digest
+verified on load) + ``record.json``; :func:`apply_control` merges it into an eval arm's source."""
 
 from __future__ import annotations
 
@@ -90,9 +55,9 @@ RECORD_FORMAT = "kvt-control-record-v1"
 WEIGHTS = "weights.safetensors"
 RECORD = "record.json"
 LORA_PREFIX = "lora."
-ACT_BYTES_PER_TOKEN_LAYER_DMODEL = 74   # estimate: the old measured 152 kB per token and layer at d_model 2048 (1.7B)
+ACT_BYTES_PER_TOKEN_LAYER_DMODEL = 74   # measured estimate
 ACT_SHARE = 0.25                    # recompute "auto": on when the activations exceed this share of the free memory
-KD_TEACHER_DTYPE = torch.bfloat16  # the old sft KD rounds the teacher logits to bf16 (a no-op on bf16 receivers)
+KD_TEACHER_DTYPE = torch.bfloat16  # KD rounds teacher logits to bf16
 CKPT_LORA_KL = "control"
 CKPT_SFT = "sft"
 _NO_SPEED = Stage2Speed(recompute=False, src_cache_bytes=0)
@@ -102,13 +67,8 @@ Loader = Callable[[ModelSpec, Placement, bool], ModelAdapter]
 
 @dataclass
 class ControlContext:
-    """Everything a control fit uses. ``name`` = the pair's control entry; ``layout`` = the pair's layout (``placement.step_layout``; source = the trained model, receiver = the
-    teacher); ``data`` = the resolved examples (``prefix`` = the prompt the source reads natively, ``cont`` = the
-    supervised turn, rows = ``Example.mask``; ``kind`` "traces" for lora_kl and traces targets, "targets" for gold /
-    eval-row targets)
-    whose ``inputs_key`` is the control_key's ``data_key``; ``teacher`` = the receiver-logit memo (lora_kl, sft with
-    ``kd``). ``loader(spec, placement, train)`` loads a model (default: ``kvt.models.registry.load`` with ``speed``);
-    the source is loaded with ``train=True`` and is modified in place by the fit (do not reuse it)."""
+    """Everything a control fit uses. The source is loaded with ``train=True`` and modified in place by the fit (do not
+    reuse it)."""
 
     pair: PairConfig
     name: str
@@ -128,9 +88,8 @@ class ControlContext:
 
 # ------------------------------------------------------------------------------------------------- LoRA
 class LoraSet(nn.Module):
-    """LoRA adapters on every ``nn.Linear`` of ``model`` whose leaf name is in ``targets`` (module order): ``A``
-    [in, r] and ``B`` [r, out] fp32 on the linear's device. :meth:`attached` adds ``scale * ((dropout(x.float()) @ A)
-    @ B).to(x.dtype)`` to each linear's output through forward hooks (dropout only while the linear is training)."""
+    """LoRA ``A`` [in, r] / ``B`` [r, out] fp32 on every ``nn.Linear`` named in ``targets``; :meth:`attached` adds
+    ``scale * (dropout(x) @ A @ B)`` via forward hooks."""
 
     def __init__(self, model: nn.Module, targets: Sequence[str], rank: int, alpha: float,
                  init: Callable[[nn.Linear, int], Tensor], *, dropout: float = 0.0) -> None:
@@ -202,8 +161,7 @@ def empty_prefix(adapter: ModelAdapter, dtype: torch.dtype):  # noqa: ANN201 - a
 
 def logits_window(adapter: ModelAdapter, seq: Sequence[int], lo: int, hi: int, *, recompute: bool,
                   autocast: torch.dtype | None) -> Tensor:
-    """Logits [hi - lo, V] at positions ``[lo, hi)`` of one native forward of ``seq`` (grad if the adapter is in
-    train mode)."""
+    """Logits [hi - lo, V] at positions ``[lo, hi)`` of one native forward of ``seq`` (grad if in train mode)."""
     dev = adapter.input_device
     ids = torch.tensor([list(seq)], dtype=torch.long, device=dev)
     pos = torch.arange(len(seq), device=dev)[None]
@@ -217,8 +175,8 @@ def logits_window(adapter: ModelAdapter, seq: Sequence[int], lo: int, hi: int, *
 
 @dataclass(frozen=True)
 class Window:
-    """One example's supervised rows in one native forward of ``seq`` = prefix + cont: logits at ``[lo, hi)``, of
-    which ``sel`` (relative to ``lo``) are the supervised rows of ``Example.mask``."""
+    """One example's supervised rows in one forward of prefix + cont: logits at ``[lo, hi)``, ``sel`` = supervised rows
+    relative to ``lo``."""
 
     ex: Example
     seq: tuple[int, ...]
@@ -228,7 +186,7 @@ class Window:
 
     @property
     def targets(self) -> list[int]:
-        """The tokens the supervised rows predict (refused past the sequence: the after-end row has no target)."""
+        """The tokens the supervised rows predict (refused past the end of the sequence)."""
         if self.lo + self.sel[-1] + 1 >= len(self.seq):
             raise ValueError(f"{self.ex.id}: the last supervised row predicts past the sequence (no target token)")
         return [self.seq[self.lo + i + 1] for i in self.sel]
@@ -250,7 +208,7 @@ def student_rows(adapter: ModelAdapter, w: Window, *, recompute: bool, autocast:
 
 
 def teacher_rows(obj: PairObjective, w: Window, *, heldout: bool) -> Tensor:
-    """Receiver logits [len(sel), V] at the window's supervised rows (the memo entry of the example and its mask)."""
+    """Receiver logits [len(sel), V] at the window's supervised rows (from the memo)."""
     out = obj.teacher_out(w.ex, heldout=heldout)
     if out.logits is None:
         raise RuntimeError(f"{w.ex.id}: controls need exact teacher logits")
@@ -258,8 +216,8 @@ def teacher_rows(obj: PairObjective, w: Window, *, heldout: bool) -> Tensor:
 
 
 def resolve_recompute(speed: SpeedConfig, adapter: ModelAdapter, longest: int) -> bool:
-    """``SpeedConfig.recompute``; ``auto`` = estimated activations of the longest sequence > ACT_SHARE x free memory
-    (CUDA free memory of the input device, else MemAvailable). Exact either way."""
+    """``SpeedConfig.recompute``; ``auto`` = the longest sequence's estimated activations > ACT_SHARE x free memory.
+    Exact either way."""
     if speed.recompute != "auto":
         return bool(speed.recompute)
     d_model = int(adapter.model.get_input_embeddings().weight.shape[1])
@@ -367,7 +325,7 @@ def _provenance(started: str) -> dict[str, object]:
 
 
 def _refuse_existing(ctx: ControlContext) -> None:
-    """A fitted control is never overwritten (eval rows are keyed by its digest; a refit would differ on GPU)."""
+    """Never overwrite a fitted control (eval rows are keyed by its digest)."""
     if (Path(ctx.out_dir) / WEIGHTS).exists():
         raise FileExistsError(f"{ctx.out_dir / WEIGHTS} exists: control {ctx.control_key} is already fitted")
 
@@ -461,7 +419,7 @@ def sft_rules() -> tuple[SftRules, Stage2Rules]:
 
 
 def epoch_order(n: int, seed: int, epoch: int, salt: str) -> list[int]:
-    """The seeded permutation of epoch ``epoch`` (1-based; old ``sft_small.epoch_order``)."""
+    """The seeded permutation of epoch ``epoch`` (1-based)."""
     order = list(range(n))
     random.Random(f"{salt}|{seed}|{epoch}").shuffle(order)
     return order

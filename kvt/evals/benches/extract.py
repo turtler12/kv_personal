@@ -1,6 +1,4 @@
-"""Letter extraction of an answer text (old ``reason_benches._letter``). The caller passes the ANSWER part of a turn,
-already cut with ``ChatFormat.strip_think`` / ``strip_stops`` (``kvt.scoring.common.Reply``); the pattern is the eval's
-``PromptTemplate.answer_pattern``."""
+"""Letter extraction of an answer text; the caller passes the answer part of a turn, thinking and stops stripped."""
 
 from __future__ import annotations
 

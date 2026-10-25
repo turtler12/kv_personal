@@ -1,9 +1,6 @@
-"""The k rule (DECISIONS #36, ``GlobalsConfig.fit.k_rule = "lowest_nll"``, ``k_tie = "smaller"``): every candidate is
-already fitted; on the held-out select docs each candidate's mean boundary NLL is measured
-(:func:`kvt.methods.nrmse.heldout_pass` with ``nll=True``: map the source's cache of [0, L-2), the receiver decodes
-token L-2, NLL of token L-1). The lowest mean NLL wins, ties -> smaller k. A candidate with a non-finite doc NLL is
-invalid. The same pass records every candidate's held-out NRMSE (diagnostic only, never a selection criterion).
-"""
+"""The k rule: every candidate is already fitted; the lowest mean boundary NLL on the held-out select docs wins
+(:func:`kvt.methods.nrmse.heldout_pass` with ``nll=True``), ties -> smaller k; a non-finite doc NLL invalidates a
+candidate. Held-out NRMSE is recorded as a diagnostic only."""
 
 from __future__ import annotations
 

@@ -1,48 +1,8 @@
-"""Stage-2 forwards through a (source, receiver) pair, one example or one PACK of examples per forward, never
-padded. With ``p`` = prefix length and ``c`` = continuation length, an example takes three forwards:
-
-* SOURCE prefill of ``Example.source_ids`` -> its RoPE-free slots ``[1, p, w]`` (``kvt.maps.bridge.source_slots``).
-* STUDENT: the mapped prefix (``bridge.mapped_cache``; its first ``Example.head`` rows the receiver's own chat-head
-  rows, D27) as a frozen receiver cache at positions ``0..p-1``, then the
-  continuation at ``p..p+c-1`` with no mask: each query sees the whole prefix and the continuation causally, which the
-  adapters run as lower-right causal attention without a materialised mask (flash on CUDA). Logits of continuation
-  row j are the next-token distribution after ``cont[j]``.
-* TEACHER: the receiver on the whole example (prefix + cont) alone, keeping its final hidden states at the last
-  ``c`` rows (the output-embedding input; memoised, ``kvt.train.teacher``); the logits at the supervised rows are the
-  output embedding of those rows (:func:`output_head`), applied at every visit.
-
-Packing (:meth:`PairObjective.packs`): a short example (a ~100-token prompt + 1024 rows) is bound by kernel-launch and
-Python overhead, not by the GPU. When both adapters can ``pack`` (GQA), examples are grouped first fit up to
-``Stage2Speed.pack_bytes`` (from free memory) and each group runs as ONE source prefill, ONE map application and ONE
-student forward (the adapters' ``pack``: B = 1, every example attending only to its own keys, flash varlen on CUDA),
-whose loss is the per-example losses (``StudentOut.example``) and whose backward is one pass. Exact: each example's
-outputs are those of its own forward; only kernel tiling changes. A long example stays alone. Padding would add pad
-FLOPs and a 2-D mask (and the mask is what keeps attention off flash), so nothing is ever padded.
-
-Supervised rows = ``Example.mask`` (the only loss mask; built by ``kvt/data/examples.py``): every output is packed at
-exactly those rows; a teacher memo entry holds every continuation row, so one entry serves any mask. Index tensors are
-built on the host and sent with non-blocking copies from page-locked memory, so a forward never waits on the host.
-Copy-weighted KL (``KLTerm.copy_weight`` > 0, ``PairObjective(copy_weight=..., copy_ngram=...)``): the copy-row flags
-of each example's supervised rows (``loss_terms.copy_rows``, from token ids only) are built once per example on the
-host and ride along as ``StudentOut.copy``; no extra forward, the teacher memo untouched.
-
-Long context: the map runs ``Stage2Speed.map_chunk`` prefix tokens at a time (``bridge.map_chunked``; row-wise, so
-exact), so its fp32 intermediates never exist for the whole prefix; memory is linear in the prefix (about the source
-slots plus two to three receiver caches per token, :class:`Footprint`) and the plan (:func:`resolve_speed`) picks
-the chunk, recompute, the held-out source cache and packs from the room on the device, with the receiver's saved
-activations per token measured (:func:`saved_bytes_per_token`), not assumed. The teacher and source prefills follow
-the adapters' ``prefill_chunk``.
-
-:class:`PairObjective` ties the forwards to a mapper, the teacher memo and the held-out source cache: the training
-objective of ``kl_distill`` and the shared held-out KL evaluator. A mapper is the TrainableMap (training path: fp32,
-frozen grad-carrying prefix) or a SlotMap applied at ``map_dtype`` (eval path: a plain cache, as the old HeteroFold /
-task-trace checks). :func:`resolve_speed` sizes the exact speed knobs from free memory.
-
-Tensor parallelism (``docs/TP.md``): the receiver is head-sharded (local cache widths and saved activations, so the
-plan is per rank), the source replicated, logits identical on every rank. Every rank must run the same forwards (each
-holds collectives), so the room is the minimum over ranks (:func:`room_bytes`) and the resolved knobs are rank 0's
-(:func:`resolve_speed`): packs, chunks and memo budgets agree.
-"""
+"""Stage-2 forwards through a (source, receiver) pair, one example or one first-fit pack per forward, never padded.
+SOURCE prefill -> map -> STUDENT continuation on the frozen mapped prefix; TEACHER = the receiver on prefix + cont
+(final hidden states memoised, logits via :func:`output_head`). Packing is exact: each example's outputs equal those of
+its own forward. :func:`resolve_speed` sizes the exact speed knobs from free memory (the minimum over ranks under
+TP)."""
 
 from __future__ import annotations
 
@@ -76,7 +36,7 @@ def mask_rows(ex: Example) -> Tensor:
 
 
 def per_layer_layers(n_layers: int, every: int) -> tuple[int, ...]:
-    """Layers of a per-layer loss term: every ``every``-th ((i + 1) % every == 0) plus the last (old rule)."""
+    """Layers of a per-layer loss term: every ``every``-th ((i + 1) % every == 0) plus the last."""
     return tuple(sorted({i for i in range(n_layers) if (i + 1) % every == 0} | {n_layers - 1}))
 
 
@@ -86,9 +46,8 @@ def _ids(tokens: Sequence[int], device: torch.device) -> Tensor:
 
 @contextmanager
 def recompute_layers(layers: Sequence[nn.Module], enabled: bool) -> Iterator[None]:
-    """Every module in ``layers`` runs under non-reentrant ``torch.utils.checkpoint`` (re-run in backward; exact),
-    the old ``distill.recompute_layers_in_backward``. Needs a cache whose forward does not mutate it (a frozen
-    prefix). Wraps the instance ``forward`` and restores it on exit."""
+    """Run every module in ``layers`` under non-reentrant checkpointing (exact); needs a cache whose forward does not
+    mutate it."""
     if not enabled:
         yield
         return
@@ -109,9 +68,8 @@ def recompute_layers(layers: Sequence[nn.Module], enabled: bool) -> Iterator[Non
 
 # ------------------------------------------------------------------------------------------------- objective
 def _broadcast_slots(slots: Slots | None, *, src: int) -> Slots:
-    """Rank ``src``'s source ``slots`` on every rank (``slots`` = None elsewhere), laid out as there: a slot stacked by
-    ``bridge.stacked`` (its layers views of one ``[B, T, n, w]`` buffer) goes as that one buffer and comes back as the
-    same views; any other slot tensor by tensor."""
+    """Rank ``src``'s source ``slots`` on every rank (None elsewhere); a ``bridge.stacked`` slot comes back as views of
+    one buffer."""
     meta = None
     if slots is not None:
         meta = {}
@@ -143,8 +101,7 @@ def _broadcast_slots(slots: Slots | None, *, src: int) -> Slots:
 
 
 def _stack_base(per: Sequence[Tensor | None]) -> Tensor | None:
-    """The contiguous ``[B, T, n, w]`` buffer whose ``unbind(2)`` views are the live tensors of ``per`` in order
-    (``bridge.stacked``), or None."""
+    """The contiguous ``[B, T, n, w]`` buffer whose ``unbind(2)`` views are the live tensors of ``per``, or None."""
     live = [t for t in per if t is not None]
     base = live[0]._base if live else None
     if base is None or base.ndim != 4 or not base.is_contiguous() or base.shape[2] != len(live):
@@ -156,12 +113,8 @@ def _stack_base(per: Sequence[Tensor | None]) -> Tensor | None:
 
 
 class PairObjective:
-    """The stage-2 objective over a (source, receiver) pair (module doc).
-
-    ``teacher`` = the memo of teacher hidden states (``teacher_topk`` = the KL term's top-K setting, None = exact);
-    train teachers are memoised with ``memo_train``, held-out teachers always. Held-out source slots are kept on
-    ``device`` up to ``speed.src_cache_bytes`` (the source is frozen: exact). ``copy_weight`` / ``copy_ngram`` = the KL
-    term's copy weighting (``loss_terms.kl_copy``; 0 = off: no copy flags, the old held-out KL)."""
+    """The stage-2 objective over a (source, receiver) pair: teacher memo, held-out source cache (exact), copy-weighted
+    KL when ``copy_weight`` > 0."""
 
     def __init__(self, src: ModelAdapter, tgt: ModelAdapter, teacher: TeacherMemo, *, teacher_topk: int | None,
                  speed: Stage2Speed, device: torch.device | str, memo_train: bool, copy_weight: float = 0.0,
@@ -192,7 +145,7 @@ class PairObjective:
         return hit[1]
 
     def copy_flags(self, ex: Example) -> list[bool]:
-        """The copy flags of ``ex``'s supervised rows (``loss_terms.copy_rows`` at ``copy_ngram``), built once."""
+        """Copy flags of ``ex``'s supervised rows (``loss_terms.copy_rows``), built once."""
         hit = self._copy.get(id(ex))
         if hit is None:
             flags = copy_rows(ex.prefix, ex.cont, self.copy_ngram)
@@ -221,15 +174,8 @@ class PairObjective:
         return self.head(hidden.to(self.head.weight.device)).to(self.device)
 
     def _teacher_forward(self, ex: Example, cfg: LossConfig | None = None) -> tuple[Tensor, PerLayerTrace | None]:
-        """The teacher's final hidden states [c, d] at every continuation row of ``ex`` (one unpadded forward; the
-        output-embedding input), plus the per-layer trace of ``cfg``'s per-layer terms when ``cfg`` is given. The
-        first forward checks that the output embedding of those rows is the forward's logits.
-
-        With ``cfg`` the teacher runs as two forwards on one native cache: the prefix (no capture), then the
-        continuation on that cache inside the capture, so the trace holds the CONTINUATION queries only (attention
-        maps [1, H, c, p + c], the student's shape) instead of every query of the sequence ([H, p + c, p + c] per
-        traced layer: 49 GB over 9 layers at 9216 tokens on Qwen3-8B). The same keys and queries as one forward of
-        the whole sequence (float noise only)."""
+        """Teacher final hidden states [c, d] at every continuation row (+ ``cfg``'s per-layer trace, captured on the
+        continuation queries only; float noise vs one forward)."""
         tgt, c = self.tgt, len(ex.cont)
         dev = tgt.input_device
         ids = _ids((*ex.prefix, *ex.cont), dev)
@@ -268,8 +214,7 @@ class PairObjective:
         return hidden
 
     def _teacher_at(self, hidden: Tensor, rows: Tensor | None) -> TeacherOut:
-        """The TeacherOut at continuation ``rows`` (None = all) of the teacher hidden states ``hidden``: the logits,
-        or their renormalised top-K support for a top-K teacher, on ``device``."""
+        """TeacherOut at ``rows`` (None = all): logits, or the renormalised top-K support, on ``device``."""
         logits = self.logits(hidden if rows is None else hidden[rows.to(hidden.device)])
         if self.topk is None:
             return TeacherOut(logits=logits, topk_values=None, topk_indices=None, trace=None)
@@ -282,8 +227,7 @@ class PairObjective:
         return self._teacher_at(self.teacher_hidden(ex, heldout=heldout), None)
 
     def _teacher_pack(self, exs: Sequence[Example], hidden: Sequence[Tensor]) -> TeacherOut:
-        """The TeacherOut of the examples ``exs`` (teacher hidden states ``hidden``) at their supervised rows, one
-        after another (one output-embedding GEMM)."""
+        """TeacherOut of ``exs`` at their supervised rows, concatenated (one output-embedding GEMM)."""
         rows = [self.rows(e) for e in exs]
         h = torch.cat([hd if r is None else hd[r.to(hd.device)] for hd, r in zip(hidden, rows, strict=True)])
         return self._teacher_at(h, None)
@@ -302,20 +246,16 @@ class PairObjective:
             return bridge.packed_source_slots(self.src, [e.source_ids for e in exs])
 
     def schedule(self, groups: Sequence[Sequence[Example]]) -> None:
-        """Announce the packs whose sources :meth:`source` is asked for next, in order (tensor parallel with a
-        replicated source: the ranks split those prefills, :meth:`_prefetch`; no-op otherwise). Every rank schedules
-        the same packs (same examples, same plan), so the split is identical on every rank."""
+        """Announce the packs :meth:`source` is asked for next (TP with a replicated source; else no-op). Every rank
+        must schedule the same packs."""
         if not self.split_source:
             return
         self._ahead = [tuple(g) for g in groups if tuple(id(e) for e in g) not in self._src_cache]
         self._ready.clear()
 
     def _prefetch(self) -> None:
-        """The next window of scheduled packs, split over the ranks: rank ``i`` prefills the window's pack ``i``
-        (exactly today's call: the source is replicated and its inference forward deterministic, so the slots are
-        bitwise those every rank would compute) and broadcasts them. A window holds at most ``world`` packs whose
-        slots beyond the first fit ``speed.ahead_bytes`` (``Stage2Speed.source_bytes`` per prefix token); a window
-        of one pack is prefilled on every rank, as without tensor parallelism."""
+        """Prefill the next window of scheduled packs one per rank and broadcast the slots (bitwise what every rank
+        would compute); bounded by ``speed.ahead_bytes``."""
         sb = self.speed.source_bytes
         win, extra = [self._ahead.pop(0)], 0
         while self._ahead and len(win) < tp.world:
@@ -333,8 +273,8 @@ class PairObjective:
         del mine
 
     def source(self, exs: Sequence[Example], *, heldout: bool) -> Slots:
-        """The source slots ``[1, sum p, w]`` per layer of the examples ``exs`` one after another (one packed prefill,
-        no grad; prefetched when scheduled, :meth:`schedule`); held-out ones are kept up to the budget."""
+        """Source slots ``[1, sum p, w]`` per layer of ``exs`` (one packed prefill, no grad); held-out ones are cached
+        up to the budget."""
         key = tuple(id(e) for e in exs)
         hit = self._src_cache.get(key)
         if hit is not None:
@@ -353,10 +293,8 @@ class PairObjective:
 
     # -------------------------------------------------------------------------------------------- student
     def packs(self, examples: Sequence[Example]) -> list[list[int]]:
-        """``examples`` (indices) grouped into packed forwards: first fit, in order, while a pack's estimated bytes
-        (``Stage2Speed.example_bytes``) stay within ``speed.pack_bytes``; one example per forward when the pair cannot
-        pack (an adapter without ``pack``, recompute on). Exact: every example's outputs are those of its own
-        forward."""
+        """Indices of ``examples`` grouped first fit within ``speed.pack_bytes`` (singletons when the pair cannot pack).
+        Exact."""
         if not self.packable:
             return [[i] for i in range(len(examples))]
         packs: list[list[int]] = []
@@ -374,15 +312,14 @@ class PairObjective:
 
     def student(self, exs: Sequence[Example], mapper: bridge.Mapper, *, map_dtype: torch.dtype | None,
                 heldout: bool, cfg: LossConfig | None = None) -> tuple[StudentOut, PerLayerTrace | None]:
-        """The student over the examples ``exs`` (one forward; packed when there are several) through ``mapper``: a
-        SlotMap at ``map_dtype`` (eval path, plain cache) or a callable (training path, frozen cache), at the
-        supervised rows, plus the per-layer trace of ``cfg``'s per-layer terms (one example only)."""
+        """Student logits of ``exs`` at their supervised rows through ``mapper`` (SlotMap = eval, callable = training),
+        one forward; + ``cfg``'s trace (one example only)."""
         tgt = self.tgt
         dev = tgt.input_device
         p, c = [len(e.prefix) for e in exs], [len(e.cont) for e in exs]
         positions = torch.cat([torch.arange(n, device=dev) for n in p])
         heads = [bridge.HeadRows(slots=bridge.native_head_slots(tgt, e.prefix[:e.head]), length=e.head) if e.head
-                 else None for e in exs]          # D27: each example's chat-head rows are the receiver's own
+                 else None for e in exs]          # each example's chat-head rows are the receiver's own
         cache = bridge.mapped_cache(self.source(exs, heldout=heldout), mapper, tgt, positions=positions,
                                     map_dtype=map_dtype, frozen=not isinstance(mapper, SlotMap),
                                     chunk=self.speed.map_chunk, head=heads)
@@ -397,8 +334,7 @@ class PairObjective:
             copy = torch.tensor([f for e in exs for f in self.copy_flags(e)], dtype=torch.bool)
             copy = copy.pin_memory() if self.device.type == "cuda" else copy
         tr = None
-        # every step's lengths differ: cuDNN attention builds a plan per new shape and its fused graph failed to
-        # execute mid-run on Gemma-4-E4B -> 31B (H200, 2026-10-23); flash / mem-efficient agree to bf16 rounding
+        # lengths vary per step: cuDNN's per-shape fused graphs failed mid-run; flash / mem-efficient agree to bf16
         with sdpa_no_cudnn():
             if len(exs) == 1:
                 if cfg is not None:
@@ -424,9 +360,7 @@ class PairObjective:
 
     def _pack_traces(self, ex: Example, s_tr: PerLayerTrace, t_tr: PerLayerTrace) -> tuple[PerLayerTrace,
                                                                                            PerLayerTrace]:
-        """Both traces at the supervised rows (query j = continuation row j on both sides: the teacher's traced
-        forward is its continuation on its own prefix cache, :meth:`_teacher_forward`); attention maps
-        ``[R, H, p + c]`` over the example's keys in sequence order (both forwards see exactly those keys)."""
+        """Both traces at the supervised rows; attention maps ``[R, H, p + c]`` over the example's keys."""
         dev = self.device
         rows = self.rows(ex)
         s_rows = t_rows = slice(None) if rows is None else rows
@@ -444,8 +378,7 @@ class PairObjective:
 
     # -------------------------------------------------------------------------------------------- objectives
     def losses(self, exs: Sequence[Example], mapper: bridge.Mapper, cfg: LossConfig) -> Tensor:
-        """The training losses [n] of the examples ``exs`` under ``cfg`` (one forward: a pack from :meth:`packs`, or
-        one example); differentiable in the mapper's parameters; weigh a step's examples with
+        """Training losses [n] of ``exs`` under ``cfg`` (one forward), differentiable in the mapper; weigh with
         ``loss_terms.reduce_weights``."""
         if traced(cfg):
             if len(exs) != 1:
@@ -466,8 +399,7 @@ class PairObjective:
 
     def heldout_kls(self, examples: Sequence[Example], mapper: bridge.Mapper, *,
                     map_dtype: torch.dtype | None = None) -> list[float]:
-        """Per held-out example (input order) its selection KL (no grad, packed forwards; one host read at the
-        end)."""
+        """Per held-out example (input order) its selection KL (no grad, packed forwards)."""
         vals: list[Tensor | None] = [None] * len(examples)
         packs = self.packs(examples)
         self.schedule([[examples[i] for i in pack] for pack in packs])
@@ -483,7 +415,7 @@ class PairObjective:
 
     def heldout_kl(self, examples: Sequence[Example], mapper: bridge.Mapper, *,
                    map_dtype: torch.dtype | None = None) -> float:
-        """Mean held-out selection KL (python sum in held-out order, as the old check)."""
+        """Mean held-out selection KL (python sum in held-out order)."""
         if not examples:
             return float("nan")
         vals = self.heldout_kls(examples, mapper, map_dtype=map_dtype)
@@ -491,7 +423,7 @@ class PairObjective:
 
 
 # ------------------------------------------------------------------------------------------------- speed
-MIN_MAP_CHUNK = 1024    # fewest prefix tokens per map chunk (a GEMM of >= 1024 rows runs at full rate on any GPU)
+MIN_MAP_CHUNK = 1024    # fewest prefix tokens per map chunk (>= 1024-row GEMMs run at full rate)
 
 
 def output_head(adapter: ModelAdapter) -> nn.Module:
@@ -502,8 +434,8 @@ def output_head(adapter: ModelAdapter) -> nn.Module:
 
 
 def _check_head(mine: Tensor, ref: Tensor) -> None:
-    """The output embedding of the final hidden rows must be the forward's logits (an architecture with a logit
-    transform after it, e.g. soft-capping, would need it in :func:`output_head`)."""
+    """Raise unless the output embedding of the final hidden rows equals the forward's logits (a logit transform, e.g.
+    soft-capping, breaks it)."""
     err = float((mine.float() - ref.float()).abs().max())
     if err > 1e-2 * max(float(ref.float().abs().max()), 1e-6):
         raise ValueError(f"the output embedding of the teacher's final hidden states differs from its logits by "
@@ -519,17 +451,14 @@ def vocab_size(adapter: ModelAdapter) -> int:
 
 
 def room_bytes(device: torch.device | str, free: int | None = None) -> int:
-    """What every stage-2 memory plan sizes from: ``placement.room`` (``free`` overrides the probe, for tests);
-    tensor parallel: the minimum over ranks (collective: every rank calls it alike)."""
+    """``placement.room`` (``free`` overrides the probe); under TP the minimum over ranks (collective)."""
     r = room(device, free)
     return tp.agree_min(r) if tp.active else r
 
 
 def saved_bytes_per_token(adapter: ModelAdapter, tokens: int = 64) -> int:
-    """Bytes autograd keeps per continuation token of a student forward without recompute: every frozen layer's
-    saved activations (for its input gradient) and the continuation's keys and values. Counted, not guessed, so it
-    holds for any architecture (MoE routing, MLA latents, fused ops): the unique storages saved in forwards of
-    ``tokens`` and ``2 * tokens`` tokens over a one-token grad-carrying prefix, differenced (weights excluded)."""
+    """Bytes autograd keeps per continuation token of a student forward without recompute; measured by differencing two
+    forward lengths (weights excluded)."""
     model, spec, dev = adapter.model, adapter.cache, adapter.input_device
     skip = {t.untyped_storage().data_ptr() for t in (*model.parameters(), *model.buffers())}
 
@@ -556,22 +485,8 @@ def saved_bytes_per_token(adapter: ModelAdapter, tokens: int = 64) -> int:
 
 @dataclass(frozen=True)
 class Footprint:
-    """Estimated bytes per token of one stage-2 forward + backward on the training device, in units of the slot
-    widths (``s`` / ``t`` = source / receiver cache bytes per token over every layer) and of the receiver's MEASURED
-    saved activations ``act`` per continuation token (:func:`saved_bytes_per_token`):
-
-    * ``prefix`` = s + max(s, 3 t): the source prefill's slots and their stacked copy (source phase, 2 s); then the
-      source slots the map's backward reads plus, at most, the receiver cache and the mapped RoPE slots still in fp32
-      (map phase), the cache and the copies flash attention saves (student forward), or the fp32 prefix gradients
-      (backward): 2-3 t (measured on Qwen3 1.7B -> 8B at 32k: s + 2.2 t at the peak); plus the receiver's
-      ``stage2_prefix_bytes()`` when it has one (a hybrid's per-layer DeltaNet fold rebuilt in backward, qwen3_5);
-    * ``map_token`` = 3 t per token of the map chunk in flight (one slot group's fp32 product, centred, mean and
-      residual terms; measured 1.8 t);
-    * ``cont`` = act (+ one layer's activations and gradients in flight in backward, 2 act / L) + 16 V (bf16 student
-      logits, fp32 log-softmaxes and the gradient, the teacher's logits);
-    * ``cont_recompute`` = the checkpointed layer inputs (L d) + one re-run layer and its gradients (3 act / L) + 16 V;
-    * ``teacher_row`` = one teacher memo row (d, the receiver dtype);
-    * ``logits`` = the 16 V of ``cont`` / ``cont_recompute`` (on the training device; the rest follows the layers)."""
+    """Estimated bytes per token of one stage-2 forward + backward on the training device, from the slot widths and the
+    measured saved activations (:func:`footprint`)."""
 
     source: int
     prefix: int
@@ -587,10 +502,8 @@ class Footprint:
 
 
 def stage2_token_bytes(a: ModelAdapter, role: str) -> int:
-    """Bytes stage 2 holds per prefix token in ``a``'s slots as ``role`` (``"source"`` / ``"receiver"``): the adapter's
-    ``stage2_token_bytes(role)`` when it defines one (a hybrid whose capture slots are not what stage 2 holds,
-    ``kvt.models.qwen3_5``), else every cache slot in the model dtype; a source's token features on top
-    (``kvt.maps.tokfeat``)."""
+    """Bytes stage 2 holds per prefix token in ``a``'s slots as ``role`` (``"source"`` / ``"receiver"``), incl. a
+    source's token features."""
     from kvt.maps import tokfeat
 
     f = getattr(a, "stage2_token_bytes", None)
@@ -613,10 +526,8 @@ def footprint(src: ModelAdapter, tgt: ModelAdapter, *, probe: bool) -> Footprint
 
 
 def device_shares(src: ModelAdapter, tgt: ModelAdapter, fp: Footprint, device: torch.device) -> dict[torch.device, float]:
-    """Per device the pair sits on, the largest share of one forward's :class:`Footprint` bytes it holds: of the prefix
-    part, the source slots by the source's layers per device and the receiver terms by the receiver's; of the
-    continuation part, the saved activations by the receiver's layers and the logits on ``device``. ``{device: 1}``
-    when everything shares one device; the shares of a split pair sum to more than 1 (each is a maximum)."""
+    """Per device of the pair, the largest share of one forward's :class:`Footprint` bytes it holds (``{device: 1}`` on
+    one device)."""
     def by_layer(a: ModelAdapter) -> dict[torch.device, float]:
         devs = [torch.device(d) for d in a.layer_devices]
         return {d: devs.count(d) / len(devs) for d in set(devs)}
@@ -632,8 +543,7 @@ def device_shares(src: ModelAdapter, tgt: ModelAdapter, fp: Footprint, device: t
 
 
 def query_heads(adapter: ModelAdapter) -> int:
-    """The receiver's attention (query) heads: the HF text config's ``num_attention_heads``, else the most heads of a
-    cache slot (test fakes)."""
+    """The receiver's query heads (``num_attention_heads``; else the most heads of a cache slot)."""
     cfg = getattr(getattr(adapter, "model", None), "config", None)
     get = getattr(cfg, "get_text_config", None)
     text = get(decoder=True) if callable(get) else cfg
@@ -642,12 +552,8 @@ def query_heads(adapter: ModelAdapter) -> int:
 
 
 def trace_bytes(tgt: ModelAdapter, cfg: LossConfig) -> Callable[[Example], int] | None:
-    """Bytes a per-layer trace (``cfg``'s per-layer terms; None when there are none) adds to one TRAINING example's
-    forward + backward on top of its :class:`Footprint` estimate. Per traced layer, with ``a = c * H * (p + c)``
-    attention entries (H query heads, whole model: a head-sharded rank gathers every head): the student's saved eager
-    softmax (fp32) and probabilities (model dtype), the teacher's probabilities (model dtype) and both sides'
-    repeated K / V; ``attn_out`` / ``hidden``: both sides' [c, d] rows in fp32. Plus one traced layer's transient
-    (its fp32 scores and the per-chunk fp32 terms of the checkpointed attention KL, ``loss_terms``)."""
+    """Extra bytes a per-layer trace adds to one TRAINING example's forward + backward; None when ``cfg`` has no
+    per-layer terms."""
     fields = traced(cfg)
     if not fields:
         return None
@@ -671,13 +577,8 @@ def trace_bytes(tgt: ModelAdapter, cfg: LossConfig) -> Callable[[Example], int] 
 
 @dataclass(frozen=True)
 class Stage2Speed:
-    """Resolved exact speed knobs of one stage 2 (recorded, never hashed): recompute, the held-out source cache, the
-    pack bound with the per-token bytes packs are planned with (0: one example per forward), and ``map_chunk`` =
-    prefix tokens per map application (None: the whole prefix at once; ``bridge.map_chunked``); ``memo_bytes`` = the
-    teacher memo's share of the room (None: an explicit memo size; ``PairObjective`` caps an "auto" memo to it);
-    ``source_bytes`` = source slot bytes per prefix token and ``ahead_bytes`` = the room for source slots prefetched
-    ahead of the pack in flight (tensor parallel with a replicated source: the ranks split the source prefills,
-    ``PairObjective.schedule``; 0 = every rank prefills every pack)."""
+    """Resolved exact speed knobs of one stage 2 (recorded, never hashed); 0 / None = off, whole prefix or explicit
+    memo."""
 
     recompute: bool
     src_cache_bytes: int
@@ -700,33 +601,8 @@ class Stage2Speed:
 def resolve_speed(speed: SpeedConfig, *, src: ModelAdapter, tgt: ModelAdapter, train: Sequence[Example],
                   heldout: Sequence[Example], device: torch.device | str, free: int | None = None,
                   trace: Callable[[Example], int] | None = None) -> Stage2Speed:
-    """Explicit ``SpeedConfig`` values win; ``"auto"`` ones come from ONE plan of the room on ``device``
-    (:func:`room_bytes` now; ``free`` overrides the available memory, for tests) against the :class:`Footprint`
-    estimates, in priority order:
-
-    1. the teacher memo's entries (every example's continuation rows) are set aside, at most what leaves the longest
-       forward with recompute and a ``MIN_MAP_CHUNK`` map chunk (``memo_bytes``; a larger memo spills to disk);
-    2. ``recompute``: off when the longest train example fits the rest without it (with a map chunk of up to
-       ``MIN_MAP_CHUNK`` tokens); recompute only shrinks the continuation part, so it is the fallback;
-    3. ``map_chunk``: the whole prefix when the longest example fits with its map in one piece, else as many tokens
-       as fit (at least ``MIN_MAP_CHUNK``): memory linear in the prefix with a bounded transient (long context);
-    4. the held-out source cache takes what the forwards leave, up to every held-out prefix;
-    5. ``pack_bytes`` (0 with recompute): the longest example's bytes plus half of the rest; short examples share one
-       forward while their estimates fit. Packing pays for launch overhead, which a few examples already amortise,
-       while a pack that fills the device leaves the allocator no slack (measured: a check 1.7x slower at 95 GB peak);
-    6. tensor parallel with a replicated source: half the slack a pack leaves (at most ``world - 1`` packs' source
-       slots) holds the slots prefetched ahead (``ahead_bytes``: the ranks split the source prefills,
-       ``PairObjective.schedule``); the knobs above are those without tensor parallelism.
-
-    A pair split over several GPUs is planned on every one of them (:func:`device_shares`): a forward of ``x``
-    estimated bytes takes ``share * x`` on each device, while the memo, the map chunk and the held-out source cache sit
-    on ``device`` alone. On one device this is the single-room plan above.
-
-    ``trace`` (:func:`trace_bytes`; a per-layer loss term is on): each TRAINING forward also holds ``trace(e)`` bytes
-    and never recomputes (the traced student keeps its graph; ``PairObjective.student``), so ``recompute`` is off and
-    the plan sizes the training forwards with it (held-out forwards carry no trace). None: the plan above, unchanged.
-
-    On OOM the runner halves the auto knobs; every knob is exact, so this never changes results beyond float noise."""
+    """Explicit ``SpeedConfig`` values win; ``"auto"`` ones come from one plan of the room against :class:`Footprint`
+    (memo, recompute, map chunk, source cache, packs, TP prefetch). Every knob is exact."""
     dev = torch.device(device)
     fp = footprint(src, tgt, probe=bool(train))
     p_max = max((len(e.prefix) for e in (*train, *heldout)), default=0)

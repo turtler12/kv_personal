@@ -1,23 +1,6 @@
-"""Stage-1 statistics types: feature groups (derived from slot routing), nu-free fp64 moments and the rwridge capture
-set. Owners: phase 1 (types); ``kvt/stats/{capture,moments}.py`` (agent C) fill them.
-
-Feature layout (frozen): a group's feature vector for one sample is SLOT-MAJOR over its source slots, then layer-major
-inside a slot: ``[slot_0 @ layer_0 | slot_0 @ layer_1 | ... | slot_1 @ layer_0 | ...]``, each block the slot's
-``width`` features of that source layer (GQA: head-major, ``h * head_dim + d``). So the inputs of a map that reads a
-band in slot-major order (``kvt.models.base.input_order``) are a gather of whole blocks. Features are rounded to bf16
-before the fp64 accumulation (as the GLM moments were, critic #18), so migrated moments can be extended.
-
-**Shared blocks** (``FeatureGroup.shared``; empty for every group before 2026-10-23, and then left out of the keys):
-source features that are not per source layer but read ONCE by every target layer the group feeds, appended after the
-per-layer blocks: ``[... per-layer blocks ... | shared_0 | shared_1 | ...]``. A map reads one as the input block
-``(SHARED_LAYER, name)``; the source slots carry it on that layer only. Today: the token-identity features of
-``kvt.maps.tokfeat`` (``ReldepthRidgeConfig.token_features``).
-
-**Per-slot layers** (``FeatureGroup.slot_layers``; empty for every group before 2026-10-24, and then left out of the
-keys): the slots of a group may live on DIFFERENT source layers (``ReldepthRidgeConfig.band = "type_abs_depth"`` on
-a Gemma-4 source: own K/V on the KV-owning layers of a type, the attention input h on its KV-shared layers). Each slot
-then has a block on its own layers only; ``layers`` = their union. The layout stays slot-major, then layer.
-"""
+"""Stage-1 statistics types: feature groups (from slot routing), nu-free fp64 moments and the rwridge capture set.
+Feature layout (frozen): SLOT-MAJOR over a group's source slots, then layer-major, then any shared blocks (read once
+by every target layer, on :data:`SHARED_LAYER`). Features are rounded to bf16 before the fp64 accumulation."""
 
 from __future__ import annotations
 
@@ -38,10 +21,8 @@ _NEUTRAL = {"key_neutral": True}   # ``kvt.config.schema.KEY_NEUTRAL`` (not impo
 
 @dataclass(frozen=True)
 class FeatureGroup:
-    """Source slots that some target slot co-reads (union-find over routing): GQA ``k``, ``v``; MLA
-    ``rope_k+latent``. ``layers`` = the source layers holding every slot of the group (equal for all its slots);
-    ``widths`` = per-slot width, in ``slots`` order. ``shared`` / ``shared_widths`` = the shared blocks (module doc;
-    key-neutral while empty)."""
+    """Source slots that some target slot co-reads (union-find over routing); ``widths`` per slot in ``slots`` order;
+    empty ``shared`` / ``slot_layers`` are key-neutral."""
 
     name: str
     slots: tuple[str, ...]
@@ -66,7 +47,7 @@ class FeatureGroup:
 
     @property
     def width(self) -> int:
-        """Features per source layer (all per-layer slots); a group with ``slot_layers`` has none."""
+        """Features per source layer; a group with ``slot_layers`` has none."""
         if self.slot_layers:
             raise ValueError(f"group {self.name}: slots on different layers have no per-layer width")
         return sum(self.widths)
@@ -87,7 +68,7 @@ class FeatureGroup:
                 + [(s, SHARED_LAYER) for s in self.shared])
 
     def offset(self, slot: str, layer: int) -> int:
-        """Start of (slot, layer)'s block in the group feature vector (slot-major, then layer; shared blocks last)."""
+        """Start of (slot, layer)'s block in the group feature vector."""
         if slot in self.shared:
             if layer != SHARED_LAYER:
                 raise ValueError(f"shared block {slot!r} lives on layer {SHARED_LAYER}, not {layer}")
@@ -108,13 +89,8 @@ class FeatureGroup:
 
 @dataclass
 class GroupMoments:
-    """Sufficient statistics of one feature group over n samples (fp64, nu-free, uncentered sums).
-
-    ``G`` [D, D] = sum x x^T and ``xs`` [D] = sum x over the group's features (D = ``group.n_features``).
-    Per TARGET slot s fed by this group, over the slot's target layers (``Slot.layers`` order, layer-major,
-    ``w_s`` = target slot width): ``C[s]`` [D, Lt_s * w_s] = sum x y^T, ``ys[s]`` [Lt_s * w_s] = sum y,
-    ``yy_diag[s]`` [Lt_s * w_s] = sum y^2, and (only when collected with ``target_cov``, Recolor)
-    ``yy_block[s]`` [Lt_s, w_s, w_s] = per-target-layer sum y y^T."""
+    """Uncentered fp64 sums of one feature group over n samples: ``G`` = sum x x^T, ``xs``; per target slot ``C`` = sum
+    x y^T, ``ys``, ``yy_diag`` (+ ``yy_block`` with ``target_cov``)."""
 
     group: FeatureGroup
     n: int
@@ -131,8 +107,7 @@ class GroupMoments:
 
 @dataclass
 class Moments:
-    """All groups of one (pair, stage-1 doc set, stride) capture. Train-doc moments only; held-out docs feed
-    select_k / NRMSE by re-prefill. ``docs_sha`` = the DocSet sha; ``scheme`` = :data:`MOMENTS_SCHEME`."""
+    """All groups of one (pair, stage-1 doc set, stride) capture (train docs only)."""
 
     groups: dict[str, GroupMoments]
     docs_sha: str
@@ -150,8 +125,8 @@ class Moments:
 
 
 class CaptureSet(Protocol):
-    """Hot-disk per-doc paired captures (rwridge only): strided RoPE-free slots of both models plus the receiver's
-    retrieval attention mass. Docs are in DocSet train order; tensors are bf16 on CPU."""
+    """Hot-disk per-doc paired captures (rwridge only): strided RoPE-free slots of both models + receiver attention
+    mass; bf16 CPU, DocSet train order."""
 
     def __len__(self) -> int: ...
 

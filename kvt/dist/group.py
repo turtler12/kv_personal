@@ -1,25 +1,8 @@
-"""The tensor-parallel process group (:class:`TensorParallel`, the ``kvt.dist.tp`` singleton) and the Megatron
-autograd functions (``copy_to`` = f, ``reduce_from`` = g, ``gather_last``); design: ``docs/TP.md``.
-
-One process per GPU, launched by ``torchrun`` (``python -m torch.distributed.run --standalone --nproc-per-node N``):
-:meth:`TensorParallel.init_from_env` joins its group (NCCL on CUDA, gloo without), rank r on ``cuda:{local rank}``.
-Torch reads the torchrun environment itself (``init_method="env://"``, ``get_node_local_rank``); kvt reads only
-``KVT_TP_TIMEOUT_S`` (the collective timeout, :func:`timeout`: 2 h by default, not NCCL's 10 minutes). Unlaunched
-(or a one-process launch) the group stays at world 1 and every collective is the identity on its input: TP = 1 is
-today's code path with no communication and no autograd node.
-
-**NCCL inside CUDA graphs.** A rank process runs NCCL with ``NCCL_GRAPH_MIXING_SUPPORT=0`` (:data:`NCCL_ENV`, set
-before the group is created unless the caller set it): NCCL then no longer inserts its per-collective serialization
-nodes into captured graphs, which left the GPU idle ~54 us before every attention-side all-reduce of a decode step
-(Mistral-128B TP4 decode 29.4 -> ~24.5 ms per step, same kernels, bitwise-equal tokens). In return NCCL requires
-that no un-captured collective is issued while a graph launch is outstanding: the engine reports each replay
-(:meth:`TensorParallel.graph_launched`) and the next eager collective first synchronizes that stream
-(:func:`_settle`; a collective being captured into a graph skips it). TP = 1 has no NCCL and is untouched.
-
-Collectives run eagerly (``torch.compiler.disable``): a compiled region (``kvt.models.fuse`` compiles whole MLP
-modules) breaks its graph around them instead of tracing NCCL into Inductor. Under ``no_grad`` / inference mode the
-autograd functions are skipped and the collective runs in place (no clone, no graph node).
-"""
+"""The tensor-parallel process group (:class:`TensorParallel`, the ``kvt.dist.tp`` singleton) and the Megatron autograd
+functions (``copy_to`` = f, ``reduce_from`` = g, ``gather_last``); design: ``docs/TP.md``. One process per GPU under
+torchrun; unlaunched, the group stays at world 1 and every collective is the identity. NCCL runs without graph mixing
+(:data:`NCCL_ENV`), so an eager collective first waits for any replayed CUDA graph (:func:`_settle`). Collectives run
+eagerly (``torch.compiler.disable``) and skip autograd under no_grad."""
 
 from __future__ import annotations
 
@@ -48,12 +31,12 @@ _graph_stream: list[torch.cuda.Stream] = []
 
 
 def timeout() -> datetime.timedelta:
-    """The process group's collective timeout (:data:`TIMEOUT_ENV`, else :data:`TIMEOUT_S`)."""
+    """The collective timeout (:data:`TIMEOUT_ENV`, else :data:`TIMEOUT_S`)."""
     return datetime.timedelta(seconds=paths.tp_timeout_s() or TIMEOUT_S)
 
 
 class LockstepError(RuntimeError):
-    """Ranks disagree on a value that every rank must compute identically (:meth:`TensorParallel.lockstep`)."""
+    """Ranks disagree on a value every rank must compute identically."""
 
 
 def _dist() -> Any:
@@ -70,8 +53,7 @@ def _nccl_env() -> None:
 
 def _settle() -> None:
     """Before an un-captured collective: wait for a CUDA graph replayed since the last one (NCCL's contract without
-    graph mixing support). Nothing while a graph is being captured (that collective is part of the graph) or when no
-    graph is outstanding."""
+    graph mixing). Nothing during capture."""
     if _graph_stream and not torch.cuda.is_current_stream_capturing():
         _graph_stream.pop().synchronize()
 
@@ -95,8 +77,7 @@ def _all_gather(t: Tensor, dim: int, world: int) -> Tensor:
 
 # ------------------------------------------------------------------------------------------------- autograd (f / g)
 class _CopyTo(torch.autograd.Function):
-    """Megatron f: forward identity, backward all-reduce (SUM) of the gradient (the input of column-parallel
-    projections: every rank's partial input gradient adds up to the full one)."""
+    """Megatron f: forward identity, backward all-reduce (SUM) of the gradient."""
 
     @staticmethod
     def forward(ctx: Any, x: Tensor) -> Tensor:
@@ -108,8 +89,7 @@ class _CopyTo(torch.autograd.Function):
 
 
 class _ReduceFrom(torch.autograd.Function):
-    """Megatron g: forward all-reduce (SUM, in place on the partial product), backward identity (the output of
-    row-parallel projections)."""
+    """Megatron g: forward in-place all-reduce (SUM), backward identity."""
 
     @staticmethod
     def forward(ctx: Any, x: Tensor) -> Tensor:
@@ -122,7 +102,7 @@ class _ReduceFrom(torch.autograd.Function):
 
 
 class _GatherLast(torch.autograd.Function):
-    """Forward all-gather (concat of every rank's piece on the last dim, equal pieces), backward this rank's slice."""
+    """Forward all-gather on the last dim (equal pieces), backward this rank's slice."""
 
     @staticmethod
     def forward(ctx: Any, x: Tensor, rank: int, world: int) -> Tensor:
@@ -137,9 +117,8 @@ class _GatherLast(torch.autograd.Function):
 
 # ------------------------------------------------------------------------------------------------- the group
 class TensorParallel:
-    """This process's place in the tensor-parallel group: ``rank`` / ``world`` / ``local_rank`` (world 1 until
-    :meth:`init` / :meth:`init_from_env`), the collectives and the autograd functions. ``lockstep_enabled`` turns on
-    the :meth:`lockstep` debug check (off: no communication)."""
+    """This process's place in the TP group (world 1 until :meth:`init` / :meth:`init_from_env`), its collectives and
+    autograd functions."""
 
     def __init__(self) -> None:
         self.rank = 0
@@ -163,8 +142,7 @@ class TensorParallel:
 
     # ---------------------------------------------------------------------------------------------- lifecycle
     def init_from_env(self) -> None:
-        """Join the torchrun group (no-op when not launched by torchrun, already joined, or a one-process launch).
-        NCCL when CUDA is available (rank r binds ``cuda:{local rank}``), else gloo."""
+        """Join the torchrun group (no-op when not launched, already joined or world 1); NCCL on CUDA, else gloo."""
         dist = _dist()
         if self.world > 1 or not dist.is_available() or not dist.is_torchelastic_launched():
             return
@@ -180,7 +158,7 @@ class TensorParallel:
         self.rank, self.world, self.local_rank, self.backend = dist.get_rank(), dist.get_world_size(), local, backend
 
     def init(self, rank: int, world: int, *, backend: str, init_method: str, local_rank: int | None = None) -> None:
-        """Join an explicit group (tests: ``tests/tp/launch.py``); ``world`` 1 is a no-op."""
+        """Join an explicit group (tests); ``world`` 1 is a no-op."""
         if world == 1:
             return
         local = rank if local_rank is None else local_rank
@@ -199,13 +177,12 @@ class TensorParallel:
         self.rank, self.world, self.local_rank, self.backend = 0, 1, 0, None
 
     def graph_launched(self) -> None:
-        """A CUDA graph holding this group's collectives was just replayed on the current stream: the next eager
-        collective waits for it first (:func:`_settle`). No-op at world 1 or without NCCL."""
+        """A CUDA graph with this group's collectives was replayed: the next eager collective waits."""
         if self.world > 1 and self.backend == "nccl":
             _graph_stream[:] = [torch.cuda.current_stream(self.device())]
 
     def device(self) -> torch.device:
-        """This rank's device: ``cuda:{local rank}`` when CUDA is available, else the CPU."""
+        """``cuda:{local rank}`` when CUDA is available, else the CPU."""
         return torch.device(f"cuda:{self.local_rank}") if torch.cuda.is_available() else torch.device("cpu")
 
     def _comm_device(self) -> torch.device:
@@ -217,7 +194,7 @@ class TensorParallel:
         return t if self.world == 1 else _all_reduce_(t)
 
     def all_gather(self, t: Tensor, dim: int) -> Tensor:
-        """Every rank's ``t`` (equal shapes) concatenated along ``dim`` in rank order (no autograd). ``t`` at world 1."""
+        """Every rank's ``t`` (equal shapes) concatenated along ``dim`` in rank order (no autograd)."""
         return t if self.world == 1 else _all_gather(t, dim, self.world)
 
     def broadcast(self, t: Tensor, src: int = 0) -> Tensor:
@@ -228,8 +205,8 @@ class TensorParallel:
         return t
 
     def agree_min(self, x: int) -> int:
-        """The minimum of ``x`` over ranks: every size derived from LOCAL memory (pool pages, slot counts, batch
-        sizes, OOM halvings) goes through this, so every rank runs the same control flow."""
+        """Minimum of ``x`` over ranks; every size derived from LOCAL memory goes through this so all ranks run the same
+        control flow."""
         if self.world == 1:
             return int(x)
         _settle()
@@ -238,7 +215,7 @@ class TensorParallel:
         return int(t.item())
 
     def agree_obj(self, obj: Any, src: int = 0) -> Any:
-        """Rank ``src``'s picklable ``obj`` on every rank (rank 0's by default)."""
+        """Rank ``src``'s picklable ``obj`` on every rank."""
         if self.world == 1:
             return obj
         _settle()
@@ -247,8 +224,8 @@ class TensorParallel:
         return box[0]
 
     def lockstep(self, tag: str, value: Any) -> None:
-        """Debug check (``lockstep_enabled``): raise :class:`LockstepError` on every rank when the ranks' ``value``
-        (a tensor's bytes, else its ``repr``) differ at ``tag``. Off (or world 1): nothing runs."""
+        """Debug check: raise :class:`LockstepError` on every rank when the ranks' ``value`` differs at ``tag``. Off or
+        world 1: nothing runs."""
         if not self.lockstep_enabled or self.world == 1:
             return
         if isinstance(value, Tensor):
@@ -264,14 +241,13 @@ class TensorParallel:
 
     # ---------------------------------------------------------------------------------------------- autograd
     def copy_to(self, x: Tensor) -> Tensor:
-        """Megatron f (input of a column-parallel block): forward identity, backward all-reduce. ``x`` itself at world
-        1 or without grad."""
+        """Megatron f (column-parallel input): identity forward, all-reduce backward."""
         if self.world == 1 or not torch.is_grad_enabled():
             return x
         return _CopyTo.apply(x)
 
     def reduce_from(self, x: Tensor) -> Tensor:
-        """Megatron g (output of a row-parallel block): forward all-reduce SUM (in place on ``x``), backward identity."""
+        """Megatron g (row-parallel output): in-place all-reduce SUM forward, identity backward."""
         if self.world == 1:
             return x
         if not torch.is_grad_enabled() or not x.requires_grad:
@@ -279,7 +255,7 @@ class TensorParallel:
         return _ReduceFrom.apply(x)
 
     def gather_last(self, x: Tensor) -> Tensor:
-        """All-gather on the last dim (equal pieces, rank order); backward slices this rank's piece."""
+        """All-gather on the last dim (rank order); backward slices this rank's piece."""
         if self.world == 1:
             return x
         if not torch.is_grad_enabled() or not x.requires_grad:

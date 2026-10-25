@@ -1,39 +1,8 @@
-"""Which fast kernel paths run on this process's GPUs, decided once per process and device and logged.
+"""Which fast kernel paths run on this process's GPUs, decided once per (path, device) and logged.
 
-Directive 5: no fast path may assume a device name or compute capability. Each one is checked on first use per CUDA
-device by a tiny call against its reference path, and falls back cleanly when the kernel is missing, raises, or
-disagrees (a new capability, e.g. Blackwell 10.0 / 10.3, can ship kernels that fail to build or to run):
-
-==================  ===========================================  ====================================================
-fast path           check (owner)                                fallback
-==================  ===========================================  ====================================================
-SDPA backends       cuDNN / flash / efficient: causal, lower-    the backend leaves ``sdpa_first``'s priority list
-                    right GQA, masked and q/k != v head-dim      (math always stays); a shape refusal is fine (SDPA
-                    calls, forward + backward, vs math fp32      falls through), any other error or a mismatch drops
-                    (``kvt.models.base.sdpa_backends``)          it
-flash varlen        the packed stage-2 feed vs per-segment SDPA  one SDPA call per packed segment
-                    (``kvt.models.gqa``)
-Triton paged        split-KV decode (own + shared-prefix pages)  the gathered-keys reference; no CUDA graphs (they
-decode              and the token write vs the reference         need the sync-free Triton path)
-                    (``kvt.models.paged``)
-Inductor fusion     a compiled RMSNorm vs eager                  the fused pieces stay eager
-                    (``kvt.models.fuse``)
-fp32-out bf16 GEMM  ``torch.mm(out_dtype=float32)`` vs fp32      bf16 values cast to fp32, fp32 GEMM (same products)
-                    (``kvt.gemm.mm32``)
-CUDA graphs         the first capture of a decode step           eager decode steps (``kvt.engine.padded``)
-                    (``kvt.engine.padded``)
-==================  ===========================================  ====================================================
-
-:func:`decide` runs a check once per (name, device) and caches the verdict; :func:`report` lists every verdict (the
-pod smoke, ``scratchpads/cleanup/b300_smoke.sh``, prints it). A check never runs inside a CUDA graph capture.
-
-Before the first check on a CUDA device, :func:`ensure_ptxas` makes sure Triton (the paged decode, Inductor's fused
-kernels) can compile for it: Triton assembles with the ptxas bundled in its wheel, which can predate the GPU (Triton
-3.5.1's CUDA 12.8 ptxas has no ``sm_103a``, the B300, so every Triton fast path fell back there). When that ptxas does
-not list the device's architecture, the first candidate that does (the ``nvidia-cuda-nvcc-cu12`` wheel = the ``ptxas``
-extra, a ptxas on ``PATH``, ``/usr/local/cuda``) is set as Triton's ``TRITON_PTXAS_PATH``; on a GPU the bundled ptxas
-knows (H200, ``sm_90a``) nothing changes, and a ``TRITON_PTXAS_PATH`` set by hand is never overridden. The check of the
-fast path itself still decides.
+No fast path assumes a device name or capability: each is checked on first use by a tiny call against its reference
+path and falls back cleanly when missing, raising or disagreeing. :func:`ensure_ptxas` first points Triton at a ptxas
+that knows the GPU's architecture when its bundled one does not (never overriding a hand-set ``TRITON_PTXAS_PATH``).
 """
 
 from __future__ import annotations
@@ -55,12 +24,11 @@ log = logging.getLogger(__name__)
 
 _VERDICTS: dict[tuple[str, str], str | None] = {}   # (fast path, device) -> None (works) or why it does not
 _PTXAS: dict[str, str | None] = {}                    # GPU architecture -> the ptxas set for it (None: none set)
-SYSTEM_CUDA_PTXAS = "/usr/local/cuda/bin/ptxas"       # the pod image's CUDA toolkit (a last candidate)
+SYSTEM_CUDA_PTXAS = "/usr/local/cuda/bin/ptxas"
 
 
 def arch(device: torch.device | str) -> str:
-    """The architecture Triton compiles ``device``'s kernels for, as ptxas names it (``sm_90a``, ``sm_103a``):
-    ``triton.backends.nvidia.compiler.sm_arch_from_capability``'s rule ("a" from capability 9.0 on)."""
+    """The architecture Triton compiles ``device``'s kernels for, as ptxas names it (``sm_90a``, ``sm_103a``)."""
     major, minor = torch.cuda.get_device_capability(torch.device(device))
     cap = 10 * major + minor
     return f"sm_{cap}{'a' if cap >= 90 else ''}"
@@ -77,9 +45,8 @@ def ptxas_knows(path: str, gpu_arch: str) -> bool:
 
 
 def ptxas_candidates() -> list[str]:
-    """Existing ptxas binaries to try, in order: the ``nvidia-cuda-nvcc-cu12`` wheel's (CUDA 12.9, the ``ptxas`` extra
-    that ``scripts/pod_setup.sh`` installs when the bundled ptxas lacks the pod GPU), the one on ``PATH``, the system
-    CUDA toolkit's."""
+    """Existing ptxas binaries to try, in order: the ``nvidia-cuda-nvcc-cu12`` wheel's, the one on ``PATH``, the
+    system CUDA toolkit's."""
     out: list[str] = []
     try:
         spec = importlib.util.find_spec("nvidia.cuda_nvcc")
@@ -92,10 +59,8 @@ def ptxas_candidates() -> list[str]:
 
 
 def ensure_ptxas(device: torch.device | str) -> str | None:
-    """Point Triton at a ptxas that knows ``device``'s architecture, once per architecture (module doc). Returns the
-    ptxas set, or None when nothing was set: not a CUDA device, Triton missing, ``$TRITON_PTXAS_PATH`` already set (never
-    overridden; a warning if it does not know the architecture), the bundled ptxas knows it, or no candidate does
-    (logged; the Triton fast paths then fall back as before)."""
+    """Point Triton at a ptxas that knows ``device``'s architecture, once per architecture. Returns the ptxas set, or
+    None when nothing was set (non-CUDA, no Triton, env already set, bundled one suffices, or no candidate)."""
     dev = torch.device(device)
     if dev.type != "cuda":
         return None
@@ -135,8 +100,7 @@ def _key(name: str, device: torch.device | str) -> tuple[str, str]:
 
 def decide(name: str, device: torch.device | str, check: Callable[[torch.device], str | None]) -> bool:
     """Whether fast path ``name`` runs on ``device``: ``check(device)`` (None = works, else the reason) once per
-    process and device, logged (a fallback as a warning). Inside a CUDA graph capture an undecided path is not
-    checked and counts as unavailable (every path is decided before the engine captures)."""
+    process and device. Inside a CUDA graph capture an undecided path counts as unavailable."""
     key = _key(name, device)
     if key not in _VERDICTS:
         if torch.cuda.is_available() and torch.cuda.is_current_stream_capturing():

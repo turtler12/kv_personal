@@ -1,27 +1,8 @@
-"""Head sharding of a GQA text model over the tensor-parallel group (Megatron style; ``docs/TP.md``).
+"""Megatron-style head sharding of a GQA text model over the tensor-parallel group (docs/TP.md).
 
-Rank r of ``world`` holds the KV heads :func:`kv_slice` and the query heads :func:`q_slice` grouped with them (when
-``world`` > n_kv the KV heads are replicated: rank r holds KV head ``r * n_kv // world``, as vLLM). ``q_proj`` /
-``k_proj`` / ``v_proj`` and the MLP's ``gate_proj`` / ``up_proj`` are column-parallel, ``o_proj`` / ``down_proj``
-row-parallel (:class:`RowParallelLinear`: local product, all-reduce, then the bias once); embeddings, ``lm_head``,
-norms (incl. Qwen3's per-head-dim ``q_norm`` / ``k_norm``) and the rotary module are replicated. The residual stream
-is identical on every rank after each all-reduce, so the logits are too.
-
-**MoE blocks are refused** (:func:`refuse_moe`): the GQA expert-parallel path served one removed model family only
-and was deleted (lily-merge 2026-10-23, docs/MIGRATION.md); GLM's MoE blocks shard in ``kvt.dist.mla`` / ``kvt.dist.moe``.
-
-:func:`shard_gqa_model` keeps q / k / v and gate / up as plain ``nn.Linear`` holding their local rows (so
-``kvt.models.gqa_decode.fuse_qkv`` fuses the local projections unchanged) and puts Megatron's f
-(:meth:`~kvt.dist.group.TensorParallel.copy_to`) on the attention / MLP input as a forward pre-hook: backward
-all-reduces the input gradient once per block. The row-parallel modules keep the parameter names ``weight`` /
-``bias``, so a checkpoint streams into a sharded meta model by name (:meth:`ShardPlan.take`). Attention modules get
-the LOCAL ``num_key_value_groups``; ``model.config`` keeps the GLOBAL geometry (a config is shared and its head counts
-define ``head_dim`` for families without one); the local geometry is the :class:`ShardPlan` on ``model._kvt_tp``
-(:func:`shard_of`).
-
-``TP_DEVICE`` is the ``Placement`` device that asks ``kvt.models.gqa.load_text_model`` for a sharded load on
-``tp.device()`` (:func:`tp_placement`; at world 1 a plain load on that device).
-"""
+q / k / v and gate / up are column-parallel, o_proj / down_proj row-parallel; embeddings, head, norms and rotary are
+replicated, so the residual stream and logits are identical on every rank. ``model.config`` keeps the GLOBAL geometry;
+the local one is the :class:`ShardPlan` on ``model._kvt_tp``. MoE blocks are refused."""
 
 from __future__ import annotations
 
@@ -53,8 +34,8 @@ def is_tp_placement(placement: Placement) -> bool:
 
 # ------------------------------------------------------------------------------------------------- head slices
 def kv_slice(n_kv: int, world: int, rank: int) -> slice:
-    """KV heads of ``rank``: an equal contiguous block when ``world`` divides n_kv; one replicated head
-    ``rank * n_kv // world`` when ``world`` > n_kv (``world`` a multiple of n_kv)."""
+    """KV heads of ``rank``: a contiguous block when ``world`` divides n_kv, else one replicated head (``world`` a
+    multiple of n_kv)."""
     if world <= n_kv:
         if n_kv % world:
             raise ValueError(f"TP world {world} does not divide the {n_kv} KV heads")
@@ -67,8 +48,7 @@ def kv_slice(n_kv: int, world: int, rank: int) -> slice:
 
 
 def q_slice(n_q: int, n_kv: int, world: int, rank: int) -> slice:
-    """Query heads of ``rank``: ``n_q / world`` contiguous heads, exactly those grouped with :func:`kv_slice`'s KV
-    heads (query head j attends with KV head ``j // (n_q / n_kv)``)."""
+    """Query heads of ``rank``: the ``n_q / world`` contiguous heads grouped with :func:`kv_slice`'s KV heads."""
     if n_q % world or n_q % n_kv:
         raise ValueError(f"TP world {world} must divide the {n_q} query heads (n_kv {n_kv})")
     per = n_q // world
@@ -92,8 +72,7 @@ def _rows(heads: slice, head_dim: int) -> slice:
 
 # ------------------------------------------------------------------------------------------------- parallel linears
 class ColumnParallelLinear(nn.Module):
-    """``y = x W_r^T + b_r`` with this rank's output rows ``W_r`` / ``b_r``; the input passes Megatron's f
-    (``copy_input``, backward all-reduce) and ``gather_output`` all-gathers the full output on the last dim."""
+    """``y = x W_r^T + b_r`` with this rank's output rows; ``gather_output`` all-gathers the full output."""
 
     def __init__(self, weight: Tensor, bias: Tensor | None, *, gather_output: bool = False,
                  copy_input: bool = True) -> None:
@@ -114,8 +93,7 @@ class ColumnParallelLinear(nn.Module):
 
 
 class RowParallelLinear(nn.Module):
-    """``y = all_reduce(x_r W_r^T) + b``: this rank's input columns ``W_r`` of the weight, the bias (replicated)
-    added once after the sum. Parameter names ``weight`` / ``bias`` as ``nn.Linear``."""
+    """``y = all_reduce(x_r W_r^T) + b``: this rank's input columns, the replicated bias added once after the sum."""
 
     def __init__(self, weight: Tensor, bias: Tensor | None) -> None:
         super().__init__()
@@ -157,8 +135,7 @@ def _take(t: Tensor, dim: int, s: slice) -> Tensor:
 # ------------------------------------------------------------------------------------------------- model sharding
 @dataclass(frozen=True)
 class ShardPlan:
-    """How one rank holds a head-sharded GQA text model: global and local head counts, the slices, and per sliced
-    parameter name its (dim, slice) (:meth:`take` cuts a full checkpoint tensor to the local shape)."""
+    """How one rank holds a head-sharded GQA model: head counts, slices, and per parameter name its (dim, slice) cut."""
 
     rank: int
     world: int
@@ -206,15 +183,13 @@ def _dense_mlp(mlp: nn.Module) -> bool:
 
 
 def refuse_moe(where: str, mlp: nn.Module) -> None:
-    """Refuse a GQA MLP that is not a dense gate / up / down block (an MoE block): the GQA expert-parallel path was
-    removed (module doc)."""
+    """Refuse a GQA MLP that is not a dense gate / up / down block (an MoE block)."""
     raise ValueError(f"{where}: {type(mlp).__name__} is not a dense MLP; tensor parallelism of a GQA MoE block is not "
                      "supported (the expert-parallel path was removed 2026-10-23, docs/MIGRATION.md)")
 
 
 def shard_plan(model: nn.Module, rank: int, world: int) -> ShardPlan:
-    """The cuts of ``model`` (a HF Qwen3 / Ministral3 causal LM, ``model.model.layers``) for ``rank``: heads and
-    dense-MLP widths; any other MLP (an MoE block) is refused (:func:`refuse_moe`)."""
+    """The cuts of a HF Qwen3 / Ministral3 causal LM for ``rank``: heads and dense-MLP widths."""
     n_q, n_kv, hd = _text_geometry(model.config)
     q, kv = q_slice(n_q, n_kv, world, rank), kv_slice(n_kv, world, rank)
     cuts: dict[str, tuple[int, slice]] = {}
@@ -260,11 +235,8 @@ def _slice_linear(lin: nn.Linear, rows: slice) -> None:
 
 
 def shard_gqa_model(model: nn.Module, *, rank: int | None = None, world: int | None = None) -> ShardPlan | None:
-    """Shard ``model`` (real or meta tensors) in place over ``world`` ranks (default: the ``tp`` group) and return
-    its :class:`ShardPlan` (also ``model._kvt_tp``); world 1 leaves the model untouched and returns None. Column
-    slices for q / k / v (+ the local ``num_key_value_groups``) and dense-MLP gate / up, :class:`RowParallelLinear`
-    for o_proj / down_proj, Megatron's f as a pre-hook on each attention and dense MLP; an MoE block is refused
-    (:func:`refuse_moe`, raised by :func:`shard_plan`)."""
+    """Shard ``model`` (real or meta) in place over ``world`` ranks (default: the ``tp`` group) and return its
+    :class:`ShardPlan`; world 1 leaves it untouched and returns None."""
     rank = tp.rank if rank is None else rank
     world = tp.world if world is None else world
     if world == 1:

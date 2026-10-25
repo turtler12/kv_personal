@@ -1,24 +1,8 @@
-"""``_hot/ledger.sqlite``: the runner's hot, advisory record of every step (SCHEMAS.md section 11): status, attempt,
-pid / pgid, GPU set, heartbeat, exit code, a step's out-of-memory count and widened layout, and an event log.
+"""``_hot/ledger.sqlite``: the runner's hot, advisory record of every step (status, attempts, pid, GPUs, heartbeat,
+OOM count, widened layout, stop requests, events).
 
-**Advisory.** ``Step.done()`` (a pure predicate on durable outputs) is authoritative: on start the runner re-checks
-every node and a ``done`` row whose outputs are gone is re-run. The ledger only carries what a predicate cannot know:
-which process runs a step, how often it was tried and how often it ran out of memory.
-
-**Liveness.** A running step's heartbeat is refreshed every ``globals [runner] heartbeat_s`` by the runner while the
-child is alive, and by the child itself through :class:`StepHeartbeat`. A row whose pid is dead, or whose heartbeat
-is older than ``stale_after_s`` without a verifiable live process, is requeued (``kvt.pipeline.runner``).
-
-**Stop requests** (``kvt stop <glob> --finalize|--pause``) are ``meta`` rows ``stop:<step_key>`` = mode, read by the
-step through :class:`LedgerStopSignal` (the ``kvt.train.base.StopSignal`` of training loops).
-
-**OOM.** ``oom:<step_key>`` counts a step's GPU out-of-memory failures (the runner launches it with memory scale
-``0.5 ** count``, ``kvt.models.placement.mem_scale``); ``layout:<step_key>`` = the wider layout the runner gave it
-after repeated OOMs. Both are cleared when the step is done.
-
-One connection per operation (sqlite3 connections are per thread; the runner, its I/O thread and step children all
-write), WAL journal, 30 s busy timeout. The file lives on local disk only (fcntl/sqlite locks are unsafe on geesefs).
-"""
+Advisory: ``Step.done()`` on durable outputs is authoritative; the ledger holds only what a predicate cannot know.
+One connection per operation, WAL, 30 s busy timeout; local disk only (sqlite locks are unsafe on geesefs)."""
 
 from __future__ import annotations
 
@@ -140,7 +124,7 @@ class Ledger:
     # -- events -------------------------------------------------------------------------------------------------------
     def event(self, key: StepKey | str | None, event: str, detail: Mapping[str, object] | None = None,
               ts: float | None = None) -> dict[str, object]:
-        """Append one event; returns it as the ``events.jsonl`` line object (SCHEMAS.md section 12)."""
+        """Append one event; returns it as the ``events.jsonl`` line object."""
         ts = time.time() if ts is None else ts
         d = dict(detail or {})
         with self._conn() as c:
@@ -207,8 +191,8 @@ def _row(r: sqlite3.Row) -> dict[str, object]:
 
 # ------------------------------------------------------------------------------------------------- child helpers
 class StepHeartbeat:
-    """Context manager for the step process (``kvt step <key>``): refreshes the ledger heartbeat of ``key`` every
-    ``every_s`` (``globals [runner] heartbeat_s``) from a daemon thread."""
+    """Context manager for the step process: refreshes ``key``'s ledger heartbeat every ``every_s`` from a daemon
+    thread."""
 
     def __init__(self, key: StepKey | str, ledger: Ledger, every_s: float) -> None:
         self.key, self.every_s = str(key), every_s
@@ -232,8 +216,8 @@ class StepHeartbeat:
 
 
 class LedgerStopSignal:
-    """``kvt.train.base.StopSignal`` backed by the ledger's ``stop:<step_key>`` request (read at most every
-    ``poll_s`` seconds)."""
+    """``kvt.train.base.StopSignal`` backed by the ledger's ``stop:<step_key>`` request (polled at most every
+    ``poll_s``)."""
 
     def __init__(self, key: StepKey | str, ledger: Ledger | None = None, poll_s: float = 5.0) -> None:
         self.key, self.poll_s = str(key), poll_s

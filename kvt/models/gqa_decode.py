@@ -1,38 +1,8 @@
 """The paged decode state of a :class:`~kvt.models.gqa.GqaAdapter` (``kvt.models.base.DecodeState``).
 
-Storage: one KV pool per layer, ``[pages, n_kv, PAGE, head_dim]`` keys and values on that layer's device
-(:mod:`kvt.models.paged`); page 0 is a scratch page. Slot s lists its pages in row s of a page table; token t of the
-slot sits at page ``table[s, t // PAGE]``, offset ``t % PAGE``. Pages are taken from a free list as a slot grows
-(:meth:`GqaDecodeState.reserve`, the engine calls it one step ahead) and returned when it is evicted, so memory
-follows the tokens rows really hold, not a per-slot capacity. A document prefix is written straight into pages
-(:meth:`build_prefix`: in a slot, piece by piece, then kept under its key), so it never exists outside the pool, and
-shared by reference by every slot that starts with it (:meth:`share`): its full pages are read-only and listed in each
-such slot's table, its last partial page is copied into a private page of the slot (the slot's own tokens continue in
-it). A prefix stays cached after its last slot left and is reclaimed, oldest first, when pages run out.
-
-Forwards (all through the model's own modules, attention ``GQA_IMPL``):
-
-* ``step`` (one token per slot of the first ``w`` slots): the step's write page / offset per slot are computed on the
-  device from its length (inactive slots write the scratch page), the layer writes the token, and
-  :func:`kvt.models.paged.decode_attention` reads the slot's first ``length + 1`` tokens. No host sync and fixed
-  buffers per width, so the engine captures the whole step (and its draw) in a CUDA graph (``graphable``: one CUDA
-  device, a family without MoE expert loops).
-* ``fill`` (prompts or tails after a shared prefix, right-padded, in one forward): each token is written at its page /
-  offset (pads write the scratch page); attention is SDPA lower-right causal over the slot's gathered prefix and its
-  own new tokens (``_causal_attention``, no mask tensor; the adapters' backend order, ``sdpa_first``: cuDNN for a
-  fresh prompt, flash after a prefix). ``extend`` is a one-row fill.
-
-On CUDA the first decode state of a model also fuses its q / k / v projections into one GEMM for inference forwards
-(:func:`fuse_qkv`).
-
-Exact: every query attends to exactly the tokens of its own sequence, as with contiguous per-slot buffers; the fused
-projections are the same dot products.
-
-Tensor parallelism (``docs/TP.md``): on a head-sharded model the pools hold this rank's LOCAL KV heads (``adapter.n_kv``
-and the slot widths are local), the fused q / k / v GEMM fuses the local rows, and the attention / MLP all-reduces run
-inside the step (and inside its CUDA graph). Every rank makes the same page decisions from the same calls (the engine
-agrees the pool size over the ranks); whether the step is capturable is agreed too (``graphable``).
-"""
+One KV pool per layer ``[pages, n_kv, PAGE, head_dim]`` (page 0 = scratch); slots map tokens to pages through a page
+table, and a cached document prefix is shared by reference (full pages read-only, the partial last page copied).
+Exact: every query attends to exactly its own sequence's tokens. Under TP the pools hold this rank's local KV heads."""
 
 from __future__ import annotations
 
@@ -56,15 +26,13 @@ __all__ = ["GqaDecodeState", "fuse_qkv", "slot_attention"]
 
 SCRATCH = 0                   # the page every write without a page of its own goes to
 CASCADE_L2 = 4                # group shared prefixes once the re-reads they save exceed this many L2 caches per layer
-RECOMPILE_LIMIT = 64          # dynamo recompiles per function (the fused norms / MLP / RoPE see every prefill + decode shape)
+RECOMPILE_LIMIT = 64          # dynamo recompiles per function (fused pieces see every prefill + decode shape)
 
 
 def slot_attention(module: nn.Module, query: Tensor, key: Tensor, value: Tensor, attention_mask: Any,
                    scaling: float | None = None, dropout: float = 0.0, **_: Any) -> tuple[Tensor, None]:
-    """``GQA_IMPL``: a step passes the layer's pools as ``key`` / ``value`` and the int32 slot / group metadata as a
-    [rows, 1, 1, C] mask (:func:`~kvt.models.paged.decode_attention`); a fill passes the rows' keys (prefix and new
-    tokens) and a [B, 1, Q, T] marker whose shape is the key count: lower-right causal SDPA. Returns [B, Q, Hq, D]
-    like ``sdpa_attention_forward``."""
+    """``GQA_IMPL``: a step reads the layer's pools via paged decode attention; a fill runs lower-right causal SDPA over
+    the rows' keys. Returns [B, Q, Hq, D]."""
     from kvt.models.gqa import _causal_attention
 
     scale = scaling if scaling is not None else query.shape[-1] ** -0.5
@@ -75,9 +43,7 @@ def slot_attention(module: nn.Module, query: Tensor, key: Tensor, value: Tensor,
 
 
 class _FusedQkv:
-    """One attention block's q / k / v projections as ONE [q | k | v] GEMM in inference forwards (:func:`fuse_qkv`):
-    ``q_proj`` runs the fused product and keeps the k and v parts for the ``k_proj`` / ``v_proj`` calls on the same
-    input that follow it; with autograd on, or after the weights were moved or cast, each projection runs alone."""
+    """One attention block's q / k / v projections as one [q | k | v] GEMM in inference forwards; exact."""
 
     def __init__(self, projs: list[nn.Linear]) -> None:
         self.projs = projs
@@ -114,10 +80,8 @@ class _FusedQkv:
 
 
 def fuse_qkv(model: nn.Module) -> None:
-    """Fuse every decoder layer's q / k / v projections (:class:`_FusedQkv`) of a CUDA model, once: decode steps read
-    the three weights in one GEMM (measured on the 8B: the projection chain 4.42 -> 4.09 ms per step at one row).
-    Exact: the same dot products in another GEMM tiling. Plain bf16 / fp16 / fp32 ``nn.Linear`` projections on one
-    device only (FP8 or trainable weights stay as they are); CPU models are left alone."""
+    """Fuse every decoder layer's q / k / v projections of a CUDA model once (exact, same dot products); plain
+    single-device ``nn.Linear`` only, CPU models untouched."""
     if getattr(model, "_kvt_fused_qkv", False):
         return
     for layer in model.model.layers:
@@ -136,9 +100,8 @@ def _layer_class() -> type:
     from transformers.cache_utils import CacheLayerMixin
 
     class PagedLayer(CacheLayerMixin):
-        """One layer of :class:`GqaDecodeState`. ``update`` writes token q of row b at page ``page[b, q]``, offset
-        ``off[b, q]``, then returns the pools (a step: attention reads the pages) or the keys the rows attend to (a
-        fill: ``prefix`` = the [1, n_kv, start, D] gathered prefix, expanded per row, followed by the new tokens)."""
+        """One layer of :class:`GqaDecodeState`: ``update`` writes tokens into their pages and returns the pools (a
+        step) or the keys the rows attend to (a fill)."""
 
         is_compileable = False
         is_sliding = False
@@ -153,7 +116,7 @@ def _layer_class() -> type:
             self.prefix: tuple[Tensor, int] | None = None   # (page row, start) of a fill after a prefix
             self.decode = False
 
-        def lazy_initialization(self, key_states: Tensor, value_states: Tensor) -> None:  # storage is preallocated
+        def lazy_initialization(self, key_states: Tensor, value_states: Tensor) -> None:
             return None
 
         def update(self, key_states: Tensor, value_states: Tensor, *args: Any, **kwargs: Any) -> tuple[Tensor, Tensor]:
@@ -182,8 +145,8 @@ def _layer_class() -> type:
 
 @dataclass
 class _Prefix:
-    """A document prefix written into pages: ``full`` read-only pages, ``tail`` = the page holding its last
-    ``length % PAGE`` tokens (copied into each slot that shares it), ``refs`` = slots sharing it."""
+    """A document prefix in pages: ``full`` read-only pages, ``tail`` = its partial last page, ``refs`` = sharing
+    slots."""
 
     length: int
     full: list[int]
@@ -206,10 +169,8 @@ def pages_for(tokens: int) -> int:
 
 
 class GqaDecodeState:
-    """Paged decode storage (module doc). ``n_slots`` slots of up to ``capacity`` tokens each. ``pool_pages`` = the
-    pool size in pages (plus the scratch page); the engine passes it and reserves pages as rows grow. Without it the
-    pool holds every slot full and a slot takes all its pages at its first insert / fill, so protocol callers that
-    never call :meth:`reserve` can step a slot up to ``capacity``."""
+    """Paged decode storage for ``n_slots`` slots of up to ``capacity`` tokens. Without ``pool_pages`` the pool holds
+    every slot full, so callers that never :meth:`reserve` can step a slot up to ``capacity``."""
 
     def __init__(self, adapter: GqaAdapter, n_slots: int, capacity: int, *, pool_pages: int | None = None) -> None:
         from kvt.models.gqa import _cache_of, _register_gqa
@@ -218,42 +179,39 @@ class GqaDecodeState:
             raise ValueError("n_slots and capacity must be >= 1")
         _register_gqa()
         fuse_qkv(adapter.model)
-        cfg = torch._dynamo.config   # past the limit a fused piece runs eager: about +1.5 ms per decode step (8B)
+        cfg = torch._dynamo.config   # past the limit a fused piece runs eager
         cfg.recompile_limit = max(cfg.recompile_limit, RECOMPILE_LIMIT)
         self.adapter, self.model = adapter, adapter.model
         self.n_slots, self.capacity = int(n_slots), int(capacity)
-        self.width = pages_for(capacity + 1)          # page-table entries per slot
+        self.width = pages_for(capacity + 1)
         self._lazy = pool_pages is not None
         n_pages = 1 + (pool_pages if pool_pages is not None else self.n_slots * self.width)
         dev = self._dev = adapter.input_device
         shape = (n_pages, adapter.n_kv, PAGE, adapter.head_dim)
         layer = _layer_class()
-        # one [keys | values] block per layer: blocks of one layer's size fit the gaps a cached pool leaves; never
-        # initialised (no token is read before it is written; the decode kernel masks a page past the slot's tokens)
+        # one [keys | values] block per layer; never initialised (no token is read before it is written)
         self._layers = [layer(*torch.empty(2, *shape, dtype=adapter.dtype, device=d).unbind(0))
                         for d in adapter.layer_devices]
         self._cache = _cache_of(self._layers)
         self._len = torch.zeros(n_slots, dtype=torch.long, device=dev)
-        self._group = group_slots(adapter.n_heads, adapter.n_kv)   # slots per shared-prefix group
-        # rows [0, n_slots): slot = (attended tokens, shared pages it skips, pages...); rows [n_slots, 2 n_slots): the
-        # shared-prefix groups = (slots, full pages, pages..., slot ids) (kvt.models.paged)
+        self._group = group_slots(adapter.n_heads, adapter.n_kv)
+        # rows [0, n_slots): slots; rows [n_slots, 2 n_slots): shared-prefix groups (kvt.models.paged)
         self._meta = torch.zeros(2 * n_slots, 2 + self.width + self._group, dtype=torch.int32, device=dev)
         self._meta[:n_slots, 0] = 1
         self._groups = 0                                 # groups on the device (0: no cascade)
-        self._regroup = False                            # the groups changed since the last flush
+        self._regroup = False
         self._ids = torch.zeros(n_slots, 1, dtype=torch.long, device=dev)
         self._pos = torch.zeros(n_slots, 1, dtype=torch.long, device=dev)
         self._write = {d: (torch.zeros(n_slots, 1, dtype=torch.long, device=d),
                            torch.zeros(n_slots, 1, dtype=torch.long, device=d)) for d in set(adapter.layer_devices)}
-        self._causal = torch.ones(1, 1, 1, 1, dtype=torch.bool, device=dev)   # a fill's shape marker
+        self._causal = torch.ones(1, 1, 1, 1, dtype=torch.bool, device=dev)
         self._free = list(range(n_pages - 1, 0, -1))   # pop() hands out low page ids first
         self._slots = [_Slot() for _ in range(n_slots)]
-        self._prefixes: OrderedDict[str, _Prefix] = OrderedDict()   # oldest first
+        self._prefixes: OrderedDict[str, _Prefix] = OrderedDict()
         self._starts: dict[int, int] = {}               # slot -> length, known on the host since its last change
         self._dirty: dict[tuple[int, int], int] = {}    # (slot, page index) -> page, not yet on the device
         devices = set(adapter.layer_devices)
-        # this process's verdict only: under tensor parallelism the engine agrees it over the ranks before it captures
-        # (``kvt.engine.padded``); no collective here, so a rank whose pool allocation above failed stays in step
+        # this process's verdict only: the engine agrees it over TP ranks (no collective here)
         self.graphable = (len(devices) == 1 and next(iter(devices)).type == "cuda" and adapter.family.graphs
                           and fast(next(iter(devices))))
 
@@ -293,8 +251,7 @@ class GqaDecodeState:
         self._flush()
 
     def _flush(self) -> None:
-        """Copy the page-table changes (and, when they changed, the groups) to the device: indexed writes of pinned
-        non-blocking uploads."""
+        """Copy the page-table changes (and changed groups) to the device."""
         dev = self._dev
         if self._regroup:
             self._regroup = False
@@ -307,8 +264,7 @@ class GqaDecodeState:
         self._meta.index_put_((on_device(idx[:, 0], dev), on_device(idx[:, 1] + 2, dev)), on_device(vals, dev))
 
     def _upload_groups(self) -> None:
-        """Group the slots that share a cached prefix's full pages (at most ``_group`` per group): each group's row
-        lists the shared pages and its slots, and each grouped slot skips those pages in its own-pages pass."""
+        """Group the slots sharing a cached prefix's full pages; each grouped slot skips those pages in its own pass."""
         n, w = self.n_slots, self.width
         rows = torch.zeros(n, self._meta.shape[1], dtype=torch.int32)
         skip = torch.zeros(n, dtype=torch.int32)
@@ -349,9 +305,8 @@ class GqaDecodeState:
         return True
 
     def build_prefix(self, slot: int, prefix: PrefixProvider, chunk: int) -> None:
-        """Write ``prefix`` into the free ``slot``'s pages piece by piece (``prefix.pieces(adapter, chunk)``: token ids
-        prefilled on top of the pages so far, or the cache of the next positions), then keep those pages as the cached
-        prefix ``prefix.key`` (:meth:`adopt`). Raises when the pool runs short."""
+        """Write ``prefix`` into the free ``slot``'s pages piece by piece, then keep them as cached prefix
+        ``prefix.key``; raises when the pool runs short."""
         self._check_free(slot)
         start = 0
         for piece in prefix.pieces(self.adapter, chunk):
@@ -365,8 +320,8 @@ class GqaDecodeState:
         self.adopt(slot, prefix.key)
 
     def adopt(self, slot: int, key: str) -> None:
-        """Keep the tokens ``slot`` holds as the cached prefix ``key`` (shared from now on, :meth:`share`) and free the
-        slot without returning those pages."""
+        """Keep the tokens ``slot`` holds as the cached prefix ``key`` and free the slot without returning those
+        pages."""
         s = self._slots[slot]
         length = self._starts[slot]
         n = pages_for(length)
@@ -376,8 +331,8 @@ class GqaDecodeState:
         self._clear(slot)
 
     def _put(self, slot: int, start: int, cache: NativeCache, n: int | None = None) -> int:
-        """Write the first ``n`` (default all) positions of the batch-1 ``cache`` into ``slot`` at positions ``start``,
-        ``start + 1``, ... (pages reserved here); returns the count."""
+        """Write the first ``n`` (default all) positions of the batch-1 ``cache`` into ``slot`` from ``start``; returns
+        the count."""
         kv = self.adapter._kv(cache)
         n = int(kv[0][0].shape[2]) if n is None else n
         if not self.reserve(slot, start + n if self._lazy else self.capacity + 1):
@@ -397,8 +352,8 @@ class GqaDecodeState:
         return n
 
     def share(self, slot: int, key: str) -> int:
-        """Start ``slot`` (free) with the cached prefix ``key``: its full pages by reference, its partial last page
-        copied into a page of the slot's own. Returns the prefix length. Raises when that page is not available."""
+        """Start the free ``slot`` with cached prefix ``key`` (full pages shared, last page copied); returns its
+        length."""
         p = self._prefixes[key]
         self._check_free(slot)
         p.refs += 1                  # first: taking the slot's own page may reclaim unshared prefixes, never this one
@@ -450,8 +405,7 @@ class GqaDecodeState:
         self._starts[slot] = 0
 
     def move(self, src: Sequence[int], dst: Sequence[int]) -> None:
-        """Move the rows of slots ``src`` to the free slots ``dst`` (pages, lengths; the engine compacts its rows into
-        the first slots before running a narrower step)."""
+        """Move the rows of slots ``src`` to the free slots ``dst`` (pages, lengths)."""
         if not src:
             return
         self._flush()
@@ -475,7 +429,7 @@ class GqaDecodeState:
 
     def insert(self, slot: int, prefix: NativeCache, length: int, *, row: int = 0) -> None:
         """Protocol contract: copy positions [0, length) of batch row ``row`` of ``prefix`` into ``slot``'s own
-        pages (the engine builds document prefixes in pages instead: :meth:`build_prefix` / :meth:`share`)."""
+        pages."""
         if row != 0:
             raise ValueError("paged prefixes are batch-1 caches")
         if not 0 <= length <= self.capacity:
@@ -492,10 +446,8 @@ class GqaDecodeState:
         return self.fill([slot], [ids], int(self._len[slot]) if start is None else start)[0]
 
     def fill(self, slots: Sequence[int], prompts: Sequence[Tensor], start: int = 0) -> Tensor:
-        """Write each prompt [n_b] into its slot at positions ``start..start + n_b - 1`` in ONE right-padded forward
-        and return each prompt's next-token logits [k, V] fp32. Every slot holds the same first ``start`` tokens (0:
-        a fresh prompt; else one shared prefix, or with one row the slot's own tokens). Pages for the new tokens are
-        reserved here if the caller has not (raises when the pool is short)."""
+        """Write each prompt into its slot from ``start`` in one right-padded forward; returns next-token logits [k, V]
+        fp32. Every slot must hold the same first ``start`` tokens."""
         lens = [int(p.numel()) for p in prompts]
         k, width, dev = len(slots), max(lens), self._dev
         for s, n in zip(slots, lens, strict=True):
@@ -534,9 +486,9 @@ class GqaDecodeState:
         return logits
 
     def step(self, ids: Tensor, active: Tensor) -> Tensor:
-        """Protocol contract, on the first ``w = len(ids)`` slots: one token each, logits [w, V] fp32. Only device
-        work (the page-table changes are flushed first, outside a CUDA-graph capture), so the engine graphs it."""
-        if not (self._dev.type == "cuda" and torch.cuda.is_current_stream_capturing()):   # (no CUDA probe on the CPU)
+        """Protocol contract, on the first ``w = len(ids)`` slots: one token each, logits [w, V] fp32; device work only
+        (CUDA-graph capturable)."""
+        if not (self._dev.type == "cuda" and torch.cuda.is_current_stream_capturing()):
             self._flush()
         elif self._dirty or self._regroup:
             raise RuntimeError("page-table changes pending inside a CUDA-graph capture")
@@ -562,9 +514,9 @@ class GqaDecodeState:
             out = self.model(input_ids=self._ids[:w], past_key_values=self._cache, position_ids=self._pos[:w],
                              attention_mask=mask[:, None, None], use_cache=True, logits_to_keep=1)
         self._len[:w].add_(act.long())
-        self._starts.clear()   # the active slots grew on the device
+        self._starts.clear()
         return out.logits[:, -1].float()
 
     def compile_step(self, forward: Any) -> None:
-        """Protocol contract: not used; the engine captures the whole step (and its draw) as a CUDA graph."""
+        """Protocol contract: not used; the engine captures the whole step as a CUDA graph."""
         raise NotImplementedError("GqaDecodeState steps are captured by the engine, not compiled")

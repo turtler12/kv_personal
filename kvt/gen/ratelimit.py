@@ -1,14 +1,6 @@
-"""Cross-process OpenRouter request spacing per endpoint (critic #22; old ``tools/or_native.rate_wait``).
-
-Every step subprocess that calls an endpoint shares two hot-disk files (``kvt.paths.ratelimit_paths``):
-``<endpoint>.lock`` (an ``fcntl.flock`` mutex) and ``<endpoint>.next`` (the earliest wall-clock time, as text, at which
-the next request may START). ``wait`` takes the lock, reserves the slot ``start = max(now, next)``, writes
-``start + 60 / rpm`` and sleeps until ``start`` outside the lock, so request starts are spaced ``60 / rpm`` seconds
-apart across every thread and process of the pod. ``backoff`` pushes ``next`` out after an HTTP 429.
-
-fcntl locks are only reliable on local disk, which is why the files live under ``<hot>/_hot/ratelimit`` and never on
-the geesefs volume.
-"""
+"""Cross-process OpenRouter request spacing per endpoint: every process shares ``<endpoint>.lock`` (flock) and
+``<endpoint>.next`` (earliest next start) on hot disk, so request starts are ``60 / rpm`` s apart pod-wide. The files
+live on local disk because fcntl locks are unreliable on the geesefs volume."""
 
 from __future__ import annotations
 
@@ -29,7 +21,7 @@ class RateLimiter:
 
     def __init__(self, endpoint: str, rpm: int, lock_dir: Path | None = None, *,
                  clock: Callable[[], float] = time.time, sleep: Callable[[float], None] = time.sleep) -> None:
-        """``lock_dir`` None = ``kvt.paths.ratelimit_dir()`` (the shared hot-disk location)."""
+        """``lock_dir`` None = ``kvt.paths.ratelimit_dir()``."""
         if rpm < 1:
             raise ValueError(f"rpm must be >= 1, got {rpm}")
         self.endpoint, self.rpm = endpoint, int(rpm)
@@ -50,7 +42,7 @@ class RateLimiter:
             fcntl.flock(fd, fcntl.LOCK_EX)
             yield
         finally:
-            os.close(fd)   # releases the flock
+            os.close(fd)
 
     def _read_next(self) -> float:
         try:
@@ -59,7 +51,7 @@ class RateLimiter:
             return 0.0
         try:
             return float(txt) if txt else 0.0
-        except ValueError:   # a torn write of a killed process: the spacing restarts from now
+        except ValueError:  # a torn write of a killed process: restart from now
             return 0.0
 
     def _write_next(self, t: float) -> None:

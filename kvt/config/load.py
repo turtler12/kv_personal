@@ -1,79 +1,8 @@
-"""TOML -> frozen config dataclasses (``kvt.config.schema``).
+"""TOML -> frozen config dataclasses (``kvt.config.schema``) for the files under ``configs/``.
 
-Mechanics shared by every config kind:
-
-* **extends.** A top-level ``extends = "<stem>"`` (or a list of stems, merged in order) names other TOMLs in the same
-  directory. The chain is merged base first, child wins. Tables merge recursively, except that a child table whose
-  ``kind`` differs from the base table's ``kind`` (both set) replaces it. Arrays and scalars replace. Cycles are
-  refused.
-* **Task templates** (SPEC section 2). A method or control preset whose values contain ``{column}`` placeholders is a
-  task template: it is filled from one row of ``methods/_tasks.toml`` (the per-bench table: ``{task}`` = the row key,
-  plus its columns), merged with the template's own optional ``[tasks.<key>]`` row (per-template columns; when the
-  table exists it lists the tasks the template supports). A value that is exactly ``"{column}"`` takes the column's
-  value (any type); other strings are ``str.format``-ed. A recipe names a template with ``tasks = [...]`` (below).
-* **Pair data slots** (:data:`PAIR_SLOTS`; lily-merge 2026-10-23). A preset value that is exactly ``"{pool}"`` or
-  ``"{prompts}"`` is NOT a task column: it is the pair's own pin, filled from the pair's ``[data]`` table when a pair
-  resolves the recipe (:func:`load_pair`). Without a pair (``load_method``, ``load_recipes``) it stays unfilled, and
-  using an unfilled slot raises (``kvt.config.validate.check_data_tokenizers``, ``kvt.fit``).
-* **Globals.** ``globals.toml`` (:class:`GlobalsConfig`) is loaded once per root (:func:`load_globals`).
-* **Dotted overrides** (:func:`apply_overrides`): ``{"stage1.docs.context_len": 31488}`` sets one leaf. A table value
-  merges into the table already there, under the same ``kind`` rule. Every intermediate segment must already exist as
-  a table; an unknown leaf is caught by :func:`build`.
-* **None.** TOML has no null. A field annotated ``X | None`` is set to None by writing the string ``"none"`` (JSON
-  ``null`` is accepted too). Optional fields are never filled in when omitted. So ``"none"`` is never a valid name:
-  :func:`check_name` refuses it for models, pairs, presets, pipelines, endpoints, evals, suites, maps, controls and
-  plots (DECISIONS #11).
-* **Strict building** (:func:`build`): unknown keys and missing required fields raise :class:`ConfigError` with the
-  dotted path. Unions of config classes (stage 1, stage 2, data, controls) dispatch on their ``kind`` key. The
-  dataclasses then coerce (lists -> tuples, tables -> FrozenMap, int -> float) and validate themselves.
-* **Canonical JSON** is :func:`kvt.config.keys.canonical_json`; :func:`to_dict` is the same plain form, which round
-  trips through :func:`build`.
-
-Files under :func:`config_root` (``configs/``). A stem starting with ``_`` is an ``extends`` base only and is never
-loaded on its own.
-
-* ``models/<name>.toml``: the :class:`ModelSpec` fields. ``name`` defaults to the stem (if given it must equal it).
-  ``sampling.think`` / ``sampling.nothink`` (the card's profiles) write out every :class:`Sampling` field.
-  ``adapter`` must name an entry of ``kvt.models.ADAPTERS`` (its class validates ``adapter_options`` with
-  ``ModelAdapter.check_options``); ``chat`` must name a format in
-  ``kvt.models.chat.FORMATS``, which supports a thinking toggle when ``thinking = "toggle"`` and has reasoning
-  markers unless ``thinking = "never"``.
-* ``openrouter.toml``: one table per endpoint, ``["<name>"]``, holding the :class:`OpenRouterEndpoint` fields except
-  ``name`` (``legacy`` is optional, default false).
-* ``prompts/<name>.toml``: the :class:`PromptSetConfig` fields; ``name`` defaults to the stem.
-* ``methods/<preset>.toml``: the :class:`MethodConfig` fields (``seed``, ``[stage1]`` and ``[stage2]``, each with
-  its ``kind``). Write ``stage2 = "none"`` for a stage-1-only method. ``methods/_tasks.toml``: the per-bench table of
-  the task templates (``<preset>-task.toml``).
-* ``controls/<preset>.toml``: one control task template (dispatched on ``kind``; ``_*.toml`` = shared bases).
-* ``evals/*.toml``: one table per DATASET, ``[<dataset>]``: ``modes`` (its thinking modes, ``["off"]`` /
-  ``["on"]`` / ``["off", "on"]``), ``input`` / ``output`` (``"short"`` | ``"long"``; on the dataset's own table,
-  never in ``[defaults]``) and the :class:`EvalSpec` fields shared by its modes (prompt templates
-  in ``[<dataset>.prompt]``); ``[<dataset>.off]`` / ``[<dataset>.on]`` hold the fields of that mode (they win over the
-  shared ones; ``prompt`` merges field by field), ``[<dataset>.traces]`` its optional trace protocol (with its fixed
-  ``think``). The file's optional ``[defaults]`` (shared) and ``[defaults.off]`` / ``[defaults.on]`` /
-  ``[defaults.traces]`` sit below the dataset's own tables, and may come from an ``extends`` base (``_*.toml``,
-  holding only ``defaults``). Each mode resolves to the eval ``<dataset>@<mode>``, the traces to ``<dataset>@traces``
-  (``id``, ``dataset``, ``think`` are derived, never written). An optional ``[suites]`` table maps names to arrays of
-  datasets and pinned evals. Dataset and suite names must be unique across files. Every ``scorer`` must name a
-  ``kvt.scoring.base.SCORERS`` entry (or ``"none"``).
-* ``recipes.toml`` (+ ``recipes_legacy.toml``, finished experiments' recipes): the named map / control recipes every
-  pair shares (a pipeline job picks them by name). Each
-  ``[maps.<name>]`` gives ``preset``, ``evals`` (``"selection"`` | ``"own_task"`` | a list) and an optional
-  ``override`` table (default empty) and, for a task template, ``tasks = [<row keys>]``: one entry per task, named by
-  the entry key with ``{task}`` replaced (several tasks need ``{task}`` in the key). Each ``[controls.<name>]`` gives
-  ``preset`` (``configs/controls``), ``tasks``, ``evals`` and an optional ``override``. ``method`` / ``control`` are
-  derived and may not be written.
-* ``pairs/<source>__<receiver>.toml``: the :class:`PairConfig` fields that depend on the two models (no ``maps``,
-  ``controls``, ``evals`` or ``arms``: pipeline choices) and a REQUIRED ``[data]`` table (``pool``, ``prompts``: the
-  pair's own pins, :class:`~kvt.config.schema.PairData`). ``name`` defaults to the stem. :func:`load_pair` resolves the
-  recipes a caller names for this pair: preset (filled, pair data slots too), then the pair's ``map_override``, then
-  the entry's ``override``. Checks here: the source, receiver and every native model have model files; every backend string
-  parses (``"hf"`` | ``"openrouter:<endpoint>"``); an OpenRouter backend names a non-legacy endpoint standing for that
-  model (answers: the receiver). Cross-file rules are ``kvt.config.validate``.
-* ``pipelines/<name>.toml`` (or any path given to :func:`load_pipeline`): the :class:`PipelineConfig` fields, with
-  ``[[jobs]]`` (:class:`JobConfig`: pair, maps, controls, evals, arms, ...) and ``[[plots]]`` arrays of tables.
-  ``name`` defaults to the stem; ``[speed]`` is optional; finished pipelines live in ``pipelines/archive/``
-  (:func:`pipeline_path`). :func:`load_pipeline_pairs` loads its pairs.
+``extends`` chains merge base first (tables recursively unless both ``kind`` differ; arrays/scalars replace); ``"none"``
+spells None; ``{column}`` presets are task templates filled from ``methods/_tasks.toml``, ``"{pool}"``/``"{prompts}"``
+from the pair's ``[data]``; :func:`build` rejects unknown/missing keys. ``_*.toml`` stems are extends-only bases.
 """
 
 from __future__ import annotations
@@ -112,20 +41,19 @@ from kvt.config.schema import (
 )
 
 T = TypeVar("T")
-NONE = "none"   # the TOML spelling of None for ``X | None`` fields
+NONE = "none"  # the TOML spelling of None for ``X | None`` fields
 PAIR_SLOTS: dict[str, str] = {"{pool}": "pool", "{prompts}": "prompts"}
 """Preset placeholder -> the :class:`~kvt.config.schema.PairData` field that fills it (module doc)."""
 
 
-# ------------------------------------------------------------------------------------------------- files
+# --- files ---
 def config_root() -> Path:
     """The repo's ``configs/`` directory."""
     return paths.configs_dir()
 
 
 def check_name(name: object, what: str) -> str:
-    """A config name: a non-empty string without path separators, not starting with ``.`` / ``_``, never ``"none"``
-    (the TOML spelling of None, DECISIONS #11)."""
+    """A config name: non-empty, no path separators, not starting with ``.`` / ``_``, never ``"none"``."""
     if not isinstance(name, str) or not name or any(c in name for c in "/\\\0") or name.startswith((".", "_")) \
             or name == NONE:
         raise ConfigError(f"bad {what} name {name!r}")
@@ -133,8 +61,7 @@ def check_name(name: object, what: str) -> str:
 
 
 def merge_tables(base: Mapping[str, object], child: Mapping[str, object]) -> dict[str, object]:
-    """``child`` over ``base``: tables merge recursively unless both set a ``kind`` and they differ (then the child
-    replaces)."""
+    """``child`` over ``base``: tables merge recursively unless both set a different ``kind`` (then child replaces)."""
     out = {k: copy.deepcopy(v) for k, v in base.items()}
     for k, v in child.items():
         b = out.get(k)
@@ -209,7 +136,7 @@ def _freeze(v: object) -> object:
     return v
 
 
-# ------------------------------------------------------------------------------------------------- build
+# --- build ---
 def _args(tp: object) -> tuple[object, ...]:
     if typing.get_origin(tp) in (typing.Union, types.UnionType):
         return typing.get_args(tp)
@@ -310,10 +237,9 @@ def _dir(root: Path | None, sub: str) -> Path:
     return (config_root() if root is None else Path(root)) / sub
 
 
-# ------------------------------------------------------------------------------------------------- models
+# --- models ---
 def check_chat(spec: ModelSpec) -> None:
-    """``spec.chat`` names a format of ``kvt/models/chat.py`` that can serve ``spec.thinking``: a toggle model needs a
-    format with a thinking toggle, and every model that thinks needs the format's reasoning markers."""
+    """``spec.chat`` names a chat format that supports ``spec.thinking`` (toggle and reasoning markers as needed)."""
     from kvt.models.chat import FORMATS
 
     if spec.chat not in FORMATS:
@@ -327,8 +253,7 @@ def check_chat(spec: ModelSpec) -> None:
 
 
 def check_adapter(spec: ModelSpec) -> None:
-    """``spec.adapter`` names an entry of ``kvt.models.ADAPTERS``; non-empty ``adapter_options`` are validated
-    by the adapter class (``ModelAdapter.check_options``; imported only then, so plain configs load without model code)."""
+    """``spec.adapter`` names a ``kvt.models.ADAPTERS`` entry; ``adapter_options`` are checked by the adapter class."""
     from kvt.models import ADAPTERS
 
     if spec.adapter not in ADAPTERS:
@@ -348,7 +273,7 @@ def load_model(name: str, *, root: Path | None = None) -> ModelSpec:
     path = _dir(root, "models") / f"{check_name(name, 'model')}.toml"
     data = _inject(read_toml(path), "name", name, str(path))
     spec = _build(ModelSpec, data, "")
-    every = {f.name for f in fields(Sampling)}   # a card profile is written out in full, no-op values included
+    every = {f.name for f in fields(Sampling)}  # a card profile is written out in full, no-op values included
     for mode, table in dict(data["sampling"]).items():   # type: ignore[call-overload]
         if every - set(table):
             raise ConfigError(f"{path}: sampling.{mode} must write every field (missing {sorted(every - set(table))})")
@@ -375,7 +300,7 @@ def load_endpoints(*, root: Path | None = None) -> dict[str, OpenRouterEndpoint]
     return out
 
 
-# ------------------------------------------------------------------------------------------------- prompt sets
+# --- prompt sets ---
 def load_prompts(name: str, *, root: Path | None = None) -> PromptSetConfig:
     """``configs/prompts/<name>.toml``."""
     path = _dir(root, "prompts") / f"{check_name(name, 'prompt set')}.toml"
@@ -391,7 +316,7 @@ def load_prompt_sets(*, root: Path | None = None) -> dict[str, PromptSetConfig]:
     return {p.stem: load_prompts(p.stem, root=root) for p in sorted(d.glob("*.toml")) if not p.stem.startswith("_")}
 
 
-# ------------------------------------------------------------------------------------------------- globals
+# --- globals ---
 @functools.cache
 def _globals_at(root: Path) -> GlobalsConfig:
     path = root / "globals.toml"
@@ -409,9 +334,9 @@ def load_globals(*, root: Path | None = None) -> GlobalsConfig:
     return _globals_at((config_root() if root is None else Path(root)).resolve())
 
 
-# ------------------------------------------------------------------------------------------------- task templates
+# --- task templates ---
 def task_table(*, root: Path | None = None) -> dict[str, dict[str, object]]:
-    """``methods/_tasks.toml``: row key (``bamboo``) -> its columns (the per-bench table of every task template)."""
+    """``methods/_tasks.toml``: row key -> its columns (the per-bench table of every task template)."""
     rows = read_toml(_dir(root, "methods") / "_tasks.toml")
     if not all(isinstance(r, Mapping) for r in rows.values()):
         raise ConfigError("methods/_tasks.toml: one table per task")
@@ -467,7 +392,7 @@ def _fill(v: object, row: Mapping[str, object], where: str) -> object:
 
 
 def _instantiate(data: dict[str, object], task: str | None, where: str, root: Path | None) -> dict[str, object]:
-    """A preset's data, a task template filled from task row ``task`` (module docstring)."""
+    """A preset's data, a task template filled from task row ``task``."""
     local = data.pop("tasks", None)
     if task is None:
         if local is not None or _is_template(data):
@@ -485,8 +410,9 @@ def _instantiate(data: dict[str, object], task: str | None, where: str, root: Pa
 
 
 def preset_instances(kind: Literal["methods", "controls"], *, root: Path | None = None) -> list[tuple[str, str | None]]:
-    """``(preset, task)`` for every preset of ``configs/<kind>`` (``_*`` bases skipped): a plain preset once with task
-    None, a task template once per task it supports (its ``[tasks]`` rows, else every row of ``_tasks.toml``)."""
+    """``(preset, task)`` for every preset of ``configs/<kind>``: plain presets once, task templates once per supported
+    task.
+    """
     out: list[tuple[str, str | None]] = []
     for p in sorted(_dir(root, kind).glob("*.toml")):
         if p.stem.startswith("_"):
@@ -497,11 +423,10 @@ def preset_instances(kind: Literal["methods", "controls"], *, root: Path | None 
     return out
 
 
-# ------------------------------------------------------------------------------------------------- methods
+# --- methods ---
 def _method_data(preset: str, task: str | None, root: Path | None,
                  data: Mapping[str, str] | None = None) -> dict[str, object]:
-    """A preset's data (a task template filled with row ``task``), its pair data slots filled from ``data`` (a pair's
-    ``[data]``; None = left unfilled)."""
+    """A preset's data filled with row ``task`` and the pair ``data`` slots (None = left unfilled)."""
     path = _dir(root, "methods") / f"{check_name(preset, 'method preset')}.toml"
     out = _instantiate(read_toml(path), task, f"method preset {preset!r}", root)
     return out if data is None else _fill_pair(out, data)  # type: ignore[return-value]
@@ -516,16 +441,14 @@ def _build_method(preset: str, data: Mapping[str, object]) -> MethodConfig:
 
 def load_method(preset: str, override: Mapping[str, object] | None = None, *, task: str | None = None,
                 root: Path | None = None, data: Mapping[str, str] | None = None) -> MethodConfig:
-    """``configs/methods/<preset>.toml`` (a task template filled with row ``task``; pair data slots filled from
-    ``data``, else left unfilled) with dotted ``override``."""
+    """``configs/methods/<preset>.toml`` filled with row ``task`` and pair ``data``, with dotted ``override``."""
     return _build_method(preset, apply_overrides(_method_data(preset, task, root, data), override or {}))
 
 
-# ------------------------------------------------------------------------------------------------- controls
+# --- controls ---
 def load_control(preset: str, override: Mapping[str, object] | None = None, *, task: str | None = None,
                  root: Path | None = None) -> ControlConfig:
-    """``configs/controls/<preset>.toml`` (one control task template, dispatched on ``kind``) filled with row ``task``,
-    with dotted ``override``."""
+    """``configs/controls/<preset>.toml`` filled with row ``task``, with dotted ``override``."""
     path = _dir(root, "controls") / f"{check_name(preset, 'control preset')}.toml"
     where = f"control preset {preset!r}"
     data = apply_overrides(_instantiate(read_toml(path), task, where, root), override or {})
@@ -535,7 +458,7 @@ def load_control(preset: str, override: Mapping[str, object] | None = None, *, t
         raise ConfigError(f"{where}: {e}") from None
 
 
-# ------------------------------------------------------------------------------------------------- evals
+# --- evals ---
 _MODES = ("off", "on")
 _DATASET_ONLY = ("modes", "input", "output")
 """Dataset-level keys: its thinking modes and its two length tags (only on the dataset's own table)."""
@@ -543,9 +466,9 @@ _DATASET_ONLY = ("modes", "input", "output")
 
 def _dataset_evals(name: str, body: Mapping[str, object], defaults: Mapping[str, object], where: str
                    ) -> tuple[tuple[str, ...], dict[str, dict[str, object]]]:
-    """(modes, eval id -> resolved entry) of one dataset table: shared fields = file ``[defaults]`` overlaid by the
-    dataset's; each mode (and ``traces``) = the shared fields overlaid by ``[defaults.<mode>]``, then by the dataset's
-    ``[<dataset>.<mode>]`` (tables merge recursively: ``prompt`` field by field)."""
+    """(modes, eval id -> entry) of one dataset: ``[defaults]`` < dataset < ``[defaults.<mode>]`` <
+    ``[<dataset>.<mode>]``.
+    """
     if bad := sorted(set(_DATASET_ONLY) - set(body)):
         raise ConfigError(f"{where}: {bad} must be set on the dataset's own table")
     if bad := sorted(set(_DATASET_ONLY) & set(defaults)):
@@ -575,7 +498,7 @@ def _dataset_evals(name: str, body: Mapping[str, object], defaults: Mapping[str,
 
 
 def load_evals(*, root: Path | None = None) -> EvalRegistry:
-    """Every ``configs/evals/*.toml`` merged into one registry (see the module docstring for the file format)."""
+    """Every ``configs/evals/*.toml`` merged into one registry (``<dataset>@<mode>`` ids, plus ``[suites]``)."""
     d = _dir(root, "evals")
     evals: dict[str, EvalSpec] = {}
     datasets: dict[str, tuple[str, ...]] = {}
@@ -619,7 +542,7 @@ def check_scorer(spec: EvalSpec) -> None:
         raise ConfigError(f"eval {spec.id}: unknown scorer {spec.scorer!r} (known: {sorted(SCORERS)})")
 
 
-# ------------------------------------------------------------------------------------------------- recipes and pairs
+# --- recipes and pairs ---
 _ENTRY_KEYS = frozenset({"preset", "override", "evals", "tasks"})
 _JOB_FIELDS = ("maps", "controls", "evals", "arms")
 """Pipeline choices a pair file may not hold (SPEC section 2: a pair is what depends on its two models)."""
@@ -658,15 +581,15 @@ def _scope(body: Mapping[str, object]) -> object:
 def resolve_map_method(preset: str, override: Mapping[str, object], *, map_override: Mapping[str, object],
                        task: str | None = None, root: Path | None = None,
                        data: Mapping[str, str] | None = None) -> MethodConfig:
-    """A map's method for one pair: preset (filled with ``task`` and the pair's ``data`` slots) -> the pair's
-    ``map_override`` -> ``override``."""
+    """A map's method for one pair: preset (task + pair data) -> the pair's ``map_override`` -> ``override``."""
     return _build_method(preset, apply_overrides(apply_overrides(_method_data(preset, task, root, data),
                                                                  map_override), override))
 
 
 def recipe_table(*, root: Path | None = None) -> dict[str, dict[str, tuple[str | None, dict]]]:
-    """``configs/recipes.toml`` + ``recipes_legacy.toml`` expanded over tasks: ``"maps"`` / ``"controls"`` -> name ->
-    (task, body)."""
+    """``recipes.toml`` + ``recipes_legacy.toml`` expanded over tasks: ``"maps"`` / ``"controls"`` -> name -> (task,
+    body).
+    """
     out: dict[str, dict[str, tuple[str | None, dict]]] = {"maps": {}, "controls": {}}
     for path in (_dir(root, "recipes.toml"), _dir(root, "recipes_legacy.toml")):
         data = read_toml(path) if path.is_file() else {}
@@ -704,7 +627,7 @@ def _control_entry(name: str, task: str, b: Mapping[str, object], root: Path | N
 
 
 def load_recipes(*, root: Path | None = None) -> tuple[dict[str, MapEntry], dict[str, ControlEntry]]:
-    """Every recipe of ``configs/recipes.toml`` resolved with no pair rule (``validate_all`` checks each resolves)."""
+    """Every recipe of ``configs/recipes.toml`` resolved with no pair."""
     t = recipe_table(root=root)
     return ({n: _map_entry(n, task, b, {}, root) for n, (task, b) in t["maps"].items()},
             {n: _control_entry(n, task, b, root) for n, (task, b) in t["controls"].items()})  # type: ignore[arg-type]
@@ -718,7 +641,7 @@ def _mapping(data: Mapping[str, object], key: str) -> Mapping[str, object]:
 
 
 def _pair_data(data: Mapping[str, object]) -> dict[str, str]:
-    """The pair TOML's REQUIRED ``[data]`` table (``pool``, ``prompts``: :class:`~kvt.config.schema.PairData`)."""
+    """The pair TOML's required ``[data]`` table (:class:`~kvt.config.schema.PairData`)."""
     pd = data.get("data")
     if not isinstance(pd, Mapping) or set(pd) != {"pool", "prompts"} or not all(isinstance(v, str) for v in pd.values()):
         raise ConfigError("[data] must give exactly pool = <pool pin> and prompts = <prompt set>, the pair's own pins "
@@ -730,8 +653,7 @@ def _pair_data(data: Mapping[str, object]) -> dict[str, str]:
 
 def load_pair(name: str, *, maps: Iterable[str] = (), controls: Iterable[str] = (),
               root: Path | None = None) -> PairConfig:
-    """``configs/pairs/<name>.toml`` with the recipes ``maps`` / ``controls`` (``configs/recipes.toml``) resolved for
-    it (:class:`PairConfig`); models and backends checked."""
+    """``configs/pairs/<name>.toml`` with the named recipes resolved for it; models and backends checked."""
     path = _dir(root, "pairs") / f"{check_name(name, 'pair')}.toml"
     data = _inject(read_toml(path), "name", name, str(path))
     written = [f for f in _JOB_FIELDS if f in data]
@@ -764,9 +686,7 @@ def load_pair(name: str, *, maps: Iterable[str] = (), controls: Iterable[str] = 
 
 
 def _auto_backends(data: Mapping[str, object], root: Path | None) -> dict[str, object]:
-    """The pair TOML's ``[backends]`` with every ``"auto"`` resolved (:class:`~kvt.config.schema.BackendsConfig`):
-    ``"openrouter:<ModelSpec.openrouter>"`` when the model card names its pinned endpoint, else ``"hf"`` (a model
-    without a file stays ``"auto"``: the missing file is reported)."""
+    """The pair's ``[backends]`` with ``"auto"`` -> ``"openrouter:<ModelSpec.openrouter>"`` if pinned, else ``"hf"``."""
     b = dict(_mapping(data, "backends"))
 
     def res(spec: object, model: object) -> object:
@@ -797,7 +717,7 @@ def _check_backends(pair: PairConfig, root: Path | None) -> None:
             raise ConfigError(f"pair {pair.name!r}: {art} backend {spec!r} stands for {ep.model!r}, not {model!r}")
 
 
-# ------------------------------------------------------------------------------------------------- pipelines
+# --- pipelines ---
 def _pass_key(data: dict[str, object]) -> dict[str, object]:
     """TOML ``pass`` (a Python keyword) -> the ``pass_`` field."""
     if "pass" in data:
@@ -824,15 +744,14 @@ def _job_defaults(job: Mapping[str, object]) -> dict[str, object]:
 
 
 def load_pipeline(path: Path) -> PipelineConfig:
-    """A pipeline TOML (``configs/pipelines/<name>.toml`` or e.g. ``tests/e2e/tiny.toml``); a job without ``evals`` /
-    ``think`` gets the pipeline's, retries come from globals ``[runner]``, no ``[[plots]]`` = one plot per pair."""
+    """A pipeline TOML; jobs inherit the pipeline's ``evals`` / ``think``, no ``[[plots]]`` = one plot per pair."""
     path = Path(path)
     data = _pass_key(_inject(read_toml(path), "name", check_name(path.stem, "pipeline"), str(path)))
     if "retries" not in data or "retry_backoff_s" not in data:
         runner = load_globals(root=path.parent.parent if path.parent.name == "pipelines" else None).runner
         data = {"retries": runner.retries, "retry_backoff_s": list(runner.retry_backoff_s), **data}
     jobs = data.get("jobs")
-    if isinstance(jobs, list):                      # a job without its own evals / think runs the pipeline's
+    if isinstance(jobs, list):
         jobs = data["jobs"] = [_job_defaults(j) if isinstance(j, Mapping) else j for j in jobs]
         for what in ("evals", "think"):
             default = data.get(what, [])
@@ -855,8 +774,7 @@ def load_pipeline(path: Path) -> PipelineConfig:
 
 
 def load_pipeline_pairs(pipe: PipelineConfig, *, root: Path | None = None) -> dict[str, PairConfig]:
-    """The pairs of ``pipe``'s jobs and plots that have a config file, each with the recipes its jobs name
-    resolved."""
+    """The pairs of ``pipe``'s jobs and plots that have a config file, with their recipes resolved."""
     want: dict[str, tuple[dict[str, None], dict[str, None]]] = {}
     for j in pipe.jobs:
         m, c = want.setdefault(j.pair, ({}, {}))

@@ -1,9 +1,6 @@
-"""RULER scorer (the RULER reference metric, ``NVIDIA/RULER`` ``eval/synthetic/constants.py``): the reply
-(:meth:`Reply.text`, non-printable characters dropped, stripped) against the item's reference strings (``gold`` = their
-JSON list), case-insensitive substring tests: ``string_match_all`` (the share of references the reply contains) for
-the needle, variable-tracking and word-extraction tasks, ``string_match_part`` (1 when it contains any reference) for
-``qa_1`` / ``qa_2``. Kinds: ``looped`` / ``out_of_budget`` (score 0, as every free-text scorer here), ``ok``. Pure
-Python, no harness."""
+"""RULER scorer (``NVIDIA/RULER`` reference metric): case-insensitive substring match of the reply against the item's
+references (``gold`` = JSON list). ``string_match_all`` (share contained) for most tasks, ``string_match_part`` (any
+contained) for ``qa_1`` / ``qa_2``; ``looped`` / ``out_of_budget`` score 0."""
 
 from __future__ import annotations
 

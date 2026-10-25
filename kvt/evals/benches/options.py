@@ -1,13 +1,8 @@
-"""Option (multiple-choice) benches: short QA scored by option-text NLL (HellaSwag, PIQA, ARC-Challenge) and the long-QA
-benches scored by letter (QuALITY d50q10, ContractNLI d50q10, BAMBOO PaperQA 16k, LongHealth test patients, LongBench
-v2), whose chat format is the old ``<bench>_think`` protocol.
+"""Option (multiple-choice) benches: short QA scored by option-text NLL (HellaSwag, PIQA, ARC-Challenge) and long-QA
+benches scored by letter (QuALITY, ContractNLI, BAMBOO PaperQA, LongHealth, LongBench v2).
 
-Each bench reproduces its old ``kvt/benchmarks/*.py`` spec: dataset pin, selection field, id field, metadata, the
-selection namespace (``globals [items].namespace`` over the old spec name), document grouping / sampling and the
-record fields the eval's templates read. Item ids = the old ``exact_id``; ``doc`` = the old bootstrap cluster
-(``doc:`` + sha1 of the context span, 12 hex); ``gold`` = the correct option's index. Limits (QuALITY article cut,
-LongHealth patient split): ``globals [benches.<name>]``. No bench filters its items by length: an item longer than a
-model's window is "beyond the window" for that model (``kvt.evals.lengths``), never dropped from the eval.
+``gold`` = the correct option's index; ``doc`` = the bootstrap cluster. No bench filters by length: a too-long item is
+"beyond the window" for that model (``kvt.evals.lengths``), never dropped.
 """
 
 from __future__ import annotations
@@ -29,15 +24,13 @@ if TYPE_CHECKING:
 
 __all__ = ["OptionBench", "option_benches"]
 
-# records(filter tokenizer, the bench's globals limits) -> the dataset rows
+# records(the bench's globals limits) -> the dataset rows
 Records = Callable[[Mapping[str, Any]], Sequence[Mapping[str, Any]]]
 
 
 @dataclass
 class OptionBench(BenchBase):
-    """One option bench (module doc). ``spec`` = the old spec name (selection namespace); ``fields(metadata, text)``
-    -> the template fields; ``options(metadata)`` -> the option texts as the prompts use them; ``label(metadata)`` ->
-    the correct option index."""
+    """One option bench; ``spec`` names the selection namespace, ``label(metadata)`` is the correct option index."""
 
     records: Records = field(default=lambda lim: [], repr=False)
     spec: str = ""
@@ -66,35 +59,33 @@ class OptionBench(BenchBase):
                        gold=self.label(s.metadata)) for s in samples]
 
 
-# ------------------------------------------------------------------------------------------------- record sources
 def _hub(dataset: str, rev: str, split: str, name: str | None = None) -> Records:
     return lambda lim: sources.hf_dataset(dataset, name=name, split=split, revision=rev)
 
 
-# QuALITY ----------------------------------------------------------------------------------------
+# QuALITY
 QUALITY_REV = "4892b065e6a40f44fa61bc406df4c35fe91e9290"
 
 
 def quality_records(lim: Mapping[str, Any]) -> list[dict[str, Any]]:
-    """The validation rows, each article cut to its first ``max_article_chars`` (old ``_MAX_ARTICLE_CHARS``; no eval
-    article is cut)."""
+    """The validation rows, each article cut to its first ``max_article_chars``."""
     rows = sources.hf_dataset("tasksource/QuALITY", name=None, split="validation", revision=QUALITY_REV)
     return [{**r, "article": str(r["article"])[:lim["max_article_chars"]]} for r in rows]
 
 
-# ContractNLI ------------------------------------------------------------------------------------
+# ContractNLI
 CONTRACTNLI_REV = "8fe14d1a5dc3f17a6dcf0d6320137965890a555f"   # kiddothe2b/contract-nli refs/convert/parquet
 CONTRACTNLI_URL = ("https://huggingface.co/datasets/kiddothe2b/contract-nli/resolve/"
                    f"{CONTRACTNLI_REV}/contractnli_b/test/0000.parquet")
 CONTRACTNLI_OPTIONS = ("No", "Yes", "Not mentioned")          # ClassLabel 0 / 1 / 2
 
-# BAMBOO -----------------------------------------------------------------------------------------
+# BAMBOO
 BAMBOO_REV = "f230f206148396c12774ef3a632df291d96dc6ab"
 _BAMBOO_LETTER = re.compile(r"^\s*[A-D]\s*[.)]\s*")
 
 
 def bamboo_records(text: str) -> list[dict[str, Any]]:
-    """Lenient JSONL parse, clean 4-option single-answer rows only (old ``bamboo.parse_records``)."""
+    """Lenient JSONL parse, clean 4-option single-answer rows only."""
     rows: list[dict[str, Any]] = []
     for line in text.splitlines():
         if not line.strip():
@@ -117,7 +108,7 @@ def bamboo_file(name: str) -> str:
     return f"bamboo/{BAMBOO_REV}/{name}"
 
 
-# LongHealth -------------------------------------------------------------------------------------
+# LongHealth
 LONGHEALTH_REV = "87527ac6372ddb8b83df4b6bd697bc3fee406ee8"
 LONGHEALTH_URL = (f"https://huggingface.co/datasets/HaimingW/ptb-longhealth/resolve/{LONGHEALTH_REV}/data/"
                   "test-00000-of-00001.parquet")
@@ -133,8 +124,7 @@ def longhealth_split_prompt(prompt: str) -> tuple[str, str]:
 
 
 def longhealth_patient_split(patient_ids: Sequence[str], lim: Mapping[str, Any]) -> dict[str, list[str]]:
-    """Patients in sha256(``split_salt`` NUL id) order, cut by ``split`` = (train, val, test) counts (old
-    ``patient_split``)."""
+    """Patients in salted-sha order, cut by ``split`` = (train, val, test) counts."""
     order = sorted(set(patient_ids), key=lambda p: salted_sha(lim["split_salt"], p))
     n_tr, n_va, n_te = lim["split"]
     if len(order) != n_tr + n_va + n_te:
@@ -143,8 +133,7 @@ def longhealth_patient_split(patient_ids: Sequence[str], lim: Mapping[str, Any])
 
 
 def longhealth_records(part: str, lim: Mapping[str, Any]) -> list[dict[str, Any]]:
-    """Every question of the patients of ``part`` (old ``split_records``), with the prompt split into
-    ``context_text`` / ``question_text`` and ``uid`` = ``<patient>-q<nn>``."""
+    """Every question of the patients of ``part``, prompt split into ``context_text`` / ``question_text``."""
     out, ctx_of = [], {}
     for r in sources.parquet_url(LONGHEALTH_URL, split="test"):
         context, question = longhealth_split_prompt(str(r["question"]))
@@ -157,7 +146,7 @@ def longhealth_records(part: str, lim: Mapping[str, Any]) -> list[dict[str, Any]
     return [r for r in out if str(r["patient_id"]) in keep]
 
 
-# LongBench v2 -----------------------------------------------------------------------------------
+# LongBench v2
 LONGBENCH2_REV = "2b48e494f2c7a2f0af81aae178e05c7e1dde0fe9"
 
 
@@ -167,8 +156,7 @@ def longbench2_raw() -> tuple[dict[str, Any], ...]:
 
 
 def longbench2_records(lim: Mapping[str, Any]) -> list[dict[str, Any]]:
-    """Every question of the release (503), sorted by ``_id``; multi-document contexts are one concatenated context,
-    never cut."""
+    """Every question sorted by ``_id``; contexts never cut."""
     return [{"id": x["_id"], "question": x["question"], "context": x["context"],
              "doc": hashlib.sha256(x["context"].encode()).hexdigest()[:16], "domain": x["domain"],
              "sub_domain": x["sub_domain"], "difficulty": x["difficulty"],
@@ -177,7 +165,7 @@ def longbench2_records(lim: Mapping[str, Any]) -> list[dict[str, Any]]:
 
 
 def option_benches() -> list[OptionBench]:
-    """Every kept option bench (module doc)."""
+    """Every option bench."""
     return [
         OptionBench(
             name="hellaswag", spec="hellaswag",

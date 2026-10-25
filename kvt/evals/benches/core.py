@@ -1,16 +1,7 @@
-"""The shared bench machinery: :class:`BenchBase` (a ``kvt.evals.base.Bench``), the raw :class:`Record` a loader
-yields, and the task-split reader.
+"""Shared bench machinery: :class:`BenchBase`, the raw :class:`Record` a loader yields, and the task-split reader.
 
-A loader (``_load_eval``) yields the eval set's raw records in the bench's canonical order: the template fields, the
-options, the gold (an option index or a text) and the clustering unit. :meth:`BenchBase.items` renders them with the
-EVAL's prompt templates (``EvalSpec.prompt``, DECISIONS #16), so two evals of one bench may show different texts; the
-record list is loaded once per filter tokenizer and the rendering once per prompt. Bench limits (caps, splits) come
-from ``globals.toml [benches.<name>]``, the selection namespace from ``[items]``.
-
-Task items (``task_train`` / ``task_val``) come from the frozen task-split file ``taskdata/<task>-v1.json`` of the
-raw data pin (old ``kvt/taskdata.py`` format: train in seeded order, the first ``items.train_cap`` used; val in seeded
-order). They carry their chat question already rendered (the old builders wrote the eval's question text into the
-file), marked ``meta["rendered"] = "chat"``.
+Loaders yield raw records in canonical order; :meth:`BenchBase.items` renders them with the eval's prompt templates.
+Task items come pre-rendered (``meta["rendered"] = "chat"``) from the frozen ``taskdata/<task>-v1.json`` split file.
 """
 
 from __future__ import annotations
@@ -33,16 +24,14 @@ RENDERED = "rendered"           # meta key: "chat" = BenchItem.question is the f
 
 
 def salted_sha(salt: str, key: str) -> str:
-    """sha256(salt NUL key): every hash order of the old loaders (items, documents, puzzles, patients)."""
+    """sha256(salt NUL key): the hash order used for item/document sampling."""
     return hashlib.sha256(f"{salt}\0{key}".encode()).hexdigest()
 
 
 @dataclass(frozen=True)
 class Record:
-    """One raw eval item: ``fields`` fill the prompt's ``context`` / ``question`` templates; ``gold`` = the correct
-    option's index (lettered by the prompt) or the reference text; ``doc`` = the clustering unit (None: ``doc:`` +
-    sha1 of the rendered context, else question, 12 hex: the old option-bench cluster); ``frozen`` = the (context,
-    question) a frozen eval file stores, which the rendering must reproduce byte for byte."""
+    """One raw eval item. ``gold`` = correct option index or reference text; ``doc`` = clustering unit (None: hash of
+    the rendered context); ``frozen`` = the stored (context, question) the rendering must reproduce byte for byte."""
 
     id: str
     fields: Mapping[str, object]
@@ -55,8 +44,7 @@ class Record:
 
 
 def task_items(task: str, part: str, train_cap: int) -> list[BenchItem]:
-    """Items of a frozen task-split file (old ``taskdata.task_items``): ``doc`` = the file's ``doc_id``, ``gold`` = its
-    answer ("" when the file has none), question rendered; train capped at the first ``train_cap``."""
+    """Items of a frozen task-split file; ``gold`` "" when the file has no answer; train capped at ``train_cap``."""
     rec = sources.raw_json(f"taskdata/{task}-v1.json")
     ctx = {d["doc_id"]: d["context"] for d in rec["docs"]}
     rows = rec["train"][:train_cap] if part == "task_train" else rec["val"]
@@ -72,9 +60,8 @@ def task_items(task: str, part: str, train_cap: int) -> list[BenchItem]:
 
 @dataclass
 class BenchBase:
-    """Common bench behaviour; subclasses implement :meth:`_load_eval`. ``task`` = the task-split file stem (None: no
-    task splits); ``version`` = the loader logic's version (bumped by hand when a loader's item set or record fields change; the
-    templates are hashed with the eval, the limits with the globals)."""
+    """Common bench behaviour; subclasses implement :meth:`_load_eval`. ``task`` = task-split file stem (None: none);
+    bump ``version`` by hand when a loader's item set or record fields change."""
 
     name: str
     task: str | None = None
@@ -87,9 +74,7 @@ class BenchBase:
         return self.task is not None
 
     def items(self, which: ItemSet, *, prompt: PromptTemplate, rules: GlobalsConfig) -> Sequence[BenchItem]:
-        """Eval items in the bench's canonical order rendered with ``prompt``, or the task split's items. No item set
-        depends on a tokenizer (lily-merge 2026-10-23: the filter tokenizer is gone; per-pair windows are applied
-        later, in each model's own tokenizer, ``kvt.evals.lengths``)."""
+        """Eval items in canonical order rendered with ``prompt``, or the task split's items; tokenizer-independent."""
         if which != "eval":
             if self.task is None:
                 raise ValueError(f"{self.name} has no task splits")
@@ -120,7 +105,7 @@ class BenchBase:
         raise NotImplementedError
 
     def namespace(self, rules: GlobalsConfig, name: str) -> str:
-        """The item-sampling namespace of the old spec ``name`` (``globals [items].namespace``)."""
+        """The item-sampling namespace for ``name`` (``globals [items].namespace``)."""
         return rules.items.namespace.format(name=name)
 
     def limits(self, rules: GlobalsConfig) -> Mapping[str, object]:

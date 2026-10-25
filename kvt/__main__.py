@@ -1,4 +1,4 @@
-"""``python -m kvt`` entry point. Owner: phase 1 foundation (cli)."""
+"""``python -m kvt`` entry point."""
 
 from kvt.cli import main
 

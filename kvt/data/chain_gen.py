@@ -1,29 +1,9 @@
-"""Synthetic name -> name -> literal chains for the ``chain`` self-study family (``kvt.data.selfstudy_build build
---add-family chain``): the multi-hop ceiling test of the stage-2 data. RULER's variable tracking asks for every name
-that ends up holding a value; the mapped cache answers with the first name only (it never follows a reverse hop
-``Y = X`` from X to Y). This family trains exactly that operation on our own generic formats.
-
-A row = one chain of 2-6 hops (``names[0]`` holds a literal, ``names[i] = names[i - 1]``: hop i copies the previous
-name) plus 2-4 distractor chains of 1-5 hops with other literals (one starting from a one-character look-alike of a
-chain name; in half the rows one distractor literal is a one-character look-alike of the asked value), one assignment
-per line, the lines spread through a FineWeb haystack. Questions (:data:`MODES` by the caller, 70% / 30%):
-
-* ``reverse``: "list every name that ends up holding <value>" -- answer = all names of the chain, comma-separated (any
-  order is correct; the gold lists them in hop order).
-* ``forward``: "what value does <last name> end up with" -- answer = the literal (all hops followed).
-
-Styles (:data:`STYLES`; one per row, one line format per row; :func:`row_kind`): ``shell``
-(``export cfg_k3=$cfg_a9``), ``python`` (``x7 = y2``, string / int literals), ``yaml`` (OmegaConf interpolation
-``key: ${other}``; YAML anchors cannot chain an alias into a new anchor), ``prose`` (``The setting cfg_k3 is copied
-from cfg_a9.``, several phrasings per line). In the code styles the lines appear in definition order (a name is defined before it is referenced, every chain's order
-kept, chains interleaved); prose rows are in definition order or shuffled (50%).
-
-Everything is drawn from ``random.Random`` instances seeded by the caller (deterministic per row). No benchmark text:
-invented names / values, our own phrasings (:data:`PHRASINGS`); no RULER template phrase (:data:`BANNED` = the copy
-family's list + RULER variable-tracking wording) and never the word ``var`` (RULER's ``VAR`` prefix) in a name, line
-or question. :func:`verify` re-derives the gold from the final context alone (every line parsed, every name
-resolved).
-"""
+"""Synthetic name -> name -> literal chains for the ``chain`` self-study family (multi-hop,
+RULER-variable-tracking-like).
+A row = one 2-6 hop chain plus look-alike distractor chains in one :data:`STYLES` line format, spread through a
+haystack; the question is ``reverse`` (every name holding the value) or ``forward`` (the last name's value).
+Deterministic per seeded ``random.Random``; no benchmark wording (:data:`BANNED`, never ``var``). :func:`verify`
+re-derives the gold from the final context alone."""
 
 from __future__ import annotations
 
@@ -71,8 +51,7 @@ PHRASINGS: dict[str, Any] = {
               "final": ("The setting {a} is set to {value}.", "{a} holds {value}.",
                         "The stored value of {a} is {value}.")},
 }
-# (kind, regex) per style: kind "ref" = (name, referenced name); "lit" = (name, literal); prose "ref_ba" / "lit_va" =
-# the captured groups in the other order
+# (kind, regex) per style: "ref" = (name, referenced name), "lit" = (name, literal); "ref_ba" = groups swapped
 _PATTERNS: dict[str, tuple[tuple[str, re.Pattern[str]], ...]] = {
     "shell": (("ref", re.compile(rf"^export ({_ID})=\$({_ID})$")),
               ("lit", re.compile(rf"^export ({_ID})=([^\s$\"']+)$"))),
@@ -93,8 +72,7 @@ _PATTERNS: dict[str, tuple[tuple[str, re.Pattern[str]], ...]] = {
 
 @dataclass
 class ChainTask:
-    """The assignment lines (insertion order = text order when ``ordered``), the question and the gold answer (the
-    generator's; the stage-2 target is the receiver's own answer)."""
+    """The assignment lines (text order when ``ordered``), the question and the generator's gold answer."""
 
     style: str
     mode: str
@@ -107,8 +85,8 @@ class ChainTask:
 
 
 def _free(s: str, taken: set[str]) -> bool:
-    """``s`` is not in, does not contain and is not contained in any string of ``taken`` (so every line / value occurs
-    once by construction), and has no 'var'."""
+    """``s`` neither contains nor is contained in any string of ``taken`` (so every line / value occurs once), and has
+    no 'var'."""
     return not _VAR.search(s) and not any(s in t or t in s for t in taken)
 
 
@@ -158,8 +136,7 @@ def _line(rng: random.Random, style: str, kind: str, a: str, b: str = "", value:
 
 
 def row_kind(k: int) -> tuple[str, str]:
-    """(style, question mode) of row k: ``STYLES[k % 4]``, ``MODES[(k // 4) % 10]`` (every style 7 reverse : 3
-    forward)."""
+    """(style, question mode) of row k (every style 7 reverse : 3 forward)."""
     return STYLES[k % len(STYLES)], MODES[(k // len(STYLES)) % len(MODES)]
 
 
@@ -259,9 +236,8 @@ def banned_in(task: ChainTask) -> list[str]:
 
 
 def verify(context: str, task: ChainTask) -> list[str]:
-    """Problems (empty = ok): every line once; every chain / distractor name defined exactly once; the gold re-derived
-    from ``context`` alone (reverse: the set of names resolving to the value == the gold names; forward: the asked
-    name resolves to the gold); the value occurs once in the context; ordered rows define before reference."""
+    """Problems (empty = ok): lines once, every name defined once, the gold re-derived from ``context``, the value once,
+    define-before-reference in ordered rows."""
     bad: list[str] = []
     if any(context.count(b) != 1 for b in task.blocks):
         bad.append("a line is missing or repeated")

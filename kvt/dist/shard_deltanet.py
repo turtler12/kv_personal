@@ -1,30 +1,9 @@
-"""Head sharding of a Qwen3.5 hybrid (Gated DeltaNet + gated full attention, ``kvt.models.qwen3_5``) over the
-tensor-parallel group, Megatron style (``docs/TP.md``); the GQA counterpart is :mod:`kvt.dist.shard`.
+"""Megatron-style head sharding of a Qwen3.5 hybrid (Gated DeltaNet + gated full attention) over the TP group
+(``docs/TP.md``).
 
-**Full-attention layers** as GQA: rank r holds the KV heads ``kv_slice(n_kv, world, r)`` (replicated when ``world`` >
-n_kv) and the query heads ``q_slice`` grouped with them. ``q_proj`` rows are ``[q_h | gate_h]`` per head (2 x head_dim
-each), so its cut is the rank's heads' ``2 * head_dim`` row blocks; ``k_proj`` / ``v_proj`` by KV head; ``o_proj``
-row-parallel; ``q_norm`` / ``k_norm`` (per head dim) replicated.
-
-**DeltaNet layers** by head. The value heads split evenly (``q_slice(Hv, Hk, world, r)``) and the key heads follow
-their groups (``kv_slice(Hk, world, r)``; replicated when ``world`` > Hk): HF repeats key head j to value heads
-``j * Hv / Hk ..`` (``repeat_interleave``), so a rank's value heads read exactly its key heads. ``in_proj_qkv`` is laid
-out ``[q all heads | k all heads | v all heads]``: its cut takes the rank's heads of each block (an index cut);
-``conv1d`` (depthwise) takes the same channels; ``in_proj_z`` / ``in_proj_a`` / ``in_proj_b``, ``A_log`` and
-``dt_bias`` the rank's value heads; ``out_proj`` is row-parallel; the gated RMSNorm (one weight over head_v_dim,
-shared by every head) is replicated. The layer's ``num_k_heads`` / ``num_v_heads`` / ``key_dim`` / ``value_dim`` /
-``conv_dim`` become LOCAL, so HF's forward, the conv state and the recurrent state S [B, Hv_local, dk, dv] hold this
-rank's heads. Dense MLPs as :mod:`kvt.dist.shard`; embeddings, ``lm_head``, norms and the rotary module replicated.
-Megatron's f (``tp.copy_to``) is a forward pre-hook on every attention, DeltaNet and MLP block.
-
-**Slots.** :class:`HybridShardPlan` is the model's :class:`~kvt.dist.shard.ShardPlan` (``model._kvt_tp``): its
-``n_q`` / ``n_kv`` / ``q`` / ``kv`` / ``head_dim`` are the full-attention geometry, so code written for GQA slots
-(``k`` / ``v``) works unchanged. Each slot has its own head geometry (:meth:`HybridShardPlan.slot_plan`):
-``q_pre`` / ``k_pre`` over the DeltaNet key heads, ``v_pre`` over the value heads (head_v_dim wide), ``a`` / ``b``
-over the value heads (1 wide), the feature ``h`` replicated (None). :func:`slot_plan` answers for any plan (a GQA
-plan holds every slot over its KV heads), :func:`local_cache` / :func:`whole_cache` narrow / widen a CacheSpec and
-:func:`gather_slots` all-gathers a local capture into the whole model's slots.
-"""
+Full-attention layers shard as GQA (:mod:`kvt.dist.shard`); DeltaNet layers by value head, with each rank's key heads
+following its value-head groups. Module attributes become LOCAL while ``model.config`` keeps the global geometry.
+Each cache slot has its own head geometry (:func:`slot_plan`)."""
 
 from __future__ import annotations
 
@@ -63,10 +42,8 @@ REPLICATED_SLOTS = ("h", "tok", "tokwin")   # token features (kvt.maps.tokfeat):
 
 @dataclass(frozen=True)
 class HybridShardPlan(ShardPlan):
-    """How one rank holds a head-sharded Qwen3.5 (module doc). The inherited fields are the full-attention geometry
-    (``head_dim`` = the attention head dim); ``n_k`` / ``n_v`` / ``k_dim`` / ``v_dim`` and ``k`` / ``v`` the DeltaNet
-    key / value heads (global counts, head dims, this rank's slices). ``index_cuts`` = the parameters cut by an index
-    (``in_proj_qkv`` rows, ``conv1d`` channels: three head blocks)."""
+    """How one rank holds a head-sharded Qwen3.5: inherited fields = full-attention geometry; ``n_k`` / ``n_v`` /
+    ``k_dim`` / ``v_dim`` / ``k`` / ``v`` = DeltaNet key / value heads."""
 
     n_k: int = 0
     n_v: int = 0
@@ -85,8 +62,7 @@ class HybridShardPlan(ShardPlan):
         return self.v.stop - self.v.start
 
     def take(self, name: str, t: Tensor) -> Tensor:
-        """Checkpoint tensor ``name`` cut to this rank's shape (slices as :meth:`ShardPlan.take`, plus the index
-        cuts); replicated tensors pass unchanged."""
+        """Checkpoint tensor ``name`` cut to this rank's shape (incl. index cuts); replicated tensors pass unchanged."""
         cut = self.index_cuts.get(name)
         if cut is None:
             return super().take(name, t)
@@ -94,10 +70,8 @@ class HybridShardPlan(ShardPlan):
         return t.index_select(dim, idx.to(t.device)).contiguous()
 
     def slot_plan(self, name: str) -> ShardPlan | None:
-        """The head geometry of slot ``name`` as a plain :class:`ShardPlan` whose ``n_kv`` / ``kv`` / ``head_dim`` are
-        that slot's (global heads, this rank's heads, head width): ``k`` / ``v`` the attention KV heads, ``q_pre`` /
-        ``k_pre`` the DeltaNet key heads, ``v_pre`` / ``a`` / ``b`` the value heads; None for a replicated slot
-        (``h``). A KV / key head replicated over ranks (world > heads) is a block of several ranks, as for GQA."""
+        """Slot ``name``'s head geometry as a plain :class:`ShardPlan` (global heads, this rank's heads, head width);
+        None for a replicated slot."""
         if name in ("k", "v"):
             return ShardPlan(rank=self.rank, world=self.world, n_q=self.n_q, n_kv=self.n_kv, head_dim=self.head_dim,
                              q=self.q, kv=self.kv)
@@ -114,10 +88,8 @@ class HybridShardPlan(ShardPlan):
 
 
 def slot_plan(plan: ShardPlan | None, name: str) -> ShardPlan | None:
-    """The head geometry of slot ``name`` under ``plan`` (any model): the plan's own ``slot_plan`` when it has one
-    (:class:`HybridShardPlan`), else ``plan`` itself (a GQA plan: every slot over its KV heads); None when ``plan`` is
-    None (not sharded) or the slot is replicated. Maps (``SlotMap.shard`` / ``gather_heads``), captures and the
-    stage-2 map shard each slot by THIS, not by ``plan.n_kv`` / ``plan.kv``."""
+    """Slot ``name``'s head geometry under any ``plan`` (a GQA plan is its own); None when unsharded or replicated.
+    Shard slots by THIS, not ``plan.kv``."""
     if plan is None:
         return None
     own = getattr(plan, "slot_plan", None)
@@ -125,8 +97,7 @@ def slot_plan(plan: ShardPlan | None, name: str) -> ShardPlan | None:
 
 
 def local_cache(cache: CacheSpec, plan: ShardPlan | None) -> CacheSpec:
-    """``cache`` (the whole model's CacheSpec) with every head-sharded slot narrowed to this rank's heads
-    (:func:`slot_plan`); replicated slots unchanged. ``cache`` itself without a plan."""
+    """``cache`` with every head-sharded slot narrowed to this rank's heads; ``cache`` itself without a plan."""
     if plan is None:
         return cache
     slots = []
@@ -153,9 +124,8 @@ def whole_cache(cache: CacheSpec, plan: ShardPlan | None) -> CacheSpec:
 
 
 def gather_slots(slots: Slots, plan: ShardPlan | None) -> Slots:
-    """The whole model's slots of a rank's local ``slots`` ([B, T, local width] per layer, head-major): each
-    head-sharded slot all-gathered on the width (collective, every rank; a head replicated over ranks kept once),
-    replicated slots unchanged. ``slots`` itself without a plan."""
+    """The whole model's slots from a rank's local ``slots`` (all-gather on the width, collective on every rank);
+    ``slots`` itself without a plan."""
     if plan is None or plan.world == 1:
         return slots
     from kvt.stats.gather import gather_heads
@@ -170,9 +140,7 @@ def gather_slots(slots: Slots, plan: ShardPlan | None) -> Slots:
 
 # ------------------------------------------------------------------------------------------------- the plan
 def world_error(cfg: Any, world: int) -> str | None:
-    """Why ``world`` ranks cannot head-shard the Qwen3.5 of ``cfg`` (None: they can). Every head count must split
-    evenly or (KV / key heads) be replicated whole: ``world`` divides the attention query heads and the DeltaNet value
-    heads; the attention KV heads and the DeltaNet key heads are divided by ``world`` or divide it."""
+    """Why ``world`` ranks cannot head-shard the Qwen3.5 of ``cfg`` (None: they can)."""
     text = _text(cfg)
     n_q, n_kv = int(text.num_attention_heads), int(text.num_key_value_heads)
     n_k, n_v = int(text.linear_num_key_heads), int(text.linear_num_value_heads)
@@ -189,8 +157,8 @@ def world_error(cfg: Any, world: int) -> str | None:
 
 
 def hybrid_plan(model: nn.Module, rank: int, world: int) -> HybridShardPlan:
-    """The cuts of ``model`` (a HF ``Qwen3_5ForCausalLM``, real or meta tensors) for ``rank`` of ``world``; raises
-    ``ValueError`` (:func:`world_error`) when the heads do not split over ``world``."""
+    """The cuts of ``model`` (HF ``Qwen3_5ForCausalLM``, real or meta tensors) for ``rank`` of ``world``;
+    ``ValueError`` when heads do not split."""
     text = _text(model.config)
     why = world_error(text, world)
     if why is not None:
@@ -237,17 +205,15 @@ def hybrid_plan(model: nn.Module, rank: int, world: int) -> HybridShardPlan:
 
 
 def _cut(mod: nn.Module, leaf: str, plan: HybridShardPlan, name: str) -> None:
-    """``mod.<leaf>`` (parameter ``name`` of the model) replaced by this rank's cut (same module object)."""
+    """``mod.<leaf>`` replaced by this rank's cut (same module object)."""
     old = getattr(mod, leaf)
     setattr(mod, leaf, nn.Parameter(plan.take(name, old.detach()), requires_grad=old.requires_grad))
 
 
 def shard_hybrid_model(model: nn.Module, *, rank: int | None = None,
                        world: int | None = None) -> HybridShardPlan | None:
-    """Shard ``model`` (a HF ``Qwen3_5ForCausalLM``) in place over ``world`` ranks (default: the ``tp`` group) and
-    return its :class:`HybridShardPlan` (also ``model._kvt_tp``, read by :func:`kvt.dist.shard.shard_of`); world 1
-    leaves the model untouched and returns None. ``model.config`` keeps the GLOBAL geometry; the modules hold the local
-    one (module doc)."""
+    """Shard ``model`` in place over ``world`` ranks and return its :class:`HybridShardPlan` (also
+    ``model._kvt_tp``); world 1 returns None, model untouched."""
     rank = tp.rank if rank is None else rank
     world = tp.world if world is None else world
     if world == 1:

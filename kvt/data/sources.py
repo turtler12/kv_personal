@@ -1,42 +1,9 @@
-"""DocSource plug-ins (``DOC_SOURCES``, keyed by ``DocSetConfig.source`` / ``CorpusData.source``): where stage-1
-documents and corpus-mode stage-2 documents come from.
+"""DocSource plug-ins (``DOC_SOURCES``): where stage-1 and corpus-mode stage-2 documents come from (``pool`` pinned
+JSONL, ``hf`` streamed dataset, ``task`` task-split documents).
 
-* ``pool`` (:class:`PoolSource`): a pinned JSONL pool ``data/<name>/`` (rows ``{"id", "text", "family", ...}``) with
-  per-family quotas. The canonical recipe is ``generic-mix-v1`` (with no quotas its key order gives 40 per family in
-  the first 200 docs, by construction of the pool).
-* ``hf`` (:class:`HfSource`): ``<dataset>[/<config>]@<revision>:<split>:<text field>[:<id field>]``, the rows of the
-  first ``scan_limit`` streamed records.
-* ``task`` (:class:`TaskSource`): a bench's task-split documents (``taskdata/<bench>-v1.json`` of the ``eval-raw``
-  pin) at natural length under a token cap.
-
-Selection rules (the old ``kvt/calibration.py`` / ``kvt/data.py`` / ``kvt/task_corpus.py`` selection, one rule each):
-
-* **Canonical key order** (pool, hf): each record's text is normalised by ``str.strip()`` (non-string or empty text is
-  skipped) and ranked by ``sha256(namespace \\0 dataset \\0 split \\0 row \\0 id \\0 sha256(text))`` (hex),
-  ``row`` = its 0-based position in the record stream, ``namespace`` = ``GlobalsConfig.docs.namespace``. A pool pin
-  records its ``dataset_name`` / ``split`` (and the namespace it was built for, which must match) in its manifest's
-  ``provenance.selection``; an hf source uses ``<dataset>[/<config>]`` and its split.
-* **Eligibility** = the record's CONTENT reaches ``context_len`` tokens of the model's own tokenizer
-  (``add_special_tokens=False``; DECISIONS #34), counted lazily in key order through the token-count cache.
-* **Raw sequences** (``docs.truncate = "head"``): a selected doc is ``seq_prefix ids + content[:n]`` with ``n =
-  context_len - len(seq_prefix)`` when ``docs.count_prefix`` (else ``context_len``), checked with
-  :func:`kvt.models.base.exactly_one_start`; eligibility is on the content alone, so a prefix never changes which docs
-  are used.
-* **Stage-1 split**: without family quotas, train = the first ``n_train`` eligible docs in key order and select = the
-  next ``n_select``. With quotas (``{family: n}``, summing to ``n_train``), only the listed families are eligible;
-  train = in key order, a doc is taken while its family's quota is open; select = the first ``n_select`` eligible docs
-  AFTER the last train doc in key order.
-* **Corpus split** (stage 2, ``docs.heldout = "first"``): held-out FIRST (the first ``n_heldout`` eligible docs, so
-  the held-out set does not move as ``n_train`` varies), then train (the next ``n_train``; with quotas, per family as
-  above), skipping ``exclude`` (doc ids, ``docs.corpus_identity``).
-* **Task docs**: the split's documents sorted by ``doc_id``; text = the chat head of the decoding model + the stripped
-  context + a blank line (exactly the span the source prefills for a task item, the first piece of
-  :func:`kvt.models.chat.prompt_ids`), never truncated (a doc over ``context_len`` raises); train docs are taken while
-  the running token total stays <= ``token_cap`` (stop at the first that would exceed it); val docs are uncapped;
-  ``n_train`` / ``n_select`` must equal those counts (a changed task file is refused, not absorbed).
-
-Pins (SCHEMAS.md section 13) are read by :func:`read_pin`: the manifest names the pin, carries a ``provenance`` block
-(required) and lists each file with size and sha256, both checked.
+Records rank by a salted sha256 selection key; a doc is eligible when its content alone reaches ``context_len`` tokens
+of the model's own tokenizer, so a ``seq_prefix`` never changes which docs are used. Corpus splits take held-out first,
+so it does not move as ``n_train`` varies. Task docs are never truncated and must match the configured counts.
 """
 
 from __future__ import annotations
@@ -69,11 +36,10 @@ __all__ = ["DOC_SOURCES", "HfSource", "HfSpec", "PoolSource", "Record", "TaskSou
 Picked = list[tuple["Record", list[int]]]
 
 
-# ------------------------------------------------------------------------------------------------- pins
+# -- pins
 def pin_manifest(pin: str) -> Path:
-    """``data/<pin>/MANIFEST.json`` on hot disk; a missing one raises FileNotFoundError saying how to get the pin: a
-    stage-1 pool build of ``configs/pools/generic-mix-v1.toml`` (one per tokenizer) is made on CPU with ``python -m
-    kvt.data.pool build <pin>`` (then pushed to durable), any other pin is restored from the durable root."""
+    """``data/<pin>/MANIFEST.json`` on hot disk; a missing one raises FileNotFoundError saying how to build or restore
+    the pin."""
     man = paths.hot(paths.data_manifest_rel(pin))
     if man.is_file():
         return man
@@ -96,9 +62,8 @@ def pin_manifest(pin: str) -> Path:
 
 
 def read_pin(pin: str, file: str | None = None) -> tuple[dict[str, Any], str, list[dict[str, Any]]]:
-    """(manifest, file sha256, JSONL rows) of ``data/<pin>/`` on hot disk: ``file`` (or the manifest's one ``.jsonl``),
-    size + sha256 checked, the ``provenance`` block required. Lines split on ``b"\\n"`` only (``str.splitlines`` also
-    breaks on U+2028 / U+0085, which JSON leaves unescaped)."""
+    """(manifest, file sha256, JSONL rows) of ``data/<pin>/``, size + sha256 checked, ``provenance`` required. Splits on
+    ``b"\\n"`` only (``str.splitlines`` also breaks on U+2028 / U+0085, which JSON leaves unescaped)."""
     man = read_json(pin_manifest(pin))
     if not isinstance(man, dict) or man.get("pin") != pin or not isinstance(man.get("provenance"), dict):
         raise ValueError(f"data/{pin}/MANIFEST.json: not the manifest of pin {pin!r} with a provenance block")
@@ -117,9 +82,8 @@ _SHARED: dict[tuple[str, str | None], tuple[Any, tuple[dict[str, Any], str, list
 
 
 def read_pin_shared(pin: str, file: str | None = None) -> tuple[dict[str, Any], str, list[dict[str, Any]]]:
-    """:func:`read_pin`, parsed once per process while its manifest is unchanged (path, size, mtime): a builder
-    that needs a big pin twice (the multichat units: the stage-1 exclusion and the stage-2 rows) reads it once. The
-    rows are SHARED between callers: never mutate them."""
+    """:func:`read_pin`, parsed once per process while its manifest is unchanged. The rows are SHARED between callers:
+    never mutate them."""
     man = pin_manifest(pin)
     st = man.stat()
     stamp = (str(man), st.st_size, st.st_mtime_ns)
@@ -129,11 +93,10 @@ def read_pin_shared(pin: str, file: str | None = None) -> tuple[dict[str, Any], 
     return _SHARED[(pin, file)][1]
 
 
-# ------------------------------------------------------------------------------------------------- shared rules
+# -- shared rules
 def selection_key(*, namespace: str, dataset_name: str, split: str, row: int, example_id: str, text: str,
                   text_sha256: str | None = None) -> str:
-    """The canonical selection key of one record (old ``kvt.data.build_selection_key`` over the stripped text);
-    ``text_sha256`` = the text's sha256 hex when the caller has it (an id search keys one text many times)."""
+    """The canonical selection key of one record (stripped text); pass ``text_sha256`` when already known."""
     digest = text_sha256 or hashlib.sha256(text.encode("utf-8")).hexdigest()
     payload = "\0".join([namespace, dataset_name, split, str(row), str(example_id), digest])
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
@@ -194,8 +157,8 @@ class _Eligible:
 
 def _take(elig: Iterable[tuple[Record, list[int]]], first: int, second: int, quotas: Mapping[str, int], *,
           quota_first: bool, exclude: frozenset[str] = frozenset()) -> tuple[Picked, Picked]:
-    """The first ``first`` then the next ``second`` eligible docs in key order (listed families only, ``exclude``
-    skipped); family quotas apply to the ``first`` block (stage 1: train) or the ``second`` (corpus: train)."""
+    """The first ``first`` then the next ``second`` eligible docs in key order (``exclude`` skipped); family quotas
+    apply to the ``first`` block (stage 1: train) or the ``second`` (corpus: train)."""
     if any(v < 0 for v in quotas.values()):
         raise ValueError(f"negative family quota in {dict(quotas)}")
     a: Picked = []
@@ -228,7 +191,7 @@ def tok_fingerprint(tok: PreTrainedTokenizerBase) -> str:
 
 
 class _RawSource:
-    """Shared selection of the pool and hf sources (module docstring): subclasses give ``_ranked`` records."""
+    """Shared selection of the pool and hf sources: subclasses give ``_ranked`` records."""
 
     kind: ClassVar[str]
 
@@ -240,7 +203,7 @@ class _RawSource:
         raise NotImplementedError
 
     def _check_tokenizer(self, name: str, tok: PreTrainedTokenizerBase) -> None:
-        """Refuse a source counted with another tokenizer than ``tok`` (decision 4); nothing to check by default."""
+        """Refuse a source counted with another tokenizer than ``tok``; nothing to check by default."""
 
     def _pick(self, name: str, scan_limit: int, families: Mapping[str, int], tok: PreTrainedTokenizerBase,
               context_len: int, first: int, second: int, *, quota_first: bool, exclude: frozenset[str] = frozenset()
@@ -286,17 +249,15 @@ class _RawSource:
         return self._docs(train, seq_prefix_ids, cfg.context_len), self._docs(held, seq_prefix_ids, cfg.context_len)
 
 
-# ------------------------------------------------------------------------------------------------- pool
+# -- pool
 class PoolSource(_RawSource):
-    """``pool`` docs: rows of ``data/<name>/`` in file order (row = line position = the old file slot); the manifest's
-    ``provenance.selection = {namespace, dataset_name, split}`` names the selection-key parameters."""
+    """``pool`` docs: rows of ``data/<name>/`` in file order; the manifest's ``provenance.selection`` names the
+    selection-key parameters."""
 
     kind: ClassVar[str] = "pool"
 
     def _check_tokenizer(self, name: str, tok: PreTrainedTokenizerBase) -> None:
-        """The runtime half of decision 4 (lily-merge 2026-10-23; the plan-time half is
-        ``kvt.config.validate.check_data_tokenizers``): a pool whose manifest records the tokenizer that counted it
-        (``provenance.count_tokenizer.fingerprint``, every ``kvt.data.pool build``) is refused for another tokenizer."""
+        """Refuse a pool whose manifest records a different counting tokenizer (``provenance.count_tokenizer``)."""
         ct = read_json(pin_manifest(name))["provenance"].get("count_tokenizer")
         fp = ct.get("fingerprint") if isinstance(ct, dict) else None
         if fp is not None and fp != tok_fingerprint(tok):
@@ -319,11 +280,10 @@ class PoolSource(_RawSource):
         return f"pool:{name}@{sha}", rank(recs)
 
 
-# ------------------------------------------------------------------------------------------------- hf
+# -- hf
 @dataclass(frozen=True)
 class HfSpec:
-    """A parsed ``<dataset>[/<config>]@<revision>:<split>:<text field>[:<id field>]`` (no id field: the row index is
-    the id)."""
+    """A parsed ``<dataset>[/<config>]@<revision>:<split>:<text field>[:<id field>]`` (no id field: row index)."""
 
     dataset: str
     config: str | None
@@ -347,7 +307,7 @@ class HfSpec:
 
     @property
     def dataset_name(self) -> str:
-        """The dataset name in the selection key (old ``path/name``)."""
+        """The dataset name in the selection key."""
         return self.dataset if self.config is None else f"{self.dataset}/{self.config}"
 
 
@@ -361,8 +321,7 @@ def _stream(spec: HfSpec) -> Iterable[Mapping[str, Any]]:
 
 
 class HfSource(_RawSource):
-    """``hf`` docs: the first ``scan_limit`` streamed records of a pinned HF dataset. ``loader`` replaces the streaming
-    reader (tests)."""
+    """``hf`` docs: the first ``scan_limit`` streamed records of a pinned HF dataset (``loader`` overrides in tests)."""
 
     kind: ClassVar[str] = "hf"
 
@@ -381,10 +340,10 @@ class HfSource(_RawSource):
                                            dataset_name=spec.dataset_name, split=spec.split))
 
 
-# ------------------------------------------------------------------------------------------------- task
+# -- task
 def task_documents(bench: str, split: Literal["train", "val"]) -> list[tuple[str, str]]:
-    """(doc_id, context) of every document of the split of the frozen ``taskdata/<bench>-v1.json``, sorted by doc_id
-    (the file's ``stage1_docs`` when present: DevEval's per-file longest item context; else ``docs``)."""
+    """(doc_id, context) of every document of the split of ``taskdata/<bench>-v1.json``, sorted by doc_id (the file's
+    ``stage1_docs`` when present, else ``docs``)."""
     from kvt.evals.benches.sources import raw_json
 
     rec = raw_json(f"taskdata/{bench}-v1.json")
@@ -393,9 +352,8 @@ def task_documents(bench: str, split: Literal["train", "val"]) -> list[tuple[str
 
 
 class TaskSource:
-    """``task`` docs (module docstring). ``chat`` = the DECODING model's chat format (its thinking-off ``head`` opens
-    every doc, as in the eval prompts; a thinking-on prompt's ``head_think`` is not part of a task doc); task docs are chat sequences, so ``seq_prefix`` does not apply (the head's start ids are
-    checked instead)."""
+    """``task`` docs: the decoding model's thinking-off chat head + context, untruncated; train docs taken while the
+    running total stays <= ``token_cap``. ``seq_prefix`` does not apply."""
 
     kind: ClassVar[str] = "task"
 
@@ -432,7 +390,7 @@ class TaskSource:
         raise ValueError("task documents are not a corpus-mode stage-2 source (CorpusData.source is pool | hf)")
 
 
-# ------------------------------------------------------------------------------------------------- registry
+# -- registry
 DOC_SOURCES: dict[str, Callable[[DocRules, ChatFormat], DocSource]] = {
     "pool": PoolSource, "hf": HfSource, "task": TaskSource}
 

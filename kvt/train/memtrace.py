@@ -1,11 +1,7 @@
-"""Opt-in CUDA memory measurement of stage-2 forwards / backwards (off by default; no effect on results).
+"""Opt-in CUDA memory measurement of stage-2 forwards/backwards (off by default; never changes results).
 
-* ``KVT_MEM_TRACE=1``: every pack logs, per rank, its prefix / continuation tokens, the allocated GiB before it, the
-  peak allocated GiB of its forward and of its backward (``max_memory_allocated``, reset per phase) and the reserved
-  GiB, as ``memtrace rank R pack N ...`` lines.
-* ``KVT_MEM_HISTORY=<dir>``: also records the caching allocator's history (``torch.cuda.memory._record_memory_history``)
-  and writes ``<dir>/rank<R>-pack<N>.pickle`` snapshots (view at https://pytorch.org/memory_viz) when a pack raises
-  (an OOM included; the error is re-raised) and after the first ``KVT_MEM_HISTORY_PACKS`` packs (default 4).
+``KVT_MEM_TRACE=1`` logs per-pack allocated/peak/reserved GiB per rank; ``KVT_MEM_HISTORY=<dir>`` also dumps
+allocator-history snapshots on error and after the first ``KVT_MEM_HISTORY_PACKS`` packs (default 4).
 """
 
 from __future__ import annotations

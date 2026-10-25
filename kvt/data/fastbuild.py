@@ -1,13 +1,8 @@
-"""Fast data builds (docs/DATA.md "Fast data builds"): the helpers every builder shares.
+"""Fast data builds: the helpers every builder shares (docs/DATA.md).
 
-* :func:`default_jobs` = ``min(cores, 32)``, the default ``--jobs`` of every builder.
-* :func:`pmap` = ``[fn(x) for x in items]`` in forked workers, results in item order. ``fn`` and ``items`` reach the
-  workers by fork (never pickled: a loaded tokenizer, closures and big rows are fine); only the results are pickled.
-  Serial when ``jobs <= 1`` or there are few items, so a build gives the same result at any ``jobs``.
-* ``python -m kvt.data.fastbuild run <plan.toml>`` (:func:`run_plan`): the build steps of a mix (one ``[[step]]``
-  each: ``makes`` = its output pin, ``needs`` = the pins it reads, ``cmd``), every step started as soon as the pins it
-  needs exist on hot disk, all others concurrently (pools of different models together; a model's stage-2 set when
-  ITS pool is done). A step whose pin already exists is skipped: existing pins are never rebuilt in place.
+* :func:`pmap`: ordered map over forked workers (inputs reach workers by fork, never pickled); serial for few items.
+* ``python -m kvt.data.fastbuild run <plan.toml>`` (:func:`run_plan`): run a mix's ``[[step]]`` builds concurrently,
+  each once the pins it ``needs`` exist on hot disk; existing pins are skipped, never rebuilt.
 """
 
 from __future__ import annotations
@@ -64,10 +59,8 @@ def pmap(fn: Callable[[T], R], items: Sequence[T], jobs: int | None = None, *, m
 
 def run_plan(plan: Path, *, logs: Path | None = None, poll: float = 2.0,
              log: Callable[[str], None] = print) -> dict[str, int | str]:
-    """Run the ``[[step]]`` table of ``plan`` (module doc): a step starts when every pin of its ``needs`` has a
-    manifest on hot disk, steps run concurrently, each step's output goes to ``<logs>/<makes>.log`` (default
-    ``<plan dir>/logs``). Returns ``{makes: exit code | "exists" | "blocked"}`` ("blocked": a step it needs failed
-    or its pins never appeared)."""
+    """Run the ``[[step]]`` table of ``plan``, logs to ``<logs>/<makes>.log``.
+    Returns ``{makes: exit code | "exists" | "blocked"}``."""
     from kvt import paths
     from kvt.config.load import read_toml
 
@@ -107,7 +100,7 @@ def run_plan(plan: Path, *, logs: Path | None = None, poll: float = 2.0,
                 out[pin] = p.returncode
                 del running[pin]
                 log(f"[mix] {pin}: exit {p.returncode} ({time.time() - t0:.0f}s)")
-        if todo and not running:          # nothing runs and nothing can start: the needed pins never appear
+        if todo and not running:          # nothing can start: the needed pins never appear
             for s in todo:
                 out[str(s["makes"])] = "blocked"
                 log(f"[mix] {s['makes']}: blocked (needs {s.get('needs')} not on hot disk)")

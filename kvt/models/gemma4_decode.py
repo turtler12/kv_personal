@@ -1,42 +1,8 @@
-"""The paged decode state of a :class:`~kvt.models.gemma4.Gemma4Adapter` (``kvt.models.base.DecodeState``, the engine's
-paged path: ``Gemma4Adapter.paged_decode``).
-
-Storage (per KV-owning layer, on its device, the layer's own KV heads x head dim; :mod:`kvt.models.paged` pools
-``[pages, n_kv, PAGE, head_dim]`` of keys and values, page 0 = scratch):
-
-* **Full layers** (31B: 4 x 512; k_eq_v layers store the native value too): GQA-style pages. Slot s lists its pages
-  in row s of the full page table (token t at page ``table[s, t // PAGE]``); pages are taken from a free list as the
-  slot grows (:meth:`Gemma4PagedState.reserve`, the engine calls it one step ahead) and returned on evict. The pool
-  size is the engine's ``pool_pages`` (``Gemma4Adapter.decode_bytes``: full-layer bytes per token).
-* **Sliding layers** (31B: 16 x 256, W 1024): a RING of R = :func:`kvt.models.paged.ring` pages per slot (W 1024: 9
-  pages), token t at ring page ``(t // PAGE) % R`` (offset ``t % PAGE``): a fixed cost per slot whatever its length,
-  and keys older than the window are overwritten instead of held. Ring sets are static page ranges: one per slot
-  plus :func:`spare_sets` for cached document prefixes (``decode_bytes``' per-slot cost). A prefix that needs a set
-  when none is free takes an unshared cached prefix's (that prefix is dropped), else the oldest shared prefix's: that
-  one keeps its full pages for the slots reading it but can no longer be shared (``has_prefix`` is False, so the
-  engine builds it again).
-
-Every layer shares one page table per layer type. Attention (``PAGED_IMPL``, :func:`paged_attention`): a step passes
-the per-type int32 tables as the model's mask dict and :func:`kvt.models.paged.decode_attention` reads each slot's
-tokens (sliding: its last W, ``window`` / ``ring``); a fill passes no mask and each layer returns the rows' keys
-(the prefix gathered from the first row's pages, expanded per row, then the new tokens), which the adapter's own
-``GEMMA_IMPL`` (:func:`kvt.models.gemma4._attention`: lower-right causal + the sliding band) attends to. E2B's
-KV-shared layers read what the last owning layer of their type returned (the pools in a step), under the same table.
-
-Document prefixes (:meth:`build_prefix` / :meth:`share`, as :class:`kvt.models.gqa_decode.GqaDecodeState`): full
-pages shared by reference (the partial last page copied into the slot), the sliding ring copied into the slot's ring
-(R pages per sliding layer); a prefix's ring set is the building slot's (the slot takes a free set instead). No
-shared-prefix cascade groups (``mode`` is always False).
-
-``step`` is device work only (write pages / ring cells and the tables' attended counts computed on the device from the
-slot lengths), so the engine captures it (and its draw) as a CUDA graph (``graphable``: one CUDA device and the
-Triton kernels pass their checks). The logits are soft-capped (``SoftcapHead`` is the model's ``lm_head``).
-
-Exact: every query attends to exactly the tokens of its own sequence inside its layer's window, as HF's forward does.
-
-Tensor parallelism: the pools hold this rank's local KV heads (``adapter.cache`` is the local spec); every rank makes
-the same page decisions from the same calls.
-"""
+"""Paged decode state of a :class:`~kvt.models.gemma4.Gemma4Adapter` (``kvt.models.base.DecodeState``).
+Full layers use growing pages from a free list (page 0 = scratch); sliding layers a fixed RING of
+:func:`kvt.models.paged.ring` pages per slot. Cached document prefixes share full pages by reference and copy the ring.
+``step`` is device work only (CUDA-graph capturable). Exact: every query attends to exactly its own tokens inside its
+layer's window, as HF's forward does. Under TP the pools hold this rank's KV heads."""
 
 from __future__ import annotations
 
@@ -65,17 +31,15 @@ PAGED_IMPL = "kvt_gemma4_paged"
 
 
 def spare_sets(n_slots: int) -> int:
-    """Sliding ring sets for cached prefixes beyond one per slot (module doc): at least one (an adopt always finds a
-    set to take), a quarter of the slots."""
+    """Sliding ring sets for cached prefixes beyond one per slot: a quarter of the slots, at least one."""
     return n_slots // 4 + 1
 
 
 def paged_attention(module: nn.Module, query: Tensor, key: Tensor, value: Tensor, attention_mask: Any,
                     dropout: float = 0.0, scaling: float | None = None, sliding_window: int | None = None,
                     **kw: Any) -> tuple[Tensor, None]:
-    """``PAGED_IMPL``: an int32 [rows, 1, 1, C] mask = a step's page table of this layer's type (``key`` / ``value``
-    = the pools; sliding layers read their last ``sliding_window`` tokens over a ring of C - 2 pages); anything else
-    = the adapter's ``GEMMA_IMPL``. Returns [B, Q, Hq, D]."""
+    """``PAGED_IMPL``: an int32 [rows, 1, 1, C] mask = a step's page table (key / value = the pools); anything else goes
+    to ``GEMMA_IMPL``. Returns [B, Q, Hq, D]."""
     from kvt.models.gemma4 import _attention
 
     if isinstance(attention_mask, Tensor) and attention_mask.dtype == torch.int32:
@@ -104,9 +68,8 @@ def _register() -> None:
 
 
 def decode_bytes(adapter: Gemma4Adapter) -> tuple[int, int]:
-    """(bytes per token, fixed bytes per slot) of :class:`Gemma4PagedState`: the full layers' keys + values per token
-    (the engine's page size); per slot its sliding ring plus a share of the spare ones (:func:`spare_sets`, counted
-    as 1.25 + 1 / 16 rings: exact at 16 slots, within a ring elsewhere) and one full page of table slack."""
+    """(bytes per token, fixed bytes per slot) of :class:`Gemma4PagedState`: full-layer K + V per token; per slot its
+    ring, a share of the spares and one page of slack."""
     item = adapter.dtype.itemsize
     g, sw = adapter.cache.slot("k_g"), adapter.cache.slot("k_sw")
     per_token = 2 * g.width * len(adapter.lay.full) * item
@@ -119,11 +82,8 @@ def _layer_class() -> type:
     from transformers.cache_utils import CacheLayerMixin
 
     class PagedLayer(CacheLayerMixin):
-        """One KV-owning layer of :class:`Gemma4PagedState` (``ring`` = 0: a full layer's growing pages; R: a sliding
-        layer's ring). ``update`` writes token q of row b at page ``page[b, q]``, offset ``off[b, q]``, and returns
-        the pools (a step) or the keys the rows attend to (a fill: ``prefix`` = (page row, lo, start), the tokens
-        ``[lo, start)`` gathered BEFORE the write (a ring write may overwrite them), expanded per row, then the new
-        tokens)."""
+        """One KV-owning layer (``ring`` = 0: full layer; R: sliding ring). ``update`` writes at ``page`` / ``off``; a
+        fill gathers the prefix tokens BEFORE the write (a ring write may overwrite them)."""
 
         is_compileable = False
         is_sliding = False
@@ -171,9 +131,8 @@ def _layer_class() -> type:
 
 @dataclass
 class _Prefix:
-    """A cached document prefix: ``full`` read-only full-layer pages, ``tail`` = the full-layer page of its last
-    ``length % PAGE`` tokens (copied into each sharing slot), ``ring`` = its sliding ring set, ``refs`` = slots
-    sharing it."""
+    """A cached document prefix: read-only ``full`` pages, the partial ``tail`` page (copied per sharer), its ring set
+    and ``refs``."""
 
     length: int
     full: list[int]
@@ -197,9 +156,8 @@ def pages_for(tokens: int) -> int:
 
 
 class Gemma4PagedState:
-    """Paged decode storage (module doc): ``n_slots`` slots of up to ``capacity`` tokens. ``pool_pages`` = the full
-    layers' pool in pages (the engine sizes it); without it the pool holds every slot full and a slot takes all its
-    pages at its first insert / fill."""
+    """Paged decode storage of ``n_slots`` slots of up to ``capacity`` tokens; without ``pool_pages`` the pool holds
+    every slot full."""
 
     def __init__(self, adapter: Gemma4Adapter, n_slots: int, capacity: int, *, pool_pages: int | None = None) -> None:
         from kvt.models.gemma4 import _cache_of
@@ -224,8 +182,7 @@ class Gemma4PagedState:
         for i in lay.own:
             sliding = lay.is_sliding(i)
             s = adapter.cache.slot("k_sw" if sliding else "k_g")
-            # one [keys | values] block per layer; never read before written, except the scratch page (zeroed: the
-            # inactive rows of a step read it)
+            # one [keys | values] block per layer; only the scratch page is read unwritten (zeroed)
             kv = torch.empty(2, n_ring if sliding else n_full, s.heads, PAGE, s.head_dim, dtype=adapter.dtype,
                              device=adapter.layer_devices[i])
             kv[:, SCRATCH].zero_()
@@ -265,7 +222,7 @@ class Gemma4PagedState:
         self._meta_sw[slot, 2:].copy_(on_device(self._set_pages(self._ring_of[slot]), self._dev))
 
     def _copy_ring(self, src_set: int, dst_set: int) -> None:
-        """Copy a ring set's pages into another's on every sliding layer (a shared prefix's window into a slot)."""
+        """Copy a ring set's pages into another's on every sliding layer."""
         src, dst = self._set_pages(src_set).long(), self._set_pages(dst_set).long()
         with torch.no_grad():
             for layer, sliding in zip(self._layers, self._sliding, strict=True):
@@ -280,12 +237,11 @@ class Gemma4PagedState:
 
     @property
     def mode(self) -> bool:
-        """Whether a step runs shared-prefix groups: never (module doc)."""
+        """Shared-prefix groups: never."""
         return False
 
     def available(self, keep: frozenset[str] = frozenset()) -> int:
-        """Full-layer pages that can be handed out now: free ones plus those of unshared cached prefixes (except
-        ``keep``)."""
+        """Full-layer pages that can be handed out now: free ones plus unshared cached prefixes' (except ``keep``)."""
         return len(self._free) + sum(len(p.pages) for k, p in self._prefixes.items() if p.refs == 0 and k not in keep)
 
     def has_prefix(self, key: str) -> bool:
@@ -299,8 +255,8 @@ class Gemma4PagedState:
             self._free_sets.append(p.ring)
 
     def _retire(self, key: str) -> None:
-        """Take the cached prefix ``key`` out of the cache: dropped when unshared, else renamed (its slots keep reading
-        its full pages; once unshared it is reclaimed as any cached prefix)."""
+        """Take the cached prefix ``key`` out of the cache: dropped when unshared, else renamed until its slots release
+        it."""
         p = self._prefixes[key]
         if p.refs == 0:
             self._drop_prefix(key)
@@ -320,8 +276,8 @@ class Gemma4PagedState:
         return [self._free.pop() for _ in range(n)]
 
     def _take_set(self) -> int:
-        """A free ring set: reclaiming the oldest unshared cached prefix, else the ring of the oldest shared one
-        (module doc)."""
+        """A free ring set: reclaims the oldest unshared prefix, else takes the oldest shared prefix's ring (it becomes
+        unshareable)."""
         while not self._free_sets:
             key = next((k for k, p in self._prefixes.items() if p.refs == 0), None)
             if key is not None:
@@ -352,8 +308,8 @@ class Gemma4PagedState:
                                 on_device(vals, self._dev))
 
     def reserve(self, slot: int, tokens: int) -> bool:
-        """Make ``slot`` hold full-layer pages for its first ``tokens`` tokens (its sliding ring is fixed); False
-        (nothing changed) when the pool is short."""
+        """Give ``slot`` full-layer pages for its first ``tokens`` tokens; False (nothing changed) when the pool is
+        short."""
         s = self._slots[slot]
         n = pages_for(tokens) - len(s.pages)
         if n <= 0:
@@ -368,8 +324,7 @@ class Gemma4PagedState:
         return True
 
     def build_prefix(self, slot: int, prefix: PrefixProvider, chunk: int) -> None:
-        """Write ``prefix`` into the free ``slot`` piece by piece (``prefix.pieces``: token ids prefilled on top of
-        the tokens so far, or the cache of the next positions), then keep it as the cached prefix ``prefix.key``."""
+        """Write ``prefix`` into the free ``slot`` piece by piece, then keep it as the cached prefix ``prefix.key``."""
         self._check_free(slot)
         start = 0
         for piece in prefix.pieces(self.adapter, chunk):   # type: ignore[attr-defined]
@@ -383,8 +338,7 @@ class Gemma4PagedState:
         self.adopt(slot, prefix.key)
 
     def adopt(self, slot: int, key: str) -> None:
-        """Keep the tokens ``slot`` holds as the cached prefix ``key`` (its full pages and its ring set) and free the
-        slot (it takes a free ring set)."""
+        """Keep ``slot``'s tokens as the cached prefix ``key`` (its full pages and ring set) and free the slot."""
         s = self._slots[slot]
         length = self._starts[slot]
         n = pages_for(length)
@@ -399,8 +353,7 @@ class Gemma4PagedState:
         self._clear(slot)
 
     def _put(self, slot: int, start: int, cache: NativeCache) -> int:
-        """Write every token of the batch-1 ``cache`` (an adapter cache of positions ``start .. start + n - 1``: full
-        layers hold all n, sliding layers at least their last W - 1) into ``slot``; returns n."""
+        """Write every token of the batch-1 ``cache`` (positions ``start..start + n - 1``) into ``slot``; returns n."""
         n = int(cache.get_seq_length())
         if not self.reserve(slot, start + n if self._lazy else self.capacity + 1):
             raise RuntimeError("decode-state pool is full")
@@ -432,8 +385,8 @@ class Gemma4PagedState:
         return n
 
     def share(self, slot: int, key: str) -> int:
-        """Start ``slot`` (free) with the cached prefix ``key``: its full pages by reference, its partial last page
-        copied into a page of the slot's own, its sliding ring copied into the slot's. Returns the prefix length."""
+        """Start the free ``slot`` with the cached prefix ``key`` (full pages by reference, tail page and ring copied).
+        Returns the prefix length."""
         p = self._prefixes[key]
         if p.ring is None:
             raise KeyError(f"prefix {key!r} is no longer shareable (its ring went to another prefix): build it again")
@@ -467,8 +420,8 @@ class Gemma4PagedState:
             self.evict(slot)
 
     def evict(self, slot: int) -> None:
-        """Protocol contract: free ``slot`` (its own full pages return to the pool; a shared prefix loses one
-        reference; the ring stays the slot's)."""
+        """Protocol contract: free ``slot`` (own pages back to the pool, one prefix reference dropped, the ring
+        stays)."""
         if not 0 <= slot < self.n_slots:
             raise IndexError(f"slot {slot} not in [0, {self.n_slots})")
         s = self._slots[slot]
@@ -488,8 +441,7 @@ class Gemma4PagedState:
         self._starts[slot] = 0
 
     def move(self, src: Sequence[int], dst: Sequence[int]) -> None:
-        """Move the rows of slots ``src`` to the free slots ``dst`` (pages, rings, lengths: the engine compacts its
-        rows into the first slots before a narrower step)."""
+        """Move the rows of slots ``src`` to the free slots ``dst`` (pages, rings, lengths)."""
         if not src:
             return
         self._flush()
@@ -514,8 +466,7 @@ class Gemma4PagedState:
         return self._len.clone()
 
     def insert(self, slot: int, prefix: NativeCache, length: int, *, row: int = 0) -> None:
-        """Protocol contract: batch row 0 of an unpadded cache of this adapter at positions 0..length-1 holding every
-        token (a sliding layer may hold only its tail) into ``slot``."""
+        """Protocol contract: row 0 of an unpadded batch-1 cache at positions 0..length-1 into ``slot``."""
         if row != 0:
             raise ValueError("paged prefixes are batch-1 caches")
         if is_shifted(prefix):
@@ -534,9 +485,8 @@ class Gemma4PagedState:
         return self.fill([slot], [ids], int(self._len[slot]) if start is None else start)[0]
 
     def fill(self, slots: Sequence[int], prompts: Sequence[Tensor], start: int = 0) -> Tensor:
-        """Write each prompt [n_b] into its slot at positions ``start..start + n_b - 1`` in ONE right-padded forward
-        and return each prompt's next-token logits [k, V] fp32 (soft-capped). Every slot holds the same first
-        ``start`` tokens (0: a fresh prompt; else one shared prefix, or with one row the slot's own tokens)."""
+        """Write each prompt into its slot at ``start..start + n_b - 1`` in ONE right-padded forward; logits [k, V] fp32
+        (soft-capped). All slots share the first ``start`` tokens."""
         lens = [int(p.numel()) for p in prompts]
         k, width, dev = len(slots), max(lens), self._dev
         for s, n in zip(slots, lens, strict=True):
@@ -579,8 +529,8 @@ class Gemma4PagedState:
         return logits
 
     def step(self, ids: Tensor, active: Tensor) -> Tensor:
-        """Protocol contract, on the first ``w = len(ids)`` slots: one token each, logits [w, V] fp32 (soft-capped).
-        Only device work (the page-table changes are flushed first, outside a CUDA-graph capture)."""
+        """Protocol contract on the first ``len(ids)`` slots: logits [w, V] fp32 (soft-capped); device work only (page
+        tables flushed first)."""
         if not (self._dev.type == "cuda" and torch.cuda.is_current_stream_capturing()):
             self._flush()
         elif self._dirty:

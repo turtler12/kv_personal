@@ -1,21 +1,8 @@
 """The gated delta rule kernels of the Qwen3.5 DeltaNet layers under autograd (stage 2).
 
-transformers binds ``torch_chunk_gated_delta_rule`` / ``torch_recurrent_gated_delta_rule`` at import to
-flash-linear-attention's kernels when the package is installed (else to its torch references). Two of those cannot
-take a backward everywhere: fla's chunk backward is refused on Hopper with 3.4 <= Triton < 3.7.1 (fla #640: wrong
-gradients there) unless its tilelang backend runs that piece, and its fused recurrent kernel (one-token feeds) has no
-backward at all. :func:`install` replaces both names in the modeling module with a dispatcher: a call that needs no
-gradient runs the fast kernel; a call that does (grad mode on and an input requiring grad, the frozen prefix's S
-included) runs the fast kernel when :func:`fast_backward` holds for it on that device, else transformers' torch
-reference (the same math in float32; slower, more memory). The choice is made at forward time from the inputs, so a
-recomputed forward (activation checkpointing) makes the same one. Under tensor parallelism (``docs/TP.md``) the kernels
-see this rank's heads only, and the probe's verdict is agreed over the ranks (``tp.agree_min``: the reference unless
-every rank's fast kernel passed), so every rank runs the same kernel.
-
-:func:`fast_backward` probes once per (kernel, device), in a fresh thread (outside the caller's grad mode and saved-
-tensor hooks): a small forward + backward of the fast kernel at the real head dim against the reference; a refusal,
-an error or a gross mismatch (``PROBE_TOL``) selects the reference. The float-tolerance gate on the installed stack is
-``tests/models_qwen35/test_qwen35_train.py``.
+:func:`install` swaps transformers' chunk / recurrent kernels for a :class:`Dispatch`: no-grad calls run the fast fla
+kernel; grad calls run it only when :func:`fast_backward` probed it correct on that device (agreed over TP ranks), else
+the float32 torch reference. Gate: ``tests/models_qwen35/test_qwen35_train.py``.
 """
 
 from __future__ import annotations
@@ -34,14 +21,13 @@ from torch.utils.checkpoint import checkpoint
 log = logging.getLogger(__name__)
 
 CHUNK, RECURRENT = "torch_chunk_gated_delta_rule", "torch_recurrent_gated_delta_rule"
-PROBE_TOL = 0.05     # rms(fast - ref) / rms(ref) per output / gradient: well above bf16 kernel noise (~1e-2)
-_MODE = ["auto"]     # "auto" | "reference" | "fast" (tests: :func:`kernel`)
+PROBE_TOL = 0.05  # rms(fast - ref) / rms(ref): well above bf16 kernel noise (~1e-2)
+_MODE = ["auto"]  # "auto" | "reference" | "fast"
 _FAST_BWD: dict[tuple[str, str], bool] = {}
 
 
 def reference(f: Callable[..., Any]) -> Callable[..., Any]:
-    """transformers' torch reference behind a kernel-dispatched function (through the hub ``Func`` module and the
-    package-fallback wrapper's ``__wrapped__``)."""
+    """transformers' torch reference behind a kernel-dispatched function."""
     while True:
         if isinstance(f, torch.nn.Module):
             f = next(c.cell_contents for c in type(f).forward.__closure__ if callable(c.cell_contents))
@@ -90,14 +76,12 @@ def chunk() -> Dispatch:
 
 def final_state(q: Tensor, k: Tensor, v: Tensor, g: Tensor, beta: Tensor,
                 initial_state: Tensor | None = None) -> Tensor:
-    """S [B, Hv, dk, dv] float32 after the sequence from ``initial_state`` (None: S = 0; in-kernel q / k L2 norm): the
-    chunk kernel per :class:`Dispatch`. When it is the torch reference with grad, it runs under non-reentrant
-    checkpointing (only its inputs are kept; its own graph, ~2.5 GB per 4B layer at 8k tokens, is rebuilt layer by layer
-    in backward). The rule is a recurrence over positions, so the state after a sequence = this run over its later part
-    from the state after its earlier part (up to float noise): ``Qwen35Adapter.fold`` folds a long prefix that way."""
+    """S [B, Hv, dk, dv] float32 after the sequence from ``initial_state`` (None: zeros); checkpointed on the reference
+    path. Chaining runs over consecutive parts equals one run, up to float noise.
+    """
     f = chunk()
     inputs = (q, k, v, g, beta) + (() if initial_state is None else (initial_state,))
-    fn = f.pick(list(inputs))           # chosen once: a recompute in backward must rerun the same kernel
+    fn = f.pick(list(inputs))  # chosen once: a recompute in backward must rerun the same kernel
 
     def run(*xs: Tensor) -> Tensor:
         return fn(xs[0], xs[1], xs[2], g=xs[3], beta=xs[4], initial_state=xs[5] if len(xs) > 5 else None,
@@ -120,9 +104,9 @@ def kernel(mode: str) -> Iterator[None]:
         _MODE[0] = prev
 
 
-# ------------------------------------------------------------------------------------------------- probe
+# --- probe ---
 def fast_backward(d: Dispatch, device: torch.device) -> bool:
-    """Whether ``d.fast`` runs forward + backward on ``device`` and matches the reference (module doc; cached)."""
+    """Whether ``d.fast`` runs forward + backward on ``device`` and matches the reference (cached)."""
     key = (d.name, str(device))
     if key not in _FAST_BWD:
         if d.fast is d.ref:
@@ -132,7 +116,7 @@ def fast_backward(d: Dispatch, device: torch.device) -> bool:
                 ok, why = pool.submit(_probe, d, device).result()
             from kvt.dist import tp
 
-            if tp.active:   # every tensor-parallel rank runs the same kernel (identical loss on every rank)
+            if tp.active:  # every tensor-parallel rank runs the same kernel (identical loss on every rank)
                 ok = bool(tp.agree_min(int(ok)))
             _FAST_BWD[key] = ok
             log.warning("%s on %s with grad: %s (%s)", d.name, device, "fast kernel" if ok else "torch reference", why)
@@ -156,9 +140,9 @@ def _probe(d: Dispatch, device: torch.device) -> tuple[bool, str]:
 
 def compare(d: Dispatch, device: torch.device | str, tokens: int, *, heads: int = 4, dim: int = 128,
             seed: int = 0, dtype: torch.dtype = torch.bfloat16) -> dict[str, float]:
-    """rms(fast - ref) / rms(ref) of the outputs (o, S) and of every input gradient of one forward + backward of
-    ``d.fast`` vs ``d.ref`` on random bf16 q / k / v / beta, float32 log-decay and initial state (``tokens`` x
-    ``heads`` x ``dim``), a random linear loss on o and S. Raises what the fast kernel raises."""
+    """rms(fast - ref) / rms(ref) of outputs and input gradients of one random forward + backward; raises what fast
+    raises.
+    """
     dev = torch.device(device)
     if dev.type == "cuda":
         torch.cuda.set_device(dev)
@@ -188,7 +172,7 @@ def compare(d: Dispatch, device: torch.device | str, tokens: int, *, heads: int 
     return {n: _ratio(a, b) for n, a, b in zip(names, got, want, strict=True)}
 
 
-# ------------------------------------------------------------------------------------------------- warm-up
+# --- warm-up ---
 L2NORM_ROWS = 2048 * 32
 """fla's in-kernel q / k L2 norm (``fla.modules.l2norm``, D <= 512) autotunes per ``NB = cdiv(rows, L2NORM_ROWS)``
 (rows = B x T x heads): a new length bucket autotunes (25 configs: compile, load, benchmark) at its first call. Met
@@ -198,13 +182,9 @@ allocator holds the device; stage-2 step 31 of qwen3.5-4b__qwen3.8-27b, 2026-10-
 
 def warm(device: torch.device | str, *, heads: int, dk: int, dv: int, max_tokens: int,
          dtype: torch.dtype = torch.bfloat16) -> list[int]:
-    """Run the chunk kernel forward + backward once per fla L2-norm length bucket up to ``max_tokens`` tokens of
-    ``heads`` (q / k already repeated to the value heads, as the model calls it) x ``dk`` / ``dv`` on ``device``, with
-    and without an initial state, while memory is free, so every autotune and kernel load of the training run's shapes
-    happens here and none at a later peak (:data:`L2NORM_ROWS`). Speed-only: Triton's autotune caches are what change;
-    kernel outputs do not depend on when a config was tuned. A no-op (returns []) unless the fast kernel takes the
-    gradients on ``device`` (:func:`fast_backward`: collective under tensor parallelism, so every rank calls this
-    alike). Returns the token counts run."""
+    """Run the fast chunk kernel forward + backward once per L2-norm length bucket up to ``max_tokens`` so autotuning
+    happens now (speed only); no-op unless :func:`fast_backward` (collective). Returns the token counts run.
+    """
     dev = torch.device(device)
     d = chunk()
     if dev.type != "cuda" or d.fast is d.ref or _MODE[0] == "reference" or not fast_backward(d, dev):

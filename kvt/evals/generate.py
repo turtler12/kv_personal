@@ -1,25 +1,8 @@
-"""Generate mode (old ``kvt.reason.run``): a first pass at ``budget_first`` and one out-of-budget retry at
-``budget_retry`` (only items that fit their window with it run: ``kvt.evals.lengths``), item sharding, and the retry
-merge. The traces protocol is the first pass alone with the generated ids kept (``budget_retry`` None, local only).
+"""Generate mode: a first pass at ``budget_first``, one out-of-budget retry at ``budget_retry``, sharding, retry merge.
 
-* **Streams.** Row r of pass p samples from ``item_seed(EvalSpec.seed, item id, salt)`` with the eval's sampling
-  profile (``EvalSpec.sampling`` of the decoding model's ``ModelSpec.sampling``): salt ``""`` for the first pass,
-  ``"retry_of_max_new=<budget_first>"`` for the retry (old ``reason.py``), so the retry is an independent sample at
-  the larger budget and neither depends on batching, slots or other items.
-* **Rows.** ``ResultRow`` per (item, pass), ``rid`` = ``<id>|<pass>``. A row ends early on a loop when ``globals
-  [loop].stop`` (``looped`` = out of budget and the tail repeats); out of budget = ``finish == "length"`` and not
-  ``looped`` (``globals [evals].retry_on``); only those are retried. ``think_closed`` / ``think_tokens`` =
-  ``ChatFormat.think_stats`` of the generated ids. Letter evals (``prompt.answer_pattern`` set) parse the answer in
-  run exactly as their scorer re-parses it (``kvt.scoring.common.Reply``: the answer part after ``strip_think``, the
-  eval's pattern) and a correct row must have stopped; free-text evals leave ``pred`` / ``correct`` to their scorer.
-  ``gen_ids`` are kept when the rows are training targets (traces; generate rows on task splits, the ``eval_rows``
-  SFT targets).
-* **One stream.** A first pass that ends out of budget hands its retry back to the generator at once
-  (:class:`GenPlan`), and :func:`run_plans` puts every eval of a step process into ONE generator call, so retries and
-  the evals of an arm share one decode stream instead of each pass draining on its own. Rows depend only on their
-  stream and logits, so this changes no row beyond float noise.
-* **Shards.** :func:`shard_items` splits the eval's items into ``n_shards`` groups, keeping a document's questions
-  together (old ``evaluate_benchmark.shard_rows``: groups largest-first to the least-loaded shard).
+Row r of pass p samples from ``item_seed(EvalSpec.seed, item id, salt)`` (retry salt distinct), so rows never depend
+on batching or other items. Every eval of a step runs in ONE generator call (:func:`run_plans`); retries join the
+stream at once. The traces protocol is the first pass alone with generated ids kept.
 """
 
 from __future__ import annotations
@@ -56,8 +39,7 @@ class GenJob:
 
 @dataclass(frozen=True)
 class RowContext:
-    """What turns a GenResult into a ResultRow: the eval, the arm, the globals, the decoding model's chat format
-    (bound to its tokenizer) and sampling profiles, and whether generated ids are kept."""
+    """What turns a GenResult into a ResultRow (``fmt`` = the decoding model's bound chat format)."""
 
     spec: EvalSpec
     arm: ArmId
@@ -81,20 +63,18 @@ def retry_salt(spec: EvalSpec) -> str:
 
 
 def retry_budget(spec: EvalSpec, prompt_tokens: int, rules: GlobalsConfig) -> int:
-    """``budget_retry``, never clipped: an item runs only when its prompt plus ``budget_retry`` fits its arm's window
-    (``kvt.evals.lengths``), so every retried item gets the same budget (the old ``min(budget_retry, context_cap -
-    prompt)`` gave long prompts less)."""
+    """``budget_retry``, never clipped (items run only when it fits their window)."""
     assert spec.budget_retry is not None
     return spec.budget_retry
 
 
 def out_of_budget(row: ResultRow) -> bool:
-    """Ran out of ``max_new`` without a stop token and without looping (old outcome ``out_of_budget``)."""
+    """Ran out of ``max_new`` without a stop token and without looping."""
     return row.finish == "length" and not row.looped
 
 
 def make_row(ctx: RowContext, job: GenJob, res: GenResult, pass_: Pass, max_new: int) -> ResultRow:
-    """The ResultRow of one finished generation (module doc)."""
+    """The ResultRow of one finished generation; letter evals parse ``pred`` exactly as their scorer does."""
     finished = res.finish == "stop"
     ids = tuple(int(i) for i in res.ids)
     looped = res.finish == "length" and is_looping(ids, ctx.rules.loop)
@@ -126,12 +106,8 @@ def _request(ctx: RowContext, job: GenJob, pass_: Pass, max_new: int, stop_ids: 
 
 
 class GenPlan:
-    """One eval's generate work: the first pass of every job without a ``first`` row in ``have`` and (the eval has a
-    retry budget) the retry of every out-of-budget first pass without a ``retry`` row. A first pass that ends out of
-    budget returns its retry to the generator at once (:meth:`on_result`), so retries run in the same stream as the
-    remaining first passes instead of in a second, draining pass. Each new row goes to ``sink`` as it finishes;
-    ``on_done`` runs once every request of the plan has finished (its rows are complete). Jobs should be ordered by
-    document (prefix reuse)."""
+    """One eval's missing first passes and retries; each row goes to ``sink``, ``on_done`` runs when all finished.
+    Order jobs by document (prefix reuse)."""
 
     def __init__(self, ctx: RowContext, jobs: Sequence[GenJob], *, stop_ids: frozenset[int],
                  have: Mapping[str, ResultRow], sink: Callable[[ResultRow], None],
@@ -140,7 +116,7 @@ class GenPlan:
         self.ctx, self.stop_ids, self.have, self.sink, self.on_done = ctx, stop_ids, have, sink, on_done
         self.by_id = {j.item.id: j for j in jobs}
         self.tag = ""            # row-id prefix when several plans share one generator call
-        self.open = 0            # requests handed out and not finished yet
+        self.open = 0            # requests in flight
         self.retries = [r for j in jobs if (f := have.get(f"{j.item.id}|first")) is not None
                         and (r := self._retry(j, f)) is not None]
         self.firsts = [self._request(j, "first", ctx.spec.budget_first) for j in jobs
@@ -179,9 +155,7 @@ class GenPlan:
 
 
 def run_plans(plans: Sequence[GenPlan], gen: Generator) -> None:
-    """Run every plan in ONE generator call (module doc): retries of stored first passes first (the longest rows),
-    then the first passes, plans with the larger first-pass budget first. Several plans get row-id prefixes so their
-    items never collide; a plan with nothing to run is done at once."""
+    """Run every plan in ONE generator call: stored retries first, then first passes by descending budget."""
     for i, p in enumerate(plans):
         if len(plans) > 1:
             p.tag = f"{i}:"
@@ -201,8 +175,7 @@ def run_plans(plans: Sequence[GenPlan], gen: Generator) -> None:
 
 
 def merge_retry(rows: Mapping[str, ResultRow]) -> dict[str, ResultRow]:
-    """item id -> the effective row: the retry row when the first pass ran out of budget and a retry exists, else the
-    first-pass row (old ``reason.merge_retry``). Items without a first pass are left out."""
+    """item id -> the retry row when the first pass ran out of budget and a retry exists, else the first-pass row."""
     out: dict[str, ResultRow] = {}
     for row in rows.values():
         if row.pass_ != "first":
@@ -213,8 +186,7 @@ def merge_retry(rows: Mapping[str, ResultRow]) -> dict[str, ResultRow]:
 
 
 def shard_items(items: Sequence[BenchItem], n_shards: int) -> list[list[BenchItem]]:
-    """``n_shards`` disjoint item groups, each in the original order; a document's items (same context) stay in one
-    shard; groups go largest-first to the least-loaded shard, ties in first-seen order (old ``shard_rows``)."""
+    """``n_shards`` disjoint item groups in original order; a document's items stay together (largest-first)."""
     if n_shards < 1:
         raise ValueError("n_shards >= 1")
     keys = [it.context if it.context else f"\0{i}" for i, it in enumerate(items)]

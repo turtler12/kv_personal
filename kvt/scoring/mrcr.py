@@ -1,8 +1,5 @@
-"""OpenAI MRCR scorer (the ``openai/mrcr`` dataset card's ``grade``): the reply (:meth:`Reply.text`, leading whitespace
-dropped) must start with the item's random string (``meta["prefix"]``), else 0; otherwise the score is
-``difflib.SequenceMatcher(None, reply, answer).ratio()`` with that string removed from both. A row that ran out of
-budget is graded on the text it has (OpenAI grades whatever the model returned); a looped row scores 0. ``correct`` =
-score 1 (an exact reproduction). Pure Python, no harness."""
+"""OpenAI MRCR scorer (the dataset card's ``grade``): 0 unless the reply starts with the item's random prefix, else the
+SequenceMatcher ratio with the prefix removed. Out-of-budget rows are graded as returned; looped rows score 0."""
 
 from __future__ import annotations
 
@@ -23,7 +20,7 @@ def harness_lock(harness: Path | None) -> None:
 
 
 def grade(response: str, answer: str, prefix: str) -> float:
-    """The dataset card's grade (module doc)."""
+    """The dataset card's grade."""
     if not response.startswith(prefix):
         return 0.0
     return SequenceMatcher(None, response.removeprefix(prefix), answer.removeprefix(prefix)).ratio()

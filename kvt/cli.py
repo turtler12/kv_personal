@@ -1,10 +1,7 @@
 """``kvt run|up|status|stop|step|fit|plot|compare|weights|push|restore|gc|list|show|smoke|perf``.
 
-argparse parses every subcommand and each handler imports its module only when it runs (``kvt --help`` loads no
-torch). Work on artifacts goes through a pipeline: ``kvt up P`` starts its runner detached, ``kvt run P [--only KIND]
-[--match GLOB]`` runs (part of) its DAG in the foreground, ``kvt step <key> --pipeline P`` runs one node by hand.
-``kvt step``, ``kvt perf`` and ``kvt fit --stage1-only`` started plainly re-launch themselves under ``torchrun`` when
-their layout is tensor parallel; launched by torchrun they join the group first (rank 0 writes and prints).
+Handlers import their modules lazily (``kvt --help`` loads no torch). ``kvt step``, ``kvt perf`` and ``kvt fit
+--stage1-only`` re-launch themselves under ``torchrun`` when their layout is tensor parallel (rank 0 writes and prints).
 """
 
 from __future__ import annotations
@@ -63,9 +60,8 @@ def _in_group(fn: Callable[[], int]) -> int:
 
 
 def _tp_env(res: Resources) -> dict[str, str]:
-    """The environment of the ``torchrun`` launch of a node of resources ``res`` (``tp`` > 1), as the runner sets it:
-    the plan's source sharding (``placement.SOURCE_TP_ENV``) and, unless set, the node's CPU threads split between
-    the ranks."""
+    """Environment of the ``torchrun`` launch of a ``tp`` > 1 node, as the runner sets it (source sharding, CPU
+    threads)."""
     import os
 
     from kvt.models.placement import SOURCE_TP_ENV
@@ -78,8 +74,8 @@ def _tp_env(res: Resources) -> dict[str, str]:
 
 
 def _relaunch(degree: int, env: dict[str, str] | None = None) -> None:
-    """Replace this plain process by its ``torchrun`` launch of ``degree`` ranks (same command line) when
-    ``degree`` > 1 and it is not a ``torchrun`` rank already; else return."""
+    """Re-exec this plain process under ``torchrun`` with ``degree`` ranks when ``degree`` > 1 and not already a
+    rank."""
     import os
     import sys
 
@@ -97,7 +93,7 @@ def _step(a: argparse.Namespace) -> int:
     from kvt.pipeline.tensor_parallel import launched
 
     gpus = Gpus.parse(a.gpus) if a.gpus else None
-    if not a.from_runner and not launched():   # by hand: a tensor-parallel node runs as the runner would launch it
+    if not a.from_runner and not launched():  # by hand: run a TP node as the runner would launch it
         from kvt.pipeline.runner import planned
 
         res = planned(a.pipeline, gpus).node(a.step_key).res
@@ -108,14 +104,13 @@ def _step(a: argparse.Namespace) -> int:
 
 
 def _fit(a: argparse.Namespace) -> int:
-    """``kvt fit --pair P --map M --stage1-only --nu 2,4,8``: a stage-1 nu sweep of that map's recipe
-    (:func:`kvt.fit.nu_sweep`); a pipeline's fits run with ``kvt run P --only fit``."""
+    """``kvt fit --pair P --map M --stage1-only --nu 2,4,8``: a stage-1 nu sweep of that map's recipe."""
     if not a.stage1_only or None in (a.pair, a.map, a.nu):
         raise SystemExit("kvt fit: --pair P --map M --stage1-only --nu N,N,... (a pipeline's fits: kvt run P --only fit)")
     nus = tuple(int(x) for x in a.nu.split(","))
     from kvt.perf import perf_degree
 
-    _relaunch(perf_degree(a.pair, map_name=a.map, preset=None))   # the fit node's training layout, as planned
+    _relaunch(perf_degree(a.pair, map_name=a.map, preset=None))
 
     def body() -> int:
         from kvt.config.schema import SpeedConfig
@@ -324,11 +319,11 @@ def _perf(a: argparse.Namespace) -> int:
     if (a.stage == "nu") != bool(nus):
         raise SystemExit("kvt perf: --nu goes with --stage nu (and only there)")
     speed = None
-    if a.speed_of is not None:              # a pipeline's [speed] (moments_device, tensor_parallel, prefill_chunk ...)
+    if a.speed_of is not None:
         from kvt.config.load import load_pipeline
 
         speed = load_pipeline(a.speed_of).speed
-    if a.stage != "loop" and not launched():   # tensor parallel: every rank runs perf, rank 0 prints
+    if a.stage != "loop" and not launched():
         _relaunch(perf_degree(a.pair, map_name=a.map, preset=a.preset, speed=speed))
 
     def body() -> int:
@@ -393,7 +388,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("step_key", help="<kind>-<logical id>, as kvt run --plan lists it")
     sp.add_argument("--pipeline", type=Path, required=True, help="pipeline TOML")
     sp.add_argument("--from-runner", action="store_true", help=argparse.SUPPRESS)
-    sp.add_argument("--gpus", metavar="NxGB", help=argparse.SUPPRESS)   # the runner's GPUs (see runner.step_command)
+    sp.add_argument("--gpus", metavar="NxGB", help=argparse.SUPPRESS)  # the runner's GPUs
 
     sp = cmd("fit", _fit, "A stage-1 nu sweep of one map (a pipeline's fits: kvt run P --only fit).")
     sp.add_argument("--stage1-only", action="store_true",
@@ -471,10 +466,9 @@ COMPILE_CACHE = "inductor"
 
 
 def _compile_cache() -> None:
-    """Point torch's Inductor compile cache (and so Triton's) at hot disk instead of its /tmp default. Every
-    ``kvt`` process and the step processes it launches (they inherit the variable) then reuse the compiled decode and
-    fused prefill graphs that any earlier process of the pod built, also after /tmp is wiped. This sets the location
-    only (no kvt knob is read): compiled code is the same wherever it is stored. Skipped when ``KVT_HOT`` is unset."""
+    """Point torch's Inductor/Triton compile cache at hot disk so all kvt processes reuse compiled graphs.
+
+    Location only; compiled code is identical wherever stored. Skipped when ``KVT_HOT`` is unset."""
     import os
 
     from kvt import paths

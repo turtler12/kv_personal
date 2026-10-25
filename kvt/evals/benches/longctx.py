@@ -1,33 +1,8 @@
-"""Synthetic long-context benches (data pin ``eval-longctx``, parquet files as published, never fetched by an eval):
-
-* **RULER** (``ruler``; Hsieh et al., 2024) = ``simonjegou/ruler`` @ 24adceac8a0e (the NVIDIA kvpress RULER set: 13
-  tasks x 500 items at 4k, 8k and 16k context; ``context`` / ``question`` already split, ``answer`` = the reference
-  strings). Eval set = ``per_cell`` (``globals [benches.ruler]``, 10) items of every (length, task) cell, 390, in sha256("ruler-v1" NUL id) order within a cell and
-  round-robin over the cells (sorted by length, task), so any prefix spreads over every task and length; ids
-  ``<length>-<task>-<row of that task in the file>``. The question piece = the question + the set's answer prefix.
-* **MRCR** (``mrcr``; OpenAI MRCR, Gemini MRCR style) = ``openai/mrcr`` @ f4c69fae7cf8 (2,400 multi-turn
-  conversations, 2 / 4 / 8 needles). Eval set = ``per_cell`` (``[benches.mrcr]``, 10) items of every (needles, length
-  bin) cell, 240, ordered like RULER;
-  the bin = OpenAI's power-of-two token bins (4k-8k ... 512k-1M) estimated from the prompt's characters (4 per token).
-  Every message before the final ask is a REAL prior chat turn (``Record.history``: rendered in each decoding model's
-  own chat format, the mapped piece; lily-merge decision 6d, loader version v2 -- v1 flattened them into a plain
-  ``User:`` / ``Assistant:`` transcript), the question piece = the final ask (a new user turn, native). ``gold`` = the
-  reference answer, ``meta["prefix"]`` = the random string it must start with.
-* **Generated RULER** (``ruler_gen``) = the same 13 RULER tasks generated in a pair's OWN tokenizer by NVIDIA/RULER
-  @ c3f5e3b4f87f ``prepare.py`` (``scripts/ruler_generate.sh``; template ``base``, seed 42) at max_seq_length =
-  window - 192, so prompt + the 128-token budget fit the window; converted to the simonjegou schema by
-  :func:`build_ruler_pin` (context / question split as kvpress' ``create_huggingface_dataset.py``; ``answer_prefix`` =
-  RULER's own field). Its data pin, directory, windows and item salt are the bench's ``globals [benches.ruler_gen]``
-  table (``pin`` / ``dir`` / ``windows`` / ``salt``; today the Mistral-Medium-3.5-128B set, eval ``ruler_mistral``);
-  loader, ids (``<window>-<task>-<row>``), round-robin order and scorer as ``ruler``.
-
-* **RULER task subsets** (``ruler_vt``) = the published RULER set (pin, ids, salt and round-robin rule as ``ruler``)
-  restricted to the tasks its ``globals [benches.<name>]`` table lists (``tasks``), ``per_cell`` from that table: today
-  variable tracking only (``vt``, 30 per length = 90 items, eval ``ruler_vt``: the multi-hop thinking-on test). Its
-  first ``[benches.ruler] per_cell`` items of a cell are exactly ``ruler``'s items of that cell (same salt, same sort).
-
-No bench filters by length (``kvt.evals.lengths``: items beyond a window are counted, never run).
-"""
+"""Synthetic long-context benches from data pin ``eval-longctx`` (parquet as published, never fetched by an eval): RULER
+(``ruler``, kvpress set), MRCR (``mrcr``, history as real chat turns, the final ask native), generated RULER in a
+pair's own tokenizer (``ruler_gen``) and RULER task subsets (``ruler_vt``). Eval sets take ``per_cell`` items of
+every (length, task) cell in seeded order, round-robin over cells, so any prefix spreads over every cell. No bench
+filters by length (``kvt.evals.lengths``)."""
 
 from __future__ import annotations
 
@@ -74,8 +49,8 @@ def round_robin_cells(cells: dict[tuple[object, ...], list[Record]], salt: str, 
 
 
 def ruler_set(limits: Mapping[str, object]) -> tuple[str, str, tuple[int, ...], str]:
-    """(data pin, directory, lengths, item salt) of a RULER bench: its limits table's ``pin`` / ``dir`` / ``windows``
-    / ``salt`` when it names a pin (a generated set), else the published simonjegou set (``ruler``)."""
+    """(data pin, directory, lengths, item salt) of a RULER bench: its limits table's when it names a pin, else the
+    published set."""
     if "pin" not in limits:
         salt = "ruler-v1"
         return LONGCTX_PIN, RULER_DIR, RULER_LENGTHS, salt
@@ -87,8 +62,7 @@ def ruler_set(limits: Mapping[str, object]) -> tuple[str, str, tuple[int, ...], 
 
 @dataclass
 class RulerBench(BenchBase):
-    """A RULER set in the simonjegou layout, ``<dir>/<length>/test-00000-of-00001.parquet`` of a data pin, chosen by
-    :func:`ruler_set` from the bench's limits (module doc)."""
+    """A RULER set in the simonjegou layout of a data pin, chosen by :func:`ruler_set` from the bench's limits."""
 
     def _load_eval(self, rules: GlobalsConfig) -> list[Record]:
         import pyarrow.parquet as pq
@@ -119,8 +93,7 @@ class RulerBench(BenchBase):
 
 
 def ruler_tasks(limits: Mapping[str, object]) -> frozenset[str] | None:
-    """The RULER tasks a bench keeps (its limits table's ``tasks``: comma-separated task names, since a globals
-    setting holds no string list), None = every task (``ruler``, ``ruler_gen``)."""
+    """The RULER tasks a bench keeps (comma-separated ``tasks`` in its limits table); None = every task."""
     if "tasks" not in limits:
         return None
     raw = limits["tasks"]
@@ -137,7 +110,7 @@ def mrcr_bin(n_chars: int) -> int:
 
 @dataclass
 class MrcrBench(BenchBase):
-    version: str = "v2"          # v2: the history as real chat turns (v1: a flattened plain transcript)
+    version: str = "v2"  # v2: history as real chat turns
 
     def _load_eval(self, rules: GlobalsConfig) -> list[Record]:
         import pyarrow.parquet as pq
@@ -147,7 +120,7 @@ class MrcrBench(BenchBase):
         keys = ("n_needles", "n_chars", "random_string_to_prepend", "desired_msg_index", "total_messages")
         cells: dict[tuple[object, ...], list[Record]] = {}
         where: dict[str, tuple[str, int]] = {}
-        for f in MRCR_FILES:     # metadata first: only the sampled conversations are read whole
+        for f in MRCR_FILES:  # metadata first: only sampled conversations are read whole
             meta = pq.read_table(pin_file(f"{MRCR_DIR}/{f}"), columns=list(keys)).to_pylist()
             for i, m in enumerate(meta):
                 rid = f"{f.split('/')[1].removesuffix('.parquet')}-{i}"
@@ -184,8 +157,8 @@ MRCR_REPO = ("openai/mrcr", "f4c69fae7cf81f7ca26b9fee34b392a50f6b8a1d")
 
 
 def build_pin() -> None:
-    """Download the pinned parquet files into ``<hot>/data/eval-longctx`` and write its ``MANIFEST.json`` (size +
-    sha256 per file, provenance); then ``kvt push data/eval-longctx`` copies it to durable. Network: the HF Hub."""
+    """Download the pinned parquet files into ``<hot>/data/eval-longctx`` and write its ``MANIFEST.json``. Network: the
+    HF Hub."""
     import hashlib
     import shutil
     import time
@@ -244,8 +217,7 @@ RULER_GEN_DEPS = {"wonderwords": "2.2.0", "tenacity": "9.1.2", "html2text": "202
 
 
 def split_ruler_input(task: str, text: str) -> tuple[str, str]:
-    """(context, question) of a RULER ``input`` (the prompt without its answer prefix): the question starts at the
-    last match of the task family's :data:`RULER_QUESTION` pattern."""
+    """(context, question) of a RULER ``input``: split at the last :data:`RULER_QUESTION` match."""
     import re
 
     hits = list(re.finditer(RULER_QUESTION[task.split("_")[0]], text))
@@ -257,12 +229,8 @@ def split_ruler_input(task: str, text: str) -> tuple[str, str]:
 
 def build_ruler_pin(bench: str, work: str, tokenizer_dir: str, tokenizer_id: str, tokenizer_revision: str, *,
                     num_samples: int = 10) -> None:
-    """Convert the RULER ``prepare.py`` output of ``scripts/ruler_generate.sh`` (``<work>/out/<window>/<task>/
-    validation.jsonl``) into the data pin that ``globals [benches.<bench>]`` names (``pin`` / ``dir`` / ``windows``):
-    one simonjegou-schema parquet per window (rows grouped by task in :data:`RULER_CATEGORY` order, RULER's order
-    within a task), the generator inputs under ``sources/`` and ``MANIFEST.json`` (size + sha256 per file, provenance
-    incl. the tokenizer files' sha256, RULER's own token counts per cell). Refuses a cell without exactly
-    ``num_samples`` rows, an unsplittable input or an empty answer prefix / answer list."""
+    """Convert RULER ``prepare.py`` output into the data pin ``globals [benches.<bench>]`` names (one simonjegou-schema
+    parquet per window + ``MANIFEST.json``). Refuses a cell without exactly ``num_samples`` rows."""
     import hashlib
     import shutil
     import time

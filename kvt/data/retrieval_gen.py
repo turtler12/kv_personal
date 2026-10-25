@@ -1,23 +1,9 @@
-"""Synthetic exact-retrieval / multi-hop facts for the ``retrieval`` self-study family (``kvt.data.selfstudy_build
-build --add-family retrieval``): records written in our own varied phrasings, inserted at paragraph / sentence
-boundaries of ONE natural haystack document, and a question about them. Everything is drawn from a ``random.Random``
-seeded by the caller (deterministic per row). No benchmark text: invented names / labels / values only, and no RULER
-template phrase (:data:`BANNED`).
+"""Synthetic exact-retrieval / multi-hop facts for the ``retrieval`` self-study family, inserted at paragraph /
+sentence boundaries of one natural haystack document, plus a question about them.
 
-Subtypes (:data:`SUBTYPES`):
-
-* ``kv``: key -> value lookup with HIGH-ENTROPY values (UUID / hex token / alphanumeric code / long number, one format
-  per row), keys = invented item labels; look-alike distractor keys (same name with another number, a one-letter
-  variant of the name, the same name under another label) carrying values of the same format; asks for one value
-  (75%) or two.
-* ``multihop``: a chain of 2-5 statements (``a -> b``, ``b -> c``, ..., ``z`` holds a value) scattered in random order,
-  plus 2-3 distractor chains (one starting from a look-alike of a chain node); asks for the end value from the first
-  name.
-* ``ordinal``: 3-6 near-identical records about one subject (a town's deliveries ...) in text order, mixed with
-  records about a look-alike subject and another subject; asks for one field of the n-th (or last) record of the
-  subject, counted in order of appearance.
-* ``aggregate``: 6-16 labelled items with a category each, scattered; asks how many have a category, which category
-  is most frequent (unique by construction) or lists the ids of a category in order of appearance.
+Subtypes: ``kv`` (high-entropy values, look-alike keys), ``multihop`` (scattered chains), ``ordinal`` (n-th record),
+``aggregate`` (counts / most frequent / ids). Deterministic per caller-seeded ``random.Random``; invented names only,
+no benchmark text or RULER template phrases (:data:`BANNED`).
 """
 
 from __future__ import annotations
@@ -43,7 +29,7 @@ _ABBREV = frozenset(("al", "sp", "spp", "vs", "dr", "mr", "mrs", "ms", "st", "no
                      "nov", "dec", "mt", "ft", "op", "cit", "ibid", "ch", "art", "nos"))
 _ORD = ("first", "second", "third", "fourth", "fifth", "sixth")
 
-# ---------------------------------------------------------------------------------------------------- phrasings
+# --- phrasings ---
 PHRASINGS: dict[str, dict[str, tuple[str, ...]]] = {
     "kv": {
         "record": ("The {attr} for {key} is {value}.",
@@ -203,7 +189,7 @@ def _kv(rng: random.Random, taken: set[str] | None = None) -> Facts:
         n = name(rng, taken)
         d = rng.randrange(2, 99) if numbered else None
         targets.append(key(n, d))
-        for _ in range(rng.randrange(2, 4)):     # look-alikes of this key
+        for _ in range(rng.randrange(2, 4)):  # look-alikes of this key
             kind = rng.randrange(3)
             if kind == 0 and numbered:
                 key(n, rng.randrange(2, 99))
@@ -211,7 +197,7 @@ def _kv(rng: random.Random, taken: set[str] | None = None) -> Facts:
                 key(lookalike(rng, n, taken), d)
             else:
                 key(n, d, rng.choice([lab for lab, _ in _KV_DOMAINS if lab != label]))
-    for _ in range(rng.randrange(2, 6)):          # unrelated keys
+    for _ in range(rng.randrange(2, 6)):  # unrelated keys
         key(name(rng, taken), rng.randrange(2, 99) if numbered else None)
     keys = [k for k in keys if k]
     vals = {}
@@ -323,11 +309,11 @@ def make_facts(subtype: str, rng: random.Random, taken: set[str] | None = None) 
     return {"kv": _kv, "multihop": _multihop, "ordinal": _ordinal, "aggregate": _aggregate}[subtype](rng, taken)
 
 
-# ---------------------------------------------------------------------------------------------------- insertion
+# --- insertion ---
 def boundaries(text: str) -> list[int]:
-    """Insertion points: the text start, every paragraph start (after a newline), every sentence start (after '. '
-    followed by an upper-case letter, the word before the period not a single letter, dotted or an abbreviation of
-    :data:`_ABBREV`: never inside 'et al. 2009', 'n. sp.', 'U.S. Army', 'Dr. Smith') and the text end."""
+    """Insertion points: text start / end, paragraph starts and sentence starts (never after an abbreviation or
+    initial).
+    """
     out = {0}
     for i, c in enumerate(text):
         if c == "\n" and i + 1 < len(text):
@@ -344,9 +330,7 @@ def boundaries(text: str) -> list[int]:
 
 
 def insert_records(text: str, records: list[str], fracs: list[float]) -> tuple[str, list[int]]:
-    """``text`` with record i placed at the boundary nearest ``fracs[i]`` of the way through it (records sharing a
-    boundary keep their order); a record at a paragraph start / the text end is its own line, else its own sentence.
-    Returns (text, char offset of each record in the result)."""
+    """``text`` with record i at the boundary nearest ``fracs[i]``; returns (text, char offset of each record)."""
     bs = boundaries(text)
     at: dict[int, list[int]] = {}
     for i, f in enumerate(fracs):
@@ -374,12 +358,11 @@ def fractions(rng: random.Random, n: int, ordered: bool) -> list[float]:
     return sorted(f) if ordered else f
 
 
-# ---------------------------------------------------------------------------------------------------- stage-1 docs
+# --- stage-1 docs ---
 def dense_records(rng: random.Random, n_records: int) -> tuple[list[str], list[float], list[dict[str, Any]]]:
-    """Records of fact groups of every subtype in turn (kv, multihop, ordinal, aggregate, kv, ...) until at least
-    ``n_records``, with their positions (fractions; sorted within an ordered group, so its text order = its record
-    order) -- the facts of a stage-1 retrieval document (no question). Returns (records, fractions, groups); each group
-    keeps the question / answer it would have had (analysis only)."""
+    """Records of every subtype in turn until >= ``n_records``, for a stage-1 retrieval document (no question).
+    Returns (records, fractions, groups).
+    """
     recs: list[str] = []
     fracs: list[float] = []
     groups: list[dict[str, Any]] = []

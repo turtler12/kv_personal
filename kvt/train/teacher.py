@@ -1,24 +1,8 @@
-"""The teacher memo (``kvt.train.base.TeacherMemo``): the receiver's FINAL HIDDEN STATES [c, d] (the output-embedding
-input at every continuation row) per ``teacher_key``, in one memory tier on the training device and on hot disk
-(``_hot/teacher/<receiver>/<teacher_key>.safetensors``), for train and held-out examples alike, so a restart, a refit
-or another fit of the same receiver on the same data skips every teacher pass.
+"""The teacher memo: the receiver's FINAL HIDDEN STATES [c, d] per ``teacher_key`` in memory and on hot disk, so a
+restart or refit on the same receiver and data skips every teacher pass.
 
-Why hidden states and not logits: an entry is ``d`` wide instead of ``V`` (4096 vs 151,936 bf16 values per row on
-Qwen3-8B: 8.4 MB vs 311 MB per 1024-row example), so every teacher of a run fits on the GPU and on disk, and the
-logits cost one ``[rows, d] x [d, V]`` GEMM per visit (``PairObjective`` applies the output embedding). Exact: the
-teacher forward is an inference pass (deterministic), and the logits are the same output-embedding GEMM of the same
-bf16 rows the forward itself would apply.
-
-A put keeps the tensor itself in memory while the budget allows (no copy) and, with ``disk_dir``, writes it once
-(atomic) on one writer thread (at most ``MAX_WRITES`` in flight; a failed write raises at the next put / get or at
-:meth:`TeacherCache.flush`). A get looks in memory, then on disk (a disk hit moves to the device and stays in memory
-when it fits). :func:`memo_for` sizes the memory tier from ``SpeedConfig``.
-
-Tensor parallelism (``docs/TP.md``): every rank keeps its own memo of the (replicated) hidden states; the memory budget
-is the same on every rank (``tp.agree_min``; the host tier is shared, so each rank takes 1 / world of it), so the
-memory tier holds the same entries everywhere; a disk entry counts as a hit only when every rank read it (a miss
-runs the teacher forward, a collective every rank must join), and rank 0 alone writes them.
-"""
+Hidden states, not logits: ``d`` wide instead of ``V``; the logits are the same output-embedding GEMM (exact). Under TP
+every rank keeps the same memo, a disk hit counts only when every rank read it, and rank 0 alone writes."""
 
 from __future__ import annotations
 
@@ -34,13 +18,12 @@ from kvt.dist import tp
 from kvt.store import atomic
 
 GiB = 2 ** 30
-MAX_WRITES = 4              # disk writes in flight (ops: bounds the memory they hold)
+MAX_WRITES = 4              # disk writes in flight (bounds the memory they hold)
 FORMAT = "kvt-teacher-hidden-v1"
 
 
 class TeacherCache:
-    """Device-memory -> hot-disk memo of teacher hidden states (module doc). ``device`` = the training device; the
-    memory budget is ``gpu_gb`` on a CUDA device and ``host_gb`` on the CPU."""
+    """Device-memory -> hot-disk memo of teacher hidden states; memory budget ``gpu_gb`` on CUDA, ``host_gb`` on CPU."""
 
     def __init__(self, *, gpu_gb: float, host_gb: float, disk_dir: Path | None,
                  device: str | torch.device = "cpu") -> None:
@@ -120,10 +103,8 @@ class TeacherCache:
 
 def memo_for(speed: SpeedConfig, *, device: str | torch.device, receiver: str, need_bytes: int,
              free: int | None = None) -> TeacherCache:
-    """The run's TeacherCache. Memory tier: the explicit ``teacher_memo_gpu_gb`` (CUDA) / ``teacher_memo_gb`` (CPU), or
-    for ``"auto"`` ``need_bytes`` (every teacher of the run: rows x hidden size x dtype bytes) within the device's room
-    (``batching.room_bytes``; ``free`` overrides, for tests): ``resolve_speed`` sets those entries aside before it
-    plans the forwards. Disk at ``_hot/teacher/<receiver>/`` when ``speed.heldout_teacher_disk``."""
+    """The run's TeacherCache: the memory tier from ``SpeedConfig`` (``"auto"``: what the run needs, within the
+    device's room), disk when ``speed.heldout_teacher_disk``."""
     from kvt import paths
     from kvt.train.batching import room_bytes
 

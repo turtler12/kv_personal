@@ -1,25 +1,8 @@
-"""DevEval scorer (old ``kvt.gen_deveval`` score path, plotted as ``deveval-score-v2-clean``): the function body is
-extracted from the reply (:meth:`Reply.text`) and run through DevEval's own ``pass_k.py`` in the harness environment
-(``<env>/harness``: Source_Code, data.jsonl, nltk_data, constraints.txt; ``<env>/venv``: Python 3.9 with DevEval's
-pins). pass@1 = the harness result ``Pass``.
+"""DevEval scorer: the function body is extracted from the reply and run through DevEval's own ``pass_k.py`` in the
+harness environment; pass@1 = the harness result ``Pass``.
 
-Kinds: ``looped`` / ``out_of_budget`` (fail, not run), ``unparseable`` (no answer: an unclosed think block under
-``score_after_think``, or code that does not parse as a body), ``empty_body`` (only pass / ... / docstrings), ``ok``
-(the longest fenced block) and ``no_block`` (no fence: the whole reply is the code; still run). Harness runs: one
-repository's items run sequentially (the harness swaps each completion into the repository file and restores it), up
-to ``workers`` repositories in parallel, biggest first; completions that time out are re-run once afterwards with
-``retry_workers`` repositories in parallel (less CPU contention), as the old scorer did. One harness job per harness
-copy at a time (an fcntl lock in it): ``copies`` copies (``env/harness``, ``env/harness_1`` ..., made on first use) let
-that many arms score in parallel; swapped files left by a crashed run are restored before and after. Score rows are
-yielded per repository as its run finishes (kill-safe; ``pass_k.py`` resumes from its per-tag log, deleted once the
-repository's rows are yielded).
-
-Settings (``[scorers.deveval]``, recorded in the score header): ``workers`` repositories in parallel, ``retry_workers``
-for the one TimeOut re-run (old ``gen_deveval`` 16 / 8; CPU load can still turn a pass into a TimeOut), ``copies``
-harness copies. Constant: :data:`UNPINNED_EGG_REPOS` = the repositories installed without the dependency time pin. The
-harness lock covers the time-pin file, this list and the interpreter version (``kvt.scoring.harness``), so an
-environment built differently never mixes into a score file.
-"""
+One repository's items run sequentially, up to ``workers`` repositories in parallel; TimeOuts are re-run once with
+``retry_workers``. One job per harness copy at a time (fcntl lock); rows are yielded per repository (kill-safe)."""
 
 from __future__ import annotations
 
@@ -46,8 +29,7 @@ from kvt.scoring.harness import lock, python_of
 
 NAME = "deveval"
 VERSION = SCORERS[NAME].version
-# Repositories whose eggs are fetched WITHOUT the time pin (chosen once on the 2026-10-15 gold check: with the pin
-# their own requirement ranges resolve to versions without py3.9 wheels / with conflicts; unpinned, references pass).
+# Repositories whose eggs are fetched WITHOUT the time pin (pinned, their requirements have no py3.9 wheels).
 UNPINNED_EGG_REPOS = frozenset({
     "Communications/zulip-term", "Database/arctic-latest", "Scientific-Engineering/bentoml",
     "Scientific-Engineering/datasets", "Software-Development/pandas-profiling", "Software-Development/ydata-profiling",
@@ -91,9 +73,8 @@ def _parse_body(body: str) -> list[ast.stmt] | None:
 
 
 def extract_body(text: str, name: str) -> tuple[str, str]:
-    """(kind, body) of a reply: code = the LONGEST fenced block, else the whole reply (``no_block``); if the code
-    defines ``name``, its body without the docstring, else the code is taken to be the body (old
-    ``gen_deveval.extract_body``, unchanged)."""
+    """(kind, body) of a reply: code = the longest fenced block, else the whole reply (``no_block``); the body of
+    ``name`` if defined there (docstring dropped), else the code itself."""
     blocks = FENCE_RE.findall(text)
     code = max(blocks, key=len) if blocks else text.strip("\n")
     kind = "ok" if blocks else "no_block"
@@ -168,7 +149,7 @@ def harness_copy(env: Path, k: int) -> Path:
 
 
 def _make_copy(env: Path, k: int) -> Path:
-    """Copy ``k`` of the harness (once; swapped files a running job left in the source are restored before use)."""
+    """Make copy ``k`` of the harness once (swapped files left in the source are restored first)."""
     dst = harness_copy(env, k)
     if dst.exists():
         return dst
@@ -212,8 +193,8 @@ def _clear_tmp(env: Path, repo: str | None, k: int = 0) -> None:
 
 
 def _sub_env(env: Path, repo: str | None = None, k: int = 0) -> dict[str, str]:
-    """Environment of a harness subprocess: the harness venv first on PATH, the harness's LOCAL constraints file as
-    PIP_CONSTRAINT (except the unpinned repositories), nltk data, a per-repository TMPDIR emptied after each job."""
+    """Environment of a harness subprocess: harness venv on PATH, local constraints (except unpinned repos), nltk data,
+    a per-repository TMPDIR."""
     h, venv = env / "harness", env / "venv"
     local = h / "constraints.txt"
     pin = local.exists() and repo not in UNPINNED_EGG_REPOS
@@ -224,8 +205,8 @@ def _sub_env(env: Path, repo: str | None = None, k: int = 0) -> dict[str, str]:
 
 
 def restore_source(env: Path, k: int = 0) -> int:
-    """DevEval's check_source_code.py on copy ``k``: moves back every tmp_* file a crashed run left swapped; returns
-    how many."""
+    """DevEval's check_source_code.py on copy ``k``: restores tmp_* files a crashed run left swapped; returns how
+    many."""
     h = harness_copy(env, k)
     p = subprocess.run([str(python_of(env)), "check_source_code.py", str(h / "Source_Code")], cwd=h,
                        env=_sub_env(env, None, k), capture_output=True, text=True, check=True)
@@ -245,9 +226,8 @@ def _work(env: Path, k: int) -> Path:
 
 def run_pass_k(env: Path, tag: str, comps: list[dict[str, str]], repo: str | None = None, k: int = 0
                ) -> dict[str, str]:
-    """DevEval's pass_k.py on harness copy ``k`` on ``comps`` ([{namespace, completion}], ONE repository; sequential,
-    files swapped in place and restored). Resumes from an existing log of the same tag. Returns namespace -> Pass /
-    Error / OOM / TimeOut."""
+    """DevEval's pass_k.py on copy ``k`` for one repository's ``comps``, resuming from a log of the same tag; returns
+    namespace -> Pass / Error / OOM / TimeOut."""
     if not comps:
         return {}
     h, work = harness_copy(env, k), _work(env, k)
@@ -276,8 +256,7 @@ def run_pass_k(env: Path, tag: str, comps: list[dict[str, str]], repo: str | Non
 
 
 def _tag(prefix: str, repo: str, comps: list[dict[str, str]]) -> str:
-    """pass_k work tag (run_pass_k resumes from an existing log of the same tag): scorer version + repository +
-    completions, so a resume never crosses scorer versions or completions."""
+    """pass_k work tag (scorer version + repository + completions), so a resume never crosses either."""
     return f"{prefix}_{_sha(score_file_name(NAME) + '|' + repo)[:12]}_{_sha(json.dumps(comps, sort_keys=True))[:10]}"
 
 
@@ -289,8 +268,8 @@ def _drop_tag(env: Path, k: int, tag: str) -> None:
 
 def run_repos(env: Path, jobs: Mapping[str, tuple[str, list[dict[str, str]]]], workers: int, k: int = 0
               ) -> Iterator[tuple[str, dict[str, str]]]:
-    """``jobs``: repository -> (tag, completions). Repositories in parallel (biggest first) on harness copy ``k``;
-    yields (repository, namespace -> result) as each finishes."""
+    """Run ``jobs`` (repository -> (tag, completions)) in parallel, biggest first; yields (repository, results) as each
+    finishes."""
     order = sorted(jobs, key=lambda r: -len(jobs[r][1]))
     with ThreadPoolExecutor(max(1, workers)) as ex:
         futs = {ex.submit(run_pass_k, env, jobs[r][0], jobs[r][1], r, k): r for r in order}

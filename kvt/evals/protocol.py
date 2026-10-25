@@ -1,28 +1,9 @@
 """Prompt building per (EvalSpec, item, decoding model): the eval's items in fill order and the token ids of one
-item's prompt. Every text piece comes from the eval's templates (``EvalSpec.prompt``, DECISIONS #16).
+item's prompt.
 
-* **Raw (choice) formats** (old ``evaluate-benchmark``): ``letters`` = context + question + lettered options + answer
-  cue, scored on the letters' continuations (single-token letter argmax + option mass); ``option_nll`` = context +
-  question + answer cue, scored on each option's text continuation (mean token NLL). Raw prompts start with the
-  decoding model's ``seq_prefix`` (Mistral ``<s>``; Qwen none), checked by ``exactly_one_start``; a prompt of
-  fewer than 2 tokens is re-encoded with ``short_fallback``.
-* **Chat format** (generate / traces; old ``kvt.reason.build_ids``): the decoding model's chat format, tokenised
-  piecewise by :func:`kvt.models.chat.prompt_ids`: ``first`` = the stripped context + ``chat_joiner`` (the context
-  verbatim when the question is blank), ``rest`` = the stripped question. The chat question of an option bench =
-  question + lettered options (stripped, or verbatim with ``strip_before_instruction`` false) + ``chat_instruction``.
-  The thinking flag is the eval's, resolved by :func:`kvt.models.thinking.resolve_thinking` (refused when the model
-  lacks the mode).
-* **Split** (critic #14): ``ctx`` = the source prefills the context piece (``context_len`` = its tokens);
-  ``full`` = the source prefills everything but the last prompt token (short QA, whose rows have no context).
-* **qonly** arms: choice formats replace the context by ``qonly_context`` (old ``<bench>_qonly``; the placeholder
-  piece is the native prefix); chat formats drop it (``globals [evals].qonly_chat = "drop"``, old ``Bq`` / ``Aq``;
-  ``context_len`` = 0).
-* **Multi-turn items** (``BenchItem.history``; MRCR, lily-merge decision 6d): the prior turns are rendered as REAL
-  chat turns in the decoding model's format and the question is a new final user turn
-  (:func:`kvt.models.chat.conversation_ids`); ``context_len`` = the history's tokens (the mapped piece: the opener and
-  every prior turn with its markers), the final user turn and the assistant opening are native. qonly drops the
-  history (the ask alone). An API backend receives the prior turns + the ask as messages (:attr:`Prompt.messages`).
-"""
+Every text piece comes from ``EvalSpec.prompt``. Raw (choice) prompts start with the model's ``seq_prefix``; chat
+prompts use the model's own chat format, multi-turn items as real chat turns. ``context_len`` = the tokens the arm's
+prefix covers (``ctx``: the context piece; ``full``: all but the last token; qonly chat: 0)."""
 
 from __future__ import annotations
 
@@ -45,10 +26,8 @@ __all__ = ["Prompt", "api_messages", "build_prompt", "chat_question", "eval_item
 
 @dataclass(frozen=True)
 class Prompt:
-    """``ids`` = the whole prompt; ``context_len`` = leading tokens the arm's prefix covers (the mapped prefix of a
-    ``ctx`` arm: the context piece; ``full``: all but the last token; 0 for chat qonly); ``options`` = per-option
-    continuation ids (choice formats); ``thinking`` = the resolved thinking flag (chat); ``messages`` = the chat
-    messages an OpenRouter backend receives (chat: the prior turns of a multi-turn item + the user turn)."""
+    """One prompt: ``ids``, ``context_len`` (leading tokens the arm's prefix covers), choice ``options``, resolved
+    ``thinking`` and the API ``messages``."""
 
     ids: tuple[int, ...]
     context_len: int
@@ -58,8 +37,7 @@ class Prompt:
 
 
 def round_robin(items: Sequence[BenchItem]) -> list[BenchItem]:
-    """Interleave items across documents in first-seen order: question 1 of every document, then 2, ... (old
-    ``reason_benches.round_robin``, keyed by the context)."""
+    """Interleave items across documents in first-seen order: question 1 of every document, then 2, ..."""
     by_doc: dict[str, list[BenchItem]] = {}
     for it in items:
         by_doc.setdefault(it.context, []).append(it)
@@ -68,9 +46,7 @@ def round_robin(items: Sequence[BenchItem]) -> list[BenchItem]:
 
 
 def eval_items(spec: EvalSpec, bench: BenchBase, which: ItemSet, *, rules: GlobalsConfig) -> list[BenchItem]:
-    """The items of ``spec`` on ``which``, rendered with its templates, in fill order (the first n are the eval's n
-    items): eval items in ``spec.order`` (``bench`` canonical, ``round_robin`` across documents); task splits in
-    their own order."""
+    """The items of ``spec`` on ``which``, rendered, in fill order (the first n are the eval's n items)."""
     if spec.bench != bench.name:
         raise ValueError(f"{spec.id} runs bench {spec.bench!r}, not {bench.name!r}")
     items = list(bench.items(which, prompt=spec.prompt, rules=rules))
@@ -85,8 +61,8 @@ def option_list(t: PromptTemplate, options: Sequence[str]) -> str:
 
 
 def chat_question(t: PromptTemplate, item: BenchItem) -> str:
-    """The chat-format question of an item: rendered task items as stored; otherwise question + lettered options
-    (stripped when ``strip_before_instruction``) + the chat instruction."""
+    """The chat-format question of an item: task items as stored; otherwise question + lettered options + the chat
+    instruction."""
     if item.meta.get(RENDERED) == "chat":
         return item.question
     body = item.question + (option_list(t, item.options) if item.options else "")
@@ -134,10 +110,8 @@ def _choice_prompt(spec: EvalSpec, item: BenchItem, model: ModelSpec, tok: PreTr
 
 
 def head_ids(spec: EvalSpec, model: ModelSpec, tok: PreTrainedTokenizerBase, thinking: bool) -> tuple[int, ...]:
-    """The context-free head every prompt of ``spec`` opens with for decoding model ``model``: a chat prompt's
-    ``encode(head_for(thinking))`` (Gemma 4: ``<bos><|turn>user\n``), a raw (choice) prompt's ``seq_prefix`` ids
-    (``()`` = none). Every mapped arm's receiver-native head (D27; ``kvt.maps.bridge.head_rows`` checks that the
-    prompt's own ids open with it)."""
+    """The context-free head every prompt of ``spec`` opens with for ``model`` (chat: the encoded head; raw:
+    ``seq_prefix`` ids); every mapped arm's receiver-native head."""
     if spec.mode == "choice":
         return tuple(seq_prefix_ids(model, tok))
     return tuple(encode(tok, for_spec(model).head_for(thinking)))
@@ -145,7 +119,7 @@ def head_ids(spec: EvalSpec, model: ModelSpec, tok: PreTrainedTokenizerBase, thi
 
 def build_prompt(spec: EvalSpec, item: BenchItem, model: ModelSpec, tok: PreTrainedTokenizerBase, *,
                  qonly: bool) -> Prompt:
-    """The prompt of ``item`` under ``spec`` for decoding model ``model`` (module doc)."""
+    """The prompt of ``item`` under ``spec`` for decoding model ``model``."""
     if spec.mode == "choice":
         return _choice_prompt(spec, item, model, tok, qonly)
     thinking = resolve_thinking(spec.thinking, model, None, None)
@@ -159,8 +133,8 @@ def build_prompt(spec: EvalSpec, item: BenchItem, model: ModelSpec, tok: PreTrai
 
 
 def _chat_parts(spec: EvalSpec, item: BenchItem, qonly: bool) -> tuple[str, str | None]:
-    """(question, first) of a chat prompt: ``first`` = the text before the question in ONE user turn, None for a
-    multi-turn item (its prior turns are the history)."""
+    """(question, first) of a chat prompt: ``first`` = text before the question in one user turn; None for a
+    multi-turn item."""
     question = chat_question(spec.prompt, item).strip()
     if item.history and not qonly:
         if item.context:
@@ -172,8 +146,7 @@ def _chat_parts(spec: EvalSpec, item: BenchItem, qonly: bool) -> tuple[str, str 
 
 
 def api_messages(spec: EvalSpec, item: BenchItem, *, qonly: bool) -> tuple[Mapping[str, str], ...]:
-    """The chat messages an API backend receives for a chat prompt of ``item`` (:attr:`Prompt.messages`; no
-    tokenizer needed)."""
+    """The chat messages an API backend receives for ``item`` (no tokenizer needed)."""
     question, first = _chat_parts(spec, item, qonly)
     if first is None:
         return (*(m.as_api() for m in item.history), {"role": "user", "content": question})

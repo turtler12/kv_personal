@@ -1,18 +1,9 @@
-"""Stage1 retrieval-weighted ridge (``~/kvt_ref/kvt/rwridge.py``): the top-k ridge map with every training sample
-weighted, per target layer and head block, by the receiver's own long-range attention mass on that token
-(``ModelAdapter.attention_mass``, ATTENTION_SCORES).
+"""Stage-1 retrieval-weighted ridge: the top-k ridge map with each training sample weighted, per target layer and head,
+by the receiver's own long-range attention mass on that token.
 
-1. Captures (:func:`kvt.stats.capture.capture_set`): strided slots of both models + the raw mass per train doc.
-2. Layer order: unweighted single-source same-head R^2 over ``score_slots`` (``score_lam``) from moments accumulated
-   over the captures, as ridge (the old rwridge reused ridge's layer scores).
-3. Weights (:func:`temper_weights`): each (layer, head) row over ALL train samples -> mean 1 -> ``** gamma`` -> clip
-   to [clip_min, clip_max] -> mean 1 (an all-zero row falls back to uniform).
-4. Per (target layer, slot, head h): the weighted centered ridge ``x_mean = sum w x / sum w``,
-   ``(Xc^T W Xc + lam I) B = Xc^T W Yc`` (``fit_weighted_centered_ridge``), read off weighted fp64 moments of the
-   top-k_max layers' features (the top-k orders are prefixes of one ranking, so every k's system is a sub-block);
-   float64 re-solve on a non-finite ``GlobalsConfig.fit.solve_dtype`` solve, an error if still non-finite. Per-head
-   means -> the SlotMap's ``x_mean`` [heads, d_in].
-5. Every k of ``k_candidates`` -> the k rule :func:`kvt.methods.select_k.select` (held-out NRMSE as a diagnostic).
+Layer order comes from unweighted ridge scores; weights are tempered (:func:`temper_weights`); each (layer, slot, head)
+solves a weighted centered ridge from fp64 moments of the top-k_max layers (every k is a sub-block), and k is picked by
+:func:`kvt.methods.select_k.select`.
 """
 
 from __future__ import annotations
@@ -48,7 +39,9 @@ from kvt.stats.moments import (
 
 
 def temper_weights(raw: Tensor, *, gamma: float, clip_min: float, clip_max: float) -> Tensor:
-    """Final per-(layer, head, sample) weights from the raw mass [L, H, N] (float32; ``rwridge.temper_weights``)."""
+    """Final per-(layer, head, sample) weights from the raw mass [L, H, N]: mean 1, ``** gamma``, clip, mean 1
+    (float32).
+    """
     w = raw.to(torch.float32)
     if not bool(torch.isfinite(w).all()) or bool((w < 0).any()):
         raise ValueError("raw attention mass must be finite and non-negative")
@@ -60,8 +53,7 @@ def temper_weights(raw: Tensor, *, gamma: float, clip_min: float, clip_max: floa
 
 
 class WeightedHeadMoments:
-    """Per-head weighted fp64 sums of one (target layer, slot) over the features of a fixed input list: ``sw`` [H],
-    ``swx`` [H, p], ``swy`` [H, hd], ``swxx`` [H, p, p], ``swxy`` [H, p, hd]."""
+    """Per-head weighted fp64 sums of one (target layer, slot) over a fixed input list."""
 
     def __init__(self, p: int, heads: int, hd: int, device: torch.device) -> None:
         f64 = {"dtype": torch.float64, "device": device}
@@ -78,8 +70,8 @@ class WeightedHeadMoments:
 
     def add(self, x: Tensor, y: Tensor, w: Tensor) -> None:
         """x [N, p], y [N, heads * hd], w [heads, N] (float64)."""
-        xw = w[:, :, None] * x[None]                                    # [H, N, p]
-        yh = y.view(-1, self.heads, self.hd).permute(1, 0, 2)          # [H, N, hd]
+        xw = w[:, :, None] * x[None]  # [H, N, p]
+        yh = y.view(-1, self.heads, self.hd).permute(1, 0, 2)  # [H, N, hd]
         self.swxx += xw.transpose(1, 2) @ x
         self.swxy += torch.bmm(xw.transpose(1, 2), yh)
         self.swx += xw.sum(1)
@@ -156,10 +148,10 @@ class Rwridge:
         for mass in masses:
             offsets.append(offsets[-1] + int(mass.shape[-1]))
         mass_heads = int(weights.shape[1])
-        # 4. weighted per-head moments of the top-k_max inputs, target-layer batches within the memory budget
+        # 4. weighted per-head moments of the top-k_max inputs, in memory-bounded target-layer batches
         ks = sorted(set(cfg.k_candidates))
         kmax = ks[-1]
-        units = []   # (target layer, slot, full inputs)
+        units = []  # (target layer, slot, full inputs)
         for slot in tgt.slots:
             if slot.heads != mass_heads:
                 raise ValueError(f"rwridge: slot {slot.name} has {slot.heads} head blocks, the mass {mass_heads}")

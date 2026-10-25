@@ -1,24 +1,9 @@
-"""Stage 1 / stage 2 under tensor parallelism (``docs/TP.md``): what the training code adds so every rank of a
-head-sharded receiver runs the SAME control flow and the result is TP 1's up to float noise. Nothing here runs at
-world 1 (each helper returns its input or calls the TP-1 code), so TP 1 is today's path.
+"""Stage 1 / stage 2 under tensor parallelism (``docs/TP.md``): every rank of a head-sharded receiver runs the same
+control flow and the result is TP 1's up to float noise.
 
-* **Gradients** (:class:`GradSync`, ``kvt.train.loop``): the stage-2 :class:`~kvt.maps.trainable.TrainableMap` of a
-  rank holds its OUTPUT heads' columns (lowrank ``B``, mlp ``V``, full ``W``, a trained ``y_mean``: "sliced") and the
-  whole input side (``A``, ``U``, ``b1``: "shared"). Backward through the sharded receiver gives each rank the exact
-  gradient of its own columns, and a partial gradient of the shared parameters (its heads' share), so the shared ones
-  are all-reduced (one flat SUM). A KV head replicated over ``world / n_kv`` ranks (world > n_kv) gets a partial
-  gradient on each of them (each sees only its query heads): its columns are summed over those ranks. Heads are those
-  of each parameter's target slot (``kvt.dist.shard_deltanet.slot_plan``: Qwen3.5's DeltaNet slots have their own).
-  The grad-norm clip then uses the GLOBAL norm (shared parameters once, sliced ones over every rank, a replicated head
-  once), so the AdamW step is TP 1's.
-* **Agreement**: held-out values, the stop signal and save decisions are rank 0's on every rank
-  (``tp.agree_obj``); every decision that hangs on a local read (a checkpoint, a memo entry on disk) goes through
-  ``tp.agree_min`` so no rank runs a forward (collectives) that another skips.
-* **Checkpoints** (:class:`MainCheckpoint`, wrapped around every resume unit by ``kvt.fit``): rank 0 alone saves
-  state every rank holds identically (stage 1, moments, attn_calib, rollouts); a per-rank name (:func:`rank_name`:
-  the stage-2 optimizer state of this rank's columns) is saved by every rank. A load is used only when every rank
-  read the same state; otherwise every rank starts that unit clean (always valid: resume is exact).
-"""
+Gradients of shared parameters are all-reduced, replicated heads summed over their ranks, and clipping uses the
+global norm (:class:`GradSync`); decisions are rank 0's (``agree*``); checkpoints load only when every rank read the
+same state (:class:`MainCheckpoint`). At world 1 every helper returns its input or calls the TP-1 code."""
 
 from __future__ import annotations
 
@@ -53,15 +38,13 @@ def agree_flag(flag: bool) -> bool:
 
 
 def agreed_signal(stop: StopSignal) -> str:
-    """``stop.requested()`` as rank 0 read it (each rank reading the stop file could see it at a different step)."""
+    """``stop.requested()`` as rank 0 read it (ranks could see the stop file at different steps)."""
     return agree(stop.requested() if tp.is_main else None) if tp.active else stop.requested()
 
 
 def agree_map(m: SlotMap) -> SlotMap:
-    """Rank 0's map on every rank (``m`` at world 1), broadcast tensor by tensor: one tensor in flight on the
-    communication device, never the whole map pickled through a byte buffer (GiBs for a 128B receiver, staged on the
-    GPU under NCCL while the models are resident). Every rank's map must have rank 0's structure (layers, shapes);
-    each tensor keeps its device."""
+    """Rank 0's map on every rank (``m`` at world 1), broadcast tensor by tensor (never pickled whole); every rank's
+    map must have rank 0's structure."""
     if not tp.active:
         return m
     from dataclasses import replace
@@ -106,10 +89,8 @@ def _state_digest(got: tuple[dict[str, Tensor], dict[str, object]] | None) -> st
 
 
 class MainCheckpoint:
-    """A :class:`~kvt.store.checkpoint.Checkpoint` for a tensor-parallel rank (module doc): :meth:`save` writes on
-    rank 0 only, or on every rank for a :func:`rank_name`; :meth:`load` returns the state only when every rank read
-    the same (rank-0 names: same state digest; rank names: every rank has one). Other attributes are the wrapped
-    checkpoint's."""
+    """A Checkpoint for a TP rank: :meth:`save` on rank 0 only (every rank for a :func:`rank_name`); :meth:`load`
+    returns state only when every rank read the same."""
 
     def __init__(self, ckpt: Checkpoint) -> None:
         self._ckpt = ckpt
@@ -145,9 +126,8 @@ def _slot(name: str) -> str:
 
 
 def _heads(plan: ShardPlan, name: str) -> tuple[int, int, int]:
-    """(global heads, this rank's first head, ranks holding each of its heads) of the target slot of parameter
-    ``name`` (:func:`kvt.dist.shard_deltanet.slot_plan`: GQA the KV heads, Qwen3.5 its DeltaNet key / value heads per
-    slot). A replicated slot (no head split; MLA's one latent head) is one head held by every rank."""
+    """(global heads, this rank's first head, ranks holding each head) of parameter ``name``'s target slot; a
+    replicated slot is one head on every rank."""
     from kvt.dist.shard_deltanet import slot_plan
 
     sub = slot_plan(plan, _slot(name))
@@ -157,8 +137,8 @@ def _heads(plan: ShardPlan, name: str) -> tuple[int, int, int]:
 
 
 def sliced_parts(params: nn.Module) -> frozenset[str]:
-    """The parameter parts of a TrainableMap that hold OUTPUT columns: the adapter parts whose shape follows the
-    map's ``d_out`` (found on meta tensors, so no random draw is taken), plus ``y_mean``."""
+    """The TrainableMap parameter parts holding OUTPUT columns (shape follows ``d_out``, found on meta tensors), plus
+    ``y_mean``."""
     adapter, cfg = params.adapter, params.cfg   # type: ignore[attr-defined]
     with torch.random.fork_rng(devices=[]):
         a = adapter.init(cfg, torch.empty(2, 3, device="meta"))
@@ -167,8 +147,8 @@ def sliced_parts(params: nn.Module) -> frozenset[str]:
 
 
 def full_numel(params: nn.Module) -> int:
-    """Trainable parameter count of the whole (TP 1) map from a rank's TrainableMap: shared parameters once, the
-    sliced ones scaled from this rank's heads of their slot to all of them (a replicated slot's once)."""
+    """Trainable parameter count of the whole (TP 1) map from a rank's TrainableMap: shared parameters once, sliced
+    ones scaled to all heads."""
     plan: ShardPlan | None = getattr(params, "tp", None)
     named = [(n, p) for n, p in params.named_parameters() if p.requires_grad]
     if plan is None:
@@ -196,9 +176,8 @@ def _flat_sum(grads: Sequence[Tensor]) -> None:
 
 
 class GradSync:
-    """Gradient reduction and the global-norm clip of one rank's TrainableMap (module doc). Each sliced parameter's
-    replication follows its target slot's heads (:func:`_heads`): a Qwen3.5 map can hold attention KV heads, DeltaNet
-    key heads (replicated at a world above them) and value heads (never replicated) side by side."""
+    """Gradient reduction and global-norm clip of one rank's TrainableMap; each sliced parameter's replication
+    follows its target slot's heads."""
 
     def __init__(self, params: nn.Module, plan: ShardPlan) -> None:
         self.plan = plan
@@ -250,7 +229,6 @@ class GradSync:
 
 
 def grad_sync(params: nn.Module) -> GradSync | None:
-    """The :class:`GradSync` of a tensor-parallel TrainableMap (``params.tp`` set, world > 1); None otherwise (the
-    TP-1 loop: ``clip_grad_norm_`` as before)."""
+    """The :class:`GradSync` of a tensor-parallel TrainableMap (world > 1); None otherwise."""
     plan = getattr(params, "tp", None)
     return None if plan is None or plan.world == 1 else GradSync(params, plan)

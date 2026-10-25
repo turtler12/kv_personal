@@ -1,40 +1,8 @@
 """Paged decode attention: one query token per slot over the slot's pages of a shared KV pool.
 
-Storage (per layer): keys and values ``[pages, n_kv, PAGE, head_dim]``; slot b holds its tokens in the pages listed by
-its page-table row (token t of the slot sits at page ``table[b, t // PAGE]``, offset ``t % PAGE``). Pages can be
-shared by several slots (a document prefix read by each of its questions), so a slot costs memory only for the
-tokens it really holds.
-
-:func:`decode_attention` is the step's attention: query ``[B, Hq, D]`` against the first ``lens[b]`` tokens of each
-slot, grouped query heads (``Hq = G * n_kv``). On CUDA it is split-KV Triton kernels with fp32 online softmax:
-
-* **Own pages.** Program (slot, kv head, split) reads its share of the slot's live chunks (split evenly at run time,
-  so every split works for short and long slots alike: the work is the live tokens, not the pool size), for all G
-  query heads of that KV head at once.
-* **Shared prefix pages, read once per group (cascade).** Slots that start with the same document prefix form a group
-  (at most :func:`group_slots` slots); program (group, kv head, split) reads each of the prefix's full pages ONCE for
-  the queries of every slot of the group, instead of once per slot; those slots' own-pages programs skip the shared
-  pages. Ten questions decoding on one 7k-token document read the document once per step, not ten times.
-* A merge kernel combines a query's partial results by log-sum-exp.
-
-The split counts come from the device's SM count and the batch (:func:`splits_for`), never from a GPU-specific
-constant. Elsewhere (CPU tests, no Triton, or a device where the kernels fail their once-per-process check against
-the reference, :func:`fast`) the same math runs on gathered keys (:func:`_reference`).
-
-Metadata (``meta``, int32): row b < B = slot b: ``[tokens attended (>= 1), shared pages to skip, page table...]``;
-with groups, rows ``R0 + g`` (``R0 = rows // 2``) = group g: ``[slots in it, shared full pages, their page ids...,
-then its slot ids at column 2 + W]``.
-
-Exact: every query attends to exactly the tokens ``[0, lens[b])`` of its own slot, fp32 scores and softmax, the
-probabilities rounded to the value dtype before the value product (as flash / flex decoding do); the cascade only
-splits the same sum in two and merges it as split-KV decoding merges its splits.
-
-**Sliding windows and rings** (Gemma-4's sliding layers, :mod:`kvt.models.gemma4_decode`): ``window`` W > 0 = a query
-attends only to its slot's last W tokens ``[lens[b] - W, lens[b])`` (the kernels start at that window's first chunk and
-mask the tokens before it); ``ring`` R > 0 = the slot's table holds R pages used circularly (token t at page
-``table[b, (t // PAGE) % R]``), so a sliding layer keeps a fixed R pages per slot whatever its length (R = :func:`ring`:
-every window of W tokens fits). Head dims above 256 read 32-token chunks (the key / value tiles stay in shared memory).
-"""
+Pools are ``[pages, n_kv, PAGE, head_dim]``; token t of slot b sits at page ``table[b, t // PAGE]``. On CUDA,
+split-KV Triton kernels (shared prefix pages read once per group, merged by log-sum-exp); elsewhere the same math on
+gathered keys (:func:`_reference`). Exact: each query sees exactly its slot's tokens (or its sliding ``window``)."""
 
 from __future__ import annotations
 
@@ -47,7 +15,7 @@ __all__ = ["PAGE", "decode_attention", "fast", "gather_pages", "gather_tokens", 
            "write_tokens"]
 
 PAGE = 128                  # tokens per page (= the 128-column KV block every decode kernel reads)
-CHUNK = 64                  # tokens per inner kernel step (two per page: 16 KB key tiles fit every recent GPU)
+CHUNK = 64                  # tokens per inner kernel step (two per page)
 GROUP_ROWS = 64             # query rows one shared-prefix program holds (slots x query heads per KV head)
 
 
@@ -66,14 +34,13 @@ def group_slots(n_q: int, n_kv: int) -> int:
 
 
 def ring(window: int) -> int:
-    """Pages of a sliding ring of window ``window``: the fewest R whose circular pages hold every window of
-    ``window`` consecutive tokens ((R - 1) * PAGE + 1 >= window: the newest page may hold a single token)."""
+    """Pages of a sliding ring: the fewest R with (R - 1) * PAGE + 1 >= ``window``."""
     return -(-(window - 1) // PAGE) + 1
 
 
 def gather_tokens(pool: Tensor, pages: Tensor, lo: int, n: int, ring: int = 0) -> Tensor:
-    """Tokens ``[lo, n)`` of a slot whose page row is ``pages`` (circular over ``ring`` pages when > 0), as
-    ``[1, n_kv, n - lo, D]`` contiguous (a copy)."""
+    """Tokens ``[lo, n)`` of a slot with page row ``pages`` (circular over ``ring`` pages when > 0), as a contiguous
+    copy."""
     t = torch.arange(lo, n, device=pages.device)
     idx = t // PAGE
     if ring:
@@ -88,18 +55,15 @@ def _chunk(dp: int) -> int:
 
 
 def gather_pages(pool: Tensor, pages: Tensor, n: int) -> Tensor:
-    """The first ``n`` tokens of a slot whose page list is ``pages`` [>= ceil(n / PAGE)], as ``[1, n_kv, n, D]``
-    contiguous (a copy: for the prefix of a refill forward)."""
+    """The first ``n`` tokens of a slot with page list ``pages``, as a contiguous ``[1, n_kv, n, D]`` copy."""
     k = -(-n // PAGE)
     g = pool[pages[:k].long()]                                 # [k, n_kv, PAGE, D]
     return g.transpose(0, 1).reshape(1, g.shape[1], k * PAGE, g.shape[3])[:, :, :n].contiguous()
 
 
 def fast(device: torch.device | str | None = None, *, wide: bool = False) -> bool:
-    """The Triton kernels run on ``device`` (default: the current CUDA device): CUDA, Triton importable, and the
-    once-per-process check against the reference passed (``kvt.models.kernels``); else the gathered-keys path, which
-    syncs and so cannot be captured in a CUDA graph. ``wide`` = the sliding-window / ring / wide-head variants
-    (:func:`_check_wide`), checked on their own."""
+    """Whether the Triton kernels run on ``device`` (CUDA, Triton, once-per-process check passed); the fallback
+    syncs, so it cannot be graph-captured. ``wide`` = the window / ring / wide-head variants."""
     from kvt.models.kernels import decide
 
     if not torch.cuda.is_available() or _triton() is None:
@@ -112,9 +76,8 @@ def fast(device: torch.device | str | None = None, *, wide: bool = False) -> boo
 
 def decode_attention(q: Tensor, pool_k: Tensor, pool_v: Tensor, meta: Tensor, scale: float, *, window: int = 0,
                      ring: int = 0) -> Tensor:
-    """Attention of one token per slot (module doc). ``q`` [B, Hq, D]; ``pool_k`` / ``pool_v`` [P, n_kv, PAGE, D];
-    ``meta`` [B or 2 * slots, C] int32 (module doc); ``window`` / ``ring`` (module doc; 0 = none; no shared-prefix
-    groups with either). Returns [B, Hq, D] in ``q.dtype``."""
+    """Attention of one token per slot: ``q`` [B, Hq, D] over pools [P, n_kv, PAGE, D] with int32 ``meta``; returns
+    [B, Hq, D] in ``q.dtype``. No shared-prefix groups with ``window`` / ``ring``."""
     if (window or ring) and meta.shape[0] > q.shape[0]:
         raise ValueError("sliding-window / ring attention takes no shared-prefix groups")
     if q.is_cuda and fast(q.device, wide=bool(window or ring or q.shape[-1] > 128)):
@@ -123,9 +86,8 @@ def decode_attention(q: Tensor, pool_k: Tensor, pool_v: Tensor, meta: Tensor, sc
 
 
 def _check(dev: torch.device) -> str | None:
-    """``kvt.models.kernels`` check of the Triton path on ``dev`` against :func:`_reference`: 4 slots of 1 to 356
-    tokens (8 query heads on 2 KV heads, head dim 128), two of them sharing a 2-page prefix, decoded without and with
-    the shared-prefix group (cascade); then a one-token :func:`write_tokens` vs indexed writes."""
+    """``kvt.models.kernels`` check of the Triton path on ``dev`` against :func:`_reference` (with and without
+    cascade)."""
     from kvt.models.kernels import close
 
     gen = torch.Generator().manual_seed(0)
@@ -160,9 +122,7 @@ def _check(dev: torch.device) -> str | None:
 
 
 def _check_wide(dev: torch.device) -> str | None:
-    """``kvt.models.kernels`` check of the window / ring / wide-head variants on ``dev`` against :func:`_reference`
-    (Gemma-4's shapes): head dim 256, 2 query heads per KV head, window 300 over a 4-page ring (slots of 1 to 900
-    tokens, so the window wraps the ring); head dim 512, 8 query heads per KV head, no window (slots of 1 to 700)."""
+    """``kvt.models.kernels`` check of the window / ring / wide-head variants on ``dev`` against :func:`_reference`."""
     from kvt.models.kernels import close
 
     gen = torch.Generator().manual_seed(1)
@@ -219,8 +179,7 @@ def _kernels():  # noqa: ANN202
 
     @triton.jit
     def online(q, K, V, offs, tok, dm, m, l, acc, qk_scale, IEEE: tl.constexpr):
-        """One key / value tile (live tokens ``tok``, head dims ``dm``) into the running (max, sum, acc) of the query
-        rows ``q`` (base-2 softmax)."""
+        """One key / value tile into the running (max, sum, acc) of the query rows ``q`` (base-2 softmax)."""
         live = tok[:, None] & dm[None, :]
         k = tl.load(K + offs, mask=live, other=0.0)
         if IEEE:
@@ -353,9 +312,8 @@ def _kernels():  # noqa: ANN202
 
 
 def write_tokens(pool_k: Tensor, pool_v: Tensor, k: Tensor, v: Tensor, page: Tensor, off: Tensor) -> None:
-    """Write token q of row b (``k`` / ``v`` [B, n_kv, Q, D]) at page ``page[b, q]``, offset ``off[b, q]`` of the
-    pools: one Triton kernel for keys and values of a one-token step on CUDA (:func:`fast`), indexed writes
-    otherwise."""
+    """Write token q of row b at page ``page[b, q]``, offset ``off[b, q]`` of the pools (Triton on CUDA, else
+    indexed)."""
     if k.is_cuda and k.shape[2] == 1 and k.stride(-1) == v.stride(-1) == 1 and fast(k.device):
         _write_cuda(pool_k, pool_v, k, v, page, off)
         return
@@ -372,7 +330,7 @@ def _write_cuda(pool_k: Tensor, pool_v: Tensor, k: Tensor, v: Tensor, page: Tens
 
 def _cuda(q: Tensor, pool_k: Tensor, pool_v: Tensor, meta: Tensor, scale: float, window: int = 0,
           ring: int = 0) -> Tensor:
-    with torch.cuda.device(q.device):     # Triton launches on the CURRENT device (a model over several GPUs)
+    with torch.cuda.device(q.device):     # Triton launches on the CURRENT device
         return _cuda_on_device(q, pool_k, pool_v, meta, scale, window, ring)
 
 

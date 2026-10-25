@@ -1,13 +1,6 @@
-"""Readers of the receiver's rows on a bench's task splits (critic #4; old ``kvt/task_stage2.py`` trace commands): the
-inputs of task stage 2 (``TraceData.traces_eval``, a ``traces``-mode eval) and of the trace / eval-row target
-controls. The rows are written by the eval step (``kvt.evals.run``) on the receiver's native arm, local HF.
-
-* :func:`load_traces`: the first-pass traces rows of the first ``n`` items of a split, in item order; the row filters
-  (looped, empty, out of budget) are the consumer's (``globals [traces]``, ``kvt.data.examples``).
-* :func:`load_target_rows`: a generate eval's rows on the task splits, first pass and retry merged (SFT ``eval_rows``
-  targets).
-
-A missing row is an error (the traces step did not finish).
+"""Readers of the receiver's native-arm rows on a bench's task splits: the inputs of task stage 2 (:func:`load_traces`)
+and of the trace / eval-row target controls (:func:`load_target_rows`). Row filters are the consumer's; a missing row
+is an error (the traces step did not finish).
 """
 
 from __future__ import annotations
@@ -63,7 +56,7 @@ def _rows(spec: EvalSpec, receiver: ModelSpec, part: TaskPart, n: int, rules: Gl
 
 def load_traces(spec: EvalSpec, receiver: ModelSpec, part: TaskPart, *, n: int,
                 rules: GlobalsConfig) -> Sequence[ResultRow]:
-    """The traces rows of the first ``n`` items of ``part``, in item order (module doc)."""
+    """The traces rows of the first ``n`` items of ``part``, in item order."""
     if spec.mode != "traces":
         raise ValueError(f"{spec.id} is not a traces eval")
     return _rows(spec, receiver, part, n, rules, lambda rows: {r.id: r for r in rows.values() if r.pass_ == "first"})
@@ -71,8 +64,7 @@ def load_traces(spec: EvalSpec, receiver: ModelSpec, part: TaskPart, *, n: int,
 
 def load_target_rows(spec: EvalSpec, receiver: ModelSpec, part: TaskPart, *, n: int,
                      rules: GlobalsConfig) -> Sequence[ResultRow]:
-    """A generate eval's receiver rows on the first ``n`` items of ``part``, first pass + retry merged, in item
-    order (consumers drop looped / unfinished rows)."""
+    """A generate eval's receiver rows on the first ``n`` items of ``part``, first pass + retry merged."""
     if spec.mode != "generate":
         raise ValueError(f"{spec.id} is not a generate eval")
     return _rows(spec, receiver, part, n, rules, merge_retry)

@@ -1,13 +1,7 @@
-"""Streaming checkpoint reader for GQA checkpoints whose keys or dtypes do not match the text model: the weight
-key-prefix remap (``ModelSpec.weight_key_remap``), skipped modules (``ModelSpec.skip_modules``: the vision tower of a
-Mistral3 checkpoint) and FP8 -> bf16 dequantization at load (Mistral-Medium-3.5: FP8 e4m3 with a per-tensor
-``weight_scale_inv``). Ported from the old ``kvt/mistral3.py`` (``remap_key``, ``dequantize_fp8``, ``load_weights``).
-
-Tensors are read one at a time through ``safe_open`` (mmap), so peak host memory is about one tensor; each lands on
-the device its module is placed on and is dequantized there. Dequantization is the transformers 5.x convention
-(``integrations/finegrained_fp8.py``): ``w = w_fp8.to(scale.dtype) * weight_scale_inv``, then cast to the load dtype.
-The static ``activation_scale`` is dropped: the model computes in bf16 (and can be back-propagated through).
-"""
+"""Streaming checkpoint reader for GQA checkpoints whose keys or dtypes do not match the text model: key-prefix
+remap (``ModelSpec.weight_key_remap``), skipped modules (``skip_modules``) and FP8 -> bf16 dequantization at load.
+Tensors are read one at a time (peak host memory ~ one tensor) and dequantized on their target device, transformers
+5.x convention: ``w = w_fp8.to(scale.dtype) * weight_scale_inv``, then cast."""
 
 from __future__ import annotations
 
@@ -26,7 +20,7 @@ SINGLE_FILE = "model.safetensors"
 SCALE_SUFFIX = "_scale_inv"                                  # "<x>.weight" -> "<x>.weight_scale_inv"
 DROPPED_SUFFIXES = (SCALE_SUFFIX, ".activation_scale")    # consumed scales / unused static activation scales
 WEIGHT_PATTERNS = ("config.json", INDEX_FILE, "model-*.safetensors", "model.safetensors-*.safetensors",
-                   SINGLE_FILE)   # never consolidated*.safetensors; "model.safetensors-0000k-of-0000n": Qwen3.5
+                   SINGLE_FILE)   # never consolidated*.safetensors
 
 
 def is_fp8(t: Tensor) -> bool:
@@ -34,8 +28,7 @@ def is_fp8(t: Tensor) -> bool:
 
 
 def block_of(weight_shape: tuple[int, ...], scale: Tensor) -> tuple[int, int] | None:
-    """The dequant block of a scale tensor: None for a per-tensor scale (one element), else (rows, cols) per block
-    (``weight_block_size``) derived from the scale grid, which must tile the weight exactly."""
+    """The dequant block (rows, cols) implied by a scale grid (must tile the weight), or None for a per-tensor scale."""
     if scale.numel() == 1:
         return None
     rows, cols = weight_shape[-2:]
@@ -47,8 +40,7 @@ def block_of(weight_shape: tuple[int, ...], scale: Tensor) -> tuple[int, int] | 
 
 def dequantize(weight: Tensor, scale: Tensor, *, block: tuple[int, int] | None,
                dtype: torch.dtype = torch.bfloat16) -> Tensor:
-    """``dtype`` weight from an FP8 tensor and its ``weight_scale_inv``: ``weight.to(scale.dtype) * scale`` per block
-    (``block`` None = per-tensor scale, one element), then cast to ``dtype`` (old ``mistral3.dequantize_fp8``)."""
+    """``dtype`` weight from an FP8 tensor and its ``weight_scale_inv``, per block (``block`` None = per-tensor)."""
     rows, cols = weight.shape[-2:]
     if block is None:
         if scale.numel() != 1:
@@ -67,8 +59,7 @@ def dequantize(weight: Tensor, scale: Tensor, *, block: tuple[int, int] | None,
 # ------------------------------------------------------------------------------------------------- checkpoint files
 @dataclass(frozen=True)
 class CheckpointIndex:
-    """A safetensors checkpoint directory: ``weight_map`` = tensor key -> shard file name (from
-    ``model.safetensors.index.json``, or every key of a single ``model.safetensors``)."""
+    """A safetensors checkpoint directory: ``weight_map`` = tensor key -> shard file name."""
 
     root: Path
     weight_map: Mapping[str, str]
@@ -89,10 +80,8 @@ class CheckpointIndex:
 
 
 def checkpoint_dir(model_id: str, revision: str, *, cache_dir: str | Path | None, local_only: bool = False) -> Path:
-    """The checkpoint directory of ``model_id``: a LOCAL directory as given (no revision check), else the pinned hub
-    snapshot of the HF-format weights in ``cache_dir`` (configs + ``model-*.safetensors``; never the duplicate
-    Mistral-format ``consolidated*.safetensors``). ``local_only``: the cached snapshot only, no Hub request (raises
-    when the revision is not cached; the files themselves are not checked here)."""
+    """A local directory as given, else the pinned Hub snapshot of the HF-format weights (never ``consolidated*``);
+    ``local_only`` = no Hub request."""
     local = Path(model_id)
     if local.is_dir():
         return local
@@ -105,10 +94,8 @@ def checkpoint_dir(model_id: str, revision: str, *, cache_dir: str | Path | None
 
 # ------------------------------------------------------------------------------------------------- key remap
 def remap_key(key: str, remap: Mapping[str, str], skip: tuple[str, ...]) -> str | None:
-    """Checkpoint key -> model key: None for a tensor of a skipped module (``skip`` names a path segment, e.g.
-    ``vision_tower``) or a dropped scale; else the LONGEST matching ``remap`` prefix replaced. With a non-empty
-    ``remap``, a key that matches no prefix is an error (an unknown tensor is never silently dropped); with an empty
-    ``remap`` keys pass through unchanged."""
+    """Checkpoint key -> model key (longest ``remap`` prefix replaced); None when skipped or a dropped scale. With a
+    non-empty ``remap`` an unmatched key raises."""
     if any(f".{m}." in f".{key}" for m in skip) or key.endswith(DROPPED_SUFFIXES):
         return None
     if not remap:
@@ -124,15 +111,8 @@ def stream_state_dict(index: CheckpointIndex, remap: Mapping[str, str], skip: tu
                       device_of: Callable[[str], torch.device | str] | None = None,
                       dtype: torch.dtype = torch.bfloat16,
                       cut_of: Callable[[str], tuple[int, slice] | None] | None = None) -> Iterator[tuple[str, Tensor]]:
-    """(model key, tensor) for every kept checkpoint tensor, shard by shard, one tensor at a time: remapped
-    (:func:`remap_key`), moved to ``device_of(model key)`` (default CPU) and cast to ``dtype``; FP8 tensors are
-    dequantized ON that device with their ``<key>_scale_inv`` (looked up across shards).
-
-    ``cut_of(model key)`` (a tensor-parallel rank's ``(dim, slice)``, :class:`kvt.dist.shard.ShardPlan` ``cuts``):
-    the tensor is yielded as that slice only, read as the slice (``safe_open.get_slice``) when exact, i.e. always for
-    bf16 / fp32 tensors and per-tensor-scaled FP8 (dequant is elementwise), so a rank never reads or dequantizes the
-    other ranks' rows (Mistral-128B TP4 load 24-32 s -> ~9 s per rank); a block-scaled FP8 tensor is read whole,
-    dequantized, then cut (contiguous, as ``ShardPlan.take``)."""
+    """(model key, tensor) for every kept tensor, one at a time: remapped, moved to ``device_of(key)``, FP8 dequantized
+    there. ``cut_of`` yields only a TP rank's slice (read as a slice when exact)."""
     wanted: dict[str, list[tuple[str, str]]] = defaultdict(list)
     for key, shard in index.weight_map.items():
         name = remap_key(key, remap, skip)

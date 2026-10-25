@@ -1,22 +1,8 @@
-"""Model-side interfaces: cache slots, the per-architecture ``ModelAdapter`` ABC, capabilities, decode state, prefix
-providers, slot routing between two adapters, and the shared start-token guard.
+"""Model-side interfaces: cache slots, the ``ModelAdapter`` ABC, capabilities, decode state, prefix providers, slot
+routing and the start-token guard. Code outside ``kvt/models/`` talks to a model only through these types.
 
-Everything outside ``kvt/models/`` talks to a model ONLY through these types (no model-name or model-type branches
-elsewhere). Adapters: ``kvt/models/gqa.py`` (GqaAdapter: Qwen3, Ministral3 / Mistral-Medium-3.5; agent A)
-and ``kvt/models/mla_dsa.py`` (MlaDsaAdapter: GLM-4.7-Flash, GLM-5.3; agent B).
-
-Slots (frozen): GQA ``k`` and ``v`` (width n_kv * head_dim, heads = n_kv, head-major inside the width); MLA
-``rope_k`` (64, RoPE), ``latent`` (512, ``kv_a_layernorm`` output, no RoPE) and, on DSA models, ``index`` (128,
-partial RoPE on the first 64 dims, only on the indexer's "full" layers, ``trainable=False``). Slot tensors are
-RoPE-FREE content: [B, T', width] per layer, T' = the slot's entries for T tokens (:meth:`CacheSpec.entries`; every
-current slot keeps one entry per token).
-
-Positions everywhere in this interface are TOKEN positions (0 = the first token of the sequence); an adapter whose
-slots hold one entry per block of tokens derives entry positions itself. RoPE is stripped / re-applied by
-:class:`kvt.models.rope.RotaryCodec`; every adapter verifies its codecs against the loaded model with
-:meth:`ModelAdapter.rope_selfcheck` (``scratchpads/cleanup/rope_audit.md`` section 4). The one "source prefill ->
-to_slots -> SlotMap.apply -> from_slots" path is :mod:`kvt.maps.bridge`.
-"""
+Slot tensors are RoPE-free content [B, T', width] per layer; positions are TOKEN positions (0 = first token). The one
+"prefill -> to_slots -> SlotMap.apply -> from_slots" path is :mod:`kvt.maps.bridge`."""
 
 from __future__ import annotations
 
@@ -58,18 +44,9 @@ Routing: TypeAlias = dict[str, tuple[str, ...]]
 # ------------------------------------------------------------------------------------------------- slots
 @dataclass(frozen=True)
 class RopeSpec:
-    """RoPE of one slot, resolved by the adapter (:func:`kvt.models.rope.rope_spec`) from ``ModelSpec.rope`` (the
-    convention, explicit) and the model's OWN rotary class (frequencies and scaling, never recomputed from theta).
-
-    ``convention``: ``half`` = half-split rotate (Qwen, Mistral, GLM's de-interleaved write; the only convention).
-    ``rotary_dim`` = ``2 * len(inv_freq)`` (the cos width HF slices by); < the head width = partial
-    RoPE on the first dims (GLM index: 64 of 128), and zero-frequency pairs inside it pass through. ``theta`` /
-    ``scaling`` = the config's ``rope_theta`` and non-default ``rope_parameters`` (provenance only). ``attention_scaling``
-    = yarn's cos/sin factor (Mistral-128B 1.416), inverted by the strip. ``inv_freq`` = the rotary module's float32
-    inverse frequencies (exact as Python floats); None only for synthetic default-RoPE specs (fakes, tests), whose
-    frequencies are the closed form of ``theta``. ``rope_interleave`` = the model writes its key from an interleaved
-    projection that HF de-interleaves before rotating (GLM: True), which permutes the stripped basis; it must match
-    across a source / receiver pair (:func:`routing`)."""
+    """RoPE of one slot, resolved from ``ModelSpec.rope`` and the model's own rotary module (never recomputed from
+    theta). ``rotary_dim`` < head width = partial RoPE; ``rope_interleave`` must match across a pair
+    (:func:`routing`)."""
 
     convention: Literal["half"]
     rotary_dim: int
@@ -85,14 +62,8 @@ SlotKind: TypeAlias = Literal["token", "block", "state"]
 
 @dataclass(frozen=True)
 class Slot:
-    """One named cache slot. ``width`` = features per entry per layer (GQA: n_kv * head_dim), ``heads`` = head
-    blocks inside the width (GQA n_kv, MLA 1), ``layers`` = layer ids holding the slot, ``trainable`` = stage-2
-    adapters attach here (GLM index: False).
-
-    Entry layout (every current slot is the default: one entry per token, unbounded): ``kind`` ``token`` = one entry
-    per ``span`` tokens (span 1 = per token; > 1 = a compressed block cache), ``block`` = one entry per ``span``-token
-    block, ``state`` = one fixed-size recurrent state; ``window`` = keep only the last ``window`` entries (sliding
-    window) or None; ``mapped`` = maps write this slot (False: the receiver rebuilds it natively)."""
+    """One named cache slot: ``width`` features per entry per layer, ``heads`` head blocks inside the width, ``layers``
+    holding it. ``kind`` / ``span`` / ``window`` set the entry layout (default: one entry per token, unbounded)."""
 
     name: str
     width: int
@@ -111,7 +82,7 @@ class Slot:
 
     @property
     def per_token(self) -> bool:
-        """One entry per token, nothing dropped (the layout every current adapter has)."""
+        """One entry per token, nothing dropped."""
         return self.kind == "token" and self.span == 1 and self.window is None
 
     def entries(self, tokens: int) -> int:
@@ -138,8 +109,7 @@ class CacheSpec:
         return sum(s.width * len(s.layers) * s.entries(tokens) for s in self.slots) * dtype_bytes
 
     def bytes_per_token(self, dtype_bytes: int = 2) -> int:
-        """Cache bytes per token over every layer and slot (GLM-5.3: 78*576*2 + 21*128*2); only defined when every
-        slot keeps one entry per token (otherwise use :meth:`bytes_for`)."""
+        """Cache bytes per token over every layer and slot; only defined when every slot is per-token."""
         if not all(s.per_token for s in self.slots):
             raise ValueError("bytes_per_token needs per-token slots; use bytes_for(tokens)")
         return self.bytes_for(1, dtype_bytes)
@@ -156,15 +126,14 @@ class CacheSpec:
 
     @property
     def mapped_slots(self) -> tuple[Slot, ...]:
-        """The slots maps write (``Slot.mapped``): a map's targets; feature-only slots are left out."""
+        """The slots maps write (``Slot.mapped``)."""
         return tuple(s for s in self.slots if s.mapped)
 
 
 @dataclass(frozen=True)
 class Placement:
-    """Devices of one loaded model, absolute inside the step's CUDA_VISIBLE_DEVICES (``"cuda:0"``, ``"cpu"``).
-    Contiguous layer blocks by parameter bytes (``kvt/models/placement.py``); ``first_share`` = devices[0]'s share
-    when it also holds the source and map."""
+    """Devices of one loaded model, absolute inside CUDA_VISIBLE_DEVICES; ``first_share`` = devices[0]'s share when it
+    also holds the source and map."""
 
     devices: tuple[str, ...]
     first_share: float = 1.0
@@ -175,9 +144,9 @@ class Capability(enum.Flag):
     """Optional adapter features that methods may require (checked on CPU at ``kvt run --plan``)."""
 
     NONE = 0
-    ATTENTION_OUTPUT = enum.auto()   # native Q*, K*, V*, W_O, O* at chosen positions (HeteroFold attn_calib)
-    ATTENTION_SCORES = enum.auto()   # attention mass per (layer, head block, key) at sampled queries (rwridge)
-    ATTENTION_PROBS = enum.auto()    # per-layer attention output / probabilities / hidden hooks (LossConfig per-layer)
+    ATTENTION_OUTPUT = enum.auto()  # native Q*, K*, V*, W_O, O* at chosen positions
+    ATTENTION_SCORES = enum.auto()  # attention mass per (layer, head block, key) at sampled queries
+    ATTENTION_PROBS = enum.auto()  # per-layer attention output / probabilities / hidden hooks
 
 
 class CapabilityError(RuntimeError):
@@ -192,8 +161,8 @@ class CapabilityError(RuntimeError):
 # ------------------------------------------------------------------------------------------------- outputs
 @dataclass
 class ForwardOut:
-    """``logits`` [B, k, V] (k = logits_to_keep), ``cache`` = the (extended) native cache, ``hidden`` = the requested
-    decoder-layer outputs [B, T, d_model] in ``hidden_layers`` order."""
+    """``logits`` [B, k, V] (k = logits_to_keep), ``cache`` = the extended native cache, ``hidden`` = requested layer
+    outputs."""
 
     logits: Tensor
     cache: NativeCache
@@ -202,9 +171,7 @@ class ForwardOut:
 
 @dataclass
 class PerLayerTrace:
-    """Per-layer tensors recorded by ``ModelAdapter.per_layer_capture`` during one forward (ATTENTION_PROBS), keyed by
-    layer id, at the forward's positions: ``attn_out`` [B, T, d_model] (o_proj output), ``attn_probs`` [B, H, T, S]
-    (eager softmax), ``hidden`` [B, T, d_model] (decoder layer output). Only requested kinds are filled."""
+    """Per-layer tensors from ``ModelAdapter.per_layer_capture``, keyed by layer id; only requested kinds are filled."""
 
     attn_out: dict[int, Tensor] = field(default_factory=dict)
     attn_probs: dict[int, Tensor] = field(default_factory=dict)
@@ -213,14 +180,8 @@ class PerLayerTrace:
 
 @dataclass
 class AttnProbe:
-    """Native attention of the receiver at query positions (ATTENTION_OUTPUT; HeteroFold teacher), per layer in
-    ``layers`` order, batch 1, detached, on CPU unless stated: ``q`` [H, Q, hd] post-q_norm with RoPE, ``k`` / ``v``
-    [n_kv, T, hd] native cache (k RoPE'd), ``o`` [Q, d_model] attention output after o_proj, ``w_o`` [d_model, H*hd].
-    ``scaling`` = softmax scale; GQA group size = H // n_kv.
-
-    ``q`` is the EFFECTIVE query: it includes every query scale the model applies after RoPE (Ministral3's Llama-4
-    ``1 + beta * log(1 + floor(pos / original_max))`` factor), so ``o = softmax(q k^T * scaling, causal) v W_o^T``
-    holds exactly per query (the contract test asserts it)."""
+    """Native receiver attention at query positions, per layer, batch 1, detached. ``q`` is the EFFECTIVE query (every
+    post-RoPE scale applied), so ``o = softmax(q k^T * scaling, causal) v W_o^T`` holds exactly."""
 
     layers: tuple[int, ...]
     q_positions: Tensor
@@ -234,12 +195,8 @@ class AttnProbe:
 
 # ------------------------------------------------------------------------------------------------- engine protocols
 class DecodeState(Protocol):
-    """Fixed-capacity per-slot decode storage of one adapter, allocated once per engine pass
-    (``ModelAdapter.new_decode_state``): GQA = a StaticCache ring (``kvt/models/gqa.py``, driven by
-    ``kvt/engine/ring.py``; CUDA-graph capturable); MLA = static latent + rope-key + indexer buffers
-    (``kvt/models/mla_dsa.py`` ``MlaDecodeState``, driven by ``kvt/engine/padded.py``; no per-step DynamicCache
-    copies). Positions are implicit: slot s's next token sits at ``lengths()[s]``; a prefix inserted into a slot holds
-    positions [0, length) (an unpadded prefix cache)."""
+    """Fixed-capacity per-slot decode storage of one adapter, allocated once per engine pass. Slot s's next token sits
+    at ``lengths()[s]``; an inserted prefix holds positions [0, length)."""
 
     n_slots: int
     capacity: int
@@ -254,25 +211,22 @@ class DecodeState(Protocol):
         ...
 
     def extend(self, slot: int, ids: Tensor) -> Tensor:
-        """Run ``ids`` [n] natively on top of ``slot`` (the question tail after a prefix); return the last token's
-        logits [V] fp32."""
+        """Run ``ids`` [n] natively on top of ``slot``; return the last token's logits [V] fp32."""
         ...
 
     def fill(self, slots: Sequence[int], prompts: Sequence[Tensor], start: int = 0) -> Tensor:
-        """Write each prompt [n_b] into its slot at columns ``start..start + n_b - 1`` (positions = columns; every slot
-        already holds the same first ``start`` columns: 0 = a fresh prompt, else one inserted document prefix) in one
-        batched forward; return each prompt's next-token logits [k, V] fp32. The engine batches refills through it."""
+        """Write each prompt into its slot at columns ``start..`` (every slot already holds the same first ``start``
+        columns) in one batched forward; return each prompt's next-token logits [k, V] fp32."""
         ...
 
     def step(self, ids: Tensor, active: Tensor) -> Tensor:
-        """One token per slot: ``ids`` [n_slots] int64, ``active`` [n_slots] bool. Returns logits [n_slots, V] fp32;
-        inactive slots are left unchanged and their logit rows are unspecified (engines ignore them)."""
+        """One token per slot; returns logits [n_slots, V] fp32. Inactive slots are unchanged and their logit rows
+        unspecified."""
         ...
 
     def compile_step(self, forward: Callable[..., object]) -> None:
-        """Graphable states only (``graphable`` True): run ``step``'s model call through ``forward`` (a
-        ``torch.compile``'d ``model.forward``) with the K/V and step-input buffers marked as static addresses, so CUDA
-        graphs capture; ``extend`` stays eager. Non-graphable states raise NotImplementedError."""
+        """Graphable states only: route ``step``'s model call through a compiled ``forward`` with static buffers so CUDA
+        graphs capture. Non-graphable states raise NotImplementedError."""
         ...
 
     def evict(self, slot: int) -> None:
@@ -281,36 +235,22 @@ class DecodeState(Protocol):
 
 
 class PrefixProvider(Protocol):
-    """The document prefix of a generation / choice request, built on the receiver. Native arms prefill the receiver;
-    mapped arms go through :func:`kvt.maps.bridge.mapped_prefix` (source prefill, ``to_slots``,
-    ``SlotMap.apply(dtype=map_dtype)``, ``from_slots(frozen=False)``); control arms prefill the adapted source.
-    Requests with equal ``key`` share one build (same doc, same arm)."""
+    """The document prefix of a request, built on the receiver (native, mapped or control arm). Requests with equal
+    ``key`` share one build."""
 
     key: str
     length: int
 
     def build(self, receiver: ModelAdapter, chunk: int | None = None) -> NativeCache:
-        """Batch-1 cache of the prefix on the receiver's layer devices at positions [0, length). ``chunk`` = the
-        receiver forward tokens the caller's memory plan allows (None: no plan; a speed / memory knob only, the
-        cache is the same up to float noise): a mapped prefix then never holds the source's whole-prefix slots."""
+        """Batch-1 prefix cache on the receiver's layer devices at positions [0, length). ``chunk`` is a memory knob
+        only: the cache is the same up to float noise."""
         ...
 
 
 # ------------------------------------------------------------------------------------------------- adapter
 class ModelAdapter(ABC):
-    """One loaded model bound to its architecture family. Classmethods run on CPU before any load.
-
-    Class attributes every adapter declares: ``kind`` (its registry name), ``capabilities``, ``engine``, ``ROUTES``
-    (same-kind slot routing: target slot -> the source slots it reads, slot-major; :func:`routing`), ``SLOT_SCHEME``
-    (a version tag of what its slots contain, hashed into stats / run keys next to ``MOMENTS_SCHEME``) and
-    ``left_padded_batches`` (False: the adapter's forward cannot take a left-padded batch, so batched callers fall
-    back to batch 1) and ``token_features`` (True: the adapter may be a SOURCE whose stage-1 design carries exact
-    token-identity features, ``kvt.maps.tokfeat``; ``kvt.fit.check_token_source`` refuses any other).
-
-    Instance attributes set by ``load``: ``spec``, ``model``, ``tok``, ``cache``, ``placement``, ``layer_devices``,
-    ``prefill_chunk``, ``dtype`` (the compute / cache dtype: what ``from_slots`` callers pass for the receiver's cache
-    and decode buffers use) and ``rope_provenance`` (the result of :meth:`rope_selfcheck`, which ``load`` runs last;
-    records store it)."""
+    """One loaded model bound to its architecture family; classmethods run on CPU before any load. Instance attributes
+    (``spec``, ``model``, ``tok``, ``cache``, ``dtype``, ``rope_provenance``, ...) are set by ``load``."""
 
     capabilities: ClassVar[Capability]
     engine: ClassVar[Literal["ring", "padded"]]
@@ -336,7 +276,7 @@ class ModelAdapter(ABC):
 
     @classmethod
     def check_options(cls, options: Mapping[str, object]) -> None:
-        """Validate ``ModelSpec.adapter_options`` on CPU (``--plan``). Default: the adapter takes no options."""
+        """Validate ``ModelSpec.adapter_options`` on CPU; default: no options allowed."""
         if options:
             raise ValueError(f"{cls.__name__} takes no adapter options, got {sorted(options)}")
 
@@ -349,11 +289,8 @@ class ModelAdapter(ABC):
     @abstractmethod
     def load(cls, spec: ModelSpec, placement: Placement, *, train: bool = False,
              prefill_chunk: int | None = None) -> ModelAdapter:
-        """Load weights at ``spec.revision`` over ``placement`` (``kvt/models/placement.py`` device map; FP8 per
-        ``spec.weights``). ``train=True``: frozen weights but autograd-capable forward (inputs may carry grad).
-        ``spec.hf_id`` / ``spec.tokenizer_id`` may be a LOCAL checkpoint directory (the revision is then not checked):
-        load through ``from_pretrained`` / ``AutoConfig.from_pretrained``, and resolve FP8 shard files with a helper
-        that accepts a local directory, never through hub-only download APIs."""
+        """Load weights at ``spec.revision`` over ``placement``; ``train=True`` = frozen weights with an
+        autograd-capable forward. ``hf_id`` may be a local checkpoint directory (never use hub-only download APIs)."""
 
     @property
     def input_device(self) -> torch.device:
@@ -367,46 +304,34 @@ class ModelAdapter(ABC):
     @abstractmethod
     def forward(self, ids: Tensor, cache: NativeCache, *, position_ids: Tensor, attention_mask: Tensor | None = None,
                 logits_to_keep: int | slice = 1, hidden_layers: Sequence[int] = ()) -> ForwardOut:
-        """One forward of ``ids`` [B, T] on top of ``cache`` (extended in place). ``attention_mask`` is the 2-D
-        [B, past + T] padding mask (left padding) or None."""
+        """One forward of ``ids`` [B, T] on top of ``cache`` (extended in place); ``attention_mask`` = 2-D [B, past + T]
+        left-padding mask or None."""
 
     def prefill(self, ids: Tensor, *, cache: NativeCache | None = None, attention_mask: Tensor | None = None,
                 position_ids: Tensor | None = None, logits_to_keep: int = 1, chunk: int | None = None) -> ForwardOut:
-        """``forward`` in chunks of ``chunk`` (None = ``self.prefill_chunk``) query tokens (exact: causal attention
-        per chunk on the growing cache). Adapters with extra cache bookkeeping (MLA indexer) override."""
+        """``forward`` in chunks of ``chunk`` query tokens (None = ``self.prefill_chunk``); exact."""
         return chunked_prefill(self, ids, cache=cache, chunk=chunk or self.prefill_chunk,
                                attention_mask=attention_mask, position_ids=position_ids, logits_to_keep=logits_to_keep)
 
     @abstractmethod
     def to_slots(self, cache: NativeCache, *, stride: int = 1, positions: Tensor | None = None) -> Slots:
-        """RoPE-free slot features of cache columns 0, stride, 2*stride, ... : slot -> per layer [B, T', width] in the
-        cache dtype. The strip runs in float32 and rounds once to the cache dtype (DECISIONS #24 B1).
-
-        ``positions`` [B, T] int64 = the token position of every cache column per row (a left-padded batch: pad
-        columns clamped to 0, real tokens at 0..len-1); the strip uses ``positions[:, ::stride]``. None = column t holds
-        position t, which is only true for an unshifted cache: every adapter marks a cache whose columns may hold other
-        positions (:func:`mark_shifted`, from :func:`shifted_feed` or ``from_slots`` at other positions) and raises
-        ValueError on a marked cache when ``positions`` is None (B2)."""
+        """RoPE-free slot features of cache columns 0, stride, 2*stride, ...: slot -> per layer [B, T', width].
+        ``positions`` [B, T] is required on a shifted cache (:func:`mark_shifted`), else ValueError."""
 
     @abstractmethod
     def from_slots(self, slots: Slots, *, positions: Tensor, dtype: torch.dtype, frozen: bool) -> NativeCache:
-        """Re-apply RoPE at token ``positions`` ([T] or [B, T] int64; left-padded rows: pad columns clamped to 0),
-        cast to ``dtype`` and place each layer on its device. ``frozen=True``: a grad-carrying immutable prefix that
-        later forwards extend without copying (stage 2); ``frozen=False``: a plain cache (eval)."""
+        """Re-apply RoPE at token ``positions``, cast to ``dtype`` and place layers on their devices. ``frozen=True`` =
+        grad-carrying immutable prefix (stage 2); False = a plain cache (eval)."""
 
     def capture_slots(self, ids: Tensor, *, stride: int = 1, chunk: int | None = None) -> Slots:
-        """Stage-1 capture of unpadded ``ids`` [B, T]: the RoPE-free slots of one prefill at positions 0..T-1, every
-        ``stride``-th column, ``chunk`` query tokens per forward on the growing cache (None = ``prefill_chunk``;
-        ``kvt.stats.capture.capture_chunk`` sizes it from free memory). ``kvt/stats/capture.py`` calls only this and
-        :meth:`capture_chunks` (an adapter whose native prefill is not the best capture path overrides them)."""
+        """Stage-1 capture of unpadded ``ids`` [B, T]: RoPE-free slots of one prefill at positions 0..T-1, every
+        ``stride``-th column. The only capture entry point besides :meth:`capture_chunks`."""
         out = self.prefill(ids, logits_to_keep=1, chunk=chunk)
         return self.to_slots(out.cache, stride=stride)
 
     def capture_chunks(self, ids: Tensor, *, stride: int, chunk: int) -> Iterator[Slots]:
-        """:meth:`capture_slots` piece by piece: piece n = the slots of tokens [n * chunk, (n + 1) * chunk) (``chunk``
-        a multiple of ``stride``), so a caller that consumes the pieces in turn (the held-out pass) never holds the
-        whole doc's slots. Default: one capture, sliced; an adapter that can strip each forward's new columns
-        (GqaAdapter) streams them instead."""
+        """:meth:`capture_slots` piece by piece (tokens [n * chunk, (n + 1) * chunk)), so the caller never holds the
+        whole doc's slots; ``chunk`` must be a multiple of ``stride``."""
         with torch.no_grad():
             whole = self.capture_slots(ids, stride=stride, chunk=chunk)
         rows, per = int(next(t for v in whole.values() for t in v if t is not None).shape[1]), chunk // stride
@@ -414,41 +339,33 @@ class ModelAdapter(ABC):
             yield {s: [None if t is None else t[:, r:r + per] for t in v] for s, v in whole.items()}
 
     def capture_bytes(self) -> tuple[int, int]:
-        """(KV-cache bytes, forward activation bytes) per token of a no-grad prefill: sizing only
-        (``kvt.stats.capture.capture_chunk``). Default: the cache spec's slots in the model dtype and 0 = unknown
-        activations (the capture then chunks by ``prefill_chunk`` only)."""
+        """(KV-cache bytes, activation bytes) per token of a no-grad prefill, for sizing; 0 = unknown."""
         return self.dtype.itemsize * sum(s.width * len(s.layers) for s in self.cache.slots), 0
 
     def slot_rows(self, slot: str, total: int) -> int:
-        """How many of the LAST positions of slot ``slot`` ``from_slots`` reads when the cache holds ``total``
-        positions (a sliding-window layer keeps only its tail): what a map must compute (``kvt.maps.bridge.
-        mapped_cache``). Default: every position."""
+        """How many of the LAST ``total`` positions of ``slot`` ``from_slots`` reads (sliding windows keep only the
+        tail). Default: all."""
         return int(total)
 
     def cache_bytes(self, tokens: int) -> int:
-        """Bytes of the native cache after a ``tokens``-token no-grad prefill: sizing only (``capture_chunk``, the nu
-        sweep's map room). Default: ``capture_bytes()[0]`` per token (a cache that holds every position)."""
+        """Native cache bytes after a ``tokens``-token no-grad prefill (sizing only)."""
         return self.capture_bytes()[0] * int(tokens)
 
     def mappable_prefix(self, length: int) -> int:
-        """The longest prefix length <= ``length`` the cache can be split at (a block cache rounds down to a block
-        boundary). Default: every length."""
+        """Longest prefix length <= ``length`` the cache can be split at. Default: ``length``."""
         return int(length)
 
     def clone_cache(self, cache: NativeCache, n: int = 1) -> NativeCache:
-        """An independent copy of ``cache``; ``n`` > 1 repeats every batch row ``n`` times (row-major). The only
-        place outside an adapter's own code that copies a native cache."""
+        """An independent copy of ``cache``; ``n`` > 1 repeats each batch row ``n`` times. The only place outside
+        adapters that copies a native cache."""
         out = copy.deepcopy(cache)
         if n > 1:
             out.batch_repeat_interleave(n)
         return out
 
     def rope_selfcheck(self, **kwargs: object) -> Mapping[str, object]:
-        """The load-time RoPE self-check of ``scratchpads/cleanup/rope_audit.md`` section 4 for every slot with RoPE
-        (:func:`kvt.models.rope.rope_selfcheck`): the codecs equal the live rotary module, an 8-token prefill at
-        positions 0 and at a large P strips to the same layer-0 content, and a slot round trip reproduces the cache.
-        Raises on failure; returns the provenance (per slot: the RopeSpec, an inv_freq hash and the measured errors).
-        ``load`` calls it last and stores the result in ``rope_provenance``."""
+        """Load-time RoPE self-check of every RoPE'd slot against the live rotary module; raises on failure, returns the
+        provenance ``load`` stores in ``rope_provenance``."""
         from kvt.models.rope import rope_selfcheck
 
         return rope_selfcheck(self, **kwargs)  # type: ignore[arg-type]
@@ -458,14 +375,12 @@ class ModelAdapter(ABC):
         """Static decode storage for ``n_slots`` rows of up to ``capacity`` tokens."""
 
     def prepare_decode(self) -> None:
-        """One-time preparation of the model for decode states (e.g. GQA's fused q / k / v weights), run by the engine
-        BEFORE it sizes a state from free memory, so the state's budget sees what the preparation allocates. Default:
+        """One-time model preparation for decode states, run before the engine sizes a state from free memory. Default:
         nothing."""
         return None
 
     def decode_bytes(self) -> tuple[int, int]:
-        """(bytes per token, fixed bytes per slot) of :meth:`new_decode_state` storage, which the engine sizes its
-        fixed-capacity states by. Default: every cache slot's bytes per token, nothing fixed (GQA, MLA)."""
+        """(bytes per token, fixed bytes per slot) of :meth:`new_decode_state` storage."""
         return self.cache.bytes_per_token(), 0
 
     @abstractmethod
@@ -478,8 +393,7 @@ class ModelAdapter(ABC):
 
     @abstractmethod
     def o_proj_inputs(self, ids: Tensor, cache: NativeCache, layers: Sequence[int]) -> list[Tensor]:
-        """Last-position o_proj inputs [B, H*hd] per layer of a forward of ``ids`` on ``cache`` (select_k's
-        attention-output cosine tie-break). Every adapter has this; not a capability."""
+        """Last-position o_proj inputs [B, H*hd] per layer of a forward of ``ids`` on ``cache``."""
 
     def attention_probe(self, ids: Tensor, layers: Sequence[int], q_positions: Tensor) -> AttnProbe:
         """Native attention at ``q_positions`` of one forward of ``ids`` [1, T] (ATTENTION_OUTPUT)."""
@@ -487,17 +401,14 @@ class ModelAdapter(ABC):
 
     def attention_mass(self, ids: Tensor, *, query_every: int, min_gap: int, sinks: int, stride: int,
                        query_block: int) -> Tensor:
-        """Retrieval attention mass [L, heads, ceil(T / stride)] fp32 of one native forward of ``ids`` [1, T]: per
-        key t, softmax mass from sampled queries q >= t + min_gap (every ``query_every`` from ``min_gap``), summed
-        over each head block's query heads and each stride window; keys t < ``sinks`` get 0 (ATTENTION_SCORES).
-        ``heads`` = ``cache.slots[0].heads`` (GQA: n_kv, query heads summed per KV group; MLA: 1, all heads summed);
-        keys t > T - 1 - min_gap get exactly 0; the result does not depend on ``query_block`` (a memory bound only)."""
+        """Retrieval attention mass [L, heads, ceil(T / stride)] fp32 per key from sampled queries q >= t + min_gap
+        (ATTENTION_SCORES); keys < ``sinks`` get 0, independent of ``query_block``."""
         raise CapabilityError(type(self), Capability.ATTENTION_SCORES)
 
     def per_layer_capture(self, layers: Sequence[int], *, attn_out: bool, attn_probs: bool,
                           hidden: bool) -> AbstractContextManager[PerLayerTrace]:
-        """Hooks recording the requested per-layer tensors of the forwards run inside the context
-        (ATTENTION_PROBS; ``attn_probs`` forces eager attention on those layers)."""
+        """Hooks recording the requested per-layer tensors of forwards inside the context (ATTENTION_PROBS;
+        ``attn_probs`` forces eager attention)."""
         raise CapabilityError(type(self), Capability.ATTENTION_PROBS)
 
 
@@ -506,7 +417,7 @@ CROSS_ROUTES: dict[tuple[str, str], Mapping[str, tuple[str, ...]]] = {}
 """(source kind, receiver kind) -> routing table for pairs of DIFFERENT adapter kinds. Empty: cross-family pairs are
 refused until a table is added here."""
 
-# TRANSITIONAL (deleted once GqaAdapter and the test fakes declare ``ROUTES``; MLA declares its own).
+# Transitional: adapters without ``ROUTES``.
 _UNDECLARED_ROUTES: dict[str, Mapping[str, tuple[str, ...]]] = {"gqa": {"k": ("k",), "v": ("v",)}}
 
 
@@ -528,9 +439,8 @@ def _same_kind_routes(a: type[ModelAdapter] | str) -> Mapping[str, tuple[str, ..
 
 
 def route_table(src: type[ModelAdapter] | str, tgt: type[ModelAdapter] | str) -> Mapping[str, tuple[str, ...]]:
-    """The routing table of a (source, receiver) adapter pair, by class or kind name: the receiver's ``ROUTES`` for
-    the same kind, :data:`CROSS_ROUTES` otherwise. Cross-family pairs without a table raise NotImplementedError
-    (refused at DAG build)."""
+    """Routing table of a (source, receiver) adapter pair: the receiver's ``ROUTES`` for the same kind,
+    :data:`CROSS_ROUTES` otherwise (NotImplementedError when missing)."""
     sk, tk = _kind(src), _kind(tgt)
     if sk == tk:
         return _same_kind_routes(tgt)
@@ -541,10 +451,8 @@ def route_table(src: type[ModelAdapter] | str, tgt: type[ModelAdapter] | str) ->
 
 def routing(src: type[ModelAdapter] | str, tgt: type[ModelAdapter] | str, src_spec: CacheSpec,
             tgt_spec: CacheSpec) -> Routing:
-    """Target slot -> source slots it reads (slot-major order), for every MAPPED slot of ``tgt_spec``
-    (:func:`route_table`). Each route must be well-formed: the source slots exist, a ``state`` slot reads only
-    ``state`` slots (and token slots only non-state ones), spans are equal, and RoPE'd slots agree on
-    ``rope_interleave`` (their stripped bases differ by a permutation otherwise)."""
+    """Target slot -> source slots it reads (slot-major) for every mapped target slot; validates existence, state/token
+    kind, span and ``rope_interleave`` agreement."""
     table = route_table(src, tgt)
     out: Routing = {}
     for t in tgt_spec.slots:
@@ -569,15 +477,13 @@ def routing(src: type[ModelAdapter] | str, tgt: type[ModelAdapter] | str, src_sp
 
 
 def input_order(sources: tuple[str, ...], band: Sequence[int]) -> tuple[tuple[int, str], ...]:
-    """``SlotLayerMap.inputs`` for a target slot reading ``sources`` over source layers ``band``: SLOT-MAJOR,
-    ((b1, s1), ..., (bn, s1), (b1, s2), ..., (bn, s2))."""
+    """``SlotLayerMap.inputs`` for one target slot: SLOT-MAJOR over ``sources`` x ``band``."""
     return tuple((layer, slot) for slot in sources for layer in band)
 
 
 def feature_groups(route: Routing, src_spec: CacheSpec) -> tuple[FeatureGroup, ...]:
-    """Union-find over source slots co-read by one target slot: GQA ``k``, ``v``; MLA ``rope_k+latent``. Groups and
-    their slots are ordered by first appearance in ``route``. Slots of a group on different layers (Gemma-4
-    ``stage1.band = "type_abs_depth"``: own K/V and the KV-shared layers' h) get ``FeatureGroup.slot_layers``."""
+    """Union-find over source slots co-read by one target slot, ordered by first appearance in ``route``; slots on
+    different layers get ``FeatureGroup.slot_layers``."""
     parent: dict[str, str] = {}
 
     def find(s: str) -> str:
@@ -614,8 +520,7 @@ def feature_groups(route: Routing, src_spec: CacheSpec) -> tuple[FeatureGroup, .
     return tuple(out)
 
 
-# ------------------------------------------------------------------------------------------------- start tokens
-# ------------------------------------------------------------------------------------------------- shifted caches (B2)
+# ------------------------------------------------------------------------------------------------- shifted caches
 SHIFTED_ATTR = "_kvt_columns_shifted"
 """Attribute set (True) on a native cache whose column t may not hold token position t."""
 
@@ -630,9 +535,8 @@ def is_shifted(cache: NativeCache) -> bool:
 
 
 def shifted_feed(past: int, position_ids: Tensor, attention_mask: Tensor | None) -> bool:
-    """Whether a forward of ``position_ids`` [B, T] on a cache of ``past`` columns leaves some column != its token
-    position: a 2-D mask with a pad before a real token (left padding; right padding keeps column = position), or
-    positions other than ``past .. past + T - 1``. Adapters call it in ``forward`` and :func:`mark_shifted` the cache."""
+    """Whether a forward of ``position_ids`` on a ``past``-column cache leaves some column != its token position (left
+    padding or non-contiguous positions); adapters then :func:`mark_shifted` the cache."""
     if attention_mask is not None and attention_mask.ndim == 2:
         m = attention_mask.bool()
         if bool((~m[:, :-1] & m[:, 1:]).any()):
@@ -647,11 +551,8 @@ _NO_CUDNN: contextvars.ContextVar[bool] = contextvars.ContextVar("kvt_sdpa_no_cu
 
 
 def sdpa_first() -> AbstractContextManager[None]:
-    """The SDPA backend priority of every adapter forward: cuDNN's fused attention first (about 1.9x flash at 32k
-    causal GQA on Hopper, forward and backward), then flash, mem-efficient, math, keeping only the backends that work
-    on the current CUDA device (:func:`sdpa_backends`). A shape or mask a kept backend refuses falls through to the
-    next (CPU: math). The same causal softmax with another tiling: outputs agree to bf16 rounding
-    (tests/perf_eq/stage1_r2_gpu_check.py). Inside :func:`sdpa_no_cudnn` cuDNN is left out (flash first)."""
+    """SDPA backend priority of every adapter forward: cuDNN, flash, mem-efficient, math (only backends that pass
+    :func:`sdpa_backends`); outputs agree to bf16 rounding."""
     from torch.nn.attention import SDPBackend, sdpa_kernel
 
     order = sdpa_backends(torch.cuda.current_device() if torch.cuda.is_available() else None)
@@ -662,12 +563,8 @@ def sdpa_first() -> AbstractContextManager[None]:
 
 @contextlib.contextmanager
 def sdpa_no_cudnn() -> Iterator[None]:
-    """Adapter forwards inside run without cuDNN attention (flash, mem-efficient, math, in :func:`sdpa_first`'s
-    order). For one-off sequence lengths (stage 2's single-sequence teacher / source prefills): cuDNN builds a new
-    plan per new shape, about 0.5 s of host time per forward on H200 (64 layers share it), which a forward of a
-    length never seen again pays in full; repeated shapes (stage-1 capture at a fixed context) keep cuDNN, whose plan
-    is cached. Same causal softmax, another tiling: outputs agree to bf16 rounding (both backends pass
-    :func:`_check_sdpa`); no key or result format changes (``docs/perf_logs/tp-perf2``)."""
+    """Run adapter forwards inside without cuDNN attention; for one-off sequence lengths, where cuDNN's per-shape plan
+    build dominates. Outputs agree to bf16 rounding."""
     tok = _NO_CUDNN.set(True)
     try:
         yield
@@ -676,11 +573,8 @@ def sdpa_no_cudnn() -> Iterator[None]:
 
 
 def sdpa_checkpoint_context() -> tuple[AbstractContextManager[None], AbstractContextManager[None]]:
-    """``torch.utils.checkpoint`` ``context_fn``: (forward, recompute) contexts of a checkpointed module. Its recompute
-    runs in backward, outside the forward's :func:`sdpa_first`; it re-enters the same priority (with the forward's
-    :func:`sdpa_no_cudnn` state) so both passes pick the same kernel. Another kernel saves tensors of another shape:
-    CheckpointError on Gemma-4's masked sliding attention, cuDNN forward vs mem-efficient recompute, every stage 2 on
-    the 4x H200 (2026-10-23)."""
+    """``torch.utils.checkpoint`` ``context_fn``: the recompute re-enters the forward's SDPA priority (and no-cuDNN
+    state) so both passes pick the same kernel (else CheckpointError)."""
     no_cudnn = _NO_CUDNN.get()
 
     @contextlib.contextmanager
@@ -700,8 +594,8 @@ SDPA_TOL = 2e-2
 
 
 def sdpa_backends(index: int | None) -> tuple[Any, ...]:
-    """The SDPA priority list for CUDA device ``index`` (None: CPU, every backend; math is used there): cuDNN,
-    flash, mem-efficient, each kept when it passes its once-per-process check (``kvt.models.kernels``), then math."""
+    """SDPA priority list for CUDA device ``index`` (None: CPU): fused backends that pass their once-per-process check,
+    then math."""
     from torch.nn.attention import SDPBackend
 
     from kvt.models import kernels
@@ -715,9 +609,8 @@ def sdpa_backends(index: int | None) -> tuple[Any, ...]:
 
 
 def _check_sdpa(backend: Any, dev: torch.device) -> str | None:
-    """None when ``backend`` runs every attention shape the adapters use (causal; lower-right GQA on a longer cache,
-    as ``kvt.models.gqa``; a boolean mask; q/k head dim != v head dim, as MLA) forward and backward on ``dev`` and
-    matches math in fp32; a shape it refuses ("No available kernel") is fine, SDPA then falls through."""
+    """None when ``backend`` runs every adapter attention shape forward and backward on ``dev`` and matches fp32 math; a
+    refused shape is fine (SDPA falls through)."""
     import warnings
 
     import torch.nn.functional as F
@@ -763,10 +656,8 @@ def _check_sdpa(backend: Any, dev: torch.device) -> str | None:
 def chunked_prefill(adapter: ModelAdapter, ids: Tensor, *, cache: NativeCache | None, chunk: int | None,
                     attention_mask: Tensor | None = None, position_ids: Tensor | None = None,
                     logits_to_keep: int = 1) -> ForwardOut:
-    """Feed ``ids`` [B, T] to ``adapter.forward`` ``chunk`` query tokens at a time on a growing cache (``chunk`` None
-    = one forward). ``attention_mask`` (optional) is the 2-D [B, past + T] mask; default positions continue from the
-    cache length (or from the mask's cumulative count when a mask is given). Returns the last chunk's ForwardOut
-    with ``logits`` = the last ``logits_to_keep`` positions over all chunks."""
+    """Feed ``ids`` [B, T] to ``adapter.forward`` ``chunk`` query tokens at a time on a growing cache. Returns the last
+    chunk's ForwardOut with ``logits`` = the last ``logits_to_keep`` positions over all chunks."""
     if cache is None:
         cache = adapter.new_cache(ids.shape[0])
     total = ids.shape[1]

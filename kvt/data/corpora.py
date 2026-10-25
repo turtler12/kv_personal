@@ -1,11 +1,6 @@
-"""Stage-1 doc sets and corpus-mode stage-2 docs of a model pair, through the DocSource plug-ins
-(``kvt/data/sources.py``) and the token-count cache.
-
-Both models of a pair read the SAME token ids (they share a tokenizer, checked by fingerprint at ``kvt run --plan``),
-so selection runs once with that tokenizer. Raw sequences (pool / hf docs, corpus docs) open with the models'
-``seq_prefix``, which must therefore be identical on both sides; task docs are chat sequences in the DECODING model's
-chat format (the receiver's), as its eval prompts are.
-"""
+"""Stage-1 doc sets and corpus-mode stage-2 docs of a model pair, through the DocSource plug-ins and the token-count
+cache. Both models read the SAME token ids (shared tokenizer), so raw sequences open with an identical ``seq_prefix``;
+task docs are chats in the receiver's chat format."""
 
 from __future__ import annotations
 
@@ -39,8 +34,8 @@ def stage1_docs(cfg: DocSetConfig, source: ModelSpec, receiver: ModelSpec, tok: 
 
 def corpus_docs(cfg: CorpusData, source: ModelSpec, receiver: ModelSpec, tok: PreTrainedTokenizerBase,
                 stage1: DocSet, rules: DocRules) -> tuple[tuple[Doc, ...], tuple[Doc, ...]]:
-    """(train, held-out) corpus docs; ``doc_overlap = "exclude"`` drops every stage-1 doc (train + select) by doc id,
-    ``"allow"`` takes the first docs in key order whether or not stage 1 used them."""
+    """(train, held-out) corpus docs; ``doc_overlap = "exclude"`` drops every stage-1 doc by doc id, ``"allow"`` keeps
+    them."""
     exclude = frozenset(d.id for d in (*stage1.train, *stage1.select)) if cfg.doc_overlap == "exclude" else frozenset()
     return doc_source(cfg.source, rules, for_spec(receiver)).corpus(cfg, tok, raw_prefix(source, receiver, tok),
                                                                     exclude)

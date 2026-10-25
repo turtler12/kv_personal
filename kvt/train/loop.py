@@ -1,27 +1,9 @@
-"""The one stage-2 optimizer loop (kl_distill; the lora_kl control): deterministic example order from the step, lr
-schedule, held-out checks, the stop rule (``kvt.train.stopping``), the best snapshot, Checkpoint resume and the
-runner's stop signal. Port of the old ``distill.distill_artifact`` loop.
+"""The one stage-2 optimizer loop (kl_distill; the lora_kl control): deterministic order, lr schedule, held-out
+checks, stop rule, best snapshot, checkpoint resume and the runner's stop signal.
 
-Step ``s`` (0-based: ``s`` optimizer steps done before it) trains on examples ``(s * eff_batch + j) % n_train`` for
-``j < eff_batch`` (``GlobalsConfig.stage2.order = "cyclic"``) at lr :func:`lr_at` ``(s)``, clips the global grad norm
-to ``grad_clip`` and takes one AdamW step (betas / eps: ``GlobalsConfig.stage2``). Held-out checks run before training
-(keyed 0, when ``stage2.heldout_at_step0``: the untrained start, e.g. the stage-1 map, is a candidate) and after every
-``HeldoutConfig.every``-th step and the last one (keyed by the steps done); a new best is snapshotted. The result holds
-the best snapshot.
-
-Resume (``ckpt.save(ckpt_name, ...)`` at a check at most every ``ckpt_every_s`` seconds (0 = every check), and when
-pausing): the parameters, the AdamW state, the best snapshot, the stopper and the steps done (floats as
-``float.hex``). A resumed run continues at the saved step and is the uninterrupted run up to float noise (the order
-and the schedule are functions of the step).
-
-Stop signal (checked after every step): ``finalize`` = stop now and return the best so far; ``pause`` = save the state
-and raise :class:`TrainingPaused` (the step exits; a re-run resumes).
-
-Tensor parallelism (``kvt.train.parallel``; a TrainableMap of a head-sharded receiver, ``params.tp``): after backward
-the shared gradients are all-reduced and the clip uses the whole map's norm (:class:`~kvt.train.parallel.GradSync`);
-held-out values, the stop signal and save decisions are rank 0's on every rank; each rank saves and resumes its own
-columns under :func:`~kvt.train.parallel.rank_name` (a resume needs every rank's state at the same step). At TP 1 none
-of this runs.
+Example order and lr are pure functions of the step, so a resumed run equals the uninterrupted one up to float noise.
+Under tensor parallelism gradients are all-reduced, the clip uses the whole-map norm, and rank 0 decides; each rank
+saves its own columns.
 """
 
 from __future__ import annotations
@@ -48,8 +30,7 @@ class TrainingPaused(RuntimeError):
 
 
 def stage2_rules() -> Stage2Rules:
-    """``GlobalsConfig.stage2`` (``load_globals()``, the root the run keys hash) after refusing a rule value this code
-    does not implement (the single-value rules are Literals so a new value fails here, not silently)."""
+    """``GlobalsConfig.stage2``, refusing any rule value this code does not implement."""
     r = load_globals().stage2
     if (r.rows, r.order, r.heldout_metric) != ("after_token", "cyclic", "forward_kl"):
         raise NotImplementedError(f"stage 2 implements rows after_token, order cyclic, heldout_metric forward_kl; got "
@@ -58,13 +39,13 @@ def stage2_rules() -> Stage2Rules:
 
 
 def ckpt_every_s(speed: SpeedConfig) -> float:
-    """Seconds between resume saves (``SpeedConfig.ckpt_every_s``; ``auto`` = 0: every held-out check)."""
+    """Seconds between resume saves (``auto`` = 0: every held-out check)."""
     return 0.0 if speed.ckpt_every_s == "auto" else float(speed.ckpt_every_s)
 
 
 def lr_at(step: int, optim: OptimConfig) -> float:
-    """lr of optimizer step ``step`` (0-based): linear warmup over ``warmup_steps`` steps, then constant or cosine to 0
-    at ``steps`` (old ``distill._cosine_lr``)."""
+    """lr of 0-based optimizer step ``step``: linear warmup over ``warmup_steps``, then constant or cosine to 0 at
+    ``steps``."""
     warmup = optim.warmup_steps
     if step < warmup:
         return optim.lr * (step + 1) / warmup
@@ -101,7 +82,7 @@ def optim_tensors(named: Sequence[tuple[str, nn.Parameter]], opt: torch.optim.Op
 
 def load_optim_tensors(tensors: dict[str, Tensor], named: Sequence[tuple[str, nn.Parameter]],
                        opt: torch.optim.Optimizer) -> None:
-    """Inverse of :func:`optim_tensors` (into the live parameters and optimizer)."""
+    """Inverse of :func:`optim_tensors`."""
     with torch.no_grad():
         for n, p in named:
             p.copy_(tensors[f"p.{n}"].to(p.device, p.dtype))
@@ -123,7 +104,7 @@ def _load(ckpt: Checkpoint, name: str, named: list[tuple[str, nn.Parameter]], op
           tracker: PatienceTracker) -> tuple[int, dict[str, Tensor]] | None:
     got = ckpt.load(name)
     done = None if got is None else got[1].get("done")
-    same = agree_flag(agree(done) == done)           # tensor parallel: every rank's state at one step (or none)
+    same = agree_flag(agree(done) == done)  # tensor parallel: every rank's state at one step (or none)
     if got is None or not same:
         return None
     tensors, state = got
@@ -139,13 +120,10 @@ def train_loop(params: nn.Module, train: Sequence[Example], *, optim: OptimConfi
                heldout_kl: Callable[[], float], ckpt: Checkpoint, ckpt_name: str, stop_signal: StopSignal,
                log: Callable[[str], None], save_every_s: float = 0.0,
                heldout_kl0: Callable[[], float] | None = None) -> LoopResult:
-    """Train the trainable parameters of ``params`` to the stop rule (module doc).
+    """Train ``params`` to the stop rule; ``step_loss`` may backprop itself (return detached) or return a loss needing
+    grad.
 
-    ``step_loss(examples)`` gets one step's ``eff_batch`` examples and returns the step loss. It may backpropagate it
-    itself, e.g. in padded micro-batches, and return it detached; a returned loss that still requires grad is
-    backpropagated here. ``heldout_kl()`` = the selection metric of the CURRENT parameters (no grad);
-    ``heldout_kl0()`` = the step-0 one (default ``heldout_kl``; a caller may serve it from a cache). Resume state
-    goes through ``ckpt`` (whose ``job_key`` / ``fields`` pin the run) under ``ckpt_name``."""
+    ``heldout_kl()`` is the selection metric of the current parameters (no grad); resume state is pinned by ``ckpt``."""
     named = [(n, p) for n, p in params.named_parameters() if p.requires_grad]
     if not named:
         raise ValueError("train_loop: nothing to train")
@@ -155,7 +133,7 @@ def train_loop(params: nn.Module, train: Sequence[Example], *, optim: OptimConfi
     opt = torch.optim.AdamW(plist, lr=optim.lr, betas=tuple(rules.betas), eps=rules.eps,  # type: ignore[arg-type]
                             weight_decay=optim.weight_decay)
     tracker = stopper(stop)
-    sync = grad_sync(params)                 # tensor parallel only (module doc)
+    sync = grad_sync(params)
     ckpt_name = rank_name(ckpt_name)
 
     def snapshot() -> dict[str, Tensor]:

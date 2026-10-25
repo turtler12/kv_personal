@@ -1,14 +1,7 @@
-"""Stage1 Recolor (HeteroFold base): per target layer and slot, the closed-form moment-matching affine map over the fixed
-source neighbourhood {pi - radius, pi, pi + radius} (paper Eq. 1-2, clipped and de-duplicated, ascending), read off
-the fp64 moments with target covariances (``target_cov``): whiten the source, rotate onto the whitened target
-(orthogonal Procrustes), recolor to the target covariance. Ports ``~/kvt_ref/kvt/moment_match.py``
-(``recolor_from_moments``) and ``mapper.fit_heterofold_map_from_moments`` (population covariances /N in fp64, cast to
-``GlobalsConfig.fit.solve_dtype``, eigenvalue floor ``jitter * (mean diag + jitter)``).
-
-Needs no receiver capability (``requires = NONE``): it is pure moment algebra over cache slots, so it runs on MLA
-pairs too (DECISIONS #1, the user's decision). Only ``attn_calib`` and the per-layer stage-2 losses are
-capability-gated.
-"""
+"""Stage1 Recolor (HeteroFold base): per target layer and slot, the closed-form moment-matching affine map over the
+source neighbourhood {pi - radius, pi, pi + radius}: whiten the source, rotate onto the whitened target (orthogonal
+Procrustes), recolor to the target covariance, all from the fp64 moments with target covariances.
+Pure moment algebra, so it needs no receiver capability (runs on MLA pairs too)."""
 
 from __future__ import annotations
 
@@ -26,8 +19,8 @@ from kvt.stats.base import GroupMoments
 
 
 def alignment_neighbourhood(target_layer: int, n_source: int, n_target: int, *, radius: int) -> tuple[int, ...]:
-    """HeteroFold layer alignment: pi(t) = round(t (S-1)/(T-1)) (Python round, half to even, as the old code; 0 when
-    T == 1) and the source positions clip_[0, S-1]{pi - radius, pi, pi + radius}, de-duplicated, ascending."""
+    """HeteroFold layer alignment: source positions clip_[0, S-1]{pi - radius, pi, pi + radius} with
+    pi(t) = round(t (S-1)/(T-1)) (half to even; 0 when T == 1), de-duplicated, ascending."""
     center = 0 if n_target <= 1 else round(target_layer * (n_source - 1) / (n_target - 1))
     return tuple(sorted({min(max(center + off, 0), n_source - 1) for off in (-radius, 0, radius)}))
 
@@ -40,8 +33,8 @@ def _symmetric_power(matrix: Tensor, power: float, *, floor: float) -> Tensor:
 
 
 def recolor_from_moments(cov_x: Tensor, cov_y: Tensor, cov_xy: Tensor, *, jitter: float) -> Tensor:
-    """The Recolor matrix A [p, d] (``moment_match.recolor_from_moments``): ``A = Sx^-1/2 U Q^T Sy^1/2`` with
-    ``U S Q^T = svd(Sx^-1/2 Sxy Sy^-1/2)``; floors ``jitter * (mean diag + jitter)`` keep the inverse roots finite."""
+    """The Recolor matrix A [p, d] = ``Sx^-1/2 U Q^T Sy^1/2`` with ``U S Q^T = svd(Sx^-1/2 Sxy Sy^-1/2)``; jitter floors
+    keep the inverse roots finite."""
     floor_x = jitter * (torch.diagonal(cov_x).mean().clamp_min(0.0) + jitter)
     floor_y = jitter * (torch.diagonal(cov_y).mean().clamp_min(0.0) + jitter)
     inv_sqrt_x = _symmetric_power(cov_x, -0.5, floor=float(floor_x))
@@ -53,8 +46,7 @@ def recolor_from_moments(cov_x: Tensor, cov_y: Tensor, cov_xy: Tensor, *, jitter
 
 def recolor_solve(gm: GroupMoments, x_index: Tensor, target_slot: str, target_layer_pos: int, *, width: int,
                   jitter: float, solve_dtype: str) -> tuple[Tensor, Tensor, Tensor]:
-    """(A [p, width], x_mean [1, p], y_mean [width]) fp32 of one (target layer, slot) from the group moments: the
-    centered sums (symmetrised) / n, cast to ``solve_dtype``, into :func:`recolor_from_moments`."""
+    """(A [p, width], x_mean [1, p], y_mean [width]) fp32 of one (target layer, slot) from the group moments."""
     if gm.yy_block is None:
         raise ValueError("recolor needs moments collected with target_cov (yy_block)")
     work = _dtype(solve_dtype)

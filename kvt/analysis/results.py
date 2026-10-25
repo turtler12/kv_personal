@@ -1,24 +1,8 @@
-"""The one result reader: per (eval, arm) the EXACT result file derived from config (``EvalSpec`` + ``ArmId`` -> its
-result key -> ``results/<eval>/<arm_seg>/<result_key>.jsonl``; no globbing, no "most rows wins"), first pass and
-out-of-budget retry merged, score rows joined, unscored items counted as pending, and the items' document clusters.
+"""The one result reader: per (eval, arm) the exact result file derived from config (no globbing), shards unioned,
+first pass and out-of-budget retry merged, score rows joined, unscored items counted as pending.
 
-* **Files.** The base RowLog plus its shards ``<key>.shard<i>.jsonl`` for i < the headers' ``n_shards`` (exact paths),
-  unioned and deduplicated by rid (``kvt.store.rowlog.read_union``).
-* **Retry merge** (old ``kvt.reason.merge_retry``): per item, the ``retry`` row replaces the ``first`` row when the
-  first pass ran out of budget (not looped, finish != stop) and a retry row exists; otherwise the first row stands (an
-  out-of-budget first pass without its retry row is pending under ``GlobalsConfig.plot.require_retry_complete``, else
-  scored as stored and counted in ``retry_pending``).
-* **Values.** ``EvalSpec.scorer`` None: the row's in-run ``correct``. Otherwise the score row of the merged row from
-  ``<key>.scores/<scorer>@<version>.jsonl``, matched on (id, pass, text_sha); its ``score`` when set, else
-  ``correct``. An item without a merged row or without its score row is pending.
-* **Items and clusters** (old ``kvt.analysis.doc_clusters`` / ``reason_ci.item_cluster``): the eval's items in
-  canonical order (``kvt.evals.protocol.eval_items``) with ``BenchItem.doc`` as the bootstrap cluster (document /
-  patient / paper / puzzle / meeting / repo). :func:`pairing` turns a set of items (one arm's, or the items common to
-  the arms a paired statistic compares) into the list the plots bootstrap over: the eval's canonical order, except
-  short-QA choice evals (``split = "full"``: items without a context document), which the old thinking-off analyzer
-  (``sweep1013_report.analyze_off``) paired in sorted-id order with every item its own cluster (a documented rule:
-  ``mode = "choice"`` and ``split = "full"``). Only the partition and first-appearance order of clusters enter the
-  statistics.
+:func:`pairing` gives the bootstrap order and clusters: canonical order with ``BenchItem.doc`` clusters, except
+short-QA choice evals (``split = "full"``), paired in sorted-id order with every item its own cluster.
 """
 
 from __future__ import annotations
@@ -44,29 +28,29 @@ SCORE_KEY_FIELDS = ("format", "result_key", "scorer", "harness_lock")   # header
 ENV_FIELDS = ("gpu", "tf", "torch", "host")
 
 
-# ------------------------------------------------------------------------------------------------- items
+# -- items
 @dataclass(frozen=True)
 class ItemList:
-    """An eval's items in canonical order: ``docs`` = item -> cluster, ``n_options`` = item -> option count (0 for
-    free-text items; chance lines)."""
+    """An eval's items in canonical order: ``docs`` = item -> cluster, ``n_options`` = item -> option count (0: free
+    text)."""
 
     ids: tuple[str, ...]
     docs: Mapping[str, str]
     n_options: Mapping[str, int]
-    meta: Mapping[str, Mapping[str, str]] = field(default_factory=dict)   # item -> BenchItem.meta (plot splits)
+    meta: Mapping[str, Mapping[str, str]] = field(default_factory=dict)   # item -> BenchItem.meta
 
     def prefix(self, n: int) -> tuple[str, ...]:
         return self.ids[:n]
 
 
 def item_list_of(items: Sequence[BenchItem]) -> ItemList:
-    """The item list of ``items`` (cluster = ``BenchItem.doc``, ``GlobalsConfig.plot.cluster_by = "doc"``)."""
+    """The item list of ``items`` (cluster = ``BenchItem.doc``)."""
     return ItemList(ids=tuple(it.id for it in items), docs={it.id: it.doc for it in items},
                     n_options={it.id: len(it.options) for it in items}, meta={it.id: dict(it.meta) for it in items})
 
 
 def item_list(spec: EvalSpec, *, rules: GlobalsConfig) -> ItemList:
-    """The eval's items in eval order (``kvt.evals.protocol.eval_items`` on the ``eval`` item set)."""
+    """The eval's items in eval order."""
     from kvt.evals.benches import bench
     from kvt.evals.protocol import eval_items
 
@@ -86,7 +70,7 @@ def pairing(spec: EvalSpec, items: ItemList, keep: Collection[str]) -> tuple[tup
     return ids, {i: items.docs[i] for i in ids}
 
 
-# ------------------------------------------------------------------------------------------------- files
+# -- files
 def result_base(spec: EvalSpec, arm: ArmId, *, models: Mapping[str, ModelSpec], rules: GlobalsConfig,
                 bench_version: str, items: ItemSet = "eval", root: Path | None = None) -> Path:
     """The base result file of (eval, arm) under ``root`` (default: hot)."""
@@ -103,8 +87,7 @@ def score_path(base: Path, scorer: str) -> Path:
 
 
 def read_result(base: Path) -> tuple[dict[str, object], dict[str, ResultRow]]:
-    """(header, rows by rid) of a result RowLog and its shards (exact paths: ``n_shards`` from the headers);
-    ``({}, {})`` when nothing exists."""
+    """(header, rows by rid) of a result RowLog and its shards; ``({}, {})`` when nothing exists."""
     base = Path(base)
     heads = []
     for p in (base, shard_path(base, 0)):
@@ -144,15 +127,11 @@ def merge_retry(rows: Mapping[str, ResultRow]) -> tuple[dict[str, ResultRow], di
     return merged, first, waiting
 
 
-# ------------------------------------------------------------------------------------------------- values
+# -- values
 @dataclass(frozen=True)
 class ArmValues:
-    """One arm's per-item values on the wanted items. ``values`` = merged (first + retry); ``pending`` = wanted items
-    without a (scored) value;
-    ``retry_pending`` = wanted items scored from an out-of-budget first pass whose retry row is missing; ``env`` =
-    provenance values seen (``gpu``, ``tf``, ``torch``, ``host``, ``code_commit``, ``backend``, ``served``);
-    ``harness_locks`` = distinct locks of the score rows used; ``notes`` = the
-    result header's provenance notes (a migrated file: how it differs from the clean code, DECISIONS #35)."""
+    """One arm's per-item values on the wanted items. ``pending`` = wanted items without a scored value;
+    ``retry_pending`` = scored from an out-of-budget first pass whose retry is missing; ``env`` = provenance seen."""
 
     values: dict[str, float]
     pending: int
@@ -200,9 +179,8 @@ def _env(header: Mapping[str, object], rows: Sequence[ResultRow], arm: ArmId) ->
 
 def values(spec: EvalSpec, arm: ArmId, *, wanted: Sequence[str], models: Mapping[str, ModelSpec],
            rules: GlobalsConfig, bench_version: str, root: Path | None = None) -> ArmValues:
-    """The arm's values on ``wanted`` (item ids), read from its exact result file (module doc). With
-    ``rules.plot.require_retry_complete`` an out-of-budget first pass without its retry row is pending, else it is
-    scored as stored and counted in ``retry_pending``."""
+    """The arm's values on ``wanted`` from its exact result file. With ``rules.plot.require_retry_complete`` an
+    out-of-budget first pass without its retry is pending, else scored and counted in ``retry_pending``."""
     base = result_base(spec, arm, models=models, rules=rules, bench_version=bench_version, root=root)
     header, rows = read_result(base)
     scores: dict[str, dict[str, object]] | None = None

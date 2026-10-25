@@ -1,24 +1,8 @@
-"""RowLog: the one per-row stream format (answers, natives, mapped evals, traces, scores).
-
-A RowLog file is JSONL. Line 1 is ``{"header": {...}}``; every later line is one row object with a string ``"rid"``,
-the dedup key. Rows are only ever appended.
-
-* **Writer** (:class:`RowLog`, one per file and process, enforced with an exclusive ``flock`` on hot disk): rows are
-  buffered and written every ``flush_rows`` (32) rows or when ``flush_s`` (30 s) have passed since the last write
-  (checked on append), on :meth:`RowLog.close`, at interpreter exit and on SIGTERM (the handler flushes every open
-  RowLog, then chains to the previous handler, so the default SIGTERM still terminates the process). A row whose rid
-  is already present is ignored (first wins). Opening an existing file checks its header's key fields against the
-  given header and resumes it.
-* **Reader** (:func:`read_rowlog`, tolerant): a torn LAST line (no trailing newline, or not valid JSON) is dropped
-  with a warning; it is what a writer killed mid-line leaves. Any other bad line (invalid JSON, not an object, no
-  string ``rid``, no header first) is mid-file corruption and raises :class:`RowLogError`. Readers never modify a
-  file. The only change a writer ever makes to existing bytes is cutting a torn last line off before appending (else
-  the next row would turn it into mid-file corruption); a file with mid-file corruption is refused, never rewritten.
-* **Shards** ``<stem>.shard<i>.jsonl`` carry the same header (except ``shard``); the union is the base file, then the
-  shards in ascending ``i``, deduplicated by rid (first wins).
-* **Work** is always ``todo = wanted - present`` (:func:`todo`), so a larger n resumes the same file. Retry passes
-  append rows whose ``"pass"`` is ``"retry"`` (their rid differs from the first-pass rid).
-"""
+"""RowLog: the one per-row JSONL stream (answers, natives, mapped evals, traces, scores).
+Line 1 is ``{"header": {...}}``; each later line is a row with a string ``"rid"`` (dedup key, first wins); append-only.
+One writer per file (``flock``), flushed on close / exit / SIGTERM. Readers drop a torn LAST line with a warning; any
+other bad line is mid-file corruption and raises :class:`RowLogError`. Shards ``<stem>.shard<i>.jsonl`` union in
+order."""
 
 from __future__ import annotations
 
@@ -50,13 +34,10 @@ class RowLogError(RuntimeError):
     """Mid-file corruption, a header that does not match the expected one, or a file held by another writer."""
 
 
-# ---------------------------------------------------------------------------------------------------------------------
-# parsing (shared by the reader and the writer)
-# ---------------------------------------------------------------------------------------------------------------------
+# --- parsing (shared by the reader and the writer)
 def _parse(data: bytes | bytearray, name: str) -> tuple[Header, Rows, int]:
-    """(header, rows by rid (first wins), byte length of the good prefix). The good prefix ends after the last line
-    that parsed; anything after it is a torn last line (dropped with a warning). An empty file, or one whose only line
-    is torn, gives ``({}, {}, 0)``."""
+    """(header, rows by rid (first wins), byte length of the good prefix); a torn last line is dropped with a
+    warning."""
     header: Header = {}
     rows: Rows = {}
     pos, lineno, size = 0, 0, len(data)
@@ -88,8 +69,7 @@ def _parse(data: bytes | bytearray, name: str) -> tuple[Header, Rows, int]:
 
 
 def default_key_fields(header: Mapping[str, object]) -> tuple[str, ...]:
-    """The header fields two files of one stream must agree on when none are given: ``format`` and every ``*_key``
-    field (``result_key``, ``answers_key``). Provenance fields (``created``, ``env``, ``shard``...) may differ."""
+    """Header fields two files of one stream must agree on: ``format`` and every ``*_key`` field."""
     return tuple(k for k in header if k == "format" or k.endswith("_key"))
 
 
@@ -103,8 +83,7 @@ def _check_header(name: str, have: Mapping[str, object], want: Mapping[str, obje
 
 
 def read_rowlog(path: Path) -> tuple[Header, Rows]:
-    """(header, rows by rid) of one file; tolerant of a torn last line (module doc). Missing file: FileNotFoundError.
-    An empty file, or one holding only a torn header line, reads as ``({}, {})``."""
+    """(header, rows by rid) of one file, tolerant of a torn last line; an empty file reads as ``({}, {})``."""
     header, rows, _ = _parse(read_bytes(Path(path)), str(path))
     return header, rows
 
@@ -127,10 +106,8 @@ def shard_paths(base: Path) -> list[Path]:
 
 
 def read_union(paths: Iterable[Path], *, key_fields: Iterable[str] | None = None) -> tuple[Header, Rows]:
-    """Union of a RowLog and its shards, in the given order (base, then shards ascending), deduplicated by rid (first
-    wins). Missing files are skipped; files with no header (empty / torn header) contribute nothing. Every header
-    must agree with the first one on ``key_fields`` (default :func:`default_key_fields`). Returns the first header
-    (``{}`` when nothing exists)."""
+    """Union of a RowLog and its shards in the given order, deduplicated by rid (first wins); headers must agree on
+    ``key_fields``. Returns the first header."""
     key_fields = tuple(key_fields) if key_fields is not None else None
     header: Header = {}
     rows: Rows = {}
@@ -173,9 +150,7 @@ def rows_of_pass(rows: Mapping[str, Mapping[str, object]], pass_: Pass) -> dict[
     return {rid: row for rid, row in rows.items() if row.get("pass") == pass_}
 
 
-# ---------------------------------------------------------------------------------------------------------------------
-# process-wide flush on exit / SIGTERM
-# ---------------------------------------------------------------------------------------------------------------------
+# --- process-wide flush on exit / SIGTERM
 _OPEN: weakref.WeakSet[RowLog] = weakref.WeakSet()
 _INSTALL_LOCK = threading.Lock()
 _atexit_installed = False
@@ -184,8 +159,7 @@ _prev_sigterm: object = signal.SIG_DFL
 
 
 def flush_all(*, timeout: float = 1.0) -> None:
-    """Flush every open RowLog of this process (a log whose lock is not free within ``timeout`` is skipped: it is
-    being flushed by the interrupted code itself)."""
+    """Flush every open RowLog of this process (a log whose lock is busy past ``timeout`` is skipped)."""
     for rl in list(_OPEN):
         try:
             rl._flush_quiet(timeout)
@@ -206,8 +180,7 @@ def _on_sigterm(signum: int, frame: object) -> None:
 
 
 def _install_handlers() -> None:
-    """atexit flush once per process; the SIGTERM handler once, from the main thread (Python allows signal handlers
-    only there; a RowLog opened off the main thread installs it at the next open on the main thread)."""
+    """Install the atexit flush once and the SIGTERM handler once from the main thread (signal handlers need it)."""
     global _atexit_installed, _sigterm_installed, _prev_sigterm
     with _INSTALL_LOCK:
         if not _atexit_installed:
@@ -219,13 +192,10 @@ def _install_handlers() -> None:
             _sigterm_installed = True
 
 
-# ---------------------------------------------------------------------------------------------------------------------
-# writer
-# ---------------------------------------------------------------------------------------------------------------------
+# --- writer
 class RowLog:
-    """Append-only writer of one RowLog file (module doc). ``header`` is written when the file is new; an existing
-    file must agree with it on ``key_fields`` (default :func:`default_key_fields`) and keeps its own header
-    (:attr:`header`). Use as a context manager or call :meth:`close`."""
+    """Append-only writer of one RowLog file; an existing file must agree with ``header`` on ``key_fields`` and keeps
+    its own header."""
 
     def __init__(self, path: Path, header: Mapping[str, object], *, flush_rows: int = 32, flush_s: float = 30.0,
                  key_fields: Iterable[str] | None = None) -> None:
@@ -280,8 +250,7 @@ class RowLog:
 
     # -- writes -----------------------------------------------------------------------------------------------------
     def append(self, row: Mapping[str, object]) -> bool:
-        """Buffer one row (``row["rid"]`` must be a string). Returns False (nothing written) when its rid is already
-        present: the first row wins."""
+        """Buffer one row; returns False (nothing written) when its rid is already present."""
         rid = row.get("rid")
         if not isinstance(rid, str):
             raise ValueError("a RowLog row needs a string 'rid'")

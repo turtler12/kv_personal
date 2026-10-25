@@ -1,20 +1,7 @@
-"""BigCodeBench scorer (old ``kvt.gen_bcb`` score path): the reply (:meth:`Reply.text`) goes to the benchmark's own
-``sanitize`` + ``untrusted_check`` in the BCB environment (``kvt/scoring/workers/bcb_worker.py`` under
-``<env>/venv/bin/python``: calibrated program ``code_prompt + "\\n    pass\\n" + solution``, the benchmark's default
-limits, every task in its own SIGKILLed process group).
+"""BigCodeBench scorer: the reply goes through the benchmark's own ``sanitize`` + ``untrusted_check`` in the BCB
+environment (``kvt/scoring/workers/bcb_worker.py``), every task in its own SIGKILLed process group.
 
-Kinds: ``looped`` / ``out_of_budget`` (fail, not run), ``no_code`` (an unclosed think block under
-``score_after_think``, or nothing left after sanitize), ``ok`` (run: status ``pass`` / ``fail`` / ``timeout``). Task
-data (``code_prompt``, ``test``, ``entry_point``) = the pinned ``bigcode/bigcodebench`` parquet of the ``eval-raw``
-pin. Rows are run in chunks so a killed step keeps every finished chunk.
-
-Settings (``[scorers.bcb]``, recorded in the score header): ``workers`` test processes (old ``gen_bcb`` 48; there is
-no timeout re-run, so CPU load can turn a pass into a timeout), ``chunk`` rows per worker run, ``timeout_s`` = the
-worker's per-task outer timeout (byte-pinned in the worker, inside the harness lock; checked equal). Constants:
-:data:`STATE_DIR` = ``/nonexistent_path`` must exist (BigCodeBench/536 test_case_7 depends on the old pods' file
-system), :data:`N_TASKS` = 1140 rows of the pinned parquet. Test processes run with single-threaded BLAS,
-``MPLBACKEND=Agg`` and no GPUs (numerics only).
-"""
+Rows run in chunks so a killed step keeps every finished chunk; test processes use single-threaded BLAS and no GPUs."""
 
 from __future__ import annotations
 
@@ -38,7 +25,7 @@ VERSION = SCORERS[NAME].version
 WORKER = Path(__file__).resolve().parent / "workers" / "bcb_worker.py"
 DATA_FILE = "reason/bigcode__bigcodebench/b74c0d0bf70d/data/v0.1.4-00000-of-00001.parquet"   # rev b74c0d0bf70d...
 N_TASKS = 1140
-STATE_DIR = Path("/nonexistent_path")   # old pods' state: BigCodeBench/536 test_case_7 depends on it existing
+STATE_DIR = Path("/nonexistent_path")   # BigCodeBench/536 test_case_7 depends on it existing
 
 
 def harness_lock(harness: Path | None) -> str:
@@ -78,8 +65,7 @@ def _reap(run_dir: Path) -> int:
 
 
 def run_worker(jobs: Sequence[Mapping[str, object]], env: Path, *, workers: int) -> list[dict[str, object]]:
-    """[{"mode": "gold"|"gen", "task_id", "program"|"text"}] -> [{"status", "details"}] via the worker in ``env``
-    (TMPDIR = a fresh directory under ``env/tmp``, removed afterwards; single-threaded BLAS; no GPUs)."""
+    """[{"mode", "task_id", "program"|"text"}] -> [{"status", "details"}] via the worker in ``env`` (fresh TMPDIR)."""
     if not jobs:
         return []
     try:

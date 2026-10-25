@@ -1,12 +1,7 @@
-"""Local HF generator: a :class:`~kvt.gen.base.Generator` over one loaded adapter and its engine
-(``kvt/engine/padded.py``).
+"""Local HF generator: a :class:`~kvt.gen.base.Generator` over one loaded adapter and its engine.
 
-Requests may carry a ``PrefixProvider`` (native / mapped / control document prefix, ``kvt/evals/arms.py``): the
-engine builds it once per run of requests with the same ``prefix.key`` (a paged state keeps it while its pages
-last), so callers order requests by document. ``SpeedConfig.ring_slots`` / ``cuda_graphs`` size the engine
-(``"auto"``: from free memory / capturability); ``loop`` = the globals ``[loop]`` rule that ``stop_loops`` requests end
-on. Every result carries ``served = {"revision", "gpu", "tf", "torch"}`` (recorded, never keyed). The sink of
-:meth:`LocalGenerator.run` may return follow-up requests (out-of-budget retries): they join the same stream.
+Requests sharing a ``prefix.key`` reuse one built prefix, so callers should order requests by document. Every result
+carries ``served`` provenance (recorded, never keyed); the ``run`` sink may return follow-up requests.
 """
 
 from __future__ import annotations
@@ -24,7 +19,7 @@ __all__ = ["LocalGenerator", "served_hf"]
 
 
 def served_hf(adapter: ModelAdapter) -> dict[str, str]:
-    """Provenance of a local generation: pinned revision, the first layer device's GPU name ("cpu" on CPU), versions."""
+    """Provenance of a local generation: pinned revision, GPU name ("cpu" on CPU), library versions."""
     import transformers
 
     dev = adapter.input_device
@@ -33,7 +28,7 @@ def served_hf(adapter: ModelAdapter) -> dict[str, str]:
 
 
 class LocalGenerator:
-    """Generator on a local model (module doc)."""
+    """Generator on a local model."""
 
     backend: BackendId
 
@@ -45,8 +40,8 @@ class LocalGenerator:
 
     @classmethod
     def from_adapter(cls, adapter: ModelAdapter, *, speed: SpeedConfig, loop: LoopConfig) -> LocalGenerator:
-        """A generator on an ALREADY loaded model (mapped / control arms, stage-2 student rollouts): no second load;
-        ``close`` releases the engine state but never the adapter, which stays the caller's."""
+        """A generator on an already loaded model; ``close`` releases the engine state but never the caller's
+        adapter."""
         self = cls.__new__(cls)
         self._setup(adapter, speed, loop)
         return self
@@ -65,8 +60,7 @@ class LocalGenerator:
         self.engine.generate(list(reqs), sink, done=done)
 
     def close(self) -> None:
-        """Drop the engine and this generator's reference to the adapter, and return the cached KV pool to the device
-        (another process on the GPU can then use it)."""
+        """Drop the engine and adapter reference and return the cached KV pool to the device."""
         live = self.engine is not None
         self.engine = self.adapter = None
         if live:

@@ -1,10 +1,8 @@
-"""The one config-driven bar plot of a ``[[plots]]`` entry: one bar group per eval, 95% document-clustered bootstrap CIs
-(:class:`~kvt.analysis.stats.ClusterBoot`, ``GlobalsConfig.plot``), over the pairs' D29 item sets
-(``kvt.evals.lengths.pair_walk``; each bar = every target item that arm has, paired statistics on common items).
+"""The config-driven bar plot of a ``[[plots]]`` entry: one bar group per eval, 95% document-clustered bootstrap CIs,
+paired statistics on the items common to the compared arms.
 
-:func:`build_table` computes every number (the JSON keeps provenance, notes and paired statistics);
-:func:`write_csv` writes the tidy table (eval, arm, role, label, n, N, mean, lo, hi, status, ...) and :func:`draw`
-renders the PNG from that CSV only (``kvt plot P --redraw``). :func:`render_by_length` draws score vs prefill length.
+:func:`build_table` computes every number, :func:`write_csv` writes the tidy table and :func:`draw` renders the PNG
+from that CSV only; :func:`render_by_length` draws score vs prefill length.
 """
 
 from __future__ import annotations
@@ -48,15 +46,15 @@ __all__ = ["Bar", "Group", "PairArtifacts", "PlotInputs", "Table", "build_table"
 
 Phase = Literal["screen", "full"]
 Role = Literal["source", "map", "control", "extra", "receiver", "qonly"]
-PENDING = "-"                      # digest / key of an arm whose map / control has no artifact yet
+PENDING = "-"  # an arm whose map / control has no artifact yet
 
-SECTIONS = {"short": "short context", "long": "long context"}          # EvalSpec.input -> section header
-RECEIVER_HUES = ("#0072B2", "#009E73", "#E69F00", "#CC79A7", "#56B4E9", "#D55E00")   # Okabe-Ito, one per receiver
-MAP_TINTS = (0.55, 0.3, 0.75)      # the 1st / 2nd / 3rd generic map of a pair: lighter or darker tints of its hue
+SECTIONS = {"short": "short context", "long": "long context"}  # EvalSpec.input -> section header
+RECEIVER_HUES = ("#0072B2", "#009E73", "#E69F00", "#CC79A7", "#56B4E9", "#D55E00")  # Okabe-Ito, one per receiver
+MAP_TINTS = (0.55, 0.3, 0.75)  # 1st / 2nd / 3rd generic map of a pair: tints of its hue
 HATCH = {"task": "//", "control": "xx"}
 EXTRA_NATIVE_COLOR = "#9e9e9e"
 QONLY_COLOR = "#404040"
-BUCKET_EDGES = tuple(1024 * 2 ** k for k in range(11))   # 1k ... 1M: length buckets (context-piece tokens)
+BUCKET_EDGES = tuple(1024 * 2 ** k for k in range(11))  # 1k ... 1M context-piece tokens
 
 
 def _k(t: int) -> str:
@@ -73,17 +71,16 @@ def length_bucket(tokens: int) -> str:
     return f">{_k(BUCKET_EDGES[-1])}"
 
 
-BUCKETS = (length_bucket(0), *(length_bucket(e + 1) for e in BUCKET_EDGES))   # every bucket, in order
+BUCKETS = (length_bucket(0), *(length_bucket(e + 1) for e in BUCKET_EDGES))
 CHANCE_COLOR = "#b0b0b0"
 MIX_FIELDS = ("gpu", "tf", "torch", "code_commit")
-MAX_WIDTH_IN = 20.0                # the bar figure's width cap (inches)
+MAX_WIDTH_IN = 20.0  # inches
 
 
-# ------------------------------------------------------------------------------------------------- inputs
+# --- inputs ---
 @dataclass(frozen=True)
 class PairArtifacts:
-    """The fitted artifacts of one pair: map name / control name -> ``kvt.evals.arms.ArtifactRef`` (directory key +
-    digest). A configured map without an entry is drawn as "not fitted"."""
+    """The fitted artifacts of one pair: map / control name -> ``ArtifactRef``; a missing map is drawn "not fitted"."""
 
     maps: Mapping[str, object] = field(default_factory=dict)
     controls: Mapping[str, object] = field(default_factory=dict)
@@ -91,11 +88,9 @@ class PairArtifacts:
 
 @dataclass(frozen=True)
 class PlotInputs:
-    """What the plot reads besides configs: the pairs' artifacts, each eval's item list (canonical order + clusters),
-    each bench's version, the results root (None = hot), the configs root (None = the repo's ``configs/``) and
-    ``lengths_of(spec, model)`` = item id -> :class:`~kvt.evals.lengths.ItemLength` of the eval's items for decoding
-    model ``model`` (None: lengths unknown, every item fits and no length plot is drawn); ``refused_of(spec, pair)`` = the
-    eval-set ids a native endpoint of the pair refuses (``kvt.evals.lengths.pair_refused``; None: none)."""
+    """What the plot reads besides configs: artifacts, item lists, bench versions, roots, and the
+    ``lengths_of`` / ``refused_of`` lookups (None: lengths unknown / nothing refused).
+    """
 
     artifacts: Mapping[str, PairArtifacts]
     items_of: Callable[[EvalSpec], ItemList]
@@ -106,17 +101,12 @@ class PlotInputs:
     refused_of: Callable[[EvalSpec, str], Collection[str]] | None = None
 
 
-# ------------------------------------------------------------------------------------------------- table
+# --- table ---
 @dataclass(frozen=True)
 class Bar:
-    """One bar (or a qonly line): ``arm`` = its key in the group (``native:<model>``, ``qonly:<model>``,
-    ``map:<name>@<pair>``, ``control:<name>@<pair>``), ``pair`` = the pair it belongs to (a native shared by several
-    pairs: the first), ``label`` = tick and legend label; ``stat`` = the arm's mean over the ``have`` of the group's
-    ``want`` target items it has (None when it has none, or the group is refused); ``status`` = ``ok`` (every target
-    item) | ``partial`` | ``pending`` (none yet) | ``not fitted`` | ``not trained`` | ``refused``; ``diffs`` = paired
-    differences / gap recovered on the common items (each Stat has its own n); ``want`` = the target items used (within
-    the window); ``by_length`` = length bucket -> the arm's mean on its items in that bucket; ``trained`` = a map's
-    training length (DECISIONS #32)."""
+    """One bar (or qonly line): the arm's mean over the target items it has, its ``status`` and paired ``diffs``
+    (each Stat on its own common items).
+    """
 
     arm: str
     pair: str
@@ -136,23 +126,17 @@ class Bar:
     notes: tuple[str, ...] = ()
     by_length: Mapping[str, Stat] = field(default_factory=dict)
     trained: int | None = None
-    values: Mapping[str, float] = field(default_factory=dict, repr=False, compare=False)   # item -> value (have)
+    values: Mapping[str, float] = field(default_factory=dict, repr=False, compare=False)  # item -> value (have)
 
     @property
     def n_label(self) -> str:
-        """``n=k`` when complete, else ``n=k/N`` (DECISIONS #38)."""
+        """``n=k`` when complete, else ``n=k/N``."""
         return f"n={self.have}" if self.have == self.want else f"n={self.have}/{self.want}"
 
 
 @dataclass(frozen=True)
 class Group:
-    """One eval: ``label`` = its dataset's display name, ``detail`` = the item count / metric lines under it;
-    ``section`` = its input-length section (:data:`SECTIONS`), ``reasoning`` = thinking on, ``output`` = output length
-    (the background); ``n`` = the plotted pairs' (smallest) n for this eval, ``N`` = the phase's target item count
-    (screen: the screen size), ``clusters`` = documents among the used items; ``qonly`` = one line per pair that has
-    one; ``refused`` = why the group draws no numbers (mixed harness locks), else None; ``window`` = the smallest
-    plotted pair window (None: lengths unknown), ``beyond`` = items skipped (D29: walked past, beyond the window),
-    ``over_prefill`` = target items longer than ``PlotConfig.max_prefill``; ``buckets`` = the length buckets with items, in order."""
+    """One eval's bar group: labels, section, n / N, the q-only lines and why it draws no numbers (``refused``)."""
 
     eval_id: str
     label: str
@@ -190,7 +174,7 @@ class Table:
     inputs_sha: str
     stats: PlotStats
     omitted: tuple[str, ...] = ()
-    pairs: Mapping[str, tuple[str, str, int]] = field(default_factory=dict)   # pair -> (source, receiver, window)
+    pairs: Mapping[str, tuple[str, str, int]] = field(default_factory=dict)  # pair -> (source, receiver, window)
 
     def to_json(self) -> dict[str, object]:
         def stat(s: Stat | None) -> object:
@@ -216,11 +200,9 @@ class Table:
                             "qonly": [bar(q) for q in g.qonly]} for g in self.groups]}
 
 
-# ------------------------------------------------------------------------------------------------- config helpers
+# --- config helpers ---
 def job_evals(jobs: Sequence[JobConfig], registry: EvalRegistry, full: int) -> list[tuple[str, int]]:
-    """(eval id, n) over ``jobs`` (``JobConfig.eval_ids`` / ``n_for`` with ``full`` = ``globals [runner] full_n``) in
-    first-seen order, the largest n of an eval
-    several jobs run (their nodes merge with the largest n)."""
+    """(eval id, n) over ``jobs`` in first-seen order, the largest n when several jobs run an eval."""
     out: dict[str, int] = {}
     for j in jobs:
         for i in j.eval_ids(registry):
@@ -229,8 +211,7 @@ def job_evals(jobs: Sequence[JobConfig], registry: EvalRegistry, full: int) -> l
 
 
 def merged_job(pipeline: PipelineConfig, pair: str) -> tuple[list[JobConfig], JobConfig]:
-    """The pipeline's jobs of ``pair`` and their union as one job (maps, controls, evals, think, arms, natives in
-    first-seen order): what the plot draws of that pair."""
+    """The pipeline's jobs of ``pair`` merged into one job (first-seen order): what the plot draws of that pair."""
     jobs = [j for j in pipeline.jobs if j.pair == pair]
     if not jobs:
         raise ValueError(f"pair {pair} is in no job of pipeline {pipeline.name} (a plot draws its jobs' evals, arms)")
@@ -244,8 +225,7 @@ def merged_job(pipeline: PipelineConfig, pair: str) -> tuple[list[JobConfig], Jo
 
 
 def trained_len(m: MethodConfig) -> int:
-    """The longest sequence a map recipe trains on (DECISIONS #32 "trained <= L tokens"): its stage-1 doc length and
-    its stage-2 data length."""
+    """The longest sequence a map recipe trains on: its stage-1 doc length and its stage-2 data length."""
     return max(m.stage1.docs.context_len, m.stage2.data.context_len if m.stage2 is not None else 0)
 
 
@@ -280,19 +260,19 @@ def _tint(hex_color: str, f: float) -> str:
     return "#{:02x}{:02x}{:02x}".format(*(round(c + (255 - c) * f) for c in (r, g, b)))
 
 
-# ------------------------------------------------------------------------------------------------- arm specs
+# --- arm specs ---
 @dataclass(frozen=True)
 class _ArmSpec:
     arm: ArmId
-    key: str                     # Bar.arm
+    key: str  # Bar.arm
     pair: str
     role: Role
     label: str
     face: str
     edge: str
     hatch: str
-    missing: str | None          # "not fitted" / "not trained": no artifact
-    trained: int | None = None   # a map's training length (trained_len)
+    missing: str | None  # "not fitted" / "not trained": no artifact
+    trained: int | None = None
 
 
 def _refs(names: Sequence[str], have: Mapping[str, object]) -> dict[str, object]:
@@ -310,13 +290,11 @@ def _arm_specs(pairs: Sequence[tuple[PairConfig, JobConfig]], spec: EvalSpec, cf
                inp: PlotInputs, registry: EvalRegistry, endpoints: Mapping[str, object],
                models: Mapping[str, ModelSpec], *, many: tuple[bool, bool] = (False, False)
                ) -> tuple[list[_ArmSpec], list[tuple[str, str, str]]]:
-    """The bars of one eval over ``pairs`` (each with its merged job) and the (bar, source native, receiver native)
-    keys of its paired statistics. ``many`` = (several sources, several receivers) in the plot: legend labels name
-    the model only then."""
+    """The bars of one eval over ``pairs`` and the (bar, source native, receiver native) keys of its paired stats."""
     from kvt.evals.arms import resolve_arms
 
     hues: dict[str, str] = {}
-    roles = ("source", "map", "control", "extra", "receiver", "qonly")     # bar order within a pair
+    roles = ("source", "map", "control", "extra", "receiver", "qonly")  # bar order within a pair
     out: list[_ArmSpec] = []
     diffs: list[tuple[str, str, str]] = []
     seen: set[str] = set()
@@ -334,7 +312,7 @@ def _arm_specs(pairs: Sequence[tuple[PairConfig, JobConfig]], spec: EvalSpec, cf
             if a.kind in ("native", "qonly"):
                 key = f"{a.kind}:{a.model}"
                 if (("qonly" if a.kind == "qonly" else "natives") not in cfg.arms) or key in seen:
-                    continue                                   # a model's native is drawn once per group
+                    continue  # a model's native is drawn once per group
                 disp = _name(models, a.model)
                 role, face, edge = ("qonly", QONLY_COLOR, QONLY_COLOR) if a.kind == "qonly" else \
                     ("source", "white", "black") if a.model == pair.source else \
@@ -363,7 +341,7 @@ def _arm_specs(pairs: Sequence[tuple[PairConfig, JobConfig]], spec: EvalSpec, cf
                                      f"control {name}{to}",
                                      _tint(hue, MAP_TINTS[0]), hue, HATCH["control"],
                                      "not trained" if a.ckpt_digest == PENDING else None))
-        mine.sort(key=lambda s: roles.index(s.role))            # stable: config order within a role
+        mine.sort(key=lambda s: roles.index(s.role))  # stable: config order within a role
         seen.update(s.key for s in mine)
         out += mine
         diffs += [(s.key, f"native:{pair.source}", f"native:{pair.receiver}") for s in mine
@@ -371,7 +349,7 @@ def _arm_specs(pairs: Sequence[tuple[PairConfig, JobConfig]], spec: EvalSpec, cf
     return out, diffs
 
 
-# ------------------------------------------------------------------------------------------------- one group
+# --- one group ---
 def _chance(spec: EvalSpec, items: ItemList, ids: Sequence[str]) -> float | None:
     if spec.chance is not None:
         return spec.chance
@@ -382,8 +360,7 @@ def _chance(spec: EvalSpec, items: ItemList, ids: Sequence[str]) -> float | None
 
 
 class _Boots:
-    """One :class:`ClusterBoot` per distinct paired item list of a group (an arm's own items, or the items common to
-    the arms a paired statistic compares), all with the plot's ``n_boot`` / ``boot_seed``."""
+    """One :class:`ClusterBoot` per distinct paired item list of a group, sharing ``n_boot`` / ``boot_seed``."""
 
     def __init__(self, spec: EvalSpec, items: ItemList, stats: PlotStats) -> None:
         self.spec, self.items, self.stats = spec, items, stats
@@ -398,8 +375,7 @@ class _Boots:
 
 def _diffs(arm: str, low: str, high: str, have: Mapping[str, set[str]], vals: Mapping[str, ArmValues],
            boots: _Boots, stats: PlotStats) -> dict[str, Stat | None]:
-    """Paired differences of ``arm`` vs the ``low`` / ``high`` natives and its gap recovered, each on the items common
-    to the arms it compares (DECISIONS #38)."""
+    """Paired differences of ``arm`` vs the ``low`` / ``high`` natives and its gap recovered, on common items."""
     out: dict[str, Stat | None] = {}
     for other in (low, high):
         common = have[arm] & have.get(other, set())
@@ -417,10 +393,9 @@ def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, m
            rules: GlobalsConfig, screen_n: int | None, *, diff_pairs: Sequence[tuple[str, str, str]],
            windows: Mapping[str, tuple[str, int]], sources: Mapping[str, str], max_prefill: int | None = None,
            common: bool = False) -> Group:
-    """``screen_n`` None = the full phase; ``diff_pairs`` = (bar key, low native key, high native key): paired
-    differences + gap recovered; ``windows`` = pair -> (its receiver, its window), ``sources`` = pair -> its source,
-    for every pair of the group (module doc: the target = the D29 items every pair answers, at most ``max_prefill``
-    context tokens)."""
+    """One eval's :class:`Group`; ``screen_n`` None = the full phase. The target = the items every pair answers within
+    its window and ``max_prefill``.
+    """
     from kvt.evals.lengths import pair_walk
     from kvt.scoring.base import score_file_name, scorer_info
 
@@ -432,7 +407,7 @@ def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, m
             for m in (sources[p], receiver):
                 if m not in lens:
                     lens[m] = inp.lengths_of(spec, m)
-    if lens:                                 # D29: each pair's first N answered items; the group plots the shared ones
+    if lens:  # each pair's first N answered items; the group plots the shared ones
         walks = [pair_walk(items.ids, N, w, [lens[sources[p]], lens[r]],
                            inp.refused_of(spec, p) if inp.refused_of is not None else ())
                  for p, (r, w) in windows.items()]
@@ -441,7 +416,7 @@ def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, m
         beyond = max(skipped for _, skipped in walks)
     else:
         target, beyond = list(items.prefix(N)), 0
-    short = N - len(target)                  # the eval ran out of items within the window (or the pairs' sets differ)
+    short = N - len(target)  # the eval ran out of items within the window (or the pairs' sets differ)
     used = target
     if max_prefill is not None and lens:
         used = [i for i in used if all(lens[r][i].context <= max_prefill for r, _ in windows.values())]
@@ -455,7 +430,7 @@ def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, m
             vals[s.key] = values(spec, s.arm, wanted=wanted, models=models, rules=rules, bench_version=version,
                                  root=inp.root)
     have = {k: set(v.values) for k, v in vals.items()}
-    if common:                       # every bar on the items every arm with rows has (PlotConfig.common)
+    if common:  # every bar on the items every arm with rows has (PlotConfig.common)
         shared = set.intersection(*(h for h in have.values() if h)) if any(have.values()) else set()
         have = {k: h & shared for k, h in have.items()}
     lock, refused = None, None
@@ -518,7 +493,7 @@ def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, m
                  refused=refused, window=window, beyond=beyond, over_prefill=over, buckets=buckets)
 
 
-# ------------------------------------------------------------------------------------------------- footer
+# --- footer ---
 def _footer(groups: Sequence[Group], omitted: Sequence[Group]) -> tuple[list[str], list[str]]:
     per: dict[str, dict[str, set[str]]] = {}
     for g in groups:
@@ -529,7 +504,7 @@ def _footer(groups: Sequence[Group], omitted: Sequence[Group]) -> tuple[list[str
             if b.notes:
                 d.setdefault("notes", set()).update(b.notes)
     lines, warns = [], []
-    same: dict[str, list[str]] = {}            # one line per distinct provenance, naming the arms that share it
+    same: dict[str, list[str]] = {}  # one line per distinct provenance, naming the arms that share it
     for label, d in per.items():
         if not d:
             continue
@@ -568,7 +543,7 @@ def _inputs_sha(groups: Sequence[Group]) -> str:
     return h16(rows)
 
 
-# ------------------------------------------------------------------------------------------------- build
+# --- build ---
 def _load(inp: PlotInputs) -> tuple[EvalRegistry, dict[str, ModelSpec], dict[str, object], GlobalsConfig]:
     from kvt.config.load import load_endpoints, load_evals, load_globals, load_models
 
@@ -588,7 +563,7 @@ def _map_caption(pair: PairConfig, names: set[str]) -> list[str]:
 
 
 def build_table(cfg: PlotConfig, pipeline: PipelineConfig, *, phase: Phase, inputs: PlotInputs) -> Table:
-    """Every plotted number of ``cfg`` (module doc)."""
+    """Every plotted number of ``cfg``."""
     from kvt.config.load import load_pipeline_pairs
 
     registry, models, endpoints, rules = _load(inputs)
@@ -599,7 +574,7 @@ def build_table(cfg: PlotConfig, pipeline: PipelineConfig, *, phase: Phase, inpu
     pairs = [all_pairs[p] for p in cfg.pairs]
     jobs = {p.name: merged_job(pipeline, p.name) for p in pairs}
     per_pair = {p.name: dict(job_evals(jobs[p.name][0], registry, rules.runner.full_n)) for p in pairs}
-    order: dict[str, int] = {}                  # eval -> the smallest n the plotted pairs give it, first-seen order
+    order: dict[str, int] = {}  # eval -> the smallest n the plotted pairs give it, first-seen order
     for ns in per_pair.values():
         for eid, n in ns.items():
             order[eid] = min(order.get(eid, n), n)
@@ -636,8 +611,7 @@ def build_table(cfg: PlotConfig, pipeline: PipelineConfig, *, phase: Phase, inpu
 
 
 def _arrange(groups: Sequence[Group]) -> tuple[list[Group], list[Group]]:
-    """(drawn, omitted): the groups in section order (:data:`SECTIONS`), within a section by dataset (first seen),
-    reasoning off before on; an eval none of whose arms has a row in this pass is omitted."""
+    """(drawn, omitted) groups in section / dataset / reasoning order; evals with no rows this pass are omitted."""
     rank = {name: i for i, name in enumerate(SECTIONS.values())}
     first: dict[str, int] = {}
     for g in groups:
@@ -648,11 +622,10 @@ def _arrange(groups: Sequence[Group]) -> tuple[list[Group], list[Group]]:
     return drawn, omitted
 
 
-# ------------------------------------------------------------------------------------------------- compare
+# --- compare ---
 def compare(table: Table, inputs: PlotInputs, *, base: str | None = None, evals: Collection[str] = (),
             arms: Collection[str] = ()) -> list[str]:
-    """Lines per eval of ``table``: n, mean [95% CI] per arm and the paired difference vs ``base`` (an arm key or
-    label glob; default the receiver native) on their common items, ``*`` when its CI excludes 0."""
+    """Lines per eval: n, mean [95% CI] per arm and the paired difference vs ``base`` (``*`` when its CI excludes 0)."""
     from fnmatch import fnmatchcase
 
     registry, _, _, rules = _load(inputs)
@@ -684,7 +657,7 @@ def compare(table: Table, inputs: PlotInputs, *, base: str | None = None, evals:
     return out
 
 
-# ------------------------------------------------------------------------------------------------- csv + draw
+# --- csv + draw ---
 CSV_FIELDS = ("eval", "name", "arm", "role", "label", "n", "N", "mean", "lo", "hi", "status", "color", "edge", "hatch")
 
 
@@ -739,8 +712,7 @@ def read_csv(path: Path) -> tuple[str, list[dict[str, str]]]:
 
 
 def draw(csv_path: Path, out: Path) -> Path:
-    """Render the bar chart PNG ``out`` from a plot CSV only: one group per eval (x tick = its name), one legend entry
-    per arm label, n shown only when partial, missing arms as ``n/a``."""
+    """Render the bar chart PNG ``out`` from a plot CSV only."""
     import matplotlib
 
     matplotlib.use("Agg")
@@ -828,8 +800,8 @@ def plot(cfg: PlotConfig, pipeline: PipelineConfig, *, phase: Phase, out: Path, 
 
 
 EVAL_COLORS = ("#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9", "#000000", "#882255", "#999933",
-               "#44AA99", "#AA4499", "#117733")   # one per eval on the by-length figures
-MAP_MARKERS = ("o", "s", "^", "D", "v", "P")   # one per map of a pair on the by-length figures (first map: "o")
+               "#44AA99", "#AA4499", "#117733")  # one per eval on the by-length figures
+MAP_MARKERS = ("o", "s", "^", "D", "v", "P")  # one per map of a pair on the by-length figures
 
 
 def _bucket_pos(tokens: int) -> float:
@@ -842,10 +814,9 @@ def _bucket_pos(tokens: int) -> float:
 
 
 def render_by_length(table: Table, out: Path) -> list[Path]:
-    """One figure per pair (module doc): score against context-piece length, one colour per eval (solid map, dashed
-    receiver native, dotted source native), with n per map point; several maps of a pair (side-by-side recipes) differ by
-    marker (:data:`MAP_MARKERS`, in bar order; one map: "o", as always). ``out`` names the figure of a one-pair plot;
-    with several pairs each gets ``<out stem>-<pair>.png``. No file for a pair whose evals have no lengths."""
+    """One figure per pair: score vs context-piece length, one colour per eval, marker per map; several pairs write
+    ``<out stem>-<pair>.png``. No file for a pair without lengths.
+    """
     import matplotlib
 
     matplotlib.use("Agg")
@@ -857,8 +828,8 @@ def render_by_length(table: Table, out: Path) -> list[Path]:
     groups = [g for g in table.groups if g.buckets]
     colour = {g.eval_id: EVAL_COLORS[k % len(EVAL_COLORS)] for k, g in enumerate(groups)}
     for pair, (source, receiver, window) in table.pairs.items():
-        lines: list[tuple[str, str, str, Mapping[str, Stat], int | None]] = []   # eval, colour, style, points, trained
-        marks: list[str | None] = []                                               # per line: the map's marker
+        lines: list[tuple[str, str, str, Mapping[str, Stat], int | None]] = []  # eval, colour, style, points, trained
+        marks: list[str | None] = []
         maps = list(dict.fromkeys(b.arm for g in groups for b in g.bars
                                   if b.role == "map" and b.pair == pair and not b.hatch))
         marker = {a: MAP_MARKERS[k % len(MAP_MARKERS)] for k, a in enumerate(maps)}
@@ -935,9 +906,7 @@ def render_by_length(table: Table, out: Path) -> list[Path]:
 
 
 def render_nu_sweep(rows: Sequence[Mapping[str, object]], out: Path, *, title: str, footer: str) -> Path:
-    """The knee plot of a stage-1 nu sweep (``kvt fit --stage1-only``): mean held-out boundary NLL (left) and pooled
-    held-out NRMSE (right) against nu on a log2 axis, one panel per measure (never two y-scales), the lowest NLL
-    labelled. ``rows`` = the sweep table (``nu``, ``heldout_nll``, ``nrmse``; an invalid nu has NLL None)."""
+    """The stage-1 nu sweep knee plot: held-out boundary NLL and NRMSE vs log2 nu, one panel each."""
     import matplotlib
 
     matplotlib.use("Agg")

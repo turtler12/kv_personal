@@ -1,12 +1,8 @@
-"""ZebraLogic (letter answers; the ``zebralogic`` / ``zebralogic_cot`` evals differ only in their templates) and
-MATH-500 (free text, scored by ``math500``).
+"""ZebraLogic (letter answers; ``zebralogic`` / ``zebralogic_cot`` differ only in templates) and MATH-500 (free text,
+``math500`` scorer).
 
-ZebraLogic (old ``reason_benches._zebra_items``, v2 without its grid-size subset): WildEval/ZebraLogic mc_mode test,
-every grid size (2x2 ... 6x6, 991 puzzles), ONE question per puzzle (the question with the smallest sha256("zebra" NUL
-id)), items in sha256("zebra-items" NUL id) order; ``doc`` = ``puzzle:<puzzle id>``. MATH-500 (old
-``gen_math500.eval_items``): HuggingFaceH4/MATH-500 ``test.jsonl`` (``n`` rows, ``globals [benches.math500]``), items
-in sha256("math500-v1" NUL unique_id) order; ``doc`` = ``document:<unique_id>``.
-"""
+ZebraLogic: one question per puzzle over every grid size, items in sha256("zebra-items" NUL id) order. MATH-500: the
+first ``n`` rows in sha256("math500-v1" NUL unique_id) order."""
 
 from __future__ import annotations
 
@@ -23,8 +19,8 @@ if TYPE_CHECKING:
 
 __all__ = ["MATH500_FILE", "ZEBRA_FILE", "Math500Bench", "ZebraBench"]
 
-ZEBRA_FILE = "reason/WildEval__ZebraLogic/0a473f5a0054/mc_mode/test-00000-of-00001.parquet"   # rev 0a473f5a0054...
-MATH500_FILE = "reason/HuggingFaceH4__MATH-500/6e4ed1a2a79a/test.jsonl"                     # rev 6e4ed1a2a79a...
+ZEBRA_FILE = "reason/WildEval__ZebraLogic/0a473f5a0054/mc_mode/test-00000-of-00001.parquet"
+MATH500_FILE = "reason/HuggingFaceH4__MATH-500/6e4ed1a2a79a/test.jsonl"
 
 
 def _size(row_id: str) -> str:

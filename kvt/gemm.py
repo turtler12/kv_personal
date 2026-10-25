@@ -1,10 +1,8 @@
-"""bf16 tensor-core GEMMs with fp32 accumulation: the one helper for every fp32-accurate product that is cheaper on
-tensor cores than as an fp32 / fp64 GEMM (stage-1 moments, the held-out NRMSE, the stage-2 frozen base product).
+"""bf16 tensor-core GEMMs with fp32 accumulation for fp32-accurate products (stage-1 moments, held-out NRMSE, stage-2
+base product).
 
-A bf16 x bf16 product is exact in fp32, so ``mm32`` of bf16 operands rounds only in the fp32 sum. An fp32 operand
-runs as a bf16 ``hi`` part plus a bf16 ``lo`` part (``split_bf16``; about 16 mantissa bits together), so
-``split_mm`` is an fp32 product to ~1e-5 relative in two or three bf16 GEMMs.
-"""
+bf16 x bf16 products are exact in fp32; an fp32 operand runs as bf16 ``hi`` + ``lo`` parts, so :func:`split_mm` is an
+fp32 product to ~1e-5 relative."""
 
 from __future__ import annotations
 
@@ -19,9 +17,8 @@ def split_bf16(x: Tensor) -> tuple[Tensor, Tensor | None]:
 
 
 def mm32(a: Tensor, b: Tensor) -> Tensor:
-    """bf16 ``a @ b`` (2-D or batched 3-D) accumulated and returned in fp32: tensor cores on CUDA (where the fp32-out
-    GEMM passes its once-per-process check, ``kvt.models.kernels``); elsewhere the same products in fp32 (bf16 values
-    are exact in fp32)."""
+    """bf16 ``a @ b`` (2-D or batched 3-D) accumulated and returned in fp32 (tensor cores on CUDA, plain fp32
+    elsewhere)."""
     from kvt.models.kernels import decide
 
     if a.is_cuda and decide("bf16 gemm fp32 out", a.device, _check_mm32):
@@ -40,8 +37,7 @@ def _check_mm32(dev: torch.device) -> str | None:
 
 
 def split_mm(x: Tensor, w: Tensor) -> Tensor:
-    """fp32 ``x @ w`` of 2-D ``x`` [N, d_in] and ``w`` [d_in, d_out] as split bf16 GEMMs (module doc): ``x_hi @ w_hi +
-    (x_hi @ w_lo + x_lo @ w_hi)``, the ``x_lo`` term only for a non-bf16 ``x``."""
+    """fp32 ``x @ w`` of ``x`` [N, d_in] and ``w`` [d_in, d_out] as ``x_hi @ w_hi + (x_hi @ w_lo + x_lo @ w_hi)``."""
     x_hi, x_lo = split_bf16(x)
     w_hi, w_lo = split_bf16(w)
     small = [mm32(a, b) for a, b in ((x_hi, w_lo), (x_lo, w_hi)) if a is not None and b is not None]

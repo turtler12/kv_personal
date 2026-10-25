@@ -1,12 +1,9 @@
-"""``runs/<p>/status.json``: the runner's view of every step (:class:`Monitor`), read by ``kvt status`` (:func:`show`).
+"""``runs/<p>/status.json``: the runner's view of every step (:class:`Monitor`), read by ``kvt status``
+(:func:`show`).
 
-The runner writes it every :data:`STATUS_EVERY_S` (longer when a snapshot is slow) from what it already holds (ledger
-rows, its DAG's nodes): every planned step with state, attempt, elapsed time, GPUs, error and log; for running steps
-progress (eval / native: rows of the step's RowLog and its shards; answers: its rows file; fit: the last stage-2 line
-of its log) with an ETA; per-GPU memory and utilisation (``nvidia-smi`` on a daemon thread, no CUDA context); free
-disk; an eval x arm table; and alerts. RowLogs are read incrementally (each byte parsed once per runner). ``kvt
-status`` and ``scripts/board.py`` only read the file (stdlib only: no DAG build, no config load).
-"""
+Written every :data:`STATUS_EVERY_S` from what the runner already holds (ledger rows, DAG nodes): step states,
+progress + ETA, GPU use, free disk, the eval x arm table and alerts. Readers (``kvt status``, ``scripts/board.py``)
+only read the file, stdlib only."""
 
 from __future__ import annotations
 
@@ -48,8 +45,8 @@ _SHARD = re.compile(r"\.shard\d+\.jsonl$")
 
 # ------------------------------------------------------------------------------------------------- step progress
 class Progress:
-    """Prints ``progress <label>: done/total items here, rows/min, tok/s, eta`` every ``every_s`` while open
-    (``total`` may grow while open)."""
+    """Prints ``progress <label>: done/total items, rows/min, tok/s, eta`` every ``every_s`` while open (``total``
+    may grow)."""
 
     def __init__(self, label: str, total: int, *, every_s: float = 60.0, enabled: bool = True) -> None:
         self.label, self.total, self.every_s, self.enabled = label, total, every_s, enabled
@@ -480,8 +477,8 @@ def read(pipeline: str) -> tuple[dict[str, object] | None, str]:
 
 def checked(snap: dict[str, object], where: str, now: float | None = None,
             pid_ok: bool | None = None) -> dict[str, object]:
-    """``snap`` with the reader's view: its age, whether the runner is still alive, and the alerts that follow.
-    ``pid_ok`` = the runner pid's liveness checked on its pod (None: checked here when this is that pod)."""
+    """``snap`` with the reader's view: its age, whether the runner is alive (``pid_ok``: checked on its pod) and the
+    alerts that follow."""
     now = time.time() if now is None else now
     age = now - float(snap.get("time") or 0)   # type: ignore[arg-type]
     alerts = list(snap.get("alerts") or [])   # type: ignore[call-overload]
@@ -506,8 +503,7 @@ _MARK = {"running": "*", "failed": "!", "paused": "!", "blocked": "!", "pending"
 
 
 def _column(who: str, arm: str, pairs: int) -> str:
-    """Grid column of a table row: ``map:x`` (``pair map:x`` with several pairs), ``native <model>`` (backend
-    dropped: one model is served one way per eval)."""
+    """Grid column of a table row: ``map:x`` (``pair map:x`` with several pairs) or ``native <model>``."""
     kind = arm.split("@")[0]
     if kind in ("native", "qonly"):
         return f"{kind} {who}"
@@ -515,7 +511,7 @@ def _column(who: str, arm: str, pairs: int) -> str:
 
 
 def _table_of_steps(steps: Sequence[Mapping[str, object]]) -> list[dict[str, object]]:
-    """A state-only table from step labels (status files written before the table existed)."""
+    """A state-only table from step labels (for status files without a table)."""
     out = []
     for s in steps:
         bits = str(s.get("label") or "").split()

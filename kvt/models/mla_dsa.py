@@ -1,72 +1,8 @@
-"""MlaDsaAdapter: GLM-4.7-Flash (``glm4_moe_lite``: MLA, bf16) and GLM-5.3 (``glm_moe_dsa``: MLA + DeepSeek sparse
-attention, FP8 kept as stored). Needs ``transformers >= 5.15`` (asserted at load).
-
-**Cache and slots.** Both models cache the COMPRESSED MLA state per layer in a transformers ``DynamicCache``. Note
-the HF naming inversion: the layer's ``keys`` hold the LATENT ``kv_a_layernorm(c_kv)`` [B, 1, T, 512] (no RoPE) and
-its ``values`` hold the shared ROPE KEY [B, 1, T, 64] (RoPE applied). GLM-5.3 also keeps an indexer key [B, T, 128]
-(RoPE on the first 64 dims) on its ``"full"`` indexer layers (``DynamicIndexedLayer.indexer_keys``; ``"shared"``
-layers reuse the previous full layer's top-k and keep none). Slots (``kvt/models/base.py``): ``rope_k`` = values,
-``latent`` = keys, ``index`` = indexer keys (``trainable=False``: the indexer only feeds a top-k selection).
-``to_slots`` strips RoPE in float32 and rounds to the cache dtype, ``from_slots`` re-applies it in float32 and casts:
-the old ``glm5_map.cache_features`` / ``map_cache`` numerics (DECISIONS #24 B1). GLM writes its interleaved RoPE
-de-interleaved, which is the half-split rotation of the de-interleaved content, so the ``half`` codec strips /
-re-applies it exactly; ``RopeSpec.rope_interleave`` records that the stripped basis is that permutation (R5:
-GLM-4.7-Flash per ``config.rope_interleave``, GLM-5.3 always, both slots), and :func:`kvt.models.base.routing`
-requires it to match across a pair. Frequencies come from the model's own rotary class (``rope_spec``, R2), and
-``load`` ends with the RoPE self-check (:meth:`ModelAdapter.rope_selfcheck`, R3; the result is ``rope_provenance``).
-
-**Positions (B2).** Cache column t holds token position t only for an unpadded cache prefilled from position 0. A
-cache that ``forward`` saw left-padded (a 2-D mask with a pad before a real token) or fed at other positions, or that
-``from_slots`` built at other positions, is marked with the shared rule of ``kvt.models.base`` (``shifted_feed`` /
-``mark_shifted``): ``to_slots`` then needs ``positions`` [B, T] and the decode state refuses it as a prefix.
-
-**Prefill** is the base chunked prefill (``ModelAdapter.prefill``): the eager / SDPA DSA indexer materialises
-[B, S, H_idx, T] float32 scores (137 GB at 32k), so GLM prefills ``prefill_chunk`` queries at a time on the growing
-cache. Causal attention and the per-query top-k over the keys before each query are exactly what one pass computes,
-and the ``DynamicIndexedLayer`` grows its indexer keys with the latent / rope-key cache, so no extra bookkeeping is
-needed (the old ``RowCache`` existed only to carry the indexer keys through tf4-era ``(k, v)`` conversions).
-
-**Frozen prefix** (``from_slots(frozen=True)``, stage 2): a DynamicCache whose layers' ``update`` /
-``update_indexer`` RETURN ``cat(prefix, new)`` without storing it (old ``glm5_map.frozen_cache``), so a decoder layer
-re-run in backward (activation recompute) sees the identical prefix and gradients reach the prefix tensors.
-
-**Decode** (:meth:`MlaDsaAdapter.new_decode_state`): :class:`MlaDecodeState`, static per-layer latent / rope-key /
-indexer buffers allocated once per engine pass; each slot holds its tokens at columns = positions (0..len-1) and a
-per-row bool mask hides the rest, so a step writes one column per row and attends over a VIEW of the buffers (no
-per-step DynamicCache copy, no rebuild when a row ends; replaces the old ``glm5.generate`` left-padded DynamicCache).
-One-query steps use absorbed-MLA attention (``kvt/models/mla_absorb.py``); multi-token ``extend`` runs the
-transformers attention on the buffer views.
-
-**Model types** (:data:`VARIANTS`, one :class:`MlaVariant` per HF ``model_type``): which layers keep indexer keys,
-the ``rope_interleave`` rule and the modules a FP8 checkpoint stores in bf16. A DeepSeek-V3 / V3.2-style model of the
-same cache layout is one more entry.
-
-**Loading.** GLM-5.3's FP8 checkpoint stores the indexer's ``weights_proj`` in bf16 but its config's
-``modules_to_not_convert`` names it ``indexers_proj`` (not a module of transformers' tree), so it is added explicitly
-and checked after load (:func:`check_bf16_modules`); FP8 row chunking is installed (``kvt/models/fp8_grad.py``).
-``$KVT_FP8_KERNEL_DIR`` loads the FP8 Triton kernels from a local snapshot (no Hub call per process:
-:func:`use_local_fp8_kernels`).
-Placement: the byte-balanced map of ``kvt/models/placement.py``.
-
-**Tensor parallelism** (``docs/TP.md``; :mod:`kvt.dist.mla`, :mod:`kvt.dist.moe`): on ``kvt.dist.shard.tp_placement()``
-at world > 1 each rank streams only its attention heads (q / kv_b column, o_proj row + all-reduce), its routed experts
-(expert parallel, one all-reduce per MoE block with the shared experts) and its dense-MLP columns onto ``tp.device()``;
-latent / rope-key projections, the DSA indexer, router, norms, embeddings and ``lm_head`` are replicated, so the cache,
-the slots, the indexer's top-k and the logits are identical on every rank and ``to_slots`` / ``from_slots`` / the
-decode state need no collective. ``adapter.tp`` is the rank's plan with ONE replicated KV head (``n_kv = 1``): maps,
-whole-slot views and stage-2 gradient sums treat the latent like a GQA KV head held by every rank (each rank's slot
-gradient covers its query heads; ``GradSync`` sums it). ``o_proj_inputs`` all-gathers the heads; ``attention_mass``
-sums the heads over ranks. A world that does not divide the heads (GLM-4.7-Flash's 20 on 8 ranks) loads
-``kvt.dist.mla``'s expert-only split (attention whole on every rank, experts / MLP widths split; no gather, no sum),
-for inference only (a source; a training load refuses it). FP8 linears / experts of a rank run the Triton kernels
-(:func:`triton_fp8`), as the layer split does. At world 1 the load is today's ``from_pretrained`` (on
-``tp.device()``).
-
-**Capabilities:** ATTENTION_SCORES only. ``attention_mass`` is NEW code with no reference in the old code base: the
-retrieval mass of absorbed queries over the cached latents + rope keys with a DENSE causal softmax (the DSA top-k
-selection is ignored), summed over all query heads into one row per layer (``heads = 1``: the latent is shared by
-every head).
-"""
+"""MlaDsaAdapter: GLM-4.7-Flash (``glm4_moe_lite``: MLA, bf16) and GLM-5.3 (``glm_moe_dsa``: MLA + DSA, FP8 native).
+Slots: ``latent`` = the cache ``keys`` (kv_a_layernorm(c_kv), no RoPE), ``rope_k`` = the cache ``values`` (shared rope
+key, RoPE stripped in fp32), ``index`` = DSA indexer keys (``trainable=False``). Columns hold positions 0..T-1 unless
+the cache is marked shifted. Decode = :class:`MlaDecodeState` (static buffers, absorbed MLA on one-query steps).
+Tensor parallelism: ``docs/TP.md``."""
 
 from __future__ import annotations
 
@@ -110,14 +46,8 @@ MIN_TRANSFORMERS = (5, 15)
 
 @dataclass(frozen=True)
 class MlaVariant:
-    """What differs between the MLA model types this adapter serves (one entry of :data:`VARIANTS`).
-
-    ``index``: which layers keep DSA indexer keys (the ``index`` slot): ``"none"`` = plain MLA, no indexer;
-    ``"indexer_types"`` = the layers whose ``config.indexer_types`` entry is ``"full"`` (``"shared"`` layers reuse the
-    previous full layer's top-k); ``"all"`` = every layer has its own indexer (DeepSeek-V3.2 style).
-    ``rope_interleave``: the model writes its rope key (and indexer key) from interleaved pairs (True / False), or
-    None = read ``config.rope_interleave``. ``bf16_in_ckpt``: module-name suffixes a FP8 checkpoint stores in bf16
-    (no ``weight_scale_inv``) that its config does not exclude under transformers' names."""
+    """What differs between the MLA model types served: which layers keep indexer keys, the ``rope_interleave`` rule
+    (None = read the config) and modules a FP8 checkpoint stores in bf16."""
 
     index: Literal["none", "indexer_types", "all"]
     rope_interleave: bool | None
@@ -160,7 +90,7 @@ def index_layers(hf_config: PretrainedConfig) -> tuple[int, ...]:
 
 
 def require_tf5() -> None:
-    """Raise unless transformers >= 5.15 (GlmMoeDsa / Glm4MoeLite with the compressed MLA cache)."""
+    """Raise unless transformers >= 5.15."""
     import transformers
 
     parts = tuple(int(p) for p in transformers.__version__.split(".")[:2] if p.isdigit())
@@ -170,8 +100,8 @@ def require_tf5() -> None:
 
 
 def fix_fp8_config(hf_config: PretrainedConfig, bf16_in_ckpt: Sequence[str]) -> bool:
-    """Add ``bf16_in_ckpt`` (:attr:`MlaVariant.bf16_in_ckpt`) to the FP8 ``quantization_config.modules_to_not_convert``
-    (in place); returns whether the config is FP8-quantised at all."""
+    """Add ``bf16_in_ckpt`` to the FP8 ``modules_to_not_convert`` in place; returns whether the config is
+    FP8-quantised."""
     q = getattr(hf_config, "quantization_config", None)
     if q is None:
         return False
@@ -204,8 +134,7 @@ FP8_KERNEL_REPO = "kernels--kernels-community--finegrained-fp8"
 
 
 def fp8_kernel_dir() -> str | None:
-    """``$KVT_FP8_KERNEL_DIR``, else the ONE snapshot of the kernel in the local Hub cache (``$HF_HUB_CACHE``; the
-    prefetch of ``docs/GLM_MORNING.md``), else None (several snapshots: ambiguous, the Hub as before)."""
+    """``$KVT_FP8_KERNEL_DIR``, else the one ``finegrained-fp8`` snapshot in the local Hub cache, else None."""
     from pathlib import Path
 
     path = paths.fp8_kernel_dir_env()
@@ -219,14 +148,8 @@ def fp8_kernel_dir() -> str | None:
 
 
 def use_local_fp8_kernels() -> str | None:
-    """When ``$KVT_FP8_KERNEL_DIR`` is set: register that local ``finegrained-fp8`` kernel snapshot with transformers'
-    hub-kernel loader and drop the optional DeepGEMM kernel from its Hub table (FP8 linears / experts then run the
-    Triton kernels, the path every layer-split run takes: transformers disables DeepGEMM on a multi-device model,
-    and tensor-parallel ranks are flagged alike, :func:`triton_fp8`), so a load makes NO Hub API call. Each rank of a
-    tensor-parallel launch would otherwise resolve both kernels on the Hub (several API requests per process: 8 ranks
-    hit the account's rate limit, a 429 that fails the load). Returns the directory used (None: unset, the Hub as
-    before). Export it for the whole runner (every GLM-5.3 process, TP or not: ``docs/TP.md`` checklist); unset, the
-    one snapshot in the local Hub cache is used (:func:`fp8_kernel_dir`)."""
+    """Register the local ``finegrained-fp8`` snapshot (:func:`fp8_kernel_dir`) and drop DeepGEMM, so a load makes no
+    Hub call (TP ranks otherwise hit rate limits). Returns the dir or None."""
     path = fp8_kernel_dir()
     if not path:
         return None
@@ -242,11 +165,8 @@ def use_local_fp8_kernels() -> str | None:
 
 
 def triton_fp8(model: nn.Module) -> int:
-    """Route every FP8 linear / experts module of ``model`` through the Triton (grouped_mm) kernels, never DeepGEMM:
-    the kernels transformers itself forces on a model spread over several devices in one process (the layer split:
-    ``_disable_deepgemm_on_multi_device``), so a tensor-parallel rank (one device) computes with the same FP8 GEMMs
-    as the layer-split run of the same model on any GPU (DeepGEMM would otherwise take over on Hopper / Blackwell
-    wherever its JIT toolchain is found). Returns the number of modules flagged."""
+    """Route every FP8 linear / experts module through the Triton kernels, never DeepGEMM, so a TP rank matches the
+    layer-split numerics. Returns the number flagged."""
     n = 0
     for m in model.modules():
         if hasattr(m, "_deepgemm_disabled"):
@@ -256,8 +176,7 @@ def triton_fp8(model: nn.Module) -> int:
 
 
 def _heads_split(plan: ShardPlan | None) -> bool:
-    """Whether this rank holds a part of the attention heads (False: unsharded, or ``kvt.dist.mla``'s expert-only
-    mode, where every rank runs every head)."""
+    """Whether this rank holds a part of the attention heads (False: unsharded or expert-only mode)."""
     return plan is not None and plan.n_q_local < plan.n_q
 
 
@@ -322,10 +241,8 @@ class MlaDsaAdapter(ModelAdapter):
     @classmethod
     def load(cls, spec: ModelSpec, placement: Placement, *, train: bool = False,
              prefill_chunk: int | None = None) -> MlaDsaAdapter:
-        """Weights frozen (``requires_grad=False``) in either mode: every forward is autograd-capable, so ``train``
-        changes nothing here (stage 2 adds ``grad_context`` for FP8 and its own recompute). Ends with the RoPE
-        self-check (raises on failure; ``rope_provenance`` = its report). Element-wise ops are fused on CUDA
-        (:func:`kvt.models.fuse.fuse_elementwise`)."""
+        """Load with weights frozen (``train`` changes nothing here); ends with the RoPE self-check (raises on
+        failure)."""
         from transformers import AutoModelForCausalLM
 
         from kvt import paths
@@ -356,7 +273,7 @@ class MlaDsaAdapter(ModelAdapter):
                 "see docs/TP.md, GLM-5.3 launch checklist", spec.name, FP8_KERNEL_DIR_ENV, tp.world)
         sharded = is_tp_placement(placement)
         devices = (str(tp.device()),) if sharded else tuple(placement.devices)
-        if sharded and tp.world > 1:     # this rank's heads / experts, streamed (kvt.dist.mla)
+        if sharded and tp.world > 1:     # this rank's heads / experts, streamed
             from kvt.dist.mla import load_sharded, mla_mode
 
             if train and mla_mode(cfg, tp.world) == "experts":
@@ -397,7 +314,7 @@ class MlaDsaAdapter(ModelAdapter):
 
     @property
     def dtype(self) -> torch.dtype:
-        """The compute / cache dtype: the embedding's (bf16 as loaded; FP8 weights keep bf16 activations)."""
+        """The compute / cache dtype (bf16; FP8 weights keep bf16 activations)."""
         return self.model.get_input_embeddings().weight.dtype
 
     def decoder_layers(self) -> list[nn.Module]:
@@ -466,8 +383,8 @@ class MlaDsaAdapter(ModelAdapter):
 
     # ---------------------------------------------------------------------------------------------- slots
     def to_slots(self, cache: NativeCache, *, stride: int = 1, positions: Tensor | None = None) -> Slots:
-        """Base-class contract. ``positions`` [B, T] (or [1, T] for every row) = each column's token position; None
-        is refused for a cache marked shifted (left-padded or fed at other positions; module docstring)."""
+        """Base-class contract. ``positions`` [B, T] (or [1, T]) = each column's token position; required for a cache
+        marked shifted."""
         if stride < 1:
             raise ValueError(f"stride must be >= 1, got {stride}")
         out: Slots = {s: [None] * self.cache.n_layers for s in self.cache.slot_names}
@@ -499,7 +416,7 @@ class MlaDsaAdapter(ModelAdapter):
         return out
 
     def from_slots(self, slots: Slots, *, positions: Tensor, dtype: torch.dtype, frozen: bool) -> NativeCache:
-        """Base-class contract; a cache built at positions other than 0..T-1 per row is marked shifted (B2)."""
+        """Base-class contract; a cache built at positions other than 0..T-1 is marked shifted."""
         cache = self.new_cache()
         p = torch.as_tensor(positions).long()
         T = int(p.shape[-1])
@@ -534,14 +451,8 @@ class MlaDsaAdapter(ModelAdapter):
     # ---------------------------------------------------------------------------------------------- capability
     def attention_mass(self, ids: Tensor, *, query_every: int, min_gap: int, sinks: int, stride: int,
                        query_block: int) -> Tensor:
-        """Retrieval attention mass [L, 1, ceil(T / stride)] fp32 (ATTENTION_SCORES; base-class contract). NEW code,
-        no reference: per layer, the absorbed queries (``mla_absorb.latent_scores``: W_uk-projected nope queries
-        against the cached latents + RoPE'd queries against the rope keys, FP8 latents fake-quantised as the kernel
-        sees them) at q = min_gap, min_gap + query_every, ... take a DENSE causal softmax over keys t <= q (the DSA
-        top-k selection is ignored), the probabilities are summed over every query head (one row per layer: the
-        latent is shared by all heads), over the queries with t <= q - min_gap, and over each stride window; keys
-        t < ``sinks`` get 0. Queries go ``query_block`` at a time (memory only). The prefill runs in
-        ``prefill_chunk`` chunks; the attention inputs at the sampled positions are recorded on the way."""
+        """Retrieval attention mass [L, 1, ceil(T / stride)] fp32 of absorbed queries under a DENSE causal softmax (DSA
+        top-k ignored), summed over all query heads."""
         from kvt.models.mla_absorb import latent_scores, queries, rotate
 
         if min(query_every, min_gap, stride, query_block) < 1:
@@ -606,9 +517,8 @@ class MlaDsaAdapter(ModelAdapter):
 
 # ------------------------------------------------------------------------------------------------- decode state
 class _Window:
-    """What one decode-state forward reads / writes: ``rows`` [n, 1] slot ids and ``cols`` [n, T] columns written
-    (CPU; copied once per device and call by :meth:`index`), ``view`` = the slot range read (a slice, so the read is a
-    view), ``width`` = columns read."""
+    """What one decode-state forward reads / writes: slot ``rows`` [n, 1], written ``cols`` [n, T] (CPU), the read
+    ``view`` and ``width``."""
 
     def set(self, rows: Tensor, cols: Tensor, view: slice, width: int) -> None:
         self.rows, self.cols, self.view, self.width = rows, cols, view, width
@@ -625,8 +535,8 @@ def _cache_classes() -> tuple[type, type]:
     from transformers.cache_utils import Cache, CacheLayerMixin
 
     class StaticMlaLayer(CacheLayerMixin):
-        """One layer's static latent / rope-key (/ indexer) buffers [n_slots, capacity + 1, w]: writes the new
-        tokens at the window's columns and returns the window's view."""
+        """One layer's static latent / rope-key (/ indexer) buffers: writes new tokens at the window's columns, returns
+        the window's view."""
 
         is_sliding = False
 
@@ -670,14 +580,8 @@ def _cache_classes() -> tuple[type, type]:
 
 
 class MlaDecodeState:
-    """Static MLA (+ DSA indexer) decode storage of an :class:`MlaDsaAdapter` (``kvt.models.base.DecodeState``).
-
-    Per layer, on that layer's device, in the model dtype: latent [n_slots, capacity + 1, 512], rope key
-    [n_slots, capacity + 1, 64] (RoPE applied) and, on indexer layers, indexer keys [n_slots, capacity + 1, 128].
-    Slot s holds its tokens at columns 0..len-1 (column = position); column ``capacity`` is a scratch column that
-    inactive rows of a step write into, so their slots stay unchanged. A step runs every slot in one batch and reads
-    the views ``buf[:, :W]`` (W = longest active length + 1) under a per-row bool mask (inactive rows see column 0
-    only, which keeps their softmax finite); ``fill`` / ``extend`` write prompts and tails in one right-padded forward."""
+    """Static MLA (+ indexer) decode buffers [n_slots, capacity + 1, w] per layer; column = position, column
+    ``capacity`` is a scratch column for inactive rows."""
 
     graphable = False
 
@@ -702,7 +606,7 @@ class MlaDecodeState:
         return self._len.clone()
 
     def insert(self, slot: int, prefix: NativeCache, length: int, *, row: int = 0) -> None:
-        """Copy positions [0, length) of batch row ``row`` of the (unpadded) native cache ``prefix`` into ``slot``."""
+        """Copy positions [0, length) of row ``row`` of the unpadded native cache ``prefix`` into ``slot``."""
         if not 0 < length <= self.capacity:
             raise ValueError(f"prefix length {length} outside (0, capacity {self.capacity}]")
         if is_shifted(prefix):
@@ -731,10 +635,8 @@ class MlaDecodeState:
         return self.fill([slot], [ids], int(self._len[slot]))[0]
 
     def fill(self, slots: Sequence[int], prompts: Sequence[Tensor], start: int = 0) -> Tensor:
-        """Protocol contract, in ONE right-padded forward: row b writes columns ``start..start + n_b - 1`` of slot
-        ``slots[b]`` (pad tokens write the scratch column) and reads that slot's columns ``0..start + width - 1``
-        (one slot: a view; several: a gather) under a causal mask, so a real token never sees a pad or another
-        row's tokens; the last real token's hidden state goes through the LM head."""
+        """Protocol contract in ONE right-padded forward: row b writes columns ``start..start + n_b - 1`` of
+        ``slots[b]``; pads write the scratch column and are masked."""
         lens = [int(torch.as_tensor(p).numel()) for p in prompts]
         k, width = len(slots), max(lens)
         if start + width > self.capacity:
@@ -782,9 +684,8 @@ class MlaDecodeState:
 
 # ------------------------------------------------------------------------------------------------- pod checks
 def decode_selfcheck(adapter: MlaDsaAdapter, ids: Tensor, n_new: int = 4) -> dict[str, float]:
-    """Static decode state (absorbed one-query steps) vs the native DynamicCache path on ``ids`` [T] for ``n_new``
-    teacher-forced steps: max relative logit error (``rel_err`` = max |diff| / max |ref|). Runs on CPU (tiny models)
-    and on the pod (real GLM-5.3: FP8 kv_b_proj, fake-quantised latents)."""
+    """Max relative logit error (``rel_err``) of the static decode state vs the native DynamicCache path over ``n_new``
+    teacher-forced steps."""
     ids = torch.as_tensor(ids).long().view(-1)
     T = int(ids.numel()) - n_new
     if T < 2:
@@ -807,9 +708,8 @@ def decode_selfcheck(adapter: MlaDsaAdapter, ids: Tensor, n_new: int = 4) -> dic
 
 
 def fp8_selfcheck(adapter: MlaDsaAdapter, *, x_rows: int = 4) -> dict[str, object]:
-    """Pod smoke (S3; FP8 kernels have no CPU path): the fine-grained FP8 kernel vs blockwise dequant on the real
-    weights (``fp8_kernel_check``), ``fp8_input_grads`` vs autograd through the dequantised weights
-    (``fp8_grad_check``), the bf16 ``weights_proj`` check and the FP8 row chunking install state."""
+    """Pod smoke (no CPU path): FP8 kernel vs dequant, ``fp8_input_grads`` vs autograd, the bf16 ``weights_proj`` check
+    and the row chunking state."""
     from transformers.integrations import finegrained_fp8 as f8
 
     from kvt.models.fp8_grad import fp8_grad_check, fp8_kernel_check

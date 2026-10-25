@@ -1,11 +1,8 @@
-"""``kvt push`` / ``kvt restore``: hot <-> durable (``$KVT_DURABLE``, geesefs) by relpath, one serial I/O stream.
+"""``kvt push`` / ``kvt restore``: hot <-> durable (``$KVT_DURABLE``) by relpath, one serial I/O stream.
 
-Push: files :func:`kvt.paths.pushable` marks durable, changed since the ledger row (``_hot/push.sqlite``), streamed
-once from an open fd (hash on the way), sidecar last. Never deletes; overwrites a durable file only when it is ours
-(ledger), a prefix of hot, or a torn copy no larger than hot. Resume A/B slots: latest consistent slot only, SLOT.json
-last, only when asked (``resume=True``: pause / exit). Restore: sidecar-verified copies (large files by parallel range
-reads with a per-chunk watchdog); a hot file newer than its last sync is kept; any other differing hot file is set
-aside under ``_hot/restore_displaced`` (deleted when over :data:`DISPLACE_KEEP_MAX`).
+Push never deletes and overwrites a durable file only when it is ours, a prefix of hot, or a torn copy; resume slots
+push latest-consistent only, ``SLOT.json`` last. Restore copies are sidecar-verified; a differing hot file is kept if
+newer than its last sync, else set aside under ``_hot/restore_displaced``.
 """
 
 from __future__ import annotations
@@ -33,14 +30,14 @@ from kvt.store import atomic
 log = logging.getLogger(__name__)
 
 PROBE_TIMEOUT_S = 10
-SLOT_FILE = "SLOT.json"          # kvt.store.checkpoint.SIDECAR
-CHUNK = 64 << 20                 # bytes per durable range read
-BIG = 256 << 20                  # files above this are read by READERS parallel range reads
-READERS = 4                      # parallel range reads per big file (16 hit ENOMEM on geesefs)
-SMALL_WORKERS = 4                # small files restored at once
-CHUNK_TIMEOUT_S = 120.0          # a range read that hangs longer is abandoned and re-read on a fresh fd
+SLOT_FILE = "SLOT.json"
+CHUNK = 64 << 20
+BIG = 256 << 20  # files above this use READERS parallel range reads
+READERS = 4  # 16 hit ENOMEM on geesefs
+SMALL_WORKERS = 4
+CHUNK_TIMEOUT_S = 120.0  # a hung range read is abandoned and re-read on a fresh fd
 READ_RETRIES = 6
-DISPLACE_KEEP_MAX = 100 << 20    # displaced hot files above this are deleted, not kept
+DISPLACE_KEEP_MAX = 100 << 20  # displaced hot files above this are deleted
 _PROCESS_LOCK = threading.Lock()
 _REFUSED_SEEN: set[str] = set()
 
@@ -207,8 +204,8 @@ def _read_retry(path: Path, off: int, n: int) -> bytes:
 
 
 def _copy_verified(src: Path, dest: Path, want: str, *, size: int | None = None, readers: int = 1) -> bool:
-    """Copy ``src`` (durable) to ``dest`` (hot) via tmp + rename, ``readers`` range reads in flight, hashing in
-    order; False (and no change) when the bytes do not match ``want``."""
+    """Copy durable ``src`` to hot ``dest`` via tmp + rename with parallel range reads; False (no change) on sha
+    mismatch."""
     size = os.stat(src).st_size if size is None else size
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = atomic.tmp_path(dest)
@@ -244,8 +241,7 @@ def _copy_verified(src: Path, dest: Path, want: str, *, size: int | None = None,
 
 # ------------------------------------------------------------------------------------------------- push
 def _hot_files(relpaths: Iterable[str] | None, *, resume: bool = True) -> list[str]:
-    """Durable-table hot files under ``relpaths`` (files or dirs; None = every :data:`paths.DURABLE_TOPS` dir, without
-    ``resume`` unless ``resume``)."""
+    """Durable-table hot files under ``relpaths`` (None = every durable top dir; ``resume`` only if asked)."""
     root = paths.hot_root()
     starts = [root / t for t in paths.DURABLE_TOPS if resume or t != "resume"] if relpaths is None else \
         [paths.hot(r) for r in relpaths]
@@ -304,8 +300,8 @@ class _Pusher:
         return "refuse", f"durable copy differs and is not a prefix of hot ({dsize} vs {size} bytes)"
 
     def push_file(self, rel: str, want: str | None = None) -> None:
-        """Stream ``rel`` to durable from one open fd, hashing on the way; sidecar + ledger only for a consistent
-        copy (``want``: the sha the file must have)."""
+        """Stream ``rel`` to durable from one open fd, hashing on the way; sidecar + ledger only for a copy matching
+        ``want``."""
         fd = os.open(paths.hot(rel), os.O_RDONLY)
         try:
             st = os.fstat(fd)
@@ -396,7 +392,7 @@ def push(relpaths: Iterable[str] | None = None, *, resume: bool = True, probe_fi
 
 def push_report(relpaths: Iterable[str] | None = None, *, resume: bool = True,
                 probe_first: bool = True) -> SyncReport:
-    """Push (module doc); ``resume`` = also the latest resume slots. Returns what was copied, skipped, refused."""
+    """Push; ``resume`` = also the latest resume slots. Returns what was copied, skipped, refused."""
     report = SyncReport()
     with io_stream():
         if probe_first:
@@ -531,14 +527,14 @@ class _Restorer:
 
 
 def restore(relpaths: Iterable[str]) -> int:
-    """Copy the durable files under ``relpaths`` to hot (module doc); returns files copied."""
+    """Copy the durable files under ``relpaths`` to hot; returns files copied."""
     return int(restore_report(relpaths))
 
 
 def restore_report(relpaths: Iterable[str], *, probe_first: bool = True, defer_over: int | None = None,
                    progress: Callable[[str], None] | None = None) -> SyncReport:
-    """Restore (module doc): small files :data:`SMALL_WORKERS` at a time, then big ones with :data:`READERS` range
-    reads each, then resume ``SLOT.json`` files. ``defer_over``: files above it that hot lacks go to ``deferred``."""
+    """Restore small files, then big ones by range reads, then resume ``SLOT.json``; files over ``defer_over`` that hot
+    lacks go to ``deferred``."""
     hot_root, dur_root = paths.hot_root().resolve(), paths.durable_root().resolve()
     if hot_root == dur_root or dur_root in hot_root.parents or hot_root in dur_root.parents:
         raise ValueError(f"restore copies durable -> hot only; {hot_root} and {dur_root} overlap")

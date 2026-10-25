@@ -1,16 +1,6 @@
-"""File primitives every writer and reader uses.
-
-* **Atomic local writes.** A file is written to a sibling temporary name ``.<name>.<host>.<pid>.<token>.tmp``, fsynced,
-  then moved over the final name with ``os.replace``, so a reader (or the push) never sees a half-written file. A
-  killed writer leaves only its ``.tmp`` file behind, which push / restore must skip.
-* **geesefs-robust reads.** ``/workspace`` is geesefs (FUSE over S3). Under load a read can fail transiently with
-  ENOMEM / EIO, and a long-lived mmap can raise SIGBUS, which kills the process and cannot be caught. Files are
-  therefore read with plain ``read()`` calls into one private buffer, chunk by chunk, and a chunk whose read fails
-  transiently is re-read from the same offset (file reopened) with exponential backoff. Safetensors files are parsed
-  from that buffer instead of being mmapped.
-* **``.sha256`` sidecars.** ``<file>.sha256`` holds ``"<64-hex sha256>  <file name>\\n"`` (the ``sha256sum`` line
-  format). It is written last, after the file it describes, so its presence means the file was complete.
-"""
+"""File primitives: atomic local writes (fsynced sibling ``.tmp`` + ``os.replace``; push / restore skip ``.tmp``),
+geesefs-robust reads (chunked ``read()`` with transient-error retry, never a long-lived mmap: SIGBUS), and ``.sha256``
+sidecars (``sha256sum`` line format, written last so presence means the file was complete)."""
 
 from __future__ import annotations
 
@@ -44,7 +34,7 @@ _TRANSIENT = frozenset(
 
 
 def is_transient(e: OSError) -> bool:
-    """True for the errno values geesefs returns transiently under load (worth a retry)."""
+    """True for errno values geesefs returns transiently under load."""
     return e.errno in _TRANSIENT
 
 
@@ -54,12 +44,10 @@ def _backoff(attempt: int, retries: int, backoff_s: float, path: Path, e: OSErro
     time.sleep(delay)
 
 
-# ---------------------------------------------------------------------------------------------------------------------
-# robust reads
-# ---------------------------------------------------------------------------------------------------------------------
+# --- robust reads
 def iter_chunks(path: Path, *, retries: int = 5, backoff_s: float = 1.0, chunk_size: int = CHUNK) -> Iterator[bytes]:
-    """The file's bytes in order, chunk by chunk; a chunk whose read fails transiently is re-read (file reopened at the
-    same offset) up to ``retries`` times, waiting ``backoff_s * 2**(attempt-1)`` seconds before each retry."""
+    """The file's bytes chunk by chunk; a transient failure re-reads from the same offset, up to ``retries`` times with
+    exponential backoff."""
     offset, attempt = 0, 0
     while True:
         try:
@@ -80,8 +68,7 @@ def iter_chunks(path: Path, *, retries: int = 5, backoff_s: float = 1.0, chunk_s
 
 
 def read_bytes(path: Path, *, retries: int = 5, backoff_s: float = 1.0, chunk_size: int = CHUNK) -> bytearray:
-    """The whole file in one writable ``bytearray`` (``readinto``, never mmap), with per-chunk transient-error retries
-    (see :func:`iter_chunks`). A file that ends before its stat size is a short read (EIO, retried)."""
+    """The whole file in one writable ``bytearray`` (never mmap), with per-chunk transient-error retries."""
     path = Path(path)
     size = os.stat(path).st_size
     buf = bytearray(size)
@@ -109,7 +96,7 @@ def read_bytes(path: Path, *, retries: int = 5, backoff_s: float = 1.0, chunk_si
 
 
 def on_fuse(path: Path) -> bool:
-    """True when ``path`` lies on a FUSE mount (the geesefs durable volume) or the mount table is unreadable."""
+    """True when ``path`` lies on a FUSE mount or the mount table is unreadable."""
     try:
         mounts = Path("/proc/self/mounts").read_text().splitlines()
     except OSError:
@@ -126,11 +113,8 @@ def on_fuse(path: Path) -> bool:
 
 
 def map_bytes(path: Path) -> bytearray | mmap.mmap:
-    """The file as a private copy-on-write mapping (``mmap.ACCESS_COPY``) when it is on local disk / tmpfs: processes
-    mapping the same file (the ranks of a tensor-parallel fit) share ONE reclaimable page-cache copy and fault in only
-    the pages they read, and a write never reaches the file. A file on a FUSE mount (geesefs: a long-lived mmap can
-    SIGBUS under load, module doc) or an empty one is read whole with :func:`read_bytes`. Safe for files written by
-    atomic rename (a replaced file keeps its old inode mapped); never map a file that is truncated in place."""
+    """A private copy-on-write mmap on local disk (shared page cache across ranks); read whole on FUSE or when empty.
+    Never map a file truncated in place."""
     path = Path(path)
     if on_fuse(path) or os.stat(path).st_size == 0:
         return read_bytes(path)
@@ -146,11 +130,9 @@ def read_json(path: Path, *, retries: int = 5) -> object:
     return json.loads(read_text(path, retries=retries))
 
 
-# ---------------------------------------------------------------------------------------------------------------------
-# atomic writes
-# ---------------------------------------------------------------------------------------------------------------------
+# --- atomic writes
 def tmp_path(path: Path) -> Path:
-    """A fresh sibling temporary name: ``.<name>.<host>.<pid>.<token>.tmp`` (unique across hosts, processes, threads)."""
+    """A fresh sibling temporary name unique across hosts, processes and threads."""
     path = Path(path)
     return path.with_name(f".{path.name}.{socket.gethostname()}.{os.getpid()}.{secrets.token_hex(4)}.tmp")
 
@@ -164,7 +146,7 @@ def _fsync_path(path: Path) -> None:
 
 
 def fsync_dir(path: Path) -> None:
-    """fsync a directory so a rename inside it is durable. Filesystems that refuse it (FUSE) are ignored."""
+    """fsync a directory so a rename inside it is durable (ignored where refused)."""
     if not hasattr(os, "O_DIRECTORY"):
         return
     try:
@@ -181,9 +163,7 @@ def fsync_dir(path: Path) -> None:
 
 @contextlib.contextmanager
 def atomic_target(path: Path) -> Iterator[Path]:
-    """Yield a temporary sibling path for a writer that needs a file name (``safetensors.save_file``, ``torch.save``).
-    On a clean exit the temporary file is fsynced and moved over ``path``; on an exception it is removed and ``path``
-    is untouched. A SIGKILL leaves the ``.tmp`` file and the old ``path``."""
+    """Yield a temporary sibling path; on clean exit fsync and move it over ``path``, on exception remove it."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = tmp_path(path)
@@ -223,9 +203,7 @@ def write_json_atomic(path: Path, obj: object, *, indent: int | None = 1, allow_
     write_text_atomic(path, dumps_json(obj, indent=indent, allow_nan=allow_nan))
 
 
-# ---------------------------------------------------------------------------------------------------------------------
-# safetensors
-# ---------------------------------------------------------------------------------------------------------------------
+# --- safetensors
 _ST_DTYPES = {"F64": "float64", "F32": "float32", "F16": "float16", "BF16": "bfloat16", "I64": "int64",
               "I32": "int32", "I16": "int16", "I8": "int8", "U8": "uint8", "U16": "uint16", "U32": "uint32",
               "U64": "uint64", "BOOL": "bool", "F8_E4M3": "float8_e4m3fn", "F8_E5M2": "float8_e5m2",
@@ -249,9 +227,7 @@ def _savable(tensors: Mapping[str, Tensor]) -> dict[str, Tensor]:
 
 
 def save_safetensors_atomic(path: Path, tensors: Mapping[str, Tensor], metadata: Mapping[str, str]) -> None:
-    """Write ``tensors`` (moved to CPU, made contiguous) with string ``metadata`` atomically. safetensors' Rust writer
-    goes through a ``tempfile`` sibling (``.tmpXXXXXX``, mode 0600; the push skips dot names) that it renames onto
-    ``tmp``; the file is given the usual 0644 here, like every other atomic write."""
+    """Write ``tensors`` (CPU, contiguous) with string ``metadata`` atomically, mode 0644."""
     from safetensors.torch import save_file
 
     meta = {str(k): str(v) for k, v in metadata.items()}
@@ -263,9 +239,8 @@ def save_safetensors_atomic(path: Path, tensors: Mapping[str, Tensor], metadata:
 
 def parse_safetensors(buf: bytearray, *, device: str | torch.device = "cpu",
                       name: str = "<buffer>") -> tuple[dict[str, Tensor], dict[str, str]]:
-    """(tensors, metadata) of an in-memory safetensors file (u64 header length, JSON header, raw little-endian data).
-    Bit-identical to ``safetensors.torch.load_file``. On CPU the tensors are views of ``buf``; otherwise copies on
-    ``device``. A tensor that runs past the end of the buffer (torn write) raises ``ValueError``."""
+    """(tensors, metadata) of an in-memory safetensors file, bit-identical to ``load_file``; CPU tensors are views of
+    ``buf``. A torn file raises ValueError."""
     import torch
 
     if sys.byteorder != "little":  # pragma: no cover - x86 / arm hosts only
@@ -297,13 +272,11 @@ def parse_safetensors(buf: bytearray, *, device: str | torch.device = "cpu",
 
 def load_safetensors(path: Path, device: str | torch.device = "cpu", *,
                      retries: int = 5) -> tuple[dict[str, Tensor], dict[str, str]]:
-    """(tensors, metadata) read fully into host memory with :func:`read_bytes` (no mmap: geesefs SIGBUS)."""
+    """(tensors, metadata) read fully into host memory (no mmap)."""
     return parse_safetensors(read_bytes(path, retries=retries), device=device, name=str(path))
 
 
-# ---------------------------------------------------------------------------------------------------------------------
-# sha256 and sidecars
-# ---------------------------------------------------------------------------------------------------------------------
+# --- sha256 and sidecars
 def sha256_bytes(data: bytes | bytearray | memoryview) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -322,9 +295,7 @@ def sidecar_path(path: Path) -> Path:
 
 
 def write_sidecar(path: Path, sha: str | None = None) -> str:
-    """Write ``<path>.sha256`` atomically and return the sha. ``sha`` = the already-known sha256 of the file's bytes
-    (e.g. hashed from the local snapshot the push copied), else the file is hashed. Call it LAST, after ``path`` is
-    complete."""
+    """Write ``<path>.sha256`` atomically and return the sha (hashed unless given). Call it LAST."""
     path = Path(path)
     if sha is None:
         sha = sha256_file(path)
@@ -335,7 +306,7 @@ def write_sidecar(path: Path, sha: str | None = None) -> str:
 
 
 def read_sidecar(path: Path) -> str | None:
-    """The sha recorded in ``<path>.sha256``, or None if there is no (readable, well-formed) sidecar."""
+    """The sha in ``<path>.sha256``, or None if missing or malformed."""
     try:
         text = read_text(sidecar_path(path))
     except (FileNotFoundError, UnicodeDecodeError):

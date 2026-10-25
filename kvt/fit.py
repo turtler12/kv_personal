@@ -1,36 +1,8 @@
 """Fit one map of a pair: stage 1 -> stage 2 -> ``maps/<pair>/<run_key>/{map.safetensors, record.json}``.
 
-:func:`fit_inputs` resolves everything the keys need on CPU (configs, the shared tokenizer, the doc selection, the
-upstream artifact keys), so the DAG's ``stats`` / ``fit`` / ``eval`` bodies agree on ``stats_key`` and ``run_key``
-before any model loads. :func:`fit` then runs the plug-ins of ``kvt.methods`` (registries, no kind switch here).
-
-**Resume** (every unit owned by a content key, ``resume/<owner>/<job>/``):
-
-* moments: ``capture_moments`` saves every ``SpeedConfig.moments_checkpoint_docs`` docs (owner ``stats_key``); the
-  final moments are the durable ``stats/<pair>/<stats_key>/`` artifact, shared by every nu variant and by the ``stats``
-  step;
-* stage 1: the plug-in's own checkpoint (select_k per (k, doc), NRMSE per doc), then the finished base map is kept in
-  the same job dir, owned by ``FitInputs.stage1_key`` (what stage 1 is a function of: no stage-2 field), so a crash in
-  stage 2 never refits stage 1 and neither does a recipe that changes only stage 2 (lr, loss terms, stoppers, ...);
-* stage 2: the plug-in's checkpoint at every held-out check (fields = base digest + data sha: other inputs start
-  clean).
-
-**Resolved once.** :func:`fit_inputs` is memoised per :class:`~kvt.pipeline.dag.PlanContext` (every eval, score and
-plot node of a map shares one resolution), and the doc set is cached on hot disk by content (:func:`doc_set`), so a
-new process (``kvt step``, the next ``kvt run``) never re-encodes the pool.
-
-The answer set a selfstudy recipe trains on is :func:`answer_set`: the planned set (``index_rule = "prompt_order"``)
-unless a stored set of the same receiver, prompt content, cap and backend already exists (a migrated set keeps its own
-seed index rule), so migrated sets are cache hits.
-
-**Tensor parallelism** (``docs/TP.md``; a ``kvt step`` rank process, ``kvt.pipeline.tensor_parallel``): every rank
-runs the whole fit on its head shard of the receiver (the source and every stage-1 solve are replicated, from moments
-of the WHOLE receiver caches, ``kvt.stats.capture``; a stored stats file is mapped, so the ranks share one host copy,
-:func:`moments`); each resume unit goes through
-``kvt.train.parallel.MainCheckpoint`` (rank 0 saves shared state, each rank its own stage-2 columns); what exists on
-disk is decided once for all ranks; rank 0 alone writes the base map, the stats file, the map and its record, and the
-other ranks wait for those writes before returning. At world 1 nothing of this runs.
-"""
+:func:`fit_inputs` resolves every key on CPU before any model loads; :func:`fit` runs the ``kvt.methods`` plug-ins.
+Moments, stage 1 (owned by ``stage1_key``, no stage-2 field) and stage 2 each resume from their own content-keyed
+unit. Under tensor parallelism (``docs/TP.md``) rank 0 alone writes artifacts; the other ranks wait."""
 
 from __future__ import annotations
 
@@ -100,8 +72,8 @@ def now() -> str:
 
 def answer_set(ctx: PlanContext, pair: PairConfig, cap: int, tok: PreTrainedTokenizerBase,
                pset: PromptSet) -> AnswerSetHeader:
-    """The answer set of a selfstudy recipe (module doc): an existing set of the receiver with the same prompt
-    content, cap and backend (the pair's declared backend), else the planned new one."""
+    """The answer set of a selfstudy recipe: an existing set of the receiver with the same prompt content, cap and
+    backend, else the planned new one."""
     from kvt.gen.answers import header_from_json, plan_header
 
     recv = ctx.models[pair.receiver]
@@ -122,8 +94,7 @@ def answer_set(ctx: PlanContext, pair: PairConfig, cap: int, tok: PreTrainedToke
 
 
 def config_context(pairs: tuple[str, ...], maps: tuple[str, ...] = ()) -> PlanContext:
-    """A plan context of the repo configs for ``pairs`` (with the map recipes ``maps``) without a pipeline (``kvt
-    smoke`` / ``kvt fit --stage1-only`` / ``kvt perf``)."""
+    """A plan context of the repo configs for ``pairs`` (and map recipes ``maps``) without a pipeline."""
     from kvt.config import load
     from kvt.pipeline.dag import PlanContext
 
@@ -182,16 +153,14 @@ def _traces_keys(ctx: PlanContext, data: TraceData, recv: ModelSpec) -> dict[str
 
 
 def _code_digest(*modules: str) -> str:
-    """sha256 (16 hex) of the source files of ``modules``: a derived-data cache keyed by its inputs AND the code that
-    derives it (an edit to that code is a miss, never a stale hit)."""
+    """sha256 (16 hex) of the source files of ``modules``, so a code edit is a cache miss, never a stale hit."""
     import importlib
 
     return h16([atomic.sha256_file(Path(importlib.import_module(m).__file__)) for m in modules])  # type: ignore[arg-type]
 
 
 def _data_digest(cfg: DocSetConfig) -> str:
-    """The content identity of a doc source: a pool pin's manifest (it lists the sha256 ``read_pin`` checks), the task
-    file's sha256; an hf source names an immutable revision."""
+    """Content identity of a doc source (pool manifest or task file sha256; hf sources pin a revision)."""
     if cfg.source == "pool":
         from kvt.data.sources import pin_manifest
 
@@ -205,10 +174,8 @@ def _data_digest(cfg: DocSetConfig) -> str:
 
 def doc_set(ctx: PlanContext, cfg: DocSetConfig, src: ModelSpec, tgt: ModelSpec,
             tok: PreTrainedTokenizerBase) -> DocSet:
-    """``kvt.data.corpora.stage1_docs`` once per content: per plan context, then from ``_hot/tokcache/docset-<key>
-    .npz`` (hot only, never pushed). The key = the doc-set config, globals ``docs``, the tokenizer digest, both
-    models' ``seq_prefix`` and the receiver's chat format, the source data's identity and the selection code; the
-    file holds the selected ids and the doc-set sha, so a hit neither encodes the pool nor re-hashes its tokens."""
+    """``stage1_docs`` once per content: per plan context, then from a hot ``tokcache`` npz keyed by config, tokenizer,
+    chat format, data identity and selection code."""
     from kvt.evals.benches.sources import tokenizer_digest
 
     key = h16({"format": DOCSET_FORMAT, "docs": cfg, "rules": ctx.rules.docs, "tokenizer": tokenizer_digest(tok),
@@ -257,8 +224,7 @@ def stage1_key(ctx: PlanContext, stage1: object, src: ModelSpec, tgt: ModelSpec,
 
 
 def fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
-    """Resolve the doc set, routing, feature groups and every upstream key of map ``map_name`` (module doc), once per
-    plan context."""
+    """Resolve the doc set, routing, feature groups and every upstream key of ``map_name``, once per plan context."""
     return ctx.cached(("fit_inputs", pair_name, map_name), lambda: _fit_inputs(ctx, pair_name, map_name))
 
 
@@ -286,13 +252,13 @@ def _fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
     src_cache, tgt_cache = (ctx.cached(("cache_spec", s.name), partial(cache_spec, s)) for s in (src, tgt))
     if band(m) == "relative":
         route = routing(src_cls, tgt_cls, src_cache, tgt_cache)
-    else:   # type bands (Gemma-4): the source's per-type feature slots, one group per attention type
+    else:
         from kvt.models.gemma4 import type_band_inputs
 
         src_cache, route = type_band_inputs(src, src_cache, tgt_cache, f"{pair_name}:{map_name}")
     groups = feature_groups(route, src_cache)
     tokens = token_features(m)
-    if tokens != "none":   # one shared block of exact token-identity features in every design (kvt.maps.tokfeat)
+    if tokens != "none":
         from kvt.maps.tokfeat import hidden_size, with_tokens
         from kvt.models.registry import hf_config
 
@@ -310,7 +276,7 @@ def _fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
 
     if s1.stats == "moments":
         skey = key(groups)
-        if tokens == "none" and src.adapter in token_feature_adapters():   # moments holding these as a sub-block
+        if tokens == "none" and src.adapter in token_feature_adapters():
             from kvt.maps.tokfeat import KINDS, hidden_size, with_tokens
             from kvt.models.registry import hf_config
 
@@ -346,9 +312,7 @@ def _fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
 
 
 def check_prompt_tokenizer(ps: PromptSetConfig, tok: PreTrainedTokenizerBase, where: str) -> None:
-    """Runtime half of decision 4 for a prompt set: one whose provenance records the fingerprint of the tokenizer that
-    counted it (``count_tokenizer.fingerprint``, every ``kvt.data.selfstudy_build`` set) is refused for another
-    tokenizer (a set without one, e.g. generic-selfstudy-v1, is checked at plan time by its ``<id>@<rev>``)."""
+    """Refuse a prompt set whose provenance records another tokenizer's fingerprint than ``tok``."""
     from kvt.data.sources import tok_fingerprint
 
     fp = ps.provenance.count_tokenizer.get("fingerprint")
@@ -358,18 +322,14 @@ def check_prompt_tokenizer(ps: PromptSetConfig, tok: PreTrainedTokenizerBase, wh
 
 
 def token_feature_adapters() -> tuple[str, ...]:
-    """The source adapters whose stage-1 design may carry token features (``ModelAdapter.token_features``;
-    ``kvt.maps.tokfeat``): GPU-validated on GQA; the Qwen3.5 hybrid (the token block joins every k / v / h group),
-    MLA and Gemma-4 KV (``gemma4_kv``, D38) adapters CPU-exactness-tested only (2026-10-23; their canonical recipes stay the non-token ones until a GPU
-    smoke, configs/recipes.toml)."""
+    """The source adapters whose stage-1 design may carry token features (``ModelAdapter.token_features``)."""
     from kvt.models.registry import ADAPTERS, adapter_class
 
     return tuple(sorted(k for k in ADAPTERS if adapter_class(k).token_features))
 
 
 def check_token_source(adapter: str, where: str) -> None:
-    """Refuse ``stage1.token_features`` on a source adapter without ``token_features`` (an unknown one too), naming
-    it."""
+    """Refuse ``stage1.token_features`` on a source adapter without ``token_features``."""
     ok = token_feature_adapters()
     if adapter not in ok:
         raise ValueError(f"{where}: stage1.token_features is implemented for source adapters {list(ok)} only, "
@@ -388,9 +348,8 @@ def band(m: MethodConfig) -> str:
 
 # ------------------------------------------------------------------------------------------------- models
 class Models:
-    """Source and receiver on the pair's layout (``kvt.models.placement.step_layout``), loaded on first use (one
-    load per process), the source's token features switched on per the method (``kvt.maps.tokfeat``). ``devices``
-    overrides the layout (CPU runs)."""
+    """Source and receiver on the pair's layout, loaded on first use (once per process) with the method's token features
+    switched on. ``devices`` overrides the layout (CPU runs)."""
 
     def __init__(self, fi: FitInputs, speed: SpeedConfig, *, train: bool, devices: tuple[str, ...] | None,
                  step: Literal["stats", "fit"] = "fit") -> None:
@@ -403,7 +362,7 @@ class Models:
             from kvt.models.base import Placement
             from kvt.models.placement import step_layout, step_need
 
-            fi = self.fi    # sized as the plan sized this step (kvt.pipeline.dag pair_gpus)
+            fi = self.fi
             tokens, work = step_need(fi.ctx.rules, fi.method, fi.src, fi.tgt, step=self.step,
                                      stats=fi.stats_key is not None)
             lay = None if self.devices else step_layout(fi.src, fi.tgt, tokens, train=work)
@@ -412,7 +371,7 @@ class Models:
             if lay is not None and share != "auto" and len(lay.receiver) > 1:
                 from dataclasses import replace
 
-                lay = replace(lay, first_share=float(share))   # GPU 0 also holds the map (speed only)
+                lay = replace(lay, first_share=float(share))  # speed only
 
             def place(role: str) -> Placement:
                 return Placement(self.devices) if lay is None else lay.placement(role)   # type: ignore[arg-type]
@@ -421,42 +380,27 @@ class Models:
             tgt = registry.load(self.fi.tgt, place("receiver"), train=self.train, speed=self.speed)
             from kvt.maps import tokfeat
 
-            tokfeat.enable(src, token_features(self.fi.method))   # every source slot of this fit carries them
+            tokfeat.enable(src, token_features(self.fi.method))
             if band(self.fi.method) != "relative":
                 from kvt.models.gemma4 import enable_type_bands_for
 
-                enable_type_bands_for(src, None)   # the per-type K/V + h slots (fit_inputs' groups read them)
+                enable_type_bands_for(src, None)
             self._pair = (src, tgt)
         return self._pair
 
 
 # ------------------------------------------------------------------------------------------------- moments
 def moments_files(fi: FitInputs) -> list[Path]:
-    """The hot stats files the stage 1 of ``fi`` can read, preferred first: its own, then those of the token-feature
-    recipes of the same docs (a plain recipe: their moments hold its own as the sub-block without the shared token
-    block, :func:`kvt.stats.moments.drop_shared`, so a plain recipe never needs its own stats pass beside them)."""
+    """Hot stats files stage 1 of ``fi`` can read, preferred first: its own, then token-feature recipes' (whose moments
+    hold the plain ones as a sub-block)."""
     assert fi.stats_key is not None
     return [paths.hot(paths.stats_moments_rel(fi.pair.name, k)) for k in (fi.stats_key, *fi.tok_stats_keys)]
 
 
 def moments(fi: FitInputs, models: Callable[[], tuple[ModelAdapter, ModelAdapter]], *, speed: SpeedConfig,
             log: Callable[[str], None], keep: bool = True) -> Moments | None:
-    """The durable moments of ``fi``, always solved from the stats FILE: loaded when present (:func:`moments_files`:
-    its own, else the plain block of a token-feature recipe's), else captured resumably first and saved with their
-    record by the background writer (``kvt.stats.capture.write_behind``); ``keep=False`` (the stats step: only the
-    file is wanted) returns None.
-
-    A fresh pass is captured with ``capture_moments(keep=False)``: sharded sums are gathered onto rank 0's host alone
-    (the write), the whole host sums written as they are (no second host copy); once the file is written the
-    accumulators are dropped and every rank maps the file. A fit in the capture's process held the gathered sums as
-    ANONYMOUS memory on every rank through its solves (2026-10-24, E4B -> 31B at TP 2: 188 GB per rank, 407 GB of
-    cgroup anon, a rank OOM-killed in the nu sweep); the mapping is one page-cache copy for every rank.
-
-    The file is loaded after the models (no read overlapped with their host-staged load) from a private copy-on-write
-    mapping (``kvt.store.atomic.map_bytes``; the hot root is local disk), not a private read: every rank of a
-    tensor-parallel fit maps the same file, so the host holds ONE reclaimable page-cache copy of the moments instead
-    of one anonymous copy per rank, and a GPU moments device copies straight from it. Bitwise the read file (so a
-    same-process fit solves from bitwise the moments a later reload reads)."""
+    """The durable moments of ``fi``, always solved from the stats FILE (captured resumably first when missing). The
+    file is memory-mapped so tensor-parallel ranks share one page-cache copy; ``keep=False`` returns None."""
     from kvt.methods.base import stage1_plugin
     from kvt.stats.capture import capture_moments, free_device_memory, join_writes
     from kvt.stats.moments import drop_shared, load_moments, moments_device, save_moments
@@ -465,7 +409,7 @@ def moments(fi: FitInputs, models: Callable[[], tuple[ModelAdapter, ModelAdapter
 
     assert fi.stats_key is not None
     path = paths.hot(paths.stats_moments_rel(fi.pair.name, fi.stats_key))
-    found = agree(next((str(p) for p in moments_files(fi) if p.exists()), ""))   # rank 0's pick (TP)
+    found = agree(next((str(p) for p in moments_files(fi) if p.exists()), ""))
     if not agree_flag(found != "" and Path(found).exists()):
         src, tgt = models()
         started = now()
@@ -483,20 +427,19 @@ def moments(fi: FitInputs, models: Callable[[], tuple[ModelAdapter, ModelAdapter
                                       "docs": d.spec_str(), "docs_sha": fi.docs.sha, "n_docs": host.n_docs,
                                       "provenance": provenance(started)})
 
-        capture_moments(src, tgt, fi.docs, fi.route, fi.groups, stride=d.stride,     # the sums: dropped here
+        capture_moments(src, tgt, fi.docs, fi.route, fi.groups, stride=d.stride,
                         target_cov=stage1_plugin(fi.method.stage1.kind).target_cov, ckpt=ckpt, speed=speed, log=log,
                         save=save, keep=False)
-        join_writes(slots=False)     # the file (rank 0 writes it) ...
-        barrier()                    # ... is on disk before any rank maps it
+        join_writes(slots=False)
+        barrier()  # the file is on disk before any rank maps it
         free_device_memory()
         found = str(path)
     if not keep:
         return None
-    models()    # resident first: moments_device sizes against the memory the models leave
-    dev = moments_device(speed, Path(found).stat().st_size)   # where a fresh pass accumulates: solves run there
-    # mapped, not read: the ranks of a tensor-parallel fit share one page-cache copy (atomic.map_bytes)
+    models()  # moments_device sizes against what the models leave
+    dev = moments_device(speed, Path(found).stat().st_size)
     m = load_moments(Path(found), device=dev, data=atomic.map_bytes(Path(found)))
-    if found != str(path):    # a token-feature recipe's moments: this plain recipe's are their sub-block
+    if found != str(path):
         log(f"stats {fi.stats_key}: the plain block of token-feature moments {Path(found).parent.name}")
         m = drop_shared(m, fi.groups)
     return m
@@ -510,12 +453,8 @@ EXAMPLES_CODE = ("kvt.data.examples", "kvt.data.base", "kvt.data.prompts", "kvt.
 
 
 def stage2_data(fi: FitInputs) -> Stage2Data:
-    """The stage-2 examples of ``fi`` (:func:`_build_stage2_data`), for selfstudy and corpus data once per content:
-    ``_hot/tokcache/examples-<key>.npz`` (hot only) holds the examples, their sha and notes, so a later fit (an lr /
-    loss / stopper edit, a restart) neither re-tokenizes the prompts nor re-hashes ~10M tokens. The key = the data and
-    continuation configs, the upstream keys, the stored answer rows' sha256 (a set extended under its key is a miss),
-    the receiver's identity and chat format, the tokenizer digest, the globals and the builder code
-    (:data:`EXAMPLES_CODE`). Traces data (resumable result files) is built every time."""
+    """The stage-2 examples of ``fi``; selfstudy and corpus data are cached once per content in a hot ``tokcache`` npz
+    keyed by data, upstream keys, tokenizer and builder code. Traces data is rebuilt every time."""
     import io
 
     import numpy as np
@@ -629,7 +568,7 @@ def _teacher(speed: SpeedConfig, tgt: ModelAdapter, data: Stage2Data):  # noqa: 
 
     rows = sum(len(e.cont) for e in (*data.train, *data.heldout))
     return memo_for(speed, device=tgt.input_device, receiver=tgt.spec.name,
-                    need_bytes=rows * output_head(tgt).weight.shape[1] * tgt.dtype.itemsize)   # [rows, d] hidden
+                    need_bytes=rows * output_head(tgt).weight.shape[1] * tgt.dtype.itemsize)
 
 
 def _no_rollout(base: SlotMap, prompts: object) -> tuple:
@@ -640,8 +579,7 @@ def _no_rollout(base: SlotMap, prompts: object) -> tuple:
 # ------------------------------------------------------------------------------------------------- stage 1
 def _stage1_context(fi: FitInputs, models: Models, ckpt: Checkpoint, *, speed: SpeedConfig,
                     log: Callable[[str], None]) -> tuple[Stage1Context, Callable[[], None]]:
-    """The stage-1 context of ``fi`` (moments loaded or captured once, on first use) and the call that drops its
-    moments and frees their device memory."""
+    """The stage-1 context of ``fi`` (moments loaded lazily) and the call that drops its moments."""
     from kvt.methods.base import Stage1Context
     from kvt.stats.capture import capture_set, free_device_memory
 
@@ -673,8 +611,8 @@ def _stage1_context(fi: FitInputs, models: Models, ckpt: Checkpoint, *, speed: S
 
 def _save_base(ckpt: Checkpoint, base: SlotMap, rec: Record, *, seconds: float, digest: str,
                write: bool = True) -> dict[str, object]:
-    """Write the finished base map and its record (with ``seconds`` and ``digest``) into the stage-1 resume unit
-    (``write=False``: only the record, for a tensor-parallel rank other than 0)."""
+    """Write the base map and its record into the stage-1 resume unit (``write=False``: record only, for TP ranks other
+    than 0)."""
     out = {**dict(rec), "seconds": round(seconds, 3), "digest": digest}
     if write:
         base.save(ckpt.root / BASE_MAP)
@@ -687,9 +625,8 @@ NU_SWEEP_FORMAT = "kvt-nu-sweep-v1"
 
 def check_nus(method: MethodConfig, groups: tuple[FeatureGroup, ...], src_cache: CacheSpec, nus: tuple[int, ...]
               ) -> None:
-    """Refuse a nu list of :func:`nu_sweep` with a repeat or a nu outside [1, cap]: cap = the largest feature group's
-    layer count (the relative band), or for ``band = "type_abs_depth"`` the source's layer count (each type's band
-    reads min(nu, its own count), so "all" is one nu for every type, e.g. 35 on E2B whose sliding type has 28)."""
+    """Refuse a :func:`nu_sweep` nu list with a repeat or a nu outside [1, cap] (cap = the largest group's layer count,
+    or the source's layer count for ``type_abs_depth``)."""
     if band(method) == "type_abs_depth":
         n_src, what = src_cache.n_layers, "the source's layer count; each type reads min(nu, its count)"
     else:
@@ -701,14 +638,9 @@ def check_nus(method: MethodConfig, groups: tuple[FeatureGroup, ...], src_cache:
 
 def nu_sweep(fi: FitInputs, nus: tuple[int, ...], *, speed: SpeedConfig, log: Callable[[str], None],
              devices: tuple[str, ...] | None = None) -> Path:
-    """Stage 1 of ``fi`` (a ``reldepth_ridge`` map) at every nu of ``nus`` (``kvt fit --stage1-only``): the nu-free
-    moments once (the durable stats artifact when present on hot or durable), every nu solved from them, ONE held-out
-    pass over the select docs for every band (:func:`kvt.methods.reldepth_ridge.sweep`: canonical boundary NLL + NRMSE),
-    then ``table.json`` / ``table.md`` / ``knee.png`` in ``stats/<pair>/<stats_key>/nu-sweep-<key>/`` (returned). Each
-    nu's base map is also written as the stage-1 resume unit of that nu's recipe, so a fit with the chosen nu restores
-    its stage 1. Reusable per nu: each nu's solve (as soon as solved) and held-out scores are kept in that same unit
-    (owner :func:`stage1_key` = stats key + recipe with that nu), so a later sweep with any nu list, or a fit of one
-    nu, restores them (``kvt.methods.reldepth_ridge`` module doc). Resumable per select doc."""
+    """Stage 1 of a ``reldepth_ridge`` map at every nu of ``nus`` from one moments pass and one held-out pass; writes
+    ``table.json`` / ``table.md`` / ``knee.png`` (returned dir). Each nu's base is stored as its recipe's stage-1
+    unit."""
     from dataclasses import replace
 
     from kvt.analysis.plot import render_nu_sweep
@@ -730,13 +662,13 @@ def nu_sweep(fi: FitInputs, nus: tuple[int, ...], *, speed: SpeedConfig, log: Ca
     log(f"nu sweep {fi.pair.name}:{fi.name}: nu {list(nus)}; fixed {json.dumps(fields, sort_keys=True)}; docs "
         f"{s1.docs.spec_str()} ({len(fi.docs.train)} train / {len(fi.docs.select)} select, sha {fi.docs.sha}); "
         f"stats {fi.stats_key}")
-    if tp.is_main:            # tensor parallel: rank 0 restores, the others wait (then agree on the hot file)
+    if tp.is_main:  # TP: rank 0 restores, the others wait
         _restore_stats(fi, log)
     tp.agree_min(0)
     models = Models(fi, speed, train=False, devices=devices)
-    ckpt = for_rank(Checkpoint(job_key("stage1", owner, {}), {"docs": fi.docs.sha}, owner=owner))  # its held-out pass
+    ckpt = for_rank(Checkpoint(job_key("stage1", owner, {}), {"docs": fi.docs.sha}, owner=owner))
     units = {nu: for_rank(Checkpoint(job_key("stage1", keys[nu], {}), {"docs": fi.docs.sha}, owner=keys[nu]))
-             for nu in nus}   # each nu's stage-1 resume unit: its solve and scores live there (reused by later runs)
+             for nu in nus}  # each nu's stage-1 resume unit
     ctx, release = _stage1_context(fi, models, ckpt, speed=speed, log=log)
     got = sweep(s1, nus, ctx, release=release, units=units.__getitem__)       # type: ignore[arg-type]
     rows = []
@@ -752,7 +684,7 @@ def nu_sweep(fi: FitInputs, nus: tuple[int, ...], *, speed: SpeedConfig, log: Ca
         f"| {r['nu']} | {'invalid' if r['heldout_nll'] is None else format(r['heldout_nll'], '.5f')} | "
         f"{r['nrmse']:.5f} | {r['solve_s']:.2f} |" for r in rows]
     log("\n".join(table))
-    if not tp.is_main:        # tensor parallel: rank 0 writes the tables and the stage-1 units
+    if not tp.is_main:  # TP: rank 0 writes the tables and stage-1 units
         return out
     out.mkdir(parents=True, exist_ok=True)
     meta = {"format": NU_SWEEP_FORMAT, "pair": fi.pair.name, "map": fi.name, "stage1": plain(s1), "nus": list(nus),
@@ -766,19 +698,19 @@ def nu_sweep(fi: FitInputs, nus: tuple[int, ...], *, speed: SpeedConfig, log: Ca
                     footer=f"fixed {json.dumps(fields, sort_keys=True)}; {s1.docs.spec_str()}; "
                            f"{len(fi.docs.select)} select docs at stride {fi.ctx.rules.docs.select_stride}; "
                            f"stats {fi.stats_key}")
-    for r in got:     # each nu's base (read back from its parked candidates): the unit its recipe restores
+    for r in got:
         rec_path = units[r.nu].root / BASE_RECORD
         if (rec_path.is_file() and (units[r.nu].root / BASE_MAP).is_file()
                 and json.loads(rec_path.read_text()).get("digest") == r.heldout.digest):
-            continue      # written by an earlier sweep (or the fit) of this recipe
+            continue
         _save_base(units[r.nu], r.map, r.rec, seconds=r.solve_s, digest=r.heldout.digest)
-    join_writes(slots=False)     # the stats file, when this sweep captured the moments
+    join_writes(slots=False)
     log(f"nu sweep written to {out}")
     return out
 
 
 def _restore_stats(fi: FitInputs, log: Callable[[str], None]) -> None:
-    """Copy the durable stats of ``fi`` to hot when only durable has them (``push_stats`` on; the sweep then loads)."""
+    """Copy the durable stats of ``fi`` to hot when only durable has them (``push_stats`` on)."""
     from kvt.store.sync import push_stats, restore_report
 
     assert fi.stats_key is not None
@@ -797,7 +729,7 @@ def _restore_stats(fi: FitInputs, log: Callable[[str], None]) -> None:
 # ------------------------------------------------------------------------------------------------- fit
 def fit(fi: FitInputs, *, speed: SpeedConfig, stop: StopSignal, log: Callable[[str], None],
         devices: tuple[str, ...] | None = None) -> str:
-    """Fit ``fi`` (resumable, module doc) and return its run_key; a map whose record exists is not refitted."""
+    """Fit ``fi`` (resumable) and return its run_key; a map whose record exists is not refitted."""
     from kvt.dist import tp
     from kvt.maps.artifact import SlotMap
     from kvt.methods.base import Stage2Context, stage1_plugin, stage2_plugin
@@ -818,22 +750,22 @@ def fit(fi: FitInputs, *, speed: SpeedConfig, stop: StopSignal, log: Callable[[s
     base_path, base_rec = ckpt1.root / BASE_MAP, ckpt1.root / BASE_RECORD
     rec1 = json.loads(base_rec.read_text()) if base_rec.exists() else {}
     base = SlotMap.load(base_path) if rec1 else None
-    digest = base.digest() if base is not None else None    # once per map: sha256 of ~2 GiB takes seconds
-    restored = base is not None and rec1.get("digest") == digest   # map and record of one writer (sibling fits race)
-    if agree_flag(restored and agree(digest) == digest):    # tensor parallel: every rank restored the same base
+    digest = base.digest() if base is not None else None
+    restored = base is not None and rec1.get("digest") == digest  # sibling fits race
+    if agree_flag(restored and agree(digest) == digest):
         log(f"stage 1 restored: {digest}")
     else:
         s1ctx, release = _stage1_context(fi, models, ckpt1, speed=speed, log=log)
         t0 = time.time()
         base, rec1 = stage1_plugin(m.stage1.kind)().fit(m.stage1, s1ctx)
         digest = base.digest()
-        if not agree_flag(agree(digest) == digest):   # tensor parallel: solves differing in float noise -> rank 0's
+        if not agree_flag(agree(digest) == digest):  # TP: solves differ in float noise -> take rank 0's
             base, digest = agree_map(base), agree(digest)
             if base.digest() != digest:
                 raise RuntimeError(f"stage-1 map broadcast from rank 0 has digest {base.digest()}, not {digest}")
         rec1 = _save_base(ckpt1, base, rec1, seconds=time.time() - t0, digest=digest, write=tp.is_main)
         log(f"stage 1 done in {rec1['seconds']}s: {digest}")
-        release()   # drop the moments (tens of GiB, maybe on the GPU) before stage 2 sizes its batches
+        release()  # free tens of GiB before stage 2 sizes its batches
         del s1ctx
     final, rec2, data_notes = base, None, None
     if m.stage2 is not None:
@@ -860,11 +792,11 @@ def fit(fi: FitInputs, *, speed: SpeedConfig, stop: StopSignal, log: Callable[[s
               "rope": {a.spec.name: plain(getattr(a, "rope_provenance", None)) for a in models()},
               "stage1": plain(rec1), "stage2": plain(rec2), "speed": plain(speed),
               "provenance": provenance(started), "migrated_from": None}
-    join_writes(slots=False)   # the stats file written behind stage 1 (kvt.fit.moments already waited for it)
-    if tp.is_main:             # tensor parallel: rank 0 writes; the others wait for it below
+    join_writes(slots=False)
+    if tp.is_main:  # TP: rank 0 writes; the others wait below
         final = final.to("cpu").with_meta(run_key=rkey, map_name=fi.name, method=plain(m))
         final.save(paths.hot(paths.map_file_rel(pair.name, rkey)))
-        record["digest"] = digest if m.stage2 is None else final.digest()   # no stage 2: final = base (same digest)
+        record["digest"] = digest if m.stage2 is None else final.digest()  # no stage 2: final = base
         atomic.write_json_atomic(record_path, record)
         log(f"fit {pair.name}:{fi.name}: map {rkey} digest {record['digest']}")
     barrier()

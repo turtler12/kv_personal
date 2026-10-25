@@ -1,32 +1,8 @@
-"""Every frozen config dataclass of kvt: models, OpenRouter endpoints, prompt sets, pairs, methods (stage 1 x stage 2),
-controls, evals, speed knobs and pipelines. ``kvt/config/load.py`` builds these from TOML (``extends`` + dotted
-overrides; unknown keys rejected), ``kvt/config/keys.py`` hashes their canonical JSON (sha256, 16 hex chars) and
-``kvt/config/validate.py`` runs the cross-file checks of ``kvt run --plan``. The config kinds are documented for
-users in ``docs/CONFIGS.md``; the on-disk layouts in ``scratchpads/cleanup/SCHEMAS.md``.
+"""Frozen config dataclasses of kvt: models, endpoints, prompt sets, pairs, methods, controls, evals, speed, globals.
 
-Rules that this module enforces:
-
-* **Two layers** (SPEC section 2). :class:`GlobalsConfig` (``configs/globals.toml``) holds every shared rule, written
-  once; the run configs (models, pairs, methods, controls, prompts, evals, pipelines) hold real choices only.
-* **Nothing about a run is assumed.** Run-defining fields have NO defaults: a TOML that omits one fails to load.
-  Defaults exist only for discriminator tags (``kind``), load mechanics, key-neutral or empty pair refinements and
-  the non-hashed knobs (``SpeedConfig``). Every value that decides which data is used, how it is tokenized,
-  truncated, filtered, ordered or supervised, or what the result is, is a field here or in the globals (hashed where
-  it matters), a recorded provenance field of a pinned data file, a ``[speed]`` knob (numerics only) or a documented
-  true constant (DECISIONS #33 / #42).
-* **Additive variants never re-key** (DECISIONS #18). Choices with variants are tagged unions dispatched on ``kind``
-  (stage 1, stage 2, data, adapters, stopping rules, loss terms, controls) with no filler fields: adding a variant or
-  a loss term leaves every existing canonical JSON, and so every existing key, unchanged. Loss terms are a map: an
-  absent term is off.
-* **Containers are immutable.** Lists become tuples and tables become :class:`FrozenMap` in ``__post_init__``;
-  an int given for a float field becomes a float (so ``lr = 1`` and ``lr = 1.0`` hash alike).
-* **Every field is type-checked** against its annotation (Literal members included) at construction; cross-field
-  rules of ONE config live in each class's ``_check``; rules across configs (pair x models x evals) live in
-  ``kvt/config/validate.py``.
-* Only stdlib types here (no torch, no kvt imports): configs are loadable on any CPU box.
-
-The map from the old ``kvt/runconfig.py`` / CLI / ``KVT_*`` fields to these is SCHEMAS.md section 15.
-"""
+Run-defining fields have no defaults; every field is type-checked at construction and containers are frozen (list ->
+tuple, table -> FrozenMap). Variants are tagged unions on ``kind`` with no filler fields, so adding one never re-keys.
+Stdlib only; loaded by ``kvt/config/load.py``, hashed by ``kvt/config/keys.py``."""
 
 from __future__ import annotations
 
@@ -182,11 +158,8 @@ the value that changes nothing, so adding such a field kept every existing key, 
 
 @config_dataclass
 class Sampling(_Config):
-    """One sampling profile, vLLM semantics (``kvt.engine.base.sample``): ``presence_penalty`` is subtracted from the
-    logit of every token id the row has already GENERATED (not the prompt), then temperature, then the top-k logits,
-    ``min_p`` (drop tokens below ``min_p`` x the top token's probability), softmax and top-p inside them; inverse CDF.
-    ``min_p`` / ``presence_penalty`` = 0 are no-ops and :data:`KEY_NEUTRAL`. Greedy decoding is ``Sampling | None`` =
-    None. Each model's profiles are its card's (:class:`SamplingProfiles`)."""
+    """One sampling profile with vLLM semantics (``kvt.engine.base.sample``); ``min_p`` / ``presence_penalty`` = 0
+    are no-ops. Greedy decoding is ``Sampling | None`` = None."""
 
     temperature: float
     top_p: float
@@ -201,9 +174,7 @@ class Sampling(_Config):
 
 @config_dataclass
 class SamplingProfiles(_Config):
-    """A model's recommended sampling per thinking mode (``ModelSpec.sampling``; its card, cited in the model TOML,
-    where every :class:`Sampling` field is written out): answer sets and student rollouts pick by the row's thinking
-    flag (:meth:`for_thinking`), evals / traces by ``EvalSpec.sampling``."""
+    """A model's recommended sampling per thinking mode (from its card); pick with :meth:`for_thinking`."""
 
     think: Sampling
     nothink: Sampling
@@ -214,9 +185,8 @@ class SamplingProfiles(_Config):
 
 @config_dataclass
 class LoopConfig(_Config):
-    """The loop detector (``globals.toml [loop]``; old ``reason.is_looping``): a tail repeating a period of
-    ``min_period``..``max_period`` tokens ``repeats`` times, checked every ``check_every`` tokens; ``stop`` = end eval /
-    traces rows there (answer sets and rollouts never stop). A looped row scores as a failure and is never retried."""
+    """Loop detector: a tail repeating a ``min_period``..``max_period``-token period ``repeats`` times, checked every
+    ``check_every`` tokens. A looped row scores as a failure."""
 
     min_period: int
     max_period: int
@@ -232,20 +202,8 @@ class LoopConfig(_Config):
 # ------------------------------------------------------------------------------------------------- models
 @config_dataclass
 class ModelSpec(_Config):
-    """One pinned checkpoint (``configs/models/<name>.toml``).
-
-    ``adapter`` names an entry of ``kvt.models.registry.ADAPTERS``; ``adapter_options`` = family options the adapter
-    validates (``{}`` for every current model); both are identity. ``tokenizer_*`` / ``chat`` may name ANOTHER
-    checkpoint's tokenizer and template so a pair sees identical ids (``ministral-3b`` uses the 128B's, critic #25;
-    ``--plan`` refuses differing fingerprints, DECISIONS #20). ``seq_prefix`` = start tokens of RAW sequences only
-    (stage-1 docs, raw choice prompts); chat formats own theirs; encoding uses ``add_special_tokens=False``.
-    ``thinking`` (DECISIONS #23): ``toggle`` (Qwen3), ``always`` (GLM) or ``never`` (Mistral), read only by
-    ``kvt.models.thinking``. ``rope`` = the RoPE convention of EVERY cache slot (``"none"`` without RoPE; ``"half"`` =
-    half-split, incl. GLM's de-interleaved write). ``context_max`` = the REAL trained
-    window (DECISIONS #32; Qwen3 32768, not its config's 40960). ``hf_cache`` = the weight cache root ``kvt/paths.py``
-    derives (critic #20). ``sampling`` = the model's officially recommended profiles (every generation of this model
-    uses them); not in :meth:`identity`: answer / result keys hash them with the globals ``sampling`` section
-    (:meth:`GlobalsConfig.part`)."""
+    """One pinned checkpoint (``configs/models/<name>.toml``). ``tokenizer_*`` / ``chat`` may name another
+    checkpoint's so a pair sees identical ids; ``context_max`` = the real trained window."""
 
     name: str
     hf_id: str
@@ -255,7 +213,7 @@ class ModelSpec(_Config):
     tokenizer_id: str
     tokenizer_revision: str
     chat: str                                   # a format name in kvt/models/chat.py (checked by load.py)
-    chat_options: Mapping[str, str]             # e.g. {"effort": "high"} (GLM-5)
+    chat_options: Mapping[str, str]             # e.g. {"effort": "high"}
     thinking: Literal["toggle", "always", "never"]
     seq_prefix: tuple[str, ...]                 # () | ("<s>",) | ("[gMASK]", "<sop>")
     weights: Literal["bf16", "fp8_dequant", "fp8_native"]
@@ -270,8 +228,7 @@ class ModelSpec(_Config):
     label: str | None = None                    # plot display name (None = name; not identity)
     skip_modules: tuple[str, ...] = ()          # modules not loaded (vision tower); load mechanics only
     weight_key_remap: Mapping[str, str] = field(default_factory=FrozenMap)   # checkpoint key prefix -> model prefix
-    # The pinned OpenRouter endpoint (configs/openrouter.toml) serving THIS checkpoint unquantised, or None (not served
-    # there): what a pair's [backends] "auto" resolves to (BackendsConfig). Not identity (the backend is keyed itself).
+    # pinned unquantised OpenRouter endpoint; what [backends] "auto" resolves to
     openrouter: str | None = field(default=None, metadata=KEY_NEUTRAL)
 
     def _check(self) -> None:
@@ -284,10 +241,8 @@ class ModelSpec(_Config):
         self._require(self.prefill_chunk is None or self.prefill_chunk > 0, f"{self.name}: prefill_chunk > 0")
 
     def identity(self) -> dict[str, object]:
-        """The run-defining fields (embedded in answers / stats / run / result keys). Excludes name, label, geometry,
-        context_max, hf_cache, sampling (hashed with the globals ``sampling`` section where generations are), weight_gb,
-        prefill_chunk, skip_modules, weight_key_remap, thinking (eval protocols and answer headers carry the resolved
-        thinking) and fp8_bwd_dtype (training only: :meth:`train_identity`)."""
+        """The run-defining fields hashed into answers / stats / run / result keys (no display, layout, sampling or
+        training-only fields)."""
         return {"hf_id": self.hf_id, "revision": self.revision, "adapter": self.adapter,
                 "adapter_options": dict(self.adapter_options), "tokenizer_id": self.tokenizer_id,
                 "tokenizer_revision": self.tokenizer_revision, "chat": self.chat,
@@ -301,9 +256,8 @@ class ModelSpec(_Config):
 
 @config_dataclass
 class ReaskConfig(_Config):
-    """OpenRouter re-asks (``globals.toml [reask]``; they decide which rows exist, so answer keys hash them): an empty
-    answer is asked again and accepted from attempt ``empty_accept_from``; an ANSWER-SET turn cut at its budget that
-    re-tokenises short of the cap is asked again with ``cut_extra`` more tokens, at most ``cut_rounds`` times."""
+    """OpenRouter re-ask rules (hashed into answer keys): empty answers are re-asked until ``empty_accept_from``;
+    budget-cut turns get ``cut_extra`` more tokens, at most ``cut_rounds`` times."""
 
     empty_accept_from: int
     cut_extra: int
@@ -315,18 +269,8 @@ class ReaskConfig(_Config):
 
 @config_dataclass
 class OpenRouterEndpoint(_Config):
-    """A named, pinned OpenRouter endpoint (``configs/openrouter.toml``): requests send ``provider.order=[provider]``,
-    ``allow_fallbacks=false`` and the quantization; the served dated slug is pinned from the first row and drift is
-    refused. ``rpm`` / ``workers`` (rate mechanics) and ``legacy`` are not identity; a ``legacy`` endpoint only names the
-    served endpoint of migrated rows and no pair backend may name it. Thinking (DECISIONS #23): ``thinking_modes`` =
-    the modes the provider honours; ``reasoning_returned`` = whether the reasoning text comes back; ``effort`` = the
-    effort sent (None = not sent). Thinking-on sends ``{**reasoning, "effort": effort}`` (``reasoning`` = the OTHER
-    provider parameters; ``exclude = true`` means ``reasoning_returned = "none"``), thinking-off ``{"enabled": false}``;
-    a served row in the wrong mode is ``ServedDrift``. Re-ask rules: ``GlobalsConfig.reask``. ``context`` /
-    ``chars_per_token`` = OpenRouter's own pre-request gate (both or neither; not identity): it refuses, before the
-    provider sees it, a request whose ESTIMATE ``ceil(message chars / chars_per_token) + max_tokens`` exceeds
-    ``context`` ("This endpoint's maximum context length is ..."), although the provider's own count is our prompt ids;
-    the D29 walk skips such items (``kvt.evals.lengths.endpoint_refused``)."""
+    """A pinned OpenRouter endpoint (``configs/openrouter.toml``): fixed provider, no fallbacks, served-slug drift
+    refused. ``context`` / ``chars_per_token`` model OpenRouter's own pre-request length gate."""
 
     name: str
     model: str | None                # ModelSpec name it stands for; None = a scorer-only endpoint (the QMSum judge)
@@ -340,7 +284,7 @@ class OpenRouterEndpoint(_Config):
     rpm: int
     workers: int
     legacy: bool = False             # read-only: names the served endpoint of migrated rows; never generates
-    context: int | None = None       # OpenRouter's request gate (class doc); None = no gate known
+    context: int | None = None       # OpenRouter's pre-request length gate; None = none known
     chars_per_token: float | None = None
 
     def _check(self) -> None:
@@ -362,11 +306,8 @@ class OpenRouterEndpoint(_Config):
 
 @config_dataclass
 class BackendId(_Config):
-    """Where generations come from: local HF (``"hf"``), a pinned OpenRouter endpoint (``"openrouter:<name>"``) or a
-    MIGRATED legacy multi-provider set (``kind = "legacy"``, ``endpoints`` = the endpoints its rows mix, in the order
-    the migration lists them; read-only: generation refuses it). Part of every native result
-    key and of the answers key; the legacy identity is ``{"kind": "legacy-multi-provider", "endpoints": [identity,
-    ...]}`` (SCHEMAS.md section 4)."""
+    """Where generations come from: local ``hf``, a pinned ``openrouter`` endpoint, or a read-only ``legacy``
+    multi-provider set of migrated rows. Part of every native result key and the answers key."""
 
     kind: Literal["hf", "openrouter", "legacy"]
     endpoint: OpenRouterEndpoint | None = None
@@ -392,8 +333,7 @@ class BackendId(_Config):
 
     @classmethod
     def parse(cls, spec: str, endpoints: Mapping[str, OpenRouterEndpoint]) -> BackendId:
-        """``"hf"`` | ``"openrouter:<endpoint name>"`` (resolved against ``configs/openrouter.toml``). Legacy sets are
-        never parsed from a backend string: :meth:`legacy_set` builds them for migrated rows (``kvt.migrate``)."""
+        """Parse ``"hf"`` | ``"openrouter:<endpoint name>"``; legacy sets come only from :meth:`legacy_set`."""
         if spec == "hf":
             return cls(kind="hf")
         kind, _, name = spec.partition(":")
@@ -414,8 +354,7 @@ class BackendId(_Config):
 # ------------------------------------------------------------------------------------------------- prompt sets
 @config_dataclass
 class InstructionTemplate(_Config):
-    """One instruction of a prompt-set family: ``text`` is a ``str.format`` template over the row's ``fill`` values
-    (``{speaker}``, ``{topic}``); ``""`` = no instruction (the context alone)."""
+    """One instruction: a ``str.format`` template over the row's ``fill`` values; ``""`` = no instruction."""
 
     name: str
     text: str
@@ -423,8 +362,8 @@ class InstructionTemplate(_Config):
 
 @config_dataclass
 class PromptFamily(_Config):
-    """A family of a prompt set: its thinking flag (mapped through the receiver's thinking rule, DECISIONS #23) and its
-    instruction templates IN ORDER (the order is the assignment index)."""
+    """A prompt-set family: its thinking flag and its instruction templates in order (the order is the assignment
+    index)."""
 
     thinking: bool
     templates: tuple[InstructionTemplate, ...]
@@ -436,9 +375,8 @@ class PromptFamily(_Config):
 
 @config_dataclass
 class TemplateAssign(_Config):
-    """Which template a row gets: ``sha256_mod`` = ``int(sha256("\\0".join((salt, tag, row_id))).hexdigest(), 16) %
-    len(family.templates)`` (old ``generic_data._pick``); ``missing_fill = "first"``: a template whose fill value is
-    missing or empty in the row falls back to ``templates[0]`` (old speaker / topic rule)."""
+    r"""Which template a row gets: ``sha256_mod`` = ``int(sha256("\0".join((salt, tag, row_id))).hexdigest(), 16) %
+    len(templates)``; ``missing_fill = "first"`` falls back to ``templates[0]``."""
 
     rule: Literal["sha256_mod"]
     salt: str
@@ -448,9 +386,8 @@ class TemplateAssign(_Config):
 
 @config_dataclass
 class PromptAssembly(_Config):
-    """The user-turn text of a row: ``template.format(context=..., instruction=...)``, or ``empty_instruction``
-    when the instruction is ``""`` (old ``generic_data._prompt``: ``context + "\\n\\n" + instruction``). The chat
-    format then wraps it (head + text + tail); the context is stored as built (no strip at assembly)."""
+    """The user-turn text of a row: ``template.format(context=..., instruction=...)``, or ``empty_instruction`` when
+    the instruction is ``""``; the context is used as stored."""
 
     template: str
     empty_instruction: str
@@ -464,8 +401,8 @@ class PromptAssembly(_Config):
 
 @config_dataclass
 class ContextPin(_Config):
-    """The pinned contexts of a prompt set: ``data/<pin>/<file>`` rows ``{id, family, context, fill}`` (SCHEMAS.md
-    section 13); the pin's ``MANIFEST.json`` holds the file sha (verified on load)."""
+    """The pinned contexts of a prompt set: ``data/<pin>/<file>`` rows ``{id, family, context, fill}``, sha-checked
+    against the pin's manifest."""
 
     pin: str
     file: str
@@ -473,14 +410,8 @@ class ContextPin(_Config):
 
 @config_dataclass
 class PromptSetProvenance(_Config):
-    """How the pinned contexts were BUILT (recorded, never re-derived; DECISIONS #33 (b)). It mirrors the pin
-    manifest's ``provenance`` block, which ``kvt/data/prompts.py`` checks against this table. ``context_cap`` = the
-    contexts were cut to at most this many tokens of ``count_tokenizer["cut"]``; ``max_prompt`` = rows whose built
-    prompt exceeded it were not built; ``count_tokenizer`` = role -> ``"<hf id>@<revision>"``; ``derived_from`` = the
-    legacy file the rows were converted from (``file``, ``sha256``), or the builder and its inputs
-    (``kvt/data/selfstudy_build.py``); ``rules`` = every other build rule, verbatim. ``context_len`` / ``answers_cap``
-    (0 = not a length-parametric build, :data:`KEY_NEUTRAL`): a ``kvt.data.selfstudy_build`` set whose every whole
-    prompt (receiver head + text + assistant-open tail) is <= ``context_len - answers_cap`` tokens."""
+    """How the pinned contexts were built (recorded, never re-derived); mirrors the pin manifest's ``provenance``
+    block, checked by ``kvt/data/prompts.py``."""
 
     context_cap: int
     max_prompt: int
@@ -493,14 +424,8 @@ class PromptSetProvenance(_Config):
 
 @config_dataclass
 class PromptSetConfig(_Config):
-    """``configs/prompts/<name>.toml`` (DECISIONS #16): a self-study prompt set with every instruction visible.
-
-    ``kvt/data/prompts.py`` assembles row r of family f as ``assemble`` over (``contexts`` row r's context, the
-    template ``assign`` picks from ``families[f].templates`` filled from the row's ``fill``), with thinking =
-    ``families[f].thinking``. The set's identity is CONTENT only: ``prompt_sha = h16([[id, assembled_text, thinking],
-    ...])`` in row order (SCHEMAS.md section 2), so an equivalent TOML spelled differently keeps every key and any
-    change to a template, the rule or a context changes them. A new instruction mix (e.g. summarize only, or no
-    instruction) is a new TOML, no code change."""
+    """A self-study prompt set (``configs/prompts/<name>.toml``). Its identity is content only (``prompt_sha`` over
+    the assembled rows), so equivalent TOML spellings keep every key."""
 
     name: str
     contexts: ContextPin
@@ -516,22 +441,8 @@ class PromptSetConfig(_Config):
 # ------------------------------------------------------------------------------------------------- stage 1
 @config_dataclass
 class DocSetConfig(_Config):
-    """The stage-1 document set (``kvt/data/sources.py`` DocSource plug-ins; its token sha enters stats_key and run_key).
-
-    ``source`` / ``name``:
-      * ``pool`` / ``<pinned pool>`` (e.g. ``generic-mix-v1``): rows of a pinned JSONL pool in canonical selection-key
-        order; a doc is eligible when the MODEL'S OWN tokenizer gives it at least ``context_len`` tokens (DECISIONS
-        #34; doc sets may differ per pair).
-      * ``hf`` / ``<dataset>@<revision>:<split>:<field>``: streamed text docs reaching ``context_len``.
-      * ``task`` / ``<bench>``: the bench's task-train documents (opened with the receiver's chat head) at natural
-        length (never truncated, at most ``context_len``) in doc-id order, stopping at the first doc that would push
-        the token total over ``token_cap``; ``n_train`` / ``n_select`` = train / val docs.
-    ``families``: per-family TRAIN quotas over the pool's ``family`` column (``{web = 200}`` = only web docs); empty =
-    no family filter (key order over all families, the canonical generic-mix-v1 recipe: 40 per family by construction).
-    With quotas, ``n_train == sum(quotas)`` and the ``n_select`` held-out docs are the next docs in key order among the
-    listed families. ``scan_limit`` caps the pool rows scanned (0 = task sets, where it is unused). ``stride`` = capture
-    stride (offset, truncation, held-out NRMSE stride and namespace: ``GlobalsConfig.docs``).
-    """
+    """The stage-1 document set (``kvt/data/sources.py``; its token sha enters stats_key and run_key). A doc is
+    eligible at ``context_len`` tokens of the model's own tokenizer; ``families`` = optional train quotas."""
 
     source: Literal["pool", "hf", "task"]
     name: str
@@ -558,34 +469,9 @@ class DocSetConfig(_Config):
 
 @config_dataclass
 class ReldepthRidgeConfig(_Config):
-    """KVLingo stage 1: target layer t reads the ``nu`` source layers nearest c(t) = t*(S-1)/(T-1) (0 when T = 1; ties
-    to the lower layer, so an even ``nu`` gives a band one layer lower on the left; ``routing()`` decides which slots);
-    ridge with ``lam`` (scaling and solve dtype: ``GlobalsConfig.fit``), uncentered
-    (``center=False``: the paper's no-bias map) or centered. ``intercept`` per TARGET slot
-    (key ``"*"`` = every slot not listed): ``none``; ``fit`` (augmented ones column, also penalised); ``auto`` = fit
-    both and keep the intercept only if its held-out NRMSE is strictly lower (GLM index, ``glm5_map.py:978-989``).
-
-    ``k_gain`` (closed form, :data:`KEY_NEUTRAL` at ``"none"`` = the old solve bitwise): ``"variance"`` scales the
-    mapped output of the receiver's ``k`` slot (never ``v``), per (target layer, kv head), by
-    ``g = sqrt(Syy / (Syy - SSE))`` from the fit's own moments (``Syy`` = the head's sum of y^2, ``SSE`` its in-sample
-    squared error, both summed over the head's columns), clipped to [1, 4]: undoes the regression's shrinkage
-    (``sum yhat^2 ~ R^2 sum y^2``) so the mapped keys' second moment matches the receiver's (RoPE-free keys: the gain
-    commutes with the RoPE applied after the map).
-    ``token_features`` (2026-10-23; :data:`KEY_NEUTRAL`, so every key without it is unchanged): ``none``, or exact
-    token-identity features appended to every target (slot, layer) design after its band's KV features
-    (``kvt.maps.tokfeat``): ``embed_t_tm1`` = ``[E_src[id_t], E_src[id_{t-1}]]`` from the SOURCE's input embedding
-    table (zeros for the previous token at a sequence start), one block shared by every target layer; position-free,
-    so it joins the RoPE-free design. Every map application supplies it from the token ids (no receiver forward).
-    Source adapters: ``gqa``, ``qwen3_5`` (the block joins every k / v / h group), ``mla_dsa`` and ``gemma4_kv``
-    (``ModelAdapter.token_features``; any other is refused at plan time).
-    ``embed_win`` = a causal window of those rows, ``[E_t, E_{t-1}, mean E_{t-2..t-5}, mean E_{t-6..t-13},
-    mean E_{t-14..t-29}]`` (means over the lags inside the sequence, zeros when none; resets as ``embed_t_tm1``).
-    ``band`` (2026-10-24; :data:`KEY_NEUTRAL`, so every key without it is unchanged): ``relative`` = the band above;
-    ``type_abs_depth`` (Gemma-4 ``gemma4_kv`` sources, ``kvt.models.gemma4`` "type bands") = each receiver layer
-    reads the ``nu`` source layers of its OWN attention type (sliding / full, each model's ``layer_types``) nearest
-    its ABSOLUTE depth (source s at s / (L_src - 1), target t at t / (L_tgt - 1), over every layer incl. KV-shared
-    ones; ties -> lower layer; ``nu`` capped at the type's layer count); a KV-owning source layer gives its own K / V,
-    a KV-shared one its attention input h (``kvt.methods.reldepth_ridge.type_abs_depth_bands``)."""
+    """KVLingo stage 1: target layer t ridge-regresses on the ``nu`` source layers of its ``band`` (nearest relative
+    depth t*(S-1)/(T-1) by default), with optional intercept, ``k_gain`` and ``token_features``. New fields are
+    :data:`KEY_NEUTRAL` at their defaults."""
 
     kind: Literal["reldepth_ridge"] = "reldepth_ridge"
     docs: DocSetConfig
@@ -608,12 +494,8 @@ class ReldepthRidgeConfig(_Config):
 
 @config_dataclass
 class TopkRidgeConfig(_Config):
-    """Ridge on the top-k source layers per target layer, ranked by the mean single-source R^2 over ``score_slots``
-    (same-head ridge probes with ``score_lam``; a listed slot that cannot be scored is refused, never skipped; one layer
-    set for every slot); every k in ``k_candidates`` fitted (centered (x_mean / y_mean) when ``center``), then the k
-    rule (``kvt/methods/select_k.py``, DECISIONS #36): on the ``n_select`` held-out stage-1 docs map the source's cache
-    of [0, L-2), let the receiver decode token L-2 and take the NLL of token L-1; a candidate with a non-finite doc NLL
-    is invalid. Lambda scaling, ties, the k rule and the solve dtype: ``GlobalsConfig.fit``."""
+    """Ridge on the top-k source layers per target layer (ranked by single-source R^2 over ``score_slots``); every k
+    in ``k_candidates`` is fitted, then k is picked by held-out NLL (``kvt/methods/select_k.py``)."""
 
     kind: Literal["topk_ridge"] = "topk_ridge"
     docs: DocSetConfig
@@ -632,10 +514,8 @@ class TopkRidgeConfig(_Config):
 
 @config_dataclass
 class RecolorConfig(_Config):
-    """HeteroFold stage 1: closed-form moment-matching (Recolor) per target layer over the fixed source neighbourhood
-    {pi - radius, pi, pi + radius} (pi(t) = the relative depth rounded by ``GlobalsConfig.fit.align_round``, clipped
-    and de-duplicated, so the edge layers read 2 layers); covariance floor ``jitter * (mean diag + jitter)``; needs target
-    covariances (``Stage1.target_cov``) and no receiver capability (runs on MLA pairs too, DECISIONS #1)."""
+    """HeteroFold stage 1: closed-form moment matching per target layer over source layers {pi - radius, pi, pi +
+    radius}. Needs target covariances; works on MLA pairs too."""
 
     kind: Literal["recolor"] = "recolor"
     docs: DocSetConfig
@@ -648,10 +528,8 @@ class RecolorConfig(_Config):
 
 @config_dataclass
 class RwridgeConfig(_Config):
-    """Retrieval-weighted ridge: ``TopkRidgeConfig``'s map with each sample weighted per (target layer, head) by the
-    receiver's long-range attention mass (queries every ``query_every`` from ``min_gap``; keys t < ``sinks`` weigh 0),
-    normalised to mean 1 over all samples, raised to ``gamma``, clipped to [clip_min, clip_max], renormalised. Same
-    layer scoring (``score_slots``) and k rule as ``TopkRidgeConfig``."""
+    """Retrieval-weighted ridge: :class:`TopkRidgeConfig`'s map with samples weighted per (layer, head) by the
+    receiver's long-range attention mass."""
 
     kind: Literal["rwridge"] = "rwridge"
     docs: DocSetConfig
@@ -681,16 +559,8 @@ Stage1Config: TypeAlias = ReldepthRidgeConfig | TopkRidgeConfig | RecolorConfig 
 # ------------------------------------------------------------------------------------------------- stage 2 data
 @config_dataclass
 class SelfStudyData(_Config):
-    """Generic stage 2 on a prompt set (``prompts`` = ``configs/prompts/<name>.toml``; its CONTENT sha, not the name,
-    enters ``run_key`` / ``answers_key``): held-out = the first ``n_heldout`` rows, train = the next ``n_train``.
-
-    ``mapped``: which part of the user turn is MAPPED (DECISIONS #19): ``context+instruction`` (legacy: chat head,
-    context and instruction), ``context`` (chat head and context; the instruction native) or ``context_only`` (the
-    mapping protocol D27, docs/CANONICAL_RECIPE.md section 2: the context alone; the source still reads the chat head
-    before it, but the head's cache rows are the receiver's own, ``Example.head``, and the instruction is native; a
-    chat-history row maps its prior turns with their markers, D28). ``prompt_cap``: a row whose prompt (start tokens + head + assembled text, receiver tokenizer) is longer
-    is SKIPPED and counted (DECISIONS #35); ``prompt_cap + cont.length == context_len``. ``answers_cap`` (DECISIONS #5)
-    = the generation cap of the answer set it trains on (tail + turn tokens); ``cont.length <= answers_cap``."""
+    """Generic stage 2 on a prompt set (its content sha is keyed): held-out = first ``n_heldout`` rows, train = next
+    ``n_train``. Prompts over ``prompt_cap`` are skipped; ``prompt_cap + cont.length == context_len``."""
 
     kind: Literal["selfstudy"] = "selfstudy"
     prompts: str
@@ -709,13 +579,8 @@ class SelfStudyData(_Config):
 
 @config_dataclass
 class TraceData(_Config):
-    """Task stage 2 on the receiver's traces of ``task`` (bench): the rows of eval ``traces_eval`` (mode ``traces``)
-    over the bench's task train / val splits; ``n_train`` / ``n_heldout`` = train / val ITEMS.
-
-    ``trace_tokens`` is a TRAINING setting (DECISIONS #41): the loss runs over the first ``trace_tokens`` tokens of the
-    saved traces, which are keyed by their own generation budget (``traces_eval.budget_first``); ``--plan`` refuses a
-    budget below ``trace_tokens`` (+ ``GlobalsConfig.traces.think_margin`` when thinking). The row filters are
-    ``GlobalsConfig.traces``."""
+    """Task stage 2 on the receiver's traces of ``task`` (eval ``traces_eval``); the loss covers the first
+    ``trace_tokens`` trace tokens, so the traces' budget must be at least that."""
 
     kind: Literal["traces"] = "traces"
     task: str
@@ -731,12 +596,8 @@ class TraceData(_Config):
 
 @config_dataclass
 class CorpusData(_Config):
-    """Corpus stage 2: documents of a DocSource (same ``source`` / ``name`` / ``families`` / ``scan_limit`` meaning as
-    :class:`DocSetConfig`) of ``context_len`` tokens; the held-out docs are the first ``n_heldout`` in key order, then
-    the train docs; the supervised span is the document's own last ``cont.length`` tokens. ``doc_overlap`` vs the
-    stage-1 docs: ``exclude`` = disjoint by doc id, ``allow`` = first docs in key order. ``prefix_mix`` = mixed
-    mapped-prefix lengths (doc i uses P[i % len(P)]); ``pair_shuffle`` ``cross_doc`` = the null-map control (source doc
-    i prefills doc (i + 1) mod n of its split while the student and teacher use doc i)."""
+    """Corpus stage 2: ``context_len``-token docs of a DocSource (as :class:`DocSetConfig`), supervised on each doc's
+    last ``cont.length`` tokens. ``pair_shuffle = "cross_doc"`` is the null-map control."""
 
     kind: Literal["corpus"] = "corpus"
     source: Literal["pool", "hf"]
@@ -761,27 +622,8 @@ DataConfig: TypeAlias = SelfStudyData | TraceData | CorpusData
 # ------------------------------------------------------------------------------------------------- stage 2 parts
 @config_dataclass
 class ContinuationConfig(_Config):
-    """What is teacher-forced and supervised after the mapped prefix (``kvt/data/examples.py`` builds the one per-row
-    loss mask, ``Example.loss_rows``, from these fields and ``ChatFormat.split_turn``; held-out KL uses the same mask).
-
-    ``source``: ``stored`` = the receiver's stored turn (selfstudy: the answer set; traces: the trace rows);
-    ``student`` = the base map's own rollout; ``document`` = the doc's own next tokens (corpus only).
-    ``mode``: ``natural`` = each example's whole turn capped at ``length``; ``fixed`` = exactly ``length`` tokens.
-    ``length`` counts the assistant-open tail too (selfstudy); traces: ``length == TraceData.trace_tokens``.
-
-    Supervision (DECISIONS #15 / #19 / #39). A loss row is the receiver's next-token distribution AT a continuation
-    token (the row convention: ``GlobalsConfig.stage2.rows``), and a row carries loss when the token it predicts lies
-    in the supervised span:
-      * ``supervise``: ``think`` = the reasoning block (open and close markers included); ``answer`` = the tokens after
-        the block (a thinking-off turn: the whole turn); ``both`` = the whole continuation (assistant-open tail
-        included: the legacy mask of every old recipe).
-      * ``window``: ``turn_prefix`` = teacher-force the first ``length`` tokens and supervise the span inside them
-        (legacy); ``span`` = teacher-force everything up to the span and take its first ``length`` tokens.
-        ``both`` has one spelling: ``turn_prefix``.
-      * ``supervise_question``: the receiver-native question tokens carry loss too (selfstudy only with ``mapped =
-        "context"`` / ``"context_only"``). Legacy false (#39: traces supervise the rows predicting the first ``trace_tokens`` trace tokens,
-        including the last prompt row that predicts trace[0]).
-      * ``on_unclosed``: under ``answer``, a row whose think block never closed is dropped and counted or refused."""
+    """What is teacher-forced and supervised after the mapped prefix; builds one loss mask per row
+    (``Example.loss_rows``), also used by the held-out KL."""
 
     source: Literal["stored", "student", "document"]
     mode: Literal["natural", "fixed"]
@@ -799,10 +641,8 @@ class ContinuationConfig(_Config):
 
 @config_dataclass
 class HeldoutConfig(_Config):
-    """The held-out check of stage 2 (the checkpoint-selection signal; never a ranking of methods): every ``every``
-    optimizer steps plus the final step (metric and the step-0 candidate: ``GlobalsConfig.stage2``); the best check
-    wins, ties to the earliest. ``source``: ``same`` continuations as training, or ``student`` (the base map's
-    rollouts; selfstudy only). ``path``: ``train_fp32`` (the training objective) or ``eval_dtype`` (the eval path)."""
+    """The stage-2 held-out check (checkpoint selection only): every ``every`` steps plus the final step; the best
+    check wins, ties to the earliest."""
 
     every: int
     source: Literal["same", "student"]
@@ -814,9 +654,8 @@ class HeldoutConfig(_Config):
 
 @config_dataclass
 class LowRankAdapter(_Config):
-    """W0 + (alpha / rank, or 1 when alpha is None) * A @ B per trainable target slot and layer; A ~ N(0, init_std^2),
-    B = 0 (drawn up front per layer, key then value); folded into W. ``train_means`` also trains ``y_mean``. Which
-    slots are trainable is the adapter's ``Slot.trainable`` (GLM's index slot is not)."""
+    """``W0 + (alpha / rank, or 1) * A @ B`` per trainable slot and layer; A ~ N(0, init_std^2), B = 0; folded into
+    W."""
 
     kind: Literal["lowrank"] = "lowrank"
     rank: int
@@ -856,17 +695,8 @@ AdapterConfig: TypeAlias = LowRankAdapter | MlpAdapter | FullAdapter
 
 @config_dataclass
 class KLTerm(_Config):
-    """Final-logit KL per supervised row: ``forward`` = KL(teacher || student), ``reverse`` = KL(student || teacher);
-    ``teacher_topk`` = the biased top-K teacher (None = exact full vocabulary).
-
-    Copy-weighted KL (``copy_weight`` > 0; :func:`kvt.train.loss_terms.copy_rows`): a supervised row j (the
-    distribution after ``cont[j]``, predicting ``cont[j + 1]``) is a COPY row when the ``copy_ngram`` tokens ending at
-    the token it predicts (``(prefix + cont)[p + j + 2 - copy_ngram .. p + j + 1]``, ``p`` = prefix length; they may
-    start inside the prefix) occur contiguously in the mapped ``prefix``; its weight is ``1 + copy_weight`` (1
-    otherwise; the last row predicts past the continuation: never a copy row), and the example's value is the WEIGHTED
-    mean over its rows (so ``reduce`` still averages examples). Coupling (one knob): the held-out selection KL (early
-    stop / checkpoint pick) uses the same row weights. ``copy_weight = 0`` (default) is the old unweighted path
-    bitwise; both fields are :data:`KEY_NEUTRAL` at their defaults (every existing key unchanged)."""
+    """Final-logit KL per supervised row (``forward`` = KL(teacher || student)); ``teacher_topk`` None = exact full
+    vocabulary. ``copy_weight`` > 0 up-weights rows whose n-gram occurs in the mapped prefix."""
 
     kind: Literal["kl"] = "kl"
     weight: float
@@ -922,10 +752,8 @@ LossTermConfig: TypeAlias = KLTerm | AttnOutTerm | AttnMapTerm | HiddenTerm
 
 @config_dataclass
 class LossConfig(_Config):
-    """Training loss = sum over ``terms`` of weight x term (``kvt/train/loss_terms`` registry). Each key is its term's
-    ``kind``; an ABSENT term is off (so adding a term kind never re-keys an existing recipe). ``reduce``:
-    ``example_mean`` = mean over each example's supervised rows, then over the examples of the step (legacy KVLingo);
-    ``token_mean`` = mean over every supervised row of the step."""
+    """Training loss = sum over ``terms`` of weight x term; an absent term is off, so adding a kind never re-keys.
+    ``reduce`` = ``example_mean`` or ``token_mean``."""
 
     terms: Mapping[str, LossTermConfig]
     reduce: Literal["example_mean", "token_mean"]
@@ -943,10 +771,8 @@ class LossConfig(_Config):
 
 @config_dataclass
 class OptimConfig(_Config):
-    """AdamW (``weight_decay``; betas / eps and the example order: ``GlobalsConfig.stage2``); ``eff_batch`` examples
-    per step; linear warmup over the first ``warmup_steps`` steps (written out; the old rule was ``max(1,
-    int(warmup_frac * steps))``), then ``schedule`` (constant, or cosine to 0); gradients clipped to ``grad_clip``
-    (global norm)."""
+    """AdamW: ``eff_batch`` examples per step, linear warmup over ``warmup_steps``, then ``schedule`` (constant or
+    cosine to 0); gradients clipped to global norm ``grad_clip``."""
 
     steps: int
     eff_batch: int
@@ -987,7 +813,7 @@ StopConfig: TypeAlias = EarlyStop | FixedBest
 
 @config_dataclass
 class KLDistillConfig(_Config):
-    """KVLingo stage 2 on ``kvt/train/loop.py``."""
+    """KVLingo stage 2 (``kvt/train/loop.py``)."""
 
     kind: Literal["kl_distill"] = "kl_distill"
     data: DataConfig
@@ -1025,18 +851,8 @@ def _check_data_cont(owner: _Config, d: DataConfig, c: ContinuationConfig) -> No
 
 @config_dataclass
 class AttnCalibConfig(_Config):
-    """HeteroFold output-side calibration y0 + (y0 B) G per target layer x {k, v}; its own per-layer-group loop and
-    post-hoc whole-map snapshot selection (``kvt/methods/attn_calib.py``, critic #2). Needs ATTENTION_OUTPUT.
-
-    Data (DECISIONS #37): self-study (the same examples as KVLingo, so the two differ only in the objective), traces
-    or corpus. ``queries``: ``native`` = every position the receiver processes itself after the mapped prefix;
-    ``supervised`` = only the rows ``cont`` supervises. Corpus data queries each document's last ``tail_window``
-    positions (None for the other kinds; a shorter document is refused, never clamped). ``cont`` = the continuation of
-    the end-to-end held-out KL. Per-layer budget: ``item_views`` steps (traces, ``epochs = 1``), else ``n_train *
-    epochs``, with linear warmup over ``warmup_steps``. B ~ N(0, init_std^2) (key then value), G = 0; loss = key KL +
-    key output (normalised by d_model) + value (``value_eps`` floor). Whole-map snapshots every ``snapshot_every``
-    per-layer steps (and step 0) are scored by ``select_metric`` (``layer_attn`` = per-layer held-out loss, ``e2e_kl``
-    = end-to-end held-out KL through the eval path); ``stop`` picks among them."""
+    """HeteroFold output-side calibration y0 + (y0 B) G per target layer x {k, v} (``kvt/methods/attn_calib.py``);
+    whole-map snapshots are picked by ``select_metric``. Needs ATTENTION_OUTPUT."""
 
     kind: Literal["attn_calib"] = "attn_calib"
     data: SelfStudyData | TraceData | CorpusData
@@ -1102,9 +918,8 @@ class MethodConfig(_Config):
 # ------------------------------------------------------------------------------------------------- controls
 @config_dataclass
 class LoraKLControl(_Config):
-    """A+LoRA control (old ``reason_sft --task``): a LoRA on the SOURCE model's ``targets`` linears (alpha / rank
-    scale; A ~ N(0, init_std), B = 0), trained with the forward KL to the receiver native over the same trace items,
-    supervision, steps, batch, lr and stopping as the task map; the source then generates alone."""
+    """A+LoRA control: a LoRA on the SOURCE model trained with forward KL to the receiver native on the task map's
+    trace items and schedule; the source then generates alone."""
 
     kind: Literal["lora_kl"] = "lora_kl"
     task: str
@@ -1130,26 +945,8 @@ class LoraKLControl(_Config):
 
 @config_dataclass
 class SftControl(_Config):
-    """A+FT control (old ``sft_small train``): completion-only SFT of the SOURCE on the eval prompts of
-    ``prompts_eval`` (its chat format and thinking flag) over the first ``n_train`` items of ``task``'s task-train
-    split. Targets:
-
-    * ``gold``: the bench reference answer (``target_eval`` None);
-    * ``traces``: the receiver's rows of the traces-mode eval ``target_eval`` (old ``8b_s0`` on DevEval / QMSum: the
-      task map's own first-pass traces);
-    * ``eval_rows``: the receiver's rows of the generate-mode eval ``target_eval`` on the task splits, first pass +
-      out-of-budget retry merged (old ``8b_think`` on thinking-on benches; old ``8b_s0`` + seed-0 retry on MATH-500 /
-      BCB). Trained on as generated (``gen_ids``).
-
-    ``supervise`` (DECISIONS #19, the same meaning as ``ContinuationConfig.supervise`` over the target turn; gold
-    targets have no reasoning block: ``both``); ``on_unclosed`` as there. ``finished_only`` also drops out-of-budget
-    targets. Loss: CE over the supervised target tokens (+ ``kd_weight`` x forward KL to the receiver native when
-    ``kd``; teacher logits rounded to bf16). ``mode`` ``full``: rank / alpha / dropout 0; ``lora``: LoRA on
-    ``targets``. AdamW; linear warmup over ``warmup_frac`` of the total steps (the total depends on the targets kept),
-    then ``schedule``. Reduction, precision, LoRA init, warmup rounding, the per-epoch shuffle salt and the looped-target
-    rule: ``GlobalsConfig.sft``; betas / eps: ``GlobalsConfig.stage2``. The kept checkpoint is the one after
-    ``checkpoint_epoch`` epochs of that ``epochs``-epoch schedule (the old per-epoch checkpoint picked on val or by the
-    fixed E*; CV folds dropped)."""
+    """A+FT control: completion-only SFT of the SOURCE on ``prompts_eval`` prompts over the first ``n_train``
+    task-train items; targets = ``gold``, ``traces`` or ``eval_rows``."""
 
     kind: Literal["sft"] = "sft"
     task: str
@@ -1199,24 +996,8 @@ ControlConfig: TypeAlias = LoraKLControl | SftControl
 # ------------------------------------------------------------------------------------------------- evals
 @config_dataclass
 class PromptTemplate(_Config):
-    """Every text an eval shows the model and the answer rule it reads back (DECISIONS #16; ``kvt/evals/protocol.py``
-    renders from it; hashed into ``EvalSpec.protocol()``). ``str.format`` templates over the record fields each bench
-    loader documents:
-
-    * ``context``: the span the source prefills under ``split = "ctx"`` (``""`` = no context: short QA);
-    * ``question``: the question body (no answer cue, no options, no answer-format instruction);
-    * ``answer_cue``: raw (choice) formats, appended after the question (and the lettered options);
-    * ``option_line`` (``{letter}``, ``{option}``) and ``letters``: the listed options of option benches;
-    * ``continuation`` (``{option}``): option_nll, the scored continuation of one option;
-    * ``chat_instruction``: chat format, appended after the question (+ options); ``""`` = none;
-    * ``strip_before_instruction``: chat format, strip the question + options before the instruction;
-    * ``qonly_context``: choice formats of the qonly arm, the placeholder replacing the context (chat qonly drops the
-      context instead);
-    * ``chat_joiner``: chat format, between the stripped context and the stripped question (old ``reason.py``);
-    * ``short_fallback``: a raw choice prompt of fewer than 2 tokens is re-encoded with this prefix;
-    * ``answer_pattern``: letter benches, the answer regex (last case-insensitive match, upper-cased); None = free
-      text (scored by the eval's scorer); ``boxed_fallback``: when it never matches, a leading letter inside the last
-      ``\\boxed{}``."""
+    """Every text an eval shows the model and the answer rule it reads back (``str.format`` templates over the
+    bench's record fields); hashed into ``EvalSpec.protocol()``."""
 
     context: str
     question: str
@@ -1235,36 +1016,8 @@ class PromptTemplate(_Config):
 
 @config_dataclass
 class EvalSpec(_Config):
-    """One resolved eval: a DATASET (``configs/evals/*.toml`` table: bench, items, prompt, scoring) under one THINKING
-    mode (``think``: ``"off"`` / ``"on"``, the dataset's ``[<dataset>.off]`` / ``[<dataset>.on]`` table), or its trace
-    protocol (``mode = "traces"``, ``[<dataset>.traces]``, whose ``think`` is fixed). ``id`` = ``"<dataset>@<think>"``
-    (``"<dataset>@traces"`` for the trace protocol): the name a job selects, the result directory and the ``eval`` of a
-    result key. ``dataset`` / ``think`` are the two axes (the plot groups by ``dataset`` and labels ``think``);
-    :attr:`thinking` = ``think == "on"``.
-
-    ``mode``: ``choice`` (letters argmax / option-text NLL, first min wins; local HF only), ``generate`` (first pass at
-    ``budget_first`` + out-of-budget retry at ``budget_retry`` (an item runs only when it fits its window with the
-    full retry budget, ``kvt.evals.lengths``): only rows that ran out of
-    budget and did not loop are retried, a retry replaces its first-pass row, a correct row must have stopped; retry
-    rows have ``pass="retry"``), ``traces`` (receiver native rows on the bench's task train / val splits:
-    ``budget_first`` only, no retry, looped rows dropped by consumers). ``split``: ``ctx`` = the source prefills the
-    context piece and the receiver processes the question; ``full`` = the whole prompt is mapped (short QA).
-    ``prompt`` = the templates and the answer rule. ``sampling`` = which ``ModelSpec.sampling`` profile (of the decoding
-    model) a generating eval samples with (``think`` / ``nothink``; usually its thinking flag, but Mistral's
-    visible-CoT ``zebralogic@off`` samples thinking-off with the ``think`` profile); None for choice. Sampler, loop
-    detector, context cap, filter tokenizer and the other eval rules: ``GlobalsConfig`` (``sampling``, ``loop``,
-    ``evals``, ``items``, ``benches``); the screen size: ``GlobalsConfig.runner``.
-
-    ``order`` (DECISIONS #43) = the FILL order only (``bench`` canonical; ``round_robin`` = question 1 of every
-    document, then 2, ...); rows are keyed by item id, so it is never hashed. :meth:`protocol` lists the hashed fields
-    (``result_key`` adds the globals sections, bench version and arm). ``n`` = the items the eval holds (a record of
-    the dataset's size; the eval-set size of a run is the D29 rule, ``JobConfig.n_for`` / ``kvt.evals.lengths``;
-    traces: the largest train-item count a consumer may ask for). ``scorer``: a ``kvt.scoring.base.SCORERS`` name, or None = ``correct`` is final (choice) / never scored
-    (traces). ``data`` = the data pins the eval reads. The dataset's two length tags (set on its table, the same for
-    every mode; never hashed): ``input`` = its prompt / context length (the plot's short / long context section) and
-    ``output`` = its output length with reasoning off (:attr:`output_len` = ``long`` with reasoning on; the plot's
-    shading). ``plot_split`` (never
-    hashed) = an item meta key whose values split the eval into one plot group each (RULER: ``category``)."""
+    """One resolved eval: a dataset under one thinking mode (``id = "<dataset>@<think>"``) or its trace protocol
+    (``"<dataset>@traces"``). Only the :meth:`protocol` fields are hashed."""
 
     id: str
     dataset: str
@@ -1339,9 +1092,8 @@ class EvalSpec(_Config):
 
 @config_dataclass
 class EvalRegistry(_Config):
-    """All evals (``configs/evals/*.toml``: every dataset x each of its modes, + its trace protocol), each dataset's
-    thinking modes (``datasets``), and named suites (entries = datasets or pinned eval ids; names disjoint from
-    datasets and eval ids)."""
+    """All evals (every dataset x mode, + trace protocols), each dataset's thinking modes and named suites (names
+    disjoint from datasets and eval ids)."""
 
     evals: Mapping[str, EvalSpec]
     datasets: Mapping[str, tuple[Literal["off", "on"], ...]]
@@ -1361,9 +1113,8 @@ class EvalRegistry(_Config):
         return name in self.datasets or (name in self.evals and self.evals[name].mode != "traces")
 
     def select(self, names: Iterable[str], think: Iterable[str]) -> tuple[str, ...]:
-        """Eval ids of ``names`` in order, duplicates dropped: a suite = its entries; a dataset = ``<dataset>@<m>`` for
-        each mode ``m`` of ``think`` it supports (none of them: an error); a pinned eval ``<dataset>@<m>`` = itself.
-        Trace protocols are never selected (recipes name them)."""
+        """Eval ids of ``names`` in order, deduplicated: a suite = its entries, a dataset = ``<dataset>@<m>`` per
+        supported mode in ``think``. Trace protocols are never selected."""
         think = tuple(think)
         out: list[str] = []
         unknown: list[str] = []
@@ -1388,8 +1139,7 @@ class EvalRegistry(_Config):
 @config_dataclass
 class SpeedConfig(_Config):
     """Exact-only speed knobs: never hashed, never change results beyond float / GPU noise. ``"auto"`` = sized from
-    free memory by the step (after an OOM, from a halved share of it: ``kvt.models.placement.mem_scale``). Pair-level
-    values override pipeline-level ones (:meth:`over`)."""
+    free memory by the step; pair values override pipeline ones (:meth:`over`)."""
 
     teacher_memo_gb: float | Auto = "auto"         # host RAM for the teacher-logit memo
     teacher_memo_gpu_gb: float | Auto = "auto"     # GPU tier of the teacher memo
@@ -1399,22 +1149,16 @@ class SpeedConfig(_Config):
     prefill_chunk: int | Auto = "auto"             # "auto" = ModelSpec.prefill_chunk (None = unchunked)
     moments_device: str | Auto = "auto"            # device of the fp64 moment accumulators ("cpu", "cuda:1", ...)
     moments_checkpoint_docs: int = 0               # stage-1 docs between moment checkpoints (0 = none mid-pass)
-    moments_shard: bool | Auto = "auto"            # TP only: spread fp64 moment sums that do not fit one GPU over
-                                                   # the ranks (each rank 1/world, on its host); False = the
-                                                   # one-device layout, replicated on every rank (as before)
-    moments_gpu_shard: bool = False                # OPT-IN, not GPU-validated: sharded sums take GPU memory first
-                                                   # (TP: each rank's own GPU; TP 1: the visible GPUs), the rest on
-                                                   # the host; off = sums that do not fit one GPU live on the host
-    moments_batch_docs: int | Auto = "auto"        # docs whose products are summed on the GPU before one add into
-                                                   # host-resident sums (auto = from free GPU memory, <= 16)
+    moments_shard: bool | Auto = "auto"            # TP only: shard moment sums over the ranks' hosts; False = replicate
+    moments_gpu_shard: bool = False                # opt-in, not GPU-validated: sharded sums on GPU first, then host
+    moments_batch_docs: int | Auto = "auto"        # docs summed on GPU per host add (auto: from free GPU memory, <= 16)
     capture_docs_per_forward: int | Auto = "auto"  # equal-length docs per stage-1 capture forward
     calib_host_gb: float | Auto = "auto"           # host RAM of one attn_calib layer group (auto: min(256, 0.5 free))
-    ckpt_every_s: int | Auto = "auto"              # min seconds between stage-2 resume saves (auto: every held-out check)
+    ckpt_every_s: int | Auto = "auto"              # min seconds between stage-2 resume saves (auto: per held-out check)
     option_batch: int | Auto = "auto"              # choice-mode options per forward
     ring_slots: int | Auto = "auto"                # decode slots of the generation engines
     cuda_graphs: bool | Auto = "auto"              # auto = on for dense single-GPU models
-    receiver_first_share: float | Auto = "auto"    # training steps: the receiver's GPU-0 share on a multi-GPU layout
-                                                   # (auto = pair_layout's; lower it when GPU 0 also holds a big map)
+    receiver_first_share: float | Auto = "auto"    # training: the receiver's GPU-0 share on a multi-GPU layout
     rw_query_block: int = 256                      # rwridge sampled queries per softmax block
     tensor_parallel: int | Literal["auto", "off"] = "auto"
     """Tensor parallelism (``docs/TP.md``, ``kvt.models.placement.tp_layout``): ``"auto"`` = one GPU when the step fits
@@ -1428,7 +1172,7 @@ class SpeedConfig(_Config):
         k = self.moments_batch_docs
         self._require(k == "auto" or (isinstance(k, int) and k >= 1),
                       f"moments_batch_docs must be >= 1 or 'auto', got {k}")
-        md = self.moments_device   # "cpu": fp64 sums on the host (TP: sharded over the ranks' hosts, moments.plan_for)
+        md = self.moments_device
         self._require(md == "auto" or (isinstance(md, str) and re.fullmatch(r"cpu|cuda(:\d+)?", md) is not None),
                       f"moments_device must be 'auto', 'cpu', 'cuda' or 'cuda:<n>', got {md!r}")
 
@@ -1446,15 +1190,8 @@ class SpeedConfig(_Config):
 # ------------------------------------------------------------------------------------------------- pairs
 @config_dataclass
 class BackendsConfig(_Config):
-    """``answers`` = backend of the receiver's answer sets; ``natives`` = backend per model name for native / qonly
-    arms (``"hf"`` | ``"openrouter:<endpoint>"``, never a legacy endpoint, | ``"auto"``); ``parity_n`` = rows of the
-    optional, non-blocking parity report run by hand (``kvt.gen.parity``; 0 = none; it costs money, never planned).
-
-    ``"auto"`` (pair TOML only; 2026-10-24 agent default, docs/CANONICAL_RECIPE.md decision log) is resolved when the
-    pair loads (``kvt.config.load.load_pair``): ``"openrouter:<ModelSpec.openrouter>"`` when the model card names its
-    pinned unquantised endpoint, else ``"hf"``; a loaded pair only holds the concrete strings (keys hash those).
-    A native's backend applies to GENERATE evals: a CHOICE eval (option NLL needs prompt logprobs, which OpenRouter
-    does not return) always scores the native locally on ``hf`` (:func:`kvt.evals.arms.native_backend`)."""
+    """Generation backends: ``answers`` for the receiver's answer sets, ``natives`` per model (``"hf"`` |
+    ``"openrouter:<endpoint>"`` | ``"auto"``, resolved at pair load). Choice evals always score natives on ``hf``."""
 
     answers: str
     natives: Mapping[str, str]
@@ -1472,13 +1209,8 @@ def _check_scope(owner: _Config, evals: object, task: str | None) -> None:
 
 @config_dataclass
 class MapEntry(_Config):
-    """A named map recipe (``configs/recipes.toml``) resolved for one pair: method preset (+ ``task``, the row of a
-    task template's per-bench table) + dotted overrides (recorded) -> the resolved ``method``.
-
-    ``evals`` = the job evals this map's arm runs on (DECISIONS #21 / #30): ``selection`` = every eval of the job;
-    ``own_task`` = the job's evals of the recipe's own bench (:meth:`MethodConfig.task`) whose thinking flag equals the
-    recipe's traces eval (a stage-1-only task map: the bench's traces eval); or an explicit list (a subset of the job's
-    evals, checked by ``kvt.config.validate``)."""
+    """A named map recipe (``configs/recipes.toml``) resolved for one pair -> ``method``. ``evals`` = ``selection``
+    (every job eval), ``own_task`` or an explicit subset."""
 
     preset: str
     task: str | None
@@ -1492,10 +1224,8 @@ class MapEntry(_Config):
 
 @config_dataclass
 class ControlEntry(_Config):
-    """A named control recipe (DECISIONS #26; ``configs/recipes.toml``): control preset (``configs/controls/<preset>.toml``)
-    + ``task`` + dotted overrides (recorded) -> the resolved ``control``; ``evals`` as :class:`MapEntry` (controls are
-    task-specific: ``own_task`` = the job's evals of the control's bench with its prompts / traces eval's thinking
-    flag)."""
+    """A named control recipe: control preset + ``task`` + recorded overrides -> ``control``; ``evals`` as in
+    :class:`MapEntry`."""
 
     preset: str
     task: str
@@ -1509,11 +1239,8 @@ class ControlEntry(_Config):
 
 @config_dataclass
 class PairData(_Config):
-    """The pair's generic data pins (``[data]`` of ``configs/pairs/<pair>.toml``; lily-merge 2026-10-23, decision 4:
-    nothing defaults to a Qwen tokenizer): ``pool`` = the stage-1 pool pin built with the pair's tokenizer and chat
-    format, ``prompts`` = the stage-2 self-study prompt set built with it. They fill the presets' ``"{pool}"`` /
-    ``"{prompts}"`` placeholders (``kvt.config.load.PAIR_SLOTS``); a recipe's own override still wins.
-    ``kvt.config.validate.check_data_tokenizers`` refuses a pin counted with another tokenizer."""
+    """The pair's data pins (``[data]``): ``pool`` (stage 1) and ``prompts`` (stage 2), built with the pair's
+    tokenizer and chat format; they fill the presets' ``"{pool}"`` / ``"{prompts}"``."""
 
     pool: str
     prompts: str
@@ -1521,17 +1248,8 @@ class PairData(_Config):
 
 @config_dataclass
 class PairConfig(_Config):
-    """``configs/pairs/<source>__<receiver>.toml`` (``name`` = the file stem = the durable ``<pair>`` dir): ONLY what
-    depends on the two models (SPEC section 2): ``source`` / ``receiver``, ``backends`` (where each model generates),
-    ``data`` (:class:`PairData`: the pair's own pool and prompt-set pins, required in the TOML), ``map_override``
-    (model-specific method rules, applied to every map: e.g. GLM's index-slot intercept) and ``speed`` (auto). Which evals,
-    maps, controls and arms run is the pipeline job's (:class:`JobConfig`).
-
-    ``maps`` / ``controls`` are derived, never written: the recipes a caller asked ``kvt.config.load.load_pair`` for
-    (``configs/recipes.toml``), resolved for this pair (key-neutral: only the resolved method is hashed): preset (a task
-    template filled with the entry's task row; ``"{pool}"`` / ``"{prompts}"`` filled from ``data``) -> ``map_override``
-    -> the entry's ``override``. Plots name models by
-    ``ModelSpec.label``."""
+    """``configs/pairs/<source>__<receiver>.toml``: only what depends on the two models. ``maps`` / ``controls`` are
+    derived at load, never written."""
 
     name: str
     source: str
@@ -1552,18 +1270,8 @@ class PairConfig(_Config):
 # ------------------------------------------------------------------------------------------------- pipelines
 @config_dataclass
 class JobConfig(_Config):
-    """One DAG job: a pair and what runs on it; natives, scores and plots follow. ``maps`` / ``controls`` = recipe
-    names (``configs/recipes.toml``). WHICH EVALS = two separate axes (:meth:`eval_ids`, ``EvalRegistry.select``):
-    ``evals`` = datasets, pinned evals ``"<dataset>@<mode>"`` and suite names; ``think`` = the thinking modes
-    (``"off"`` / ``"on"``) each unpinned dataset runs in (those it supports). E.g. ``evals = ["screen6"]``,
-    ``think = ["off"]``; ``["off", "on"]`` runs both modes; ``"zebralogic@on"`` pins one. A model that cannot think
-    (or cannot stop) refuses the impossible mode at ``kvt run --plan``. Both may be left out: the job then takes the
-    pipeline's (filled in by ``kvt.config.load.load_pipeline``). ``arms`` = WHAT runs on them (DECISIONS #25):
-    ``native:source|receiver|<model>``, ``qonly:<same>``, ``map:<name>|<glob>``, ``control:<name>|<glob>`` (globs over
-    this job's maps / controls); a map / control arm runs on the evals its entry's ``evals`` scope allows. ``natives``
-    = the backend of each extra native model (not the pair's source / receiver). Answered items per eval =
-    :meth:`n_for` (``n`` per eval id or dataset, else ``n_all``, else ``globals [runner] full_n``; D29). Left out:
-    no maps / controls; arms = both natives, every map / control and ``qonly:receiver``."""
+    """One DAG job: a pair, its maps / controls (recipe names), evals (``evals`` x ``think``, :meth:`eval_ids`) and
+    ``arms``. Unset ``evals`` / ``think`` come from the pipeline."""
 
     pair: str
     maps: tuple[str, ...] = ()
@@ -1588,8 +1296,7 @@ class JobConfig(_Config):
         return evals.select(self.evals, self.think)
 
     def n_for(self, spec: EvalSpec, full: int) -> int:
-        """The answered items of ``spec`` (D29): ``n[id]`` or ``n[dataset]`` if set, else ``n_all`` if set, else
-        ``full`` (``globals [runner] full_n``)."""
+        """Answered items of ``spec``: ``n[id]`` or ``n[dataset]``, else ``n_all``, else ``full``."""
         return self.n.get(spec.id, self.n.get(spec.dataset, self.n_all if self.n_all is not None else full))
 
 
@@ -1598,13 +1305,8 @@ PlotArm: TypeAlias = Literal["natives", "generic", "task", "controls", "qonly"]
 
 @config_dataclass
 class PlotConfig(_Config):
-    """One ``[[plots]]`` bar plot (``kvt.analysis.plot``): per eval, the bars of ``pairs`` side by side, each pair on
-    its jobs' evals and arms. ``arms`` = which of those arms it draws: ``natives`` (source, receiver and the jobs'
-    other natives), ``generic`` / ``task`` (generic / task-specific maps), ``controls``, ``qonly`` (the no-context
-    line). One pair = a pair plot; one source into several receivers = a receiver ladder. Items (``kvt.evals.lengths``):
-    every bar averages the target items that fit the window of EVERY plotted pair; ``max_prefill`` (tokens) keeps only
-    items whose context piece is at most that long; ``common`` = every bar of a group on the items every arm has
-    (default: each arm on every item it has, DECISIONS #38)."""
+    """One ``[[plots]]`` bar plot: per eval, the bars of ``pairs`` side by side on the items that fit every plotted
+    pair's window; ``common`` = only items every arm has."""
 
     name: str
     pairs: tuple[str, ...]
@@ -1619,26 +1321,8 @@ class PlotConfig(_Config):
 
 @config_dataclass
 class PipelineConfig(_Config):
-    """``configs/pipelines/<name>.toml``: what ``kvt run`` builds. Phases are fixed: answers/traces || stats -> fit ->
-    screen -> score -> plot -> full -> score -> plot; natives and controls are independent nodes. Runner cadences
-    (push, heartbeat, stale) and plot statistics: ``GlobalsConfig.runner`` / ``.plot``.
-
-    ``allow_paid`` (DECISIONS #4): paid OpenRouter calls need it set. Without it ``kvt run --plan`` refuses every step
-    that would call OpenRouter: answer sets and native / qonly arms on an ``openrouter:`` backend, and
-    the QMSum judge (``kvt.scoring.base.SCORERS[...].endpoint``). ``screen_n`` replaces ``GlobalsConfig.runner.screen_n``
-    in this pipeline's screens (clipped to each eval's n; never hashed). ``gpus`` = the GPUs the pod has (``"auto"``:
-    every visible CUDA device); each step's GPU count and placement derive from their memory
-    (``kvt.models.placement.pair_layout``, printed by ``--plan``).
-
-    **Which evals, which pass** (the way to iterate, docs/RUN.md): ``evals`` (datasets, pinned evals, suites) and
-    ``think`` (thinking modes) that every job runs unless it sets its own (:class:`JobConfig`); ``pass_`` (TOML ``pass``; None = ``GlobalsConfig.runner.pass_``) =
-    ``"screen"``: every selected eval's screen (its first ``screen_n`` items) + score + the screen plots; ``"full"``:
-    the screens AND the full pass (every item) of every selected eval. A screen and the full pass of one (eval, arm,
-    n) have the same step keys whatever pass or eval list planned them, so screen -> full adds only the full nodes and
-    adding evals adds only their nodes.
-
-    Left out: ``gpus`` auto, no paid calls, ``screen_n`` / ``pass`` / ``retries`` from globals ``[runner]``, one plot per
-    pair (``kvt.config.load.load_pipeline``; configs/pipelines/example.toml)."""
+    """``configs/pipelines/<name>.toml``: the jobs and plots ``kvt run`` builds. ``allow_paid`` gates every
+    OpenRouter call; step keys do not depend on ``pass_``, so screen -> full only adds nodes."""
 
     name: str
     gpus: int | Auto = "auto"
@@ -1665,10 +1349,8 @@ class PipelineConfig(_Config):
 # One class per ``configs/globals.toml`` section; the TOML comments give each value's provenance.
 @config_dataclass
 class DocRules(_Config):
-    """Stage-1 / corpus documents: selection-key ``namespace``; ``truncate`` (head = a long doc keeps its first
-    tokens); ``count_prefix`` (seq_prefix counts toward a doc's length); capture ``sample_offset``; the held-out NRMSE
-    ``select_stride`` (decides intercept ``auto``); ``heldout`` (first = the first n_heldout in key order);
-    ``corpus_identity`` (how ``doc_overlap = "exclude"`` compares docs)."""
+    """Stage-1 / corpus document rules: selection namespace, truncation, capture offset, held-out selection, corpus
+    identity."""
 
     namespace: str
     truncate: Literal["head"]
@@ -1684,9 +1366,8 @@ class DocRules(_Config):
 
 @config_dataclass
 class ItemRules(_Config):
-    """Eval items: sampling ``namespace`` (``str.format`` over the bench's sampling ``{name}``); ``train_cap``
-    task-train items used. No tokenizer: eval item sets are tokenizer-free (lily-merge 2026-10-23 removed
-    ``filter_tokenizer``; per-pair windows count in each model's own tokenizer, ``kvt.evals.lengths``)."""
+    """Eval item rules: sampling ``namespace`` and ``train_cap``. Tokenizer-free: windows count in each model's own
+    tokenizer."""
 
     namespace: str
     train_cap: int
@@ -1697,9 +1378,7 @@ class ItemRules(_Config):
 
 @config_dataclass
 class FitRules(_Config):
-    """Stage-1 solves: ``lam_scale`` (sum = lam on the summed Gram, effective lam / rows), ``solve_dtype``,
-    ``layer_tie`` (equal-distance / equal-score source layers), Recolor's ``align_round``, the k rule and its tie
-    (DECISIONS #36)."""
+    """Stage-1 solve rules: lambda scaling, solve dtype, layer ties, Recolor's ``align_round`` and the k rule."""
 
     lam_scale: Literal["sum"]
     solve_dtype: SolveDtype
@@ -1711,9 +1390,8 @@ class FitRules(_Config):
 
 @config_dataclass
 class Stage2Rules(_Config):
-    """Stage-2 and control training: loss ``rows`` (after_token = row j is the next-token distribution after
-    ``cont[j]``, the after-end row included), example ``order`` (cyclic = ((step - 1) * eff_batch + j) % n_train),
-    AdamW ``betas`` / ``eps``, the held-out metric and whether the step-0 base map is a candidate."""
+    """Stage-2 / control training rules: loss ``rows`` (row j = distribution after ``cont[j]``), example ``order``,
+    AdamW betas / eps, held-out metric."""
 
     rows: Literal["after_token"]
     order: Literal["cyclic"]
@@ -1728,9 +1406,8 @@ class Stage2Rules(_Config):
 
 @config_dataclass
 class TraceRules(_Config):
-    """Task traces (DECISIONS #41): a consumer's traces eval needs ``budget_first >= trace_tokens`` (+
-    ``think_margin`` when thinking); the row filters; ``strip_stop`` (thinking_off = trailing stop ids of finished rows
-    are removed on thinking-off benches)."""
+    """Task trace rules: a traces eval needs ``budget_first >= trace_tokens`` (+ ``think_margin`` when thinking); row
+    filters."""
 
     think_margin: int
     drop_looped: bool
@@ -1741,8 +1418,7 @@ class TraceRules(_Config):
 
 @config_dataclass
 class SftRules(_Config):
-    """A+FT: loss ``reduce``, ``precision``, ``lora_init``, ``warmup_round`` (round_min1 = max(1, round(warmup_frac *
-    total))), the per-epoch permutation seed ``Random(f"{shuffle_salt}|{seed}|{epoch}")``, ``drop_looped`` targets."""
+    """A+FT rules: loss reduction, precision, LoRA init, warmup rounding, per-epoch shuffle salt, looped targets."""
 
     reduce: Literal["token_mean"]
     precision: Literal["fp32_master_bf16_autocast"]
@@ -1754,17 +1430,15 @@ class SftRules(_Config):
 
 @config_dataclass
 class SamplingRules(_Config):
-    """The sampler: continuous-v1 = :class:`Sampling` drawn by inverse CDF with one fp64 uniform per token from the
-    per-item stream ``item_seed(seed, id, salt)``. The profiles are per model (``ModelSpec.sampling``)."""
+    """The sampler: inverse CDF with one fp64 uniform per token from the per-item stream ``item_seed(seed, id,
+    salt)``."""
 
     sampler: Literal["continuous-v1"]
 
 
 @config_dataclass
 class EvalRules(_Config):
-    """Evals: ``context_cap`` (despite its section: the TRAINING-side sequence size of answers / traces steps,
-    ``placement.stage_tokens``; evals never use it, ``kvt.evals.lengths``), ``retry_on``, ``option_score``, ``qonly_chat``
-    (drop = a chat qonly prompt drops the context; choice formats use ``prompt.qonly_context``)."""
+    """Eval rules. ``context_cap`` is the TRAINING-side sequence size of answers / traces steps; evals never use it."""
 
     context_cap: int
     retry_on: Literal["out_of_budget"]
@@ -1774,11 +1448,8 @@ class EvalRules(_Config):
 
 @config_dataclass
 class PlotStats(_Config):
-    """Plot statistics: percentile bootstrap CIs (2.5 / 97.5, linear interpolation; ratio resamples with a zero
-    denominator dropped) over ``n_boot`` resamples of whole clusters (doc = an item's document; items without one are
-    their own cluster), seed ``boot_seed``. Gap recovered = sum(map - A) / sum(B - A) over the common items, shown only
-    when B - A is significant / positive as required. ``require_retry_complete`` false = a missing retry scores its
-    first-pass row and counts as pending."""
+    """Plot statistics: percentile bootstrap CIs over ``n_boot`` resamples of whole document clusters; gap recovered
+    = sum(map - A) / sum(B - A)."""
 
     n_boot: int
     boot_seed: int
@@ -1791,17 +1462,8 @@ class PlotStats(_Config):
 
 @config_dataclass
 class RunnerRules(_Config):
-    """Runner settings (never hashed): the eval sizes of the D29 rule (``kvt.evals.lengths``: ANSWERED items of a pair,
-    walking the canonical order past items beyond the pair window): ``screen_n`` (100; a pipeline's ``screen_n``
-    wins) = the first items of the full set, ``full_n`` (500; a job's ``n`` / ``n_all`` clip it), the default pass
-    (``pass_``, TOML ``pass``: ``"screen"`` = screens only, ``"full"`` = screens and the full pass; a pipeline's
-    ``pass`` wins; see :class:`PipelineConfig`), cadences, staleness; ``eval_window`` = an optional cap on the longest
-    sequence (prompt + largest decode) an eval runs; None (the default) = every model's own ``context_max``, so windows
-    are pair-dependent (``kvt.evals.lengths``: longer items are beyond the window, never truncated or dropped).
-    ``push_stats`` (default false): stage-1 moments (``stats/<pair>/<key>/moments.safetensors`` and the mid-pass
-    ``moments`` resume slots) go to / come from durable (``kvt.paths.pushable``); off = hot only, their
-    ``record.json`` is still pushed, and a pod without them recaptures (cheaper than a 300 GB geesefs copy).
-    ``retries`` / ``retry_backoff_s``: a pipeline's step retries when it sets none."""
+    """Runner settings (never hashed): eval sizes (``screen_n``, ``full_n``), default ``pass_``, cadences,
+    ``eval_window`` (None = each model's ``context_max``) and ``push_stats``."""
 
     screen_n: int
     full_n: int
@@ -1830,10 +1492,8 @@ are simply more rows of the same result file)."""
 
 @config_dataclass
 class GlobalsConfig(_Config):
-    """``configs/globals.toml``: the shared rules every run uses (SPEC section 2), loaded once
-    (``kvt.config.load.load_globals``). A key hashes only the sections its artifact reads (:meth:`part`;
-    ``kvt/config/keys.py``). ``benches.<bench id>`` = that bench's limits (hashed into its result keys); ``scorers.<name>``
-    = a scorer's settings (recorded in its score file header)."""
+    """``configs/globals.toml``: the shared rules every run uses. A key hashes only the sections its artifact reads
+    (:meth:`part`)."""
 
     docs: DocRules
     items: ItemRules
@@ -1860,9 +1520,8 @@ class GlobalsConfig(_Config):
         return self.scorers[name]
 
     def part(self, *names: str, sampling: SamplingProfiles | None = None) -> dict[str, object]:
-        """Sections for a key payload; ``"benches.<id>"`` / ``"scorers.<name>"`` pick one table (a bench without limits
-        contributes nothing; :data:`BENCH_SIZE_KEYS` never enter: they size a prefix-stable item set, like ``n``). ``"sampling"`` = the sampler + ``sampling`` = the GENERATING model's profiles
-        (``ModelSpec.sampling``), as one section ``{"sampler", "think", "nothink"}``."""
+        """Sections for a key payload: ``"benches.<id>"`` / ``"scorers.<name>"`` pick one table; ``"sampling"`` =
+        sampler + the generating model's profiles. :data:`BENCH_SIZE_KEYS` never enter."""
         out: dict[str, object] = {}
         for n in names:
             head, _, sub = n.partition(".")

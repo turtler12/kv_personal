@@ -1,45 +1,8 @@
-"""Located-detail tasks over ORDINARY documents for the ``tasks`` self-study family (``kvt.data.selfstudy_build build
---add-family tasks``): the generalisation of the ``copy`` family. Nothing is inserted: every question is about a
-detail that a script can locate in a natural code repo / MeetingBank meeting / FineWeb page / AM-Qwen3 chat
-transcript (the stage-1 source families), and its answer depends on choosing that one detail over look-alikes,
-keeping its ORDER, binding it to a distant label, or covering every position. The stage-2 target stays the
-receiver's own answer; the gold here is for checks and diagnostics only.
-
-Subtypes (:data:`SUBTYPES`; the 10th, ``carry``, is copy's table / log rows taken verbatim by the builder):
-
-* ``next``: the line (code) / sentence (other sources) right after (70%) or before (30%) a quoted unique anchor.
-* ``span``: a whole paragraph given its first 8 words (``copy_gen`` span rule), or a whole ``def`` / ``class`` of a
-  named file, verbatim.
-* ``kth``: the line / sentence holding the k-th occurrence (from the start or the end; first / last) of a natural
-  recurring term (3-9 occurrences, each in its own unit).
-* ``turn``: a meeting speaker's k-th turn / who spoke before it; my k-th chat message / your reply to it.
-* ``order``: which of two quoted units comes first; put 4-6 quoted units in document order.
-* ``count``: a term's count + its lines; top-5 identifiers of a file; turns per speaker; every year mentioned;
-  every function a file defines.
-* ``xref``: where a function is defined; every caller of a function; what an import alias refers to; who said a
-  sentence (+ the sentence before it).
-* ``locate``: file + enclosing def / class of a code line; speaker + turn ordinal of a meeting sentence; paragraph
-  number + first sentence of a web sentence.
-* ``chatrecall``: in a transcript of several AM-Qwen3 chats, the reply to the k-th request of a category.
-
-**Chat contexts** (lily-merge 2026-10-23, decision 6b): the receiver sees a chat-sourced row as REAL prior turns in
-its own chat format (the row's ``messages``; ``kvt.models.chat.conversation_ids``), the question as a new final user
-turn. The plain role-labelled transcript (:func:`plain_conversation`, :func:`messages`) is kept ONLY to generate and
-verify golds: every message ``"User: " + content`` / ``"Assistant: " + content`` (content stripped), messages and
-packed conversations joined by one blank line (:data:`CHAT_SEP`), an assistant message's ``<think>...</think>``
-reasoning block left out (golds quote final answers; the stored messages keep the reasoning, which each receiver's
-template drops or keeps). The labels are not part of what the receiver sees, so a chat context's quotable units
-(:func:`units_of`) are its sentences WITHOUT a leading role label, and :func:`chat_messages` (the transcript's messages)
-must equal the stored messages' roles and contents. A conversation is not used when a message is empty, holds a line
-starting ``User:`` / ``Assistant:`` (the transcript must parse back unambiguously), any chat markup of any model
-(:data:`CHAT_MARKUP`), an unclosed think block, or a role other than user / assistant.
-
-Every generator has the signature ``(rng, context, src, u_pos, count, **opts) -> Task | None`` and works on the FINAL
-(cut) context; :func:`verify` re-derives the gold from the context and the task's ``detail`` alone. Quotes are
-unique in the context and never come from the last line (the cut may end inside it); absent variants quote a
-one-word edit that is checked to be absent. No benchmark wording: :data:`BANNED` (copy's list + RULER / MRCR /
-LongBench v2 template phrases) is asserted on every question by the builder.
-"""
+"""Located-detail tasks over ordinary documents (code, meetings, web, chats) for the ``tasks`` self-study family. Each
+question's answer depends on picking one script-locatable detail over look-alikes (:data:`SUBTYPES`); the gold is for
+checks only (stage 2 trains on the receiver's own answer). Chat golds use a plain ``User:`` / ``Assistant:``
+transcript, but the receiver sees real turns in its own template. :func:`verify` re-derives every gold from the
+context and the task's ``detail``; :data:`BANNED` benchmark phrases never appear in a question."""
 
 from __future__ import annotations
 
@@ -68,20 +31,20 @@ BANNED = (*CG.BANNED, "prepend", "1 of 2", "(1 of", "randomly generated", "speci
           "needle", "memorize", "variable", "track the", "common words", "frequently appearing", "passage count",
           "based on the long texts", "the following are given passages", "answer the question based on the given "
           "passages")
-ANCHOR_TOKENS = (5, 40)           # next / order / locate quotes: receiver tokens
-NEIGHBOUR_MAX = 400               # next: the gold unit's tokens at most
+ANCHOR_TOKENS = (5, 40)  # receiver tokens
+NEIGHBOUR_MAX = 400
 SPAN_CODE_TOKENS = (60, 800)
 TURN_TOKENS = (5, 600)
 REPLY_TOKENS = {"turn": (30, 800), "chatrecall": (100, 900)}
-GOLD_MAX = 900                    # any gold at most this many receiver tokens
+GOLD_MAX = 900
 LOOKALIKE_JACCARD = 0.5
-TAIL_POS = 0.85                   # kth / turn / chatrecall: from this u_pos on, a gold without a later look-alike is allowed
+TAIL_POS = 0.85
 CAT_PHRASE = {"math": "solve a math problem", "code": "solve a programming problem",
               "science": "answer a science question"}
-CHAT_LABELS = {"user": "User: ", "assistant": "Assistant: "}   # the plain chat transcript format (module docstring)
+CHAT_LABELS = {"user": "User: ", "assistant": "Assistant: "}  # gold-only transcript format
 CHAT_SEP = "\n\n"
 CHAT_MARKUP = ("<|", "|>", "<think>", "</think>", "[INST]", "[/INST]", "<start_of_turn>", "<end_of_turn>", "<s>",
-               "</s>", "<bos>", "<eos>")     # chat-template markup of any model: a conversation holding one is dropped
+               "</s>", "<bos>", "<eos>")
 
 Count = Callable[[str], int]
 
@@ -196,7 +159,7 @@ def banned_in(text: str) -> list[str]:
 
 
 def phrasing_ngrams(n: int = 8) -> set[tuple[str, ...]]:
-    """Word n-grams of the literal parts of every phrasing (placeholders split them), lower case."""
+    """Lower-case word n-grams of the literal parts of every phrasing."""
     out: set[tuple[str, ...]] = set()
     for group in PHRASINGS.values():
         for ts in group.values():
@@ -213,10 +176,8 @@ def phrasing_ngrams(n: int = 8) -> set[tuple[str, ...]]:
 
 @dataclass
 class Task:
-    """One generated question about a context. ``pos`` = the relative char position of the located detail
-    (position-bearing subtypes), ``absent`` = the quoted text was edited to be absent, ``quoted`` = the question
-    quotes context text (the absent-variant population), ``lookalike_after`` = a look-alike of the gold (same term /
-    category / speaker) occurs after it."""
+    """One generated question about a context; ``pos`` = relative char position of the located detail, ``absent`` = the
+    quoted text was edited to be absent."""
 
     subtype: str
     source: str
@@ -278,13 +239,12 @@ def sentences(ctx: str) -> list[Unit]:
 
 
 def units_of(ctx: str, src: str) -> list[Unit]:
-    """The quotable units: code lines, else sentences; a chat transcript's sentences lose a leading role label (the
-    receiver sees real turns, never the labels: module doc)."""
+    """The quotable units: code lines, else sentences (a chat transcript's without a leading role label)."""
     if src == "code":
         return code_lines(ctx)
     if src != "chat":
         return sentences(ctx)
-    heads = {m.start(): m.end() for m in _ROLE_HEAD.finditer(ctx)}      # label start -> content start
+    heads = {m.start(): m.end() for m in _ROLE_HEAD.finditer(ctx)}
     out = []
     for u in sentences(ctx):
         if u.off in heads:
@@ -306,8 +266,8 @@ def doc_word(src: str) -> str:
 
 
 def _clean(u: Unit, ctx: str, last_line: int, lo: int = 1, count: Count | None = None, hi: int | None = None) -> bool:
-    """A quotable unit: no chat markup, not a '# file:' header, not on the last line, unique in the context, no banned
-    phrase, no backtick / guillemet (quote styles), and ``lo``..``hi`` tokens when ``count`` is given."""
+    """A quotable unit: unique in the context, not on the last line, no markup / banned phrase / quote chars, and
+    ``lo``..``hi`` tokens when ``count`` is given."""
     t = u.text
     if u.line >= last_line or any(m in t for m in _MARKUP) or t.startswith("# file:"):
         return False
@@ -384,10 +344,8 @@ def turns(ctx: str) -> list[tuple[int, str, str, int]]:
 
 
 def plain_conversation(text: str, fmt: ChatFormat) -> str | None:
-    """A stored chat unit (one exchange in chat format ``fmt``, the units pin's: ``kvt.data.chatunits.stored_format``,
-    read by ``kvt.models.chat.parse_unit``) as the plain transcript of the module docstring (the reasoning block
-    dropped), or None when it cannot be rendered cleanly (no lossless parse, reasoning markers inside the reasoning, an
-    empty message, a role-label line or chat markup in a message)."""
+    """A stored chat unit as the plain gold transcript (reasoning dropped), or None when it cannot be rendered
+    unambiguously."""
     from kvt.models.chat import has_think_marker, parse_unit
 
     try:
@@ -406,8 +364,7 @@ def plain_conversation(text: str, fmt: ChatFormat) -> str | None:
 
 
 def messages(ctx: str) -> list[tuple[str, str, int]]:
-    """(role, content, offset of the content in ``ctx``) of every message of a plain chat transcript (a message runs
-    from its ``User: `` / ``Assistant: `` label, at the start or after a blank line, to the next label's blank line)."""
+    """(role, content, content offset in ``ctx``) of every message of a plain chat transcript."""
     heads = list(_ROLE_HEAD.finditer(ctx))
     out = []
     for i, m in enumerate(heads):
@@ -417,8 +374,7 @@ def messages(ctx: str) -> list[tuple[str, str, int]]:
 
 
 def chat_messages(ctx: str) -> list[dict[str, str]]:
-    """``{"role", "content"}`` of every message of a plain chat transcript (:func:`messages`): what the stored
-    ``messages`` of a chat row must equal (roles and contents; the reasoning is the stored messages' own)."""
+    """``{role, content}`` of every message of a plain transcript; must equal a chat row's stored ``messages``."""
     return [{"role": r, "content": c} for r, c, _off in messages(ctx)]
 
 
@@ -462,7 +418,7 @@ def _neighbour(units: Sequence[Unit], i: int, direction: str, src: str, ctx: str
     j = i + (1 if direction == "forward" else -1)
     if not 0 <= j < len(units):
         return None
-    if src == "code" and abs(units[j].line - units[i].line) != 1:     # the immediate line must be non-empty
+    if src == "code" and abs(units[j].line - units[i].line) != 1:
         return None
     return units[j]
 
@@ -522,8 +478,8 @@ def _verify_next(ctx: str, t: Task) -> list[str]:
 
 # ---------------------------------------------------------------------------------------------------- span
 def _code_blocks(ctx: str, ci: CodeInfo | None = None) -> list[tuple[str, str, str, int, int]]:
-    """(name, path, block text, first line, end line excl.) of every def / class whose block (decorators .. last
-    non-blank body line) ends before the last line and lies in one file."""
+    """(name, path, block text, first line, end line excl.) of every def / class lying in one file and ending before the
+    last line."""
     ci = ci or code_info(ctx)
     out = []
     last = len(ci.lines) - 1
@@ -617,7 +573,7 @@ def _term_units(ctx: str, src: str, lo: int, hi: int) -> dict[str, list[Unit]]:
     for w, n in c.items():
         if not lo <= n <= hi or w.lower() in _STOP or w in _CODE_SKIP or banned_in(w) or "'" in w:
             continue
-        if src == "chat" and w + ": " in CHAT_LABELS.values():          # a role label is not a term
+        if src == "chat" and w + ": " in CHAT_LABELS.values():
             continue
         occ = _occ(ctx, w)
         if len(occ) != n:
@@ -639,14 +595,14 @@ def gen_kth(rng: random.Random, ctx: str, src: str, u_pos: float, count: Count, 
     unit, doc = unit_word(src), doc_word(src)
     r = rng.random()
     form = "start" if r < 0.5 else "end" if r < 0.75 else "first" if r < 0.9 else "last"
-    if form == "first" and u_pos > 0.35:         # an edge form only where its occurrence can lie near u_pos
+    if form == "first" and u_pos > 0.35:
         form = "start"
     if form == "last" and u_pos < 0.65:
         form = "end"
     if absent:
         form = "start"
-    tail = u_pos >= TAIL_POS                     # near the end the last occurrence is allowed (no look-alike after)
-    cands = []                                   # (term, k from start (1-based), units)
+    tail = u_pos >= TAIL_POS
+    cands = []  # (term, k from start (1-based), units)
     for w, us in sorted(terms.items()):
         n = len(us)
         ks = {"start": range(1, n + tail), "end": range(1, n + tail), "first": [1], "last": [n]}[form] \
@@ -707,7 +663,7 @@ def gen_turn(rng: random.Random, ctx: str, src: str, u_pos: float, count: Count,
                 if banned_in(g[2]) or any(m in g[2] for m in _MARKUP):
                     continue
                 cands.append((spk, k, i, g, k < len(idx)))
-        if u_pos < TAIL_POS:                                      # prefer a later turn of the same speaker
+        if u_pos < TAIL_POS:
             cands = [c for c in cands if c[4]] or cands
         for spk, k, i, g, after in _nearest(cands, lambda c: ts[c[2]][0] / len(ctx), u_pos)[:10]:
             if TURN_TOKENS[0] <= count(g[2]) <= TURN_TOKENS[1]:
@@ -735,7 +691,7 @@ def gen_turn(rng: random.Random, ctx: str, src: str, u_pos: float, count: Count,
                 continue
             g = ms[j + 1][1].strip()
             lo, hi = REPLY_TOKENS["turn"]
-            off = ms[j + 1][2] + ms[j + 1][1].index(g) if g else 0      # the reproduced reply's position
+            off = ms[j + 1][2] + ms[j + 1][1].index(g) if g else 0
         if not g or banned_in(g) or any(m in g for m in _MARKUP):
             continue
         cands.append((k, j, g, lo, hi, off))
@@ -858,7 +814,7 @@ _YEAR = re.compile(r"(?<![\d.,$])(1\d{3}|20\d{2})(?![\d,]|\.\d)")
 
 
 def _complete_files(ci: CodeInfo) -> list[int]:
-    return list(range(len(ci.files) - 1))      # the last file may be cut
+    return list(range(len(ci.files) - 1))
 
 
 def _file_text(ci: CodeInfo, f: int) -> str:
@@ -1112,8 +1068,7 @@ def _verify_xref(ctx: str, t: Task) -> list[str]:
 
 # ---------------------------------------------------------------------------------------------------- locate
 def _paragraph_of(ctx: str) -> tuple[list[int], list[str]]:
-    """Per line: its paragraph number (non-empty lines counted from 1; 0 for blank lines); per paragraph its first
-    sentence."""
+    """Per line its paragraph number (0 for blank lines); per paragraph its first sentence."""
     lines, _o = _lines(ctx)
     num, firsts, n = [], [], 0
     for ln in lines:
@@ -1201,7 +1156,7 @@ def gen_chatrecall(rng: random.Random, ctx: str, src: str, u_pos: float, count: 
                 continue
             g = ms[j + 1][1].strip()
             if g and not banned_in(g) and not any(x in g for x in _MARKUP):
-                cands.append((c, i, m, j, g, ms[j + 1][2] + ms[j + 1][1].index(g)))   # the reply's position
+                cands.append((c, i, m, j, g, ms[j + 1][2] + ms[j + 1][1].index(g)))
     for c, i, m, j, g, off in _nearest(cands, lambda x: x[5] / len(ctx), u_pos)[:6]:
         if not REPLY_TOKENS["chatrecall"][0] <= count(g) <= REPLY_TOKENS["chatrecall"][1]:
             continue

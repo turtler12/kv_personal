@@ -1,11 +1,7 @@
 """Method plug-ins: the Stage1 / Stage2 protocols, their contexts, registries and the capability check.
-Owner: phase 1. Plug-ins: ``reldepth_ridge``, ``topk_ridge``, ``recolor``, ``rwridge`` (agent C), ``kl_distill``
-(agent D), ``attn_calib`` (agent E). ``kvt/fit.py`` runs stage 1 -> stage 2 -> save SlotMap + record.
 
-A plug-in class declares ``kind`` (= its config's ``kind``), ``Config`` (its config dataclass in
-``kvt.config.schema``), ``requires`` (receiver capabilities) and is registered with ``@register_stage1`` /
-``@register_stage2``. Any stage-1 x stage-2 combination is legal when :func:`check_capabilities` passes.
-"""
+A plug-in class declares ``kind``, ``Config`` and ``requires`` (receiver capabilities) and registers with
+``@register_stage1`` / ``@register_stage2``; any combination is legal when :func:`check_capabilities` passes."""
 
 from __future__ import annotations
 
@@ -32,11 +28,8 @@ Record = Mapping[str, object]
 
 @dataclass
 class Stage1Context:
-    """Everything a stage-1 fit may use; heavy parts are lazy (called only by plug-ins that need them).
-
-    ``moments()`` restores the durable stats (``stats/<pair>/<stats_key>``) or computes them (resumable);
-    ``captures()`` = hot per-doc captures (rwridge); ``models()`` loads (source, receiver) adapters on the fit layout
-    (select_k, NRMSE, rwridge attention mass); ``docs()`` = the stage-1 DocSet (held-out docs = ``select``)."""
+    """Everything a stage-1 fit may use; heavy parts (``moments()``, ``captures()``, ``models()``, ``docs()``) are
+    lazy."""
 
     pair: PairConfig
     map_name: str
@@ -58,14 +51,8 @@ class Stage1Context:
 
 @dataclass
 class Stage2Context:
-    """Loaded models (fit layout), resolved data, the teacher memo, resume state, speed knobs and the stop signal.
-
-    ``rollout(base, prompts)`` = student continuations (``cont.source`` / ``heldout_source`` = ``student``): the
-    receiver decoding over ``base``'s mapped prefix of each prompt-only example (``cont`` empty), through a local
-    generator on the already loaded models (``LocalGenerator.from_adapter``), sampling = the receiver's
-    ``ModelSpec.sampling.for_thinking`` of the example's thinking flag, budget = ``cont.length`` minus the
-    assistant-open tail, seed rule = the answer set's (item_seed of the example's seed index). Returns the examples
-    with ``cont`` = tail + rollout ids, in input order. Plug-ins that never use student continuations ignore it."""
+    """Loaded models, resolved data, the teacher memo, resume state, speed knobs and the stop signal. ``rollout``
+    returns student continuations (``cont`` = tail + rollout ids) in input order."""
 
     pair: PairConfig
     map_name: str
@@ -82,8 +69,7 @@ class Stage2Context:
 
 
 class Stage1(Protocol):
-    """A closed-form base fit: moments (or captures) -> SlotMap. Plug-ins that fit a k grid (topk_ridge, rwridge)
-    call ``kvt.methods.select_k.select`` (canonical rule, resumable per (k, doc)); NRMSE is diagnostic only."""
+    """A closed-form base fit: moments (or captures) -> SlotMap; k grids use ``kvt.methods.select_k.select``."""
 
     kind: ClassVar[str]
     Config: ClassVar[type]
@@ -95,8 +81,8 @@ class Stage1(Protocol):
 
 
 class Stage2(Protocol):
-    """A learned stage on top of the stage-1 map; returns the folded SlotMap (best checkpoint by held-out forward KL)
-    and its record. Resume through ``ctx.ckpt``; honour ``ctx.stop``."""
+    """A learned stage on top of the stage-1 map; returns the folded SlotMap (best held-out forward KL) and its record.
+    Resume through ``ctx.ckpt``; honour ``ctx.stop``."""
 
     kind: ClassVar[str]
     Config: ClassVar[type]
@@ -152,9 +138,8 @@ def stage2_plugin(kind: str) -> type[Stage2]:
 
 
 def required_capabilities(m: MethodConfig) -> dict[str, Capability]:
-    """Receiver capabilities the method needs, by reason: the stage-1 and stage-2 plug-ins' ``requires`` and, for
-    ``kl_distill``, ``ATTENTION_PROBS`` when any per-layer loss term (attn_out / attn_map / hidden) is on
-    (critic #16)."""
+    """Receiver capabilities the method needs, by reason (``kl_distill`` per-layer loss terms need
+    ``ATTENTION_PROBS``)."""
     need: dict[str, Capability] = {}
     s1 = stage1_plugin(m.stage1.kind)
     if s1.requires != Capability.NONE:
@@ -171,10 +156,8 @@ def required_capabilities(m: MethodConfig) -> dict[str, Capability]:
 
 def check_capabilities(m: MethodConfig, src: type[ModelAdapter], tgt: type[ModelAdapter],
                        src_cache: CacheSpec | None = None, tgt_cache: CacheSpec | None = None) -> None:
-    """Refuse (on CPU, at DAG build) a method the pair's adapters cannot run: pairs without a routing table
-    (:func:`kvt.models.base.route_table`), and every required receiver capability, e.g. "stage2 attn_calib requires
-    ATTENTION_OUTPUT; MlaDsaAdapter lacks it". With both cache specs given, routing is resolved too (slot coverage,
-    spans, rope_interleave)."""
+    """Refuse (on CPU, at DAG build) a method the pair's adapters cannot run; with both cache specs, routing is
+    resolved too."""
     if src_cache is not None and tgt_cache is not None:
         routing(src, tgt, src_cache, tgt_cache)
     else:

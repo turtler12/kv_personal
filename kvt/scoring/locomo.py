@@ -1,21 +1,8 @@
-"""LoCoMo scorer: the official evaluation of ``snap-research/locomo`` @ 3eb6f2c585f5, reproduced line by line.
-
-1. **Answer post-processing** = ``task_eval/hf_llm_utils.py`` ``get_hf_answers`` (the open-model path, batch size 1):
-   the reply (:meth:`Reply.text`) with ``\\"`` replaced by ``'``, stripped, its first line; category 5: lower-cased,
-   option a if it contains ``(a)`` else option b (``meta["option_a"]`` / ``["option_b"]``: a reply without a letter
-   counts as option b, exactly as the official code); otherwise lower-cased with ``(a)``, ``(b)``, ``a)``, ``b)`` and
-   ``answer:`` removed, stripped.
-2. **Score** = ``task_eval/evaluation.py`` ``eval_question_answering`` per row: categories 2 / 3 / 4 = ``f1_score``
-   (category 3: the reference before its first ``;``); category 1 (multi-hop) = ``f1`` (prediction and reference split
-   on commas, the mean over the reference parts of the best prediction part's ``f1_score``); category 5 = 1 when the
-   answer contains ``no information available`` or ``not mentioned`` (case-insensitive), else 0. ``f1_score`` = token
-   F1 of the Porter-stemmed (``nltk`` ``PorterStemmer``) words of ``normalize_answer`` (commas dropped, lower case,
-   punctuation removed, the words a / an / the / and removed, whitespace collapsed).
-
-Looped rows score 0 (no answer); a row that ran out of budget is graded on the text it has (the official evaluation
-scores whatever the model returned within its 50 new tokens). ``correct`` = score 1. ``nltk`` (pinned 3.10.3 in uv.lock,
-a dependency of the ``scorers`` extra's ``rouge-score``) and ``regex`` are imported on first use.
-"""
+"""LoCoMo scorer: the official ``snap-research/locomo`` @ 3eb6f2c585f5 evaluation, reproduced line by line.
+Answers are post-processed as ``hf_llm_utils.get_hf_answers`` (:func:`official_answer`) and scored as
+``evaluation.eval_question_answering`` (:func:`locomo_score`: Porter-stemmed token F1; category 1 multi-part F1;
+category 5 = 1 iff a "no information" phrase). Looped rows score 0; ``correct`` = score 1. ``nltk`` / ``regex`` load
+lazily."""
 
 from __future__ import annotations
 
@@ -55,7 +42,7 @@ def _articles() -> Any:
 
 
 def official_answer(text: str, category: str, options: Mapping[str, str]) -> str:
-    """hf_llm_utils.get_hf_answers' post-processing of one reply (module doc)."""
+    """hf_llm_utils.get_hf_answers' post-processing of one reply (category 5: option a iff ``(a)`` appears, else b)."""
     answer = text.replace('\\"', "'").strip()
     answer = [w.strip() for w in answer.split("\n") if not w.strip().isspace()][0]
     if category == "5":
@@ -91,7 +78,7 @@ def f1_multi(prediction: str, ground_truth: str) -> float:
 
 
 def locomo_score(answer: str, gold: str, category: str) -> float:
-    """evaluation.eval_question_answering's score of one post-processed answer (module doc)."""
+    """evaluation.eval_question_answering's score of one post-processed answer."""
     if category == "3":
         gold = gold.split(";")[0].strip()
     if category in ("2", "3", "4"):

@@ -1,57 +1,9 @@
-"""Stage 2 ``attn_calib`` (HeteroFold attention-output calibration), a port of the old ``kvt/attn_calib.py`` (corpus
-docs) and ``kvt/task_stage2.py`` (task traces). Math: METHODS.md "HeteroFold"; config: :class:`AttnCalibConfig`.
+"""Stage 2 ``attn_calib`` (HeteroFold attention-output calibration); math in METHODS.md "HeteroFold".
 
-Per target layer the receiver's ``k`` and ``v`` slot maps get an output-side rank-r correction (``B`` [w, r],
-``G`` [r, w])::
-
-    y_hat = y0 + (y0 @ B) @ G            (y0 = the stage-1 map's output)
-
-trained so that, at chosen query positions, the receiver's attention over the mapped cache matches its native
-attention (teacher = the receiver's native Q*, K*, V*, attention output O* and W_O from ``ModelAdapter.
-attention_probe``, the ATTENTION_OUTPUT capability)::
-
-    key:   KL(P* || P_hat) + per-head ||(P_hat - P*) V* W_O^T||^2 / d_model     (weights key_kl / key_out)
-    value: ||O_hat - O*||_F^2 / max(||O*||_F^2, value_eps)                         (P_hat stop-grad)
-
-It folds exactly into the affine map: ``W <- W (I + B G)``, ``y_mean <- y_mean (I + B G)`` (and an MLP residual's
-``down``), so the result is a plain SlotMap. Only one x_mean group is supported (a per-head-centered stage 1, rwridge,
-does not fold).
-
-Data (``ctx.data``; ``Example.prefix + cont`` = the sequence the receiver reads; the mapped span is the ``prefix``):
-
-* ``corpus``: each example is one document, mapped WHOLE; queries = its last ``tail_window`` positions (refused when
-  ``tail_window >= len(doc)``, never clamped). ``cont`` = the doc's last ``cont.length`` tokens: the held-out e2e KL
-  span. Per-layer steps = ``epochs`` x the train docs in order.
-* ``selfstudy`` / ``traces``: queries (``queries``) = ``native``: every position after the prefix (the receiver's own
-  tokens); ``supervised``: the positions of the tokens the supervised rows predict (``Example.mask`` row r ->
-  position ``len(prefix) + r + 1``; the old trace rule). Per-layer steps = ``n_train x epochs`` (selfstudy) or
-  ``item_views`` (traces: train items cycled in order).
-
-Loop (critic #2; NOT ``train/loop.py``): target layers are trained one at a time, in consecutive LAYER GROUPS whose
-captures fit the host budget (``SpeedConfig.calib_host_gb``; one source + one receiver pass over the data per group;
-the grouping never changes the result). Each layer: AdamW over (B_k, G_k, B_v, G_v), batch 1, linear lr warmup over
-``warmup_steps`` (none at 0) then constant, global grad clip. The B inits are drawn once for every layer (layer
-order, key then value, ``N(0, init_std)`` on the train device, right after ``torch.manual_seed(MethodConfig.seed)``);
-G = 0. (B, G) snapshots at per-layer step 0, every ``snapshot_every`` steps and the last step.
-
-Selection (``select_metric``; ``stop`` = the stop rule over the checks, ``kvt.train.stopping``):
-
-* ``e2e_kl``: after every layer is trained, the WHOLE map at each snapshot step (every layer at the same step; step 0
-  = the stage-1 map) is scored in order by the shared held-out KL evaluator (``PairObjective.heldout_kl`` through the
-  eval path: the folded SlotMap applied in the receiver dtype on a plain cache). Same pick as stopping online.
-* ``layer_attn``: per layer, its snapshots scored by the mean calibration loss over the held-out items (the old
-  corpus ``fixed_best`` rule with ``snapshot_every = n_train``: the base, then every epoch).
-
-Resume (``ctx.ckpt``): every trained layer is checkpointed as ``layer<NNN>`` (its snapshots and per-layer curve), every
-scored e2e check in ``checks`` (KLs bit-exact); a re-run trains only the missing layers (re-capturing only them) and
-re-scores only unrecorded checks. Stop signal: checked after every layer and every check; ``pause`` raises
-``TrainingPaused`` (state saved), ``finalize`` stops training (unfinished layers keep the base: the map at step 0) or
-stops scoring (best so far).
-
-Tensor parallelism (``docs/TP.md``): ``attention_probe`` of a head-sharded receiver returns the WHOLE model's heads
-and the base map stays whole, so every rank trains every layer as TP 1 does (on the whole receiver geometry,
-``kvt.stats.gather.full_cache``) and then takes rank 0's result; the held-out checks run sharded (identical logits);
-the host budget is split between the ranks and the stop signal is rank 0's.
+Per target layer, a rank-r output-side correction ``y_hat = y0 + (y0 @ B) @ G`` on the stage-1 ``k`` / ``v`` maps is
+trained so the receiver's attention over the mapped cache matches its native attention, then folded exactly into the
+affine map (the result is a plain SlotMap). Layers train one at a time in host-memory groups (grouping never changes
+the result); only one x_mean group is supported.
 """
 
 from __future__ import annotations
@@ -78,12 +30,11 @@ from kvt.train.loop import TrainingPaused
 from kvt.train.parallel import agree, agreed_signal
 from kvt.train.stopping import PatienceTracker, stopper
 
-KEY, VALUE = "k", "v"           # the slots attention_probe's k / v belong to
-KL_EPS = 1e-9                   # log(p + eps) in the key KL (old calibration_loss)
-HOST_SHARE = 0.5                # layer groups: captures within this share of MemAvailable ...
-HOST_CAP_BYTES = 256 * 2 ** 30  # ... capped here (calib_host_gb "auto"); memory only, never the result
-DEVICE_SHARE = 0.5              # a layer's captures move to the train device once when they fit this share of its free
-                                # memory (else each step moves them); memory only
+KEY, VALUE = "k", "v"
+KL_EPS = 1e-9
+HOST_SHARE = 0.5
+HOST_CAP_BYTES = 256 * 2 ** 30  # memory only, never the result
+DEVICE_SHARE = 0.5
 CHECKS = "checks"
 Params = tuple[Tensor, Tensor, Tensor, Tensor]          # (B_k, G_k, B_v, G_v)
 
@@ -107,8 +58,8 @@ def repeat_kv(x: Tensor, repeat: int) -> Tensor:
 
 
 def attention_weights(q: Tensor, k: Tensor, scaling: float, q_positions: Tensor) -> Tensor:
-    """Causal softmax ``P`` [H, Q, S] in fp32 of queries ``q`` [H, Q, d] at absolute ``q_positions`` over keys ``k``
-    [H, S, d] at positions 0..S-1."""
+    """Causal fp32 softmax ``P`` [H, Q, S] of queries ``q`` [H, Q, d] at absolute ``q_positions`` over keys [H, S,
+    d]."""
     scores = torch.einsum("htd,hsd->hts", q.float(), k.float()) * scaling
     s = k.shape[1]
     allowed = torch.arange(s, device=q.device).view(1, 1, s) <= q_positions.view(1, -1, 1)
@@ -122,8 +73,7 @@ def attention_output(p: Tensor, v: Tensor, w_o: Tensor) -> Tensor:
 
 
 def per_head_output_error(delta_p: Tensor, v: Tensor, w_o: Tensor) -> Tensor:
-    """``E_{h,t}[||dO_h||^2 / d_model]``: each head's post-W_O output error normed separately, mean over heads and
-    queries (HeteroFold App. B.2)."""
+    """``E_{h,t}[||dO_h||^2 / d_model]``: each head's post-W_O output error, mean over heads and queries."""
     n_heads, head_dim = v.shape[0], v.shape[2]
     ctx = torch.einsum("hts,hsd->htd", delta_p, v.float())
     wo = w_o.float().reshape(w_o.shape[0], n_heads, head_dim)
@@ -134,7 +84,7 @@ def per_head_output_error(delta_p: Tensor, v: Tensor, w_o: Tensor) -> Tensor:
 def calibration_loss(*, q: Tensor, k_native: Tensor, v_native: Tensor, k_mapped: Tensor, v_mapped: Tensor,
                      o_native: Tensor, w_o: Tensor, scaling: float, q_positions: Tensor,
                      cfg: AttnCalibConfig) -> Tensor:
-    """Key + value calibration loss of one sequence and layer (module doc); keys / values GQA-expanded to H heads."""
+    """Key + value calibration loss of one sequence and layer; keys / values GQA-expanded to H heads."""
     p_native = attention_weights(q, k_native, scaling, q_positions).detach()
     p_mapped = attention_weights(q, k_mapped, scaling, q_positions)
     kl = (p_native * (torch.log(p_native + KL_EPS) - torch.log(p_mapped + KL_EPS))).sum(-1).mean()
@@ -163,8 +113,7 @@ def fold_layer(m: SlotLayerMap, B: Tensor, G: Tensor) -> SlotLayerMap:
 
 
 def fold_map(base: SlotMap, params: Mapping[int, Params]) -> SlotMap:
-    """``base`` with each target layer's (B_k, G_k, B_v, G_v) folded into its ``k`` / ``v`` maps; layers without
-    params keep the base."""
+    """``base`` with each target layer's (B_k, G_k, B_v, G_v) folded in; layers without params keep the base."""
     layers = []
     for m in base.layers:
         p = params.get(m.target_layer)
@@ -179,8 +128,7 @@ def fold_map(base: SlotMap, params: Mapping[int, Params]) -> SlotMap:
 # ------------------------------------------------------------------------------------------------- items
 @dataclass(frozen=True)
 class CalibItem:
-    """One training / held-out sequence: ``ids`` (what the receiver reads), ``doc`` = index of its mapped prefix
-    ``ids[:split]`` in the doc list, ``q_positions`` = absolute query positions."""
+    """One sequence: ``ids``, ``doc`` = index of its mapped prefix ``ids[:split]``, ``q_positions`` = absolute."""
 
     id: str
     ids: tuple[int, ...]
@@ -191,16 +139,16 @@ class CalibItem:
 
 @dataclass
 class CalibData:
-    docs: list[tuple[int, ...]]            # unique mapped prefixes (shared by the items of one document)
+    docs: list[tuple[int, ...]]  # unique mapped prefixes
     train: list[CalibItem]
-    heldout: list[CalibItem]               # layer_attn only (per-layer held-out loss)
+    heldout: list[CalibItem]
 
     def all_items(self) -> list[CalibItem]:
         return [*self.train, *self.heldout]
 
 
 def query_positions(cfg: AttnCalibConfig, ex: Example) -> tuple[int, tuple[int, ...]]:
-    """(mapped length, query positions) of one example (module doc)."""
+    """(mapped length, query positions) of one example."""
     n = len(ex.prefix) + len(ex.cont)
     if cfg.data.kind == "corpus":
         if cfg.tail_window >= n:  # type: ignore[operator]
@@ -246,9 +194,8 @@ def snapshot_steps(cfg: AttnCalibConfig, n_steps: int) -> list[int]:
 # ------------------------------------------------------------------------------------------------- captures
 @dataclass
 class LayerCaptures:
-    """One target layer's captures (CPU, receiver dtype): per doc the mapped content ``y0k`` / ``y0v`` [split, w] and
-    the native ``kdoc`` / ``vdoc`` [n_kv, split, hd]; per item (q [H, Q, hd], k_rest / v_rest [n_kv, R, hd] native K/V
-    after the prefix, o [Q, d_model]); ``w_o`` [d_model, H*hd] fp32."""
+    """One target layer's captures (CPU, receiver dtype): per-doc mapped and native K/V, per-item q / rest K/V / o,
+    and ``w_o``."""
 
     y0k: list[Tensor] = field(default_factory=list)
     y0v: list[Tensor] = field(default_factory=list)
@@ -289,8 +236,8 @@ def layer_groups(layers: Sequence[int], bytes_per_layer: int, budget: int) -> li
 
 
 def host_budget(speed: SpeedConfig) -> int:
-    """Capture bytes per layer group: ``calib_host_gb``, or ``auto`` = min(256 GiB, half of MemAvailable); tensor
-    parallel: the ranks share the host (1 / world each, the minimum over ranks)."""
+    """Capture bytes per layer group: ``calib_host_gb``, or ``auto`` = min(256 GiB, half of MemAvailable), split
+    across TP ranks."""
     from kvt.dist import tp
 
     if speed.calib_host_gb != "auto":
@@ -302,8 +249,7 @@ def host_budget(speed: SpeedConfig) -> int:
 
 def capture_group(src: ModelAdapter, tgt: ModelAdapter, base: SlotMap, group: Sequence[int],
                   data: CalibData) -> dict[int, LayerCaptures]:
-    """The captures of ``group``'s layers: one source pass per doc (``bridge``: prefill, strip, the base map of these
-    layers in the receiver dtype) and one receiver ``attention_probe`` per item at its query positions."""
+    """Captures of ``group``'s layers: one source pass per doc and one receiver ``attention_probe`` per item."""
     caps = {t: LayerCaptures() for t in group}
     sub = replace(base, layers=tuple(m for m in base.layers if m.target_layer in caps
                                      and m.target_slot in (KEY, VALUE)))
@@ -336,8 +282,8 @@ def capture_group(src: ModelAdapter, tgt: ModelAdapter, base: SlotMap, group: Se
 # ------------------------------------------------------------------------------------------------- per-layer training
 @dataclass
 class LayerResult:
-    """``snaps`` = per-layer step -> (B_k, G_k, B_v, G_v) on CPU; ``curve`` = per-layer step -> held-out calibration
-    loss (``layer_attn`` only); ``final_loss`` = the last training step's loss."""
+    """Per-layer step -> (B_k, G_k, B_v, G_v) ``snaps`` on CPU, held-out ``curve`` (``layer_attn`` only),
+    ``final_loss``."""
 
     snaps: dict[int, Params]
     curve: dict[int, float]
@@ -355,7 +301,7 @@ class LayerGeometry:
 
 def train_layer(caps: LayerCaptures, data: CalibData, cfg: AttnCalibConfig, init: tuple[Tensor, Tensor],
                 geo: LayerGeometry, device: torch.device) -> LayerResult:
-    """Train one target layer's correction on its captures (module doc)."""
+    """Train one target layer's correction on its captures."""
     width = geo.n_kv * geo.head_dim
     params = [init[0].to(device).clone(), torch.zeros(cfg.rank, width, device=device),
               init[1].to(device).clone(), torch.zeros(cfg.rank, width, device=device)]
@@ -450,7 +396,7 @@ def _load_layer(ctx: Stage2Context, t: int) -> LayerResult | None:
 
 # ------------------------------------------------------------------------------------------------- the plug-in
 def _check_base(base: SlotMap, tgt: ModelAdapter, layers: Sequence[int]) -> None:
-    cache = full_cache(tgt)      # the whole receiver's widths (a head-sharded receiver's base map is whole)
+    cache = full_cache(tgt)  # a head-sharded receiver's base map is whole
     for t in layers:
         for slot in (KEY, VALUE):
             m = base.layer(t, slot)
@@ -494,7 +440,7 @@ class AttnCalib:
         torch.manual_seed(ctx.method.seed)
         inits = {t: (torch.randn(k_slot.width, cfg.rank, device=device) * cfg.init_std,
                      torch.randn(k_slot.width, cfg.rank, device=device) * cfg.init_std) for t in layers}
-        results = {t: r for t in layers if (r := _load_layer(ctx, t)) is not None}   # ctx.ckpt agrees across ranks
+        results = {t: r for t in layers if (r := _load_layer(ctx, t)) is not None}
         todo = [t for t in layers if t not in results]
         if results:
             ctx.log(f"attn_calib: resumed with {len(results)}/{len(layers)} layers trained")
@@ -504,7 +450,6 @@ class AttnCalib:
         if todo:
             if k_slot.rope is None:
                 raise ValueError("attn_calib: the receiver's k slot has no RoPE spec")
-            # geometry (query heads, softmax scale, d_model) from a 2-token probe
             probe = tgt.attention_probe(torch.tensor([data.train[0].ids[:2]], dtype=torch.long), [todo[0]],
                                         torch.tensor([1], dtype=torch.long))
             geo = LayerGeometry(n_kv=k_slot.heads, head_dim=k_slot.head_dim, n_heads=int(probe.q[0].shape[0]),
@@ -520,7 +465,7 @@ class AttnCalib:
             caps = capture_group(src, tgt, base, group, data)
             for t in group:
                 assert geo is not None
-                results[t] = res = agree(train_layer(caps.pop(t), data, cfg, inits[t], geo, device))   # TP: rank 0's
+                results[t] = res = agree(train_layer(caps.pop(t), data, cfg, inits[t], geo, device))  # TP: rank 0's
                 _save_layer(ctx, t, res)
                 ctx.log(f"attn_calib: layer {t} trained {n_steps} steps (final loss {res.final_loss:.5f})")
                 signal = agreed_signal(ctx.stop)

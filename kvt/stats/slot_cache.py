@@ -1,21 +1,7 @@
-"""Per-model captured slots on hot disk (``<hot>/_hot/slots``): one entry per (model, doc tokens, stride) holds
-``ModelAdapter.capture_slots`` of that doc exactly as computed (the cache dtype, before the stage-1 bf16 rounding),
-so a hit is bitwise the tensors the prefill gave when the entry was written. Stage-1 capture (train docs at their
-stride) and the held-out pass (select docs at the select stride) read it, so a model's docs are prefilled once
-across every pair, refit and nu sweep that uses them (``kvt.stats.capture`` does the lookups, prefetch and writes).
-
-* **Key:** ``<model key>/<doc key>-s<stride>.safetensors``. The model key hashes the model identity, its
-  ``SLOT_SCHEME`` and dtype, the sha256 of the code that computes slots (the adapter's module, ``kvt.models.base``,
-  ``rope``, ``fuse``, ``fp8_dequant``) and the torch / transformers versions: a code or version change is a miss,
-  never a stale hit. The doc key hashes the token ids.
-* **File:** safetensors (tensors ``<slot>.<layer>`` [rows, width]; data aligned to ``ALIGN``), written atomically by
-  the slot-cache writer thread from host copies; a failed write logs and leaves no entry.
-* **Budget:** at most ``DISK_SHARE`` of (the hot disk's free bytes + the bytes the cache already holds); the least
-  recently used entries (mtime; a hit touches it) are evicted first, and an entry larger than ``ENTRY_SHARE``
-  of the budget is not written.
-* **Reads:** rows [r0, r1) of every tensor, ``READ_THREADS`` parallel ``preadv`` calls into one (pinned) host buffer.
-  A missing, unreadable or mismatched entry is a miss (the doc is prefilled again).
-"""
+"""Per-model captured slots on hot disk (``<hot>/_hot/slots``): one safetensors entry per (model, doc tokens, stride)
+holding ``ModelAdapter.capture_slots`` exactly as computed, so a hit is bitwise the prefill's tensors. The model key
+hashes identity, slot scheme, dtype, slot code and library versions (a change is a miss, never stale). LRU-evicted
+within ``DISK_SHARE`` of free hot disk; any unreadable or mismatched entry is a miss."""
 
 from __future__ import annotations
 
@@ -41,11 +27,11 @@ from kvt.store import atomic
 log = logging.getLogger(__name__)
 
 SLOTS_FORMAT = "kvt-slots-v1"
-DISK_SHARE = 0.5          # share of (free hot disk + the cache's own bytes) the cache may fill
-ENTRY_SHARE = 0.25        # largest entry, as a share of that budget (bigger: the next doc would evict it unread)
-READ_THREADS = 8          # parallel preads per read (one thread reads a few GB/s; the pod's disk ~50 GB/s)
-ALIGN = 4096              # data offset of an entry (page-aligned reads)
-PIECE = 64 << 20          # bytes per pread call
+DISK_SHARE = 0.5  # share of (free hot disk + the cache's own bytes)
+ENTRY_SHARE = 0.25  # largest entry, as a share of that budget
+READ_THREADS = 8  # parallel preads per read
+ALIGN = 4096  # data offset of an entry (page-aligned reads)
+PIECE = 64 << 20
 SLOT_CODE = ("kvt.models.base", "kvt.models.rope", "kvt.models.fuse", "kvt.models.fp8_dequant")
 _ST = {torch.bfloat16: "BF16", torch.float16: "F16", torch.float32: "F32"}
 
@@ -55,7 +41,7 @@ def root() -> Path:
 
 
 def enabled() -> bool:
-    """True only with ``KVT_SLOT_CACHE=on`` (it may fill half the free hot disk, RAM on a /dev/shm hot)."""
+    """True only with ``KVT_SLOT_CACHE=on`` (it may fill half the free hot disk)."""
     return paths.slot_cache_on()
 
 
@@ -71,14 +57,14 @@ def _pool() -> ThreadPoolExecutor:
 
 
 class SlotCache:
-    """One model's entries at one stride (module doc)."""
+    """One model's entries at one stride."""
 
     def __init__(self, adapter: ModelAdapter, stride: int) -> None:
         import transformers
 
         self.adapter, self.stride = adapter, int(stride)
         cls = type(adapter)
-        tag = getattr(adapter, "slot_cache_tag", None)   # extra slots switched on (Gemma-4 type bands): own entries
+        tag = getattr(adapter, "slot_cache_tag", None)  # extra slots switched on get own entries
         self.dir = root() / h16({"format": SLOTS_FORMAT, "model": adapter.spec.identity(),
                                  "scheme": getattr(cls, "SLOT_SCHEME", cls.__qualname__),
                                  "dtype": str(adapter.dtype), "code": _code_sha(cls.__module__),
@@ -92,8 +78,7 @@ class SlotCache:
 
     # ---------------------------------------------------------------------------------------------- read
     def header(self, path: Path) -> tuple[int, dict[str, tuple[int, int]]] | None:
-        """(rows, name -> (data offset, row bytes)) of an entry of this model, or None (missing / mismatched / the
-        cache switched off)."""
+        """(rows, name -> (data offset, row bytes)) of an entry of this model, or None (miss)."""
         if not self.enabled:
             return None
         try:
@@ -117,8 +102,7 @@ class SlotCache:
         return rows, out
 
     def read(self, path: Path, layout: dict[str, tuple[int, int]], r0: int, r1: int) -> dict[str, Tensor]:
-        """Rows [r0, r1) of every tensor as host tensors (pinned on CUDA hosts, one per tensor so the caching host
-        allocator reuses the blocks of earlier docs); OSError on a failed read."""
+        """Rows [r0, r1) of every tensor as (pinned) host tensors; OSError on a failed read."""
         dtype, pin = self.adapter.dtype, torch.cuda.is_available()
         jobs, out = [], {}
         for name, (off, rb) in layout.items():
@@ -134,12 +118,11 @@ class SlotCache:
         finally:
             os.close(fd)
         with contextlib.suppress(OSError):
-            os.utime(path)        # least recently used goes first
+            os.utime(path)  # LRU: a hit refreshes mtime
         return out
 
     def to_slots(self, host: dict[str, Tensor]) -> Slots:
-        """Host tensors of :meth:`read` as slots [1, rows, width] on each layer's device (non-blocking from pinned
-        memory)."""
+        """Host tensors of :meth:`read` as slots [1, rows, width] on each layer's device."""
         a = self.adapter
         out: Slots = {s: [None] * a.cache.n_layers for s in a.cache.slot_names}
         for s, layer in self.names:
@@ -148,8 +131,8 @@ class SlotCache:
 
     # ---------------------------------------------------------------------------------------------- write
     def write(self, path: Path, pieces: Sequence[dict[str, Tensor]], ready: Sequence[object]) -> None:
-        """Write one doc's host pieces (rows in order; ``ready`` = CUDA events of their copies) as an entry, after
-        evicting to the budget. Best effort: a failure logs and leaves no entry."""
+        """Write one doc's host pieces (after their ``ready`` CUDA events) as an entry, evicting to the budget. Best
+        effort: a failure logs and leaves no entry."""
         for ev in ready:
             ev.synchronize()                                   # type: ignore[attr-defined]
         rows = sum(int(next(iter(p.values())).shape[0]) for p in pieces)
@@ -179,7 +162,7 @@ class SlotCache:
             log.warning("slot cache: could not write %s (%r); the doc will be prefilled again", path, e)
 
     def _make_room(self, nbytes: int) -> bool:
-        """Evict least recently used entries (every model's) until ``nbytes`` fit the budget; False = never fits."""
+        """Evict LRU entries (every model's) until ``nbytes`` fit the budget; False = never fits."""
         top = root()
         top.mkdir(parents=True, exist_ok=True)
         entries = []

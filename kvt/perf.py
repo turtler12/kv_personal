@@ -1,23 +1,9 @@
-"""``kvt perf --pair P --stage stage1|nu|stage2|answers|eval|loop|all [--n N] [--nu 2,4,8]``: time each pipeline stage at small n on
-the real models of a pair, through the real code paths, and print JSON comparable to ``docs/perf_baseline_old.md``.
+"""``kvt perf --pair P --stage stage1|nu|stage2|answers|eval|loop|all [--n N] [--nu 2,4,8]``: time each pipeline stage
+at small n on a pair's real models through the real code paths; prints JSON.
 
-Inputs are synthetic token streams at the recipe's shapes (timing depends on shapes, not on content), so no data pin
-is needed: stage-1 docs of ``docs.context_len`` tokens at ``docs.stride``; stage-2 examples with prompts of a quarter
-to the whole ``prompt_cap`` and ``cont.length`` continuation rows; answer prompts of 500-7500 tokens decoded to the
-answer cap (stop ids off, so every row runs its full budget); a choice eval of 10 questions per document on
-``context_len // 4``-token documents and a generate eval at its first-pass budget, on an in-memory bench.
-
-Per stage: stage 1 = capture + moments seconds per doc and the plug-in's solve (+ held-out NRMSE on the selection
-docs); nu = a stage-1 nu sweep (``--nu``, ``kvt fit --stage1-only``) after the moments: per nu the solve seconds, NRMSE and
-boundary NLL, and ``sweep_s`` (every solve + the one held-out pass); stage 2 = seconds per optimizer step and per held-out check (first check includes the held-out teacher pass);
-answers = generated tok/s; eval = items/s (choice, generate) and decode tok/s; ``peak_gib`` = peak CUDA memory
-allocated in the stage. loop = the fixed CPU costs of one iteration (edit a recipe, ``kvt run``) on the first repo
-pipeline that runs the pair, on its real data pins: ``plan`` (``kvt run``) vs ``nodes`` (each ``kvt step``), the
-map's inputs with the doc selection uncached / from the hot doc-set cache (a new process) / memoised (every other
-node), and the reconcile (``done()`` of every node). Speed knobs are the pair's (``"auto"`` resolved by the code itself, as in a pipeline run).
-
-A pair whose layout is tensor parallel (``SpeedConfig.tensor_parallel``, :func:`perf_degree`) is timed under
-``torchrun`` (``kvt perf`` re-launches itself): every rank runs every stage, rank 0 logs and prints.
+Inputs are synthetic token streams at the recipe's shapes (timing depends on shapes, not content), so no data pin is
+needed; ``loop`` instead times the CPU costs of one iteration on real pins. Tensor-parallel pairs re-launch under
+``torchrun`` (rank 0 prints).
 """
 
 from __future__ import annotations
@@ -83,7 +69,7 @@ class _Timer:
 
 @dataclass
 class _Bench(BenchBase):
-    """An in-memory bench of synthetic items (registered under a ``perf-*`` name for one measurement)."""
+    """An in-memory bench of synthetic items."""
 
     rows: list[BenchItem] = field(default_factory=list)
 
@@ -100,7 +86,7 @@ class Perf:
     n: int
     preset: str | None = None
     log: Callable[[str], None] = print
-    speed: SpeedConfig | None = None      # the base speed (a pipeline's ``[speed]``; None: the defaults), pair's over it
+    speed: SpeedConfig | None = None      # base speed (None: defaults); the pair's applies over it
 
     def __post_init__(self) -> None:
         from kvt.config.load import load_evals, load_globals, load_models
@@ -132,14 +118,14 @@ class Perf:
         self.tok = self.tgt.tok
         self.gen = torch.Generator().manual_seed(0)
         self.tmp = Path(tempfile.mkdtemp(prefix="kvt-perf-"))
-        atexit.register(shutil.rmtree, self.tmp, ignore_errors=True)   # checkpoints / stats of the timed run (GBs)
+        atexit.register(shutil.rmtree, self.tmp, ignore_errors=True)   # timed run's checkpoints / stats (GBs)
         self.base = None
 
     def ids(self, n: int) -> tuple[int, ...]:
         hi = min(len(self.tok), 100_000)
         return tuple(int(i) for i in torch.randint(1000, hi, (n,), generator=self.gen))
 
-    # -- stage 1 ------------------------------------------------------------------------------------------------------
+    # -- stage 1
     def stage1(self, n_docs: int, context_len: int | None = None) -> dict[str, object]:
         ctx, out, moments, _ = self._stage1_context(n_docs, context_len)
         s1 = self.method.stage1
@@ -174,8 +160,8 @@ class Perf:
         return out
 
     def _stage1_context(self, n_docs: int, context_len: int | None):  # noqa: ANN202
-        """A stage-1 context over ``n_docs`` synthetic docs (+ a quarter as select docs), its output dict, the
-        timed moments call and the call that drops the moments (as ``kvt fit`` before a nu sweep's held-out pass)."""
+        """A stage-1 context over ``n_docs`` synthetic docs (+ a quarter as select docs): (ctx, out dict, timed
+        moments call, moments release)."""
         from kvt.data.corpora import raw_prefix
         from kvt.methods.base import Stage1Context, stage1_plugin
         from kvt.models.base import feature_groups, routing
@@ -238,7 +224,7 @@ class Perf:
                             speed=self.speed, log=self.log)
         return ctx, out, moments, release
 
-    # -- stage 2 ------------------------------------------------------------------------------------------------------
+    # -- stage 2
     def stage2(self, n_train: int, steps: int) -> dict[str, object]:
         from kvt.methods.base import Stage2Context, stage2_plugin
         from kvt.store.checkpoint import Checkpoint
@@ -287,7 +273,7 @@ class Perf:
                 "heldout_check_s_at_recipe_n": round(sum(later) / len(later) / n_held * s2.data.n_heldout, 1),
                 "speed": rec.get("speed"), "peak_gib": _peak()}
 
-    # -- answers ------------------------------------------------------------------------------------------------------
+    # -- answers
     def answers(self, rows: int) -> dict[str, object]:
         from kvt.gen.base import GenRequest
         from kvt.gen.local import LocalGenerator
@@ -318,7 +304,7 @@ class Perf:
         return {"rows": rows, "cap": cap, "tokens": sum(got), "s": round(wall, 2), "tok_per_s": round(sum(got) / wall, 1),
                 "peak_gib": _peak()}
 
-    # -- eval ---------------------------------------------------------------------------------------------------------
+    # -- eval
     def _eval(self, eval_id: str, items: Sequence[BenchItem], n: int) -> dict[str, object]:
         from kvt.config.schema import BackendId
         from kvt.evals import benches
@@ -371,7 +357,7 @@ class Perf:
 
 
 def loop(pair: str, map_name: str) -> dict[str, object]:
-    """The iteration loop's fixed costs (module doc)."""
+    """The iteration loop's fixed CPU costs: plan, nodes, fit inputs (uncached / new process / memo), reconcile."""
     from kvt.config.load import config_root
     from kvt.data.corpora import stage1_docs
     from kvt.fit import fit_inputs
@@ -412,8 +398,7 @@ def loop(pair: str, map_name: str) -> dict[str, object]:
 
 
 def perf_degree(pair: str, *, map_name: str | None, preset: str | None, speed: SpeedConfig | None = None) -> int:
-    """The tensor-parallel degree ``kvt perf`` runs ``pair`` at on this host's GPUs (the training layout of the timed
-    recipe under the pair's ``tensor_parallel``, as a pipeline plans it): 1 = one process."""
+    """The tensor-parallel degree ``kvt perf`` runs ``pair`` at on this host's GPUs (1 = one process)."""
     from kvt.config.load import load_globals, load_method, load_models, load_pair
     from kvt.models.placement import Gpus, perf_need, tp_layout
 
@@ -430,10 +415,8 @@ def perf_degree(pair: str, *, map_name: str | None, preset: str | None, speed: S
 
 def perf(pair: str, stage: str, *, n: int, map_name: str | None = None, preset: str | None = None,
          steps: int = 6, nus: tuple[int, ...] = (), speed: SpeedConfig | None = None) -> dict[str, object]:
-    """Time ``stage`` (or ``all``) of ``pair``'s map recipe ``map_name``, or of method preset ``preset`` on the pair's
-    models (e.g. ``kvlingo`` on the 0.6B -> 1.7B smoke pair), at size ``n``; ``speed`` = the base speed knobs (``kvt
-    perf --speed-of <pipeline>``: that pipeline's ``[speed]``, as its steps run; default: the defaults), the pair's
-    over them."""
+    """Time ``stage`` (or ``all``) of ``pair``'s map recipe ``map_name`` or of method ``preset`` at size ``n``;
+    ``speed`` = the base speed knobs, the pair's over them."""
     from kvt.config.load import load_pair
 
     if map_name is None and preset is None:

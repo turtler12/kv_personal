@@ -1,17 +1,9 @@
-"""The score step body: score every not-yet-scored row of one result file with the eval's scorer and append the score
-rows to ``<result_key>.scores/<scorer>@<version>.jsonl``.
+"""The score step body: score every not-yet-scored row of one result file and append to
+``<result_key>.scores/<scorer>@<version>.jsonl``.
 
-Incremental and kill-safe: a row is scored iff no score row with its (id, pass, text_sha) exists, so a rerun scores only
-what is missing (a re-generated text never matches an old score); score rows are appended as each scorer yields them
-(RowLog: flushed every 32 rows / 30 s, at exit and on SIGTERM; a torn last line is dropped on the next open). Scorers
-never write a row for a judgment they could not make (a missing QMSum judgment stays pending and is retried by the next
-run). The scorer's settings (``GlobalsConfig.scorer(name)``: workers, chunks, timeouts, judge budget; none for
-``letter``) are passed as its keyword options. The score file's header pins ``(format, result_key, scorer,
-harness_lock)``: rows scored under a different scorer environment are refused instead of mixed into one file; the
-settings are recorded in the header for information (worker tuning never refuses an existing file). The score function
-is the registry's (``kvt.scoring.base.scorer_fn``, which checks the module's ``NAME`` / ``VERSION``); the reply rule
-comes from the result header and the eval (:meth:`kvt.scoring.common.Reply.of`).
-"""
+Incremental and kill-safe: a row is scored iff no score row with its (id, pass, text_sha) exists. The file header
+pins ``(format, result_key, scorer, harness_lock)``, so rows from another scorer environment are refused, never
+mixed."""
 
 from __future__ import annotations
 
@@ -36,8 +28,8 @@ log = logging.getLogger(__name__)
 
 @dataclass(frozen=True)
 class ScoreSummary:
-    """Counts of one score step: ``rows`` = scorable rows in the result file (restricted to ``ids``), ``had`` = already
-    scored, ``new`` = scored now, ``pending`` = still unscored (e.g. missing judgments)."""
+    """Counts of one score step: ``rows`` scorable (within ``ids``), ``had`` already scored, ``new`` scored now,
+    ``pending`` still unscored."""
 
     path: Path
     scorer: str
@@ -54,10 +46,8 @@ def _now() -> str:
 
 def score_result(spec: EvalSpec, base: Path, *, items: Mapping[str, BenchItem], rules: GlobalsConfig,
                  harness: Path | None = None, ids: Collection[str] | None = None, **options: object) -> ScoreSummary:
-    """Score the result file ``base`` (+ shards) of eval ``spec`` (module doc). ``items`` = the eval's items by id
-    (gold answers / references); ``harness`` = the scorer environment (``kvt.scoring.harness.default_env``) for
-    harness scorers; ``ids`` restricts scoring to those items (a screen scores its first n); ``options`` = run-time
-    objects for the scorer (the QMSum judge's ``client``), never settings."""
+    """Score the result file ``base`` (+ shards) of eval ``spec``; ``ids`` restricts to those items, ``options`` =
+    run-time scorer objects (never settings)."""
     if spec.scorer is None:
         raise ValueError(f"{spec.id}: no scorer (choice rows are scored in run; traces are never scored)")
     info = scorer_info(spec.scorer)

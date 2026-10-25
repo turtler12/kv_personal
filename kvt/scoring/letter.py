@@ -1,10 +1,5 @@
-"""Letter scorer of the reasoning-on letter evals (ZebraLogic, long QA ``*_think``): re-reads the option letter from
-the stored text and checks it against the item's gold letter, as the old analyzers re-scored at read time
-(``kvt.reason.read_results`` with the bench + ``outcome``): ``pred`` = :meth:`Reply.letter` (the eval's
-``answer_pattern`` / ``boxed_fallback``) of :meth:`Reply.text` when the row finished, else None; outcome =
-``looped`` | ``out_of_budget`` | ``unparseable`` (finished, no letter, or no answer: an unclosed think block under
-``score_after_think``) | ``correct`` | ``wrong``; only ``correct`` counts (a looped row never does, even when its
-letter matches). Pure Python, no harness."""
+"""Letter scorer of reasoning-on letter evals: ``pred`` = :meth:`Reply.letter` of a finished row's text; outcome =
+``looped`` | ``out_of_budget`` | ``unparseable`` | ``correct`` | ``wrong``, only ``correct`` counts. Pure Python."""
 
 from __future__ import annotations
 

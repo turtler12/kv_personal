@@ -1,35 +1,8 @@
-"""``kvt-slotmap-v1``: the one map artifact of every pair and method, with one apply formula shared by eval and the
-frozen base of training. Owner: phase 1 (interface); bodies: P1-maps.
+"""``kvt-slotmap-v1``: the one map artifact of every pair and method, one apply formula for eval and training.
 
-Per (target layer, target slot) a centered affine map over concatenated source slot features::
-
-    x = cat([src[slot][layer] for (layer, slot) in inputs], -1)            # [B, T, d_in]
-    y = (x - x_mean[g]) @ W[:, block g] + y_mean[block g]  (+ mlp(x - x_mean[0]))
-
-``heads`` = output head blocks (GQA n_kv, MLA 1); block g = columns [g*hd, (g+1)*hd), hd = d_out / heads. ``x_mean`` is
-[G, d_in] with G = 1 (broadcast to every block) or G = heads (rwridge: per-head weighted means).
-
-Why centered (not a folded bias): bf16 apply then reproduces the old eval arithmetic (``mapper.py:975-985`` casts W,
-x_mean, y_mean to the runtime dtype) and avoids bf16 cancellation between x W and x_mean W. With one shared mean
-(G = 1, or uncentered) ``apply`` is ONE GEMM ``(x - x_mean) @ W`` over every head block (block g of the product is
-exactly head g's map; only the GEMM tiling differs from the old per-head einsum, float noise); per-head means
-(G = heads, rwridge) keep the old per-head layout (``mapper.py:1273-1306``)::
-
-    Wh = W.view(d_in, heads, hd).permute(1, 0, 2)                       # [H, d_in, hd]
-    out = einsum("bhsf,hfd->bhsd", x.unsqueeze(1) - x_mean[None, :, None, :], Wh) + y_mean.view(H, hd)[None, :, None, :]
-    y = out.permute(0, 2, 1, 3).reshape(B, T, H * hd)
-
-Converted legacy formats (``kvt/migrate``): per-head ``LinearHeadMap`` -> heads concatenated along out (G = heads only
-when per-head x_means differ); uncentered KVLingo -> x_mean / y_mean None, W byte-identical; Recolor + calibration ->
-``coef (I + B G)``, ``y_mean (I + B G)``; ``Glm5Map`` -> slots rope_k / latent / index (+ index intercept in y_mean).
-
-Tensor parallelism (``docs/TP.md``): a rank of a head-sharded receiver applies only its OUTPUT head blocks
-(:meth:`SlotMap.shard`: W / y_mean / ``mlp.down`` columns and per-head x_mean rows of its heads of each target slot,
-``kvt.dist.shard_deltanet.slot_plan``; the input side, i.e. the replicated source's features, is whole), so its
-output is the LOCAL slots ``from_slots`` of the sharded receiver takes; :func:`gather_heads` is the inverse (every
-rank's heads back into the whole map). The artifact, its digest and every key are the whole map's: shard after
-checking the digest.
-"""
+Per (target layer, target slot) a centered affine map over concatenated source slots:
+``y = (x - x_mean[g]) @ W[:, block g] + y_mean[block g] (+ mlp(x - x_mean[0]))``, block g = output head g; centering
+(not a folded bias) avoids bf16 cancellation. Under TP a rank applies only its output heads (:meth:`SlotMap.shard`)."""
 
 from __future__ import annotations
 
@@ -66,7 +39,7 @@ def _check(cond: bool, msg: str) -> None:
 
 def _activate(h: Tensor, activation: Activation) -> Tensor:
     if activation == "gelu_erf":
-        return F.gelu(h)        # exact erf GELU (the old ``MlpResidual.apply``)
+        return F.gelu(h)        # exact erf GELU
     raise ValueError(f"unknown mlp activation {activation!r}")
 
 
@@ -79,8 +52,7 @@ def _fp32_bytes(t: Tensor) -> memoryview:
 
 @dataclass(frozen=True)
 class MlpResidual:
-    """Non-linear residual of ``AdapterConfig(kind="mlp")``: ``act(x_c @ up + b1) @ down`` with x_c = x - x_mean[0];
-    ``up`` [d_in, h], ``b1`` [h], ``down`` [h, d_out], all fp32. ``activation`` is recorded in the artifact."""
+    """Non-linear residual ``act(x_c @ up + b1) @ down`` with x_c = x - x_mean[0]; all fp32."""
 
     up: Tensor
     b1: Tensor
@@ -106,11 +78,8 @@ class MlpResidual:
 
 @dataclass(frozen=True)
 class SlotLayerMap:
-    """The map of one (target layer, target slot). Tensors are fp32 on save / load.
-
-    ``inputs`` = (source layer, source slot) blocks in concat order (``kvt.models.base.input_order``: slot-major for
-    multi-slot routes such as GLM index). ``W`` [d_in, d_out]; ``x_mean`` [G, d_in] or None (uncentered);
-    ``y_mean`` [d_out] or None (also the GLM index intercept, with x_mean None)."""
+    """The map of one (target layer, target slot): ``W`` [d_in, d_out], ``x_mean`` [G, d_in] or None, ``y_mean`` [d_out]
+    or None; ``inputs`` in concat order. fp32 on save / load."""
 
     target_layer: int
     target_slot: str
@@ -148,9 +117,7 @@ class SlotLayerMap:
         return int(self.W.shape[1])
 
     def apply(self, x: Tensor, *, dtype: torch.dtype) -> Tensor:
-        """Map concatenated features ``x`` [B, T, d_in] -> [B, T, d_out] computed in ``dtype`` (W, means and MLP cast to
-        ``dtype`` on x's device, a no-op for a map already placed by :meth:`SlotMap.to`; one GEMM unless the means are
-        per head)."""
+        """Map ``x`` [B, T, d_in] -> [B, T, d_out] in ``dtype``; one GEMM unless the means are per head."""
         _check(x.ndim == 3 and x.shape[-1] == self.d_in,
                f"L{self.target_layer}.{self.target_slot}: input {tuple(x.shape)} is not [B, T, {self.d_in}]")
         dev = x.device
@@ -164,7 +131,7 @@ class SlotLayerMap:
             if ym is not None:
                 y = y + ym
         else:
-            # per-head means (module doc): each head block centred on its own mean
+            # per-head means: each head block centred on its own mean
             B, T = int(x.shape[0]), int(x.shape[1])
             hd = self.d_out // H
             Wh = W.reshape(self.d_in, H, hd).permute(1, 0, 2)
@@ -177,10 +144,7 @@ class SlotLayerMap:
         return y
 
     def head_block(self, heads: slice) -> SlotLayerMap:
-        """This map restricted to output head blocks ``heads`` (of ``self.heads``): the W / y_mean / ``mlp.down``
-        columns and the per-head x_mean rows of those heads, as their own tensors (the whole map can be freed); the
-        input side (W rows, a shared x_mean, ``mlp.up`` / ``b1``) is unchanged. Its output is exactly those columns
-        of :meth:`apply` (every block is its own map). ``self`` for every head."""
+        """This map restricted to output head blocks ``heads``; its output is exactly those columns of :meth:`apply`."""
         H = self.heads
         _check(0 <= heads.start < heads.stop <= H and heads.step in (None, 1),
                f"L{self.target_layer}.{self.target_slot}: head block {heads} outside its {H} heads")
@@ -209,8 +173,8 @@ class SlotLayerMap:
         return {k: t for k, t in out.items() if t is not None}
 
     def structure(self) -> dict[str, object]:
-        """The digested structure: target_layer, target_slot, inputs, heads, shapes, which optional tensors exist,
-        mlp activation."""
+        """The digested structure: target_layer, target_slot, inputs, heads, shapes, optional tensors, mlp
+        activation."""
         return {
             "target_layer": int(self.target_layer), "target_slot": self.target_slot,
             "inputs": [[layer, slot] for layer, slot in self.inputs], "heads": int(self.heads),
@@ -223,11 +187,8 @@ class SlotLayerMap:
 
 @dataclass(frozen=True)
 class SlotMap:
-    """A whole map: ``layers`` sorted by (target_layer, target_slot), at most one per pair.
-
-    ``source`` / ``receiver`` = ``ModelSpec.identity()`` of the two models; ``n_target_layers`` = the receiver's layer
-    count (length of the output Slots lists). ``meta`` = method, run_key, records, curves, provenance: saved but NOT
-    digested (so re-recording provenance never changes the digest and eval rows stay keyed)."""
+    """A whole map: ``layers`` sorted by (target_layer, target_slot). ``meta`` is saved but NOT digested, so
+    re-recording provenance never changes the digest."""
 
     format: ClassVar[str] = FORMAT
 
@@ -253,9 +214,7 @@ class SlotMap:
                 "n_target_layers": int(self.n_target_layers), "layers": [m.structure() for m in self.layers]}
 
     def digest(self) -> str:
-        """sha256 (first 16 hex) over: ``FORMAT``, canonical JSON of {source, receiver, n_target_layers, [structure()
-        per layer]}, then each layer's tensors as contiguous little-endian fp32 bytes in the order W, x_mean, y_mean,
-        mlp.up, mlp.b1, mlp.down (absent tensors contribute nothing; their absence is in the structure)."""
+        """sha256 (first 16 hex) over ``FORMAT``, the canonical JSON structure and every layer's fp32 tensor bytes."""
         h = hashlib.sha256(FORMAT.encode())
         h.update(canonical_json(self._header()).encode())
         for m in self.layers:
@@ -264,12 +223,8 @@ class SlotMap:
         return h.hexdigest()[:16]
 
     def apply(self, src: Slots, *, dtype: torch.dtype, only: Collection[str] | None = None) -> Slots:
-        """Source slots (RoPE-free, per source layer [B, T, w]) -> target slots: for every target slot of the map (of
-        ``only`` when given) a list of ``n_target_layers`` entries ([B, T, d_out] in ``dtype``, None for layers
-        without a map). Eval: ``dtype`` = ``EvalSpec.map_dtype`` (bf16 default, matching today's eval arithmetic).
-
-        Inputs of one target layer are concatenated on the device of its first input (other inputs are moved there);
-        the output stays on that device (the adapter's ``from_slots`` places each layer)."""
+        """Source slots -> target slots: per target slot (of ``only`` if given) ``n_target_layers`` entries ([B, T,
+        d_out] in ``dtype``, None for unmapped layers), each on the device of its layer's first input."""
         out: Slots = {s: [None] * self.n_target_layers for s in self.target_slots() if only is None or s in only}
         for m in self.layers:
             if m.target_slot not in out:
@@ -302,13 +257,8 @@ class SlotMap:
         return replace(self, meta={**self.meta, **meta})
 
     def shard(self, plan: ShardPlan | None) -> SlotMap:
-        """This tensor-parallel rank's map (module doc): every layer map over its target slot's global heads narrowed
-        to the rank's heads (:meth:`SlotLayerMap.head_block`), so it outputs the LOCAL slots of the head-sharded
-        receiver; ``meta[TP_GROUPS]`` records which maps had per-head means. A slot's heads are those of
-        :func:`kvt.dist.shard_deltanet.slot_plan` (GQA: the KV heads; Qwen3.5: the DeltaNet key / value heads per
-        slot; MLA: one latent head on every rank, kept whole); a layer map of a replicated slot, or already holding the
-        rank's heads (idempotent), passes unchanged; another head count is refused. ``self`` when ``plan`` is None (an
-        unsharded receiver) or nothing changed. Check the digest first: a shard's is not the artifact's."""
+        """This TP rank's map: every layer map narrowed to the rank's heads of its target slot (idempotent; ``self``
+        when ``plan`` is None). Check the digest first: a shard's is not the artifact's."""
         if plan is None:
             return self
         from kvt.dist.shard_deltanet import slot_plan
@@ -332,10 +282,8 @@ class SlotMap:
 
     def to(self, device: str | torch.device | Callable[[SlotLayerMap], str | torch.device],
            dtype: torch.dtype | None = None) -> SlotMap:
-        """A copy with every tensor on ``device`` (or ``device(layer map)`` per layer: multi-device sources) in
-        ``dtype`` (None keeps fp32). An eval places its map once on the devices and at the dtype ``apply`` runs at, so
-        no apply re-uploads or re-casts W (the same cast, done once). A cast copy's ``digest()`` is not the
-        artifact's: check the digest before casting."""
+        """A copy with every tensor on ``device`` (or per-layer ``device(layer map)``) in ``dtype`` (None keeps fp32); a
+        cast copy's digest is not the artifact's."""
 
         def place(m: SlotLayerMap) -> SlotLayerMap:
             dev = device(m) if callable(device) else device
@@ -349,10 +297,8 @@ class SlotMap:
         return replace(self, layers=tuple(place(m) for m in self.layers))
 
     def save(self, path: Path) -> None:
-        """Atomic safetensors write (``kvt.store.atomic``). Tensor names ``L{t}.{slot}.W`` / ``.x_mean`` / ``.y_mean`` /
-        ``.mlp.up`` / ``.mlp.b1`` / ``.mlp.down``; ``__metadata__`` = {"format": FORMAT, "digest": digest(),
-        "artifact_json": canonical JSON of {source, receiver, n_target_layers, layers: [structure()], meta}}
-        (SCHEMAS.md "SlotMap safetensors")."""
+        """Atomic safetensors write; ``__metadata__`` holds the format, digest and canonical JSON of the structure +
+        meta."""
         tensors = {f"L{m.target_layer}.{m.target_slot}.{name}": t.detach().to("cpu", torch.float32)
                    for m in self.layers for name, t in m.tensors().items()}
         artifact = {**self._header(), "meta": plain(self.meta)}
@@ -397,12 +343,7 @@ class SlotMap:
 
 
 def gather_heads(local: SlotMap, plan: ShardPlan | None) -> SlotMap:
-    """The whole map from every tensor-parallel rank's :meth:`SlotMap.shard` (collective: every rank calls it, with
-    maps of one structure): each layer map's head columns / per-head x_mean rows all-gathered in rank order over its
-    target slot's heads (:func:`kvt.dist.shard_deltanet.slot_plan`), a head replicated over several ranks (world >
-    heads) taken from its first rank. Layer maps over every head (or of a replicated slot) pass unchanged; ``local``
-    itself when ``plan`` is None. Tensors come back on ``local``'s devices (fp32 on the CPU after
-    ``TrainableMap.fold``); they travel on this rank's device under NCCL."""
+    """The whole map from every TP rank's :meth:`SlotMap.shard` (collective); ``local`` itself when ``plan`` is None."""
     if plan is None:
         return local
     from kvt.dist import tp

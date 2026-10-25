@@ -1,63 +1,9 @@
-"""Stage-2 self-study prompt sets of the generic-v1 split, one build per receiver tokenizer + chat format (and, under
-the budget rule, context length L and answer budget A)::
+"""Build stage-2 self-study prompt sets of the generic-v1 split, one per receiver tokenizer + chat format.
 
-    python -m kvt.data.selfstudy_build build --model mistral-128b --context-len 9216 --answers-cap 1024 \\
-        --length-rule v1 --pool-pin generic-mix-v2-mistral-128b --out-pin generic-selfstudy-v2-mistral-128b \\
-        --cache-dir $HF_HUB_CACHE --config-out configs/prompts/generic-selfstudy-v2-mistral-128b.toml   # a pair's set
-    python -m kvt.data.selfstudy_build build --model qwen3-8b --context-len 32768 --answers-cap 1024 \\
-        --length-rule budget --pool-pin generic-mix-v1 --out-pin <pin> --cache-dir $HF_HUB_CACHE   # (L, A) budget rule
-    python -m kvt.data.selfstudy_build check-v1 --cache-dir $HF_HUB_CACHE      # LEGACY v1 reproduction proof only
-    python -m kvt.data.selfstudy_build pin-units <export_dir>                   # once: the units pin (see below)
-    python -m kvt.data.selfstudy_build build ... --select long [--min-context-tokens M]   # whole long documents
-    python -m kvt.data.selfstudy_build pin-units --long <export_dir>            # once: the long units pin
-    python -m kvt.data.selfstudy_build build ... --length-rule budget --add-family retrieval|copy|chain|tasks
-    python -m kvt.data.selfstudy_build pin-chat-units <am-qwen3 draw.jsonl>     # once: the tasks family's chat units
-    python -m kvt.data.selfstudy_build add-multichat --model M --base <v1 / v2 set> --pool-pin <v3 pool> \\
-        --context-len 32768 --answers-cap 1024 --out-pin generic-selfstudy-v3-<r>   # + the multichat family (D43)
-
-**Per-pair sets** (lily-merge 2026-10-23, decision 4): ``--length-rule v1`` = v1's own rule (:class:`LegacyV1Fit`)
-with every count in the receiver's tokenizer and chat head (a Qwen3 receiver reproduces ``generic-selfstudy-v1`` byte
-for byte), ``--pool-pin`` = the pair's stage-1 pool pin, whose documents are left out BY IDENTITY (uid / group,
-:func:`pool_exclusion`; nothing re-tokenized, D19), and a row whose text encodes to special tokens of the receiver's
-tokenizer is not built (the next unit is taken; counted).
-
-It is the old ``kvt.generic_data.selfstudy_rows_for`` / ``build_selfstudy`` (the builder of ``generic-selfstudy-v1``)
-with ONE thing changed, the length rule:
-
-* **Units** = the units pin ``data/generic-selfstudy-units-v1/units.jsonl``: every kept candidate unit of the SELF-STUDY
-  side of the generic-v1 split (sources, pins, filters, decontamination, side split and unit order of the old builder),
-  exported by ``scripts/selfstudy_units_export.py`` from the legacy tree after its rebuild of v1 matched the legacy
-  file. Tokenizer-free: every build reads the same units.
-* **Templates, assignment, assembly, families, thinking flags** = ``configs/prompts/generic-selfstudy-v1.toml``
-  (:data:`TEMPLATE_SET`); row ids ``<family>:<unit id>#<chunk index>``; 1,380 rows = 276 per family interleaved
-  (row i = FAMILIES[i % 5]), the first 100 held out; MIN_CONTEXT; the 'complete' line cut; the dialogue fill rules;
-  at most 8 dialogue chunk rounds; puzzle sources in rotation.
-* **Length** (:class:`BudgetFit`): a row's WHOLE prompt -- the receiver's chat head for the row's (mapped) thinking
-  flag + context + "\\n\\n" + instruction + the assistant-open tail (Qwen3 thinking-off: the empty think block),
-  i.e. ``user_ids(...) + tail_ids(...)`` of ``kvt.models.chat`` exactly as ``kvt.gen.answers`` feeds the receiver --
-  is at most ``L - A`` tokens of the receiver's own tokenizer. Code files / meeting segments are packed while the sum
-  of their token counts stays within the row's context budget (``L - A`` minus the prompt of an empty context with the
-  row's hashed template, fill values empty); code / dialogue / web contexts are then cut by the old ``head_tokens``
-  rule against the whole prompt (decode the first budget tokens, cut at the last newline, else the last '. ', when it
-  lies in the second half, right-strip, shrink by 5% until the whole prompt fits); puzzle problems and chat prefixes
-  are never cut: a row whose whole prompt exceeds ``L - A`` is not built (the next unit is taken), as v1 did with
-  8,192 / 7,500. :class:`LegacyV1Fit` is v1's rule (context cap 7,500, ``head + text`` <= 8,192, chat <= 7,500, Qwen3
-  head, no tail), kept to prove the port: ``check-v1`` must reproduce the ``generic-selfstudy-v1`` pin byte for byte.
-
-**Selection** (``--select``): ``natural`` = v1's (code files / meeting segments packed up to the row's context budget,
-dialogue in chunk rounds; units = the v1 units pin). ``long`` = like stage 1's fixed-length docs: every code / web /
-dialogue row is ONE whole, naturally long document -- a repo's files (path order, v1's '# file:' text), a FineWeb-long
-doc, or a meeting's segments in order -- whose natural length (receiver tokens of the joined document) is at least
-``--min-context-tokens`` (default: the row's context budget, so every such row is cut to ~L - A by the cut rule),
-taken in candidate (hash) order from the widened long units pin ``generic-selfstudy-long-units-v1`` (code shards
-0-63, every FineWeb-long pool doc, self-study + stream sides, never the pool side; same filters / decontamination,
-``scripts/selfstudy_long_units_export.py``). A family that cannot fill its 276 rows that way takes the longest
-remaining candidates (counted as fallback / below-budget rows). Row id ``<family>:<unit>#0``; rows in candidate order;
-puzzle / chat rows exactly v1's. (A later per-row target-length mix would replace the single minimum.)
-
-Output: ``data/<pin>/{contexts.jsonl, MANIFEST.json}`` on hot disk in the v1 pin format (rows ``{id, family, context,
-fill}``; manifest: pin, files with size + sha256, provenance (== the TOML's ``[provenance]``), source, created, stats)
-and the prompt-set TOML (``--config-out``): v1's families / templates / assign / assemble with this build's provenance.
+v1's builder (units pin, templates, families, row order) with only the length rule changed: :class:`LegacyV1Fit`
+(``check-v1`` must reproduce the ``generic-selfstudy-v1`` pin byte for byte) or :class:`BudgetFit` (whole prompt
+<= ``L - A`` receiver tokens). The pair's stage-1 pool docs are excluded by identity; ``--add-family`` /
+``add-multichat`` append generated families. Output: ``data/<pin>/{contexts.jsonl, MANIFEST.json}`` + a prompt-set TOML.
 """
 
 from __future__ import annotations
@@ -91,7 +37,7 @@ MIN_CONTEXT = {"code": 512, "dialogue": 1_024, "web": 1_024, "puzzle": 1, "chat"
 DIALOGUE_ROUNDS = 8
 N_ROWS, N_HELDOUT = 1_380, 100
 SALT = "generic-v1"
-LEGACY_HEAD = "<|im_start|>user\n"       # the AM prefixes' (legacy Qwen3) user head; v1's chat head
+LEGACY_HEAD = "<|im_start|>user\n"  # v1's chat head (legacy Qwen3)
 V1_CONTEXT_CAP, V1_MAX_PROMPT = 7_500, 8_192
 
 Count = Callable[[str], int]
@@ -102,16 +48,16 @@ def _h(*parts: str) -> str:
 
 
 def user_text(family: str, context: str, instruction: str) -> str:
-    """The user-turn text of a row (old ``_prompt`` without the head): chat = the context verbatim; else the
-    right-stripped context + a blank line + the instruction (== the TOML's assembly over the stored context)."""
+    """The user-turn text of a row: chat = the context verbatim; else right-stripped context + blank line +
+    instruction."""
     if family == "chat":
         return context
     return context.rstrip() + ("\n\n" + instruction if instruction else "")
 
 
 def head_cut(tok: Any, text: str, limit: int, fits: Callable[[str], bool]) -> str:
-    """The old ``generic_data.head_tokens`` cut: decode the first ``limit`` tokens, cut at the last newline (else the
-    last '. ') when it lies in the second half, right-strip, then shrink by 5% until ``fits``."""
+    """Cut to the first ``limit`` tokens at the last newline (else '. ') in the second half, then shrink 5% until
+    ``fits``."""
     ids = tok.encode(text, add_special_tokens=False)
     cut = tok.decode(ids[: max(limit, 1)])
     for sep in ("\n", ". "):
@@ -126,19 +72,15 @@ def head_cut(tok: Any, text: str, limit: int, fits: Callable[[str], bool]) -> st
 
 # ------------------------------------------------------------------------------------------------- length rules
 class LegacyV1Fit:
-    """generic-selfstudy-v1's length rule (old CONTEXT_TOKENS = 7,500 / MAX_PROMPT = 8,192, no tail): contexts cut to
-    <= 7,500 tokens, ``head + user text`` <= 8,192 tokens, a chat prefix over 7,500 skipped. ``head(family)`` = the
-    user head the rule counts: v1's own Qwen3 head (default; :func:`check_v1`, the legacy reproduction proof), or the
-    RECEIVER's ``ChatFormat.head_for(row thinking flag)`` (``--length-rule v1``, the per-pair v2 sets of lily-merge
-    2026-10-23: v1's rule with every count in the receiver's own tokenizer and chat head; a Qwen3 receiver reproduces
-    v1 byte for byte). :class:`BudgetFit` is the parametric (L, A) rule."""
+    """generic-selfstudy-v1's length rule (context <= 7,500, ``head + user text`` <= 8,192, no tail), with ``head``
+    either v1's Qwen3 head or the receiver's."""
 
     name = "v1"
 
     def __init__(self, tok: Any, head: Callable[[str], str] | None = None) -> None:
         self.tok = tok
         self.head = head or (lambda _family: LEGACY_HEAD)
-        self.special: list[str] = []          # row ids skipped: their text encodes to special tokens (_make_row)
+        self.special: list[str] = []  # row ids skipped for special tokens
 
     def count(self, text: str) -> int:
         return len(self.tok.encode(text, add_special_tokens=False))
@@ -160,8 +102,8 @@ class LegacyV1Fit:
 
 
 class BudgetFit:
-    """The parametric rule (module doc): whole prompt (receiver head + user text + assistant-open tail, the row's
-    mapped thinking flag) <= ``context_len - answers_cap`` tokens of the receiver's tokenizer."""
+    """Whole prompt (receiver head + user text + assistant-open tail) <= ``context_len - answers_cap`` receiver
+    tokens."""
 
     name = "budget"
 
@@ -172,7 +114,7 @@ class BudgetFit:
             raise ValueError(f"answers_cap {answers_cap} must lie in (0, context_len {context_len})")
         self.tok, self.fmt, self.thinking = tok, fmt, dict(thinking)
         self.budget = context_len - answers_cap
-        self.special: list[str] = []          # row ids skipped: their text encodes to special tokens (_make_row)
+        self.special: list[str] = []  # row ids skipped for special tokens
         self.tail = {f: len(tail_ids(fmt, tok, t)) for f, t in self.thinking.items()}
 
     def count(self, text: str) -> int:
@@ -197,8 +139,8 @@ class BudgetFit:
         return self.prompt_tokens(family, context, instruction) <= self.budget
 
     def chat_prompt_tokens(self, family: str, history: Sequence[Mapping[str, str]], instruction: str) -> int:
-        """The whole prompt of a chat row (real prior turns + the instruction as a new user turn + the assistant-open
-        tail): ``kvt.models.chat.conversation_ids`` in the receiver's tokenizer and format."""
+        """Whole prompt of a chat row (real prior turns + instruction as a new user turn + assistant-open tail), in
+        tokens."""
         from kvt.models.chat import Message, conversation_ids
 
         ids, _split = conversation_ids(self.fmt, self.tok, [Message.of(m) for m in history], instruction,
@@ -206,7 +148,7 @@ class BudgetFit:
         return len(ids)
 
     def history_tokens(self, family: str, history: Sequence[Mapping[str, str]]) -> int:
-        """The tokens of prior turns as the receiver renders them before a new user turn (without the opener)."""
+        """Tokens of prior turns as the receiver renders them before a new user turn (without the opener)."""
         from kvt.models.chat import Message
 
         flag = self.thinking[family]
@@ -214,11 +156,9 @@ class BudgetFit:
         return self.count(text[len(self.fmt.opener(flag)):])
 
     def history_ladder(self, family: str, history: Sequence[Mapping[str, str]], cap: int) -> dict[int, int]:
-        """Fast :meth:`history_tokens` of ``history[:2k]`` for k = 1, 2, ... until one reaches ``cap``, each exchange
-        tokenized once: the render of k + 1 exchanges extends the render of k (every turn before a new user turn
-        renders alike) and the extension's tokens are added -- exact when it opens at a token boundary (a turn
-        marker; ``kvt.data.multichat.stage2_rows`` checks it against the exact counts). A render that does not
-        extend the previous one is counted whole."""
+        """Fast :meth:`history_tokens` of ``history[:2k]`` for k = 1, 2, ... until ``cap``, each exchange tokenized
+        once;
+        exact only at token-boundary turn markers (callers check)."""
         from kvt.models.chat import Message
 
         flag = self.thinking[family]
@@ -235,9 +175,8 @@ class BudgetFit:
         return out
 
     def chat_prompt_estimate(self, family: str, ask: str, history_tokens: int) -> int:
-        """Fast :meth:`chat_prompt_tokens` from the history's :meth:`history_tokens`: the opener's tokens + the
-        history's + those of the new user turn with the assistant opening (``conversation_ids``'s ``rest``) -- exact
-        when the pieces meet at token boundaries (turn markers; ``kvt.data.multichat.stage2_rows`` checks it)."""
+        """Fast :meth:`chat_prompt_tokens` from :meth:`history_tokens`; exact only when pieces meet at token
+        boundaries."""
         from kvt.models.chat import _strip
 
         flag = self.thinking[family]
@@ -250,8 +189,7 @@ Fit = LegacyV1Fit | BudgetFit
 
 def base_user_tokens(cfg: PromptSetConfig, fmt: Any, tok: Any, thinking: Mapping[str, bool],
                      rows: Sequence[Mapping[str, Any]], jobs: int | None = None) -> list[int]:
-    """The user-turn tokens (``user_ids`` of the assembled context + instruction, the row's thinking flag) of every
-    base row, in ``jobs`` forked workers (fast builds: the added-family builders' whole-set stats)."""
+    """User-turn tokens of every base row, computed in ``jobs`` forked workers."""
     from kvt.data.fastbuild import pmap
     from kvt.data.prompts import assemble
     from kvt.models.chat import user_ids
@@ -299,11 +237,11 @@ class Built:
     family: str
     source: str
     template: str
-    context: str              # as stored in the pin (non-chat right-stripped; chat verbatim)
+    context: str
     fill: dict[str, str]
     prompt_tokens: int
     context_tokens: int
-    meta: dict[str, Any] = field(default_factory=dict)   # long selection: side, shards, natural length, ...
+    meta: dict[str, Any] = field(default_factory=dict)
 
     def pin_row(self) -> dict[str, Any]:
         return {"id": self.id, "family": self.family, "context": self.context, "fill": self.fill}
@@ -320,13 +258,12 @@ def _instruction(cfg: PromptSetConfig, fam: str, rid: str, fill: Mapping[str, st
 
 def _make_row(fam: str, uid: str, source: str, context: str, idx: int, fill: Mapping[str, str], fit: Fit,
               cfg: PromptSetConfig) -> Built | None:
-    """One row (old ``selfstudy_rows_for.add``): template + fill, the 'complete' line cut, MIN_CONTEXT and the length
-    check; None = not built."""
+    """One row: template + fill, the 'complete' line cut, MIN_CONTEXT and the length check; None = not built."""
     rid = f"{fam}:{uid}#{idx}"
     t = _template(cfg, fam, rid, fill)
     fill = {f: fill[f] for f in _fields(t.text)}
     ins = t.text.format(**fill)
-    if t.name == "complete":  # cut the context's last file at a line, 50-80% of the way (hash-determined)
+    if t.name == "complete":
         lines = context.split("\n")
         frac = 0.5 + 0.3 * (int(_h("cut", rid)[:8], 16) % 1000) / 1000
         context = "\n".join(lines[: max(1, int(len(lines) * frac))])
@@ -335,7 +272,7 @@ def _make_row(fam: str, uid: str, source: str, context: str, idx: int, fill: Map
         return None
     from kvt.models.chat import plain_problems
 
-    if plain_problems(fit.tok, [context, ins]):   # turn markers come from the chat format only (the loader's guard)
+    if plain_problems(fit.tok, [context, ins]):  # turn markers come from the chat format only
         fit.special.append(rid)
         return None
     stored = context if fam == "chat" else context.rstrip()
@@ -343,7 +280,7 @@ def _make_row(fam: str, uid: str, source: str, context: str, idx: int, fill: Map
 
 
 def family_rows(fam: str, units: Any, need: int, fit: Fit, cfg: PromptSetConfig) -> list[Built]:
-    """``need`` rows of one family from its self-study units, in unit order (old ``selfstudy_rows_for``)."""
+    """``need`` rows of one family from its self-study units, in unit order."""
     out: list[Built] = []
 
     def add(uid: str, source: str, context: str, idx: int, fill: Mapping[str, str]) -> bool:
@@ -380,8 +317,8 @@ def family_rows(fam: str, units: Any, need: int, fit: Fit, cfg: PromptSetConfig)
         chunks: dict[str, list[tuple[list[str], list[str]] | None]] = {}
 
         def chunk_of(u: dict[str, Any], j: int) -> tuple[list[str], list[str]] | None:
-            """Chunk ``j`` of meeting ``u``: consecutive segments while the token sum stays within chunk j's
-            context budget (the first segment always); chunk j starts where chunk j - 1 ended."""
+            """Chunk ``j`` of meeting ``u``: consecutive segments within chunk j's context budget, starting where j - 1
+            ended."""
             segs, have = u["segments"], chunks.setdefault(u["uid"], [])
             while len(have) <= j:
                 start = sum(len(c[0]) for c in have if c)
@@ -403,7 +340,7 @@ def family_rows(fam: str, units: Any, need: int, fit: Fit, cfg: PromptSetConfig)
                 have.append((texts, refs))
             return have[j]
 
-        for rnd in range(DIALOGUE_ROUNDS):  # first chunk of every meeting, then second chunks, ...
+        for rnd in range(DIALOGUE_ROUNDS):
             for u in units:
                 if len(out) >= need:
                     break
@@ -413,7 +350,7 @@ def family_rows(fam: str, units: Any, need: int, fit: Fit, cfg: PromptSetConfig)
                 joined, refs = "\n\n".join(got[0]), got[1]
                 rid = f"dialogue:{u['uid']}#{rnd}"
                 fill = {"speaker": _speaker(joined) or "", "topic": _topic(refs) or ""}
-                for _ in range(4):  # the fill is read from the CUT text (v1); iterate until the instruction is stable
+                for _ in range(4):  # the fill is read from the CUT text; iterate until stable
                     text = fit.cut(fam, joined, instruction(rid, fill))
                     new = {"speaker": _speaker(text) or "", "topic": fill["topic"]}
                     if new == fill:
@@ -443,7 +380,7 @@ def family_rows(fam: str, units: Any, need: int, fit: Fit, cfg: PromptSetConfig)
         for u in units:
             if len(out) >= need:
                 break
-            head = stored_format(UNITS_PIN).head          # the units pin's stored format (data_tokenizers.toml)
+            head = stored_format(UNITS_PIN).head
             if not u["prefix"].startswith(head):
                 raise ValueError(f"chat unit {u['uid']}: prefix does not open with its stored user head {head!r}")
             add(u["uid"], "am-qwen3", u["prefix"][len(head):], 0, {})
@@ -453,28 +390,27 @@ def family_rows(fam: str, units: Any, need: int, fit: Fit, cfg: PromptSetConfig)
 
 
 LONG_UNITS_PIN = "generic-selfstudy-long-units-v1"
-LONG_FAMILIES = ("code", "web", "dialogue")   # document families of --select long; puzzle / chat stay v1's
+LONG_FAMILIES = ("code", "web", "dialogue")
 
 
 @dataclass
 class Doc:
-    """One whole source document of a long-selection family: a repo's files / a FineWeb doc / a meeting's segments,
-    joined by a blank line, in candidate (hash) order."""
+    """One whole source document of a long-selection family, parts joined by a blank line."""
 
     index: int
-    uid: str                         # the row-id unit: repo (code), FineWeb uid, meeting uid
+    uid: str
     source: str
     side: str
     parts: list[str]
-    refs: list[str]                  # dialogue segment references (topic fill)
-    shards: list[int]                # code: the shard of each file
+    refs: list[str]
+    shards: list[int]
 
     def text(self) -> str:
         return "\n\n".join(self.parts)
 
 
 def long_docs(fam: str, units: Sequence[Mapping[str, Any]]) -> list[Doc]:
-    """The candidate documents of a family in unit order (code: a repo's files in path order, as v1)."""
+    """The candidate documents of a family in unit order."""
     if fam == "code":
         by_repo: dict[str, list[Mapping[str, Any]]] = {}
         for u in units:
@@ -490,8 +426,7 @@ def long_docs(fam: str, units: Sequence[Mapping[str, Any]]) -> list[Doc]:
 
 
 def natural_tokens(fit: Fit, text: str, need: int) -> tuple[int, bool]:
-    """(tokens, exact) of a document: exact when it is short; else the count of a long head that already reaches
-    ``need`` (a lower bound: the document is at least that long)."""
+    """(tokens, exact) of a document; for a long doc a lower bound that already reaches ``need``."""
     lim = 6 * need
     if len(text) > lim:
         n = fit.count(text[:lim])
@@ -502,19 +437,17 @@ def natural_tokens(fit: Fit, text: str, need: int) -> tuple[int, bool]:
 
 def long_family_rows(fam: str, units: Sequence[Mapping[str, Any]], need: int, fit: Fit, cfg: PromptSetConfig,
                      min_context_tokens: int | None) -> tuple[list[Built], dict[str, Any]]:
-    """``need`` rows of a document family under ``--select long`` (module doc): one whole document per row (row id
-    ``<family>:<unit>#0``), eligible when its natural length >= the minimum (``min_context_tokens``, default the row's
-    context budget), taken in candidate order; when fewer than ``need`` are eligible, the longest remaining documents
-    (ties: candidate order) fill up. Rows are in candidate order. Returns (rows, counts)."""
+    """``need`` rows of a document family under ``--select long``: one whole document per row with natural length >= the
+    minimum, topped up by the longest remaining. Returns (rows, counts)."""
     docs = long_docs(fam, units)
-    info: list[tuple[Doc, str, int, int, bool, int]] = []      # doc, text, natural, budget, exact, threshold
+    info: list[tuple[Doc, str, int, int, bool, int]] = []  # doc, text, natural, budget, exact, threshold
 
     def row_of(d: Doc, text: str, natural: int, exact: bool, budget: int) -> Built | None:
         rid = f"{fam}:{d.uid}#0"
         fill: dict[str, str] = {}
         if fam == "dialogue":
             fill = {"speaker": _speaker(text) or "", "topic": _topic(d.refs) or ""}
-            for _ in range(4):  # the fill is read from the CUT text (v1); iterate until the instruction is stable
+            for _ in range(4):  # the fill is read from the CUT text; iterate until stable
                 cut = fit.cut(fam, text, _instruction(cfg, fam, rid, fill))
                 new = {"speaker": _speaker(cut) or "", "topic": fill["topic"]}
                 if new == fill:
@@ -551,7 +484,7 @@ def long_family_rows(fam: str, units: Sequence[Mapping[str, Any]], need: int, fi
             if row is not None:
                 out.append(row)
     n_long = len(out)
-    if len(out) < need:   # fallback: the longest remaining documents
+    if len(out) < need:  # fallback: the longest remaining documents
         taken = {r.id for r in out}
         rest = sorted((x for x in info if x[2] < x[5]), key=lambda x: (-x[2], x[0].index))
         for d, text, n, budget, exact, _thr in rest:
@@ -582,16 +515,13 @@ def build_rows(units: Mapping[str, list[dict[str, Any]]], fit: Fit, cfg: PromptS
                log: Callable[[str], None] = print, long_units: Mapping[str, list[dict[str, Any]]] | None = None,
                min_context_tokens: int | None = None, counts: dict[str, Any] | None = None, jobs: int | None = 1
                ) -> tuple[list[Built], dict[str, list[Built]]]:
-    """(rows in file order, rows per family): ``n // 5`` per family, interleaved (row i = FAMILIES[i % 5]).
-    ``long_units`` given: code / web / dialogue by :func:`long_family_rows` (``--select long``; their counts go to
-    ``counts``), puzzle / chat from ``units`` as v1. The families are independent: built in ``jobs`` forked workers
-    (same rows at any ``jobs``)."""
+    """(rows in file order, rows per family): ``n // 5`` per family, interleaved; same rows at any ``jobs``."""
     from kvt.data.fastbuild import pmap
 
     per = n // len(FAMILIES)
 
     def one(fam: str) -> tuple[list[Built], dict[str, Any] | None, list[str], float]:
-        """(rows, counts, rows skipped for special tokens, seconds) of one family (families are independent)."""
+        """(rows, counts, rows skipped for special tokens, seconds) of one family."""
         t0, n_special = time.time(), len(fit.special)
         if long_units is not None and fam in LONG_FAMILIES:
             rows, c = long_family_rows(fam, long_units[fam], per, fit, cfg, min_context_tokens)
@@ -603,7 +533,7 @@ def build_rows(units: Mapping[str, list[dict[str, Any]]], fit: Fit, cfg: PromptS
     fam_rows = {}
     before = list(fit.special)
     got = pmap(one, FAMILIES, jobs, min_per_job=1)
-    fit.special[:] = before + [x for _r, _c, special, _s in got for x in special]   # (workers' skips, family order)
+    fit.special[:] = before + [x for _r, _c, special, _s in got for x in special]
     for fam, (rows_f, c, _special, secs) in zip(FAMILIES, got, strict=True):
         fam_rows[fam] = rows_f
         if c is not None and counts is not None:
@@ -641,11 +571,8 @@ def provenance(base: PromptSetConfig, *, context_len: int, answers_cap: int, tok
                model: str, chat: str, units_sha: str, long: Mapping[str, Any] | None = None,
                length_rule: str = "budget", exclusion: Mapping[str, Any] | None = None,
                special: Sequence[str] = ()) -> dict[str, Any]:
-    """The provenance block of a build: v1's rules with the length rules replaced (module doc); ``long`` =
-    ``{units_sha, units_prov, min_context_tokens, counts}`` of a ``--select long`` build (its document rules,
-    sources, minimum and counts); ``length_rule = "v1"``: v1's own rule counted in the receiver's tokenizer and chat
-    head (:func:`v1_provenance`); ``exclusion`` = :func:`pool_exclusion`'s record (the pair's stage-1 pool documents
-    left out by identity); ``special`` = the row ids skipped because their text encodes to special tokens."""
+    """The provenance block of a build: v1's rules with the length rules replaced, plus selection, exclusion and
+    special-token records."""
     if length_rule == "v1":
         return v1_provenance(base, context_len=context_len, answers_cap=answers_cap, tokenizer=tokenizer,
                              fingerprint=fingerprint, model=model, chat=chat, units_sha=units_sha,
@@ -725,7 +652,7 @@ def provenance(base: PromptSetConfig, *, context_len: int, answers_cap: int, tok
 
 
 def _exclusion_rules(exclusion: Mapping[str, Any] | None, special: Sequence[str]) -> dict[str, str]:
-    """The [provenance.rules] entries of the identity exclusion and the special-token skip (none when absent)."""
+    """The [provenance.rules] entries of the identity exclusion and the special-token skip."""
     out = {}
     if exclusion is not None:
         out["stage1_exclusion"] = (
@@ -754,8 +681,7 @@ def _exclusion_derived(exclusion: Mapping[str, Any] | None) -> dict[str, str]:
 def v1_provenance(base: PromptSetConfig, *, context_len: int, answers_cap: int, tokenizer: str, fingerprint: str,
                   model: str, chat: str, units_sha: str, exclusion: Mapping[str, Any] | None,
                   special: Sequence[str]) -> dict[str, Any]:
-    """The provenance of a ``--length-rule v1`` build: v1's rules verbatim except that every count is the receiver's
-    (tokenizer + chat head) and the stage-1 documents are excluded by identity (D19)."""
+    """Provenance of a ``--length-rule v1`` build: v1's rules with receiver counts and identity exclusion."""
     rules = dict(base.provenance.rules)
     rules.update(_exclusion_rules(exclusion, special))
     rules.update({
@@ -793,15 +719,13 @@ def v1_provenance(base: PromptSetConfig, *, context_len: int, answers_cap: int, 
 
 
 def pool_exclusion(pool_pin: str) -> dict[str, Any]:
-    """The documents of stage-1 pool pin ``pool_pin`` by identity (D19): every unit uid that is a part of one of its
-    rows, and the groups (repo / meeting / unit) of those units, read from the pool's units pin (named in its
-    manifest). Nothing is tokenized."""
+    """Identities (unit uids and their groups) of stage-1 pool ``pool_pin``'s documents; nothing is tokenized."""
     man, sha, rows = read_pin(pool_pin)
     parts = {str(p) for r in rows for p in r["parts"]}
     units_pin = str(man["provenance"]["units"]["pin"])
     _m, _s, urows = read_pin(units_pin)
     group = {str(u["uid"]): str(u.get("group", u["uid"])) for u in urows}
-    mc = man["provenance"].get("multichat_build")       # a pool with the multichat family (generic-mix-v3)
+    mc = man["provenance"].get("multichat_build")
     if mc is not None:
         from kvt.data.sources import read_pin_shared
 
@@ -817,8 +741,7 @@ def pool_exclusion(pool_pin: str) -> dict[str, Any]:
 
 def exclude_units(units: Mapping[str, list[dict[str, Any]]], exclusion: dict[str, Any]
                   ) -> dict[str, list[dict[str, Any]]]:
-    """``units`` minus every unit whose uid or group is in ``exclusion`` (:func:`pool_exclusion`); adds the count to
-    ``exclusion["excluded"]`` (per source key: ``exclusion["excluded_by_key"]``)."""
+    """``units`` minus every unit whose uid or group is in ``exclusion``; adds the counts to ``exclusion``."""
     uids, groups = exclusion["uids"], exclusion["group_set"]
     out: dict[str, list[dict[str, Any]]] = {}
     by_key: Counter[str] = Counter(exclusion.get("excluded_by_key", {}))
@@ -847,8 +770,8 @@ def _toml_value(v: Any) -> str:
 def config_toml(name: str, prov: Mapping[str, Any], *, model: str, context_len: int, answers_cap: int,
                 select: str = "natural", min_context_tokens: int | None = None, root: Path | None = None,
                 length_rule: str | None = None, pool_pin: str | None = None) -> str:
-    """``configs/prompts/<name>.toml``: the families / templates / assign / assemble block of TEMPLATE_SET's TOML
-    verbatim, this build's contexts pin and provenance."""
+    """``configs/prompts/<name>.toml``: TEMPLATE_SET's families / templates / assign / assemble verbatim + pin and
+    provenance."""
     src = ((root or paths.configs_dir()) / "prompts" / f"{TEMPLATE_SET}.toml").read_text()
     i, j = src.index("# Row r of family f gets template"), src.index("# How the contexts were BUILT")
     body = src[i:j].rstrip() + "\n"
@@ -905,8 +828,7 @@ def _write_pin(pin: str, payload: bytes, file: str, prov: Mapping[str, Any], sou
 
 
 def pin_units(export_dir: Path) -> Path:
-    """Pin the exported self-study side units (``units.jsonl`` + ``export.json`` of
-    ``scripts/selfstudy_units_export.py``) as ``data/generic-selfstudy-units-v1/`` on hot disk."""
+    """Pin the exported self-study side units as ``data/generic-selfstudy-units-v1/`` on hot disk."""
     payload = bytes(read_bytes(export_dir / "units.jsonl"))
     meta = read_json(export_dir / "export.json")
     assert isinstance(meta, dict)
@@ -930,8 +852,8 @@ def pin_units(export_dir: Path) -> Path:
 
 
 def pin_long_units(export_dir: Path) -> Path:
-    """Pin the widened code / web / dialogue candidate units (``units.jsonl`` + ``export.json`` of
-    ``scripts/selfstudy_long_units_export.py``) as ``data/generic-selfstudy-long-units-v1/`` on hot disk."""
+    """Pin the widened code / web / dialogue candidate units as ``data/generic-selfstudy-long-units-v1/`` on hot
+    disk."""
     payload = bytes(read_bytes(export_dir / "units.jsonl"))
     meta = read_json(export_dir / "export.json")
     assert isinstance(meta, dict)
@@ -963,10 +885,8 @@ def _tokenizer(model: str, cache_dir: Path | None) -> tuple[Any, Any, str]:
 
 
 def check_base_tokenizer(base: PromptSetConfig, spec: Any, fp: str) -> None:
-    """The ``--add-family`` builders keep ``base``'s rows (cut and packed in ITS count tokenizer) verbatim: refuse a
-    receiver ``spec`` (tokenizer fingerprint ``fp``) whose tokenizer is not the one ``base`` was counted with (its
-    ``provenance.count_tokenizer`` pins, by pin or by their models' recorded fingerprints in
-    ``configs/data_tokenizers.toml``), e.g. a Gemma receiver on generic-selfstudy-v1's Qwen-counted rows."""
+    """Refuse a receiver whose tokenizer differs from the one ``base``'s rows were counted with (rows are kept
+    verbatim)."""
     from kvt.config.load import load_models
     from kvt.config.validate import TOKENIZER_PIN, data_tokenizers
 
@@ -1003,13 +923,7 @@ def build(model: str, context_len: int, answers_cap: int, pin: str, *, length_ru
           select: str = "natural", min_context_tokens: int | None = None, cache_dir: Path | None = None,
           config_out: Path | None = None, log: Callable[[str], None] = print, jobs: int | None = None
           ) -> dict[str, Any]:
-    """Build prompt-set pin ``pin`` for receiver ``model`` and write it (+ the TOML at ``config_out``).
-    ``length_rule``: ``v1`` (:class:`LegacyV1Fit` in the receiver's tokenizer + chat head; needs ``context_len -
-    answers_cap`` = 8,192 and the natural selection) or ``budget`` (:class:`BudgetFit` at (L, A)). ``pool_pin`` = the
-    pair's stage-1 pool pin: its documents are excluded by identity (:func:`pool_exclusion`, D19). ``select``:
-    ``natural`` (v1's packing over the v1 units) or ``long`` (whole naturally long code / web / dialogue documents of
-    the long units pin with natural length >= ``min_context_tokens``, default the row's context budget; puzzle / chat
-    as v1)."""
+    """Build prompt-set pin ``pin`` for receiver ``model`` and write it (+ the TOML at ``config_out``)."""
     from kvt.config.load import load_prompts
     from kvt.models.chat import for_spec
     from kvt.models.thinking import prompt_row_thinking
@@ -1077,9 +991,8 @@ def build(model: str, context_len: int, answers_cap: int, pin: str, *, length_ru
 
 def check_v1(cache_dir: Path | None = None, log: Callable[[str], None] = print, jobs: int | None = None
              ) -> dict[str, Any]:
-    """LEGACY v1 REPRODUCTION PROOF ONLY (never a build path for a pair): build with v1's length rule in v1's own
-    counting tokenizer (Qwen3-8B, the tokenizer generic-selfstudy-v1 was cut with) and compare with the
-    generic-selfstudy-v1 pin byte for byte. Every real build names its receiver (``build --model``)."""
+    """LEGACY v1 REPRODUCTION PROOF ONLY: rebuild with v1's rule and tokenizer and compare to the v1 pin byte for
+    byte."""
     from kvt.config.load import load_prompts
 
     cfg = load_prompts(TEMPLATE_SET)
@@ -1096,9 +1009,9 @@ def check_v1(cache_dir: Path | None = None, log: Callable[[str], None] = print, 
 # ------------------------------------------------------------------------------------------------- added family
 RETR_FAMILY = "retrieval"
 RETR_SALT = "generic-retr-v1"
-RETR_MIN_HAY = 200            # haystack tokens at least (a target too small for the records is raised to fit them)
-RETR_LOG2_LO = 10.0           # targets: 2 ** U(10, log2(L - A)) whole-prompt tokens
-RETR_EXCLUDE_PINS = (TEMPLATE_SET, "generic-selfstudy-L32k-qwen3-v1")   # their web rows' docs are never haystacks
+RETR_MIN_HAY = 200
+RETR_LOG2_LO = 10.0
+RETR_EXCLUDE_PINS = (TEMPLATE_SET, "generic-selfstudy-L32k-qwen3-v1")  # their web rows' docs are never haystacks
 FAMILIES6 = (*FAMILIES, RETR_FAMILY)
 
 
@@ -1108,14 +1021,7 @@ def _hs(salt: str, *parts: str) -> str:
 
 def retrieval_rows(web_units: Sequence[Mapping[str, Any]], exclude: set[str], n: int, fit: BudgetFit, salt: str,
                    log: Callable[[str], None] = print) -> tuple[list[Built], list[dict[str, Any]]]:
-    """``n`` rows of the retrieval family (module doc of :mod:`kvt.data.retrieval_gen`) and their sidecar records.
-
-    Row k: ``rng = Random(sha256(salt \0 row \0 k))``; target whole-prompt length ``round(2 ** U(10, log2(L - A)))``
-    (first draw); subtype ``SUBTYPES[k % 4]``; facts + positions from the same rng. Haystacks: the FineWeb-long docs of
-    ``web_units`` not in ``exclude``, in ``sha256(salt \0 haystack \0 uid)`` order; rows take docs in decreasing
-    target order (ties: k), each the first unused doc whose natural length covers its haystack need. The doc head is
-    cut by the head_tokens rule so the whole prompt (records inserted, question) is <= the target, then the records
-    are inserted at paragraph / sentence boundaries. Rows are returned in k order."""
+    """``n`` rows of the retrieval family and their sidecar records, in k order; each row is seeded by its index k."""
     import math
     import random
 
@@ -1156,7 +1062,7 @@ def retrieval_rows(web_units: Sequence[Mapping[str, Any]], exclude: set[str], n:
     from kvt.data.fastbuild import pmap
 
     def row_of(pl: dict[str, Any]) -> tuple[Built, dict[str, Any]]:
-        """The row of plan ``pl`` on its haystack (rows are independent: cut in forked workers)."""
+        """The row of plan ``pl`` on its haystack."""
         u, f = doc_of[pl["k"]], pl["facts"]
 
         def fits(c: str) -> bool:
@@ -1217,8 +1123,7 @@ def retrieval_counts(side: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
 
 def config_toml_added(name: str, prov: Mapping[str, Any], *, model: str, context_len: int, answers_cap: int,
                       n_add: int, salt: str, root: Path | None = None) -> str:
-    """``configs/prompts/<name>.toml`` of a v1 + retrieval set: v1's families / templates / assign / assemble verbatim
-    plus the retrieval family (one template ``{question}``: each row's question is its fill), and the provenance."""
+    """``configs/prompts/<name>.toml`` of a v1 + retrieval set."""
     src = ((root or paths.configs_dir()) / "prompts" / f"{TEMPLATE_SET}.toml").read_text()
     i, j = src.index("# Row r of family f gets template"), src.index("# How the contexts were BUILT")
     body = src[i:j].rstrip() + "\n"
@@ -1250,9 +1155,7 @@ def build_added(model: str, context_len: int, answers_cap: int, pin: str, *, add
                 salt: str | None = None, exclude_pins: Sequence[str] | None = None, n_heldout_add: int | None = None,
                 cache_dir: Path | None = None, config_out: Path | None = None,
                 log: Callable[[str], None] = print, report_gates: bool = False) -> dict[str, Any]:
-    """``pin`` = generic-selfstudy-v1's rows verbatim + ``n_add`` generated rows of ``add_family``:
-    ``retrieval`` (:func:`_build_added_retrieval`; ``n_add`` = 276 = the base rows per family) or ``copy``
-    (:func:`_build_added_copy`; ``n_add`` default :data:`COPY_ROWS`, ``n_heldout_add`` of them held out)."""
+    """``pin`` = generic-selfstudy-v1's rows verbatim + ``n_add`` generated rows of ``add_family``."""
     if add_family == RETR_FAMILY:
         if n_heldout_add is not None:
             raise ValueError("--add-heldout applies to --add-family copy only (retrieval: 20 per family)")
@@ -1288,9 +1191,7 @@ def _build_added_retrieval(model: str, context_len: int, answers_cap: int, pin: 
                            salt: str = RETR_SALT, exclude_pins: Sequence[str] = RETR_EXCLUDE_PINS,
                            cache_dir: Path | None = None, config_out: Path | None = None,
                            log: Callable[[str], None] = print) -> dict[str, Any]:
-    """``pin`` = generic-selfstudy-v1's rows verbatim + ``n_add`` rows of the ``retrieval`` family, interleaved as
-    row i = FAMILIES6[i % 6] (v1 row j -> 6 * (j // 5) + j % 5; held-out = the first 120 = 20 per family). Writes
-    ``data/<pin>/{contexts.jsonl, retrieval_facts.json, MANIFEST.json}`` (+ the TOML)."""
+    """v1's rows verbatim + ``n_add`` retrieval rows interleaved as row i = FAMILIES6[i % 6]; writes the pin + TOML."""
     from kvt.config.load import load_prompts
     from kvt.data import retrieval_gen as RG
     from kvt.models.chat import for_spec
@@ -1409,18 +1310,17 @@ def _build_added_retrieval(model: str, context_len: int, answers_cap: int, pin: 
 # ------------------------------------------------------------------------------------------------- copy family
 COPY_FAMILY = "copy"
 COPY_SALT = "generic-copy-v1"
-COPY_ROWS, COPY_HELDOUT = 590, 45     # 590 / (1,380 + 590) = 30%; held out 45 / 145 = 31%, train 545 / 1,825 = 30%
-COPY_MIN_HAY = 200                    # haystack tokens at least (a target too small for the blocks is raised)
-COPY_LOG2_LO = 10.0                   # targets: 2 ** U(10, log2(L - A)) whole-prompt tokens (1,024 - 8,192 at L = 9,216)
-COPY_SIDES = ("stream",)              # the stream side of the long units (as the stage-1 pool's retrieval haystacks)
+COPY_ROWS, COPY_HELDOUT = 590, 45
+COPY_MIN_HAY = 200
+COPY_LOG2_LO = 10.0
+COPY_SIDES = ("stream",)
 COPY_EXCLUDE_PROMPT_PINS = (TEMPLATE_SET, "generic-selfstudy-L32k-qwen3-v1", "generic-selfstudy-retr-qwen3-v1")
 COPY_EXCLUDE_POOL_PINS = ("generic-mix-v1", "generic-mix-v1-mistral-128b", "generic-mix-v1-glm5.3",
                           "generic-mix-v1-gemma4", "generic-mix-v1-retr")
 
 
 def interleave(base: Sequence[Any], add: Sequence[Any]) -> list[Any]:
-    """``base`` and ``add`` merged in their own orders, position i of the ``b + c`` rows taking the next ``add`` row
-    iff ``floor((i + 1) c / (b + c)) > floor(i c / (b + c))`` (evenly spread, exactly ``c`` added rows)."""
+    """``base`` and ``add`` merged in their own orders with the ``c`` added rows evenly spread."""
     b, c = len(base), len(add)
     out, ib, ia = [], 0, 0
     for i in range(b + c):
@@ -1436,15 +1336,7 @@ def interleave(base: Sequence[Any], add: Sequence[Any]) -> list[Any]:
 
 def copy_rows(cands: Sequence[Mapping[str, Any]], n: int, fit: BudgetFit, salt: str,
               log: Callable[[str], None] = print) -> tuple[list[Built], list[dict[str, Any]]]:
-    """``n`` rows of the copy family (:mod:`kvt.data.copy_gen`) and their sidecar records, in k order.
-
-    Row k: ``rng = Random(sha256(salt \\0 row \\0 k))``; target whole prompt ``round(2 ** U(10, log2(L - A)))`` (first
-    draw); subtype ``SUBTYPES[k % 5]``; table / log / chain / freq: size (second draw) and the task from
-    ``Random(sha256(salt \\0 block \\0 k))`` sized by :func:`kvt.data.copy_gen.plan`, block positions from ``rng``;
-    span: the paragraph drawn by ``Random(sha256(salt \\0 span \\0 k))`` from the cut haystack. Haystacks: ``cands``
-    (already filtered, in salted order); rows in decreasing target order (ties: k) take the first unused doc whose
-    natural length covers the need + 64 (span rows: whose cut also holds an eligible paragraph); the doc head is cut
-    by the head_tokens rule so the whole prompt (blocks inserted, question) is <= the target."""
+    """``n`` rows of the copy family and their sidecar records, in k order; each row is seeded by its index k."""
     import random
 
     from kvt.data import copy_gen as CG
@@ -1543,7 +1435,7 @@ def copy_rows(cands: Sequence[Mapping[str, Any]], n: int, fit: BudgetFit, salt: 
 
 
 def copy_counts(side: Sequence[Mapping[str, Any]], heldout: set[str]) -> dict[str, Any]:
-    """Per-subtype counts and token quantiles of the copy rows (the provenance's copy_counts)."""
+    """Per-subtype counts and token quantiles of the copy rows."""
     from kvt.data import copy_gen as CG
 
     out: dict[str, Any] = {}
@@ -1587,8 +1479,7 @@ def copy_counts(side: Sequence[Mapping[str, Any]], heldout: set[str]) -> dict[st
 def config_toml_copy(name: str, prov: Mapping[str, Any], *, model: str, context_len: int, answers_cap: int,
                      n_add: int, n_heldout_add: int, n_rows: int, n_heldout: int, salt: str,
                      root: Path | None = None) -> str:
-    """``configs/prompts/<name>.toml`` of a v1 + copy set: v1's families / templates / assign / assemble verbatim plus
-    the copy family (one template ``{question}``: each row's question is its fill), and the provenance."""
+    """``configs/prompts/<name>.toml`` of a v1 + copy set."""
     src = ((root or paths.configs_dir()) / "prompts" / f"{TEMPLATE_SET}.toml").read_text()
     i, j = src.index("# Row r of family f gets template"), src.index("# How the contexts were BUILT")
     body = src[i:j].rstrip() + "\n"
@@ -1620,9 +1511,7 @@ def config_toml_copy(name: str, prov: Mapping[str, Any], *, model: str, context_
 def _build_added_copy(model: str, context_len: int, answers_cap: int, pin: str, *, n_add: int, n_heldout_add: int,
                       salt: str, cache_dir: Path | None = None, config_out: Path | None = None,
                       log: Callable[[str], None] = print) -> dict[str, Any]:
-    """``pin`` = generic-selfstudy-v1's rows verbatim + ``n_add`` copy rows (:func:`copy_rows`): held-out block =
-    v1's first 100 rows :func:`interleave`-d with the first ``n_heldout_add`` copy rows, then v1's 1,280 train rows
-    with the rest. Writes ``data/<pin>/{contexts.jsonl, copy_facts.json, MANIFEST.json}`` (+ the TOML)."""
+    """v1's rows verbatim + ``n_add`` copy rows (held-out blocks interleaved); writes the pin + TOML."""
     from kvt.config.load import load_prompts
     from kvt.data import copy_gen as CG
     from kvt.data.pool import haystack_candidates
@@ -1771,25 +1660,15 @@ def _build_added_copy(model: str, context_len: int, answers_cap: int, pin: str, 
 # ------------------------------------------------------------------------------------------------- chain family
 CHAIN_FAMILY = "chain"
 CHAIN_SALT = "generic-chain-v1"
-CHAIN_ROWS, CHAIN_HELDOUT = 400, 29   # 400 / (1,380 + 400) = 22.5%; held out 29 / 129 = 22.5%, train 371 / 1,651 = 22.5%
-CHAIN_MIN_HAY = 200                   # haystack tokens at least (a target too small for the lines is raised)
-CHAIN_LOG2_LO = 10.0                  # targets: 2 ** U(10, log2(L - A)) whole-prompt tokens (1,024 - 8,192 at L = 9,216)
+CHAIN_ROWS, CHAIN_HELDOUT = 400, 29
+CHAIN_MIN_HAY = 200
+CHAIN_LOG2_LO = 10.0
 CHAIN_EXCLUDE_PROMPT_PINS = (*COPY_EXCLUDE_PROMPT_PINS, "generic-selfstudy-copy-qwen3-v1")
 
 
 def chain_rows(cands: Sequence[Mapping[str, Any]], n: int, fit: BudgetFit, salt: str,
                log: Callable[[str], None] = print) -> tuple[list[Built], list[dict[str, Any]]]:
-    """``n`` rows of the chain family (:mod:`kvt.data.chain_gen`) and their sidecar records, in k order.
-
-    Row k: ``rng = Random(sha256(salt \\0 row \\0 k))``; target whole prompt ``round(2 ** U(10, log2(L - A)))`` (first
-    draw); (style, question mode) = :func:`kvt.data.chain_gen.row_kind` (``STYLES[k % 4]``, ``MODES[(k // 4) % 10]``:
-    70% reverse, 30% forward in every style); the task from
-    ``Random(sha256(salt \\0 block \\0 k))``; line positions = uniform fractions from ``rng`` (sorted when the row's
-    lines keep their order). A target below question + lines + :data:`CHAIN_MIN_HAY` haystack tokens is raised to
-    that. Haystacks as :func:`copy_rows`: ``cands`` in salted order, rows in decreasing target order (ties: k) take the
-    first unused doc whose natural length covers the need + 64; the doc head is cut by the head_tokens rule so the
-    whole prompt (lines inserted, question) is <= the target. Every row is re-derived by
-    :func:`kvt.data.chain_gen.verify` and checked for banned phrases."""
+    """``n`` rows of the chain family and their sidecar records, in k order; every row is re-verified."""
     import random
 
     from kvt.data import chain_gen as CH
@@ -1866,7 +1745,7 @@ def chain_rows(cands: Sequence[Mapping[str, Any]], n: int, fit: BudgetFit, salt:
 
 
 def chain_counts(side: Sequence[Mapping[str, Any]], heldout: set[str]) -> dict[str, Any]:
-    """Per-style / per-mode counts and token quantiles of the chain rows (the provenance's chain_counts)."""
+    """Per-style / per-mode counts and token quantiles of the chain rows."""
     from kvt.data import chain_gen as CH
 
     out: dict[str, Any] = {}
@@ -1902,8 +1781,7 @@ def chain_counts(side: Sequence[Mapping[str, Any]], heldout: set[str]) -> dict[s
 def config_toml_chain(name: str, prov: Mapping[str, Any], *, model: str, context_len: int, answers_cap: int,
                       n_add: int, n_heldout_add: int, n_rows: int, n_heldout: int, salt: str,
                       root: Path | None = None) -> str:
-    """``configs/prompts/<name>.toml`` of a v1 + chain set: v1's families / templates / assign / assemble verbatim
-    plus the chain family (one template ``{question}``: each row's question is its fill), and the provenance."""
+    """``configs/prompts/<name>.toml`` of a v1 + chain set."""
     src = ((root or paths.configs_dir()) / "prompts" / f"{TEMPLATE_SET}.toml").read_text()
     i, j = src.index("# Row r of family f gets template"), src.index("# How the contexts were BUILT")
     body = src[i:j].rstrip() + "\n"
@@ -1935,10 +1813,7 @@ def config_toml_chain(name: str, prov: Mapping[str, Any], *, model: str, context
 def _build_added_chain(model: str, context_len: int, answers_cap: int, pin: str, *, n_add: int, n_heldout_add: int,
                        salt: str, cache_dir: Path | None = None, config_out: Path | None = None,
                        log: Callable[[str], None] = print) -> dict[str, Any]:
-    """``pin`` = generic-selfstudy-v1's rows verbatim + ``n_add`` chain rows (:func:`chain_rows`): held-out block =
-    v1's first 100 rows :func:`interleave`-d with the first ``n_heldout_add`` chain rows, then v1's 1,280 train rows
-    with the rest (the copy family's layout). Writes ``data/<pin>/{contexts.jsonl, chain_facts.json, MANIFEST.json}``
-    (+ the TOML)."""
+    """v1's rows verbatim + ``n_add`` chain rows (held-out blocks interleaved); writes the pin + TOML."""
     from kvt.config.load import load_prompts
     from kvt.data import chain_gen as CH
     from kvt.data.pool import haystack_candidates
@@ -2080,17 +1955,16 @@ def _build_added_chain(model: str, context_len: int, answers_cap: int, pin: str,
 # ------------------------------------------------------------------------------------------------- tasks family
 TASKS_FAMILY = "tasks"
 TASKS_SALT = "generic-tasks-v1"
-TASKS_ROWS, TASKS_HELDOUT = 590, 45   # copy's size: 590 / 1,970 = 29.9%; held out 45 / 145, train 545 / 1,825
-TASKS_SIDES = ("stream",)             # code / web / dialogue: the stream side of the long units pin
-TASKS_CHAT_SIDES = ("selfstudy", "stream")   # chat: v1's unused self-study prefixes + the stream side (never pool)
+TASKS_ROWS, TASKS_HELDOUT = 590, 45
+TASKS_SIDES = ("stream",)
+TASKS_CHAT_SIDES = ("selfstudy", "stream")  # never the pool side
 TASKS_EXCLUDE_PROMPT_PINS = (*COPY_EXCLUDE_PROMPT_PINS, "generic-selfstudy-copy-qwen3-v1")
 TASKS_EXCLUDE_POOL_PINS = COPY_EXCLUDE_POOL_PINS
 TASKS_CARRY_PIN = "generic-selfstudy-copy-qwen3-v1"
 CHAT_UNITS_PIN = "generic-selfstudy-chat-units-v1"
-TASKS_MIN_DOC = 200                   # context tokens at least (a row needing fewer is not built from that doc)
-TASKS_SCAN = 4000                     # candidate units tried per row at most
-# Rows per (subtype, source) over the whole family (the judge's spec; 590 rows): the held-out block gets each
-# subtype's largest-remainder share of n_heldout, each source within it likewise; train = the rest.
+TASKS_MIN_DOC = 200
+TASKS_SCAN = 4000
+# Rows per (subtype, source) over the whole family; held-out by largest remainder.
 TASKS_SHARES: dict[str, dict[str, int]] = {
     "next": {"code": 25, "web": 25, "dialogue": 10, "chat": 10},
     "span": {"web": 20, "dialogue": 15, "code": 15},
@@ -2106,8 +1980,8 @@ TASKS_SHARES: dict[str, dict[str, int]] = {
 TASKS_KINDS = {("count", "code"): ("term", "topids", "defs"), ("count", "dialogue"): ("term", "speakers"),
                ("count", "web"): ("term", "years"),
                ("xref", "code"): ("defof", "callers", "defof", "callers", "alias", "defof", "callers", "alias")}
-TASKS_MIN_LOG2 = {("xref", "code"): 11.0, ("turn", "chat"): 11.0, ("chatrecall", "chat"): 11.0}  # >= 2,048 tokens
-TASKS_Q_EST = {"order": 220, "count": 40, "span": 50}           # question tokens guessed before the first cut
+TASKS_MIN_LOG2 = {("xref", "code"): 11.0, ("turn", "chat"): 11.0, ("chatrecall", "chat"): 11.0}
+TASKS_Q_EST = {"order": 220, "count": 40, "span": 50}  # question tokens guessed before the first cut
 POSITION_SUBTYPES = ("next", "span", "kth", "turn", "locate", "chatrecall")
 
 
@@ -2122,7 +1996,7 @@ def _largest_remainder(total: int, weights: Mapping[str, int]) -> dict[str, int]
 
 
 def _round_robin(counts: Mapping[tuple[str, str], int]) -> list[tuple[str, str]]:
-    """``counts`` spread evenly: position i takes the pair with the largest deficit c (i + 1) / n - taken."""
+    """``counts`` spread evenly: position i takes the pair with the largest deficit."""
     n = sum(counts.values())
     taken = dict.fromkeys(counts, 0)
     keys = list(counts)
@@ -2135,11 +2009,8 @@ def _round_robin(counts: Mapping[tuple[str, str], int]) -> list[tuple[str, str]]
 
 
 def tasks_schedule(n_add: int, n_held: int) -> list[dict[str, Any]]:
-    """Row k's (subtype, source, kind, clause, absent): held-out rows 0..n_held - 1, then train rows; shares of
-    :data:`TASKS_SHARES` scaled to ``n_add`` (exact at 590), held-out by largest remainder per subtype and per source;
-    within a block a weighted round-robin. Kinds of count / xref rows cycle per (subtype, source); quoted subtypes
-    (next, kth, order, who-said xref) carry the optional absent clause on local indices j % 10 in {2, 5, 8} and are
-    absent at j % 10 == 5 (10%)."""
+    """Row k's (subtype, source, kind, clause, absent): held-out rows first, shares of :data:`TASKS_SHARES` scaled to
+    ``n_add``."""
     tot_sub = _largest_remainder(n_add, {s: sum(v.values()) for s, v in TASKS_SHARES.items()})
     held_sub = _largest_remainder(n_held, tot_sub)
     blocks = []
@@ -2170,11 +2041,7 @@ def tasks_schedule(n_add: int, n_held: int) -> list[dict[str, Any]]:
 
 
 def _chat_convs(fit: BudgetFit, exclude: set[str], salt: str) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """The chat conversation candidates: pin CHAT_UNITS_PIN rows on TASKS_CHAT_SIDES minus ``exclude`` (v1's chat
-    units), each with ``plain`` = its plain transcript (:func:`kvt.data.tasks_gen.plain_conversation`, golds only; a
-    unit that cannot be rendered cleanly is dropped and counted) and ``messages`` = its real turns (user prompt and
-    assistant answer stripped as in the transcript, the answer's reasoning kept: kvt.data.chatunits), in sha256(salt
-    \\0 chat \\0 uid) order."""
+    """The chat conversation candidates (minus ``exclude``) with plain transcripts and real turns, in salted order."""
     from kvt.data import tasks_gen as TG
 
     man, sha, rows = read_pin(CHAT_UNITS_PIN)
@@ -2199,9 +2066,7 @@ def _chat_convs(fit: BudgetFit, exclude: set[str], salt: str) -> tuple[list[dict
 
 
 def special_token_rows(tok: Any, texts: Mapping[str, str]) -> dict[str, list[int]]:
-    """Per row id: the ids of the receiver tokenizer's special / added tokens (``all_special_ids`` = the stage-2
-    loader's check in kvt.data.examples, plus every added-vocabulary id such as Qwen3's ``<think>``) that the row's
-    text encodes to (``add_special_tokens=False``); only rows with at least one are returned."""
+    """Per row id: the receiver's special / added token ids its text encodes to; only rows with at least one."""
     from kvt.data.fastbuild import pmap
     from kvt.models.chat import encode
 
@@ -2209,14 +2074,12 @@ def special_token_rows(tok: Any, texts: Mapping[str, str]) -> dict[str, list[int
     get_added = getattr(tok, "get_added_vocab", None)
     if callable(get_added):
         special |= {int(i) for i in get_added().values()}
-    hits = pmap(lambda t: [i for i in encode(tok, t) if i in special], list(texts.values()))   # forked workers
+    hits = pmap(lambda t: [i for i in encode(tok, t) if i in special], list(texts.values()))
     return {rid: hit for rid, hit in zip(texts, hits, strict=True) if hit}
 
 
 def mrcr_whole_bins(window: int) -> int:
-    """The highest MRCR bin whose conversations fit the receiver's window entirely (bin b = 4k * 2^b .. 4k * 2^(b+1)
-    tokens): their whole histories are decontaminated, longer ones by their user requests only (F11: Qwen3's 32,768
-    window -> bins 0-2, the rule of the v2 build)."""
+    """The highest MRCR bin whose conversations fit the receiver's window entirely."""
     b = -1
     while b < 7 and 4096 * 2 ** (b + 2) <= window:
         b += 1
@@ -2224,9 +2087,7 @@ def mrcr_whole_bins(window: int) -> int:
 
 
 def _mrcr_ngrams(window: int) -> Any:
-    """Word 13-gram hashes (kvt.data.longdoc.ngram_hashes) of the MRCR eval items: every user request (the asks and
-    the histories' user turns) of the 240 picked items, plus every message of the items whose conversation fits the
-    receiver's ``window`` (:func:`mrcr_whole_bins`)."""
+    """Word 13-gram hashes of the MRCR eval items' user requests (+ whole conversations that fit ``window``)."""
     import numpy as np
 
     from kvt.config.load import load_globals
@@ -2240,13 +2101,12 @@ def _mrcr_ngrams(window: int) -> Any:
     for r in recs:
         texts.append(str(r.fields["ask"]))
         texts += [m.content for m in r.history if int(r.meta["bin"]) <= whole or m.role == "user"]
-    parts = pmap(ngram_hashes, texts)                 # forked workers (fast builds)
+    parts = pmap(ngram_hashes, texts)
     return np.unique(np.concatenate(parts)) if parts else np.empty(0, dtype=np.uint64), len(recs)
 
 
 def _locomo_ngrams() -> Any:
-    """Word 13-gram hashes of every LoCoMo conversation (pin eval-locomo-v1: every turn, caption and QA; LoCoMo is
-    never training data, 2026-10-24) and the number of conversations."""
+    """Word 13-gram hashes of every LoCoMo conversation and the number of conversations."""
     import numpy as np
 
     from kvt.data.longdoc import ngram_hashes
@@ -2257,8 +2117,7 @@ def _locomo_ngrams() -> Any:
 
 
 def _eval_prompt_ngrams(n: int = 8) -> tuple[set[tuple[str, ...]], dict[str, int]]:
-    """Word n-grams of every eval prompt string: every string value of configs/evals/*.toml, every RULER question
-    (4k file of the eval-longctx pin), every MRCR ask of the eval set and every LoCoMo question (eval-locomo-v1)."""
+    """Word n-grams of every eval prompt string (eval configs, RULER, MRCR asks, LoCoMo questions)."""
     import tomllib
 
     from kvt.config.load import load_globals
@@ -2301,18 +2160,7 @@ def _eval_prompt_ngrams(n: int = 8) -> tuple[set[tuple[str, ...]], dict[str, int
 def tasks_rows(docs: Mapping[str, Sequence[Doc]], convs: Sequence[Mapping[str, Any]], carry: Sequence[dict[str, Any]],
                n_add: int, n_held: int, fit: BudgetFit, salt: str, *, mrcr: Any = None,
                log: Callable[[str], None] = print) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
-    """``n_add`` rows of the tasks family in k order: (pin rows, sidecar records, counts). ``docs`` = the candidate
-    documents per source (:class:`Doc`: a repo's files / a FineWeb doc / a meeting's segments), in salted order; ``convs`` = the chat
-    conversation units in salted order; ``carry`` = copy's table / log rows to carry (pin row + facts, in carry order).
-
-    Row k: ``rng = Random(sha256(salt \\0 row \\0 k))``; first draw u -> whole-prompt target ``round(2 ** (10 + 3u))``
-    (``2 ** (11 + 2u)`` for xref-code / turn-chat / chatrecall), capped at L - A; second draw v -> the anchor position:
-    u_pos = (rank + v) / N over the block's N position-bearing rows (rank = sha256(salt \\0 pos \\0 k) order: a
-    stratified uniform), else v. Code / web / dialogue rows take the first unused doc (salted order) whose natural
-    length >= need + 64, cut by head_cut so the whole prompt (question included) is <= the target, the generator run
-    on the cut (Random(sha256(salt \\0 gen \\0 k))); None -> the next unused doc. Chat rows pack whole conversations
-    up to the target; the row stores their real turns (``messages``, empty ``context``: the receiver renders them in
-    its own chat format) and the generator / verifier run on their plain transcript (sidecar ``plain``)."""
+    """``n_add`` rows of the tasks family in k order: (pin rows, sidecar records, counts); each row is seeded by k."""
     import math
     import random
 
@@ -2321,7 +2169,7 @@ def tasks_rows(docs: Mapping[str, Sequence[Doc]], convs: Sequence[Mapping[str, A
 
     F = TASKS_FAMILY
     sched = tasks_schedule(n_add, n_held)
-    for blk in (True, False):     # stratified anchor positions per block
+    for blk in (True, False):
         pb = [s for s in sched if s["heldout"] == blk and (s["subtype"] in POSITION_SUBTYPES
                                                             or (s["subtype"] == "xref" and s["source"] == "dialogue"))]
         for rank, s in enumerate(sorted(pb, key=lambda s: _hs(salt, "pos", str(s["k"])))):
@@ -2410,7 +2258,7 @@ def tasks_rows(docs: Mapping[str, Sequence[Doc]], convs: Sequence[Mapping[str, A
         rid = f"{F}:{sub}:{uid}#0"
         if msgs is None:
             rows.append({"id": rid, "family": F, "context": ctx, "fill": {"question": task.question}})
-        else:            # a chat row: real prior turns (decision 6b); the transcript stays in the sidecar
+        else:
             rows.append({"id": rid, "family": F, "context": "", "fill": {"question": task.question},
                          "messages": msgs})
         side.append({"id": rid, "k": k, "subtype": sub, "source": src, "kind": task.detail.get("kind", s["kind"]),
@@ -2437,7 +2285,7 @@ def tasks_rows(docs: Mapping[str, Sequence[Doc]], convs: Sequence[Mapping[str, A
 def _realise_doc(fit: BudgetFit, F: str, sub: str, src: str, text: str, target: int, seed: int, u_pos: float,
                  q_tok: int, opts: Mapping[str, Any], known: dict[str, tuple[int, bool]], uid: str
                  ) -> tuple[str, Any, int] | None:
-    """(context, task, whole-prompt tokens) of one row on one document, or None (too short / no task)."""
+    """(context, task, whole-prompt tokens) of one row on one document, or None."""
     import random
 
     from kvt.data import tasks_gen as TG
@@ -2469,12 +2317,8 @@ def _realise_chat(fit: BudgetFit, F: str, sub: str, convs: Sequence[Mapping[str,
                   conv_tok: dict[str, int], clean: Callable[[Mapping[str, Any]], bool], target: int, seed: int,
                   u_pos: float, opts: Mapping[str, Any], prng: Any, fails: Counter[str]
                   ) -> tuple[str, list[str], tuple[str, Any, int], list[dict[str, str]]] | None:
-    """A chat row: whole conversations packed (salted order, unused, MRCR-clean) while their tokens (as the receiver
-    renders them as prior turns) fit the target (at most 8; turn / chatrecall: at least 3, each at most a third of the
-    budget; chatrecall: at least 2 of one AM category), shuffled by ``prng``; the generator runs on their plain
-    transcripts joined by a blank line, the row's whole prompt = their real turns + the question as a new user turn
-    (:meth:`BudgetFit.chat_prompt_tokens`). Up to 20 packings (each skipping the previous packing's first
-    conversation). Returns (first uid, uids, (transcript, task, prompt tokens), the real turns)."""
+    """A chat row from whole conversations packed to the target; returns (first uid, uids, (transcript, task, prompt
+    tokens), real turns)."""
     import random
 
     from kvt.data import tasks_gen as TG
@@ -2536,8 +2380,7 @@ def _realise_chat(fit: BudgetFit, F: str, sub: str, convs: Sequence[Mapping[str,
 
 
 def tasks_counts(side: Sequence[Mapping[str, Any]]) -> tuple[dict[str, Any], list[str]]:
-    """(the provenance's tasks_counts, gate failures): rows by subtype x source, token quantiles per subtype, the
-    relative-position decile histogram, look-alike-after / absent / near-duplicate shares."""
+    """(tasks_counts, gate failures): rows by subtype x source, token quantiles and position / share stats."""
     out: dict[str, Any] = {"rows_by_subtype_source": {}, "tokens": {}}
     subs = sorted({s["subtype"] for s in side}, key=lambda x: list(TASKS_SHARES).index(x))
     for st in subs:
@@ -2575,8 +2418,7 @@ def tasks_counts(side: Sequence[Mapping[str, Any]]) -> tuple[dict[str, Any], lis
 def config_toml_tasks(name: str, prov: Mapping[str, Any], *, model: str, context_len: int, answers_cap: int,
                       n_add: int, n_heldout_add: int, n_rows: int, n_heldout: int, salt: str,
                       root: Path | None = None) -> str:
-    """``configs/prompts/<name>.toml`` of a v1 + tasks set: v1's families / templates / assign / assemble verbatim plus
-    the tasks family (one template ``{question}``), and the provenance."""
+    """``configs/prompts/<name>.toml`` of a v1 + tasks set."""
     src = ((root or paths.configs_dir()) / "prompts" / f"{TEMPLATE_SET}.toml").read_text()
     i, j = src.index("# Row r of family f gets template"), src.index("# How the contexts were BUILT")
     body = src[i:j].rstrip() + "\n"
@@ -2609,8 +2451,7 @@ def config_toml_tasks(name: str, prov: Mapping[str, Any], *, model: str, context
 
 
 def _carry_rows(n_held: int, n_train: int) -> tuple[list[tuple[dict[str, Any], dict[str, Any]]], str, str]:
-    """Copy's first table / log rows (copy order) of its held-out block (n_held: table, table, log, ... by the
-    TASKS ratio 21 table : 19 log) and of its train block: (pin row, facts) pairs, held-out first."""
+    """Copy's first table / log rows of its held-out and train blocks: (pin row, facts) pairs, held-out first."""
     man, sha, rows = read_pin(TASKS_CARRY_PIN, "contexts.jsonl")
     facts = json.loads(bytes(read_bytes(paths.hot(paths.data_rel(TASKS_CARRY_PIN)) / "copy_facts.json")))
     fby = {f["id"]: f for f in facts}
@@ -2634,13 +2475,8 @@ def _build_added_tasks(model: str, context_len: int, answers_cap: int, pin: str,
                        salt: str, cache_dir: Path | None = None, config_out: Path | None = None,
                        log: Callable[[str], None] = print, check_evals: bool = True,
                        gates: bool = True) -> dict[str, Any]:
-    """``pin`` = generic-selfstudy-v1's rows verbatim + ``n_add`` tasks rows (:func:`tasks_rows`): held-out block =
-    v1's first 100 rows :func:`interleave`-d with tasks rows 0..n_heldout_add - 1, then v1's 1,280 train rows with the
-    rest. Writes ``data/<pin>/{contexts.jsonl, tasks_facts.json, MANIFEST.json}`` (+ the TOML). The build refuses
-    when a gate fails (:func:`tasks_counts`), a question holds a banned phrase, a phrasing shares a word 8-gram with
-    an eval prompt string, or a used chat conversation shares a word 13-gram with the MRCR eval items
-    (``check_evals=False``: the last two checks are skipped, for fixture builds without the eval data pin;
-    ``gates=False``: the statistical gates are reported, not enforced, for fixture builds of a few dozen rows)."""
+    """v1's rows verbatim + ``n_add`` tasks rows; refuses on failed gates, banned phrases or eval n-gram overlap
+    (``check_evals`` / ``gates`` relax this for fixtures)."""
     from kvt.config.load import load_prompts
     from kvt.data import tasks_gen as TG
     from kvt.data.pool import haystack_candidates
@@ -2675,7 +2511,7 @@ def _build_added_tasks(model: str, context_len: int, answers_cap: int, pin: str,
                           mrcr_whole_bins=mrcr_whole_bins(window))
         import numpy as np
 
-        loc, n_conv = _locomo_ngrams()        # LoCoMo (2026-10-24): the same 13-gram check as MRCR, whole conversations
+        loc, n_conv = _locomo_ngrams()
         mrcr = np.unique(np.concatenate([mrcr, loc]))
         ngram_info.update(locomo_conversations=n_conv, locomo_13grams=int(len(loc)))
         log(f"[selfstudy] tasks: eval 8-gram check passed ({ngram_info})")
@@ -2703,8 +2539,8 @@ def _build_added_tasks(model: str, context_len: int, answers_cap: int, pin: str,
         raise AssertionError("tasks build gates failed: " + "; ".join(gate_fail))
     out = interleave(base[:N_HELDOUT], trows[:n_heldout_add]) + interleave(base[N_HELDOUT:], trows[n_heldout_add:])
     user_texts = {}
-    for r in out:     # the stage-2 loader's texts (kvt.data.examples): v1 rows assembled, tasks rows ctx + question
-        if "messages" in r:          # a chat row: every message's content and reasoning + the question
+    for r in out:
+        if "messages" in r:
             user_texts[r["id"]] = "\n\n".join([*(t for m in r["messages"] for t in (m["content"],
                                                                                       m.get("reasoning", "")) if t),
                                                 r["fill"]["question"]])
@@ -2870,11 +2706,7 @@ def _build_added_tasks(model: str, context_len: int, answers_cap: int, pin: str,
 
 
 def pin_chat_units(draw: Path) -> Path:
-    """Pin the legacy builder's AM-Qwen3 draw (seed 1, 6,000 rows of ``{file, start, category, id, prefix,
-    response}``) as ``data/generic-selfstudy-chat-units-v1/units.jsonl``: one row per conversation on the self-study
-    and stream sides (sha256('generic-v1\\0side\\0' + uid)[:8] % 10 >= 1; never the pool side 0), ``text`` = prefix +
-    response verbatim (stage-1's chat unit text). Checked: the self-study side's prefixes equal the units pin's chat
-    prefixes (the same draw)."""
+    """Pin the legacy AM-Qwen3 chat draw (self-study + stream sides) as ``data/generic-selfstudy-chat-units-v1/``."""
     payload_in = bytes(read_bytes(draw))
     raw = [json.loads(x) for x in payload_in.split(b"\n") if x.strip()]
     _sha, units = read_units()
@@ -2923,8 +2755,7 @@ def multichat_command(model: str, base: str, pool_pin: str, context_len: int, an
 
 def config_toml_multichat(name: str, prov: Mapping[str, Any], *, base: str, cmd: str, n_rows: int, units_pin: str,
                           root: Path | None = None) -> str:
-    """``configs/prompts/<name>.toml``: ``base``'s families / templates / assign / assemble verbatim + the multichat
-    family (one template ``{ask}``: each row's final user turn is its fill), and the provenance."""
+    """``configs/prompts/<name>.toml``: ``base``'s blocks verbatim + the multichat family."""
     src = ((root or paths.configs_dir()) / "prompts" / f"{base}.toml").read_text()
     i, j = src.index("# Row r of family f gets template"), src.index("# How the contexts were BUILT")
     what = (f"{name}: {base}'s 1,380 rows verbatim (same ids, contexts, instructions; their own length rule) plus a "
@@ -2948,13 +2779,8 @@ def config_toml_multichat(name: str, prov: Mapping[str, Any], *, base: str, cmd:
 def build_multichat(model: str, base: str, pool_pin: str, context_len: int, answers_cap: int, pin: str, *,
                     cache_dir: Path | None = None, config_out: Path | None = None,
                     log: Callable[[str], None] = print, jobs: int | None = None) -> dict[str, Any]:
-    """``pin`` = prompt set ``base``'s rows verbatim (the receiver's own v1 / v2 set) + 276 multichat rows
-    (:func:`kvt.data.multichat.stage2_rows`; conversations of the pair's stage-1 pool ``pool_pin`` excluded by uid),
-    interleaved as row i = FAMILIES_MC[i % 6] (base row j -> 6 * (j // 5) + j % 5; held-out = the first 120 = 20 per
-    family). Writes ``data/<pin>/{contexts.jsonl, multichat_rows.json, MANIFEST.json}`` (+ the TOML). Fast build
-    (same rows): the history ladders are each exchange tokenized once (:meth:`BudgetFit.history_ladder`, checked),
-    the scan stops when the bins are full, and the tokenization runs in ``jobs`` forked workers (default ``min(cores,
-    32)``); a whole prompt is never tokenized twice."""
+    """``base``'s rows verbatim + 276 multichat rows interleaved as row i = FAMILIES_MC[i % 6]; writes the pin +
+    TOML."""
     from kvt.config.load import load_prompts
     from kvt.data import multichat as MC
     from kvt.data.sources import read_pin_shared
@@ -2974,15 +2800,15 @@ def build_multichat(model: str, base: str, pool_pin: str, context_len: int, answ
     if len(base_rows) != per * len(FAMILIES) or [r["family"] for r in base_rows[:5]] != list(FAMILIES):
         raise ValueError(f"base set {base}: {len(base_rows)} rows are not {len(FAMILIES)} interleaved families")
     excl = pool_exclusion(pool_pin)
-    units_pin = str(read_pin(pool_pin)[0]["provenance"]["multichat_build"]["units"]["pin"])   # the pool's own units
-    _um, units_sha, units = read_pin_shared(units_pin)        # (read once: pool_exclusion read it too)
+    units_pin = str(read_pin(pool_pin)[0]["provenance"]["multichat_build"]["units"]["pin"])
+    _um, units_sha, units = read_pin_shared(units_pin)
     cands = [u for u in units if u["uid"] not in excl["uids"]]
     log(f"[multichat] {len(units):,} units, {len(units) - len(cands)} in stage-1 pool {pool_pin} excluded")
 
     def prompt_tokens(msgs: Sequence[Mapping[str, str]], ask: str) -> int:
         try:
             return fit.chat_prompt_tokens(MULTICHAT_FAMILY, msgs, ask)
-        except ValueError:          # the history / final turn boundary is not a token boundary: not built
+        except ValueError:  # history / final turn boundary is not a token boundary: not built
             return fit.budget + 1
 
     rows, counts = MC.stage2_rows(cands, per, history_tokens=lambda m: fit.history_tokens(MULTICHAT_FAMILY, m),
@@ -2992,7 +2818,7 @@ def build_multichat(model: str, base: str, pool_pin: str, context_len: int, answ
                                   prompt_estimate=lambda ask, h: fit.chat_prompt_estimate(MULTICHAT_FAMILY, ask, h))
     log(f"[multichat] stage-2 rows ({time.time() - t0:.0f}s)")
     side = [{"id": r["id"], **r.pop("_meta"), **r["fill"]} for r in rows]
-    mc_tokens = [r.pop("_prompt_tokens") for r in rows]       # exact (checked by stage2_rows)
+    mc_tokens = [r.pop("_prompt_tokens") for r in rows]  # exact (checked by stage2_rows)
     by_fam = {f: [r for r in base_rows if r["family"] == f] for f in FAMILIES}
     by_fam[MULTICHAT_FAMILY] = rows
     out: list[dict[str, Any]] = []

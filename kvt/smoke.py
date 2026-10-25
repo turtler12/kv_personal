@@ -1,12 +1,8 @@
-"""``kvt smoke``: quick fidelity checks on real (GPU) or tiny (CPU) models, float/GPU-noise tolerance.
+"""``kvt smoke``: quick fidelity checks on real (GPU) or tiny (CPU) models.
 
-* :func:`smoke_model` (S1, every model): the adapter loads (which runs its RoPE self-check), then a random doc of
-  ``length`` tokens is prefilled natively; the cache goes through ``to_slots`` -> ``from_slots`` (RoPE stripped in
-  fp32 and re-applied) and both caches decode the last token and ``greedy`` more tokens. Pass = next-token KL below
-  ``KL_PASS`` and at least ``AGREE_PASS`` of the greedy tokens equal.
-* :func:`smoke_pair` (a pair + one of its maps): the receiver decodes over the mapped prefix and over its own prefill
-  of the same doc; reports the next-token KL and greedy agreement (a map's quality, not a pass rule) and passes when
-  the mapped logits are finite.
+* :func:`smoke_model`: native cache vs its ``to_slots`` -> ``from_slots`` round trip; pass = next-token KL < ``KL_PASS``
+  and greedy agreement >= ``AGREE_PASS``.
+* :func:`smoke_pair`: receiver over a mapped prefix vs its own prefill; reports KL/agreement, passes if logits finite.
 """
 
 from __future__ import annotations
@@ -20,7 +16,7 @@ import torch.nn.functional as F
 from kvt.config.schema import ModelSpec, SpeedConfig
 
 KL_PASS = 1e-3
-AGREE_PASS = 30 / 32          # PLAN S1: 32-token greedy agreement >= 30
+AGREE_PASS = 30 / 32          # 32-token greedy agreement >= 30
 
 
 def _load(spec: ModelSpec, devices: tuple[str, ...] | None, length: int):  # noqa: ANN202 - a ModelAdapter

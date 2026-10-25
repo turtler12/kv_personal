@@ -1,38 +1,8 @@
-"""Tensor parallelism of the MLA (+ DSA) MoE text models of ``kvt.models.mla_dsa`` (GLM-4.7-Flash ``glm4_moe_lite``,
-GLM-5.3 ``glm_moe_dsa``; ``docs/TP.md``): head-sharded attention, expert-parallel MoE (:mod:`kvt.dist.moe`),
-tensor-parallel dense MLPs, and a streamed sharded loader (a whole 745 GB checkpoint never sits in one process).
+"""Tensor parallelism of the MLA (+ DSA) MoE models of ``kvt.models.mla_dsa`` (``docs/TP.md``).
 
-**Layout** (rank r of ``world``, :func:`mla_plan`): attention heads ``q_slice(H, 1, world, r)``: ``q_b_proj`` (or
-``q_proj`` when ``q_lora_rank`` is None) and ``kv_b_proj`` column-parallel by head, ``o_proj`` row-parallel (+
-all-reduce, a forward hook, so the absorbed decode's ``o_proj`` call reduces too); ``q_a_proj``,
-``kv_a_proj_with_mqa``, every norm, the rotary module and the DSA indexer (``wq_b``, ``wk``, ``k_norm``,
-``weights_proj``) are replicated, so the latent, the rope key and the indexer key (the cache, the slots) are
-REPLICATED and every rank's indexer picks the identical top-k from identical inputs. Dense MLPs: gate / up
-column-parallel, down row-parallel (+ all-reduce). MoE blocks: :mod:`kvt.dist.moe`. Embeddings, final norm and
-``lm_head`` replicated: identical logits on every rank. FP8 weights (GLM-5.3, 128 x 128 blocks) are cut with their
-``weight_scale_inv`` blocks; a cut that splits a block is refused (every GLM-5.3 cut at world <= 32 is aligned:
-2 heads x (192 + 256) rows = 7 blocks).
-
-**Expert-only mode** (:func:`mla_mode` = ``"experts"``: the world does not divide the heads, e.g. GLM-4.7-Flash's 20
-heads on 8 ranks): the attention is NOT cut (every rank holds and runs every head, no all-reduce after ``o_proj``),
-while the MoE blocks stay expert-parallel and the dense MLPs tensor-parallel as above, so the residual stream is still
-identical on every rank. The plan's ``q`` is then every head. Inference only (a SOURCE: prefill / ``to_slots``, or an
-eval receiver): with the attention whole, a frozen prefix's slot gradient is already whole on every rank, which the
-stage-2 gradient sync would count ``world`` times, so a training load refuses it (``MlaDsaAdapter.load``).
-
-**The plan seen by the rest of kvt** is a :class:`~kvt.dist.shard.ShardPlan` with ONE KV head (``n_kv = 1``,
-``kv = slice(0, 1)`` on every rank): MLA is MQA over the shared latent, and that KV head is replicated over all ranks
-(the ``world > n_kv`` case of ``docs/TP.md``). So whole-slot views (``kvt.stats.gather``: keep rank 0's copy),
-``SlotMap.shard`` (1 head block = this rank's) and the stage-2 ``GradSync`` (a replicated head's gradient is summed
-over the ranks holding it: each rank's slot gradient covers its query heads only) need no MLA case. Slots and
-``to_slots`` / ``from_slots`` are the whole model's.
-
-**Loading** (:func:`load_sharded`): a meta-device model (FP8 modules swapped in by transformers' own FP8 quantizer
-preprocessing, exactly as ``from_pretrained`` does), sharded by :func:`shard_mla_model`, then every checkpoint tensor
-streamed onto ``device``: replicated tensors whole, sliced ones read as their slice only (``safe_open.get_slice``),
-routed experts only for this rank's experts (the checkpoint's per-expert ``experts.<e>.{gate,up,down}_proj`` merged
-into the fused 3-D tensors as transformers' ``qwen2_moe`` conversion does: gate rows then up rows), MTP layers past
-``num_hidden_layers`` skipped. TP = 1 never comes here (``from_pretrained`` as before).
+Head-sharded attention (or whole attention in ``"experts"`` mode when the world does not divide the heads),
+expert-parallel MoE, tensor-parallel dense MLPs, and a streamed sharded loader. The latent / rope / indexer keys stay
+REPLICATED, so the plan exposes ONE replicated KV head (``n_kv = 1``) and the rest of kvt needs no MLA case.
 """
 
 from __future__ import annotations
@@ -64,25 +34,20 @@ def _dense_mlp(mlp: nn.Module) -> bool:
     return all(hasattr(mlp, n) for n in ("gate_proj", "up_proj", "down_proj")) and not is_moe(mlp)
 
 
-# ------------------------------------------------------------------------------------------------- plan
 FORCE_MODE: Literal["heads", "experts"] | None = None
 """Tests only: the :func:`mla_mode` of every world > 1 (e.g. ``"experts"`` on a model whose heads do split, to check
 the expert-only split against TP 1 on the GPUs at hand)."""
 
 
 def mla_mode(cfg: Any, world: int) -> Literal["heads", "experts"]:
-    """How ``world`` ranks split the MLA model of ``cfg``: ``"heads"`` when they divide the attention heads (and at
-    world 1), else ``"experts"`` (attention whole on every rank; module doc). Matches
-    ``kvt.models.placement.TpDims.mode`` (whose expert-only types are those this loader supports)."""
+    """``"heads"`` when ``world`` divides the attention heads (or is 1), else ``"experts"`` (attention whole)."""
     if world > 1 and FORCE_MODE is not None:
         return FORCE_MODE
     return "heads" if world == 1 or int(_text(cfg).num_attention_heads) % world == 0 else "experts"
 
 
 def mla_plan(model: nn.Module, rank: int, world: int) -> ShardPlan:
-    """The :class:`ShardPlan` of an MLA MoE causal LM (``model.model.layers``; real or meta tensors) for ``rank``:
-    ``n_kv = 1`` replicated (module doc), the local query heads (every head in :func:`mla_mode` ``"experts"``), and
-    per sliced tensor name its (dim, slice)."""
+    """The :class:`ShardPlan` of an MLA MoE causal LM for ``rank``: ``n_kv = 1`` replicated, local query heads, cuts."""
     text = _text(model.config)
     n_q = int(text.num_attention_heads)
     heads = mla_mode(text, world) == "heads"
@@ -113,12 +78,8 @@ def mla_plan(model: nn.Module, rank: int, world: int) -> ShardPlan:
 
 
 def shard_mla_model(model: nn.Module, *, rank: int | None = None, world: int | None = None) -> ShardPlan | None:
-    """Shard ``model`` (real or meta tensors) in place over ``world`` ranks (default: the ``tp`` group) and return its
-    plan (also ``model._kvt_tp``, :func:`kvt.dist.shard.shard_of`); world 1 leaves it untouched and returns None. Local
-    head counts on the attention modules (``num_heads``: the absorbed decode reshapes ``kv_b_proj`` by it), Megatron's
-    f on every attention / dense MLP input, g as a forward hook on ``o_proj`` and on each dense MLP block (outside the
-    block's compiled forward), the MoE blocks expert-parallel. In :func:`mla_mode` ``"experts"`` the attention modules
-    are left whole (no cut, no hook)."""
+    """Shard ``model`` in place over ``world`` ranks and return its plan (also ``model._kvt_tp``); world 1 returns
+    None."""
     rank = tp.rank if rank is None else rank
     world = tp.world if world is None else world
     if world == 1:
@@ -142,18 +103,14 @@ def shard_mla_model(model: nn.Module, *, rank: int | None = None, world: int | N
             if hasattr(mlp, "intermediate_size"):
                 mlp.intermediate_size = int(mlp.gate_proj.weight.shape[0])
             mlp.register_forward_pre_hook(input_hook, with_kwargs=True)
-            mlp.register_forward_hook(reduce_hook)   # on the block: outside its compiled forward (kvt.models.fuse)
+            mlp.register_forward_hook(reduce_hook)   # on the block: outside its compiled forward
     model._kvt_tp = plan
     return plan
 
 
-# ------------------------------------------------------------------------------------------------- loading
 def cached_checkpoint(spec: ModelSpec, n_layers: int) -> tuple[str | None, str | None]:
-    """(checkpoint directory, None) of ``spec`` from the LOCAL cache with every shard holding one of its first
-    ``n_layers`` decoder layers (or a non-layer tensor) present, or (None, why):
-    no Hub request and no download (a rank resolving or fetching 745 GB alone while the others wait in a collective
-    would hold the whole group; the account's Hub API rate limit also fails such calls). Fetch first with
-    ``python -m kvt weights --model <name>``."""
+    """(local checkpoint dir, None) when every needed shard is cached, else (None, why); never touches the Hub, since
+    one rank downloading would stall the group."""
     from kvt import paths
     from kvt.models.fp8_dequant import CheckpointIndex, checkpoint_dir
 
@@ -173,12 +130,7 @@ def cached_checkpoint(spec: ModelSpec, n_layers: int) -> tuple[str | None, str |
 
 @contextmanager
 def fp8_regex_cache(cfg: PretrainedConfig) -> Iterator[None]:
-    """Python's ``re`` compile cache raised (``re._MAXCACHE``, read at call time) to hold every pattern transformers'
-    FP8 quantizer preprocessing matches, then restored. ``should_convert_module`` runs ``re.match(f"{key}\\.")`` and
-    ``re.match(key)`` for every module against every ``modules_to_not_convert`` key: GLM-5.3 lists 541 keys, i.e. 1082
-    patterns, over the stock 512-entry cache, so each match recompiled (~39 s of the 78-layer meta model, ~2 s with
-    the cache). Only the compile cache changes: same patterns, same matches, same modules. A no-op without an FP8
-    ``quantization_config`` or when the stock cache already fits."""
+    """Temporarily raise ``re._MAXCACHE`` to fit every FP8 ``modules_to_not_convert`` pattern (avoids recompiling)."""
     q = getattr(cfg, "quantization_config", None)
     keys = q.get("modules_to_not_convert") if isinstance(q, dict) else getattr(q, "modules_to_not_convert", None)
     old = re._MAXCACHE
@@ -190,9 +142,7 @@ def fp8_regex_cache(cfg: PretrainedConfig) -> Iterator[None]:
 
 
 def meta_model(cfg: PretrainedConfig, *, dtype: torch.dtype) -> nn.Module:
-    """The whole causal LM of ``cfg`` on the meta device, FP8 modules swapped in when ``cfg`` carries a
-    ``quantization_config`` (transformers' FP8 quantizer preprocessing, the step ``from_pretrained`` runs before
-    loading weights)."""
+    """The causal LM of ``cfg`` on the meta device, FP8 modules swapped in as ``from_pretrained`` would."""
     from transformers import AutoModelForCausalLM
 
     with torch.device("meta"):
@@ -209,8 +159,7 @@ def meta_model(cfg: PretrainedConfig, *, dtype: torch.dtype) -> nn.Module:
 
 
 def _target_dtype(name: str, meta: Tensor, got: Tensor, strict_fp32: tuple[str, ...]) -> torch.dtype:
-    """The dtype a checkpoint tensor takes: FP8 stays FP8 (and must be expected so), scales keep their stored dtype,
-    ``_keep_in_fp32_modules_strict`` tensors float32, the rest the meta model's dtype."""
+    """Checkpoint tensor dtype: FP8 and scales as stored, strict-fp32 modules float32, else the meta model's."""
     fp8 = got.element_size() == 1 and got.is_floating_point()
     if fp8 != (meta.element_size() == 1 and meta.is_floating_point()):
         raise TypeError(f"{name}: checkpoint {got.dtype} vs model {meta.dtype} (FP8 modules_to_not_convert mismatch)")
@@ -222,7 +171,7 @@ def _target_dtype(name: str, meta: Tensor, got: Tensor, strict_fp32: tuple[str, 
 
 
 def _read(handle: Any, key: str, cut: tuple[int, slice] | None) -> Tensor:
-    """Checkpoint tensor ``key`` (its ``cut`` only: a slice read, never the whole tensor)."""
+    """Checkpoint tensor ``key``, reading only its ``cut``."""
     if cut is None:
         return handle.get_tensor(key)
     dim, s = cut
@@ -233,9 +182,7 @@ def _read(handle: Any, key: str, cut: tuple[int, slice] | None) -> Tensor:
 
 def load_sharded(spec: ModelSpec, cfg: PretrainedConfig, *, device: torch.device | str,
                  dtype: torch.dtype = torch.bfloat16) -> nn.Module:
-    """This rank's shard of ``spec`` (an MLA MoE checkpoint, bf16 or FP8 native) on ``device``, eval mode, frozen
-    (module doc). ``cfg`` = the (FP8-fixed) config ``MlaDsaAdapter.load`` built. The checkpoint directory is
-    resolved by rank 0 (:func:`cached_checkpoint`) and shared."""
+    """This rank's shard of ``spec`` on ``device``, streamed tensor by tensor; eval mode, frozen."""
     from safetensors import safe_open
 
     from kvt.models.fp8_dequant import CheckpointIndex
@@ -253,7 +200,7 @@ def load_sharded(spec: ModelSpec, cfg: PretrainedConfig, *, device: torch.device
     tied = bool(getattr(_text(cfg), "tie_word_embeddings", False))
     meta = dict(model.named_parameters())
     meta.update((n, b) for n, b in model.named_buffers() if b is not None)
-    expected = set(model.state_dict()) - ({"lm_head.weight"} if tied else set())   # params + persistent buffers
+    expected = set(model.state_dict()) - ({"lm_head.weight"} if tied else set())
     index = CheckpointIndex.of(root)
     fused: dict[str, Tensor] = {}
     pieces: dict[str, int] = {}
@@ -290,7 +237,7 @@ def load_sharded(spec: ModelSpec, cfg: PretrainedConfig, *, device: torch.device
     if missing:
         raise KeyError(f"{spec.name}: {len(missing)} model tensors not in the checkpoint, e.g. {sorted(missing)[:5]}")
     rotary = model.model.rotary_emb
-    model.model.rotary_emb = type(rotary)(config=model.config).to(dev)     # inv_freq float32, computed
+    model.model.rotary_emb = type(rotary)(config=model.config).to(dev)     # inv_freq computed in float32
     if tied:
         model.lm_head.weight = model.model.embed_tokens.weight
     left = [n for n, p in [*model.named_parameters(), *model.named_buffers()] if p.is_meta]
@@ -307,8 +254,7 @@ def load_sharded(spec: ModelSpec, cfg: PretrainedConfig, *, device: torch.device
 def _expert_piece(f: Any, key: str, m: re.Match, plan: ShardPlan, meta: Mapping[str, Tensor],
                   fused: dict[str, Tensor], pieces: dict[str, int], dev: torch.device,
                   strict: tuple[str, ...]) -> None:
-    """One per-expert checkpoint tensor into this rank's fused ``gate_up_proj`` (gate rows, then up rows) /
-    ``down_proj`` (+ ``_scale_inv``), when the expert is local."""
+    """Copy a local expert's checkpoint tensor into the fused ``gate_up_proj`` (gate then up) / ``down_proj``."""
     prefix, e, proj, leaf = m.group("prefix"), int(m.group("e")), m.group("proj"), m.group("leaf")
     target = f"{prefix}.{'down_proj' if proj == 'down_proj' else 'gate_up_proj'}" + (
         "" if leaf == "weight" else "_scale_inv")
@@ -335,7 +281,7 @@ def _expert_piece(f: Any, key: str, m: re.Match, plan: ShardPlan, meta: Mapping[
 
 
 def _set(model: nn.Module, name: str, t: Tensor, meta: Tensor) -> None:
-    """Replace the meta parameter / buffer ``name`` by ``t`` (shapes must agree)."""
+    """Replace the meta parameter / buffer ``name`` by ``t``."""
     if tuple(t.shape) != tuple(meta.shape):
         raise ValueError(f"{name}: checkpoint shape {tuple(t.shape)} != this rank's {tuple(meta.shape)}")
     mod_name, _, leaf = name.rpartition(".")

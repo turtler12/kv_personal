@@ -1,11 +1,6 @@
-"""Optional local-vs-OpenRouter parity report (~20 rows; ``BackendsConfig.parity_n``). Report only: it never blocks a
-pipeline and never changes a key.
-
-For the same prompts it compares the two backends' turns under the LOCAL model: the mean per-token NLL of the
-OpenRouter turn teacher-forced through the local model vs the same for the local samples (a provider whose kernels,
-template or sampling differ shows up as a higher NLL of its text), plus the prompt-token agreement (the provider's
-``prompt_tokens`` vs ``len(prompt_ids)``; critic #23 records rather than asserts it) and the finish / length mix.
-"""
+"""Optional local-vs-OpenRouter parity report (``BackendsConfig.parity_n`` rows); report only, never blocks or keys.
+Compares the mean per-token NLL of each backend's turns under the LOCAL model, prompt-token agreement and the
+finish / length mix."""
 
 from __future__ import annotations
 
@@ -23,8 +18,7 @@ __all__ = ["parity_report", "turn_nll"]
 
 
 def turn_nll(adapter: ModelAdapter, prompt_ids: Sequence[int], turn_ids: Sequence[int]) -> float:
-    """Mean NLL (nats / token, fp32) of ``turn_ids`` after ``prompt_ids`` under ``adapter`` (one teacher-forced
-    pass)."""
+    """Mean NLL (nats / token, fp32) of ``turn_ids`` after ``prompt_ids`` under ``adapter``."""
     if not turn_ids:
         raise ValueError("an empty turn has no NLL")
     ids = torch.tensor([list(prompt_ids) + list(turn_ids)], dtype=torch.long, device=adapter.input_device)
@@ -44,8 +38,7 @@ def _side(adapter: ModelAdapter, rows: Sequence[GenResult], prompts: Mapping[str
 
 def parity_report(adapter: ModelAdapter, *, local: Sequence[GenResult], remote: Sequence[GenResult],
                   prompts: Mapping[str, Sequence[int]], out: Path) -> Mapping[str, object]:
-    """The parity report of ``remote`` (OpenRouter) vs ``local`` rows of the same prompts (``prompts``: row id ->
-    prompt ids), written atomically to ``out`` (JSON) and returned."""
+    """Parity report of ``remote`` vs ``local`` rows of the same prompts, written atomically to ``out`` and returned."""
     ok = [r for r in remote if r.finish != "error"]
     agree = [r.prompt_tokens == r.prompt_tokens_local for r in ok if r.prompt_tokens]
     report: dict[str, object] = {

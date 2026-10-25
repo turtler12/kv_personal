@@ -1,47 +1,10 @@
-"""Stage-2 Example builders and the ONE loss-mask rule (DECISIONS #15 / #19 / #39 / #44); every drop is counted in
+"""Stage-2 Example builders (selfstudy, traces, corpus) and the one loss-mask rule; every drop is counted in
 ``Stage2Data.notes``.
 
-**Layout.** ``prefix`` = what the source prefills; ``cont`` = ``native + tail + turn[:n]``: ``native`` = receiver-native
-prompt tokens (traces: the question; selfstudy under ``mapped = "context"``: the instruction), ``tail`` = the
-assistant-open ids of the row's thinking flag, ``turn`` = the receiver's turn (stored answer, rollout or trace ids).
-
-**Mask** (:func:`turn_mask`; ``Example.loss_rows``, None = every row). Row j is the next-token distribution after
-``cont[j]`` (``globals [stage2] rows``); it carries loss when the token it predicts lies in the supervised span.
-``ChatFormat.split_turn`` gives the turn's think / answer spans; ``cont.supervise`` picks ``think``, ``answer`` or
-``both`` (the whole turn); under ``answer`` an unclosed turn is dropped and counted (``on_unclosed = "drop"``) or
-refused. ``cont.window``: ``turn_prefix`` = the first ``n`` turn tokens are teacher-forced (selfstudy: ``n = length -
-len(tail)``, the tail counts toward ``length``; traces: ``n = length = trace_tokens``) and the span is supervised
-inside them; ``span`` = teacher-force up to the span and keep its first ``length`` tokens. ``supervise_question`` also
-supervises the rows predicting ``native[1:]``.
-The two legacy rules this reproduces (pinned in ``tests/data``):
-
-* selfstudy ``both`` = EVERY row from the one predicting ``tail[0]`` on, the last row (predicting past the window)
-  included: the old ``reasoning_corpus.distill_docs`` docs with the KL at ``logits[-cont_len:]``;
-* traces = the rows predicting the first ``trace_tokens`` trace tokens: rows ``q_len - 1 .. q_len - 2 + T`` (the last
-  prompt row predicts trace[0]; the row after the last kept trace token is not supervised): old ``TraceItem.rows``.
-
-**Kinds.**
-
-* selfstudy (``glm5_map.stage2_docs`` layout): ``prefix`` = the decoding model's chat head + the user text in one
-  piece (``mapped = "context+instruction"``), or ``head + PromptRow.context`` with ``native`` = the instruction encoded
-  on its own (``mapped = "context"``); ``mapped = "context_only"`` (the mapping protocol D27) = ``"context"`` with
-  ``Example.head`` = the chat head's length (its cache rows the receiver's own, ``kvt.maps.bridge.HeadRows``; the
-  prefix must open with the whole head). A chat row (``PromptRow.history``, decision 6b) is
-  ``kvt.models.chat.conversation_ids``: ``prefix`` = the opener + every prior turn in the receiver's format, ``native``
-  = the self-study question as a new final user turn under EVERY ``mapped`` value (F3 / D17; D28: the prior turns'
-  markers stay mapped, only the head is native under ``context_only``). Rows whose prompt
-  exceeds ``prompt_cap`` are skipped and counted (DECISIONS #35); ``mode = "fixed"`` skips (counts) turns shorter
-  than the window. Every stored turn is checked against the prompt it was generated from (``AnswerRow.prompt_sha`` =
-  h16 of the prompt ids + tail). Message / context text never holds special tokens (``chat.check_plain``).
-* traces (old ``task_stage2.build_trace_items``): ``prefix`` / ``native + tail`` = the two pieces of the traces eval's
-  prompt; trace = the row's ``gen_ids``, trailing stop ids removed on thinking-off benches; the ``globals [traces]``
-  filters drop looped / empty rows and keep or drop out-of-budget rows (all counted).
-* corpus (old ``distill.prepare_distill_data``): ``prefix`` = the doc minus its last ``cont.length`` tokens, ``cont`` =
-  those tokens, every row supervised; ``prefix_mix`` = doc i cut to ``P[i % len(P)] + length`` tokens first;
-  ``pair_shuffle = "cross_doc"`` = the SOURCE prefills doc ``(i + 1) mod n`` of the same block (``source_prefix``).
-
-``Stage2Data.inputs_key`` = canonical JSON of the kind's ``run_key`` ``stage2_inputs``.
-"""
+Layout: ``prefix`` = what the source prefills; ``cont = native + tail + turn[:n]`` (receiver-native prompt tokens,
+assistant-open ids, the receiver's turn). Row j is the next-token distribution after ``cont[j]`` and carries loss
+when the token it predicts lies in the supervised span (:func:`turn_mask`); legacy masks are pinned in
+``tests/data``."""
 
 from __future__ import annotations
 
@@ -83,8 +46,8 @@ def stage2_data(kind: str, train: Sequence[Example], heldout: Sequence[Example],
 # ------------------------------------------------------------------------------------------------- the mask
 def turn_mask(cont: ContinuationConfig, fmt: chat.ChatFormat, turn: Sequence[int], *, thinking: bool, native: int,
               tail: int, traces: bool) -> tuple[int, tuple[bool, ...] | None] | str:
-    """(n, loss_rows) for ``cont = native + tail + turn[:n]`` (module docstring; ``fmt`` bound), or the drop reason
-    ``"unclosed"`` / ``"short"`` / ``"unsupervised"`` (no supervised row inside the window)."""
+    """(n, loss_rows) for ``cont = native + tail + turn[:n]``, or the drop reason ``"unclosed"`` / ``"short"`` /
+    ``"unsupervised"``."""
     spans = fmt.split_turn(turn, thinking=thinking)
     if cont.supervise == "answer" and not spans.closed:
         if cont.on_unclosed == "error":
@@ -92,8 +55,7 @@ def turn_mask(cont: ContinuationConfig, fmt: chat.ChatFormat, turn: Sequence[int
         return "unclosed"
     sel = {"think": spans.think, "answer": spans.answer, "both": slice(0, len(turn))}[cont.supervise]
     start = sel.start if cont.window == "span" else 0
-    # "both" with native rows also supervises the row predicting tail[0] (computed natively; under a fully mapped
-    # prefix that row has no logits): one turn token less, so at most cont.length rows are supervised
+    # "both" with native rows also supervises the row predicting tail[0] (one turn token less, so <= cont.length rows)
     both_native = cont.supervise == "both" and not traces and native > 0
     budget = cont.length - (tail if cont.window == "turn_prefix" and not traces else 0) - both_native
     n = min(len(turn), start + budget)
@@ -110,8 +72,8 @@ def turn_mask(cont: ContinuationConfig, fmt: chat.ChatFormat, turn: Sequence[int
 
 def continue_example(ex: Example, turn: Sequence[int], cont: ContinuationConfig, fmt: chat.ChatFormat,
                      tok: PreTrainedTokenizerBase) -> Example | str:
-    """A prompt-only selfstudy example (``cont`` = its native tokens) continued by the receiver's ``turn`` (stored
-    answer or student rollout): ``cont = native + tail + turn[:n]`` with its mask, or the drop reason."""
+    """A prompt-only selfstudy example continued by the receiver's ``turn``: ``cont = native + tail + turn[:n]`` with
+    its mask, or the drop reason."""
     assert ex.thinking is not None
     tail = chat.tail_ids(fmt, tok, ex.thinking)
     got = turn_mask(cont, fmt, turn, thinking=ex.thinking, native=len(ex.cont), tail=len(tail), traces=False)
@@ -128,8 +90,8 @@ def _count(notes: dict[str, object], reason: str, rid: str) -> None:
 # ------------------------------------------------------------------------------------------------- selfstudy
 def _prompts(data: SelfStudyData, prompts: PromptSet, receiver: ModelSpec, tok: PreTrainedTokenizerBase
              ) -> tuple[list[tuple[Example, str]], list[tuple[Example, str]], dict[str, object]]:
-    """(train, held-out) prompt-only examples with the sha of their generation prompt (one-piece user turn + tail),
-    over-cap rows skipped; and the notes."""
+    """(train, held-out) prompt-only examples with the sha of their generation prompt (over-cap rows skipped), and
+    the notes."""
     if prompts.name != data.prompts:
         raise ValueError(f"recipe names prompt set {data.prompts!r}, got {prompts.name!r}")
     fmt = chat.for_spec(receiver)
@@ -157,9 +119,8 @@ def _prompts(data: SelfStudyData, prompts: PromptSet, receiver: ModelSpec, tok: 
                        group=r.id, head=n_head), gen_sha
 
     def head(r: PromptRow, prefix: Sequence[int], flag: bool) -> int | None:
-        """``Example.head`` (D27 under ``mapped = "context_only"``: the receiver's own chat-head rows); None (the row
-        is dropped and counted in ``dropped_head_merge``, D46) when the prefix does not open with the whole head, i.e.
-        the first message's leading whitespace tokenizes together with the head's last token."""
+        """``Example.head`` (the receiver's own chat-head rows); None (row dropped and counted) when the prefix does
+        not open with the whole head."""
         if data.mapped != "context_only":
             return 0
         h = chat.encode(tok, fmt.head_for(flag))
@@ -190,8 +151,7 @@ def _prompts(data: SelfStudyData, prompts: PromptSet, receiver: ModelSpec, tok: 
 
 def selfstudy_prompts(data: SelfStudyData, prompts: PromptSet, receiver: ModelSpec, tok: PreTrainedTokenizerBase
                       ) -> Stage2Data:
-    """Prompt-only examples (``cont`` = native tokens) for student rollouts (``cont.source = "student"``): the rollout
-    continues each with :func:`continue_example`; ``inputs`` = ``{"answers": None, "prompts": prompt_sha}``."""
+    """Prompt-only examples for student rollouts, each continued with :func:`continue_example`."""
     train, held, notes = _prompts(data, prompts, receiver, tok)
     return stage2_data("selfstudy", [e for e, _ in train], [e for e, _ in held],
                        {"answers": None, "prompts": prompts.sha}, notes)
@@ -200,7 +160,8 @@ def selfstudy_prompts(data: SelfStudyData, prompts: PromptSet, receiver: ModelSp
 def selfstudy_examples(data: SelfStudyData, cont: ContinuationConfig, prompts: PromptSet, header: AnswerSetHeader,
                        answers: Mapping[str, AnswerRow], receiver: ModelSpec, tok: PreTrainedTokenizerBase
                        ) -> Stage2Data:
-    """Self-study examples on a stored answer set (module docstring)."""
+    """Self-study examples on a stored answer set; each stored turn is checked against the prompt it was generated
+    from."""
     if cont.source != "stored":
         raise ValueError(f"selfstudy_examples trains on the stored answer set; cont.source {cont.source!r} uses "
                          "selfstudy_prompts + student rollouts")
@@ -241,10 +202,8 @@ def trace_examples(data: TraceData, cont: ContinuationConfig, rules: TraceRules,
                    train_items: Sequence[BenchItem], val_items: Sequence[BenchItem], train_rows: Sequence[ResultRow],
                    val_rows: Sequence[ResultRow], receiver: ModelSpec, tok: PreTrainedTokenizerBase, *,
                    train_key: str, val_key: str) -> Stage2Data:
-    """Task-trace examples (module docstring) of the first ``n_train`` train / ``n_heldout`` val items (split order)
-    and their first-pass rows of the traces eval; ``prompt`` = that eval's prompt of an item for the receiver
-    (``kvt.evals.protocol.build_prompt``); ``train_key`` / ``val_key`` = the rows' result keys. An item without a row
-    is dropped and counted."""
+    """Task-trace examples of the first ``n_train`` train / ``n_heldout`` val items and their first-pass traces rows;
+    an item without a row is dropped and counted."""
     fmt = chat.for_spec(receiver, tok)
     stops = chat.stop_ids(fmt, tok)
     notes: dict[str, object] = {"train_key": train_key, "val_key": val_key}
@@ -320,7 +279,7 @@ def _corpus_block(docs: Sequence[Doc], data: CorpusData, length: int) -> list[Ex
 
 def corpus_examples(data: CorpusData, cont: ContinuationConfig, train: Sequence[Doc],
                     heldout: Sequence[Doc]) -> Stage2Data:
-    """Corpus examples (module docstring); ``inputs`` = ``{"docs": tokens_sha(train + held-out docs)}``."""
+    """Corpus examples: ``prefix`` = the doc minus its last ``cont.length`` tokens, every ``cont`` row supervised."""
     if len(train) != data.n_train or len(heldout) != data.n_heldout:
         raise ValueError(f"corpus: {len(train)} / {len(heldout)} docs for n_train {data.n_train} / n_heldout "
                          f"{data.n_heldout}")

@@ -1,17 +1,6 @@
-"""Free-text generation benches, scored after generation: QMSum (``qmsum_judge``), DevEval (``deveval``) and
-BigCodeBench (``bcb``).
-
-* QMSum (old ``gen_qmsum``): the Yale-LILY/QMSum release at commit 83d7768c1f2b (``qmsum/83d7768c1f2b/`` of the raw
-  pin, every file checked against its ``manifest.json``). Eval = every TEST query (281, 35 meetings; no length rule:
-  a transcript longer than a model's window is beyond it, ``kvt.evals.lengths``), in sha256("qmsum-v1" NUL id) order;
-  ids ``<meeting>#g<i>`` / ``#s<i>``; ``doc`` = ``document:<meeting>``.
-* DevEval / BCB (old ``gen_deveval`` / ``gen_bcb``): the FROZEN eval files ``deveval-eval-v2.json`` of the data pin
-  ``eval-deveval-v2`` (loader v2, lily-merge 2026-10-23: the legacy selection WITHOUT its 28k Qwen3 length rule,
-  ``kvt/evals/benches/deveval_build.py``; v1 = ``eval-raw/deveval/deveval-eval-v1.json``, legacy) and
-  ``bcb/bcb-eval-v1.json`` (built once from the harness gold checks; the scorer harnesses stay as they were).
-  The eval's templates must re-render their stored context / question byte for byte (a template edit that would
-  change these prompts fails instead of silently drifting from the frozen set).
-"""
+"""Free-text generation benches scored after generation: QMSum (``qmsum_judge``; every TEST query of the pinned
+release), DevEval (``deveval``; frozen eval files of pin ``eval-deveval-v2``) and BigCodeBench (``bcb``). Templates
+must re-render the frozen context / question byte for byte, so a template edit fails instead of drifting."""
 
 from __future__ import annotations
 

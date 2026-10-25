@@ -1,10 +1,7 @@
-"""Stop rules over held-out checks: the ``StopConfig`` tagged union -> ``STOPPERS`` (shared by ``train_loop``, the
-lora_kl control and attn_calib's snapshot selection).
+"""Stop rules over held-out checks (lower is better): the ``StopConfig`` tagged union -> ``STOPPERS``.
 
-A stopper sees checks ``(step, value)`` in order, lower is better. ``update`` returns True for a new best (``value <
-best * (1 - min_delta)``; NaN never is), any other check adds one to ``bad``, and ``should_stop`` holds once ``bad >=
-patience``. ``early_stop`` = that rule; ``fixed_best`` = never stop, strictly lower wins (patience inf, min_delta 0).
-Ties go to the earliest check. ``state`` / ``load`` resume a stopper bit-exactly (floats as ``float.hex``).
+A new best needs ``value < best * (1 - min_delta)`` (NaN never; ties go to the earliest check); stop once ``bad >=
+patience``. ``fixed_best`` never stops. ``state`` / ``load`` resume bit-exactly.
 """
 
 from __future__ import annotations
@@ -19,7 +16,7 @@ from kvt.store.checkpoint import hexf, unhexf
 
 @dataclass
 class PatienceTracker:
-    """The stop rule of the module doc; ``curve`` = every check."""
+    """The patience stop rule; ``curve`` = every check."""
 
     patience: float
     min_delta: float

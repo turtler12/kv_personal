@@ -1,33 +1,8 @@
 """Stage-1 generic pools, one build per tokenizer: ``python -m kvt.data.pool build <pin> --rule <rule>``.
 
-The build rule lives in ONE place, ``configs/pools/generic-mix-v1.toml`` (:class:`PoolRule`; docs/DATA.md "Stage 1
-docs" explains it): which units, how they are packed into docs, the file order and ids, and which tokenizer counts
-each build (``builds``: pool pin -> model). This module only applies it:
-
-* **Units** = the candidate-units pin (``rule.units``, ``units.jsonl``, made once by :func:`pin_units`): every
-  candidate unit (a code file, a MeetingBank meeting, a FineWeb-long doc, a puzzle row, an AM-Qwen3 chat) of the POOL
-  side of the generic-v1 split, after the original builder's filters and decontamination, in its fixed candidate
-  order, per source key. Tokenizer-free: the same units feed every build. Its provenance names the pinned HF sources,
-  the side split, the order, the filters and the decontamination.
-* **Pack** (:func:`pack`, :func:`family_docs`) and **order + ids** (:func:`pool_rows`, :func:`grind_id`) as the rule
-  file says. Only the token counts, and so the cut points (doc texts and ids), differ between tokenizers.
-
-The self-study side of the split (``generic-selfstudy-v1``, stage 2) is a separate pin; nothing here builds it.
-
-**Multichat** (``[multichat]`` in the rule file, ``configs/pools/generic-mix-v3.toml``; :func:`multichat_units`): the
-``multichat`` family's units are whole real conversations of the units pin ``multichat.units``
-(``kvt.data.multichat``), each rendered as the BUILD model's own multi-turn chat (``kvt.models.chat.unit_text``),
-those reaching ``doc_tokens`` taken LONGEST first (by the build's token count; ties: uid), so every doc is ONE
-conversation (never packed with another); the packing rule (``max_chars`` cut) is the pool's as for every family.
-
-**Natural mode** (``mode = "natural"`` in the rule file, e.g. ``configs/pools/longdoc-v1.toml``; :func:`natural_docs`):
-one unit = one natural document (a whole repo, a book, a bound volume), never packed and never capped by chars. A
-unit is eligible when its head reaches ``doc_tokens`` tokens of the build's tokenizer (its natural length is at least
-that); the doc is that head, cut at a whitespace boundary (:func:`head_cut`). A family that has fewer eligible units
-than ``docs_per_family`` is reported as a shortfall (not raised), and the rows interleave the families in proportion
-to the docs each has (:func:`proportional_order`; equal counts = the packed mode's ``families[i % n]``). ``doc_tokens
-= "L1"`` resolves per build to min(context_max of source, receiver) of the pair the build serves
-(:func:`resolve_doc_tokens`). The packed mode (every existing pool) is untouched.
+Applies the rule file ``configs/pools/<rule>.toml`` (:class:`PoolRule`; docs/DATA.md): tokenizer-free units are packed
+into docs, ordered and id'd identically for every build; only token counts (so cut points) differ by tokenizer.
+Modes: packed (default), multichat (one longest-first conversation per doc) and natural (one unit = one doc head).
 """
 
 from __future__ import annotations
@@ -76,25 +51,24 @@ class PoolRule:
     max_chars: int
     selection: Mapping[str, str]          # namespace, dataset_name, split
     builds: Mapping[str, str]             # pool pin -> model name
-    retrieval: Mapping[str, Any] | None = None   # the synthetic 'retrieval' family (generic-mix-v1-retr.toml)
-    chat_render: str | None = None        # "receiver": chat units re-rendered in the build model's chat format (None:
-    #                                       the stored text, Qwen3 markup: every v1 rule)
-    build_units: Mapping[str, str] = field(default_factory=dict)   # pool pin -> its own units pin ({model, units})
-    mode: str = "packed"                  # "packed" (consecutive units joined) | "natural" (one unit = one doc)
-    sides: tuple[str, ...] | None = None  # natural: only units whose ``side`` is listed (None: every unit)
-    doc_tokens_rule: str | None = None    # natural: "L1" = doc_tokens resolved per build (resolve_doc_tokens)
-    multichat: Mapping[str, str] | None = None   # the 'multichat' family: {units: <pin>, order: "longest"} (module doc)
+    retrieval: Mapping[str, Any] | None = None   # the synthetic 'retrieval' family
+    chat_render: str | None = None        # "receiver": re-render chat units in the build model's format
+    build_units: Mapping[str, str] = field(default_factory=dict)   # pool pin -> its own units pin
+    mode: str = "packed"                  # "packed" | "natural" (one unit = one doc)
+    sides: tuple[str, ...] | None = None  # natural: only units on these sides
+    doc_tokens_rule: str | None = None    # natural: "L1" = resolved per build
+    multichat: Mapping[str, str] | None = None   # {units: <pin>, order: "longest"}
 
     @property
     def natural(self) -> bool:
         return self.mode == "natural"
 
     def units_for(self, pin: str) -> str:
-        """The units pin a build reads (its ``[builds]`` table's ``units``, else the rule's ``units``)."""
+        """The units pin a build reads."""
         return self.build_units.get(pin, self.units)
 
     def key(self, row: int, example_id: str, text: str, text_sha256: str | None = None) -> str:
-        """The selection key; ``text_sha256`` = sha256 hex of ``text.strip()`` when known (:func:`grind_id`)."""
+        """The selection key; ``text_sha256`` = sha256 hex of ``text.strip()`` when known."""
         return selection_key(row=row, example_id=example_id, text=text.strip(), text_sha256=text_sha256,
                              **self.selection)
 
@@ -141,8 +115,7 @@ MULTICHAT_FAMILY = "multichat"
 
 
 def _builds(name: str, raw: Mapping[str, Any]) -> tuple[dict[str, str], dict[str, str]]:
-    """(pool pin -> model, pool pin -> its own units pin) of a ``[builds]`` table: values are a model name or a table
-    ``{model, units}``."""
+    """(pool pin -> model, pool pin -> units pin) of a ``[builds]`` table of names or ``{model, units}``."""
     models, units = {}, {}
     for pin, v in raw.items():
         if isinstance(v, Mapping):
@@ -157,7 +130,7 @@ def _builds(name: str, raw: Mapping[str, Any]) -> tuple[dict[str, str], dict[str
 
 
 def load_rule(name: str = "generic-mix-v1", *, root: Path | None = None) -> PoolRule:
-    """The pool rule ``<root or configs>/pools/<name>.toml`` (namespace: globals ``docs.namespace``)."""
+    """The pool rule ``<root or configs>/pools/<name>.toml``."""
     from kvt.config.load import load_globals, read_toml
 
     d = read_toml((root or paths.configs_dir()) / "pools" / f"{name}.toml")
@@ -217,17 +190,16 @@ def load_rules(*, root: Path | None = None) -> dict[str, PoolRule]:
 class Unit:
     """One candidate unit of the units pin."""
 
-    key: str          # source key (web, code, dialogue, openthoughts, kk, fld, chat)
+    key: str          # source key (web, code, ...)
     uid: str          # "<source>:<native id>"
-    source: str       # the doc's source label (github-code-clean, meetingbank, fineweb, ...)
+    source: str
     text: str
     license: str | None = None
-    side: str | None = None   # the units pin's split side, when it records one (natural mode: ``PoolRule.sides``)
+    side: str | None = None
 
 
-# ------------------------------------------------------------------------------------------------- packing
 def truncate(text: str, max_chars: int) -> str:
-    """``text`` cut at the last space before ``max_chars`` (or at ``max_chars`` when that space is in the first half)."""
+    """``text`` cut at the last space before ``max_chars`` (hard cut when that space is in the first half)."""
     if len(text) <= max_chars:
         return text
     cut = text.rfind(" ", 0, max_chars)
@@ -235,7 +207,7 @@ def truncate(text: str, max_chars: int) -> str:
 
 
 def pack(units: Sequence[Unit], count: Count, n_docs: int, rule: PoolRule) -> list[dict[str, Any]]:
-    """Up to ``n_docs`` docs of consecutive ``units`` (the rule file); ``count`` = the tokenizer's count of a text."""
+    """Up to ``n_docs`` docs of consecutive ``units``; ``count`` = the tokenizer's count of a text."""
     target = rule.doc_tokens
     docs: list[dict[str, Any]] = []
     i = 0
@@ -277,9 +249,7 @@ sources run 3-5 chars per token, so it finds every count it needs (a source spar
 
 def prefetch_counts(units: Mapping[str, Sequence[Unit]], rule: PoolRule, count: Count, jobs: int | None
                     ) -> dict[str, int]:
-    """``{stripped unit text: count}`` of the units the packing will read (each packed source's head, by
-    :data:`PREFETCH_CHARS_PER_TOKEN`), counted in ``jobs`` forked workers; a speed-up only (a unit past the head is
-    counted when the packing reaches it)."""
+    """``{stripped unit text: count}`` of each packed source's head, counted in ``jobs`` workers; a speed-up only."""
     from kvt.data.fastbuild import pmap
 
     texts: list[str] = []
@@ -298,8 +268,7 @@ def prefetch_counts(units: Mapping[str, Sequence[Unit]], rule: PoolRule, count: 
 
 def family_docs(units: Mapping[str, Sequence[Unit]], count: Count, rule: PoolRule, *, jobs: int | None = 1
                 ) -> dict[str, list[dict[str, Any]]]:
-    """``rule.docs_per_family`` docs of every family (several sources: rotating); raises when a family falls short.
-    The sources are packed independently, in ``jobs`` forked workers (the docs do not depend on ``jobs``)."""
+    """``rule.docs_per_family`` docs per family (sources rotating); raises on a shortfall. Independent of ``jobs``."""
     from kvt.data.fastbuild import pmap
 
     srcs = [s for fam in rule.families if not (rule.retrieval is not None and fam == RETR_FAMILY)
@@ -325,18 +294,14 @@ def family_docs(units: Mapping[str, Sequence[Unit]], count: Count, rule: PoolRul
     return out
 
 
-# ------------------------------------------------------------------------------------------------- natural documents
 Offsets = Callable[[str], "Sequence[tuple[int, int]]"]
 """``offsets(text)`` -> the (start, end) char span of every token of ``text`` (add_special_tokens=False)."""
 _SPACE = re.compile(r"\s")
 
 
 def head_cut(text: str, n: int, count: Count, offsets: Offsets, *, probe: int = 8) -> tuple[str, int] | None:
-    """The head of ``text`` (stripped) reaching ``n`` tokens, with its count, or None when the whole text has fewer.
-    Rule: tokenize a head of ``probe * n`` chars (doubled until it holds more than ``n`` tokens or is the whole text);
-    cut at the first whitespace at or after the end of token ``n - 1``; while the cut text counts fewer than ``n``
-    tokens (a word re-tokenized at the edge), extend it to the next whitespace. The natural length is never counted
-    beyond the probe: a doc is eligible exactly when such a head exists."""
+    """(head of stripped ``text`` reaching ``n`` tokens, cut at a whitespace boundary, its count), or None when the
+    whole text has fewer."""
     text = text.strip()
     size = max(1, probe * n)
     while True:
@@ -361,7 +326,7 @@ def head_cut(text: str, n: int, count: Count, offsets: Offsets, *, probe: int = 
 
 
 def offsets_of(tok: Any) -> Offsets:
-    """:data:`Offsets` of a fast HF tokenizer (``return_offsets_mapping``; add_special_tokens=False)."""
+    """:data:`Offsets` of a fast HF tokenizer."""
     if not getattr(tok, "is_fast", False):
         raise ValueError("a natural-mode pool build needs a fast tokenizer (token offsets)")
 
@@ -374,10 +339,8 @@ def offsets_of(tok: Any) -> Offsets:
 
 def natural_docs(units: Mapping[str, Sequence[Unit]], cut: Cut, rule: PoolRule
                  ) -> tuple[dict[str, list[dict[str, Any]]], dict[str, dict[str, int]]]:
-    """(per family up to ``rule.docs_per_family`` docs, per family the scan counts) of the natural mode: per family
-    the first eligible units in unit order (several sources: rotating, a source that runs dry is skipped), each doc =
-    ``cut(unit text, doc_tokens)``. Counts: ``wanted``, ``found``, ``scanned`` (units cut), ``candidates`` (units of
-    the family's sources on the rule's sides). Shortfalls are in the counts (``found < wanted``), never raised."""
+    """(per family up to ``docs_per_family`` natural docs, per family scan counts); shortfalls are counted, not
+    raised."""
     if rule.doc_tokens < 1:
         raise ValueError(f"natural pool: doc_tokens {rule.doc_tokens} unresolved (resolve_doc_tokens)")
     docs: dict[str, list[dict[str, Any]]] = {}
@@ -414,9 +377,8 @@ def natural_docs(units: Mapping[str, Sequence[Unit]], cut: Cut, rule: PoolRule
 
 
 def proportional_order(counts: Mapping[str, int], families: Sequence[str]) -> list[str]:
-    """The family of every slot of ``sum(counts)`` rows: slot i = the family with the largest deficit ``(i + 1) *
-    counts[f] / total - rows of f so far`` (ties: ``families`` order), so every prefix holds the families in about
-    their share of the docs; equal counts give ``families[i % n]``."""
+    """Family of each of ``sum(counts)`` slots, largest-deficit first, so every prefix holds about each family's
+    share; equal counts give ``families[i % n]``."""
     total = sum(counts.get(f, 0) for f in families)
     placed = Counter[str]()
     out = []
@@ -429,10 +391,8 @@ def proportional_order(counts: Mapping[str, int], families: Sequence[str]) -> li
 
 
 def resolve_doc_tokens(rule: PoolRule, pin: str, *, root: Path | None = None) -> tuple[PoolRule, list[str]]:
-    """``rule`` with ``doc_tokens = "L1"`` resolved for build ``pin`` (else unchanged): L1 = min(context_max of source,
-    receiver) over the pairs the build serves = every ``configs/pairs`` pair whose receiver is the build's model and
-    whose source shares the receiver's tokenizer (id and revision: the build's counts are the pair's own). Refused when
-    no pair, or pairs with different L1, match. Returns (rule, the pairs)."""
+    """(``rule`` with ``doc_tokens = "L1"`` resolved for build ``pin``, the pairs): L1 = min(source, receiver
+    context_max) over same-tokenizer pairs of the build's model; they must agree."""
     from dataclasses import replace
 
     from kvt.config.load import load_model, read_toml
@@ -457,15 +417,12 @@ def resolve_doc_tokens(rule: PoolRule, pin: str, *, root: Path | None = None) ->
 
 
 RETR_FAMILY = "retrieval"
-HAYSTACK_FAMILIES = ("web", RETR_FAMILY, "copy", "chain")   # prompt-set families whose row unit is a FineWeb-long doc
+HAYSTACK_FAMILIES = ("web", RETR_FAMILY, "copy", "chain")   # families whose row unit is a FineWeb-long doc
 
 
 def retrieval_docs(haystacks: Sequence[Unit], count: Count, rule: PoolRule) -> list[dict[str, Any]]:
-    """``rule.docs_per_family`` synthetic retrieval docs (``[retrieval]`` table of the rule; kvt/data/retrieval_gen.py):
-    doc j = ONE haystack (the first unused of ``haystacks``, given in salted order, whose head reaches the need) with
-    the records of fact groups of every subtype inserted densely -- one record per D tokens, D = U[density] drawn per
-    doc -- the haystack head sized so the whole doc reaches ``doc_tokens`` (+ ``margin``) tokens of ``count``. Each doc
-    dict carries ``facts`` (the records, offsets, groups; the sidecar)."""
+    """``docs_per_family`` synthetic retrieval docs: one haystack each with fact records inserted densely, reaching
+    ``doc_tokens``; each doc carries ``facts`` (the sidecar)."""
     import hashlib
     import random
 
@@ -486,7 +443,7 @@ def retrieval_docs(haystacks: Sequence[Unit], count: Count, rule: PoolRule) -> l
         rec_tok = count("\n".join(recs)) + 2 * len(recs)
         need = target + margin - rec_tok
         text = ""
-        for u in it:   # the first unused haystack whose head covers the need (+ 1,024 tokens of headroom)
+        for u in it:
             if u.uid in used:
                 continue
             head = u.text[: 8 * (need + 2048)]
@@ -515,8 +472,7 @@ def retrieval_docs(haystacks: Sequence[Unit], count: Count, rule: PoolRule) -> l
 
 
 def _head_tokens(text: str, n: int, count: Count) -> str:
-    """The longest prefix of ``text`` ending at a line end (else a sentence end) whose count is <= ``n`` -- found by
-    bisection on characters (``count`` is the only tokenizer access here)."""
+    """The longest prefix of ``text`` with count <= ``n``, trimmed to a line (else sentence) end."""
     lo, hi = 0, len(text)
     while lo < hi:
         mid = (lo + hi + 1) // 2
@@ -537,7 +493,7 @@ def grind_id(base: str, slot: int, n_slots: int, text: str, rule: PoolRule) -> s
     import hashlib
 
     lo, hi = slot * (1 << 256) // n_slots, (slot + 1) * (1 << 256) // n_slots
-    digest = hashlib.sha256(text.strip().encode("utf-8")).hexdigest()      # once, not once per nonce
+    digest = hashlib.sha256(text.strip().encode("utf-8")).hexdigest()
     for nonce in itertools.count():
         rid = f"{base}~{nonce}"
         if lo <= int(rule.key(slot, rid, text, digest), 16) < hi:
@@ -547,8 +503,7 @@ def grind_id(base: str, slot: int, n_slots: int, text: str, rule: PoolRule) -> s
 
 def pool_rows(units: Mapping[str, Sequence[Unit]], count: Count, rule: PoolRule, *, jobs: int | None = 1
               ) -> list[dict[str, Any]]:
-    """The pool rows in file order (``row``, ``id``, ``family``, ``source``, ``n_tokens``, ``parts``, ``text``);
-    ``jobs`` = :func:`family_docs`'s workers."""
+    """The packed-mode pool rows in file order (selection keys ascending)."""
     if rule.natural:
         raise ValueError("a natural-mode rule builds its rows with natural_rows")
     fam = family_docs(units, count, rule, jobs=jobs)
@@ -570,9 +525,7 @@ def pool_rows(units: Mapping[str, Sequence[Unit]], count: Count, rule: PoolRule,
 
 def natural_rows(units: Mapping[str, Sequence[Unit]], cut: Cut, rule: PoolRule
                  ) -> tuple[list[dict[str, Any]], dict[str, dict[str, int]]]:
-    """(the natural-mode pool rows in file order, the per-family scan counts of :func:`natural_docs`): rows as
-    :func:`pool_rows` plus ``natural_chars`` (the whole unit's stripped length), slots in
-    :func:`proportional_order`. Raises only when no family has a doc."""
+    """(natural-mode rows in file order, per-family scan counts); raises only when no family has a doc."""
     fam, scan = natural_docs(units, cut, rule)
     order = proportional_order({f: len(v) for f, v in fam.items()}, rule.families)
     if not order:
@@ -592,19 +545,18 @@ def natural_rows(units: Mapping[str, Sequence[Unit]], cut: Cut, rule: PoolRule
 
 
 def encode_rows(rows: Sequence[Mapping[str, Any]]) -> bytes:
-    """JSONL bytes of the rows (the original generic-mix-v1 serialisation)."""
+    """JSONL bytes of the rows."""
     return "".join(json.dumps(dict(r), ensure_ascii=False) + "\n" for r in rows).encode("utf-8")
 
 
-# ------------------------------------------------------------------------------------------------- pins
 def read_units(pin: str) -> tuple[str, dict[str, list[Unit]]]:
     """(units file sha256, units per source key in their fixed order)."""
     man, sha, rows = read_pin(pin)
     out: dict[str, list[Unit]] = {}
     for r in rows:
-        if "key" in r:                                   # every packed-mode units pin: as before
+        if "key" in r:
             key, lic = r["key"], r.get("license")
-        else:                                            # longdoc-units-v1 rows name their family, no source key
+        else:                                            # longdoc rows name their family, no source key
             key, lic = r["family"], _longdoc_license(r, man)
         out.setdefault(key, []).append(Unit(key=key, uid=r["uid"], source=r["source"], text=r["text"], license=lic,
                                             side=r.get("side")))
@@ -612,10 +564,7 @@ def read_units(pin: str) -> tuple[str, dict[str, list[Unit]]]:
 
 
 def _longdoc_license(row: Mapping[str, Any], man: Mapping[str, Any]) -> str | None:
-    """The licence of a longdoc-units-v1 row as the pin really records it: code rows carry ``meta.licenses`` (the
-    sorted licences of the repo's kept files; joined by ``+``), books / dialogue rows none -- then the family's
-    dataset-level ``license`` in the units manifest (``provenance.sources.<family>.license``: Hansard cc-by-4.0), else
-    None (PG19: the emozilla mirror states none; its ``mirror_of`` is in the units pin's provenance)."""
+    """A longdoc row's licence: its own, else its repo files' joined by ``+``, else the family's manifest licence."""
     meta = row.get("meta") or {}
     if row.get("license") is not None or meta.get("license") is not None:
         return str(row.get("license") or meta.get("license"))
@@ -639,8 +588,7 @@ def _write_pin(pin: str, file: str, payload: bytes, provenance: Mapping[str, Any
 
 
 def pin_units(export_dir: Path, rule: PoolRule) -> Path:
-    """Pin the original builder's exported pool-side units (``units.jsonl`` + ``export.json`` written by
-    ``scratchpads/cleanup/pool/old_units_export.py``) as ``data/<rule.units>/`` on hot disk."""
+    """Pin exported pool-side units (``units.jsonl`` + ``export.json``) as ``data/<rule.units>/`` on hot disk."""
     payload = bytes(read_bytes(export_dir / "units.jsonl"))
     meta = read_json(export_dir / "export.json")
     assert isinstance(meta, dict)
@@ -661,9 +609,7 @@ def pin_units(export_dir: Path, rule: PoolRule) -> Path:
 
 def render_chat_units(units: dict[str, list[Unit]], units_pin: str, rule: PoolRule, fmt: ChatFormat, tok: Any, *,
                       jobs: int | None = 1) -> dict[str, Any]:
-    """``chat_render = "receiver"``: every unit of the chat family's sources re-rendered in ``fmt`` (in place; module
-    doc of :mod:`kvt.data.chatunits`); a unit whose message text holds special tokens of ``tok`` is dropped (checked
-    in ``jobs`` forked workers). Returns the provenance record."""
+    """Re-render chat units in ``fmt`` in place, dropping units whose text holds special tokens; returns provenance."""
     from kvt.data.chatunits import parse_stored
     from kvt.data.fastbuild import pmap
     from kvt.models.chat import message_texts, plain_problems, unit_text
@@ -689,24 +635,14 @@ MULTICHAT_BUILDER_VERSION = 2
 
 
 def token_bound(text: str, turns: int) -> int:
-    """An upper bound on the tokens of ``text`` in any tokenizer kvt uses: its utf-8 bytes (a byte-level BPE token
-    covers >= 1 byte; a sentencepiece piece >= 1 char) + 4 per turn + 4 (an inserted prefix space per piece between
-    turn markers). :func:`multichat_units` asserts it on every text it tokenizes."""
+    """Upper bound on the tokens of ``text`` in any kvt tokenizer: utf-8 bytes + 4 per turn + 4."""
     return len(text.encode("utf-8", "surrogatepass")) + 4 * turns + 4
 
 
 def multichat_units(rule: PoolRule, fmt: ChatFormat, tok: Any, *, jobs: int | None = None,
                     counts: dict[str, int] | None = None) -> tuple[list[Unit], dict[str, Any]]:
-    """The multichat family's units in the build's order (module doc): the conversations of ``rule.multichat
-    ["units"]`` reaching ``doc_tokens`` tokens of ``tok`` as ``fmt``'s whole chat, longest first (ties: uid).
-
-    Fast, same docs (builder version 2): the conversations are walked in descending order of an upper bound on
-    their tokens (:func:`token_bound` of the rendered chat, computed in ``jobs`` forked workers) and tokenized in
-    batches (workers again: the special-token check, then the count) until the ``docs_per_family``-th token count
-    exceeds the next conversation's bound -- no conversation left can enter the docs, so they are the exhaustive
-    rule's. (Ranking by chars and tokenizing a fixed 4 x quota is NOT exact here: dense chats reach 0.78 tokens /
-    char.) ``counts`` (optional) receives ``{stripped text: tokens}`` and ``{max_chars-cut text: tokens}`` of every
-    tokenized conversation, so the packing never re-tokenizes them. Returns (units, provenance record)."""
+    """(conversations reaching ``doc_tokens`` as ``fmt`` chats, longest first, provenance); walks by
+    :func:`token_bound` so the result equals the exhaustive rule's. ``counts`` receives every token count made."""
     from kvt.data.fastbuild import pmap
     from kvt.models.chat import Message, encode, message_texts, plain_problems, unit_text
 
@@ -716,20 +652,20 @@ def multichat_units(rule: PoolRule, fmt: ChatFormat, tok: Any, *, jobs: int | No
     quota = rule.docs_per_family
 
     def texts(r: Mapping[str, Any]) -> tuple[str, str, str]:
-        """(unit text, its stripped text, the pool's max_chars cut of that)."""
+        """(unit text, stripped, max_chars cut)."""
         text = unit_text(fmt, [Message(m["role"], m["content"]) for m in r["messages"]])
         s = text.strip()
         return text, s, (truncate(s, rule.max_chars).strip() if rule.max_chars else s)
 
     def score(r: Mapping[str, Any]) -> tuple[int, int] | None:
-        """None (special tokens), else the tokens of the stripped unit text and of its max_chars cut."""
+        """None on special tokens, else tokens of the stripped text and of its cut."""
         if plain_problems(tok, message_texts([Message(m["role"], m["content"]) for m in r["messages"]])):
             return None
         _t, s, cut = texts(r)
         n = len(encode(tok, s))
         return n, (n if cut == s else len(encode(tok, cut)))
 
-    cand = [r for r in rows if r["chars"] + 16 * len(r["messages"]) >= rule.doc_tokens]   # (cannot reach otherwise)
+    cand = [r for r in rows if r["chars"] + 16 * len(r["messages"]) >= rule.doc_tokens]
     bounds = pmap(lambda r: token_bound(texts(r)[1], len(r["messages"])), cand, jobs, min_per_job=64)
     order = sorted(zip(bounds, cand, strict=True), key=lambda x: (-x[0], x[1]["uid"]))
     scored: list[tuple[int, str, Unit]] = []
@@ -740,8 +676,7 @@ def multichat_units(rule: PoolRule, fmt: ChatFormat, tok: Any, *, jobs: int | No
         return sorted((n for n, _u, _x in scored), reverse=True)[quota - 1] if len(scored) >= quota else -1
 
     while walked < len(order) and order[walked][0] >= kth():
-        batch = [r for _b, r in order[walked: walked + max(8 * quota, walked)]]      # few rounds: each waits on its
-        #                                                                                longest conversation
+        batch = [r for _b, r in order[walked: walked + max(8 * quota, walked)]]      # few, growing rounds
         walked += len(batch)
         for r, got in zip(batch, pmap(score, batch, jobs, min_per_job=1), strict=True):
             if got is None:
@@ -769,11 +704,8 @@ def multichat_units(rule: PoolRule, fmt: ChatFormat, tok: Any, *, jobs: int | No
 
 def build(pin: str, tok: Any, tokenizer: Mapping[str, str], rule: PoolRule, *, cut: Cut | None = None,
           fmt: ChatFormat | None = None, jobs: int | None = None) -> dict[str, Any]:
-    """Build pool ``pin`` with ``tok`` from the units pin and write ``data/<pin>/`` on hot disk; returns its stats.
-    ``tokenizer`` = ``{"model", "id", "fingerprint"}`` (recorded). A natural-mode rule (module doc) cuts each doc
-    with ``cut`` (default: :func:`head_cut` on ``tok``'s counts and token offsets); its missing units pin is refused
-    first, naming it. ``fmt`` = the build model's chat format (required by a ``chat_render = "receiver"`` rule).
-    ``jobs`` = tokenizer workers (the multichat walk, one source's packing each; default ``min(cores, 32)``)."""
+    """Build pool ``pin`` with ``tok`` and write ``data/<pin>/`` on hot disk; returns its stats. ``fmt`` is required
+    for chat-rendering / multichat rules; ``cut`` defaults to :func:`head_cut` (natural mode)."""
     from kvt.models.chat import encode
 
     if rule.natural:
@@ -789,7 +721,7 @@ def build(pin: str, tok: Any, tokenizer: Mapping[str, str], rule: PoolRule, *, c
     if rule.retrieval is not None:
         units[RETR_FAMILY], retr_prov = haystack_units(rule)
     mc_prov: dict[str, Any] = {}
-    known: dict[str, int] = {}          # texts the multichat family already tokenized (never re-tokenized)
+    known: dict[str, int] = {}          # texts already tokenized
     if rule.multichat is not None:
         if fmt is None:
             raise ValueError(f"pool build {pin!r}: the multichat family renders chats in the build's format; pass fmt")
@@ -806,7 +738,7 @@ def build(pin: str, tok: Any, tokenizer: Mapping[str, str], rule: PoolRule, *, c
     stats = {f: {"docs": len(of(f)), "units": sum(len(r["parts"]) for r in of(f)),
                  "tokens_min_max": [min(r["n_tokens"] for r in of(f)), max(r["n_tokens"] for r in of(f))],
                  "sources": dict(Counter(r["source"] for r in of(f)))} for f in rule.families}
-    if rule.retrieval is not None:   # (generic-mix-v1's manifest stays as it was built)
+    if rule.retrieval is not None:   # keeps generic-mix-v1's manifest unchanged
         for f in rule.families:
             stats[f]["tokens_total"] = sum(r["n_tokens"] for r in of(f))
     prov = {**rule.provenance(), "units": {"pin": units_pin, "sha256": units_sha},
@@ -828,7 +760,7 @@ def build(pin: str, tok: Any, tokenizer: Mapping[str, str], rule: PoolRule, *, c
 
 
 def natural_units_missing(rule: PoolRule) -> str | None:
-    """Why a natural-mode rule's units pin cannot be read (None: it is on hot disk, or the rule is packed)."""
+    """Why a natural-mode rule's units pin cannot be read (None: readable or packed rule)."""
     man = paths.hot(paths.data_manifest_rel(rule.units))
     if not rule.natural or man.is_file():
         return None
@@ -839,7 +771,7 @@ def natural_units_missing(rule: PoolRule) -> str | None:
 
 def _build_natural(pin: str, tok: Any, tokenizer: Mapping[str, str], rule: PoolRule, cut: Cut | None
                    ) -> dict[str, Any]:
-    """:func:`build` of a natural-mode rule: rows, per-family stats with the shortfalls, the pin."""
+    """:func:`build` of a natural-mode rule."""
     import statistics
 
     from kvt.models.chat import encode
@@ -881,13 +813,8 @@ def _build_natural(pin: str, tok: Any, tokenizer: Mapping[str, str], rule: PoolR
 def haystack_candidates(haystack_pin: str, *, salt: str, sides: Sequence[str], exclude_prompt_pins: Sequence[str],
                         exclude_pool_pins: Sequence[str], keys: Sequence[str] = ("web",)
                         ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """The candidate documents of a generated family: the ``keys`` rows (default the FineWeb-long ``web`` rows: the
-    pool's retrieval docs, the self-study ``copy`` family; the self-study ``tasks`` family also takes ``code`` and
-    ``dialogue``) of ``haystack_pin`` on ``sides``, minus every unit used by a row of ``exclude_prompt_pins`` (web: the
-    doc of a web / retrieval / copy row; code: the repo of a code row; dialogue: the meeting of a dialogue row) and
-    every part of ``exclude_pool_pins`` (pins missing on hot disk are refused); a unit group (code: a repo) with any
-    excluded unit is excluded whole. Order: ``sha256(salt \\0 haystack \\0 group)``, a group's units contiguous in pin
-    order (web / dialogue: group = uid). Returns (units-pin rows, info)."""
+    """(``keys`` rows of ``haystack_pin`` on ``sides`` minus whole groups used by the excluded pins, in salted group
+    order; info)."""
     import hashlib
 
     _man, sha, rows = read_pin(str(haystack_pin))
@@ -920,8 +847,7 @@ def haystack_candidates(haystack_pin: str, *, salt: str, sides: Sequence[str], e
 
 
 def haystack_units(rule: PoolRule) -> tuple[list[Unit], dict[str, Any]]:
-    """The retrieval family's candidate haystacks (``[retrieval]`` of the rule): :func:`haystack_candidates` of its
-    ``haystack_pin`` / ``sides`` / ``exclude_prompt_pins`` / ``exclude_pool_pins`` / ``salt``, as units."""
+    """The retrieval family's candidate haystacks as units (:func:`haystack_candidates` of ``[retrieval]``)."""
     r = rule.retrieval
     assert r is not None
     rows, info = haystack_candidates(str(r["haystack_pin"]), salt=str(r["salt"]), sides=list(r["sides"]),

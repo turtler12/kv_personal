@@ -1,32 +1,8 @@
-"""Synthetic copy-dense tasks for the ``copy`` self-study family (``kvt.data.selfstudy_build build --add-family copy``):
-every task's WHOLE answer is a verbatim copy of text in the context (or is computed from it), with high-entropy keys
-and values, so stage 2 sees many rows whose target is exact token identity. Everything is drawn from
-``random.Random`` instances seeded by the caller (deterministic per row). No benchmark text: invented identifiers /
-values, our own phrasings (:data:`PHRASINGS`), and no RULER template phrase (:data:`BANNED` = the retrieval family's
-list + the RULER variable-tracking / common-words phrasings).
-
-Subtypes (:data:`SUBTYPES`, equal shares):
-
-* ``span`` (verbatim span): "repeat exactly the paragraph that begins with <its first 8 words>"; the paragraph is one
-  line of the haystack itself, 60-300 tokens, its first 8 words and its text unique in the context
-  (:func:`span_task`); answer = the paragraph.
-* ``table`` (id table lookup): a CSV or JSON block of 20-200 rows (id, a low-entropy column, a value column), ids and
-  values UUID / hex / base64 (values also long numbers), look-alike ids (one character changed) next to the asked
-  ones; asks for the values of 3-8 listed ids; answer = ``id: value`` lines in the order asked.
-* ``log`` (log grep): a synthetic service log (timestamps, levels, services, UUID request ids, messages; one of three
-  line formats), the asked request id on 2-6 lines and a look-alike id (same first 19 characters) on 1-3 lines;
-  answer = every line with the asked id, verbatim, in order.
-* ``chain`` (generic variable tracking): shell / dotenv / make assignments with random identifiers
-  (``export CFG_ab12="${CFG_x9k}"``), a chain of 3-7 variables ending in a high-entropy literal plus 2-4 distractor
-  chains (one starting from a look-alike of a chain variable), one line each, spread through the haystack; answer =
-  ``A -> B -> ... -> value``.
-* ``freq`` (generic aggregation): a tag list of 300-2000 entries (invented words or code identifiers, Zipf counts, the
-  top 11 counts distinct by construction) in one block; answer = the 10 most frequent tags as ``tag: count`` lines,
-  most frequent first.
-
-The table / log / freq sizes are drawn per row and shrunk (15% steps, down to the subtype minimum) until the block is
-at most :data:`BLOCK_SHARE` of the row's token target (:func:`plan`). :func:`verify` re-derives every answer from the
-final context (spans / lookups / grep literally present; chains re-resolved and tags re-counted by parsing).
+"""Synthetic copy-dense tasks for the ``copy`` self-study family: every answer is a verbatim copy of (or computed
+from) high-entropy context text, so stage 2 sees many exact-token-identity targets. Subtypes (:data:`SUBTYPES`, equal
+shares): ``span`` (repeat a paragraph), ``table`` (id lookup), ``log`` (grep a request id), ``chain`` (variable
+tracking), ``freq`` (top-10 tags). Deterministic per caller-seeded ``random.Random``; no benchmark or RULER phrasing
+(:data:`BANNED`); :func:`verify` re-derives every gold from the final context.
 """
 
 from __future__ import annotations
@@ -51,13 +27,13 @@ BANNED = (*RG.BANNED, "most common words", "appear most often", "numbered list",
           "track the chain", "hidden in the following", "provided text", "top 10 words")
 SPAN_TOKENS = (60, 300)          # a span paragraph's receiver tokens
 SPAN_WORDS = 8                   # words of the paragraph quoted in the question
-SIZES = {"table": (20, 200), "log": (20, 160), "freq": (300, 2000)}   # rows / lines / tags: (minimum, maximum draw)
+SIZES = {"table": (20, 200), "log": (20, 160), "freq": (300, 2000)}   # rows / lines / tags: (min, max draw)
 BLOCK_SHARE = 0.6                # a sized block takes at most this share of (target - question overhead)
-CHAIN_VARS = (3, 7)              # variables in the asked chain (2-6 references, then the literal)
+CHAIN_VARS = (3, 7)              # variables in the asked chain (then the literal)
 
 Count = Callable[[str], int]
 
-# ---------------------------------------------------------------------------------------------------- phrasings
+# -- phrasings
 PHRASINGS: dict[str, dict[str, tuple[str, ...]]] = {
     "span": {
         "question": ('Repeat exactly the paragraph of the text above that begins with "{start}". Copy it word for '
@@ -144,8 +120,8 @@ _ALPHABET = {"uuid": _HEX, "hex": _HEX, "base64": _B64, "number": "0123456789", 
 
 
 def lookalike(rng: random.Random, s: str, taken: set[str], kind: str, lo: int = 0) -> str:
-    """``s`` with one character at a position >= ``lo`` (never a '-' / '_') replaced by another of ``kind``'s
-    alphabet (:data:`_ALPHABET`), not in ``taken`` (added)."""
+    """``s`` with one alphanumeric character at a position >= ``lo`` replaced by another of ``kind``'s alphabet, not
+    in ``taken`` (added)."""
     al = _ALPHABET[kind]
     idx = [i for i in range(lo, len(s)) if s[i] in al]
     for _ in range(200):
@@ -175,18 +151,18 @@ def _word(rng: random.Random, taken: set[str], syllables: Sequence[int] = (2, 2,
 
 @dataclass
 class CopyTask:
-    """The blocks inserted into the haystack (in insertion order; none for ``span``), whether their order matters, the
-    question and the gold answer (the generator's; the stage-2 target is the receiver's own answer)."""
+    """The blocks inserted into the haystack (none for ``span``), the question and the generator's gold answer
+    (the stage-2 target is the receiver's own answer)."""
 
     subtype: str
     blocks: list[str]
     question: str
     gold: str
-    sep: str = "\n"                  # blank line ("\n\n") around a multi-line block, else a line break
+    sep: str = "\n"                  # "\n\n": blank line around a multi-line block
     detail: dict[str, Any] = field(default_factory=dict)
 
 
-# ---------------------------------------------------------------------------------------------------- generators
+# -- generators
 def _table(rng: random.Random, size: int) -> CopyTask:
     taken: set[str] = set()
     name = f"{_word(rng, taken)}_{rng.choice(_ALNUM)}{rng.choice(_ALNUM)}"
@@ -198,7 +174,7 @@ def _table(rng: random.Random, size: int) -> CopyTask:
     n_q = rng.randint(3, 8)
     asked = [_fresh(rng, id_kind, taken) for _ in range(n_q)]
     ids = list(asked)
-    for a in asked:                                    # look-alikes of the asked ids (one character changed)
+    for a in asked:                                    # look-alikes of the asked ids
         if rng.random() < 0.7 and len(ids) < size:
             ids.append(lookalike(rng, a, taken, id_kind))
     n_look = len(ids) - n_q
@@ -226,7 +202,7 @@ def _timestamps(rng: random.Random, n: int) -> list[tuple[int, int, int, int, in
     """``n`` strictly increasing (year, month index, day, h, min, s, ms) within one day."""
     y, mo = rng.randrange(2021, 2027), rng.randrange(12)
     day = rng.randrange(_DAYS_IN[mo])
-    t = rng.randrange(0, 5 * 3600 * 1000)        # ms since midnight; + at most 163 x 400 s stays within the day
+    t = rng.randrange(0, 5 * 3600 * 1000)        # ms since midnight; leaves room so all lines stay within the day
     out = []
     for _ in range(n):
         t += rng.choice((rng.randrange(1, 900), rng.randrange(900, 20_000), rng.randrange(20_000, 400_000)))
@@ -374,7 +350,7 @@ def make_task(subtype: str, rng: random.Random, size: int | None = None) -> Copy
     return gen[subtype](rng, size)  # type: ignore[arg-type]
 
 
-# ---------------------------------------------------------------------------------------------------- span
+# -- span
 def paragraphs(text: str) -> list[tuple[int, str]]:
     """(char offset, stripped line) of every non-empty line of ``text``."""
     out, pos = [], 0
@@ -388,9 +364,8 @@ def paragraphs(text: str) -> list[tuple[int, str]]:
 
 def span_task(rng: random.Random, context: str, count: Count, lo: int = SPAN_TOKENS[0],
               hi: int = SPAN_TOKENS[1]) -> CopyTask | None:
-    """A verbatim-span task on ``context`` (the cut haystack): a line (not the last one, which may be cut) of
-    ``lo``..``hi`` tokens whose first :data:`SPAN_WORDS` words, single-spaced, open it literally, occur once in the
-    context, carry no '"' and no banned phrase, and whose text occurs once; None when there is none."""
+    """A verbatim-span task on ``context``: a non-last line of ``lo``..``hi`` tokens whose opening words and text are
+    unique in the context and quote-safe; None when there is none."""
     paras = paragraphs(context)
     cands = []
     for off, p in paras[:-1]:
@@ -413,13 +388,11 @@ def span_task(rng: random.Random, context: str, count: Count, lo: int = SPAN_TOK
                                             "candidates": len(cands)})
 
 
-# ---------------------------------------------------------------------------------------------------- sizing
+# -- sizing
 def plan(subtype: str, rng: random.Random, block_seed: int, target: int, count: Count, overhead: Count,
          min_hay: int) -> tuple[CopyTask, int, bool, int, int]:
-    """(task, target, raised, haystack need, size) of a table / log / chain / freq row: size drawn uniform in
-    :data:`SIZES` from ``rng``, the task from ``Random(block_seed)`` (fresh per size), shrunk by 15% steps (to the
-    minimum) until its blocks take <= :data:`BLOCK_SHARE` of ``target - overhead(question)``; a target that cannot hold
-    question + blocks + ``min_hay`` haystack tokens is raised to that (``raised``)."""
+    """(task, target, raised, haystack need, size) of a sized row: size drawn from :data:`SIZES`, shrunk 15% at a time
+    until its blocks fit :data:`BLOCK_SHARE`; ``target`` raised when it cannot also hold ``min_hay`` haystack tokens."""
     lo, hi = SIZES.get(subtype, (0, 0))
     size = rng.randint(lo, hi) if hi else 0
     while True:
@@ -436,12 +409,10 @@ def plan(subtype: str, rng: random.Random, block_seed: int, target: int, count: 
     return task, target, raised, need, size
 
 
-# ---------------------------------------------------------------------------------------------------- insertion
+# -- insertion
 def insert_blocks(text: str, blocks: Sequence[str], fracs: Sequence[float], sep: str = "\n") -> tuple[str, list[int]]:
-    """``text`` with block i at the boundary (:func:`kvt.data.retrieval_gen.boundaries`: text start, paragraph start,
-    sentence start, end) nearest ``fracs[i]`` of the way through it, always on lines of its own: at a sentence start
-    the line is broken there (the space before it dropped); ``sep`` = "\\n\\n" puts a blank line before and after it.
-    Blocks at one boundary keep their order. Returns (text, char offset of each block)."""
+    """``text`` with block i on its own lines at the boundary nearest ``fracs[i]`` of the way through (``sep`` "\\n\\n"
+    adds blank lines). Returns (text, char offset of each block)."""
     bs = RG.boundaries(text)
     at: dict[int, list[int]] = {}
     for i, f in enumerate(fracs):
@@ -466,15 +437,15 @@ def insert_blocks(text: str, blocks: Sequence[str], fracs: Sequence[float], sep:
     return out + rest, offs
 
 
-# ---------------------------------------------------------------------------------------------------- checks
+# -- checks
 def banned_in(task: CopyTask) -> list[str]:
-    """The banned phrases in the task's generated text (blocks + question; a span's quoted start is haystack text)."""
+    """The banned phrases in the task's generated text (blocks + question)."""
     text = " ".join([*task.blocks, task.question]).lower()
     return [b for b in BANNED if b in text]
 
 
 def verify(context: str, task: CopyTask) -> list[str]:
-    """Problems (empty = ok): the gold re-derived from ``context`` alone (module doc)."""
+    """Problems (empty = ok) found re-deriving the gold from ``context`` alone."""
     bad: list[str] = []
     if any(context.count(b) != 1 for b in task.blocks):
         bad.append("a block is missing or repeated")

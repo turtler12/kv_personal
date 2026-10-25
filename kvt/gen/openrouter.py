@@ -1,41 +1,8 @@
-"""Pinned OpenRouter generation (port of the old ``tools/or_native.py``): native / qonly arms and answer sets of a
-model served by a named endpoint of ``configs/openrouter.toml``.
-
-Pinning. Every request names the endpoint's provider (``provider.order = [<tag>]``, the probed endpoint tag such as
-``z-ai/fp8``), ``allow_fallbacks = false`` and ``quantizations = [<quantization>]``. Before the first request the
-live ``/models/<slug>/endpoints`` record is probed and must list that provider at that quantization
-(:func:`probe_endpoint`, :class:`EndpointPinError` otherwise). Each reply's served dated slug and provider are compared
-with the pin (``served_pin``: set by the caller from the first stored row of the set, else taken from the first reply
-of the run): a different one raises :class:`ServedDrift` and the run stops (the row is not kept). Each request's
-thinking mode goes through ``kvt.models.thinking.resolve_thinking`` (model rule + ``endpoint.thinking_modes``) before
-anything is paid. A reply served in the wrong mode is drift too (DECISIONS #23): ``served["reasoning"]`` (``field`` =
-the reasoning field, ``inline`` = a close marker inside the content, ``none``) must be ``field`` for a thinking-on
-request on an endpoint whose ``reasoning_returned`` is ``full`` / ``summary`` and ``none`` otherwise. Legacy endpoints
-(``OpenRouterEndpoint.legacy``) only name migrated rows and are refused here.
-
-Requests. The request's ``messages`` (one user message; a chat row's prior turns + its new user turn); ``max_tokens`` = ``max_new`` (the provider counts reasoning
-+ answer tokens); the request's sampling (``keys.plain``: no-op ``min_p`` / ``presence_penalty`` left out; greedy =
-temperature 0); ``seed`` = ``req.seed % (2**31 - 1)`` (sent, but sampling is provider-side: recorded, not
-reproducible); ``reasoning`` = ``{**endpoint.reasoning, "effort": effort}`` (no ``effort`` key when it is None) when
-thinking, ``{"enabled": false}`` when not; ``usage.include``. ``strict_prompt_ids`` requests (answer sets) first check
-that the messages re-encode to ``prompt_ids`` (one message: head + content in one piece, then the assistant-open tail;
-several: ``kvt.models.chat.conversation_ids``).
-
-Replies. Accepted: finish ``length``, or ``stop`` with a non-empty answer (an empty answer is re-asked, then accepted
-from attempt ``GlobalsConfig.reask.empty_accept_from``). Transient failures back off ``min(90, 2**a) * (1 + U(0, 0.25))`` s for up to
-:data:`ATTEMPTS` attempts; a 429 also pushes the shared limiter (``kvt/gen/ratelimit.py``) out by its retry-after;
-configuration errors (400/401/402/403/404) fail at once. Requests run on ``endpoint.workers`` threads, every start
-spaced by the cross-process limiter at ``endpoint.rpm``; results reach ``sink`` on the calling thread. A failed row is
-an ``error`` result (never stored as done; a rerun resumes it).
-
-The turn. The reply is turned back into what local generation would have produced after the prompt's assistant-open
-tail (``ChatFormat.join_turn``; a length stop inside the reasoning leaves the block open) and re-tokenised with the receiver tokenizer; a finished turn gets the format's end token (``ChatFormat.stop[0]``,
-GLM ``<|user|>``), the ids are cut at the first stop id (kept) and at ``max_new`` (a cut turn is ``length``).
-``prompt_tokens`` = the provider's count, ``prompt_tokens_local`` = ``len(prompt_ids)`` (compared and recorded, never
-asserted: critic #23); ``gen_tokens`` = the provider's completion count; ``reasoning`` / ``content`` keep the two reply
-texts.
-
-The API key comes from ``$OPENROUTER_API_KEY`` or ``~/.openrouter_key`` and is never printed, logged or written.
+"""Pinned OpenRouter generation for native / qonly arms and answer sets of a model served by a named endpoint of
+``configs/openrouter.toml``. Every request pins provider + quantization with no fallbacks (probed live first); a reply
+served by another slug / provider / quantization or in the wrong thinking mode raises :class:`ServedDrift`. Replies
+are re-tokenised into what local generation would have produced. The API key (``$OPENROUTER_API_KEY`` or
+``~/.openrouter_key``) is never printed, logged or written.
 """
 
 from __future__ import annotations
@@ -72,7 +39,7 @@ CHAT_URL = f"{API}/chat/completions"
 ENDPOINTS_URL = API + "/models/{slug}/endpoints"
 KEY_ENV = "OPENROUTER_API_KEY"
 KEY_FILE = "~/.openrouter_key"
-SAMPLER = "openrouter-v1"            # the rows' sampler tag (local rows: kvt.engine.base.SAMPLER)
+SAMPLER = "openrouter-v1"            # the rows' sampler tag
 ATTEMPTS = 8
 FATAL_HTTP = frozenset({400, 401, 402, 403, 404})
 DRIFT_KEYS = ("slug", "provider", "quantization")
@@ -100,7 +67,7 @@ def read_key() -> str:
 
 
 def request_seed(seed: int) -> int:
-    """The seed sent to the provider for an item stream seed (SCHEMAS.md section 3)."""
+    """The seed sent to the provider for an item stream seed (recorded; provider-side sampling is not reproducible)."""
     return int(seed) % SEED_MOD
 
 
@@ -110,15 +77,14 @@ def _http_client() -> httpx.Client:
     return httpx.Client(timeout=httpx.Timeout(1800.0, connect=30.0))
 
 
-# ------------------------------------------------------------------------------------------------- probe
+# -- probe
 def _tag_provider(tag: str) -> str:
     return tag.split("/", 1)[0].lower()
 
 
 def probe_endpoint(endpoint: OpenRouterEndpoint, *, client: httpx.Client | None = None) -> Mapping[str, str]:
-    """The live endpoint record of the pin (``tag``, ``provider`` (display name), ``quantization``,
-    ``context_length``, ``status``): the endpoint of ``endpoint.slug`` whose tag names ``endpoint.provider`` at
-    ``endpoint.quantization``. Raises :class:`EndpointPinError` when there is none."""
+    """The live endpoint record of ``endpoint.slug`` whose tag names the pinned provider at the pinned quantization;
+    :class:`EndpointPinError` when there is none."""
     own = client is None
     http = client or _http_client()
     try:
@@ -139,11 +105,11 @@ def probe_endpoint(endpoint: OpenRouterEndpoint, *, client: httpx.Client | None 
                            f"{endpoint.quantization} (offered: {offered})")
 
 
-# ------------------------------------------------------------------------------------------------- client
+# -- client
 @dataclass(frozen=True)
 class Reply:
     """One accepted (or failed) chat completion: ``finish`` ``stop`` | ``length`` (None on failure), ``model`` = the
-    served dated slug, ``provider`` = the serving provider's name, ``raw`` = the whole response JSON."""
+    served dated slug, ``raw`` = the whole response JSON."""
 
     content: str = ""
     reasoning: str = ""
@@ -176,8 +142,8 @@ def _retry_after(headers: Mapping[str, str], attempt: int) -> float:
 
 
 class OpenRouterClient:
-    """HTTP side of one pinned endpoint: the probe, request bodies and :meth:`ask` with retries, backoff and the shared
-    rate limiter. Also usable by scorers (the QMSum judge) that need no tokenizer or model spec."""
+    """HTTP side of one pinned endpoint: probe, request bodies and :meth:`ask` with retries, backoff and the shared
+    rate limiter. Needs no tokenizer or model spec (usable by judges)."""
 
     def __init__(self, endpoint: OpenRouterEndpoint, *, client: httpx.Client | None = None,
                  api_key: str | None = None, lock_dir: Path | None = None,
@@ -227,9 +193,8 @@ class OpenRouterClient:
         return resp.status_code, resp.headers, data
 
     def ask(self, body: Mapping[str, Any], *, attempts: int = ATTEMPTS, empty_accept_from: int | None = None) -> Reply:
-        """One accepted reply, or the last failure (``error`` set) after ``attempts`` tries. A finished reply with an
-        empty answer is accepted from attempt ``empty_accept_from`` (``GlobalsConfig.reask``; None = never: the
-        judge, whose retries are its own rule)."""
+        """One accepted reply, or the last failure (``error`` set) after ``attempts`` tries; 400-404 fail at once.
+        An empty finished answer is accepted from attempt ``empty_accept_from`` (None = never)."""
         reply = Reply(error="not asked")
         for a in range(attempts):
             try:
@@ -257,7 +222,7 @@ class OpenRouterClient:
             self.http.close()
 
 
-# ------------------------------------------------------------------------------------------------- drift
+# -- drift
 def check_served(pin: Mapping[str, str] | None, served: Mapping[str, str]) -> None:
     """Raise :class:`ServedDrift` when ``served`` differs from ``pin`` on slug / provider / quantization."""
     if pin is None:
@@ -267,12 +232,10 @@ def check_served(pin: Mapping[str, str] | None, served: Mapping[str, str]) -> No
         raise ServedDrift(f"served endpoint drifted from the pin: {diff}")
 
 
-# ------------------------------------------------------------------------------------------------- generator
+# -- generator
 class OpenRouterGenerator:
-    """Generator on a pinned OpenRouter endpoint (module doc). ``reask`` = the globals re-ask rule (empty answers);
-    ``served_pin`` = the pin of rows already stored for this set (first row's ``served``);
-    ``client`` / ``api_key`` / ``tok`` / ``lock_dir`` default to a live httpx client, :func:`read_key`, the pinned
-    receiver tokenizer and ``kvt.paths.ratelimit_dir()``."""
+    """Generator on a pinned OpenRouter endpoint. ``served_pin`` = the pin of rows already stored for this set (else
+    taken from the first reply); a failed row is an ``error`` result, resumed on rerun."""
 
     backend: BackendId
 
@@ -297,11 +260,11 @@ class OpenRouterGenerator:
         self.tok = tok
         self.fmt = chat.for_spec(spec, tok)
         self._end_id = chat.token_ids(tok, self.fmt.stop[:1], f"chat {self.fmt.name} end")[0]
-        self.reasoning_skipped = 0           # thinking-on replies with 0 reasoning tokens, kept (:meth:`_served`)
+        self.reasoning_skipped = 0           # thinking-on replies with 0 reasoning tokens, kept
         self.served_pin: Mapping[str, str] | None = dict(served_pin) if served_pin else None
         self._probed = False
 
-    # -- requests ---------------------------------------------------------------------------------------------------
+    # -- requests
     def _content(self, req: GenRequest) -> list[Mapping[str, str]]:
         if not req.messages:
             raise ValueError(f"{req.row_id}: an OpenRouter request needs its chat messages")
@@ -313,7 +276,7 @@ class OpenRouterGenerator:
             if len(msgs) == 1:
                 ids = chat.user_ids(self.fmt, self.tok, msgs[0]["content"], thinking=req.thinking) \
                     + chat.tail_ids(self.fmt, self.tok, req.thinking)
-            else:     # real prior turns + a new user turn (kvt.models.chat.conversation_ids)
+            else:     # real prior turns + a new user turn
                 history = [chat.Message.of(m) for m in msgs[:-1]]
                 ids, _split = chat.conversation_ids(self.fmt, self.tok, history, str(msgs[-1]["content"]),
                                                     thinking=req.thinking)
@@ -326,12 +289,10 @@ class OpenRouterGenerator:
                                 thinking=req.thinking)
         return self.client.ask(body, empty_accept_from=self.reask.empty_accept_from)
 
-    # -- results ----------------------------------------------------------------------------------------------------
+    # -- results
     def _served(self, reply: Reply, req: GenRequest) -> dict[str, str]:
-        """The row's provenance; raises :class:`ServedDrift` when its reasoning mode is not the requested one. A
-        thinking-on request whose reply reports ZERO reasoning tokens is the model choosing not to think (GLM-5.x
-        thinks adaptively even at effort high): kept as an empty reasoning block (``reasoning_skipped``), not a drift;
-        re-asking until it thinks would bias the set."""
+        """The row's provenance; :class:`ServedDrift` when its reasoning mode is not the requested one. A thinking-on
+        reply with zero reasoning tokens is kept (empty reasoning): re-asking until it thinks would bias the set."""
         inline = self.fmt.think_stats(chat.encode(self.tok, reply.content))[0]
         mode = "field" if reply.reasoning else ("inline" if inline else "none")
         want = "field" if req.thinking and self.endpoint.reasoning_returned != "none" else "none"
@@ -380,7 +341,7 @@ class OpenRouterGenerator:
                          gen_tokens=int(usage.get("completion_tokens") or len(ids)), served=served,
                          reasoning=reply.reasoning, content=reply.content)
 
-    # -- the Generator protocol -------------------------------------------------------------------------------------
+    # -- the Generator protocol
     def run(self, reqs: Iterable[GenRequest], sink: Callable[[GenResult], Iterable[GenRequest] | None], *,
             done: frozenset[str]) -> None:
         """Ask every request (and every follow-up ``sink`` returns, an out-of-budget retry) on the worker pool."""

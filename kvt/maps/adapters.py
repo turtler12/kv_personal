@@ -1,21 +1,8 @@
-"""Stage-2 map adapters: the ``AdapterConfig`` tagged union -> ``ADAPTERS``. Per (target layer, trainable slot) an
-adapter owns its trainable tensors on top of the frozen base ``W0`` [d_in, d_out], says how they enter the map and how
-they fold back into a SlotMap (W, y_mean, MlpResidual), so a trained map is a plain artifact. Every adapter starts
-exactly at the base.
-
-An adapter's trainable ``proj`` [d_in, k] multiplies the source features in the same GEMM as ``W0``
-(``kvt.maps.trainable``), centred per ``centre``: ``"blocks"`` = ``x_c @ proj`` (per out block when x_mean has H
-groups: ``z`` [M, H, k]), ``"first"`` = ``x_0 @ proj`` with ``x_0 = x - x_mean[0]`` (the MlpResidual input). With
-``keeps_base`` the map is ``x_c @ W0 + residual(z)``, else ``z`` itself (full). ``proj`` and ``residual`` run on a
-group of maps at once: every parameter, ``z`` and the result carry a leading map dimension n.
-
-* ``lowrank``: ``proj = A`` ~ N(0, init_std^2) [d_in, r]; ``+ scale * (z @ B)``, B = 0 [r, d_out], scale = alpha /
-  rank (1 when alpha is None); folds to ``W0 + scale * A @ B``.
-* ``mlp``: ``proj = U`` ~ N(0, init_std^2); ``+ act(z + b1) @ V``, b1 = 0, V = 0; folds to an ``MlpResidual``.
-* ``full``: ``proj = W`` itself, from W0.
-
-``init`` draws from the global RNG of W0's device (the only draw: A / U), so a seeded run draws the old init.
-"""
+"""Stage-2 map adapters (``AdapterConfig`` -> :data:`ADAPTERS`): trainable tensors on top of a frozen base ``W0``
+[d_in, d_out] per (target layer, slot), folding back into a plain SlotMap. Every adapter starts exactly at the base.
+``proj`` multiplies the centred source features in W0's GEMM; ``residual`` adds to ``x_c @ W0`` when ``keeps_base``.
+All tensors carry a leading map dimension n. Kinds: ``lowrank`` (A @ B, B = 0), ``mlp`` (V = 0), ``full`` (W from
+W0)."""
 
 from __future__ import annotations
 
@@ -32,8 +19,7 @@ Params = Mapping[str, Tensor]
 
 
 def blocked(z: Tensor, w: Tensor) -> Tensor:
-    """Per map n: ``z @ w`` -> [n, M, d_out] for ``z`` [n, M, k] and ``w`` [n, k, d_out]; per out block g with its
-    own input when ``z`` is [n, M, G, k] (block g = columns [g * d_out / G, (g + 1) * d_out / G))."""
+    """Per map n: ``z @ w`` -> [n, M, d_out]; with ``z`` [n, M, G, k] out block g uses input group g."""
     if z.ndim == 3:
         return torch.bmm(z, w)
     n, m, g, k = z.shape

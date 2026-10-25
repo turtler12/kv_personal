@@ -1,9 +1,7 @@
-"""Pipeline types: step keys, resources and the ``Step`` protocol the DAG (``dag.py``), scheduler and runner work on.
+"""Pipeline types: step keys, resources and the ``Step`` protocol the DAG, scheduler and runner work on.
 
-Each step runs as ``python -m kvt step <step_key> --pipeline P`` with ``CUDA_VISIBLE_DEVICES`` set to its contiguous
-GPU set.
-``done()`` is a pure predicate on durable outputs (a map record exists, a RowLog has n rows, scores cover all rows);
-the ledger is advisory.
+Each step runs as ``python -m kvt step <step_key> --pipeline P`` on its contiguous GPU set. ``done()`` is a pure
+predicate on durable outputs; the ledger is advisory.
 """
 
 from __future__ import annotations
@@ -25,10 +23,8 @@ Phase = Literal["screen", "full"]
 
 @dataclass(frozen=True, order=True)
 class StepKey:
-    """``<kind>-<name>``: the step's kind and its LOGICAL id within the kind, ``/``-joined config names (e.g.
-    ``fit-<pair>/<map>``; ``kvt/pipeline/dag.py``), so the plan is stable across a fit finishing (content keys such as
-    a map digest are resolved by the step body, :meth:`Step.result_key`). Steps with the same name are one DAG node
-    (natives shared by pairs, stats shared by nu variants). ``<kind>/<name>`` (``keys.step_id``) is its log dir."""
+    """``<kind>-<name>``: kind plus a LOGICAL ``/``-joined config id (stable across fits finishing); equal names share
+    one DAG node."""
 
     kind: StepKind
     name: str
@@ -50,11 +46,8 @@ class StepKey:
 
 @dataclass(frozen=True)
 class Resources:
-    """What a step holds while it runs. ``gpus`` = contiguous devices (derived from GPU memory,
-    ``kvt.models.placement.pair_layout``: e.g. Qwen 1, Mistral 3 x H200 / 2 x B300, GLM 8 x H200; scoring 0); ``tokens`` = named concurrency tokens (``openrouter:<endpoint>``, ``io_heavy``).
-    ``tp`` > 1: a tensor-parallel step of ``tp`` rank processes on its ``gpus`` (``kvt.pipeline.tensor_parallel``;
-    speed only, never in a key or digest); ``source_tp``: its source sharded over the ranks too, as planned
-    (``Layout.source_tp``; handed to the rank processes, ``placement.SOURCE_TP_ENV``)."""
+    """What a step holds while running: contiguous ``gpus``, named concurrency ``tokens``, and ``tp``/``source_tp``
+    (speed only, never keyed)."""
 
     gpus: int
     cpu_threads: int
@@ -66,8 +59,8 @@ class Resources:
 
 @dataclass
 class StepContext:
-    """Handed to ``Step.run`` inside the step subprocess: its visible GPU ids (0..gpus-1 after CUDA_VISIBLE_DEVICES),
-    the resolved speed knobs (``"auto"`` already sized or halved after an OOM), the two roots and a logger."""
+    """Handed to ``Step.run`` in the step subprocess: visible GPU ids, resolved speed knobs, the two roots and a
+    logger."""
 
     gpus: tuple[int, ...]
     speed: SpeedConfig
@@ -95,13 +88,11 @@ class Step(Protocol):
         ...
 
     def resume_rels(self) -> tuple[str, ...]:
-        """Durable relpaths of its resume state (``paths.resume_rel``): restored for steps not done, so a step
-        killed on one pod resumes on another."""
+        """Durable relpaths of its resume state, restored for steps not done so a killed step resumes elsewhere."""
         ...
 
     def result_key(self) -> str | None:
-        """The content key of its primary output, resolved lazily (may need finished dependencies, e.g. a mapped
-        eval's map digest); None before its inputs exist."""
+        """Content key of its primary output, resolved lazily; None before its inputs exist."""
         ...
 
     def done(self) -> bool:

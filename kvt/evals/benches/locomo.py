@@ -1,33 +1,8 @@
-"""LoCoMo (``locomo``; Maharana et al., 2024, "Evaluating Very Long-Term Conversational Memory of LLM Agents") as a REAL
-multi-turn chat (user decision 2026-10-24: the canonical long-conversation eval next to MRCR).
+"""LoCoMo (``locomo``; Maharana et al., 2024) as a REAL multi-turn chat: the conversation is the mapped history.
 
-Data pin ``eval-locomo-v1`` = ``snap-research/locomo`` @ 3eb6f2c585f5 ``data/locomo10.json`` as published (10
-conversations between two people, 19-32 sessions each with a ``session_<k>_date_time``; 1,986 QA), never fetched by
-an eval (:func:`build_pin` stores a file fetched elsewhere after checking its sha256).
-
-* **Items** = every QA; ids ``<sample_id>-<qa index>``, ``doc`` = the conversation (the bootstrap cluster). Canonical
-  order (v2, user 2026-10-24: "n=100 (or whatever n) is a SUBSET"; :func:`subset_order`): every prefix is a
-  representative subset of the whole set — the conversations round-robin (10 per conversation in the first 100), and
-  within each conversation its categories interleaved in proportion to their counts (v1 took conversation by
-  conversation in QA order: the 100-item screen was one conversation, its QAs grouped by category). Categories exactly as the official
-  ``task_eval/evaluation.py`` scores them and the paper's Table 5 counts them: 1 multi-hop (282), 2 temporal (321),
-  3 open-domain (96), 4 single-hop (841), 5 adversarial (446) (``meta["category"]``, the plot split).
-* **History** (the mapped piece; :class:`kvt.models.chat.Message` turns, rendered in each decoding model's own template
-  like MRCR): every dialogue turn in session order, the speaker of the conversation's FIRST turn as ``user`` and the
-  other as ``assistant`` (6 of the 10 conversations open with ``speaker_b``, and every chat format opens with a user
-  turn). A session's first turn starts with the session header (``globals [benches.locomo] session_header``,
-  ``"[<date_time>] "``); a turn that shares a photo ends with ``photo`` (``" [shares a photo: <blip_caption>]"``: the
-  BLIP-2 caption, the paper's text-only setting). Within a session the speakers alternate; where one speaker also opens
-  the next session, the two turns are one message joined by ``merge``. A trailing turn of the user-side speaker is left
-  out (the chat must end with an assistant turn before the native final ask; 3 conversations end that way, their last
-  turn a closing remark that no QA cites, which the loader checks).
-* **Question** (``fields["question"]``, the eval's ``question`` template wraps it in the official ``QA_PROMPT`` of
-  ``task_eval/hf_llm_utils.py``) = the QA question, + ``temporal_suffix`` for category 2, + ``adversarial_suffix``
-  with the two options for category 5: ``not_available`` and the ``adversarial_answer``, in the order of
-  sha256(salt NUL id) (the official code draws ``random.random()`` unseeded; ``meta["option_a"]`` / ``["option_b"]``).
-* ``gold`` = the reference answer (str; category 5: ``not_available``, the option the official rule accepts).
-
-Scorer: ``kvt.scoring.locomo`` (the official post-processing + F1 rules).
+Data pin ``eval-locomo-v1`` = ``snap-research/locomo`` ``data/locomo10.json`` as published; evals never fetch it.
+Items are every QA in :func:`subset_order` (every prefix a representative subset); the first speaker is ``user`` and
+trailing user-side turns are dropped. Scorer: ``kvt.scoring.locomo`` (official post-processing + F1).
 """
 
 from __future__ import annotations
@@ -72,13 +47,13 @@ def _turn_text(t: Mapping[str, Any], photo: str) -> str:
 
 def conversation_history(conv: Mapping[str, Any], limits: Mapping[str, object]
                          ) -> tuple[tuple[Message, ...], tuple[str, ...]]:
-    """(the chat history, the dia_ids of the trailing user-side turns left out) of one LoCoMo ``conversation`` (module
-    doc), with ``limits`` = ``globals [benches.locomo]`` (``session_header`` / ``photo`` / ``merge``)."""
+    """(chat history, dia_ids of the dropped trailing user-side turns) of one conversation; sessions start with a
+    header and a speaker's consecutive turns across sessions are merged."""
     from kvt.models.chat import Message
 
     header, photo, merge = str(limits["session_header"]), str(limits["photo"]), str(limits["merge"])
     sessions = sorted(int(m.group(1)) for k in conv if (m := _SESSION.fullmatch(k)))
-    turns: list[tuple[str, str, list[str]]] = []          # (speaker, content, dia_ids), consecutive speakers merged
+    turns: list[tuple[str, str, list[str]]] = []          # (speaker, content, dia_ids)
     for k in sessions:
         for i, t in enumerate(conv[f"session_{k}"]):
             text = _turn_text(t, photo)
@@ -100,7 +75,7 @@ def conversation_history(conv: Mapping[str, Any], limits: Mapping[str, object]
 
 
 def _question(qa: Mapping[str, Any], rid: str, limits: Mapping[str, object]) -> tuple[str, dict[str, str], str]:
-    """(question text, extra meta, gold) of one QA (module doc)."""
+    """(question text, extra meta, gold) of one QA; category 5 gets two options in salted order, gold not_available."""
     cat = str(qa["category"])
     q = str(qa["question"])
     if cat == "2":
@@ -113,12 +88,8 @@ def _question(qa: Mapping[str, Any], rid: str, limits: Mapping[str, object]) -> 
 
 
 def subset_order(records: list[Record], salt: str) -> list[Record]:
-    """The canonical item order (module doc): within each conversation (``meta["conv"]``, first-appearance order) its
-    QAs interleave the categories in proportion to their counts — step i takes the category furthest behind its share
-    (i x count / total - taken), ties by the salted sha of each category's next QA, and each category's QAs go in
-    sha256(salt NUL id) order — then the conversations are taken round-robin (the k-th QA of each conversation in
-    turn; a finished conversation drops out). So the first n items of the order hold ~n / 10 QAs per conversation in
-    each conversation's own category mix."""
+    """Canonical order: conversations round-robin, each interleaving its categories in proportion (salted), so any
+    first n items are a representative subset."""
     convs: dict[str, dict[str, list[Record]]] = {}
     for r in records:
         convs.setdefault(r.meta["conv"], {}).setdefault(r.meta["cat"], []).append(r)
@@ -137,9 +108,9 @@ def subset_order(records: list[Record], salt: str) -> list[Record]:
 
 @dataclass
 class LocomoBench(BenchBase):
-    """The LoCoMo QA set over its conversations as chat histories (module doc)."""
+    """The LoCoMo QA set over its conversations as chat histories."""
 
-    version: str = "v2"          # v2: the subset order (conversations round-robin, categories in proportion)
+    version: str = "v2"
 
     def _load_eval(self, rules: GlobalsConfig) -> list[Record]:
         limits = self.limits(rules)
@@ -163,9 +134,7 @@ class LocomoBench(BenchBase):
 
 
 def conversations_text() -> list[tuple[str, str]]:
-    """(sample_id, every turn text + caption + QA question / answer of the conversation, one per line) of the pinned
-    file: what the training-data builders decontaminate against (word 13-grams; ``scripts/longdoc_units_export.py``,
-    ``kvt.data.selfstudy_build``)."""
+    """(sample_id, all turn / QA text of the conversation): what training-data builders decontaminate against."""
     out = []
     for sample in json.loads(pin_file().read_text()):
         conv = sample["conversation"]
@@ -175,12 +144,8 @@ def conversations_text() -> list[tuple[str, str]]:
     return out
 
 
-# ------------------------------------------------------------------------------------------------- the data pin
 def build_pin(src: str) -> None:
-    """Store ``src`` (``data/locomo10.json`` of :data:`LOCOMO_REPO`, fetched elsewhere, e.g. ``curl -L -o <src>
-    https://raw.githubusercontent.com/snap-research/locomo/<commit>/data/locomo10.json``) as ``<hot>/data/
-    eval-locomo-v1/<LOCOMO_FILE>`` + ``MANIFEST.json`` (size + sha256, provenance); refuses a file whose sha256 is not
-    :data:`LOCOMO_SHA256` and an existing pin. Then ``kvt push data/eval-locomo-v1`` copies it to durable."""
+    """Pin a locally fetched ``locomo10.json`` on hot disk; refuses a wrong sha256 or an existing pin."""
     import hashlib
     import shutil
     import time

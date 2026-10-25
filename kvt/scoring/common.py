@@ -1,25 +1,9 @@
-"""Machinery every scorer shares: the scored text of a stored generation (:class:`Reply`), the generation outcome, the
-text sha that keys score rows, and :func:`score_row`.
+"""Machinery every scorer shares: the scored text of a stored generation (:class:`Reply`), the generation outcome,
+the text sha that keys score rows, and :func:`score_row`.
 
-**The scored text (one rule for every scorer).** A result row stores the generated turn exactly as decoded (think
-block and stop token included) plus ``think_closed`` (``ChatFormat.think_stats`` of its ids at generation time: the
-one place that splits on token ids, DECISIONS #17). :meth:`Reply.text`:
-
-* thinking off: the whole text;
-* thinking on, block closed: ``ChatFormat.strip_think`` (the text after the FIRST close marker);
-* thinking on, block never closed: no answer (None) when the eval sets ``score_after_think``, else the whole text
-  (the thinking itself is parsed: ZebraLogic / long-QA ``*_think`` evals set ``score_after_think = false``);
-
-then the stop-token strings removed (``ChatFormat.strip_stops``). ``thinking`` is the eval's (``EvalSpec.thinking``,
-the mode ``resolve_thinking`` ran; a mode a model cannot run is refused at ``--plan``), the chat format is the DECODING
-model's (the result header's arm identity: ``model`` for native / qonly / control arms, ``receiver`` for mapped arms).
-No scorer searches for marker strings itself. Legacy differences (recorded in migrated result notes): the old scorers
-cut after the LAST close marker, and MATH-500 / QMSum / the letter parse scored the whole text of an unclosed block
-even under ``score_after_think``.
-
-**The answer rule** of letter evals (``EvalSpec.prompt.answer_pattern`` / ``boxed_fallback``) travels with the reply
-rule, so the letter scorer parses exactly what the eval config says.
-"""
+The scored text: thinking off = the whole text; a closed think block = the text after the FIRST close marker; an
+unclosed block = None under ``score_after_think``, else the whole text; then stop strings removed. The chat format is
+the decoding model's; no scorer searches for marker strings itself."""
 
 from __future__ import annotations
 
@@ -45,8 +29,7 @@ def text_sha(text: str) -> str:
 
 
 def gen_outcome(row: ResultRow) -> Outcome | None:
-    """``looped`` (the tail repeats; never an answer), ``out_of_budget`` (no stop token within ``max_new``), else None
-    (finished: the answer is parsed and checked). Old ``kvt.reason.outcome`` order: looped wins."""
+    """``looped`` (wins), ``out_of_budget`` (no stop token within ``max_new``), else None (finished)."""
     if row.looped:
         return "looped"
     if row.finish != "stop":
@@ -56,7 +39,7 @@ def gen_outcome(row: ResultRow) -> Outcome | None:
 
 @dataclass(frozen=True)
 class Reply:
-    """How the scored text is cut out of a stored generation and how a letter is read from it (module doc)."""
+    """How the scored text is cut out of a stored generation and how a letter is read from it."""
 
     fmt: ChatFormat
     thinking: bool
@@ -65,7 +48,7 @@ class Reply:
     boxed_fallback: bool
 
     def cut(self, text: str, *, closed: bool) -> str | None:
-        """The scored text of a decoded turn whose think block closed (``closed``) or not (module doc)."""
+        """The scored text of a decoded turn whose think block closed (``closed``) or not."""
         if not self.thinking:
             return self.fmt.strip_stops(text)
         if not closed:
@@ -79,9 +62,8 @@ class Reply:
         return self.cut(row.text, closed=row.think_closed)
 
     def letter(self, text: str) -> str | None:
-        """The option letter ``text`` names under the eval's answer rule: the last case-insensitive
-        ``answer_pattern`` match (upper-cased), else (``boxed_fallback``) a leading letter inside the last
-        ``\\boxed{}``; None when neither."""
+        r"""The option letter in ``text``: the last case-insensitive ``answer_pattern`` match (upper-cased), else
+        with ``boxed_fallback`` a leading letter in the last ``\boxed{}``; else None."""
         if self.answer_pattern is None:
             raise ValueError("this eval has no answer pattern (free text): it is not letter-scored")
         if self.boxed_fallback:
@@ -91,8 +73,8 @@ class Reply:
 
     @classmethod
     def of(cls, header: Mapping[str, object], spec: EvalSpec) -> Reply:
-        """The reply rule of a result file of eval ``spec``: the decoding model's chat format from the header's arm
-        identity, the eval's thinking mode, ``score_after_think`` and answer rule."""
+        """The reply rule of eval ``spec``'s result file: decoding model's chat format (from the header's arm),
+        thinking mode, ``score_after_think``, answer rule."""
         arm = header.get("arm")
         if not isinstance(arm, Mapping):
             raise ValueError("result header has no arm fields")

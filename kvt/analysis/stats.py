@@ -1,15 +1,8 @@
-"""Paired, document-clustered bootstrap statistics, bit-compatible with the old ``tools/reason_ci.py`` ``ClusterBoot``
-(the plots of record and the phase-4 bitwise gate depend on it).
+"""Paired, document-clustered bootstrap statistics (bit-compatible with the plots of record).
 
-One :class:`ClusterBoot` holds ONE fixed item list and ONE set of cluster resamples; every statistic of a plotted group
-(each arm's mean, paired differences, gap recovered) is computed from those same resamples, so differences get joint
-CIs. A resample draws the G clusters with replacement: ``numpy.random.default_rng(seed).integers(0, G, (n_boot, G))``;
-cluster index = order of first appearance in the item list; ``W[b, g]`` = how often cluster g is drawn in resample b.
-Resample statistics come from per-cluster sums: ``(W @ sums) / (W @ counts)``. The CI is the 2.5 / 97.5 percentile
-(``numpy.percentile``, linear) of the finite resample values (``PlotStats.ci = "percentile95"``). ``n_boot`` and
-``seed`` have no defaults: they come from ``GlobalsConfig.plot`` (the plots of record: 10,000 / 0, old ``N_BOOT`` /
-``BOOT_SEED``). Changing the item order, the cluster labels' partition, the seed or ``n_boot`` changes the CIs, so
-callers pass the item list in the eval's canonical paired order (``kvt.analysis.results.pairing``).
+One :class:`ClusterBoot` holds one item list and one set of cluster resamples, so every statistic of a group shares
+them (joint CIs); the CI is the linear 2.5 / 97.5 percentile of finite resamples. Item order, cluster partition, seed
+and ``n_boot`` all change the CIs: pass items in the eval's canonical paired order.
 """
 
 from __future__ import annotations
@@ -26,14 +19,15 @@ __all__ = ["ClusterBoot", "Stat", "items_sha"]
 
 
 def items_sha(ids: Sequence[str]) -> str:
-    """h16 of the ordered item-id list a statistic was computed on (part of the bitwise gate's comparison)."""
+    """h16 of the ordered item-id list a statistic was computed on."""
     return h16(list(ids))
 
 
 @dataclass(frozen=True)
 class Stat:
-    """A point estimate with its 95% cluster-bootstrap CI over ``n`` items in ``clusters`` clusters (``items_sha`` =
-    :func:`items_sha` of the paired item list). ``lo`` / ``hi`` are NaN when no resample value is finite."""
+    """A point estimate with its 95% cluster-bootstrap CI over ``n`` items; ``lo`` / ``hi`` are NaN if no resample is
+    finite.
+    """
 
     n: int
     mean: float
@@ -56,8 +50,9 @@ class Stat:
 
 
 class ClusterBoot:
-    """Cluster bootstrap over one fixed item list (module doc). ``items`` = item ids in paired order; ``clusters`` =
-    item id -> cluster label (only the partition and first-appearance order matter)."""
+    """Cluster bootstrap over ``items`` (paired order); ``clusters`` = item id -> label (only partition and order
+    matter).
+    """
 
     def __init__(self, items: Sequence[str], clusters: Mapping[str, str], *, n_boot: int, seed: int) -> None:
         self.items = tuple(items)
@@ -79,7 +74,7 @@ class ClusterBoot:
         self.cnt = np.bincount(self.idx, minlength=self.G).astype(np.float64)
         self.wcnt = self.W @ self.cnt
 
-    # -- vectors ----------------------------------------------------------------------------------------------------
+    # -- vectors --
     def vector(self, values: Mapping[str, float]) -> np.ndarray:
         """Per-item values in item order (float64); every item must have one."""
         missing = [i for i in self.items if i not in values]
@@ -103,7 +98,7 @@ class ClusterBoot:
     def _nan(self) -> Stat:
         return Stat(self.n, float("nan"), float("nan"), float("nan"), self.sha, self.G)
 
-    # -- statistics on vectors (old reason_ci.ClusterBoot.mean / ratio) ---------------------------------------------
+    # -- statistics on vectors --
     def mean_vec(self, v: np.ndarray) -> Stat:
         """Item-weighted mean of ``v`` (a paired difference when ``v`` = x - y)."""
         if self.n == 0:
@@ -121,7 +116,7 @@ class ClusterBoot:
             point = sn.sum() / sd.sum() if sd.sum() != 0 else float("nan")
         return self._stat(point, boots)
 
-    # -- statistics on {item: value} ----------------------------------------------------------------------------------
+    # -- statistics on {item: value} --
     def mean_ci(self, values: Mapping[str, float]) -> Stat:
         """Mean of one arm's per-item values (accuracy / pass@1 / recall) with its CI."""
         return self.mean_vec(self.vector(values))
@@ -132,11 +127,9 @@ class ClusterBoot:
 
     def gap_recovered(self, mapped: Mapping[str, float], low: Mapping[str, float], high: Mapping[str, float], *,
                       require_sig: bool, require_positive: bool) -> Stat | None:
-        """Share of the low -> high native gap the mapped arm recovers: sum(mapped - low) / sum(high - low), from the
-        same resamples (``GlobalsConfig.plot.gap_require_*``). ``require_sig``: defined only when the gap high - low is
-        significant (CI excludes 0; old ``reason_ci`` "gap closed"); ``require_positive``: only when the gap is
-        positive (old ``receiver_sweep_table``). The 1013 plot of record checks neither. Returns None when undefined
-        (and a NaN mean when sum(high - low) = 0)."""
+        """Share of the low -> high native gap recovered, sum(mapped - low) / sum(high - low); None when the
+        ``require_*`` conditions fail.
+        """
         lo_v, hi_v, m_v = self.vector(low), self.vector(high), self.vector(mapped)
         if require_sig or require_positive:
             gap = self.mean_vec(hi_v - lo_v)

@@ -1,24 +1,8 @@
-"""The DevEval eval file v2 (lily-merge 2026-10-23, decision 5; docs/TOKENIZER_ISSUES.md item 5)::
+"""Build the DevEval eval file v2: ``python -m kvt.evals.benches.deveval_build --out-pin eval-deveval-v2``.
 
-    python -m kvt.evals.benches.deveval_build --out-pin eval-deveval-v2
-
-The frozen ``deveval/deveval-eval-v1.json`` was chosen by the legacy ``kvt.gen_deveval.build_splits`` with a length
-rule counted in the Qwen3 tokenizer (the prefill span ``<|im_start|>user\\n`` + context + ``\\n\\n`` <= 28,000 Qwen3-1.7B
-tokens), which dropped one scorable item. v2 is the SAME selection with NO length rule (fair-evals: an item longer
-than a pair's window is counted as beyond it by ``kvt.evals.lengths``, never filtered out of the set), so no tokenizer
-is involved:
-
-* items = every DevEval item (``data.jsonl`` of GitHub seketeam/DevEval @ c1653455e0a1) with its official
-  local-completion prompt (``Experiments/prompt/local_completion/gpt-4-1106_prompt.jsonl``) cut at "The code to be
-  completed is:" (:func:`split_prompt`, the legacy rule), kept when its reference body passes its own tests (the frozen
-  scorable set ``deveval/deveval_scorable.json``, sha256 4680a631...);
-* repositories (``project_path``) in sha256("deveval-v1" + project_path) order, each its first <= 10 items in
-  sha256("deveval-v1" + namespace) order, until 500 items (:func:`choose_eval`, the legacy rule);
-* every input file is read from the ``eval-raw`` pin and checked against its manifest sha256.
-
-Output: ``data/<pin>/deveval-eval-v2.json`` (the v1 file's layout; item meta without ``context_tokens``) +
-``MANIFEST.json``. :func:`select` with a ``keep`` predicate is the legacy selection over a filtered item list
-(the pod test re-enables the 28k Qwen rule and reproduces ``deveval-eval-v1.json`` item for item).
+v2 is v1's selection (scorable items, repos and items in salted-sha256 order, <= 10 per repo, 500 total) with NO
+length rule: over-long items are counted per pair by ``kvt.evals.lengths``, not filtered. Inputs are read from the
+``eval-raw`` pin and checked against its manifest sha256.
 """
 
 from __future__ import annotations
@@ -53,7 +37,7 @@ HEAD_RE = re.compile(r"^Please complete the (\S+) function based on the contexts
 
 
 def order_key(key: str) -> str:
-    """The split's hash order: sha256("deveval-v1" + key) (project_path for repositories, namespace for items)."""
+    """sha256("deveval-v1" + key): the split's hash order."""
     return hashlib.sha256((SALT + key).encode()).hexdigest()
 
 
@@ -68,9 +52,8 @@ def _checked(rel: str) -> bytes:
 
 
 def split_prompt(prompt: str, name: str) -> tuple[str, str]:
-    """(context, question) of an official local-completion prompt (legacy ``gen_deveval.split_prompt``): context = the
-    fenced file part, question = "Please complete the <f> function based on the code above.\\n\\n" + the prompt from
-    CUT on."""
+    """(context, question) of an official local-completion prompt: the fenced file part, and a "Please complete the
+    <f> function" lead + the prompt from CUT on."""
     m = HEAD_RE.match(prompt)
     if m is None or m.group(1) != name or prompt.count(CUT) != 1:
         raise ValueError(f"DevEval prompt of {name!r} does not have the official local-completion layout")
@@ -81,8 +64,7 @@ def split_prompt(prompt: str, name: str) -> tuple[str, str]:
 
 
 def all_items() -> list[dict[str, Any]]:
-    """Every DevEval item (data.jsonl order) as ``{id, context, question, meta}`` (meta: project_path,
-    completion_path, name, type, group, doc_id)."""
+    """Every DevEval item (data.jsonl order) as ``{id, context, question, meta}``."""
     import io
 
     with tarfile.open(fileobj=io.BytesIO(_checked(DATA_TAR))) as tf:
@@ -107,8 +89,7 @@ def all_items() -> list[dict[str, Any]]:
 
 def choose_eval(items_by_repo: Mapping[str, Sequence[dict[str, Any]]], n: int = EVAL_N, per_repo: int = PER_REPO
                 ) -> list[dict[str, Any]]:
-    """Repositories in order_key(project_path) order, each its first ``per_repo`` items in order_key(namespace)
-    order, until ``n`` items (legacy ``gen_deveval.choose_eval``)."""
+    """Repos in order_key(project_path) order, each its first ``per_repo`` items by order_key(id), until ``n``."""
     out: list[dict[str, Any]] = []
     for repo in sorted(items_by_repo, key=order_key):
         for it in sorted(items_by_repo[repo], key=lambda it: order_key(it["id"]))[:per_repo]:
@@ -119,8 +100,8 @@ def choose_eval(items_by_repo: Mapping[str, Sequence[dict[str, Any]]], n: int = 
 
 
 def select(keep: Callable[[dict[str, Any]], bool] | None = None) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """(eval items, record): the scorable items (``keep``: also filtered by it; v2 passes none), chosen by
-    :func:`choose_eval`; each item's meta gains ``document`` = its repository (bootstrap clusters)."""
+    """(eval items, record): scorable items (optionally filtered by ``keep``) chosen by :func:`choose_eval`;
+    meta gains ``document`` = repository (bootstrap cluster)."""
     data = _checked(SCORABLE)
     scorable = frozenset(json.loads(data)["scorable"])
     items = [it for it in all_items() if it["id"] in scorable]
@@ -135,7 +116,7 @@ def select(keep: Callable[[dict[str, Any]], bool] | None = None) -> tuple[list[d
 
 
 def build(pin: str = EVAL_PIN) -> dict[str, Any]:
-    """Write ``data/<pin>/deveval-eval-v2.json`` + ``MANIFEST.json`` on hot disk (module doc); returns its stats."""
+    """Write ``data/<pin>/deveval-eval-v2.json`` + ``MANIFEST.json`` on hot disk; returns its stats."""
     ev, rec = select()
     payload = json.dumps({"bench": "deveval", "version": "v2", "salt": SALT, "length_rule": "none",
                           "per_repo": PER_REPO, "n": len(ev), "scorable_sha256": rec["scorable_sha256"],

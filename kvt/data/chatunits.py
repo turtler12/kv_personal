@@ -1,13 +1,7 @@
-"""Stored chat units (the stage-1 pool's ``chat`` units of ``generic-mix-units-v1``, the tasks family's
-``generic-selfstudy-chat-units-v1``) read back into messages, so every build renders them in ITS receiver's chat format
-(lily-merge 2026-10-23, decision 6a) instead of the format they were stored in.
+"""Stored chat units read back into messages, so every build renders them in its own receiver's chat format.
 
-Every unit is ONE AM exchange (a-m-team reasoning distillation draw; uid ``am:<file>:<start>``) that the old builder
-rendered with one chat format; ``configs/data_tokenizers.toml [chat_units]`` names that format per units pin (config,
-not code: no model name outside ``kvt/models``). :func:`parse_stored` reads a unit with that format's own fields
-(:func:`kvt.models.chat.parse_unit`: the user turn, the assistant turn's reasoning block and answer) and asserts the
-parse is lossless (the format's :func:`kvt.models.chat.unit_text` of the messages is the unit text byte for byte, so a
-build in the stored format reproduces the stored units).
+:func:`parse_stored` parses a unit with its stored format (``configs/data_tokenizers.toml [chat_units]``) and asserts
+the parse is lossless (re-rendering reproduces the unit text byte for byte).
 """
 
 from __future__ import annotations
@@ -33,5 +27,5 @@ def stored_format(units_pin: str) -> ChatFormat:
 
 
 def parse_stored(units_pin: str, text: str) -> tuple[Message, Message]:
-    """(user, assistant with its reasoning) of one chat unit of ``units_pin`` (module doc)."""
+    """(user, assistant with its reasoning) of one chat unit of ``units_pin``."""
     return parse_unit(stored_format(units_pin), text)

@@ -1,15 +1,7 @@
-"""MATH-500 scorer (old ``kvt.gen_math500`` score path): the last ``\\boxed{}`` of :meth:`Reply.final` checked against
-the reference with ``math_verify`` (``verify(parse("$gold$"), parse("$pred$"))``) in the scorer's own environment
-(``kvt/scoring/workers/math_verify_worker.py`` under ``<env>/venv/bin/python``; pinned ``math-verify==0.8.0``).
+"""MATH-500 scorer: the last ``\\boxed{}`` of the reply checked against the reference with ``math_verify``.
 
-Kinds: ``looped`` / ``out_of_budget`` (fail, not verified), ``no_answer`` (an unclosed think block under
-``score_after_think``: :meth:`Reply.text` is None), ``no_boxed`` (no box in the reply), ``no_key`` (the item has no
-reference box: task items whose gold solution has none), ``ok`` (verified; ``verify_err`` recorded). The reference of
-an eval item is its answer; of a task-split item the last box of its gold solution (old ``answer_key``).
-
-Settings (``[scorers.math500]``, recorded in the score header): ``workers`` parallel math_verify processes (old
-``gen_math500`` 48; under heavy load a timeout scores as wrong), ``timeout_s`` = the per-answer verify timeout
-(byte-pinned in the worker, inside the harness lock; checked equal).
+Verification runs in the scorer's own pinned environment (``kvt/scoring/workers/math_verify_worker.py``); looped /
+out-of-budget / unboxed replies score as wrong without verification. ``timeout_s`` must equal the worker's pinned value.
 """
 
 from __future__ import annotations
@@ -39,8 +31,7 @@ def harness_lock(harness: Path | None) -> str:
 
 
 def last_boxed(text: str | None) -> str | None:
-    """Content of the LAST ``\\boxed{...}`` / ``\\fbox{...}`` (balanced braces) or ``\\boxed x`` (up to ``$`` / end of
-    line) in ``text``; None when there is none (old ``gen_math500.last_boxed``)."""
+    """Content of the LAST ``\\boxed{...}`` / ``\\fbox{...}`` or ``\\boxed x`` in ``text``; None when there is none."""
     if not text:
         return None
     i = max(text.rfind("\\boxed"), text.rfind("\\fbox"))
@@ -63,7 +54,7 @@ def last_boxed(text: str | None) -> str | None:
 
 
 def answer_key(item: BenchItem) -> str | None:
-    """The reference an answer is checked against (module doc)."""
+    """The reference: the answer of an eval item, the last box of a task item's gold solution."""
     return last_boxed(item.gold) if item.meta.get("split") in TASK_SPLITS else item.gold
 
 

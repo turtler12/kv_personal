@@ -1,52 +1,8 @@
-"""Token-identity features: the stage-1 knob ``ReldepthRidgeConfig.token_features`` (2026-10-23).
-
-The relative-depth map reads only the band's KV features, which carry a token's identity only through the source's
-own (lossy) KV projection; a mapped cache then loses the exact identity of high-entropy tokens (RULER UUID keys and
-values). This knob gives the linear map that identity directly:
-
-``embed_t_tm1``: for source token column t, ``x_tok(t) = [E_src[id_t], E_src[id_{t-1}]]`` with ``E_src`` the SOURCE
-model's input embedding table (``get_input_embeddings().weight``, in the model dtype; Qwen3-1.7B: 2 x 2048 = 4096
-features), the previous-token half zero at a sequence start: token position 0, i.e. the first token of a sequence, of
-each sequence of a packed feed and of a left-padded row (its pads too). Position-free, so it joins the RoPE-free design
-(keys are mapped RoPE-free and the receiver's RoPE re-applied, as always).
-
-``embed_win`` (2026-10-23, round 5: context bound across several tokens): a causal window of the same embedding rows,
-``x_win(t) = [E_t, E_{t-1}, mean E_{t-2..t-5}, mean E_{t-6..t-13}, mean E_{t-14..t-29}]`` (:data:`WINDOWS`; Qwen3-1.7B:
-5 x 2048 = 10240 features) in the slot :data:`TOKWIN`. Lag ``j`` of column t is used iff the column's token position
-is ``>= j`` (the token ``j`` back is in the same sequence), so the window resets exactly where ``embed_t_tm1``'s
-previous token does (a sequence start, each sequence of a packed feed, a left-padded row and its pads). A mean is over
-the lags available (zeros when none), summed in float32 in ascending lag order and rounded to the table dtype; the
-first two blocks are bitwise ``embed_t_tm1``. Every producer below passes the WHOLE id sequence with absolute columns,
-so a piece's window reads the ids before the piece (up to :func:`lookback` = 29 tokens back).
-
-**In the fit.** The feature groups of the pair gain ONE shared block named :data:`TOK` (``FeatureGroup.shared``): every
-target (slot, layer) design is ``[band KV features | x_tok]`` and its map's inputs end with ``(SHARED_LAYER, "tok")``
-(``kvt.methods.ridge.fit_layers``). The moments accumulate it like any slot (bf16 values, fp64 sums); the stats key
-changes through the groups (new moments), every key without the knob is unchanged. ``embed_win`` is the same with the
-block :data:`TOKWIN` (width :func:`width`) in place of ``tok``.
-
-**Source adapters** (``ModelAdapter.token_features``): ``gqa`` (GPU-validated), ``qwen3_5``, ``mla_dsa`` and
-``gemma4_kv`` (CPU-exactness-tested, tests/models_qwen35/test_qwen35_tokfeat.py, tests/models_mla/test_mla_tokfeat.py,
-tests/models_gemma4/test_gemma4_tokfeat.py; Gemma: the RAW table, its sqrt(hidden) forward scale and per-layer input
-embeddings excluded, D38). Everything
-above is per feature group: on a Qwen3.5 source the block joins every group (``k``, ``v`` and the DeltaNet ``h``;
-replicated under head sharding, ``kvt.dist.shard_deltanet.REPLICATED_SLOTS``), on GLM the ``latent`` / ``rope_k``
-groups. Any other source adapter is refused at plan time.
-
-**Wherever a map runs.** The features are table lookups of the token ids the SOURCE prefills: no receiver layer runs
-on the context (the speedup is kept). A source adapter switched on with :func:`enable` gets its kind's slot attached
-(:func:`attach`, on its input device) by every producer of source slots from ids:
-
-* ``kvt.maps.bridge.source_slots`` / ``packed_source_slots``: stage 2 (training, held-out KL, tensor-parallel
-  broadcast of the replicated source's slots), eval prefixes built whole (``mapped_prefix``), ``kvt smoke``;
-* ``kvt.evals.arms.MappedPrefix.pieces``: eval prefixes built piecewise (paged decode);
-* ``kvt.stats.capture.Lookup``: stage-1 moments and the held-out pass (attached after the slot cache, which never
-  stores it).
-
-The switch: ``kvt.fit.Models`` (the fit's source, from the method config) and ``kvt.evals.run`` / ``kvt.smoke`` (from
-the loaded map, :func:`map_kind`). A map that reads ``tok`` from slots that lack it raises KeyError
-(``SlotMap.apply`` / ``TrainableMap``), never maps silently without it.
-"""
+"""Token-identity features (``ReldepthRidgeConfig.token_features``): SOURCE input-embedding rows appended to the
+stage-1 design as one shared block, so a map keeps exact token identity. ``embed_t_tm1`` = ``[E[id_t], E[id_{t-1}]]``;
+``embed_win`` = causal lag-window means (:data:`WINDOWS`). Lags reset at every sequence start (position 0). Every
+producer of source slots from ids calls :func:`attach` on an :func:`enable`-d adapter; a map reading ``tok`` from slots
+that lack it raises KeyError."""
 
 from __future__ import annotations
 
@@ -106,7 +62,7 @@ def lookback(kind: str) -> int:
 
 
 def with_tokens(groups: Sequence[FeatureGroup], kind: str, hidden: int) -> tuple[FeatureGroup, ...]:
-    """``groups`` (``kvt.models.base.feature_groups``) each with the shared block of ``kind`` appended (module doc)."""
+    """``groups`` each with the shared block of ``kind`` appended."""
     slot, w = KINDS[_check_kind(kind)], width(kind, hidden)
     return tuple(FeatureGroup(name=f"{g.name}+{slot}", slots=g.slots, layers=g.layers, widths=g.widths,
                               shared=(*g.shared, slot), shared_widths=(*g.shared_widths, w),
@@ -114,8 +70,8 @@ def with_tokens(groups: Sequence[FeatureGroup], kind: str, hidden: int) -> tuple
 
 
 def enable(adapter: ModelAdapter, kind: str | None) -> None:
-    """Switch the source ``adapter``'s token features on (``kind`` None or ``"none"``: nothing). Refuses an adapter
-    whose model has no input embedding table and a second, different kind."""
+    """Switch the source ``adapter``'s token features on (None / ``"none"``: nothing); refuses a second, different
+    kind."""
     if kind is None or kind == "none":
         return
     _check_kind(kind)
@@ -160,10 +116,8 @@ def table(adapter: ModelAdapter) -> Tensor:
 
 def features(emb: Tensor, ids: Tensor, cols: Tensor, positions: Tensor | None = None, *,
              kind: str = "embed_t_tm1") -> Tensor:
-    """``kind``'s features [B, len(cols), width] in ``emb``'s dtype, on its device, of token columns ``cols`` of
-    ``ids`` [B, T] (``positions`` [B or 1, T]; None = column c holds position c). ``embed_t_tm1``:
-    ``[E[id_c], E[id_{c-1}]]``, the second half zero where the column's token position is 0; any other kind:
-    :func:`window_features` of its :data:`WINDOWS`."""
+    """``kind``'s features [B, len(cols), width] in ``emb``'s dtype of columns ``cols`` of ``ids`` [B, T] (``positions``
+    None = column c holds position c)."""
     if _check_kind(kind) != "embed_t_tm1":
         return window_features(emb, ids, cols, positions, windows=WINDOWS[kind])
     dev = emb.device
@@ -179,12 +133,8 @@ def features(emb: Tensor, ids: Tensor, cols: Tensor, positions: Tensor | None = 
 
 def window_features(emb: Tensor, ids: Tensor, cols: Tensor, positions: Tensor | None = None, *,
                     windows: Sequence[tuple[int, int]]) -> Tensor:
-    """Windowed token features [B, len(cols), len(windows) * d] in ``emb``'s dtype, on its device (module doc,
-    ``embed_win``): per block ``(lo, hi)`` the mean of ``E[id_{c-j}]`` over the lags ``j`` in ``lo..hi`` with
-    ``position(c) >= j`` (float32 sum in ascending lag order divided by their count, rounded to ``emb``'s dtype; zeros
-    when there is none); a one-lag block is the row itself (zero when unavailable; lag 0 always). ``ids`` [B, T] holds
-    every column the windows read (the whole sequence up to the last column); ``positions`` as :func:`features`.
-    Computed :data:`_COLS` columns at a time."""
+    """Windowed features [B, len(cols), len(windows) * d]: per lag block the fp32 mean of available rows (position >=
+    lag), rounded to ``emb``'s dtype. ``ids`` must hold every column read."""
     dev = emb.device
     ids = ids.to(dev)
     cols = cols.to(dev)
@@ -215,9 +165,8 @@ def window_features(emb: Tensor, ids: Tensor, cols: Tensor, positions: Tensor | 
 
 def attach(slots: Slots, adapter: ModelAdapter, ids: Tensor, *, start: int = 0, stride: int = 1,
            rows: int | None = None, positions: Tensor | None = None) -> Slots:
-    """``slots`` (the source's, columns ``start, start + stride, ...``: ``rows`` of them, default every one of the
-    first slot) with the token features of those columns of ``ids`` [B, T] added as its kind's slot (:data:`KINDS`; layer
-    :data:`SHARED_LAYER`; a new dict) when ``adapter`` has them switched on (:func:`enable`), else ``slots`` itself."""
+    """``slots`` plus the token features of their columns of ``ids`` as the kind's slot (new dict) when ``adapter`` has
+    them on, else ``slots`` itself."""
     kind = kind_of(adapter)
     if kind is None:
         return slots

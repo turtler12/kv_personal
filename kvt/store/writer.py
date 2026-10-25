@@ -1,15 +1,7 @@
-"""One active pod per pipeline, and no two running pipelines writing the same output: ``<durable>/WRITERS/
-<pipeline>.json`` (``kvt.paths.writer_path``) holds ``{"pipeline", "pod", "host", "pid", "heartbeat", "takeover_of",
-"outputs", "released"}``.
+"""One active pod per pipeline and no two pipelines writing one output: claims in ``<durable>/WRITERS/<pipeline>.json``.
 
-* :func:`claim` (``kvt run`` / ``kvt step`` by hand): no claim, a released one, this pod's, or another pod's whose
-  heartbeat is older than ``stale_after_s`` (``globals [runner]``; recorded as ``takeover_of``) is (re)claimed; a fresh
-  claim of another pod, or another pipeline's fresh claim listing one of this plan's outputs, is refused with
-  :class:`WriterHeld` unless ``takeover``.
-* The runner's I/O thread calls :func:`heartbeat`; once the claim names another pod it raises :class:`WriterHeld`.
-  On exit the runner calls :func:`release`.
-* Claims are written straight to durable, as one small whole-file write, read back, and every claim file operation
-  gives up after :data:`TIMEOUT_S` (a wedged ``/workspace`` never hangs the caller).
+A fresh foreign claim or output clash raises :class:`WriterHeld` unless ``takeover``; every claim file operation
+gives up after :data:`TIMEOUT_S`.
 """
 
 from __future__ import annotations
@@ -31,11 +23,11 @@ T = TypeVar("T")
 
 
 class WriterHeld(RuntimeError):
-    """Another pod holds this pipeline, or another running pipeline writes one of its outputs."""
+    """Another pod or pipeline holds this pipeline or its outputs."""
 
 
 class ClaimTimeout(TimeoutError):
-    """A claim file operation on durable did not finish within :data:`TIMEOUT_S`."""
+    """A claim file operation timed out."""
 
 
 def _now() -> str:
@@ -43,7 +35,7 @@ def _now() -> str:
 
 
 def _age_s(claim: dict[str, object]) -> float | None:
-    """Seconds since the claim's heartbeat; None when it has none (or it does not parse)."""
+    """Seconds since the claim's heartbeat; None when missing or unparsable."""
     hb = claim.get("heartbeat")
     try:
         return time.time() - calendar.timegm(time.strptime(str(hb), "%Y-%m-%dT%H:%M:%SZ"))
@@ -57,7 +49,7 @@ def _stale(claim: dict[str, object], stale_after_s: float | None) -> bool:
 
 
 def _timed(fn: Callable[[], T], what: str) -> T:
-    """``fn()`` in a daemon thread; :class:`ClaimTimeout` when it takes longer than :data:`TIMEOUT_S`."""
+    """``fn()`` in a daemon thread, raising :class:`ClaimTimeout` after :data:`TIMEOUT_S`."""
     out: list[T] = []
     err: list[BaseException] = []
 
@@ -78,7 +70,7 @@ def _timed(fn: Callable[[], T], what: str) -> T:
 
 
 def read_claim(path: Path) -> dict[str, object] | None:
-    """The claim at ``path``, None if there is none. An unreadable claim counts as held by an unknown pod."""
+    """The claim at ``path`` or None; an unreadable claim counts as held by an unknown pod."""
     try:
         text = path.read_text(encoding="utf-8")
     except FileNotFoundError:
@@ -105,7 +97,7 @@ def _write(path: Path, claim: dict[str, object]) -> None:
 
 def _clashes(pipeline: str, outputs: Collection[str], stale_after_s: float | None,
              siblings: Collection[str] = ()) -> list[str]:
-    """Every other pipeline's (not a sibling's) unreleased, fresh claim that lists one of ``outputs`` (one line each)."""
+    """One line per other (non-sibling) pipeline's fresh, unreleased claim listing one of ``outputs``."""
     root = paths.durable(paths.WRITERS)
     want, out = set(outputs), []
     for path in sorted(root.glob("*.json")) if root.is_dir() else ():
@@ -123,8 +115,7 @@ def _clashes(pipeline: str, outputs: Collection[str], stale_after_s: float | Non
 
 def claim(pipeline: str, pod_id: str, *, takeover: bool, outputs: Collection[str],
           stale_after_s: float | None = None, siblings: Collection[str] = ()) -> dict[str, object] | None:
-    """Claim ``pipeline`` (writing ``outputs``) for ``pod_id`` (module doc; ``siblings``: the pipelines the same runner
-    runs, whose claims may share outputs); returns the previous claim."""
+    """Claim ``pipeline`` for ``pod_id`` (``siblings`` may share outputs); returns the previous claim."""
     return _timed(lambda: _claim(pipeline, pod_id, takeover, outputs, stale_after_s, siblings), f"claim {pipeline}")
 
 
@@ -151,7 +142,7 @@ def _claim(pipeline: str, pod_id: str, takeover: bool, outputs: Collection[str],
 
 
 def heartbeat(pipeline: str, pod_id: str) -> None:
-    """Refresh the claim's heartbeat; raise :class:`WriterHeld` if ``pipeline`` is no longer claimed by ``pod_id``."""
+    """Refresh the heartbeat; :class:`WriterHeld` if ``pod_id`` no longer holds the claim."""
     def body() -> None:
         path = paths.writer_path(pipeline)
         have = read_claim(path)
@@ -163,7 +154,7 @@ def heartbeat(pipeline: str, pod_id: str) -> None:
 
 
 def release(pipeline: str, pod_id: str) -> None:
-    """Mark this pod's claim of ``pipeline`` released (the runner exited); another pod's claim is left alone."""
+    """Mark this pod's claim of ``pipeline`` released; another pod's claim is left alone."""
     def body() -> None:
         path = paths.writer_path(pipeline)
         have = read_claim(path)

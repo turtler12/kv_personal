@@ -1,9 +1,7 @@
-"""Eval types: arm references (config) and resolved arm ids (keys + paths), the result row and the RowLog header of
-result files. Owner: phase 1 (types); ``kvt/evals/*`` (agent H) implements prompts, arms, choice, generate, traces.
+"""Eval types: arm references and resolved arm ids, result rows and the RowLog header, bench / scorer protocols.
 
 Result files: ``results/<eval_id>/<ArmId.path_segment()>/<result_key>.jsonl`` (+ ``.shard<i>.jsonl``), header line
-first (:class:`ResultHeader`), then one :class:`ResultRow` JSON per line; rows dedup by ``rid`` (first wins), retry
-rows have ``pass="retry"``; shards are unioned. Exact JSON: SCHEMAS.md.
+first, then one :class:`ResultRow` per line; rows dedup by ``rid`` (first wins) and shards are unioned.
 """
 
 from __future__ import annotations
@@ -29,8 +27,7 @@ SCORES_FORMAT = "kvt-scores-v1"
 
 @dataclass(frozen=True)
 class ArmRef:
-    """An arm as written in ``JobConfig.arms``: ``native:source|receiver|<model>``, ``qonly:<same>``,
-    ``map:<name or glob>``, ``control:<name or glob>``. ``name`` is the entry name or glob alone."""
+    """An arm as written in ``JobConfig.arms`` (``native:``, ``qonly:``, ``map:``, ``control:`` + name or glob)."""
 
     kind: Literal["native", "qonly", "map", "control"]
     name: str
@@ -47,7 +44,7 @@ class ArmRef:
         return fnmatch.fnmatchcase(name, self.name)
 
     def label(self, name: str) -> str:
-        """The resolved arm label of entry ``name`` under this ref: ``<kind>:<name>``."""
+        """``<kind>:<name>``."""
         return f"{self.kind}:{name}"
 
     def __str__(self) -> str:
@@ -56,25 +53,20 @@ class ArmRef:
 
 @dataclass(frozen=True, kw_only=True)
 class ArmId:
-    """A resolved arm. Keyed fields (``kvt.config.keys.result_key``): native / qonly = (model identity, backend
-    identity); mapped = (map digest, source and receiver identity, map_dtype); control = (model identity, checkpoint
-    digest). ``label`` (the config arm string) and ``pair`` are for display / paths only. ``map_run_key`` (mapped) /
-    ``control_key`` (control) LOCATE the artifact (``maps/<pair>/<map_run_key>/``, ``controls/<pair>/<control_key>/``)
-    and are never keyed: the digest is. Every mapped arm follows the mapping protocol (D27, docs/CANONICAL_RECIPE.md
-    section 2): the receiver's cache rows of the prompt's chat head are its own (``kvt.maps.bridge.HeadRows``), only the
-    context is mapped; ``arm_fields`` keys that as ``native_head: true``."""
+    """A resolved arm (keyed by ``kvt.config.keys.arm_fields``); ``label``, ``pair`` and the run / control keys only
+    locate or display it."""
 
     kind: ArmKind
     label: str
-    model: str                         # decoding model: native/qonly the model, mapped the receiver, control the source
-    backend: BackendId                 # native/qonly: the pair's declared backend; mapped/control: hf
-    source: str | None = None          # mapped: the source model
-    pair: str | None = None            # mapped / control: the pair name
+    model: str                         # the decoding model
+    backend: BackendId                 # mapped / control: hf
+    source: str | None = None          # mapped only
+    pair: str | None = None            # mapped / control only
     map_digest: str | None = None
     map_dtype: MapDtype | None = None
-    map_run_key: str | None = None     # mapped: directory key of the map (path only, not keyed)
+    map_run_key: str | None = None     # path only, not keyed
     ckpt_digest: str | None = None
-    control_key: str | None = None     # control: directory key of the checkpoint (path only, not keyed)
+    control_key: str | None = None     # path only, not keyed
 
     def __post_init__(self) -> None:
         mapped = (self.source, self.map_digest, self.map_dtype, self.map_run_key)
@@ -90,7 +82,7 @@ class ArmId:
 
     @property
     def entry(self) -> str:
-        """The map / control entry name of a mapped / control arm (its label without the kind)."""
+        """The arm's label without the kind."""
         return ArmRef.parse(self.label).name
 
     def path_segment(self) -> str:
@@ -102,15 +94,8 @@ class ArmId:
 
 @dataclass(frozen=True, kw_only=True)
 class ResultRow:
-    """One scored-or-scorable item of one pass. ``pass_`` serialises as ``"pass"``. Choice rows: ``pred`` / ``gold``
-    letters or option index, ``correct``, ``option_nll`` (option_nll format) or ``option_mass`` (letters), no
-    generation fields. Generate / traces rows: ``finish``, token counts, ``text``; ``correct`` from an in-run scorer
-    (letter benches) or None (scored later); ``looped`` = out of budget and repeating; ``think_closed`` /
-    ``think_tokens`` = ``ChatFormat.think_stats`` of the generated ids (closed = a close marker was generated; think
-    tokens = the ids before it, or every id when none was; (False, 0) for a format without reasoning markers); ``context_tokens`` = tokens of the mapped / context piece (0 without context);
-    ``sampler`` = ``kvt.engine.base.SAMPLER``; ``gen_ids`` on traces rows and on generate rows over task splits
-    (both trained on as generated: traces, SFT ``eval_rows`` targets), never on eval-set rows; ``served`` =
-    provenance (hf: revision, gpu, tf, torch; openrouter: dated slug, provider, quantization)."""
+    """One scored-or-scorable item of one pass (``pass_`` serialises as ``"pass"``); ``think_*`` come from
+    ``ChatFormat.think_stats``; ``gen_ids`` only on rows that are trained on, never on eval-set rows."""
 
     id: str
     doc: str
@@ -162,12 +147,8 @@ class ResultRow:
 
 @dataclass(frozen=True, kw_only=True)
 class ResultHeader:
-    """First line of a result RowLog (``{"header": {...}}``). ``protocol`` = ``EvalSpec.protocol()``; ``globals`` = the
-    hashed globals sections (``kvt.config.keys.result_globals``); ``arm`` = the keyed arm fields (result_key input);
-    ``env`` = {"gpu", "tf", "torch", "host"} of the writer (recorded, never
-    keyed); ``served_pin`` = OpenRouter dated slug / provider / quantization pinned from the first row (drift refused);
-    ``notes`` = free-text provenance, never keyed (a migrated file: which legacy files it came from and what was
-    re-derived)."""
+    """First line of a result RowLog (``{"header": {...}}``); ``env``, ``served_pin`` and ``notes`` are recorded,
+    never keyed."""
 
     format: str
     result_key: str
@@ -188,14 +169,10 @@ class ResultHeader:
     notes: tuple[str, ...] = ()
 
 
-# ------------------------------------------------------------------------------------------------- benches
 @dataclass(frozen=True, kw_only=True)
 class BenchItem:
-    """One eval / task item. ``doc`` = the clustering unit (paired doc-clustered bootstrap); ``context`` = the piece a
-    ``ctx`` split maps ("" for short QA: the ``full`` split maps the whole prompt); ``options`` = choice options
-    (letters / option texts); ``gold`` = the reference (letter, option index, answer text or reference code);
-    ``history`` = a multi-turn item's prior turns (MRCR: real chat turns in the decoding model's format, the mapped
-    piece; ``context`` is then ""; lily-merge decision 6d), the question its new final user turn."""
+    """One eval / task item; ``doc`` = the bootstrap cluster, ``context`` = the mapped piece, or ``history`` = prior
+    chat turns (then ``context`` is "")."""
 
     id: str
     doc: str
@@ -208,8 +185,7 @@ class BenchItem:
 
 
 class Bench(Protocol):
-    """A kept benchmark loader (``kvt/evals/benches``). ``version`` enters result_key; ``items`` is deterministic and
-    tokenizer-free (no length filter); task splits exist when ``task_splits``."""
+    """A benchmark loader; ``version`` enters result_key; ``items`` is deterministic and tokenizer-free."""
 
     name: str
     version: str
@@ -218,9 +194,7 @@ class Bench(Protocol):
     def items(self, which: ItemSet) -> Sequence[BenchItem]: ...
 
     def extract(self, text: str) -> str | None:
-        """The answer named by ``text``, or None. ``text`` is ALREADY the answer part of the turn: the caller cut it
-        with ``ChatFormat.strip_think`` and removed stop strings (``ChatFormat.strip_stops``); a bench never looks
-        for reasoning markers."""
+        """The answer named by ``text`` (already think- and stop-stripped), or None."""
         ...
 
     def check(self, pred: str | None, item: BenchItem) -> bool | None:
@@ -228,12 +202,9 @@ class Bench(Protocol):
         ...
 
 
-# ------------------------------------------------------------------------------------------------- scores
 @dataclass(frozen=True, kw_only=True)
 class ScoreRow:
-    """One line of ``<result_key>.scores/<scorer>@<version>.jsonl``: keyed by (id, pass, text_sha) so a re-generated
-    text is never matched to an old score. ``harness_lock`` = sha of the scorer environment lock (BCB / DevEval
-    harness; None for pure-python scorers); a plotted set with mixed locks is refused (critic #21)."""
+    """One score line, keyed by (id, pass, text_sha) so a re-generated text never matches an old score."""
 
     id: str
     pass_: Pass
@@ -257,14 +228,8 @@ class ScoreRow:
 
 
 class Scorer(Protocol):
-    """A CPU scorer step (``kvt/scoring/*``, a score function registered with ``kvt.scoring.base.register_scorer``);
-    ``version`` is a code constant. ``reply`` = how the scored text is cut out of a stored generation
-    (``kvt.scoring.common.Reply(fmt, thinking, after_think, answer_pattern, boxed_fallback)``, built by
-    ``Reply.of(header, spec)``): the cut uses ``ResultRow.think_closed``, the one id-level split recorded at generation
-    time (every producer of generate rows, OpenRouter and migrated rows included, fills it from
-    ``ChatFormat.think_stats``), and ``ChatFormat.strip_think``. ``harness`` = the scorer environment (BCB / DevEval),
-    whose 12-hex lock goes into ``ScoreRow.harness_lock``; ``options`` = scorer-specific keyword options, from
-    ``globals.toml [scorers.<name>]`` (workers, chunks, timeouts, judge budget), recorded in the score header."""
+    """A CPU scorer step; ``reply`` cuts the scored text out of a stored generation, ``options`` come from
+    ``globals.toml [scorers.<name>]``."""
 
     name: str
     version: str
