@@ -77,7 +77,7 @@ python -m kvt status configs/pipelines/<p>.toml          # every step's state, r
 python -m kvt stop '*' --pause                           # stop the runner and every step, keep resume state
 python -m kvt stop 'fit-*' --finalize                    # keep the best stage-2 checkpoint and finish now
 python -m kvt run configs/pipelines/<p>.toml             # resume (each step resumes from its last checkpoint)
-python -m kvt plot configs/pipelines/<p>.toml <plot> --phase screen   # redraw one plot by hand
+python -m kvt plot configs/pipelines/<p>.toml <plot> --phase screen   # draw one plot by hand (read-only)
 ```
 From your own machine: `bash scripts/watch.sh configs/pipelines/<p>.toml 300` (pod address in
 `~/.config/kvt/pod_addr`) prints one line per alert (pod unreachable, runner dead, stale heartbeat, idle held GPUs,
@@ -106,16 +106,17 @@ change, pull the code on a pod (`git -C /root/kvc pull`), then:
 ```
 source /root/kvc/scripts/env.sh && cd /root/kvc
 python -m kvt restore --pipeline configs/pipelines/<p>.toml    # only on a pod that did not run <p>: durable -> hot
-python -m kvt plot configs/pipelines/<p>.toml <plot> --phase screen   # or --phase full; one [[plots]] name
+python -m kvt plot configs/pipelines/<p>.toml [<plot>] --phase screen   # or --phase full; default every [[plots]]
+python -m kvt plot configs/pipelines/<p>.toml [<plot>] --redraw         # re-render the PNG from its CSV (~1 s)
+python -m kvt plot configs/pipelines/<p>.toml [<plot>] --export         # + copy PNG and CSV to <durable>/final_plots/
+python -m kvt compare configs/pipelines/<p>.toml --evals 'ruler*' --base 'receiver native'   # means, paired diffs
 ```
-e.g. for the Qwen ladder (`<plot>` = `qwen-ladder`, `qwen1.7b-4b`, `qwen1.7b-8b`, `qwen1.7b-14b`, `qwen1.7b-32b`):
-```
-for p in qwen-ladder qwen1.7b-4b qwen1.7b-8b qwen1.7b-14b qwen1.7b-32b; do
-  python -m kvt plot configs/pipelines/ladder-qwen1.7b.toml $p --phase screen; done
-```
-`kvt plot` claims the pipeline's writer (refused while another pod's runner holds it), redraws from hot and pushes
-`runs/<p>/plots/<plot>-<phase>.png` + `.json` to durable. `kvt restore` copies everything the DAG names that hot
-lacks (maps included, so it is slow the first time; it skips what is up to date).
+`kvt plot` is read-only: no writer claim, no push; it draws over whatever results exist on hot (missing arms n/a) and
+writes `runs/<p>/plots/<plot>-<phase>.png` + `.json` (every number, provenance) + `.csv` (the tidy table the PNG is
+drawn from). A by-hand draw is not stamped as the plot step's output, so the runner still redraws it over finished
+steps. `kvt compare` prints, per eval, n, mean [95% CI] per arm and the paired difference vs `--base` on the common
+items (`*`: the CI excludes 0), from the same numbers as the plot. `kvt restore` copies everything the DAG names that
+hot lacks (maps included, so it is slow the first time; it skips what is up to date).
 
 ### Choosing evals and passes (the way to iterate)
 

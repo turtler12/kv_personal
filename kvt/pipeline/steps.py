@@ -801,7 +801,7 @@ class PlotBody(_Body):
         return paths.run_plot_rel(self.ctx.pipeline.name, self.cfg.name, self.phase, ext)   # type: ignore[arg-type]
 
     def outputs(self) -> tuple[str, ...]:
-        return (self._rel("png"), self._rel("json"))
+        return (self._rel("png"), self._rel("json"), self._rel("csv"))
 
     def _plan_deps(self) -> str:
         from kvt.config.keys import h16
@@ -855,31 +855,54 @@ class PlotBody(_Body):
         return out
 
     def run(self, sctx: StepContext) -> None:
-        from kvt import paths
-        from kvt.analysis.plot import PlotInputs, plot
+        sctx.log(f"plot -> {self.draw()}")
+
+    def inputs_of_plot(self):  # noqa: ANN201 - a kvt.analysis.plot.PlotInputs
+        """What the plot reads besides configs: artifacts, item lists, bench versions, lengths, refused items."""
+        from kvt.analysis.plot import PlotInputs
         from kvt.analysis.results import item_list_of
         from kvt.evals.benches import bench
-        from kvt.pipeline.dag import configs_root
-
         from kvt.evals.lengths import LazyLengths
+        from kvt.pipeline.dag import configs_root
 
         def lengths_of(spec, model: str):  # noqa: ANN001, ANN202 - EvalSpec -> item id -> ItemLength (lazy)
             return self.ctx.cached(("lengths", spec.id, model), lambda: LazyLengths(
                 spec, eval_items_of(self.ctx, spec, "eval"), self.ctx.models[model], self.ctx.tokenizer(model),
                 bench_version=bench(spec.bench).version))
 
-        inputs = PlotInputs(artifacts=self.artifacts(),
-                            items_of=lambda spec: item_list_of(eval_items_of(self.ctx, spec, "eval")),
-                            bench_version=lambda b: bench(b).version, configs=configs_root(self.ctx.path),
-                            lengths_of=lengths_of, refused_of=lambda spec, p: pair_refused_of(self.ctx, spec, p))
-        out = plot(self.cfg, self.ctx.pipeline, phase=self.phase, out=paths.hot(self._rel("png")), inputs=inputs)  # type: ignore[arg-type]
+        return PlotInputs(artifacts=self.artifacts(),
+                          items_of=lambda spec: item_list_of(eval_items_of(self.ctx, spec, "eval")),
+                          bench_version=lambda b: bench(b).version, configs=configs_root(self.ctx.path),
+                          lengths_of=lengths_of, refused_of=lambda spec, p: pair_refused_of(self.ctx, spec, p))
+
+    def draw(self, *, record: bool = True) -> Path:
+        """Compute and draw the plot over whatever results exist; ``record`` = stamp ``plan_deps`` (the runner's
+        drawing; a by-hand draw leaves the plot not done, so the runner redraws it over finished deps)."""
         import json
 
+        from kvt import paths
+        from kvt.analysis.plot import plot
         from kvt.store.atomic import write_json_atomic
 
-        table = paths.hot(self._rel("json"))
-        write_json_atomic(table, {**json.loads(table.read_text()), "plan_deps": self._plan_deps()})
-        sctx.log(f"plot -> {out}")
+        out = plot(self.cfg, self.ctx.pipeline, phase=self.phase, out=paths.hot(self._rel("png")),  # type: ignore[arg-type]
+                   inputs=self.inputs_of_plot())
+        if record:
+            table = paths.hot(self._rel("json"))
+            write_json_atomic(table, {**json.loads(table.read_text()), "plan_deps": self._plan_deps()})
+        return out
+
+
+def plot_body(ctx: PlanContext, plot: str, phase: str) -> PlotBody:
+    """A plot's body without planning the DAG (by-hand draws and ``kvt compare``; never stamps ``plan_deps``)."""
+    from kvt.pipeline.base import Resources
+    from kvt.pipeline.dag import Node, StepSpec
+
+    if plot not in {p.name for p in ctx.pipeline.plots}:
+        raise KeyError(f"no [[plots]] {plot!r} in pipeline {ctx.pipeline.name}")
+    spec = StepSpec(kind="plot", phase=phase, out="", extent={}, args={"plot": plot})  # type: ignore[arg-type]
+    node = Node(StepKey("plot", f"{plot}/{phase}"), (), phase, spec,  # type: ignore[arg-type]
+                Resources(gpus=0, cpu_threads=1, host_ram_gb=1.0), label="", ctx=ctx)
+    return PlotBody(node, ctx)
 
 
 # ------------------------------------------------------------------------------------------------- scorer envs
