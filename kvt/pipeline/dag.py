@@ -434,18 +434,19 @@ class _Builder:
         self.layouts: dict[str, str] = {}
 
     def gpus_for(self, source: ModelSpec | None, receiver: ModelSpec, tokens: int, train: Work,
-                 pair: PairConfig | None = None, *, tensor_parallel: bool = True, fixed: float = 0.0) -> Layout:
+                 pair: PairConfig | None = None, *, tensor_parallel: bool = True, fixed: float = 0.0,
+                 widest: bool = False) -> Layout:
         """The layout of a step holding ``source`` (None: ``receiver`` alone), ``fixed`` map bytes and ``receiver`` at
         ``tokens`` (``placement.tp_layout`` under the pipeline's ``tensor_parallel``, overridden by ``pair``'s;
-        ``tensor_parallel`` False = ``"off"``: the controls); each layout is listed once by ``--plan``, a misfit is an
-        error (a 1-GPU layout stands in)."""
+        ``tensor_parallel`` False = ``"off"``: the controls; ``widest``: a big receiver's widest TP degree); each
+        layout is listed once by ``--plan``, a misfit is an error (a 1-GPU layout stands in)."""
         degree = self._degree(pair, tensor_parallel)
         kind = "capture" if train == "capture" else "train" if train else "infer"
         what = (f"{source.name} -> " if source else "") + f"{receiver.name} {kind} @ {tokens}"
         if degree != "off":   # the default: today's --plan lines
             what += f" tensor_parallel {degree}"
         try:
-            lay = self._layout(source, receiver, tokens, train, degree, fixed)
+            lay = self._layout(source, receiver, tokens, train, degree, fixed, widest)
         except (LayoutError, OSError, ValueError) as e:
             self.issue("error", what, str(e))
             return Layout(1, (0,) if source else (), (0,), 1.0, "unplaced")
@@ -457,16 +458,17 @@ class _Builder:
         return speed.tensor_parallel if tensor_parallel else "off"
 
     def _layout(self, source: ModelSpec | None, receiver: ModelSpec, tokens: int, train: Work, degree: Degree,
-                fixed: float) -> Layout:
+                fixed: float, widest: bool = False) -> Layout:
         return tp_layout(source, receiver, self.ctx.devices(), tokens, train=train, degree=degree, fixed=fixed,
-                         hf_config=lambda spec: self.ctx.cached(("hf_config", spec.name), lambda: _hf_config(spec)))
+                         hf_config=lambda spec: self.ctx.cached(("hf_config", spec.name), lambda: _hf_config(spec)),
+                         widest=widest)
 
     def pair_gpus(self, pair: PairConfig, method: MethodConfig | None, *, train: bool,
                   tensor_parallel: bool = True, step: Literal["stats", "fit"] | None = None,
                   stats: bool = True) -> Layout:
         """The layout of a pair step: ``step`` stats / fit of ``method`` (sized by ``placement.step_need``, as the
-        step body loads it; ``stats`` = its stage-1 statistics come from a stats node) or a control (``method`` None:
-        :func:`stage_tokens`)."""
+        step body loads it; ``stats`` = its stage-1 statistics come from a stats node; a big receiver takes the widest
+        TP degree, so a lone fit uses the idle GPUs) or a control (``method`` None: :func:`stage_tokens`)."""
         src, tgt = self.model(pair.source), self.model(pair.receiver)
         tokens: int
         work: Work
@@ -474,7 +476,7 @@ class _Builder:
             tokens, work = step_need(self.rules, method, src, tgt, step=step, stats=stats)
         else:
             tokens, work = stage_tokens(self.rules, method), train
-        return self.gpus_for(src, tgt, tokens, work, pair, tensor_parallel=tensor_parallel)
+        return self.gpus_for(src, tgt, tokens, work, pair, tensor_parallel=tensor_parallel, widest=step is not None)
 
     def model_gpus(self, model: ModelSpec, pair: PairConfig | None = None, *, tensor_parallel: bool = True,
                    tokens: int | None = None) -> Layout:

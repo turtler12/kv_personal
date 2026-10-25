@@ -34,6 +34,8 @@ RESERVE = 0.25
 """Share of each GPU a layer-split layout leaves free for what the runtime sizes from free memory."""
 TP_RESERVE = 0.125
 """Share of each GPU a tensor-parallel layout leaves free (every rank's bytes are counted exactly)."""
+WIDE_SHARE = 0.25
+"""A stats / fit step whose receiver weights exceed this share of one GPU takes the widest TP degree that fits."""
 HEADROOM = 0.1
 """Share of the available memory no runtime sizer uses (fragmentation, kernel workspaces)."""
 MEM_SCALE_ENV = paths.ENV_MEM_SCALE
@@ -461,19 +463,23 @@ Degree = int | Literal["auto", "off"]
 def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens: int, *, train: Work,
               degree: Degree = "auto", fixed: float = 0.0,
               hf_config: Callable[[ModelSpec], PretrainedConfig] | None = None, dims: TpDims | None = None,
-              source_dims: TpDims | Callable[[], TpDims] | None = None) -> Layout:
+              source_dims: TpDims | Callable[[], TpDims] | None = None, widest: bool = False) -> Layout:
     """The layout a step is planned and launched with (``SpeedConfig.tensor_parallel`` = ``degree``): ``"off"`` (or a
     CPU run) = the layer split; ``"auto"`` = the layer split when it fits one GPU, else the smallest power-of-2 degree
     that splits the receiver and fits, else the layer split; an int = that degree (clamped to the pod's GPUs, logged),
-    an error when it does not split or fit. ``dims`` / ``source_dims`` default to :func:`tp_dims` of ``hf_config``
-    (read only when tensor parallelism is considered). ``fixed`` = the map's bytes (sharded with the receiver)."""
+    an error when it does not split or fit. ``widest`` (``"auto"``, a receiver over :data:`WIDE_SHARE` of one GPU):
+    the widest degree that splits and fits first. ``dims`` / ``source_dims`` default to :func:`tp_dims` of
+    ``hf_config`` (read only when tensor parallelism is considered). ``fixed`` = the map's bytes (sharded with the
+    receiver)."""
     if degree == "off" or gpus.mem is None:
         return pair_layout(source, receiver, gpus, tokens, train=train, fixed=fixed)
+    widest = widest and degree == "auto" and receiver.weight_gb * GB > WIDE_SHARE * gpus.mem
     if degree == "auto":
-        try:
-            return pair_layout(source, receiver, Gpus(1, gpus.mem), tokens, train=train, fixed=fixed)
-        except LayoutError:
-            pass
+        if not widest:
+            try:
+                return pair_layout(source, receiver, Gpus(1, gpus.mem), tokens, train=train, fixed=fixed)
+            except LayoutError:
+                pass
     elif degree > gpus.count:
         log.warning("%s: tensor_parallel %d clamped to the pod's %d GPUs", receiver.name, degree, gpus.count)
         degree = 1 << (gpus.count.bit_length() - 1)
@@ -490,7 +496,7 @@ def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens:
         source_dims = lambda: tp_dims(cfg(src), src.weights)   # noqa: E731
     try:
         return _tp_search(source, receiver, gpus, tokens, train=train, degree=degree, fixed=fixed, dims=dims,
-                          source_dims=source_dims)
+                          source_dims=source_dims, widest=widest)
     except LayoutError:
         if degree != "auto":
             raise
@@ -499,12 +505,12 @@ def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens:
 
 def _tp_search(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens: int, *, train: Work,
                degree: int | Literal["auto"], fixed: float, dims: TpDims,
-               source_dims: TpDims | Callable[[], TpDims] | None) -> Layout:
-    """The smallest tensor-parallel degree (``"auto"``: powers of 2 up to the pod; else ``degree``) that splits and
-    fits; ``"auto"`` tries the layer split's reserve first, then the leaner :data:`TP_RESERVE`; last (logged) the
-    reserve itself, up to the whole GPU."""
+               source_dims: TpDims | Callable[[], TpDims] | None, widest: bool = False) -> Layout:
+    """The smallest (``widest``: largest) tensor-parallel degree (``"auto"``: powers of 2 up to the pod; else
+    ``degree``) that splits and fits; ``"auto"`` tries the layer split's reserve first, then the leaner
+    :data:`TP_RESERVE`; last (logged) the reserve itself, up to the whole GPU."""
     if degree == "auto":
-        candidates = [2 ** i for i in range(1, gpus.count.bit_length())]
+        candidates = [2 ** i for i in range(1, gpus.count.bit_length())][::-1 if widest else 1]
     else:
         if dims.mode(degree) is None:
             raise LayoutError(f"{receiver.name}: tensor_parallel {degree} {dims.why(degree)}")
