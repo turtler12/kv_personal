@@ -20,6 +20,7 @@ from pathlib import Path
 
 import pytest
 
+from kvt.config.load import load_model
 from kvt.models import chat, registry
 from kvt.models.chat import Message as M
 
@@ -177,7 +178,7 @@ def _tok(name: str):
     from transformers import AutoTokenizer
 
     _opts, _stem, model, own = FORMATS[name]
-    spec = registry.model_spec(model)
+    spec = load_model(model)
     try:
         if own:
             return AutoTokenizer.from_pretrained(spec.hf_id, revision=spec.revision, local_files_only=True)

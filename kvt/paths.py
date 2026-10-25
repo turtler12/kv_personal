@@ -268,10 +268,6 @@ def control_rel(pair: str, control_key: str) -> str:
     return _rel("controls", pair, control_key)
 
 
-def control_weights_rel(pair: str, control_key: str) -> str:
-    return f"{control_rel(pair, control_key)}/weights.safetensors"
-
-
 def control_record_rel(pair: str, control_key: str) -> str:
     return f"{control_rel(pair, control_key)}/record.json"
 
@@ -284,24 +280,9 @@ def result_rel(eval_id: str, arm_segment: str, result_key: str, shard: int | Non
     return f"{_rel('results', eval_id)}/{_arm(arm_segment)}/{_seg(result_key)}{suffix}"
 
 
-def scores_rel(eval_id: str, arm_segment: str, result_key: str, scorer: str) -> str:
-    """``results/<eval_id>/<arm_segment>/<result_key>.scores/<scorer>.jsonl``; ``scorer`` = "<name>@<version>"."""
-    name, at, version = scorer.partition("@")
-    if not (name and at and version and "@" not in version):
-        raise ValueError(f"scorer must be '<name>@<version>', got {scorer!r}")
-    return f"{_rel('results', eval_id)}/{_arm(arm_segment)}/{_seg(result_key)}.scores/{_seg(scorer)}.jsonl"
-
-
 def resume_rel(owner_key: str, job_key: str) -> str:
     """``resume/<owner_key>/<job_key>``: one resume unit's checkpoints, grouped under the owning artifact key."""
     return _rel("resume", owner_key, job_key)
-
-
-def resume_slot_rel(owner_key: str, job_key: str, name: str, slot: Literal["A", "B"]) -> str:
-    """``resume/<owner_key>/<job_key>/<name>/<A|B>``: one alternating checkpoint slot."""
-    if slot not in ("A", "B"):
-        raise ValueError(f"slot must be 'A' or 'B', got {slot!r}")
-    return f"{resume_rel(owner_key, job_key)}/{_rel(name, slot)}"
 
 
 def run_rel(pipeline: str) -> str:
@@ -356,10 +337,6 @@ def weights_cache(kind: Literal["shm", "disk"]) -> Path:
     if kind == "disk":
         return hot_only() / "weights"
     raise ValueError(f"hf_cache must be 'shm' or 'disk', got {kind!r}")
-
-
-def venv_dir() -> Path:
-    return hot_only() / "venv"
 
 
 def teacher_dir() -> Path:

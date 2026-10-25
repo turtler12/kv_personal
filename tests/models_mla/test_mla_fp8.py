@@ -176,7 +176,7 @@ def test_row_chunking(monkeypatch: pytest.MonkeyPatch) -> None:
         xg = x.clone().requires_grad_(True)
         f8.fp8_linear(xg, q, s, [128, 128]).sum().backward()
     torch.testing.assert_close(xg.grad, torch.ones(3, 9, 256) @ ref_w, rtol=1e-4, atol=1e-4)
-    fp8_grad.uninstall_fp8_row_chunking()
+    f8.fp8_linear = f8.fp8_linear._kvt_orig
     assert f8.fp8_linear is kernel
 
 

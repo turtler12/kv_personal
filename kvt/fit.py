@@ -809,7 +809,3 @@ def map_ref(pair: PairConfig, run_key_: str) -> tuple[str, str] | None:
     if not path.exists():
         return None
     return run_key_, str(json.loads(path.read_text())["digest"])
-
-
-def load_record(path: Path) -> dict[str, object]:
-    return json.loads(Path(path).read_text())

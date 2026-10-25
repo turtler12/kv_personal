@@ -14,6 +14,7 @@ import time
 import pytest
 import torch
 
+from kvt.config.load import load_model
 from kvt.config.schema import SpeedConfig
 from kvt.models import registry
 from kvt.models.base import Placement
@@ -27,7 +28,7 @@ STEPS = 16
 def adapter(request: pytest.FixtureRequest):  # noqa: ANN201
     if not torch.cuda.is_available():
         pytest.skip("needs CUDA")
-    spec = registry.model_spec(request.param)
+    spec = load_model(request.param)
     try:
         registry.hf_config(spec, local_files_only=True)
     except Exception as e:  # noqa: BLE001

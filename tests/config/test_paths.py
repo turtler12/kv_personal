@@ -45,15 +45,11 @@ def test_relpaths() -> None:
     assert P.stats_record_rel(pair, "sk") == f"stats/{pair}/sk/record.json"
     assert P.map_file_rel(pair, "rk") == f"maps/{pair}/rk/map.safetensors"
     assert P.map_record_rel(pair, "rk") == f"maps/{pair}/rk/record.json"
-    assert P.control_weights_rel(pair, "ck") == f"controls/{pair}/ck/weights.safetensors"
     assert P.control_record_rel(pair, "ck") == f"controls/{pair}/ck/record.json"
     assert P.result_rel("quality@on", f"mapped/{pair}", "rk") == f"results/quality@on/mapped/{pair}/rk.jsonl"
     assert P.result_rel("zebralogic", "native/qwen3-8b", "rk", shard=2) == \
         "results/zebralogic/native/qwen3-8b/rk.shard2.jsonl"
-    assert P.scores_rel("deveval", f"control/{pair}", "rk", "deveval@v2-clean") == \
-        f"results/deveval/control/{pair}/rk.scores/deveval@v2-clean.jsonl"
     assert P.resume_rel("rk", "jk") == "resume/rk/jk"             # grouped by owner key (ext A1 #14)
-    assert P.resume_slot_rel("rk", "jk", "stage2", "B") == "resume/rk/jk/stage2/B"
     assert P.run_rel("pod-1020") == "runs/pod-1020"
     assert P.writer_rel("pod-1020") == "WRITERS/pod-1020.json"   # one pod claim per pipeline
     assert P.run_events_rel("pod-1020", "pod-a") == "runs/pod-1020/events.pod-a.jsonl"    # per pod
@@ -68,8 +64,8 @@ def test_relpaths() -> None:
 def test_bad_components() -> None:
     for call in (lambda: P.map_rel("a/b", "k"), lambda: P.map_rel("..", "k"), lambda: P.policy_rel("", "k"),
                  lambda: P.result_rel("e", "weird/x", "k"), lambda: P.result_rel("e", "native/a/b", "k"),
-                 lambda: P.result_rel("e", "native/m", "k", shard=-1), lambda: P.scores_rel("e", "native/m", "k", "x"),
-                 lambda: P.resume_slot_rel("o", "j", "n", "C"), lambda: P.run_plot_rel("p", "x", "mid"),
+                 lambda: P.result_rel("e", "native/m", "k", shard=-1),
+                 lambda: P.run_plot_rel("p", "x", "mid"),
                  lambda: P.map_rel("legacy", "k"),
                  lambda: P.run_log_rel("p", "eval/../x", "pod", 0), lambda: P.run_events_rel("p", "a/b")):
         with pytest.raises(ValueError):
@@ -85,7 +81,7 @@ def test_hot_only(roots: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch, tmp
     assert P.ratelimit_paths("glm5.3-zai-fp8") == (hh / "ratelimit/glm5.3-zai-fp8.lock",
                                                    hh / "ratelimit/glm5.3-zai-fp8.next")
     assert {P.ledger_path(), P.push_ledger_path()} == {hh / "ledger.sqlite", hh / "push.sqlite"}
-    assert all(p.is_relative_to(hh) for p in (P.venv_dir(), P.tokcache_dir(), P.captures_dir(), P.teacher_dir()))
+    assert all(p.is_relative_to(hh) for p in (P.tokcache_dir(), P.captures_dir(), P.teacher_dir()))
     assert not P.pushable("_hot/ledger.sqlite") and P.pushable("maps/p/k/map.safetensors")
     assert not P.pushable("WRITERS/p.json") and P.writer_path("p") == roots[0] / "WRITERS/p.json"
     # stage-1 moments (final file + mid-pass resume slots) are hot-only unless globals [runner] push_stats

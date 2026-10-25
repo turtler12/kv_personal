@@ -19,6 +19,7 @@ from pathlib import Path
 
 import pytest
 
+from kvt.config.load import load_model
 from kvt.models import chat, registry
 
 TEMPLATE = Path(__file__).resolve().parent / "data" / "qwen3.8-27b_chat_template.jinja"
@@ -45,7 +46,7 @@ def _fmt(effort: str = "xhigh") -> chat.ChatFormat:
 
 
 def test_model_spec_uses_qwen3_8_xhigh() -> None:
-    spec = registry.model_spec("qwen3.8-27b")
+    spec = load_model("qwen3.8-27b")
     assert (spec.chat, dict(spec.chat_options), spec.thinking) == ("qwen3_8", {"reasoning_effort": "xhigh"}, "toggle")
     assert chat.for_spec(spec) == _fmt("xhigh")
 
@@ -99,7 +100,7 @@ def _tok(model: str):
     from huggingface_hub import constants
 
     try:
-        return registry.load_tokenizer(registry.model_spec(model), cache_dir=constants.HF_HUB_CACHE,
+        return registry.load_tokenizer(load_model(model), cache_dir=constants.HF_HUB_CACHE,
                                        local_files_only=True)
     except Exception:  # noqa: BLE001
         return None

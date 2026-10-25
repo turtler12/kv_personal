@@ -143,13 +143,6 @@ def todo(wanted: Iterable[str], present: Collection[str]) -> list[str]:
     return out
 
 
-def rows_of_pass(rows: Mapping[str, Mapping[str, object]], pass_: Pass) -> dict[str, Mapping[str, object]]:
-    """The rows whose ``"pass"`` field equals ``pass_`` (``"first"`` / ``"retry"``), by rid."""
-    if pass_ not in PASSES:
-        raise ValueError(f"pass must be one of {PASSES}, got {pass_!r}")
-    return {rid: row for rid, row in rows.items() if row.get("pass") == pass_}
-
-
 # --- process-wide flush on exit / SIGTERM
 _OPEN: weakref.WeakSet[RowLog] = weakref.WeakSet()
 _INSTALL_LOCK = threading.Lock()

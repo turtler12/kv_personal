@@ -5,22 +5,57 @@ captures; the new ones read fp64 moments: equal to float tolerance, layer choice
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
 from pathlib import Path
 
 import pytest
 import torch
 from safetensors.torch import load_file
+from torch import Tensor
 
 from kvt.methods.recolor import alignment_neighbourhood, recolor_solve
 from kvt.methods.ridge import fit_layers, layer_scores, relative_depth_band, ridge_from_moments, top_k_layers
 from kvt.methods.rwridge import WeightedHeadMoments, _local_cols, temper_weights
 from kvt.models.base import CacheSpec, Slot, feature_groups, input_order, routing
-from kvt.stats.moments import MomentAccumulator, from_layer_interleaved
+from kvt.stats.base import FeatureGroup, GroupMoments
+from kvt.stats.moments import MomentAccumulator
 
 GOLD = Path(__file__).resolve().parents[1] / "golden" / "C-stage1"
 T = load_file(str(GOLD / "old_stage1.safetensors"))
 META = json.loads((GOLD / "old_stage1.json").read_text())
 TOL = {"rtol": 1e-4, "atol": 1e-5}
+
+
+def from_layer_interleaved(legacy: Mapping[str, Tensor], *, n: int, group: FeatureGroup, targets: CacheSpec,
+                           slot_order: tuple[str, ...]) -> GroupMoments:
+    """Convert legacy GLM layer-interleaved moments (``legacy`` = G, C, yy, ys, xs) to a new-layout
+    :class:`GroupMoments`. A pure permutation / split, so fits agree exactly up to the solve.
+    """
+    width = group.width
+    perm = []
+    for si in range(len(group.slots)):
+        within = sum(group.widths[:si])
+        for li in range(len(group.layers)):
+            start = li * width + within
+            perm.extend(range(start, start + group.widths[si]))
+    perm_t = torch.tensor(perm, dtype=torch.int64, device=legacy["G"].device)
+    cols: dict[str, list[int]] = {s: [] for s in slot_order}
+    at = 0
+    for layer in range(targets.n_layers):
+        for s in slot_order:
+            sl = targets.slot(s)
+            if layer in sl.layers:
+                cols[s].extend(range(at, at + sl.width))
+                at += sl.width
+    if at != legacy["C"].shape[1]:
+        raise ValueError(f"legacy C has {legacy['C'].shape[1]} columns, the target layout {at}")
+    G = legacy["G"][perm_t[:, None], perm_t[None, :]].clone()
+    C = legacy["C"][perm_t]
+    idx = {s: torch.tensor(c, dtype=torch.int64, device=C.device) for s, c in cols.items()}
+    return GroupMoments(group=group, n=n, G=G, xs=legacy["xs"][perm_t].clone(),
+                        C={s: C[:, i].contiguous() for s, i in idx.items()},
+                        ys={s: legacy["ys"][i].clone() for s, i in idx.items()},
+                        yy_diag={s: legacy["yy"][i].clone() for s, i in idx.items()}, yy_block=None)
 
 
 def spec(n_layers: int, w: int, heads: int) -> CacheSpec:

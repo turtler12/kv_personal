@@ -10,21 +10,21 @@ from pathlib import Path
 
 import pytest
 
+from kvt.config.load import load_model
 from kvt.methods.reldepth_ridge import band_record, per_block, reldepth_bands
 from kvt.methods.ridge import relative_depth_band
-from kvt.models import registry
 from kvt.models.base import CacheSpec, Slot, feature_groups, routing
 
 PAIRS = sorted((d["source"], d["receiver"]) for d in (tomllib.loads(p.read_text()) for p in
                                                       (Path(__file__).resolve().parents[2] / "configs" / "pairs")
                                                       .glob("*.toml"))
-               if registry.model_spec(d["receiver"]).adapter in ("gqa", "mla_dsa"))
+               if load_model(d["receiver"]).adapter in ("gqa", "mla_dsa"))
 """The pairs of the pre-hybrid adapters (GQA, MLA)."""
 
 
 def _spec(model: str) -> tuple[str, CacheSpec]:
     """(adapter kind, a synthetic CacheSpec with the model's slots on its pinned layers)."""
-    s = registry.model_spec(model)
+    s = load_model(model)
     n = int(s.geometry["layers"])
     every = tuple(range(n))
     if s.adapter == "gqa":

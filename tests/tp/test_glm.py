@@ -183,10 +183,11 @@ PROMPT = ("The history of the transistor begins in 1947 at Bell Labs, where John
 def _gpu_spec(name: str):  # noqa: ANN202 - a ModelSpec
     import dataclasses
 
+    from kvt.config.load import load_model
     from kvt.models import registry
 
     model, _, local = name.partition("@")
-    spec = registry.model_spec(model)
+    spec = load_model(model)
     if not local:
         return spec
     cfg = registry.hf_config(dataclasses.replace(spec, hf_id=local))

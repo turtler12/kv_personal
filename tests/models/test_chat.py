@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pytest
 
+from kvt.config.load import load_model
 from kvt.models import chat, registry
 from kvt.models.base import StartTokenError, exactly_one_start
 
@@ -39,7 +40,7 @@ def _tok(repo_model: str, own_repo: bool = False):
     from huggingface_hub import constants
     from transformers import AutoTokenizer
 
-    spec = registry.model_spec(repo_model)
+    spec = load_model(repo_model)
     try:
         if own_repo:
             return AutoTokenizer.from_pretrained(spec.hf_id, revision=spec.revision, local_files_only=True)
@@ -169,18 +170,18 @@ def test_glm5_vs_template(effort: str) -> None:
 def test_eos_is_a_stop_token(name: str) -> None:
     """Old stop ids = stop tokens + the tokenizer's eos; every format lists the eos explicitly."""
     tok = _need(MODEL_OF[name])
-    fmt = registry.model_spec(MODEL_OF[name])
+    fmt = load_model(MODEL_OF[name])
     assert tok.eos_token_id in chat.stop_ids(chat.for_spec(fmt), tok)
 
 
 def test_seq_prefix_and_raw_ids() -> None:
     for model, want in (("mistral-128b", (1,)), ("glm5.3", (154822, 154824)), ("qwen3-8b", ())):
-        spec = registry.model_spec(model)
+        spec = load_model(model)
         tok = _need(model)
         assert chat.seq_prefix_ids(spec, tok) == want
         ids = chat.raw_ids(spec, tok, "Plain document text.")
         assert tuple(ids[: len(want)]) == want and ids[len(want):] == chat.encode(tok, "Plain document text.")
-    spec = registry.model_spec("mistral-128b")
+    spec = load_model("mistral-128b")
     with pytest.raises(StartTokenError):
         chat.raw_ids(spec, _need("mistral-128b"), "<s>doubled")
 

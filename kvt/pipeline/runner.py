@@ -30,7 +30,7 @@ from typing import IO, Literal
 
 from kvt import paths
 from kvt.config.schema import PipelineConfig, RunnerRules, SpeedConfig
-from kvt.models.placement import GB, MEM_SCALE_ENV, Gpus, oom_kills
+from kvt.models.placement import GB, Gpus, oom_kills
 from kvt.pipeline.base import Resources, StepContext, StepKey
 from kvt.pipeline.dag import Dag, Node, PlanContext, configs_root, load_context, nodes, plan, plan_diff, plan_lines
 from kvt.pipeline.ledger import Ledger
@@ -510,7 +510,7 @@ class Runner:
         res = self._res(k)
         ranks = max(1, res.tp)
         env["OMP_NUM_THREADS"] = env["MKL_NUM_THREADS"] = str(max(1, res.cpu_threads // ranks))
-        env[MEM_SCALE_ENV] = str(0.5 ** self.ledger.ooms(k))
+        env[paths.ENV_MEM_SCALE] = str(0.5 ** self.ledger.ooms(k))
         argv = list(own.command(k))
         if ranks > 1:   # tensor parallel: one rank process per GPU under torchrun
             from kvt.models.placement import SOURCE_TP_ENV

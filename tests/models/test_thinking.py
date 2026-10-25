@@ -8,6 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from kvt.config.load import load_models
 from kvt.models.thinking import ThinkingUnsupported, check_supervise, prompt_row_thinking, resolve_thinking
 
 QWEN = SimpleNamespace(name="qwen3-8b", thinking="toggle")
@@ -92,9 +93,8 @@ def test_real_configs() -> None:
 
     try:
         from kvt.config.load import load_endpoints
-        from kvt.models import registry
 
-        models = registry.model_specs()
+        models = load_models()
         endpoints = load_endpoints()
     except Exception as exc:  # noqa: BLE001
         pytest.skip(f"configs do not load: {type(exc).__name__}: {exc}")

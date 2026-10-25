@@ -250,15 +250,6 @@ def install_fp8_row_chunking(max_out: int | None = None) -> None:
     f8.fp8_linear = fp8_linear
 
 
-def uninstall_fp8_row_chunking() -> None:
-    """Undo :func:`install_fp8_row_chunking` (tests)."""
-    from transformers.integrations import finegrained_fp8 as f8
-
-    orig = getattr(f8.fp8_linear, "_kvt_orig", None)
-    if orig is not None:
-        f8.fp8_linear = orig
-
-
 # ------------------------------------------------------------------------------------------------- pod checks
 def fp8_kernel_check(model: nn.Module, x_rows: int = 4) -> dict[str, dict[str, object]]:
     """GPU check on real weights: kernel ``fp8_linear(x, W)`` vs ``x @ dequant(W).T`` (relative error, scale dtype,
