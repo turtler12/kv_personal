@@ -8,7 +8,6 @@ import re
 
 import pytest
 
-from kvt import paths
 from kvt.config import load as L
 from kvt.config import schema as s
 from kvt.config.validate import check_job, check_pair, check_pipeline, scope_evals, validate_all
@@ -24,7 +23,7 @@ def tree() -> dict[str, object]:
 
 def _job(pipeline: str, pair: str, **pair_recipes: tuple[str, ...]) -> tuple[s.PairConfig, s.JobConfig]:
     """A shipped job and its pair (with the job's recipes, plus ``pair_recipes``)."""
-    job = next(j for j in L.load_pipeline(paths.configs_dir() / "pipelines" / f"{pipeline}.toml").jobs if j.pair == pair)
+    job = next(j for j in L.load_pipeline(L.pipeline_path(pipeline)).jobs if j.pair == pair)
     maps, controls = (*job.maps, *pair_recipes.get("maps", ())), (*job.controls, *pair_recipes.get("controls", ()))
     return L.load_pair(pair, maps=maps, controls=controls), job
 
@@ -135,7 +134,7 @@ def test_tokenizer_fingerprints(tree: dict[str, object]) -> None:
 
 
 def test_pipeline_rules(tree: dict[str, object]) -> None:
-    full = L.load_pipeline(paths.configs_dir() / "pipelines" / "example.toml")
+    full = L.load_pipeline(L.pipeline_path("pod-1020"))
     pairs = L.load_pipeline_pairs(full)
     pipe = R(full, jobs=full.jobs[:2], plots=full.plots[:1])
     kw = {"pairs": pairs, **tree}

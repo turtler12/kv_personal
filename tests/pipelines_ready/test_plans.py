@@ -4,15 +4,14 @@ gets a fit node, and every step kind has a body (else ``kvt run`` refuses before
 from __future__ import annotations
 
 from collections.abc import Iterator
-from pathlib import Path
 
 import pytest
 
+from kvt.config.load import pipeline_path
 from kvt.models.placement import Gpus
 from kvt.pipeline.dag import Dag, PlanContext, load_context, plan, plan_lines
 from kvt.pipeline.steps import missing_bodies
 
-PIPELINES = Path(__file__).resolve().parents[2] / "configs" / "pipelines"
 READY = ("ladder-qwen1.7b", "mistral", "glm", "qwen8b-task")
 POD = {"ladder-qwen1.7b": "4x141", "mistral": "4x141", "glm": "8x141", "qwen8b-task": "8x141"}   # each one's H200 pod
 
@@ -24,7 +23,7 @@ def planned() -> Iterator[dict[str, tuple[PlanContext, Dag]]]:
     with pytest.MonkeyPatch.context() as mp:
         mp.setenv("HF_HUB_OFFLINE", "1")
         mp.setenv("HF_DATASETS_OFFLINE", "1")
-        ctxs = {n: load_context(PIPELINES / f"{n}.toml", gpus=Gpus.parse(POD[n])) for n in READY}
+        ctxs = {n: load_context(pipeline_path(n), gpus=Gpus.parse(POD[n])) for n in READY}
         yield {n: (c, plan(c)) for n, c in ctxs.items()}
 
 

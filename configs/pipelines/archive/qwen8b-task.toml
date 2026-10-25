@@ -13,6 +13,7 @@ retries = 3
 retry_backoff_s = [60, 300, 900]
 allow_paid = true                    # QMSum judge only
 screen_n = "none"                    # globals runner.screen_n (100)
+pass = "full"
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-8b"

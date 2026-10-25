@@ -80,7 +80,9 @@ require_retry_complete = false
 [runner]                            # never hashed
 screen_n = 100                      # D29: the screen = the first 100 ANSWERED items of a pair (kvt.evals.lengths)
 full_n = 500                        # D29: the full pass = 500 answered items (a job's n / n_all clip it)
-pass = "full"                       # "screen": screens only (first screen_n items); "full": screens + full pass
+pass = "screen"                     # "screen": screens only (first screen_n items); "full": screens + full pass
+retries = 3                         # a pipeline's default step retries, after retry_backoff_s[attempt - 1] seconds
+retry_backoff_s = [60, 300, 900]
 push_every_s = 600
 push_moments_every_s = 3600
 push_resume_every_s = 1800

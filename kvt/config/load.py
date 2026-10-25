@@ -71,7 +71,8 @@ loaded on its own.
   model (answers: the receiver). Cross-file rules are ``kvt.config.validate``.
 * ``pipelines/<name>.toml`` (or any path given to :func:`load_pipeline`): the :class:`PipelineConfig` fields, with
   ``[[jobs]]`` (:class:`JobConfig`: pair, maps, controls, evals, arms, ...) and ``[[plots]]`` arrays of tables.
-  ``name`` defaults to the stem; ``[speed]`` is optional. :func:`load_pipeline_pairs` loads its pairs.
+  ``name`` defaults to the stem; ``[speed]`` is optional; finished pipelines live in ``pipelines/archive/``
+  (:func:`pipeline_path`). :func:`load_pipeline_pairs` loads its pairs.
 """
 
 from __future__ import annotations
@@ -803,13 +804,33 @@ def _pass_key(data: dict[str, object]) -> dict[str, object]:
     return data
 
 
+def pipeline_path(name: str, *, root: Path | None = None) -> Path:
+    """``pipelines/<name>.toml``, else the finished one in ``pipelines/archive/``."""
+    d = _dir(root, "pipelines")
+    for p in (d / f"{check_name(name, 'pipeline')}.toml", d / "archive" / f"{name}.toml"):
+        if p.is_file():
+            return p
+    raise ConfigError(f"no pipeline {name!r} in {d} or {d / 'archive'}")
+
+
+def _job_defaults(job: Mapping[str, object]) -> dict[str, object]:
+    """Default arms: both natives, every map / control of the job and the receiver's q-only line."""
+    arms = ["native:source", *(["map:*"] if job.get("maps") else []), *(["control:*"] if job.get("controls") else []),
+            "native:receiver", "qonly:receiver"]
+    return {"arms": arms, **job}
+
+
 def load_pipeline(path: Path) -> PipelineConfig:
     """A pipeline TOML (``configs/pipelines/<name>.toml`` or e.g. ``tests/e2e/tiny.toml``); a job without ``evals`` /
-    ``think`` gets the pipeline's."""
+    ``think`` gets the pipeline's, retries come from globals ``[runner]``, no ``[[plots]]`` = one plot per pair."""
     path = Path(path)
     data = _pass_key(_inject(read_toml(path), "name", check_name(path.stem, "pipeline"), str(path)))
+    if "retries" not in data or "retry_backoff_s" not in data:
+        runner = load_globals(root=path.parent.parent if path.parent.name == "pipelines" else None).runner
+        data = {"retries": runner.retries, "retry_backoff_s": list(runner.retry_backoff_s), **data}
     jobs = data.get("jobs")
     if isinstance(jobs, list):                      # a job without its own evals / think runs the pipeline's
+        jobs = data["jobs"] = [_job_defaults(j) if isinstance(j, Mapping) else j for j in jobs]
         for what in ("evals", "think"):
             default = data.get(what, [])
             for i, job in enumerate(jobs):
@@ -818,6 +839,9 @@ def load_pipeline(path: Path) -> PipelineConfig:
                         raise ConfigError(f"pipeline {path}: jobs[{i}] ({job.get('pair')}) has no {what}: set the "
                                           f"job's {what} or the pipeline's {what}")
                     jobs[i] = {**job, what: default}
+        if "plots" not in data:
+            pairs = dict.fromkeys(j.get("pair") for j in jobs if isinstance(j, Mapping))
+            data["plots"] = [{"name": p, "pairs": [p], "arms": ["natives", "generic", "qonly"]} for p in pairs]
     try:
         pipe = build(PipelineConfig, data)
     except ConfigError as e:

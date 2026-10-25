@@ -10,6 +10,7 @@ retries = 3
 retry_backoff_s = [60, 300, 900]
 allow_paid = true
 screen_n = "none"                    # globals runner.screen_n (100)
+pass = "full"
 
 [[jobs]]
 pair = "glm4.7-flash__glm5.3"

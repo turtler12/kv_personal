@@ -251,7 +251,7 @@ def _show(a: argparse.Namespace) -> int:
     if kind == "pipelines":
         from kvt.pipeline.dag import load_context, plan, plan_lines
 
-        path = load.config_root() / "pipelines" / f"{name}.toml"
+        path = load.pipeline_path(name)
         print(json.dumps(plain(load.load_pipeline(path)), indent=1, sort_keys=True))
         print("\n".join(plan_lines(plan(load_context(path)))))
         return 0

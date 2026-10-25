@@ -13,7 +13,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from kvt.config.load import load_globals, load_models
+from kvt.config.load import load_globals, load_models, pipeline_path
 from kvt.models import placement as P
 from kvt.pipeline.dag import load_context, plan, plan_lines
 
@@ -111,7 +111,6 @@ def test_weight_gb_matches_meta_build(name: str) -> None:
     assert abs(total / P.GB - spec.weight_gb) <= 0.01 * spec.weight_gb
 
 
-PIPES = Path(__file__).resolve().parents[2] / "configs" / "pipelines"
 
 
 @pytest.mark.parametrize("pod", ["4x141", "2x288"])
@@ -128,7 +127,7 @@ def test_mistral_and_glm_pipelines_plan(pod: str, monkeypatch: pytest.MonkeyPatc
         ctx.pipeline = replace(ctx.pipeline, speed=replace(ctx.pipeline.speed, tensor_parallel="off"))
         return ctx
 
-    dag = plan(load_off(PIPES / "mistral.toml"))
+    dag = plan(load_off(pipeline_path("mistral")))
     assert not dag.errors(), "\n".join(map(str, dag.errors()))
     for n in dag.steps.values():
         if n.res.gpus:
@@ -136,7 +135,7 @@ def test_mistral_and_glm_pipelines_plan(pod: str, monkeypatch: pytest.MonkeyPatc
             assert n.res.gpus == (need if big else 1), (n.key, n.res.gpus)
     lines = plan_lines(dag)
     assert lines[0].endswith(f"on {gpus}") and any("ministral-3b -> mistral-128b train @ 32768" in x for x in lines)
-    glm = plan(load_off(PIPES / "glm.toml"))
+    glm = plan(load_off(pipeline_path("glm")))
     want = "needs 8 GPUs of 141.0 GB" if need == 3 else "needs 4 GPUs of 288.0 GB"
     assert any(want in str(e) for e in glm.errors()), "\n".join(map(str, glm.errors()))
     assert not any("GPU" not in str(e) for e in glm.errors()), "\n".join(map(str, glm.errors()))
@@ -173,7 +172,7 @@ def _tp_plan(name: str, pod: str, degree: str, monkeypatch: pytest.MonkeyPatch):
         return CONFIGS[spec.name]
 
     monkeypatch.setattr(D, "_hf_config", cfg)
-    ctx = load_context(PIPES / f"{name}.toml", gpus=P.Gpus.parse(pod))
+    ctx = load_context(pipeline_path(name), gpus=P.Gpus.parse(pod))
     ctx.pipeline = replace(ctx.pipeline, speed=replace(ctx.pipeline.speed, tensor_parallel=degree))
     return plan(ctx)
 

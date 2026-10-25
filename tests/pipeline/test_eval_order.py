@@ -3,13 +3,9 @@ pass, and within a phase the evals in the pipeline's eval (suite) order; steps o
 
 from __future__ import annotations
 
-from pathlib import Path
-
-from kvt.config.load import load_evals
+from kvt.config.load import load_evals, pipeline_path
 from kvt.models.placement import Gpus
 from kvt.pipeline.dag import load_context, plan
-
-ROOT = Path(__file__).resolve().parents[2] / "configs" / "pipelines"
 
 
 def test_screen8_runs_deveval_first_and_zebralogic_last() -> None:
@@ -19,7 +15,7 @@ def test_screen8_runs_deveval_first_and_zebralogic_last() -> None:
 
 
 def test_eval_steps_follow_the_suite_order_screens_first() -> None:
-    dag = plan(load_context(ROOT / "example.toml", gpus=Gpus.parse("8x141")))
+    dag = plan(load_context(pipeline_path("pod-1020"), gpus=Gpus.parse("8x141")))
     assert dag.eval_order
     rank = {e: i for i, e in enumerate(dag.eval_order)}
     seq = [(int(dag.steps[k].phase == "full"), rank[dag.steps[k].spec.args["eval"]])
@@ -30,7 +26,7 @@ def test_eval_steps_follow_the_suite_order_screens_first() -> None:
 
 
 def test_mapped_arms_run_before_the_natives_of_an_eval() -> None:
-    dag = plan(load_context(ROOT / "example.toml", gpus=Gpus.parse("8x141")))
+    dag = plan(load_context(pipeline_path("pod-1020"), gpus=Gpus.parse("8x141")))
     order = [k for k in dag.order(dag.steps) if k.kind in ("eval", "native")]
     for e in dag.eval_order:
         for phase in ("screen", "full"):
