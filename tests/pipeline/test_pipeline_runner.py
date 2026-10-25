@@ -414,21 +414,13 @@ def test_planned_and_step_context(env: Path) -> None:
     assert sc.hot == Path(os.environ[paths.ENV_HOT])
 
 
-def test_run_writes_the_plan_and_steps_read_a_config_snapshot(env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """A changed plan runs (no --replan), plan.json is the full current plan, and step processes get the configs
-    snapshot (pipeline path + ``KVT_CONFIGS``), so editing the repo configs mid-run cannot change a launched step."""
-    from kvt.models.placement import Gpus
-    from kvt.pipeline.dag import load_context, plan
-    from kvt.store import atomic, writer
+def _fake_run(monkeypatch: pytest.MonkeyPatch, pod: object) -> tuple[dict[str, object], list[tuple]]:
+    """Stub the runner, I/O thread, probe and claims of ``runner.run``; returns (Runner kwargs, claim calls)."""
+    from kvt.pipeline.dag import load_context
+    from kvt.store import writer
 
-    smoke = REPO / "configs" / "pipelines" / "smoke.toml"
-    pod = Gpus.parse("8x141")
-    full = plan(load_context(smoke, gpus=pod))
-    stale = full.to_json()
-    stale["steps"] = stale["steps"][1:]
-    plan_path = paths.hot(paths.run_plan_rel("smoke"))
-    atomic.write_json_atomic(plan_path, stale)
     got: dict[str, object] = {}
+    claims: list[tuple] = []
 
     class FakeRunner:
         def __init__(self, dag: object, *a: object, **k: object) -> None:
@@ -443,20 +435,80 @@ def test_run_writes_the_plan_and_steps_read_a_config_snapshot(env: Path, monkeyp
     monkeypatch.setattr(runner_mod, "load_context", lambda path, gpus=None: load_context(path, gpus=pod))
     monkeypatch.setattr(runner_mod, "missing_bodies", lambda kinds: [])
     monkeypatch.setattr(runner_mod.sync, "probe", lambda: None)
-    monkeypatch.setattr(writer, "claim", lambda *a, **k: None)
+    monkeypatch.setattr(writer, "claim", lambda *a, **k: claims.append((a, k)))
     monkeypatch.setattr(writer, "release", lambda *a, **k: None)
     monkeypatch.setattr(runner_mod, "Runner", FakeRunner)
     monkeypatch.setattr(runner_mod, "IoWorker", FakeRunner)
+    return got, claims
+
+
+def test_run_writes_the_plan_and_steps_read_a_config_snapshot(env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A changed plan runs (no --replan), plan.json is the full current plan, and step processes get the configs
+    snapshot (pipeline path + ``KVT_CONFIGS``) on which they plan the runner's exact step keys and digests."""
+    from kvt.models.placement import Gpus
+    from kvt.pipeline.dag import load_context, plan
+    from kvt.store import atomic
+
+    smoke = REPO / "configs" / "pipelines" / "smoke.toml"
+    pod = Gpus.parse("8x141")
+    full = plan(load_context(smoke, gpus=pod))
+    stale = full.to_json()
+    stale["steps"] = stale["steps"][1:]
+    plan_path = paths.hot(paths.run_plan_rel("smoke"))
+    atomic.write_json_atomic(plan_path, stale)
+    got, _ = _fake_run(monkeypatch, pod)
     assert runner_mod.run(smoke, plan_only=False, takeover=False, kinds=("fit",), restore=False) == EXIT_OK
     assert json.loads(plan_path.read_text()) == json.loads(json.dumps(full.to_json()))   # the full plan, not --only
     assert {k.kind for k in got["dag"].steps} >= {"fit"} and "plot" not in {k.kind for k in got["dag"].steps}
     snap = Path(got["env"][paths.ENV_CONFIGS])
-    assert snap == paths.hot_only() / "configs" / "smoke" and (snap / "globals.toml").is_file()
+    assert snap.parent == paths.hot_only() / "configs" and (snap / "globals.toml").is_file()
     key = next(k for k in full.steps if k.kind == "fit")
     argv = got["command"](key)
     assert argv[argv.index("--pipeline") + 1] == str(snap / "pipelines" / "smoke.toml")
     monkeypatch.setenv(paths.ENV_CONFIGS, str(snap))
-    assert runner_mod.planned(snap / "pipelines" / "smoke.toml", pod).node(str(key)).key == key
+    p = runner_mod.planned(snap / "pipelines" / "smoke.toml", pod)
+    assert {str(k): n.digest for k, n in p.dag.steps.items()} == {str(k): n.digest for k, n in full.steps.items()}
+    monkeypatch.delenv(paths.ENV_CONFIGS)
+    assert runner_mod.run(smoke, plan_only=False, takeover=False, kinds=("fit",), restore=False) == EXIT_OK
+    assert Path(got["env"][paths.ENV_CONFIGS]) == snap                  # same configs: the same snapshot
+
+
+def test_one_runner_runs_several_pipelines(env: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """``kvt run A B``: one union DAG (shared step keys once, owned by A), a claim per pipeline naming its siblings,
+    plan.json per pipeline; two pipelines with the same plot name are refused."""
+    import shutil
+
+    from kvt.models.placement import Gpus
+
+    cfg = tmp_path / "cfg"
+    shutil.copytree(REPO / "configs", cfg)
+    text = (cfg / "pipelines" / "smoke.toml").read_text()
+    first_job = text[:text.index("[[jobs]]", text.index("[[jobs]]") + 1)]
+    (cfg / "pipelines" / "mini.toml").write_text("plots = []\n" + first_job)
+    (cfg / "pipelines" / "twin.toml").write_text(text)
+    pod = Gpus.parse("8x141")
+    got, claims = _fake_run(monkeypatch, pod)
+    a, b = cfg / "pipelines" / "smoke.toml", cfg / "pipelines" / "mini.toml"
+    assert runner_mod.run([a, b], plan_only=False, takeover=False, restore=False) == EXIT_OK
+    members = got["members"]
+    assert [m.pipeline.name for m in members] == ["smoke", "mini"]
+    assert set(members[1].dag.steps) <= set(members[0].dag.steps) == set(got["dag"].steps)
+    assert [c[0][0] for c in claims] == ["smoke", "mini"] and claims[1][1]["siblings"] == ["smoke", "mini"]
+    for name in ("smoke", "mini"):
+        assert paths.hot(paths.run_plan_rel(name)).is_file()
+    key = next(k for k in members[1].dag.steps if k.kind == "fit")
+    argv = members[0].command(key)
+    assert argv[argv.index("--pipeline") + 1].endswith("/pipelines/smoke.toml")
+    assert runner_mod.run([a, cfg / "pipelines" / "twin.toml"], plan_only=False, takeover=False,
+                          restore=False) == runner_mod.EXIT_PLAN
+
+
+def test_runner_lock_one_runner_per_pod(env: Path) -> None:
+    with runner_mod.runner_lock() as got:
+        assert got and runner_mod.lock_holder() == str(os.getpid())
+        with runner_mod.runner_lock() as again:
+            assert not again
+    assert runner_mod.lock_holder() is None
 
 
 def test_failure_classes(env: Path) -> None:
@@ -503,6 +555,33 @@ def test_sigterm_pauses_steps_and_kills_what_ignores_it(env: Path, monkeypatch: 
         time.sleep(0.02)
     assert led.row(keys["w"])["status"] == "paused" and led.row(keys["h"])["status"] == "paused"
     assert r.exit_code() == EXIT_STOPPED and runs(env) == []
+
+
+def test_second_signal_kills_at_once(env: Path) -> None:
+    led = Ledger(paths.ledger_path())
+    dag, keys = make_dag(env, {"h": {"plan": ["hang"]}}, led)
+    r = make_runner(env, dag, led, pipe(1))
+    r.start()
+    t0 = time.time()
+    while keys["h"] not in r.children:
+        r.tick()
+    time.sleep(0.3)
+    r.on_signal()
+    r.tick()
+    r.on_signal()
+    while r.tick():
+        assert time.time() - t0 < 10
+        time.sleep(0.02)
+    assert led.row(keys["h"])["status"] == "paused"
+
+
+def test_up_refuses_a_live_runner_and_reports_an_early_exit(env: Path, tmp_path: Path,
+                                                           capsys: pytest.CaptureFixture[str]) -> None:
+    with runner_mod.runner_lock():
+        assert runner_mod.up([tmp_path / "x.toml"]) == runner_mod.EXIT_PLAN
+    assert "already alive" in capsys.readouterr().err
+    assert runner_mod.up([tmp_path / "missing.toml"], wait_s=60) != EXIT_OK
+    assert "before starting" in capsys.readouterr().err
 
 
 def test_stop_by_pipeline_stops_the_runner(env: Path) -> None:

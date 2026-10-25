@@ -27,7 +27,7 @@ LIST_KINDS = ("models", "endpoints", "prompts", "evals", "suites", "methods", "c
 def _run(a: argparse.Namespace) -> int:
     from kvt.pipeline.runner import run
 
-    return run(a.pipeline, plan_only=a.plan, takeover=a.takeover, kinds=a.only, match=a.match,
+    return run(a.pipelines, plan_only=a.plan, takeover=a.takeover, kinds=a.only, match=a.match,
                restore=not a.no_restore, gpus=a.gpus)
 
 
@@ -286,8 +286,9 @@ def build_parser() -> argparse.ArgumentParser:
         sp.set_defaults(handler=handler)
         return sp
 
-    sp = cmd("run", _run, "Build the DAG of a pipeline and run it (resumable).")
-    sp.add_argument("pipeline", type=Path, help="pipeline TOML")
+    sp = cmd("run", _run, "Build the DAG of one or more pipelines and run it (resumable).")
+    sp.add_argument("pipelines", type=Path, nargs="+", metavar="pipeline",
+                    help="pipeline TOML (several: one runner, one DAG, steps they share run once)")
     sp.add_argument("--plan", action="store_true", help="build and check the DAG, show what changed since the last "
                     "run, run nothing")
     sp.add_argument("--gpus", metavar="NxGB", help="with --plan: plan for N GPUs of GB each (e.g. 2x288) instead of "
@@ -301,7 +302,7 @@ def build_parser() -> argparse.ArgumentParser:
                     "dependencies), e.g. '<source>__<receiver>/*'")
     sp.add_argument("--no-restore", action="store_true", help="skip the restore before running")
 
-    sp = cmd("up", _up, "Start a pipeline's runner detached (restore + run; log <hot>/_hot/runner-<p>.log).")
+    sp = cmd("up", _up, "Start the pod's runner detached for one or more pipelines (log <hot>/_hot/runner-<p>.log).")
     sp.add_argument("pipelines", type=Path, nargs="+", metavar="pipeline", help="pipeline TOML")
     sp.add_argument("--takeover", action="store_true", help="take over a fresh claim of another pod")
 

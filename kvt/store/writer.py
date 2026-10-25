@@ -103,13 +103,14 @@ def _write(path: Path, claim: dict[str, object]) -> None:
         os.close(fd)
 
 
-def _clashes(pipeline: str, outputs: Collection[str], stale_after_s: float | None) -> list[str]:
-    """Every other pipeline's unreleased, fresh claim that lists one of ``outputs`` (one line each)."""
+def _clashes(pipeline: str, outputs: Collection[str], stale_after_s: float | None,
+             siblings: Collection[str] = ()) -> list[str]:
+    """Every other pipeline's (not a sibling's) unreleased, fresh claim that lists one of ``outputs`` (one line each)."""
     root = paths.durable(paths.WRITERS)
     want, out = set(outputs), []
     for path in sorted(root.glob("*.json")) if root.is_dir() else ():
         c = read_claim(path)
-        if path.stem == pipeline or c is None or c.get("released") or _stale(c, stale_after_s):
+        if path.stem == pipeline or path.stem in siblings or c is None or c.get("released") or _stale(c, stale_after_s):
             continue
         shared = sorted(want.intersection(c.get("outputs") or ()))   # type: ignore[arg-type]
         if "outputs" not in c:
@@ -121,20 +122,21 @@ def _clashes(pipeline: str, outputs: Collection[str], stale_after_s: float | Non
 
 
 def claim(pipeline: str, pod_id: str, *, takeover: bool, outputs: Collection[str],
-          stale_after_s: float | None = None) -> dict[str, object] | None:
-    """Claim ``pipeline`` (writing ``outputs``) for ``pod_id`` (module doc); returns the previous claim."""
-    return _timed(lambda: _claim(pipeline, pod_id, takeover, outputs, stale_after_s), f"claim {pipeline}")
+          stale_after_s: float | None = None, siblings: Collection[str] = ()) -> dict[str, object] | None:
+    """Claim ``pipeline`` (writing ``outputs``) for ``pod_id`` (module doc; ``siblings``: the pipelines the same runner
+    runs, whose claims may share outputs); returns the previous claim."""
+    return _timed(lambda: _claim(pipeline, pod_id, takeover, outputs, stale_after_s, siblings), f"claim {pipeline}")
 
 
 def _claim(pipeline: str, pod_id: str, takeover: bool, outputs: Collection[str],
-           stale_after_s: float | None) -> dict[str, object] | None:
+           stale_after_s: float | None, siblings: Collection[str]) -> dict[str, object] | None:
     path = paths.writer_path(pipeline)
     have = read_claim(path)
     prev = None if have is None or have.get("released") else str(have.get("pod"))
     if prev is not None and prev != pod_id and not takeover and not _stale(have, stale_after_s):  # type: ignore[arg-type]
         raise WriterHeld(f"{path} is held by pod {prev!r} (last heartbeat {have.get('heartbeat')!r}, fresh); "  # type: ignore[union-attr]
                          "stop it, or run with --takeover")
-    clash = _clashes(pipeline, outputs, stale_after_s)
+    clash = _clashes(pipeline, outputs, stale_after_s, siblings)
     if clash and not takeover:
         raise WriterHeld("another running pipeline writes outputs of this plan:\n  " + "\n  ".join(clash)
                          + "\nrun them one after another (or --takeover if that pod is gone)")

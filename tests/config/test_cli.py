@@ -18,7 +18,7 @@ def test_every_command_parses() -> None:
     sub = next(a for a in p._actions if a.dest == "command")
     assert set(sub.choices) == COMMANDS
     a = p.parse_args(["run", "x.toml", "--plan"])
-    assert a.plan and not a.takeover and str(a.pipeline) == "x.toml"
+    assert a.plan and not a.takeover and [str(x) for x in a.pipelines] == ["x.toml"]
     assert p.parse_args(["stop", "fit-*", "--pause"]).mode == "pause"
     assert p.parse_args(["stop", "fit-*"]).mode == "pause"                           # pause by default
     assert p.parse_args(["run", "x.toml", "--replan"]).match == "*"                  # --replan: an accepted no-op

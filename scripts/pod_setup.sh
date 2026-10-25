@@ -1,15 +1,15 @@
 #!/bin/bash
 # New-pod bootstrap, run ON the pod as root:
 #
-#   bash pod_setup.sh <pipeline.toml> [--takeover] [--no-run] [--checkout DIR]
+#   bash pod_setup.sh <pipeline.toml> [<pipeline2.toml> ...] [--takeover] [--no-run] [--checkout DIR]
 #
 # 1. code: clone branch lily (or $KVT_BRANCH) into DIR (default /root/kvc), or fast-forward an existing checkout (a
 #    failed fetch only warns: the checkout runs as it is);
 # 2. source scripts/env.sh; check the secrets (~/.openrouter_key, the HF token);
 # 3. restore the prebuilt env artifact (scripts/venv), then uv sync --locked (+ "scorers", + "ptxas" when Triton's
 #    bundled ptxas lacks the GPU) into $KVT_HOT/_hot/venv with a local uv cache;
-# 4. `kvt up P` (the runner, detached: restore, weights, scorer envs and every step are its DAG), or with --no-run
-#    only `kvt run P --plan`.
+# 4. `kvt up P [P2 ...]` (one runner, detached: restore, weights, scorer envs and every step are its DAG; it returns
+#    once the runner planned and claimed), or with --no-run only `kvt run P [P2 ...] --plan`.
 #
 # Every log goes to $KVT_HOT/_hot/setup/. Re-running is safe.
 set -uo pipefail
@@ -17,7 +17,7 @@ set -uo pipefail
 REPO_URL="ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git"
 BRANCH="${KVT_BRANCH:-lily}"   # KVT_BRANCH=<branch>: another branch (e.g. a pre-TP backup: backup/pre-tp-20261022)
 CHECKOUT="/root/kvc"
-PIPELINE=""
+PIPELINES=()
 TAKEOVER=""
 RUN=1
 while [ $# -gt 0 ]; do
@@ -26,11 +26,12 @@ while [ $# -gt 0 ]; do
     --no-run) RUN=0 ;;
     --checkout) CHECKOUT="$2"; shift ;;
     -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
-    *) [ -z "$PIPELINE" ] && PIPELINE="$1" || { echo "unexpected argument $1" >&2; exit 2; } ;;
+    -*) echo "unexpected argument $1" >&2; exit 2 ;;
+    *) PIPELINES+=("$1") ;;
   esac
   shift
 done
-[ -n "$PIPELINE" ] || { echo "usage: pod_setup.sh <pipeline.toml> [--takeover] [--no-run] [--checkout DIR]" >&2; exit 2; }
+[ ${#PIPELINES[@]} -gt 0 ] || { echo "usage: pod_setup.sh <pipeline.toml> [...] [--takeover] [--no-run] [--checkout DIR]" >&2; exit 2; }
 
 say() { echo "$(date -u +%FT%TZ) $*"; }
 
@@ -44,8 +45,10 @@ else
 fi
 cd "$CHECKOUT" || exit 1
 say "code: $(git rev-parse --short HEAD) on $BRANCH"
-case "$PIPELINE" in /*) ;; *) PIPELINE="$CHECKOUT/$PIPELINE" ;; esac
-[ -f "$PIPELINE" ] || { say "no pipeline file $PIPELINE"; exit 2; }
+for i in "${!PIPELINES[@]}"; do
+  case "${PIPELINES[$i]}" in /*) ;; *) PIPELINES[$i]="$CHECKOUT/${PIPELINES[$i]}" ;; esac
+  [ -f "${PIPELINES[$i]}" ] || { say "no pipeline file ${PIPELINES[$i]}"; exit 2; }
+done
 
 # -- 2. environment --------------------------------------------------------------------------------------------------
 # shellcheck source=env.sh
@@ -95,9 +98,9 @@ say "venv ok"
 mkdir -p /nonexistent_path   # BigCodeBench/536 test_case_7 expects it to exist
 df -h / /dev/shm | tail -n 2
 if [ $RUN -eq 1 ]; then
-  "$PY" -m kvt up "$PIPELINE" $TAKEOVER || { say "kvt up failed"; exit 1; }
+  "$PY" -m kvt up "${PIPELINES[@]}" $TAKEOVER || { say "kvt up failed"; exit 1; }
 else
-  "$PY" -m kvt run "$PIPELINE" --plan > "$LOGS/plan.log" 2>&1 || { say "plan failed: see $LOGS/plan.log"; \
+  "$PY" -m kvt run "${PIPELINES[@]}" --plan > "$LOGS/plan.log" 2>&1 || { say "plan failed: see $LOGS/plan.log"; \
     grep -E '^(ERROR|WARNING)' "$LOGS/plan.log" | head -n 20; exit 1; }
   say "plan ok: $(head -n 1 "$LOGS/plan.log")"
 fi
