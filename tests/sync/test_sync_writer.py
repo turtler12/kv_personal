@@ -63,3 +63,29 @@ def test_unreadable_claim_needs_takeover(durable: Path) -> None:
         writer.claim("p", "pod-a", takeover=False, outputs=[])
     writer.claim("p", "pod-a", takeover=True, outputs=[])               # q: unreadable, ignored only by --takeover
     assert writer.read_claim(paths.writer_path("p"))["pod"] == "pod-a"
+
+
+def test_stale_claim_is_taken_over_automatically(durable: Path) -> None:
+    writer.claim("p", "pod-a", takeover=False, outputs=["fit:x"])
+    writer.claim("q", "pod-a", takeover=False, outputs=["fit:y"])
+    for name in ("p", "q"):
+        path = paths.writer_path(name)
+        path.write_text(json.dumps({**json.loads(path.read_text()), "heartbeat": "2026-01-01T00:00:00Z"}))
+    with pytest.raises(WriterHeld):
+        writer.claim("p", "pod-b", takeover=False, outputs=["fit:x"])          # no staleness rule: held
+    writer.claim("p", "pod-b", takeover=False, outputs=["fit:x", "fit:y"], stale_after_s=300)   # q is stale too
+    c = writer.read_claim(paths.writer_path("p"))
+    assert c["pod"] == "pod-b" and c["takeover_of"] == "pod-a"
+    with pytest.raises(WriterHeld, match="fresh"):
+        writer.claim("p", "pod-c", takeover=False, outputs=["fit:x"], stale_after_s=300)
+
+
+def test_claim_io_gives_up_on_a_wedged_durable(durable: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import threading
+
+    gate = threading.Event()
+    monkeypatch.setattr(writer, "TIMEOUT_S", 0.2)
+    monkeypatch.setattr(writer, "read_claim", lambda path: gate.wait(5))
+    with pytest.raises(writer.ClaimTimeout):
+        writer.heartbeat("p", "pod-a")
+    gate.set()

@@ -1,6 +1,5 @@
 """CPU checks of the tensor-parallel launch of the hand-run commands (``kvt.cli``): ``kvt fit --stage1-only``,
-``kvt step`` and ``kvt answers|fit|eval|score P`` re-launch / run a tensor-parallel node under ``torchrun`` (as the
-runner does), a plain node in-process; ``kvt perf`` needs ``--map`` or ``--preset``; and ``sdpa_no_cudnn`` drops cuDNN
+``kvt step`` re-launch / run a tensor-parallel node under ``torchrun`` (as the runner does), a plain node in-process; ``kvt perf`` needs ``--map`` or ``--preset``; and ``sdpa_no_cudnn`` drops cuDNN
 from ``sdpa_first``'s priority list only inside it (no model, no GPU, no process is started)."""
 
 from __future__ import annotations
@@ -12,7 +11,7 @@ import pytest
 
 from kvt import cli
 from kvt.models.placement import SOURCE_TP_ENV
-from kvt.pipeline.base import Resources, StepKey
+from kvt.pipeline.base import Resources
 
 
 class Exec(Exception):  # noqa: N818 - a sentinel, not an error
@@ -115,29 +114,6 @@ def test_step_from_runner_never_replans(plain: None, monkeypatch: pytest.MonkeyP
     monkeypatch.setattr(kvt.pipeline.runner, "planned", lambda *a, **k: pytest.fail("planned by the runner already"))
     monkeypatch.setattr(kvt.pipeline.steps, "run_step", lambda p, k, **kw: 0)
     assert cli.main(["step", "fit-a__b/m", "--pipeline", "p.toml", "--from-runner"]) == 0
-
-
-def test_kind_runs_tp_node_as_torchrun_step(plain: None, monkeypatch: pytest.MonkeyPatch) -> None:
-    import subprocess
-
-    import kvt.pipeline.dag
-    import kvt.pipeline.steps
-
-    tp_key, one_key = StepKey("eval", "a__b/map:m/e/screen"), StepKey("native", "b/e/screen")
-    res = {str(tp_key): Resources(gpus=2, cpu_threads=8, host_ram_gb=1, tp=2), str(one_key): Resources(1, 8, 1)}
-    steps = {k: SimpleNamespace(done=lambda: False, res=res[str(k)]) for k in (tp_key, one_key)}
-    dag = SimpleNamespace(topo=lambda: [one_key, tp_key], steps=steps)
-    monkeypatch.setattr(kvt.pipeline.dag, "load_context", lambda p: None)
-    monkeypatch.setattr(kvt.pipeline.dag, "plan", lambda ctx: dag)
-    inproc, children = [], []
-    monkeypatch.setattr(kvt.pipeline.steps, "run_step", lambda p, k, **kw: inproc.append(k) or 0)
-    monkeypatch.setattr(subprocess, "run", lambda argv, env, check: children.append((argv, env)) or
-                        SimpleNamespace(returncode=0))
-    assert cli.main(["eval", "p.toml"]) == 0
-    assert inproc == [str(one_key)]
-    (argv, env), = children
-    _torchrun(argv, 2, ["step", str(tp_key), "--pipeline", "p.toml"])
-    assert env[SOURCE_TP_ENV] == "0"
 
 
 def test_perf_needs_map_or_preset() -> None:

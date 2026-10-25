@@ -173,8 +173,7 @@ def test_cli_shapes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 
     p = cli.build_parser()
     a = p.parse_args(["fit", "--pair", "P", "--map", "M", "--stage1-only", "--nu", "2,4,8"])
-    assert (a.pair, a.map, a.stage1_only, a.nu, a.pipeline) == ("P", "M", True, "2,4,8", None)
-    assert p.parse_args(["fit", "pipe.toml", "--match", "x/*"]).pipeline == Path("pipe.toml")
+    assert (a.pair, a.map, a.stage1_only, a.nu) == ("P", "M", True, "2,4,8")
     for bad in (["fit", "--pair", "P", "--map", "M", "--stage1-only"], ["fit", "--pair", "P", "--nu", "2"],
                 ["fit", "pipe.toml", "--stage1-only", "--pair", "P", "--map", "M", "--nu", "2"], ["fit"]):
         with pytest.raises(SystemExit):

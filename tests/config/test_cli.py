@@ -9,8 +9,8 @@ import pytest
 
 from kvt.cli import build_parser, main
 
-COMMANDS = {"run", "status", "stop", "step", "weights", "answers", "fit", "eval", "score", "plot", "push", "restore",
-            "gc", "smoke", "bench", "migrate", "perf", "show", "list"}
+COMMANDS = {"run", "up", "status", "stop", "step", "weights", "fit", "plot", "push", "restore", "gc",
+            "smoke", "bench", "migrate", "perf", "show", "list"}
 
 
 def test_every_command_parses() -> None:
@@ -18,10 +18,11 @@ def test_every_command_parses() -> None:
     sub = next(a for a in p._actions if a.dest == "command")
     assert set(sub.choices) == COMMANDS
     a = p.parse_args(["run", "x.toml", "--plan"])
-    assert a.plan and not a.takeover and str(a.pipeline) == "x.toml"
+    assert a.plan and not a.takeover and [str(x) for x in a.pipelines] == ["x.toml"]
     assert p.parse_args(["stop", "fit-*", "--pause"]).mode == "pause"
-    with pytest.raises(SystemExit):
-        p.parse_args(["stop", "fit-*"])                                               # mode required
+    assert p.parse_args(["stop", "fit-*"]).mode == "pause"                           # pause by default
+    assert p.parse_args(["run", "x.toml", "--replan"]).match == "*"                  # --replan: an accepted no-op
+    assert [str(x) for x in p.parse_args(["up", "a.toml", "b.toml"]).pipelines] == ["a.toml", "b.toml"]
     with pytest.raises(SystemExit) as e:
         main(["--help"])
     assert e.value.code == 0

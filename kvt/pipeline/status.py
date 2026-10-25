@@ -28,7 +28,7 @@ from kvt import paths
 
 if TYPE_CHECKING:
     from kvt.pipeline.dag import Node
-    from kvt.pipeline.runner import Runner
+    from kvt.pipeline.runner import Member, Runner
 
 log = logging.getLogger(__name__)
 
@@ -257,19 +257,21 @@ class Monitor:
         self.first: dict[tuple[str, int], tuple[float, float]] = {}
 
     def write(self, runner: Runner, *, force: bool = False, final: bool = False) -> None:
+        """One ``status.json`` per pipeline of the runner (each its own DAG), at most every :attr:`every` s."""
         now = runner.clock()
         if not force and now - self.at < self.every:
             return
         self.at = now
         exc = sys.exc_info()[1] if final else None
         t0 = time.monotonic()
-        try:
-            from kvt.store import atomic
+        from kvt.store import atomic
 
-            atomic.write_json_atomic(paths.hot(paths.run_status_rel(runner.pipeline.name)),
-                                     self.snapshot(runner, final=final, exc=exc))
-        except Exception as e:  # noqa: BLE001 - a status problem must never stop the runner
-            log.warning("status.json not written: %r", e)
+        for m in runner.members:
+            try:
+                atomic.write_json_atomic(paths.hot(paths.run_status_rel(m.pipeline.name)),
+                                         self.snapshot(runner, m, final=final, exc=exc))
+            except Exception as e:  # noqa: BLE001 - a status problem must never stop the runner
+                log.warning("status.json of %s not written: %r", m.pipeline.name, e)
         self.cost_s = time.monotonic() - t0
         self.every = max(STATUS_EVERY_S, STATUS_COST_X * self.cost_s)
 
@@ -317,10 +319,13 @@ class Monitor:
         return out
 
     # -- the snapshot ---------------------------------------------------------------------------------------------
-    def snapshot(self, runner: Runner, *, final: bool = False, exc: BaseException | None = None) -> dict[str, object]:
+    def snapshot(self, runner: Runner, member: Member | None = None, *, final: bool = False,
+                 exc: BaseException | None = None) -> dict[str, object]:
+        """The status of one pipeline of the runner (default: its first)."""
         now = time.time()
         self.smi.poll(now)
-        dag, led = runner.dag, runner.ledger
+        m = runner.members[0] if member is None else member
+        dag, led = m.dag, runner.ledger
         rows = {r["step_key"]: r for r in led.rows()}
         st = {k: str(rows.get(str(k), {}).get("status", "pending")) for k in dag.steps}
         counts: dict[str, int] = {}
@@ -348,7 +353,7 @@ class Monitor:
                 item["last"] = _last_line(_log_tail(paths.hot(str(r["log"]))), error=True)
             steps.append(item)
         snap: dict[str, object] = {
-            "pipeline": runner.pipeline.name, "pod": runner.pod, "time": now, "final": final,
+            "pipeline": m.pipeline.name, "pod": runner.pod, "time": now, "final": final,
             "runner_pid": os.getpid(), "runner_alive": not final, "stopping": runner.stopping(),
             "runner_exit": None if not final else {"error": None if exc is None else repr(exc)[:400]},
             "stale_after_s": runner.rules.stale_after_s, "total": len(dag.steps), "counts": counts,
@@ -441,7 +446,7 @@ class Monitor:
             out.append(f"runner stopping (no new launches) with {len(pending)} steps pending")
         elif pending and not runner.children:
             out.append(f"runner idle: nothing running, {len(pending)} steps pending")
-        free = runner.sched.gpus - len(snap["gpus"]["busy"])   # type: ignore[index]
+        free = runner.sched.gpus - len({g for c in runner.children.values() for g in c.gpus})
         waiting = [k for k in pending if all(st.get(d) == "done" for d in runner.dag.steps[k].deps)   # type: ignore[index]
                    and runner.not_before.get(k, 0) <= runner.clock()
                    and 0 < runner.dag.steps[k].res.gpus <= free]   # type: ignore[index]

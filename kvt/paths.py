@@ -22,6 +22,8 @@ from typing import Literal
 ENV_DURABLE = "KVT_DURABLE"
 ENV_HOT = "KVT_HOT"
 ENV_POD = "KVT_POD"
+ENV_RUNPOD_POD = "RUNPOD_POD_ID"
+ENV_CONFIGS = "KVT_CONFIGS"                      # a runner's config snapshot (set for its step processes)
 ENV_TP_LOCKSTEP = "KVT_TP_LOCKSTEP"
 ENV_TP_TIMEOUT = "KVT_TP_TIMEOUT_S"             # seconds a TP collective may wait (kvt.dist.group.timeout)
 ENV_TP_SOURCE_SHARDED = "KVT_TP_SOURCE_SHARDED"  # runner -> rank processes: the plan's source sharding ("1" / "0")
@@ -72,9 +74,8 @@ def hot_only() -> Path:
 
 
 def pod_id() -> str:
-    """The pod id: ``$KVT_POD`` when set, else the host name (on RunPod the host name is the pod id). Names the
-    pipeline claims and the per-pod runner files (events, logs), so two pods never append to one file."""
-    pod = os.environ.get(ENV_POD, "") or socket.gethostname()
+    """The pod id: ``$KVT_POD``, else ``$RUNPOD_POD_ID``, else the host name."""
+    pod = os.environ.get(ENV_POD, "") or os.environ.get(ENV_RUNPOD_POD, "") or socket.gethostname()
     return _seg(pod)
 
 
@@ -147,9 +148,9 @@ def repo_root() -> Path:
 
 
 def configs_dir() -> Path:
-    """The repo's ``configs/`` directory (models, openrouter.toml, prompts, evals, methods, controls, pairs,
-    pipelines)."""
-    return repo_root() / "configs"
+    """``$KVT_CONFIGS`` (a runner's config snapshot), else the repo's ``configs/`` directory."""
+    snap = os.environ.get(ENV_CONFIGS, "")
+    return Path(snap) if snap else repo_root() / "configs"
 
 
 def _check_rel(rel: str) -> PurePosixPath:

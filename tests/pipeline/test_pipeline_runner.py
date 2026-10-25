@@ -389,7 +389,8 @@ def test_stop_finalize_only_for_training_steps(env: Path) -> None:
     assert runner_mod.stop("nothing-*", mode="pause") == 1
 
 
-def test_planned_frozen_plan_and_step_context(env: Path) -> None:
+def test_planned_and_step_context(env: Path) -> None:
+    """``kvt step`` finds its node whatever the last plan.json says (no digest refusal)."""
     from kvt.pipeline.dag import load_context, plan
     from kvt.store import atomic
 
@@ -399,16 +400,14 @@ def test_planned_frozen_plan_and_step_context(env: Path) -> None:
         runner_mod.planned(smoke).node("fit-nope/nope")
     dag = plan(load_context(smoke))
     key = next(k for k in dag.steps if k.kind == "fit")
-    p = runner_mod.planned(smoke)
-    node, ctx = p.node(str(key)), p.ctx
-    assert node.key == key and ctx.pipeline.name == "smoke"
     frozen = dag.to_json()
     for s in frozen["steps"]:
         if s["key"] == str(key):
             s["digest"] = "0" * 16
     atomic.write_json_atomic(paths.hot(paths.run_plan_rel("smoke")), frozen)
-    with pytest.raises(LookupError, match="--replan"):
-        runner_mod.planned(smoke).node(str(key))
+    p = runner_mod.planned(smoke)
+    node, ctx = p.node(str(key)), p.ctx
+    assert node.key == key and ctx.pipeline.name == "smoke"
     assert runner_mod.run(smoke, plan_only=True, takeover=False, gpus="8x141") == EXIT_OK   # --plan: the diff only
     led.mark(key, "running", attempt=2)
     led.record_knobs(key, {"ring_slots": 2})
@@ -417,43 +416,181 @@ def test_planned_frozen_plan_and_step_context(env: Path) -> None:
     assert sc.hot == Path(os.environ[paths.ENV_HOT])
 
 
-def test_only_replan_rewrites_the_frozen_plan(env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """``kvt run P --only K --replan`` writes the FULL new plan, so the ``kvt step`` children (checked against the
-    frozen plan by ``planned().node``) run instead of failing with "run kvt run --replan" (2026-10-23); ``--only``
-    without ``--replan`` leaves the frozen plan alone."""
-    from kvt.pipeline.dag import load_context, plan
-    from kvt.store import atomic, writer
+def _fake_run(monkeypatch: pytest.MonkeyPatch, pod: object) -> tuple[dict[str, object], list[tuple]]:
+    """Stub the runner, I/O thread, probe and claims of ``runner.run``; returns (Runner kwargs, claim calls)."""
+    from kvt.pipeline.dag import load_context
+    from kvt.store import writer
 
-    smoke = REPO / "configs" / "pipelines" / "smoke.toml"
-    full = plan(load_context(smoke))
-    key = next(k for k in full.steps if k.kind == "fit")
-    stale = full.to_json()
-    for s in stale["steps"]:
-        if s["key"] == str(key):
-            s["digest"] = "0" * 16
-    plan_path = paths.hot(paths.run_plan_rel("smoke"))
-    atomic.write_json_atomic(plan_path, stale)
+    got: dict[str, object] = {}
+    claims: list[tuple] = []
 
-    class NoRunner:
-        def __init__(self, *a: object, **k: object) -> None: ...
+    class FakeRunner:
+        def __init__(self, dag: object, *a: object, **k: object) -> None:
+            if isinstance(dag, Dag):
+                got.update(dag=dag, **k)
+
         def start(self) -> None: ...
+
         def loop(self) -> int:
             return EXIT_OK
 
+    monkeypatch.setattr(runner_mod, "load_context", lambda path, gpus=None: load_context(path, gpus=pod))
     monkeypatch.setattr(runner_mod, "missing_bodies", lambda kinds: [])
     monkeypatch.setattr(runner_mod.sync, "probe", lambda: None)
-    monkeypatch.setattr(writer, "claim", lambda *a, **k: None)
+    monkeypatch.setattr(writer, "claim", lambda *a, **k: claims.append((a, k)))
     monkeypatch.setattr(writer, "release", lambda *a, **k: None)
-    monkeypatch.setattr(runner_mod, "Runner", NoRunner)
-    monkeypatch.setattr(runner_mod, "IoWorker", NoRunner)
+    monkeypatch.setattr(runner_mod, "Runner", FakeRunner)
+    monkeypatch.setattr(runner_mod, "IoWorker", FakeRunner)
+    return got, claims
+
+
+def test_run_writes_the_plan_and_steps_read_a_config_snapshot(env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A changed plan runs (no --replan), plan.json is the full current plan, and step processes get the configs
+    snapshot (pipeline path + ``KVT_CONFIGS``) on which they plan the runner's exact step keys and digests."""
+    from kvt.models.placement import Gpus
+    from kvt.pipeline.dag import load_context, plan
+    from kvt.store import atomic
+
+    smoke = REPO / "configs" / "pipelines" / "smoke.toml"
+    pod = Gpus.parse("8x141")
+    full = plan(load_context(smoke, gpus=pod))
+    stale = full.to_json()
+    stale["steps"] = stale["steps"][1:]
+    plan_path = paths.hot(paths.run_plan_rel("smoke"))
+    atomic.write_json_atomic(plan_path, stale)
+    got, _ = _fake_run(monkeypatch, pod)
     assert runner_mod.run(smoke, plan_only=False, takeover=False, kinds=("fit",), restore=False) == EXIT_OK
-    assert json.loads(plan_path.read_text()) == stale                     # --only alone: not checked, not written
-    with pytest.raises(LookupError, match="--replan"):
-        runner_mod.planned(smoke).node(str(key))
-    assert runner_mod.run(smoke, plan_only=False, takeover=False, kinds=("fit",), replan=True,
-                          restore=False) == EXIT_OK
     assert json.loads(plan_path.read_text()) == json.loads(json.dumps(full.to_json()))   # the full plan, not --only
-    assert runner_mod.planned(smoke).node(str(key)).key == key           # the step children now run
+    assert {k.kind for k in got["dag"].steps} >= {"fit"} and "plot" not in {k.kind for k in got["dag"].steps}
+    snap = Path(got["env"][paths.ENV_CONFIGS])
+    assert snap.parent == paths.hot_only() / "configs" and (snap / "globals.toml").is_file()
+    key = next(k for k in full.steps if k.kind == "fit")
+    argv = got["command"](key)
+    assert argv[argv.index("--pipeline") + 1] == str(snap / "pipelines" / "smoke.toml")
+    monkeypatch.setenv(paths.ENV_CONFIGS, str(snap))
+    p = runner_mod.planned(snap / "pipelines" / "smoke.toml", pod)
+    assert {str(k): n.digest for k, n in p.dag.steps.items()} == {str(k): n.digest for k, n in full.steps.items()}
+    monkeypatch.delenv(paths.ENV_CONFIGS)
+    assert runner_mod.run(smoke, plan_only=False, takeover=False, kinds=("fit",), restore=False) == EXIT_OK
+    assert Path(got["env"][paths.ENV_CONFIGS]) == snap                  # same configs: the same snapshot
+
+
+def test_one_runner_runs_several_pipelines(env: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """``kvt run A B``: one union DAG (shared step keys once, owned by A), a claim per pipeline naming its siblings,
+    plan.json per pipeline; two pipelines with the same plot name are refused."""
+    import shutil
+
+    from kvt.models.placement import Gpus
+
+    cfg = tmp_path / "cfg"
+    shutil.copytree(REPO / "configs", cfg)
+    text = (cfg / "pipelines" / "smoke.toml").read_text()
+    first_job = text[:text.index("[[jobs]]", text.index("[[jobs]]") + 1)]
+    (cfg / "pipelines" / "mini.toml").write_text("plots = []\n" + first_job)
+    (cfg / "pipelines" / "twin.toml").write_text(text)
+    pod = Gpus.parse("8x141")
+    got, claims = _fake_run(monkeypatch, pod)
+    a, b = cfg / "pipelines" / "smoke.toml", cfg / "pipelines" / "mini.toml"
+    assert runner_mod.run([a, b], plan_only=False, takeover=False, restore=False) == EXIT_OK
+    members = got["members"]
+    assert [m.pipeline.name for m in members] == ["smoke", "mini"]
+    assert set(members[1].dag.steps) <= set(members[0].dag.steps) == set(got["dag"].steps)
+    assert [c[0][0] for c in claims] == ["smoke", "mini"] and claims[1][1]["siblings"] == ["smoke", "mini"]
+    for name in ("smoke", "mini"):
+        assert paths.hot(paths.run_plan_rel(name)).is_file()
+    key = next(k for k in members[1].dag.steps if k.kind == "fit")
+    argv = members[0].command(key)
+    assert argv[argv.index("--pipeline") + 1].endswith("/pipelines/smoke.toml")
+    assert runner_mod.run([a, cfg / "pipelines" / "twin.toml"], plan_only=False, takeover=False,
+                          restore=False) == runner_mod.EXIT_PLAN
+
+
+def test_runner_lock_one_runner_per_pod(env: Path) -> None:
+    with runner_mod.runner_lock() as got:
+        assert got and runner_mod.lock_holder() == str(os.getpid())
+        with runner_mod.runner_lock() as again:
+            assert not again
+    assert runner_mod.lock_holder() is None
+
+
+def test_failure_classes(env: Path) -> None:
+    """A deterministic error fails at once (no backoff), the same error twice fails, a signal kill is retried."""
+    led = Ledger(env / "ledger.sqlite")
+    dag, keys = make_dag(env, {"v": {"plan": ["valueerror", "ok"]}, "s": {"plan": ["same", "same", "ok"]},
+                               "k": {"plan": ["killed", "ok"]}}, led)
+    t0 = time.time()
+    assert drive(make_runner(env, dag, led, pipe(1, backoff=(0, 0, 0)))) == EXIT_FAILED
+    v, s = led.row(keys["v"]), led.row(keys["s"])
+    assert v["status"] == "failed" and v["attempt"] == 1 and "ValueError: bad config" in v["error"]
+    assert s["status"] == "failed" and s["attempt"] == 2 and "same error twice" in s["error"]
+    assert led.row(keys["k"])["status"] == "done" and led.row(keys["k"])["attempt"] == 2
+    assert time.time() - t0 < 30
+
+
+def test_error_line_and_failure_kind() -> None:
+    tail = ("x: failed:\nTraceback\n[rank1]: ValueError: first\nfit-a/b: failed:\nTraceback\n"
+            "[rank0]: kvt.config.schema.ConfigError: bad\ntorch.distributed.elastic.multiprocessing.errors."
+            "ChildFailedError: \n")
+    assert runner_mod.error_line(tail) == "[rank0]: kvt.config.schema.ConfigError: bad"
+    assert runner_mod.error_line(tail, StepKey.parse("x-y")) == "[rank0]: kvt.config.schema.ConfigError: bad"
+    assert runner_mod.error_line("Traceback: boom\n") == ""
+    assert runner_mod.failure_kind(1, "kvt.config.schema.ConfigError: bad") == "deterministic"
+    assert runner_mod.failure_kind(1, "RuntimeError: NCCL error: unhandled system error") == "transient"
+    assert runner_mod.failure_kind(-9, "") == "transient" and runner_mod.failure_kind(137, "") == "transient"
+    assert runner_mod.failure_kind(1, "RuntimeError: boom") == "unknown"
+
+
+def test_sigterm_pauses_steps_and_kills_what_ignores_it(env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(runner_mod, "KILL_AFTER_S", 1.0)
+    led = Ledger(paths.ledger_path())
+    dag, keys = make_dag(env, {"w": {"plan": ["wait"]}, "h": {"plan": ["hang"]}, "y": {"deps": ["w"]}}, led)
+    r = make_runner(env, dag, led, pipe(2))
+    r.start()
+    t0 = time.time()
+    while not {keys["w"], keys["h"]} <= set(r.children):
+        r.tick()
+        assert time.time() - t0 < 10
+    time.sleep(0.3)
+    r.term_requested = True
+    while r.tick():
+        assert time.time() - t0 < 20
+        time.sleep(0.02)
+    assert led.row(keys["w"])["status"] == "paused" and led.row(keys["h"])["status"] == "paused"
+    assert r.exit_code() == EXIT_STOPPED and runs(env) == []
+
+
+def test_second_signal_kills_at_once(env: Path) -> None:
+    led = Ledger(paths.ledger_path())
+    dag, keys = make_dag(env, {"h": {"plan": ["hang"]}}, led)
+    r = make_runner(env, dag, led, pipe(1))
+    r.start()
+    t0 = time.time()
+    while keys["h"] not in r.children:
+        r.tick()
+    time.sleep(0.3)
+    r.on_signal()
+    r.tick()
+    r.on_signal()
+    while r.tick():
+        assert time.time() - t0 < 10
+        time.sleep(0.02)
+    assert led.row(keys["h"])["status"] == "paused"
+
+
+def test_up_refuses_a_live_runner_and_reports_an_early_exit(env: Path, tmp_path: Path,
+                                                           capsys: pytest.CaptureFixture[str]) -> None:
+    with runner_mod.runner_lock():
+        assert runner_mod.up([tmp_path / "x.toml"]) == runner_mod.EXIT_PLAN
+    assert "already alive" in capsys.readouterr().err
+    assert runner_mod.up([tmp_path / "missing.toml"], wait_s=60) != EXIT_OK
+    assert "before starting" in capsys.readouterr().err
+
+
+def test_stop_by_pipeline_stops_the_runner(env: Path) -> None:
+    led = Ledger(paths.ledger_path())
+    led.set_meta("pipeline", "smoke")
+    assert runner_mod.stop(str(REPO / "configs" / "pipelines" / "smoke.toml"), mode="pause") == 0
+    assert led.meta(runner_mod.RUNNER_STOP) == "pause"
 
 
 def test_visible_devices_maps_through_the_runners_list() -> None:
