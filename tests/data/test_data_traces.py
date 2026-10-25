@@ -6,6 +6,7 @@ prompt row predicts trace[0], the row after the last kept trace token is not sup
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, replace
 
 import pytest
@@ -14,7 +15,6 @@ from g_data_util import RULES, golden
 from kvt.config.load import load_model
 from kvt.config.schema import ContinuationConfig, TraceData
 from kvt.data.examples import trace_examples
-from kvt.data.kinds import stage2_inputs
 from kvt.evals.base import BenchItem, ResultRow
 from kvt.models.chat import for_spec, prompt_ids
 
@@ -67,7 +67,7 @@ def test_traces_equal_old(qwen_tok, mode) -> None:
     assert rep.get("dropped_missing", []) == g["info"]["missing_trace"]
     assert rep.get("dropped_looped", []) == g["info"]["looped"] and rep.get("dropped_empty", []) == g["info"]["empty"]
     assert rep["out_of_budget"] == g["info"]["out_of_budget"]
-    assert stage2_inputs(built) == {"train": "a" * 16, "val": "b" * 16}
+    assert json.loads(built.inputs_key) == {"train": "a" * 16, "val": "b" * 16}
 
 
 def test_trace_rules_and_refusals(qwen_tok) -> None:

@@ -40,7 +40,7 @@ The two legacy rules this reproduces (pinned in ``tests/data``):
   those tokens, every row supervised; ``prefix_mix`` = doc i cut to ``P[i % len(P)] + length`` tokens first;
   ``pair_shuffle = "cross_doc"`` = the SOURCE prefills doc ``(i + 1) mod n`` of the same block (``source_prefix``).
 
-``Stage2Data.inputs_key`` = canonical JSON of the kind's ``run_key`` ``stage2_inputs`` (``kvt/data/kinds.py``).
+``Stage2Data.inputs_key`` = canonical JSON of the kind's ``run_key`` ``stage2_inputs``.
 """
 
 from __future__ import annotations
