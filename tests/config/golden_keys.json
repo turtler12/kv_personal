@@ -2852,6 +2852,12 @@
    "globals": "1a5a33518081ab8b",
    "protocol": "de4369bc81f1688e"
   },
+  "arc_chat@off": {
+   "bench": "arc_challenge",
+   "dataset": "arc_chat",
+   "globals": "52512d549d7b1f91",
+   "protocol": "0ca77b3be1d39abf"
+  },
   "bamboo@off": {
    "bench": "bamboo_paperqa_16k",
    "dataset": "bamboo",
@@ -10943,6 +10949,7 @@
   }
  },
  "pipelines": {
+  "arc-chat-probe": "2d5ab84551dc19e6",
   "chainrev-8b": "fc3be7e4500b5fcf",
   "datamix-8b": "a2d8707eac54c4d1",
   "example": "7822072690aedd94",

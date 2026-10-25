@@ -114,13 +114,15 @@ def test_eval_registry() -> None:
     # + locomo (2026-10-24: LoCoMo, the long-conversation eval next to MRCR; suite longchat)
     longctx = ("ruler", "ruler_fp32", "ruler_mistral", "mrcr", "locomo")
     # + ruler_vt (rulervt: RULER variable tracking only, thinking off AND on; no task pool)
-    assert len(reg.datasets) == 19 and {d for d, m in reg.datasets.items() if m == ("off",)} == {"hellaswag", "piqa",
-                                                                                               "arc", *longctx}
+    # + arc_chat (arc-chat-probe: the ARC items as a chat question, question + options mapped)
+    assert len(reg.datasets) == 20 and {d for d, m in reg.datasets.items() if m == ("off",)} == {"hellaswag", "piqa",
+                                                                                               "arc", "arc_chat",
+                                                                                               *longctx}
     assert reg.datasets["ruler_vt"] == ("off", "on")
     # dataset x think: every (dataset, mode) is one eval, its trace protocol one more
     assert set(reg.evals) == {f"{d}@{m}" for d, ms in reg.datasets.items() for m in ms} | {   # no task pool: short QA,
         f"{d}@traces" for d in reg.datasets
-        if d not in ("hellaswag", "piqa", "arc", *longctx, "ruler_vt", *RETIRED_TASKS)}   # RETIRED_TASKS
+        if d not in ("hellaswag", "piqa", "arc", "arc_chat", *longctx, "ruler_vt", *RETIRED_TASKS)}   # RETIRED_TASKS
     assert all(e.dataset in reg.datasets and e.output == reg.evals[f"{e.dataset}@{reg.datasets[e.dataset][0]}"].output
                for e in reg.evals.values())                                       # output is per dataset
     g = load_globals()
