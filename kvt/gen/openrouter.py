@@ -244,9 +244,6 @@ class OpenRouterGenerator:
                  tok: PreTrainedTokenizerBase | None = None, lock_dir: Path | None = None,
                  served_pin: Mapping[str, str] | None = None,
                  sleep: Callable[[float], None] = time.sleep) -> None:
-        if endpoint.legacy:
-            raise ValueError(f"endpoint {endpoint.name} is legacy (read-only): it names migrated rows and never "
-                             f"generates")
         if endpoint.model != spec.name:
             raise ValueError(f"endpoint {endpoint.name} serves {endpoint.model!r}, not model {spec.name!r}")
         del speed   # no speed knob applies: concurrency is endpoint.workers, spacing endpoint.rpm

@@ -54,10 +54,6 @@ def test_relpaths() -> None:
         f"results/deveval/control/{pair}/rk.scores/deveval@v2-clean.jsonl"
     assert P.resume_rel("rk", "jk") == "resume/rk/jk"             # grouped by owner key (ext A1 #14)
     assert P.resume_slot_rel("rk", "jk", "stage2", "B") == "resume/rk/jk/stage2/B"
-    assert P.legacy_map_rel(pair, "rc-f6d4a0544319") == f"maps/legacy/{pair}/rc-f6d4a0544319"   # DECISIONS #35
-    assert P.legacy_map_file_rel(pair, "rc-f6d4a0544319").endswith("/map.safetensors")
-    assert P.legacy_map_record_rel(pair, "rc-f6d4a0544319").endswith("/record.json")
-    assert P.legacy_map_notes_rel(pair, "rc-f6d4a0544319").endswith("/LEGACY.md")
     assert P.run_rel("pod-1020") == "runs/pod-1020"
     assert P.writer_rel("pod-1020") == "WRITERS/pod-1020.json"   # one pod claim per pipeline
     assert P.run_events_rel("pod-1020", "pod-a") == "runs/pod-1020/events.pod-a.jsonl"    # per pod
@@ -67,7 +63,6 @@ def test_relpaths() -> None:
         "runs/pod-1020/logs/fit/qwen3-1.7b__qwen3-8b/sup1k/pod-a-1.log"                       # logical step ids
     assert P.run_plot_rel("pod-1020", "ladder", "screen") == "runs/pod-1020/plots/ladder-screen.png"
     assert P.run_plot_rel("pod-1020", "ladder", "full", "json") == "runs/pod-1020/plots/ladder-full.json"
-    assert P.migration_rel() == "migration"
 
 
 def test_bad_components() -> None:
@@ -75,7 +70,7 @@ def test_bad_components() -> None:
                  lambda: P.result_rel("e", "weird/x", "k"), lambda: P.result_rel("e", "native/a/b", "k"),
                  lambda: P.result_rel("e", "native/m", "k", shard=-1), lambda: P.scores_rel("e", "native/m", "k", "x"),
                  lambda: P.resume_slot_rel("o", "j", "n", "C"), lambda: P.run_plot_rel("p", "x", "mid"),
-                 lambda: P.map_rel("legacy", "k"), lambda: P.legacy_map_rel("p", "0123"),
+                 lambda: P.map_rel("legacy", "k"),
                  lambda: P.run_log_rel("p", "eval/../x", "pod", 0), lambda: P.run_events_rel("p", "a/b")):
         with pytest.raises(ValueError):
             call()

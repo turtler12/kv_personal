@@ -2,7 +2,7 @@
 OpenRouter (``httpx.MockTransport``; no network, no key):
 
 * requests pin provider + quantization with ``allow_fallbacks = false``; the endpoint probe refuses a missing pin;
-  legacy endpoints never generate;
+  a foreign endpoint never generates;
 * the thinking body (effort, off = ``{"enabled": false}``), modes the endpoint does not honour refused before paying;
 * served-slug / provider / reasoning-mode drift raises ``ServedDrift`` (within a run and across a resume);
 * retries, 429 backoff through the shared limiter, fatal errors;
@@ -221,15 +221,9 @@ def test_probe_refuses_missing_pin(glm: TinyModel, tmp_path: Path) -> None:
     assert fake.calls == []                     # nothing paid before the pin check
 
 
-def test_legacy_and_foreign_endpoints_refused(glm: TinyModel, tmp_path: Path) -> None:
-    with pytest.raises(ValueError, match="legacy"):
-        generator(glm.spec, FakeOpenRouter(), tmp_path, ep=endpoint(glm.spec.name, legacy=True))
+def test_foreign_endpoint_refused(glm: TinyModel, tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="serves"):
         generator(glm.spec, FakeOpenRouter(), tmp_path, ep=endpoint("other-model"))
-    with pytest.raises(ValueError, match="legacy"):
-        plan_header(glm.spec, BackendId(kind="openrouter", endpoint=endpoint(glm.spec.name, legacy=True)),
-                    prompt_set="p", prompt_sha="s", cap=64, index_rule="prompt_order", rules=RULES,
-                    tok=chat_tok(glm.spec))
 
 
 def test_strict_prompt_ids_checked_before_paying(glm: TinyModel, tmp_path: Path) -> None:

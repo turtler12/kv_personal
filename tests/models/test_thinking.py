@@ -98,7 +98,7 @@ def test_real_configs() -> None:
         endpoints = load_endpoints()
     except Exception as exc:  # noqa: BLE001
         pytest.skip(f"configs do not load: {type(exc).__name__}: {exc}")
-    eps = [e for e in endpoints.values() if e.model in models and not e.legacy]
+    eps = [e for e in endpoints.values() if e.model in models]
     if not eps or not hasattr(eps[0], "thinking_modes"):
         pytest.skip("no generating endpoint with thinking_modes")
     assert resolve_thinking(True, models["qwen3-8b"], None, None) is True

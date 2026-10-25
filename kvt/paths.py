@@ -263,26 +263,6 @@ def map_record_rel(pair: str, run_key: str) -> str:
     return f"{map_rel(pair, run_key)}/record.json"
 
 
-def legacy_map_rel(pair: str, legacy_run_key: str) -> str:
-    """``maps/legacy/<pair>/<legacy_run_key>``: a migrated read-only map (``map.safetensors``, ``record.json``, ``LEGACY.md``)."""
-    if not (legacy_run_key.startswith("rc-") and len(legacy_run_key) == 15):
-        raise ValueError(f"legacy run key must be 'rc-<12 hex>', got {legacy_run_key!r}")
-    return _rel("maps", LEGACY_MAPS, pair, legacy_run_key)
-
-
-def legacy_map_file_rel(pair: str, legacy_run_key: str) -> str:
-    return f"{legacy_map_rel(pair, legacy_run_key)}/map.safetensors"
-
-
-def legacy_map_record_rel(pair: str, legacy_run_key: str) -> str:
-    return f"{legacy_map_rel(pair, legacy_run_key)}/record.json"
-
-
-def legacy_map_notes_rel(pair: str, legacy_run_key: str) -> str:
-    """``LEGACY.md``: how a migrated map's recipe differs from the clean code."""
-    return f"{legacy_map_rel(pair, legacy_run_key)}/LEGACY.md"
-
-
 def control_rel(pair: str, control_key: str) -> str:
     """``controls/<pair>/<control_key>``: one control checkpoint + its record."""
     return _rel("controls", pair, control_key)
@@ -366,11 +346,6 @@ def writer_rel(pipeline: str) -> str:
 def writer_path(pipeline: str) -> Path:
     """``<durable>/WRITERS/<pipeline>.json``."""
     return durable(writer_rel(pipeline))
-
-
-def migration_rel() -> str:
-    """``migration``: digest maps, verify reports and the bitwise gate report."""
-    return "migration"
 
 
 # ---- hot only

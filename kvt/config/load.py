@@ -703,7 +703,7 @@ def _auto_backends(data: Mapping[str, object], root: Path | None) -> dict[str, o
 
 
 def _check_backends(pair: PairConfig, root: Path | None) -> None:
-    """Every backend parses and names a non-legacy endpoint of its own model."""
+    """Every backend parses and names an endpoint of its own model."""
     b = pair.backends
     wants = {"answers": (b.answers, pair.receiver), **{f"native:{m}": (s, m) for m, s in b.natives.items()}}
     endpoints = load_endpoints(root=root) if any(s != "hf" for s, _ in wants.values()) else {}
@@ -711,8 +711,6 @@ def _check_backends(pair: PairConfig, root: Path | None) -> None:
         ep = BackendId.parse(spec, endpoints).endpoint
         if ep is None:
             continue
-        if ep.legacy:
-            raise ConfigError(f"pair {pair.name!r}: {art} backend {spec!r} names a legacy (read-only) endpoint")
         if ep.model != model:
             raise ConfigError(f"pair {pair.name!r}: {art} backend {spec!r} stands for {ep.model!r}, not {model!r}")
 

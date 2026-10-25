@@ -318,17 +318,12 @@ def test_eval_scorer_registry(cfg_root: Path) -> None:
 
 
 def test_backend_rules(cfg_root: Path) -> None:
-    """A pair backend names a non-legacy endpoint of its own model (a legacy endpoint only names migrated rows)."""
+    """A pair backend names an endpoint of its own model."""
     ep = (cfg_root / "openrouter.toml").read_text()
-    write(cfg_root, "openrouter.toml", ep + ep.replace("tiny-b-pinned", "tiny-b-old").replace("novita", "sail")
-          + "legacy = true\n" + ep.replace("tiny-b-pinned", "tiny-a-pinned").replace('model = "tiny-b"',
-                                                                                     'model = "tiny-a"'))
-    eps = L.load_endpoints(root=cfg_root)
-    assert eps["tiny-b-old"].legacy and not eps["tiny-b-pinned"].legacy
-    assert eps["tiny-b-old"].identity() == {**eps["tiny-b-pinned"].identity(), "provider": "sail"}   # legacy unhashed
+    write(cfg_root, "openrouter.toml", ep + ep.replace("tiny-b-pinned", "tiny-a-pinned").replace('model = "tiny-b"',
+                                                                                                'model = "tiny-a"'))
     text = (cfg_root / "pairs/tiny-a__tiny-b.toml").read_text()
-    bad = {"names a legacy": text.replace("openrouter:tiny-b-pinned", "openrouter:tiny-b-old"),
-           "stands for 'tiny-a', not 'tiny-b'": text.replace("openrouter:tiny-b-pinned", "openrouter:tiny-a-pinned")}
+    bad = {"stands for 'tiny-a', not 'tiny-b'": text.replace("openrouter:tiny-b-pinned", "openrouter:tiny-a-pinned")}
     for msg, body in bad.items():
         write(cfg_root, "pairs/tiny-a__tiny-b.toml", body)
         with pytest.raises(s.ConfigError, match=msg):

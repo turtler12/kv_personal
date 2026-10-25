@@ -78,8 +78,6 @@ def _now() -> str:
 def plan_header(receiver: ModelSpec, backend: BackendId, *, prompt_set: str, prompt_sha: str, cap: int,
                 index_rule: str, rules: GlobalsConfig, tok: PreTrainedTokenizerBase | None = None) -> AnswerSetHeader:
     """The header (and so the answers_key) of an answer set; deterministic. ``tok`` defaults to the pinned tokenizer."""
-    if backend.kind == "legacy" or (backend.endpoint is not None and backend.endpoint.legacy):
-        raise ValueError(f"backend {backend.spec_str()} is legacy: no new answer set may use it")
     sampling = {flag_key(t): receiver.sampling.for_thinking(t) for t in (True, False)}
     if tok is None:
         from kvt.models.registry import load_tokenizer
