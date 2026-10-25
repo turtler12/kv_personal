@@ -157,16 +157,6 @@ def local_devices() -> tuple[str, ...] | None:
     return None if torch.cuda.is_available() else ("cpu",)
 
 
-def _record_knobs(key: str, speed: SpeedConfig, resolved: Mapping[str, object] | None) -> None:
-    """Store what a step resolved its ``"auto"`` knobs to (the runner halves them after an OOM)."""
-    from kvt.dist import tp
-    from kvt.pipeline.ledger import Ledger
-
-    vals = {k: v for k, v in (resolved or {}).items() if getattr(speed, k, None) == "auto"}
-    if vals and tp.is_main:
-        Ledger().record_knobs(key, vals)
-
-
 @dataclass
 class _Body:
     """Defaults of a body: no inputs, no resume state."""
@@ -236,12 +226,11 @@ class AnswersBody(_Body):
             from kvt.gen.local import LocalGenerator
             from kvt.models import registry
             from kvt.models.base import Placement
-            from kvt.models.placement import stage_tokens
-            from kvt.pipeline.tensor_parallel import rank_layout
+            from kvt.models.placement import stage_tokens, step_layout
 
             devs = local_devices()
             tokens = int(self.args.get("tokens", stage_tokens(rules)))   # type: ignore[call-overload]  # as planned
-            place = Placement(devs) if devs else rank_layout(None, self.recv, tokens,
+            place = Placement(devs) if devs else step_layout(None, self.recv, tokens,
                                                              train=False).placement("receiver")
             adapter = registry.load(self.recv, place, speed=sctx.speed)
             gen = LocalGenerator.from_adapter(adapter, speed=sctx.speed, loop=rules.loop)
@@ -304,8 +293,7 @@ class FitBody(_Body):
         return paths.hot(paths.map_record_rel(fi.pair.name, fi.run_key)).exists()
 
     def run(self, sctx: StepContext) -> None:
-        from kvt import paths
-        from kvt.fit import Models, fit, load_record, moments
+        from kvt.fit import Models, fit, moments
         from kvt.pipeline.ledger import LedgerStopSignal
 
         devs = local_devices()
@@ -314,9 +302,6 @@ class FitBody(_Body):
                     log=sctx.log, keep=False)
             return
         fit(self.fi, speed=sctx.speed, stop=LedgerStopSignal(self.node.key), log=sctx.log, devices=devs)
-        rec = load_record(paths.hot(paths.map_record_rel(self.fi.pair.name, self.fi.run_key)))
-        stage2 = rec.get("stage2") or {}
-        _record_knobs(str(self.node.key), sctx.speed, stage2.get("speed"))   # type: ignore[union-attr]
 
 
 # ------------------------------------------------------------------------------------------------- controls
@@ -388,8 +373,7 @@ class ControlBody(_Body):
                               load_traces(spec, tgt, "task_train", n=d.n_train, rules=rules),
                               load_traces(spec, tgt, "task_val", n=d.n_heldout, rules=rules), tgt, tok,
                               train_key=str(keys["train"]), val_key=str(keys["val"]))
-        from kvt.models.placement import stage_tokens
-        from kvt.pipeline.tensor_parallel import rank_layout
+        from kvt.models.placement import stage_tokens, step_layout
 
         devs = local_devices()
         loader = None if devs is None else (
@@ -398,7 +382,7 @@ class ControlBody(_Body):
         teacher = memo_for(sctx.speed, device=devs[0] if devs else "cuda:0", receiver=tgt.name,
                            need_bytes=rows * len(tok) * 2)
         cctx = ControlContext(pair=self.pair, name=self.name, source=src, receiver=tgt,
-                              layout=rank_layout(src, tgt, stage_tokens(rules), train=True),
+                              layout=step_layout(src, tgt, stage_tokens(rules), train=True),
                               data=data, teacher=teacher, control_key=self.key,
                               out_dir=paths.hot(paths.control_rel(self.pair.name, self.key)),
                               ckpt=Checkpoint(job_key("control", self.key, {}), {"data": data.sha}, owner=self.key),
@@ -918,6 +902,7 @@ def run_step(pipeline: Path, key: str, *, from_runner: bool, gpus: Gpus | None =
     import traceback
 
     from kvt.dist import tp
+    from kvt.models.placement import is_oom
     from kvt.pipeline.ledger import Ledger, StepHeartbeat
     from kvt.pipeline.runner import OOM_ERROR, OOM_EXIT, planned
     from kvt.store import sync, writer
@@ -954,7 +939,7 @@ def run_step(pipeline: Path, key: str, *, from_runner: bool, gpus: Gpus | None =
                         EvalBody.run_group([n.body() for n in group], _rank_context(node, p, led),  # type: ignore[misc]
                                            on_done=lambda b, by=by_body: mark_done(by[id(b)]))
                 except Exception as e:
-                    oom = type(e).__name__ == "OutOfMemoryError" or "CUDA out of memory" in str(e)
+                    oom = is_oom(e)
                     if not (oom or from_runner):
                         raise
                     print(f"{node.key}: {'out of memory' if oom else 'failed'}:\n{traceback.format_exc()}", flush=True)

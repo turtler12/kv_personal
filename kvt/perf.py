@@ -105,8 +105,7 @@ class Perf:
     def __post_init__(self) -> None:
         from kvt.config.load import load_evals, load_globals, load_models
         from kvt.models import registry
-        from kvt.models.placement import perf_need
-        from kvt.pipeline.tensor_parallel import rank_layout as step_layout
+        from kvt.models.placement import perf_need, step_layout
 
         self.models, self.rules, self.evals = load_models(), load_globals(), load_evals()
         from kvt.config.load import load_method
@@ -416,8 +415,7 @@ def perf_degree(pair: str, *, map_name: str | None, preset: str | None, speed: S
     """The tensor-parallel degree ``kvt perf`` runs ``pair`` at on this host's GPUs (the training layout of the timed
     recipe under the pair's ``tensor_parallel``, as a pipeline plans it): 1 = one process."""
     from kvt.config.load import load_globals, load_method, load_models, load_pair
-    from kvt.models.placement import Gpus, perf_need
-    from kvt.pipeline.tensor_parallel import plan_layout
+    from kvt.models.placement import Gpus, perf_need, tp_layout
 
     if map_name is None and preset is None:
         return 1
@@ -425,8 +423,8 @@ def perf_degree(pair: str, *, map_name: str | None, preset: str | None, speed: S
     method = load_method(preset) if preset else p.maps[str(map_name)].method
     models, speed = load_models(), (speed or SpeedConfig()).over(p.speed)
     tokens, work = perf_need(load_globals(), method, models[p.source], models[p.receiver])
-    lay = plan_layout(models[p.source], models[p.receiver], Gpus.detect(), tokens, train=work,
-                      degree=speed.tensor_parallel)
+    lay = tp_layout(models[p.source], models[p.receiver], Gpus.detect(), tokens, train=work,
+                    degree=speed.tensor_parallel)
     return lay.tp
 
 

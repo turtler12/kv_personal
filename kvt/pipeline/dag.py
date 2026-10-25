@@ -76,7 +76,18 @@ from kvt.config.schema import (
     SftControl,
     TraceData,
 )
-from kvt.models.placement import Gpus, Layout, LayoutError, Work, answers_tokens, stage_tokens, step_need
+from kvt.models.placement import (
+    Degree,
+    Gpus,
+    Layout,
+    LayoutError,
+    Work,
+    answers_tokens,
+    map_gpu_bytes,
+    stage_tokens,
+    step_need,
+    tp_layout,
+)
 from kvt.pipeline.base import Phase, Resources, StepContext, StepKey, StepKind
 from kvt.pipeline.steps import STEP_KINDS, NoStepBody, StepBody
 
@@ -423,28 +434,32 @@ class _Builder:
         self.layouts: dict[str, str] = {}
 
     def gpus_for(self, source: ModelSpec | None, receiver: ModelSpec, tokens: int, train: Work,
-                 pair: PairConfig | None = None, *, tensor_parallel: bool = True) -> Layout:
-        """The layout of a step holding ``source`` (None: ``receiver`` alone) and ``receiver`` at ``tokens``
-        (``kvt.pipeline.tensor_parallel.plan_layout`` under the pipeline's ``tensor_parallel``, overridden by
-        ``pair``'s; ``tensor_parallel`` False = ``"off"``: a body that is not tensor-parallel aware, the controls);
-        each layout is listed once by ``--plan``, a misfit is an error (a 1-GPU layout stands in)."""
-        from kvt.pipeline.tensor_parallel import plan_layout
-
-        speed = self.ctx.pipeline.speed if pair is None else self.ctx.pipeline.speed.over(pair.speed)
-        degree = speed.tensor_parallel if tensor_parallel else "off"
+                 pair: PairConfig | None = None, *, tensor_parallel: bool = True, fixed: float = 0.0) -> Layout:
+        """The layout of a step holding ``source`` (None: ``receiver`` alone), ``fixed`` map bytes and ``receiver`` at
+        ``tokens`` (``placement.tp_layout`` under the pipeline's ``tensor_parallel``, overridden by ``pair``'s;
+        ``tensor_parallel`` False = ``"off"``: the controls); each layout is listed once by ``--plan``, a misfit is an
+        error (a 1-GPU layout stands in)."""
+        degree = self._degree(pair, tensor_parallel)
         kind = "capture" if train == "capture" else "train" if train else "infer"
         what = (f"{source.name} -> " if source else "") + f"{receiver.name} {kind} @ {tokens}"
         if degree != "off":   # the default: today's --plan lines
             what += f" tensor_parallel {degree}"
         try:
-            lay = plan_layout(source, receiver, self.ctx.devices(), tokens, train=train, degree=degree,
-                              hf_config=lambda spec: self.ctx.cached(("hf_config", spec.name),
-                                                                     lambda: _hf_config(spec)))
+            lay = self._layout(source, receiver, tokens, train, degree, fixed)
         except (LayoutError, OSError, ValueError) as e:
             self.issue("error", what, str(e))
             return Layout(1, (0,) if source else (), (0,), 1.0, "unplaced")
         self.layouts.setdefault(what, f"{what}: {lay}")
         return lay
+
+    def _degree(self, pair: PairConfig | None, tensor_parallel: bool) -> Degree:
+        speed = self.ctx.pipeline.speed if pair is None else self.ctx.pipeline.speed.over(pair.speed)
+        return speed.tensor_parallel if tensor_parallel else "off"
+
+    def _layout(self, source: ModelSpec | None, receiver: ModelSpec, tokens: int, train: Work, degree: Degree,
+                fixed: float) -> Layout:
+        return tp_layout(source, receiver, self.ctx.devices(), tokens, train=train, degree=degree, fixed=fixed,
+                         hf_config=lambda spec: self.ctx.cached(("hf_config", spec.name), lambda: _hf_config(spec)))
 
     def pair_gpus(self, pair: PairConfig, method: MethodConfig | None, *, train: bool,
                   tensor_parallel: bool = True, step: Literal["stats", "fit"] | None = None,
@@ -512,25 +527,22 @@ class _Builder:
             needs, want = [], min(window, stage_tokens(self.rules))
             self.issue("warning", where, f"item lengths unknown here ({type(e).__name__}): sized for {want} tokens "
                        "(the step runs only items within that)")
-        tokens = self._fit_tokens(src, dec, want, pair, tensor_parallel=tensor_parallel)
+        fixed = map_gpu_bytes(pair, arm)
+        tokens = self._fit_tokens(src, dec, want, pair, tensor_parallel=tensor_parallel, fixed=fixed)
         if tokens < want:
             over = sum(1 for x in needs if x > tokens)
             self.issue("warning", where, f"{over} item(s) need more than {tokens} tokens, the most this pod holds "
                        f"(window {window}): pending here, run on a bigger pod")
-        return tokens, self.gpus_for(src, dec, tokens, False, pair, tensor_parallel=tensor_parallel)
+        return tokens, self.gpus_for(src, dec, tokens, False, pair, tensor_parallel=tensor_parallel, fixed=fixed)
 
     def _fit_tokens(self, src: ModelSpec | None, dec: ModelSpec, want: int, pair: PairConfig, *,
-                    tensor_parallel: bool) -> int:
+                    tensor_parallel: bool, fixed: float = 0.0) -> int:
         """``want``, or the largest token count below it whose inference layout fits this pod (bisection)."""
-        from kvt.pipeline.tensor_parallel import plan_layout
-
-        speed = self.ctx.pipeline.speed.over(pair.speed)
-        degree = speed.tensor_parallel if tensor_parallel else "off"
+        degree = self._degree(pair, tensor_parallel)
 
         def fits(t: int) -> bool:
             try:
-                plan_layout(src, dec, self.ctx.devices(), t, train=False, degree=degree,
-                            hf_config=lambda spec: self.ctx.cached(("hf_config", spec.name), lambda: _hf_config(spec)))
+                self._layout(src, dec, t, False, degree, fixed)
                 return True
             except (LayoutError, OSError, ValueError):
                 return False

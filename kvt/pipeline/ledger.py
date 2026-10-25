@@ -1,9 +1,9 @@
 """``_hot/ledger.sqlite``: the runner's hot, advisory record of every step (SCHEMAS.md section 11): status, attempt,
-pid / pgid, GPU set, heartbeat, exit code, the resolved or OOM-halved ``"auto"`` speed knobs, and an event log.
+pid / pgid, GPU set, heartbeat, exit code, a step's out-of-memory count and widened layout, and an event log.
 
 **Advisory.** ``Step.done()`` (a pure predicate on durable outputs) is authoritative: on start the runner re-checks
 every node and a ``done`` row whose outputs are gone is re-run. The ledger only carries what a predicate cannot know:
-which process runs a step, how often it was tried, and which knobs it was given.
+which process runs a step, how often it was tried and how often it ran out of memory.
 
 **Liveness.** A running step's heartbeat is refreshed every ``globals [runner] heartbeat_s`` by the runner while the
 child is alive, and by the child itself through :class:`StepHeartbeat`. A row whose pid is dead, or whose heartbeat
@@ -12,9 +12,9 @@ is older than ``stale_after_s`` without a verifiable live process, is requeued (
 **Stop requests** (``kvt stop <glob> --finalize|--pause``) are ``meta`` rows ``stop:<step_key>`` = mode, read by the
 step through :class:`LedgerStopSignal` (the ``kvt.train.base.StopSignal`` of training loops).
 
-**OOM.** :func:`halve_auto` halves only the knobs that are ``"auto"`` in the step's ``SpeedConfig`` (recipe fields
-and explicitly set knobs never change). A step records what it resolved each ``"auto"`` knob to with
-:meth:`Ledger.record_knobs`; :func:`effective_speed` hands the stored values back on the next attempt.
+**OOM.** ``oom:<step_key>`` counts a step's GPU out-of-memory failures (the runner launches it with memory scale
+``0.5 ** count``, ``kvt.models.placement.mem_scale``); ``layout:<step_key>`` = the wider layout the runner gave it
+after repeated OOMs. Both are cleared when the step is done.
 
 One connection per operation (sqlite3 connections are per thread; the runner, its I/O thread and step children all
 write), WAL journal, 30 s busy timeout. The file lives on local disk only (fcntl/sqlite locks are unsafe on geesefs).
@@ -29,13 +29,10 @@ import threading
 import time
 import typing
 from collections.abc import Iterator, Mapping
-from dataclasses import fields as dc_fields
-from dataclasses import replace
 from pathlib import Path
 from typing import Literal
 
 from kvt import paths
-from kvt.config.schema import SpeedConfig
 from kvt.pipeline.base import StepKey
 
 SCHEMA = "kvt-ledger-v1"
@@ -160,23 +157,33 @@ class Ledger:
             return [{"ts": r["ts"], "step_key": r["step_key"], "event": r["event"], "detail": json.loads(r["detail"])}
                     for r in c.execute(q + " ORDER BY id", args)]
 
-    # -- knobs --------------------------------------------------------------------------------------------------------
-    def knobs(self, key: StepKey | str) -> dict[str, object]:
-        """The stored (resolved or halved) knob values of ``key``."""
-        with self._conn() as c:
-            return {r["knob"]: json.loads(r["value"])
-                    for r in c.execute("SELECT knob, value FROM knobs WHERE step_key=?", (str(key),))}
+    # -- out of memory ------------------------------------------------------------------------------------------------
+    def ooms(self, key: StepKey | str) -> int:
+        """How often ``key`` ran out of GPU memory since it was last done."""
+        return int(self.meta(f"oom:{key}") or 0)
 
-    def record_knobs(self, key: StepKey | str, values: Mapping[str, object]) -> None:
-        """Store knob values (a step records what it resolved each ``"auto"`` knob to; the runner stores halvings)."""
-        names = {f.name for f in dc_fields(SpeedConfig)}
-        bad = set(values) - names
-        if bad:
-            raise LedgerError(f"unknown speed knob(s) {sorted(bad)}")
+    def add_oom(self, key: StepKey | str) -> int:
+        n = self.ooms(key) + 1
+        self.set_meta(f"oom:{key}", str(n))
+        return n
+
+    def layout(self, key: StepKey | str) -> tuple[int, int] | None:
+        """(gpus, tensor-parallel degree) the runner widened ``key`` to after OOMs, None = as planned."""
+        v = self.meta(f"layout:{key}")
+        return None if v is None else typing.cast(tuple[int, int], tuple(json.loads(v)))
+
+    def layouts(self) -> dict[str, tuple[int, int]]:
+        """Every widened layout, by step key."""
         with self._conn() as c:
-            c.executemany("INSERT INTO knobs(step_key, knob, value) VALUES (?, ?, ?) "
-                          "ON CONFLICT(step_key, knob) DO UPDATE SET value=excluded.value",
-                          [(str(key), k, json.dumps(v)) for k, v in values.items()])
+            rows = c.execute("SELECT key, value FROM meta WHERE key LIKE 'layout:%'").fetchall()
+        return {r[0][len("layout:"):]: typing.cast(tuple[int, int], tuple(json.loads(r[1]))) for r in rows}
+
+    def set_layout(self, key: StepKey | str, gpus: int, tp: int) -> None:
+        self.set_meta(f"layout:{key}", json.dumps([gpus, tp]))
+
+    def clear_oom(self, key: StepKey | str) -> None:
+        for m in (f"oom:{key}", f"layout:{key}"):
+            self.set_meta(m, None)
 
     # -- stop requests ------------------------------------------------------------------------------------------------
     def request_stop(self, key: StepKey | str, mode: StopMode) -> None:
@@ -240,52 +247,3 @@ class LedgerStopSignal:
             self._last = now
             self._value = self.ledger.stop_request(self.key) or "none"
         return self._value
-
-
-# ------------------------------------------------------------------------------------------------- speed knobs
-UNHALVED = frozenset({"tensor_parallel"})
-"""``"auto"`` speed knobs an OOM never halves (:func:`halve_auto`)."""
-
-
-def _knob_type(name: str) -> type:
-    """The non-"auto" value type of a SpeedConfig knob (int, float, bool or str)."""
-    tp = typing.get_type_hints(SpeedConfig)[name]
-    args = [a for a in typing.get_args(tp) if typing.get_origin(a) is not Literal] or [tp]
-    return typing.cast(type, args[0])
-
-
-def effective_speed(base: SpeedConfig, knobs: Mapping[str, object]) -> SpeedConfig:
-    """``base`` with the ledger's stored knob values applied (values of unknown knobs are refused)."""
-    names = {f.name for f in dc_fields(SpeedConfig)}
-    bad = set(knobs) - names
-    if bad:
-        raise LedgerError(f"unknown speed knob(s) {sorted(bad)}")
-    return replace(base, **knobs) if knobs else base
-
-
-def halve_auto(base: SpeedConfig, resolved: Mapping[str, object]) -> dict[str, object]:
-    """The knob values to store after an OOM. Only knobs that are ``"auto"`` in ``base`` change:
-
-    * int knobs (batches, chunk, slots, workers): the resolved value halved, at least 1 (not halvable below 1);
-    * float knobs (memo / cache GB): the resolved value halved;
-    * ``recompute`` -> True, ``cuda_graphs`` -> False, ``moments_device`` -> ``"cpu"`` (the memory-lean setting).
-
-    A numeric ``"auto"`` knob the step never resolved (no ``resolved`` entry) cannot be halved and is left out.
-    ``tensor_parallel`` never changes here: it is the step's layout (planned with the DAG), not a memory knob."""
-    out: dict[str, object] = {}
-    for name in base.auto_fields():
-        if name in UNHALVED:
-            continue
-        tp = _knob_type(name)
-        have = resolved.get(name)
-        if name == "recompute":
-            out[name] = True
-        elif name == "cuda_graphs":
-            out[name] = False
-        elif name == "moments_device":
-            out[name] = "cpu"
-        elif tp is int and isinstance(have, int) and not isinstance(have, bool) and have > 1:
-            out[name] = have // 2
-        elif tp is float and isinstance(have, int | float) and not isinstance(have, bool) and have > 0:
-            out[name] = float(have) / 2
-    return {k: v for k, v in out.items() if resolved.get(k) != v}

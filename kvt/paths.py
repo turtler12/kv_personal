@@ -25,6 +25,7 @@ ENV_POD = "KVT_POD"
 ENV_TP_LOCKSTEP = "KVT_TP_LOCKSTEP"
 ENV_TP_TIMEOUT = "KVT_TP_TIMEOUT_S"             # seconds a TP collective may wait (kvt.dist.group.timeout)
 ENV_TP_SOURCE_SHARDED = "KVT_TP_SOURCE_SHARDED"  # runner -> rank processes: the plan's source sharding ("1" / "0")
+ENV_MEM_SCALE = "KVT_MEM_SCALE"                  # runner -> step: 0.5 ** its OOMs (kvt.models.placement.mem_scale)
 ENV_TP_SPLIT_SOURCE = "KVT_TP_SPLIT_SOURCE"      # "0": every rank prefills every replicated-source doc (A/B, exact)
 ENV_FP8_KERNEL_DIR = "KVT_FP8_KERNEL_DIR"        # local finegrained-fp8 kernel snapshot (kvt.models.mla_dsa)
 ENV_SLOT_CACHE = "KVT_SLOT_CACHE"                # "off": the per-model slot cache neither reads nor writes
@@ -94,9 +95,18 @@ def tp_timeout_s() -> float | None:
 def tp_source_sharded() -> bool | None:
     """``$KVT_TP_SOURCE_SHARDED`` as the runner sets it for a tensor-parallel step's rank processes: True / False =
     the plan shards / replicates the source (``Layout.source_tp``); None when unset or not ``"0"`` / ``"1"`` (a
-    hand-launched rank re-derives it, ``kvt.models.placement.rank_layout``)."""
+    hand-launched rank re-derives it, ``kvt.models.placement.rank_source_tp``)."""
     value = os.environ.get(ENV_TP_SOURCE_SHARDED)
     return None if value not in ("0", "1") else value == "1"
+
+
+def mem_scale() -> float | None:
+    """``$KVT_MEM_SCALE`` as the runner sets it for a step (in (0, 1]); None when unset or unreadable."""
+    try:
+        value = float(os.environ.get(ENV_MEM_SCALE, ""))
+    except ValueError:
+        return None
+    return min(1.0, max(1e-3, value))
 
 
 def tp_split_source() -> bool:

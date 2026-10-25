@@ -71,16 +71,15 @@ def main() -> None:
     from kvt.gen.local import LocalGenerator, served_hf
     from kvt.maps.artifact import SlotMap
     from kvt.models import registry
-    from kvt.models.placement import stage_tokens
+    from kvt.models.placement import stage_tokens, step_layout
     from kvt.perf import _Bench
-    from kvt.pipeline.tensor_parallel import rank_layout
     from kvt.store.rowlog import read_with_shards
 
     pair = load_pair(a.pair)
     models, rules, evals = load_models(), load_globals(), load_evals()
     speed = SpeedConfig().over(pair.speed)
     src_spec, tgt_spec = models[pair.source], models[pair.receiver]
-    lay = rank_layout(src_spec, tgt_spec, stage_tokens(rules), train=False)
+    lay = step_layout(src_spec, tgt_spec, stage_tokens(rules), train=False)
     t0 = time.perf_counter()
     source = registry.load(src_spec, lay.placement("source"), speed=speed)
     decoder = registry.load(tgt_spec, lay.placement("receiver"), speed=speed)

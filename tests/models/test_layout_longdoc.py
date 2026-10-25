@@ -134,7 +134,8 @@ def test_longdoc_pipeline_plans(pod: str, monkeypatch: pytest.MonkeyPatch) -> No
     stats = [v for (k, _), v in gpu.items() if k == "stats"]
     assert stats == [(4, 4)] * 3
     lines = D.plan_lines(dag)
-    assert any("ministral-3b -> mistral-128b capture @ 262144 tensor_parallel 4" in x for x in lines), "\n".join(lines)
+    assert any("ministral-3b -> mistral-128b capture @ 262144 tensor_parallel auto" in x and "tensor parallel 4" in x
+               for x in lines), "\n".join(lines)
     assert ctx.pipeline.speed.moments_device == "cpu"
     assert not [i for i in dag.issues if "moment sums" in i.msg]
 

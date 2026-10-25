@@ -53,11 +53,12 @@ class Scheduler:
         self.starve_s = starve_s
         self.clock = clock
         self.placed: dict[StepKey, Assignment] = {}
+        self.foreign: set[int] = set()   # GPUs another process holds (the runner's nvidia-smi check)
         self._waiting: dict[StepKey, float] = {}
 
     # -- state --------------------------------------------------------------------------------------------------------
     def busy(self) -> set[int]:
-        return {g for p in self.placed.values() for g in p.gpus}
+        return {g for p in self.placed.values() for g in p.gpus} | self.foreign
 
     def free_block(self, n: int) -> tuple[int, ...] | None:
         """The lowest free contiguous run of ``n`` devices, or None."""

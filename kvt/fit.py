@@ -401,13 +401,12 @@ class Models:
         if self._pair is None:
             from kvt.models import registry
             from kvt.models.base import Placement
-            from kvt.models.placement import step_need
-            from kvt.pipeline.tensor_parallel import rank_layout
+            from kvt.models.placement import step_layout, step_need
 
             fi = self.fi    # sized as the plan sized this step (kvt.pipeline.dag pair_gpus)
             tokens, work = step_need(fi.ctx.rules, fi.method, fi.src, fi.tgt, step=self.step,
                                      stats=fi.stats_key is not None)
-            lay = None if self.devices else rank_layout(fi.src, fi.tgt, tokens, train=work)
+            lay = None if self.devices else step_layout(fi.src, fi.tgt, tokens, train=work)
 
             share = self.speed.receiver_first_share
             if lay is not None and share != "auto" and len(lay.receiver) > 1:

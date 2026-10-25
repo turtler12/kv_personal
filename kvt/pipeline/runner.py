@@ -25,11 +25,15 @@ Cadences, heartbeat and staleness come from ``globals [runner]``.
   already loaded (``kvt.pipeline.steps.run_step``), marking each node done as it finishes, so its score starts at
   once. When the process exits, every node of it that is not done is a failure of that node (retried alone).
 * **Exit handling.** rc 0 and ``done()`` -> done (and a push). Anything else is a failure: up to
-  ``PipelineConfig.retries`` retries after ``retry_backoff_s[attempt - 1]``; an OOM (rc :data:`OOM_EXIT` or an OOM
-  line in the log tail; or the node's own ledger error :data:`OOM_ERROR`: always for a node of a batch process, and
-  marked by any rank of a tensor-parallel step, whose exit code is torchrun's) first halves the step's ``"auto"``
-  speed knobs (``kvt.pipeline.ledger.halve_auto``; recipe fields never change). A final failure marks every
-  descendant ``blocked`` and stays visible; scores therefore only ever run after their eval succeeded.
+  ``PipelineConfig.retries`` retries after ``retry_backoff_s[attempt - 1]``. A GPU OOM (rc :data:`OOM_EXIT`, or
+  the node's own ledger error :data:`OOM_ERROR`: always for a node of a batch process, and marked by any rank of a
+  tensor-parallel step) is retried at once with memory scale ``0.5 ** OOMs`` (:data:`~kvt.models.placement.MEM_SCALE_ENV`,
+  which every ``"auto"`` sizer multiplies its room by); the second OOM widens the step's layout (:func:`wider`);
+  when nothing is left to change it fails. A host OOM (the cgroup's ``oom_kill`` count rose) fails at once. A final
+  failure marks every descendant ``blocked`` and stays visible; scores therefore only ever run after their eval
+  succeeded.
+* **Busy GPUs.** Before a launch the runner reads ``nvidia-smi``: a GPU holding more than :data:`FOREIGN_GB` that no
+  step of this runner holds counts as busy (logged) until it is freed.
 * **I/O.** One thread does all durable I/O, serially: the claim heartbeat every ``heartbeat_s`` and before each push
   (losing the claim stops launches and pushes), a push after each finished step and every ``push_every_s``, stage-2 /
   stage-1 resume slots every ``push_resume_every_s``, mid-pass moments every ``push_moments_every_s`` (only with
@@ -64,10 +68,10 @@ from typing import IO, Literal
 
 from kvt import paths
 from kvt.config.schema import PipelineConfig, RunnerRules, SpeedConfig
-from kvt.models.placement import GB, Gpus
-from kvt.pipeline.base import StepContext, StepKey
+from kvt.models.placement import GB, MEM_SCALE_ENV, Gpus, oom_kills
+from kvt.pipeline.base import Resources, StepContext, StepKey
 from kvt.pipeline.dag import Dag, Node, PlanContext, load_context, nodes, plan, plan_diff, plan_lines
-from kvt.pipeline.ledger import Ledger, effective_speed, halve_auto
+from kvt.pipeline.ledger import Ledger
 from kvt.pipeline.scheduler import Assignment, Scheduler
 from kvt.pipeline.steps import missing_bodies
 from kvt.store import sync
@@ -78,11 +82,11 @@ TICK_S = 5.0
 EXIT_POLL_S = 0.1
 """How often the runner checks its children for an exit between ticks."""
 OOM_EXIT = 75
-"""Exit code ``kvt step`` returns on a CUDA out-of-memory error (the runner also scans the log tail)."""
+"""Exit code ``kvt step`` returns on a CUDA out-of-memory error (``kvt.models.placement.is_oom``)."""
 OOM_ERROR = "out of memory"
-"""Ledger error a batch process writes on the one node that ran out of memory (only that node's knobs are halved)."""
-OOM_PATTERNS = ("CUDA out of memory", "OutOfMemoryError", "CUBLAS_STATUS_ALLOC_FAILED", "cudaErrorMemoryAllocation")
-LOG_TAIL_BYTES = 16384
+"""Ledger error a batch process writes on the one node that ran out of memory."""
+FOREIGN_GB = 2.0
+"""GPU memory a GPU free in the schedule may hold before it counts as busy (another process uses it)."""
 POLLING_KINDS = frozenset({"fit", "control"})
 """Step kinds whose bodies poll the ledger stop signal (others are paused with SIGTERM)."""
 STATUS_EVERY_S = 30.0
@@ -277,6 +281,7 @@ class _Child:
     log_path: Path | None
     beat: float
     batch: list[StepKey] = field(default_factory=list)   # further nodes this process runs (module doc: Batches)
+    oom_kills: int | None = None                          # the cgroup's oom_kill count at launch
 
 
 
@@ -314,13 +319,16 @@ class Runner:
 
     def __init__(self, dag: Dag, *, pipeline: PipelineConfig, rules: RunnerRules, ledger: Ledger,
                  scheduler: Scheduler, command: Command, ctx: PlanContext | None = None, io: IoWorker | None = None,
-                 clock: Callable[[], float] = time.time, tick_s: float = TICK_S, cwd: Path | None = None) -> None:
+                 clock: Callable[[], float] = time.time, tick_s: float = TICK_S, cwd: Path | None = None,
+                 gpu_probe: Callable[[int, str | None], dict[int, float]] | None = None) -> None:
         self.dag, self.pipeline, self.rules, self.ledger, self.sched = dag, pipeline, rules, ledger, scheduler
         self.ctx, self.command, self.io, self.clock, self.tick_s = ctx, command, io, clock, tick_s
+        self.gpu_probe = gpu_probe   # GB in use per GPU (:func:`gpu_used_gb`); None: no busy-GPU check
         self.cwd = paths.repo_root() if cwd is None else cwd
         self.pod = paths.pod_id()
         self.children: dict[StepKey, _Child] = {}
         self.not_before: dict[StepKey, float] = {}
+        self.wide: dict[StepKey, tuple[int, int]] = {}   # layouts widened after OOMs (``Ledger.layout``)
         self._status_at = -float("inf")
         self._events_lock = threading.Lock()
 
@@ -357,6 +365,8 @@ class Runner:
         led = self.ledger
         for k, n in self.dag.steps.items():
             led.ensure(k, n.phase)
+        widened = led.layouts()
+        self.wide = {k: widened[str(k)] for k in self.dag.steps if str(k) in widened}
         rows = {r["step_key"]: r for r in led.rows()}
         done = {k for k, n in self.dag.steps.items() if self._done(n)}
         unneeded = unneeded_steps(self.dag, done)
@@ -399,7 +409,7 @@ class Runner:
             self.event(node.key, "adopt", {"pid": pid, "with": str(owner.key)})
             return True
         gpus = tuple(row.get("gpus") or ())  # type: ignore[arg-type]
-        self.sched.adopt(node.key, gpus, node.res)
+        self.sched.adopt(node.key, gpus, self._res(node.key))
         self.children[node.key] = _Child(node.key, None, pid, gpus, None, self.clock())
         self.event(node.key, "adopt", {"pid": pid, "gpus": list(gpus)})
         return True
@@ -424,7 +434,10 @@ class Runner:
                  and st[k] in ("pending", "ready") and k not in self.children and self.not_before.get(k, 0) <= now]
         if not self.stopping():
             ordered = self.dag.order(ready)
-            placed = self.sched.pick([(k, self.dag.steps[k].res) for k in ordered])
+            if self.gpu_probe is not None and len(self.sched.busy()) < self.sched.gpus \
+                    and any(self._res(k).gpus for k in ordered):
+                self._foreign_busy()
+            placed = self.sched.pick([(k, self._res(k)) for k in ordered])
             batches = self._batches(placed, [k for k in ordered if k not in {a.key for a in placed}])
             for a in placed:
                 self._launch(self.dag.steps[a.key], a.gpus, batches[a.key])
@@ -482,15 +495,17 @@ class Runner:
         log_path.parent.mkdir(parents=True, exist_ok=True)
         env = dict(os.environ)
         env["CUDA_VISIBLE_DEVICES"] = visible_devices(gpus, os.environ.get("CUDA_VISIBLE_DEVICES"))
-        ranks = max(1, node.res.tp)
-        env["OMP_NUM_THREADS"] = env["MKL_NUM_THREADS"] = str(max(1, node.res.cpu_threads // ranks))
+        res = self._res(k)
+        ranks = max(1, res.tp)
+        env["OMP_NUM_THREADS"] = env["MKL_NUM_THREADS"] = str(max(1, res.cpu_threads // ranks))
+        env[MEM_SCALE_ENV] = str(0.5 ** self.ledger.ooms(k))
         argv = list(self.command(k))
         if ranks > 1:   # a tensor-parallel step: one rank process per GPU under torchrun (module doc: Launch)
             from kvt.models.placement import SOURCE_TP_ENV
             from kvt.pipeline.tensor_parallel import torchrun_argv
 
             argv = torchrun_argv(argv, ranks)
-            env[SOURCE_TP_ENV] = "1" if node.res.source_tp else "0"   # the plan's source sharding, not re-derived
+            env[SOURCE_TP_ENV] = "1" if res.source_tp else "0"   # the plan's source sharding, not re-derived
         logf: IO[bytes] = open(log_path, "ab")  # noqa: SIM115 - handed to the child, closed below
         try:
             proc = subprocess.Popen(argv, stdout=logf, stderr=subprocess.STDOUT, env=env,
@@ -509,7 +524,7 @@ class Runner:
                              heartbeat=now, finished=None, rc=None, error=None, log=rel)
             self.event(b, "start", {"attempt": n, "pid": proc.pid, "gpus": list(gpus), "log": rel,
                                     **({"with": str(k)} if i else {})})
-        self.children[k] = _Child(k, proc, proc.pid, gpus, log_path, now, list(batch))
+        self.children[k] = _Child(k, proc, proc.pid, gpus, log_path, now, list(batch), oom_kills())
 
     def _poll(self, child: _Child, now: float) -> None:
         if child.proc is not None:
@@ -540,6 +555,8 @@ class Runner:
             return
         if (rc in (0, None) or row.get("status") == "done") and self._done(node):   # done: the process marked it
             led.clear_stop(k)
+            led.clear_oom(k)
+            self.wide.pop(k, None)
             led.mark(k, "done", finished=now, rc=rc, error=None, pid=None)
             self.event(k, "done", {"attempt": attempt, "rc": rc})
             if self.io is not None:
@@ -547,20 +564,24 @@ class Runner:
             return
         why = "exited 0 but its outputs are incomplete (done() is false)" if rc == 0 else \
             "adopted process ended without finished outputs" if rc is None else f"exit code {rc}"
-        oom = row.get("error") == OOM_ERROR or (not child.batch and (   # the row: any rank of a tensor-parallel step
-            rc == OOM_EXIT or (rc not in (0, None) and _log_has_oom(child.log_path))))
+        oom = row.get("error") == OOM_ERROR or (not child.batch and rc == OOM_EXIT)   # the row: any rank of a TP step
+        kills = oom_kills()
+        if rc not in (0, None) and not oom and None not in (kills, child.oom_kills) and kills > child.oom_kills:  # type: ignore[operator]
+            why = (f"host out of memory ({why}; the cgroup OOM-killed a process: host RAM, not GPU memory, ran "
+                   f"out; lower the step's host memory use or run it alone)")
+            led.mark(k, "failed", finished=now, rc=rc, error=why, pid=None)
+            self.event(k, "fail", {"attempt": attempt, "rc": rc, "error": why})
+            self._block(k)
+            return
         self._failure(node, attempt, rc, why, oom=oom)
 
     def _failure(self, node: Node, attempt: int, rc: int | None, why: str, *, oom: bool) -> None:
         k, led, now = node.key, self.ledger, self.clock()
+        if oom and self._oom_retry(node, attempt, rc, why):
+            return
         if oom:
-            base = node_speed(self.ctx, node, self.pipeline)
-            halved = halve_auto(base, led.knobs(k))
-            if halved:
-                led.record_knobs(k, halved)
-                self.event(k, "oom_halve", {"attempt": attempt, "knobs": halved})
-            why = f"out of memory ({why})"
-        if attempt <= self.pipeline.retries:
+            why = f"out of memory at every layout and memory scale tried ({why}): needs a bigger pod"
+        elif attempt <= self.pipeline.retries:
             wait = self.pipeline.retry_backoff_s[attempt - 1]
             self.not_before[k] = now + wait
             led.mark(k, "pending", finished=now, rc=rc, error=why, pid=None)
@@ -568,8 +589,70 @@ class Runner:
             return
         led.mark(k, "failed", finished=now, rc=rc, error=why, pid=None)
         self.event(k, "fail", {"attempt": attempt, "rc": rc, "error": why})
+        self._block(k)
+
+    def _block(self, k: StepKey) -> None:
         for d in sorted(self.dag.descendants(k), key=str):
-            led.mark(d, "blocked", error=f"blocked by failed {k}")
+            self.ledger.mark(d, "blocked", error=f"blocked by failed {k}")
+
+    def _oom_retry(self, node: Node, attempt: int, rc: int | None, why: str) -> bool:
+        """Requeue ``node`` at once after a GPU OOM, at half the memory scale, the second time on a wider layout;
+        False when neither is left (module doc: Exit handling)."""
+        k, led = node.key, self.ledger
+        self.not_before.pop(k, None)
+        n = led.add_oom(k)
+        res = self._res(k)
+        if n >= 2:
+            wide = wider(res, self.sched.gpus, tp_ok=lambda d: self._splits(node, d))
+            if wide is not None:
+                led.set_layout(k, wide.gpus, wide.tp)
+                self.wide[k] = (wide.gpus, wide.tp)
+                led.set_meta(f"oom:{k}", None)
+                self.event(k, "oom_widen", {"attempt": attempt, "gpus": wide.gpus, "tp": wide.tp})
+                n = 0
+            elif n > 2:
+                return False
+        led.mark(k, "pending", finished=self.clock(), rc=rc, error=f"out of memory ({why})", pid=None)
+        self.event(k, "retry", {"attempt": attempt, "rc": rc, "error": f"out of memory ({why})",
+                                "mem_scale": 0.5 ** n, "backoff_s": 0})
+        return True
+
+    def _splits(self, node: Node, n: int) -> bool:
+        """Whether ``node``'s receiver may run tensor parallel over ``n`` GPUs (its plan allows it and the heads
+        split)."""
+        a = node.spec.args
+        if self.ctx is None or node.key.kind == "control" or str(a.get("arm", "")).startswith("control") \
+                or node_speed(self.ctx, node, self.pipeline).tensor_parallel == "off":
+            return False
+        pair = self.ctx.pairs.get(str(a.get("pair")))
+        name = a.get("model") or (pair.receiver if pair is not None else None)
+        if name not in self.ctx.models:
+            return False
+        from kvt.models.placement import tp_dims
+        from kvt.models.registry import hf_config
+
+        spec = self.ctx.models[str(name)]
+        try:
+            mode = tp_dims(hf_config(spec), spec.weights).mode(n)
+        except (OSError, ValueError):
+            return False
+        return mode is not None and not (node.key.kind == "fit" and mode == "experts")
+
+    def _res(self, k: StepKey) -> Resources:
+        """``k``'s resources: as planned, or as widened after OOMs (``Ledger.layout``)."""
+        res = self.dag.steps[k].res
+        wide = self.wide.get(k)
+        return res if wide is None else _with_layout(res, *wide)
+
+    def _foreign_busy(self) -> None:
+        """Mark GPUs that hold more than :data:`FOREIGN_GB` without a step of ours as busy in the scheduler."""
+        assert self.gpu_probe is not None
+        used = self.gpu_probe(self.sched.gpus, os.environ.get("CUDA_VISIBLE_DEVICES"))
+        mine = {g for c in self.children.values() for g in c.gpus}
+        busy = {g for g, gb in used.items() if gb > FOREIGN_GB and g not in mine}
+        if busy != self.sched.foreign:
+            self.event(None, "gpus_busy", {"gpus": sorted(busy), "used_gb": {str(g): round(used[g], 1) for g in busy}})
+        self.sched.foreign = busy
 
     # -- loop ---------------------------------------------------------------------------------------------------------
     def _wait(self) -> None:
@@ -605,17 +688,36 @@ class Runner:
         return rc
 
 
-def _log_has_oom(path: Path | None) -> bool:
-    if path is None:
-        return False
+def wider(res: Resources, pod: int, tp_ok: Callable[[int], bool] = lambda n: False) -> Resources | None:
+    """The next layout after repeated OOMs, within ``pod``: twice the tensor-parallel degree when the step is tensor
+    parallel or one GPU whose receiver splits (``tp_ok``), else a layer split over twice the GPUs."""
+    gpus = min(pod, 2 * max(1, res.gpus))
+    pow2 = 1 << (gpus.bit_length() - 1)
+    if res.tp > 1 or (res.gpus == 1 and pow2 > 1 and tp_ok(pow2)):
+        return _with_layout(res, pow2, pow2) if pow2 > res.gpus and tp_ok(pow2) else None
+    return _with_layout(res, gpus, 1) if gpus > res.gpus else None
+
+
+def _with_layout(res: Resources, gpus: int, tp: int) -> Resources:
+    return Resources(gpus=gpus, cpu_threads=8 * gpus, host_ram_gb=float(32 * gpus), tokens=res.tokens, tp=tp,
+                     source_tp=res.source_tp and tp > 1)
+
+
+def gpu_used_gb(count: int, parent: str | None) -> dict[int, float]:
+    """GB in use on each of the runner's ``count`` GPUs (``nvidia-smi``, no CUDA context); {} when unreadable."""
     try:
-        with open(path, "rb") as f:
-            f.seek(0, os.SEEK_END)
-            f.seek(max(0, f.tell() - LOG_TAIL_BYTES))
-            tail = f.read().decode(errors="replace")
-    except OSError:
-        return False
-    return any(p in tail for p in OOM_PATTERNS)
+        out = subprocess.run(["nvidia-smi", "--query-gpu=index,uuid,memory.used", "--format=csv,noheader,nounits"],
+                             capture_output=True, text=True, timeout=10, check=True).stdout
+    except (OSError, subprocess.SubprocessError):
+        return {}
+    used: dict[str, float] = {}
+    for line in out.splitlines():
+        parts = [p.strip() for p in line.split(",")]
+        if len(parts) == 3:
+            with contextlib.suppress(ValueError):
+                used[parts[0]] = used[parts[1]] = float(parts[2]) / 1024
+    entries = visible_devices(range(count), parent).split(",")
+    return {g: used[e] for g, e in enumerate(entries) if e in used}
 
 
 # ------------------------------------------------------------------------------------------------- status
@@ -736,11 +838,12 @@ def planned(pipeline: Path, gpus: Gpus | None = None) -> Planned:
 
 
 def step_context(node: Node, ctx: PlanContext, ledger: Ledger, log_fn: Callable[[str], None] = print) -> StepContext:
-    """The ``StepContext`` a step body runs with: devices 0..gpus-1 (after CUDA_VISIBLE_DEVICES), the pipeline + pair
-    speed knobs with the ledger's resolved / OOM-halved values applied, the roots and the attempt number."""
+    """The ``StepContext`` a step body runs with: devices 0..gpus-1 (after CUDA_VISIBLE_DEVICES; widened after OOMs,
+    ``Ledger.layout``), the pipeline + pair speed knobs, the roots and the attempt number."""
     row = ledger.row(node.key) or {}
-    speed = effective_speed(node_speed(ctx, node, ctx.pipeline), ledger.knobs(node.key))
-    return StepContext(gpus=tuple(range(node.res.gpus)), speed=speed, hot=paths.hot_root(),
+    wide = ledger.layout(node.key)
+    gpus = node.res.gpus if wide is None else wide[0]
+    return StepContext(gpus=tuple(range(gpus)), speed=node_speed(ctx, node, ctx.pipeline), hot=paths.hot_root(),
                        durable=paths.durable_root(), attempt=int(row.get("attempt") or 1),  # type: ignore[call-overload]
                        log=log_fn)
 
@@ -804,7 +907,8 @@ def run(pipeline: Path, *, plan_only: bool, takeover: bool, replan: bool = False
     io = IoWorker(rules, pod, events=lambda e, d: runner.event(None, e, d) if runner else None,
                   heartbeat_fn=lambda p: writer.heartbeat(ctx.pipeline.name, p))
     runner = Runner(dag, pipeline=ctx.pipeline, rules=rules, ledger=ledger, scheduler=Scheduler(ctx.devices().count),
-                    command=step_command(Path(pipeline).resolve(), ctx.devices()), ctx=ctx, io=io)
+                    command=step_command(Path(pipeline).resolve(), ctx.devices()), ctx=ctx, io=io,
+                    gpu_probe=gpu_used_gb if ctx.devices().mem is not None else None)
     runner.start()
     io.start()
     try:
