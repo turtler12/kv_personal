@@ -627,6 +627,7 @@ class EvalBody(_Body):
         arm = first.arm()
         if arm is None:
             raise RuntimeError(f"{first.node.key}: the arm's map / control does not exist yet")
+
         def finished(b: EvalBody) -> None:
             b.score_inline()
             on_done(b)
@@ -884,8 +885,8 @@ class PlotBody(_Body):
         from kvt.analysis.plot import plot
         from kvt.store.atomic import write_json_atomic
 
-        out = plot(self.cfg, self.ctx.pipeline, phase=self.phase, out=paths.hot(self._rel("png")),  # type: ignore[arg-type]
-                   inputs=self.inputs_of_plot())
+        out = plot(self.cfg, self.ctx.pipeline, phase=self.phase,  # type: ignore[arg-type]
+                   out=paths.hot(self._rel("png")), inputs=self.inputs_of_plot())
         if record:
             table = paths.hot(self._rel("json"))
             write_json_atomic(table, {**json.loads(table.read_text()), "plan_deps": self._plan_deps()})

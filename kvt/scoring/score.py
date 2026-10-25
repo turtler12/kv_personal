@@ -1,16 +1,16 @@
 """The score step body: score every not-yet-scored row of one result file with the eval's scorer and append the score
 rows to ``<result_key>.scores/<scorer>@<version>.jsonl``.
 
-Incremental and kill-safe: a row is scored iff no score row with its (id, pass, text_sha) exists, so a rerun scores
-only what is missing (a re-generated text never matches an old score); score rows are appended as each scorer yields
-them (RowLog: flushed every 32 rows / 30 s, at exit and on SIGTERM; a torn last line is dropped on the next open).
-Scorers never write a row for a judgment they could not make (a missing QMSum judgment stays pending and is retried
-by the next run). The scorer's settings (``GlobalsConfig.scorer(name)``: workers, chunks, timeouts, judge budget;
-none for ``letter``) are passed as its keyword options. The score file's header pins ``(format, result_key, scorer,
+Incremental and kill-safe: a row is scored iff no score row with its (id, pass, text_sha) exists, so a rerun scores only
+what is missing (a re-generated text never matches an old score); score rows are appended as each scorer yields them
+(RowLog: flushed every 32 rows / 30 s, at exit and on SIGTERM; a torn last line is dropped on the next open). Scorers
+never write a row for a judgment they could not make (a missing QMSum judgment stays pending and is retried by the next
+run). The scorer's settings (``GlobalsConfig.scorer(name)``: workers, chunks, timeouts, judge budget; none for
+``letter``) are passed as its keyword options. The score file's header pins ``(format, result_key, scorer,
 harness_lock)``: rows scored under a different scorer environment are refused instead of mixed into one file; the
-settings are recorded in the header for information (worker tuning never refuses an existing file). The score function is the registry's
-(``kvt.scoring.base.scorer_fn``, which checks the module's ``NAME`` / ``VERSION``); the reply rule comes from the
-result header and the eval (:meth:`kvt.scoring.common.Reply.of`).
+settings are recorded in the header for information (worker tuning never refuses an existing file). The score function
+is the registry's (``kvt.scoring.base.scorer_fn``, which checks the module's ``NAME`` / ``VERSION``); the reply rule
+comes from the result header and the eval (:meth:`kvt.scoring.common.Reply.of`).
 """
 
 from __future__ import annotations

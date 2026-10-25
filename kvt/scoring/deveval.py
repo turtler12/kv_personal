@@ -15,10 +15,10 @@ yielded per repository as its run finishes (kill-safe; ``pass_k.py`` resumes fro
 repository's rows are yielded).
 
 Settings (``[scorers.deveval]``, recorded in the score header): ``workers`` repositories in parallel, ``retry_workers``
-for the one TimeOut re-run, ``copies`` harness copies (old ``gen_deveval`` 16 / 8; CPU load can still turn a pass into a TimeOut). Constant:
-:data:`UNPINNED_EGG_REPOS` = the repositories installed without the dependency time pin. The harness lock covers the
-time-pin file, this list and the interpreter version (``kvt.scoring.harness``), so an environment built differently
-never mixes into a score file.
+for the one TimeOut re-run (old ``gen_deveval`` 16 / 8; CPU load can still turn a pass into a TimeOut), ``copies``
+harness copies. Constant: :data:`UNPINNED_EGG_REPOS` = the repositories installed without the dependency time pin. The
+harness lock covers the time-pin file, this list and the interpreter version (``kvt.scoring.harness``), so an
+environment built differently never mixes into a score file.
 """
 
 from __future__ import annotations
@@ -174,7 +174,10 @@ def _make_copy(env: Path, k: int) -> Path:
         return dst
     tmp = env / f".harness_{k}.{os.getpid()}.tmp"
     shutil.rmtree(tmp, ignore_errors=True)
-    shutil.copytree(env / "harness", tmp, symlinks=True, ignore=shutil.ignore_patterns(".kvt_harness.lock"))
+    try:
+        shutil.copytree(env / "harness", tmp, symlinks=True, ignore=shutil.ignore_patterns(".kvt_harness.lock"))
+    except shutil.Error:          # files a running job created / removed meanwhile (restore_source fixes swaps)
+        pass
     try:
         tmp.rename(dst)
     except OSError:               # another process made it first

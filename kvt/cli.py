@@ -1,4 +1,5 @@
-"""``kvt run|status|stop|step|answers|fit|eval|score|plot|compare|weights|push|restore|list|show|smoke|perf|bench|migrate``.
+"""``kvt run|status|stop|step|answers|fit|eval|score|plot|compare|weights|push|restore|list|show|smoke|perf|bench|
+migrate``.
 
 argparse parses every subcommand and each handler imports its module only when it runs, so ``kvt --help`` loads no
 torch. Work on artifacts goes through a pipeline: ``kvt run P`` runs its DAG, ``kvt step <key> --pipeline P`` runs one
@@ -431,7 +432,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--export", nargs="?", const="final_plots", default=None, metavar="DIR",
                     help="also copy PNG + CSV to <durable>/DIR (default final_plots)")
 
-    sp = cmd("compare", _compare, "Per eval: n, mean [95%% CI] per arm, paired difference vs --base (* = CI excludes 0).")
+    sp = cmd("compare", _compare, "Per eval: n, mean [95%% CI] per arm, paired diff vs --base (*: CI excludes 0).")
     sp.add_argument("pipeline", type=Path, help="pipeline TOML")
     sp.add_argument("--plot", help="the [[plots]] entry whose pairs / arms to compare (default: the first)")
     sp.add_argument("--phase", choices=("screen", "full"), default="full")
