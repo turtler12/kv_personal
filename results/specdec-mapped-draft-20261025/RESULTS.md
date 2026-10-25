@@ -75,9 +75,12 @@ MMSU k=4 -8.4 points.
    round); the mapped draft's setup is slightly cheaper than native draft prefill
    (~3-7 ms median), far too small to matter.
 4. Accuracy parity (84-85%, 59%) across arms confirms verification keeps quality at the
-   70B level; the 1-point OBQA dip traces to NF4 numeric nondeterminism between 1-token
-   and k-token verifier forwards flipping greedy near-ties, not to drafting
-   (71-78/100 token-exact vs the separately-run native pass, identical accuracy).
+   70B level. Exactness probe: the native-70B arm was bitwise-stable across the k4 and
+   k8 lane processes (100/100 identical outputs), so the 63-78/100 token-exact rates are
+   not cross-run nondeterminism. They come from the k-token verification forward's NF4
+   numerics differing from 1-token decode (batch-shape sensitivity), flipping greedy
+   near-ties mid-sequence. Of 59 non-exact OBQA-k4 arm-runs, only 2 changed the final
+   answer letter.
 5. If cache-initialized drafting is to win, the mapper must be trained on
    **rollout/token agreement with the verifier**, not cache reconstruction + task
    accuracy. That is the concrete next experiment.
