@@ -1,25 +1,17 @@
 """Fast data builds: the helpers every builder shares (docs/DATA.md).
 
 * :func:`pmap`: ordered map over forked workers (inputs reach workers by fork, never pickled); serial for few items.
-* ``python -m kvt.data.fastbuild run <plan.toml>`` (:func:`run_plan`): run a mix's ``[[step]]`` builds concurrently,
-  each once the pins it ``needs`` exist on hot disk; existing pins are skipped, never rebuilt.
 """
 
 from __future__ import annotations
 
-import argparse
 import multiprocessing
 import os
-import shlex
-import subprocess
-import sys
-import time
 from collections.abc import Callable, Sequence
 from concurrent.futures import ProcessPoolExecutor
-from pathlib import Path
 from typing import Any, TypeVar
 
-__all__ = ["default_jobs", "pmap", "run_plan"]
+__all__ = ["default_jobs", "pmap"]
 
 T = TypeVar("T")
 R = TypeVar("R")
@@ -55,71 +47,3 @@ def pmap(fn: Callable[[T], R], items: Sequence[T], jobs: int | None = None, *, m
             return list(pool.map(_one, range(len(items)), chunksize=max(1, len(items) // (8 * jobs))))
     finally:
         _WORK = None
-
-
-def run_plan(plan: Path, *, logs: Path | None = None, poll: float = 2.0,
-             log: Callable[[str], None] = print) -> dict[str, int | str]:
-    """Run the ``[[step]]`` table of ``plan``, logs to ``<logs>/<makes>.log``.
-    Returns ``{makes: exit code | "exists" | "blocked"}``."""
-    from kvt import paths
-    from kvt.config.load import read_toml
-
-    steps = [dict(s) for s in read_toml(plan).get("step", [])]   # type: ignore[union-attr]
-    if not steps or any(set(s) - {"makes", "needs", "cmd"} or not s.get("makes") or not s.get("cmd") for s in steps):
-        raise ValueError(f"{plan}: every [[step]] has makes + cmd (+ needs), nothing else")
-    logs = logs or plan.parent / "logs"
-    logs.mkdir(parents=True, exist_ok=True)
-
-    def have(pin: str) -> bool:
-        return paths.hot(paths.data_manifest_rel(pin)).is_file()
-
-    out: dict[str, int | str] = {}
-    running: dict[str, tuple[subprocess.Popen[bytes], float]] = {}
-    todo = []
-    for s in steps:
-        if have(str(s["makes"])):
-            out[str(s["makes"])] = "exists"
-            log(f"[mix] {s['makes']}: exists on hot disk, not rebuilt")
-        else:
-            todo.append(s)
-    while todo or running:
-        for s in list(todo):
-            needs = [str(x) for x in s.get("needs", [])]
-            if any(out.get(n) not in (None, 0, "exists") for n in needs):
-                out[str(s["makes"])] = "blocked"
-                todo.remove(s)
-                log(f"[mix] {s['makes']}: blocked (a step it needs failed)")
-            elif all(have(n) for n in needs):
-                f = (logs / f"{s['makes']}.log").open("wb")
-                running[str(s["makes"])] = (subprocess.Popen(shlex.split(str(s["cmd"])), stdout=f,
-                                                             stderr=subprocess.STDOUT), time.time())
-                todo.remove(s)
-                log(f"[mix] {s['makes']}: started ({len(running)} running)")
-        for pin, (p, t0) in list(running.items()):
-            if p.poll() is not None:
-                out[pin] = p.returncode
-                del running[pin]
-                log(f"[mix] {pin}: exit {p.returncode} ({time.time() - t0:.0f}s)")
-        if todo and not running:          # nothing can start: the needed pins never appear
-            for s in todo:
-                out[str(s["makes"])] = "blocked"
-                log(f"[mix] {s['makes']}: blocked (needs {s.get('needs')} not on hot disk)")
-            todo = []
-        if running:
-            time.sleep(poll)
-    return out
-
-
-def main(argv: Sequence[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="python -m kvt.data.fastbuild", description=__doc__.split("\n")[0])
-    sub = ap.add_subparsers(dest="cmd", required=True)
-    r = sub.add_parser("run", help="run a mix's build steps, each as soon as the pins it needs exist (module doc)")
-    r.add_argument("plan", type=Path)
-    a = ap.parse_args(argv)
-    out = run_plan(a.plan)
-    print(out)
-    return 0 if all(v in (0, "exists") for v in out.values()) else 1
-
-
-if __name__ == "__main__":
-    sys.exit(main())
