@@ -1,18 +1,15 @@
-# Gemma-4-E2B -> Gemma-4-31B: canonical sup1k_nu15_tok (D42), screen9 n = 100, vs natives + q-only (docs/GEMMA4.md).
-gpus = "auto"
-retries = 3
-retry_backoff_s = [60, 300, 900]     # seconds
-allow_paid = true                    # stage-2 answers + the 31B generate-eval natives on OpenRouter (D40)
-screen_n = 100
+# Gemma-4-E2B -> Gemma-4-31B, canonical sup1k_nu15_tok; screen9 n = 100.
 evals = ["screen9"]
 think = ["off"]
 pass = "screen"
+allow_paid = true   # 31B answers + natives on OpenRouter
+
+[speed]
+moments_device = "cpu"
 
 [[jobs]]
 pair = "gemma-4-e2b__gemma-4-31b"
-maps = ["sup1k_nu15_tok"]                  # default patience 4 (D47)
-controls = []
-arms = ["native:source", "map:sup1k_nu15_tok", "native:receiver", "qonly:receiver"]
+maps = ["sup1k_nu15_tok"]
 
 [[plots]]
 name = "gemma-4-e2b_gemma-4-31b"

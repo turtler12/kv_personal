@@ -1,24 +1,15 @@
-# Gemma-4-E4B -> Gemma-4-31B: canonical sup1k_tad_nu4_p128_tok, screen9 n = 100, vs E4B / 31B natives + q-only.
-# nu 4 = the user's pick from the s1_tad_tok_nu{2,4,8} sweep (stats 6a6a4d28644c7945).
-# allow_paid: the 31B generate-eval natives run on OpenRouter (Crusoe bf16, D40); choice evals and E4B local (D41).
-gpus = "auto"
-retries = 3
-retry_backoff_s = [60, 300, 900]
-allow_paid = true
-screen_n = 100
+# Gemma-4-E4B -> Gemma-4-31B, canonical sup1k_tad_nu4_p128_tok (nu 4 = user pick); screen9 at full n.
 evals = ["screen9"]
 think = ["off"]
-pass = "screen"
+pass = "full"
+allow_paid = true   # 31B answers + natives on OpenRouter
 
-[speed]                              # speed only, never keyed (gemma4-tad.toml SIZING)
+[speed]
 moments_device = "cpu"
-moments_checkpoint_docs = 1000
 
 [[jobs]]
 pair = "gemma-4-e4b__gemma-4-31b"
 maps = ["sup1k_tad_nu4_p128_tok"]
-controls = []
-arms = ["native:source", "map:sup1k_tad_nu4_p128_tok", "native:receiver", "qonly:receiver"]
 
 [[plots]]
 name = "gemma-4-e4b_gemma-4-31b"

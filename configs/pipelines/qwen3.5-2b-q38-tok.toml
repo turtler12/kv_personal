@@ -1,18 +1,12 @@
-# Qwen3.5-2B -> Qwen3.8-27B: canonical sup1k_s2_tok (D42), screen9 n = 100 vs natives + q-only (receiver, no context).
-gpus = "auto"
-retries = 3
-retry_backoff_s = [60, 300, 900]
-allow_paid = true     # the 27B's generate-eval natives on OpenRouter (DeepInfra bf16)
-screen_n = 100
+# Qwen3.5-2B -> Qwen3.8-27B, canonical sup1k_s2_tok; screen9 n = 100.
 evals = ["screen9"]
 think = ["off"]
 pass = "screen"
+allow_paid = true   # 27B natives on OpenRouter
 
 [[jobs]]
 pair = "qwen3.5-2b__qwen3.8-27b"
 maps = ["sup1k_s2_tok"]
-controls = []
-arms = ["native:source", "map:*", "native:receiver", "qonly:receiver"]
 
 [[plots]]
 name = "qwen3.5-2b_qwen3.8-27b"
