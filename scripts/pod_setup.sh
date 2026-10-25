@@ -2,16 +2,17 @@
 # New-pod bootstrap, run ON the pod as root:
 #
 #   bash pod_setup.sh <pipeline.toml> [<pipeline2.toml> ...] [--takeover] [--no-run] [--checkout DIR]
+#   (from the lead VM: scripts/pod.sh <pod> setup <pipeline.toml> ...)
 #
 # 1. code: clone branch lily (or $KVT_BRANCH) into DIR (default /root/kvc), or fast-forward an existing checkout (a
-#    failed fetch only warns: the checkout runs as it is);
+#    failed fetch only warns: the checkout runs as it is), then re-exec the checkout's own pod_setup.sh;
 # 2. source scripts/env.sh; check the secrets (~/.openrouter_key, the HF token);
 # 3. restore the prebuilt env artifact (scripts/venv), then uv sync --locked (+ "scorers", + "ptxas" when Triton's
 #    bundled ptxas lacks the GPU) into $KVT_HOT/_hot/venv with a local uv cache;
 # 4. `kvt up P [P2 ...]` (one runner, detached: restore, weights, scorer envs and every step are its DAG; it returns
 #    once the runner planned and claimed), or with --no-run only `kvt run P [P2 ...] --plan`.
 #
-# Every log goes to $KVT_HOT/_hot/setup/. Re-running is safe.
+# Every log goes to $KVT_HOT/_hot/setup/; each stage prints its seconds, the last line sums them. Re-running is safe.
 set -uo pipefail
 
 REPO_URL="ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git"
@@ -20,12 +21,15 @@ CHECKOUT="/root/kvc"
 PIPELINES=()
 TAKEOVER=""
 RUN=1
+UPDATE=1
+ARGS=("$@")
 while [ $# -gt 0 ]; do
   case "$1" in
+    --no-update) UPDATE=0 ;;
     --takeover) TAKEOVER="--takeover" ;;
     --no-run) RUN=0 ;;
     --checkout) CHECKOUT="$2"; shift ;;
-    -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,15p' "$0"; exit 0 ;;
     -*) echo "unexpected argument $1" >&2; exit 2 ;;
     *) PIPELINES+=("$1") ;;
   esac
@@ -34,17 +38,28 @@ done
 [ ${#PIPELINES[@]} -gt 0 ] || { echo "usage: pod_setup.sh <pipeline.toml> [...] [--takeover] [--no-run] [--checkout DIR]" >&2; exit 2; }
 
 say() { echo "$(date -u +%FT%TZ) $*"; }
+SECONDS=${KVT_SETUP_S:-0}   # carried over the re-exec below
+T_STAGE=$SECONDS
+TIMES="${KVT_SETUP_TIMES:-}"
+unset KVT_SETUP_S KVT_SETUP_TIMES
+stage() { TIMES="$TIMES $1 $((SECONDS - T_STAGE))s,"; say "[$1 $((SECONDS - T_STAGE)) s]"; T_STAGE=$SECONDS; }
 
 # -- 1. code ---------------------------------------------------------------------------------------------------------
-if [ -d "$CHECKOUT/.git" ]; then
-  git -C "$CHECKOUT" fetch -q origin "$BRANCH" && git -C "$CHECKOUT" checkout -q "$BRANCH" \
-    && git -C "$CHECKOUT" merge -q --ff-only "origin/$BRANCH" \
-    || say "WARNING: git update of $CHECKOUT failed (no agent forwarding?): running the checkout as it is"
-else
-  git clone -q --branch "$BRANCH" "$REPO_URL" "$CHECKOUT" || { say "git clone failed"; exit 1; }
+if [ $UPDATE -eq 1 ]; then
+  if [ -d "$CHECKOUT/.git" ]; then
+    git -C "$CHECKOUT" fetch -q origin "$BRANCH" && git -C "$CHECKOUT" checkout -q "$BRANCH" \
+      && git -C "$CHECKOUT" merge -q --ff-only "origin/$BRANCH" \
+      || say "WARNING: git update of $CHECKOUT failed (no agent forwarding?): running the checkout as it is"
+  else
+    git clone -q --branch "$BRANCH" "$REPO_URL" "$CHECKOUT" || { say "git clone failed"; exit 1; }
+  fi
+  stage code
+  if grep -q -- "--no-update" "$CHECKOUT/scripts/pod_setup.sh"; then   # the updated script body runs the rest
+    KVT_SETUP_S=$SECONDS KVT_SETUP_TIMES="$TIMES" exec bash "$CHECKOUT/scripts/pod_setup.sh" --no-update "${ARGS[@]}"
+  fi
 fi
 cd "$CHECKOUT" || exit 1
-say "code: $(git rev-parse --short HEAD) on $BRANCH"
+say "code: $(git rev-parse --short HEAD) on $(git rev-parse --abbrev-ref HEAD)"
 for i in "${!PIPELINES[@]}"; do
   case "${PIPELINES[$i]}" in /*) ;; *) PIPELINES[$i]="$CHECKOUT/${PIPELINES[$i]}" ;; esac
   [ -f "${PIPELINES[$i]}" ] || { say "no pipeline file ${PIPELINES[$i]}"; exit 2; }
@@ -62,6 +77,7 @@ say "roots: durable=$KVT_DURABLE hot=$KVT_HOT"
   || say "WARNING: no ~/.openrouter_key (OpenRouter arms and judges will fail)"
 [ -s "${HF_TOKEN_PATH:-$HOME/.cache/huggingface/token}" ] || [ -n "${HF_TOKEN:-}" ] && say "secrets: HF token present" \
   || say "WARNING: no HF token (gated weights will fail)"
+stage env
 
 # -- 3. venv ---------------------------------------------------------------------------------------------------------
 command -v uv > /dev/null || { curl -LsSf https://astral.sh/uv/install.sh | sh > "$LOGS/uv_install.log" 2>&1; \
@@ -70,6 +86,8 @@ command -v uv > /dev/null || { curl -LsSf https://astral.sh/uv/install.sh | sh >
 # kvt (or the lock delta from an older artifact, or everything when there is none).
 bash "$CHECKOUT/scripts/venv/restore_env.sh" "$CHECKOUT" "$UV_PROJECT_ENVIRONMENT" > "$LOGS/venv_restore.log" 2>&1
 say "venv restore rc=$?: $(tail -n 1 "$LOGS/venv_restore.log")"
+grep -q "WARNING: seeded" "$LOGS/venv_restore.log" \
+  && say "HINT: the env artifact is stale for this uv.lock; refresh it once: bash scripts/venv/build_env_artifact.sh"
 UV_CACHE_DIR="$KVT_HOT/_hot/uv-cache" UV_CONCURRENT_DOWNLOADS=16 UV_HTTP_TIMEOUT=60 UV_HTTP_RETRIES=5 \
   uv sync --locked --extra scorers > "$LOGS/venv.log" 2>&1
 VENV_RC=$?
@@ -93,6 +111,7 @@ PY="$UV_PROJECT_ENVIRONMENT/bin/python"
 "$PY" -c "import torch; n = torch.cuda.device_count(); print('torch', torch.__version__, 'gpus', n, \
 [torch.cuda.get_device_name(i) for i in range(n)])" 2>&1 | tee -a "$LOGS/venv.log"
 say "venv ok"
+stage venv
 
 # -- 4. the runner ---------------------------------------------------------------------------------------------------
 mkdir -p /nonexistent_path   # BigCodeBench/536 test_case_7 expects it to exist
@@ -104,4 +123,5 @@ else
     grep -E '^(ERROR|WARNING)' "$LOGS/plan.log" | head -n 20; exit 1; }
   say "plan ok: $(head -n 1 "$LOGS/plan.log")"
 fi
-say SETUP_DONE
+stage runner
+say "SETUP_DONE in $SECONDS s:${TIMES%,} (weights, restore, scorer envs and steps run in the runner: kvt status)"

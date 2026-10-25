@@ -2,19 +2,22 @@
 # Lead-VM helper for one pod of ~/.config/kvt/pods ('<name> <ssh args...>' per line):
 #
 #   pod.sh <name> ssh [cmd...]                       a shell (or one command) on the pod
+#   pod.sh <name> setup <pipeline...> [args]        new pod: clone / update the checkout + scripts/pod_setup.sh (foreground)
 #   pod.sh <name> deploy [branch]                    fetch + checkout + fast-forward the pod checkout (default lily), print HEAD
 #   pod.sh <name> up <pipeline> [--hot DIR] [args]   start the runner detached (kvt up, else setsid nohup kvt run [args])
 #   pod.sh <name> stop <pipeline> [--hot DIR]        pause every step under the run's hot root and stop its runner (kvt stop '*' --pause)
 #   pod.sh <name> status <pipeline> [--hot DIR]      kvt status
 #   pod.sh <name> logs <pipeline> [step glob] [--hot DIR] [-n LINES]   tail the runner log, or the newest step log
+#   pod.sh <name> plots <pipeline> [DIR]              copy the pipeline's plots (<durable>/final_plots from `kvt plot
+#                                                    --export`, else runs/<p>/plots) to DIR (default ~/kv_cache/final_plots)
 #
 # Hot root / checkout: --hot / --checkout, else the matching line of ~/.config/kvt/runs
 # ('<pod> <pipeline.toml> <hot root> [checkout dir]'), else /root/kvt and /root/kvc.
-# deploy runs in the foreground with agent forwarding (ssh -A) for GitHub; it starts an agent with
-# ~/.ssh/id_ed25519 when none holds a key.
+# setup / deploy run in the foreground with agent forwarding (ssh -A) for GitHub; they start an agent with
+# ~/.ssh/id_ed25519 when none holds a key. setup takes KVT_BRANCH (default lily) and pod_setup.sh's flags.
 set -uo pipefail
 CONF="$HOME/.config/kvt"
-NAME="${1:?usage: pod.sh <name> ssh|deploy|up|stop|status|logs ...}"
+NAME="${1:?usage: pod.sh <name> ssh|setup|deploy|up|stop|status|logs|plots ...}"
 CMD="${2:-ssh}"
 shift $(( $# >= 2 ? 2 : 1 ))
 LINE=$(grep -v '^[[:space:]]*#' "$CONF/pods" 2>/dev/null | awk -v n="$NAME" '$1 == n {$1 = ""; print; exit}')
@@ -24,7 +27,7 @@ SSHA=("${SSHA[@]/#\~/$HOME}")
 SSH=(ssh -o ConnectTimeout=10 -o ControlMaster=auto -o "ControlPath=$HOME/.ssh/cm-%r@%h:%p" -o ControlPersist=10m)
 
 PIPE="" HOT="" CHECKOUT="" GLOB="" LINES=80 EXTRA=()
-if [ "$CMD" = up ] || [ "$CMD" = stop ] || [ "$CMD" = status ] || [ "$CMD" = logs ]; then
+if [ "$CMD" = up ] || [ "$CMD" = stop ] || [ "$CMD" = status ] || [ "$CMD" = logs ] || [ "$CMD" = plots ]; then
   PIPE="${1:?pod.sh $NAME $CMD <pipeline.toml> ...}"; shift
   while [ $# -gt 0 ]; do
     case "$1" in
@@ -48,18 +51,30 @@ q() { printf '%q' "$1"; }
 ENV="cd $(q "$CHECKOUT") && export KVT_HOT=$(q "$HOT") && source scripts/env.sh >/dev/null && \
 { [ -x \"\$UV_PROJECT_ENVIRONMENT/bin/python\" ] || export PATH=/root/kvt/_hot/venv/bin:\$PATH; }"
 remote() { "${SSH[@]}" "${SSHA[@]}" "$ENV && $1"; }
+agent() {
+  if ! ssh-add -l >/dev/null 2>&1; then
+    eval "$(ssh-agent -s)" >/dev/null
+    trap 'ssh-agent -k >/dev/null' EXIT
+    ssh-add -q "$HOME/.ssh/id_ed25519" || exit 1
+  fi
+}
 
 case "$CMD" in
   ssh)
     exec "${SSH[@]}" -t "${SSHA[@]}" "$@" ;;
+  setup)
+    [ $# -gt 0 ] || { echo "usage: pod.sh $NAME setup <pipeline.toml> [...] [pod_setup.sh flags]" >&2; exit 2; }
+    agent
+    CO=/root/kvc BR="${KVT_BRANCH:-lily}"
+    for ((i = 1; i <= $#; i++)); do [ "${!i}" = --checkout ] && { j=$((i + 1)); CO="${!j}"; }; done
+    ARGS=$(printf '%q ' "$@")
+    exec "${SSH[@]}" -A -t "${SSHA[@]}" "export KVT_BRANCH=$(q "$BR"); [ -d $(q "$CO")/.git ] || \
+git clone -q --branch $(q "$BR") ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git $(q "$CO") || exit 1; \
+bash $(q "$CO")/scripts/pod_setup.sh $ARGS" ;;
   deploy)
     BRANCH="${1:-lily}"
     CHECKOUT="${CHECKOUT:-/root/kvc}"
-    if ! ssh-add -l >/dev/null 2>&1; then
-      eval "$(ssh-agent -s)" >/dev/null
-      trap 'ssh-agent -k >/dev/null' EXIT
-      ssh-add -q "$HOME/.ssh/id_ed25519" || exit 1
-    fi
+    agent
     "${SSH[@]}" -A "${SSHA[@]}" "set -e; cd $(q "$CHECKOUT"); git fetch -q origin $(q "$BRANCH"); \
 git checkout -q $(q "$BRANCH"); git merge -q --ff-only $(q "origin/$BRANCH"); git log -1 --format='%h %s (%cr)'" ;;
   up)
@@ -83,6 +98,12 @@ f=\$(readlink \"/proc/\${pid:-0}/fd/1\" 2>/dev/null); [ -f \"\$f\" ] || f=\$KVT_
 | sort -n | tail -1 | cut -d' ' -f2-); [ -n \"\$f\" ] || { echo no step log matches $(q "$GLOB") >&2; exit 1; }; \
 echo \"== \$f\"; tail -n $LINES \"\$f\""
     fi ;;
+  plots)
+    DEST="${EXTRA[0]:-$HOME/kv_cache/final_plots}"
+    mkdir -p "$DEST"
+    remote "d=\$KVT_DURABLE/final_plots; if timeout 20 ls \$d/$(q "$STEM")-*.png >/dev/null 2>&1; then \
+cd \$d && tar -cf - $(q "$STEM")-*; else cd \$KVT_HOT/runs/$(q "$STEM")/plots && \
+tar --transform $(q "s|^|$STEM-|") -cf - *.png; fi" | tar -xvf - -C "$DEST" | sed "s|^|$DEST/|" ;;
   *)
-    echo "unknown command $CMD (ssh|deploy|up|stop|status|logs)" >&2; exit 2 ;;
+    echo "unknown command $CMD (ssh|setup|deploy|up|stop|status|logs|plots)" >&2; exit 2 ;;
 esac

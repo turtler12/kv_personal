@@ -8,6 +8,7 @@ geesefs volume) by relpath, and restore copies back by relpath. So every artifac
 functions, POSIX strings, layout = scratchpads/cleanup/SCHEMAS.md section 1) and turned into a location with
 :func:`hot` or :func:`durable`. ``<hot>/_hot/`` holds hot-only state (weights, venvs, captures, teacher logits,
 tokcache, scorer envs, rate-limit locks, ledgers) and is never pushed; :func:`pushable` is the durable table.
+Eval token tables (:func:`token_table`) live in ``<hot>/tokcache/`` and are durable, so a new pod never re-tokenizes.
 
 The roots are read from the environment on every call (no caching), so tests can point them at temporary dirs.
 """
@@ -180,16 +181,19 @@ def durable(rel: str) -> Path:
     return durable_root() / _check_rel(rel)
 
 
-DURABLE_TOPS = ("data", "policy", "maps", "controls", "results", "runs", "stats", "resume")
+DURABLE_TOPS = ("data", "policy", "maps", "controls", "results", "runs", "stats", "resume", "tokcache")
+TOKEN_TABLES = "tokcache"
 """Top-level dirs that have durable copies (:func:`pushable` narrows ``policy``, ``stats`` and ``resume``)."""
 
 
 def pushable(rel: str, *, stats: bool = False) -> bool:
     """Whether ``rel`` is durable (pushed and restored): ``data``, ``policy`` (not ``_raw/``), ``maps``,
-    ``controls``, ``results``, ``runs``, ``stats/*/*/record.json`` (every stats file with ``stats``) and resume A/B
-    slot files (not ``moments`` slots unless ``stats``); everything else is hot-only."""
+    ``controls``, ``results``, ``runs``, ``stats/*/*/record.json`` (every stats file with ``stats``), resume A/B
+    slot files (not ``moments`` slots unless ``stats``) and ``tokcache/*.json``; everything else is hot-only."""
     parts = _check_rel(rel).parts
     top = parts[0]
+    if top == TOKEN_TABLES:
+        return len(parts) == 2 and parts[1].endswith(".json")
     if top == "policy":
         return "_raw" not in parts
     if top == "stats":
@@ -414,6 +418,18 @@ def teacher_path(receiver: str, teacher_key: str) -> Path:
 
 def tokcache_dir() -> Path:
     return hot_only() / "tokcache"
+
+
+def token_table(name: str) -> Path:
+    """``<hot>/tokcache/<name>`` (durable eval token table); adopts a copy left in ``_hot/tokcache/`` by older code."""
+    path = hot(_rel(TOKEN_TABLES, name))
+    old = tokcache_dir() / name
+    if not path.exists() and old.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(f".{name}.{os.getpid()}.adopt")
+        tmp.write_bytes(old.read_bytes())
+        os.replace(tmp, path)
+    return path
 
 
 def captures_dir() -> Path:

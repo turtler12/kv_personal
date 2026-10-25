@@ -988,13 +988,25 @@ def lock_holder() -> str | None:
         return "?"
 
 
+def restore_token_tables() -> None:
+    """Restore the durable eval token tables before planning (best effort: a plan builds what is missing)."""
+    try:
+        rep = sync.restore_report([paths.TOKEN_TABLES])
+    except (sync.DurableUnavailable, paths.RootNotSet, OSError, ValueError) as e:
+        print(f"restore: token tables skipped ({e})", file=sys.stderr)
+        return
+    if rep.copied:
+        print(f"restore: {len(rep.copied)} token tables")
+
+
 def restore_pipeline(dag: Dag) -> sync.SyncReport:
     """Fresh-pod restore (durable -> hot): the plan's data pins, ``runs/<p>/`` (no logs), the rels of the training
     nodes, then of the result nodes (a mapped arm's rels name the map record restored before), their big files
     (maps, control weights), then the resume state of the nodes still not done. A body that cannot name its rels
     without a data file it reads gets all of ``data/`` first."""
     sync.probe()
-    rep = sync.restore_report([*plan_data_rels(dag), paths.run_rel(dag.pipeline)], probe_first=False)
+    rep = sync.restore_report([*plan_data_rels(dag), paths.run_rel(dag.pipeline), paths.TOKEN_TABLES],
+                              probe_first=False)
     late = RESULT_KINDS | {"traces"}
     whole_data = [False]
 
@@ -1140,6 +1152,8 @@ def run(pipeline: Path | Sequence[Path], *, plan_only: bool, takeover: bool, rep
     if gpus is not None and not plan_only:
         print("kvt run: --gpus describes another pod; it needs --plan", file=sys.stderr)
         return EXIT_PLAN
+    if restore:
+        restore_token_tables()
     got = _members(pipelines, gpus, tuple(kinds), match)
     if got is None:
         return EXIT_PLAN

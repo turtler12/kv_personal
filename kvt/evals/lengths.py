@@ -5,7 +5,7 @@ done check (which rows it waits for) and the plots (which items a bar averages; 
   item's prompt (the prefill a mapped arm maps; the plots' length axis), ``prompt`` = the whole prompt, ``need`` =
   ``prompt`` + the eval's largest decode (generate / traces: ``budget_retry``, else ``budget_first``; choice: the
   longest option continuation). Built with :func:`kvt.evals.protocol.build_prompt` (the exact ids the step runs) and
-  cached as ``_hot/tokcache/lengths-<eval>-<h16>.json`` (only ever grows).
+  cached as ``<hot>/tokcache/lengths-<eval>-<h16>.json`` (durable; only ever grows).
 * **Window**: a model's ``ModelSpec.context_max`` (its native window), capped by ``globals [runner].eval_window`` when
   that is set (default none: pair-dependent windows). An arm's window = its decoding model's, and also its source's
   for a mapped arm; a pair's = the smaller of its two. A pipeline step is sized for the longest item it runs
@@ -79,14 +79,14 @@ def gen_budget(spec: EvalSpec) -> int:
 
 def _cache_path(spec: EvalSpec, model: ModelSpec, tok: PreTrainedTokenizerBase, *, bench_version: str,
                 qonly: bool) -> Path:
-    """``_hot/tokcache/lengths-<eval>-<h16>.json``: everything build_prompt reads of the model (tokenizer, chat
+    """``<hot>/tokcache/lengths-<eval>-<h16>.json``: everything build_prompt reads of the model (tokenizer, chat
     format, BOS prefix, thinking capability), so models of one family share the table (e.g. every Qwen3 size)."""
     from kvt.evals.benches.sources import tokenizer_digest
 
     key = h16({"bench": spec.bench, "version": bench_version, "protocol": spec.protocol(), "chat": model.chat,
                "chat_options": dict(model.chat_options), "seq_prefix": list(model.seq_prefix),
                "thinking": model.thinking, "qonly": qonly, "tok": tokenizer_digest(tok)})
-    return paths.tokcache_dir() / f"lengths-{spec.id}-{key}.json"
+    return paths.token_table(f"lengths-{spec.id}-{key}.json")
 
 
 def item_lengths(spec: EvalSpec, items: Sequence[BenchItem], model: ModelSpec, tok: PreTrainedTokenizerBase, *,

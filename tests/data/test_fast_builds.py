@@ -239,7 +239,7 @@ def test_lazy_lengths_build_only_what_the_walk_reaches(monkeypatch: pytest.Monke
 
     monkeypatch.setattr(protocol, "build_prompt", build)
     monkeypatch.setattr(sources, "tokenizer_digest", lambda tok: "t")
-    monkeypatch.setattr(paths, "tokcache_dir", lambda: tmp_path)
+    monkeypatch.setattr(paths, "token_table", lambda name: tmp_path / name)
     ids = [it.id for it in items]
     lazy = LazyLengths(spec, items, model, None, bench_version="v", chunk=32)
     got = pair_walk(ids, 100, 3000, [lazy, lazy])
@@ -250,10 +250,10 @@ def test_lazy_lengths_build_only_what_the_walk_reaches(monkeypatch: pytest.Monke
 
     est = walk_chunk(spec, items, 100, 3000)                                           # chars / 3: errs long
     assert 100 + got[1] <= est < len(items)
-    monkeypatch.setattr(paths, "tokcache_dir", lambda: tmp_path / "one-round")
+    monkeypatch.setattr(paths, "token_table", lambda name: tmp_path / "one-round" / name)
     one = LazyLengths(spec, items, model, None, bench_version="v", chunk=est)
     assert pair_walk(ids, 100, 3000, [one, one]) == got and one.built == est          # one round
-    monkeypatch.setattr(paths, "tokcache_dir", lambda: tmp_path / "full")
+    monkeypatch.setattr(paths, "token_table", lambda name: tmp_path / "full" / name)
     full = item_lengths(spec, items, model, None, bench_version="v")
     assert got == pair_walk(ids, 100, 3000, [full, full])                              # same items, same skipped
 

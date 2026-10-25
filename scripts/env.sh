@@ -16,6 +16,9 @@ if [ "${KVT_DURABLE#/}" = "$KVT_DURABLE" ] || [ "${KVT_HOT#/}" = "$KVT_HOT" ]; t
   echo "env.sh: KVT_DURABLE and KVT_HOT must be absolute paths" >&2
   return 1 2>/dev/null || exit 1
 fi
+# kvt is imported from THIS checkout (a pod worktree never picks up another checkout's kvt); logs stream unbuffered.
+export PYTHONPATH="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export PYTHONUNBUFFERED=1
 KVT_HOT_ONLY="$KVT_HOT/_hot"
 mkdir -p "$KVT_HOT_ONLY"
 
