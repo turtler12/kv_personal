@@ -2,7 +2,7 @@
 gpus = "auto"
 retries = 3
 retry_backoff_s = [60, 300, 900]
-allow_paid = true                    # the GLM answer set + natives are paid OpenRouter generations (DECISIONS #4)
+allow_paid = true                    # the GLM answer set + natives are paid OpenRouter generations
 screen_n = "none"                    # globals runner.screen_n (100)
 pass = "full"
 

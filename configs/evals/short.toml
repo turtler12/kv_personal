@@ -1,5 +1,5 @@
 # Short-context multiple-choice QA, thinking off: option-text continuation scored by mean token NLL.
-# split = full: no context piece, the mapped arm maps the whole prompt (critic #14). chance "none": option count varies.
+# split = full: no context piece, the mapped arm maps the whole prompt. chance "none": option count varies.
 
 extends = "_defaults"
 

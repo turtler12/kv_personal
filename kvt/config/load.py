@@ -557,8 +557,8 @@ def _entries(kind: str, name: str, body: object) -> list[tuple[str, str | None, 
     if derived in body:
         raise ConfigError(f"{where}: {derived} is derived from preset + override; do not write it")
     unknown = sorted(set(body) - _ENTRY_KEYS)
-    if unknown or "preset" not in body or "evals" not in body:
-        raise ConfigError(f"{where}: needs preset and evals (+ optional override, tasks); unknown key(s) {unknown}")
+    if unknown or "preset" not in body:
+        raise ConfigError(f"{where}: needs preset (+ optional override, tasks, evals); unknown key(s) {unknown}")
     if not isinstance(body.get("override", {}), Mapping) or not isinstance(body["preset"], str):
         raise ConfigError(f"{where}: preset must be a string and override a table")
     tasks = body.get("tasks")
@@ -574,7 +574,8 @@ def _entries(kind: str, name: str, body: object) -> list[tuple[str, str | None, 
 
 
 def _scope(body: Mapping[str, object]) -> object:
-    evals = body["evals"]
+    """The entry's ``evals``; default ``"own_task"`` for a task recipe (``tasks``), else ``"selection"``."""
+    evals = body.get("evals", "own_task" if "tasks" in body else "selection")
     return tuple(evals) if isinstance(evals, list) else evals
 
 
@@ -587,20 +588,18 @@ def resolve_map_method(preset: str, override: Mapping[str, object], *, map_overr
 
 
 def recipe_table(*, root: Path | None = None) -> dict[str, dict[str, tuple[str | None, dict]]]:
-    """``recipes.toml`` + ``recipes_legacy.toml`` expanded over tasks: ``"maps"`` / ``"controls"`` -> name -> (task,
-    body).
-    """
+    """``recipes.toml`` expanded over tasks: ``"maps"`` / ``"controls"`` -> name -> (task, body)."""
     out: dict[str, dict[str, tuple[str | None, dict]]] = {"maps": {}, "controls": {}}
-    for path in (_dir(root, "recipes.toml"), _dir(root, "recipes_legacy.toml")):
-        data = read_toml(path) if path.is_file() else {}
-        if set(data) - {"maps", "controls"}:
-            raise ConfigError(f"{path}: only [maps.<name>] and [controls.<name>] tables, found {sorted(data)}")
-        for kind in ("maps", "controls"):
-            for key, body in _mapping(data, kind).items():
-                for name, task, b in _entries(kind, key, body):
-                    if name in out[kind]:
-                        raise ConfigError(f"{path}: {kind}.{name} is defined twice")
-                    out[kind][name] = (task, b)
+    path = _dir(root, "recipes.toml")
+    data = read_toml(path) if path.is_file() else {}
+    if set(data) - {"maps", "controls"}:
+        raise ConfigError(f"{path}: only [maps.<name>] and [controls.<name>] tables, found {sorted(data)}")
+    for kind in ("maps", "controls"):
+        for key, body in _mapping(data, kind).items():
+            for name, task, b in _entries(kind, key, body):
+                if name in out[kind]:
+                    raise ConfigError(f"{path}: {kind}.{name} is defined twice")
+                out[kind][name] = (task, b)
     return out
 
 
@@ -645,7 +644,7 @@ def _pair_data(data: Mapping[str, object]) -> dict[str, str]:
     pd = data.get("data")
     if not isinstance(pd, Mapping) or set(pd) != {"pool", "prompts"} or not all(isinstance(v, str) for v in pd.values()):
         raise ConfigError("[data] must give exactly pool = <pool pin> and prompts = <prompt set>, the pair's own pins "
-                          "(nothing defaults to another model's tokenizer; docs/MIGRATION.md)")
+                          "(nothing defaults to another model's tokenizer)")
     for v in pd.values():
         check_name(v, "data pin")
     return dict(pd)  # type: ignore[arg-type]

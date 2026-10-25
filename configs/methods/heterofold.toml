@@ -6,7 +6,7 @@ radius = 4
 jitter = 1e-06
 [stage2]
 kind = "attn_calib"
-# queries = every receiver-native position (DECISIONS #37)
+# queries = every receiver-native position
 queries = "native"
 rank = 16
 epochs = 1
@@ -23,4 +23,4 @@ value_eps = 1e-06
 snapshot_every = 40
 select_metric = "e2e_kl"
 [stage2.data]
-mapped = "context+instruction"     # pre-D27 layout: attn_calib reads whole mapped prefixes (no Example.head)
+mapped = "context+instruction"     # whole-prefix layout: attn_calib reads whole mapped prefixes (no Example.head)

@@ -12,8 +12,8 @@ from kvt.models.placement import Gpus
 from kvt.pipeline.dag import Dag, PlanContext, load_context, plan, plan_lines
 from kvt.pipeline.steps import missing_bodies
 
-READY = ("ladder-qwen1.7b", "mistral", "glm", "qwen8b-task")
-POD = {"ladder-qwen1.7b": "4x141", "mistral": "4x141", "glm": "8x141", "qwen8b-task": "8x141"}   # each one's H200 pod
+READY = ("qwen3-32b-tok", "qwen3.5-2b-q38-tok", "example")
+POD = {"qwen3-32b-tok": "4x141", "qwen3.5-2b-q38-tok": "4x141", "example": "8x141"}   # each one's H200 pod
 
 
 @pytest.fixture(scope="module")
@@ -52,10 +52,10 @@ def test_plan_lines_summarise_kinds_and_paid_steps(name: str, planned: dict[str,
     assert not any(k.kind == "parity" for k in dag.steps)          # the paid parity report is never planned
 
 
-def test_morning_pipelines_can_run_together(planned: dict[str, tuple[PlanContext, Dag]]) -> None:
-    """ladder / mistral / glm run at the same time on three pods sharing one durable tree: their claims list no common
+def test_pipelines_can_run_together(planned: dict[str, tuple[PlanContext, Dag]]) -> None:
+    """Pipelines on different pairs running at once on pods sharing one durable tree: their claims list no common
     output key (``kvt.store.writer.claim`` would refuse the later one)."""
-    keys = {n: set(planned[n][1].output_keys()) for n in ("ladder-qwen1.7b", "mistral", "glm")}
+    keys = {n: set(planned[n][1].output_keys()) for n in READY}
     assert all(keys.values())
     for a in keys:
         for b in keys:

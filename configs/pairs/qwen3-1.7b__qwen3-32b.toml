@@ -1,8 +1,8 @@
-# Qwen3-1.7B -> Qwen3-32B (Qwen3 ladder, configs/pipelines/ladder-qwen1.7b.toml): same tokenizer, local HF bf16.
+# Qwen3-1.7B -> Qwen3-32B (Qwen3 ladder): same tokenizer, local HF bf16.
 source = "qwen3-1.7b"
 receiver = "qwen3-32b"
 
-# Data pins (docs/MIGRATION.md, D43): counted in this pair's tokenizer; changing one re-keys every map fitted on it.
+# Data pins: counted in this pair's tokenizer; changing one re-keys every map fitted on it.
 [data]
 pool = "generic-mix-v4-qwen3"
 prompts = "generic-selfstudy-v4-qwen3"

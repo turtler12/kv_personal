@@ -1,4 +1,4 @@
-# Top-k ridge: top-k source layers by single-source R^2, canonical k rule; generic-mix doc set (DECISIONS #29).
+# Top-k ridge: top-k source layers by single-source R^2, canonical k rule; generic-mix doc set.
 extends = "_generic-docs"
 stage2 = "none"
 [stage1]

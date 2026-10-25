@@ -2,7 +2,7 @@
 [defaults]
 seed = 0
 map_dtype = "bf16"
-# Base prompt template (DECISIONS #16; fields: kvt.config.schema.PromptTemplate); evals override in [<id>.prompt].
+# Base prompt template (fields: kvt.config.schema.PromptTemplate); evals override in [<id>.prompt].
 [defaults.prompt]
 context = ""
 question = ""

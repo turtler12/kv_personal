@@ -7,7 +7,7 @@ count_prefix = true                 # seq_prefix tokens count toward a doc's len
 sample_offset = 0
 select_stride = 1                   # held-out NRMSE pass stride
 heldout = "first"                   # held-out docs = the first n_heldout in key order
-corpus_identity = "doc_id"          # DECISIONS #35
+corpus_identity = "doc_id"
 
 [items]
 namespace = "qwen3-kv-transfer-{name}-v1"
@@ -18,7 +18,7 @@ lam_scale = "sum"                   # lam added to the summed Gram
 solve_dtype = "float32"
 layer_tie = "lower"
 align_round = "half_even"           # Recolor pi(t): Python round
-k_rule = "lowest_nll"               # DECISIONS #36
+k_rule = "lowest_nll"
 k_tie = "smaller"
 
 [stage2]
@@ -29,7 +29,7 @@ eps = 1e-08
 heldout_metric = "forward_kl"
 heldout_at_step0 = true             # the stage-1 map is a candidate
 
-[traces]                            # DECISIONS #41
+[traces]
 think_margin = 64                   # thinking traces need budget >= trace_tokens + 64
 drop_looped = true
 drop_empty = true
@@ -75,8 +75,8 @@ gap_require_positive = false
 require_retry_complete = false
 
 [runner]                            # never hashed
-screen_n = 100                      # D29: first 100 ANSWERED items of a pair
-full_n = 500                        # D29
+screen_n = 100                      # first 100 ANSWERED items of a pair
+full_n = 500
 pass = "screen"                     # "screen": screens only; "full": screens + full pass
 retries = 3                         # step retries, after retry_backoff_s[attempt - 1] seconds
 retry_backoff_s = [60, 300, 900]
@@ -92,7 +92,7 @@ max_article_chars = 100000
 split = [8, 2, 10]                  # train / val / test patients
 split_salt = "longhealth-split-v1"
 [benches.ruler]
-per_cell = 13                       # items per (length, task): 13 x 3 x 13 = 507 (D29); first 10/cell = pre-D29 set
+per_cell = 13                       # items per (length, task): 13 x 3 x 13 = 507; first 10/cell = the older smaller set
 # RULER regenerated in the pair's tokenizer (scripts/ruler_generate.sh)
 [benches.ruler_gen]
 per_cell = 10                       # items per (window, task): 13 tasks x 7 windows x 10 = 910
@@ -105,8 +105,8 @@ salt = "ruler-mistral-v1"           # item order within a (window, task) cell
 per_cell = 30                       # 1 task x 3 lengths x 30 = 90
 tasks = "vt"                        # comma-separated RULER task names (a Setting holds no string list)
 [benches.mrcr]
-per_cell = 60                       # items per (needles, length bin): 3 x 8 x 60 = 1,440; first 10/cell = pre-D29 set
-# LoCoMo rendering pieces: D42; suffixes / option text = official hf_llm_utils.py strings
+per_cell = 60                       # items per (needles, length bin): 3 x 8 x 60 = 1,440; first 10/cell = the older smaller set
+# LoCoMo rendering pieces; suffixes / option text = official hf_llm_utils.py strings
 [benches.locomo]
 session_header = "[{date_time}] "   # prepended to the first turn of each session
 photo = " [shares a photo: {caption}]"  # appended to a turn that shares an image (BLIP-2 caption)
