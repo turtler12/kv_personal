@@ -1,13 +1,8 @@
-"""Step kinds (``STEP_KINDS``: what each kind does, its outputs, ``done()`` and resume unit, and its body factory) and
-``kvt step <key> --pipeline P``, the one way to run a DAG node (the runner's subprocess, or by hand).
+"""Step kinds (``STEP_KINDS``: outputs, ``done()``, resume unit, body factory) and ``kvt step <key> --pipeline P``.
 
-A body factory ``(node, ctx) -> StepBody`` reads the node's ``spec.args`` (plain JSON) and the plan context. Bodies are
-registered with :func:`register_body`; a kind without one cannot run (``kvt run`` refuses it before claiming the
-pipeline). Every ``done()`` is a predicate on the (hot mirror of the) durable outputs; content keys (answers / stats /
-run / result / control keys) are resolved by the body from configs + data pins (``kvt.fit.fit_inputs``), so the
-eval, score and plot bodies find the map a fit wrote without any pointer file. The paid parity report is not a step:
-run ``kvt.gen.parity`` by hand, when asked for.
-"""
+A body factory ``(node, ctx) -> StepBody`` (:func:`register_body`) reads ``spec.args`` and the plan context; a kind
+without one cannot run. Every ``done()`` is a predicate on the hot mirror of the durable outputs; content keys are
+resolved from configs + data pins (``kvt.fit.fit_inputs``), so bodies need no pointer files."""
 
 from __future__ import annotations
 
@@ -55,7 +50,7 @@ BodyFactory = Callable[["Node", "PlanContext"], StepBody]
 
 @dataclass
 class StepKindInfo:
-    """``doc`` = what the kind does / writes / when it is done / what it resumes from (``kvt list steps``)."""
+    """``doc`` = what the kind does / writes / when done / resumes from (``kvt list steps``)."""
 
     doc: str
     body: BodyFactory | None = None
@@ -95,11 +90,10 @@ def missing_bodies(kinds: set[str]) -> list[str]:
     return sorted(k for k in kinds if STEP_KINDS[k].body is None)
 
 
-# ------------------------------------------------------------------------------------------------- weights
+# -- weights
 def fetch_weights(spec: ModelSpec, *, local_only: bool = False) -> Path | None:
-    """The pinned weight snapshot of ``spec`` in its own HF cache (downloaded unless ``local_only``; then None when
-    it is not cached). A download also fetches the pinned tokenizer. A local checkpoint directory (``hf_id`` is a
-    path) is its own snapshot."""
+    """The pinned weight snapshot of ``spec`` (downloaded unless ``local_only``, then None if uncached); a local
+    checkpoint directory is its own snapshot."""
     if Path(spec.hf_id).is_dir():
         return Path(spec.hf_id)
     from huggingface_hub import snapshot_download
@@ -148,10 +142,9 @@ def _weights(node: Node, ctx: PlanContext) -> StepBody:
     return WeightsBody(ctx.models[str(node.spec.args["model"])])
 
 
-# ------------------------------------------------------------------------------------------------- shared helpers
+# -- shared helpers
 def local_devices() -> tuple[str, ...] | None:
-    """None on a GPU host (the derived layout decides placement, ``placement.step_layout``), ``("cpu",)`` without
-    CUDA."""
+    """None on a GPU host (the derived layout places), ``("cpu",)`` without CUDA."""
     import torch
 
     return None if torch.cuda.is_available() else ("cpu",)
@@ -178,11 +171,10 @@ class _Body:
         return None
 
 
-# ------------------------------------------------------------------------------------------------- answers
+# -- answers
 @dataclass
 class AnswersBody(_Body):
-    """The receiver's answer set to the first ``rows`` prompt rows (``kvt.fit.answer_set``: a stored set of the same
-    content is reused)."""
+    """The receiver's answer set to the first ``rows`` prompt rows (a stored set of the same content is reused)."""
 
     def __post_init__(self) -> None:
         from kvt.fit import answer_set
@@ -242,10 +234,10 @@ class AnswersBody(_Body):
             gen.close()
 
 
-# ------------------------------------------------------------------------------------------------- stats / fit
+# -- stats / fit
 @dataclass
 class FitBody(_Body):
-    """``stats`` (the moments only) or ``fit`` (one map) of ``(pair, map)``: :mod:`kvt.fit`."""
+    """``stats`` (the moments only) or ``fit`` (one map) of ``(pair, map)``."""
 
     stats_only: bool = False
 
@@ -304,9 +296,9 @@ class FitBody(_Body):
         fit(self.fi, speed=sctx.speed, stop=LedgerStopSignal(self.node.key), log=sctx.log, devices=devs)
 
 
-# ------------------------------------------------------------------------------------------------- controls
+# -- controls
 def control_ref(ctx: PlanContext, pair: PairConfig, name: str) -> tuple[str, Stage2Data | None]:
-    """(control_key, None) of a pair's control (the data are built only by :class:`ControlBody`)."""
+    """(control_key, None) of a pair's control."""
     from kvt.config.keys import canonical_json, control_key
     from kvt.config.schema import LoraKLControl
     from kvt.fit import _traces_keys
@@ -390,15 +382,14 @@ class ControlBody(_Body):
         train_lora_kl(c, cctx)   # type: ignore[arg-type]
 
 
-# ------------------------------------------------------------------------------------------------- eval rows
+# -- eval rows
 _HELD: dict[str, object] = {}
 """``"arm"`` -> ((ArmId, SpeedConfig), Loaded): the arm this process has loaded (:meth:`EvalBody.loaded`);
 ``"batch"`` -> [(ArmId, tokens)]: the most tokens any node of this process needs per arm (:func:`run_step`)."""
 
 
 def release_arm() -> None:
-    """Close the held arm's generator and free its models (the end of a ``kvt step`` process, another arm, a
-    failure)."""
+    """Close the held arm's generator and free its models."""
     held = _HELD.pop("arm", None)
     if held is None:
         return
@@ -416,9 +407,7 @@ def release_arm() -> None:
 
 
 def pair_items_of(ctx: PlanContext, spec: EvalSpec, pair: str, n: int) -> tuple[list[str], int]:
-    """(answered item ids, skipped) of ``pair`` on ``spec``'s eval set at size ``n``: the D29 rule
-    (``kvt.evals.lengths.pair_walk`` over the source's and receiver's own item lengths and the items their native
-    endpoints refuse), cached per plan context."""
+    """(answered item ids, skipped) of ``pair`` on ``spec``'s eval set at size ``n``, cached per plan context."""
     from kvt.evals.benches import bench
     from kvt.evals.lengths import pair_lengths, pair_walk, pair_window
 
@@ -434,7 +423,7 @@ def pair_items_of(ctx: PlanContext, spec: EvalSpec, pair: str, n: int) -> tuple[
 
 
 def pair_refused_of(ctx: PlanContext, spec: EvalSpec, pair: str) -> frozenset[str]:
-    """The eval-set items a native endpoint of ``pair`` refuses (``kvt.evals.lengths.pair_refused``), cached."""
+    """The eval-set items a native endpoint of ``pair`` refuses, cached."""
     from kvt.evals.lengths import pair_refused
 
     return ctx.cached(("pair_refused", spec.id, pair), lambda: pair_refused(
@@ -442,8 +431,7 @@ def pair_refused_of(ctx: PlanContext, spec: EvalSpec, pair: str) -> frozenset[st
 
 
 def eval_items_of(ctx: PlanContext, spec: EvalSpec, items: str) -> list:
-    """The eval's items on ``items`` in fill order (``kvt.evals.protocol.eval_items``), loaded once per plan context:
-    every arm, phase, shard, score and plot of an eval shares them."""
+    """The eval's items on ``items`` in fill order, loaded once per plan context."""
     from kvt.evals.benches import bench
     from kvt.evals.protocol import eval_items
 
@@ -453,8 +441,7 @@ def eval_items_of(ctx: PlanContext, spec: EvalSpec, items: str) -> list:
 
 @dataclass
 class EvalBody(_Body):
-    """``native`` / ``traces`` / ``eval`` rows of one (eval, arm, items, n[, shard]) and, with ``scorer``, the
-    ``score`` step of those rows (``kvt.evals.run`` / ``kvt.scoring.score``)."""
+    """``native`` / ``traces`` / ``eval`` rows of one (eval, arm, items, n[, shard]); with ``scorer``, their score."""
 
     def __post_init__(self) -> None:
         a = self.args
@@ -467,7 +454,7 @@ class EvalBody(_Body):
         self._arm: object = None
         self._scored_inline = False
 
-    # -- the arm --------------------------------------------------------------------------------------------------
+    # -- the arm
     def arm(self):  # noqa: ANN201 - an ArmId, or None while its map / control does not exist
         if self._arm is None:   # a miss is not cached: the map / control may be fitted later in this process
             self._arm = self._resolve()
@@ -522,12 +509,8 @@ class EvalBody(_Body):
         return result_path(self.spec, arm, self.models(), self.items, rules=self.ctx.rules)   # type: ignore[arg-type]
 
     def wanted(self) -> list:
-        """This node's items, then its shard: on the eval set the D29 rule (``kvt.evals.lengths.pair_walk``: the first
-        ``n`` items of the fill order that fit the pair window in the source's and the receiver's own tokenizer, the
-        SAME items for every arm of the pair; a native node shared by several pairs runs the union of their sets,
-        args ``pairs``), on task splits the first ``n``; of them the ones within the arm's window and the step's
-        planned tokens (``kvt.evals.lengths.within_window``: only an extra native model's smaller window or a pod too
-        small for the longest items leaves any out)."""
+        """This node's items, then its shard: the pair's answered items (same for every arm), then those within the
+        arm's window and the planned tokens."""
         from kvt.evals.benches import bench
         from kvt.evals.lengths import within_window
         from kvt.evals.generate import shard_items
@@ -551,11 +534,11 @@ class EvalBody(_Body):
 
     @property
     def tokens(self) -> int | None:
-        """The sequence size this node was planned for (args ``tokens``; ``kvt.pipeline.dag._Builder.eval_tokens``)."""
+        """The sequence size this node was planned for (args ``tokens``)."""
         t = self.args.get("tokens")
         return None if t is None else int(t)   # type: ignore[call-overload]
 
-    # -- Step body ------------------------------------------------------------------------------------------------
+    # -- Step body
     def outputs(self) -> tuple[str, ...]:
         from kvt import paths
 
@@ -604,8 +587,8 @@ class EvalBody(_Body):
     @staticmethod
     def run_group(bodies: list[EvalBody], sctx: StepContext,
                   on_done: Callable[[EvalBody], None] = lambda b: None) -> None:
-        """Run eval nodes of ONE arm and speed knobs on its loaded models (``kvt.evals.run.run_works``: their
-        generate / traces passes share one decode stream); ``on_done(body)`` runs as each node's last row lands."""
+        """Run eval nodes of one arm and speed knobs on its loaded models in one decode stream; ``on_done(body)``
+        runs as each node's last row lands."""
         from kvt.evals.run import EvalWork, run_works
 
         first = bodies[0]
@@ -621,7 +604,7 @@ class EvalBody(_Body):
                           on_done=lambda b=b: finished(b), tokens=b.tokens, ids=tuple(it.id for it in b.wanted()))
                  for b in bodies]
         for b, w in zip(bodies, works, strict=True):
-            if b.items == "eval":      # D29: n answered (target n), k skipped per pair
+            if b.items == "eval":      # n answered (target n), k skipped per pair
                 pairs = [str(p) for p in b.args.get("pairs", [b.args["pair"]])]   # type: ignore[union-attr]
                 sets = {p: pair_items_of(b.ctx, b.spec, p, b.n) for p in pairs}
                 sctx.log(f"{b.spec.id}: {len(w.ids or ())} items here; " + "; ".join(
@@ -635,12 +618,12 @@ class EvalBody(_Body):
             b.score_inline()
 
     def items_by_id(self) -> dict:
-        """The eval's items on this node's item set, by id (gold answers for scoring)."""
+        """The eval's items on this node's item set, by id."""
         return {it.id: it for it in eval_items_of(self.ctx, self.spec, self.items)}
 
     def score_inline(self) -> None:
-        """Score this node's rows here when its scorer is pure Python (no harness, no endpoint) and it is unsharded;
-        its score node then reads done. A failure is logged and left to the score node."""
+        """Score this node's rows here when its scorer is pure Python and it is unsharded; a failure is logged and
+        left to the score node."""
         from kvt.dist import tp
 
         if self._scored_inline or self.score_key() is None or not tp.is_main:
@@ -657,7 +640,7 @@ class EvalBody(_Body):
             log.warning("%s: inline scoring failed (%r); its score step will score it", self.node.key, e)
 
     def score_key(self) -> StepKey | None:
-        """The key of this node's inline-scored score node (``kvt.pipeline.dag._Builder.score``), else None."""
+        """The key of this node's inline-scored score node, else None."""
         from kvt.scoring.base import inline_scorer
 
         if (self.spec.scorer is None or self.shard is not None or self.items != "eval"
@@ -666,16 +649,14 @@ class EvalBody(_Body):
         return StepKey("score", f"{self.spec.scorer}/{self.node.key.kind}/{self.node.key.name}")
 
     def streams_with(self, other: object, speed: SpeedConfig, other_speed: SpeedConfig) -> bool:
-        """``other`` (a body this process also runs) can share this node's decode stream: a generate / traces eval
-        of the same arm with the same speed knobs, writing another result file."""
+        """Whether ``other`` can share this node's decode stream (same arm and speed knobs, another result file)."""
         return (type(other) is type(self) and isinstance(other, EvalBody) and speed == other_speed
                 and "choice" not in (self.spec.mode, other.spec.mode) and other.arm() == self.arm()
                 and other.outputs() != self.outputs())
 
     def loaded(self, arm, speed: SpeedConfig, tokens: int | None = None) -> Loaded:  # noqa: ANN001 - an ArmId
-        """The arm's models (``kvt.evals.run.load_arm``): the ones this process holds for the same arm and speed
-        knobs (``run_step`` batches), else a fresh load once the held arm is released; plus a generator on them when
-        this eval generates and the held arm was loaded for a choice eval."""
+        """The arm's models: those this process holds for the same arm and knobs, else a fresh load; plus a
+        generator when this eval generates."""
         from kvt.evals.run import load_arm
         from kvt.gen.local import LocalGenerator
 
@@ -771,13 +752,11 @@ def _stat(path: Path):  # noqa: ANN202 - os.stat_result | None
         return None
 
 
-# ------------------------------------------------------------------------------------------------- plot
+# -- plot
 @dataclass
 class PlotBody(_Body):
-    """One plot of the pipeline over every artifact its pairs have (``kvt.analysis.plot``). Its key is the plot's
-    config only, so it is done when its files exist AND were drawn over the same terminal steps, with the same output
-    keys, as it depends on now (``plan_deps`` in its JSON = its deps + args ``inputs``): adding evals or arms, or
-    re-keying an input (e.g. a new bench version), redraws the plot."""
+    """One plot over every artifact its pairs have; done when its files exist and were drawn over the current deps
+    and output keys (``plan_deps``)."""
 
     def __post_init__(self) -> None:
         self.cfg = next(p for p in self.ctx.pipeline.plots if p.name == str(self.args["plot"]))
@@ -864,8 +843,7 @@ class PlotBody(_Body):
                           lengths_of=lengths_of, refused_of=lambda spec, p: pair_refused_of(self.ctx, spec, p))
 
     def draw(self, *, record: bool = True) -> Path:
-        """Compute and draw the plot over whatever results exist; ``record`` = stamp ``plan_deps`` (the runner's
-        drawing; a by-hand draw leaves the plot not done, so the runner redraws it over finished deps)."""
+        """Compute and draw the plot over existing results; ``record`` stamps ``plan_deps`` (runner draws only)."""
         import json
 
         from kvt import paths
@@ -881,7 +859,7 @@ class PlotBody(_Body):
 
 
 def plot_body(ctx: PlanContext, plot: str, phase: str) -> PlotBody:
-    """A plot's body without planning the DAG (by-hand draws and ``kvt compare``; never stamps ``plan_deps``)."""
+    """A plot's body without planning the DAG (never stamps ``plan_deps``)."""
     from kvt.pipeline.base import Resources
     from kvt.pipeline.dag import Node, StepSpec
 
@@ -893,10 +871,10 @@ def plot_body(ctx: PlanContext, plot: str, phase: str) -> PlotBody:
     return PlotBody(node, ctx)
 
 
-# ------------------------------------------------------------------------------------------------- scorer envs
+# -- scorer envs
 @dataclass
 class ScorerEnvBody(_Body):
-    """A harness scorer's environment (hot only; built by ``kvt.scoring.harness.ensure``)."""
+    """A harness scorer's environment (hot only)."""
 
     def outputs(self) -> tuple[str, ...]:
         return ()
@@ -923,10 +901,9 @@ register_body("plot")(PlotBody)
 register_body("scorer_env")(ScorerEnvBody)
 
 
-# ------------------------------------------------------------------------------------------------- kvt step
+# -- kvt step
 def _owner_pid() -> int:
-    """The pid the runner launched for this process and wrote into its ledger rows: this process, or the ``torchrun``
-    process that started this tensor-parallel rank (its parent)."""
+    """The pid the runner launched: this process, or the ``torchrun`` parent of this rank."""
     import os
 
     from kvt.dist import tp
@@ -935,9 +912,7 @@ def _owner_pid() -> int:
 
 
 def _stream_mates(p: Any, node: Node, led: Any, ran: set[str]) -> list[Node]:
-    """The further nodes the runner gave this process that share ``node``'s decode stream (``EvalBody.streams_with``:
-    generate / traces evals of the same arm and speed knobs), in DAG order. Tensor parallel: rank 0's choice, so every
-    rank runs the same nodes."""
+    """Further runner-assigned nodes sharing ``node``'s decode stream, in DAG order (rank 0's choice under TP)."""
     from kvt.dist import tp
     from kvt.pipeline.runner import step_context
 
@@ -966,8 +941,7 @@ def _arm_tokens(nodes: list[Node]) -> list[tuple[object, int]]:
 
 
 def _rank_context(node: Node, p: Any, led: Any) -> StepContext:
-    """``runner.step_context`` with rank 0's speed knobs and attempt on every rank (the ledger is read once, by rank 0,
-    under tensor parallelism) and a log that prints on rank 0 only."""
+    """``runner.step_context`` with rank 0's speed knobs and attempt on every rank; logs on rank 0 only."""
     from kvt.dist import tp
     from kvt.pipeline.runner import step_context
 
@@ -978,18 +952,8 @@ def _rank_context(node: Node, p: Any, led: Any) -> StepContext:
 
 
 def run_step(pipeline: Path, key: str, *, from_runner: bool, gpus: Gpus | None = None) -> int:
-    """``kvt step <key> --pipeline P``: rebuild the DAG (from the runner: from its config snapshot), find the node and
-    run its body with a ledger heartbeat. From the runner the process then runs every further node the runner gave
-    it (its ledger rows are ``running`` with this pid: eval nodes of the same arm, ``kvt.pipeline.runner`` Batches) on
-    the models it already loaded, marking each done as it finishes; a failed node is reported and the next one runs.
-    Its generate / traces eval nodes of one arm (:func:`_stream_mates`) run together, in ONE decode stream, each
-    marked done as its last row lands (so its score starts while the others decode).
-    By hand the step also claims the pipeline first, raises on a failure and pushes what it wrote after. Returns 0,
-    ``kvt.pipeline.runner.OOM_EXIT`` when a node ran out of CUDA memory, else 1 when a node failed.
-
-    A tensor-parallel rank process (``kvt.pipeline.tensor_parallel``) runs the same nodes on every rank (rank 0 reads
-    the ledger and picks them; the others follow), and rank 0 alone claims, heartbeats, marks, writes and pushes; a
-    failed node fails the whole process group (a rank may be waiting in a collective), so the runner retries it."""
+    """``kvt step <key> --pipeline P``: run the node, then any further same-arm nodes the runner assigned this
+    process on the loaded models. Returns 0, ``OOM_EXIT`` on CUDA OOM, else 1; under TP rank 0 alone does ledger I/O."""
     import contextlib
     import time
     import traceback
@@ -1036,7 +1000,7 @@ def run_step(pipeline: Path, key: str, *, from_runner: bool, gpus: Gpus | None =
                 try:
                     if len(group) == 1:
                         node.run(_rank_context(node, p, led))
-                    else:   # generate evals of one arm: one decode stream, each node done as its last row lands
+                    else:   # generate evals of one arm: one decode stream
                         by_body = {id(n.body()): n for n in group}
                         EvalBody.run_group([n.body() for n in group], _rank_context(node, p, led),  # type: ignore[misc]
                                            on_done=lambda b, by=by_body: mark_done(by[id(b)]))
@@ -1046,8 +1010,7 @@ def run_step(pipeline: Path, key: str, *, from_runner: bool, gpus: Gpus | None =
                         raise
                     print(f"{node.key}: {'out of memory' if oom else 'failed'}:\n{traceback.format_exc()}", flush=True)
                     rc = OOM_EXIT if oom else rc or 1
-                    # only these nodes' auto knobs are halved (runner: Exit handling); every rank marks them, since a
-                    # rank-local OOM under tensor parallelism reaches the runner as torchrun's exit code
+                    # halve only these nodes' auto knobs; every rank marks them (a rank OOM exits via torchrun)
                     if oom and from_runner:
                         for n in group:
                             if str(n.key) not in marked:

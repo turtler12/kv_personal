@@ -1,35 +1,11 @@
-"""``kvt run | up | stop``: the one pipeline runner.
+"""``kvt run | up | stop``: the one pipeline runner (one per pod, held by a ``flock`` lock).
 
-``kvt run P [P2 ...]``: build and check each pipeline's DAG (``--plan`` stops here and prints what changed since the
-last run), take the pod's runner lock (one runner per pod), claim ``<durable>/WRITERS/<p>.json`` per pipeline
-(``kvt.store.writer``), take the pod's ledger, restore what the DAGs need, write ``runs/<p>/plan.json`` (information +
-the hand-off to ``kvt step``), snapshot the configs to ``<hot>/_hot/configs/<sha>/`` (step processes read only the
-snapshot, so a ``git pull`` or a config edit while the runner is live never changes a launched step), then tick every
-:data:`TICK_S` or as soon as a child exits. Several pipelines run as one DAG (a step key they share runs once, as the
-first pipeline's step), with logs, events and ``status.json`` per pipeline.
-
-* **Reconcile on start.** ``done()`` of every node is authoritative; ``running`` rows of a live ``kvt step`` process
-  are adopted, others requeued; failed / blocked / paused rows get fresh retries.
-* **Launch.** Ready steps in critical-path order get GPUs from the :class:`~kvt.pipeline.scheduler.Scheduler` and run
-  as ``python -m kvt step <key>`` in their own session (``torchrun`` when ``Resources.tp`` > 1), log
-  ``runs/<p>/logs/<step_id>/<pod>-<attempt>.log``. Ready eval / native / traces nodes no GPU (or OpenRouter
-  endpoint token) takes join a launched process of the same arm (:func:`arm_signature`).
-* **Failures.** A GPU OOM (rc :data:`OOM_EXIT`, or the ledger error :data:`OOM_ERROR` a batch process or a TP rank
-  writes) is retried at once at memory scale ``0.5 ** OOMs`` (:data:`~kvt.models.placement.MEM_SCALE_ENV`); the
-  second OOM widens the layout (:func:`wider`); a host OOM (cgroup ``oom_kill`` rose) fails at once. Signal kills,
-  NCCL / CUDA errors and transient I/O are retried (``retries``, ``retry_backoff_s``). A deterministic Python error
-  (:data:`DETERMINISTIC`) or the same error twice in a row fails at once; the error line is in the ledger and a
-  failure blocks every descendant except plots (drawn once their deps are done, failed or blocked; missing arms n/a).
-* **Busy GPUs.** Before a launch the runner reads ``nvidia-smi``: a GPU holding more than :data:`FOREIGN_GB` that no
-  step of this runner holds counts as busy until it is freed.
-* **I/O.** One thread does the claim heartbeat and every push (:class:`IoWorker`), and a final push at exit.
-* **Stop.** SIGTERM / SIGINT, ``kvt stop P`` or ``kvt stop '*' --pause``: no new launches, running steps are asked to
-  pause (training steps checkpoint, others get SIGTERM; SIGKILL to the whole process tree after
-  :data:`KILL_AFTER_S`), final push, claim released. ``kvt stop <glob> --pause|--finalize`` acts on single steps.
-
-Events go to the ledger and ``runs/<p>/events.<pod>.jsonl``; ``runs/<p>/status.json`` (``kvt.pipeline.status``) is
-what ``kvt status`` shows.
-"""
+``kvt run P [P2 ...]`` plans and checks the DAGs (``--plan`` stops there), claims ``<durable>/WRITERS/<p>.json``,
+restores inputs, writes ``runs/<p>/plan.json`` and snapshots configs to ``<hot>/_hot/configs/<sha>/`` (steps read only
+the snapshot), then ticks: ready steps get GPUs from the Scheduler and run as ``python -m kvt step <key>`` (``torchrun``
+when TP > 1); ready same-arm eval / native / traces nodes join a launched process. A GPU OOM retries at half memory
+scale, then wider; deterministic errors fail at once and block descendants (not plots). SIGTERM / ``kvt stop`` pauses
+steps (SIGKILL after :data:`KILL_AFTER_S`). ``kvt status`` reads ``runs/<p>/status.json``."""
 
 from __future__ import annotations
 
@@ -99,22 +75,16 @@ Command = Callable[[StepKey], Sequence[str]]
 
 
 def step_command(pipeline: Path, gpus: Gpus) -> Command:
-    """``python -m kvt step <key> --pipeline <pipeline> --from-runner --gpus <the runner's GPUs>`` with this
-    interpreter. A step process sees only its own devices (CUDA_VISIBLE_DEVICES), so it must plan with the runner's
-    GPU description, not detect its own: ``gpus = "auto"`` would otherwise give it another DAG (shard counts, plot
-    dependencies) than the runner's."""
+    """``kvt step <key> --from-runner`` argv; passes the runner's GPU description so the step plans the same DAG
+    (a step sees only its own devices)."""
     desc = [] if gpus.mem is None else ["--gpus", f"{gpus.count}x{gpus.mem / GB:.9f}"]
     return lambda key: [sys.executable, "-m", "kvt", "step", str(key), "--pipeline", str(pipeline), "--from-runner",
                         *desc]
 
 
 def visible_devices(gpus: Sequence[int], parent: str | None) -> str:
-    """The ``CUDA_VISIBLE_DEVICES`` of a step on the runner's planned devices ``gpus``. The runner plans on the devices
-    IT sees (``Gpus.detect`` counts ``0..n-1`` after its own ``CUDA_VISIBLE_DEVICES``), so a planned index ``g`` is
-    the ``g``-th entry of the runner's ``parent`` list (ids or UUIDs, verbatim), not physical GPU ``g``: two runners
-    started on ``0,1`` and ``2,3`` must not both land on physical GPUs 0-1. Unset / empty ``parent`` (a runner that
-    sees every device, or a CPU host planning a described pod), or a list too short for ``gpus`` (a ``--gpus``
-    description larger than what is visible; such a step fails on its devices anyway): the indices as they are."""
+    """``CUDA_VISIBLE_DEVICES`` for planned indices ``gpus``: entries of the runner's own ``parent`` list (not
+    physical ids); the indices as-is when ``parent`` is unset or too short."""
     entries = [e.strip() for e in (parent or "").split(",") if e.strip()]
     if entries and all(0 <= g < len(entries) for g in gpus):
         return ",".join(entries[g] for g in gpus)
@@ -155,17 +125,16 @@ def node_speed(ctx: PlanContext | None, node: Node, pipeline: PipelineConfig) ->
     return pipeline.speed
 
 
-# ------------------------------------------------------------------------------------------------- I/O thread
+# -- I/O thread
 class IoWorker:
-    """The runner's single durable-I/O thread: WRITER heartbeat, a push every ``push_every_s`` and on request (open
-    RowLogs included), resume slots only on a pause and in the final push."""
+    """The runner's single durable-I/O thread: WRITER heartbeat and periodic / requested pushes."""
 
     def __init__(self, rules: RunnerRules, pod: str, *, events: Callable[[str, Mapping[str, object]], None],
                  heartbeat_fn: Callable[[str], None], push_fn: Callable[..., object] | None = None,
                  clock: Callable[[], float] = time.time, poll_s: float = 1.0) -> None:
         self.rules, self.pod, self.events, self.clock, self.poll_s = rules, pod, events, clock, poll_s
         self.push_fn = sync.push_report if push_fn is None else push_fn
-        self.heartbeat_fn = heartbeat_fn   # (pod) -> None: kvt.store.writer.heartbeat of this pipeline
+        self.heartbeat_fn = heartbeat_fn
         self.lost: Exception | None = None
         self._wake = threading.Event()
         self._halt = threading.Event()
@@ -176,7 +145,7 @@ class IoWorker:
         self._thread = threading.Thread(target=self._loop, name="kvt-io", daemon=True)
 
     def _event(self, name: str, detail: Mapping[str, object]) -> None:
-        """Report an I/O event; never raises (a full disk also fails the ledger write: the thread must survive it)."""
+        """Report an I/O event; never raises (the thread must survive a full disk)."""
         try:
             self.events(name, detail)
         except Exception as e:  # noqa: BLE001 - reporting is best effort; stderr reaches the runner log
@@ -224,7 +193,7 @@ class IoWorker:
         return False if self.clock() - self._last["files"] >= self.rules.push_every_s else None
 
     def step(self) -> None:
-        """One iteration (the thread body; tests call it directly)."""
+        """One iteration of the thread body."""
         if self.lost is not None:
             return
         resume = self.due()
@@ -254,13 +223,13 @@ class IoWorker:
             self._push(True)
 
 
-# ------------------------------------------------------------------------------------------------- runner
+# -- runner
 BATCH_KINDS = frozenset({"eval", "native", "traces"})
 
 
 def arm_signature(node: Node) -> tuple[object, ...] | None:
-    """What a node's process loads (kind, pair, arm, model, backend, GPUs), for a local GPU or OpenRouter eval / native
-    / traces node (one process, one generator per endpoint); None for every other node (it never shares a process)."""
+    """What a local GPU or OpenRouter eval / native / traces node's process loads; None for nodes that never share
+    a process."""
     api = any(t.startswith("openrouter:") for t in node.res.tokens)
     if node.key.kind not in BATCH_KINDS or not (node.res.gpus or api):
         return None
@@ -281,12 +250,12 @@ class Member:
 @dataclass
 class _Child:
     key: StepKey
-    proc: subprocess.Popen[bytes] | None     # None: adopted from a previous runner (not our child)
+    proc: subprocess.Popen[bytes] | None     # None: adopted from a previous runner
     pid: int
     gpus: tuple[int, ...]
     log_path: Path | None
     beat: float
-    batch: list[StepKey] = field(default_factory=list)   # further nodes this process runs (module doc: Batches)
+    batch: list[StepKey] = field(default_factory=list)   # further nodes this process runs
     oom_kills: int | None = None                          # the cgroup's oom_kill count at launch
 
 
@@ -299,10 +268,8 @@ RESULT_KINDS = frozenset({"eval", "native", "score", "plot"})
 
 
 def unneeded_steps(dag: Dag, done: set[StepKey]) -> set[StepKey]:
-    """Not-done :data:`SKIPPABLE_KINDS` steps that nothing still needs: a not-done step is needed when nothing depends
-    on it (an output the pipeline wants) or a needed step depends on it (e.g. the stage-1 stats of a fitted map on a
-    pod that restored only the map are not needed). Re-evaluated at every runner start, so a step whose output
-    disappears makes its inputs needed again."""
+    """Not-done :data:`SKIPPABLE_KINDS` steps that neither are sinks nor feed a needed step (re-evaluated each
+    runner start)."""
     dependents: dict[StepKey, set[StepKey]] = {k: set() for k in dag.steps}
     for k, n in dag.steps.items():
         for d in n.deps:
@@ -319,8 +286,7 @@ def unneeded_steps(dag: Dag, done: set[StepKey]) -> set[StepKey]:
 
 
 class Runner:
-    """Ticks the DAG to completion (module doc). ``command`` builds a step's argv (tests pass fake steps); ``io`` =
-    the I/O thread (None: no WRITER heartbeat / pushes)."""
+    """Ticks the DAG to completion; ``command`` builds a step's argv, ``io`` is the I/O thread (None: no pushes)."""
 
     def __init__(self, dag: Dag, *, pipeline: PipelineConfig, rules: RunnerRules, ledger: Ledger,
                  scheduler: Scheduler, command: Command, ctx: PlanContext | None = None, io: IoWorker | None = None,
@@ -334,20 +300,20 @@ class Runner:
         for m in self.members:
             for k in m.dag.steps:
                 self.owner.setdefault(k, m)
-        self.gpu_probe = gpu_probe   # GB in use per GPU (:func:`gpu_used_gb`); None: no busy-GPU check
+        self.gpu_probe = gpu_probe   # None: no busy-GPU check
         self.cwd = paths.repo_root() if cwd is None else cwd
-        self.env = dict(env or {})   # extra environment of every step process (the config snapshot)
+        self.env = dict(env or {})
         self.pod = paths.pod_id()
         self.children: dict[StepKey, _Child] = {}
         self.not_before: dict[StepKey, float] = {}
         self.monitor = Monitor()
-        self.wide: dict[StepKey, tuple[int, int]] = {}   # layouts widened after OOMs (``Ledger.layout``)
+        self.wide: dict[StepKey, tuple[int, int]] = {}   # layouts widened after OOMs
         self._events_lock = threading.Lock()
         self.last_error: dict[StepKey, str] = {}
-        self.term_requested = False   # set by the SIGTERM / SIGINT handler; acted on in tick()
+        self.term_requested = False
         self._term_at: float | None = None
 
-    # -- events / status ----------------------------------------------------------------------------------------------
+    # -- events / status
     def event(self, key: StepKey | str | None, name: str, detail: Mapping[str, object] | None = None) -> None:
         line = self.ledger.event(key, name, detail)
         own = self.owner.get(key) if isinstance(key, StepKey) else None
@@ -361,7 +327,7 @@ class Runner:
     def write_status(self, force: bool = False, final: bool = False) -> None:
         self.monitor.write(self, force=force, final=final)
 
-    # -- start --------------------------------------------------------------------------------------------------------
+    # -- start
     def _done(self, node: Node) -> bool:
         try:
             return bool(node.done())
@@ -370,7 +336,7 @@ class Runner:
             return False
 
     def start(self) -> None:
-        """Reconcile the ledger with the DAG and the durable outputs (module doc)."""
+        """Reconcile the ledger with the DAG and the durable outputs."""
         led = self.ledger
         for k, n in self.dag.steps.items():
             led.ensure(k, n.phase)
@@ -393,13 +359,13 @@ class Runner:
                     led.mark(k, "done", finished=self.clock())
                     self.event(k, "done", {"verified": True})
                 continue
-            if k in unneeded:   # an input of finished outputs only (e.g. the stats of a fitted map): not rebuilt
+            if k in unneeded:   # an input of finished outputs only: not rebuilt
                 led.mark(k, "done", finished=self.clock())
                 self.event(k, "skipped", {"reason": "every step that needs it is done"})
                 continue
             led.clear_stop(k)
             fresh = st in ("failed", "blocked", "paused")
-            if fresh:   # a fresh set of retries starts from the planned layout at full memory
+            if fresh:   # fresh retries restart from the planned layout
                 led.clear_oom(k)
                 self.wide.pop(k, None)
             led.mark(k, "pending", pid=None, pgid=None, gpus=None, **({"attempt": 0} if fresh else {}))
@@ -414,11 +380,11 @@ class Runner:
         starts = [e for e in self.ledger.events(node.key) if e["event"] == "start"]
         owner_key = (starts[-1]["detail"].get("with") if starts else None) or str(node.key)   # type: ignore[union-attr]
         if f" step {owner_key} " not in cmdline_of(pid) + " ":   # not the process running this node (pid reused?):
-            stale = not isinstance(hb, int | float) or self.clock() - hb > self.rules.stale_after_s   # fresh hb keeps it
+            stale = not isinstance(hb, int | float) or self.clock() - hb > self.rules.stale_after_s
             if stale:
                 return False
         owner = next((c for c in self.children.values() if c.pid == pid), None)
-        if owner is not None:                 # another node of an adopted process (module doc: Batches)
+        if owner is not None:                 # another node of an adopted process
             owner.batch.append(node.key)
             self.event(node.key, "adopt", {"pid": pid, "with": str(owner.key)})
             return True
@@ -428,7 +394,7 @@ class Runner:
         self.event(node.key, "adopt", {"pid": pid, "gpus": list(gpus)})
         return True
 
-    # -- tick ---------------------------------------------------------------------------------------------------------
+    # -- tick
     def statuses(self) -> dict[StepKey, str]:
         rows = {r["step_key"]: r["status"] for r in self.ledger.rows()}
         return {k: str(rows.get(str(k), "pending")) for k in self.dag.steps}
@@ -437,13 +403,13 @@ class Runner:
         return self.ledger.meta(RUNNER_STOP) is not None or (self.io is not None and self.io.lost is not None)
 
     def on_signal(self) -> None:
-        """SIGTERM / SIGINT: the first pauses every step (:meth:`terminate` at the next tick), a second kills them."""
+        """SIGTERM / SIGINT: the first pauses every step at the next tick, a second kills them."""
         if self._term_at is not None:
             self._term_at = -float("inf")
         self.term_requested = True
 
     def terminate(self) -> None:
-        """Stop launching and pause every running step (module doc: Stop)."""
+        """Stop launching and pause every running step."""
         if self._term_at is not None:
             return
         self._term_at = self.clock()
@@ -456,8 +422,8 @@ class Runner:
                 signal_tree(c.pid, signal.SIGTERM)
 
     def _reap(self, now: float) -> None:
-        """After :meth:`terminate`: SIGTERM the training steps after :data:`TERM_AFTER_S`, SIGKILL every remaining
-        process tree after :data:`KILL_AFTER_S`."""
+        """After :meth:`terminate`: SIGTERM training steps after :data:`TERM_AFTER_S`, SIGKILL every process tree
+        after :data:`KILL_AFTER_S`."""
         if self._term_at is None:
             return
         waited = now - self._term_at
@@ -499,18 +465,14 @@ class Runner:
         return bool(waiting)
 
     def _ready(self, done: frozenset[StepKey], st: Mapping[StepKey, str]) -> list[StepKey]:
-        """Steps whose deps are done; a plot also once each dep is done, failed or blocked (its arms drawn n/a)."""
+        """Steps whose deps are done; a plot also once each dep is done, failed or blocked."""
         settled = done | {k for k, s in st.items() if s in ("failed", "blocked")}
         return [k for k, n in self.dag.steps.items() if k not in done
                 and all(d in (settled if k.kind == "plot" else done) for d in n.deps)]
 
     def _needed(self, done: frozenset[StepKey]) -> set[StepKey]:
-        """Steps still worth running: not done, and a result (:data:`RESULT_KINDS`: never skipped, like
-        :func:`unneeded_steps`), a sink (nothing depends on it) or a dependency of a needed step. An INPUT step whose
-        every consumer is done is skipped: on a fresh pod the restore brings a finished map but not the stats it was
-        fitted from (55 GB of moments; recomputing them cost ~30 GPU-min and 110 GB of disk). A not-done eval is run
-        even when its plot reads done (2026-10-24: a re-keyed LoCoMo eval under an already drawn plot left the
-        runner idle with the eval pending)."""
+        """Not-done steps that are results (:data:`RESULT_KINDS`), sinks, or deps of a needed step; inputs whose
+        consumers are all done are skipped."""
         users: dict[StepKey, list[StepKey]] = defaultdict(list)
         for k, n in self.dag.steps.items():
             for d in n.deps:
@@ -526,8 +488,7 @@ class Runner:
         return {k for k in self.dag.steps if need(k)}
 
     def _batches(self, placed: Sequence[Assignment], left: Sequence[StepKey]) -> dict[StepKey, list[StepKey]]:
-        """Ready nodes no GPU takes now (``left``, priority order), each given to the least loaded process launched
-        now on the same arm (module doc: Batches)."""
+        """Give each ready node no GPU takes now to the least loaded process launched now on the same arm."""
         out: dict[StepKey, list[StepKey]] = {a.key: [] for a in placed}
         owners: dict[object, list[StepKey]] = defaultdict(list)
 
@@ -559,7 +520,7 @@ class Runner:
         env["OMP_NUM_THREADS"] = env["MKL_NUM_THREADS"] = str(max(1, res.cpu_threads // ranks))
         env[MEM_SCALE_ENV] = str(0.5 ** self.ledger.ooms(k))
         argv = list(own.command(k))
-        if ranks > 1:   # a tensor-parallel step: one rank process per GPU under torchrun (module doc: Launch)
+        if ranks > 1:   # tensor parallel: one rank process per GPU under torchrun
             from kvt.models.placement import SOURCE_TP_ENV
             from kvt.pipeline.tensor_parallel import torchrun_argv
 
@@ -667,8 +628,7 @@ class Runner:
                 self.ledger.mark(d, "blocked", error=f"blocked by failed {k}")
 
     def _oom_retry(self, node: Node, attempt: int, rc: int | None, why: str) -> bool:
-        """Requeue ``node`` at once after a GPU OOM, at half the memory scale, the second time on a wider layout;
-        False when neither is left (module doc: Exit handling)."""
+        """Requeue ``node`` after a GPU OOM at half memory scale, then on a wider layout; False when neither is left."""
         k, led = node.key, self.ledger
         self.not_before.pop(k, None)
         n = led.add_oom(k)
@@ -689,8 +649,7 @@ class Runner:
         return True
 
     def _splits(self, node: Node, n: int) -> bool:
-        """Whether ``node``'s receiver may run tensor parallel over ``n`` GPUs (its plan allows it and the heads
-        split)."""
+        """Whether ``node``'s receiver may run tensor parallel over ``n`` GPUs."""
         a, own = node.spec.args, self.owner[node.key]
         ctx = own.ctx
         if ctx is None or node.key.kind == "control" or str(a.get("arm", "")).startswith("control") \
@@ -711,13 +670,13 @@ class Runner:
         return mode is not None and not (node.key.kind == "fit" and mode == "experts")
 
     def _res(self, k: StepKey) -> Resources:
-        """``k``'s resources: as planned, or as widened after OOMs (``Ledger.layout``)."""
+        """``k``'s resources: as planned, or as widened after OOMs."""
         res = self.dag.steps[k].res
         wide = self.wide.get(k)
         return res if wide is None else _with_layout(res, *wide)
 
     def _foreign_busy(self) -> None:
-        """Mark GPUs that hold more than :data:`FOREIGN_GB` without a step of ours as busy in the scheduler."""
+        """Mark GPUs holding more than :data:`FOREIGN_GB` without a step of ours as busy."""
         assert self.gpu_probe is not None
         used = self.gpu_probe(self.sched.gpus, os.environ.get("CUDA_VISIBLE_DEVICES"))
         mine = {g for c in self.children.values() for g in c.gpus}
@@ -726,9 +685,9 @@ class Runner:
             self.event(None, "gpus_busy", {"gpus": sorted(busy), "used_gb": {str(g): round(used[g], 1) for g in busy}})
         self.sched.foreign = busy
 
-    # -- loop ---------------------------------------------------------------------------------------------------------
+    # -- loop
     def _wait(self) -> None:
-        """Sleep until the next tick, or until one of our children exits (its dependents launch at once)."""
+        """Sleep until the next tick or until one of our children exits."""
         end = time.monotonic() + self.tick_s
         while (left := end - time.monotonic()) > 0:
             if self.term_requested and self._term_at is None:
@@ -744,7 +703,7 @@ class Runner:
         if any(s == "failed" for s in st.values()):
             return EXIT_FAILED
         done = frozenset(k for k, s in st.items() if s == "done")
-        if not self._needed(done):              # every step done, or only steps nothing needs (_needed)
+        if not self._needed(done):              # all done, or only unneeded steps left
             return EXIT_OK
         return EXIT_STOPPED
 
@@ -775,8 +734,7 @@ def _log_tail(path: Path | None) -> str:
 
 
 def wider(res: Resources, pod: int, tp_ok: Callable[[int], bool] = lambda n: False) -> Resources | None:
-    """The next layout after repeated OOMs, within ``pod``: twice the tensor-parallel degree when the step is tensor
-    parallel or one GPU whose receiver splits (``tp_ok``), else a layer split over twice the GPUs."""
+    """Next layout after repeated OOMs within ``pod``: double TP degree if possible, else double the layer split."""
     gpus = min(pod, 2 * max(1, res.gpus))
     pow2 = 1 << (gpus.bit_length() - 1)
     if res.tp > 1 or (res.gpus == 1 and pow2 > 1 and tp_ok(pow2)):
@@ -790,7 +748,7 @@ def _with_layout(res: Resources, gpus: int, tp: int) -> Resources:
 
 
 def gpu_used_gb(count: int, parent: str | None) -> dict[int, float]:
-    """GB in use on each of the runner's ``count`` GPUs (``nvidia-smi``, no CUDA context); {} when unreadable."""
+    """GB in use on each of ``count`` GPUs (``nvidia-smi``, no CUDA context); {} when unreadable."""
     try:
         out = subprocess.run(["nvidia-smi", "--query-gpu=index,uuid,memory.used", "--format=csv,noheader,nounits"],
                              capture_output=True, text=True, timeout=10, check=True).stdout
@@ -807,8 +765,7 @@ def gpu_used_gb(count: int, parent: str | None) -> dict[int, float]:
 
 
 def error_line(tail: str, key: StepKey | None = None) -> str:
-    """The last exception line of a step log's tail (the part after ``<key>: failed`` when present), skipping
-    torchrun's own ``ChildFailedError``; "" when there is none."""
+    """The last exception line of a step log tail, skipping torchrun's ``ChildFailedError``; "" when none."""
     marker = None if key is None else f"{key}: failed"
     if marker and marker in tail:
         tail = tail[tail.rindex(marker):]
@@ -850,7 +807,7 @@ def process_tree(pid: int) -> list[int]:
 
 
 def signal_tree(pid: int, sig: int) -> None:
-    """Send ``sig`` to ``pid``'s process groups and every process of its tree (torchrun ranks included)."""
+    """Send ``sig`` to ``pid``'s process groups and every process of its tree."""
     tree = process_tree(pid)
     own = os.getpgid(0)
     groups = set()
@@ -865,10 +822,9 @@ def signal_tree(pid: int, sig: int) -> None:
             os.kill(p, sig)
 
 
-# ------------------------------------------------------------------------------------------------- entry points
+# -- entry points
 def restrict(dag: Dag, kinds: Iterable[str], match: str = "*") -> Dag:
-    """The sub-DAG of the given step kinds (all when empty) whose logical id matches ``match``, plus everything they
-    depend on."""
+    """The sub-DAG of the given kinds (all when empty) whose id matches ``match``, plus their dependencies."""
     kinds = set(kinds)
     want = {k for k in dag.steps if (not kinds or k.kind in kinds) and fnmatch.fnmatchcase(k.name, match)}
     todo = list(want)
@@ -898,7 +854,7 @@ def _receiver(node: Node) -> str | None:
 
 
 def _own_units(node: Node) -> tuple[str, ...]:
-    """The resume units a done node owns: a stats node only its mid-pass moments unit, a fit / control all of its."""
+    """The resume units a done node owns: a stats node only its moments unit, a fit / control all."""
     if node.key.kind == "stats":
         fi = getattr(node.body(), "fi", None)
         job = None if fi is None else fi.resume_jobs.get("moments")
@@ -907,8 +863,7 @@ def _own_units(node: Node) -> tuple[str, ...]:
 
 
 def release_hot(dag: Dag, key: StepKey, statuses: Mapping[StepKey, str]) -> list[Path]:
-    """Delete the hot caches a done node leaves behind: its own resume units and its receiver's teacher memo, each
-    unless a not-done node of the plan still uses it. Returns the removed paths."""
+    """Delete a done node's hot resume units and teacher memo unless a not-done node uses them; returns the paths."""
     import shutil
 
     node = dag.steps[key]
@@ -929,7 +884,7 @@ def release_hot(dag: Dag, key: StepKey, statuses: Mapping[StepKey, str]) -> list
 
 
 def _runtime_pins() -> set[str]:
-    """Data pins benches and scorers read by constant name (not named in any config)."""
+    """Data pins benches and scorers read by constant name."""
     from kvt.evals.benches.deveval_build import EVAL_PIN
     from kvt.evals.benches.locomo import LOCOMO_PIN
     from kvt.evals.benches.longctx import LONGCTX_PIN
@@ -941,7 +896,7 @@ def _runtime_pins() -> set[str]:
 
 
 def plan_data_rels(dag: Dag) -> list[str]:
-    """``data/<pin>`` of the durable pins the plan's configs name (quoted in their repr) plus :func:`_runtime_pins`."""
+    """``data/<pin>`` of the durable pins the plan's configs name, plus :func:`_runtime_pins`."""
     try:
         have = sorted(os.listdir(paths.durable("data")))
     except OSError:
@@ -953,7 +908,7 @@ def plan_data_rels(dag: Dag) -> list[str]:
 
 
 def runner_lock_path() -> Path:
-    """The pod's runner lock (one runner per ledger), held with ``flock`` for the runner's lifetime."""
+    """The pod's runner lock file (one runner per ledger)."""
     return paths.ledger_path().with_name("runner.lock")
 
 
@@ -979,7 +934,7 @@ def runner_lock() -> Iterator[bool]:
 
 
 def lock_holder() -> str | None:
-    """The pid recorded by the live runner holding the lock ("?" when unreadable), None when no runner runs."""
+    """The pid of the live runner holding the lock ("?" when unreadable), None when none runs."""
     with runner_lock() as got:
         if got:
             return None
@@ -990,7 +945,7 @@ def lock_holder() -> str | None:
 
 
 def restore_token_tables() -> None:
-    """Restore the durable eval token tables before planning (best effort: a plan builds what is missing)."""
+    """Restore the durable eval token tables before planning (best effort)."""
     try:
         rep = sync.restore_report([paths.TOKEN_TABLES])
     except (sync.DurableUnavailable, paths.RootNotSet, OSError, ValueError) as e:
@@ -1001,10 +956,8 @@ def restore_token_tables() -> None:
 
 
 def restore_pipeline(dag: Dag) -> sync.SyncReport:
-    """Fresh-pod restore (durable -> hot): the plan's data pins, ``runs/<p>/`` (no logs), the rels of the training
-    nodes, then of the result nodes (a mapped arm's rels name the map record restored before), their big files
-    (maps, control weights), then the resume state of the nodes still not done. A body that cannot name its rels
-    without a data file it reads gets all of ``data/`` first."""
+    """Fresh-pod restore (durable -> hot): data pins, ``runs/<p>/``, training then result node rels and big
+    files, then resume state of nodes not done."""
     sync.probe()
     rep = sync.restore_report([*plan_data_rels(dag), paths.run_rel(dag.pipeline), paths.TOKEN_TABLES],
                               probe_first=False)
@@ -1032,7 +985,7 @@ def restore_pipeline(dag: Dag) -> sync.SyncReport:
 
 
 def frozen_plan(pipeline: str) -> dict[str, object] | None:
-    """The last run's ``runs/<p>/plan.json`` on hot, None before the first run (or with no hot root)."""
+    """The last run's ``runs/<p>/plan.json`` on hot, or None."""
     try:
         path = paths.hot(paths.run_plan_rel(pipeline))
     except paths.RootNotSet:
@@ -1041,8 +994,7 @@ def frozen_plan(pipeline: str) -> dict[str, object] | None:
 
 
 def snapshot_configs(ctxs: Sequence[PlanContext]) -> Path:
-    """Copy the configs tree the pipelines ``ctxs`` were loaded from, plus their pipeline files, to the content-addressed
-    ``<hot>/_hot/configs/<sha>/`` (kept: live steps of an older snapshot still read theirs); returns that root."""
+    """Copy the configs tree and pipeline files to content-addressed ``<hot>/_hot/configs/<sha>/``; returns it."""
     roots = {configs_root(c.path) or paths.configs_dir() for c in ctxs}
     if len(roots) != 1:
         raise ValueError(f"the pipelines of one runner must share one configs tree, got {sorted(map(str, roots))}")
@@ -1071,8 +1023,7 @@ def snapshot_configs(ctxs: Sequence[PlanContext]) -> Path:
 
 @dataclass
 class Planned:
-    """The DAG ``kvt step`` runs nodes of: rebuilt with :func:`kvt.pipeline.dag.nodes` (``kvt run`` checked the
-    configs; from the runner they are its snapshot)."""
+    """The DAG ``kvt step`` runs nodes of (rebuilt via :func:`kvt.pipeline.dag.nodes`)."""
 
     dag: Dag
     ctx: PlanContext
@@ -1086,15 +1037,13 @@ class Planned:
 
 
 def planned(pipeline: Path, gpus: Gpus | None = None) -> Planned:
-    """For ``kvt step <key> --pipeline P [--gpus NxGB]``: the pipeline's DAG (on the runner's GPUs when given; eval
-    sizes from the last plan.json)."""
+    """The pipeline's DAG for ``kvt step`` (on the runner's GPUs when given; eval sizes from the last plan.json)."""
     ctx = load_context(Path(pipeline), gpus=gpus)
     return Planned(nodes(ctx, frozen_plan(ctx.pipeline.name)), ctx)
 
 
 def step_context(node: Node, ctx: PlanContext, ledger: Ledger, log_fn: Callable[[str], None] = print) -> StepContext:
-    """The ``StepContext`` a step body runs with: devices 0..gpus-1 (after CUDA_VISIBLE_DEVICES; widened after OOMs,
-    ``Ledger.layout``), the pipeline + pair speed knobs, the roots and the attempt number."""
+    """The ``StepContext`` a step body runs with: devices, speed knobs, roots and attempt number."""
     row = ledger.row(node.key) or {}
     wide = ledger.layout(node.key)
     gpus = node.res.gpus if wide is None else wide[0]
@@ -1105,8 +1054,7 @@ def step_context(node: Node, ctx: PlanContext, ledger: Ledger, log_fn: Callable[
 
 def _members(pipelines: Sequence[Path], gpus: str | None, kinds: tuple[str, ...], match: str
              ) -> tuple[list[tuple[PlanContext, Dag, Dag]], Dag] | None:
-    """(ctx, full plan, restricted plan) per pipeline and their union DAG (a step key shared by several pipelines
-    runs once); None after printing the plan errors."""
+    """(ctx, full plan, restricted plan) per pipeline and their union DAG; None after printing plan errors."""
     from kvt.models.placement import Gpus
 
     out, issues = [], []
@@ -1142,10 +1090,8 @@ def _members(pipelines: Sequence[Path], gpus: str | None, kinds: tuple[str, ...]
 
 def run(pipeline: Path | Sequence[Path], *, plan_only: bool, takeover: bool, replan: bool = False,
         kinds: Iterable[str] = (), restore: bool = True, gpus: str | None = None, match: str = "*") -> int:
-    """``kvt run P [P2 ...]``: plan, then (unless ``plan_only``) lock, claim, restore, snapshot and run (module doc);
-    several pipelines run as one DAG on this pod's GPUs. ``kinds`` / ``match`` restrict the run to those step kinds /
-    logical ids and their dependencies. ``replan`` is accepted and ignored (the current plan always runs). ``gpus``
-    (``"<n>x<GB>"``, ``plan_only`` only) plans for another pod."""
+    """``kvt run P [P2 ...]``: plan, then (unless ``plan_only``) lock, claim, restore, snapshot and run as one DAG.
+    ``kinds`` / ``match`` restrict the run; ``replan`` is ignored; ``gpus`` plans for another pod (``plan_only``)."""
     from kvt.store import atomic, writer
 
     del replan
@@ -1252,7 +1198,7 @@ def run(pipeline: Path | Sequence[Path], *, plan_only: bool, takeover: bool, rep
 
 
 def _beat_claims(names: Sequence[str], pod: str, every_s: float, halt: threading.Event) -> None:
-    """Heartbeat the claims every ``every_s`` on their own thread, so a long push never lets them look stale."""
+    """Heartbeat the claims every ``every_s`` on their own thread."""
     from kvt.store import writer
 
     while not halt.wait(every_s):
@@ -1262,9 +1208,7 @@ def _beat_claims(names: Sequence[str], pod: str, every_s: float, halt: threading
 
 
 def up(pipelines: Sequence[Path], *, takeover: bool = False, wait_s: float = UP_WAIT_S) -> int:
-    """``kvt up P [P2 ...]``: start ``kvt run P [P2 ...]`` detached (own session, log ``<hot>/_hot/runner-<p>.log``;
-    it plans, claims, restores and runs) and return once it holds the pod (or with its exit code and log tail when it
-    stops first). Refused while a runner is alive on this pod."""
+    """``kvt up P [P2 ...]``: run ``kvt run`` detached; return once it holds the pod or exits (refused if one runs)."""
     pid = lock_holder()
     if pid is not None:
         print(f"a runner is already alive on this pod: pid {pid}, pipelines {Ledger().meta('pipeline')!r} "
@@ -1296,8 +1240,8 @@ def up(pipelines: Sequence[Path], *, takeover: bool = False, wait_s: float = UP_
 
 
 def stop(pattern: str, *, mode: Literal["finalize", "pause"]) -> int:
-    """``kvt stop <glob> --finalize|--pause`` (module doc). The glob matches step keys (``fit-*``, a full key) or
-    kinds; ``*`` or the runner's pipeline (file or name) stops the runner too. Returns 0, or 1 when nothing matched."""
+    """``kvt stop <glob> --finalize|--pause``: glob over step keys or kinds; ``*`` or the pipeline stops the runner.
+    Returns 0, or 1 when nothing matched."""
     ledger = Ledger()
     if pattern != "*" and Path(pattern).stem in (ledger.meta("pipeline") or "").split(","):
         pattern = "*"

@@ -1,32 +1,8 @@
-"""The eval step body: (EvalSpec, ArmId, n, item set, shard) -> the result RowLog, resumable (todo = wanted -
-present).
-
-:func:`run_eval` loads what the arm needs (decoding model, source + map for mapped arms, the control weights, a local
-or OpenRouter generator) and calls :func:`run_loaded`, which does the work on already loaded objects (tests drive it
-with toy adapters). :func:`run_works` runs several evals of one arm (a batched step process): choice evals one after
-another, every generate / traces eval in ONE generator call, each eval closed (and its node marked done) when its
-last row lands:
-
-1. Items: a pipeline node passes its own (``EvalWork.ids``: the pair's D29 set of answered items, its shard, the
-   windows; ``kvt.pipeline.steps.EvalBody.wanted``); otherwise the eval's items on ``items`` in fill order
-   (``kvt.evals.protocol.eval_items``; traces: the task split), the first ``n`` (n clips the item count), then this
-   shard's part (``generate.shard_items``), then only the items whose prompt plus largest decode fits the arm's window
-   (``kvt.evals.lengths.within_window``; the rest are beyond it and never run, so no prompt is truncated and no
-   budget clipped).
-2. File: ``results/<eval>/<arm segment>/<result_key>[.shard<i>].jsonl`` on hot; rows already in the base file or any
-   shard count as present, so a larger n, another shard count or a crash resumes without redoing a row.
-3. Prompts in the decoding model's format (``build_prompt``; forked workers over 64 items); each item's prefix per
-   arm (``arms.prefix_provider``, keyed by the prefix ids so a document's questions share one build), jobs grouped by
-   document.
-4. Mode: ``choice`` (local) -> ``choice.run_choice``; ``generate`` -> first pass + retry in one stream
-   (``generate.GenPlan``); ``traces`` -> first pass only, ids kept, local only. Rows stream into the RowLog (flushed every 32 rows / 30 s, on SIGTERM and at close).
-
-The header is written with the first row (an OpenRouter arm's ``served_pin`` is that row's served endpoint; later
-rows that drift raise in the generator). Returns the base result path (the shard files sit next to it).
-
-Tensor parallelism (``docs/TP.md``): every rank runs the same items (rank 0's stored rows decide what is left) and
-computes the same rows (identical logits, seeded sampling); rank 0 alone writes them. A mapped arm's map is checked
-against its digest, then sharded to the receiver rank's heads (``SlotMap.shard``).
+"""The eval step body: (EvalSpec, ArmId, n, item set, shard) -> the result RowLog, resumable (todo = wanted - present).
+:func:`run_eval` loads the arm and calls :func:`run_loaded` (tests drive it with toy adapters); :func:`run_works` runs
+several evals of one arm, all generate / traces evals in ONE generator call. Only items fitting the arm's window run
+(never truncated); rows in the base file or any shard count as present. Under TP every rank computes the same rows
+and rank 0 alone writes them.
 """
 
 from __future__ import annotations
@@ -72,9 +48,9 @@ J = TypeVar("J")
 
 @dataclass
 class Loaded:
-    """What one eval step decodes with. ``decoder`` = the local decoding model (choice; local generate / traces;
-    control arms: the adapted source); ``source`` + ``slot_map`` = mapped arms; ``generator`` = generate / traces;
-    ``tok`` = the decoding model's tokenizer; ``served`` = provenance of local rows."""
+    """What one eval step decodes with: ``decoder`` (local decoding model; control: the adapted source), ``source`` +
+    ``slot_map`` (mapped arms), ``generator`` (generate / traces), ``tok``, ``served`` (provenance of local rows).
+    """
 
     model: ModelSpec
     tok: PreTrainedTokenizerBase
@@ -87,8 +63,7 @@ class Loaded:
 
 def wanted_items(eval_id: str, all_items: Sequence[BenchItem], n: int, *, shard: int | None,
                  n_shards: int) -> list[BenchItem]:
-    """The items one step runs, of the eval's items ``all_items`` in fill order (``kvt.evals.protocol.eval_items``):
-    the first ``n``, then shard ``shard`` of ``n_shards``."""
+    """The items one step runs of ``all_items`` (fill order): the first ``n``, then shard ``shard`` of ``n_shards``."""
     if (shard is None) != (n_shards == 1) or (shard is not None and not 0 <= shard < n_shards):
         raise ValueError(f"bad shard {shard} of {n_shards}")
     if n > len(all_items):
@@ -107,8 +82,7 @@ def _env() -> dict[str, str]:
 
 @functools.cache
 def git_commit() -> str:
-    """The commit of the git checkout this ``kvt`` runs from (12 hex, ``+dirty`` when tracked files differ from it),
-    recorded in every result header (never keyed); ``unknown`` outside a checkout (e.g. a synced copy)."""
+    """Commit of this ``kvt`` checkout (12 hex, ``+dirty`` if tracked files differ; ``unknown`` outside a checkout)."""
     import subprocess
 
     repo = ["git", "-C", str(Path(__file__).resolve().parents[2])]
@@ -131,8 +105,7 @@ def _by_document(jobs: list[J], key: Callable[[J], str]) -> list[J]:
 
 
 class _Writer:
-    """Opens the RowLog at the first row (so an OpenRouter header carries that row's pin). A tensor-parallel rank
-    other than 0 counts its rows and writes nothing (rank 0 writes the same rows)."""
+    """Opens the RowLog at the first row (so an OpenRouter header carries its pin); TP ranks != 0 only count rows."""
 
     def __init__(self, path: Path, header: dict[str, object], pin_from_rows: bool) -> None:
         self.path, self.header, self.pin_from_rows = path, header, pin_from_rows
@@ -162,9 +135,7 @@ class _Writer:
 
 @dataclass(frozen=True)
 class EvalWork:
-    """One eval node of a step process: the eval, its item set, ``n`` and shard. ``on_done`` runs once its rows are
-    complete and flushed (generate mode: when its last row lands, so its score can start while other evals of the
-    process still decode)."""
+    """One eval node of a step process. ``on_done`` runs once its rows are complete and flushed."""
 
     spec: EvalSpec
     items: ItemSet
@@ -172,15 +143,15 @@ class EvalWork:
     shard: int | None = None
     n_shards: int = 1
     on_done: Callable[[], None] = lambda: None
-    tokens: int | None = None          # the step's planned sequence size (node args): items beyond it stay pending
-    ids: tuple[str, ...] | None = None  # a pipeline node's items (its D29 pair set, shard and windows applied)
+    tokens: int | None = None          # items beyond the step's planned size stay pending
+    ids: tuple[str, ...] | None = None  # a pipeline node's own item set
 
 
 def run_loaded(spec: EvalSpec, arm: ArmId, loaded: Loaded, *, models: Mapping[str, ModelSpec], n: int,
                items: ItemSet, shard: int | None, n_shards: int, speed: SpeedConfig, rules: GlobalsConfig,
                code_commit: str | None = None,
                root: Callable[[str], Path] = paths.hot) -> Path:
-    """The step body of one eval on loaded objects (:func:`run_works`); returns its base result path."""
+    """The step body of one eval on loaded objects; returns its base result path."""
     return run_works([EvalWork(spec, items, n, shard, n_shards)], arm, loaded, models=models, speed=speed,
                      rules=rules, code_commit=code_commit, root=root)[0]
 
@@ -188,10 +159,9 @@ def run_loaded(spec: EvalSpec, arm: ArmId, loaded: Loaded, *, models: Mapping[st
 def run_works(works: Sequence[EvalWork], arm: ArmId, loaded: Loaded, *, models: Mapping[str, ModelSpec],
               speed: SpeedConfig, rules: GlobalsConfig, code_commit: str | None = None,
               root: Callable[[str], Path] = paths.hot) -> list[Path]:
-    """The step bodies of ``works`` (evals of one arm) on loaded objects (module doc). Choice evals run one after
-    another; every generate / traces eval shares ONE generator call (``generate.run_plans``: first passes and
-    retries of all of them in one stream). ``root`` maps a relpath to its location (hot by default). Returns each
-    work's base result path."""
+    """Step bodies of ``works`` (evals of one arm): choice evals sequentially, generate / traces in ONE generator call.
+    ``root`` maps a relpath to its location (hot by default). Returns each work's base result path.
+    """
     gen = loaded.generator
     writers: list[_Writer] = []
     plans: list[GenPlan] = []
@@ -237,7 +207,7 @@ def run_works(works: Sequence[EvalWork], arm: ArmId, loaded: Loaded, *, models: 
             gjobs = _by_document([GenJob(it, p, prefix(spec, p)) for it, p in prompts],
                                  key=lambda j: j.prefix.key if j.prefix is not None else j.item.id)
             ctx = RowContext(spec=spec, arm=arm, rules=rules, fmt=for_spec(loaded.model, loaded.tok),
-                             sampling=models[arm.model].sampling,   # the decoding model's (as result_key hashes)
+                             sampling=models[arm.model].sampling,   # as result_key hashes
                              keep_ids=spec.mode == "traces" or w.items != "eval")
             plans.append(GenPlan(ctx, gjobs, stop_ids=stop_ids(ctx.fmt, loaded.tok), have=have, sink=writer,
                                  on_done=finish))
@@ -253,14 +223,13 @@ def run_works(works: Sequence[EvalWork], arm: ArmId, loaded: Loaded, *, models: 
 
 def _open(w: EvalWork, arm: ArmId, loaded: Loaded, *, models: Mapping[str, ModelSpec], rules: GlobalsConfig,
           code_commit: str | None, root: Callable[[str], Path]) -> tuple[list, dict[str, ResultRow], _Writer, Path]:
-    """One work's unfinished items with their prompts, its stored rows, its RowLog writer and base path (module doc,
-    1-3)."""
+    """One work's unfinished items with prompts, its stored rows, its RowLog writer and base path."""
     spec, items = w.spec, w.items
     bench = get_bench(spec.bench)
     if spec.mode == "traces" and (items == "eval" or arm.backend.kind != "hf"):
         raise ValueError(f"{spec.id}: traces run locally on task_train / task_val (ids are trained on as generated)")
     every = eval_items(spec, bench, items, rules=rules)
-    if w.ids is not None:              # the node's own item set (kvt.pipeline.steps.EvalBody.wanted: D29, windows)
+    if w.ids is not None:
         keep = set(w.ids)
         wanted = [it for it in every if it.id in keep]
     else:
@@ -274,10 +243,10 @@ def _open(w: EvalWork, arm: ArmId, loaded: Loaded, *, models: Mapping[str, Model
                      spec.id, arm.label, len(wanted) - len(fit), len(wanted), limit)
         wanted = fit
     fields = arm_fields(arm, models)
-    sampling = models[arm.model].sampling   # the decoding model's profiles
+    sampling = models[arm.model].sampling
     rkey = result_key(spec=spec, bench_version=bench.version, items=items, arm=fields, sampling=sampling, rules=rules)
     base = root(paths.result_rel(spec.id, arm.path_segment(), rkey))
-    old_header, old_rows = tp.agree_obj(read_with_shards(base) if tp.is_main else None)   # rank 0's rows
+    old_header, old_rows = tp.agree_obj(read_with_shards(base) if tp.is_main else None)
     have = {rid: ResultRow.from_json(r) for rid, r in old_rows.items()}
     pin = old_header.get("served_pin") if old_header else None
     header = ResultHeader(format=RESULTS_FORMAT, result_key=rkey, eval_id=spec.id, bench=spec.bench,
@@ -295,7 +264,7 @@ def _open(w: EvalWork, arm: ArmId, loaded: Loaded, *, models: Mapping[str, Model
                                              for r in have.values()), None)
         held = getattr(gen, "served_pin", None)
         if pin and held is None:
-            gen.served_pin = pin   # type: ignore[attr-defined]  # drift vs the stored rows raises
+            gen.served_pin = pin   # type: ignore[attr-defined]
         elif pin and dict(pin) != dict(held):   # a batched process's generator serves every eval of the endpoint
             raise ValueError(f"{spec.id} {arm.label}: stored rows were served by {pin}, this generator by {held}")
 
@@ -310,19 +279,18 @@ def _open(w: EvalWork, arm: ArmId, loaded: Loaded, *, models: Mapping[str, Model
     build = functools.partial(build_prompt, spec, model=loaded.model, tok=loaded.tok, qonly=qonly)
     import torch
 
-    workers = torch.get_num_threads()   # the step's CPU share (the runner's OMP_NUM_THREADS)
+    workers = torch.get_num_threads()
     built = fork_map(build, todo, workers) if len(todo) > 64 else [build(it) for it in todo]
     return list(zip(todo, built, strict=True)), have, writer, base
 
 
-# ------------------------------------------------------------------------------------------------- loading
+# ---- loading
 def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Mapping[str, ModelSpec],
              speed: SpeedConfig, rules: GlobalsConfig, devices: tuple[str, ...] | None = None,
              tokens: int | None = None) -> Loaded:
-    """Load the arm's models (module doc). Native / qonly: the model on its layout (``placement.step_layout``) or
-    the OpenRouter generator; mapped: source and receiver on the pair's layout + the map; control:
-    the source with its control weights. ``devices`` overrides every placement (CPU
-    runs). ``tokens`` = the sequence size the layout is planned for (the step's node args; None: ``stage_tokens``)."""
+    """Load the arm's models on their layout (or the OpenRouter generator); mapped: source + receiver + map; control:
+    source with control weights. ``devices`` overrides placement; ``tokens`` = sequence size the layout is planned for.
+    """
     from kvt.models import registry
     from kvt.models.placement import map_gpu_bytes, stage_tokens, step_layout
 
@@ -354,13 +322,13 @@ def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Map
             raise ValueError(f"{arm.label}: map digest {slot_map.digest()} != arm digest {arm.map_digest}")
         from kvt.maps import tokfeat
 
-        tokfeat.enable(source, tokfeat.map_kind(slot_map))   # a map reading token features: lookups of the ids
+        tokfeat.enable(source, tokfeat.map_kind(slot_map))
         from kvt.models.gemma4 import enable_type_bands_for
 
-        enable_type_bands_for(source, {s for lm in slot_map.layers for _, s in lm.inputs})   # a type-band map
+        enable_type_bands_for(source, {s for lm in slot_map.layers for _, s in lm.inputs})
         assert arm.map_dtype is not None
-        slot_map = slot_map.shard(getattr(decoder, "tp", None))   # tensor parallel: the receiver rank's heads only
-        src = source   # each layer map on the device of its first source layer, cast once to the eval's map dtype
+        slot_map = slot_map.shard(getattr(decoder, "tp", None))
+        src = source   # cast once to the eval's map dtype
         slot_map = slot_map.to(lambda m: src.layer_devices[m.inputs[0][0]], MAP_DTYPES[arm.map_dtype])
     else:
         place = Placement(devices) if devices else step_layout(None, model, size,
@@ -372,7 +340,7 @@ def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Map
             from kvt.controls.finetune import apply_control
 
             decoder = apply_control(decoder, paths.hot(paths.control_rel(pair.name, arm.control_key)))
-    if hasattr(decoder, "record_inputs"):   # hybrid adapters: the decoder never calls to_slots (kvt/models/qwen3_5.py)
+    if hasattr(decoder, "record_inputs"):   # hybrid adapters: the decoder never calls to_slots
         decoder.record_inputs = False
     from kvt.gen.local import LocalGenerator, served_hf
 

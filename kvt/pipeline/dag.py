@@ -1,47 +1,11 @@
-"""The pipeline DAG: built on CPU from a ``PipelineConfig`` plus the pair, model, eval, endpoint, prompt-set and globals
-configs, and checked by ``kvt run --plan`` before anything runs.
+"""The pipeline DAG: built on CPU from a ``PipelineConfig`` and the configs it names; ``kvt run --plan`` checks it.
 
-**Nodes per job** (pair x the job's ``maps`` / ``controls`` / ``evals`` / ``arms``)::
-
-    weights(model)                                  every model a step loads locally (io_heavy)
-    scorer_env(scorer)                              once per harness scorer
-    answers(receiver answer set)  ─┐               maps with selfstudy data and stored continuations
-    traces(<eval>, task_train|val) ┼→ fit(map) ──→ eval(map:<m>, e, screen) → eval(…, full)
-    stats(docs)  ──────────────────┘               moments-based stage 1 (shared by every nu variant; a map
-                                                    with stage1.token_features: its own node per kind, which a
-                                                    plain map of the same docs reads too: _Builder.moments_map)
-    traces / native eval_rows ───→ control(c) ──→ eval(control:<c>, e, screen) → eval(…, full)
-    native(model, e, screen) → native(model, e, full)          independent of every fit (shared across pairs)
-    score(e, screen) after its eval (and scorer_env); score(full) after eval(full) and score(screen)
-    plot(<plot>, screen|full) after every terminal step of its pairs and phase
-
-A full eval depends on its own screen (both extend the same RowLog) and on the screen score (screen, score, then full);
-a full score depends on the screen score (same score file). Plots are leaves. Every selected eval gets a screen;
-``pass = "full"`` (pipeline, else globals ``runner``) adds its full eval, full score and the full plots,
-``pass = "screen"`` stops there. A screen node's key never depends on the pass or on the other evals, so going screen
--> full adds only full nodes and adding evals adds only their nodes. A local full eval /
-native / traces node is split into ``min(gpus // its gpus, n // screen size)`` shard nodes (extent ``shard = [i, S]``;
-each writes ``.shard<i>`` rows of the same RowLog, unioned by readers); its dependents wait for every shard.
-
-**Step ids** (ext A1 #13) are LOGICAL: ``StepKey(kind, name)`` with ``name`` = ``/``-joined config names, e.g.
-``fit-<pair>/<map>``, ``eval-<pair>/map:sup1k/quality@off/screen``, ``native-<model>/<backend>/<arm>/<eval>/<items>/
-<phase>``, ``plot-<plot>/<phase>``; ``kvt.config.keys.step_id`` (``<kind>/<name>``) is its log directory. Ids are fixed
-by configs alone, so the plan is stable across a fit finishing; steps with the same id are one node (natives shared by
-pairs, stats shared by nu variants) and n-kinds merge with the largest ``n``. Each node also carries ``out`` (h16 of
-the config fields and globals sections its output is a function of) and ``digest`` = ``keys.step_key(kind, out,
-extent)``; the frozen ``runs/<p>/plan.json`` records both, so an edit that changes what a node computes shows in
-:func:`plan_diff`. Content keys (answers / run / result keys) need data or a finished fit: the step body resolves them
-(``Step.result_key``).
-
-**Bodies.** What a node does (``outputs`` / ``inputs`` / ``resume_rels`` / ``result_key`` / ``done`` / ``run``) is
-made by the body factory of its kind (``kvt.pipeline.steps.STEP_KINDS``) from ``spec.args``, plain JSON.
-
-**Plan checks** (errors stop ``kvt run``): every cross-file rule of ``kvt.config.validate`` (``check_pair`` per job
-pair: effort, tokenizers; ``check_pipeline``, with ``check_job`` per job: evals, arms, scopes, trace budgets,
-thinking, supervision, lengths, paid calls, layouts, plots), with the tokenizer fingerprints of the cached pinned
-tokenizers (uncached is a warning); plus method capabilities, arm resolution (choice evals local only), the thinking
-mode of traces / eval-rows generations, and every step's GPUs fit the pod.
-"""
+Nodes: weights, scorer_env, answers / traces / stats -> fit(map) or control(c) -> eval(arm, e, screen) -> eval(full);
+native(model, e, phase); score after its eval; plot(phase) after every terminal step. A full eval depends on its screen
+and the screen score; ``pass = "screen"`` stops there. Local full eval / native / traces nodes are split into shards.
+Step ids are logical (``StepKey(kind, name)``, fixed by configs alone; one node per id); ``out`` / ``digest`` record
+what a node computes, so :func:`plan_diff` shows edits. Bodies come from ``kvt.pipeline.steps.STEP_KINDS``. Plan
+errors (``kvt.config.validate``, capabilities, GPU fit) stop ``kvt run``."""
 
 from __future__ import annotations
 
@@ -118,7 +82,7 @@ _N_KINDS = frozenset({"eval", "native", "traces", "answers"})
 """Kinds merged by id with the largest n (answers: rows)."""
 
 
-# ------------------------------------------------------------------------------------------------- context
+# -- context
 @dataclass
 class PlanContext:
     """Every config the DAG and the step bodies read."""
@@ -131,12 +95,11 @@ class PlanContext:
     endpoints: dict[str, OpenRouterEndpoint]
     prompts: dict[str, PromptSetConfig]
     rules: GlobalsConfig
-    gpus: Gpus | None = None   # the pod's GPUs; None = Gpus.detect(pipeline.gpus) on first use
+    gpus: Gpus | None = None   # None = Gpus.detect(pipeline.gpus) on first use
     memo: dict[object, object] = field(default_factory=dict, init=False, repr=False, compare=False)
 
     def devices(self) -> Gpus:
-        """The GPUs this plan places steps on: ``gpus`` when given (``kvt run --plan --gpus 2x288``), else the
-        visible CUDA devices of this host (``PipelineConfig.gpus``: a count or ``"auto"``)."""
+        """The GPUs this plan places steps on: ``gpus`` when given, else this host's visible devices."""
         if self.gpus is None:
             self.gpus = Gpus.detect(self.pipeline.gpus if self.pipeline is not None else "auto")
         return self.gpus
@@ -145,14 +108,13 @@ class PlanContext:
         return BackendId.parse(spec, self.endpoints)
 
     def cached(self, key: object, make: Callable[[], T]) -> T:
-        """``make()`` once per context and ``key``: what the configs and the immutable data pins decide (tokenizers,
-        doc sets, fit inputs, eval items) is resolved once per process, not once per node."""
+        """``make()`` once per context and ``key`` (for what configs and immutable data pins decide)."""
         if key not in self.memo:
             self.memo[key] = make()
         return self.memo[key]   # type: ignore[return-value]
 
     def tokenizer(self, model: str) -> PreTrainedTokenizerBase:
-        """The pinned tokenizer of ``model`` (loaded once; tokenizers are never mutated)."""
+        """The pinned tokenizer of ``model`` (loaded once)."""
         from kvt.models.registry import load_tokenizer
 
         return self.cached(("tokenizer", model), lambda: load_tokenizer(self.models[model]))
@@ -165,15 +127,13 @@ class PlanContext:
 
 
 def configs_root(path: Path | None) -> Path | None:
-    """The configs root of a pipeline file: the directory holding its ``pipelines/`` dir (the repo's ``configs/`` for
-    the repo pipelines, a test's own tree otherwise); None = the repo's ``configs/``."""
+    """The directory holding a pipeline file's ``pipelines/`` dir; None = the repo's ``configs/``."""
     p = None if path is None else Path(path).resolve()
     return p.parent.parent if p is not None and p.parent.name == "pipelines" else None
 
 
 def load_context(path: Path, *, root: Path | None = None, gpus: Gpus | None = None) -> PlanContext:
-    """Load a pipeline TOML and every config its DAG needs (``root`` default: :func:`configs_root` of ``path``;
-    ``gpus``: plan for these GPUs instead of this host's, :meth:`PlanContext.devices`)."""
+    """Load a pipeline TOML and every config its DAG needs; ``gpus`` plans for these GPUs instead of this host's."""
     root = configs_root(path) if root is None else root
     pipe = load.load_pipeline(Path(path))
     pairs = load.load_pipeline_pairs(pipe, root=root)
@@ -182,10 +142,10 @@ def load_context(path: Path, *, root: Path | None = None, gpus: Gpus | None = No
                        prompts=load.load_prompt_sets(root=root), rules=load.load_globals(root=root), gpus=gpus)
 
 
-# ------------------------------------------------------------------------------------------------- nodes
+# -- nodes
 @dataclass(frozen=True)
 class StepSpec:
-    """What a node is, as plain data: kind, phase, logical output key, step-key extent and the body arguments."""
+    """What a node is, as plain data: kind, phase, logical output key, step-key extent and body arguments."""
 
     kind: StepKind
     phase: Phase | None
@@ -196,7 +156,7 @@ class StepSpec:
 
 @dataclass(eq=False)
 class Node:
-    """One DAG node; implements ``kvt.pipeline.base.Step`` by delegating the work to its body."""
+    """One DAG node; implements ``kvt.pipeline.base.Step`` by delegating to its body."""
 
     key: StepKey
     deps: tuple[StepKey, ...]
@@ -209,7 +169,7 @@ class Node:
 
     @property
     def step_id(self) -> str:
-        """``<kind>/<name>``: the log directory (``kvt.paths.run_log_rel``)."""
+        """``<kind>/<name>``: the log directory."""
         return step_id(self.key.kind, *self.key.name.split("/"))
 
     @property
@@ -270,7 +230,7 @@ class Dag:
     pipeline: str = ""
     devices: str = ""                                  # the GPUs planned for (Gpus)
     layouts: tuple[str, ...] = ()                      # every derived layout, one line each
-    eval_order: tuple[str, ...] = ()                   # eval ids in the pipeline's eval (suite) order: scheduling
+    eval_order: tuple[str, ...] = ()                   # eval ids in the pipeline's eval order, for scheduling
 
     def __post_init__(self) -> None:
         for n in self.steps.values():
@@ -284,9 +244,7 @@ class Dag:
         return [k for k, n in self.steps.items() if k not in done and all(d in done for d in n.deps)]
 
     def output_keys(self) -> list[str]:
-        """The logical durable outputs of this plan (``<kind>:<out>``, plus the scorer of a score; hot-only weights /
-        scorer envs and the pipeline's own plots left out), checked against other running pipelines by
-        ``kvt.store.writer.claim``."""
+        """The logical durable outputs of this plan (``<kind>:<out>``), checked against other pipelines' claims."""
         return sorted({f"{k.kind}:{n.spec.out}" + (f":{n.spec.extent['scorer']}" if k.kind == "score" else "")
                        for k, n in self.steps.items() if k.kind not in ("weights", "scorer_env", "plot")})
 
@@ -331,18 +289,15 @@ class Dag:
         return pri
 
     def order(self, keys: Iterable[StepKey]) -> list[StepKey]:
-        """``keys`` in scheduling order: steps of no eval first, then eval / native / score steps by phase (every
-        screen before any full pass), by the eval's place in the pipeline's eval list (its suite order: screen8 =
-        DevEval, RULER, MRCR, ..., ZebraLogic last; user 2026-10-24) and mapped arms before natives; then critical
-        path, kind tier, key."""
+        """``keys`` in scheduling order: non-eval steps first, then evals by phase (screen before full), pipeline eval
+        order, mapped arms before natives; then critical path, kind tier, key."""
         pri = self.priorities()
         rank = {e: i for i, e in enumerate(self.eval_order)}
 
         def key(k: StepKey) -> tuple[object, ...]:
             n = self.steps[k]
             e = n.spec.args.get("eval")
-            # mapped arms before the natives of the same eval (user 2026-10-24: the map contrast first; natives are
-            # the reference bars)
+            # mapped arms before the natives of the same eval
             first = (0, -1, 0) if e is None else (int(n.phase == "full"), rank.get(e, len(rank)),
                                                   int(k.kind == "native"))
             return (*first, -pri[k], TIER.get((k.kind, n.phase), 9), str(k))
@@ -353,7 +308,7 @@ class Dag:
         return [i for i in self.issues if i.level == "error"]
 
     def to_json(self) -> dict[str, object]:
-        """The plan as JSON: the frozen ``runs/<p>/plan.json`` (SCHEMAS.md section 12)."""
+        """The plan as JSON: the frozen ``runs/<p>/plan.json``."""
         return {"format": PLAN_FORMAT, "pipeline": self.pipeline, "devices": self.devices,
                 "layouts": list(self.layouts),
                 "steps": [{"key": str(k), "kind": k.kind, "phase": n.phase, "label": n.label, "out": n.spec.out,
@@ -375,7 +330,7 @@ def plan_diff(frozen: Mapping[str, object], dag: Dag) -> list[str]:
             + [f"~ {k}" for k in new if k in old and old[k] != new[k]])
 
 
-# ------------------------------------------------------------------------------------------------- builder
+# -- builder
 @dataclass
 class _Req:
     kind: StepKind
@@ -390,7 +345,7 @@ class _Req:
 
 
 def _gpu_res(lay: Layout) -> Resources:
-    """A GPU step on ``lay``: its GPUs (and, ``lay.tp`` > 1, its tensor-parallel rank processes)."""
+    """A GPU step's resources on ``lay`` (with its TP rank processes when ``lay.tp`` > 1)."""
     return _gpus_res(lay.gpus, lay.tp, lay.tp > 1 and lay.source_tp)
 
 
@@ -419,7 +374,7 @@ def _local_arm(model: ModelSpec, backend: BackendId) -> dict[str, object]:
 class _Builder:
     def __init__(self, ctx: PlanContext, frozen: Mapping[str, object] | None = None) -> None:
         self.ctx = ctx
-        # kvt step / kvt status (:func:`nodes`): the frozen plan's steps, when planned for these GPUs (eval_size)
+        # kvt step / kvt status: the frozen plan's steps, when planned for these GPUs
         same = frozen is not None and frozen.get("devices") == str(ctx.devices())
         self.frozen: dict[str, Mapping[str, object]] = \
             {s["key"]: s for s in frozen["steps"]} if same else {}   # type: ignore[index,union-attr,misc]
@@ -436,14 +391,12 @@ class _Builder:
     def gpus_for(self, source: ModelSpec | None, receiver: ModelSpec, tokens: int, train: Work,
                  pair: PairConfig | None = None, *, tensor_parallel: bool = True, fixed: float = 0.0,
                  widest: bool = False) -> Layout:
-        """The layout of a step holding ``source`` (None: ``receiver`` alone), ``fixed`` map bytes and ``receiver`` at
-        ``tokens`` (``placement.tp_layout`` under the pipeline's ``tensor_parallel``, overridden by ``pair``'s;
-        ``tensor_parallel`` False = ``"off"``: the controls; ``widest``: a big receiver's widest TP degree); each
-        layout is listed once by ``--plan``, a misfit is an error (a 1-GPU layout stands in)."""
+        """The layout of a step holding ``source``, ``fixed`` map bytes and ``receiver`` at ``tokens``; a misfit is
+        a plan error (a 1-GPU layout stands in)."""
         degree = self._degree(pair, tensor_parallel)
         kind = "capture" if train == "capture" else "train" if train else "infer"
         what = (f"{source.name} -> " if source else "") + f"{receiver.name} {kind} @ {tokens}"
-        if degree != "off":   # the default: today's --plan lines
+        if degree != "off":   # default: the --plan lines
             what += f" tensor_parallel {degree}"
         try:
             lay = self._layout(source, receiver, tokens, train, degree, fixed, widest)
@@ -466,9 +419,7 @@ class _Builder:
     def pair_gpus(self, pair: PairConfig, method: MethodConfig | None, *, train: bool,
                   tensor_parallel: bool = True, step: Literal["stats", "fit"] | None = None,
                   stats: bool = True) -> Layout:
-        """The layout of a pair step: ``step`` stats / fit of ``method`` (sized by ``placement.step_need``, as the
-        step body loads it; ``stats`` = its stage-1 statistics come from a stats node; a big receiver takes the widest
-        TP degree, so a lone fit uses the idle GPUs) or a control (``method`` None: :func:`stage_tokens`)."""
+        """The layout of a pair stats / fit step of ``method``, or of a control (``method`` None)."""
         src, tgt = self.model(pair.source), self.model(pair.receiver)
         tokens: int
         work: Work
@@ -480,17 +431,13 @@ class _Builder:
 
     def model_gpus(self, model: ModelSpec, pair: PairConfig | None = None, *, tensor_parallel: bool = True,
                    tokens: int | None = None) -> Layout:
-        """The layout of a one-model inference step (natives, answers, traces, control evals) of ``pair`` at ``tokens``
-        (None: :func:`stage_tokens`, the answers / traces prompts + continuations)."""
+        """The layout of a one-model inference step of ``pair`` at ``tokens`` (None: :func:`stage_tokens`)."""
         return self.gpus_for(None, model, stage_tokens(self.rules) if tokens is None else tokens, False, pair,
                              tensor_parallel=tensor_parallel)
 
     def eval_size(self, kind: StepKind, segs: list[str], spec: EvalSpec, arm: object, n: int, pair: PairConfig, *,
                   tensor_parallel: bool = True) -> tuple[int, Resources]:
-        """(tokens, resources) of the eval node ``<kind>-<segs>``: with a frozen plan (``kvt step`` / ``kvt status``)
-        its screen node's ``tokens`` arg and GPUs as ``kvt run`` sized them (args and resources are not in the digest,
-        the configs behind them are: ``Planned.node`` refuses an edit since), so a step process does not load every
-        eval's items, tokenizers and D29 walks for nodes it never runs (the body walks its own items); else
+        """(tokens, resources) of an eval node: from the frozen plan when there is one (no item loads), else
         :meth:`eval_tokens`."""
         s = self.frozen.get(str(StepKey(kind, "/".join([*segs, "screen"]))))
         if s is not None and "tokens" in s["args"]:   # type: ignore[operator]
@@ -501,13 +448,8 @@ class _Builder:
 
     def eval_tokens(self, spec: EvalSpec, arm: object, n: int, pair: PairConfig, *,
                     tensor_parallel: bool = True) -> tuple[int, Layout]:
-        """(tokens, layout) of an eval node (``kvt.evals.lengths``): the longest ``need`` (prompt + largest decode, in
-        the decoding model's tokenizer and chat format) among the pair's ``n`` items (D29,
-        ``kvt.pipeline.steps.pair_items_of``) within the arm's window, so a step is sized for what it runs, never for
-        a fixed length. When that does not fit this pod, the largest length
-        that does (items above it stay pending, a warning names how many); when the item lengths cannot be computed
-        here (no data pin / tokenizer: CPU planning), :func:`stage_tokens` with a warning. The step reads the tokens
-        from its args and runs only items within them (``EvalBody.wanted``)."""
+        """(tokens, layout) of an eval node: the longest item ``need`` within the arm's window, capped to what fits
+        this pod; :func:`stage_tokens` when item lengths cannot be computed here."""
         from kvt.evals.benches import bench
         from kvt.evals.lengths import LazyLengths, arm_window
         from kvt.pipeline.steps import eval_items_of, pair_items_of
@@ -539,7 +481,7 @@ class _Builder:
 
     def _fit_tokens(self, src: ModelSpec | None, dec: ModelSpec, want: int, pair: PairConfig, *,
                     tensor_parallel: bool, fixed: float = 0.0) -> int:
-        """``want``, or the largest token count below it whose inference layout fits this pod (bisection)."""
+        """``want``, or the largest token count below it whose inference layout fits this pod."""
         degree = self._degree(pair, tensor_parallel)
 
         def fits(t: int) -> bool:
@@ -565,8 +507,8 @@ class _Builder:
     def add(self, kind: StepKind, segs: Iterable[str], phase: Phase | None, *, out: str, args: Mapping[str, object],
             res: Resources, n: int | None = None, extent: Mapping[str, object] | None = None,
             deps: Iterable[str] = (), loads: Iterable[str] = ()) -> str:
-        """Add (or merge into) the node ``<kind>-<segs joined by />``; returns its key string. ``loads`` = the models
-        it loads locally (each adds a ``weights`` dependency)."""
+        """Add (or merge into) the node ``<kind>-<segs>``; returns its key string. ``loads`` = models it loads
+        locally (each adds a ``weights`` dep)."""
         name = "/".join(segs)
         key = str(StepKey(kind, name))
         step_id(kind, *segs)                                  # validates the segments
@@ -576,7 +518,7 @@ class _Builder:
         else:
             if n is not None:
                 r.n = max(r.n or 0, n)
-            if "pairs" in args:           # a node shared by pairs (a native): the union of their D29 item sets
+            if "pairs" in args:           # a node shared by pairs (a native): the union of their item sets
                 r.args["pairs"] = sorted({*r.args.get("pairs", ()), *args["pairs"]})   # type: ignore[misc]
             if "tokens" in args:          # sized for the longest item of any of them
                 r.args["tokens"] = max(int(r.args.get("tokens", 0)), int(args["tokens"]))   # type: ignore[call-overload]
@@ -590,7 +532,7 @@ class _Builder:
         return self.ctx.models[name]
 
     def served(self, spec: EvalSpec, model: ModelSpec, where: str) -> None:
-        """A local generation of ``spec`` on ``model`` (traces, eval-rows targets) gets its thinking mode."""
+        """A local generation of ``spec`` on ``model`` gets its thinking mode."""
         from kvt.models.thinking import ThinkingUnsupported, resolve_thinking
 
         try:
@@ -598,10 +540,9 @@ class _Builder:
         except (ThinkingUnsupported, ValueError) as e:
             self.issue("error", where, str(e))
 
-    # -- artifacts ----------------------------------------------------------------------------------------------------
+    # -- artifacts
     def traces(self, pair: PairConfig, eval_id: str, n_train: int, n_val: int | None, where: str) -> list[str]:
-        """Traces nodes (task_train n_train [+ task_val n_val]) of ``eval_id`` on the receiver (validated by
-        ``kvt.config.validate``: mode, bench, budget, n)."""
+        """Traces nodes (task_train [+ task_val]) of ``eval_id`` on the receiver."""
         spec = self.ctx.evals.evals.get(eval_id)
         if spec is None or spec.mode != "traces":
             return []
@@ -615,7 +556,7 @@ class _Builder:
                 for items, n in (("task_train", n_train), ("task_val", n_val)) if n is not None]
 
     def result_out(self, spec: EvalSpec, items: str, arm: Mapping[str, object], decoder: ModelSpec) -> str:
-        """The logical result key; ``decoder`` = the generating model (its ``ModelSpec.sampling``)."""
+        """The logical result key; ``decoder`` = the generating model."""
         return h16({"format": "kvt-plan-result-v2", "eval": spec.id, "bench": spec.bench, "items": items,
                     "protocol": spec.protocol(), "arm": dict(arm),
                     "globals": self.rules.part(*result_globals(spec), sampling=decoder.sampling)})
@@ -653,13 +594,8 @@ class _Builder:
                         deps=deps, loads=loads)
 
     def stats(self, pair: PairConfig, name: str, target_cov: bool) -> str:
-        """The stats node map ``name`` reads its stage-1 moments from: one node per moments CONTENT (the fit's
-        ``stats_key``, :func:`kvt.fit._fit_inputs`, is a function of the docs, the feature groups and target_cov), so
-        every map sharing those moments shares the node (nu variants, stage-2-only variants) and no two maps capture
-        the same moments concurrently. A map with ``stage1.token_features`` reads DIFFERENT moments (its groups gain the
-        token block, ``kvt.maps.tokfeat.with_tokens``): ``token_features`` joins the node's identity, so it gets its own
-        node shared by the maps with the same docs and kind, and never pulls in the plain moments of its docs (which it
-        does not read). Without the knob the identity is the one every existing plan has (no new field)."""
+        """The stats node map ``name`` reads: one node per moments content (docs, feature groups, target_cov,
+        ``token_features``), shared by every map reading those moments."""
         m, src, tgt = pair.maps[name].method, self.model(pair.source), self.model(pair.receiver)
         fields: dict[str, object] = {"format": "kvt-plan-stats-v2", "source": src.identity(),
                                      "receiver": tgt.identity(), "docs": plain(m.stage1.docs),
@@ -676,10 +612,8 @@ class _Builder:
                         loads=(src.name, tgt.name))
 
     def moments_map(self, pair: PairConfig, name: str, target_cov: bool) -> str:
-        """The map whose stats node map ``name`` reads: itself, or for a plain recipe (no ``token_features``) the first
-        token-feature recipe of the pair with the same stage-1 docs and target covariances (kinds in
-        ``kvt.maps.tokfeat.KINDS`` order, as the fit looks for their files, then by name), whose moments hold the plain
-        ones as a sub-block (``kvt.fit.moments_files``): the plain stats pass is then never planned."""
+        """The map whose stats node ``name`` reads: itself, or for a plain recipe the first token-feature recipe
+        with the same docs and targets (its moments hold the plain ones)."""
         from kvt.maps.tokfeat import KINDS
         from kvt.methods.base import stage1_plugin
 
@@ -693,8 +627,7 @@ class _Builder:
         found = [k for k in pair.maps if tokens(pair.maps[k].method) in order]
         for other in sorted(found, key=lambda k: (order.index(tokens(pair.maps[k].method)), k)):
             o = pair.maps[other].method
-            # band: = kvt.fit.band ("relative" for stage-1 kinds without the field: the fit's groups are then the
-            # relative-band ones, the sub-block of a relative token map's moments)
+            # = kvt.fit.band ("relative" for stage-1 kinds without the field)
             if o.stage1.docs != m.stage1.docs or (getattr(o.stage1, "band", "relative")
                                                   != getattr(m.stage1, "band", "relative")):
                 continue
@@ -708,12 +641,8 @@ class _Builder:
 
     def check_moments_device(self, pair: PairConfig, method: MethodConfig, src: ModelSpec, tgt: ModelSpec,
                              where: str) -> None:
-        """A stats step is sized for the capture alone (``placement.step_need``): its fp64 moment sums are NOT in that
-        size. With ``speed.moments_device`` "cpu" they live on the host (TP: sharded over the ranks' hosts), which is
-        what the size assumes. Otherwise ("auto": the 0.8-of-free-memory rule, which does not reserve the capture's
-        own peak; or an explicit CUDA device) the sums may sit on the GPU next to the capture: a warning once the
-        capture is longer than ``evals.context_cap`` (where the capture, not the training working set, sizes the
-        step), naming the estimated sums (:func:`placement.moment_sums_bytes`)."""
+        """Warn when a stats step's fp64 moment sums may sit on GPU (``moments_device`` not "cpu") beyond
+        ``evals.context_cap``: the step is sized for the capture alone."""
         from kvt.models.placement import moment_sums_bytes
 
         speed = self.ctx.pipeline.speed.over(pair.speed)
@@ -766,8 +695,7 @@ class _Builder:
                         loads=(pair.source, pair.receiver))
 
     def sft_targets(self, pair: PairConfig, c: SftControl, where: str) -> list[str]:
-        """The generated targets of an SFT control (validated by ``kvt.config.validate``): traces or native
-        eval rows of the receiver on the task-train items; gold targets need none."""
+        """The generated targets of an SFT control: receiver traces or native eval rows; gold targets need none."""
         if c.target == "gold" or c.target_eval is None:
             return []
         if c.target == "traces":
@@ -784,7 +712,7 @@ class _Builder:
                                "items": "task_train", "pair": pair.name}, res=_gpu_res(self.model_gpus(recv, pair)),
                          loads=(recv.name,))]
 
-    # -- jobs ---------------------------------------------------------------------------------------------------------
+    # -- jobs
     def job(self, job_index: int) -> None:
         job = self.ctx.pipeline.jobs[job_index]
         where = f"jobs[{job_index}]:{job.pair}"
@@ -814,7 +742,7 @@ class _Builder:
         except (ValueError, KeyError, ConfigError) as e:
             self.issue("error", where, f"arms: {e}")
             return
-        screen_n = min(self.screen, n)          # D29: the first screen_n of the pair's n answered items
+        screen_n = min(self.screen, n)          # the first screen_n of the pair's n answered items
         src, tgt = self.model(pair.source), self.model(pair.receiver)
         for arm in arms:
             deps: list[str] = []
@@ -861,8 +789,8 @@ class _Builder:
 
     def score(self, pair: PairConfig, spec: EvalSpec, kind: str, segs: list[str], out: str,
               eval_args: Mapping[str, object], phase: Phase, ev: str, n: int, prev: list[str]) -> str:
-        """The score node of one phase's eval node ``ev`` (after ``prev``: the screen score), or ``ev`` itself for an
-        eval scored in its run; either is that phase's terminal node for the plots."""
+        """The score node of one phase's eval node ``ev`` (after ``prev``), or ``ev`` itself when scored in its
+        run; either is that phase's terminal node."""
         last = ev
         if spec.scorer is not None:
             from kvt.scoring.base import SCORERS, score_file_name
@@ -880,8 +808,7 @@ class _Builder:
         return last
 
     def fingerprints(self, pair: PairConfig) -> dict[str, str] | None:
-        """Tokenizer fingerprints of source and receiver for ``check_pair`` (#20): None when both pin the same
-        tokenizer (nothing to compare) or a pinned tokenizer is not cached (a warning; ``kvt weights`` fetches it)."""
+        """Source and receiver tokenizer fingerprints for ``check_pair``; None when same pin or not cached."""
         src, tgt = self.model(pair.source), self.model(pair.receiver)
         if (src.tokenizer_id, src.tokenizer_revision) == (tgt.tokenizer_id, tgt.tokenizer_revision):
             return None
@@ -894,9 +821,7 @@ class _Builder:
             return None
 
     def data_tokenizers(self, pair: PairConfig, check: Callable[..., list[str]]) -> list[str]:
-        """``check_data_tokenizers`` of ``pair`` over its jobs' evals (decision 4): the problems; a pinned tokenizer
-        that is not cached leaves the check undone (a warning; the runtime checks in ``kvt.data.sources`` /
-        ``kvt.fit`` still refuse a mismatched pin)."""
+        """``check_data_tokenizers`` problems of ``pair`` over its jobs' evals (skipped with a warning if uncached)."""
         ids: list[str] = []
         for j in self.ctx.pipeline.jobs:
             if j.pair == pair.name:
@@ -916,15 +841,14 @@ class _Builder:
                        "fetches the pinned tokenizers")
             return []
 
-    # -- plots and finish ---------------------------------------------------------------------------------------------
+    # -- plots and finish
     def plots(self) -> None:
         for cfg in self.ctx.pipeline.plots:
             phases: list[Phase] = ["screen", "full"] if self.full else ["screen"]
             out = h16({"format": "kvt-plot-v1", "plot": plain(cfg), "stats": plain(self.rules.plot)})
             for phase in phases:
                 deps = [d for p in cfg.pairs for d in self.terminal.get((p, phase), [])]
-                # the identity of what it is drawn over: each terminal step and its output key (a re-keyed eval, e.g.
-                # a new bench version, redraws the plot; kvt.pipeline.steps.PlotBody.done)
+                # identity of what it is drawn over: each terminal step and its output key
                 inputs = h16(sorted([d, self.reqs[d].out] for d in deps))
                 self.add("plot", (cfg.name, phase), phase, out=out, extent={"plot": cfg.name, "phase": phase},
                          args={"plot": cfg.name, "inputs": inputs}, res=_cpu_res(2, 4.0), deps=deps)
@@ -994,21 +918,20 @@ def _label(r: _Req) -> str:
 
 
 def _problems(e: ConfigError) -> list[str]:
-    """The listed problems of a ``kvt.config.validate`` error (one per line ``  - ...``)."""
+    """The listed problems of a ``kvt.config.validate`` error."""
     lines = [x[4:] for x in str(e).splitlines() if x.startswith("  - ")]
     return lines or [str(e)]
 
 
-# ------------------------------------------------------------------------------------------------- entry points
+# -- entry points
 TOKFP_FORMAT = "kvt-tokfp-v1"
 TOKFP_CODE = ("kvt.models.registry",)
 """The module that computes a tokenizer fingerprint (the hot memo keys its source)."""
 
 
 def tokenizer_fingerprint(spec: ModelSpec) -> str:
-    """``registry.tokenizer_fingerprint`` of the locally cached pinned tokenizer of ``spec``. A commit-pinned
-    revision (40 hex) never changes, so its fingerprint is kept in ``_hot/tokcache/fingerprint-<key>.json`` (key = id,
-    revision and the fingerprint code): ``kvt run`` then loads no tokenizer for its checks (about 2.7 s each)."""
+    """``registry.tokenizer_fingerprint`` of ``spec``'s cached pinned tokenizer; cached on hot for
+    commit-pinned revisions."""
     import json
     import re
 
@@ -1036,7 +959,7 @@ def tokenizer_fingerprint(spec: ModelSpec) -> str:
 
 
 def plan(ctx: PlanContext) -> Dag:
-    """Build the DAG and run every plan check (``dag.issues``; :meth:`Dag.errors` stop ``kvt run``)."""
+    """Build the DAG and run every plan check (:meth:`Dag.errors` stop ``kvt run``)."""
     from kvt.config.validate import check_data_tokenizers, check_pair, check_pipeline
 
     b = _Builder(ctx)
@@ -1061,11 +984,8 @@ def plan(ctx: PlanContext) -> Dag:
 
 
 def nodes(ctx: PlanContext, frozen: Mapping[str, object] | None = None) -> Dag:
-    """The DAG without :func:`plan`'s cross-file config checks, for ``kvt step`` and ``kvt status``: ``kvt run``
-    checked the same configs and the frozen plan's digests refuse an edit since; the checks load and fingerprint every
-    pinned tokenizer (seconds per model, in every step process). With the ``frozen`` plan (``runs/<p>/plan.json``,
-    planned for these GPUs) the eval nodes' sizes and the layout lines are the frozen ones (:meth:`_Builder.eval_size`:
-    no per-eval item / tokenizer / D29 loads for nodes this process never runs)."""
+    """The DAG without :func:`plan`'s config checks, for ``kvt step`` / ``kvt status``; with ``frozen``, eval sizes
+    and layouts come from that plan."""
     return _build(_Builder(ctx, frozen))
 
 
@@ -1077,9 +997,8 @@ def _build(b: _Builder) -> Dag:
 
 
 def plan_lines(dag: Dag, *, done: Mapping[StepKey, str] | None = None) -> list[str]:
-    """Human plan listing: one line per step (dependency order) with GPUs, deps and done state, then the step count
-    per (kind, phase, GPUs), the paid OpenRouter steps (answers / natives on an ``openrouter:`` backend, judge scores)
-    with their rows, and the issues."""
+    """Human plan listing: one line per step, then step counts per (kind, phase, GPUs), paid OpenRouter steps and
+    the issues."""
     lines = [f"pipeline {dag.pipeline}: {len(dag.steps)} steps on {dag.devices}", "layouts (kvt.models.placement):"]
     lines += [f"  {x}" for x in dag.layouts]
     for k in dag.topo():

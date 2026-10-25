@@ -1,10 +1,8 @@
-"""Bash builders of the scorer environments (ported from the old ``tools/deveval_harness.sh`` and
-``tools/bcb_harness.sh`` + ``tools/mistral1018_pod/bcb_pin_fix.sh``). Each returns the script text for one environment
-directory ``env`` (``_hot/scorer_envs/<scorer>@<version>``, local disk: /dev/shm is noexec on RunPod and the geesefs
-volume is too slow for the harness's per-item file swaps). Inputs come only from data pins under ``<hot>/data/``
-(never fetched into a pin): ``eval-raw/deveval/`` (DevEval repo + Source_Code archives, the dependency time pin, nltk
-punkt), ``bcb-env/`` (the frozen BCB helper-dependency freeze). Pins of every installed package are the old ones,
-so the environment lock hash (``kvt.scoring.harness.env_hash``) reproduces the plotted legacy keys."""
+"""Bash builders of the scorer environments: each returns the build script for one env dir
+``_hot/scorer_envs/<scorer>@<version>`` (local disk; /dev/shm is noexec, the volume too slow).
+Inputs come only from data pins under ``<hot>/data/``; package pins are fixed so ``kvt.scoring.harness.env_hash``
+reproduces the plotted legacy keys.
+"""
 
 from __future__ import annotations
 
@@ -14,8 +12,8 @@ from pathlib import Path
 __all__ = ["BCB_COMMIT", "DEVEVAL_GH", "DEVEVAL_HF", "MATH_VERIFY_PIN", "NLTK_COMMIT", "bcb_script", "deveval_script",
            "math500_script"]
 
-DEVEVAL_GH = "gh-c1653455e0a1"          # DevEval GitHub repo snapshot (pass_k.py, data.tar.gz, requirement.txt)
-DEVEVAL_HF = "hf-16ff740d87f5"          # Source_Code.tar.gz from the HF dataset at this revision
+DEVEVAL_GH = "gh-c1653455e0a1"          # DevEval GitHub repo snapshot
+DEVEVAL_HF = "hf-16ff740d87f5"          # Source_Code.tar.gz HF dataset revision
 NLTK_COMMIT = "5db857e6f7df11eabb5e5665836db9ec8df07e28"
 DEVEVAL_CONSTRAINTS = "constraints-2024-06-20.txt"
 BCB_COMMIT = "09dd993f46c3fbf3a799465bb96d524edcb0b199"
@@ -27,9 +25,7 @@ def _q(p: Path | str) -> str:
 
 
 def deveval_script(env: Path, raw: Path) -> str:
-    """DevEval harness: ``env/harness/{pass_k.py, check_source_code.py, utils.py, data.jsonl, Source_Code/,
-    nltk_data/, constraints.txt}`` and a Python 3.9 venv ``env/venv`` with exactly DevEval's pins. ``raw`` =
-    ``<hot>/data/eval-raw/deveval``."""
+    """DevEval harness files under ``env/harness`` + a Python 3.9 venv with DevEval's exact pins; ``raw`` = ``<hot>/data/eval-raw/deveval``."""
     return f"""#!/bin/bash
 set -euo pipefail
 H={_q(env / "harness")}
@@ -67,11 +63,9 @@ echo HARNESS_DONE
 
 
 def bcb_script(env: Path, pin: Path) -> str:
-    """BigCodeBench harness: ``env/bigcodebench`` at the pinned commit and a Python 3.10 venv ``env/venv`` with the
-    benchmark's ``requirements-eval.txt`` + the ``bigcodebench`` package (no deps; only what sanitize / eval import),
-    mirroring its Docker/Evaluate.Dockerfile; then the helper dependencies re-pinned from ``pin/bcb_venv_freeze.txt``
-    (the 10-17 build's freeze; old ``bcb_pin_fix.sh``) so the lock matches the plotted key. ``mkdir -p
-    /nonexistent_path`` reproduces the old pods' filesystem state (BigCodeBench/536 test_case_7 depends on it)."""
+    """BigCodeBench at the pinned commit + a Python 3.10 venv, helper deps re-pinned from ``pin/bcb_venv_freeze.txt``
+    so the lock matches the plotted key. ``/nonexistent_path`` is created because one BCB test depends on it.
+    """
     return f"""#!/bin/bash
 set -euo pipefail
 R={_q(env)}
@@ -100,7 +94,7 @@ echo HARNESS_DONE
 
 
 def math500_script(env: Path) -> str:
-    """math_verify environment: a Python 3.12 venv ``env/venv`` with ``math-verify`` pinned (old ``/root/b2/mvenv``)."""
+    """math_verify environment: a Python 3.12 venv ``env/venv`` with ``math-verify`` pinned."""
     return f"""#!/bin/bash
 set -euo pipefail
 R={_q(env)}

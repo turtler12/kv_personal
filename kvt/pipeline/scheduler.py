@@ -1,18 +1,9 @@
-"""GPU-slot scheduling for the runner (one process, ticking every 5 s).
+"""GPU-slot scheduling for the runner.
 
-* **Order.** Ready steps are tried in critical-path order (``kvt.pipeline.dag.Dag.priorities``: longest estimated
-  chain of work below the step first; ties by kind tier: answers / stats / traces / fit / control, natives, screens,
-  scores, full evals, plots; then by key).
-* **GPUs.** A step gets the LOWEST free CONTIGUOUS set of ``Resources.gpus`` devices, atomically, and a device holds
-  at most one step (never co-located). 0-GPU steps (scoring, plots, scorer envs, OpenRouter generations) take none.
-* **Starvation guard.** A GPU step that has been ready but unplaced for :data:`STARVE_S` (15 min) because no
-  contiguous block is free blocks every new GPU step that needs FEWER devices, so the GPUs drain until it fits.
-  0-GPU steps are never blocked.
-* **Tokens.** Named concurrency tokens (``Resources.tokens``): ``io_heavy`` (2 at once: steps that load both models
-  and write large checkpoints), ``openrouter:<endpoint>`` (1 step per endpoint at a time; each step runs the
-  endpoint's ``workers`` threads and the cross-process rate limiter spaces requests). Unknown tokens default to 1.
-* **CPU threads / host RAM** budgets are enforced when given (a step larger than the whole budget still runs alone).
-"""
+Ready steps are tried in critical-path order (``Dag.priorities``). A GPU step gets the lowest free contiguous block of
+``Resources.gpus`` devices (one step per device); 0-GPU steps take none. A GPU step unplaced for :data:`STARVE_S`
+blocks new GPU steps needing fewer devices until it fits. Named tokens (``io_heavy``, ``openrouter:<endpoint>``; see
+:data:`TOKEN_CAPS`, unknown = 1) and optional CPU-thread / host-RAM budgets cap concurrency."""
 
 from __future__ import annotations
 
@@ -30,7 +21,7 @@ DEFAULT_TOKEN_CAP = 1
 
 @dataclass(frozen=True)
 class Assignment:
-    """Where a placed step runs: its GPU ids (on the pod) and what it holds."""
+    """Where a placed step runs: its GPU ids and what it holds."""
 
     key: StepKey
     gpus: tuple[int, ...]
@@ -38,8 +29,7 @@ class Assignment:
 
 
 class Scheduler:
-    """Allocation state of one runner: ``gpus`` devices (ids ``0..gpus-1``), optional CPU-thread / host-RAM budgets
-    and token capacities (``tokens`` overrides :data:`TOKEN_CAPS`)."""
+    """Allocation state of one runner: ``gpus`` devices, optional CPU / RAM budgets and token capacities."""
 
     def __init__(self, gpus: int, *, cpu_threads: int | None = None, host_ram_gb: float | None = None,
                  tokens: Mapping[str, int] | None = None, starve_s: float = STARVE_S,
@@ -53,10 +43,10 @@ class Scheduler:
         self.starve_s = starve_s
         self.clock = clock
         self.placed: dict[StepKey, Assignment] = {}
-        self.foreign: set[int] = set()   # GPUs another process holds (the runner's nvidia-smi check)
+        self.foreign: set[int] = set()   # GPUs another process holds
         self._waiting: dict[StepKey, float] = {}
 
-    # -- state --------------------------------------------------------------------------------------------------------
+    # -- state
     def busy(self) -> set[int]:
         return {g for p in self.placed.values() for g in p.gpus} | self.foreign
 
@@ -93,7 +83,7 @@ class Scheduler:
         """Whether ``res`` can ever be placed on this pod."""
         return res.gpus <= self.gpus
 
-    # -- allocation ---------------------------------------------------------------------------------------------------
+    # -- allocation
     def allocate(self, key: StepKey, res: Resources) -> tuple[int, ...] | None:
         """Place ``key`` now (GPU block, tokens, budgets) or return None."""
         if key in self.placed:
@@ -108,7 +98,7 @@ class Scheduler:
         return block
 
     def adopt(self, key: StepKey, gpus: Sequence[int], res: Resources) -> None:
-        """Record a step that is already running on ``gpus`` (a runner restart adopting a live child)."""
+        """Record a step already running on ``gpus`` (a restarted runner adopting a live child)."""
         clash = self.busy().intersection(gpus)
         if clash:
             raise ValueError(f"{key}: GPUs {sorted(clash)} are already held")
@@ -119,8 +109,7 @@ class Scheduler:
         self._waiting.pop(key, None)
 
     def pick(self, ready: Sequence[tuple[StepKey, Resources]]) -> list[Assignment]:
-        """Place as many of ``ready`` (already in priority order) as fit, applying the starvation guard; returns the
-        new placements in order."""
+        """Place as many of ``ready`` (priority order) as fit, with the starvation guard; returns the placements."""
         now = self.clock()
         live = {k for k, _ in ready}
         for k in list(self._waiting):

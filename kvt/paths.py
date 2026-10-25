@@ -1,16 +1,7 @@
-"""Every artifact path of kvt, and the ONLY reader of ``KVT_*`` variables: ``KVT_DURABLE`` / ``KVT_HOT`` (set by
-``scripts/env.sh``), ``KVT_POD`` (the pod id, :func:`pod_id`), ``KVT_TP_LOCKSTEP`` (:func:`tp_lockstep`) and the tensor-parallel
-plumbing / A-B switches (:func:`tp_timeout_s`, :func:`tp_source_sharded`, :func:`tp_split_source`,
-:func:`fp8_kernel_dir_env`), and the one writer of Triton's ``TRITON_PTXAS_PATH`` (:func:`set_triton_ptxas`).
-
-Code writes to hot (``$KVT_HOT``, local disk); the single push writer mirrors hot to durable (``$KVT_DURABLE``, the
-geesefs volume) by relpath, and restore copies back by relpath. So every artifact is named by a *relpath* (``*_rel``
-functions, POSIX strings, layout = scratchpads/cleanup/SCHEMAS.md section 1) and turned into a location with
-:func:`hot` or :func:`durable`. ``<hot>/_hot/`` holds hot-only state (weights, venvs, captures, teacher logits,
-tokcache, scorer envs, rate-limit locks, ledgers) and is never pushed; :func:`pushable` is the durable table.
-Eval token tables (:func:`token_table`) live in ``<hot>/tokcache/`` and are durable, so a new pod never re-tokenizes.
-
-The roots are read from the environment on every call (no caching), so tests can point them at temporary dirs.
+"""Every artifact path of kvt and the ONLY reader of ``KVT_*`` variables (and writer of ``TRITON_PTXAS_PATH``).
+Code writes to hot (``$KVT_HOT``); the push writer mirrors hot to durable (``$KVT_DURABLE``) by relpath, so every
+artifact is named by a POSIX relpath (``*_rel``) resolved with :func:`hot` / :func:`durable`. ``<hot>/_hot/`` is
+never pushed; :func:`pushable` is the durable table. Roots are re-read on every call (tests point them at tmp dirs).
 """
 
 from __future__ import annotations
@@ -24,32 +15,32 @@ ENV_DURABLE = "KVT_DURABLE"
 ENV_HOT = "KVT_HOT"
 ENV_POD = "KVT_POD"
 ENV_RUNPOD_POD = "RUNPOD_POD_ID"
-ENV_CONFIGS = "KVT_CONFIGS"                      # a runner's config snapshot (set for its step processes)
+ENV_CONFIGS = "KVT_CONFIGS"
 ENV_TP_LOCKSTEP = "KVT_TP_LOCKSTEP"
-ENV_TP_TIMEOUT = "KVT_TP_TIMEOUT_S"             # seconds a TP collective may wait (kvt.dist.group.timeout)
-ENV_TP_SOURCE_SHARDED = "KVT_TP_SOURCE_SHARDED"  # runner -> rank processes: the plan's source sharding ("1" / "0")
-ENV_MEM_SCALE = "KVT_MEM_SCALE"                  # runner -> step: 0.5 ** its OOMs (kvt.models.placement.mem_scale)
-ENV_TP_SPLIT_SOURCE = "KVT_TP_SPLIT_SOURCE"      # "0": every rank prefills every replicated-source doc (A/B, exact)
-ENV_FP8_KERNEL_DIR = "KVT_FP8_KERNEL_DIR"        # local finegrained-fp8 kernel snapshot (kvt.models.mla_dsa)
-ENV_SLOT_CACHE = "KVT_SLOT_CACHE"                # "on": use the per-model slot cache (default off)
-ENV_MEM_TRACE = "KVT_MEM_TRACE"                  # "1": stage-2 per-pack CUDA memory lines (kvt.train.memtrace)
-ENV_MEM_HISTORY = "KVT_MEM_HISTORY"              # a directory: also allocator-history snapshots there
-ENV_MEM_HISTORY_PACKS = "KVT_MEM_HISTORY_PACKS"  # snapshots after the first N packs (default 4)
-ENV_TRITON_PTXAS = "TRITON_PTXAS_PATH"           # Triton's own: the ptxas it compiles with (kvt.models.kernels)
+ENV_TP_TIMEOUT = "KVT_TP_TIMEOUT_S"
+ENV_TP_SOURCE_SHARDED = "KVT_TP_SOURCE_SHARDED"
+ENV_MEM_SCALE = "KVT_MEM_SCALE"                  # 0.5 ** the step's OOM count
+ENV_TP_SPLIT_SOURCE = "KVT_TP_SPLIT_SOURCE"
+ENV_FP8_KERNEL_DIR = "KVT_FP8_KERNEL_DIR"
+ENV_SLOT_CACHE = "KVT_SLOT_CACHE"
+ENV_MEM_TRACE = "KVT_MEM_TRACE"
+ENV_MEM_HISTORY = "KVT_MEM_HISTORY"
+ENV_MEM_HISTORY_PACKS = "KVT_MEM_HISTORY_PACKS"
+ENV_TRITON_PTXAS = "TRITON_PTXAS_PATH"
 HOT_ONLY = "_hot"
-SHM_WEIGHTS = Path("/dev/shm/hf-hub")   # ModelSpec.hf_cache == "shm": RAM-backed HF hub cache (small models)
+SHM_WEIGHTS = Path("/dev/shm/hf-hub")
 ARM_KINDS = ("native", "mapped", "control")
-WRITERS = "WRITERS"                    # <durable>/WRITERS/<pipeline>.json: per-pipeline pod claims
-STATS_MOMENTS = "moments.safetensors"   # stats/<pair>/<key>/<this>: hot-only unless push_stats (pushable)
-MOMENTS_CKPT = "moments"                # resume/<owner>/<job>/<this>/: kvt.stats.capture.CKPT_NAME (same rule)
-LEGACY_MAPS = "legacy"                  # maps/legacy/<pair>/<rc-hash>/: migrated read-only maps (never a pair name)
+WRITERS = "WRITERS"
+STATS_MOMENTS = "moments.safetensors"   # hot-only unless push_stats
+MOMENTS_CKPT = "moments"                # == kvt.stats.capture.CKPT_NAME
+LEGACY_MAPS = "legacy"                  # never a pair name
 
 
 class RootNotSet(RuntimeError):
     """``KVT_DURABLE`` / ``KVT_HOT`` is unset or not an absolute path."""
 
 
-# ------------------------------------------------------------------------------------------------- roots
+# ---- roots
 def _root(var: str) -> Path:
     value = os.environ.get(var, "")
     if not value:
@@ -61,17 +52,17 @@ def _root(var: str) -> Path:
 
 
 def durable_root() -> Path:
-    """``$KVT_DURABLE`` (e.g. /workspace/kvt): the shared volume, written only by the push writer."""
+    """``$KVT_DURABLE``: the shared volume, written only by the push writer."""
     return _root(ENV_DURABLE)
 
 
 def hot_root() -> Path:
-    """``$KVT_HOT`` (e.g. /root/kvt): local disk; every step writes here."""
+    """``$KVT_HOT``: local disk; every step writes here."""
     return _root(ENV_HOT)
 
 
 def hot_only() -> Path:
-    """``<hot>/_hot``: weights, venvs, captures, teacher, tokcache, scorer_envs, ratelimit, ledger.sqlite, push.sqlite."""
+    """``<hot>/_hot``: hot-only state (weights, venvs, captures, ledgers, ...), never pushed."""
     return hot_root() / HOT_ONLY
 
 
@@ -82,28 +73,26 @@ def pod_id() -> str:
 
 
 def tp_lockstep() -> bool:
-    """``$KVT_TP_LOCKSTEP`` = 1: tensor-parallel rank processes run the ``kvt.dist.tp.lockstep`` debug checks (ranks
-    compare values every rank must compute identically; off = no communication)."""
+    """``$KVT_TP_LOCKSTEP`` = 1: TP ranks run the ``kvt.dist.tp.lockstep`` debug checks."""
     return os.environ.get(ENV_TP_LOCKSTEP, "") == "1"
 
 
 def tp_timeout_s() -> float | None:
-    """``$KVT_TP_TIMEOUT_S``: seconds a tensor-parallel collective may wait for the other ranks (unset / empty: None,
-    the caller's default, ``kvt.dist.group.TIMEOUT_S``)."""
+    """``$KVT_TP_TIMEOUT_S``: seconds a TP collective may wait (unset / empty: None = caller's default)."""
     value = os.environ.get(ENV_TP_TIMEOUT, "")
     return float(value) if value else None
 
 
 def tp_source_sharded() -> bool | None:
-    """``$KVT_TP_SOURCE_SHARDED`` as the runner sets it for a tensor-parallel step's rank processes: True / False =
-    the plan shards / replicates the source (``Layout.source_tp``); None when unset or not ``"0"`` / ``"1"`` (a
-    hand-launched rank re-derives it, ``kvt.models.placement.rank_source_tp``)."""
+    """``$KVT_TP_SOURCE_SHARDED`` as set by the runner: True / False = plan shards / replicates the source;
+    None when unset or not ``"0"`` / ``"1"``.
+    """
     value = os.environ.get(ENV_TP_SOURCE_SHARDED)
     return None if value not in ("0", "1") else value == "1"
 
 
 def mem_scale() -> float | None:
-    """``$KVT_MEM_SCALE`` as the runner sets it for a step (in (0, 1]); None when unset or unreadable."""
+    """``$KVT_MEM_SCALE`` as the runner sets it (in (0, 1]); None when unset or unreadable."""
     try:
         value = float(os.environ.get(ENV_MEM_SCALE, ""))
     except ValueError:
@@ -112,44 +101,40 @@ def mem_scale() -> float | None:
 
 
 def tp_split_source() -> bool:
-    """``$KVT_TP_SPLIT_SOURCE`` not ``"0"`` (default on): tensor-parallel stage 1 / stage 2 split a replicated
-    source's prefills over the ranks and all-gather the slots (bitwise the same slots; ``"0"`` = every rank prefills
-    every doc, the A/B reference)."""
+    """``$KVT_TP_SPLIT_SOURCE`` not ``"0"`` (default on): TP stages split a replicated source's prefills over ranks
+    and all-gather the slots (bitwise the same slots).
+    """
     return os.environ.get(ENV_TP_SPLIT_SOURCE, "1") != "0"
 
 
 def mem_trace() -> bool:
-    """``$KVT_MEM_TRACE`` set and not ``"0"``: stage 2 logs per-pack CUDA memory (``kvt.train.memtrace``; off by
-    default, measurement only)."""
+    """``$KVT_MEM_TRACE`` set and not ``"0"``: stage 2 logs per-pack CUDA memory."""
     return os.environ.get(ENV_MEM_TRACE, "") not in ("", "0")
 
 
 def mem_history() -> tuple[Path | None, int]:
-    """(``$KVT_MEM_HISTORY`` as a directory or None, ``$KVT_MEM_HISTORY_PACKS`` default 4): where stage 2 writes
-    CUDA allocator-history snapshots, and after how many packs (``kvt.train.memtrace``; measurement only)."""
+    """(``$KVT_MEM_HISTORY`` dir or None, ``$KVT_MEM_HISTORY_PACKS`` default 4): stage-2 allocator-history snapshots."""
     value = os.environ.get(ENV_MEM_HISTORY, "")
     return (Path(value) if value else None), int(os.environ.get(ENV_MEM_HISTORY_PACKS, "") or 4)
 
 
 def slot_cache_on() -> bool:
-    """``$KVT_SLOT_CACHE`` = ``"on"`` / ``"1"`` (default off): use the per-model slot cache (kvt.stats.slot_cache)."""
+    """``$KVT_SLOT_CACHE`` = ``"on"`` / ``"1"`` (default off): use the per-model slot cache."""
     return os.environ.get(ENV_SLOT_CACHE, "off").strip().lower() in ("on", "1")
 
 
 def fp8_kernel_dir_env() -> str | None:
-    """``$KVT_FP8_KERNEL_DIR``: a local ``kernels-community/finegrained-fp8`` snapshot dir (unset / empty: None)."""
+    """``$KVT_FP8_KERNEL_DIR``: a local finegrained-fp8 kernel snapshot dir (unset / empty: None)."""
     return os.environ.get(ENV_FP8_KERNEL_DIR) or None
 
 
 def triton_ptxas() -> str | None:
-    """``$TRITON_PTXAS_PATH`` (Triton's own variable, unset / empty: None): the ptxas Triton compiles with instead of
-    the one bundled in its wheel (:func:`kvt.models.kernels.ensure_ptxas`)."""
+    """``$TRITON_PTXAS_PATH`` (unset / empty: None): the ptxas Triton compiles with."""
     return os.environ.get(ENV_TRITON_PTXAS) or None
 
 
 def set_triton_ptxas(path: str) -> None:
-    """Set ``$TRITON_PTXAS_PATH`` for this process and every process it starts (Triton reads it at each compile, so
-    kernels compiled after the call use ``path``). Speed only: the same kernels, compiled for this GPU."""
+    """Set ``$TRITON_PTXAS_PATH`` for this process and its children (affects kernels compiled after the call)."""
     os.environ[ENV_TRITON_PTXAS] = path
 
 
@@ -187,9 +172,9 @@ TOKEN_TABLES = "tokcache"
 
 
 def pushable(rel: str, *, stats: bool = False) -> bool:
-    """Whether ``rel`` is durable (pushed and restored): ``data``, ``policy`` (not ``_raw/``), ``maps``,
-    ``controls``, ``results``, ``runs``, ``stats/*/*/record.json`` (every stats file with ``stats``), resume A/B
-    slot files (not ``moments`` slots unless ``stats``) and ``tokcache/*.json``; everything else is hot-only."""
+    """Whether ``rel`` is durable (pushed and restored): ``data``, ``policy``, ``maps``, ``controls``, ``results``,
+    ``runs``, stats records, resume slots and ``tokcache/*.json``; everything else is hot-only.
+    """
     parts = _check_rel(rel).parts
     top = parts[0]
     if top == TOKEN_TABLES:
@@ -203,7 +188,7 @@ def pushable(rel: str, *, stats: bool = False) -> bool:
     return top in DURABLE_TOPS
 
 
-# ------------------------------------------------------------------------------------------------- relpaths
+# ---- relpaths
 def _seg(s: str) -> str:
     """One path component: non-empty, no separators, not ``.`` / ``..``."""
     if not isinstance(s, str) or not s or s in (".", "..") or any(c in s for c in "/\\\0"):
@@ -224,7 +209,7 @@ def _arm(arm_segment: str) -> str:
 
 
 def data_rel(pin: str) -> str:
-    """``data/<pin>``: a pinned input (pool, prompt set, task splits, eval caches, filter tokenizer, ...)."""
+    """``data/<pin>``: a pinned input."""
     return _rel("data", pin)
 
 
@@ -279,8 +264,7 @@ def map_record_rel(pair: str, run_key: str) -> str:
 
 
 def legacy_map_rel(pair: str, legacy_run_key: str) -> str:
-    """``maps/legacy/<pair>/<legacy_run_key>``: a migrated read-only map (``MapEntry.legacy_run_key``, DECISIONS #35)
-    with ``map.safetensors``, ``record.json`` and ``LEGACY.md`` (how its recipe differs from the clean code)."""
+    """``maps/legacy/<pair>/<legacy_run_key>``: a migrated read-only map (``map.safetensors``, ``record.json``, ``LEGACY.md``)."""
     if not (legacy_run_key.startswith("rc-") and len(legacy_run_key) == 15):
         raise ValueError(f"legacy run key must be 'rc-<12 hex>', got {legacy_run_key!r}")
     return _rel("maps", LEGACY_MAPS, pair, legacy_run_key)
@@ -295,7 +279,7 @@ def legacy_map_record_rel(pair: str, legacy_run_key: str) -> str:
 
 
 def legacy_map_notes_rel(pair: str, legacy_run_key: str) -> str:
-    """``LEGACY.md``: the recipe differences of a migrated map (doc filter, over-cap prompts, BOS, truncated answers)."""
+    """``LEGACY.md``: how a migrated map's recipe differs from the clean code."""
     return f"{legacy_map_rel(pair, legacy_run_key)}/LEGACY.md"
 
 
@@ -329,8 +313,7 @@ def scores_rel(eval_id: str, arm_segment: str, result_key: str, scorer: str) -> 
 
 
 def resume_rel(owner_key: str, job_key: str) -> str:
-    """``resume/<owner_key>/<job_key>``: every checkpoint of one resume unit, grouped under the artifact key that owns
-    it (stats_key / run_key / control_key), so a step lists and restores its own resume state (``Step.resume_rels``)."""
+    """``resume/<owner_key>/<job_key>``: one resume unit's checkpoints, grouped under the owning artifact key."""
     return _rel("resume", owner_key, job_key)
 
 
@@ -347,12 +330,12 @@ def run_rel(pipeline: str) -> str:
 
 
 def run_events_rel(pipeline: str, pod: str) -> str:
-    """``runs/<pipeline>/events.<pod>.jsonl``: one file per pod (a takeover never appends to another pod's file)."""
+    """``runs/<pipeline>/events.<pod>.jsonl``: one file per pod."""
     return f"{run_rel(pipeline)}/events.{_seg(pod)}.jsonl"
 
 
 def run_plan_rel(pipeline: str) -> str:
-    """``runs/<pipeline>/plan.json``: the frozen plan (logical step ids, kinds, deps); ``--replan`` diffs against it."""
+    """``runs/<pipeline>/plan.json``: the frozen plan; ``--replan`` diffs against it."""
     return f"{run_rel(pipeline)}/plan.json"
 
 
@@ -361,8 +344,7 @@ def run_status_rel(pipeline: str) -> str:
 
 
 def run_log_rel(pipeline: str, step_id: str, pod: str, attempt: int) -> str:
-    """``runs/<pipeline>/logs/<step_id>/<pod>-<attempt>.log``; ``step_id`` = the logical id
-    (``kvt.config.keys.step_id``, ``/``-separated segments)."""
+    """``runs/<pipeline>/logs/<step_id>/<pod>-<attempt>.log``."""
     if isinstance(attempt, bool) or not isinstance(attempt, int) or attempt < 0:
         raise ValueError(f"bad attempt {attempt!r}")
     return f"{run_rel(pipeline)}/logs/{_rel(*step_id.split('/'))}/{_seg(pod)}-{attempt}.log"
@@ -370,15 +352,14 @@ def run_log_rel(pipeline: str, step_id: str, pod: str, attempt: int) -> str:
 
 def run_plot_rel(pipeline: str, plot: str, phase: Literal["screen", "full"],
                  ext: Literal["png", "json", "csv"] = "png") -> str:
-    """``runs/<pipeline>/plots/<plot>-<phase>.png`` (``.json``: every plotted number; ``.csv``: the tidy table)."""
+    """``runs/<pipeline>/plots/<plot>-<phase>.png`` (+ ``.json`` / ``.csv``)."""
     if phase not in ("screen", "full") or ext not in ("png", "json", "csv"):
         raise ValueError(f"bad plot phase / ext {phase!r} {ext!r}")
     return f"{run_rel(pipeline)}/plots/{_seg(plot)}-{phase}.{ext}"
 
 
 def writer_rel(pipeline: str) -> str:
-    """``WRITERS/<pipeline>.json``: the pod claim of one pipeline (pod id, heartbeat and the logical output keys it
-    writes; ``kvt/store/writer.py``). Written straight to durable, never through hot + push."""
+    """``WRITERS/<pipeline>.json``: a pipeline's pod claim; written straight to durable, never via push."""
     return f"{WRITERS}/{_seg(pipeline)}.json"
 
 
@@ -392,9 +373,9 @@ def migration_rel() -> str:
     return "migration"
 
 
-# ------------------------------------------------------------------------------------------------- hot only
+# ---- hot only
 def weights_cache(kind: Literal["shm", "disk"]) -> Path:
-    """HF hub cache of a model (``ModelSpec.hf_cache``): ``shm`` = RAM (/dev/shm), ``disk`` = ``<hot>/_hot/weights``."""
+    """HF hub cache of a model: ``shm`` = /dev/shm, ``disk`` = ``<hot>/_hot/weights``."""
     if kind == "shm":
         return SHM_WEIGHTS
     if kind == "disk":
@@ -421,7 +402,7 @@ def tokcache_dir() -> Path:
 
 
 def token_table(name: str) -> Path:
-    """``<hot>/tokcache/<name>`` (durable eval token table); adopts a copy left in ``_hot/tokcache/`` by older code."""
+    """``<hot>/tokcache/<name>`` (durable eval token table); adopts a copy left in ``_hot/tokcache/``."""
     path = hot(_rel(TOKEN_TABLES, name))
     old = tokcache_dir() / name
     if not path.exists() and old.exists():
@@ -477,11 +458,11 @@ def runner_log_path() -> Path:
 
 
 def ratelimit_dir() -> Path:
-    """Hot-disk directory of the cross-process OpenRouter fcntl locks (critic #22)."""
+    """Hot-disk dir of the cross-process OpenRouter fcntl locks."""
     return hot_only() / "ratelimit"
 
 
 def ratelimit_paths(endpoint: str) -> tuple[Path, Path]:
-    """(``<endpoint>.lock``, ``<endpoint>.next``) of one OpenRouter endpoint's spacing limiter."""
+    """(``<endpoint>.lock``, ``<endpoint>.next``) of one OpenRouter endpoint's limiter."""
     d = ratelimit_dir()
     return d / f"{_seg(endpoint)}.lock", d / f"{_seg(endpoint)}.next"

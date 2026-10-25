@@ -1,11 +1,7 @@
 """Device placement: how many GPUs a step needs and where its models sit (:func:`pair_layout` layer split,
-:func:`tp_layout` tensor parallel), the byte-balanced device map of one model (:func:`device_map`), and the one
-free-memory probe every "auto" sizer uses (:func:`free_bytes` / :func:`room`, scaled by :func:`mem_scale` after OOMs).
-
-A step needs ``W_source + fixed + W_receiver + work`` bytes (``fixed`` = the map as the step holds it; ``work`` =
-:func:`work_bytes`). Layer split: ``ceil(total / ((1 - RESERVE) M))`` GPUs, the source, map and working set on GPU 0.
-Tensor parallel over ``N`` ranks: the receiver split by its :class:`TpDims`, the source replicated (or sharded, MLA),
-fitting ``(1 - TP_RESERVE) M`` per rank. The layout code imports no torch until :meth:`Gpus.detect`.
+:func:`tp_layout` tensor parallel), a model's byte-balanced device map (:func:`device_map`), and the one free-memory
+probe every "auto" sizer uses (:func:`free_bytes` / :func:`room`, scaled by :func:`mem_scale` after OOMs).
+A step needs ``W_source + fixed + W_receiver + work`` bytes. No torch import until :meth:`Gpus.detect`.
 """
 
 from __future__ import annotations
@@ -43,15 +39,14 @@ MEM_SCALE_ENV = paths.ENV_MEM_SCALE
 OOM_PATTERNS = ("CUDA out of memory", "OutOfMemoryError", "CUBLAS_STATUS_ALLOC_FAILED", "cudaErrorMemoryAllocation")
 
 
-# ------------------------------------------------------------------------------------------------- layouts
+# ---- layouts
 class LayoutError(ValueError):
     """The models of a step do not fit the pod's GPUs."""
 
 
 @dataclass(frozen=True)
 class Gpus:
-    """The GPUs steps are placed on: ``count`` devices of ``mem`` bytes each (the smallest when they differ).
-    ``mem`` None = no CUDA on this host: a CPU run, where every local step takes one slot and runs on the CPU."""
+    """``count`` GPUs of ``mem`` bytes each (the smallest); ``mem`` None = no CUDA (CPU run, one slot per step)."""
 
     count: int
     mem: int | None
@@ -63,7 +58,7 @@ class Gpus:
 
     @classmethod
     def parse(cls, text: str) -> Gpus:
-        """``"<count>x<GB per GPU>"``, e.g. ``"2x288"``: a description to plan for another pod."""
+        """``"<count>x<GB per GPU>"``, e.g. ``"2x288"``: plan for another pod."""
         m = re.fullmatch(r"\s*(\d+)\s*x\s*(\d+(?:\.\d+)?)\s*(?:GB)?\s*", text, re.IGNORECASE)
         if m is None:
             raise ValueError(f"GPU description {text!r}: expected <count>x<GB per GPU>, e.g. 2x288")
@@ -71,10 +66,9 @@ class Gpus:
 
     @classmethod
     def detect(cls, count: int | Literal["auto"] = "auto") -> Gpus:
-        """``count`` GPUs (``"auto"``: every visible CUDA device) with the smallest total memory of the visible ones.
-        An explicit count describes the pod and may exceed the devices visible here (plans on a 1-GPU or CPU host); a
-        step that needs more devices than it sees fails at run time (:func:`step_layout`). Without CUDA: ``count``
-        slots (0 for ``"auto"``) and no memory."""
+        """``count`` GPUs (``"auto"``: every visible CUDA device) with the smallest visible total memory; an explicit
+        count may exceed the visible devices (plan-only hosts). Without CUDA: ``count`` slots and no memory.
+        """
         import torch
 
         have = torch.cuda.device_count() if torch.cuda.is_available() else 0
@@ -86,10 +80,9 @@ class Gpus:
 
 @dataclass(frozen=True)
 class Layout:
-    """Where the models of one step sit, in device ids relative to the step's ``gpus`` contiguous devices
-    (``source`` empty for a single-model step); ``note`` = the derivation, printed by ``--plan``. ``tp`` > 1: a
-    tensor-parallel step of ``tp`` rank processes (one per GPU), the receiver head-sharded over all of them and the
-    source replicated on each, or (``source_tp``) sharded over them too (:func:`tp_layout`)."""
+    """Where one step's models sit, in device ids relative to its ``gpus`` contiguous devices; ``note`` is printed
+    by ``--plan``. ``tp`` > 1: one rank process per GPU, receiver head-sharded, source replicated (or ``source_tp`` sharded).
+    """
 
     gpus: int
     source: tuple[int, ...]
@@ -100,9 +93,7 @@ class Layout:
     source_tp: bool = False
 
     def placement(self, role: Literal["source", "receiver"], device_type: str = "cuda") -> Placement:
-        """The ``Placement`` of ``role``: the receiver's first device takes ``first_share``; the source equal shares.
-        Tensor parallel (inside a rank process): the receiver's ``kvt.dist.shard.tp_placement()``, the source on
-        this rank's device (``source_tp``: ``tp_placement()`` too)."""
+        """The ``Placement`` of ``role`` (layer split, or this rank's TP placement inside a rank process)."""
         from kvt.models.base import Placement
 
         if self.tp > 1:
@@ -126,11 +117,9 @@ class Layout:
 
 
 def kv_bytes_per_token(spec: ModelSpec, tokens: int | None = None) -> int:
-    """bf16 cache bytes per token over every layer, from ``spec.geometry``: GQA keys + values (on the
-    ``attention_layers`` of a hybrid such as Qwen3.5, whose DeltaNet state is fixed per sequence; Gemma-4: per layer
-    type), or MLA latent + rope key (+ the indexer keys on its layers). ``tokens`` given: sliding-window layers count
-    only ``window / tokens`` of a position each (a ``tokens``-long sequence holds at most ``window`` of their
-    positions: stage 2's mapped prefix and eval decoders keep only that tail; capture keeps every position)."""
+    """bf16 KV cache bytes per token over every layer (GQA, hybrid, Gemma-4 or MLA). ``tokens`` given:
+    sliding-window layers count only ``window / tokens`` of a position each.
+    """
     g = spec.geometry
     if "global_kv_heads" in g:     # Gemma-4: the KV-owning sliding layers + full layers
         full = g["kv_layers"] - g["sliding_layers"]
@@ -146,24 +135,18 @@ def kv_bytes_per_token(spec: ModelSpec, tokens: int | None = None) -> int:
 
 
 def model_window(model: ModelSpec, rules: GlobalsConfig) -> int:
-    """The longest eval sequence of ``model``: its ``context_max``, capped by ``runner.eval_window`` when set
-    (``kvt.evals.lengths``)."""
+    """The longest eval sequence of ``model``: ``context_max``, capped by ``runner.eval_window`` when set."""
     cap = rules.runner.eval_window
     return model.context_max if cap is None else min(model.context_max, cap)
 
 
 def stage_tokens(rules: GlobalsConfig, method: MethodConfig | None = None) -> int:
-    """The longest sequence a TRAINING-side step handles (controls / answers / traces; ``kvt perf``):
-    ``evals.context_cap`` (every stage-2 prompt + continuation stays within it), or ``method``'s stage-1 documents when
-    longer. The stats and fit steps are sized by :func:`step_need` (each by what it runs); eval steps for their own
-    longest item (``kvt.pipeline.dag._Builder.eval_tokens``)."""
+    """The longest sequence a TRAINING-side step handles: ``evals.context_cap``, or the stage-1 doc length when longer."""
     return max(rules.evals.context_cap, method.stage1.docs.context_len if method is not None else 0)
 
 
 def answers_tokens(rules: GlobalsConfig, data: SelfStudyData) -> int:
-    """The sequence an answers step generates at for self-study ``data``: its prompts (<= ``prompt_cap``) + the
-    answer cap, or the stage-2 ``context_len``, never below :func:`stage_tokens` (``evals.context_cap``): every
-    current prompt set fits that, so their answers steps are sized as before; a longer stage 2 sizes its own."""
+    """The sequence an answers step generates at: prompts + answer cap or stage-2 ``context_len``, never below :func:`stage_tokens`."""
     return max(stage_tokens(rules), data.prompt_cap + data.answers_cap, data.context_len)
 
 
@@ -174,14 +157,9 @@ Work = bool | Literal["capture"]
 
 def work_bytes(tokens: int, s: float, t: float, train: Work, s_all: float | None = None,
                t_all: float | None = None) -> float:
-    """The working set of a step at ``tokens`` (``s`` / ``t`` = source / receiver KV bytes per token on one rank, as a
-    ``tokens``-long sequence keeps them: sliding-window layers count their window share, :func:`kv_bytes_per_token`;
-    ``s_all`` / ``t_all`` = every position kept, default ``s`` / ``t``): training ``tokens * (s + max(s, 3 t))`` (the
-    stage-2 prefix peak, ``kvt.train.batching.Footprint``); inference ``tokens * (s + 2 t)`` (both caches + one
-    transient copy of the receiver's); capture ``tokens * (s_all + t_all)`` (the source and the receiver prefill one
-    after the other on a growing cache that keeps every position, ``kvt.stats.capture``: one doc's caches, whose
-    strided slots are a 1/stride share; the fp64 moment sums are NOT counted: under ``moments_device = "cpu"`` they
-    live on the host)."""
+    """Working set of a step at ``tokens`` (``s`` / ``t`` = source / receiver KV bytes per token on one rank):
+    training ``tokens*(s+max(s,3t))``, inference ``tokens*(s+2t)``, capture ``tokens*(s_all+t_all)`` (fp64 moment sums excluded).
+    """
     if train == "capture":
         return tokens * ((s if s_all is None else s_all) + (t if t_all is None else t_all))
     return tokens * (s + (max(s, 3 * t) if train else 2 * t))
@@ -189,22 +167,10 @@ def work_bytes(tokens: int, s: float, t: float, train: Work, s_all: float | None
 
 def step_need(rules: GlobalsConfig, method: MethodConfig, source: ModelSpec, receiver: ModelSpec, *,
               step: Literal["stats", "fit"], stats: bool = True) -> tuple[int, Work]:
-    """(tokens, work kind) the ``stats`` or ``fit`` step of ``method`` is sized for (plan and step body alike):
-
-    * ``stats``: the stage-1 capture of the train docs at ``stage1.docs.context_len`` (``"capture"``);
-    * ``fit``: the largest working set among what the fit itself runs (by :func:`work_bytes` at TP 1): stage 2 at
-      ``max(evals.context_cap, stage2.data.context_len)`` (training), the held-out pass over ``n_select`` stage-1 docs
-      at the stage-1 length (inference), and, when the stage-1 statistics are not a ``stats`` node's (``stats`` False:
-      a captures method), the capture itself. A stage-1-only fit on stored moments with no held-out docs runs no
-      sequence: (0, False), the weights alone.
-
-    So a 262,144-token stage 1 with a short stage 2 sizes its fit by the stage 2, its stats by the capture.
-
-    The stats size leaves out the fp64 moment sums (:func:`moment_sums_bytes`, ~49.7 GB for Ministral-3B ->
-    Mistral-128B at any doc length): right with ``speed.moments_device = "cpu"`` (the sums on the host; TP: sharded
-    over the ranks' hosts), which every long-capture pipeline sets (configs/pipelines/archive/mistral-longdoc.toml); the plan
-    warns on a stats step longer than ``evals.context_cap`` under any other moments_device
-    (``kvt.pipeline.dag._Builder.check_moments_device``)."""
+    """(tokens, work kind) the ``stats`` or ``fit`` step of ``method`` is sized for: stats = the stage-1 capture;
+    fit = the largest of stage 2, the held-out pass and (captures methods) the capture. Excludes fp64 moment sums
+    (right with ``moments_device = "cpu"``; the plan warns otherwise).
+    """
     l1 = method.stage1.docs.context_len
     if step == "stats":
         return l1, "capture"
@@ -219,10 +185,7 @@ def step_need(rules: GlobalsConfig, method: MethodConfig, source: ModelSpec, rec
 
 
 def moment_sums_bytes(source: ModelSpec, receiver: ModelSpec) -> int:
-    """Estimated float64 bytes of a stage-1 capture's moment sums in the relative-depth layout (every source K / V
-    feature of every layer against itself and every receiver K / V feature): ``2 (K, V) x 8 x (S^2 + S T)`` with S, T
-    the per-token K features of source and receiver (``kv_bytes_per_token / 4``). Sizing text only (the exact count is
-    ``kvt.stats.moments.accumulator_bytes`` of the method's groups and routing)."""
+    """Estimated float64 bytes of a stage-1 capture's moment sums, ``2 x 8 x (S^2 + S T)``; sizing text only."""
     s, t = kv_bytes_per_token(source) // 4, kv_bytes_per_token(receiver) // 4
     return 2 * 8 * (s * s + s * t)
 
@@ -236,13 +199,12 @@ def _largest(needs: Sequence[tuple[int, Work]], source: ModelSpec, receiver: Mod
 
 
 def perf_need(rules: GlobalsConfig, method: MethodConfig, source: ModelSpec, receiver: ModelSpec) -> tuple[int, Work]:
-    """``kvt perf``'s size: one load times the capture and stage 2, so the larger of the stats and fit needs."""
+    """``kvt perf``'s size: the larger of the stats and fit needs."""
     return _largest([step_need(rules, method, source, receiver, step=s) for s in ("stats", "fit")], source, receiver)
 
 
 def map_gpu_bytes(pair: PairConfig, arm: object) -> float:
-    """GPU bytes of a mapped arm's map (its fp32 ``map.safetensors`` on hot at the arm's ``map_dtype``); 0 for other
-    arms or before the map exists."""
+    """GPU bytes of a mapped arm's map at its ``map_dtype``; 0 for other arms or before the map exists."""
     if getattr(arm, "kind", None) != "mapped" or arm.map_run_key is None:   # type: ignore[attr-defined]
         return 0.0
     try:
@@ -254,9 +216,9 @@ def map_gpu_bytes(pair: PairConfig, arm: object) -> float:
 
 def pair_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens: int, *, train: Work,
                 fixed: float = 0.0, spread: bool = False) -> Layout:
-    """The layer-split layout of ``source`` (None: ``receiver`` alone), ``fixed`` bytes next to it (the map) and
-    ``receiver`` at ``tokens`` (module doc); ``spread`` = over all of ``gpus`` (a step's own allocation). Raises
-    :class:`LayoutError` when the pod has too few GPUs."""
+    """Layer-split layout of ``source`` (None: ``receiver`` alone) + ``fixed`` bytes (the map) + ``receiver`` at
+    ``tokens``; ``spread`` = over all of ``gpus``. Raises :class:`LayoutError` when the pod has too few GPUs.
+    """
     if gpus.mem is None:
         return Layout(1, (0,) if source else (), (0,), 1.0, "CPU run")
     ws = (source.weight_gb * GB if source else 0.0) + fixed
@@ -308,17 +270,10 @@ _EXPERT_FIELDS = ("moe_num_experts", "n_routed_experts", "num_experts", "num_loc
 
 @dataclass(frozen=True)
 class TpDims:
-    """How one model splits over ``n`` tensor-parallel ranks, from its HF config (:func:`tp_dims`).
-
-    ``heads`` = (what, query-like heads, KV-like heads) groups that must split: the query-like heads evenly, the KV-like
-    heads evenly or (``n`` a multiple of them) replicated whole (GQA attention; Qwen3.5 adds the DeltaNet value / key
-    heads; MLA its heads with themselves). ``widths`` = other counts ``n`` must divide (dense-MLP widths). ``experts`` =
-    routed experts (0: dense), whole experts per rank, so ``n`` must divide them. ``replicated_bytes`` = what every rank
-    holds whole (embedding + untied head; MLA down-projections, indexer, routers); ``attention_bytes`` = the
-    head-sharded attention. ``kv_heads`` = the heads the KV cache splits by (None: MLA, whose latent cache every rank
-    holds whole). Modes (:meth:`mode`): ``"heads"`` when everything splits (heads, widths, experts); ``"experts"``
-    when only the heads do not and the loader supports it (``expert_only``, :data:`EXPERT_ONLY_TYPES`: experts and
-    widths split, attention replicated, e.g. GLM-4.7-Flash's 20 heads on 8 ranks); else None (:meth:`why`)."""
+    """How one model splits over ``n`` TP ranks (:func:`tp_dims`): ``heads`` groups, ``widths`` and ``experts`` that ``n``
+    must divide, ``replicated_bytes`` held whole per rank, ``kv_heads`` the KV cache split (None: MLA). :meth:`mode` is
+    ``"heads"``, ``"experts"`` (attention replicated, :data:`EXPERT_ONLY_TYPES`) or None (:meth:`why`).
+    """
 
     n_q: int
     replicated_bytes: float = 0.0
@@ -342,7 +297,7 @@ class TpDims:
         return f"{self.experts} experts" if self.experts and self.experts % n else None
 
     def mode(self, n: int) -> Literal["heads", "experts"] | None:
-        """How ``n`` ranks split the model (class doc); ``"heads"`` at ``n`` = 1."""
+        """How ``n`` ranks split the model; ``"heads"`` at ``n`` = 1."""
         if n == 1 or (self._bad_heads(n) is None and self._bad_rest(n) is None):
             return "heads"
         return "experts" if self.expert_only and self.experts and self._bad_rest(n) is None else None
@@ -354,7 +309,7 @@ class TpDims:
         return f"does not split {self._bad_rest(n) or self._bad_heads(n)}"
 
     def rank_bytes(self, weight: float, n: int) -> float:
-        """Bytes one of ``n`` ranks holds of a model of ``weight`` bytes (:meth:`mode`; ``weight`` itself at 1)."""
+        """Bytes one of ``n`` ranks holds of a model of ``weight`` bytes."""
         mode = self.mode(n)
         if n == 1 or mode is None:
             return weight
@@ -362,25 +317,18 @@ class TpDims:
         return whole + (weight - whole) / n
 
     def shards_as_source(self, n: int) -> bool:
-        """Whether a SOURCE of these dims may be sharded over ``n`` ranks: it splits (:meth:`mode`) and its slots are
-        the whole model's on every rank (MLA: the latent is replicated, ``kv_heads`` None), since the map, the
-        stage-2 bridge and the eval bridge read whole source slots (a GQA source's head shard would need a gather
-        there)."""
+        """Whether a SOURCE may be sharded over ``n`` ranks: it splits and its slots are whole on every rank (MLA only)."""
         return self.mode(n) is not None and self.kv_heads is None
 
     def kv_share(self, n: int) -> float:
-        """The share of the model's KV bytes per token one of ``n`` ranks holds: ``max(1, kv / n) / kv`` of a
-        head-split GQA cache, the whole cache for MLA or attention replicated (``"experts"`` mode)."""
+        """Share of the model's KV bytes per token one of ``n`` ranks holds."""
         if n == 1 or self.kv_heads is None or self.mode(n) != "heads":
             return 1.0
         return max(1, self.kv_heads // n) / self.kv_heads
 
 
 def tp_dims(hf_config: PretrainedConfig, weights: str = "bf16") -> TpDims:
-    """The :class:`TpDims` of a model config (no torch; bytes counted as :func:`module_bytes` does: embedding and head
-    at 2 B per parameter, decoder layers at 1 B for ``fp8_native`` weights, else 2). Families by the text config's
-    ``model_type``: MLA (GLM-4.7-Flash, GLM-5.3: query / KV up-projections and o_proj by head, the down-projections,
-    indexer and router whole), Qwen3.5 (attention + DeltaNet heads), any other one GQA (dense: an MoE GQA block is refused by ``kvt.dist.shard``)."""
+    """The :class:`TpDims` of a model config (no torch; bytes counted as :func:`module_bytes` does)."""
     get = getattr(hf_config, "get_text_config", None)
     text = get(decoder=True) if get is not None else hf_config
 
@@ -428,13 +376,9 @@ def tp_dims(hf_config: PretrainedConfig, weights: str = "bf16") -> TpDims:
 
 def _gemma4_dims(text: Any, val: Callable[..., int], table: float, widths: tuple[tuple[str, int], ...],
                  per: float) -> TpDims:
-    """Gemma-4 (``gemma4_text``, ``kvt.models.gemma4.shard_gemma4_model``): the query heads split once, the KV heads
-    per layer type (each type's ``per_layer_config[i]`` KV heads x head dim, as the attention modules are built; no
-    v_proj on full layers under ``attention_k_eq_v``), each evenly or replicated (31B: 16
-    sliding / 4 full KV heads, so TP 8 replicates the full layers' heads). The MLP width splits (double-wide on an
-    E2B's KV-shared layers: twice the same width). Replicated: the embedding (tied head) and the per-layer-input
-    embedding / projection (E2B). ``kv_heads`` = the smaller KV head count (the full layers' cache, the one that grows
-    with the context, splits by it: a conservative ``kv_share``)."""
+    """Gemma-4 dims: query heads split once, KV heads per layer type (evenly or replicated), MLP width splits;
+    ``kv_heads`` = the smaller KV head count (a conservative ``kv_share``).
+    """
     hidden, layers, n_q = val("hidden_size"), val("num_hidden_layers"), val("num_attention_heads")
     kinds = list(text.layer_types)
     geo: dict[str, set[tuple[int, int]]] = {"sliding_attention": set(), "full_attention": set()}
@@ -464,13 +408,9 @@ def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens:
               degree: Degree = "auto", fixed: float = 0.0,
               hf_config: Callable[[ModelSpec], PretrainedConfig] | None = None, dims: TpDims | None = None,
               source_dims: TpDims | Callable[[], TpDims] | None = None, widest: bool = False) -> Layout:
-    """The layout a step is planned and launched with (``SpeedConfig.tensor_parallel`` = ``degree``): ``"off"`` (or a
-    CPU run) = the layer split; ``"auto"`` = the layer split when it fits one GPU, else the smallest power-of-2 degree
-    that splits the receiver and fits, else the layer split; an int = that degree (clamped to the pod's GPUs, logged),
-    an error when it does not split or fit. ``widest`` (``"auto"``, a receiver over :data:`WIDE_SHARE` of one GPU):
-    the widest degree that splits and fits first. ``dims`` / ``source_dims`` default to :func:`tp_dims` of
-    ``hf_config`` (read only when tensor parallelism is considered). ``fixed`` = the map's bytes (sharded with the
-    receiver)."""
+    """The layout a step is planned and launched with for ``degree``: ``"off"`` = layer split; ``"auto"`` = layer split
+    if it fits one GPU, else the smallest fitting power-of-2 TP degree; an int = that degree (error if it cannot split or fit).
+    """
     if degree == "off" or gpus.mem is None:
         return pair_layout(source, receiver, gpus, tokens, train=train, fixed=fixed)
     widest = widest and degree == "auto" and receiver.weight_gb * GB > WIDE_SHARE * gpus.mem
@@ -506,9 +446,7 @@ def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens:
 def _tp_search(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens: int, *, train: Work,
                degree: int | Literal["auto"], fixed: float, dims: TpDims,
                source_dims: TpDims | Callable[[], TpDims] | None, widest: bool = False) -> Layout:
-    """The smallest (``widest``: largest) tensor-parallel degree (``"auto"``: powers of 2 up to the pod; else
-    ``degree``) that splits and fits; ``"auto"`` tries the layer split's reserve first, then the leaner
-    :data:`TP_RESERVE`; last (logged) the reserve itself, up to the whole GPU."""
+    """The smallest (``widest``: largest) TP degree that splits and fits, trying the leaner :data:`TP_RESERVE` after the default."""
     if degree == "auto":
         candidates = [2 ** i for i in range(1, gpus.count.bit_length())][::-1 if widest else 1]
     else:
@@ -577,12 +515,9 @@ def _tp_search(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens
 
 def step_layout(source: ModelSpec | None, receiver: ModelSpec, tokens: int, *, train: Work,
                 fixed: float = 0.0) -> Layout:
-    """:func:`pair_layout` on this process's visible GPUs (``fixed`` = the map's bytes beside the source), in a
-    runner-launched step (:data:`MEM_SCALE_ENV` set) spread over all of them: its allocation, which an OOM may have
-    widened. Logged once per call. In a
-    tensor-parallel rank process (``kvt.dist.tp`` joined, world > 1): the tensor-parallel layout of the group
-    (``Layout.placement``: the receiver head-sharded, the source on this rank's device, or sharded too as the plan
-    decided: :data:`SOURCE_TP_ENV` from the runner, else :func:`rank_source_tp`)."""
+    """:func:`pair_layout` on this process's visible GPUs (spread over all of them in a runner-launched step); in a
+    TP rank process, the group's TP layout with the plan's source sharding.
+    """
     from kvt.dist import tp
 
     if tp.active:
@@ -604,10 +539,9 @@ def step_layout(source: ModelSpec | None, receiver: ModelSpec, tokens: int, *, t
 def rank_source_tp(source: ModelSpec, receiver: ModelSpec, tokens: int, *, train: Work, world: int,
                    gpus: Gpus | None = None,
                    hf_config: Callable[[ModelSpec], PretrainedConfig] | None = None) -> bool:
-    """Whether a tensor-parallel step of ``world`` ranks shards its source too: the plan's rule (:func:`tp_layout` at
-    degree ``world`` on ``gpus``, default this process's visible GPUs) recomputed in the rank process, so every rank
-    decides alike without communication. When the rule finds no fit (the plan was made for another pod description),
-    the source is sharded iff it splits over ``world``; without CUDA it stays replicated."""
+    """Whether a TP step of ``world`` ranks shards its source too, recomputed per rank from the plan's rule (no
+    communication); with no fit, sharded iff it splits; without CUDA, replicated.
+    """
     gpus = Gpus.detect() if gpus is None else gpus
     if gpus.mem is None or world == 1:
         return False
@@ -628,11 +562,10 @@ def rank_source_tp(source: ModelSpec, receiver: ModelSpec, tokens: int, *, train
     return lay.source_tp
 
 
-# ------------------------------------------------------------------------------------------------- byte map
+# ---- byte map
 @dataclass(frozen=True)
 class ModuleBytes:
-    """Parameter bytes of a causal LM's placeable modules. ``layers_prefix`` = the decoder-layer ModuleList path
-    (``model.layers``); ``first`` / ``last`` = the other top-level modules by placement side (name -> bytes)."""
+    """Parameter bytes of a causal LM's placeable modules: decoder layers plus ``first`` / ``last`` modules."""
 
     layers_prefix: str
     layers: tuple[float, ...]
@@ -644,10 +577,9 @@ _LAST = ("norm", "lm_head")   # module leaf names placed with the last decoder l
 
 
 def module_bytes(model: nn.Module, weights: Literal["bf16", "fp8_dequant", "fp8_native"]) -> ModuleBytes:
-    """Per-module parameter bytes of ``model`` (typically a meta-device build; tied parameters counted once, on the
-    first module that owns them). The decoder layers are the longest ``nn.ModuleList`` whose path ends in
-    ``layers``; the other children of its parent and of the root are placed first (embedding, rotary, anything
-    parameter-free) or last (``norm``, ``lm_head``). Unknown parameter-carrying modules raise."""
+    """Per-module parameter bytes of ``model`` (tied parameters counted once). Decoder layers = the longest
+    ``nn.ModuleList`` ending in ``layers``; unknown parameter-carrying modules raise.
+    """
     from torch import nn
 
     lists = [(n, m) for n, m in model.named_modules() if isinstance(m, nn.ModuleList) and n.split(".")[-1] == "layers"]
@@ -693,9 +625,9 @@ def balanced_map(sizes: Sequence[float], devices: Sequence[str], *, first_share:
                  first_bytes: float = 0.0, last_bytes: float = 0.0, layers_prefix: str = "model.layers",
                  first_modules: Sequence[str] = ("model.embed_tokens", "model.rotary_emb"),
                  last_modules: Sequence[str] = ("model.norm", "lm_head")) -> dict[str, str]:
-    """Module -> device: layer ``j`` (``sizes[j]`` bytes) goes to the first device whose cumulative budget (weights
-    ``first_share`` for device 0 when there are several, else 1; total = first + layers + last bytes) is not
-    exceeded by the layer's byte midpoint. ``first_modules`` go to devices[0], ``last_modules`` to devices[-1]."""
+    """Module -> device: layer ``j`` goes to the first device whose cumulative byte budget its midpoint does not
+    exceed (device 0 weighted by ``first_share``); first / last modules on the first / last device.
+    """
     if not devices:
         raise ValueError("no devices")
     if not 0 < first_share <= 1:
@@ -719,8 +651,7 @@ def balanced_map(sizes: Sequence[float], devices: Sequence[str], *, first_share:
 
 
 def meta_model(hf_config: PretrainedConfig, spec: ModelSpec) -> nn.Module:
-    """``AutoModelForCausalLM.from_config`` of the TEXT config on the meta device (no memory, no weights), with
-    ``spec.skip_modules`` absent by construction (multimodal configs build their text model only)."""
+    """Meta-device ``from_config`` of the TEXT config (no weights), without ``spec.skip_modules``."""
     import torch
     from transformers import AutoModelForCausalLM
 
@@ -730,8 +661,7 @@ def meta_model(hf_config: PretrainedConfig, spec: ModelSpec) -> nn.Module:
 
 
 def device_map(spec: ModelSpec, placement: Placement, hf_config: PretrainedConfig) -> dict[str, str]:
-    """The byte-balanced contiguous device map of ``spec`` over ``placement`` (every module explicit, also on one
-    device), from a meta-device build of ``hf_config``."""
+    """The byte-balanced contiguous device map of ``spec`` over ``placement`` (every module explicit)."""
     mb = module_bytes(meta_model(hf_config, spec), spec.weights)
     return balanced_map(mb.layers, placement.devices, first_share=placement.first_share,
                         first_bytes=sum(b for _, b in mb.first), last_bytes=sum(b for _, b in mb.last),
@@ -756,12 +686,9 @@ def layer_devices(dmap: dict[str, str], n_layers: int, layers_prefix: str = "mod
 
 
 def sync_all(devices: Iterable[str] | None = None) -> None:
-    """Synchronise the CUDA ``devices`` (None = every GPU this process uses) before ``torch.cuda.empty_cache()`` after
-    freeing tensors that cross-device copies may still be reading: with expandable segments ``empty_cache`` unmaps
-    freed memory, and an in-flight peer copy then faults ("illegal memory access", not reproducible under
-    CUDA_LAUNCH_BLOCKING). Non-CUDA devices are skipped. None means every visible GPU in a one-process step, but ONLY
-    this rank's device in a tensor-parallel rank process: every rank sees all the step's GPUs, and a synchronize on
-    another ordinal opens a CUDA context there (about 0.5 GB on a GPU the other rank has filled: an OOM)."""
+    """Synchronise CUDA ``devices`` before ``empty_cache()`` so in-flight peer copies don't fault on unmapped memory.
+    None = every visible GPU, but ONLY this rank's device in a TP rank (syncing another ordinal opens a context there).
+    """
     import torch
 
     if not torch.cuda.is_available():
@@ -782,8 +709,7 @@ def sync_all(devices: Iterable[str] | None = None) -> None:
 
 
 def host_copy(t: torch.Tensor, *, pin: bool, into: torch.Tensor | None = None) -> torch.Tensor:
-    """A detached host copy of ``t``, written into ``into`` when given (else a new buffer, page-locked when ``pin``, so
-    copies to and from the GPU run at DMA speed)."""
+    """A detached host copy of ``t`` (into ``into`` when given, else a new buffer, page-locked when ``pin``)."""
     import torch
 
     if into is None:
@@ -792,8 +718,7 @@ def host_copy(t: torch.Tensor, *, pin: bool, into: torch.Tensor | None = None) -
 
 
 def on_device(t: torch.Tensor, device: str | torch.device) -> torch.Tensor:
-    """``t`` on ``device`` without a host wait: a host tensor bound for a GPU is page-locked, then copied
-    non-blocking (a pageable ``non_blocking`` copy still syncs); anything else is a plain ``.to``."""
+    """``t`` on ``device`` without a host wait (host tensors are page-locked, then copied non-blocking)."""
     import torch
 
     device = torch.device(device)
@@ -803,13 +728,12 @@ def on_device(t: torch.Tensor, device: str | torch.device) -> torch.Tensor:
 
 
 def mem_scale() -> float:
-    """The runner's ``0.5 ** OOMs`` of this step (``kvt.paths.mem_scale``; 1 when unset)."""
+    """The runner's ``0.5 ** OOMs`` of this step (1 when unset)."""
     return paths.mem_scale() or 1.0
 
 
 def free_bytes(device: str | torch.device) -> int:
-    """Free bytes on ``device`` now: a CUDA device's free memory times :func:`mem_scale` (0 without CUDA); for
-    ``"cpu"`` the host's ``MemAvailable``, capped by the cgroup's ``memory.max - memory.current``. Sizing only."""
+    """Free bytes on ``device`` now: CUDA free memory times :func:`mem_scale` (0 without CUDA); ``"cpu"``: host available, cgroup-capped."""
     import torch
 
     dev = torch.device(device)
@@ -826,7 +750,7 @@ def free_bytes(device: str | torch.device) -> int:
 
 
 def _mem_available() -> int:
-    """``MemAvailable`` of ``/proc/meminfo`` (the ``SC_AVPHYS_PAGES`` page count where that file is missing)."""
+    """``MemAvailable`` of ``/proc/meminfo`` (fallback: ``SC_AVPHYS_PAGES``)."""
     import os
 
     try:
@@ -846,8 +770,7 @@ CGROUP = "/sys/fs/cgroup"
 
 
 def cgroup_free(root: str = CGROUP) -> int | None:
-    """``memory.max - memory.current`` of this process's cgroup (v2), not counting reclaimable page cache
-    (``inactive_file``); None when unlimited or unreadable."""
+    """``memory.max - memory.current`` of this cgroup (v2), excluding reclaimable page cache; None when unlimited or unreadable."""
     try:
         with open(f"{root}/memory.max") as fh:
             limit = fh.read().strip()
@@ -879,8 +802,9 @@ def oom_kills(root: str = CGROUP) -> int | None:
 
 
 def room(device: str | torch.device, free: int | None = None) -> int:
-    """What a sizer may use on ``device``: free memory plus the caching allocator's unused reserve (CUDA), times
-    :func:`mem_scale`, less :data:`HEADROOM` (``free`` overrides the probe, for tests). Local to this rank."""
+    """What a sizer may use on ``device``: free memory plus the allocator's unused reserve, times :func:`mem_scale`,
+    less :data:`HEADROOM` (``free`` overrides the probe). Local to this rank.
+    """
     import torch
 
     dev = torch.device(device)

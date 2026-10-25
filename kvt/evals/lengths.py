@@ -1,31 +1,8 @@
-"""Per-item token lengths and the context-window rule: ONE rule for the eval step (which items it runs), the step's
-done check (which rows it waits for) and the plots (which items a bar averages; the length axis).
-
-* **Lengths** (:class:`ItemLength`, per eval x decoding model x arm kind): ``context`` = the context piece of the
-  item's prompt (the prefill a mapped arm maps; the plots' length axis), ``prompt`` = the whole prompt, ``need`` =
-  ``prompt`` + the eval's largest decode (generate / traces: ``budget_retry``, else ``budget_first``; choice: the
-  longest option continuation). Built with :func:`kvt.evals.protocol.build_prompt` (the exact ids the step runs) and
-  cached as ``<hot>/tokcache/lengths-<eval>-<h16>.json`` (durable; only ever grows).
-* **Window**: a model's ``ModelSpec.context_max`` (its native window), capped by ``globals [runner].eval_window`` when
-  that is set (default none: pair-dependent windows). An arm's window = its decoding model's, and also its source's
-  for a mapped arm; a pair's = the smaller of its two. A pipeline step is sized for the longest item it runs
-  (``kvt.pipeline.dag._Builder.eval_tokens``, node args ``tokens``), never for a fixed length.
-* **Rule**: an item fits a window when ``need <= window``; it is never truncated and never dropped from the eval.
-* **Eval size (D29, user 2026-10-23; :func:`pair_walk`)**: a pair's item set of size n = the first n ANSWERABLE items
-  of the eval's canonical (fill) order, walking it and skipping every item beyond the PAIR window (min of source /
-  receiver window) counted in EACH model's own tokenizer and chat format (the source's prompt for the source, the
-  receiver's for the receiver and the mapped arms); ``k`` = the items skipped on the way. Every arm of the pair (source
-  native, receiver native, qonly, maps, controls) answers exactly these items; the screen (``runner.screen_n``, 100)
-  is the first items of the full set (``runner.full_n``, 500); a dataset that runs out gives fewer than n, reported.
-  An item a model's native ENDPOINT refuses is beyond the window too (:func:`endpoint_refused`: OpenRouter gates a
-  request on its own over-estimate, ``OpenRouterEndpoint.context`` / ``chars_per_token``; the walk skips and counts
-  it, so no arm requests an item its pair cannot answer natively).
-  Nothing about fitting is stored in result files (rows are keyed by item id), so a larger window later makes more
-  items wanted and resumable runs fill them in.
-* **Fast first plan** (docs/DATA.md "Fast data builds"): the walk, the step sizing and the plots read lengths through
-  :class:`LazyLengths`, which builds prompts only for the items asked for, a chunk of the fill order at a time (forked
-  workers), so a first plan tokenizes the items the walk reaches (n answered + the skipped + under one chunk of
-  margin), never the whole eval.
+"""Per-item token lengths and the context-window rule, shared by the eval step, its done check and the plots.
+:class:`ItemLength`: ``context`` / ``prompt`` / ``need`` (= prompt + the eval's largest decode), cached in ``<hot>/tokcache``.
+An item fits a window when ``need <= window`` (never truncated). A pair's item set of size n (:func:`pair_walk`) =
+the first n items of the fill order that fit the pair window in EACH model's tokenizer and that no native endpoint
+refuses; every arm of the pair answers exactly these. :class:`LazyLengths` builds only the prompts the walk reaches.
 """
 
 from __future__ import annotations
@@ -59,7 +36,7 @@ T = TypeVar("T")
 
 @dataclass(frozen=True)
 class ItemLength:
-    """Token counts of one item's prompt for one decoding model (module doc)."""
+    """Token counts of one item's prompt for one decoding model."""
 
     context: int
     prompt: int
@@ -67,7 +44,7 @@ class ItemLength:
 
 
 def item_length(spec: EvalSpec, prompt: Prompt) -> ItemLength:
-    """The :class:`ItemLength` of a built prompt (module doc)."""
+    """The :class:`ItemLength` of a built prompt."""
     n = len(prompt.ids)
     decode = max((len(o) for o in prompt.options), default=1) if spec.mode == "choice" else gen_budget(spec)
     return ItemLength(context=prompt.context_len, prompt=n, need=n + decode)
@@ -81,8 +58,7 @@ def gen_budget(spec: EvalSpec) -> int:
 
 def _cache_path(spec: EvalSpec, model: ModelSpec, tok: PreTrainedTokenizerBase, *, bench_version: str,
                 qonly: bool) -> Path:
-    """``<hot>/tokcache/lengths-<eval>-<h16>.json``: everything build_prompt reads of the model (tokenizer, chat
-    format, BOS prefix, thinking capability), so models of one family share the table (e.g. every Qwen3 size)."""
+    """``<hot>/tokcache/lengths-<eval>-<h16>.json``, keyed on what build_prompt reads of the model (so one family shares it)."""
     from kvt.evals.benches.sources import tokenizer_digest
 
     key = h16({"bench": spec.bench, "version": bench_version, "protocol": spec.protocol(), "chat": model.chat,
@@ -93,7 +69,7 @@ def _cache_path(spec: EvalSpec, model: ModelSpec, tok: PreTrainedTokenizerBase, 
 
 def item_lengths(spec: EvalSpec, items: Sequence[BenchItem], model: ModelSpec, tok: PreTrainedTokenizerBase, *,
                  bench_version: str, qonly: bool = False) -> dict[str, ItemLength]:
-    """item id -> :class:`ItemLength` of ``items`` under ``spec`` for decoding model ``model`` (cached; module doc)."""
+    """item id -> :class:`ItemLength` of ``items`` under ``spec`` for decoding model ``model`` (cached)."""
     from kvt.evals.protocol import build_prompt
 
     path = _cache_path(spec, model, tok, bench_version=bench_version, qonly=qonly)
@@ -104,7 +80,7 @@ def item_lengths(spec: EvalSpec, items: Sequence[BenchItem], model: ModelSpec, t
             n = item_length(spec, build_prompt(spec, it, model, tok, qonly=qonly))
             return [n.context, n.prompt, n.need]
 
-        rows = fork_map(one, todo)   # a first plan builds every prompt of an eval (long contexts: minutes on one core)
+        rows = fork_map(one, todo)
         for it, row in zip(todo, rows, strict=True):
             have[it.id] = row
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -113,10 +89,9 @@ def item_lengths(spec: EvalSpec, items: Sequence[BenchItem], model: ModelSpec, t
 
 
 class LazyLengths(Mapping[str, ItemLength]):
-    """item id -> :class:`ItemLength` of ``items`` (fill order) under :func:`item_lengths`, built on first access: a
-    miss reads the shared length cache, and when the item is not there builds the uncached items of
-    ``[k, k + max(chunk, k))`` (k = its position; forked workers, cached), so a walk in fill order that stops after m
-    items builds under ``max(chunk, 2 m)`` prompts (``chunk`` = :func:`walk_chunk`: usually one round)."""
+    """item id -> :class:`ItemLength` built on first access: a miss builds the uncached items of
+    ``[k, k + max(chunk, k))``, so a fill-order walk stopping after m items builds under ``max(chunk, 2 m)`` prompts.
+    """
 
     def __init__(self, spec: EvalSpec, items: Sequence[BenchItem], model: ModelSpec, tok: PreTrainedTokenizerBase, *,
                  bench_version: str, qonly: bool = False, chunk: int = 128) -> None:
@@ -125,10 +100,10 @@ class LazyLengths(Mapping[str, ItemLength]):
         self._pos = {it.id: k for k, it in enumerate(self._items)}
         self._have: dict[str, ItemLength] | None = None
         self._chunk = chunk
-        self.built = 0                                  # prompts this mapping built (not read from the cache)
+        self.built = 0                                  # not read from the cache
 
     def __getitem__(self, key: str) -> ItemLength:
-        if self._have is None or key not in self._have:      # (another mapping of the same table may have built it)
+        if self._have is None or key not in self._have:      # another mapping of the same table may have built it
             path = _cache_path(self._spec, self._model, self._tok, bench_version=self._version, qonly=self._qonly)
             d = json.loads(path.read_text()) if path.exists() else {}
             self._have = {i: ItemLength(*d[i]) for i in self._pos if i in d}
@@ -148,7 +123,7 @@ class LazyLengths(Mapping[str, ItemLength]):
 
     @property
     def computed(self) -> int:
-        """Items whose length is known here (built or read from the cache)."""
+        """Items whose length is known here."""
         return len(self._have or {})
 
 
@@ -156,8 +131,7 @@ _TODO: tuple[Callable[[BenchItem], object], Sequence[BenchItem]] | None = None
 
 
 def fork_map(fn: Callable[[BenchItem], T], items: Sequence[BenchItem], workers: int | None = None) -> list[T]:
-    """``[fn(it) for it in items]`` on forked workers (they share the loaded tokenizer and items; one per 16 items, at
-    most ``workers`` or 32), in item order."""
+    """``[fn(it) for it in items]`` on forked workers (sharing the loaded tokenizer), in item order."""
     jobs = min(len(items) // 16, workers or os.cpu_count() or 1, 32)
     if jobs <= 1:
         return [fn(it) for it in items]
@@ -178,7 +152,7 @@ def _one(i: int) -> object:
 
 
 def model_window(model: ModelSpec, rules: GlobalsConfig) -> int:
-    """The tokens one sequence of ``model`` may hold in an eval (module doc)."""
+    """The tokens one sequence of ``model`` may hold in an eval."""
     from kvt.models.placement import model_window as window
 
     return window(model, rules)
@@ -191,16 +165,15 @@ def arm_window(arm: ArmId, models: Mapping[str, ModelSpec], rules: GlobalsConfig
 
 
 def pair_window(pair: PairConfig, models: Mapping[str, ModelSpec], rules: GlobalsConfig) -> int:
-    """The window every arm of ``pair`` is compared on: the smaller of its source's and receiver's."""
+    """The window every arm of ``pair`` is compared on: min of source's and receiver's."""
     return min(model_window(models[pair.source], rules), model_window(models[pair.receiver], rules))
 
 
 def pair_walk(ids: Sequence[str], n: int, window: int, lengths: Sequence[Mapping[str, ItemLength]],
               refused: Collection[str] = ()) -> tuple[list[str], int]:
-    """(answered, skipped) of the D29 rule (module doc): walk ``ids`` (fill order) and keep each item whose ``need``
-    fits ``window`` under EVERY model's ``lengths`` (the pair's source and receiver) and that no native endpoint of the
-    pair refuses (``refused``: :func:`pair_refused`), until ``n`` are kept; ``skipped`` = the items walked past (beyond
-    the window). Fewer than ``n`` kept = the eval ran out."""
+    """(answered, skipped): walk ``ids`` in fill order, keeping items whose ``need`` fits ``window`` under EVERY
+    model's ``lengths`` and not in ``refused``, until ``n`` are kept. Fewer than ``n`` kept = the eval ran out.
+    """
     kept: list[str] = []
     skipped = 0
     for i in ids:
@@ -219,9 +192,7 @@ text, so items look longer, more look beyond the window, and the estimate errs t
 
 
 def walk_chunk(spec: EvalSpec, items: Sequence[BenchItem], n: int, window: int) -> int:
-    """How many items of the fill order a :func:`pair_walk` to ``n`` answered items is expected to read, from the
-    items' chars (:data:`WALK_CHARS_PER_TOKEN`) + a quarter: the first :class:`LazyLengths` round, so a first plan
-    builds the walk's prompts in about one round of forked workers (an estimate only: the walk uses exact lengths)."""
+    """Estimated items of the fill order a :func:`pair_walk` to ``n`` reads (from chars, + a quarter); an estimate only."""
     decode = 1 if spec.mode == "choice" else gen_budget(spec)
     fit = 0
     for i, it in enumerate(items):
@@ -235,9 +206,7 @@ def walk_chunk(spec: EvalSpec, items: Sequence[BenchItem], n: int, window: int) 
 def pair_lengths(spec: EvalSpec, items: Sequence[BenchItem], pair: PairConfig, models: Mapping[str, ModelSpec],
                  tokenizer: Callable[[str], PreTrainedTokenizerBase], *, bench_version: str, n: int | None = None,
                  window: int | None = None) -> list[Mapping[str, ItemLength]]:
-    """The item lengths of ``items`` for the pair's source and receiver, each in its own tokenizer and chat format
-    (what :func:`pair_walk` checks), as :class:`LazyLengths`: only the items the walk reaches are built (``n`` /
-    ``window`` = the walk's target and window: the first round = :func:`walk_chunk`)."""
+    """Lazy item lengths of ``items`` for the pair's source and receiver, each in its own tokenizer and chat format."""
     chunk = 128 if n is None or window is None else walk_chunk(spec, items, n, window)
     return [LazyLengths(spec, items, models[m], tokenizer(m), bench_version=bench_version, chunk=chunk)
             for m in (pair.source, pair.receiver)]
@@ -245,9 +214,9 @@ def pair_lengths(spec: EvalSpec, items: Sequence[BenchItem], pair: PairConfig, m
 
 def endpoint_refused(spec: EvalSpec, items: Sequence[BenchItem], backend: BackendId, *,
                      qonly: bool = False) -> frozenset[str]:
-    """The ids of ``items`` whose request ``backend`` refuses before generating (module doc): on an OpenRouter
-    endpoint with a known gate, those whose estimate ``ceil(message chars / chars_per_token)`` + the largest decode
-    exceeds ``context``; none on hf, on choice evals (natives score them locally) or an endpoint without a gate."""
+    """Ids of ``items`` an OpenRouter endpoint with a known gate refuses before generating (its char-based
+    estimate + largest decode exceeds ``context``); none on hf, choice evals or ungated endpoints.
+    """
     ep = backend.endpoint
     if backend.kind != "openrouter" or ep is None or ep.context is None or spec.mode == "choice":
         return frozenset()
@@ -266,8 +235,7 @@ def _endpoint_need(spec: EvalSpec, item: BenchItem, ep: OpenRouterEndpoint, qonl
 
 def pair_refused(spec: EvalSpec, items: Sequence[BenchItem], pair: PairConfig,
                  endpoints: Mapping[str, OpenRouterEndpoint]) -> frozenset[str]:
-    """The items the native endpoint of the pair's source or receiver refuses (:func:`endpoint_refused` on their
-    ``pair.backends.natives``): :func:`pair_walk` skips them for every arm of the pair."""
+    """Items the native endpoint of the pair's source or receiver refuses; :func:`pair_walk` skips them for every arm."""
     out: set[str] = set()
     for m in (pair.source, pair.receiver):
         b = pair.backends.natives.get(m)
@@ -279,9 +247,9 @@ def pair_refused(spec: EvalSpec, items: Sequence[BenchItem], pair: PairConfig,
 def within_window(spec: EvalSpec, items: Sequence[BenchItem], arm: ArmId, *, models: Mapping[str, ModelSpec],
                   rules: GlobalsConfig, tok: PreTrainedTokenizerBase, bench_version: str,
                   max_tokens: int | None = None) -> list[BenchItem]:
-    """The ``items`` an arm runs: those whose prompt plus largest decode fits the arm's window (module doc) and, in a
-    pipeline step, the tokens the step was sized for (``max_tokens``, node args: smaller only when this pod cannot
-    hold the longest items; those stay pending), less the items the arm's endpoint refuses (:func:`endpoint_refused`)."""
+    """The ``items`` an arm runs: those fitting the arm's window and ``max_tokens`` (the step's sizing),
+    less the items the arm's endpoint refuses.
+    """
     lengths = item_lengths(spec, items, models[arm.model], tok, bench_version=bench_version,
                            qonly=arm.kind == "qonly")
     window = arm_window(arm, models, rules)
