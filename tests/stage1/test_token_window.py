@@ -240,6 +240,7 @@ def _win_map(tmp_path: Path):  # noqa: ANN202
 
 # ------------------------------------------------------------------------------------------------- applications
 def test_application_paths_supply_the_same_window(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("KVT_SLOT_CACHE", "on")
     src, tgt, docs, m = _win_map(tmp_path)
     emb = src.model.embed.weight.detach()
     ids = list(docs.select[0].ids)

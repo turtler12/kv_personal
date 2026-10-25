@@ -82,6 +82,7 @@ class _Lazy(Future):
 def test_capture_keeps_at_most_two_pieces(ad: Qwen35Adapter, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     join_writes()
     monkeypatch.setenv("KVT_HOT", str(tmp_path / "hot"))
+    monkeypatch.setenv("KVT_SLOT_CACHE", "on")
     made: list[_Lazy] = []
     real = capture._host
 

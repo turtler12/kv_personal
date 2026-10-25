@@ -173,7 +173,7 @@ single core); their fast paths are covered by the CPU tests (`tests/data/test_fa
   round 0 first, delete the hot copy of the B0 stats once `s1_nu16` is fitted (durable keeps it; a fitted map's
   stats are never rebuilt), then round 1 needs 99.4 GB (E1 + E2); if /dev/shm has less than ~110 GB free then,
   delete each round-1 stats dir after its fit (49.7 GB peak).
-- Slot cache: launch with `KVT_SLOT_CACHE=off`. A 262,144-token doc is ~7.6 GB of slots (both models), E1 / E2 ~190
+- Slot cache: off by default (`KVT_SLOT_CACHE=on` enables it). A 262,144-token doc is ~7.6 GB of slots (both models), E1 / E2 ~190
   GB each, and the cache (on the root disk, budget half of free + held) would evict the other pipelines' entries; no
   entry would be reused in this round anyway.
 - S0 smoke before the round (GPU, all 4 H200 free): `kvt perf --pair ministral-3b__mistral-128b --stage stage1 --map
