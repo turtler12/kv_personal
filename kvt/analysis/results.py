@@ -178,16 +178,18 @@ def _env(header: Mapping[str, object], rows: Sequence[ResultRow], arm: ArmId) ->
 
 
 def values(spec: EvalSpec, arm: ArmId, *, wanted: Sequence[str], models: Mapping[str, ModelSpec],
-           rules: GlobalsConfig, bench_version: str, root: Path | None = None) -> ArmValues:
-    """The arm's values on ``wanted`` from its exact result file. With ``rules.plot.require_retry_complete`` an
-    out-of-budget first pass without its retry is pending, else scored and counted in ``retry_pending``."""
+           rules: GlobalsConfig, bench_version: str, root: Path | None = None,
+           score_file: str | None = None) -> ArmValues:
+    """The arm's values on ``wanted`` from its exact result file (scores from ``score_file`` = ``<name>@<version>``
+    when given). With ``rules.plot.require_retry_complete`` an out-of-budget first pass without its retry is pending,
+    else scored and counted in ``retry_pending``."""
     base = result_base(spec, arm, models=models, rules=rules, bench_version=bench_version, root=root)
     header, rows = read_result(base)
     scores: dict[str, dict[str, object]] | None = None
     if spec.scorer is not None:
         from kvt.scoring.base import score_file_name
 
-        _, scores = read_scores(score_path(base, score_file_name(spec.scorer)))
+        _, scores = read_scores(score_path(base, score_file or score_file_name(spec.scorer)))
     merged, _first, waiting = merge_retry(rows)
     locks: set[str | None] = set()
     vals = {}
