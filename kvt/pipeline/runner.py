@@ -29,7 +29,8 @@ Cadences, heartbeat and staleness come from ``globals [runner]``.
   line in the log tail; or the node's own ledger error :data:`OOM_ERROR`: always for a node of a batch process, and
   marked by any rank of a tensor-parallel step, whose exit code is torchrun's) first halves the step's ``"auto"``
   speed knobs (``kvt.pipeline.ledger.halve_auto``; recipe fields never change). A final failure marks every
-  descendant ``blocked`` and stays visible; scores therefore only ever run after their eval succeeded.
+  descendant ``blocked`` (plots excepted: they draw once their deps are done, failed or blocked, missing arms n/a)
+  and stays visible; scores therefore only ever run after their eval succeeded.
 * **I/O.** One thread does all durable I/O, serially: the claim heartbeat every ``heartbeat_s`` and before each push
   (losing the claim stops launches and pushes), a push after each finished step and every ``push_every_s``, stage-2 /
   stage-1 resume slots every ``push_resume_every_s``, mid-pass moments every ``push_moments_every_s`` (only with
@@ -282,8 +283,7 @@ class _Child:
 
 SKIPPABLE_KINDS = frozenset({"stats", "answers"})
 """Training inputs a runner may skip when every step that consumes them is done (their outputs are big and only
-feed fits). Eval / native / score / plot steps are never skipped: a score step's ``done`` only checks the rows that
-exist, so it can read done while its eval still owes rows."""
+feed fits). Eval / native / score / plot steps are never skipped."""
 RESULT_KINDS = frozenset({"eval", "native", "score", "plot"})
 """Steps whose outputs are results: a not-done one always runs (the runner's tick never treats it as unneeded)."""
 
@@ -359,6 +359,7 @@ class Runner:
             led.ensure(k, n.phase)
         rows = {r["step_key"]: r for r in led.rows()}
         done = {k for k, n in self.dag.steps.items() if self._done(n)}
+        done -= {k for k in done if k.kind == "plot" and not set(self.dag.steps[k].deps) <= done}   # redraw over them
         unneeded = unneeded_steps(self.dag, done)
         for k, n in self.dag.steps.items():
             r = rows.get(str(k), {})
@@ -420,7 +421,7 @@ class Runner:
         st = self.statuses()
         done = frozenset(k for k, s in st.items() if s == "done")
         needed = self._needed(done)
-        ready = [k for k in self.dag.ready(done) if k in needed
+        ready = [k for k in self._ready(done, st) if k in needed
                  and st[k] in ("pending", "ready") and k not in self.children and self.not_before.get(k, 0) <= now]
         if not self.stopping():
             ordered = self.dag.order(ready)
@@ -433,9 +434,15 @@ class Runner:
             return True
         if self.stopping():
             return False
-        waiting = [k for k in self.dag.ready(done)
+        waiting = [k for k in self._ready(done, st)
                    if k in needed and st[k] in ("pending", "ready") and k not in self.children]
         return bool(waiting)
+
+    def _ready(self, done: frozenset[StepKey], st: Mapping[StepKey, str]) -> list[StepKey]:
+        """Steps whose deps are done; a plot also once each dep is done, failed or blocked (its arms drawn n/a)."""
+        settled = done | {k for k, s in st.items() if s in ("failed", "blocked")}
+        return [k for k, n in self.dag.steps.items() if k not in done
+                and all(d in (settled if k.kind == "plot" else done) for d in n.deps)]
 
     def _needed(self, done: frozenset[StepKey]) -> set[StepKey]:
         """Steps still worth running: not done, and a result (:data:`RESULT_KINDS`: never skipped, like
@@ -569,7 +576,8 @@ class Runner:
         led.mark(k, "failed", finished=now, rc=rc, error=why, pid=None)
         self.event(k, "fail", {"attempt": attempt, "rc": rc, "error": why})
         for d in sorted(self.dag.descendants(k), key=str):
-            led.mark(d, "blocked", error=f"blocked by failed {k}")
+            if d.kind != "plot":           # a plot is drawn anyway (Runner._ready)
+                led.mark(d, "blocked", error=f"blocked by failed {k}")
 
     # -- loop ---------------------------------------------------------------------------------------------------------
     def _wait(self) -> None:

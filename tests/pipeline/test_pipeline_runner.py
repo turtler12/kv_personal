@@ -176,6 +176,17 @@ def test_exhausted_retries_fail_and_block_descendants(env: Path) -> None:
     assert [r["key"] for r in runs(env)] == [str(keys["z"])]
 
 
+def test_plot_draws_over_failed_deps_and_redraws_after_restart(env: Path) -> None:
+    led = Ledger(env / "ledger.sqlite")
+    steps = {"a": {"plan": ["crash"]}, "b": {"deps": ["a"]}, "z": {}, "p": {"kind": "plot", "deps": ["b", "z"]}}
+    dag, keys = make_dag(env, steps, led)
+    assert drive(make_runner(env, dag, led, pipe(1, retries=0, backoff=()))) == EXIT_FAILED
+    assert led.row(keys["b"])["status"] == "blocked" and led.row(keys["p"])["status"] == "done"
+    (env / f"{keys['a']}.json").write_text((env / f"{keys['a']}.json").read_text().replace('"crash"', '"ok"'))
+    assert drive(make_runner(env, dag, led, pipe(1, retries=0, backoff=()))) == EXIT_OK   # the plot redraws last
+    assert [r["key"] for r in runs(env)][-3:] == [str(keys["a"]), str(keys["b"]), str(keys["p"])]
+
+
 def test_exit_zero_without_outputs_is_a_failure(env: Path) -> None:
     led = Ledger(env / "ledger.sqlite")
     dag, keys = make_dag(env, {"x": {"plan": ["incomplete", "ok"]}}, led)
