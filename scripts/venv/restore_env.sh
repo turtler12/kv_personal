@@ -4,7 +4,7 @@
 #
 #   bash scripts/venv/restore_env.sh REPO DEST
 #
-# exit 0: DEST holds the exact env for the lock (verified), or, when no exact artifact exists, the newest older one as
+# exit 0: DEST holds the exact env for the lock (verified), or, when no exact artifact exists, the newest (built_at) as
 #         a SEED (then `uv sync` downloads only the packages the lock changed), or DEST already held a working env
 #         (left as is: `uv sync` updates it in place).
 # exit 1: nothing usable; DEST is untouched and the caller's `uv sync` builds from scratch.
@@ -29,7 +29,9 @@ MODE=exact
 MAN="$ENVS_DIR/$KEY.manifest"
 if ! timeout 20 test -s "$MAN"; then
   MODE=seed
-  MAN=$(timeout 20 ls -t "$ENVS_DIR"/kvt-env-py"$PY_MINOR-$(uname -m)"-*.manifest 2> /dev/null | head -n 1)
+  # the newest seed by its manifest's built_at (mtimes on the volume are not reliable)
+  MAN=$(timeout 20 grep -H '^built_at=' "$ENVS_DIR"/kvt-env-py"$PY_MINOR-$(uname -m)"-*.manifest 2> /dev/null \
+    | sort -t= -k2 | tail -n 1 | cut -d: -f1)
   [ -n "$MAN" ] || { say "no env artifact in $ENVS_DIR"; exit 1; }
 fi
 AKEY=$(basename "$MAN" .manifest)
