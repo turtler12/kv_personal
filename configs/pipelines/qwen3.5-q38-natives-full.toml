@@ -1,8 +1,8 @@
-# Natives only: Qwen3.5-4B / -2B sources + Qwen3.8-27B receiver on screen9 (n = 100); the q38-tok pipelines reuse them.
-# allow_paid: 27B generate evals on OpenRouter (DeepInfra bf16); choice evals and the sources local.
+# Natives only: Qwen3.5-4B / -2B sources + Qwen3.8-27B receiver on screen9chat (n = 100); the q38-tok pipelines reuse them.
+# allow_paid: 27B natives on OpenRouter (DeepInfra bf16); the sources local.
 allow_paid = true
 screen_n = 100
-evals = ["screen9"]
+evals = ["screen9chat"]
 think = ["off"]
 pass = "screen"                      # "full" only when the user asks
 
