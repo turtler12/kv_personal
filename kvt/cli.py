@@ -1,4 +1,4 @@
-"""``kvt run|status|stop|step|answers|fit|eval|score|plot|weights|push|restore|list|show|smoke|perf|bench|migrate``.
+"""``kvt run|status|stop|step|answers|fit|eval|score|plot|compare|weights|push|restore|list|show|smoke|perf|bench|migrate``.
 
 argparse parses every subcommand and each handler imports its module only when it runs, so ``kvt --help`` loads no
 torch. Work on artifacts goes through a pipeline: ``kvt run P`` runs its DAG, ``kvt step <key> --pipeline P`` runs one
@@ -175,10 +175,57 @@ def _fit(a: argparse.Namespace) -> int:
 
 
 def _plot(a: argparse.Namespace) -> int:
-    """One plot of a pipeline: its ``plot-<plot>/<phase>`` step, run by hand."""
-    from kvt.pipeline.steps import run_step
+    """Draw plots of a pipeline over whatever results exist (read-only: no claim, no push), or ``--redraw`` from CSV."""
+    import shutil
 
-    return run_step(a.pipeline, f"plot-{a.plot}/{a.phase}", from_runner=False)
+    from kvt import paths
+    from kvt.config.load import load_pipeline
+
+    pipe = load_pipeline(a.pipeline)
+    names = [a.plot] if a.plot else [p.name for p in pipe.plots]
+    rc = 0
+    if not a.redraw:
+        from kvt.pipeline.dag import load_context
+        from kvt.pipeline.steps import plot_body
+
+        ctx = load_context(a.pipeline)
+    for name in names:
+        png = paths.hot(paths.run_plot_rel(pipe.name, name, a.phase, "png"))
+        if a.redraw:
+            from kvt.analysis.plot import draw
+
+            if not png.with_suffix(".csv").exists():
+                print(f"{png.with_suffix('.csv')}: no CSV yet (draw without --redraw first)")
+                rc = 1
+                continue
+            draw(png.with_suffix(".csv"), png)
+        else:
+            plot_body(ctx, name, a.phase).draw(record=False)
+        print(png)
+        if a.export is not None:
+            for src in (png, png.with_suffix(".csv")):
+                dst = paths.durable_root() / a.export / f"{pipe.name}-{src.stem}{src.suffix}"
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(src, dst)
+                print(f"  -> {dst}")
+    return rc
+
+
+def _compare(a: argparse.Namespace) -> int:
+    """Per eval: n, mean [95% CI] per arm and the paired difference vs a base arm, from the plot's numbers."""
+    from kvt.analysis.plot import build_table, compare
+    from kvt.pipeline.dag import load_context
+    from kvt.pipeline.steps import plot_body
+
+    ctx = load_context(a.pipeline)
+    name = a.plot or ctx.pipeline.plots[0].name
+    body = plot_body(ctx, name, a.phase)
+    inputs = body.inputs_of_plot()
+    table = build_table(body.cfg, ctx.pipeline, phase=a.phase, inputs=inputs)
+    print(f"{table.title}  [{name}, {a.phase}]")
+    for line in compare(table, inputs, base=a.base, evals=a.evals or (), arms=a.arms or ()):
+        print(line)
+    return 0
 
 
 def _weights(a: argparse.Namespace) -> int:
@@ -376,10 +423,21 @@ def build_parser() -> argparse.ArgumentParser:
         sp.add_argument("pipeline", type=Path, help="pipeline TOML")
         sp.add_argument("--match", default="*", help="glob on the step's logical id (e.g. '<source>__<receiver>/*')")
 
-    sp = cmd("plot", _plot, "Draw one plot (pair | ladder) of a pipeline: its plot step, by hand.")
+    sp = cmd("plot", _plot, "Draw a pipeline's plots over the results that exist (read-only), or --redraw from CSV.")
     sp.add_argument("pipeline", type=Path, help="pipeline TOML")
-    sp.add_argument("plot", help="a [[plots]] name of the pipeline")
+    sp.add_argument("plot", nargs="?", help="a [[plots]] name (default: every plot)")
     sp.add_argument("--phase", choices=("screen", "full"), default="full")
+    sp.add_argument("--redraw", action="store_true", help="re-render the PNG from its CSV only (~1 s)")
+    sp.add_argument("--export", nargs="?", const="final_plots", default=None, metavar="DIR",
+                    help="also copy PNG + CSV to <durable>/DIR (default final_plots)")
+
+    sp = cmd("compare", _compare, "Per eval: n, mean [95%% CI] per arm, paired difference vs --base (* = CI excludes 0).")
+    sp.add_argument("pipeline", type=Path, help="pipeline TOML")
+    sp.add_argument("--plot", help="the [[plots]] entry whose pairs / arms to compare (default: the first)")
+    sp.add_argument("--phase", choices=("screen", "full"), default="full")
+    sp.add_argument("--evals", nargs="*", help="eval id globs")
+    sp.add_argument("--arms", nargs="*", help="arm key / label globs")
+    sp.add_argument("--base", help="base arm key / label glob (default: the receiver native)")
 
     sp = cmd("weights", _weights, "Download pinned model weights into their own HF caches.")
     target = sp.add_mutually_exclusive_group(required=True)
