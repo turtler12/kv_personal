@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-ALLOWED = {"docs/MIGRATION.md", "docs/CANONICAL_RECIPE.md", "CLAUDE.md", "tests/guards/test_no_ernie.py"}  # the rule
+ALLOWED = {"docs/CANONICAL_RECIPE.md", "CLAUDE.md", "tests/guards/test_no_ernie.py"}  # the rule
 
 
 def test_no_ernie_outside_history() -> None:
