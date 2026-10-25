@@ -231,6 +231,7 @@ class Dag:
     devices: str = ""                                  # the GPUs planned for (Gpus)
     layouts: tuple[str, ...] = ()                      # every derived layout, one line each
     eval_order: tuple[str, ...] = ()                   # eval ids in the pipeline's eval order, for scheduling
+    rank: dict[StepKey, int] = field(default_factory=dict)   # several pipelines: index of the first that has the step
 
     def __post_init__(self) -> None:
         for n in self.steps.values():
@@ -289,8 +290,8 @@ class Dag:
         return pri
 
     def order(self, keys: Iterable[StepKey]) -> list[StepKey]:
-        """``keys`` in scheduling order: non-eval steps first, then evals by phase (screen before full), pipeline eval
-        order, mapped arms before natives; then critical path, kind tier, key."""
+        """``keys`` in scheduling order: earlier pipeline first (``kvt up a b``), then non-eval steps, evals by phase
+        (screen before full), pipeline eval order, mapped arms before natives; then critical path, kind tier, key."""
         pri = self.priorities()
         rank = {e: i for i, e in enumerate(self.eval_order)}
 
@@ -300,7 +301,7 @@ class Dag:
             # mapped arms before the natives of the same eval
             first = (0, -1, 0) if e is None else (int(n.phase == "full"), rank.get(e, len(rank)),
                                                   int(k.kind == "native"))
-            return (*first, -pri[k], TIER.get((k.kind, n.phase), 9), str(k))
+            return (self.rank.get(k, 0), *first, -pri[k], TIER.get((k.kind, n.phase), 9), str(k))
 
         return sorted(keys, key=key)
 

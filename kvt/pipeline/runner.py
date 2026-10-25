@@ -10,6 +10,7 @@ steps (SIGKILL after :data:`KILL_AFTER_S`). ``kvt status`` reads ``runs/<p>/stat
 from __future__ import annotations
 
 import contextlib
+import dataclasses
 import fnmatch
 import json
 import logging
@@ -833,8 +834,7 @@ def restrict(dag: Dag, kinds: Iterable[str], match: str = "*") -> Dag:
             if d not in want:
                 want.add(d)
                 todo.append(d)
-    return Dag(steps={k: n for k, n in dag.steps.items() if k in want}, issues=list(dag.issues),
-               pipeline=dag.pipeline)
+    return dataclasses.replace(dag, steps={k: n for k, n in dag.steps.items() if k in want})
 
 
 def _take_ledger(ledger: Ledger, names: Sequence[str], pod: str, dag: Dag) -> None:
@@ -1069,8 +1069,10 @@ def _members(pipelines: Sequence[Path], gpus: str | None, kinds: tuple[str, ...]
     if len(set(names)) != len(names):
         issues.append(f"pipeline names repeat: {names}")
     steps: dict[StepKey, Node] = {}
-    for ctx, _, dag in out:
+    rank: dict[StepKey, int] = {}
+    for i, (ctx, _, dag) in enumerate(out):
         for k, n in dag.steps.items():
+            rank.setdefault(k, i)
             if k in steps and k.kind == "plot":   # its outputs are under runs/<p>/: one per pipeline
                 issues.append(f"{k}: two pipelines have this plot; give one of them another name")
             elif k in steps and steps[k].digest != n.digest:
@@ -1084,7 +1086,8 @@ def _members(pipelines: Sequence[Path], gpus: str | None, kinds: tuple[str, ...]
     if len(out) == 1:
         return out, first
     order = tuple(dict.fromkeys(e for _, _, d in out for e in d.eval_order))
-    union = Dag(steps=steps, pipeline=first.pipeline, devices=first.devices, layouts=first.layouts, eval_order=order)
+    union = Dag(steps=steps, pipeline=first.pipeline, devices=first.devices, layouts=first.layouts, eval_order=order,
+                rank=rank)
     return out, union
 
 
