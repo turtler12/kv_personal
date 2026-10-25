@@ -139,10 +139,12 @@ class _Writer:
         self.n = 0
         self.writes = tp.is_main
         self.progress: Progress | None = None
+        self.retries = False
 
     def __call__(self, row: ResultRow) -> None:
-        if self.progress is not None:
-            self.progress.add(int(row.pass_ == "first"), row.gen_tokens)
+        if self.progress is not None:   # an item is done at its retry row, or a first row needing none
+            done = row.pass_ == "retry" or not (self.retries and out_of_budget(row))
+            self.progress.add(int(done), row.gen_tokens)
         if not self.writes:
             self.n += 1
             return
@@ -211,7 +213,7 @@ def run_works(works: Sequence[EvalWork], arm: ArmId, loaded: Loaded, *, models: 
             prompts, have, writer, base = _open(w, arm, loaded, models=models, rules=rules, code_commit=code_commit,
                                                 root=root)
             writers.append(writer)
-            writer.progress = progress
+            writer.progress, writer.retries = progress, spec.budget_retry is not None
             progress.total += len(prompts)
             bases.append(base)
 

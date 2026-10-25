@@ -123,6 +123,8 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/pipeline/runner.py::LOG_TAIL_BYTES": ("ops", "log tail scanned for OOM patterns"),
     "kvt/pipeline/status.py::STATUS_EVERY_S": ("ops", "status.json write period"),
     "kvt/pipeline/status.py::STALE_S": ("ops", "status.json age that marks its runner gone"),
+    "kvt/pipeline/status.py::STATUS_COST_X": ("ops", "status.json period as a multiple of its last cost"),
+    "kvt/pipeline/status.py::SMI_HUNG_S": ("ops", "nvidia-smi wait that raises a status alert"),
     "kvt/pipeline/status.py::DISK_ALERT_FREE": ("ops", "free-disk fraction that raises a status alert"),
     "kvt/pipeline/status.py::TAIL_BYTES": ("ops", "log tail read for a step's last line"),
     "kvt/pipeline/runner.py::EXIT_OK": ("ops", "runner exit code"),

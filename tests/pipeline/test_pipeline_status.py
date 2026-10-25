@@ -108,6 +108,43 @@ def test_progress_and_table(env: Path) -> None:
     assert table[("p", "map:sup1k")]["mean"] == 0.5 and table[("p", "map:sup1k")]["rows"] == 3
     assert table[("r", "native")]["mean"] == 0.75 and table[("r", "native")]["state"] == "screen:done"
     assert not any("GPUs idle" in a for a in snap["alerts"])
+    _rows(hot / "results/mrcr/m/k.shard1.jsonl", [{"rid": "q3|first"}], header=True)   # a shard counts too
+    run = next(s for s in r.monitor.snapshot(r)["steps"] if s["key"] == str(ev.key))
+    assert run["rows_done"] == 4
+    text = "\n".join(S.lines(S.checked(r.monitor.snapshot(r), "hot")))
+    assert "[" in text and "4/4" in text and "map:sup1k" in text and "native r" in text
+
+
+def test_grid_rows_evals_columns_arms() -> None:
+    table = [{"eval": "mrcr", "who": "p", "arm": "map:a", "rows": 34, "n": 100, "mean": 0.4, "scored": 30,
+              "state": "screen:running"},
+             {"eval": "mrcr", "who": "m27", "arm": "native@openrouter:x", "rows": 100, "n": 100, "mean": 0.5,
+              "scored": 100, "state": "screen:done"},
+             {"eval": "ruler", "who": "m27", "arm": "native", "rows": 0, "n": 100, "mean": None, "scored": 0,
+              "state": "screen:pending"}]
+    head, mrcr, ruler = S.grid(table)
+    assert head.split() == ["eval", "map:a", "native", "m27"]
+    assert mrcr.split() == ["mrcr", "34/100", "0.400*", "100/100", "0.500"]
+    assert ruler.split() == ["ruler", ".", "0/100~"]
+
+
+def test_old_status_files_still_render() -> None:
+    old = {"pipeline": "p", "pod": "x", "time": 1000.0, "runner_alive": True, "runner_pid": "123",
+           "gpus": {"busy": [0], "total": "2 x 150.1 GB"}, "counts": {"done": 1, "running": 1},
+           "steps": [{"key": "eval-k", "kind": "eval", "status": "running", "gpus": [0], "attempt": 1,
+                      "label": "eval map:a mrcr@off screen n=100", "phase": "screen"}]}
+    text = "\n".join(S.lines(S.checked(old, "hot", now=1005.0, pid_ok=True)))
+    assert "1/2 done" in text and "runner alive (pid 123)" in text and "running" in text.split("evals")[1]
+
+
+def test_a_hung_nvidia_smi_never_blocks(monkeypatch: pytest.MonkeyPatch) -> None:
+    gate = __import__("threading").Event()
+    monkeypatch.setattr(S, "gpu_use", lambda: gate.wait() and [])
+    smi, t0 = S._Smi(), time.monotonic()
+    smi.poll(1000.0)
+    smi.poll(1000.0 + S.STATUS_EVERY_S)          # still in flight: no second thread
+    assert time.monotonic() - t0 < 1.0 and smi.hung_s(1000.0 + 2 * S.SMI_HUNG_S) is not None
+    gate.set()
 
 
 def test_checked_flags_a_dead_or_silent_runner(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -126,7 +163,7 @@ def test_progress_lines(capsys: pytest.CaptureFixture[str]) -> None:
         time.sleep(0.2)
         p.add(1, 100)
     out = capsys.readouterr().out.splitlines()
-    assert len(out) >= 2 and out[-1].startswith("progress arm ev: 2/4 rows") and "tok/s" in out[-1]
+    assert len(out) >= 2 and out[-1].startswith("progress arm ev: 2/4 items here") and "tok/s" in out[-1]
 
 
 def test_status_cli_reads_without_a_dag(env: Path, capsys: pytest.CaptureFixture[str]) -> None:
