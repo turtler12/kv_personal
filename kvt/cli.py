@@ -1,4 +1,4 @@
-"""``kvt run|status|stop|step|answers|fit|eval|score|plot|weights|push|restore|list|show|smoke|perf|bench|migrate``.
+"""``kvt run|status|stop|step|answers|fit|eval|score|plot|weights|push|restore|gc|list|show|smoke|perf|bench|migrate``.
 
 argparse parses every subcommand and each handler imports its module only when it runs, so ``kvt --help`` loads no
 torch. Work on artifacts goes through a pipeline: ``kvt run P`` runs its DAG, ``kvt step <key> --pipeline P`` runs one
@@ -181,20 +181,47 @@ def _plot(a: argparse.Namespace) -> int:
     return run_step(a.pipeline, f"plot-{a.plot}/{a.phase}", from_runner=False)
 
 
+def _host_gpus():  # noqa: ANN202 - a kvt.models.placement.Gpus, or None (then the plan detects with torch)
+    """This host's GPUs from ``nvidia-smi`` (no CUDA context), for plans that only name artifacts."""
+    import subprocess
+
+    from kvt.models.placement import Gpus
+
+    try:
+        out = subprocess.run(["nvidia-smi", "--query-gpu=memory.total", "--format=csv,noheader,nounits"],
+                             capture_output=True, text=True, timeout=60, check=True).stdout.split()
+        mib = [int(x) for x in out]
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+    return Gpus(count=len(mib), mem=min(mib) << 20 if mib else None)
+
+
+def _plan_light(pipeline: Path):  # noqa: ANN202
+    from kvt.pipeline.dag import load_context, plan
+
+    return plan(load_context(pipeline, gpus=_host_gpus()))
+
+
 def _weights(a: argparse.Namespace) -> int:
-    """Fetch the pinned weights of one model, or of every ``weights`` node of a pipeline's DAG (serially)."""
+    """Fetch the pinned weights of one model, or of every ``weights`` node of a pipeline's DAG (in parallel)."""
+    import os
+    from concurrent.futures import ThreadPoolExecutor
+
+    os.environ.setdefault("HF_XET_HIGH_PERFORMANCE", "1")
     from kvt.config.load import load_model
     from kvt.pipeline.steps import fetch_weights
 
     if a.model is not None:
         names = [a.model]
     else:
-        from kvt.pipeline.dag import load_context, plan
+        names = [str(n.spec.args["model"]) for n in _plan_light(a.pipeline).steps.values() if n.key.kind == "weights"]
 
-        names = [str(n.spec.args["model"]) for n in plan(load_context(a.pipeline)).steps.values()
-                 if n.key.kind == "weights"]
-    for name in names:
+    def one(name: str) -> None:
         print(f"{name}: {fetch_weights(load_model(name))}", flush=True)
+
+    with ThreadPoolExecutor(max(1, len(names))) as ex:
+        for f in [ex.submit(one, n) for n in names]:
+            f.result()
     return 0
 
 
@@ -207,15 +234,23 @@ def _push(a: argparse.Namespace) -> int:
 
 def _restore(a: argparse.Namespace) -> int:
     if a.pipeline is not None:
-        from kvt.pipeline.dag import load_context, plan
         from kvt.pipeline.runner import restore_pipeline
 
-        rep = restore_pipeline(plan(load_context(a.pipeline)))
+        rep = restore_pipeline(_plan_light(a.pipeline))
     else:
         from kvt.store.sync import restore_report
 
         rep = restore_report(a.relpaths)
     print(f"restore: {len(rep.copied)} copied, {rep.skipped} up to date, {len(rep.refused)} skipped")
+    return 0
+
+
+def _gc(a: argparse.Namespace) -> int:
+    from kvt.config.load import config_root
+    from kvt.store.gc import gc
+
+    plans = sorted(p for p in (config_root() / "pipelines").glob("*.toml") if not p.stem.startswith("_"))
+    gc(plans, dry_run=a.dry_run, compile_caches=a.compile_caches, gpus=_host_gpus())
     return 0
 
 
@@ -392,6 +427,10 @@ def build_parser() -> argparse.ArgumentParser:
     sp = cmd("restore", _restore, "Copy durable artifacts to hot (serial reader, never deletes).")
     sp.add_argument("relpaths", nargs="*")
     sp.add_argument("--pipeline", type=Path, help="restore what this pipeline's DAG needs")
+
+    sp = cmd("gc", _gc, "Delete hot caches no pending step of any configs/pipelines plan needs; print GB freed.")
+    sp.add_argument("--dry-run", action="store_true", help="only list what would be removed")
+    sp.add_argument("--compile-caches", action="store_true", help="also the inductor / triton caches")
 
     sp = cmd("list", _list, "List configs of one kind (or the step kinds).")
     sp.add_argument("kind", choices=LIST_KINDS)

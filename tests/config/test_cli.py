@@ -10,7 +10,7 @@ import pytest
 from kvt.cli import build_parser, main
 
 COMMANDS = {"run", "status", "stop", "step", "weights", "answers", "fit", "eval", "score", "plot", "push", "restore",
-            "smoke", "bench", "migrate", "perf", "show", "list"}
+            "gc", "smoke", "bench", "migrate", "perf", "show", "list"}
 
 
 def test_every_command_parses() -> None:
