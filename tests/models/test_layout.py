@@ -153,6 +153,9 @@ CONFIGS = {   # what kvt.models.placement.tp_dims reads of the pinned config.jso
     "ministral-3b": SimpleNamespace(model_type="ministral3", num_attention_heads=32, num_key_value_heads=8, head_dim=128,
                                     hidden_size=3072, intermediate_size=9216, num_hidden_layers=26, vocab_size=131072,
                                     tie_word_embeddings=True),
+    "qwen3-32b": SimpleNamespace(model_type="qwen3", num_attention_heads=64, num_key_value_heads=8, head_dim=128,
+                                 hidden_size=5120, intermediate_size=25600, num_hidden_layers=64, vocab_size=151936,
+                                 tie_word_embeddings=False),
     "glm4.7-flash": SimpleNamespace(model_type="glm4_moe_lite", num_attention_heads=20, num_key_value_heads=20,
                                     hidden_size=2048, intermediate_size=10240, num_hidden_layers=47, q_lora_rank=768,
                                     n_routed_experts=64, moe_intermediate_size=1536, **_GLM),
@@ -188,14 +191,14 @@ def _gpu_steps(dag) -> dict[str, tuple[int, int]]:  # noqa: ANN001
 
 
 # pipeline, pod -> {step kind:model or pair -> (gpus, tp)}; "auto" (the 128B: TP over 4 H200 / 2 B300 / 2 B200,
-# not a 3-GPU layer split; GLM: TP 4 for the 4 B300 evals with the source sharded; TP 8 on 8 B200 with the 60 GB
+# not a 3-GPU layer split; its stats / fit at the widest degree, 8 on 8 B200; GLM: TP 4 for the 4 B300 evals with the source sharded; TP 8 on 8 B200 with the 60 GB
 # source split expert-only (its 20 heads whole on every rank), on 8 H200 too (TP_RESERVE); TP 4 on 4 B300)
 TP_AUTO = {
     ("mistral", "4x141"): {"stats:ministral-3b__mistral-128b": (4, 4), "fit:ministral-3b__mistral-128b": (4, 4),
                            "eval:ministral-3b__mistral-128b": (4, 4), "native:mistral-128b": (4, 4),
                            "native:ministral-3b": (1, 1)},
     ("mistral", "2x288"): {"fit:ministral-3b__mistral-128b": (2, 2), "native:mistral-128b": (2, 2)},
-    ("mistral", "8x180"): {"fit:ministral-3b__mistral-128b": (4, 4), "eval:ministral-3b__mistral-128b": (4, 4)},
+    ("mistral", "8x180"): {"fit:ministral-3b__mistral-128b": (8, 8), "eval:ministral-3b__mistral-128b": (4, 4)},
     ("glm", "8x180"): {"fit:glm4.7-flash__glm5.3": (8, 8), "eval:glm4.7-flash__glm5.3": (8, 8)},
     ("glm", "8x141"): {"fit:glm4.7-flash__glm5.3": (8, 8), "eval:glm4.7-flash__glm5.3": (8, 8)},
     ("glm", "4x288"): {"fit:glm4.7-flash__glm5.3": (4, 4), "eval:glm4.7-flash__glm5.3": (4, 4)},
@@ -218,14 +221,18 @@ def test_pipelines_plan_tensor_parallel(name: str, pod: str, monkeypatch: pytest
 @pytest.mark.parametrize("pod", ["4x141", "8x141", "4x288", "8x180"])
 @pytest.mark.parametrize("name", ["ladder-qwen1.7b", "smoke"])
 def test_one_gpu_pipelines_are_unchanged_by_auto(name: str, pod: str, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Every Qwen ladder pair fits one GPU on every pod: "auto" plans today's DAG (no HF config read, no TP step);
-    the smoke pipeline's 128B job is the one TP step."""
+    """Every Qwen ladder pair fits one GPU on every pod: "auto" plans today's DAG (no TP step) except the stats / fit
+    of a receiver over WIDE_SHARE of a GPU (the 32B below 288 GB), at the widest degree (every GPU of the pod); the
+    smoke pipeline's 128B job is the one other TP step."""
     off, auto = (_tp_plan(name, pod, d, monkeypatch) for d in ("off", "auto"))
     assert not auto.errors(), "\n".join(map(str, auto.errors()))
     a, o = _gpu_steps(auto), _gpu_steps(off)
+    gpus = P.Gpus.parse(pod)
     for what, (g, tp) in a.items():
         if "mistral-128b" in what:
             assert tp > 1 and g == tp, (what, g, tp)
+        elif "qwen3-32b" in what and what.split(":")[0] in ("stats", "fit") and gpus.mem < 65.52 * P.GB / P.WIDE_SHARE:
+            assert (g, tp) == (gpus.count, gpus.count), (what, g, tp)
         else:
             assert (g, tp) == o[what] == (1, 1), what
     assert all(tp == 1 for _, tp in o.values())

@@ -392,7 +392,8 @@ class ControlBody(_Body):
 
 # ------------------------------------------------------------------------------------------------- eval rows
 _HELD: dict[str, object] = {}
-"""``"arm"`` -> ((ArmId, SpeedConfig), Loaded): the arm this process has loaded (:meth:`EvalBody.loaded`)."""
+"""``"arm"`` -> ((ArmId, SpeedConfig), Loaded): the arm this process has loaded (:meth:`EvalBody.loaded`);
+``"batch"`` -> [(ArmId, tokens)]: the most tokens any node of this process needs per arm (:func:`run_step`)."""
 
 
 def release_arm() -> None:
@@ -680,6 +681,8 @@ class EvalBody(_Body):
 
         held = _HELD.get("arm")
         size = tokens if tokens is not None else self.tokens
+        if size is not None:   # one load serves every later node of the arm in this process
+            size = max([size, *(t for a, t in _HELD.get("batch", ()) if a == arm)])   # type: ignore[attr-defined]
         if held is None or held[0] != (arm, speed) or (size or 0) > (_HELD.get("tokens") or 0):
             release_arm()
             _HELD["arm"] = ((arm, speed), load_arm(self.spec, arm, self.pair, models=self.models(), speed=speed,
@@ -951,6 +954,17 @@ def _stream_mates(p: Any, node: Node, led: Any, ran: set[str]) -> list[Node]:
     return [p.node(k) for k in tp.agree_obj(picked)]
 
 
+def _arm_tokens(nodes: list[Node]) -> list[tuple[object, int]]:
+    """(arm, planned tokens) of the eval nodes among ``nodes`` whose arm exists."""
+    out = []
+    for n in nodes:
+        b = n.body()
+        if isinstance(b, EvalBody) and not isinstance(b, ScoreBody) and b.tokens is not None \
+                and (arm := b.arm()) is not None:
+            out.append((arm, b.tokens))
+    return out
+
+
 def _rank_context(node: Node, p: Any, led: Any) -> StepContext:
     """``runner.step_context`` with rank 0's speed knobs and attempt on every rank (the ledger is read once, by rank 0,
     under tensor parallelism) and a log that prints on rank 0 only."""
@@ -1008,6 +1022,10 @@ def run_step(pipeline: Path, key: str, *, from_runner: bool, gpus: Gpus | None =
             marked.add(str(n.key))
 
     marked: set[str] = set()
+    if from_runner:
+        keys = [r["step_key"] for r in led.rows() if r["pid"] == _owner_pid() and r["status"] == "running"] \
+            if main else None
+        _HELD["batch"] = _arm_tokens([p.node(k) for k in tp.agree_obj(keys)])
     try:
         while node is not None:
             group = [node, *_stream_mates(p, node, led, ran)] if from_runner else [node]

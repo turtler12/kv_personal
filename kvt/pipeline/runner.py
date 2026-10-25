@@ -12,8 +12,8 @@ first pipeline's step), with logs, events and ``status.json`` per pipeline.
   are adopted, others requeued; failed / blocked / paused rows get fresh retries.
 * **Launch.** Ready steps in critical-path order get GPUs from the :class:`~kvt.pipeline.scheduler.Scheduler` and run
   as ``python -m kvt step <key>`` in their own session (``torchrun`` when ``Resources.tp`` > 1), log
-  ``runs/<p>/logs/<step_id>/<pod>-<attempt>.log``. Ready eval / native / traces nodes no GPU takes join a launched
-  process of the same arm (:func:`arm_signature`).
+  ``runs/<p>/logs/<step_id>/<pod>-<attempt>.log``. Ready eval / native / traces nodes no GPU (or OpenRouter
+  endpoint token) takes join a launched process of the same arm (:func:`arm_signature`).
 * **Failures.** A GPU OOM (rc :data:`OOM_EXIT`, or the ledger error :data:`OOM_ERROR` a batch process or a TP rank
   writes) is retried at once at memory scale ``0.5 ** OOMs`` (:data:`~kvt.models.placement.MEM_SCALE_ENV`); the
   second OOM widens the layout (:func:`wider`); a host OOM (cgroup ``oom_kill`` rose) fails at once. Signal kills,
@@ -259,9 +259,10 @@ BATCH_KINDS = frozenset({"eval", "native", "traces"})
 
 
 def arm_signature(node: Node) -> tuple[object, ...] | None:
-    """What a node's process loads (kind, pair, arm, model, backend, GPUs), for a local GPU eval / native / traces
-    node; None for every other node (it never shares a process)."""
-    if node.key.kind not in BATCH_KINDS or node.res.gpus == 0:
+    """What a node's process loads (kind, pair, arm, model, backend, GPUs), for a local GPU or OpenRouter eval / native
+    / traces node (one process, one generator per endpoint); None for every other node (it never shares a process)."""
+    api = any(t.startswith("openrouter:") for t in node.res.tokens)
+    if node.key.kind not in BATCH_KINDS or not (node.res.gpus or api):
         return None
     a = node.spec.args
     return (node.key.kind, a.get("pair"), a.get("arm"), a.get("model"), a.get("backend"), node.res.gpus, node.res.tp)

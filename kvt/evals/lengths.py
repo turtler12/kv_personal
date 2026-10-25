@@ -36,7 +36,7 @@ import os
 from collections.abc import Callable, Collection, Mapping, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, TypeVar
 
 from kvt import paths
 from kvt.config.keys import h16
@@ -51,8 +51,10 @@ if TYPE_CHECKING:
 
     from kvt.evals.protocol import Prompt
 
-__all__ = ["ItemLength", "LazyLengths", "arm_window", "endpoint_refused", "gen_budget", "item_length", "item_lengths",
-           "model_window", "pair_lengths", "pair_refused", "pair_walk", "pair_window", "walk_chunk", "within_window"]
+__all__ = ["ItemLength", "LazyLengths", "arm_window", "endpoint_refused", "fork_map", "gen_budget", "item_length",
+           "item_lengths", "model_window", "pair_lengths", "pair_refused", "pair_walk", "pair_window", "walk_chunk",
+           "within_window"]
+T = TypeVar("T")
 
 
 @dataclass(frozen=True)
@@ -102,17 +104,7 @@ def item_lengths(spec: EvalSpec, items: Sequence[BenchItem], model: ModelSpec, t
             n = item_length(spec, build_prompt(spec, it, model, tok, qonly=qonly))
             return [n.context, n.prompt, n.need]
 
-        # a first plan builds every prompt of an eval (long contexts: minutes on one core); forked workers share the
-        # loaded tokenizer and items, results come back in item order
-        jobs = min(len(todo) // 16, os.cpu_count() or 1, 32)
-        if jobs > 1:
-            global _TODO
-            _TODO = (one, todo)
-            with ProcessPoolExecutor(jobs, mp_context=multiprocessing.get_context("fork")) as pool:
-                rows = list(pool.map(_one, range(len(todo)), chunksize=4))
-            _TODO = None
-        else:
-            rows = [one(it) for it in todo]
+        rows = fork_map(one, todo)   # a first plan builds every prompt of an eval (long contexts: minutes on one core)
         for it, row in zip(todo, rows, strict=True):
             have[it.id] = row
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -160,14 +152,29 @@ class LazyLengths(Mapping[str, ItemLength]):
         return len(self._have or {})
 
 
-_TODO: tuple[Callable[[BenchItem], list[int]], Sequence[BenchItem]] | None = None
+_TODO: tuple[Callable[[BenchItem], object], Sequence[BenchItem]] | None = None
 
 
-def _one(i: int) -> list[int]:
-    """One item of the forked :func:`item_lengths` pool (reads the fork-inherited ``_TODO``)."""
+def fork_map(fn: Callable[[BenchItem], T], items: Sequence[BenchItem], workers: int | None = None) -> list[T]:
+    """``[fn(it) for it in items]`` on forked workers (they share the loaded tokenizer and items; one per 16 items, at
+    most ``workers`` or 32), in item order."""
+    jobs = min(len(items) // 16, workers or os.cpu_count() or 1, 32)
+    if jobs <= 1:
+        return [fn(it) for it in items]
+    global _TODO
+    _TODO = (fn, items)
+    try:
+        with ProcessPoolExecutor(jobs, mp_context=multiprocessing.get_context("fork")) as pool:
+            return list(pool.map(_one, range(len(items)), chunksize=4))   # type: ignore[arg-type]
+    finally:
+        _TODO = None
+
+
+def _one(i: int) -> object:
+    """One item of a :func:`fork_map` pool (reads the fork-inherited ``_TODO``)."""
     assert _TODO is not None
-    one, todo = _TODO
-    return one(todo[i])
+    fn, items = _TODO
+    return fn(items[i])
 
 
 def model_window(model: ModelSpec, rules: GlobalsConfig) -> int:

@@ -279,6 +279,24 @@ def test_prefix_reuse_equals_plain_prompt(cls: type[FakeAdapter]) -> None:
         _run(a, [full])
 
 
+@pytest.mark.parametrize("cls", [FakeAdapter, FakeMlaAdapter])
+def test_fixed_state_groups_interleaved_documents(cls: type[FakeAdapter]) -> None:
+    """Fixed-capacity states run a bucket's requests by document (first-appearance order): interleaved documents
+    build each prefix once, and the rows equal the plain prompts'."""
+    a = cls.build(FakeConfig(family=cls.kind, seed=4))
+    docs = _prompts(2, 7, (9, 13), a.cfg.vocab, 4)
+    questions = _prompts(5, 8, (3, 5, 2), a.cfg.vocab, 4)
+    builds: list[str] = []
+    prefixes = {d: _NativePrefix(f"doc{d}", tuple(docs[d]), builds) for d in range(2)}
+    plan = [(0, 0), (1, 3), (0, 1), (1, 4), (0, 2)]
+    with_prefix = [_req(f"q{q}", docs[d] + questions[q], 6, sampling=THINK, seed=item_seed(0, f"q{q}"),
+                        prefix=prefixes[d]) for d, q in plan]
+    plain = [_req(f"q{q}", docs[d] + questions[q], 6, sampling=THINK, seed=item_seed(0, f"q{q}")) for d, q in plan]
+    got = _run(a, with_prefix, slots=2)
+    assert builds == ["doc0", "doc1"]
+    assert {k: v.ids for k, v in got.items()} == {k: v.ids for k, v in _run(a, plain, slots=2).items()}
+
+
 # ------------------------------------------------------------------------------------------------- planning
 def test_plan_buckets() -> None:
     """Capacities = the bucket's longest need rounded up to 1024; slots = the room at that capacity, or the request

@@ -9,7 +9,8 @@ from pathlib import Path
 import pytest
 
 from kvt.config.schema import ConfigError
-from kvt.models.placement import GB, TP_RESERVE, Gpus
+from kvt.models.placement import GB, TP_RESERVE, WIDE_SHARE, Gpus, tp_dims
+from kvt.models.registry import hf_config
 from kvt.pipeline.dag import load_context, plan
 
 ROOT = Path(__file__).resolve().parents[2] / "configs" / "pipelines"
@@ -39,6 +40,34 @@ def test_every_pipeline_lays_out(name: str, pod: str) -> None:
         pytest.skip(f"{name}: {type(e).__name__}")
     bad = layout_errors(dag, pod)
     assert not bad, "\n".join(bad)
+
+
+@pytest.mark.parametrize("pod", PODS)
+@pytest.mark.parametrize("name", sorted(p.stem for p in ROOT.glob("*.toml")))
+def test_big_receiver_stats_and_fits_take_the_widest_degree(name: str, pod: str) -> None:
+    """A stats / fit step whose receiver is over WIDE_SHARE of one GPU runs at the widest TP degree its heads split
+    into (the idle GPUs train with it)."""
+    gpus = Gpus.parse(pod)
+    try:
+        ctx = load_context(ROOT / f"{name}.toml", gpus=gpus)
+        dag = plan(ctx)
+    except (ConfigError, FileNotFoundError, OSError) as e:
+        pytest.skip(f"{name}: {type(e).__name__}")
+    unplaced = " ".join(i.where for i in dag.errors())
+    for n in dag.steps.values():
+        if n.key.kind not in ("stats", "fit"):
+            continue
+        pair = ctx.pairs[str(n.spec.args["pair"])]
+        recv = ctx.models[pair.receiver]
+        if f"{recv.name} train" in unplaced or f"{recv.name} capture" in unplaced:   # beyond the pod
+            continue
+        if ctx.pipeline.speed.over(pair.speed).tensor_parallel != "auto":
+            continue
+        if recv.weight_gb * GB <= WIDE_SHARE * gpus.mem:   # type: ignore[operator]
+            continue
+        dims = tp_dims(hf_config(recv), recv.weights)
+        widest = max(d for d in (1, 2, 4, 8) if d <= gpus.count and dims.mode(d) == "heads")
+        assert max(n.res.tp, 1) == widest, f"{n.key}: TP {n.res.tp}, widest {widest}"
 
 
 @pytest.mark.parametrize("pod", PODS)

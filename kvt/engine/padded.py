@@ -84,6 +84,7 @@ from __future__ import annotations
 import gc
 import logging
 import math
+import time
 from collections import deque
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -199,6 +200,15 @@ def plan_buckets(reqs: Sequence[GenRequest], *, bytes_per_token: int,
     order = {id(r): i for i, r in enumerate(reqs)}
     return [Bucket(capacity=cap, slots=n_slots(cap, g), reqs=tuple(sorted(g, key=lambda r: order[id(r)])))
             for cap, g in groups]
+
+
+def by_prefix(reqs: Sequence[GenRequest]) -> list[GenRequest]:
+    """``reqs`` with each document prefix's requests back to back (stable, first-appearance order)."""
+    first: dict[str, int] = {}
+    keys = [r.prefix.key if r.prefix is not None else f"row:{r.row_id}" for r in reqs]
+    for k in keys:
+        first.setdefault(k, len(first))
+    return [r for _, r in sorted(zip(keys, reqs, strict=True), key=lambda kr: first[kr[0]])]
 
 
 def kv_budget_bytes(adapter: ModelAdapter, reqs: Sequence[GenRequest], slots: int) -> int:
@@ -470,6 +480,7 @@ class PaddedEngine:
         self.paged = bool(getattr(adapter, "paged_decode", False))
         self.stats: dict[str, float] = {}
         self.scale = 1.0   # halved by each recovered OOM (module doc)
+        self._t0 = 0.0     # the current call's start (stats line)
 
     # -- one call ---------------------------------------------------------------------------------------------------
     def generate(self, reqs: Sequence[GenRequest], sink: Sink, *, done: frozenset[str]) -> None:
@@ -491,6 +502,7 @@ class PaddedEngine:
                     gc.collect()   # a fixed state is only freed by the cyclic GC (two at once -> OOM)
             if why is not None:
                 self._shrink(why)
+        self._report("generate")
 
     def next_logprobs(self, reqs: Sequence[GenRequest], ids: Callable[[GenRequest], Sequence[int]],
                       sink: Callable[[GenRequest, Tensor], None]) -> None:
@@ -528,6 +540,7 @@ class PaddedEngine:
                     gc.collect()
             if why is not None:
                 self._shrink(why)
+        self._report("next_logprobs")
 
     def _recoverable(self, e: BaseException) -> bool:
         """Whether ``e`` is an OOM this engine recovers from in-process (one GPU, scale above :data:`MIN_SCALE`)."""
@@ -541,9 +554,20 @@ class PaddedEngine:
         log.warning("%s: out of memory in the decode engine (%s): rows requeued, memory scale %g",
                     self.adapter.spec.name, why, self.scale)
 
+    def _report(self, call: str) -> None:
+        """One line of the call's ``stats`` (rank 0)."""
+        if not tp.is_main:
+            return
+        st = self.stats
+        log.info("engine %s: %d rows, %d prefills, %d steps (mean occupancy %.1f), %d prefix builds, %d preempted, "
+                 "%d graphs, %d OOM retries, %.1f s", call, st["rows"], st["prefills"], st["steps"],
+                 st["live_row_steps"] / max(1, st["steps"]), st["prefix_builds"], st["preempted"], st["graphs"],
+                 st.get("oom_retries", 0), time.monotonic() - self._t0)
+
     def _start(self, reqs: Iterable[GenRequest]) -> deque[GenRequest]:
         """A new call: its queue (checked, unique row ids) and fresh ``stats``."""
         self._seen: set[str] = set()
+        self._t0 = time.monotonic()
         self.stats = dict.fromkeys(("rows", "steps", "live_row_steps", "prefills", "prefix_builds", "preempted",
                                     "graphs"), 0)
         queue: deque[GenRequest] = deque()
@@ -584,7 +608,8 @@ class PaddedEngine:
             if tp.is_main:
                 log.info("engine bucket: %d requests, %d slots x %d tokens", len(bucket.reqs), bucket.slots,
                          bucket.capacity)
-            return _Fixed(a.new_decode_state(bucket.slots, bucket.capacity + LOOKAHEAD), a), deque(bucket.reqs)
+            return (_Fixed(a.new_decode_state(bucket.slots, bucket.capacity + LOOKAHEAD), a),
+                    deque(by_prefix(bucket.reqs)))   # a document's requests together: its prefix built once
         run = deque(queue)
         queue.clear()
         capacity = max(a.spec.context_max, max(map(need_of, run))) + LOOKAHEAD
