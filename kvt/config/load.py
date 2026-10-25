@@ -557,8 +557,8 @@ def _entries(kind: str, name: str, body: object) -> list[tuple[str, str | None, 
     if derived in body:
         raise ConfigError(f"{where}: {derived} is derived from preset + override; do not write it")
     unknown = sorted(set(body) - _ENTRY_KEYS)
-    if unknown or "preset" not in body or "evals" not in body:
-        raise ConfigError(f"{where}: needs preset and evals (+ optional override, tasks); unknown key(s) {unknown}")
+    if unknown or "preset" not in body:
+        raise ConfigError(f"{where}: needs preset (+ optional override, tasks, evals); unknown key(s) {unknown}")
     if not isinstance(body.get("override", {}), Mapping) or not isinstance(body["preset"], str):
         raise ConfigError(f"{where}: preset must be a string and override a table")
     tasks = body.get("tasks")
@@ -574,7 +574,8 @@ def _entries(kind: str, name: str, body: object) -> list[tuple[str, str | None, 
 
 
 def _scope(body: Mapping[str, object]) -> object:
-    evals = body["evals"]
+    """The entry's ``evals``; default ``"own_task"`` for a task recipe (``tasks``), else ``"selection"``."""
+    evals = body.get("evals", "own_task" if "tasks" in body else "selection")
     return tuple(evals) if isinstance(evals, list) else evals
 
 

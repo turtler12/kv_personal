@@ -224,8 +224,7 @@ def test_pair_checks(cfg_root: Path) -> None:
         _tiny_pair(cfg_root, maps=("sup1k",))
     write(cfg_root, "recipes.toml", recipes.replace('preset = "kvlingo"\nevals = "selection"\noverride',
                                                     'preset = "kvlingo"\noverride'))
-    with pytest.raises(s.ConfigError, match="needs preset and evals"):           # the eval scope is explicit
-        _tiny_pair(cfg_root, maps=("sup1k",))
+    assert _tiny_pair(cfg_root, maps=("nu16",)).maps["nu16"].evals == "selection"   # default scope
     write(cfg_root, "recipes.toml", recipes.replace('evals = "selection"\noverride', 'evals = "own_task"\noverride'))
     with pytest.raises(s.ConfigError, match="own_task' needs a task-specific recipe"):
         _tiny_pair(cfg_root, maps=("nu16",))
