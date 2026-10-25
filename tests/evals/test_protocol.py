@@ -133,6 +133,35 @@ def test_long_chat_qa_maps_only_the_document(raw):
     assert q.context_len == 0 and q.messages == ({"role": "user", "content": body},)
 
 
+@pytest.mark.parametrize("model", ["qwen3.5-2b", "qwen3.5-4b", "qwen3.8-27b", "gemma-4-e4b", "gemma-4-31b"])
+def test_chat_qa_evals_are_the_templates_render(model):
+    """arc_chat / quality_chat / longbench2_chat on the live pairs' tokenizers: prompt ids == ``apply_chat_template``
+    of the API messages with thinking off; the mapped prefix = head + the question + options (arc) / the document."""
+    from h_evals_util import tokenizer
+
+    from kvt.config.load import load_model
+    from kvt.evals.base import BenchItem
+
+    tok, m = tokenizer(model), load_model(model)
+    if not getattr(tok, "chat_template", None):
+        pytest.skip(f"{model}: no chat template in the local HF cache")
+    reg, head = load_evals(), for_spec(m).head_for(False)
+    opts = ("Oxygen", "Carbon dioxide", "Nitrogen", "Helium")
+    arc = BenchItem(id="a", doc="d", context="", question="Question: Which gas do plants absorb?", options=opts,
+                    gold="B")
+    doc = BenchItem(id="q", doc="d", context="Plants absorb carbon dioxide.\nThe end.\n\n",
+                    question="Question: Which gas do plants absorb?", options=opts, gold="B")
+    for ev, it, mapped in (("arc_chat@off", arc, arc.question + "\nA. Oxygen\nB. Carbon dioxide\nC. Nitrogen"
+                                                               "\nD. Helium\n\n"),
+                           ("quality_chat@off", doc, "Plants absorb carbon dioxide.\nThe end.\n\n"),
+                           ("longbench2_chat@off", doc, "Plants absorb carbon dioxide.\nThe end.\n\n")):
+        p = build_prompt(reg.evals[ev], it, m, tok, qonly=False)
+        want = tok.apply_chat_template([dict(x) for x in p.messages], tokenize=True, add_generation_prompt=True,
+                                       enable_thinking=False)
+        assert list(p.ids) == list(want["input_ids"] if hasattr(want, "keys") else want) and not p.thinking, ev
+        assert list(p.ids[: p.context_len]) == encode(tok, head + mapped), ev
+
+
 def test_thinking_resolution():
     on, off = make_spec(thinking=True), make_spec(thinking=False)
     with pytest.raises(ThinkingUnsupported):
