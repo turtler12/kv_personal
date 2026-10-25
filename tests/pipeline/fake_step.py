@@ -5,7 +5,8 @@ launches in ``<spec_dir>/<step_key>.count`` and does ``plan[min(launch, len - 1)
 
 * ``ok``: append a run record (CUDA_VISIBLE_DEVICES, OMP threads, start / end time, the ledger knobs it sees, its
   pid) to ``<spec_dir>/runs.jsonl`` and write the done marker ``<spec_dir>/done/<step_key>``;
-* ``crash``: exit 1;  ``oom``: print a CUDA OOM line (and set its ledger error to ``OOM_ERROR``), exit 1;  ``incomplete``: exit 0 without the marker;
+* ``crash``: exit 1 with a new error line each launch;  ``same``: exit 1 with the same error line;  ``valueerror``: a
+  deterministic error;  ``killed``: SIGKILL itself;  ``hang``: ignore SIGTERM for 60 s;  ``oom``: print a CUDA OOM line (and set its ledger error to ``OOM_ERROR``), exit 1;  ``incomplete``: exit 0 without the marker;
 * ``wait``: sleep up to 30 s for SIGTERM (the stop tests), exit 0 without the marker.
 
 Like ``kvt step`` it then runs every further node the runner gave its process (ledger rows ``running`` with its pid),
@@ -36,9 +37,17 @@ def one(key: str, d: Path) -> int | None:
         Ledger(Path(spec["ledger"])).record_knobs(key, spec["record_knobs"])
     t0 = time.time()
     time.sleep(float(spec.get("sleep", 0.0)))
-    if action == "crash":
-        print("Traceback: boom", flush=True)
+    if action in ("crash", "same", "valueerror"):
+        print("Traceback (most recent call last):\n  File x", flush=True)
+        print({"crash": f"RuntimeError: boom {n}", "same": "RuntimeError: boom",
+               "valueerror": "ValueError: bad config"}[action], flush=True)
         return 1
+    if action == "killed":
+        os.kill(os.getpid(), signal.SIGKILL)
+    if action == "hang":
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        time.sleep(60)
+        return 0
     if action == "oom":
         print("torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 2.00 GiB", flush=True)
         if spec.get("ledger"):

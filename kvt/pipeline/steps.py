@@ -901,7 +901,7 @@ def _rank_context(node: Node, p: Any, led: Any) -> StepContext:
 
 
 def run_step(pipeline: Path, key: str, *, from_runner: bool, gpus: Gpus | None = None) -> int:
-    """``kvt step <key> --pipeline P``: rebuild the DAG, find the node (refused when the frozen plan disagrees) and
+    """``kvt step <key> --pipeline P``: rebuild the DAG (from the runner: from its config snapshot), find the node and
     run its body with a ledger heartbeat. From the runner the process then runs every further node the runner gave
     it (its ledger rows are ``running`` with this pid: eval nodes of the same arm, ``kvt.pipeline.runner`` Batches) on
     the models it already loaded, marking each done as it finishes; a failed node is reported and the next one runs.
@@ -930,7 +930,8 @@ def run_step(pipeline: Path, key: str, *, from_runner: bool, gpus: Gpus | None =
     if not from_runner and main:
         from kvt import paths
 
-        prev = writer.claim(p.ctx.pipeline.name, paths.pod_id(), takeover=False, outputs=p.dag.output_keys())
+        prev = writer.claim(p.ctx.pipeline.name, paths.pod_id(), takeover=False, outputs=p.dag.output_keys(),
+                            stale_after_s=p.ctx.rules.runner.stale_after_s)
     rc, ran = 0, {key}
 
     def mark_done(n: Node) -> None:
