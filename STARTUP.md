@@ -27,7 +27,8 @@ python -m kvt run configs/pipelines/archive/ladder-qwen1.7b.toml --plan     # th
 python -m kvt run configs/pipelines/archive/ladder-qwen1.7b.toml            # run (resumable; each step keyed by its inputs)
 python -m kvt status configs/pipelines/archive/ladder-qwen1.7b.toml         # what runs, what is done
 ```
-A fresh pod: `bash /root/kvc/scripts/pod_setup.sh configs/pipelines/<p>.toml` (venv, weights, data, plan, runner).
+A fresh pod: `bash /root/kvc/scripts/pod_setup.sh configs/pipelines/<p>.toml` (venv, weights, data, plan, runner), or
+from the lead VM `bash scripts/pod.sh <pod> setup configs/pipelines/<p>.toml`.
 To iterate, edit the pipeline's `evals` / `think` / `pass` and `--replan` (docs/RUN.md). A plan refuses data counted
 with another tokenizer than the pair's (decision 4), so a new pair first needs its own pool and self-study pins
 (docs/DATA.md, docs/MIGRATION.md).

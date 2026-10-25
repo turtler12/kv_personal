@@ -69,8 +69,13 @@ bash /root/kvc/scripts/pod_setup.sh configs/pipelines/archive/mistral.toml      
 bash /root/kvc/scripts/pod_setup.sh configs/pipelines/archive/glm.toml                      # GLM
 bash /root/kvc/scripts/pod_setup.sh configs/pipelines/archive/qwen8b-task.toml              # task maps + controls (after the ladder)
 ```
+From the lead VM the same in one command: `bash scripts/pod.sh <pod> setup configs/pipelines/<p>.toml` (clone or
+update + pod_setup.sh, foreground, agent forwarding).
 `pod_setup.sh` builds the venv, downloads the pinned weights, restores what the DAG needs, builds the scorer envs,
 prints the plan and starts the runner detached (`--no-run` stops before that). Log: `$KVT_HOT/_hot/runner.log`.
+Each stage prints its seconds and the last line sums them. A scorer env is built once and stored as
+`<durable>/envs/scorer-<env>-<lock>.tar.zst` (later pods extract it, lock verified); the eval token tables
+(`<hot>/tokcache/*.json`) are durable and restored before the plan, so a new pod does not re-tokenize long evals.
 
 Watching and stopping (on the pod, after `source /root/kvc/scripts/env.sh`):
 ```
@@ -83,8 +88,8 @@ python -m kvt plot configs/pipelines/<p>.toml <plot> --phase screen   # draw one
 ```
 From the lead VM (pods in `~/.config/kvt/pods`, runs in `~/.config/kvt/runs`, formats in the scripts' headers):
 `python3 scripts/board.py [--watch 60] [--brief]` shows every run (the `kvt status` view of each); `--alerts --watch 300` prints only new alerts
-(for a Monitor tool); `--html FILE` writes an auto-refreshing page. `bash scripts/pod.sh <pod> deploy|up|stop|status|logs`
-drives one pod. (`scripts/watch.sh` still works on the same status.json.)
+(for a Monitor tool); `--html FILE` writes an auto-refreshing page. `bash scripts/pod.sh <pod> setup|deploy|up|stop|status|logs|plots`
+drives one pod (`plots <p>` copies the exported or drawn PNGs to `~/kv_cache/final_plots/`). (`scripts/watch.sh` still works on the same status.json.)
 
 ### Plots
 
