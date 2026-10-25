@@ -69,14 +69,12 @@ def pipe(gpus: int, retries: int = 3, backoff: tuple[int, ...] = (0, 0, 0)) -> P
 
 
 def make_dag(spec_dir: Path, steps: dict[str, dict], ledger: Ledger) -> tuple[Dag, dict[str, StepKey]]:
-    """``steps``: name -> {"kind", "gpus", "deps": [names], "plan": [...], "sleep", "record_knobs"}."""
+    """``steps``: name -> {"kind", "gpus", "deps": [names], "plan": [...], "sleep"}."""
     keys = {name: StepKey(s.get("kind", "eval"), f"{i:016x}") for i, (name, s) in enumerate(steps.items())}
     nodes: dict[StepKey, Node] = {}
     for name, s in steps.items():
         k = keys[name]
         body = {"plan": s.get("plan", ["ok"]), "sleep": s.get("sleep", 0.0), "ledger": str(ledger.path)}
-        if "record_knobs" in s:
-            body["record_knobs"] = s["record_knobs"]
         (spec_dir / f"{k}.json").write_text(json.dumps(body))
         res = Resources(gpus=s.get("gpus", 0), cpu_threads=s.get("threads", 2), host_ram_gb=1.0)
         spec = StepSpec(kind=k.kind, phase=s.get("phase"), out=name, extent={}, args={"name": name})
@@ -145,24 +143,54 @@ def test_crash_then_retry_succeeds(env: Path) -> None:
     assert any(json.loads(e)["event"] == "retry" for e in events)
 
 
-def test_oom_halves_only_auto_knobs(env: Path) -> None:
+def test_oom_retries_at_once_with_half_the_memory(env: Path) -> None:
     led = Ledger(env / "ledger.sqlite")
-    dag, keys = make_dag(env, {"x": {"gpus": 1, "plan": ["oom", "ok"],
-                                     "record_knobs": {"ring_slots": 8}}}, led)
-    p = pipe(1)
-    assert drive(make_runner(env, dag, led, p)) == EXIT_OK
-    halved = [e for e in led.events(keys["x"]) if e["event"] == "oom_halve"][0]["detail"]["knobs"]
-    assert halved == {"ring_slots": 4, "recompute": True, "moments_device": "cpu"}
-    # explicitly set knobs (option_batch = 4, cuda_graphs = true) never change; unresolved numeric autos neither
+    dag, keys = make_dag(env, {"x": {"gpus": 1, "plan": ["oom", "ok"]}}, led)
+    t0 = time.time()
+    assert drive(make_runner(env, dag, led, pipe(1, backoff=(30, 30, 30)))) == EXIT_OK   # no backoff for an OOM
+    assert time.time() - t0 < 25
+    assert runs(env)[0]["mem_scale"] == "0.5"
+    assert led.ooms(keys["x"]) == 0                                     # cleared once done
 
 
-def test_oom_knobs_reach_the_next_attempt(env: Path) -> None:
+def test_second_oom_widens_the_layout(env: Path) -> None:
     led = Ledger(env / "ledger.sqlite")
-    dag, keys = make_dag(env, {"x": {"plan": ["oom", "ok"]}}, led)
-    led.ensure(keys["x"], None)
-    led.record_knobs(keys["x"], {"ring_slots": 6})
+    dag, keys = make_dag(env, {"x": {"gpus": 1, "plan": ["oom", "oom", "ok"]}}, led)
+    assert drive(make_runner(env, dag, led, pipe(2))) == EXIT_OK
+    run = runs(env)[0]
+    assert run["gpus"] == "0,1" and run["mem_scale"] == "1.0"
+    assert [e["detail"]["gpus"] for e in led.events(keys["x"]) if e["event"] == "oom_widen"] == [2]
+    assert led.layout(keys["x"]) is None
+
+
+def test_oom_with_nothing_left_to_change_fails(env: Path) -> None:
+    led = Ledger(env / "ledger.sqlite")
+    dag, keys = make_dag(env, {"x": {"gpus": 1, "plan": ["oom"]}}, led)
+    assert drive(make_runner(env, dag, led, pipe(1, retries=5, backoff=(0,) * 5))) == EXIT_FAILED
+    row = led.row(keys["x"])
+    assert row["attempt"] == 3 and "needs a bigger pod" in row["error"]
+
+
+def test_fresh_retries_forget_the_oom_state(env: Path) -> None:
+    led = Ledger(env / "ledger.sqlite")
+    dag, keys = make_dag(env, {"x": {"gpus": 1}}, led)
+    led.mark(keys["x"], "failed", attempt=3)
+    led.add_oom(keys["x"])
+    led.set_layout(keys["x"], 8, 8)                                     # widened on a bigger pod
     assert drive(make_runner(env, dag, led, pipe(1))) == EXIT_OK
-    assert runs(env)[0]["knobs"] == {"ring_slots": 3, "recompute": True, "moments_device": "cpu"}
+    assert runs(env)[0]["mem_scale"] == "1.0" and led.layout(keys["x"]) is None
+
+
+def test_wider() -> None:
+    from kvt.pipeline.runner import wider
+
+    r = Resources(gpus=1, cpu_threads=8, host_ram_gb=32.0)
+    assert (wider(r, 4).gpus, wider(r, 4).tp) == (2, 1)                       # a layer split
+    assert wider(r, 4, tp_ok=lambda n: True).tp == 2                          # tensor parallel when it splits
+    assert wider(r, 1) is None
+    tp2 = Resources(gpus=2, cpu_threads=16, host_ram_gb=64.0, tp=2)
+    assert (wider(tp2, 4, tp_ok=lambda n: True).gpus, wider(tp2, 4, tp_ok=lambda n: True).tp) == (4, 4)
+    assert wider(tp2, 3, tp_ok=lambda n: True) is None and wider(tp2, 4) is None
 
 
 def test_exhausted_retries_fail_and_block_descendants(env: Path) -> None:
@@ -421,9 +449,10 @@ def test_planned_and_step_context(env: Path) -> None:
     assert node.key == key and ctx.pipeline.name == "smoke"
     assert runner_mod.run(smoke, plan_only=True, takeover=False, gpus="8x141") == EXIT_OK   # --plan: the diff only
     led.mark(key, "running", attempt=2)
-    led.record_knobs(key, {"ring_slots": 2})
     sc = runner_mod.step_context(node, ctx, led)
-    assert sc.attempt == 2 and sc.speed.ring_slots == 2 and sc.gpus == tuple(range(node.res.gpus))
+    assert sc.attempt == 2 and sc.gpus == tuple(range(node.res.gpus))
+    led.set_layout(key, 3, 1)
+    assert runner_mod.step_context(node, ctx, led).gpus == (0, 1, 2)
     assert sc.hot == Path(os.environ[paths.ENV_HOT])
 
 

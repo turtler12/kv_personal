@@ -49,7 +49,6 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/analysis/plot.py::BUCKETS": ("style", "the by-length bucket labels of BUCKET_EDGES"),
     "kvt/analysis/plot.py::MAX_WIDTH_IN": ("style", "width cap of the bar figure (inches)"),
     # ---- config
-    "kvt/config/schema.py::SpeedConfig.moments_checkpoint_docs": ("speed", "resume cadence of moment capture"),
     "kvt/config/schema.py::SpeedConfig.rw_query_block": ("speed", "rwridge query block (hidden_constants R10)"),
     # ---- controls
     "kvt/controls/finetune.py::ACT_BYTES_PER_TOKEN_LAYER_DMODEL": (
@@ -64,6 +63,7 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/engine/padded.py::KEY_COPIES": ("numerics", "transient KV copies per key of a batched refill (sizing only)"),
     "kvt/engine/padded.py::REFILL_SHARE": ("numerics", "free-slot share that triggers a batched refill (speed only)"),
     # ---- evals
+    "kvt/engine/padded.py::MIN_SCALE": ("numerics", "smallest in-process OOM memory scale of an engine (sizing only)"),
     "kvt/engine/padded.py::POOL_RESERVE": ("numerics", "free bytes a decode-state budget leaves (sizing only)"),
     "kvt/evals/benches/generation.py::salt 'qmsum-v1'": (
         "definition", "QMSum canonical item order (old loader salt; part of the bench definition)"),
@@ -105,6 +105,7 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/models/placement.py::GB": ("definition", "1e9 bytes: the unit of ModelSpec.weight_gb and --gpus <n>x<GB>"),
     "kvt/models/placement.py::RESERVE": ("ops", "share of each GPU a derived layout leaves free (GPU counts only)"),
     "kvt/models/placement.py::TP_RESERVE": ("ops", "GPU share a TP layout leaves free (GPU counts only)"),
+    "kvt/models/placement.py::HEADROOM": ("numerics", "share of available memory no runtime sizer uses (memory only)"),
     "kvt/models/base.py::SDPA_TOL": ("check", "a fused SDPA backend must match math within it, else it is dropped"),
     "kvt/models/gated_delta.py::L2NORM_ROWS": ("definition", "fla's L2-norm autotune length bucket (rows); only picks the warm-up lengths"),
     "kvt/train/memtrace.py::GIB": ("definition", "a unit (memory measurement log lines)"),
@@ -134,6 +135,7 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/pipeline/status.py::SMI_HUNG_S": ("ops", "nvidia-smi wait that raises a status alert"),
     "kvt/pipeline/status.py::DISK_ALERT_FREE": ("ops", "free-disk fraction that raises a status alert"),
     "kvt/pipeline/status.py::TAIL_BYTES": ("ops", "log tail read for a step's last line"),
+    "kvt/pipeline/runner.py::FOREIGN_GB": ("ops", "GPU memory of another process that makes a GPU busy"),
     "kvt/pipeline/runner.py::EXIT_OK": ("ops", "runner exit code"),
     "kvt/pipeline/runner.py::EXIT_FAILED": ("ops", "runner exit code"),
     "kvt/pipeline/runner.py::EXIT_PLAN": ("ops", "runner exit code"),
@@ -185,7 +187,6 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/store/atomic.py::CHUNK": ("ops", "bytes per read() of the robust reader"),
     "kvt/store/sync.py::PROBE_TIMEOUT_S": ("ops", "durable-volume probe timeout"),
     # ---- train
-    "kvt/train/batching.py::HEADROOM": ("numerics", "share of available memory no stage-2 plan uses (memory only)"),
     "kvt/train/batching.py::MIN_MAP_CHUNK": ("numerics", "fewest prefix tokens per map chunk (speed only)"),
     "kvt/train/loss_terms.py::TOPK_EPS": ("definition", "loss epsilon (hidden_constants H12)"),
     "kvt/train/loss_terms.py::REL_MSE_EPS": ("definition", "loss epsilon (hidden_constants H12)"),

@@ -20,4 +20,3 @@ pairs = ["qwen3-1.7b__qwen3-8b"]
 arms = ["natives", "generic"]
 
 [speed]                              # speed only, never keyed (docs/TP.md)
-tensor_parallel = 4

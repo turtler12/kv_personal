@@ -264,7 +264,7 @@ def test_runner_batches_one_arm_in_one_process(tmp_path: Path, monkeypatch: pyte
     assert all(led.row(k)["status"] == "done" for k in keys.values())
 
 
-def test_batch_oom_halves_only_that_node(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_batch_oom_scales_only_that_node(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     from kvt.pipeline.runner import EXIT_OK
     from tests.pipeline import test_pipeline_runner as T
 
@@ -273,7 +273,7 @@ def test_batch_oom_halves_only_that_node(tmp_path: Path, monkeypatch: pytest.Mon
     steps["e2"]["plan"] = ["crash", "ok"]
     make, led, keys, _ = _runner(tmp_path, monkeypatch, steps)
     assert T.drive(make()) == EXIT_OK
-    halved = {n for n, k in keys.items() if any(e["event"] == "oom_halve" for e in led.events(k))}
+    halved = {n for n, k in keys.items() if any("mem_scale" in e["detail"] for e in led.events(k))}
     assert halved == {"e1"}
 
 

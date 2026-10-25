@@ -37,7 +37,7 @@ Per family (receiver = head-sharded; source = replicated, or sharded too when it
 * The SOURCE model (small) and the map's frozen base are replicated or column-sliced per rank (see maps below).
 * Logits are identical on every rank (replicated lm_head on identical inputs after all-reduce), so sampling with our
   seeded per-row uniforms gives identical tokens on every rank: every rank runs the same control flow. Anything derived
-  from LOCAL memory (pool sizes, slot counts, pack bytes, OOM halving) goes through `tp.agree_min(x)`.
+  from LOCAL memory (pool sizes, slot counts, pack bytes) goes through `tp.agree_min(x)`.
 * Rank 0 alone writes artifacts, ledger rows, heartbeats, logs; other ranks compute and discard.
 
 ## Interfaces (package `kvt/dist/`, owned by the CORE agent; others import, never edit)
@@ -57,7 +57,7 @@ tp.copy_to(x)      # fwd identity, bwd all-reduce   (input of a column-parallel 
 tp.reduce_from(x)  # fwd all-reduce, bwd identity   (output of a row-parallel linear)
 tp.gather_last(x)  # fwd all-gather on the last dim, bwd slice
 from kvt.dist.shard import kv_slice, q_slice, ColumnParallelLinear, RowParallelLinear, shard_gqa_model
-from kvt.dist.launch import spawn       # spawn(fn, world, backend="gloo") -> run fn(rank) in `world` processes (tests)
+from tests.tp.launch import spawn        # spawn(fn, world, backend="gloo") -> run fn(rank) in `world` processes (tests)
 ```
 
 ## Ownership (files each agent may edit; everything else read-only)
@@ -117,7 +117,7 @@ from kvt.dist.launch import spawn       # spawn(fn, world, backend="gloo") -> ru
   fuses q / k / v) and free segments return to the driver; the budget is capped by FREE memory less 10 % and 1 GiB; a
   failed pool allocation retries once at half the pages (every rank alike). A budget that holds fewer pages than
   the longest request raises `torch.OutOfMemoryError` on every rank (the pages are agreed), so the runner records an
-  OOM (`oom_halve` of the auto knobs) like any other. `placement.sync_all()` in a rank process
+  OOM like any other (the retry runs at half the memory scale, the second widens the layout). `placement.sync_all()` in a rank process
   synchronises only `tp.device()` (another ordinal would open a CUDA context on a full GPU).
 * Process group (`kvt/dist/group.py`): collective timeout 2 h (`KVT_TP_TIMEOUT_S`), not NCCL's 10 minutes. The
   runner hands the plan's source sharding to the ranks (`KVT_TP_SOURCE_SHARDED`; a hand-launched step re-derives it).
@@ -164,7 +164,7 @@ from kvt.dist.launch import spawn       # spawn(fn, world, backend="gloo") -> ru
    GLM is unproven beyond equal step time on the 4-layer cut; the first steps at a new degree pay FP8 Triton autotune.
 
 ## Testing (light, per the user): no exhaustive suites
-* CPU: `tests/tp/` with `kvt.dist.launch.spawn` (gloo, 2 / 4 processes, tiny random Qwen3 / ministral3 /
+* CPU: `tests/tp/` with `tests.tp.launch.spawn` (gloo, 2 / 4 processes, tiny random Qwen3 / ministral3 /
   Qwen3.5 / GLM fp32): TP vs TP1 logits ≤ 1e-5 relative, greedy tokens identical, gathered caches / grads equal
   (`spawn` returns any `torch.save`-able result, read while the ranks run).
 * GPU (4x H200 when the user gives it): Qwen3-8B TP2/TP4 vs TP1 logit KL at bf16 noise; Mistral-128B decode tok/s and

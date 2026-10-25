@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 import torch
 
-from kvt.dist.launch import spawn
+from tests.tp.launch import spawn
 
 THREADS = 4
 T, CONT, N_DEC = 24, 6, 16
@@ -167,23 +167,6 @@ def _train_refused(rank: int, root: str) -> bool:
     except ValueError as e:
         return "inference only" in str(e)
     return False
-
-
-def test_tp_dims_glm53() -> None:
-    """The per-rank sizing of GLM-5.3 (config only): ~745 GB in all, a few GB replicated, 64 heads, 256 experts."""
-    from transformers import GlmMoeDsaConfig
-
-    from kvt.dist.mla import tp_dims
-
-    cfg = GlmMoeDsaConfig(hidden_size=6144, num_hidden_layers=78, num_attention_heads=64, num_key_value_heads=64,
-                          q_lora_rank=2048, kv_lora_rank=512, qk_nope_head_dim=192, qk_rope_head_dim=64,
-                          v_head_dim=256, index_n_heads=32, index_head_dim=128, intermediate_size=12288,
-                          moe_intermediate_size=2048, n_routed_experts=256, n_shared_experts=1,
-                          first_k_dense_replace=3, vocab_size=154880)
-    d = tp_dims(cfg, "fp8_native")
-    assert d["n_q"] == 64 and d["n_experts"] == 256
-    assert 700e9 < d["total_bytes"] < 790e9, d
-    assert 4e9 < d["replicated_bytes"] < 10e9, d
 
 
 # ------------------------------------------------------------------------------------------------- GPU checks

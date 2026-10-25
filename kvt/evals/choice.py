@@ -7,24 +7,31 @@ Per item the arm's document prefix (``PrefixProvider``) is built once per consec
 prefix key (one document's questions share it). The option tokens are known, so nothing is decoded token by token:
 every option is one row ``rest of the prompt + option[:-1]`` (right-padded; padding sits after every real token, so
 causal attention never lets it reach a scored position) on its own copy of the prefix, ``SpeedConfig.option_batch``
-rows per forward (``"auto"`` = all options at once), and the logits at the last prompt token and the option tokens
-score the option. Single-token options (letters) need only one row. NLLs are fp32 cross entropies of the fp32
-logits, summed over the option's tokens and divided by its length (old ``decode.score_continuation``).
+rows per forward (``"auto"`` = as many as the free memory holds, :class:`OptionWidth`; one GPU: halved and the group
+retried on an OOM), and the logits at the last prompt token and the option tokens score the option. Single-token
+options (letters) need only one row. NLLs are fp32 cross entropies of the fp32 logits, summed over the option's tokens
+and divided by its length (old ``decode.score_continuation``).
 """
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 import torch
 
 from kvt.config.schema import EvalSpec, SpeedConfig
+from kvt.dist import tp
 from kvt.evals.base import ArmId, BenchItem, ResultRow
 from kvt.evals.protocol import Prompt
 from kvt.models.base import ModelAdapter, NativeCache, PrefixProvider
+from kvt.models.placement import is_oom, room
+from kvt.train.batching import vocab_size
 
-__all__ = ["ChoiceJob", "option_scores", "run_choice"]
+__all__ = ["ChoiceJob", "OptionWidth", "option_scores", "run_choice"]
+
+log = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -36,8 +43,40 @@ class ChoiceJob:
     prefix: PrefixProvider
 
 
+@dataclass
+class OptionWidth:
+    """Options per forward: ``fixed`` (``SpeedConfig.option_batch``; None = ``"auto"``, sized from free memory), at
+    most ``cap``, which an OOM sets to half the width that failed (for the rest of the run)."""
+
+    fixed: int | None = None
+    cap: int | None = None
+
+    def __call__(self, decoder: ModelAdapter, context: int, tail: int, keep: int, n: int) -> int:
+        """The rows of one forward for ``n`` options of ``keep`` scored tokens after a ``context``-token prefix and a
+        ``tail``-token prompt rest."""
+        width = self.fixed
+        if width is None:
+            tokens = tail + keep
+            kv = decoder.cache_bytes(context + tokens)   # the row's own prefix copy and its new tokens
+            acts = tokens * decoder.capture_bytes()[1]
+            logits = keep * vocab_size(decoder) * (decoder.dtype.itemsize + 8)
+            width = room(decoder.input_device) // max(1, kv + acts + logits)
+            if tp.active:                                # every rank runs the same forwards
+                width = tp.agree_min(width)
+        return max(1, min(n, width, self.cap or n))
+
+    def halve(self, width: int, e: BaseException) -> bool:
+        """After an OOM at ``width`` rows: cap the width at half of it (one GPU, ``width`` > 1); False = raise."""
+        if tp.world > 1 or width <= 1 or not is_oom(e):
+            return False
+        self.cap = width // 2
+        log.warning("choice scoring: out of memory at %d options per forward (%s): at most %d from now on", width,
+                    str(e).splitlines()[0][:200] if str(e) else type(e).__name__, self.cap)
+        return True
+
+
 def option_scores(decoder: ModelAdapter, cache: NativeCache, prompt: Prompt, *,
-                  option_batch: int | None) -> tuple[list[float], float | None]:
+                  option_batch: int | None | OptionWidth) -> tuple[list[float], float | None]:
     """(mean NLL per option, option mass or None) of ``prompt`` given the prefix ``cache`` of its first
     ``prompt.context_len`` tokens (left unchanged). Option mass = total softmax probability on the options' first
     tokens, when every option is a single token (old letters reliability check)."""
@@ -53,18 +92,30 @@ def option_scores(decoder: ModelAdapter, cache: NativeCache, prompt: Prompt, *,
             logp = decoder.prefill(ids, cache=decoder.clone_cache(cache)).logits[0, -1].float().log_softmax(-1)
             first = logp[[o[0] for o in opts]]
         return (-first).tolist(), float(first.exp().sum())
-    width = len(opts) if option_batch is None else max(1, option_batch)
-    nll = []
+    sizer = option_batch if isinstance(option_batch, OptionWidth) else OptionWidth(option_batch)
+    nll: list[float] = []
     with torch.inference_mode():
-        for a in range(0, len(opts), width):
+        while len(nll) < len(opts):
+            a = len(nll)
+            width = sizer(decoder, prompt.context_len, len(tail), max(map(len, opts[a:])), len(opts) - a)
             group = opts[a:a + width]
             keep = max(map(len, group))                   # logits from the last prompt token on
             rows = [tail + o[:-1] + [0] * (keep - len(o)) for o in group]
-            ids = torch.tensor(rows, dtype=torch.long, device=decoder.input_device)
-            logits = decoder.prefill(ids, cache=decoder.clone_cache(cache, len(group)), logits_to_keep=keep).logits
-            logp = logits.float().log_softmax(-1)
+            try:
+                ids = torch.tensor(rows, dtype=torch.long, device=decoder.input_device)
+                logits = decoder.prefill(ids, cache=decoder.clone_cache(cache, len(group)), logits_to_keep=keep).logits
+                logp = logits.float().log_softmax(-1)
+            except Exception as e:
+                if not sizer.halve(len(group), e):
+                    raise
+                logits = logp = None
+            if logp is None:                              # the failed forward's memory is free once out of except
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
+                continue
             for r, o in enumerate(group):
                 nll.append(-float(logp[r, torch.arange(len(o)), torch.tensor(o)].double().sum()) / len(o))
+            del logits, logp
     return nll, None
 
 
@@ -79,7 +130,7 @@ def run_choice(spec: EvalSpec, arm: ArmId, jobs: Sequence[ChoiceJob], decoder: M
 
     if spec.mode != "choice":
         raise ValueError(f"{spec.id} is not a choice eval")
-    option_batch = None if speed.option_batch == "auto" else int(speed.option_batch)
+    option_batch = OptionWidth(None if speed.option_batch == "auto" else int(speed.option_batch))
     by_id: dict[str, ChoiceJob] = {}
     for job in jobs:
         if job.prefix.length != job.prompt.context_len:

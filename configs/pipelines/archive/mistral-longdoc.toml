@@ -34,6 +34,4 @@ moments_device = "cpu"
 # No mid-capture moment checkpoints (> every n_train here): each would be another ~49.7 GB (x2 while replaced) in
 # /root/kvt/resume (= /dev/shm/kvt_resume), which /dev/shm cannot hold beside the stats. A crashed capture restarts.
 moments_checkpoint_docs = 1000
-tensor_parallel = 4                  # the 128B head-sharded over the 4 H200s for every step (the 262,144 capture fits
-                                     # TP 4 with the "capture" working set; mapped 256k evals need it)
 prefill_chunk = 8192                 # chunked prefills at long context (the models' own setting is unchunked)

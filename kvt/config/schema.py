@@ -1388,8 +1388,8 @@ class EvalRegistry(_Config):
 @config_dataclass
 class SpeedConfig(_Config):
     """Exact-only speed knobs: never hashed, never change results beyond float / GPU noise. ``"auto"`` = sized from
-    free memory by the step; on OOM the runner halves only the knobs that are ``"auto"`` here (recipe fields never
-    change). Pair-level values override pipeline-level ones (:meth:`over`)."""
+    free memory by the step (after an OOM, from a halved share of it: ``kvt.models.placement.mem_scale``). Pair-level
+    values override pipeline-level ones (:meth:`over`)."""
 
     teacher_memo_gb: float | Auto = "auto"         # host RAM for the teacher-logit memo
     teacher_memo_gpu_gb: float | Auto = "auto"     # GPU tier of the teacher memo
@@ -1398,7 +1398,7 @@ class SpeedConfig(_Config):
     recompute: bool | Auto = "auto"                # recompute receiver layers in backward
     prefill_chunk: int | Auto = "auto"             # "auto" = ModelSpec.prefill_chunk (None = unchunked)
     moments_device: str | Auto = "auto"            # device of the fp64 moment accumulators ("cpu", "cuda:1", ...)
-    moments_checkpoint_docs: int = 20              # stage-1 docs between moment checkpoints
+    moments_checkpoint_docs: int = 0               # stage-1 docs between moment checkpoints (0 = none mid-pass)
     moments_shard: bool | Auto = "auto"            # TP only: spread fp64 moment sums that do not fit one GPU over
                                                    # the ranks (each rank 1/world, on its host); False = the
                                                    # one-device layout, replicated on every rank (as before)
@@ -1417,15 +1417,14 @@ class SpeedConfig(_Config):
                                                    # (auto = pair_layout's; lower it when GPU 0 also holds a big map)
     rw_query_block: int = 256                      # rwridge sampled queries per softmax block
     tensor_parallel: int | Literal["auto", "off"] = "auto"
-    """Head-sharded tensor parallelism of a model that does not fit one GPU (``docs/TP.md``): ``"auto"`` = the
-    smallest power-of-2 degree that fits (``kvt.models.placement.tp_layout``; 1 = today's single-GPU path; the layer
-    split when no degree fits), an int = that degree, ``"off"`` = the contiguous layer split (``pair_layout``). Speed
-    only, never in a key. Default ``"auto"`` on branch tp since the 4x H200 GPU validation (docs/TP_VALIDATION.md:
-    NCCL inside CUDA graphs, stage 2, evals within CI of the stored results); ``"off"`` restores the layer split."""
+    """Tensor parallelism (``docs/TP.md``, ``kvt.models.placement.tp_layout``): ``"auto"`` = one GPU when the step fits
+    one, else the smallest power-of-2 degree that fits, else the layer split; an int = that degree (clamped to the
+    pod's GPUs); ``"off"`` = the layer split. Speed only, never in a key."""
 
     def _check(self) -> None:
         tp = self.tensor_parallel
         self._require(not isinstance(tp, int) or tp >= 1, f"tensor_parallel must be >= 1, 'auto' or 'off', got {tp}")
+        self._require(self.moments_checkpoint_docs >= 0, "moments_checkpoint_docs must be >= 0 (0 = none mid-pass)")
         k = self.moments_batch_docs
         self._require(k == "auto" or (isinstance(k, int) and k >= 1),
                       f"moments_batch_docs must be >= 1 or 'auto', got {k}")

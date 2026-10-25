@@ -19,6 +19,4 @@ name = "qwen1.7b-8b-selfstudy-L32k"
 pairs = ["qwen3-1.7b__qwen3-8b"]
 arms = ["natives", "generic"]
 
-[speed]                              # speed only, never keyed (docs/TP.md): the 8B fits one GPU, so "auto" would use 1
-tensor_parallel = 4                  # of 4 GPUs; TP 4 roughly halves answers + stage 2 at 31k prompts (bf16-level
-                                     # numerics vs sup1k's TP 1 fit: held-out KL within ~0.8% on other pairs)
+[speed]                              # speed only, never keyed (docs/TP.md)

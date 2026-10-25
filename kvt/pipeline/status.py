@@ -449,7 +449,7 @@ class Monitor:
         free = runner.sched.gpus - len({g for c in runner.children.values() for g in c.gpus})
         waiting = [k for k in pending if all(st.get(d) == "done" for d in runner.dag.steps[k].deps)   # type: ignore[index]
                    and runner.not_before.get(k, 0) <= runner.clock()
-                   and 0 < runner.dag.steps[k].res.gpus <= free]   # type: ignore[index]
+                   and 0 < runner._res(k).gpus <= free]   # type: ignore[index]
         if waiting and not snap["final"] and not snap["stopping"]:
             out.append(f"{free} GPUs idle while {len(waiting)} ready steps wait (e.g. {waiting[0]})")
         hung = self.smi.hung_s(now)

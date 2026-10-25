@@ -63,7 +63,7 @@ from kvt.dist import tp
 from kvt.maps import bridge
 from kvt.maps.artifact import SlotMap
 from kvt.models.base import ModelAdapter, PerLayerTrace, Slots, sdpa_checkpoint_context, sdpa_no_cudnn
-from kvt.models.placement import free_bytes, on_device
+from kvt.models.placement import on_device, room
 from kvt.train.base import StudentOut, TeacherMemo, TeacherOut
 from kvt.train.loss_terms import LOSS_TERMS, compute_loss, copy_rows, selection_kl_per_example, traced
 from kvt.train.teacher import TeacherCache
@@ -491,7 +491,6 @@ class PairObjective:
 
 
 # ------------------------------------------------------------------------------------------------- speed
-HEADROOM = 0.1          # share of the available memory no plan uses (allocator fragmentation, kernel workspaces)
 MIN_MAP_CHUNK = 1024    # fewest prefix tokens per map chunk (a GEMM of >= 1024 rows runs at full rate on any GPU)
 
 
@@ -519,20 +518,11 @@ def vocab_size(adapter: ModelAdapter) -> int:
     return int(adapter.tok.vocab_size)
 
 
-def available_bytes(device: torch.device | str) -> int:
-    """Memory this process can still use on ``device``: ``placement.free_bytes`` plus, on CUDA, what the caching
-    allocator holds reserved but unused (a stage-1 pass before stage 2 in the same process leaves its blocks cached)."""
-    dev = torch.device(device)
-    cached = torch.cuda.memory_reserved(dev) - torch.cuda.memory_allocated(dev) if dev.type == "cuda" else 0
-    return free_bytes(dev) + cached
-
-
 def room_bytes(device: torch.device | str, free: int | None = None) -> int:
-    """What every stage-2 memory plan (:func:`resolve_speed`, the teacher memo) sizes from: the available memory of
-    ``device`` (:func:`available_bytes`; ``free`` overrides it, for tests) less ``HEADROOM`` of it; tensor parallel:
-    the minimum over ranks (collective: every rank calls it alike)."""
-    room = int((1 - HEADROOM) * (available_bytes(device) if free is None else free))
-    return tp.agree_min(room) if tp.active else room
+    """What every stage-2 memory plan sizes from: ``placement.room`` (``free`` overrides the probe, for tests);
+    tensor parallel: the minimum over ranks (collective: every rank calls it alike)."""
+    r = room(device, free)
+    return tp.agree_min(r) if tp.active else r
 
 
 def saved_bytes_per_token(adapter: ModelAdapter, tokens: int = 64) -> int:

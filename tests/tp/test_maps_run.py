@@ -4,7 +4,7 @@ matching head columns of the TP-1 mapped cache, and the receiver's logits over i
 tp=plan)`` starts at the TP-1 init's columns, maps to its columns, and ``fold(gather=True)`` / ``gather_heads`` give
 back the whole map (also with KV heads replicated, TP 4 on 2 heads); only rank 0 writes eval rows; ``torchrun``
 launches join the group with the runner's pid as the ranks' parent; the runner launches a ``Resources.tp`` step under
-torchrun with the threads split; ``plan_layout`` only reads the HF config when tensor parallelism is considered."""
+torchrun with the threads split; ``tp_layout`` only reads the HF config when tensor parallelism is considered."""
 
 from __future__ import annotations
 
@@ -19,8 +19,8 @@ from types import SimpleNamespace
 import pytest
 import torch
 
-from kvt.dist.launch import spawn
 from tests.pipeline.test_pipeline_runner import drive, env, make_dag, make_runner, pipe, runs  # noqa: F401 - fixture
+from tests.tp.launch import spawn
 
 TOL = 1e-5
 THREADS = 4
@@ -280,7 +280,7 @@ def test_runner_launches_a_tp_step_under_torchrun(env: Path) -> None:  # noqa: F
 def test_plan_layout_reads_the_config_only_for_tp() -> None:
     from kvt.config.load import load_model
     from kvt.models.placement import GB, Gpus, LayoutError
-    from kvt.pipeline.tensor_parallel import plan_layout
+    from kvt.models.placement import tp_layout as plan_layout
 
     small, big = load_model("qwen3-1.7b"), load_model("mistral-128b")
 

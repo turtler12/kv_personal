@@ -1,9 +1,9 @@
 """A fake ``kvt step`` for the runner tests: ``python fake_step.py step <step_key> <spec_dir>``.
 
-Reads ``<spec_dir>/<step_key>.json`` = ``{"plan": [action, ...], "sleep": s, "record_knobs": {...}}``, counts its own
+Reads ``<spec_dir>/<step_key>.json`` = ``{"plan": [action, ...], "sleep": s}``, counts its own
 launches in ``<spec_dir>/<step_key>.count`` and does ``plan[min(launch, len - 1)]``:
 
-* ``ok``: append a run record (CUDA_VISIBLE_DEVICES, OMP threads, start / end time, the ledger knobs it sees, its
+* ``ok``: append a run record (CUDA_VISIBLE_DEVICES, OMP threads, start / end time, its memory scale ``KVT_MEM_SCALE``, its
   pid) to ``<spec_dir>/runs.jsonl`` and write the done marker ``<spec_dir>/done/<step_key>``;
 * ``crash``: exit 1 with a new error line each launch;  ``same``: exit 1 with the same error line;  ``valueerror``: a
   deterministic error;  ``killed``: SIGKILL itself;  ``hang``: ignore SIGTERM for 60 s;  ``oom``: print a CUDA OOM line (and set its ledger error to ``OOM_ERROR``), exit 1;  ``incomplete``: exit 0 without the marker;
@@ -31,10 +31,6 @@ def one(key: str, d: Path) -> int | None:
     count_file.write_text(str(n + 1))
     plan = spec["plan"]
     action = plan[min(n, len(plan) - 1)]
-    if spec.get("record_knobs"):
-        from kvt.pipeline.ledger import Ledger
-
-        Ledger(Path(spec["ledger"])).record_knobs(key, spec["record_knobs"])
     t0 = time.time()
     time.sleep(float(spec.get("sleep", 0.0)))
     if action in ("crash", "same", "valueerror"):
@@ -63,13 +59,8 @@ def one(key: str, d: Path) -> int | None:
         signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
         time.sleep(30)
         return 0
-    knobs = {}
-    if spec.get("ledger"):
-        from kvt.pipeline.ledger import Ledger
-
-        knobs = Ledger(Path(spec["ledger"])).knobs(key)
     rec = {"key": key, "gpus": os.environ.get("CUDA_VISIBLE_DEVICES"), "omp": os.environ.get("OMP_NUM_THREADS"),
-           "t0": t0, "t1": time.time(), "launch": n + 1, "knobs": knobs, "pid": os.getpid()}
+           "t0": t0, "t1": time.time(), "launch": n + 1, "mem_scale": os.environ.get("KVT_MEM_SCALE"), "pid": os.getpid()}
     with open(d / "runs.jsonl", "a") as f:
         f.write(json.dumps(rec) + "\n")
     (d / "done").mkdir(exist_ok=True)

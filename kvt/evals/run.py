@@ -314,8 +314,7 @@ def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Map
     the source with its control weights. ``devices`` overrides every placement (CPU
     runs). ``tokens`` = the sequence size the layout is planned for (the step's node args; None: ``stage_tokens``)."""
     from kvt.models import registry
-    from kvt.models.placement import stage_tokens
-    from kvt.pipeline.tensor_parallel import rank_layout as step_layout
+    from kvt.models.placement import map_gpu_bytes, stage_tokens, step_layout
 
     size = stage_tokens(rules) if tokens is None else tokens
 
@@ -334,11 +333,12 @@ def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Map
     if arm.kind == "mapped":
         if pair is None or arm.source is None or arm.map_run_key is None:
             raise ValueError(f"{arm.label}: a mapped arm needs its pair, source and map key")
-        lay = None if devices else step_layout(models[arm.source], model, size, train=False)
+        rel = paths.map_file_rel(pair.name, arm.map_run_key)
+        lay = None if devices else step_layout(models[arm.source], model, size, train=False,
+                                               fixed=map_gpu_bytes(pair, arm))
         source = registry.load(models[arm.source], Placement(devices) if lay is None else lay.placement("source"),
                                speed=speed)
         decoder = registry.load(model, Placement(devices) if lay is None else lay.placement("receiver"), speed=speed)
-        rel = paths.map_file_rel(pair.name, arm.map_run_key)
         slot_map = SlotMap.load(paths.hot(rel))
         if slot_map.digest() != arm.map_digest:
             raise ValueError(f"{arm.label}: map digest {slot_map.digest()} != arm digest {arm.map_digest}")

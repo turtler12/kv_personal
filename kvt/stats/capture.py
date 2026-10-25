@@ -487,10 +487,8 @@ def capture_moments(src: ModelAdapter, tgt: ModelAdapter, docs: DocSet, route: R
     other ranks return None). A whole layout on the host without ``keep``: ``save`` writes the sums themselves (no
     snapshot copy; the caller must not add to them). ``kvt.fit.moments`` captures without ``keep`` and solves from
     the written file (mapped)."""
-    every = int(speed.moments_checkpoint_docs)
-    if every < 1:
-        raise ValueError("moments_checkpoint_docs must be >= 1")
     train = docs.train
+    every = int(speed.moments_checkpoint_docs) or max(1, len(train))   # 0: no mid-pass checkpoint
     per_forward = docs_per_forward(speed)
     tgt_cache = full_cache(tgt)
     need = accumulator_bytes(groups, route, tgt_cache, target_cov=target_cov)

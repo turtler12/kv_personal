@@ -14,8 +14,8 @@ import pytest
 import torch
 from torch import nn
 
-from kvt.dist.launch import spawn
 from kvt.dist.shard import kv_slice, q_slice
+from tests.tp.launch import spawn
 
 TOL = 1e-5
 THREADS = 4
@@ -235,25 +235,28 @@ def test_world1_is_untouched(tiny_root: Path) -> None:
 
 
 def test_tp_layout(tiny_root: Path) -> None:
-    from kvt.models.placement import GB, Gpus, LayoutError, pair_layout, tp_layout
+    from kvt.models.placement import GB, Gpus, LayoutError, TpDims, pair_layout, tp_layout
     from tests.fixtures.tiny_models import build
+
+    def gqa(n_q: int, rep: float = 0.0) -> TpDims:
+        return TpDims(n_q=n_q, replicated_bytes=rep, heads=(("attention", n_q, 8),), kv_heads=8)
 
     spec = build("qwen3", tiny_root).spec
     big = replace(spec, name="big", weight_gb=256.0, geometry={"layers": 88, "kv_heads": 8, "head_dim": 128})
     small = replace(spec, name="small", weight_gb=3.4, geometry={"layers": 28, "kv_heads": 8, "head_dim": 128})
     b300x2, h200x4 = Gpus(2, 288 * GB), Gpus(4, 141 * GB)
-    one = tp_layout(small, small, b300x2, 32768, train=True, n_q=32)
-    assert one == pair_layout(small, small, b300x2, 32768, train=True) and one.tp == 1
-    lay = tp_layout(small, big, b300x2, 32768, train=True, n_q=96, replicated_bytes=6.4 * GB)
+    one = tp_layout(small, small, b300x2, 32768, train=True, dims=gqa(32))
+    assert one == pair_layout(small, small, Gpus(1, 288 * GB), 32768, train=True) and one.tp == 1
+    lay = tp_layout(small, big, b300x2, 32768, train=True, dims=gqa(96, 6.4 * GB))
     assert (lay.tp, lay.gpus, lay.source, lay.receiver) == (2, 2, (0, 1), (0, 1)) and "tensor parallel 2" in str(lay)
-    assert tp_layout(None, big, h200x4, 32768, train=False, n_q=96, replicated_bytes=6.4 * GB).tp == 4
-    assert tp_layout(small, big, b300x2, 32768, train=True, n_q=96, degree="off").tp == 1
-    with pytest.raises(LayoutError, match="needs 3 GPUs .* the pod has 2"):   # the GPU count, not memory
-        tp_layout(small, big, b300x2, 32768, train=True, n_q=96, degree=3)
-    with pytest.raises(LayoutError, match="needs 8 GPUs .* the pod has 4"):
-        tp_layout(None, big, h200x4, 32768, train=False, n_q=96, replicated_bytes=6.4 * GB, degree=8)
+    assert tp_layout(None, big, h200x4, 32768, train=False, dims=gqa(96, 6.4 * GB)).tp == 4
+    assert tp_layout(small, big, b300x2, 32768, train=True, dims=gqa(96), degree="off").tp == 1
+    assert tp_layout(small, big, b300x2, 32768, train=True, dims=gqa(96), degree=3).tp == 2   # clamped to the pod
+    assert tp_layout(None, big, h200x4, 32768, train=False, dims=gqa(96, 6.4 * GB), degree=8).tp == 4
     with pytest.raises(LayoutError):
-        tp_layout(small, big, Gpus(1, 141 * GB), 32768, train=True, n_q=96)
+        tp_layout(small, big, Gpus(1, 141 * GB), 32768, train=True, dims=gqa(96))
+    mapped = tp_layout(small, small, b300x2, 32768, train=False, dims=gqa(32), fixed=300 * GB)   # the map counts
+    assert mapped.gpus == 2 and "map" in mapped.note
 
 
 def test_speed_knob_never_keyed() -> None:

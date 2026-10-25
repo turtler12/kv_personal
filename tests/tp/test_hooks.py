@@ -1,5 +1,5 @@
 """Tensor-parallel capability hooks, the GQA MoE refusal and the TP layout table (CPU; gloo ranks spawned by
-``kvt.dist.launch.spawn``, tiny fp32 models from ``tests.fixtures.tiny_models``; 1e-5 relative against the unsharded
+``tests.tp.launch.spawn``, tiny fp32 models from ``tests.fixtures.tiny_models``; 1e-5 relative against the unsharded
 model in the same process).
 
 * Hooks of a head-sharded receiver give TP 1's FULL-head results: ``attention_probe`` (q / k / v of every head, the
@@ -22,7 +22,7 @@ from types import SimpleNamespace
 import pytest
 import torch
 
-from kvt.dist.launch import spawn
+from tests.tp.launch import spawn
 
 TOL = 1e-5
 THREADS = 4
@@ -240,7 +240,7 @@ def _models():  # noqa: ANN202
 @pytest.mark.parametrize("key", list(AUTO))
 def test_auto_layout_table(key: tuple[str, str, bool]) -> None:
     from kvt.models.placement import Gpus, LayoutError
-    from kvt.pipeline.tensor_parallel import plan_layout
+    from kvt.models.placement import tp_layout as plan_layout
 
     pair, pod, train = key
     models = _models()
@@ -259,7 +259,7 @@ def test_auto_layout_table(key: tuple[str, str, bool]) -> None:
 
 def test_one_gpu_pairs_and_explicit_degrees() -> None:
     from kvt.models.placement import Gpus, LayoutError, tp_dims
-    from kvt.pipeline.tensor_parallel import plan_layout
+    from kvt.models.placement import tp_layout as plan_layout
 
     models = _models()
 
@@ -299,7 +299,7 @@ def test_expert_only_mode(monkeypatch: pytest.MonkeyPatch) -> None:
     """A family whose loader splits the experts over a world that does not split its heads (``EXPERT_ONLY_TYPES``):
     attention whole on every rank; GLM-4.7-Flash sharded that way next to GLM-5.3 on 8 B200 / 8 H200."""
     from kvt.models import placement as P
-    from kvt.pipeline.tensor_parallel import plan_layout
+    from kvt.models.placement import tp_layout as plan_layout
 
     monkeypatch.setattr(P, "EXPERT_ONLY_TYPES", frozenset({"glm4_moe_lite"}))
     models = _models()
@@ -341,7 +341,7 @@ def test_source_shards_only_when_its_slots_are_whole() -> None:
     the map and both bridges read whole source slots. A GQA source that does not fit replicated next to the receiver
     shard is never head-sharded (no tensor-parallel layout with ``source_tp`` for it)."""
     from kvt.models.placement import Gpus, LayoutError, tp_dims
-    from kvt.pipeline.tensor_parallel import plan_layout
+    from kvt.models.placement import tp_layout as plan_layout
 
     models = _models()
     flash, ministral = (tp_dims(CONFIGS[m], models[m].weights) for m in ("glm4.7-flash", "ministral-3b"))

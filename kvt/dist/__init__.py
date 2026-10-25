@@ -1,6 +1,6 @@
 """Tensor parallelism (``docs/TP.md``): ``tp``, the process-wide :class:`~kvt.dist.group.TensorParallel` singleton
 (world 1 until :meth:`~kvt.dist.group.TensorParallel.init_from_env`), head sharding of GQA text models
-(:mod:`kvt.dist.shard`) and a process launcher for tests (:mod:`kvt.dist.launch`).
+(:mod:`kvt.dist.shard`).
 
 TP is a speed knob only: nothing here enters a result, an answer or an artifact key, and at world 1 every collective
 is the identity on its input (no communication, no autograd node), so a single-GPU model runs today's code path.

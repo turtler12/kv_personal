@@ -47,7 +47,7 @@ from torch import Tensor, nn
 
 from kvt.dist import tp
 from kvt.dist.moe import fp8_cut, input_hook, is_moe, linear_cuts, moe_cuts, narrow_, reduce_hook, shard_moe
-from kvt.dist.shard import ShardPlan, kv_slice, q_slice, shard_of
+from kvt.dist.shard import ShardPlan, _even, _rows, _text, kv_slice, q_slice, shard_of
 
 if TYPE_CHECKING:
     from transformers import PretrainedConfig
@@ -58,21 +58,6 @@ EXPERT_KEY = re.compile(r"^(?P<prefix>model\.layers\.\d+\.mlp\.experts)\.(?P<e>\
                         r"\.(?P<leaf>weight|weight_scale_inv)$")
 """A per-expert checkpoint key (DeepSeek / GLM layout); transformers fuses them into ``gate_up_proj`` / ``down_proj``."""
 LAYER_KEY = re.compile(r"^model\.layers\.(\d+)\.")
-
-
-def _text(cfg: Any) -> Any:
-    return cfg.get_text_config() if hasattr(cfg, "get_text_config") else cfg
-
-
-def _even(n: int, world: int, rank: int, what: str) -> slice:
-    if n % world:
-        raise ValueError(f"TP world {world} does not divide {what} {n}")
-    per = n // world
-    return slice(rank * per, (rank + 1) * per)
-
-
-def _rows(heads: slice, per: int) -> slice:
-    return slice(heads.start * per, heads.stop * per)
 
 
 def _dense_mlp(mlp: nn.Module) -> bool:
@@ -160,47 +145,6 @@ def shard_mla_model(model: nn.Module, *, rank: int | None = None, world: int | N
             mlp.register_forward_hook(reduce_hook)   # on the block: outside its compiled forward (kvt.models.fuse)
     model._kvt_tp = plan
     return plan
-
-
-# ------------------------------------------------------------------------------------------------- placement
-def tp_dims(hf_config: PretrainedConfig, weights: str) -> dict[str, float]:
-    """Sizing of an MLA MoE model for ``kvt.models.placement.tp_layout`` from its config alone (no torch work):
-    ``n_q`` (query heads: a TP degree must divide them), ``n_experts`` (routed experts per MoE layer: also divided),
-    ``replicated_bytes`` R (on every rank: embedding + lm_head in bf16, and per layer the latent projections
-    ``q_a_proj`` + ``kv_a_proj_with_mqa``, the norms, the router and, on DSA models, the indexer), ``total_bytes`` W
-    (every decoder-layer parameter). Per rank: ``R + (W - R) / N``. Decoder-layer linears count 1 byte per
-    parameter for ``fp8_native`` (2 otherwise); routers / norms / ``weights_proj`` stay bf16 (FP8 scales ignored:
-    < 0.01 %)."""
-    t = _text(hf_config)
-    lin = 1.0 if weights == "fp8_native" else 2.0
-    d, n_q, n_layers = int(t.hidden_size), int(t.num_attention_heads), int(t.num_hidden_layers)
-    q_lora = getattr(t, "q_lora_rank", None)
-    lat, rope = int(t.kv_lora_rank), int(t.qk_rope_head_dim)
-    nope, v = int(t.qk_nope_head_dim), int(t.v_head_dim)
-    vocab = int(t.vocab_size)
-    table = 2.0 * vocab * d * (1 if getattr(t, "tie_word_embeddings", False) else 2)
-    rep_attn = lin * (d * (lat + rope) + (d * q_lora if q_lora else 0)) + 2.0 * (lat + (q_lora or 0) + 2 * d)
-    if getattr(t, "index_n_heads", None):
-        ih, idim = int(t.index_n_heads), int(t.index_head_dim)
-        rep_attn += lin * ((q_lora or d) * ih * idim + d * idim) + 2.0 * (d * ih + 2 * idim)
-    sharded_attn = lin * ((q_lora or d) * n_q * (nope + rope) + lat * n_q * (nope + v) + n_q * v * d)
-    types_ = list(getattr(t, "mlp_layer_types", None) or [])
-    if not types_:
-        first = int(getattr(t, "first_k_dense_replace", 0))
-        types_ = ["dense"] * first + ["sparse"] * (n_layers - first)
-    n_exp = int(getattr(t, "n_routed_experts", 0) or 0)
-    moe_i, dense_i = int(getattr(t, "moe_intermediate_size", 0) or 0), int(t.intermediate_size)
-    shared = int(getattr(t, "n_shared_experts", 0) or 0)
-    rep = table + n_layers * rep_attn
-    total = table + n_layers * (rep_attn + sharded_attn)
-    for kind in types_[:n_layers]:
-        if kind == "sparse":
-            router = 4.0 * n_exp * d
-            rep += router
-            total += router + lin * 3 * d * moe_i * (n_exp + shared)
-        else:
-            total += lin * 3 * d * dense_i
-    return {"n_q": float(n_q), "n_experts": float(n_exp), "replicated_bytes": rep, "total_bytes": total}
 
 
 # ------------------------------------------------------------------------------------------------- loading
@@ -405,4 +349,4 @@ def _set(model: nn.Module, name: str, t: Tensor, meta: Tensor) -> None:
 
 
 __all__ = ["EXPERT_KEY", "cached_checkpoint", "fp8_cut", "load_sharded", "meta_model", "mla_mode", "mla_plan",
-           "shard_mla_model", "tp_dims"]
+           "shard_mla_model"]

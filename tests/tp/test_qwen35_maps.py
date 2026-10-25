@@ -25,7 +25,7 @@ from pathlib import Path
 import pytest
 import torch
 
-from kvt.dist.launch import spawn
+from tests.tp.launch import spawn
 from tests.tp.test_qwen35 import _build, _ids, _rel, _spec
 
 TOL = 1e-5

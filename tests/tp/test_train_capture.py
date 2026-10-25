@@ -23,7 +23,7 @@ from pathlib import Path
 import pytest
 import torch
 
-from kvt.dist.launch import spawn
+from tests.tp.launch import spawn
 
 TOL = 1e-5
 LOOP_TOL = 1e-4      # after AdamW steps (sign-like first updates amplify float noise of near-zero gradients)

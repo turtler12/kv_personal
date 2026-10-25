@@ -1,48 +1,11 @@
-"""The one device-placement implementation: how many GPUs a step needs and where its models sit (:func:`pair_layout`,
-from the pod's GPU memory), the byte-balanced contiguous-layer device map of one model over its devices
-(:func:`device_map`), and ``sync_all`` / ``free_bytes``.
+"""Device placement: how many GPUs a step needs and where its models sit (:func:`pair_layout` layer split,
+:func:`tp_layout` tensor parallel), the byte-balanced device map of one model (:func:`device_map`), and the one
+free-memory probe every "auto" sizer uses (:func:`free_bytes` / :func:`room`, scaled by :func:`mem_scale` after OOMs).
 
-**Layout rule** (:func:`pair_layout`; directive 5: derived from the device, never a GPU-specific count). With ``M`` =
-memory per GPU (:class:`Gpus`), each GPU may hold ``(1 - RESERVE) * M`` of weights and working set; the rest is left to
-what the runtime memory plans size from free memory (prefill-chunk activations, the paged KV pool, memos, the CUDA
-context). A step needs ``total = W_source + W_receiver + work`` bytes: ``W`` = ``ModelSpec.weight_gb`` (the resident
-weights as loaded: bf16 2 B per parameter, ``fp8_dequant`` dequantized to bf16, ``fp8_native`` decoder layers 1 B),
-``work = tokens * (s + max(s, 3 t))`` for a training step (stats, fit, control: the stage-2 prefix peak of
-``kvt.train.batching.Footprint``) or ``tokens * (s + 2 t)`` for an inference step (evals, answers: the source cache, the
-receiver cache and one transient copy), at the step's longest sequence (:func:`stage_tokens`; ``s`` / ``t`` = source /
-receiver KV bytes per token from ``ModelSpec.geometry``). It takes ``n = ceil(total / ((1 - RESERVE) * M))`` GPUs. On
-one GPU everything shares it; on several, the source, the map and the working set sit on GPU 0 with the receiver's first
-layers, and the receiver's ``first_share`` gives every GPU about ``total / n`` bytes; when the source and working set
-alone fill GPU 0's share, the receiver takes GPUs 1..n-1 at equal shares. A single model (natives, answers) is the same
-rule without a source. A pod with too few GPUs is a :class:`LayoutError` (a ``--plan`` error).
-
-**Tensor-parallel layout** (:func:`tp_layout`, ``docs/TP.md``; ``SpeedConfig.tensor_parallel``). Instead of the
-layer split, the receiver is sharded over ``N`` GPUs (one process each): every family by its :class:`TpDims`
-(:func:`tp_dims`, from the HF config): GQA / MLA attention by heads, Qwen3.5 attention + DeltaNet heads, MoE experts
-whole per rank (expert parallel), dense MLPs by width; ``R`` = what every rank holds whole (embedding + head, MLA
-down-projections / indexer / routers; plus the attention when only the experts split). One rank holds ``R + (W - R) /
-N`` of a model of ``W`` bytes and the KV bytes per token of its ``max(1, n_kv / N)`` KV heads (``t_N``; MLA: the whole
-latent ``t``). Per rank: ``W_src + R + (W_recv - R) / N + tokens * (s + max(s, 3 t_N))`` training, ``tokens * (s + 2
-t_N)`` inference. The source is replicated on every rank when that fits, else sharded over the same ranks by its own
-dims (``Layout.source_tp``; e.g. GLM-4.7-Flash next to GLM-5.3), its bytes and ``s`` then per rank too; only a source
-whose sharded copy still yields the whole model's slots is sharded (MLA, :meth:`TpDims.shards_as_source`). ``"auto"``
-takes the layer-split layout when it needs one GPU (TP 1 = today's path), else the smallest power-of-2 ``N`` that
-splits the receiver and fits ``(1 - TP_RESERVE) * M``; an explicit degree is checked the same way (and may use the
-reserve, never more than ``M``); ``"off"`` = :func:`pair_layout`. A tensor-parallel rank process takes the source's
-replication from the plan (:data:`SOURCE_TP_ENV`, set by the runner); launched by hand, it re-derives it with the same
-rule (:func:`rank_source_tp`), so every rank decides alike without communication.
-
-**Byte map** (``balanced_map``, the old GLM ``balanced_device_map`` generalised): device i gets a byte budget
-proportional to its weight (``placement.first_share`` for device 0 when there are several devices, else 1). The input
-embedding (and every parameter-free top-level module, e.g. the rotary embedding) sits on the first device, the final
-norm and ``lm_head`` on the last; decoder layers go, in order, to the device whose cumulative budget contains the
-layer's byte MIDPOINT (monotone, so every device holds one contiguous block). Byte counts come from
-:func:`module_bytes` on a meta-device build (no weights are read): bf16 parameters at 2 bytes, decoder-layer
-parameters of ``fp8_native`` checkpoints at 1 byte (the embedding / head stay bf16), ``fp8_dequant`` checkpoints at 2
-(dequantized at load).
-
-:func:`free_bytes` is the one free-memory probe (GPU or host) behind every ``"auto"`` memory knob. The layout code
-imports no torch (``kvt run --plan`` stays light) until :meth:`Gpus.detect`.
+A step needs ``W_source + fixed + W_receiver + work`` bytes (``fixed`` = the map as the step holds it; ``work`` =
+:func:`work_bytes`). Layer split: ``ceil(total / ((1 - RESERVE) M))`` GPUs, the source, map and working set on GPU 0.
+Tensor parallel over ``N`` ranks: the receiver split by its :class:`TpDims`, the source replicated (or sharded, MLA),
+fitting ``(1 - TP_RESERVE) M`` per rank. The layout code imports no torch until :meth:`Gpus.detect`.
 """
 
 from __future__ import annotations
@@ -55,7 +18,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Literal
 
 from kvt import paths
-from kvt.config.schema import GlobalsConfig, MethodConfig, ModelSpec, SelfStudyData
+from kvt.config.schema import GlobalsConfig, MethodConfig, ModelSpec, PairConfig, SelfStudyData
 
 if TYPE_CHECKING:
     import torch
@@ -68,13 +31,14 @@ log = logging.getLogger(__name__)
 
 GB = 10 ** 9
 RESERVE = 0.25
-"""Share of each GPU's memory a layout leaves free (module doc). 0.25 reproduces the two layouts proven on H200
-(141 GB): the 128B with its source over 3 GPUs, GLM-5.3 (745 GB FP8) with its source over 8."""
+"""Share of each GPU a layer-split layout leaves free for what the runtime sizes from free memory."""
 TP_RESERVE = 0.125
-"""The share a TENSOR-PARALLEL layout leaves free (:func:`tp_layout`). Smaller than :data:`RESERVE`: every rank holds
-the same, exactly counted bytes (no byte-map rounding, no GPU 0 carrying the source, the map and the working set
-next to its layers), and the runtime pools size themselves from free memory (an OOM halves the auto knobs). 0.125
-puts GLM-4.7-Flash (expert-only) -> GLM-5.3 at TP 8 on 8 x H200: 119.8 GB per rank of 123.4 usable (2026-10-22)."""
+"""Share of each GPU a tensor-parallel layout leaves free (every rank's bytes are counted exactly)."""
+HEADROOM = 0.1
+"""Share of the available memory no runtime sizer uses (fragmentation, kernel workspaces)."""
+MEM_SCALE_ENV = paths.ENV_MEM_SCALE
+"""Runner -> step: 0.5 ** (OOMs of this step so far); every "auto" sizer multiplies its room by it."""
+OOM_PATTERNS = ("CUDA out of memory", "OutOfMemoryError", "CUBLAS_STATUS_ALLOC_FAILED", "cudaErrorMemoryAllocation")
 
 
 # ------------------------------------------------------------------------------------------------- layouts
@@ -274,13 +238,26 @@ def perf_need(rules: GlobalsConfig, method: MethodConfig, source: ModelSpec, rec
     return _largest([step_need(rules, method, source, receiver, step=s) for s in ("stats", "fit")], source, receiver)
 
 
-def pair_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens: int, *, train: Work) -> Layout:
-    """The layout of a step holding ``source`` (None: ``receiver`` alone) and ``receiver`` at ``tokens`` tokens on
-    ``gpus``, training (fit / control), capture (stats) or inference (module doc; :func:`work_bytes`). Raises
+def map_gpu_bytes(pair: PairConfig, arm: object) -> float:
+    """GPU bytes of a mapped arm's map (its fp32 ``map.safetensors`` on hot at the arm's ``map_dtype``); 0 for other
+    arms or before the map exists."""
+    if getattr(arm, "kind", None) != "mapped" or arm.map_run_key is None:   # type: ignore[attr-defined]
+        return 0.0
+    try:
+        size = paths.hot(paths.map_file_rel(pair.name, arm.map_run_key)).stat().st_size   # type: ignore[attr-defined]
+    except (OSError, paths.RootNotSet):
+        return 0.0
+    return size * (2 if arm.map_dtype == "bf16" else 4) / 4   # type: ignore[attr-defined]
+
+
+def pair_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens: int, *, train: Work,
+                fixed: float = 0.0, spread: bool = False) -> Layout:
+    """The layer-split layout of ``source`` (None: ``receiver`` alone), ``fixed`` bytes next to it (the map) and
+    ``receiver`` at ``tokens`` (module doc); ``spread`` = over all of ``gpus`` (a step's own allocation). Raises
     :class:`LayoutError` when the pod has too few GPUs."""
     if gpus.mem is None:
         return Layout(1, (0,) if source else (), (0,), 1.0, "CPU run")
-    ws = source.weight_gb * GB if source else 0.0
+    ws = (source.weight_gb * GB if source else 0.0) + fixed
     wr = receiver.weight_gb * GB
     s = kv_bytes_per_token(source, tokens) if source else 0
     t = kv_bytes_per_token(receiver, tokens)
@@ -289,11 +266,11 @@ def pair_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, token
     cap = (1 - RESERVE) * gpus.mem
     total = ws + wr + work
     who = f"{source.name} -> {receiver.name}" if source else receiver.name
-    note = (f"weights {ws / GB:.1f} + {wr / GB:.1f} GB" if source else f"weights {wr / GB:.1f} GB") + (
+    note = _held(source, ws - fixed, wr, fixed) + (
         f", working set {work / GB:.1f} GB at {tokens} tokens; {cap / GB:.1f} GB usable per GPU")
     if ws + work > cap:
         raise LayoutError(f"{who}: the source weights + working set do not fit one GPU ({note})")
-    n = max(1, math.ceil(total / cap))
+    n = gpus.count if spread else max(1, math.ceil(total / cap))
     r0 = total / n - ws - work                     # receiver bytes on GPU 0 for equal totals
     share = r0 * (n - 1) / (wr - r0) if n > 1 else 1.0
     if n == 1:
@@ -306,6 +283,12 @@ def pair_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, token
     if n > gpus.count:
         raise LayoutError(f"{who} needs {n} GPUs of {gpus.mem / GB:.1f} GB ({note}); the pod has {gpus.count}")
     return Layout(n, (0,) if source else (), recv, share, note)
+
+
+def _held(source: ModelSpec | None, ws: float, wr: float, fixed: float) -> str:
+    """``weights <source> + <receiver> GB[, map <fixed> GB]`` for a layout note."""
+    w = f"weights {ws / GB:.1f} + {wr / GB:.1f} GB" if source else f"weights {wr / GB:.1f} GB"
+    return w + (f", map {fixed / GB:.1f} GB" if fixed else "")
 
 
 SOURCE_TP_ENV = paths.ENV_TP_SOURCE_SHARDED
@@ -472,40 +455,57 @@ def _gemma4_dims(text: Any, val: Callable[..., int], table: float, widths: tuple
                   kv_heads=min(n_kv, n_kv_g))
 
 
-_work = work_bytes   # (the tensor-parallel rule's name for it)
+Degree = int | Literal["auto", "off"]
 
 
 def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens: int, *, train: Work,
-              n_q: int | None = None, replicated_bytes: float = 0.0, degree: int | Literal["auto", "off"] = "auto",
-              dims: TpDims | None = None, source_dims: TpDims | Callable[[], TpDims] | None = None) -> Layout:
-    """The layout of a step under ``SpeedConfig.tensor_parallel`` = ``degree`` (module doc): ``"off"`` = the layer
-    split; ``"auto"`` = the layer split when it fits one GPU, else the smallest power-of-2 TP degree that splits the
-    receiver (``dims``, :func:`tp_dims`; or a GQA receiver of ``n_q`` query heads and ``replicated_bytes``) and fits;
-    an int = that degree (refused when it does not split, or does not fit even into the ``TP_RESERVE`` share: an
-    explicit degree may use the reserve, logged and noted, never more than the GPU). Per degree the source is
-    replicated on every rank when that fits, else sharded over the same ranks (``Layout.source_tp``) when
-    ``source_dims`` (or the callable giving them, read only then) allow it (:meth:`TpDims.shards_as_source`). Raises
-    :class:`LayoutError` when nothing fits the pod."""
+              degree: Degree = "auto", fixed: float = 0.0,
+              hf_config: Callable[[ModelSpec], PretrainedConfig] | None = None, dims: TpDims | None = None,
+              source_dims: TpDims | Callable[[], TpDims] | None = None) -> Layout:
+    """The layout a step is planned and launched with (``SpeedConfig.tensor_parallel`` = ``degree``): ``"off"`` (or a
+    CPU run) = the layer split; ``"auto"`` = the layer split when it fits one GPU, else the smallest power-of-2 degree
+    that splits the receiver and fits, else the layer split; an int = that degree (clamped to the pod's GPUs, logged),
+    an error when it does not split or fit. ``dims`` / ``source_dims`` default to :func:`tp_dims` of ``hf_config``
+    (read only when tensor parallelism is considered). ``fixed`` = the map's bytes (sharded with the receiver)."""
     if degree == "off" or gpus.mem is None:
-        return pair_layout(source, receiver, gpus, tokens, train=train)
+        return pair_layout(source, receiver, gpus, tokens, train=train, fixed=fixed)
     if degree == "auto":
         try:
-            single = pair_layout(source, receiver, Gpus(1, gpus.mem), tokens, train=train)
+            return pair_layout(source, receiver, Gpus(1, gpus.mem), tokens, train=train, fixed=fixed)
         except LayoutError:
-            single = None
-        if single is not None and single.gpus == 1:
-            return single
+            pass
+    elif degree > gpus.count:
+        log.warning("%s: tensor_parallel %d clamped to the pod's %d GPUs", receiver.name, degree, gpus.count)
+        degree = 1 << (gpus.count.bit_length() - 1)
+        if degree == 1:
+            return pair_layout(source, receiver, gpus, tokens, train=train, fixed=fixed)
     if dims is None:
-        if n_q is None or "kv_heads" not in receiver.geometry:
-            raise LayoutError(f"{receiver.name}: tensor-parallel layout needs the receiver's TpDims")
-        kv = int(receiver.geometry["kv_heads"])
-        dims = TpDims(n_q=n_q, replicated_bytes=replicated_bytes, heads=(("attention", n_q, kv),), kv_heads=kv)
+        if hf_config is None:
+            from kvt.models.registry import hf_config as read_config
+
+            hf_config = read_config
+        dims = tp_dims(hf_config(receiver), receiver.weights)
+    if source_dims is None and source is not None and hf_config is not None:
+        cfg, src = hf_config, source
+        source_dims = lambda: tp_dims(cfg(src), src.weights)   # noqa: E731
+    try:
+        return _tp_search(source, receiver, gpus, tokens, train=train, degree=degree, fixed=fixed, dims=dims,
+                          source_dims=source_dims)
+    except LayoutError:
+        if degree != "auto":
+            raise
+    return pair_layout(source, receiver, gpus, tokens, train=train, fixed=fixed)
+
+
+def _tp_search(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens: int, *, train: Work,
+               degree: int | Literal["auto"], fixed: float, dims: TpDims,
+               source_dims: TpDims | Callable[[], TpDims] | None) -> Layout:
+    """The smallest tensor-parallel degree (``"auto"``: powers of 2 up to the pod; else ``degree``) that splits and
+    fits; ``"auto"`` tries the layer split's reserve first, then the leaner :data:`TP_RESERVE`; last (logged) the
+    reserve itself, up to the whole GPU."""
     if degree == "auto":
         candidates = [2 ** i for i in range(1, gpus.count.bit_length())]
     else:
-        if degree > gpus.count:     # one rank process per GPU: memory is not the reason (it was the message before)
-            raise LayoutError(f"{receiver.name}: tensor_parallel {degree} needs {degree} GPUs (one rank per GPU), "
-                              f"the pod has {gpus.count}")
         if dims.mode(degree) is None:
             raise LayoutError(f"{receiver.name}: tensor_parallel {degree} {dims.why(degree)}")
         if train and dims.mode(degree) == "experts":
@@ -518,7 +518,7 @@ def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens:
     t = kv_bytes_per_token(receiver, tokens)
     s_all = kv_bytes_per_token(source) if source else 0
     t_all = kv_bytes_per_token(receiver)
-    cap = (1 - TP_RESERVE) * gpus.mem
+    cap = (1 - TP_RESERVE) * gpus.mem   # type: ignore[operator]
     who = f"{source.name} -> {receiver.name}" if source else receiver.name
     src_dims: list[TpDims | None] = []
 
@@ -528,9 +528,8 @@ def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens:
         return src_dims[0]
 
     tried = []
-    roomy = (1 - RESERVE) * gpus.mem     # "auto": the layer split's reserve first (headroom for the working set the
-    # plan under-counts: capture / stage-2 peaks), the leaner TP_RESERVE only when no degree fits it (GLM on 8x H200)
-    for limit in (cap, float(gpus.mem)) if degree != "auto" else (roomy, cap):
+    limits = ((1 - RESERVE) * gpus.mem, cap, gpus.mem) if degree == "auto" else (cap, gpus.mem)   # type: ignore[operator]
+    for limit in limits:
         for n in candidates:
             if dims.mode(n) is None:
                 tried.append(f"TP {n}: {dims.why(n)}")
@@ -539,7 +538,8 @@ def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens:
                 tried.append(f"TP {n}: the receiver's heads do not split (expert-only: inference only)")
                 continue
             wr_n, t_n = dims.rank_bytes(wr, n), t * dims.kv_share(n)
-            alone = wr_n + _work(tokens, 0, t_n, train, 0, t_all * dims.kv_share(n))   # no source fits more
+            fixed_n = fixed * dims.kv_share(n)
+            alone = wr_n + fixed_n + work_bytes(tokens, 0, t_n, train, 0, t_all * dims.kv_share(n))
             for sharded in (False, True) if limit <= cap else (True, False):   # into the reserve: the leaner first
                 if sharded:                                 # the source's config is read only here
                     sd = sdims() if source is not None and source_dims is not None and alone <= limit else None
@@ -549,29 +549,31 @@ def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens:
                 else:
                     ws_n, s_n = ws, s
                 s_full = s_all * (s_n / s if s else 1.0)              # the sharded source's every-position bytes
-                work = _work(tokens, s_n, t_n, train, s_full, t_all * dims.kv_share(n))
-                per = ws_n + wr_n + work
-                if limit == cap or (degree == "auto" and limit == roomy and roomy == cap):
+                work = work_bytes(tokens, s_n, t_n, train, s_full, t_all * dims.kv_share(n))
+                per = ws_n + wr_n + fixed_n + work
+                if limit == cap:
                     tried.append(f"TP {n}{' (source sharded)' if sharded else ''}: {per / GB:.1f} GB per GPU")
                 if per <= limit and n <= gpus.count:
-                    held = f"{ws_n / GB:.1f} + {wr_n / GB:.1f}" if source else f"{wr_n / GB:.1f}"
                     whole = [f"{who_} expert-only (attention whole per rank)" for who_, d in
                              (("source", sdims() if sharded else None), ("receiver", dims))
                              if d is not None and d.mode(n) == "experts"]
-                    note = "; ".join([*whole, f"per GPU: weights {held} GB, working set {work / GB:.1f} GB at "
-                                      f"{tokens} tokens; {min(limit, cap) / GB if limit > cap else limit / GB:.1f} GB usable"])
-                    if limit > cap:   # an explicit degree: allowed into the reserve, never past the GPU
-                        note += f", OVER the {TP_RESERVE:.1%} reserve (explicit tensor_parallel {degree})"
-                        log.warning("%s: tensor_parallel %s uses the memory reserve (%s)", receiver.name, degree, note)
+                    held = _held(source, ws_n, wr_n, fixed_n)
+                    note = "; ".join([*whole, f"per GPU: {held}, working set {work / GB:.1f} GB at {tokens} tokens; "
+                                      f"{min(limit, cap) / GB:.1f} GB usable"])
+                    if limit > cap:
+                        note += f", OVER the {TP_RESERVE:.1%} reserve"
+                        log.warning("%s: tensor parallel %d uses the memory reserve (%s)", who, n, note)
                     ids = tuple(range(n))
                     return Layout(n, ids if source else (), ids, 1.0, note, tp=n, source_tp=sharded)
     raise LayoutError(f"{who}: no tensor-parallel degree fits {gpus} ({'; '.join(tried) or 'no candidate degree'}; "
                       f"{cap / GB:.1f} GB usable per GPU, {dims.n_q} query heads)")
 
 
-def step_layout(source: ModelSpec | None, receiver: ModelSpec, tokens: int, *, train: Work) -> Layout:
-    """:func:`pair_layout` on this process's visible GPUs: inside a step they are its allocation (the runner sets
-    ``CUDA_VISIBLE_DEVICES``), so this is the layout the plan derived for it. Logged once per call. In a
+def step_layout(source: ModelSpec | None, receiver: ModelSpec, tokens: int, *, train: Work,
+                fixed: float = 0.0) -> Layout:
+    """:func:`pair_layout` on this process's visible GPUs (``fixed`` = the map's bytes beside the source), in a
+    runner-launched step (:data:`MEM_SCALE_ENV` set) spread over all of them: its allocation, which an OOM may have
+    widened. Logged once per call. In a
     tensor-parallel rank process (``kvt.dist.tp`` joined, world > 1): the tensor-parallel layout of the group
     (``Layout.placement``: the receiver head-sharded, the source on this rank's device, or sharded too as the plan
     decided: :data:`SOURCE_TP_ENV` from the runner, else :func:`rank_source_tp`)."""
@@ -587,7 +589,8 @@ def step_layout(source: ModelSpec | None, receiver: ModelSpec, tokens: int, *, t
         if tp.is_main:
             log.info("layout %s%s: %s", f"{source.name} -> " if source else "", receiver.name, lay)
         return lay
-    lay = pair_layout(source, receiver, Gpus.detect(), tokens, train=train)
+    lay = pair_layout(source, receiver, Gpus.detect(), tokens, train=train, fixed=fixed,
+                      spread=paths.mem_scale() is not None)
     log.info("layout %s%s: %s", f"{source.name} -> " if source else "", receiver.name, lay)
     return lay
 
@@ -793,13 +796,14 @@ def on_device(t: torch.Tensor, device: str | torch.device) -> torch.Tensor:
     return t.to(device)
 
 
-def free_bytes(device: str | torch.device) -> int:
-    """Free memory on ``device`` right now, the one probe every "auto" memory knob sizes from: a CUDA device's free
-    bytes (``torch.cuda.mem_get_info``), the host's ``MemAvailable`` for ``"cpu"`` (``/proc/meminfo``; the
-    ``SC_AVPHYS_PAGES`` page count where that file is missing); 0 for a CUDA device when CUDA is unavailable or
-    when nothing can be read. Sizing only: never changes a result."""
-    import os
+def mem_scale() -> float:
+    """The runner's ``0.5 ** OOMs`` of this step (``kvt.paths.mem_scale``; 1 when unset)."""
+    return paths.mem_scale() or 1.0
 
+
+def free_bytes(device: str | torch.device) -> int:
+    """Free bytes on ``device`` now: a CUDA device's free memory times :func:`mem_scale` (0 without CUDA); for
+    ``"cpu"`` the host's ``MemAvailable``, capped by the cgroup's ``memory.max - memory.current``. Sizing only."""
     import torch
 
     dev = torch.device(device)
@@ -807,9 +811,18 @@ def free_bytes(device: str | torch.device) -> int:
         if not torch.cuda.is_available():
             return 0
         free, _total = torch.cuda.mem_get_info(dev)
-        return int(free)
+        return int(free * mem_scale())
     if dev.type != "cpu":
         raise ValueError(f"free_bytes: unsupported device type {dev.type!r}")
+    host = _mem_available()
+    limit = cgroup_free()
+    return host if limit is None else min(host, limit)
+
+
+def _mem_available() -> int:
+    """``MemAvailable`` of ``/proc/meminfo`` (the ``SC_AVPHYS_PAGES`` page count where that file is missing)."""
+    import os
+
     try:
         with open("/proc/meminfo") as fh:
             for line in fh:
@@ -821,3 +834,56 @@ def free_bytes(device: str | torch.device) -> int:
         return int(os.sysconf("SC_AVPHYS_PAGES") * os.sysconf("SC_PAGE_SIZE"))
     except (ValueError, OSError, AttributeError):
         return 0
+
+
+CGROUP = "/sys/fs/cgroup"
+
+
+def cgroup_free(root: str = CGROUP) -> int | None:
+    """``memory.max - memory.current`` of this process's cgroup (v2), not counting reclaimable page cache
+    (``inactive_file``); None when unlimited or unreadable."""
+    try:
+        with open(f"{root}/memory.max") as fh:
+            limit = fh.read().strip()
+        with open(f"{root}/memory.current") as fh:
+            used = int(fh.read().strip())
+    except (OSError, ValueError):
+        return None
+    if not limit.isdigit():
+        return None
+    try:
+        with open(f"{root}/memory.stat") as fh:
+            cache = next((int(v) for k, _, v in (ln.partition(" ") for ln in fh) if k == "inactive_file"), 0)
+    except (OSError, ValueError):
+        cache = 0
+    return max(0, int(limit) - (used - cache))
+
+
+def oom_kills(root: str = CGROUP) -> int | None:
+    """The cgroup's ``oom_kill`` count (``memory.events``), None when unreadable."""
+    try:
+        with open(f"{root}/memory.events") as fh:
+            for line in fh:
+                name, _, value = line.partition(" ")
+                if name == "oom_kill":
+                    return int(value)
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def room(device: str | torch.device, free: int | None = None) -> int:
+    """What a sizer may use on ``device``: free memory plus the caching allocator's unused reserve (CUDA), times
+    :func:`mem_scale`, less :data:`HEADROOM` (``free`` overrides the probe, for tests). Local to this rank."""
+    import torch
+
+    dev = torch.device(device)
+    if free is None:
+        cached = torch.cuda.memory_reserved(dev) - torch.cuda.memory_allocated(dev) if dev.type == "cuda" else 0
+        free = free_bytes(dev) + int(cached * mem_scale())
+    return int((1 - HEADROOM) * free)
+
+
+def is_oom(exc: BaseException) -> bool:
+    """Whether ``exc`` is a GPU out-of-memory error (torch's, or a CUDA / cuBLAS allocation failure)."""
+    return type(exc).__name__ == "OutOfMemoryError" or any(p in str(exc) for p in OOM_PATTERNS)

@@ -42,7 +42,7 @@ from pathlib import Path
 import pytest
 import torch
 
-from kvt.dist.launch import spawn
+from tests.tp.launch import spawn
 
 TOL = 1e-5
 GRAD_TOL = 2e-4     # slot gradients (module doc: the fp32 noise floor of the delta-rule backward)

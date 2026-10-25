@@ -99,3 +99,31 @@ def test_run_choice_rows_and_resume(roots, adapter, monkeypatch):
     path = go(4)
     _, rows = read_with_shards(path)
     assert len(rows) == 4 and rows["it0|first"] == r.to_json()
+
+
+def test_option_scores_halve_width_on_oom(adapter, monkeypatch):
+    """An OOM in a multi-option forward caps the width at half of it and retries the group: the same NLLs; at one
+    option per forward the OOM is raised."""
+    from kvt.evals.choice import OptionWidth
+
+    it = item(1, n_opts=4)
+    p = build_prompt(spec(), it, adapter.spec, TOK, qonly=False)
+    cache = NativePrefix("k", p.ids[:p.context_len]).build(adapter)
+    want, _ = option_scores(adapter, cache, p, option_batch=None)
+    real, widths = adapter.prefill, []
+
+    def prefill(ids, **kw):  # noqa: ANN001, ANN003, ANN202
+        widths.append(ids.shape[0])
+        if ids.shape[0] > 1:
+            raise torch.OutOfMemoryError("CUDA out of memory (fake)")
+        return real(ids, **kw)
+
+    monkeypatch.setattr(adapter, "prefill", prefill)
+    width = OptionWidth(4)
+    got, _ = option_scores(adapter, cache, p, option_batch=width)
+    assert got == pytest.approx(want, abs=1e-6)
+    assert widths[:3] == [4, 2, 1] and width.cap == 1
+    monkeypatch.setattr(adapter, "prefill", lambda ids, **kw: (_ for _ in ()).throw(
+        torch.OutOfMemoryError("CUDA out of memory (fake)")))
+    with pytest.raises(torch.OutOfMemoryError):
+        option_scores(adapter, cache, p, option_batch=OptionWidth(1))

@@ -170,9 +170,9 @@ def test_fill_limits_follow_free_memory(monkeypatch: pytest.MonkeyPatch) -> None
     from kvt.engine import padded
 
     a = FakeMlaAdapter.build(FakeConfig(family="mla_dsa", seed=3, vocab=61))
-    monkeypatch.setattr(padded, "room_bytes", lambda d: 1 << 30)
+    monkeypatch.setattr(padded, "room", lambda d: 1 << 30)
     small = padded.fill_limits(a)
-    monkeypatch.setattr(padded, "room_bytes", lambda d: 8 << 30)
+    monkeypatch.setattr(padded, "room", lambda d: 8 << 30)
     big = padded.fill_limits(a)
     assert big[1] == pytest.approx(8 * small[1], rel=1e-3) and big[0] >= small[0] >= 1
 
