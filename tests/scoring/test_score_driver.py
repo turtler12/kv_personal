@@ -114,3 +114,23 @@ def test_score_node_done_needs_every_wanted_row(tmp_path: Path, monkeypatch: pyt
     assert body.done()
     write_result(tmp_path, SPEC, ARM, MODELS, _rows(3, 2))                   # a new unscored row
     assert not body.done()
+
+
+def test_lenient_side_score_is_its_own_file(tmp_path: Path) -> None:
+    """``lenient=True`` writes ``math500_lenient@v1`` beside the strict file, never the strict one; others refuse."""
+    from tests.analysis.i_score_tree import link_venv
+
+    spec = EVALS.evals["math500@off"]
+    items = {i: BenchItem(id=i, doc="d0", context="", question="q", options=(), gold="60") for i in ("m0", "m1")}
+    base = write_result(tmp_path, spec, ARM, MODELS, [row("m0", text="So 60 people.<|im_end|>"),
+                                                      row("m1", text="\\boxed{60}<|im_end|>")])
+    env = link_venv(tmp_path / "mvenv")
+    s = score_result(spec, base, items=items, rules=RULES, harness=env, lenient=True)
+    assert (s.scorer, s.new, s.path) == ("math500_lenient@v1", 2, score_path(base, "math500_lenient@v1"))
+    assert not score_path(base, "math500@v1").exists()
+    assert all(r["correct"] for r in read_scores(s.path)[1].values())
+    assert read_scores(s.path)[0]["scorer"] == "math500_lenient@v1"
+    assert score_result(spec, base, items=items, rules=RULES, harness=env, lenient=True).new == 0
+    with pytest.raises(ValueError, match="no lenient score"):
+        score_result(SPEC, write_result(tmp_path, SPEC, ARM, MODELS, _rows(2)), items=_items(2), rules=RULES,
+                     lenient=True)

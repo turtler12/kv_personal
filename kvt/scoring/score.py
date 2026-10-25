@@ -17,7 +17,7 @@ from typing import cast
 from kvt.analysis.results import SCORE_KEY_FIELDS, read_result, score_path
 from kvt.config.schema import EvalSpec, GlobalsConfig
 from kvt.evals.base import SCORES_FORMAT, BenchItem, ScoreRow
-from kvt.scoring.base import score_file_name, scorer_fn, scorer_info, scorer_module
+from kvt.scoring.base import LENIENT, score_file_name, scorer_fn, scorer_info, scorer_module
 from kvt.scoring.common import Reply, text_sha
 from kvt.store.rowlog import RowLog
 
@@ -45,15 +45,20 @@ def _now() -> str:
 
 
 def score_result(spec: EvalSpec, base: Path, *, items: Mapping[str, BenchItem], rules: GlobalsConfig,
-                 harness: Path | None = None, ids: Collection[str] | None = None, **options: object) -> ScoreSummary:
-    """Score the result file ``base`` (+ shards) of eval ``spec``; ``ids`` restricts to those items, ``options`` =
-    run-time scorer objects (never settings)."""
+                 harness: Path | None = None, ids: Collection[str] | None = None, lenient: bool = False,
+                 **options: object) -> ScoreSummary:
+    """Score the result file ``base`` (+ shards) of eval ``spec``; ``ids`` restricts to those items, ``lenient``
+    writes the scorer's format-lenient side score instead, ``options`` = run-time scorer objects (never settings)."""
     if spec.scorer is None:
         raise ValueError(f"{spec.id}: no scorer (choice rows are scored in run; traces are never scored)")
     info = scorer_info(spec.scorer)
     module = scorer_module(spec.scorer)
     score_fn = cast(Callable[..., Iterator[ScoreRow]], scorer_fn(spec.scorer))
     name = score_file_name(spec.scorer)
+    if lenient:
+        if spec.scorer not in LENIENT:
+            raise ValueError(f"{spec.id}: scorer {spec.scorer!r} has no lenient score")
+        score_fn, name = module.score_lenient, LENIENT[spec.scorer]
     settings = dict(rules.scorers.get(spec.scorer, {}))
     header, rows = read_result(base)
     if not header:
