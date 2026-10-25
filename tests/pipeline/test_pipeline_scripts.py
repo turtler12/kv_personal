@@ -6,6 +6,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -95,24 +96,31 @@ def test_watch_alerts(tmp_path: Path) -> None:
 
 
 def test_board_reads_runs_and_survives_unreachable_pods(tmp_path: Path) -> None:
-    conf, bin_ = tmp_path / "home" / ".config" / "kvt", tmp_path / "bin"
+    conf, bin_, hot = tmp_path / "home" / ".config" / "kvt", tmp_path / "bin", tmp_path / "hot"
     conf.mkdir(parents=True)
     bin_.mkdir()
     (conf / "pods").write_text("# name args\nup -p 1 root@a\ndown -p 2 root@b\n")
-    (conf / "runs").write_text("up configs/pipelines/p.toml /root/kvt\ndown configs/pipelines/q.toml /root/kvt\n")
-    snap = {"pipeline": "p", "runner_alive": True, "total": 2, "counts": {"done": 1, "running": 1}, "age_s": 3,
-            "steps": [{"key": "eval-x", "status": "running", "gpus": [0], "elapsed_s": 70, "rows_done": 3,
-                       "rows_total": 9, "eta_s": 120}], "table": [], "alerts": ["disk hot: 1 GB free"]}
-    (tmp_path / "snap.json").write_text(json.dumps(snap))
-    ssh = bin_ / "ssh"
-    ssh.write_text(f"#!/bin/bash\ncase \"$*\" in *root@b*) echo 'connect timed out' >&2; exit 255 ;; esac\n"
-                   f"cat {tmp_path / 'snap.json'}\n")
+    (conf / "runs").write_text(f"up configs/pipelines/p.toml {hot}\ndown configs/pipelines/q.toml /root/kvt\n"
+                               f"up configs/pipelines/none.toml {hot}\n")
+    snap = {"pipeline": "p", "pod": "pod-a", "time": time.time(), "runner_alive": True, "runner_pid": os.getpid(),
+            "total": 2, "counts": {"done": 1, "running": 1},
+            "steps": [{"key": "eval-x", "label": "eval map:a mrcr screen n=9", "status": "running", "gpus": [0],
+                       "elapsed_s": 70, "rows_done": 3, "rows_total": 9, "eta_s": 120}],
+            "table": [], "alerts": ["disk hot: 1 GB free"]}
+    (hot / "runs" / "p").mkdir(parents=True)
+    (hot / "runs" / "p" / "status.json").write_text(json.dumps(snap))
+    ssh = bin_ / "ssh"     # runs the remote command here (its last argument)
+    ssh.write_text("#!/bin/bash\ncase \"$*\" in *root@b*) echo 'connect timed out' >&2; exit 255 ;; esac\n"
+                   'exec bash -c "${@: -1}"\n')
     ssh.chmod(0o755)
     env = {"PATH": f"{bin_}:{os.environ['PATH']}", "HOME": str(tmp_path / "home")}
     board = [sys.executable, str(SCRIPTS / "board.py")]
     r = subprocess.run(board, env=env, capture_output=True, text=True, check=True)
-    assert "== up/p  1/2 done  runner alive" in r.stdout and "rows 3/9  eta 2m00s" in r.stdout
-    assert "== down/q  ERROR unreachable: connect timed out" in r.stdout
+    assert "up/p on pod-a: 1/2 done, 1 running | runner alive" in r.stdout
+    assert "3/9" in r.stdout and "eta 2m00s" in r.stdout
+    assert "down/q: ERROR unreachable: connect timed out" in r.stdout
+    assert "up/none: ERROR no status.json" in r.stdout
     r = subprocess.run([*board, "--alerts"], env=env, capture_output=True, text=True, check=False)
     assert r.returncode == 1 and [x.split(" ", 2)[2] for x in r.stdout.splitlines()] == [
-        "up/p: disk hot: 1 GB free", "down/q: unreachable: connect timed out"]
+        "up/p: disk hot: 1 GB free", "down/q: unreachable: connect timed out",
+        "up/none: no status.json (no runner has written one)"]

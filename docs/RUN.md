@@ -80,7 +80,7 @@ python -m kvt run configs/pipelines/<p>.toml             # resume (each step res
 python -m kvt plot configs/pipelines/<p>.toml <plot> --phase screen   # redraw one plot by hand
 ```
 From the lead VM (pods in `~/.config/kvt/pods`, runs in `~/.config/kvt/runs`, formats in the scripts' headers):
-`python3 scripts/board.py [--watch 60] [--table]` shows every run; `--alerts --watch 300` prints only new alerts
+`python3 scripts/board.py [--watch 60] [--brief]` shows every run (the `kvt status` view of each); `--alerts --watch 300` prints only new alerts
 (for a Monitor tool); `--html FILE` writes an auto-refreshing page. `bash scripts/pod.sh <pod> deploy|up|stop|status|logs`
 drives one pod. (`scripts/watch.sh` still works on the same status.json.)
 
