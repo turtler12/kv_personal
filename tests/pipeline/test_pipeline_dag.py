@@ -18,6 +18,7 @@ from kvt.config.load import (
     load_pair,
     load_pipeline,
     load_prompt_sets,
+    pipeline_path,
 )
 from kvt.config.schema import EvalRegistry, FrozenMap, MapEntry
 from kvt.models.placement import Gpus
@@ -56,7 +57,7 @@ def job(pair: str, maps: list[str] = (), controls: list[str] = (), evals: list[s
             f'think = {q(think)}\narms = {q(arms)}\n')
 
 
-def ctx_for(tmp_path: Path, body: str, *, gpus: int = 8, paid: bool = True, pass_: str | None = None,
+def ctx_for(tmp_path: Path, body: str, *, gpus: int = 8, paid: bool = True, pass_: str | None = "full",
             **pairs: object) -> PlanContext:
     """The plan context of ``body`` on ``gpus`` x 141 GB (``pass_``: the pipeline's pass); ``pairs`` replace loaded
     pairs (with their own maps)."""
@@ -98,8 +99,7 @@ def test_repo_pipelines_plan_cleanly_and_stably(name: str) -> None:
 
 
 def test_natives_shared_across_pairs_collapse() -> None:
-    path = Path(__file__).resolve().parents[2] / "configs" / "pipelines" / "example.toml"
-    dag = plan(load_context(path, gpus=POD))
+    dag = plan(load_context(pipeline_path("pod-1020"), gpus=POD))
     src = nodes(dag, "native", model="qwen3-1.7b", eval="quality@off", arm="native")
     ids = {n.key.name.split("/shard")[0] for n in src}                       # 4 ladder jobs, one screen + one full
     assert len(ids) == 2 and {n.phase for n in src} == {"screen", "full"}

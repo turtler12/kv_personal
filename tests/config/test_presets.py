@@ -30,6 +30,7 @@ from kvt.config.load import (
     load_pipeline_pairs,
     load_prompts,
     load_recipes,
+    pipeline_path,
     preset_instances,
     resolve_map_method,
     task_table,
@@ -61,7 +62,7 @@ def _get(obj: object, dotted: str) -> object:
 
 
 def _pipeline(name: str):  # noqa: ANN202 - a PipelineConfig
-    return load_pipeline(CONFIGS / "pipelines" / f"{name}.toml")
+    return load_pipeline(pipeline_path(name))
 
 
 def _methods() -> list[tuple[str, str | None, MethodConfig]]:
@@ -133,7 +134,7 @@ def test_eval_registry() -> None:
     assert g.evals.context_cap == 32768 and g.runner.screen_n == 100
     # lily-merge 2026-10-23 (decision 5): eval item sets are tokenizer-free; no ItemRules field names a tokenizer
     assert not [f for f in vars(g.items) if "tok" in f]
-    assert g.runner.pass_ == "full"
+    assert g.runner.pass_ == "screen"
     for e in reg.evals.values():
         assert e.seed == 0 and (e.sampling is None) == (e.mode == "choice")
         # the profile is the thinking flag's, except Mistral's visible-CoT ZebraLogic (thinking off, think profile)

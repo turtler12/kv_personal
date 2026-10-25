@@ -1,0 +1,46 @@
+# Qwen3.5-2B receiver ladder (4B / 9B / 27B): sup1k_s2_tok on screen8 at n = 100, ladder + per-pair plots.
+gpus = "auto"
+retries = 3
+retry_backoff_s = [60, 300, 900]
+allow_paid = false
+screen_n = 100
+evals = ["screen8"]
+think = ["off"]
+pass = "screen"
+
+[[jobs]]
+pair = "qwen3.5-2b__qwen3.5-4b"
+maps = ["sup1k_s2_tok"]
+controls = []
+arms = ["native:source", "map:sup1k_s2_tok", "native:receiver", "qonly:receiver"]
+
+[[jobs]]
+pair = "qwen3.5-2b__qwen3.5-9b"
+maps = ["sup1k_s2_tok"]
+controls = []
+arms = ["native:source", "map:sup1k_s2_tok", "native:receiver", "qonly:receiver"]
+
+[[jobs]]
+pair = "qwen3.5-2b__qwen3.5-27b"
+maps = ["sup1k_s2_tok"]
+controls = []
+arms = ["native:source", "map:sup1k_s2_tok", "native:receiver", "qonly:receiver"]
+
+[[plots]]
+name = "qwen3.5-2b-ladder"
+pairs = ["qwen3.5-2b__qwen3.5-4b", "qwen3.5-2b__qwen3.5-9b", "qwen3.5-2b__qwen3.5-27b"]
+
+[[plots]]
+name = "qwen3.5-2b_qwen3.5-4b"
+pairs = ["qwen3.5-2b__qwen3.5-4b"]
+arms = ["natives", "generic", "qonly"]
+
+[[plots]]
+name = "qwen3.5-2b_qwen3.5-9b"
+pairs = ["qwen3.5-2b__qwen3.5-9b"]
+arms = ["natives", "generic", "qonly"]
+
+[[plots]]
+name = "qwen3.5-2b_qwen3.5-27b"
+pairs = ["qwen3.5-2b__qwen3.5-27b"]
+arms = ["natives", "generic", "qonly"]

@@ -1,4 +1,4 @@
-# A+LoRA rank 3 (1013 plot cfg "lora_r3").
+# A+LoRA rank 3 (alpha = rank: scale 1).
 extends = "_lora-kl"
 rank = 3
 alpha = 3.0

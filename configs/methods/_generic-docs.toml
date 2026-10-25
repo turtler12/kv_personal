@@ -1,7 +1,4 @@
-# The canonical stage-1 doc set of every generic recipe: 200 + 32 docs of 32768 tokens IN THE PAIR'S OWN TOKENIZER at
-# stride 16 (1017 rc base). The pool is the PAIR's: "{pool}" is filled from the pair's [data].pool (configs/pairs;
-# lily-merge 2026-10-23: no default pool, nothing defaults to a Qwen tokenizer; the Qwen3 pairs name generic-mix-v1,
-# byte-equal to the old default, so their keys are unchanged). An extends base.
+# Generic stage-1 doc set (extends base): 200 + 32 docs of 32768 tokens in the pair's own tokenizer, stride 16.
 seed = 0
 [stage1.docs]
 source = "pool"

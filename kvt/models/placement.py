@@ -236,7 +236,7 @@ def step_need(rules: GlobalsConfig, method: MethodConfig, source: ModelSpec, rec
 
     The stats size leaves out the fp64 moment sums (:func:`moment_sums_bytes`, ~49.7 GB for Ministral-3B ->
     Mistral-128B at any doc length): right with ``speed.moments_device = "cpu"`` (the sums on the host; TP: sharded
-    over the ranks' hosts), which every long-capture pipeline sets (configs/pipelines/mistral-longdoc.toml); the plan
+    over the ranks' hosts), which every long-capture pipeline sets (configs/pipelines/archive/mistral-longdoc.toml); the plan
     warns on a stats step longer than ``evals.context_cap`` under any other moments_device
     (``kvt.pipeline.dag._Builder.check_moments_device``)."""
     l1 = method.stage1.docs.context_len

@@ -1,26 +1,16 @@
-# Recipe (user decision 2026-10-24, D42): TOKEN FEATURES ONLY, the pair's canonical token recipe; the plain twin stays
-# defined in configs/recipes.toml (legacy) but is not run here. Data: the pair's v3 pins (6 families incl. multichat, D43).
-# Gemma-4-E2B -> Gemma-4-31B (user 2026-10-22; docs/GEMMA4.md, docs/RUN_TRACKER.md Gemma section = the pre-canonical
-# iteration on the legacy pins). Canonical recipe sup1k_nu15_p128 (configs/recipes.toml: nu 15 = every E2B own-KV
-# layer, early-stop patience 128; non-token: token features are not implemented for gemma4_kv sources) on the pair's
-# v2 pins ([data] of configs/pairs/gemma-4-e2b__gemma-4-31b.toml), screen8 at n = 100 (fair-evals; thinking off except
-# zebralogic@on); the map arm and stage 2 follow the mapping protocol D27 (docs/CANONICAL_RECIPE.md section 2: only
-# the context is mapped; the chat head and the question are the receiver's own).
-# allow_paid: the stage-2 answer set is generated on OpenRouter (Crusoe bf16; 1,380 prompts of <= 8,192 tokens + <=
-# 1,024 answer tokens, about $1-2 at the listed prices); the user's OK to pay is PENDING: until it is given run only
-# unpaid nodes (`kvt run <this file> --only native`), or set the pair's answers backend to "hf" to generate locally.
-gpus = "auto"                        # every visible GPU (step GPUs derive from their memory; --plan lists the layouts)
+# Gemma-4-E2B -> Gemma-4-31B: canonical sup1k_nu15_tok (D42), screen9 n = 100, vs natives + q-only (docs/GEMMA4.md).
+gpus = "auto"
 retries = 3
-retry_backoff_s = [60, 300, 900]     # 3 retries, backoff 1, 5, 15 min
-allow_paid = true                    # the OpenRouter answer set (see above) + the 31B's generate-eval natives (Crusoe bf16, D40)
+retry_backoff_s = [60, 300, 900]     # seconds
+allow_paid = true                    # stage-2 answers + the 31B generate-eval natives on OpenRouter (D40)
 screen_n = 100
-evals = ["screen9"]                  # screen6 (arc, quality, longbench2, deveval, math500 off; zebralogic on) + ruler, mrcr
-think = ["off"]                      # thinking mode of every unpinned dataset (screen8 pins zebralogic@on)
-pass = "screen"                      # first screen_n items only
+evals = ["screen9"]
+think = ["off"]
+pass = "screen"
 
 [[jobs]]
 pair = "gemma-4-e2b__gemma-4-31b"
-maps = ["sup1k_nu15_tok"]                  # default patience 4 (D47, user)
+maps = ["sup1k_nu15_tok"]                  # default patience 4 (D47)
 controls = []
 arms = ["native:source", "map:sup1k_nu15_tok", "native:receiver", "qonly:receiver"]
 

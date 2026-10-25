@@ -13,14 +13,13 @@ from __future__ import annotations
 
 import dataclasses
 from collections.abc import Iterator
-from pathlib import Path
 
 import pytest
 
+from kvt.config.load import pipeline_path
 from kvt.models.placement import Gpus
 from kvt.pipeline.dag import Dag, PlanContext, load_context, plan
 
-PIPELINES = Path(__file__).resolve().parents[2] / "configs" / "pipelines"
 EVAL_KINDS = ("eval", "native", "score")
 
 
@@ -36,7 +35,7 @@ def stages() -> Iterator[tuple[PlanContext, list[Dag]]]:
     with pytest.MonkeyPatch.context() as mp:
         mp.setenv("HF_HUB_OFFLINE", "1")
         mp.setenv("HF_DATASETS_OFFLINE", "1")
-        ctx = load_context(PIPELINES / "ladder-qwen1.7b.toml", gpus=Gpus.parse("4x141"))
+        ctx = load_context(pipeline_path("ladder-qwen1.7b"), gpus=Gpus.parse("4x141"))
         flow = ((("screen6",), "screen", ("off",)), (("screen6",), "full", ("off",)), (("core13",), "screen", ("off",)),
                 (("core13",), "full", ("off",)), (("core13",), "full", ("off", "on")))
         yield ctx, [plan(_stage(ctx, e, p, t)) for e, p, t in flow]
@@ -111,10 +110,11 @@ def test_each_stage_reuses_the_previous_stages_keys(stages: tuple[PlanContext, l
                                if k.kind in EVAL_KINDS)
 
 
-def test_default_pass_is_full() -> None:
-    ctx = load_context(PIPELINES / "qwen8b-task.toml", gpus=Gpus.parse("4x141"))
-    assert (ctx.pipeline.pass_, ctx.rules.runner.pass_) == (None, "full")
+def test_default_pass_is_screen() -> None:
+    ctx = load_context(pipeline_path("qwen8b-task"), gpus=Gpus.parse("4x141"))
+    assert (ctx.pipeline.pass_, ctx.rules.runner.pass_) == ("full", "screen")
+    ctx = dataclasses.replace(ctx, pipeline=dataclasses.replace(ctx.pipeline, pass_=None))
     with pytest.MonkeyPatch.context() as mp:
         mp.setenv("HF_HUB_OFFLINE", "1")
         phases = _phases(plan(ctx), ctx)
-    assert phases and all(p == {"screen", "full"} for p in phases.values())
+    assert phases and all(p == {"screen"} for p in phases.values())

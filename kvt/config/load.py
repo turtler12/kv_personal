@@ -34,7 +34,7 @@ loaded on its own.
 
 * ``models/<name>.toml``: the :class:`ModelSpec` fields. ``name`` defaults to the stem (if given it must equal it).
   ``sampling.think`` / ``sampling.nothink`` (the card's profiles) write out every :class:`Sampling` field.
-  ``adapter`` must name an entry of ``kvt.models.registry.ADAPTERS`` (its class validates ``adapter_options`` with
+  ``adapter`` must name an entry of ``kvt.models.ADAPTERS`` (its class validates ``adapter_options`` with
   ``ModelAdapter.check_options``); ``chat`` must name a format in
   ``kvt.models.chat.FORMATS``, which supports a thinking toggle when ``thinking = "toggle"`` and has reasoning
   markers unless ``thinking = "never"``.
@@ -56,7 +56,8 @@ loaded on its own.
   (``id``, ``dataset``, ``think`` are derived, never written). An optional ``[suites]`` table maps names to arrays of
   datasets and pinned evals. Dataset and suite names must be unique across files. Every ``scorer`` must name a
   ``kvt.scoring.base.SCORERS`` entry (or ``"none"``).
-* ``recipes.toml``: the named map / control recipes every pair shares (a pipeline job picks them by name). Each
+* ``recipes.toml`` (+ ``recipes_legacy.toml``, finished experiments' recipes): the named map / control recipes every
+  pair shares (a pipeline job picks them by name). Each
   ``[maps.<name>]`` gives ``preset``, ``evals`` (``"selection"`` | ``"own_task"`` | a list) and an optional
   ``override`` table (default empty) and, for a task template, ``tasks = [<row keys>]``: one entry per task, named by
   the entry key with ``{task}`` replaced (several tasks need ``{task}`` in the key). Each ``[controls.<name>]`` gives
@@ -71,7 +72,8 @@ loaded on its own.
   model (answers: the receiver). Cross-file rules are ``kvt.config.validate``.
 * ``pipelines/<name>.toml`` (or any path given to :func:`load_pipeline`): the :class:`PipelineConfig` fields, with
   ``[[jobs]]`` (:class:`JobConfig`: pair, maps, controls, evals, arms, ...) and ``[[plots]]`` arrays of tables.
-  ``name`` defaults to the stem; ``[speed]`` is optional. :func:`load_pipeline_pairs` loads its pairs.
+  ``name`` defaults to the stem; ``[speed]`` is optional; finished pipelines live in ``pipelines/archive/``
+  (:func:`pipeline_path`). :func:`load_pipeline_pairs` loads its pairs.
 """
 
 from __future__ import annotations
@@ -325,14 +327,16 @@ def check_chat(spec: ModelSpec) -> None:
 
 
 def check_adapter(spec: ModelSpec) -> None:
-    """``spec.adapter`` names an entry of ``kvt.models.registry.ADAPTERS``; non-empty ``adapter_options`` are validated
+    """``spec.adapter`` names an entry of ``kvt.models.ADAPTERS``; non-empty ``adapter_options`` are validated
     by the adapter class (``ModelAdapter.check_options``; imported only then, so plain configs load without model code)."""
-    from kvt.models import registry
+    from kvt.models import ADAPTERS
 
-    if spec.adapter not in registry.ADAPTERS:
-        raise ConfigError(f"model {spec.name}: unknown adapter {spec.adapter!r} (known: {sorted(registry.ADAPTERS)})")
+    if spec.adapter not in ADAPTERS:
+        raise ConfigError(f"model {spec.name}: unknown adapter {spec.adapter!r} (known: {sorted(ADAPTERS)})")
     if not spec.adapter_options:
         return
+    from kvt.models import registry
+
     try:
         registry.adapter_class(spec.adapter).check_options(dict(spec.adapter_options))
     except (TypeError, ValueError) as e:
@@ -661,19 +665,19 @@ def resolve_map_method(preset: str, override: Mapping[str, object], *, map_overr
 
 
 def recipe_table(*, root: Path | None = None) -> dict[str, dict[str, tuple[str | None, dict]]]:
-    """``configs/recipes.toml`` expanded over tasks: ``"maps"`` / ``"controls"`` -> name -> (task, body)."""
-    path = _dir(root, "recipes.toml")
-    data = read_toml(path) if path.is_file() else {}
-    if set(data) - {"maps", "controls"}:
-        raise ConfigError(f"{path}: only [maps.<name>] and [controls.<name>] tables, found {sorted(data)}")
-    out: dict[str, dict[str, tuple[str | None, dict]]] = {}
-    for kind in ("maps", "controls"):
-        out[kind] = {}
-        for key, body in _mapping(data, kind).items():
-            for name, task, b in _entries(kind, key, body):
-                if name in out[kind]:
-                    raise ConfigError(f"{path}: {kind}.{name} is defined twice")
-                out[kind][name] = (task, b)
+    """``configs/recipes.toml`` + ``recipes_legacy.toml`` expanded over tasks: ``"maps"`` / ``"controls"`` -> name ->
+    (task, body)."""
+    out: dict[str, dict[str, tuple[str | None, dict]]] = {"maps": {}, "controls": {}}
+    for path in (_dir(root, "recipes.toml"), _dir(root, "recipes_legacy.toml")):
+        data = read_toml(path) if path.is_file() else {}
+        if set(data) - {"maps", "controls"}:
+            raise ConfigError(f"{path}: only [maps.<name>] and [controls.<name>] tables, found {sorted(data)}")
+        for kind in ("maps", "controls"):
+            for key, body in _mapping(data, kind).items():
+                for name, task, b in _entries(kind, key, body):
+                    if name in out[kind]:
+                        raise ConfigError(f"{path}: {kind}.{name} is defined twice")
+                    out[kind][name] = (task, b)
     return out
 
 
@@ -803,13 +807,33 @@ def _pass_key(data: dict[str, object]) -> dict[str, object]:
     return data
 
 
+def pipeline_path(name: str, *, root: Path | None = None) -> Path:
+    """``pipelines/<name>.toml``, else the finished one in ``pipelines/archive/``."""
+    d = _dir(root, "pipelines")
+    for p in (d / f"{check_name(name, 'pipeline')}.toml", d / "archive" / f"{name}.toml"):
+        if p.is_file():
+            return p
+    raise ConfigError(f"no pipeline {name!r} in {d} or {d / 'archive'}")
+
+
+def _job_defaults(job: Mapping[str, object]) -> dict[str, object]:
+    """Default arms: both natives, every map / control of the job and the receiver's q-only line."""
+    arms = ["native:source", *(["map:*"] if job.get("maps") else []), *(["control:*"] if job.get("controls") else []),
+            "native:receiver", "qonly:receiver"]
+    return {"arms": arms, **job}
+
+
 def load_pipeline(path: Path) -> PipelineConfig:
     """A pipeline TOML (``configs/pipelines/<name>.toml`` or e.g. ``tests/e2e/tiny.toml``); a job without ``evals`` /
-    ``think`` gets the pipeline's."""
+    ``think`` gets the pipeline's, retries come from globals ``[runner]``, no ``[[plots]]`` = one plot per pair."""
     path = Path(path)
     data = _pass_key(_inject(read_toml(path), "name", check_name(path.stem, "pipeline"), str(path)))
+    if "retries" not in data or "retry_backoff_s" not in data:
+        runner = load_globals(root=path.parent.parent if path.parent.name == "pipelines" else None).runner
+        data = {"retries": runner.retries, "retry_backoff_s": list(runner.retry_backoff_s), **data}
     jobs = data.get("jobs")
     if isinstance(jobs, list):                      # a job without its own evals / think runs the pipeline's
+        jobs = data["jobs"] = [_job_defaults(j) if isinstance(j, Mapping) else j for j in jobs]
         for what in ("evals", "think"):
             default = data.get(what, [])
             for i, job in enumerate(jobs):
@@ -818,6 +842,9 @@ def load_pipeline(path: Path) -> PipelineConfig:
                         raise ConfigError(f"pipeline {path}: jobs[{i}] ({job.get('pair')}) has no {what}: set the "
                                           f"job's {what} or the pipeline's {what}")
                     jobs[i] = {**job, what: default}
+        if "plots" not in data:
+            pairs = dict.fromkeys(j.get("pair") for j in jobs if isinstance(j, Mapping))
+            data["plots"] = [{"name": p, "pairs": [p], "arms": ["natives", "generic", "qonly"]} for p in pairs]
     try:
         pipe = build(PipelineConfig, data)
     except ConfigError as e:

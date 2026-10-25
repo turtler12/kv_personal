@@ -595,7 +595,7 @@ def _read_examples(z) -> Stage2Data:  # noqa: ANN001 - an np.load NpzFile
 
 
 def _build_stage2_data(fi: FitInputs) -> Stage2Data:
-    """The stage-2 examples of ``fi`` from its resolved upstream artifacts (``kvt.data.kinds`` builders)."""
+    """The stage-2 examples of ``fi`` from its resolved upstream artifacts."""
     from kvt.data import examples
     from kvt.gen.answers import read_answers
 

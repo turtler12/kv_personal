@@ -1,4 +1,4 @@
-# The GPU-smoke size of kvlingo (4 + 2 docs of 2k, 8 + 4 examples, 4 steps).
+# GPU-smoke size of kvlingo (4 + 2 docs of 2k, 8 + 4 examples, 4 steps).
 extends = "kvlingo"
 [stage1.docs]
 n_train = 4

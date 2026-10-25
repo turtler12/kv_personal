@@ -1,4 +1,4 @@
-"""``kvt run|up|status|stop|step|fit|plot|compare|weights|push|restore|gc|list|show|smoke|perf|bench|migrate``.
+"""``kvt run|up|status|stop|step|fit|plot|compare|weights|push|restore|gc|list|show|smoke|perf``.
 
 argparse parses every subcommand and each handler imports its module only when it runs (``kvt --help`` loads no
 torch). Work on artifacts goes through a pipeline: ``kvt up P`` starts its runner detached, ``kvt run P [--only KIND]
@@ -291,7 +291,7 @@ def _show(a: argparse.Namespace) -> int:
     if kind == "pipelines":
         from kvt.pipeline.dag import load_context, plan, plan_lines
 
-        path = load.config_root() / "pipelines" / f"{name}.toml"
+        path = load.pipeline_path(name)
         print(json.dumps(plain(load.load_pipeline(path)), indent=1, sort_keys=True))
         print("\n".join(plan_lines(plan(load_context(path)))))
         return 0
@@ -343,19 +343,6 @@ def _perf(a: argparse.Namespace) -> int:
         return 0
 
     return _in_group(body)
-
-
-def _bench(a: argparse.Namespace) -> int:
-    from kvt.bench import bench
-
-    print(json.dumps(bench(a.pair, a.map, a.eval), indent=1, sort_keys=True, default=str))
-    return 0
-
-
-def _migrate(a: argparse.Namespace) -> int:
-    from kvt.migrate.cli import main as migrate_main
-
-    return migrate_main(a.args)
 
 
 # ------------------------------------------------------------------------------------------------- parser
@@ -476,14 +463,6 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--speed-of", type=Path, metavar="PIPELINE",
                     help="run with this pipeline TOML's [speed] (its steps' moments_device, tensor_parallel, "
                          "prefill_chunk ...) instead of the defaults; the pair's own speed still over it")
-
-    sp = cmd("bench", _bench, "Prefill-speedup benchmark of a mapped arm (rule 6).")
-    sp.add_argument("--pair", required=True)
-    sp.add_argument("--map", required=True)
-    sp.add_argument("--eval", required=True)
-
-    sp = cmd("migrate", _migrate, "One-time migration of legacy artifacts (kvt/migrate/cli.py).")
-    sp.add_argument("args", nargs=argparse.REMAINDER)
     return p
 
 

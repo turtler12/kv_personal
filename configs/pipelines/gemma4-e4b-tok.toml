@@ -1,9 +1,6 @@
-# Gemma-4-E4B -> Gemma-4-31B, the canonical token-feature map (user 2026-10-24): type bands (stage1.band =
-# "type_abs_depth", D39) at nu 4 = the user's pick from the stage-1 sweep of s1_tad_tok_nu4 at nu 2 / 4 / 8 on the v4
-# pool (held-out boundary NLL 7.48 / 7.26 / 8.13; stats 6a6a4d28644c7945), + token features, stage 2 on
-# generic-selfstudy-v4-gemma4 (the multichat mix). screen9 at n = 100 (thinking off except zebralogic@on), the map vs the
-# E4B native (the user's bar: map > source native, per eval), the 31B native and its q-only control. The 31B
-# generate-eval natives run on OpenRouter (Crusoe bf16, D40); choice evals and the E4B local (D41).
+# Gemma-4-E4B -> Gemma-4-31B: canonical sup1k_tad_nu4_p128_tok, screen9 n = 100, vs E4B / 31B natives + q-only.
+# nu 4 = the user's pick from the s1_tad_tok_nu{2,4,8} sweep (stats 6a6a4d28644c7945).
+# allow_paid: the 31B generate-eval natives run on OpenRouter (Crusoe bf16, D40); choice evals and E4B local (D41).
 gpus = "auto"
 retries = 3
 retry_backoff_s = [60, 300, 900]

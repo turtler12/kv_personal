@@ -1,15 +1,4 @@
-# THE build rule of the stage-1 generic pool generic-mix-v1 (kvt/data/pool.py; docs/DATA.md "Stage 1 docs").
-# One rule, one build per tokenizer: every build packs the same units (the pinned candidate-units pin below: the POOL
-# side of the generic-v1 split, the old builder's sources / filters / decontamination / order) with the same rule;
-# only the token counts, and so the cut points, come from the build's tokenizer.
-#
-# A doc = consecutive units of one source joined by `joiner`, taken while the sum of the units' own token counts is
-# below `doc_tokens`, then one unit at a time until the joined (stripped) text reaches `doc_tokens` tokens; a doc over
-# `max_chars` chars is cut at a space when the cut still reaches `doc_tokens`; a source's short tail is left out.
-# Per family `docs_per_family` docs (a family with several sources rotates them in order; a source that runs dry is
-# skipped). Row i = the next doc of families[i % 5]; its id "<family>-<j:02d>~<nonce>" takes the first nonce whose
-# selection key (globals docs.namespace + `selection`, row i, stripped text) lies in the i-th of n equal key ranges,
-# so key order == file order (first 200 docs: 40 per family; next 32: 7 / 7 / 6 / 6 / 6).
+# Stage-1 generic pool generic-mix-v1 (kvt/data/pool.py; docs/DATA.md "Stage 1 docs"): one build per tokenizer.
 units = "generic-mix-units-v1"
 families = ["code", "dialogue", "web", "puzzle", "chat"]
 sources = { code = ["code"], dialogue = ["dialogue"], web = ["web"], puzzle = ["openthoughts", "kk", "fld"], chat = ["chat"] }
@@ -19,14 +8,11 @@ joiner = "\n\n"
 max_chars = 196608              # 6 x 32768: >= 32768 tokens for any doc under 6 chars / token
 selection = { dataset_name = "kvt-domain/generic-mix-v1", split = "train" }
 
-# pool pin -> the model whose tokenizer counts its docs (add_special_tokens=False, as stage-1 eligibility counts).
-# generic-mix-v1 (Qwen3-1.7B) reproduces the original 2026-10-16 file byte for byte.
-# The non-Qwen builds are LEGACY records (their pre-canonical maps): their chat docs carry the units' Qwen3 markup, so
-# the plan-time guard (kvt.config.validate.check_data_tokenizers) refuses them for any pair whose receiver renders a
-# chat unit differently; those pairs use their generic-mix-v2 build.
+# pool pin -> the model whose tokenizer counts its docs. Non-Qwen builds are legacy: their chat docs carry Qwen3 markup
+# (check_data_tokenizers refuses them for other chat formats; those pairs use generic-mix-v2).
 [builds]
 "generic-mix-v1" = "qwen3-1.7b"
 "generic-mix-v1-mistral-128b" = "mistral-128b"
 "generic-mix-v1-glm5.3" = "glm5.3"
 "generic-mix-v1-qwen3.5" = "qwen3.5-4b"          # Qwen3.5 post-trained sizes share one tokenizer
-"generic-mix-v1-gemma4" = "gemma-4-31b"         # Gemma-4-E2B / -31B share one tokenizer (tokenizer.json identical)
+"generic-mix-v1-gemma4" = "gemma-4-31b"         # Gemma-4-E2B / -31B share one tokenizer

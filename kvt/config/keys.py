@@ -169,7 +169,7 @@ def run_key(*, method: MethodConfig, source: ModelSpec, receiver: ModelSpec, doc
             rules: GlobalsConfig) -> str:
     """Key of a fitted map (``maps/<pair>/<run_key>``): every method field + seed, both identities, both training
     identities, both adapters' slot schemes, the stage-1 doc-set sha and ``stage2_inputs`` = the stage-2 data kind's
-    ``inputs_key`` mapping (``kvt/data/kinds.py``): selfstudy ``{"answers": answers_key | None (student
+    ``inputs_key`` mapping: selfstudy ``{"answers": answers_key | None (student
     continuations), "prompts": prompt_sha}``; traces ``{"train": result_key, "val": result_key}``; corpus
     ``{"docs": doc-set sha}``; None without stage 2; the globals sections of :func:`run_globals`."""
     if (method.stage2 is None) != (stage2_inputs is None):

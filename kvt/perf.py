@@ -378,8 +378,8 @@ def loop(pair: str, map_name: str) -> dict[str, object]:
     from kvt.fit import fit_inputs
     from kvt.pipeline.dag import load_context, nodes, plan
 
-    pipe = next(p for p in sorted((config_root() / "pipelines").glob("*.toml"))
-                if f'"{pair}"' in p.read_text())
+    d = config_root() / "pipelines"
+    pipe = next(p for p in (*sorted(d.glob("*.toml")), *sorted(d.glob("archive/*.toml"))) if f'"{pair}"' in p.read_text())
     out: dict[str, object] = {"pipeline": pipe.stem}
 
     def timed(name: str, fn: Callable[[], object]) -> object:

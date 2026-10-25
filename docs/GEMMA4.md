@@ -25,7 +25,7 @@ Merged into `lily-merge` on 2026-10-23 (docs/MIGRATION.md "Gemma merge").
   (`src_h_sw` / `src_h_g`; `Gemma4KvAdapter.enable_type_bands`, which also drops the unread padded `k_src` / `v_src`
   from the capture); a nu sweep takes nu up to the source's layer count ("all" = 35: each type reads min(nu, its
   count)). Recipes `s1_tad_*` / `sup1k_tad_nu<N>_p128[_tok]`,
-  pipeline `configs/pipelines/gemma4-tad.toml` (E4B -> 31B; its SIZING note).
+  pipeline `configs/pipelines/archive/gemma4-tad.toml` (E4B -> 31B; its SIZING note).
 
 ## The canonical setup
 

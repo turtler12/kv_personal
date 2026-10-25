@@ -1,41 +1,31 @@
-# Named eval suites. An entry is a DATASET (its thinking mode(s) = the job's `think`) or a pinned eval
-# "<dataset>@<mode>" (that mode whatever `think` says). A job's / pipeline's `evals` names datasets, pinned evals and
-# suites; suite names are never dataset names.
+# Named eval suites: entries are datasets (mode = the job's `think`) or pinned "<dataset>@<mode>"; never dataset names.
 
 [suites]
-# The 18 evals of the 1013_p1-style plot (old tools/plot_1013_p1.py SUPER), in plot order (every mode pinned).
+# 1013_p1 plot evals, in plot order.
 full18 = ["hellaswag@off", "piqa@off", "arc@off", "zebralogic@on", "quality@off", "contractnli@off", "bamboo@off",
           "longhealth@off", "longbench2@off", "quality@on", "contractnli@on", "bamboo@on", "longhealth@on",
           "longbench2@on", "deveval@off", "qmsum@off", "math500@off", "bcb@off"]
-# The receiver ladder (1.7B -> 4B / 8B / 14B / 32B): full18 + the reasoning-on code evals of
-# old tools/plot_receiver_ladder.py --with-think-code (DevEval / BCB with thinking).
+# Receiver ladder: full18 + DevEval / BCB thinking on.
 ladder = ["hellaswag@off", "piqa@off", "arc@off", "zebralogic@on", "quality@off", "contractnli@off", "bamboo@off",
           "longhealth@off", "longbench2@off", "quality@on", "contractnli@on", "bamboo@on", "longhealth@on",
           "longbench2@on", "deveval@off", "qmsum@off", "math500@off", "bcb@off", "deveval@on", "bcb@on"]
-# The 13 datasets of the 1018 Mistral study (old tools/mistral1018_pod/full_evals.sh, plot_1018_mistral.py) and of the
-# Qwen ladder; with think = ["off"] ZebraLogic is the never-thinking receiver's visible-CoT protocol (zebralogic@off).
+# 1018 Mistral study; with think = ["off"] ZebraLogic runs the visible-CoT protocol.
 mistral13 = ["hellaswag", "piqa", "arc", "zebralogic", "quality", "contractnli", "bamboo", "longhealth", "longbench2",
              "deveval", "qmsum", "math500", "bcb"]
-# The Qwen ladder suite of record since 2026-10-21 (user decision): mistral13 with ZebraLogic pinned thinking-on; with
-# think = ["off"] every other dataset thinks off.
+# Qwen ladder suite of record: mistral13 with ZebraLogic pinned thinking on.
 core13 = ["hellaswag", "piqa", "arc", "zebralogic@on", "quality", "contractnli", "bamboo", "longhealth", "longbench2",
           "deveval", "qmsum", "math500", "bcb"]
-# A small first set (e.g. a pipeline's evals = ["screen6"]): one dataset per family of core13 (short choice, long QA
-# x2, code, math, reasoning), no paid judge.
+# One dataset per core13 family, no paid judge.
 screen6 = ["arc", "quality", "longbench2", "deveval", "math500", "zebralogic@on"]
-# screen6 + the two synthetic long-context evals (fair-evals, 2026-10-22): RULER and OpenAI MRCR, thinking off. The
-# list order is the canonical run order (user 2026-10-24; kvt.pipeline.dag.Dag.order): DevEval first, then RULER and
-# MRCR, the short / long QA, MATH-500, ZebraLogic (thinking on, the longest decode) last.
+# List order = run order (kvt.pipeline.dag.Dag.order); ZebraLogic (longest decode) last.
 screen8 = ["deveval", "ruler", "mrcr", "arc", "quality", "longbench2", "math500", "zebralogic@on"]
-# screen8 + LoCoMo (user 2026-10-24: "screen9 include locomo"): the canonical suite from now on; LoCoMo sits next to
-# MRCR (the two long multi-turn chat evals), ZebraLogic stays last.
+# The canonical suite (screen8 + LoCoMo); order = run order.
 screen9 = ["deveval", "ruler", "mrcr", "locomo", "arc", "quality", "longbench2", "math500", "zebralogic@on"]
-# The long-conversation evals (user 2026-10-24): OpenAI MRCR + LoCoMo, both real multi-turn chats, thinking off.
-# Whether LoCoMo joins screen8 is open (user).
+# Long multi-turn chat evals.
 longchat = ["mrcr", "locomo"]
-# Thinking always on (GLM-5.3 has no thinking-off mode): every dataset with a thinking-on protocol.
+# For receivers with no thinking-off mode (GLM-5.3).
 think_only = ["zebralogic@on", "quality@on", "contractnli@on", "bamboo@on", "longhealth@on", "longbench2@on",
               "deveval@on", "qmsum@on", "math500@on", "bcb@on"]
-# The thinking-off datasets with no visible-CoT protocol, for receivers without a thinking toggle.
+# Thinking-off datasets without visible CoT, for receivers with no thinking toggle.
 off12 = ["hellaswag", "piqa", "arc", "quality", "contractnli", "bamboo", "longhealth", "longbench2", "deveval", "qmsum",
          "math500", "bcb"]

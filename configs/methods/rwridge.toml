@@ -1,4 +1,4 @@
-# Retrieval-weighted ridge (archived method; old rwridge.RWRidgeConfig defaults), on the generic doc set.
+# Retrieval-weighted ridge (archived method; old RWRidgeConfig defaults) on the generic doc set.
 extends = "_generic-docs"
 stage2 = "none"
 [stage1]

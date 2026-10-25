@@ -1,13 +1,10 @@
-# GLM-4.7-Flash (glm4_moe_lite: MLA, 47 layers, latent 512 + rope key 64, RoPE theta 1e6; 31.2B MoE, bf16).
-# Pin: old kvt/registry.py. Tokenizer = GLM-5.3's (byte-identical tokenizer.json, vocab 154,880; old glm5.TOKENIZER_NAME).
-# Chat = its OWN template (native arms); mapped arms prefill in the receiver's format. The rope_k slot is GLM's
-# interleaved RoPE written de-interleaved, stripped exactly by the half-split rotation (glm5_map.py:5-9).
-# Thinking always on (1018 user decision); raw sequences open with [gMASK]<sop>.
+# GLM-4.7-Flash: glm4_moe_lite MLA (latent 512 + rope key 64), 47 layers, 31.2B MoE bf16; thinking always on.
 label = "GLM-4.7-Flash"
 hf_id = "zai-org/GLM-4.7-Flash"
 revision = "7dd20894a642a0aa287e9827cb1a1f7f91386b67"
 adapter = "mla_dsa"
 adapter_options = {}
+# Tokenizer = GLM-5.3's (byte-identical tokenizer.json); mapped arms prefill in the receiver's chat format.
 tokenizer_id = "zai-org/GLM-5.3"
 tokenizer_revision = "ba32f8c19c8738e2c57c71798c601d477a7bf844"
 chat = "glm4_flash"
@@ -16,13 +13,13 @@ thinking = "always"
 seq_prefix = ["[gMASK]", "<sop>"]
 weights = "bf16"
 fp8_bwd_dtype = "none"
+# rope_k: GLM's interleaved RoPE stored de-interleaved, stripped exactly by the half-split rotation.
 rope = { rope_k = "half", latent = "none" }
 geometry = { layers = 47, latent = 512, rope_k = 64 }
 context_max = 202752          # pinned config max_position_embeddings (#32)
 hf_cache = "disk"
-# Sampling = the Qwen3-card profile every run of this model has used (the old global reason.SAMPLING / _NOTHINK),
-# kept so its answer sets and results keep their keys; NOT this model's own card values.
+# Sampling = the legacy Qwen3-card profile, NOT this model's card: changing it re-keys its answer sets and results.
 sampling.think = { temperature = 0.6, top_p = 0.95, top_k = 20, min_p = 0.0, presence_penalty = 0.0 }
 sampling.nothink = { temperature = 0.7, top_p = 0.8, top_k = 20, min_p = 0.0, presence_penalty = 0.0 }
-weight_gb = 59.89             # resident weights as loaded (meta build; GPU layouts)
+weight_gb = 59.89             # GB resident as loaded (meta build)
 prefill_chunk = 2048

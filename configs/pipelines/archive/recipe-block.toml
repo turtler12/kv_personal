@@ -1,0 +1,30 @@
+# Recipe block, Qwen3-1.7B: one-knob stage-2 arms vs sup1k_tok / sup1k_tok_copy on 8B; sup1k vs sup1k_tok on 14B.
+gpus = "auto"
+retries = 3
+retry_backoff_s = [60, 300, 900]
+allow_paid = false
+screen_n = 100
+evals = ["ruler", "mrcr", "arc", "quality"]
+think = ["off"]
+pass = "full"
+
+[speed]                              # speed only, never keyed
+moments_checkpoint_docs = 1000
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-8b"
+maps = ["sup1k_tok", "sup1k_tok_copy", "sup1k_tok_tasks", "sup1k_tok_tasks_qn", "sup1k_tok_chain", "sup1k_tok_r64", "sup1k_tok_copy_r64"]
+controls = []
+arms = ["map:*"]
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-14b"
+maps = ["sup1k", "sup1k_tok"]
+controls = []
+evals = ["screen8"]
+arms = ["native:source", "map:*", "native:receiver"]
+
+[[plots]]
+name = "qwen1.7b-8b-recipe-block"
+pairs = ["qwen3-1.7b__qwen3-8b"]
+arms = ["natives", "generic"]

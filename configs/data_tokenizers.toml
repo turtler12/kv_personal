@@ -1,18 +1,9 @@
-# The model whose tokenizer counted each data source that records no tokenizer fingerprint of its own (lily-merge
-# 2026-10-23, decision 4: nothing defaults to a Qwen tokenizer). kvt.config.validate.check_data_tokenizers refuses, at
-# plan time, a pair whose receiver tokenizer differs from the one a source was counted with. Pool pins name their
-# model in configs/pools/*.toml [builds]; prompt sets in configs/prompts/<set>.toml provenance.count_tokenizer.
+# Which tokenizer counted each data source; check_data_tokenizers refuses pairs whose receiver tokenizer differs.
 
-# taskdata/<bench>-v1.json task pools (task stage-1 docs, task traces / controls) and the configs/methods/_tasks.toml
-# counts: built with Qwen3-1.7B counts and the Qwen head (docs/TOKENIZER_ISSUES.md). Per-tokenizer task data is a later
-# build (docs/MIGRATION.md); until then only pairs with this tokenizer run task maps / controls.
+# taskdata/<bench>-v1.json: Qwen3-counted, so only Qwen3-tokenizer pairs run task maps (docs/TOKENIZER_ISSUES.md).
 taskdata = "qwen3-1.7b"
 
-# The pinned tokenizers' fingerprints (kvt.models.registry.tokenizer_fingerprint of each model's tokenizer_id @
-# tokenizer_revision), so the plan-time guard needs no tokenizer files for these models; a model not listed is
-# fingerprinted from its cached files (and left unchecked, with a warning, when they are not cached).
-# tests/config/test_data_tokenizer_guard.py recomputes every entry whose files are cached. Qwen3 sizes share one
-# tokenizer, Ministral-3B pins the 128B's, GLM-4.7-Flash pins GLM-5.3's.
+# kvt.models.registry.tokenizer_fingerprint at the pinned revision; recheck: tests/config/test_data_tokenizer_guard.py.
 [fingerprints]
 "qwen3-1.7b" = "2eb4363eec701dc7"
 "qwen3-4b" = "2eb4363eec701dc7"
@@ -23,19 +14,15 @@ taskdata = "qwen3-1.7b"
 "mistral-128b" = "d80161d12491b5df"
 "glm4.7-flash" = "4bcd6aa8e95b9f15"
 "glm5.3" = "4bcd6aa8e95b9f15"
-# Qwen3.5 sizes and Qwen3.8-27B: one fingerprint (computed on the pod from the pinned revisions, lily-merge track C)
 "qwen3.5-0.8b" = "0ca095440a3ae55e"
 "qwen3.5-2b" = "0ca095440a3ae55e"
 "qwen3.5-4b" = "0ca095440a3ae55e"
 "qwen3.5-9b" = "0ca095440a3ae55e"
 "qwen3.5-27b" = "0ca095440a3ae55e"
 "qwen3.8-27b" = "0ca095440a3ae55e"
-# Gemma-4-31B (the Gemma pairs' receiver; computed on the pod from the pinned revision, the gemma4 pins' manifests)
 "gemma-4-31b" = "cb7cebd439ad854e"
 
-# The chat format each units pin stores its chat units in (lily-merge 2026-10-23, decision 6): the old builder
-# rendered every AM exchange (prompt, <think> reasoning, answer) in the Qwen3 template. kvt.data.chatunits reads them
-# back into messages with that format's fields (losslessly), so each build renders them in its own receiver format.
+# The chat format each units pin stores its chat units in (kvt.data.chatunits parses them back into messages).
 [chat_units]
 "generic-mix-units-v1" = "qwen3"
 "generic-selfstudy-chat-units-v1" = "qwen3"
@@ -43,4 +30,4 @@ taskdata = "qwen3-1.7b"
 
 # Evals whose item set was generated in one tokenizer: bench -> {data pin -> model}.
 [benches.ruler_gen]
-"eval-ruler-mistral" = "mistral-128b"   # RULER generated with the Mistral-Medium-3.5-128B tokenizer (ruler_mistral)
+"eval-ruler-mistral" = "mistral-128b"

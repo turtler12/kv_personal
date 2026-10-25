@@ -1,0 +1,39 @@
+# Ministral-3B -> Mistral-128B long docs, rounds 0 + 1: stage 1 on fewer, longer natural docs vs 200 x 32,768.
+gpus = "auto"
+retries = 1                          # fail fast: a 256k OOM does not heal by retrying
+retry_backoff_s = [60]
+allow_paid = false
+screen_n = 455                       # 5 per (task, window) cell of ruler_mistral (13 x 7 x 5)
+evals = ["ruler_mistral", "mrcr"]
+think = ["off"]
+pass = "screen"
+
+[[jobs]]                             # round 0: R0 + B0
+pair = "ministral-3b__mistral-128b"
+maps = ["sup1k_nu16", "s1_nu16"]
+controls = []
+arms = ["native:source", "native:receiver", "qonly:receiver", "map:*"]
+
+[[jobs]]                             # round 1: E1, E2 (stage-1-only, longdoc-v1)
+pair = "ministral-3b__mistral-128b"
+maps = ["s1_ld200x32k", "s1_ld25x256k"]
+controls = []
+arms = ["map:*"]
+
+[[plots]]
+name = "ministral-3b_mistral-128b-longdoc"
+pairs = ["ministral-3b__mistral-128b"]
+arms = ["natives", "generic", "qonly"]
+
+[speed]                              # speed only, never keyed (docs/TP.md)
+# The fp64 stage-1 moment sums (49.7 GB for this pair, the same at any doc length) on the HOST, sharded over the TP
+# ranks' hosts (kvt.stats.moments.plan_for): "auto" may put them on every rank's GPU next to a 262,144-token capture
+# (the 0.8-of-free rule does not reserve the capture's peak), which would OOM; the stats steps are sized for the
+# capture alone (kvt.models.placement.step_need; the plan warns under any other value). Host sums: CPU solve (minutes).
+moments_device = "cpu"
+# No mid-capture moment checkpoints (> every n_train here): each would be another ~49.7 GB (x2 while replaced) in
+# /root/kvt/resume (= /dev/shm/kvt_resume), which /dev/shm cannot hold beside the stats. A crashed capture restarts.
+moments_checkpoint_docs = 1000
+tensor_parallel = 4                  # the 128B head-sharded over the 4 H200s for every step (the 262,144 capture fits
+                                     # TP 4 with the "capture" working set; mapped 256k evals need it)
+prefill_chunk = 8192                 # chunked prefills at long context (the models' own setting is unchunked)

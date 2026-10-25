@@ -1,21 +1,5 @@
-# THE build rule of the stage-1 pool generic-mix-v1-retr (kvt/data/pool.py): generic-mix-v1 with a 6th family,
-# "retrieval", so stage 1 sees the same source distribution as the generic-selfstudy-retr stage-2 prompt set. ONE knob vs
-# generic-mix-v1: the family mix. Same units pin, packing, joiner, max_chars and doc_tokens for code / dialogue / web /
-# puzzle / chat (their docs are the first 40 of each family of the generic-mix-v1 build with the same tokenizer); the
-# same doc count is used by the stage-1 recipes (n_train 200 + n_select 32 = the first 232 docs in key order).
-#
-# Rows: row i = families[i % 6] (6 x 40 = 240 docs; ids "<family>-<j:02d>~<nonce>" ground so key order == file order),
-# so the first 200 docs are 34 code / 34 dialogue / 33 web / 33 puzzle / 33 chat / 33 retrieval and the next 32 are
-# 5 / 5 / 6 / 6 / 5 / 5; 8 docs spare.
-#
-# A retrieval doc (kvt/data/retrieval_gen.py dense_records + kvt/data/pool.py retrieval_docs): ONE FineWeb-long haystack
-# (the [retrieval] haystack pin's web units on `sides`, never a doc of a stage-1 pool pin or of a web / retrieval row
-# of the listed prompt sets, in sha256(salt \0 haystack \0 uid) order; the first whose head reaches the need) with
-# synthetic records inserted densely at paragraph / sentence boundaries: fact groups of the four subtypes in turn
-# (key -> high-entropy value with look-alike keys, multi-hop reference chains, ordinal near-duplicate records, labelled
-# items) -- one record per D tokens, D drawn per doc uniform in density_tokens_per_record -- and the haystack head
-# sized so the doc reaches doc_tokens (+ margin) tokens of the build's tokenizer. No question (stage 1 reads documents
-# only). The records / would-be questions / answers of every doc are in the pin's sidecar retrieval_docs.json.
+# Stage-1 pool generic-mix-v1-retr (kvt/data/pool.py): generic-mix-v1 + a 6th "retrieval" family; one knob: the mix.
+# Retrieval doc = FineWeb haystack + dense synthetic records (kvt/data/retrieval_gen.py). 6 x 40 docs >= 200 + 32 used.
 units = "generic-mix-units-v1"
 families = ["code", "dialogue", "web", "puzzle", "chat", "retrieval"]
 sources = { code = ["code"], dialogue = ["dialogue"], web = ["web"], puzzle = ["openthoughts", "kk", "fld"], chat = ["chat"], retrieval = ["retrieval"] }

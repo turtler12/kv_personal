@@ -9,7 +9,7 @@ pair; same docs, nu 8, stage 2 (rank-16 KL adapter on v1 self-study answers), se
   MRCR) for Qwen3-1.7B -> 4B / 8B / 14B, sup1k (light) vs sup1k_tok (medium) vs natives.
 * `qwen3-1.7b_qwen3-{4b,8b,14b}.png` — the same per pair; `*_by-length.png` — score vs prefill length per eval.
 
-Source: `configs/pipelines/tokfeat-ladder.toml` (runs/tokfeat-ladder/plots/). Paired deltas sup1k_tok - sup1k
+Source: `configs/pipelines/archive/tokfeat-ladder.toml` (runs/tokfeat-ladder/plots/). Paired deltas sup1k_tok - sup1k
 (* = 95% CI excludes 0): RULER +.069* (4B) / +.058* and +.049* (8B, two seeds) / +.056* (14B); MRCR +.026 / +.096*,
 +.058 / +.046; short tasks small and mostly n.s. (screen6 mean about -.01 to -.02; ARC / QuALITY -.038* at 4B).
 Multi-hop (RULER variable tracking) stays ~.20 for every map. Details: reports/1023_datamix_round4.md, round5.md.

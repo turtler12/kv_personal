@@ -1,7 +1,4 @@
-# Shared A+FT recipe (old kvt/sft_small.py train, 1015; reports/1015_finetune_vs_transfer.md): full fine-tune of the
-# source on the task's train items, generating alone; AdamW wd 0.01, clip 1.0, cosine over 3 epochs with 5% warmup.
-# Per task: the eval whose prompts it trains on, the kept epoch (picked on val; fixed E* = 3 on BAMBOO / LongHealth /
-# LongBench v2) and the eff batch (old rule "8 below 500 targets, else 16"), from tools/ft1015/plot_cfgs_1015.json.
+# Shared A+FT recipe: full fine-tune of the source on the task's train items (AdamW, cosine, 3 epochs, 5% warmup).
 kind = "sft"
 task = "{bench}"
 prompts_eval = "{prompts_eval}"

@@ -1,12 +1,5 @@
-# Short-context QA datasets (thinking off only). Option-text continuation, mean token NLL argmin (old
-# evaluate_benchmark._score, --option-format text); n = the first 500 rows (old --examples 500). split = full: short QA
-# rows have no context piece, so the mapped arm maps the whole prompt (critic #14). chance = 1 / options where the
-# option count is fixed (BENCHMARKS.md); "none" where it varies per question (ARC 3-5): the plot computes it from the
-# scored items as old tools/chance_levels.py did.
-# Format (kvt.config.load, "evals"): one table per DATASET with its thinking `modes` and two length tags, `input`
-# (prompt / context length) and `output` (output length with reasoning off; reasoning on = long), both only on the
-# dataset's own table. Each mode's protocol = the dataset's shared fields overlaid by its [<dataset>.off] /
-# [<dataset>.on] table (file [defaults] and [defaults.off] / [defaults.on] below each). Eval id: "<dataset>@<mode>".
+# Short-context multiple-choice QA, thinking off: option-text continuation scored by mean token NLL.
+# split = full: no context piece, the mapped arm maps the whole prompt (critic #14). chance "none": option count varies.
 
 extends = "_defaults"
 

@@ -1,13 +1,10 @@
-# Ministral-3-3B-Instruct-2512-BF16: the TEXT model of a Mistral3ForConditionalGeneration checkpoint (tf5 native
-# ``ministral3``: Mistral + Llama-4 query scaling beta 0.1 after RoPE; cached K/V are plain RoPE'd keys). GQA 8 KV heads
-# x 128, half-split RoPE theta 1e6 with yarn (factor 16, attention_scaling 1.0). Pin: old kvt/registry.py.
-# Tokenizer AND chat = the RECEIVER's (Mistral-Medium-3.5-128B): every Mistral arm sees identical ids (critic #25).
-# Raw sequences open with <s> (the attention sink); reasoning_effort "none", no thinking toggle.
+# Ministral-3-3B-Instruct-2512 (text model of Mistral3ForConditionalGeneration): GQA 8 x 128, yarn RoPE; bf16.
 label = "Ministral-3-3B"
 hf_id = "mistralai/Ministral-3-3B-Instruct-2512-BF16"
 revision = "b6d637bef2393152b3da2b2fde72eecdee30557e"
 adapter = "gqa"
 adapter_options = {}
+# Tokenizer AND chat = the receiver's (Mistral-Medium-3.5-128B) so every Mistral arm sees identical ids (critic #25).
 tokenizer_id = "mistralai/Mistral-Medium-3.5-128B"
 tokenizer_revision = "22b2b868a15677cfa6061277ed2f653d1349a9ab"
 chat = "mistral3"
@@ -20,11 +17,10 @@ rope = { k = "half", v = "none" }
 geometry = { layers = 26, kv_heads = 8, head_dim = 128 }
 context_max = 262144          # pinned config max_position_embeddings (#32)
 hf_cache = "shm"
-# Sampling = the Qwen3-card profile every run of this model has used (the old global reason.SAMPLING / _NOTHINK),
-# kept so its answer sets and results keep their keys; NOT this model's own card values.
+# Sampling = the legacy Qwen3-card profile, NOT this model's card: changing it re-keys its answer sets and results.
 sampling.think = { temperature = 0.6, top_p = 0.95, top_k = 20, min_p = 0.0, presence_penalty = 0.0 }
 sampling.nothink = { temperature = 0.7, top_p = 0.8, top_k = 20, min_p = 0.0, presence_penalty = 0.0 }
-weight_gb = 6.86              # resident weights as loaded (meta build; GPU layouts)
+weight_gb = 6.86              # GB resident as loaded (meta build)
 prefill_chunk = "none"
 skip_modules = ["vision_tower", "multi_modal_projector"]
 weight_key_remap = { "language_model.model." = "model.", "language_model.lm_head." = "lm_head." }

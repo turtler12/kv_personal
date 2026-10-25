@@ -1,11 +1,10 @@
-# Top-k ridge (old method "ridge"): top-k source layers by single-source R^2, canonical k rule. Docs swapped from the old
-# FineWeb run to the generic-mix-v1 set (DECISIONS #29).
+# Top-k ridge: top-k source layers by single-source R^2, canonical k rule; generic-mix doc set (DECISIONS #29).
 extends = "_generic-docs"
 stage2 = "none"
 [stage1]
 kind = "topk_ridge"
 lam = 0.01
-score_lam = 1e-06               # layer-scoring probe lambda (old learn.py:34)
+score_lam = 1e-06               # layer-scoring probe lambda
 score_slots = ["k", "v"]        # layer score = (key R^2 + value R^2) / 2
 k_candidates = [1, 2, 4]
-center = true                   # old ridge.py:113
+center = true

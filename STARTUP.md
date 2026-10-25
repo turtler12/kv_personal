@@ -23,9 +23,9 @@ as JSON; `show methods kvlingo` keeps the `"{pool}"` / `"{prompts}"` slots a pai
 
 ```
 source scripts/env.sh                                   # on a pod: KVT_HOT / KVT_DURABLE, venv, HF caches
-python -m kvt run configs/pipelines/ladder-qwen1.7b.toml --plan     # the DAG and every plan error; nothing runs
-python -m kvt run configs/pipelines/ladder-qwen1.7b.toml            # run (resumable; each step keyed by its inputs)
-python -m kvt status configs/pipelines/ladder-qwen1.7b.toml         # what runs, what is done
+python -m kvt run configs/pipelines/archive/ladder-qwen1.7b.toml --plan     # the DAG and every plan error; nothing runs
+python -m kvt run configs/pipelines/archive/ladder-qwen1.7b.toml            # run (resumable; each step keyed by its inputs)
+python -m kvt status configs/pipelines/archive/ladder-qwen1.7b.toml         # what runs, what is done
 ```
 A fresh pod: `bash /root/kvc/scripts/pod_setup.sh configs/pipelines/<p>.toml` (venv, weights, data, plan, runner).
 To iterate, edit the pipeline's `evals` / `think` / `pass` and `--replan` (docs/RUN.md). A plan refuses data counted

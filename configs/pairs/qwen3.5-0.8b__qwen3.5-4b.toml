@@ -1,29 +1,14 @@
-# Qwen3.5-0.8B -> Qwen3.5-4B (Gated DeltaNet hybrid, branch qwen35-mapper; scratchpads/qwen35/PLAN.md): one tokenizer,
-# local HF bf16. Stage-1 docs: the generic-mix pool ([data].pool) built with the Qwen3.5 tokenizer (configs/pools/generic-mix-v2.toml),
-# 32768 tokens each in that tokenizer (map_override below: each tokenizer its own doc set). Its map recipes (stage-1 nu
-# counts BLOCKS of (L, L, L, F) on this pair, kvt/methods/reldepth_ridge.py reldepth_bands) are the Qwen3.5 section of
-# configs/recipes.toml; evals, maps and arms are the pipeline's (configs/pipelines/qwen3.5.toml).
+# Qwen3.5-0.8B -> Qwen3.5-4B (Gated DeltaNet hybrid; configs/pipelines/qwen3.5.toml): one tokenizer, local HF bf16.
+# Stage-1 nu counts BLOCKS of (L, L, L, F) layers (reldepth_bands; Qwen3.5 section of configs/recipes.toml).
 source = "qwen3.5-0.8b"
 receiver = "qwen3.5-4b"
 
-# The pair's own data pins (required; lily-merge 2026-10-23, decision 4; docs/MIGRATION.md pin table): pool = its
-# build of the generic-mix-v2 rule (configs/pools/generic-mix-v2.toml [builds]: v1's rule, chat units rendered in the
-# receiver's chat format), prompts = generic-selfstudy-v1's rule counted in the receiver's own tokenizer and chat head,
-# the pool's documents excluded by identity (configs/prompts/<prompts>.toml). Until track C: generic-mix-v1-<tok> and
-# the Qwen-counted generic-selfstudy-v1 (legacy maps keep those keys).
-# v3 (user decision 2026-10-24, D43): the pair's generic-mix-v4-* / generic-selfstudy-v4-* pins = its v2 pins (Qwen3:
-# v1) + the 6th family multichat (real multi-turn chats in the receiver's template, configs/pools/generic-mix-v3.toml,
-# configs/prompts/<prompts>.toml); maps fitted on the older pins keep their old keys as legacy records.
-# v4 (user 2026-10-24, "the clean data"): the same rules on the junk-filtered units pin wildchat-multichat-units-v2;
-# the v3 pins stay as legacy.
+# Data pins (docs/MIGRATION.md, D43): counted in this pair's tokenizer; changing one re-keys every map fitted on it.
 [data]
 pool = "generic-mix-v4-qwen3.5"
 prompts = "generic-selfstudy-v4-qwen3.5"
 
 [backends]
-# Backends (2026-10-24 agent default, open for review; docs/CANONICAL_RECIPE.md decision log): "auto" = the model
-# card's pinned OpenRouter endpoint (configs/models/<m>.toml `openrouter`) when it names one, else local "hf". A
-# native's backend runs its GENERATE evals; CHOICE evals (option NLL: OpenRouter returns no prompt logprobs) always
-# score natives locally on hf (kvt.evals.arms.native_backend).
+# "auto" = the model card's pinned OpenRouter endpoint, else local hf; choice evals always score natives on hf.
 answers = "auto"
 natives = { "qwen3.5-0.8b" = "auto", "qwen3.5-4b" = "auto" }

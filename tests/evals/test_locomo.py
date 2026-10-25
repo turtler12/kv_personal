@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 from h_evals_util import RULES
 
-from kvt.config.load import load_evals, load_model
+from kvt.config.load import load_evals, load_model, pipeline_path
 from kvt.evals.base import BenchItem, ResultRow
 from kvt.evals.benches.core import Record
 from kvt.evals.benches.locomo import CATEGORY, LOCOMO_FILE, LOCOMO_PIN, LocomoBench, build_pin, subset_order
@@ -297,7 +297,7 @@ def test_ladder_plans_with_locomo(monkeypatch: pytest.MonkeyPatch) -> None:
     from kvt.pipeline.dag import load_context, plan
 
     monkeypatch.setenv("HF_HUB_OFFLINE", "1")
-    ctx = load_context(Path(__file__).resolve().parents[2] / "configs" / "pipelines" / "ladder-qwen1.7b.toml",
+    ctx = load_context(pipeline_path("ladder-qwen1.7b"),
                        gpus=Gpus.parse("4x141"))
     jobs = tuple(dataclasses.replace(j, evals=("locomo",), think=("off",)) for j in ctx.pipeline.jobs)
     dag = plan(dataclasses.replace(ctx, pipeline=dataclasses.replace(ctx.pipeline, evals=("locomo",), jobs=jobs)))

@@ -1,0 +1,27 @@
+# Gemma-4-E4B -> Gemma-4-31B type bands (D39): stage-1 sweep nu {2, 4, 8, 35}, plain and + token features.
+# SIZING: fp64 moment sums 225 GB plain / 250 GB + tokens on a 503 GB host: fits only without mid-pass checkpoints.
+gpus = "auto"
+retries = 3
+retry_backoff_s = [60, 300, 900]
+allow_paid = true     # the 31B's generate-eval natives on OpenRouter (D40)
+screen_n = 100
+evals = ["deveval"]                  # side column only: the sweep is selected by the held-out val loss
+think = ["off"]
+pass = "screen"
+
+[speed]                              # speed only, never keyed
+moments_device = "cpu"
+moments_checkpoint_docs = 1000       # no mid-pass checkpoint (see SIZING)
+tensor_parallel = 2
+
+[[jobs]]
+pair = "gemma-4-e4b__gemma-4-31b"
+maps = ["s1_tad_nu2", "s1_tad_nu4", "s1_tad_nu8", "s1_tad_nuall",
+        "s1_tad_tok_nu2", "s1_tad_tok_nu4", "s1_tad_tok_nu8", "s1_tad_tok_nuall"]
+controls = []
+arms = ["map:*", "native:receiver"]
+
+[[plots]]
+name = "gemma-4-e4b_gemma-4-31b-tad"
+pairs = ["gemma-4-e4b__gemma-4-31b"]
+arms = ["natives", "generic"]

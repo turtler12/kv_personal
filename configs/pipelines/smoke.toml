@@ -1,20 +1,13 @@
-# GPU smoke pipeline (PLAN phase 4 step 3; S4 / S5 / S6): one tiny fit per model family through the real runner
-# (answers / stats -> fit -> natives -> screen -> score -> plot), Qwen / Mistral side by side, plus every method (and
-# the canonical gqa token-feature path, smoke_tok) and both controls once on the 0.6B -> 1.7B method-smoke pair
-# (DECISIONS #9). The "smoke" map of each pair =
-# configs/methods/kvlingo-smoke.toml (4 stage-1 docs x 2k, 8 stage-2 examples, 4 steps). Retries are short so the
-# injected crash of S6 is retried within minutes.
-# No paid steps (DECISIONS #4): allow_paid = false, so `kvt run --plan` refuses any OpenRouter call. That is why the GLM
-# pair is NOT a job here: its answer set and natives are pinned OpenRouter generations; the GLM smokes (S3) run through
-# `kvt smoke` on the pod. Each job screens 2 evals of its pair at screen_n 10 (PLAN S6: "2 evals, screen_n 10"), all
-# local (no QMSum judge).
-gpus = "auto"                        # every visible GPU (step GPUs derive from their memory; --plan lists the layouts)
+# GPU smoke: one tiny fit per model family through the real runner + every method and both controls once (DECISIONS #9).
+# No paid steps (allow_paid = false), so the GLM pair (OpenRouter-pinned answers) smokes via `kvt smoke` on the pod.
+gpus = "auto"
 retries = 3
+# short (seconds) so the injected crash of S6 is retried within minutes
 retry_backoff_s = [10, 30, 60]
 allow_paid = false
 screen_n = 10
-pass = "screen"                      # PLAN S6: screen only (2 evals per job, screen_n 10)
-think = ["off"]                      # every job; zebralogic@on pinned where the receiver thinks
+pass = "screen"
+think = ["off"]
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-4b"

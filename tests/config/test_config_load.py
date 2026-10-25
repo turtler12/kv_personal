@@ -249,8 +249,7 @@ def test_pipeline(cfg_root: Path) -> None:
           .replace('screen_n = "none"', "screen_n = 10").replace('evals = ["core"]', 'evals = ["quality"]'))
     smoke = L.load_pipeline(cfg_root / "pipelines/smoke.toml")
     assert not smoke.allow_paid and smoke.screen_n == 10 and smoke.jobs[0].evals == ("quality",)
-    for old, new, msg in (("allow_paid = true\n", "", "allow_paid"),          # explicit: never assumed
-                          ('evals = ["core"]\n', "", "has no evals: set the job's evals or the pipeline's"),
+    for old, new, msg in (('evals = ["core"]\n', "", "has no evals: set the job's evals or the pipeline's"),
                           ('evals = ["core"]', "evals = []", "evals: non-empty"),
                           ('think = ["off"]\n', "", "has no think: set the job's think or the pipeline's"),
                           ('think = ["off"]', 'think = ["maybe"]', "think"),
@@ -265,7 +264,7 @@ def test_pipeline_evals_and_pass(cfg_root: Path) -> None:
     """A job without ``evals`` / ``think`` runs the pipeline's; ``pass`` (TOML) is the ``pass_`` field, else globals
     runner."""
     assert L.load_pipeline(cfg_root / "pipelines/pod.toml").pass_ is None
-    assert L.load_globals(root=cfg_root).runner.pass_ == "full"
+    assert L.load_globals(root=cfg_root).runner.pass_ == "screen"
     text = (cfg_root / "pipelines/pod.toml").read_text().replace('evals = ["core"]\nthink = ["off"]\n', "")
     job2 = ('[[jobs]]\npair = "tiny-a__tiny-b"\nmaps = []\ncontrols = []\nevals = ["hellaswag"]\n'
             'arms = ["native:source"]\n')
@@ -277,6 +276,21 @@ def test_pipeline_evals_and_pass(cfg_root: Path) -> None:
     reg = L.load_evals(root=cfg_root)
     assert pipe.jobs[0].eval_ids(reg) == ("quality@on", "quality@off", "deveval@off")  # deveval has no "on"
     assert pipe.jobs[1].eval_ids(reg) == ("hellaswag@off",)
+    _round_trip(pipe)
+
+
+def test_pipeline_defaults(cfg_root: Path) -> None:
+    """A pipeline needs only evals + think and its jobs' pairs: the rest defaults (globals [runner] for retries)."""
+    write(cfg_root, "pipelines/min.toml", 'evals = ["core"]\nthink = ["off"]\n[[jobs]]\npair = "tiny-a__tiny-b"\n'
+          'maps = ["sup1k"]\n[[jobs]]\npair = "tiny-a__tiny-b"\n')
+    pipe, runner = L.load_pipeline(cfg_root / "pipelines/min.toml"), L.load_globals(root=cfg_root).runner
+    assert (pipe.gpus, pipe.allow_paid, pipe.screen_n, pipe.pass_) == ("auto", False, None, None)
+    assert (pipe.retries, pipe.retry_backoff_s) == (runner.retries, runner.retry_backoff_s)
+    assert [(j.maps, j.controls, j.arms) for j in pipe.jobs] == [
+        (("sup1k",), (), ("native:source", "map:*", "native:receiver", "qonly:receiver")),
+        ((), (), ("native:source", "native:receiver", "qonly:receiver"))]
+    assert pipe.plots == (s.PlotConfig(name="tiny-a__tiny-b", pairs=("tiny-a__tiny-b",),
+                                       arms=("natives", "generic", "qonly")),)
     _round_trip(pipe)
 
 

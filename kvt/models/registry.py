@@ -18,16 +18,11 @@ from typing import TYPE_CHECKING
 from kvt import paths
 from kvt.config.load import load_model, load_models
 from kvt.config.schema import ModelSpec, SpeedConfig
+from kvt.models import ADAPTERS
 from kvt.models.base import AdapterKind, CacheSpec, ModelAdapter, Placement
 
 if TYPE_CHECKING:
     from transformers import PretrainedConfig, PreTrainedTokenizerBase
-
-ADAPTERS: dict[AdapterKind, str] = {"gqa": "kvt.models.gqa:GqaAdapter", "mla_dsa": "kvt.models.mla_dsa:MlaDsaAdapter",
-                                    "qwen3_5": "kvt.models.qwen3_5:Qwen35Adapter",
-                                    "gemma4": "kvt.models.gemma4:Gemma4Adapter",
-                                    "gemma4_kv": "kvt.models.gemma4:Gemma4KvAdapter"}
-"""Adapter kind -> ``module:Class``. A new family is one line here (``ModelSpec.adapter`` names a key)."""
 
 
 def model_spec(name: str, *, root: Path | None = None) -> ModelSpec:

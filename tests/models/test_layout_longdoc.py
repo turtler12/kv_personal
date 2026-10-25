@@ -1,4 +1,4 @@
-"""Step sizing for a long stage 1 (``kvt.models.placement.step_need``; configs/pipelines/mistral-longdoc.toml).
+"""Step sizing for a long stage 1 (``kvt.models.placement.step_need``; configs/pipelines/archive/mistral-longdoc.toml).
 
 * the stats step is sized by the stage-1 capture (``"capture"``: source + receiver cache of one doc), the fit by what
   the fit itself runs (stage 2 at its own context, the held-out pass at the stage-1 length when ``n_select`` > 0, the
@@ -11,12 +11,11 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
-from kvt.config.load import load_globals, load_models, load_pair, recipe_table
+from kvt.config.load import load_globals, load_models, load_pair, pipeline_path, recipe_table
 from kvt.config.schema import ConfigError, SpeedConfig
 from kvt.models import placement as P
 
@@ -29,7 +28,6 @@ MINISTRAL = SimpleNamespace(model_type="ministral3", num_attention_heads=32, num
                             hidden_size=3072, intermediate_size=9216, num_hidden_layers=26, vocab_size=131072,
                             tie_word_embeddings=True)   # the 3B source (GQA: never sharded as a source)
 CONFIGS = {"mistral-128b": MISTRAL, "ministral-3b": MINISTRAL}
-PIPES = Path(__file__).resolve().parents[2] / "configs" / "pipelines"
 
 
 @pytest.fixture(scope="module")
@@ -125,7 +123,7 @@ def test_longdoc_pipeline_plans(pod: str, monkeypatch: pytest.MonkeyPatch) -> No
 
     monkeypatch.setenv("HF_HUB_OFFLINE", "1")
     monkeypatch.setattr(D, "_hf_config", lambda spec: CONFIGS[spec.name])
-    ctx = D.load_context(PIPES / "mistral-longdoc.toml", gpus=Gpus.parse(pod))
+    ctx = D.load_context(pipeline_path("mistral-longdoc"), gpus=Gpus.parse(pod))
     dag = D.plan(ctx)
     assert not dag.errors(), "\n".join(map(str, dag.errors()))
     gpu = {(n.key.kind, n.spec.args.get("map")): (n.res.gpus, n.res.tp) for n in dag.steps.values()
@@ -148,7 +146,7 @@ def test_moment_sums_are_not_in_the_stats_size(models, monkeypatch: pytest.Monke
     assert P.moment_sums_bytes(models["ministral-3b"], models["mistral-128b"]) == 2 * 8 * (26624 ** 2 + 26624 * 90112)
     monkeypatch.setenv("HF_HUB_OFFLINE", "1")
     monkeypatch.setattr(D, "_hf_config", lambda spec: CONFIGS[spec.name])
-    ctx = D.load_context(PIPES / "mistral-longdoc.toml", gpus=Gpus.parse("4x150.75"))
+    ctx = D.load_context(pipeline_path("mistral-longdoc"), gpus=Gpus.parse("4x150.75"))
     ctx.pipeline = replace(ctx.pipeline, speed=replace(ctx.pipeline.speed, moments_device="auto"))
     warned = [i for i in D.plan(ctx).issues if "moment sums" in i.msg]
     assert len(warned) == 1 and "262144" in warned[0].msg and "49.7 GB" in warned[0].msg, warned

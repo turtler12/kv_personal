@@ -1563,11 +1563,12 @@ class JobConfig(_Config):
     ``native:source|receiver|<model>``, ``qonly:<same>``, ``map:<name>|<glob>``, ``control:<name>|<glob>`` (globs over
     this job's maps / controls); a map / control arm runs on the evals its entry's ``evals`` scope allows. ``natives``
     = the backend of each extra native model (not the pair's source / receiver). Answered items per eval =
-    :meth:`n_for` (``n`` per eval id or dataset, else ``n_all``, else ``globals [runner] full_n``; D29)."""
+    :meth:`n_for` (``n`` per eval id or dataset, else ``n_all``, else ``globals [runner] full_n``; D29). Left out:
+    no maps / controls; arms = both natives, every map / control and ``qonly:receiver``."""
 
     pair: str
-    maps: tuple[str, ...]
-    controls: tuple[str, ...]
+    maps: tuple[str, ...] = ()
+    controls: tuple[str, ...] = ()
     evals: tuple[str, ...]
     think: tuple[Literal["off", "on"], ...]
     arms: tuple[str, ...]
@@ -1635,16 +1636,19 @@ class PipelineConfig(_Config):
     ``"screen"``: every selected eval's screen (its first ``screen_n`` items) + score + the screen plots; ``"full"``:
     the screens AND the full pass (every item) of every selected eval. A screen and the full pass of one (eval, arm,
     n) have the same step keys whatever pass or eval list planned them, so screen -> full adds only the full nodes and
-    adding evals adds only their nodes."""
+    adding evals adds only their nodes.
+
+    Left out: ``gpus`` auto, no paid calls, ``screen_n`` / ``pass`` / ``retries`` from globals ``[runner]``, one plot per
+    pair (``kvt.config.load.load_pipeline``; configs/pipelines/example.toml)."""
 
     name: str
-    gpus: int | Auto
+    gpus: int | Auto = "auto"
     retries: int
     retry_backoff_s: tuple[int, ...]
-    allow_paid: bool
-    screen_n: int | None
+    allow_paid: bool = False
+    screen_n: int | None = None
     jobs: tuple[JobConfig, ...]
-    plots: tuple[PlotConfig, ...]
+    plots: tuple[PlotConfig, ...] = ()
     speed: SpeedConfig = field(default_factory=SpeedConfig)
     evals: tuple[str, ...] = ()
     think: tuple[Literal["off", "on"], ...] = ()
@@ -1797,11 +1801,14 @@ class RunnerRules(_Config):
     are pair-dependent (``kvt.evals.lengths``: longer items are beyond the window, never truncated or dropped).
     ``push_stats`` (default false): stage-1 moments (``stats/<pair>/<key>/moments.safetensors`` and the mid-pass
     ``moments`` resume slots) go to / come from durable (``kvt.paths.pushable``); off = hot only, their
-    ``record.json`` is still pushed, and a pod without them recaptures (cheaper than a 300 GB geesefs copy)."""
+    ``record.json`` is still pushed, and a pod without them recaptures (cheaper than a 300 GB geesefs copy).
+    ``retries`` / ``retry_backoff_s``: a pipeline's step retries when it sets none."""
 
     screen_n: int
     full_n: int
     pass_: Literal["screen", "full"]
+    retries: int
+    retry_backoff_s: tuple[int, ...]
     push_every_s: int
     push_stats: bool
     heartbeat_s: int
@@ -1812,6 +1819,7 @@ class RunnerRules(_Config):
         self._require(1 <= self.heartbeat_s < self.stale_after_s, "1 <= heartbeat_s < stale_after_s")
         self._require(1 <= self.screen_n <= self.full_n, "1 <= screen_n <= full_n")
         self._require(self.eval_window is None or self.eval_window >= 1, "eval_window >= 1 or none")
+        self._require(0 <= self.retries <= len(self.retry_backoff_s), "one backoff per retry")
 
 
 Setting: TypeAlias = int | float | str | bool | tuple[int, ...]

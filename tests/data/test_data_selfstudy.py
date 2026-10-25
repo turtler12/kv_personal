@@ -11,6 +11,7 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import replace
 from pathlib import Path
 
@@ -22,7 +23,6 @@ from kvt.config.load import load_model
 from kvt.config.schema import ContinuationConfig, SelfStudyData
 from kvt.data.base import Example
 from kvt.data.examples import continue_example, selfstudy_examples, selfstudy_prompts
-from kvt.data.kinds import stage2_inputs
 from kvt.data.prompts import load_prompt_set, prompt_sha, split_rows
 from kvt.gen.base import ANSWERS_FORMAT, AnswerRow, AnswerSetHeader
 from kvt.models.chat import encode, for_spec, tail_ids, user_ids
@@ -121,12 +121,12 @@ def test_selfstudy_legacy_both(pset, family) -> None:
         assert list(e.prefix) == g["prompt"] and e.thinking == (g["thinking"] and receiver.thinking == "toggle")
         assert list(e.cont) == (g["tail"] + turn(tok, idx[e.id]))[: P["ss_cont"]]
         assert e.loss_rows is None and e.group == e.id      # every row: the old logits[-cont_len:]
-    assert stage2_inputs(built) == {"answers": header.answers_key, "prompts": pset.sha}
+    assert json.loads(built.inputs_key) == {"answers": header.answers_key, "prompts": pset.sha}
     assert built.notes["dropped_over_cap"] == []
     # prompt-only examples for student rollouts: same prefixes, empty native part; a rollout continues them
     student = selfstudy_prompts(data(), pset, receiver, tok)
     assert [e.prefix for e in (*student.train, *student.heldout)] == [e.prefix for e in exs]
-    assert stage2_inputs(student) == {"answers": None, "prompts": pset.sha}
+    assert json.loads(student.inputs_key) == {"answers": None, "prompts": pset.sha}
     e0 = student.train[0]
     fmt = for_spec(receiver, tok)
     assert continue_example(e0, turn(tok, idx[e0.id]), cont(source="student"), fmt, tok) == built.train[0]

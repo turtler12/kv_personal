@@ -6,6 +6,7 @@ finished_only = false
 kd = false
 kd_weight = 0.0
 lr = 1e-05
+# per-task checkpoint_epoch / eff_batch: tools/ft1015/plot_cfgs_1015.json (eff batch 8 below 500 targets, else 16)
 [tasks]
 deveval = { prompts_eval = "deveval@off", checkpoint_epoch = 2, eff_batch = 8 }
 qmsum = { prompts_eval = "qmsum@off", checkpoint_epoch = 3, eff_batch = 16 }

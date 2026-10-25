@@ -1,32 +1,14 @@
-# Ministral-3-3B -> Mistral-Medium-3.5-128B (1018). Both use the 128B's tokenizer and chat template (critic #25); BOS
-# is a model property (seq_prefix = ["<s>"]). The receiver never thinks: stage 2 supervises "both" = the whole turn
-# (DECISIONS #40), and its jobs name thinking-off variants (suite mistral13: zebralogic_cot for zebralogic).
-# Model-specific map rule (map_override, every map): stage-1 docs = the generic-mix pool ([data].pool) built with the 128B tokenizer
-# (configs/pools/generic-mix-v2.toml), 32768 tokens each in that tokenizer (the rule of 2026-10-21: each tokenizer its
-# own doc set, no shorter context_len).
+# Ministral-3-3B -> Mistral-Medium-3.5-128B: shared 128B tokenizer + template; receiver never thinks (DECISIONS #40).
+# GPU layout from pod memory at plan time (--plan prints it): 3x H200 or 2x B300, source + map on the 128B's first GPU.
 source = "ministral-3b"
 receiver = "mistral-128b"
-# GPU layout: derived from the pod's GPU memory at plan time (kvt.models.placement.pair_layout; --plan prints it):
-# 3 x H200 or 2 x B300, the source + map on the 128B's first GPU.
 
-# The pair's own data pins (required; lily-merge 2026-10-23, decision 4; docs/MIGRATION.md pin table): pool = its
-# build of the generic-mix-v2 rule (configs/pools/generic-mix-v2.toml [builds]: v1's rule, chat units rendered in the
-# receiver's chat format), prompts = generic-selfstudy-v1's rule counted in the receiver's own tokenizer and chat head,
-# the pool's documents excluded by identity (configs/prompts/<prompts>.toml). Until track C: generic-mix-v1-<tok> and
-# the Qwen-counted generic-selfstudy-v1 (legacy maps keep those keys).
-# v3 (user decision 2026-10-24, D43): the pair's generic-mix-v4-* / generic-selfstudy-v4-* pins = its v2 pins (Qwen3:
-# v1) + the 6th family multichat (real multi-turn chats in the receiver's template, configs/pools/generic-mix-v3.toml,
-# configs/prompts/<prompts>.toml); maps fitted on the older pins keep their old keys as legacy records.
-# v4 (user 2026-10-24, "the clean data"): the same rules on the junk-filtered units pin wildchat-multichat-units-v2;
-# the v3 pins stay as legacy.
+# Data pins (docs/MIGRATION.md, D43): counted in this pair's tokenizer; changing one re-keys every map fitted on it.
 [data]
 pool = "generic-mix-v4-mistral-128b"
 prompts = "generic-selfstudy-v4-mistral-128b"
 
 [backends]
-# Backends (2026-10-24 agent default, open for review; docs/CANONICAL_RECIPE.md decision log): "auto" = the model
-# card's pinned OpenRouter endpoint (configs/models/<m>.toml `openrouter`) when it names one, else local "hf". A
-# native's backend runs its GENERATE evals; CHOICE evals (option NLL: OpenRouter returns no prompt logprobs) always
-# score natives locally on hf (kvt.evals.arms.native_backend).
+# "auto" = the model card's pinned OpenRouter endpoint, else local hf; choice evals always score natives on hf.
 answers = "auto"
 natives = { "ministral-3b" = "auto", "mistral-128b" = "auto" }

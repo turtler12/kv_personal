@@ -1,11 +1,4 @@
-# ZebraLogic (old group "short context · reasoning on"): the first 200 of the 991 items (one question per puzzle,
-# every grid size; v1 kept 474 of 12 sizes), first pass 4096 -> retry 8192 (old --retry-oob-from 4096 --max-new 8192). chance "none": 3-6 options
-# per question; the plot computes it from the scored items (old tools/chance_levels.py).
-# on  = thinking on (Qwen3, GLM): the letter after the reasoning block;
-# off = the visible chain of thought of a never-thinking receiver (old Mistral `zebralogic_cot`: its own bench of the
-#       same items without task splits, sampled with the `think` profile), so its output is long.
-# No task splits since the eval holds every grid size (the old pool used the sizes outside the old eval subset).
-# Format: configs/evals/short.toml header.
+# ZebraLogic: first 200 of 991 items, all grid sizes; on = thinking, off = visible CoT of a never-thinking receiver.
 
 extends = "_defaults"
 
@@ -33,7 +26,7 @@ sampling = "think"
 budget_first = 4096
 budget_retry = 8192
 scorer = "letter"
-task_splits = false             # its old task pool (the grid sizes outside the old eval subset) is in the eval now
+task_splits = false             # the old task pool's grid sizes are in the eval now
 [zebralogic.on.prompt]
 chat_instruction = "\n\nAnswer with the letter of the correct option, in the form \"Answer: X\"."
 answer_pattern = 'Answer:\s*\**\s*\(?([A-J])\b'

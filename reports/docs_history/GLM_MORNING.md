@@ -48,7 +48,7 @@ ssh -A -p <PORT> -i ~/.ssh/id_ed25519 root@<IP>
 ```
 df -h /root; free -g; nvidia-smi --query-gpu=name,memory.total --format=csv
 git clone -b lily ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git /root/kvc
-bash /root/kvc/scripts/pod_setup.sh configs/pipelines/glm.toml --no-run
+bash /root/kvc/scripts/pod_setup.sh configs/pipelines/archive/glm.toml --no-run
 ```
 `--no-run` matters: without it the runner starts stage 2 at nu 8 right away. `pod_setup.sh` = venv (env artifact
 from `/workspace/kvt/envs` + `uv sync --locked --extra scorers`), `kvt weights --pipeline` (glm4.7-flash + glm5.3,
@@ -78,7 +78,7 @@ its version offline), so keep both. `HF_HUB_OFFLINE=1` needs the weights and tok
 ## 3. Plan check (CPU, seconds)
 
 ```
-python -m kvt run configs/pipelines/glm.toml --plan | head -4
+python -m kvt run configs/pipelines/archive/glm.toml --plan | head -4
 ```
 Expect `tensor parallel 8, source sharded, receiver head-sharded (source expert-only (attention whole per rank);
 per GPU: weights 10.4 + 98.3 GB ...)` for train and infer on 8x H200 / B200; `tensor parallel 4, source sharded`
@@ -120,12 +120,12 @@ preset = "kvlingo"
 evals = "selection"
 override = { "stage1.nu" = 12 }
 ```
-and in `configs/pipelines/glm.toml`: `maps = ["sup1k_nu12"]`, `arms = ["native:source", "map:sup1k_nu12",
+and in `configs/pipelines/archive/glm.toml`: `maps = ["sup1k_nu12"]`, `arms = ["native:source", "map:sup1k_nu12",
 "native:receiver"]`. Then
 ```
-python -m kvt run configs/pipelines/glm.toml --plan | head -4
-setsid nohup python -m kvt run configs/pipelines/glm.toml --replan > $KVT_HOT/_hot/runner.log 2>&1 < /dev/null &
-python -m kvt status configs/pipelines/glm.toml
+python -m kvt run configs/pipelines/archive/glm.toml --plan | head -4
+setsid nohup python -m kvt run configs/pipelines/archive/glm.toml --replan > $KVT_HOT/_hot/runner.log 2>&1 < /dev/null &
+python -m kvt status configs/pipelines/archive/glm.toml
 ```
 The fit logs "stage 1 restored" (the sweep stored each nu's stage-1 map) and goes to stage 2; the natives start at
 once on OpenRouter; map evals follow the fit. Old layer-split estimates (`docs/RUN.md`): stage 2 ≈100-130 s/step to

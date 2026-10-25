@@ -1,11 +1,8 @@
-# Generic stage-2 data: the receiver's stored answers (cap 1024) to the PAIR's self-study prompts ("{prompts}" = the
-# pair's [data].prompts; the Qwen3 pairs name generic-selfstudy-v1, the old default, keys unchanged), supervised over
-# the whole turn's first 1024 tokens (legacy mask; DECISIONS #15 / #19). An extends base of kvlingo / heterofold.
+# Generic stage-2 data (extends base): receiver's stored answers (cap 1024) to the pair's self-study prompts.
 [stage2.data]
 kind = "selfstudy"
 prompts = "{prompts}"           # the pair's [data].prompts (kvt.config.load.PAIR_SLOTS)
-mapped = "context_only"         # the mapping protocol D27 (docs/CANONICAL_RECIPE.md section 2): only the context is
-                                # mapped; head + instruction native (legacy "context+instruction" before 2026-10-23)
+mapped = "context_only"         # D27: only the context is mapped; head + instruction native
 n_train = 1280
 n_heldout = 100
 prompt_cap = 8192               # = context_len - cont.length; over-cap rows are skipped (DECISIONS #35)
@@ -15,6 +12,7 @@ answers_cap = 1024              # DECISIONS #5
 source = "stored"
 mode = "natural"
 length = 1024                   # assistant-open tail included
+# legacy mask: loss over the whole turn's first 1024 tokens (DECISIONS #15 / #19)
 supervise = "both"
 window = "turn_prefix"
 supervise_question = false

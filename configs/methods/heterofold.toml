@@ -1,5 +1,4 @@
-# HeteroFold generic: Recolor on {pi - 4, pi, pi + 4} + rank-16 attention-output calibration on the same self-study
-# examples as KVLingo (DECISIONS #37: queries = every receiver-native position, flagged), snapshots by e2e KL.
+# HeteroFold generic: Recolor on {pi - 4, pi, pi + 4} + rank-16 attention-output calibration, select by e2e KL.
 extends = ["_generic-docs", "_selfstudy"]
 [stage1]
 kind = "recolor"
@@ -7,6 +6,7 @@ radius = 4
 jitter = 1e-06
 [stage2]
 kind = "attn_calib"
+# queries = every receiver-native position (DECISIONS #37)
 queries = "native"
 rank = 16
 epochs = 1
@@ -23,4 +23,4 @@ value_eps = 1e-06
 snapshot_every = 40
 select_metric = "e2e_kl"
 [stage2.data]
-mapped = "context+instruction"     # attn_calib reads whole mapped prefixes: the pre-D27 layout (no Example.head support)
+mapped = "context+instruction"     # pre-D27 layout: attn_calib reads whole mapped prefixes (no Example.head)

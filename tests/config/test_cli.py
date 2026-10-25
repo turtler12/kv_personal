@@ -1,4 +1,4 @@
-"""kvt.cli skeleton: every subcommand parses, dispatch is lazy, unwired commands raise a clear NotImplementedError."""
+"""kvt.cli: every subcommand parses and dispatch is lazy."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import pytest
 from kvt.cli import build_parser, main
 
 COMMANDS = {"run", "up", "status", "stop", "step", "weights", "fit", "plot", "compare", "push", "restore", "gc",
-            "smoke", "bench", "migrate", "perf", "show", "list"}
+            "smoke", "perf", "show", "list"}
 
 
 def test_every_command_parses() -> None:

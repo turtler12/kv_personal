@@ -32,13 +32,13 @@ from kvt.config import load, schema
 EXPECTED: dict[str, tuple[str, str]] = {
     "Stage1Config": ("kvt.methods.base:STAGE1", "R2-stage1"),
     "Stage2Config": ("kvt.methods.base:STAGE2", "R2-stage2"),
-    "DataConfig": ("kvt.data.kinds:DATA_KINDS", "R2-data (ext A1 #19)"),
     "AdapterConfig": ("kvt.maps.adapters:ADAPTERS", "R2-stage2 (ext A2 #9)"),
     "LossTermConfig": ("kvt.train.loss_terms:LOSS_TERMS", "R2-stage2 (ext A2 #8)"),
     "StopConfig": ("kvt.train.stopping:STOPPERS", "R2-stage2 (ext A2 #10)"),
 }
 NO_REGISTRY: dict[str, str] = {
     "ControlConfig": "two fixed control kinds run by kvt/controls/finetune.py (REFACTOR names no control registry)",
+    "DataConfig": "stage-2 data kinds dispatched by isinstance in kvt/fit.py (_build_stage2_data)",
 }
 STEP_KINDS = ("kvt.pipeline.steps:STEP_KINDS", "R2-pipeline (ext A1 #20)")
 DOC_SOURCES = ("kvt.data.sources:DOC_SOURCES", "R2-data (ext A2 #16)")

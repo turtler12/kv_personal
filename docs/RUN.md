@@ -5,10 +5,10 @@ on 2026-10-21) and is guarded by `tests/pipelines_ready/test_plans.py`. None has
 
 | pipeline | what it trains and evaluates | steps | pod |
 |---|---|---|---|
-| `configs/pipelines/ladder-qwen1.7b.toml` | generic KVLingo `sup1k` maps (ν 8, answers cap 1024 for all four) from Qwen3-1.7B into 4B / 8B / 14B / 32B, four identical jobs; as committed (`evals = ["screen6"]`, `think = ["off"]`, `pass = "full"`): the 6 `screen6` evals, first 100 items then every item; then `core13` (see "Choosing evals and passes"); ladder plot + 4 pair plots | 364 (screen6 full) / 713 (core13 full) | 4x H200 (or 8x H200 / B200 with `gpus = 8`) |
-| `configs/pipelines/mistral.toml` | Ministral-3B → Mistral-Medium-128B `sup1k_nu16` (ν 16, stage-1 docs at 32768 tokens of the 128B-cut pool, `<s>` first: the model's `seq_prefix`); `mistral13` suite (DevEval 500, QMSum 274, others first 200: the job's `n` / `n_all`); pair plot | 131 | 4x H200 |
-| `configs/pipelines/glm.toml` | GLM-4.7-Flash → GLM-5.3 `sup1k` (stage-1 docs at 32768 tokens of the GLM-cut pool, index intercept `auto`); `think_only` suite (10 reasoning-on evals, first 200 each); pair plot | 130 | 8x H200 |
-| `configs/pipelines/qwen8b-task.toml` (optional) | Qwen3 1.7B → 8B: 10 KVLingo task maps (MATH-500 / BCB as the plotted trace-tokens-1024 refits) + 16 A+LoRA controls (rank 3 and 32), each on its own bench (core13 + the 5 long-QA thinking-on evals `<dataset>@on`); the Qwen3-4B native; pair plot | 723 | 8x H200 |
+| `configs/pipelines/archive/ladder-qwen1.7b.toml` | generic KVLingo `sup1k` maps (ν 8, answers cap 1024 for all four) from Qwen3-1.7B into 4B / 8B / 14B / 32B, four identical jobs; as committed (`evals = ["screen6"]`, `think = ["off"]`, `pass = "full"`): the 6 `screen6` evals, first 100 items then every item; then `core13` (see "Choosing evals and passes"); ladder plot + 4 pair plots | 364 (screen6 full) / 713 (core13 full) | 4x H200 (or 8x H200 / B200 with `gpus = 8`) |
+| `configs/pipelines/archive/mistral.toml` | Ministral-3B → Mistral-Medium-128B `sup1k_nu16` (ν 16, stage-1 docs at 32768 tokens of the 128B-cut pool, `<s>` first: the model's `seq_prefix`); `mistral13` suite (DevEval 500, QMSum 274, others first 200: the job's `n` / `n_all`); pair plot | 131 | 4x H200 |
+| `configs/pipelines/archive/glm.toml` | GLM-4.7-Flash → GLM-5.3 `sup1k` (stage-1 docs at 32768 tokens of the GLM-cut pool, index intercept `auto`); `think_only` suite (10 reasoning-on evals, first 200 each); pair plot | 130 | 8x H200 |
+| `configs/pipelines/archive/qwen8b-task.toml` (optional) | Qwen3 1.7B → 8B: 10 KVLingo task maps (MATH-500 / BCB as the plotted trace-tokens-1024 refits) + 16 A+LoRA controls (rank 3 and 32), each on its own bench (core13 + the 5 long-QA thinking-on evals `<dataset>@on`); the Qwen3-4B native; pair plot | 723 | 8x H200 |
 
 A pair config (`configs/pairs/*.toml`) holds only what depends on its two models: source, receiver, GPU layout,
 backends, its own data pins (`[data]`: pool and self-study prompt set, counted with its tokenizer; required) and the
@@ -44,7 +44,7 @@ the first body that reads a pin. `ls /workspace/kvt/data` must list:
 
 | pin | what | made by |
 |---|---|---|
-| `generic-selfstudy-v1` | stage-2 prompt contexts (1380 rows) | `python -m kvt migrate apply --only data` (from the legacy built rows) |
+| `generic-selfstudy-v1` | stage-2 prompt contexts (1380 rows) | the legacy migration (`kvt migrate`, since removed; git history), from the legacy built rows |
 | `generic-mix-v1` | stage-1 pool, Qwen3 tokenizer (240 docs; `-mistral-128b` / `-glm5.3` for the other pairs) | `python -m kvt.data.pool pin-units <export> --rule generic-mix-v1` then `python -m kvt.data.pool build generic-mix-v1 --rule generic-mix-v1 --cache-dir $HF_HUB_CACHE` (POOL agent) |
 | `eval-raw` | raw benches (BAMBOO, LongBench v2, ZebraLogic / MATH-500 / BCB parquet, QMSum release, DevEval eval file + repos + constraints + punkt, BCB eval file, taskdata) | copy of `/workspace/lambda_OT/hf/kvt-raw` without `fineweb-long`, `domain`, `logiqa2` and the 4 unused `reason/` sources |
 | `eval-hf-datasets` | datasets cache: HellaSwag, PIQA, ARC, QuALITY, ContractNLI / LongHealth parquet | copy of `/workspace/lambda_OT/hf/datasets` (no `*.lock`) |
@@ -53,11 +53,10 @@ the first body that reads a pin. `ls /workspace/kvt/data` must list:
 
 The four plain copies have no `kvt` writer yet: on 2026-10-21 they were made on the dev pod by
 `/root/ladder_ready/stage_pins.sh` (one serial rsync from `/workspace/lambda_OT` into a staging hot root, a
-`MANIFEST.json` per pin with every file's size + sha256 and a provenance block, then `kvt migrate apply --only data`
-and one `kvt push`; see `scratchpads/cleanup/ladder_ready.md`). They are on `/workspace/kvt/data/` now; a NEW durable
-tree needs the same once. Legacy answers / natives / results are NOT migrated for the ladder (user decision
-2026-10-21: fresh answer sets at cap 1024, fresh local-HF natives); `kvt migrate apply` of those kinds would make
-them cache hits (other pipelines may still want it).
+`MANIFEST.json` per pin with every file's size + sha256 and a provenance block, then the legacy migration and one
+`kvt push`; see `scratchpads/cleanup/ladder_ready.md`). They are on `/workspace/kvt/data/` now; a NEW durable tree
+copies them from there. Legacy answers / natives / results were NOT migrated for the ladder (fresh answer sets at cap
+1024, fresh local-HF natives).
 
 ## Commands
 
@@ -65,10 +64,10 @@ On a fresh pod (as root, with `~/.openrouter_key` in place and agent forwarding 
 `ssh-add ~/.ssh/id_ed25519_github; ssh -A -p <PORT> -i ~/.ssh/id_ed25519 root@<IP>`):
 ```
 git clone -b lily ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git /root/kvc   # or let pod_setup.sh clone
-bash /root/kvc/scripts/pod_setup.sh configs/pipelines/ladder-qwen1.7b.toml          # ladder
-bash /root/kvc/scripts/pod_setup.sh configs/pipelines/mistral.toml                  # Mistral
-bash /root/kvc/scripts/pod_setup.sh configs/pipelines/glm.toml                      # GLM
-bash /root/kvc/scripts/pod_setup.sh configs/pipelines/qwen8b-task.toml              # task maps + controls (after the ladder)
+bash /root/kvc/scripts/pod_setup.sh configs/pipelines/archive/ladder-qwen1.7b.toml          # ladder
+bash /root/kvc/scripts/pod_setup.sh configs/pipelines/archive/mistral.toml                  # Mistral
+bash /root/kvc/scripts/pod_setup.sh configs/pipelines/archive/glm.toml                      # GLM
+bash /root/kvc/scripts/pod_setup.sh configs/pipelines/archive/qwen8b-task.toml              # task maps + controls (after the ladder)
 ```
 `pod_setup.sh` builds the venv, downloads the pinned weights, restores what the DAG needs, builds the scorer envs,
 prints the plan and starts the runner detached (`--no-run` stops before that). Log: `$KVT_HOT/_hot/runner.log`.
@@ -133,7 +132,7 @@ edit them and `kvt run <p> --replan`:
 - `think = ["off"]` | `["on"]` | `["off", "on"]`: the thinking modes every unpinned dataset runs in (those it has; a
   dataset with none of them is an error). `--plan` refuses a mode the model cannot serve (Mistral never thinks,
   GLM-5.3 always does). Every job uses the pipeline's `evals` / `think` unless it sets its own;
-- `pass = "screen" | "full"` (default `configs/globals.toml [runner] pass = "full"`): `"screen"` = each eval's first
+- `pass = "screen" | "full"` (default `configs/globals.toml [runner] pass = "screen"`): `"screen"` = each eval's first
   `screen_n` items (default 100), scored and plotted (`runs/<p>/plots/*-screen.png`), then the runner exits;
   `"full"` = the screens AND every item (`*-full.png`).
 
@@ -164,19 +163,19 @@ On the pod:
 df -h /dev/shm                                         # >= 150 GB (5 Qwen checkpoints ≈ 125 GB live there)
 hf auth login                                          # optional: Qwen3 is public, a token only lifts the rate limit
 git clone -b lily ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git /root/kvc
-bash /root/kvc/scripts/pod_setup.sh configs/pipelines/ladder-qwen1.7b.toml
+bash /root/kvc/scripts/pod_setup.sh configs/pipelines/archive/ladder-qwen1.7b.toml
 ```
 The committed file is step 2 (`evals = ["screen6"]`, `think = ["off"]`, `pass = "full"`): 4 answer sets (cap 1024,
 fresh), 4 stats + fits, then arc@off / quality@off / longbench2@off / deveval@off / math500@off / zebralogic@on for
 every arm (1.7B, 4 receivers, 4 maps; the 4 qonly arms on the long-input quality / longbench2 / deveval), first on
 their first 100 items, then on every item, scored and plotted; 364 steps, nothing paid.
 
-Next steps (3 and 4 of the table): edit `evals` / `pass` in `configs/pipelines/ladder-qwen1.7b.toml` (commit it and
+Next steps (3 and 4 of the table): edit `evals` / `pass` in `configs/pipelines/archive/ladder-qwen1.7b.toml` (commit it and
 `git -C /root/kvc pull`, or edit on the pod), then
 ```
 source /root/kvc/scripts/env.sh && cd /root/kvc
-python -m kvt run configs/pipelines/ladder-qwen1.7b.toml --plan                    # step counts + paid steps
-setsid nohup python -m kvt run configs/pipelines/ladder-qwen1.7b.toml --replan > $KVT_HOT/_hot/runner.log 2>&1 < /dev/null &
+python -m kvt run configs/pipelines/archive/ladder-qwen1.7b.toml --plan                    # step counts + paid steps
+setsid nohup python -m kvt run configs/pipelines/archive/ladder-qwen1.7b.toml --replan > $KVT_HOT/_hot/runner.log 2>&1 < /dev/null &
 ```
 `~/.openrouter_key` must be in place before the qmsum score steps run. A new pod is fine too: `pod_setup.sh` restores
 everything the earlier steps pushed; add `--takeover` only if the earlier pod died without releasing its claim.

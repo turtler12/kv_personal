@@ -4,6 +4,8 @@ its key order equals a pool's with the same key parameters)."""
 
 from __future__ import annotations
 
+import json
+
 import pytest
 from g_data_util import RULES, write_pin
 
@@ -12,7 +14,6 @@ from kvt.config.schema import ContinuationConfig, CorpusData, DocSetConfig
 from kvt.data.base import Doc, DocSet, Example, tokens_sha
 from kvt.data.corpora import corpus_docs
 from kvt.data.examples import corpus_examples, stage2_data
-from kvt.data.kinds import stage2_inputs
 from kvt.data.sources import HfSource, HfSpec, PoolSource
 from kvt.models.chat import for_spec
 from tests.fakes.fake_adapter import FakeTokenizer
@@ -43,7 +44,7 @@ def test_corpus_layout() -> None:
     assert e.prefix == tr[0].ids[:8] and e.cont == tr[0].ids[8:] and e.thinking is None and e.group == "d0"
     assert e.loss_rows is None and e.mask == (True,) * 4 and e.source_ids == e.prefix
     assert [x.id for x in b.heldout] == ["d3", "d4"] and b.kind == "corpus"
-    assert stage2_inputs(b) == {"docs": tokens_sha((*tr, *he))}
+    assert json.loads(b.inputs_key) == {"docs": tokens_sha((*tr, *he))}
     mix = corpus_examples(cdata(prefix_mix=(3, 6)), CONT, tr, he)
     assert [len(x.prefix) for x in mix.train] == [3, 6, 3] and [len(x.prefix) for x in mix.heldout] == [3, 6]
     assert mix.train[1].cont == tr[1].ids[6:10]

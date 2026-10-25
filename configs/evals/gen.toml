@@ -1,18 +1,5 @@
-# Generation datasets: free text scored after generation by the scorer named here (kvt/scoring/<scorer>.py; versions
-# are code constants). n = every item (DevEval 500, QMSum 281, MATH-500 500, BCB 500); a job's n / n_all cut it
-# (Mistral MATH / BCB first 200). Free-text answers have no chance level.
-# off    = old group "generation · reasoning off": sampling = old reason.SAMPLING_NOTHINK (0.7 / 0.8 / 20);
-#          budgets = old gen_*.MAX_NEW -> RETRY_MAX_NEW: DevEval 1024 -> 4096, QMSum 512 -> 1024, MATH-500 and BCB
-#          4096 -> 16384;
-# on     = old *_think gen benches (the ladder's think-code extra, every GLM gen eval): the scorer runs on the reply
-#          after </think> (score_after_think); first pass 4096 (old THINK_CODE_MAX_NEW; MATH_MAX_NEW) -> retry 8192,
-#          MATH-500 16384 (old eval-path table); sampling = old reason.SAMPLING (thinking);
-# traces = thinking off (old register_nothink_task_benches, reason_benches.py:833,852,943,949): the dataset's
-#          thinking-off first-pass budget (QMSum 512, DevEval 1024, MATH-500 / BCB 4096) with SAMPLING_NOTHINK, no
-#          retry, n = the 1013 task rcs' train items, not scored (configs/evals/long.toml explains traces).
-# input: DevEval and QMSum long (the code file above / the meeting transcript: median 980 / 11741 Qwen3 tokens, p90 3671
-# / 20871), MATH-500 and BCB short (median 66 / 279, max 714 / 1386).
-# Format: configs/evals/short.toml header.
+# Generation evals: free text scored by kvt/scoring/<scorer>.py (no chance level); on = scored after </think>.
+# Budgets reproduce the old gen_*.MAX_NEW -> RETRY_MAX_NEW; traces use the thinking-off first-pass budget, no retry.
 
 extends = "_defaults"
 

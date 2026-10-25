@@ -1,22 +1,8 @@
-# Named, pinned OpenRouter endpoints (kvt.config.schema.OpenRouterEndpoint). Every request sends
-# provider.order = [provider], allow_fallbacks = false and the quantization; the served dated slug is pinned from the
-# first row of a set and drift is refused. identity() = slug + provider + quantization + reasoning (in the answers and
-# native result keys); rpm / workers are rate mechanics. A `legacy = true` endpoint (default false) would be read-only
-# (it only names the served endpoint of migrated rows; no pair backend may name it); none is declared.
-#
-# rpm rule (old tools/or_native.py LIMITED_ENDPOINTS / LIMITED_RPM, measured 2026-10-18): OpenRouter limits a new
-# account to ~20 req/min per model on SOME endpoints (z-ai/glm-5.3 on z-ai, akashml, atlas-cloud, parasail fp8);
-# requests to a limited endpoint start 60 / 18 s apart across every process of the pod (LIMITED_RPM = 18). Every
-# other endpoint was "not throttled" in the old code; here that is written as rpm = 600 (one start per 0.1 s, never
-# binding at these worker counts), because rpm must be a number.
-# workers: old or_native --workers 24 (GLM natives / policy answers); old qmsum_score --workers 8 (judge).
-# effort: old or_native REASONING = {"effort": "high"} for both GLM models (the 1018 user decision: effort High; Flash
-# ignores it). reasoning = the OTHER provider reasoning parameters, sent as typed when thinking (effort is its own field).
-# Thinking (DECISIONS #23): thinking_modes = what the provider honours (both GLMs think always: "on" only);
-# reasoning_returned = whether the reasoning text comes back ("full": the reasoning field; "none": excluded).
-# Re-ask rules are shared by every generating endpoint: globals.toml [reask].
+# Pinned OpenRouter endpoints (kvt.config.schema.OpenRouterEndpoint): provider order fixed, no fallbacks, drift refused.
+# identity() = slug + provider + quantization + reasoning is in answers / native result keys: changing it re-keys them.
+# rpm 18 = new-account limit (~20 req/min) on limited endpoints; rpm 600 = unthrottled. Thinking: DECISIONS #23.
 
-# GLM-5.3 on Z.AI's own FP8 endpoint: the GLM pin going forward (PLAN user decision). New-account limited -> 18 rpm.
+# GLM-5.3 on Z.AI's own FP8 endpoint; new-account limited -> 18 rpm.
 ["glm5.3-zai-fp8"]
 model = "glm5.3"
 slug = "z-ai/glm-5.3"
@@ -29,8 +15,7 @@ reasoning_returned = "full"
 rpm = 18
 workers = 24
 
-# GLM-4.7-Flash natives: old or_native MODELS["glm4.7-flash"] = z-ai/glm-4.7-flash on provider tag "venice/fp8".
-# Not in LIMITED_ENDPOINTS -> unthrottled.
+# GLM-4.7-Flash natives (Flash ignores effort).
 ["glm4.7-flash-venice-fp8"]
 model = "glm4.7-flash"
 slug = "z-ai/glm-4.7-flash"
@@ -43,16 +28,7 @@ reasoning_returned = "full"
 rpm = 600
 workers = 24
 
-# Gemma-4-31B answers and generate-eval natives (configs/models/gemma-4-31b.toml `openrouter`: the pairs' "auto";
-# answers user 2026-10-22, natives 2026-10-24). Live probe 2026-10-24 (deveval / ruler / mrcr / math500 off,
-# zebralogic on, answer rows on / off; 14 rows): provider prompt_tokens == local prompt ids on every row, served
-# reasoning "none" off / "field" on. Provider =
-# Crusoe, one of the two bf16 (unquantised) endpoints of google/gemma-4-31b-it in the /endpoints listing of 2026-10-22
-# (Crusoe crusoe/bf16: 262144 context, max_completion 262141, uptime 100%; Novita novita/bf16 uptime 93%; the others
-# fp4 / fp8 / unknown); it takes top_k / min_p / presence_penalty / seed. Not new-account limited as far as known ->
-# unthrottled. Gemma 4 toggles thinking (enable_thinking): both modes; the reasoning text comes back. effort "high" =
-# the GLM pins' value, sent only to switch reasoning on (Gemma has no effort levels); confirm the served mode with an
-# /endpoints probe and the first rows (a wrong-mode row is ServedDrift).
+# Gemma-4-31B: Crusoe = a bf16 endpoint taking top_k / min_p / seed; effort only switches thinking on.
 ["gemma4-31b-crusoe-bf16"]
 model = "gemma-4-31b"
 slug = "google/gemma-4-31b-it"
@@ -64,15 +40,10 @@ thinking_modes = ["on", "off"]
 reasoning_returned = "full"
 rpm = 600
 workers = 24
-context = 262144                # the request gate of qwen3.8-27b-deepinfra-bf16 below (OpenRouter's own pre-check,
-chars_per_token = 3.8           # provider-independent: chars / ~3.92); crusoe serves 262144 (/endpoints 2026-10-22)
+context = 262144                # OpenRouter request gate (see the qwen3.8 entry)
+chars_per_token = 3.8           # OpenRouter pre-check ~3.92 chars / token, ~3% margin
 
-# QMSum key-fact judge (old tools/qmsum_score.py JUDGE_MODEL = "google/gemini-2.5-flash", REASONING =
-# {"max_tokens": 1024, "exclude": true}: it reasons, the reasoning is not returned; temperature 0 and max_tokens 4096 are
-# scorer constants; its 6-attempt retry rule is the scorer's, so no re-ask of empty replies here). The old judge never
-# pinned a provider (critic #21): provider / quantization below are the NEW pin and must be confirmed with an
-# /endpoints probe before the first judged row. model = "none": a scorer-only endpoint (no ModelSpec; kvt.scoring.base
-# SCORERS["qmsum_judge"].endpoint names it). Not limited -> unthrottled.
+# QMSum key-fact judge (scorer-only: model "none"); provider is a new pin (critic #21), confirm via /endpoints first.
 ["qmsum-judge-gemini-2.5-flash"]
 model = "none"
 slug = "google/gemini-2.5-flash"
@@ -85,23 +56,9 @@ reasoning_returned = "none"
 rpm = 600
 workers = 8
 
-# Qwen3.8-27B natives (pairs qwen3.5-{2b,4b}__qwen3.8-27b; user 2026-10-24: receiver natives on OpenRouter, paid calls
-# approved). Provider = DeepInfra, the ONLY bf16 (unquantised) endpoint of qwen/qwen3.8-27b (hugging_face_id
-# Qwen/Qwen3.8-27B) in the /endpoints listing of 2026-10-24 (deepinfra/bf16: context 262144, max_completion 235929,
-# $0.15/M in, $1.875/M out, uptime 100%; takes top_k / min_p / presence_penalty / seed / reasoning; the 18 others are
-# fp4 / fp8 / unknown, Cerebras fp16 caps context at 65536 and takes no top_k / min_p). Not new-account limited as far
-# as known -> unthrottled. Both thinking modes (Qwen3.8 toggles enable_thinking); the reasoning text comes back.
-# effort "xhigh" = the model card's chat_options.reasoning_effort (kvt.config.validate.check_pair): OpenRouter passes it
-# to the template, whose thinking-on turn then opens with the xhigh system message kvt.models.chat qwen3_8 renders.
-# Live probe 2026-10-24 (one zebralogic@on row, 209 local prompt ids incl. the 42-token preamble): provider
-# prompt_tokens 209 with effort xhigh, with reasoning {} and with enabled true (the template default), 167 with effort
-# high (no preamble: wrong). 14 rows (deveval / ruler / mrcr (multi-turn) / math500 off, zebralogic on, answer-set rows
-# on / off): provider prompt_tokens == local prompt ids on every row; served reasoning "none" off / "field" on.
-# Request gate (2026-10-24, agent value, open for review: context / chars_per_token, OpenRouterEndpoint doc): OpenRouter
-# refused 8 MRCR rows of the screen ("maximum context length is 262144 tokens. However, you requested about 263-305k
-# tokens (1280 output)") whose real need in our ids (= the provider's count) is 221-261k: its pre-check estimates
-# about message chars / 3.92 (refused: 1.03-1.19M chars; accepted up to 0.96M chars). 3.8 = that estimate with a ~3%
-# margin; the D29 walk skips an item over the gate for every arm of the pair (kvt.evals.lengths.endpoint_refused).
+# Qwen3.8-27B natives: DeepInfra is its only bf16 endpoint. effort "xhigh" must match the model card's reasoning_effort
+# (check_pair; "high" drops the template's system preamble). Gate: OpenRouter pre-checks ~chars / 3.92, refusing long
+# MRCR rows that fit; chars_per_token 3.8 (~3% margin) skips them for every arm (kvt.evals.lengths.endpoint_refused).
 ["qwen3.8-27b-deepinfra-bf16"]
 model = "qwen3.8-27b"
 slug = "qwen/qwen3.8-27b"

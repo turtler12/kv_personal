@@ -6,26 +6,23 @@ map of each job) is the canonical TOKEN recipe of its pair's source adapter, and
 from __future__ import annotations
 
 from dataclasses import replace
-from pathlib import Path
 
 import pytest
 
-from kvt.config.load import load_model, load_pipeline, load_recipes
+from kvt.config.load import load_model, load_pipeline, load_recipes, pipeline_path
 
-PIPELINES = Path(__file__).resolve().parents[2] / "configs" / "pipelines"
 
 # source adapter -> canonical generic map (D42: the token recipe of every adapter).
 CANONICAL = {"gqa": "sup1k_tok", "qwen3_5": "sup1k_s2_tok", "mla_dsa": "sup1k_tok"}
 PAIR_CANONICAL = {"ministral-3b__mistral-128b": "sup1k_nu16_tok",    # user F1: its nu-16 twin (one knob: the features)
-                  # gemma4_kv: per PAIR, nu 15 = every E2B own-KV layer (an E4B has 24: none yet)
-                  "gemma-4-e2b__gemma-4-31b": "sup1k_nu15_tok"}
+                  # gemma4_kv: per PAIR (E2B: nu 15 = every own-KV layer)
+                  "gemma-4-e2b__gemma-4-31b": "sup1k_nu15_tok",
+                  "gemma-4-e4b__gemma-4-31b": "sup1k_tad_nu4_p128_tok"}   # user 2026-10-24: type bands at nu 4
 PLAIN_TWINS = {"sup1k", "sup1k_nu16", "sup1k_s2", "sup1k_nu15_p128"}   # legacy, never in a production pipeline
 TOKEN_RECIPES = {"sup1k_tok", "sup1k_nu16_tok", "sup1k_s2_tok", "smoke_tok", "sup1k_nu15_p128_tok", "sup1k_nu15_tok"}
 
-# The production pipelines (experiment pipelines stay unchanged as records; smoke checks code paths, not recipes).
-PRODUCTION = ("ladder-qwen1.7b", "ladder-qwen1.7b-longctx", "mistral", "mistral-longctx", "glm", "qwen8b-task",
-              "qwen3.5", "qwen3.5-2b-ladder", "qwen3.5-2b-ladder-q38", "qwen3.5-2b-q38", "example", "gemma4",
-              "qwen3-32b-tok", "qwen3.5-4b-q38-tok", "qwen3.5-2b-q38-tok")
+# The live map pipelines (configs/pipelines/archive holds finished ones; smoke checks code paths, not recipes).
+PRODUCTION = ("example", "gemma4", "gemma4-e4b-tok", "qwen3-32b-tok", "qwen3.5-4b-q38-tok", "qwen3.5-2b-q38-tok")
 
 
 def _canonical(pair: str) -> str:
@@ -38,7 +35,7 @@ def _canonical(pair: str) -> str:
 
 @pytest.mark.parametrize("name", PRODUCTION)
 def test_generic_map_is_the_canonical_recipe(name: str) -> None:
-    pipe = load_pipeline(PIPELINES / f"{name}.toml")
+    pipe = load_pipeline(pipeline_path(name))
     for job in pipe.jobs:
         want = _canonical(job.pair)
         assert job.maps[0] == want, f"{name}: {job.pair} runs generic map {job.maps[0]!r}, canonical is {want!r}"

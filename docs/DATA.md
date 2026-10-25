@@ -157,7 +157,7 @@ single core); their fast paths are covered by the CPU tests (`tests/data/test_fa
   are E1's first 9 / 8 / 8 per family, E1's doc is the 32,768-token head of the same document, both 6,553,600 tokens,
   every doc opens with `<s>` (id 1) and holds no other special id.
 
-## Mistral long-document round (`configs/pipelines/mistral-longdoc.toml`)
+## Mistral long-document round (`configs/pipelines/archive/mistral-longdoc.toml`)
 - Rounds 0 + 1 of the judged plan: R0 natives (source + receiver) + receiver qonly, B0 `sup1k_nu16` / `s1_nu16`
   (generic-mix-v1-mistral-128b, 200 x 32,768), E1, E2; evals `ruler_mistral` (13 tasks x 7 windows 4k ... 256k;
   `screen_n = 455` = 5 per cell, `pass = "full"` = 10 per cell) + `mrcr`. `mistral-longdoc-r0.toml` = round 0 alone
@@ -177,9 +177,9 @@ single core); their fast paths are covered by the CPU tests (`tests/data/test_fa
   GB each, and the cache (on the root disk, budget half of free + held) would evict the other pipelines' entries; no
   entry would be reused in this round anyway.
 - S0 smoke before the round (GPU, all 4 H200 free): `kvt perf --pair ministral-3b__mistral-128b --stage stage1 --map
-  s1_ld25x256k --n 1 --speed-of configs/pipelines/mistral-longdoc.toml` (one 262,144-token capture at TP 4 with host
+  s1_ld25x256k --n 1 --speed-of configs/pipelines/archive/mistral-longdoc.toml` (one 262,144-token capture at TP 4 with host
   moments + the solve; prints s/doc and the peak GiB per GPU; writes no stats) and `kvt run
-  configs/pipelines/mistral-longdoc-s0.toml` (sup1k_nu16 mapped on the first 80 ruler_mistral items: 78 cells at 4k
+  configs/pipelines/archive/mistral-longdoc-s0.toml` (sup1k_nu16 mapped on the first 80 ruler_mistral items: 78 cells at 4k
   ... 128k + 2 at 262k, TP 4; these rows are the round's own).
 
 ## Stage 2 prompts: `generic-selfstudy-v1`

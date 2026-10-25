@@ -18,7 +18,7 @@ zebralogic on; Mistral: always off, zebralogic as visible chain of thought; GLM-
 ---------------------------------------------------------------------------------------------------------------------
 ## Qwen ladder: Qwen3-1.7B -> 4B / 8B / 14B / 32B
 
-Logic: `configs/pipelines/ladder-qwen1.7b.toml`; sup1k, nu = 8 (user's knee, 2026-10-21), stage-1 docs generic-mix-v1
+Logic: `configs/pipelines/archive/ladder-qwen1.7b.toml`; sup1k, nu = 8 (user's knee, 2026-10-21), stage-1 docs generic-mix-v1
 (Qwen tokenizer, 32768 tokens), answers cap 1024 for every receiver (old cap-1024 sets were regenerated fresh because
 their row order keyed differently), natives local HF bf16. Pod: 4x H200 root@212.247.220.135 -p 13576 (code 58146401 +
 local pod edits: the EvalBody.arm() fix, full = true, the 6 evals per job, the 2 reasoning-on evals).
@@ -54,7 +54,7 @@ Results: `/workspace/kvt/{maps,results,runs/ladder-qwen1.7b}`; stage-1 NRMSE / s
 ---------------------------------------------------------------------------------------------------------------------
 ## Mistral: Ministral-3B (26 layers) -> Mistral-Medium-3.5-128B (88 layers)
 
-Logic: `configs/pipelines/mistral.toml` (lily 405c983c +); sup1k; stage-1 docs generic-mix-v1-mistral-128b (Mistral
+Logic: `configs/pipelines/archive/mistral.toml` (lily 405c983c +); sup1k; stage-1 docs generic-mix-v1-mistral-128b (Mistral
 tokenizer, 32768 tokens, own pool per the per-tokenizer rule); stage-2 answers = the 1380 old Mistral-128B cap-1024
 answers, all reused (prompt sha + backend identity matched); thinking off (Mistral never thinks); evals screen6 at
 n = 100 only (`pass = "screen"`; user: do NOT queue n > 100). Pod: 2x B300 root@91.199.227.82 -p 45840 (cc 10.3; 128B
@@ -91,7 +91,7 @@ Progress:
   re-solves in float64 (keys unchanged; only failing solves change). 00:46 rerun on the fixed code reproduces it
   (NLL 2.504 / 1.508 / 1.442 / 1.416; NRMSE .357 / .341 / .335 / .333; the plot in `final_plots/layers/` is this run).
   Knee: the drop is at nu 8 (2.53 -> 1.51); 12 is 4.5% and 16 a further 1.3% lower. Rule fallback (smallest nu within
-  1% of the best): 16. `configs/pipelines/mistral.toml` drafted with sup1k_nu16, screen6 (zebralogic@off), n = 100.
+  1% of the best): 16. `configs/pipelines/archive/mistral.toml` drafted with sup1k_nu16, screen6 (zebralogic@off), n = 100.
 - 00:50 nu-independent steps launched on the B300 while nu is pending (`kvt run ... --only native --only answers`).
 - 01:06 no nu from the user after ~30 min -> the rule's nu 16 (sup1k_nu16); runner restarted with the fit
   (`--takeover --no-restore`; the running 128B natives were adopted). The fit (stage-1 solve + stage 2) follows them.
@@ -114,7 +114,7 @@ Results: (pending) `/workspace/kvt/{stats,maps,results,runs/mistral}`; sweep tab
 ---------------------------------------------------------------------------------------------------------------------
 ## GLM: GLM-4.7-Flash -> GLM-5.3 (not started)
 
-Logic: `configs/pipelines/glm.toml`; sup1k; stage-1 docs generic-mix-v1-glm5.3; answers: 332 / 1380 reused (z-ai fp8
+Logic: `configs/pipelines/archive/glm.toml`; sup1k; stage-1 docs generic-mix-v1-glm5.3; answers: 332 / 1380 reused (z-ai fp8
 rows), 1048 to generate on OpenRouter (Z.AI fp8, ~3.2M prompt tokens); natives on OpenRouter; thinking always on.
 Needs a big pod (GLM-5.3 753B FP8 ~760 GB): 8x H200 or >= 4x B300 with the memory-derived layout.
 
