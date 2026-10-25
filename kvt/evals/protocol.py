@@ -3,7 +3,8 @@ item's prompt.
 
 Every text piece comes from ``EvalSpec.prompt``. Raw (choice) prompts start with the model's ``seq_prefix``; chat
 prompts use the model's own chat format, multi-turn items as real chat turns. ``context_len`` = the tokens the arm's
-prefix covers (``ctx``: the context piece; ``full``: all but the last token; qonly chat: 0)."""
+prefix covers (``ctx``: the context piece; ``question``: question + options, the instruction and opening native;
+``full``: all but the last token; qonly chat: 0)."""
 
 from __future__ import annotations
 
@@ -60,13 +61,17 @@ def option_list(t: PromptTemplate, options: Sequence[str]) -> str:
     return "".join(t.option_line.format(letter=letter, option=o) for letter, o in zip(t.letters, options, strict=False))
 
 
+def _question_body(t: PromptTemplate, item: BenchItem) -> str:
+    body = item.question + (option_list(t, item.options) if item.options else "")
+    return body.strip() if t.strip_before_instruction else body
+
+
 def chat_question(t: PromptTemplate, item: BenchItem) -> str:
     """The chat-format question of an item: task items as stored; otherwise question + lettered options + the chat
     instruction."""
     if item.meta.get(RENDERED) == "chat":
         return item.question
-    body = item.question + (option_list(t, item.options) if item.options else "")
-    return (body.strip() if t.strip_before_instruction else body) + t.chat_instruction
+    return _question_body(t, item) + t.chat_instruction
 
 
 def _context_len(spec: EvalSpec, n_ids: int, split: int, qonly: bool, item: BenchItem) -> int:
@@ -135,6 +140,11 @@ def build_prompt(spec: EvalSpec, item: BenchItem, model: ModelSpec, tok: PreTrai
 def _chat_parts(spec: EvalSpec, item: BenchItem, qonly: bool) -> tuple[str, str | None]:
     """(question, first) of a chat prompt: ``first`` = text before the question in one user turn; None for a
     multi-turn item."""
+    if spec.split == "question":
+        if item.context or item.history or qonly or item.meta.get(RENDERED) == "chat":
+            raise ValueError(f"{spec.id}: split question needs a raw item without context or history ({item.id})")
+        t = spec.prompt
+        return t.chat_instruction.strip(), _question_body(t, item).strip() + t.chat_joiner
     question = chat_question(spec.prompt, item).strip()
     if item.history and not qonly:
         if item.context:

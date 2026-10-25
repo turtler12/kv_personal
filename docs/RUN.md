@@ -18,7 +18,7 @@ maps = ["sup1k_tok"]
 
 | field | default | meaning |
 |---|---|---|
-| `evals` | - (pipeline or job) | datasets, pinned ids `"<dataset>@<mode>"`, suites (`configs/evals/suites.toml`) |
+| `evals` | - (pipeline or job) | datasets, pinned ids `"<dataset>@<mode>"`, suites (`configs/evals/suites.toml`; canonical `screen9chat`: every eval chat-formatted, D49) |
 | `think` | - (pipeline or job) | thinking modes for unpinned datasets: `["off"]`, `["on"]`, `["off", "on"]` |
 | `pass` | `"screen"` (globals `[runner]`) | `"screen"` = first `screen_n` answered items; `"full"` = screens + `full_n` (500) |
 | `screen_n` | 100 (globals `[runner]`) | screen size |

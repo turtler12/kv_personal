@@ -61,8 +61,9 @@ HeteroFold (`attn_calib`) keeps mapping context + instruction. Answer sets are t
 
 ## 3. Evals
 Protocol: `BENCHMARKS.md`. Items as published; per-pair windows in each model's own tokenizer; screen = 100 answered
-items, full = 500; every arm of a pair answers the same items. Canonical suite `screen9` = DevEval, RULER, MRCR,
-LoCoMo, ARC, QuALITY, LongBench v2, MATH-500 (thinking off), ZebraLogic (thinking on). RULER is the primary
+items, full = 500; every arm of a pair answers the same items. Canonical suite `screen9chat` (D49: every eval in the
+chat template) = DevEval, RULER, MRCR, LoCoMo, ARC, QuALITY, LongBench v2 (the three as thinking-off chat questions),
+MATH-500 (thinking off), ZebraLogic (thinking on); `screen9` = the same with raw-prompt ARC / QuALITY / LongBench v2. RULER is the primary
 long-context measure, MRCR and LoCoMo the long multi-turn chat measures. RULER variable tracking is reported thinking
 off (canonical) and thinking on (`ruler_vt@on`, diagnostic). Comparisons paired by item, 95% bootstrap CI;
 "winning = clearly winning".
@@ -130,3 +131,4 @@ off (canonical) and thinking on (`ruler_vt@on`, diagnostic). Comparisons paired 
 | D46 | stage-2 rows whose prefix does not open with the native head are dropped and counted | agent default, open | alternative: strip leading whitespace |
 | D47 | Gemma stage 2 uses the default patience 4 (closes D32); E4B keeps its trained `_p128` map | user | E4B best KL @ step 120 |
 | D48 | every eval's first n items are a representative subset (round-robin cells / conversations); no per-category plot split | user | `tests/evals/test_locomo.py` |
+| D49 | evals chat-formatted only: only the map's performance in chat matters; suite `screen9chat` (arc / quality / longbench2 -> `*_chat`, thinking off, "Answer: X" letter-scored) replaces `screen9` in the live pipelines | user (2026-10-25) | raw-prompt evals and their results kept; `configs/evals/suites.toml` |

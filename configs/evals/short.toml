@@ -1,5 +1,6 @@
 # Short-context multiple-choice QA, thinking off: option-text continuation scored by mean token NLL.
 # split = full: no context piece, the mapped arm maps the whole prompt. chance "none": option count varies.
+# arc_chat: the same ARC items as a chat question, generated and letter-scored (split question).
 
 extends = "_defaults"
 
@@ -50,3 +51,26 @@ label = "ARC-Challenge"
 chance = "none"
 [arc.prompt]
 question = "Question: {text}"
+
+# ARC as a chat question (same items as arc): split question = the mapped arm maps the question + lettered options
+# (user turn body); the chat head, the answer instruction and the assistant opening stay receiver-native (D27).
+[arc_chat]
+input = "short"
+output = "short"
+bench = "arc_challenge"
+modes = ["off"]
+split = "question"
+label = "ARC-Challenge (chat)"
+chance = "none"
+[arc_chat.prompt]
+question = "Question: {text}"
+chat_instruction = "\n\nAnswer with the letter of the correct option, in the form \"Answer: X\"."
+answer_pattern = 'Answer:\s*\**\s*\(?([A-J])\b'
+boxed_fallback = true
+[arc_chat.off]
+mode = "generate"
+format = "chat"
+sampling = "nothink"
+budget_first = 256
+budget_retry = 512
+scorer = "letter"

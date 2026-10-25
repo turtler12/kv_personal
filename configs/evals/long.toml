@@ -113,3 +113,52 @@ task_splits = false                  # the old 28k-32k task pool is part of the 
 [longbench2.prompt]
 context = "Document:\n{document}\n\n"
 question = "Question: {question}"
+
+# Chat-format QA, thinking off (same items as quality@off / longbench2@off): split ctx = the document is the mapped
+# context piece; question + lettered options + the answer instruction stay in the native part of the user turn.
+[quality_chat]
+input = "long"
+output = "short"
+bench = "quality_d50q10"
+modes = ["off"]
+n = 500
+label = "QuALITY (chat)"
+chance = 0.25
+data = ["eval-hf-datasets", "eval-raw"]
+[quality_chat.prompt]
+context = "{article}\n\n"
+question = "Question: {question}"
+chat_instruction = "\n\nAnswer with the letter of the correct option, in the form \"Answer: X\"."
+answer_pattern = 'Answer:\s*\**\s*\(?([A-J])\b'
+boxed_fallback = true
+[quality_chat.off]
+mode = "generate"
+format = "chat"
+sampling = "nothink"
+budget_first = 256
+budget_retry = 512
+scorer = "letter"
+
+[longbench2_chat]
+input = "long"
+output = "short"
+bench = "longbench2"
+modes = ["off"]
+n = 503
+label = "LongBench v2 (chat)"
+chance = 0.25
+data = ["eval-raw"]
+task_splits = false
+[longbench2_chat.prompt]
+context = "Document:\n{document}\n\n"
+question = "Question: {question}"
+chat_instruction = "\n\nAnswer with the letter of the correct option, in the form \"Answer: X\"."
+answer_pattern = 'Answer:\s*\**\s*\(?([A-J])\b'
+boxed_fallback = true
+[longbench2_chat.off]
+mode = "generate"
+format = "chat"
+sampling = "nothink"
+budget_first = 256
+budget_retry = 512
+scorer = "letter"

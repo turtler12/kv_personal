@@ -1,5 +1,5 @@
-# Gemma-4-E4B -> Gemma-4-31B, canonical sup1k_tad_nu4_p128_tok (nu 4 = user pick); screen9 at n = 100, then n = 200.
-evals = ["screen9"]
+# Gemma-4-E4B -> Gemma-4-31B, canonical sup1k_tad_nu4_p128_tok (nu 4 = user pick); screen9chat at n = 100, then n = 200.
+evals = ["screen9chat"]
 think = ["off"]
 pass = "full"
 allow_paid = true   # 31B answers + natives on OpenRouter
