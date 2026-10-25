@@ -15,7 +15,7 @@ tokens, accuracy within rerun noise). Code: `kvt/dist/` (group, collectives, sha
 * With a replicated source the ranks split the source prefills and broadcast the slots (stage 2 and stage-1
   capture), bitwise what every rank would compute. Stage-1 fp64 moments that do not fit one GPU are sharded over the
   ranks' hosts (`moments_shard`), gathered on rank 0 for the stats file.
-* `kvt step`, `kvt perf` and `kvt fit --stage1-only` started by hand re-launch themselves under `torchrun` at the
+* `kvt step`, `kvt perf` and `kvt fit` started by hand re-launch themselves under `torchrun` at the
   planned degree (the runner passes the plan's source sharding as `KVT_TP_SOURCE_SHARDED`).
 
 ## Per family

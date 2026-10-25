@@ -1,7 +1,7 @@
 """``kvt run|up|status|stop|step|fit|plot|compare|weights|push|restore|gc|list|show|smoke|perf``.
 
-Handlers import their modules lazily (``kvt --help`` loads no torch). ``kvt step``, ``kvt perf`` and ``kvt fit
---stage1-only`` re-launch themselves under ``torchrun`` when their layout is tensor parallel (rank 0 writes and prints).
+Handlers import their modules lazily (``kvt --help`` loads no torch). ``kvt step``, ``kvt perf`` and ``kvt fit``
+re-launch themselves under ``torchrun`` when their layout is tensor parallel (rank 0 writes and prints).
 """
 
 from __future__ import annotations
@@ -104,9 +104,7 @@ def _step(a: argparse.Namespace) -> int:
 
 
 def _fit(a: argparse.Namespace) -> int:
-    """``kvt fit --pair P --map M --stage1-only --nu 2,4,8``: a stage-1 nu sweep of that map's recipe."""
-    if not a.stage1_only or None in (a.pair, a.map, a.nu):
-        raise SystemExit("kvt fit: --pair P --map M --stage1-only --nu N,N,... (a pipeline's fits: kvt run P --only fit)")
+    """``kvt fit --pair P --map M --nu 2,4,8``: a stage-1 nu sweep of that map's recipe."""
     nus = tuple(int(x) for x in a.nu.split(","))
     from kvt.perf import perf_degree
 
@@ -354,7 +352,6 @@ def build_parser() -> argparse.ArgumentParser:
                     "run, run nothing")
     sp.add_argument("--gpus", metavar="NxGB", help="with --plan: plan for N GPUs of GB each (e.g. 2x288) instead of "
                     "this host's")
-    sp.add_argument("--replan", action="store_true", help=argparse.SUPPRESS)   # no-op: the current plan always runs
     sp.add_argument("--takeover", action="store_true", help="take over a FRESH claim of another pod (a stale one "
                     "is taken over automatically)")
     sp.add_argument("--only", action="append", default=[], metavar="KIND",
@@ -387,13 +384,13 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--from-runner", action="store_true", help=argparse.SUPPRESS)
     sp.add_argument("--gpus", metavar="NxGB", help=argparse.SUPPRESS)  # the runner's GPUs
 
-    sp = cmd("fit", _fit, "A stage-1 nu sweep of one map (a pipeline's fits: kvt run P --only fit).")
-    sp.add_argument("--stage1-only", action="store_true",
-                    help="nu sweep: stage 1 of --map at every --nu from one moments pass, scored by the held-out "
-                         "boundary NLL + NRMSE on its select docs (table + knee plot under stats/<pair>/<stats_key>/)")
-    sp.add_argument("--pair", help="the pair (with --stage1-only)")
-    sp.add_argument("--map", help="the pair's reldepth_ridge map whose recipe is swept (with --stage1-only)")
-    sp.add_argument("--nu", help="comma-separated nu values, e.g. 2,4,8,16 (with --stage1-only)")
+    sp = cmd("fit", _fit, "A stage-1 nu sweep of one map: stage 1 of --map at every --nu from one moments pass, scored "
+             "by the held-out boundary NLL + NRMSE on its select docs (table + knee plot under "
+             "stats/<pair>/<stats_key>/); a pipeline's fits: kvt run P --only fit.")
+    sp.add_argument("--stage1-only", action="store_true", help="implied (accepted for old command lines)")
+    sp.add_argument("--pair", required=True, help="the pair")
+    sp.add_argument("--map", required=True, help="the pair's reldepth_ridge map whose recipe is swept")
+    sp.add_argument("--nu", required=True, help="comma-separated nu values, e.g. 2,4,8,16")
 
     sp = cmd("plot", _plot, "Draw a pipeline's plots over the results that exist (read-only), or --redraw from CSV.")
     sp.add_argument("pipeline", type=Path, help="pipeline TOML")

@@ -83,7 +83,7 @@ prefix of the full set; keys depend on (eval, arm, n), never on the pass or the 
 
 ## Choosing nu (stage-1 sweep)
 ```
-python -m kvt fit --pair qwen3-1.7b__qwen3-8b --map sup1k_tok --stage1-only --nu 2,4,8,16
+python -m kvt fit --pair qwen3-1.7b__qwen3-8b --map sup1k_tok --nu 2,4,8,16
 ```
 One moments pass (the durable stats artifact when it exists), every nu solved and scored on the select docs by the
 held-out boundary NLL + NRMSE; output `$KVT_HOT/stats/<pair>/<stats_key>/nu-sweep-<key>/` (`table.md`, `table.json`,

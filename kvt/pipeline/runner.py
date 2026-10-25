@@ -1063,14 +1063,13 @@ def _members(pipelines: Sequence[Path], gpus: str | None, kinds: tuple[str, ...]
     return out, union
 
 
-def run(pipeline: Path | Sequence[Path], *, plan_only: bool, takeover: bool, replan: bool = False,
-        kinds: Iterable[str] = (), restore: bool = True, gpus: str | None = None, match: str = "*") -> int:
+def run(pipelines: Sequence[Path], *, plan_only: bool, takeover: bool, kinds: Iterable[str] = (),
+        restore: bool = True, gpus: str | None = None, match: str = "*") -> int:
     """``kvt run P [P2 ...]``: plan, then (unless ``plan_only``) lock, claim, restore, snapshot and run as one DAG.
-    ``kinds`` / ``match`` restrict the run; ``replan`` is ignored; ``gpus`` plans for another pod (``plan_only``)."""
+    ``kinds`` / ``match`` restrict the run; ``gpus`` plans for another pod (``plan_only``)."""
     from kvt.store import atomic, writer
 
-    del replan
-    pipelines = [Path(pipeline)] if isinstance(pipeline, str | Path) else [Path(p) for p in pipeline]
+    pipelines = [Path(p) for p in pipelines]
     if gpus is not None and not plan_only:
         print("kvt run: --gpus describes another pod; it needs --plan", file=sys.stderr)
         return EXIT_PLAN

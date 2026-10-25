@@ -403,9 +403,9 @@ def test_io_worker_cadence() -> None:
 
 def test_entry_points_plan_and_status(env: Path, capsys: pytest.CaptureFixture[str]) -> None:
     smoke = REPO / "configs" / "pipelines" / "smoke.toml"
-    assert runner_mod.run(smoke, plan_only=True, takeover=False, gpus="8x141") == EXIT_OK
+    assert runner_mod.run([smoke], plan_only=True, takeover=False, gpus="8x141") == EXIT_OK
     assert capsys.readouterr().out.startswith("pipeline smoke: ")
-    assert runner_mod.run(smoke, plan_only=False, takeover=False, gpus="8x141") == runner_mod.EXIT_PLAN   # plan only
+    assert runner_mod.run([smoke], plan_only=False, takeover=False, gpus="8x141") == runner_mod.EXIT_PLAN   # plan only
     from kvt.pipeline.status import show
 
     assert show(smoke, as_json=True) == 1        # no runner wrote runs/smoke/status.json
@@ -442,7 +442,7 @@ def test_planned_and_step_context(env: Path) -> None:
     p = runner_mod.planned(smoke)
     node, ctx = p.node(str(key)), p.ctx
     assert node.key == key and ctx.pipeline.name == "smoke"
-    assert runner_mod.run(smoke, plan_only=True, takeover=False, gpus="8x141") == EXIT_OK   # --plan: the diff only
+    assert runner_mod.run([smoke], plan_only=True, takeover=False, gpus="8x141") == EXIT_OK   # --plan: the diff only
     led.mark(key, "running", attempt=2)
     sc = runner_mod.step_context(node, ctx, led)
     assert sc.attempt == 2 and sc.gpus == tuple(range(node.res.gpus))
@@ -479,7 +479,7 @@ def _fake_run(monkeypatch: pytest.MonkeyPatch, pod: object) -> tuple[dict[str, o
 
 
 def test_run_writes_the_plan_and_steps_read_a_config_snapshot(env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """A changed plan runs (no --replan), plan.json is the full current plan, and step processes get the configs
+    """A changed plan runs, plan.json is the full current plan, and step processes get the configs
     snapshot (pipeline path + ``KVT_CONFIGS``) on which they plan the runner's exact step keys and digests."""
     from kvt.models.placement import Gpus
     from kvt.pipeline.dag import load_context, plan
@@ -493,7 +493,7 @@ def test_run_writes_the_plan_and_steps_read_a_config_snapshot(env: Path, monkeyp
     plan_path = paths.hot(paths.run_plan_rel("smoke"))
     atomic.write_json_atomic(plan_path, stale)
     got, _ = _fake_run(monkeypatch, pod)
-    assert runner_mod.run(smoke, plan_only=False, takeover=False, kinds=("fit",), restore=False) == EXIT_OK
+    assert runner_mod.run([smoke], plan_only=False, takeover=False, kinds=("fit",), restore=False) == EXIT_OK
     assert json.loads(plan_path.read_text()) == json.loads(json.dumps(full.to_json()))   # the full plan, not --only
     assert {k.kind for k in got["dag"].steps} >= {"fit"} and "plot" not in {k.kind for k in got["dag"].steps}
     snap = Path(got["env"][paths.ENV_CONFIGS])
@@ -505,7 +505,7 @@ def test_run_writes_the_plan_and_steps_read_a_config_snapshot(env: Path, monkeyp
     p = runner_mod.planned(snap / "pipelines" / "smoke.toml", pod)
     assert {str(k): n.digest for k, n in p.dag.steps.items()} == {str(k): n.digest for k, n in full.steps.items()}
     monkeypatch.delenv(paths.ENV_CONFIGS)
-    assert runner_mod.run(smoke, plan_only=False, takeover=False, kinds=("fit",), restore=False) == EXIT_OK
+    assert runner_mod.run([smoke], plan_only=False, takeover=False, kinds=("fit",), restore=False) == EXIT_OK
     assert Path(got["env"][paths.ENV_CONFIGS]) == snap                  # same configs: the same snapshot
 
 

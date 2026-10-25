@@ -315,7 +315,7 @@ def run_events_rel(pipeline: str, pod: str) -> str:
 
 
 def run_plan_rel(pipeline: str) -> str:
-    """``runs/<pipeline>/plan.json``: the frozen plan; ``--replan`` diffs against it."""
+    """``runs/<pipeline>/plan.json``: the last plan; ``kvt run --plan`` diffs against it."""
     return f"{run_rel(pipeline)}/plan.json"
 
 
