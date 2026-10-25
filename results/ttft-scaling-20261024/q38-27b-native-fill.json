@@ -1,0 +1,19 @@
+{
+ "source": "Qwen/Qwen3.8-27B",
+ "target": "Qwen/Qwen3.8-27B",
+ "reps": 2,
+ "dtype": "bfloat16",
+ "gpus": 2,
+ "gpu_name": "NVIDIA H100 80GB HBM3",
+ "contexts": {
+  "32768": {
+   "native_ms": [
+    7942.994543351233,
+    7942.209296859801
+   ]
+  },
+  "65536": {
+   "native_ms": null
+  }
+ }
+}
