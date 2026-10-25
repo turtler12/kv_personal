@@ -35,6 +35,7 @@ STATUS_COST_X = 20.0
 STALE_S = 120.0
 """A status file older than this (and not final) means its runner is gone or stuck."""
 SMI_HUNG_S = 60.0
+STARTUP_GRACE_S = 60.0   # no idle alerts before the runner's first launches
 DISK_ALERT_FREE = 0.10
 TAIL_BYTES = 8192
 ROW_KINDS = frozenset({"eval", "native"})
@@ -254,6 +255,7 @@ class Monitor:
 
     def __init__(self) -> None:
         self.at = -float("inf")
+        self.born: float | None = None
         self.every = STATUS_EVERY_S
         self.cost_s = 0.0
         self.smi = _Smi()
@@ -446,18 +448,20 @@ class Monitor:
         done = frozenset(k for k, s in st.items() if s == "done")
         needed = runner._needed(done)
         pending = [k for k, s in st.items() if s in ("pending", "ready") and k in needed]
+        self.born = now if self.born is None else self.born
+        young = now - self.born < STARTUP_GRACE_S   # the first ticks run before the first launches
         if snap["final"] and pending:
             err = snap["runner_exit"]["error"]   # type: ignore[index]
             out.append(f"runner exited with {len(pending)} steps not done" + (f": {err}" if err else ""))
         elif snap["stopping"] and pending:
             out.append(f"runner stopping (no new launches) with {len(pending)} steps pending")
-        elif pending and not runner.children:
+        elif pending and not runner.children and not young:
             out.append(f"runner idle: nothing running, {len(pending)} steps pending")
         free = runner.sched.gpus - len({g for c in runner.children.values() for g in c.gpus})
         waiting = [k for k in pending if all(st.get(d) == "done" for d in runner.dag.steps[k].deps)   # type: ignore[index]
                    and runner.not_before.get(k, 0) <= runner.clock()
                    and 0 < runner._res(k).gpus <= free]   # type: ignore[index]
-        if waiting and not snap["final"] and not snap["stopping"]:
+        if waiting and not young and not snap["final"] and not snap["stopping"]:
             out.append(f"{free} GPUs idle while {len(waiting)} ready steps wait (e.g. {waiting[0]})")
         hung = self.smi.hung_s(now)
         if hung is not None:
