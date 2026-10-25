@@ -15,8 +15,9 @@ last row lands:
    budget clipped).
 2. File: ``results/<eval>/<arm segment>/<result_key>[.shard<i>].jsonl`` on hot; rows already in the base file or any
    shard count as present, so a larger n, another shard count or a crash resumes without redoing a row.
-3. Prompts in the decoding model's format (``build_prompt``); each item's prefix per arm (``arms.prefix_provider``,
-   keyed by the prefix ids so a document's questions share one build), jobs grouped by document.
+3. Prompts in the decoding model's format (``build_prompt``; forked workers over 64 items); each item's prefix per
+   arm (``arms.prefix_provider``, keyed by the prefix ids so a document's questions share one build), jobs grouped by
+   document.
 4. Mode: ``choice`` (local) -> ``choice.run_choice``; ``generate`` -> first pass + retry in one stream
    (``generate.GenPlan``); ``traces`` -> first pass only, ids kept, local only. Rows stream into the RowLog (flushed every 32 rows / 30 s, on SIGTERM and at close).
 
@@ -50,7 +51,7 @@ from kvt.evals.base import RESULTS_FORMAT, ArmId, BenchItem, ItemSet, ResultHead
 from kvt.evals.benches import bench as get_bench
 from kvt.evals.choice import ChoiceJob, run_choice
 from kvt.evals.generate import GenJob, GenPlan, RowContext, out_of_budget, run_plans, shard_items
-from kvt.evals.lengths import arm_window, within_window
+from kvt.evals.lengths import arm_window, fork_map, within_window
 from kvt.evals.protocol import Prompt, build_prompt, eval_items, head_ids
 from kvt.gen.base import Generator
 from kvt.maps.artifact import SlotMap
@@ -305,8 +306,13 @@ def _open(w: EvalWork, arm: ArmId, loaded: Loaded, *, models: Mapping[str, Model
         return spec.budget_retry is None or not out_of_budget(first) or f"{it.id}|retry" in have
 
     qonly = arm.kind == "qonly"
-    prompts = [(it, build_prompt(spec, it, loaded.model, loaded.tok, qonly=qonly)) for it in wanted if not finished(it)]
-    return prompts, have, writer, base
+    todo = [it for it in wanted if not finished(it)]
+    build = functools.partial(build_prompt, spec, model=loaded.model, tok=loaded.tok, qonly=qonly)
+    import torch
+
+    workers = torch.get_num_threads()   # the step's CPU share (the runner's OMP_NUM_THREADS)
+    built = fork_map(build, todo, workers) if len(todo) > 64 else [build(it) for it in todo]
+    return list(zip(todo, built, strict=True)), have, writer, base
 
 
 # ------------------------------------------------------------------------------------------------- loading
