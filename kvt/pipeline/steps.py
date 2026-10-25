@@ -682,6 +682,21 @@ class ScoreBody(EvalBody):
         sctx.log(f"score {s.scorer}: {s.rows} rows, {s.new} new, {s.pending} pending")
         if s.pending:
             raise RuntimeError(f"{s.pending} rows still unscored (a rerun retries them)")
+        self.score_lenient(sctx.log)
+
+    def score_lenient(self, say: Callable[[str], None]) -> None:
+        """Write the scorer's format-lenient side score (``kvt.scoring.base.LENIENT``) when it has one; never fails."""
+        from kvt.scoring.base import LENIENT
+        from kvt.scoring.score import score_result
+
+        got = self._paths()
+        if self.spec.scorer not in LENIENT or got is None:
+            return
+        try:
+            s = score_result(self.spec, got[0], items=self.items_by_id(), rules=self.ctx.rules, lenient=True)
+            say(f"score {s.scorer}: {s.rows} rows, {s.new} new, {s.pending} pending")
+        except Exception as e:  # noqa: BLE001 - a side score never fails the strict step
+            say(f"score {LENIENT[self.spec.scorer]} failed: {e!r}")
 
 
 _SCORED: dict[tuple[Path, Path], tuple[object, bool]] = {}
