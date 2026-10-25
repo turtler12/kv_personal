@@ -25,6 +25,7 @@ LINE=$(grep -v '^[[:space:]]*#' "$CONF/pods" 2>/dev/null | awk -v n="$NAME" '$1 
 read -r -a SSHA <<< "$LINE"
 SSHA=("${SSHA[@]/#\~/$HOME}")
 SSH=(ssh -o ConnectTimeout=10 -o ControlMaster=auto -o "ControlPath=$HOME/.ssh/cm-%r@%h:%p" -o ControlPersist=10m)
+SSHA_FWD=(ssh -o ConnectTimeout=10 -o ControlPath=none -A)   # agent forwarding never works over a shared master
 
 PIPE="" HOT="" CHECKOUT="" GLOB="" LINES=80 EXTRA=()
 if [ "$CMD" = up ] || [ "$CMD" = stop ] || [ "$CMD" = status ] || [ "$CMD" = logs ] || [ "$CMD" = plots ]; then
@@ -68,14 +69,14 @@ case "$CMD" in
     CO=/root/kvc BR="${KVT_BRANCH:-lily}"
     for ((i = 1; i <= $#; i++)); do [ "${!i}" = --checkout ] && { j=$((i + 1)); CO="${!j}"; }; done
     ARGS=$(printf '%q ' "$@")
-    exec "${SSH[@]}" -A -t "${SSHA[@]}" "export KVT_BRANCH=$(q "$BR"); [ -d $(q "$CO")/.git ] || \
+    exec "${SSHA_FWD[@]}" -t "${SSHA[@]}" "export KVT_BRANCH=$(q "$BR"); [ -d $(q "$CO")/.git ] || \
 git clone -q --branch $(q "$BR") ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git $(q "$CO") || exit 1; \
 bash $(q "$CO")/scripts/pod_setup.sh $ARGS" ;;
   deploy)
     BRANCH="${1:-lily}"
     CHECKOUT="${CHECKOUT:-/root/kvc}"
     agent
-    "${SSH[@]}" -A "${SSHA[@]}" "set -e; cd $(q "$CHECKOUT"); git fetch -q origin $(q "$BRANCH"); \
+    "${SSHA_FWD[@]}" "${SSHA[@]}" "set -e; cd $(q "$CHECKOUT"); git fetch -q origin $(q "$BRANCH"); \
 git checkout -q $(q "$BRANCH"); git merge -q --ff-only $(q "origin/$BRANCH"); git log -1 --format='%h %s (%cr)'" ;;
   up)
     LOG="\$KVT_HOT/_hot/runner-$STEM.log"
