@@ -1069,6 +1069,9 @@ def run(pipeline: Path | Sequence[Path], *, plan_only: bool, takeover: bool, rep
         except KeyboardInterrupt:
             print("kvt run: interrupted before the runner started", file=sys.stderr)
             return EXIT_STOPPED
+        except (writer.WriterHeld, writer.ClaimTimeout) as e:
+            print(f"kvt run: {e}", file=sys.stderr)
+            return EXIT_WRITER
         finally:
             halt.set()
             for sig, h in handlers.items():
