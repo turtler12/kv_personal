@@ -1,7 +1,4 @@
-# Exact-retrieval / multi-hop stage-2 family test (user 2026-10-23): one pair (Qwen3-1.7B -> Qwen3-8B), sup1k vs
-# sup1k_retr (= sup1k's prompt set + a 6th "retrieval" family; configs/recipes.toml). The 8B answers to the new set are
-# generated here (cap 1024). Question: does training on retrieval / multi-hop examples close the map's RULER gaps
-# (multi-hop tracing, aggregation, high-entropy retrieval) and MRCR? RULER is split by category on the plots.
+# Retrieval stage-2 family test, Qwen3-1.7B -> Qwen3-8B: sup1k_retr vs sup1k on RULER (by category) + MRCR.
 gpus = "auto"
 retries = 3
 retry_backoff_s = [60, 300, 900]

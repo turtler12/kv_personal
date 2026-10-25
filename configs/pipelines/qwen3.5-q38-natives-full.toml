@@ -1,8 +1,5 @@
-# Natives only, full pass (2026-10-24, user: "complete ALL native evals scoring to n=500 for screen8" while the
-# multi-turn data mix is built): the Qwen3.5-4B and -2B sources and the Qwen3.8-27B receiver on screen8, screens + the
-# full pass (D29: 500 answered items, the pair's window). No maps: the native arms' keys do not depend on the recipe,
-# so these rows are the ones the qwen3.5-{4b,2b}-q38-tok pipelines reuse. Backends = the pairs' (D40 / D41: 27B
-# generate evals on OpenRouter deepinfra bf16, choice evals local hf; the small sources local hf).
+# Natives only: Qwen3.5-4B / -2B sources + Qwen3.8-27B receiver on screen9 (n = 100); the q38-tok pipelines reuse them.
+# allow_paid: 27B generate evals on OpenRouter (DeepInfra bf16, D40 / D41); choice evals and the sources local.
 gpus = "auto"
 retries = 3
 retry_backoff_s = [60, 300, 900]
@@ -10,7 +7,7 @@ allow_paid = true
 screen_n = 100
 evals = ["screen9"]
 think = ["off"]
-pass = "screen"                      # user 2026-10-24: n = 100 only for now (n = 500 overkill); "full" when the user asks
+pass = "screen"                      # "full" only when the user asks
 
 [[jobs]]
 pair = "qwen3.5-4b__qwen3.8-27b"

@@ -1,9 +1,4 @@
-# Multi-hop with the receiver thinking (user, 2026-10-23: "for multihop just running ONLY the multi hop qns (at the end
-# for winning recipe) WITH THINKING ON and see if that helps"). RULER variable tracking (eval ruler_vt: the vt task
-# only, 30 per length at 4k / 8k / 16k = 90 items, every one screened) on Qwen3-1.7B -> Qwen3-8B, thinking off AND on
-# on the same items (paired): the winner map sup1k_tok, sup1k for reference, and both natives. The one knob is the
-# thinking mode (off = ruler's protocol: nothink, 128 tokens, no retry; on = think sampling, 4096 -> retry 8192, scored
-# after </think>). Maps are cache hits (no fit). Held fixed: items, prompt, scorer, maps, bf16 map arithmetic, seed 0.
+# RULER variable tracking (ruler_vt), Qwen3-1.7B -> Qwen3-8B, thinking off vs on: sup1k_tok, sup1k, both natives.
 gpus = "auto"
 retries = 3
 retry_backoff_s = [60, 300, 900]

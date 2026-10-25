@@ -1,16 +1,8 @@
-# 2026-10-24 (user): token features ONLY (sup1k_s2_tok) on the multichat generic mix; plain sup1k_s2 dropped. qonly:receiver = the
-# receiver with no context (MRCR prefix-only early-stop comparison, Evals note #9).
-# Qwen3.5-2B -> Qwen3.8-27B, recipe contrast (one knob): sup1k_s2 (the explicit non-token qwen3_5 recipe: reldepth
-# ridge at nu = 2 BLOCKS of (L, L, L, F), DeltaNet features = the source's normalized layer input h, kvlingo rank-16
-# KL adapter, early stop) vs sup1k_s2_tok (the same + token features embed_t_tm1; configs/recipes.toml). Held fixed:
-# pair pins (generic-mix-v2-qwen3.5 / generic-selfstudy-v2-qwen3.8), stage-1 docs / length / stride / lambda / nu,
-# stage-2 recipe, evals, sampling (each model's card), chat format (qwen3_8 for every rendered prompt).
-# Evals: screen8 at the first 100 answered items, then the full pass (500 answered).
-# Placement: `kvt run <this file> --plan --gpus 4x141`.
+# Qwen3.5-2B -> Qwen3.8-27B: canonical sup1k_s2_tok (D42), screen9 n = 100 vs natives + q-only (receiver, no context).
 gpus = "auto"
 retries = 3
 retry_backoff_s = [60, 300, 900]
-allow_paid = true     # the 27B's generate-eval natives on OpenRouter (DeepInfra bf16; user 2026-10-24: paid OK)
+allow_paid = true     # the 27B's generate-eval natives on OpenRouter (DeepInfra bf16)
 screen_n = 100
 evals = ["screen9"]
 think = ["off"]

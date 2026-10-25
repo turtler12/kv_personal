@@ -1,18 +1,12 @@
-# Ministral-3-3B -> Mistral-Medium-3.5-128B: the generic KVLingo map sup1k_nu16_tok (the canonical gqa recipe of
-# 2026-10-23 = token features embed_t_tm1, at the knee nu 16 of the stage-1 sweep, docs/RUN_TRACKER.md), then the screen evals, then the pair plot. Same recipe and eval flow as the Qwen ladder
-# (ladder-qwen1.7b.toml); the receiver never thinks, so ZebraLogic is its visible-CoT protocol (zebralogic@off).
-# Iterate with `evals` + `think` and `pass` (docs/RUN.md, "Choosing evals and passes"); `kvt run <this file> --replan`.
-# As committed: step 1 (screen6 at n = 100; user 2026-10-21: no n > 100 yet).
-# Layout (derived from GPU memory, kvt.models.placement.pair_layout; --plan lists it): the 128B is pipelined over the
-# GPUs it needs (2 x B300, 3 x H200) with the 3B source + map on the first; the 3B natives take 1.
-gpus = "auto"                        # every visible GPU (step GPUs derive from their memory; --plan lists the layouts)
+# Ministral-3B -> Mistral-128B: sup1k_nu16_tok on the screen evals (n = 100) + the pair plot.
+gpus = "auto"
 retries = 3
-retry_backoff_s = [60, 300, 900]     # 3 retries, backoff 1, 5, 15 min
-allow_paid = false                   # no paid judge or OpenRouter generation in screen6
+retry_backoff_s = [60, 300, 900]
+allow_paid = false
 screen_n = 100
-evals = ["deveval", "ruler", "mrcr", "arc", "quality", "longbench2", "math500", "zebralogic@off"]   # screen8 order, ZebraLogic off
-think = ["off"]                      # the receiver never thinks
-pass = "screen"                      # first screen_n items only
+evals = ["deveval", "ruler", "mrcr", "arc", "quality", "longbench2", "math500", "zebralogic@off"]   # screen8 order; zebralogic@off = the visible-CoT protocol (the receiver never thinks)
+think = ["off"]
+pass = "screen"
 
 [[jobs]]
 pair = "ministral-3b__mistral-128b"

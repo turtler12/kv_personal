@@ -1,7 +1,4 @@
-# Round 0 of mistral-longdoc.toml alone (R0 natives + qonly, B0 sup1k_nu16 / s1_nu16), the same evals, items and
-# [speed]: the plan reports round 0 to the user before round 1, and running it first keeps one Mistral stats node on
-# /dev/shm at a time (docs/DATA.md "Mistral long-document round"). Result keys do not depend on the pipeline, so
-# mistral-longdoc.toml then finds every round-0 row as a hit. Comments on every setting: mistral-longdoc.toml.
+# Round 0 of mistral-longdoc.toml alone (natives + qonly, B0 sup1k_nu16 / s1_nu16); same result keys as that file.
 gpus = "auto"
 retries = 1
 retry_backoff_s = [60]

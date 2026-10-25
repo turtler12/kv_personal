@@ -1,19 +1,12 @@
-# Recipe (user decision 2026-10-24, D42): TOKEN FEATURES ONLY, the pair's canonical token recipe; the plain twin stays
-# defined in configs/recipes.toml (legacy) but is not run here. Data: the pair's v3 pins (6 families incl. multichat, D43).
-# The Qwen3.5 2B receiver ladder with the Qwen3.8 27B rung: Qwen3.5-2B into Qwen3.5-4B / Qwen3.5-9B / Qwen3.8-27B (the
-# 27B is QWEN3.8: its ModelSpec.label "Qwen3.8-27B" names it in the title, the legend and the map caption). The 4B / 9B
-# jobs are byte-for-byte the jobs of configs/pipelines/qwen3.5-2b-ladder.toml and every pipeline-level knob equals that
-# file's, so their nodes (stats, fit, answers, natives, qonly, evals, scores) have the ladder's keys and are done under
-# its durable root; the 27B job is configs/pipelines/qwen3.5-2b-q38.toml's (same keys there). Recipe sup1k_s2 everywhere.
-# Success measure (user): ONLY screen6 at n = 100. Placement: `kvt run <this file> --plan --gpus 4x141`.
-gpus = "auto"                        # every visible GPU (step GPUs derive from their memory; --plan lists the layouts)
+# Qwen3.5-2B ladder with the Qwen3.8-27B rung; the 4B / 9B jobs equal qwen3.5-2b-ladder.toml's (same keys).
+gpus = "auto"
 retries = 3
-retry_backoff_s = [60, 300, 900]     # 3 retries, backoff 1, 5, 15 min
-allow_paid = true     # the 27B's generate-eval natives on OpenRouter (DeepInfra bf16; user 2026-10-24: paid OK)
+retry_backoff_s = [60, 300, 900]
+allow_paid = true     # the 27B's generate-eval natives on OpenRouter (DeepInfra bf16)
 screen_n = 100
-evals = ["screen8"]                  # screen6 (arc, quality, longbench2, deveval, math500 off; zebralogic on) + ruler, mrcr
-think = ["off"]                      # thinking mode of every unpinned dataset (screen6 pins zebralogic@on)
-pass = "screen"                      # first screen_n items only
+evals = ["screen8"]
+think = ["off"]
+pass = "screen"
 
 [[jobs]]
 pair = "qwen3.5-2b__qwen3.5-4b"
@@ -33,7 +26,7 @@ maps = ["sup1k_s2_tok"]
 controls = []
 arms = ["native:source", "map:sup1k_s2_tok", "native:receiver", "qonly:receiver"]
 
-[[plots]]                            # every native + the map of the 3 pairs, per eval (one hue per receiver)
+[[plots]]
 name = "qwen3.5-2b-ladder-q38"
 pairs = ["qwen3.5-2b__qwen3.5-4b", "qwen3.5-2b__qwen3.5-9b", "qwen3.5-2b__qwen3.8-27b"]
 

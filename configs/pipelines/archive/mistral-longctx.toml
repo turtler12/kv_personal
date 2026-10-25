@@ -1,16 +1,11 @@
-# Mistral long-context first look (user 2026-10-23): the map was trained on 32k stage-1 docs, Mistral's window is 262144,
-# so RULER (4k-16k) and OpenAI MRCR (bins up to 1M; items up to the pair's window run) show how the map generalises
-# beyond its training length (<plot>-by-length.png: score vs prefill length, one line per eval). Exactly the job of
-# configs/pipelines/mistral.toml; result keys do not depend on the pipeline, so mistral.toml finds these as hits.
-# Eval steps are sized for their longest item (kvt.pipeline.dag._Builder.eval_tokens); items longer than this pod
-# holds stay pending (the plan warns how many).
-gpus = "auto"                        # every visible GPU (step GPUs derive from their memory; --plan lists the layouts)
+# Ministral-3B -> Mistral-128B: sup1k_nu16_tok on RULER + MRCR (generalisation past its 32k stage-1 docs).
+gpus = "auto"
 retries = 3
-retry_backoff_s = [60, 300, 900]     # 3 retries, backoff 1, 5, 15 min
-allow_paid = false                   # no paid judge or OpenRouter generation in screen6
+retry_backoff_s = [60, 300, 900]
+allow_paid = false
 screen_n = 100
-evals = ["ruler", "mrcr"]            # the two synthetic long-context evals only
-think = ["off"]                      # the receiver never thinks
+evals = ["ruler", "mrcr"]
+think = ["off"]
 pass = "full"                        # RULER: all 390 (13 tasks x 4k/8k/16k); MRCR screens all 240 anyway
 
 [[jobs]]

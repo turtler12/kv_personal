@@ -1,6 +1,5 @@
-# Gemma-4 natives only (user 2026-10-24: "complete ALL native evals scoring to n=500 for screen8"): the E2B and E4B
-# sources, the 31B receiver and its q-only control, screen8 screens (n = 100; the full pass only when the user asks). No maps. The 31B
-# generate-eval natives run on OpenRouter (Crusoe bf16, D40); choice evals and the E2B / E4B sources local (D41).
+# Gemma-4 natives only: E2B / E4B sources, 31B receiver + its q-only control on screen9 (n = 100). No maps.
+# allow_paid: the 31B generate-eval natives run on OpenRouter (Crusoe bf16, D40); choice evals and sources local (D41).
 gpus = "auto"
 retries = 3
 retry_backoff_s = [60, 300, 900]
@@ -8,7 +7,7 @@ allow_paid = true
 screen_n = 100
 evals = ["screen9"]
 think = ["off"]
-pass = "screen"                      # n = 100 only (user 2026-10-24: full n = 500 only when asked)
+pass = "screen"                      # full n = 500 only when the user asks
 
 [[jobs]]
 pair = "gemma-4-e2b__gemma-4-31b"

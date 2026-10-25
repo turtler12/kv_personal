@@ -1,14 +1,5 @@
-# Qwen3-1.7B -> Qwen3-8B task-specific maps and controls (1013 / 1015 studies; legacy_rc/1013_task_*_kvlingo.json):
-# one KVLingo task map per bench (stage 2 on the 8B's own traces of that bench; MATH-500 / BCB as the plotted
-# trace-tokens-1024 refits) and the A+LoRA controls (rank 3 and 32, same traces / budget as the task map), each
-# evaluated on its own bench (own_task), plus the pair plot (natives incl. the Qwen3-4B native of the 1013 plot, old
-# --extra-native 4B; the generic sup1k_tok map (canonical gqa recipe), task maps, controls). The evals: core13 + the 5 long-QA _think evals the
-# long-QA task maps / controls are scored on (their traces think). The generic sup1k_tok map and every core13 native are
-# the ladder pipeline's nodes (same keys): run ladder-qwen1.7b first and they are hits.
-# Not here: the A+FT controls (ft_distill_* / ft_gold_*: SFT controls have no step body yet) and the ridge /
-# HeteroFold task maps (add "ridge_task_<bench>" / "heterofold_task_<bench>" to maps to run them).
-# Every step is 1 GPU. Paid: only the QMSum key-fact judge.
-gpus = "auto"                        # every visible GPU (step GPUs derive from their memory; --plan lists the layouts)
+# Qwen3-1.7B -> Qwen3-8B task maps + A+LoRA controls (r3 / r32), each on its own bench, + pair plot (1013 / 1015).
+gpus = "auto"
 retries = 3
 retry_backoff_s = [60, 300, 900]
 allow_paid = true                    # QMSum judge only

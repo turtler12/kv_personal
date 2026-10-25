@@ -1,16 +1,4 @@
-# Recipe block (2026-10-23, after the overnight datamix rounds; goal = ONE defensible data mix + loss/map/method).
-# Job 1, Qwen3-1.7B -> 8B, each arm ONE knob vs its named baseline (RULER + MRCR + ARC + QuALITY: retrieval / exact
-# recall / the multiple-choice canary for token features):
-#   sup1k_tok_chain    vs sup1k_tok       stage-2 prompt set + reverse-chain multi-hop family (multi-hop ceiling test)
-#   sup1k_tok_r64      vs sup1k_tok       stage-2 adapter rank 16 -> 64 (capacity)
-#   sup1k_tok_copy_r64 vs sup1k_tok_copy  the same with the copy-dense family (copy cost MRCR: capacity trade-off?)
-#   sup1k_tok_tasks    vs sup1k_tok       stage-2 prompt set + the generic TASKS family (10 capability subtypes from
-#                                         ordinary stage-1-family documents; the data-mix question)
-#   sup1k_tok_tasks_qn vs sup1k_tok_copy  copy family -> tasks family, nothing else (question native as copy)
-# Job 2, Qwen3-1.7B -> 14B: the winner rollout sup1k vs sup1k_tok on screen8 (side-by-side plots then come from
-# tokfeat-ladder.toml, all cache hits). The 14B token moments (38.7 GB fp64) live on /dev/shm (stats/<pair> symlink).
-# Held fixed: stage 1 = generic-mix-v1 200 x 32,768, nu 8, lam .01, uncentered, embed_t_tm1; stage 2 = kvlingo
-# (rank 16 unless stated), answers cap 1024, lr 3e-4 constant, eff_batch 8, early stop, seed 0.
+# Recipe block, Qwen3-1.7B: one-knob stage-2 arms vs sup1k_tok / sup1k_tok_copy on 8B; sup1k vs sup1k_tok on 14B.
 gpus = "auto"
 retries = 3
 retry_backoff_s = [60, 300, 900]

@@ -1,17 +1,13 @@
-# Example production pipeline (design.md section 3 "pod-1020"): the GLM sup1k map and the Qwen 1.7B-source sup1k_tok
-# ladder on
-# one 8 x H200 pod, with the GLM pair plot and the receiver-ladder plot. Phases are fixed (answers / traces || stats ->
-# fit -> screen -> score -> plot -> full -> score -> plot); natives are independent nodes shared across pairs.
-gpus = "auto"                        # every visible GPU (step GPUs derive from their memory; --plan lists the layouts)
+# Example production pipeline (design.md "pod-1020"): GLM sup1k_tok + the Qwen3-1.7B sup1k_tok ladder on 8 x H200.
+gpus = "auto"
 retries = 3
-retry_backoff_s = [60, 300, 900]     # PLAN runner: 3 retries, backoff 1, 5, 15 min
-allow_paid = true                    # the GLM job's answer set and natives are paid OpenRouter generations (DECISIONS #4)
+retry_backoff_s = [60, 300, 900]
+allow_paid = true                    # the GLM answer set + natives are paid OpenRouter generations (DECISIONS #4)
 screen_n = "none"                    # globals runner.screen_n (100)
 pass = "full"
 
 [[jobs]]
 pair = "glm4.7-flash__glm5.3"
-# Every job runs its canonical TOKEN recipe (user decision 2026-10-24, D42: token features only).
 maps = ["sup1k_tok"]
 controls = []
 evals = ["think_only"]
@@ -55,6 +51,6 @@ arms = ["native:source", "map:sup1k_tok", "native:receiver", "qonly:receiver"]
 name = "glm-pair"
 pairs = ["glm4.7-flash__glm5.3"]
 
-[[plots]]                            # every native + the generic map of the 4 pairs, per eval (one hue per receiver)
+[[plots]]
 name = "qwen-ladder"
 pairs = ["qwen3-1.7b__qwen3-4b", "qwen3-1.7b__qwen3-8b", "qwen3-1.7b__qwen3-14b", "qwen3-1.7b__qwen3-32b"]

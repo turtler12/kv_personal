@@ -1,7 +1,4 @@
-# The tokfeat ladder's RULER + MRCR view (as ladder-qwen1.7b-longctx.toml is the ladder's): exactly the jobs, maps and
-# arms of configs/pipelines/tokfeat-ladder.toml, only evals = ruler + mrcr, plots suffixed -longctx, so the by-length
-# figures carry two evals (sup1k vs sup1k_tok told apart by marker). Result keys do not depend on the pipeline: run it
-# AFTER tokfeat-ladder (every node is then a cache hit and only the plots draw); never alongside it (shared nodes).
+# tokfeat-ladder.toml's jobs on RULER + MRCR only (plots -longctx); run after tokfeat-ladder, never alongside.
 gpus = "auto"
 retries = 3
 retry_backoff_s = [60, 300, 900]

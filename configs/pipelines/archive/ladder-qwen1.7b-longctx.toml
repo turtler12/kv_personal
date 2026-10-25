@@ -1,15 +1,12 @@
-# The Qwen3 ladder's RULER + MRCR first look (user 2026-10-22: "do RULER and MRCR first since I haven't seen them"):
-# exactly the jobs, maps and arms of configs/pipelines/ladder-qwen1.7b.toml, only evals = ruler + mrcr, plots suffixed
-# -longctx. Result keys do not depend on the pipeline, so ladder-qwen1.7b (screen8) finds these as cache hits. Run it
-# BEFORE / not alongside ladder-qwen1.7b (they share natives, maps and these eval nodes).
-gpus = "auto"                        # every visible GPU (step GPUs derive from their memory; --plan lists the layouts)
+# Qwen3-1.7B ladder (4B / 8B / 14B / 32B) sup1k_tok on RULER + MRCR only; ladder-qwen1.7b.toml reuses the rows.
+gpus = "auto"
 retries = 3
-retry_backoff_s = [60, 300, 900]     # 3 retries, backoff 1, 5, 15 min
+retry_backoff_s = [60, 300, 900]
 allow_paid = true                    # the QMSum judge once core13 is selected (no OpenRouter generation here)
 screen_n = 100
-evals = ["ruler", "mrcr"]            # the two new synthetic long-context evals only
-think = ["off"]                      # thinking mode of every unpinned dataset (screen6 pins zebralogic@on)
-pass = "full"                        # "screen" = first screen_n items only; "full" = screens + every item
+evals = ["ruler", "mrcr"]
+think = ["off"]
+pass = "full"
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-4b"
@@ -35,7 +32,7 @@ maps = ["sup1k_tok"]
 controls = []
 arms = ["native:source", "map:sup1k_tok", "native:receiver", "qonly:receiver"]
 
-[[plots]]                            # every native + the generic map of the 4 pairs, per eval (one hue per receiver)
+[[plots]]
 name = "qwen-ladder-longctx"
 pairs = ["qwen3-1.7b__qwen3-4b", "qwen3-1.7b__qwen3-8b", "qwen3-1.7b__qwen3-14b", "qwen3-1.7b__qwen3-32b"]
 

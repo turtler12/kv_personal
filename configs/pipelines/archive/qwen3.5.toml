@@ -1,18 +1,12 @@
-# Recipe (user decision 2026-10-24, D42): TOKEN FEATURES ONLY, the pair's canonical token recipe; the plain twin stays
-# defined in configs/recipes.toml (legacy) but is not run here. Data: the pair's v3 pins (6 families incl. multichat, D43).
-# Qwen3.5-0.8B -> Qwen3.5-4B (Gated DeltaNet hybrid; branch qwen35-mapper, scratchpads/qwen35/STATE.md): the stage-2
-# map sup1k_s2 (nu = 2 blocks, kvlingo rank-16 KL adapter; configs/recipes.toml, Qwen3.5 section) on screen6 at
-# n = 100 with each model's recommended sampling (ModelSpec.sampling), and the pair plot. The branch's contrasts
-# (sup1k_s1_nu2, sup1k_s2_nu3, sup1k_s2_lr1e3) are recipes too; add them to `maps` / `arms` to run and plot them.
-# Success measure (user): ONLY screen6 at n = 100, never the full-n pass.
-gpus = "auto"                        # every visible GPU (step GPUs derive from their memory; --plan lists the layouts)
+# Qwen3.5-0.8B -> Qwen3.5-4B (Gated DeltaNet hybrid): sup1k_s2_tok on screen8 at n = 100 + the pair plot.
+gpus = "auto"
 retries = 3
-retry_backoff_s = [60, 300, 900]     # 3 retries, backoff 1, 5, 15 min
-allow_paid = false                   # no paid judge or OpenRouter generation in screen6
+retry_backoff_s = [60, 300, 900]
+allow_paid = false
 screen_n = 100
-evals = ["screen8"]                  # screen6 (arc, quality, longbench2, deveval, math500 off; zebralogic on) + ruler, mrcr
-think = ["off"]                      # thinking mode of every unpinned dataset (screen6 pins zebralogic@on)
-pass = "screen"                      # first screen_n items only
+evals = ["screen8"]
+think = ["off"]
+pass = "screen"
 
 [[jobs]]
 pair = "qwen3.5-0.8b__qwen3.5-4b"
