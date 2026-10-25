@@ -1,8 +1,6 @@
 """The shipped ``configs/`` tree: every TOML loads through ``kvt.config.load``, the cross-file references resolve
 (``kvt.config.validate`` holds the rules; these tests pin what the shipped files say), pairs hold only what depends on
-their models (SPEC section 2), and every legacy run config (``scratchpads/cleanup/legacy_rc/*.json``) has its
-run-defining field values reproduced by the preset / recipe that replaces it, through the explicit old-field ->
-new-field table below (critic #3)."""
+their models (SPEC section 2). Key stability of every recipe is pinned by ``test_golden_keys.py``."""
 
 from __future__ import annotations
 
@@ -12,7 +10,7 @@ import dataclasses
 import hashlib
 import json
 import tomllib
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from pathlib import Path
 
 import pytest
@@ -32,8 +30,6 @@ from kvt.config.load import (
     load_recipes,
     pipeline_path,
     preset_instances,
-    resolve_map_method,
-    task_table,
 )
 from kvt.config.schema import (
     AttnCalibConfig,
@@ -46,7 +42,6 @@ from kvt.config.schema import (
 )
 
 CONFIGS = paths.configs_dir()
-LEGACY_RC = paths.repo_root() / "scratchpads" / "cleanup" / "legacy_rc"
 PAIR_KEYS = {"source", "receiver", "backends", "map_override", "speed", "data"}
 """Everything a pair file may hold: what depends on its two models (user rule 2026-10-21)."""
 
@@ -238,277 +233,7 @@ def test_pipeline_loads(name: str) -> None:
         assert set(plot.pairs) <= set(pairs)
 
 
-# ------------------------------------------------------------------------------------------------- legacy rcs
-def _on_pair(pair: str, override: Mapping[str, object]) -> MethodConfig:
-    """``kvlingo`` + ``override`` under the pair's model rules (its map_override), as a recipe resolves for it."""
-    p = load_pair(pair)
-    assert p.data is not None
-    return resolve_map_method("kvlingo", override, map_override=p.map_override,
-                              data={"pool": p.data.pool, "prompts": p.data.prompts})
-
-
-# legacy rc file stem -> (replacement method, extra expected new fields that no rc field states)
-NO_INTERCEPT = {"stage1.intercept": {"*": "none"}}
-GLM_INTERCEPT = {"stage1.intercept": {"*": "none", "index": "auto"}}   # old hard-coded glm5_map.py:978-989 rule
-# The 1018 Mistral / GLM recipes read the Qwen-cut pool at 31500 / 31488 tokens: no shipped recipe since the
-# per-tokenizer pools (2026-10-21); the clean code still expresses them as kvlingo + these overrides on the pair.
-# The no-<s> Mistral ones differ in base.bos only, a model property now (DECISIONS #7).
-QWEN_CUT = {"stage1.docs.name": "generic-mix-v1"}
-QWEN3_DATA = {"pool": "generic-mix-v1", "prompts": "generic-selfstudy-v1"}   # the Qwen3 pairs' [data] (1017 rcs)
-REPLACEMENT: dict[str, tuple[Callable[[], MethodConfig], dict[str, object]]] = {
-    "1017_receiver_sup1k": (lambda: load_method("kvlingo", data=QWEN3_DATA), NO_INTERCEPT),
-    "1018_glm5_sup1k": (lambda: _on_pair("glm4.7-flash__glm5.3", {**QWEN_CUT, "stage1.docs.context_len": 31488}),
-                        GLM_INTERCEPT),
-    "1018_glm5_sup1k_nu16": (lambda: _on_pair("glm4.7-flash__glm5.3", {**QWEN_CUT, "stage1.docs.context_len": 31488,
-                                                                       "stage1.nu": 16}), GLM_INTERCEPT),
-    "1018_mistral_sup1k_L31500": (lambda: _on_pair("ministral-3b__mistral-128b",
-                                                   {**QWEN_CUT, "stage1.docs.context_len": 31500}), NO_INTERCEPT),
-    "1018_mistral_sup1k_nu16_bos_L31500": (lambda: _on_pair("ministral-3b__mistral-128b", {
-        **QWEN_CUT, "stage1.docs.context_len": 31500, "stage1.nu": 16}), NO_INTERCEPT),
-    "1018_mistral_sup1k_nu16_L31500": (lambda: _on_pair("ministral-3b__mistral-128b", {
-        **QWEN_CUT, "stage1.docs.context_len": 31500, "stage1.nu": 16}), NO_INTERCEPT),
-    # stage-1-only base fit of the Mistral run (no pair entry: kvlingo with stage 2 switched off)
-    "1018_mistral_base_nu8_L31500": (lambda: load_method("kvlingo", {"stage1.docs.context_len": 31500,
-                                                                     "stage2": "none"}, data=QWEN3_DATA),
-                                     NO_INTERCEPT),
-}
-# fair-evals: ZebraLogic and LongBench v2 have no task pool (their old pools are eval items now: every grid size / every
-# question); their 1013 task rcs stay in legacy_rc as history, with no template to reproduce them.
-RETIRED_TASKS = ("zebralogic", "longbench2")
-for _p in sorted(LEGACY_RC.glob("1013_task_*.json")):
-    _bench, _method = _p.stem.removeprefix("1013_task_").rsplit("_", 1)
-    if _bench in RETIRED_TASKS:
-        continue
-    REPLACEMENT[_p.stem] = ((lambda m=_method, b=_bench: load_method(f"{m}-task", task=b)),
-                            NO_INTERCEPT if _method == "kvlingo" else {})
-
-# Legacy task corpus name -> kept bench id (the eval-set loader that owns the task splits).
-TASK_BENCH = {"zebralogic": "zebralogic", "quality": "quality_d50q10", "contractnli": "contractnli_d50q10",
-              "bamboo": "bamboo_paperqa_16k", "longhealth": "longhealth_test", "longbench2": "longbench2_28k",
-              "deveval": "deveval", "qmsum": "qmsum", "math500": "math500", "bcb": "bcb"}
-
-# Old kvt/runconfig.py dataclass defaults: a field at its default is ABSENT from the serialised rc (_HASH_IF_SET,
-# _base_dict). BaseFit.token_cap (:60); RunConfig.seed (:350); DistillStage / CalibStage _HASH_IF_SET fields (:116-128,
-# :178-212); DistillConfig fields that never reached a RunConfig (distill.py:60,179,180).
-LEGACY_DEFAULTS: dict[str, object] = {
-    "base.token_cap": 0, "seed": None,
-    "learned.lr_schedule": "cosine", "learned.stopping": "fixed_best", "learned.es_patience": 3,
-    "learned.es_min_delta": 0.0, "learned.data": "corpus", "learned.trace_tokens": 0,
-    "learned.continuation_source": "next", "learned.continuation_mode": "fixed", "learned.adapter": "linear",
-    "learned.doc_overlap": "exclude", "learned.prefix_mix": [], "learned.pair_shuffle": "none",
-    "learned.trace_target": "model", "learned.trace_loss": "kl", "learned.teacher": "",
-    "learned.chat_layout": "prompt", "learned.min_response": 0,
-    "learned.es_eval_every": 80, "learned.es_continuation": 128, "learned.item_views": 0,
-    "learned.warmup_frac": 0.0,
-    "DistillConfig.heldout_source": "same", "DistillConfig.divergence": "forward",
-    "DistillConfig.distill_alpha": None,
-}
-# Old hard-coded AdamW constants (distill.py:1661), now globals [stage2].
-BETAS, EPS = (0.9, 0.999), 1e-8
-
-
-def _corpus(v: str) -> tuple[str, str]:
-    """Old ``BaseFit.corpus`` -> (DocSetConfig.source, .name): the generic-mix domain pool is the pinned v1 pool."""
-    kind, _, name = v.partition(":")
-    assert kind in ("domain", "task"), v
-    return ("pool", f"{name}-v1") if kind == "domain" else ("task", TASK_BENCH[name])
-
-
-def _same(v: object) -> object:
-    return tuple(v) if isinstance(v, list) else v
-
-
-# (legacy rc field, new MethodConfig field(s), legacy value -> expected new value). Grouped by where it applies.
-Row = tuple[str, str, Callable[[object], object]]
-BASE: list[Row] = [
-    ("base.corpus", "stage1.docs.source,stage1.docs.name", _corpus),
-    ("base.n_train", "stage1.docs.n_train", _same),
-    ("base.n_select", "stage1.docs.n_select", _same),
-    ("base.context_len", "stage1.docs.context_len", _same),
-    ("base.stride", "stage1.docs.stride", _same),
-    ("base.scan_limit", "stage1.docs.scan_limit", _same),
-    ("base.token_cap", "stage1.docs.token_cap", _same),
-    ("seed", "seed", lambda v: 0 if v is None else v),   # legacy unseeded (ridge) -> seed 0 (closed form)
-]
-METHOD: dict[str, list[Row]] = {
-    "ridge_distill": [
-        ("method", "stage1.kind", lambda v: "reldepth_ridge"),
-        ("kv_nu", "stage1.nu", _same),
-        ("kv_center_ridge", "stage1.center", _same),
-        ("ridge_lambda", "stage1.lam", _same),
-    ],
-    "ridge": [
-        ("method", "stage1.kind", lambda v: "topk_ridge"),
-        ("ridge_lambda", "stage1.lam", _same),
-        ("k_candidates", "stage1.k_candidates", _same),
-    ],
-    "heterofold": [("method", "stage1.kind", lambda v: "recolor")],
-}
-DISTILL: list[Row] = [
-    ("learned_kind", "stage2.kind", lambda v: {"DistillStage": "kl_distill"}[v]),
-    ("learned.data", "stage2.data.kind", lambda v: {"reasoning:generic-selfstudy": "selfstudy", "traces": "traces"}[v]),
-    ("learned.n_train", "stage2.data.n_train", _same),
-    ("learned.n_heldout", "stage2.data.n_heldout", _same),
-    ("learned.context_len", "stage2.data.context_len", _same),
-    ("learned.steps", "stage2.optim.steps", _same),
-    ("learned.eff_batch", "stage2.optim.eff_batch", _same),
-    ("learned.lr", "stage2.optim.lr", _same),
-    ("learned.lr_schedule", "stage2.optim.schedule", _same),
-    ("learned.weight_decay", "stage2.optim.weight_decay", _same),
-    ("learned.grad_clip", "stage2.optim.grad_clip", _same),
-    ("learned.adapter", "stage2.adapter.kind", lambda v: {"linear": "lowrank"}[v]),
-    ("learned.rank", "stage2.adapter.rank", _same),
-    ("learned.init_std", "stage2.adapter.init_std", _same),
-    ("learned.train_means", "stage2.adapter.train_means", _same),
-    ("DistillConfig.distill_alpha", "stage2.adapter.alpha", _same),
-    ("learned.continuation", "stage2.cont.length", _same),
-    # policy = the receiver's stored answers; traces ("next" default) = the stored traces
-    ("learned.continuation_source", "stage2.cont.source", lambda v: {"policy": "stored", "next": "stored"}[v]),
-    # traces: the old "fixed" first-T-tokens KL == natural turn capped at length == trace_tokens
-    ("learned.continuation_mode", "stage2.cont.mode", lambda v: "natural"),
-    ("DistillConfig.heldout_source", "stage2.heldout.source", _same),
-    ("learned.loss_kl", "stage2.loss.terms.kl.weight", _same),
-    ("DistillConfig.divergence", "stage2.loss.terms.kl.divergence", _same),
-    ("learned.teacher_topk", "stage2.loss.terms.kl.teacher_topk", _same),
-    ("learned.stopping", "stage2.stop.kind", _same),
-    ("learned.eval_every", "stage2.heldout.every", _same),
-    ("learned.es_patience", "stage2.stop.patience", _same),
-    ("learned.es_min_delta", "stage2.stop.min_delta", _same),
-]
-# Per-layer loss terms: 0.0 in every legacy rc = the term is ABSENT (off) in the new map of terms (DECISIONS #18).
-LOSS_OFF = ("learned.loss_attn_out", "learned.loss_attn_map", "learned.loss_hidden")
-CALIB: list[Row] = [
-    ("learned_kind", "stage2.kind", lambda v: {"CalibStage": "attn_calib"}[v]),
-    ("learned.data", "stage2.data.kind", _same),
-    ("learned.n_train", "stage2.data.n_train", _same),
-    ("learned.n_heldout", "stage2.data.n_heldout", _same),
-    ("learned.context_len", "stage2.data.context_len", _same),
-    *[(f"learned.{f}", f"stage2.{f}", _same) for f in (
-        "epochs", "rank", "lr", "weight_decay", "grad_clip", "init_std",
-        "key_kl_weight", "key_out_weight", "value_eps", "item_views")],
-    ("learned.es_continuation", "stage2.cont.length", _same),
-    ("learned.stopping", "stage2.stop.kind", _same),
-    ("learned.es_eval_every", "stage2.snapshot_every", _same),
-    ("learned.es_patience", "stage2.stop.patience", _same),
-    ("learned.es_min_delta", "stage2.stop.min_delta", _same),
-]
-TRACES: list[Row] = [("learned.trace_tokens", "stage2.data.trace_tokens", _same)]
-
-# Dropped legacy fields: the rc must hold the inert value, so dropping them changes nothing (PLAN, schema docstring).
-DROPPED_INERT: dict[str, object] = {
-    "base.draw_len": 0, "base.extra_pool": "", "base.reseed": 0, "base.chat_wrap": False, "base.dedupe": False,
-    "learned.draw_len": 0, "learned.max_train_docs": None, "learned.prefix_mix": [], "learned.pair_shuffle": "none",
-    "learned.trace_target": "model", "learned.trace_loss": "kl", "learned.teacher": "",
-    "learned.chat_layout": "prompt", "learned.min_response": 0, "legacy_v1_doc_order": False,
-}
-# Dropped because the replacing stage never reads them (value recorded, any value accepted).
-DROPPED_UNREAD = {"ridge_distill": ("k_candidates", "learned.doc_overlap", "learned.loss_every"),
-                  "heterofold": ("ridge_lambda", "k_candidates", "kv_nu", "kv_center_ridge", "learned.doc_overlap",
-                                 "learned.tail_window"),
-                  "ridge": ("kv_nu", "kv_center_ridge")}
-# Provenance / derived keys of the old registry (never run-defining in the new keys).
-PROVENANCE = {"slug", "calib_key", "run_hash", "store_tag", "legacy_id", "base_samples", "learned_corpus"}
-
-
-def _legacy(rc: Mapping[str, object], dotted: str) -> object:
-    """``rc[dotted]``, or the old dataclass default when the serialised rc omits the field."""
-    node: object = rc
-    for part in dotted.split("."):
-        if not isinstance(node, Mapping) or part not in node:
-            if dotted not in LEGACY_DEFAULTS:
-                pytest.fail(f"legacy field {dotted} is missing and has no recorded default")
-            return LEGACY_DEFAULTS[dotted]
-        node = node[part]
-    return node
-
-
-def _rows(rc: Mapping[str, object]) -> list[Row]:
-    rows = BASE + METHOD[rc["method"]]
-    learned = rc.get("learned")
-    if learned:
-        rows += DISTILL if rc["learned_kind"] == "DistillStage" else CALIB
-        if _legacy(rc, "learned.data") == "traces":
-            rows += TRACES
-    return rows
-
-
-@pytest.mark.parametrize("stem", sorted(REPLACEMENT))
-def test_legacy_rc_reproduced(stem: str) -> None:
-    rc = json.loads((LEGACY_RC / f"{stem}.json").read_text())
-    build, extra = REPLACEMENT[stem]
-    method = build()
-    covered = set(PROVENANCE)
-    for old, new, conv in _rows(rc):
-        want = conv(_legacy(rc, old))
-        got = tuple(_get(method, n) for n in new.split(",")) if "," in new else _get(method, new)
-        assert got == want, f"{stem}: {old} -> {new}: {got!r} != {want!r}"
-        covered.add(old)
-    for old, inert in DROPPED_INERT.items():
-        top, _, leaf = old.partition(".")
-        present = top in rc if not leaf else isinstance(rc.get(top), dict) and leaf in rc[top]
-        if present:
-            assert _legacy(rc, old) == inert, f"{stem}: dropped {old} = {_legacy(rc, old)!r} is not inert"
-        covered.add(old)
-    covered.update(DROPPED_UNREAD[rc["method"]])
-    for new, want in extra.items():
-        assert _get(method, new) == want, f"{stem}: {new}"
-    # warmup written out with the old rounding; old AdamW constants; per-layer loss terms off (absent)
-    if method.stage2 is not None:
-        frac = _legacy(rc, "learned.warmup_frac")
-        if isinstance(method.stage2, KLDistillConfig):
-            o = method.stage2.optim
-            g = load_globals().stage2
-            assert o.warmup_steps == max(1, int(frac * o.steps)) and (g.betas, g.eps) == (BETAS, EPS), stem
-            for old in LOSS_OFF:
-                assert _legacy(rc, old) == 0.0, (stem, old)
-                covered.add(old)
-            assert set(method.stage2.loss.terms) == {"kl"} and method.stage2.loss.reduce == "example_mean"
-        else:
-            st2 = method.stage2
-            budget = st2.item_views if isinstance(st2.data, TraceData) else st2.data.n_train * st2.epochs
-            assert st2.warmup_steps == (max(1, int(frac * budget)) if frac > 0 else 0), stem
-            assert st2.select_metric == ("e2e_kl" if st2.stop.kind == "early_stop" else "layer_attn")
-        covered.add("learned.warmup_frac")
-        cont = method.stage2.cont
-        # DECISIONS #15 / #40: the legacy whole-turn mask everywhere (never-thinking receivers included)
-        assert (cont.supervise, cont.window, cont.supervise_question) == ("both", "turn_prefix", False), stem
-    # stage 2 present iff the rc has a learned stage; trace data reads the stage-1 task bench
-    assert (method.stage2 is None) == (rc["learned"] is None)
-    covered.add("learned_kind")      # mapped by DISTILL / CALIB, or None together with learned (closed form)
-    if method.stage2 is not None:
-        if isinstance(method.stage2.data, TraceData):
-            assert method.stage2.data.task == method.stage1.docs.name
-            assert method.stage2.data.traces_eval == f"{stem.split('_')[2]}@traces"
-        if rc["learned_kind"] == "DistillStage":
-            assert method.stage2.adapter.kind == "lowrank"
-    assert method.stage1.docs.families == {}
-    # BOS left the method: base.bos = true is now the models' seq_prefix (raw sequences only)
-    if _legacy(rc, "base").get("bos"):
-        for model in ("ministral-3b", "mistral-128b"):
-            assert load_model(model).seq_prefix == ("<s>",)
-        covered.add("base.bos")
-    # every run-defining legacy field is either mapped, dropped-inert, dropped-unread or provenance
-    leaves = {k for k in rc if not isinstance(rc[k], dict)} | {
-        f"{top}.{k}" for top in ("base", "learned") if isinstance(rc.get(top), dict) for k in rc[top]}
-    leaves.discard("learned")
-    uncovered = {f for f in leaves if f not in covered and f.split(".")[0] not in covered}
-    assert not uncovered, f"{stem}: legacy fields with no new home: {sorted(uncovered)}"
-
-
-def test_every_legacy_rc_has_a_replacement() -> None:
-    retired = {p.stem for p in LEGACY_RC.glob("1013_task_*.json") if p.stem.removeprefix("1013_task_").rsplit("_", 1)[0]
-               in RETIRED_TASKS}
-    assert sorted(p.stem for p in LEGACY_RC.glob("*.json") if p.stem not in retired) == sorted(REPLACEMENT)
-
-
-def test_task_templates_cover_the_legacy_task_rcs() -> None:
-    """SPEC section 2: one template per method + the per-bench table; every 1013 task rc is one (template, row)."""
-    templates = {p for p, t in preset_instances("methods") if t is not None}
-    assert templates == {"kvlingo-task", "ridge-task", "heterofold-task"}
-    rows = task_table()
-    for p in LEGACY_RC.glob("1013_task_*.json"):
-        bench, method = p.stem.removeprefix("1013_task_").rsplit("_", 1)
-        assert f"{method}-task" in templates and (bench in rows) != (bench in RETIRED_TASKS), p.stem
+RETIRED_TASKS = ("zebralogic", "longbench2")   # no task pool: their items are eval items now
 
 
 # ------------------------------------------------------------------------------------------------- DECISIONS 1-9
