@@ -1,0 +1,17 @@
+# Gemma-4-E4B -> Gemma-4-31B, canonical sup1k_tad_nu4_p128_tok (nu 4 = user pick); screen9 at full n (500): queued last, after n = 200 and the 2B-source pairs.
+evals = ["screen9"]
+think = ["off"]
+pass = "full"
+allow_paid = true   # 31B answers + natives on OpenRouter
+
+[speed]
+moments_device = "cpu"
+
+[[jobs]]
+pair = "gemma-4-e4b__gemma-4-31b"
+maps = ["sup1k_tad_nu4_p128_tok"]
+
+[[plots]]
+name = "gemma-4-e4b_gemma-4-31b-n500"
+pairs = ["gemma-4-e4b__gemma-4-31b"]
+arms = ["natives", "generic", "qonly"]
