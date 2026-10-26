@@ -1,0 +1,166 @@
+{
+  "obqa-k4": {
+    "schema_version": "ultravox-70b-8b-specdec-benchmark/v1",
+    "benchmark": "voicebench-openbookqa",
+    "proposal_length": 4,
+    "max_new_tokens": 128,
+    "mapper_sha256": "d7dfa129fd63df0d62f0267d28430c330badc7da5617568726c4c5d6ea1d5244",
+    "arms": {
+      "native_70b_greedy": {
+        "samples": 100,
+        "median_ttft_ms": 308.37502982467413,
+        "median_decode_ms": 9112.205658573657,
+        "median_total_ms": 9405.970271676779,
+        "median_decode_tps": 14.04710242342551,
+        "accuracy": 0.85
+      },
+      "speculative_native_8b": {
+        "samples": 100,
+        "median_ttft_ms": 585.0878530181944,
+        "median_decode_ms": 8597.332717385143,
+        "median_total_ms": 8952.750192489475,
+        "median_decode_tps": 14.888400028939184,
+        "accuracy": 0.84,
+        "median_acceptance_rate": 0.8080899691637946,
+        "mean_acceptance_rate": 0.7924259177827487,
+        "all_exact_native_70b": false,
+        "exact_count": 71
+      },
+      "speculative_mapped_70b_to_8b": {
+        "samples": 100,
+        "median_ttft_ms": 561.524439137429,
+        "median_decode_ms": 8434.49058290571,
+        "median_total_ms": 8798.178816679865,
+        "median_decode_tps": 15.175797228641912,
+        "accuracy": 0.84,
+        "median_acceptance_rate": 0.8116438356164384,
+        "mean_acceptance_rate": 0.8041278055589507,
+        "all_exact_native_70b": false,
+        "exact_count": 69
+      }
+    }
+  },
+  "obqa-k8": {
+    "schema_version": "ultravox-70b-8b-specdec-benchmark/v1",
+    "benchmark": "voicebench-openbookqa",
+    "proposal_length": 8,
+    "max_new_tokens": 128,
+    "mapper_sha256": "d7dfa129fd63df0d62f0267d28430c330badc7da5617568726c4c5d6ea1d5244",
+    "arms": {
+      "native_70b_greedy": {
+        "samples": 100,
+        "median_ttft_ms": 249.43013954907656,
+        "median_decode_ms": 8020.998158492148,
+        "median_total_ms": 8273.841402493417,
+        "median_decode_tps": 15.9581137770828,
+        "accuracy": 0.85
+      },
+      "speculative_native_8b": {
+        "samples": 100,
+        "median_ttft_ms": 604.1113082319498,
+        "median_decode_ms": 7073.8250482827425,
+        "median_total_ms": 7394.342654384673,
+        "median_decode_tps": 18.094973278974344,
+        "accuracy": 0.84,
+        "median_acceptance_rate": 0.692602495543672,
+        "mean_acceptance_rate": 0.6884252552662649,
+        "all_exact_native_70b": false,
+        "exact_count": 78
+      },
+      "speculative_mapped_70b_to_8b": {
+        "samples": 100,
+        "median_ttft_ms": 590.4097994789481,
+        "median_decode_ms": 6789.642742834985,
+        "median_total_ms": 7096.470985095948,
+        "median_decode_tps": 18.852829688624,
+        "accuracy": 0.84,
+        "median_acceptance_rate": 0.7415360145421495,
+        "mean_acceptance_rate": 0.7200636539384795,
+        "all_exact_native_70b": false,
+        "exact_count": 73
+      }
+    }
+  },
+  "mmsu-k4": {
+    "schema_version": "ultravox-70b-8b-specdec-benchmark/v1",
+    "benchmark": "voicebench-mmsu",
+    "proposal_length": 4,
+    "max_new_tokens": 128,
+    "mapper_sha256": "d7dfa129fd63df0d62f0267d28430c330badc7da5617568726c4c5d6ea1d5244",
+    "arms": {
+      "native_70b_greedy": {
+        "samples": 100,
+        "median_ttft_ms": 280.73894744738936,
+        "median_decode_ms": 9236.420480534434,
+        "median_total_ms": 9513.679579365999,
+        "median_decode_tps": 13.858182429140344,
+        "accuracy": 0.59
+      },
+      "speculative_native_8b": {
+        "samples": 100,
+        "median_ttft_ms": 548.2694976963103,
+        "median_decode_ms": 9465.999860782176,
+        "median_total_ms": 9803.003324661404,
+        "median_decode_tps": 13.522633260385039,
+        "accuracy": 0.59,
+        "median_acceptance_rate": 0.7215189873417722,
+        "mean_acceptance_rate": 0.713153276181446,
+        "all_exact_native_70b": false,
+        "exact_count": 71
+      },
+      "speculative_mapped_70b_to_8b": {
+        "samples": 100,
+        "median_ttft_ms": 544.7836266830564,
+        "median_decode_ms": 10095.129300840199,
+        "median_total_ms": 10432.471869047731,
+        "median_decode_tps": 12.679495659771655,
+        "accuracy": 0.59,
+        "median_acceptance_rate": 0.671729490022173,
+        "mean_acceptance_rate": 0.6779485981113748,
+        "all_exact_native_70b": false,
+        "exact_count": 68
+      }
+    }
+  },
+  "sdqa-k4": {
+    "schema_version": "ultravox-70b-8b-specdec-benchmark/v1",
+    "benchmark": "voicebench-sdqa",
+    "proposal_length": 4,
+    "max_new_tokens": 128,
+    "mapper_sha256": "d7dfa129fd63df0d62f0267d28430c330badc7da5617568726c4c5d6ea1d5244",
+    "arms": {
+      "native_70b_greedy": {
+        "samples": 100,
+        "median_ttft_ms": 266.3059872575104,
+        "median_decode_ms": 7893.907239194959,
+        "median_total_ms": 8164.910511113703,
+        "median_decode_tps": 16.21503728755642,
+        "accuracy": 0.0
+      },
+      "speculative_native_8b": {
+        "samples": 100,
+        "median_ttft_ms": 529.2143668048084,
+        "median_decode_ms": 9300.375637598336,
+        "median_total_ms": 9626.246898900717,
+        "median_decode_tps": 13.763081253262756,
+        "accuracy": 0.0,
+        "median_acceptance_rate": 0.7396186615931839,
+        "mean_acceptance_rate": 0.703181744716234,
+        "all_exact_native_70b": false,
+        "exact_count": 61
+      },
+      "speculative_mapped_70b_to_8b": {
+        "samples": 100,
+        "median_ttft_ms": 535.2636971510947,
+        "median_decode_ms": 9487.245774362236,
+        "median_total_ms": 9799.19223068282,
+        "median_decode_tps": 13.491846291004455,
+        "accuracy": 0.0,
+        "median_acceptance_rate": 0.6996779388083736,
+        "mean_acceptance_rate": 0.6717338941925766,
+        "all_exact_native_70b": false,
+        "exact_count": 70
+      }
+    }
+  }
+}
