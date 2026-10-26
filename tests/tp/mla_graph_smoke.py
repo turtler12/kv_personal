@@ -149,6 +149,17 @@ def run_eq(a, args, tp) -> None:  # noqa: ANN001
             out[graphs] = got
             emit(tp, event="engine", cuda_graphs=graphs, s=round(s, 1), graphs=stats["graphs"], steps=stats["steps"])
         emit(tp, event="engine_eq", rows=len(reqs), tokens_equal=sum(out[False][r] == out[True][r] for r in out[False]))
+    if args.fail_capture:   # every capture raises: the engine logs the fallback and decodes eagerly
+        from kvt.models import kernels
+
+        def refuse(*_a, **_k) -> None:  # noqa: ANN002, ANN003
+            raise RuntimeError("forced capture failure (smoke)")
+
+        torch.cuda.CUDAGraph.capture_begin = refuse
+        got, s, stats = _engine_run(a, _requests(prompts, args.new, "f"), True)
+        want = {f"f{r[1:]}": v for r, v in out[False].items()} if args.engine else got
+        emit(tp, event="fallback", s=round(s, 1), graphs=stats["graphs"], tokens_equal=got == want,
+             verdicts={k: v for k, v in kernels.report().items() if k.startswith("cuda graphs")})
 
 
 def run_bench(a, args, tp) -> None:  # noqa: ANN001
@@ -204,6 +215,7 @@ def main() -> None:
     ap.add_argument("--new", type=int, default=128)
     ap.add_argument("--engine", action="store_true")
     ap.add_argument("--fused", action="store_true", help="captured steps run the fused (compiled) pieces")
+    ap.add_argument("--fail-capture", action="store_true", help="engine run whose captures all raise (eager fallback)")
     ap.add_argument("--bench", default="")
     ap.add_argument("--steps", type=int, default=20)
     ap.add_argument("--old-experts", action="store_true", help="bench also eager steps on transformers' experts path")
