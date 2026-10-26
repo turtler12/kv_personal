@@ -53,6 +53,7 @@ class GenResult:
     error: str | None = None
     reasoning: str | None = None
     content: str | None = None
+    sampler: str | None = None          # None: the backend's own (kvt.engine.base / OpenRouter); else e.g. vLLM's
 
 
 class Generator(Protocol):

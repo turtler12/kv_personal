@@ -1,0 +1,297 @@
+"""vLLM decode of eval rows (``kvt_vllm``): :class:`ExportGenerator` writes each request and its prefix cache in vLLM's
+GLM-5.3 layout under a directory; ``kvt_vllm/decode.py`` (vLLM venv) generates; :class:`ReplayGenerator` feeds its
+outputs through the eval's own row path (result files, budgets, retries, think stats). Rounds of export -> decode ->
+ingest until an export finds nothing; ``python -m kvt.gen.vllm_slots {export,ingest} --pipeline P --step KEY --dir D``.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import logging
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from pathlib import Path
+from typing import Any
+
+import torch
+from torch import Tensor
+
+from kvt.config.schema import BackendId, LoopConfig
+from kvt.engine.padded import is_looping
+from kvt.gen.base import Finish, GenRequest, GenResult
+
+__all__ = ["REQUESTS", "RESULTS", "ExportGenerator", "ReplayGenerator", "export_cache", "finish_tokens",
+           "request_digest", "to_result"]
+
+log = logging.getLogger(__name__)
+REQUESTS, RESULTS, KV_DIR = "requests.jsonl", "results.jsonl", "kv"
+
+
+def _layout() -> Any:
+    """``kvt_vllm.layout`` (torch + safetensors only), importable from the repo root."""
+    from kvt_vllm import layout
+
+    return layout
+
+
+# ------------------------------------------------------------------------------------------------- phase A
+def cache_tensors(cache: Any, length: int, index_layers: Sequence[int], rope: int
+                  ) -> tuple[Tensor, Tensor, Tensor | None]:
+    """(latent [L, T, C], k_pe [L, T, r], index [I, T, D]) on CPU in vLLM's order from an MLA DynamicCache (HF-native
+    rotated rope keys: the rope dims are reordered, never re-rotated)."""
+    lay = _layout()
+    lat, kpe, ix = [], [], []
+    for i, layer in enumerate(cache.layers):
+        lat.append(layer.keys[0, 0, :length].detach().cpu())
+        kpe.append(lay.hf_to_vllm_rope(layer.values[0, 0, :length].detach().cpu(), rope))
+        if i in index_layers:
+            k = getattr(layer, "indexer_keys", None)
+            if k is None or k.numel() == 0:
+                raise ValueError(f"layer {i}: no indexer keys in the cache, expected on layers {tuple(index_layers)}")
+            ix.append(lay.hf_to_vllm_rope(k[0, :length].detach().cpu(), rope))
+    return torch.stack(lat), torch.stack(kpe), (torch.stack(ix) if ix else None)
+
+
+def export_cache(cache: Any, path: Path, *, length: int, index_layers: Sequence[int], rope: int,
+                 extra: Mapping[str, str] | None = None) -> int:
+    """Write positions [0, length) of an MLA DynamicCache as a ``kvt_vllm`` cache file; returns its bytes."""
+    lat, kpe, ix = cache_tensors(cache, length, index_layers, rope)
+    _layout().save_kv(path, lat, kpe, ix, index_layers=index_layers, extra=extra)
+    return path.stat().st_size
+
+
+def request_digest(req: GenRequest, n_ctx: int) -> str:
+    """sha256 (16 hex) of what a request's decode depends on (prompt, prefix length, budget, seed, stops, sampling)."""
+    s = req.sampling
+    body = [list(req.prompt_ids), n_ctx, req.max_new, req.seed, sorted(req.stop_ids), req.stop_loops,
+            None if s is None else [s.temperature, s.top_p, s.top_k, s.min_p, s.presence_penalty]]
+    return hashlib.sha256(json.dumps(body).encode()).hexdigest()[:16]
+
+
+def request_line(req: GenRequest, kv: str | None) -> dict[str, object]:
+    """One ``requests.jsonl`` line (``kv`` = cache file relative to the directory, None: vLLM prefills everything)."""
+    n_ctx = req.prefix.length if (req.prefix is not None and kv is not None) else 0
+    s = req.sampling
+    return {"row_id": req.row_id, "digest": request_digest(req, n_ctx), "prompt_ids": list(req.prompt_ids),
+            "n_ctx": n_ctx, "kv": kv, "max_new": req.max_new, "seed": req.seed, "stop_ids": sorted(req.stop_ids),
+            "sampling": None if s is None else {"temperature": s.temperature, "top_p": s.top_p, "top_k": s.top_k,
+                                                "min_p": s.min_p, "presence_penalty": s.presence_penalty}}
+
+
+def _read_jsonl(path: Path) -> dict[str, dict[str, Any]]:
+    out: dict[str, dict[str, Any]] = {}
+    if path.exists():
+        for line in path.read_text().splitlines():
+            if line.strip():
+                rec = json.loads(line)
+                out[rec["row_id"]] = rec
+    return out
+
+
+class ExportGenerator:
+    """Phase A: writes every request not yet decoded (and its prefix cache once per document) instead of generating;
+    stops adding documents past ``max_bytes`` of cache files. ``receiver`` builds the prefixes (None: no caches, vLLM
+    prefills whole prompts, as for native arms)."""
+
+    backend = BackendId(kind="hf")
+
+    def __init__(self, out: Path, receiver: Any | None, *, max_bytes: int | None = None, write: bool = True,
+                 chunk: int | None = None) -> None:
+        self.out, self.receiver, self.max_bytes, self.write, self.chunk = Path(out), receiver, max_bytes, write, chunk
+        self.exported = 0
+        self.deferred = 0
+
+    def run(self, reqs: Iterable[GenRequest], sink: Callable[[GenResult], Any], *, done: frozenset[str]) -> None:
+        """Export ``reqs`` (``sink`` is never called: rows come from :class:`ReplayGenerator`)."""
+        from kvt.engine.padded import by_prefix
+
+        reqs = by_prefix([r for r in reqs if r.row_id not in done])
+        (self.out / KV_DIR).mkdir(parents=True, exist_ok=True)
+        have = _read_jsonl(self.out / REQUESTS)
+        decoded = _read_jsonl(self.out / RESULTS)
+        used = sum(p.stat().st_size for p in (self.out / KV_DIR).glob("*.safetensors"))
+        lines = []
+        for r in reqs:
+            cached = r.prefix is not None and self.receiver is not None
+            if decoded.get(r.row_id, {}).get("digest") == request_digest(r, r.prefix.length if cached else 0):
+                continue
+            kv = None
+            if cached:
+                name = hashlib.sha256(r.prefix.key.encode()).hexdigest()[:24] + ".safetensors"
+                path = self.out / KV_DIR / name
+                if not path.exists():
+                    est = r.prefix.length * self.receiver.cache.bytes_per_token()
+                    if self.max_bytes is not None and used and used + est > self.max_bytes:
+                        self.deferred += 1
+                        continue
+                    used += self._build(r, path)
+                kv = f"{KV_DIR}/{name}"
+            line = request_line(r, kv)
+            if have.get(r.row_id, {}).get("digest") != line["digest"]:
+                lines.append(line)
+        if self.write and lines:
+            with open(self.out / REQUESTS, "a") as f:
+                for line in lines:
+                    f.write(json.dumps(line) + "\n")
+        self.exported += len(lines)
+        log.info("vllm export: %d requests written, %d deferred past the cache budget -> %s", len(lines),
+                 self.deferred, self.out)
+
+    def _build(self, r: GenRequest, path: Path) -> int:
+        from kvt.engine.padded import fill_limits
+        from kvt.models.mla_dsa import index_layers
+
+        a = self.receiver
+        assert r.prefix is not None
+        chunk = self.chunk or fill_limits(a)[0]
+        with torch.inference_mode():
+            cache = r.prefix.build(a, chunk)
+        layers = index_layers(a.model.config)
+        rope = a.cache.slot("rope_k").width
+        if not self.write:
+            return 0
+        return export_cache(cache, path, length=r.prefix.length, index_layers=layers, rope=rope,
+                            extra={"prefix": r.prefix.key, "revision": str(a.spec.revision)})
+
+    def close(self) -> None:
+        return None
+
+
+# ------------------------------------------------------------------------------------------------- ingest
+def finish_tokens(out: Sequence[int], req: GenRequest, loop: LoopConfig | None, *, engine_finish: str,
+                  stop_reason: object = None) -> tuple[list[int], Finish]:
+    """(ids, finish) of a vLLM output under the local engine's row rule: a stop id ends the row (kept), then the
+    budget, then (``loop`` when the request stops loops) a loop at a ``check_every`` boundary; "error" otherwise."""
+    toks = list(out)
+    if engine_finish == "stop" and isinstance(stop_reason, int) and stop_reason in req.stop_ids \
+            and (not toks or toks[-1] != stop_reason):
+        toks.append(stop_reason)
+    rule = loop if req.stop_loops else None
+    for n in range(1, len(toks) + 1):
+        if toks[n - 1] in req.stop_ids:
+            return toks[:n], "stop"
+        if n >= req.max_new:
+            return toks[:n], "length"
+        if rule is not None and n % rule.check_every == 0 and is_looping(toks[:n], rule):
+            return toks[:n], "length"
+    return toks, "error"
+
+
+def to_result(req: GenRequest, raw: Mapping[str, Any], tok: Any, loop: LoopConfig | None,
+              served: Mapping[str, str] | None = None) -> GenResult:
+    """The GenResult of one ``results.jsonl`` line (text decoded with the receiver tokenizer as the local engine)."""
+    ids, finish = finish_tokens(raw["ids"], req, loop, engine_finish=str(raw.get("finish_reason")),
+                                stop_reason=raw.get("stop_reason"))
+    n = len(req.prompt_ids)
+    err = None if finish != "error" else (f"vLLM ended after {len(raw['ids'])} of {req.max_new} tokens "
+                                          f"({raw.get('finish_reason')}) without a stop id")
+    prov = {**{str(k): str(v) for k, v in dict(raw.get("served") or {}).items()}, **dict(served or {})}
+    return GenResult(row_id=req.row_id, ids=tuple(ids), text=tok.decode(ids, skip_special_tokens=False),
+                     finish=finish, prompt_tokens=n, prompt_tokens_local=n, gen_tokens=len(ids), served=prov,
+                     error=err, sampler=prov.get("sampler"))
+
+
+class ReplayGenerator:
+    """Ingest: hands the eval's sink each request's decoded row from ``results.jsonl`` (digest-checked); requests
+    without one (and follow-up retries) stay pending for the next export."""
+
+    backend = BackendId(kind="hf")
+
+    def __init__(self, out: Path, tok: Any, loop: LoopConfig | None, served: Mapping[str, str] | None = None) -> None:
+        self.out, self.tok, self.loop, self.served = Path(out), tok, loop, dict(served or {})
+        self.ingested = 0
+        self.pending: list[str] = []
+
+    def run(self, reqs: Iterable[GenRequest], sink: Callable[[GenResult], Iterable[GenRequest] | None], *,
+            done: frozenset[str]) -> None:
+        results = _read_jsonl(self.out / RESULTS)
+        sent = _read_jsonl(self.out / REQUESTS)
+        queue = [r for r in reqs if r.row_id not in done]
+        while queue:
+            r = queue.pop(0)
+            raw = results.get(r.row_id)
+            line = sent.get(r.row_id)
+            if raw is None or line is None:
+                self.pending.append(r.row_id)
+                continue
+            if raw.get("digest") != request_digest(r, int(line["n_ctx"])) or raw.get("digest") != line["digest"]:
+                raise ValueError(f"{r.row_id}: decoded row was made for another request (digest "
+                                 f"{raw.get('digest')} vs {request_digest(r, int(line['n_ctx']))}); re-export")
+            self.ingested += 1
+            queue.extend(sink(to_result(r, raw, self.tok, self.loop, self.served)) or ())
+        log.info("vllm ingest: %d rows, %d pending", self.ingested, len(self.pending))
+
+    def close(self) -> None:
+        return None
+
+
+# ------------------------------------------------------------------------------------------------- CLI
+class Unloaded:
+    """Stands in for a mapped arm's source / map at ingest: prefixes are named, never built."""
+
+    def __getattr__(self, name: str) -> Any:
+        raise RuntimeError(f"ingest builds no prefix (asked for .{name})")
+
+
+def _body(pipeline: Path, step: str) -> Any:
+    from kvt.pipeline.runner import planned
+
+    p = planned(pipeline)
+    node = p.node(step)
+    if node is None:
+        raise KeyError(f"{step}: no such step in {pipeline}")
+    return p, node, node.body()
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    from kvt.dist import tp
+    from kvt.evals.run import EvalWork, Loaded, load_arm, run_works
+    from kvt.models import registry
+    from kvt.pipeline.ledger import Ledger
+    from kvt.pipeline.runner import step_context
+    from kvt.pipeline.steps import local_devices
+
+    ap = argparse.ArgumentParser(prog="python -m kvt.gen.vllm_slots", description=__doc__)
+    ap.add_argument("phase", choices=("export", "ingest"))
+    ap.add_argument("--pipeline", type=Path, required=True)
+    ap.add_argument("--step", required=True, help="an eval / native step key of the pipeline (kvt run P --plan)")
+    ap.add_argument("--dir", type=Path, required=True, help="exchange directory (e.g. /dev/shm/kvt_vllm/<name>)")
+    ap.add_argument("--max-gb", type=float, default=None, help="cache files per export round")
+    a = ap.parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
+    p, node, body = _body(a.pipeline, a.step)
+    arm = body.arm()
+    if arm is None:
+        raise RuntimeError(f"{a.step}: its map does not exist yet")
+    rules, speed = body.ctx.rules, step_context(node, p.ctx, Ledger(), log_fn=print).speed
+    works = [EvalWork(body.spec, body.items, body.n, body.shard, body.n_shards,
+                      ids=tuple(it.id for it in body.wanted()))]
+    models = body.models()
+    a.dir.mkdir(parents=True, exist_ok=True)
+    model = models[arm.model]
+    tok = registry.load_tokenizer(model)
+    stub = Unloaded() if arm.kind == "mapped" else None
+    if a.phase == "export":
+        if arm.kind == "mapped":   # source + receiver build the mapped prefixes
+            loaded = load_arm(body.spec, arm, body.pair, models=models, speed=speed, rules=rules,
+                              devices=local_devices())
+            if loaded.generator is not None:
+                loaded.generator.close()
+        else:                      # vLLM prefills the whole prompt: no model here
+            loaded = Loaded(model=model, tok=tok)
+        gen = ExportGenerator(a.dir, loaded.decoder, max_bytes=None if a.max_gb is None else int(a.max_gb * 2**30),
+                              write=tp.is_main)
+        loaded.generator = gen
+        run_works(works, arm, loaded, models=models, speed=speed, rules=rules)
+        print(json.dumps({"exported": gen.exported, "deferred": gen.deferred}))
+        return 0
+    replay = ReplayGenerator(a.dir, tok, rules.loop, served={"revision": str(model.revision)})
+    loaded = Loaded(model=model, tok=tok, source=stub, slot_map=stub, generator=replay)   # type: ignore[arg-type]
+    run_works(works, arm, loaded, models=models, speed=speed, rules=rules)
+    print(json.dumps({"ingested": replay.ingested, "pending": len(replay.pending)}))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

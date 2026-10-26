@@ -91,7 +91,8 @@ def make_row(ctx: RowContext, job: GenJob, res: GenResult, pass_: Pass, max_new:
                      think_closed=closed, think_tokens=think_tokens, gen_tokens=len(ids),
                      prompt_tokens=res.prompt_tokens, context_tokens=job.prompt.context_len, max_new=max_new,
                      text=res.text, gen_ids=ids if ctx.keep_ids else None, option_nll=None, option_mass=None,
-                     sampler=SAMPLER if ctx.arm.backend.kind == "hf" else OPENROUTER_SAMPLER, served=dict(res.served))
+                     sampler=res.sampler or (SAMPLER if ctx.arm.backend.kind == "hf" else OPENROUTER_SAMPLER),
+                     served=dict(res.served))
 
 
 def _request(ctx: RowContext, job: GenJob, pass_: Pass, max_new: int, stop_ids: frozenset[int]) -> GenRequest:
