@@ -430,6 +430,16 @@ markers.
       (8x), megha (2x), lily (2x) all reachable and 0% util / 0 MiB. hannah + nipun also
       showed 0% util at check time (the Ultravox campaign lanes were between runs or
       finished) - re-confirm with the user before touching them
+- [ ] environment readiness (checked 2026-10-25 17:36 PDT, read-only):
+  - deepseek_host: repo at `~/kv_cache` but origin is a LOCAL BUNDLE
+    (`~/medha72b.bundle`) on the 72B-sweep line (head `00fa7cd7`, dirty tree) - this
+    campaign must sync the current branch by new bundle/push and must not clobber that
+    work; venvs: `~/kv-venv` tf 4.57.3 (too old for qwen35 loader), `~/vllm-venv` tf
+    5.17.0 + torch (meets the >= 5.8 requirement, reuse or clone it)
+  - HF caches: 27B + 9B already present on deepseek_host, megha, and lily;
+    **0.8B/2B are cached nowhere** and must be downloaded in phase 1 (~6 GB total/host)
+  - disk: 23T free (deepseek_host), 5.2T (lily), 4.9T (megha) - ample
+  - hannah also carries kv-venv/vllm-venv with the same versions (fallback host)
 - [ ] corpus + teacher manifests frozen and committed
 - [ ] N-MTP loader extension landed, or N-MTP formally deferred in the report plan
 - [ ] stage-0 gates green. Pre-evidence 2026-10-25: the reused qwen35 CPU suites pass
