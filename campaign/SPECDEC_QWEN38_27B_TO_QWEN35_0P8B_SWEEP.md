@@ -102,10 +102,16 @@ mapped acceptance stays below ~85%, where its KV-head-identity geometry could wi
 frontier. **9B is excluded** as a draft: cost ratio too high for a speculation win.
 
 **MTP baseline (new, important):** every Qwen3.5/3.8 checkpoint here ships
-`mtp_num_hidden_layers: 1`. The 27B's own MTP head is the production self-speculation
-baseline, needing no second model or mapper. Add arm **N-MTP** (27B + own MTP head,
-standard self-spec loop) to the baseline set; if mapped-draft cannot beat N-MTP on total
-latency, the practical conclusion must say so even if it beats the two-model native draft.
+`mtp_num_hidden_layers: 1`, and the 27B repo contains the weights (15 `mtp.*` tensors
+in `model.safetensors.index.json`, verified 2026-10-25). The 27B's own MTP head is the
+production self-speculation baseline, needing no second model or mapper. Add arm
+**N-MTP** (27B + own MTP head, standard self-spec loop) to the baseline set; if
+mapped-draft cannot beat N-MTP on total latency, the practical conclusion must say so
+even if it beats the two-model native draft. Caveat: `kvt/qwen35_loader.py` currently
+loads `Qwen3_5ForCausalLM` without the MTP block (grep confirms no mtp path), so N-MTP
+needs a small loader extension (load `mtp.*` tensors, 1-layer draft forward). If that
+extension misses the schedule, N-MTP degrades to a pre-registered follow-up and the
+report must state the baseline gap explicitly.
 
 ## 2. The speculative-decoding loop (what is actually new code)
 
@@ -400,5 +406,6 @@ markers.
       showed 0% util at check time (the Ultravox campaign lanes were between runs or
       finished) - re-confirm with the user before touching them
 - [ ] corpus + teacher manifests frozen and committed
+- [ ] N-MTP loader extension landed, or N-MTP formally deferred in the report plan
 - [ ] stage-0 gates green
 - [ ] user go-ahead
