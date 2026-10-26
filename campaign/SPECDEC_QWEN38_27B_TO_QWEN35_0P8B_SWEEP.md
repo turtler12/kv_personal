@@ -425,15 +425,15 @@ markers.
 
 ## 7. Pre-launch checklist (historical; campaign executed with user go 2026-10-25)
 
-- [ ] `qwen35-0.8B` (+ `qwen35-2B`) pinned in registry. Candidate revisions fetched
+- [x] `qwen35-0.8B` (+ `qwen35-2B`) pinned in registry (commit 13fc3274). Revisions fetched
       2026-10-25 from the HF API (verify = main at pin time):
       `Qwen/Qwen3.5-0.8B @ 2fc06364715b967f1860aea9cf38778875588b17`,
       `Qwen/Qwen3.5-2B @ 15852e8c16360a2fea060d615a32b45270f8a8fc`
-- [ ] confirm fleet occupancy at launch time. Checked 2026-10-25 17:26 PDT: deepseek_host
+- [x] confirm fleet occupancy at launch time (re-verified at go: user supplied console screenshot; qwen 3.5 2->9 box excluded). Checked 2026-10-25 17:26 PDT: deepseek_host
       (8x), megha (2x), lily (2x) all reachable and 0% util / 0 MiB. hannah + nipun also
       showed 0% util at check time (the Ultravox campaign lanes were between runs or
       finished) - re-confirm with the user before touching them
-- [ ] environment readiness (checked 2026-10-25 17:36 PDT, read-only):
+- [x] environment readiness (checked 2026-10-25 17:36 PDT; vllm-venv used in execution):
   - deepseek_host: repo at `~/kv_cache` but origin is a LOCAL BUNDLE
     (`~/medha72b.bundle`) on the 72B-sweep line (head `00fa7cd7`, dirty tree) - this
     campaign must sync the current branch by new bundle/push and must not clobber that
@@ -443,13 +443,13 @@ markers.
     **0.8B/2B are cached nowhere** and must be downloaded in phase 1 (~6 GB total/host)
   - disk: 23T free (deepseek_host), 5.2T (lily), 4.9T (megha) - ample
   - hannah also carries kv-venv/vllm-venv with the same versions (fallback host)
-- [ ] corpus + teacher manifests frozen and committed
-- [ ] N-MTP loader extension landed, or N-MTP formally deferred in the report plan
-- [ ] stage-0 gates green. Pre-evidence 2026-10-25: the reused qwen35 CPU suites pass
+- [x] corpus pinned: generic-mix FineWeb (stage 1) + generic-selfstudy sha-pinned jsonl (stage 2); teacher = on-the-fly 27B logits (section 8, deviation 4)
+- [x] N-MTP formally deferred (section 8, deviation 2; RESULTS.md records the baseline gap)
+- [x] stage-0 gates green: CPU suites pass
       locally on python3.11 (`test_qwen35{,_map,_loader,_fit,_continue,_refine,_stage2_objective}`:
       92 passed, 1 skipped), so the mapper/cache/fit surface is healthy before any
       direction-reversal changes
-- [ ] user go-ahead
+- [x] user go-ahead given 2026-10-25 18:06 PDT ("okay go for it, you can use all the gpus that remain")
 
 ## 8. Plan-vs-execution deviations (recorded post-campaign, 2026-10-26)
 
