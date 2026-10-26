@@ -157,7 +157,14 @@ positions continue from the committed length, as in the existing qwen35 continue
 ### Stage 0: gates before any fit (reuse existing qwen35 smokes)
 
 1. Pinned loads: add `qwen35-0.8B` (and `qwen35-2B`) to `kvt/registry.py` with 40-hex
-   revisions; validate text geometry like the existing 9B/27B entries.
+   revisions, **and** add matching entries to
+   `kvt/qwen35_loader.py::EXPECTED_GEOMETRIES`, which is fail-closed per
+   `(model_id, revision)` (verified: unknown checkpoints raise "no registered Qwen3.5
+   hybrid geometry"). Entries from the fetched configs: 0.8B = layers 24, hidden 1024,
+   attn heads 8, kv heads 2, linear value heads 16; 2B = same except hidden 2048.
+   `validate_geometry` also asserts the 3+1 `layer_types` pattern and partial-rotary 64,
+   both of which the fetched configs satisfy. Loader already pins the 27B tokenizer
+   (`TOKENIZER_MODEL_ID = "Qwen/Qwen3.8-27B"`) and requires transformers >= 5.8.
 2. Tokenizer: pin the **27B verifier tokenizer** for all arms (small models' own
    tokenizer.json is byte-different, verified); assert token-ID equality across all
    three models on every corpus + benchmark path, including chat wrappers and stop IDs.
@@ -425,5 +432,8 @@ markers.
       finished) - re-confirm with the user before touching them
 - [ ] corpus + teacher manifests frozen and committed
 - [ ] N-MTP loader extension landed, or N-MTP formally deferred in the report plan
-- [ ] stage-0 gates green
+- [ ] stage-0 gates green. Pre-evidence 2026-10-25: the reused qwen35 CPU suites pass
+      locally on python3.11 (`test_qwen35{,_map,_loader,_fit,_continue,_refine,_stage2_objective}`:
+      92 passed, 1 skipped), so the mapper/cache/fit surface is healthy before any
+      direction-reversal changes
 - [ ] user go-ahead
