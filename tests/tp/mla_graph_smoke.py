@@ -5,6 +5,7 @@ rank 0 prints JSON lines.
   the same from the same filled state with captured steps (one graph per window): tokens equal? max |logit diff|
   over the steps where both runs fed the same tokens; then the engine end to end (``cuda_graphs`` False vs True).
 * ``--bench NxT,..``: ms per decode step (step + greedy draw) of N slots holding T tokens, eager vs graph.
+* ``--model glm5.3@<dir>``: a truncated GLM-5.3 checkpoint (``test_glm.py prep5``) on one GPU.
 """
 
 from __future__ import annotations
@@ -151,8 +152,12 @@ def run_eq(a, args, tp) -> None:  # noqa: ANN001
 
 
 def run_bench(a, args, tp) -> None:  # noqa: ANN001
+    import gc
+
     from kvt.models import moe_decode
 
+    gc.collect()
+    torch.cuda.empty_cache()
     dev = a.input_device
     for cfg in args.bench.split(","):
         n, t = (int(x) for x in cfg.lower().split("x"))
@@ -210,7 +215,18 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO if tp.is_main else logging.ERROR,
                         format=f"%(asctime)s r{tp.rank} %(name)s %(levelname)s %(message)s")
     t0 = time.perf_counter()
-    _spec, a = _load(args.model)
+    if "@" in args.model:   # a truncated checkpoint (test_glm.py prep5) on this one GPU, FP8 via Triton as under TP
+        from test_glm import _gpu_spec
+
+        from kvt.config.schema import SpeedConfig
+        from kvt.models import registry
+        from kvt.models.base import Placement
+        from kvt.models.mla_dsa import triton_fp8
+
+        a = registry.load(_gpu_spec(args.model), Placement(devices=(str(tp.device()),)), speed=SpeedConfig())
+        triton_fp8(a.model)
+    else:
+        _spec, a = _load(args.model)
     emit(tp, event="loaded", model=args.model, world=tp.world, s=round(time.perf_counter() - t0, 1),
          mem_gib=round(torch.cuda.memory_allocated() / 2**30, 1))
     if args.eq:
