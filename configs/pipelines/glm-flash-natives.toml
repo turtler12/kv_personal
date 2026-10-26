@@ -2,6 +2,7 @@
 evals = ["screen9chat"]
 think = ["on"]
 pass = "screen"
+allow_paid = true   # the plot draws the GLM-5.3 natives (OpenRouter, already done in glm-tok)
 
 [[jobs]]
 pair = "glm4.7-flash__glm5.3"
