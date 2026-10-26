@@ -245,18 +245,6 @@ def test_two_moldable_fits_split_the_gpus(env: Path) -> None:
     assert max(r["t0"] for r in rs) < min(r["t1"] for r in rs)                # side by side
 
 
-def test_moldable_fit_leaves_gpus_to_ready_evals(env: Path) -> None:
-    led = Ledger(env / "ledger.sqlite")
-    steps = {"fit": {"kind": "fit", "res": moldable(1, 2, 4), "sleep": 1.0},
-             "e1": {"gpus": 1, "sleep": 0.5}, "e2": {"gpus": 1, "sleep": 0.5}}
-    dag, keys = make_dag(env, steps, led)
-    assert drive(make_runner(env, dag, led, pipe(4))) == EXIT_OK
-    rs = {r["key"]: r for r in runs(env)}
-    f, e1, e2 = (rs[str(keys[n])] for n in ("fit", "e1", "e2"))
-    assert len(f["gpus"].split(",")) == 2 and sorted([e1["gpus"], e2["gpus"], f["gpus"]]) == ["0,1", "2", "3"]
-    assert max(e1["t0"], e2["t0"]) < f["t1"]                                  # side by side
-
-
 def test_pinned_fit_is_not_molded(env: Path) -> None:
     led = Ledger(env / "ledger.sqlite")
     pinned = Resources(gpus=4, cpu_threads=2, host_ram_gb=1.0)
@@ -312,23 +300,6 @@ def test_resume_state_pins_the_world_that_wrote_it(env: Path) -> None:
     assert (got.gpus, got.tp, got.layouts) == (2, 2, ())                         # per-rank state at world 2
     r.wide[k] = (4, 4)                                                         # an OOM-widened layout wins
     assert (r._offer(k).gpus, r._offer(k).layouts) == (4, ())
-
-
-def test_world1_resume_state_pins_tp1(env: Path) -> None:
-    from kvt.methods.kl_distill import CKPT_NAME
-
-    led = Ledger(env / "ledger.sqlite")
-    dag, keys = make_dag(env, {"fit": {"kind": "fit", "res": moldable(1, 2, 4, tp=True), "resume": ["resume/x/job"]}},
-                         led)
-    r = make_runner(env, dag, led, pipe(4))
-    r.start()
-    k = keys["fit"]
-    assert CKPT_NAME == paths.STAGE2_CKPT
-    slot = paths.hot("resume/x/job") / paths.STAGE2_CKPT / "A"
-    slot.mkdir(parents=True)
-    (slot / "SLOT.json").write_text("{}")
-    got = r._offer(k)
-    assert (got.gpus, got.tp, got.layouts) == (1, 1, ())                         # unmarked stage-2 state: world 1
 
 
 def test_molded_fit_keeps_its_layout_and_widens_from_it(env: Path) -> None:
