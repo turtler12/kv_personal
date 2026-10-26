@@ -7,17 +7,17 @@ from __future__ import annotations
 import hashlib
 import json
 import weakref
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from kvt import paths
-from kvt.store.atomic import read_text, write_text_atomic
+from kvt.store.atomic import read_text
 
 if TYPE_CHECKING:
     from transformers import PreTrainedTokenizerBase
 
-__all__ = ["HF_PIN", "RAW_PIN", "count_tokens", "hf_dataset", "parquet_rows", "parquet_url",
+__all__ = ["HF_PIN", "RAW_PIN", "hf_dataset", "parquet_rows", "parquet_url",
            "raw_file", "raw_json", "raw_text", "tokenizer_digest"]
 
 RAW_PIN = "eval-raw"
@@ -81,19 +81,3 @@ def tokenizer_digest(tok: PreTrainedTokenizerBase) -> str:
             blob = json.dumps([type(tok).__qualname__, getattr(tok, "vocab_size", None)])
         _DIGESTS[tok] = hashlib.sha256(blob.encode()).hexdigest()[:16]
     return _DIGESTS[tok]
-
-
-def count_tokens(name: str, tok: PreTrainedTokenizerBase, texts: Mapping[str, str | None],
-                 compute: Callable[[str], int] | None = None) -> dict[str, int]:
-    """key -> token count of ``texts[key]`` (no special tokens; None counts -1), cached durably in ``<hot>/tokcache``."""
-    path = paths.token_table(f"{name}-{tokenizer_digest(tok)}.json")
-    have: dict[str, int] = json.loads(read_text(path)) if path.exists() else {}
-    todo = [k for k in texts if k not in have]
-    if todo:
-        count = compute or (lambda t: len(tok.encode(t, add_special_tokens=False)))
-        for k in todo:
-            t = texts[k]
-            have[k] = -1 if t is None else int(count(t))
-        path.parent.mkdir(parents=True, exist_ok=True)
-        write_text_atomic(path, json.dumps(have, sort_keys=True))
-    return {k: have[k] for k in texts}
