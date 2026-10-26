@@ -155,3 +155,23 @@ def test_context_only_marks_the_native_head(roots: Path, tmp_path: Path, model: 
         assert b.head == len(head) > 0 and list(b.prefix[:b.head]) == head, b.id
         assert b.prefix[:b.head] == head_ids(spec, receiver, tok, bool(b.thinking)), b.id   # what the evals serve
         assert len(b.prefix) > b.head                                   # a context / history is left to map
+
+
+@pytest.mark.parametrize("model", ["qwen3-8b", "gemma-4-31b"])
+def test_piecewise_boundary_mismatch_is_counted(roots: Path, tmp_path: Path, model: str) -> None:
+    """A row whose context + instruction ids differ from the one-piece prompt (a merge across the boundary) is kept
+    and named in ``kept_boundary_mismatch``; a row that splits cleanly is not."""
+    pset = make_set(roots, tmp_path / "configs")
+    receiver, tok = load_model(model), tokenizer(model)
+    fmt = chat.for_spec(receiver, tok)
+    got = selfstudy_prompts(data(mapped="context"), pset, receiver, tok)
+    want = []
+    for r in pset.rows:
+        if r.history:
+            continue
+        flag = prompt_row_thinking(r.thinking, receiver, None, None)
+        one = chat.user_ids(fmt, tok, r.context + r.instruction, thinking=flag)
+        if chat.user_ids(fmt, tok, r.context, thinking=flag) + chat.encode(tok, r.instruction) != one:
+            want.append(r.id)
+    assert sorted(got.notes.get("kept_boundary_mismatch", [])) == sorted(want)
+    assert len(got.train) + len(got.heldout) == len(pset.rows)

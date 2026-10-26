@@ -122,10 +122,12 @@ def _prompts(data: SelfStudyData, prompts: PromptSet, receiver: ModelSpec, tok: 
         if data.mapped == "context+instruction":
             return Example(id=r.id, prefix=one, cont=(), thinking=flag, group=r.id), gen_sha
         prefix = tuple(chat.user_ids(fmt, tok, r.context, thinking=flag))
+        cont = tuple(chat.encode(tok, r.instruction))
+        if prefix + cont != one:   # kept, counted: the piecewise ids are not the prompt the answer was generated from
+            notes.setdefault("kept_boundary_mismatch", []).append(r.id)  # type: ignore[union-attr]
         if (n_head := head(r, prefix, flag)) is None:
             return None
-        return Example(id=r.id, prefix=prefix, cont=tuple(chat.encode(tok, r.instruction)), thinking=flag,
-                       group=r.id, head=n_head), gen_sha
+        return Example(id=r.id, prefix=prefix, cont=cont, thinking=flag, group=r.id, head=n_head), gen_sha
 
     def head(r: PromptRow, prefix: Sequence[int], flag: bool) -> int | None:
         """``Example.head`` (the receiver's own chat-head rows); None (row dropped and counted) when the prefix does

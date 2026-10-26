@@ -478,13 +478,15 @@ def _stage2_data(fi: FitInputs) -> Stage2Data:
 
 
 def drop_lines(notes: Mapping[str, object], n_train: int, n_heldout: int, where: str = "") -> list[str]:
-    """One line per non-empty ``dropped_<reason>`` list in ``notes`` (nested per part), against the kept counts."""
+    """One line per non-empty ``dropped_<reason>`` / ``kept_<reason>`` list in ``notes`` (nested per part), against
+    the kept counts."""
     out = []
     for k, v in notes.items():
         if isinstance(v, Mapping):
             out += drop_lines(v, n_train, n_heldout, f"{where}{k} ")
-        elif k.startswith("dropped_") and isinstance(v, list | tuple) and v:
-            out.append(f"{where}{len(v)} rows dropped as {k[8:]} (kept {n_train} train / {n_heldout} held-out; "
+        elif k.startswith(("dropped_", "kept_")) and isinstance(v, list | tuple) and v:
+            what = f"dropped as {k[8:]}" if k.startswith("dropped_") else f"kept with {k[5:]}"
+            out.append(f"{where}{len(v)} rows {what} (kept {n_train} train / {n_heldout} held-out; "
                        f"first {', '.join(map(str, v[:3]))})")
     return out
 
