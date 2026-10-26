@@ -7,7 +7,7 @@ map_override = { "stage1.intercept" = { index = "auto" } }
 
 # Data pins: counted in this pair's tokenizer; changing one re-keys every map fitted on it.
 [data]
-pool = "generic-mix-v4-glm5.3"
+pool = "generic-mix-v4-glm5.3-v2"
 prompts = "generic-selfstudy-v4-glm5.3"
 
 [backends]

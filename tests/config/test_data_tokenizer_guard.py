@@ -56,7 +56,7 @@ UNCHANGED = {
 # The non-Qwen3 pairs' own data (track C pins) and their canonical generic map (configs/recipes.toml header).
 OWN = {"ministral-3b__mistral-128b": ("sup1k_nu16_tok", "generic-mix-v4-mistral-128b",
                                       "generic-selfstudy-v4-mistral-128b"),
-       "glm4.7-flash__glm5.3": ("sup1k_tok", "generic-mix-v4-glm5.3", "generic-selfstudy-v4-glm5.3"),
+       "glm4.7-flash__glm5.3": ("sup1k_tok", "generic-mix-v4-glm5.3-v2", "generic-selfstudy-v4-glm5.3"),
        "qwen3.5-0.8b__qwen3.5-4b": ("sup1k_s2_tok", "generic-mix-v4-qwen3.5", "generic-selfstudy-v4-qwen3.5"),
        "qwen3.5-2b__qwen3.5-4b": ("sup1k_s2_tok", "generic-mix-v4-qwen3.5", "generic-selfstudy-v4-qwen3.5"),
        "qwen3.5-2b__qwen3.5-9b": ("sup1k_s2_tok", "generic-mix-v4-qwen3.5", "generic-selfstudy-v4-qwen3.5"),
@@ -145,6 +145,25 @@ def test_non_qwen3_pairs_plan_on_their_own_pins(pair: str) -> None:
     assert check(pair, maps=[m]) == []
     errs = _on_prompts(pair, m, "generic-selfstudy-v1")                              # the Qwen-counted v1 set
     assert len(errs) == 1 and "prompt set generic-selfstudy-v1" in errs[0], errs
+
+
+def test_a_pool_rendered_with_other_chat_options_is_refused() -> None:
+    """GLM-5.3 renders effort Max: its Max pool passes, the effort-High v4 build is refused at plan time."""
+    from dataclasses import replace
+
+    from kvt.config.validate import pool_chat_options
+
+    opts = pool_chat_options()
+    assert opts["generic-mix-v4-glm5.3"] == {"effort": "high"} and opts["generic-mix-v4-glm5.3-v2"] == {"effort": "max"}
+    assert opts["generic-mix-v4-qwen3.8"] == {"reasoning_effort": "xhigh"} and opts["generic-mix-v4-qwen3.5"] == {}
+    p = load_pair("glm4.7-flash__glm5.3", maps=["sup1k_tok"])
+    e = p.maps["sup1k_tok"]
+    s1 = e.method.stage1
+    m = replace(e.method, stage1=replace(s1, docs=replace(s1.docs, name="generic-mix-v4-glm5.3")))
+    p = replace(p, maps={"sup1k_tok": replace(e, method=m)})
+    errs = check_data_tokenizers(p, eval_ids=(), models=load_models(), prompts=load_prompt_sets(),
+                                 evals=load_evals(), rules=load_globals(), fingerprint=fake_fp)
+    assert len(errs) == 1 and "generic-mix-v4-glm5.3 rendered its chats with chat_options {'effort': 'high'}" in errs[0]
 
 
 def test_a_set_of_another_family_is_refused() -> None:

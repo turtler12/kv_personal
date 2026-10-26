@@ -272,7 +272,7 @@ def test_model_rules_of_the_non_qwen_pairs() -> None:
         return d.name, d.context_len
 
     assert docs("ministral-3b__mistral-128b", "sup1k_nu16") == ("generic-mix-v4-mistral-128b", 32768)   # D43
-    assert docs("glm4.7-flash__glm5.3") == ("generic-mix-v4-glm5.3", 32768)
+    assert docs("glm4.7-flash__glm5.3") == ("generic-mix-v4-glm5.3-v2", 32768)
     assert docs("qwen3-1.7b__qwen3-8b") == ("generic-mix-v4-qwen3", 32768)
     assert docs("gemma-4-e2b__gemma-4-31b", "sup1k_nu15_p128") == ("generic-mix-v4-gemma4", 32768)
     glm = load_pair("glm4.7-flash__glm5.3", maps=("sup1k",)).maps["sup1k"].method.stage1

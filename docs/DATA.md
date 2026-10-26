@@ -11,7 +11,7 @@ with another tokenizer than the pair's; the pool source refuses a mismatched pin
 |---|---|---|
 | Qwen3 (ladder, 0.6B smoke) | `generic-mix-v4-qwen3` | `generic-selfstudy-v4-qwen3` |
 | Ministral-3B -> Mistral-128B | `generic-mix-v4-mistral-128b` | `generic-selfstudy-v4-mistral-128b` |
-| GLM-4.7-Flash -> GLM-5.3 | `generic-mix-v4-glm5.3` | `generic-selfstudy-v4-glm5.3` |
+| GLM-4.7-Flash -> GLM-5.3 | `generic-mix-v4-glm5.3-v2` (effort Max; `-v4-glm5.3` = effort High, legacy) | `generic-selfstudy-v4-glm5.3` |
 | Qwen3.5 0.8B -> 4B, 2B -> 4B / 9B / 27B | `generic-mix-v4-qwen3.5` | `generic-selfstudy-v4-qwen3.5` |
 | Qwen3.5-2B / 4B -> Qwen3.8-27B | `generic-mix-v4-qwen3.8` | `generic-selfstudy-v4-qwen3.8` |
 | Gemma-4-E2B / E4B -> Gemma-4-31B | `generic-mix-v4-gemma4` | `generic-selfstudy-v4-gemma4` |
@@ -41,7 +41,8 @@ Source of truth: the configs named below and the builders in `kvt/data/`. Older 
   held-out NRMSE, the nu sweep, k selection).
 - Build: `python -m kvt.data.pool build <pin> --rule generic-mix-v4 --cache-dir $HF_HUB_CACHE` (CPU, writes
   `data/<pin>/` on hot; `kvt push`). One build per tokenizer (`[builds]`); Qwen3.8 has its own (its template keeps an
-  empty reasoning block on earlier assistant turns).
+  empty reasoning block on earlier assistant turns). A `[builds]` entry records the `chat_options` its chats are
+  rendered with (`{}` if absent); `check_data_tokenizers` refuses a pool whose options differ from the receiver's.
 
 ## Stage 2 prompts
 - Base rows: the self-study side of the same split (`... % 10 == 1`): same families and sources, never the same repo /

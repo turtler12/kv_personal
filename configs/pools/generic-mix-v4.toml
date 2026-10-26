@@ -10,11 +10,13 @@ selection = { dataset_name = "kvt-domain/generic-mix-v1", split = "train" }
 chat_render = "receiver"
 multichat = { units = "wildchat-multichat-units-v2", order = "longest" }
 
-# pool pin -> build model. Qwen3.8 renders multi-turn chats unlike Qwen3.5: own build (validate guards it).
+# pool pin -> build model (+ the chat_options its chats are rendered with, when the model has any; validate refuses a
+# pair whose receiver chat_options differ). Qwen3.8 renders multi-turn chats unlike Qwen3.5: own build.
 [builds]
 "generic-mix-v4-qwen3" = "qwen3-1.7b"              # every Qwen3 size: one tokenizer, one chat format
 "generic-mix-v4-qwen3.5" = "qwen3.5-4b"            # Qwen3.5 sizes share one tokenizer and format
-"generic-mix-v4-qwen3.8" = "qwen3.8-27b"
+"generic-mix-v4-qwen3.8" = { model = "qwen3.8-27b", chat_options = { reasoning_effort = "xhigh" } }
 "generic-mix-v4-gemma4" = "gemma-4-31b"            # Gemma-4-E2B / -E4B / -31B share one tokenizer
 "generic-mix-v4-mistral-128b" = "mistral-128b"
-"generic-mix-v4-glm5.3" = "glm5.3"
+"generic-mix-v4-glm5.3" = { model = "glm5.3", chat_options = { effort = "high" } }      # legacy: GLM-5.3 now renders Max
+"generic-mix-v4-glm5.3-v2" = { model = "glm5.3", chat_options = { effort = "max" } }
