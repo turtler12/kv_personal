@@ -472,8 +472,8 @@ class EvalBody(_Body):
         return result_path(self.spec, arm, self.models(), self.items, rules=self.ctx.rules)   # type: ignore[arg-type]
 
     def wanted(self) -> list:
-        """This node's items, then its shard: the pair's answered items (same for every arm), then those within the
-        arm's window and the planned tokens."""
+        """This node's items, then its shard: the pair's answered items (same for every arm) within the arm's window;
+        never cut by the planned tokens."""
         from kvt.evals.benches import bench
         from kvt.evals.lengths import within_window
         from kvt.evals.generate import shard_items
@@ -491,9 +491,19 @@ class EvalBody(_Body):
             return items
         key = ("within_window", self.spec.id, self.items, self.n, self.shard, self.n_shards, arm.model, arm.source,
                arm.kind)
-        return self.ctx.cached((*key, self.tokens), lambda: within_window(
+        return self.ctx.cached(key, lambda: within_window(
             self.spec, items, arm, models=self.models(), rules=self.ctx.rules, tok=self.ctx.tokenizer(arm.model),
-            bench_version=bench(self.spec.bench).version, max_tokens=self.tokens))
+            bench_version=bench(self.spec.bench).version))
+
+    def needs(self, items: list) -> dict[str, int]:
+        """item id -> tokens (prompt + largest decode) of each of ``items`` on this node's arm."""
+        from kvt.evals.benches import bench
+        from kvt.evals.lengths import item_lengths
+
+        arm = self.arm()
+        lens = item_lengths(self.spec, items, self.ctx.models[arm.model], self.ctx.tokenizer(arm.model),
+                            bench_version=bench(self.spec.bench).version, qonly=arm.kind == "qonly")
+        return {it.id: lens[it.id].need for it in items}
 
     @property
     def tokens(self) -> int | None:
@@ -527,13 +537,17 @@ class EvalBody(_Body):
         return None if base is None else base.stem
 
     def done(self) -> bool:
+        return self.base() is not None and not self.todo()
+
+    def todo(self) -> list:
+        """The wanted items without a finished row (a first pass, and its retry when it ran out of budget)."""
         from kvt.evals.base import ResultRow
         from kvt.evals.generate import out_of_budget
         from kvt.store.rowlog import read_with_shards
 
         base = self.base()
         if base is None:
-            return False
+            return self.wanted()
         _, raw = read_with_shards(base)
         have = {rid: ResultRow.from_json(r) for rid, r in raw.items()}
 
@@ -542,7 +556,7 @@ class EvalBody(_Body):
             return first is not None and (self.spec.budget_retry is None or not out_of_budget(first)
                                           or f"{it.id}|retry" in have)
 
-        return all(finished(it) for it in self.wanted())
+        return [it for it in self.wanted() if not finished(it)]
 
     def run(self, sctx: StepContext) -> None:
         self.run_group([self], sctx)
@@ -553,6 +567,7 @@ class EvalBody(_Body):
         """Run eval nodes of one arm and speed knobs on its loaded models in one decode stream; ``on_done(body)``
         runs as each node's last row lands."""
         from kvt.evals.run import EvalWork, run_works
+        from kvt.models.placement import LayoutError
 
         first = bodies[0]
         arm = first.arm()
@@ -563,8 +578,26 @@ class EvalBody(_Body):
             b.score_inline()
             on_done(b)
 
+        planned = max((b.tokens for b in bodies if b.tokens is not None), default=None)
+        needs = {} if planned is None else {b.node.key: b.needs(b.todo()) for b in bodies}
+        size = None if planned is None else max([planned, *(t for d in needs.values() for t in d.values())])
+        try:
+            loaded = first.loaded(arm, sctx.speed, size)
+        except LayoutError as e:
+            if size == planned:
+                raise
+            sctx.log(f"{first.node.key}: items need up to {size} tokens, more than the {planned} planned, and that "
+                     f"layout does not fit this step's GPUs ({e}): running the items within {planned} first")
+            size = planned
+            loaded = first.loaded(arm, sctx.speed, size)
+
+        over = {k: {i for i, t in d.items() if t > size} for k, d in needs.items()}   # type: ignore[operator]
+
+        def ids(b: EvalBody) -> tuple[str, ...]:
+            return tuple(it.id for it in b.wanted() if it.id not in over.get(b.node.key, ()))
+
         works = [EvalWork(b.spec, b.items, b.n, b.shard, b.n_shards,  # type: ignore[arg-type]
-                          on_done=lambda b=b: finished(b), tokens=b.tokens, ids=tuple(it.id for it in b.wanted()))
+                          on_done=lambda b=b: finished(b), tokens=b.tokens, ids=ids(b))
                  for b in bodies]
         for b, w in zip(bodies, works, strict=True):
             if b.items == "eval":      # n answered (target n), k skipped per pair
@@ -573,12 +606,13 @@ class EvalBody(_Body):
                 sctx.log(f"{b.spec.id}: {len(w.ids or ())} items here; " + "; ".join(
                     f"{p}: n={len(k)} of {b.n}, {s} skipped beyond its window or refused by its endpoint"
                     for p, (k, s) in sets.items()))
-        sizes = [b.tokens for b in bodies if b.tokens is not None]
-        run_works(works, arm, first.loaded(arm, sctx.speed, max(sizes) if sizes else None), models=first.models(),
-                  speed=sctx.speed,
-                  rules=first.ctx.rules)
+        run_works(works, arm, loaded, models=first.models(), speed=sctx.speed, rules=first.ctx.rules)
         for b in bodies:
             b.score_inline()
+        left = sum(map(len, over.values()))
+        if left:
+            raise ValueError(f"{first.node.key}: {left} wanted item(s) need more than {size} tokens, the most this "
+                             "step's GPUs hold: not run (kvt run re-plans it from the item lengths; else a bigger pod)")
 
     def items_by_id(self) -> dict:
         """The eval's items on this node's item set, by id."""
