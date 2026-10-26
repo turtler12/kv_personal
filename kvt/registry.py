@@ -65,6 +65,19 @@ REGISTRY: dict[str, PinnedCheckpoint] = {
         expected_layers=64, expected_kv_heads=4, expected_head_dim=256,
         expected_rope_theta=10_000_000.0, expected_max_position_embeddings=262_144,
     ),
+    # 1025 specdec drafts (campaign/SPECDEC_QWEN38_27B_TO_QWEN35_0P8B_SWEEP.md): small Qwen3.5 hybrids with the
+    # same 3 DeltaNet + 1 full-attention pattern, head_dim 256, partial rotary 64. 2 KV heads, 16 DeltaNet value
+    # heads (vs 48 on the 27B source). Both arms use the Qwen3.8-27B verifier tokenizer (qwen35_loader).
+    "qwen35-0.8B": PinnedCheckpoint(
+        "Qwen/Qwen3.5-0.8B", "2fc06364715b967f1860aea9cf38778875588b17",
+        expected_layers=24, expected_kv_heads=2, expected_head_dim=256,
+        expected_rope_theta=10_000_000.0, expected_max_position_embeddings=262_144,
+    ),
+    "qwen35-2B": PinnedCheckpoint(
+        "Qwen/Qwen3.5-2B", "15852e8c16360a2fea060d615a32b45270f8a8fc",
+        expected_layers=24, expected_kv_heads=2, expected_head_dim=256,
+        expected_rope_theta=10_000_000.0, expected_max_position_embeddings=262_144,
+    ),
     # 1018 non-Qwen pair (ERNIE 4.5, both native in transformers >= 4.54): interleaved RoPE (kvt/arch.py),
     # rope_theta 5e5, full attention, vocab 103,424. Source 2 KV heads -> receiver 4 KV heads (head_dim 128 both;
     # the 21B config has no head_dim: 2560 / 20 heads). The receiver is MoE (64 experts top-6, 3B active).
@@ -106,6 +119,7 @@ REGISTRY: dict[str, PinnedCheckpoint] = {
 # transformers 5.x, FP8 receiver over several GPUs, shared tokenizer)
 CUSTOM_LOADERS: dict[str, str] = {
     "qwen35-9B": "qwen35_text", "qwen38-27B": "qwen35_text",
+    "qwen35-0.8B": "qwen35_text", "qwen35-2B": "qwen35_text",
     "ministral-3B": "mistral3", "mistral-128B": "mistral3",
     "glm4.7-flash": "glm5", "glm5.3": "glm5",
 }

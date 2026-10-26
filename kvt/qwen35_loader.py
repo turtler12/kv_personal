@@ -85,6 +85,46 @@ EXPECTED_GEOMETRIES: dict[tuple[str, str], Qwen35Geometry] = {
         rope_theta=10_000_000.0,
         rotary_dim=64,
     ),
+    # 1025 specdec drafts (campaign/SPECDEC_QWEN38_27B_TO_QWEN35_0P8B_SWEEP.md). Geometry from the pinned
+    # HF configs: 24 layers (18 DeltaNet + 6 full attention), 2 KV heads, 16 DeltaNet value heads.
+    (
+        "Qwen/Qwen3.5-0.8B",
+        "2fc06364715b967f1860aea9cf38778875588b17",
+    ): Qwen35Geometry(
+        layers=24,
+        hidden_size=1024,
+        attention_heads=8,
+        kv_heads=2,
+        head_dim=256,
+        linear_num_key_heads=16,
+        linear_num_value_heads=16,
+        linear_key_head_dim=128,
+        linear_value_head_dim=128,
+        linear_conv_kernel_dim=4,
+        max_position_embeddings=262_144,
+        vocab_size=248_320,
+        rope_theta=10_000_000.0,
+        rotary_dim=64,
+    ),
+    (
+        "Qwen/Qwen3.5-2B",
+        "15852e8c16360a2fea060d615a32b45270f8a8fc",
+    ): Qwen35Geometry(
+        layers=24,
+        hidden_size=2048,
+        attention_heads=8,
+        kv_heads=2,
+        head_dim=256,
+        linear_num_key_heads=16,
+        linear_num_value_heads=16,
+        linear_key_head_dim=128,
+        linear_value_head_dim=128,
+        linear_conv_kernel_dim=4,
+        max_position_embeddings=262_144,
+        vocab_size=248_320,
+        rope_theta=10_000_000.0,
+        rotary_dim=64,
+    ),
 }
 
 
