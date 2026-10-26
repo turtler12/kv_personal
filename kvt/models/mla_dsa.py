@@ -188,6 +188,15 @@ def _out_tensor(output: Any) -> Tensor:
     return output[0] if isinstance(output, tuple) else output
 
 
+def _indexers_without_grad(model: nn.Module) -> None:
+    """Run every DSA indexer under no_grad: it returns top-k indices only (no gradient path), so autograd would keep its
+    [S, heads, T] fp32 scores for nothing."""
+    for layer in model.model.layers:
+        ix = getattr(layer.self_attn, "indexer", None)
+        if ix is not None:
+            ix.forward = torch.no_grad()(ix.forward)
+
+
 # ------------------------------------------------------------------------------------------------- adapter
 class MlaDsaAdapter(ModelAdapter):
     """GLM-4.7-Flash / GLM-5.3 (module docstring). Engine ``padded`` (eager decode on :class:`MlaDecodeState`)."""
@@ -297,6 +306,7 @@ class MlaDsaAdapter(ModelAdapter):
             check_bf16_modules(model, var.bf16_in_ckpt)
             install_fp8_row_chunking()
         fuse_elementwise(model)
+        _indexers_without_grad(model)
         a = cls()
         a.spec, a.model, a.cache, a.placement = spec, model, cache, placement
         a.tp = shard_of(model)
@@ -440,6 +450,15 @@ class MlaDsaAdapter(ModelAdapter):
                 if ix is not None:
                     layer.update_indexer = lambda new, _i=ix: torch.cat([_i, new], dim=1)
         return cache
+
+    # ---------------------------------------------------------------------------------------------- stage-2 memory
+    def stage2_saved_bytes(self) -> tuple[int, int]:
+        """(bytes per prefix token, per (prefix, continuation) token pair) that SDPA keeps for backward over all layers
+        at this rank's heads: the expanded K and the ``kv_b_proj`` output V views (K_nope + V), and the [S, T] mask
+        (DSA top-k AND causal) as a bias in the compute dtype."""
+        attn, item = self.decoder_layers()[0].self_attn, self.dtype.itemsize
+        width = 2 * attn.qk_nope_head_dim + attn.qk_rope_head_dim + attn.v_head_dim
+        return self.cache.n_layers * attn.num_heads * width * item, self.cache.n_layers * item
 
     # ---------------------------------------------------------------------------------------------- decode
     def new_decode_state(self, n_slots: int, capacity: int) -> MlaDecodeState:

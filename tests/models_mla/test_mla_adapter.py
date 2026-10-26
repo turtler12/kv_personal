@@ -228,3 +228,51 @@ def test_load_refuses_mismatched_weights(fixtures: dict[str, TinyModel]) -> None
     with pytest.raises(ValueError, match="not FP8"):
         MlaDsaAdapter.load(dataclasses.replace(fx.spec, weights="fp8_native", fp8_bwd_dtype="bf16"),
                            CPU)
+
+
+# ------------------------------------------------------------------------------------------------- stage-2 memory
+def _prefix_grads(a: MlaDsaAdapter, seq: torch.Tensor, split: int) -> list[torch.Tensor]:
+    with torch.no_grad():
+        slots = a.to_slots(a.prefill(seq[None, :split]).cache)
+    leaves = {s.name: [None if t is None else t.clone().requires_grad_(s.trainable) for t in slots[s.name]]
+              for s in a.cache.slots}
+    cache = a.from_slots(leaves, positions=torch.arange(split), dtype=torch.float32, frozen=True)
+    out = a.forward(seq[None, split:], cache, position_ids=torch.arange(split, len(seq))[None],
+                    logits_to_keep=len(seq) - split)
+    out.logits.float().square().mean().backward()
+    return [t.grad for s in a.cache.slots if s.trainable for t in leaves[s.name] if t is not None]
+
+
+def test_indexers_without_grad_keep_the_gradients(fixtures: dict[str, TinyModel]) -> None:
+    """Sparse DSA selection active: the no_grad indexers give the same prefix gradients as autograd through them."""
+    a = adapter(fixtures, "glm_moe_dsa_sparse")
+    seq = ids(30, 11)
+    ixs = [lay.self_attn.indexer for lay in a.decoder_layers() if lay.self_attn.indexer is not None]
+    assert ixs and all("forward" in ix.__dict__ for ix in ixs)
+    got = _prefix_grads(a, seq, 22)
+    wrapped = [ix.__dict__.pop("forward") for ix in ixs]
+    try:
+        ref = _prefix_grads(a, seq, 22)
+    finally:
+        for ix, f in zip(ixs, wrapped, strict=True):
+            ix.forward = f
+    assert len(got) == len(ref) > 0 and all(torch.equal(g, r) for g, r in zip(got, ref, strict=True))
+
+
+def test_stage2_memory_terms(fixtures: dict[str, TinyModel]) -> None:
+    """Per prefix token: every layer's K copy + kv_b_proj output (K_nope + V); per (prefix, cont) pair: one mask entry
+    per layer; a recompute plan reserves one layer's share."""
+    from kvt.data.base import Example
+    from kvt.train.batching import footprint
+
+    a = adapter(fixtures, "glm_moe_dsa", fp32=False)
+    c, item = a.model.config, a.dtype.itemsize
+    kv = c.num_hidden_layers * c.num_attention_heads * (2 * c.qk_nope_head_dim + c.qk_rope_head_dim + c.v_head_dim)
+    assert a.stage2_saved_bytes() == (kv * item, c.num_hidden_layers * item)
+    fp, bare = footprint(a, a, probe=True), footprint(a, a, probe=False)
+    assert (fp.saved_prefix, fp.saved_pair, fp.layers) == (*a.stage2_saved_bytes(), c.num_hidden_layers)
+    e = Example(id="x", prefix=tuple(range(40)), cont=tuple(range(8)), thinking=False, group="x")
+    saved = 40 * (fp.saved_prefix + 8 * fp.saved_pair)
+    assert fp.example(e, recompute=False) - saved == 40 * fp.prefix + 8 * fp.cont
+    assert fp.example(e, recompute=True) - 40 * fp.prefix - 8 * fp.cont_recompute == -(-saved // c.num_hidden_layers)
+    assert (bare.saved_prefix, bare.saved_pair) == (0, 0)

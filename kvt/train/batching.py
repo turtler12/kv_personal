@@ -495,10 +495,15 @@ class Footprint:
     cont_recompute: int
     teacher_row: int
     logits: int = 0
+    saved_prefix: int = 0     # per prefix token, kept for backward over all layers (recompute: one layer's share)
+    saved_pair: int = 0       # per (prefix, cont) token pair, likewise
+    layers: int = 1
 
     def example(self, e: Example, *, recompute: bool) -> int:
         """Estimated bytes of ``e``'s forward + backward, outside the map chunk in flight."""
-        return len(e.prefix) * self.prefix + len(e.cont) * (self.cont_recompute if recompute else self.cont)
+        saved = len(e.prefix) * (self.saved_prefix + len(e.cont) * self.saved_pair)
+        return (len(e.prefix) * self.prefix + len(e.cont) * (self.cont_recompute if recompute else self.cont)
+                + (-(-saved // self.layers) if recompute else saved))
 
 
 def stage2_token_bytes(a: ModelAdapter, role: str) -> int:
@@ -520,9 +525,11 @@ def footprint(src: ModelAdapter, tgt: ModelAdapter, *, probe: bool) -> Footprint
     act = (int(own_act()) if callable(own_act) else saved_bytes_per_token(tgt)) if probe else 0
     own_prefix = getattr(tgt, "stage2_prefix_bytes", None)    # e.g. a hybrid's fold rebuilt in backward (qwen3_5)
     extra = int(own_prefix()) if callable(own_prefix) and probe else 0
+    own_saved = getattr(tgt, "stage2_saved_bytes", None)      # e.g. an MLA receiver's expanded K / V and masks
+    saved = tuple(map(int, own_saved())) if callable(own_saved) and probe else (0, 0)
     return Footprint(source=s, prefix=s + max(s, 3 * t) + extra, map_token=3 * t, cont=act + 2 * act // n_layers + 16 * vocab,
                      cont_recompute=n_layers * d * item + 3 * act // n_layers + 16 * vocab, teacher_row=d * item,
-                     logits=16 * vocab)
+                     logits=16 * vocab, saved_prefix=saved[0], saved_pair=saved[1], layers=n_layers)
 
 
 def device_shares(src: ModelAdapter, tgt: ModelAdapter, fp: Footprint, device: torch.device) -> dict[torch.device, float]:
