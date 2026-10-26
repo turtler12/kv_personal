@@ -103,3 +103,40 @@ def test_nrmse_resumes_per_doc(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
     ctx.log = log.append
     assert heldout_pass({"m": m}, ctx, tag="crash", nll=False)["m"].nrmse() == whole
     assert any("resumed after 2/3" in s for s in log)
+
+
+def test_heldout_resume_uses_rank0_maps_and_resume_point(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Under TP a rank whose re-solved map differs from rank 0's scores rank 0's map (broadcast) and resumes where
+    rank 0 resumes, so every rank runs the same docs."""
+    import dataclasses
+
+    from kvt.train import parallel
+
+    src, tgt = gqa_pair()
+    docs = docset(4, 3)
+    ctx = context(src, tgt, docs, tmp_path)
+    m, _ = fit("reldepth_ridge", ReldepthRidgeConfig(docs=DOCS, nu=1, lam=0.01, center=True, intercept={"*": "none"}),
+               ctx)
+    whole = heldout_pass({"m": m}, ctx, tag="whole", nll=False)["m"].nrmse()
+    real = tgt.prefill
+    calls = {"n": 0}
+
+    def crashing(*a, **kw):  # noqa: ANN002, ANN003, ANN202
+        calls["n"] += 1
+        if calls["n"] == 3:
+            raise RuntimeError("simulated crash")
+        return real(*a, **kw)
+
+    tgt.prefill = crashing  # type: ignore[method-assign]
+    monkeypatch.setenv("KVT_HOT", str(tmp_path / "hot-crash"))
+    with pytest.raises(RuntimeError):
+        heldout_pass({"m": m}, ctx, tag="crash", nll=False)
+    tgt.prefill = real  # type: ignore[method-assign]
+    other = dataclasses.replace(m, layers=tuple(dataclasses.replace(lm, W=lm.W * 1.001) for lm in m.layers))
+    agreed: list[object] = []
+    monkeypatch.setattr(parallel, "agree_map", lambda mm: m)                  # rank 0's map, as the broadcast gives
+    monkeypatch.setattr(parallel, "agree", lambda v: agreed.append(v) or v)
+    log: list[str] = []
+    ctx.log = log.append
+    assert heldout_pass({"m": other}, ctx, tag="crash", nll=False)["m"].nrmse() == whole
+    assert any("resumed after 2/3" in s for s in log) and agreed and agreed[0][0] == 2

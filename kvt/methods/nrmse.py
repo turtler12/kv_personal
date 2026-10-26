@@ -105,7 +105,10 @@ def _accumulate(m: SlotMap, src: Slots, tgt: Slots, sums: dict[str, Tensor], dev
 
 def heldout_pass(maps: Mapping[str, SlotMap], ctx: Stage1Context, *, tag: str, nll: bool) -> dict[str, Heldout]:
     """Every map's :class:`Heldout` over the held-out docs in one pass; a checkpoint of other docs / maps / ``nll`` is
-    ignored (clean start)."""
+    ignored (clean start). Under TP every rank scores rank 0's maps from rank 0's resume point."""
+    from kvt.train.parallel import agree, agree_map
+
+    maps = {k: agree_map(m) for k, m in maps.items()}
     docs = ctx.docs()
     if nll:
         short = [d.id for d in docs.select if len(d.ids) < 3]
@@ -118,16 +121,14 @@ def heldout_pass(maps: Mapping[str, SlotMap], ctx: Stage1Context, *, tag: str, n
     hashed = hashing.submit(lambda: {k: m.digest() for k, m in on_host.items()})
     hashing.shutdown(wait=False)
     out = {k: Heldout() for k in maps}
-    start = 0
     got = ctx.ckpt.load(name)
-    if got is not None:
-        st = got[1]
-        if st.get("docs_sha") == docs.sha and st.get("nll") == nll and st.get("digests") == hashed.result():
-            start = int(st["docs_done"])  # type: ignore[arg-type]
-            saved = st["maps"]
-            assert isinstance(saved, Mapping)
-            out = {k: Heldout.of_state(v) for k, v in saved.items()}
-            ctx.log(f"held-out pass ({tag}) resumed after {start}/{len(docs.select)} docs")
+    st = got[1] if got is not None else {}
+    ok = st.get("docs_sha") == docs.sha and st.get("nll") == nll and st.get("digests") == hashed.result()
+    start, saved = agree((int(st["docs_done"]), st["maps"]) if ok else (0, None))  # type: ignore[call-overload]
+    if saved is not None:
+        assert isinstance(saved, Mapping)
+        out = {k: Heldout.of_state(v) for k, v in saved.items()}
+        ctx.log(f"held-out pass ({tag}) resumed after {start}/{len(docs.select)} docs")
     if start < len(docs.select):
         _run(maps, ctx, out, hashed, range(start, len(docs.select)), name=name, tag=tag, nll=nll, stride=stride)
     for k, h in out.items():
