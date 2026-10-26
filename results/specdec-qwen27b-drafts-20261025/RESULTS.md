@@ -29,6 +29,11 @@ distillation data and the pre-registered mixed-domain + low-rank + early-stop fi
 | 4 | 0.421 | 0.323 | 0.346 | +0.023 | -0.074 |
 | 8 | 0.271 | 0.194 | 0.203 | +0.009 | -0.068 |
 
+**Significance (paired per-sample bootstrap, 2000 resamples, 95% CI of M-s2 minus N
+acceptance): negative and excluding zero in all 12 cells** (4 lanes x 3 ks), e.g.
+ARC-0.8B k=4 -0.074 CI [-0.088, -0.060]; LogiQA2-2B k=2 -0.054 CI [-0.067, -0.040].
+The honest-negative conclusion is not sampling noise.
+
 ### Full stage-2 grid (100 items per lane, deepseek_host)
 
 | lane | arm | k=2 acc | k=4 acc | k=8 acc | best TPS |
@@ -80,8 +85,11 @@ behavior is verifier-level in all arms.
   mapped draft's continuation logits against the **27B verifier's** logits (the direct
   acceptance proxy), rank-16 zero-init residuals on all slot families, receiver-policy
   mixed corpus (230 prompts, 64 heldout), AdamW 3e-4, early stop patience 4.
-  - 0.8B: heldout KL 1.317 -> 0.556 (best step 340), artifact 12ac78ed...
-  - 2B: -> 0.471 (best step 285), artifact f0a32d20...
+  - 0.8B: heldout KL 1.317 -> 0.556 (best step 340), artifact file sha256 2a29fb15...
+  - 2B: -> 0.471 (best step 285), artifact file sha256 b75915e9...
+  - Eval-lane provenance verified: each `*-s2` lane summary's `mapper_sha256` equals
+    its artifact's file sha256 (2a29fb15/b75915e9), and the stage-1 lanes carry
+    71ca35d7 (0.8B s1).
   - KL halved, acceptance moved only +1-2 pts: the residual learns the verifier's
     *distribution shape* but the mapped state still perturbs the draft's greedy path
     more than the draft's own exact prefill does.
