@@ -7,8 +7,8 @@ adapter_options = {}
 tokenizer_id = "zai-org/GLM-5.3"
 tokenizer_revision = "ba32f8c19c8738e2c57c71798c601d477a7bf844"
 chat = "glm5"
-# Reasoning effort high on every arm; thinking always on.
-chat_options = { effort = "high" }
+# Reasoning effort Max = the template default (model card: keep max for benchmarks); thinking always on.
+chat_options = { effort = "max" }
 thinking = "always"
 seq_prefix = ["[gMASK]", "<sop>"]
 weights = "fp8_native"
@@ -20,8 +20,9 @@ rope = { rope_k = "half", latent = "none", index = "half" }
 geometry = { layers = 78, latent = 512, rope_k = 64, index = 128, index_layers = 21 }
 context_max = 1048576         # pinned config max_position_embeddings (#32)
 hf_cache = "disk"
-# Sampling = the legacy Qwen3-card profile, NOT this model's card: changing it re-keys its answer sets and results.
-sampling.think = { temperature = 0.6, top_p = 0.95, top_k = 20, min_p = 0.0, presence_penalty = 0.0 }
-sampling.nothink = { temperature = 0.7, top_p = 0.8, top_k = 20, min_p = 0.0, presence_penalty = 0.0 }
+# Sampling = the card's (generation_config.json at the pinned revision: temperature 1.0, top_p 0.95; no top_k, so
+# top_k = vocab_size 154880 = no cut). GLM-5.3 never runs thinking off; nothink = the same profile.
+sampling.think = { temperature = 1.0, top_p = 0.95, top_k = 154880, min_p = 0.0, presence_penalty = 0.0 }
+sampling.nothink = { temperature = 1.0, top_p = 0.95, top_k = 154880, min_p = 0.0, presence_penalty = 0.0 }
 weight_gb = 745.28            # GB resident as loaded (meta build)
 prefill_chunk = 2048

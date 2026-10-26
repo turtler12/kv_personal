@@ -166,6 +166,13 @@ def test_glm5_vs_template(effort: str) -> None:
     assert sorted(chat.stop_ids(fmt, tok)) == [154820, 154827, 154829]
 
 
+def test_glm5_model_effort_is_the_template_default() -> None:
+    """glm5.3's chat_options render exactly the template called without reasoning_effort (Max)."""
+    spec, tok = load_model("glm5.3"), _need("glm5.3")
+    m = [{"role": "user", "content": CONTENT}]
+    assert tok.apply_chat_template(m, tokenize=False, add_generation_prompt=True) == chat.for_spec(spec).turn(CONTENT, True)
+
+
 @pytest.mark.parametrize("name", sorted(MODEL_OF))
 def test_eos_is_a_stop_token(name: str) -> None:
     """Old stop ids = stop tokens + the tokenizer's eos; every format lists the eos explicitly."""

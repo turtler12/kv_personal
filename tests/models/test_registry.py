@@ -96,7 +96,7 @@ def test_family_properties(specs) -> None:
         else:
             assert s.seq_prefix == ("[gMASK]", "<sop>") and s.thinking == "always" and s.prefill_chunk == 2048
             assert s.rope["rope_k"] == "half"
-    assert specs["glm5.3"].chat_options == {"effort": "high"} and specs["glm5.3"].weights == "fp8_native"
+    assert specs["glm5.3"].chat_options == {"effort": "max"} and specs["glm5.3"].weights == "fp8_native"
     assert specs["glm5.3"].fp8_bwd_dtype == "bf16" and specs["mistral-128b"].weights == "fp8_dequant"
     assert specs["qwen3.8-27b"].chat_options == {"reasoning_effort": "xhigh"}
     assert len({str(s.identity()) for s in specs.values()}) == len(specs) == 19   # 18 - the 2 removed models (2026-10-23) + the 3 Gemma-4 models

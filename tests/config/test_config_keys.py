@@ -278,14 +278,17 @@ def test_keys_hash_only_the_globals_they_read(cfg_root: Path) -> None:
 # re-key: filter_tokenizer removed (lily-merge 2026-10-23, decision 5): GlobalsConfig.items lost its tokenizer field, so
 # every RESULT key (result_globals hashes the items section) changed by design; answers keys are unchanged.
 # re-key: DevEval loader v2 (lily-merge track C, decision 5: eval-deveval-v2, no 28k Qwen3 rule): the deveval keys below.
+# re-key: GLM-5.3 card sampling + effort Max (2026-10-26; no GLM results existed): its pins (a786368fb2bddd40 answers,
+# a84daafe694ba158 zebralogic@on) left PINNED_*, NEW_GLM5 checks the profile instead.
 PINNED_ANSWERS = {
     "glm4.7-flash": "4e414a17f144126d",
-    "glm5.3": "a786368fb2bddd40", "ministral-3b": "06a17b7f3866164e", "mistral-128b": "e928e1d495207c87",
+    "ministral-3b": "06a17b7f3866164e", "mistral-128b": "e928e1d495207c87",
     "qwen3-0.6b": "e03dbb7c3b803ccb", "qwen3-1.7b": "39168c73aec53bbb", "qwen3-14b": "0938a5ec6623d924",
     "qwen3-32b": "282435868b5f3c96", "qwen3-4b": "ccffcd2a4b21676a", "qwen3-8b": "1b3f9273d26e8ac4"}
 OLD_QWEN35_ANSWERS = {"qwen3.5-0.8b": "2c31aa29f36b05b6", "qwen3.5-4b": "291d4e53c35f7637"}   # Qwen3 profile
 NEW_QWEN35 = {"qwen3.5-2b", "qwen3.5-9b", "qwen3.5-27b"}   # the 2B ladder (2026-10-22): card profiles from the start
 NEW_QWEN38 = {"qwen3.8-27b"}   # 2026-10-22: its card's thinking profile has presence_penalty 0.0
+NEW_GLM5 = {"glm5.3"}   # 2026-10-26: its card profile (generation_config.json: T 1.0, top_p .95, no top_k)
 NEW_GEMMA4 = {"gemma-4-e2b", "gemma-4-31b", "gemma-4-e4b"}   # 2026-10-22: the Gemma 4 card profile (T 1.0, top_p .95, top_k 64)
 PINNED_RESULTS = {   # (model, eval) -> native hf result key on the eval items
     ("qwen3-1.7b", "zebralogic@on"): "8d65e8c96a32a3c4", ("qwen3-1.7b", "math500@on"): "b92bbde64f97aed2",
@@ -295,7 +298,7 @@ PINNED_RESULTS = {   # (model, eval) -> native hf result key on the eval items
     ("qwen3-8b", "zebralogic@off"): "e64a9b8a81460a2a", ("qwen3-8b", "bcb@on"): "f00c1ca426055e70",
     ("qwen3-14b", "math500@on"): "52bc84a26ac706f9", ("qwen3-32b", "zebralogic@on"): "0f238db95ead8ef9",
     ("qwen3-0.6b", "hellaswag@off"): "904f51022e52bf04", ("glm4.7-flash", "deveval@on"): "aaa61b3225054ae5",
-    ("glm5.3", "zebralogic@on"): "a84daafe694ba158", ("ministral-3b", "math500@off"): "ed493e1dbbd8e0c7",
+    ("ministral-3b", "math500@off"): "ed493e1dbbd8e0c7",
     ("mistral-128b", "zebralogic@off"): "ceeece15e3776a0f"}
 PINNED_ARMS = {   # (source, receiver, eval, items, arm kind) -> result key (mapped: receiver decodes; control: source)
     # mapped: re-keyed by D27 (the native chat head, arm_fields native_head: true; pre-D27 e8fac483 / 1651e925)
@@ -311,7 +314,7 @@ def test_model_sampling_keeps_existing_keys() -> None:
     from kvt.evals.benches import bench as get_bench
 
     models, g, reg = L.load_models(), L.load_globals(), L.load_evals()
-    assert set(models) == set(PINNED_ANSWERS) | set(OLD_QWEN35_ANSWERS) | NEW_QWEN35 | NEW_QWEN38 | NEW_GEMMA4
+    assert set(models) == set(PINNED_ANSWERS) | set(OLD_QWEN35_ANSWERS) | NEW_QWEN35 | NEW_QWEN38 | NEW_GEMMA4 | NEW_GLM5
     for name, m in models.items():
         key = K.answers_key(receiver=m, prompt_sha="0123456789abcdef", cap=8192, thinking_rule=m.thinking,
                             stop_ids=(1, 2), seed_rule={"fn": "item_seed"}, index_rule="prompt_order",
@@ -322,6 +325,9 @@ def test_model_sampling_keeps_existing_keys() -> None:
             assert m.sampling.think.presence_penalty == 1.5, name
         elif name in NEW_QWEN38:
             assert m.sampling.think.presence_penalty == 0.0 and m.sampling.nothink.presence_penalty == 1.5, name
+        elif name in NEW_GLM5:
+            assert m.sampling.think == m.sampling.nothink and (m.sampling.think.temperature, m.sampling.think.top_p,
+                                                               m.sampling.think.top_k) == (1.0, 0.95, 154880), name
         elif name in NEW_GEMMA4:
             assert m.sampling.think == m.sampling.nothink and m.sampling.think.top_k == 64, name
         else:
