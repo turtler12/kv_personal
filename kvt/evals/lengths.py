@@ -59,11 +59,14 @@ def gen_budget(spec: EvalSpec) -> int:
 def _cache_path(spec: EvalSpec, model: ModelSpec, tok: PreTrainedTokenizerBase, *, bench_version: str,
                 qonly: bool) -> Path:
     """``<hot>/tokcache/lengths-<eval>-<h16>.json``, keyed on what build_prompt reads of the model (so one family shares it)."""
+    from kvt.evals.benches import bench
     from kvt.evals.benches.sources import tokenizer_digest
+    from kvt.fit import _code_digest
 
+    code = _code_digest("kvt.evals.protocol", "kvt.models.chat", type(bench(spec.bench)).__module__)
     key = h16({"bench": spec.bench, "version": bench_version, "protocol": spec.protocol(), "chat": model.chat,
                "chat_options": dict(model.chat_options), "seq_prefix": list(model.seq_prefix),
-               "thinking": model.thinking, "qonly": qonly, "tok": tokenizer_digest(tok)})
+               "thinking": model.thinking, "qonly": qonly, "tok": tokenizer_digest(tok), "code": code})
     return paths.token_table(f"lengths-{spec.id}-{key}.json")
 
 

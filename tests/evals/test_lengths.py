@@ -74,6 +74,23 @@ def test_item_lengths_in_forked_workers_match_serial(monkeypatch, tmp_path) -> N
     assert got == {f"i{j}": ItemLength(j, j + 3, j + 4) for j in range(80)}
 
 
+def test_lengths_cache_misses_when_the_prompt_builder_changes(monkeypatch, tmp_path) -> None:
+    import kvt.evals.benches.sources as sources
+    import kvt.fit as fit
+    from kvt import paths
+    from kvt.evals.lengths import _cache_path
+
+    spec, model = load_evals().evals["quality@off"], load_models()["qwen3-8b"]
+    monkeypatch.setattr(sources, "tokenizer_digest", lambda tok: "t")
+    monkeypatch.setattr(paths, "token_table", lambda name: tmp_path / name)
+    seen = []
+    monkeypatch.setattr(fit, "_code_digest", lambda *mods: (seen.append(mods), "a")[1])
+    one = _cache_path(spec, model, None, bench_version="v", qonly=False)
+    monkeypatch.setattr(fit, "_code_digest", lambda *mods: "b")
+    assert _cache_path(spec, model, None, bench_version="v", qonly=False) != one
+    assert seen[0][:2] == ("kvt.evals.protocol", "kvt.models.chat") and seen[0][2].startswith("kvt.evals.benches")
+
+
 def _long_items(*sizes: int) -> list:
     from kvt.evals.base import BenchItem
 
