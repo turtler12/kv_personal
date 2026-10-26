@@ -120,7 +120,7 @@ question = "Question: {question}"
 input = "long"
 output = "short"
 bench = "quality_d50q10"
-modes = ["off"]
+modes = ["off", "on"]
 n = 500
 label = "QuALITY (chat)"
 chance = 0.25
@@ -138,12 +138,21 @@ sampling = "nothink"
 budget_first = 2048
 budget_retry = 4096
 scorer = "letter"
+[quality_chat.on]
+mode = "generate"
+format = "chat"
+sampling = "think"
+budget_first = 4096
+budget_retry = 8192
+order = "bench"
+scorer = "letter"
+score_after_think = true
 
 [longbench2_chat]
 input = "long"
 output = "short"
 bench = "longbench2"
-modes = ["off"]
+modes = ["off", "on"]
 n = 503
 label = "LongBench v2 (chat)"
 chance = 0.25
@@ -162,3 +171,12 @@ sampling = "nothink"
 budget_first = 2048
 budget_retry = 4096
 scorer = "letter"
+[longbench2_chat.on]
+mode = "generate"
+format = "chat"
+sampling = "think"
+budget_first = 4096
+budget_retry = 8192
+order = "bench"
+scorer = "letter"
+score_after_think = true

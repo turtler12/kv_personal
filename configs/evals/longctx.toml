@@ -19,7 +19,7 @@ budget_retry = "none"
 score_after_think = false
 
 [ruler]
-modes = ["off"]
+modes = ["off", "on"]
 input = "long"
 output = "short"
 bench = "ruler"
@@ -32,10 +32,17 @@ context = "{context}"
 question = "{question}\n\nAnswer in the form: {answer_prefix} ..."
 [ruler.off]
 budget_first = 2048
+[ruler.on]
+mode = "generate"
+format = "chat"
+sampling = "think"
+budget_first = 4096
+budget_retry = 8192
+score_after_think = true
 
 # MRCR (openai/mrcr): budget 2048 (thinking-off rule; the longest reference is 3,886 chars).
 [mrcr]
-modes = ["off"]
+modes = ["off", "on"]
 input = "long"
 output = "long"
 bench = "mrcr"
@@ -48,6 +55,13 @@ context = ""                    # the prior turns are the item's chat history
 question = "{ask}"
 [mrcr.off]
 budget_first = 2048
+[mrcr.on]
+mode = "generate"
+format = "chat"
+sampling = "think"
+budget_first = 4096
+budget_retry = 16384
+score_after_think = true
 
 # Diagnostic twin of ruler with the map in fp32 (map_dtype is in the mapped arm's key, so a separate eval id);
 # budget 128, not ruler's 1024.
@@ -108,7 +122,7 @@ score_after_think = true
 
 # LoCoMo: question = official QA_PROMPT (hf_llm_utils.py); budget 1024, not the official ANS_TOKENS_PER_QUES 50.
 [locomo]
-modes = ["off"]
+modes = ["off", "on"]
 input = "long"
 output = "short"
 bench = "locomo"
@@ -122,3 +136,10 @@ context = ""                         # the conversation is the item's chat histo
 question = "Based on the above conversations, write a short answer for the following question in a few words. Do not write complete and lengthy sentences. Answer with exact words from the conversations whenever possible.\n\nQuestion: {question}"
 [locomo.off]
 budget_first = 2048
+[locomo.on]
+mode = "generate"
+format = "chat"
+sampling = "think"
+budget_first = 4096
+budget_retry = 8192
+score_after_think = true

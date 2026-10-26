@@ -71,7 +71,7 @@ def test_endpoints() -> None:
                            "qmsum-judge-gemini-2.5-flash", "qwen3.8-27b-deepinfra-bf16"]
     pin = eps["glm5.3-zai-fp8"]
     assert (pin.model, pin.slug, pin.provider, pin.quantization, dict(pin.reasoning), pin.effort) == (
-        "glm5.3", "z-ai/glm-5.3", "z-ai", "fp8", {}, "high")
+        "glm5.3", "z-ai/glm-5.3", "z-ai", "fp8", {}, "max")
     # DECISIONS #23: both GLMs think always; the reasoning text comes back (the judge excludes it); Gemma 4 and
     # Qwen3.8 toggle
     assert all(e.thinking_modes == ("on",) for n, e in eps.items() if not n.startswith(("gemma4", "qwen3.8")))
@@ -116,10 +116,16 @@ def test_eval_registry() -> None:
     # + ruler_vt (rulervt: RULER variable tracking only, thinking off AND on; no task pool)
     # + arc_chat, quality_chat, longbench2_chat (D49: the raw-prompt QA evals as thinking-off chat questions)
     chat_qa = ("arc_chat", "quality_chat", "longbench2_chat")
-    assert len(reg.datasets) == 22 and {d for d, m in reg.datasets.items() if m == ("off",)} == {"hellaswag", "piqa",
-                                                                                               "arc", *chat_qa,
-                                                                                               *longctx}
-    assert reg.datasets["ruler_vt"] == ("off", "on")
+    # screen9chat thinking on (GLM, 2026-10-26): ruler, mrcr, locomo and the chat QA evals gain an @on mode
+    think_on = ("ruler", "mrcr", "locomo", *chat_qa)
+    assert len(reg.datasets) == 22 and {d for d, m in reg.datasets.items() if m == ("off",)} == {
+        "hellaswag", "piqa", "arc", "ruler_fp32", "ruler_mistral"}
+    assert all(reg.datasets[d] == ("off", "on") for d in ("ruler_vt", *think_on))
+    for d in think_on:
+        on, off = reg.evals[f"{d}@on"], reg.evals[f"{d}@off"]
+        assert on.thinking and on.score_after_think and on.order == off.order == "bench" and on.scorer == off.scorer
+        assert (on.bench, on.n, on.split, on.prompt, on.data) == (off.bench, off.n, off.split, off.prompt, off.data)
+        assert (on.budget_first, on.budget_retry) == (4096, 16384 if d == "mrcr" else 8192)
     # dataset x think: every (dataset, mode) is one eval, its trace protocol one more
     assert set(reg.evals) == {f"{d}@{m}" for d, ms in reg.datasets.items() for m in ms} | {   # no task pool: short QA,
         f"{d}@traces" for d in reg.datasets
@@ -220,6 +226,7 @@ def test_pipeline_loads(name: str) -> None:
 
 
 RETIRED_TASKS = ("zebralogic", "longbench2")   # no task pool: their items are eval items now
+SCREEN9CHAT_ON = ("ruler", "mrcr", "locomo", "arc_chat", "quality_chat", "longbench2_chat")   # @on: glm-tok, not glm
 
 
 # ------------------------------------------------------------------------------------------------- DECISIONS 1-9
@@ -244,7 +251,7 @@ def test_job_evals_are_what_ran() -> None:
     glm = ids("glm")["glm4.7-flash__glm5.3"]
     assert glm == list(reg.select(("think_only",), ("on",))) and len(glm) == 10
     assert set(glm) == {f"{d}@on" for d, m in reg.datasets.items()                         # every thinking-on eval
-                        if "on" in m and d != "ruler_vt"}            # but the rulervt multi-hop diagnostic (Qwen only)
+                        if "on" in m and d not in ("ruler_vt", *SCREEN9CHAT_ON)}   # but rulervt and screen9chat@on
 
 
 def test_answer_caps() -> None:
