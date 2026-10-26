@@ -240,8 +240,8 @@ Per lane and arm, report (same schema as `ultravox-70b-8b-specdec-benchmark/v1`,
 
 ### 4.3 Lane layout on the free half of the fleet
 
-The Ultravox campaign occupies hannah (4x H100) + nipun (4x H100). This campaign uses
-the other half and must not touch those two nodes:
+The Ultravox campaign nominally occupies hannah (4x H100) + nipun (4x H100). This
+campaign uses the other half and must not preempt those two nodes:
 
 | host | GPUs | role |
 |---|---:|---|
@@ -249,19 +249,113 @@ the other half and must not touch those two nodes:
 | megha 192.222.52.111 | 2x H100 | tokenizer/rollback exactness tests; TTFT harness; short-QA lanes |
 | lily 68.209.74.213 | 2x H100 | teacher top-64 logit generation; then QMSum + sampled-verification lane |
 
-27B BF16 is ~54 GB -> verifier on one H100, draft on a second: every lane is a 2-GPU
-pair, giving 6 parallel lanes on deepseek_host at benchmark time. If hannah/nipun free
-up early, absorb the 2B-draft grid there (align, don't preempt).
+27B BF16 is ~54 GB. Two packing modes:
 
-### 4.4 Schedule (target ~8 h wall clock, serialized phases)
+- **paired mode** (canonical TTFT + decode numbers): verifier on one H100, draft on a
+  second; matches the Ultravox protocol and the split-GPU TTFT harness.
+- **packed mode** (throughput for screens/training data): 27B (54 GB) + 0.8B (~2 GB) or
+  2B (~4 GB) fit on ONE 80 GB H100 with ~20 GB headroom for 8k-context caches. Packed
+  lanes are used for teacher generation, acceptance screens, and short-context
+  benchmarks; every reported TTFT/TPS table row comes from paired mode only, and the
+  mode is recorded per lane.
 
-1. **T+0:00-1:30** stage 0: registry pins, downloads, smokes, rollback test (deepseek_host, megha).
-2. **T+0:30-2:30** stage-1 capture + grid (deepseek_host), teacher logits (lily), in parallel with (1) once pins pass.
-3. **T+2:30-4:30** stage-2 residual arms (deepseek_host, 6 pairs).
-4. **T+4:30-5:00** promotion gate (go/no-go).
-5. **T+5:00-7:30** full benchmark grid, winner + N + V + M-stage1 (all free hosts).
+Packed mode turns deepseek_host into up to 8 screen lanes or 4 paired benchmark lanes;
+12 GPUs total = 6 paired lanes, or up to 12 packed lanes at short context.
+
+### 4.3.1 Parallelization plan
+
+Dependency DAG (letters referenced in the lane tables below):
+
+```mermaid
+graph LR
+  A["A: registry pins + downloads (all hosts)"] --> B["B: stage-0 gates: tokenizer, cache round-trip, rollback bitwise"]
+  A --> C["C: 27B-side capture, generic-mix 200+32 docs"]
+  A --> D["D: 0.8B/2B-side capture, same docs"]
+  A --> T["T: 27B teacher greedy + top-64 logits, ~3k prompts"]
+  C --> E["E: stage-1 grid, 6 arms x 2 drafts"]
+  D --> E
+  B --> F
+  E --> F["F: stage-2 residual arms, 6 x 2 drafts"]
+  T --> F
+  F --> G["G: promotion gate, 20 heldout, k=4"]
+  B --> H["H: baseline lanes V, N, N-MTP (mapper-independent)"]
+  G --> I["I: full benchmark grid, M arms"]
+  H --> I
+  I --> J["J: aggregate report + plots"]
+```
+
+Key parallelism facts exploited:
+
+1. **Baselines never wait for the mapper.** V, N, and N-MTP lanes (and the split-GPU
+   TTFT harness) depend only on stage 0, so they run during stage-1/2 training. By the
+   promotion gate, every baseline number is already banked, and gate failure still
+   yields a complete N-vs-V-vs-N-MTP report.
+2. **One 27B capture feeds both drafts.** C is done once; D is two cheap small-model
+   passes; E/F fan out per draft from the same immutable capture manifests.
+3. **Teacher generation (T) is independent of capture (C/D)** and starts immediately
+   after pins on lily, packed mode, both GPUs.
+4. **Benchmarks shard by (benchmark x k x draft), not by item ranges**, so lanes are
+   embarrassingly parallel; long-context documents stay whole within a lane for cache
+   reuse.
+
+Per-phase lane map (ds = deepseek_host GPUs 0-7, mg = megha 0-1, ly = lily 0-1):
+
+**Phase 1 (T+0:00-1:30), 12/12 GPUs busy**
+
+| lane | GPUs | work |
+|---|---|---|
+| B gates | mg0-1 | tokenizer identity, typed-cache round trip, rollback bitwise test (0.8B first, then 2B) |
+| C capture | ds0-3 | 27B prefill capture, generic-mix docs sharded 4 ways, snapshots every 512 tokens |
+| D capture | ds4-5 | 0.8B + 2B captures, same doc shards |
+| T teachers | ly0-1, ds6-7 | packed 27B lanes, teacher greedy + top-64 logits over ~3k mixed prompts |
+
+**Phase 2 (T+1:30-2:30), stage-1 grid**
+
+| lane | GPUs | work |
+|---|---|---|
+| E fits | ds0-5 | 6 stage-1 arms (nu x lambda) x 2 drafts = 12 fits, CPU/GPU moments; ~2 fits per GPU, sequential |
+| H baselines | mg0-1 (paired) | split-GPU TTFT harness 1k/8k/16k/32k; then V + N short-QA lanes |
+| T finish | ly0-1, ds6-7 | teacher completion + manifest freeze |
+
+**Phase 3 (T+2:30-4:30), stage-2 arms**
+
+| lane | GPUs | work |
+|---|---|---|
+| F train | ds0-5 | 6 residual arms x 0.8B on ds0-5 (packed, 1 GPU each); 2B arms queue behind them |
+| H baselines | mg0-1, ly0-1 | N and N-MTP lanes over the full benchmark suite, k=2/4/8 (paired on mg, packed screens on ly) |
+| G prep | ds6-7 | heldout acceptance-proxy evaluator, runs each arm's checkpoints as they land |
+
+**Phase 4 (T+4:30-5:00), promotion gate**: ds6-7 run the 20-prompt real-spec-loop gate
+for the best 0.8B and 2B arms; everything else continues benchmarks.
+
+**Phase 5 (T+5:00-7:30), full grid.** Remaining cells = M-stage1/M-distilled/M-tail256
+x k x draft x benchmark. 6 paired lanes (ds as 4 pairs + mg + ly), sharded by benchmark
+group; packed lanes for 1k-context screens if queues back up. Priority order: winner
+draft first, ARC -> MATH-500 -> QuALITY -> LongBench2 -> BigCodeBench -> QMSum, so the
+headline table completes earliest.
+
+**Phase 6 (T+7:30-8:00)**: aggregation on the Mac/CPU, no GPU dependency.
+
+If hannah/nipun are confirmed free (both read 0% util at the 2026-10-25 17:26 PDT
+check), they become 4 extra paired lanes in phase 5 and the 2B stage-2 queue moves
+there in phase 3, cutting ~1.5 h. This is opportunistic: coordinate with the Ultravox
+campaign owner first, never preempt.
+
+Failure-isolation rules: every lane writes `RUN_ROOT/runs/<lane>.json` with argv, env,
+manifest + mapper digests (same contract as `tools/qwen_campaign_overnight.py`);
+lanes are idempotent and resumable per item; a dead node's lanes re-queue onto
+deepseek_host; `--keep-going` semantics at the aggregate step with explicit pending
+markers.
+
+### 4.4 Schedule (target ~8 h wall clock; phases = section 4.3.1)
+
+1. **T+0:00-1:30** phase 1: pins + downloads, stage-0 gates (megha), 27B/draft captures + teacher generation in parallel (deepseek_host, lily).
+2. **T+1:30-2:30** phase 2: stage-1 grid (12 fits), TTFT harness + first baseline lanes.
+3. **T+2:30-4:30** phase 3: stage-2 residual arms; baselines (N, N-MTP, V) complete across the suite meanwhile.
+4. **T+4:30-5:00** phase 4: promotion gate (go/no-go per draft).
+5. **T+5:00-7:30** phase 5: mapped-arm benchmark grid (baselines already banked).
    Reduced grid on gate failure: k=4 only, ARC + MATH-500 + QuALITY-8k, all arms, for the negative report.
-6. **T+7:30-8:00** aggregate report: tables + acceptance/TPS/TTFT plots, commit to
+6. **T+7:30-8:00** phase 6: aggregate report: tables + acceptance/TPS/TTFT plots, commit to
    `results/specdec-qwen27b-to-0p8b-<date>/`.
 
 ## 5. Success criteria
