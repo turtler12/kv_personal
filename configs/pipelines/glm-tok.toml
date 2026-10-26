@@ -1,0 +1,14 @@
+# GLM-4.7-Flash -> GLM-5.3, canonical sup1k_tok (nu 8); screen9chat thinking on at n = 100 (GLM-5.3 always thinks).
+evals = ["screen9chat"]
+think = ["on"]
+pass = "screen"
+allow_paid = true   # GLM-5.3 answers + natives on OpenRouter (Z.AI fp8)
+
+[[jobs]]
+pair = "glm4.7-flash__glm5.3"
+maps = ["sup1k_tok"]
+
+[[plots]]
+name = "glm4.7-flash_glm5.3"
+pairs = ["glm4.7-flash__glm5.3"]
+arms = ["natives", "generic", "qonly"]
