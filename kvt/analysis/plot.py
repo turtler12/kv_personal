@@ -1013,7 +1013,7 @@ def draw_by_length(csv_path: Path, out: Path) -> list[Path]:
         ax.legend(handles=handles, fontsize=8, loc="upper left", bbox_to_anchor=(1.01, 1.0), frameon=False)
         ax.set_title(f"{source} -> {receiver}: score vs context length", loc="left", fontsize=11)
         fig.text(0.01, 0.005, f"{note}; buckets merged to >= {BY_LENGTH_MIN_N} items; every line on the items all "
-                 f"arms of the pair answered (all wanted items once every arm is complete)", fontsize=7, color="#555555")
+                 f"arms answered", fontsize=7, color="#555555")
         fig.tight_layout(rect=(0, 0.03, 1, 1))
         dst = out if len(pairs) == 1 else out.with_name(f"{out.stem}-{pair}.png")
         dst.parent.mkdir(parents=True, exist_ok=True)
