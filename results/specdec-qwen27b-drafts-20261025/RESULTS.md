@@ -132,3 +132,16 @@ python tools/specdec_qwen_lane.py --benchmark arc_challenge --draft qwen35-0.8B 
   --ks 2 4 8 --samples 100 --mapper artifacts/specdec-27b-to-0p8b-s2-vt.safetensors \
   --out-dir out/arc-0p8b-s2
 ```
+
+## Evidence archive
+
+- Per-sample JSONs + training/fit logs: `raw/{deepseek,hannah,nipun,megha}-evidence.tgz`
+  in this directory (858 files from deepseek alone; summaries recomputed from the
+  per-sample files and verified consistent on all 4 stage-2 lanes).
+- Mapper artifacts (4 x ~50 MB safetensors, too large for this repo): primary on
+  deepseek_host `~/specdec_kv/artifacts/`, SHA-verified replica on hannah
+  `~/specdec-mapper-replica/`, local copy under the operator's scratch dir.
+  sha256 prefixes: s1-0.8B 71ca35d7, s2-0.8B 2a29fb15, s1-2B 9919ce91, s2-2B b75915e9.
+  (Note: 2B-s1's file sha 9919ce91 differs from its training-log digest e7cbad because
+  the safetensors file embeds the manifest path; the eval lanes loaded by file path and
+  recorded file-sha b75915e9/2a29fb15 as verified above.)
