@@ -17,7 +17,7 @@ from kvt.config.keys import arm_fields, result_key
 from kvt.config.schema import EvalSpec, GlobalsConfig, ModelSpec
 from kvt.evals.base import ArmId, BenchItem, ItemSet, ResultRow
 from kvt.scoring.common import text_sha
-from kvt.store.rowlog import read_rowlog, read_union, shard_path
+from kvt.store.rowlog import read_rowlog, read_with_shards
 
 __all__ = ["SCORE_KEY_FIELDS", "ArmValues", "ItemList", "item_list", "item_list_of", "merge_retry", "pairing",
            "read_result", "read_scores", "result_base", "score_path", "values"]
@@ -88,18 +88,7 @@ def score_path(base: Path, scorer: str) -> Path:
 
 def read_result(base: Path) -> tuple[dict[str, object], dict[str, ResultRow]]:
     """(header, rows by rid) of a result RowLog and its shards; ``({}, {})`` when nothing exists."""
-    base = Path(base)
-    heads = []
-    for p in (base, shard_path(base, 0)):
-        try:
-            h, _ = read_rowlog(p)
-        except FileNotFoundError:
-            continue
-        if h:
-            heads.append(h)
-    n_shards = max((int(h.get("n_shards") or 1) for h in heads), default=1)
-    files = [base] + ([shard_path(base, i) for i in range(n_shards)] if n_shards > 1 or len(heads) > 1 else [])
-    header, raw = read_union(files)
+    header, raw = read_with_shards(Path(base))
     return header, {rid: ResultRow.from_json(r) for rid, r in raw.items()}
 
 

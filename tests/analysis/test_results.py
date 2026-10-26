@@ -39,6 +39,17 @@ def test_choice_values_shards_and_pending(tmp_path: Path) -> None:
                   root=tmp_path).pending == 1
 
 
+def test_shards_found_without_base_or_shard0(tmp_path: Path) -> None:
+    spec = EVALS.evals["quality@off"]
+    arm = native("qwen3-1.7b", "native:source")
+    rows = [row(f"q{i}", doc=f"d{i}", finish=None, correct=True) for i in range(4)]
+    write_result(tmp_path, spec, arm, MODELS, rows[:2], shard=1, n_shards=3)
+    write_result(tmp_path, spec, arm, MODELS, rows[2:], shard=2, n_shards=3)
+    av = values(spec, arm, wanted=["q0", "q1", "q2", "q3"], models=MODELS, rules=RULES,
+                bench_version=BENCH_VERSION, root=tmp_path)
+    assert sorted(av.values) == ["q0", "q1", "q2", "q3"] and av.pending == 0
+
+
 def test_retry_merge_and_score_join(tmp_path: Path) -> None:
     spec = EVALS.evals["zebralogic@on"]
     arm = mapped("qwen3-1.7b__qwen3-4b", "qwen3-1.7b", "qwen3-4b")
