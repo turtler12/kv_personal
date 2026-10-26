@@ -138,11 +138,19 @@ def kv_budget_bytes(adapter: ModelAdapter, reqs: Sequence[GenRequest], slots: in
     paged = bool(getattr(adapter, "paged_decode", False))
     held: dict[torch.device, int] = {}
     for p in {r.prefix.key: r.prefix for r in reqs if r.prefix is not None}.values():
-        built = 0 if paged else 2 * p.length * adapter.cache.bytes_per_token()
+        built = 0 if paged else prefix_bytes(adapter, p.length)
         for d in set(devs):
             held[d] = max(held.get(d, 0), p.build_bytes().get(d, 0) + built * devs.count(d) // len(devs))
     per = [(_pool_room(d) - step - held.get(d, 0)) * len(devs) / devs.count(d) for d in sorted(set(devs), key=str)]
     return max(0, int(min(per)))
+
+
+def prefix_bytes(adapter: ModelAdapter, length: int) -> int:
+    """Peak bytes of a fixed state's built ``length``-token prefix: its decode-state-sized cache, plus the joined
+    mapped slots when the receiver cannot stream the build or records its DeltaNet inputs."""
+    per_token, per_slot = adapter.decode_bytes()
+    whole = getattr(adapter, "from_slot_stream", None) is None or bool(getattr(adapter, "record_inputs", False))
+    return length * per_token + per_slot + (length * adapter.cache.bytes_per_token() if whole else 0)
 
 
 def _pool_room(device: torch.device) -> int:

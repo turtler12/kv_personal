@@ -636,6 +636,11 @@ class Qwen35Adapter(ModelAdapter):
 
         return decode_bytes(self)
 
+    def stream_bytes(self, tokens: int) -> int:
+        """The streamed capture's cache: attention K / V per token and one row's DeltaNet state."""
+        per_token, per_slot = self.decode_bytes()
+        return per_token * int(tokens) + per_slot
+
     def decoder_layers(self) -> list[nn.Module]:
         return list(self._layers())
 

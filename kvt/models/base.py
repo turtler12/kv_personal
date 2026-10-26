@@ -351,6 +351,10 @@ class ModelAdapter(ABC):
         """Native cache bytes after a ``tokens``-token no-grad prefill (sizing only)."""
         return self.capture_bytes()[0] * int(tokens)
 
+    def stream_bytes(self, tokens: int) -> int:
+        """Bytes a :meth:`capture_chunks` pass over a ``tokens``-token doc holds until its last piece (sizing only)."""
+        return self.capture_bytes()[0] * int(tokens)
+
     def mappable_prefix(self, length: int) -> int:
         """Longest prefix length <= ``length`` the cache can be split at. Default: ``length``."""
         return int(length)

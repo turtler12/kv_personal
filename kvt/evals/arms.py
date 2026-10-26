@@ -176,9 +176,9 @@ class MappedPrefix:
 
     def build_bytes(self) -> dict[torch.device, int]:
         """The source's cache of the prefix, per source device: a piecewise build holds it until its last piece."""
-        kv = self.source.capture_bytes()[0]
+        held = self.source.stream_bytes(self.length)
         devs = [torch.device(d) for d in self.source.layer_devices]
-        return {d: self.length * kv * devs.count(d) // len(devs) for d in set(devs)}
+        return {d: held * devs.count(d) // len(devs) for d in set(devs)}
 
 
 def prefix_provider(arm: ArmId, key: str, ids: tuple[int, ...], *, source: ModelAdapter | None,
