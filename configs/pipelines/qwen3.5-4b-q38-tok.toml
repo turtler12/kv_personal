@@ -4,9 +4,6 @@ think = ["off"]
 pass = "screen"
 allow_paid = true   # 27B natives on OpenRouter
 
-[speed]
-tensor_parallel = 2   # temporary: two 27B fits share the 4xB300 at TP2 each (a 27B fits one B300, so auto plans TP1)
-
 [[jobs]]
 pair = "qwen3.5-4b__qwen3.8-27b"
 maps = ["sup1k_s2_tok"]
