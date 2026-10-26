@@ -230,8 +230,8 @@ def _pad_id(env: Env) -> int:
 
 
 # ------------------------------------------------------------------------------------------------- 0. coverage
-OWN_CONTRACT = {"qwen3_5": "tests/models_qwen35"}
-"""Adapters checked by their own suite instead (the hybrid: no tiny recipe / fake family here yet)."""
+OWN_CONTRACT = {"qwen3_5": "tests/models_qwen35", "gemma4": "tests/models_gemma4", "gemma4_kv": "tests/models_gemma4"}
+"""Adapters checked by their own suite instead (no tiny recipe / fake family here yet)."""
 
 
 def test_every_registered_adapter_has_a_tiny_family() -> None:
