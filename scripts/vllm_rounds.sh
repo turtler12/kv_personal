@@ -20,7 +20,7 @@ for EV in "$@"; do
     [ -z "$out" ] && { echo "EXPORT FAILED $EV"; exit 1; }
     n=$(python3 -c "import json,sys; d=json.loads(sys.argv[1]); print(d['exported']+d['deferred'])" "$out")
     echo "== $EV round $round decode $(date +%T)"
-    (unset PYTORCH_CUDA_ALLOC_CONF; source /root/venv-vllm/env.sh >/dev/null; $VLLM kvt_vllm/decode.py --dir "$D" --model "$MODEL" --tp 4) 2>&1 \
+    (unset PYTORCH_CUDA_ALLOC_CONF PYTORCH_ALLOC_CONF; source /root/venv-vllm/env.sh >/dev/null; $VLLM kvt_vllm/decode.py --dir "$D" --model "$MODEL" --tp 4) 2>&1 \
       | tee -a "$D.decode.log" | grep -aE '^[0-9]+/[0-9]+ rows|requests to decode|Error|error|Traceback' | grep -av '^kernels'
     [ "${PIPESTATUS[0]}" = 0 ] || { echo "DECODE FAILED $EV"; exit 1; }
     echo "== $EV round $round ingest $(date +%T)"
