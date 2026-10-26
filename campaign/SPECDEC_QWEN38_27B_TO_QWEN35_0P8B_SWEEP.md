@@ -79,6 +79,34 @@ Mapper consequences (all expressible in the existing `qwen35-hybrid-v1` slot sch
 - 0.8B and 2B have identical state geometry except hidden size, so one capture of the
   27B side serves both drafts, and fits differ only in the target-side statistics.
 
+### 1.4 Draft-ladder selection (why 0.8B + 2B, not 4B/9B; why not a smaller verifier)
+
+Verifier stays 27B: it is the only big dense model in the Qwen3.8 ladder, the paired
+9B->27B transfer experiment uses it (comparability), and a smaller verifier shrinks the
+verifier/draft cost gap that speculation monetizes.
+
+Draft ladder, decode cost ratio c = draft/verifier (memory-bound estimate):
+
+| draft | c | expected native acceptance | mapped-cache headroom | map geometry |
+|---|---:|---|---|---|
+| 0.8B | ~0.03 | lowest | largest | KV 4->2, V-heads 48->16 |
+| 2B | ~0.08 | mid | large | same state geometry as 0.8B |
+| 4B | ~0.15 | high | moderate | cleanest: KV 4->4 identity, V 48->32 (reverse of the validated 32->48) |
+| 9B | ~0.33 | highest | smallest | existing captures, but c caps speedup (cf. Ultravox 8B/70B c~0.11 -> only 1.28x) |
+
+Speedup ~ E[accepted]/(k*c + 1), and the mapped cache's marginal value concentrates where
+native acceptance is low. So **0.8B is the primary research vehicle** (max headroom for a
+sign flip) and **2B is co-primary** (likely best absolute TPS; nearly free since it shares
+the 0.8B fit's 27B-side capture). **4B is a conditional probe**, triggered only if 2B's
+mapped acceptance stays below ~85%, where its KV-head-identity geometry could win the
+frontier. **9B is excluded** as a draft: cost ratio too high for a speculation win.
+
+**MTP baseline (new, important):** every Qwen3.5/3.8 checkpoint here ships
+`mtp_num_hidden_layers: 1`. The 27B's own MTP head is the production self-speculation
+baseline, needing no second model or mapper. Add arm **N-MTP** (27B + own MTP head,
+standard self-spec loop) to the baseline set; if mapped-draft cannot beat N-MTP on total
+latency, the practical conclusion must say so even if it beats the two-model native draft.
+
 ## 2. The speculative-decoding loop (what is actually new code)
 
 Driver shape follows `~/ultravox_campaign/specdec/driver.py` (committed copy:
@@ -89,6 +117,7 @@ Driver shape follows `~/ultravox_campaign/specdec/driver.py` (committed copy:
   committed tokens are always native-27B decisions (exact 27B quality by construction).
 - Arms per lane:
   - **V**: native 27B, no speculation (quality/latency baseline).
+  - **N-MTP**: 27B self-speculation with its own MTP head (production baseline, no draft model).
   - **N**: conventional spec decode, draft does its own prefill (the bar to beat).
   - **M**: spec decode, draft state built from the 27B prefill cache via the mapper
     (stage-1 only = diagnostic; stage-2 distilled = primary).
@@ -148,7 +177,7 @@ This is where the Ultravox run failed and where the budget goes.
   - math word problems (GSM8K-train style, NOT MATH-500), ~400;
   - long-document QA prompts built from fineweb-edu windows at 4k/16k/32k, ~600;
   - meeting/summarization prompts (QMSum-train only, test meetings excluded), ~250;
-  - multiple-choice reasoning (OBQA/ARC **train** splits), ~250.
+  - multiple-choice reasoning (ARC/LogiQA2 **train** splits), ~250.
   - Held out: 100 prompts stratified over all six families; early stop on heldout KL
     every 5 steps, patience 4, hard cap 640 steps, AdamW 3e-4, eff. batch 8, seed 0.
 - Pre-registered stage-2 ablation arms (one knob each, as in distill-v2):
@@ -172,8 +201,8 @@ reporting grid in section 4.4 instead).
 
 | axis | values | notes |
 |---|---|---|
-| draft | 0.8B (primary), 2B (secondary) | 2B only after 0.8B promotion gate resolves |
-| mapper arm | V, N, M-stage1, M-distilled, M-tail256 | section 2 |
+| draft | 0.8B (research primary), 2B (deployment co-primary), 4B (conditional, see 1.4) | 0.8B and 2B share one 27B-side capture |
+| mapper arm | V, N-MTP, N, M-stage1, M-distilled, M-tail256 | section 2 |
 | k (proposal length) | 2, 4, 8 | match Ultravox grid for comparability |
 | prompt context | ~1k (short QA), 8k, 16k, 32k | long contexts are where mapped prefill also buys TTFT |
 | decoding | greedy (primary); temp 0.6/top-p 0.95 verification (secondary, 1 lane) | |
@@ -190,7 +219,7 @@ quality a real column. Frozen suite (names = existing repo benchmarks):
 
 | group | benchmark, rows | why |
 |---|---|---|
-| short QA | ARC-Challenge 500 (generative letter), OBQA 500 | acceptance in-domain-adjacent |
+| short QA | ARC-Challenge 500 (generative letter), LogiQA2 screen | acceptance in-domain-adjacent (both exist as kvt benchmarks; OBQA is NOT in kvt/benchmarks and is not used here) |
 | math | MATH-500 (500) | long structured generations stress acceptance |
 | code | BigCodeBench 200-item screen (frozen scorer) | generation + pass@1 quality |
 | long-context QA | QuALITY d50q10 (500) and LongBench2_28k (97) at 8k-32k | TTFT story + acceptance on long prompts |
@@ -268,8 +297,14 @@ up early, absorb the 2B-draft grid there (align, don't preempt).
 
 ## 7. Pre-launch checklist (all unchecked; DO NOT LAUNCH without explicit go)
 
-- [ ] `qwen35-0.8B` (+ `qwen35-2B`) pinned in registry, revisions recorded here
-- [ ] confirm hannah/nipun still busy; confirm deepseek_host/megha/lily idle
+- [ ] `qwen35-0.8B` (+ `qwen35-2B`) pinned in registry. Candidate revisions fetched
+      2026-10-25 from the HF API (verify = main at pin time):
+      `Qwen/Qwen3.5-0.8B @ 2fc06364715b967f1860aea9cf38778875588b17`,
+      `Qwen/Qwen3.5-2B @ 15852e8c16360a2fea060d615a32b45270f8a8fc`
+- [ ] confirm fleet occupancy at launch time. Checked 2026-10-25 17:26 PDT: deepseek_host
+      (8x), megha (2x), lily (2x) all reachable and 0% util / 0 MiB. hannah + nipun also
+      showed 0% util at check time (the Ultravox campaign lanes were between runs or
+      finished) - re-confirm with the user before touching them
 - [ ] corpus + teacher manifests frozen and committed
 - [ ] stage-0 gates green
 - [ ] user go-ahead
