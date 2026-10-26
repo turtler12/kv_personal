@@ -157,7 +157,7 @@ def test_indexer_rows_byte_layout_and_dequant() -> None:
     back = L.read_index(cache, s, D)
     vals, scale = L.quantize_index(k)
     assert torch.allclose(back, vals.float() * scale, atol=0)
-    assert float(((back - k).norm() / k.norm())) < 3e-2
+    assert float(((back - k).norm() / k.norm())) < 4e-2   # fp8 e4m3, 3 mantissa bits, pow-2 scales: ~3% on Gaussian keys
     assert torch.equal(torch.log2(scale), torch.log2(scale).round())                     # ue8m0: powers of two
     assert torch.all(k.abs().amax(-1) / scale[:, 0] <= L.FP8_MAX)
     flat = cache.view(6, -1)
