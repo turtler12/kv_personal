@@ -336,7 +336,10 @@ def score(rows: Sequence[ResultRow], items: Mapping[str, BenchItem], *, harness:
                 rjobs[repo] = (_tag("scoreretry", jobs[repo][0], comps), comps)
             for repo, res in run_repos(env, rjobs, retry_workers, k):
                 for r, kind, _body in again[repo]:
-                    result = res.get(r.id, "TimeOut")
+                    result = res.get(r.id)
+                    if result is None:
+                        raise RuntimeError(f"deveval: no harness result for {r.id} on its timeout retry "
+                                           f"({rjobs[repo][0]}); see {_work(env, k)}/stderr_{rjobs[repo][0]}.txt")
                     yield score_row(r, name, correct=result == "Pass", score=float(result == "Pass"),
                                     harness_lock=lk, detail={"repo": repo, "kind": kind, "result": result,
                                                              "timeout_retried": True})

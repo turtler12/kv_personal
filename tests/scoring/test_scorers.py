@@ -245,6 +245,22 @@ def test_deveval_orchestration_with_fake_harness(tmp_path: Path) -> None:
     assert not list((env / "work" / "score").glob("completion_*")), "per-tag files are deleted once scored"
 
 
+def test_deveval_missing_retry_result_raises(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A timeout retry the harness wrote no result for is an error, never a permanent TimeOut score."""
+    env = _fake_deveval_env(tmp_path)
+    real = deveval.run_repos
+
+    def run_repos(env_, jobs, workers, k):  # noqa: ANN001, ANN202
+        for repo, res in real(env_, jobs, workers, k):
+            yield repo, ({} if any(t.startswith("scoreretry") for t, _ in jobs.values()) else res)
+
+    monkeypatch.setattr(deveval, "run_repos", run_repos)
+    code = "```python\ndef mul(a, b):\n    return a * b  # SLOW\n```<|im_end|>"
+    with pytest.raises(RuntimeError, match="no harness result for pkg.mod.mul on its timeout retry"):
+        list(deveval.score([row("pkg.mod.mul", text="<think>p</think>" + code)], {}, harness=env, reply=QWEN_THINK,
+                           workers=1, retry_workers=1, copies=1))
+
+
 def test_deveval_copies_score_in_parallel(tmp_path: Path) -> None:
     env = _fake_deveval_env(tmp_path)
     held, k = deveval.acquire(env, 2)                  # copy 0 busy: the next job takes copy 1, made on first use
