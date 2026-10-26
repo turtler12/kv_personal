@@ -43,3 +43,8 @@ as one file: `tar -C $KVT_HOT/_hot/scorer_envs -cf - <scorer>@<version> | zstd -
 On a new pod, extract it to the same path (`zstd -dc < ... | tar -x --no-same-owner -C $KVT_HOT/_hot/scorer_envs`),
 provided its base interpreter exists there: `/usr/bin/python3.9` from the image for DevEval, or `uv python install
 3.10` for BigCodeBench. Wiring this into the runner belongs to kvt.pipeline. It is not done here.
+
+vLLM side venv (GLM-5.3 injection engine), separate from the kvt env and uv.lock: `bash scripts/venv/install_vllm.sh
+[/root/venv-vllm]` on the pod (local disk only), then `source /root/venv-vllm/env.sh` before a GPU run (CUDA_HOME = the
+venv's CUDA 13.0 nvcc for DeepGEMM's JIT). All 206 wheels are pinned with sha256 in the script and fetched over ranged
+connections (`fetch_wheels.py`); it ends with CPU-only checks (`verify_vllm.py`). Re-running is a no-op in ~40 s.
