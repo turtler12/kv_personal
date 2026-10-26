@@ -331,8 +331,8 @@ def _by_length_evals(monkeypatch: pytest.MonkeyPatch, min_n: int = 4) -> None:
 def test_window_beyond_and_by_length(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """fair-evals: items beyond the pair's window are never used by any bar and are counted on the group; buckets
     merge to >= BY_LENGTH_MIN_N over the used items; every arm's by-length points use the items all of the pair's
-    arms answered (a partial map arm narrows the natives too, and drops buckets it is thin in); max_prefill and common
-    restrict further; the by-length figure renders."""
+    arms answered and the buckets are formed on those items (a partial map arm narrows the natives too, no item of it
+    is dropped); max_prefill and common restrict further; the by-length figure renders."""
     from dataclasses import replace
 
     from kvt.analysis.plot import render_by_length
@@ -349,11 +349,12 @@ def test_window_beyond_and_by_length(tmp_path: Path, monkeypatch: pytest.MonkeyP
     assert (src.want, src.have, src.status) == (N_ITEMS - 4, N_ITEMS - 4, "ok")
     _same(src.stat, _boot("zebralogic@on", used).mean_ci(vals["zebralogic@on"]["src"]))
     assert m.have == len(used & set(vals["zebralogic@on"]["map"])) and m.n_label == f"n={m.have}/{N_ITEMS - 4}"
-    # 600 * 2^(k%6) tokens: 600 + 1200 (6 items) | 2400 (3) + 4800 (3) | 9600 (4) | 19200 (4)
-    assert list(z.buckets["qwen3-4b"]) == ["<=1.41k", "1.41k-5.66k", "5.66k-11.3k", "11.3k-22.6k"]
-    assert z.buckets["qwen3-4b"]["5.66k-11.3k"] == 9600 and z.buckets["qwen3-4b"]["<=1.41k"] == 900
-    assert list(m.by_length) == ["<=1.41k", "1.41k-5.66k"]      # 2 map rows in each longer bucket: dropped
     common = used & set(vals["zebralogic@on"]["map"])
+    # 600 * 2^(k%6) tokens over the 12 common items: 600 + 1200 (4) | 2400 (2) + 4800 (2) | 9600 (2) + 19200 (2)
+    assert list(z.buckets["qwen3-4b"]) == ["<=1.41k", "1.41k-5.66k", "5.66k-22.6k"]
+    assert z.buckets["qwen3-4b"]["5.66k-22.6k"] == 14400 and z.buckets["qwen3-4b"]["<=1.41k"] == 900
+    assert list(m.by_length) == list(z.buckets["qwen3-4b"])
+    assert sum(m.by_length[b].n for b in m.by_length) == len(common) == 12   # every common item on some point
     for x in (src, recv):                                        # the full natives: the map's items, the map's buckets
         assert list(x.by_length) == list(m.by_length) and x.have == len(used)
         assert all(x.by_length[b].items_sha == m.by_length[b].items_sha for b in m.by_length)

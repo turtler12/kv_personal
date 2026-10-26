@@ -66,7 +66,7 @@ def _k(t: int) -> str:
 
 
 def _edge(tokens: int) -> int:
-    """Index of the power-of-two start bucket of ``tokens`` (0 = ``<= 1k``, len(BUCKET_EDGES) = ``> 1M``)."""
+    """Index of the start bucket of ``tokens`` (0 = ``<= 1.41k``, len(BUCKET_EDGES) = ``> 1.45M``)."""
     return next((j for j, e in enumerate(BUCKET_EDGES) if tokens <= e), len(BUCKET_EDGES))
 
 
@@ -76,8 +76,8 @@ def _median(xs: Sequence[float]) -> float:
 
 
 def length_spans(tokens: Mapping[str, int], min_n: int | None = None) -> dict[str, str]:
-    """item -> by-length bucket label: power-of-two buckets merged upward until each holds >= ``min_n`` items (a short
-    last bucket joins the one before; fewer than ``min_n`` items in all: no buckets)."""
+    """item -> by-length bucket label: start buckets (one power of two each) merged upward until each holds >= ``min_n``
+    items (a short last bucket joins the one before; fewer than ``min_n`` items in all: no buckets)."""
     min_n = BY_LENGTH_MIN_N if min_n is None else min_n
     if len(tokens) < min_n:
         return {}
@@ -471,7 +471,10 @@ def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, m
     centres: dict[str, dict[str, float]] = {}   # receiver -> bucket -> median context-piece tokens of its items
     if category is None and by_length_family(spec.dataset) is not None:
         for r in {r for r, _ in windows.values()} & lens.keys():
-            bucket_of[r] = length_spans({i: lens[r][i].context for i in wanted})
+            arms = [have[x.key] for x in specs if x.pair in windows and windows[x.pair][0] == r
+                    and x.role != "qonly" and have.get(x.key)]
+            on = set.intersection(*arms) if arms else set()   # every line on the items all its arms answered
+            bucket_of[r] = length_spans({i: lens[r][i].context for i in on})
             mid = {lab: _median([lens[r][i].context for i, x in bucket_of[r].items() if x == lab])
                    for lab in set(bucket_of[r].values())}
             centres[r] = dict(sorted(mid.items(), key=lambda kv: kv[1]))
@@ -499,10 +502,8 @@ def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, m
                         diffs = _diffs(arm, low, high, have, vals, boots, stats)
                 if s.pair in windows and windows[s.pair][0] in bucket_of:
                     where = bucket_of[windows[s.pair][0]]
-                    common = set.intersection(*(set(have.get(x.key, ())) for x in specs if x.pair == s.pair
-                                                and x.role != "qonly" and x.missing is None))  # same items every line
                     for b in centres[windows[s.pair][0]]:
-                        ids = {i for i in have[s.key] & common if where.get(i) == b}
+                        ids = {i for i in have[s.key] if where.get(i) == b}
                         if len(ids) >= BY_LENGTH_MIN_N:
                             by_length[b] = boots.of(ids).mean_ci(v.values)  # type: ignore[union-attr]
         b = Bar(arm=s.key, pair=s.pair, role=s.role, label=s.label, face=s.face, edge=s.edge, hatch=s.hatch,
@@ -990,7 +991,7 @@ def draw_by_length(csv_path: Path, out: Path) -> list[Path]:
             ax.text(t, 0.02, f" map trained <= {_k(t)}", fontsize=8, rotation=90, va="bottom", color="#555555",
                     transform=ax.get_xaxis_transform())
         ax.set_xscale("log", base=2)
-        ticks = [e for e in (512, *BUCKET_EDGES, 2 * BUCKET_EDGES[-1]) if lo <= e <= hi]
+        ticks = [1024 * 2 ** k for k in range(-1, 12) if lo <= 1024 * 2 ** k <= hi]
         ax.set_xticks(ticks, [_k(t) for t in ticks])
         ax.minorticks_off()
         ax.set_xlim(lo, hi)
@@ -1011,8 +1012,8 @@ def draw_by_length(csv_path: Path, out: Path) -> list[Path]:
                     for st_, m in (("--", receiver), (":", source))]
         ax.legend(handles=handles, fontsize=8, loc="upper left", bbox_to_anchor=(1.01, 1.0), frameon=False)
         ax.set_title(f"{source} -> {receiver}: score vs context length", loc="left", fontsize=11)
-        fig.text(0.01, 0.005, f"{note}; buckets merged to >= {BY_LENGTH_MIN_N} items; same items and values as "
-                 f"the bar plot", fontsize=7, color="#555555")
+        fig.text(0.01, 0.005, f"{note}; buckets merged to >= {BY_LENGTH_MIN_N} items; every line on the items all "
+                 f"arms of the pair answered (all wanted items once every arm is complete)", fontsize=7, color="#555555")
         fig.tight_layout(rect=(0, 0.03, 1, 1))
         dst = out if len(pairs) == 1 else out.with_name(f"{out.stem}-{pair}.png")
         dst.parent.mkdir(parents=True, exist_ok=True)
