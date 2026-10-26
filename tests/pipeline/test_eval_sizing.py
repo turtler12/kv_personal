@@ -106,3 +106,15 @@ def test_a_finished_long_item_does_not_resize_or_fail_the_step(body: steps.EvalB
     got: dict[str, object] = {}
     _run(body, monkeypatch, fits=32768, got=got)
     assert got["sizes"] == [32768] and len(got["ids"]) == 100   # type: ignore[arg-type]
+
+
+def test_under_tp_a_longer_item_runs_the_rest_at_the_planned_size(body: steps.EvalBody,
+                                                                  monkeypatch: pytest.MonkeyPatch) -> None:
+    """A TP layout never raises LayoutError, so a TP step stays at its planned size and reports the longer item."""
+    from kvt.dist import tp
+
+    monkeypatch.setattr(type(tp), "active", property(lambda self: True))
+    got: dict[str, object] = {}
+    with pytest.raises(ValueError, match="1 wanted item"):
+        _run(body, monkeypatch, fits=WINDOW, got=got)
+    assert got["sizes"] == [32768] and len(got["ids"]) == 99   # type: ignore[arg-type]

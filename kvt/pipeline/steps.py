@@ -5,6 +5,7 @@ resolved from configs + data pins (``kvt.fit.fit_inputs``), so bodies need no po
 
 from __future__ import annotations
 
+import json
 import logging
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
@@ -92,10 +93,22 @@ class WeightsBody:
         return None
 
     def done(self) -> bool:
-        return fetch_weights(self.spec, local_only=True) is not None
+        snap = fetch_weights(self.spec, local_only=True)
+        return snap is not None and not missing_shards(snap)
 
     def run(self, ctx: StepContext) -> None:
-        ctx.log(f"weights {self.spec.name}: {fetch_weights(self.spec)}")
+        snap = fetch_weights(self.spec)
+        if snap is not None and (gone := missing_shards(snap)):
+            raise RuntimeError(f"weights {self.spec.name}: snapshot {snap} lacks {len(gone)} indexed shards "
+                               f"(first {gone[0]})")
+        ctx.log(f"weights {self.spec.name}: {snap}")
+
+
+def missing_shards(snap: Path) -> list[str]:
+    """Files the snapshot's ``*.safetensors.index.json`` weight maps name that are not on disk."""
+    want = {f for idx in snap.glob("*.safetensors.index.json")
+            for f in json.loads(idx.read_text()).get("weight_map", {}).values()}
+    return sorted(f for f in want if not (snap / f).exists())
 
 
 def _weights(node: Node, ctx: PlanContext) -> StepBody:
@@ -588,6 +601,12 @@ class EvalBody(_Body):
         planned = max((b.tokens for b in bodies if b.tokens is not None), default=None)
         needs = {} if planned is None else {b.node.key: b.needs(b.todo()) for b in bodies}
         size = None if planned is None else max([planned, *(t for d in needs.values() for t in d.values())])
+        from kvt.dist import tp
+
+        if tp.active and size is not None and planned is not None and size > planned:   # TP layouts never refuse
+            sctx.log(f"{first.node.key}: items need up to {size} tokens, more than the {planned} planned; tensor "
+                     f"parallel cannot check a bigger layout, so running the items within {planned}")
+            size = planned
         try:
             loaded = first.loaded(arm, sctx.speed, size)
         except LayoutError as e:
