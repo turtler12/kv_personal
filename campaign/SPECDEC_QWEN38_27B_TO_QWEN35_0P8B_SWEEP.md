@@ -163,6 +163,16 @@ positions continue from the committed length, as in the existing qwen35 continue
    three models on every corpus + benchmark path, including chat wrappers and stop IDs.
 3. Typed-cache round trip, chunked-vs-oneshot prefill, identity bridge, immutable
    parent-cache reuse, rollback-snapshot exactness (section 2.1) on real weights.
+4. Stop/EOS handling: 27B `generation_config.json` declares `eos_token_id =
+   [248046, 248044]` and sampling defaults (`do_sample: true`, top-k 20, top-p 0.95);
+   the 0.8B repo has **no** `generation_config.json` (both verified 2026-10-25). The
+   spec loop must set greedy + explicit eos IDs itself and never rely on checkpoint
+   defaults; assert identical stop-ID sets across verifier and draft.
+
+Verified parameter counts (HF safetensors metadata): 27B = 27.78B params = 51.7 GiB
+BF16 (the ~54 GB figure stands), 0.8B = 0.87B = 1.6 GiB, 2B = 2.27B = 4.2 GiB; packed
+27B+2B = 56 GiB, leaving 24 GiB headroom on an 80 GiB H100, confirming section 4.3's
+packing claim.
 
 ### Stage 1: ridge state fit (27B -> 0.8B), streamed moments
 
