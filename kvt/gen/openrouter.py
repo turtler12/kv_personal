@@ -323,12 +323,19 @@ class OpenRouterGenerator:
         finish: Finish = "stop" if reply.finish == "stop" else "length"
         if finish == "stop":
             ids.append(self._end_id)
+        cut = False
         for j, t in enumerate(ids):
             if t in req.stop_ids:
-                ids = ids[: j + 1]
+                ids, cut = ids[: j + 1], j + 1 < len(ids)
                 break
         if len(ids) > req.max_new:
-            ids, finish = ids[: req.max_new], "length"
+            if finish == "stop":   # the provider finished within its own count: keep the whole turn
+                log.warning("%s: provider stopped but the local re-encoding has %d > max_new %d tokens", req.row_id,
+                            len(ids), req.max_new)
+            else:
+                ids, cut = ids[: req.max_new], True
+        if cut:
+            text = self.tok.decode(ids, skip_special_tokens=False)
         usage = reply.usage or {}
         prompt_tokens = int(usage.get("prompt_tokens") or 0)
         if prompt_tokens and prompt_tokens != len(req.prompt_ids):

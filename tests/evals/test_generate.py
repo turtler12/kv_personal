@@ -223,3 +223,24 @@ def test_budget_raise_regenerates_openrouter_rows(roots, bench):
     gen = Scripted(script, served=served)
     run(make_spec(budget_first=64, budget_retry=256), gen, n=4, arm=arm)
     assert len([c for c in gen.calls if c.row_id.endswith("|first")]) == 4
+
+
+def test_openrouter_eval_arm_keeps_an_empty_answer(monkeypatch):
+    """An OpenRouter eval arm accepts an empty finished answer on the first ask, like a local arm; answer sets keep
+    re-asking per globals ``[reask]``."""
+    import kvt.gen.openrouter as orr
+    from kvt.evals.run import load_arm
+    from kvt.models import registry
+
+    got = {}
+
+    class Gen:
+        def __init__(self, spec, ep, *, speed, reask, tok):  # noqa: ANN001
+            got["reask"] = reask
+
+    monkeypatch.setattr(orr, "OpenRouterGenerator", Gen)
+    monkeypatch.setattr(registry, "load_tokenizer", lambda m: TOK)
+    arm = ArmId(kind="native", label="native:receiver", model=MODEL.name,
+                backend=BackendId(kind="openrouter", endpoint=endpoint()))
+    load_arm(make_spec(), arm, None, models={MODEL.name: MODEL}, speed=SpeedConfig(), rules=RULES)
+    assert got["reask"].empty_accept_from == 1 and RULES.reask.empty_accept_from == 3

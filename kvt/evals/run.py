@@ -362,8 +362,9 @@ def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Map
 
         assert arm.backend.endpoint is not None
         tok = registry.load_tokenizer(model)
+        reask = replace(rules.reask, empty_accept_from=1)   # an eval keeps an empty answer, as a local arm does
         return Loaded(model=model, tok=tok, generator=OpenRouterGenerator(model, arm.backend.endpoint, speed=speed,
-                                                                         reask=rules.reask, tok=tok))
+                                                                         reask=reask, tok=tok))
     source = slot_map = None
     if arm.kind == "mapped":
         if pair is None or arm.source is None or arm.map_run_key is None:

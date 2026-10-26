@@ -204,13 +204,19 @@ def test_thinking_body_and_unsupported_modes(qwen: TinyModel, glm: TinyModel, tm
 def test_cut_at_budget_and_stop(glm: TinyModel, tmp_path: Path) -> None:
     long = {"reasoning": " ".join(f"t{20 + i}" for i in range(30)), "content": "t60 <|observation|> t61", "finish": "stop"}
     gen = generator(glm.spec, FakeOpenRouter(reply=lambda b: long), tmp_path)
-    r = run(gen, [req(glm.spec, "a", "t17", max_new=10)])["a"]
-    assert r.finish == "length" and len(r.ids) == 10
+    tok = chat_tok(glm.spec)
+    obs = tok.convert_tokens_to_ids("<|observation|>")
+    r = run(gen, [req(glm.spec, "a", "t17", max_new=10)])["a"]   # the provider stopped: its turn is kept whole
+    assert r.finish == "stop" and len(r.ids) > 10 and r.ids[-1] == obs
+    assert r.text == tok.decode(list(r.ids), skip_special_tokens=False)   # text = the ids, cut at the stop id
+    cut = {**long, "finish": "length"}
+    gen = generator(glm.spec, FakeOpenRouter(reply=lambda b: cut), tmp_path)
+    r = run(gen, [req(glm.spec, "c", "t17", max_new=10)])["c"]
+    assert r.finish == "length" and len(r.ids) == 10 and r.text == tok.decode(list(r.ids), skip_special_tokens=False)
     short = {"reasoning": "t20", "content": "t60 <|observation|> t61", "finish": "stop"}
     gen = generator(glm.spec, FakeOpenRouter(reply=lambda b: short), tmp_path)
     r = run(gen, [req(glm.spec, "b", "t17", max_new=10)])["b"]
-    tok = chat_tok(glm.spec)
-    assert r.finish == "stop" and r.ids[-1] == tok.convert_tokens_to_ids("<|observation|>")   # first stop id, kept
+    assert r.finish == "stop" and r.ids[-1] == obs   # first stop id, kept
 
 
 def test_probe_refuses_missing_pin(glm: TinyModel, tmp_path: Path) -> None:
