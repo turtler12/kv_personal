@@ -502,7 +502,7 @@ class PaddedEngine:
 
     def _open(self, queue: deque[GenRequest], cap: int | None = None) -> tuple[Any, deque[GenRequest]]:
         """The next decode state and the requests it runs (taken off ``queue``): paged = everything queued (at most
-        ``cap`` pages); fixed = the longest bucket.
+        ``cap`` pages); fixed = the shortest bucket (short evals finish first; rows do not depend on the order).
         """
         a = self.adapter
         fixed = None if self.slots == "auto" else max(1, int(int(self.slots) * self.scale))
@@ -513,7 +513,7 @@ class PaddedEngine:
 
             per_token, per_slot = a.decode_bytes()   # Qwen3.5: + each slot's fixed DeltaNet conv / S state
             bucket = plan_buckets(list(queue), bytes_per_token=per_token, slot_bytes=per_slot,
-                                  budget_bytes=None if fixed else budget, slots=fixed)[0]
+                                  budget_bytes=None if fixed else budget, slots=fixed)[-1]
             taken = {id(r) for r in bucket.reqs}
             rest = [r for r in queue if id(r) not in taken]
             queue.clear()
