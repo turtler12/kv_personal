@@ -111,11 +111,12 @@ def force(llm: Any, root: Path, forced: dict[str, list[int]]) -> None:
     from vllm.inputs import TokensPrompt
 
     reqs = list(read_jsonl(root / "map" / "requests.jsonl").values())
+    subs = {sub: read_jsonl(root / sub / "requests.jsonl") for sub in ARMS.values() if sub}
     for arm, sub in ARMS.items():
         prompts, params = [], []
         for q in reqs:
             f = forced[q["row_id"]]
-            kv = None if sub is None else {"kv_transfer_params": _kv(root, sub, q)}
+            kv = None if sub is None else {"kv_transfer_params": _kv(root, sub, subs[sub][q["row_id"]])}
             prompts.append(TokensPrompt(prompt_token_ids=list(q["prompt_ids"])))
             params.append(_params(temperature=1.0, max_tokens=len(f), ignore_eos=True, logprobs=TOPK,
                                   trace_decode_token_ids=list(f), seed=0, extra_args=kv))
