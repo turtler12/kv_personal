@@ -34,9 +34,10 @@ the layer split over `ceil(total / 0.75 M)` GPUs (weights + map + working set, 2
 without TP. Configs keep `[speed] tensor_parallel = "auto"`; never pin a degree. Plan for another pod with
 `kvt run P --plan --gpus 4x288`.
 
-A big-receiver fit (over `WIDE_SHARE` of a GPU) may launch at any fitting TP degree up to the planned widest (`--plan`
-shows `gpus=2|4`). At launch it takes its share of the free GPUs (a ready stats step feeding another such fit counts
-too). Stage-2 per-rank state pins the degree that wrote it. An int `tensor_parallel` fixes the degree.
+An `"auto"` fit may launch at any fitting degree, TP 1 up to the planned widest (`--plan` shows `gpus=1|2|4`). It
+takes the widest within its share of the free GPUs: two ready fits on 4 GPUs run 2+2, a lone fit 4; ready fixed-size
+GPU steps behind it keep up to half the free GPUs, a stats step feeding another fit claims a share. Stage-2 state pins
+the degree that wrote it. An int `tensor_parallel` fixes the degree. Stats and other steps stay at the smallest layout.
 
 ## OOM handling
 * A GPU OOM (exit 75, or a rank's `out of memory` ledger error) is retried at once at memory scale `0.5 ** OOMs`

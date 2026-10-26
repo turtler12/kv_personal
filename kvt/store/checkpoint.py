@@ -188,17 +188,18 @@ class Checkpoint:
         return tensors, state
 
 
-def saved_world(roots: Iterable[Path]) -> int | None:
-    """The TP world of the newest per-rank state saved under ``roots`` (None: none)."""
+def saved_world(roots: Iterable[Path], unmarked: Iterable[str] = ()) -> int | None:
+    """The TP world of the newest per-rank state saved under ``roots`` (``unmarked`` names: world 1; None: none)."""
+    plain = set(unmarked)
     best: tuple[float, int] | None = None
     for root in roots:
-        for p in root.glob(f"*{RANK_MARK}*") if root.is_dir() else ():
+        for p in root.iterdir() if root.is_dir() else ():
             m = re.fullmatch(rf".+{re.escape(RANK_MARK)}\d+of(\d+)", p.name)
             sides = [f for f in (p / s / SIDECAR for s in SLOTS) if f.is_file()]
-            if m and sides:
+            if (m or p.name in plain) and sides:
                 t = max(f.stat().st_mtime for f in sides)
                 if best is None or t > best[0]:
-                    best = (t, int(m[1]))
+                    best = (t, int(m[1]) if m else 1)
     return None if best is None else best[1]
 
 

@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from kvt.config.schema import ConfigError
-from kvt.models.placement import GB, TP_RESERVE, WIDE_SHARE, Gpus, tp_dims
+from kvt.models.placement import GB, TP_RESERVE, Gpus, tp_dims
 from kvt.models.registry import hf_config
 from kvt.pipeline.dag import load_context, plan
 
@@ -44,8 +44,8 @@ def test_every_pipeline_lays_out(name: str, pod: str) -> None:
 
 @pytest.mark.parametrize("pod", PODS)
 @pytest.mark.parametrize("name", sorted(p.stem for p in ROOT.glob("*.toml")))
-def test_big_receiver_fits_take_the_widest_degree(name: str, pod: str) -> None:
-    """A fit step whose receiver is over WIDE_SHARE of one GPU runs at the widest TP degree its heads split into."""
+def test_auto_fits_take_the_widest_degree(name: str, pod: str) -> None:
+    """An "auto" fit step plans the widest TP degree its heads split into; every narrower fitting one is a layout."""
     gpus = Gpus.parse(pod)
     try:
         ctx = load_context(ROOT / f"{name}.toml", gpus=gpus)
@@ -63,8 +63,6 @@ def test_big_receiver_fits_take_the_widest_degree(name: str, pod: str) -> None:
         if ctx.pipeline.speed.over(pair.speed).tensor_parallel != "auto":
             assert not n.res.layouts, f"{n.key}: a pinned degree is not moldable"
             continue
-        if recv.weight_gb * GB <= WIDE_SHARE * gpus.mem:   # type: ignore[operator]
-            continue
         dims = tp_dims(hf_config(recv), recv.weights)
         widest = max(d for d in (1, 2, 4, 8) if d <= gpus.count and dims.mode(d) == "heads")
         assert max(n.res.tp, 1) == widest, f"{n.key}: TP {n.res.tp}, widest {widest}"
@@ -78,6 +76,6 @@ def test_live_pipelines_plan(name: str, pod: str) -> None:
     dag = plan(load_context(ROOT / f"{name}.toml", gpus=Gpus.parse(pod)))
     assert not layout_errors(dag, pod)
     assert all(n.res.gpus <= int(pod.split("x")[0]) for n in dag.steps.values())
-    if pod == "4x150":   # each fit may also launch at TP 2 beside another
+    if pod == "4x150":   # each fit may launch at TP 1 or 2 beside another, or at TP 4 alone
         fits = [n for n in dag.steps.values() if n.key.kind == "fit"]
-        assert fits and all([(a.gpus, a.tp) for a in n.res.layouts] == [(2, 2), (4, 4)] for n in fits)
+        assert fits and all([(a.gpus, a.tp) for a in n.res.layouts] == [(1, 1), (2, 2), (4, 4)] for n in fits)

@@ -101,8 +101,6 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/models/placement.py::GB": ("definition", "1e9 bytes: the unit of ModelSpec.weight_gb and --gpus <n>x<GB>"),
     "kvt/models/placement.py::RESERVE": ("ops", "share of each GPU a derived layout leaves free (GPU counts only)"),
     "kvt/models/placement.py::TP_RESERVE": ("ops", "GPU share a TP layout leaves free (GPU counts only)"),
-    "kvt/models/placement.py::WIDE_SHARE": ("ops", "receiver share of a GPU above which stats / fit take the widest TP "
-                                                   "degree (GPU counts only)"),
     "kvt/models/placement.py::HEADROOM": ("numerics", "share of available memory no runtime sizer uses (memory only)"),
     "kvt/models/base.py::SDPA_TOL": ("check", "a fused SDPA backend must match math within it, else it is dropped"),
     "kvt/models/gated_delta.py::L2NORM_ROWS": ("definition", "fla's L2-norm autotune length bucket (rows); only picks the warm-up lengths"),

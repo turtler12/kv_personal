@@ -786,14 +786,14 @@ def runtime_res(res: Resources, wide: tuple[int, int] | None) -> Resources:
 
 
 def launch_res(node: Node, wide: tuple[int, int] | None) -> Resources:
-    """``node``'s runtime layout; a moldable fit with stage-2 per-rank state only at the degree that wrote it."""
+    """``node``'s runtime layout; a moldable fit with stage-2 state only at the degree that wrote it."""
     res = runtime_res(node.res, wide)
     if not res.layouts:
         return res
     from kvt.store.checkpoint import saved_world
 
     try:
-        world = saved_world(paths.hot(r) for r in node.resume_rels())
+        world = saved_world((paths.hot(r) for r in node.resume_rels()), unmarked=(paths.STAGE2_CKPT,))
     except (OSError, ValueError, LookupError):
         return res
     return next((a for a in res.layouts if a.tp == world), res)

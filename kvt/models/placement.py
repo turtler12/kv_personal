@@ -30,8 +30,6 @@ RESERVE = 0.25
 """Share of each GPU a layer-split layout leaves free for what the runtime sizes from free memory."""
 TP_RESERVE = 0.125
 """Share of each GPU a tensor-parallel layout leaves free (every rank's bytes are counted exactly)."""
-WIDE_SHARE = 0.25
-"""A fit whose receiver weights exceed this share of a GPU plans the widest fitting TP degree, narrower ones as ``alts``."""
 HEADROOM = 0.1
 """Share of the available memory no runtime sizer uses (fragmentation, kernel workspaces)."""
 OOM_PATTERNS = ("CUDA out of memory", "OutOfMemoryError", "CUBLAS_STATUS_ALLOC_FAILED", "cudaErrorMemoryAllocation")
@@ -90,7 +88,7 @@ class Layout:
     tp: int = 1
     source_tp: bool = False
     alts: tuple[Layout, ...] = ()
-    """Narrower fitting TP layouts a moldable fit may launch with instead, smallest first."""
+    """Narrower fitting layouts (TP 1 and TP degrees) a moldable fit may launch with instead, smallest first."""
 
     def placement(self, role: Literal["source", "receiver"], device_type: str = "cuda") -> Placement:
         """The ``Placement`` of ``role`` (layer split, or this rank's TP placement inside a rank process)."""
@@ -410,17 +408,19 @@ def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens:
               source_dims: TpDims | Callable[[], TpDims] | None = None, widest: bool = False) -> Layout:
     """The layout a step is planned and launched with for ``degree``: ``"off"`` = layer split; ``"auto"`` = layer split
     if it fits one GPU, else the smallest fitting power-of-2 TP degree; an int = that degree (error if it cannot split or fit).
-    ``widest`` (a fit, :data:`WIDE_SHARE`): the widest fitting degree, the narrower fitting ones as ``alts``.
+    ``widest`` (an "auto" fit): the widest fitting degree, every narrower fitting one (TP 1 included) as ``alts``.
     """
     if degree == "off" or gpus.mem is None:
         return pair_layout(source, receiver, gpus, tokens, train=train, fixed=fixed)
-    widest = widest and degree == "auto" and receiver.weight_gb * GB > WIDE_SHARE * gpus.mem
+    widest = widest and degree == "auto"
+    one: Layout | None = None
     if degree == "auto":
-        if not widest:
-            try:
-                return pair_layout(source, receiver, Gpus(1, gpus.mem), tokens, train=train, fixed=fixed)
-            except LayoutError:
-                pass
+        try:
+            one = pair_layout(source, receiver, Gpus(1, gpus.mem), tokens, train=train, fixed=fixed)
+        except LayoutError:
+            pass
+        if one is not None and (not widest or gpus.count == 1):
+            return one
     elif degree > gpus.count:
         log.warning("%s: tensor_parallel %d clamped to the pod's %d GPUs", receiver.name, degree, gpus.count)
         degree = 1 << (gpus.count.bit_length() - 1)
@@ -431,17 +431,23 @@ def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens:
             from kvt.models.registry import hf_config as read_config
 
             hf_config = read_config
-        dims = tp_dims(hf_config(receiver), receiver.weights)
+        try:
+            dims = tp_dims(hf_config(receiver), receiver.weights)
+        except (OSError, ValueError):
+            if one is None:
+                raise
+            return one
     if source_dims is None and source is not None and hf_config is not None:
         cfg, src = hf_config, source
         source_dims = lambda: tp_dims(cfg(src), src.weights)   # noqa: E731
     try:
-        return _tp_search(source, receiver, gpus, tokens, train=train, degree=degree, fixed=fixed, dims=dims,
-                          source_dims=source_dims, widest=widest)
+        lay = _tp_search(source, receiver, gpus, tokens, train=train, degree=degree, fixed=fixed, dims=dims,
+                         source_dims=source_dims, widest=widest)
     except LayoutError:
         if degree != "auto":
             raise
-    return pair_layout(source, receiver, gpus, tokens, train=train, fixed=fixed)
+        return one or pair_layout(source, receiver, gpus, tokens, train=train, fixed=fixed)
+    return replace(lay, alts=(one, *lay.alts)) if one is not None else lay
 
 
 def _tp_search(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens: int, *, train: Work,

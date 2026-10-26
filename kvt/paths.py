@@ -33,6 +33,7 @@ WRITERS = "WRITERS"
 STATS_MOMENTS = "moments.safetensors"   # hot-only unless push_stats
 MOMENTS_CKPT = "moments"                # == kvt.stats.capture.CKPT_NAME
 STAGE1_BASE = ("stage1_map.safetensors", "stage1_record.json")   # resume/<owner>/<job>/<file>: durable (kvt.fit)
+STAGE2_CKPT = "stage2"                  # == kvt.methods.kl_distill.CKPT_NAME
 LEGACY_MAPS = "legacy"                  # never a pair name
 
 

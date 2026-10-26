@@ -153,6 +153,18 @@ CONFIGS = {   # what kvt.models.placement.tp_dims reads of the pinned config.jso
     "ministral-3b": SimpleNamespace(model_type="ministral3", num_attention_heads=32, num_key_value_heads=8, head_dim=128,
                                     hidden_size=3072, intermediate_size=9216, num_hidden_layers=26, vocab_size=131072,
                                     tie_word_embeddings=True),
+    "qwen3-1.7b": SimpleNamespace(model_type="qwen3", num_attention_heads=16, num_key_value_heads=8, head_dim=128,
+                                  hidden_size=2048, intermediate_size=6144, num_hidden_layers=28, vocab_size=151936,
+                                  tie_word_embeddings=True),
+    "qwen3-4b": SimpleNamespace(model_type="qwen3", num_attention_heads=32, num_key_value_heads=8, head_dim=128,
+                                hidden_size=2560, intermediate_size=9728, num_hidden_layers=36, vocab_size=151936,
+                                tie_word_embeddings=True),
+    "qwen3-8b": SimpleNamespace(model_type="qwen3", num_attention_heads=32, num_key_value_heads=8, head_dim=128,
+                                hidden_size=4096, intermediate_size=12288, num_hidden_layers=36, vocab_size=151936,
+                                tie_word_embeddings=False),
+    "qwen3-14b": SimpleNamespace(model_type="qwen3", num_attention_heads=40, num_key_value_heads=8, head_dim=128,
+                                 hidden_size=5120, intermediate_size=17408, num_hidden_layers=40, vocab_size=151936,
+                                 tie_word_embeddings=False),
     "qwen3-32b": SimpleNamespace(model_type="qwen3", num_attention_heads=64, num_key_value_heads=8, head_dim=128,
                                  hidden_size=5120, intermediate_size=25600, num_hidden_layers=64, vocab_size=151936,
                                  tie_word_embeddings=False),
@@ -171,7 +183,7 @@ def _tp_plan(name: str, pod: str, degree: str, monkeypatch: pytest.MonkeyPatch):
 
     def cfg(spec):  # noqa: ANN001, ANN202
         if spec.name not in CONFIGS:
-            raise AssertionError(f"read the HF config of {spec.name} (fits one GPU: no TP considered)")
+            raise AssertionError(f"read the HF config of {spec.name} (a 1-GPU non-fit step: no TP)")
         return CONFIGS[spec.name]
 
     monkeypatch.setattr(D, "_hf_config", cfg)
@@ -220,10 +232,10 @@ def test_pipelines_plan_tensor_parallel(name: str, pod: str, monkeypatch: pytest
 
 @pytest.mark.parametrize("pod", ["4x141", "8x141", "4x288", "8x180"])
 @pytest.mark.parametrize("name", ["ladder-qwen1.7b", "smoke"])
-def test_one_gpu_pipelines_are_unchanged_by_auto(name: str, pod: str, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Every Qwen ladder pair fits one GPU on every pod: "auto" plans today's DAG (no TP step) except the fit
-    of a receiver over WIDE_SHARE of a GPU (the 32B below 288 GB), at the widest degree (every GPU of the pod); the
-    smoke pipeline's 128B job is the one other TP step."""
+def test_one_gpu_pipelines_mold_only_their_fits(name: str, pod: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every Qwen ladder pair fits one GPU on every pod: "auto" plans today's DAG (no TP step) except the fits, planned
+    at the widest degree their heads split into and moldable down to TP 1; the smoke pipeline's 128B job is the one
+    other TP step."""
     off, auto = (_tp_plan(name, pod, d, monkeypatch) for d in ("off", "auto"))
     assert not auto.errors(), "\n".join(map(str, auto.errors()))
     a, o = _gpu_steps(auto), _gpu_steps(off)
@@ -231,10 +243,15 @@ def test_one_gpu_pipelines_are_unchanged_by_auto(name: str, pod: str, monkeypatc
     for what, (g, tp) in a.items():
         if "mistral-128b" in what:
             assert tp > 1 and g == tp, (what, g, tp)
-        elif "qwen3-32b" in what and what.split(":")[0] == "fit" and gpus.mem < 65.52 * P.GB / P.WIDE_SHARE:
-            assert (g, tp) == (gpus.count, gpus.count), (what, g, tp)
+        elif what.split(":")[0] == "fit":
+            dims = P.tp_dims(CONFIGS[what.split("__")[1]])
+            assert g == tp == max(d for d in (1, 2, 4, 8) if d <= gpus.count and dims.mode(d) == "heads"), what
         else:
             assert (g, tp) == o[what] == (1, 1), what
+    for n in auto.steps.values():
+        if n.key.kind == "fit" and "mistral-128b" not in str(n.spec.args["pair"]):
+            lays = [(x.gpus, x.tp) for x in n.res.layouts]
+            assert lays[0] == (1, 1) and lays[-1] == (n.res.gpus, n.res.tp) and lays == sorted(lays), (n.key, lays)
     assert all(tp == 1 for _, tp in o.values())
 
 
