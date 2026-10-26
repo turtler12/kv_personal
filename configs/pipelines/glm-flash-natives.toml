@@ -1,0 +1,8 @@
+# GLM-4.7-Flash natives only (screen9chat, thinking on, n = 100): the same native steps as glm-tok, on local hf.
+evals = ["screen9chat"]
+think = ["on"]
+pass = "screen"
+
+[[jobs]]
+pair = "glm4.7-flash__glm5.3"
+arms = ["native:source"]
