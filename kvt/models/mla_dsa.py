@@ -239,6 +239,8 @@ def _out_tensor(output: Any) -> Tensor:
 
 
 INDEXER_CHUNK_BYTES = 2 << 30
+WIDTH_ALIGN = 16
+"""Decode-step windows are rounded up to this many columns (masked), so GEMM leading dims stay tensor-core aligned."""
 """Bound on one DSA indexer query chunk's fp32 [B, s, heads, T] scores."""
 
 
@@ -777,7 +779,7 @@ class MlaDecodeState:
         lens = self._len
         if int(lens[active].max()) >= self.capacity:
             raise ValueError("decode state capacity exceeded")
-        width = int(lens[active].max()) + 1
+        width = min(-(-(int(lens[active].max()) + 1) // WIDTH_ALIGN) * WIDTH_ALIGN, self.capacity + 1)
         cols = torch.where(active, lens, torch.full_like(lens, self.capacity))
         self._window.set(torch.arange(self.n_slots)[:, None], cols[:, None], slice(None), width)
         keys = torch.arange(width)[None, :]

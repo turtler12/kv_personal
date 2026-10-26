@@ -144,3 +144,33 @@ def test_sparse_dsa_attends_only_topk(fixtures: dict[str, TinyModel], monkeypatc
         ds.step(torch.tensor([7]), torch.tensor([True]))
     topk = a.model.config.index_topk
     assert topk < 31 and widths and set(widths) == {topk}
+
+
+def test_decode_window_is_aligned_and_exact(fixtures: dict[str, TinyModel]) -> None:
+    """Step windows are rounded up to WIDTH_ALIGN masked columns: logits = an unrounded window, fp32."""
+    import kvt.models.mla_dsa as md
+
+    a = adapter(fixtures, "glm_moe_dsa_sparse")
+
+    def run(align: int) -> tuple[torch.Tensor, list[int]]:
+        widths: list[int] = []
+        orig = md._Window.set
+
+        def spy(self, rows, cols, view, width):  # noqa: ANN001, ANN202
+            widths.append(width)
+            return orig(self, rows, cols, view, width)
+
+        with pytest.MonkeyPatch.context() as mp:
+            mp.setattr(md, "WIDTH_ALIGN", align)
+            mp.setattr(md._Window, "set", spy)
+            ds = a.new_decode_state(2, 60)
+            with torch.no_grad():
+                for s, n in ((0, 29), (1, 13)):
+                    ds.insert(s, a.prefill(ids(n, 40 + s)[None]).cache, n)
+                out = [ds.step(torch.tensor([7, 9]), torch.tensor([True, s != 1])) for s in range(3)]
+        return torch.stack(out), widths
+
+    got, w16 = run(16)
+    ref, w1 = run(1)
+    assert w1 == [30, 31, 32] and w16 == [32, 32, 32]
+    assert rel(got, ref) < 1e-5

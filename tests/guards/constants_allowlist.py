@@ -116,6 +116,7 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/models/gqa_decode.py::CASCADE_L2": ("numerics", "shared-prefix kernels only when they save this many L2 sizes"),
     "kvt/models/gqa_decode.py::RECOMPILE_LIMIT": ("numerics", "torch.compile recompile limit of the fused pieces"),
     "kvt/models/mla_absorb.py::FP8_MAX": ("definition", "largest finite float8 e4m3fn magnitude"),
+    "kvt/models/mla_dsa.py::WIDTH_ALIGN": ("numerics", "decode window column rounding; extra columns are masked (alignment only)"),
     "kvt/models/mla_dsa.py::MIN_TRANSFORMERS": ("check", "oldest transformers with the needed MLA classes"),
     "kvt/models/rope.py::SELFCHECK_TOKENS": ("check", "prefill length of the RoPE self-check (rope_audit s4)"),
     "kvt/models/rope.py::SELFCHECK_TOL": ("check", "RoPE self-check tolerances (rope_audit s4)"),
