@@ -1,11 +1,9 @@
 """Absorbed-MLA decode over the compressed latent cache (GLM-4.7-Flash, GLM-5.3), instead of re-expanding it.
 
-Queries are mapped into the latent space once per step (``score = scaling * ((W_uk^T q) . c_t + q_rot . k_rot)``,
-``out = W_uv sum_t p(t) c_t``); FP8 latents are fake-quantised like the expanded path, so outputs match it up to
-float noise. Runs only for one-query calls on a cache with ``kvt_absorb = True``. Multi-query no-grad calls inside
-:func:`causal_feed` run the expanded path with a lower-right causal SDPA bias (flash) instead of the explicit mask.
+One-query calls on a ``kvt_absorb`` cache score in latent space (``scaling * ((W_uk^T q) . c_t + q_rot . k_rot)``,
+``out = W_uv sum_t p(t) c_t``; FP8 latents fake-quantised like the expanded path: equal up to float noise). Multi-query
+no-grad calls inside :func:`causal_feed` run the expanded path with a lower-right causal SDPA bias, not the mask.
 """
-
 from __future__ import annotations
 
 import sys
