@@ -58,10 +58,10 @@ by task and k. Raw summaries: `raw/*/summary.json` (per-sample JSONs on the host
 ## Quality
 
 Exact by construction: every committed token is the verifier's greedy choice; the native
-V arm is the reference. Token-level `exact_vs_native` 0.40-0.65 per lane is k-token
-batch-shape BF16 numerics flipping near-ties (native-vs-native probe was 3/3 bitwise
-stable; the Ultravox campaign measured the same phenomenon under NF4) - answer-level
-behavior is verifier-level in all arms.
+V arm is the reference. Token-level `exact_vs_native` 0.39-0.80 across lanes (0.40-0.65
+on the 100-sample lanes) is k-token batch-shape BF16 numerics flipping near-ties
+(native-vs-native probe was 3/3 bitwise stable; the Ultravox campaign measured the same
+phenomenon under NF4) - answer-level behavior is verifier-level in all arms.
 
 ## TPS / TTFT
 
