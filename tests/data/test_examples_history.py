@@ -20,10 +20,11 @@ import pytest
 from g_data_util import tokenizer, write_prompt_set
 
 from kvt.config.keys import h16
-from kvt.config.load import load_model
+from kvt.config.load import load_evals, load_model
 from kvt.config.schema import ContinuationConfig, SelfStudyData
 from kvt.data.examples import selfstudy_examples, selfstudy_prompts
 from kvt.data.prompts import load_prompt_set, prompt_sha
+from kvt.evals.protocol import head_ids
 from kvt.gen.answers import prompt_ids, request_messages
 from kvt.gen.base import ANSWERS_FORMAT, AnswerRow, AnswerSetHeader
 from kvt.models import chat
@@ -144,6 +145,7 @@ def test_context_only_marks_the_native_head(roots: Path, tmp_path: Path, model: 
     pset = make_set(roots, tmp_path / "configs")
     receiver, tok = load_model(model), tokenizer(model)
     fmt = chat.for_spec(receiver, tok)
+    spec = load_evals().evals["quality_chat@off"]
     ctx = selfstudy_prompts(data(mapped="context"), pset, receiver, tok)
     only = selfstudy_prompts(data(mapped="context_only"), pset, receiver, tok)
     assert {e.head for e in (*ctx.train, *ctx.heldout)} == {0}
@@ -151,4 +153,5 @@ def test_context_only_marks_the_native_head(roots: Path, tmp_path: Path, model: 
         assert (a.id, a.prefix, a.cont) == (b.id, b.prefix, b.cont)
         head = chat.encode(tok, fmt.head_for(bool(b.thinking)))
         assert b.head == len(head) > 0 and list(b.prefix[:b.head]) == head, b.id
+        assert b.prefix[:b.head] == head_ids(spec, receiver, tok, bool(b.thinking)), b.id   # what the evals serve
         assert len(b.prefix) > b.head                                   # a context / history is left to map

@@ -448,7 +448,7 @@ def moments(fi: FitInputs, models: Callable[[], tuple[ModelAdapter, ModelAdapter
 # ------------------------------------------------------------------------------------------------- stage 2 data
 EXAMPLES_FORMAT = "kvt-examples-v2"
 EXAMPLES_CODE = ("kvt.data.examples", "kvt.data.base", "kvt.data.prompts", "kvt.models.chat", "kvt.models.thinking",
-                 "kvt.gen.answers", "kvt.config.keys", "kvt.fit", "kvt.store.rowlog")
+                 "kvt.gen.answers", "kvt.config.keys", "kvt.fit", "kvt.store.rowlog", "kvt.evals.protocol")
 """The modules selfstudy / corpus examples are computed by (:func:`stage2_data` keys their source)."""
 
 
@@ -567,7 +567,7 @@ def _build_stage2_data(fi: FitInputs) -> Stage2Data:
             load_traces(spec, recv, "task_val", n=data.n_heldout, rules=rules), recv, fi.tok,
             train_key=str(fi.stage2_inputs["train"]), val_key=str(fi.stage2_inputs["val"]))
     train, held = fi.extra["corpus"]     # type: ignore[misc]
-    return examples.corpus_examples(data, s2.cont, train, held)
+    return examples.corpus_examples(data, s2.cont, train, held, recv, fi.tok)
 
 
 def _teacher(speed: SpeedConfig, tgt: ModelAdapter, data: Stage2Data):  # noqa: ANN202 - a TeacherCache

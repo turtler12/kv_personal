@@ -19,7 +19,8 @@ from kvt.models.chat import for_spec
 from tests.fakes.fake_adapter import FakeTokenizer
 
 TOK = FakeTokenizer(300)
-FMT = for_spec(load_model("qwen3-8b"))
+QWEN = load_model("qwen3-8b")
+FMT = for_spec(QWEN)
 
 
 def cdata(**kw) -> CorpusData:
@@ -39,23 +40,23 @@ def docs(n: int, start: int = 0, length: int = 12) -> list[Doc]:
 
 def test_corpus_layout() -> None:
     tr, he = docs(3), docs(2, 3)
-    b = corpus_examples(cdata(), CONT, tr, he)
+    b = corpus_examples(cdata(), CONT, tr, he, QWEN, TOK)
     e = b.train[0]
     assert e.prefix == tr[0].ids[:8] and e.cont == tr[0].ids[8:] and e.thinking is None and e.group == "d0"
     assert e.loss_rows is None and e.mask == (True,) * 4 and e.source_ids == e.prefix
     assert [x.id for x in b.heldout] == ["d3", "d4"] and b.kind == "corpus"
     assert json.loads(b.inputs_key) == {"docs": tokens_sha((*tr, *he))}
-    mix = corpus_examples(cdata(prefix_mix=(3, 6)), CONT, tr, he)
+    mix = corpus_examples(cdata(prefix_mix=(3, 6)), CONT, tr, he, QWEN, TOK)
     assert [len(x.prefix) for x in mix.train] == [3, 6, 3] and [len(x.prefix) for x in mix.heldout] == [3, 6]
     assert mix.train[1].cont == tr[1].ids[6:10]
-    shuf = corpus_examples(cdata(pair_shuffle="cross_doc"), CONT, tr, he)
+    shuf = corpus_examples(cdata(pair_shuffle="cross_doc"), CONT, tr, he, QWEN, TOK)
     x = shuf.train[2]
     assert x.source_prefix == tr[0].ids[:8] and x.source_ids == tr[0].ids[:8]        # partner (i + 1) mod n
     assert shuf.heldout[0].source_prefix == he[1].ids[:8]                             # within its own block
     with pytest.raises(ValueError, match="partner doc is shorter"):
-        corpus_examples(cdata(pair_shuffle="cross_doc", prefix_mix=(3, 6)), CONT, tr, he)
+        corpus_examples(cdata(pair_shuffle="cross_doc", prefix_mix=(3, 6)), CONT, tr, he, QWEN, TOK)
     with pytest.raises(ValueError, match="n_train"):
-        corpus_examples(cdata(), CONT, tr[:2], he)
+        corpus_examples(cdata(), CONT, tr[:2], he, QWEN, TOK)
     assert b.inputs_key == mix.inputs_key and b.sha != mix.sha   # same docs, other examples
 
 

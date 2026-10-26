@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING
 from kvt.config.keys import canonical_json, h16, plain
 from kvt.data.base import Doc, Example, PromptRow, PromptSet, tokens_sha
 from kvt.data.prompts import split_rows
+from kvt.evals.protocol import native_head
 from kvt.models import chat
 from kvt.models.thinking import prompt_row_thinking
 from kvt.train.base import Stage2Data
@@ -87,6 +88,14 @@ def _count(notes: dict[str, object], reason: str, rid: str) -> None:
     notes.setdefault(f"dropped_{reason}", []).append(rid)  # type: ignore[union-attr]
 
 
+def _head(prefix: Sequence[int], head: Sequence[int], notes: dict[str, object], rid: str) -> int | None:
+    """``Example.head`` = len(head) when ``prefix`` opens with ``head``; None (dropped as ``head_merge``) otherwise."""
+    if tuple(prefix[:len(head)]) != tuple(head):
+        _count(notes, "head_merge", rid)
+        return None
+    return len(head)
+
+
 # ------------------------------------------------------------------------------------------------- selfstudy
 def _prompts(data: SelfStudyData, prompts: PromptSet, receiver: ModelSpec, tok: PreTrainedTokenizerBase
              ) -> tuple[list[tuple[Example, str]], list[tuple[Example, str]], dict[str, object]]:
@@ -123,11 +132,7 @@ def _prompts(data: SelfStudyData, prompts: PromptSet, receiver: ModelSpec, tok: 
         not open with the whole head."""
         if data.mapped != "context_only":
             return 0
-        h = chat.encode(tok, fmt.head_for(flag))
-        if tuple(prefix[:len(h)]) != tuple(h):
-            _count(notes, "head_merge", r.id)
-            return None
-        return len(h)
+        return _head(prefix, native_head(receiver, tok, flag), notes, r.id)
 
     def _history_example(r: PromptRow, flag: bool) -> tuple[Example, str] | None:
         ids, split = chat.conversation_ids(fmt, tok, r.history, r.instruction, thinking=flag)
@@ -244,11 +249,13 @@ def trace_examples(data: TraceData, cont: ContinuationConfig, rules: TraceRules,
                 _count(drop, got, it.id)
                 continue
             k, mask = got
+            if (n_head := _head(p.ids[:split], native_head(receiver, tok, p.thinking), drop, it.id)) is None:
+                continue
             if split + len(rest) + k > data.context_len:
                 raise ValueError(f"{data.traces_eval} {part} item {it.id}: {split + len(rest) + k} tokens > "
                                  f"context_len {data.context_len}")
             out.append(Example(id=it.id, prefix=tuple(p.ids[:split]), cont=(*rest, *ids[:k]), thinking=p.thinking,
-                               group=it.doc, loss_rows=mask))
+                               group=it.doc, loss_rows=mask, head=n_head))
         notes[part] = {"items": n, "used": len(out), "out_of_budget": oob, **drop}
         return out
 
@@ -258,7 +265,8 @@ def trace_examples(data: TraceData, cont: ContinuationConfig, rules: TraceRules,
 
 
 # ------------------------------------------------------------------------------------------------- corpus
-def _corpus_block(docs: Sequence[Doc], data: CorpusData, length: int) -> list[Example]:
+def _corpus_block(docs: Sequence[Doc], data: CorpusData, length: int, head: Sequence[int],
+                  notes: dict[str, object]) -> list[Example]:
     mix = list(data.prefix_mix)
     seqs = [d.ids[: mix[i % len(mix)] + length] if mix else d.ids for i, d in enumerate(docs)]
     for d, s in zip(docs, seqs, strict=True):
@@ -272,18 +280,20 @@ def _corpus_block(docs: Sequence[Doc], data: CorpusData, length: int) -> list[Ex
         other = seqs[(i + 1) % len(seqs)] if data.pair_shuffle == "cross_doc" else None
         if other is not None and len(other) < len(s):
             raise ValueError("pair_shuffle: a partner doc is shorter than its doc (needs equal-length docs)")
+        if (n_head := _head(prefix, head, notes, d.id)) is None:
+            continue
         out.append(Example(id=d.id, prefix=prefix, cont=tuple(s[-length:]), thinking=None, group=d.id,
-                           source_prefix=None if other is None else tuple(other[: len(prefix)])))
+                           source_prefix=None if other is None else tuple(other[: len(prefix)]), head=n_head))
     return out
 
 
-def corpus_examples(data: CorpusData, cont: ContinuationConfig, train: Sequence[Doc],
-                    heldout: Sequence[Doc]) -> Stage2Data:
+def corpus_examples(data: CorpusData, cont: ContinuationConfig, train: Sequence[Doc], heldout: Sequence[Doc],
+                    receiver: ModelSpec, tok: PreTrainedTokenizerBase) -> Stage2Data:
     """Corpus examples: ``prefix`` = the doc minus its last ``cont.length`` tokens, every ``cont`` row supervised."""
     if len(train) != data.n_train or len(heldout) != data.n_heldout:
         raise ValueError(f"corpus: {len(train)} / {len(heldout)} docs for n_train {data.n_train} / n_heldout "
                          f"{data.n_heldout}")
-    tr, he = _corpus_block(train, data, cont.length), _corpus_block(heldout, data, cont.length)
-    notes = {"train": len(tr), "heldout": len(he), "prefix_mix": list(data.prefix_mix),
-             "pair_shuffle": data.pair_shuffle}
+    head, notes = native_head(receiver, tok, None), {}
+    tr, he = _corpus_block(train, data, cont.length, head, notes), _corpus_block(heldout, data, cont.length, head, notes)
+    notes.update(train=len(tr), heldout=len(he), prefix_mix=list(data.prefix_mix), pair_shuffle=data.pair_shuffle)
     return stage2_data("corpus", tr, he, {"docs": tokens_sha((*train, *heldout))}, notes)
