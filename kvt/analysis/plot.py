@@ -109,6 +109,7 @@ def length_spans(tokens: Mapping[str, int], min_n: int | None = None) -> dict[st
 CHANCE_COLOR = "#b0b0b0"
 LENIENT_COLOR = "#d9d9d9"   # strict mean -> format-lenient mean, drawn when it is > 0.01 higher
 LENIENT_LABEL = "format-lenient (unboxed answers)"
+PARTIAL_LABEL = "partial: mean of the items answered so far (k/N)"
 MIX_FIELDS = ("gpu", "tf", "torch", "code_commit")
 MAX_WIDTH_IN = 20.0  # inches
 
@@ -491,7 +492,8 @@ def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, m
         elif refused is not None:
             status = "refused"
         else:
-            status = "ok" if k and k == len(wanted) else "partial" if k else "pending"
+            status = "ok" if k and k == len(wanted) and not (v.retry_pending if v is not None else 0) else \
+                "partial" if k else "pending"
             if k:
                 stat = boots.of(have[s.key]).mean_ci(v.values)  # type: ignore[union-attr]
                 lv = lenient[s.key].values if s.key in lenient else {}
@@ -791,15 +793,18 @@ def draw(csv_path: Path, out: Path) -> Path:
     ticks, names = [], []
     spans: dict[str, tuple[str, list[float]]] = {}   # split eval id -> (its label, x extents of its category groups)
     legend: dict[str, object] = {}
-    lenient_seen = False
+    lenient_seen = partial_seen = False
     for k, e in enumerate(keys):
         rs = groups[e]
         g0 = x
         for r in bars[e]:
             if r["mean"]:
                 m = float(r["mean"])
-                ax.bar(x, m, width=0.82, color=r["color"], edgecolor=r["edge"], hatch=r["hatch"], linewidth=0.6,
-                       zorder=3)
+                part = r["status"] == "partial"
+                partial_seen |= part
+                edge = (r["edge"] if r["edge"] not in ("white", "#ffffff") else "black") if part else r["edge"]
+                ax.bar(x, m, width=0.82, color="none" if part else r["color"], edgecolor=edge,
+                       hatch="//" if part else r["hatch"], linewidth=1.0 if part else 0.6, zorder=3)
                 if r.get("lenient") and float(r["lenient"]) > m + 0.01:
                     ax.bar(x, float(r["lenient"]) - m, bottom=m, width=0.82, color=LENIENT_COLOR, linewidth=0,
                            zorder=2)
@@ -807,7 +812,10 @@ def draw(csv_path: Path, out: Path) -> Path:
                 if r["lo"] and r["hi"]:
                     ax.errorbar(x, m, yerr=[[max(0.0, m - float(r["lo"]))], [max(0.0, float(r["hi"]) - m)]],
                                 fmt="none", ecolor="black", elinewidth=0.8, capsize=2.0, zorder=5)
-                if r["n"] != r["N"]:
+                if part:
+                    ax.text(x, min(0.98, float(r["hi"] or m) + 0.01), f"partial {r['n']}/{r['N']}", rotation=90,
+                            fontsize=9, ha="center", va="bottom", color="black")
+                elif r["n"] != r["N"]:
                     ax.text(x, min(0.98, float(r["hi"] or m) + 0.01), f"n={r['n']}/{r['N']}", rotation=90,
                             fontsize=6, ha="center", va="bottom", color="#555555")
             else:
@@ -855,6 +863,8 @@ def draw(csv_path: Path, out: Path) -> Path:
     ax.set_title(title, loc="left", fontsize=12)
     if lenient_seen:
         legend[LENIENT_LABEL] = Patch(facecolor=LENIENT_COLOR, edgecolor="none", label=LENIENT_LABEL)
+    if partial_seen:
+        legend[PARTIAL_LABEL] = Patch(facecolor="none", edgecolor="black", hatch="//", label=PARTIAL_LABEL)
     ax.legend(handles=list(legend.values()), loc="upper left", bbox_to_anchor=(1.0, 1.0), frameon=False, fontsize=8.5)
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)

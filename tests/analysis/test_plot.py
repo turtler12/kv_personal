@@ -584,3 +584,52 @@ def test_withbreakdown_splits_by_the_eval_category(tmp_path: Path, monkeypatch: 
     _, rows = read_csv(breakdown_path(out).with_suffix(".csv"))
     m = next(r for r in rows if r["eval"] == "hellaswag@off" and r["category"] == "a" and r["role"] == "map")
     assert (m["n"], float(m["mean"])) == ("8", t.groups[0].bars[1].stat.mean)
+
+
+def test_partial_and_retry_pending_bars_are_hollow(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A partial bar (fewer items, or items still waiting for their retry) draws hollow, hatched, labelled
+    ``partial k/N`` with one legend entry; complete bars keep their fill."""
+    import dataclasses
+
+    import matplotlib.axes
+
+    from kvt.analysis import plot as plot_mod
+    from kvt.analysis.plot import PARTIAL_LABEL, render
+
+    _tree(tmp_path, **{"zebralogic@on/map": {"n": 16}})
+    real_values = plot_mod.values
+
+    def values(spec, arm, **kw):  # noqa: ANN001, ANN003, ANN202
+        v = real_values(spec, arm, **kw)
+        return dataclasses.replace(v, retry_pending=1) if spec.id == "quality@off" and arm.kind == "mapped" else v
+
+    monkeypatch.setattr(plot_mod, "values", values)
+    pipe = _pipeline()
+    t = build_table(pipe.plots[0], pipe, phase="full", inputs=_inputs(tmp_path))
+    assert [b.status for b in t.groups[1].bars] == ["ok", "partial", "ok"]
+    assert [b.status for b in t.groups[2].bars] == ["ok", "partial", "ok"]       # all items, one retry missing
+    assert "1 arm(s) incomplete" in t.groups[2].note
+    faces: list[object] = []
+    texts: list[str] = []
+    labels: list[str] = []
+    real_bar, real_text, real_legend = matplotlib.axes.Axes.bar, matplotlib.axes.Axes.text, matplotlib.axes.Axes.legend
+
+    def bar_spy(self, *a, **k):  # noqa: ANN001, ANN002, ANN003, ANN202
+        faces.append((k.get("color"), k.get("hatch")))
+        return real_bar(self, *a, **k)
+
+    def text_spy(self, x, y, s, *a, **k):  # noqa: ANN001, ANN002, ANN003, ANN202
+        texts.append(s)
+        return real_text(self, x, y, s, *a, **k)
+
+    def legend_spy(self, *a, handles=(), **k):  # noqa: ANN001, ANN002, ANN003, ANN202
+        labels.extend(h.get_label() for h in handles)
+        return real_legend(self, *a, handles=handles, **k)
+
+    monkeypatch.setattr(matplotlib.axes.Axes, "bar", bar_spy)
+    monkeypatch.setattr(matplotlib.axes.Axes, "text", text_spy)
+    monkeypatch.setattr(matplotlib.axes.Axes, "legend", legend_spy)
+    render(t, tmp_path / "p.png")
+    assert faces.count(("none", "//")) == 2
+    assert f"partial 16/{N_ITEMS}" in texts and f"partial {N_ITEMS}/{N_ITEMS}" in texts
+    assert labels.count(PARTIAL_LABEL) == 1
