@@ -78,6 +78,8 @@ TIER: dict[tuple[str, str | None], int] = {
 }
 _N_KINDS = frozenset({"eval", "native", "traces", "answers"})
 """Kinds merged by id with the largest n (answers: rows)."""
+UNKNOWN_LENGTHS = "item lengths unknown here"
+"""Prefix of the plan warning of an eval node sized without its item lengths."""
 
 
 # -- context
@@ -303,6 +305,10 @@ class Dag:
     def errors(self) -> list[PlanIssue]:
         return [i for i in self.issues if i.level == "error"]
 
+    def unsized(self) -> bool:
+        """Whether an eval node was sized without its item lengths."""
+        return any(i.msg.startswith(UNKNOWN_LENGTHS) for i in self.issues)
+
     def to_json(self) -> dict[str, object]:
         """The plan as JSON: the frozen ``runs/<p>/plan.json``."""
         return {"format": PLAN_FORMAT, "pipeline": self.pipeline, "devices": self.devices,
@@ -469,14 +475,14 @@ class _Builder:
             want = max(needs, default=1)
         except (FileNotFoundError, OSError, ValueError, KeyError) as e:
             needs, want = [], min(window, stage_tokens(self.rules))
-            self.issue("warning", where, f"item lengths unknown here ({type(e).__name__}): sized for {want} tokens "
-                       "(the step runs only items within that)")
+            self.issue("warning", where, f"{UNKNOWN_LENGTHS} ({type(e).__name__}): sized for {want} tokens "
+                       "(kvt run re-plans after its restore; the step resizes to its items or fails, never skips)")
         fixed = map_gpu_bytes(pair, arm)
         tokens = self._fit_tokens(src, dec, want, pair, tensor_parallel=tensor_parallel, fixed=fixed)
         if tokens < want:
             over = sum(1 for x in needs if x > tokens)
             self.issue("warning", where, f"{over} item(s) need more than {tokens} tokens, the most this pod holds "
-                       f"(window {window}): pending here, run on a bigger pod")
+                       f"(window {window}): the step runs the rest, then fails; run it on a bigger pod")
         return tokens, self.gpus_for(src, dec, tokens, False, pair, tensor_parallel=tensor_parallel, fixed=fixed)
 
     def _fit_tokens(self, src: ModelSpec | None, dec: ModelSpec, want: int, pair: PairConfig, *,

@@ -887,3 +887,34 @@ def test_gpus_marked_foreign_are_probed_again(env: Path) -> None:
 
     r.gpu_probe = probe
     assert drive(r) == EXIT_OK and len(calls) >= 2 and led.row(keys["x"])["status"] == "done"
+
+
+def test_steps_sized_without_item_lengths_are_planned_again_after_the_restore(env: Path,
+                                                                             monkeypatch: pytest.MonkeyPatch) -> None:
+    """A fresh pod plans before the restore brings the eval data and token tables: those eval sizes are not kept;
+    plan.json and the runner get a plan made after the restore."""
+    from kvt.models.placement import Gpus
+    from kvt.pipeline import dag as dagmod
+    from kvt.store import sync
+
+    smoke = REPO / "configs" / "pipelines" / "smoke.toml"
+    pod = Gpus.parse("8x141")
+    got, _ = _fake_run(monkeypatch, pod)
+    restored: list[bool] = []
+    real = dagmod._Builder.eval_tokens
+
+    def eval_tokens(self, spec, arm, n, pair, **k):  # noqa: ANN001, ANN202
+        tokens, lay = real(self, spec, arm, n, pair, **k)
+        if restored:
+            return tokens, lay
+        self.issue("warning", "x", f"{dagmod.UNKNOWN_LENGTHS} (FileNotFoundError): sized for 777 tokens")
+        return 777, lay
+
+    monkeypatch.setattr(dagmod._Builder, "eval_tokens", eval_tokens)
+    monkeypatch.setattr(runner_mod, "restore_token_tables", lambda: None)
+    monkeypatch.setattr(runner_mod, "restore_pipeline", lambda dag: restored.append(True) or sync.SyncReport())
+    assert runner_mod.run([smoke], plan_only=False, takeover=False) == EXIT_OK
+    frozen = json.loads(paths.hot(paths.run_plan_rel("smoke")).read_text())
+    sized = [s["args"]["tokens"] for s in frozen["steps"] if "tokens" in s["args"]]
+    assert sized and 777 not in sized and restored == [True]
+    assert all(n.spec.args.get("tokens") != 777 for n in got["dag"].steps.values())   # type: ignore[attr-defined]

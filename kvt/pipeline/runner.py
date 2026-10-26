@@ -1212,6 +1212,13 @@ def run(pipelines: Sequence[Path], *, plan_only: bool, takeover: bool, kinds: It
                     rep = sync.SyncReport(copied=[*rep.copied, *r2.copied], skipped=rep.skipped + r2.skipped,
                                           refused=[*rep.refused, *r2.refused])
                 print(f"restore: {len(rep.copied)} copied, {rep.skipped} up to date, {len(rep.refused)} skipped")
+                if any(full.unsized() for _, full, _ in members):
+                    print("kvt run: eval steps were sized without their item lengths; planning again after the restore")
+                    got = _members(pipelines, gpus, tuple(kinds), match)
+                    if got is None:
+                        return EXIT_PLAN
+                    members, dag = got
+                    _take_ledger(ledger, names, pod, dag)
             show_diff()
             for ctx, full, _ in members:
                 atomic.write_json_atomic(paths.hot(paths.run_plan_rel(ctx.pipeline.name)), full.to_json())
