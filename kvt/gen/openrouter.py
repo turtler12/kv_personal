@@ -43,6 +43,7 @@ SAMPLER = "openrouter-v1"            # the rows' sampler tag
 ATTEMPTS = 8
 FATAL_HTTP = frozenset({400, 401, 402, 403, 404})
 DRIFT_KEYS = ("slug", "provider", "quantization")
+SKIPPED_MAX, SKIPPED_FLOOR = 0.05, 5  # thinking-on replies without reasoning: kept up to 5% of rows (and 5), then drift
 SEED_MOD = 2**31 - 1
 
 
@@ -257,7 +258,8 @@ class OpenRouterGenerator:
         self.tok = tok
         self.fmt = chat.for_spec(spec, tok)
         self._end_id = chat.token_ids(tok, self.fmt.stop[:1], f"chat {self.fmt.name} end")[0]
-        self.reasoning_skipped = 0           # thinking-on replies with 0 reasoning tokens, kept
+        self.reasoning_skipped = 0           # thinking-on replies without reasoning, kept
+        self.served_rows = 0
         self.served_pin: Mapping[str, str] | None = dict(served_pin) if served_pin else None
         self._probed = False
 
@@ -289,15 +291,21 @@ class OpenRouterGenerator:
     # -- results
     def _served(self, reply: Reply, req: GenRequest) -> dict[str, str]:
         """The row's provenance; :class:`ServedDrift` when its reasoning mode is not the requested one. A thinking-on
-        reply with zero reasoning tokens is kept (empty reasoning): re-asking until it thinks would bias the set."""
+        reply that returns no reasoning is kept (empty reasoning block): re-asking until it thinks would bias the set;
+        more than ``SKIPPED_MAX`` of an endpoint's rows like that is drift."""
         inline = self.fmt.think_stats(chat.encode(self.tok, reply.content))[0]
         mode = "field" if reply.reasoning else ("inline" if inline else "none")
         want = "field" if req.thinking and self.endpoint.reasoning_returned != "none" else "none"
         details = reply.usage.get("completion_tokens_details") or {}
-        if mode == "none" and want == "field" and details.get("reasoning_tokens") == 0:
+        self.served_rows += 1
+        if mode == "none" and want == "field":
             self.reasoning_skipped += 1
-            log.info("%s: the model answered without reasoning (0 reasoning tokens): kept, empty reasoning block "
-                     "(%d so far)", req.row_id, self.reasoning_skipped)
+            log.warning("%s: thinking-on reply without reasoning (reasoning_tokens %r, finish %r): kept, empty reasoning "
+                        "block (%d of %d rows)", req.row_id, details.get("reasoning_tokens"), reply.finish,
+                        self.reasoning_skipped, self.served_rows)
+            if self.reasoning_skipped > max(SKIPPED_FLOOR, SKIPPED_MAX * self.served_rows):
+                raise ServedDrift(f"{req.row_id}: {self.reasoning_skipped} of {self.served_rows} thinking-on replies "
+                                  f"returned no reasoning ({self.endpoint.name})")
             mode = "field"
         if mode != want:
             raise ServedDrift(f"{req.row_id}: thinking-{'on' if req.thinking else 'off'} request served with reasoning "

@@ -4,7 +4,8 @@ OpenRouter (``httpx.MockTransport``; no network, no key):
 * requests pin provider + quantization with ``allow_fallbacks = false``; the endpoint probe refuses a missing pin;
   a foreign endpoint never generates;
 * the thinking body (effort, off = ``{"enabled": false}``), modes the endpoint does not honour refused before paying;
-* served-slug / provider / reasoning-mode drift raises ``ServedDrift`` (within a run and across a resume);
+* served-slug / provider / reasoning-mode drift raises ``ServedDrift`` (within a run and across a resume); a few
+  thinking-on replies without reasoning are kept;
 * retries, 429 backoff through the shared limiter, fatal errors;
 * answer sets: per-row resume (incl. raw replies of rows that never reached rows.jsonl), extension keeps the key and
   numbers new rows max + 1, budget-cut re-asks (globals ``[reask]``); local answer sets follow the per-row thinking
@@ -268,8 +269,11 @@ def test_provider_and_reasoning_mode_drift(glm: TinyModel, qwen: TinyModel, tmp_
     with pytest.raises(ServedDrift, match="'inline', expected 'none'"):
         run(generator(qwen.spec, inline, tmp_path, ep=both), [req(qwen.spec, "a", "t17", thinking=False)])
     bare = FakeOpenRouter(reply=lambda b: {"content": "t41", "finish": "stop"})
-    with pytest.raises(ServedDrift, match="thinking-on request served with reasoning 'none'"):
-        run(generator(glm.spec, bare, tmp_path), [req(glm.spec, "a", "t17")])
+    kept = run(generator(glm.spec, bare, tmp_path), [req(glm.spec, "a", "t17")])["a"]   # one reply without reasoning:
+    assert kept.served["reasoning"] == "field" and kept.text.endswith("</think>t41")      # kept, empty reasoning block
+    six = [req(glm.spec, f"r{i}", "t17", seed=i) for i in range(6)]
+    with pytest.raises(ServedDrift, match="6 of 6 thinking-on replies returned no reasoning"):   # > 5 and > 5%: drift
+        run(generator(glm.spec, bare, tmp_path), six)
     hidden = endpoint(glm.spec.name, reasoning={"exclude": True}, reasoning_returned="none")
     res = run(generator(glm.spec, bare, tmp_path, ep=hidden), [req(glm.spec, "a", "t17")])["a"]
     assert res.served["reasoning"] == "none" and res.text == "</think>t41"
