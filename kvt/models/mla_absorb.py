@@ -113,6 +113,7 @@ def absorbed_forward(self: nn.Module, hidden_states: Tensor, position_embeddings
     k_pass, k_rot = past_key_values.update(k_pass, k_rot, self.layer_idx)   # [B, 1, T, C], [B, 1, T, r]
     T = k_pass.shape[2]
     mask = attention_mask[:, 0, :, :T]
+    lat, rk = k_pass[:, 0], k_rot[:, 0]
     dsa = hasattr(self, "skip_topk")
     topk = None
     if dsa:
@@ -123,9 +124,11 @@ def absorbed_forward(self: nn.Module, hidden_states: Tensor, position_embeddings
             topk = kwargs.get("prev_topk_indices")
             if topk is None:
                 raise ValueError("Shared DSA layers require top-k indices from a previous full indexer layer.")
-        selected = torch.zeros((bsz, seq, T), dtype=torch.bool, device=k_pass.device).scatter(-1, topk.long(), True)
-        mask = mask & selected
-    out = absorbed_attention(self, q_pass, q_rot, k_pass[:, 0], k_rot[:, 0], mask, hidden_states.dtype)
+        idx = topk.long()                                   # [B, 1, k] distinct columns: attend only those
+        lat = lat.gather(1, idx[:, 0, :, None].expand(-1, -1, lat.shape[-1]))
+        rk = rk.gather(1, idx[:, 0, :, None].expand(-1, -1, rk.shape[-1]))
+        mask = mask.gather(-1, idx)
+    out = absorbed_attention(self, q_pass, q_rot, lat, rk, mask, hidden_states.dtype)
     return (out, None, topk) if dsa else (out, None)
 
 
