@@ -206,6 +206,7 @@ class KLDistill:
             "best_kl": result.best_kl, "stopped_at": result.stopped_at, "stop_reason": result.stop_reason,
             "steps": cfg.optim.steps, "improved": result.best_step > 0, "selection": cfg.heldout.path,
             "n_train": len(train_ex), "n_heldout": len(held_ex), "trainable_slots": slots,
+            "rows_seen": min(len(train_ex), result.stopped_at * cfg.optim.eff_batch),
             "trainable_params": n_params, "speed": speed.record(),
         }
         if copy_frac is not None:

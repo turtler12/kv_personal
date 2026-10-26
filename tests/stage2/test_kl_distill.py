@@ -53,6 +53,7 @@ def test_base_returned_when_step0_wins(tmp_path: Path) -> None:
     cfg = distill_cfg(steps=4, rule="early_stop", patience=1, lr=50.0)      # absurd lr: every step is worse
     out, rec = KLDistill().train(cfg, base, make_ctx(src, tgt, train, held, root=tmp_path))
     assert rec["best_step"] == 0 and rec["stopped_at"] == 2 and not rec["improved"]
+    assert rec["rows_seen"] == min(rec["n_train"], 2 * cfg.optim.eff_batch)   # an early stop sees the leading rows
     for a, b in zip(_tensors(out), _tensors(base), strict=True):
         assert torch.allclose(a, b, atol=1e-6)
 

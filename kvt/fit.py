@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import socket
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal
@@ -477,6 +477,18 @@ def _stage2_data(fi: FitInputs) -> Stage2Data:
     return data
 
 
+def drop_lines(notes: Mapping[str, object], n_train: int, n_heldout: int, where: str = "") -> list[str]:
+    """One line per non-empty ``dropped_<reason>`` list in ``notes`` (nested per part), against the kept counts."""
+    out = []
+    for k, v in notes.items():
+        if isinstance(v, Mapping):
+            out += drop_lines(v, n_train, n_heldout, f"{where}{k} ")
+        elif k.startswith("dropped_") and isinstance(v, list | tuple) and v:
+            out.append(f"{where}{len(v)} rows dropped as {k[8:]} (kept {n_train} train / {n_heldout} held-out; "
+                       f"first {', '.join(map(str, v[:3]))})")
+    return out
+
+
 def _examples_key(fi: FitInputs) -> str | None:
     from kvt.evals.benches.sources import tokenizer_digest
 
@@ -790,6 +802,8 @@ def fit(fi: FitInputs, *, speed: SpeedConfig, stop: StopSignal, log: Callable[[s
     if m.stage2 is not None:
         data = stage2_data(fi)
         data_notes = dict(data.notes)
+        for line in drop_lines(data_notes, len(data.train), len(data.heldout)):
+            log(f"WARNING stage 2 data {pair.name}:{fi.name}: {line}")
         src, tgt = models()
         _, job2 = fi.resume_jobs["stage2"]
         ckpt2 = for_rank(Checkpoint(job2, {"base": digest, "data": data.sha, "examples": EXAMPLES_FORMAT}, owner=rkey))
@@ -799,7 +813,8 @@ def fit(fi: FitInputs, *, speed: SpeedConfig, stop: StopSignal, log: Callable[[s
         t0 = time.time()
         base = base.to("cpu")  # TrainableMap puts only this rank's shard on the GPU
         final, rec2 = stage2_plugin(m.stage2.kind)().train(m.stage2, base, s2ctx)
-        rec2 = {**dict(rec2), "seconds": round(time.time() - t0, 3), "data": data_notes}
+        rec2 = {**dict(rec2), "seconds": round(time.time() - t0, 3), "data": data_notes,
+                "examples": {"sha": data.sha, "format": EXAMPLES_FORMAT, "code": _code_digest(*EXAMPLES_CODE)}}
     trained = [m.stage1.docs.context_len] + ([m.stage2.data.context_len] if m.stage2 is not None else [])
     record = {"format": RECORD_FORMAT, "run_key": rkey, "pair": pair.name, "map_name": fi.name,
               "preset": pair.maps[fi.name].preset, "task": pair.maps[fi.name].task,
