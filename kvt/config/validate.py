@@ -336,6 +336,15 @@ def same_chat_conversations(a: ChatFormat, b: ChatFormat) -> bool:
     return unit_text(a, probe) == unit_text(b, probe)
 
 
+def pool_chat_options(root: Path | None = None) -> dict[str, dict[str, str]]:
+    """Pool pin -> the chat options its chats were rendered with (``[builds]`` ``chat_options``, else ``{}``)."""
+    from kvt.config.load import config_root, read_toml
+
+    d = (config_root() if root is None else Path(root)) / "pools"
+    return {pin: {str(k): str(x) for k, x in (v.get("chat_options", {}) if isinstance(v, Mapping) else {}).items()}
+            for p in sorted(d.glob("*.toml")) for pin, v in read_toml(p).get("builds", {}).items()}  # type: ignore[union-attr]
+
+
 def pool_multichat(root: Path | None = None) -> set[str]:
     """The pool pins whose rule has the ``multichat`` family."""
     from kvt.config.load import config_root, read_toml
@@ -365,7 +374,7 @@ def check_data_tokenizers(pair: PairConfig, *, eval_ids: Iterable[str], models: 
     every = {**load_models(root=root), **models}
     rcv = every[pair.receiver]
     builds, dt, chats = pool_builds(root), data_tokenizers(root), pool_chat_formats(root)
-    multi = pool_multichat(root)
+    multi, chat_opts = pool_multichat(root), pool_chat_options(root)
     recorded = dt.get("fingerprints", {})
     out: list[str] = []
 
@@ -397,7 +406,13 @@ def check_data_tokenizers(pair: PairConfig, *, eval_ids: Iterable[str], models: 
         if how == "none":
             return
         if how == "model" and who in every:
-            fmt, label = for_spec(every[who]), f"{who}'s chat format"
+            opts = chat_opts.get(name, {})
+            if opts != dict(rcv.chat_options):
+                out.append(f"{what}: pool {name} rendered its chats with chat_options {opts} (configs/pools [builds]), "
+                           f"not the receiver {rcv.name}'s {dict(rcv.chat_options)}: build a new pin with the "
+                           "receiver's options and name it in the pair's [data]")
+                return
+            fmt, label = chat_format(every[who].chat, opts), f"{who}'s chat format"
         elif how == "format" and who:
             fmt, label = chat_format(who, {}), f"the {who} chat format (its units pin's)"
         else:

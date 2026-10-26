@@ -132,12 +132,16 @@ def test_builds_table_names_a_units_pin(tmp_path: Path) -> None:
     (root / "pools").mkdir(parents=True)
     shutil.copy(paths.configs_dir() / "globals.toml", root / "globals.toml")
     text = (paths.configs_dir() / "pools" / "generic-mix-v2.toml").read_text()
-    text = text.replace('"generic-mix-v2-glm5.3" = "glm5.3"',
-                        '"generic-mix-v2-glm5.3" = { model = "glm5.3", units = "units-glm" }')
+    old = '"generic-mix-v2-glm5.3" = { model = "glm5.3", chat_options = { effort = "high" } }'
+    assert old in text
+    text = text.replace(old, '"generic-mix-v2-glm5.3" = { model = "glm5.3", units = "units-glm", '
+                             'chat_options = { effort = "high" } }')
     (root / "pools" / "x.toml").write_text(text)
     r = P.load_rule("x", root=root)
     assert r.builds["generic-mix-v2-glm5.3"] == "glm5.3" and r.units_for("generic-mix-v2-glm5.3") == "units-glm"
     assert r.units_for("generic-mix-v2-qwen3.5") == "generic-mix-units-v1"
+    assert r.chat_options_for("generic-mix-v2-glm5.3") == {"effort": "high"} and r.chat_options_for(
+        "generic-mix-v2-qwen3.5") == {}
     (root / "pools" / "x.toml").write_text(text.replace('units = "units-glm"', 'unit = "units-glm"'))
     with pytest.raises(ValueError, match="model name or"):
         P.load_rule("x", root=root)

@@ -54,6 +54,7 @@ class PoolRule:
     retrieval: Mapping[str, Any] | None = None   # the synthetic 'retrieval' family
     chat_render: str | None = None        # "receiver": re-render chat units in the build model's format
     build_units: Mapping[str, str] = field(default_factory=dict)   # pool pin -> its own units pin
+    build_chat_options: Mapping[str, Mapping[str, str]] = field(default_factory=dict)   # pool pin -> render options
     mode: str = "packed"                  # "packed" | "natural" (one unit = one doc)
     sides: tuple[str, ...] | None = None  # natural: only units on these sides
     doc_tokens_rule: str | None = None    # natural: "L1" = resolved per build
@@ -66,6 +67,10 @@ class PoolRule:
     def units_for(self, pin: str) -> str:
         """The units pin a build reads."""
         return self.build_units.get(pin, self.units)
+
+    def chat_options_for(self, pin: str) -> dict[str, str]:
+        """The chat options build ``pin`` renders its chats with (``{}`` unless its ``[builds]`` entry records some)."""
+        return dict(self.build_chat_options.get(pin, {}))
 
     def key(self, row: int, example_id: str, text: str, text_sha256: str | None = None) -> str:
         """The selection key; ``text_sha256`` = sha256 hex of ``text.strip()`` when known."""
@@ -114,19 +119,24 @@ MULTICHAT_RULE = ("the multichat family: every conversation of the units pin (kv
 MULTICHAT_FAMILY = "multichat"
 
 
-def _builds(name: str, raw: Mapping[str, Any]) -> tuple[dict[str, str], dict[str, str]]:
-    """(pool pin -> model, pool pin -> units pin) of a ``[builds]`` table of names or ``{model, units}``."""
-    models, units = {}, {}
+def _builds(name: str, raw: Mapping[str, Any]) -> tuple[dict[str, str], dict[str, str], dict[str, dict[str, str]]]:
+    """(pool pin -> model, -> units pin, -> chat options) of a ``[builds]`` table of names or
+    ``{model, units, chat_options}``."""
+    models, units, options = {}, {}, {}
     for pin, v in raw.items():
         if isinstance(v, Mapping):
-            if set(v) - {"model", "units"} or not isinstance(v.get("model"), str):
-                raise ValueError(f"pools/{name}.toml: [builds] {pin!r} must be a model name or {{model, units}}")
+            if (set(v) - {"model", "units", "chat_options"} or not isinstance(v.get("model"), str)
+                    or not isinstance(v.get("chat_options", {}), Mapping)):
+                raise ValueError(f"pools/{name}.toml: [builds] {pin!r} must be a model name or "
+                                 "{model, units, chat_options}")
             models[pin] = str(v["model"])
             if "units" in v:
                 units[pin] = str(v["units"])
+            if "chat_options" in v:
+                options[pin] = {str(k): str(x) for k, x in v["chat_options"].items()}
         else:
             models[pin] = str(v)
-    return models, units
+    return models, units, options
 
 
 def load_rule(name: str = "generic-mix-v1", *, root: Path | None = None) -> PoolRule:
@@ -134,7 +144,7 @@ def load_rule(name: str = "generic-mix-v1", *, root: Path | None = None) -> Pool
     from kvt.config.load import load_globals, read_toml
 
     d = read_toml((root or paths.configs_dir()) / "pools" / f"{name}.toml")
-    builds, build_units = _builds(name, d["builds"])  # type: ignore[arg-type]
+    builds, build_units, build_options = _builds(name, d["builds"])  # type: ignore[arg-type]
     chat_render = d.get("chat_render")
     if chat_render not in (None, "receiver"):
         raise ValueError(f"pools/{name}.toml: chat_render must be \"receiver\" (or absent), got {chat_render!r}")
@@ -160,7 +170,7 @@ def load_rule(name: str = "generic-mix-v1", *, root: Path | None = None) -> Pool
         return PoolRule(units=str(d["units"]), families=fams, sources=srcs, docs_per_family=int(d["docs_per_family"]),
                         doc_tokens=dt if isinstance(dt, int) else 0, joiner="", max_chars=0,
                         selection={"namespace": load_globals(root=root).docs.namespace, **sel},
-                        builds=builds, build_units=build_units,
+                        builds=builds, build_units=build_units, build_chat_options=build_options,
                         mode=mode, sides=None if sides is None else tuple(str(s) for s in sides),  # type: ignore
                         doc_tokens_rule=dt if isinstance(dt, str) else None)
     mc = d.get("multichat")
@@ -174,7 +184,7 @@ def load_rule(name: str = "generic-mix-v1", *, root: Path | None = None) -> Pool
     return PoolRule(units=str(d["units"]), families=fams, sources=srcs, docs_per_family=int(d["docs_per_family"]),
                     doc_tokens=int(d["doc_tokens"]), joiner=str(d["joiner"]), max_chars=int(d["max_chars"]),
                     selection={"namespace": load_globals(root=root).docs.namespace, **sel},
-                    builds=builds, build_units=build_units,
+                    builds=builds, build_units=build_units, build_chat_options=build_options,
                     retrieval=dict(d["retrieval"]) if "retrieval" in d else None,  # type: ignore[call-overload]
                     chat_render=None if chat_render is None else str(chat_render),
                     multichat=None if mc is None else {k: str(v) for k, v in mc.items()})  # type: ignore[union-attr]
@@ -879,13 +889,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     if why is not None:
         ap.error(f"pool build {a.pin!r} (rule {a.rule}): {why}")
     from kvt.config.load import load_model
-    from kvt.models.chat import for_spec
+    from kvt.models.chat import chat_format
     from kvt.models.registry import load_tokenizer, tokenizer_fingerprint
 
     spec = load_model(rule.builds[a.pin])
     tok = load_tokenizer(spec, cache_dir=a.cache_dir)
     out = build(a.pin, tok, {"model": spec.name, "id": f"{spec.tokenizer_id}@{spec.tokenizer_revision}",
-                             "fingerprint": tokenizer_fingerprint(tok)}, rule, fmt=for_spec(spec), jobs=a.jobs)
+                             "fingerprint": tokenizer_fingerprint(tok)}, rule,
+                fmt=chat_format(spec.chat, rule.chat_options_for(a.pin)) if rule.chat_render or rule.multichat else None,
+                jobs=a.jobs)
     print(json.dumps(out, indent=1))
     for f, s in out.get("shortfalls", {}).items():
         print(f"SHORTFALL {a.pin} {f}: {s['found']} of {s['wanted']} docs reach {out['doc_tokens']} tokens",

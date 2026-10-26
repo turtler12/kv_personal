@@ -13,6 +13,6 @@ chat_render = "receiver"
 # pool pin -> the model whose tokenizer counts docs and renders chat units. The Qwen3.5 build serves Qwen3.8 pairs too.
 [builds]
 "generic-mix-v2-mistral-128b" = "mistral-128b"
-"generic-mix-v2-glm5.3" = "glm5.3"
+"generic-mix-v2-glm5.3" = { model = "glm5.3", chat_options = { effort = "high" } }
 "generic-mix-v2-qwen3.5" = "qwen3.5-4b"
 "generic-mix-v2-gemma4" = "gemma-4-31b"          # Gemma-4-E2B / -E4B / -31B share one tokenizer

@@ -14,7 +14,7 @@ multichat = { units = "wildchat-multichat-units-v1", order = "longest" }
 [builds]
 "generic-mix-v3-qwen3" = "qwen3-1.7b"              # every Qwen3 size: one tokenizer, one chat format
 "generic-mix-v3-qwen3.5" = "qwen3.5-4b"            # Qwen3.5 sizes share one tokenizer and format
-"generic-mix-v3-qwen3.8" = "qwen3.8-27b"
+"generic-mix-v3-qwen3.8" = { model = "qwen3.8-27b", chat_options = { reasoning_effort = "xhigh" } }
 "generic-mix-v3-gemma4" = "gemma-4-31b"            # Gemma-4-E2B / -E4B / -31B share one tokenizer
 "generic-mix-v3-mistral-128b" = "mistral-128b"
-"generic-mix-v3-glm5.3" = "glm5.3"
+"generic-mix-v3-glm5.3" = { model = "glm5.3", chat_options = { effort = "high" } }
