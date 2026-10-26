@@ -1,0 +1,271 @@
+#!/bin/bash
+# vLLM 0.32.0 (cu130) side venv for the GLM-5.3 injection engine, separate from the kvt venv (uv.lock untouched):
+# torch 2.13.0+cu130, flashinfer 0.7.0.post1 + its sm103a JIT cache + cubins, and the CUDA 13.0 nvcc/crt/nvvm/cccl that
+# DeepGEMM's JIT needs (nvcc >= 12.9; the pod's /usr/local/cuda is 12.8). Every wheel pinned + sha256-checked, fetched
+# with ranged connections (fetch_wheels.py), installed --no-deps --no-index, then `uv pip check` + CPU-only imports.
+#   bash scripts/venv/install_vllm.sh [DEST=/root/venv-vllm]      then: source DEST/env.sh
+set -euo pipefail
+HERE=$(cd "$(dirname "$0")" && pwd)
+DEST=${1:-/root/venv-vllm}
+PY=${PYTHON:-/usr/bin/python3.12}
+WHEELS=${VLLM_WHEELS:-/root/vllm-wheels}
+case "$DEST$WHEELS" in */workspace*) echo "install_vllm: keep the venv and wheels on local disk, not /workspace" >&2; exit 1;; esac
+say() { echo "$(date -u +%FT%TZ) install_vllm: $*"; }
+
+# Resolved by `uv pip compile` (python 3.12, x86_64-manylinux_2_39, extra indexes download.pytorch.org/whl/cu130 +
+# pypi.nvidia.com, unsafe-best-match) from: vllm 0.32.0 wheel, torch==2.13.0+cu130, torchvision==0.28.0+cu130,
+# torchaudio==2.11.0+cu130, and the CUDA 13.0 toolchain pinned to torch's runtime (nvidia-cuda-nvcc / -crt / nvvm /
+# nvjitlink 13.0.88, nvidia-cuda-cccl 13.0.85; unpinned they resolve to 13.4, newer than the pod driver's CUDA 13.2).
+# flashinfer-python comes from GitHub (same sha256 as PyPI), as do flashinfer-cubin and flashinfer-jit-cache (cu130),
+# whose meta wheel requires all six arch providers (sm103a is the B300 one). <sha256> <size> <url>:
+LIST=$(mktemp)
+trap 'rm -f "$LIST"' EXIT
+cat > "$LIST" << 'WHEELS_EOF'
+5e2ecdc5b0baf72921c288486417ca82778456a448e4fe60b62ee43c0dfc8611 326518482 https://github.com/vllm-project/vllm/releases/download/v0.32.0/vllm-0.32.0-cp38-abi3-manylinux_2_28_x86_64.whl
+c7adf826568d61fc1b7d3aadd4cae387a35a138bfc08e2deca2f34ecfa280716 33659854 https://github.com/flashinfer-ai/flashinfer/releases/download/v0.7.0.post1/flashinfer_python-0.7.0.post1-py3-none-any.whl
+cd1e327d17be3e9683595d9461e1cf594a069923c940a5c91e7ed809dd7f8f1f 279669922 https://github.com/flashinfer-ai/flashinfer/releases/download/v0.7.0.post1/flashinfer_jit_cache_sm103a-0.7.0.post1%2Bcu130-cp39-abi3-manylinux_2_28_x86_64.whl
+f5b5fbf6e914b358219b845ed3ee586ffc1ae3c9768c8b135115ac14afbceed3 1567127950 https://github.com/flashinfer-ai/flashinfer/releases/download/v0.7.0.post1/flashinfer_cubin-0.7.0.post1-py3-none-any.whl
+9630eeb32396adb89ce8ffa8465fedd14549eb2e2ad3aff182d9e69be4a12075 4520 https://github.com/flashinfer-ai/flashinfer/releases/download/v0.7.0.post1/flashinfer_jit_cache-0.7.0.post1%2Bcu130-cp39-abi3-manylinux_2_28_x86_64.whl
+3654aad2bbaebf7ede45590e5fc241035fec92219e505ea2d2d8b77b0d88ee91 273415068 https://github.com/flashinfer-ai/flashinfer/releases/download/v0.7.0.post1/flashinfer_jit_cache_sm100a-0.7.0.post1%2Bcu130-cp39-abi3-manylinux_2_28_x86_64.whl
+1c8b5a3614fdc9ad4f0e26502c5438657e28d667d165b05ff0383ca8d208568f 187185457 https://github.com/flashinfer-ai/flashinfer/releases/download/v0.7.0.post1/flashinfer_jit_cache_sm120f-0.7.0.post1%2Bcu130-cp39-abi3-manylinux_2_28_x86_64.whl
+b142aef0b32682a80ff2fd55aa74630678820776ffe03ecc183f4a01ada1c02a 115918738 https://github.com/flashinfer-ai/flashinfer/releases/download/v0.7.0.post1/flashinfer_jit_cache_sm80-0.7.0.post1%2Bcu130-cp39-abi3-manylinux_2_28_x86_64.whl
+056a86546f8970ad4f345eecc4cccb3f36e9b4491109a26cc0fcc3703578a0ca 113830506 https://github.com/flashinfer-ai/flashinfer/releases/download/v0.7.0.post1/flashinfer_jit_cache_sm89-0.7.0.post1%2Bcu130-cp39-abi3-manylinux_2_28_x86_64.whl
+9f6398cf38d3d772ce9244f5c7882ee572ec3dbcb495313839d6f908b1ea3ea6 294139412 https://github.com/flashinfer-ai/flashinfer/releases/download/v0.7.0.post1/flashinfer_jit_cache_sm90a-0.7.0.post1%2Bcu130-cp39-abi3-manylinux_2_28_x86_64.whl
+8db7338e6895c3d4bd89a02ff4209507d1f0cf2ffeb3b898538b5a07d1ea8c1e 0 https://download-r2.pytorch.org/whl/cu130/torch-2.13.0%2Bcu130-cp312-cp312-manylinux_2_28_x86_64.whl
+3fba988f4301fe13547fe5e99c76d9ae36a27e19ded82eeffed9d2456e12edef 0 https://download-r2.pytorch.org/whl/cu130/torchaudio-2.11.0%2Bcu130-cp312-cp312-manylinux_2_28_x86_64.whl
+8a0008d34ccc4e81066b97ff0ae5a34c676bfdf3464baf40c01b320dc9a45ce0 0 https://download-r2.pytorch.org/whl/cu130/torchvision-0.28.0%2Bcu130-cp312-cp312-manylinux_2_28_x86_64.whl
+225910e79149807de74a0ca63160aa285956a8d64a2951d558997c57e2584ae1 0 https://download-r2.pytorch.org/whl/triton-3.7.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+ec006a0091ecaae6f3f77d8856e1948759359c019dfd0fac2f5124d6d54c2c3b 0 https://download.pytorch.org/whl/cu130/torchcodec-0.17.0%2Bcu130-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67 0 https://download.pytorch.org/whl/jinja2-3.1.6-py3-none-any.whl
+63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86 37515 https://files.pythonhosted.org/packages/04/4b/29cac41a4d98d144bf5f6d33995617b185d14b22401f75ca86f384e87ff1/h11-0.16.0-py3-none-any.whl
+2f95404bdee7f9d2d529c7de56c7bd86d014d774d8fbf137810e0167f8a492bf 12155 https://files.pythonhosted.org/packages/04/69/6af86ff66492b481c6a4c05dcfd68beb47ed8ba046440a26a2aac76b95c7/opentelemetry_exporter_http_transport-0.66b1-py3-none-any.whl
+59e13344a9f3651aa201a03e2bee815a3bf43a4baf1f9ff8a9b62a840ce25fac 307707 https://files.pythonhosted.org/packages/05/6d/78dc67a9e779e594b49bf62604034d3a6aa428a55afc729cafda4b7333e1/googleapis_common_protos-1.76.0-py3-none-any.whl
+e50022f28b82a86313e54501317a1db64bf8f8d036ff8cfe5ca7e47675454aff 123312 https://files.pythonhosted.org/packages/07/ea/2e31b67051e91a133189e9c000c222502ddc6969856416de0d095de4c0b0/typer-0.27.3-py3-none-any.whl
+47f4f65713120bc3a69feb022981a38db9e557aedf88dbd72077f20588caa12b 125666 https://files.pythonhosted.org/packages/07/ef/6eabeb251d2a0598cb5f9a274159e05ae07a1e3fe6a1473bf6035793252a/model_hosting_container_standards-0.1.16-py3-none-any.whl
+31a33c10c8e1e10422bfd431aeb5d351c7cf7fa671e3c4df004162264b28220c 61595 https://files.pythonhosted.org/packages/0c/29/0348de65b8cc732daa3e33e67806420b2ae89bdce2b04af740289c5c6c8c/loguru-0.7.3-py3-none-any.whl
+deb0b3882626832361dd0fcee1f4ef1c6e2a7aaa4165e51c86ae0bab95caccd6 808091 https://files.pythonhosted.org/packages/0c/dc/a58f3c205d2934453ba643d0064d2735f359f736af2d15bc00dbf774e4d4/fastar-0.12.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+0bcb763fddafba410f35cbde226aa7f8514b9fb82eb05a0c85f6588d1c13f8db 320736 https://files.pythonhosted.org/packages/0e/65/5e726c372da8a5e35022a94388b12252710aad0c2351699c3d76ae8dba78/supervisor-4.3.0-py2.py3-none-any.whl
+9a4aedb833c3c1b49214d04d44d3032ab7a9135f7c1d29a549b4ff78fd82fda9 354822 https://files.pythonhosted.org/packages/10/02/cdcc9b7c051786a103c3b09e1003a82fa0c66bcb91ffbdabcfbf7b4163b9/dnspython-2.9.0-py3-none-any.whl
+4ddfe8b667889b9be5990ae674b13f0db0a9eb61972306038d0140a1da0f0b87 7361507 https://files.pythonhosted.org/packages/10/1e/4be389b352c79fc6a457ca8bfda6b0b5e8a1e0ed8eaca21f7a2d1a40a7c5/grpcio-1.85.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+6152fdbbf9a77fdec97731721bebf7c4c44f7c29b424b0065826173efc7ed101 132079 https://files.pythonhosted.org/packages/12/b8/4bd346e22b28902df4d651910f5242c28d84e4a5c2435ca5c3f797ed7e2e/anyio-4.15.1-py3-none-any.whl
+a5663118de4908c91729bea0acadca56526eb2698e83de10cd116ae0f4e97c64 20419 https://files.pythonhosted.org/packages/14/2f/967ba146e6d58cf6a652da73885f52fc68001525b4197effc174321d70b4/jmespath-1.1.0-py3-none-any.whl
+7b4d8bfe92e1ad984e94db262671ef33ce2ecfe0a44f79c5ea1c2816d8397a1f 151477 https://files.pythonhosted.org/packages/14/56/495ed0feea7c332e02bbf23fa565aee3a176fe463c81ff7cc85afc01817e/tokenspeed_mla-0.2.15-py3-none-any.whl
+1722ea2bddae5628ace25f2aa685b69978ef533123e5638cfbddb999e0100ec1 79526 https://files.pythonhosted.org/packages/17/c1/3226e6d7f5a4f736f38ac11a6fbb262d701889802595cdb0f53a885ac2e0/pydantic_extra_types-2.11.1-py3-none-any.whl
+ceec951d29a74309984e3be0fe7f5f56c1362434cd937abd517b259a60908b1e 3074809 https://files.pythonhosted.org/packages/1a/64/d74336f22242ef94356a456057d4ff1be7c1bc9c7dbc867171c6982a5512/llguidance-1.7.6-cp39-abi3-manylinux_2_31_x86_64.whl
+5cb864b8a55f3b0b6d95dca81af85abd702496265971d8c44366eb68c8851154 93285278 https://files.pythonhosted.org/packages/1c/79/ffd666bee268dc27ee34ed471e43f0357f9154c93d5180381861f8673c21/tokenspeed_triton-3.9.10.post20261008-cp312-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+addeda51556dac7c1a2f14cda62db8b621cd12afba3091d03a96c72932387eab 371261 https://files.pythonhosted.org/packages/1d/6d/b26eb1e75395925b3a142ed351cbed2ec8212f5c9d937aee3df32c701baa/rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+b31553efa588ae44bc306f863c785c5333a9ecc091248c6ee68b4b6c87fdedfb 60256 https://files.pythonhosted.org/packages/1e/41/f7dcf80b81ee8e71c1a2b59f14208bc723edbd89ed027a73b175abf6348e/opentelemetry_api-1.45.1-py3-none-any.whl
+1e1ce33e978ae97fcfcff5638477032b801c46c7c65cf717f95fbc2248f79a9d 120019 https://files.pythonhosted.org/packages/1e/77/dc8c558f7593132cf8fefec57c4f60c83b16941c574ac5f619abb3ae7933/dill-0.4.1-py3-none-any.whl
+dd0c44c089d16453e8ae31a3877a0054d7a2314caaa81f5e0541b9b1734b2377 368664 https://files.pythonhosted.org/packages/20/d7/4a2878f128df729db3ca04e71bfce26405cc2e0c9ebe19c592feeb4c61b9/mcp-2.3.0-py3-none-any.whl
+7e103a6f203f505b8b8b8e5c931cc407c95b61556512d4921c1ddc0b3f41b08e 29268352 https://files.pythonhosted.org/packages/21/c9/bb51a96af0091324c81b803f16c49f719f9f6ea0b0bb52200f5c97ec4892/z3_solver-4.15.4.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+39ab5894d971f9ac68baa6eca5c50387db579cfcacf36ae8df3feceb1815e6d0 807783 https://files.pythonhosted.org/packages/26/83/d2fbd2e4e3afb1167daa825187d196f313cbaa1a4768f311fb041bb0e3d2/regex-2026.9.29-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
+fd6f3f93c9a0a7cc2788ee63fb763353d4bd2e89b0751bc78fcf7dda00bea774 516040 https://files.pythonhosted.org/packages/28/50/f203ff3a3ddfe19308efc83c5a3a29ed02bf786732ec35e68bf9162f3365/safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+3bb2060c240c4507f334965a8948dbeeb22007560d797f6debd92346c0b620cb 2341426 https://files.pythonhosted.org/packages/29/29/3a04944407207a5d214879ca5ca33c2bd3e65199a4e927051c1bdaaa4d50/outlines_core-0.2.14-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+54058201ac7087911181bfec4af6091bb59380360f069276601256a76af08193 65638 https://files.pythonhosted.org/packages/2a/09/f8d8f8f31e4483c10a906437b4ce31bdf3d6d417b73fe33f1a8b59e34228/einops-0.8.2-py3-none-any.whl
+d909fcccc110f8c7faf814ca82a9a4d816bc5a6dbfea25d6591d6985b8ba59ad 73517 https://files.pythonhosted.org/packages/2a/39/e50c7c3a983047577ee07d2a9e53faf5a69493943ec3f6a384bdc792deb2/httpx-0.28.1-py3-none-any.whl
+d5d71ce6bc6a724d32df268cfd17910f56af1f4afe9056e4e7361105c2d92a2a 2352786 https://files.pythonhosted.org/packages/2c/2d/4ea68bbaf0b34aed51dc08431631ed770ddb8b3137252df1b5a592d41299/openai-3.38.0-py3-none-any.whl
+4045b096735bb2523e0d874039a55994c1b390620d547c4a0d4f43b9a106177b 1311291 https://files.pythonhosted.org/packages/2c/2e/bab212484b84c296974168021693278f8d73d87ebccc4a6cc04e5ae2a061/xgrammar-0.2.8-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+381329a9f99628c9069361716891d34ad94af76e461dcb0335825aecc7692231 26766 https://files.pythonhosted.org/packages/2c/58/ca301544e1fa93ed4f80d724bf5b194f6e4b945841c5bfd555878eea9fcb/referencing-0.37.0-py3-none-any.whl
+c2276486b02f0f1b90be155f2c8ba4a8e194d42775786db622faccd652d8e80c 111036 https://files.pythonhosted.org/packages/2d/00/d90b10b962b4277f5e64a78b6609968859ff86889f5b898c1a778c06ec00/lark-1.2.2-py3-none-any.whl
+94029f92f3dc4289b376e1213f0d6cc7c30d4f32de7e47b5effc6dc754ab9ce9 108653 https://files.pythonhosted.org/packages/30/96/0e527b3aa93c0ade8b4edc959eb064df49f816469d4781312374b4ce1bab/fastapi_cloud_cli-0.26.0-py3-none-any.whl
+e9b54de76e530bb6cf0ccd036787103acb58fd42ba930ea8bf948ddbaa2f61d1 135082 https://files.pythonhosted.org/packages/32/d1/a3652fe2c19134d0d15922177821d863cbd7e842d53a21bbe7e8e3a1b5ac/certifi-2026.10.23-py3-none-any.whl
+4a1b89b508f7efb8ffb4eee8a6e69e0452d9b080cae130146025c64fbe9fa9aa 211714 https://files.pythonhosted.org/packages/35/63/6edf0415b072fff0bf8b546074dea3f0f9b148e49b601ac98bdc60a76c68/compressed_tensors-0.17.0-py3-none-any.whl
+9195d967ec791692a04438115466764fb8b9a27b31f14a760437694f40d6b454 488106 https://files.pythonhosted.org/packages/35/ea/a56b9fe5066f3537b7882f77e9c5dfb26d8c2eefdaed9b5fc73d57b4dc22/pydantic-2.14.1-py3-none-any.whl
+ef3910d32b36ccbaf62390189759bd43a8109885e2d50b738ed9c9b255bf5cb5 6730 https://files.pythonhosted.org/packages/36/e1/68c28d7da4482ce882a640b2c61405a78284c0a3a17a4db125647189b0b7/opentelemetry_exporter_otlp-1.45.1-py3-none-any.whl
+505bdb0f318731d45f1f712071fc781a8981f6847a31c902c9f5e652d4f67faf 87427 https://files.pythonhosted.org/packages/38/0c/b54a4fdd7f90a3af8b02ebc9ce6712c2c208b7926a2f7bad95c33ebbe943/uvicorn-0.54.0-py3-none-any.whl
+33424c686b291c7682b5816fe9320466dbc0a457ef7e15c273c804a2d70fea70 381348 https://files.pythonhosted.org/packages/38/e3/0578c88bf4c268db7f529620788a6db9478927b1c1412ca2c19124bba864/blake3-1.0.11-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+376851d22bcf9d650a5c3090bb83e6cf9e895fbf0595369fa4cd43c1f69b5f87 3396193 https://files.pythonhosted.org/packages/3a/40/6706b82693715581457c6d5423eaa7faae576bb0526c5738a57085eb4449/tokenizers-0.23.3-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+cf8085203d83abbf2ea37edfb4b007cf1de521ab1cd29b46935f611d68c80d7d 2731897 https://files.pythonhosted.org/packages/3a/e4/b3b9feac988f3b401789ab6e4f810487e2a844a5fc8dd3021e7a21f930ff/fastsafetensors-0.5.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+30f5313340da4e8f1b440d1910b92a5bc3ccbb6b4ba70ec2b8395bc921f418f5 80771 https://files.pythonhosted.org/packages/3c/74/fdf926afe145d8629c4b2ff57f4ea1d64ed7abc4d84d97463b2517a2547e/pydantic_settings-2.16.1-py3-none-any.whl
+c212d02fd072c5845d39b4699eb65efa827b79a5cf7fecc9f468f8cad2b8540f 94689 https://files.pythonhosted.org/packages/3d/3a/62fb28ff3ec4f98240a6971cb1d1f08599734111328985a7b12c998a9aaa/pybase64-1.5.1-cp312-cp312-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl
+c14d568d31a322e8ed7e9735f6e355608a23cc6ff4b5da843515089dae4cbf5f 150188 https://files.pythonhosted.org/packages/3d/43/2d8abf1ff74ed9a0372021e61e9fc660f850e0cde9aced66ca1b97da77b0/ijson-3.6.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
+a7f391838e8adcf1f2fe71561d9e5a9f74ea7ffa5052eb2db329aac677383136 225795 https://files.pythonhosted.org/packages/3d/9c/91889c8c62fb7d16cd58e3074473a259303d6229bf0ce496aec87e66f3dc/websockets-17.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl
+117bac03a25ede5df5440e855b32d556049ca169ead221505badf432fed4b101 5302 https://files.pythonhosted.org/packages/3e/30/e900b21425a860e195f32e37657aa1f7c7f2b1bfb26f03ca209b90933c06/annotated_doc-0.0.5-py3-none-any.whl
+aa6a3984f9276f307933d42dc6f58b6efc821a5ecafbc8d1bb5993a066767622 2216980 https://files.pythonhosted.org/packages/3f/29/eb3558ab6bf252a07ac41c76ac5b0ea24a0aa0c23f87a40aaf31a5f8dba4/anthropic-2.3.0-py3-none-any.whl
+98802fee3a11ee76ecaca44429fda8a41bff98b00a0f2838151b113f210cc6fe 18437 https://files.pythonhosted.org/packages/41/45/1a4ed80516f02155c51f51e8cedb3c1902296743db0bbc66608a0db2814f/jsonschema_specifications-2025.9.1-py3-none-any.whl
+145119e5eabcf80cbb13844a6b50a85c68bf99d376f8ed771e2a3c3b03e653ae 10877 https://files.pythonhosted.org/packages/42/32/658973117bf0fd82a24abbfb94fe73a5e86216e49342985e10acce54775a/partial_json_parser-0.2.1.1.post7-py3-none-any.whl
+1fb8c1a3480c130c3a6422d5f16f3cad6552bf08c2089dd288ba7134649183b5 516796 https://files.pythonhosted.org/packages/43/50/6bd8600b4843f0a9d939e0cc0f4160f4c727bd6c69e4f7e294a1caa93db8/multidict-7.2.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
+a0b2b9fe80bbcd81a6647ff13108738cfb482d481d826cc0e02f5b35e5c88d2c 0 https://files.pythonhosted.org/packages/43/e3/7d92a15f894aa0c9c4b49b8ee9ac9850d6e63b03c9c32c0367a13ae62209/mpmath-1.3.0-py3-none-any.whl
+b9f40b2cff3f7891ca0610b3ae4fc6ec723fd326b04bb659819aaeb821a0fc7d 19649 https://files.pythonhosted.org/packages/44/b9/91a2246e6cf01b7ccb14479803c8a50f9c258ae5c6a0f16ba3294820632b/prometheus_fastapi_instrumentator-8.1.0-py3-none-any.whl
+481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8 0 https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl
+99c401861c5bb3a57f7d6423ea7ed4352cd57aa3f04f4fbe9f3e3e4564a10f08 230377 https://files.pythonhosted.org/packages/4a/cc/aa1a47f8c92280d37498a5ea56a2a36606d034383e3e6472d64cbb56cf85/msgspec-0.22.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
+2843f084cdc94dedacd8b257a395a2b71b8a3dc7fc99711b148bf1d161983128 2697683 https://files.pythonhosted.org/packages/4d/18/95569107ee83619d61a3bb0d28743a0599f85c5161981e3e098c82c2b185/apache_tvm_ffi-0.1.11-cp312-abi3-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl
+e42ecb789d2fc5d8145e3dadc3e2991c9f18cd166d7c7514e234702540274b76 19492 https://files.pythonhosted.org/packages/4d/46/2d1da202f1e17c81aae7efcf702898d524b46709e4d3e2bf1f7f8ca8fbc6/opentelemetry_exporter_otlp_proto_grpc-1.45.1-py3-none-any.whl
+8e124f974786f831d6043728e38296969d3579db8896fe004682f5758e613581 22985 https://files.pythonhosted.org/packages/4f/a7/aeedb5140afa41fc74c225e9184ab96723a6e873b6ee1c9fede7283456d8/markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
+9033308cc26b678784a27b096aab1541b9e698d785c3e9918b691ccd458d88df 19132 https://files.pythonhosted.org/packages/4f/bd/bd8f45fbdf05ce06dbadda61bf0a09844bb0cf0a048d7f5c4a368d437e24/cachetools-7.2.5-py3-none-any.whl
+42d59d631f7768a1028a64c7ff581a9bf7519804daf91fc5b6c56e30eec5e193 33860 https://files.pythonhosted.org/packages/50/ca/44de4e75f8aadc457f0634be3b542815078ded46dca30efb960edeecad6e/pyjwt-2.15.1-py3-none-any.whl
+7896eea257fe497a2b7134474d909156c6744ce8da35bce88011a960e008aa0d 1204197 https://files.pythonhosted.org/packages/51/11/9976ad86980a00cdef05e730a0127a2578a1bc6d11644d8d47246de2eb26/tiktoken-0.14.0-cp312-cp312-manylinux_2_28_x86_64.whl
+090865d8ce7a03986755a3ce711b7dd0d4b44eb14ab74368b717f3fad1180208 4532597 https://files.pythonhosted.org/packages/51/27/c1d2f9fa977f8f42ea294604166df10e0027e6dc6cd17f85ede386c9bf36/uvloop-0.23.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
+9aaaedaefaf06d8b206278cf8b5012bc897f485a874503501e12d776df78951c 19017 https://files.pythonhosted.org/packages/51/e9/3a7820be2bb0fe53b6bc9c3be26d3d1158004e4c3ab953aa6840b955b1e9/truststore-0.10.5-py3-none-any.whl
+959bf4adf6fe1308e4bd739e722236b0d1ec8392e2cefad33ff70c311380b9b6 58132 https://files.pythonhosted.org/packages/53/a1/1681dfa1c904d4e3e72e51b55a0ff012d50b766843ef832d584abe2113c6/nvidia_ml_py-13.615.71-py3-none-any.whl
+25aeb22bd261543b4898a73824026d96770e5351209c7d07a0b1314762b1f6e4 11250 https://files.pythonhosted.org/packages/55/22/41fb05f1dc5fda2c468e05a41814c20859016c85117b66c8a257cae814f6/opentelemetry_semantic_conventions_ai-0.5.1-py3-none-any.whl
+255bc9599cf7748b4b1a446ccc735421bd08a2ae529a8b88597d3de5664ee360 125251 https://files.pythonhosted.org/packages/58/50/6c0d534c5f134586a8e1ba4e330569e32f057e33372ae556463212fb4cd3/click-8.5.0-py3-none-any.whl
+ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c 69583 https://files.pythonhosted.org/packages/58/a2/bb081bab032533a855d44de1d56f8e8426114ff1ba5d1f07a438a0a654f8/idna-3.20-py3-none-any.whl
+382954f2329fc085ff298ce0205a06ce0fc8c67a704fc032613931a5ae9018d5 6522862 https://files.pythonhosted.org/packages/59/12/0a4b55402ec7f45f223d4cab19c8d6d39f5242d386f4f421e30c34dd8900/instanttensor-0.2.2-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+42269a8a5b3fd54ffa6f3d84b18abed50064717576b4ecf03dc4a55d8aa04fdc 23266 https://files.pythonhosted.org/packages/60/d1/38f3a3405989a89ac18390803e70c6ad7c7760da4f9b83cbeca0c44a0c72/python_dotenv-1.2.4-py3-none-any.whl
+87e2ce7d05cb108b178f8e45bb80d3d88c0cb4b397983345c18ad6562e02e620 5371 https://files.pythonhosted.org/packages/61/fe/a245e1d579e7abf47208f7c1ce5684caa2cd956ede5ff646d66d0299d9e8/detect_installer-0.2.1-py3-none-any.whl
+dea74fd65f1fc5f7fe167916a473ebe6ed6174e5e5d9de11ea6583661be6cf43 872258 https://files.pythonhosted.org/packages/62/2c/d5828306f795e8d34676d266823b74e2101e0ad3760d12083de3e02abbb2/pyzmq-27.2.0-cp312-abi3-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl
+d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c 129956 https://files.pythonhosted.org/packages/63/34/ba1c580383c9eada3711951fef0795c80b829a078d72188184bcab9dd527/packaging-26.3-py3-none-any.whl
+c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309 67548 https://files.pythonhosted.org/packages/64/b4/17d4b0b2a2dc85a6df63d1157e028ed19f90d4cd97c36717afef2bc2f395/attrs-26.1.0-py3-none-any.whl
+65b8397ba37ccbce054456aaccddfc91e6e3083c92824df348d96ca832f3f147 14750 https://files.pythonhosted.org/packages/67/81/4add07e5172b7ac40d8ed5ff580409a7801a4fe26d529bdd915401dabfbe/typing_inspection-0.4.4-py3-none-any.whl
+d489f15263b8d200f8387e64b4c3a75f06629559fb73deb8fdfb525f2dab50ce 90630 https://files.pythonhosted.org/packages/69/90/f63fb5873511e014207a475e2bb4e8b2e570d655b00ac19a9a0ca0a385ee/jsonschema-4.26.0-py3-none-any.whl
+494a5952b1c597ba44e0e78113a7266e656b9794eec897b19ead706bd7074383 242411 https://files.pythonhosted.org/packages/6a/bd/d91c5e39f490a49df14320f4e8c80161cfcce09f1e2cde1edd16a551abb3/frozenlist-1.8.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl
+8dd6e646e99ea382bd85f97a45e6b526a442d79423a7dc673f1e2756d05fcb5f 221738 https://files.pythonhosted.org/packages/6c/c0/a98505f18594f1bce828bb159cec0fcf9860562f1a2c85913409fc8f3d9e/fsspec-2026.9.0-py3-none-any.whl
+65a24341b5ac09fcadcc37082660be40a94174e51a937fabf6e2cae26225fa2c 183365 https://files.pythonhosted.org/packages/6e/53/ebfed7b689c338dd8ebeec9c0730c8d56821292f14e2536e5f3ef1a05744/ninja-1.13.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+9243213661e29250eb41368e5daa826fc017156c3b8a11440826b2e3ed376472 15038 https://files.pythonhosted.org/packages/71/43/1947f06babed6b3f1d7f38b0c767f52df66bfb2bc10b468c4a7de9eceff2/aiohappyeyeballs-2.7.1-py3-none-any.whl
+2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9 1250147 https://files.pythonhosted.org/packages/71/46/17f022dd3e953bf20a04a028a21ec746d942f8d2af30fa0f124fa0e6a684/pygments-2.21.0-py3-none-any.whl
+22c6a1c9c23894a12f55aea625f060b8d3330fba774de72d02d5442bb580417f 9352 https://files.pythonhosted.org/packages/72/15/504337e302d070bd2ff2f39418bb17d2ad73c662c403a4f37cb4e5c5b237/agent_detector-2.0.0-py3-none-any.whl
+b70d7c47ea84d456034d2be02e89d92eef7044cfcedf6f05058e21d4452f0fef 463316 https://files.pythonhosted.org/packages/72/28/72c76aee7aa74e5dc53b79505dc6c168805d20c8e75166143076c5b61906/cbor2-6.1.5-cp312-cp312-manylinux_2_28_x86_64.whl
+a52d92ffd297c10364bce60cd1fcb88f99284ab5df085f2c6bcd1cb33b529a6f 3801411 https://files.pythonhosted.org/packages/73/36/88406bd58600cc696417b8e5dd6a056478da808f3eaf48d18e2421e0c2d9/numba-0.65.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+df1ddd31366c82eb9692fe087c671209189dcbde53c909c81a865d4ee66b158d 729615 https://files.pythonhosted.org/packages/73/d8/f5e56c38b286308d115a171e3c5c44f24e9d03980c3cfd22588df40261fa/quack_kernels-0.6.5-py3-none-any.whl
+b3c741e6b778c951a6861964ee475118812a33208426c54fb92bf4e318bda834 336286 https://files.pythonhosted.org/packages/74/6a/b13407f609ddaf9a1f0cdf1336326dc5c8c7fc56943e8450a04a542f5edf/jiter-0.18.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+465453ba6f94f99401f59f79fb562827ba5f6b4d4759015d40019f5c67750262 39466 https://files.pythonhosted.org/packages/79/fc/7c296a563a893b0a23a73923ce27965ae15f658dcb58c0bcdd463e1671a2/rich_toolkit-0.20.6-py3-none-any.whl
+fd2c5d7909e8d86fe92d53020c310ca0e4e431b838c207c5754b9bbf0308d49a 97880 https://files.pythonhosted.org/packages/7b/3d/2e4bc4fd1ef9770871669adb348d612a6e4786b303a23f9935b81c48dd60/httpx2-2.16.0-py3-none-any.whl
+e3fd2c13a7814cee3746340d8d7f8598a67f16a58bf47fb7f8793fab6efca1b0 2142205 https://files.pythonhosted.org/packages/7e/cd/fe58041e9011f307c490e3e17dd48cc516448f7c698a3f2d9d9d65d7e6a8/networkx-3.7-py3-none-any.whl
+2d400746a40668fc9dec9810239072b40b4484b640a8c38fd654a024c7a1bf55 78784 https://files.pythonhosted.org/packages/7e/f5/f66802a942d491edb555dd61e3a9961140fd64c90bce1eafd741609d334d/httpcore-1.0.9-py3-none-any.whl
+3d31298449090ab8d47b7b1b2a555ff73cac7ed438a08b7ac160980c7ebed649 257601 https://files.pythonhosted.org/packages/7f/c5/38806a25ab5e65fc178f39affeda20858efafede2fce1ffc2556cfc9fe73/charset_normalizer-3.5.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
+33bd4ef74232fb73fe9279a257718407f169c09b78a87ad3d296f548e27de0bb 310654 https://files.pythonhosted.org/packages/82/3b/64d4899d73f91ba49a8c18a8ff3f0ea8f1c1d75481760df8c68ef5235bf5/rich-15.0.0-py3-none-any.whl
+2f446183ae7047b036226f1d846c41a834b0e8755ad13b51a51dd38952eb466c 15393 https://files.pythonhosted.org/packages/84/aa/92f225d353904e7f70b8b3e3c1b02db0cf56f744c2e83c581dc372e78873/opentelemetry_exporter_otlp_proto_common-1.45.1-py3-none-any.whl
+3e3201fe4d46e0d15d7ff9fafc94a605da9eb82d2c5b9837f0368acb325481f1 552848 https://files.pythonhosted.org/packages/85/3f/642113e9882f53158ecddf58003d25f18ded2c210ed23bf6eb663d4d51c3/httptools-0.9.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl
+2814ecd8e818f487bee4b0f921bc4d1c176cc5fc71ac0f072d0fa67eda4ac14b 250424 https://files.pythonhosted.org/packages/85/9f/83a07b6ec0e043c050cfdd35fb0cf1b7897b91d554d6eea293740309afe7/propcache-0.5.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
+478c0ab3b4ced6e82719849c118fa406f0278a3499c1a898cd15cd31bdc38ce4 80571 https://files.pythonhosted.org/packages/88/2e/947cfe02def9371c07cd5bf5b6b61c829e9aecb9904db02a66cfafbc1eec/starlette-1.10.0-py3-none-any.whl
+9acb47f6afd73f60dc1df93bb801b472f05ff42fa6c84167d25cb206be1fbf4a 22228 https://files.pythonhosted.org/packages/88/39/799be3f2f0f38cc727ee3b4f1445fe6d5e4133064ec2e4115069418a5bb6/cloudpickle-3.1.2-py3-none-any.whl
+d877c6b526cdbdf55068bae8f05c60398e929c9e296c7f69a1d533339708be80 3567858 https://files.pythonhosted.org/packages/89/68/001d7429a692b2db0c03bd49b756f834716b64afc0bbbece96824e8f0af8/oss_harmony-0.0.11-cp38-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+b5768b49e426fd5b550b012c866db347cdf15c398ef98dc557b6e6b72fa74cd1 458353 https://files.pythonhosted.org/packages/8a/cf/e3ad894ed5909a7c44b0707e89bc25d19a3d78b3a7aec846119443b6ae56/watchfiles-1.3.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+ba1cc08a7ccde2d2ec775841541641e4548226580ab850948cbfda66a1befcdc 807870 https://files.pythonhosted.org/packages/8b/9d/b3589d3877982d4f2329302ef98a8026e7f4443c765c46cfecc8858c6b4b/pyyaml-6.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
+85a4e708c725d603f576042ef32781a3d1737c51e84c35fe361d2680191af65a 62594 https://files.pythonhosted.org/packages/8e/93/f0904fa7d954ecc4c0db17c8d63d185d442dd59fc6757f1d1f448c59c256/cuda_pathfinder-1.8.4-py3-none-any.whl
+93ba4e9d8210d941c200431a56b2c0400b131865947903937ed3ec5404307d2e 2160157 https://files.pythonhosted.org/packages/90/24/48cd98388e4ac2c08d0800af36d15413db15e20387f1038123a2c86cb2f6/pydantic_core-2.50.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3 135717 https://files.pythonhosted.org/packages/92/9d/c4e665119135114480843e7ab388fa94d8480650450e6f8e26b70d323a4c/urllib3-2.8.0-py3-none-any.whl
+95b30ddfb717250edb492926c92b5221f7ef3fbcc2b07579bcd4a27da21d0173 1064234 https://files.pythonhosted.org/packages/94/b8/f1f62a5e3c0ad2ff1d189590bfa4c46b4f3b6e49cef6f26c6ee4e575394d/setuptools-80.10.2-py3-none-any.whl
+c604c11dc429810812348989115fa44bd558772a3d7442afc43d024f2c250ca4 140063 https://files.pythonhosted.org/packages/95/3c/87c42b4bd6dd297536f04cd9383d212ac557ecd49f2cbdcd46da1c9ef5c8/opentelemetry_sdk-1.45.1-py3-none-any.whl
+f0b0622e567335c8fabaaa659f1b33bcb6ddfe2e496071b743aa113f8774f2d3 39814 https://files.pythonhosted.org/packages/99/55/db07de81b5c630da5cbf5c7df646580ca26dfaefa593667fc6f2fe016d2e/tabulate-0.10.0-py3-none-any.whl
+f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0 13427 https://files.pythonhosted.org/packages/99/91/8acff4f5e50511b911bbccb72b8628a49c68ce14148cd9f6431094859a90/annotated_types-0.8.0-py3-none-any.whl
+ed709fdf9aa0bd1f2ed8549e71d19449b03a675bb581eb292285f6861953be37 61204038 https://files.pythonhosted.org/packages/9b/21/f6ef335f6e65724aa78b8d792b48d40a48c381715f1e62f5a5049e09d07e/opencv_python_headless-5.0.0.93-cp37-abi3-manylinux_2_28_x86_64.whl
+115c4baf7cceaa30f59a4694d79483c9167dbce7a9de4d3d571c5f3ea77c305a 8044600 https://files.pythonhosted.org/packages/9c/42/7703bd45b62fecd44cd7d3495423097e2f7d28bc2e99e7c1af68892ab157/pycountry-26.2.16-py3-none-any.whl
+cf586350875def1ae7a8fba84fcbbfc8371424b6c9d05c1fcba70aa233fbf06f 45418 https://files.pythonhosted.org/packages/a0/ef/11292bb0b85cf4c93447cab5a29f64576ed14d3ab4280e35ddd23486594a/lm_format_enforcer-0.11.3-py3-none-any.whl
+2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0 73075 https://files.pythonhosted.org/packages/a0/f4/c67b0b3f1b9245e8d266f0f112c500d50e5b4e83cb6f3b71b6528104182a/requests-2.34.2-py3-none-any.whl
+e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5 0 https://files.pythonhosted.org/packages/a2/09/77d55d46fd61b4a135c444fc97158ef34a095e5681d0a6c10b75bf356191/sympy-1.14.0-py3-none-any.whl
+2814a6e999d13464c4d679b788cc5d784eb5a4edfc638a31f10e9a11ab531ef8 4212180 https://files.pythonhosted.org/packages/a3/4c/2bf3b66c215d409655f28de1622393dde04c9461280d48c7924bb3b2decd/hf_xet-1.7.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+c293e525e6fef9c20e8728fd4612df02a0aa31bb5fe91ecd93e123b1b7bffa73 80199 https://files.pythonhosted.org/packages/a7/03/921a3d3c75785aca9ebfbfcabfbc3a1be12e2ab5265deb026d55a5a3f83e/tqdm-4.70.1-py3-none-any.whl
+b3fcbed555c47d8479be0796ef7e19c2670d428d72e96da63f3a40122860374b 22484 https://files.pythonhosted.org/packages/a7/5f/ed01f9a3cdffbd5a008556fc7b2a08ddb1cc6ace7effa7340604b1d16699/docstring_parser-0.18.0-py3-none-any.whl
+2e68cfc4ee0a2909952af2aebd608d1cd22f7d1cdce332cb0b5ea3762939865d 927835 https://files.pythonhosted.org/packages/a9/a8/c6e6db62226df8cd3d950889925d826a0e35ac567cc5df548a872944f1ed/rignore-0.8.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+24a97cf3753c7fb52fad44a696e452ff371686339e2acf3309e2eda3d0230700 22180 https://files.pythonhosted.org/packages/aa/1f/517eaa0187ba106a9da97160ce2add3a371812681dc440930b267f714e42/opentelemetry_exporter_otlp_proto_http-1.45.1-py3-none-any.whl
+f38e2a8413053c180cd3d2637fbb279673ec2f6a6e09c995aafa2f452c52b46e 72488 https://files.pythonhosted.org/packages/ab/9a/42ec8180a769516ae757e893b69736826efceac7332553915b4528a91c6d/opentelemetry_proto-1.45.1-py3-none-any.whl
+5c4358319f2602d984ad93182c9fee5160f22e9da7babdda870a5e7c4e2dc34f 85070 https://files.pythonhosted.org/packages/af/c2/ce417c397afa5181f0e3c6ff01a4d01639414e1adef08730d97571297151/httpcore2-2.16.0-py3-none-any.whl
+c1453022f490d2459a11819d83ad1d586e9ff65a12ac3e705ffebd46d3685dcf 221822 https://files.pythonhosted.org/packages/b1/db/dceb9dd5b231e1da801793f8acc9f3c52a7e1afe40bb1aae37e02b0faad5/cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+0bcfa6928ea5adbb89591858b514d27adac27c7a3cccc31b20ed10e0b09eda9e 549011 https://files.pythonhosted.org/packages/b2/88/cabf98d017d7b940720e514e5f8ee02e3e6f7495caf93c30735a38387ec4/sentry_sdk-2.73.0-py3-none-any.whl
+84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8 9979 https://files.pythonhosted.org/packages/b3/38/89ba8ad64ae25be8de66a6d463314cf1eb366222074cfda9ee839c56a4b4/mdurl-0.1.2-py3-none-any.whl
+9f7ebbcd14fe59494226453aed97c1070d83f8d24b6fc3a3bcf9a38092641c4a 91687 https://files.pythonhosted.org/packages/b3/81/4da04ced5a082363ecfa159c010d200ecbd959ae410c10c0264a38cac0f5/markdown_it_py-4.2.0-py3-none-any.whl
+076a2d2f923fd4821644f5ba89f059523da90dc9014e85f8e45a5774ca5bc6f9 155560 https://files.pythonhosted.org/packages/b5/70/5d8df3b09e25bce090399cf48e452d25c935ab72dad19406c77f4e828045/psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl
+0d8163f43acde9a73c2a33605353a4f1bc4798745a8b1d73183b28e5b435ae28 0 https://files.pythonhosted.org/packages/b6/23/2a1b231b8ff672b4c450dac27164a8b2ca7d9b7144f9c02d2396518352eb/numpy-2.3.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+c8a168b040bc61681293f79a949b5d911c8e25086f4260285b8d97ab5f1195da 1397736 https://files.pythonhosted.org/packages/b6/2d/37e3da037318a70066ded0d51bc2a7f35491ae6338dd993d5eb1503fc3b5/sentencepiece-0.2.2-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e 62600 https://files.pythonhosted.org/packages/b6/ae/315bbeee126a769cbde43cf4908acb4b40408d8bf8bbf334dd7368d8dadf/pycparser-3.12-py3-none-any.whl
+4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 11050 https://files.pythonhosted.org/packages/b7/ce/149a00dd41f10bc29e5921b496af8b574d8413afcd5e30dfa0ed46c2cc5e/six-1.17.0-py2.py3-none-any.whl
+afcd2dd5f603ed28c1e1fcb00a338ccbb4ef5f878ed289635df8b58187afb518 12599123 https://files.pythonhosted.org/packages/b9/59/1e7f1212c215c73690ae6cab4678efe1555ff985953e145d88cc212859b0/transformers-5.19.0-py3-none-any.whl
+d4cddeb4315490b35213f55e2bdc9ac54bb1e4d318927475bed62b35545e581b 206279 https://files.pythonhosted.org/packages/bc/14/67f8aa798857f8cf686f515bf93d9bb877ce952ddc8efae0fa25b45ce0d6/opentelemetry_semantic_conventions-0.66b1-py3-none-any.whl
+c6f117789d22dce188e5754e8bc65b7e6ebf8cb73963b9fa761f672a5883769d 117050 https://files.pythonhosted.org/packages/bc/7b/ca212cbe170ac8b96e45317ecbcf9c3c3ecf0cdec98d5b088a9c4088929b/yarl-1.25.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
+fa4504b66c30c0201ae4578c0340c5ee2abd22151c271532f62e373b985a53cf 6580267 https://files.pythonhosted.org/packages/c0/78/2881bae14f5d79c6d4626439e74f1bc1591d0f10a9eb7eea5a408ecdb877/mistral_common-1.12.0-py3-none-any.whl
+433efa31e33c2868621b5f6036bd3bf5de9c45c5546cb1361a5f6ff3415b8bb5 7172184 https://files.pythonhosted.org/packages/c2/f8/332443cf969734551891cdbd93657eaeaf747ac2b7dd73feb3422701b02b/cuda_bindings-13.4.4-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl
+070a54e890cefb5b3739d19f30f5a5ec840ffc9c50ffa7d23cc9fc1a38ebbfc5 27488 https://files.pythonhosted.org/packages/c3/88/97eef84f48fa04fbd6750e62dcceafba6c63c81b7ac1420856c8dcc0a3f9/astor-0.8.1-py2.py3-none-any.whl
+b0c07007d48c89d6d19f7204972d369b2a77222722e126b6aa63aa721dc3b19c 23635 https://files.pythonhosted.org/packages/c4/01/72d6472f80651673716d1deda2a5bbb633e563ecf94f4479da5519d69d25/interegular-0.3.3-py37-none-any.whl
+5da369600233568a126eb5578754935b2add9446b42d9e2fc0927d56840ac1a5 855161 https://files.pythonhosted.org/packages/c7/89/5f6ef1162d0323f167b6baab04d1b4bd6a946161a8af6d86f622d9d79aa1/huggingface_hub-2.3.0-py3-none-any.whl
+3b4a480aa8fd54a1805b8ac10f3f91763926a74f73c0c364c10f9231854f4170 409890 https://files.pythonhosted.org/packages/c7/f9/7d76c1eae866f5d4636401b31b6d6dd90e4b4ced1fa7cfdfcca9c60e4bd3/ml_dtypes-0.6.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+4a765e0c80a2453480be27c4fc22ba1c0771867040c5f91e4221940d78a4abfb 32929 https://files.pythonhosted.org/packages/cb/21/4df9fbc0c72b9bca39b5d53eff6813dc1738a1562983e0c614054e9dbb8d/setproctitle-1.3.8-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl
+968efdbdaedfab06adae40d378a34395f1090c5921d4be3c9cde283aaf76d91d 69108 https://files.pythonhosted.org/packages/ce/48/32583066b155bb5d4507e7887dc88ee23118cc4de8e2a12870c49719e2a8/mcp_types-2.3.0-py3-none-any.whl
+e4dfa4d237d2712cb2b4d4918eda9b457cd6b44bbecdc838af75de836565bafd 17985 https://files.pythonhosted.org/packages/cf/49/35053078cdfcf639237e8bee6dc6f34f1b3a3cc8d01800a1e213e1660ff6/sse_starlette-3.6.0-py3-none-any.whl
+d31effad4261cebecb58955d832e448ace88f432328f95f82fd99c30fd9308d4 39381 https://files.pythonhosted.org/packages/cf/65/4df6936130b56e1429114e663e7c1576cf845f3aef1b2dd200c0a5d19dba/depyf-0.20.0-py3-none-any.whl
+bbeb5573cbe2544a51a5c9a6cc737c5e3b5c2d95411caa3687fd9b08eb9d5f97 50501074 https://files.pythonhosted.org/packages/d1/53/f281a0bd9ee7e03d6a97828fc0e443321ed26ea2b0bd74bf9f1d9451d30f/tilelang-0.1.12-cp38-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079 4752576 https://files.pythonhosted.org/packages/d3/69/2c833a049475e0a3444e94c7d0aca0aa51d166374a449b09e92ac98138de/cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl
+8dcc286fa32f01bbd3f65dd09cfd5a2540ed5f2230b77db7fd30978d6165f3c4 14670 https://files.pythonhosted.org/packages/d5/53/56ae5ae17bb0a5d89d1d31e5320eb1865553ebbfbde91cdc4c221245f2a8/fastapi_cli-0.0.32-py3-none-any.whl
+20f085697d7e911f1f73c43ed03fafbed1e7121797e2eb5428efa80398060584 1919630 https://files.pythonhosted.org/packages/da/e4/aa172eb534b7f02f1f8ff1c3213347eaf3cf218db91a727c6863c22f1035/aiohttp-3.14.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
+e418b5482dabd71f64622893bdbb8bf27eb30379c443b92d32af48825d9ad64c 504747 https://files.pythonhosted.org/packages/da/fa/c4e367ca51b2611faf88ac9ee1abe5e9ee6d4d174bbabdb54481c65f7e2e/humming_kernels-0.1.17-cp310-abi3-manylinux_2_28_x86_64.whl
+89f23aa53c24553a2416fd4fd1ec06f74fa42b14b546d8883128813f775bbfd2 343223 https://files.pythonhosted.org/packages/db/f3/3996583dd2906297a637af12114deddf7658af6e683fedb83be061983fb5/protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl
+158a52126fcd6869e09574d2b66272666f3dc8f468c62637ef9a1fa883719cb9 14988 https://files.pythonhosted.org/packages/dc/55/6467fde553886cb293e41538f3a8b4e4fd4688c6df242cf982162d8367fb/python_json_logger-4.2.0-py3-none-any.whl
+80f13f623413e6b197ae73bb10bf4eb0908faf509ad8362c5edeb0be7fd450b4 35604 https://files.pythonhosted.org/packages/de/15/545e2b6cf2e3be84bc1ed85613edd75b8aea69807a71c26f4ca6a9258e82/email_validator-2.3.0-py3-none-any.whl
+301241438c57936ef93f4243a94f2559022268bfcf9b375a9a72eb0f8db8358e 162475 https://files.pythonhosted.org/packages/e0/1b/5e74289a1878e666bb4b65fe5805a04cafcac2aa5f519ef1ead67ef91c56/filelock-4.2.4-py3-none-any.whl
+3d2a69bdf04b7e9f3afa292c3bc7a98816bbfafa10bc9b45f3f3700d2f761620 117481 https://files.pythonhosted.org/packages/e0/82/45359b62a067409bd929ae8a56b8ed13e5a8c8a61194b3c236920999ab83/fastapi-0.136.3-py3-none-any.whl
+859625bc251f64e21f077d099d4162689c762b5d6a4c3c97553d56241c9674d5 22335 https://files.pythonhosted.org/packages/e0/a9/023730ba63db1e494a271cb018dcd361bd2c917ba7004c3e49d5daf795a2/py_cpuinfo-9.0.0-py3-none-any.whl
+7ecfff8f2fd72616f7481040475a65b2bf8af90a56c89140852d1120324e8686 9755 https://files.pythonhosted.org/packages/e0/f9/0595336914c5619e5f28a1fb793285925a8cd4b432c9da0a987836c7f822/shellingham-1.5.4-py2.py3-none-any.whl
+ff6d3f776f16878c894e52e107296ffc890e913c611b1a4ec6c44e2821fe2e23 30042 https://files.pythonhosted.org/packages/e1/04/e8135ebd1ad02c56ec633277529b2602ff99ff634be76cdba5744cf554fd/python_multipart-0.0.32-py3-none-any.whl
+2a4a35c7f102e3c51b9e18e65b34a24b82d7363893b6e2f228978c18bafa1957 7594 https://files.pythonhosted.org/packages/e1/2c/04c83864345051c6281396cd29d7190de1a23e2a533fa038c30b5552eb59/cuda_python-13.4.4-py3-none-any.whl
+e6f9da4bb9af70e27facc777458be62e10dbbbddda7672d16138db0553c5a524 897846 https://files.pythonhosted.org/packages/e2/79/a914539b4785f3e44f891aa012a886edb8bc10fe081c440981c57543ce21/torch_c_dlpack_ext-0.1.5-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl
+5853bf26160857c0c2573415ff4efe01c4c651e59e2c55c2a088740acfee51cd 56275178 https://files.pythonhosted.org/packages/e6/4b/e3f2cd17822cf772a4a51a0a8080b0032e6d37b2dbe8cfb724eac4e31c52/llvmlite-0.47.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca 7144542 https://files.pythonhosted.org/packages/e6/99/fdf65cc539e266ab93546c261bdf98411fe165c6e4e13f9dbf597097192b/pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+2f6da418d1f1e0fddd844478f41680e794e6051915791a034ff65e5f100525a2 10235 https://files.pythonhosted.org/packages/e9/44/75a9c9421471a6c4805dbf2356f7c181a29c1879239abab1ea2cc8f38b40/sniffio-1.3.1-py3-none-any.whl
+fa93d06737aa02bacd05794768508bb97d2fbee28cb3bca04eaae92f0ca953d6 64494 https://files.pythonhosted.org/packages/eb/a3/b69efbf4143b5b9859b977770bbbabcc2796b702fa69dc40271e45cd5a56/prometheus_client-0.26.0-py3-none-any.whl
+0b299eee52edece08b77428cfc22b33b29be1bc69c42878d2e6114031eac17e6 6610599 https://files.pythonhosted.org/packages/f2/1c/8e1f7d42984d6b164521a1dec587f3cf6d1fc585ff929f1420faa07da9d3/cuda_core-1.2.2-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl
+053243f8b92b990551949e63930a839ff0cf0b0ebbe0597b0f3fb19e1a0fe82e 7490 https://files.pythonhosted.org/packages/fb/76/641ae371508676492379f16e2fa48f4e2c11741bd63c48be4b12a6b09cba/aiosignal-1.4.0-py3-none-any.whl
+00ff8592c3a7cb729ff3fdc7ffa12372c243bdf2163e80c180994d0c7bd83ee9 12385 https://files.pythonhosted.org/packages/fc/39/8c23d67665c762aa51840fa06f86e902e8f6f1693bc8d7e3d98cd6e2f753/opentelemetry_exporter_otlp_common-0.66b1-py3-none-any.whl
+f886e84a7b54de5e26598eb9a828387a4c87e6ab5b986838cd8a5277a9ffab40 0 https://pypi.nvidia.com/cuda-tile/cuda_tile-1.7.0-cp312-cp312-manylinux2014_x86_64.whl
+d693caaa261214ddd7dbb60d68e71cbed884e68c2be7509778f3051da0b91c3f 0 https://pypi.nvidia.com/cuda-toolkit/cuda_toolkit-13.0.3.0-py2.py3-none-any.whl
+54d46bee108f0bc18cdc35dbe17bba6452d6a38a270fa5e8ccde03267460fa87 0 https://pypi.nvidia.com/nccl-extensions/nccl_extensions-0.1.0-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl
+f4006cf8c12c26ed29811b80858a58f8f31e4b42ea85b6c1d23401981449ab9d 0 https://pypi.nvidia.com/nccl4py/nccl4py-0.6.0-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl
+37936a16db8fe4ac1f065c2139360608a543a09275cb1a1af612e08cfa065436 0 https://pypi.nvidia.com/nvidia-cublas/nvidia_cublas-13.1.1.3-py3-none-manylinux_2_27_x86_64.whl
+e0da7ad981f3a8aff08241b5bfc1af868742a63e2762f53a5171c492ef242649 0 https://pypi.nvidia.com/nvidia-cuda-cccl/nvidia_cuda_cccl-13.0.85-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+2c8043c7c9e02492716426e9919fc78d2c5b3b2a7a768a88e952676b08aa55a4 0 https://pypi.nvidia.com/nvidia-cuda-crt/nvidia_cuda_crt-13.0.88-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+4eb01c08e859bf924d222250d2e8f8b8ff6d3db4721288cf35d14252a4d933c8 0 https://pypi.nvidia.com/nvidia-cuda-cupti/nvidia_cuda_cupti-13.0.85-py3-none-manylinux_2_25_x86_64.whl
+56fe502eb77625a12f25172caa3cdddb4e4c8ba2c8c17dba44b164761b380f03 0 https://pypi.nvidia.com/nvidia-cuda-nvcc/nvidia_cuda_nvcc-13.0.88-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+ad9b6d2ead2435f11cbb6868809d2adeeee302e9bb94bcf0539c7a40d80e8575 0 https://pypi.nvidia.com/nvidia-cuda-nvrtc/nvidia_cuda_nvrtc-13.0.88-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl
+7f82250d7782aa23b6cfe765ecc7db554bd3c2870c43f3d1821f1d18aebf0548 0 https://pypi.nvidia.com/nvidia-cuda-runtime/nvidia_cuda_runtime-13.0.96-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+0c45dd8eeb50b603f07995b1b300c62ffe6a1980482b82b3bcf94a4ca9d49304 0 https://pypi.nvidia.com/nvidia-cudnn-cu13/nvidia_cudnn_cu13-9.20.0.48-py3-none-manylinux_2_27_x86_64.whl
+3171f102254136418f24b4470dfa5419f34b03d9d792a4b773cf65c7a37e6bf8 0 https://pypi.nvidia.com/nvidia-cudnn-frontend/nvidia_cudnn_frontend-1.31.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+6c44f692dce8fd5ffd3e3df134b6cdb9c2f72d99cf40b62c32dde45eea9ddad3 0 https://pypi.nvidia.com/nvidia-cufft/nvidia_cufft-12.0.0.61-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+08a3ecefae5a01c7f5117351c64f17c7c62efa5fffdbe24fc7d298da19cd0b44 0 https://pypi.nvidia.com/nvidia-cufile/nvidia_cufile-1.15.1.6-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+1aee33a5da6e1db083fe2b90082def8915f30f3248d5896bcec36a579d941bfc 0 https://pypi.nvidia.com/nvidia-curand/nvidia_curand-10.4.0.35-py3-none-manylinux_2_27_x86_64.whl
+0a759da5dea5c0ea10fd307de75cdeb59e7ea4fcb8add0924859b944babf1112 0 https://pypi.nvidia.com/nvidia-cusolver/nvidia_cusolver-12.0.4.66-py3-none-manylinux_2_27_x86_64.whl
+2b3c89c88d01ee0e477cb7f82ef60a11a4bcd57b6b87c33f789350b59759360b 0 https://pypi.nvidia.com/nvidia-cusparse/nvidia_cusparse-12.6.3.3-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+786ce87568c303fadb5afcc7102d454cd3040d75f6f8626f5db460d1871f4dd0 0 https://pypi.nvidia.com/nvidia-cusparselt-cu13/nvidia_cusparselt_cu13-0.8.1-py3-none-manylinux2014_x86_64.whl
+5bdc80989b0fbbac3d58960057e74e2ce8676fafa76b852d9422b9c4b9b74bdd 0 https://pypi.nvidia.com/nvidia-cutlass-dsl-libs-base/nvidia_cutlass_dsl_libs_base-4.8.0-cp312-cp312-manylinux_2_28_x86_64.whl
+b32716d2ed10c185cdbbb6b5c6fca26a3113a60e6e2fe4e2f0cb15966422b621 0 https://pypi.nvidia.com/nvidia-cutlass-dsl-libs-core/nvidia_cutlass_dsl_libs_core-4.8.0-py3-none-any.whl
+2374cfdff635ceaf7e2c5bd17b4beb410830420a4fd65b12b7f24b5d5cbb9d4c 0 https://pypi.nvidia.com/nvidia-cutlass-dsl-libs-cu12/nvidia_cutlass_dsl_libs_cu12-4.8.0-cp312-cp312-manylinux_2_28_x86_64.whl
+463cd7f0c452ffeeecb530a15aeb1b10cbbd2c8da6c5aa2fecf65f836258a732 0 https://pypi.nvidia.com/nvidia-cutlass-dsl-libs-cu13/nvidia_cutlass_dsl_libs_cu13-4.8.0-cp312-cp312-manylinux_2_28_x86_64.whl
+24f996e0e5fa88c8b417f4893e615af135bdfdfdbdbed7e239faf36a88df711b 0 https://pypi.nvidia.com/nvidia-cutlass-dsl/nvidia_cutlass_dsl-4.8.0-py3-none-any.whl
+edd81538446786ec3b73972543e53bb43bcaf0bfc8ef76cb679fcc390ffe136d 0 https://pypi.nvidia.com/nvidia-nccl-cu13/nvidia_nccl_cu13-2.29.7-py3-none-manylinux_2_18_x86_64.whl
+13a74f429e23b921c1109976abefacc69835f2f433ebd323d3946e11d804e47b 0 https://pypi.nvidia.com/nvidia-nvjitlink/nvidia_nvjitlink-13.0.88-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl
+290f0a2ee94c9f3687a02502f3b9299a9f9fe826e6d0287ee18482e78d495b80 0 https://pypi.nvidia.com/nvidia-nvshmem-cu13/nvidia_nvshmem_cu13-3.4.5-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+4936d1d6780fbe68db454f5e72a42ff64d1fd6397df9f363ae786930fd5c1cd4 0 https://pypi.nvidia.com/nvidia-nvtx/nvidia_nvtx-13.0.85-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl
+c5f41ffeb6466944a026dfa5317d7d85355c119bbec279205d22f1869d1054e0 0 https://pypi.nvidia.com/nvidia-nvvm/nvidia_nvvm-13.0.88-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl
+3ca8030a6d197952318013dd1c12c22da1d4b9feb76ba72e0fcd449961183c2c 0 https://pypi.nvidia.com/nvtx/nvtx-0.2.15-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
+b59cec7a1a3f78fad13fead78cad8b6d9686827f9ff4477080245457675a01d0 0 https://pypi.nvidia.com/pynvvideocodec/pynvvideocodec-2.0.4-cp312-cp312-manylinux_2_28_x86_64.whl
+WHEELS_EOF
+
+say "fetch $(grep -c . "$LIST") wheels -> $WHEELS/w"
+python3 -I "$HERE/fetch_wheels.py" "$LIST" "$WHEELS/w"
+FILES=()
+while read -r _ _ URL; do FILES+=("$WHEELS/w/$(python3 -I -c 'import sys,urllib.parse; print(urllib.parse.unquote(sys.argv[1].rsplit("/",1)[1]))' "$URL")"); done < "$LIST"
+
+[ -x "$DEST/bin/python" ] || uv venv --python "$PY" "$DEST" > /dev/null
+say "install ${#FILES[@]} wheels into $DEST"
+UV_CACHE_DIR="$WHEELS/uv-cache" uv pip install --python "$DEST/bin/python" --no-index --no-deps "${FILES[@]}" 2>&1 | tail -n 3
+rm -rf "$WHEELS/uv-cache"
+uv pip check --python "$DEST/bin/python"
+
+SP=$("$DEST/bin/python" -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')
+CUDA13="$SP/nvidia/cu13"
+[ -x "$CUDA13/bin/nvcc" ] || { echo "install_vllm: no nvcc at $CUDA13/bin/nvcc" >&2; exit 1; }
+# A toolkit layout for JITs that link with -L$CUDA_HOME/lib64 -lcudart (torch cpp_extension, TileLang): the wheels
+# ship lib/ with versioned sonames only.
+ln -sfn lib "$CUDA13/lib64"
+for L in cudart nvrtc cublas cublasLt; do ln -sf "lib$L.so.13" "$CUDA13/lib/lib$L.so"; done
+cat > "$DEST/env.sh" << ENV_EOF
+# source me before running vLLM from $DEST (GPU runs): CUDA 13.0 toolkit from the venv's nvidia wheels for the
+# DeepGEMM / TileLang / FlashInfer JIT (the pod's /usr/local/cuda is 12.8, too old for DeepGEMM).
+export VIRTUAL_ENV="$DEST"
+export PATH="$DEST/bin:$CUDA13/bin:\$PATH"
+export CUDA_HOME="$CUDA13" CUDA_PATH="$CUDA13"
+export DG_JIT_NVCC_COMPILER="$CUDA13/bin/nvcc"
+export VLLM_CACHE_ROOT="\${VLLM_CACHE_ROOT:-/root/.cache/vllm}"
+ENV_EOF
+
+say "CPU-only checks (CUDA_VISIBLE_DEVICES='')"
+# shellcheck disable=SC1091
+( source "$DEST/env.sh"; export CUDA_VISIBLE_DEVICES=""
+  nvcc --version | tail -n 2
+  T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+  printf '#include <cuda_runtime.h>\n#include <cuda_bf16.h>\n#include <cuda/std/cstdint>\n__global__ void k(__nv_bfloat16* x, cuda::std::int64_t n) { if (threadIdx.x < n) x[threadIdx.x] = __float2bfloat16(1.f); }\n' > "$T/k.cu"
+  nvcc -std=c++17 -cubin -arch=sm_100a -o "$T/k100.cubin" "$T/k.cu"
+  nvcc -std=c++17 -cubin -arch=sm_103a -o "$T/k103.cubin" "$T/k.cu"
+  echo "nvcc smoke: sm_100a + sm_103a cubins built"
+  python -I "$HERE/verify_vllm.py"
+  vllm download-kernels --dry-run 2>&1 | tail -n 5 )
+say "done: source $DEST/env.sh"
