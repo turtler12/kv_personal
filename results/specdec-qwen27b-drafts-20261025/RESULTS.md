@@ -133,6 +133,14 @@ python tools/specdec_qwen_lane.py --benchmark arc_challenge --draft qwen35-0.8B 
   --out-dir out/arc-0p8b-s2
 ```
 
+## Reproducibility (Gate A, run post-campaign)
+
+A fresh process re-ran ARC-0.8B items 0-9 (k=4, V/N/M-s2 arms, same devices/mapper):
+per-item outputs are **identical** to the archived run - verifier text, spec token
+counts, acceptance rates, and exactness flags all match on 10/10 items. The campaign's
+per-sample numbers are deterministic at fixed hardware and software, satisfying the
+plan's repeated-run gate.
+
 ## Evidence archive
 
 - Per-sample JSONs + training/fit logs: `raw/{deepseek,hannah,nipun,megha}-evidence.tgz`
