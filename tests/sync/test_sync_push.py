@@ -222,3 +222,14 @@ def test_stage1_moments_stay_hot_by_default(roots: tuple[Path, Path]) -> None:
                                   "resume/r/j/stage2/A/tensors.safetensors", "stats/p/k/record.json"]
     assert not (dur / "stats/p/k/moments.safetensors").exists() and not (dur / "resume/k").exists()
     assert (dur / "stats/p/old/moments.safetensors").read_bytes() == b"o"
+
+
+def test_stage1_base_pushed_by_a_plain_push(roots: tuple[Path, Path]) -> None:
+    """A periodic / done push (resume=False) still copies stage-1 bases; resume slots wait for resume=True."""
+    hot, dur = roots
+    put(hot, "resume/o/j/stage1_map.safetensors", b"map")
+    put(hot, "resume/o/j/stage1_record.json", b"{}")
+    _slot(hot, "o/j", "stage2", "A", 1, b"s2")
+    assert sorted(sync.push_report(resume=False).copied) == ["resume/o/j/stage1_map.safetensors",
+                                                             "resume/o/j/stage1_record.json"]
+    assert (dur / "resume/o/j/stage1_map.safetensors").read_bytes() == b"map"

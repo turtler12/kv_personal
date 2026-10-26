@@ -33,8 +33,8 @@ def test_stage1_base_is_durable_and_restored(roots: tuple[Path, Path], tmp_path:
     (hot / UNIT).mkdir(parents=True)
     for name in paths.STAGE1_BASE:
         (hot / UNIT / name).write_bytes(name.encode())
-    assert sync.push_report(resume=False).copied == []                # periodic pushes leave resume on hot
-    assert sorted(sync.push_report().copied) == [f"{UNIT}/{n}" for n in sorted(paths.STAGE1_BASE)]
+    assert sorted(sync.push_report(resume=False).copied) == [f"{UNIT}/{n}" for n in sorted(paths.STAGE1_BASE)]
+    assert sync.push_report().copied == []                             # a periodic push already copied the base
     fresh = tmp_path / "fresh"
     fresh.mkdir()
     monkeypatch.setenv(paths.ENV_HOT, str(fresh))

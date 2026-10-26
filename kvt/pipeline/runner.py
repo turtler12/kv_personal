@@ -929,8 +929,14 @@ def release_hot(dag: Dag, key: StepKey, statuses: Mapping[StepKey, str]) -> list
         log.warning("release_hot %s: %r", key, e)
         return []
     gone = [d for d in drop if d.is_dir()]
-    for d in gone:
-        shutil.rmtree(d, ignore_errors=True)
+    for d in gone:   # a unit's stage-1 base stays (durable; the next push copies it)
+        for c in d.iterdir():
+            if c.is_dir():
+                shutil.rmtree(c, ignore_errors=True)
+            elif c.name not in paths.STAGE1_BASE:
+                c.unlink(missing_ok=True)
+        if not any(d.iterdir()):
+            d.rmdir()
     return gone
 
 

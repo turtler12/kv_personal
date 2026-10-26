@@ -241,11 +241,15 @@ def _copy_verified(src: Path, dest: Path, want: str, *, size: int | None = None,
 
 # ------------------------------------------------------------------------------------------------- push
 def _hot_files(relpaths: Iterable[str] | None, *, resume: bool = True) -> list[str]:
-    """Durable-table hot files under ``relpaths`` (None = every durable top dir; ``resume`` only if asked)."""
+    """Durable-table hot files under ``relpaths`` (None = every durable top dir; resume slots only if ``resume``,
+    stage-1 bases always)."""
     root = paths.hot_root()
     starts = [root / t for t in paths.DURABLE_TOPS if resume or t != "resume"] if relpaths is None else \
         [paths.hot(r) for r in relpaths]
     out: set[str] = set()
+    if relpaths is None and not resume:
+        out.update(_rel_of(f, root) for name in paths.STAGE1_BASE for f in (root / "resume").glob(f"*/*/{name}")
+                   if f.is_file())
     for start in starts:
         if start.is_file():
             out.add(_rel_of(start, root))

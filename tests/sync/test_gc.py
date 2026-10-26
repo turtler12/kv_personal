@@ -53,6 +53,10 @@ def test_release_hot_keeps_what_a_pending_node_shares(hot: Path) -> None:
                          _body=Body(("resume/s/m2",)))  # type: ignore[arg-type]
     put(hot / "resume/s/m2/moments/A/x")
     assert release_hot(dag, st, {a: "done", b: "done", st: "done"}) == []   # a stats node drops only its moments unit
+    put(hot / "resume/s/m/stage1_map.safetensors")
+    put(hot / "resume/s/m/stage2/A/x")
+    assert release_hot(dag, a, {a: "done", b: "done"}) == [hot / "resume/s/m"]
+    assert sorted(p.name for p in (hot / "resume/s/m").iterdir()) == ["stage1_map.safetensors"]   # the base stays
 
 
 def test_gc_removes_unused_caches_only(hot: Path, monkeypatch: pytest.MonkeyPatch) -> None:
