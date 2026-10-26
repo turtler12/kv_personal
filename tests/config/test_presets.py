@@ -122,10 +122,11 @@ def test_eval_registry() -> None:
         "hellaswag", "piqa", "arc", "ruler_fp32", "ruler_mistral"}
     assert all(reg.datasets[d] == ("off", "on") for d in ("ruler_vt", *think_on))
     for d in think_on:
-        on, off = reg.evals[f"{d}@on"], reg.evals[f"{d}@off"]
-        assert on.thinking and on.score_after_think and on.order == off.order == "bench" and on.scorer == off.scorer
-        assert (on.bench, on.n, on.split, on.prompt, on.data) == (off.bench, off.n, off.split, off.prompt, off.data)
-        assert (on.budget_first, on.budget_retry) == (4096, 16384 if d == "mrcr" else 8192)
+        e_on, e_off = reg.evals[f"{d}@on"], reg.evals[f"{d}@off"]
+        assert e_on.thinking and e_on.score_after_think and e_on.order == e_off.order == "bench"
+        assert (e_on.bench, e_on.n, e_on.split, e_on.prompt, e_on.data, e_on.scorer) == (
+            e_off.bench, e_off.n, e_off.split, e_off.prompt, e_off.data, e_off.scorer)
+        assert (e_on.budget_first, e_on.budget_retry) == (4096, 16384 if d == "mrcr" else 8192)
     # dataset x think: every (dataset, mode) is one eval, its trace protocol one more
     assert set(reg.evals) == {f"{d}@{m}" for d, ms in reg.datasets.items() for m in ms} | {   # no task pool: short QA,
         f"{d}@traces" for d in reg.datasets
