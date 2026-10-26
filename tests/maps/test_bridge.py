@@ -128,3 +128,17 @@ def test_rope_free_slots_reach_from_slots_in_the_cache_dtype() -> None:
                          chunk=chunk)
             got = rcv.calls[0]["slots"]["k"][0]
             assert got.dtype == want and torch.equal(got.float(), 2 * slots["k"][0])
+
+
+def test_put_head_refuses_a_mapped_slot_the_head_memo_lacks() -> None:
+    from kvt.maps.bridge import HeadRows, _put_head
+
+    pos = torch.arange(5)
+    mapped = {"k": [torch.zeros(1, 5, 2)], "v": [torch.zeros(1, 5, 2)]}
+    _put_head(mapped, [None], pos)                                       # no head: nothing to swap
+    full = HeadRows(slots={"k": [torch.ones(1, 2, 2)], "v": [torch.ones(1, 2, 2)]}, length=2)
+    _put_head(mapped, [full], pos)
+    assert mapped["k"][0][0, :2].eq(1).all() and mapped["k"][0][0, 2:].eq(0).all()
+    with pytest.raises(ValueError, match="slot v"):
+        _put_head({"k": [torch.zeros(1, 5, 2)], "v": [torch.zeros(1, 5, 2)]},
+                  [HeadRows(slots={"k": [torch.ones(1, 2, 2)]}, length=2)], pos)

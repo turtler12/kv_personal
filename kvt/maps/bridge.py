@@ -169,8 +169,10 @@ def _put_head(mapped: Slots, heads: Sequence[HeadRows | None], positions: Tensor
         raise ValueError(f"native head: {len(heads)} heads for {int(seq[-1]) + 1} packed sequences")
     for name in list(mapped):
         srcs = [(k, h, h.slots.get(name)) for k, h in enumerate(heads) if h is not None]
-        if all(src is None for _, _, src in srcs):
+        if not srcs:
             continue
+        if any(src is None for _, _, src in srcs):
+            raise ValueError(f"native head: slot {name} is mapped but the receiver's head memo has no such slot")
         per = mapped[name] = list(mapped[name])                    # the mapper's list may be the caller's
         for i, x in enumerate(per):
             if x is None:
