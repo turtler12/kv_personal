@@ -39,9 +39,11 @@ scripts/pod.sh h200 plots configs/pipelines/X.toml    # plots -> ~/kv_cache/fina
 
 ## Storage
 * `/workspace/kvt` (geesefs) is the one durable root: data pins, maps, results + scores, answers (`policy/`), runs,
-  plots, env tarballs. Steps write to local hot disk `/root/kvt`; the runner pushes as outputs land (partial rows
-  every few minutes and on stop) and restores only what the plan needs, 4 streams with hang retries.
-* Local only: weights (`/dev/shm/hf-hub`), venv, stats moments, resume state, teacher memos, compile caches.
+  plots, env tarballs, stage-1 bases (`resume/<owner>/<job>/stage1_{map.safetensors,record.json}`), resume A/B slots.
+  A fit whose stage-1 base restores skips its stats step. Steps write to local hot disk `/root/kvt`; the runner
+  pushes as outputs land (partial rows every few minutes and on stop) and restores only what the plan needs, 4 streams
+  with hang retries.
+* Local only: weights (`/dev/shm/hf-hub`), venv, stats moments (+ their resume slots), teacher memos, compile caches.
 * geesefs wedges under concurrent writers: one pusher only, no `/workspace -> /workspace` bulk copies.
 
 ## Many sessions / agents

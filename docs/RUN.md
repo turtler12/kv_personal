@@ -106,7 +106,7 @@ Timing without data: `python -m kvt perf --pair P --map M --stage nu --nu 2,4,8 
 
 | where | what | durable? |
 |---|---|---|
-| `/workspace/kvt` (geesefs, `KVT_DURABLE`) | `data/` pins, `policy/` answer sets, `maps/`, `controls/`, `results/` + scores, `runs/<p>/` (plan, status, events, plots), `stats/*/*/record.json`, resume A/B slots, `final_plots/`, `WRITERS/` claims | yes: the one durable root |
+| `/workspace/kvt` (geesefs, `KVT_DURABLE`) | `data/` pins, `policy/` answer sets, `maps/`, `controls/`, `results/` + scores, `runs/<p>/` (plan, status, events, plots), `stats/*/*/record.json`, resume A/B slots, stage-1 bases (`resume/<owner>/<job>/stage1_{map.safetensors,record.json}`), `final_plots/`, `WRITERS/` claims | yes: the one durable root |
 | `/root/kvt` (`KVT_HOT`) | every step writes here; the runner pushes durable paths as outputs land (partial rows every `push_every_s`, and on stop) | mirror |
 | `/root/kvt/_hot` | venv, scorer envs, compile caches, teacher memos, tokcache, ledgers, runner logs | hot only |
 | `/dev/shm/hf-hub`, `_hot/weights` | model weights | hot only (re-fetched) |
@@ -114,7 +114,9 @@ Timing without data: `python -m kvt perf --pair P --map M --stage nu --nu 2,4,8 
 
 Restore (start of every run, or `kvt restore --pipeline P`) copies only what the plan needs: data pins, the run dir,
 training outputs, results, big files last, then resume state; 4 parallel streams, hung reads retried. A hot file newer
-than its last push is kept. Only one process pushes; never bulk-copy within `/workspace`.
+than its last push is kept. A not-done fit whose stage-1 base is on hot after restore does not need its stats: the
+stats step is skipped (a shared stats step only when every fit on it restores). A fit that then cannot load that base
+and finds no moments drops the base record and fails; the runner re-plans the skipped stats and requeues the fit. Only one process pushes; never bulk-copy within `/workspace`.
 
 ## Troubleshooting
 * **Step failed**: `kvt status P` shows the error line and log path; `pod.sh <pod> logs X <step glob>`. Python
