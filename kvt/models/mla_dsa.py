@@ -7,6 +7,7 @@ Tensor parallelism: ``docs/TP.md``."""
 from __future__ import annotations
 
 import functools
+import sys
 import types
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import AbstractContextManager, contextmanager, nullcontext
@@ -236,13 +237,53 @@ def _out_tensor(output: Any) -> Tensor:
     return output[0] if isinstance(output, tuple) else output
 
 
+INDEXER_CHUNK_BYTES = 2 << 30
+"""Bound on one DSA indexer query chunk's fp32 [B, s, heads, T] scores."""
+
+
+def _chunked_indexer(ix: nn.Module) -> Callable[..., Tensor]:
+    """``ix.forward`` (the HF DSA indexer) under no_grad with its fp32 [B, S, heads, T] scores built a query chunk at a
+    time: each query's top-k reads only its own row, so a long or packed forward no longer needs S x T x heads floats."""
+    rope = sys.modules[type(ix).__module__].apply_rotary_pos_emb_interleave
+    rot = ix.qk_rope_head_dim
+
+    @torch.no_grad()
+    def forward(hidden_states: Tensor, q_resid: Tensor, position_embeddings: tuple[Tensor, Tensor],
+                attention_mask: Tensor, position_ids: Tensor | None = None, past_key_values: Any = None) -> Tensor:
+        b, s, _ = hidden_states.shape
+        cos, sin = position_embeddings
+        q = ix.wq_b(q_resid).view(b, s, ix.n_heads, ix.head_dim)
+        q_rot, q_pass = torch.split(q, [rot, ix.head_dim - rot], dim=-1)
+        k = ix.k_norm(ix.wk(hidden_states)).unsqueeze(2)
+        k_rot, k_pass = torch.split(k, [rot, ix.head_dim - rot], dim=-1)
+        q_rot, k_rot = rope(q_rot, k_rot, cos, sin, unsqueeze_dim=2)
+        q = torch.cat([q_rot, q_pass], dim=-1)
+        k = torch.cat([k_rot, k_pass], dim=-1).squeeze(2)
+        if past_key_values is not None:
+            k = past_key_values.update_indexer(k, ix.layer_idx)
+        kt = k.transpose(-1, -2).float().unsqueeze(1)                                       # [B, 1, D, T]
+        w = ix.weights_proj(hidden_states.to(ix.weights_proj.weight.dtype)).float() * (ix.n_heads ** -0.5)
+        t = kt.shape[-1]
+        step = max(1, INDEXER_CHUNK_BYTES // (b * ix.n_heads * t * 4))
+        out = []
+        for a in range(0, s, step):
+            sc = torch.matmul(q[:, a:a + step].float(), kt).mul_(ix.softmax_scale).relu_()  # [B, s', heads, T]
+            score = torch.matmul(w[:, a:a + step].unsqueeze(-2), sc).squeeze(-2)          # [B, s', T]
+            m = attention_mask if attention_mask.shape[1] == 1 else attention_mask[:, a:a + step]
+            score = score.masked_fill(~m, float("-inf")) if m.dtype == torch.bool else score + m
+            out.append(score.topk(min(ix.index_topk, t), dim=-1).indices.to(torch.int32))
+        return torch.cat(out, dim=1)
+
+    return forward
+
+
 def _indexers_without_grad(model: nn.Module) -> None:
-    """Run every DSA indexer under no_grad: it returns top-k indices only (no gradient path), so autograd would keep its
-    [S, heads, T] fp32 scores for nothing."""
+    """Run every DSA indexer under no_grad, query-chunked (:func:`_chunked_indexer`): it returns top-k indices only (no
+    gradient path), so autograd would keep its [S, heads, T] fp32 scores for nothing."""
     for layer in model.model.layers:
         ix = getattr(layer.self_attn, "indexer", None)
         if ix is not None:
-            ix.forward = torch.no_grad()(ix.forward)
+            ix.forward = _chunked_indexer(ix)
 
 
 # ------------------------------------------------------------------------------------------------- adapter
