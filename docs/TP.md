@@ -62,6 +62,7 @@ the degree that wrote it. An int `tensor_parallel` fixes the degree. Stats and o
 2. FP8 kernels without the Hub (8 ranks hit its rate limit): once online,
    `python -c "from transformers.integrations.hub_kernels import lazy_load_kernel; lazy_load_kernel('finegrained-fp8')"`,
    then for the runner `export HF_HUB_OFFLINE=1 KVT_FP8_KERNEL_DIR=$HF_HUB_CACHE/kernels--kernels-community--finegrained-fp8/snapshots/<sha>`.
-   Unset, a load takes the one snapshot in `$HF_HUB_CACHE`. MLA decode under TP runs eager (no CUDA graphs).
+   Unset, a load takes the one snapshot in `$HF_HUB_CACHE`. MLA decode steps under TP are CUDA graphs (every
+   rank captures the same window; a failed capture falls back to eager on all ranks).
 
 Tests: CPU `tests/tp/` (gloo, 2 / 4 ranks, tiny models; TP vs TP 1 logits <= 1e-5), GPU `tests/tp/gpu_validate.py`.

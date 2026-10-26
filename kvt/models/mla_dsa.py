@@ -288,7 +288,7 @@ def _indexers_without_grad(model: nn.Module) -> None:
 
 # ------------------------------------------------------------------------------------------------- adapter
 class MlaDsaAdapter(ModelAdapter):
-    """GLM-4.7-Flash / GLM-5.3 (module docstring). Engine ``padded`` (eager decode on :class:`MlaDecodeState`)."""
+    """GLM-4.7-Flash / GLM-5.3 (module docstring). Engine ``padded`` on :class:`MlaDecodeState` (CUDA-graph steps)."""
 
     capabilities: ClassVar[Capability] = Capability.ATTENTION_SCORES
     engine: ClassVar[Literal["ring", "padded"]] = "padded"
@@ -553,9 +553,11 @@ class MlaDsaAdapter(ModelAdapter):
 
     # ---------------------------------------------------------------------------------------------- decode
     def new_decode_state(self, n_slots: int, capacity: int) -> MlaDecodeState:
+        from kvt.models import moe_decode
         from kvt.models.mla_absorb import install_absorbed_decode
 
         install_absorbed_decode(self.model)
+        moe_decode.install(self.model)
         return MlaDecodeState(self, n_slots, capacity)
 
     # ---------------------------------------------------------------------------------------------- capability
@@ -627,8 +629,8 @@ class MlaDsaAdapter(ModelAdapter):
 
 # ------------------------------------------------------------------------------------------------- decode state
 class _Window:
-    """What one decode-state forward reads / writes: slot ``rows`` [n, 1], written ``cols`` [n, T] (CPU), the read
-    ``view`` and ``width``."""
+    """What one decode-state forward reads / writes: slot ``rows`` [n, 1], written ``cols`` [n, T] (any device), the
+    read ``view`` and ``width``."""
 
     def set(self, rows: Tensor, cols: Tensor, view: slice, width: int) -> None:
         self.rows, self.cols, self.view, self.width = rows, cols, view, width
@@ -689,31 +691,84 @@ def _cache_classes() -> tuple[type, type]:
     return StaticMlaLayer, StaticMlaCache
 
 
+WINDOW_STEPS = 32
+"""A decode step reads a window of at most ~capacity / WINDOW_STEPS columns more than the longest slot needs: one
+captured CUDA graph per window size, ``WINDOW_STEPS`` (+1) sizes per state."""
+WINDOW_MIN = 256
+
+
+def window_grain(capacity: int) -> int:
+    """Column granularity of decode windows: the power of two >= (capacity + 1) / WINDOW_STEPS, at least WINDOW_MIN."""
+    g = WINDOW_MIN
+    while g * WINDOW_STEPS < capacity + 1:
+        g *= 2
+    return g
+
+
+def window_for(need: int, capacity: int) -> int:
+    """Columns a step reads when its longest slot needs ``need`` (its length + 1): rounded up to the grain, at most
+    every column (``capacity`` + scratch)."""
+    g = window_grain(capacity)
+    return min(capacity + 1, -(-max(1, need) // g) * g)
+
+
 class MlaDecodeState:
     """Static MLA (+ indexer) decode buffers [n_slots, capacity + 1, w] per layer; column = position, column
-    ``capacity`` is a scratch column for inactive rows."""
+    ``capacity`` is a scratch column for inactive rows. A one-token step is device work only on a window of
+    :func:`window_for` columns (CUDA-graph capturable on one GPU per rank; ``mode`` = the window). Steps run the
+    unfused pieces (``fused`` = False), so a captured step replays exactly the eager step's kernels."""
 
-    graphable = False
+    fused = False
 
     def __init__(self, adapter: MlaDsaAdapter, n_slots: int, capacity: int) -> None:
         if n_slots < 1 or capacity < 1:
             raise ValueError("n_slots and capacity must be positive")
         self.adapter, self.n_slots, self.capacity = adapter, int(n_slots), int(capacity)
-        self._len = torch.zeros(self.n_slots, dtype=torch.long)
+        dev = adapter.input_device
+        self._len = torch.zeros(self.n_slots, dtype=torch.long, device=dev)
+        self._need = [0] * self.n_slots    # host: columns each slot's next step needs (its length + 1), 0 = free
+        self._tracked = False              # True once the engine reserves every live slot's step (no length syncs)
+        self._rows = torch.arange(self.n_slots, device=dev)[:, None]
+        self._keys = torch.arange(self.capacity + 1, device=dev)
         spec, dt = adapter.cache, adapter.dtype
         lat_w, rk_w = spec.slot("latent").width, spec.slot("rope_k").width
         ix_w = spec.slot("index").width if "index" in spec.slot_names else 0
         layer_cls, self._cache_cls = _cache_classes()
         self._window = _Window()
         self._layers = []
-        for i, dev in enumerate(adapter.layer_devices):
+        for i, d in enumerate(adapter.layer_devices):
             shape = (self.n_slots, self.capacity + 1)
-            ix = torch.zeros(*shape, ix_w, device=dev, dtype=dt) if i in adapter._index_layers else None
-            self._layers.append(layer_cls(torch.zeros(*shape, lat_w, device=dev, dtype=dt),
-                                          torch.zeros(*shape, rk_w, device=dev, dtype=dt), ix, self._window))
+            ix = torch.zeros(*shape, ix_w, device=d, dtype=dt) if i in adapter._index_layers else None
+            self._layers.append(layer_cls(torch.zeros(*shape, lat_w, device=d, dtype=dt),
+                                          torch.zeros(*shape, rk_w, device=d, dtype=dt), ix, self._window))
+        devices = {torch.device(d) for d in adapter.layer_devices}
+        # this process's verdict only: the engine agrees it over TP ranks (no collective here)
+        self.graphable = len(devices) == 1 and next(iter(devices)).type == "cuda"
 
     def lengths(self) -> Tensor:
-        return self._len.clone()
+        return self._len.to("cpu", copy=True)
+
+    @property
+    def mode(self) -> int:
+        """The window the next step reads (a captured step is valid for one window)."""
+        return window_for(max(self._need), self.capacity)
+
+    def prepare(self) -> None:
+        return None
+
+    def reserve(self, slot: int, tokens: int) -> bool:
+        """Engine: ``slot``'s next step writes column ``tokens - 1``; False when that exceeds the capacity."""
+        self._tracked = True
+        if tokens > self.capacity:
+            return False
+        self._need[slot] = max(self._need[slot], tokens)
+        return True
+
+    def _set_len(self, slots: Sequence[int], lens: Sequence[int]) -> None:
+        dev = self._len.device
+        self._len.index_copy_(0, torch.tensor(list(slots)).to(dev), torch.tensor(list(lens), dtype=torch.long).to(dev))
+        for s, n in zip(slots, lens, strict=True):
+            self._need[s] = n + 1 if n else 0
 
     def insert(self, slot: int, prefix: NativeCache, length: int, *, row: int = 0) -> None:
         """Copy positions [0, length) of row ``row`` of the unpadded native cache ``prefix`` into ``slot``."""
@@ -729,7 +784,7 @@ class MlaDecodeState:
             layer.rk[slot, :length] = src.values[row, 0, :length].detach().to(layer.rk)
             if layer.ix is not None:
                 layer.ix[slot, :length] = src.indexer_keys[row, :length].detach().to(layer.ix)
-        self._len[slot] = length
+        self._set_len([slot], [length])
 
     def _run(self, ids: Tensor, positions: Tensor, mask: Tensor) -> Tensor:
         """One model forward of ``ids`` [n, T] at ``positions`` [n, T] on the current window -> last logits [n, V]."""
@@ -766,30 +821,40 @@ class MlaDecodeState:
                                       past_key_values=self._cache_cls(layers=self._layers), use_cache=True
                                       ).last_hidden_state
             logits = a.model.get_output_embeddings()(h[torch.arange(k, device=h.device), (n - 1).to(h.device)])
-        self._len[rows[:, 0]] = n + start
+        self._set_len(list(slots), [m + start for m in lens])
         return logits.float()
 
     def step(self, ids: Tensor, active: Tensor) -> Tensor:
-        active = torch.as_tensor(active).bool().cpu()
-        if not active.any():
-            return torch.zeros(self.n_slots, self.adapter.model.get_output_embeddings().weight.shape[0])
-        lens = self._len
-        if int(lens[active].max()) >= self.capacity:
+        """Protocol contract on all slots: device work only (no host sync once the engine reserves the slots)."""
+        from kvt.models import fuse, moe_decode
+
+        if int(ids.shape[0]) != self.n_slots:
+            raise ValueError(f"a step feeds all {self.n_slots} slots, got {int(ids.shape[0])} ids")
+        dev = self._len.device
+        act = torch.as_tensor(active).to(dev, torch.bool).view(-1)
+        if not self._tracked:   # a step driven by hand: the window from the device lengths
+            for s, n in enumerate((self._len + act.long()).tolist()):
+                self._need[s] = n if n else 0
+        need = max(self._need)
+        if need > self.capacity:
             raise ValueError("decode state capacity exceeded")
-        width = int(lens[active].max()) + 1
-        cols = torch.where(active, lens, torch.full_like(lens, self.capacity))
-        self._window.set(torch.arange(self.n_slots)[:, None], cols[:, None], slice(None), width)
-        keys = torch.arange(width)[None, :]
-        mask = torch.where(active[:, None], keys <= lens[:, None], keys == 0)[:, None, None]   # [n, 1, 1, W]
-        feed = torch.where(active, torch.as_tensor(ids).long().cpu(), torch.zeros_like(lens))
-        pos = torch.where(active, lens, torch.zeros_like(lens))
-        logits = self._run(feed[:, None], pos[:, None], mask)
-        logits[~active.to(logits.device)] = 0.0
-        self._len = lens + active.long()
+        width = window_for(need, self.capacity)
+        ln = self._len
+        cols = torch.where(act, ln, self.capacity)[:, None]
+        self._window.set(self._rows, cols, slice(None), width)
+        keys = self._keys[None, :width]
+        mask = torch.where(act[:, None], keys <= ln[:, None], keys == 0)[:, None, None]   # [n, 1, 1, W]
+        feed = torch.where(act, torch.as_tensor(ids).to(dev).long().view(-1), 0)[:, None]
+        pos = torch.where(act, ln, 0)[:, None]
+        with moe_decode.decode(), nullcontext() if self.fused else fuse.eager():
+            logits = self._run(feed, pos, mask)
+        logits = logits.masked_fill(~act.to(logits.device)[:, None], 0.0)
+        self._len.add_(act.long())
         return logits
 
     def evict(self, slot: int) -> None:
-        self._len[slot] = 0
+        self._len[slot].fill_(0)
+        self._need[slot] = 0
 
 
 # ------------------------------------------------------------------------------------------------- pod checks

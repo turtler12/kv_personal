@@ -327,11 +327,9 @@ class _SlotDraws:
 # ---- states
 class _Fixed:
     """A fixed-capacity decode state (MLA, fakes) behind the paged-state calls: a slot holds up to ``capacity`` tokens;
-    the latest document prefix is built whole and copied into each slot that starts with it.
+    the latest document prefix is built whole and copied into each slot that starts with it. A state may define
+    ``graphable``, ``mode``, ``prepare`` and ``reserve`` (told each live slot's next step before it runs).
     """
-
-    graphable = False
-    mode = False
 
     def __init__(self, state: Any, adapter: ModelAdapter) -> None:
         self._s, self._adapter = state, adapter
@@ -356,11 +354,22 @@ class _Fixed:
         self._s.insert(slot, self._prefix[1], self._prefix[2])
         return self._prefix[2]
 
+    @property
+    def graphable(self) -> bool:
+        return bool(getattr(self._s, "graphable", False))
+
+    @property
+    def mode(self) -> Any:
+        return getattr(self._s, "mode", False)
+
     def reserve(self, slot: int, tokens: int) -> bool:
-        return tokens <= self.capacity
+        own = getattr(self._s, "reserve", None)
+        return own(slot, tokens) if own is not None else tokens <= self.capacity
 
     def prepare(self) -> None:
-        return None
+        own = getattr(self._s, "prepare", None)
+        if own is not None:
+            own()
 
     def move(self, src: Sequence[int], dst: Sequence[int]) -> None:
         raise NotImplementedError("fixed decode states keep their width")
