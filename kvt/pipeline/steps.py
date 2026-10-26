@@ -389,8 +389,10 @@ def pair_refused_of(ctx: PlanContext, spec: EvalSpec, pair: str) -> frozenset[st
     """The eval-set items a native endpoint of ``pair`` refuses, cached."""
     from kvt.evals.lengths import pair_refused
 
+    p = ctx.pairs[pair]
+    natives = {**p.backends.natives, **{m: b for j in ctx.pipeline.jobs if j.pair == pair for m, b in j.natives.items()}}
     return ctx.cached(("pair_refused", spec.id, pair), lambda: pair_refused(
-        spec, eval_items_of(ctx, spec, "eval"), ctx.pairs[pair], ctx.endpoints))
+        spec, eval_items_of(ctx, spec, "eval"), p, ctx.endpoints, natives))
 
 
 def eval_items_of(ctx: PlanContext, spec: EvalSpec, items: str) -> list:
@@ -490,10 +492,15 @@ class EvalBody(_Body):
         if arm is None:
             return items
         key = ("within_window", self.spec.id, self.items, self.n, self.shard, self.n_shards, arm.model, arm.source,
-               arm.kind)
-        return self.ctx.cached(key, lambda: within_window(
+               arm.kind, arm.backend.spec_str(), tuple(sorted(pairs)))
+        fit = self.ctx.cached(key, lambda: within_window(
             self.spec, items, arm, models=self.models(), rules=self.ctx.rules, tok=self.ctx.tokenizer(arm.model),
             bench_version=bench(self.spec.bench).version))
+        if len(fit) < len(items):
+            raise ValueError(f"{self.spec.id} {self.items} n={self.n}: {len(items) - len(fit)} of {len(items)} items "
+                             f"do not fit arm {arm.label}'s window or are refused by its endpoint "
+                             f"{arm.backend.spec_str()}; they would be silently missing")
+        return fit
 
     def needs(self, items: list) -> dict[str, int]:
         """item id -> tokens (prompt + largest decode) of each of ``items`` on this node's arm."""

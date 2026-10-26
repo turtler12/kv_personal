@@ -50,7 +50,8 @@ def body(monkeypatch: pytest.MonkeyPatch) -> steps.EvalBody:
                             tokenizer=lambda m: None, rules=None)
     b.spec = SimpleNamespace(id="lb", bench="lb", budget_retry=None, mode="generate")
     b.items, b.n, b.shard, b.n_shards, b.pair = "eval", 100, None, 1, None
-    b._arm, b._scored_inline = SimpleNamespace(model="rx", source="sx", kind="mapped"), False
+    b._arm, b._scored_inline = SimpleNamespace(model="rx", source="sx", kind="mapped", label="map:m",
+                                               backend=SimpleNamespace(spec_str=lambda: "hf")), False
     return b
 
 
@@ -70,6 +71,12 @@ def _run(body: steps.EvalBody, monkeypatch: pytest.MonkeyPatch, fits: int, got: 
 
 def test_planned_tokens_never_cut_the_wanted_items(body: steps.EvalBody) -> None:
     assert body.tokens == 32768 and len(body.wanted()) == 100
+
+
+def test_an_item_the_arm_cannot_run_fails_loudly(body: steps.EvalBody, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(lengths, "within_window", lambda spec, its, arm, **k: [it for it in its if it.id != "i0"])
+    with pytest.raises(ValueError, match="1 of 100 items do not fit arm map:m"):
+        body.wanted()
 
 
 def test_a_longer_item_resizes_the_step(body: steps.EvalBody, monkeypatch: pytest.MonkeyPatch) -> None:

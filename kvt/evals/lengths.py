@@ -234,11 +234,13 @@ def _endpoint_need(spec: EvalSpec, item: BenchItem, ep: OpenRouterEndpoint, qonl
 
 
 def pair_refused(spec: EvalSpec, items: Sequence[BenchItem], pair: PairConfig,
-                 endpoints: Mapping[str, OpenRouterEndpoint]) -> frozenset[str]:
-    """Items the native endpoint of the pair's source or receiver refuses; :func:`pair_walk` skips them for every arm."""
+                 endpoints: Mapping[str, OpenRouterEndpoint], natives: Mapping[str, str] | None = None
+                 ) -> frozenset[str]:
+    """Items the native endpoint of the pair's source or receiver refuses (``natives`` = the jobs' merged native
+    backends, default the pair's); :func:`pair_walk` skips them for every arm."""
     out: set[str] = set()
     for m in (pair.source, pair.receiver):
-        b = pair.backends.natives.get(m)
+        b = (pair.backends.natives if natives is None else natives).get(m)
         if b is not None:
             out |= endpoint_refused(spec, items, BackendId.parse(b, endpoints))
     return frozenset(out)
