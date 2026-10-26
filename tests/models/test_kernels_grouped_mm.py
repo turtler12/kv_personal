@@ -1,5 +1,5 @@
-"""``kernels.isolated`` (checks in a fresh interpreter) and ``mla_dsa.bf16_experts`` (transformers' ``torch.mm`` fallback
-where torch's grouped GEMM fails, e.g. B300), on CPU with a fake model and a stubbed decision."""
+"""``kernels.isolated`` (checks in a fresh interpreter) and ``mla_dsa.bf16_experts`` (transformers' ``torch.mm``
+fallback where torch's grouped GEMM fails, e.g. B300), on CPU with a fake model and a stubbed decision."""
 
 from __future__ import annotations
 
@@ -14,8 +14,10 @@ from kvt.models import kernels, mla_dsa
 
 def test_isolated_reports_exit_status() -> None:
     assert kernels.isolated("import sys; assert sys.argv[1] == 'cpu'", torch.device("cpu")) is None
-    assert kernels.isolated("import sys; sys.exit('max error 3 > 1')", torch.device("cpu")) == "exit 1: max error 3 > 1"
-    assert kernels.isolated("import time; time.sleep(5)", torch.device("cpu"), timeout=0.5).startswith("check timed out")
+    why = kernels.isolated("import sys; sys.exit('max error 3 > 1')", torch.device("cpu"))
+    assert why == "exit 1: max error 3 > 1"
+    slow = kernels.isolated("import time; time.sleep(5)", torch.device("cpu"), timeout=0.5)
+    assert slow is not None and slow.startswith("check timed out")
 
 
 class _Model(nn.Module):
