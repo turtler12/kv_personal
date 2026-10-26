@@ -372,7 +372,7 @@ def test_fixed_buckets_budget_their_own_prefixes(monkeypatch: pytest.MonkeyPatch
     monkeypatch.setattr(padded, "kv_budget_bytes",
                         lambda adapter, reqs, slots: 0 if any(r.row_id == "long" for r in reqs) else 1 << 40)
     got = _run(a, [long, *short], slots="auto")
-    assert made == [(1, 2048 + LOOKAHEAD), (4, 1024 + LOOKAHEAD)]
+    assert made == [(4, 1024 + LOOKAHEAD), (1, 2048 + LOOKAHEAD)]   # the shortest bucket first
     made.clear()
     want = {**_run(a, [long], slots=1), **_run(a, short, slots=4)}
     assert {k: v.ids for k, v in got.items()} == {k: v.ids for k, v in want.items()}

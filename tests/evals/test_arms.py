@@ -95,7 +95,7 @@ def test_missing_artifacts_and_errors(cfg):
     got = arms(cfg, "quality@off", pair=glm, job=gjob, maps=one, controls={})   # choice: natives score locally
     assert [a.backend.kind for a in got] == ["hf", "hf", "hf"]
     got = arms(cfg, "quality@on", pair=glm, job=gjob, maps=one, controls={})
-    assert [a.backend.kind for a in got] == ["hf", "hf", "openrouter"]       # Flash natives local, GLM-5.3 on OpenRouter
+    assert [a.backend.kind for a in got] == ["openrouter", "hf", "openrouter"]   # both natives on OpenRouter, map local
 
 
 def test_mapped_prefix_carries_the_native_head(cfg):
