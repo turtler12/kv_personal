@@ -22,7 +22,8 @@ from kvt.models.thinking import resolve_thinking
 if TYPE_CHECKING:
     from transformers import PreTrainedTokenizerBase
 
-__all__ = ["Prompt", "api_messages", "build_prompt", "chat_question", "eval_items", "head_ids", "option_list", "round_robin"]
+__all__ = ["Prompt", "api_messages", "build_prompt", "chat_question", "eval_items", "head_ids", "native_head", "option_list",
+           "round_robin"]
 
 
 @dataclass(frozen=True)
@@ -114,12 +115,16 @@ def _choice_prompt(spec: EvalSpec, item: BenchItem, model: ModelSpec, tok: PreTr
                   options=tuple(tuple(encode(tok, c)) for c in conts))
 
 
-def head_ids(spec: EvalSpec, model: ModelSpec, tok: PreTrainedTokenizerBase, thinking: bool) -> tuple[int, ...]:
-    """The context-free head every prompt of ``spec`` opens with for ``model`` (chat: the encoded head; raw:
-    ``seq_prefix`` ids); every mapped arm's receiver-native head."""
-    if spec.mode == "choice":
+def native_head(model: ModelSpec, tok: PreTrainedTokenizerBase, thinking: bool | None) -> tuple[int, ...]:
+    """The receiver-native head of a mapped prefix: the encoded chat head for ``thinking``; None = raw (``seq_prefix``)."""
+    if thinking is None:
         return tuple(seq_prefix_ids(model, tok))
     return tuple(encode(tok, for_spec(model).head_for(thinking)))
+
+
+def head_ids(spec: EvalSpec, model: ModelSpec, tok: PreTrainedTokenizerBase, thinking: bool) -> tuple[int, ...]:
+    """The :func:`native_head` every prompt of ``spec`` opens with for ``model``; every mapped arm's native head."""
+    return native_head(model, tok, None if spec.mode == "choice" else thinking)
 
 
 def build_prompt(spec: EvalSpec, item: BenchItem, model: ModelSpec, tok: PreTrainedTokenizerBase, *,
@@ -152,7 +157,10 @@ def _chat_parts(spec: EvalSpec, item: BenchItem, qonly: bool) -> tuple[str, str 
         return question, None
     if qonly:
         return question, ""
-    return question, (item.context.strip() + spec.prompt.chat_joiner if question else item.context)
+    context = item.context.strip()
+    if spec.split == "ctx" and not context:
+        raise ValueError(f"{spec.id}: split ctx, but item {item.id} has an empty context (use split full)")
+    return question, (context + spec.prompt.chat_joiner if question else context)
 
 
 def api_messages(spec: EvalSpec, item: BenchItem, *, qonly: bool) -> tuple[Mapping[str, str], ...]:

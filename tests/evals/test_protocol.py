@@ -9,7 +9,7 @@ from h_evals_util import RULES, TEMPLATES, ChatTok, FakeBench, item, make_spec
 
 from kvt.config.load import load_evals
 from kvt.config.schema import ConfigError
-from kvt.evals.protocol import build_prompt, chat_question, eval_items, round_robin
+from kvt.evals.protocol import api_messages, build_prompt, chat_question, eval_items, head_ids, round_robin
 from kvt.models.base import StartTokenError
 from kvt.models.chat import encode, for_spec
 from kvt.models.thinking import ThinkingUnsupported
@@ -160,6 +160,21 @@ def test_chat_qa_evals_are_the_templates_render(model):
                                        enable_thinking=False)
         assert list(p.ids) == list(want["input_ids"] if hasattr(want, "keys") else want) and not p.thinking, ev
         assert list(p.ids[: p.context_len]) == encode(tok, head + mapped), ev
+
+
+def test_split_ctx_strips_and_refuses_an_empty_context():
+    """split ctx: the context is stripped (a leading newline would merge with the head), an empty one is refused."""
+    spec = make_spec(thinking=False, sampling="nothink")
+    head = head_ids(spec, SPEC, TOK, False)
+    clean = build_prompt(spec, item(9, context="Doc text."), SPEC, TOK, qonly=False)
+    lead = build_prompt(spec, item(9, context="\n\n Doc text. \n"), SPEC, TOK, qonly=False)
+    assert (lead.ids, lead.context_len) == (clean.ids, clean.context_len) and lead.ids[:len(head)] == head
+    bare = make_spec(thinking=False, sampling="nothink", prompt=replace(TEMPLATES, chat_instruction=""))
+    it = replace(item(9, context="\nDoc text.\n"), question="", options=())
+    assert api_messages(bare, it, qonly=False) == ({"role": "user", "content": "Doc text."},)
+    for empty in ("", " \n"):
+        with pytest.raises(ValueError, match="empty context"):
+            build_prompt(spec, item(9, context=empty), SPEC, TOK, qonly=False)
 
 
 def test_thinking_resolution():
