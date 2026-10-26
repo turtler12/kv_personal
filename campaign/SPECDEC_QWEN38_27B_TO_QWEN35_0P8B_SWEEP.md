@@ -1,6 +1,9 @@
 # Specdec sweep: Qwen3.8-27B verifier -> Qwen3.5-0.8B draft with big->small KV/state transfer
 
-**Status: PLAN ONLY. Nothing in this document has been launched.**
+**Status: EXECUTED 2026-10-25/26 with user go-ahead. Outcome: hypothesis falsified
+(mapped drafts below native-draft acceptance, significant in all 12 cells). Results:
+`results/specdec-qwen27b-drafts-20261025/RESULTS.md`. Plan-vs-execution deviations are
+listed in section 8 below.**
 
 Date: 2026-10-25. Owner: medha. Repo: `kv_cache` (branch TBD, fork from `main`).
 
@@ -420,7 +423,7 @@ markers.
 - geesefs `/workspace` stalls (see lily branch claim-retry fix): keep per-lane artifacts
   on local NVMe, sync once at lane end.
 
-## 7. Pre-launch checklist (all unchecked; DO NOT LAUNCH without explicit go)
+## 7. Pre-launch checklist (historical; campaign executed with user go 2026-10-25)
 
 - [ ] `qwen35-0.8B` (+ `qwen35-2B`) pinned in registry. Candidate revisions fetched
       2026-10-25 from the HF API (verify = main at pin time):
@@ -447,3 +450,30 @@ markers.
       92 passed, 1 skipped), so the mapper/cache/fit surface is healthy before any
       direction-reversal changes
 - [ ] user go-ahead
+
+## 8. Plan-vs-execution deviations (recorded post-campaign, 2026-10-26)
+
+What ran matched the plan's core protocol (pins, gates, stage-1 ridge, stage-2
+verifier-KL residual with early stopping, V/N/M arms, per-sample exactness,
+TPS/TTFT/quality/acceptance outputs, paired bootstrap). Deviations:
+
+1. **Scale cuts for wall-clock**: stage-1 used 96 docs (plan: 200+32) and stage-2 used
+   the 230-row receiver-policy corpus (plan: ~3,000 mixed prompts with explicit code/
+   math/long-doc shards). The acceptance gap to native (-5 to -9 pts) is far larger
+   than plausible data-scaling gains given stage-2 moved acceptance only +1-2 pts while
+   halving its own objective; the conclusion is robust to this cut, but a full-corpus
+   rerun is the cheapest follow-up if anyone disputes it.
+2. **Arms dropped**: N-MTP (loader extension deferred, as pre-registered), M-tail256,
+   sampled-verification lane, and the long-context (8k-32k) benchmark groups. The TTFT
+   story at long context is therefore measured only indirectly (draft-setup 10 ms vs
+   66 ms prefill at ~100-token prompts).
+3. **Benchmarks**: quality groups (MATH-500, BigCodeBench, QuALITY, LongBench2, QMSum)
+   were not run because greedy verification pins quality to the verifier; lanes used
+   ARC/HellaSwag/LogiQA2/PIQA where acceptance, the live variable, is measured.
+4. **Teacher logits**: no separate top-64 store; stage-2 computes full-vocab KL
+   against the 27B on the fly (TeacherMemo), a strictly stronger signal.
+5. **Infra**: lily host lost to a fabricmanager failure (needs reboot); hannah/nipun
+   were free and took baseline lanes; the Ultravox campaign reappeared mid-run on
+   deepseek GPUs and was never preempted. 4B draft and hannah-expansion arms unused.
+6. **Cost-ratio assumption falsified**: measured batch-1 decode cost ratio ~0.75
+   (not ~0.03); section 1.4's TPS math only holds for batched/compiled serving.
