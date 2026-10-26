@@ -324,7 +324,7 @@ def _by_length_evals(monkeypatch: pytest.MonkeyPatch, min_n: int = 4) -> None:
     """The fixture's zebralogic as a by-length eval, buckets of >= ``min_n`` items (the fixture has 20 per eval)."""
     from kvt.analysis import plot as plot_mod
 
-    monkeypatch.setattr(plot_mod, "BY_LENGTH_DATASETS", ("zebralogic",))
+    monkeypatch.setattr(plot_mod, "BY_LENGTH_EVALS", {"zebralogic": "#333333"})
     monkeypatch.setattr(plot_mod, "BY_LENGTH_MIN_N", min_n)
 
 
@@ -404,11 +404,12 @@ def test_by_length_draws_only_the_long_context_evals(tmp_path: Path) -> None:
     are none of them, so no by-length figure is written."""
     from dataclasses import replace
 
-    from kvt.analysis.plot import BY_LENGTH_DATASETS, render_by_length
+    from kvt.analysis.plot import by_length_family, render_by_length
 
-    assert set(BY_LENGTH_DATASETS) == {"ruler", "ruler_mistral", "mrcr", "locomo", "quality_chat", "longbench2_chat"}
-    assert {e.dataset for e in EVALS.evals.values()} >= set(BY_LENGTH_DATASETS)
-    assert all(e.input == "long" for e in EVALS.evals.values() if e.dataset in BY_LENGTH_DATASETS)
+    drawn = {e.dataset: by_length_family(e.dataset) for e in EVALS.evals.values() if by_length_family(e.dataset)}
+    assert set(drawn.values()) == {"ruler", "mrcr", "locomo", "quality_chat", "longbench2_chat"}
+    assert {d for d, f in drawn.items() if f == "ruler"} >= {"ruler", "ruler_vt"} and "quality" not in drawn
+    assert "longbench2" not in drawn and all(EVALS.evals[f"{d}@off"].input == "long" for d in drawn)
     _tree(tmp_path)
     pipe = _pipeline()
     t = build_table(pipe.plots[0], pipe, phase="full", inputs=replace(_inputs(tmp_path), lengths_of=_lengths(4)))

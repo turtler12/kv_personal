@@ -49,9 +49,13 @@ EXTRA_NATIVE_COLOR = "#9e9e9e"
 QONLY_COLOR = "#404040"
 BUCKET_EDGES = tuple(1024 * 2 ** k for k in range(11))  # 1k ... 1M context-piece tokens: the by-length start buckets
 BY_LENGTH_MIN_N = 15   # items per by-length point: smaller buckets merge with a neighbour (or drop)
-BY_LENGTH_DATASETS = ("ruler", "ruler_mistral", "mrcr", "locomo", "quality_chat", "longbench2_chat")  # plot order
-BY_LENGTH_COLORS = {"ruler": "#0072B2", "ruler_mistral": "#0072B2", "mrcr": "#D55E00", "locomo": "#009E73",
-                    "quality_chat": "#CC79A7", "longbench2_chat": "#E69F00"}   # Okabe-Ito, one per eval family
+BY_LENGTH_EVALS = {"ruler": "#0072B2", "mrcr": "#D55E00", "locomo": "#009E73", "quality_chat": "#CC79A7",
+                   "longbench2_chat": "#E69F00"}   # by-length dataset families (plot order) -> Okabe-Ito colour
+
+
+def by_length_family(dataset: str) -> str | None:
+    """The by-length family of ``dataset`` (``<family>`` or a ``<family>_<variant>``), None if not drawn there."""
+    return next((f for f in BY_LENGTH_EVALS if dataset == f or dataset.startswith(f + "_")), None)
 
 
 def _k(t: int) -> str:
@@ -206,6 +210,7 @@ class Table:
     stats: PlotStats
     omitted: tuple[str, ...] = ()
     pairs: Mapping[str, tuple[str, str, int]] = field(default_factory=dict)  # pair -> (source, receiver, window)
+    names: Mapping[str, str] = field(default_factory=dict)   # model -> display name
 
     def to_json(self) -> dict[str, object]:
         def stat(s: Stat | None) -> object:
@@ -461,7 +466,7 @@ def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, m
     boots = _Boots(spec, items, stats)
     bucket_of: dict[str, dict[str, str]] = {}   # receiver -> item -> by-length bucket (the by-length evals only)
     centres: dict[str, dict[str, float]] = {}   # receiver -> bucket -> median context-piece tokens of its items
-    if category is None and spec.dataset in BY_LENGTH_DATASETS:
+    if category is None and by_length_family(spec.dataset) is not None:
         for r in {r for r, _ in windows.values()} & lens.keys():
             bucket_of[r] = length_spans({i: lens[r][i].context for i in wanted})
             mid = {lab: _median([lens[r][i].context for i, x in bucket_of[r].items() if x == lab])
@@ -648,7 +653,8 @@ def build_table(cfg: PlotConfig, pipeline: PipelineConfig, *, phase: Phase, inpu
     return Table(plot=cfg.name, phase=phase, title=title, subtitle=tuple(sub), groups=tuple(groups),
                  footer=tuple(footer), warnings=tuple(warns), rule_box="\n".join(rule),
                  inputs_sha=_inputs_sha(groups), stats=rules.plot, omitted=tuple(g.eval_id for g in omitted),
-                 pairs={p.name: (p.source, p.receiver, pair_window(p, models, rules)) for p in pairs})
+                 pairs={p.name: (p.source, p.receiver, pair_window(p, models, rules)) for p in pairs},
+                 names={m: _name(models, m) for p in pairs for m in (p.source, p.receiver)})
 
 
 def _arrange(groups: Sequence[Group]) -> tuple[list[Group], list[Group]]:
@@ -899,7 +905,8 @@ def by_length_rows(table: Table) -> list[dict[str, object]]:
                 role = "map" if b.role == "map" and b.pair == pair and not b.hatch else \
                     "receiver" if b.arm == f"native:{receiver}" else "source" if b.arm == f"native:{source}" else None
                 for k, st in b.by_length.items() if role else ():
-                    rows.append({"pair": pair, "source": source, "receiver": receiver, "window": window,
+                    rows.append({"pair": pair, "source": table.names.get(source, source),
+                                 "receiver": table.names.get(receiver, receiver), "window": window,
                                  "eval": g.eval_id, "dataset": g.dataset, "name": name, "arm": b.arm, "role": role,
                                  "trained": b.trained or "", "bucket": k, "x": _num(xs[k]), "n": st.n,
                                  "mean": _num(st.mean), "lo": _num(st.lo), "hi": _num(st.hi)})
@@ -940,17 +947,18 @@ def draw_by_length(csv_path: Path, out: Path) -> list[Path]:
     for pair in pairs:
         rs = [r for r in rows if r["pair"] == pair]
         source, receiver, window = rs[0]["source"], rs[0]["receiver"], int(rs[0]["window"])
-        rank = {d: k for k, d in enumerate(BY_LENGTH_DATASETS)}
+        rank = {d: k for k, d in enumerate(BY_LENGTH_EVALS)}
         evals = sorted(dict.fromkeys((r["eval"], r["dataset"], r["name"]) for r in rs),
-                       key=lambda e: rank.get(e[1], len(rank)))
+                       key=lambda e: rank.get(by_length_family(e[1]) or "", len(rank)))
         maps = list(dict.fromkeys(r["arm"] for r in rs if r["role"] == "map"))
         marker = {a: MAP_MARKERS[k % len(MAP_MARKERS)] for k, a in enumerate(maps)}
         trained = sorted({int(r["trained"]) for r in rs if r["trained"]})
         fig, ax = plt.subplots(figsize=(9.5, 5.2))
-        for eid, ds, _ in evals:
-            col = BY_LENGTH_COLORS.get(ds, "#333333")
+        for e, (eid, ds, _) in enumerate(evals):
+            col = BY_LENGTH_EVALS.get(by_length_family(ds) or "", "#333333")
+            dodge = 2 ** (0.03 * (e - (len(evals) - 1) / 2))   # evals at a similar length do not overlap
             for arm in dict.fromkeys(r["arm"] for r in rs if r["eval"] == eid):
-                pts = sorted((float(r["x"]), r) for r in rs if r["eval"] == eid and r["arm"] == arm)
+                pts = sorted((float(r["x"]) * dodge, r) for r in rs if r["eval"] == eid and r["arm"] == arm)
                 role = pts[0][1]["role"]
                 xs, ys = [x for x, _ in pts], [float(r["mean"]) for _, r in pts]
                 if role == "map":
@@ -963,15 +971,15 @@ def draw_by_length(csv_path: Path, out: Path) -> list[Path]:
                         ax.annotate(r["n"], (x, float(r["mean"])), fontsize=6.5, color="#555555", xytext=(4, 3),
                                     textcoords="offset points", zorder=5)
                 else:
-                    ax.plot(xs, ys, "--" if role == "receiver" else ":", color=col, linewidth=1.3, alpha=0.85,
-                            zorder=2)
+                    ax.plot(xs, ys, "--" if role == "receiver" else ":", color=col, marker="o", markersize=4,
+                            markerfacecolor="white", linewidth=1.3, alpha=0.85, zorder=2)
         xs_all = [float(r["x"]) for r in rs]
         lo = min(xs_all) / 1.6
         hi = max([*xs_all, *trained]) * 1.6
         if window < hi:
             ax.axvspan(window, hi, color="#eeeeee", zorder=0)
-            ax.text(window, 0.99, f" beyond the {_k(window)} window", fontsize=8, va="top", color="#777777",
-                    transform=ax.get_xaxis_transform())
+            ax.text(window, 0.98, f"beyond the {_k(window)} window ", fontsize=8, rotation=90, va="top", ha="right",
+                    color="#777777", transform=ax.get_xaxis_transform())
         for t in trained:
             ax.axvline(t, color="#555555", linestyle="-.", linewidth=1.0, zorder=1)
             ax.text(t, 0.02, f" map trained <= {_k(t)}", fontsize=8, rotation=90, va="bottom", color="#555555",
@@ -987,12 +995,14 @@ def draw_by_length(csv_path: Path, out: Path) -> list[Path]:
         ax.grid(True, color="#eeeeee", linewidth=0.6)
         for side in ("top", "right"):
             ax.spines[side].set_visible(False)
-        handles = [Line2D([0], [0], color=BY_LENGTH_COLORS.get(ds, "#333333"), linewidth=2.0, label=name)
+        handles = [Line2D([0], [0], color=BY_LENGTH_EVALS.get(by_length_family(ds) or "", "#333333"), linewidth=2.0,
+                          label=name)
                    for _, ds, name in evals]
         handles += [Line2D([0], [0], color="#333333", marker=marker[a], linewidth=2.0,
                            label=(f"map {a.removeprefix('map:').split('@')[0]}" if len(maps) > 1 else "map")
                            + " (95% CI, n)") for a in maps]
-        handles += [Line2D([0], [0], color="#333333", linestyle=st_, linewidth=1.3, label=f"{m} native")
+        handles += [Line2D([0], [0], color="#333333", linestyle=st_, marker="o", markersize=4,
+                           markerfacecolor="white", linewidth=1.3, label=f"{m} native")
                     for st_, m in (("--", receiver), (":", source))]
         ax.legend(handles=handles, fontsize=8, loc="upper left", bbox_to_anchor=(1.01, 1.0), frameon=False)
         ax.set_title(f"{source} -> {receiver}: score vs context length", loc="left", fontsize=11)
