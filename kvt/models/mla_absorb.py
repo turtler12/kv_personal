@@ -83,14 +83,33 @@ def latent_scores(attn: nn.Module, q_pass: Tensor, q_rot: Tensor, latent: Tensor
     return scores * attn.scaling, lat
 
 
+def split_mm(x: Tensor, y: Tensor) -> Tensor:
+    """float32 ``x`` [B, M, K] @ bf16 ``y`` [B, K, N] -> float32 [B, M, N] as bf16 GEMMs of x's high and residual
+    halves with float32 output (relative error ~2^-16 of x; ``y`` read once in bf16, never upcast)."""
+    hi = x.to(torch.bfloat16)
+    both = torch.cat([hi, (x - hi.float()).to(torch.bfloat16)], 1)
+    out = torch.bmm(both, y, out_dtype=torch.float32) if y.is_cuda else torch.bmm(both.float(), y.float())
+    return out[:, : x.shape[1]] + out[:, x.shape[1]:]
+
+
 def absorbed_attention(attn: nn.Module, q_pass: Tensor, q_rot: Tensor, latent: Tensor, rope_k: Tensor,
                        mask: Tensor, out_dtype: torch.dtype) -> Tensor:
-    """Attention output after ``o_proj`` [B, S, d_model]; ``mask`` [B, S, T] bool, True = attend."""
-    bsz, _, seq, _ = q_pass.shape
-    _w_uk, w_uv, _fp8 = absorb_weights(attn)
-    scores, lat = latent_scores(attn, q_pass, q_rot, latent, rope_k)
-    probs = torch.softmax(scores.masked_fill(~mask[:, None], float("-inf")), dim=-1)
-    ctx = torch.einsum("bhst,btc->bhsc", probs, lat)
+    """Attention output after ``o_proj`` [B, S, d_model]; ``mask`` [B, S, T] bool, True = attend. A bf16 latent
+    cache (no FP8) is read in bf16 via :func:`split_mm`; else as float32 latents."""
+    bsz, heads, seq, _ = q_pass.shape
+    w_uk, w_uv, fp8 = absorb_weights(attn)
+    if fp8 or latent.dtype != torch.bfloat16 or rope_k.dtype != torch.bfloat16:
+        scores, lat = latent_scores(attn, q_pass, q_rot, latent, rope_k)
+        probs = torch.softmax(scores.masked_fill(~mask[:, None], float("-inf")), dim=-1)
+        ctx = torch.einsum("bhst,btc->bhsc", probs, lat)
+    else:
+        T = latent.shape[1]
+        q_lat = torch.einsum("bhsd,hdc->bhsc", q_pass.to(torch.float32), w_uk).reshape(bsz, heads * seq, -1)
+        scores = (split_mm(q_lat, latent.transpose(1, 2))
+                  + split_mm(q_rot.to(torch.float32).reshape(bsz, heads * seq, -1), rope_k.transpose(1, 2)))
+        scores = scores.view(bsz, heads, seq, T) * attn.scaling
+        probs = torch.softmax(scores.masked_fill(~mask[:, None], float("-inf")), dim=-1)
+        ctx = split_mm(probs.reshape(bsz, heads * seq, T), latent).view(bsz, heads, seq, -1)
     out = torch.einsum("bhsc,hvc->bshv", ctx, w_uv).to(out_dtype)
     return attn.o_proj(out.reshape(bsz, seq, -1))
 
