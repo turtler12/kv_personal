@@ -51,3 +51,20 @@ remain verifier-greedy by construction.
 - Stage-2 `--teacher source` (verifier-agreement KL, rank-16 residual, receiver-policy
   mixed corpus, early stop on heldout KL): 0.8B on ds cuda:2/3, 2B on ds cuda:4/5.
 - Lanes: PIQA 0.8B + HellaSwag-2B mapped arms (ds), LogiQA2-2B (megha), PIQA-2B (lily).
+
+## Cost-ratio reality check (2026-10-25 ~21:10 PDT)
+
+Measured batch-1 greedy decode on H100 (fla kernels, warm): 0.8B draft 21.8 TPS,
+27B verifier ~16 TPS. The effective cost ratio is ~0.75, not the ~0.03
+weight-proportional estimate in the plan: single-token hybrid decode at batch 1 is
+launch/overhead-bound, not weight-bandwidth-bound, so small drafts barely decode
+faster than the verifier in this harness. Consequences:
+
+1. Conventional (N) spec cannot beat native-27B TPS in this single-sequence
+   HF-transformers harness at short context; none of the k=2/4/8 lanes did.
+2. The TPS case for drafting needs either batched/compiled serving kernels
+   (vLLM-style) or long contexts where verifier TTFT dominates - the mapped-cache
+   TTFT advantage (draft setup 10 ms vs 66 ms prefill at short prompts) scales with
+   context length and stays valid.
+3. The acceptance question (does verifier-cache transfer beat native drafting?)
+   is unaffected and remains the campaign's primary measurement.
