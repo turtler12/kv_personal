@@ -1219,10 +1219,22 @@ def refine_stage2(
     resume: bool = True,
     stop_file: Path | None = None,
     log: Callable[[dict[str, Any]], None] | None = None,
+    teacher_model: Any | None = None,
 ) -> tuple[Qwen35Map, dict[str, Any]]:
-    """Run stage 2 over prepared receiver-policy documents and save the best map."""
+    """Run stage 2 over prepared receiver-policy documents and save the best map.
+
+    ``teacher_model`` selects whose logits the forward KL targets. The default
+    (``None``) keeps the production receiver-policy objective: the receiver's own
+    native logits. Passing the *source/verifier* model instead trains
+    verifier-agreement (speculative-decoding acceptance) and requires the
+    ``kl_only`` objective because teacher cache states from a different geometry
+    cannot feed the state/transition terms.
+    """
 
     import torch
+
+    if teacher_model is not None and config.objective != OBJECTIVE_KL_ONLY:
+        raise ValueError("a cross-model teacher requires the kl_only objective")
 
     freeze_models(source_model, target_model)
     target_device = target_model.get_input_embeddings().weight.device
@@ -1245,7 +1257,7 @@ def refine_stage2(
         return memo.get(
             (kind, index),
             lambda: native_teacher_logits(
-                target_model,
+                teacher_model if teacher_model is not None else target_model,
                 document,
                 **teacher_options,
             ),

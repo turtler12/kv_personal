@@ -26,12 +26,21 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-SOURCE = "qwen35-9B"
-TARGET = "qwen38-27B"
+DEFAULT_SOURCE = "qwen35-9B"
+DEFAULT_TARGET = "qwen38-27B"
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--source", default=DEFAULT_SOURCE, help="registry name of the prefill/source model")
+    parser.add_argument("--target", default=DEFAULT_TARGET, help="registry name of the receiver/target model")
+    parser.add_argument(
+        "--teacher",
+        choices=("receiver", "source"),
+        default="receiver",
+        help="forward-KL teacher: receiver-native logits (production) or source/verifier logits "
+        "(speculative-decoding verifier agreement; kl_only objective required)",
+    )
     parser.add_argument("--base", type=Path, required=True, help="stage-1 Qwen35Map artifact")
     parser.add_argument("--output", type=Path, required=True, help="selected stage-2 artifact")
     parser.add_argument(
@@ -214,6 +223,7 @@ def main(argv: list[str] | None = None) -> int:
         torch.cuda.manual_seed_all(config.seed)
 
     base = load_map(args.base, device="cpu")
+    SOURCE, TARGET = args.source, args.target
     source_spec, target_spec = resolve(SOURCE), resolve(TARGET)
     expected_pair = (
         source_spec.model_id,
@@ -293,6 +303,7 @@ def main(argv: list[str] | None = None) -> int:
         "devices": {"source": args.source_device, "target": args.target_device},
         "model_dtype": args.dtype,
     }
+    teacher_model = source_bundle.model if args.teacher == "source" else None
     result, manifest = refine_stage2(
         source_bundle.model,
         target_bundle.model,
@@ -305,6 +316,7 @@ def main(argv: list[str] | None = None) -> int:
         resume=not args.no_resume,
         stop_file=args.stop_file,
         log=lambda record: _log(record.pop("event"), **record),
+        teacher_model=teacher_model,
     )
     _log(
         "complete",
