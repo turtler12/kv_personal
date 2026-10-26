@@ -27,8 +27,8 @@ from typing import Any, Iterator
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-SOURCE = "qwen35-9B"
-TARGET = "qwen38-27B"
+DEFAULT_SOURCE = "qwen35-9B"
+DEFAULT_TARGET = "qwen38-27B"
 TOKENIZER_NAMESPACE = "qwen35-stage1-prelim-v1"
 
 
@@ -37,6 +37,8 @@ def _parser() -> argparse.ArgumentParser:
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True, help="Qwen35Map artifact path")
+    parser.add_argument("--source", default=DEFAULT_SOURCE, help="registry name of the prefill/source model")
+    parser.add_argument("--target", default=DEFAULT_TARGET, help="registry name of the receiver/target model")
     parser.add_argument(
         "--work-dir",
         type=Path,
@@ -263,8 +265,9 @@ def main() -> int:
     from kvt.registry import load_model, load_tokenizer, resolve
 
     stats_device = args.stats_device or args.device
-    source_spec = resolve(SOURCE)
-    target_spec = resolve(TARGET)
+    source_name, target_name = args.source, args.target
+    source_spec = resolve(source_name)
+    target_spec = resolve(target_name)
     source_registered = expected_geometry(source_spec)
     target_registered = expected_geometry(target_spec)
     source_types = _layer_types(source_registered.layers)
@@ -276,7 +279,7 @@ def main() -> int:
         alignment=args.layer_alignment,
     )
 
-    tokenizer = load_tokenizer(TARGET)
+    tokenizer = load_tokenizer(target_name)
     documents = _load_documents(args, tokenizer)
     token_digest = token_ids_digest(documents)
     work_dir = args.work_dir or args.output.parent / f".{args.output.stem}-work"
@@ -294,7 +297,7 @@ def main() -> int:
     run_provenance = {
         "fit_format": FIT_FORMAT,
         "ridge_scheme": RIDGE_SCHEME,
-        "pair": f"{SOURCE}-to-{TARGET}",
+        "pair": f"{source_name}-to-{target_name}",
         "source": {"model_id": source_spec.model_id, "revision": source_spec.revision},
         "target": {"model_id": target_spec.model_id, "revision": target_spec.revision},
         "tokenizer": {"model_id": TOKENIZER_MODEL_ID, "revision": TOKENIZER_REVISION},
@@ -352,9 +355,9 @@ def main() -> int:
     missing = [index for index in range(args.documents) if not (source_dir / f"{index:03d}.pt").exists()]
     if missing:
         started = time.time()
-        _log("load_source", model=SOURCE, missing_documents=len(missing))
+        _log("load_source", model=source_name, missing_documents=len(missing))
         source_bundle = load_model(
-            SOURCE, device=args.device, dtype=args.dtype, local_files_only=args.offline
+            source_name, device=args.device, dtype=args.dtype, local_files_only=args.offline
         )
         for index in missing:
             doc_started = time.time()
@@ -393,9 +396,9 @@ def main() -> int:
     )
 
     started = time.time()
-    _log("load_target", model=TARGET)
+    _log("load_target", model=target_name)
     target_bundle = load_model(
-        TARGET, device=args.device, dtype=args.dtype, local_files_only=args.offline
+        target_name, device=args.device, dtype=args.dtype, local_files_only=args.offline
     )
     for index, ids in enumerate(documents):
         doc_started = time.time()
