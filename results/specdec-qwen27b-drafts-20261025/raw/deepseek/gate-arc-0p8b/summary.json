@@ -1,0 +1,38 @@
+{
+ "schema_version": "qwen27b-specdec-benchmark/v1",
+ "benchmark": "arc_challenge",
+ "verifier": "qwen38-27B",
+ "draft": "qwen35-0.8B",
+ "max_new_tokens": 64,
+ "mapper_sha256": "71ca35d785ca294dac71c1774cb1f6b23616302c0c8e1826307b85acc2bddafb",
+ "elapsed_s": 396.6,
+ "completed": 20,
+ "arms": {
+  "V": {
+   "samples": 20,
+   "median_ttft_ms": 124.7123396024108,
+   "median_total_ms": 3992.02414881438,
+   "median_decode_tps": 16.298826334268067
+  },
+  "N@k4": {
+   "samples": 20,
+   "median_ttft_ms": 90.34968446940184,
+   "median_total_ms": 7716.832116711885,
+   "median_decode_tps": 8.125124146105449,
+   "median_acceptance_rate": 0.38,
+   "mean_acceptance_rate": 0.3671039481699394,
+   "exact_vs_native": 0.55,
+   "median_draft_setup_ms": 65.58962585404515
+  },
+  "M-s1@k4": {
+   "samples": 20,
+   "median_ttft_ms": 91.31543152034283,
+   "median_total_ms": 8721.543427556753,
+   "median_decode_tps": 7.1633744766122325,
+   "median_acceptance_rate": 0.27056451612903226,
+   "mean_acceptance_rate": 0.2619521266435901,
+   "exact_vs_native": 0.8,
+   "median_draft_setup_ms": 10.157303418964148
+  }
+ }
+}
