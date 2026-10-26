@@ -153,3 +153,12 @@ def test_finish_tokens_follows_the_local_row_rule() -> None:
     assert (fin, len(ids)) == ("length", loop.check_every)
     ids2, fin2 = finish_tokens(long, _req(1000, stop_loops=False), loop, engine_finish="length")
     assert (fin2, len(ids2)) == ("length", 1000)
+
+
+def test_exchange_dir_is_bound_to_one_arm(tmp_path) -> None:  # noqa: ANN001
+    from kvt.gen.vllm_slots import bind_dir
+
+    bind_dir(tmp_path, {"step": "s", "arm": {"map_digest": "a"}})
+    bind_dir(tmp_path, {"step": "s", "arm": {"map_digest": "a"}})        # same arm: reused
+    with pytest.raises(SystemExit, match="fresh --dir"):
+        bind_dir(tmp_path, {"step": "s", "arm": {"map_digest": "b"}})    # a refit map never reads the old caches

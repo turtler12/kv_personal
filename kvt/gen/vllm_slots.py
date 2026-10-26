@@ -7,6 +7,7 @@ ingest until an export finds nothing; ``python -m kvt.gen.vllm_slots {export,ing
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import hashlib
 import json
 import logging
@@ -234,6 +235,22 @@ class Unloaded:
         raise RuntimeError(f"ingest builds no prefix (asked for .{name})")
 
 
+BOUND = "bound.json"
+
+
+def bind_dir(out: Path, stamp: Mapping[str, Any]) -> None:
+    """Tie an exchange directory to one step and arm (map digest included): digests and cache file names carry the
+    prompt and the arm label only, so a directory reused after a map refit would serve the old map's caches / rows."""
+    path = Path(out) / BOUND
+    want = json.loads(json.dumps(stamp, sort_keys=True, default=str))
+    if path.exists():
+        have = json.loads(path.read_text())
+        if have != want:
+            raise SystemExit(f"{out} belongs to {have}, not {want}: use a fresh --dir")
+        return
+    path.write_text(json.dumps(want, sort_keys=True, indent=1) + "\n")
+
+
 def _body(pipeline: Path, step: str) -> Any:
     from kvt.pipeline.runner import planned
 
@@ -264,11 +281,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     arm = body.arm()
     if arm is None:
         raise RuntimeError(f"{a.step}: its map does not exist yet")
+    if arm.backend.kind != "hf" or arm.kind not in ("mapped", "native"):
+        raise SystemExit(f"{a.step}: arm {arm.label} ({arm.kind}, {arm.backend.kind}); vLLM rows go only into local "
+                         "hf mapped / native keys of the vLLM-served model")
     rules, speed = body.ctx.rules, step_context(node, p.ctx, Ledger(), log_fn=print).speed
     works = [EvalWork(body.spec, body.items, body.n, body.shard, body.n_shards,
                       ids=tuple(it.id for it in body.wanted()))]
     models = body.models()
     a.dir.mkdir(parents=True, exist_ok=True)
+    bind_dir(a.dir, {"step": a.step, "arm": dataclasses.asdict(arm)})
     model = models[arm.model]
     tok = registry.load_tokenizer(model)
     stub = Unloaded() if arm.kind == "mapped" else None

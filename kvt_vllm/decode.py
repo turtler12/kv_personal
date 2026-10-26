@@ -123,6 +123,9 @@ def main(argv: list[str] | None = None) -> int:
     print(f"{len(todo)} of {len(reqs)} requests to decode", flush=True)
     if not todo:
         return 0
+    over = [q["row_id"] for q in todo if len(q["prompt_ids"]) + int(q["max_new"]) > a.max_model_len]
+    if over:   # vLLM would cap them short of the budget: an "error" row that no later round re-exports
+        raise SystemExit(f"{len(over)} requests need more than --max-model-len {a.max_model_len}: {over[:5]}")
     llm = make_llm(a, root, connector=any(q.get("kv") for q in todo))
     vocab = int(llm.llm_engine.model_config.get_vocab_size())
     prov = served(a)
@@ -136,15 +139,21 @@ def main(argv: list[str] | None = None) -> int:
             params.append(SamplingParams(**sampling_kw(q, vocab),
                                          extra_args=None if tp is None else {"kv_transfer_params": tp}))
         outs = llm.generate(prompts, params, use_tqdm=False)
+        short = []
         with open(root / "results.jsonl", "a") as f:
             for q, o in zip(part, outs, strict=True):
                 c = o.outputs[0]
                 n_tok += len(c.token_ids)
+                if c.finish_reason != "stop" and len(c.token_ids) < int(q["max_new"]):
+                    short.append(q["row_id"])   # not written: a later run decodes it again
+                    continue
                 f.write(json.dumps({"row_id": q["row_id"], "digest": q["digest"], "ids": list(c.token_ids),
                                     "finish_reason": c.finish_reason, "stop_reason": c.stop_reason,
                                     "prompt_tokens": len(o.prompt_token_ids or ()),
                                     "num_cached_tokens": getattr(o, "num_cached_tokens", None), "served": prov})
                         + "\n")
+        if short:
+            raise SystemExit(f"vLLM ended {len(short)} rows short of their budget without a stop id: {short[:5]}")
         bad = check_injections(part, root / "connector.jsonl")
         if bad:
             raise SystemExit(f"injection check failed (local + injected != n_ctx, or no record) for {bad[:5]}")

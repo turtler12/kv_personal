@@ -45,8 +45,9 @@ def engine(a: argparse.Namespace, root: Path) -> Any:
     from vllm import LLM
 
     repo_on_path()
+    # enable_trace_replay: force() sets trace_decode_token_ids, which v0.32.0 refuses without it (Model Runner V2 only)
     return LLM(model=a.model, tensor_parallel_size=a.tp, max_model_len=a.max_model_len, seed=0,
-               gpu_memory_utilization=a.gpu_mem, max_num_batched_tokens=a.batch_tokens,
+               gpu_memory_utilization=a.gpu_mem, max_num_batched_tokens=a.batch_tokens, enable_trace_replay=True,
                kv_transfer_config={"kv_connector": "KvtInjectConnector", "kv_connector_module_path": "kvt_vllm.inject",
                                    "kv_role": "kv_both",
                                    "kv_connector_extra_config": {"log": str(root / "gate_connector.jsonl")}},
