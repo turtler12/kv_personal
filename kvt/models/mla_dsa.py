@@ -199,9 +199,27 @@ def _check_grouped_mm(device: torch.device) -> str | None:
 GROUPED_MM = "torch grouped_mm experts"
 
 
+def padded_grouped_mm(x: Tensor, w: Tensor, offs: Tensor) -> Tensor:
+    """``torch._grouped_mm(x, w, offs)`` as one batched matmul over experts padded to the largest group: ``x`` [S, i]
+    sorted by expert, ``w`` [E, i, o], ``offs`` [E] cumulative group ends; rows past ``offs[-1]`` give 0. One host
+    sync (as transformers' per-expert loop); same products, float rounding aside."""
+    counts = torch.diff(offs.long(), prepend=offs.new_zeros(1).long())
+    cnt = counts.tolist()
+    total, cap = sum(cnt), max(cnt, default=0)
+    out = x.new_zeros(x.shape[0], w.shape[2])
+    if total == 0:
+        return out
+    e = torch.repeat_interleave(torch.arange(w.shape[0], device=x.device), counts, output_size=total)
+    slot = torch.arange(total, device=x.device) - (offs.long() - counts)[e]
+    buf = x.new_zeros(w.shape[0], cap, x.shape[1])
+    buf[e, slot] = x[:total].to(w.dtype)
+    out[:total] = torch.bmm(buf, w)[e, slot]
+    return out
+
+
 def bf16_experts(model: nn.Module) -> bool:
-    """Send the bf16 routed experts' grouped GEMM through transformers' per-expert ``torch.mm`` fallback (same
-    numerics) on any GPU where torch's grouped GEMM fails (B300: a sticky launch failure). Returns whether any does."""
+    """Send the bf16 routed experts' grouped GEMM through :func:`padded_grouped_mm` on any GPU where torch's grouped
+    GEMM fails (B300: a sticky launch failure). Returns whether any does."""
     from kvt.models.kernels import decide
 
     if model.config._experts_implementation != "grouped_mm":
@@ -219,9 +237,17 @@ def _grouped_mm_where_it_works() -> None:
 
     from kvt.models.kernels import failed
 
+    grouped = moe._grouped_mm
+
+    def routed(input: Tensor, weight: Tensor, offs: Tensor) -> Tensor:
+        if failed(GROUPED_MM, input.device) and not torch.is_grad_enabled():
+            return padded_grouped_mm(input, weight, offs)
+        return grouped(input, weight, offs)
+
     can = moe._can_use_grouped_mm
     moe._can_use_grouped_mm = lambda input, weight, offs: can(input, weight, offs) and not failed(GROUPED_MM,
                                                                                                     input.device)
+    moe._grouped_mm = routed
 
 
 def _heads_split(plan: ShardPlan | None) -> bool:
