@@ -32,6 +32,7 @@ ARM_KINDS = ("native", "mapped", "control")
 WRITERS = "WRITERS"
 STATS_MOMENTS = "moments.safetensors"   # hot-only unless push_stats
 MOMENTS_CKPT = "moments"                # == kvt.stats.capture.CKPT_NAME
+STAGE1_BASE = ("stage1_map.safetensors", "stage1_record.json")   # resume/<owner>/<job>/<file>: durable (kvt.fit)
 LEGACY_MAPS = "legacy"                  # never a pair name
 
 
@@ -167,7 +168,7 @@ TOKEN_TABLES = "tokcache"
 
 def pushable(rel: str, *, stats: bool = False) -> bool:
     """Whether ``rel`` is durable (pushed and restored): ``data``, ``policy``, ``maps``, ``controls``, ``results``,
-    ``runs``, stats records, resume slots and ``tokcache/*.json``; everything else is hot-only.
+    ``runs``, stats records, resume slots, stage-1 bases and ``tokcache/*.json``; everything else is hot-only.
     """
     parts = _check_rel(rel).parts
     top = parts[0]
@@ -178,6 +179,8 @@ def pushable(rel: str, *, stats: bool = False) -> bool:
     if top == "stats":
         return stats or (len(parts) == 4 and parts[3] == "record.json")
     if top == "resume":
+        if len(parts) == 4:
+            return parts[3] in STAGE1_BASE
         return len(parts) == 6 and parts[4] in ("A", "B") and (stats or parts[3] != MOMENTS_CKPT)
     return top in DURABLE_TOPS
 

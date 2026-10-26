@@ -367,9 +367,9 @@ def _newest_slots(rels: list[str]) -> tuple[list[str], list[list[str]]]:
     slots: dict[tuple[str, str, str, str], list[str]] = {}
     for r in rels:
         p = _resume_slot(r)
-        if PurePosixPath(r).parts[0] != "resume":
+        if p is None:
             plain.append(r)
-        elif p is not None:
+        else:
             slots.setdefault(p, []).append(r)
     best: dict[tuple[str, str, str], tuple[int, tuple[str, str, str, str]]] = {}
     for key, files in slots.items():
