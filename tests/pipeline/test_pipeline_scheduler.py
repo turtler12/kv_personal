@@ -118,7 +118,23 @@ def test_starving_moldable_blocks_only_below_its_narrowest() -> None:
 
 def test_a_claim_keeps_a_share_for_the_fit_it_feeds() -> None:
     s = Scheduler(4)
-    assert [a.gpus for a in s.pick([(k(1), m(2, 4)), (k(2), r(1))])] == [(0, 1, 2, 3)]   # an unclaimed step waits
+    assert [a.gpus for a in s.pick([(k(1), m(2, 4)), (k(2), r(1))])] == [(0, 1), (2,)]   # a step behind keeps one
     s = Scheduler(4)
     got = s.pick([(k(1), m(2, 4)), (k(2), r(1))], claims={k(2)})
     assert [(a.key, a.gpus) for a in got] == [(k(1), (0, 1)), (k(2), (2,))]   # stats feeding another fit: half each
+
+
+def test_every_fit_molds_around_fixed_size_steps() -> None:
+    """Fits with every degree 1 / 2 / 4: two share 4 GPUs 2+2, one alone takes 4, one beside two 1-GPU evals 2."""
+    s = Scheduler(4)
+    assert [a.gpus for a in s.pick([(k(1), m(1, 2, 4)), (k(2), m(1, 2, 4))])] == [(0, 1), (2, 3)]
+    s = Scheduler(4)
+    assert [a.gpus for a in s.pick([(k(1), m(1, 2, 4))])] == [(0, 1, 2, 3)]
+    s = Scheduler(4)
+    got = s.pick([(k(1), m(1, 2, 4)), (k(2), r(1)), (k(3), r(1))])
+    assert [(a.key, a.gpus) for a in got] == [(k(1), (0, 1)), (k(2), (2,)), (k(3), (3,))]
+    s = Scheduler(8)
+    got = s.pick([(k(1), m(1, 2, 4, 8)), *[(k(i), r(1)) for i in range(2, 52)]])
+    assert got[0].res.gpus == 4 and len(got) == 5                          # fixed-size steps keep at most half
+    s = Scheduler(4)
+    assert [a.gpus for a in s.pick([(k(1), m(1, 2, 4)), (k(2), r(4))])] == [(0, 1, 2, 3)]   # over half: no reserve

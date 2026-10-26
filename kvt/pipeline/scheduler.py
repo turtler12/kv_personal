@@ -1,10 +1,9 @@
 """GPU-slot scheduling for the runner.
 
-Ready steps are tried in critical-path order (``Dag.priorities``). A GPU step gets the lowest free aligned (else
-contiguous) block of ``Resources.gpus`` devices; 0-GPU steps take none. A moldable step (``Resources.layouts``) takes
-the widest layout within its share of the free GPUs. A GPU step unplaced for :data:`STARVE_S` blocks new GPU steps
-narrower than its narrowest layout. Named tokens (``io_heavy``, ``openrouter:<endpoint>``; :data:`TOKEN_CAPS`,
-unknown = 1) and optional CPU-thread / host-RAM budgets cap concurrency."""
+Ready steps go in critical-path order (``Dag.priorities``); a GPU step gets the lowest free aligned (else contiguous)
+block. A moldable step (``Resources.layouts``) takes the widest layout within its share of the free GPUs, less up to
+half for the fixed-size GPU steps behind it. A GPU step unplaced for :data:`STARVE_S` blocks narrower new GPU steps.
+Named tokens (:data:`TOKEN_CAPS`, unknown = 1) and optional CPU-thread / host-RAM budgets cap concurrency."""
 
 from __future__ import annotations
 
@@ -126,8 +125,11 @@ class Scheduler:
         sharers = sum(bool(r.layouts) or k in claims for k, r in ready)   # still to place: split the free GPUs
         out: list[Assignment] = []
         block_below = 0
-        for k, res in ordered:
-            share = (self.gpus - len(self.busy())) // max(1, sharers)
+        for i, (k, res) in enumerate(ordered):
+            free = self.gpus - len(self.busy())
+            if res.layouts:
+                free -= self._reserve(ordered[i + 1:], claims, free // 2)
+            share = free // max(1, sharers)
             sharers -= bool(res.layouts) or k in claims
             for opt in self.options(res, share):
                 if 0 < opt.gpus < block_below:
@@ -139,6 +141,15 @@ class Scheduler:
                 if (k, res) in starving:
                     block_below = max(block_below, min((a.gpus for a in res.layouts), default=res.gpus))
         return out
+
+    @staticmethod
+    def _reserve(later: Sequence[tuple[StepKey, Resources]], claims: Collection[StepKey], cap: int) -> int:
+        """GPUs kept for the fixed-size GPU steps in ``later`` (priority order, each whole, at most ``cap``)."""
+        held = 0
+        for k, res in later:
+            if res.gpus and not res.layouts and k not in claims and held + res.gpus <= cap:
+                held += res.gpus
+        return held
 
     @staticmethod
     def options(res: Resources, share: int) -> list[Resources]:
