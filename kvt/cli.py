@@ -172,23 +172,27 @@ def _plot(a: argparse.Namespace) -> int:
 
         ctx = load_context(a.pipeline)
     for name in names:
-        from kvt.analysis.plot import breakdown_path, draw
+        from kvt.analysis.plot import breakdown_path, by_length_path, draw, draw_by_length
 
         png = paths.hot(paths.run_plot_rel(pipe.name, name, a.phase, "png"))
-        pngs = (png, breakdown_path(png))
+        bl = by_length_path(png)
         if a.redraw:
             if not png.with_suffix(".csv").exists():
                 print(f"{png.with_suffix('.csv')}: no CSV yet (draw without --redraw first)")
                 rc = 1
                 continue
-            for p in pngs:
+            for p in (png, breakdown_path(png)):
                 if p.with_suffix(".csv").exists():
                     draw(p.with_suffix(".csv"), p)
+            if bl.with_suffix(".csv").exists():
+                draw_by_length(bl.with_suffix(".csv"), bl)
         else:
             plot_body(ctx, name, a.phase).draw(record=False)
+        pngs = (png, breakdown_path(png), *sorted(png.parent.glob(f"{bl.stem}*.png")))
         print("\n".join(str(p) for p in pngs if p.exists()))
         if a.export is not None:
-            for src in (s for p in pngs for s in (p, p.with_suffix(".csv")) if s.exists()):
+            for src in (s for s in dict.fromkeys((*(x for p in pngs for x in (p, p.with_suffix(".csv"))),
+                                                  bl.with_suffix(".csv"))) if s.exists()):
                 dst = paths.durable_root() / a.export / f"{pipe.name}-{src.stem}{src.suffix}"
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(src, dst)

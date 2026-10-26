@@ -45,8 +45,8 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/store/sync.py::DISPLACE_KEEP_MAX": ("ops", "displaced hot files above this are deleted"),
     # ---- analysis
     "kvt/analysis/plot.py::MAP_TINTS": ("style", "tint levels of a pair's 1st / 2nd / 3rd generic map bar"),
-    "kvt/analysis/plot.py::BUCKET_EDGES": ("style", "by-length plot buckets (powers of two); slices plotted items only"),
-    "kvt/analysis/plot.py::BUCKETS": ("style", "the by-length bucket labels of BUCKET_EDGES"),
+    "kvt/analysis/plot.py::BUCKET_EDGES": ("style", "by-length start buckets (powers of two), plotted items only"),
+    "kvt/analysis/plot.py::BY_LENGTH_MIN_N": ("style", "items per by-length point (smaller buckets merge or drop)"),
     "kvt/analysis/plot.py::MAX_WIDTH_IN": ("style", "width cap of the bar figure (inches)"),
     # ---- config
     "kvt/config/schema.py::SpeedConfig.rw_query_block": ("speed", "unused archived rwridge knob (pipeline digests)"),

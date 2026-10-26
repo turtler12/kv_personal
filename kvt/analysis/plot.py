@@ -33,8 +33,9 @@ from kvt.config.schema import (
 from kvt.evals.base import ArmId
 from kvt.evals.lengths import ItemLength, pair_window
 
-__all__ = ["Bar", "Group", "PairArtifacts", "PlotInputs", "Table", "breakdown_path", "build_table", "draw", "job_evals",
-           "length_bucket", "plot", "read_csv", "render", "render_by_length", "trained_len", "write_csv"]
+__all__ = ["Bar", "Group", "PairArtifacts", "PlotInputs", "Table", "breakdown_path", "build_table", "by_length_path",
+           "draw", "draw_by_length", "job_evals", "length_spans", "plot", "read_csv", "render", "render_by_length",
+           "trained_len", "write_csv"]
 
 Phase = Literal["screen", "full"]
 Role = Literal["source", "map", "control", "extra", "receiver", "qonly"]
@@ -46,24 +47,58 @@ MAP_TINTS = (0.55, 0.3, 0.75)  # 1st / 2nd / 3rd generic map of a pair: tints of
 HATCH = {"task": "//", "control": "xx"}
 EXTRA_NATIVE_COLOR = "#9e9e9e"
 QONLY_COLOR = "#404040"
-BUCKET_EDGES = tuple(1024 * 2 ** k for k in range(11))  # 1k ... 1M context-piece tokens
+BUCKET_EDGES = tuple(1024 * 2 ** k for k in range(11))  # 1k ... 1M context-piece tokens: the by-length start buckets
+BY_LENGTH_MIN_N = 15   # items per by-length point: smaller buckets merge with a neighbour (or drop)
+BY_LENGTH_DATASETS = ("ruler", "ruler_mistral", "mrcr", "locomo", "quality_chat", "longbench2_chat")  # plot order
+BY_LENGTH_COLORS = {"ruler": "#0072B2", "ruler_mistral": "#0072B2", "mrcr": "#D55E00", "locomo": "#009E73",
+                    "quality_chat": "#CC79A7", "longbench2_chat": "#E69F00"}   # Okabe-Ito, one per eval family
 
 
 def _k(t: int) -> str:
     return f"{t // 1048576}M" if t >= 1048576 and t % 1048576 == 0 else f"{t // 1024}k" if t % 1024 == 0 else str(t)
 
 
-def length_bucket(tokens: int) -> str:
-    """The by-length bucket of a context piece of ``tokens`` tokens: ``<=1k``, ``1k-2k``, ..., ``512k-1M``, ``>1M``."""
-    if tokens <= BUCKET_EDGES[0]:
-        return f"<={_k(BUCKET_EDGES[0])}"
-    for lo, hi in zip(BUCKET_EDGES, BUCKET_EDGES[1:], strict=False):
-        if tokens <= hi:
-            return f"{_k(lo)}-{_k(hi)}"
-    return f">{_k(BUCKET_EDGES[-1])}"
+def _edge(tokens: int) -> int:
+    """Index of the power-of-two start bucket of ``tokens`` (0 = ``<= 1k``, len(BUCKET_EDGES) = ``> 1M``)."""
+    return next((j for j, e in enumerate(BUCKET_EDGES) if tokens <= e), len(BUCKET_EDGES))
 
 
-BUCKETS = (length_bucket(0), *(length_bucket(e + 1) for e in BUCKET_EDGES))
+def _median(xs: Sequence[float]) -> float:
+    v = sorted(xs)
+    return float(v[len(v) // 2]) if len(v) % 2 else (v[len(v) // 2 - 1] + v[len(v) // 2]) / 2
+
+
+def length_spans(tokens: Mapping[str, int], min_n: int | None = None) -> dict[str, str]:
+    """item -> by-length bucket label: power-of-two buckets merged upward until each holds >= ``min_n`` items (a short
+    last bucket joins the one before; fewer than ``min_n`` items in all: no buckets)."""
+    min_n = BY_LENGTH_MIN_N if min_n is None else min_n
+    if len(tokens) < min_n:
+        return {}
+    by: dict[int, list[str]] = {}
+    for i, t in tokens.items():
+        by.setdefault(_edge(t), []).append(i)
+    spans: list[tuple[int, int, list[str]]] = []   # (first, last start bucket, items)
+    cur: list[str] = []
+    first = None
+    for j in sorted(by):
+        first = j if not cur else first
+        cur += by[j]
+        if len(cur) >= min_n:
+            spans.append((first, j, cur))   # type: ignore[arg-type]
+            cur = []
+    if cur:
+        a, _, items = spans.pop()
+        spans.append((a, j, items + cur))
+    out: dict[str, str] = {}
+    for a, b, items in spans:
+        lo = BUCKET_EDGES[a - 1] if a else 0
+        top = b == len(BUCKET_EDGES)
+        label = ("all" if top else f"<={_k(BUCKET_EDGES[b])}") if not lo else f">{_k(lo)}" if top else \
+            f"{_k(lo)}-{_k(BUCKET_EDGES[b])}"
+        out.update(dict.fromkeys(items, label))
+    return out
+
+
 CHANCE_COLOR = "#b0b0b0"
 LENIENT_COLOR = "#d9d9d9"   # strict mean -> format-lenient mean, drawn when it is > 0.01 higher
 LENIENT_LABEL = "format-lenient (unboxed answers)"
@@ -153,7 +188,7 @@ class Group:
     window: int | None = None
     beyond: int = 0
     over_prefill: int = 0
-    buckets: tuple[str, ...] = ()
+    buckets: Mapping[str, Mapping[str, float]] = field(default_factory=dict)   # receiver -> by-length bucket -> x
     category: str | None = None   # the ``plot_split`` value of a breakdown sub-group
 
 
@@ -191,7 +226,8 @@ class Table:
                             "section": g.section, "reasoning": g.reasoning, "output": g.output, "n": g.n, "N": g.N,
                             "screen": g.N < g.n, "clusters": g.clusters, "chance": g.chance, "scorer": g.scorer,
                             "harness_lock": g.harness_lock, "refused": g.refused, "window": g.window,
-                            "beyond": g.beyond, "over_prefill": g.over_prefill, "buckets": list(g.buckets),
+                            "beyond": g.beyond, "over_prefill": g.over_prefill,
+                            "buckets": {r: dict(v) for r, v in g.buckets.items()},
                             **({} if g.category is None else {"category": g.category}),
                             "bars": [bar(b) for b in g.bars],
                             "qonly": [bar(q) for q in g.qonly]} for g in self.groups]}
@@ -423,8 +459,14 @@ def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, m
         else:
             lock = next(iter(locks), None)
     boots = _Boots(spec, items, stats)
-    bucket_of: dict[str, dict[str, str]] = {r: {i: length_bucket(L[i].context) for i in wanted}
-                                           for r, L in lens.items()}
+    bucket_of: dict[str, dict[str, str]] = {}   # receiver -> item -> by-length bucket (the by-length evals only)
+    centres: dict[str, dict[str, float]] = {}   # receiver -> bucket -> median context-piece tokens of its items
+    if category is None and spec.dataset in BY_LENGTH_DATASETS:
+        for r in {r for r, _ in windows.values()} & lens.keys():
+            bucket_of[r] = length_spans({i: lens[r][i].context for i in wanted})
+            mid = {lab: _median([lens[r][i].context for i, x in bucket_of[r].items() if x == lab])
+                   for lab in set(bucket_of[r].values())}
+            centres[r] = dict(sorted(mid.items(), key=lambda kv: kv[1]))
     bars, qonly = [], []
     for s in specs:
         v = vals.get(s.key)
@@ -449,9 +491,9 @@ def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, m
                         diffs = _diffs(arm, low, high, have, vals, boots, stats)
                 if s.pair in windows and windows[s.pair][0] in bucket_of:
                     where = bucket_of[windows[s.pair][0]]
-                    for b in BUCKETS:
-                        ids = {i for i in have[s.key] if where[i] == b}
-                        if ids:
+                    for b in centres[windows[s.pair][0]]:
+                        ids = {i for i in have[s.key] if where.get(i) == b}
+                        if len(ids) >= BY_LENGTH_MIN_N:
                             by_length[b] = boots.of(ids).mean_ci(v.values)  # type: ignore[union-attr]
         b = Bar(arm=s.key, pair=s.pair, role=s.role, label=s.label, face=s.face, edge=s.edge, hatch=s.hatch,
                 stat=stat, status=status, env=v.env if v is not None else {}, have=k, want=len(wanted),
@@ -470,14 +512,13 @@ def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, m
         detail += "\n" + ", ".join(cut)
     open_ = [b for b in bars if b.status not in ("ok", "refused")]
     note = refused or (f"{len(open_)} arm(s) incomplete" if open_ else "")
-    buckets = tuple(b for b in BUCKETS if any(b in x.by_length for x in (*bars, *qonly)))
     shown = f"{category} {spec.plot_split}" if category is not None and category.isdigit() else category  # 2 needles
     label = spec.label if category is None else f"{spec.label}: {shown} (n={len(wanted)})"
     return Group(eval_id=spec.id, label=label, detail=detail, dataset=spec.dataset,
                  section=SECTIONS[spec.input], reasoning=spec.thinking, output=spec.output_len, n=n, N=N, clusters=G,
                  chance=_chance(spec, items, wanted), bars=tuple(bars), qonly=tuple(qonly),
                  scorer=score_file_name(spec.scorer) if spec.scorer else None, harness_lock=lock, note=note,
-                 refused=refused, window=window, beyond=beyond, over_prefill=over, buckets=buckets, category=category)
+                 refused=refused, window=window, beyond=beyond, over_prefill=over, buckets=centres, category=category)
 
 
 # --- footer ---
@@ -829,112 +870,136 @@ def plot(cfg: PlotConfig, pipeline: PipelineConfig, *, phase: Phase, out: Path, 
     """Build and draw one plot of ``pipeline`` (bar chart, by-length figures, ``-withbreakdown`` bar chart + CSV)."""
     table = build_table(cfg, pipeline, phase=phase, inputs=inputs)
     out = render(table, out)
-    render_by_length(table, Path(out).with_name(Path(out).stem + "-by-length.png"))
+    render_by_length(table, by_length_path(out))
     split = build_table(cfg, pipeline, phase=phase, inputs=inputs, breakdown=True)
     split = dataclasses.replace(split, title=split.title + " — by category")
     draw(write_csv(split, breakdown_path(out).with_suffix(".csv")), breakdown_path(out))
     return out
 
 
-EVAL_COLORS = ("#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9", "#000000", "#882255", "#999933",
-               "#44AA99", "#AA4499", "#117733")  # one per eval on the by-length figures
 MAP_MARKERS = ("o", "s", "^", "D", "v", "P")  # one per map of a pair on the by-length figures
+BY_LENGTH_FIELDS = ("pair", "source", "receiver", "window", "eval", "dataset", "name", "arm", "role", "trained",
+                    "bucket", "x", "n", "mean", "lo", "hi")
 
 
-def _bucket_pos(tokens: int) -> float:
-    """x of a token count on the by-length axis (bucket j centred at j; log2 inside a bucket)."""
-    j = BUCKETS.index(length_bucket(tokens))
-    lo = BUCKET_EDGES[j - 1] if j else BUCKET_EDGES[0] // 2
-    hi = BUCKET_EDGES[j] if j < len(BUCKET_EDGES) else BUCKET_EDGES[-1] * 2
-    t = min(max(tokens, lo), hi)
-    return j - 0.5 + (math.log2(t) - math.log2(lo)) / (math.log2(hi) - math.log2(lo))
+def by_length_path(out: Path) -> Path:
+    """The ``-by-length`` PNG beside the plot PNG ``out``."""
+    return Path(out).with_name(Path(out).stem + "-by-length.png")
+
+
+def by_length_rows(table: Table) -> list[dict[str, object]]:
+    """One row per (pair, by-length eval, arm drawn there, bucket): the map, receiver and source natives."""
+    labels = [g.label for g in table.groups]
+    rows: list[dict[str, object]] = []
+    for pair, (source, receiver, window) in table.pairs.items():
+        for g in table.groups:
+            xs = g.buckets.get(receiver, {})
+            name = g.label if labels.count(g.label) == 1 else f"{g.label} ({'think' if g.reasoning else 'no think'})"
+            for b in g.bars:
+                role = "map" if b.role == "map" and b.pair == pair and not b.hatch else \
+                    "receiver" if b.arm == f"native:{receiver}" else "source" if b.arm == f"native:{source}" else None
+                for k, st in b.by_length.items() if role else ():
+                    rows.append({"pair": pair, "source": source, "receiver": receiver, "window": window,
+                                 "eval": g.eval_id, "dataset": g.dataset, "name": name, "arm": b.arm, "role": role,
+                                 "trained": b.trained or "", "bucket": k, "x": _num(xs[k]), "n": st.n,
+                                 "mean": _num(st.mean), "lo": _num(st.lo), "hi": _num(st.hi)})
+    return rows
 
 
 def render_by_length(table: Table, out: Path) -> list[Path]:
-    """One figure per pair: score vs context-piece length, one colour per eval, marker per map; several pairs write
-    ``<out stem>-<pair>.png``. No file for a pair without lengths.
-    """
+    """Write the by-length CSV beside ``out`` and draw its figures from that CSV only."""
+    import csv
+    import io
+
+    from kvt.store.atomic import write_bytes_atomic
+
+    out = Path(out)
+    buf = io.StringIO()
+    buf.write(f"# {table.plot} ({table.phase}); inputs {table.inputs_sha}\n")
+    w = csv.DictWriter(buf, fieldnames=BY_LENGTH_FIELDS, lineterminator="\n")
+    w.writeheader()
+    w.writerows(by_length_rows(table))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    write_bytes_atomic(out.with_suffix(".csv"), buf.getvalue().encode("utf-8"))
+    return draw_by_length(out.with_suffix(".csv"), out)
+
+
+def draw_by_length(csv_path: Path, out: Path) -> list[Path]:
+    """One figure per pair from a by-length CSV: score vs context-piece length, colour = eval, line style = arm
+    (map solid with 95% CIs, natives dashed / dotted); several pairs write ``<out stem>-<pair>.png``."""
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from matplotlib.lines import Line2D
 
+    note, rows = read_csv(csv_path)
     out = Path(out)
+    pairs = list(dict.fromkeys(r["pair"] for r in rows))
     written: list[Path] = []
-    groups = [g for g in table.groups if g.buckets]
-    colour = {g.eval_id: EVAL_COLORS[k % len(EVAL_COLORS)] for k, g in enumerate(groups)}
-    for pair, (source, receiver, window) in table.pairs.items():
-        lines: list[tuple[str, str, str, Mapping[str, Stat], int | None]] = []  # eval, colour, style, points, trained
-        marks: list[str | None] = []
-        maps = list(dict.fromkeys(b.arm for g in groups for b in g.bars
-                                  if b.role == "map" and b.pair == pair and not b.hatch))
+    for pair in pairs:
+        rs = [r for r in rows if r["pair"] == pair]
+        source, receiver, window = rs[0]["source"], rs[0]["receiver"], int(rs[0]["window"])
+        rank = {d: k for k, d in enumerate(BY_LENGTH_DATASETS)}
+        evals = sorted(dict.fromkeys((r["eval"], r["dataset"], r["name"]) for r in rs),
+                       key=lambda e: rank.get(e[1], len(rank)))
+        maps = list(dict.fromkeys(r["arm"] for r in rs if r["role"] == "map"))
         marker = {a: MAP_MARKERS[k % len(MAP_MARKERS)] for k, a in enumerate(maps)}
-        for g in groups:
-            name = f"{g.label} ({'on' if g.reasoning else 'off'})"
-            for b in g.bars:
-                if b.role == "map" and b.pair == pair and not b.hatch:
-                    lines.append((name, colour[g.eval_id], "-", b.by_length, b.trained))
-                    marks.append(marker[b.arm])
-                elif b.arm == f"native:{receiver}":
-                    lines.append((name, colour[g.eval_id], "--", b.by_length, None))
-                    marks.append(None)
-                elif b.arm == f"native:{source}":
-                    lines.append((name, colour[g.eval_id], ":", b.by_length, None))
-                    marks.append(None)
-        if not any(pts for *_, pts, _ in lines):
-            continue
-        used = [BUCKETS.index(k) for *_, pts, _ in lines for k in pts]
-        trained = sorted({t for *_, t in lines if t})
-        lo = min(used) - 0.5
-        hi = max([*used, _bucket_pos(window), *(_bucket_pos(t) for t in trained)]) + 0.5
-        fig, ax = plt.subplots(figsize=(11, 6.2))
-        for (_, col, style, pts, _t), mk in zip(lines, marks, strict=True):
-            xs = sorted((BUCKETS.index(k), st) for k, st in pts.items())
-            if not xs:
-                continue
-            ax.plot([x for x, _ in xs], [st.mean for _, st in xs], style, color=col, marker=mk,
-                    markersize=4, linewidth=2.0 if style == "-" else 1.2, alpha=1.0 if style == "-" else 0.8)
-            if style == "-":
-                for x, st in xs:
-                    if math.isfinite(st.lo) and math.isfinite(st.hi):
-                        ax.vlines(x, st.lo, st.hi, color=col, linewidth=0.8, alpha=0.5)
-                    ax.annotate(f"{st.n}", (x, st.mean), fontsize=6, color="#555555", xytext=(3, 3),
-                                textcoords="offset points")
-        w = _bucket_pos(window)
-        if w < hi:
-            ax.axvspan(w, hi, color="#eeeeee", zorder=0)
-            ax.text(w, 0.99, f" beyond the {_k(window)} window (not run)", fontsize=8, va="top", color="#777777",
+        trained = sorted({int(r["trained"]) for r in rs if r["trained"]})
+        fig, ax = plt.subplots(figsize=(9.5, 5.2))
+        for eid, ds, _ in evals:
+            col = BY_LENGTH_COLORS.get(ds, "#333333")
+            for arm in dict.fromkeys(r["arm"] for r in rs if r["eval"] == eid):
+                pts = sorted((float(r["x"]), r) for r in rs if r["eval"] == eid and r["arm"] == arm)
+                role = pts[0][1]["role"]
+                xs, ys = [x for x, _ in pts], [float(r["mean"]) for _, r in pts]
+                if role == "map":
+                    ax.plot(xs, ys, "-", color=col, marker=marker[arm], markersize=5, linewidth=2.0, zorder=4)
+                    for x, r in pts:
+                        if r["lo"] and r["hi"]:
+                            ax.errorbar(x, float(r["mean"]), yerr=[[float(r["mean"]) - float(r["lo"])],
+                                                                   [float(r["hi"]) - float(r["mean"])]],
+                                        fmt="none", ecolor=col, elinewidth=1.0, capsize=2.5, alpha=0.6, zorder=3)
+                        ax.annotate(r["n"], (x, float(r["mean"])), fontsize=6.5, color="#555555", xytext=(4, 3),
+                                    textcoords="offset points", zorder=5)
+                else:
+                    ax.plot(xs, ys, "--" if role == "receiver" else ":", color=col, linewidth=1.3, alpha=0.85,
+                            zorder=2)
+        xs_all = [float(r["x"]) for r in rs]
+        lo = min(xs_all) / 1.6
+        hi = max([*xs_all, *trained]) * 1.6
+        if window < hi:
+            ax.axvspan(window, hi, color="#eeeeee", zorder=0)
+            ax.text(window, 0.99, f" beyond the {_k(window)} window", fontsize=8, va="top", color="#777777",
                     transform=ax.get_xaxis_transform())
         for t in trained:
-            ax.axvline(_bucket_pos(t), color="#555555", linestyle="-.", linewidth=1.0)
-            ax.text(_bucket_pos(t), 0.02, f" map trained <= {_k(t)}", fontsize=8, rotation=90, va="bottom",
-                    color="#555555", transform=ax.get_xaxis_transform())
-        ticks = list(range(math.ceil(lo), math.floor(hi) + 1))
-        ax.set_xticks(ticks)
-        ax.set_xticklabels([BUCKETS[t] for t in ticks], fontsize=8)
+            ax.axvline(t, color="#555555", linestyle="-.", linewidth=1.0, zorder=1)
+            ax.text(t, 0.02, f" map trained <= {_k(t)}", fontsize=8, rotation=90, va="bottom", color="#555555",
+                    transform=ax.get_xaxis_transform())
+        ax.set_xscale("log", base=2)
+        ticks = [e for e in (512, *BUCKET_EDGES, 2 * BUCKET_EDGES[-1]) if lo <= e <= hi]
+        ax.set_xticks(ticks, [_k(t) for t in ticks])
+        ax.minorticks_off()
         ax.set_xlim(lo, hi)
         ax.set_ylim(0, 1)
-        ax.set_xlabel("context-piece (prefill) length, tokens of the receiver's tokenizer")
-        ax.set_ylabel("score (accuracy / pass@1 / recall / similarity)")
+        ax.set_xlabel("context-piece (prefill) length, receiver tokens (point = median of its bucket)")
+        ax.set_ylabel("score")
         ax.grid(True, color="#eeeeee", linewidth=0.6)
-        names = dict.fromkeys(n for n, *_ in lines)
-        handles = [Line2D([0], [0], color=c, linewidth=2.0, label=n)
-                   for n, c in dict.fromkeys((n, col) for n, col, *_ in lines)]
-        if len(maps) > 1:
-            handles += [Line2D([0], [0], color="#333333", linestyle="-", marker=marker[a], linewidth=1.6,
-                               label=f"map {a.removeprefix('map:').split('@')[0]} (n per point)") for a in maps]
-        styles = (("--", f"{receiver} native"), (":", f"{source} native"))
-        handles += [Line2D([0], [0], color="#333333", linestyle=s_, linewidth=1.6, label=lab)
-                    for s_, lab in ((("-", "map (n per point)"),) if len(maps) <= 1 else ()) + styles]
-        ax.legend(handles=handles, fontsize=8, loc="center left", bbox_to_anchor=(1.01, 0.5), frameon=False)
-        ax.set_title(f"{source} -> {receiver}: score vs prefill length, one line per eval "
-                     f"({len(names)} evals; {table.phase})", fontsize=11)
-        fig.text(0.01, 0.005, f"inputs {table.inputs_sha}; same items and values as the bar plot "
-                 f"({table.plot}); points = mean over that bucket's items (95% document-cluster CI on the map)",
-                 fontsize=7, color="#333333")
+        for side in ("top", "right"):
+            ax.spines[side].set_visible(False)
+        handles = [Line2D([0], [0], color=BY_LENGTH_COLORS.get(ds, "#333333"), linewidth=2.0, label=name)
+                   for _, ds, name in evals]
+        handles += [Line2D([0], [0], color="#333333", marker=marker[a], linewidth=2.0,
+                           label=(f"map {a.removeprefix('map:').split('@')[0]}" if len(maps) > 1 else "map")
+                           + " (95% CI, n)") for a in maps]
+        handles += [Line2D([0], [0], color="#333333", linestyle=st_, linewidth=1.3, label=f"{m} native")
+                    for st_, m in (("--", receiver), (":", source))]
+        ax.legend(handles=handles, fontsize=8, loc="upper left", bbox_to_anchor=(1.01, 1.0), frameon=False)
+        ax.set_title(f"{source} -> {receiver}: score vs context length", loc="left", fontsize=11)
+        fig.text(0.01, 0.005, f"{note}; buckets merged to >= {BY_LENGTH_MIN_N} items; same items and values as "
+                 f"the bar plot", fontsize=7, color="#555555")
         fig.tight_layout(rect=(0, 0.03, 1, 1))
-        dst = out if len(table.pairs) == 1 else out.with_name(f"{out.stem}-{pair}.png")
+        dst = out if len(pairs) == 1 else out.with_name(f"{out.stem}-{pair}.png")
         dst.parent.mkdir(parents=True, exist_ok=True)
         fig.savefig(dst, dpi=130)
         plt.close(fig)

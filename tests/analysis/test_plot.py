@@ -320,14 +320,23 @@ def _lengths(beyond: int = 4) -> object:
     return of
 
 
-def test_window_beyond_and_by_length(tmp_path: Path) -> None:
+def _by_length_evals(monkeypatch: pytest.MonkeyPatch, min_n: int = 4) -> None:
+    """The fixture's zebralogic as a by-length eval, buckets of >= ``min_n`` items (the fixture has 20 per eval)."""
+    from kvt.analysis import plot as plot_mod
+
+    monkeypatch.setattr(plot_mod, "BY_LENGTH_DATASETS", ("zebralogic",))
+    monkeypatch.setattr(plot_mod, "BY_LENGTH_MIN_N", min_n)
+
+
+def test_window_beyond_and_by_length(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """fair-evals: items beyond the pair's window are never used by any bar and are counted on the group; each bar's
-    by-length points slice exactly its used items; max_prefill and common restrict further; the by-length figure
-    renders."""
+    by-length points slice exactly its used items in merged buckets of >= BY_LENGTH_MIN_N; a point of a partial arm
+    with fewer items is dropped; max_prefill and common restrict further; the by-length figure renders."""
     from dataclasses import replace
 
-    from kvt.analysis.plot import length_bucket, render_by_length
+    from kvt.analysis.plot import render_by_length
 
+    _by_length_evals(monkeypatch)
     vals = _tree(tmp_path, **{"zebralogic@on/map": {"n": 16}})
     pipe = _pipeline()
     inp = replace(_inputs(tmp_path), lengths_of=_lengths(4))
@@ -339,14 +348,18 @@ def test_window_beyond_and_by_length(tmp_path: Path) -> None:
     assert (src.want, src.have, src.status) == (N_ITEMS - 4, N_ITEMS - 4, "ok")
     _same(src.stat, _boot("zebralogic@on", used).mean_ci(vals["zebralogic@on"]["src"]))
     assert m.have == len(used & set(vals["zebralogic@on"]["map"])) and m.n_label == f"n={m.have}/{N_ITEMS - 4}"
-    assert sum(st.n for st in src.by_length.values()) == src.have
-    b = length_bucket(600)
-    want = {i for k, i in enumerate(ITEMS["zebralogic@on"].ids) if i in used and k % 6 == 0}
-    _same(src.by_length[b], _boot("zebralogic@on", want).mean_ci(vals["zebralogic@on"]["src"]))
+    # 600 * 2^(k%6) tokens: <=1k (3 items) + 1k-2k (3), 2k-4k (3) + 4k-8k (3), 8k-16k (4), 16k-32k (4)
+    assert list(z.buckets["qwen3-4b"]) == ["<=2k", "2k-8k", "8k-16k", "16k-32k"]
+    assert z.buckets["qwen3-4b"]["8k-16k"] == 9600 and z.buckets["qwen3-4b"]["<=2k"] == 900
+    assert list(src.by_length) == list(z.buckets["qwen3-4b"]) and sum(st.n for st in src.by_length.values()) == src.have
+    assert list(m.by_length) == ["<=2k", "2k-8k"]               # 2 map rows in each longer bucket: dropped
+    want = {i for k, i in enumerate(ITEMS["zebralogic@on"].ids) if i in used and k % 6 in (0, 1)}
+    _same(src.by_length["<=2k"], _boot("zebralogic@on", want).mean_ci(vals["zebralogic@on"]["src"]))
+    assert not t.groups[0].buckets and not any(b.by_length for b in t.groups[0].bars)   # hellaswag: not by-length
     (fig,) = render_by_length(t, tmp_path / "bl.png")          # one pair: one figure, one line per eval and arm
     assert fig == tmp_path / "bl.png" and fig.exists() and t.pairs[PAIR][2] == 32768
     js = t.to_json()
-    assert js["groups"][1]["beyond"] == 4 and js["groups"][1]["bars"][0]["by_length"][b]["n"] == len(want)
+    assert js["groups"][1]["beyond"] == 4 and js["groups"][1]["bars"][0]["by_length"]["<=2k"]["n"] == len(want)
     # max_prefill: also drop items whose context piece is longer; common: every bar on the shared items
     cut = build(PipelineConfig, {**json.loads(json.dumps({"name": "fixture", "gpus": 1, "retries": 0,
                                                           "retry_backoff_s": [], "allow_paid": False,
@@ -364,6 +377,69 @@ def test_window_beyond_and_by_length(tmp_path: Path) -> None:
     assert all(x.stat is not None and x.stat.n == len(shared) for x in z2.bars)
 
 
+def test_length_spans_merge_to_the_minimum() -> None:
+    """Power-of-two buckets merge upward until each holds >= min_n items; a short tail joins the bucket before; too
+    few items in all: no buckets; open-ended labels at both ends."""
+    from kvt.analysis.plot import length_spans
+
+    toks = {**{f"a{i}": 500 for i in range(20)}, **{f"b{i}": 1500 for i in range(5)},
+            **{f"c{i}": 3000 for i in range(30)}, **{f"d{i}": 9000 for i in range(3)}}
+    got = length_spans(toks, 15)
+    assert {k: got[k] for k in ("a0", "b0", "c0", "d0")} == {"a0": "<=1k", "b0": "1k-16k", "c0": "1k-16k",
+                                                             "d0": "1k-16k"}
+    assert length_spans(dict(list(toks.items())[:14]), 15) == {}
+    assert set(length_spans({f"x{i}": 600 * 2 ** (i % 12) for i in range(40)}, 40).values()) == {"all"}
+    top = length_spans({**{f"x{i}": 700_000 for i in range(5)}, **{f"y{i}": 2_000_000 for i in range(5)},
+                        **{f"z{i}": 100 for i in range(10)}}, 10)
+    assert top["x0"] == top["y0"] == ">512k" and top["z0"] == "<=1k"
+    rng = np.random.default_rng(0)
+    for n in (15, 40, 200):
+        spans = length_spans({str(i): int(t) for i, t in enumerate(rng.lognormal(9.5, 1.5, n))}, 15)
+        counts = {lab: list(spans.values()).count(lab) for lab in set(spans.values())}
+        assert len(spans) == n and min(counts.values()) >= 15
+
+
+def test_by_length_draws_only_the_long_context_evals(tmp_path: Path) -> None:
+    """Only RULER / MRCR / LoCoMo / QuALITY (chat) / LongBench v2 (chat) get by-length points; the fixture's evals
+    are none of them, so no by-length figure is written."""
+    from dataclasses import replace
+
+    from kvt.analysis.plot import BY_LENGTH_DATASETS, render_by_length
+
+    assert set(BY_LENGTH_DATASETS) == {"ruler", "ruler_mistral", "mrcr", "locomo", "quality_chat", "longbench2_chat"}
+    assert {e.dataset for e in EVALS.evals.values()} >= set(BY_LENGTH_DATASETS)
+    assert all(e.input == "long" for e in EVALS.evals.values() if e.dataset in BY_LENGTH_DATASETS)
+    _tree(tmp_path)
+    pipe = _pipeline()
+    t = build_table(pipe.plots[0], pipe, phase="full", inputs=replace(_inputs(tmp_path), lengths_of=_lengths(4)))
+    assert not any(g.buckets or any(b.by_length for b in g.bars) for g in t.groups)
+    assert render_by_length(t, tmp_path / "bl.png") == [] and (tmp_path / "bl.csv").exists()
+
+
+def test_by_length_csv_round_trip(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The by-length CSV holds every drawn point (map, receiver and source natives) with the table's numbers, and
+    the figure redraws from the CSV alone."""
+    from dataclasses import replace
+
+    from kvt.analysis.plot import by_length_rows, draw_by_length, read_csv, render_by_length
+
+    _by_length_evals(monkeypatch)
+    _tree(tmp_path)
+    pipe = _pipeline()
+    t = build_table(pipe.plots[0], pipe, phase="full", inputs=replace(_inputs(tmp_path), lengths_of=_lengths(4)))
+    (png,) = render_by_length(t, tmp_path / "x-by-length.png")
+    note, rows = read_csv(tmp_path / "x-by-length.csv")
+    assert t.inputs_sha in note and rows == [{k: str(v) for k, v in r.items()} for r in by_length_rows(t)]
+    bars = {b.arm: b for b in t.groups[1].bars}
+    assert {r["role"] for r in rows} == {"map", "receiver", "source"} and {r["eval"] for r in rows} == {"zebralogic@on"}
+    for r in rows:
+        st = bars[r["arm"]].by_length[r["bucket"]]
+        assert (int(r["n"]), float(r["mean"]), float(r["x"])) == (st.n, st.mean, t.groups[1].buckets["qwen3-4b"][
+            r["bucket"]])
+    png.unlink()
+    assert draw_by_length(tmp_path / "x-by-length.csv", png) == [png] and png.exists()
+
+
 def test_by_length_tells_maps_of_a_pair_apart(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Side-by-side recipes (tokfeat ladder: sup1k vs sup1k_tok): two maps of one pair are solid lines of the eval's
     colour with different markers (first map "o", as a one-map figure always had)."""
@@ -373,6 +449,7 @@ def test_by_length_tells_maps_of_a_pair_apart(tmp_path: Path, monkeypatch: pytes
 
     from kvt.analysis.plot import MAP_MARKERS, render_by_length
 
+    _by_length_evals(monkeypatch)
     _tree(tmp_path)
     pipe = _pipeline()
     t = build_table(pipe.plots[0], pipe, phase="full", inputs=replace(_inputs(tmp_path), lengths_of=_lengths(4)))
