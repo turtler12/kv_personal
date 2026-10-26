@@ -140,6 +140,7 @@ def test_resolve_speed_plan(tmp_path: Path) -> None:
     src, tgt = _tiny_qwen3(tmp_path)
     fp = footprint(src, tgt, probe=True)
     train, held = [_long(200_000), _long(500)], [_long(300, tag="h"), _long(400, tag="h")]
+    assert all(fp.example(e, recompute=False, grad=False) == fp.example(e, recompute=False) for e in held)   # GQA
     teacher = sum(len(e.cont) for e in (*train, *held)) * fp.teacher_row
     whole = fp.example(train[0], recompute=False) + fp.map_token * 200_000
     roomy = resolve_speed(SpeedConfig(), src=src, tgt=tgt, train=train, heldout=held, device="cpu",

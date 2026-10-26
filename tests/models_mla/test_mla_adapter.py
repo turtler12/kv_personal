@@ -261,7 +261,7 @@ def test_indexers_without_grad_keep_the_gradients(fixtures: dict[str, TinyModel]
 
 def test_stage2_memory_terms(fixtures: dict[str, TinyModel]) -> None:
     """Per prefix token: every layer's K copy + kv_b_proj output (K_nope + V); per (prefix, cont) pair: one mask entry
-    per layer; a recompute plan reserves one layer's share."""
+    per layer; a recompute plan and a no-grad (held-out) forward reserve one layer's share."""
     from kvt.data.base import Example
     from kvt.train.batching import footprint
 
@@ -275,4 +275,7 @@ def test_stage2_memory_terms(fixtures: dict[str, TinyModel]) -> None:
     saved = 40 * (fp.saved_prefix + 8 * fp.saved_pair)
     assert fp.example(e, recompute=False) - saved == 40 * fp.prefix + 8 * fp.cont
     assert fp.example(e, recompute=True) - 40 * fp.prefix - 8 * fp.cont_recompute == -(-saved // c.num_hidden_layers)
+    held = fp.example(e, recompute=False, grad=False) - 40 * fp.prefix - 8 * fp.cont
+    assert saved > 0 and held == -(-saved // c.num_hidden_layers)
     assert (bare.saved_prefix, bare.saved_pair) == (0, 0)
+    assert bare.example(e, recompute=False, grad=False) == bare.example(e, recompute=False)

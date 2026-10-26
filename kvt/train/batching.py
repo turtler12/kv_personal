@@ -495,15 +495,15 @@ class Footprint:
     cont_recompute: int
     teacher_row: int
     logits: int = 0
-    saved_prefix: int = 0     # per prefix token, kept for backward over all layers (recompute: one layer's share)
+    saved_prefix: int = 0     # per prefix token, kept for backward over all layers (recompute / no grad: one layer's)
     saved_pair: int = 0       # per (prefix, cont) token pair, likewise
     layers: int = 1
 
-    def example(self, e: Example, *, recompute: bool) -> int:
-        """Estimated bytes of ``e``'s forward + backward, outside the map chunk in flight."""
+    def example(self, e: Example, *, recompute: bool, grad: bool = True) -> int:
+        """Estimated bytes of ``e``'s forward (+ backward when ``grad``), outside the map chunk in flight."""
         saved = len(e.prefix) * (self.saved_prefix + len(e.cont) * self.saved_pair)
         return (len(e.prefix) * self.prefix + len(e.cont) * (self.cont_recompute if recompute else self.cont)
-                + (-(-saved // self.layers) if recompute else saved))
+                + (saved if grad and not recompute else -(-saved // self.layers)))
 
 
 def stage2_token_bytes(a: ModelAdapter, role: str) -> int:
@@ -617,6 +617,9 @@ def resolve_speed(speed: SpeedConfig, *, src: ModelAdapter, tgt: ModelAdapter, t
     def need(exs: Sequence[Example], rc: bool) -> int:
         return max((fp.example(e, recompute=rc) for e in exs), default=0)
 
+    def need_heldout() -> int:                 # held-out KL runs under no_grad (PairObjective.heldout_kls)
+        return max((fp.example(e, recompute=False, grad=False) for e in heldout), default=0)
+
     def need_train(rc: bool) -> int:
         if trace is None:
             return need(train, rc)
@@ -630,7 +633,7 @@ def resolve_speed(speed: SpeedConfig, *, src: ModelAdapter, tgt: ModelAdapter, t
         return int(min((rooms[d] - (own if d == dev else 0)) / sh for d, sh in shares.items() if sh > 0))
 
     map_min = fp.map_token * min(p_max, MIN_MAP_CHUNK)
-    floor = max(need_train(True), need(heldout, False))
+    floor = max(need_train(True), need_heldout())
     memo = max(0, min(sum(len(e.cont) for e in (*train, *heldout)) * fp.teacher_row,
                       rooms[dev] - int(shares[dev] * floor) - map_min))
     rooms[dev] -= memo
@@ -640,7 +643,7 @@ def resolve_speed(speed: SpeedConfig, *, src: ModelAdapter, tgt: ModelAdapter, t
         recompute = bool(train) and need(train, False) > most(map_min)
     else:
         recompute = bool(speed.recompute)
-    fwd = max(need_train(recompute), need(heldout, False))
+    fwd = max(need_train(recompute), need_heldout())
     left = rooms[dev] - int(shares[dev] * fwd)
     chunk = None if fp.map_token * p_max <= left else max(MIN_MAP_CHUNK, left // fp.map_token)
     left -= fp.map_token * min(p_max, chunk or p_max)
