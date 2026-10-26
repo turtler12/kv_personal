@@ -52,7 +52,10 @@ from the 31B's only in the thinking-off opening (part of the native suffix).
 
 ## 3. Decoding
 
-* **Thinking**: every screen9chat eval is thinking off except `zebralogic@on`. Thinking off = the empty block above
+* **Thinking**: every screen9chat eval is thinking off except `zebralogic@on`; GLM-5.3 (always thinking) runs the
+  suite with `think = ["on"]`: `ruler@on`, `mrcr@on`, `locomo@on`, `arc_chat@on`, `quality_chat@on` and
+  `longbench2_chat@on` (D51) = the `@off` items in the same order and the same prompt, think profile, budget 4096 /
+  retry 8192 (MRCR 16384), scored after `</think>` (`score_after_think = true`). Thinking off = the empty block above
   is prefilled and sampling uses the model's `nothink` profile; on = the `think` profile (OpenRouter: `reasoning`
   `{"enabled": false}` off, the endpoint's `effort` on; `kvt/gen/openrouter.py` `body`).
 * **Sampling** (`configs/models/*.toml`, the model cards' best-practice values; temperature / top_p / top_k /
@@ -64,12 +67,13 @@ from the 31B's only in the thinking-off opening (part of the native suffix).
   | Qwen3.5-4B | 0.7 / 0.8 / 20 / 0 / 1.5 | 1.0 / 0.95 / 20 / 0 / 1.5 |
   | Qwen3.5-2B | 1.0 / 1.0 / 20 / 0 / 2.0 | 1.0 / 0.95 / 20 / 0 / 1.5 |
   | Gemma-4-31B, -E4B, -E2B | 1.0 / 0.95 / 64 / 0 / 0.0 | 1.0 / 0.95 / 64 / 0 / 0.0 |
+  | GLM-5.3 (always thinks; effort Max) | - | 1.0 / 0.95 / 154880 (= no top-k) / 0 / 0.0 |
 
 * **Seeds**: row r samples from `item_seed(seed = 0, item id, salt)`, independent of batching; the retry uses salt
   `retry_of_max_new=<budget_first>` (`kvt/evals/generate.py`). OpenRouter gets the seed too; provider sampling is not
   reproducible.
 * **Budgets**: a first pass at `budget_first`; rows that end without a stop token and without looping
-  (`out_of_budget`) are re-run once at `budget_retry` (none for ruler / mrcr / locomo). Thinking-off first passes
+  (`out_of_budget`) are re-run once at `budget_retry` (none for ruler / mrcr / locomo thinking off). Thinking-off first passes
   get >= 2048 tokens (D50). When only the budgets change, a new local (hf) result file starts from the old file's
   first-pass rows that stopped within the new `budget_first` (same seed, so the same rows; `kvt.evals.run._reused`);
   OpenRouter rows are regenerated (provider sampling is not seeded, so keeping only the short ones would bias).

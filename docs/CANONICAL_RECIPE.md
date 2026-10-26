@@ -15,8 +15,8 @@ recipes (`sup1k`, `sup1k_s2`, `sup1k_nu15`, ...) stay defined for finished runs;
 | field | value | note |
 |---|---|---|
 | band | each target (slot, layer) reads the source KV at the `nu` source layers nearest the same relative depth | keys RoPE-free (stripped before, the receiver's RoPE re-applied after) |
-| `nu` | per pair (Qwen3 8; Mistral 16; Qwen3.5 2 blocks; Gemma E2B 15; Gemma E4B type bands nu 4) | Qwen3 nu 16 / 28 = tie or worse |
-| `lam` / `center` / `intercept` | 0.01 / false (uncentered, no bias) / none | |
+| `nu` | per pair (Qwen3 8; Mistral 16; Qwen3.5 2 blocks; Gemma E2B 15; Gemma E4B type bands nu 4; GLM 8 = the preset's, not swept, kept by the user 2026-10-26) | Qwen3 nu 16 / 28 = tie or worse |
+| `lam` / `center` / `intercept` | 0.01 / false (uncentered, no bias) / none (GLM-5.3 `index` slot: `auto`, the lower held-out NRMSE of with / without) | |
 | `token_features` | `embed_t_tm1`: the SOURCE input-embedding rows of tokens t and t-1 (t-1 = zeros at a sequence start) | lookups only; no receiver forward on the context |
 | docs | the pair's `generic-mix-v4-*` pool (6 families: code, dialogue, web, puzzle, chat, multichat; 48 docs each); 200 train + 32 select in key order | built per pair with its own tokenizer and chat template (`docs/DATA.md`) |
 | doc length | the pair's training length (32,768 tokens) | many docs beat fewer longer docs |
@@ -65,7 +65,8 @@ items, full = 500; every arm of a pair answers the same items. Canonical suite `
 chat template) = DevEval, RULER, MRCR, LoCoMo, ARC, QuALITY, LongBench v2 (the three as thinking-off chat questions),
 MATH-500 (thinking off), ZebraLogic (thinking on); `screen9` = the same with raw-prompt ARC / QuALITY / LongBench v2. RULER is the primary
 long-context measure, MRCR and LoCoMo the long multi-turn chat measures. RULER variable tracking is reported thinking
-off (canonical) and thinking on (`ruler_vt@on`, diagnostic). Comparisons paired by item, 95% bootstrap CI;
+off (canonical) and thinking on (`ruler_vt@on`, diagnostic). GLM-5.3 has no thinking-off mode: the GLM pipeline
+(`glm-tok`) runs screen9chat with `think = ["on"]` (D51). Comparisons paired by item, 95% bootstrap CI;
 "winning = clearly winning".
 
 ## 4. Rules that are part of the recipe
@@ -133,3 +134,4 @@ off (canonical) and thinking on (`ruler_vt@on`, diagnostic). Comparisons paired 
 | D48 | every eval's first n items are a representative subset (round-robin cells / conversations); no per-category plot split | user | `tests/evals/test_locomo.py` |
 | D49 | evals chat-formatted only: only the map's performance in chat matters; suite `screen9chat` (arc / quality / longbench2 -> `*_chat`, thinking off, "Answer: X" letter-scored) replaces `screen9` in the live pipelines | user (2026-10-25) | raw-prompt evals and their results kept; `configs/evals/suites.toml` |
 | D50 | thinking-off generate budgets >= 2048 first pass ("let it say whatever"): arc / quality / longbench2 `*_chat` 256/512 -> 2048/4096, RULER 128 -> 2048, MRCR 1280 -> 2048, DevEval 1024 -> 2048 (retry 4096 kept), LoCoMo 50 -> 2048 (official 50: LoCoMo's scorer keeps the reply's first line, so a longer budget only changes rows the 50 cap cut) | user rule (2026-10-25) | re-keyed those results; stopped first-pass rows of local arms reused (`kvt.evals.run._reused`), OpenRouter rows regenerated |
+| D51 | GLM-4.7-Flash -> GLM-5.3: GLM-5.3 samples with its card (`generation_config.json`: T 1.0, top_p 0.95; no top_k = top_k 154,880, the vocab) and reasoning effort Max = the template default, locally and on Z.AI (`effort = "max"`); screen9chat thinking on: ruler / mrcr / locomo / `*_chat` gain `@on` (budget 4096 / retry 8192, MRCR 16384, scored after `</think>`, same items as `@off`); GLM-4.7-Flash natives on local hf (the Venice endpoint is gone) | user (2026-10-26); top_k = vocab: agent default, open | re-keyed every GLM-5.3 key (no GLM results existed); pipeline `glm-tok` |

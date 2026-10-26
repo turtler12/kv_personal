@@ -1,4 +1,4 @@
-# Synthetic long-context evals (kvt/evals/benches/longctx.py): long prefill, thinking off, one pass, scored in Python.
+# Synthetic long-context evals (kvt/evals/benches/longctx.py): long prefill, scored in Python; off = one pass, on = retry.
 
 extends = "_defaults"
 
