@@ -1014,21 +1014,31 @@ def _apply_attention(
                 ]
             projection_inputs = (*parts, weight, *(factors or ()))
 
-            def project_joint(*inputs: Any) -> Any:
-                source_parts = inputs[:band]
-                matrix = inputs[band]
-                local_factors = inputs[band + 1 :]
+            def project_joint(
+                *inputs: Any,
+                _band: int = band,
+                _batch: int = batch,
+                _length: int = stop - start,
+                _source_heads: int = source_heads,
+                _head_dim: int = head_dim,
+            ) -> Any:
+                # Chunk bounds are bound at definition time: under activation
+                # checkpointing this closure is re-executed during backward,
+                # after the enclosing loop variables have advanced.
+                source_parts = inputs[:_band]
+                matrix = inputs[_band]
+                local_factors = inputs[_band + 1 :]
                 x = torch.stack(
                     [tensor.permute(0, 2, 1, 3) for tensor in source_parts], dim=2
                 )
-                x = x.reshape(batch, stop - start, band * source_heads * head_dim)
+                x = x.reshape(_batch, _length, _band * _source_heads * _head_dim)
                 if matrix.ndim == 2:
                     result = (x @ matrix).reshape(
-                        batch, stop - start, artifact.target_attention_heads, head_dim
+                        _batch, _length, artifact.target_attention_heads, _head_dim
                     )
                     if local_factors:
                         result = result + ((x @ local_factors[0]) @ local_factors[1]).reshape(
-                            batch, stop - start, artifact.target_attention_heads, head_dim
+                            _batch, _length, artifact.target_attention_heads, _head_dim
                         )
                     return result
                 return torch.einsum("bsi,hid->bshd", x, matrix)
