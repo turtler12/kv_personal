@@ -120,7 +120,7 @@ class _IdsPrefix:
     def pieces(self, receiver, chunk: int):  # noqa: ANN001, ANN201
         yield from torch.tensor(self.ids, dtype=torch.long).split(chunk)
 
-    def build_bytes(self) -> dict:
+    def build_bytes(self, receiver) -> dict:  # noqa: ANN001
         return {}
 
 

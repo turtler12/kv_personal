@@ -164,7 +164,7 @@ def test_pool_and_slots_follow_the_room(qwen3: ModelAdapter, monkeypatch: pytest
     assert got[16] == (16, 16 + (64 - 16) * step // (PAGE * t)) and got[32][0] == 32
     pre = MappedPrefix("doc", tuple([30] * 90), source=qwen3, slot_map=identity_map(qwen3), map_dtype="bf16")
     held = 90 * qwen3.capture_bytes()[0]
-    assert pre.build_bytes() == {torch.device("cpu"): held}
+    assert pre.build_bytes(qwen3) == {torch.device("cpu"): held}
     plain = padded.kv_budget_bytes(qwen3, run, 8)
     assert padded.kv_budget_bytes(qwen3, [*run, _req("m", [30] * 100, 4, pre)], 8) == plain - held
     assert padded.kv_budget_bytes(qwen3, run, 16) == plain - 8 * step
@@ -174,4 +174,4 @@ def test_pieces_of_a_native_prefix_are_its_ids(qwen3: ModelAdapter) -> None:
     pre = NativePrefix("d", tuple(range(30, 60)))
     parts: Iterator[torch.Tensor] = pre.pieces(qwen3, 7)   # type: ignore[assignment]
     assert [p.tolist() for p in parts] == [list(range(a, min(a + 7, 60))) for a in range(30, 60, 7)]
-    assert pre.build_bytes() == {}
+    assert pre.build_bytes(qwen3) == {}

@@ -83,7 +83,7 @@ def test_engine_under_pool_pressure_equals_plain(qwen3: ModelAdapter, monkeypatc
 
     t = qwen3.cache.bytes_per_token()
     step = vocab * (qwen3.dtype.itemsize + 8)
-    build = max(sum(p.build_bytes().values()) for p in pre.values())       # a mapped build's source cache
+    build = max(sum(p.build_bytes(qwen3).values()) for p in pre.values())  # a mapped build's source cache
     monkeypatch.setattr(padded, "room", lambda d: 9 * PAGE * t + 16 * step + build)   # ~9 pages
     monkeypatch.setattr(padded, "fill_limits", lambda a: (40, 10 ** 9))
     eng_stats: list[dict] = []

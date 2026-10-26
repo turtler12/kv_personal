@@ -11,7 +11,7 @@ import torch
 pytest.importorskip("transformers")
 
 from kvt.engine import padded  # noqa: E402
-from kvt.evals.arms import MappedPrefix, NativePrefix  # noqa: E402
+from kvt.evals.arms import BUILD_RANGE, MappedPrefix, NativePrefix  # noqa: E402
 from kvt.gen.base import GenRequest, GenResult  # noqa: E402
 
 from tests.models_qwen35.q35_tiny import tiny_adapter  # noqa: E402
@@ -52,7 +52,9 @@ def test_held_prefix_is_the_decode_state(pair, monkeypatch: pytest.MonkeyPatch) 
         assert padded.prefix_bytes(tgt, n) == n * per_token + per_slot + n * bpt
     s_token, s_slot = src.decode_bytes()
     pre = MappedPrefix("doc", _ids(n, 1), source=src, slot_map=slot_map, map_dtype="fp32", head=())
-    assert pre.build_bytes() == {torch.device("cpu"): n * s_token + s_slot}
+    work = pre.build_range(tgt) * pre.range_bytes(tgt)            # one build range's working set
+    assert pre.build_range(tgt) == min(n, BUILD_RANGE)
+    assert pre.build_bytes(tgt) == {torch.device("cpu"): n * s_token + s_slot + work}
     assert n * s_token + s_slot < n * src.capture_bytes()[0]
 
     # a long prefix: the old reserve (2 x every capture slot + the source's whole capture) leaves no slot
@@ -60,7 +62,7 @@ def test_held_prefix_is_the_decode_state(pair, monkeypatch: pytest.MonkeyPatch) 
     cap = -(-(n + 18) // padded.BUCKET_MIN) * padded.BUCKET_MIN
     row = per_token * cap + per_slot
     step = 8 * int(tgt.model.get_output_embeddings().weight.shape[0]) * (tgt.dtype.itemsize + 8)
-    room = padded.prefix_bytes(tgt, n) + n * s_token + s_slot + 4 * row + step + (1 << 20)
+    room = padded.prefix_bytes(tgt, n) + n * s_token + s_slot + work + 4 * row + step + (1 << 20)
     old = room - step - 2 * n * bpt - n * src.capture_bytes()[0]
     assert old < row
     monkeypatch.setattr(padded, "room", lambda d: room)

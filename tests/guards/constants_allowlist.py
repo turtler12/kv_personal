@@ -65,6 +65,7 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     # ---- evals
     "kvt/engine/padded.py::MIN_SCALE": ("numerics", "smallest in-process OOM memory scale of an engine (sizing only)"),
     "kvt/engine/padded.py::POOL_RESERVE": ("numerics", "free bytes a decode-state budget leaves (sizing only)"),
+    "kvt/evals/arms.py::BUILD_RANGE": ("numerics", "source tokens per fixed-state mapped build range (sizing only)"),
     "kvt/evals/benches/generation.py::salt 'qmsum-v1'": (
         "definition", "QMSum canonical item order (old loader salt; part of the bench definition)"),
     "kvt/evals/benches/options.py::joiner '\\n\\n'": (

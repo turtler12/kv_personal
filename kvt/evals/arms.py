@@ -25,6 +25,8 @@ __all__ = ["MAP_DTYPES", "ArtifactRef", "MappedPrefix", "NativePrefix", "native_
            "resolve_arms"]
 
 MAP_DTYPES: dict[str, torch.dtype] = {"bf16": torch.bfloat16, "fp32": torch.float32}
+BUILD_RANGE = 4096
+"""Most source tokens per range of a mapped prefix built on a fixed decode state (sizing only)."""
 
 
 @dataclass(frozen=True)
@@ -113,8 +115,8 @@ class NativePrefix:
         """The prefix ids, ``chunk`` at a time (the receiver prefills each on top of the ones before)."""
         yield from torch.tensor(self.ids, dtype=torch.long).split(chunk)
 
-    def build_bytes(self) -> dict[torch.device, int]:
-        """Nothing outside the receiver's pages: the pieces are prefilled into them."""
+    def build_bytes(self, receiver: ModelAdapter) -> dict[torch.device, int]:
+        """Nothing outside the receiver's cache: its ``chunk``-token forwards live in the fill memory."""
         return {}
 
 
@@ -135,14 +137,36 @@ class MappedPrefix:
         return len(self.ids)
 
     def build(self, receiver: ModelAdapter, chunk: int | None = None) -> NativeCache:
-        """The whole mapped cache, built range by range within a ``chunk``-token receiver forward; equal to a
-        one-prefill
-        build up to float noise."""
-        src, step = (None, None) if chunk is None else self._sizes(receiver, chunk)
+        """The whole mapped cache, built in :meth:`build_range` source ranges mapped in one application each; equal
+        to a one-prefill build up to float noise."""
+        src = None if chunk is None else self.build_range(receiver, chunk)
         with torch.inference_mode():
             return mapped_prefix(self.source, receiver, self.slot_map, torch.tensor([self.ids], dtype=torch.long),
-                                 map_dtype=MAP_DTYPES[self.map_dtype], head=self.head, source_chunk=src,
-                                 map_chunk=step)
+                                 map_dtype=MAP_DTYPES[self.map_dtype], head=self.head, source_chunk=src)
+
+    def build_range(self, receiver: ModelAdapter, chunk: int | None = None) -> int:
+        """Source tokens per :meth:`build` range: at most :data:`BUILD_RANGE` and the source's ``prefill_chunk``,
+        and with ``chunk`` within a ``chunk``-token receiver forward's memory."""
+        cap = min(self.length, BUILD_RANGE, self.source.prefill_chunk or BUILD_RANGE)
+        if chunk is None:
+            return cap
+        budget = chunk * (receiver.capture_bytes()[1] or receiver.cache.bytes_per_token())
+        return max(1, min(cap, budget // self.range_bytes(receiver)))
+
+    def range_bytes(self, receiver: ModelAdapter) -> int:
+        """Peak bytes per source token of a :meth:`build` range: its capture piece plus the larger of the source
+        forward's activations (unknown: the piece again) and its mapped slots (map-dtype output and its cast) with
+        one layer map's input and intermediates."""
+        kv, act = self.source.capture_bytes()
+        dtype = MAP_DTYPES[self.map_dtype]
+        out = 0
+        for s in receiver.cache.mapped_slots:
+            n = s.width * len(s.layers)
+            cast = s.rope is None and dtype != receiver.dtype
+            out += n * dtype.itemsize + (n * receiver.dtype.itemsize if cast else 0)
+        layer = max((m.d_in + 2 * m.d_out + (2 * m.mlp.hidden if m.mlp is not None else 0)
+                     for m in self.slot_map.layers), default=0)
+        return kv + max(act or kv, out + layer * dtype.itemsize)
 
     def _sizes(self, receiver: ModelAdapter, chunk: int, rows: int | None = None) -> tuple[int, int]:
         """(source tokens per forward, mapped tokens per map application) that fit the memory of a ``chunk``-token
@@ -174,9 +198,12 @@ class MappedPrefix:
                                    positions=torch.arange(start + a, start + min(a + step, m)), head=head)
             start += m
 
-    def build_bytes(self) -> dict[torch.device, int]:
-        """The source's cache of the prefix, per source device: a piecewise build holds it until its last piece."""
+    def build_bytes(self, receiver: ModelAdapter) -> dict[torch.device, int]:
+        """Per source device: the source's cache of the prefix (held until the last piece), plus on a fixed decode
+        state one :meth:`build` range."""
         held = self.source.stream_bytes(self.length)
+        if not getattr(receiver, "paged_decode", False):
+            held += self.build_range(receiver) * self.range_bytes(receiver)
         devs = [torch.device(d) for d in self.source.layer_devices]
         return {d: held * devs.count(d) // len(devs) for d in set(devs)}
 

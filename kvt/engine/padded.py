@@ -140,7 +140,7 @@ def kv_budget_bytes(adapter: ModelAdapter, reqs: Sequence[GenRequest], slots: in
     for p in {r.prefix.key: r.prefix for r in reqs if r.prefix is not None}.values():
         built = 0 if paged else prefix_bytes(adapter, p.length)
         for d in set(devs):
-            held[d] = max(held.get(d, 0), p.build_bytes().get(d, 0) + built * devs.count(d) // len(devs))
+            held[d] = max(held.get(d, 0), p.build_bytes(adapter).get(d, 0) + built * devs.count(d) // len(devs))
     per = [(_pool_room(d) - step - held.get(d, 0)) * len(devs) / devs.count(d) for d in sorted(set(devs), key=str)]
     return max(0, int(min(per)))
 

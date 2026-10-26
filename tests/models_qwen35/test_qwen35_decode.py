@@ -246,7 +246,7 @@ class _Rebuilt:
             cache = receiver.prefill(torch.tensor([self.ids], device=receiver.input_device)).cache
             return _rebuilt(receiver, cache, self.length)
 
-    def build_bytes(self) -> dict[torch.device, int]:
+    def build_bytes(self, receiver: ModelAdapter) -> dict[torch.device, int]:
         """Prefix protocol (``kvt.engine.padded.kv_budget_bytes``): nothing beyond the receiver's own cache."""
         return {}
 
