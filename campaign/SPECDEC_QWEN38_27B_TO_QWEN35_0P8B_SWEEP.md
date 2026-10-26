@@ -45,14 +45,20 @@ to represent it, raising token-level agreement with the verifier beyond the draf
 native ceiling. The Ultravox result says a plain ridge map is NOT enough (acceptance
 -3 to -8 pts vs native); the bet of this campaign is that the fixes listed in that
 result's "what it would take to win" section, applied on a cleaner same-family pair
-(identical tokenizer, same hybrid architecture, same head_dim/rope), flip the sign.
+(one pinned tokenizer convention, same hybrid architecture, same head_dim/rope), flip
+the sign.
 
 ### 1.3 Geometry (from pinned HF configs)
 
 Both are `qwen3_5_text` hybrids: 3 Gated DeltaNet layers then 1 full-attention layer,
 head_dim 256, partial rotary 0.25 (first 64 of 256 dims), rope_theta 1e7, conv kernel 4,
-vocab 248,320, context 262,144, identical tokenizer/BPE. Text backbone only (vision out
-of scope).
+vocab 248,320, context 262,144. **Tokenizer caution (verified 2026-10-25 via HF tree
+SHAs):** Qwen3.5-0.8B/2B/9B share one `tokenizer.json` (`a73a8467...`), but
+Qwen3.8-27B's differs (`9328ce9c...`), exactly as in the 9B->27B campaign. Follow the
+same convention as `kvt/qwen35_loader.py::load_tokenizer`: the **verifier (27B)
+tokenizer is used for every arm** (it mints the committed tokens), and stage-0 gates
+assert token-ID equality on every corpus, prompt, and chat-template path before any fit.
+Text backbone only (vision out of scope).
 
 | property | Qwen3.8-27B (verifier/source) | Qwen3.5-0.8B (draft/receiver) | Qwen3.5-2B (secondary draft) |
 |---|---:|---:|---:|
@@ -152,7 +158,9 @@ positions continue from the committed length, as in the existing qwen35 continue
 
 1. Pinned loads: add `qwen35-0.8B` (and `qwen35-2B`) to `kvt/registry.py` with 40-hex
    revisions; validate text geometry like the existing 9B/27B entries.
-2. Tokenizer identity across all three models on every corpus + benchmark path.
+2. Tokenizer: pin the **27B verifier tokenizer** for all arms (small models' own
+   tokenizer.json is byte-different, verified); assert token-ID equality across all
+   three models on every corpus + benchmark path, including chat wrappers and stop IDs.
 3. Typed-cache round trip, chunked-vs-oneshot prefill, identity bridge, immutable
    parent-cache reuse, rollback-snapshot exactness (section 2.1) on real weights.
 
