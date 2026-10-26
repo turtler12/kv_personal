@@ -110,7 +110,7 @@ def main() -> None:
     results: dict[str, list[dict]] = {}
     t_start = time.time()
     for idx, row in enumerate(rows):
-        prompt = row.text
+        prompt = row.prompt
         ids = tok(prompt, return_tensors=None)["input_ids"]
         sample: dict = {
             "schema_version": SCHEMA,
