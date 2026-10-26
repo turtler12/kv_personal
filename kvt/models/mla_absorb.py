@@ -2,13 +2,17 @@
 
 Queries are mapped into the latent space once per step (``score = scaling * ((W_uk^T q) . c_t + q_rot . k_rot)``,
 ``out = W_uv sum_t p(t) c_t``); FP8 latents are fake-quantised like the expanded path, so outputs match it up to
-float noise. Runs only for one-query calls on a cache with ``kvt_absorb = True``; every other call is unchanged.
+float noise. Runs only for one-query calls on a cache with ``kvt_absorb = True``. Multi-query no-grad calls inside
+:func:`causal_feed` run the expanded path with a lower-right causal SDPA bias (flash) instead of the explicit mask.
 """
 
 from __future__ import annotations
 
 import sys
 import types
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from typing import Any
 
 import torch
@@ -24,6 +28,19 @@ def fake_quant(x: Tensor, group: int = 128) -> Tensor:
     g = x.reshape(*shape[:-1], shape[-1] // group, group).to(torch.float32)
     s = (g.abs().amax(-1, keepdim=True) / FP8_MAX).clamp_min(1e-12)
     return ((g / s).to(torch.float8_e4m3fn).to(torch.float32) * s).reshape(shape)
+
+
+_CAUSAL: ContextVar[bool] = ContextVar("kvt_mla_causal", default=False)
+
+
+@contextmanager
+def causal_feed(on: bool = True) -> Iterator[None]:
+    """Declare that every multi-query attention mask inside is plain causal over [cache, new tokens] (no pads)."""
+    tok = _CAUSAL.set(on)
+    try:
+        yield
+    finally:
+        _CAUSAL.reset(tok)
 
 
 def is_mla_attention(m: nn.Module) -> bool:
@@ -117,6 +134,13 @@ def absorbed_attention(attn: nn.Module, q_pass: Tensor, q_rot: Tensor, latent: T
 def absorbed_forward(self: nn.Module, hidden_states: Tensor, position_embeddings: tuple[Tensor, Tensor],
                      attention_mask: Tensor | None, past_key_values: Any = None, **kwargs: Any) -> tuple[Any, ...]:
     """Absorbed forward for one-query calls on an opted-in cache with a bool mask, else the original; same returns."""
+    if (hidden_states.shape[1] > 1 and _CAUSAL.get() and not torch.is_grad_enabled() and attention_mask is not None
+            and not hasattr(self, "skip_topk") and attention_mask.shape[-2] == hidden_states.shape[1]):
+        from torch.nn.attention.bias import causal_lower_right
+
+        bias = causal_lower_right(hidden_states.shape[1], attention_mask.shape[-1])
+        return self._kvt_orig_forward(hidden_states, position_embeddings, bias, past_key_values=past_key_values,
+                                      **kwargs)
     if (hidden_states.shape[1] != 1 or not getattr(past_key_values, "kvt_absorb", False) or attention_mask is None
             or attention_mask.dtype != torch.bool):
         return self._kvt_orig_forward(hidden_states, position_embeddings, attention_mask,

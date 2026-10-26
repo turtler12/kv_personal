@@ -34,6 +34,7 @@ from kvt.models.base import (
     sdpa_first,
     shifted_feed,
 )
+from kvt.models.mla_absorb import causal_feed, install_absorbed_decode
 from kvt.models.rope import RotaryCodec, model_rotary, rope_spec
 
 if TYPE_CHECKING:
@@ -398,6 +399,7 @@ class MlaDsaAdapter(ModelAdapter):
             bf16_experts(model)
         fuse_elementwise(model)
         _indexers_without_grad(model)
+        install_absorbed_decode(model)   # also the causal no-pad prefill path
         a = cls()
         a.spec, a.model, a.cache, a.placement = spec, model, cache, placement
         a.tp = shard_of(model)
@@ -465,7 +467,8 @@ class MlaDsaAdapter(ModelAdapter):
                                   use_cache=True, logits_to_keep=logits_to_keep)
         if attention_mask is not None:
             kw["attention_mask"] = attention_mask.to(dev)
-        with self._record_outputs(hidden_layers, lambda m: m, inputs=False) as hidden, sdpa_first():
+        with (self._record_outputs(hidden_layers, lambda m: m, inputs=False) as hidden, sdpa_first(),
+              causal_feed(attention_mask is None)):     # unpadded rows: the mask transformers builds is plain causal
             out = self.model(**kw)
         return ForwardOut(logits=out.logits, cache=out.past_key_values,
                           hidden=tuple(hidden[i] for i in hidden_layers))
@@ -553,8 +556,6 @@ class MlaDsaAdapter(ModelAdapter):
 
     # ---------------------------------------------------------------------------------------------- decode
     def new_decode_state(self, n_slots: int, capacity: int) -> MlaDecodeState:
-        from kvt.models.mla_absorb import install_absorbed_decode
-
         install_absorbed_decode(self.model)
         return MlaDecodeState(self, n_slots, capacity)
 
@@ -761,7 +762,7 @@ class MlaDecodeState:
         mask = (torch.arange(start + width)[None, None, :] <= pos[:, :, None])[:, None]       # [k, 1, width, W]
         a = self.adapter
         dev = a.input_device
-        with torch.no_grad():
+        with torch.no_grad(), causal_feed(k == 1):        # one row, no pads: the mask is plain causal
             h = a.model.get_decoder()(input_ids=ids.to(dev), position_ids=pos.to(dev), attention_mask=mask.to(dev),
                                       past_key_values=self._cache_cls(layers=self._layers), use_cache=True
                                       ).last_hidden_state
