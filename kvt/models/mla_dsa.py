@@ -175,6 +175,41 @@ def triton_fp8(model: nn.Module) -> int:
     return n
 
 
+_GROUPED_MM_CHECK = """
+import sys, torch
+d = torch.device(sys.argv[1])
+g = torch.Generator(device=d).manual_seed(0)
+x = torch.randn(40, 256, device=d, dtype=torch.bfloat16, generator=g)
+w = torch.randn(4, 192, 256, device=d, dtype=torch.bfloat16, generator=g)
+ends = [8, 8, 30, 40]
+out = torch._grouped_mm(x, w.transpose(-2, -1), offs=torch.tensor(ends, device=d, dtype=torch.int32))
+ref = torch.cat([x[a:b] @ w[e].T for e, (a, b) in enumerate(zip([0] + ends[:-1], ends))])
+err, scale = (out.float() - ref.float()).abs().max().item(), ref.float().abs().max().item()
+sys.exit(0 if err <= 0.02 * scale else f"max error {err:.3g} > 0.02 x {scale:.3g}")
+"""
+
+
+def _check_grouped_mm(device: torch.device) -> str | None:
+    from kvt.models.kernels import isolated
+
+    return isolated(_GROUPED_MM_CHECK, device)
+
+
+def bf16_experts(model: nn.Module) -> str:
+    """Route the bf16 routed experts through the per-expert eager loop on any GPU where torch's grouped GEMM fails
+    (B300: a sticky launch failure). Returns the experts implementation in use."""
+    from kvt.models.kernels import decide
+
+    impl = str(model.config._experts_implementation)
+    if impl != "grouped_mm":
+        return impl
+    devs = dict.fromkeys(p.device for p in model.parameters() if p.is_cuda)
+    if all(decide("torch grouped_mm experts", d, _check_grouped_mm) for d in devs):
+        return impl
+    model.set_experts_implementation("eager")
+    return str(model.config._experts_implementation)
+
+
 def _heads_split(plan: ShardPlan | None) -> bool:
     """Whether this rank holds a part of the attention heads (False: unsharded or expert-only mode)."""
     return plan is not None and plan.n_q_local < plan.n_q
@@ -305,6 +340,8 @@ class MlaDsaAdapter(ModelAdapter):
         if fp8:
             check_bf16_modules(model, var.bf16_in_ckpt)
             install_fp8_row_chunking()
+        else:
+            bf16_experts(model)
         fuse_elementwise(model)
         _indexers_without_grad(model)
         a = cls()

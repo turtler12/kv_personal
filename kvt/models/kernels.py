@@ -13,6 +13,7 @@ import logging
 import re
 import shutil
 import subprocess
+import sys
 from collections.abc import Callable
 from pathlib import Path
 
@@ -141,6 +142,20 @@ def failed(name: str, device: torch.device | str) -> bool:
 def report() -> dict[str, str | None]:
     """Every verdict so far: ``"<fast path> @ <device>"`` -> None (fast path) or the fallback reason."""
     return {f"{n} @ {d}": why for (n, d), why in sorted(_VERDICTS.items())}
+
+
+def isolated(code: str, device: torch.device, timeout: float = 300) -> str | None:
+    """Run check ``code`` (``sys.argv[1]`` = ``device``) in a fresh interpreter: None when it exits 0, else why. For
+    kernels whose failure is a sticky CUDA fault that would end this process."""
+    try:
+        r = subprocess.run([sys.executable, "-c", code, str(device)], capture_output=True, text=True, timeout=timeout,
+                           check=False)
+    except subprocess.TimeoutExpired:
+        return f"check timed out after {timeout:.0f} s"
+    if r.returncode == 0:
+        return None
+    lines = [ln for ln in (r.stderr or r.stdout).splitlines() if ln.strip()]
+    return f"exit {r.returncode}: {lines[-1][:200] if lines else ''}"
 
 
 def close(a: torch.Tensor, b: torch.Tensor, tol: float) -> str | None:
