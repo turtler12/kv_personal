@@ -1,0 +1,275 @@
+# Specdec sweep: Qwen3.8-27B verifier -> Qwen3.5-0.8B draft with big->small KV/state transfer
+
+**Status: PLAN ONLY. Nothing in this document has been launched.**
+
+Date: 2026-10-25. Owner: medha. Repo: `kv_cache` (branch TBD, fork from `main`).
+
+## 0. One-paragraph summary
+
+Mirror of the running Ultravox 70B->8B specdec campaign, on the Qwen3.5/3.8 hybrid text
+stack: the **verifier is Qwen3.8-27B**, the **draft is Qwen3.5-0.8B** (secondary: 2B), and
+the experimental arm initializes the draft's *entire hybrid state* (full-attention K/V +
+DeltaNet conv + recurrent) from the verifier's prefill cache through a trained 27B->0.8B
+mapper, so the draft's proposals agree with the verifier more often than the draft's own
+native prefill. Verification keeps committed tokens exactly at 27B quality; the win
+condition is **acceptance rate above the native-0.8B draft**, which converts to decode TPS
+and total-latency wins. The adapter is trained on a wide mixed-domain corpus (not one
+benchmark) because single-domain distillation was the proven failure mode in the Ultravox
+run (MMSU 62.9% -> 53.3%). Deliverables: TPS, TTFT, and quality on a frozen multi-domain
+benchmark suite, per (draft size x k x mapper arm x context length).
+
+## 1. Why this pair, and what is different from prior work in this repo
+
+### 1.1 Relation to existing campaigns
+
+- `results/specdec-mapped-draft-20261025/` (Ultravox 70B->8B, currently occupying
+  hannah + nipun): same question, different stack. Its phase-2 lesson list is the
+  starting spec for our trainer: frozen stage-1 + low-rank residual, forward KL on
+  verifier logits, **mixed-domain data**, held-out early stopping, beat-the-native gate.
+- `scratchpads/1019_qwen35_9b_to_qwen38_27b_plan.md` + `kvt/qwen35*.py` (lily-lineage
+  code): the typed hybrid cache (`Qwen35RowCache`-style), structured mapper
+  (`qwen35-hybrid-v1` slots), loader, and fit/refine/stage-2 machinery already exist for
+  the Qwen3.5 family. We **reuse all of it**, reversing direction (big->small) and adding
+  the spec-decode driver.
+- Lily's GLM `RowCache` pattern (per `kvt/glm5.py` reference in the 1019 plan): typed
+  per-slot mapping, chunked prefill, streamed stage-1 moments, rank-16 stage-2 KL
+  residual, receiver frozen. Same recipe, new endpoints.
+
+### 1.2 Why big->small transfer can beat the native draft
+
+In small->big transfer the mapper must *hallucinate* information the small model never
+computed. Here the direction is compressive: the 27B prefill state is a superset of what
+the 0.8B could compute on its own. The structural prize is 27B-specific context detail
+(long-range retrieval, disambiguation) injected into a draft that is otherwise too weak
+to represent it, raising token-level agreement with the verifier beyond the draft's
+native ceiling. The Ultravox result says a plain ridge map is NOT enough (acceptance
+-3 to -8 pts vs native); the bet of this campaign is that the fixes listed in that
+result's "what it would take to win" section, applied on a cleaner same-family pair
+(identical tokenizer, same hybrid architecture, same head_dim/rope), flip the sign.
+
+### 1.3 Geometry (from pinned HF configs)
+
+Both are `qwen3_5_text` hybrids: 3 Gated DeltaNet layers then 1 full-attention layer,
+head_dim 256, partial rotary 0.25 (first 64 of 256 dims), rope_theta 1e7, conv kernel 4,
+vocab 248,320, context 262,144, identical tokenizer/BPE. Text backbone only (vision out
+of scope).
+
+| property | Qwen3.8-27B (verifier/source) | Qwen3.5-0.8B (draft/receiver) | Qwen3.5-2B (secondary draft) |
+|---|---:|---:|---:|
+| layers | 64 (48 linear + 16 full) | 24 (18 linear + 6 full) | 24 (18 linear + 6 full) |
+| hidden | 5,120 | 1,024 | 2,048 |
+| full-attn Q heads | 24 | 8 | 8 |
+| full-attn KV heads | 4 | 2 | 2 |
+| full-attn head dim | 256 | 256 | 256 |
+| DeltaNet key heads x dim | 16 x 128 | 16 x 128 | 16 x 128 |
+| DeltaNet value heads x dim | 48 x 128 | **16 x 128** | **16 x 128** |
+| mamba_ssm_dtype | float32 | float32 | float32 |
+
+Mapper consequences (all expressible in the existing `qwen35-hybrid-v1` slot schema):
+
+- `attn_key`/`attn_value`: 16 -> 6 full-attn layers, proportional relative depth,
+  KV heads 4 -> 2 at equal head_dim. Content-space mapping: strip rotary 64 dims with
+  the source's own position embeddings, map, re-apply receiver rotary (identical theta
+  and partial factor, so this is the easy direction).
+- `linear_conv_q`/`linear_conv_k`: identical 16x128 geometry, 48 -> 18 layer selection,
+  same-phase within each 3-layer DeltaNet group, preserve all 4 lag positions.
+- `linear_conv_v` and `linear_recurrent`: 48 -> 16 value-head **compression** (reverse of
+  the fitted 32->48 expansion in the 9B->27B campaign); head-and-layer mixer shared over
+  the 128x128 recurrent cells, nu source layers per target layer.
+- 0.8B and 2B have identical state geometry except hidden size, so one capture of the
+  27B side serves both drafts, and fits differ only in the target-side statistics.
+
+## 2. The speculative-decoding loop (what is actually new code)
+
+Driver shape follows `~/ultravox_campaign/specdec/driver.py` (committed copy:
+`results/specdec-mapped-draft-20261025/driver.py`), ported to the qwen35 loader:
+
+- Verifier 27B BF16 on its own GPU(s); draft BF16 on a separate GPU. Greedy, k-token
+  proposals, standard accept/reject with verifier forward over the k proposed tokens;
+  committed tokens are always native-27B decisions (exact 27B quality by construction).
+- Arms per lane:
+  - **V**: native 27B, no speculation (quality/latency baseline).
+  - **N**: conventional spec decode, draft does its own prefill (the bar to beat).
+  - **M**: spec decode, draft state built from the 27B prefill cache via the mapper
+    (stage-1 only = diagnostic; stage-2 distilled = primary).
+  - **M-tail(m=256)**: mapped state at `L-256` + draft-native replay of the last 256
+    prompt tokens (cheap at 0.8B scale; pre-registered deployment arm).
+
+### 2.1 Hybrid-state rollback (the one hard correctness problem)
+
+DeltaNet recurrent state is not token-separable: `Cache.crop` cannot rewind a rejected
+proposal, and the 1019 plan explicitly bans rollback-by-crop. The spec loop therefore
+checkpoints the draft's recurrent + conv state at every **committed** boundary and
+restores the snapshot on rejection before re-proposing. Cost is tiny at 0.8B scale
+(18 layers x 16x128x128 fp32 recurrent ~ 18 MiB + conv ~ 1 MiB per snapshot, double
+buffered). Full-attention K/V rows ARE croppable and use normal truncation. The verifier
+side needs the same checkpointing for its own DeltaNet layers when it advances by k
+accepted tokens then rejects the tail. **Gate A includes a bitwise test: spec loop with
+forced 0% and forced 100% acceptance must reproduce native greedy outputs of draft and
+verifier respectively.**
+
+Position handling: mapped K rows are re-rotated at receiver positions; draft proposal
+positions continue from the committed length, as in the existing qwen35 continue path.
+
+## 3. Mapper training plan (large-variety data, per request)
+
+### Stage 0: gates before any fit (reuse existing qwen35 smokes)
+
+1. Pinned loads: add `qwen35-0.8B` (and `qwen35-2B`) to `kvt/registry.py` with 40-hex
+   revisions; validate text geometry like the existing 9B/27B entries.
+2. Tokenizer identity across all three models on every corpus + benchmark path.
+3. Typed-cache round trip, chunked-vs-oneshot prefill, identity bridge, immutable
+   parent-cache reuse, rollback-snapshot exactness (section 2.1) on real weights.
+
+### Stage 1: ridge state fit (27B -> 0.8B), streamed moments
+
+- Corpus: canonical `domain:generic-mix` (code, meetings, web, puzzles, chat), 200 train
+  + 32 heldout docs, max len 32,768, pinned manifests, zero benchmark contamination.
+- Capture 27B and 0.8B states in parallel over the same documents; attention rows at
+  stride 16 in content space; DeltaNet conv/recurrent snapshots every 512 committed
+  tokens; FP64 streamed moments; uncentered ridge.
+- Sweep (stage-1 grid, cheap, one GPU-pair each):
+  `nu in {2, 4}` x `lambda in {0.01, 1, 10}` for attention slots; recurrent/conv mixer
+  `nu in {2, 4}` same-phase. Select on heldout boundary-logit KL + 32-token teacher
+  agreement (greedy 27B continuation), never on benchmarks.
+
+### Stage 2: distilled residual, trained for verifier agreement on MIXED domains
+
+This is where the Ultravox run failed and where the budget goes.
+
+- Frozen stage-1 base + **rank-16 zero-init low-rank residual** per slot family
+  (~<2M params at this scale; step 0 = stage 1 is always an eligible checkpoint).
+- Loss: forward KL of the draft's next-token distribution against **27B teacher top-64
+  logits** along 27B greedy continuations (32-64 steps/sample), the direct proxy for
+  acceptance.
+- Data (the "large variety" requirement, ~3,000 training prompts, frozen manifests):
+  - generic-selfstudy prompts (chat/instruct), ~1,000;
+  - code continuation (The Stack-derived slice already in generic-mix), ~500;
+  - math word problems (GSM8K-train style, NOT MATH-500), ~400;
+  - long-document QA prompts built from fineweb-edu windows at 4k/16k/32k, ~600;
+  - meeting/summarization prompts (QMSum-train only, test meetings excluded), ~250;
+  - multiple-choice reasoning (OBQA/ARC **train** splits), ~250.
+  - Held out: 100 prompts stratified over all six families; early stop on heldout KL
+    every 5 steps, patience 4, hard cap 640 steps, AdamW 3e-4, eff. batch 8, seed 0.
+- Pre-registered stage-2 ablation arms (one knob each, as in distill-v2):
+  r16-mix (primary), r32-mix, r16 single-domain control (chat-only, expected to lose
+  out-of-domain), r16 hard-CE loss control, mlp-bottleneck-64 capacity probe,
+  **r16-rollout**: 25% of steps use draft-sampled prefixes (rollout-aware, keeps the
+  draft aligned after its own mistakes - escalation #2 from the Ultravox postmortem).
+- Selection: mean accepted-prefix length vs teacher tokens on the heldout 100
+  (acceptance proxy), never benchmark accuracy.
+
+### Promotion gate (go/no-go before the full sweep)
+
+On 20 heldout prompts, real spec loop, k=4: **mapped-draft mean acceptance > native-draft
+acceptance**. If it fails after the ablation arms, ship the honest negative with the
+domain/loss controls, as in the Ultravox report, and skip the full grid (run the reduced
+reporting grid in section 4.4 instead).
+
+## 4. The sweep
+
+### 4.1 Axes
+
+| axis | values | notes |
+|---|---|---|
+| draft | 0.8B (primary), 2B (secondary) | 2B only after 0.8B promotion gate resolves |
+| mapper arm | V, N, M-stage1, M-distilled, M-tail256 | section 2 |
+| k (proposal length) | 2, 4, 8 | match Ultravox grid for comparability |
+| prompt context | ~1k (short QA), 8k, 16k, 32k | long contexts are where mapped prefill also buys TTFT |
+| decoding | greedy (primary); temp 0.6/top-p 0.95 verification (secondary, 1 lane) | |
+
+Not swept (frozen): max_new_tokens 256 for QA lanes / 1,024 for generation lanes,
+BF16 everywhere (no NF4: the Ultravox postmortem attributed exactness noise to NF4
+batch-shape numerics), batch 1, seed 0, 1 warmup per lane.
+
+### 4.2 Benchmarks and metrics
+
+Quality is pinned to the verifier under greedy verification, so quality rows mostly
+demonstrate parity; the sampled-verification lane and any early-exit variants make
+quality a real column. Frozen suite (names = existing repo benchmarks):
+
+| group | benchmark, rows | why |
+|---|---|---|
+| short QA | ARC-Challenge 500 (generative letter), OBQA 500 | acceptance in-domain-adjacent |
+| math | MATH-500 (500) | long structured generations stress acceptance |
+| code | BigCodeBench 200-item screen (frozen scorer) | generation + pass@1 quality |
+| long-context QA | QuALITY d50q10 (500) and LongBench2_28k (97) at 8k-32k | TTFT story + acceptance on long prompts |
+| summarization | QMSum 100-item canonical | out-of-domain acceptance probe |
+
+Per lane and arm, report (same schema as `ultravox-70b-8b-specdec-benchmark/v1`, new
+`qwen27b-specdec-benchmark/v1`):
+
+- **TPS**: median + p90 decode TPS, end-to-end tokens/total-seconds;
+- **TTFT**: median + p90 (verifier prefill + draft state build + first verification);
+  plus the standalone split-GPU TTFT harness at 1k/8k/16k/32k on needle2s, 10 warmups
+  x 30 reps, to isolate the prefill-vs-map cost;
+- **acceptance**: mean + median acceptance rate, mean accepted-prefix length;
+- **quality**: benchmark score with 95% bootstrap CI (paired by item across arms),
+  exact-match-vs-native-27B token rate, loop/out-of-budget/unparseable counts;
+- overheads: mapper apply ms, rollback-snapshot ms, peak GPU memory;
+- provenance: mapper SHA-256, manifest digests, git SHA, per-item JSON.
+
+### 4.3 Lane layout on the free half of the fleet
+
+The Ultravox campaign occupies hannah (4x H100) + nipun (4x H100). This campaign uses
+the other half and must not touch those two nodes:
+
+| host | GPUs | role |
+|---|---:|---|
+| deepseek_host 209.20.157.40 | 8x H100 | stage-0 smokes; stage-1 capture + 6-arm grid; stage-2 training (6 arms, 1 GPU-pair each); then benchmark farm |
+| megha 192.222.52.111 | 2x H100 | tokenizer/rollback exactness tests; TTFT harness; short-QA lanes |
+| lily 68.209.74.213 | 2x H100 | teacher top-64 logit generation; then QMSum + sampled-verification lane |
+
+27B BF16 is ~54 GB -> verifier on one H100, draft on a second: every lane is a 2-GPU
+pair, giving 6 parallel lanes on deepseek_host at benchmark time. If hannah/nipun free
+up early, absorb the 2B-draft grid there (align, don't preempt).
+
+### 4.4 Schedule (target ~8 h wall clock, serialized phases)
+
+1. **T+0:00-1:30** stage 0: registry pins, downloads, smokes, rollback test (deepseek_host, megha).
+2. **T+0:30-2:30** stage-1 capture + grid (deepseek_host), teacher logits (lily), in parallel with (1) once pins pass.
+3. **T+2:30-4:30** stage-2 residual arms (deepseek_host, 6 pairs).
+4. **T+4:30-5:00** promotion gate (go/no-go).
+5. **T+5:00-7:30** full benchmark grid, winner + N + V + M-stage1 (all free hosts).
+   Reduced grid on gate failure: k=4 only, ARC + MATH-500 + QuALITY-8k, all arms, for the negative report.
+6. **T+7:30-8:00** aggregate report: tables + acceptance/TPS/TTFT plots, commit to
+   `results/specdec-qwen27b-to-0p8b-<date>/`.
+
+## 5. Success criteria
+
+1. **Primary**: M-distilled mean acceptance > N (native draft) on >= 4 of 5 benchmark
+   groups at the best k, including at least one long-context group.
+2. **Secondary**: M-distilled median total latency < N at its best k, and
+   M best-arm >= 1.3x decode TPS vs native 27B.
+3. **Floor**: every spec arm's quality statistically ties native 27B under greedy
+   verification (parity check, not a result), and total latency < native 27B.
+4. **TTFT bonus** (reported, not gating): at 16k-32k contexts, M arms shave draft
+   prefill out of the critical path vs N (the draft reuses the verifier's prefill
+   instead of doing its own).
+5. Out-of-domain: QMSum acceptance gain within 3 pts of in-domain gain (no v1-style
+   domain collapse).
+
+## 6. Risks
+
+- **Ultravox precedent is negative**: ridge-mapped drafts lost acceptance everywhere.
+  Mitigations are the entire stage-2 design; the honest-negative path is pre-registered.
+- **Capacity ceiling**: a 0.8B head may be unable to express 27B context detail even
+  with perfect state; the mlp arm and the 2B draft probe this. If 0.8B saturates low,
+  the 2B draft becomes primary.
+- **Rollback bugs** silently corrupt DeltaNet state and show up as acceptance noise,
+  not crashes; hence the forced-acceptance bitwise gate before anything else.
+- **48->16 value-head compression** may be the binding information bottleneck;
+  stage-1 diagnostics report per-slot heldout NRMSE so an unmappable slot is excluded
+  (attention-only M is a pre-registered fallback arm).
+- 0.8B/2B are multimodal checkpoints; text-only loader must validate geometry exactly
+  as `kvt/qwen35_loader.py` does for 9B/27B.
+- geesefs `/workspace` stalls (see lily branch claim-retry fix): keep per-lane artifacts
+  on local NVMe, sync once at lane end.
+
+## 7. Pre-launch checklist (all unchecked; DO NOT LAUNCH without explicit go)
+
+- [ ] `qwen35-0.8B` (+ `qwen35-2B`) pinned in registry, revisions recorded here
+- [ ] confirm hannah/nipun still busy; confirm deepseek_host/megha/lily idle
+- [ ] corpus + teacher manifests frozen and committed
+- [ ] stage-0 gates green
+- [ ] user go-ahead
