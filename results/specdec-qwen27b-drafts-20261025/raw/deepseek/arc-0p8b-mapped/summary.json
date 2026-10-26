@@ -1,0 +1,78 @@
+{
+ "schema_version": "qwen27b-specdec-benchmark/v1",
+ "benchmark": "arc_challenge",
+ "verifier": "qwen38-27B",
+ "draft": "qwen35-0.8B",
+ "max_new_tokens": 128,
+ "mapper_sha256": "71ca35d785ca294dac71c1774cb1f6b23616302c0c8e1826307b85acc2bddafb",
+ "elapsed_s": 8169.4,
+ "completed": 100,
+ "arms": {
+  "V": {
+   "samples": 100,
+   "median_ttft_ms": 96.5114189311862,
+   "median_total_ms": 7456.433285493404,
+   "median_decode_tps": 17.123461663811803
+  },
+  "N@k2": {
+   "samples": 100,
+   "median_ttft_ms": 89.92801746353507,
+   "median_total_ms": 10942.180826794356,
+   "median_decode_tps": 10.571313787850682,
+   "median_acceptance_rate": 0.5560200668896321,
+   "mean_acceptance_rate": 0.5636229300943649,
+   "exact_vs_native": 0.49,
+   "median_draft_setup_ms": 37.55543986335397
+  },
+  "M-s1@k2": {
+   "samples": 100,
+   "median_ttft_ms": 89.4457190297544,
+   "median_total_ms": 12097.461272962391,
+   "median_decode_tps": 9.540693076803958,
+   "median_acceptance_rate": 0.47782324058919806,
+   "mean_acceptance_rate": 0.47217416314593635,
+   "exact_vs_native": 0.57,
+   "median_draft_setup_ms": 10.405261535197496
+  },
+  "N@k4": {
+   "samples": 100,
+   "median_ttft_ms": 89.55383440479636,
+   "median_total_ms": 11418.846124317497,
+   "median_decode_tps": 9.726268223029207,
+   "median_acceptance_rate": 0.40992637032997004,
+   "mean_acceptance_rate": 0.4206055089975685,
+   "exact_vs_native": 0.52,
+   "median_draft_setup_ms": 32.852196134626865
+  },
+  "M-s1@k4": {
+   "samples": 100,
+   "median_ttft_ms": 89.68121977522969,
+   "median_total_ms": 13499.784948304296,
+   "median_decode_tps": 8.23835682038948,
+   "median_acceptance_rate": 0.3126524270317048,
+   "mean_acceptance_rate": 0.32331922262444907,
+   "exact_vs_native": 0.51,
+   "median_draft_setup_ms": 10.337103623896837
+  },
+  "N@k8": {
+   "samples": 100,
+   "median_ttft_ms": 89.48797639459372,
+   "median_total_ms": 13658.486168831587,
+   "median_decode_tps": 8.017435498168261,
+   "median_acceptance_rate": 0.24423913043478263,
+   "mean_acceptance_rate": 0.27138909633291175,
+   "exact_vs_native": 0.54,
+   "median_draft_setup_ms": 32.74455899372697
+  },
+  "M-s1@k8": {
+   "samples": 100,
+   "median_ttft_ms": 89.43626983091235,
+   "median_total_ms": 16648.044438567013,
+   "median_decode_tps": 6.608109353289395,
+   "median_acceptance_rate": 0.1772477969524509,
+   "mean_acceptance_rate": 0.1937672138537191,
+   "exact_vs_native": 0.58,
+   "median_draft_setup_ms": 10.370064061135054
+  }
+ }
+}

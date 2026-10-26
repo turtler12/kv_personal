@@ -5,74 +5,74 @@
  "draft": "qwen35-0.8B",
  "max_new_tokens": 128,
  "mapper_sha256": "71ca35d785ca294dac71c1774cb1f6b23616302c0c8e1826307b85acc2bddafb",
- "elapsed_s": 5152.4,
- "completed": 60,
+ "elapsed_s": 8527.9,
+ "completed": 100,
  "arms": {
   "V": {
-   "samples": 60,
-   "median_ttft_ms": 85.8396920375526,
-   "median_total_ms": 6972.600380890071,
-   "median_decode_tps": 18.45638713031743
+   "samples": 100,
+   "median_ttft_ms": 85.50742780789733,
+   "median_total_ms": 6988.756814040244,
+   "median_decode_tps": 18.38796027154038
   },
   "N@k2": {
-   "samples": 60,
-   "median_ttft_ms": 85.0574066862464,
-   "median_total_ms": 11190.111604053527,
-   "median_decode_tps": 11.436804304147694,
-   "median_acceptance_rate": 0.5897866744593805,
-   "mean_acceptance_rate": 0.6036642571721326,
-   "exact_vs_native": 0.45,
-   "median_draft_setup_ms": 33.16853474825621
+   "samples": 100,
+   "median_ttft_ms": 85.16698936000466,
+   "median_total_ms": 11170.85393378511,
+   "median_decode_tps": 11.373912820427453,
+   "median_acceptance_rate": 0.5714285714285714,
+   "mean_acceptance_rate": 0.5906596425520361,
+   "exact_vs_native": 0.55,
+   "median_draft_setup_ms": 32.8139946796
   },
   "M-s1@k2": {
-   "samples": 60,
-   "median_ttft_ms": 85.11460619047284,
-   "median_total_ms": 12493.228166829795,
-   "median_decode_tps": 10.168897471500635,
-   "median_acceptance_rate": 0.49412524606299213,
-   "mean_acceptance_rate": 0.5283416996446505,
-   "exact_vs_native": 0.48333333333333334,
-   "median_draft_setup_ms": 9.964728262275457
+   "samples": 100,
+   "median_ttft_ms": 85.2588452398777,
+   "median_total_ms": 12190.532502252609,
+   "median_decode_tps": 10.235223509075103,
+   "median_acceptance_rate": 0.49606299212598426,
+   "mean_acceptance_rate": 0.5191768251852171,
+   "exact_vs_native": 0.51,
+   "median_draft_setup_ms": 9.960570838302374
   },
   "N@k4": {
-   "samples": 60,
-   "median_ttft_ms": 85.39166301488876,
-   "median_total_ms": 11787.265123799443,
-   "median_decode_tps": 10.319158850596395,
-   "median_acceptance_rate": 0.4221665274296853,
-   "mean_acceptance_rate": 0.4544675146621321,
-   "exact_vs_native": 0.55,
-   "median_draft_setup_ms": 32.1370717138052
+   "samples": 100,
+   "median_ttft_ms": 85.39583720266819,
+   "median_total_ms": 11789.866355247796,
+   "median_decode_tps": 10.527162743292577,
+   "median_acceptance_rate": 0.42105263157894735,
+   "mean_acceptance_rate": 0.4466166909310351,
+   "exact_vs_native": 0.52,
+   "median_draft_setup_ms": 32.06578828394413
   },
   "M-s1@k4": {
-   "samples": 60,
-   "median_ttft_ms": 85.57904418557882,
-   "median_total_ms": 13468.757706228644,
-   "median_decode_tps": 9.242774657233458,
-   "median_acceptance_rate": 0.35631262977340433,
-   "mean_acceptance_rate": 0.37233063045410375,
-   "exact_vs_native": 0.5166666666666667,
-   "median_draft_setup_ms": 9.877081029117107
+   "samples": 100,
+   "median_ttft_ms": 85.48261364921927,
+   "median_total_ms": 13247.522606048733,
+   "median_decode_tps": 9.475151590890324,
+   "median_acceptance_rate": 0.36211814501288186,
+   "mean_acceptance_rate": 0.3697632843889518,
+   "exact_vs_native": 0.55,
+   "median_draft_setup_ms": 9.891859255731106
   },
   "N@k8": {
-   "samples": 60,
-   "median_ttft_ms": 84.726775996387,
-   "median_total_ms": 14573.79408273846,
-   "median_decode_tps": 8.713478518828655,
-   "median_acceptance_rate": 0.27517800632911393,
-   "mean_acceptance_rate": 0.3037931107747893,
-   "exact_vs_native": 0.45,
-   "median_draft_setup_ms": 31.944474671036005
+   "samples": 100,
+   "median_ttft_ms": 85.04054881632328,
+   "median_total_ms": 14439.617918338627,
+   "median_decode_tps": 8.765224758784587,
+   "median_acceptance_rate": 0.271875,
+   "mean_acceptance_rate": 0.29602356288775533,
+   "exact_vs_native": 0.52,
+   "median_draft_setup_ms": 31.87483176589012
   },
   "M-s1@k8": {
-   "samples": 60,
-   "median_ttft_ms": 85.17149602994323,
-   "median_total_ms": 16978.31243276596,
-   "median_decode_tps": 7.339231159103895,
-   "median_acceptance_rate": 0.21392821392821393,
-   "mean_acceptance_rate": 0.22793629798853884,
-   "exact_vs_native": 0.5166666666666667,
-   "median_draft_setup_ms": 9.902667719870806
+   "samples": 100,
+   "median_ttft_ms": 85.17851494252682,
+   "median_total_ms": 16547.652847599238,
+   "median_decode_tps": 7.518637752462697,
+   "median_acceptance_rate": 0.2169790758500436,
+   "mean_acceptance_rate": 0.2259507953763875,
+   "exact_vs_native": 0.52,
+   "median_draft_setup_ms": 9.923500940203667
   }
  }
 }
