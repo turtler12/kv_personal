@@ -8675,6 +8675,7 @@
   "gemma4-natives": "5becf82a1e2ca3da",
   "gemma4-tad": "59e851ae1382d56a",
   "glm": "1a09d355d8eb6d29",
+  "glm-flash-natives": "b6a54c59d13619bb",
   "glm-tok": "29f36134b253a072",
   "ladder-qwen1.7b": "bb9df27c02ee311c",
   "ladder-qwen1.7b-longctx": "feb1c721738f3a12",

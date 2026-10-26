@@ -15,7 +15,7 @@ reasoning_returned = "full"
 rpm = 18
 workers = 24
 
-# GLM-4.7-Flash natives (Flash ignores effort). Endpoint gone 2026-10-26: no pair uses it (Flash natives on hf).
+# GLM-4.7-Flash natives (Flash ignores effort). Endpoint gone: no pair uses it.
 ["glm4.7-flash-venice-fp8"]
 model = "glm4.7-flash"
 slug = "z-ai/glm-4.7-flash"
@@ -27,6 +27,22 @@ thinking_modes = ["on"]
 reasoning_returned = "full"
 rpm = 600
 workers = 24
+
+# GLM-4.7-Flash natives on Novita bf16 (unquantised, takes top_k). Gate: 200k context; chars_per_token 3.8 as the
+# other gated endpoints (items over it are skipped for every arm, kvt.evals.lengths.endpoint_refused).
+["glm4.7-flash-novita-bf16"]
+model = "glm4.7-flash"
+slug = "z-ai/glm-4.7-flash"
+provider = "novita"
+quantization = "bf16"
+reasoning = {}
+effort = "high"
+thinking_modes = ["on"]
+reasoning_returned = "full"
+rpm = 600
+workers = 24
+context = 200000
+chars_per_token = 3.8
 
 # Gemma-4-31B: Crusoe = a bf16 endpoint taking top_k / min_p / seed; effort only switches thinking on.
 ["gemma4-31b-crusoe-bf16"]
