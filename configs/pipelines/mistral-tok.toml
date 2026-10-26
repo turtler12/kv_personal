@@ -1,0 +1,15 @@
+# Ministral-3B -> Mistral-Medium-3.5-128B, canonical sup1k_nu16_tok; screen9chat at n = 100, thinking off (both models
+# thinking = "never": zebralogic@on -> zebralogic@off, the visible-CoT protocol).
+evals = ["deveval", "ruler", "mrcr", "locomo", "arc_chat", "quality_chat", "longbench2_chat", "math500", "zebralogic@off"]
+think = ["off"]
+pass = "screen"
+allow_paid = false  # answers + natives on local hf (no Mistral endpoint pinned in configs/openrouter.toml)
+
+[[jobs]]
+pair = "ministral-3b__mistral-128b"
+maps = ["sup1k_nu16_tok"]
+
+[[plots]]
+name = "ministral-3b_mistral-128b"
+pairs = ["ministral-3b__mistral-128b"]
+arms = ["natives", "generic", "qonly"]
