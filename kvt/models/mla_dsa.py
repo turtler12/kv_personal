@@ -195,19 +195,32 @@ def _check_grouped_mm(device: torch.device) -> str | None:
     return isolated(_GROUPED_MM_CHECK, device)
 
 
-def bf16_experts(model: nn.Module) -> str:
-    """Route the bf16 routed experts through the per-expert eager loop on any GPU where torch's grouped GEMM fails
-    (B300: a sticky launch failure). Returns the experts implementation in use."""
+GROUPED_MM = "torch grouped_mm experts"
+
+
+def bf16_experts(model: nn.Module) -> bool:
+    """Send the bf16 routed experts' grouped GEMM through transformers' per-expert ``torch.mm`` fallback (same
+    numerics) on any GPU where torch's grouped GEMM fails (B300: a sticky launch failure). Returns whether any does."""
     from kvt.models.kernels import decide
 
-    impl = str(model.config._experts_implementation)
-    if impl != "grouped_mm":
-        return impl
+    if model.config._experts_implementation != "grouped_mm":
+        return False
     devs = dict.fromkeys(p.device for p in model.parameters() if p.is_cuda)
-    if all(decide("torch grouped_mm experts", d, _check_grouped_mm) for d in devs):
-        return impl
-    model.set_experts_implementation("eager")
-    return str(model.config._experts_implementation)
+    bad = [d for d in devs if not decide(GROUPED_MM, d, _check_grouped_mm)]
+    if bad:
+        _grouped_mm_where_it_works()
+    return bool(bad)
+
+
+@functools.cache
+def _grouped_mm_where_it_works() -> None:
+    import transformers.integrations.moe as moe
+
+    from kvt.models.kernels import failed
+
+    can = moe._can_use_grouped_mm
+    moe._can_use_grouped_mm = lambda input, weight, offs: can(input, weight, offs) and not failed(GROUPED_MM,
+                                                                                                    input.device)
 
 
 def _heads_split(plan: ShardPlan | None) -> bool:
