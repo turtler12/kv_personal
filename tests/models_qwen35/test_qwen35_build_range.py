@@ -1,7 +1,8 @@
 """A mapped document prefix built on a Qwen3.5 fixed decode state (``MappedPrefix.build`` -> ``bridge.mapped_prefix``
 -> ``from_slot_stream``): source ranges of ``build_range`` tokens, each mapped in ONE application (not token by
 token); the cache equals the token-by-token map (``map_chunk=1``) up to float noise; the tracked working set of a
-build stays within the range's reserve in ``build_bytes`` plus the held prefix."""
+build stays within the range's reserve in ``build_bytes`` plus the held prefix; a native prefix prefills in
+``chunk``-token forwards."""
 
 from __future__ import annotations
 
@@ -15,7 +16,7 @@ from torch.utils._pytree import tree_leaves
 pytest.importorskip("transformers")
 
 from kvt.engine import padded  # noqa: E402
-from kvt.evals.arms import BUILD_RANGE, MappedPrefix  # noqa: E402
+from kvt.evals.arms import BUILD_RANGE, MappedPrefix, NativePrefix  # noqa: E402
 from kvt.maps import bridge  # noqa: E402
 
 from tests.models_qwen35.q35_tiny import tiny_adapter  # noqa: E402
@@ -182,3 +183,28 @@ def test_build_working_set_within_its_reserve(pair, monkeypatch: pytest.MonkeyPa
     assert spy.peak <= reserve + held, f"{spy.peak} {reserve} {held} {spy.at}"
     assert int(cache.get_seq_length()) == n
 
+
+def test_native_prefix_prefills_in_chunks(pair, monkeypatch: pytest.MonkeyPatch) -> None:  # noqa: ANN001
+    """``NativePrefix.build(receiver, chunk)`` prefills in forwards of at most ``chunk`` tokens (the receiver's
+    ``prefill_chunk`` too); equal to one forward up to float noise."""
+    _, tgt, _ = pair
+    pre = NativePrefix("n", _ids(4))
+    seen: list[int] = []
+    real = tgt.forward
+
+    def counted(ids, cache, **kw):  # noqa: ANN001, ANN003, ANN202
+        seen.append(int(ids.shape[1]))
+        return real(ids, cache, **kw)
+
+    monkeypatch.setattr(tgt, "prefill_chunk", None)
+    monkeypatch.setattr(tgt, "forward", counted)
+    one = pre.build(tgt)
+    assert seen == [T]
+    seen.clear()
+    pieces = pre.build(tgt, 10)
+    assert seen == [10, 10, 10, 7]
+    seen.clear()
+    monkeypatch.setattr(tgt, "prefill_chunk", 8)
+    pre.build(tgt, 10)
+    assert max(seen) == 8
+    _same_cache(one, pieces, tgt)

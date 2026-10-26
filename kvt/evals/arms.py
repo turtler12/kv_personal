@@ -106,10 +106,11 @@ class NativePrefix:
         return len(self.ids)
 
     def build(self, receiver: ModelAdapter, chunk: int | None = None) -> NativeCache:
-        """The receiver's prefill of the ids (in its own ``prefill_chunk`` forwards)."""
+        """The receiver's prefill of the ids in forwards of at most ``chunk`` and its ``prefill_chunk`` tokens."""
+        step = min((c for c in (chunk, receiver.prefill_chunk) if c), default=None)
         with torch.inference_mode():
             ids = torch.tensor([self.ids], dtype=torch.long, device=receiver.input_device)
-            return receiver.prefill(ids).cache
+            return receiver.prefill(ids, chunk=step).cache
 
     def pieces(self, receiver: ModelAdapter, chunk: int) -> Iterator[Tensor]:
         """The prefix ids, ``chunk`` at a time (the receiver prefills each on top of the ones before)."""
