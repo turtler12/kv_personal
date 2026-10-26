@@ -1,0 +1,50 @@
+# qwen3.5-4b_qwen3.8-27b (screen); inputs 667e82f7c0cf2d71
+pair,source,receiver,window,eval,dataset,name,arm,role,trained,bucket,x,n,mean,lo,hi
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,ruler@off,ruler,RULER (4k-16k),native:qwen3.5-4b,source,,1.41k-5.66k,3811.0,39,0.9230769230769231,0.8205128205128205,1.0
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,ruler@off,ruler,RULER (4k-16k),native:qwen3.5-4b,source,,5.66k-11.3k,8031.0,35,0.8857142857142857,0.7714285714285715,0.9714285714285714
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,ruler@off,ruler,RULER (4k-16k),native:qwen3.5-4b,source,,11.3k-22.6k,15959.0,26,0.9230769230769231,0.8076923076923077,1.0
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,ruler@off,ruler,RULER (4k-16k),map:sup1k_s2_tok@qwen3.5-4b__qwen3.8-27b,map,32768,1.41k-5.66k,3811.0,39,0.8504273504273504,0.7371794871794872,0.9465811965811965
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,ruler@off,ruler,RULER (4k-16k),map:sup1k_s2_tok@qwen3.5-4b__qwen3.8-27b,map,32768,5.66k-11.3k,8031.0,35,0.8514285714285714,0.7314285714285714,0.9600000000000001
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,ruler@off,ruler,RULER (4k-16k),map:sup1k_s2_tok@qwen3.5-4b__qwen3.8-27b,map,32768,11.3k-22.6k,15959.0,26,0.8,0.6461538461538462,0.9461538461538462
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,ruler@off,ruler,RULER (4k-16k),native:qwen3.8-27b,receiver,,1.41k-5.66k,3811.0,39,0.9743589743589743,0.9230769230769231,1.0
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,ruler@off,ruler,RULER (4k-16k),native:qwen3.8-27b,receiver,,5.66k-11.3k,8031.0,35,0.8857142857142857,0.7714285714285715,0.9714285714285714
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,ruler@off,ruler,RULER (4k-16k),native:qwen3.8-27b,receiver,,11.3k-22.6k,15959.0,26,0.9615384615384616,0.8846153846153846,1.0
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,mrcr@off,mrcr,MRCR (OpenAI),native:qwen3.5-4b,source,,2.83k-11.3k,6729.0,28,0.8644397852570329,0.7316108462244032,0.965322847289225
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,mrcr@off,mrcr,MRCR (OpenAI),native:qwen3.5-4b,source,,11.3k-22.6k,15569.5,16,0.8355509506466483,0.6638837622483251,0.9867851819816199
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,mrcr@off,mrcr,MRCR (OpenAI),native:qwen3.5-4b,source,,22.6k-45.3k,32837.0,19,0.7835746086333902,0.5958886391441898,0.9358711042996157
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,mrcr@off,mrcr,MRCR (OpenAI),native:qwen3.5-4b,source,,45.3k-90.5k,67059.0,17,0.6243347095966274,0.4098321078111014,0.834182073223194
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,mrcr@off,mrcr,MRCR (OpenAI),native:qwen3.5-4b,source,,90.5k-362k,172535.5,20,0.7401635544182642,0.5511985720641156,0.9070537287645689
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,mrcr@off,mrcr,MRCR (OpenAI),map:sup1k_s2_tok@qwen3.5-4b__qwen3.8-27b,map,32768,2.83k-11.3k,6729.0,28,0.3346044792693038,0.20977200611218297,0.47279936504576536
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,mrcr@off,mrcr,MRCR (OpenAI),map:sup1k_s2_tok@qwen3.5-4b__qwen3.8-27b,map,32768,11.3k-22.6k,15569.5,16,0.4809848410492279,0.29819167820858355,0.664135675945431
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,mrcr@off,mrcr,MRCR (OpenAI),map:sup1k_s2_tok@qwen3.5-4b__qwen3.8-27b,map,32768,22.6k-45.3k,32837.0,19,0.4896702998556095,0.29106675825353956,0.693824352258561
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,mrcr@off,mrcr,MRCR (OpenAI),map:sup1k_s2_tok@qwen3.5-4b__qwen3.8-27b,map,32768,45.3k-90.5k,67059.0,17,0.23411626224292248,0.09702510560021035,0.39915465399552963
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,mrcr@off,mrcr,MRCR (OpenAI),map:sup1k_s2_tok@qwen3.5-4b__qwen3.8-27b,map,32768,90.5k-362k,172535.5,20,0.2374963650660351,0.12428164052375457,0.36552440285565513
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,mrcr@off,mrcr,MRCR (OpenAI),native:qwen3.8-27b,receiver,,2.83k-11.3k,6729.0,28,0.796249000858795,0.6525965733166176,0.9271166590847135
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,mrcr@off,mrcr,MRCR (OpenAI),native:qwen3.8-27b,receiver,,11.3k-22.6k,15569.5,16,0.884464091223713,0.7089026657120544,0.9998604258543801
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,mrcr@off,mrcr,MRCR (OpenAI),native:qwen3.8-27b,receiver,,22.6k-45.3k,32837.0,19,0.7543517616907552,0.5565924780106166,0.9059233195923939
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,mrcr@off,mrcr,MRCR (OpenAI),native:qwen3.8-27b,receiver,,45.3k-90.5k,67059.0,17,0.8877741529125738,0.7195150097330004,0.9999450760696436
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,mrcr@off,mrcr,MRCR (OpenAI),native:qwen3.8-27b,receiver,,90.5k-362k,172535.5,20,0.724587216784198,0.5345701028329035,0.9010641851322465
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,locomo@off,locomo,LoCoMo (QA F1),native:qwen3.5-4b,source,,11.3k-22.6k,18416.0,30,0.4355521853877117,0.31479166666666664,0.6505012531328321
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,locomo@off,locomo,LoCoMo (QA F1),native:qwen3.5-4b,source,,22.6k-45.3k,25712.0,70,0.5311061281713456,0.4553712160855018,0.6169493963593342
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,locomo@off,locomo,LoCoMo (QA F1),map:sup1k_s2_tok@qwen3.5-4b__qwen3.8-27b,map,32768,11.3k-22.6k,18416.0,30,0.42238095238095236,0.3516666666666667,0.5071428571428571
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,locomo@off,locomo,LoCoMo (QA F1),map:sup1k_s2_tok@qwen3.5-4b__qwen3.8-27b,map,32768,22.6k-45.3k,25712.0,70,0.4810430839002267,0.38978089569160995,0.5604195011337869
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,locomo@off,locomo,LoCoMo (QA F1),native:qwen3.8-27b,receiver,,11.3k-22.6k,18416.0,30,0.5889703216173804,0.5064102564102564,0.7292186571598336
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,locomo@off,locomo,LoCoMo (QA F1),native:qwen3.8-27b,receiver,,22.6k-45.3k,25712.0,70,0.6032026042740328,0.5204736824022539,0.688836833470762
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,quality_chat@off,quality_chat,QuALITY (chat),native:qwen3.5-4b,source,,2.83k-5.66k,3923.5,20,0.9,0.9,0.9
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,quality_chat@off,quality_chat,QuALITY (chat),native:qwen3.5-4b,source,,5.66k-11.3k,6844.5,80,0.75,0.6375,0.85
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,quality_chat@off,quality_chat,QuALITY (chat),map:sup1k_s2_tok@qwen3.5-4b__qwen3.8-27b,map,32768,2.83k-5.66k,3923.5,20,0.95,0.9,1.0
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,quality_chat@off,quality_chat,QuALITY (chat),map:sup1k_s2_tok@qwen3.5-4b__qwen3.8-27b,map,32768,5.66k-11.3k,6844.5,80,0.8125,0.725,0.9
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,quality_chat@off,quality_chat,QuALITY (chat),native:qwen3.8-27b,receiver,,2.83k-5.66k,3923.5,20,0.95,0.9,1.0
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,quality_chat@off,quality_chat,QuALITY (chat),native:qwen3.8-27b,receiver,,5.66k-11.3k,6844.5,80,0.9375,0.8875,0.9875
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,longbench2_chat@off,longbench2_chat,LongBench v2 (chat),native:qwen3.5-4b,source,,5.66k-22.6k,15840.5,18,0.5,0.2777777777777778,0.7222222222222222
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,longbench2_chat@off,longbench2_chat,LongBench v2 (chat),native:qwen3.5-4b,source,,22.6k-45.3k,31735.0,20,0.45,0.25,0.65
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,longbench2_chat@off,longbench2_chat,LongBench v2 (chat),native:qwen3.5-4b,source,,45.3k-90.5k,71914.0,18,0.6111111111111112,0.3888888888888889,0.8333333333333334
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,longbench2_chat@off,longbench2_chat,LongBench v2 (chat),native:qwen3.5-4b,source,,90.5k-362k,136836.5,44,0.4318181818181818,0.2962962962962963,0.5897435897435898
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,longbench2_chat@off,longbench2_chat,LongBench v2 (chat),map:sup1k_s2_tok@qwen3.5-4b__qwen3.8-27b,map,32768,5.66k-22.6k,15840.5,18,0.4444444444444444,0.2222222222222222,0.6666666666666666
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,longbench2_chat@off,longbench2_chat,LongBench v2 (chat),map:sup1k_s2_tok@qwen3.5-4b__qwen3.8-27b,map,32768,22.6k-45.3k,31735.0,20,0.6,0.4,0.8
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,longbench2_chat@off,longbench2_chat,LongBench v2 (chat),map:sup1k_s2_tok@qwen3.5-4b__qwen3.8-27b,map,32768,45.3k-90.5k,71914.0,18,0.5,0.2777777777777778,0.7222222222222222
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,longbench2_chat@off,longbench2_chat,LongBench v2 (chat),map:sup1k_s2_tok@qwen3.5-4b__qwen3.8-27b,map,32768,90.5k-362k,136836.5,44,0.4772727272727273,0.3125,0.6666666666666666
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,longbench2_chat@off,longbench2_chat,LongBench v2 (chat),native:qwen3.8-27b,receiver,,5.66k-22.6k,15840.5,18,0.5555555555555556,0.3333333333333333,0.7777777777777778
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,longbench2_chat@off,longbench2_chat,LongBench v2 (chat),native:qwen3.8-27b,receiver,,22.6k-45.3k,31735.0,20,0.55,0.35,0.75
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,longbench2_chat@off,longbench2_chat,LongBench v2 (chat),native:qwen3.8-27b,receiver,,45.3k-90.5k,71914.0,18,0.6666666666666666,0.4444444444444444,0.8888888888888888
+qwen3.5-4b__qwen3.8-27b,Qwen3.5-4B,Qwen3.8-27B,262144,longbench2_chat@off,longbench2_chat,LongBench v2 (chat),native:qwen3.8-27b,receiver,,90.5k-362k,136836.5,44,0.6363636363636364,0.5,0.7941176470588235
