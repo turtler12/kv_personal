@@ -231,6 +231,13 @@ class FitBody(_Body):
     def resume_rels(self) -> tuple[str, ...]:
         return self.fi.resume_rels()
 
+    def stage1_base_rels(self) -> tuple[str, ...]:
+        """(map, record) relpaths of the stage-1 base this fit restores stage 1 from."""
+        from kvt import paths
+
+        unit = paths.resume_rel(*self.fi.resume_jobs["stage1"])
+        return tuple(f"{unit}/{name}" for name in paths.STAGE1_BASE)
+
     def result_key(self) -> str | None:
         return self.fi.stats_key if self.stats_only else self.fi.run_key
 

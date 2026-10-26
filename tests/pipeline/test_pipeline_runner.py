@@ -54,6 +54,14 @@ class FakeBody:
         raise AssertionError
 
 
+@dataclass
+class FakeFitBody(FakeBody):
+    base: tuple[str, ...] = ()
+
+    def stage1_base_rels(self) -> tuple[str, ...]:
+        return self.base
+
+
 @pytest.fixture
 def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setenv(paths.ENV_HOT, str(tmp_path / "hot"))
@@ -81,7 +89,8 @@ def make_dag(spec_dir: Path, steps: dict[str, dict], ledger: Ledger) -> tuple[Da
         res = s.get("res") or Resources(gpus=s.get("gpus", 0), cpu_threads=s.get("threads", 2), host_ram_gb=1.0)
         spec = StepSpec(kind=k.kind, phase=s.get("phase"), out=name, extent={}, args={"name": name})
         nodes[k] = Node(key=k, deps=tuple(keys[d] for d in s.get("deps", [])), phase=s.get("phase"), spec=spec,
-                        res=res, label=name, _body=FakeBody(str(k), spec_dir, tuple(s.get("resume", ()))))
+                        res=res, label=name, _body=(FakeFitBody if "base" in s else FakeBody)(
+                            str(k), spec_dir, tuple(s.get("resume", ())), *([tuple(s["base"])] if "base" in s else [])))
     return Dag(steps=nodes, pipeline="fake"), keys
 
 
@@ -372,6 +381,73 @@ def test_dependency_of_done_consumers_is_skipped(env: Path) -> None:
     (env / "done" / str(keys["fit"])).touch()
     assert drive(make_runner(env, dag, led, pipe(2))) == EXIT_OK
     assert [r["key"] for r in runs(env)] == [str(keys["eval"])]
+
+
+BASE = ("resume/s1/job/stage1_map.safetensors", "resume/s1/job/stage1_record.json")
+
+
+def stats_fit_eval(env: Path, led: Ledger, fit_plan: list[str] | None = None) -> tuple[Dag, dict[str, StepKey]]:
+    steps = {"stats": {"gpus": 1, "kind": "stats"},
+             "fit": {"deps": ["stats"], "kind": "fit", "base": BASE, "plan": fit_plan or ["ok"]},
+             "eval": {"deps": ["fit"], "kind": "eval"}}
+    return make_dag(env, steps, led)
+
+
+def put_base(record: str = '{"digest": "abc"}', base: bool = True) -> None:
+    for rel, data in zip(BASE, (b"map" if base else None, record), strict=True):
+        if data is not None:
+            paths.hot(rel).parent.mkdir(parents=True, exist_ok=True)
+            paths.hot(rel).write_bytes(data if isinstance(data, bytes) else data.encode())
+
+
+def test_stats_skipped_when_the_fit_restores_stage1(env: Path) -> None:
+    """A not-done fit whose stage-1 base (map + record) is on hot needs no stats: the stats step never runs."""
+    led = Ledger(env / "ledger.sqlite")
+    dag, keys = stats_fit_eval(env, led)
+    put_base()
+    assert drive(make_runner(env, dag, led, pipe(2))) == EXIT_OK
+    assert [r["key"] for r in runs(env)] == [str(keys["fit"]), str(keys["eval"])]
+    assert "skipped" in [e["event"] for e in led.events(keys["stats"])]
+
+
+@pytest.mark.parametrize("record,base", [(None, True), ("{not json", True), ('{"digest": "abc"}', False),
+                                         ("{}", True)])
+def test_stats_run_without_a_usable_stage1_base(env: Path, record: str | None, base: bool) -> None:
+    led = Ledger(env / "ledger.sqlite")
+    dag, keys = stats_fit_eval(env, led)
+    if record is not None:
+        put_base(record, base)
+    assert drive(make_runner(env, dag, led, pipe(2))) == EXIT_OK
+    assert [r["key"] for r in runs(env)] == [str(keys[n]) for n in ("stats", "fit", "eval")]
+
+
+def test_fit_that_loses_its_stage1_base_replans_its_skipped_stats(env: Path) -> None:
+    """The base looked usable at start but the fit could not restore it (it drops the record and fails): the runner
+    sets the skipped stats pending, runs them, then the fit."""
+    led = Ledger(env / "ledger.sqlite")
+    dag, keys = stats_fit_eval(env, led, fit_plan=["crash", "ok"])
+    put_base()
+    r = make_runner(env, dag, led, pipe(2))
+    r.start()
+    assert led.row(keys["stats"])["status"] == "done"
+    paths.hot(BASE[1]).unlink()                                       # what kvt.fit.fit does with an unusable base
+    t0 = time.time()
+    while r.tick():
+        assert time.time() - t0 < 60, "runner did not finish"
+        time.sleep(0.02)
+    assert r.exit_code() == EXIT_OK
+    assert [x["key"] for x in runs(env)] == [str(keys[n]) for n in ("stats", "fit", "eval")]
+    assert [e["event"] for e in led.events(keys["stats"])].count("replan") == 1
+    assert "requeue" in [e["event"] for e in led.events(keys["fit"])]
+
+
+def test_fit_failure_with_a_usable_base_does_not_replan_stats(env: Path) -> None:
+    led = Ledger(env / "ledger.sqlite")
+    dag, keys = stats_fit_eval(env, led, fit_plan=["crash", "ok"])
+    put_base()
+    assert drive(make_runner(env, dag, led, pipe(2))) == EXIT_OK
+    assert [x["key"] for x in runs(env)] == [str(keys["fit"]), str(keys["eval"])]
+    assert "replan" not in [e["event"] for e in led.events(keys["stats"])]
 
 
 def test_dead_pid_lease_is_requeued(env: Path) -> None:

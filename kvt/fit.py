@@ -46,8 +46,7 @@ if TYPE_CHECKING:
 RECORD_FORMAT = "kvt-map-record-v1"
 STATS_RECORD_FORMAT = "kvt-stats-record-v1"
 INDEX_RULE = "prompt_order"
-BASE_MAP = "stage1_map.safetensors"
-BASE_RECORD = "stage1_record.json"
+BASE_MAP, BASE_RECORD = paths.STAGE1_BASE
 STAGE1_FORMAT = "kvt-stage1-v1"
 DOCSET_FORMAT = "kvt-docset-v1"
 DOCSET_CODE = ("kvt.data.base", "kvt.data.corpora", "kvt.data.sources", "kvt.models.chat")
@@ -612,6 +611,20 @@ def _stage1_context(fi: FitInputs, models: Models, ckpt: Checkpoint, *, speed: S
                          speed=speed, log=log), release
 
 
+def _load_base(root: Path, log: Callable[[str], None]) -> tuple[SlotMap | None, dict[str, object]]:
+    """The stage-1 base map + record under ``root``; (None, {}) when the record is absent or either is unreadable."""
+    from kvt.maps.artifact import SlotMap
+
+    if not (root / BASE_RECORD).exists():
+        return None, {}
+    try:
+        rec = json.loads((root / BASE_RECORD).read_text())
+        return SlotMap.load(root / BASE_MAP), dict(rec)
+    except Exception as e:  # noqa: BLE001 - an unreadable base is solved again
+        log(f"stage-1 base in {root} unreadable: {e!r}")
+        return None, {}
+
+
 def _save_base(ckpt: Checkpoint, base: SlotMap, rec: Record, *, seconds: float, digest: str,
                write: bool = True) -> dict[str, object]:
     """Write the base map and its record into the stage-1 resume unit (``write=False``: record only, for TP ranks other
@@ -734,7 +747,6 @@ def fit(fi: FitInputs, *, speed: SpeedConfig, stop: StopSignal, log: Callable[[s
         devices: tuple[str, ...] | None = None) -> str:
     """Fit ``fi`` (resumable) and return its run_key; a map whose record exists is not refitted."""
     from kvt.dist import tp
-    from kvt.maps.artifact import SlotMap
     from kvt.methods.base import Stage2Context, stage1_plugin, stage2_plugin
     from kvt.models.registry import tokenizer_fingerprint
     from kvt.stats.capture import join_writes
@@ -750,14 +762,17 @@ def fit(fi: FitInputs, *, speed: SpeedConfig, stop: StopSignal, log: Callable[[s
     models = Models(fi, speed, train=m.stage2 is not None, devices=devices)
     owner, job1 = fi.resume_jobs["stage1"]
     ckpt1 = for_rank(Checkpoint(job1, {"docs": fi.docs.sha}, owner=owner))
-    base_path, base_rec = ckpt1.root / BASE_MAP, ckpt1.root / BASE_RECORD
-    rec1 = json.loads(base_rec.read_text()) if base_rec.exists() else {}
-    base = SlotMap.load(base_path) if rec1 else None
+    base, rec1 = _load_base(ckpt1.root, log)
     digest = base.digest() if base is not None else None
     restored = base is not None and rec1.get("digest") == digest  # sibling fits race
     if agree_flag(restored and agree(digest) == digest):
         log(f"stage 1 restored: {digest}")
     else:
+        if fi.stats_key is not None and not agree_flag(any(p.exists() for p in moments_files(fi))):
+            if tp.is_main:   # the runner skipped the stats for this base: drop it so it re-plans them
+                (ckpt1.root / BASE_RECORD).unlink(missing_ok=True)
+            raise RuntimeError(f"fit {pair.name}:{fi.name}: no usable stage-1 base in {ckpt1.root} and stats "
+                               f"{fi.stats_key} are not on hot (run the stats step first)")
         s1ctx, release = _stage1_context(fi, models, ckpt1, speed=speed, log=log)
         t0 = time.time()
         base, rec1 = stage1_plugin(m.stage1.kind)().fit(m.stage1, s1ctx)

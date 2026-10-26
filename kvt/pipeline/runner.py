@@ -23,7 +23,7 @@ import sys
 import threading
 import time
 from collections import Counter, defaultdict
-from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import IO, Literal
@@ -251,9 +251,9 @@ RESULT_KINDS = frozenset({"eval", "native", "score", "plot"})
 """Steps whose outputs are results: a not-done one always runs (the runner's tick never treats it as unneeded)."""
 
 
-def unneeded_steps(dag: Dag, done: set[StepKey]) -> set[StepKey]:
+def unneeded_steps(dag: Dag, done: set[StepKey], restorable: Collection[StepKey] = ()) -> set[StepKey]:
     """Not-done :data:`SKIPPABLE_KINDS` steps that neither are sinks nor feed a needed step (re-evaluated each
-    runner start)."""
+    runner start); a fit in ``restorable`` does not need its stats."""
     dependents: dict[StepKey, set[StepKey]] = {k: set() for k in dag.steps}
     for k, n in dag.steps.items():
         for d in n.deps:
@@ -263,10 +263,23 @@ def unneeded_steps(dag: Dag, done: set[StepKey]) -> set[StepKey]:
     while changed:
         changed = False
         for k in dag.steps:
-            if k not in done and k not in needed and dependents[k] & needed:
+            if k not in done and k not in needed and any(
+                    u in needed and not (k.kind == "stats" and u in restorable) for u in dependents[k]):
                 needed.add(k)
                 changed = True
     return {k for k in dag.steps if k not in done and k not in needed and k.kind in SKIPPABLE_KINDS}
+
+
+def stage1_restorable(node: Node) -> bool:
+    """Whether fit ``node`` has a stage-1 base on hot (map file + record with a digest), so needs no stats."""
+    try:
+        rels = getattr(node.body(), "stage1_base_rels", None)
+        if node.key.kind != "fit" or rels is None:
+            return False
+        base, rec = (paths.hot(r) for r in rels())
+        return base.is_file() and bool(json.loads(rec.read_text()).get("digest"))
+    except Exception:  # noqa: BLE001 - absent, unreadable or unplannable: the stats run
+        return False
 
 
 class Runner:
@@ -330,7 +343,9 @@ class Runner:
         rows = {r["step_key"]: r for r in led.rows()}
         done = {k for k, n in self.dag.steps.items() if self._done(n)}
         done -= {k for k in done if k.kind == "plot" and not set(self.dag.steps[k].deps) <= done}   # redraw over them
-        unneeded = unneeded_steps(self.dag, done)
+        restorable = {k for k, n in self.dag.steps.items() if k.kind == "fit" and k not in done
+                      and any(d.kind == "stats" and d not in done for d in n.deps) and stage1_restorable(n)}
+        unneeded = unneeded_steps(self.dag, done, restorable)
         for k, n in self.dag.steps.items():
             r = rows.get(str(k), {})
             st = r.get("status", "pending")
@@ -345,7 +360,7 @@ class Runner:
                 continue
             if k in unneeded:   # an input of finished outputs only: not rebuilt
                 led.mark(k, "done", finished=self.clock())
-                self.event(k, "skipped", {"reason": "every step that needs it is done"})
+                self.event(k, "skipped", {"reason": "every step that needs it is done or restores stage 1"})
                 continue
             led.clear_stop(k)
             fresh = st in ("failed", "blocked", "paused")
@@ -593,6 +608,10 @@ class Runner:
             if self.io is not None:
                 self.io.request_push()
             return
+        if self._replan_stats(node):
+            led.mark(k, "pending", finished=now, rc=rc, error=None, pid=None, attempt=0)
+            self.event(k, "requeue", {"reason": "no usable stage-1 base: its skipped stats re-planned", "rc": rc})
+            return
         why = "exited 0 but its outputs are incomplete (done() is false)" if rc == 0 else \
             "adopted process ended without finished outputs" if rc is None else f"exit code {rc}"
         oom = row.get("error") == OOM_ERROR or (not child.batch and rc == OOM_EXIT)   # the row: any rank of a TP step
@@ -607,6 +626,19 @@ class Runner:
         log_path = child.log_path or (paths.hot(str(row["log"])) if row.get("log") else None)
         line = "" if rc == 0 else error_line(log_tail(log_path, LOG_TAIL_BYTES), k)
         self._failure(node, attempt, rc, why, oom=oom, line=line)
+
+    def _replan_stats(self, node: Node) -> bool:
+        """A fit that ended without a stage-1 base: set its done-marked stats deps whose outputs are gone pending."""
+        if node.key.kind != "fit":
+            return False
+        st = self.statuses()
+        gone = [d for d in node.deps if d.kind == "stats" and st.get(d) == "done" and not self._done(self.dag.steps[d])]
+        if not gone or stage1_restorable(node):
+            return False
+        for d in gone:
+            self.ledger.mark(d, "pending", pid=None)
+            self.event(d, "replan", {"reason": f"{node.key} has no usable stage-1 base"})
+        return True
 
     def _failure(self, node: Node, attempt: int, rc: int | None, why: str, *, oom: bool, line: str = "") -> None:
         k, led, now, own = node.key, self.ledger, self.clock(), self.owner[node.key]
