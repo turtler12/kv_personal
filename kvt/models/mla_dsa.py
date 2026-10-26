@@ -239,9 +239,9 @@ def _out_tensor(output: Any) -> Tensor:
 
 
 INDEXER_CHUNK_BYTES = 2 << 30
+"""Bound on one DSA indexer query chunk's fp32 [B, s, heads, T] scores."""
 WIDTH_ALIGN = 16
 """Decode-step windows are rounded up to this many columns (masked), so GEMM leading dims stay tensor-core aligned."""
-"""Bound on one DSA indexer query chunk's fp32 [B, s, heads, T] scores."""
 
 
 def _chunked_indexer(ix: nn.Module) -> Callable[..., Tensor]:
