@@ -277,8 +277,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--max-gb", type=float, default=None, help="cache files per export round")
     a = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
+    import faulthandler
+    import signal
+
     from kvt.pipeline.tensor_parallel import join
 
+    faulthandler.register(signal.SIGUSR1, all_threads=True)   # `kill -USR1 <rank>` prints stacks, as in `kvt step`
     join()   # under torchrun: TP ranks, as `kvt step` runs them
     p, node, body = _body(a.pipeline, a.step)
     arm = body.arm()
