@@ -64,6 +64,14 @@ def test_arm_rules(tree: dict[str, object]) -> None:
     assert _problems(pair, R(job, arms=(*job.arms, "native:qwen3-8b"), natives={"qwen3-8b": "hf"}), tree) == []
 
 
+def test_pipeline_maps_need_a_native_head(tree: dict[str, object]) -> None:
+    pair, job = _job("example", "qwen3-1.7b__qwen3-8b")
+    me = pair.maps[job.maps[0]]
+    st2 = me.method.stage2
+    bad = R(me, method=R(me.method, stage2=R(st2, data=R(st2.data, mapped="context"))))
+    _fails(R(pair, maps={**pair.maps, job.maps[0]: bad}), job, tree, "use 'context_only'")
+
+
 def test_scopes_and_own_task(tree: dict[str, object]) -> None:
     pair, job = _job("qwen8b-task", "qwen3-1.7b__qwen3-8b")
     evals = tree["evals"]

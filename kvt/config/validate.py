@@ -198,6 +198,10 @@ def check_job(pair: PairConfig, job: JobConfig, *, models: Mapping[str, ModelSpe
             _check_trace_consumer(where, d, evals, rules.traces.think_margin, out)
         if isinstance(d, SelfStudyData) and d.prompts not in prompts:
             out.append(f"{where}: unknown prompt set {d.prompts!r}")
+        if isinstance(d, SelfStudyData) and d.mapped != "context_only":
+            out.append(f"{where}: stage2.data.mapped {d.mapped!r} trains a mapped chat head, but every mapped eval "
+                       "serves the receiver's native head: use 'context_only' (other values load only for archived "
+                       "recipes)")
         if d.kind != "corpus":
             backend = answers_backend if isinstance(d, SelfStudyData) and cont.source == "stored" else local
             msg = _thinking_problem(check_supervise, cont.supervise, rcv, backend, None)
