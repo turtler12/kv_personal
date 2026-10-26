@@ -47,7 +47,8 @@ MAP_TINTS = (0.55, 0.3, 0.75)  # 1st / 2nd / 3rd generic map of a pair: tints of
 HATCH = {"task": "//", "control": "xx"}
 EXTRA_NATIVE_COLOR = "#9e9e9e"
 QONLY_COLOR = "#404040"
-BUCKET_EDGES = tuple(1024 * 2 ** k for k in range(11))  # 1k ... 1M context-piece tokens: the by-length start buckets
+BUCKET_EDGES = tuple(round(1024 * 2 ** (k + 0.5)) for k in range(11))  # 1.4k ... 1.4M: by-length start buckets between
+#   the power-of-2 nominal lengths (RULER 4k / 8k / 16k each fall inside one bucket)
 BY_LENGTH_MIN_N = 15   # items per by-length point: smaller buckets merge with a neighbour (or drop)
 BY_LENGTH_EVALS = {"ruler": "#0072B2", "mrcr": "#D55E00", "locomo": "#009E73", "quality_chat": "#CC79A7",
                    "longbench2_chat": "#E69F00"}   # by-length dataset families (plot order) -> Okabe-Ito colour
@@ -59,7 +60,9 @@ def by_length_family(dataset: str) -> str | None:
 
 
 def _k(t: int) -> str:
-    return f"{t // 1048576}M" if t >= 1048576 and t % 1048576 == 0 else f"{t // 1024}k" if t % 1024 == 0 else str(t)
+    if t >= 1048576 and t % 1048576 == 0:
+        return f"{t // 1048576}M"
+    return f"{t // 1024}k" if t % 1024 == 0 else f"{t / 1024:.3g}k"
 
 
 def _edge(tokens: int) -> int:
@@ -496,8 +499,10 @@ def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, m
                         diffs = _diffs(arm, low, high, have, vals, boots, stats)
                 if s.pair in windows and windows[s.pair][0] in bucket_of:
                     where = bucket_of[windows[s.pair][0]]
+                    common = set.intersection(*(set(have.get(x.key, ())) for x in specs if x.pair == s.pair
+                                                and x.role != "qonly" and x.missing is None))  # same items every line
                     for b in centres[windows[s.pair][0]]:
-                        ids = {i for i in have[s.key] if where.get(i) == b}
+                        ids = {i for i in have[s.key] & common if where.get(i) == b}
                         if len(ids) >= BY_LENGTH_MIN_N:
                             by_length[b] = boots.of(ids).mean_ci(v.values)  # type: ignore[union-attr]
         b = Bar(arm=s.key, pair=s.pair, role=s.role, label=s.label, face=s.face, edge=s.edge, hatch=s.hatch,

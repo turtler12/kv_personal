@@ -329,9 +329,10 @@ def _by_length_evals(monkeypatch: pytest.MonkeyPatch, min_n: int = 4) -> None:
 
 
 def test_window_beyond_and_by_length(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """fair-evals: items beyond the pair's window are never used by any bar and are counted on the group; each bar's
-    by-length points slice exactly its used items in merged buckets of >= BY_LENGTH_MIN_N; a point of a partial arm
-    with fewer items is dropped; max_prefill and common restrict further; the by-length figure renders."""
+    """fair-evals: items beyond the pair's window are never used by any bar and are counted on the group; buckets
+    merge to >= BY_LENGTH_MIN_N over the used items; every arm's by-length points use the items all of the pair's
+    arms answered (a partial map arm narrows the natives too, and drops buckets it is thin in); max_prefill and common
+    restrict further; the by-length figure renders."""
     from dataclasses import replace
 
     from kvt.analysis.plot import render_by_length
@@ -348,18 +349,21 @@ def test_window_beyond_and_by_length(tmp_path: Path, monkeypatch: pytest.MonkeyP
     assert (src.want, src.have, src.status) == (N_ITEMS - 4, N_ITEMS - 4, "ok")
     _same(src.stat, _boot("zebralogic@on", used).mean_ci(vals["zebralogic@on"]["src"]))
     assert m.have == len(used & set(vals["zebralogic@on"]["map"])) and m.n_label == f"n={m.have}/{N_ITEMS - 4}"
-    # 600 * 2^(k%6) tokens: <=1k (3 items) + 1k-2k (3), 2k-4k (3) + 4k-8k (3), 8k-16k (4), 16k-32k (4)
-    assert list(z.buckets["qwen3-4b"]) == ["<=2k", "2k-8k", "8k-16k", "16k-32k"]
-    assert z.buckets["qwen3-4b"]["8k-16k"] == 9600 and z.buckets["qwen3-4b"]["<=2k"] == 900
-    assert list(src.by_length) == list(z.buckets["qwen3-4b"]) and sum(st.n for st in src.by_length.values()) == src.have
-    assert list(m.by_length) == ["<=2k", "2k-8k"]               # 2 map rows in each longer bucket: dropped
-    want = {i for k, i in enumerate(ITEMS["zebralogic@on"].ids) if i in used and k % 6 in (0, 1)}
-    _same(src.by_length["<=2k"], _boot("zebralogic@on", want).mean_ci(vals["zebralogic@on"]["src"]))
+    # 600 * 2^(k%6) tokens: 600 + 1200 (6 items) | 2400 (3) + 4800 (3) | 9600 (4) | 19200 (4)
+    assert list(z.buckets["qwen3-4b"]) == ["<=1.41k", "1.41k-5.66k", "5.66k-11.3k", "11.3k-22.6k"]
+    assert z.buckets["qwen3-4b"]["5.66k-11.3k"] == 9600 and z.buckets["qwen3-4b"]["<=1.41k"] == 900
+    assert list(m.by_length) == ["<=1.41k", "1.41k-5.66k"]      # 2 map rows in each longer bucket: dropped
+    common = used & set(vals["zebralogic@on"]["map"])
+    for x in (src, recv):                                        # the full natives: the map's items, the map's buckets
+        assert list(x.by_length) == list(m.by_length) and x.have == len(used)
+        assert all(x.by_length[b].items_sha == m.by_length[b].items_sha for b in m.by_length)
+    want = {i for k, i in enumerate(ITEMS["zebralogic@on"].ids) if i in common and k % 6 in (0, 1)}
+    _same(src.by_length["<=1.41k"], _boot("zebralogic@on", want).mean_ci(vals["zebralogic@on"]["src"]))
     assert not t.groups[0].buckets and not any(b.by_length for b in t.groups[0].bars)   # hellaswag: not by-length
     (fig,) = render_by_length(t, tmp_path / "bl.png")          # one pair: one figure, one line per eval and arm
     assert fig == tmp_path / "bl.png" and fig.exists() and t.pairs[PAIR][2] == 32768
     js = t.to_json()
-    assert js["groups"][1]["beyond"] == 4 and js["groups"][1]["bars"][0]["by_length"]["<=2k"]["n"] == len(want)
+    assert js["groups"][1]["beyond"] == 4 and js["groups"][1]["bars"][0]["by_length"]["<=1.41k"]["n"] == len(want)
     # max_prefill: also drop items whose context piece is longer; common: every bar on the shared items
     cut = build(PipelineConfig, {**json.loads(json.dumps({"name": "fixture", "gpus": 1, "retries": 0,
                                                           "retry_backoff_s": [], "allow_paid": False,
@@ -373,25 +377,34 @@ def test_window_beyond_and_by_length(tmp_path: Path, monkeypatch: pytest.MonkeyP
     short = {i for k, i in enumerate(ITEMS["zebralogic@on"].ids) if i in used and 600 * 2 ** (k % 6) <= 4800}
     assert z2.over_prefill == len(used) - len(short) and z2.beyond == 4
     shared = short & set(vals["zebralogic@on"]["map"])
-    assert all(x.have == len(shared) for x in z2.bars) and "prefill <= 4800" in t2.title
+    assert all(x.have == len(shared) for x in z2.bars) and "prefill <= 4.69k" in t2.title   # _k: 3 significant digits
     assert all(x.stat is not None and x.stat.n == len(shared) for x in z2.bars)
 
 
 def test_length_spans_merge_to_the_minimum() -> None:
-    """Power-of-two buckets merge upward until each holds >= min_n items; a short tail joins the bucket before; too
-    few items in all: no buckets; open-ended labels at both ends."""
-    from kvt.analysis.plot import length_spans
+    """Start buckets (edges between powers of two) merge upward until each holds >= min_n items; a short tail joins
+    the bucket before; too few items in all: no buckets; open-ended labels at both ends; RULER's nominal 4k / 8k / 16k
+    lengths each land in one bucket."""
+    from kvt.analysis.plot import BUCKET_EDGES as E, _k, length_spans
 
-    toks = {**{f"a{i}": 500 for i in range(20)}, **{f"b{i}": 1500 for i in range(5)},
-            **{f"c{i}": 3000 for i in range(30)}, **{f"d{i}": 9000 for i in range(3)}}
+    assert all(E[j] < 1024 * 2 ** (j + 1) < E[j + 1] for j in range(len(E) - 1))   # one power of 2 inside each bucket
+    assert (_k(E[0]), _k(E[3]), _k(4096), _k(2 ** 20)) == ("1.41k", "11.3k", "4k", "1M")
+    toks = {**{f"a{i}": E[0] - 100 for i in range(20)}, **{f"b{i}": E[0] + 100 for i in range(5)},
+            **{f"c{i}": E[1] + 100 for i in range(30)}, **{f"d{i}": E[2] + 100 for i in range(3)}}
     got = length_spans(toks, 15)
-    assert {k: got[k] for k in ("a0", "b0", "c0", "d0")} == {"a0": "<=1k", "b0": "1k-16k", "c0": "1k-16k",
-                                                             "d0": "1k-16k"}
+    low, mid = f"<={_k(E[0])}", f"{_k(E[0])}-{_k(E[3])}"        # b (5) merges up into c; d (3) is a tail joining it
+    assert {k: got[k] for k in ("a0", "b0", "c0", "d0")} == {"a0": low, "b0": mid, "c0": mid, "d0": mid}
     assert length_spans(dict(list(toks.items())[:14]), 15) == {}
-    assert set(length_spans({f"x{i}": 600 * 2 ** (i % 12) for i in range(40)}, 40).values()) == {"all"}
-    top = length_spans({**{f"x{i}": 700_000 for i in range(5)}, **{f"y{i}": 2_000_000 for i in range(5)},
+    assert set(length_spans({f"x{i}": 600 * 2 ** (i % 13) for i in range(40)}, 40).values()) == {"all"}
+    top = length_spans({**{f"x{i}": E[9] - 1 for i in range(5)}, **{f"y{i}": E[-1] + 1 for i in range(5)},
                         **{f"z{i}": 100 for i in range(10)}}, 10)
-    assert top["x0"] == top["y0"] == ">512k" and top["z0"] == "<=1k"
+    assert top["x0"] == top["y0"] == f">{_k(E[8])}" and top["z0"] == low
+    ruler = {**{f"r4_{i}": t for i, t in enumerate(np.linspace(3811, 5222, 15).astype(int))},
+             **{f"r8_{i}": t for i, t in enumerate(np.linspace(5878, 11102, 15).astype(int))},
+             **{f"r16_{i}": t for i, t in enumerate(np.linspace(12528, 22361, 15).astype(int))}}
+    spans = length_spans(ruler, 15)
+    by_nominal = {n: {lab for i, lab in spans.items() if i.startswith(f"r{n}_")} for n in (4, 8, 16)}
+    assert all(len(v) == 1 for v in by_nominal.values()) and len(set.union(*by_nominal.values())) == 3
     rng = np.random.default_rng(0)
     for n in (15, 40, 200):
         spans = length_spans({str(i): int(t) for i, t in enumerate(rng.lognormal(9.5, 1.5, n))}, 15)
