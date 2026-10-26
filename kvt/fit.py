@@ -762,14 +762,15 @@ def fit(fi: FitInputs, *, speed: SpeedConfig, stop: StopSignal, log: Callable[[s
     models = Models(fi, speed, train=m.stage2 is not None, devices=devices)
     owner, job1 = fi.resume_jobs["stage1"]
     ckpt1 = for_rank(Checkpoint(job1, {"docs": fi.docs.sha}, owner=owner))
+    had_base = agree_flag((ckpt1.root / BASE_RECORD).exists())
     base, rec1 = _load_base(ckpt1.root, log)
     digest = base.digest() if base is not None else None
     restored = base is not None and rec1.get("digest") == digest  # sibling fits race
     if agree_flag(restored and agree(digest) == digest):
         log(f"stage 1 restored: {digest}")
     else:
-        if fi.stats_key is not None and not agree_flag(any(p.exists() for p in moments_files(fi))):
-            if tp.is_main:   # the runner skipped the stats for this base: drop it so it re-plans them
+        if had_base and fi.stats_key is not None and not agree_flag(any(p.exists() for p in moments_files(fi))):
+            if tp.is_main:   # the runner may have skipped the stats for this base: drop it so it re-plans them
                 (ckpt1.root / BASE_RECORD).unlink(missing_ok=True)
             raise RuntimeError(f"fit {pair.name}:{fi.name}: no usable stage-1 base in {ckpt1.root} and stats "
                                f"{fi.stats_key} are not on hot (run the stats step first)")

@@ -29,7 +29,7 @@ def test_stage1_base_is_durable_and_restored(roots: tuple[Path, Path], tmp_path:
     hot, dur = roots
     for name in paths.STAGE1_BASE:
         assert paths.pushable(f"{UNIT}/{name}")
-    assert not paths.pushable(f"{UNIT}/other.json") and not paths.pushable(f"{UNIT}/stage2/A/x")
+    assert not paths.pushable(f"{UNIT}/other.json") and not paths.pushable(f"{UNIT}/{paths.MOMENTS_CKPT}/A/x")
     (hot / UNIT).mkdir(parents=True)
     for name in paths.STAGE1_BASE:
         (hot / UNIT / name).write_bytes(name.encode())
@@ -65,3 +65,20 @@ def test_fit_without_base_or_stats_fails_and_drops_the_record(roots: tuple[Path,
     with pytest.raises(RuntimeError, match="no usable stage-1 base"):
         fit(_fi(), speed=SpeedConfig(), stop=None, log=logs.append, devices=("cpu",))  # type: ignore[arg-type]
     assert not (hot / UNIT / BASE_RECORD).exists()
+
+
+def test_fit_without_a_base_record_captures_its_own_moments(roots: tuple[Path, Path],
+                                                            monkeypatch: pytest.MonkeyPatch) -> None:
+    """No stage-1 record ever written: the fit goes on to stage 1 (and captures the moments) as without the skip."""
+    from kvt import fit as fit_mod
+    from kvt.config.schema import SpeedConfig
+
+    class Reached(Exception):
+        pass
+
+    def stage1_context(*a: object, **k: object) -> None:
+        raise Reached
+
+    monkeypatch.setattr(fit_mod, "_stage1_context", stage1_context)
+    with pytest.raises(Reached):
+        fit_mod.fit(_fi(), speed=SpeedConfig(), stop=None, log=lambda _: None, devices=("cpu",))  # type: ignore[arg-type]

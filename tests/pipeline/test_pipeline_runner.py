@@ -421,6 +421,29 @@ def test_stats_run_without_a_usable_stage1_base(env: Path, record: str | None, b
     assert [r["key"] for r in runs(env)] == [str(keys[n]) for n in ("stats", "fit", "eval")]
 
 
+BASE_B = ("resume/s1b/job/stage1_map.safetensors", "resume/s1b/job/stage1_record.json")
+
+
+@pytest.mark.parametrize("both", [True, False])
+def test_sibling_fits_skip_shared_stats_only_if_both_restore(env: Path, both: bool) -> None:
+    """Two fits on one stats step: the stats are skipped only when both fits' stage-1 bases are on hot."""
+    led = Ledger(env / "ledger.sqlite")
+    steps = {"stats": {"gpus": 1, "kind": "stats"},
+             "fitA": {"deps": ["stats"], "kind": "fit", "base": BASE},
+             "fitB": {"deps": ["stats"], "kind": "fit", "base": BASE_B},
+             "evalA": {"deps": ["fitA"], "kind": "eval"}, "evalB": {"deps": ["fitB"], "kind": "eval"}}
+    dag, keys = make_dag(env, steps, led)
+    put_base()
+    if both:
+        for rel, data in zip(BASE_B, (b"map", b'{"digest": "def"}'), strict=True):
+            paths.hot(rel).parent.mkdir(parents=True, exist_ok=True)
+            paths.hot(rel).write_bytes(data)
+    assert drive(make_runner(env, dag, led, pipe(2))) == EXIT_OK
+    ran = {x["key"] for x in runs(env)}
+    assert (str(keys["stats"]) in ran) is not both
+    assert {str(keys[n]) for n in ("fitA", "fitB", "evalA", "evalB")} <= ran
+
+
 def test_fit_that_loses_its_stage1_base_replans_its_skipped_stats(env: Path) -> None:
     """The base looked usable at start but the fit could not restore it (it drops the record and fails): the runner
     sets the skipped stats pending, runs them, then the fit."""
