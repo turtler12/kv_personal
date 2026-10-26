@@ -238,3 +238,10 @@ def test_export_generator_writes_caches_once_per_document(glm, tmp_path) -> None
     small = ExportGenerator(tmp_path / "s", glm, max_bytes=1)
     small.run(reqs, lambda r: None, done=frozenset())
     assert small.exported == 2 and small.deferred == 1               # one document per round past the budget
+
+
+def test_connector_check_on_vllm() -> None:
+    pytest.importorskip("vllm")
+    from kvt_vllm.gates.connector_check import main
+
+    assert main() == 0

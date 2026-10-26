@@ -21,6 +21,9 @@ as for `kvt step`); vLLM processes need `CUDA_HOME` with nvcc >= 12.9 (DeepGEMM 
 
 ## Gates
 
+CPU first (vLLM venv, no GPU): `CUDA_VISIBLE_DEVICES= $VLLM kvt_vllm/gates/connector_check.py` drives the connector on
+the installed vLLM's base class (scheduler -> metadata -> worker fill -> read back -> dump) on a tiny fake cache.
+
 Pick 3-5 item ids of `$STEP` (one with a prompt >= 128k tokens): `ITEMS=itA,itB,itC`.
 
 ```

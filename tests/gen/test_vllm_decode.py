@@ -52,3 +52,31 @@ def test_coarse_kl_is_a_lower_bound() -> None:
     est = coarse_kl(top.indices, top.values, q)
     assert torch.all(est <= full + 1e-6) and torch.all(est >= -1e-6)
     assert torch.allclose(coarse_kl(top.indices, top.values, p), torch.zeros(6), atol=1e-6)
+
+
+def test_gate_compare_on_synthetic_arms(tmp_path) -> None:  # noqa: ANN001
+    import torch
+
+    from kvt_vllm import layout as L
+    from kvt_vllm.gates.vllm_gates import compare, compare_files
+
+    K, V = 8, 30
+    g = torch.Generator().manual_seed(1)
+    full = torch.log_softmax(torch.randn(K, V, generator=g), -1)
+    forced = full.argmax(1)
+    top = full.topk(20, -1)
+    arm = {"r": {"forced": full.gather(1, forced[:, None])[:, 0], "top_ids": top.indices, "top_logp": top.values}}
+    for name in ("vllm_native", "vllm_inj_native", "vllm_inj_map"):
+        torch.save(arm, tmp_path / f"{name}.pt")
+    for name in ("map", "native"):
+        torch.save({"r": full.half()}, tmp_path / f"kvt_{name}.pt")
+    (tmp_path / "forced.json").write_text(json.dumps({"r": forced.tolist()}))
+    out = compare(tmp_path)
+    m = out["mean"]
+    assert m["b_top1_agree"] == 1.0 and m["b_mean_abs_dlogp"] == 0.0 and m["c_top1_vllm_map_vs_kvt_map"] == 1.0
+    assert abs(m["c_kl_vllm_map_vs_kvt_map"]) < 1e-2 and all(out["verdicts"].values())
+    lat, kpe, ix = torch.randn(2, 5, 4).bfloat16(), torch.randn(2, 5, 2).bfloat16(), torch.randn(1, 5, 128).bfloat16()
+    L.save_kv(tmp_path / "a.safetensors", lat, kpe, ix, index_layers=(1,))
+    f = L.KvFile(tmp_path / "a.safetensors")
+    r = compare_files(f, f, 5)
+    assert r["latent_worst"] == r["k_pe_worst"] == r["index_worst"] == 0.0

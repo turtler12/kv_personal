@@ -32,7 +32,8 @@ def compare_files(got: L.KvFile, ref: L.KvFile, n: int) -> dict[str, float]:
     """NRMSE of latent / k_pe / index positions [0, n) over all layers (``got`` vs ``ref``) and the worst layer's."""
     out: dict[str, float] = {}
     for name in ("latent", "k_pe"):
-        per = [nrmse(got.mla(i, 0, n)[name == "k_pe"], ref.mla(i, 0, n)[name == "k_pe"]) for i in range(ref.meta.layers)]
+        j = int(name == "k_pe")
+        per = [nrmse(got.mla(i, 0, n)[j], ref.mla(i, 0, n)[j]) for i in range(ref.meta.layers)]
         out[name], out[name + "_worst"] = sum(per) / len(per), max(per)
     if ref.meta.index_layers:
         per = [nrmse(got.index(i, 0, n), ref.index(i, 0, n)) for i in ref.meta.index_layers]

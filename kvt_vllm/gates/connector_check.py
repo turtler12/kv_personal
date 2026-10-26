@@ -1,0 +1,107 @@
+"""CPU check of KvtInjectConnector on the installed vLLM's base class (vLLM venv, no GPU): scheduler arithmetic ->
+metadata -> worker fill of a tiny 4-layer cache (torch indexer writer) -> rows read back; then a debug dump.
+``CUDA_VISIBLE_DEVICES= python kvt_vllm/gates/connector_check.py``."""
+
+from __future__ import annotations
+
+import os
+import sys
+import tempfile
+import types
+from pathlib import Path
+
+import torch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from kvt_vllm import layout as L  # noqa: E402
+
+N, C, R, D, BS, NB = 4, 16, 8, 128, 4, 12
+
+
+def _config(log: str):  # noqa: ANN202
+    from vllm.config import KVTransferConfig
+
+    hf = types.SimpleNamespace(num_hidden_layers=N, kv_lora_rank=C, qk_rope_head_dim=R, index_head_dim=D,
+                               index_topk_freq=2, index_skip_topk_offset=2, index_topk_pattern=None)
+    kt = KVTransferConfig(kv_connector="KvtInjectConnector", kv_connector_module_path="kvt_vllm.inject",
+                          kv_role="kv_both", kv_connector_extra_config={"log": log})
+    return types.SimpleNamespace(
+        parallel_config=types.SimpleNamespace(decode_context_parallel_size=1, prefill_context_parallel_size=1,
+                                              pipeline_parallel_size=1),
+        cache_config=types.SimpleNamespace(cache_dtype="bfloat16"), model_config=types.SimpleNamespace(hf_config=hf),
+        kv_transfer_config=kt)
+
+
+def main() -> int:
+    os.environ["KVT_INDEX_WRITER"] = "torch"
+    from kvt_vllm import inject
+    from vllm.distributed.kv_transfer.kv_connector.v1.base import KVConnectorRole
+
+    ix_layers = L.vllm_index_layers(N, 2, 2)
+    assert ix_layers == (0, 1, 3), ix_layers
+    mla = [f"model.layers.{i}.self_attn.attn" for i in range(N)]
+    idx = [f"model.layers.{i}.self_attn.indexer.k_cache" for i in ix_layers]
+    groups = [types.SimpleNamespace(layer_names=mla, kv_cache_spec=types.SimpleNamespace(block_size=BS)),
+              types.SimpleNamespace(layer_names=idx, kv_cache_spec=types.SimpleNamespace(block_size=BS))]
+    kcc = types.SimpleNamespace(kv_cache_groups=groups)
+    tmp = Path(tempfile.mkdtemp())
+    T, n_ctx, prompt = 11, 9, 13
+    g = torch.Generator().manual_seed(0)
+    lat, kpe = torch.randn(N, T, C, generator=g).bfloat16(), torch.randn(N, T, R, generator=g).bfloat16()
+    ix = torch.randn(len(ix_layers), T, D, generator=g).bfloat16()
+    f = tmp / "doc.safetensors"
+    L.save_kv(f, lat, kpe, ix, index_layers=ix_layers)
+    cfg = _config(str(tmp / "log.jsonl"))
+    sched = inject.KvtInjectConnector(cfg, KVConnectorRole.SCHEDULER, kcc)
+    params = {"kvt_kv": str(f), "kvt_n_ctx": n_ctx, "kvt_row": "it0|first", "kvt_dump": str(tmp / "dump.safetensors"),
+              "kvt_dump_n": n_ctx}
+    req = types.SimpleNamespace(request_id="r0", kv_transfer_params=params, num_prompt_tokens=prompt)
+    n, is_async = sched.get_num_new_matched_tokens(req, 0)
+    assert (n, is_async) == (n_ctx, False)
+    blk = [types.SimpleNamespace(block_id=b) for b in (7, 2, 10, 4)]
+    blocks = types.SimpleNamespace(blocks=(blk, [types.SimpleNamespace(block_id=b) for b in (1, 5, 3, 0)]))
+    sched.update_state_after_alloc(req, blocks, n)
+    meta = sched.build_connector_meta(None)
+    assert list(meta.fills) == ["r0"] and meta.fills["r0"].start == 0 and meta.fills["r0"].end == n_ctx
+    assert not sched.build_connector_meta(None).fills                   # a fill is sent once
+    worker = inject.KvtInjectConnector(cfg, KVConnectorRole.WORKER, kcc)
+    caches = {**{m: torch.zeros(NB, BS, C + R, dtype=torch.bfloat16) for m in mla},
+              **{i: torch.zeros(NB, 1, BS, D + 4, dtype=torch.uint8) for i in idx}}
+    worker.register_kv_caches(caches)
+    worker.bind_connector_metadata(meta)
+    worker.start_load_kv(None)
+    s_mla = L.slots_for([7, 2, 10, 4], BS, 0, n_ctx)
+    s_ix = L.slots_for([1, 5, 3, 0], BS, 0, n_ctx)
+    for i, name in enumerate(mla):
+        a, b = L.read_mla(caches[name], s_mla, C)
+        assert torch.equal(a, lat[i, :n_ctx]) and torch.equal(b, kpe[i, :n_ctx]), name
+    for j, name in enumerate(idx):
+        back = L.read_index(L.blocks3d(caches[name], D + 4), s_ix, D)
+        err = float((back - ix[j, :n_ctx].float()).norm() / ix[j, :n_ctx].float().norm())
+        assert err < 3e-2, (name, err)
+    import vllm.distributed as vd
+
+    orig = vd.get_tensor_model_parallel_rank
+    vd.get_tensor_model_parallel_rank = lambda: 0
+    try:
+        worker.wait_for_save()
+    finally:
+        vd.get_tensor_model_parallel_rank = orig
+    d = L.KvFile(tmp / "dump.safetensors")
+    assert d.meta.n_ctx == n_ctx and torch.equal(d.mla(2, 0, n_ctx)[0], lat[2, :n_ctx])
+    rec = (tmp / "log.jsonl").read_text().strip()
+    assert '"local": 0' in rec and f'"injected": {n_ctx}' in rec
+    bad = types.SimpleNamespace(request_id="r1", kv_transfer_params={**params, "kvt_n_ctx": prompt},
+                                num_prompt_tokens=prompt)
+    try:
+        sched.get_num_new_matched_tokens(bad, 0)
+        raise AssertionError("n_ctx == prompt must be refused")
+    except ValueError:
+        pass
+    print("connector check OK")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

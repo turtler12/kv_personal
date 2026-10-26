@@ -238,7 +238,8 @@ class KvtInjectConnector(KVConnectorBase_V1, SupportsHMA):
         if get_tensor_model_parallel_rank() != 0:
             return
         assert self.kv_caches is not None
-        torch.cuda.synchronize()
+        if torch.cuda.is_available():
+            torch.cuda.synchronize()
         for d in dumps.values():
             slots = [slots_for(ids, bs, 0, d.n) for ids, (_, bs) in zip(d.block_ids, self.groups, strict=True)]
             lat, kpe, ix = [None] * self.n_layers, [None] * self.n_layers, {}
