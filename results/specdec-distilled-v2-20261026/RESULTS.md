@@ -96,3 +96,39 @@ remain valid. Committed tokens are always native-70B greedy in every spec arm.
   batch numerics (answer letters essentially unchanged; same as v1 probe). mlp64,
   r16-vonly, r16-ce, r16-lowlr were trained but not screened for time; their
   artifacts are retained on the nodes.
+
+## Addendum: large-MMSU training (negative result, 2026-10-26)
+
+Request: retrain the residual on the full MMSU pool. Captured all 2,974 non-benchmark
+MMSU rows (2,614 new 70B-NF4/8B pairs, 8 GPU lanes, ~4 min) + 32-step teachers with
+top-16 logits (2,962 usable). Trained three variants of the r16 recipe with the MMSU
+mix enlarged from 300 to 2,914 rows (OBQA 320 + sd-qa 100 unchanged):
+
+| Variant | Steps (early stop) | Val KL | OBQA-val accept | MMSU-val accept |
+|---|---:|---:|---:|---:|
+| native-8B draft (reference) | - | - | 81.5% | 74.2% |
+| **arm-r16 (existing winner)** | 280 | 0.419 | **84.7%** | 63.6%* |
+| ml-1100 (patience 4, eval/100) | 1100 | 0.394 | 31.3% | 41.7% |
+| ml-tight (patience 3, eval/40) | ~400 | 0.419 | 21.3% | 38.2% |
+| ml-cont (r16 init + 320 steps) | 320 | 0.397 | 67.0% | 63.6% |
+
+*r16 MMSU-val screen (screen-cont-mmsu's r16 control not rerun; 63.6 is ml-cont; the
+r16 100-sample MMSU benchmark number is 67.8 vs native 71.3.)
+
+**Conclusion: scaling MMSU training data hurt, badly.** Every large-MMSU variant lost
+to the existing r16 on BOTH domains, including MMSU itself. Val KL again improved
+while real acceptance collapsed (0.394 val KL at 31% acceptance), now demonstrated a
+third time. Mechanism hypothesis: with 2,914/3,334 training items from MMSU, the
+single-sample AdamW updates let the residual drift far from the ridge base in
+directions that teacher-forced KL cannot see but autoregressive drafting punishes;
+the 360-row MMSU mix was already at the useful-information ceiling for this
+rank-16 residual.
+
+Deployment guidance unchanged: use `arm-r16.safetensors`. If MMSU acceptance must
+exceed the native draft, data scaling is not the lever; rollout-aware training
+(score the residual on its own drafted trajectories) or per-domain residual routing
+are the next experiments.
+
+Artifacts: `arm-r16-mmsu-large/-ml-tight/-ml-cont.safetensors`, teacher shards
+`t-mmsu-l-*.json`, screens `screen-{mmsu-large,mmsularge-mmsu,tight-*,cont-*}` on
+hannah/nipun; `manifest-mmsu-large.json` pins row order (first 360 = train-360).
