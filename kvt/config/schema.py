@@ -319,6 +319,7 @@ class VllmServer(_Config):
     build_chunk: int                 # source tokens per mapped-prefix range
     attempts: int                    # tries per health check / request before the row stays pending
     max_num_seqs: int = 0            # 0 = vLLM's default
+    engine_args: tuple[str, ...] = ()   # more `vllm serve` flags (speed only: MoE / attention backend, expert parallel)
     host: str = "127.0.0.1"
 
     def _check(self) -> None:

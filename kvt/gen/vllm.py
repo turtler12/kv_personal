@@ -103,8 +103,9 @@ def connect(server: VllmServer, http: httpx.Client, *, check: bool = True,
     if not check:
         return rec
     want = {"served_model_name": server.model, "max_model_len": str(server.max_model_len), "tp": str(server.tp),
-            "connector": code_digest()}
-    diff = {k: (v, rec.get(k)) for k, v in want.items() if rec.get(k) != v}
+            "connector": code_digest(), "engine_args": json.dumps(list(server.engine_args))}
+    got = {"engine_args": "[]", **rec}   # a server started before engine_args existed ran none
+    diff = {k: (v, got.get(k)) for k, v in want.items() if got.get(k) != v}
     if diff:
         raise ServerMismatch(f"vLLM server {server.name} differs from this checkout (want, running): {diff}; "
                              f"restart it: scripts/vllm_serve.sh stop {server.name}; scripts/vllm_serve.sh start "
@@ -472,7 +473,8 @@ def serve_args(server: VllmServer) -> list[str]:
             "--host", server.host, "--port", str(server.port), "--tp", str(server.tp),
             "--devices", ",".join(map(str, server.devices)), "--gpu-mem", str(server.gpu_memory_utilization),
             "--max-model-len", str(server.max_model_len)]
-    return args + (["--max-num-seqs", str(server.max_num_seqs)] if server.max_num_seqs else [])
+    args += ["--max-num-seqs", str(server.max_num_seqs)] if server.max_num_seqs else []
+    return args + (["--engine-args", json.dumps(list(server.engine_args))] if server.engine_args else [])
 
 
 def heads(model: str, *, tokens: int = 4096) -> list[Path]:

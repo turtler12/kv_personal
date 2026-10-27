@@ -27,7 +27,13 @@ def command(a: argparse.Namespace) -> list[str]:
            "--max-model-len", str(a.max_model_len), "--kv-cache-dtype", ENGINE_KW["kv_cache_dtype"],
            "--no-enable-prefix-caching", "--generation-config", ENGINE_KW["generation_config"], "--seed", "0",
            "--kv-transfer-config", json.dumps(kv)]
-    return cmd + (["--max-num-seqs", str(a.max_num_seqs)] if a.max_num_seqs else [])
+    cmd += ["--max-num-seqs", str(a.max_num_seqs)] if a.max_num_seqs else []
+    extra = json.loads(a.engine_args)
+    pinned = sorted({x.split("=")[0] for x in extra if x.startswith("--")} & {x for x in cmd if x.startswith("--")} |
+                    {x for x in extra if "prefix-caching" in x})
+    if pinned:
+        raise SystemExit(f"engine_args {pinned}: kvt pins these flags")
+    return cmd + extra
 
 
 def served(a: argparse.Namespace) -> dict[str, str]:
@@ -42,7 +48,7 @@ def served(a: argparse.Namespace) -> dict[str, str]:
             "served_model_name": a.name, "connector": code_digest(), "max_model_len": str(a.max_model_len),
             "gpu_memory_utilization": str(a.gpu_mem), "devices": a.devices, "vocab": str(text["vocab_size"]),
             "model_type": str(text.get("model_type") or cfg.get("model_type")), "pid": str(os.getpid()),
-            "revision": revision_of(a.model), "tokenizer": tokenizer_sha(a.tokenizer)}
+            "revision": revision_of(a.model), "tokenizer": tokenizer_sha(a.tokenizer), "engine_args": a.engine_args}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -58,6 +64,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--gpu-mem", type=float, required=True)
     ap.add_argument("--max-model-len", type=int, required=True)
     ap.add_argument("--max-num-seqs", type=int, default=0)
+    ap.add_argument("--engine-args", default="[]", help="JSON list of more vllm serve flags (never a pinned one)")
     ap.add_argument("--vllm", default=str(Path(sys.executable).with_name("vllm")))
     a = ap.parse_args(argv)
     for var in ("PYTORCH_CUDA_ALLOC_CONF", "PYTORCH_ALLOC_CONF"):   # vLLM's allocator, not kvt's expandable segments
