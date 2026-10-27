@@ -121,7 +121,7 @@ class VllmSource:
         self.layer_devices = tuple(torch.device(device) for _ in range(self.cache.n_layers))
         self.dtype = torch.bfloat16
         self.model = _Embeddings(lambda: embedding(spec, device))
-        self._codecs = {s.name: RotaryCodec(s.rope, s.width) for s in self.cache.slots if s.rope is not None}
+        self._codecs = {s.name: RotaryCodec(s.rope, s.head_dim) for s in self.cache.slots if s.rope is not None}
         self.http, self._own = client, client is None
         self.poll_s, self.wait_s = poll_s, wait_s
         self.served: dict[str, str] | None = None

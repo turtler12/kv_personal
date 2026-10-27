@@ -110,7 +110,8 @@ def test_mapped_prefix_through_vllm_source_equals_the_hf_build(qwen3, chunk) -> 
     src.check_map(sm)
     ids = [*fx.start_ids, *torch.randint(4, 60, (25,), generator=torch.Generator().manual_seed(4)).tolist()]
     head = tuple(fx.start_ids)
-    bridge.save_head_slots(a, head)
+    if head:
+        bridge.save_head_slots(a, head)
     rows = []
     for s in (a, src):
         p = MappedPrefix(key="k", ids=tuple(ids), source=s, slot_map=sm, map_dtype="fp32", head=head)
