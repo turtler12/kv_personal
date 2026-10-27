@@ -297,8 +297,9 @@ class ChatFormat:
             text = text.replace(s, "")
         if self.answer_tags is not None:
             open_, close = self.answer_tags
-            text = text.strip()
-            text = text.removeprefix(open_).removesuffix(close).strip("\n")
+            t = text.strip()
+            if t.startswith(open_):
+                text = t.removeprefix(open_).removesuffix(close).strip("\n")
         return text
 
 

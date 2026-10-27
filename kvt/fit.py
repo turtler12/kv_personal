@@ -7,9 +7,10 @@ unit. Under tensor parallelism (``docs/TP.md``) rank 0 alone writes artifacts; t
 from __future__ import annotations
 
 import json
+import math
 import socket
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal
@@ -33,7 +34,7 @@ from kvt.store import atomic
 if TYPE_CHECKING:
     from transformers import PreTrainedTokenizerBase
 
-    from kvt.data.base import DocSet, PromptSet
+    from kvt.data.base import Doc, DocSet, PromptSet
     from kvt.gen.base import AnswerSetHeader
     from kvt.maps.artifact import SlotMap
     from kvt.methods.base import Record, Stage1Context
@@ -701,18 +702,21 @@ def nu_sweep(fi: FitInputs, nus: tuple[int, ...], *, speed: SpeedConfig, log: Ca
              for nu in nus}  # each nu's stage-1 resume unit
     ctx, release = _stage1_context(fi, models, ckpt, speed=speed, log=log)
     got = sweep(s1, nus, ctx, release=release, units=units.__getitem__)       # type: ignore[arg-type]
+    native, nocontext = boundary_baselines(models()[1], fi.docs.select, fi.tgt)
     rows = []
     for r in got:
         h = r.heldout
         nll = None if h.invalid is not None else sum(h.nlls) / len(h.nlls)
+        params = sum(lm.W.numel() for lm in r.map.layers)
         rows.append({"nu": r.nu, "heldout_nll": nll, "nrmse": h.nrmse()["pooled"], "solve_s": round(r.solve_s, 3),
                      "nrmse_slots": {k: v for k, v in h.nrmse().items() if k != "pooled"}, "invalid": h.invalid,
                      "nrmse_train": r.rec["nrmse_train"], "solve_fallbacks": r.rec["solve_fallbacks"],
-                     "intercept": r.rec["intercept"], "digest": h.digest, "stage1_key": keys[r.nu]})
+                     "intercept": r.rec["intercept"], "digest": h.digest, "stage1_key": keys[r.nu],
+                     "nlls": None if h.invalid is not None else list(h.nlls), "map_params": params,
+                     "gflop_per_token": 2 * params / 1e9})
+    pick = sweep_stats(rows, native, nocontext)
     out = paths.hot(f"{paths.stats_rel(fi.pair.name, fi.stats_key)}/nu-sweep-{owner}")
-    table = ["| nu | held-out NLL | NRMSE | solve s |", "|---|---|---|---|"] + [
-        f"| {r['nu']} | {'invalid' if r['heldout_nll'] is None else format(r['heldout_nll'], '.5f')} | "
-        f"{r['nrmse']:.5f} | {r['solve_s']:.2f} |" for r in rows]
+    table = sweep_table(rows, native, nocontext, pick)
     log("\n".join(table))
     if not tp.is_main:  # TP: rank 0 writes the tables and stage-1 units
         return out
@@ -721,6 +725,7 @@ def nu_sweep(fi: FitInputs, nus: tuple[int, ...], *, speed: SpeedConfig, log: Ca
             "fixed": fields, "docs": s1.docs.spec_str(), "docs_sha": fi.docs.sha, "stats_key": fi.stats_key,
             "selection_docs": len(fi.docs.select), "select_stride": fi.ctx.rules.docs.select_stride,
             "loss": "mean held-out boundary NLL (kvt.methods.select_k), lower is better", "rows": rows,
+            "receiver_native_nlls": native, "receiver_nocontext_nlls": nocontext, "rule": PICK_RULE, "rule_pick": pick,
             "provenance": provenance(now())}
     atomic.write_json_atomic(out / "table.json", meta)
     (out / "table.md").write_text("\n".join(table) + "\n")
@@ -737,6 +742,66 @@ def nu_sweep(fi: FitInputs, nus: tuple[int, ...], *, speed: SpeedConfig, log: Ca
     join_writes()
     log(f"nu sweep written to {out}")
     return out
+
+
+PICK_RULE = "the smallest nu whose held-out NLL is within 1 paired SE (over the select docs) of the best nu's"
+
+
+def boundary_baselines(tgt: ModelAdapter, docs: Sequence[Doc], spec: ModelSpec) -> tuple[list[float], list[float]]:
+    """Per select doc, the receiver's own next-token NLL at the held-out boundary (native prefill of ``ids[:L-1]``)
+    and with no context (``seq_prefix`` + ``ids[L-2]`` alone): the two ends a mapped boundary NLL sits between."""
+    import torch
+    import torch.nn.functional as F
+
+    from kvt.models import chat
+
+    pre = list(chat.seq_prefix_ids(spec, tgt.tok))
+    native, nocontext = [], []
+    for d in docs:
+        ids = list(d.ids)
+        last = torch.tensor([ids[-1]])
+        for seq, out in ((ids[:-1], native), (pre + [ids[-2]], nocontext)):
+            with torch.no_grad():
+                lg = tgt.prefill(torch.tensor([seq]), logits_to_keep=1).logits[:, -1].float()
+            out.append(float(F.cross_entropy(lg, last.to(lg.device))))
+    return native, nocontext
+
+
+def sweep_stats(rows: list[dict[str, object]], native: Sequence[float], nocontext: Sequence[float]) -> int | None:
+    """Add each row's paired SE vs the best nu and its share of the context gain recovered; returns the
+    :data:`PICK_RULE` nu (None without valid rows)."""
+    valid = [r for r in rows if r["nlls"] is not None]
+    if not valid:
+        return None
+    best = min(valid, key=lambda r: r["heldout_nll"])       # type: ignore[arg-type, return-value]
+    nat, noc = sum(native) / len(native), sum(nocontext) / len(nocontext)
+    for r in valid:
+        diffs = [a - b for a, b in zip(r["nlls"], best["nlls"], strict=True)]   # type: ignore[arg-type]
+        n = len(diffs)
+        mean = sum(diffs) / n
+        var = sum((x - mean) ** 2 for x in diffs) / (n - 1) if n > 1 else 0.0
+        r["se_vs_best"] = math.sqrt(var / n)
+        r["gain_recovered"] = (noc - r["heldout_nll"]) / (noc - nat) if noc != nat else None   # type: ignore[operator]
+    ok = [r for r in valid if r["heldout_nll"] - best["heldout_nll"] <= r["se_vs_best"]]  # type: ignore[operator]
+    return int(min(r["nu"] for r in ok))           # type: ignore[type-var, call-overload]
+
+
+def sweep_table(rows: list[dict[str, object]], native: Sequence[float], nocontext: Sequence[float],
+                pick: int | None) -> list[str]:
+    """The nu-sweep table (markdown lines)."""
+    def f(x: object, spec: str) -> str:
+        return "-" if x is None else format(x, spec)
+
+    lines = [f"receiver native boundary NLL {sum(native) / len(native):.4f}, no-context {sum(nocontext) / len(nocontext):.4f}"
+             f" ({len(native)} select docs); rule: {PICK_RULE} -> nu {pick}", "",
+             "| nu | held-out NLL | paired SE vs best | context gain recovered | NRMSE | map params (B) | GFLOP / token "
+             "| solve s |", "|---|---|---|---|---|---|---|---|"]
+    for r in rows:
+        nll = "invalid" if r["heldout_nll"] is None else format(r["heldout_nll"], ".5f")
+        lines.append(f"| {r['nu']} | {nll} | {f(r.get('se_vs_best'), '.5f')} | {f(r.get('gain_recovered'), '.1%')} | "
+                     f"{r['nrmse']:.5f} | {r['map_params'] / 1e9:.2f} | {r['gflop_per_token']:.1f} | "  # type: ignore[operator]
+                     f"{r['solve_s']:.2f} |")
+    return lines
 
 
 def _restore_stats(fi: FitInputs, log: Callable[[str], None]) -> None:

@@ -628,14 +628,15 @@ def _check_sdpa(backend: Any, dev: torch.device) -> str | None:
     def r(*shape: int) -> Tensor:
         return torch.randn(*shape, generator=gen).to(dev, torch.bfloat16).requires_grad_()
 
-    mask = torch.ones(64, 64, dtype=torch.bool, device=dev).tril().expand(2, 1, 64, 64)
-    cases = (("causal", (r(1, 8, 256, 128), r(1, 8, 256, 128), r(1, 8, 256, 128)), {"is_causal": True}),
-             ("gqa lower-right", (r(1, 32, 64, 128), r(1, 8, 256, 128), r(1, 8, 256, 128)),
-              {"attn_mask": causal_lower_right(64, 256), "enable_gqa": True}),
-             ("masked", (r(2, 8, 64, 128), r(2, 8, 64, 128), r(2, 8, 64, 128)), {"attn_mask": mask}),
-             ("qk 192 / v 128", (r(1, 8, 128, 192), r(1, 8, 128, 192), r(1, 8, 128, 128)), {"is_causal": True}))
     with torch.inference_mode(False), torch.enable_grad(), warnings.catch_warnings():
         warnings.simplefilter("ignore")
+        # built here: tensors made under a caller's inference_mode would never take a gradient
+        mask = torch.ones(64, 64, dtype=torch.bool, device=dev).tril().expand(2, 1, 64, 64)
+        cases = (("causal", (r(1, 8, 256, 128), r(1, 8, 256, 128), r(1, 8, 256, 128)), {"is_causal": True}),
+                 ("gqa lower-right", (r(1, 32, 64, 128), r(1, 8, 256, 128), r(1, 8, 256, 128)),
+                  {"attn_mask": causal_lower_right(64, 256), "enable_gqa": True}),
+                 ("masked", (r(2, 8, 64, 128), r(2, 8, 64, 128), r(2, 8, 64, 128)), {"attn_mask": mask}),
+                 ("qk 192 / v 128", (r(1, 8, 128, 192), r(1, 8, 128, 192), r(1, 8, 128, 128)), {"is_causal": True}))
         for name, (q, k, v), kw in cases:
             try:
                 with sdpa_kernel([backend]):

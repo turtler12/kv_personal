@@ -11,6 +11,9 @@ tokenizer_id = "tencent/Hy3"
 tokenizer_revision = "a960ebc3da325ba167f069f76c41eb62c9280d22"
 chat = "hy1"
 chat_options = {}
+# Hy3's eos (its untrained placeholder) is embedded as its own eos: -0.012 nats on chat docs; Hy3's reasoning-mode
+# token stays (every trained substitute measured worse).
+input_id_remap = { "120025" = 120020 }
 thinking = "toggle"
 seq_prefix = ["<｜hy_begin_of_sentence:opensource｜>"]
 weights = "bf16"

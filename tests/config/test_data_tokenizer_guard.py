@@ -64,7 +64,7 @@ OWN = {"ministral-3b__mistral-128b": ("sup1k_nu16_tok", "generic-mix-v4-mistral-
        "qwen3.5-2b__qwen3.8-27b": ("sup1k_s2_tok", "generic-mix-v4-qwen3.8", "generic-selfstudy-v4-qwen3.8"),
        "qwen3.5-4b__qwen3.8-27b": ("sup1k_s2_tok", "generic-mix-v4-qwen3.8", "generic-selfstudy-v4-qwen3.8"),
        "gemma-4-e2b__gemma-4-31b": ("sup1k_nu15_p128_tok", "generic-mix-v4-gemma4", "generic-selfstudy-v4-gemma4"),
-       "hy-1.8b__hy3": ("sup1k_tok", "generic-mix-v4-hy3", "generic-selfstudy-v4-hy3")}
+       "hy-1.8b__hy3": ("sup1k_nu10_tok", "generic-mix-v4-hy3", "generic-selfstudy-v4-hy3")}
 
 
 # D43 (2026-10-24): the pairs' data moved to the v3 pins (+ the v3 stage-2 sizing of the generic recipes).

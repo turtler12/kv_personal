@@ -134,7 +134,8 @@ def test_nu_sweep_command_equals_single_fits(tmp_path: Path, tiny: Path, monkeyp
     out = nu_sweep(fit_inputs(ctx_a, pair, "kvl"), (2, 1), speed=E.SPEED, log=logs.append, devices=("cpu",))
     table = json.loads((out / "table.json").read_text())
     assert [r["nu"] for r in table["rows"]] == [2, 1] and (out / "knee.png").stat().st_size > 0
-    assert "| nu | held-out NLL | NRMSE | solve s |" in (out / "table.md").read_text()
+    md = (out / "table.md").read_text()
+    assert "| nu | held-out NLL | paired SE vs best | context gain recovered | NRMSE |" in md and "receiver native" in md
     assert any("fixed" in s and '"lam": 0.01' in s for s in logs)               # every fixed field printed
     with pytest.raises(ValueError, match="each in"):
         nu_sweep(fit_inputs(ctx_a, pair, "kvl"), (1, 99), speed=E.SPEED, log=logs.append, devices=("cpu",))

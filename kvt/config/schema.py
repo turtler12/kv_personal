@@ -230,6 +230,8 @@ class ModelSpec(_Config):
     weight_key_remap: Mapping[str, str] = field(default_factory=FrozenMap)   # checkpoint key prefix -> model prefix
     # pinned unquantised OpenRouter endpoint; what [backends] "auto" resolves to
     openrouter: str | None = field(default=None, metadata=KEY_NEUTRAL)
+    # input id -> id this model embeds instead (same length: a source reading a shared tokenizer's ids it never trained)
+    input_id_remap: Mapping[str, int] = field(default_factory=FrozenMap, metadata=KEY_NEUTRAL)
 
     def _check(self) -> None:
         self._require(len(self.revision) >= 12, f"{self.name}: revision must be an immutable commit hash")
@@ -239,6 +241,9 @@ class ModelSpec(_Config):
         self._require(bool(self.rope), f"{self.name}: rope must name every cache slot")
         self._require(self.weight_gb > 0 and self.context_max > 0, f"{self.name}: weight_gb > 0, context_max > 0")
         self._require(self.prefill_chunk is None or self.prefill_chunk > 0, f"{self.name}: prefill_chunk > 0")
+        self._require(all(k.isdigit() and int(k) >= 0 and v >= 0 for k, v in self.input_id_remap.items()),
+                      f"{self.name}: input_id_remap maps non-negative ids (\"<id>\" = <id>)")
+        self._require(not self.input_id_remap or self.adapter == "gqa", f"{self.name}: input_id_remap needs adapter gqa")
 
     def identity(self) -> dict[str, object]:
         """The run-defining fields hashed into answers / stats / run / result keys (no display, layout, sampling or
@@ -247,7 +252,8 @@ class ModelSpec(_Config):
                 "adapter_options": dict(self.adapter_options), "tokenizer_id": self.tokenizer_id,
                 "tokenizer_revision": self.tokenizer_revision, "chat": self.chat,
                 "chat_options": dict(self.chat_options), "seq_prefix": list(self.seq_prefix),
-                "weights": self.weights, "rope": dict(self.rope)}
+                "weights": self.weights, "rope": dict(self.rope),
+                **({"input_id_remap": dict(self.input_id_remap)} if self.input_id_remap else {})}
 
     def train_identity(self) -> dict[str, object]:
         """Fields that change only gradients through this model (hashed into run_key / control_key, not elsewhere)."""

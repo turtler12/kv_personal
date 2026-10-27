@@ -91,6 +91,8 @@ def test_hy1_reply_drops_the_answer_tags() -> None:
     reply = "<think:opensource>\nr\n</think:opensource>\n<answer>\nThe answer is 4.\n</answer><｜hy_place▁holder▁no▁2｜>"
     assert fmt.strip_stops(fmt.strip_think(reply, thinking=True)) == "The answer is 4."
     assert fmt.strip_stops("<answer>\nunclosed tail") == "unclosed tail"
+    assert fmt.strip_stops("    return x\n") == "    return x\n"            # no wrapper: whitespace kept (DevEval)
+    assert fmt.strip_stops("Sure.\n<answer>4</answer>") == "Sure.\n<answer>4</answer>"
     assert chat.chat_format("hy3", {"reasoning_effort": "high"}).strip_stops("<answer>x</answer>") \
         == "<answer>x</answer>"
 

@@ -70,6 +70,7 @@ FAMILIES: dict[str, GqaFamily] = {f.model_type: f for f in (
                                 (".mlp.shared_mlp.", ".mlp.shared_experts."))),
 )}
 
+K_NORM_FLOOR = 1e-6           # |k_norm weight| below this: the post-RoPE-norm key dim is dropped from the slot
 ATTN_IMPL = "sdpa"            # the attention the models load with
 CAUSAL_IMPL = "kvt_causal"    # what an sdpa model runs after ``from_model``: sdpa + lower-right causal flash on a cache
 GQA_IMPL = "kvt_gqa_decode"   # decode-state attention
@@ -225,7 +226,7 @@ def load_text_model(spec: ModelSpec, placement: Placement, *, dtype: torch.dtype
         model = load_sharded(spec, cfg, device=placement.devices[0], dtype=dtype, sharder=shard_gqa_model,
                              renames=family_of(cfg).renames)
         _moe_kernels(model)
-        return model, {"": placement.devices[0]}
+        return _no_router_logits(model), {"": placement.devices[0]}
     dmap = device_map(spec, placement, cfg)
     if getattr(text, "tie_word_embeddings", False) and dmap.get("lm_head") != dmap.get("model.embed_tokens"):
         raise ValueError(f"{spec.name}: a tied lm_head must sit on the embedding device ({dmap})")
@@ -239,7 +240,33 @@ def load_text_model(spec: ModelSpec, placement: Placement, *, dtype: torch.dtype
     model.eval()
     model.requires_grad_(False)
     _moe_kernels(model)
-    return model, dmap
+    return _no_router_logits(model), dmap
+
+
+def _no_router_logits(model: nn.Module) -> nn.Module:
+    """An MoE config's ``output_router_logits`` off: kvt never reads them, and they hold [T, experts] fp32 per layer."""
+    if getattr(model.config, "output_router_logits", False):
+        model.config.output_router_logits = False
+    return model
+
+
+def _install_id_remap(model: nn.Module, spec: ModelSpec) -> Tensor | None:
+    """``spec.input_id_remap`` as a lookup table [V] applied to every input of the embedding (a forward pre-hook)."""
+    if not spec.input_id_remap:
+        return None
+    emb = model.get_input_embeddings()
+    n = int(emb.weight.shape[0])
+    table = torch.arange(n, device=emb.weight.device)
+    for a, b in spec.input_id_remap.items():
+        if not (int(a) < n and b < n):
+            raise ValueError(f"{spec.name}: input_id_remap {a} -> {b} outside the embedding's {n} rows")
+        table[int(a)] = b
+
+    def hook(_m: nn.Module, args: tuple) -> tuple:
+        return (table[args[0]], *args[1:])
+
+    emb.register_forward_pre_hook(hook)
+    return table
 
 
 def _has_moe(text: PretrainedConfig) -> bool:
@@ -557,6 +584,7 @@ class GqaAdapter(ModelAdapter):
             raise ValueError(f"{spec.name}: {n} layers, cache spec {cache.n_layers}, {len(self.layer_devices)} devices")
         self.codec = RotaryCodec(cache.slot("k").rope, self.head_dim)
         self.dtype = model.model.embed_tokens.weight.dtype
+        self.id_remap: Tensor | None = None     # ModelSpec.input_id_remap as a [V] table (from_model installs it)
 
     # -- geometry / load
     @classmethod
@@ -599,6 +627,7 @@ class GqaAdapter(ModelAdapter):
         fuse_elementwise(model)
         a = cls(spec, model, load_gqa_tokenizer(spec, model.config), cache, placement,
                 layer_devices(dmap, cache.n_layers), prefill_chunk=prefill_chunk, train=train)
+        a.id_remap = _install_id_remap(model, spec)
         a.rope_provenance = a.rope_selfcheck()
         return a
 
@@ -669,13 +698,16 @@ class GqaAdapter(ModelAdapter):
 
     def _strip(self, kv: list[tuple[Tensor, Tensor]], start: int, stride: int, pos: Tensor) -> Slots:
         """Slots of cache columns start, start + stride, ... at ``pos``: RoPE stripped in fp32, rounded once (a key
-        normed after RoPE: divided by the norm weight first, so the slot is the unit-RMS content)."""
+        normed after RoPE: divided by the norm weight first, so the slot is the unit-RMS content; dims whose weight is
+        ~0 carry nothing and are 0)."""
         out: Slots = {"k": [], "v": []}
         for i, (k, v) in enumerate(kv):
             b, h, _t, d = k.shape
             ks, vs = k[:, :, start::stride], v[:, :, start::stride]
             w = self._k_norm(i, k.device)
-            ks = self.codec.strip(ks.float() if w is None else ks.float() / w, pos.to(k.device)).to(k.dtype)
+            if w is not None:
+                w = torch.where(w.abs() < K_NORM_FLOOR, torch.zeros_like(w), 1.0 / w)   # the inverse, 0 where w ~ 0
+            ks = self.codec.strip(ks.float() if w is None else ks.float() * w, pos.to(k.device)).to(k.dtype)
             n = ks.shape[2]
             out["k"].append(ks.transpose(1, 2).reshape(b, n, h * d))
             out["v"].append(vs.transpose(1, 2).reshape(b, n, h * d))

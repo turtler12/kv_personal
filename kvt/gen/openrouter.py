@@ -259,6 +259,7 @@ class OpenRouterGenerator:
         self.fmt = chat.for_spec(spec, tok)
         self._end_id = chat.token_ids(tok, self.fmt.stop[:1], f"chat {self.fmt.name} end")[0]
         self.reasoning_skipped = 0           # thinking-on replies without reasoning, kept
+        self.reasoning_unclosed = 0          # thinking-on replies that stopped inside their reasoning (no content)
         self.served_rows = 0
         self.served_pin: Mapping[str, str] | None = dict(served_pin) if served_pin else None
         self._probed = False
@@ -325,6 +326,10 @@ class OpenRouterGenerator:
         if self.served_pin is None:
             self.served_pin = {k: served[k] for k in DRIFT_KEYS}
         check_served(self.served_pin, served)
+        if req.thinking and reply.finish == "stop" and reply.reasoning and not reply.content.strip():
+            self.reasoning_unclosed += 1
+            log.warning("%s: thinking-on reply stopped with reasoning and no content: joined with a close marker the "
+                        "model did not emit (%d of %d rows)", req.row_id, self.reasoning_unclosed, self.served_rows)
         text = self.fmt.join_turn(reply.reasoning, reply.content, thinking=req.thinking,
                                   closed=not (reply.finish == "length" and not reply.content))
         ids = chat.encode(self.tok, text)

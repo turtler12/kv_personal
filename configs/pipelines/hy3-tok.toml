@@ -1,5 +1,5 @@
-# Hunyuan-1.8B -> Hy3, canonical sup1k_tok; screen9chat at n = 100 (thinking off, zebralogic@on). nu = the preset's 8
-# until the stage-1 sweep (docs/HY3.md) picks one: then the matching sup1k_nu<N>_tok recipe goes here.
+# Hunyuan-1.8B -> Hy3, sup1k_nu10_tok (nu ~30% of the 1.8B's 32 layers); screen9chat at n = 100 (thinking off,
+# zebralogic@on). The stage-1 nu sweep (docs/HY3.md) is read before stage 2.
 evals = ["screen9chat"]
 think = ["off"]
 pass = "screen"
@@ -7,7 +7,7 @@ allow_paid = true   # Hy3 answers + natives on OpenRouter
 
 [[jobs]]
 pair = "hy-1.8b__hy3"
-maps = ["sup1k_tok"]
+maps = ["sup1k_nu10_tok"]
 
 [[plots]]
 name = "hy-1.8b_hy3"

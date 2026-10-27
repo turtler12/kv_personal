@@ -396,10 +396,10 @@ def rope_selfcheck(adapter: ModelAdapter, *, ids: Sequence[int] | None = None, p
         # a slot kept only on a tail of positions by from_slots (short sliding window) round-trips that tail
         shift, rt = _rel(a, b), _rel(a[:, -int(r.shape[1]):], r)
         what = f"{adapter.spec.name} slot {s.name} ({dict(describe(s.rope))})"
-        if shift > tol_shift:
+        if not shift <= tol_shift:     # NaN fails too
             raise RopeSelfCheckError(f"{what}: layer-{layer} content at positions 0 vs {p} differs by {shift:.3e} "
                                      f"(> {tol_shift:g})")
-        if rt > tol_rt:
+        if not rt <= tol_rt:
             raise RopeSelfCheckError(f"{what}: layer-{layer} slot round trip error {rt:.3e} (> {tol_rt:g})")
         report[s.name] = {"rope": describe(s.rope), "shift_err": shift, "round_trip_err": rt}
     return {"position": p, "slots": report}

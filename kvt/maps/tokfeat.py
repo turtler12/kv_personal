@@ -177,5 +177,9 @@ def attach(slots: Slots, adapter: ModelAdapter, ids: Tensor, *, start: int = 0, 
         raise ValueError(f"token features: column {int(cols[-1])} outside the {int(ids.shape[-1])} ids")
     n = len(next(iter(slots.values())))
     per: list[Tensor | None] = [None] * max(n, SHARED_LAYER + 1)
-    per[SHARED_LAYER] = features(table(adapter), ids if ids.ndim == 2 else ids[None], cols, positions, kind=kind)
+    ids = ids if ids.ndim == 2 else ids[None]
+    remap = getattr(adapter, "id_remap", None)     # ids the source embeds as other rows (ModelSpec.input_id_remap)
+    if remap is not None:
+        ids = remap.to(ids.device)[ids]
+    per[SHARED_LAYER] = features(table(adapter), ids, cols, positions, kind=kind)
     return {**slots, KINDS[kind]: per}

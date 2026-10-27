@@ -17,9 +17,11 @@ CANONICAL = {"gqa": "sup1k_tok", "qwen3_5": "sup1k_s2_tok", "mla_dsa": "sup1k_to
 PAIR_CANONICAL = {"ministral-3b__mistral-128b": "sup1k_nu16_tok",    # user F1: its nu-16 twin (one knob: the features)
                   # gemma4_kv: per PAIR (E2B: nu 15 = every own-KV layer)
                   "gemma-4-e2b__gemma-4-31b": "sup1k_nu15_tok",
-                  "gemma-4-e4b__gemma-4-31b": "sup1k_tad_nu4_p128_tok"}   # user 2026-10-24: type bands at nu 4
+                  "gemma-4-e4b__gemma-4-31b": "sup1k_tad_nu4_p128_tok",   # user 2026-10-24: type bands at nu 4
+                  "hy-1.8b__hy3": "sup1k_nu10_tok"}   # user 2026-10-27: nu ~30% of the source's 32 layers
 PLAIN_TWINS = {"sup1k", "sup1k_nu16", "sup1k_s2", "sup1k_nu15_p128"}   # legacy, never in a production pipeline
-TOKEN_RECIPES = {"sup1k_tok", "sup1k_nu16_tok", "sup1k_s2_tok", "smoke_tok", "sup1k_nu15_p128_tok", "sup1k_nu15_tok"}
+TOKEN_RECIPES = {"sup1k_tok", "sup1k_nu16_tok", "sup1k_s2_tok", "smoke_tok", "sup1k_nu15_p128_tok", "sup1k_nu15_tok",
+                 "sup1k_nu10_tok"}
 
 # The live map pipelines (configs/pipelines/archive holds finished ones; smoke checks code paths, not recipes).
 PRODUCTION = ("example", "gemma4", "gemma4-e4b-tok", "qwen3-32b-tok", "qwen3.5-4b-q38-tok", "qwen3.5-2b-q38-tok",

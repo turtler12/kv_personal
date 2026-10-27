@@ -67,6 +67,9 @@ override = { "stage1.nu" = 15, "stage2.stop.patience" = 128 }
 [maps.sup1k_nu15_p128_tok]      # vs sup1k_nu15_p128: + token features
 preset = "kvlingo-32k"
 override = { "stage1.nu" = 15, "stage2.stop.patience" = 128, "stage1.token_features" = "embed_t_tm1" }
+[maps.sup1k_nu10_tok]            # vs sup1k_tok: nu 8 -> 10 (Hy-1.8B: ~30% of its 32 layers)
+preset = "kvlingo-32k"
+override = { "stage1.nu" = 10, "stage1.token_features" = "embed_t_tm1" }
 [maps.sup1k_nu15_tok]            # vs sup1k_nu15: + token features
 preset = "kvlingo-32k"
 override = { "stage1.nu" = 15, "stage1.token_features" = "embed_t_tm1" }

@@ -15,7 +15,7 @@ recipes (`sup1k`, `sup1k_s2`, `sup1k_nu15`, ...) stay defined for finished runs;
 | field | value | note |
 |---|---|---|
 | band | each target (slot, layer) reads the source KV at the `nu` source layers nearest the same relative depth | keys RoPE-free (stripped before, the receiver's RoPE re-applied after) |
-| `nu` | per pair (Qwen3 8; Mistral 16; Qwen3.5 2 blocks; Gemma E2B 15; Gemma E4B type bands nu 4; GLM 8 = the preset's, not swept, kept by the user 2026-10-26; Hy 8 = the preset's until the user picks from the 2-32 sweep) | Qwen3 nu 16 / 28 = tie or worse |
+| `nu` | per pair (Qwen3 8; Mistral 16; Qwen3.5 2 blocks; Gemma E2B 15; Gemma E4B type bands nu 4; GLM 8 = the preset's, not swept, kept by the user 2026-10-26; Hy 10 = ~30% of the 1.8B's layers, user D61) | Qwen3 nu 16 / 28 = tie or worse |
 | `lam` / `center` / `intercept` | 0.01 / false (uncentered, no bias) / none (GLM-5.3 `index` slot: `auto`, the lower held-out NRMSE of with / without) | |
 | `token_features` | `embed_t_tm1`: the SOURCE input-embedding rows of tokens t and t-1 (t-1 = zeros at a sequence start) | lookups only; no receiver forward on the context |
 | docs | the pair's `generic-mix-v4-*` pool (6 families: code, dialogue, web, puzzle, chat, multichat; 48 docs each); 200 train + 32 select in key order | built per pair with its own tokenizer and chat template (`docs/DATA.md`) |
@@ -43,7 +43,7 @@ recipes (`sup1k`, `sup1k_s2`, `sup1k_nu15`, ...) stay defined for finished runs;
 | GLM-4.7-Flash -> GLM-5.3 | MLA | `sup1k_tok` |
 | Gemma-4-E2B -> Gemma-4-31B | gemma4_kv (sliding + full) | `sup1k_nu15_tok` |
 | Gemma-4-E4B -> Gemma-4-31B | gemma4_kv, type bands | `sup1k_tad_nu4_p128_tok` (trained; best step = what patience 4 keeps) |
-| Hunyuan-1.8B -> Hy3 | GQA (Hy3: GQA + MoE) | `sup1k_tok` (nu OPEN: the user picks from the sweep, `docs/HY3.md`) |
+| Hunyuan-1.8B -> Hy3 | GQA (Hy3: GQA + MoE) | `sup1k_nu10_tok` (D61) |
 
 Task-specific maps (Qwen3 only) keep the non-token recipe.
 
@@ -144,4 +144,6 @@ off (canonical) and thinking on (`ruler_vt@on`, diagnostic). GLM-5.3 has no thin
 | D57 | the 1.8B answers inside `<answer>...</answer>`: the scored text drops that wrapper (`ChatFormat.answer_tags`) | agent default, open | |
 | D58 | a whole Hy3 chat unit (stage-1 doc) closes its last assistant turn with eos; Hy3's template leaves a final assistant turn open (a prefill) | agent default, open | |
 | D59 | Hy3 answers + natives on OpenRouter GMICloud bf16 (its only bf16 endpoint); probe: thinking off returns no reasoning, on returns it, prompt tokens == kvt's `hy3` render (29 / 26) | agent default (D40 rule) | |
-| D60 | Hunyuan-1.8B normalises keys AFTER RoPE: slot `k` = RoPE stripped from cache / k_norm.weight (exact: RMS is rotation invariant), re-applied as weight * RoPE(slot) | agent (mechanism) | self-check on the tiny model: 5.7e-3 with the division, 1.4e-1 without |
+| D60 | Hunyuan-1.8B normalises keys AFTER RoPE: slot `k` = RoPE stripped from cache / k_norm.weight (exact: RMS is rotation invariant; dims with \|weight\| < 1e-6 are 0), re-applied as weight * RoPE(slot); its features depend on absolute position, so the source prefills from position 0 | agent (mechanism) | self-check on the tiny model: 5.7e-3 with the division, 1.4e-1 without |
+| D61 | Hy pair stage-1 nu = 10, about 30% of the 1.8B's 32 layers (recipe `sup1k_nu10_tok`); the nu sweep table now carries receiver-native / no-context boundary NLL, paired SE vs the best nu, context gain recovered, map params, and the rule pick (smallest nu within 1 SE of the best) | user (2026-10-27) | `tests/stage1/test_nu_sweep_table.py` |
+| D62 | the 1.8B embeds Hy3's eos 120025 (an untrained placeholder for it) as its own eos 120020 (`input_id_remap`, every source input incl. token features); Hy3's reasoning-mode token 120044 is left as is | user (fix) / evidence (choice) | 96 Hy3 chat docs x 32k: eos remap -0.0117 +- 0.0013 nats; 120044 -> system separator +0.013, -> BOS +0.054, -> newline +0.006 vs the eos remap alone |
