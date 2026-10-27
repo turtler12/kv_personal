@@ -1,0 +1,147 @@
+{
+  "adapter_dir": "/home/ubuntu/qwen_audio_distill_20261027/train/mixed-r1-lr5e5",
+  "adapter_task_gate": "all",
+  "generation": {
+    "do_sample": false,
+    "enable_thinking": false,
+    "max_new_tokens": 64,
+    "mcq_max_new_tokens": 8
+  },
+  "limit": null,
+  "mode": "adapter",
+  "model": {
+    "model_id": "Qwen/Qwen3-1.7B",
+    "name": "1.7B",
+    "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+  },
+  "overall": {
+    "invalid_rate": 0.0,
+    "invalid_rate_ci95": {
+      "high": 0.0,
+      "low": 0.0
+    },
+    "mcq_accuracy": 0.5859375,
+    "mcq_accuracy_ci95": {
+      "high": 0.64453125,
+      "low": 0.5234375
+    },
+    "mcq_n": 256,
+    "n": 256,
+    "qa_exact_match": null,
+    "qa_exact_match_ci95": {
+      "high": null,
+      "low": null
+    },
+    "qa_n": 0,
+    "qa_token_f1": null,
+    "qa_token_f1_ci95": {
+      "high": null,
+      "low": null
+    },
+    "teacher_agreement": 0.6328125,
+    "teacher_agreement_ci95": {
+      "high": 0.6875,
+      "low": 0.578125
+    }
+  },
+  "per_domain": {
+    "mmsu": {
+      "invalid_rate": 0.0,
+      "invalid_rate_ci95": {
+        "high": 0.0,
+        "low": 0.0
+      },
+      "mcq_accuracy": 0.5799086757990868,
+      "mcq_accuracy_ci95": {
+        "high": 0.6438356164383562,
+        "low": 0.5114155251141552
+      },
+      "mcq_n": 219,
+      "n": 219,
+      "qa_exact_match": null,
+      "qa_exact_match_ci95": {
+        "high": null,
+        "low": null
+      },
+      "qa_n": 0,
+      "qa_token_f1": null,
+      "qa_token_f1_ci95": {
+        "high": null,
+        "low": null
+      },
+      "teacher_agreement": 0.6118721461187214,
+      "teacher_agreement_ci95": {
+        "high": 0.6757990867579908,
+        "low": 0.547945205479452
+      }
+    },
+    "openbookqa": {
+      "invalid_rate": 0.0,
+      "invalid_rate_ci95": {
+        "high": 0.0,
+        "low": 0.0
+      },
+      "mcq_accuracy": 0.6216216216216216,
+      "mcq_accuracy_ci95": {
+        "high": 0.7837837837837838,
+        "low": 0.4594594594594595
+      },
+      "mcq_n": 37,
+      "n": 37,
+      "qa_exact_match": null,
+      "qa_exact_match_ci95": {
+        "high": null,
+        "low": null
+      },
+      "qa_n": 0,
+      "qa_token_f1": null,
+      "qa_token_f1_ci95": {
+        "high": null,
+        "low": null
+      },
+      "teacher_agreement": 0.7567567567567568,
+      "teacher_agreement_ci95": {
+        "high": 0.8918918918918919,
+        "low": 0.6216216216216216
+      }
+    }
+  },
+  "per_split": {
+    "id_test": {
+      "invalid_rate": 0.0,
+      "invalid_rate_ci95": {
+        "high": 0.0,
+        "low": 0.0
+      },
+      "mcq_accuracy": 0.5859375,
+      "mcq_accuracy_ci95": {
+        "high": 0.64453125,
+        "low": 0.5234375
+      },
+      "mcq_n": 256,
+      "n": 256,
+      "qa_exact_match": null,
+      "qa_exact_match_ci95": {
+        "high": null,
+        "low": null
+      },
+      "qa_n": 0,
+      "qa_token_f1": null,
+      "qa_token_f1_ci95": {
+        "high": null,
+        "low": null
+      },
+      "teacher_agreement": 0.6328125,
+      "teacher_agreement_ci95": {
+        "high": 0.6875,
+        "low": 0.578125
+      }
+    }
+  },
+  "requested_splits": [
+    "id_test"
+  ],
+  "teacher_jsonl": [
+    "/home/ubuntu/qwen_audio_distill_20261027/teacher/teacher-letter-merged.jsonl"
+  ]
+}

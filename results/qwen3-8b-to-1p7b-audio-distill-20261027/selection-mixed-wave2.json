@@ -1,0 +1,101 @@
+{
+  "rows": [
+    {
+      "eligible": true,
+      "incumbent": true,
+      "mcq_accuracy": 0.609375,
+      "name": "mixed-r1-lr5e5",
+      "qa_exact_match": 0.15789473684210525,
+      "qa_token_f1": 0.30055821371610847
+    },
+    {
+      "best_val_loss": 1.180466969933691,
+      "completed_steps": 140,
+      "eligible": true,
+      "incumbent": false,
+      "mcq_accuracy": 0.60546875,
+      "name": "refine-r1-lr3e5-e2",
+      "qa_exact_match": 0.15789473684210525,
+      "qa_token_f1": 0.2690600237968659
+    },
+    {
+      "best_val_loss": 1.1745943739255773,
+      "completed_steps": 140,
+      "eligible": true,
+      "incumbent": false,
+      "mcq_accuracy": 0.58984375,
+      "name": "refine-r1-lr4e5-e2",
+      "qa_exact_match": 0.15789473684210525,
+      "qa_token_f1": 0.2878319536214273
+    },
+    {
+      "best_val_loss": 1.171698558839816,
+      "completed_steps": 140,
+      "eligible": true,
+      "incumbent": false,
+      "mcq_accuracy": 0.59765625,
+      "name": "refine-r1-lr6e5-e2",
+      "qa_exact_match": 0.12280701754385964,
+      "qa_token_f1": 0.26952217881279666
+    },
+    {
+      "best_val_loss": 1.167661558223676,
+      "completed_steps": 140,
+      "eligible": true,
+      "incumbent": false,
+      "mcq_accuracy": 0.5859375,
+      "name": "refine-r1-lr7e5-e2",
+      "qa_exact_match": 0.12280701754385964,
+      "qa_token_f1": 0.29717282717282717
+    },
+    {
+      "best_val_loss": 1.1610576084142998,
+      "completed_steps": 70,
+      "eligible": true,
+      "incumbent": false,
+      "mcq_accuracy": 0.58984375,
+      "name": "refine-r1-lr5e5-e1",
+      "qa_exact_match": 0.14035087719298245,
+      "qa_token_f1": 0.29379311255741464
+    },
+    {
+      "best_val_loss": 1.1725446817618381,
+      "completed_steps": 160,
+      "eligible": true,
+      "incumbent": false,
+      "mcq_accuracy": 0.6015625,
+      "name": "refine-r1-lr5e5-e3",
+      "qa_exact_match": 0.14035087719298245,
+      "qa_token_f1": 0.2790850864535075
+    },
+    {
+      "best_val_loss": 1.1996018647958961,
+      "completed_steps": 70,
+      "eligible": true,
+      "incumbent": false,
+      "mcq_accuracy": 0.59375,
+      "name": "continue-r1-lr1e5-e1",
+      "qa_exact_match": 0.15789473684210525,
+      "qa_token_f1": 0.29040772601413334
+    },
+    {
+      "best_val_loss": 1.1852358275010615,
+      "completed_steps": 70,
+      "eligible": true,
+      "incumbent": false,
+      "mcq_accuracy": 0.5859375,
+      "name": "continue-r1-lr2e5-e1",
+      "qa_exact_match": 0.15789473684210525,
+      "qa_token_f1": 0.29485950402628286
+    }
+  ],
+  "selection_policy": "incumbent plus refinements; MCQ validation accuracy >= 0.56, then maximize QA validation token F1; tie-break on MCQ accuracy",
+  "winner": {
+    "eligible": true,
+    "incumbent": true,
+    "mcq_accuracy": 0.609375,
+    "name": "mixed-r1-lr5e5",
+    "qa_exact_match": 0.15789473684210525,
+    "qa_token_f1": 0.30055821371610847
+  }
+}

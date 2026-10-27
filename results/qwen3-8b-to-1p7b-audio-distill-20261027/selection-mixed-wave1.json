@@ -1,0 +1,86 @@
+{
+  "rows": [
+    {
+      "best_val_loss": 1.195019818182233,
+      "completed_steps": 140,
+      "eligible": true,
+      "mcq_accuracy": 0.5859375,
+      "name": "mixed-r1-lr2e5",
+      "qa_exact_match": 0.15789473684210525,
+      "qa_token_f1": 0.271268049900773
+    },
+    {
+      "best_val_loss": 1.1718740808435633,
+      "completed_steps": 140,
+      "eligible": true,
+      "mcq_accuracy": 0.609375,
+      "name": "mixed-r1-lr5e5",
+      "qa_exact_match": 0.15789473684210525,
+      "qa_token_f1": 0.30055821371610847
+    },
+    {
+      "best_val_loss": 1.1708226902764054,
+      "completed_steps": 155,
+      "eligible": true,
+      "mcq_accuracy": 0.58984375,
+      "name": "mixed-r2-lr2e5",
+      "qa_exact_match": 0.17543859649122806,
+      "qa_token_f1": 0.28124659474773894
+    },
+    {
+      "best_val_loss": 1.185041942362544,
+      "completed_steps": 155,
+      "eligible": true,
+      "mcq_accuracy": 0.59375,
+      "name": "mixed-r2-lr5e5",
+      "qa_exact_match": 0.15789473684210525,
+      "qa_token_f1": 0.2838515920895784
+    },
+    {
+      "best_val_loss": 1.1662311702023578,
+      "completed_steps": 155,
+      "eligible": true,
+      "mcq_accuracy": 0.59375,
+      "name": "mixed-r2-lr1e4",
+      "qa_exact_match": 0.17543859649122806,
+      "qa_token_f1": 0.2885737506427161
+    },
+    {
+      "best_val_loss": 1.1608733307523063,
+      "completed_steps": 185,
+      "eligible": true,
+      "mcq_accuracy": 0.6015625,
+      "name": "mixed-r4-lr2e5",
+      "qa_exact_match": 0.14035087719298245,
+      "qa_token_f1": 0.24870691220805638
+    },
+    {
+      "best_val_loss": 1.1614795764790307,
+      "completed_steps": 185,
+      "eligible": true,
+      "mcq_accuracy": 0.57421875,
+      "name": "mixed-r4-lr5e5",
+      "qa_exact_match": 0.14035087719298245,
+      "qa_token_f1": 0.2784881388933078
+    },
+    {
+      "best_val_loss": 1.1359615916315513,
+      "completed_steps": 185,
+      "eligible": true,
+      "mcq_accuracy": 0.5859375,
+      "name": "mixed-r4-lr1e4",
+      "qa_exact_match": 0.12280701754385964,
+      "qa_token_f1": 0.2443753322700691
+    }
+  ],
+  "selection_policy": "MCQ validation accuracy >= 0.56, then maximize QA validation token F1; tie-break on MCQ accuracy",
+  "winner": {
+    "best_val_loss": 1.1718740808435633,
+    "completed_steps": 140,
+    "eligible": true,
+    "mcq_accuracy": 0.609375,
+    "name": "mixed-r1-lr5e5",
+    "qa_exact_match": 0.15789473684210525,
+    "qa_token_f1": 0.30055821371610847
+  }
+}

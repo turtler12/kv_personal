@@ -1,0 +1,27 @@
+{
+  "adapter_sha256": "49f01544ad17d8245da165f9f7bff6de1c3f51a744c10a6e1e6c79ac28bbec2b",
+  "metrics": {
+    "id_test": {
+      "invalid_rate": 0.0,
+      "mcq_accuracy": 0.5859375,
+      "n": 256,
+      "qa_exact_match": null,
+      "qa_token_f1": null
+    },
+    "ood_subject": {
+      "invalid_rate": 0.0,
+      "mcq_accuracy": 0.53125,
+      "n": 256,
+      "qa_exact_match": null,
+      "qa_token_f1": null
+    },
+    "ood_task": {
+      "invalid_rate": 0.0,
+      "mcq_accuracy": null,
+      "n": 256,
+      "qa_exact_match": 0.12890625,
+      "qa_token_f1": 0.26671263973551085
+    }
+  },
+  "winner": "mixed-r1-lr5e5"
+}

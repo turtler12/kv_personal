@@ -1,0 +1,24 @@
+{
+  "selection_policy": "MCQ validation accuracy >= 0.56, then maximize QA validation token F1; tie-break on MCQ accuracy",
+  "selected": {
+    "name": "mixed-r1-lr5e5",
+    "adapter_sha256": "49f01544ad17d8245da165f9f7bff6de1c3f51a744c10a6e1e6c79ac28bbec2b",
+    "provenance_sha256": "63fb19ce406b236dd4712df0a63329abbdc72cc8118f5e86cee84ff16ddf6dda",
+    "validation": {
+      "mcq_accuracy": 0.609375,
+      "qa_exact_match": 0.15789473684210525,
+      "qa_token_f1": 0.30055821371610847
+    },
+    "frozen_test": {
+      "id_test_mcq_accuracy": 0.5859375,
+      "ood_subject_mcq_accuracy": 0.53125,
+      "ood_task_qa_exact_match": 0.12890625,
+      "ood_task_qa_token_f1": 0.26671263973551085
+    }
+  },
+  "selection_evidence": [
+    "selection-mixed-wave1.json",
+    "selection-mixed-wave2.json"
+  ],
+  "test_metrics_were_not_used_for_selection": true
+}

@@ -1,0 +1,41 @@
+{
+  "1": {
+    "counts": {
+      "('train', 'mcq', 'mmsu')": 1713,
+      "('train', 'mcq', 'openbookqa')": 287,
+      "('train', 'qa', 'sd-qa')": 240,
+      "('val', 'mcq', 'mmsu')": 216,
+      "('val', 'mcq', 'openbookqa')": 40,
+      "('val', 'qa', 'sd-qa')": 57
+    },
+    "path": "/home/ubuntu/qwen_audio_distill_20261027/teacher/mixed-replay1.jsonl",
+    "rows": 2553,
+    "sha256": "a5125d7d75964d5d682d2bea66cd78edbe00ea8268987ce3817a445046a7214f"
+  },
+  "2": {
+    "counts": {
+      "('train', 'mcq', 'mmsu')": 1713,
+      "('train', 'mcq', 'openbookqa')": 287,
+      "('train', 'qa', 'sd-qa')": 480,
+      "('val', 'mcq', 'mmsu')": 216,
+      "('val', 'mcq', 'openbookqa')": 40,
+      "('val', 'qa', 'sd-qa')": 57
+    },
+    "path": "/home/ubuntu/qwen_audio_distill_20261027/teacher/mixed-replay2.jsonl",
+    "rows": 2793,
+    "sha256": "98779754112b8584e799fc53d6ef0131d1a09b95a796999af901490bcf515680"
+  },
+  "4": {
+    "counts": {
+      "('train', 'mcq', 'mmsu')": 1713,
+      "('train', 'mcq', 'openbookqa')": 287,
+      "('train', 'qa', 'sd-qa')": 960,
+      "('val', 'mcq', 'mmsu')": 216,
+      "('val', 'mcq', 'openbookqa')": 40,
+      "('val', 'qa', 'sd-qa')": 57
+    },
+    "path": "/home/ubuntu/qwen_audio_distill_20261027/teacher/mixed-replay4.jsonl",
+    "rows": 3273,
+    "sha256": "2ba94cf3f4450268fcfc1f38996519a451fcd4ae182256f07117dad8942f40b4"
+  }
+}

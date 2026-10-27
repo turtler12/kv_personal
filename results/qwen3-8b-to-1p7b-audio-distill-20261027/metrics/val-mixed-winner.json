@@ -1,0 +1,177 @@
+{
+  "adapter_dir": "/home/ubuntu/qwen_audio_distill_20261027/train/mixed-r1-lr5e5",
+  "adapter_task_gate": "all",
+  "generation": {
+    "do_sample": false,
+    "enable_thinking": false,
+    "max_new_tokens": 64,
+    "mcq_max_new_tokens": 8
+  },
+  "limit": null,
+  "mode": "adapter",
+  "model": {
+    "model_id": "Qwen/Qwen3-1.7B",
+    "name": "1.7B",
+    "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+  },
+  "overall": {
+    "invalid_rate": 0.0,
+    "invalid_rate_ci95": {
+      "high": 0.0,
+      "low": 0.0
+    },
+    "mcq_accuracy": 0.609375,
+    "mcq_accuracy_ci95": {
+      "high": 0.6640625,
+      "low": 0.546875
+    },
+    "mcq_n": 256,
+    "n": 313,
+    "qa_exact_match": 0.15789473684210525,
+    "qa_exact_match_ci95": {
+      "high": 0.2631578947368421,
+      "low": 0.07017543859649122
+    },
+    "qa_n": 57,
+    "qa_token_f1": 0.30055821371610847,
+    "qa_token_f1_ci95": {
+      "high": 0.405988455988456,
+      "low": 0.20085061137692717
+    },
+    "teacher_agreement": 0.5531367993029335,
+    "teacher_agreement_ci95": {
+      "high": 0.6070239132539452,
+      "low": 0.4975229243599851
+    }
+  },
+  "per_domain": {
+    "mmsu": {
+      "invalid_rate": 0.0,
+      "invalid_rate_ci95": {
+        "high": 0.0,
+        "low": 0.0
+      },
+      "mcq_accuracy": 0.5740740740740741,
+      "mcq_accuracy_ci95": {
+        "high": 0.6435185185185185,
+        "low": 0.5092592592592593
+      },
+      "mcq_n": 216,
+      "n": 216,
+      "qa_exact_match": null,
+      "qa_exact_match_ci95": {
+        "high": null,
+        "low": null
+      },
+      "qa_n": 0,
+      "qa_token_f1": null,
+      "qa_token_f1_ci95": {
+        "high": null,
+        "low": null
+      },
+      "teacher_agreement": 0.5740740740740741,
+      "teacher_agreement_ci95": {
+        "high": 0.6388888888888888,
+        "low": 0.5138888888888888
+      }
+    },
+    "openbookqa": {
+      "invalid_rate": 0.0,
+      "invalid_rate_ci95": {
+        "high": 0.0,
+        "low": 0.0
+      },
+      "mcq_accuracy": 0.8,
+      "mcq_accuracy_ci95": {
+        "high": 0.925,
+        "low": 0.675
+      },
+      "mcq_n": 40,
+      "n": 40,
+      "qa_exact_match": null,
+      "qa_exact_match_ci95": {
+        "high": null,
+        "low": null
+      },
+      "qa_n": 0,
+      "qa_token_f1": null,
+      "qa_token_f1_ci95": {
+        "high": null,
+        "low": null
+      },
+      "teacher_agreement": 0.8,
+      "teacher_agreement_ci95": {
+        "high": 0.925,
+        "low": 0.675
+      }
+    },
+    "sd-qa": {
+      "invalid_rate": 0.0,
+      "invalid_rate_ci95": {
+        "high": 0.0,
+        "low": 0.0
+      },
+      "mcq_accuracy": null,
+      "mcq_accuracy_ci95": {
+        "high": null,
+        "low": null
+      },
+      "mcq_n": 0,
+      "n": 57,
+      "qa_exact_match": 0.15789473684210525,
+      "qa_exact_match_ci95": {
+        "high": 0.2631578947368421,
+        "low": 0.07017543859649122
+      },
+      "qa_n": 57,
+      "qa_token_f1": 0.30055821371610847,
+      "qa_token_f1_ci95": {
+        "high": 0.405988455988456,
+        "low": 0.20085061137692717
+      },
+      "teacher_agreement": 0.30055821371610847,
+      "teacher_agreement_ci95": {
+        "high": 0.4034556087187666,
+        "low": 0.20277208171945016
+      }
+    }
+  },
+  "per_split": {
+    "val": {
+      "invalid_rate": 0.0,
+      "invalid_rate_ci95": {
+        "high": 0.0,
+        "low": 0.0
+      },
+      "mcq_accuracy": 0.609375,
+      "mcq_accuracy_ci95": {
+        "high": 0.6640625,
+        "low": 0.546875
+      },
+      "mcq_n": 256,
+      "n": 313,
+      "qa_exact_match": 0.15789473684210525,
+      "qa_exact_match_ci95": {
+        "high": 0.2631578947368421,
+        "low": 0.07017543859649122
+      },
+      "qa_n": 57,
+      "qa_token_f1": 0.30055821371610847,
+      "qa_token_f1_ci95": {
+        "high": 0.405988455988456,
+        "low": 0.20085061137692717
+      },
+      "teacher_agreement": 0.5531367993029335,
+      "teacher_agreement_ci95": {
+        "high": 0.6070239132539452,
+        "low": 0.4975229243599851
+      }
+    }
+  },
+  "requested_splits": [
+    "val"
+  ],
+  "teacher_jsonl": [
+    "/home/ubuntu/qwen_audio_distill_20261027/teacher/mixed-replay1.jsonl"
+  ]
+}

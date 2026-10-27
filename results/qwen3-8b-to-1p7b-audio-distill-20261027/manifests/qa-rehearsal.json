@@ -1,0 +1,15 @@
+{
+  "answer_token_lengths": {
+    "max": 66,
+    "median": 6,
+    "min": 2
+  },
+  "counts": {
+    "train": 240,
+    "val": 57
+  },
+  "frozen_ood_task_ids": 256,
+  "overlap_ids": 0,
+  "overlap_prompt_hashes": 0,
+  "sha256": "23b8ad00d2643e2a76a189168e6c2b55c018652023a3cea35a7e20fbecfd8c2b"
+}
