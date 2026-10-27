@@ -24,6 +24,8 @@ gpu_memory_utilization = 0.8
 max_model_len = 4096
 inflight = 8
 shm_gb = 1
+build_chunk = 4096
+attempts = 4
 """
 PAIR = "tiny-a__tiny-b"
 

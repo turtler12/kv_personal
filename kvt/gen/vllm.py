@@ -23,6 +23,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from kvt import paths
 from kvt.config.schema import BackendId, LoopConfig, VllmServer
 from kvt.gen.base import GenRequest, GenResult
 from kvt.gen.vllm_slots import request_line, to_result
@@ -36,11 +37,9 @@ __all__ = ["RUN_ENV", "PrefixProducer", "ServerMismatch", "VllmGenerator", "rese
            "served_record"]
 
 log = logging.getLogger(__name__)
-RUN_ENV = "KVT_VLLM_RUN"
-RUN_ROOT = "/dev/shm/kvt_vllm"
+RUN_ENV = paths.ENV_VLLM_RUN
 SERVED = "served.json"
 CONNECTOR_LOG = "connector.jsonl"
-ATTEMPTS = 4
 
 
 class ServerMismatch(RuntimeError):
@@ -49,7 +48,7 @@ class ServerMismatch(RuntimeError):
 
 def run_dir(server: VllmServer) -> Path:
     """The server's run directory (``served.json``, connector log, prefix files): ``$KVT_VLLM_RUN/<name>``."""
-    return Path(os.environ.get(RUN_ENV, RUN_ROOT)) / server.name
+    return paths.vllm_run_root() / server.name
 
 
 def served_record(server: VllmServer) -> dict[str, str] | None:
@@ -68,7 +67,7 @@ def _alive(pid: str | None) -> bool:
 
 def reserved_gpu_bytes(total: Callable[[int], int]) -> dict[int, int]:
     """GPU id -> bytes the live vLLM servers of this host hold (``gpu_memory_utilization`` of ``total(id)``)."""
-    root = Path(os.environ.get(RUN_ENV, RUN_ROOT))
+    root = paths.vllm_run_root()
     out: dict[int, int] = {}
     for path in sorted(root.glob(f"*/{SERVED}")) if root.is_dir() else ():
         try:
@@ -231,7 +230,7 @@ class VllmGenerator:
 
         assert self.http is not None
         last = ""
-        for a in range(ATTEMPTS):
+        for a in range(self.server.attempts):
             try:
                 if self.http.get(f"{self.server.url}/health").status_code == 200:
                     break
@@ -284,7 +283,7 @@ class VllmGenerator:
     def _post(self, body: Mapping[str, Any]) -> tuple[Mapping[str, Any] | None, str | None]:
         assert self.http is not None
         err = None
-        for a in range(ATTEMPTS):
+        for a in range(self.server.attempts):
             try:
                 resp = self.http.post(f"{self.server.url}/v1/completions", json=body)
                 if resp.status_code == 200:
@@ -436,7 +435,6 @@ class VllmGenerator:
 # ------------------------------------------------------------------------------------------------- CLI
 def _snapshot(model: str) -> Path:
     """The local snapshot directory of ``model``'s pinned revision."""
-    from kvt import paths
     from kvt.config.load import load_model
 
     spec = load_model(model)

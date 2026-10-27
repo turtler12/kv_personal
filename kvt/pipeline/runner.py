@@ -289,7 +289,8 @@ class Runner:
                  scheduler: Scheduler, command: Command, ctx: PlanContext | None = None, io: IoWorker | None = None,
                  clock: Callable[[], float] = time.time, tick_s: float = TICK_S, cwd: Path | None = None,
                  env: Mapping[str, str] | None = None, members: Sequence[Member] = (),
-                 gpu_probe: Callable[[int, str | None], dict[int, float]] | None = None) -> None:
+                 gpu_probe: Callable[[int, str | None], dict[int, float]] | None = None,
+                 served_probe: Callable[[], dict[int, float]] | None = None) -> None:
         self.dag, self.rules, self.ledger, self.sched = dag, rules, ledger, scheduler
         self.io, self.clock, self.tick_s = io, clock, tick_s
         self.members = list(members) or [Member(pipeline, ctx, dag, command)]
@@ -298,6 +299,7 @@ class Runner:
             for k in m.dag.steps:
                 self.owner.setdefault(k, m)
         self.gpu_probe = gpu_probe   # None: no busy-GPU check
+        self.served_probe = served_probe   # GB per GPU a live vLLM server holds (None: none)
         self.cwd = paths.repo_root() if cwd is None else cwd
         self.env = dict(env or {})
         self.pod = paths.pod_id()
@@ -727,7 +729,7 @@ class Runner:
         """Mark GPUs holding more than :data:`FOREIGN_GB` without a step of ours as busy."""
         assert self.gpu_probe is not None
         used = self.gpu_probe(self.sched.gpus, os.environ.get("CUDA_VISIBLE_DEVICES"))
-        served = served_gb()   # a live vLLM server's share is ours: steps on it run beside it
+        served = self.served_probe() if self.served_probe else {}   # a live vLLM server's share: steps run beside it
         mine = {g for c in self.children.values() for g in c.gpus}
         busy = {g for g, gb in used.items() if gb - served.get(g, 0.0) > FOREIGN_GB and g not in mine}
         if busy != self.sched.foreign:
@@ -1251,7 +1253,8 @@ def run(pipelines: Sequence[Path], *, plan_only: bool, takeover: bool, kinds: It
             first = team[0]
             r = Runner(dag, pipeline=first.pipeline, rules=rules, ledger=ledger, scheduler=Scheduler(devices.count),
                        command=first.command, ctx=first.ctx, io=io, env={paths.ENV_CONFIGS: str(snap)},
-                       members=team, gpu_probe=gpu_used_gb if devices.mem is not None else None)
+                       members=team, gpu_probe=gpu_used_gb if devices.mem is not None else None,
+                       served_probe=served_gb if devices.mem is not None else None)
             r.start()
             runner = r
             io.start()

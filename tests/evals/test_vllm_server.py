@@ -28,7 +28,7 @@ from kvt_vllm.decode import sampling_kw
 from tests.fakes.fake_adapter import FakeConfig, FakeMlaAdapter
 
 SRV = VllmServer(name="fake-srv", model=MODEL.name, port=1, devices=(0,), gpu_memory_utilization=0.5,
-                 max_model_len=10_000, inflight=4, shm_gb=1.0)
+                 max_model_len=10_000, inflight=4, shm_gb=1.0, build_chunk=4096, attempts=4)
 
 
 @pytest.fixture
@@ -209,7 +209,7 @@ def test_http_errors_stay_pending(roots, served) -> None:  # noqa: ANN001
     g.run(reqs, lambda r: got.append(r), done=frozenset({"r2|first"}))
     by = {r.row_id: r for r in got}
     assert set(by) == {"r0|first", "r1|first"} and by["r1|first"].finish == "error" and "500" in by["r1|first"].error
-    assert sum(b["user"].endswith("r1|first") for b in fake.bodies) == V.ATTEMPTS
+    assert sum(b["user"].endswith("r1|first") for b in fake.bodies) == SRV.attempts
 
 
 def test_stale_server_is_refused(roots, served, tmp_path) -> None:  # noqa: ANN001

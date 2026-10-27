@@ -316,14 +316,15 @@ class VllmServer(_Config):
     max_model_len: int
     inflight: int                    # requests in flight from one step
     shm_gb: float                    # prefix files built ahead of the decode (a lone larger document still runs)
-    build_chunk: int = 4096          # source tokens per mapped-prefix range
+    build_chunk: int                 # source tokens per mapped-prefix range
+    attempts: int                    # tries per health check / request before the row stays pending
     max_num_seqs: int = 0            # 0 = vLLM's default
     host: str = "127.0.0.1"
 
     def _check(self) -> None:
         self._require(bool(self.devices) and len(set(self.devices)) == len(self.devices), f"{self.name}: devices")
         self._require(0.0 < self.gpu_memory_utilization < 1.0, f"{self.name}: gpu_memory_utilization in (0, 1)")
-        self._require(min(self.port, self.max_model_len, self.inflight, self.build_chunk) >= 1
+        self._require(min(self.port, self.max_model_len, self.inflight, self.build_chunk, self.attempts) >= 1
                       and self.shm_gb > 0 and self.max_num_seqs >= 0, f"{self.name}: sizes must be positive")
 
     @property
