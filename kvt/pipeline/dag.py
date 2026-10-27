@@ -481,6 +481,8 @@ class _Builder:
             self.issue("warning", where, f"{UNKNOWN_LENGTHS} ({type(e).__name__}): sized for {want} tokens "
                        "(kvt run re-plans after its restore; the step resizes to its items or fails, never skips)")
         fixed = map_gpu_bytes(pair, arm)
+        if getattr(arm, "source_backend", None) is not None:   # the source prefills on its server: no weights here
+            src = None
         tokens = self._fit_tokens(src, dec, want, pair, tensor_parallel=tensor_parallel, fixed=fixed)
         if tokens < want:
             over = sum(1 for x in needs if x > tokens)
@@ -755,6 +757,8 @@ class _Builder:
                 args = {"eval": spec.id, "pair": pair.name, "arm": arm.label, "items": "eval"}
                 if arm.backend.kind != "hf":   # a serving choice: same step key and result as hf
                     args["backend"] = arm.backend.spec_str()
+                if arm.source_backend is not None:   # likewise
+                    args["source_backend"] = arm.source_backend.spec_str()
                 if arm.kind == "mapped":
                     out = self.result_out(spec, "eval", {"kind": "mapped", "map": self.fit_out(pair, pair.maps[name]),
                                                          "map_dtype": spec.map_dtype, "native_head": True}, tgt)

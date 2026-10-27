@@ -81,6 +81,37 @@ def served_pgids() -> set[int]:
     return out
 
 
+def connect(server: VllmServer, http: httpx.Client, *, check: bool = True,
+            sleep: Callable[[float], None] = time.sleep) -> dict[str, str]:
+    """``served.json`` of the live server after its health check; :class:`ServerMismatch` when it is not this config
+    or this connector code."""
+    from kvt_vllm import code_digest
+
+    last = ""
+    for a in range(server.attempts):
+        try:
+            if http.get(f"{server.url}/health").status_code == 200:
+                break
+            last = "unhealthy"
+        except Exception as e:  # noqa: BLE001 - connection refused while starting
+            last = f"{type(e).__name__}: {e}"
+        sleep(min(30.0, 2.0 ** a))
+    else:
+        raise RuntimeError(f"vLLM server {server.name} at {server.url} is not up ({last}); start it: "
+                           f"scripts/vllm_serve.sh start {server.name}")
+    rec = served_record(server) or {}
+    if not check:
+        return rec
+    want = {"served_model_name": server.model, "max_model_len": str(server.max_model_len), "tp": str(server.tp),
+            "connector": code_digest()}
+    diff = {k: (v, rec.get(k)) for k, v in want.items() if rec.get(k) != v}
+    if diff:
+        raise ServerMismatch(f"vLLM server {server.name} differs from this checkout (want, running): {diff}; "
+                             f"restart it: scripts/vllm_serve.sh stop {server.name}; scripts/vllm_serve.sh start "
+                             f"{server.name}")
+    return rec
+
+
 # ------------------------------------------------------------------------------------------------- prefix files
 @dataclass
 class _Doc:
@@ -191,7 +222,8 @@ class VllmGenerator:
 
     def __init__(self, server: VllmServer, *, tok: Any, loop: LoopConfig, receiver: ModelAdapter | None = None,
                  client: httpx.Client | None = None, is_main: bool | None = None,
-                 agree: Callable[[Any], Any] | None = None, check: bool = True) -> None:
+                 agree: Callable[[Any], Any] | None = None, check: bool = True,
+                 served: Mapping[str, str] | None = None) -> None:
         from kvt.dist import tp
 
         self.server, self.tok, self.loop, self.receiver = server, tok, loop, receiver
@@ -204,6 +236,7 @@ class VllmGenerator:
         self.check = check
         self.dir = run_dir(server)
         self.served: dict[str, str] | None = None
+        self.extra = dict(served or {})   # provenance beyond the server's (a vLLM source)
         self.plugin = None
         if receiver is not None:
             from kvt_vllm import arch
@@ -225,33 +258,8 @@ class VllmGenerator:
 
     # -- the server
     def _connect(self) -> dict[str, str]:
-        """``served.json`` of the live server after its health check; :class:`ServerMismatch` when it is not this
-        config or this connector code."""
-        from kvt_vllm import code_digest
-
         assert self.http is not None
-        last = ""
-        for a in range(self.server.attempts):
-            try:
-                if self.http.get(f"{self.server.url}/health").status_code == 200:
-                    break
-                last = "unhealthy"
-            except Exception as e:  # noqa: BLE001 - connection refused while starting
-                last = f"{type(e).__name__}: {e}"
-            self.sleep(min(30.0, 2.0 ** a))
-        else:
-            raise RuntimeError(f"vLLM server {self.server.name} at {self.server.url} is not up ({last}); start it: "
-                               f"scripts/vllm_serve.sh start {self.server.name}")
-        rec = served_record(self.server) or {}
-        if not self.check:
-            return rec
-        want = {"served_model_name": self.server.model, "max_model_len": str(self.server.max_model_len),
-                "tp": str(self.server.tp), "connector": code_digest()}
-        diff = {k: (v, rec.get(k)) for k, v in want.items() if rec.get(k) != v}
-        if diff:
-            raise ServerMismatch(f"vLLM server {self.server.name} differs from this checkout (want, running): {diff}; "
-                                 f"restart it: scripts/vllm_serve.sh restart {self.server.name}")
-        return rec
+        return connect(self.server, self.http, check=self.check, sleep=self.sleep)
 
     def provenance(self) -> dict[str, str]:
         """What every row served here records."""
@@ -264,7 +272,7 @@ class VllmGenerator:
         except KeyError:
             if self.plugin is not None:
                 out.update(self.plugin.served)
-        return {**out, "server": self.server.name}
+        return {**out, "server": self.server.name, **self.extra}
 
     def body(self, req: GenRequest, kv: str | None, root: Path) -> dict[str, Any]:
         """The ``/v1/completions`` body of ``req`` (``kv`` = its prefix file under ``root``): kvt's sampling profile,

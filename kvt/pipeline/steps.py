@@ -460,8 +460,10 @@ class EvalBody(_Body):
             if ref is None:
                 return None
             backend = ctx.backend(str(a.get("backend", "hf")))
+            src = ctx.backend(str(a["source_backend"])) if "source_backend" in a else None
             return ArmId(kind="mapped", label=label, model=pair.receiver, backend=backend, source=pair.source,
-                         pair=pair.name, map_digest=ref[1], map_dtype=self.spec.map_dtype, map_run_key=ref[0])
+                         pair=pair.name, map_digest=ref[1], map_dtype=self.spec.map_dtype, map_run_key=ref[0],
+                         source_backend=src)
         import json
 
         from kvt import paths

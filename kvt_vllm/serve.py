@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # kvt_vllm importable from a checkout
 
-from kvt_vllm import code_digest  # noqa: E402
+from kvt_vllm import code_digest, revision_of, tokenizer_sha  # noqa: E402
 from kvt_vllm.decode import CONNECTOR, ENGINE_KW, repo_on_path  # noqa: E402
 
 
@@ -40,7 +40,8 @@ def served(a: argparse.Namespace) -> dict[str, str]:
             "gpu": torch.cuda.get_device_name(0), "torch": torch.__version__, "model": str(a.model),
             "served_model_name": a.name, "connector": code_digest(), "max_model_len": str(a.max_model_len),
             "gpu_memory_utilization": str(a.gpu_mem), "devices": a.devices, "vocab": str(text["vocab_size"]),
-            "model_type": str(text.get("model_type") or cfg.get("model_type")), "pid": str(os.getpid())}
+            "model_type": str(text.get("model_type") or cfg.get("model_type")), "pid": str(os.getpid()),
+            "revision": revision_of(a.model), "tokenizer": tokenizer_sha(a.model)}
 
 
 def main(argv: list[str] | None = None) -> int:

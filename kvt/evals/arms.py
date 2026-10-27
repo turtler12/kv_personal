@@ -71,6 +71,7 @@ def resolve_arms(pair: PairConfig, job: JobConfig, spec: EvalSpec, *, maps: Mapp
     selection = job.eval_ids(evals)
     natives = {**pair.backends.natives, **job.natives}
     mapped = native_backend(BackendId.parse(job.mapped or pair.backends.mapped, endpoints, servers), spec)
+    src = BackendId.parse(job.source_backend or pair.backends.source, endpoints, servers)
     out: dict[str, ArmId] = {}
     for text in job.arms:
         ref = ArmRef.parse(text)
@@ -94,7 +95,8 @@ def resolve_arms(pair: PairConfig, job: JobConfig, spec: EvalSpec, *, maps: Mapp
                     raise KeyError(f"{pair.name}: map {name!r} has no fitted artifact")
                 arm = ArmId(kind="mapped", label=label, model=pair.receiver, backend=mapped,
                             source=pair.source, pair=pair.name, map_digest=maps[name].digest,
-                            map_dtype=spec.map_dtype, map_run_key=maps[name].key)
+                            map_dtype=spec.map_dtype, map_run_key=maps[name].key,
+                            source_backend=None if src.kind == "hf" else src)
             else:
                 if name not in controls:
                     raise KeyError(f"{pair.name}: control {name!r} has no trained checkpoint")

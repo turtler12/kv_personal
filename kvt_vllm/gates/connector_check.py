@@ -1,5 +1,6 @@
 """CPU check of KvtInjectConnector on the installed vLLM's base class (vLLM venv, no GPU): scheduler arithmetic ->
-metadata -> worker fill of a tiny 4-layer cache (torch indexer writer) -> rows read back; then a debug dump.
+metadata -> worker fill of a tiny 4-layer cache (torch indexer writer) -> rows read back; then a debug dump; then a
+source capture (blocks held by ``request_finished``, freed by ``get_finished``).
 ``CUDA_VISIBLE_DEVICES= python kvt_vllm/gates/connector_check.py``."""
 
 from __future__ import annotations
@@ -23,13 +24,15 @@ def _config(log: str):  # noqa: ANN202
     from vllm.config import KVTransferConfig
 
     hf = types.SimpleNamespace(num_hidden_layers=N, kv_lora_rank=C, qk_rope_head_dim=R, index_head_dim=D,
-                               index_topk_freq=2, index_skip_topk_offset=2, index_topk_pattern=None)
+                               index_topk_freq=2, index_skip_topk_offset=2, index_topk_pattern=None,
+                               model_type="glm_moe_dsa")
     kt = KVTransferConfig(kv_connector="KvtInjectConnector", kv_connector_module_path="kvt_vllm.inject",
                           kv_role="kv_both", kv_connector_extra_config={"log": log})
     return types.SimpleNamespace(
         parallel_config=types.SimpleNamespace(decode_context_parallel_size=1, prefill_context_parallel_size=1,
-                                              pipeline_parallel_size=1),
-        cache_config=types.SimpleNamespace(cache_dtype="bfloat16"), model_config=types.SimpleNamespace(hf_config=hf),
+                                              pipeline_parallel_size=1, tensor_parallel_size=1),
+        cache_config=types.SimpleNamespace(cache_dtype="bfloat16", enable_prefix_caching=False),
+        model_config=types.SimpleNamespace(hf_config=hf, model="/hub/snapshots/rev"),
         kv_transfer_config=kt)
 
 
@@ -99,6 +102,23 @@ def main() -> int:
         raise AssertionError("n_ctx == prompt must be refused")
     except ValueError:
         pass
+    cap = tmp / "cap.safetensors"
+    creq = types.SimpleNamespace(request_id="r2", kv_transfer_params={"kvt_capture": str(cap), "kvt_capture_n": n_ctx},
+                                 num_prompt_tokens=n_ctx, num_computed_tokens=n_ctx)
+    held, params = sched.request_finished_all_groups(creq, ([7, 2, 10, 4], [1, 5, 3, 0]))
+    assert held is True and params == {"kvt_capture": str(cap)}
+    worker.bind_connector_metadata(sched.build_connector_meta(None))
+    worker.start_load_kv(None)
+    vd.get_tensor_model_parallel_rank = lambda: 0
+    try:
+        worker.wait_for_save()
+    finally:
+        vd.get_tensor_model_parallel_rank = orig
+    assert worker.get_transfer_results({"r2"}).finished_sending == {"r2"}
+    worker.shutdown()
+    c = L.RowsFile(cap)
+    assert c.n == n_ctx and c.slots == ("latent", "rope_k") and c.extra["revision"] == "rev"
+    assert torch.equal(c.get("rope_k", 1, 0, n_ctx), L.vllm_to_hf_rope(kpe[1, :n_ctx], R))
     print("connector check OK")
     return 0
 

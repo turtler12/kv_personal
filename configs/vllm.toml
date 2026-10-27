@@ -15,3 +15,17 @@ inflight = 256
 shm_gb = 96
 build_chunk = 4096
 attempts = 4
+
+# GLM-4.7-Flash as a mapped arm's SOURCE (source_backend, capture only) on one H200 (GPU 1; capture needs TP 1 and no
+# prefix caching): bf16 weights ~60 GB, the bf16 MLA cache ~54 KB per token. GPU 0 stays free for the HF source of
+# kvt_vllm/gates/source_gate.py. shm_gb bounds nothing here (capture files: ~7 GB per 128k-token document).
+["glm4.7-flash-h200"]
+model = "glm4.7-flash"
+port = 8101
+devices = [1]
+gpu_memory_utilization = 0.90
+max_model_len = 202752
+inflight = 4
+shm_gb = 64
+build_chunk = 4096
+attempts = 4
