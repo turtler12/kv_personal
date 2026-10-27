@@ -430,7 +430,7 @@ def _load_vllm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: M
                                            fixed=map_gpu_bytes(pair, arm))
     source = registry.load(models[arm.source], Placement(devices) if lay is None else lay.placement("source"),
                            speed=speed)
-    receiver = registry.layout_only(model, str(source.input_device))
+    receiver = registry.layout_only(model, "cpu")   # mapped ranges collect in host RAM: the server holds the GPUs
     slot_map = SlotMap.load(paths.hot(paths.map_file_rel(pair.name, arm.map_run_key)))
     if slot_map.digest() != arm.map_digest:
         raise ValueError(f"{arm.label}: map digest {slot_map.digest()} != arm digest {arm.map_digest}")
