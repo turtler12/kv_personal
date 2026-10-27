@@ -29,7 +29,7 @@ import json,sys; print(sum(json.loads(l)['exported'] + json.loads(l)['deferred']
   (unset PYTORCH_CUDA_ALLOC_CONF PYTORCH_ALLOC_CONF; source /root/venv-vllm/env.sh >/dev/null
    $VLLM kvt_vllm/decode.py "${DA[@]}" --model "$MODEL" --tp 4) > "$L.decode.$round.log" 2>&1
   rc=$?
-  grep -aE ': [0-9]+/[0-9]+ rows|requests to decode' "$L.decode.$round.log"
+  grep -aE '[0-9]+/[0-9]+ rows|requests to decode' "$L.decode.$round.log"
   [ $rc = 0 ] || { echo "DECODE FAILED round $round (rc $rc)"; exit 1; }
   echo "== round $round ingest $(date +%T)"
   CUDA_VISIBLE_DEVICES= $KVT -m kvt.gen.vllm_slots ingest --pipeline "$PIPE" "${SA[@]}" > "$L.ingest.$round.log" 2>&1 \

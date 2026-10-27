@@ -113,7 +113,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--max-model-len", type=int, default=204800)
     ap.add_argument("--gpu-mem", type=float, default=0.90)
     ap.add_argument("--max-num-seqs", type=int, default=0)
-    ap.add_argument("--batch", type=int, default=64, help="requests per generate call (results flushed after each)")
+    ap.add_argument("--batch", type=int, default=512, help="requests per generate call (results flushed after each)")
     ap.add_argument("--limit", type=int, default=0)
     a = ap.parse_args(argv)
     repo_on_path()
@@ -140,37 +140,37 @@ def main(argv: list[str] | None = None) -> int:
     vocab = int(llm.llm_engine.model_config.get_vocab_size())
     prov = served(a)
     t0, n_tok = time.time(), 0
-    for root, todo in todo_by:
-        for b in range(0, len(todo), a.batch):
-            part = todo[b:b + a.batch]
-            prompts = [TokensPrompt(prompt_token_ids=list(q["prompt_ids"])) for q in part]
-            params = []
-            for q in part:
-                tp = transfer_params(q, root)
-                params.append(SamplingParams(**sampling_kw(q, vocab),
-                                             extra_args=None if tp is None else {"kv_transfer_params": tp}))
-            outs = llm.generate(prompts, params, use_tqdm=False)
-            short = []
+    flat = [(root, q) for root, todo in todo_by for q in todo]   # every dir's rows in the same batches
+    for b in range(0, len(flat), a.batch):
+        part = flat[b:b + a.batch]
+        prompts = [TokensPrompt(prompt_token_ids=list(q["prompt_ids"])) for _, q in part]
+        params = []
+        for root, q in part:
+            tp = transfer_params(q, root)
+            params.append(SamplingParams(**sampling_kw(q, vocab),
+                                         extra_args=None if tp is None else {"kv_transfer_params": tp}))
+        outs = llm.generate(prompts, params, use_tqdm=False)
+        short = []
+        for (root, q), o in zip(part, outs, strict=True):
+            c = o.outputs[0]
+            n_tok += len(c.token_ids)
+            if c.finish_reason != "stop" and len(c.token_ids) < int(q["max_new"]):
+                short.append(q["row_id"])   # not written: a later run decodes it again
+                continue
             with open(root / "results.jsonl", "a") as f:
-                for q, o in zip(part, outs, strict=True):
-                    c = o.outputs[0]
-                    n_tok += len(c.token_ids)
-                    if c.finish_reason != "stop" and len(c.token_ids) < int(q["max_new"]):
-                        short.append(q["row_id"])   # not written: a later run decodes it again
-                        continue
-                    f.write(json.dumps({"row_id": q["row_id"], "digest": q["digest"], "ids": list(c.token_ids),
-                                        "finish_reason": c.finish_reason, "stop_reason": c.stop_reason,
-                                        "prompt_tokens": len(o.prompt_token_ids or ()),
-                                        "num_cached_tokens": getattr(o, "num_cached_tokens", None),
-                                        "served": prov}) + "\n")
-            if short:
-                raise SystemExit(f"vLLM ended {len(short)} rows short of their budget without a stop id: {short[:5]}")
-            bad = check_injections(part, log_root / "connector.jsonl", root)
+                f.write(json.dumps({"row_id": q["row_id"], "digest": q["digest"], "ids": list(c.token_ids),
+                                    "finish_reason": c.finish_reason, "stop_reason": c.stop_reason,
+                                    "prompt_tokens": len(o.prompt_token_ids or ()),
+                                    "num_cached_tokens": getattr(o, "num_cached_tokens", None), "served": prov})
+                        + "\n")
+        if short:
+            raise SystemExit(f"vLLM ended {len(short)} rows short of their budget without a stop id: {short[:5]}")
+        for root in dict.fromkeys(r for r, _ in part):
+            bad = check_injections([q for r, q in part if r == root], log_root / "connector.jsonl", root)
             if bad:
                 raise SystemExit(f"injection check failed (local + injected != n_ctx, or no record) for {bad[:5]}")
-            dt = time.time() - t0
-            print(f"{root.name}: {b + len(part)}/{len(todo)} rows, {n_tok} tokens, {n_tok / max(dt, 1e-9):.1f} tok/s",
-                  flush=True)
+        dt = time.time() - t0
+        print(f"{b + len(part)}/{len(flat)} rows, {n_tok} tokens, {n_tok / max(dt, 1e-9):.1f} tok/s", flush=True)
     return 0
 
 
