@@ -90,8 +90,8 @@ context = 262144
 chars_per_token = 3.8
 
 # Hy3 answers + natives: GMICloud is its only bf16 endpoint (no top_k / stop params; the card has no top_k cut).
-# effort "high" = hy3 chat_options.reasoning_effort; thinking off = reasoning disabled (served as no_think). Gate as the
-# other 262k endpoints.
+# effort "high" = hy3 chat_options.reasoning_effort; thinking off = reasoning disabled (served as no_think). Gate: it
+# lists 262,144 but fails every prompt over ~200k tokens (served up to 191k, refused 207-212k): 200,000, as Novita's.
 ["hy3-gmicloud-bf16"]
 model = "hy3"
 slug = "tencent/hy3"
@@ -103,5 +103,5 @@ thinking_modes = ["on", "off"]
 reasoning_returned = "full"
 rpm = 600
 workers = 24
-context = 262144
+context = 200000
 chars_per_token = 3.8
