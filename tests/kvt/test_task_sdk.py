@@ -136,7 +136,12 @@ def test_project_jsonl_lifecycle_and_package(tmp_path):
     project.train(runner)
     package = project.package()
     assert (package / "task.jsonl").exists()
+    assert (package / "data" / "test.jsonl").exists()
+    assert (package / "project-state.json").exists()
     assert (package / "manifest.json").exists()
+    package_manifest = json.loads((package / "manifest.json").read_text())
+    assert package_manifest["spec"]["variant"] == "B1"
+    assert any(item["path"] == "data/test.jsonl" for item in package_manifest["package_files"])
     reopened = TaskAdapterProject.open(project.root, config_factory=configs, trace_counts={"train": 3, "val": 2})
     assert reopened.spec.name == "demo"
     assert reopened.status()["stage"] == "packaged"

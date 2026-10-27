@@ -355,6 +355,13 @@ class TaskAdapterProject:
         destination.mkdir(parents=True, exist_ok=True)
         if self.source_path.exists():
             shutil.copy2(self.source_path, destination / self.source_path.name)
+        if self.state_path.exists():
+            shutil.copy2(self.state_path, destination / self.state_path.name)
+        for source_dir, name in ((self.root / "data", "data"),
+                                 (self.training.config_dir, "configs"),
+                                 (self.root / "reports", "reports")):
+            if source_dir.exists():
+                shutil.copytree(source_dir, destination / name, dirs_exist_ok=True)
         manifest = self.training.write_manifest([self.state_path, self.source_path])
         manifest["spec"] = asdict(self.spec)
         if self._state().get("stage") not in {"trained", "evaluated", "packaged"}:
@@ -370,6 +377,13 @@ class TaskAdapterProject:
                 manifest["mapper"] = {"path": target.name,
                                       "sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
                                       "config_id": self.mapper_config_id()}
+        package_files = []
+        for path in sorted(destination.rglob("*")):
+            if path.is_file() and path.name != "manifest.json":
+                payload = path.read_bytes()
+                package_files.append({"path": str(path.relative_to(destination)), "bytes": len(payload),
+                                      "sha256": hashlib.sha256(payload).hexdigest()})
+        manifest["package_files"] = package_files
         (destination / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
         self._write_state("packaged", destination=str(destination))
         return destination
