@@ -42,3 +42,14 @@ is right on only 8/40 (below chance). Where Hy3 writes its own tokens (MATH .86)
 
 Thin: stage-1 NLL on 32 tokens; no per-family stage-2 KL; ARC / Zebra row stats at n = 100; few-item RULER categories
 on other pairs.
+
+## ARC resolved: a protocol artifact, not the map (eval-only, same map, n = 200, mapped arms on vllm:hy3-b300)
+| ARC variant | mapped | Hy-1.8B | Hy3 native |
+|---|---|---|---|
+| arc_chat@off (options mapped, bare letter) | .485 (HF engine .425; paired +.06 [-.005, +.125], tie) | .585 | .955 |
+| arc_chat_stem@off (options native) | .900 | .565 | .960 |
+| arc_chat@on (thinking, options mapped) | .955 | .725 | .975 |
+With the options native or with thinking on, the map beats the source by +.335 / +.23 and nearly matches the receiver.
+The loss came from the bare-letter answer read straight off a mapped question + options (it copied the 1.8B's letter).
+arc_chat is the only screen9chat MC eval with its options in the mapped span. RULER (needle values) and ZebraLogic (clue
+details, 24/200 recitation loops; stage-2 targets have none) remain the evals that lose to the source.
