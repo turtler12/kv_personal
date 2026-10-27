@@ -1,7 +1,8 @@
-# GLM-4.7-Flash -> GLM-5.3, canonical sup1k_tok (nu 8); screen9chat thinking on at n = 100 (GLM-5.3 always thinks).
+# GLM-4.7-Flash -> GLM-5.3, canonical sup1k_tok (nu 8); screen9chat thinking on at n = 200 (GLM-5.3 always thinks).
 evals = ["screen9chat"]
 think = ["on"]
 pass = "screen"
+screen_n = 200     # the n = 100 items are its prefix
 allow_paid = true   # GLM-5.3 answers + natives on OpenRouter (Z.AI fp8)
 
 [[jobs]]
