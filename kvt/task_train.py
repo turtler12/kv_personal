@@ -110,11 +110,12 @@ def subprocess_runner(command: CommandSpec, *, cwd: Path, env: Mapping[str, str]
 
 
 class TaskTrainingPlan:
-    """Materialised B0-B4 task training workflow.
+    """Materialised B0-B4 task-adapter training workflow.
 
-    B0 prepares the JSONL task corpus and trace targets. B1 adds ridge, B2 adds
-    HeteroFold, B3 adds KVLingo trace distillation, and B4 trains both learned
-    alternatives. Every fit consumes a fully materialised existing ``RunConfig``.
+    Every variant trains the same KVLingo mapper and changes exactly one knob:
+    B0 is the baseline, B1 uses rank 32, B2 doubles trace length to 2048,
+    B3 doubles training views to 2560, and B4 uses ``kv_nu=4``. Every fit
+    consumes a fully materialised existing ``RunConfig``.
     """
 
     schema_version = 1

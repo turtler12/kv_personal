@@ -41,7 +41,8 @@ def test_variant_ladder_and_explicit_commands(tmp_path):
             config = Path(command.config)
             assert config.exists()
             assert json.loads(config.read_text())["method"] in VARIANT_METHODS[variant]
-    assert counts == [4, 5, 6, 6, 7]
+            assert command.id == "fit:toy:kvlingo"
+    assert counts == [5, 5, 5, 5, 5]
 
 
 def test_fake_runner_resume_log_manifest_and_status(tmp_path):
@@ -59,7 +60,7 @@ def test_fake_runner_resume_log_manifest_and_status(tmp_path):
     records = [json.loads(line) for line in plan.log_path.read_text().splitlines()]
     assert len(records) == 5
     manifest = json.loads(plan.manifest_path.read_text())
-    assert {entry["path"] for entry in manifest["files"]} == {"commands.jsonl", "configs/toy-ridge.json"}
+    assert {entry["path"] for entry in manifest["files"]} == {"commands.jsonl", "configs/toy-b1-kvlingo.json"}
 
 
 def test_failure_stops_and_is_resumable(tmp_path):
@@ -84,11 +85,18 @@ def test_dry_run_records_workflow_without_calling_runner(tmp_path):
 
 def test_project_jsonl_lifecycle_and_package(tmp_path):
     source = tmp_path / "input.jsonl"
-    source.write_text('{"id":"a","context":"doc","question":"q"}\n{"id":"b","context":"doc2"}\n')
+    source.write_text(
+        '{"id":"a","group_id":"g1","context":"doc","query":"q","reference":"a"}\n'
+        '{"id":"b","group_id":"g2","context":"doc2","query":"q","reference":"b"}\n'
+        '{"id":"c","group_id":"g3","context":"doc3","query":"q","reference":"c"}\n'
+        '{"id":"d","group_id":"g4","context":"doc4","query":"q","reference":"d"}\n'
+        '{"id":"e","group_id":"g5","context":"doc5","query":"q","reference":"e"}\n'
+        '{"id":"f","group_id":"g6","context":"doc6","query":"q","reference":"f"}\n'
+    )
     project = TaskAdapterProject.from_jsonl(tmp_path / "project", source, name="demo", bench="toy",
                                             variant="B1", config_factory=configs, trace_counts={"train": 3, "val": 2})
     assert project.status()["stage"] == "ingested"
-    project.prepare()
+    project.prepare(test_size=1)
     runner = FakeRunner()
     project.train(runner)
     package = project.package()
@@ -99,19 +107,15 @@ def test_project_jsonl_lifecycle_and_package(tmp_path):
     assert reopened.status()["stage"] == "packaged"
 
 
-def test_optional_project_and_eval_hooks_are_lazy(tmp_path, monkeypatch):
-    project_module = ModuleType("kvt.task_project")
+def test_optional_eval_hook_is_lazy(tmp_path, monkeypatch):
     eval_module = ModuleType("kvt.task_eval")
     calls = []
-    project_module.prepare_project = lambda project, **kw: calls.append(("prepare", project.spec.name, kw)) or {"ok": 1}
     eval_module.evaluate = lambda project, **kw: calls.append(("evaluate", project.spec.name, kw)) or {"score": .5}
-    monkeypatch.setitem(sys.modules, "kvt.task_project", project_module)
     monkeypatch.setitem(sys.modules, "kvt.task_eval", eval_module)
 
     project = TaskAdapterProject.create(tmp_path, name="hooks", bench="toy", variant="B0", config_factory=configs, trace_counts={"train": 3, "val": 2})
-    project.prepare(seed=3)
     assert project.evaluate(split="test") == {"score": .5}
-    assert calls == [("prepare", "hooks", {"seed": 3}), ("evaluate", "hooks", {"split": "test"})]
+    assert calls == [("evaluate", "hooks", {"split": "test"})]
 
 
 def test_jsonl_rejects_non_objects(tmp_path):
