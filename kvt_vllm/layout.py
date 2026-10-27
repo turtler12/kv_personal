@@ -82,6 +82,16 @@ def layer_of(name: str) -> int:
     return int(m.group(1))
 
 
+def tp_rank_world() -> tuple[int, int]:
+    """This vLLM worker's tensor-parallel (rank, world size); (0, 1) outside a vLLM worker."""
+    try:
+        from vllm.distributed import get_tensor_model_parallel_rank, get_tensor_model_parallel_world_size
+
+        return int(get_tensor_model_parallel_rank()), int(get_tensor_model_parallel_world_size())
+    except (ImportError, AssertionError):
+        return 0, 1
+
+
 # ------------------------------------------------------------------------------------------------- paged cache
 def slots_for(block_ids: Sequence[int], block_size: int, start: int, end: int) -> Tensor:
     """Slot ids (int64) of token positions [start, end) of a request whose blocks are ``block_ids`` (first = position

@@ -1,6 +1,6 @@
 """vLLM decode of kvt prefixes: a KV connector injecting exported caches (``inject``) through per-architecture cache
-plugins (``arch``, ``mla_dsa``), the shared on-disk layout (``layout``), the server launcher (``serve``), the old batch
-driver (``decode``) and GPU gates (``gates/``). Never imports ``kvt``."""
+plugins (``arch``, ``mla_dsa``, ``gqa``), the shared on-disk layout (``layout``), the server launcher (``serve``), the
+old batch driver (``decode``) and GPU gates (``gates/``). Never imports ``kvt``."""
 
 from __future__ import annotations
 

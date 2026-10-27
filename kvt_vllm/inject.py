@@ -231,22 +231,19 @@ class KvtInjectConnector(KVConnectorBase_V1, SupportsHMA):
         return None
 
     def wait_for_save(self) -> None:
-        """Rank 0 writes this step's debug dumps (after its forward wrote the rows) and copies each capture's rows to
-        host memory for the writer thread (captures run at TP 1), then reports them saved."""
+        """Write this step's debug dumps after its forward wrote the rows (the plugin picks the ranks) and copy each
+        capture's rows to host memory for the writer thread (captures run at TP 1), then report them saved."""
         dumps, self._dump_now = self._dump_now, {}
         caps, self._capture_now = self._capture_now, {}
         if not dumps and not caps:
             return
-        from vllm.distributed import get_tensor_model_parallel_rank
-
-        if get_tensor_model_parallel_rank() == 0:
-            assert self.kv_caches is not None
-            if torch.cuda.is_available():
-                torch.cuda.synchronize()
-            for d in dumps.values():
-                self.layout.dump(self.kv_caches, d.path, self._slots(d.block_ids, d.n))
-            for c in caps.values():
-                self._capture(c)
+        assert self.kv_caches is not None
+        if torch.cuda.is_available():
+            torch.cuda.synchronize()
+        for d in dumps.values():
+            self.layout.dump(self.kv_caches, d.path, self._slots(d.block_ids, d.n))
+        for c in caps.values():
+            self._capture(c)
         self._saved.update(caps)
 
     def _slots(self, block_ids: tuple[tuple[int, ...], ...], n: int) -> list[torch.Tensor]:

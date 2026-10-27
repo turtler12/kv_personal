@@ -23,6 +23,7 @@ from kvt_vllm.layout import (
     read_index,
     read_mla,
     save_kv,
+    tp_rank_world,
     vllm_index_layers,
     vllm_to_hf_rope,
     write_index,
@@ -138,7 +139,10 @@ class MlaDsaCache:
         f.close()
 
     def dump(self, kv_caches: Mapping[str, Tensor], path: str, slots: Sequence[Tensor]) -> None:
-        """Save a request's rows at ``slots`` (one tensor per cache group) as a cache file."""
+        """Save a request's rows at ``slots`` (one tensor per cache group) as a cache file (TP rank 0; the MLA cache
+        is replicated)."""
+        if tp_rank_world()[0] != 0:
+            return
         lat: list[Tensor | None] = [None] * self.n_layers
         kpe: list[Tensor | None] = [None] * self.n_layers
         ix: dict[int, Tensor] = {}
