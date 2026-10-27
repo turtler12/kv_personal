@@ -15,3 +15,10 @@ n = 100). GLM was removed from the b300 (weights + stats deleted; maps / results
    weights again (`kvt weights --model glm5.3` / `glm4.7-flash`; GLM-5.3 natives on OpenRouter Z.AI) and runs after
    Hy on the same b300 (one runner: `kvt up hy3-tok.toml glm-tok.toml`, GLM's checkout is lily /root/kvc: coordinate
    by running GLM from its own pipeline file at lily, not the hy3 branch).
+
+## Review round 1 (05:25-05:40 UTC): open questions for the user
+* Stage-1 chat units render with the thinking-off head (`reasoning_effort:no_think`) but carry full reasoning blocks
+  (every pair's `unit_text` does this; Qwen3.8 alike). Changing it = re-pin the pool + redo stats. Kept for parity.
+* Thinking-on stage-2 answers hit the 1,024 cap before `</think>` (puzzle 274/276, chat ~40%): the shared cap (D12).
+* No local native-Hy3 eval control (natives on GMICloud); the nu sweep's receiver-native NLL is the local check.
+* Fixed: GMICloud fails prompts > ~200k tokens -> hy3-gmicloud-bf16 gate 200,000 (6eb773a), items skipped for every arm.
