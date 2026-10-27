@@ -1809,6 +1809,12 @@
    "dataset": "zebralogic",
    "globals": "52512d549d7b1f91",
    "protocol": "185c6d5ac9041451"
+  },
+  "zebralogic_long@on": {
+   "bench": "zebralogic",
+   "dataset": "zebralogic_long",
+   "globals": "52512d549d7b1f91",
+   "protocol": "fb52e5d7ebdcccdb"
   }
  },
  "globals": "4a25fe830131b088",
@@ -9270,6 +9276,7 @@
   "hy3-debug": "4d7c74aaca167b16",
   "hy3-natives": "e48f4daca8f59d1f",
   "hy3-tok": "1637f306eaf232d7",
+  "hy3-zebra16k": "ba050028b16db7fa",
   "ladder-qwen1.7b": "bb9df27c02ee311c",
   "ladder-qwen1.7b-longctx": "feb1c721738f3a12",
   "mc-loop-8b": "a24cbc5f889115d6",

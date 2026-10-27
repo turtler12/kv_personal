@@ -45,3 +45,34 @@ task_splits = false
 answer_pattern = 'Answer:\s*\**\s*\(?([A-J])\b'
 boxed_fallback = true
 
+
+# zebralogic@on with a 16k retry budget: the same items, prompt and thinking; only the out-of-budget retry is longer.
+[zebralogic_long]
+input = "short"
+output = "long"
+bench = "zebralogic"
+modes = ["on"]
+label = "ZebraLogic (16k)"
+chance = "none"
+n = 200
+split = "ctx"
+order = "bench"
+score_after_think = false
+data = ["eval-raw"]
+[zebralogic_long.prompt]
+context = "Solve the following logic puzzle.\n\n{puzzle}"
+question = "Question: {question}"
+strip_before_instruction = false
+
+[zebralogic_long.on]
+mode = "generate"
+format = "chat"
+sampling = "think"
+budget_first = 4096
+budget_retry = 16384
+scorer = "letter"
+task_splits = false
+[zebralogic_long.on.prompt]
+chat_instruction = "\n\nAnswer with the letter of the correct option, in the form \"Answer: X\"."
+answer_pattern = 'Answer:\s*\**\s*\(?([A-J])\b'
+boxed_fallback = true

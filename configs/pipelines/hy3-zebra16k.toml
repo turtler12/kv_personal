@@ -1,0 +1,17 @@
+# Hy-1.8B -> Hy3 eval-only: ZebraLogic thinking on with a 16k retry budget (zebralogic_long) for every arm, next to
+# zebralogic@on (8k); the map is sup1k_nu10_tok (no new fit), mapped arms on the Hy3 vLLM server.
+evals = ["zebralogic", "zebralogic_long"]
+think = ["on"]
+pass = "screen"
+screen_n = 200     # the hy3-tok items
+allow_paid = true   # Hy3 natives on OpenRouter
+
+[[jobs]]
+pair = "hy-1.8b__hy3"
+maps = ["sup1k_nu10_tok"]
+mapped = "vllm:hy3-b300"
+
+[[plots]]
+name = "hy-1.8b_hy3-zebra16k"
+pairs = ["hy-1.8b__hy3"]
+arms = ["natives", "generic"]
