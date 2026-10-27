@@ -1,0 +1,10 @@
+# Hy natives only, before the GPU run: the 1.8B source (local hf) and Hy3 + its q-only control (OpenRouter) on
+# screen9chat (n = 100). Same result keys as hy3-tok's native arms.
+allow_paid = true
+evals = ["screen9chat"]
+think = ["off"]
+pass = "screen"
+
+[[jobs]]
+pair = "hy-1.8b__hy3"
+arms = ["native:source", "native:receiver", "qonly:receiver"]
