@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import importlib
 import json
+import os
+import re
 import shutil
 import time
 from dataclasses import asdict, dataclass
@@ -23,7 +25,7 @@ from .task_train import Runner, TaskTrainingPlan, subprocess_runner
 class TaskAdapterSpec:
     name: str
     bench: str
-    variant: str = "B4"
+    variant: str = "B0"
     prefill: str = "1.7B"
     decode: str = "8B"
 
@@ -57,9 +59,16 @@ class TaskAdapterProject:
         )
 
     @classmethod
-    def create(cls, root: str | Path, *, name: str, bench: str, variant: str = "B4",
+    def create(cls, root: str | Path, *, name: str, bench: str | None = None, variant: str = "B0",
                prefill: str = "1.7B", decode: str = "8B", config_factory: Any = None,
                trace_counts: Mapping[str, int] | None = None) -> "TaskAdapterProject":
+        bench = bench or "user_" + re.sub(r"[^a-z0-9_]+", "_", name.casefold()).strip("_")
+        if not bench.startswith("user_") and config_factory is None:
+            # Built-in benchmark names are allowed, but arbitrary product data
+            # must use the explicit user namespace to avoid shadowing a corpus.
+            from .taskdata import TASK_BENCHES
+            if bench not in TASK_BENCHES:
+                raise ValueError("custom task bench names must start with 'user_'")
         project = cls(root, TaskAdapterSpec(name, bench, variant, prefill, decode), config_factory=config_factory,
                       trace_counts=trace_counts)
         project.root.mkdir(parents=True, exist_ok=True)
@@ -76,7 +85,7 @@ class TaskAdapterProject:
 
     @classmethod
     def from_jsonl(cls, root: str | Path, source: str | Path, *, name: str, bench: str,
-                   variant: str = "B4", prefill: str = "1.7B", decode: str = "8B",
+                   variant: str = "B0", prefill: str = "1.7B", decode: str = "8B",
                    config_factory: Any = None, trace_counts: Mapping[str, int] | None = None) -> "TaskAdapterProject":
         project = cls.create(root, name=name, bench=bench, variant=variant, prefill=prefill,
                              decode=decode, config_factory=config_factory, trace_counts=trace_counts)
@@ -102,6 +111,8 @@ class TaskAdapterProject:
     def ingest_jsonl(self, source: str | Path | Iterable[Mapping[str, Any]]) -> Path:
         """Validate and store task rows. Each row must be a JSON object."""
 
+        from .task_project import TaskRow
+
         self.source_path.parent.mkdir(parents=True, exist_ok=True)
         rows: list[Mapping[str, Any]] = []
         if isinstance(source, (str, Path)):
@@ -111,9 +122,9 @@ class TaskAdapterProject:
                 value = json.loads(line)
                 if not isinstance(value, dict):
                     raise ValueError(f"JSONL row {number} is not an object")
-                rows.append(value)
+                rows.append(TaskRow.from_dict(value).to_dict())
         else:
-            rows = list(source)
+            rows = [TaskRow.from_dict(row).to_dict() for row in source]
             if any(not isinstance(row, Mapping) for row in rows):
                 raise ValueError("every JSONL row must be a mapping")
         with self.source_path.open("w") as stream:
@@ -141,12 +152,45 @@ class TaskAdapterProject:
                 return hook(self, **kwargs)
         return None
 
-    def prepare(self, **kwargs: Any) -> dict[str, Any]:
-        """Compose with ``kvt.task_project`` when available, otherwise prepare the local layout."""
+    def _materialize_taskdata(self, *, thinking: bool, max_new: int) -> Path:
+        """Write the immutable split manifest consumed by existing kvt fit/generation paths."""
+        from .task_project import load_jsonl, write_json_atomic
+        from .taskdata import task_file
 
-        self.root.mkdir(parents=True, exist_ok=True)
-        result = self._hook("kvt.task_project", ("prepare_project", "prepare"), **kwargs)
-        return self._write_state("prepared", composed=result is not None)
+        docs: list[dict[str, Any]] = []
+        rows: dict[str, list[dict[str, Any]]] = {"train": [], "val": [], "test": []}
+        seen_docs: dict[str, tuple[str, str]] = {}
+        for split in rows:
+            for row in load_jsonl(self.root / "data" / f"{split}.jsonl"):
+                prior = seen_docs.get(row.group_id)
+                if prior is not None and prior[0] != row.context:
+                    raise ValueError(f"group {row.group_id!r} has multiple contexts; group_id must identify one document")
+                if prior is None:
+                    seen_docs[row.group_id] = (row.context, split)
+                    docs.append({"doc_id": row.group_id, "context": row.context, "split": split})
+                rows[split].append({"id": row.id, "doc_id": row.group_id, "question": row.query,
+                                    "answer": row.reference or "", **({"metadata": row.metadata} if row.metadata else {})})
+        record = {"bench": self.spec.bench, "version": "v1", "seed": 0, "thinking": thinking,
+                  "max_new": max_new, "eval_bench": f"{self.spec.bench}_eval", "docs": docs, **rows,
+                  "dropped_eval_overlap_docs": [], "dropped_too_long_docs": []}
+        path = task_file(self.spec.bench)
+        write_json_atomic(path, record)
+        return path
+
+    def prepare(self, *, test_size: int = 100, seed: int = 0, thinking: bool = True,
+                max_new: int = 4096) -> dict[str, Any]:
+        """Validate, split, and materialise user data for the native KVT pipeline."""
+
+        from .task_project import ProjectConfig, TaskProject
+
+        if not self.source_path.exists():
+            raise FileNotFoundError(f"ingest data before prepare: {self.source_path}")
+        core = TaskProject.create(self.root, ProjectConfig(name=self.spec.name))
+        manifest = core.prepare(self.source_path, test_size=test_size, seed=seed)
+        taskdata = self._materialize_taskdata(thinking=thinking, max_new=max_new)
+        self._write_state("prepared", dataset_hash=manifest.dataset_hash, taskdata=str(taskdata),
+                          test_size=test_size, thinking=thinking, max_new=max_new)
+        return {"manifest": manifest.to_dict(), "taskdata": str(taskdata)}
 
     def train(self, runner: Runner = subprocess_runner, *, dry_run: bool = False,
               resume: bool = True) -> list[Any]:

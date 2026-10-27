@@ -360,6 +360,8 @@ def nothink_budget(bench: str) -> int | None:
     (or not registered): the 1013 trace recipe (max_new = trace_tokens + 64)."""
     from .reason import REASON_BENCHES
     from . import reason_benches  # noqa: F401
+    if bench.startswith("user_"):
+        from . import user_task_benches  # noqa: F401
 
     b = REASON_BENCHES.get(f"{bench}_task_train")
     return None if b is None or b.thinking else int(b.max_new)

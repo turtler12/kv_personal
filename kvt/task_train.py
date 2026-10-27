@@ -14,16 +14,18 @@ import shlex
 import subprocess
 import sys
 import time
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping
 
 VARIANT_METHODS: dict[str, tuple[str, ...]] = {
-    "B0": (),
-    "B1": ("ridge",),
-    "B2": ("ridge", "heterofold"),
-    "B3": ("ridge", "kvlingo"),
-    "B4": ("ridge", "heterofold", "kvlingo"),
+    # Every product variant is a complete KVLingo task adapter. The variants
+    # are one-knob training contrasts, not progressively larger method menus.
+    "B0": ("kvlingo",),
+    "B1": ("kvlingo",),
+    "B2": ("kvlingo",),
+    "B3": ("kvlingo",),
+    "B4": ("kvlingo",),
 }
 
 
@@ -155,8 +157,19 @@ class TaskTrainingPlan:
         for method in methods:
             if method not in available:
                 raise KeyError(f"config factory did not provide {method!r}")
-            path = self.config_dir / f"{self.bench}-{method}.json"
-            _json_dump(path, _normalise_config(available[method]))
+            value = available[method]
+            if method == "kvlingo" and hasattr(value, "learned"):
+                learned = value.learned
+                if learned is None:
+                    raise ValueError("kvlingo task config has no learned stage")
+                views = 1280 if self.variant != "B3" else 2560
+                rank = 32 if self.variant == "B1" else learned.rank
+                trace_tokens = 2048 if self.variant == "B2" else learned.trace_tokens
+                learned = replace(learned, rank=rank, trace_tokens=trace_tokens, continuation=trace_tokens,
+                                  steps=views // learned.eff_batch)
+                value = replace(value, learned=learned, kv_nu=4 if self.variant == "B4" else value.kv_nu)
+            path = self.config_dir / f"{self.bench}-{self.variant.lower()}-{method}.json"
+            _json_dump(path, _normalise_config(value))
             paths[method] = path
         return paths
 
@@ -169,7 +182,8 @@ class TaskTrainingPlan:
 
     def commands(self, *, materialize: bool = True) -> list[CommandSpec]:
         configs = self.materialize_configs() if materialize else {
-            method: self.config_dir / f"{self.bench}-{method}.json" for method in VARIANT_METHODS[self.variant]
+            method: self.config_dir / f"{self.bench}-{self.variant.lower()}-{method}.json"
+            for method in VARIANT_METHODS[self.variant]
         }
         commands = [CommandSpec(
             id=f"taskdata:{self.bench}", phase="corpus",
@@ -181,11 +195,13 @@ class TaskTrainingPlan:
             argv=(self.python, "-m", "kvt.taskdata", "stats", self.bench),
         ))
         for split in ("train", "val"):
+            trace_tokens = 2048 if self.variant == "B2" else 1024
             commands.append(CommandSpec(
                 id=f"trace:{self.bench}:{split}", phase="traces",
                 argv=(self.python, "-m", "kvt.reason", "--bench", f"{self.bench}_task_{split}",
                       "--prefill", self.prefill, "--decode", self.decode, "--arms", "B", "--examples",
-                      str(self._trace_count(split)), "--seed", "0", "--max-new", "1088", "--alloc-new", "4096",
+                      str(self._trace_count(split)), "--seed", "0", "--max-new", str(trace_tokens + 64),
+                      "--alloc-new", str(max(4096, trace_tokens + 64)),
                       "--batch", "auto"),
             ))
         for method, config_path in configs.items():

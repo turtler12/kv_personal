@@ -197,6 +197,28 @@ def build_parser() -> argparse.ArgumentParser:
     p_plot.add_argument("--benchmarks", nargs="+", default=["piqa", "hellaswag"])
     p_plot.add_argument("--models", nargs="+", default=["0.6B", "1.7B", "4B"])
     p_plot.add_argument("--out-dir", default=None, help="default: $KVT_PLOT_ROOT, else $KVT_ROOT/plots")
+
+    p_task = sub.add_parser("task-adapter", help="prepare, train, and package a user task-specific KV adapter")
+    task_sub = p_task.add_subparsers(dest="task_action", required=True)
+    p = task_sub.add_parser("init", help="create a task-adapter project")
+    p.add_argument("--project", required=True)
+    p.add_argument("--name", required=True)
+    p.add_argument("--bench", default=None, help="default: user_<normalised name>")
+    p.add_argument("--variant", choices=["B0", "B1", "B2", "B3", "B4"], default="B0")
+    p = task_sub.add_parser("prepare", help="validate JSONL, make group-disjoint splits, and publish task data")
+    p.add_argument("--project", required=True)
+    p.add_argument("--data", required=True)
+    p.add_argument("--test-size", type=int, default=100)
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--thinking", action=argparse.BooleanOptionalAction, default=True)
+    p.add_argument("--max-new", type=int, default=4096)
+    for action in ("plan", "train", "status", "package"):
+        p = task_sub.add_parser(action)
+        p.add_argument("--project", required=True)
+        if action == "train":
+            p.add_argument("--no-resume", action="store_true")
+        if action == "package":
+            p.add_argument("--destination", default=None)
     return parser
 
 
@@ -340,6 +362,28 @@ def learn_stage_configs(args: Any) -> tuple[Any, Any]:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.command == "task-adapter":
+        from .task_sdk import TaskAdapterProject
+
+        if args.task_action == "init":
+            project = TaskAdapterProject.create(args.project, name=args.name, bench=args.bench, variant=args.variant)
+            result: Any = project.status()
+        else:
+            project = TaskAdapterProject.open(args.project)
+            if args.task_action == "prepare":
+                project.ingest_jsonl(args.data)
+                result = project.prepare(test_size=args.test_size, seed=args.seed, thinking=args.thinking,
+                                         max_new=args.max_new)
+            elif args.task_action == "plan":
+                result = [command.to_dict() for command in project.training.commands()]
+            elif args.task_action == "train":
+                result = [record.to_dict() for record in project.train(resume=not args.no_resume)]
+            elif args.task_action == "package":
+                result = {"package": str(project.package(args.destination))}
+            else:
+                result = project.status()
+        print(json.dumps(result, indent=None if args.json else 2, sort_keys=True))
+        return 0
     if getattr(args, "out_dir", "x") is None:  # plots: explicit env, never a stale hard-coded path
         import os
 
