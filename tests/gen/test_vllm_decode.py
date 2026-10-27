@@ -29,14 +29,16 @@ def test_sampling_kw() -> None:
 
 def test_transfer_params_and_injection_check(tmp_path) -> None:  # noqa: ANN001
     p = transfer_params(_q(), tmp_path)
-    assert p == {"kvt_kv": str((tmp_path / "kv/a.safetensors").resolve()), "kvt_n_ctx": 2, "kvt_row": "it1|first"}
+    tag = f"{tmp_path.name}/it1|first"
+    assert p == {"kvt_kv": str((tmp_path / "kv/a.safetensors").resolve()), "kvt_n_ctx": 2, "kvt_row": tag}
     assert transfer_params(_q(kv=None), tmp_path) is None
     log = tmp_path / "c.jsonl"
     reqs = [_q(), _q(row_id="it2|first"), _q(row_id="it3|first", kv=None)]
-    log.write_text(json.dumps({"row": "it1|first", "local": 0, "injected": 2, "n_ctx": 2}) + "\n"
-                   + json.dumps({"row": "it2|first", "local": 0, "injected": 1, "n_ctx": 2}) + "\n")
-    assert check_injections(reqs, log) == ["it2|first"]
-    assert check_injections(reqs[:1], tmp_path / "none.jsonl") == ["it1|first"]
+    log.write_text(json.dumps({"row": tag, "local": 0, "injected": 2, "n_ctx": 2}) + "\n"
+                   + json.dumps({"row": f"{tmp_path.name}/it2|first", "local": 0, "injected": 1, "n_ctx": 2}) + "\n"
+                   + json.dumps({"row": "other/it2|first", "local": 0, "injected": 2, "n_ctx": 2}) + "\n")
+    assert check_injections(reqs, log, tmp_path) == ["it2|first"]   # another dir's record does not count
+    assert check_injections(reqs[:1], tmp_path / "none.jsonl", tmp_path) == ["it1|first"]
 
 
 def test_coarse_kl_is_a_lower_bound() -> None:
