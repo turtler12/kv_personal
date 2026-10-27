@@ -1,0 +1,304 @@
+"""A mapped arm's source prefilled on a long-lived vLLM server (``configs/vllm.toml``, ``source_backend``):
+:class:`VllmSource` is a drop-in for the HF source adapter in :func:`kvt.maps.bridge.mapped_prefix`. Per document it
+asks the server once (``/v1/completions``, one token, ``kvt_capture`` params), reads the rows file the connector's
+cache plugin writes (``kvt_vllm.layout.RowsFile``) and yields the adapter's RoPE-free slots range by range; token
+features read the embedding table, loaded alone from the checkpoint."""
+
+from __future__ import annotations
+
+import json
+import os
+import time
+import uuid
+from collections.abc import Callable, Iterator, Mapping
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+import torch
+from torch import Tensor, nn
+
+from kvt import paths
+from kvt.config.schema import ModelSpec, VllmServer
+from kvt.models.base import CacheSpec, ForwardOut, Slots
+
+if TYPE_CHECKING:
+    import httpx
+
+    from kvt.maps.artifact import SlotMap
+
+__all__ = ["CAPTURE_DIR", "VllmSource", "check_map", "embedding", "snapshot"]
+
+CAPTURE_DIR = "capture"
+"""Capture files under the server's run directory."""
+
+
+def snapshot(spec: ModelSpec) -> Path:
+    """The local checkpoint directory of ``spec``'s pinned revision."""
+    if Path(spec.hf_id).is_dir():
+        return Path(spec.hf_id)
+    org, name = spec.hf_id.split("/", 1)
+    return paths.weights_cache(spec.hf_cache) / f"models--{org}--{name}" / "snapshots" / spec.revision
+
+
+def _spec_tokenizer(spec: ModelSpec) -> Path:
+    """The directory holding ``spec``'s pinned ``tokenizer.json``."""
+    if Path(spec.tokenizer_id).is_dir():
+        return Path(spec.tokenizer_id)
+    from huggingface_hub import hf_hub_download
+
+    return Path(hf_hub_download(spec.tokenizer_id, "tokenizer.json", revision=spec.tokenizer_revision,
+                                cache_dir=str(paths.weights_cache(spec.hf_cache)))).parent
+
+
+def embedding(spec: ModelSpec, device: str | torch.device = "cpu") -> Tensor:
+    """The input embedding table [V, d] of ``spec``'s checkpoint as stored (the HF adapter's own weight)."""
+    from safetensors import safe_open
+
+    root = snapshot(spec)
+    index = root / "model.safetensors.index.json"
+    names = json.loads(index.read_text())["weight_map"] if index.is_file() else None
+    if names is None:
+        with safe_open(str(root / "model.safetensors"), framework="pt") as f:
+            names = {k: "model.safetensors" for k in f.keys()}
+    keys = sorted((k for k in names if k.endswith("embed_tokens.weight")), key=len)
+    if not keys:
+        raise KeyError(f"{spec.name}: no embed_tokens.weight in {root}")
+    with safe_open(str(root / names[keys[0]]), framework="pt", device="cpu") as f:
+        return f.get_tensor(keys[0]).to(device)
+
+
+class _Embeddings(nn.Module):
+    """``model.get_input_embeddings()`` of a weightless source (what :func:`kvt.maps.tokfeat.table` reads)."""
+
+    def __init__(self, load: Callable[[], Tensor]) -> None:
+        super().__init__()
+        self._load, self._emb = load, None
+
+    def get_input_embeddings(self) -> nn.Embedding:
+        if self._emb is None:
+            self._emb = nn.Embedding.from_pretrained(self._load(), freeze=True)
+        return self._emb
+
+
+def check_map(slot_map: SlotMap, captured: tuple[str, ...], spec: ModelSpec) -> None:
+    """Every source slot ``slot_map`` reads is captured by the server's cache plugin or is a token feature; else a
+    ValueError naming the slot."""
+    from kvt.maps import tokfeat
+
+    reads = {slot for lm in slot_map.layers for _layer, slot in lm.inputs}
+    missing = sorted(reads - set(captured) - set(tokfeat.KINDS.values()))
+    if missing:
+        raise ValueError(f"{spec.name}: the map reads source slots {missing} that vLLM's KV cache does not hold (the "
+                         f"cache plugin captures {list(captured)}); this map cannot take its source from vLLM")
+
+
+class VllmSource:
+    """The source adapter surface of :func:`kvt.maps.bridge.mapped_prefix` / :class:`kvt.evals.arms.MappedPrefix` /
+    :mod:`kvt.maps.tokfeat` on a running server of ``server``; the slot schema is the source adapter's cache spec.
+    Rows sit on ``device``."""
+
+    weightless = False
+    prefill_chunk: int | None = None
+
+    def __init__(self, server: VllmServer, spec: ModelSpec, *, device: str | torch.device = "cpu",
+                 client: httpx.Client | None = None, check: bool = True, poll_s: float = 0.05,
+                 wait_s: float = 1800.0, cache: CacheSpec | None = None) -> None:
+        from kvt.models import registry
+        from kvt.models.rope import RotaryCodec
+
+        if server.model != spec.name:
+            raise ValueError(f"vLLM server {server.name} serves {server.model}, not the source {spec.name}")
+        self.server, self.spec, self.check = server, spec, check
+        self.kind = registry.adapter_class(spec.adapter).kind
+        cfg = registry.hf_config(spec)
+        get = getattr(cfg, "get_text_config", None)
+        self.model_type = str((get(decoder=True) if get is not None else cfg).model_type)
+        self.cache = registry.adapter_class(spec.adapter).cache_spec_for(spec, cfg) if cache is None else cache
+        bad = [s.name for s in self.cache.slots if not s.per_token]
+        if bad:
+            raise ValueError(f"{spec.name}: slots {bad} are not one row per token; VllmSource captures token rows only")
+        self.layer_devices = tuple(torch.device(device) for _ in range(self.cache.n_layers))
+        self.dtype = torch.bfloat16
+        self.model = _Embeddings(lambda: embedding(spec, device))
+        self._codecs = {s.name: RotaryCodec(s.rope, s.width) for s in self.cache.slots if s.rope is not None}
+        self.http, self._own = client, client is None
+        self.poll_s, self.wait_s = poll_s, wait_s
+        self.served: dict[str, str] | None = None
+        self.sleep: Callable[[float], None] = time.sleep
+        self.captures = 0
+
+    @property
+    def input_device(self) -> torch.device:
+        return self.layer_devices[0]
+
+    # -- the server
+    def connect(self) -> dict[str, str]:
+        """``served.json`` of the live server: this config and connector code (``kvt.gen.vllm.connect``), the source's
+        revision and tokenizer, a TP 1 server; else :class:`kvt.gen.vllm.ServerMismatch`."""
+        from kvt.gen.vllm import ServerMismatch, connect
+        from kvt_vllm import tokenizer_sha
+
+        if self.http is None:
+            import httpx
+
+            self.http = httpx.Client(timeout=httpx.Timeout(7200.0, connect=30.0))
+        rec = connect(self.server, self.http, check=self.check, sleep=self.sleep)
+        if self.check:
+            want = {"revision": self.spec.revision, "tokenizer": tokenizer_sha(_spec_tokenizer(self.spec)), "tp": "1"}
+            diff = {k: (v, rec.get(k)) for k, v in want.items() if rec.get(k) != v}
+            if diff:
+                raise ServerMismatch(f"vLLM server {self.server.name} does not serve source {self.spec.name} as kvt "
+                                     f"pins it (want, running): {diff}")
+        self.served = rec
+        return rec
+
+    def provenance(self) -> dict[str, str]:
+        """What every mapped row built from this source records (``served``)."""
+        rec = self.served or {}
+        return {"source_engine": f"{rec.get('engine', 'vllm')}:{self.server.name}"}
+
+    def captured(self) -> tuple[str, ...]:
+        """Source slots the cache plugin of the source's model type captures (none when it does not capture)."""
+        from kvt_vllm import arch
+
+        return tuple(getattr(arch.for_model_type(self.model_type), "captured", ()))
+
+    def check_map(self, slot_map: SlotMap) -> None:
+        """:func:`check_map` against this server's plugin."""
+        check_map(slot_map, self.captured(), self.spec)
+
+    def _ask(self, ids: list[int]) -> Path:
+        """Capture ``ids``' rows on the server; returns the rows file."""
+        if self.served is None:
+            self.connect()
+        if len(ids) + 1 > self.server.max_model_len:
+            raise ValueError(f"source prefix of {len(ids)} tokens > max_model_len {self.server.max_model_len} of "
+                             f"vLLM server {self.server.name}")
+        out = paths.vllm_run_root() / self.server.name / CAPTURE_DIR
+        out.mkdir(parents=True, exist_ok=True)
+        path = out / f"{os.getpid()}-{uuid.uuid4().hex[:12]}.safetensors"
+        body = {"model": self.server.model, "prompt": list(ids), "max_tokens": 1, "temperature": 0.0, "n": 1,
+                "user": f"capture/{path.stem}",
+                "kv_transfer_params": {"kvt_capture": str(path), "kvt_capture_n": len(ids)}}
+        import httpx
+
+        assert self.http is not None
+        err, reply = None, None
+        for a in range(self.server.attempts):
+            try:
+                resp = self.http.post(f"{self.server.url}/v1/completions", json=body)
+            except httpx.TransportError as e:
+                err = f"{type(e).__name__}: {str(e)[:200]}"
+            else:
+                if resp.status_code == 200:
+                    reply = resp.json()
+                    break
+                err = f"HTTP {resp.status_code}: {resp.text[:300]}"
+                if resp.status_code < 500:
+                    break
+            self.sleep(min(30.0, 2.0 ** a))
+        if reply is None:
+            raise RuntimeError(f"vLLM server {self.server.name}: capture of {len(ids)} rows failed: {err}")
+        params = reply.get("kv_transfer_params") or {}
+        if params.get("kvt_capture") != str(path) or "kvt_capture_error" in params:
+            raise RuntimeError(f"vLLM server {self.server.name} did not capture {len(ids)} rows: {params or 'no reply '
+                               'params (is its connector this checkout?)'}")
+        return self._wait(path)
+
+    def _wait(self, path: Path) -> Path:
+        """The file once the connector's writer renamed it into place; raises on its ``.err`` or after ``wait_s``."""
+        err = Path(str(path) + ".err")
+        end = time.monotonic() + self.wait_s
+        while not path.is_file():
+            if err.is_file():
+                text = err.read_text().strip()
+                err.unlink(missing_ok=True)
+                raise RuntimeError(f"vLLM server {self.server.name}: capture {path.name} failed: {text}")
+            if time.monotonic() > end:
+                raise TimeoutError(f"vLLM server {self.server.name}: no capture file {path} after {self.wait_s} s")
+            self.sleep(self.poll_s)
+        return path
+
+    def _open(self, path: Path, n: int) -> Any:
+        from kvt_vllm import code_digest
+        from kvt_vllm.layout import RowsFile
+
+        f = RowsFile(path)
+        want = {"n": n, "revision": self.spec.revision, "connector": code_digest()}
+        got = {"n": f.n, "revision": f.extra.get("revision"), "connector": f.extra.get("connector")}
+        if self.check and got != want:
+            raise RuntimeError(f"{path}: captured {got}, want {want}")
+        names = self.captured()
+        for s in names:
+            missing = [i for i in self.cache.slot(s).layers if not f.has(s, i)]
+            if missing:
+                raise RuntimeError(f"{path}: slot {s} has no rows on layers {missing}")
+        return f
+
+    # -- capture (the adapter surface)
+    def _slots(self, f: Any, start: int, end: int, stride: int) -> Slots:
+        """RoPE-free slots [1, rows, width] of positions start, start + stride, ... < end (strip in float32, rounded
+        once, as the HF adapters' ``to_slots``)."""
+        dev = self.input_device
+        pos = torch.arange(start, end, stride, device=dev)
+        out: Slots = {}
+        for name in self.captured():
+            s = self.cache.slot(name)
+            per: list[Tensor | None] = [None] * self.cache.n_layers
+            for i in s.layers:
+                x = f.get(name, i, start, end)[::stride][None].to(dev)
+                per[i] = x if s.rope is None else self._codecs[name].strip_slot(x.float(), pos).to(x.dtype)
+            out[name] = per
+        return out
+
+    def capture_chunks(self, ids: Tensor, *, stride: int, chunk: int) -> Iterator[Slots]:
+        """The base-class contract: one server capture, then rows [n * chunk, (n + 1) * chunk) per piece."""
+        if chunk % stride:
+            raise ValueError(f"chunk {chunk} must be a multiple of stride {stride}")
+        if ids.ndim != 2 or ids.shape[0] != 1:
+            raise ValueError(f"VllmSource captures one sequence [1, T], got {tuple(ids.shape)}")
+        seq = [int(t) for t in ids[0].tolist()]
+        path = self._ask(seq)
+        try:
+            f = self._open(path, len(seq))
+            self.captures += 1
+            for a in range(0, len(seq), chunk):
+                box = [self._slots(f, a, min(len(seq), a + chunk), stride)]
+                yield box.pop()
+            f.close()
+        finally:
+            path.unlink(missing_ok=True)
+
+    def capture_slots(self, ids: Tensor, *, stride: int = 1, chunk: int | None = None) -> Slots:
+        """The base-class contract (``chunk`` is the server's business)."""
+        n = max(1, int(ids.shape[-1]))
+        parts = list(self.capture_chunks(ids, stride=stride, chunk=-(-n // stride) * stride))
+        return {k: [None if parts[0][k][i] is None else torch.cat([p[k][i] for p in parts], dim=1)
+                    for i in range(self.cache.n_layers)] for k in parts[0]}
+
+    def prefill(self, ids: Tensor, *, logits_to_keep: int = 1, **kwargs: Any) -> ForwardOut:
+        """A capture standing in for a prefill: ``cache`` = its RoPE-free slots (read by :meth:`to_slots`), no
+        logits."""
+        return ForwardOut(logits=torch.empty(0), cache=self.capture_slots(ids))
+
+    def to_slots(self, cache: Slots, *, stride: int = 1, positions: Tensor | None = None) -> Slots:
+        if positions is not None:
+            raise ValueError("VllmSource captures unpadded sequences at positions 0..T-1")
+        return {k: [None if x is None else x[:, ::stride] for x in per] for k, per in cache.items()}
+
+    def capture_bytes(self) -> tuple[int, int]:
+        """(rows bytes per token, 0): the server runs the forward."""
+        return self.dtype.itemsize * sum(s.width * len(s.layers) for s in self.cache.slots), 0
+
+    def stream_bytes(self, tokens: int) -> int:
+        """Nothing held on the device across pieces (the rows file is read range by range)."""
+        return 0
+
+    def mappable_prefix(self, length: int) -> int:
+        return int(length)
+
+    def close(self) -> None:
+        if self._own and self.http is not None:
+            self.http.close()
+            self.http = None
+

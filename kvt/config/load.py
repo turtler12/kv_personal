@@ -718,6 +718,7 @@ def _check_backends(pair: PairConfig, root: Path | None) -> None:
     OpenRouter / vLLM respectively."""
     b = pair.backends
     wants = {"answers": (b.answers, pair.receiver), "mapped": (b.mapped, pair.receiver),
+             "source": (b.source, pair.source),
              **{f"native:{m}": (s, m) for m, s in b.natives.items()}}
     check_backend_specs(pair.name, wants, root=root)
 
@@ -729,7 +730,7 @@ def check_backend_specs(owner: str, wants: Mapping[str, tuple[str, str]], *, roo
     servers = load_vllm_servers(root=root) if any(s.startswith("vllm:") for s, _ in wants.values()) else {}
     for art, (spec, model) in wants.items():
         backend = BackendId.parse(spec, endpoints, servers)
-        refused = {"answers": "vllm", "mapped": "openrouter"}.get(art)
+        refused = {"answers": "vllm", "mapped": "openrouter", "source": "openrouter"}.get(art)
         if backend.kind == refused:
             raise ConfigError(f"{owner!r}: {art} backend {spec!r}: {refused} cannot serve {art}")
         served = backend.endpoint.model if backend.endpoint is not None else \

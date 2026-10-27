@@ -1,21 +1,25 @@
 """KvtInjectConnector: a vLLM v1 KV connector that loads a request's document prefix [0, n_ctx) from an exported
 kvt cache file instead of prefilling it (the model's cache layout = a ``kvt_vllm.arch`` plugin); vLLM prefills the rest
 itself. Request params (``kv_transfer_params``): ``kvt_kv`` (file), ``kvt_n_ctx``, ``kvt_row``; the reply's params carry
-``kvt_fills`` (local / injected / n_ctx per schedule). Debug: ``kvt_dump`` (file) saves a request's cache rows
-[0, kvt_dump_n) after the step that scheduled it (the prompt must fit one step). Imports torch, safetensors, vllm."""
+``kvt_fills`` (local / injected / n_ctx per schedule). Capture (TP 1): ``kvt_capture`` (file) + ``kvt_capture_n`` write
+the request's rows [0, n) as kvt's ``cache_rows`` once it finished (the plugin's ``capture``; blocks held until saved,
+``<file>.err`` on failure).
+Debug: ``kvt_dump`` saves rows [0, kvt_dump_n) after the step that scheduled it. Imports torch, safetensors, vllm."""
 
 from __future__ import annotations
 
 import json
 import logging
 import threading
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 import torch
 
+from kvt_vllm import code_digest, revision_of
 from kvt_vllm.arch import for_model_type
-from kvt_vllm.layout import slots_for
+from kvt_vllm.layout import save_rows, slots_for
 from vllm.distributed.kv_transfer.kv_connector.v1.base import (
     KVConnectorBase_V1,
     KVConnectorMetadata,
@@ -55,10 +59,42 @@ class Dump:
     block_ids: tuple[tuple[int, ...], ...]
 
 
+@dataclass(frozen=True)
+class Capture:
+    """Write positions [0, n) of a finished request's rows (``block_ids[g]`` per cache group) to ``path``."""
+
+    path: str
+    n: int
+    block_ids: tuple[tuple[int, ...], ...]
+
+
 @dataclass
 class KvtInjectMetadata(KVConnectorMetadata):
     fills: dict[str, Fill] = field(default_factory=dict)
     dumps: dict[str, Dump] = field(default_factory=dict)
+    captures: dict[str, Capture] = field(default_factory=dict)
+
+
+def capture_refusal(tp: int, prefix_caching: bool) -> str | None:
+    """Why this server cannot capture (a TP rank holds only its heads; cached blocks are not this request's
+    prefill), or None."""
+    if tp != 1:
+        return f"capture needs a TP 1 server, this one runs TP {tp}"
+    return "capture needs prefix caching off" if prefix_caching else None
+
+
+def plan_capture(params: dict[str, Any] | None, num_computed: int, block_ids: tuple[list[int], ...],
+                 refusal: str | None) -> tuple[Capture | None, dict[str, Any]]:
+    """(the capture of a finished request, its reply params); none when it asked none, the server refuses
+    (``refusal``) or it holds fewer than ``kvt_capture_n`` computed rows (the reply says why)."""
+    if not params or "kvt_capture" not in params:
+        return None, {}
+    path, n = str(params["kvt_capture"]), int(params["kvt_capture_n"])
+    if refusal is not None:
+        return None, {"kvt_capture": path, "kvt_capture_error": refusal}
+    if not 0 < n <= num_computed:
+        return None, {"kvt_capture": path, "kvt_capture_error": f"{num_computed} computed rows, {n} asked"}
+    return Capture(path, n, tuple(tuple(b) for b in block_ids)), {"kvt_capture": path}
 
 
 def matched_tokens(params: dict[str, Any] | None, num_computed: int, num_prompt: int) -> int:
@@ -91,6 +127,10 @@ class KvtInjectConnector(KVConnectorBase_V1, SupportsHMA):
         if par.decode_context_parallel_size != 1 or getattr(par, "prefill_context_parallel_size", 1) != 1 \
                 or par.pipeline_parallel_size != 1:
             raise ValueError("KvtInjectConnector serves tensor parallelism only (no DCP / PCP / PP)")
+        self.refusal = capture_refusal(int(par.tensor_parallel_size),
+                                       bool(getattr(vllm_config.cache_config, "enable_prefix_caching", False)))
+        self.file_meta = {"capture": "vllm", "revision": revision_of(vllm_config.model_config.model),
+                          "connector": code_digest()}
         cfg = vllm_config.model_config.hf_config
         self.layout = for_model_type(str(cfg.model_type)).cache(cfg, str(vllm_config.cache_config.cache_dtype))
         self.groups = [(tuple(g.layer_names), int(g.kv_cache_spec.block_size)) for g in kv_cache_config.kv_cache_groups]
@@ -101,6 +141,10 @@ class KvtInjectConnector(KVConnectorBase_V1, SupportsHMA):
         self._pending: dict[str, Fill] = {}
         self._dumps: dict[str, Dump] = {}
         self._dump_now: dict[str, Dump] = {}
+        self._captures: dict[str, Capture] = {}     # scheduler: finished requests to save, for the next metadata
+        self._capture_now: dict[str, Capture] = {}  # worker: this step's saves
+        self._saved: set[str] = set()               # worker: saved, reported by get_finished
+        self._writer: ThreadPoolExecutor | None = None
         self._lock = threading.Lock()
         self.kv_caches: dict[str, torch.Tensor] | None = None
 
@@ -128,23 +172,31 @@ class KvtInjectConnector(KVConnectorBase_V1, SupportsHMA):
                    "n_ctx": fill.end, "prompt": request.num_prompt_tokens})
 
     def build_connector_meta(self, scheduler_output: SchedulerOutput) -> KVConnectorMetadata:
-        meta = KvtInjectMetadata(fills=dict(self._pending), dumps=dict(self._dumps))
+        meta = KvtInjectMetadata(fills=dict(self._pending), dumps=dict(self._dumps), captures=dict(self._captures))
         self._pending.clear()
         self._dumps.clear()
+        self._captures.clear()
         return meta
 
     def request_finished(self, request: Request, block_ids: list[int]) -> tuple[bool, dict[str, Any] | None]:
-        return self._finished(request)
+        return self._finished(request, (block_ids,))
 
     def request_finished_all_groups(self, request: Request, block_ids: tuple[list[int], ...]
                                     ) -> tuple[bool, dict[str, Any] | None]:
-        return self._finished(request)
+        return self._finished(request, block_ids)
 
-    def _finished(self, request: Request) -> tuple[bool, dict[str, Any] | None]:
-        """Blocks are freed at once; a kvt request's reply carries its fills (``kvt_fills``)."""
+    def _finished(self, request: Request, block_ids: tuple[list[int], ...]) -> tuple[bool, dict[str, Any] | None]:
+        """A kvt request's reply carries its fills (``kvt_fills``); a capture holds the blocks until the workers saved
+        them (``get_finished``), others free them at once."""
         self._asked.pop(request.request_id, None)
         fills = self._fills.pop(request.request_id, None)
-        return False, None if fills is None else {"kvt_fills": fills}
+        cap, out = plan_capture(request.kv_transfer_params, int(request.num_computed_tokens), block_ids, self.refusal)
+        if cap is not None:
+            self._captures[request.request_id] = cap
+            self._log({"req": request.request_id, "capture": cap.path, "n": cap.n})
+        if fills is not None:
+            out["kvt_fills"] = fills
+        return cap is not None, out or None
 
     def _log(self, rec: dict[str, Any]) -> None:
         if self.log_path:
@@ -163,6 +215,7 @@ class KvtInjectConnector(KVConnectorBase_V1, SupportsHMA):
         for fill in meta.fills.values():
             self._fill(fill)
         self._dump_now = dict(meta.dumps)
+        self._capture_now = dict(meta.captures)
 
     def _fill(self, fill: Fill) -> None:
         assert self.kv_caches is not None, "KV caches must be registered before a fill"
@@ -178,17 +231,63 @@ class KvtInjectConnector(KVConnectorBase_V1, SupportsHMA):
         return None
 
     def wait_for_save(self) -> None:
-        """Write the debug dumps of this step (rank 0), after its forward wrote the rows."""
+        """Rank 0 writes this step's debug dumps (after its forward wrote the rows) and copies each capture's rows to
+        host memory for the writer thread (captures run at TP 1), then reports them saved."""
         dumps, self._dump_now = self._dump_now, {}
-        if not dumps:
+        caps, self._capture_now = self._capture_now, {}
+        if not dumps and not caps:
             return
         from vllm.distributed import get_tensor_model_parallel_rank
 
-        if get_tensor_model_parallel_rank() != 0:
-            return
+        if get_tensor_model_parallel_rank() == 0:
+            assert self.kv_caches is not None
+            if torch.cuda.is_available():
+                torch.cuda.synchronize()
+            for d in dumps.values():
+                self.layout.dump(self.kv_caches, d.path, self._slots(d.block_ids, d.n))
+            for c in caps.values():
+                self._capture(c)
+        self._saved.update(caps)
+
+    def _slots(self, block_ids: tuple[tuple[int, ...], ...], n: int) -> list[torch.Tensor]:
+        return [slots_for(ids, bs, 0, n) for ids, (_, bs) in zip(block_ids, self.groups, strict=True)]
+
+    def _capture(self, c: Capture) -> None:
+        """Copy ``c``'s rows to host memory now (its blocks are freed once reported) and save them in the writer
+        thread; a failure leaves ``<path>.err`` for the client."""
         assert self.kv_caches is not None
-        if torch.cuda.is_available():
-            torch.cuda.synchronize()
-        for d in dumps.values():
-            slots = [slots_for(ids, bs, 0, d.n) for ids, (_, bs) in zip(d.block_ids, self.groups, strict=True)]
-            self.layout.dump(self.kv_caches, d.path, slots)
+        try:
+            capture = getattr(self.layout, "capture", None)
+            if capture is None:
+                raise NotImplementedError(f"the {type(self.layout).__name__} cache plugin does not capture rows")
+            rows = capture(self.kv_caches, self._slots(c.block_ids, c.n))
+        except Exception as e:  # noqa: BLE001 - the client fails on the .err file instead of waiting
+            log.exception("kvt capture %s failed", c.path)
+            _error(c.path, e)
+            return
+        if self._writer is None:
+            self._writer = ThreadPoolExecutor(max_workers=1, thread_name_prefix="kvt-capture")
+        self._writer.submit(_save_capture, c.path, rows, self.file_meta)
+
+    def get_finished(self, finished_req_ids: set[str]) -> tuple[set[str] | None, set[str] | None]:
+        """Captures saved (rows copied) since the last call: their blocks may be freed."""
+        done, self._saved = self._saved, set()
+        return done or None, None
+
+    def shutdown(self) -> None:
+        if self._writer is not None:
+            self._writer.shutdown(wait=True)
+
+
+def _error(path: str, e: BaseException) -> None:
+    with open(path + ".err", "w") as f:
+        f.write(f"{type(e).__name__}: {e}\n")
+
+
+def _save_capture(path: str, rows: dict[str, list[torch.Tensor | None]], meta: dict[str, str]) -> None:
+    """The captured-rows file (:func:`kvt_vllm.layout.save_rows`; ``meta`` = model revision, connector digest)."""
+    try:
+        save_rows(path, rows, extra=meta)
+    except Exception as e:  # noqa: BLE001
+        log.exception("kvt capture %s failed", path)
+        _error(path, e)

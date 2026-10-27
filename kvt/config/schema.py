@@ -1078,11 +1078,13 @@ class SpeedConfig(_Config):
 class BackendsConfig(_Config):
     """Generation backends: ``answers`` for the receiver's answer sets, ``natives`` per model (``"hf"`` |
     ``"openrouter:<endpoint>"`` | ``"vllm:<server>"`` | ``"auto"``, resolved at pair load), ``mapped`` for the mapped
-    arms (``"hf"`` | ``"vllm:<server>"``). Choice evals always run on ``hf``."""
+    arms (``"hf"`` | ``"vllm:<server>"``), ``source`` for their source prefill (``"hf"`` | ``"vllm:<server>"`` of the
+    source). Choice evals always decode on ``hf``."""
 
     answers: str
     natives: Mapping[str, str]
     mapped: str = field(default="hf", metadata=KEY_NEUTRAL)
+    source: str = field(default="hf", metadata=KEY_NEUTRAL)
 
 
 def _check_scope(owner: _Config, evals: object, task: str | None) -> None:
@@ -1165,6 +1167,7 @@ class JobConfig(_Config):
     arms: tuple[str, ...]
     natives: Mapping[str, str] = field(default_factory=FrozenMap)
     mapped: str | None = field(default=None, metadata=KEY_NEUTRAL)   # the mapped arms' backend; None = the pair's
+    source_backend: str | None = field(default=None, metadata=KEY_NEUTRAL)   # their source prefill; None = the pair's
     n: Mapping[str, int] = field(default_factory=FrozenMap)
     n_all: int | None = None
 

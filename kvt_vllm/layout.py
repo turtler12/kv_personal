@@ -1,6 +1,7 @@
-"""The exported-cache file shared by kvt (writer) and the vLLM connector (reader), and vLLM's GLM-5.3 cache layouts in
-plain torch: the rope reorder, slot mapping, bf16 MLA rows [latent | k_pe] and fp8 ue8m0 indexer rows (a reference of
-``ops.indexer_k_quant_and_cache``). Imports torch and safetensors only."""
+"""The exported-cache file shared by kvt (writer) and the vLLM connector (reader), the captured-rows file (connector
+writer, kvt reader), and vLLM's GLM-5.3 cache layouts in plain torch: the rope reorder, slot mapping, bf16 MLA rows
+[latent | k_pe] and fp8 ue8m0 indexer rows (a reference of ``ops.indexer_k_quant_and_cache``). Imports torch and
+safetensors only."""
 
 from __future__ import annotations
 
@@ -16,6 +17,8 @@ from torch import Tensor
 
 FORMAT = "kvt-vllm-kv-v1"
 """Format tag of an exported cache file (safetensors metadata ``format``)."""
+ROWS_FORMAT = "kvt-vllm-rows-v1"
+"""Format tag of a captured-rows file (:func:`save_rows`)."""
 FP8_MAX = 448.0
 """Largest finite float8 e4m3fn magnitude (vLLM's indexer scale divisor; a true constant)."""
 QUANT_BLOCK = 128
@@ -234,6 +237,55 @@ class KvFile:
     def index(self, layer: int, start: int, end: int) -> Tensor:
         """Indexer keys [n, D] of positions [start, end) of model layer ``layer`` (one of ``index_layers``)."""
         return self._f.get_slice("index")[self.meta.index_layers.index(layer), start:end]
+
+    def close(self) -> None:
+        self._f = None   # type: ignore[assignment]
+
+
+# ------------------------------------------------------------------------------------------------- captured rows
+def save_rows(path: str | Path, rows: Mapping[str, Sequence[Tensor | None]], *,
+              extra: Mapping[str, str] | None = None) -> int:
+    """Write per-slot, per-layer rows [n, width] (kvt's ``cache_rows`` convention) atomically as tensors
+    ``<slot>.<layer>``; returns n."""
+    from safetensors.torch import save_file
+
+    live = {f"{s}.{i}": x.contiguous() for s, per in rows.items() for i, x in enumerate(per) if x is not None}
+    ns = {int(x.shape[0]) for x in live.values()}
+    if len(ns) != 1:
+        raise ValueError(f"rows must share one length, got {sorted(ns)}")
+    n = ns.pop()
+    layers = max(len(per) for per in rows.values())
+    meta = {"format": ROWS_FORMAT, "n": str(n), "layers": str(layers), "slots": ",".join(rows),
+            "extra": json.dumps(dict(extra or {}))}
+    path = Path(path)
+    tmp = path.with_name(path.name + f".tmp{os.getpid()}")
+    save_file(live, str(tmp), metadata=meta)
+    os.replace(tmp, path)
+    return n
+
+
+class RowsFile:
+    """A captured-rows file, read slot by slot, layer by layer (memory-mapped)."""
+
+    def __init__(self, path: str | Path) -> None:
+        from safetensors import safe_open
+
+        self.path = str(path)
+        self._f = safe_open(self.path, framework="pt", device="cpu")
+        m = self._f.metadata() or {}
+        if m.get("format") != ROWS_FORMAT:
+            raise ValueError(f"{path}: not a {ROWS_FORMAT} file (format {m.get('format')!r})")
+        self.n, self.layers, self.slots = int(m["n"]), int(m["layers"]), tuple(m["slots"].split(","))
+        self.extra: dict[str, str] = json.loads(m.get("extra", "{}"))
+        self._keys = set(self._f.keys())
+
+    def has(self, slot: str, layer: int) -> bool:
+        return f"{slot}.{layer}" in self._keys
+
+    def get(self, slot: str, layer: int, start: int, end: int) -> Tensor | None:
+        """Rows [start, end) of ``slot`` on ``layer`` (None where the layer has no such slot)."""
+        key = f"{slot}.{layer}"
+        return self._f.get_slice(key)[start:end] if key in self._keys else None
 
     def close(self) -> None:
         self._f = None   # type: ignore[assignment]
