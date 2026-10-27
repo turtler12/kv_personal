@@ -339,3 +339,14 @@ def test_waiting_ranks_get_heartbeats_until_rank0_rows(roots, served) -> None:  
     t.join(60)
     assert seen[0] == seen[1] and seen[0]
     assert V.WAITING in chan and chan[-1] != V.WAITING                  # beats, then rank 0's rows
+
+
+def test_mapped_arm_refuses_requests_without_their_prefix(roots, served) -> None:  # noqa: ANN001
+    """A mapped arm's generator never sends a prefix-less request (vLLM would decode it natively under the map key)."""
+    full = FakeMlaAdapter.build(FakeConfig(family="mla_dsa"))
+    g = V.VllmGenerator(SRV, tok=TOK, loop=RULES.loop, receiver=FakeMlaAdapter.layout_only(full.spec),
+                        client=httpx.Client(transport=httpx.MockTransport(FakeServer())))
+    bare = GenRequest(row_id="it9|first", prompt_ids=(5, 6, 7), messages=None, thinking=False, max_new=8,
+                      sampling=None, seed=0, stop_ids=frozenset({2}))
+    with pytest.raises(ValueError, match="without its mapped prefix"):
+        g.run([bare], lambda res: None, done=frozenset())

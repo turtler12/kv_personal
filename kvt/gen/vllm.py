@@ -325,6 +325,8 @@ class VllmGenerator:
         todo = [r for r in reqs if r.row_id not in done]
         for r in todo:
             self._check_len(r)
+            if self.receiver is not None and r.prefix is None:   # a mapped arm decoding natively is never a map row
+                raise ValueError(f"{r.row_id}: a mapped arm's request without its mapped prefix")
         out = self._root = self.dir / "kv" / f"{os.getpid()}-{uuid.uuid4().hex[:8]}"
         producer = PrefixProducer(self.receiver, out, int(self.server.shm_gb * 2**30), self.server.build_chunk,
                                   write=self.is_main, plugin=self.plugin)
