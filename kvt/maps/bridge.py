@@ -164,12 +164,29 @@ def head_path(receiver: ModelAdapter, head: Sequence[int]) -> Path:
     return paths.hot(f"heads/{receiver.spec.name}/{key}.safetensors")
 
 
+def _whole_heads(receiver: ModelAdapter, slots: Slots) -> Slots:
+    """``slots`` of a head-sharded GQA receiver with every rank's heads (collective); others unchanged."""
+    plan = getattr(receiver, "tp", None)
+    if plan is None or plan.world == 1:
+        return slots
+    if receiver.kind != "gqa":
+        raise NotImplementedError(f"{receiver.spec.name}: whole-head slots of a sharded {receiver.kind} receiver")
+    from kvt.dist import tp
+
+    return {n: [None if x is None else tp.all_gather(x.contiguous(), dim=-1) for x in per] for n, per in slots.items()}
+
+
 def save_head_slots(receiver: ModelAdapter, head: Sequence[int]) -> Path:
-    """Write :func:`native_head_slots` of a loaded ``receiver`` to its head store file."""
+    """Write :func:`native_head_slots` of a loaded ``receiver`` (every head; collective under TP) to its head store
+    file (TP rank 0)."""
     from safetensors.torch import save_file
 
-    slots = native_head_slots(receiver, head)
+    from kvt.dist import tp
+
+    slots = _whole_heads(receiver, native_head_slots(receiver, head))
     path = head_path(receiver, head)
+    if tp.active and not tp.is_main:
+        return path
     path.parent.mkdir(parents=True, exist_ok=True)
     tensors = {f"{n}.{i}": x.detach().cpu().contiguous() for n, per in slots.items() for i, x in enumerate(per)
                if x is not None}

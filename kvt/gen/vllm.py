@@ -476,24 +476,34 @@ def serve_args(server: VllmServer) -> list[str]:
 
 
 def heads(model: str, *, tokens: int = 4096) -> list[Path]:
-    """Store ``model``'s native head rows (every thinking mode it serves, and the raw head) from its real weights."""
+    """Store ``model``'s native head rows (every thinking mode it serves, and the raw head) from its real weights;
+    re-launched under ``torchrun`` when the receiver needs tensor parallelism."""
+    import sys
+
     from kvt.config.load import load_model
     from kvt.config.schema import SpeedConfig
+    from kvt.dist import tp
     from kvt.evals.protocol import native_head
     from kvt.maps.bridge import save_head_slots
     from kvt.models import registry
     from kvt.models.placement import step_layout
+    from kvt.pipeline.tensor_parallel import join, launched, torchrun_argv
 
+    join()
     spec = load_model(model)
-    adapter = registry.load(spec, step_layout(None, spec, tokens, train=False).placement("receiver"),
-                            speed=SpeedConfig())
+    lay = step_layout(None, spec, tokens, train=False)
+    if lay.tp > 1 and not launched():
+        argv = torchrun_argv([sys.executable, "-m", "kvt.gen.vllm", "heads", "--model", model], lay.tp)
+        os.execv(argv[0], argv)
+    adapter = registry.load(spec, lay.placement("receiver"), speed=SpeedConfig())
     modes = {"toggle": (True, False), "always": (True,), "never": (False,)}[spec.thinking]
     out = []
     for thinking in (*modes, None):
         head = native_head(spec, adapter.tok, thinking)
         if head:
             out.append(save_head_slots(adapter, head))
-            print(json.dumps({"thinking": thinking, "head": list(head), "path": str(out[-1])}), flush=True)
+            if tp.is_main:
+                print(json.dumps({"thinking": thinking, "head": list(head), "path": str(out[-1])}), flush=True)
     return out
 
 
