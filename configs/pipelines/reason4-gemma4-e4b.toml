@@ -1,0 +1,18 @@
+# Gemma-4-E4B -> Gemma-4-31B, canonical sup1k_tad_nu4_p128_tok; reason4 (thinking on) at 50 items per bucket.
+evals = ["reason4"]
+think = ["on"]
+pass = "screen"
+screen_n = 50      # per bucket (reason4 evals are stratified)
+allow_paid = true   # 31B answers + natives on OpenRouter
+
+[speed]
+moments_device = "cpu"
+
+[[jobs]]
+pair = "gemma-4-e4b__gemma-4-31b"
+maps = ["sup1k_tad_nu4_p128_tok"]
+
+[[plots]]
+name = "reason4-gemma-4-e4b_gemma-4-31b"
+pairs = ["gemma-4-e4b__gemma-4-31b"]
+arms = ["natives", "generic", "qonly"]

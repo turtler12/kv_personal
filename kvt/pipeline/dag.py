@@ -1002,7 +1002,12 @@ def plan_lines(dag: Dag, *, done: Mapping[StepKey, str] | None = None) -> list[s
     lines += [f"  {kind:10s} {phase:6s} gpus={g}  x{c}" for (kind, phase, g), c in sorted(kinds.items())]
     paid = [n for n in dag.steps.values() if any(t.startswith("openrouter:") for t in n.res.tokens)]
     rows = sum(int(n.spec.extent.get("n") or n.spec.extent.get("rows") or 0) for n in paid)   # type: ignore[call-overload]
-    lines.append(f"paid OpenRouter steps: {len(paid)} ({rows} rows)")
+    from kvt.config.load import load_evals
+
+    evals = load_evals().evals
+    strata = sum(1 for n in paid if (e := evals.get(str(n.spec.args.get("eval")))) is not None and e.strata)
+    lines.append(f"paid OpenRouter steps: {len(paid)} ({rows} rows"
+                 + (f"; n is per bucket in {strata} stratified steps)" if strata else ")"))
     lines += [f"  {n.label}" for n in paid]
     lines += [str(i) for i in dag.issues]
     return lines

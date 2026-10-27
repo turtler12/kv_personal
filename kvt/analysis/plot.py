@@ -10,6 +10,7 @@ from __future__ import annotations
 import dataclasses
 import json
 import math
+import re
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -51,7 +52,8 @@ BUCKET_EDGES = tuple(round(1024 * 2 ** (k + 0.5)) for k in range(11))  # 1.4k ..
 #   the power-of-2 nominal lengths (RULER 4k / 8k / 16k each fall inside one bucket)
 BY_LENGTH_MIN_N = 15   # items per by-length point: smaller buckets merge with a neighbour (or drop)
 BY_LENGTH_EVALS = {"ruler": "#0072B2", "mrcr": "#D55E00", "locomo": "#009E73", "quality_chat": "#CC79A7",
-                   "longbench2_chat": "#E69F00"}   # by-length dataset families (plot order) -> Okabe-Ito colour
+                   "longbench2_chat": "#E69F00", "gsminf": "#44AA99", "longreason": "#882255",
+                   "docmath": "#999933"}   # by-length dataset families (plot order) -> Okabe-Ito / Tol colour
 
 
 def by_length_family(dataset: str) -> str | None:
@@ -417,10 +419,11 @@ def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, m
     """One eval's :class:`Group`; ``screen_n`` None = the full phase. The target = the items every pair answers within
     its window and ``max_prefill`` (and, with ``category``, whose ``plot_split`` meta value is that category).
     """
-    from kvt.evals.lengths import pair_walk
+    from kvt.evals.lengths import pair_walk, strata_of
     from kvt.scoring.base import LENIENT, score_file_name, scorer_info
 
     items = inp.items_of(spec)
+    strata = strata_of(spec, items.ids, items.meta)
     N = n if screen_n is None else min(screen_n, n)
     lens: dict[str, Mapping[str, ItemLength]] = {}
     if inp.lengths_of is not None:
@@ -430,14 +433,17 @@ def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, m
                     lens[m] = inp.lengths_of(spec, m)
     if lens:  # each pair's first N answered items; the group plots the shared ones
         walks = [pair_walk(items.ids, N, w, [lens[sources[p]], lens[r]],
-                           inp.refused_of(spec, p) if inp.refused_of is not None else ())
+                           inp.refused_of(spec, p) if inp.refused_of is not None else (), strata)
                  for p, (r, w) in windows.items()]
         shared = set.intersection(*(set(kept) for kept, _ in walks))
         target = [i for i in walks[0][0] if i in shared]
         beyond = max(skipped for _, skipped in walks)
+    elif strata is not None:
+        target, beyond = pair_walk(items.ids, N, 0, [], strata=strata)[0], 0
     else:
         target, beyond = list(items.prefix(N)), 0
-    short = N - len(target)  # the eval ran out of items within the window (or the pairs' sets differ)
+    # the eval ran out of items within the window (or the pairs' sets differ)
+    short = (N if strata is None else N * len(set(strata.values()))) - len(target)
     used = target
     if max_prefill is not None and lens:
         used = [i for i in used if all(lens[r][i].context <= max_prefill for r, _ in windows.values())]
@@ -603,10 +609,22 @@ def _map_caption(pair: PairConfig, names: set[str]) -> list[str]:
     return out
 
 
+_SIZE_WORDS = ("small", "medium", "large", "xlarge")
+
+
+def _category_rank(v: str) -> float | None:
+    """Sort key of a category: its leading number (``k`` / ``M`` scaled) or its size word, else None."""
+    m = re.match(r"(\d+)([kM]?)", v)
+    if m:
+        return int(m[1]) * {"": 1, "k": 1e3, "M": 1e6}[m[2]]
+    return float(_SIZE_WORDS.index(v)) if v in _SIZE_WORDS else None
+
+
 def _categories(spec: EvalSpec, items: ItemList) -> list[str]:
-    """The eval's ``plot_split`` values: first-seen item order, numeric values ascending."""
+    """The eval's ``plot_split`` values: ranked (numbers, size words) when every value has a rank, else first seen."""
     seen = dict.fromkeys(v for i in items.ids if (v := items.meta.get(i, {}).get(spec.plot_split or "")))
-    return sorted(seen, key=int) if all(v.isdigit() for v in seen) else list(seen)
+    ranks = {v: _category_rank(v) for v in seen}
+    return sorted(seen, key=ranks.__getitem__) if None not in ranks.values() else list(seen)  # type: ignore[arg-type]
 
 
 def build_table(cfg: PlotConfig, pipeline: PipelineConfig, *, phase: Phase, inputs: PlotInputs,

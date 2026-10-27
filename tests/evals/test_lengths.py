@@ -53,6 +53,31 @@ def test_pair_walk_answers_n_items_in_both_tokenizers() -> None:
     assert pair_walk(ids, 5, 60, [src, rcv]) == (ids[:5], 0)                        # a larger window: nothing skipped
 
 
+def test_pair_walk_strata_keeps_n_per_stratum() -> None:
+    """With strata, n is per stratum; full strata build no lengths; a smaller n keeps a subset; a short stratum ran
+    out."""
+    from kvt.evals.lengths import pair_walk
+
+    ids = [f"i{j}" for j in range(12)]
+    strata = {i: "ab"[j % 2] if j < 10 else "c" for j, i in enumerate(ids)}     # a: even, b: odd, c: i10, i11
+    lens = {i: ItemLength(0, 0, 50 if i in ("i2", "i11") else 10) for i in ids}
+
+    class Tracked(dict):
+        seen: set[str] = set()
+
+        def __getitem__(self, k: str) -> ItemLength:
+            self.seen.add(k)
+            return super().__getitem__(k)
+
+    t = Tracked(lens)
+    full, k = pair_walk(ids, 3, 40, [t], strata=strata)
+    assert full == ["i0", "i1", "i3", "i4", "i5", "i6", "i10"] and k == 2        # c ran out at 1 (i11 too long)
+    assert "i7" not in t.seen and "i9" not in t.seen                              # b was full: no lengths
+    screen, _ = pair_walk(ids, 1, 40, [lens], strata=strata)
+    assert screen == ["i0", "i1", "i10"] and set(screen) <= set(full)
+    assert pair_walk(ids, 2, 40, [], strata={i: "a" for i in ids})[0] == ids[:2]  # no lengths: stratified prefix
+
+
 def test_item_lengths_in_forked_workers_match_serial(monkeypatch, tmp_path) -> None:
     """A first plan builds every prompt in forked workers: same rows, in item order, as one by one."""
     import kvt.evals.benches.sources as sources

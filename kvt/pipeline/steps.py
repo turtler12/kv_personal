@@ -385,15 +385,18 @@ def release_arm() -> None:
 def pair_items_of(ctx: PlanContext, spec: EvalSpec, pair: str, n: int) -> tuple[list[str], int]:
     """(answered item ids, skipped) of ``pair`` on ``spec``'s eval set at size ``n``, cached per plan context."""
     from kvt.evals.benches import bench
-    from kvt.evals.lengths import pair_lengths, pair_walk, pair_window
+    from kvt.evals.lengths import pair_lengths, pair_walk, pair_window, strata_of
 
     def walk() -> tuple[list[str], int]:
         p = ctx.pairs[pair]
         every = eval_items_of(ctx, spec, "eval")
+        ids = [it.id for it in every]
+        strata = strata_of(spec, ids, {it.id: it.meta for it in every})
         window = pair_window(p, ctx.models, ctx.rules)
-        lens = pair_lengths(spec, every, p, ctx.models, ctx.tokenizer, bench_version=bench(spec.bench).version, n=n,
-                            window=window)
-        return pair_walk([it.id for it in every], n, window, lens, pair_refused_of(ctx, spec, pair))
+        total = n if strata is None else n * len(set(strata.values()))   # sizes the first length round
+        lens = pair_lengths(spec, every, p, ctx.models, ctx.tokenizer, bench_version=bench(spec.bench).version,
+                            n=total, window=window)
+        return pair_walk(ids, n, window, lens, pair_refused_of(ctx, spec, pair), strata)
 
     return ctx.cached(("pair_items", spec.id, pair, n), walk)
 
@@ -629,7 +632,8 @@ class EvalBody(_Body):
                 pairs = [str(p) for p in b.args.get("pairs", [b.args["pair"]])]   # type: ignore[union-attr]
                 sets = {p: pair_items_of(b.ctx, b.spec, p, b.n) for p in pairs}
                 sctx.log(f"{b.spec.id}: {len(w.ids or ())} items here; " + "; ".join(
-                    f"{p}: n={len(k)} of {b.n}, {s} skipped beyond its window or refused by its endpoint"
+                    f"{p}: n={len(k)} of {b.n}{' per stratum' if b.spec.strata else ''}, {s} skipped beyond its "
+                    "window or refused by its endpoint"
                     for p, (k, s) in sets.items()))
         run_works(works, arm, loaded, models=first.models(), speed=sctx.speed, rules=first.ctx.rules)
         for b in bodies:

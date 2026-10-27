@@ -97,7 +97,7 @@ def test_eval_registry() -> None:
     assert {k: len(v) for k, v in reg.suites.items()} == {"full18": 18, "ladder": 20, "core13": 13, "screen6": 6,
                                                            "screen8": 8, "screen9": 9, "screen9chat": 9,
                                                            "think_only": 10, "mistral13": 13, "off12": 12,
-                                                           "longchat": 2}
+                                                           "longchat": 2, "reason4": 4}
     assert set(reg.suites["screen8"]) == {*reg.suites["screen6"], "ruler", "mrcr"}        # run order: test_eval_order
     assert set(reg.suites["ladder"]) == set(reg.suites["full18"]) | {"deveval@on", "bcb@on"}
     # D49 (user, 2026-10-25): every eval chat-formatted; screen9 with the raw-prompt evals swapped, same order
@@ -118,7 +118,9 @@ def test_eval_registry() -> None:
     chat_qa = ("arc_chat", "quality_chat", "longbench2_chat")
     # screen9chat thinking on (GLM, 2026-10-26): ruler, mrcr, locomo and the chat QA evals gain an @on mode
     think_on = ("ruler", "mrcr", "locomo", *chat_qa)
-    assert len(reg.datasets) == 22 and {d for d, m in reg.datasets.items() if m == ("off",)} == {
+    # + reason4: gsminf, longreason, docmath, zebralogic_r (thinking on only, n per bucket)
+    assert all(reg.datasets[d] == ("on",) and reg.evals[f"{d}@on"].strata == "bucket" for d in REASON4)
+    assert len(reg.datasets) == 26 and {d for d, m in reg.datasets.items() if m == ("off",)} == {
         "hellaswag", "piqa", "arc", "ruler_fp32", "ruler_mistral"}
     assert all(reg.datasets[d] == ("off", "on") for d in ("ruler_vt", *think_on))
     for d in think_on:
@@ -130,7 +132,8 @@ def test_eval_registry() -> None:
     # dataset x think: every (dataset, mode) is one eval, its trace protocol one more
     assert set(reg.evals) == {f"{d}@{m}" for d, ms in reg.datasets.items() for m in ms} | {   # no task pool: short QA,
         f"{d}@traces" for d in reg.datasets
-        if d not in ("hellaswag", "piqa", "arc", *chat_qa, *longctx, "ruler_vt", *RETIRED_TASKS)}   # RETIRED_TASKS
+        if d not in ("hellaswag", "piqa", "arc", *chat_qa, *longctx, "ruler_vt", *REASON4,
+                     *RETIRED_TASKS)}   # RETIRED_TASKS
     assert all(e.dataset in reg.datasets and e.output == reg.evals[f"{e.dataset}@{reg.datasets[e.dataset][0]}"].output
                for e in reg.evals.values())                                       # output is per dataset
     g = load_globals()
@@ -231,6 +234,9 @@ SCREEN9CHAT_ON = ("ruler", "mrcr", "locomo", "arc_chat", "quality_chat", "longbe
 
 
 # ------------------------------------------------------------------------------------------------- DECISIONS 1-9
+REASON4 = ("gsminf", "longreason", "docmath", "zebralogic_r")
+
+
 def test_job_evals_are_what_ran() -> None:
     """DECISIONS #8: each pipeline job's evals = what was actually run (the variants a model serves named there)."""
     reg = load_evals()
@@ -252,7 +258,7 @@ def test_job_evals_are_what_ran() -> None:
     glm = ids("glm")["glm4.7-flash__glm5.3"]
     assert glm == list(reg.select(("think_only",), ("on",))) and len(glm) == 10
     assert set(glm) == {f"{d}@on" for d, m in reg.datasets.items()                         # every thinking-on eval
-                        if "on" in m and d not in ("ruler_vt", *SCREEN9CHAT_ON)}   # but rulervt and screen9chat@on
+                        if "on" in m and d not in ("ruler_vt", *SCREEN9CHAT_ON, *REASON4)}   # but these
 
 
 def test_answer_caps() -> None:

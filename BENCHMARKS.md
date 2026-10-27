@@ -694,7 +694,7 @@ every current window (14k-28k tokens). Clusters = conversations (10).
 * **Size**: screen = the first `screen_n = 100` answered items of a pair, full = `full_n = 500` (`globals [runner]`;
   a job's `n[<eval>]` / `n_all` override it, `JobConfig.n_for`). The `n` field in an eval's TOML is not read by the
   runner: a full pass of `zebralogic@on` takes 500 of its 991 items, not the 200 its TOML comment names. The screen is
-  a prefix of the full set.
+  a prefix of the full set (an eval with `strata` keeps n per stratum, section 11).
 * **Window**: the pair window = min of the two models' `context_max` (Qwen pairs 262,144; Gemma-E4B -> 31B 131,072;
   `[runner] eval_window` can cap it, default none). An item runs when prompt + the eval's largest decode
   (`budget_retry`, else `budget_first`) fits in BOTH models' tokenizers and formats; never truncated
@@ -746,3 +746,22 @@ decontaminated against them (`docs/DATA.md`).
 | `think_only` | the thinking-on datasets, for receivers without a thinking-off mode (GLM-5.3) |
 | `off12` | thinking-off datasets without visible CoT |
 | `full18` / `ladder` | the 18-eval plot set of the earlier studies; `ladder` adds `deveval@on`, `bcb@on` |
+
+## 11. reason4 (reasoning over the mapped context, n per bucket)
+
+`reason4` = `gsminf`, `longreason`, `docmath`, `zebralogic_r@on` (`configs/evals/reason.toml`; decisions D66, D67).
+Every arm thinks; replies are scored after `</think>` (ZebraLogic as `zebralogic@on`). Each eval has
+`strata = plot_split = "bucket"`: a pass keeps n items PER bucket (`kvt.evals.lengths.pair_walk`), `-withbreakdown`
+and `kvt compare --breakdown` report each bucket next to the overall score.
+
+| eval | buckets (`meta.bucket`) | mapped span | native suffix | scorer | budget |
+|---|---|---|---|---|---|
+| `gsminf` | 0-16k / 16k-64k / 64k+ (nominal 16k / 32k / 64k; medium + hard, ops 5-10) | `Problem: {problem}` | `Question: {question}` + the official instruction | `gsminf` (official extraction, exact integer) | 4096 / 16384 |
+| `longreason` | 0-16k / 16k-64k / 64k+ (splits 8k / 32k / 128k; the same base questions in each) | `### Background Information\n{background}` | the official question block + answer instruction | `letter` ("The answer is X") | 4096 / 16384 |
+| `docmath` | 0-16k / 16k-64k / 64k+ (CompLong testmini + test) | the document (paragraphs joined by `\n`) | `Question: ...` + "Let's think step by step ..." + the official CoT system text | `docmath` (official `normalize` + `compare_two_numbers`) | 4096 / 16384 |
+| `zebralogic_r@on` | small / medium / large / xlarge (search space (N!)^M < 1e3 / 1e6 / 1e10) | as `zebralogic@on` | as `zebralogic@on` | `letter` | 4096 / 8192 |
+
+* Length buckets = the mapped text's characters / 4 (estimated tokens), so every pair answers the same items; real
+  per-pair token counts gate the window (Gemma 131k skips LongReason 128k) and draw the by-length plot.
+* Pins (`python -m kvt.evals.benches.reason build <bench>`, then `kvt push`): `eval-longreason-v1` (whole splits),
+  `eval-gsminf-v1` (100 rows per (subset, length, op)), `eval-docmath-v1` (CompLong; the dataset is gated).

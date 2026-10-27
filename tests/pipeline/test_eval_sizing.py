@@ -48,7 +48,7 @@ def body(monkeypatch: pytest.MonkeyPatch) -> steps.EvalBody:
     b.node = SimpleNamespace(key=StepKey("eval", "p/map:m/lb/screen"), spec=SimpleNamespace(args=args))
     b.ctx = SimpleNamespace(cached=lambda key, make: make(), models={"rx": "RX", "sx": "SX"},
                             tokenizer=lambda m: None, rules=None)
-    b.spec = SimpleNamespace(id="lb", bench="lb", budget_retry=None, mode="generate")
+    b.spec = SimpleNamespace(id="lb", bench="lb", budget_retry=None, mode="generate", strata=None)
     b.items, b.n, b.shard, b.n_shards, b.pair = "eval", 100, None, 1, None
     b._arm, b._scored_inline = SimpleNamespace(model="rx", source="sx", kind="mapped", label="map:m",
                                                backend=SimpleNamespace(spec_str=lambda: "hf")), False

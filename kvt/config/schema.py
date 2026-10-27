@@ -925,6 +925,7 @@ class EvalSpec(_Config):
     input: Literal["short", "long"]
     output: Literal["short", "long"]
     plot_split: str | None = None   # item meta key: one -withbreakdown plot sub-group per value (not hashed)
+    strata: str | None = None       # item meta key: n is per value of it (kvt.evals.lengths.pair_walk; not hashed)
 
     def _check(self) -> None:
         self._require(self.n >= 1, f"{self.id}: n >= 1")
