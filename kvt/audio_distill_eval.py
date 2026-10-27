@@ -21,8 +21,17 @@ MODEL_NAME = "1.7B"
 MODEL_ID = "Qwen/Qwen3-1.7B"
 MODEL_REVISION = "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
 _ARTICLES = {"a", "an", "the"}
-_LETTER_RE = re.compile(
-    r"(?i)(?:answer\s*(?:is|:)?\s*|option\s*)?[\[(]?([A-Z])[\])]?\s*[.,:;]?\s*$"
+_EXPLICIT_ANSWER_RE = re.compile(
+    r"(?i)(?:correct\s+)?answer\s*(?:is\s*)?:?\s*(?:\*\*)?\s*[\[(]?([A-Z])(?=[\]).:*\s]|$)"
+)
+_OPTION_RE = re.compile(
+    r"(?i)\boption\s*(?:is\s*)?:?\s*(?:\*\*)?\s*[\[(]?([A-Z])(?=[\]).:*\s]|$)"
+)
+_LEADING_LETTER_RE = re.compile(
+    r"(?i)^\s*(?:\*\*)?\s*[\[(]?([A-Z])(?=[\]).:*\s]|$)"
+)
+_FINAL_LETTER_RE = re.compile(
+    r"(?i)(?<![A-Z])[\[(]?([A-Z])[\])]?\s*[.,:;*]*\s*$"
 )
 
 
@@ -92,11 +101,28 @@ def extract_mcq(value: Any, choices: Sequence[str]) -> str | None:
     text = str(value or "").strip()
     if not text:
         return None
-    matches = list(_LETTER_RE.finditer(text))
-    if matches:
-        letter = matches[-1].group(1).upper()
-        if not choices or ord(letter) - ord("A") < len(choices):
-            return letter
+    max_index = len(choices) - 1 if choices else 3
+
+    def valid(letter: str) -> str | None:
+        upper = letter.upper()
+        return upper if 0 <= ord(upper) - ord("A") <= max_index else None
+
+    for pattern in (_EXPLICIT_ANSWER_RE, _OPTION_RE):
+        matches = list(pattern.finditer(text))
+        if matches:
+            answer = valid(matches[-1].group(1))
+            if answer is not None:
+                return answer
+    leading = _LEADING_LETTER_RE.search(text)
+    if leading:
+        answer = valid(leading.group(1))
+        if answer is not None:
+            return answer
+    final = _FINAL_LETTER_RE.search(text)
+    if final:
+        answer = valid(final.group(1))
+        if answer is not None:
+            return answer
     norm = normalize_answer(text)
     hits = [i for i, choice in enumerate(choices) if normalize_answer(choice) == norm]
     if len(hits) == 1:
@@ -329,6 +355,7 @@ def main(argv: Sequence[str] | None = None) -> None:
             choices = _choices(row)
             task = _task(row, choices)
             gold, teacher = _gold(row), _teacher_text(row)
+            teacher_answer = str(_nested_first(row, ("teacher_prediction",), teacher))
             prediction = _generate(model, tokenizer, row, args.device, args.max_new_tokens)
             item: dict[str, Any] = {
                 "index": index,
@@ -344,7 +371,7 @@ def main(argv: Sequence[str] | None = None) -> None:
             if task == "mcq":
                 pred_choice = extract_mcq(prediction, choices)
                 gold_choice = extract_mcq(gold, choices)
-                teacher_choice = extract_mcq(teacher, choices)
+                teacher_choice = extract_mcq(teacher_answer, choices)
                 item.update(predicted_choice=pred_choice, gold_choice=gold_choice, teacher_choice=teacher_choice)
                 item["invalid"] = float(pred_choice is None)
                 item["correct"] = float(pred_choice is not None and gold_choice is not None and pred_choice == gold_choice)
@@ -354,8 +381,8 @@ def main(argv: Sequence[str] | None = None) -> None:
                 item["invalid"] = float(not normalize_answer(prediction))
                 item["exact_match"] = float(normalize_answer(prediction) == normalize_answer(gold))
                 item["token_f1"] = token_f1(prediction, gold)
-                if normalize_answer(teacher):
-                    item["teacher_agreement"] = token_f1(prediction, teacher)
+                if normalize_answer(teacher_answer):
+                    item["teacher_agreement"] = token_f1(prediction, teacher_answer)
             scored.append(item)
             output.write(json.dumps(item, ensure_ascii=False) + "\n")
             output.flush()
