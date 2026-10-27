@@ -55,3 +55,12 @@ QuALITY .62/.41/.95/.50, LongBench v2 .38/.36/.57/.32 (plot item set; `kvt statu
 ## n = 200 (09:44 UTC)
 hy3-tok screen_n = 200 (46efde0) running; /root/hy3run/glm200.sh then frees Hy3's weights, downloads GLM-4.7-Flash
 + GLM-5.3, moves /root/kvc to lily 63a47253 (glm-tok screen_n = 200) and `kvt up glm-tok`. Progress in drive.log.
+
+## Hy n = 200 done (plot 11:16 UTC, reports/hy3_plots/n200); review round 4 (12:30-12:45 UTC)
+* Hy n=200: every arm all 200 items, 0 missing; plot == recomputed means; n=100 = its exact prefix. D65 (3 refused
+  items) vs scoring them 0 for native Hy3: DevEval 0.000, LongBench -0.005 (CI half-width ~0.07).
+* GLM n=200 (glm-tok, lily 63a47253, runner since 11:31): map + n=100 rows reused; same item sets for every arm.
+  Open for the user: (1) Novita GLM-4.7-Flash returns empty `</think>` replies, kept and scored 0: 32 in items
+  101-200 vs 3 in 1-100 (ARC source native .95 -> .90 from them alone); re-ask = regenerate those rows.
+  (2) map arm decodes items 101-200 on local HF (n=100's long evals were vLLM, D53, scripts/vllm_rounds_all.sh):
+  LoCoMo / LongBench / RULER slow, several hours; left on HF.
