@@ -16,7 +16,9 @@ $P -m kvt weights --model hy-1.8b > $L/w18.log 2>&1; say "1.8B weights rc=$?"
 $P -m kvt up configs/pipelines/hy3-natives.toml > $L/natives_up.log 2>&1; say "natives runner up rc=$?"
 $P -m kvt weights --model hy3 > $L/w3.log 2>&1; rc=$?; say "Hy3 weights rc=$rc"
 [ $rc -eq 0 ] || { say "STOP: Hy3 weights failed"; exit 1; }
-$P -m kvt stop configs/pipelines/hy3-natives.toml > $L/natives_stop.log 2>&1; say "natives runner paused rc=$?"
+$P -m kvt stop configs/pipelines/hy3-natives.toml > $L/natives_stop.log 2>&1; say "natives runner pausing rc=$?"
+while ps aux | grep -qE "[k]vt (run|step).*hy3-natives"; do sleep 10; done   # its steps hold GPU memory until they exit
+say "natives runner and its steps exited"
 $P -m kvt fit --pair hy-1.8b__hy3 --map sup1k_nu10_tok --nu 2,4,8,10,16,32 > $L/sweep.log 2>&1; rc=$?
 say "nu sweep rc=$rc: $(grep -m1 'nu sweep written' $L/sweep.log)"
 [ $rc -eq 0 ] || { say "STOP: nu sweep failed"; exit 1; }
