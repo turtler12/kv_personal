@@ -37,6 +37,7 @@ from kvt.config.schema import (
     PipelineConfig,
     PromptSetConfig,
     Sampling,
+    VllmServer,
 )
 
 T = TypeVar("T")
@@ -296,6 +297,18 @@ def load_endpoints(*, root: Path | None = None) -> dict[str, OpenRouterEndpoint]
         if not isinstance(body, Mapping):
             raise ConfigError(f"{path}: top-level {name!r} must be an endpoint table")
         out[name] = _build(OpenRouterEndpoint, _inject(dict(body), "name", name, f"{path}:{name}"), name)
+    return out
+
+
+def load_vllm_servers(*, root: Path | None = None) -> dict[str, VllmServer]:
+    """``configs/vllm.toml``: one table per named vLLM server (none when the file is absent)."""
+    path = (config_root() if root is None else Path(root)) / "vllm.toml"
+    out: dict[str, VllmServer] = {}
+    for name, body in (read_toml(path) if path.is_file() else {}).items():
+        check_name(name, "vLLM server")
+        if not isinstance(body, Mapping):
+            raise ConfigError(f"{path}: top-level {name!r} must be a server table")
+        out[name] = _build(VllmServer, _inject(dict(body), "name", name, f"{path}:{name}"), name)
     return out
 
 
@@ -701,16 +714,28 @@ def _auto_backends(data: Mapping[str, object], root: Path | None) -> dict[str, o
 
 
 def _check_backends(pair: PairConfig, root: Path | None) -> None:
-    """Every backend parses and names an endpoint of its own model."""
+    """Every backend parses and names an endpoint / server of its own model; mapped arms and answer sets never go to
+    OpenRouter / vLLM respectively."""
     b = pair.backends
-    wants = {"answers": (b.answers, pair.receiver), **{f"native:{m}": (s, m) for m, s in b.natives.items()}}
-    endpoints = load_endpoints(root=root) if any(s != "hf" for s, _ in wants.values()) else {}
+    wants = {"answers": (b.answers, pair.receiver), "mapped": (b.mapped, pair.receiver),
+             **{f"native:{m}": (s, m) for m, s in b.natives.items()}}
+    check_backend_specs(pair.name, wants, root=root)
+
+
+def check_backend_specs(owner: str, wants: Mapping[str, tuple[str, str]], *, root: Path | None = None) -> None:
+    """``wants`` = artifact -> (backend spec, model it must serve); ``answers`` take hf / openrouter, ``mapped`` hf /
+    vllm."""
+    endpoints = load_endpoints(root=root) if any(s.startswith("openrouter:") for s, _ in wants.values()) else {}
+    servers = load_vllm_servers(root=root) if any(s.startswith("vllm:") for s, _ in wants.values()) else {}
     for art, (spec, model) in wants.items():
-        ep = BackendId.parse(spec, endpoints).endpoint
-        if ep is None:
-            continue
-        if ep.model != model:
-            raise ConfigError(f"pair {pair.name!r}: {art} backend {spec!r} stands for {ep.model!r}, not {model!r}")
+        backend = BackendId.parse(spec, endpoints, servers)
+        refused = {"answers": "vllm", "mapped": "openrouter"}.get(art)
+        if backend.kind == refused:
+            raise ConfigError(f"{owner!r}: {art} backend {spec!r}: {refused} cannot serve {art}")
+        served = backend.endpoint.model if backend.endpoint is not None else \
+            backend.server.model if backend.server is not None else model
+        if served != model:
+            raise ConfigError(f"{owner!r}: {art} backend {spec!r} stands for {served!r}, not {model!r}")
 
 
 # --- pipelines ---

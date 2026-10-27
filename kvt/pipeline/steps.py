@@ -459,7 +459,8 @@ class EvalBody(_Body):
             ref = map_ref(pair, fit_inputs(ctx, pair.name, name).run_key)
             if ref is None:
                 return None
-            return ArmId(kind="mapped", label=label, model=pair.receiver, backend=hf, source=pair.source,
+            backend = ctx.backend(str(a.get("backend", "hf")))
+            return ArmId(kind="mapped", label=label, model=pair.receiver, backend=backend, source=pair.source,
                          pair=pair.name, map_digest=ref[1], map_dtype=self.spec.map_dtype, map_run_key=ref[0])
         import json
 

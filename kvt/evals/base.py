@@ -59,7 +59,7 @@ class ArmId:
     kind: ArmKind
     label: str
     model: str                         # the decoding model
-    backend: BackendId                 # mapped / control: hf
+    backend: BackendId                 # mapped: hf / vllm; control: hf
     source: str | None = None          # mapped only
     pair: str | None = None            # mapped / control only
     map_digest: str | None = None
@@ -77,7 +77,8 @@ class ArmId:
             ok = mapped == (None,) * 4 and self.pair is not None and None not in control
         else:
             ok = mapped == (None,) * 4 and control == (None, None)
-        if not ok or (self.kind in ("mapped", "control") and self.backend.kind != "hf"):
+        allowed = {"mapped": ("hf", "vllm"), "control": ("hf",)}.get(self.kind)
+        if not ok or (allowed is not None and self.backend.kind not in allowed):
             raise ValueError(f"inconsistent ArmId {self}")
 
     @property

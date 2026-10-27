@@ -304,31 +304,78 @@ class OpenRouterEndpoint(_Config):
 
 
 @config_dataclass
-class BackendId(_Config):
-    """Where generations come from: local ``hf`` or a pinned ``openrouter`` endpoint. Part of every native result
-    key and the answers key."""
+class VllmServer(_Config):
+    """A long-lived vLLM server of one model (``configs/vllm.toml``, ``scripts/vllm_serve.sh``): engine settings,
+    client concurrency and the /dev/shm prefix-file cap. Serving only, never keyed."""
 
-    kind: Literal["hf", "openrouter"]
+    name: str
+    model: str                       # ModelSpec name it serves
+    port: int
+    devices: tuple[int, ...]         # GPU ids the server holds (tensor parallel over all of them)
+    gpu_memory_utilization: float
+    max_model_len: int
+    inflight: int                    # requests in flight from one step
+    shm_gb: float                    # prefix files built ahead of the decode (a lone larger document still runs)
+    build_chunk: int = 4096          # source tokens per mapped-prefix range
+    max_num_seqs: int = 0            # 0 = vLLM's default
+    host: str = "127.0.0.1"
+
+    def _check(self) -> None:
+        self._require(bool(self.devices) and len(set(self.devices)) == len(self.devices), f"{self.name}: devices")
+        self._require(0.0 < self.gpu_memory_utilization < 1.0, f"{self.name}: gpu_memory_utilization in (0, 1)")
+        self._require(min(self.port, self.max_model_len, self.inflight, self.build_chunk) >= 1
+                      and self.shm_gb > 0 and self.max_num_seqs >= 0, f"{self.name}: sizes must be positive")
+
+    @property
+    def tp(self) -> int:
+        return len(self.devices)
+
+    @property
+    def url(self) -> str:
+        return f"http://{self.host}:{self.port}"
+
+
+@config_dataclass
+class BackendId(_Config):
+    """Where generations come from: local ``hf``, a pinned ``openrouter`` endpoint, or a ``vllm`` server of the same
+    weights. ``identity()`` enters every native result key and the answers key; vLLM serves under the hf key (the
+    engine is row provenance, ``served``)."""
+
+    kind: Literal["hf", "openrouter", "vllm"]
     endpoint: OpenRouterEndpoint | None = None
+    server: VllmServer | None = field(default=None, metadata=KEY_NEUTRAL)
 
     def _check(self) -> None:
         self._require((self.endpoint is not None) == (self.kind == "openrouter"), "openrouter needs an endpoint")
+        self._require((self.server is not None) == (self.kind == "vllm"), "vllm needs a server")
 
     def identity(self) -> dict[str, object]:
-        if self.kind == "hf":
+        if self.kind in ("hf", "vllm"):
             return {"kind": "hf"}
         assert self.endpoint is not None
         return {"kind": "openrouter", **self.endpoint.identity()}
 
     def spec_str(self) -> str:
+        if self.server is not None:
+            return f"vllm:{self.server.name}"
         return "hf" if self.endpoint is None else f"openrouter:{self.endpoint.name}"
 
     @classmethod
-    def parse(cls, spec: str, endpoints: Mapping[str, OpenRouterEndpoint]) -> BackendId:
-        """Parse ``"hf"`` | ``"openrouter:<endpoint name>"``."""
+    def parse(cls, spec: str, endpoints: Mapping[str, OpenRouterEndpoint],
+              servers: Mapping[str, VllmServer] | None = None) -> BackendId:
+        """Parse ``"hf"`` | ``"openrouter:<endpoint name>"`` | ``"vllm:<server name>"`` (``servers`` None: the repo's
+        ``configs/vllm.toml``)."""
         if spec == "hf":
             return cls(kind="hf")
         kind, _, name = spec.partition(":")
+        if kind == "vllm":
+            if servers is None:
+                from kvt.config.load import load_vllm_servers
+
+                servers = load_vllm_servers()
+            if name not in servers:
+                raise ConfigError(f"unknown backend {spec!r} (vLLM servers: {sorted(servers)})")
+            return cls(kind="vllm", server=servers[name])
         if kind != "openrouter" or name not in endpoints:
             raise ConfigError(f"unknown backend {spec!r} (endpoints: {sorted(endpoints)})")
         return cls(kind="openrouter", endpoint=endpoints[name])
@@ -1028,10 +1075,12 @@ class SpeedConfig(_Config):
 @config_dataclass
 class BackendsConfig(_Config):
     """Generation backends: ``answers`` for the receiver's answer sets, ``natives`` per model (``"hf"`` |
-    ``"openrouter:<endpoint>"`` | ``"auto"``, resolved at pair load). Choice evals always score natives on ``hf``."""
+    ``"openrouter:<endpoint>"`` | ``"vllm:<server>"`` | ``"auto"``, resolved at pair load), ``mapped`` for the mapped
+    arms (``"hf"`` | ``"vllm:<server>"``). Choice evals always run on ``hf``."""
 
     answers: str
     natives: Mapping[str, str]
+    mapped: str = field(default="hf", metadata=KEY_NEUTRAL)
 
 
 def _check_scope(owner: _Config, evals: object, task: str | None) -> None:
@@ -1113,6 +1162,7 @@ class JobConfig(_Config):
     think: tuple[Literal["off", "on"], ...]
     arms: tuple[str, ...]
     natives: Mapping[str, str] = field(default_factory=FrozenMap)
+    mapped: str | None = field(default=None, metadata=KEY_NEUTRAL)   # the mapped arms' backend; None = the pair's
     n: Mapping[str, int] = field(default_factory=FrozenMap)
     n_all: int | None = None
 
