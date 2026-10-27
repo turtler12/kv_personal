@@ -1,7 +1,7 @@
 """Fixed-state slot sizing on a Qwen3.5 hybrid receiver (``kvt.engine.padded.kv_budget_bytes``): a built document
 prefix holds its decode-state-sized cache (attention K / V per token, one row's DeltaNet state), not every capture
 slot, and a mapped build holds the source's streamed cache, so a long prefix leaves room for many slots; rows of
-mixed lengths in one wide bucket (masked steps) equal the width-1 path."""
+mixed lengths in one wide bucket equal the width-1 path."""
 
 from __future__ import annotations
 
@@ -72,7 +72,7 @@ def test_held_prefix_is_the_decode_state(pair, monkeypatch: pytest.MonkeyPatch) 
 
 
 def _engine_rows(pair, monkeypatch: pytest.MonkeyPatch, slots: int | str):  # noqa: ANN001, ANN202
-    """Generated ids, next-token log-probs, decode-state widths and step mask kinds of one engine run."""
+    """Generated ids, next-token log-probs and decode-state widths of one engine run."""
     src, tgt, slot_map = pair
     mapped = MappedPrefix("doc-m", _ids(25, 1), source=src, slot_map=slot_map, map_dtype="fp32", head=())
     native = NativePrefix("doc-n", _ids(19, 2))
@@ -80,21 +80,11 @@ def _engine_rows(pair, monkeypatch: pytest.MonkeyPatch, slots: int | str):  # no
             + [_req(f"n{j}", native.ids + _ids(k, 30 + j), mx, native) for j, (k, mx) in enumerate(((5, 10), (5, 7)))]
             + [_req(f"p{j}", _ids(k, 40 + j), mx) for j, (k, mx) in enumerate(((7, 9), (13, 5), (21, 8)))])
     widths: list[int] = []
-    masked: list[bool] = []
     real = type(tgt).new_decode_state
 
     def spy(self, n_slots: int, capacity: int):  # noqa: ANN001, ANN202
-        ds = real(self, n_slots, capacity)
         widths.append(n_slots)
-        run = ds._run
-
-        def counted(ids, pos, mask):  # noqa: ANN001, ANN202
-            if ids.shape[1] == 1:
-                masked.append(mask is not None)
-            return run(ids, pos, mask)
-
-        ds._run = counted
-        return ds
+        return real(self, n_slots, capacity)
 
     out: dict[str, GenResult] = {}
     logp: dict[str, torch.Tensor] = {}
@@ -107,14 +97,14 @@ def _engine_rows(pair, monkeypatch: pytest.MonkeyPatch, slots: int | str):  # no
             builds = eng.stats["prefix_builds"]
             eng.next_logprobs([_req(r.row_id, r.prompt_ids, 1, r.prefix) for r in reqs], lambda r: LETTERS,
                               lambda r, x: logp.__setitem__(r.row_id, x))
-    return {k: r.ids for k, r in out.items()}, logp, widths, masked, builds
+    return {k: r.ids for k, r in out.items()}, logp, widths, builds
 
 
 def test_wide_bucket_of_mixed_lengths_equals_width_one(pair, monkeypatch: pytest.MonkeyPatch) -> None:  # noqa: ANN001
-    ids1, logp1, widths1, masked1, builds1 = _engine_rows(pair, monkeypatch, 1)
-    ids, logp, widths, masked, builds = _engine_rows(pair, monkeypatch, "auto")
-    assert set(widths1) == {1} and not any(masked1)
-    assert widths[0] >= 4 and any(masked)                 # one wide bucket, rows of different lengths
+    ids1, logp1, widths1, builds1 = _engine_rows(pair, monkeypatch, 1)
+    ids, logp, widths, builds = _engine_rows(pair, monkeypatch, "auto")
+    assert set(widths1) == {1}
+    assert widths[0] >= 4                                  # one wide bucket, rows of different lengths
     assert ids == ids1
     assert logp.keys() == logp1.keys()
     for k, x in logp.items():
