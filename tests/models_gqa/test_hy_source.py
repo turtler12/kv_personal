@@ -59,21 +59,31 @@ def test_remap_keys_and_checks(tiny) -> None:  # noqa: ANN001
         GqaAdapter.load(dataclasses.replace(fx.spec, input_id_remap={"20": 10_000}), CPU)
 
 
-def test_zero_key_norm_weights_round_trip(tiny) -> None:  # noqa: ANN001
-    """Key-norm weights at 0: the slot stays finite (those dims carry 0) and the round trip is exact in fp32."""
+def test_zero_key_norm_weights_drop_their_rope_pair(tiny) -> None:  # noqa: ANN001
+    """Key-norm weights ~0 (dims 0-2 at 0, dim 8 at 1e-30): their RoPE pairs (i, i + 8) are 0 in the slot, the slot is
+    shift-invariant again, and every other key dim round-trips exactly in fp32."""
     fx = tiny("hunyuan_v1_dense")
     model, dmap = load_text_model(fx.spec, CPU, dtype=torch.float32)
     a = GqaAdapter.from_model(fx.spec, model, dmap, CPU)
+    dead = torch.zeros(16, dtype=torch.bool)
+    dead[[0, 1, 2, 8, 9, 10]] = True                      # dims 0-2 and their partners 8-10 (8 is ~0 itself)
+    ids = fx.ids(20, 1)[None]
     with torch.no_grad():
         w = model.model.layers[0].self_attn.key_layernorm.weight
         w[:3] = 0.0
         w[8] = 1e-30
-        cache = a.prefill(fx.ids(20, 1)[None]).cache
+        cache = a.prefill(ids).cache
         slots = a.to_slots(cache)
-        assert all(torch.isfinite(t).all() for per in slots.values() for t in per)
+        shifted = a.to_slots(a.prefill(ids, position_ids=torch.arange(100, 120)[None]).cache,
+                             positions=torch.arange(100, 120)[None])
         back = a.from_slots(slots, positions=torch.arange(20)[None], dtype=torch.float32, frozen=False)
-    for got, want in zip(back.layers, cache.layers, strict=True):
-        assert torch.allclose(got.keys, want.keys, atol=1e-5, rtol=1e-5)
+    k0 = slots["k"][0].reshape(1, 20, -1, 16)
+    assert torch.isfinite(k0).all() and k0[..., dead].abs().max() == 0
+    assert torch.allclose(slots["k"][0], shifted["k"][0], atol=1e-4)      # shift-invariant with the pairs dropped
+    got, want = back.layers[0].keys, cache.layers[0].keys
+    assert torch.allclose(got[..., ~dead], want[..., ~dead], atol=1e-5) and got[..., dead].abs().max() == 0
+    for g, n in zip(back.layers[1:], cache.layers[1:], strict=True):
+        assert torch.allclose(g.keys, n.keys, atol=1e-5, rtol=1e-5)
 
 
 def test_selfcheck_fails_on_nan(tiny, monkeypatch: pytest.MonkeyPatch) -> None:  # noqa: ANN001

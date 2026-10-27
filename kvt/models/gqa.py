@@ -70,7 +70,7 @@ FAMILIES: dict[str, GqaFamily] = {f.model_type: f for f in (
                                 (".mlp.shared_mlp.", ".mlp.shared_experts."))),
 )}
 
-K_NORM_FLOOR = 1e-6           # |k_norm weight| below this: the post-RoPE-norm key dim is dropped from the slot
+K_NORM_FLOOR = 1e-6           # |k_norm weight| below this: its post-RoPE-norm RoPE pair is dropped from the slot
 ATTN_IMPL = "sdpa"            # the attention the models load with
 CAUSAL_IMPL = "kvt_causal"    # what an sdpa model runs after ``from_model``: sdpa + lower-right causal flash on a cache
 GQA_IMPL = "kvt_gqa_decode"   # decode-state attention
@@ -696,17 +696,24 @@ class GqaAdapter(ModelAdapter):
             return None
         return getattr(self._layers()[layer].self_attn, self.family.k_norm).weight.detach().to(device, torch.float32)
 
+    def _dead_pairs(self, w: Tensor) -> Tensor:
+        """Dims of the RoPE pairs (i, i + rotary_dim / 2) with a key-norm weight below :data:`K_NORM_FLOOR`."""
+        dead = w.abs() < K_NORM_FLOOR
+        half = self.codec.rope.rotary_dim // 2
+        pair = dead[:half] | dead[half:2 * half]
+        return torch.cat([pair, pair, dead[2 * half:]])
+
     def _strip(self, kv: list[tuple[Tensor, Tensor]], start: int, stride: int, pos: Tensor) -> Slots:
         """Slots of cache columns start, start + stride, ... at ``pos``: RoPE stripped in fp32, rounded once (a key
-        normed after RoPE: divided by the norm weight first, so the slot is the unit-RMS content; dims whose weight is
-        ~0 carry nothing and are 0)."""
+        normed after RoPE: divided by the norm weight first, so the slot is the unit-RMS content; a RoPE pair with a
+        ~0 weight keeps one position-mixed scalar, no position-free content, and is 0)."""
         out: Slots = {"k": [], "v": []}
         for i, (k, v) in enumerate(kv):
             b, h, _t, d = k.shape
             ks, vs = k[:, :, start::stride], v[:, :, start::stride]
             w = self._k_norm(i, k.device)
-            if w is not None:
-                w = torch.where(w.abs() < K_NORM_FLOOR, torch.zeros_like(w), 1.0 / w)   # the inverse, 0 where w ~ 0
+            if w is not None:     # the inverse weight, 0 on every RoPE pair with a weight ~ 0
+                w = torch.where(self._dead_pairs(w), torch.zeros_like(w), 1.0 / w)
             ks = self.codec.strip(ks.float() if w is None else ks.float() * w, pos.to(k.device)).to(k.dtype)
             n = ks.shape[2]
             out["k"].append(ks.transpose(1, 2).reshape(b, n, h * d))

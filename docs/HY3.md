@@ -9,8 +9,8 @@ parallel), `kvt/dist/mla.py:load_sharded` (streamed per-rank load, Hy3 key renam
 * Hy3 (`tencent/Hy3`, 590 GB bf16 as loaded): 80 GQA layers, 8 KV heads x 128, q / k RMSNorm before RoPE (theta
   11.16M); MoE 192 experts top-8 + 1 shared (layer 0 dense); the MTP layer is not loaded. Slots `k` (RoPE-free) / `v`.
 * Hunyuan-1.8B-Instruct: 32 GQA layers, 4 KV heads x 128, q / k RMSNorm AFTER RoPE (fixed NTK alpha 1000, rope type
-  `ntk_alpha`), tied embeddings. Its slot `k` divides the norm weight out before stripping RoPE (D60; dims whose weight
-  is ~0 are 0). With the norm after RoPE its features depend on absolute position: the source always prefills from
+  `ntk_alpha`), tied embeddings. Its slot `k` divides the norm weight out before stripping RoPE (D60; a RoPE pair with a
+  weight ~0 is 0: it keeps no position-free content). With the norm after RoPE its features depend on absolute position: the source always prefills from
   position 0 (every kvt path does). It embeds Hy3's eos as its own (D62).
 * One tokenizer (fingerprint `b4a6d2646b757990`): the 1.8B reads Hy3's ids (same BPE; Hy3 renamed 28 specials at the
   same ids). Mapped arms and both data pins are in Hy3's template; the 1.8B's natives in its own (`hy1`).
