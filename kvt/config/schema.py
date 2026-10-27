@@ -276,7 +276,8 @@ class ReaskConfig(_Config):
 @config_dataclass
 class OpenRouterEndpoint(_Config):
     """A pinned OpenRouter endpoint (``configs/openrouter.toml``): fixed provider, no fallbacks, served-slug drift
-    refused. ``context`` / ``chars_per_token`` model OpenRouter's own pre-request length gate."""
+    refused. ``context`` + ``chars_per_token`` model OpenRouter's own pre-request length gate (a char estimate);
+    ``context`` alone = the provider's real token limit (prompt + largest decode in the model's own render)."""
 
     name: str
     model: str | None                # ModelSpec name it stands for; None = a scorer-only endpoint (the QMSum judge)
@@ -289,14 +290,14 @@ class OpenRouterEndpoint(_Config):
     reasoning_returned: Literal["full", "summary", "none"]
     rpm: int
     workers: int
-    context: int | None = None       # OpenRouter's pre-request length gate; None = none known
+    context: int | None = None       # length gate (tokens); None = none known
     chars_per_token: float | None = None
 
     def _check(self) -> None:
         self._require(self.rpm >= 1 and self.workers >= 1, f"{self.name}: rpm and workers >= 1")
-        self._require((self.context is None) == (self.chars_per_token is None)
-                      and (self.context is None or (self.context > 0 and (self.chars_per_token or 0) > 0)),
-                      f"{self.name}: context and chars_per_token are set together, both > 0")
+        self._require((self.context is None or self.context > 0)
+                      and (self.chars_per_token is None or (self.context is not None and self.chars_per_token > 0)),
+                      f"{self.name}: context > 0; chars_per_token > 0 only with a context")
         self._require(bool(self.thinking_modes) and len(set(self.thinking_modes)) == len(self.thinking_modes),
                       f"{self.name}: thinking_modes = a non-empty subset of on / off")
         self._require("effort" not in self.reasoning and "enabled" not in self.reasoning,

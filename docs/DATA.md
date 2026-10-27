@@ -26,7 +26,7 @@ Source of truth: the configs named below and the builders in `kvt/data/`. Older 
 | pin | `generic-mix-v4-<tok>` (`configs/pools/generic-mix-v4.toml`) | `generic-selfstudy-v4-<receiver>` (`configs/prompts/generic-selfstudy-v4-*.toml`) |
 | item | one document | one user turn (context + instruction, or a chat history + new user turn), then the receiver's own answer |
 | size | 288 docs (48 per family); 200 train + 32 select in key order | 1,656 rows (276 per family); first 120 held out, 1,536 train |
-| length | 32,768 tokens in the pair's tokenizer (the model's `seq_prefix` counted) | prompt <= 31,744 tokens; answer 1,024 tokens |
+| length | 32,768 tokens in the pair's tokenizer (the model's `seq_prefix` counted) | prompt <= 31,744 tokens; answer 1,024 tokens incl. the 2-3-token assistant-open tail |
 | families | code, dialogue, web, puzzle, chat, multichat | the same six, interleaved (row i = family `i % 6`) |
 
 ## Stage 1 docs

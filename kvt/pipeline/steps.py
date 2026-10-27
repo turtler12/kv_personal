@@ -403,7 +403,18 @@ def pair_refused_of(ctx: PlanContext, spec: EvalSpec, pair: str) -> frozenset[st
     from kvt.evals.lengths import pair_refused
 
     return ctx.cached(("pair_refused", spec.id, pair), lambda: pair_refused(
-        spec, eval_items_of(ctx, spec, "eval"), ctx.pairs[pair], ctx.endpoints))
+        spec, eval_items_of(ctx, spec, "eval"), ctx.pairs[pair], ctx.endpoints,
+        lambda m: native_lengths_of(ctx, spec, m)))
+
+
+def native_lengths_of(ctx: PlanContext, spec: EvalSpec, model: str):  # noqa: ANN201 - item id -> ItemLength (lazy)
+    """``model``'s native item lengths on ``spec``'s eval set (lazy, cached per plan context)."""
+    from kvt.evals.benches import bench
+    from kvt.evals.lengths import LazyLengths
+
+    return ctx.cached(("lengths", spec.id, model), lambda: LazyLengths(
+        spec, eval_items_of(ctx, spec, "eval"), ctx.models[model], ctx.tokenizer(model),
+        bench_version=bench(spec.bench).version))
 
 
 def eval_items_of(ctx: PlanContext, spec: EvalSpec, items: str) -> list:
@@ -866,18 +877,13 @@ class PlotBody(_Body):
         from kvt.analysis.plot import PlotInputs
         from kvt.analysis.results import item_list_of
         from kvt.evals.benches import bench
-        from kvt.evals.lengths import LazyLengths
         from kvt.pipeline.dag import configs_root
-
-        def lengths_of(spec, model: str):  # noqa: ANN001, ANN202 - EvalSpec -> item id -> ItemLength (lazy)
-            return self.ctx.cached(("lengths", spec.id, model), lambda: LazyLengths(
-                spec, eval_items_of(self.ctx, spec, "eval"), self.ctx.models[model], self.ctx.tokenizer(model),
-                bench_version=bench(spec.bench).version))
 
         return PlotInputs(artifacts=self.artifacts(),
                           items_of=lambda spec: item_list_of(eval_items_of(self.ctx, spec, "eval")),
                           bench_version=lambda b: bench(b).version, configs=configs_root(self.ctx.path),
-                          lengths_of=lengths_of, refused_of=lambda spec, p: pair_refused_of(self.ctx, spec, p))
+                          lengths_of=lambda spec, m: native_lengths_of(self.ctx, spec, m),
+                          refused_of=lambda spec, p: pair_refused_of(self.ctx, spec, p))
 
     def draw(self, *, record: bool = True) -> Path:
         """Compute and draw the plot over existing results; ``record`` stamps ``plan_deps`` (runner draws only)."""

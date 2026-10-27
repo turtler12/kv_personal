@@ -91,7 +91,8 @@ chars_per_token = 3.8
 
 # Hy3 answers + natives: GMICloud is its only bf16 endpoint (no top_k / stop params; the card has no top_k cut).
 # effort "high" = hy3 chat_options.reasoning_effort; thinking off = reasoning disabled (served as no_think). Gate: it
-# lists 262,144 but fails every prompt over ~200k tokens (served up to 191k, refused 207-212k): 200,000, as Novita's.
+# lists 262,144 but fails every prompt over ~200k tokens (served up to 191k, refused 207-218k): 200,000 REAL tokens
+# (no chars_per_token: a char estimate is off both ways, LongBench ~2.6 and MRCR ~4.7 chars / token).
 ["hy3-gmicloud-bf16"]
 model = "hy3"
 slug = "tencent/hy3"
@@ -104,4 +105,3 @@ reasoning_returned = "full"
 rpm = 600
 workers = 24
 context = 200000
-chars_per_token = 3.8

@@ -6,6 +6,8 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+import pytest
+
 from kvt.config.load import load_evals, load_globals, load_models
 from kvt.evals.base import ArmId, BackendId
 from kvt.evals.lengths import ItemLength, arm_window, item_length, model_window
@@ -117,7 +119,7 @@ def test_an_item_the_native_endpoint_refuses_is_skipped_for_every_arm() -> None:
     pair = load_pair("qwen3.5-4b__qwen3.8-27b")
     assert pair.backends.natives[pair.receiver] == "openrouter:qwen3.8-27b-deepinfra-bf16"
     refused = pair_refused(spec, items, pair, eps)
-    assert refused == {"i1"}
+    assert refused.fixed == {"i1"} and not refused.gates
     fits = {it.id: ItemLength(0, 0, 10) for it in items}                   # within the token window in both models
     assert pair_walk([it.id for it in items], 2, 262144, [fits, fits], refused) == (["i0", "i2"], 1)
 
@@ -135,3 +137,27 @@ def test_within_window_leaves_out_what_the_arm_endpoint_refuses(monkeypatch) -> 
     assert [it.id for it in got] == ["i0"]
     local = replace(native, backend=BackendId.parse("hf", {}))
     assert len(lengths.within_window(spec, items, local, models=models, rules=g, tok=None, bench_version="v")) == 2
+
+
+def test_a_token_gated_endpoint_refuses_on_real_tokens() -> None:
+    """Hy3 on GMICloud fails prompts over ~200k REAL tokens; its gate (context, no chars_per_token) reads the native
+    render's ``need``, not a char estimate (LongBench ~2.6 chars / token got through, MRCR ~4.7 was over-refused)."""
+    from kvt.config.load import load_endpoints, load_pair
+    from kvt.evals.lengths import endpoint_refused, pair_refused, pair_walk
+
+    reg, eps = load_evals().evals, load_endpoints()
+    assert (eps["hy3-gmicloud-bf16"].context, eps["hy3-gmicloud-bf16"].chars_per_token) == (200000, None)
+    spec = reg["ruler@off"]
+    items = _long_items(10, 10, 10, 10)                                    # chars say nothing here
+    need = {"i0": 150_000, "i1": 200_001, "i2": 200_000, "i3": 120_000}
+    lens = {i: ItemLength(0, 0, v) for i, v in need.items()}
+    orr = BackendId.parse("openrouter:hy3-gmicloud-bf16", eps)
+    assert endpoint_refused(spec, items, orr, lengths=lens) == {"i1"}
+    with pytest.raises(ValueError, match="real tokens"):
+        endpoint_refused(spec, items, orr)
+    pair = load_pair("hy-1.8b__hy3")
+    asked: list[str] = []
+    refused = pair_refused(spec, items, pair, eps, lambda m: asked.append(m) or lens)
+    assert asked == ["hy3"] and "i1" in refused and "i0" not in refused and "i2" not in refused
+    fits = {i: ItemLength(0, 0, 10) for i in need}
+    assert pair_walk(list(need), 2, 262144, [fits, fits], refused) == (["i0", "i2"], 1)

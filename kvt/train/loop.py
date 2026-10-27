@@ -164,10 +164,10 @@ def train_loop(params: nn.Module, train: Sequence[Example], *, optim: OptimConfi
         if loss.requires_grad:
             loss.backward()
         if sync is None:
-            torch.nn.utils.clip_grad_norm_(plist, optim.grad_clip)
+            gnorm = float(torch.nn.utils.clip_grad_norm_(plist, optim.grad_clip))
         else:
             sync.reduce()
-            sync.clip(optim.grad_clip)
+            gnorm = sync.clip(optim.grad_clip)
         opt.step()
         done = step + 1
         saved = False
@@ -178,7 +178,8 @@ def train_loop(params: nn.Module, train: Sequence[Example], *, optim: OptimConfi
             if agree(time.monotonic() - last_save >= save_every_s):
                 _save(ckpt, ckpt_name, done, named, opt, best, tracker)
                 saved, last_save = True, time.monotonic()
-            log(f"stage 2 step {done}/{optim.steps}: train loss {float(loss.detach()):.5f}, held-out KL {kl:.5f} (best "
+            log(f"stage 2 step {done}/{optim.steps}: train loss {float(loss.detach()):.5f}, grad norm {gnorm:.4g} "
+                f"(pre-clip), held-out KL {kl:.5f} (best "
                 f"{tracker.best:.5f} @ {tracker.best_step}), {(time.perf_counter() - t0) / (done - start):.2f}s/step")
             if tracker.should_stop:
                 log(f"stage 2 early stop at step {done}")

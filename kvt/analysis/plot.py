@@ -10,7 +10,7 @@ from __future__ import annotations
 import dataclasses
 import json
 import math
-from collections.abc import Callable, Collection, Mapping, Sequence
+from collections.abc import Callable, Collection, Container, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
@@ -135,7 +135,7 @@ class PlotInputs:
     root: Path | None = None
     configs: Path | None = None
     lengths_of: Callable[[EvalSpec, str], Mapping[str, ItemLength]] | None = None
-    refused_of: Callable[[EvalSpec, str], Collection[str]] | None = None
+    refused_of: Callable[[EvalSpec, str], Container[str]] | None = None
 
 
 # --- table ---

@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import multiprocessing
 import os
-from collections.abc import Callable, Collection, Mapping, Sequence
+from collections.abc import Callable, Container, Mapping, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, TypeVar
@@ -29,7 +29,7 @@ if TYPE_CHECKING:
     from kvt.evals.protocol import Prompt
 
 __all__ = ["ItemLength", "LazyLengths", "arm_window", "endpoint_refused", "fork_map", "gen_budget", "item_length",
-           "item_lengths", "model_window", "pair_lengths", "pair_refused", "pair_walk", "pair_window", "walk_chunk",
+           "item_lengths", "model_window", "pair_lengths", "PairRefused", "pair_refused", "pair_walk", "pair_window", "walk_chunk",
            "within_window"]
 T = TypeVar("T")
 
@@ -173,7 +173,7 @@ def pair_window(pair: PairConfig, models: Mapping[str, ModelSpec], rules: Global
 
 
 def pair_walk(ids: Sequence[str], n: int, window: int, lengths: Sequence[Mapping[str, ItemLength]],
-              refused: Collection[str] = ()) -> tuple[list[str], int]:
+              refused: Container[str] = ()) -> tuple[list[str], int]:
     """(answered, skipped): walk ``ids`` in fill order, keeping items whose ``need`` fits ``window`` under EVERY
     model's ``lengths`` and not in ``refused``, until ``n`` are kept. Fewer than ``n`` kept = the eval ran out.
     """
@@ -215,14 +215,20 @@ def pair_lengths(spec: EvalSpec, items: Sequence[BenchItem], pair: PairConfig, m
             for m in (pair.source, pair.receiver)]
 
 
-def endpoint_refused(spec: EvalSpec, items: Sequence[BenchItem], backend: BackendId, *,
-                     qonly: bool = False) -> frozenset[str]:
-    """Ids of ``items`` an OpenRouter endpoint with a known gate refuses before generating (its char-based
-    estimate + largest decode exceeds ``context``); none on hf, choice evals or ungated endpoints.
+def endpoint_refused(spec: EvalSpec, items: Sequence[BenchItem], backend: BackendId, *, qonly: bool = False,
+                     lengths: Mapping[str, ItemLength] | None = None) -> frozenset[str]:
+    """Ids of ``items`` an OpenRouter endpoint with a known gate refuses before generating; none on hf, choice evals or
+    ungated endpoints. With ``chars_per_token``, OpenRouter's own pre-check (message chars / chars_per_token + the
+    largest decode > ``context``); without, the provider's real token limit (``lengths``: the endpoint model's
+    rendered items, ``need`` > ``context``).
     """
     ep = backend.endpoint
     if backend.kind != "openrouter" or ep is None or ep.context is None or spec.mode == "choice":
         return frozenset()
+    if ep.chars_per_token is None:
+        if lengths is None:
+            raise ValueError(f"{ep.name} gates on real tokens: endpoint_refused needs the items' lengths")
+        return frozenset(it.id for it in items if lengths[it.id].need > ep.context)
     return frozenset(it.id for it in items if _endpoint_need(spec, it, ep, qonly) > ep.context)
 
 
@@ -236,15 +242,38 @@ def _endpoint_need(spec: EvalSpec, item: BenchItem, ep: OpenRouterEndpoint, qonl
     return math.ceil(chars / ep.chars_per_token) + gen_budget(spec)
 
 
+@dataclass(frozen=True)
+class PairRefused:
+    """``in``: an item a native endpoint of the pair refuses: ``fixed`` (char pre-checks over every item) or ``need``
+    over a token gate (``gates``: native lengths, context), checked per item as the walk reaches it."""
+
+    fixed: frozenset[str]
+    gates: tuple[tuple[Mapping[str, ItemLength], int], ...] = ()
+
+    def __contains__(self, i: object) -> bool:
+        return i in self.fixed or any(L[i].need > cap for L, cap in self.gates)  # type: ignore[index]
+
+
 def pair_refused(spec: EvalSpec, items: Sequence[BenchItem], pair: PairConfig,
-                 endpoints: Mapping[str, OpenRouterEndpoint]) -> frozenset[str]:
-    """Items the native endpoint of the pair's source or receiver refuses; :func:`pair_walk` skips them for every arm."""
-    out: set[str] = set()
+                 endpoints: Mapping[str, OpenRouterEndpoint],
+                 lengths_of: Callable[[str], Mapping[str, ItemLength]] | None = None) -> PairRefused:
+    """Items the native endpoint of the pair's source or receiver refuses; :func:`pair_walk` skips them for every arm.
+    A token-gated endpoint reads ``lengths_of(model)`` (its model's native item lengths) lazily."""
+    fixed: set[str] = set()
+    gates: list[tuple[Mapping[str, ItemLength], int]] = []
     for m in (pair.source, pair.receiver):
         b = pair.backends.natives.get(m)
-        if b is not None:
-            out |= endpoint_refused(spec, items, BackendId.parse(b, endpoints))
-    return frozenset(out)
+        if b is None:
+            continue
+        backend = BackendId.parse(b, endpoints)
+        ep = backend.endpoint
+        if ep is not None and ep.context is not None and ep.chars_per_token is None and spec.mode != "choice":
+            if lengths_of is None:
+                raise ValueError(f"{ep.name} gates on real tokens: pair_refused needs lengths_of")
+            gates.append((lengths_of(m), ep.context))
+        else:
+            fixed |= endpoint_refused(spec, items, backend)
+    return PairRefused(frozenset(fixed), tuple(gates))
 
 
 def within_window(spec: EvalSpec, items: Sequence[BenchItem], arm: ArmId, *, models: Mapping[str, ModelSpec],
@@ -258,5 +287,5 @@ def within_window(spec: EvalSpec, items: Sequence[BenchItem], arm: ArmId, *, mod
     window = arm_window(arm, models, rules)
     if max_tokens is not None:
         window = min(window, max_tokens)
-    refused = endpoint_refused(spec, items, arm.backend, qonly=arm.kind == "qonly")
+    refused = endpoint_refused(spec, items, arm.backend, qonly=arm.kind == "qonly", lengths=lengths)
     return [it for it in items if lengths[it.id].need <= window and it.id not in refused]

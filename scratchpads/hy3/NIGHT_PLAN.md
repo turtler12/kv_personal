@@ -19,6 +19,17 @@ n = 100). GLM was removed from the b300 (weights + stats deleted; maps / results
 ## Review round 1 (05:25-05:40 UTC): open questions for the user
 * Stage-1 chat units render with the thinking-off head (`reasoning_effort:no_think`) but carry full reasoning blocks
   (every pair's `unit_text` does this; Qwen3.8 alike). Changing it = re-pin the pool + redo stats. Kept for parity.
-* Thinking-on stage-2 answers hit the 1,024 cap before `</think>` (puzzle 274/276, chat ~40%): the shared cap (D12).
+* Thinking-on stage-2 answers hit the 1,024 cap before `</think>` (puzzle 273/276, chat 182/276 = 66%; held-out 33 of 40
+  thinking-on rows): the shared cap (D12). Thinking-off rows cut at the cap: 188/1,100 (17%; code 37%).
 * No local native-Hy3 eval control (natives on GMICloud); the nu sweep's receiver-native NLL is the local check.
 * Fixed: GMICloud fails prompts > ~200k tokens -> hy3-gmicloud-bf16 gate 200,000 (6eb773a), items skipped for every arm.
+
+## Review round 2 (06:40-07:00 UTC)
+* Data prep, map math, train settings: no blocker. Stage-2 config byte-identical to the other pairs (fit hash eb71c33fdc86).
+* BLOCKER fixed: the GMICloud gate estimated tokens from chars (LongBench items 86 / 492 at 218k / 207k real tokens got
+  through and failed the native-Hy3 LongBench step; MRCR items at 161-200k were wrongly dropped). Now real tokens (D64).
+  Deployed at the fit -> evals boundary (stop, deploy, up), not under the live fit.
+* Grad norm (pre-clip) now in the stage-2 step log line (next fits).
+* Context, not defects: Hy3 starts at held-out KL 1.055 (others 0.32-0.46); stage 1 nu 10 vs the table's rule pick nu 32:
+  2.268 vs 1.947 boundary NLL (3.0 paired SE). cuDNN attention probe fails on one shape and disables cuDNN for all
+  (speed, after the run). `kvt status` means count leftover pre-gate rows (MRCR native .443 shown, .464 on the pair items).
