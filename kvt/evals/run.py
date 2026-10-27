@@ -419,9 +419,13 @@ def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Map
 def _vllm_source(arm: ArmId, models: Mapping[str, ModelSpec], slot_map: SlotMap, device: object) -> ModelAdapter:
     """The mapped arm's source on its ``source_backend`` server (no source weights here), rows on ``device``; checks
     the server and that it holds every source slot the map reads before anything is built."""
+    from kvt.dist import tp
     from kvt.gen.vllm_source import VllmSource
 
     assert arm.source is not None and arm.source_backend is not None and arm.source_backend.server is not None
+    if tp.active:
+        raise ValueError(f"{arm.label}: a source on {arm.source_backend.spec_str()} under tensor parallelism would "
+                         "capture once per rank; decode this arm on a vLLM server too")
     source = VllmSource(arm.source_backend.server, models[arm.source], device=device)   # type: ignore[arg-type]
     source.check_map(slot_map)
     source.connect()

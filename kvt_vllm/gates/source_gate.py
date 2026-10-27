@@ -277,6 +277,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"verdict {r.row_id}: {'PASS' if not fails else 'FAIL'}" + "".join(f"\n  {x}" for x in fails[:20]),
                   flush=True)
             (a.out / "source_gate.json").write_text(json.dumps(report, indent=1))
+    if not report["docs"]:
+        report["fail"].append("no document in the length range / --items")
     print(f"\nsource gate: {len(report['docs'])} documents, {'PASS' if not report['fail'] else 'FAIL'} "
           f"({len(report['fail'])} layer failures) -> {a.out / 'source_gate.json'}")
     for s in sources.values():

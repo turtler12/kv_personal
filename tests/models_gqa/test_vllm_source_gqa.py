@@ -119,7 +119,12 @@ def test_mapped_prefix_through_vllm_source_equals_the_hf_build(qwen3, chunk) -> 
         fake.chunk = None if chunk is None else p.build_range(light, chunk)   # the HF build's source ranges
         with torch.inference_mode():
             rows.append(light.cache_rows(p.build(light, chunk), len(ids)))
-    _equal(rows[1], rows[0])
+    if chunk is None:
+        _equal(rows[1], rows[0])
+    else:   # a chunked HF build re-rounds its source pieces in bf16: equal up to rounding
+        for k in rows[0]:
+            for x, y in zip(rows[1][k], rows[0][k], strict=True):
+                assert torch.allclose(x.float(), y.float(), rtol=2 ** -6, atol=2 ** -6), k
 
 
 def test_a_sharded_capture_is_refused(qwen3, monkeypatch) -> None:  # noqa: ANN001

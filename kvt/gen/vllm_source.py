@@ -168,16 +168,19 @@ class VllmSource:
         """:func:`check_map` against this server's plugin."""
         check_map(slot_map, self.captured(), self.spec)
 
-    def _ask(self, ids: list[int]) -> Path:
-        """Capture ``ids``' rows on the server; returns the rows file."""
+    def _path(self) -> Path:
+        """A fresh rows-file path in this server's capture directory."""
+        out = paths.vllm_run_root() / self.server.name / CAPTURE_DIR
+        out.mkdir(parents=True, exist_ok=True)
+        return out / f"{os.getpid()}-{uuid.uuid4().hex[:12]}.safetensors"
+
+    def _ask(self, ids: list[int], path: Path) -> Path:
+        """Capture ``ids``' rows on the server into ``path``; returns it once written."""
         if self.served is None:
             self.connect()
         if len(ids) + 1 > self.server.max_model_len:
             raise ValueError(f"source prefix of {len(ids)} tokens > max_model_len {self.server.max_model_len} of "
                              f"vLLM server {self.server.name}")
-        out = paths.vllm_run_root() / self.server.name / CAPTURE_DIR
-        out.mkdir(parents=True, exist_ok=True)
-        path = out / f"{os.getpid()}-{uuid.uuid4().hex[:12]}.safetensors"
         body = {"model": self.server.model, "prompt": list(ids), "max_tokens": 1, "temperature": 0.0, "n": 1,
                 "user": f"capture/{path.stem}",
                 "kv_transfer_params": {"kvt_capture": str(path), "kvt_capture_n": len(ids)}}
@@ -259,8 +262,9 @@ class VllmSource:
         if ids.ndim != 2 or ids.shape[0] != 1:
             raise ValueError(f"VllmSource captures one sequence [1, T], got {tuple(ids.shape)}")
         seq = [int(t) for t in ids[0].tolist()]
-        path = self._ask(seq)
+        path = self._path()
         try:
+            self._ask(seq, path)
             f = self._open(path, len(seq))
             self.captures += 1
             for a in range(0, len(seq), chunk):

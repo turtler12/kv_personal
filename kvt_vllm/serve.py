@@ -33,6 +33,9 @@ def command(a: argparse.Namespace) -> list[str]:
                     {x for x in extra if "prefix-caching" in x})
     if pinned:
         raise SystemExit(f"engine_args {pinned}: kvt pins these flags")
+    short = [x for x in extra if x.startswith("-") and not x.startswith("--") and not x[1:2].isdigit()]
+    if short:
+        raise SystemExit(f"engine_args {short}: spell flags out (--...) so pinned ones are caught")
     return cmd + extra
 
 

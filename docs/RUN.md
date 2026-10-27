@@ -111,7 +111,12 @@ A generation backend like `hf` / `openrouter`: `vllm:<server>` (a `configs/vllm.
   /health; `status` / `stop`). The runner counts the server's GPU memory as its own.
 * In the pipeline: `mapped = "vllm:<server>"` on a job (or `backends.mapped` / `backends.natives` on the pair). A
   mapped step loads only the source + map, builds each document's prefix into `/dev/shm`, and the server's
-  `KvtInjectConnector` loads it; the receiver architecture needs a `kvt_vllm.arch` plugin (`mla_dsa` today).
+  `KvtInjectConnector` loads it; the receiver architecture needs a `kvt_vllm.arch` plugin (`mla_dsa` GLM-5.3,
+  `gqa` Qwen3 / Hy3). Natives need no plugin (`backends.natives`); a step on a server takes no GPU of its own
+  beyond the source + map, which sit on one GPU without tensor parallelism.
+* A new model of a known cache family: its `configs/vllm.toml` entry (+ its HF `model_type` in the plugin's
+  `model_types`), `heads`, then the gates (`kvt_vllm/gates/README.md`); a new family: one plugin module.
+  Speed-only engine flags (MoE / attention backend, expert parallel) go in the entry's `engine_args`.
 * Check the cache is used: `curl -s :<port>/metrics | grep external_prefix_cache_hits_total` grows by each mapped
   request's context; a mapped arm scoring like the receiver's native means its prefix was not injected.
 * Source prefill on vLLM too: `source_backend = "vllm:<server>"` on a job (or `backends.source` on the pair), a
