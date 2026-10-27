@@ -71,9 +71,9 @@ Goal: find what is wrong / what to change in the evals; are the Hy evals chat / 
    arc_chat_stem@off (options native, new split "stem") with the same map, n = 200 items as hy3-tok.
 2. Format audit on real prompts: decode a few mapped / native / q-only prompts per eval (ids -> text) and diff the
    mapped arm's head + mapped span + native tail against Hy3's own template render; the 1.8B side's hy1 / hy3 render.
-3. Oracle K/V swap (scripts/oracle_kv_swap.py, 9fd960d0) on ~50 RULER NIAH (4k) + 50 ARC + ~30 QuALITY + ~30
-   ZebraLogic@on items (user: options-native explains ARC only; QuALITY / Zebra keep options native): mapped K +
-   native V vs native K + mapped V vs mapped vs native.
+3. Oracle K/V swap (scripts/oracle_kv_swap.py, 9fd960d0) on the evals where the map LOSES TO THE 1.8B (the user's
+   bar; the gap to native is fine): ~50 RULER NIAH (4k) + 50 ARC + ~30 ZebraLogic@on items: mapped K + native V vs
+   native K + mapped V vs mapped vs native.
    CPU precheck from rows: RULER misses = corrupted gold value (v) or another key's value (k addressing).
 4. Optional: the stage-1-only map (12c0d7b6b3c2866a) on ARC / RULER; ZebraLogic's cut rows at a 16k budget.
 Findings so far: reports/1027_hy3_weak_evals.md.
