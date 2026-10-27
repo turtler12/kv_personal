@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from kvt.audio_distill_eval import _set_adapter_enabled, extract_mcq
+from kvt.audio_distill_eval import _set_adapter_enabled, extract_mcq, parse_args
 
 
 @pytest.mark.parametrize(
@@ -40,3 +40,22 @@ def test_adapter_task_gate_restores_original_scaling() -> None:
     assert adapter.scaling == 0.0
     _set_adapter_enabled(Model(), True)
     assert adapter.scaling == 2.0
+
+
+def test_parse_task_specific_generation_limits() -> None:
+    args = parse_args(
+        [
+            "--teacher-jsonl",
+            "teacher.jsonl",
+            "--output-jsonl",
+            "predictions.jsonl",
+            "--summary-json",
+            "summary.json",
+            "--max-new-tokens",
+            "64",
+            "--mcq-max-new-tokens",
+            "8",
+        ]
+    )
+    assert args.max_new_tokens == 64
+    assert args.mcq_max_new_tokens == 8

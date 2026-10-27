@@ -323,6 +323,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--dtype", choices=("bfloat16", "float16", "float32"), default="bfloat16")
     parser.add_argument("--max-new-tokens", type=int, default=128)
+    parser.add_argument(
+        "--mcq-max-new-tokens",
+        type=int,
+        help="optional shorter generation limit for MCQ rows; QA rows use --max-new-tokens",
+    )
     parser.add_argument("--bootstrap-samples", type=int, default=2000)
     parser.add_argument("--seed", type=int, default=20261027)
     return parser.parse_args(argv)
@@ -332,6 +337,10 @@ def main(argv: Sequence[str] | None = None) -> None:
     args = parse_args(argv)
     if args.limit is not None and args.limit < 0:
         raise SystemExit("--limit must be non-negative")
+    if args.max_new_tokens <= 0:
+        raise SystemExit("--max-new-tokens must be positive")
+    if args.mcq_max_new_tokens is not None and args.mcq_max_new_tokens <= 0:
+        raise SystemExit("--mcq-max-new-tokens must be positive")
     rows = _load_rows(args.teacher_jsonl, set(args.split), args.limit)
     if not rows:
         raise SystemExit("no rows matched the requested input and splits")
@@ -373,7 +382,12 @@ def main(argv: Sequence[str] | None = None) -> None:
                 _set_adapter_enabled(model, args.adapter_task_gate == "all" or task == "mcq")
             gold, teacher = _gold(row), _teacher_text(row)
             teacher_answer = str(_nested_first(row, ("teacher_prediction",), teacher))
-            prediction = _generate(model, tokenizer, row, args.device, args.max_new_tokens)
+            generation_limit = (
+                args.mcq_max_new_tokens
+                if task == "mcq" and args.mcq_max_new_tokens is not None
+                else args.max_new_tokens
+            )
+            prediction = _generate(model, tokenizer, row, args.device, generation_limit)
             item: dict[str, Any] = {
                 "index": index,
                 "id": str(_nested_first(row, ("id", "example_id", "uid", "key"), index)),
@@ -420,7 +434,12 @@ def main(argv: Sequence[str] | None = None) -> None:
         "teacher_jsonl": [str(path.resolve()) for path in args.teacher_jsonl],
         "requested_splits": args.split,
         "limit": args.limit,
-        "generation": {"do_sample": False, "enable_thinking": False, "max_new_tokens": args.max_new_tokens},
+        "generation": {
+            "do_sample": False,
+            "enable_thinking": False,
+            "max_new_tokens": args.max_new_tokens,
+            "mcq_max_new_tokens": args.mcq_max_new_tokens,
+        },
         "overall": _metrics(scored, args.bootstrap_samples, args.seed),
         **groups,
     }

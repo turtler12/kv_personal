@@ -20,6 +20,7 @@ except ImportError:  # pragma: no cover
 
 from kvt.audio_distill_train import (
     MODEL_REVISION,
+    TrainConfig,
     build_parser,
     cosine_schedule,
     is_lora_target,
@@ -94,9 +95,21 @@ class TestValidation(unittest.TestCase):
                 "out",
                 "--train-domains",
                 "asr, speech",
+                "--init-adapter",
+                "seed/adapter.safetensors",
             ]
         )
         self.assertEqual(args.train_domains, ("asr", "speech"))
+        self.assertEqual(args.init_adapter, Path("seed/adapter.safetensors"))
+
+    def test_resume_and_init_adapter_are_mutually_exclusive(self):
+        with self.assertRaisesRegex(ValueError, "mutually exclusive"):
+            TrainConfig(
+                input=Path("in.jsonl"),
+                output=Path("out"),
+                resume=True,
+                init_adapter=Path("seed.safetensors"),
+            )
 
     def test_jsonl_duplicate_id(self):
         with tempfile.TemporaryDirectory() as directory:

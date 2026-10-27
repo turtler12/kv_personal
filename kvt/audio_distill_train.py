@@ -82,6 +82,7 @@ class TrainConfig:
     min_delta: float = 0.0
     train_domains: tuple[str, ...] | None = None
     resume: bool = False
+    init_adapter: Path | None = None
 
     def __post_init__(self) -> None:
         if self.rank <= 0 or self.alpha <= 0 or self.lr <= 0:
@@ -92,6 +93,8 @@ class TrainConfig:
             raise ValueError("kd_objective must be 'ce' or 'kl'")
         if self.epochs <= 0 or self.eval_every <= 0 or self.patience <= 0:
             raise ValueError("epochs, eval_every, and patience must be positive")
+        if self.resume and self.init_adapter is not None:
+            raise ValueError("resume and init_adapter are mutually exclusive")
 
 
 def validate_record(
@@ -552,6 +555,14 @@ def train(config: TrainConfig) -> dict[str, Any]:
             alpha=config.alpha,
             dropout=config.dropout,
         )
+    elif config.init_adapter is not None:
+        load_adapter(
+            model,
+            config.init_adapter,
+            rank=config.rank,
+            alpha=config.alpha,
+            dropout=config.dropout,
+        )
     else:
         apply_lora(model, rank=config.rank, alpha=config.alpha, dropout=config.dropout)
     encoded_train = [_encode(r, tokenizer, config.max_length) for r in train_records]
@@ -747,6 +758,7 @@ def train(config: TrainConfig) -> dict[str, Any]:
             **dataclasses.asdict(config),
             "input": str(config.input),
             "output": str(config.output),
+            "init_adapter": str(config.init_adapter) if config.init_adapter else None,
         },
     }
     _atomic_json(config.output / "provenance.json", provenance)
@@ -782,6 +794,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="comma-separated domains for train rows; validation uses the full val split",
     )
     p.add_argument("--resume", action="store_true")
+    p.add_argument(
+        "--init-adapter",
+        type=Path,
+        help="warm-start from adapter weights without restoring optimizer state",
+    )
     return p
 
 
