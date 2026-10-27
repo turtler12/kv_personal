@@ -2,13 +2,13 @@
 # once per pod session by scripts/vllm_serve.sh. Serving only: rows keep the hf key, the engine is row provenance.
 # inflight = requests one step keeps in flight; shm_gb = mapped-prefix files built ahead in /dev/shm.
 
-# GLM-5.3 on 4 B300 (tensor parallel 4, bf16 MLA cache, fp8 ue8m0 indexer cache, KvtInjectConnector). 0.85 leaves
-# ~40 GB per GPU for the mapped step's source (GLM-4.7-Flash) and map.
+# GLM-5.3 on 4 B300 (tensor parallel 4, bf16 MLA cache, fp8 ue8m0 indexer cache, KvtInjectConnector). 0.90 leaves
+# ~27 GB per GPU for the mapped step (GLM-4.7-Flash TP4 + map: ~18 GB); the KV cache, not compute, bounds long evals.
 ["glm5.3-b300"]
 model = "glm5.3"
 port = 8100
 devices = [0, 1, 2, 3]
-gpu_memory_utilization = 0.85
+gpu_memory_utilization = 0.90
 max_model_len = 204800
 inflight = 256
 shm_gb = 96
