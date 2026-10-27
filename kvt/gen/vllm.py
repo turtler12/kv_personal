@@ -307,8 +307,8 @@ class VllmGenerator:
             tag = f"{self._root.name}/{req.row_id}"
             fills = (reply.get("kv_transfer_params") or {}).get("kvt_fills") or clog.get(tag)
             n = d.prefix.length
-            if not fills or any(f["local"] + f["injected"] != n or f["n_ctx"] != n for f in fills):
-                raise RuntimeError(f"{req.row_id}: prefix not injected (local + injected != n_ctx {n}): {fills}")
+            if not fills or any(f["local"] != 0 or f["injected"] != n or f["n_ctx"] != n for f in fills):
+                raise RuntimeError(f"{req.row_id}: prefix not injected whole (want local 0, injected {n}): {fills}")
         raw = {"ids": list(ch.get("token_ids") or ()), "finish_reason": ch.get("finish_reason"),
                "stop_reason": ch.get("stop_reason")}
         return to_result(req, raw, self.tok, self.loop, self.provenance())

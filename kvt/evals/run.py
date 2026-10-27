@@ -437,6 +437,9 @@ def _load_vllm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: M
     from kvt.maps import tokfeat
 
     tokfeat.enable(source, tokfeat.map_kind(slot_map))
+    from kvt.models.gemma4 import enable_type_bands_for
+
+    enable_type_bands_for(source, {s for lm in slot_map.layers for _, s in lm.inputs})
     assert arm.map_dtype is not None
     src = source
     slot_map = slot_map.to(lambda m: src.layer_devices[m.inputs[0][0]], MAP_DTYPES[arm.map_dtype])
