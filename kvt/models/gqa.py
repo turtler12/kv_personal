@@ -575,6 +575,7 @@ class GqaAdapter(ModelAdapter):
         self.layer_devices = tuple(torch.device(d) for d in layer_devices)
         self.prefill_chunk = prefill_chunk
         self.train_mode = train
+        self.hf_config = model.config
         self.family = family_of(model.config)
         n, self.n_heads, self.n_kv, self.head_dim = _geometry(model.config)
         self.tp = shard_of(model)   # the head shard of a tensor-parallel model (None: whole model)
@@ -641,7 +642,7 @@ class GqaAdapter(ModelAdapter):
     def new_cache(self, batch: int = 1) -> NativeCache:
         from transformers import DynamicCache
 
-        return DynamicCache(config=self.model.config)
+        return DynamicCache(config=self.hf_config)
 
     def forward(self, ids: Tensor, cache: NativeCache, *, position_ids: Tensor, attention_mask: Tensor | None = None,
                 logits_to_keep: int | slice = 1, hidden_layers: Sequence[int] = ()) -> ForwardOut:
@@ -735,7 +736,7 @@ class GqaAdapter(ModelAdapter):
 
     def capture_bytes(self) -> tuple[int, int]:
         """Bytes per token: K and V of every layer, and one decoder layer's live activations (an over-estimate)."""
-        cfg = text_config(self.model.config)
+        cfg = text_config(self.hf_config)
         elem = self.dtype.itemsize
         return (elem * 2 * self.n_kv * self.head_dim * self.cache.n_layers,
                 elem * (3 * int(cfg.intermediate_size) + 6 * int(cfg.hidden_size)))
@@ -796,6 +797,34 @@ class GqaAdapter(ModelAdapter):
         if is_shifted(cache):
             mark_shifted(out)
         return out
+
+    # -- layout-only receivers
+    def cache_rows(self, cache: NativeCache, length: int) -> Slots:
+        """Base-class contract: ``k`` (RoPE and key norm applied) / ``v`` per layer [heads, T, head_dim]."""
+        out: Slots = {"k": [], "v": []}
+        for k, v in self._kv(cache):
+            out["k"].append(k[0, :, :length].detach().cpu())
+            out["v"].append(v[0, :, :length].detach().cpu())
+        return out
+
+    @classmethod
+    def layout_only(cls, spec: ModelSpec, device: str = "cpu") -> GqaAdapter:
+        """Base-class contract (:class:`GqaLayout`); a family whose key norm follows RoPE needs its weights: refused."""
+        from kvt.models import registry
+
+        cfg = registry.hf_config(spec)
+        family = family_of(cfg)
+        if family.norm_after_rope:
+            raise ValueError(f"{spec.name}: {family.model_type} norms keys after RoPE; a layout-only receiver has no "
+                             "key-norm weights")
+        cache = cls.cache_spec_for(spec, cfg)
+        a = GqaLayout.__new__(GqaLayout)
+        a.spec, a.model, a.tok, a.cache, a.placement = spec, None, None, cache, Placement(devices=(device,))   # type: ignore[assignment]
+        a.hf_config, a.family, a.prefill_chunk, a.train_mode, a.tp, a.id_remap = cfg, family, None, False, None, None
+        _n, a.n_heads, a.n_kv, a.head_dim = _geometry(text_config(cfg))
+        a.layer_devices = tuple(torch.device(device) for _ in range(cache.n_layers))
+        a.codec = RotaryCodec(cache.slot("k").rope, a.head_dim)
+        return a
 
     # -- decode / misc
     def prepare_decode(self) -> None:
@@ -1012,3 +1041,20 @@ class GqaAdapter(ModelAdapter):
         finally:
             if attn_probs:
                 _PROBS_LAYERS.pop()
+
+
+class GqaLayout(GqaAdapter):
+    """A weightless GQA receiver (:meth:`GqaAdapter.layout_only`): packs mapped prefixes on its device, bf16, from the
+    pinned config; every forward raises."""
+
+    weightless: ClassVar[bool] = True
+
+    @property
+    def dtype(self) -> torch.dtype:   # type: ignore[override]
+        return torch.bfloat16
+
+    def forward(self, *args: Any, **kwargs: Any) -> ForwardOut:
+        raise RuntimeError(f"{self.spec.name}: a layout-only receiver has no weights to run")
+
+    def _layers(self) -> nn.ModuleList:
+        raise RuntimeError(f"{self.spec.name}: a layout-only receiver has no layers")
