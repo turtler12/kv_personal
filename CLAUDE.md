@@ -26,6 +26,7 @@ scripts/pod.sh h200 up configs/pipelines/X.toml [Y.toml ...]   # one runner, one
 python3 scripts/board.py --watch 60                   # every registered run: progress, ETA, failures, GPUs, alerts
 scripts/pod.sh h200 stop configs/pipelines/X.toml     # pause; partial rows are pushed; `up` resumes on any pod
 scripts/pod.sh h200 plots configs/pipelines/X.toml    # plots -> ~/kv_cache/final_plots/
+scripts/vllm_serve.sh start <server>                  # on the pod, once per session, for backend "vllm:<server>"
 ```
 * A pipeline TOML is the experiment (`configs/pipelines/example.toml`): jobs (pair, maps, evals) + optional plots;
   everything else has defaults. To change evals / pass / maps: edit, commit, push, `deploy`, `up` again. No flags.

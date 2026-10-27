@@ -102,6 +102,7 @@ class ExportGenerator:
         self.out, self.receiver, self.max_bytes, self.write, self.chunk = Path(out), receiver, max_bytes, write, chunk
         self.exported = 0
         self.deferred = 0
+        self.spent = 0   # estimated bytes of other directories' caches counted against ``max_bytes`` (same on all ranks)
 
     def run(self, reqs: Iterable[GenRequest], sink: Callable[[GenResult], Any], *, done: frozenset[str]) -> None:
         """Export ``reqs`` (``sink`` is never called: rows come from :class:`ReplayGenerator`)."""
@@ -111,7 +112,10 @@ class ExportGenerator:
         (self.out / KV_DIR).mkdir(parents=True, exist_ok=True)
         have = _read_jsonl(self.out / REQUESTS)
         decoded = _read_jsonl(self.out / RESULTS)
-        used = sum(p.stat().st_size for p in (self.out / KV_DIR).glob("*.safetensors"))
+        # every TP rank must build the same prefixes: files are listed once here (only rank 0 writes them) and the
+        # budget counts estimated bytes, never what rank 0 has written so far
+        files = {p.name: p.stat().st_size for p in (self.out / KV_DIR).glob("*.safetensors")}
+        used = self.spent + sum(files.values())
         lines = []
         for r in reqs:
             cached = r.prefix is not None and self.receiver is not None
@@ -121,12 +125,15 @@ class ExportGenerator:
             if cached:
                 name = hashlib.sha256(r.prefix.key.encode()).hexdigest()[:24] + ".safetensors"
                 path = self.out / KV_DIR / name
-                if not path.exists():
+                if name not in files:
                     est = r.prefix.length * self.receiver.cache.bytes_per_token()
                     if self.max_bytes is not None and used and used + est > self.max_bytes:
                         self.deferred += 1
                         continue
-                    used += self._build(r, path)
+                    self._build(r, path)
+                    files[name] = est
+                    used += est
+                    self.spent += est
                 kv = f"{KV_DIR}/{name}"
             line = request_line(r, kv)
             if have.get(r.row_id, {}).get("digest") != line["digest"]:
@@ -261,6 +268,10 @@ def _body(pipeline: Path, step: str) -> Any:
     return p, node, node.body()
 
 
+def _cache_bytes(d: Path) -> int:
+    return sum(f.stat().st_size for f in (Path(d) / KV_DIR).glob("*.safetensors"))
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     from kvt.dist import tp
     from kvt.evals.run import EvalWork, Loaded, load_arm, run_works
@@ -272,10 +283,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m kvt.gen.vllm_slots", description=__doc__)
     ap.add_argument("phase", choices=("export", "ingest"))
     ap.add_argument("--pipeline", type=Path, required=True)
-    ap.add_argument("--step", required=True, help="an eval / native step key of the pipeline (kvt run P --plan)")
-    ap.add_argument("--dir", type=Path, required=True, help="exchange directory (e.g. /dev/shm/kvt_vllm/<name>)")
-    ap.add_argument("--max-gb", type=float, default=None, help="cache files per export round")
+    ap.add_argument("--step", action="append", required=True,
+                    help="an eval / native step key of the pipeline (kvt run P --plan); repeat with --dir per step")
+    ap.add_argument("--dir", type=Path, action="append", required=True,
+                    help="exchange directory of the step (e.g. /dev/shm/kvt_vllm/<name>)")
+    ap.add_argument("--max-gb", type=float, default=None, help="cache files per export round, over all the dirs")
     a = ap.parse_args(argv)
+    if len(a.step) != len(a.dir):
+        raise SystemExit(f"{len(a.step)} --step but {len(a.dir)} --dir")
+    on_disk = {d: _cache_bytes(d) for d in a.dir}   # read once, before rank 0 writes anything (same on every rank)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
     import faulthandler
     import signal
@@ -284,40 +300,54 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     faulthandler.register(signal.SIGUSR1, all_threads=True)   # `kill -USR1 <rank>` prints stacks, as in `kvt step`
     join()   # under torchrun: TP ranks, as `kvt step` runs them
-    p, node, body = _body(a.pipeline, a.step)
-    arm = body.arm()
-    if arm is None:
-        raise RuntimeError(f"{a.step}: its map does not exist yet")
-    if arm.backend.kind != "hf" or arm.kind not in ("mapped", "native"):
-        raise SystemExit(f"{a.step}: arm {arm.label} ({arm.kind}, {arm.backend.kind}); vLLM rows go only into local "
-                         "hf mapped / native keys of the vLLM-served model")
+    jobs, arm0, loaded = [], None, None
+    for step, out in zip(a.step, a.dir, strict=True):
+        p, node, body = _body(a.pipeline, step)
+        arm = body.arm()
+        if arm is None:
+            raise RuntimeError(f"{step}: its map does not exist yet")
+        if arm.backend.kind != "hf" or arm.kind not in ("mapped", "native"):
+            raise SystemExit(f"{step}: arm {arm.label} ({arm.kind}, {arm.backend.kind}); vLLM rows go only into "
+                             "local hf mapped / native keys of the vLLM-served model")
+        if arm0 is not None and arm != arm0:
+            raise SystemExit(f"{step}: arm {arm.label} differs from the first step's {arm0.label} (one arm per call)")
+        arm0 = arm
+        out.mkdir(parents=True, exist_ok=True)
+        bind_dir(out, {"step": step, "arm": dataclasses.asdict(arm)})
+        jobs.append((step, out, node, body, p))
+    _, _, node, body, p = jobs[0]
+    arm = arm0
     rules, speed = body.ctx.rules, step_context(node, p.ctx, Ledger(), log_fn=print).speed
-    works = [EvalWork(body.spec, body.items, body.n, body.shard, body.n_shards,
-                      ids=tuple(it.id for it in body.wanted()))]
     models = body.models()
-    a.dir.mkdir(parents=True, exist_ok=True)
-    bind_dir(a.dir, {"step": a.step, "arm": dataclasses.asdict(arm)})
     model = models[arm.model]
     tok = registry.load_tokenizer(model)
     stub = Unloaded() if arm.kind == "mapped" else None
     if a.phase == "export":
-        if arm.kind == "mapped":   # source + receiver build the mapped prefixes
+        if arm.kind == "mapped":   # source + receiver build the mapped prefixes (loaded once for every step)
             loaded = load_arm(body.spec, arm, body.pair, models=models, speed=speed, rules=rules,
                               devices=local_devices())
             if loaded.generator is not None:
                 loaded.generator.close()
         else:                      # vLLM prefills the whole prompt: no model here
             loaded = Loaded(model=model, tok=tok)
-        gen = ExportGenerator(a.dir, loaded.decoder, max_bytes=None if a.max_gb is None else int(a.max_gb * 2**30),
-                              write=tp.is_main)
-        loaded.generator = gen
-        run_works(works, arm, loaded, models=models, speed=speed, rules=rules)
-        print(json.dumps({"exported": gen.exported, "deferred": gen.deferred}))
-        return 0
-    replay = ReplayGenerator(a.dir, tok, rules.loop, served={"revision": str(model.revision)})
-    loaded = Loaded(model=model, tok=tok, source=stub, slot_map=stub, generator=replay)   # type: ignore[arg-type]
-    run_works(works, arm, loaded, models=models, speed=speed, rules=rules)
-    print(json.dumps({"ingested": replay.ingested, "pending": len(replay.pending)}))
+    built = 0   # estimated bytes this call has built so far (identical on every rank)
+    for step, out, _, body, _ in jobs:
+        works = [EvalWork(body.spec, body.items, body.n, body.shard, body.n_shards,
+                          ids=tuple(it.id for it in body.wanted()))]
+        if a.phase == "export":
+            budget = None if a.max_gb is None else int(a.max_gb * 2**30)   # over all the dirs
+            gen = ExportGenerator(out, loaded.decoder, max_bytes=budget, write=tp.is_main)
+            gen.spent = built + sum(b for d, b in on_disk.items() if d != out)
+            loaded.generator = gen
+            before = gen.spent
+            run_works(works, arm, loaded, models=models, speed=speed, rules=rules)
+            built += gen.spent - before
+            print(json.dumps({"step": step, "exported": gen.exported, "deferred": gen.deferred}), flush=True)
+        else:
+            replay = ReplayGenerator(out, tok, rules.loop, served={"revision": str(model.revision)})
+            ld = Loaded(model=model, tok=tok, source=stub, slot_map=stub, generator=replay)  # type: ignore[arg-type]
+            run_works(works, arm, ld, models=models, speed=speed, rules=rules)
+            print(json.dumps({"step": step, "ingested": replay.ingested, "pending": len(replay.pending)}), flush=True)
     return 0
 
 

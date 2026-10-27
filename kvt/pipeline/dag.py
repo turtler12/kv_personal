@@ -37,6 +37,7 @@ from kvt.config.schema import (
     PromptSetConfig,
     SelfStudyData,
     TraceData,
+    VllmServer,
 )
 from kvt.models.placement import (
     Degree,
@@ -96,6 +97,7 @@ class PlanContext:
     prompts: dict[str, PromptSetConfig]
     rules: GlobalsConfig
     gpus: Gpus | None = None   # None = Gpus.detect(pipeline.gpus) on first use
+    servers: dict[str, VllmServer] | None = None   # None = the repo's configs/vllm.toml
     memo: dict[object, object] = field(default_factory=dict, init=False, repr=False, compare=False)
 
     def devices(self) -> Gpus:
@@ -105,7 +107,7 @@ class PlanContext:
         return self.gpus
 
     def backend(self, spec: str) -> BackendId:
-        return BackendId.parse(spec, self.endpoints)
+        return BackendId.parse(spec, self.endpoints, self.servers)
 
     def cached(self, key: object, make: Callable[[], T]) -> T:
         """``make()`` once per context and ``key`` (for what configs and immutable data pins decide)."""
@@ -139,7 +141,8 @@ def load_context(path: Path, *, root: Path | None = None, gpus: Gpus | None = No
     pairs = load.load_pipeline_pairs(pipe, root=root)
     return PlanContext(pipeline=pipe, path=Path(path).resolve(), pairs=pairs, models=load.load_models(root=root),
                        evals=load.load_evals(root=root), endpoints=load.load_endpoints(root=root),
-                       prompts=load.load_prompt_sets(root=root), rules=load.load_globals(root=root), gpus=gpus)
+                       prompts=load.load_prompt_sets(root=root), rules=load.load_globals(root=root), gpus=gpus,
+                       servers=load.load_vllm_servers(root=root))
 
 
 # -- nodes
@@ -723,7 +726,7 @@ class _Builder:
         try:
             arms = resolve_arms(pair, job, spec, maps={m: planned for m in pair.maps},
                                 controls={c: planned for c in pair.controls}, endpoints=self.ctx.endpoints,
-                                evals=self.ctx.evals)
+                                evals=self.ctx.evals, servers=self.ctx.servers)
         except (ValueError, KeyError, ConfigError) as e:
             self.issue("error", where, f"arms: {e}")
             return
@@ -750,6 +753,8 @@ class _Builder:
                 name = arm.entry
                 segs = [pair.name, arm.label, spec.id]
                 args = {"eval": spec.id, "pair": pair.name, "arm": arm.label, "items": "eval"}
+                if arm.backend.kind != "hf":   # a serving choice: same step key and result as hf
+                    args["backend"] = arm.backend.spec_str()
                 if arm.kind == "mapped":
                     out = self.result_out(spec, "eval", {"kind": "mapped", "map": self.fit_out(pair, pair.maps[name]),
                                                          "map_dtype": spec.map_dtype, "native_head": True}, tgt)

@@ -13,7 +13,16 @@ from dataclasses import dataclass
 import torch
 from torch import Tensor
 
-from kvt.config.schema import BackendId, EvalRegistry, EvalSpec, JobConfig, MapDtype, OpenRouterEndpoint, PairConfig
+from kvt.config.schema import (
+    BackendId,
+    EvalRegistry,
+    EvalSpec,
+    JobConfig,
+    MapDtype,
+    OpenRouterEndpoint,
+    PairConfig,
+    VllmServer,
+)
 from kvt.config.validate import scope_evals
 from kvt.evals.base import ArmId, ArmRef
 from kvt.maps import tokfeat
@@ -38,28 +47,30 @@ class ArtifactRef:
 
 
 def _native_backend(pair: PairConfig, natives: Mapping[str, str], model: str,
-                    endpoints: Mapping[str, OpenRouterEndpoint]) -> BackendId:
+                    endpoints: Mapping[str, OpenRouterEndpoint],
+                    servers: Mapping[str, VllmServer] | None = None) -> BackendId:
     if model not in natives:
         raise ValueError(f"{pair.name}: a native arm needs a backend (the pair's backends.natives or the job's "
                          f"natives) for {model!r}")
-    return BackendId.parse(natives[model], endpoints)
+    return BackendId.parse(natives[model], endpoints, servers)
 
 
 def native_backend(configured: BackendId, spec: EvalSpec) -> BackendId:
-    """Backend of a native / qonly arm: the configured one on generate evals; local ``hf`` on choice evals (option NLL
-    needs prompt logprobs)."""
+    """Backend of a native / qonly / mapped arm: the configured one on generate evals; local ``hf`` on choice evals
+    (option NLL needs prompt logprobs)."""
     return BackendId(kind="hf") if spec.mode == "choice" else configured
 
 
 def resolve_arms(pair: PairConfig, job: JobConfig, spec: EvalSpec, *, maps: Mapping[str, ArtifactRef],
                  controls: Mapping[str, ArtifactRef], endpoints: Mapping[str, OpenRouterEndpoint],
-                 evals: EvalRegistry) -> tuple[ArmId, ...]:
+                 evals: EvalRegistry, servers: Mapping[str, VllmServer] | None = None) -> tuple[ArmId, ...]:
     """The job's arms on eval ``spec`` of ``pair``, in config order; skips out-of-scope entries and qonly arms on
     datasets that are not long-input."""
     if spec.mode == "traces":
         raise ValueError(f"{spec.id}: traces evals have no pair arms (they are receiver rows for stage 2 / controls)")
     selection = job.eval_ids(evals)
     natives = {**pair.backends.natives, **job.natives}
+    mapped = native_backend(BackendId.parse(job.mapped or pair.backends.mapped, endpoints, servers), spec)
     out: dict[str, ArmId] = {}
     for text in job.arms:
         ref = ArmRef.parse(text)
@@ -67,7 +78,7 @@ def resolve_arms(pair: PairConfig, job: JobConfig, spec: EvalSpec, *, maps: Mapp
             if ref.kind == "qonly" and spec.input != "long":
                 continue  # qonly is a long-context control
             model = {"source": pair.source, "receiver": pair.receiver}.get(ref.name, ref.name)
-            backend = native_backend(_native_backend(pair, natives, model, endpoints), spec)
+            backend = native_backend(_native_backend(pair, natives, model, endpoints, servers), spec)
             out.setdefault(text, ArmId(kind=ref.kind, label=text, model=model, backend=backend))
             continue
         entries = pair.maps if ref.kind == "map" else pair.controls
@@ -81,7 +92,7 @@ def resolve_arms(pair: PairConfig, job: JobConfig, spec: EvalSpec, *, maps: Mapp
             if ref.kind == "map":
                 if name not in maps:
                     raise KeyError(f"{pair.name}: map {name!r} has no fitted artifact")
-                arm = ArmId(kind="mapped", label=label, model=pair.receiver, backend=BackendId(kind="hf"),
+                arm = ArmId(kind="mapped", label=label, model=pair.receiver, backend=mapped,
                             source=pair.source, pair=pair.name, map_digest=maps[name].digest,
                             map_dtype=spec.map_dtype, map_run_key=maps[name].key)
             else:

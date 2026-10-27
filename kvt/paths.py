@@ -17,6 +17,7 @@ ENV_POD = "KVT_POD"
 ENV_RUNPOD_POD = "RUNPOD_POD_ID"
 ENV_CONFIGS = "KVT_CONFIGS"
 ENV_TP_LOCKSTEP = "KVT_TP_LOCKSTEP"
+ENV_VLLM_RUN = "KVT_VLLM_RUN"
 ENV_TP_TIMEOUT = "KVT_TP_TIMEOUT_S"
 ENV_TP_SOURCE_SHARDED = "KVT_TP_SOURCE_SHARDED"
 ENV_MEM_SCALE = "KVT_MEM_SCALE"                  # 0.5 ** the step's OOM count
@@ -71,6 +72,11 @@ def pod_id() -> str:
     """The pod id: ``$KVT_POD``, else ``$RUNPOD_POD_ID``, else the host name."""
     pod = os.environ.get(ENV_POD, "") or os.environ.get(ENV_RUNPOD_POD, "") or socket.gethostname()
     return _seg(pod)
+
+
+def vllm_run_root() -> Path:
+    """Run directories of this host's vLLM servers: ``$KVT_VLLM_RUN``, else ``/dev/shm/kvt_vllm``."""
+    return Path(os.environ.get(ENV_VLLM_RUN, "") or "/dev/shm/kvt_vllm")
 
 
 def tp_lockstep() -> bool:

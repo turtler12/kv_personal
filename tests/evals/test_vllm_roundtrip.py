@@ -162,3 +162,29 @@ def test_exchange_dir_is_bound_to_one_arm(tmp_path) -> None:  # noqa: ANN001
     bind_dir(tmp_path, {"step": "s", "arm": {"map_digest": "a"}})        # same arm: reused
     with pytest.raises(SystemExit, match="fresh --dir"):
         bind_dir(tmp_path, {"step": "s", "arm": {"map_digest": "b"}})    # a refit map never reads the old caches
+
+
+def test_export_decisions_do_not_depend_on_which_rank_writes(tmp_path, monkeypatch) -> None:  # noqa: ANN001
+    """Every TP rank builds the same prefixes: rank 0's files appearing mid-run (a document's later rows, the cache
+    budget) never change what another rank builds or defers."""
+    def req(row: str, key: str) -> GenRequest:
+        return GenRequest(row_id=row, prompt_ids=(1, 2, 3, 4, 5, 6, 7), messages=None, thinking=False, max_new=4,
+                          sampling=None, seed=0, stop_ids=frozenset({2}), prefix=types.SimpleNamespace(key=key, length=5))
+
+    reqs = [req("a1", "A"), req("a2", "A"), req("b1", "B"), req("c1", "C"), req("c2", "C")]
+    receiver = types.SimpleNamespace(cache=types.SimpleNamespace(bytes_per_token=lambda: 10))
+    built: dict[bool, list[str]] = {True: [], False: []}
+
+    def fake_build(self, r, path) -> int:  # noqa: ANN001
+        built[self.write].append(r.prefix.key)
+        path.write_bytes(b"x" * 50)   # rank 0's file shows up in the directory every rank reads
+        return 50 if self.write else 0   # as the real build: only the writing rank has bytes to report
+
+    monkeypatch.setattr(ExportGenerator, "_build", fake_build)
+    got = {}
+    for write in (True, False):
+        ex = ExportGenerator(tmp_path / str(write), receiver, max_bytes=120, write=write)
+        ex.run(reqs, lambda res: None, done=frozenset())
+        got[write] = (ex.deferred, ex.spent)
+    assert built[True] == built[False] == ["A", "B"]
+    assert got[True] == got[False] == (2, 100)

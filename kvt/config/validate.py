@@ -152,12 +152,20 @@ def check_job(pair: PairConfig, job: JobConfig, *, models: Mapping[str, ModelSpe
             out.append(f"natives: {m!r} must be a known model without a pair backend")
             continue
         try:
-            ep = _endpoint_of(spec, endpoints)
+            b = BackendId.parse(spec, endpoints)
         except ConfigError as e:
             out.append(f"natives.{m}: {e}")
             continue
-        if ep is not None and ep.model != m:
-            out.append(f"natives.{m}: {spec!r} must name an endpoint standing for {m}")
+        served = b.endpoint.model if b.endpoint is not None else b.server.model if b.server is not None else m
+        if served != m:
+            out.append(f"natives.{m}: {spec!r} must name an endpoint / server standing for {m}")
+    if job.mapped is not None:
+        try:
+            b = BackendId.parse(job.mapped, endpoints)
+            if b.kind == "openrouter" or (b.server is not None and b.server.model != pair.receiver):
+                out.append(f"mapped: {job.mapped!r} must be hf or a vLLM server of {pair.receiver}")
+        except ConfigError as e:
+            out.append(f"mapped: {e}")
     maps = {m: pair.maps[m] for m in job.maps if m in pair.maps}
     controls = {c: pair.controls[c] for c in job.controls if c in pair.controls}
     out += [f"unknown map {m!r}" for m in job.maps if m not in maps]

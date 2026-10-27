@@ -350,6 +350,23 @@ class FakeAdapter(ModelAdapter):
         return self
 
     @classmethod
+    def layout_only(cls, spec: ModelSpec, device: str = "cpu") -> FakeAdapter:
+        """``load`` without the toy weights (``model`` None): packs prefixes, never runs a forward."""
+        self = cls.load(spec, Placement((device,)))
+        self.model = None   # type: ignore[assignment]
+        self.weightless = True   # type: ignore[misc]
+        return self
+
+    def cache_rows(self, cache: ToyCache, length: int) -> Slots:
+        out: Slots = {s.name: [None] * self.cfg.layers for s in self.cache.slots}
+        for s in self.cache.slots:
+            for layer in s.layers:
+                t = cache.tensor(layer, s.name)
+                assert t is not None
+                out[s.name][layer] = t[0, :length].detach().cpu()
+        return out
+
+    @classmethod
     def build(cls, cfg: FakeConfig | None = None, *, name: str | None = None, train: bool = False,
               prefill_chunk: int | None = None) -> FakeAdapter:
         """Shortcut: ``load(fake_spec(cfg), Placement(("cpu",)))`` (default config of this class's family)."""
