@@ -217,9 +217,53 @@ def padded_grouped_mm(x: Tensor, w: Tensor, offs: Tensor) -> Tensor:
     return out
 
 
+PADDED_ROWS = 12288
+"""Routed rows up to which :func:`frozen_grouped_mm` pads (one bmm); above, the per-expert loop is faster (padding to
+the largest group grows with uneven routing). B300, Hy3 widths, 48 experts: fwd + input-grad bwd 2.4 / 3.7 ms padded vs
+4.4 / 4.5 looped at 2k / 8k rows, 10.0 / 19.6 vs 5.8 / 9.1 at 32k / 64k."""
+
+
+def looped_grouped_mm(x: Tensor, w: Tensor, offs: Tensor) -> Tensor:
+    """``torch._grouped_mm(x, w, offs)`` as one ``torch.mm`` per expert group (one host sync); rows past ``offs[-1]``
+    give 0."""
+    out = x.new_zeros(x.shape[0], w.shape[2])
+    start = 0
+    for i, end in enumerate(offs.tolist()):
+        if end > start:
+            torch.mm(x[start:end].to(w.dtype), w[i], out=out[start:end])
+        start = end
+    return out
+
+
+def frozen_grouped_mm(x: Tensor, w: Tensor, offs: Tensor) -> Tensor:
+    """The grouped GEMM where torch's fails: padded up to :data:`PADDED_ROWS` routed rows, looped above."""
+    rows = int(offs[-1]) if offs.numel() else 0
+    return padded_grouped_mm(x, w, offs) if rows <= PADDED_ROWS else looped_grouped_mm(x, w, offs)
+
+
+class _FrozenGroupedMM(torch.autograd.Function):
+    """:func:`frozen_grouped_mm` with the input gradient only (frozen experts: stage 2 trains no receiver weight), the
+    same kernel choice each way; nothing but the weight view and offsets is saved."""
+
+    @staticmethod
+    def forward(ctx: Any, x: Tensor, w: Tensor, offs: Tensor) -> Tensor:
+        ctx.save_for_backward(w, offs)
+        ctx.x_dtype = x.dtype
+        return frozen_grouped_mm(x, w, offs)
+
+    @staticmethod
+    def backward(ctx: Any, grad: Tensor) -> tuple[Tensor | None, None, None]:
+        w, offs = ctx.saved_tensors
+        if ctx.needs_input_grad[1]:
+            raise RuntimeError("frozen grouped mm: the expert weights are frozen here (no weight gradient)")
+        gx = frozen_grouped_mm(grad, w.transpose(1, 2), offs).to(ctx.x_dtype) if ctx.needs_input_grad[0] else None
+        return gx, None, None
+
+
 def bf16_experts(model: nn.Module) -> bool:
-    """Send the bf16 routed experts' grouped GEMM through :func:`padded_grouped_mm` on any GPU where torch's grouped
-    GEMM fails (B300: a sticky launch failure). Returns whether any does."""
+    """Send the bf16 routed experts' grouped GEMM through :func:`frozen_grouped_mm` on any GPU where torch's grouped
+    GEMM fails (B300: a sticky launch failure), with grad too while the experts are frozen (input gradient only).
+    Returns whether any does."""
     from kvt.models.kernels import decide
 
     if model.config._experts_implementation != "grouped_mm":
@@ -240,8 +284,11 @@ def _grouped_mm_where_it_works() -> None:
     grouped = moe._grouped_mm
 
     def routed(input: Tensor, weight: Tensor, offs: Tensor) -> Tensor:
-        if failed(GROUPED_MM, input.device) and not torch.is_grad_enabled():
-            return padded_grouped_mm(input, weight, offs)
+        if failed(GROUPED_MM, input.device):
+            if not torch.is_grad_enabled():
+                return frozen_grouped_mm(input, weight, offs)
+            if not weight.requires_grad:     # frozen experts: no weight gradient
+                return _FrozenGroupedMM.apply(input, weight, offs)
         return grouped(input, weight, offs)
 
     can = moe._can_use_grouped_mm

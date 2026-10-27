@@ -28,6 +28,8 @@ Category = Literal["definition", "numerics", "ops", "check", "style", "speed"]
 
 ALLOWED: dict[str, tuple[Category, str]] = {
     # ---- Hy pair
+    "kvt/models/mla_dsa.py::PADDED_ROWS": ("numerics", "routed rows up to which the B300 grouped-GEMM stand-in pads "
+                                                     "(one bmm) instead of looping per expert; same products"),
     "kvt/gen/answers.py::MAX_REFUSED_SHARE": ("check", "share of an answer set the endpoint may refuse before the step "
                                                        "fails (user D63); the refused rows are recorded in refused.json"),
     "kvt/models/gqa.py::K_NORM_FLOOR": ("definition", "a post-RoPE key-norm weight below it is a numerical zero: its "
