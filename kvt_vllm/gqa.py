@@ -88,7 +88,7 @@ class Gqa:
 
     name = "gqa"
     kvt_kinds = ("gqa",)
-    model_types = ("qwen3", "hy_v3")
+    model_types = ("qwen3", "hy_v3", "hunyuan_v1_dense")
     served: Mapping[str, str] = {"kv": "bf16"}
     captured = ("k", "v")
     """Source slots ``capture`` returns (keys as cached: key norm and RoPE applied; VllmSource strips the RoPE)."""

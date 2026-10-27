@@ -136,3 +136,29 @@ def test_a_sharded_capture_is_refused(qwen3, monkeypatch) -> None:  # noqa: ANN0
     lay.register(caches, {n: 0 for n in caches})
     with pytest.raises(ValueError, match="TP 2"):
         lay.capture(caches, [torch.arange(4)])
+
+
+def test_a_key_normed_after_rope_is_unscaled_before_its_strip(qwen3, monkeypatch) -> None:  # noqa: ANN001
+    from dataclasses import replace
+
+    from kvt.models import gqa
+
+    _fx, a = qwen3
+    cfg = a.model.config
+    assert GqaAdapter.row_scales(a.spec, cfg, lambda k: torch.ones(16)) == {}
+    monkeypatch.setitem(gqa.FAMILIES, "qwen3", replace(gqa.FAMILIES["qwen3"], norm_after_rope=True))
+    w = torch.linspace(0.5, 2.0, 16)
+    w[1] = 0.0                                   # RoPE pair (1, 9) has no position-free content
+    got = GqaAdapter.row_scales(a.spec, cfg, lambda k: w)["k"]
+    want = 1.0 / w
+    want[[1, 9]] = 0.0
+    assert len(got) == 3 and all(torch.equal(g, want) for g in got)
+    src, _ = _source(a)
+    src._scales = {"k": got}
+    ids = torch.randint(4, 60, (1, 11), generator=torch.Generator().manual_seed(5))
+    with torch.no_grad():
+        plain = a.cache_rows(a.prefill(ids).cache, 11)["k"][0]            # [heads, T, hd] as cached
+        k = src.capture_slots(ids)["k"][0]
+    pos = torch.arange(11)
+    ref = src._codecs["k"].strip(plain.float() * want, pos).to(plain.dtype).transpose(0, 1).reshape(1, 11, -1)
+    assert torch.equal(k, ref)

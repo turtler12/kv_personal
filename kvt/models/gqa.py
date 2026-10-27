@@ -48,12 +48,13 @@ if TYPE_CHECKING:
 class GqaFamily:
     """What differs between the GQA model types: ``query_scale`` (Llama-4 query scaling after RoPE),
     ``bos_post_processor`` (BOS prepended when special tokens are asked for), ``graphs`` (CUDA-graphed decode),
-    ``norm_after_rope`` (cached key = k_norm(RoPE(k)))."""
+    ``norm_after_rope`` (cached key = k_norm(RoPE(k))) and the key-norm module name ``k_norm``."""
 
     model_type: str
     query_scale: bool = False
     bos_post_processor: bool = False
     graphs: bool = True
+    k_norm: str = "k_norm"
     norm_after_rope: bool = False
 
 
@@ -62,10 +63,19 @@ FAMILIES: dict[str, GqaFamily] = {f.model_type: f for f in (
     GqaFamily("ministral3", query_scale=True, bos_post_processor=True),
 )}
 
+K_NORM_FLOOR = 1e-6           # |k_norm weight| below this: its post-RoPE-norm RoPE pair is dropped from the slot
 ATTN_IMPL = "sdpa"            # the attention the models load with
 CAUSAL_IMPL = "kvt_causal"    # what an sdpa model runs after ``from_model``: sdpa + lower-right causal flash on a cache
 GQA_IMPL = "kvt_gqa_decode"   # decode-state attention
 PROBS_IMPL = "kvt_probs"      # per_layer_capture(attn_probs): eager probabilities on traced layers, CAUSAL_IMPL else
+
+
+def dead_pairs(w: Tensor, rotary_dim: int) -> Tensor:
+    """Dims of the RoPE pairs (i, i + rotary_dim / 2) with a key-norm weight below :data:`K_NORM_FLOOR`."""
+    dead = w.abs() < K_NORM_FLOOR
+    half = rotary_dim // 2
+    pair = dead[:half] | dead[half:2 * half]
+    return torch.cat([pair, pair, dead[2 * half:]])
 
 
 def text_config(hf_config: PretrainedConfig) -> PretrainedConfig:
@@ -715,6 +725,22 @@ class GqaAdapter(ModelAdapter):
         if is_shifted(cache):
             mark_shifted(out)
         return out
+
+    @classmethod
+    def row_scales(cls, spec: ModelSpec, hf_config: PretrainedConfig, read: Callable[[str], Tensor]
+                   ) -> dict[str, list[Tensor | None]]:
+        """Base-class contract: a key normed after RoPE is divided by its norm weight (0 on a RoPE pair whose weight
+        is ~0), as the HF slots are."""
+        family = family_of(hf_config)
+        if not family.norm_after_rope:
+            return {}
+        rope = cls.cache_spec_for(spec, hf_config).slot("k").rope
+        assert rope is not None
+        out: list[Tensor | None] = []
+        for i in range(int(text_config(hf_config).num_hidden_layers)):
+            w = read(f"layers.{i}.self_attn.{family.k_norm}.weight").float()
+            out.append(torch.where(dead_pairs(w, rope.rotary_dim), torch.zeros_like(w), 1.0 / w))
+        return {"k": out}
 
     # -- layout-only receivers
     def cache_rows(self, cache: NativeCache, length: int) -> Slots:

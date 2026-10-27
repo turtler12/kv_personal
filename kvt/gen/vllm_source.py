@@ -51,8 +51,8 @@ def _spec_tokenizer(spec: ModelSpec) -> Path:
                                   allow_patterns=["tokenizer*", "special_tokens_map.json", "chat_template*"]))
 
 
-def embedding(spec: ModelSpec, device: str | torch.device = "cpu") -> Tensor:
-    """The input embedding table [V, d] of ``spec``'s checkpoint as stored (the HF adapter's own weight)."""
+def checkpoint_tensor(spec: ModelSpec, suffix: str, device: str | torch.device = "cpu") -> Tensor:
+    """The tensor of ``spec``'s checkpoint whose key is the shortest ending in ``.<suffix>``, as stored."""
     from safetensors import safe_open
 
     root = snapshot(spec)
@@ -61,11 +61,16 @@ def embedding(spec: ModelSpec, device: str | torch.device = "cpu") -> Tensor:
     if names is None:
         with safe_open(str(root / "model.safetensors"), framework="pt") as f:
             names = {k: "model.safetensors" for k in f.keys()}
-    keys = sorted((k for k in names if k.endswith("embed_tokens.weight")), key=len)
+    keys = sorted((k for k in names if k == suffix or k.endswith("." + suffix)), key=len)
     if not keys:
-        raise KeyError(f"{spec.name}: no embed_tokens.weight in {root}")
+        raise KeyError(f"{spec.name}: no {suffix} in {root}")
     with safe_open(str(root / names[keys[0]]), framework="pt", device="cpu") as f:
         return f.get_tensor(keys[0]).to(device)
+
+
+def embedding(spec: ModelSpec, device: str | torch.device = "cpu") -> Tensor:
+    """The input embedding table [V, d] of ``spec``'s checkpoint as stored (the HF adapter's own weight)."""
+    return checkpoint_tensor(spec, "embed_tokens.weight", device)
 
 
 class _Embeddings(nn.Module):
@@ -122,6 +127,8 @@ class VllmSource:
         self.dtype = torch.bfloat16
         self.model = _Embeddings(lambda: embedding(spec, device))
         self._codecs = {s.name: RotaryCodec(s.rope, s.head_dim) for s in self.cache.slots if s.rope is not None}
+        self._scales = registry.adapter_class(spec.adapter).row_scales(
+            spec, cfg, lambda key: checkpoint_tensor(spec, key))   # e.g. a key normed after RoPE
         self.http, self._own = client, client is None
         self.poll_s, self.wait_s = poll_s, wait_s
         self.served: dict[str, str] | None = None
@@ -249,9 +256,16 @@ class VllmSource:
         for name in self.captured():
             s = self.cache.slot(name)
             per: list[Tensor | None] = [None] * self.cache.n_layers
+            scale = self._scales.get(name, [None] * self.cache.n_layers)
             for i in s.layers:
                 x = f.get(name, i, start, end)[::stride][None].to(dev)
-                per[i] = x if s.rope is None else self._codecs[name].strip_slot(x.float(), pos).to(x.dtype)
+                if s.rope is None:
+                    per[i] = x
+                    continue
+                y = x.float()
+                if scale[i] is not None:
+                    y = (y.unflatten(-1, (-1, s.head_dim)) * scale[i].to(dev)).flatten(-2)
+                per[i] = self._codecs[name].strip_slot(y, pos).to(x.dtype)
             out[name] = per
         return out
 

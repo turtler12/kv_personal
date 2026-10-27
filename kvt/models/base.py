@@ -327,6 +327,13 @@ class ModelAdapter(ABC):
         grad-carrying immutable prefix (stage 2); False = a plain cache (eval)."""
 
     @classmethod
+    def row_scales(cls, spec: ModelSpec, hf_config: PretrainedConfig, read: Callable[[str], Tensor]
+                   ) -> dict[str, list[Tensor | None]]:
+        """Per slot and layer the [head_dim] factor a cached RoPE row takes before its strip (``read``: a checkpoint
+        tensor by key suffix); none = the row itself."""
+        return {}
+
+    @classmethod
     def layout_only(cls, spec: ModelSpec, device: str = "cpu") -> ModelAdapter:
         """A :attr:`weightless` receiver of ``spec`` on ``device`` from its config alone (no weights loaded)."""
         raise NotImplementedError(f"{cls.__name__}: no layout-only receiver")
