@@ -277,7 +277,8 @@ class ReaskConfig(_Config):
 class OpenRouterEndpoint(_Config):
     """A pinned OpenRouter endpoint (``configs/openrouter.toml``): fixed provider, no fallbacks, served-slug drift
     refused. ``context`` + ``chars_per_token`` model OpenRouter's own pre-request length gate (a char estimate);
-    ``context`` alone = the provider's real token limit (prompt + largest decode in the model's own render)."""
+    ``context`` alone = the provider's real token limit (prompt + largest decode in the model's own render).
+    ``refused``: items the endpoint fails on every retry (provider error); skipped for every arm like the gate."""
 
     name: str
     model: str | None                # ModelSpec name it stands for; None = a scorer-only endpoint (the QMSum judge)
@@ -292,6 +293,7 @@ class OpenRouterEndpoint(_Config):
     workers: int
     context: int | None = None       # length gate (tokens); None = none known
     chars_per_token: float | None = None
+    refused: Mapping[str, tuple[str, ...]] = field(default_factory=dict)   # eval id -> item ids it never serves
 
     def _check(self) -> None:
         self._require(self.rpm >= 1 and self.workers >= 1, f"{self.name}: rpm and workers >= 1")

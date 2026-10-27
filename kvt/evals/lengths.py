@@ -217,19 +217,22 @@ def pair_lengths(spec: EvalSpec, items: Sequence[BenchItem], pair: PairConfig, m
 
 def endpoint_refused(spec: EvalSpec, items: Sequence[BenchItem], backend: BackendId, *, qonly: bool = False,
                      lengths: Mapping[str, ItemLength] | None = None) -> frozenset[str]:
-    """Ids of ``items`` an OpenRouter endpoint with a known gate refuses before generating; none on hf, choice evals or
-    ungated endpoints. With ``chars_per_token``, OpenRouter's own pre-check (message chars / chars_per_token + the
-    largest decode > ``context``); without, the provider's real token limit (``lengths``: the endpoint model's
-    rendered items, ``need`` > ``context``).
+    """Ids of ``items`` an OpenRouter endpoint refuses: its listed ``refused`` items and, with a gate, those over it
+    (none on hf or choice evals). With ``chars_per_token``, OpenRouter's own pre-check (message chars /
+    chars_per_token + the largest decode > ``context``); without, the provider's real token limit (``lengths``: the
+    endpoint model's rendered items, ``need`` > ``context``).
     """
     ep = backend.endpoint
-    if backend.kind != "openrouter" or ep is None or ep.context is None or spec.mode == "choice":
+    if backend.kind != "openrouter" or ep is None or spec.mode == "choice":
         return frozenset()
+    listed = frozenset(ep.refused.get(spec.id, ())) & {it.id for it in items}
+    if ep.context is None:
+        return listed
     if ep.chars_per_token is None:
         if lengths is None:
             raise ValueError(f"{ep.name} gates on real tokens: endpoint_refused needs the items' lengths")
-        return frozenset(it.id for it in items if lengths[it.id].need > ep.context)
-    return frozenset(it.id for it in items if _endpoint_need(spec, it, ep, qonly) > ep.context)
+        return listed | {it.id for it in items if lengths[it.id].need > ep.context}
+    return listed | {it.id for it in items if _endpoint_need(spec, it, ep, qonly) > ep.context}
 
 
 def _endpoint_need(spec: EvalSpec, item: BenchItem, ep: OpenRouterEndpoint, qonly: bool) -> int:
@@ -271,6 +274,7 @@ def pair_refused(spec: EvalSpec, items: Sequence[BenchItem], pair: PairConfig,
             if lengths_of is None:
                 raise ValueError(f"{ep.name} gates on real tokens: pair_refused needs lengths_of")
             gates.append((lengths_of(m), ep.context))
+            fixed |= set(ep.refused.get(spec.id, ()))
         else:
             fixed |= endpoint_refused(spec, items, backend)
     return PairRefused(frozenset(fixed), tuple(gates))

@@ -161,3 +161,22 @@ def test_a_token_gated_endpoint_refuses_on_real_tokens() -> None:
     assert asked == ["hy3"] and "i1" in refused and "i0" not in refused and "i2" not in refused
     fits = {i: ItemLength(0, 0, 10) for i in need}
     assert pair_walk(list(need), 2, 262144, [fits, fits], refused) == (["i0", "i2"], 1)
+
+
+def test_listed_refused_items_are_skipped_for_every_arm() -> None:
+    """Items an endpoint fails on every retry (``refused``) leave the pair walk and the arm's items, like its gate."""
+    from kvt.config.load import load_endpoints, load_pair
+    from kvt.evals.lengths import endpoint_refused, pair_refused
+
+    reg, eps = load_evals().evals, load_endpoints()
+    ep = eps["hy3-gmicloud-bf16"]
+    bad = ep.refused["deveval@off"][0]
+    spec = reg["deveval@off"]
+    items = _long_items(10, 10)
+    items = [replace(items[0], id=bad), items[1]]
+    lens = {it.id: ItemLength(0, 0, 10) for it in items}
+    orr = BackendId.parse("openrouter:hy3-gmicloud-bf16", eps)
+    assert endpoint_refused(spec, items, orr, lengths=lens) == {bad}
+    refused = pair_refused(spec, items, load_pair("hy-1.8b__hy3"), eps, lambda m: lens)
+    assert bad in refused and items[1].id not in refused
+    assert endpoint_refused(spec, items, BackendId.parse("hf", {})) == frozenset()

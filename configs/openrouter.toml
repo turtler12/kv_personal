@@ -105,3 +105,8 @@ reasoning_returned = "full"
 rpm = 600
 workers = 24
 context = 200000
+# Items it fails on every retry ("Provider returned error" over 3 step attempts; a 65k-token LongBench
+# item, short DevEval item): skipped for every arm of the pair, as the gate.
+["hy3-gmicloud-bf16".refused]
+"deveval@off" = ["pyinfra.operations.files.rsync"]
+"longbench2_chat@off" = ["THUDM/LongBench-v2:train:104:66ed3e90821e116aacb1f82f:771b3eb7fe49ac283e52a7941c652c566795e1e6c5bd27cae9fe5fa54f3dd5f6"]
