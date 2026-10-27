@@ -16,16 +16,16 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 import torch
-
-from kvt_vllm import code_digest, revision_of
-from kvt_vllm.arch import for_model_type
-from kvt_vllm.layout import save_rows, slots_for
 from vllm.distributed.kv_transfer.kv_connector.v1.base import (
     KVConnectorBase_V1,
     KVConnectorMetadata,
     KVConnectorRole,
     SupportsHMA,
 )
+
+from kvt_vllm import code_digest, revision_of
+from kvt_vllm.arch import for_model_type
+from kvt_vllm.layout import save_rows, slots_for
 
 if TYPE_CHECKING:
     from vllm.config import VllmConfig

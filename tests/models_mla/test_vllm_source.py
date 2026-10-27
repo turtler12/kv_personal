@@ -324,3 +324,19 @@ def test_a_capture_error_reply_raises(flash, tmp_path) -> None:  # noqa: ANN001
     with pytest.raises(RuntimeError, match="TP 1"):
         src.capture_slots(torch.tensor([[17, 18, 19]]))
     assert Path(V.run_dir(src.server) / "capture").is_dir()
+
+
+def test_source_gate_metrics_and_verdict() -> None:
+    from kvt_vllm.gates import source_gate as G
+
+    g = torch.Generator().manual_seed(0)
+    ref = {"latent": [torch.randn(1, 6, 8, generator=g) for _ in range(3)]}
+    near = {"latent": [x + 1e-3 * torch.randn(x.shape, generator=g) for x in ref["latent"]]}
+    far = {"latent": [x + 0.2 * torch.randn(x.shape, generator=g) for x in ref["latent"]]}
+    base, ok, bad = (G.compare(x, ref, ["latent"]) for x in (near, near, far))
+    assert all(r[1] < 1e-2 and r[2] > 0.999 for r in ok["latent"])
+    assert G.verdict(ok, base, 2.0) == [] and len(G.verdict(bad, base, 2.0)) == 3
+    d = G.logprob_diff({"a": -0.1, "b": -2.0}, {"a": -0.1, "c": -1.0})
+    assert d["top1"] == 1.0 and d["overlap"] == 0.5 and d["max_abs"] == 1.0
+    reqs = [types.SimpleNamespace(prefix=types.SimpleNamespace(length=n)) for n in (10, 500, 2000, 9000, 300000)]
+    assert [r.prefix.length for r in G.pick(reqs, 2, 100, 10000)] == [500, 9000]

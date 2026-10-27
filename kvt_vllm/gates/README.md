@@ -63,3 +63,44 @@ rm -rf $D/kv        # after ingest: caches of decoded rows are not needed again
 
 Repeat until `export` prints `"exported": 0` (round 2 carries the budget retries; a round past `--max-gb` defers the
 remaining documents). Ingest is CPU-only and idempotent; `decode.py` resumes from `results.jsonl`.
+
+## Source prefill on vLLM (`source_gate.py`)
+
+A mapped arm with `source_backend = "vllm:<server>"` takes its source KV rows from a vLLM capture instead of the HF
+prefill. The gate compares both on real mapped prefixes of eval steps and needs no receiver weights (its config, the
+fitted map and the receiver's stored head rows only). On a 2-GPU host (H200 x 2), kvt checkout = `$CODE`, lily:
+
+```
+cd $CODE
+KVT=/root/kvt/_hot/venv/bin/python
+PIPE=configs/pipelines/glm-tok.toml
+/root/kvt/_hot/venv/bin/kvt run $PIPE --plan | grep sup1k_tok   # the mapped step keys, e.g.
+S=eval-glm4.7-flash__glm5.3/map:sup1k_tok             #   $S/mrcr@on/screen, $S/ruler@on/screen, $S/quality_chat@on/screen
+# 1. the GLM-4.7-Flash capture server (configs/vllm.toml "glm4.7-flash-h200": GPU 1, TP 1, prefix caching off)
+scripts/vllm_serve.sh start glm4.7-flash-h200
+scripts/vllm_serve.sh status glm4.7-flash-h200   # served.json: revision, tokenizer, connector digest
+# 2. the head rows of GLM-5.3 (the gate names the exact file if it is missing): computed once with the real weights
+#    (python -m kvt.gen.vllm heads --model glm5.3 on the B300 pod), copied to the same path under $KVT_HOT/heads/glm5.3/
+# 3. the gate: the HF source on cuda:0 (CUDA_VISIBLE_DEVICES=0), two documents per step spread over 1k..128k tokens
+CUDA_VISIBLE_DEVICES=0 $KVT kvt_vllm/gates/source_gate.py --pipeline $PIPE --server glm4.7-flash-h200 \
+  --step $S/mrcr@on/screen --step $S/ruler@on/screen --step $S/quality_chat@on/screen --per-step 2 --max-tokens 131072 \
+  --out /dev/shm/kvt_vllm/gates/source
+```
+
+The kvt process needs the usual env of `kvt step` (`KVT_HOT`, `KVT_DURABLE`, `HF_HUB_CACHE`) and the fitted map on hot
+(`kvt restore --pipeline $PIPE`). Per document it prints (a) the map inputs the map reads, per layer and slot: NRMSE and
+row cosine of the vLLM capture vs the HF capture at prefill chunk 2048, next to the HF-vs-HF noise (chunk 1024 vs
+2048); (b) the mapped receiver rows (layout-only GLM-5.3 + head store + the map) from each capture, per layer NRMSE;
+then a verdict: every layer within `--ratio` (2) x the HF-vs-HF noise (floored at bf16 rounding, 2^-7) and layer 0 at
+bf16 rounding. `source_gate.json` in `--out` holds every number. (c) With a receiver server up on the same host
+(`--receiver-server glm5.3-b300`), each mapped prefix (HF, HF chunk variant, vLLM) is injected into it and the
+first-token top-k logprobs are compared (`--topk 20`): vLLM vs HF next to HF-chunk vs HF.
+
+### Adding a source model
+
+Give its `kvt_vllm.arch` cache plugin a `capture(kv_caches, slots)` returning the kvt source adapter's slots before the
+RoPE strip (slot -> per layer [n, width] on CPU, HF dim order) and a `captured` tuple naming them, and list the
+model's HF `model_type` in the plugin's `model_types` (GLM-4.7-Flash: `mla` in `kvt_vllm/mla_dsa.py`; a GQA plugin
+returns `k` with its rope dims in HF order and `v`). Add a TP 1 `configs/vllm.toml` server for it, then run
+`source_gate.py` on a mapped step of a pair with that source. Maps reading a slot vLLM does not keep (hidden states,
+pre-RoPE keys, fp8 indexer keys) are refused by `VllmSource.check_map` before anything is built.
