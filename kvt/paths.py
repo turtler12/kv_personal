@@ -233,6 +233,11 @@ def answers_rows_rel(receiver: str, answers_key: str) -> str:
     return f"{policy_rel(receiver, answers_key)}/rows.jsonl"
 
 
+def answers_refused_rel(receiver: str, answers_key: str) -> str:
+    """Rows the set's endpoint refused (row id -> reason): left out of stage 2."""
+    return f"{policy_rel(receiver, answers_key)}/refused.json"
+
+
 def stats_rel(pair: str, stats_key: str) -> str:
     """``stats/<pair>/<stats_key>``: final nu-free fp64 moments."""
     return _rel("stats", pair, stats_key)

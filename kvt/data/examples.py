@@ -180,13 +180,19 @@ def selfstudy_examples(data: SelfStudyData, cont: ContinuationConfig, prompts: P
     if bad or cont.length > header.cap:
         raise ValueError(f"answer set {header.answers_key} does not match the recipe / receiver in {bad} or its cap "
                          f"{header.cap} < cont.length {cont.length}")
+    from kvt.gen.answers import read_refused
+
     train, held, notes = _prompts(data, prompts, receiver, tok)
     fmt = chat.for_spec(receiver, tok)
+    refused = read_refused(header)
 
     def build(rows: list[tuple[Example, str]]) -> list[Example]:
         out = []
         for e, gen_sha in rows:
             a = answers.get(e.id)
+            if a is None and e.id in refused:      # the endpoint refused it (MAX_REFUSED_SHARE): left out, counted
+                _count(notes, "refused by the answer endpoint", e.id)
+                continue
             if a is None:
                 raise ValueError(f"answer set {header.answers_key}: no turn for prompt row {e.id}")
             if a.thinking != e.thinking or a.prompt_sha != gen_sha:

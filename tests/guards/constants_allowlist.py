@@ -28,6 +28,8 @@ Category = Literal["definition", "numerics", "ops", "check", "style", "speed"]
 
 ALLOWED: dict[str, tuple[Category, str]] = {
     # ---- Hy pair
+    "kvt/gen/answers.py::MAX_REFUSED_SHARE": ("check", "share of an answer set the endpoint may refuse before the step "
+                                                       "fails (user D63); the refused rows are recorded in refused.json"),
     "kvt/models/gqa.py::K_NORM_FLOOR": ("definition", "a post-RoPE key-norm weight below it is a numerical zero: its "
                                                       "key dim carries nothing and is 0 in the slot"),
     # ---- added by the fair-evals merge (2026-10-22) for constants other sessions put on lily (75d77c09, the

@@ -169,10 +169,10 @@ class AnswersBody(_Body):
         return self.header.answers_key
 
     def done(self) -> bool:
-        from kvt.gen.answers import read_answers
+        from kvt.gen.answers import read_answers, read_refused
 
-        have = read_answers(self.header)
-        return all(r.id in have for r in self.rows)
+        have, refused = read_answers(self.header), read_refused(self.header)
+        return all(r.id in have or r.id in refused for r in self.rows)
 
     def run(self, sctx: StepContext) -> None:
         from kvt.gen.answers import ensure_answers, extend_seed_index, read_index_map

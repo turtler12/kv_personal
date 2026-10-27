@@ -7,6 +7,8 @@ generated (resumable), seeded first from matching rows of other stored sets (:fu
 from __future__ import annotations
 
 import contextlib
+import json
+import logging
 import time
 from collections.abc import Mapping, Sequence
 from dataclasses import fields, replace
@@ -196,11 +198,23 @@ class _Discard:
         return row.get("rid") not in self._present
 
 
+MAX_REFUSED_SHARE = 0.005
+"""An endpoint may refuse at most this share of a set's rows (provider error / content filter after its retries);
+those rows are recorded in ``refused.json`` and left out of stage 2, more fails the step."""
+
+
+def read_refused(header: AnswerSetHeader) -> dict[str, str]:
+    """The rows the set's endpoint refused (row id -> reason; empty when none)."""
+    path = paths.hot(paths.answers_refused_rel(header.receiver, header.answers_key))
+    return json.loads(path.read_text()) if path.exists() else {}
+
+
 def ensure_answers(header: AnswerSetHeader, prompts: Sequence[PromptRow], seed_index: Mapping[str, int], *,
                    receiver: ModelSpec, generator: Generator, tok: PreTrainedTokenizerBase,
                    reask: ReaskConfig) -> None:
     """Generate the missing rows of ``prompts`` with ``generator`` one row at a time (resumable, extendable); failed
-    rows are never written and the call raises after the pass. ``seed_index`` must cover every prompt row."""
+    rows are never written and the call raises after the pass, unless they are endpoint refusals within
+    :data:`MAX_REFUSED_SHARE` (recorded in ``refused.json``). ``seed_index`` must cover every prompt row."""
     if dict(keys.plain(generator.backend.identity())) != dict(keys.plain(header.backend)):
         raise ValueError(f"generator backend {generator.backend.spec_str()} is not the set's backend {header.backend}")
     if receiver.name != header.receiver or keys.plain(receiver.identity()) != keys.plain(header.receiver_identity):
@@ -246,7 +260,18 @@ def ensure_answers(header: AnswerSetHeader, prompts: Sequence[PromptRow], seed_i
                 generator.run(batch, collect, done=frozenset())
                 batch, collect.again = collect.again, []
         failed = collect.failed
-    if failed:
+    refused = {rid: why for rid, why in failed.items() if remote and not why.startswith("budget-cut")}
+    allowed = bool(failed) and len(refused) == len(failed) and len(refused) <= MAX_REFUSED_SHARE * len(prompts)
+    if main:
+        path = paths.hot(paths.answers_refused_rel(header.receiver, header.answers_key))
+        if allowed:
+            write_json_atomic(path, dict(sorted(refused.items())))
+            logging.getLogger(__name__).warning(
+                "answer set %s: %d of %d rows refused by the endpoint, left out of stage 2: %s", header.answers_key,
+                len(refused), len(prompts), refused)
+        elif not failed:
+            path.unlink(missing_ok=True)
+    if failed and not allowed:
         raise RuntimeError(f"{len(failed)} answer rows failed (a rerun resumes them), e.g. "
                            f"{dict(list(failed.items())[:3])}")
 

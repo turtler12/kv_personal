@@ -65,6 +65,8 @@ Source of truth: the configs named below and the builders in `kvt/data/`. Older 
 - multichat rows: conversations disjoint (uid) from the pair's stage-1 pool; history tokens in five bins [128, 2k),
   [2k, 4k), [4k, 8k), [8k, 16k), [16k, 31,744) (56 / 55 / 55 / 55 / 55 rows), at most 3 rows per conversation.
 - Target: the receiver's own answer to the prompt (sampled once, cap 1,024 tokens, reused across runs by prompt sha).
+  Rows the answer endpoint refuses after its retries (provider error, content filter) are recorded in the set's
+  `refused.json` and left out of stage 2 (counted) while they are <= 0.5% of the set; more fails the step (D63).
 - Build: `python -m kvt.data.selfstudy_build add-multichat --model <receiver> --base <its v1 / v2 set> --pool-pin
   <its v4 pool> --context-len 32768 --answers-cap 1024 --out-pin generic-selfstudy-v4-<r>`; base sets:
   `selfstudy_build build --model <receiver> --context-len 9216 --answers-cap 1024 --length-rule v1 --pool-pin <pool>`.

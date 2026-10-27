@@ -27,21 +27,16 @@ parallel), `kvt/dist/mla.py:load_sharded` (streamed per-rank load, Hy3 key renam
   choice eval local on HF.
 * GPUs (`--plan`): TP 4 on 4x B300 (149 GB of Hy3 per rank), TP 8 on 8x H200 / 8x B200; the 1.8B replicated.
 
-## Run (pod, CPU steps first)
+## Run
+Before any GPU: data pins (`generic-mix-v4-hy3`, `generic-selfstudy-v{2,4}-hy3`) and Hy3's stage-2 answers are on
+durable (OpenRouter; endpoint refusals within 0.5% are recorded, D63). The env artifact of this `uv.lock` (incl. the
+B300 ptxas extra) restores a pod's venv in one read.
 ```
-# 0. OpenRouter first (no GPU): Hy3's stage-2 answers + its generate-eval natives (kvt run ... --only answers,natives)
-# 1. data pins (CPU, minutes), then push them and commit the generated prompts config
-python -m kvt.data.pool build generic-mix-v4-hy3 --rule generic-mix-v4 --cache-dir $HF_HUB_CACHE
-python -m kvt.data.selfstudy_build build --model hy3 --context-len 9216 --answers-cap 1024 --length-rule v1 \
-  --pool-pin generic-mix-v4-hy3 --out-pin generic-selfstudy-v2-hy3 --config-out configs/prompts/generic-selfstudy-v2-hy3.toml
-python -m kvt.data.selfstudy_build add-multichat --model hy3 --base generic-selfstudy-v2-hy3 \
-  --pool-pin generic-mix-v4-hy3 --context-len 32768 --answers-cap 1024 --out-pin generic-selfstudy-v4-hy3 \
-  --config-out configs/prompts/generic-selfstudy-v4-hy3.toml
-# 2. weights local (a TP launch never downloads)
-python -m kvt weights --model hy3 && python -m kvt weights --model hy-1.8b
-# 3. stage-1 nu sweep: one moments pass, every nu scored on the select docs (held-out boundary NLL + NRMSE)
-python -m kvt fit --pair hy-1.8b__hy3 --map sup1k_nu10_tok --nu 2,4,8,10,16,32
-# 4. nu 10 unless the table says otherwise (the user decides)
-# 5. stage 2 + evals + plot (lead VM)
-scripts/pod.sh <pod> up configs/pipelines/hy3-tok.toml
+# lead VM: register the pod (~/.config/kvt/pods), copy ~/.openrouter_key and the HF token to it
+# pod: shallow-clone branch hy3 to /root/kvc (agent forwarding), then the venv without a runner
+KVT_DELTANET=0 bash /root/kvc/scripts/pod_setup.sh configs/pipelines/hy3-natives.toml --no-update --no-run
+# pod: the whole run as one chain (1.8B weights, natives runner, Hy3 weights, nu sweep, hy3-tok runner)
+cd /root/kvc && nohup bash scratchpads/hy3/drive.sh > /dev/null 2>&1 &
 ```
+The nu sweep table (`$KVT_HOT/stats/hy-1.8b__hy3/<stats key>/nu-sweep-*/table.md`) is read while stage 2 runs at
+nu 10; a different nu pick is a refit. GPU smoke script (2x H200, layer-truncated Hy3): `scratchpads/hy3/gpu_hy3.py`.

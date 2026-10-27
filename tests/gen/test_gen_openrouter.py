@@ -42,6 +42,7 @@ from kvt.gen.answers import (
     read_answers,
     read_header,
     read_index_map,
+    read_refused,
 )
 from kvt.gen.base import GenRequest, GenResult
 from kvt.gen.openrouter import EndpointPinError, OpenRouterGenerator, ServedDrift, request_seed
@@ -327,6 +328,32 @@ def or_header(glm: TinyModel, cap: int = 40):  # noqa: ANN201
 
 def ensure(h, prompts, index, gen, tok, spec) -> None:  # noqa: ANN001
     ensure_answers(h, prompts, index, receiver=spec, generator=gen, tok=tok, reask=RULES.reask)
+
+
+def _rows200() -> list[PromptRow]:
+    return [PromptRow(id=f"code-{i}", context=f"t{20 + i % 50} t{30 + i // 50}", instruction="\n\nt60",
+                      thinking=bool(i % 2), family="code") for i in range(200)]
+
+
+def test_refused_rows_within_the_share_are_recorded(glm: TinyModel, tmp_path: Path) -> None:
+    """1 of 200 rows refused by the endpoint (MAX_REFUSED_SHARE 0.5%): recorded in refused.json, no error."""
+    h, tok, prompts = or_header(glm), chat_tok(glm.spec), _rows200()
+    index = extend_seed_index({}, [p.id for p in prompts])
+    bad = prompts[7].context
+    fake = FakeOpenRouter(fail=lambda b: 503 if b["messages"][0]["content"].startswith(bad) else None)
+    ensure(h, prompts, index, generator(glm.spec, fake, tmp_path), tok, glm.spec)
+    have, refused = read_answers(h), read_refused(h)
+    assert list(refused) == ["code-7"] and len(have) == 199 and "code-7" not in have
+
+
+def test_refused_rows_over_the_share_fail(glm: TinyModel, tmp_path: Path) -> None:
+    h, tok, prompts = or_header(glm), chat_tok(glm.spec), _rows200()
+    index = extend_seed_index({}, [p.id for p in prompts])
+    bad = (prompts[7].context, prompts[8].context)
+    fake = FakeOpenRouter(fail=lambda b: 503 if b["messages"][0]["content"].startswith(bad) else None)
+    with pytest.raises(RuntimeError, match="2 answer rows failed"):
+        ensure(h, prompts, index, generator(glm.spec, fake, tmp_path), tok, glm.spec)
+    assert read_refused(h) == {}
 
 
 def test_header_key_and_roundtrip(glm: TinyModel) -> None:
