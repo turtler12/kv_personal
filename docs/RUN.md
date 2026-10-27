@@ -102,6 +102,19 @@ Timing without data: `python -m kvt perf --pair P --map M --stage nu --nu 2,4,8 
 * `/dev/shm` must hold the weights of models with `hf_cache = "shm"` (all models of the job's pairs); large models
   (`hf_cache = "disk"`) go to `$KVT_HOT/_hot/weights`.
 
+## Decoding on a vLLM server
+A generation backend like `hf` / `openrouter`: `vllm:<server>` (a `configs/vllm.toml` entry). Rows keep the hf key
+(the engine is `served` provenance), so a step resumes across backends.
+* Once per receiver (real weights, before the server): `python -m kvt.gen.vllm heads --model <receiver>` stores its
+  native head rows; mapped arms pack their prefixes without the receiver's weights.
+* Once per pod session: `scripts/vllm_serve.sh start <server>` (vLLM venv `scripts/venv/install_vllm.sh`; ~5 min to
+  /health; `status` / `stop`). The runner counts the server's GPU memory as its own.
+* In the pipeline: `mapped = "vllm:<server>"` on a job (or `backends.mapped` / `backends.natives` on the pair). A
+  mapped step loads only the source + map, builds each document's prefix into `/dev/shm`, and the server's
+  `KvtInjectConnector` loads it; the receiver architecture needs a `kvt_vllm.arch` plugin (`mla_dsa` today).
+* Check the cache is used: `curl -s :<port>/metrics | grep external_prefix_cache_hits_total` grows by each mapped
+  request's context; a mapped arm scoring like the receiver's native means its prefix was not injected.
+
 ## Storage
 
 | where | what | durable? |
