@@ -19,7 +19,7 @@ case "$CMD" in
   start)
     if healthy; then echo "$NAME already up on :$PORT (pid $(pid))"; exit 0; fi
     ARGS=$($KVT -m kvt.gen.vllm serve-args "$NAME") || exit 2
-    mkdir -p "$RUN"
+    mkdir -p "$RUN"; rm -f "$RUN/served.json"   # a dead server's pid must not read as this one's
     (source "$VLLM_ENV/env.sh" >/dev/null; eval setsid nohup "$VLLM_ENV/bin/python" kvt_vllm/serve.py $ARGS \
        > "$RUN/server.log" 2>&1 < /dev/null &)
     echo "starting $NAME on :$PORT (log $RUN/server.log)"
