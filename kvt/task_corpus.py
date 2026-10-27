@@ -31,9 +31,10 @@ def bench_of_corpus(corpus: str) -> str:
 
 
 def pin(bench: str) -> DatasetPin:
-    from .taskdata import TASK_BENCHES, task_digest
+    from .taskdata import TASK_BENCHES, task_digest, task_file
 
-    if bench not in TASK_BENCHES:
+    is_user = bench.startswith("user_") and task_file(bench).exists()
+    if bench not in TASK_BENCHES and not is_user:
         raise ValueError(f"unknown task bench {bench!r}; one of {TASK_BENCHES}")
     return DatasetPin(dataset_id=f"{PREFIX}{bench}-{VERSION}", name=None, split="train", revision=task_digest(bench),
                       text_key="text", id_key="doc_id")

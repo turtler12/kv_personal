@@ -796,6 +796,9 @@ def main(argv: list[str] | None = None) -> int:
     import importlib
 
     importlib.import_module("kvt.reason_benches")  # registers into kvt.reason (NOT this __main__ copy)
+    # User datasets prepared by the task-adapter SDK are ordinary ReasonBench
+    # registrations discovered from their immutable taskdata manifests.
+    importlib.import_module("kvt.user_task_benches")
     mod = importlib.import_module("kvt.reason")
 
     ap = argparse.ArgumentParser(prog="python -m kvt.reason")

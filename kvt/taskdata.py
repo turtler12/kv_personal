@@ -467,9 +467,14 @@ def _tokenizer_count() -> Callable[[str], int]:
 
 
 def build(bench: str, force: bool = False) -> Path:
+    path = task_file(bench)
+    # Product/user tasks are materialised by kvt.task_project in the same immutable
+    # taskdata format as the built-in benchmarks.  They intentionally have no
+    # network-backed CANDIDATES builder, so accept an existing versioned file.
+    if bench.startswith("user_") and path.exists() and not force:
+        return path
     if bench not in CANDIDATES:
         raise KeyError(f"unknown task bench {bench!r}; one of {TASK_BENCHES}")
-    path = task_file(bench)
     if path.exists() and not force:
         return path
     if bench in CUSTOM_BUILD:  # own split rule (DevEval: by repository); the builder writes the task file
