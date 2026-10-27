@@ -27,5 +27,16 @@ gpu_memory_utilization = 0.90
 max_model_len = 202752
 inflight = 4
 shm_gb = 64
+
+# Hy3 on 4 B300 (tensor parallel 4, bf16 GQA cache: 320 KB per token over the 4 ranks, KvtInjectConnector). 0.85 leaves
+# ~40 GB per GPU for the mapped step (Hy-1.8B + map: a few GB); a 100k-token prefix file is ~33 GB of /dev/shm.
+["hy3-b300"]
+model = "hy3"
+port = 8101
+devices = [0, 1, 2, 3]
+gpu_memory_utilization = 0.85
+max_model_len = 204800
+inflight = 256
+shm_gb = 96
 build_chunk = 4096
 attempts = 4
