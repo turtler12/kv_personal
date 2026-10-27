@@ -283,7 +283,8 @@ def test_mapped_prefix_through_vllm_source_equals_the_hf_build(fx, flash, chunk)
     rows = []
     for a in (flash, src):
         p = MappedPrefix(key="k", ids=tuple(ids), source=a, slot_map=sm, map_dtype="fp32", head=head)
-        fake.chunk = None if chunk is None else p.build_range(light, chunk)   # the HF build's source ranges
+        if a is flash:   # the HF build's source ranges, which the fake server's prefill repeats
+            fake.chunk = None if chunk is None else p.build_range(light, chunk)
         with torch.inference_mode():
             rows.append(light.cache_rows(p.build(light, chunk), len(ids)))
     _equal(rows[1], rows[0])
