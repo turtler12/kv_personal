@@ -27,6 +27,7 @@ from typing import Literal
 Category = Literal["definition", "numerics", "ops", "check", "style", "speed"]
 
 ALLOWED: dict[str, tuple[Category, str]] = {
+    "kvt/models/qwen3_5_decode.py::SCRATCH": ("definition", "the decode page inactive rows write to (never read)"),
     "kvt/models/gqa.py::K_NORM_FLOOR": ("definition", "a post-RoPE key-norm weight below it is a numerical zero: its "
                                                       "key dim carries nothing and is 0 in the slot"),
     # ---- added by the fair-evals merge (2026-10-22) for constants other sessions put on lily (75d77c09, the
