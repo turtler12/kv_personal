@@ -33,3 +33,25 @@ n = 100). GLM was removed from the b300 (weights + stats deleted; maps / results
 * Context, not defects: Hy3 starts at held-out KL 1.055 (others 0.32-0.46); stage 1 nu 10 vs the table's rule pick nu 32:
   2.268 vs 1.947 boundary NLL (3.0 paired SE). cuDNN attention probe fails on one shape and disables cuDNN for all
   (speed, after the run). `kvt status` means count leftover pre-gate rows (MRCR native .443 shown, .464 on the pair items).
+
+## n = 100 result (plot 09:37 UTC; stage 2 best held-out KL 0.41247 @ 285, early stop 305)
+mapped / 1.8B / Hy3 / Hy3 q-only: ARC .44/.60/.94/-, MATH .84/.52/.96/-, ZebraLogic@on .51/.74/.88/-,
+DevEval .33/.19/.59/.21, RULER .443/.847/.947/.05, MRCR .043/.026/.436/.013, LoCoMo .312/.211/.596/.236,
+QuALITY .62/.41/.95/.50, LongBench v2 .38/.36/.57/.32 (plot item set; `kvt status` counts leftover rows).
+
+## Review round 3 (09:20-09:45 UTC): no blocker
+* Item sets after D64: every arm has all 100 pair items; LongBench 86 / 492 -> 172 / 229; MRCR +8 long items, all
+  served by GMICloud. Plot means == the shared-set means.
+* Mapped rows: weak evals are map weakness, not bugs (prompt layout, sampling, scoring re-checked). ARC's question +
+  options sit in the mapped span (56/56 misses are clean "Answer: X"); ZebraLogic 46/100 cut at 8,192 inside
+  <think> (22 recitation loops the loop detector misses; finished rows 51/54 right; 0/37 on grids >= 4x5);
+  MRCR: hash prefix kept but short replies, score falls with context length (beyond the 32k stage-2 length).
+* Map as applied: evals load the step-285 best state (digest a0e87b675b719d76 in every mapped header); train/eval
+  prefix construction identical; bf16 application error negligible; TP4 slicing consistent.
+* Fit: running to 640 would give <= ~0.005 KL; 0.41 tracks the worse stage-1 start (v NRMSE 0.76).
+* Fixed: plot drew complete bars "partial" when an eval has no budget_retry (9b0524a).
+* Open (report only): per-family held-out KL not logged; ZebraLogic loop detector misses varied recitation.
+
+## n = 200 (09:44 UTC)
+hy3-tok screen_n = 200 (46efde0) running; /root/hy3run/glm200.sh then frees Hy3's weights, downloads GLM-4.7-Flash
++ GLM-5.3, moves /root/kvc to lily 63a47253 (glm-tok screen_n = 200) and `kvt up glm-tok`. Progress in drive.log.
