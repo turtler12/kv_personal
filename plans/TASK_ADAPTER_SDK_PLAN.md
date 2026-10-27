@@ -2,7 +2,7 @@
 
 Date: 2026-10-27
 Owner: Jcode
-Primary GPU host: `lily` with 2x H100 80GB
+Primary GPU host: `hannah` with 4x H100 80GB (`lily` was rejected after CUDA error 802 persisted across reset and reboot)
 Model pair: `Qwen/Qwen3-1.7B` prefill to `Qwen/Qwen3-8B` decode
 
 ## 1. Outcome
@@ -163,18 +163,16 @@ Primary product gate:
 
 ## 8. GPU execution plan
 
-### H100 0
+### H100 0 and 1
 
-- model and dataset smoke tests;
-- teacher generation for train/validation;
-- stage-1 sufficient statistics and ridge fit;
-- B0 baseline training.
+- native-8B teacher generation for QuALITY and ContractNLI in parallel;
+- stage-1 sufficient statistics and task-adapter fits after trace completion.
 
-### H100 1
+### H100 2 and 3
 
-- native evaluation baselines while H100 0 trains;
-- generic-map evaluation;
-- promoted adapter variants after B0 artifacts are available.
+- paired native n=100 baselines in parallel;
+- ridge-map baseline fitting while teacher traces run;
+- mapped n=100 evaluation and promoted adapter variants after B0 artifacts are available.
 
 Large shared inputs are copied once to local disk or `/dev/shm`. Checkpoints and logs stay local during training, then a single serialized writer publishes final artifacts to persistent storage.
 

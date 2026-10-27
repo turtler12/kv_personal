@@ -92,6 +92,32 @@ def test_new_user_project_status_does_not_require_prepared_data(tmp_path, monkey
     assert set(status["training"]["states"].values()) == {"pending"}
 
 
+def test_cached_reason_rows_selects_newest_complete_arm(tmp_path, monkeypatch):
+    from kvt import reason
+
+    monkeypatch.setenv("KVT_REASON_ROOT", str(tmp_path))
+    old = tmp_path / "bench" / "old.jsonl"
+    new = tmp_path / "bench" / "nested" / "new.jsonl"
+    old.parent.mkdir(parents=True)
+    new.parent.mkdir(parents=True)
+    old.write_text('{"id":"a","arm":"A","text":"old"}\n')
+    new.write_text('{"id":"a","arm":"A","text":"new"}\n{"id":"b","arm":"A","text":"two"}\n')
+    rows = TaskAdapterProject._cached_reason_rows("bench", "A", {"a", "b"})
+    assert rows["a"]["text"] == "new"
+    assert reason._reason_root() == tmp_path
+
+
+def test_generate_from_untrained_package_fails_clearly(tmp_path):
+    package = tmp_path / "package"
+    package.mkdir()
+    (package / "manifest.json").write_text(json.dumps({
+        "spec": {"name": "x", "bench": "user_x", "variant": "B0", "prefill": "1.7B", "decode": "8B"},
+        "mapper": None,
+    }))
+    with pytest.raises(FileNotFoundError, match="no trained mapper"):
+        TaskAdapterProject.generate_from_package(package, context="c", query="q")
+
+
 def test_project_jsonl_lifecycle_and_package(tmp_path):
     source = tmp_path / "input.jsonl"
     source.write_text(
