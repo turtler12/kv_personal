@@ -1,6 +1,6 @@
 """Source-prefill gate (kvt venv, 2 GPUs: the HF source on cuda:0, its vLLM capture server on the other): for real
 mapped prefixes of eval steps, (a) per-layer map inputs (NRMSE, cosine) of the vLLM capture vs the HF capture next to
-the HF-vs-HF noise of two prefill chunk sizes, (b) the mapped receiver rows (layout-only receiver, head store, the
+HF's own noise (another prefill chunk size; input embeddings re-rounded once in bf16), (b) the mapped receiver rows (layout-only receiver, head store, the
 step's map) built from each, (c) with ``--receiver-server``, first-token top-k logprobs of a running receiver server
 injected with each mapped prefix. Needs no receiver weights. Commands: kvt_vllm/gates/README.md."""
 
@@ -10,6 +10,8 @@ import argparse
 import json
 import math
 import sys
+from collections.abc import Iterator
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
 from typing import Any
 
@@ -19,8 +21,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from kvt.config.schema import BackendId  # noqa: E402
 
-BF16 = 2.0 ** -7
-"""NRMSE of two independent bf16 roundings of the same values, rounded up (the layer-0 bar)."""
+JITTER = 2.0 ** -8
+"""Relative input-embedding jitter of the HF noise run: one bf16 rounding (half an ulp), seeded."""
 
 
 def nrmse_cos(x: torch.Tensor, ref: torch.Tensor) -> tuple[float, float]:
@@ -65,13 +67,41 @@ def pick(reqs: list[Any], k: int, lo: int, hi: int) -> list[Any]:
     return [ok[round(j * (len(ok) - 1) / max(1, k - 1))] for j in range(k)]
 
 
+@contextmanager
+def jittered(model: Any, seed: int = 0) -> Iterator[None]:
+    """``model``'s input embeddings re-rounded once in bf16 (x * (1 + u * JITTER), u uniform in [-1, 1], seeded)."""
+    g = torch.Generator(device="cpu").manual_seed(seed)
+    calls = []
+
+    def hook(_m: Any, _args: Any, out: torch.Tensor) -> torch.Tensor:
+        calls.append(1)
+        u = torch.rand(out.shape, generator=g).to(out.device) * 2 - 1
+        return (out.float() * (1 + u * JITTER)).to(out.dtype)
+
+    h = model.get_input_embeddings().register_forward_hook(hook)
+    try:
+        yield
+    finally:
+        h.remove()
+    if not calls:
+        raise RuntimeError("the jitter hook never ran: the source forward bypasses its input-embedding module")
+
+
+def noise_of(*bases: dict[str, list[list[float]]]) -> dict[str, list[list[float]]]:
+    """Per slot and layer the largest HF-vs-HF NRMSE of ``bases`` (cosine of the same)."""
+    out: dict[str, list[list[float]]] = {}
+    for s in bases[0]:
+        out[s] = [max(rows, key=lambda r: r[1]) for rows in zip(*(b[s] for b in bases), strict=True)]
+    return out
+
+
 def verdict(a: dict[str, list[list[float]]], base: dict[str, list[list[float]]], ratio: float) -> list[str]:
-    """Failures: a layer above ``ratio`` x the HF-vs-HF noise (floored at :data:`BF16`), a layer 0 above BF16."""
+    """Failures: a layer above ``ratio`` x HF's own noise there."""
     bad = []
     for s, rows in a.items():
         noise = {int(r[0]): r[1] for r in base[s]}
         for i, e, _c in rows:
-            if e > max(ratio * noise[int(i)], BF16) or (int(i) == min(noise) and e > BF16):
+            if e > ratio * noise[int(i)]:
                 bad.append(f"{s} L{int(i)}: {e:.2e} vs HF-HF {noise[int(i)]:.2e}")
     return bad
 
@@ -194,16 +224,23 @@ def main(argv: list[str] | None = None) -> int:
             with torch.inference_mode():
                 ref = hf.capture_slots(ids, chunk=c_ref)
                 alt = hf.capture_slots(ids, chunk=c_alt)
-                hh = compare(alt, ref, names)
+                hc = compare(alt, ref, names)
                 del alt
+                with jittered(hf.model):
+                    alt = hf.capture_slots(ids, chunk=c_ref)
+                hj = compare(alt, ref, names)
+                del alt
+                hh = noise_of(hc, hj)
                 vl = compare(vs.capture_slots(ids), ref, names)
                 del ref
                 torch.cuda.empty_cache()
                 rows, files = {}, {}
-                for var, (src, chunk) in {"hf": (hf, c_ref), "hf_alt": (hf, c_alt), "vllm": (vs, c_ref)}.items():
-                    cache = bridge.mapped_prefix(src, receiver, maps["vllm" if src is vs else "hf"],
-                                                 torch.tensor([r.prefix.ids], dtype=torch.long), map_dtype=dt,
-                                                 head=r.prefix.head, source_chunk=chunk)
+                for var, (src, chunk) in {"hf": (hf, c_ref), "hf_alt": (hf, c_alt), "hf_jit": (hf, c_ref),
+                                          "vllm": (vs, c_ref)}.items():
+                    with jittered(hf.model) if var == "hf_jit" else nullcontext():
+                        cache = bridge.mapped_prefix(src, receiver, maps["vllm" if src is vs else "hf"],
+                                                     torch.tensor([r.prefix.ids], dtype=torch.long), map_dtype=dt,
+                                                     head=r.prefix.head, source_chunk=chunk)
                     rows[var] = receiver.cache_rows(cache, n)
                     del cache
                     if a.receiver_server:
@@ -213,11 +250,13 @@ def main(argv: list[str] | None = None) -> int:
                         files[var].parent.mkdir(parents=True, exist_ok=True)
                         arch.for_kind(receiver.kind).save(files[var], rows[var], extra={"prefix": r.prefix.key})
                 mapped = [s.name for s in receiver.cache.mapped_slots]
-                mh, mv = compare(rows["hf_alt"], rows["hf"], mapped), compare(rows["vllm"], rows["hf"], mapped)
+                mc, mj = compare(rows["hf_alt"], rows["hf"], mapped), compare(rows["hf_jit"], rows["hf"], mapped)
+                mh, mv = noise_of(mc, mj), compare(rows["vllm"], rows["hf"], mapped)
                 rows.clear()
-            doc = {"step": step, "row": r.row_id, "tokens": n, "inputs": {"vllm": vl, "hf_alt": hh},
-                   "mapped": {"vllm": mv, "hf_alt": mh}}
-            table(f"(a) map inputs, vLLM vs HF chunk {c_ref} (HF-HF = chunk {c_alt} vs {c_ref})", vl, hh)
+            doc = {"step": step, "row": r.row_id, "tokens": n, "inputs": {"vllm": vl, "hf_chunk": hc, "hf_jitter": hj},
+                   "mapped": {"vllm": mv, "hf_chunk": mc, "hf_jitter": mj}}
+            table(f"(a) map inputs, vLLM vs HF chunk {c_ref} (HF-HF = max of chunk {c_alt}, jittered embeddings)",
+                  vl, hh)
             table("(b) mapped receiver rows, from the vLLM capture vs the HF one", mv, mh)
             fails = [f"(a) {x}" for x in verdict(vl, hh, a.ratio)] + [f"(b) {x}" for x in verdict(mv, mh, a.ratio)]
             if a.receiver_server:
@@ -229,10 +268,9 @@ def main(argv: list[str] | None = None) -> int:
                     lp = {v: topk_logprobs(http, srv, r, f, n, a.topk) for v, f in files.items()}
                 for f in files.values():
                     f.unlink(missing_ok=True)
-                doc["logprobs"] = {"vllm": logprob_diff(lp["vllm"], lp["hf"]),
-                                   "hf_alt": logprob_diff(lp["hf_alt"], lp["hf"])}
+                doc["logprobs"] = {v: logprob_diff(lp[v], lp["hf"]) for v in ("vllm", "hf_alt", "hf_jit")}
                 print(f"(c) first-token top-{a.topk}: vLLM vs HF {doc['logprobs']['vllm']}; "
-                      f"HF-HF {doc['logprobs']['hf_alt']}")
+                      f"HF chunk {doc['logprobs']['hf_alt']}; HF jitter {doc['logprobs']['hf_jit']}")
             doc["fail"] = fails
             report["docs"].append(doc)
             report["fail"] += [f"{r.row_id} {x}" for x in fails]

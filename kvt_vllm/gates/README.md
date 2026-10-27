@@ -89,12 +89,13 @@ CUDA_VISIBLE_DEVICES=0 $KVT kvt_vllm/gates/source_gate.py --pipeline $PIPE --ser
 
 The kvt process needs the usual env of `kvt step` (`KVT_HOT`, `KVT_DURABLE`, `HF_HUB_CACHE`) and the fitted map on hot
 (`kvt restore --pipeline $PIPE`). Per document it prints (a) the map inputs the map reads, per layer and slot: NRMSE and
-row cosine of the vLLM capture vs the HF capture at prefill chunk 2048, next to the HF-vs-HF noise (chunk 1024 vs
-2048); (b) the mapped receiver rows (layout-only GLM-5.3 + head store + the map) from each capture, per layer NRMSE;
-then a verdict: every layer within `--ratio` (2) x the HF-vs-HF noise (floored at bf16 rounding, 2^-7) and layer 0 at
-bf16 rounding. `source_gate.json` in `--out` holds every number. (c) With a receiver server up on the same host
+row cosine of the vLLM capture vs the HF capture at prefill chunk 2048, next to HF's own noise: per layer the larger
+of HF at chunk 1024 and HF with its input embeddings re-rounded once in bf16 (seeded, 2^-8 relative; chunking alone
+leaves layers 0-2 almost bit-equal while any second kernel, e.g. vLLM's fused q_a/kv_a GEMM, differs by one bf16
+rounding from layer 0); (b) the mapped receiver rows (layout-only GLM-5.3 + head store + the map) from each capture,
+per layer NRMSE against the same two HF variants; then a verdict: every layer within `--ratio` (2) x HF's noise. `source_gate.json` in `--out` holds every number. (c) With a receiver server up on the same host
 (`--receiver-server glm5.3-b300`), each mapped prefix (HF, HF chunk variant, vLLM) is injected into it and the
-first-token top-k logprobs are compared (`--topk 20`): vLLM vs HF next to HF-chunk vs HF.
+first-token top-k logprobs are compared (`--topk 20`): vLLM vs HF next to both HF variants vs HF.
 
 ### Adding a source model
 
