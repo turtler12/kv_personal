@@ -354,6 +354,8 @@ def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Map
     size = stage_tokens(rules) if tokens is None else tokens
 
     model = models[arm.model]
+    if arm.backend.kind == "vllm":
+        return _load_vllm(spec, arm, pair, models=models, speed=speed, rules=rules, devices=devices, size=size)
     if arm.backend.kind != "hf":
         if spec.mode == "choice" or arm.backend.kind != "openrouter":
             raise ValueError(f"{spec.id} {arm.label}: {arm.backend.spec_str()} cannot generate here (choice evals run "
@@ -405,6 +407,41 @@ def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Map
     gen = None if spec.mode == "choice" else LocalGenerator.from_adapter(decoder, speed=speed, loop=rules.loop)
     return Loaded(model=model, tok=decoder.tok, decoder=decoder, source=source, slot_map=slot_map, generator=gen,
                   served=served_hf(decoder))
+
+
+def _load_vllm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Mapping[str, ModelSpec],
+               speed: SpeedConfig, rules: GlobalsConfig, devices: tuple[str, ...] | None, size: int) -> Loaded:
+    """A ``vllm`` arm: the server decodes; a mapped arm loads only its source + map here and packs each prefix with
+    a weightless receiver (:func:`kvt.models.registry.layout_only`)."""
+    from kvt.gen.vllm import VllmGenerator
+    from kvt.models import registry
+    from kvt.models.placement import map_gpu_bytes, step_layout
+
+    if spec.mode == "choice":
+        raise ValueError(f"{spec.id} {arm.label}: choice evals run on hf, not {arm.backend.spec_str()}")
+    assert arm.backend.server is not None
+    model = models[arm.model]
+    tok = registry.load_tokenizer(model)
+    if arm.kind != "mapped":
+        return Loaded(model=model, tok=tok, generator=VllmGenerator(arm.backend.server, tok=tok, loop=rules.loop))
+    if pair is None or arm.source is None or arm.map_run_key is None:
+        raise ValueError(f"{arm.label}: a mapped arm needs its pair, source and map key")
+    lay = None if devices else step_layout(models[arm.source], model, size, train=False,
+                                           fixed=map_gpu_bytes(pair, arm))
+    source = registry.load(models[arm.source], Placement(devices) if lay is None else lay.placement("source"),
+                           speed=speed)
+    receiver = registry.layout_only(model, str(source.input_device))
+    slot_map = SlotMap.load(paths.hot(paths.map_file_rel(pair.name, arm.map_run_key)))
+    if slot_map.digest() != arm.map_digest:
+        raise ValueError(f"{arm.label}: map digest {slot_map.digest()} != arm digest {arm.map_digest}")
+    from kvt.maps import tokfeat
+
+    tokfeat.enable(source, tokfeat.map_kind(slot_map))
+    assert arm.map_dtype is not None
+    src = source
+    slot_map = slot_map.to(lambda m: src.layer_devices[m.inputs[0][0]], MAP_DTYPES[arm.map_dtype])
+    gen = VllmGenerator(arm.backend.server, tok=tok, loop=rules.loop, receiver=receiver)
+    return Loaded(model=model, tok=tok, decoder=receiver, source=source, slot_map=slot_map, generator=gen)
 
 
 def run_eval(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, n: int, items: ItemSet, shard: int | None,
