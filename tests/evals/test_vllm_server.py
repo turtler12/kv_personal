@@ -187,7 +187,14 @@ def test_mapped_prefixes_built_capped_reused_and_deleted(roots, served, tmp_path
         rows = full.cache_rows(r5.prefix.build(full, small.build_chunk), 12)
     ref = tmp_path / "ref.safetensors"
     g.plugin.save(ref, rows, extra={"prefix": r5.prefix.key, "revision": str(full.spec.revision)})
-    assert ref.read_bytes() == fake.file_bytes["it5|first"]
+    served_file = tmp_path / "served.safetensors"
+    served_file.write_bytes(fake.file_bytes["it5|first"])
+    from safetensors import safe_open
+    with safe_open(str(ref), "pt") as a_, safe_open(str(served_file), "pt") as b_:
+        assert a_.metadata() == b_.metadata(), (a_.metadata(), b_.metadata())
+        assert sorted(a_.keys()) == sorted(b_.keys())
+        for k in a_.keys():
+            assert torch.equal(a_.get_tensor(k), b_.get_tensor(k)), k
     again = gen_for(FakeServer())
     with pytest.raises(ValueError, match="max_model_len"):
         again.run([GenRequest(**{**reqs[0].__dict__, "max_new": SRV.max_model_len})], sink, done=frozenset())
