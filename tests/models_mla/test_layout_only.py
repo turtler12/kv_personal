@@ -120,3 +120,37 @@ def test_layout_only_receiver_never_runs_a_forward(glm) -> None:  # noqa: ANN001
     light = MlaDsaAdapter.layout_only(glm.spec)
     with pytest.raises(RuntimeError, match="no weights"):
         light.prefill(torch.tensor([[1, 2, 3]]))
+
+
+def test_mla_plugin_fills_and_dumps_vllm_caches(tmp_path, monkeypatch) -> None:  # noqa: ANN001
+    """The connector side of the plugin on CPU (torch indexer writer): file rows land at the block-table slots,
+    a dump reads them back (indexer through fp8 ue8m0)."""
+    import types
+
+    monkeypatch.setenv("KVT_INDEX_WRITER", "torch")
+    cfg = types.SimpleNamespace(num_hidden_layers=3, kv_lora_rank=8, qk_rope_head_dim=4, index_head_dim=128,
+                                index_topk_freq=1, index_skip_topk_offset=2, index_topk_pattern="FSF")
+    lay = arch.for_model_type("glm_moe_dsa").cache(cfg, "bfloat16")
+    with pytest.raises(ValueError, match="bf16"):
+        arch.for_model_type("glm_moe_dsa").cache(cfg, "fp8")
+    il = lay.index_layers
+    caches = {f"model.layers.{i}.self_attn.attn": torch.zeros(6, 4, 12, dtype=torch.bfloat16) for i in range(3)}
+    caches |= {f"model.layers.{i}.self_attn.indexer.k_cache": torch.zeros(6, 4, 132, dtype=torch.uint8) for i in il}
+    lay.register(caches, {n: 0 for n in caches})
+    g = torch.Generator().manual_seed(0)
+    lat, kpe = torch.randn(3, 10, 8, generator=g).bfloat16(), torch.randn(3, 10, 4, generator=g).bfloat16()
+    ix = torch.randn(len(il), 10, 128, generator=g).bfloat16()
+    path = tmp_path / "f.safetensors"
+    L.save_kv(path, lat, kpe, ix, index_layers=il)
+    slots = L.slots_for([5, 2, 0], 4, 0, 10)
+    lay.fill(caches, str(path), 0, 10, [slots])
+    out = tmp_path / "d.safetensors"
+    lay.dump(caches, str(out), [slots])
+    d = L.KvFile(out)
+    for i in range(3):
+        a, b = d.mla(i, 0, 10)
+        assert torch.equal(a, lat[i]) and torch.equal(b, kpe[i])
+    for j, i in enumerate(il):
+        assert (d.index(i, 0, 10).float() - ix[j].float()).abs().max() < 0.1 * ix[j].float().abs().max()
+    with pytest.raises(ValueError, match="unexpected"):
+        lay.register({"model.layers.0.mlp": torch.zeros(1)}, {"model.layers.0.mlp": 0})
