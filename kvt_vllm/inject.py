@@ -178,13 +178,9 @@ class KvtInjectConnector(KVConnectorBase_V1, SupportsHMA):
         return None
 
     def wait_for_save(self) -> None:
-        """Write the debug dumps of this step (rank 0), after its forward wrote the rows."""
+        """Write the debug dumps of this step after its forward wrote the rows (the plugin picks the ranks)."""
         dumps, self._dump_now = self._dump_now, {}
         if not dumps:
-            return
-        from vllm.distributed import get_tensor_model_parallel_rank
-
-        if get_tensor_model_parallel_rank() != 0:
             return
         assert self.kv_caches is not None
         if torch.cuda.is_available():

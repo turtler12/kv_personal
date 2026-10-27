@@ -1,6 +1,6 @@
 """Per-architecture vLLM cache plugins: how kvt writes a receiver's prefix rows to a cache file (``save``, kvt side)
 and how :class:`kvt_vllm.inject.KvtInjectConnector` checks and fills vLLM's paged caches from one (``cache``, vLLM
-side). A new receiver family (e.g. GQA) is a new plugin here, never a fork of the generator or the connector.
+side). A new receiver family is a new plugin here, never a fork of the generator or the connector.
 Imports torch and safetensors only."""
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from typing import Any, Protocol
 
 from torch import Tensor
 
-PLUGINS: Mapping[str, str] = {"mla_dsa": "kvt_vllm.mla_dsa:MlaDsa"}
+PLUGINS: Mapping[str, str] = {"mla_dsa": "kvt_vllm.mla_dsa:MlaDsa", "gqa": "kvt_vllm.gqa:Gqa"}
 """Plugin name -> ``module:class``."""
 
 
