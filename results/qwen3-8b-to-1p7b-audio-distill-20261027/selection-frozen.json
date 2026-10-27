@@ -1,0 +1,8 @@
+{
+  "selection_split": "val",
+  "selection_metric": "mcq_accuracy",
+  "winner": "tune-r32-kd40-lr4e4",
+  "winner_val_accuracy": 0.5859375,
+  "runner_up_gold_val_accuracy": 0.58203125,
+  "frozen_before_test": true
+}

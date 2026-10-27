@@ -1,5 +1,9 @@
 # Qwen3 8B to 1.7B audio-data distillation campaign
 
+## Executed result
+
+The 2026-10-27 campaign completed. The validation-selected rank-32 hybrid adapter, frozen ID/OOD metrics, task-gated OOD deployment policy, checksums, and limitations are documented in `results/qwen3-8b-to-1p7b-audio-distill-20261027/REPORT.md`.
+
 ## Objective and frozen model pins
 
 Distill text supervision derived from audio datasets from the pinned Qwen3-8B teacher into manual LoRA adapters on the pinned Qwen3-1.7B student. Generation and evaluation run with thinking disabled. The campaign is offline and must use locally cached model files.
