@@ -1,0 +1,25 @@
+{
+  "exact_metric_reproduction": true,
+  "observed": {
+    "id_test": {
+      "mcq_accuracy": 0.5859375,
+      "qa_exact_match": null,
+      "qa_token_f1": null
+    },
+    "mixed_val": {
+      "mcq_accuracy": 0.609375,
+      "qa_exact_match": 0.15789473684210525,
+      "qa_token_f1": 0.30055821371610847
+    },
+    "ood_subject": {
+      "mcq_accuracy": 0.53125,
+      "qa_exact_match": null,
+      "qa_token_f1": null
+    },
+    "ood_task": {
+      "mcq_accuracy": null,
+      "qa_exact_match": 0.12890625,
+      "qa_token_f1": 0.26671263973551085
+    }
+  }
+}

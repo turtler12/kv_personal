@@ -5,6 +5,17 @@ Selection policy: validation-only; frozen test metrics were not used to choose a
 Remote run root: `/home/ubuntu/qwen_audio_distill_20261027`  
 Local result root: `results/qwen3-8b-to-1p7b-audio-distill-20261027`
 
+## Interpretation choices
+
+The request left several implementation choices unspecified. The campaign made these explicit assumptions:
+
+- "Q smaller" means pinned `Qwen/Qwen3-1.7B`, chosen over 0.6B as the smallest cached target with enough capacity for the requested OOD behavior.
+- "audio model data" means the existing VoiceBench audio-benchmark examples represented as text prompts and references. The available pipeline did not expose waveforms or an audio encoder, so this is behavioral text distillation rather than raw-audio training.
+- OOD robustness means both held-out MCQ subject areas and a held-out QA task family, measured on frozen `ood_subject` and `ood_task` splits.
+- Qwen3-8B supplies the MCQ soft targets. QA uses leakage-safe gold rehearsal because the captured 8B QA teacher was only marginally better than the base student and was not reliable enough as the sole target.
+
+If the intended deliverable was a waveform-consuming audio model, this package does not satisfy that interpretation. It is a smaller text model trained on audio-benchmark-derived supervision.
+
 ## Final outcome
 
 The final student is a rank-32 LoRA adapter on pinned Qwen3-1.7B. It combines the earlier Qwen3-8B MCQ distillation objective with leakage-safe gold QA rehearsal so the same ungated adapter handles both the trained MCQ family and held-out-task QA.
@@ -124,6 +135,8 @@ The prior MCQ-only adapter is preserved at `legacy_mcq_adapter/` with SHA-256 `a
 
 Metric summaries are under `metrics/`. Leakage and replay manifests are under `manifests/`.
 
+The exact local adapter binary was uploaded into a clean remote package directory and loaded through the documented evaluator. It reproduced all recorded metrics exactly: 60.94% mixed-validation MCQ, 30.06% mixed-validation QA F1, 58.59% ID MCQ, 53.13% OOD-subject MCQ, and 26.67% OOD-task QA F1. Evidence is in `metrics/package-acceptance.json`.
+
 ## Inference and evaluation
 
 ```bash
@@ -151,6 +164,7 @@ python -m kvt.audio_distill_eval \
 - eight-arm mixed-task replay sweep
 - eight-arm mixed-task local refinement
 - validation-frozen parallel ID and OOD evaluation
+- clean-directory reload of the packaged local adapter with exact validation and frozen-test metric reproduction
 
 Campaign implementation commits:
 
