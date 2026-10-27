@@ -39,6 +39,8 @@ __all__ = ["RUN_ENV", "PrefixProducer", "ServerMismatch", "VllmGenerator", "rese
 log = logging.getLogger(__name__)
 RUN_ENV = paths.ENV_VLLM_RUN
 SERVED = "served.json"
+WAITING = "kvt-vllm: rank 0 still decoding"
+"""Heartbeat rank 0 broadcasts while the other ranks wait for its rows (a sentinel, not a tunable)."""
 CONNECTOR_LOG = "connector.jsonl"
 
 
@@ -215,6 +217,9 @@ class VllmGenerator:
         self.built: list[str] = []
         self._root = self.dir
         self.sleep: Callable[[float], None] = time.sleep
+        from kvt.dist.group import timeout
+
+        self.beat_s = timeout().total_seconds() / 4   # rank 0's "still decoding" broadcast to the waiting ranks
 
     @staticmethod
     def _client() -> httpx.Client:
@@ -345,6 +350,8 @@ class VllmGenerator:
                 for d in docs:
                     producer.build(d)
                 results = self.agree(None)
+                while results == WAITING:   # rank 0 still decoding: keeps the collective inside its timeout
+                    results = self.agree(None)
                 if isinstance(results, str):
                     raise RuntimeError(results)
                 for res in results:
@@ -380,6 +387,7 @@ class VllmGenerator:
         refs: dict[str, int] = {}
         futures: dict[Future, tuple[GenRequest, _Doc]] = {}
         produced = False
+        beat = time.monotonic()
         with ThreadPoolExecutor(max_workers=self.server.inflight) as pool:
 
             def submit(r: GenRequest, d: _Doc) -> None:
@@ -404,6 +412,10 @@ class VllmGenerator:
                             submit(r, item)
                     if not futures:
                         continue
+                    if produced and self.world_many and time.monotonic() - beat > self.beat_s:
+                        thread.join()        # its builds' collectives are all issued before the first beat
+                        self.agree(WAITING)
+                        beat = time.monotonic()
                     finished, _ = wait(futures, timeout=1.0, return_when=FIRST_COMPLETED)
                     for fut in finished:
                         r, d = futures.pop(fut)

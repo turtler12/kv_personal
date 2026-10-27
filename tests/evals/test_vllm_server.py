@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import threading
+import time
 import types
 from pathlib import Path
 
@@ -47,7 +48,8 @@ class FakeServer:
     """vLLM's /v1/completions as ``script`` decodes (budget-long without a stop, the stop id in token_ids); checks
     each kv file as the connector would and reports the fill."""
 
-    def __init__(self, fail: frozenset[str] = frozenset()) -> None:
+    def __init__(self, fail: frozenset[str] = frozenset(), delay: float = 0.0) -> None:
+        self.delay = delay
         self.bodies: list[dict] = []
         self.files_seen: list[int] = []
         self.kv_of: dict[str, str] = {}
@@ -58,6 +60,7 @@ class FakeServer:
     def __call__(self, request: httpx.Request) -> httpx.Response:
         if request.url.path == "/health":
             return httpx.Response(200)
+        time.sleep(self.delay)
         body = json.loads(request.content)
         row = body["user"].split("/", 1)[1].split(":", 1)[-1]
         with self.lock:
@@ -296,3 +299,43 @@ def test_producer_decisions_ignore_disk_state(tmp_path) -> None:
             p.release(d)
         logs[write] = (p.built, [d.est for d in docs])
     assert logs[True] == logs[False] == (["A", "B", "C"], [50, 50, 50])
+
+
+def test_waiting_ranks_get_heartbeats_until_rank0_rows(roots, served) -> None:  # noqa: ANN001
+    """While rank 0 still decodes after every prefix is built, the other ranks get "still decoding" broadcasts (so
+    no collective outlives its timeout), then the same rows; heartbeats come only after the builds."""
+    chan: list[object] = []
+    cond = threading.Condition()
+
+    def agree(obj):  # noqa: ANN001, ANN202 - an ordered broadcast: rank 0 sends, the other rank reads in order
+        with cond:
+            if obj is not None:
+                chan.append(obj)
+                cond.notify_all()
+                return obj
+            got = len([x for x in seen_msgs])
+            cond.wait_for(lambda: len(chan) > got, timeout=60)
+            seen_msgs.append(chan[got])
+            return chan[got]
+
+    seen_msgs: list[object] = []
+    adapters = [FakeMlaAdapter.build(FakeConfig(family="mla_dsa")) for _ in range(2)]
+    for a in adapters:
+        for r in _mapped_reqs(a):
+            bridge.save_head_slots(a, r.prefix.head)
+    gens = [V.VllmGenerator(SRV, tok=TOK, loop=RULES.loop, receiver=FakeMlaAdapter.layout_only(a.spec),
+                            client=httpx.Client(transport=httpx.MockTransport(FakeServer(delay=0.05))) if main else None,
+                            is_main=main, agree=agree) for a, main in zip(adapters, (True, False), strict=True)]
+    for g in gens:
+        g.beat_s = 0.0
+    seen: list[list] = [[], []]
+
+    def rank(i: int) -> None:
+        gens[i].run(_mapped_reqs(adapters[i]), lambda res: seen[i].append((res.row_id, res.ids)), done=frozenset())
+
+    t = threading.Thread(target=rank, args=(1,))
+    t.start()
+    rank(0)
+    t.join(60)
+    assert seen[0] == seen[1] and seen[0]
+    assert V.WAITING in chan and chan[-1] != V.WAITING                  # beats, then rank 0's rows
