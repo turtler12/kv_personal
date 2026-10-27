@@ -122,8 +122,9 @@ def test_eval_registry() -> None:
     chat_qa = ("arc_chat", "quality_chat", "longbench2_chat")
     # screen9chat thinking on (GLM, 2026-10-26): ruler, mrcr, locomo and the chat QA evals gain an @on mode
     think_on = ("ruler", "mrcr", "locomo", *chat_qa)
-    assert len(reg.datasets) == 22 and {d for d, m in reg.datasets.items() if m == ("off",)} == {
-        "hellaswag", "piqa", "arc", "ruler_fp32", "ruler_mistral"}
+    # + arc_chat_stem (Hy debug: arc_chat with only the question stem mapped, the options native)
+    assert len(reg.datasets) == 23 and {d for d, m in reg.datasets.items() if m == ("off",)} == {
+        "hellaswag", "piqa", "arc", "ruler_fp32", "ruler_mistral", "arc_chat_stem"}
     assert all(reg.datasets[d] == ("off", "on") for d in ("ruler_vt", *think_on))
     for d in think_on:
         e_on, e_off = reg.evals[f"{d}@on"], reg.evals[f"{d}@off"]
@@ -134,7 +135,7 @@ def test_eval_registry() -> None:
     # dataset x think: every (dataset, mode) is one eval, its trace protocol one more
     assert set(reg.evals) == {f"{d}@{m}" for d, ms in reg.datasets.items() for m in ms} | {   # no task pool: short QA,
         f"{d}@traces" for d in reg.datasets
-        if d not in ("hellaswag", "piqa", "arc", *chat_qa, *longctx, "ruler_vt", *RETIRED_TASKS)}   # RETIRED_TASKS
+        if d not in ("hellaswag", "piqa", "arc", *chat_qa, "arc_chat_stem", *longctx, "ruler_vt", *RETIRED_TASKS)}
     assert all(e.dataset in reg.datasets and e.output == reg.evals[f"{e.dataset}@{reg.datasets[e.dataset][0]}"].output
                for e in reg.evals.values())                                       # output is per dataset
     g = load_globals()

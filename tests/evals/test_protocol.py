@@ -114,6 +114,25 @@ def test_question_split_maps_question_and_options():
     assert (chat.split, chat.mode, chat.scorer, chat.thinking) == ("question", "generate", "letter", False)
 
 
+def test_stem_split_maps_only_the_question_stem():
+    """split stem: the head + question stem are the mapped prefix; the options, the instruction and the assistant
+    opening are native; the API turn is the same user text as split question."""
+    spec, qspec = make_spec(split="stem", thinking=False, sampling="nothink"), make_spec(split="question",
+                                                                                         thinking=False,
+                                                                                         sampling="nothink")
+    it, fmt = item(7, context=""), for_spec(SPEC)
+    opts = "\nA. option 0\nB. option 1\nC. option 2\n\n"
+    p = build_prompt(spec, it, SPEC, TOK, qonly=False)
+    assert list(p.ids[: p.context_len]) == encode(TOK, fmt.head_for(False) + it.question)
+    assert list(p.ids[p.context_len:]) == encode(TOK, opts + TEMPLATES.chat_instruction.strip()
+                                                 + fmt.assistant_open(False))
+    assert p.messages == build_prompt(qspec, it, SPEC, TOK, qonly=False).messages
+    stem = load_evals().evals["arc_chat_stem@off"]
+    chat = load_evals().evals["arc_chat@off"]
+    assert (stem.split, stem.bench, stem.prompt, stem.budget_first) == ("stem", chat.bench, chat.prompt,
+                                                                        chat.budget_first)
+
+
 @pytest.mark.parametrize("raw", ["quality", "longbench2"])
 def test_long_chat_qa_maps_only_the_document(raw):
     """quality_chat / longbench2_chat: the same bench and prompt pieces as the raw eval; the document is the mapped

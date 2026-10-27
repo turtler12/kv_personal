@@ -145,10 +145,13 @@ def build_prompt(spec: EvalSpec, item: BenchItem, model: ModelSpec, tok: PreTrai
 def _chat_parts(spec: EvalSpec, item: BenchItem, qonly: bool) -> tuple[str, str | None]:
     """(question, first) of a chat prompt: ``first`` = text before the question in one user turn; None for a
     multi-turn item."""
-    if spec.split == "question":
+    if spec.split in ("question", "stem"):
         if item.context or item.history or qonly or item.meta.get(RENDERED) == "chat":
-            raise ValueError(f"{spec.id}: split question needs a raw item without context or history ({item.id})")
+            raise ValueError(f"{spec.id}: split {spec.split} needs a raw item without context or history ({item.id})")
         t = spec.prompt
+        if spec.split == "stem":   # the same user text; only the question stem is mapped, the options stay native
+            options = option_list(t, item.options).rstrip() if item.options else ""
+            return options + t.chat_joiner + t.chat_instruction.strip(), item.question.rstrip()
         return t.chat_instruction.strip(), _question_body(t, item).strip() + t.chat_joiner
     question = chat_question(spec.prompt, item).strip()
     if item.history and not qonly:

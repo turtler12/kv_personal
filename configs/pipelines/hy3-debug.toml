@@ -1,0 +1,16 @@
+# Hy-1.8B -> Hy3 eval-only debug (no new fit): the sup1k_nu10_tok map on ARC with thinking on (arc_chat@on) and
+# with the options receiver-native (arc_chat_stem@off), next to arc_chat@off; the same n = 200 items as hy3-tok.
+evals = ["arc_chat", "arc_chat_stem"]
+think = ["off", "on"]
+pass = "screen"
+screen_n = 200     # the hy3-tok items
+allow_paid = true   # Hy3 natives on OpenRouter
+
+[[jobs]]
+pair = "hy-1.8b__hy3"
+maps = ["sup1k_nu10_tok"]
+
+[[plots]]
+name = "hy-1.8b_hy3-arc"
+pairs = ["hy-1.8b__hy3"]
+arms = ["natives", "generic"]

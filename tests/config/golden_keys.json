@@ -1540,6 +1540,12 @@
    "globals": "52512d549d7b1f91",
    "protocol": "a990b37c9c6451d4"
   },
+  "arc_chat_stem@off": {
+   "bench": "arc_challenge",
+   "dataset": "arc_chat_stem",
+   "globals": "52512d549d7b1f91",
+   "protocol": "a0690918c75ceb09"
+  },
   "bamboo@off": {
    "bench": "bamboo_paperqa_16k",
    "dataset": "bamboo",
@@ -9261,6 +9267,7 @@
   "glm": "1a09d355d8eb6d29",
   "glm-flash-natives": "b6a54c59d13619bb",
   "glm-tok": "29f36134b253a072",
+  "hy3-debug": "83dadc8b5e57c8c7",
   "hy3-natives": "e48f4daca8f59d1f",
   "hy3-tok": "1637f306eaf232d7",
   "ladder-qwen1.7b": "bb9df27c02ee311c",

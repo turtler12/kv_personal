@@ -64,3 +64,14 @@ hy3-tok screen_n = 200 (46efde0) running; /root/hy3run/glm200.sh then frees Hy3'
   101-200 vs 3 in 1-100 (ARC source native .95 -> .90 from them alone); re-ask = regenerate those rows.
   (2) map arm decodes items 101-200 on local HF (n=100's long evals were vLLM, D53, scripts/vllm_rounds_all.sh):
   LoCoMo / LongBench / RULER slow, several hours; left on HF.
+
+## Hy GPU debug (eval-only, no new fit; when the GLM session frees the b300) - user 2026-10-27
+Goal: find what is wrong / what to change in the evals; are the Hy evals chat / template / formatted correctly.
+1. `kvt weights --model hy3` (deleted for GLM); `kvt up configs/pipelines/hy3-debug.toml`: arc_chat@on (thinking) and
+   arc_chat_stem@off (options native, new split "stem") with the same map, n = 200 items as hy3-tok.
+2. Format audit on real prompts: decode a few mapped / native / q-only prompts per eval (ids -> text) and diff the
+   mapped arm's head + mapped span + native tail against Hy3's own template render; the 1.8B side's hy1 / hy3 render.
+3. Oracle K/V swap on ~50 RULER NIAH (4k) + 50 ARC items: mapped K + native V vs native K + mapped V (small script).
+   CPU precheck from rows: RULER misses = corrupted gold value (v) or another key's value (k addressing).
+4. Optional: the stage-1-only map (12c0d7b6b3c2866a) on ARC / RULER; ZebraLogic's cut rows at a 16k budget.
+Findings so far: reports/1027_hy3_weak_evals.md.

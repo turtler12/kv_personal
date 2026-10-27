@@ -83,3 +83,26 @@ budget_retry = 8192
 order = "bench"
 scorer = "letter"
 score_after_think = true
+
+# arc_chat with only the question stem mapped (split stem): the lettered options, the instruction and the assistant
+# opening stay receiver-native; the same user text as arc_chat.
+[arc_chat_stem]
+input = "short"
+output = "short"
+bench = "arc_challenge"
+modes = ["off"]
+split = "stem"
+label = "ARC-Challenge (chat, options native)"
+chance = "none"
+[arc_chat_stem.prompt]
+question = "Question: {text}"
+chat_instruction = "\n\nAnswer with the letter of the correct option, in the form \"Answer: X\"."
+answer_pattern = 'Answer:\s*\**\s*\(?([A-J])\b'
+boxed_fallback = true
+[arc_chat_stem.off]
+mode = "generate"
+format = "chat"
+sampling = "nothink"
+budget_first = 2048
+budget_retry = 4096
+scorer = "letter"
