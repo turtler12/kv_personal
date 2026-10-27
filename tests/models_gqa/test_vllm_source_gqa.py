@@ -41,6 +41,7 @@ class FakeSource:
 
     def __init__(self, adapter: GqaAdapter) -> None:
         self.a, self.bodies = adapter, []
+        self.chunk: int | None = None   # the HF prefill chunk standing in for vLLM's forward
         cfg = adapter.model.config
         self.lay = arch.for_model_type(str(cfg.model_type)).cache(cfg, "bfloat16")
         self.names = [f"model.layers.{i}.self_attn.attn" for i in range(adapter.cache.n_layers)]
@@ -52,7 +53,7 @@ class FakeSource:
         self.bodies.append(body)
         ids, kv = body["prompt"], body["kv_transfer_params"]
         with torch.no_grad():
-            rows = self.a.cache_rows(self.a.prefill(torch.tensor([ids])).cache, len(ids))   # [heads, T, hd]
+            rows = self.a.cache_rows(self.a.prefill(torch.tensor([ids]), chunk=self.chunk).cache, len(ids))   # [heads, T, hd]
         h, d = rows["k"][0].shape[0], rows["k"][0].shape[2]
         nb = -(-len(ids) // BS) + 2
         caches = {n: torch.zeros(nb, h, BS, 2 * d, dtype=torch.bfloat16) for n in self.names}
@@ -106,7 +107,7 @@ def test_mapped_prefix_through_vllm_source_equals_the_hf_build(qwen3, chunk) -> 
     fx, a = qwen3
     light = GqaAdapter.layout_only(fx.spec)
     sm = scaled_map(a)
-    src, _ = _source(a)
+    src, fake = _source(a)
     src.check_map(sm)
     ids = [*fx.start_ids, *torch.randint(4, 60, (25,), generator=torch.Generator().manual_seed(4)).tolist()]
     head = tuple(fx.start_ids)
@@ -115,6 +116,7 @@ def test_mapped_prefix_through_vllm_source_equals_the_hf_build(qwen3, chunk) -> 
     rows = []
     for s in (a, src):
         p = MappedPrefix(key="k", ids=tuple(ids), source=s, slot_map=sm, map_dtype="fp32", head=head)
+        fake.chunk = None if chunk is None else p.build_range(light, chunk)   # the HF build's source ranges
         with torch.inference_mode():
             rows.append(light.cache_rows(p.build(light, chunk), len(ids)))
     _equal(rows[1], rows[0])
