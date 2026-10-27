@@ -6,11 +6,13 @@ step's logits are compared:
 
 * ``fill`` of rows of different lengths (two of equal length share one forward), batched steps with an idle slot, a
   mid-flight refill, rows idling while another runs (their state must stay unchanged);
-* full-width steps (no mask: flash) equal the masked steps they replace, both rows and one row alone;
+* the engine's drive: device feeds of the state's own draws, reserved slots, an all-idle step, a slot re-filled
+  mid-stream from an inserted prefix, rows crossing a page boundary;
 * document prefixes ``insert``ed from a native prefill and from ``from_slots`` (the mapped-arm path), tails filled
   after them; the refusals (a cut prefix, a shifted cache, a fill not at the slot's end);
 * the engine on top (``PaddedEngine``): greedy generation with a shared document prefix, refills, stop ids and a
-  follow-up request, sampled rows independent of the batch, and ``next_logprobs`` (letters choice scoring).
+  follow-up request, sampled rows independent of the batch, ``next_logprobs`` (letters choice scoring), and (CUDA
+  only) captured steps drawing the eager steps' tokens.
 
 Real checkpoints (GPU; skips without CUDA or the pinned weights): rows of different lengths filled natively plus one
 ``from_slots`` prefix + tail, then free-running greedy decoding of all rows batched: identical tokens for 32 steps,
@@ -101,7 +103,8 @@ def test_fill_and_steps_equal_native(ad) -> None:  # noqa: ANN001
     late = _ids(12, 5)                                                           # slot 2, filled mid-flight
     refs = {s: _greedy(ad, p, n + 1) for s, p in prompts.items()} | {2: _greedy(ad, late, n + 1)}
     ds = ad.new_decode_state(5, 64)
-    assert (ds.n_slots, ds.capacity, ds.graphable) == (5, 64, False) and ds.lengths().tolist() == [0] * 5
+    assert (ds.n_slots, ds.capacity) == (5, 64) and ds.lengths().tolist() == [0] * 5
+    assert not ds.graphable or torch.device(ad.input_device).type == "cuda"
     pos: dict[int, int] = {}
 
     def check(slot: int, logits: Tensor) -> None:
@@ -178,50 +181,58 @@ def test_decode_attention_without_mask_equals_masked() -> None:
     assert _rel(fast, masked) < 1e-6 and _rel(fast, ref.transpose(1, 2)) < 1e-6
 
 
-def _spy_steps(ds, seen: list[bool], *, old: bool) -> None:  # noqa: ANN001
-    """Record in ``seen`` whether each step forward of ``ds`` got no mask; ``old``: give it an all-True mask instead
-    (the step before the maskless fast path)."""
-    run = ds._run
+def test_engine_driven_steps_cross_pages(ad) -> None:  # noqa: ANN001
+    """The engine's drive: device feeds of the state's own greedy draws, reserved slots, an all-idle step (the graph
+    warm-up), a slot freed and re-filled mid-stream from an inserted prefix, rows crossing a page boundary."""
+    from kvt.models.paged import PAGE
 
-    def spy(ids: Tensor, pos: Tensor, mask: Tensor | None) -> Tensor:
-        if ids.shape[1] == 1:
-            seen.append(mask is None)
-            if old and mask is None:
-                mask = torch.ones(ids.shape[0], 1, 1, int(ds._len[:ids.shape[0]].max()) + 1, dtype=torch.bool)
-        return run(ids, pos, mask)
-
-    ds._run = spy
-
-
-def test_full_width_steps_equal_masked_steps(ad) -> None:  # noqa: ANN001
-    n = 8
-    prompts = [_ids(17, 60), _ids(17, 61)]
-    refs = [_greedy(ad, p, n) for p in prompts]
-    for rows in (2, 1):   # equal-length rows all active, then one row alone (the long-document bucket)
-        states = {how: ad.new_decode_state(rows, 48) for how in ("fast", "old")}
-        seen: dict[str, list[bool]] = {how: [] for how in states}
-        for how, ds in states.items():
-            _spy_steps(ds, seen[how], old=how == "old")
-            first = ds.fill(list(range(rows)), prompts[:rows])
-            for j in range(rows):
-                assert _rel(first[j], refs[j][1][0]) < REL
-        for i in range(1, n):
-            ids = torch.tensor([refs[j][0][i - 1] for j in range(rows)], device=ad.input_device)
-            got = {how: ds.step(ids, torch.ones(rows, dtype=torch.bool)) for how, ds in states.items()}
-            assert _rel(got["fast"], got["old"]) < 1e-5, f"{rows} rows, step {i}"
-            for j in range(rows):
-                assert _rel(got["fast"][j], refs[j][1][i]) < REL, f"{rows} rows, row {j} step {i}"
-        assert seen == {"fast": [True] * (n - 1), "old": [True] * (n - 1)}
+    n = 24
+    prompts = {0: _ids(PAGE - 8, 70), 1: _ids(5, 71), 2: _ids(40, 72)}   # slot 0 crosses its first page
+    doc, tail = _ids(PAGE + 3, 73), _ids(4, 74)                          # slot 1's second request, from step 9
+    refs = {s: _greedy(ad, p, n) for s, p in prompts.items()}
+    late = _greedy(ad, torch.cat([doc, tail]), n - 9)
+    dev = ad.input_device
+    ds = ad.new_decode_state(4, 2 * PAGE + 32)
+    first = ds.fill(list(prompts), list(prompts.values()))
+    got = {s: [int(x.argmax())] for s, x in zip(prompts, first, strict=True)}
+    active = torch.tensor([True, True, True, False], device=dev)
+    feed = torch.tensor([got[0][0], got[1][0], got[2][0], 0], device=dev)
+    for t in range(1, n):
+        if t == 9:   # slot 1 finished early: evict it, start the document request there
+            ds.evict(1)
+            ds.insert(1, ad.prefill(doc[None].to(dev)).cache, len(doc))
+            lg = ds.fill([1], [tail], start=len(doc))[0]
+            refs[1] = late
+            got[1] = [int(lg.argmax())]
+            feed[1] = got[1][0]
+        if t == 5:   # nothing active: nothing changes
+            before = ds.lengths()
+            ds.step(torch.zeros(4, dtype=torch.long, device=dev), torch.zeros(4, dtype=torch.bool, device=dev))
+            assert torch.equal(ds.lengths(), before)
+        for s in range(3):
+            assert ds.reserve(s, int(ds.lengths()[s]) + 1)
+        logits = ds.step(feed, active)
+        feed = torch.where(active, logits.argmax(-1), feed)
+        for s in range(3):
+            if len(got[s]) < len(refs[s][0]):
+                got[s].append(int(feed[s]))
+    assert int(ds.lengths()[0]) > PAGE and int(ds.lengths()[1]) > PAGE
+    for s in range(3):
+        _assert_greedy(got[s], refs[s][0], refs[s][1], REL, f"slot {s}")
+    assert not ds.reserve(0, ds.capacity + 1)
 
 
 def test_decode_bytes_size_the_state(ad) -> None:  # noqa: ANN001
     from kvt.engine.padded import plan_buckets
+    from kvt.models.paged import PAGE
 
     per_token, per_slot = ad.decode_bytes()
     ds = ad.new_decode_state(3, 20)
     held = sum(t.numel() * t.element_size() for layer in ds._layers
                for t in ((layer.keys, layer.values) if hasattr(layer, "keys") else (layer.conv, layer.state)))
-    assert held == 3 * (per_token * (20 + 1) + per_slot)   # capacity + the scratch column
+    row = per_slot - PAGE * per_token   # one row's DeltaNet conv + S
+    assert held == (1 + 3 * ds.width) * PAGE * per_token + 4 * row   # + the scratch page and the scratch row
+    assert held <= 3 * (per_token * (20 + 1) + per_slot) + PAGE * per_token + row
     assert per_token < ad.cache.bytes_per_token()          # the capture slots are not decode storage
     reqs = [_req(f"r{j}", _ids(10, j), 10) for j in range(64)]
     budget = 5 * (per_token * 1024 + per_slot)
@@ -308,6 +319,21 @@ def test_engine_next_logprobs(ad) -> None:  # noqa: ANN001
         for rid, p in full.items():
             want = _greedy(ad, p, 1)[1][0].log_softmax(-1)[letters]
             assert float((got[rid] - want).abs().max()) < REL * 10, rid
+
+
+def test_engine_cuda_graphs_equal_eager(ad) -> None:  # noqa: ANN001
+    if torch.device(ad.input_device).type != "cuda":
+        pytest.skip("needs CUDA")
+    reqs = [_req(f"r{j}", _ids(k, 80 + j), 12 + 3 * j, sampling=SAMPLED if j % 2 else None, seed=j)
+            for j, k in enumerate((7, 30, 140, 3, 60))]
+    runs = {}
+    for graphs in (False, True):
+        out: dict[str, GenResult] = {}
+        eng = PaddedEngine(ad, loop=None, slots=3, cuda_graphs=graphs)
+        eng.generate(reqs, lambda r: out.__setitem__(r.row_id, r) or [], done=frozenset())   # noqa: B023
+        runs[graphs] = ({k: r.ids for k, r in out.items()}, eng.stats["graphs"])
+    assert runs[False][1] == 0 and runs[True][1] >= 1
+    assert runs[True][0] == runs[False][0]
 
 
 # ------------------------------------------------------------------------------------------------- real weights
