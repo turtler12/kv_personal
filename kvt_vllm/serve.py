@@ -21,7 +21,8 @@ def command(a: argparse.Namespace) -> list[str]:
     """The ``vllm serve`` command line."""
     kv = {"kv_connector": CONNECTOR, "kv_connector_module_path": "kvt_vllm.inject", "kv_role": "kv_both",
           "kv_connector_extra_config": {"log": str(Path(a.run_dir) / "connector.jsonl")}}
-    cmd = [a.vllm, "serve", a.model, "--served-model-name", a.name, "--host", a.host, "--port", str(a.port),
+    cmd = [a.vllm, "serve", a.model, "--tokenizer", a.tokenizer, "--served-model-name", a.name, "--host", a.host,
+           "--port", str(a.port),
            "--tensor-parallel-size", str(a.tp), "--gpu-memory-utilization", str(a.gpu_mem),
            "--max-model-len", str(a.max_model_len), "--kv-cache-dtype", ENGINE_KW["kv_cache_dtype"],
            "--no-enable-prefix-caching", "--generation-config", ENGINE_KW["generation_config"], "--seed", "0",
@@ -41,12 +42,13 @@ def served(a: argparse.Namespace) -> dict[str, str]:
             "served_model_name": a.name, "connector": code_digest(), "max_model_len": str(a.max_model_len),
             "gpu_memory_utilization": str(a.gpu_mem), "devices": a.devices, "vocab": str(text["vocab_size"]),
             "model_type": str(text.get("model_type") or cfg.get("model_type")), "pid": str(os.getpid()),
-            "revision": revision_of(a.model), "tokenizer": tokenizer_sha(a.model)}
+            "revision": revision_of(a.model), "tokenizer": tokenizer_sha(a.tokenizer)}
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--model", required=True, help="local snapshot directory")
+    ap.add_argument("--tokenizer", required=True, help="the ModelSpec's pinned tokenizer directory")
     ap.add_argument("--name", required=True, help="served model name (the kvt ModelSpec name)")
     ap.add_argument("--run-dir", required=True)
     ap.add_argument("--host", default="127.0.0.1")

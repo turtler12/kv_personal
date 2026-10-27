@@ -464,7 +464,11 @@ def _snapshot(model: str) -> Path:
 
 def serve_args(server: VllmServer) -> list[str]:
     """``kvt_vllm/serve.py`` arguments of ``server``."""
-    args = ["--model", str(_snapshot(server.model)), "--name", server.model, "--run-dir", str(run_dir(server)),
+    from kvt.config.load import load_model
+    from kvt.gen.vllm_source import _spec_tokenizer
+
+    args = ["--model", str(_snapshot(server.model)), "--tokenizer", str(_spec_tokenizer(load_model(server.model))),
+            "--name", server.model, "--run-dir", str(run_dir(server)),
             "--host", server.host, "--port", str(server.port), "--tp", str(server.tp),
             "--devices", ",".join(map(str, server.devices)), "--gpu-mem", str(server.gpu_memory_utilization),
             "--max-model-len", str(server.max_model_len)]
