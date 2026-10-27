@@ -179,7 +179,14 @@ class TaskTrainingPlan:
             return int(self.trace_counts[split])
         from .taskdata import task_items
 
-        return len(task_items(self.bench, split))
+        try:
+            return len(task_items(self.bench, split))
+        except (FileNotFoundError, KeyError):
+            if self.bench.startswith("user_"):
+                # A newly initialized product project has no materialized rows yet.
+                # Status still needs to be inspectable before ``prepare``.
+                return 0
+            raise
 
     def commands(self, *, materialize: bool = True) -> list[CommandSpec]:
         configs = self.materialize_configs() if materialize else {

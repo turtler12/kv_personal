@@ -212,13 +212,25 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--thinking", action=argparse.BooleanOptionalAction, default=True)
     p.add_argument("--max-new", type=int, default=4096)
-    for action in ("plan", "train", "status", "package"):
+    for action in ("plan", "train", "evaluate", "status", "package"):
         p = task_sub.add_parser(action)
         p.add_argument("--project", required=True)
         if action == "train":
             p.add_argument("--no-resume", action="store_true")
+        if action == "evaluate":
+            p.add_argument("--generic-cfg", required=True, help="registered generic mapper, for example rc-<hash>")
+            p.add_argument("--n", type=int, default=100)
+            p.add_argument("--batch", default="auto")
+            p.add_argument("--max-new", type=int, default=None)
+            p.add_argument("--seed", type=int, default=0)
         if action == "package":
             p.add_argument("--destination", default=None)
+    p = task_sub.add_parser("generate", help="generate one answer from a portable adapter package")
+    p.add_argument("--artifact", required=True)
+    p.add_argument("--context", required=True)
+    p.add_argument("--query", required=True)
+    p.add_argument("--max-new", type=int, default=1024)
+    p.add_argument("--thinking", action=argparse.BooleanOptionalAction, default=True)
     return parser
 
 
@@ -365,7 +377,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "task-adapter":
         from .task_sdk import TaskAdapterProject
 
-        if args.task_action == "init":
+        if args.task_action == "generate":
+            result = {"answer": TaskAdapterProject.generate_from_package(
+                args.artifact, context=args.context, query=args.query, device=args.device,
+                max_new=args.max_new, thinking=args.thinking,
+            )}
+        elif args.task_action == "init":
             project = TaskAdapterProject.create(args.project, name=args.name, bench=args.bench, variant=args.variant)
             result: Any = project.status()
         else:
@@ -378,6 +395,10 @@ def main(argv: list[str] | None = None) -> int:
                 result = [command.to_dict() for command in project.training.commands()]
             elif args.task_action == "train":
                 result = [record.to_dict() for record in project.train(resume=not args.no_resume)]
+            elif args.task_action == "evaluate":
+                report = project.evaluate(generic_cfg=args.generic_cfg, n=args.n, batch=args.batch,
+                                          max_new=args.max_new, seed=args.seed, device=args.device)
+                result = report.to_dict(include_predictions=False)
             elif args.task_action == "package":
                 result = {"package": str(project.package(args.destination))}
             else:

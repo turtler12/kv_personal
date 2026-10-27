@@ -625,7 +625,13 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
         if cfg and os.environ.get("KVT_MAP_FUSED") == "1":  # fused map apply (kvt/map_fused.py): own result set
             settings["map_fused"] = True
         artifact = None
-        if cfg and cfg.startswith("file:"):  # a mapper file from the reasoning store (kvt/reason_distill.py)
+        if cfg and cfg.startswith("path:"):  # portable task-adapter package artifact
+            fpath = Path(cfg[len("path:"):]).expanduser().resolve()
+            if not fpath.is_file():
+                raise SystemExit(f"mapper artifact does not exist: {fpath}")
+            artifact = load_mapper_artifact(str(fpath), device=device)
+            settings["mapper_digest"] = artifact.digest()
+        elif cfg and cfg.startswith("file:"):  # a mapper file from the reasoning store (kvt/reason_distill.py)
             fpath = reason_mapper_path(cfg[len("file:"):])
             artifact = load_mapper_artifact(str(fpath), device=device)
             settings["mapper_digest"] = artifact.digest()

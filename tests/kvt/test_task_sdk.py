@@ -83,6 +83,15 @@ def test_dry_run_records_workflow_without_calling_runner(tmp_path):
     assert plan.status()["complete"] is False
 
 
+def test_new_user_project_status_does_not_require_prepared_data(tmp_path, monkeypatch):
+    monkeypatch.setenv("HF_HOME", str(tmp_path / "hf"))
+    project = TaskAdapterProject.create(tmp_path / "project", name="Fresh Project")
+    status = project.status()
+    assert status["stage"] == "created"
+    assert status["bench"] == "user_fresh_project"
+    assert set(status["training"]["states"].values()) == {"pending"}
+
+
 def test_project_jsonl_lifecycle_and_package(tmp_path):
     source = tmp_path / "input.jsonl"
     source.write_text(

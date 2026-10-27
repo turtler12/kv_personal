@@ -7,6 +7,7 @@ used while those modules are developed in parallel.
 
 from __future__ import annotations
 
+import hashlib
 import importlib
 import json
 import re
@@ -200,11 +201,151 @@ class TaskAdapterProject:
         return results
 
     def evaluate(self, **kwargs: Any) -> Any:
-        """Run an optional ``kvt.task_eval`` project hook without making it an SDK dependency."""
+        """Run the native four-arm evaluator and write grouped-bootstrap reports.
 
-        result = self._hook("kvt.task_eval", ("evaluate_project", "evaluate"), **kwargs)
-        self._write_state("evaluated", composed=result is not None)
-        return result
+        ``generic_cfg`` is an existing generic mapper id such as ``rc-...``.
+        The task mapper is resolved from this project's materialized run config.
+        """
+
+        generic_cfg = kwargs.pop("generic_cfg", None)
+        if generic_cfg is None:
+            # Preserve the lightweight hook seam used by framework-independent tests.
+            result = self._hook("kvt.task_eval", ("evaluate_project", "evaluate"), **kwargs)
+            self._write_state("evaluated", composed=result is not None)
+            return result
+        n = int(kwargs.pop("n", 100))
+        device = str(kwargs.pop("device", "cuda:0"))
+        batch = kwargs.pop("batch", "auto")
+        seed = int(kwargs.pop("seed", 0))
+        max_new = kwargs.pop("max_new", None)
+        n_resamples = int(kwargs.pop("n_resamples", 10_000))
+        if kwargs:
+            raise TypeError(f"unknown evaluate options: {sorted(kwargs)}")
+
+        from . import reason
+        from .task_eval import evaluate as evaluate_rows
+        from .task_project import load_jsonl
+
+        importlib.import_module("kvt.user_task_benches")
+        task_cfg = self.mapper_config_id()
+        arm_names = {
+            "small_native": "A",
+            "generic_map": f"A->B@{generic_cfg}",
+            "task_map": f"A->B@{task_cfg}",
+            "big_native": "B",
+        }
+        bench = f"{self.spec.bench}_eval"
+        reason.run(bench, self.spec.prefill, self.spec.decode, list(arm_names.values()), examples=n,
+                   batch=batch, max_new=max_new, seed=seed, device=device, show=0)
+        selected = [row.to_dict() for row in load_jsonl(self.root / "data" / "test.jsonl")][:n]
+        wanted = {str(row["id"]) for row in selected}
+        cached = {name: self._cached_reason_rows(bench, arm, wanted) for name, arm in arm_names.items()}
+
+        def predict(row: Mapping[str, Any], arm: str) -> str:
+            record = cached[arm][str(row["id"])]
+            if not record.get("finished"):
+                raise RuntimeError(record.get("outcome", "generation did not finish"))
+            return reason.final_part(str(record["text"])).strip()
+
+        report = evaluate_rows(selected, predict, n=n, n_resamples=n_resamples, seed=seed,
+                               metadata={"bench": bench, "task_cfg": task_cfg, "generic_cfg": generic_cfg})
+        report_dir = self.root / "reports"
+        report_dir.mkdir(parents=True, exist_ok=True)
+        report.write(report_dir / "evaluation.json", report_dir / "evaluation.md")
+        self._write_state("evaluated", report=str(report_dir / "evaluation.json"), task_cfg=task_cfg,
+                          generic_cfg=generic_cfg)
+        return report
+
+    @staticmethod
+    def _cached_reason_rows(bench: str, arm: str, wanted: set[str]) -> dict[str, dict[str, Any]]:
+        """Find the newest complete cached result set for one exact reason arm."""
+        from .reason import _reason_root
+
+        candidates: list[tuple[float, dict[str, dict[str, Any]]]] = []
+        for path in (_reason_root() / bench).rglob("*.jsonl"):
+            rows: dict[str, dict[str, Any]] = {}
+            for line in path.read_text().splitlines():
+                value = json.loads(line)
+                if value.get("arm") == arm and value.get("id") in wanted:
+                    rows[str(value["id"])] = value
+            if wanted.issubset(rows):
+                candidates.append((path.stat().st_mtime, rows))
+        if not candidates:
+            raise FileNotFoundError(f"no complete cached results for {bench} arm {arm!r}")
+        return max(candidates, key=lambda item: item[0])[1]
+
+    def mapper_config_id(self) -> str:
+        """Materialize and register this project's single task mapper config."""
+        from .runconfig import RunConfig, register
+
+        configs = self.training.materialize_configs()
+        if len(configs) != 1:
+            raise RuntimeError(f"expected one task mapper config, got {sorted(configs)}")
+        config_path = next(iter(configs.values()))
+        return register(RunConfig.from_dict(json.loads(config_path.read_text())))
+
+    def mapper_artifact(self) -> Path:
+        """Return the selected trained mapper, failing clearly if training is incomplete."""
+        from . import store
+        from .runconfig import RunConfig
+
+        configs = self.training.materialize_configs()
+        config_path = next(iter(configs.values()))
+        rc = RunConfig.from_dict(json.loads(config_path.read_text()))
+        spec = rc.calibration_spec()
+        record = store.find(self.spec.prefill, self.spec.decode, lam=rc.ridge_lambda,
+                            stride=spec.capture_stride, standardize=False,
+                            calib_key=spec.key(), method=rc.method)
+        if record is None:
+            raise FileNotFoundError(f"no trained mapper for {self.mapper_config_id()}; run train first")
+        return Path(record.path)
+
+    @staticmethod
+    def _single_generation(context: str, query: str, *, prefill: str, decode: str, cfg: str,
+                           device: str, max_new: int, thinking: bool) -> str:
+        from . import reason
+
+        name = "task_adapter_generate_" + hashlib.sha256(
+            json.dumps([context, query, prefill, decode, cfg, max_new, thinking]).encode()
+        ).hexdigest()[:16]
+        item_id = name + "_item"
+        reason.REASON_BENCHES[name] = reason.ReasonBench(
+            name=name,
+            load=lambda: [reason.ReasonItem(item_id, context, query, "")],
+            extract=lambda text: reason.final_part(text).strip(),
+            check=lambda _pred, _item: False,
+            max_new=max_new,
+            thinking=thinking,
+            note="task-adapter SDK single generation",
+        )
+        arm = f"A->B@{cfg}"
+        reason.run(name, prefill, decode, [arm], examples=1, batch=1, max_new=max_new,
+                   seed=0, device=device, show=0)
+        row = TaskAdapterProject._cached_reason_rows(name, arm, {item_id})[item_id]
+        if not row.get("finished"):
+            raise RuntimeError(row.get("outcome", "generation did not finish"))
+        return reason.final_part(str(row["text"])).strip()
+
+    def generate(self, *, context: str, query: str, device: str = "cuda:0", max_new: int = 1024,
+                 thinking: bool = True) -> str:
+        """Generate one answer with the trained task mapper."""
+        return self._single_generation(context, query, prefill=self.spec.prefill, decode=self.spec.decode,
+                                       cfg=self.mapper_config_id(), device=device, max_new=max_new, thinking=thinking)
+
+    @classmethod
+    def generate_from_package(cls, package: str | Path, *, context: str, query: str,
+                              device: str = "cuda:0", max_new: int = 1024,
+                              thinking: bool = True) -> str:
+        """Load a portable package and generate without the original project directory."""
+        package = Path(package).resolve()
+        manifest = json.loads((package / "manifest.json").read_text())
+        spec = TaskAdapterSpec.from_dict(manifest["spec"])
+        mapper_record = manifest.get("mapper")
+        if not mapper_record:
+            raise FileNotFoundError(f"package has no trained mapper: {package}")
+        mapper = package / mapper_record["path"]
+        return cls._single_generation(context, query, prefill=spec.prefill, decode=spec.decode,
+                                      cfg=f"path:{mapper}", device=device, max_new=max_new, thinking=thinking)
 
     def package(self, destination: str | Path | None = None, **kwargs: Any) -> Path:
         """Create a portable package directory and manifest, with an optional project hook."""
@@ -215,6 +356,20 @@ class TaskAdapterProject:
         if self.source_path.exists():
             shutil.copy2(self.source_path, destination / self.source_path.name)
         manifest = self.training.write_manifest([self.state_path, self.source_path])
+        manifest["spec"] = asdict(self.spec)
+        if self._state().get("stage") not in {"trained", "evaluated", "packaged"}:
+            manifest["mapper"] = None
+        else:
+            try:
+                artifact = self.mapper_artifact()
+            except (FileNotFoundError, KeyError, TypeError, ValueError):
+                manifest["mapper"] = None
+            else:
+                target = destination / "mapper.safetensors"
+                shutil.copy2(artifact, target)
+                manifest["mapper"] = {"path": target.name,
+                                      "sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
+                                      "config_id": self.mapper_config_id()}
         (destination / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
         self._write_state("packaged", destination=str(destination))
         return destination
