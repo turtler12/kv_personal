@@ -1,8 +1,9 @@
-# Hunyuan-1.8B -> Hy3, sup1k_nu10_tok (nu ~30% of the 1.8B's 32 layers); screen9chat at n = 100 (thinking off,
+# Hunyuan-1.8B -> Hy3, sup1k_nu10_tok (nu ~30% of the 1.8B's 32 layers); screen9chat at n = 200 (thinking off,
 # zebralogic@on). The stage-1 nu sweep (docs/HY3.md) is read before stage 2.
 evals = ["screen9chat"]
 think = ["off"]
 pass = "screen"
+screen_n = 200     # the n = 100 items are its prefix
 allow_paid = true   # Hy3 answers + natives on OpenRouter
 
 [[jobs]]
