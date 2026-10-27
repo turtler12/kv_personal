@@ -102,6 +102,7 @@ class ExportGenerator:
         self.out, self.receiver, self.max_bytes, self.write, self.chunk = Path(out), receiver, max_bytes, write, chunk
         self.exported = 0
         self.deferred = 0
+        self.spent = 0   # estimated bytes of other directories' caches counted against ``max_bytes`` (same on all ranks)
 
     def run(self, reqs: Iterable[GenRequest], sink: Callable[[GenResult], Any], *, done: frozenset[str]) -> None:
         """Export ``reqs`` (``sink`` is never called: rows come from :class:`ReplayGenerator`)."""
@@ -111,7 +112,10 @@ class ExportGenerator:
         (self.out / KV_DIR).mkdir(parents=True, exist_ok=True)
         have = _read_jsonl(self.out / REQUESTS)
         decoded = _read_jsonl(self.out / RESULTS)
-        used = sum(p.stat().st_size for p in (self.out / KV_DIR).glob("*.safetensors"))
+        # every TP rank must build the same prefixes: files are listed once here (only rank 0 writes them) and the
+        # budget counts estimated bytes, never what rank 0 has written so far
+        files = {p.name: p.stat().st_size for p in (self.out / KV_DIR).glob("*.safetensors")}
+        used = self.spent + sum(files.values())
         lines = []
         for r in reqs:
             cached = r.prefix is not None and self.receiver is not None
@@ -121,12 +125,15 @@ class ExportGenerator:
             if cached:
                 name = hashlib.sha256(r.prefix.key.encode()).hexdigest()[:24] + ".safetensors"
                 path = self.out / KV_DIR / name
-                if not path.exists():
+                if name not in files:
                     est = r.prefix.length * self.receiver.cache.bytes_per_token()
                     if self.max_bytes is not None and used and used + est > self.max_bytes:
                         self.deferred += 1
                         continue
-                    used += self._build(r, path)
+                    self._build(r, path)
+                    files[name] = est
+                    used += est
+                    self.spent += est
                 kv = f"{KV_DIR}/{name}"
             line = request_line(r, kv)
             if have.get(r.row_id, {}).get("digest") != line["digest"]:
@@ -284,6 +291,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     a = ap.parse_args(argv)
     if len(a.step) != len(a.dir):
         raise SystemExit(f"{len(a.step)} --step but {len(a.dir)} --dir")
+    on_disk = {d: _cache_bytes(d) for d in a.dir}   # read once, before rank 0 writes anything (same on every rank)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
     import faulthandler
     import signal
@@ -322,16 +330,18 @@ def main(argv: Sequence[str] | None = None) -> int:
                 loaded.generator.close()
         else:                      # vLLM prefills the whole prompt: no model here
             loaded = Loaded(model=model, tok=tok)
+    built = 0   # estimated bytes this call has built so far (identical on every rank)
     for step, out, _, body, _ in jobs:
         works = [EvalWork(body.spec, body.items, body.n, body.shard, body.n_shards,
                           ids=tuple(it.id for it in body.wanted()))]
         if a.phase == "export":
-            budget = None
-            if a.max_gb is not None:   # this dir's share = the round's budget minus the other dirs' caches
-                budget = int(a.max_gb * 2**30) - sum(_cache_bytes(d) for _, d, *_ in jobs if d != out)
+            budget = None if a.max_gb is None else int(a.max_gb * 2**30)   # over all the dirs
             gen = ExportGenerator(out, loaded.decoder, max_bytes=budget, write=tp.is_main)
+            gen.spent = built + sum(b for d, b in on_disk.items() if d != out)
             loaded.generator = gen
+            before = gen.spent
             run_works(works, arm, loaded, models=models, speed=speed, rules=rules)
+            built += gen.spent - before
             print(json.dumps({"step": step, "exported": gen.exported, "deferred": gen.deferred}), flush=True)
         else:
             replay = ReplayGenerator(out, tok, rules.loop, served={"revision": str(model.revision)})
