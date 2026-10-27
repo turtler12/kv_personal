@@ -371,7 +371,7 @@ def main(argv: Sequence[str] | None = None) -> None:
             if task == "mcq":
                 pred_choice = extract_mcq(prediction, choices)
                 gold_choice = extract_mcq(gold, choices)
-                teacher_choice = extract_mcq(teacher_answer, choices)
+                teacher_choice = extract_mcq(teacher, choices) or extract_mcq(teacher_answer, choices)
                 item.update(predicted_choice=pred_choice, gold_choice=gold_choice, teacher_choice=teacher_choice)
                 item["invalid"] = float(pred_choice is None)
                 item["correct"] = float(pred_choice is not None and gold_choice is not None and pred_choice == gold_choice)
