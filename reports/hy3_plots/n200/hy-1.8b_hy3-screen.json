@@ -1,0 +1,2753 @@
+{
+ "footer": [
+  "source native: backend hf; GPU NVIDIA B300 SXM6 AC; tf 5.20.1; torch 2.9.1+cu128; commit 5229dddbcf25, 6eb773ac158e",
+  "map sup1k_nu10_tok: backend hf; GPU NVIDIA B300 SXM6 AC; tf 5.20.1; torch 2.9.1+cu128; commit c201a178242e",
+  "receiver native: backend openrouter:hy3-gmicloud-bf16; GPU cpu; tf 5.20.1; torch 2.9.1+cu128; commit 6eb773ac158e, 7d07dc82d598; served tencent/hy3/GMICloud/bf16",
+  "receiver no-context: backend openrouter:hy3-gmicloud-bf16; GPU cpu; tf 5.20.1; torch 2.9.1+cu128; commit 5229dddbcf25; served tencent/hy3/GMICloud/bf16",
+  "scorers: deveval@v2-clean (harness lock 08b358904931); letter@v1 (harness lock -); locomo@v1 (harness lock -); math500@v1 (harness lock 9899c2d7a885); mrcr@v1 (harness lock -); ruler@v1 (harness lock -)"
+ ],
+ "groups": [
+  {
+   "N": 200,
+   "bars": [
+    {
+     "arm": "native:hy-1.8b",
+     "by_length": {},
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "5229dddbcf25"
+      ],
+      "gpu": [
+       "NVIDIA B300 SXM6 AC"
+      ],
+      "host": [
+       "eb71c33fdc86"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 200,
+     "label": "source native",
+     "lenient": null,
+     "notes": [],
+     "pair": "hy-1.8b__hy3",
+     "result_key": "42eb80ad08cd2bc2",
+     "retry_pending": 0,
+     "role": "source",
+     "stat": {
+      "clusters": 200,
+      "hi": 0.655,
+      "items_sha": "de843b54be5b19e2",
+      "lo": 0.515,
+      "mean": 0.585,
+      "n": 200,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": null,
+     "want": 200
+    },
+    {
+     "arm": "map:sup1k_nu10_tok@hy-1.8b__hy3",
+     "by_length": {},
+     "diffs": {
+      "gap_recovered": {
+       "clusters": 200,
+       "hi": -0.19732551487414252,
+       "items_sha": "de843b54be5b19e2",
+       "lo": -0.7460376687988628,
+       "mean": -0.43243243243243246,
+       "n": 200,
+       "sig": true
+      },
+      "vs native:hy-1.8b": {
+       "clusters": 200,
+       "hi": -0.08,
+       "items_sha": "de843b54be5b19e2",
+       "lo": -0.235,
+       "mean": -0.16,
+       "n": 200,
+       "sig": true
+      },
+      "vs native:hy3": {
+       "clusters": 200,
+       "hi": -0.46,
+       "items_sha": "de843b54be5b19e2",
+       "lo": -0.6,
+       "mean": -0.53,
+       "n": 200,
+       "sig": true
+      }
+     },
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "c201a178242e"
+      ],
+      "gpu": [
+       "NVIDIA B300 SXM6 AC"
+      ],
+      "host": [
+       "eb71c33fdc86"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 200,
+     "label": "map sup1k_nu10_tok",
+     "lenient": null,
+     "notes": [],
+     "pair": "hy-1.8b__hy3",
+     "result_key": "701cac1ff9278dce",
+     "retry_pending": 0,
+     "role": "map",
+     "stat": {
+      "clusters": 200,
+      "hi": 0.495,
+      "items_sha": "de843b54be5b19e2",
+      "lo": 0.355,
+      "mean": 0.425,
+      "n": 200,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": 32768,
+     "want": 200
+    },
+    {
+     "arm": "native:hy3",
+     "by_length": {},
+     "diffs": {},
+     "env": {
+      "backend": [
+       "openrouter:hy3-gmicloud-bf16"
+      ],
+      "code_commit": [
+       "7d07dc82d598"
+      ],
+      "gpu": [
+       "cpu"
+      ],
+      "host": [
+       "eb71c33fdc86"
+      ],
+      "served": [
+       "tencent/hy3/GMICloud/bf16"
+      ],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 200,
+     "label": "receiver native",
+     "lenient": null,
+     "notes": [],
+     "pair": "hy-1.8b__hy3",
+     "result_key": "e7298c04e4b5461b",
+     "retry_pending": 0,
+     "role": "receiver",
+     "stat": {
+      "clusters": 200,
+      "hi": 0.98,
+      "items_sha": "de843b54be5b19e2",
+      "lo": 0.925,
+      "mean": 0.955,
+      "n": 200,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": null,
+     "want": 200
+    }
+   ],
+   "beyond": 0,
+   "buckets": {},
+   "chance": 0.25,
+   "clusters": 200,
+   "dataset": "arc_chat",
+   "detail": "n=200 of 500",
+   "eval": "arc_chat@off",
+   "harness_lock": null,
+   "label": "ARC-Challenge (chat)",
+   "n": 500,
+   "output": "short",
+   "over_prefill": 0,
+   "qonly": [],
+   "reasoning": false,
+   "refused": null,
+   "scorer": "letter@v1",
+   "screen": true,
+   "section": "short context",
+   "window": 262144
+  },
+  {
+   "N": 200,
+   "bars": [
+    {
+     "arm": "native:hy-1.8b",
+     "by_length": {},
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "5229dddbcf25"
+      ],
+      "gpu": [
+       "NVIDIA B300 SXM6 AC"
+      ],
+      "host": [
+       "eb71c33fdc86"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 200,
+     "label": "source native",
+     "lenient": 0.555,
+     "notes": [],
+     "pair": "hy-1.8b__hy3",
+     "result_key": "1492ea2aceacd1c9",
+     "retry_pending": 0,
+     "role": "source",
+     "stat": {
+      "clusters": 200,
+      "hi": 0.59,
+      "items_sha": "6119786096b71409",
+      "lo": 0.455,
+      "mean": 0.525,
+      "n": 200,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": null,
+     "want": 200
+    },
+    {
+     "arm": "map:sup1k_nu10_tok@hy-1.8b__hy3",
+     "by_length": {},
+     "diffs": {
+      "gap_recovered": {
+       "clusters": 200,
+       "hi": 0.8734213589407828,
+       "items_sha": "6119786096b71409",
+       "lo": 0.6385542168674698,
+       "mean": 0.7613636363636364,
+       "n": 200,
+       "sig": true
+      },
+      "vs native:hy-1.8b": {
+       "clusters": 200,
+       "hi": 0.41,
+       "items_sha": "6119786096b71409",
+       "lo": 0.26,
+       "mean": 0.335,
+       "n": 200,
+       "sig": true
+      },
+      "vs native:hy3": {
+       "clusters": 200,
+       "hi": -0.055,
+       "items_sha": "6119786096b71409",
+       "lo": -0.16,
+       "mean": -0.105,
+       "n": 200,
+       "sig": true
+      }
+     },
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "c201a178242e"
+      ],
+      "gpu": [
+       "NVIDIA B300 SXM6 AC"
+      ],
+      "host": [
+       "eb71c33fdc86"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 200,
+     "label": "map sup1k_nu10_tok",
+     "lenient": 0.86,
+     "notes": [],
+     "pair": "hy-1.8b__hy3",
+     "result_key": "6310d562438fa229",
+     "retry_pending": 0,
+     "role": "map",
+     "stat": {
+      "clusters": 200,
+      "hi": 0.905,
+      "items_sha": "6119786096b71409",
+      "lo": 0.81,
+      "mean": 0.86,
+      "n": 200,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": 32768,
+     "want": 200
+    },
+    {
+     "arm": "native:hy3",
+     "by_length": {},
+     "diffs": {},
+     "env": {
+      "backend": [
+       "openrouter:hy3-gmicloud-bf16"
+      ],
+      "code_commit": [
+       "7d07dc82d598"
+      ],
+      "gpu": [
+       "cpu"
+      ],
+      "host": [
+       "eb71c33fdc86"
+      ],
+      "served": [
+       "tencent/hy3/GMICloud/bf16"
+      ],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 200,
+     "label": "receiver native",
+     "lenient": 0.965,
+     "notes": [],
+     "pair": "hy-1.8b__hy3",
+     "result_key": "8fe4c21ac29e067a",
+     "retry_pending": 0,
+     "role": "receiver",
+     "stat": {
+      "clusters": 200,
+      "hi": 0.99,
+      "items_sha": "6119786096b71409",
+      "lo": 0.94,
+      "mean": 0.965,
+      "n": 200,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": null,
+     "want": 200
+    }
+   ],
+   "beyond": 0,
+   "buckets": {},
+   "chance": null,
+   "clusters": 200,
+   "dataset": "math500",
+   "detail": "n=200 of 500",
+   "eval": "math500@off",
+   "harness_lock": "9899c2d7a885",
+   "label": "MATH-500 (math)",
+   "n": 500,
+   "output": "long",
+   "over_prefill": 0,
+   "qonly": [],
+   "reasoning": false,
+   "refused": null,
+   "scorer": "math500@v1",
+   "screen": true,
+   "section": "short context",
+   "window": 262144
+  },
+  {
+   "N": 200,
+   "bars": [
+    {
+     "arm": "native:hy-1.8b",
+     "by_length": {},
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "5229dddbcf25"
+      ],
+      "gpu": [
+       "NVIDIA B300 SXM6 AC"
+      ],
+      "host": [
+       "eb71c33fdc86"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 200,
+     "label": "source native",
+     "lenient": null,
+     "notes": [],
+     "pair": "hy-1.8b__hy3",
+     "result_key": "c8ca666432bbe31a",
+     "retry_pending": 0,
+     "role": "source",
+     "stat": {
+      "clusters": 200,
+      "hi": 0.8,
+      "items_sha": "0b1347be3d16c056",
+      "lo": 0.68,
+      "mean": 0.74,
+      "n": 200,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": null,
+     "want": 200
+    },
+    {
+     "arm": "map:sup1k_nu10_tok@hy-1.8b__hy3",
+     "by_length": {},
+     "diffs": {
+      "gap_recovered": {
+       "clusters": 200,
+       "hi": -0.6666666666666666,
+       "items_sha": "0b1347be3d16c056",
+       "lo": -2.0,
+       "mean": -1.15625,
+       "n": 200,
+       "sig": true
+      },
+      "vs native:hy-1.8b": {
+       "clusters": 200,
+       "hi": -0.125,
+       "items_sha": "0b1347be3d16c056",
+       "lo": -0.245,
+       "mean": -0.185,
+       "n": 200,
+       "sig": true
+      },
+      "vs native:hy3": {
+       "clusters": 200,
+       "hi": -0.28,
+       "items_sha": "0b1347be3d16c056",
+       "lo": -0.41,
+       "mean": -0.345,
+       "n": 200,
+       "sig": true
+      }
+     },
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "c201a178242e"
+      ],
+      "gpu": [
+       "NVIDIA B300 SXM6 AC"
+      ],
+      "host": [
+       "eb71c33fdc86"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 200,
+     "label": "map sup1k_nu10_tok",
+     "lenient": null,
+     "notes": [],
+     "pair": "hy-1.8b__hy3",
+     "result_key": "40cfdb78856be0e8",
+     "retry_pending": 0,
+     "role": "map",
+     "stat": {
+      "clusters": 200,
+      "hi": 0.625,
+      "items_sha": "0b1347be3d16c056",
+      "lo": 0.49,
+      "mean": 0.555,
+      "n": 200,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": 32768,
+     "want": 200
+    },
+    {
+     "arm": "native:hy3",
+     "by_length": {},
+     "diffs": {},
+     "env": {
+      "backend": [
+       "openrouter:hy3-gmicloud-bf16"
+      ],
+      "code_commit": [
+       "7d07dc82d598"
+      ],
+      "gpu": [
+       "cpu"
+      ],
+      "host": [
+       "eb71c33fdc86"
+      ],
+      "served": [
+       "tencent/hy3/GMICloud/bf16"
+      ],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 200,
+     "label": "receiver native",
+     "lenient": null,
+     "notes": [],
+     "pair": "hy-1.8b__hy3",
+     "result_key": "2889d98024674c9f",
+     "retry_pending": 0,
+     "role": "receiver",
+     "stat": {
+      "clusters": 200,
+      "hi": 0.94,
+      "items_sha": "0b1347be3d16c056",
+      "lo": 0.855,
+      "mean": 0.9,
+      "n": 200,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": null,
+     "want": 200
+    }
+   ],
+   "beyond": 0,
+   "buckets": {},
+   "chance": 0.3,
+   "clusters": 200,
+   "dataset": "zebralogic",
+   "detail": "n=200 of 500",
+   "eval": "zebralogic@on",
+   "harness_lock": null,
+   "label": "ZebraLogic",
+   "n": 500,
+   "output": "long",
+   "over_prefill": 0,
+   "qonly": [],
+   "reasoning": true,
+   "refused": null,
+   "scorer": "letter@v1",
+   "screen": true,
+   "section": "short context",
+   "window": 262144
+  },
+  {
+   "N": 200,
+   "bars": [
+    {
+     "arm": "native:hy-1.8b",
+     "by_length": {},
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "5229dddbcf25"
+      ],
+      "gpu": [
+       "NVIDIA B300 SXM6 AC"
+      ],
+      "host": [
+       "eb71c33fdc86"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 200,
+     "label": "source native",
+     "lenient": null,
+     "notes": [],
+     "pair": "hy-1.8b__hy3",
+     "result_key": "cbc82cafae4729bc",
+     "retry_pending": 0,
+     "role": "source",
+     "stat": {
+      "clusters": 33,
+      "hi": 0.25510204081632654,
+      "items_sha": "39e4b161e366d0d1",
+      "lo": 0.13525905797101448,
+      "mean": 0.195,
+      "n": 200,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": null,
+     "want": 200
+    },
+    {
+     "arm": "map:sup1k_nu10_tok@hy-1.8b__hy3",
+     "by_length": {},
+     "diffs": {
+      "gap_recovered": {
+       "clusters": 33,
+       "hi": 0.6046511627906976,
+       "items_sha": "39e4b161e366d0d1",
+       "lo": 0.2833333333333333,
+       "mean": 0.44871794871794873,
+       "n": 200,
+       "sig": true
+      },
+      "vs native:hy-1.8b": {
+       "clusters": 33,
+       "hi": 0.25757575757575757,
+       "items_sha": "39e4b161e366d0d1",
+       "lo": 0.0972188511326861,
+       "mean": 0.175,
+       "n": 200,
+       "sig": true
+      },
+      "vs native:hy3": {
+       "clusters": 33,
+       "hi": -0.14479638009049775,
+       "items_sha": "39e4b161e366d0d1",
+       "lo": -0.2795711664883045,
+       "mean": -0.215,
+       "n": 200,
+       "sig": true
+      }
+     },
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "c201a178242e"
+      ],
+      "gpu": [
+       "NVIDIA B300 SXM6 AC"
+      ],
+      "host": [
+       "eb71c33fdc86"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 200,
+     "label": "map sup1k_nu10_tok",
+     "lenient": null,
+     "notes": [],
+     "pair": "hy-1.8b__hy3",
+     "result_key": "56a4c8fe108a46fd",
+     "retry_pending": 0,
+     "role": "map",
+     "stat": {
+      "clusters": 33,
+      "hi": 0.4492753623188406,
+      "items_sha": "39e4b161e366d0d1",
+      "lo": 0.2989114817591204,
+      "mean": 0.37,
+      "n": 200,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": 32768,
+     "want": 200
+    },
+    {
+     "arm": "native:hy3",
+     "by_length": {},
+     "diffs": {},
+     "env": {
+      "backend": [
+       "openrouter:hy3-gmicloud-bf16"
+      ],
+      "code_commit": [
+       "7d07dc82d598"
+      ],
+      "gpu": [
+       "cpu"
+      ],
+      "host": [
+       "eb71c33fdc86"
+      ],
+      "served": [
+       "tencent/hy3/GMICloud/bf16"
+      ],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 200,
+     "label": "receiver native",
+     "lenient": null,
+     "notes": [],
+     "pair": "hy-1.8b__hy3",
+     "result_key": "cf64d9a4d9f6cccc",
+     "retry_pending": 0,
+     "role": "receiver",
+     "stat": {
+      "clusters": 33,
+      "hi": 0.6592932509967908,
+      "items_sha": "39e4b161e366d0d1",
+      "lo": 0.5111111111111111,
+      "mean": 0.585,
+      "n": 200,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": null,
+     "want": 200
+    }
+   ],
+   "beyond": 2,
+   "buckets": {},
+   "chance": null,
+   "clusters": 33,
+   "dataset": "deveval",
+   "detail": "n=200 of 500\n2 > 256k skipped",
+   "eval": "deveval@off",
+   "harness_lock": "08b358904931",
+   "label": "DevEval (code)",
+   "n": 500,
+   "output": "long",
+   "over_prefill": 0,
+   "qonly": [
+    {
+     "arm": "qonly:hy3",
+     "by_length": {},
+     "diffs": {},
+     "env": {
+      "backend": [
+       "openrouter:hy3-gmicloud-bf16"
+      ],
+      "code_commit": [
+       "5229dddbcf25"
+      ],
+      "gpu": [
+       "cpu"
+      ],
+      "host": [
+       "eb71c33fdc86"
+      ],
+      "served": [
+       "tencent/hy3/GMICloud/bf16"
+      ],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 200,
+     "label": "receiver no-context",
+     "lenient": null,
+     "notes": [],
+     "pair": "hy-1.8b__hy3",
+     "result_key": "776e8b6fdf3bc981",
+     "retry_pending": 0,
+     "role": "qonly",
+     "stat": {
+      "clusters": 33,
+      "hi": 0.29670506912442396,
+      "items_sha": "39e4b161e366d0d1",
+      "lo": 0.16489361702127658,
+      "mean": 0.225,
+      "n": 200,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": null,
+     "want": 200
+    }
+   ],
+   "reasoning": false,
+   "refused": null,
+   "scorer": "deveval@v2-clean",
+   "screen": true,
+   "section": "long context",
+   "window": 262144
+  },
+  {
+   "N": 200,
+   "bars": [
+    {
+     "arm": "native:hy-1.8b",
+     "by_length": {
+      "1.41k-5.66k": {
+       "clusters": 70,
+       "hi": 0.9259523809523809,
+       "items_sha": "e84181ea84f55a1f",
+       "lo": 0.7697619047619049,
+       "mean": 0.8521428571428571,
+       "n": 70,
+       "sig": true
+      },
+      "11.3k-22.6k": {
+       "clusters": 65,
+       "hi": 0.9069230769230769,
+       "items_sha": "52b7cb7e2ccb99e6",
+       "lo": 0.7330769230769231,
+       "mean": 0.8238461538461538,
+       "n": 65,
+       "sig": true
+      },
+      "5.66k-11.3k": {
+       "clusters": 65,
+       "hi": 0.8784679487179486,
+       "items_sha": "d3431ad15295ed19",
+       "lo": 0.6930705128205128,
+       "mean": 0.7915384615384616,
+       "n": 65,
+       "sig": true
+      }
+     },
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "5229dddbcf25"
+      ],
+      "gpu": [
+       "NVIDIA B300 SXM6 AC"
+      ],
+      "host": [
+       "eb71c33fdc86"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 200,
+     "label": "source native",
+     "lenient": null,
+     "notes": [],
+     "pair": "hy-1.8b__hy3",
+     "result_key": "111511b973afd972",
+     "retry_pending": 0,
+     "role": "source",
+     "stat": {
+      "clusters": 200,
+      "hi": 0.8714187499999999,
+      "items_sha": "3fb35d78c29791d7",
+      "lo": 0.7717479166666666,
+      "mean": 0.82325,
+      "n": 200,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": null,
+     "want": 200
+    },
+    {
+     "arm": "map:sup1k_nu10_tok@hy-1.8b__hy3",
+     "by_length": {
+      "1.41k-5.66k": {
+       "clusters": 70,
+       "hi": 0.6280952380952382,
+       "items_sha": "e84181ea84f55a1f",
+       "lo": 0.43023809523809525,
+       "mean": 0.5309523809523811,
+       "n": 70,
+       "sig": true
+      },
+      "11.3k-22.6k": {
+       "clusters": 65,
+       "hi": 0.5376923076923077,
+       "items_sha": "52b7cb7e2ccb99e6",
+       "lo": 0.32230769230769235,
+       "mean": 0.4292307692307692,
+       "n": 65,
+       "sig": true
+      },
+      "5.66k-11.3k": {
+       "clusters": 65,
+       "hi": 0.5287307692307691,
+       "items_sha": "d3431ad15295ed19",
+       "lo": 0.318974358974359,
+       "mean": 0.4223076923076923,
+       "n": 65,
+       "sig": true
+      }
+     },
+     "diffs": {
+      "gap_recovered": {
+       "clusters": 200,
+       "hi": -1.67881395420258,
+       "items_sha": "3fb35d78c29791d7",
+       "lo": -4.533500421229991,
+       "mean": -2.669956816779766,
+       "n": 200,
+       "sig": true
+      },
+      "vs native:hy-1.8b": {
+       "clusters": 200,
+       "hi": -0.28925,
+       "items_sha": "3fb35d78c29791d7",
+       "lo": -0.43150208333333334,
+       "mean": -0.3606666666666667,
+       "n": 200,
+       "sig": true
+      },
+      "vs native:hy3": {
+       "clusters": 200,
+       "hi": -0.4299166666666667,
+       "items_sha": "3fb35d78c29791d7",
+       "lo": -0.5618333333333334,
+       "mean": -0.49575,
+       "n": 200,
+       "sig": true
+      }
+     },
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "c201a178242e"
+      ],
+      "gpu": [
+       "NVIDIA B300 SXM6 AC"
+      ],
+      "host": [
+       "eb71c33fdc86"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 200,
+     "label": "map sup1k_nu10_tok",
+     "lenient": null,
+     "notes": [],
+     "pair": "hy-1.8b__hy3",
+     "result_key": "6876761298f427fa",
+     "retry_pending": 0,
+     "role": "map",
+     "stat": {
+      "clusters": 200,
+      "hi": 0.5238354166666667,
+      "items_sha": "3fb35d78c29791d7",
+      "lo": 0.4014979166666666,
+      "mean": 0.46258333333333335,
+      "n": 200,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": 32768,
+     "want": 200
+    },
+    {
+     "arm": "native:hy3",
+     "by_length": {
+      "1.41k-5.66k": {
+       "clusters": 70,
+       "hi": 1.0,
+       "items_sha": "e84181ea84f55a1f",
+       "lo": 0.9571428571428572,
+       "mean": 0.9857142857142858,
+       "n": 70,
+       "sig": true
+      },
+      "11.3k-22.6k": {
+       "clusters": 65,
+       "hi": 0.9846153846153847,
+       "items_sha": "52b7cb7e2ccb99e6",
+       "lo": 0.8769230769230769,
+       "mean": 0.9384615384615385,
+       "n": 65,
+       "sig": true
+      },
+      "5.66k-11.3k": {
+       "clusters": 65,
+       "hi": 0.9948717948717949,
+       "items_sha": "d3431ad15295ed19",
+       "lo": 0.8923076923076924,
+       "mean": 0.9487179487179487,
+       "n": 65,
+       "sig": true
+      }
+     },
+     "diffs": {},
+     "env": {
+      "backend": [
+       "openrouter:hy3-gmicloud-bf16"
+      ],
+      "code_commit": [
+       "7d07dc82d598"
+      ],
+      "gpu": [
+       "cpu"
+      ],
+      "host": [
+       "eb71c33fdc86"
+      ],
+      "served": [
+       "tencent/hy3/GMICloud/bf16"
+      ],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 200,
+     "label": "receiver native",
+     "lenient": null,
+     "notes": [],
+     "pair": "hy-1.8b__hy3",
+     "result_key": "acbb94aea4617392",
+     "retry_pending": 0,
+     "role": "receiver",
+     "stat": {
+      "clusters": 200,
+      "hi": 0.9833333333333334,
+      "items_sha": "3fb35d78c29791d7",
+      "lo": 0.9283333333333335,
+      "mean": 0.9583333333333333,
+      "n": 200,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": null,
+     "want": 200
+    }
+   ],
+   "beyond": 0,
+   "buckets": {
+    "hy3": {
+     "1.41k-5.66k": 3757.5,
+     "11.3k-22.6k": 15903.0,
+     "5.66k-11.3k": 7712.0
+    }
+   },
+   "chance": null,
+   "clusters": 200,
+   "dataset": "ruler",
+   "detail": "n=200 of 500",
+   "eval": "ruler@off",
+   "harness_lock": null,
+   "label": "RULER (4k-16k)",
+   "n": 500,
+   "output": "short",
+   "over_prefill": 0,
+   "qonly": [
+    {
+     "arm": "qonly:hy3",
+     "by_length": {
+      "1.41k-5.66k": {
+       "clusters": 70,
+       "hi": 0.11428571428571428,
+       "items_sha": "e84181ea84f55a1f",
+       "lo": 0.014285714285714285,
+       "mean": 0.05714285714285714,
+       "n": 70,
+       "sig": true
+      },
+      "11.3k-22.6k": {
+       "clusters": 65,
+       "hi": 0.12615384615384614,
+       "items_sha": "52b7cb7e2ccb99e6",
+       "lo": 0.015384615384615385,
+       "mean": 0.06307692307692307,
+       "n": 65,
+       "sig": true
+      },
+      "5.66k-11.3k": {
+       "clusters": 65,
+       "hi": 0.12307692307692308,
+       "items_sha": "d3431ad15295ed19",
+       "lo": 0.015384615384615385,
+       "mean": 0.06153846153846154,
+       "n": 65,
+       "sig": true
+      }
+     },
+     "diffs": {},
+     "env": {
+      "backend": [
+       "openrouter:hy3-gmicloud-bf16"
+      ],
+      "code_commit": [
+       "5229dddbcf25"
+      ],
+      "gpu": [
+       "cpu"
+      ],
+      "host": [
+       "eb71c33fdc86"
+      ],
+      "served": [
+       "tencent/hy3/GMICloud/bf16"
+      ],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 200,
+     "label": "receiver no-context",
+     "lenient": null,
+     "notes": [],
+     "pair": "hy-1.8b__hy3",
+     "result_key": "f113961f0757002a",
+     "retry_pending": 0,
+     "role": "qonly",
+     "stat": {
+      "clusters": 200,
+      "hi": 0.0955,
+      "items_sha": "3fb35d78c29791d7",
+      "lo": 0.03,
+      "mean": 0.0605,
+      "n": 200,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": null,
+     "want": 200
+    }
+   ],
+   "reasoning": false,
+   "refused": null,
+   "scorer": "ruler@v1",
+   "screen": true,
+   "section": "long context",
+   "window": 262144
+  },
+  {
+   "N": 200,
+   "bars": [
+    {
+     "arm": "native:hy-1.8b",
+     "by_length": {
+      "11.3k-22.6k": {
+       "clusters": 32,
+       "hi": 0.09063764014186848,
+       "items_sha": "b268719af6742309",
+       "lo": 0.004325618571872064,
+       "mean": 0.03551662937777593,
+       "n": 32,
+       "sig": true
+      },
+      "2.83k-5.66k": {
+       "clusters": 18,
+       "hi": 0.4197038646839324,
+       "items_sha": "035c3b686272ca71",
+       "lo": 0.06366534508294512,
+       "mean": 0.22442757043299347,
+       "n": 18,
+       "sig": true
+      },
+      "22.6k-45.3k": {
+       "clusters": 34,
+       "hi": 0.034286912230157264,
+       "items_sha": "06809cfb19b2b9f5",
+       "lo": 0.0,
+       "mean": 0.0151233760546298,
+       "n": 34,
+       "sig": false
+      },
+      "45.3k-90.5k": {
+       "clusters": 39,
+       "hi": 0.009678895120370255,
+       "items_sha": "0fe277013797a34f",
+       "lo": 0.0004681784489061923,
+       "mean": 0.0041031894162377345,
+       "n": 39,
+       "sig": true
+      },
+      "5.66k-11.3k": {
+       "clusters": 42,
+       "hi": 0.07752573179694226,
+       "items_sha": "c740e82fbd758b3e",
+       "lo": 0.002697119100299215,
+       "mean": 0.028817326502697235,
+       "n": 42,
+       "sig": true
+      },
+      "90.5k-362k": {
+       "clusters": 35,
+       "hi": 0.0005410686105057488,
+       "items_sha": "8042a018efb708d1",
+       "lo": 0.0,
+       "mean": 0.00018035620350191628,
+       "n": 35,
+       "sig": false
+      }
+     },
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "6eb773ac158e"
+      ],
+      "gpu": [
+       "NVIDIA B300 SXM6 AC"
+      ],
+      "host": [
+       "eb71c33fdc86"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 200,
+     "label": "source native",
+     "lenient": null,
+     "notes": [],
+     "pair": "hy-1.8b__hy3",
+     "result_key": "949c7366f1560f15",
+     "retry_pending": 0,
+     "role": "source",
+     "stat": {
+      "clusters": 200,
+      "hi": 0.05963993927527568,
+      "items_sha": "abeec5cb23cdace1",
+      "lo": 0.015782127066268047,
+      "mean": 0.03533543880604624,
+      "n": 200,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": null,
+     "want": 200
+    },
+    {
+     "arm": "map:sup1k_nu10_tok@hy-1.8b__hy3",
+     "by_length": {
+      "11.3k-22.6k": {
+       "clusters": 32,
+       "hi": 0.14833191225627512,
+       "items_sha": "b268719af6742309",
+       "lo": 0.05447802585623993,
+       "mean": 0.09785104156473484,
+       "n": 32,
+       "sig": true
+      },
+      "2.83k-5.66k": {
+       "clusters": 18,
+       "hi": 0.10351868722120354,
+       "items_sha": "035c3b686272ca71",
+       "lo": 0.052993162385450016,
+       "mean": 0.07755838240636989,
+       "n": 18,
+       "sig": true
+      },
+      "22.6k-45.3k": {
+       "clusters": 34,
+       "hi": 0.05404931426528785,
+       "items_sha": "06809cfb19b2b9f5",
+       "lo": 0.020355838214272646,
+       "mean": 0.035127313464390256,
+       "n": 34,
+       "sig": true
+      },
+      "45.3k-90.5k": {
+       "clusters": 39,
+       "hi": 0.03293524033963362,
+       "items_sha": "0fe277013797a34f",
+       "lo": 0.01776399851376867,
+       "mean": 0.02487383776433785,
+       "n": 39,
+       "sig": true
+      },
+      "5.66k-11.3k": {
+       "clusters": 42,
+       "hi": 0.06534092539602572,
+       "items_sha": "c740e82fbd758b3e",
+       "lo": 0.031901892050054954,
+       "mean": 0.04747263729741675,
+       "n": 42,
+       "sig": true
+      },
+      "90.5k-362k": {
+       "clusters": 35,
+       "hi": 0.019151396382568502,
+       "items_sha": "8042a018efb708d1",
+       "lo": 0.0018007178611750506,
+       "mean": 0.008459639955532575,
+       "n": 35,
+       "sig": true
+      }
+     },
+     "diffs": {
+      "gap_recovered": {
+       "clusters": 200,
+       "hi": 0.074209721329885,
+       "items_sha": "abeec5cb23cdace1",
+       "lo": -0.03880102587614662,
+       "mean": 0.02383462618118281,
+       "n": 200,
+       "sig": false
+      },
+      "vs native:hy-1.8b": {
+       "clusters": 200,
+       "hi": 0.03058905435443123,
+       "items_sha": "abeec5cb23cdace1",
+       "lo": -0.01470853945217957,
+       "mean": 0.009572714738552568,
+       "n": 200,
+       "sig": false
+      },
+      "vs native:hy3": {
+       "clusters": 200,
+       "hi": -0.3300167523942872,
+       "items_sha": "abeec5cb23cdace1",
+       "lo": -0.4554876084172225,
+       "mean": -0.3920578653168681,
+       "n": 200,
+       "sig": true
+      }
+     },
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "c201a178242e"
+      ],
+      "gpu": [
+       "NVIDIA B300 SXM6 AC"
+      ],
+      "host": [
+       "eb71c33fdc86"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 200,
+     "label": "map sup1k_nu10_tok",
+     "lenient": null,
+     "notes": [],
+     "pair": "hy-1.8b__hy3",
+     "result_key": "f95a240faa537ee8",
+     "retry_pending": 0,
+     "role": "map",
+     "stat": {
+      "clusters": 200,
+      "hi": 0.055687777498075845,
+      "items_sha": "abeec5cb23cdace1",
+      "lo": 0.035330303703748414,
+      "mean": 0.0449081535445988,
+      "n": 200,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": 32768,
+     "want": 200
+    },
+    {
+     "arm": "native:hy3",
+     "by_length": {
+      "11.3k-22.6k": {
+       "clusters": 32,
+       "hi": 0.5430664405173834,
+       "items_sha": "b268719af6742309",
+       "lo": 0.2452067966823308,
+       "mean": 0.3918913735003281,
+       "n": 32,
+       "sig": true
+      },
+      "2.83k-5.66k": {
+       "clusters": 18,
+       "hi": 0.9963509143210307,
+       "items_sha": "035c3b686272ca71",
+       "lo": 0.6782059781953876,
+       "mean": 0.8386662556136498,
+       "n": 18,
+       "sig": true
+      },
+      "22.6k-45.3k": {
+       "clusters": 34,
+       "hi": 0.5864580749765116,
+       "items_sha": "06809cfb19b2b9f5",
+       "lo": 0.28775522600573855,
+       "mean": 0.43396479030246804,
+       "n": 34,
+       "sig": true
+      },
+      "45.3k-90.5k": {
+       "clusters": 39,
+       "hi": 0.46465645925809823,
+       "items_sha": "0fe277013797a34f",
+       "lo": 0.20146737187155875,
+       "mean": 0.3289145090658031,
+       "n": 39,
+       "sig": true
+      },
+      "5.66k-11.3k": {
+       "clusters": 42,
+       "hi": 0.6731736320183836,
+       "items_sha": "c740e82fbd758b3e",
+       "lo": 0.38971556506670485,
+       "mean": 0.5332227978719836,
+       "n": 42,
+       "sig": true
+      },
+      "90.5k-362k": {
+       "clusters": 35,
+       "hi": 0.41439217447165444,
+       "items_sha": "8042a018efb708d1",
+       "lo": 0.15732309803996264,
+       "mean": 0.2793960281361038,
+       "n": 35,
+       "sig": true
+      }
+     },
+     "diffs": {},
+     "env": {
+      "backend": [
+       "openrouter:hy3-gmicloud-bf16"
+      ],
+      "code_commit": [
+       "7d07dc82d598"
+      ],
+      "gpu": [
+       "cpu"
+      ],
+      "host": [
+       "eb71c33fdc86"
+      ],
+      "served": [
+       "tencent/hy3/GMICloud/bf16"
+      ],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 200,
+     "label": "receiver native",
+     "lenient": null,
+     "notes": [],
+     "pair": "hy-1.8b__hy3",
+     "result_key": "66bbcb0b23e5011a",
+     "retry_pending": 0,
+     "role": "receiver",
+     "stat": {
+      "clusters": 200,
+      "hi": 0.50122857212391,
+      "items_sha": "abeec5cb23cdace1",
+      "lo": 0.373400117870044,
+      "mean": 0.43696601886146685,
+      "n": 200,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": null,
+     "want": 200
+    }
+   ],
+   "beyond": 76,
+   "buckets": {
+    "hy3": {
+     "11.3k-22.6k": 15400.5,
+     "2.83k-5.66k": 5070.5,
+     "22.6k-45.3k": 31506.0,
+     "45.3k-90.5k": 59736.0,
+     "5.66k-11.3k": 8770.5,
+     "90.5k-362k": 130565.0
+    }
+   },
+   "chance": null,
+   "clusters": 200,
+   "dataset": "mrcr",
+   "detail": "n=200 of 500\n76 > 256k skipped",
+   "eval": "mrcr@off",
+   "harness_lock": null,
+   "label": "MRCR (OpenAI)",
+   "n": 500,
+   "output": "long",
+   "over_prefill": 0,
+   "qonly": [
+    {
+     "arm": "qonly:hy3",
+     "by_length": {
+      "11.3k-22.6k": {
+       "clusters": 32,
+       "hi": 0.014529066952184392,
+       "items_sha": "b268719af6742309",
+       "lo": 0.0034333886915505923,
+       "mean": 0.008586446564755532,
+       "n": 32,
+       "sig": true
+      },
+      "2.83k-5.66k": {
+       "clusters": 18,
+       "hi": 0.02074062036683741,
+       "items_sha": "035c3b686272ca71",
+       "lo": 0.007884832388164063,
+       "mean": 0.01401443318584867,
+       "n": 18,
+       "sig": true
+      },
+      "22.6k-45.3k": {
+       "clusters": 34,
+       "hi": 0.03935440070577565,
+       "items_sha": "06809cfb19b2b9f5",
+       "lo": 0.0061349228858340096,
+       "mean": 0.01876491492659635,
+       "n": 34,
+       "sig": true
+      },
+      "45.3k-90.5k": {
+       "clusters": 39,
+       "hi": 0.05982329723865414,
+       "items_sha": "0fe277013797a34f",
+       "lo": 0.007225967402544015,
+       "mean": 0.026685702515094382,
+       "n": 39,
+       "sig": true
+      },
+      "5.66k-11.3k": {
+       "clusters": 42,
+       "hi": 0.014881554291193528,
+       "items_sha": "c740e82fbd758b3e",
+       "lo": 0.0045009380986410765,
+       "mean": 0.009162760133860628,
+       "n": 42,
+       "sig": true
+      },
+      "90.5k-362k": {
+       "clusters": 35,
+       "hi": 0.016420285593508836,
+       "items_sha": "8042a018efb708d1",
+       "lo": 0.004773682474570079,
+       "mean": 0.010174997649753102,
+       "n": 35,
+       "sig": true
+      }
+     },
+     "diffs": {},
+     "env": {
+      "backend": [
+       "openrouter:hy3-gmicloud-bf16"
+      ],
+      "code_commit": [
+       "5229dddbcf25"
+      ],
+      "gpu": [
+       "cpu"
+      ],
+      "host": [
+       "eb71c33fdc86"
+      ],
+      "served": [
+       "tencent/hy3/GMICloud/bf16"
+      ],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 200,
+     "label": "receiver no-context",
+     "lenient": null,
+     "notes": [],
+     "pair": "hy-1.8b__hy3",
+     "result_key": "1cddd80753fb88f9",
+     "retry_pending": 0,
+     "role": "qonly",
+     "stat": {
+      "clusters": 200,
+      "hi": 0.022677153616047375,
+      "items_sha": "abeec5cb23cdace1",
+      "lo": 0.00915835524894879,
+      "mean": 0.014733682181869576,
+      "n": 200,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": null,
+     "want": 200
+    }
+   ],
+   "reasoning": false,
+   "refused": null,
+   "scorer": "mrcr@v1",
+   "screen": true,
+   "section": "long context",
+   "window": 262144
+  },
+  {
+   "N": 200,
+   "bars": [
+    {
+     "arm": "native:hy-1.8b",
+     "by_length": {
+      "11.3k-22.6k": {
+       "clusters": 7,
+       "hi": 0.25905033385963827,
+       "items_sha": "e237b5e1a29c25b3",
+       "lo": 0.1756327592363855,
+       "mean": 0.21719804145878208,
+       "n": 140,
+       "sig": true
+      },
+      "22.6k-45.3k": {
+       "clusters": 3,
+       "hi": 0.250774624600206,
+       "items_sha": "e8d0bee4bff09e97",
+       "lo": 0.12463235294117649,
+       "mean": 0.187255881006565,
+       "n": 60,
+       "sig": true
+      }
+     },
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "5229dddbcf25"
+      ],
+      "gpu": [
+       "NVIDIA B300 SXM6 AC"
+      ],
+      "host": [
+       "eb71c33fdc86"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 200,
+     "label": "source native",
+     "lenient": null,
+     "notes": [],
+     "pair": "hy-1.8b__hy3",
+     "result_key": "8e492e9ed7e529fa",
+     "retry_pending": 0,
+     "role": "source",
+     "stat": {
+      "clusters": 10,
+      "hi": 0.2443430958857122,
+      "items_sha": "2c0e3f6f43e0d3c7",
+      "lo": 0.1732590249389068,
+      "mean": 0.20821539332311695,
+      "n": 200,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": null,
+     "want": 200
+    },
+    {
+     "arm": "map:sup1k_nu10_tok@hy-1.8b__hy3",
+     "by_length": {
+      "11.3k-22.6k": {
+       "clusters": 7,
+       "hi": 0.34091165976880233,
+       "items_sha": "e237b5e1a29c25b3",
+       "lo": 0.2199386129743273,
+       "mean": 0.27702585113299394,
+       "n": 140,
+       "sig": true
+      },
+      "22.6k-45.3k": {
+       "clusters": 3,
+       "hi": 0.3786374269005848,
+       "items_sha": "e8d0bee4bff09e97",
+       "lo": 0.2971388348727922,
+       "mean": 0.34060063426633935,
+       "n": 60,
+       "sig": true
+      }
+     },
+     "diffs": {
+      "gap_recovered": {
+       "clusters": 10,
+       "hi": 0.2959574801716734,
+       "items_sha": "2c0e3f6f43e0d3c7",
+       "lo": 0.10864935620144209,
+       "mean": 0.20871723434347722,
+       "n": 200,
+       "sig": true
+      },
+      "vs native:hy-1.8b": {
+       "clusters": 10,
+       "hi": 0.1356557595105403,
+       "items_sha": "2c0e3f6f43e0d3c7",
+       "lo": 0.04248375943898264,
+       "mean": 0.08788289274988065,
+       "n": 200,
+       "sig": true
+      },
+      "vs native:hy3": {
+       "clusters": 10,
+       "hi": -0.28908578758922265,
+       "items_sha": "2c0e3f6f43e0d3c7",
+       "lo": -0.37077940815845195,
+       "mean": -0.3331790910691242,
+       "n": 200,
+       "sig": true
+      }
+     },
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "c201a178242e"
+      ],
+      "gpu": [
+       "NVIDIA B300 SXM6 AC"
+      ],
+      "host": [
+       "eb71c33fdc86"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 200,
+     "label": "map sup1k_nu10_tok",
+     "lenient": null,
+     "notes": [],
+     "pair": "hy-1.8b__hy3",
+     "result_key": "e74db7ef991ca9ae",
+     "retry_pending": 0,
+     "role": "map",
+     "stat": {
+      "clusters": 10,
+      "hi": 0.34411407954499373,
+      "items_sha": "2c0e3f6f43e0d3c7",
+      "lo": 0.24836612256764332,
+      "mean": 0.2960982860729976,
+      "n": 200,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": 32768,
+     "want": 200
+    },
+    {
+     "arm": "native:hy3",
+     "by_length": {
+      "11.3k-22.6k": {
+       "clusters": 7,
+       "hi": 0.6547789613061824,
+       "items_sha": "e237b5e1a29c25b3",
+       "lo": 0.5693607093493759,
+       "mean": 0.6084829422813169,
+       "n": 140,
+       "sig": true
+      },
+      "22.6k-45.3k": {
+       "clusters": 3,
+       "hi": 0.6939884135472371,
+       "items_sha": "e8d0bee4bff09e97",
+       "lo": 0.6584523809523809,
+       "mean": 0.6777977251506663,
+       "n": 60,
+       "sig": true
+      }
+     },
+     "diffs": {},
+     "env": {
+      "backend": [
+       "openrouter:hy3-gmicloud-bf16"
+      ],
+      "code_commit": [
+       "7d07dc82d598"
+      ],
+      "gpu": [
+       "cpu"
+      ],
+      "host": [
+       "eb71c33fdc86"
+      ],
+      "served": [
+       "tencent/hy3/GMICloud/bf16"
+      ],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 200,
+     "label": "receiver native",
+     "lenient": null,
+     "notes": [],
+     "pair": "hy-1.8b__hy3",
+     "result_key": "df1369840885d173",
+     "retry_pending": 0,
+     "role": "receiver",
+     "stat": {
+      "clusters": 10,
+      "hi": 0.6654019985416416,
+      "items_sha": "2c0e3f6f43e0d3c7",
+      "lo": 0.5933603914151079,
+      "mean": 0.6292773771421217,
+      "n": 200,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": null,
+     "want": 200
+    }
+   ],
+   "beyond": 0,
+   "buckets": {
+    "hy3": {
+     "11.3k-22.6k": 21302.0,
+     "22.6k-45.3k": 24835.0
+    }
+   },
+   "chance": null,
+   "clusters": 10,
+   "dataset": "locomo",
+   "detail": "n=200 of 500",
+   "eval": "locomo@off",
+   "harness_lock": null,
+   "label": "LoCoMo (QA F1)",
+   "n": 500,
+   "output": "short",
+   "over_prefill": 0,
+   "qonly": [
+    {
+     "arm": "qonly:hy3",
+     "by_length": {
+      "11.3k-22.6k": {
+       "clusters": 7,
+       "hi": 0.27403614162133444,
+       "items_sha": "e237b5e1a29c25b3",
+       "lo": 0.15398770668554504,
+       "mean": 0.2128859492772299,
+       "n": 140,
+       "sig": true
+      },
+      "22.6k-45.3k": {
+       "clusters": 3,
+       "hi": 0.275,
+       "items_sha": "e8d0bee4bff09e97",
+       "lo": 0.1707936507936508,
+       "mean": 0.2370899470899471,
+       "n": 60,
+       "sig": true
+      }
+     },
+     "diffs": {},
+     "env": {
+      "backend": [
+       "openrouter:hy3-gmicloud-bf16"
+      ],
+      "code_commit": [
+       "5229dddbcf25"
+      ],
+      "gpu": [
+       "cpu"
+      ],
+      "host": [
+       "eb71c33fdc86"
+      ],
+      "served": [
+       "tencent/hy3/GMICloud/bf16"
+      ],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 200,
+     "label": "receiver no-context",
+     "lenient": null,
+     "notes": [],
+     "pair": "hy-1.8b__hy3",
+     "result_key": "d492120b451e8419",
+     "retry_pending": 0,
+     "role": "qonly",
+     "stat": {
+      "clusters": 10,
+      "hi": 0.26552368675584925,
+      "items_sha": "2c0e3f6f43e0d3c7",
+      "lo": 0.17358718569442255,
+      "mean": 0.22014714862104504,
+      "n": 200,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": null,
+     "want": 200
+    }
+   ],
+   "reasoning": false,
+   "refused": null,
+   "scorer": "locomo@v1",
+   "screen": true,
+   "section": "long context",
+   "window": 262144
+  },
+  {
+   "N": 200,
+   "bars": [
+    {
+     "arm": "native:hy-1.8b",
+     "by_length": {
+      "1.41k-2.83k": {
+       "clusters": 2,
+       "hi": 0.5,
+       "items_sha": "dcd004b6287f9598",
+       "lo": 0.4,
+       "mean": 0.45,
+       "n": 20,
+       "sig": true
+      },
+      "2.83k-5.66k": {
+       "clusters": 5,
+       "hi": 0.72,
+       "items_sha": "fd6fdcb299432e8f",
+       "lo": 0.26,
+       "mean": 0.48,
+       "n": 50,
+       "sig": true
+      },
+      "5.66k-11.3k": {
+       "clusters": 13,
+       "hi": 0.47692307692307695,
+       "items_sha": "81f4c96987fbd845",
+       "lo": 0.3230769230769231,
+       "mean": 0.4,
+       "n": 130,
+       "sig": true
+      }
+     },
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "5229dddbcf25"
+      ],
+      "gpu": [
+       "NVIDIA B300 SXM6 AC"
+      ],
+      "host": [
+       "eb71c33fdc86"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 200,
+     "label": "source native",
+     "lenient": null,
+     "notes": [],
+     "pair": "hy-1.8b__hy3",
+     "result_key": "3469e3850aecec74",
+     "retry_pending": 0,
+     "role": "source",
+     "stat": {
+      "clusters": 20,
+      "hi": 0.505,
+      "items_sha": "3578f8bc90e898d2",
+      "lo": 0.35,
+      "mean": 0.425,
+      "n": 200,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": null,
+     "want": 200
+    },
+    {
+     "arm": "map:sup1k_nu10_tok@hy-1.8b__hy3",
+     "by_length": {
+      "1.41k-2.83k": {
+       "clusters": 2,
+       "hi": 0.8,
+       "items_sha": "dcd004b6287f9598",
+       "lo": 0.8,
+       "mean": 0.8,
+       "n": 20,
+       "sig": true
+      },
+      "2.83k-5.66k": {
+       "clusters": 5,
+       "hi": 0.94,
+       "items_sha": "fd6fdcb299432e8f",
+       "lo": 0.62,
+       "mean": 0.8,
+       "n": 50,
+       "sig": true
+      },
+      "5.66k-11.3k": {
+       "clusters": 13,
+       "hi": 0.6384615384615384,
+       "items_sha": "81f4c96987fbd845",
+       "lo": 0.47692307692307695,
+       "mean": 0.5615384615384615,
+       "n": 130,
+       "sig": true
+      }
+     },
+     "diffs": {
+      "gap_recovered": {
+       "clusters": 20,
+       "hi": 0.5894736842105263,
+       "items_sha": "3578f8bc90e898d2",
+       "lo": 0.3076923076923077,
+       "mean": 0.4536082474226804,
+       "n": 200,
+       "sig": true
+      },
+      "vs native:hy-1.8b": {
+       "clusters": 20,
+       "hi": 0.305,
+       "items_sha": "3578f8bc90e898d2",
+       "lo": 0.14,
+       "mean": 0.22,
+       "n": 200,
+       "sig": true
+      },
+      "vs native:hy3": {
+       "clusters": 20,
+       "hi": -0.19,
+       "items_sha": "3578f8bc90e898d2",
+       "lo": -0.345,
+       "mean": -0.265,
+       "n": 200,
+       "sig": true
+      }
+     },
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "c201a178242e"
+      ],
+      "gpu": [
+       "NVIDIA B300 SXM6 AC"
+      ],
+      "host": [
+       "eb71c33fdc86"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 200,
+     "label": "map sup1k_nu10_tok",
+     "lenient": null,
+     "notes": [],
+     "pair": "hy-1.8b__hy3",
+     "result_key": "ddd2b1ed8976dcd3",
+     "retry_pending": 0,
+     "role": "map",
+     "stat": {
+      "clusters": 20,
+      "hi": 0.725,
+      "items_sha": "3578f8bc90e898d2",
+      "lo": 0.565,
+      "mean": 0.645,
+      "n": 200,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": 32768,
+     "want": 200
+    },
+    {
+     "arm": "native:hy3",
+     "by_length": {
+      "1.41k-2.83k": {
+       "clusters": 2,
+       "hi": 0.9,
+       "items_sha": "dcd004b6287f9598",
+       "lo": 0.8,
+       "mean": 0.85,
+       "n": 20,
+       "sig": true
+      },
+      "2.83k-5.66k": {
+       "clusters": 5,
+       "hi": 1.0,
+       "items_sha": "fd6fdcb299432e8f",
+       "lo": 0.86,
+       "mean": 0.94,
+       "n": 50,
+       "sig": true
+      },
+      "5.66k-11.3k": {
+       "clusters": 13,
+       "hi": 0.9692307692307692,
+       "items_sha": "81f4c96987fbd845",
+       "lo": 0.8384615384615385,
+       "mean": 0.9076923076923077,
+       "n": 130,
+       "sig": true
+      }
+     },
+     "diffs": {},
+     "env": {
+      "backend": [
+       "openrouter:hy3-gmicloud-bf16"
+      ],
+      "code_commit": [
+       "7d07dc82d598"
+      ],
+      "gpu": [
+       "cpu"
+      ],
+      "host": [
+       "eb71c33fdc86"
+      ],
+      "served": [
+       "tencent/hy3/GMICloud/bf16"
+      ],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 200,
+     "label": "receiver native",
+     "lenient": null,
+     "notes": [],
+     "pair": "hy-1.8b__hy3",
+     "result_key": "306acc46b9ba9035",
+     "retry_pending": 0,
+     "role": "receiver",
+     "stat": {
+      "clusters": 20,
+      "hi": 0.955,
+      "items_sha": "3578f8bc90e898d2",
+      "lo": 0.86,
+      "mean": 0.91,
+      "n": 200,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": null,
+     "want": 200
+    }
+   ],
+   "beyond": 0,
+   "buckets": {
+    "hy3": {
+     "1.41k-2.83k": 2589.0,
+     "2.83k-5.66k": 3418.0,
+     "5.66k-11.3k": 6808.0
+    }
+   },
+   "chance": 0.25,
+   "clusters": 20,
+   "dataset": "quality_chat",
+   "detail": "n=200 of 500",
+   "eval": "quality_chat@off",
+   "harness_lock": null,
+   "label": "QuALITY (chat)",
+   "n": 500,
+   "output": "short",
+   "over_prefill": 0,
+   "qonly": [
+    {
+     "arm": "qonly:hy3",
+     "by_length": {
+      "1.41k-2.83k": {
+       "clusters": 2,
+       "hi": 0.7,
+       "items_sha": "dcd004b6287f9598",
+       "lo": 0.5,
+       "mean": 0.6,
+       "n": 20,
+       "sig": true
+      },
+      "2.83k-5.66k": {
+       "clusters": 5,
+       "hi": 0.62,
+       "items_sha": "fd6fdcb299432e8f",
+       "lo": 0.5,
+       "mean": 0.54,
+       "n": 50,
+       "sig": true
+      },
+      "5.66k-11.3k": {
+       "clusters": 13,
+       "hi": 0.5461538461538461,
+       "items_sha": "81f4c96987fbd845",
+       "lo": 0.3384615384615385,
+       "mean": 0.4461538461538462,
+       "n": 130,
+       "sig": true
+      }
+     },
+     "diffs": {},
+     "env": {
+      "backend": [
+       "openrouter:hy3-gmicloud-bf16"
+      ],
+      "code_commit": [
+       "5229dddbcf25"
+      ],
+      "gpu": [
+       "cpu"
+      ],
+      "host": [
+       "eb71c33fdc86"
+      ],
+      "served": [
+       "tencent/hy3/GMICloud/bf16"
+      ],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 200,
+     "label": "receiver no-context",
+     "lenient": null,
+     "notes": [],
+     "pair": "hy-1.8b__hy3",
+     "result_key": "619c079f034d2a98",
+     "retry_pending": 0,
+     "role": "qonly",
+     "stat": {
+      "clusters": 20,
+      "hi": 0.555,
+      "items_sha": "3578f8bc90e898d2",
+      "lo": 0.41,
+      "mean": 0.485,
+      "n": 200,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": null,
+     "want": 200
+    }
+   ],
+   "reasoning": false,
+   "refused": null,
+   "scorer": "letter@v1",
+   "screen": true,
+   "section": "long context",
+   "window": 262144
+  },
+  {
+   "N": 200,
+   "bars": [
+    {
+     "arm": "native:hy-1.8b",
+     "by_length": {
+      "22.6k-45.3k": {
+       "clusters": 43,
+       "hi": 0.4418604651162791,
+       "items_sha": "bf05ea2a4ab186f7",
+       "lo": 0.18604651162790697,
+       "mean": 0.3023255813953488,
+       "n": 43,
+       "sig": true
+      },
+      "45.3k-90.5k": {
+       "clusters": 36,
+       "hi": 0.4444444444444444,
+       "items_sha": "37769c01f30e2fdc",
+       "lo": 0.16666666666666666,
+       "mean": 0.2926829268292683,
+       "n": 41,
+       "sig": true
+      },
+      "5.66k-22.6k": {
+       "clusters": 39,
+       "hi": 0.41025641025641024,
+       "items_sha": "0b24a20a1ee7e835",
+       "lo": 0.1282051282051282,
+       "mean": 0.2564102564102564,
+       "n": 39,
+       "sig": true
+      },
+      "90.5k-362k": {
+       "clusters": 68,
+       "hi": 0.5205479452054794,
+       "items_sha": "34cc93786da62e33",
+       "lo": 0.2926829268292683,
+       "mean": 0.4025974025974026,
+       "n": 77,
+       "sig": true
+      }
+     },
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "6eb773ac158e"
+      ],
+      "gpu": [
+       "NVIDIA B300 SXM6 AC"
+      ],
+      "host": [
+       "eb71c33fdc86"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 200,
+     "label": "source native",
+     "lenient": null,
+     "notes": [],
+     "pair": "hy-1.8b__hy3",
+     "result_key": "95a699f3d2171899",
+     "retry_pending": 0,
+     "role": "source",
+     "stat": {
+      "clusters": 186,
+      "hi": 0.3969849246231156,
+      "items_sha": "3d18319dbda69404",
+      "lo": 0.26804123711340205,
+      "mean": 0.33,
+      "n": 200,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": null,
+     "want": 200
+    },
+    {
+     "arm": "map:sup1k_nu10_tok@hy-1.8b__hy3",
+     "by_length": {
+      "22.6k-45.3k": {
+       "clusters": 43,
+       "hi": 0.46511627906976744,
+       "items_sha": "bf05ea2a4ab186f7",
+       "lo": 0.18604651162790697,
+       "mean": 0.32558139534883723,
+       "n": 43,
+       "sig": true
+      },
+      "45.3k-90.5k": {
+       "clusters": 36,
+       "hi": 0.5121951219512195,
+       "items_sha": "37769c01f30e2fdc",
+       "lo": 0.2222222222222222,
+       "mean": 0.36585365853658536,
+       "n": 41,
+       "sig": true
+      },
+      "5.66k-22.6k": {
+       "clusters": 39,
+       "hi": 0.5641025641025641,
+       "items_sha": "0b24a20a1ee7e835",
+       "lo": 0.2564102564102564,
+       "mean": 0.41025641025641024,
+       "n": 39,
+       "sig": true
+      },
+      "90.5k-362k": {
+       "clusters": 68,
+       "hi": 0.4026019119769119,
+       "items_sha": "34cc93786da62e33",
+       "lo": 0.20270270270270271,
+       "mean": 0.2987012987012987,
+       "n": 77,
+       "sig": true
+      }
+     },
+     "diffs": {
+      "gap_recovered": {
+       "clusters": 186,
+       "hi": 0.3382471537001896,
+       "items_sha": "3d18319dbda69404",
+       "lo": -0.4074074074074074,
+       "mean": 0.04,
+       "n": 200,
+       "sig": false
+      },
+      "vs native:hy-1.8b": {
+       "clusters": 186,
+       "hi": 0.09805128948130959,
+       "items_sha": "3d18319dbda69404",
+       "lo": -0.07731958762886598,
+       "mean": 0.01,
+       "n": 200,
+       "sig": false
+      },
+      "vs native:hy3": {
+       "clusters": 186,
+       "hi": -0.16037277889723398,
+       "items_sha": "3d18319dbda69404",
+       "lo": -0.3188405797101449,
+       "mean": -0.24,
+       "n": 200,
+       "sig": true
+      }
+     },
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "c201a178242e"
+      ],
+      "gpu": [
+       "NVIDIA B300 SXM6 AC"
+      ],
+      "host": [
+       "eb71c33fdc86"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 200,
+     "label": "map sup1k_nu10_tok",
+     "lenient": null,
+     "notes": [],
+     "pair": "hy-1.8b__hy3",
+     "result_key": "4351ae7f3bf267a5",
+     "retry_pending": 0,
+     "role": "map",
+     "stat": {
+      "clusters": 186,
+      "hi": 0.40625,
+      "items_sha": "3d18319dbda69404",
+      "lo": 0.27692307692307694,
+      "mean": 0.34,
+      "n": 200,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": 32768,
+     "want": 200
+    },
+    {
+     "arm": "native:hy3",
+     "by_length": {
+      "22.6k-45.3k": {
+       "clusters": 43,
+       "hi": 0.7441860465116279,
+       "items_sha": "bf05ea2a4ab186f7",
+       "lo": 0.46511627906976744,
+       "mean": 0.6046511627906976,
+       "n": 43,
+       "sig": true
+      },
+      "45.3k-90.5k": {
+       "clusters": 36,
+       "hi": 0.6944444444444444,
+       "items_sha": "37769c01f30e2fdc",
+       "lo": 0.391304347826087,
+       "mean": 0.5365853658536586,
+       "n": 41,
+       "sig": true
+      },
+      "5.66k-22.6k": {
+       "clusters": 39,
+       "hi": 0.6923076923076923,
+       "items_sha": "0b24a20a1ee7e835",
+       "lo": 0.38461538461538464,
+       "mean": 0.5384615384615384,
+       "n": 39,
+       "sig": true
+      },
+      "90.5k-362k": {
+       "clusters": 68,
+       "hi": 0.7108500669344041,
+       "items_sha": "34cc93786da62e33",
+       "lo": 0.5,
+       "mean": 0.6103896103896104,
+       "n": 77,
+       "sig": true
+      }
+     },
+     "diffs": {},
+     "env": {
+      "backend": [
+       "openrouter:hy3-gmicloud-bf16"
+      ],
+      "code_commit": [
+       "6eb773ac158e"
+      ],
+      "gpu": [
+       "cpu"
+      ],
+      "host": [
+       "eb71c33fdc86"
+      ],
+      "served": [
+       "tencent/hy3/GMICloud/bf16"
+      ],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 200,
+     "label": "receiver native",
+     "lenient": null,
+     "notes": [],
+     "pair": "hy-1.8b__hy3",
+     "result_key": "aa353d56e35d2b85",
+     "retry_pending": 0,
+     "role": "receiver",
+     "stat": {
+      "clusters": 186,
+      "hi": 0.649746192893401,
+      "items_sha": "3d18319dbda69404",
+      "lo": 0.5117370892018779,
+      "mean": 0.58,
+      "n": 200,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": null,
+     "want": 200
+    }
+   ],
+   "beyond": 63,
+   "buckets": {
+    "hy3": {
+     "22.6k-45.3k": 33086.0,
+     "45.3k-90.5k": 71699.0,
+     "5.66k-22.6k": 16538.0,
+     "90.5k-362k": 128466.0
+    }
+   },
+   "chance": 0.25,
+   "clusters": 186,
+   "dataset": "longbench2_chat",
+   "detail": "n=200 of 500\n63 > 256k skipped",
+   "eval": "longbench2_chat@off",
+   "harness_lock": null,
+   "label": "LongBench v2 (chat)",
+   "n": 500,
+   "output": "short",
+   "over_prefill": 0,
+   "qonly": [
+    {
+     "arm": "qonly:hy3",
+     "by_length": {
+      "22.6k-45.3k": {
+       "clusters": 43,
+       "hi": 0.37209302325581395,
+       "items_sha": "bf05ea2a4ab186f7",
+       "lo": 0.11627906976744186,
+       "mean": 0.23255813953488372,
+       "n": 43,
+       "sig": true
+      },
+      "45.3k-90.5k": {
+       "clusters": 36,
+       "hi": 0.4822844076655032,
+       "items_sha": "37769c01f30e2fdc",
+       "lo": 0.1951219512195122,
+       "mean": 0.34146341463414637,
+       "n": 41,
+       "sig": true
+      },
+      "5.66k-22.6k": {
+       "clusters": 39,
+       "hi": 0.5384615384615384,
+       "items_sha": "0b24a20a1ee7e835",
+       "lo": 0.23076923076923078,
+       "mean": 0.38461538461538464,
+       "n": 39,
+       "sig": true
+      },
+      "90.5k-362k": {
+       "clusters": 68,
+       "hi": 0.4507042253521127,
+       "items_sha": "34cc93786da62e33",
+       "lo": 0.23809523809523808,
+       "mean": 0.33766233766233766,
+       "n": 77,
+       "sig": true
+      }
+     },
+     "diffs": {},
+     "env": {
+      "backend": [
+       "openrouter:hy3-gmicloud-bf16"
+      ],
+      "code_commit": [
+       "5229dddbcf25"
+      ],
+      "gpu": [
+       "cpu"
+      ],
+      "host": [
+       "eb71c33fdc86"
+      ],
+      "served": [
+       "tencent/hy3/GMICloud/bf16"
+      ],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 200,
+     "label": "receiver no-context",
+     "lenient": null,
+     "notes": [],
+     "pair": "hy-1.8b__hy3",
+     "result_key": "7aa8bfcb9d1a53cf",
+     "retry_pending": 0,
+     "role": "qonly",
+     "stat": {
+      "clusters": 186,
+      "hi": 0.3888888888888889,
+      "items_sha": "3d18319dbda69404",
+      "lo": 0.26153846153846155,
+      "mean": 0.325,
+      "n": 200,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": null,
+     "want": 200
+    }
+   ],
+   "reasoning": false,
+   "refused": null,
+   "scorer": "letter@v1",
+   "screen": true,
+   "section": "long context",
+   "window": 262144
+  }
+ ],
+ "inputs_sha": "fa7c92f9016cad4a",
+ "omitted": [],
+ "phase": "screen",
+ "plan_deps": "a1b6608e2e882994",
+ "plot": "hy-1.8b_hy3",
+ "stats": {
+  "boot_seed": 0,
+  "ci": "percentile95",
+  "cluster_by": "doc",
+  "gap_require_positive": false,
+  "gap_require_sig": false,
+  "n_boot": 10000,
+  "require_retry_complete": false
+ },
+ "title": "Hy-1.8B -> Hy3  (n=200)",
+ "warnings": [
+  "WARNING: source native mixes code_commit 5229dddbcf25, 6eb773ac158e",
+  "WARNING: receiver native mixes code_commit 6eb773ac158e, 7d07dc82d598"
+ ]
+}
