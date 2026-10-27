@@ -507,9 +507,10 @@ class GqaDecodeState:
         for layer in self._layers:
             p, o = self._write[layer.device]
             layer.page, layer.off, layer.decode, layer.prefix = p[:w], o[:w], True, None
+        from kvt.models import moe_decode
         from kvt.models.gqa import GQA_IMPL, _attn_impl
 
-        with torch.no_grad(), _attn_impl(self.model, GQA_IMPL):
+        with torch.no_grad(), _attn_impl(self.model, GQA_IMPL), moe_decode.decode():
             mask = self._meta if self._groups else meta   # with groups: their rows too (the cascade kernels)
             out = self.model(input_ids=self._ids[:w], past_key_values=self._cache, position_ids=self._pos[:w],
                              attention_mask=mask[:, None, None], use_cache=True, logits_to_keep=1)

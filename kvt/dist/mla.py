@@ -8,7 +8,7 @@ REPLICATED, so the plan exposes ONE replicated KV head (``n_kv = 1``) and the re
 from __future__ import annotations
 
 import re
-from collections.abc import Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from typing import TYPE_CHECKING, Any, Literal
 
@@ -181,8 +181,11 @@ def _read(handle: Any, key: str, cut: tuple[int, slice] | None) -> Tensor:
 
 
 def load_sharded(spec: ModelSpec, cfg: PretrainedConfig, *, device: torch.device | str,
-                 dtype: torch.dtype = torch.bfloat16) -> nn.Module:
-    """This rank's shard of ``spec`` on ``device``, streamed tensor by tensor; eval mode, frozen."""
+                 dtype: torch.dtype = torch.bfloat16,
+                 sharder: Callable[[nn.Module], ShardPlan | None] | None = None,
+                 renames: Sequence[tuple[str, str]] = ()) -> nn.Module:
+    """This rank's shard of ``spec`` on ``device`` (``sharder``: in place, default the MLA one), streamed
+    tensor by tensor, checkpoint keys renamed by ``renames`` (infix -> infix); eval mode, frozen."""
     from safetensors import safe_open
 
     from kvt.models.fp8_dequant import CheckpointIndex
@@ -193,7 +196,7 @@ def load_sharded(spec: ModelSpec, cfg: PretrainedConfig, *, device: torch.device
         raise FileNotFoundError(why)
     dev = torch.device(device)
     model = meta_model(cfg, dtype=dtype)
-    plan = shard_mla_model(model)
+    plan = (sharder or shard_mla_model)(model)
     assert plan is not None
     n_layers = int(_text(cfg).num_hidden_layers)
     strict = tuple(getattr(model, "_keep_in_fp32_modules_strict", None) or ())
@@ -213,17 +216,20 @@ def load_sharded(spec: ModelSpec, cfg: PretrainedConfig, *, device: torch.device
         by_shard.setdefault(shard, []).append(key)
     for shard in sorted(by_shard):
         with safe_open(str(index.root / shard), framework="pt", device="cpu") as f:
-            for key in by_shard[shard]:
+            for stored in by_shard[shard]:
+                key = stored
+                for old, new in renames:
+                    key = key.replace(old, new)
                 e = EXPERT_KEY.match(key)
                 if e is not None:
-                    _expert_piece(f, key, e, plan, meta, fused, pieces, dev, strict)
+                    _expert_piece(f, stored, e, plan, meta, fused, pieces, dev, strict)
                     continue
                 if key not in expected:
                     if tied and key == "lm_head.weight":
                         continue
-                    raise KeyError(f"{spec.name}: checkpoint tensor {key} has no model parameter")
+                    raise KeyError(f"{spec.name}: checkpoint tensor {stored} -> {key} has no model parameter")
                 cut = plan.cuts.get(key)
-                t = _read(f, key, cut)
+                t = _read(f, stored, cut)
                 t = t.to(device=dev, dtype=_target_dtype(key, meta[key], t, strict))
                 _set(model, key, t, meta[key])
                 loaded.add(key)

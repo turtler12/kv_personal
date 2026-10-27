@@ -50,7 +50,8 @@ def ep_forward(self: nn.Module, hidden_states: Tensor) -> Tensor:
     all-reduce."""
     residuals = hidden_states
     orig_shape = hidden_states.shape
-    _, weights, index = self.gate(hidden_states)
+    bias = self._buffers.get("e_score_correction_bias")     # a router bias held by the block (Hy3), not the router
+    _, weights, index = self.gate(hidden_states) if bias is None else self.gate(hidden_states, bias)
     own: slice = self._kvt_ep
     local = (index >= own.start) & (index < own.stop)
     index = torch.where(local, index - own.start, torch.full_like(index, own.stop - own.start))
@@ -101,6 +102,8 @@ def fp8_cut(mod: nn.Module, dim: int, s: slice, name: str) -> slice:
 
 def shard_moe(moe: nn.Module, prefix: str, cuts: dict[str, tuple[int, slice]]) -> None:
     """Make ``moe`` expert-parallel in place after its tensors were narrowed by ``cuts`` (:func:`moe_cuts`)."""
+    if getattr(moe, "enable_moe_fp32_combine", False):
+        raise ValueError(f"{prefix}: an fp32 routed + shared combine is not supported under expert parallelism")
     experts = moe.experts
     own = cuts[f"{prefix}.experts.gate_up_proj"][1]
     experts.num_experts = own.stop - own.start

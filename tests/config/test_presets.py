@@ -68,13 +68,17 @@ def test_method_preset_loads(preset: str, task: str | None) -> None:
 def test_endpoints() -> None:
     eps = load_endpoints()
     assert sorted(eps) == ["gemma4-31b-crusoe-bf16", "glm4.7-flash-novita-bf16", "glm4.7-flash-venice-fp8",
-                           "glm5.3-zai-fp8", "qmsum-judge-gemini-2.5-flash", "qwen3.8-27b-deepinfra-bf16"]
+                           "glm5.3-zai-fp8", "hy3-gmicloud-bf16", "qmsum-judge-gemini-2.5-flash",
+                           "qwen3.8-27b-deepinfra-bf16"]
     pin = eps["glm5.3-zai-fp8"]
     assert (pin.model, pin.slug, pin.provider, pin.quantization, dict(pin.reasoning), pin.effort) == (
         "glm5.3", "z-ai/glm-5.3", "z-ai", "fp8", {}, "max")
     # DECISIONS #23: both GLMs think always; the reasoning text comes back (the judge excludes it); Gemma 4 and
     # Qwen3.8 toggle
-    assert all(e.thinking_modes == ("on",) for n, e in eps.items() if not n.startswith(("gemma4", "qwen3.8")))
+    assert all(e.thinking_modes == ("on",) for n, e in eps.items() if not n.startswith(("gemma4", "qwen3.8", "hy3")))
+    hy3 = eps["hy3-gmicloud-bf16"]
+    assert (hy3.model, hy3.slug, hy3.provider, hy3.quantization, hy3.effort, hy3.thinking_modes) == (
+        "hy3", "tencent/hy3", "gmicloud", "bf16", "high", ("on", "off"))
     gemma = eps["gemma4-31b-crusoe-bf16"]
     assert (gemma.model, gemma.slug, gemma.provider, gemma.quantization, gemma.thinking_modes) == (
         "gemma-4-31b", "google/gemma-4-31b-it", "crusoe", "bf16", ("on", "off"))
@@ -82,7 +86,7 @@ def test_endpoints() -> None:
     reask = load_globals().reask      # shared by every endpoint (old or_native)
     assert reask.empty_accept_from == 3 and (reask.cut_extra, reask.cut_rounds) == (64, 3)
     # old or_native LIMITED_ENDPOINTS: z-ai/fp8 is new-account limited (LIMITED_RPM 18); the others are not
-    assert [eps[n].rpm for n in sorted(eps)] == [600, 600, 600, 18, 600, 600]
+    assert [eps[n].rpm for n in sorted(eps)] == [600, 600, 600, 18, 600, 600, 600]
     models = set(_stems("models"))
     assert {e.model for e in eps.values() if e.model is not None} <= models
     judge = eps["qmsum-judge-gemini-2.5-flash"]
@@ -339,7 +343,8 @@ REAL_WINDOW = {"qwen3-0.6b": 32768, "qwen3-1.7b": 32768, "qwen3-4b": 32768, "qwe
                "qwen3-32b": 32768, "ministral-3b": 262144, "mistral-128b": 262144, "glm4.7-flash": 202752,
                "glm5.3": 1048576, "qwen3.5-0.8b": 262144,
                "qwen3.5-2b": 262144, "qwen3.5-4b": 262144, "qwen3.5-9b": 262144, "qwen3.5-27b": 262144,
-               "qwen3.8-27b": 262144, "gemma-4-e2b": 131072, "gemma-4-31b": 262144, "gemma-4-e4b": 131072}
+               "qwen3.8-27b": 262144, "gemma-4-e2b": 131072, "gemma-4-31b": 262144, "gemma-4-e4b": 131072,
+               "hy-1.8b": 262144, "hy3": 262144}
 
 
 def test_context_max_is_the_real_window() -> None:

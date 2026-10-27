@@ -22,7 +22,8 @@ tokens, accuracy within rerun noise). Code: `kvt/dist/` (group, collectives, sha
 
 | family | as receiver | as source |
 |---|---|---|
-| GQA (Qwen3, Mistral) | heads (a GQA MoE block is refused) | replicated |
+| GQA (Qwen3, Mistral, Hunyuan-1.8B) | heads | replicated |
+| GQA + MoE (Hy3) | heads + whole experts per rank (`kvt.dist.moe`; checkpoint streamed per rank with the family's key renames) | replicated |
 | Qwen3.5 / Qwen3.8 | attention + DeltaNet heads, per-slot head plans (`shard_deltanet.slot_plan`) | replicated |
 | MLA (GLM-4.7-Flash, GLM-5.3) | heads + whole experts per rank; degree must divide the heads; else expert-only (attention whole, inference only) | heads + experts, or expert-only |
 | Gemma-4 | heads | replicated |

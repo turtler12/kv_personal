@@ -27,7 +27,7 @@ CANONICAL = {"qwen3-1.7b__qwen3-8b": "generic-mix-v4-qwen3", "ministral-3b__mist
              "glm4.7-flash__glm5.3": "generic-mix-v4-glm5.3-v2", "qwen3.5-0.8b__qwen3.5-4b": "generic-mix-v4-qwen3.5",
              "qwen3.5-2b__qwen3.5-4b": "generic-mix-v4-qwen3.5", "qwen3.5-2b__qwen3.5-9b": "generic-mix-v4-qwen3.5",
              "qwen3.5-2b__qwen3.5-27b": "generic-mix-v4-qwen3.5", "qwen3.5-2b__qwen3.8-27b": "generic-mix-v4-qwen3.8",
-             "gemma-4-e2b__gemma-4-31b": "generic-mix-v4-gemma4"}
+             "gemma-4-e2b__gemma-4-31b": "generic-mix-v4-gemma4", "hy-1.8b__hy3": "generic-mix-v4-hy3"}
 LEGACY = {"generic-mix-v4-glm5.3"}                # effort High; GLM-5.3 now renders Max (its -v2 build)
 GENERIC = ("sup1k", "sup1k_nu16", "smoke")
 """The generic pool recipes (task recipes read task docs; the method smokes are 0.6B-pair recipes)."""

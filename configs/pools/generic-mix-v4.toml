@@ -20,3 +20,4 @@ multichat = { units = "wildchat-multichat-units-v2", order = "longest" }
 "generic-mix-v4-mistral-128b" = "mistral-128b"
 "generic-mix-v4-glm5.3" = { model = "glm5.3", chat_options = { effort = "high" } }      # legacy: GLM-5.3 now renders Max
 "generic-mix-v4-glm5.3-v2" = { model = "glm5.3", chat_options = { effort = "max" } }
+"generic-mix-v4-hy3" = { model = "hy3", chat_options = { reasoning_effort = "high" } }   # Hy-1.8B / Hy3: one tokenizer

@@ -17,6 +17,11 @@ Families (``RECIPES``; the real model each one mirrors is in its ``note``):
                     selects every key.
 * ``glm_moe_dsa_sparse`` the same with ``index_topk = 4`` and top-2-of-4 experts: sparse selection ACTIVE (16 indexer
                     heads, so a chunked and a full pass see no exact score ties, as in the old ``test_glm5.py``).
+* ``hy_v3``         HYV3ForCausalLM (Hy3): GQA + MoE (router bias on the block, 1 shared expert, layer 0 dense; every
+                    expert active); ``hy_v3_sparse`` top-2 of 4 (the bias picks experts).
+* ``hunyuan_v1_dense`` HunYuanDenseV1ForCausalLM (Hunyuan-1.8B): GQA, q / k norm AFTER RoPE, NTK-alpha RoPE ("dynamic"
+                    + alpha), tied embeddings. Both Hy families get random q / k norm weights (an all-ones key norm
+                    would hide a missing norm-weight step of the RoPE strip).
 
 ROUTING. Discrete top-k choices (MoE experts, DSA keys) turn bf16 rounding noise into logit jumps: a bf16 RoPE
 strip / re-apply of the cache flips a near-tied choice and moves later logits by 30-60% of their range (measured on
@@ -119,6 +124,47 @@ def _mistral3() -> nn.Module:
     return Mistral3ForConditionalGeneration(cfg)
 
 
+def _random_qk_norms(model: nn.Module) -> nn.Module:
+    with torch.no_grad():
+        for name, mod in model.named_modules():
+            if name.endswith(("q_norm", "k_norm", "query_layernorm", "key_layernorm")):
+                mod.weight.uniform_(0.5, 1.5)
+    return model
+
+
+def _hy_v3(experts_per_tok: int = 4) -> nn.Module:
+    from transformers import HYV3Config, HYV3ForCausalLM
+
+    cfg = HYV3Config(vocab_size=VOCAB, hidden_size=64, intermediate_size=128, moe_intermediate_size=32,
+                     num_hidden_layers=3, num_attention_heads=4, num_key_value_heads=2, head_dim=16, num_experts=4,
+                     num_experts_per_tok=experts_per_tok, num_shared_experts=1, enable_moe_fp32_combine=False,
+                     max_position_embeddings=CONTEXT_MAX, rope_parameters={"rope_type": "default", "rope_theta": 1e6},
+                     tie_word_embeddings=False, initializer_range=INIT_RANGE, pad_token_id=0, bos_token_id=1,
+                     eos_token_id=2)
+    model = _random_qk_norms(HYV3ForCausalLM(cfg))
+    with torch.no_grad():
+        for layer in model.model.layers:
+            if hasattr(layer.mlp, "e_score_correction_bias"):
+                layer.mlp.e_score_correction_bias.uniform_(-0.1, 0.1)
+    return model
+
+
+def _hy_v3_sparse() -> nn.Module:
+    return _hy_v3(2)
+
+
+def _hunyuan_v1_dense() -> nn.Module:
+    from transformers import HunYuanDenseV1Config, HunYuanDenseV1ForCausalLM
+
+    rope = {"rope_type": "dynamic", "type": "dynamic", "rope_theta": 10_000.0, "alpha": 1000.0, "factor": 1.0,
+            "beta_fast": 32, "beta_slow": 1, "mscale": 1.0, "mscale_all_dim": 1.0}
+    cfg = HunYuanDenseV1Config(vocab_size=VOCAB, hidden_size=64, intermediate_size=128, num_hidden_layers=3,
+                               num_attention_heads=4, num_key_value_heads=2, head_dim=16,
+                               max_position_embeddings=CONTEXT_MAX, rope_parameters=rope, tie_word_embeddings=True,
+                               initializer_range=INIT_RANGE, pad_token_id=0, bos_token_id=1, eos_token_id=2)
+    return _random_qk_norms(HunYuanDenseV1ForCausalLM(cfg))
+
+
 def _mla(experts_per_tok: int) -> dict[str, object]:
     return dict(vocab_size=VOCAB, hidden_size=64, intermediate_size=96, moe_intermediate_size=32,
                 num_attention_heads=4, num_key_value_heads=4, kv_lora_rank=16, q_lora_rank=24, qk_rope_head_dim=8,
@@ -185,6 +231,9 @@ _GQA_ROPE = {"k": "half", "v": "none"}
 _DSA_ROPE = {"rope_k": "half", "latent": "none", "index": "half"}
 _GLM_SPECIALS = ("<|endoftext|>", "[gMASK]", "<sop>", "<|user|>", "<|assistant|>", "<|system|>", "<|observation|>",
                  "<think>", "</think>")
+_HY_SPECIALS = ("<｜hy_pad:opensource｜>", "<｜hy_begin_of_sentence:opensource｜>", "<｜hy_eos:opensource｜>",
+                "<｜hy_User:opensource｜>", "<｜hy_Assistant:opensource｜>", "<think:opensource>", "</think:opensource>",
+                "<｜reasoning_mode:opensource｜>", "<｜hy_place▁holder▁no▁2｜>")
 
 RECIPES: dict[str, TinyRecipe] = {r.name: r for r in (
     TinyRecipe("qwen3", "Qwen3 (k_norm, half RoPE)", "gqa", _qwen3, 1,
@@ -205,6 +254,15 @@ RECIPES: dict[str, TinyRecipe] = {r.name: r for r in (
                _glm_moe_dsa_sparse, 6, _GLM_SPECIALS, pad=0, bos=None, eos=(0, 3), chat="glm5",
                chat_options={"effort": "high"}, thinking="always", seq_prefix=("[gMASK]", "<sop>"), rope=_DSA_ROPE,
                discrete=True),
+    TinyRecipe("hy_v3", "Hy3 (GQA + MoE, every expert active)", "gqa", _hy_v3, 7, _HY_SPECIALS, pad=0, bos=1,
+               eos=(2,), chat="hy3", chat_options={"reasoning_effort": "high"}, thinking="toggle",
+               seq_prefix=("<｜hy_begin_of_sentence:opensource｜>",), rope=_GQA_ROPE),
+    TinyRecipe("hy_v3_sparse", "Hy3 with top-2 of 4 experts", "gqa", _hy_v3_sparse, 7, _HY_SPECIALS, pad=0, bos=1,
+               eos=(2,), chat="hy3", chat_options={"reasoning_effort": "high"}, thinking="toggle",
+               seq_prefix=("<｜hy_begin_of_sentence:opensource｜>",), rope=_GQA_ROPE, discrete=True),
+    TinyRecipe("hunyuan_v1_dense", "Hunyuan-1.8B (norm after NTK-alpha RoPE, tied embeddings)", "gqa",
+               _hunyuan_v1_dense, 8, _HY_SPECIALS, pad=0, bos=1, eos=(2,), chat="hy1", chat_options={},
+               thinking="toggle", seq_prefix=("<｜hy_begin_of_sentence:opensource｜>",), rope=_GQA_ROPE),
 )}
 
 TINY: tuple[str, ...] = tuple(RECIPES)

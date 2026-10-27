@@ -348,7 +348,7 @@ def test_auto_backend_resolves_from_the_model_card(cfg_root: Path) -> None:
 
 def test_repo_auto_backends_and_endpoints() -> None:
     """The repo pairs (2026-10-24): Qwen3.8-27B natives on DeepInfra bf16 (answers stay hf: stored set), Gemma-4-31B
-    answers + natives on Crusoe bf16, Qwen3-32B local, every source local."""
+    answers + natives on Crusoe bf16, Hy3 answers + natives on GMICloud bf16, Qwen3-32B local, every source local."""
     eps = L.load_endpoints()
     q38 = eps["qwen3.8-27b-deepinfra-bf16"]
     assert (q38.model, q38.slug, q38.provider, q38.quantization, q38.effort) == \
@@ -357,7 +357,12 @@ def test_repo_auto_backends_and_endpoints() -> None:
     models = L.load_models()
     assert L.load_model("qwen3.8-27b").chat_options["reasoning_effort"] == q38.effort
     assert {m: s.openrouter for m, s in models.items() if s.openrouter} == {
-        "qwen3.8-27b": "qwen3.8-27b-deepinfra-bf16", "gemma-4-31b": "gemma4-31b-crusoe-bf16"}
+        "qwen3.8-27b": "qwen3.8-27b-deepinfra-bf16", "gemma-4-31b": "gemma4-31b-crusoe-bf16",
+        "hy3": "hy3-gmicloud-bf16"}
+    assert L.load_model("hy3").chat_options["reasoning_effort"] == eps["hy3-gmicloud-bf16"].effort
+    p = L.load_pair("hy-1.8b__hy3")
+    assert p.backends.answers == "openrouter:hy3-gmicloud-bf16"
+    assert dict(p.backends.natives) == {"hy-1.8b": "hf", "hy3": "openrouter:hy3-gmicloud-bf16"}
     for src in ("qwen3.5-2b", "qwen3.5-4b"):
         p = L.load_pair(f"{src}__qwen3.8-27b")
         assert p.backends.answers == "hf"

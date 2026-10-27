@@ -89,7 +89,7 @@ def test_dsa_selection_modes(built: dict[str, TinyModel]) -> None:
     assert built["glm_moe_dsa"].expected.slot("index").layers == (0, 2)
     assert not built["glm_moe_dsa"].expected.slot("index").trainable
     assert sparse.num_experts_per_tok < sparse.n_routed_experts == dense.num_experts_per_tok
-    assert set(CONTINUOUS) == set(TINY) - {"glm_moe_dsa_sparse"}
+    assert set(CONTINUOUS) == set(TINY) - {"glm_moe_dsa_sparse", "hy_v3_sparse"}
 
 
 @pytest.mark.parametrize("name", CONTINUOUS)

@@ -1,0 +1,27 @@
+# Hunyuan-1.8B-Instruct (hunyuan_v1_dense): GQA 4 KV heads x 128, q / k RMSNorm AFTER half-split RoPE (fixed NTK
+# alpha 1000), tied embeddings; bf16.
+label = "Hy-1.8B"
+hf_id = "tencent/Hunyuan-1.8B-Instruct"
+revision = "de940610ab5d45b4fedbd37e08444d0dc502837c"
+adapter = "gqa"
+adapter_options = {}
+# Tokenizer = Hy3's: same BPE vocab and merges, 28 special tokens renamed at the same ids, so every Hy arm sees
+# identical ids. chat = its own template (hy1, written in Hy3's token strings).
+tokenizer_id = "tencent/Hy3"
+tokenizer_revision = "a960ebc3da325ba167f069f76c41eb62c9280d22"
+chat = "hy1"
+chat_options = {}
+thinking = "toggle"
+seq_prefix = ["<｜hy_begin_of_sentence:opensource｜>"]
+weights = "bf16"
+fp8_bwd_dtype = "none"
+rope = { k = "half", v = "none" }
+geometry = { layers = 32, kv_heads = 4, head_dim = 128 }
+context_max = 262144          # pinned config max_position_embeddings
+hf_cache = "shm"
+# Sampling = the card / generation_config.json (temperature 0.7, top_p 0.8, top_k 20), both modes; its
+# repetition_penalty 1.05 has no kvt sampling field and is not applied.
+sampling.think = { temperature = 0.7, top_p = 0.8, top_k = 20, min_p = 0.0, presence_penalty = 0.0 }
+sampling.nothink = { temperature = 0.7, top_p = 0.8, top_k = 20, min_p = 0.0, presence_penalty = 0.0 }
+weight_gb = 3.58              # GB resident as loaded (meta build)
+prefill_chunk = "none"

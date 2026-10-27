@@ -1,4 +1,4 @@
-"""Tensor-parallel capability hooks, the GQA MoE refusal and the TP layout table (CPU; gloo ranks spawned by
+"""Tensor-parallel capability hooks, the GQA MLP refusal and the TP layout table (CPU; gloo ranks spawned by
 ``tests.tp.launch.spawn``, tiny fp32 models from ``tests.fixtures.tiny_models``; 1e-5 relative against the unsharded
 model in the same process).
 
@@ -6,10 +6,10 @@ model in the same process).
   o_proj output and the whole W_O: HeteroFold's teacher), ``attention_mass`` (per KV group: rwridge), ``o_proj_inputs``
   and ``per_layer_capture`` (attn_out / attn_probs / hidden: the per-layer stage-2 losses), values and the gradient a
   loss on them sends into a frozen prefix (TP 2; TP 4 replicates the 2 KV heads).
-* A GQA MoE block is refused by ``kvt.dist.shard`` (the expert-parallel GQA path was removed 2026-10-23 with the only
-  model family that used it; GLM's MoE shards in ``kvt.dist.mla`` / ``kvt.dist.moe``).
+* A GQA MLP that is neither dense nor a transformers MoE block is refused by ``kvt.dist.shard`` (MoE blocks are expert
+  parallel, ``kvt.dist.moe``; ``tests/tp/test_hy3.py``).
 * ``tp_layout`` / ``plan_layout`` on four pod descriptions (8x141, 4x288, 8x180, 4x141) for Qwen3, Mistral, GLM
-  (MLA + MoE; the source sharded when it does not fit replicated) and Qwen3.5 (head limits), from
+  (MLA + MoE; the source sharded when it does not fit replicated), Hy3 (GQA + MoE) and Qwen3.5 (head limits), from
   configs holding the pinned checkpoints' numbers.
 """
 
@@ -165,9 +165,9 @@ def test_hooks_give_the_full_head_result(tiny_root: Path, name: str, world: int)
     _check(spawn(_hooks, world, "gloo", str(tiny_root), name, threads=THREADS))
 
 
-def test_gqa_moe_block_is_refused() -> None:
-    """``shard_plan`` / ``shard_gqa_model`` refuse an MLP that is not a dense gate / up / down block (no process group:
-    the plan is computed before anything is cut)."""
+def test_unknown_gqa_mlp_is_refused() -> None:
+    """``shard_plan`` / ``shard_gqa_model`` refuse an MLP that is neither a dense gate / up / down block nor a
+    transformers MoE block (no process group: the plan is computed before anything is cut)."""
     from transformers import Qwen3Config, Qwen3ForCausalLM
 
     from kvt.dist.shard import shard_gqa_model, shard_plan
@@ -177,9 +177,9 @@ def test_gqa_moe_block_is_refused() -> None:
     model = Qwen3ForCausalLM(cfg)
     assert shard_plan(model, 0, 2).cuts               # dense: planned
     model.model.layers[1].mlp = torch.nn.Sequential(torch.nn.Linear(32, 32))
-    with pytest.raises(ValueError, match="not a dense MLP"):
+    with pytest.raises(ValueError, match="neither a dense MLP"):
         shard_plan(model, 0, 2)
-    with pytest.raises(ValueError, match="not a dense MLP"):
+    with pytest.raises(ValueError, match="neither a dense MLP"):
         shard_gqa_model(model, rank=0, world=2)
 
 
@@ -212,9 +212,14 @@ CONFIGS = {   # the numbers of the pinned checkpoints' config.json (what tp_dims
                        intermediate_size=9216, num_hidden_layers=32, vocab_size=248320, tie_word_embeddings=True,
                        linear_num_key_heads=16, linear_num_value_heads=32,
                        layer_types=["linear_attention"] * 3 + ["full_attention"]),
+    "hy-1.8b": _cfg("hunyuan_v1_dense", num_attention_heads=16, num_key_value_heads=4, head_dim=128, hidden_size=2048,
+                    intermediate_size=6144, num_hidden_layers=32, vocab_size=120818, tie_word_embeddings=True),
+    "hy3": _cfg("hy_v3", num_attention_heads=64, num_key_value_heads=8, head_dim=128, hidden_size=4096,
+                intermediate_size=13312, num_hidden_layers=80, vocab_size=120832, tie_word_embeddings=False,
+                num_experts=192, num_shared_experts=1, moe_intermediate_size=1536),
 }
 PAIRS = {"qwen": ("qwen3-1.7b", "qwen3-8b"), "mistral": ("ministral-3b", "mistral-128b"),
-         "glm": ("glm4.7-flash", "glm5.3"), "qwen35": ("qwen3.5-0.8b", "qwen3.5-4b")}
+         "glm": ("glm4.7-flash", "glm5.3"), "qwen35": ("qwen3.5-0.8b", "qwen3.5-4b"), "hy": ("hy-1.8b", "hy3")}
 # (pair, pod, train) -> (gpus, tp, source sharded) of "auto"; None = no layout fits (a plan error)
 AUTO = {
     ("mistral", "8x141", True): (4, 4, False), ("mistral", "4x288", True): (2, 2, False),
@@ -228,6 +233,11 @@ AUTO = {
     ("glm", "8x180", True): (8, 8, True),         # Flash (60 GB) does not fit replicated next to the TP 8 shard: its
     ("glm", "8x180", False): (8, 8, True),        # experts split 8 ways, its 20 heads whole per rank (expert-only)
     ("glm", "4x141", True): None,
+    ("hy", "4x288", True): (4, 4, False),         # Hy3 590 GB: 149 GB per rank at TP 4, the 1.8B replicated
+    ("hy", "4x288", False): (4, 4, False),
+    ("hy", "8x141", True): (8, 8, False),
+    ("hy", "8x180", True): (8, 8, False),
+    ("hy", "4x141", True): None,                  # needs 6 GPUs of 141 GB
 }
 
 

@@ -33,7 +33,8 @@ FORMATS = {"qwen3": ({}, "qwen3-8b", "qwen3-8b", False),
            "glm4_flash": ({}, "glm4.7-flash", "glm4.7-flash", True),
            "glm5": ({"effort": "high"}, "glm5.3", "glm5.3", False),
            "gemma4": ({}, "gemma-4-31b", "gemma-4-31b", False),
-           "gemma4_e2b": ({}, "gemma-4-e2b", "gemma-4-e2b", False)}
+           "gemma4_e2b": ({}, "gemma-4-e2b", "gemma-4-e2b", False),
+           "hy3": ({"reasoning_effort": "high"}, "hy3", "hy3", False)}
 
 HIST = [M("user", "What is 2 + 2?"), M("assistant", "It is 4.", reasoning="Two plus two.\nFour."),
         M("user", "And 3 + 3?"), M("assistant", "6", reasoning="")]
@@ -66,6 +67,8 @@ def _kwargs(name: str, thinking: bool) -> dict[str, object]:
         kw = {"reasoning_effort": "none", "bos_token": "<s>", "eos_token": "</s>"}
     if name.startswith("gemma4"):
         kw["bos_token"] = "<bos>"
+    if name == "hy3":
+        kw = {"reasoning_effort": "high" if thinking else "no_think"}
     return kw
 
 
@@ -116,6 +119,8 @@ def test_whole_conversation_and_unit_text(name: str, case: str) -> None:
     without a generation prompt; :func:`unit_text` drops the start tokens and the end marker's final newline."""
     fmt, hist = _fmt(name), CASES[case]
     want = _template(name, hist, gen=False, thinking=False)
+    if name == "hy3":   # Hy3's template leaves a final assistant turn open (a prefill); a whole unit closes it
+        want += fmt.assistant_end
     assert fmt.render(hist, thinking=False) == want
     start = "".join(fmt.start)
     assert chat.unit_text(fmt, hist) == want[len(start):].removesuffix("\n" if fmt.assistant_end.endswith("\n") else "")

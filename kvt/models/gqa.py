@@ -47,17 +47,27 @@ if TYPE_CHECKING:
 @dataclass(frozen=True)
 class GqaFamily:
     """What differs between the GQA model types: ``query_scale`` (Llama-4 query scaling after RoPE),
-    ``bos_post_processor`` (BOS prepended when special tokens are asked for), ``graphs`` (CUDA-graphed decode)."""
+    ``bos_post_processor`` (BOS prepended when special tokens are asked for), ``graphs`` (CUDA-graphed decode), the
+    q / k norm names and ``norm_after_rope`` (cached key = k_norm(RoPE(k))), ``renames`` (checkpoint key infix ->
+    model key, for the streamed tensor-parallel load of an MoE model)."""
 
     model_type: str
     query_scale: bool = False
     bos_post_processor: bool = False
     graphs: bool = True
+    q_norm: str = "q_norm"
+    k_norm: str = "k_norm"
+    norm_after_rope: bool = False
+    renames: tuple[tuple[str, str], ...] = ()
 
 
 FAMILIES: dict[str, GqaFamily] = {f.model_type: f for f in (
     GqaFamily("qwen3"),
     GqaFamily("ministral3", query_scale=True, bos_post_processor=True),
+    GqaFamily("hunyuan_v1_dense", q_norm="query_layernorm", k_norm="key_layernorm", norm_after_rope=True),
+    GqaFamily("hy_v3", renames=((".mlp.router.gate.", ".mlp.gate."),
+                                (".mlp.expert_bias", ".mlp.e_score_correction_bias"),
+                                (".mlp.shared_mlp.", ".mlp.shared_experts."))),
 )}
 
 ATTN_IMPL = "sdpa"            # the attention the models load with
@@ -208,6 +218,14 @@ def load_text_model(spec: ModelSpec, placement: Placement, *, dtype: torch.dtype
     sharded = is_tp_placement(placement)
     if sharded:
         placement = Placement(devices=(str(tp.device()),))
+    if sharded and tp.world > 1 and _has_moe(text):    # this rank's heads / experts, streamed
+        from kvt.dist.mla import load_sharded
+        from kvt.dist.shard import shard_gqa_model
+
+        model = load_sharded(spec, cfg, device=placement.devices[0], dtype=dtype, sharder=shard_gqa_model,
+                             renames=family_of(cfg).renames)
+        _moe_kernels(model)
+        return model, {"": placement.devices[0]}
     dmap = device_map(spec, placement, cfg)
     if getattr(text, "tie_word_embeddings", False) and dmap.get("lm_head") != dmap.get("model.embed_tokens"):
         raise ValueError(f"{spec.name}: a tied lm_head must sit on the embedding device ({dmap})")
@@ -220,7 +238,22 @@ def load_text_model(spec: ModelSpec, placement: Placement, *, dtype: torch.dtype
         model = _load_pretrained(spec, dmap, dtype)
     model.eval()
     model.requires_grad_(False)
+    _moe_kernels(model)
     return model, dmap
+
+
+def _has_moe(text: PretrainedConfig) -> bool:
+    return "sparse" in (getattr(text, "mlp_layer_types", None) or ()) or bool(getattr(text, "num_experts", 0))
+
+
+def _moe_kernels(model: nn.Module) -> None:
+    """Routed experts off torch's grouped GEMM where it fails (an MoE model on CUDA)."""
+    from kvt.dist.moe import is_moe
+
+    if any(is_moe(layer.mlp) for layer in model.model.layers) and any(p.is_cuda for p in model.parameters()):
+        from kvt.models.mla_dsa import bf16_experts
+
+        bf16_experts(model)
 
 
 def load_gqa_tokenizer(spec: ModelSpec, hf_config: PretrainedConfig) -> PreTrainedTokenizerBase:
@@ -628,13 +661,21 @@ class GqaAdapter(ModelAdapter):
             pos = pos[:, ::stride]
         return self._strip(kv, 0, stride, pos)
 
+    def _k_norm(self, layer: int, device: torch.device) -> Tensor | None:
+        """The float32 key-norm weight [hd] of a ``norm_after_rope`` family (None otherwise)."""
+        if not self.family.norm_after_rope:
+            return None
+        return getattr(self._layers()[layer].self_attn, self.family.k_norm).weight.detach().to(device, torch.float32)
+
     def _strip(self, kv: list[tuple[Tensor, Tensor]], start: int, stride: int, pos: Tensor) -> Slots:
-        """Slots of cache columns start, start + stride, ... at ``pos``: RoPE stripped in fp32, rounded once."""
+        """Slots of cache columns start, start + stride, ... at ``pos``: RoPE stripped in fp32, rounded once (a key
+        normed after RoPE: divided by the norm weight first, so the slot is the unit-RMS content)."""
         out: Slots = {"k": [], "v": []}
-        for k, v in kv:
+        for i, (k, v) in enumerate(kv):
             b, h, _t, d = k.shape
             ks, vs = k[:, :, start::stride], v[:, :, start::stride]
-            ks = self.codec.strip(ks.float(), pos.to(k.device)).to(k.dtype)
+            w = self._k_norm(i, k.device)
+            ks = self.codec.strip(ks.float() if w is None else ks.float() / w, pos.to(k.device)).to(k.dtype)
             n = ks.shape[2]
             out["k"].append(ks.transpose(1, 2).reshape(b, n, h * d))
             out["v"].append(vs.transpose(1, 2).reshape(b, n, h * d))
@@ -675,7 +716,11 @@ class GqaAdapter(ModelAdapter):
         pairs = []
         for i in range(n):
             k, v = self._heads(slots["k"][i], dtype), self._heads(slots["v"][i], dtype)
-            k = self.codec.apply(k, positions.to(k.device))
+            w = self._k_norm(i, k.device)
+            if w is None:
+                k = self.codec.apply(k, positions.to(k.device))
+            else:
+                k = (self.codec.apply(k.float(), positions.to(k.device)) * w).to(dtype)
             dev = self.layer_devices[i]
             pairs.append((k.to(dev), v.to(dev)))
         frozen_cls = _cache_layer_classes()
@@ -715,10 +760,13 @@ class GqaAdapter(ModelAdapter):
 
     # -- decode / misc
     def prepare_decode(self) -> None:
-        """Fuse q / k / v once before the engine sizes its pool, so the fused weights are allocated before the pool."""
+        """Fuse q / k / v once before the engine sizes its pool, so the fused weights are allocated before the pool;
+        MoE experts get their capturable decode path."""
+        from kvt.models import moe_decode
         from kvt.models.gqa_decode import fuse_qkv
 
         fuse_qkv(self.model)
+        moe_decode.install(self.model)
 
     def new_decode_state(self, n_slots: int, capacity: int, *, pool_pages: int | None = None) -> GqaDecodeState:
         """A paged decode state; ``pool_pages`` = its KV pool in pages (default: every slot full)."""
@@ -755,16 +803,20 @@ class GqaAdapter(ModelAdapter):
     # -- capabilities
     def queries(self, layer: int, hidden: Tensor, positions: Tensor, *, dtype: torch.dtype) -> Tensor:
         """The effective queries [B, H, Q, hd] of ``layer`` for attention inputs ``hidden`` at ``positions``
-        (q_proj -> q_norm -> RoPE -> query scale); in the model dtype exactly the query the model attends with."""
+        (q_proj -> q_norm -> RoPE, or RoPE -> q_norm, -> query scale); in the model dtype exactly the query the model
+        attends with."""
         attn = self._layers()[layer].self_attn
         b, q_len, _ = hidden.shape
         q = attn.q_proj(hidden).view(b, q_len, -1, self.head_dim)
-        norm = getattr(attn, "q_norm", None)
-        if norm is not None:
+        norm = getattr(attn, self.family.q_norm, None)
+        after = self.family.norm_after_rope
+        if norm is not None and not after:
             q = norm(q)
         q = q.transpose(1, 2).to(dtype)
         positions = positions.to(q.device)
         q = self.codec.apply(q, positions)
+        if norm is not None and after:
+            q = norm(q).to(dtype)
         if self.family.query_scale:
             params = self.model.config.rope_parameters
             beta = float(params.get("llama_4_scaling_beta") or 0.0)

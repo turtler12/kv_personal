@@ -240,6 +240,86 @@
     "task": "quality"
    }
   },
+  "hy-1.8b__hy3": {
+   "lora_r32_task_bamboo": {
+    "control": "1c95cc1a62029ba6",
+    "control_key": "b957a0f4e05a5a36",
+    "evals": "own_task",
+    "task": "bamboo"
+   },
+   "lora_r32_task_contractnli": {
+    "control": "1424dc0dcd3a73af",
+    "control_key": "1eb271a36fdba00a",
+    "evals": "own_task",
+    "task": "contractnli"
+   },
+   "lora_r32_task_deveval": {
+    "control": "0e5a45b5133288f6",
+    "control_key": "3631d79ea104273d",
+    "evals": "own_task",
+    "task": "deveval"
+   },
+   "lora_r32_task_longhealth": {
+    "control": "e3022b7227c58a47",
+    "control_key": "5fe4e89e83bf7f6b",
+    "evals": "own_task",
+    "task": "longhealth"
+   },
+   "lora_r32_task_qmsum": {
+    "control": "2a444768c4470ddd",
+    "control_key": "64931e326aa0acc8",
+    "evals": "own_task",
+    "task": "qmsum"
+   },
+   "lora_r32_task_quality": {
+    "control": "fe1cecb86e86db28",
+    "control_key": "9f036f0efb89e68b",
+    "evals": "own_task",
+    "task": "quality"
+   },
+   "lora_r3_task_bamboo": {
+    "control": "dcd0feefd20ebbec",
+    "control_key": "550bdeb69bb2c2da",
+    "evals": "own_task",
+    "task": "bamboo"
+   },
+   "lora_r3_task_contractnli": {
+    "control": "ea4566db12a5a644",
+    "control_key": "74aba2323f5f3704",
+    "evals": "own_task",
+    "task": "contractnli"
+   },
+   "lora_r3_task_deveval": {
+    "control": "12c4b477f84d2cfd",
+    "control_key": "581e5eb83ebd3e5d",
+    "evals": "own_task",
+    "task": "deveval"
+   },
+   "lora_r3_task_longhealth": {
+    "control": "2f20856e27387965",
+    "control_key": "1251147d36102529",
+    "evals": "own_task",
+    "task": "longhealth"
+   },
+   "lora_r3_task_qmsum": {
+    "control": "628c210cac34f6b1",
+    "control_key": "6350b3e822c8b6c9",
+    "evals": "own_task",
+    "task": "qmsum"
+   },
+   "lora_r3_task_quality": {
+    "control": "d740074d570e3460",
+    "control_key": "af6c52621f1150d9",
+    "evals": "own_task",
+    "task": "quality"
+   },
+   "lora_smoke": {
+    "control": "db6f380053339d8d",
+    "control_key": "43c9a000c215dbe4",
+    "evals": "own_task",
+    "task": "quality"
+   }
+  },
   "ministral-3b__mistral-128b": {
    "lora_r32_task_bamboo": {
     "control": "1c95cc1a62029ba6",
@@ -2864,6 +2944,386 @@
     "evals": "own_task",
     "method": "ad55f52c9ad39474",
     "run_key": "a15f2537ab290dcc",
+    "task": "quality"
+   }
+  },
+  "hy-1.8b__hy3": {
+   "s1_kgain": {
+    "evals": "selection",
+    "method": "0e491d977576269d",
+    "run_key": "85c04746b32f8cf2",
+    "task": null
+   },
+   "s1_ld200x32k": {
+    "evals": "selection",
+    "method": "4c2f754b141d26ef",
+    "run_key": "a6450f51251b1a15",
+    "task": null
+   },
+   "s1_ld25x256k": {
+    "evals": "selection",
+    "method": "d2025d7eaae974aa",
+    "run_key": "ad090e30ee48e633",
+    "task": null
+   },
+   "s1_nu16": {
+    "evals": "selection",
+    "method": "3c426d677b1a7199",
+    "run_key": "012eb954009a0933",
+    "task": null
+   },
+   "s1_nu28": {
+    "evals": "selection",
+    "method": "156ddca399a7fe57",
+    "run_key": "185fee9fe275e89d",
+    "task": null
+   },
+   "s1_nu8": {
+    "evals": "selection",
+    "method": "5788b56adbf5d557",
+    "run_key": "a00f04c90e6794e9",
+    "task": null
+   },
+   "s1_retr": {
+    "evals": "selection",
+    "method": "e3dbba85129e1334",
+    "run_key": "d6071ebe009148eb",
+    "task": null
+   },
+   "s1_tad_nu2": {
+    "evals": "selection",
+    "method": "f376e4b2b1848d1b",
+    "run_key": "2e708510c4cd0235",
+    "task": null
+   },
+   "s1_tad_nu4": {
+    "evals": "selection",
+    "method": "8859e67d0a19de12",
+    "run_key": "c84b6e036706aac6",
+    "task": null
+   },
+   "s1_tad_nu8": {
+    "evals": "selection",
+    "method": "f68d9a8168acd9a6",
+    "run_key": "5b77804348a02a6f",
+    "task": null
+   },
+   "s1_tad_nuall": {
+    "evals": "selection",
+    "method": "d63adeed9a1a0685",
+    "run_key": "4eb3adf6d91ac285",
+    "task": null
+   },
+   "s1_tad_tok_nu2": {
+    "evals": "selection",
+    "method": "b16174a2c0e69995",
+    "run_key": "c044be3450b7ca0d",
+    "task": null
+   },
+   "s1_tad_tok_nu4": {
+    "evals": "selection",
+    "method": "a64535f1a0aa9990",
+    "run_key": "ed9f3dec056a0cc3",
+    "task": null
+   },
+   "s1_tad_tok_nu8": {
+    "evals": "selection",
+    "method": "48e5d690291fb9a7",
+    "run_key": "2b94030231d93e42",
+    "task": null
+   },
+   "s1_tad_tok_nuall": {
+    "evals": "selection",
+    "method": "f07dc87ed8af93d8",
+    "run_key": "e2470bb8e5c4413b",
+    "task": null
+   },
+   "s1_tok": {
+    "evals": "selection",
+    "method": "cb6341da5e39a2e6",
+    "run_key": "a5aa723412ae5914",
+    "task": null
+   },
+   "s1_tokwin": {
+    "evals": "selection",
+    "method": "f35a7476ef6b01f0",
+    "run_key": "dea6e1c5a982f046",
+    "task": null
+   },
+   "smoke": {
+    "evals": "selection",
+    "method": "de23dd1b6d004a00",
+    "run_key": "401b9d02c3ccbfdc",
+    "task": null
+   },
+   "smoke_tok": {
+    "evals": "selection",
+    "method": "c30e32dc35c33df9",
+    "run_key": "285982a437d6f6c8",
+    "task": null
+   },
+   "sup1k": {
+    "evals": "selection",
+    "method": "94b26f4ddf15581c",
+    "run_key": "9506d7c4598f8353",
+    "task": null
+   },
+   "sup1k_L32k": {
+    "evals": "selection",
+    "method": "f70e2f59ea1fbe21",
+    "run_key": "e251b182df463ae7",
+    "task": null
+   },
+   "sup1k_copy": {
+    "evals": "selection",
+    "method": "f7ec181e1a0372c2",
+    "run_key": "8327b8ab7d28ee31",
+    "task": null
+   },
+   "sup1k_copy_mapq": {
+    "evals": "selection",
+    "method": "8ee090649e7de66b",
+    "run_key": "e524e669f5c66d03",
+    "task": null
+   },
+   "sup1k_copykl": {
+    "evals": "selection",
+    "method": "89a7f1d5c14de8f1",
+    "run_key": "4a645ece5dab8881",
+    "task": null
+   },
+   "sup1k_nu15": {
+    "evals": "selection",
+    "method": "fb5ed8eb90aabe64",
+    "run_key": "c335f1f15f8250b6",
+    "task": null
+   },
+   "sup1k_nu15_p128": {
+    "evals": "selection",
+    "method": "cac6cd723bd4b983",
+    "run_key": "74b90922329abe2b",
+    "task": null
+   },
+   "sup1k_nu15_p128_tok": {
+    "evals": "selection",
+    "method": "0cb4d177b5a19b46",
+    "run_key": "9edd91273c72f18f",
+    "task": null
+   },
+   "sup1k_nu15_tok": {
+    "evals": "selection",
+    "method": "c8ec380314621ee0",
+    "run_key": "efb7c268d8785a75",
+    "task": null
+   },
+   "sup1k_nu16": {
+    "evals": "selection",
+    "method": "baf9fab3c646b00d",
+    "run_key": "3eb751e46d8ee6f1",
+    "task": null
+   },
+   "sup1k_nu16_tok": {
+    "evals": "selection",
+    "method": "ee8b90125d783194",
+    "run_key": "434ade773354944a",
+    "task": null
+   },
+   "sup1k_nu28": {
+    "evals": "selection",
+    "method": "21bdd31fe19d56c0",
+    "run_key": "a59d1f12724923fd",
+    "task": null
+   },
+   "sup1k_qnative": {
+    "evals": "selection",
+    "method": "2eeff137fba971ec",
+    "run_key": "35bfb4e35ed1694f",
+    "task": null
+   },
+   "sup1k_qnative_copykl": {
+    "evals": "selection",
+    "method": "b2d574c9970748ee",
+    "run_key": "87df0c415c0aa2e1",
+    "task": null
+   },
+   "sup1k_retr": {
+    "evals": "selection",
+    "method": "94a0279c3f136112",
+    "run_key": "2b460e3b8e9e719c",
+    "task": null
+   },
+   "sup1k_retr_both": {
+    "evals": "selection",
+    "method": "6c25658ecba1d497",
+    "run_key": "f39a3876cac9378d",
+    "task": null
+   },
+   "sup1k_retr_qnative": {
+    "evals": "selection",
+    "method": "35cd240c099f5558",
+    "run_key": "bca362ca0da34853",
+    "task": null
+   },
+   "sup1k_retr_qnative_copykl": {
+    "evals": "selection",
+    "method": "f6438c8e87b34636",
+    "run_key": "fc8b8ef5e9dcd195",
+    "task": null
+   },
+   "sup1k_s1retr": {
+    "evals": "selection",
+    "method": "7649b6fd99a482bc",
+    "run_key": "a7345980a3da4d36",
+    "task": null
+   },
+   "sup1k_s2": {
+    "evals": "selection",
+    "method": "707dc2040f99ad51",
+    "run_key": "546f23eaa98fa489",
+    "task": null
+   },
+   "sup1k_s2_tok": {
+    "evals": "selection",
+    "method": "cbf3d9de2653f37f",
+    "run_key": "750cfe257dd55d66",
+    "task": null
+   },
+   "sup1k_tad_nu4_p128": {
+    "evals": "selection",
+    "method": "2cce8fd5b7865288",
+    "run_key": "da26fa8813ce6c61",
+    "task": null
+   },
+   "sup1k_tad_nu4_p128_tok": {
+    "evals": "selection",
+    "method": "20aea6b23d63ea39",
+    "run_key": "e1633c86a6e643e2",
+    "task": null
+   },
+   "sup1k_tok": {
+    "evals": "selection",
+    "method": "b605a1269fc70dc2",
+    "run_key": "b259b62e34ac3e0b",
+    "task": null
+   },
+   "sup1k_tok_attn": {
+    "evals": "selection",
+    "method": "c181c4f192385325",
+    "run_key": "7db6ce56aa1a9e07",
+    "task": null
+   },
+   "sup1k_tok_chain": {
+    "evals": "selection",
+    "method": "6086905ccbb9060b",
+    "run_key": "18be001e30f2b38f",
+    "task": null
+   },
+   "sup1k_tok_copy": {
+    "evals": "selection",
+    "method": "c7e81ce3f561ff0e",
+    "run_key": "d4ba7821523033e7",
+    "task": null
+   },
+   "sup1k_tok_copy_r64": {
+    "evals": "selection",
+    "method": "a86732d89d1f5be3",
+    "run_key": "52f04b9c6ee814b3",
+    "task": null
+   },
+   "sup1k_tok_mlp": {
+    "evals": "selection",
+    "method": "7f54427f2b216a34",
+    "run_key": "aea7bc07b1956e12",
+    "task": null
+   },
+   "sup1k_tok_r1": {
+    "evals": "selection",
+    "method": "4e1efff32be4321e",
+    "run_key": "f93d4228ec9aa1ff",
+    "task": null
+   },
+   "sup1k_tok_r64": {
+    "evals": "selection",
+    "method": "28cc5fc9368c5ea7",
+    "run_key": "ff8d91eb7be18b4c",
+    "task": null
+   },
+   "sup1k_tok_tasks": {
+    "evals": "selection",
+    "method": "38af820717ffedeb",
+    "run_key": "50b95c18aa08798f",
+    "task": null
+   },
+   "sup1k_tok_tasks_qn": {
+    "evals": "selection",
+    "method": "7fb8b7aabba4b72c",
+    "run_key": "2ad8e325a6131176",
+    "task": null
+   },
+   "sup1k_tokwin": {
+    "evals": "selection",
+    "method": "3102edd51633f91e",
+    "run_key": "29b0e0d0ed782d56",
+    "task": null
+   },
+   "task_bamboo": {
+    "evals": "own_task",
+    "method": "6187aab6584caef1",
+    "run_key": "d1966c5ec56d6f16",
+    "task": "bamboo"
+   },
+   "task_bcb": {
+    "evals": "own_task",
+    "method": "386add8678f21095",
+    "run_key": "5d6e9a109c207549",
+    "task": "bcb"
+   },
+   "task_bcb_t1024": {
+    "evals": "own_task",
+    "method": "ae8a68f35fdc22c0",
+    "run_key": "0b3e514d5f0e4cbf",
+    "task": "bcb"
+   },
+   "task_contractnli": {
+    "evals": "own_task",
+    "method": "4830cf275dc1b6d5",
+    "run_key": "c652ddae4fc1ef26",
+    "task": "contractnli"
+   },
+   "task_deveval": {
+    "evals": "own_task",
+    "method": "a0bc7274f28e3369",
+    "run_key": "286dab492421ed73",
+    "task": "deveval"
+   },
+   "task_longhealth": {
+    "evals": "own_task",
+    "method": "63f6f2e2bda1cf04",
+    "run_key": "afc2deee1d9ec812",
+    "task": "longhealth"
+   },
+   "task_math500": {
+    "evals": "own_task",
+    "method": "7cdd0b5a39297d64",
+    "run_key": "2f717a51d9ff7773",
+    "task": "math500"
+   },
+   "task_math500_t1024": {
+    "evals": "own_task",
+    "method": "e61e936bf86910c3",
+    "run_key": "5e4585fd0158dad9",
+    "task": "math500"
+   },
+   "task_qmsum": {
+    "evals": "own_task",
+    "method": "5c16f24be4b483b6",
+    "run_key": "c32f8cee6bd7c02a",
+    "task": "qmsum"
+   },
+   "task_quality": {
+    "evals": "own_task",
+    "method": "945f791d6af2769e",
+    "run_key": "b8f01fe55414bda6",
     "task": "quality"
    }
   },
@@ -8594,6 +9054,16 @@
    "sampling": "83dabf8cdea936a0",
    "train": "56980e1f9b52b6c8"
   },
+  "hy-1.8b": {
+   "identity": "4421087387ae2494",
+   "sampling": "647f1211b28ad544",
+   "train": "700267304d6a705e"
+  },
+  "hy3": {
+   "identity": "a67d4321840ea89a",
+   "sampling": "0fce16c46c3db18f",
+   "train": "700267304d6a705e"
+  },
   "ministral-3b": {
    "identity": "6e0863a085d2fa1c",
    "sampling": "09093c573fa7dec0",
@@ -8677,6 +9147,7 @@
   "glm": "1a09d355d8eb6d29",
   "glm-flash-natives": "b6a54c59d13619bb",
   "glm-tok": "29f36134b253a072",
+  "hy3-tok": "d13ab6774b0a6f87",
   "ladder-qwen1.7b": "bb9df27c02ee311c",
   "ladder-qwen1.7b-longctx": "feb1c721738f3a12",
   "mc-loop-8b": "a24cbc5f889115d6",

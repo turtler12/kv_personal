@@ -1,0 +1,19 @@
+# Hunyuan-1.8B-Instruct -> Hy3: one tokenizer fingerprint (the 1.8B on Hy3's tokenizer: same vocab, renamed specials).
+# Mapped arms prefill in the receiver's (hy3) chat format; the source's natives use its own (hy1).
+# GPU layout from pod memory at plan time (--plan prints it): TP 4 on 4x B300 / TP 8 on 8x H200, the 1.8B replicated.
+source = "hy-1.8b"
+receiver = "hy3"
+
+# Data pins: counted in this pair's tokenizer; changing one re-keys every map fitted on it.
+[data]
+pool = "generic-mix-v4-hy3"
+prompts = "generic-selfstudy-v4-hy3"
+
+[backends]
+# "auto" = the model card's pinned OpenRouter endpoint, else local hf; choice evals always score natives on hf.
+# auto: Hy3's answers + generate-eval natives on OpenRouter GMICloud bf16 (paid); the 1.8B + choice evals on local hf.
+answers = "auto"
+natives = { "hy-1.8b" = "auto", "hy3" = "auto" }
+
+[speed]
+moments_device = "cpu"   # the GPU-validated staged host path of fast-moments

@@ -1,0 +1,28 @@
+# Hy3 (hy_v3): GQA 8 KV heads x 128 (q / k RMSNorm before half-split RoPE, theta 11158840), MoE 192 experts top-8
+# + 1 shared (layer 0 dense); MTP layer not loaded; bf16.
+label = "Hy3"
+# OpenRouter endpoint (GMICloud bf16, configs/openrouter.toml): backends "auto" runs answers + natives there.
+openrouter = "hy3-gmicloud-bf16"
+hf_id = "tencent/Hy3"
+revision = "a960ebc3da325ba167f069f76c41eb62c9280d22"
+adapter = "gqa"
+adapter_options = {}
+tokenizer_id = "tencent/Hy3"
+tokenizer_revision = "a960ebc3da325ba167f069f76c41eb62c9280d22"
+chat = "hy3"
+# Thinking on = reasoning_effort "high" (card: "high" for complex tasks); thinking off = the template default no_think.
+chat_options = { reasoning_effort = "high" }
+thinking = "toggle"
+seq_prefix = ["<｜hy_begin_of_sentence:opensource｜>"]   # template opens every conversation with BOS; raw docs too
+weights = "bf16"
+fp8_bwd_dtype = "none"
+rope = { k = "half", v = "none" }
+geometry = { layers = 80, kv_heads = 8, head_dim = 128 }
+context_max = 262144          # pinned config max_position_embeddings
+hf_cache = "disk"
+# Sampling = the card's "Recommended parameters" (temperature 0.9, top_p 1.0; generation_config top_k -1 = no cut =
+# top_k 120832, the vocab), both modes.
+sampling.think = { temperature = 0.9, top_p = 1.0, top_k = 120832, min_p = 0.0, presence_penalty = 0.0 }
+sampling.nothink = { temperature = 0.9, top_p = 1.0, top_k = 120832, min_p = 0.0, presence_penalty = 0.0 }
+weight_gb = 590.07            # GB resident as loaded (meta build)
+prefill_chunk = "none"

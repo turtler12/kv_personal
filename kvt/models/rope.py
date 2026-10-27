@@ -23,8 +23,9 @@ if TYPE_CHECKING:
 
     from kvt.models.base import ModelAdapter
 
-STATIC_ROPE_TYPES: tuple[str, ...] = ("default", "linear", "yarn", "llama3", "proportional")
-"""HF rope types whose inverse frequencies do not depend on the sequence length (the codec's allowlist)."""
+STATIC_ROPE_TYPES: tuple[str, ...] = ("default", "linear", "yarn", "llama3", "proportional", "ntk_alpha")
+"""HF rope types whose inverse frequencies do not depend on the sequence length (the codec's allowlist); ``ntk_alpha``
+= HunYuan's "dynamic" with a fixed ``alpha`` (base stretched once, as its rotary module relabels it)."""
 
 _LENGTH_DEPENDENT = {
     "dynamic": "dynamic NTK regrows inv_freq once a position passes max_position_embeddings (and a chunked prefill "
@@ -36,7 +37,7 @@ _LENGTH_DEPENDENT = {
 ROPE_PARAMETER_KEYS: frozenset[str] = frozenset({
     "rope_theta", "rope_type", "type", "factor", "original_max_position_embeddings", "max_position_embeddings",
     "attention_factor", "beta_fast", "beta_slow", "mscale", "mscale_all_dim", "truncate", "low_freq_factor",
-    "high_freq_factor", "partial_rotary_factor", "llama_4_scaling_beta"})
+    "high_freq_factor", "partial_rotary_factor", "llama_4_scaling_beta", "alpha"})
 """``rope_parameters`` keys the codec understands (``type`` = the legacy alias of ``rope_type``; the Llama-4 query
 scale ``llama_4_scaling_beta`` touches queries only, never the cached keys)."""
 
@@ -92,13 +93,14 @@ def check_rope_params(params: dict[str, object], name: str) -> tuple[dict[str, o
     if any(k.startswith("mrope") for k in params):
         raise RopeConfigError(f"{name}: multimodal rope (mrope) {sorted(k for k in params if k.startswith('mrope'))} "
                               "is not supported")
-    rope_type = str(params.get("rope_type", params.get("type", "default")))
+    declared = str(params.get("rope_type", params.get("type", "default")))
+    rope_type = "ntk_alpha" if declared == "dynamic" and params.get("alpha") else declared
     if rope_type in _LENGTH_DEPENDENT:
         raise RopeConfigError(f"{name}: rope_type {rope_type!r} is not static ({_LENGTH_DEPENDENT[rope_type]}); "
                               "RotaryCodec cannot strip it")
     if rope_type not in STATIC_ROPE_TYPES:
         raise RopeConfigError(f"{name}: rope_type {rope_type!r} is not one of {STATIC_ROPE_TYPES}")
-    if "type" in params and str(params["type"]) != rope_type:
+    if "type" in params and str(params["type"]) != declared:
         raise RopeConfigError(f"{name}: rope_parameters type {params['type']!r} != rope_type {rope_type!r}")
     unknown = sorted(set(params) - ROPE_PARAMETER_KEYS)
     if unknown:

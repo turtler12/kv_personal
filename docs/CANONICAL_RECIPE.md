@@ -15,7 +15,7 @@ recipes (`sup1k`, `sup1k_s2`, `sup1k_nu15`, ...) stay defined for finished runs;
 | field | value | note |
 |---|---|---|
 | band | each target (slot, layer) reads the source KV at the `nu` source layers nearest the same relative depth | keys RoPE-free (stripped before, the receiver's RoPE re-applied after) |
-| `nu` | per pair (Qwen3 8; Mistral 16; Qwen3.5 2 blocks; Gemma E2B 15; Gemma E4B type bands nu 4; GLM 8 = the preset's, not swept, kept by the user 2026-10-26) | Qwen3 nu 16 / 28 = tie or worse |
+| `nu` | per pair (Qwen3 8; Mistral 16; Qwen3.5 2 blocks; Gemma E2B 15; Gemma E4B type bands nu 4; GLM 8 = the preset's, not swept, kept by the user 2026-10-26; Hy 8 = the preset's until the user picks from the 2-32 sweep) | Qwen3 nu 16 / 28 = tie or worse |
 | `lam` / `center` / `intercept` | 0.01 / false (uncentered, no bias) / none (GLM-5.3 `index` slot: `auto`, the lower held-out NRMSE of with / without) | |
 | `token_features` | `embed_t_tm1`: the SOURCE input-embedding rows of tokens t and t-1 (t-1 = zeros at a sequence start) | lookups only; no receiver forward on the context |
 | docs | the pair's `generic-mix-v4-*` pool (6 families: code, dialogue, web, puzzle, chat, multichat; 48 docs each); 200 train + 32 select in key order | built per pair with its own tokenizer and chat template (`docs/DATA.md`) |
@@ -43,6 +43,7 @@ recipes (`sup1k`, `sup1k_s2`, `sup1k_nu15`, ...) stay defined for finished runs;
 | GLM-4.7-Flash -> GLM-5.3 | MLA | `sup1k_tok` |
 | Gemma-4-E2B -> Gemma-4-31B | gemma4_kv (sliding + full) | `sup1k_nu15_tok` |
 | Gemma-4-E4B -> Gemma-4-31B | gemma4_kv, type bands | `sup1k_tad_nu4_p128_tok` (trained; best step = what patience 4 keeps) |
+| Hunyuan-1.8B -> Hy3 | GQA (Hy3: GQA + MoE) | `sup1k_tok` (nu OPEN: the user picks from the sweep, `docs/HY3.md`) |
 
 Task-specific maps (Qwen3 only) keep the non-token recipe.
 
@@ -104,7 +105,7 @@ off (canonical) and thinking on (`ruler_vt@on`, diagnostic). GLM-5.3 has no thin
 | D18 | pool chats in the receiver template incl. its reasoning block | user | |
 | D19 | self-study docs exclude exactly the pair's stage-1 pool docs (by identity) | user | replaces `web_excluded_rows` |
 | D20 | GLM v2 self-study pin built; its paid answers only when GLM is refit | user | |
-| D21 | ERNIE-only code deleted; a GQA MoE block is refused | user | |
+| D21 | ERNIE-only code deleted; a GQA MoE block is refused | user | refusal superseded by D54 (Hy3) |
 | D22 | CLAUDE.md rewritten; STARTUP.md recreated | user | |
 | D23 | 8 flagged guard constants allowlisted | user | |
 | D24 | thinking-on chat head unified with Gemma's head_think | user | |
@@ -137,3 +138,10 @@ off (canonical) and thinking on (`ruler_vt@on`, diagnostic). GLM-5.3 has no thin
 | D51 | GLM-4.7-Flash -> GLM-5.3: GLM-5.3 samples with its card (`generation_config.json`: T 1.0, top_p 0.95; no top_k = top_k 154,880, the vocab) and reasoning effort Max = the template default, locally and on Z.AI (`effort = "max"`); screen9chat thinking on: ruler / mrcr / locomo / `*_chat` gain `@on` (budget 4096 / retry 8192, MRCR 16384, scored after `</think>`, same items as `@off`); GLM-4.7-Flash natives on local hf (the Venice endpoint is gone) | user (2026-10-26); top_k = vocab: agent default, open | re-keyed every GLM-5.3 key (no GLM results existed); pipeline `glm-tok` |
 | D52 | GLM-4.7-Flash natives on OpenRouter Novita bf16 (`glm4.7-flash-novita-bf16`, unquantised, top_k): all 9 screen9chat `@on` natives, replacing local hf (eager MLA decode on B300 took ~12 h for MRCR / LongBench v2 alone). Its 200k gate skips the longest MRCR / LongBench v2 items for every arm of the pair | user (2026-10-26) | re-keyed the GLM-4.7-Flash native results (hf rows kept on disk, unused) |
 | D53 | GLM-5.3 mapped / native arms may decode on vLLM 0.32.0 (`kvt_vllm`: exported prefix injected by a KV connector, bf16 MLA cache, fp8 ue8m0 indexer cache, vLLM's seeded sampler); its rows go to the SAME result key as the local hf arm, tagged `sampler = vllm-<version>` and `served.engine` | agent default, open (alternative: key the engine) | gates (a)-(d) in `kvt_vllm/gates/README.md` before any eval row; `_reused` never reuses vLLM rows (sampler differs) |
+| D54 | Hunyuan-1.8B-Instruct -> Hy3 (user): a GQA MoE receiver is expert parallel under TP (`kvt.dist.moe`, the GLM path); Hy3 eval decode on kvt TP (paged GQA decode, CUDA graphs, `moe_decode`), not vLLM | user (pair) / agent default (TP decode; vLLM only if TP decode is too slow) | `tests/tp/test_hy3.py` (TP 2 / 4 == TP 1 at 1e-5) |
+| D55 | the 1.8B runs on Hy3's tokenizer (same BPE vocab + merges; 28 special tokens renamed at the same ids) and decodes its natives in its OWN template (`hy1`, written in Hy3's token strings: same ids as its own tokenizer + template); mapped arms and data in `hy3` | agent default, open (the GLM-4.7-Flash / Gemma pattern) | `tests/models/test_chat_hy.py` |
+| D56 | Hy3 samples with its card (T 0.9, top_p 1.0, no top_k = top_k 120,832); thinking on = `reasoning_effort` high (card: "high" for complex tasks), off = the template default no_think; the 1.8B with its generation_config (T 0.7, top_p 0.8, top_k 20) WITHOUT its repetition_penalty 1.05 (no kvt sampling field) | agent default, open | |
+| D57 | the 1.8B answers inside `<answer>...</answer>`: the scored text drops that wrapper (`ChatFormat.answer_tags`) | agent default, open | |
+| D58 | a whole Hy3 chat unit (stage-1 doc) closes its last assistant turn with eos; Hy3's template leaves a final assistant turn open (a prefill) | agent default, open | |
+| D59 | Hy3 answers + natives on OpenRouter GMICloud bf16 (its only bf16 endpoint); probe: thinking off returns no reasoning, on returns it, prompt tokens == kvt's `hy3` render (29 / 26) | agent default (D40 rule) | |
+| D60 | Hunyuan-1.8B normalises keys AFTER RoPE: slot `k` = RoPE stripped from cache / k_norm.weight (exact: RMS is rotation invariant), re-applied as weight * RoPE(slot) | agent (mechanism) | self-check on the tiny model: 5.7e-3 with the division, 1.4e-1 without |

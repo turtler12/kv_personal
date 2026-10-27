@@ -35,7 +35,7 @@ def exactly_one_start(ids: Sequence[int], start: Sequence[int]) -> None:
 STRIPS = ("none", "space", "newlines", "lead_newlines")
 """Text cuts of :meth:`ChatFormat.render`: verbatim | ``str.strip()`` (jinja ``trim``) | ``strip("\\n")`` |
 ``lstrip("\\n")``."""
-BLOCK_WHEN = ("always", "reasoning", "reasoning_or_last")
+BLOCK_WHEN = ("always", "reasoning", "reasoning_or_last", "never")
 
 
 def _strip(text: str, how: str) -> str:
@@ -131,6 +131,7 @@ class ChatFormat:
     past_reasoning: str               # "drop" | "keep" reasoning of turns before the last user message
     merge_users: str | None           # joiner for consecutive user messages (None: separate turns)
     head_think: str | None = None     # head of a thinking-ON turn when it differs from ``head``
+    answer_tags: tuple[str, str] | None = None   # reply wrapper (open, close) the scored text drops
     options: Mapping[str, Mapping[str, str]] = field(default_factory=dict)
     chosen: Mapping[str, str] = field(default_factory=dict)
     think_ids: ThinkIds | None = None  # set by bind()
@@ -259,7 +260,7 @@ class ChatFormat:
 
     def _assistant_text(self, m: Message, *, shown: bool, last: bool) -> str:
         c = _strip(m.content, self.content_strip)
-        block = shown and (self.block_when == "always" or bool(m.reasoning)
+        block = shown and self.block_when != "never" and (self.block_when == "always" or bool(m.reasoning)
                            or (self.block_when == "reasoning_or_last" and last))
         if not block:
             return self.no_think + c
@@ -291,9 +292,13 @@ class ChatFormat:
         return self.head_for(thinking) + content + self.assistant_open(thinking)
 
     def strip_stops(self, text: str) -> str:
-        """``text`` without the stop-token strings."""
+        """``text`` without the stop-token strings (and the ``answer_tags`` wrapper)."""
         for s in self.stop:
             text = text.replace(s, "")
+        if self.answer_tags is not None:
+            open_, close = self.answer_tags
+            text = text.strip()
+            text = text.removeprefix(open_).removesuffix(close).strip("\n")
         return text
 
 
@@ -325,6 +330,16 @@ _GEMMA4_TURNS: dict[str, Any] = dict(
     turn_think=("<|channel>thought\n", "\n<channel|>"), think_strip="none", content_strip="space",
     after_think_strip="none", user_strip="space", block_when="reasoning", no_think="", past_reasoning="drop",
     merge_users=None)
+
+# Hy3: the reasoning mode rides in the system prompt; past reasoning is an empty block. Hunyuan-1.8B (``hy1``, its own
+# template in Hy3's token names: same ids) puts the assistant marker in the user turn, never renders reasoning and
+# wraps replies in <answer>...</answer>. Markers below are Hy3 tokenizer strings.
+_HY_BOS, _HY_USER, _HY_ASSISTANT = ("<｜hy_begin_of_sentence:opensource｜>", "<｜hy_User:opensource｜>",
+                                    "<｜hy_Assistant:opensource｜>")
+_HY_THINK = ("<think:opensource>", "</think:opensource>")
+_HY3_HEAD = _HY_BOS + "<｜reasoning_mode:opensource｜>reasoning_effort:{effort}" + _HY_USER
+_HY3_EOS = "<｜hy_eos:opensource｜>"
+_HY1_EOS = "<｜hy_place▁holder▁no▁2｜>"
 
 FORMATS: dict[str, ChatFormat] = {f.name: f for f in (
     ChatFormat(
@@ -380,6 +395,23 @@ FORMATS: dict[str, ChatFormat] = {f.name: f for f in (
         tail="<turn|>\n<|turn>model\n", think_on="", think_off="", supports_thinking=True, think_open="<|channel>",
         think_close="<channel|>", stop=_GEMMA4_STOP, merge_trailing_space=True,
         reasoning_open="<|channel>thought\n", reasoning_close="<channel|>", reasoning_strip=False, **_GEMMA4_TURNS),
+    ChatFormat(
+        name="hy3", start=(_HY_BOS,), head=_HY3_HEAD.replace("{effort}", "no_think"),
+        head_think=_HY3_HEAD.replace("{effort}", "{reasoning_effort}"), tail=_HY_ASSISTANT, think_on=_HY_THINK[0],
+        think_off="".join(_HY_THINK), supports_thinking=True, think_open=_HY_THINK[0], think_close=_HY_THINK[1],
+        stop=(_HY3_EOS,), merge_trailing_space=True, reasoning_open="", reasoning_close=_HY_THINK[1],
+        reasoning_strip=False, user_open=_HY_USER, user_close="", assistant_end=_HY3_EOS, turn_think=_HY_THINK,
+        think_strip="none", content_strip="none", after_think_strip="none", user_strip="none", block_when="always",
+        no_think="".join(_HY_THINK), past_reasoning="drop", merge_users=None,
+        options={"reasoning_effort": {"high": "high", "low": "low"}}),
+    ChatFormat(
+        name="hy1", start=(_HY_BOS,), head=_HY_BOS + _HY_USER, tail=_HY_ASSISTANT, think_on="",
+        think_off=_HY_THINK[0] + "\n\n" + _HY_THINK[1] + "\n", supports_thinking=True, think_open=_HY_THINK[0],
+        think_close=_HY_THINK[1], stop=(_HY1_EOS, _HY3_EOS), merge_trailing_space=True,
+        reasoning_open=_HY_THINK[0] + "\n", reasoning_close="\n" + _HY_THINK[1] + "\n", reasoning_strip=True,
+        user_open=_HY_USER, user_close=_HY_ASSISTANT, assistant_end=_HY1_EOS, turn_think=_HY_THINK, think_strip="none",
+        content_strip="none", after_think_strip="none", user_strip="none", block_when="never", no_think="",
+        past_reasoning="drop", merge_users=None, answer_tags=("<answer>", "</answer>")),
 )}
 
 

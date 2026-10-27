@@ -339,8 +339,9 @@ def tp_dims(hf_config: PretrainedConfig, weights: str = "bf16") -> TpDims:
     table = 2.0 * val("vocab_size") * hidden * (1 if getattr(text, "tie_word_embeddings", False) else 2)
     experts = next((val(f) for f in _EXPERT_FIELDS if val(f)), 0)
     widths: tuple[tuple[str, int], ...] = (("MLP width", val("intermediate_size")),) if val("intermediate_size") else ()
-    if experts and val("n_shared_experts"):                               # MLA MoE: shared experts column / row cut
-        widths += (("shared-expert width", val("n_shared_experts") * val("moe_intermediate_size")),)
+    shared = val("n_shared_experts") or val("num_shared_experts")
+    if experts and shared:                                                # MoE: shared experts column / row cut
+        widths += (("shared-expert width", shared * val("moe_intermediate_size")),)
     router = experts * hidden * per * layers                              # upper bound: every layer routed
     mt = str(getattr(text, "model_type", "") or "")
     if mt in _MLA_TYPES:

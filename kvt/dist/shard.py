@@ -2,7 +2,7 @@
 
 q / k / v and gate / up are column-parallel, o_proj / down_proj row-parallel; embeddings, head, norms and rotary are
 replicated, so the residual stream and logits are identical on every rank. ``model.config`` keeps the GLOBAL geometry;
-the local one is the :class:`ShardPlan` on ``model._kvt_tp``. MoE blocks are refused."""
+the local one is the :class:`ShardPlan` on ``model._kvt_tp``. MoE blocks are expert parallel (``kvt.dist.moe``)."""
 
 from __future__ import annotations
 
@@ -183,13 +183,16 @@ def _dense_mlp(mlp: nn.Module) -> bool:
 
 
 def refuse_moe(where: str, mlp: nn.Module) -> None:
-    """Refuse a GQA MLP that is not a dense gate / up / down block (an MoE block)."""
-    raise ValueError(f"{where}: {type(mlp).__name__} is not a dense MLP; tensor parallelism of a GQA MoE block is not "
-                     "supported (the expert-parallel path was removed 2026-10-23, docs/MIGRATION.md)")
+    """Refuse a GQA MLP that is neither a dense gate / up / down block nor a transformers MoE block."""
+    raise ValueError(f"{where}: {type(mlp).__name__} is neither a dense MLP nor a transformers MoE block (router "
+                     "gate, fused experts, shared experts); tensor parallelism does not support it")
 
 
 def shard_plan(model: nn.Module, rank: int, world: int) -> ShardPlan:
-    """The cuts of a HF Qwen3 / Ministral3 causal LM for ``rank``: heads and dense-MLP widths."""
+    """The cuts of a HF GQA causal LM for ``rank``: heads, dense-MLP widths, MoE experts (``kvt.dist.moe.moe_cuts``).
+    """
+    from kvt.dist.moe import is_moe, moe_cuts
+
     n_q, n_kv, hd = _text_geometry(model.config)
     q, kv = q_slice(n_q, n_kv, world, rank), kv_slice(n_kv, world, rank)
     cuts: dict[str, tuple[int, slice]] = {}
@@ -209,6 +212,8 @@ def shard_plan(model: nn.Module, rank: int, world: int) -> ShardPlan:
                 if getattr(mlp, proj).bias is not None:
                     cuts[f"{base}.mlp.{proj}.bias"] = (0, inter)
             cuts[f"{base}.mlp.down_proj.weight"] = (1, inter)
+        elif is_moe(mlp):
+            cuts.update(moe_cuts(mlp, f"{base}.mlp", rank, world))
         else:
             refuse_moe(f"{base}.mlp", mlp)
     return ShardPlan(rank=rank, world=world, n_q=n_q, n_kv=n_kv, head_dim=hd, q=q, kv=kv, cuts=cuts)
@@ -237,6 +242,8 @@ def _slice_linear(lin: nn.Linear, rows: slice) -> None:
 def shard_gqa_model(model: nn.Module, *, rank: int | None = None, world: int | None = None) -> ShardPlan | None:
     """Shard ``model`` (real or meta) in place over ``world`` ranks (default: the ``tp`` group) and return its
     :class:`ShardPlan`; world 1 leaves it untouched and returns None."""
+    from kvt.dist.moe import is_moe, narrow_, shard_moe
+
     rank = tp.rank if rank is None else rank
     world = tp.world if world is None else world
     if world == 1:
@@ -265,5 +272,11 @@ def shard_gqa_model(model: nn.Module, *, rank: int | None = None, world: int | N
             if hasattr(mlp, "intermediate_size"):
                 mlp.intermediate_size = inter.stop - inter.start
             mlp.register_forward_pre_hook(_input_hook, with_kwargs=True)
+        elif is_moe(mlp):
+            prefix = f"model.layers.{i}.mlp"
+            for name, (dim, s) in plan.cuts.items():
+                if name.startswith(prefix + "."):
+                    narrow_(model, name, dim, s)
+            shard_moe(mlp, prefix, plan.cuts)
     model._kvt_tp = plan
     return plan

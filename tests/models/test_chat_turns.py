@@ -18,18 +18,19 @@ from tests.models.test_chat import MODEL_OF, _need
 REASONING = "Let me think.\nThe meeting voted 7-2, so two members were against."
 CONTENT = "Two members voted against."
 USER = "Some content.\n\nHow many voted against?"
-ON = ("qwen3", "qwen3_5", "glm4_flash", "glm5")            # formats with a reasoning block
-OFF = ("qwen3", "qwen3_5", "glm4_flash", "glm5", "mistral3")
+ON = ("qwen3", "qwen3_5", "glm4_flash", "glm5", "hy3")     # formats with a reasoning block
+OFF = ("qwen3", "qwen3_5", "glm4_flash", "glm5", "mistral3", "hy3")
 TEMPLATE_KW = {"qwen3": ({"enable_thinking": True}, {"enable_thinking": False}),
                "qwen3_5": ({"enable_thinking": True}, {"enable_thinking": False}),
                "glm4_flash": ({"enable_thinking": True}, {"enable_thinking": False}),
                "glm5": ({"reasoning_effort": "high"}, {"reasoning_effort": "high"}),
-               "mistral3": (None, {"reasoning_effort": "none"})}
+               "mistral3": (None, {"reasoning_effort": "none"}),
+               "hy3": ({"reasoning_effort": "high"}, {"reasoning_effort": "no_think"})}
 
 
 def _fmt(name: str):
     tok = _need(MODEL_OF[name])
-    opts = {"effort": "high"} if name == "glm5" else {}
+    opts = {"effort": "high"} if name == "glm5" else {"reasoning_effort": "high"} if name == "hy3" else {}
     return chat.chat_format(name, opts, tok), tok
 
 
