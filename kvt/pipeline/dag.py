@@ -450,8 +450,11 @@ class _Builder:
         :meth:`eval_tokens`."""
         s = self.frozen.get(str(StepKey(kind, "/".join([*segs, "screen"]))))
         if s is not None and "tokens" in s["args"]:   # type: ignore[operator]
-            return int(s["args"]["tokens"]), _gpus_res(int(s["gpus"]), int(s.get("tp", 1)),   # type: ignore[index,call-overload]
-                                                       bool(s.get("source_tp", False)))
+            tokens = int(s["args"]["tokens"])   # type: ignore[index,call-overload]
+            if arm.backend.kind == "vllm":   # type: ignore[attr-defined]
+                return tokens, _gpu_res(self.served_layout(arm, pair, tokens))
+            return tokens, _gpus_res(int(s["gpus"]), int(s.get("tp", 1)),   # type: ignore[index,call-overload]
+                                     bool(s.get("source_tp", False)))
         tokens, lay = self.eval_tokens(spec, arm, n, pair, tensor_parallel=tensor_parallel)
         return tokens, _gpu_res(lay)
 
@@ -483,12 +486,24 @@ class _Builder:
         fixed = map_gpu_bytes(pair, arm)
         if getattr(arm, "source_backend", None) is not None:   # the source prefills on its server: no weights here
             src = None
+        if arm.backend.kind == "vllm":   # type: ignore[attr-defined]
+            if src is None:
+                return want, self.served_layout(arm, pair, want)
+            src, dec, tensor_parallel = None, src, False   # the server decodes: the source alone, one device
         tokens = self._fit_tokens(src, dec, want, pair, tensor_parallel=tensor_parallel, fixed=fixed)
         if tokens < want:
             over = sum(1 for x in needs if x > tokens)
             self.issue("warning", where, f"{over} item(s) need more than {tokens} tokens, the most this pod holds "
                        f"(window {window}): the step runs the rest, then fails; run it on a bigger pod")
         return tokens, self.gpus_for(src, dec, tokens, False, pair, tensor_parallel=tensor_parallel, fixed=fixed)
+
+    def served_layout(self, arm: object, pair: PairConfig, tokens: int) -> Layout:
+        """The layout of an eval node whose arm decodes on a vLLM server: the HF source + map (no tensor parallel),
+        or one device for the rows + map when the source prefills on a server too."""
+        if getattr(arm, "source_backend", None) is not None or not arm.source:   # type: ignore[attr-defined]
+            return Layout(1, (), (0,), 1.0, "rows + map")
+        return self.gpus_for(None, self.model(arm.source), tokens, False, pair, tensor_parallel=False,  # type: ignore[attr-defined]
+                             fixed=map_gpu_bytes(pair, arm))
 
     def _fit_tokens(self, src: ModelSpec | None, dec: ModelSpec, want: int, pair: PairConfig, *,
                     tensor_parallel: bool, fixed: float = 0.0) -> int:
@@ -747,6 +762,8 @@ class _Builder:
                 api = arm.backend.kind == "openrouter"
                 if api:
                     res, loads = _api_res(arm.backend), ()
+                elif arm.backend.kind == "vllm":   # the server holds the model
+                    res, loads = _cpu_res(2, 4.0), ()
                 else:
                     args["tokens"], res = self.eval_size(kind, segs, spec, arm, n, pair)
                     loads = (dec.name,)

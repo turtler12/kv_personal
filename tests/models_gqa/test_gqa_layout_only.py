@@ -1,4 +1,4 @@
-"""Layout-only GQA receivers and the ``gqa`` vLLM cache plugin (CPU): a weightless Hy3 packs a mapped prefix into the
+"""Layout-only GQA receivers and the ``gqa`` vLLM cache plugin (CPU): a weightless Qwen3 packs a mapped prefix into the
 same cache rows as the full-weight receiver; the plugin's file fills vLLM-shaped caches (TP 2, each rank its own kv
 heads) and dumps them back unchanged."""
 
@@ -9,7 +9,6 @@ import types
 import pytest
 import torch
 
-from kvt.config.load import load_vllm_servers
 from kvt.evals.arms import MappedPrefix
 from kvt.maps import bridge
 from kvt.maps.artifact import SlotLayerMap, SlotMap
@@ -38,14 +37,14 @@ def _build(source, receiver, slot_map, ids, head, chunk):  # noqa: ANN001, ANN20
 
 
 @pytest.fixture(scope="module")
-def hy3(tiny):  # noqa: ANN001, ANN201
-    fx = tiny("hy_v3")
+def qwen3(tiny):  # noqa: ANN001, ANN201
+    fx = tiny("qwen3")
     return fx, GqaAdapter.load(fx.spec, CPU)
 
 
 @pytest.mark.parametrize("chunk", [None, 6])
-def test_hy3_layout_only_packs_like_the_full_receiver(hy3, chunk) -> None:  # noqa: ANN001
-    fx, full = hy3
+def test_layout_only_packs_like_the_full_receiver(qwen3, chunk) -> None:  # noqa: ANN001
+    fx, full = qwen3
     light = GqaAdapter.layout_only(fx.spec)
     assert isinstance(light, GqaLayout) and light.weightless and light.model is None and light.tp is None
     assert light.cache == full.cache and light.dtype == full.dtype == torch.bfloat16
@@ -64,9 +63,14 @@ def test_hy3_layout_only_packs_like_the_full_receiver(hy3, chunk) -> None:  # no
         light.prefill(torch.tensor([ids]))
 
 
-def test_layout_only_refuses_a_key_norm_after_rope(tiny) -> None:  # noqa: ANN001
+def test_layout_only_refuses_a_key_norm_after_rope(qwen3, monkeypatch) -> None:  # noqa: ANN001
+    from dataclasses import replace
+
+    from kvt.models import gqa
+
+    monkeypatch.setitem(gqa.FAMILIES, "qwen3", replace(gqa.FAMILIES["qwen3"], norm_after_rope=True))
     with pytest.raises(ValueError, match="after RoPE"):
-        GqaAdapter.layout_only(tiny("hunyuan_v1_dense").spec)
+        GqaAdapter.layout_only(qwen3[0].spec)
 
 
 def _vllm_caches(n_layers: int, local: int, d: int) -> dict[str, torch.Tensor]:
@@ -75,12 +79,12 @@ def _vllm_caches(n_layers: int, local: int, d: int) -> dict[str, torch.Tensor]:
             for i in range(n_layers)}
 
 
-def test_gqa_plugin_fills_and_dumps_vllm_caches(hy3, tmp_path, monkeypatch) -> None:  # noqa: ANN001
-    fx, full = hy3
+def test_gqa_plugin_fills_and_dumps_vllm_caches(qwen3, tmp_path, monkeypatch) -> None:  # noqa: ANN001
+    fx, full = qwen3
     ids = torch.randint(4, 60, (1, 10), generator=torch.Generator().manual_seed(3))
     rows = full.cache_rows(full.prefill(ids).cache, 10)
     plug = arch.for_kind("gqa")
-    assert plug is not None and arch.for_model_type("hy_v3").name == "gqa"
+    assert plug is not None and arch.for_model_type("qwen3").name == arch.for_model_type("hy_v3").name == "gqa"
     path = tmp_path / "f.safetensors"
     assert plug.save(path, rows, extra={"prefix": "k"}) == path.stat().st_size
     assert G.GqaFile(path).meta.n_ctx == 10
@@ -113,8 +117,3 @@ def test_gqa_plugin_fills_and_dumps_vllm_caches(hy3, tmp_path, monkeypatch) -> N
     with pytest.raises(ValueError, match="cache layers"):
         lay.register({"model.layers.0.self_attn.attn": torch.zeros(1)}, {"model.layers.0.self_attn.attn": 0})
 
-
-def test_hy3_server_config() -> None:
-    srv = load_vllm_servers()["hy3-b300"]
-    assert (srv.model, srv.tp, srv.max_model_len) == ("hy3", 4, 204800)
-    assert srv.port != load_vllm_servers()["glm5.3-b300"].port

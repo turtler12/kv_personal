@@ -47,12 +47,14 @@ if TYPE_CHECKING:
 @dataclass(frozen=True)
 class GqaFamily:
     """What differs between the GQA model types: ``query_scale`` (Llama-4 query scaling after RoPE),
-    ``bos_post_processor`` (BOS prepended when special tokens are asked for), ``graphs`` (CUDA-graphed decode)."""
+    ``bos_post_processor`` (BOS prepended when special tokens are asked for), ``graphs`` (CUDA-graphed decode),
+    ``norm_after_rope`` (cached key = k_norm(RoPE(k)))."""
 
     model_type: str
     query_scale: bool = False
     bos_post_processor: bool = False
     graphs: bool = True
+    norm_after_rope: bool = False
 
 
 FAMILIES: dict[str, GqaFamily] = {f.model_type: f for f in (
@@ -736,7 +738,7 @@ class GqaAdapter(ModelAdapter):
         cache = cls.cache_spec_for(spec, cfg)
         a = GqaLayout.__new__(GqaLayout)
         a.spec, a.model, a.tok, a.cache, a.placement = spec, None, None, cache, Placement(devices=(device,))   # type: ignore[assignment]
-        a.hf_config, a.family, a.prefill_chunk, a.train_mode, a.tp, a.id_remap = cfg, family, None, False, None, None
+        a.hf_config, a.family, a.prefill_chunk, a.train_mode, a.tp = cfg, family, None, False, None
         _n, a.n_heads, a.n_kv, a.head_dim = _geometry(text_config(cfg))
         a.layer_devices = tuple(torch.device(device) for _ in range(cache.n_layers))
         a.codec = RotaryCodec(cache.slot("k").rope, a.head_dim)
