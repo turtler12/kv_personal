@@ -568,6 +568,34 @@ class MlaDsaAdapter(ModelAdapter):
                     layer.update_indexer = lambda new, _i=ix: torch.cat([_i, new], dim=1)
         return cache
 
+    def cache_rows(self, cache: NativeCache, length: int) -> Slots:
+        """Base-class contract: ``latent`` = cache keys, ``rope_k`` = cache values, ``index`` = indexer keys."""
+        out: Slots = {s: [None] * self.cache.n_layers for s in self.cache.slot_names}
+        for i, layer in enumerate(cache.layers):
+            out["latent"][i] = layer.keys[0, 0, :length].detach().cpu()
+            out["rope_k"][i] = layer.values[0, 0, :length].detach().cpu()
+            if i in self._index_layers:
+                k = getattr(layer, "indexer_keys", None)
+                if k is None or k.numel() == 0:
+                    raise ValueError(f"layer {i}: no indexer keys in the cache")
+                out["index"][i] = k[0, :length].detach().cpu()
+        return out
+
+    @classmethod
+    def layout_only(cls, spec: ModelSpec, device: str = "cpu") -> MlaDsaAdapter:
+        """Base-class contract (:class:`MlaDsaLayout`): config, slot geometry and RoPE codecs, no weights."""
+        from kvt.models import registry
+
+        cfg = registry.hf_config(spec)
+        cache = cls.cache_spec_for(spec, cfg)
+        a = MlaDsaLayout()
+        a.spec, a.model, a.cache, a.placement = spec, None, cache, Placement(devices=(device,))   # type: ignore[assignment]
+        a.hf_config, a.prefill_chunk, a.tp = cfg, None, None
+        a.layer_devices = tuple(torch.device(device) for _ in range(cache.n_layers))
+        a._codecs = {s.name: RotaryCodec(s.rope, s.width) for s in cache.slots if s.rope is not None}
+        a._index_layers = frozenset(cache.slot("index").layers) if "index" in cache.slot_names else frozenset()
+        return a
+
     # ---------------------------------------------------------------------------------------------- stage-2 memory
     def stage2_saved_bytes(self) -> tuple[int, int]:
         """(bytes per prefix token, per (prefix, continuation) token pair) that SDPA keeps for backward over all layers
@@ -654,6 +682,42 @@ class MlaDsaAdapter(ModelAdapter):
 
 
 # ------------------------------------------------------------------------------------------------- decode state
+class MlaDsaLayout(MlaDsaAdapter):
+    """A weightless GLM receiver (:meth:`MlaDsaAdapter.layout_only`): packs mapped prefixes on its device, bf16, from
+    the pinned config; every forward raises."""
+
+    weightless: ClassVar[bool] = True
+    hf_config: PretrainedConfig
+
+    @property
+    def input_device(self) -> torch.device:
+        return self.layer_devices[0]
+
+    @property
+    def dtype(self) -> torch.dtype:
+        return torch.bfloat16
+
+    def new_cache(self, batch: int = 1) -> NativeCache:
+        from transformers import DynamicCache
+
+        return DynamicCache(config=self.hf_config)
+
+    def forward(self, *args: Any, **kwargs: Any) -> ForwardOut:
+        raise RuntimeError(f"{self.spec.name}: a layout-only receiver has no weights to run")
+
+    def decoder_layers(self) -> list[nn.Module]:
+        raise RuntimeError(f"{self.spec.name}: a layout-only receiver has no layers")
+
+    def from_slot_stream(self, ranges: Iterator[Slots], *, length: int, dtype: torch.dtype) -> NativeCache:
+        """The cache of consecutive mapped row ranges, each moved to this receiver's device as it arrives (the
+        source devices hold one range at a time)."""
+        from kvt.maps.bridge import _joined
+
+        dev = self.layer_devices[0]
+        parts = [{k: [None if x is None else x.to(dev) for x in per] for k, per in r.items()} for r in ranges]
+        return self.from_slots(_joined(parts), positions=torch.arange(length), dtype=dtype, frozen=False)
+
+
 class _Window:
     """What one decode-state forward reads / writes: slot ``rows`` [n, 1], written ``cols`` [n, T] (any device), the
     read ``view`` and ``width``."""

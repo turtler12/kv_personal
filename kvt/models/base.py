@@ -259,6 +259,9 @@ class ModelAdapter(ABC):
     SLOT_SCHEME: ClassVar[str]
     left_padded_batches: ClassVar[bool] = True
     token_features: ClassVar[bool] = False
+    weightless: ClassVar[bool] = False
+    """A :meth:`layout_only` receiver: packs mapped prefixes (``from_slots``) but never runs a forward; its native
+    head rows come from the head store (``kvt.maps.bridge.native_head_slots``)."""
 
     spec: ModelSpec
     model: nn.Module
@@ -322,6 +325,16 @@ class ModelAdapter(ABC):
     def from_slots(self, slots: Slots, *, positions: Tensor, dtype: torch.dtype, frozen: bool) -> NativeCache:
         """Re-apply RoPE at token ``positions``, cast to ``dtype`` and place layers on their devices. ``frozen=True`` =
         grad-carrying immutable prefix (stage 2); False = a plain cache (eval)."""
+
+    @classmethod
+    def layout_only(cls, spec: ModelSpec, device: str = "cpu") -> ModelAdapter:
+        """A :attr:`weightless` receiver of ``spec`` on ``device`` from its config alone (no weights loaded)."""
+        raise NotImplementedError(f"{cls.__name__}: no layout-only receiver")
+
+    def cache_rows(self, cache: NativeCache, length: int) -> Slots:
+        """Rows [0, length) of batch row 0 of a native cache as stored (RoPE applied): slot -> per layer [T, width]
+        on CPU (None where the layer has no such slot)."""
+        raise NotImplementedError(f"{type(self).__name__}: no cache_rows")
 
     def capture_slots(self, ids: Tensor, *, stride: int = 1, chunk: int | None = None) -> Slots:
         """Stage-1 capture of unpadded ``ids`` [B, T]: RoPE-free slots of one prefill at positions 0..T-1, every

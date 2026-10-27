@@ -91,3 +91,7 @@ def tokenizer_fingerprint(tok: PreTrainedTokenizerBase) -> str:
     added = sorted((int(i), str(t.content), bool(t.special)) for i, t in (tok.added_tokens_decoder or {}).items())
     vocab = sorted((str(t), int(i)) for t, i in tok.get_vocab().items())
     return h16({"vocab": vocab, "added": added, "backend": pieces})
+
+def layout_only(spec: ModelSpec, device: str = "cpu") -> ModelAdapter:
+    """A weightless receiver of ``spec`` (``ModelAdapter.layout_only``): packs mapped prefixes from its config alone."""
+    return adapter_class(spec.adapter).layout_only(spec, device)

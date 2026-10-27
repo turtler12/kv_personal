@@ -10,6 +10,7 @@ from __future__ import annotations
 import weakref
 from collections.abc import Callable, Collection, Iterator, Mapping, Sequence
 from dataclasses import dataclass
+from pathlib import Path
 from typing import TYPE_CHECKING, TypeAlias
 
 import torch
@@ -23,8 +24,8 @@ if TYPE_CHECKING:
 
 Mapper: TypeAlias = "SlotMap | Callable[[Slots], Slots]"
 
-__all__ = ["HeadRows", "Mapper", "head_rows", "map_chunked", "map_slots", "mapped_cache", "mapped_prefix",
-           "native_head_slots", "packed_source_slots", "source_slots", "stacked"]
+__all__ = ["HeadRows", "Mapper", "head_path", "head_rows", "load_head_slots", "map_chunked", "map_slots", "mapped_cache",
+           "mapped_prefix", "native_head_slots", "packed_source_slots", "save_head_slots", "source_slots", "stacked"]
 
 
 def source_slots(source: ModelAdapter, ids: Tensor, *, stride: int = 1) -> Slots:
@@ -125,6 +126,8 @@ def native_head_slots(receiver: ModelAdapter, head: Sequence[int]) -> Slots:
     if not key:
         raise ValueError("native_head_slots: an empty head")
     memo = _HEADS.setdefault(receiver, {})
+    if key not in memo and getattr(receiver, "weightless", False):
+        memo[key] = load_head_slots(receiver, key)
     if key not in memo:
         names = [s.name for s in receiver.cache.slots if getattr(s, "mapped", True)]
         # a hybrid decoder may run with input recording off; to_slots below needs it on
@@ -146,6 +149,55 @@ def native_head_slots(receiver: ModelAdapter, head: Sequence[int]) -> Slots:
                 raise ValueError(f"native head: slot {name} layers {short} hold fewer than the {len(key)} head rows")
         memo[key] = {n: [None if x is None else x.detach() for x in got[n]] for n in names}
     return memo[key]
+
+
+HEADS_CMD = "python -m kvt.gen.vllm heads --model {model}"
+
+
+def head_path(receiver: ModelAdapter, head: Sequence[int]) -> Path:
+    """The head store file of ``head`` on ``receiver`` (hot disk; keyed by identity, head ids, dtype, slot scheme)."""
+    from kvt import paths
+    from kvt.config.keys import h16
+
+    key = h16({"receiver": receiver.spec.identity(), "head": [int(i) for i in head], "dtype": str(receiver.dtype),
+               "scheme": getattr(receiver, "SLOT_SCHEME", type(receiver).__name__)})
+    return paths.hot(f"heads/{receiver.spec.name}/{key}.safetensors")
+
+
+def save_head_slots(receiver: ModelAdapter, head: Sequence[int]) -> Path:
+    """Write :func:`native_head_slots` of a loaded ``receiver`` to its head store file."""
+    from safetensors.torch import save_file
+
+    slots = native_head_slots(receiver, head)
+    path = head_path(receiver, head)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tensors = {f"{n}.{i}": x.detach().cpu().contiguous() for n, per in slots.items() for i, x in enumerate(per)
+               if x is not None}
+    tmp = path.with_name(path.name + ".tmp")
+    save_file(tensors, str(tmp), metadata={"head": ",".join(str(int(i)) for i in head),
+                                           "layers": str(receiver.cache.n_layers), "slots": ",".join(slots)})
+    tmp.replace(path)
+    return path
+
+
+def load_head_slots(receiver: ModelAdapter, head: Sequence[int]) -> Slots:
+    """The stored native head slots of ``head`` for a weightless ``receiver``; FileNotFoundError names the command
+    that computes them."""
+    from safetensors import safe_open
+
+    path = head_path(receiver, head)
+    if not path.is_file():
+        raise FileNotFoundError(f"{receiver.spec.name}: no stored native head rows for head {list(head)} ({path}); "
+                                f"compute them with the real weights first: {HEADS_CMD.format(model=receiver.spec.name)}")
+    with safe_open(str(path), framework="pt", device="cpu") as f:
+        meta = f.metadata() or {}
+        if meta.get("head") != ",".join(str(int(i)) for i in head):
+            raise ValueError(f"{path}: stored for head {meta.get('head')}, not {list(head)}")
+        out: Slots = {n: [None] * int(meta["layers"]) for n in meta["slots"].split(",")}
+        for name in f.keys():
+            slot, layer = name.rsplit(".", 1)
+            out[slot][int(layer)] = f.get_tensor(name)
+    return out
 
 
 def head_rows(receiver: ModelAdapter, ids: Tensor, head: Sequence[int] | None) -> HeadRows | None:
