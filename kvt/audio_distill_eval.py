@@ -232,6 +232,15 @@ def _apply_adapter(model: Any, adapter_dir: Path) -> Any:
     return model if result is None else result
 
 
+def _set_adapter_enabled(model: Any, enabled: bool) -> None:
+    """Enable LoRA updates only for task families covered by adapter training."""
+    for module in model.modules():
+        if hasattr(module, "lora_A") and hasattr(module, "lora_B") and hasattr(module, "scaling"):
+            if not hasattr(module, "_audio_distill_scaling"):
+                module._audio_distill_scaling = float(module.scaling)
+            module.scaling = module._audio_distill_scaling if enabled else 0.0
+
+
 def _bootstrap(values: Sequence[float], samples: int, seed: int) -> dict[str, float | None]:
     if not values:
         return {"low": None, "high": None}
@@ -301,6 +310,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--teacher-jsonl", type=Path, action="append", required=True,
                         help="Merged teacher capture JSONL; repeat for multiple files")
     parser.add_argument("--adapter-dir", type=Path, help="Trainer output directory; omit for the base-model arm")
+    parser.add_argument(
+        "--adapter-task-gate",
+        choices=("all", "mcq"),
+        default="all",
+        help="apply the adapter to every row or only to MCQ rows, preserving base behavior on unseen QA tasks",
+    )
     parser.add_argument("--output-jsonl", type=Path, required=True)
     parser.add_argument("--summary-json", type=Path, required=True)
     parser.add_argument("--split", action="append", default=[], help="Split to evaluate; repeatable")
@@ -354,6 +369,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         for index, row in enumerate(rows):
             choices = _choices(row)
             task = _task(row, choices)
+            if args.adapter_dir:
+                _set_adapter_enabled(model, args.adapter_task_gate == "all" or task == "mcq")
             gold, teacher = _gold(row), _teacher_text(row)
             teacher_answer = str(_nested_first(row, ("teacher_prediction",), teacher))
             prediction = _generate(model, tokenizer, row, args.device, args.max_new_tokens)
@@ -398,6 +415,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     summary = {
         "model": {"name": MODEL_NAME, "model_id": MODEL_ID, "revision": MODEL_REVISION},
         "mode": "adapter" if args.adapter_dir else "base",
+        "adapter_task_gate": args.adapter_task_gate if args.adapter_dir else None,
         "adapter_dir": str(args.adapter_dir.resolve()) if args.adapter_dir else None,
         "teacher_jsonl": [str(path.resolve()) for path in args.teacher_jsonl],
         "requested_splits": args.split,
