@@ -808,11 +808,20 @@ def _with_layout(res: Resources, gpus: int, tp: int) -> Resources:
 
 
 def served_gb() -> dict[int, float]:
-    """GB per GPU id the live vLLM servers of this host hold (``kvt.gen.vllm.reserved_gpu_bytes``); {} when none."""
-    from kvt.gen.vllm import reserved_gpu_bytes
+    """GB per GPU id the processes of this host's live vLLM servers use (``nvidia-smi``; the server's process group,
+    so CUDA contexts and NCCL buffers count too); {} when none."""
+    from kvt.gen.vllm import served_pgids
 
-    total = {int(i): int(mib) << 20 for i, mib in smi("index,memory.total") if i.strip().isdigit()}
-    return {g: b / 2**30 for g, b in reserved_gpu_bytes(lambda i: total.get(i, 0)).items()}
+    groups = served_pgids()
+    if not groups:
+        return {}
+    index = {uuid: int(i) for i, uuid in smi("index,uuid") if i.strip().isdigit()}
+    out: dict[int, float] = {}
+    for uuid, pid, mib in smi("gpu_uuid,pid,used_memory", what="compute-apps"):
+        with contextlib.suppress(ValueError, OSError):
+            if os.getpgid(int(pid)) in groups and uuid in index:
+                out[index[uuid]] = out.get(index[uuid], 0.0) + float(mib) / 1024
+    return out
 
 
 def gpu_used_gb(count: int, parent: str | None) -> dict[int, float]:

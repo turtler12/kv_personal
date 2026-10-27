@@ -33,7 +33,7 @@ if TYPE_CHECKING:
 
     from kvt.models.base import ModelAdapter
 
-__all__ = ["RUN_ENV", "PrefixProducer", "ServerMismatch", "VllmGenerator", "reserved_gpu_bytes", "run_dir",
+__all__ = ["RUN_ENV", "PrefixProducer", "ServerMismatch", "VllmGenerator", "served_pgids", "run_dir",
            "served_record"]
 
 log = logging.getLogger(__name__)
@@ -67,21 +67,17 @@ def _alive(pid: str | None) -> bool:
         return False
 
 
-def reserved_gpu_bytes(total: Callable[[int], int]) -> dict[int, int]:
-    """GPU id -> bytes the live vLLM servers of this host hold (``gpu_memory_utilization`` of ``total(id)``)."""
+def served_pgids() -> set[int]:
+    """Process groups of this host's live vLLM servers (``served.json`` pids)."""
     root = paths.vllm_run_root()
-    out: dict[int, int] = {}
+    out: set[int] = set()
     for path in sorted(root.glob(f"*/{SERVED}")) if root.is_dir() else ():
         try:
-            rec = json.loads(path.read_text())
+            pid = json.loads(path.read_text()).get("pid")
+            if _alive(pid):
+                out.add(os.getpgid(int(pid)))
         except (OSError, ValueError):
             continue
-        if not _alive(rec.get("pid")):
-            continue
-        for d in str(rec.get("devices", "")).split(","):
-            if d.strip():
-                i = int(d)
-                out[i] = out.get(i, 0) + int(float(rec["gpu_memory_utilization"]) * total(i))
     return out
 
 

@@ -159,10 +159,10 @@ def _last_line(tail: str, *, error: bool = False) -> str | None:
     return lines[-1][:240] if lines else None
 
 
-def smi(fields: str, timeout: float = 10) -> list[list[str]]:
-    """``nvidia-smi --query-gpu=<fields>`` rows split on commas (no CUDA context); [] when unreadable."""
+def smi(fields: str, timeout: float = 10, what: str = "gpu") -> list[list[str]]:
+    """``nvidia-smi --query-<what>=<fields>`` rows split on commas (no CUDA context); [] when unreadable."""
     try:
-        out = subprocess.run(["nvidia-smi", f"--query-gpu={fields}", "--format=csv,noheader,nounits"],
+        out = subprocess.run(["nvidia-smi", f"--query-{what}={fields}", "--format=csv,noheader,nounits"],
                              capture_output=True, text=True, timeout=timeout, check=True).stdout
     except (OSError, subprocess.SubprocessError):
         return []
