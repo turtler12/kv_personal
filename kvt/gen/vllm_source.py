@@ -41,13 +41,14 @@ def snapshot(spec: ModelSpec) -> Path:
 
 
 def _spec_tokenizer(spec: ModelSpec) -> Path:
-    """The directory holding ``spec``'s pinned ``tokenizer.json``."""
+    """The directory holding ``spec``'s pinned tokenizer files (``tokenizer_id@tokenizer_revision``)."""
     if Path(spec.tokenizer_id).is_dir():
         return Path(spec.tokenizer_id)
-    from huggingface_hub import hf_hub_download
+    from huggingface_hub import snapshot_download
 
-    return Path(hf_hub_download(spec.tokenizer_id, "tokenizer.json", revision=spec.tokenizer_revision,
-                                cache_dir=str(paths.weights_cache(spec.hf_cache)))).parent
+    return Path(snapshot_download(spec.tokenizer_id, revision=spec.tokenizer_revision,
+                                  cache_dir=str(paths.weights_cache(spec.hf_cache)),
+                                  allow_patterns=["tokenizer*", "special_tokens_map.json", "chat_template*"]))
 
 
 def embedding(spec: ModelSpec, device: str | torch.device = "cpu") -> Tensor:
