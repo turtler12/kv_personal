@@ -1,0 +1,122 @@
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+from types import ModuleType
+
+import pytest
+
+from kvt.task_sdk import TaskAdapterProject
+from kvt.task_train import TaskTrainingPlan, VARIANT_METHODS
+
+
+def configs(_bench: str):
+    return {name: {"method": name, "base": {"corpus": "task:toy"}} for name in ("ridge", "heterofold", "kvlingo")}
+
+
+class FakeRunner:
+    def __init__(self, fail: str | None = None):
+        self.ids: list[str] = []
+        self.fail = fail
+
+    def __call__(self, command, *, cwd, env):
+        assert Path(cwd).exists()
+        assert isinstance(env, dict)
+        self.ids.append(command.id)
+        return {"returncode": 7 if command.id == self.fail else 0}
+
+
+def test_variant_ladder_and_explicit_commands(tmp_path):
+    assert tuple(VARIANT_METHODS) == ("B0", "B1", "B2", "B3", "B4")
+    counts = []
+    for variant in VARIANT_METHODS:
+        plan = TaskTrainingPlan(tmp_path / variant, "toy", variant=variant, python="python", config_factory=configs, trace_counts={"train": 3, "val": 2})
+        commands = plan.commands()
+        counts.append(len(commands))
+        assert commands[0].argv == ("python", "-m", "kvt.taskdata", "build", "toy")
+        assert {command.phase for command in commands[:4]} == {"corpus", "traces"}
+        for command in commands[4:]:
+            assert "--run-config" in command.argv
+            config = Path(command.config)
+            assert config.exists()
+            assert json.loads(config.read_text())["method"] in VARIANT_METHODS[variant]
+    assert counts == [4, 5, 6, 6, 7]
+
+
+def test_fake_runner_resume_log_manifest_and_status(tmp_path):
+    plan = TaskTrainingPlan(tmp_path, "toy", variant="B1", config_factory=configs, trace_counts={"train": 3, "val": 2})
+    runner = FakeRunner()
+    first = plan.run(runner)
+    assert all(result.state == "succeeded" for result in first)
+    assert len(runner.ids) == 5
+    assert plan.status()["complete"] is True
+
+    second_runner = FakeRunner()
+    second = plan.run(second_runner, resume=True)
+    assert not second_runner.ids
+    assert all(result.state == "skipped" for result in second)
+    records = [json.loads(line) for line in plan.log_path.read_text().splitlines()]
+    assert len(records) == 5
+    manifest = json.loads(plan.manifest_path.read_text())
+    assert {entry["path"] for entry in manifest["files"]} == {"commands.jsonl", "configs/toy-ridge.json"}
+
+
+def test_failure_stops_and_is_resumable(tmp_path):
+    plan = TaskTrainingPlan(tmp_path, "toy", variant="B1", config_factory=configs, trace_counts={"train": 3, "val": 2})
+    failed = plan.run(FakeRunner("trace:toy:train"))
+    assert failed[-1].state == "failed"
+    resumed_runner = FakeRunner()
+    resumed = plan.run(resumed_runner)
+    assert [result.state for result in resumed[:2]] == ["skipped", "skipped"]
+    assert resumed_runner.ids[0] == "trace:toy:train"
+    assert plan.status()["complete"] is True
+
+
+def test_dry_run_records_workflow_without_calling_runner(tmp_path):
+    plan = TaskTrainingPlan(tmp_path, "toy", variant="B3", config_factory=configs, trace_counts={"train": 3, "val": 2})
+    runner = FakeRunner()
+    results = plan.run(runner, dry_run=True)
+    assert not runner.ids
+    assert all(result.state == "dry-run" and "python" in result.detail for result in results)
+    assert plan.status()["complete"] is False
+
+
+def test_project_jsonl_lifecycle_and_package(tmp_path):
+    source = tmp_path / "input.jsonl"
+    source.write_text('{"id":"a","context":"doc","question":"q"}\n{"id":"b","context":"doc2"}\n')
+    project = TaskAdapterProject.from_jsonl(tmp_path / "project", source, name="demo", bench="toy",
+                                            variant="B1", config_factory=configs, trace_counts={"train": 3, "val": 2})
+    assert project.status()["stage"] == "ingested"
+    project.prepare()
+    runner = FakeRunner()
+    project.train(runner)
+    package = project.package()
+    assert (package / "task.jsonl").exists()
+    assert (package / "manifest.json").exists()
+    reopened = TaskAdapterProject.open(project.root, config_factory=configs, trace_counts={"train": 3, "val": 2})
+    assert reopened.spec.name == "demo"
+    assert reopened.status()["stage"] == "packaged"
+
+
+def test_optional_project_and_eval_hooks_are_lazy(tmp_path, monkeypatch):
+    project_module = ModuleType("kvt.task_project")
+    eval_module = ModuleType("kvt.task_eval")
+    calls = []
+    project_module.prepare_project = lambda project, **kw: calls.append(("prepare", project.spec.name, kw)) or {"ok": 1}
+    eval_module.evaluate = lambda project, **kw: calls.append(("evaluate", project.spec.name, kw)) or {"score": .5}
+    monkeypatch.setitem(sys.modules, "kvt.task_project", project_module)
+    monkeypatch.setitem(sys.modules, "kvt.task_eval", eval_module)
+
+    project = TaskAdapterProject.create(tmp_path, name="hooks", bench="toy", variant="B0", config_factory=configs, trace_counts={"train": 3, "val": 2})
+    project.prepare(seed=3)
+    assert project.evaluate(split="test") == {"score": .5}
+    assert calls == [("prepare", "hooks", {"seed": 3}), ("evaluate", "hooks", {"split": "test"})]
+
+
+def test_jsonl_rejects_non_objects(tmp_path):
+    source = tmp_path / "bad.jsonl"
+    source.write_text("[]\n")
+    project = TaskAdapterProject.create(tmp_path / "project", name="bad", bench="toy", config_factory=configs, trace_counts={"train": 3, "val": 2})
+    with pytest.raises(ValueError, match="not an object"):
+        project.ingest_jsonl(source)
