@@ -727,8 +727,9 @@ class Runner:
         """Mark GPUs holding more than :data:`FOREIGN_GB` without a step of ours as busy."""
         assert self.gpu_probe is not None
         used = self.gpu_probe(self.sched.gpus, os.environ.get("CUDA_VISIBLE_DEVICES"))
+        served = served_gb()   # a live vLLM server's share is ours: steps on it run beside it
         mine = {g for c in self.children.values() for g in c.gpus}
-        busy = {g for g, gb in used.items() if gb > FOREIGN_GB and g not in mine}
+        busy = {g for g, gb in used.items() if gb - served.get(g, 0.0) > FOREIGN_GB and g not in mine}
         if busy != self.sched.foreign:
             self.event(None, "gpus_busy", {"gpus": sorted(busy), "used_gb": {str(g): round(used[g], 1) for g in busy}})
         self.sched.foreign = busy
@@ -802,6 +803,14 @@ def launch_res(node: Node, wide: tuple[int, int] | None) -> Resources:
 def _with_layout(res: Resources, gpus: int, tp: int) -> Resources:
     return Resources(gpus=gpus, cpu_threads=8 * gpus, host_ram_gb=float(32 * gpus), tokens=res.tokens, tp=tp,
                      source_tp=res.source_tp and tp > 1)
+
+
+def served_gb() -> dict[int, float]:
+    """GB per GPU id the live vLLM servers of this host hold (``kvt.gen.vllm.reserved_gpu_bytes``); {} when none."""
+    from kvt.gen.vllm import reserved_gpu_bytes
+
+    total = {int(i): int(mib) << 20 for i, mib in smi("index,memory.total") if i.strip().isdigit()}
+    return {g: b / 2**30 for g, b in reserved_gpu_bytes(lambda i: total.get(i, 0)).items()}
 
 
 def gpu_used_gb(count: int, parent: str | None) -> dict[int, float]:
