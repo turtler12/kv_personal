@@ -114,6 +114,12 @@ A generation backend like `hf` / `openrouter`: `vllm:<server>` (a `configs/vllm.
   `KvtInjectConnector` loads it; the receiver architecture needs a `kvt_vllm.arch` plugin (`mla_dsa` today).
 * Check the cache is used: `curl -s :<port>/metrics | grep external_prefix_cache_hits_total` grows by each mapped
   request's context; a mapped arm scoring like the receiver's native means its prefix was not injected.
+* Source prefill on vLLM too: `source_backend = "vllm:<server>"` on a job (or `backends.source` on the pair), a
+  TP 1 server of the SOURCE (`glm4.7-flash-h200`). The mapped step then loads no source weights (map + embedding
+  table only); per document it asks the server once (`max_tokens = 1`, `kvt_capture`), the connector writes the
+  source's KV rows to the server's run dir after the prefill, and kvt maps them exactly as an HF capture
+  (`kvt.gen.vllm_source.VllmSource`). The step must run on the server's host. Same keys; rows record
+  `served.source_engine`. Gate first: `kvt_vllm/gates/README.md` "Source prefill on vLLM".
 
 ## Storage
 
