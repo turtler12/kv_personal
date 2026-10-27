@@ -105,3 +105,42 @@ model's HF `model_type` in the plugin's `model_types` (GLM-4.7-Flash: `mla` in `
 returns `k` with its rope dims in HF order and `v`). Add a TP 1 `configs/vllm.toml` server for it, then run
 `source_gate.py` on a mapped step of a pair with that source. Maps reading a slot vLLM does not keep (hidden states,
 pre-RoPE keys, fp8 indexer keys) are refused by `VllmSource.check_map` before anything is built.
+
+## Gemma-4-31B receiver on vLLM (`gemma4` plugin)
+
+Mapped arms whose receiver is `gemma-4-31b` decode on server `gemma-4-31b-h200` (`configs/vllm.toml`: GPU 1, TP 1,
+port 8102). The plugin (`kvt_vllm/gemma4.py`) writes the 10 full layers' rows for every prefix position and the 50
+sliding layers' last W - 1 = 1023 (vLLM's sliding group holds null blocks before the window). The gate needs one free
+H200 for kvt's HF prefill (phase A) and then the server's GPU; nothing else may hold them.
+
+```
+cd $CODE                                     # a checkout of the branch under test (pod.sh deploy or git checkout)
+KVT=/root/kvt/_hot/venv/bin/python; VLLM=/root/venv-vllm/bin/python
+source scripts/env.sh                        # KVT_HOT, HF_HUB_CACHE, ... as for `kvt step`
+G=/dev/shm/kvt_vllm/g31-gates
+# 0. CPU (no GPU): the connector + gemma4 plugin on vLLM's base class (two cache groups, null blocks, dump)
+CUDA_VISIBLE_DEVICES= $VLLM kvt_vllm/gates/connector_check.py                  # -> "connector check OK"
+# 1. weights (61 GB into /dev/shm/hf-hub) once per pod
+/root/kvt/_hot/venv/bin/kvt weights --model gemma-4-31b
+# 2. phase A (kvt, real weights, GPU 0): head rows for mapped arms + kvt's native cache rows of 4 doc prompts
+CUDA_VISIBLE_DEVICES=0 $KVT kvt_vllm/gates/gemma4_prep.py --model gemma-4-31b --dir $G
+# 3. the server (GPU 1; ~5-10 min to /health); its log names the attention backend and the KV cache groups
+scripts/vllm_serve.sh start gemma-4-31b-h200
+grep -E "KvtInjectConnector|Gemma4 model has heterogeneous|attention backend|block_size" \
+  /dev/shm/kvt_vllm/gemma-4-31b-h200/server.log | head -20
+# 4. phase B: native vs injected greedy decode, zeroed-row controls, read-back -> $G/gate.json
+$KVT kvt_vllm/gates/gemma4_server.py --dir $G --port 8102 --model gemma-4-31b
+scripts/vllm_serve.sh stop gemma-4-31b-h200    # when done
+```
+
+Per prompt `gemma4_server.py` prints one line; `pass` = all of:
+* `counter_delta == n_ctx`: `external_prefix_cache_hits_total` grew by the whole injected prefix;
+* `injected_readback.bit_equal`: the injected request's rows dumped after its step equal kvt's file bit for bit (every
+  full-layer position, every sliding-layer tail position, both cache groups);
+* `zero_full_agree < identical_prefix` and `zero_sliding_agree < identical_prefix`: injecting the same file with the
+  full (resp. sliding) layers zeroed changes the greedy decode earlier, so both groups are read from the injection.
+
+Reported next to it (judge, don't gate): `identical_prefix` / `identical` / `*_dlogprob` of the injected decode vs
+vLLM's own native decode of the same prompt (kvt's HF rows differ from vLLM's by kernel rounding), and `vllm_vs_kvt`
+(per layer type, worst relative error of vLLM's own prefill rows vs kvt's; bf16 noise ~1e-2 expected).
+A mapped arm then runs with `mapped = "vllm:gemma-4-31b-h200"` on its job (the heads stored in step 2 serve it).

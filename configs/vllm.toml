@@ -53,5 +53,17 @@ gpu_memory_utilization = 0.25
 max_model_len = 40960
 inflight = 4
 shm_gb = 16
+
+# Gemma-4-31B as a receiver on one H200 (GPU 1, TP 1): bf16 text weights ~61 GB; the bf16 cache holds the 10 full
+# layers' K + V for every position (80 KB per token) and the 50 sliding layers' last 1024 positions per request (the
+# hybrid allocator frees older sliding blocks), so one 256k-token request fits. kvt_vllm.gemma4 fills both cache groups.
+["gemma-4-31b-h200"]
+model = "gemma-4-31b"
+port = 8102
+devices = [1]
+gpu_memory_utilization = 0.90
+max_model_len = 262144
+inflight = 8
+shm_gb = 64
 build_chunk = 4096
 attempts = 4

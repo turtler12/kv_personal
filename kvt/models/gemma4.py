@@ -923,14 +923,19 @@ class Gemma4Adapter(ModelAdapter):
         cols = len(lay.sliding) * min(t, lay.window) * lay.kv_sw * lay.hd_sw + len(lay.full) * t * lay.kv_g * lay.hd_g
         return 2 * self.dtype.itemsize * cols
 
+    def _norms(self, layer: int) -> tuple[Tensor, nn.Module]:
+        """(``k_norm.weight``, ``v_norm``) of full layer ``layer``: what a k_eq_v value derivation reads."""
+        attn = self._layers()[layer].self_attn
+        return attn.k_norm.weight, attn.v_norm
+
     def _derived_value(self, layer: int, content: Tensor, dtype: torch.dtype) -> Tensor:
         """A k_eq_v full layer's value [B, H, T, D] from RoPE-free key content: ``v_norm(content / k_norm.weight)``."""
-        attn = self._layers()[layer].self_attn
+        k_norm, v_norm = self._norms(layer)
         s = self.cache.slot("k_g")
         b, t, _w = content.shape
         x = content.float().reshape(b, t, s.heads, s.head_dim).transpose(1, 2)
-        x = x / attn.k_norm.weight.float().to(x.device)
-        return attn.v_norm(x).to(dtype)
+        x = x / k_norm.float().to(x.device)
+        return v_norm(x).to(dtype)
 
     def from_slots(self, slots: Slots, *, positions: Tensor, dtype: torch.dtype, frozen: bool) -> NativeCache:
         """Base-class contract: sliding layers keep the last W - 1 positions, full layers all; k_eq_v values derived."""
@@ -961,6 +966,49 @@ class Gemma4Adapter(ModelAdapter):
         if not bool((p == torch.arange(total)).all()):
             mark_shifted(cache)
         return cache
+
+    # ---------------------------------------------------------------------------------------------- layout-only
+    def cache_rows(self, cache: NativeCache, length: int) -> Slots:
+        """Base-class contract: ``k`` (key norm + RoPE) / ``v`` per KV-owning layer [heads, n, head_dim]; a sliding
+        layer gives only its last ``min(length, W - 1)`` positions (all a later query reads)."""
+        n = self.cache.n_layers
+        out: Slots = {"k": [None] * n, "v": [None] * n}
+        for i in self.lay.own:
+            layer = cache.layers[i]
+            total, held = int(layer.get_seq_length()), int(layer.keys.shape[-2])
+            lo = max(0, length - (self.lay.window - 1)) if self.lay.is_sliding(i) else 0
+            off = total - held
+            if not off <= lo <= length <= total:
+                raise ValueError(f"layer {i}: holds positions [{off}, {total}), rows [{lo}, {length}) asked")
+            out["k"][i] = layer.keys[0, :, lo - off:length - off].detach().cpu()
+            out["v"][i] = layer.values[0, :, lo - off:length - off].detach().cpu()
+        return out
+
+    @classmethod
+    def layout_only(cls, spec: ModelSpec, device: str = "cpu") -> Gemma4Adapter:
+        """Base-class contract (:class:`Gemma4Layout`): config, slot geometry and RoPE codecs; a k_eq_v model also
+        reads its full layers' ``k_norm`` weights (the derived value), nothing else of the checkpoint."""
+        from kvt.models import registry
+
+        if cls.KV_FEATURES:
+            raise ValueError(f"{spec.name}: {cls.kind} is a source kind; a layout-only receiver is a gemma4 spec")
+        cfg = registry.hf_config(spec)
+        text = text_config(cfg)
+        cache = cls.cache_spec_for(spec, cfg)
+        a = Gemma4Layout.__new__(Gemma4Layout)
+        a.spec, a.model, a.tok, a.cache = spec, None, None, cache   # type: ignore[assignment]
+        a.placement, a.hf_config, a.prefill_chunk, a.train_mode, a.tp, a.softcap = (
+            Placement(devices=(device,)), cfg, None, False, None, None)
+        a.lay = layout(text)
+        a.layer_devices = tuple(torch.device(device) for _ in range(cache.n_layers))
+        a.codec_sw = RotaryCodec(cache.slot("k_sw").rope, cache.slot("k_sw").head_dim)
+        a.codec_g = RotaryCodec(cache.slot("k_g").rope, cache.slot("k_g").head_dim)
+        a.record_inputs, a.h_layers, a._rec = False, frozenset(), None
+        a._k_norm = key_norm_weights(spec, a.lay) if a.lay.k_eq_v else {}
+        from transformers.models.gemma4.modeling_gemma4 import Gemma4RMSNorm
+
+        a._v_norm = Gemma4RMSNorm(a.lay.hd_g, eps=float(text.rms_norm_eps), with_scale=False)
+        return a
 
     # ---------------------------------------------------------------------------------------------- decode / misc
     def stage2_token_bytes(self, role: str) -> int:
@@ -1036,6 +1084,65 @@ class Gemma4KvAdapter(Gemma4Adapter):
         self.cache = type_band_cache(self.cache, self.lay)
         self.h_layers = frozenset(i for t in TYPE_SLOTS for i in self.lay.shared_of(t))
         self.type_bands = True
+
+
+class Gemma4Layout(Gemma4Adapter):
+    """A weightless Gemma-4 receiver (:meth:`Gemma4Adapter.layout_only`): packs mapped prefixes on its device, bf16,
+    from the pinned config (+ the k_eq_v ``k_norm`` weights); every forward raises."""
+
+    weightless: ClassVar[bool] = True
+    hf_config: PretrainedConfig
+    _k_norm: dict[int, Tensor]
+    _v_norm: nn.Module
+
+    @property
+    def dtype(self) -> torch.dtype:   # type: ignore[override]
+        return torch.bfloat16
+
+    def forward(self, *args: Any, **kwargs: Any) -> ForwardOut:
+        raise RuntimeError(f"{self.spec.name}: a layout-only receiver has no weights to run")
+
+    def _layers(self) -> nn.ModuleList:
+        raise RuntimeError(f"{self.spec.name}: a layout-only receiver has no layers")
+
+    def _norms(self, layer: int) -> tuple[Tensor, nn.Module]:
+        return self._k_norm[layer], self._v_norm
+
+    def capture_bytes(self) -> tuple[int, int]:
+        """:meth:`Gemma4Adapter.capture_bytes` from the config (the widest MLP: double-wide on KV-shared layers)."""
+        text = text_config(self.hf_config)
+        wide = 2 if getattr(text, "use_double_wide_mlp", False) and len(self.lay.own) < self.lay.n_layers else 1
+        kv = sum(s.width * len(s.layers) for s in self.cache.slots)
+        return 2 * kv, 2 * (3 * int(text.intermediate_size) * wide + 6 * self.lay.hidden)
+
+
+def key_norm_weights(spec: ModelSpec, lay: Layout) -> dict[int, Tensor]:
+    """The full layers' ``k_norm`` weights (bf16, CPU) from the local pinned checkpoint; never downloads."""
+    from safetensors import safe_open
+
+    from kvt.models.fp8_dequant import CheckpointIndex, checkpoint_dir, remap_key
+    from kvt.models.gqa import _weights_cache
+
+    try:
+        root = checkpoint_dir(spec.hf_id, spec.revision, cache_dir=_weights_cache(spec), local_only=True)
+        index = CheckpointIndex.of(root)
+    except FileNotFoundError as e:
+        raise FileNotFoundError(f"{spec.name}: a layout-only k_eq_v receiver reads its k_norm weights from the "
+                                f"local checkpoint, which has no weights ({e})") from e
+    want = {f"model.layers.{i}.self_attn.k_norm.weight": i for i in lay.full}
+    keys: dict[str, list[tuple[str, int]]] = {}
+    for key, shard in index.weight_map.items():
+        name = remap_key(key, dict(spec.weight_key_remap), tuple(spec.skip_modules))
+        if name in want:
+            keys.setdefault(shard, []).append((key, want[name]))
+    out: dict[int, Tensor] = {}
+    for shard, pairs in keys.items():
+        with safe_open(str(index.root / shard), framework="pt", device="cpu") as f:
+            for key, i in pairs:
+                out[i] = f.get_tensor(key).to(torch.bfloat16)
+    if sorted(out) != list(lay.full):
+        raise KeyError(f"{spec.name}: k_norm weights of full layers {sorted(set(lay.full) - set(out))} not in {root}")
+    return out
 
 
 CROSS_ROUTES[("gemma4_kv", "gemma4")] = KV_ROUTES

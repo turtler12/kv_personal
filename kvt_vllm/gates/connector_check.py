@@ -119,8 +119,68 @@ def main() -> int:
     c = L.RowsFile(cap)
     assert c.n == n_ctx and c.slots == ("latent", "rope_k") and c.extra["revision"] == "rev"
     assert torch.equal(c.get("rope_k", 1, 0, n_ctx), L.vllm_to_hf_rope(kpe[1, :n_ctx], R))
+    gemma4_check(tmp)
     print("connector check OK")
     return 0
+
+
+def gemma4_check(tmp: Path) -> None:
+    """The ``gemma4`` plugin through the connector: a tiny Gemma-4 text config (s, s, f), sliding layers in group 0
+    (block size 4, null blocks before the window), the full layer in group 1 (block size 8); fill, read back, dump."""
+    from transformers.models.gemma4.configuration_gemma4 import Gemma4TextConfig
+
+    from kvt_vllm import gemma4 as G
+    from kvt_vllm import inject
+    from vllm.distributed.kv_transfer.kv_connector.v1.base import KVConnectorRole
+
+    w = 8
+    hf = Gemma4TextConfig(vocab_size=64, hidden_size=64, intermediate_size=96, num_hidden_layers=3,
+                          layer_types=["sliding_attention", "sliding_attention", "full_attention"],
+                          num_attention_heads=4, num_key_value_heads=4, head_dim=16, global_head_dim=32,
+                          num_global_key_value_heads=2, attention_k_eq_v=True, sliding_window=w,
+                          num_kv_shared_layers=0, hidden_size_per_layer_input=0, max_position_embeddings=256)
+    geo = [(4, 16), (4, 16), (2, 32)]
+    names = [f"language_model.model.layers.{i}.self_attn.attn" for i in range(3)]
+    groups = [types.SimpleNamespace(layer_names=names[:2], kv_cache_spec=types.SimpleNamespace(block_size=4)),
+              types.SimpleNamespace(layer_names=names[2:], kv_cache_spec=types.SimpleNamespace(block_size=8))]
+    kcc = types.SimpleNamespace(kv_cache_groups=groups)
+    cfg = _config(str(tmp / "g4log.jsonl"))
+    cfg.model_config.hf_config = hf
+    n_ctx, prompt = 21, 24
+    g = torch.Generator().manual_seed(1)
+    k = [torch.randn(h, min(n_ctx, w - 1) if i < 2 else n_ctx, d, generator=g).bfloat16()
+         for i, (h, d) in enumerate(geo)]
+    v = [torch.randn(x.shape, generator=g).bfloat16() for x in k]
+    f = tmp / "g4.safetensors"
+    G.save_gemma4(f, k, v)
+    sched = inject.KvtInjectConnector(cfg, KVConnectorRole.SCHEDULER, kcc)
+    params = {"kvt_kv": str(f), "kvt_n_ctx": n_ctx, "kvt_row": "g4|first", "kvt_dump": str(tmp / "g4dump.safetensors"),
+              "kvt_dump_n": n_ctx}
+    req = types.SimpleNamespace(request_id="g0", kv_transfer_params=params, num_prompt_tokens=prompt)
+    assert sched.get_num_new_matched_tokens(req, 0) == (n_ctx, False)
+    sw = [0, 0, 0, 9, 3, 7]            # (21 - 8 + 1) // 4 = 3 null blocks, then real ones up to the prompt
+    full = [2, 5, 11]
+    blocks = types.SimpleNamespace(blocks=tuple([types.SimpleNamespace(block_id=b) for b in ids] for ids in (sw, full)))
+    sched.update_state_after_alloc(req, blocks, n_ctx)
+    meta = sched.build_connector_meta(None)
+    worker = inject.KvtInjectConnector(cfg, KVConnectorRole.WORKER, kcc)
+    caches = {n: torch.full((12, h, 4 if i < 2 else 8, 2 * d), 7.0, dtype=torch.bfloat16)
+              for i, (n, (h, d)) in enumerate(zip(names, geo, strict=True))}
+    worker.register_kv_caches(caches)
+    worker.bind_connector_metadata(meta)
+    worker.start_load_kv(None)
+    for i, n in enumerate(names):
+        bs, ids = (4, sw) if i < 2 else (8, full)
+        lo = n_ctx - (w - 1) if i < 2 else 0
+        s = L.slots_for(ids, bs, lo, n_ctx)
+        got = caches[n][s // bs, :, s % bs].transpose(0, 1)
+        assert torch.equal(got, torch.cat([k[i], v[i]], -1)), n
+        if i < 2:
+            assert bool((caches[n][0] == 7.0).all()), f"{n}: the null block was written"
+    worker.wait_for_save()
+    d = G.Gemma4File(tmp / "g4dump.safetensors")
+    for i in range(3):
+        assert torch.equal(d.kv(i, slice(None), d.meta.first[i], n_ctx)[0], k[i]), i
 
 
 if __name__ == "__main__":

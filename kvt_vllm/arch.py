@@ -13,7 +13,8 @@ from typing import Any, Protocol
 from torch import Tensor
 
 PLUGINS: Mapping[str, str] = {
-    "mla_dsa": "kvt_vllm.mla_dsa:MlaDsa", "mla": "kvt_vllm.mla_dsa:Mla", "gqa": "kvt_vllm.gqa:Gqa"}
+    "mla_dsa": "kvt_vllm.mla_dsa:MlaDsa", "mla": "kvt_vllm.mla_dsa:Mla", "gqa": "kvt_vllm.gqa:Gqa",
+    "gemma4": "kvt_vllm.gemma4:Gemma4"}
 """Plugin name -> ``module:class``."""
 
 
