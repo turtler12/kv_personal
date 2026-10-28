@@ -640,30 +640,30 @@ def test_partial_and_retry_pending_bars_are_hollow(tmp_path: Path, monkeypatch: 
 
 def _bucket_table() -> object:
     """A synthetic breakdown table: GSM-Infinite by length bucket (built out of rank order, q-only missing from 64k+,
-    the map pending at 16k-64k), ZebraLogic by size word, and one unsplit eval."""
+    the map pending at 16k-64k, chance differing per category), ZebraLogic by size word, and one unsplit eval."""
     from kvt.analysis.plot import Bar, Group, Table
     from kvt.analysis.stats import Stat
 
     def bar(arm: str, role: str, label: str, face: str, mean: float | None, n: int = 10, want: int = 10) -> Bar:
-        st = None if mean is None else Stat(n=n, mean=mean, lo=mean - 0.1, hi=mean + 0.1, items_sha="x")
+        st = None if mean is None else Stat(n=n, mean=mean, lo=mean - 0.1, hi=mean + 0.04, items_sha="x")
         return Bar(arm=arm, pair=PAIR, role=role, label=label, face=face, edge="black" if face == "white" else face,
                    hatch="", stat=st, status="ok" if mean is not None else "pending", env={}, have=n if mean else 0,
                    want=want)
 
     def group(eid: str, label: str, cat: str | None, means: tuple[float | None, ...], qonly: float | None,
-              n: int = 10) -> Group:
+              n: int = 10, chance: float | None = None) -> Group:
         bars = (bar("native:qwen3-1.7b", "source", "source native", "white", means[0], n, n),
                 bar("map:sup1k@" + PAIR, "map", "map sup1k", "#80b9d8", means[1], n, n),
                 bar("native:qwen3-4b", "receiver", "receiver native", "#0072B2", means[2], n, n))
         q = () if qonly is None else (bar("qonly:qwen3-4b", "qonly", "receiver no-context", "#404040", qonly, n, n),)
         return Group(eval_id=eid, label=label if cat is None else f"{label}: {cat} (n={n})", detail=f"n={n}",
                      dataset=eid.split("@")[0], section="long context", reasoning=True, output="long", n=n, N=n,
-                     clusters=n, chance=None, bars=bars, qonly=q, scorer=None, harness_lock=None, note="",
+                     clusters=n, chance=chance, bars=bars, qonly=q, scorer=None, harness_lock=None, note="",
                      category=cat)
 
-    groups = (group("gsminf@on", "GSM-Infinite", "64k+", (0.2, 0.3, 0.4), None, 7),
-              group("gsminf@on", "GSM-Infinite", "0-16k", (0.6, 0.7, 0.8), 0.1, 12),
-              group("gsminf@on", "GSM-Infinite", "16k-64k", (0.4, None, 0.6), 0.05, 9),
+    groups = (group("gsminf@on", "GSM-Infinite", "64k+", (0.2, 0.3, 0.4), None, 7, 0.25),
+              group("gsminf@on", "GSM-Infinite", "0-16k", (0.6, 0.7, 0.8), 0.1, 12, 0.2),
+              group("gsminf@on", "GSM-Infinite", "16k-64k", (0.4, None, 0.6), 0.05, 9, 0.25),
               group("hellaswag@off", "HellaSwag", None, (0.5, 0.5, 0.5), 0.3),
               *(group("zebralogic_r@on", "ZebraLogic", c, (0.9 - 0.2 * k, 0.8 - 0.2 * k, 0.95 - 0.2 * k), None)
                 for k, c in enumerate(("small", "medium", "large", "xlarge"))))
@@ -674,18 +674,21 @@ def _bucket_table() -> object:
 def test_by_bucket_lines_follow_the_breakdown_table(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """The -bybucket figure: its CSV is the breakdown table's split rows; one panel per split eval, categories in
     _category_rank order with n on the ticks, one line per arm in the table's arm order with the bar colours, and a
-    gap (NaN, never 0) where an arm has no number for a category; a plot without split evals writes nothing."""
+    gap (NaN, never 0) where an arm has no number for a category, each point's CI bar = its table CI, chance per
+    category; a plot without split evals writes nothing and removes a stale figure."""
     import dataclasses
     import math
 
     import matplotlib.axes
 
-    from kvt.analysis.plot import by_bucket_path, draw_by_bucket, read_csv, render_by_bucket, table_rows
+    from kvt.analysis.plot import CHANCE_COLOR, by_bucket_path, draw_by_bucket, read_csv, render_by_bucket, table_rows
 
     t = _bucket_table()
     lines: list[tuple[str, list[float], str]] = []
     ticks: list[list[str]] = []
+    bars: list[tuple[float, float, float]] = []
     real_plot, real_ticks = matplotlib.axes.Axes.plot, matplotlib.axes.Axes.set_xticks
+    real_err = matplotlib.axes.Axes.errorbar
 
     def plot_spy(self, *a, **k):  # noqa: ANN001, ANN002, ANN003, ANN202
         lines.append((k["label"], list(a[1]), k["color"]))
@@ -695,7 +698,12 @@ def test_by_bucket_lines_follow_the_breakdown_table(tmp_path: Path, monkeypatch:
         ticks.append(list(labels))
         return real_ticks(self, pos, labels, **k)
 
+    def err_spy(self, x, y, yerr, **k):  # noqa: ANN001, ANN003, ANN202
+        bars.append((y, y - yerr[0][0], y + yerr[1][0]))
+        return real_err(self, x, y, yerr=yerr, **k)
+
     monkeypatch.setattr(matplotlib.axes.Axes, "plot", plot_spy)
+    monkeypatch.setattr(matplotlib.axes.Axes, "errorbar", err_spy)
     monkeypatch.setattr(matplotlib.axes.Axes, "set_xticks", ticks_spy)
     png = render_by_bucket(t, by_bucket_path(tmp_path / "fx-screen.png"))
     assert png == tmp_path / "fx-screen-bybucket.png" and png.exists()
@@ -707,14 +715,19 @@ def test_by_bucket_lines_follow_the_breakdown_table(tmp_path: Path, monkeypatch:
     nan = math.nan
     want = [("source native", [0.6, 0.4, 0.2], "black"), ("map sup1k", [0.7, nan, 0.3], "#80b9d8"),
             ("receiver native", [0.8, 0.6, 0.4], "#0072B2"), ("receiver no-context", [0.1, 0.05, nan], "#404040"),
+            ("chance", [0.2, 0.25, 0.25], CHANCE_COLOR),
             ("source native", [0.9, 0.7, 0.5, 0.3], "black"), ("map sup1k", [0.8, 0.6, 0.4, 0.2], "#80b9d8"),
             ("receiver native", [0.95, 0.75, 0.55, 0.35], "#0072B2")]
     assert [(lab, col) for lab, _, col in lines] == [(lab, col) for lab, _, col in want]
     for (_, ys, _), (_, ws, _) in zip(lines, want, strict=True):
         assert [math.isnan(y) for y in ys] == [math.isnan(w) for w in ws]
         assert [y for y in ys if not math.isnan(y)] == pytest.approx([w for w in ws if not math.isnan(w)])
+    cis = sorted((b.stat.mean, b.stat.lo, b.stat.hi) for g in split.groups for b in (*g.bars, *g.qonly) if b.stat)
+    assert sorted(bars) == pytest.approx(cis)
     png.unlink()
     lines.clear()
     assert draw_by_bucket(png.with_suffix(".csv"), png) == png and png.exists() and len(lines) == len(want)
     plain = dataclasses.replace(t, groups=tuple(g for g in t.groups if g.category is None))
+    for stale in ("none-bybucket.png", "none-bybucket.csv"):
+        (tmp_path / stale).write_text("old")
     assert render_by_bucket(plain, tmp_path / "none-bybucket.png") is None and not list(tmp_path.glob("none*"))
