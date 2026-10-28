@@ -697,20 +697,84 @@ def load_pair(name: str, *, maps: Iterable[str] = (), controls: Iterable[str] = 
 
 
 def _auto_backends(data: Mapping[str, object], root: Path | None) -> dict[str, object]:
-    """The pair's ``[backends]`` with ``"auto"`` -> ``"openrouter:<ModelSpec.openrouter>"`` if pinned, else ``"hf"``."""
+    """The pair's ``[backends]`` with ``"auto"`` -> ``"openrouter:<ModelSpec.openrouter>"`` if pinned, else ``"hf"``,
+    and ``"fastest"`` resolved (:func:`fastest_backend`)."""
     b = dict(_mapping(data, "backends"))
 
-    def res(spec: object, model: object) -> object:
-        if spec != "auto" or not isinstance(model, str) or not (_dir(root, "models") / f"{model}.toml").is_file():
+    def res(spec: object, model: object, role: FastestRole) -> object:
+        if spec not in ("auto", "fastest") or not isinstance(model, str) \
+                or not (_dir(root, "models") / f"{model}.toml").is_file():
             return spec
+        if spec == "fastest":
+            return _fastest(role, model, root, f"pair {data.get('name')!r}")
         ep = load_model(model, root=root).openrouter
         return "hf" if ep is None else f"openrouter:{ep}"
 
     if "answers" in b:
-        b["answers"] = res(b["answers"], data.get("receiver"))
+        b["answers"] = res(b["answers"], data.get("receiver"), "answers")
     if isinstance(b.get("natives"), Mapping):
-        b["natives"] = {m: res(s, m) for m, s in b["natives"].items()}   # type: ignore[union-attr]
+        b["natives"] = {m: res(s, m, "native") for m, s in b["natives"].items()}   # type: ignore[union-attr]
+    for role, model in (("mapped", data.get("receiver")), ("source", data.get("source"))):
+        if role in b:
+            b[role] = res(b[role], model, role)   # type: ignore[arg-type]
     return b
+
+
+FastestRole = Literal["mapped", "source", "native", "answers"]
+
+
+def fastest_backend(role: FastestRole, model: ModelSpec, servers: Mapping[str, VllmServer]) -> tuple[str, str]:
+    """``(backend, why)`` of ``"fastest"`` for ``role`` of ``model``, from configs alone: the one fitting vLLM server
+    (docs/RUN.md), else ``"hf"``; several fitting servers raise."""
+    if role == "answers":
+        raise ConfigError("answers take hf or openrouter only; \"fastest\" is for mapped / source / natives")
+    mine = sorted(n for n, sv in servers.items() if sv.model == model.name)
+    if not mine:
+        return "hf", f"no vLLM server of {model.name} in configs/vllm.toml"
+    if role != "native":
+        from kvt_vllm import arch
+
+        try:
+            plugin = arch.for_kind(model.adapter)
+        except KeyError:
+            return "hf", f"no kvt_vllm.arch plugin writes adapter kind {model.adapter!r}"
+        if role == "source":
+            if not getattr(plugin, "captured", ()):
+                return "hf", f"kvt_vllm plugin {plugin.name} captures no source rows"
+            mine = [n for n in mine if servers[n].tp == 1]
+            if not mine:
+                return "hf", f"no TP 1 vLLM server of {model.name} (source capture needs TP 1)"
+    if len(mine) > 1:
+        raise ConfigError(f"\"fastest\" {role} backend of {model.name} is ambiguous: vLLM servers {mine}; name one")
+    return f"vllm:{mine[0]}", f"vLLM server {mine[0]} serves {model.name}"
+
+
+def _fastest(role: FastestRole, model: str, root: Path | None, owner: str) -> str:
+    try:
+        return fastest_backend(role, load_model(model, root=root), load_vllm_servers(root=root))[0]
+    except ConfigError as e:
+        raise ConfigError(f"{owner}: {e}") from None
+
+
+def _fastest_job(job: Mapping[str, object], root: Path | None) -> Mapping[str, object]:
+    """A pipeline job with its ``"fastest"`` backends resolved against its pair's source / receiver."""
+    fast = {k for k in ("mapped", "source_backend") if job.get(k) == "fastest"}
+    natives = job.get("natives")
+    if not fast and not (isinstance(natives, Mapping) and "fastest" in natives.values()):
+        return job
+    pair = job.get("pair")
+    path = _dir(root, "pairs") / f"{check_name(str(pair), 'pair')}.toml"
+    if not path.is_file():
+        return job   # check_pipeline reports the missing pair
+    p = read_toml(path)
+    out = dict(job)
+    owner = f"job {pair!r}"
+    for k in fast:
+        role, model = ("mapped", p.get("receiver")) if k == "mapped" else ("source", p.get("source"))
+        out[k] = _fastest(role, str(model), root, owner)   # type: ignore[arg-type]
+    if isinstance(natives, Mapping):
+        out["natives"] = {m: _fastest("native", m, root, owner) if v == "fastest" else v for m, v in natives.items()}
+    return out
 
 
 def _check_backends(pair: PairConfig, root: Path | None) -> None:
@@ -774,7 +838,8 @@ def load_pipeline(path: Path) -> PipelineConfig:
         data = {"retries": runner.retries, "retry_backoff_s": list(runner.retry_backoff_s), **data}
     jobs = data.get("jobs")
     if isinstance(jobs, list):
-        jobs = data["jobs"] = [_job_defaults(j) if isinstance(j, Mapping) else j for j in jobs]
+        root = path.parent.parent if path.parent.name == "pipelines" else None
+        jobs = data["jobs"] = [_fastest_job(_job_defaults(j), root) if isinstance(j, Mapping) else j for j in jobs]
         for what in ("evals", "think"):
             default = data.get(what, [])
             for i, job in enumerate(jobs):

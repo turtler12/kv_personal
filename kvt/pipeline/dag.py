@@ -1020,6 +1020,42 @@ def _build(b: _Builder) -> Dag:
     return b.finish()
 
 
+def backend_notes(dag: Dag) -> dict[StepKey, list[tuple[str, str | None]]]:
+    """Per generate-eval step: ``(role who: backend, note)`` per backend it uses; the note says when the step runs
+    hf although ``"fastest"`` would pick a vLLM server (``kvt.config.load.fastest_backend``)."""
+    from kvt.config.load import fastest_backend
+
+    out: dict[StepKey, list[tuple[str, str | None]]] = {}
+    servers: dict[int, Mapping[str, VllmServer]] = {}
+    for k, n in dag.steps.items():
+        a, ctx = n.spec.args, n.ctx
+        if k.kind not in ("eval", "native") or ctx is None:
+            continue
+        spec = ctx.evals.evals.get(str(a.get("eval")))
+        if spec is None or spec.mode != "generate":
+            continue
+        if k.kind == "native":
+            roles = [("native", str(a.get("model")), str(a.get("model")), str(a.get("backend", "hf")))]
+        elif str(a.get("arm", "")).startswith("map:") and a.get("pair") in ctx.pairs:
+            pair = ctx.pairs[str(a["pair"])]
+            roles = [("mapped", pair.receiver, pair.name, str(a.get("backend", "hf"))),
+                     ("source", pair.source, pair.name, str(a.get("source_backend", "hf")))]
+        else:
+            continue
+        for role, model, who, backend in roles:
+            note = None
+            if backend == "hf" and model in ctx.models:
+                try:
+                    srv = servers.setdefault(id(ctx), load.load_vllm_servers() if ctx.servers is None else ctx.servers)
+                    best, why = fastest_backend(role, ctx.models[model], srv)   # type: ignore[arg-type]
+                except ConfigError as e:
+                    best, why = "a vLLM server", str(e)
+                if best != "hf":
+                    note = f"{role} {who} on hf although {why} (backend \"{best}\" or \"fastest\")"
+            out.setdefault(k, []).append((f"{role} {who}: {backend}", note))
+    return out
+
+
 def plan_lines(dag: Dag, *, done: Mapping[StepKey, str] | None = None) -> list[str]:
     """Human plan listing: one line per step, then step counts per (kind, phase, GPUs), paid OpenRouter steps and
     the issues."""
@@ -1043,5 +1079,11 @@ def plan_lines(dag: Dag, *, done: Mapping[StepKey, str] | None = None) -> list[s
     lines.append(f"paid OpenRouter steps: {len(paid)} ({rows} rows"
                  + (f"; n is per bucket in {strata} stratified steps)" if strata else ")"))
     lines += [f"  {n.label}" for n in paid]
+    notes = backend_notes(dag)
+    used = Counter(u for v in notes.values() for u, _ in v)
+    slower = Counter(x for v in notes.values() for _, x in v if x is not None)
+    lines.append("generate-eval backends:")
+    lines += [f"  {u}  x{c}" for u, c in sorted(used.items())]
+    lines += [f"  SLOWER: {x}  x{c}" for x, c in sorted(slower.items())]
     lines += [str(i) for i in dag.issues]
     return lines
