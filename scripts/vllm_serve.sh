@@ -12,7 +12,8 @@ VLLM_ENV=${VLLM_ENV:-/root/venv-vllm}
 export KVT_HOT=${KVT_HOT:-/root/kvt}
 source scripts/env.sh >/dev/null
 RUN=${KVT_VLLM_RUN:-/dev/shm/kvt_vllm}/$NAME
-PORT=$($KVT -c "from kvt.config.load import load_vllm_servers as l; print(l()['$NAME'].port)") || exit 2
+read -r PORT START_MIN < <($KVT -c "from kvt.config.load import load_vllm_servers as l; s = l()['$NAME']; print(s.port, s.start_minutes)") || exit 2
+TRIES=$(python3 -c "import math; print(math.ceil($START_MIN * 12))")
 pid() { python3 -c "import json; print(json.load(open('$RUN/served.json'))['pid'])" 2>/dev/null; }
 healthy() { curl -sf -m 5 "http://127.0.0.1:$PORT/health" >/dev/null; }
 case "$CMD" in
@@ -23,12 +24,12 @@ case "$CMD" in
     (source "$VLLM_ENV/env.sh" >/dev/null; eval setsid nohup "$VLLM_ENV/bin/python" kvt_vllm/serve.py $ARGS \
        > "$RUN/server.log" 2>&1 < /dev/null &)
     echo "starting $NAME on :$PORT (log $RUN/server.log)"
-    for i in $(seq 180); do   # weights + CUDA graphs + kernel tuning: ~5-8 min warm
+    for i in $(seq "$TRIES"); do   # weights + CUDA graphs + kernel tuning: ~5-8 min warm, longer cold
       healthy && { echo "$NAME up after $((i * 5)) s (pid $(pid))"; exit 0; }
       p=$(pid); [ -n "$p" ] && ! kill -0 "$p" 2>/dev/null && { echo "server exited:"; tail -20 "$RUN/server.log"; exit 1; }
       sleep 5
     done
-    echo "no /health after 15 min:"; tail -20 "$RUN/server.log"; exit 1 ;;
+    echo "no /health after $START_MIN min:"; tail -20 "$RUN/server.log"; exit 1 ;;
   status)
     healthy && echo "$NAME healthy on :$PORT" || echo "$NAME not answering on :$PORT"
     cat "$RUN/served.json" 2>/dev/null ;;

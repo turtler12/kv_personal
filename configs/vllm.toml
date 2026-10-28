@@ -132,6 +132,7 @@ inflight = 64
 shm_gb = 96
 build_chunk = 4096
 attempts = 4
+start_minutes = 45.0   # cold DeepGEMM / TileLang JIT: Pro ~26 min, Flash > 11 min
 engine_args = ["--attention-backend", "FLASHINFER_MLA_SPARSE_DSV4"]
 
 # DeepSeek-V4-Flash as a mapped arm's SOURCE on one B300 (GPU 0, capture: TP 1, no prefix caching, the dsv4 plugin)
@@ -147,4 +148,5 @@ inflight = 4
 shm_gb = 64
 build_chunk = 4096
 attempts = 4
+start_minutes = 45.0   # cold DeepGEMM / TileLang JIT: Pro ~26 min, Flash > 11 min
 engine_args = ["--attention-backend", "FLASHINFER_MLA_SPARSE_DSV4"]

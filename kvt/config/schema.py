@@ -327,6 +327,7 @@ class VllmServer(_Config):
     export_dir: str = ""             # exported mapped-prefix files (docs/RUN.md): a local directory; "" = the largest
     #                                  free of /dev/shm and <hot>/_hot, read when each export batch starts
     export_gb: float = 0.0           # cap on one export batch's files; 0 = the store's free space
+    start_minutes: float = 15.0      # how long scripts/vllm_serve.sh start waits for /health (cold JIT + weights)
 
     def _check(self) -> None:
         self._require(bool(self.devices) and len(set(self.devices)) == len(self.devices), f"{self.name}: devices")
@@ -338,6 +339,7 @@ class VllmServer(_Config):
         self._require(not self.export_dir or self.export_dir.startswith("/"),
                       f"{self.name}: export_dir must be an absolute path or empty, got {self.export_dir!r}")
         self._require(self.export_gb >= 0, f"{self.name}: export_gb >= 0")
+        self._require(self.start_minutes > 0, f"{self.name}: start_minutes > 0")
 
     @property
     def tp(self) -> int:
