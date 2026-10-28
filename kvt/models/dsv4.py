@@ -301,6 +301,7 @@ class Dsv4Adapter(ModelAdapter):
             p.requires_grad_(False)
         if fp8:
             check_bf16_modules(model, BF16_IN_CKPT)
+            cap_grouped_block_m(devices)
         if fp8 and (len(devices) > 1 or (sharded and tp.world > 1)):
             triton_fp8(model)            # the layer split's Triton kernels on every device / rank (no DeepGEMM)
         a = cls()
@@ -669,6 +670,34 @@ class Dsv4Adapter(ModelAdapter):
         kv = self.dtype.itemsize * sum(s.width * len(s.layers) for s in self.cache.slots)
         keys = self.lay.window + 32768 // self.lay.csa_rate
         return kv, 3 * self.lay.n_heads * keys * self.dtype.itemsize
+
+
+GROUPED_BLOCK_M_CAP = 64
+"""B300 (sm_103): the FP4 experts' grouped MX kernel faults (CUDA misaligned address, sticky) at M tile 128, reached
+once a call averages > 64 rows per expert (prefill chunk 4096, or expert-parallel ranks at chunk 1024)."""
+
+
+def cap_grouped_block_m(devices: Sequence[str]) -> bool:
+    """Cap the finegrained-fp8 grouped kernels' M tile at :data:`GROUPED_BLOCK_M_CAP` on sm_103 devices; returns
+    whether it did (a no-op on other GPUs)."""
+    import sys
+
+    devs = [torch.device(d) for d in devices]
+    if not any(d.type == "cuda" and torch.cuda.get_device_capability(d) == (10, 3) for d in devs):
+        return False
+    from transformers.integrations.finegrained_fp8 import load_finegrained_fp8_kernel
+
+    load_finegrained_fp8_kernel()
+    mods = [m for n, m in list(sys.modules.items())
+            if n.endswith(".grouped") and hasattr(m, "mxfp_dynamic_matmul_grouped_kernel")]
+    for m in mods:
+        if not getattr(m, "_kvt_block_m_cap", False):
+            base = m.adaptive_block_size_m
+            m.adaptive_block_size_m = lambda target_m, _b=base: min(_b(target_m), GROUPED_BLOCK_M_CAP)
+            m._kvt_block_m_cap = True
+    if not mods:
+        raise RuntimeError("finegrained-fp8: no grouped kernel module to cap (kernel layout changed?)")
+    return True
 
 
 def _freeze(layer: Any) -> None:
