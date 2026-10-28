@@ -1,0 +1,66 @@
+# reason4: reasoning over a mapped context, thinking on; n per bucket (strata = meta.bucket: mapped chars / 4 in
+# 0-16k / 16k-64k / 64k+, kvt/evals/benches/reason.py). Prompts reproduce each dataset's official wording with the
+# context first; scored after </think>.
+
+extends = "_defaults"
+
+[defaults]
+split = "ctx"
+order = "bench"
+task_splits = false
+chance = "none"
+n = 50
+strata = "bucket"
+plot_split = "bucket"
+[defaults.prompt]
+chat_instruction = ""
+strip_before_instruction = false
+
+[defaults.on]
+mode = "generate"
+format = "chat"
+sampling = "think"
+budget_first = 4096
+budget_retry = 16384
+score_after_think = true
+
+[longreason]
+modes = ["on"]
+input = "long"
+output = "long"
+bench = "longreason"
+scorer = "letter"
+chance = 0.25
+label = "LongReason"
+data = ["eval-longreason-v1"]
+[longreason.prompt]
+context = "### Background Information\n{background}"
+question = "### Question about the Background Information\n{final_inquiry}"
+chat_instruction = "\n\nPlease answer the above question based on the provided background information!\n\n### Answer\nPlease analyze the question step by step, and analyze it only once. Do not analyze the question repeatedly. Provide the final answer on the last line using “The answer is” + option (represented by A, B, C, D, E)."
+answer_pattern = '''the answer is\s*:?\s*[*"“”'(\[]*\s*([A-E])\b'''
+boxed_fallback = true
+
+[gsminf]
+modes = ["on"]
+input = "long"
+output = "long"
+bench = "gsminf"
+scorer = "gsminf"
+label = "GSM-Infinite"
+data = ["eval-gsminf-v1"]
+[gsminf.prompt]
+context = "Problem: {problem}"
+question = "Question: {question}\n\n{instruction}"
+
+[docmath]
+modes = ["on"]
+input = "long"
+output = "long"
+bench = "docmath"
+scorer = "docmath"
+label = "DocMath-Eval (CompLong)"
+data = ["eval-docmath-v1"]
+[docmath.prompt]
+context = "{document}"
+question = "Question: {question}\n\nLet's think step by step to answer the given question."
+chat_instruction = "\n\nYou are a financial expert, you are supposed to answer the given question based on the provided financial document context. You need to first think through the problem step by step, documenting each necessary step. Then you are required to conclude your response with the final answer in your last sentence as 'Therefore, the answer is {final answer}'. The final answer should be a numeric value."

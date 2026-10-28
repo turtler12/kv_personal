@@ -27,6 +27,7 @@ from typing import Literal
 Category = Literal["definition", "numerics", "ops", "check", "style", "speed"]
 
 ALLOWED: dict[str, tuple[Category, str]] = {
+    "kvt/models/qwen3_5_decode.py::SCRATCH": ("definition", "the decode page inactive rows write to (never read)"),
     # ---- Hy pair
     "kvt/models/mla_dsa.py::PADDED_ROWS": ("numerics", "routed rows up to which the B300 grouped-GEMM stand-in pads "
                                                      "(one bmm) instead of looping per expert; same products"),

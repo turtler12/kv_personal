@@ -29,7 +29,8 @@ if TYPE_CHECKING:
     from kvt.evals.protocol import Prompt
 
 __all__ = ["ItemLength", "LazyLengths", "arm_window", "endpoint_refused", "fork_map", "gen_budget", "item_length",
-           "item_lengths", "model_window", "pair_lengths", "PairRefused", "pair_refused", "pair_walk", "pair_window", "walk_chunk",
+           "item_lengths", "model_window", "pair_lengths", "PairRefused", "pair_refused", "pair_walk", "pair_window",
+           "strata_of", "walk_chunk",
            "within_window"]
 T = TypeVar("T")
 
@@ -173,20 +174,46 @@ def pair_window(pair: PairConfig, models: Mapping[str, ModelSpec], rules: Global
 
 
 def pair_walk(ids: Sequence[str], n: int, window: int, lengths: Sequence[Mapping[str, ItemLength]],
-              refused: Container[str] = ()) -> tuple[list[str], int]:
+              refused: Container[str] = (), strata: Mapping[str, str] | None = None) -> tuple[list[str], int]:
     """(answered, skipped): walk ``ids`` in fill order, keeping items whose ``need`` fits ``window`` under EVERY
-    model's ``lengths`` and not in ``refused``, until ``n`` are kept. Fewer than ``n`` kept = the eval ran out.
-    """
+    model's ``lengths`` and not in ``refused``, until ``n`` are kept (with ``strata``, item -> stratum: ``n`` per
+    stratum; a smaller ``n`` keeps a subset). Fewer than ``n`` kept = the eval ran out."""
     kept: list[str] = []
     skipped = 0
+    if strata is None:
+        for i in ids:
+            if len(kept) == n:
+                break
+            if i not in refused and all(L[i].need <= window for L in lengths):
+                kept.append(i)
+            else:
+                skipped += 1
+        return kept, skipped
+    count = dict.fromkeys((strata[i] for i in ids), 0)
+    open_ = sum(n > 0 for _ in count)
     for i in ids:
-        if len(kept) == n:
+        if not open_:
             break
+        s = strata[i]
+        if count[s] == n:      # full stratum: no lengths built for it
+            continue
         if i not in refused and all(L[i].need <= window for L in lengths):
             kept.append(i)
+            count[s] += 1
+            open_ -= count[s] == n
         else:
             skipped += 1
     return kept, skipped
+
+
+def strata_of(spec: EvalSpec, ids: Sequence[str], meta: Mapping[str, Mapping[str, str]]) -> dict[str, str] | None:
+    """item -> its ``spec.strata`` meta value (None for an unstratified eval); every item must carry the key."""
+    if spec.strata is None:
+        return None
+    missing = [i for i in ids if spec.strata not in meta.get(i, {})]
+    if missing:
+        raise ValueError(f"{spec.id}: {len(missing)} items lack meta {spec.strata!r} (strata), e.g. {missing[:3]}")
+    return {i: meta[i][spec.strata] for i in ids}
 
 
 WALK_CHARS_PER_TOKEN = 3.0

@@ -116,7 +116,8 @@ def test_registry_matches_config():
     names = set(benches.names())
     assert names == {"hellaswag", "piqa", "arc_challenge", "quality_d50q10", "contractnli_d50q10",
                      "bamboo_paperqa_16k", "longhealth_test", "longbench2", "zebralogic", "zebralogic_cot",
-                     "deveval", "qmsum", "math500", "bcb", "ruler", "ruler_gen", "ruler_vt", "mrcr", "locomo"}
+                     "deveval", "qmsum", "math500", "bcb", "ruler", "ruler_gen", "ruler_vt", "mrcr", "locomo",
+                     "longreason", "gsminf", "docmath"}
     used = set()
     for spec in reg.evals.values():
         b: BenchBase = benches.bench(spec.bench)

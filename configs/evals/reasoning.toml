@@ -76,3 +76,37 @@ task_splits = false
 chat_instruction = "\n\nAnswer with the letter of the correct option, in the form \"Answer: X\"."
 answer_pattern = 'Answer:\s*\**\s*\(?([A-J])\b'
 boxed_fallback = true
+
+# reason4 ZebraLogic: zebralogic@on with n per difficulty bucket (meta.bucket: small / medium / large / xlarge by
+# search space).
+[zebralogic_r]
+input = "short"
+output = "long"
+bench = "zebralogic"
+modes = ["on"]
+label = "ZebraLogic"
+chance = "none"
+n = 50
+split = "ctx"
+order = "bench"
+score_after_think = false
+data = ["eval-raw"]
+strata = "bucket"
+plot_split = "bucket"
+[zebralogic_r.prompt]
+context = "Solve the following logic puzzle.\n\n{puzzle}"
+question = "Question: {question}"
+strip_before_instruction = false
+
+[zebralogic_r.on]
+mode = "generate"
+format = "chat"
+sampling = "think"
+budget_first = 4096
+budget_retry = 8192
+scorer = "letter"
+task_splits = false
+[zebralogic_r.on.prompt]
+chat_instruction = "\n\nAnswer with the letter of the correct option, in the form \"Answer: X\"."
+answer_pattern = 'Answer:\s*\**\s*\(?([A-J])\b'
+boxed_fallback = true

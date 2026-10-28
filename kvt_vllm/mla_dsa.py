@@ -1,7 +1,8 @@
-"""The ``mla_dsa`` cache plugin (GLM-5.3: MLA + DSA indexer): kvt writes bf16 latent / k_pe rows and the bf16 indexer
-keys (rope dims in vLLM's pair order, :mod:`kvt_vllm.layout` file); the connector writes the bf16 MLA rows
-[latent | k_pe] and quantises the indexer keys to fp8 ue8m0 (``ops.indexer_k_quant_and_cache``, or its torch reference
-with ``KVT_INDEX_WRITER=torch``). Imports torch and safetensors (vllm only inside a fill)."""
+"""The ``mla_dsa`` cache plugin (GLM-5.3: MLA + DSA indexer) and ``mla`` (GLM-4.7-Flash: MLA alone): kvt writes bf16
+latent / k_pe rows and bf16 indexer keys (rope dims in vLLM's pair order, :mod:`kvt_vllm.layout` file); the connector
+writes bf16 MLA rows [latent | k_pe], quantises indexer keys to fp8 ue8m0 (``ops.indexer_k_quant_and_cache``, or its
+torch reference with ``KVT_INDEX_WRITER=torch``) and captures a source request's MLA rows (``capture``). Imports torch
+and safetensors (vllm only inside a fill)."""
 
 from __future__ import annotations
 
@@ -24,6 +25,7 @@ from kvt_vllm.layout import (
     save_kv,
     tp_rank_world,
     vllm_index_layers,
+    vllm_to_hf_rope,
     write_index,
     write_mla,
 )
@@ -40,6 +42,8 @@ class MlaDsa:
     kvt_kinds = ("mla_dsa",)
     model_types = ("glm_moe_dsa", "deepseek_v32")
     served: Mapping[str, str] = {"kv": "bf16", "indexer": "fp8-ue8m0"}
+    captured = ("latent", "rope_k")
+    """Source slots ``capture`` returns (the indexer keys stay fp8 in vLLM: never captured)."""
 
     def save(self, path: str | Path, rows: Mapping[str, Sequence[Tensor | None]], *,
              extra: Mapping[str, str] | None = None) -> int:
@@ -58,19 +62,33 @@ class MlaDsa:
         return MlaDsaCache(hf_config, cache_dtype)
 
 
-class MlaDsaCache:
-    """vLLM side: the worker's bf16 MLA caches (``...attn``) and uint8 fp8 indexer caches (``...indexer.k_cache``)."""
+class Mla(MlaDsa):
+    """The ``mla`` plugin: MLA without an indexer (GLM-4.7-Flash); the ``mla_dsa`` file and cache code, no index
+    layers."""
 
-    def __init__(self, cfg: Any, cache_dtype: str) -> None:
+    name = "mla"
+    kvt_kinds = ()
+    model_types = ("glm4_moe_lite",)
+    served: Mapping[str, str] = {"kv": "bf16"}
+
+    def cache(self, hf_config: Any, cache_dtype: str) -> MlaDsaCache:
+        return MlaDsaCache(hf_config, cache_dtype, indexer=False)
+
+
+class MlaDsaCache:
+    """vLLM side: the worker's bf16 MLA caches (``...attn``) and uint8 fp8 indexer caches (``...indexer.k_cache``;
+    none with ``indexer=False``)."""
+
+    def __init__(self, cfg: Any, cache_dtype: str, *, indexer: bool = True) -> None:
         if cache_dtype != "bfloat16":
             raise ValueError(f"KvtInjectConnector writes a bf16 MLA cache; kv_cache_dtype is {cache_dtype!r} "
                              "(pin 'bfloat16')")
         self.n_layers = int(cfg.num_hidden_layers)
         self.latent, self.rope = int(cfg.kv_lora_rank), int(cfg.qk_rope_head_dim)
-        self.index_dim = int(cfg.index_head_dim)
+        self.index_dim = int(cfg.index_head_dim) if indexer else 0
         self.index_layers = vllm_index_layers(self.n_layers, getattr(cfg, "index_topk_freq", 1),
                                               getattr(cfg, "index_skip_topk_offset", 2),
-                                              getattr(cfg, "index_topk_pattern", None))
+                                              getattr(cfg, "index_topk_pattern", None)) if indexer else ()
         self.layers: dict[str, tuple[str, int, int]] = {}   # name -> (kind, layer, group)
 
     def register(self, kv_caches: Mapping[str, Tensor], group_of: Mapping[str, int]) -> None:
@@ -139,3 +157,16 @@ class MlaDsaCache:
         index = torch.stack([ix[i] for i in self.index_layers]) if self.index_layers else None
         save_kv(path, torch.stack(lat), torch.stack(kpe), index, index_layers=self.index_layers,   # type: ignore[arg-type]
                 extra={"dump": "vllm"})
+
+    def capture(self, kv_caches: Mapping[str, Tensor], slots: Sequence[Tensor]) -> dict[str, list[Tensor | None]]:
+        """A request's rows at ``slots`` (one tensor per cache group) as the HF adapter's ``cache_rows``: ``latent`` and
+        ``rope_k`` (HF rope order, :func:`vllm_to_hf_rope`) per layer [n, width], bf16 on CPU; never the fp8 indexer
+        keys."""
+        out: dict[str, list[Tensor | None]] = {"latent": [None] * self.n_layers, "rope_k": [None] * self.n_layers}
+        for name, kv in kv_caches.items():
+            kind, layer, g = self.layers[name]
+            if kind != "mla":
+                continue
+            a, b = read_mla(blocks3d(kv, self.latent + self.rope), slots[g], self.latent)
+            out["latent"][layer], out["rope_k"][layer] = a.cpu(), vllm_to_hf_rope(b, self.rope).cpu()
+        return out

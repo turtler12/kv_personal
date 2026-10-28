@@ -1,0 +1,15 @@
+# Qwen3.5-4B -> Qwen3.8-27B, canonical sup1k_s2_tok; reason4 (thinking on) at 50 items per bucket.
+evals = ["reason4"]
+think = ["on"]
+pass = "screen"
+screen_n = 50      # per bucket (reason4 evals are stratified)
+allow_paid = true   # 27B natives on OpenRouter
+
+[[jobs]]
+pair = "qwen3.5-4b__qwen3.8-27b"
+maps = ["sup1k_s2_tok"]
+
+[[plots]]
+name = "reason4-qwen3.5-4b_qwen3.8-27b"
+pairs = ["qwen3.5-4b__qwen3.8-27b"]
+arms = ["natives", "generic", "qonly"]

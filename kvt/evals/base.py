@@ -67,6 +67,7 @@ class ArmId:
     map_run_key: str | None = None     # path only, not keyed
     ckpt_digest: str | None = None
     control_key: str | None = None     # path only, not keyed
+    source_backend: BackendId | None = None   # mapped: where the source prefills (None = hf); serving, not keyed
 
     def __post_init__(self) -> None:
         mapped = (self.source, self.map_digest, self.map_dtype, self.map_run_key)
@@ -78,6 +79,8 @@ class ArmId:
         else:
             ok = mapped == (None,) * 4 and control == (None, None)
         allowed = {"mapped": ("hf", "vllm"), "control": ("hf",)}.get(self.kind)
+        if self.source_backend is not None and (self.kind != "mapped" or self.source_backend.kind == "openrouter"):
+            ok = False
         if not ok or (allowed is not None and self.backend.kind not in allowed):
             raise ValueError(f"inconsistent ArmId {self}")
 

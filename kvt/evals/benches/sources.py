@@ -40,11 +40,11 @@ def raw_json(rel: str, pin: str = RAW_PIN) -> Any:
     return json.loads(raw_text(rel, pin))
 
 
-def parquet_rows(rel: str) -> list[dict[str, Any]]:
-    """Rows of a raw parquet file of the pin (pyarrow ``to_pylist``, file order)."""
+def parquet_rows(rel: str, pin: str = RAW_PIN, columns: Sequence[str] | None = None) -> list[dict[str, Any]]:
+    """Rows of a parquet file of the pin (default ``eval-raw``; pyarrow ``to_pylist``, file order)."""
     import pyarrow.parquet as pq
 
-    return pq.read_table(raw_file(rel)).to_pylist()
+    return pq.read_table(raw_file(rel, pin), columns=list(columns) if columns else None).to_pylist()
 
 
 def _hf_cache() -> str:

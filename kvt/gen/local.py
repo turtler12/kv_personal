@@ -6,7 +6,7 @@ carries ``served`` provenance (recorded, never keyed); the ``run`` sink may retu
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 
 import torch
 
@@ -39,17 +39,19 @@ class LocalGenerator:
         self._setup(registry.load(spec, placement, speed=speed), speed, loop)
 
     @classmethod
-    def from_adapter(cls, adapter: ModelAdapter, *, speed: SpeedConfig, loop: LoopConfig) -> LocalGenerator:
-        """A generator on an already loaded model; ``close`` releases the engine state but never the caller's
-        adapter."""
+    def from_adapter(cls, adapter: ModelAdapter, *, speed: SpeedConfig, loop: LoopConfig,
+                     served: Mapping[str, str] | None = None) -> LocalGenerator:
+        """A generator on an already loaded model (``served`` = extra row provenance); ``close`` releases the engine
+        state but never the caller's adapter."""
         self = cls.__new__(cls)
-        self._setup(adapter, speed, loop)
+        self._setup(adapter, speed, loop, served)
         return self
 
-    def _setup(self, adapter: ModelAdapter, speed: SpeedConfig, loop: LoopConfig) -> None:
+    def _setup(self, adapter: ModelAdapter, speed: SpeedConfig, loop: LoopConfig,
+               extra: Mapping[str, str] | None = None) -> None:
         self.backend = BackendId(kind="hf")
         self.adapter: ModelAdapter | None = adapter
-        served = served_hf(adapter)
+        served = {**served_hf(adapter), **(extra or {})}
         self.engine: PaddedEngine | None = PaddedEngine(adapter, loop=loop, slots=speed.ring_slots,
                                                         cuda_graphs=speed.cuda_graphs, served=served)
 

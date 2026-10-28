@@ -166,6 +166,13 @@ def check_job(pair: PairConfig, job: JobConfig, *, models: Mapping[str, ModelSpe
                 out.append(f"mapped: {job.mapped!r} must be hf or a vLLM server of {pair.receiver}")
         except ConfigError as e:
             out.append(f"mapped: {e}")
+    if job.source_backend is not None:
+        try:
+            b = BackendId.parse(job.source_backend, endpoints)
+            if b.kind == "openrouter" or (b.server is not None and b.server.model != pair.source):
+                out.append(f"source_backend: {job.source_backend!r} must be hf or a vLLM server of {pair.source}")
+        except ConfigError as e:
+            out.append(f"source_backend: {e}")
     maps = {m: pair.maps[m] for m in job.maps if m in pair.maps}
     controls = {c: pair.controls[c] for c in job.controls if c in pair.controls}
     out += [f"unknown map {m!r}" for m in job.maps if m not in maps]

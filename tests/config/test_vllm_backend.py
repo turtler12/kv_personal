@@ -78,8 +78,8 @@ def test_keys_identical_for_hf_and_vllm(root: Path) -> None:
 def _pair_with(root: Path, **backends: str) -> s.PairConfig:
     text = FILES[f"pairs/{PAIR}.toml"]
     for k, v in backends.items():
-        if k == "mapped":
-            text = text.replace('answers = "hf"', f'answers = "hf"\nmapped = "{v}"')
+        if k in ("mapped", "source"):
+            text = text.replace('answers = "hf"', f'answers = "hf"\n{k} = "{v}"')
         else:
             text = text.replace(f'{k} = "hf"', f'{k} = "{v}"')
     write(root, f"pairs/{PAIR}.toml", text)
@@ -126,3 +126,32 @@ def test_mapped_and_native_arms_pick_vllm_but_choice_stays_hf(root: Path) -> Non
     arms = resolve_arms(pair, plain, evals.evals["quality@on"], maps=maps, controls={}, endpoints=eps, evals=evals,
                         servers=servers)
     assert arms[0].backend.kind == "hf"
+
+
+def test_source_backend_selects_a_source_server_under_the_same_keys(root: Path) -> None:
+    write(root, "vllm.toml", SERVER + SERVER.replace("tiny-b-srv", "tiny-a-srv").replace('"tiny-b"', '"tiny-a"'))
+    servers = L.load_vllm_servers(root=root)
+    evals = L.load_evals(root=root)
+    pair = _pair_with(root, source="vllm:tiny-a-srv")
+    assert pair.backends.source == "vllm:tiny-a-srv"
+    with pytest.raises(s.ConfigError, match="stands for 'tiny-b', not 'tiny-a'"):
+        _pair_with(root, source="vllm:tiny-b-srv")
+    with pytest.raises(s.ConfigError, match="cannot serve source"):
+        _pair_with(root, source="openrouter:tiny-b-pinned")
+    pair = _pair_with(root)
+    assert "source" not in K.plain(pair.backends)              # key-neutral at its default
+    maps = {"sup1k": ArtifactRef(key="k" * 16, digest="d" * 16)}
+    eps = L.load_endpoints(root=root)
+    models = {m: L.load_model(m, root=root) for m in ("tiny-a", "tiny-b")}
+    job = s.JobConfig(pair=PAIR, maps=("sup1k",), evals=("quality@on",), think=("on",), arms=("map:sup1k",),
+                      source_backend="vllm:tiny-a-srv")
+    plain = s.JobConfig(pair=PAIR, maps=("sup1k",), evals=("quality@on",), think=("on",), arms=("map:sup1k",))
+    assert "source_backend" not in K.plain(plain)
+    spec = evals.evals["quality@on"]
+    got, ref = (resolve_arms(pair, j, spec, maps=maps, controls={}, endpoints=eps, evals=evals, servers=servers)[0]
+                for j in (job, plain))
+    assert got.source_backend is not None and got.source_backend.spec_str() == "vllm:tiny-a-srv"
+    assert ref.source_backend is None and K.arm_fields(got, models) == K.arm_fields(ref, models)
+    with pytest.raises(ValueError):    # only mapped arms take a source backend
+        ArmId(kind="native", label="native:receiver", model="tiny-b", backend=s.BackendId(kind="hf"),
+              source_backend=got.source_backend)

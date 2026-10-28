@@ -414,16 +414,17 @@ def test_length_spans_merge_to_the_minimum() -> None:
 
 
 def test_by_length_draws_only_the_long_context_evals(tmp_path: Path) -> None:
-    """Only RULER / MRCR / LoCoMo / QuALITY (chat) / LongBench v2 (chat) get by-length points; the fixture's evals
-    are none of them, so no by-length figure is written."""
+    """Only RULER / MRCR / LoCoMo / QuALITY (chat) / LongBench v2 (chat) / the reason4 long evals get by-length points;
+    the fixture's evals are none of them, so no by-length figure is written."""
     from dataclasses import replace
 
     from kvt.analysis.plot import by_length_family, render_by_length
 
     drawn = {e.dataset: by_length_family(e.dataset) for e in EVALS.evals.values() if by_length_family(e.dataset)}
-    assert set(drawn.values()) == {"ruler", "mrcr", "locomo", "quality_chat", "longbench2_chat"}
+    assert set(drawn.values()) == {"ruler", "mrcr", "locomo", "quality_chat", "longbench2_chat", "gsminf",
+                                   "longreason", "docmath"}
     assert {d for d, f in drawn.items() if f == "ruler"} >= {"ruler", "ruler_vt"} and "quality" not in drawn
-    assert "longbench2" not in drawn and all(EVALS.evals[f"{d}@off"].input == "long" for d in drawn)
+    assert "longbench2" not in drawn and all(EVALS.evals[f"{d}@{EVALS.datasets[d][0]}"].input == "long" for d in drawn)
     _tree(tmp_path)
     pipe = _pipeline()
     t = build_table(pipe.plots[0], pipe, phase="full", inputs=replace(_inputs(tmp_path), lengths_of=_lengths(4)))

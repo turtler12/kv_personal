@@ -210,7 +210,7 @@ def _compare(a: argparse.Namespace) -> int:
     name = a.plot or ctx.pipeline.plots[0].name
     body = plot_body(ctx, name, a.phase)
     inputs = body.inputs_of_plot()
-    table = build_table(body.cfg, ctx.pipeline, phase=a.phase, inputs=inputs)
+    table = build_table(body.cfg, ctx.pipeline, phase=a.phase, inputs=inputs, breakdown=a.breakdown)
     print(f"{table.title}  [{name}, {a.phase}]")
     for line in compare(table, inputs, base=a.base, evals=a.evals or (), arms=a.arms or ()):
         print(line)
@@ -450,6 +450,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--evals", nargs="*", help="eval id globs")
     sp.add_argument("--arms", nargs="*", help="arm key / label globs")
     sp.add_argument("--base", help="base arm key / label glob (default: the receiver native)")
+    sp.add_argument("--breakdown", action="store_true", help="also one block per plot_split category of an eval")
 
     sp = cmd("weights", _weights, "Download pinned model weights into their own HF caches.")
     target = sp.add_mutually_exclusive_group(required=True)

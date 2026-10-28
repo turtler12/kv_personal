@@ -12,13 +12,14 @@ from typing import Any, Protocol
 
 from torch import Tensor
 
-PLUGINS: Mapping[str, str] = {"mla_dsa": "kvt_vllm.mla_dsa:MlaDsa", "gqa": "kvt_vllm.gqa:Gqa"}
+PLUGINS: Mapping[str, str] = {
+    "mla_dsa": "kvt_vllm.mla_dsa:MlaDsa", "mla": "kvt_vllm.mla_dsa:Mla", "gqa": "kvt_vllm.gqa:Gqa"}
 """Plugin name -> ``module:class``."""
 
 
 class CacheLayout(Protocol):
     """vLLM side of one plugin, bound to a model config: registers the worker's KV caches, fills a request's blocks
-    from a file, dumps a request's rows."""
+    from a file, dumps a request's rows, captures a source's rows."""
 
     def register(self, kv_caches: Mapping[str, Tensor], group_of: Mapping[str, int]) -> None: ...
 
@@ -26,6 +27,11 @@ class CacheLayout(Protocol):
              slots: Sequence[Tensor]) -> None: ...
 
     def dump(self, kv_caches: Mapping[str, Tensor], path: str, slots: Sequence[Tensor]) -> None: ...
+
+    def capture(self, kv_caches: Mapping[str, Tensor], slots: Sequence[Tensor]) -> dict[str, list[Tensor | None]]:
+        """Optional (source prefill on vLLM, TP 1): a request's rows at ``slots`` of the plugin's ``captured`` slots, as
+        the kvt source adapter's slots before the RoPE strip (slot -> per layer [n, width] on CPU, HF dim order)."""
+        ...
 
 
 class Plugin(Protocol):

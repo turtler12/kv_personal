@@ -368,18 +368,24 @@ def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Map
         return Loaded(model=model, tok=tok, generator=OpenRouterGenerator(model, arm.backend.endpoint, speed=speed,
                                                                          reask=reask, tok=tok))
     source = slot_map = None
+    extra: dict[str, str] = {}
     if arm.kind == "mapped":
         if pair is None or arm.source is None or arm.map_run_key is None:
             raise ValueError(f"{arm.label}: a mapped arm needs its pair, source and map key")
         rel = paths.map_file_rel(pair.name, arm.map_run_key)
-        lay = None if devices else step_layout(models[arm.source], model, size, train=False,
+        served_src = arm.source_backend is not None
+        lay = None if devices else step_layout(None if served_src else models[arm.source], model, size, train=False,
                                                fixed=map_gpu_bytes(pair, arm))
-        source = registry.load(models[arm.source], Placement(devices) if lay is None else lay.placement("source"),
-                               speed=speed)
+        if not served_src:
+            source = registry.load(models[arm.source], Placement(devices) if lay is None else lay.placement("source"),
+                                   speed=speed)
         decoder = registry.load(model, Placement(devices) if lay is None else lay.placement("receiver"), speed=speed)
         slot_map = SlotMap.load(paths.hot(rel))
         if slot_map.digest() != arm.map_digest:
             raise ValueError(f"{arm.label}: map digest {slot_map.digest()} != arm digest {arm.map_digest}")
+        if served_src:
+            source = _vllm_source(arm, models, slot_map, decoder.input_device)
+            extra = source.provenance()
         from kvt.maps import tokfeat
 
         tokfeat.enable(source, tokfeat.map_kind(slot_map))
@@ -404,9 +410,26 @@ def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Map
         decoder.record_inputs = False
     from kvt.gen.local import LocalGenerator, served_hf
 
-    gen = None if spec.mode == "choice" else LocalGenerator.from_adapter(decoder, speed=speed, loop=rules.loop)
+    gen = None if spec.mode == "choice" else LocalGenerator.from_adapter(decoder, speed=speed, loop=rules.loop,
+                                                                         served=extra)
     return Loaded(model=model, tok=decoder.tok, decoder=decoder, source=source, slot_map=slot_map, generator=gen,
-                  served=served_hf(decoder))
+                  served={**served_hf(decoder), **extra})
+
+
+def _vllm_source(arm: ArmId, models: Mapping[str, ModelSpec], slot_map: SlotMap, device: object) -> ModelAdapter:
+    """The mapped arm's source on its ``source_backend`` server (no source weights here), rows on ``device``; checks
+    the server and that it holds every source slot the map reads before anything is built."""
+    from kvt.dist import tp
+    from kvt.gen.vllm_source import VllmSource
+
+    assert arm.source is not None and arm.source_backend is not None and arm.source_backend.server is not None
+    if tp.active:
+        raise ValueError(f"{arm.label}: a source on {arm.source_backend.spec_str()} under tensor parallelism would "
+                         "capture once per rank; decode this arm on a vLLM server too")
+    source = VllmSource(arm.source_backend.server, models[arm.source], device=device)   # type: ignore[arg-type]
+    source.check_map(slot_map)
+    source.connect()
+    return source   # type: ignore[return-value]
 
 
 def _load_vllm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Mapping[str, ModelSpec],
@@ -426,14 +449,22 @@ def _load_vllm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: M
         return Loaded(model=model, tok=tok, generator=VllmGenerator(arm.backend.server, tok=tok, loop=rules.loop))
     if pair is None or arm.source is None or arm.map_run_key is None:
         raise ValueError(f"{arm.label}: a mapped arm needs its pair, source and map key")
-    lay = None if devices else step_layout(models[arm.source], model, size, train=False,
-                                           fixed=map_gpu_bytes(pair, arm))
-    source = registry.load(models[arm.source], Placement(devices) if lay is None else lay.placement("source"),
-                           speed=speed)
-    receiver = registry.layout_only(model, "cpu")   # mapped ranges collect in host RAM: the server holds the GPUs
     slot_map = SlotMap.load(paths.hot(paths.map_file_rel(pair.name, arm.map_run_key)))
     if slot_map.digest() != arm.map_digest:
         raise ValueError(f"{arm.label}: map digest {slot_map.digest()} != arm digest {arm.map_digest}")
+    extra: dict[str, str] = {}
+    if arm.source_backend is not None:   # rows + map on the step's first device
+        import torch
+
+        dev = devices[0] if devices else "cuda" if torch.cuda.is_available() else "cpu"
+        source = _vllm_source(arm, models, slot_map, dev)
+        extra = source.provenance()
+    else:
+        lay = None if devices else step_layout(None, models[arm.source], size, train=False,
+                                               fixed=map_gpu_bytes(pair, arm))   # the source alone: the server decodes
+        source = registry.load(models[arm.source], Placement(devices) if lay is None else lay.placement("receiver"),
+                               speed=speed)
+    receiver = registry.layout_only(model, "cpu")   # mapped ranges collect in host RAM: the server holds the GPUs
     from kvt.maps import tokfeat
 
     tokfeat.enable(source, tokfeat.map_kind(slot_map))
@@ -443,7 +474,7 @@ def _load_vllm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: M
     assert arm.map_dtype is not None
     src = source
     slot_map = slot_map.to(lambda m: src.layer_devices[m.inputs[0][0]], MAP_DTYPES[arm.map_dtype])
-    gen = VllmGenerator(arm.backend.server, tok=tok, loop=rules.loop, receiver=receiver)
+    gen = VllmGenerator(arm.backend.server, tok=tok, loop=rules.loop, receiver=receiver, served=extra)
     return Loaded(model=model, tok=tok, decoder=receiver, source=source, slot_map=slot_map, generator=gen)
 
 

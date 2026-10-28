@@ -1618,6 +1618,18 @@
    "globals": "52512d549d7b1f91",
    "protocol": "565f8d205a40d1c9"
   },
+  "docmath@on": {
+   "bench": "docmath",
+   "dataset": "docmath",
+   "globals": "3f0d5e47f146dde8",
+   "protocol": "3bfcc8db283fa8f4"
+  },
+  "gsminf@on": {
+   "bench": "gsminf",
+   "dataset": "gsminf",
+   "globals": "40932612d7eff962",
+   "protocol": "104d6398f9909003"
+  },
   "hellaswag@off": {
    "bench": "hellaswag",
    "dataset": "hellaswag",
@@ -1677,6 +1689,12 @@
    "dataset": "longhealth",
    "globals": "cadcfb142dba339a",
    "protocol": "cbfb3b9391bd32b5"
+  },
+  "longreason@on": {
+   "bench": "longreason",
+   "dataset": "longreason",
+   "globals": "b193279eaf2abb99",
+   "protocol": "772ac60e6825e026"
   },
   "math500@off": {
    "bench": "math500",
@@ -1815,9 +1833,15 @@
    "dataset": "zebralogic_long",
    "globals": "52512d549d7b1f91",
    "protocol": "fb52e5d7ebdcccdb"
+  },
+  "zebralogic_r@on": {
+   "bench": "zebralogic",
+   "dataset": "zebralogic_r",
+   "globals": "52512d549d7b1f91",
+   "protocol": "185c6d5ac9041451"
   }
  },
- "globals": "4a25fe830131b088",
+ "globals": "42053542837273a6",
  "maps": {
   "gemma-4-e2b__gemma-4-31b": {
    "s1_kgain": {
@@ -9298,6 +9322,9 @@
   "qwen3.5-4b-q38-tok-n500": "0d35f089fd6ac4bf",
   "qwen3.5-q38-natives-full": "a53031495c47e5be",
   "qwen8b-task": "b69b7cd5dd68fceb",
+  "reason4-gemma4-e4b": "7b9f886d561e9d5f",
+  "reason4-glm": "3b35c790145c5358",
+  "reason4-qwen3.5-4b-q38": "13889ec909288b63",
   "recipe-block": "f4327f4ab3aba106",
   "selfstudy-L32k-8b": "2590116204399675",
   "selfstudy-retr-8b": "7d2cd7cc6ee4d358",
@@ -9397,6 +9424,12 @@
    "qmsum",
    "math500",
    "bcb"
+  ],
+  "reason4": [
+   "gsminf",
+   "longreason",
+   "docmath",
+   "zebralogic_r@on"
   ],
   "screen6": [
    "arc",

@@ -118,6 +118,27 @@ salt = "locomo-v1"                  # category 5 option order: sha256(salt NUL i
 order_salt = "locomo-order-v2"      # subset order (locomo.py subset_order)
 [benches.math500]
 n = 500
+# reason4 benches (kvt/evals/benches/reason.py): one pin each
+[benches.longreason]
+chars_per_token = 4                 # meta.bucket: estimated tokens of the mapped text
+bucket_edges = "16384,65536"        # -> 0-16k / 16k-64k / 64k+
+pin = "eval-longreason-v1"
+splits = "8k,32k,128k"              # one split per bucket; every base question at each
+salt = "longreason-v1"              # base-question order
+[benches.gsminf]
+chars_per_token = 4                 # meta.bucket: estimated tokens of the mapped text
+bucket_edges = "16384,65536"        # -> 0-16k / 16k-64k / 64k+
+pin = "eval-gsminf-v1"
+ops_min = 5                         # pin selection: ops 5-10, normalforward, per_cell rows per (subset, length, op)
+ops_max = 10
+mode = "normalforward"
+per_cell = 100
+salt = "gsminf-v1"
+[benches.docmath]
+chars_per_token = 4                 # meta.bucket: estimated tokens of the mapped text
+bucket_edges = "16384,65536"        # -> 0-16k / 16k-64k / 64k+
+pin = "eval-docmath-v1"
+salt = "docmath-v1"
 
 [scorers.deveval]
 workers = 16

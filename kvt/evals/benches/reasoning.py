@@ -7,6 +7,7 @@ first ``n`` rows in sha256("math500-v1" NUL unique_id) order."""
 from __future__ import annotations
 
 import json
+import math
 import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
@@ -17,7 +18,7 @@ from kvt.evals.benches.core import BenchBase, Record, salted_sha
 if TYPE_CHECKING:
     from kvt.config.schema import GlobalsConfig
 
-__all__ = ["MATH500_FILE", "ZEBRA_FILE", "Math500Bench", "ZebraBench"]
+__all__ = ["MATH500_FILE", "ZEBRA_FILE", "Math500Bench", "ZebraBench", "zebra_bucket"]
 
 ZEBRA_FILE = "reason/WildEval__ZebraLogic/0a473f5a0054/mc_mode/test-00000-of-00001.parquet"
 MATH500_FILE = "reason/HuggingFaceH4__MATH-500/6e4ed1a2a79a/test.jsonl"
@@ -28,6 +29,14 @@ def _size(row_id: str) -> str:
     if m is None:
         raise ValueError(f"ZebraLogic id {row_id!r} has no grid size")
     return m.group(1)
+
+
+def zebra_bucket(size: str) -> str:
+    """ZebraLogic difficulty group of an ``NxM`` grid by search space (N!)^M: small < 1e3 <= medium < 1e6 <= large
+    < 1e10 <= xlarge (Lin et al., 2025, section 2.5)."""
+    n, m = map(int, size.split("x"))
+    space = math.factorial(n) ** m
+    return "small" if space < 10**3 else "medium" if space < 10**6 else "large" if space < 10**10 else "xlarge"
 
 
 @dataclass
@@ -44,7 +53,8 @@ class ZebraBench(BenchBase):
             recs.append(Record(id=r["id"], doc=f"puzzle:{p}", fields={"puzzle": r["puzzle"].rstrip(),
                                                                        "question": r["question"]},
                                options=choices, gold=choices.index(r["answer"]),
-                               meta={"size": _size(r["id"]), "n_choices": str(len(choices))}))
+                               meta={"size": _size(r["id"]), "bucket": zebra_bucket(_size(r["id"])),
+                                     "n_choices": str(len(choices))}))
         return sorted(recs, key=lambda r: salted_sha("zebra-items", r.id))
 
 

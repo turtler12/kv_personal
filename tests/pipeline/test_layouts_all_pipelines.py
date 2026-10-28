@@ -79,3 +79,14 @@ def test_live_pipelines_plan(name: str, pod: str) -> None:
     if pod == "4x150":   # each fit may launch at TP 1 or 2 beside another, or at TP 4 alone
         fits = [n for n in dag.steps.values() if n.key.kind == "fit"]
         assert fits and all([(a.gpus, a.tp) for a in n.res.layouts] == [(1, 1), (2, 2), (4, 4)] for n in fits)
+
+
+@pytest.mark.parametrize("pod", PODS)
+def test_vllm_decoded_map_evals_hold_only_the_source(pod: str) -> None:
+    """A mapped eval decoding on a vLLM server plans the source + map on one GPU (the server holds the receiver)."""
+    dag = plan(load_context(ROOT / "glm-tok.toml", gpus=Gpus.parse(pod)))
+    served = [n for n in dag.steps.values() if n.key.kind == "eval" and str(n.spec.args.get("backend", "")) ==
+              "vllm:glm5.3-b300"]
+    assert served
+    for n in served:
+        assert (n.res.gpus, max(n.res.tp, 1)) == (1, 1), f"{n.key}: {n.res}"

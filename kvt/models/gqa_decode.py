@@ -37,7 +37,8 @@ def slot_attention(module: nn.Module, query: Tensor, key: Tensor, value: Tensor,
 
     scale = scaling if scaling is not None else query.shape[-1] ** -0.5
     if attention_mask.dtype == torch.int32:
-        return decode_attention(query[:, :, 0], key, value, attention_mask[:, 0, 0], scale)[:, None], None
+        meta = attention_mask[:, 0, 0].to(query.device)
+        return decode_attention(query[:, :, 0], key, value, meta, scale)[:, None], None
     t = attention_mask.shape[-1]
     return _causal_attention(module, query, key[:, :, :t], value[:, :, :t], None, scaling=scaling)
 

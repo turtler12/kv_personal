@@ -328,6 +328,7 @@ class VllmServer(_Config):
     build_chunk: int                 # source tokens per mapped-prefix range
     attempts: int                    # tries per health check / request before the row stays pending
     max_num_seqs: int = 0            # 0 = vLLM's default
+    engine_args: tuple[str, ...] = ()   # more `vllm serve` flags (speed only: MoE / attention backend, expert parallel)
     host: str = "127.0.0.1"
 
     def _check(self) -> None:
@@ -934,6 +935,7 @@ class EvalSpec(_Config):
     input: Literal["short", "long"]
     output: Literal["short", "long"]
     plot_split: str | None = None   # item meta key: one -withbreakdown plot sub-group per value (not hashed)
+    strata: str | None = None       # item meta key: n is per value of it (kvt.evals.lengths.pair_walk; not hashed)
 
     def _check(self) -> None:
         self._require(self.n >= 1, f"{self.id}: n >= 1")
@@ -1086,11 +1088,13 @@ class SpeedConfig(_Config):
 class BackendsConfig(_Config):
     """Generation backends: ``answers`` for the receiver's answer sets, ``natives`` per model (``"hf"`` |
     ``"openrouter:<endpoint>"`` | ``"vllm:<server>"`` | ``"auto"``, resolved at pair load), ``mapped`` for the mapped
-    arms (``"hf"`` | ``"vllm:<server>"``). Choice evals always run on ``hf``."""
+    arms (``"hf"`` | ``"vllm:<server>"``), ``source`` for their source prefill (``"hf"`` | ``"vllm:<server>"`` of the
+    source). Choice evals always decode on ``hf``."""
 
     answers: str
     natives: Mapping[str, str]
     mapped: str = field(default="hf", metadata=KEY_NEUTRAL)
+    source: str = field(default="hf", metadata=KEY_NEUTRAL)
 
 
 def _check_scope(owner: _Config, evals: object, task: str | None) -> None:
@@ -1173,6 +1177,7 @@ class JobConfig(_Config):
     arms: tuple[str, ...]
     natives: Mapping[str, str] = field(default_factory=FrozenMap)
     mapped: str | None = field(default=None, metadata=KEY_NEUTRAL)   # the mapped arms' backend; None = the pair's
+    source_backend: str | None = field(default=None, metadata=KEY_NEUTRAL)   # their source prefill; None = the pair's
     n: Mapping[str, int] = field(default_factory=FrozenMap)
     n_all: int | None = None
 

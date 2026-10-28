@@ -33,3 +33,6 @@ think_only = ["zebralogic@on", "quality@on", "contractnli@on", "bamboo@on", "lon
 # Thinking-off datasets without visible CoT, for receivers with no thinking toggle.
 off12 = ["hellaswag", "piqa", "arc", "quality", "contractnli", "bamboo", "longhealth", "longbench2", "deveval", "qmsum",
          "math500", "bcb"]
+# Reasoning over a mapped context, thinking on, n per bucket (configs/evals/reason.toml); ZebraLogic (longest decode
+# per item) last.
+reason4 = ["gsminf", "longreason", "docmath", "zebralogic_r@on"]

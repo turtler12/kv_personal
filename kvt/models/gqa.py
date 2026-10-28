@@ -77,6 +77,14 @@ GQA_IMPL = "kvt_gqa_decode"   # decode-state attention
 PROBS_IMPL = "kvt_probs"      # per_layer_capture(attn_probs): eager probabilities on traced layers, CAUSAL_IMPL else
 
 
+def dead_pairs(w: Tensor, rotary_dim: int) -> Tensor:
+    """Dims of the RoPE pairs (i, i + rotary_dim / 2) with a key-norm weight below :data:`K_NORM_FLOOR`."""
+    dead = w.abs() < K_NORM_FLOOR
+    half = rotary_dim // 2
+    pair = dead[:half] | dead[half:2 * half]
+    return torch.cat([pair, pair, dead[2 * half:]])
+
+
 def text_config(hf_config: PretrainedConfig) -> PretrainedConfig:
     """The decoder (text) config of a plain or multimodal config."""
     get = getattr(hf_config, "get_text_config", None)
@@ -697,13 +705,6 @@ class GqaAdapter(ModelAdapter):
             return None
         return getattr(self._layers()[layer].self_attn, self.family.k_norm).weight.detach().to(device, torch.float32)
 
-    def _dead_pairs(self, w: Tensor) -> Tensor:
-        """Dims of the RoPE pairs (i, i + rotary_dim / 2) with a key-norm weight below :data:`K_NORM_FLOOR`."""
-        dead = w.abs() < K_NORM_FLOOR
-        half = self.codec.rope.rotary_dim // 2
-        pair = dead[:half] | dead[half:2 * half]
-        return torch.cat([pair, pair, dead[2 * half:]])
-
     def _strip(self, kv: list[tuple[Tensor, Tensor]], start: int, stride: int, pos: Tensor) -> Slots:
         """Slots of cache columns start, start + stride, ... at ``pos``: RoPE stripped in fp32, rounded once (a key
         normed after RoPE: divided by the norm weight first, so the slot is the unit-RMS content; a RoPE pair with a
@@ -714,7 +715,7 @@ class GqaAdapter(ModelAdapter):
             ks, vs = k[:, :, start::stride], v[:, :, start::stride]
             w = self._k_norm(i, k.device)
             if w is not None:     # the inverse weight, 0 on every RoPE pair with a weight ~ 0
-                w = torch.where(self._dead_pairs(w), torch.zeros_like(w), 1.0 / w)
+                w = torch.where(dead_pairs(w, self.codec.rope.rotary_dim), torch.zeros_like(w), 1.0 / w)
             ks = self.codec.strip(ks.float() if w is None else ks.float() * w, pos.to(k.device)).to(k.dtype)
             n = ks.shape[2]
             out["k"].append(ks.transpose(1, 2).reshape(b, n, h * d))
@@ -797,6 +798,22 @@ class GqaAdapter(ModelAdapter):
         if is_shifted(cache):
             mark_shifted(out)
         return out
+
+    @classmethod
+    def row_scales(cls, spec: ModelSpec, hf_config: PretrainedConfig, read: Callable[[str], Tensor]
+                   ) -> dict[str, list[Tensor | None]]:
+        """Base-class contract: a key normed after RoPE is divided by its norm weight (0 on a RoPE pair whose weight
+        is ~0), as the HF slots are."""
+        family = family_of(hf_config)
+        if not family.norm_after_rope:
+            return {}
+        rope = cls.cache_spec_for(spec, hf_config).slot("k").rope
+        assert rope is not None
+        out: list[Tensor | None] = []
+        for i in range(int(text_config(hf_config).num_hidden_layers)):
+            w = read(f"layers.{i}.self_attn.{family.k_norm}.weight").float()
+            out.append(torch.where(dead_pairs(w, rope.rotary_dim), torch.zeros_like(w), 1.0 / w))
+        return {"k": out}
 
     # -- layout-only receivers
     def cache_rows(self, cache: NativeCache, length: int) -> Slots:

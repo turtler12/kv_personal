@@ -1,6 +1,7 @@
-"""The ``gqa`` cache plugin (Hy3): kvt writes each layer's cached keys (key norm and NeoX RoPE applied, as HF and vLLM
+"""The ``gqa`` cache plugin (Qwen3, Hy3): kvt writes each layer's cached keys (key norm and NeoX RoPE applied, as HF and vLLM
 cache them) and values as [kv heads, T, head_dim] bf16; the connector writes a TP rank's own heads into vLLM's per-layer
-cache, logically [blocks, kv heads, block size, K | V]. Imports torch and safetensors (vllm only for the TP rank)."""
+cache, logically [blocks, kv heads, block size, K | V], and captures a TP 1 source's rows. Imports torch and safetensors
+(vllm only for the TP rank)."""
 
 from __future__ import annotations
 
@@ -87,8 +88,10 @@ class Gqa:
 
     name = "gqa"
     kvt_kinds = ("gqa",)
-    model_types = ("hy_v3",)
+    model_types = ("qwen3", "hy_v3", "hunyuan_v1_dense")
     served: Mapping[str, str] = {"kv": "bf16"}
+    captured = ("k", "v")
+    """Source slots ``capture`` returns (keys as cached: key norm and RoPE applied; VllmSource strips the RoPE)."""
 
     def save(self, path: str | Path, rows: Mapping[str, Sequence[Tensor | None]], *,
              extra: Mapping[str, str] | None = None) -> int:
@@ -160,3 +163,17 @@ class GqaCache:
             k[layer], v[layer] = rows[..., :self.head_dim], rows[..., self.head_dim:]
         out = path if self.world == 1 else f"{path}.tp{self.rank}"
         save_gqa(out, k, v, head0=self.heads.start, extra={"dump": "vllm"})   # type: ignore[arg-type]
+
+    def capture(self, kv_caches: Mapping[str, Tensor], slots: Sequence[Tensor]) -> dict[str, list[Tensor | None]]:
+        """A request's rows at ``slots`` as the HF adapter's slots before the RoPE strip: ``k`` / ``v`` per layer
+        [n, kv heads * head_dim] (head-major), bf16 on CPU; every kv head, so TP 1 only."""
+        if self.world != 1:
+            raise ValueError(f"a GQA capture needs every kv head on one rank (TP {self.world})")
+        out: dict[str, list[Tensor | None]] = {"k": [None] * self.n_layers, "v": [None] * self.n_layers}
+        for name, kv in kv_caches.items():
+            layer, g = self.layers[name]
+            s = slots[g].to(kv.device)
+            rows = kv[s // kv.shape[2], :, s % kv.shape[2]].cpu()   # [n, heads, 2 * head_dim]
+            out["k"][layer] = rows[..., :self.head_dim].reshape(len(s), -1)
+            out["v"][layer] = rows[..., self.head_dim:].reshape(len(s), -1)
+        return out

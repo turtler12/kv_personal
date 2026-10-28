@@ -228,6 +228,25 @@ def test_stale_server_is_refused(roots, served, tmp_path) -> None:  # noqa: ANN0
         gen_for(FakeServer()).run([req], lambda r: None, done=frozenset())
 
 
+def test_engine_args_reach_the_server_and_are_checked(roots, served, tmp_path) -> None:  # noqa: ANN001
+    import dataclasses
+
+    from kvt_vllm import serve
+
+    srv = dataclasses.replace(SRV, engine_args=("--enable-expert-parallel", "--moe-backend", "triton"))
+    path = V.run_dir(srv) / V.SERVED
+    path.write_text(json.dumps(served))   # a server started before engine_args: none
+    V.connect(SRV, httpx.Client(transport=httpx.MockTransport(FakeServer())), sleep=lambda _t: None)
+    with pytest.raises(V.ServerMismatch, match="engine_args"):
+        V.connect(srv, httpx.Client(transport=httpx.MockTransport(FakeServer())), sleep=lambda _t: None)
+    a = types.SimpleNamespace(vllm="vllm", model="m", tokenizer="t", name="n", host="h", port=1, tp=1, gpu_mem=0.5,
+                              max_model_len=8, max_num_seqs=0, run_dir=str(tmp_path),
+                              engine_args=json.dumps(list(srv.engine_args)))
+    assert serve.command(a)[-3:] == list(srv.engine_args)
+    for bad in (["--kv-cache-dtype", "fp8"], ["--enable-prefix-caching"], ["--seed=1"]):
+        with pytest.raises(SystemExit, match="pins"):
+            serve.command(types.SimpleNamespace(**{**vars(a), "engine_args": json.dumps(bad)}))
+
 def test_tp_ranks_build_alike_and_see_rank0_rows(roots, served, tmp_path) -> None:  # noqa: ANN001
     """Writer and non-writer ranks build the same documents in the same order (never reading the directory back,
     a stale file there changes nothing), and every rank's sink sees rank 0's results in rank 0's order."""

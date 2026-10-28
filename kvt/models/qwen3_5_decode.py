@@ -1,9 +1,8 @@
-"""The decode state of a :class:`~kvt.models.qwen3_5.Qwen35Adapter`: fixed per-slot storage (attention keys/values per
-column, DeltaNet conv state + float32 recurrent S), driven by the engine's fixed-capacity path.
+"""The decode state of a :class:`~kvt.models.qwen3_5.Qwen35Adapter`: attention K / V in static per-slot pages (paged
+decode attention), DeltaNet conv state + float32 S per slot; page 0 and the last DeltaNet row are scratch.
 
-Every forward is HF's own ``Qwen3_5ForCausalLM.forward`` on a Cache serving views of these buffers. A recurrent state
-only grows at its end, so ``fill`` runs one forward per distinct tail length (padding is not exact) and ``insert``
-takes a whole prefix cache. Not CUDA-graph capturable; under tensor parallelism buffers hold this rank's heads.
+Every forward is HF's own ``Qwen3_5ForCausalLM.forward`` on a Cache serving these buffers. ``step`` is device work only
+(CUDA-graph capturable on one GPU per rank); ``fill`` runs one forward per tail length, ``insert`` takes a whole prefix.
 """
 
 from __future__ import annotations
@@ -17,54 +16,63 @@ import torch.nn.functional as F
 from torch import Tensor
 
 from kvt.models.base import NativeCache, is_shifted
+from kvt.models.paged import PAGE, fast, write_tokens
 
 if TYPE_CHECKING:
     from kvt.models.qwen3_5 import Qwen35Adapter
 
 __all__ = ["Qwen35DecodeState", "decode_bytes"]
 
+SCRATCH = 0   # the page inactive rows write to
+
 
 def decode_bytes(adapter: Qwen35Adapter) -> tuple[int, int]:
-    """(bytes per token, fixed bytes per slot) of :class:`Qwen35DecodeState`."""
+    """(bytes per token, fixed bytes per slot) of :class:`Qwen35DecodeState`: K / V per token; DeltaNet conv state + S
+    per slot, plus the page its last tokens round up to."""
     item = torch.empty(0, dtype=adapter.dtype).element_size()
     per_token = 2 * adapter.n_kv * adapter.head_dim * len(adapter.attn_layers) * item
-    per_slot = 0
+    per_slot = PAGE * per_token
     for i in adapter.delta_layers:
         la = adapter.decoder_layers()[i].linear_attn
         per_slot += la.conv_dim * la.conv_kernel_size * item + la.num_v_heads * la.head_k_dim * la.head_v_dim * 4
     return per_token, per_slot
 
 
+def _pages(tokens: int) -> int:
+    return -(-tokens // PAGE)
+
+
 class _Call:
-    """What one forward reads and writes, shared by every layer: slots, attention columns, fresh rows, rows written
-    back.
-    """
+    """What one forward reads and writes, shared by every layer: rows, page / offset of each new token, the fill's
+    start, and for a step the DeltaNet rows written back (inactive rows -> the scratch row)."""
 
-    def set(self, slots: Tensor, view: slice | None, cols: Tensor, width: int, fresh: bool,
-            keep: Tensor | None) -> None:
-        self.slots, self.view, self.cols, self.width, self.fresh, self.keep = slots, view, cols, width, fresh, keep
-        self._on: dict[torch.device, tuple[Tensor, Tensor, Tensor | None]] = {}
+    def set(self, rows: Tensor, view: slice | None, page: Tensor, off: Tensor, start: int, *, fresh: bool,
+            dest: Tensor | None = None) -> None:
+        self.rows, self.view, self.page, self.off, self.start, self.fresh = rows, view, page, off, start, fresh
+        self.dest = dest
+        self._on: dict[torch.device, tuple[Tensor, ...]] = {}
 
-    def on(self, device: torch.device) -> tuple[Tensor, Tensor, Tensor | None]:
-        """(slots, cols, keep) on ``device`` (copied once per device and call)."""
+    @property
+    def decode(self) -> bool:
+        return self.dest is not None
+
+    def on(self, device: torch.device) -> tuple[Tensor, ...]:
+        """(rows, page, off, dest) on ``device`` (copied once per device and call)."""
         if device not in self._on:
-            keep = None if self.keep is None else self.keep.to(device)
-            self._on[device] = (self.slots.to(device), self.cols.to(device), keep)
+            dest = self.rows if self.dest is None else self.dest
+            self._on[device] = tuple(t.to(device) for t in (self.rows, self.page, self.off, dest))
         return self._on[device]
 
     def get(self, buf: Tensor) -> Tensor:
-        """The rows of ``buf`` (dim 0 = slots) this call reads: a view for a slice, else a gather."""
+        """The rows of ``buf`` (dim 0 = rows) this call reads: a view for a slice, else a gather."""
         return buf[self.view] if self.view is not None else buf.index_select(0, self.on(buf.device)[0])
 
     def put(self, buf: Tensor, new: Tensor) -> None:
-        """Write ``new`` (one entry per batch row) back to the rows of ``buf`` (only ``keep`` when set)."""
-        slots, _cols, keep = self.on(buf.device)
-        if keep is not None:
-            buf.index_copy_(0, keep, new.index_select(0, keep).to(buf.dtype))
-        elif self.view is not None:
+        """Write ``new`` (one entry per batch row) back to the rows of ``buf`` (a step: inactive rows to scratch)."""
+        if self.view is not None and not self.decode:
             buf[self.view] = new
         else:
-            buf.index_copy_(0, slots, new.to(buf.dtype))
+            buf.index_copy_(0, self.on(buf.device)[3], new.to(buf.dtype))
 
 
 @functools.cache
@@ -72,14 +80,15 @@ def _layer_classes() -> tuple[type, type]:
     """(attention, DeltaNet) cache layers, built lazily (transformers is imported on first use)."""
     from transformers.cache_utils import CacheLayerMixin, LinearAttentionCacheLayerMixin
 
-    class _AttnSlots(CacheLayerMixin):
-        """One attention layer's slot buffers: ``update`` writes new keys / values, returns columns ``0..width - 1``."""
+    class _AttnPages(CacheLayerMixin):
+        """One attention layer's pools [1 + slots x pages, n_kv, PAGE, hd]: ``update`` writes the new tokens and returns
+        the pools (a step) or each row's keys / values up to its new tokens (a fill)."""
 
         is_sliding = False
 
-        def __init__(self, keys: Tensor, values: Tensor, call: _Call) -> None:
+        def __init__(self, keys: Tensor, values: Tensor, table: Tensor, call: _Call) -> None:
             super().__init__()
-            self.keys, self.values, self.call = keys, values, call
+            self.keys, self.values, self.table, self.call = keys, values, table, call
             self.dtype, self.device = keys.dtype, keys.device
             self.is_initialized = True
 
@@ -88,26 +97,34 @@ def _layer_classes() -> tuple[type, type]:
 
         def update(self, key_states: Tensor, value_states: Tensor, *args: Any, **kwargs: Any) -> tuple[Tensor, Tensor]:
             c = self.call
-            slots, cols, _keep = c.on(self.device)
+            rows, page, off, _dest = c.on(self.device)
+            key_states, value_states = key_states.to(self.dtype), value_states.to(self.dtype)
+            write_tokens(self.keys, self.values, key_states, value_states, page, off)
+            if c.decode:
+                return self.keys, self.values
+            if not c.start:
+                return key_states, value_states
+            pages = self.table.index_select(0, rows)[:, :_pages(c.start)]
             out = []
-            for buf, new in ((self.keys, key_states), (self.values, value_states)):
-                buf[slots[:, None], :, cols] = new.transpose(1, 2).to(buf.dtype)
-                out.append(c.get(buf[:, :, :c.width]))
+            for pool, new in ((self.keys, key_states), (self.values, value_states)):
+                g = pool[pages]                                              # [k, p, n_kv, PAGE, hd]
+                k, p, h, _, d = g.shape
+                old = g.transpose(1, 2).reshape(k, h, p * PAGE, d)[:, :, :c.start]
+                out.append(torch.cat([old, new], dim=2))
             return out[0], out[1]
 
         def get_mask_sizes(self, query_length: int) -> tuple[int, int]:
-            return self.call.width, 0
+            return self.call.start + query_length, 0
 
         def get_seq_length(self) -> int:
-            return self.call.width - int(self.call.cols.shape[1])
+            return self.call.start
 
         def get_max_length(self) -> int:
-            return int(self.keys.shape[2]) - 1
+            return int(self.table.shape[1]) * PAGE - 1
 
     class _DeltaSlots(LinearAttentionCacheLayerMixin):
-        """One DeltaNet layer's slot buffers: hands the call's conv states / S to the layer forward and writes them
-        back.
-        """
+        """One DeltaNet layer's row buffers (last row = scratch): hands the call's conv states / S to the layer forward
+        and writes them back."""
 
         def __init__(self, conv: Tensor, state: Tensor, call: _Call) -> None:
             super().__init__()
@@ -139,13 +156,11 @@ def _layer_classes() -> tuple[type, type]:
             self.call.put(self.state, recurrent_states)
             return recurrent_states
 
-    return _AttnSlots, _DeltaSlots
+    return _AttnPages, _DeltaSlots
 
 
 class Qwen35DecodeState:
-    """Fixed per-slot decode storage: ``n_slots`` rows of up to ``capacity`` tokens."""
-
-    graphable = False
+    """Fixed per-slot decode storage: ``n_slots`` rows of up to ``capacity`` tokens (under TP: this rank's heads)."""
 
     def __init__(self, adapter: Qwen35Adapter, n_slots: int, capacity: int) -> None:
         from transformers.cache_utils import Cache
@@ -157,34 +172,50 @@ class Qwen35DecodeState:
         _register_gqa()
         self.adapter, self.model = adapter, adapter.model
         self.n_slots, self.capacity = int(n_slots), int(capacity)
-        self._len = torch.zeros(self.n_slots, dtype=torch.long)
+        self.width = _pages(self.capacity + 1)     # pages per slot (column ``capacity``: a step past the end)
+        dev = self._dev = torch.device(adapter.input_device)
+        self._len = torch.zeros(self.n_slots, dtype=torch.long, device=dev)
+        self._tracked = False                      # True once the engine reserves every live slot's step
+        table = 1 + torch.arange(self.n_slots * self.width).view(self.n_slots, self.width)   # slot s: its own pages
+        self._meta = torch.zeros(self.n_slots, 2 + self.width, dtype=torch.int32, device=dev)  # [len, 0, pages...]
+        self._meta[:, 2:] = table.to(device=dev, dtype=torch.int32)
+        self._slots = torch.arange(self.n_slots, device=dev)
         self._call = _Call()
         attn_cls, delta_cls = _layer_classes()
         layers: list[Any] = []
+        tables: dict[torch.device, Tensor] = {}
         dt = adapter.dtype
-        for i, dev in enumerate(adapter.layer_devices):
+        for i, d in enumerate(adapter.layer_devices):
             if i in adapter.attn_layers:
-                shape = (self.n_slots, adapter.n_kv, self.capacity + 1, adapter.head_dim)
-                layers.append(attn_cls(torch.zeros(shape, dtype=dt, device=dev),
-                                       torch.zeros(shape, dtype=dt, device=dev), self._call))
+                shape = (1 + self.n_slots * self.width, adapter.n_kv, PAGE, adapter.head_dim)
+                tab = tables.setdefault(d, table.to(d))
+                layers.append(attn_cls(torch.zeros(shape, dtype=dt, device=d), torch.zeros(shape, dtype=dt, device=d),
+                                       tab, self._call))
             else:
                 la = adapter.decoder_layers()[i].linear_attn
-                conv = torch.zeros(self.n_slots, la.conv_dim, la.conv_kernel_size, dtype=dt, device=dev)
-                state = torch.zeros(self.n_slots, la.num_v_heads, la.head_k_dim, la.head_v_dim, dtype=torch.float32,
-                                    device=dev)
+                conv = torch.zeros(self.n_slots + 1, la.conv_dim, la.conv_kernel_size, dtype=dt, device=d)
+                state = torch.zeros(self.n_slots + 1, la.num_v_heads, la.head_k_dim, la.head_v_dim,
+                                    dtype=torch.float32, device=d)
                 layers.append(delta_cls(conv, state, self._call))
         self._layers = layers
         self._delta = [layers[i] for i in adapter.delta_layers]
         self._cache = Cache(layers=layers)
+        devices = {torch.device(d) for d in adapter.layer_devices}
+        # this process's verdict only: the engine agrees it over TP ranks (no collective here)
+        self.graphable = len(devices) == 1 and dev.type == "cuda" and fast(dev, wide=adapter.head_dim > 128)
 
     # --- protocol ---
     def lengths(self) -> Tensor:
-        return self._len.clone()
+        return self._len.to("cpu", copy=True)
+
+    def reserve(self, slot: int, tokens: int) -> bool:
+        """Engine: ``slot``'s next step writes token ``tokens - 1``; False when that exceeds the capacity."""
+        self._tracked = True
+        return tokens <= self.capacity
 
     def insert(self, slot: int, prefix: NativeCache, length: int, *, row: int = 0) -> None:
         """Copy batch row ``row`` of the unpadded native cache ``prefix`` into ``slot``; ``length`` must be all its
-        tokens.
-        """
+        tokens."""
         if is_shifted(prefix):
             raise ValueError("decode-state prefixes must hold positions 0..length-1 in columns 0..length-1; this cache "
                              "is left-padded or was built at other positions (DECISIONS #24 B2)")
@@ -193,12 +224,15 @@ class Qwen35DecodeState:
             raise ValueError(f"a recurrent prefix is inserted whole: length {length} != the {held} tokens it holds")
         if not 0 < length <= self.capacity:
             raise ValueError(f"prefix length {length} outside (0, capacity {self.capacity}]")
+        pos = torch.arange(length)
+        page, off = (1 + slot * self.width + pos // PAGE)[None], (pos % PAGE)[None]
         with torch.no_grad():
             for i, layer in enumerate(self._layers):
                 src = prefix.layers[i]
                 if i in self.adapter.attn_layers:
-                    layer.keys[slot, :, :length] = src.keys[row, :, :length].to(layer.keys)
-                    layer.values[slot, :, :length] = src.values[row, :, :length].to(layer.values)
+                    d = layer.device
+                    write_tokens(layer.keys, layer.values, src.keys[row:row + 1, :, :length].to(layer.keys),
+                                 src.values[row:row + 1, :, :length].to(layer.values), page.to(d), off.to(d))
                 else:
                     layer.conv[slot] = src.conv_states[0][row, :, -layer.kernel:].to(layer.conv)
                     layer.state[slot] = src.recurrent_states[0][row].to(layer.state)
@@ -210,8 +244,7 @@ class Qwen35DecodeState:
 
     def fill(self, slots: Sequence[int], prompts: Sequence[Tensor], start: int = 0) -> Tensor:
         """One forward per distinct prompt length; ``start`` > 0 requires every slot to hold exactly ``start`` tokens.
-        Returns next-token logits [k, V] fp32.
-        """
+        Returns next-token logits [k, V] fp32."""
         prompts = [torch.as_tensor(p).long().reshape(-1).cpu() for p in prompts]
         by_len: dict[int, list[int]] = {}
         for j, p in enumerate(prompts):
@@ -221,55 +254,61 @@ class Qwen35DecodeState:
             rows = torch.tensor([slots[j] for j in js], dtype=torch.long)
             if n < 1 or start + n > self.capacity:
                 raise ValueError(f"slots {rows.tolist()}: {start} + {n} tokens outside capacity {self.capacity}")
-            if start and bool((self._len[rows] != start).any()):
-                raise ValueError(f"slots {rows.tolist()} hold {self._len[rows].tolist()} tokens, not start={start}: a "
-                                 "recurrent state only grows at its end")
+            held = self._len[rows.to(self._dev)].cpu()
+            if start and bool((held != start).any()):
+                raise ValueError(f"slots {rows.tolist()} hold {held.tolist()} tokens, not start={start}: a recurrent "
+                                 "state only grows at its end")
             pos = (start + torch.arange(n))[None].expand(len(js), n)
             view = slice(int(rows[0]), int(rows[0]) + 1) if len(js) == 1 else None
-            self._call.set(rows, view, pos, start + n, fresh=start == 0, keep=None)
+            self._call.set(rows, view, 1 + rows[:, None] * self.width + pos // PAGE, pos % PAGE, start,
+                           fresh=start == 0)
             logits = self._run(torch.stack([prompts[j] for j in js]), pos, None)
-            self._len[rows] = start + n
+            self._len[rows.to(self._dev)] = start + n
             for j, row in zip(js, logits, strict=True):
                 out[j] = row
         return torch.stack(out)   # type: ignore[arg-type]
 
     def step(self, ids: Tensor, active: Tensor) -> Tensor:
-        """One token each on the first ``w = len(ids)`` slots; logits [w, V] fp32."""
-        act = torch.as_tensor(active).bool().cpu().reshape(-1)
-        w = int(act.numel())
-        lens = self._len[:w]
-        if bool((lens[act] >= self.capacity).any()):
+        """One token each on the first ``w = len(ids)`` slots; logits [w, V] fp32. Device work only (no host sync
+        once the engine reserves the slots)."""
+        w = int(ids.shape[0])
+        dev = self._dev
+        act = torch.as_tensor(active).to(dev, torch.bool).reshape(w)
+        ln = self._len[:w]
+        capturing = dev.type == "cuda" and torch.cuda.is_current_stream_capturing()
+        if not (self._tracked or capturing) and bool((ln[act] >= self.capacity).any()):
             raise ValueError("decode state capacity exceeded")
-        width = int(lens[act].max()) + 1 if bool(act.any()) else 1
-        cols = torch.where(act, lens, self.capacity)
-        self._call.set(torch.arange(w), slice(0, w), cols[:, None], width, fresh=False,
-                       keep=None if bool(act.all()) else act.nonzero()[:, 0])
-        keys = torch.arange(width)[None]
-        mask = None if bool((act & (lens == width - 1)).all()) else (  # None: every row sees all W keys (flash)
-            torch.where(act[:, None], keys <= lens[:, None], keys == 0)[:, None, None])  # [w, 1, 1, W]
-        logits = self._run(torch.as_tensor(ids).reshape(w, 1), torch.where(act, lens, 0)[:, None], mask)
-        self._len[:w] += act.long()
+        meta = self._meta[:w]
+        meta[:, 0].copy_(torch.where(act, ln + 1, 1).to(torch.int32))
+        j = (ln // PAGE).clamp(max=self.width - 1)
+        page = torch.where(act, meta[:, 2:].gather(1, j[:, None])[:, 0].long(), SCRATCH)[:, None]
+        off = torch.where(act, ln % PAGE, 0)[:, None]
+        dest = torch.where(act, self._slots[:w], self.n_slots)
+        self._call.set(self._slots[:w], slice(0, w), page, off, 0, fresh=False, dest=dest)
+        feed = torch.as_tensor(ids).to(dev).long().reshape(w, 1)
+        logits = self._run(feed, torch.where(act, ln, 0)[:, None], meta[:, None, None])
+        self._len[:w].add_(act.long())
         return logits
 
     def compile_step(self, forward: Any) -> None:
-        """Not graphable (host-side lengths)."""
-        raise NotImplementedError("Qwen35DecodeState steps are eager")
+        """Not used: the engine captures the whole step as a CUDA graph."""
+        raise NotImplementedError("Qwen35DecodeState steps are captured by the engine, not compiled")
 
     def evict(self, slot: int) -> None:
         """Free ``slot`` (its state is never read again)."""
         self._len[slot] = 0
 
     # --- forward ---
-    def _run(self, ids: Tensor, pos: Tensor, mask: Tensor | None) -> Tensor:
-        """The model's forward of ``ids`` [k, T] at ``pos`` -> last-position logits [k, V] fp32 (no mask: causal)."""
-        from kvt.models.gqa import CAUSAL_IMPL, _attn_impl
+    def _run(self, ids: Tensor, pos: Tensor, meta: Tensor | None) -> Tensor:
+        """The model's forward of ``ids`` [k, T] at ``pos`` -> last-position logits [k, V] fp32: a step reads the
+        int32 page table ``meta`` (paged decode attention), a fill (None) is causal over each row's keys."""
+        from kvt.models.gqa import CAUSAL_IMPL, GQA_IMPL, _attn_impl
 
         for layer in self._delta:
             layer.begin()
         dev = self.adapter.input_device
-        with torch.no_grad(), _attn_impl(self.model, CAUSAL_IMPL):
+        with torch.no_grad(), _attn_impl(self.model, CAUSAL_IMPL if meta is None else GQA_IMPL):
             out = self.model(input_ids=ids.to(dev), position_ids=pos.to(dev), past_key_values=self._cache,
-                             attention_mask={"full_attention": None if mask is None else mask.to(dev),
-                                             "linear_attention": None},
+                             attention_mask={"full_attention": meta, "linear_attention": None},
                              use_cache=True, logits_to_keep=1)
         return out.logits[:, -1].float()

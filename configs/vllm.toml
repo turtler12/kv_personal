@@ -28,3 +28,43 @@ inflight = 256
 shm_gb = 96
 build_chunk = 4096
 attempts = 4
+
+# GLM-4.7-Flash as a mapped arm's SOURCE (source_backend, capture only) on one H200 (GPU 1; capture needs TP 1 and no
+# prefix caching): bf16 weights ~60 GB, the bf16 MLA cache ~54 KB per token. GPU 0 stays free for the HF source of
+# kvt_vllm/gates/source_gate.py. shm_gb bounds nothing here (capture files: ~7 GB per 128k-token document).
+["glm4.7-flash-h200"]
+model = "glm4.7-flash"
+port = 8101
+devices = [1]
+gpu_memory_utilization = 0.90
+max_model_len = 202752
+inflight = 4
+shm_gb = 64
+build_chunk = 4096
+attempts = 4
+
+# Qwen3-32B as a mapped arm's receiver on one H200 (GPU 1): bf16 weights ~66 GB, the bf16 GQA cache 256 KB per token
+# (64 layers x 8 kv heads x 128 x K | V); 0.70 leaves ~30 GB of cache.
+["qwen3-32b-h200"]
+model = "qwen3-32b"
+port = 8103
+devices = [1]
+gpu_memory_utilization = 0.70
+max_model_len = 40960
+inflight = 8
+shm_gb = 32
+build_chunk = 4096
+attempts = 4
+
+# Qwen3-4B as a mapped arm's SOURCE (source_backend, capture only; TP 1, no prefix caching) on GPU 0 beside the HF source
+# of kvt_vllm/gates/source_gate.py: ~8 GB of weights, 144 KB of cache per token.
+["qwen3-4b-h200"]
+model = "qwen3-4b"
+port = 8104
+devices = [0]
+gpu_memory_utilization = 0.25
+max_model_len = 40960
+inflight = 4
+shm_gb = 16
+build_chunk = 4096
+attempts = 4

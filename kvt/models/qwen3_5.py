@@ -625,7 +625,7 @@ class Qwen35Adapter(ModelAdapter):
         return int(text.num_hidden_layers) * per_layer + len(self.delta_layers) * state // 64
 
     def new_decode_state(self, n_slots: int, capacity: int) -> DecodeState:
-        """Fixed per-slot attention KV + DeltaNet conv / S storage (:mod:`kvt.models.qwen3_5_decode`)."""
+        """Static per-slot attention KV pages + DeltaNet conv / S storage (:mod:`kvt.models.qwen3_5_decode`)."""
         from kvt.models.qwen3_5_decode import Qwen35DecodeState
 
         return Qwen35DecodeState(self, n_slots, capacity)

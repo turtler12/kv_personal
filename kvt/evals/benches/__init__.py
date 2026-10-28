@@ -11,6 +11,7 @@ from kvt.evals.benches.generation import BcbBench, DevEvalBench, QmsumBench
 from kvt.evals.benches.locomo import LocomoBench
 from kvt.evals.benches.longctx import MrcrBench, RulerBench
 from kvt.evals.benches.options import option_benches
+from kvt.evals.benches.reason import DocMathBench, GsmInfBench, LongReasonBench
 from kvt.evals.benches.reasoning import Math500Bench, ZebraBench
 
 __all__ = ["BENCHES", "bench", "names"]
@@ -28,6 +29,9 @@ BENCHES: dict[str, BenchBase] = {b.name: b for b in (
     RulerBench(name="ruler_vt"),
     MrcrBench(name="mrcr"),
     LocomoBench(name="locomo"),
+    LongReasonBench(name="longreason"),
+    GsmInfBench(name="gsminf"),
+    DocMathBench(name="docmath"),
 )}
 
 

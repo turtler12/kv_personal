@@ -43,6 +43,9 @@ SCORERS: dict[str, ScorerInfo] = {s.name: s for s in (
     ScorerInfo("mrcr", "kvt.scoring.mrcr", "v1", None, harness=False, endpoint=None),
     # LoCoMo: official post-processing + per-category F1 of snap-research/locomo @ 3eb6f2c5.
     ScorerInfo("locomo", "kvt.scoring.locomo", "v1", None, harness=False, endpoint=None),
+    # GSM-Infinite official extraction + exact integer; DocMath-Eval normalize + compare_two_numbers.
+    ScorerInfo("gsminf", "kvt.scoring.gsminf", "v1", None, harness=False, endpoint=None),
+    ScorerInfo("docmath", "kvt.scoring.docmath", "v1", None, harness=False, endpoint=None),
 )}
 
 
