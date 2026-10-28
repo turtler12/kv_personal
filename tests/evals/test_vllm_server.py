@@ -369,3 +369,59 @@ def test_mapped_arm_refuses_requests_without_their_prefix(roots, served) -> None
                       sampling=None, seed=0, stop_ids=frozenset({2}))
     with pytest.raises(ValueError, match="without its mapped prefix"):
         g.run([bare], lambda res: None, done=frozenset())
+
+
+def test_two_evals_build_round_robin_and_keep_their_rows(roots, served) -> None:  # noqa: ANN001
+    """Documents of two evals of one stream (row tags 0: / 1:) build alternately, each eval's order kept (no eval
+    waits for another's builds); every row comes back once, each file written before its request is sent."""
+    full = FakeMlaAdapter.build(FakeConfig(family="mla_dsa"))
+    base = _mapped_reqs(full)
+    for r in base:
+        bridge.save_head_slots(full, r.prefix.head)
+    reqs = []
+    for tag in ("0:", "1:"):   # the second eval: other documents (keys) with the same tokens
+        for r in base:
+            p = r.prefix if tag == "0:" else MappedPrefix(**{**r.prefix.__dict__, "key": "e1|" + r.prefix.key})
+            reqs.append(GenRequest(**{**r.__dict__, "row_id": tag + r.row_id, "prefix": p}))
+    fake = FakeServer()
+    g = V.VllmGenerator(SRV, tok=TOK, loop=RULES.loop, receiver=FakeMlaAdapter.layout_only(full.spec),
+                        client=httpx.Client(transport=httpx.MockTransport(fake)))
+    got: list = []
+    g.run(reqs, lambda res: got.append(res.row_id), done=frozenset())
+    assert sorted(got) == sorted(r.row_id for r in reqs)
+    assert g.built == ["map|doc0", "e1|map|doc0", "map|doc1", "e1|map|doc1", "map|doc2", "e1|map|doc2"]
+    one = V.PrefixProducer(None, Path("."), cap=1, chunk=None)
+    assert [d.key for d in V.interleave(one.docs(base))] == [d.key for d in one.docs(base)]   # one eval: as given
+
+
+def test_dead_runs_prefix_dirs_are_swept_and_live_ones_count(tmp_path) -> None:
+    """A killed run's ``<pid>-<hex>`` directory is deleted at the next run; live runs' files count against the
+    shared cap; other names are never touched."""
+    kv = tmp_path / "kv"
+    for name, size in (("111-0000aaaa", 5), ("222-0000bbbb", 7), ("stale", 3), ("333-0000cccc", 11)):
+        (kv / name).mkdir(parents=True)
+        (kv / name / "x.safetensors").write_bytes(b"x" * size)
+    gone = V.sweep(kv, alive=lambda pid: pid != "111")
+    assert [d.name for d in gone] == ["111-0000aaaa"] and sorted(p.name for p in kv.iterdir()) == [
+        "222-0000bbbb", "333-0000cccc", "stale"]
+    assert V.held_elsewhere(kv / "333-0000cccc") == 7
+
+
+def test_room_counts_other_runs_but_a_lone_document_builds(tmp_path) -> None:
+    """With other runs holding the whole cap, the first document still builds; the next waits for its release."""
+    receiver = types.SimpleNamespace(cache=types.SimpleNamespace(bytes_per_token=lambda: 10),
+                                     spec=types.SimpleNamespace(revision="r"))
+    p = V.PrefixProducer(receiver, tmp_path, cap=100, chunk=None, others=lambda: 100)   # type: ignore[arg-type]
+    p._make = lambda d: None                                            # type: ignore[method-assign]
+    reqs = [GenRequest(row_id=k, prompt_ids=(1, 2, 3, 4, 5, 6, 7), messages=None, thinking=False, max_new=4,
+                       sampling=None, seed=0, stop_ids=frozenset({2}), prefix=types.SimpleNamespace(key=k, length=5))
+            for k in ("A", "B")]
+    a, b = p.docs(reqs)
+    p.build(a)
+    t = threading.Thread(target=p.build, args=(b,))
+    t.start()
+    t.join(0.3)
+    assert t.is_alive() and p.built == ["A"]
+    p.release(a)
+    t.join(10)
+    assert not t.is_alive() and p.built == ["A", "B"]

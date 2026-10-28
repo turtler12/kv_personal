@@ -9,6 +9,7 @@ import os
 import subprocess
 import sys
 import time
+import types
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -918,3 +919,39 @@ def test_steps_sized_without_item_lengths_are_planned_again_after_the_restore(en
     sized = [s["args"]["tokens"] for s in frozen["steps"] if "tokens" in s["args"]]
     assert sized and 777 not in sized and restored == [True]
     assert all(n.spec.args.get("tokens") != 777 for n in got["dag"].steps.values())   # type: ignore[attr-defined]
+
+
+def test_served_evals_of_one_arm_share_one_process() -> None:
+    """Eval nodes of a mapped arm decoding on a vLLM server join one process whatever their planned GPUs (one source
+    copy, one decode stream), never a process with fewer GPUs than they need; of several placed at once only the
+    widest launches. Local-GPU arms still batch by layout."""
+    from kvt.pipeline.scheduler import Assignment
+
+    def node(ev: str, gpus: int, backend: str) -> Node:
+        spec = StepSpec(kind="eval", phase="screen", out=ev, extent={},   # type: ignore[arg-type]
+                        args={"model": "r", "arm": "mapped", "backend": backend, "pair": "p", "eval": ev})
+        return Node(key=StepKey("eval", f"p/map/{ev}/{backend}/screen"), deps=(), phase="screen",
+                    spec=spec, res=Resources(gpus=gpus, cpu_threads=2, host_ram_gb=4.0),   # type: ignore[arg-type]
+                    label=ev)
+
+    def runner(nodes: list[Node]) -> Runner:
+        r = Runner.__new__(Runner)
+        r.dag = types.SimpleNamespace(steps={n.key: n for n in nodes})   # type: ignore[assignment]
+        r.ledger = types.SimpleNamespace(ooms=lambda k: 0)               # type: ignore[assignment]
+        r.wide, r.owner = {}, {n.key: types.SimpleNamespace(pipeline=types.SimpleNamespace(name="P")) for n in nodes}
+        released: list[StepKey] = []
+        r.sched = types.SimpleNamespace(gpus=4, released=released, release=released.append)  # type: ignore[assignment]
+        return r
+
+    gsm, longr, zebra = (node(e, g, "vllm:srv") for e, g in (("gsm", 4), ("long", 4), ("zebra", 3)))
+    r = runner([gsm, longr, zebra])
+    out = r._batches([Assignment(gsm.key, (0, 1, 2, 3), gsm.res)], [longr.key, zebra.key])
+    assert out == {gsm.key: [longr.key, zebra.key]}
+    out = r._batches([Assignment(zebra.key, (0, 1, 2), zebra.res)], [gsm.key, longr.key])
+    assert out == {zebra.key: []}                       # a 3-GPU process cannot hold a 4-GPU node's source
+    both = [Assignment(zebra.key, (0, 1, 2), zebra.res), Assignment(gsm.key, (0, 1, 2, 3), gsm.res)]
+    assert [a.key for a in r._one_stream(both)] == [gsm.key] and r.sched.released == [zebra.key]
+    a4, b3 = node("a", 4, "hf"), node("b", 3, "hf")     # local arms: one process per layout, as before
+    r = runner([a4, b3])
+    assert r._batches([Assignment(a4.key, (0, 1, 2, 3), a4.res)], [b3.key]) == {a4.key: []}
+    assert len(r._one_stream([Assignment(a4.key, (0, 1, 2, 3), a4.res), Assignment(b3.key, (0, 1, 2), b3.res)])) == 2

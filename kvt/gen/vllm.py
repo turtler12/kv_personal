@@ -12,6 +12,7 @@ import json
 import logging
 import os
 import queue
+import re
 import shlex
 import shutil
 import threading
@@ -125,9 +126,9 @@ class _Doc:
 
 @dataclass
 class PrefixProducer:
-    """Builds each document's prefix file, in request order, at most ``cap`` estimated bytes ahead of the decode (a
-    lone larger document still builds). Every TP rank builds the same documents in the same order; only the
-    ``write`` rank writes, waits for room and deletes, and nothing ever reads the directory back."""
+    """Builds each document's prefix file in the given order while its own files plus ``others`` (the server's other
+    live runs) stay within ``cap`` estimated bytes (a lone document always builds). Every TP rank builds the same
+    documents in the same order; only the ``write`` rank writes, waits for room and deletes."""
 
     receiver: ModelAdapter | None
     out: Path
@@ -135,6 +136,7 @@ class PrefixProducer:
     chunk: int | None
     write: bool = True
     plugin: Any = None
+    others: Callable[[], int] = lambda: 0   # bytes other live runs hold under the same cap (the server's)
     built: list[str] = field(default_factory=list)
     released: list[str] = field(default_factory=list)
     used: int = 0
@@ -160,28 +162,52 @@ class PrefixProducer:
 
     def build(self, d: _Doc) -> None:
         """Wait for room (writer), then build ``d``'s prefix file."""
+        if d.prefix is not None:
+            self._reserve(d)
+            self._make(d)
+
+    def prepare(self, d: _Doc, flush: Callable[[], None]) -> Any:
+        """:meth:`build` up to the file write: ``d``'s rows (None: nothing to write), for :meth:`save`; ``flush``
+        (publish the documents built so far) runs before any wait for room."""
         if d.prefix is None:
-            return
+            return None
+        self._reserve(d, flush)
+        return self._rows(d)
+
+    def save(self, d: _Doc, rows: Any) -> None:
+        """Write ``d``'s prefix file from :meth:`prepare`'s rows (any thread)."""
+        if rows is not None:
+            assert self.receiver is not None and d.path is not None
+            self.plugin.save(d.path, rows, extra={"prefix": d.key, "revision": str(self.receiver.spec.revision)})
+
+    def _reserve(self, d: _Doc, flush: Callable[[], None] | None = None) -> None:
         if self.write:
+            if flush is not None and not self._room(d):
+                flush()          # its rows release room only once they are served
             with self._cond:
-                while self.used and self.used + d.est > self.cap:
+                while not self._room(d):
                     self._cond.wait(1.0)
                 self.used += d.est
         self.built.append(d.key)
         d.path = self.out / self.name(d.key)
-        self._make(d)
 
-    def _make(self, d: _Doc) -> None:
+    def _room(self, d: _Doc) -> bool:   # a lone document builds whatever others hold: every run progresses
+        return not self.used or self.used + self.others() + d.est <= self.cap
+
+    def _rows(self, d: _Doc) -> Any:
         import torch
 
         assert self.receiver is not None and d.path is not None
         with torch.inference_mode():
             cache = d.prefix.build(self.receiver, self.chunk)
             if not self.write:
-                return
+                return None
             rows = self.receiver.cache_rows(cache, d.prefix.length)
-            del cache
-            self.plugin.save(d.path, rows, extra={"prefix": d.key, "revision": str(self.receiver.spec.revision)})
+        del cache
+        return rows
+
+    def _make(self, d: _Doc) -> None:
+        self.save(d, self._rows(d))
 
     def release(self, d: _Doc) -> None:
         """Delete ``d``'s file once all its rows finished (writer)."""
@@ -193,6 +219,50 @@ class PrefixProducer:
             self.used -= d.est
             self.released.append(d.key)
             self._cond.notify_all()
+
+
+RUN_DIR = re.compile(r"(\d+)-[0-9a-f]{8}")
+"""A run's prefix directory under ``kv/``: ``<pid>-<8 hex>`` (:meth:`VllmGenerator.run`)."""
+TAG = re.compile(r"(\d+):")
+
+
+def sweep(kv: Path, *, alive: Callable[[str], bool] = _alive) -> list[Path]:
+    """Delete prefix directories under ``kv`` left by dead runs (a killed step never cleans up); returns them."""
+    gone = []
+    for d in sorted(kv.iterdir()) if kv.is_dir() else ():
+        m = RUN_DIR.fullmatch(d.name)
+        if m is not None and d.is_dir() and not alive(m.group(1)):
+            shutil.rmtree(d, ignore_errors=True)
+            gone.append(d)
+    return gone
+
+
+def held_elsewhere(mine: Path) -> int:
+    """Bytes of the prefix files other live runs hold beside ``mine`` (the server's shm cap is shared)."""
+    total = 0
+    for d in mine.parent.iterdir() if mine.parent.is_dir() else ():
+        if d != mine and RUN_DIR.fullmatch(d.name) and d.is_dir():
+            for f in d.iterdir():
+                try:
+                    total += f.stat().st_size
+                except OSError:   # released meanwhile
+                    continue
+    return total
+
+
+def interleave(docs: Sequence[_Doc]) -> list[_Doc]:
+    """Documents of several evals (row tags ``<i>:``, :func:`kvt.evals.generate.run_plans`) round robin, each eval's
+    own order kept, so every eval progresses from the start; one eval's order is unchanged."""
+    groups: dict[str, list[_Doc]] = {}
+    for d in docs:
+        m = TAG.match(d.reqs[0].row_id)
+        groups.setdefault(m.group(1) if m else "", []).append(d)
+    if len(groups) < 2:
+        return list(docs)
+    out: list[_Doc] = []
+    for i in range(max(map(len, groups.values()))):
+        out += [g[i] for g in groups.values() if i < len(g)]
+    return out
 
 
 # ------------------------------------------------------------------------------------------------- generator
@@ -337,9 +407,11 @@ class VllmGenerator:
             if self.receiver is not None and r.prefix is None:   # a mapped arm decoding natively is never a map row
                 raise ValueError(f"{r.row_id}: a mapped arm's request without its mapped prefix")
         out = self._root = self.dir / "kv" / f"{os.getpid()}-{uuid.uuid4().hex[:8]}"
+        if self.is_main and todo and (gone := sweep(out.parent)):
+            log.info("vllm %s: removed %d prefix directories of dead runs", self.server.name, len(gone))
         producer = PrefixProducer(self.receiver, out, int(self.server.shm_gb * 2**30), self.server.build_chunk,
-                                  write=self.is_main, plugin=self.plugin)
-        docs = producer.docs(todo)
+                                  write=self.is_main, plugin=self.plugin, others=lambda: held_elsewhere(out))
+        docs = interleave(producer.docs(todo))
         try:
             if self.is_main:
                 try:
@@ -377,12 +449,25 @@ class VllmGenerator:
         device = torch.cuda.current_device() if torch.cuda.is_available() else None
 
         def produce() -> None:
+            """Builds in order; each file is written on a saver thread while the next document builds."""
             try:
                 if device is not None:
                     torch.cuda.set_device(device)
-                for d in docs:
-                    producer.build(d)
-                    ready.put(d)
+                last: list[tuple[_Doc, Future]] = []
+
+                def flush() -> None:
+                    while last:
+                        d, fut = last.pop()
+                        fut.result()
+                        ready.put(d)
+
+                with ThreadPoolExecutor(max_workers=1, thread_name_prefix="kvt-vllm-save") as saver:
+                    for d in docs:
+                        rows = producer.prepare(d, flush)
+                        flush()
+                        last.append((d, saver.submit(producer.save, d, rows)))
+                        del rows
+                    flush()
                 ready.put(None)
             except BaseException as e:  # noqa: BLE001 - re-raised on the main thread
                 ready.put(e)
