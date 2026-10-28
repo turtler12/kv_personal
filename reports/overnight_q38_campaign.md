@@ -16,8 +16,16 @@ articles, mean 30k chars, varied 3-9 questions per article). Through
 - `create-project` -> ingested, schema-validated (`user_squad_wiki_qa`).
 - `prepare` -> exact 100-question held-out set using whole articles
   (group-disjoint), dataset hash recorded, native taskdata published.
-- `train --dry-run` -> the five-command plan (taskdata, stats, traces x2, fit)
-  materialized with real run-config JSONs.
+- `train` -> all five commands succeeded on GPU: taskdata, stats validation,
+  1,280 train + 100 val teacher rollouts, rank-16 KL fit (early stop, best
+  val trace KL 0.0872 @ step 145).
+- `evaluate` -> paired four-arm n=100 (18 article groups, 10,000-resample
+  grouped bootstrap): small native 0.07, generic map 0.11, **task map 0.22,
+  big native 0.22**: gap closed 1.00 [0.56, 1.50]. (Strict exact-match
+  scoring keeps all arms low; the task map ties the big model.)
+- `package` -> portable artifact with embedded mapper (SHA-256 manifest);
+  fresh-process `generate_from_package` answered a held-out factual question
+  correctly (`41 years`).
 - Usage log metered every call per customer.
 
 ### 1.2 Prior n=100 product benchmarks (Qwen3-1.7B -> Qwen3-8B, measured earlier tonight)
@@ -76,6 +84,10 @@ Plot: `reports/figures/q38-task-screen.png`.
 
 ## 3. Honest limitations
 
+- SQuAD exact-match is strict: even native 8B scores 0.22 under it (answers
+  rarely match the exact reference phrase). The relative claim stands: the
+  customer-trained task map exactly ties the big model and triples the small
+  model, with the gap-closed CI excluding 0.5.
 - LongHealth task stats OOMed on this pair (110k-token patient records exceed
   the 2-GPU capture layout's working set at 32k context budgeting); needs the
   4-GPU capture layout with host-RAM moment sums or shorter doc caps. Dropped
