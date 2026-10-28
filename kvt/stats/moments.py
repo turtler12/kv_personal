@@ -838,20 +838,20 @@ def with_tensors(m: Moments, tensors: Mapping[str, Tensor]) -> Moments:
 
 
 def moments_key(m: Moments, *, source: ModelSpec, receiver: ModelSpec, context_len: int,
-                slot_schemes: Mapping[str, str], rules: GlobalsConfig) -> str:
+                slot_schemes: Mapping[str, str], rules: GlobalsConfig, train_rows: str = "hf") -> str:
     """The ``stats_key`` of ``m``, read off ``m`` plus ``context_len`` and both adapters' ``SLOT_SCHEME``."""
     return stats_key(source=source, receiver=receiver, docs_sha=m.docs_sha, stride=m.stride, context_len=context_len,
                      groups=tuple(gm.group for gm in m.groups.values()), target_cov=m.target_cov, scheme=m.scheme,
-                     slot_schemes=slot_schemes, rules=rules)
+                     slot_schemes=slot_schemes, rules=rules, train_rows=train_rows)
 
 
 def save_moments(path: Path, m: Moments, *, source: ModelSpec, receiver: ModelSpec, context_len: int,
-                 slot_schemes: Mapping[str, str], rules: GlobalsConfig, tgt: CacheSpec) -> str:
+                 slot_schemes: Mapping[str, str], rules: GlobalsConfig, tgt: CacheSpec, train_rows: str = "hf") -> str:
     """Atomically write ``moments.safetensors`` (float64 tensors + canonical JSON metadata); returns its
     :func:`moments_key`.
     """
     key = moments_key(m, source=source, receiver=receiver, context_len=context_len, slot_schemes=slot_schemes,
-                      rules=rules)
+                      rules=rules, train_rows=train_rows)
     targets = {}
     for gm in m.groups.values():
         for s in gm.C:

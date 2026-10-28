@@ -847,8 +847,13 @@ class MethodConfig(_Config):
     seed: int
     stage1: Stage1Config
     stage2: Stage2Config | None
+    train_rows: Literal["hf", "vllm"] = field(default="hf", metadata=KEY_NEUTRAL)
+    """Where both stages' training rows come from: ``hf`` (the stats / fit step's own forwards) or ``vllm`` (the pair's
+    servers ``backends.mapped`` / ``backends.source``, by runner-managed capture steps; two-phase, states masked)."""
 
     def _check(self) -> None:
+        self._require(self.train_rows == "hf" or getattr(self.stage1, "states", "mapped") == "masked",
+                      "train_rows 'vllm' needs stage1.states = 'masked' (vLLM's cache holds no per-token states)")
         if self.stage2 is not None and isinstance(self.stage2.data, TraceData):
             d = self.stage1.docs
             self._require(d.source == "task" and d.name == self.stage2.data.task,

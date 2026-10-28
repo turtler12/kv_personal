@@ -27,6 +27,7 @@ from kvt.config.schema import (
     SelfStudyData,
     SpeedConfig,
     TraceData,
+    VllmServer,
 )
 from kvt.store import atomic
 
@@ -138,6 +139,8 @@ class FitInputs:
     tok_stats_keys: tuple[str, ...] = ()
     """A plain moments recipe: the stats keys of the token-feature recipes of the same docs (one per
     ``kvt.maps.tokfeat.KINDS``), whose moments hold its own as a sub-block (:func:`moments_files`)."""
+    servers: Mapping[str, VllmServer] = field(default_factory=dict)
+    """``train_rows = "vllm"``: the vLLM server of each role (``receiver``, ``source``) the capture steps read."""
 
     @property
     def resume_jobs(self) -> dict[str, tuple[str, str]]:
@@ -280,7 +283,7 @@ def _fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
     def key(gs: tuple[FeatureGroup, ...]) -> str:
         return stats_key(source=src, receiver=tgt, docs_sha=docs.sha, stride=m.stage1.docs.stride,
                          context_len=m.stage1.docs.context_len, groups=gs, target_cov=s1.target_cov,
-                         scheme=MOMENTS_SCHEME, slot_schemes=schemes, rules=ctx.rules)
+                         scheme=MOMENTS_SCHEME, slot_schemes=schemes, rules=ctx.rules, train_rows=train_rows(m))
 
     if s1.stats == "moments":
         skey = key(groups)
@@ -313,10 +316,30 @@ def _fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
             raise ValueError(f"unknown stage-2 data kind {data.kind!r}")
     rkey = run_key(method=m, source=src, receiver=tgt, docs_sha=docs.sha, stage2_inputs=inputs, slot_schemes=schemes,
                    rules=ctx.rules)
+    servers = capture_servers(ctx, pair, f"{pair_name}:{map_name}") if train_rows(m) == "vllm" else {}
     return FitInputs(ctx=ctx, pair=pair, name=map_name, method=m, src=src, tgt=tgt, tok=tok, docs=docs,
                      src_cache=src_cache, tgt_cache=tgt_cache, route=route, groups=groups, schemes=schemes,
                      stats_key=skey, stage1_key=s1key, stage2_inputs=inputs, run_key=rkey, answers=answers, pset=pset,
-                     extra=extra, tok_stats_keys=tuple(tok_keys))
+                     extra=extra, tok_stats_keys=tuple(tok_keys), servers=servers)
+
+
+def train_rows(m: MethodConfig) -> str:
+    """``MethodConfig.train_rows`` of ``m``."""
+    return str(getattr(m, "train_rows", "hf"))
+
+
+def capture_servers(ctx: PlanContext, pair: PairConfig, where: str) -> dict[str, VllmServer]:
+    """The vLLM servers a ``train_rows = "vllm"`` map reads: the receiver's ``backends.mapped``, the source's
+    ``backends.source``; a ValueError when either is not a server of that model."""
+    out = {}
+    for role, field_, model in (("receiver", "mapped", pair.receiver), ("source", "source", pair.source)):
+        spec = getattr(pair.backends, field_)
+        b = ctx.backend(spec)
+        if b.server is None or b.server.model != model:
+            raise ValueError(f"{where}: train_rows 'vllm' reads the {role}'s rows from a vLLM server of {model}; "
+                             f"backends.{field_} is {spec!r}")
+        out[role] = b.server
+    return out
 
 
 def check_prompt_tokenizer(ps: PromptSetConfig, tok: PreTrainedTokenizerBase, where: str) -> None:
@@ -392,7 +415,7 @@ class Models:
         self.fi, self.speed, self.train, self.devices, self.step = fi, speed, train, devices, step
         self._pair: tuple[ModelAdapter, ModelAdapter] | None = None
         self._live: dict[str, ModelAdapter] = {}
-        self.two_phase = two_phase_on(speed)
+        self.two_phase = two_phase_on(speed) or train_rows(fi.method) == "vllm"
         self.select: tuple[object, ...] = ()       # two-phase fit: held-out docs the source phase stores
         self.examples: tuple[Example, ...] = ()    # two-phase fit: stage-2 examples whose prefixes it stores
         self.log: Callable[[str], None] | None = None
@@ -483,10 +506,11 @@ def source_store(fi: FitInputs, speed: SpeedConfig) -> SlotStore:
     """The scratch store of a two-phase fit's source slots (held-out docs + stage-2 prefixes)."""
     from kvt.maps.stored import SlotStore
 
+    rows = train_rows(fi.method)
     return SlotStore(paths.scratch_dir(speed.scratch_dir), "fit-source",
                      {"source": plain(fi.src.identity()), "tokens": token_features(fi.method), "band": band(fi.method),
                       "schemes": fi.schemes, "route": {k: list(v) for k, v in sorted(fi.route.items())},
-                      "receiver": plain(fi.tgt.identity())})
+                      "receiver": plain(fi.tgt.identity()), **({} if rows == "hf" else {"train_rows": rows})})
 
 
 def source_phase(models: Models) -> StoredSource:
@@ -508,6 +532,9 @@ def source_phase(models: Models) -> StoredSource:
     log(f"WARNING two-phase fit: source and receiver resident one at a time; {len(items)} source items "
         f"({len(docs)} held-out docs, {len(seen)} stage-2 prefixes), {len(todo)} to compute -> {store.dir}")
     if todo or not agree((store.dir / SOURCE_META).is_file()):
+        if train_rows(fi.method) == "vllm":
+            raise RuntimeError(f"two-phase fit: {len(todo)} source items missing in {store.dir}; train_rows 'vllm' "
+                               "reads them from its capture step (prefixes), never from the HF source")
         fill_source(models.alone("source"), store, items, todo, _read_rows(fi), log, drop=unread_source(fi))
         models.release("source")
     return read_stored_source(store, fi.src, fi.src_cache, token_features(fi.method))
@@ -643,7 +670,8 @@ def moments(fi: FitInputs, models: Callable[[], tuple[ModelAdapter, ModelAdapter
 
         def save(host: Moments) -> None:
             key = save_moments(path, host, source=fi.src, receiver=fi.tgt, context_len=d.context_len,
-                               slot_schemes=fi.schemes, rules=fi.ctx.rules, tgt=fi.tgt_cache)
+                               slot_schemes=fi.schemes, rules=fi.ctx.rules, tgt=fi.tgt_cache,
+                               train_rows=train_rows(fi.method))
             if key != fi.stats_key:
                 raise RuntimeError(f"moments key {key} != planned stats_key {fi.stats_key}")
             atomic.write_json_atomic(paths.hot(paths.stats_record_rel(fi.pair.name, key)),
@@ -652,11 +680,20 @@ def moments(fi: FitInputs, models: Callable[[], tuple[ModelAdapter, ModelAdapter
                                       "provenance": provenance(started)})
 
         cov = stage1_plugin(fi.method.stage1.kind).target_cov
-        if two:
+        stores = []
+        if two and train_rows(fi.method) == "vllm":
+            stores = capture_stores(fi, speed)
+            log(f"vLLM train rows: moments of the rows the capture steps stored, no model loaded "
+                f"({', '.join(str(s.dir) for s in stores)})")
+            capture_moments(None, None, fi.docs, fi.route, fi.groups, stride=d.stride, target_cov=cov, ckpt=ckpt,
+                            speed=speed, log=log, save=save, keep=False, targets=stores[0], tgt_cache=fi.tgt_cache,
+                            sources=stores[1])
+        elif two:
             from kvt.stats.capture import fed_slots, heldout_store, store_heldout, store_targets, target_store
 
             store = target_store(paths.scratch_dir(speed.scratch_dir), fi.tgt, fi.docs, fi.route, fi.groups,
                                  stride=d.stride)
+            stores = [store]
             log(f"WARNING two-phase stats: the receiver alone stores its targets, then the source alone adds the "
                 f"moments ({store.dir})")
             store_targets(models.alone("receiver"), fi.docs, store, fed_slots(fi.route, fi.groups), stride=d.stride,
@@ -675,8 +712,9 @@ def moments(fi: FitInputs, models: Callable[[], tuple[ModelAdapter, ModelAdapter
         join_writes()
         barrier()  # the file is on disk before any rank maps it
         if two and tp_main():
-            store.clear()
-            log(f"two-phase stats: receiver targets removed from {store.dir}")
+            for st in stores:
+                st.clear()
+            log(f"two-phase stats: stored rows removed from {', '.join(str(st.dir) for st in stores)}")
         free_device_memory()
         found = str(path)
     if not keep:
@@ -842,13 +880,14 @@ def _build_stage2_data(fi: FitInputs) -> Stage2Data:
     return examples.corpus_examples(data, s2.cont, train, held, recv, fi.tok)
 
 
-def _teacher(speed: SpeedConfig, tgt: ModelAdapter, data: Stage2Data):  # noqa: ANN202 - a TeacherCache
+def _teacher(speed: SpeedConfig, tgt: ModelAdapter, data: Stage2Data, fi: FitInputs):  # noqa: ANN202 - a TeacherCache
     from kvt.train.batching import output_head
-    from kvt.train.teacher import memo_for
+    from kvt.train.teacher import memo_for, vllm_memo_dir
 
     rows = sum(len(e.cont) for e in (*data.train, *data.heldout))
+    pre = vllm_memo_dir(tgt.spec.name, fi.servers["receiver"]) if train_rows(fi.method) == "vllm" else None
     return memo_for(speed, device=tgt.input_device, receiver=tgt.spec.name,
-                    need_bytes=rows * output_head(tgt).weight.shape[1] * tgt.dtype.itemsize)
+                    need_bytes=rows * output_head(tgt).weight.shape[1] * tgt.dtype.itemsize, preloaded=pre)
 
 
 def _no_rollout(base: SlotMap, prompts: object) -> tuple:
@@ -1080,7 +1119,7 @@ def fit(fi: FitInputs, *, speed: SpeedConfig, stop: StopSignal, log: Callable[[s
         _, job2 = fi.resume_jobs["stage2"]
         ckpt2 = for_rank(Checkpoint(job2, {"base": digest, "data": data.sha, "examples": EXAMPLES_FORMAT}, owner=rkey))
         s2ctx = Stage2Context(pair=pair, map_name=fi.name, method=m, src=src, tgt=tgt, data=data,
-                              teacher=_teacher(speed, tgt, data), rollout=_no_rollout, ckpt=ckpt2, speed=speed,
+                              teacher=_teacher(speed, tgt, data, fi), rollout=_no_rollout, ckpt=ckpt2, speed=speed,
                               stop=stop, log=log)
         t0 = time.time()
         base = base.to("cpu")  # TrainableMap puts only this rank's shard on the GPU
@@ -1099,7 +1138,8 @@ def fit(fi: FitInputs, *, speed: SpeedConfig, stop: StopSignal, log: Callable[[s
               "rope": {a.spec.name: plain(getattr(a, "rope_provenance", None)) for a in models()},
               "stage1": plain(rec1), "stage2": plain(rec2), "speed": plain(speed),
               "fast_paths": _kernel_verdicts(),
-              "provenance": provenance(started), "migrated_from": None}
+              "provenance": provenance(started), "migrated_from": None,
+              **({"train_servers": {r: s.name for r, s in fi.servers.items()}} if fi.servers else {})}
     join_writes()
     if tp.is_main:  # TP: rank 0 writes; the others wait below
         final = final.to("cpu").with_meta(run_key=rkey, map_name=fi.name, method=plain(m))
@@ -1112,7 +1152,7 @@ def fit(fi: FitInputs, *, speed: SpeedConfig, stop: StopSignal, log: Callable[[s
 
             source_store(fi, speed).clear()
             heldout_store(paths.scratch_dir(speed.scratch_dir), fi.tgt, fi.route,
-                          stride=fi.ctx.rules.docs.select_stride).clear()
+                          stride=fi.ctx.rules.docs.select_stride, train_rows=train_rows(fi.method)).clear()
             log("two-phase fit: source slots and held-out receiver targets removed from scratch")
     barrier()
     return rkey
@@ -1124,3 +1164,222 @@ def map_ref(pair: PairConfig, run_key_: str) -> tuple[str, str] | None:
     if not path.exists():
         return None
     return run_key_, str(json.loads(path.read_text())["digest"])
+
+
+# ------------------------------------------------------------------------------------------------- vLLM training rows
+CAPTURE_ROLES: dict[str, str] = {"targets": "receiver", "teacher": "receiver", "sources": "source",
+                                 "prefixes": "source"}
+"""Capture step role -> the server it reads: ``targets`` / ``sources`` feed the stats step (train docs at the moments'
+stride), ``teacher`` / ``prefixes`` the fit (held-out docs at ``select_stride``; every stage-2 example's teacher
+hidden states / source prefix)."""
+
+
+def capture_stores(fi: FitInputs, speed: SpeedConfig) -> list[SlotStore]:
+    """The stats side's (receiver targets, source slots) stores of a ``train_rows = "vllm"`` map."""
+    from kvt.stats.capture import source_rows_store, target_store
+
+    root, d, rows = paths.scratch_dir(speed.scratch_dir), fi.method.stage1.docs, train_rows(fi.method)
+    return [target_store(root, fi.tgt, fi.docs, fi.route, fi.groups, stride=d.stride, train_rows=rows),
+            source_rows_store(root, fi.src, fi.docs, fi.route, fi.groups, stride=d.stride,
+                              tokens=token_features(fi.method), train_rows=rows)]
+
+
+def stage1_restored(fi: FitInputs) -> bool:
+    """Whether ``fi``'s stage-1 base is on hot (the fit skips stage 1 and its held-out pass)."""
+    unit = paths.hot(paths.resume_rel(*fi.resume_jobs["stage1"]))
+    return (unit / BASE_MAP).is_file() and (unit / BASE_RECORD).is_file()
+
+
+def _capture_items(fi: FitInputs, data: Stage2Data | None) -> list[tuple[str, tuple[int, ...], int | None]]:
+    """The fit side's source items (held-out docs unless stage 1 restores, stage-2 prefixes): (key, ids, stride)."""
+    from kvt.maps.stored import doc_key, example_key
+
+    sel = fi.ctx.rules.docs.select_stride
+    items = [] if stage1_restored(fi) else [(doc_key(d.ids, sel), tuple(d.ids), sel) for d in fi.docs.select]
+    seen: dict[str, tuple[int, ...]] = {}
+    for e in () if data is None else (*data.train, *data.heldout):
+        seen.setdefault(example_key(e.source_ids), tuple(e.source_ids))
+    return list(dict.fromkeys(items)) + [(k, ids, None) for k, ids in seen.items()]
+
+
+def _answers_ready(fi: FitInputs) -> bool:
+    """Whether the stage-2 answer set the examples read is complete (stage-2 data is final)."""
+    if fi.answers is None or fi.pset is None:
+        return True
+    from kvt.gen.answers import read_answers
+
+    data = fi.method.stage2.data   # type: ignore[union-attr]
+    have = read_answers(fi.answers)
+    return all(r.id in have for r in fi.pset.rows[:data.n_heldout + data.n_train])   # type: ignore[union-attr]
+
+
+def _fit_side(fi: FitInputs) -> Stage2Data | None:
+    """The stage-2 data the fit side captures (None without a stage 2)."""
+    return None if fi.method.stage2 is None else stage2_data(fi)
+
+
+def capture_done(fi: FitInputs, role: str, speed: SpeedConfig) -> bool:
+    """Whether capture ``role`` of ``fi`` has nothing left: its consumer is done, or every row it writes is stored."""
+    from kvt.config.keys import teacher_key
+    from kvt.maps.stored import doc_key
+    from kvt.stats.capture import heldout_store, target_key
+    from kvt.train.teacher import vllm_memo_dir
+
+    if role in ("targets", "sources"):
+        if any(p.exists() for p in moments_files(fi)):
+            return True
+        store = capture_stores(fi, speed)[role == "sources"]
+        return all(store.has(target_key(i)) for i in range(len(fi.docs.train)))
+    if paths.hot(paths.map_record_rel(fi.pair.name, fi.run_key)).exists():
+        return True
+    if not _answers_ready(fi):
+        return False
+    data = _fit_side(fi)
+    if role == "prefixes":
+        store = source_store(fi, speed)
+        return (store.dir / SOURCE_META).is_file() and all(store.has(k) for k, _, _ in _capture_items(fi, data))
+    sel = fi.ctx.rules.docs.select_stride
+    held = heldout_store(paths.scratch_dir(speed.scratch_dir), fi.tgt, fi.route, stride=sel,
+                         train_rows=train_rows(fi.method))
+    if not stage1_restored(fi) and not all(held.has(doc_key(d.ids, sel)) for d in fi.docs.select):
+        return False
+    memo = vllm_memo_dir(fi.tgt.name, fi.servers["receiver"])
+    every = () if data is None else (*data.train, *data.heldout)
+    return all((memo / f"{teacher_key(receiver=fi.tgt, example_id=e.id, prefix=e.prefix, cont=e.cont)}"
+                f".safetensors").is_file() for e in every)
+
+
+def capture_rows(fi: FitInputs, role: str, *, speed: SpeedConfig, log: Callable[[str], None]) -> None:
+    """Capture step ``role`` of a ``train_rows = "vllm"`` map (:data:`CAPTURE_ROLES`): the role's vLLM server (up)
+    gives the rows, this process stores what is missing (resumable per doc / example); no model loaded."""
+    from kvt.gen.vllm_source import VllmSource
+    from kvt.maps import tokfeat
+    from kvt.stats.capture import fed_slots, fed_sources, store_targets
+
+    server = fi.servers[CAPTURE_ROLES[role]]
+    spec = fi.tgt if CAPTURE_ROLES[role] == "receiver" else fi.src
+    if role == "teacher":
+        _capture_teacher(fi, server, speed=speed, log=log)
+        return
+    rows = VllmSource(server, spec)
+    if CAPTURE_ROLES[role] == "source":
+        tokfeat.enable(rows, token_features(fi.method))   # type: ignore[arg-type]
+    t0 = time.time()
+    try:
+        if role in ("targets", "sources"):
+            store = capture_stores(fi, speed)[role == "sources"]
+            slots = fed_slots(fi.route, fi.groups) if role == "targets" else fed_sources(fi.route, fi.groups)
+            store_targets(rows, fi.docs, store, slots, stride=fi.method.stage1.docs.stride, start=0,   # type: ignore[arg-type]
+                          speed=speed, log=log)
+        else:
+            data = _fit_side(fi)
+            store = source_store(fi, speed)
+            items = _capture_items(fi, data)
+            todo = [n for n, (k, _, _) in enumerate(items) if not store.has(k)]
+            log(f"vLLM train rows: {len(todo)} of {len(items)} source items from {server.name} -> {store.dir}")
+            fill_source(rows, store, items, todo, _read_rows(fi), log, drop=unread_source(fi))   # type: ignore[arg-type]
+        log(f"vLLM train rows: {role} from {server.name} done in {time.time() - t0:.0f}s")
+    finally:
+        rows.close()
+
+
+def _capture_teacher(fi: FitInputs, server: VllmServer, *, speed: SpeedConfig, log: Callable[[str], None]) -> None:
+    """The receiver server's held-out doc targets (unless stage 1 restores) and its final hidden states at every
+    stage-2 example's continuation rows, into the teacher memo's disk tier (:func:`kvt.train.teacher.vllm_memo_dir`)."""
+    import shutil
+
+    from kvt.config.keys import teacher_key
+    from kvt.gen.vllm_source import VllmSource, VllmTeacher
+    from kvt.maps.stored import HEADROOM, doc_key
+    from kvt.stats.capture import heldout_store, store_heldout
+    from kvt.train.teacher import TeacherCache, vllm_memo_dir
+
+    if not stage1_restored(fi):
+        sel = fi.ctx.rules.docs.select_stride
+        held = heldout_store(paths.scratch_dir(speed.scratch_dir), fi.tgt, fi.route, stride=sel,
+                             train_rows=train_rows(fi.method))
+        rows = VllmSource(server, fi.tgt)
+        try:
+            store_heldout(rows, fi.docs.select, held, set(fi.route), stride=sel, log=log)   # type: ignore[arg-type]
+        finally:
+            rows.close()
+        missing = [d.id for d in fi.docs.select if not held.has(doc_key(d.ids, sel))]
+        if missing:
+            raise RuntimeError(f"vLLM train rows: held-out targets of {len(missing)} docs do not fit {held.dir}")
+    data = _fit_side(fi)
+    if data is None:
+        return
+    memo_dir = vllm_memo_dir(fi.tgt.name, server)
+    memo = TeacherCache(gpu_gb=0, host_gb=0, disk_dir=memo_dir)
+    every = (*data.train, *data.heldout)
+    keys = [teacher_key(receiver=fi.tgt, example_id=e.id, prefix=e.prefix, cont=e.cont) for e in every]
+    todo = [n for n, k in enumerate(keys) if not (memo_dir / f"{k}.safetensors").is_file()]
+    log(f"vLLM train rows: teacher hidden states of {len(todo)} of {len(every)} examples from {server.name} -> "
+        f"{memo_dir}")
+    teacher, t0, written, rows_done = VllmTeacher(server, fi.tgt), time.time(), 0, 0
+    for c, n in enumerate(todo):
+        e = every[n]
+        hidden = teacher.hidden([*e.prefix, *e.cont], len(e.prefix))
+        if tuple(hidden.shape[:1]) != (len(e.cont),):
+            raise RuntimeError(f"vLLM teacher {server.name}: {tuple(hidden.shape)} hidden rows for example {e.id}, "
+                               f"want {len(e.cont)}")
+        memo.put(keys[n], hidden)
+        written, rows_done = written + hidden.numel() * hidden.element_size(), rows_done + len(e.cont)
+        left = sum(len(every[m].cont) for m in todo[c + 1:]) * written / rows_done
+        memo_dir.mkdir(parents=True, exist_ok=True)
+        if left > (1 - HEADROOM) * shutil.disk_usage(memo_dir).free:
+            raise RuntimeError(f"vLLM train rows: {left / 1e9:.1f} GB more teacher hidden states do not fit "
+                               f"{memo_dir}")
+        if (c + 1) % 50 == 0 or c + 1 == len(todo):
+            log(f"vLLM train rows: teacher {c + 1}/{len(todo)} examples, {time.time() - t0:.0f}s, "
+                f"{written / 1e9:.1f} GB")
+    teacher.close()
+    memo.flush()
+
+
+def capture_disk(ctx: PlanContext, pair: PairConfig, m: MethodConfig, role: str) -> int:
+    """Pod-local bytes capture ``role`` of ``m`` writes (an estimate from the configs: stored rows, block rows once per
+    block, prefixes at their read rows, teacher rows at the receiver's hidden width), for ``kvt run --plan``."""
+    from kvt.maps.stored import receiver_rows
+    from kvt.maps.tokfeat import hidden_size
+    from kvt.models import registry
+    from kvt.models.base import routing
+
+    src, tgt = ctx.models[pair.source], ctx.models[pair.receiver]
+    s_cls, t_cls = registry.adapter_class(src.adapter), registry.adapter_class(tgt.adapter)
+    caches = {r: ctx.cached(("cache_spec", s.name), lambda s=s: registry.cache_spec(s)) for r, s in
+              (("source", src), ("receiver", tgt))}
+    caches["receiver"], _ = state_cache(m, t_cls, caches["receiver"], pair.name)
+    route = routing(s_cls, t_cls, caches["source"], caches["receiver"])
+    lights = {r: registry.layout_only(s, "cpu") for r, s in (("source", src), ("receiver", tgt))}
+    reads = {"receiver": set(route), "source": {s for v in route.values() for s in v}}
+
+    def row_bytes(r: str, stride: int, rows: Mapping[str, int] | None = None, total: int = 1) -> float:
+        """Bytes per stored row of role ``r`` at ``stride`` (block rows once per block; ``rows``: rows kept of a
+        ``total``-token prefix, per slot)."""
+        rates = lights[r].block_rates() if callable(getattr(lights[r], "block_rates", None)) else {}
+        out = 0.0
+        for s in caches[r].slots:
+            if s.name not in reads[r]:
+                continue
+            share = 1.0 if rows is None else min(total, rows.get(s.name, total)) / total
+            out += 2 * s.width * len(s.layers) * share * min(1.0, stride / rates.get(s.name, 1))
+        return out
+
+    d, sel = m.stage1.docs, ctx.rules.docs.select_stride
+    tokens = token_features(m)
+    if role == "targets":
+        return int(d.n_train * -(-d.context_len // d.stride) * row_bytes("receiver", d.stride))
+    if role == "sources":
+        tok = 0 if tokens == "none" else 2 * 2 * hidden_size(registry.hf_config(src))
+        return int(d.n_train * -(-d.context_len // d.stride) * (row_bytes("source", d.stride) + tok))
+    s2 = m.stage2
+    n2 = 0 if s2 is None else int(getattr(s2.data, "n_train", 0)) + int(getattr(s2.data, "n_heldout", 0) or 0)
+    l2 = 0 if s2 is None else int(getattr(s2.data, "context_len", 0))
+    r = "receiver" if role == "teacher" else "source"
+    held = d.n_select * d.context_len * row_bytes(r, sel)
+    if role == "teacher":
+        cont = 0 if s2 is None else int(getattr(getattr(s2, "cont", None), "length", 0) or l2)
+        return int(held + n2 * cont * 2 * hidden_size(registry.hf_config(tgt)))
+    keep = receiver_rows(route, lights["receiver"].slot_rows, l2) if l2 else {}
+    return int(held + n2 * l2 * row_bytes("source", 1, keep, max(1, l2)))

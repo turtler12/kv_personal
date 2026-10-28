@@ -26,7 +26,7 @@ STEP_EXTENTS: dict[str, frozenset[str]] = {
     "traces": frozenset({"n", "phase", "shard"}), "export": frozenset({"n", "phase", "shard"}),
     "score": frozenset({"scorer", "n"}), "answers": frozenset({"rows"}), "plot": frozenset({"plot", "phase"}),
     "scorer_env": frozenset({"scorer"}), "weights": frozenset(),
-    "stats": frozenset(), "fit": frozenset(), "control": frozenset(),
+    "stats": frozenset(), "fit": frozenset(), "control": frozenset(), "capture": frozenset(),
 }
 JOB_KINDS = frozenset({"moments", "stage1", "stage2", "control"})
 THINKING_RULES = frozenset({"toggle", "always", "never"})
@@ -113,14 +113,15 @@ def answers_key(*, receiver: ModelSpec, prompt_sha: str, cap: int, thinking_rule
 
 def stats_key(*, source: ModelSpec, receiver: ModelSpec, docs_sha: str, stride: int, context_len: int,
               groups: tuple[FeatureGroup, ...], target_cov: bool, scheme: str, slot_schemes: Mapping[str, str],
-              rules: GlobalsConfig) -> str:
-    """Key of stage-1 moments; ``docs_sha`` = token sha of the selected docs. nu-free: nu variants share it."""
+              rules: GlobalsConfig, train_rows: str = "hf") -> str:
+    """Key of stage-1 moments; ``docs_sha`` = token sha of the selected docs. nu-free: nu variants share it.
+    ``train_rows`` (``MethodConfig.train_rows``) enters only when not ``"hf"``."""
     if stride < 1 or context_len < 1:
         raise KeyPayloadError(f"stride and context_len must be >= 1, got {stride}, {context_len}")
     return _key({"format": "kvt-stats-v3", "source": source.identity(), "receiver": receiver.identity(),
                  "docs_sha": docs_sha, "stride": stride, "context_len": context_len, "groups": list(groups),
                  "target_cov": target_cov, "scheme": scheme, "slot_schemes": _schemes(slot_schemes),
-                 "globals": rules.part("docs")})
+                 "globals": rules.part("docs"), **({} if train_rows == "hf" else {"train_rows": train_rows})})
 
 
 def run_globals(method: MethodConfig) -> tuple[str, ...]:

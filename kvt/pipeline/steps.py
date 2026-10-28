@@ -276,6 +276,38 @@ class FitBody(_Body):
         fit(self.fi, speed=sctx.speed, stop=LedgerStopSignal(self.node.key), log=sctx.log, devices=devs)
 
 
+@dataclass
+class CaptureBody(_Body):
+    """One capture step of a ``train_rows = "vllm"`` map (``kvt.fit.capture_rows``): the role's vLLM server up, this
+    process a CPU client storing rows on pod-local scratch / the teacher memo, never pushed. Done = its consumer is
+    done or every row is stored."""
+
+    def __post_init__(self) -> None:
+        from kvt.fit import fit_inputs
+
+        self.fi = fit_inputs(self.ctx, str(self.args["pair"]), str(self.args["map"]))
+        self.role = str(self.args["role"])
+
+    def outputs(self) -> tuple[str, ...]:
+        return ()
+
+    def done(self) -> bool:
+        from kvt.fit import capture_done
+        from kvt.pipeline.runner import node_speed
+
+        return capture_done(self.fi, self.role, node_speed(self.ctx, self.node, self.ctx.pipeline))
+
+    def run(self, sctx: StepContext) -> None:
+        from kvt.fit import capture_rows
+        from kvt.gen.vllm import ServerStateError, server_up
+
+        name = str(self.args["server_up"])
+        if not server_up(name):
+            raise ServerStateError(f"{self.node.key}: vLLM server {name} is down; this capture runs with it up "
+                                   f"(scripts/vllm_serve.sh start {name}; the runner switches it)")
+        capture_rows(self.fi, self.role, speed=sctx.speed, log=sctx.log)
+
+
 # -- controls
 def control_ref(ctx: PlanContext, pair: PairConfig, name: str) -> tuple[str, Stage2Data | None]:
     """(control_key, None) of a pair's control."""
@@ -1148,6 +1180,9 @@ STEP_KINDS: dict[str, StepKindInfo] = {
                            EvalBody),
     "eval": StepKindInfo("mapped / control arm rows (results/<eval>/<mapped|control>/<pair>/); done = rows >= n",
                          EvalBody),
+    "capture": StepKindInfo("training rows of a train_rows = \"vllm\" map from its role's vLLM server (pod-local "
+                            "scratch / teacher memo), with that server up; done = its consumer is done or every row "
+                            "is stored; resumes per doc / example", CaptureBody),
     "export": StepKindInfo("mapped-prefix files of a vLLM-decoded eval node (pod-local), built with its server down; "
                            "done = a file per unfinished item, or a full batch; resumes per document", ExportBody),
     "score": StepKindInfo("score file of one result file (<result>.scores/<scorer>.jsonl); done = no pending row "

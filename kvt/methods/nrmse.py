@@ -142,7 +142,8 @@ def _heldout_targets(ctx: Stage1Context, stride: int) -> SlotStore | None:
     from kvt import paths
     from kvt.stats.capture import heldout_store
 
-    store = heldout_store(paths.scratch_dir(ctx.speed.scratch_dir), ctx.tgt_spec, ctx.routing, stride=stride)
+    store = heldout_store(paths.scratch_dir(ctx.speed.scratch_dir), ctx.tgt_spec, ctx.routing, stride=stride,
+                          train_rows=str(getattr(ctx.method, "train_rows", "hf")))
     return store if store.dir.is_dir() else None
 
 

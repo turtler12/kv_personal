@@ -101,10 +101,27 @@ def capture_chunk(adapters: Sequence[ModelAdapter], shape: tuple[int, int], stri
 
 def doc_slots(adapter: ModelAdapter, ids: Tensor, *, stride: int, chunk: int | None = None) -> Slots:
     """RoPE-free slots of positions 0, stride, ... of unpadded ``ids`` [B, T]; a head-sharded receiver's gathered."""
+    if callable(getattr(adapter, "capture_stride", None)):
+        return server_rows(adapter, ids, stride=stride)
     if chunk is None:
         chunk = capture_chunk([adapter], tuple(ids.shape), stride)
     with torch.no_grad():
         return gather_slots(adapter, adapter.capture_slots(ids.to(adapter.input_device), stride=stride, chunk=chunk))
+
+
+def server_rows(server: Any, ids: Tensor, *, stride: int) -> Slots:
+    """:func:`doc_slots` of a vLLM server (``kvt.gen.vllm_source.VllmSource.capture_stride``: rows read during its
+    own prefill), one request per batch row."""
+    rows = []
+    for b in range(int(ids.shape[0])):
+        seq = [int(t) for t in ids[b].tolist()]
+        got = server.capture_stride(seq, list(range(0, len(seq), stride)))
+        rows.append({s: [None if t is None else (t if t.ndim == 3 else t[None]) for t in per]
+                     for s, per in got.items()})
+    if len(rows) == 1:
+        return rows[0]
+    return {s: [None if t is None else torch.cat([r[s][i] for r in rows]) for i, t in enumerate(per)]
+            for s, per in rows[0].items()}
 
 
 class Lookup:
@@ -230,12 +247,31 @@ def target_key(i: int) -> str:
     return f"doc-{i}"
 
 
+def _rows(train_rows: str) -> dict[str, str]:
+    """A store header's row origin (``MethodConfig.train_rows``; absent for ``hf``)."""
+    return {} if train_rows == "hf" else {"train_rows": train_rows}
+
+
 def target_store(root: Path, tgt: ModelAdapter | Any, docs: DocSet, route: Routing, groups: tuple[FeatureGroup, ...],
-                 *, stride: int) -> SlotStore:
+                 *, stride: int, train_rows: str = "hf") -> SlotStore:
     """The scratch store of a two-phase capture's receiver targets (the slots the moments read)."""
     spec = getattr(tgt, "spec", tgt)
     return SlotStore(root, "stage1-targets", {"receiver": plain(spec.identity()), "docs": docs.sha, "stride": stride,
-                                              "slots": sorted(fed_slots(route, groups))})
+                                              "slots": sorted(fed_slots(route, groups)), **_rows(train_rows)})
+
+
+def source_rows_store(root: Path, src: ModelAdapter | Any, docs: DocSet, route: Routing,
+                      groups: tuple[FeatureGroup, ...], *, stride: int, tokens: str, train_rows: str) -> SlotStore:
+    """The scratch store of the source's stage-1 slots (token features attached) when a capture step wrote them."""
+    spec = getattr(src, "spec", src)
+    return SlotStore(root, "stage1-sources", {"source": plain(spec.identity()), "docs": docs.sha, "stride": stride,
+                                              "slots": sorted(fed_sources(route, groups)), "tokens": tokens,
+                                              **_rows(train_rows)})
+
+
+def fed_sources(route: Routing, groups: tuple[FeatureGroup, ...]) -> set[str]:
+    """The source slots (and token-feature slot) stage-1 moments read."""
+    return {s for g in groups for s, _ in g.blocks()}
 
 
 def fed_slots(route: Routing, groups: tuple[FeatureGroup, ...]) -> set[str]:
@@ -290,12 +326,13 @@ def store_targets(tgt: ModelAdapter, docs: DocSet, store: SlotStore, slots: set[
         tp.agree_min(0)
 
 
-def heldout_store(root: Path, tgt: ModelAdapter | Any, route: Routing, *, stride: int) -> SlotStore:
+def heldout_store(root: Path, tgt: ModelAdapter | Any, route: Routing, *, stride: int,
+                  train_rows: str = "hf") -> SlotStore:
     """The scratch store of the receiver's held-out (select) doc targets at ``stride``, keyed by doc content (the
     stage-1 held-out pass reads them instead of prefilling the receiver again)."""
     spec = getattr(tgt, "spec", tgt)
     return SlotStore(root, "heldout-targets", {"receiver": plain(spec.identity()), "stride": stride,
-                                                "slots": sorted(route)})
+                                                "slots": sorted(route), **_rows(train_rows)})
 
 
 def store_heldout(tgt: ModelAdapter, docs: Sequence[Doc], store: SlotStore, slots: set[str], *, stride: int,
@@ -344,16 +381,19 @@ class _StoredTargets:
         return [self.store.get(target_key(self.index[id(d)]), self.device) for d in docs]
 
 
-def capture_moments(src: ModelAdapter, tgt: ModelAdapter | None, docs: DocSet, route: Routing,
+def capture_moments(src: ModelAdapter | None, tgt: ModelAdapter | None, docs: DocSet, route: Routing,
                     groups: tuple[FeatureGroup, ...], *, stride: int, target_cov: bool, ckpt: Checkpoint,
                     speed: SpeedConfig, log: Callable[[str], None],
                     save: Callable[[Moments], object] | None = None, keep: bool = True,
-                    targets: SlotStore | None = None, tgt_cache: CacheSpec | None = None) -> Moments | None:
+                    targets: SlotStore | None = None, tgt_cache: CacheSpec | None = None,
+                    sources: SlotStore | None = None) -> Moments | None:
     """Moments of ``docs.train`` (or held-out docs), resuming from and checkpointing to ``ckpt``; ``save`` is handed to
     the background writer. Under TP: whole-receiver moments, rank 0 writes; without ``keep`` other ranks return None.
-    Two-phase: ``tgt`` None, the receiver's targets read from ``targets`` (whole cache spec ``tgt_cache``)."""
-    if (tgt is None) == (targets is None) or (tgt is None and tgt_cache is None):
-        raise ValueError("capture_moments takes a live receiver, or stored targets with their cache spec")
+    Two-phase: ``tgt`` None, the receiver's targets read from ``targets`` (whole cache spec ``tgt_cache``); ``src``
+    None, the source's slots read from ``sources`` (no model loaded)."""
+    if (tgt is None) == (targets is None) or (tgt is None and tgt_cache is None) or (src is None) == (sources is None):
+        raise ValueError("capture_moments takes a live receiver, or stored targets with their cache spec, and a live "
+                         "source or stored source slots")
     train = docs.train
     every = int(speed.moments_checkpoint_docs) or max(1, len(train))   # 0: no mid-pass checkpoint
     per_forward = docs_per_forward(speed)
@@ -390,12 +430,14 @@ def capture_moments(src: ModelAdapter, tgt: ModelAdapter | None, docs: DocSet, r
     snap: dict[str, Tensor] | None = None
     pending: Future[Any] | None = None
     logged_batch = False
-    looks: tuple[Lookup, Lookup | _StoredTargets] = (
-        Lookup(src, stride), Lookup(tgt, stride) if tgt is not None else
-        _StoredTargets(targets, train, src.input_device))   # type: ignore[arg-type]
-    if targets is not None and first_missing(targets, len(train), start) < len(train):
-        raise RuntimeError(f"two-phase capture: receiver targets missing in {targets.dir} (run store_targets first)")
-    split = _split_source(src, tgt, train[start:], stride)
+    dev = src.input_device if src is not None else torch.device(plan.pieces[0].device if plan.whole and plan.pieces else "cpu")
+    looks: tuple[Lookup | _StoredTargets, Lookup | _StoredTargets] = (
+        Lookup(src, stride) if src is not None else _StoredTargets(sources, train, dev),   # type: ignore[arg-type]
+        Lookup(tgt, stride) if tgt is not None else _StoredTargets(targets, train, dev))   # type: ignore[arg-type]
+    for what, store in (("receiver targets", targets), ("source slots", sources)):
+        if store is not None and first_missing(store, len(train), start) < len(train):
+            raise RuntimeError(f"two-phase capture: {what} missing in {store.dir} (run their store / capture first)")
+    split = src is not None and _split_source(src, tgt, train[start:], stride)
     group = max(per_forward, tp.world) if split else per_forward
     if split:
         log(f"stage-1 capture: source prefills split over {tp.world} ranks")
@@ -407,7 +449,7 @@ def capture_moments(src: ModelAdapter, tgt: ModelAdapter | None, docs: DocSet, r
                     acc.add(s_slots, t_slots)
                 del s_rows, t_rows, s_slots, t_slots
             else:
-                s_rows = looks[0].slots_split(train[i:j])
+                s_rows = looks[0].slots_split(train[i:j])   # type: ignore[union-attr]
                 for a, b in _batches(train[:j], i, every, per_forward):
                     t_rows = looks[1].slots(train[a:b])
                     for s_slots, t_slots in zip(s_rows[a - i:b - i], t_rows, strict=True):

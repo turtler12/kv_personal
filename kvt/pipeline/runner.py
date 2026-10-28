@@ -260,7 +260,7 @@ class _Child:
 
 
 
-SKIPPABLE_KINDS = frozenset({"stats", "answers"})
+SKIPPABLE_KINDS = frozenset({"stats", "answers", "capture"})
 """Training inputs a runner may skip when every step that consumes them is done (their outputs are big and only
 feed fits). Eval / native / score / plot steps are never skipped."""
 RESULT_KINDS = frozenset({"eval", "native", "score", "plot"})
@@ -568,7 +568,8 @@ class Runner:
 
     # -- vLLM servers of exported prefixes
     def _managed(self) -> set[str]:
-        """The vLLM servers export steps name (their receiver's, and a ``source_backend`` server's)."""
+        """The vLLM servers export steps name (their receiver's, and a ``source_backend`` server's), and those capture
+        steps read and training steps take down (``train_rows = "vllm"``)."""
         out: set[str] = set()
         for n in self.dag.steps.values():
             a = n.spec.args
@@ -576,19 +577,27 @@ class Runner:
                 out.add(str(a["server_down"]))
                 if str(a.get("source_backend") or "").startswith("vllm:"):
                     out.add(str(a["source_backend"]).removeprefix("vllm:"))
+            if n.key.kind == "capture":
+                out.add(str(a["server_up"]))
+            out.update(str(x) for x in a.get("servers_down") or ())   # type: ignore[attr-defined]
         return out
 
     def _server_needs(self, k: StepKey) -> dict[str, bool]:
-        """Managed server name -> the state node ``k`` needs (True: up, it decodes or prefills there; False: down: an
-        export loads on the GPUs its receiver's server holds, and a server sharing GPUs with one ``k`` needs up)."""
+        """Managed server name -> the state node ``k`` needs (True: up, it decodes, prefills or captures there; False:
+        down: an export loads on the GPUs its receiver's server holds, a ``servers_down`` step on theirs, and a server
+        sharing GPUs with one ``k`` needs up)."""
         a = self.dag.steps[k].spec.args
         up = {str(b).removeprefix("vllm:") for b in (a.get("source_backend"),) if str(b or "").startswith("vllm:")
               and a.get("prefixes") != "exported"}   # a decode of exported files never asks its source
         if k.kind != "export":
             up |= {str(b).removeprefix("vllm:") for b in (a.get("backend"),) if str(b or "").startswith("vllm:")}
+        if k.kind == "capture":
+            up.add(str(a["server_up"]))
         need = {name: True for name in up if name in self.managed}
         if k.kind == "export":
             need[str(a["server_down"])] = False
+        for name in a.get("servers_down") or ():   # type: ignore[attr-defined]  # a training step on their GPUs
+            need[str(name)] = False
         for name in self.managed - set(need):   # two servers on one GPU never run together
             if any(set(self._devices(name)) & set(self._devices(u)) for u in need if need[u]):
                 need[name] = False

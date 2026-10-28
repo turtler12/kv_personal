@@ -171,6 +171,12 @@ A generation backend like `hf` / `openrouter`: `vllm:<server>` (a `configs/vllm.
   The runner switches the servers itself (`scripts/vllm_serve.sh stop|start`, stops before starts, never while a
   running step needs the current state); `server_switched` events record each switch's seconds; a server that does
   not come up fails the steps that need it. Smoke: `scripts/exportdec_smoke.sh`.
+* Training rows from vLLM (map recipe `train_rows = "vllm"`, two-phase pairs with `stage1.states = "masked"`): the
+  plan adds `capture` steps, CPU clients of the pair's servers (`backends.mapped` for the receiver, `backends.source`
+  for the source): `targets` + `teacher` with the receiver's server up, then `sources` + `prefixes` with the source's,
+  each with its estimated pod-local disk (`--plan`: `capture <role> ... [<server> up] disk ~N GB`). They fill the
+  two-phase scratch stores and the teacher memo (`_hot/teacher/<receiver>/vllm-<server hash>/`); the stats step then
+  sums the stored rows with no model loaded and the fit trains on the HF receiver, both `[<server> DOWN]`.
 
 ## Storage
 

@@ -74,14 +74,14 @@ COST: dict[tuple[str, str | None], float] = {
     ("stats", None): 2.0, ("fit", None): 4.0, ("control", None): 3.0, ("native", "screen"): 0.3,
     ("native", "full"): 1.5, ("eval", "screen"): 0.3, ("eval", "full"): 1.5, ("score", "screen"): 0.1,
     ("score", "full"): 0.2, ("plot", "screen"): 0.02, ("plot", "full"): 0.02, ("export", "screen"): 0.3,
-    ("export", "full"): 1.5,
+    ("export", "full"): 1.5, ("capture", None): 1.0,
 }
 """Rough relative cost per (kind, phase), only for critical-path ordering (no timings are measured)."""
 TIER: dict[tuple[str, str | None], int] = {
     ("weights", None): 0, ("scorer_env", None): 0, ("answers", None): 0, ("traces", "full"): 0, ("stats", None): 0,
     ("fit", None): 0, ("control", None): 0, ("native", "screen"): 1, ("eval", "screen"): 2, ("score", "screen"): 3,
     ("native", "full"): 4, ("eval", "full"): 4, ("score", "full"): 5, ("plot", "screen"): 6, ("plot", "full"): 6,
-    ("export", "screen"): 1, ("export", "full"): 1,
+    ("export", "screen"): 1, ("export", "full"): 1, ("capture", None): 0,
 }
 _N_KINDS = frozenset({"eval", "native", "traces", "answers", "export"})
 """Kinds merged by id with the largest n (answers: rows)."""
@@ -463,6 +463,11 @@ class _Builder:
         else:
             tokens, work = stage_tokens(self.rules, method), train
         two = "auto" if step is None else self.ctx.pipeline.speed.over(pair.speed).two_phase
+        if method is not None and step is not None and _train_rows(method) == "vllm":
+            if two is False:
+                self.issue("error", pair.name, "train_rows 'vllm' replaces the two-phase steps' model phases; "
+                           "speed.two_phase is false")
+            two = True
         return self.gpus_for(src, tgt, tokens, work, pair, tensor_parallel=tensor_parallel, widest=step == "fit",
                              two_phase=two if step is not None else False)
 
@@ -691,11 +696,48 @@ class _Builder:
             deps.append(self.answers(pair, s2.data, where))
         if s2 is not None and isinstance(s2.data, TraceData):
             deps += self.traces(pair, s2.data.traces_eval, s2.data.n_train, s2.data.n_heldout, where)
-        return self.add("fit", (pair.name, name), None, out=self.fit_out(pair, entry),
-                        args={"pair": pair.name, "map": name},
+        args: dict[str, object] = {"pair": pair.name, "map": name}
+        if _train_rows(m) == "vllm":
+            servers = self.capture_servers(pair, where)
+            if servers:
+                data = [d for d in deps if not d.startswith("stats-")]    # answers / traces: stage-2 data is final
+                teacher = self.capture(pair, name, "teacher", servers, data)
+                deps += [teacher, self.capture(pair, name, "prefixes", servers, [teacher])]
+                args["servers_down"] = sorted({s.name for s in servers.values()})
+        return self.add("fit", (pair.name, name), None, out=self.fit_out(pair, entry), args=args,
                         res=_gpu_res(self.pair_gpus(pair, m, train=True, step="fit",
                                                     stats=s1 is not None and s1.stats == "moments")),
                         deps=deps, loads=loads)
+
+    def capture_servers(self, pair: PairConfig, where: str) -> dict[str, VllmServer]:
+        """The servers of a ``train_rows = "vllm"`` map (:func:`kvt.fit.capture_servers`); {} after a plan error."""
+        from kvt.fit import capture_servers
+
+        try:
+            return capture_servers(self.ctx, pair, where)
+        except (ValueError, ConfigError) as e:
+            self.issue("error", where, str(e))
+            return {}
+
+    def capture(self, pair: PairConfig, name: str, role: str, servers: Mapping[str, VllmServer],
+                deps: list[str], seg: str | None = None) -> str:
+        """The capture node of ``role`` for map ``name``: a CPU client of the role's vLLM server (up; the runner
+        switches it), rows into pod-local scratch / the teacher memo; ``disk`` = its estimated bytes."""
+        from kvt.fit import CAPTURE_ROLES, capture_disk
+
+        m = pair.maps[name].method
+        srv = servers[CAPTURE_ROLES[role]]
+        try:
+            disk: int | None = capture_disk(self.ctx, pair, m, role)
+        except Exception as e:  # noqa: BLE001 - configs this host cannot read: the plan says so
+            disk = None
+            self.issue("warning", f"{pair.name}:map:{name}", f"capture {role}: disk unestimated ({type(e).__name__})")
+        model = pair.receiver if CAPTURE_ROLES[role] == "receiver" else pair.source
+        return self.add("capture", (pair.name, seg or name, role), None,
+                        out=h16({"format": "kvt-plan-capture-v1", "map": self.fit_out(pair, pair.maps[name]),
+                                 "role": role}),
+                        args={"pair": pair.name, "map": name, "role": role, "server_up": srv.name, "disk": disk},
+                        res=_cpu_res(4, 16.0), deps=deps, loads=(model,))
 
     def stats(self, pair: PairConfig, name: str, target_cov: bool) -> str:
         """The stats node map ``name`` reads: one node per moments content (docs, feature groups, target_cov,
@@ -710,8 +752,18 @@ class _Builder:
         band = str(getattr(m.stage1, "band", "relative"))   # = kvt.fit.band: other feature groups, other moments
         if band != "relative":
             fields["band"] = band
+        if _train_rows(m) != "hf":
+            fields["train_rows"] = _train_rows(m)
         out = h16(fields)
-        return self.add("stats", (pair.name, out[:8]), None, out=out, args={"pair": pair.name, "map": name},
+        args: dict[str, object] = {"pair": pair.name, "map": name}
+        servers = self.capture_servers(pair, f"{pair.name}:map:{name}") if _train_rows(m) == "vllm" else {}
+        if servers:   # the moments of stored rows: no model, one device for the sums, the servers down
+            tgts = self.capture(pair, name, "targets", servers, [], seg=out[:8])
+            deps = [tgts, self.capture(pair, name, "sources", servers, [tgts], seg=out[:8])]
+            args["servers_down"] = sorted({s.name for s in servers.values()})
+            return self.add("stats", (pair.name, out[:8]), None, out=out, args=args, res=_gpus_res(1, 1, False),
+                            deps=deps)
+        return self.add("stats", (pair.name, out[:8]), None, out=out, args=args,
                         res=_gpu_res(self.pair_gpus(pair, m, train=True, step="stats")),
                         loads=(src.name, tgt.name))
 
@@ -733,7 +785,8 @@ class _Builder:
             o = pair.maps[other].method
             # = kvt.fit.band ("relative" for stage-1 kinds without the field)
             if o.stage1.docs != m.stage1.docs or (getattr(o.stage1, "band", "relative")
-                                                  != getattr(m.stage1, "band", "relative")):
+                                                  != getattr(m.stage1, "band", "relative")) \
+                    or _train_rows(o) != _train_rows(m):
                 continue
             try:
                 p = stage1_plugin(o.stage1.kind)
@@ -1008,13 +1061,22 @@ def _label(r: _Req) -> str:
     if r.kind == "export":
         src = f" [{str(a['source_backend']).removeprefix('vllm:')} up]" if a.get("source_backend") else ""
         return f"export {a['arm']} {a['eval']} {r.phase} n={r.n} [{a['server_down']} DOWN]{src}"
+    if r.kind == "capture":
+        disk = "disk ?" if a.get("disk") is None else f"disk ~{int(a['disk']) / 1e9:.1f} GB"   # type: ignore[call-overload]
+        return f"capture {a['role']} {a['pair']}:{a['map']} [{a['server_up']} up] {disk}"
     if r.kind == "traces":
         return f"traces {a['model']} {a['eval']} {a['items']} n={r.n}{shard}"
     if r.kind == "score":
         return f"score {a['scorer']} {a['arm']} {a['eval']} {r.phase} n={r.n}"
     if r.kind == "answers":
         return f"answers {a['receiver']} {a['prompts']} cap={a['cap']} rows={r.n} {a['backend']}"
-    return f"{r.kind} {r.name.replace('/', ' ')}"
+    down = "".join(f" [{s} DOWN]" for s in a.get("servers_down") or ())   # type: ignore[attr-defined]
+    return f"{r.kind} {r.name.replace('/', ' ')}{down}"
+
+
+def _train_rows(m: MethodConfig) -> str:
+    """``MethodConfig.train_rows`` (= ``kvt.fit.train_rows``, no heavy import here)."""
+    return str(getattr(m, "train_rows", "hf"))
 
 
 def _problems(e: ConfigError) -> list[str]:

@@ -26,8 +26,8 @@ class TeacherCache:
     """Device-memory -> hot-disk memo of teacher hidden states; memory budget ``gpu_gb`` on CUDA, ``host_gb`` on CPU."""
 
     def __init__(self, *, gpu_gb: float, host_gb: float, disk_dir: Path | None,
-                 device: str | torch.device = "cpu") -> None:
-        self.device = torch.device(device)
+                 device: str | torch.device = "cpu", strict: bool = False) -> None:
+        self.device, self.strict = torch.device(device), bool(strict)
         self.budget = int((gpu_gb if self.device.type == "cuda" else host_gb) * GiB)
         if tp.active:
             self.budget = tp.agree_min(self.budget)
@@ -84,6 +84,8 @@ class TeacherCache:
         if tensors is not None:
             self.disk_hits += 1
             return self._remember(key, tensors["hidden"])
+        if self.strict:     # a preloaded memo (vLLM teacher): a miss never runs a teacher forward
+            raise RuntimeError(f"teacher memo {self.disk_dir}: no entry {key} (its capture step stores every example)")
         self.misses += 1
         return None
 
@@ -102,9 +104,10 @@ class TeacherCache:
 
 
 def memo_for(speed: SpeedConfig, *, device: str | torch.device, receiver: str, need_bytes: int,
-             free: int | None = None) -> TeacherCache:
+             free: int | None = None, preloaded: Path | None = None) -> TeacherCache:
     """The run's TeacherCache: the memory tier from ``SpeedConfig`` (``"auto"``: what the run needs, within the
-    device's room), disk when ``speed.heldout_teacher_disk``."""
+    device's room), disk when ``speed.heldout_teacher_disk``; ``preloaded``: the disk tier a capture step filled
+    (every example present, a miss raises)."""
     from kvt import paths
     from kvt.train.batching import room_bytes
 
@@ -114,4 +117,12 @@ def memo_for(speed: SpeedConfig, *, device: str | torch.device, receiver: str, n
     if dev.type != "cuda":
         gb /= tp.world                  # tensor parallel: the ranks share the host
     disk = paths.teacher_path(receiver, "x").parent if speed.heldout_teacher_disk else None
-    return TeacherCache(gpu_gb=gb, host_gb=gb, disk_dir=disk, device=dev)
+    return TeacherCache(gpu_gb=gb, host_gb=gb, disk_dir=preloaded or disk, device=dev, strict=preloaded is not None)
+
+
+def vllm_memo_dir(receiver: str, server: object) -> Path:
+    """The disk tier of ``receiver``'s teacher memo from vLLM server ``server`` (its config is the namespace)."""
+    from kvt import paths
+    from kvt.config.keys import h16, plain
+
+    return paths.teacher_path(receiver, "x").parent / f"vllm-{h16(plain(server))}"
