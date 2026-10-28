@@ -29,7 +29,7 @@ from pathlib import Path
 from typing import IO, Literal
 
 from kvt import paths
-from kvt.config.schema import PipelineConfig, RunnerRules, SpeedConfig
+from kvt.config.schema import PipelineConfig, RunnerRules, SpeedConfig, VllmServer
 from kvt.models.placement import GB, Gpus, oom_kills
 from kvt.pipeline.base import Resources, StepContext, StepKey
 from kvt.pipeline.dag import Dag, Node, PlanContext, configs_root, load_context, nodes, plan, plan_diff, plan_lines
@@ -602,6 +602,11 @@ class Runner:
         ranks = max(1, res.tp)
         env["OMP_NUM_THREADS"] = env["MKL_NUM_THREADS"] = str(max(1, res.cpu_threads // ranks))
         env[paths.ENV_MEM_SCALE] = str(0.5 ** self.ledger.ooms(k))
+        served = self.served_probe() if self.served_probe else {}
+        if any(served.get(g, 0.0) > 0 for g in gpus):   # beside a live vLLM server: leave it its headroom
+            heads = [s.headroom_gb for s in getattr(own.ctx, "servers", {}).values()] if own.ctx is not None else []
+            default = VllmServer.__dataclass_fields__["headroom_gb"].default
+            env[paths.ENV_FREE_RESERVE] = str(max(heads, default=default))
         argv = list(own.command(k))
         if ranks > 1:   # tensor parallel: one rank process per GPU under torchrun
             from kvt.models.placement import SOURCE_TP_ENV

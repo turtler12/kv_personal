@@ -60,7 +60,8 @@ def one(key: str, d: Path) -> int | None:
         time.sleep(30)
         return 0
     rec = {"key": key, "gpus": os.environ.get("CUDA_VISIBLE_DEVICES"), "omp": os.environ.get("OMP_NUM_THREADS"),
-           "t0": t0, "t1": time.time(), "launch": n + 1, "mem_scale": os.environ.get("KVT_MEM_SCALE"), "pid": os.getpid()}
+           "t0": t0, "t1": time.time(), "launch": n + 1, "mem_scale": os.environ.get("KVT_MEM_SCALE"),
+           "free_reserve": os.environ.get("KVT_FREE_RESERVE_GB"), "pid": os.getpid()}
     with open(d / "runs.jsonl", "a") as f:
         f.write(json.dumps(rec) + "\n")
     (d / "done").mkdir(exist_ok=True)
