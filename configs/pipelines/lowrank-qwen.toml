@@ -11,7 +11,7 @@ allow_paid = true   # plan check only: the receiver-native rows exist (reason4-q
 [[jobs]]
 pair = "qwen3.5-4b__qwen3.8-27b"
 maps = ["sup1k_s1_tok_jd1024", "sup1k_s1_tok_jd2048"]
-arms = []
+arms = ["map:sup1k_s1_tok_jd1024", "map:sup1k_s1_tok_jd2048"]   # this phase runs --only fit
 
 [speed]
 moments_device = "cpu"
