@@ -113,6 +113,17 @@ def test_fp8_build_keeps_the_bf16_head() -> None:
     assert m.model.layers[2].self_attn.q_a_proj.weight.dtype == torch.float8_e4m3fn
 
 
+def test_head_slots_of_a_sharded_receiver_are_whole() -> None:
+    """A TP DeepSeek-V4 receiver's head slots are stored as they are (its one K=V head is replicated on every rank)."""
+    from types import SimpleNamespace
+
+    from kvt.maps.bridge import _whole_heads
+
+    slots = {"swa": [torch.ones(1, 3, 8)], "csa": [None]}
+    rec = SimpleNamespace(tp=SimpleNamespace(world=4, n_kv=1), kind="dsv4", spec=SimpleNamespace(name="v4"))
+    assert _whole_heads(rec, slots) is slots   # type: ignore[arg-type]
+
+
 def test_pair_routing_and_bands() -> None:
     from transformers import DeepseekV4Config
 

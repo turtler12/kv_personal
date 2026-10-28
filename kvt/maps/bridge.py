@@ -165,9 +165,10 @@ def head_path(receiver: ModelAdapter, head: Sequence[int]) -> Path:
 
 
 def _whole_heads(receiver: ModelAdapter, slots: Slots) -> Slots:
-    """``slots`` of a head-sharded GQA receiver with every rank's heads (collective); others unchanged."""
+    """``slots`` of a head-sharded GQA receiver with every rank's heads (collective); one replicated KV head (every
+    rank holds the whole slots) and unsharded receivers unchanged."""
     plan = getattr(receiver, "tp", None)
-    if plan is None or plan.world == 1:
+    if plan is None or plan.world == 1 or plan.n_kv == 1:
         return slots
     if receiver.kind != "gqa":
         raise NotImplementedError(f"{receiver.spec.name}: whole-head slots of a sharded {receiver.kind} receiver")
