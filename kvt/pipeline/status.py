@@ -266,24 +266,28 @@ class Monitor:
         self.wanted: dict[str, frozenset[str] | None] = {}
         self.first: dict[tuple[str, int], tuple[float, float]] = {}
 
-    def write(self, runner: Runner, *, force: bool = False, final: bool = False) -> None:
-        """One ``status.json`` per pipeline of the runner (each its own DAG), at most every :attr:`every` s."""
+    def write(self, runner: Runner, *, force: bool = False, final: bool = False) -> dict[str, dict[str, object]]:
+        """One ``status.json`` per pipeline of the runner (each its own DAG), at most every :attr:`every` s; returns
+        the snapshots written (by pipeline; empty when not due)."""
         now = runner.clock()
         if not force and now - self.at < self.every:
-            return
+            return {}
         self.at = now
         exc = sys.exc_info()[1] if final else None
         t0 = time.monotonic()
         from kvt.store import atomic
 
+        out: dict[str, dict[str, object]] = {}
         for m in runner.members:
             try:
-                atomic.write_json_atomic(paths.hot(paths.run_status_rel(m.pipeline.name)),
-                                         self.snapshot(runner, m, final=final, exc=exc))
+                snap = self.snapshot(runner, m, final=final, exc=exc)
+                atomic.write_json_atomic(paths.hot(paths.run_status_rel(m.pipeline.name)), snap)
+                out[m.pipeline.name] = snap
             except Exception as e:  # noqa: BLE001 - a status problem must never stop the runner
                 log.warning("status.json of %s not written: %r", m.pipeline.name, e)
         self.cost_s = time.monotonic() - t0
         self.every = max(STATUS_EVERY_S, STATUS_COST_X * self.cost_s)
+        return out
 
     # -- reads ----------------------------------------------------------------------------------------------------
     def tail(self, rel: str, rid_parts: int) -> _Tail:
@@ -372,6 +376,8 @@ class Monitor:
                      "smi_age_s": None if self.smi.at is None else round(now - self.smi.at, 1)},
             "disk": {"hot": disk_free(paths.hot_root()), "shm": disk_free("/dev/shm")},
             "status_cost_s": round(self.cost_s, 3), "steps": steps, "table": self.table(dag, st)}
+        done = frozenset(k for k, v in st.items() if v == "done")
+        snap["needed_left"] = sorted(str(k) for k in runner._needed(done) if k in dag.steps)
         snap["alerts"] = self.alerts(runner, snap, st, now)
         return snap
 
@@ -609,8 +615,13 @@ def _step_line(s: Mapping[str, object], label_w: int) -> str:
     return f"  {label[:label_w]:<{label_w}}  {prog}  ({tail})"
 
 
-def lines(snap: Mapping[str, object], *, title: str | None = None, table: bool = True) -> list[str]:
-    """The human view of a checked status: header, running steps, failures, the eval x arm grid, alerts."""
+LEGEND = "* running  ! failed  ~ not done"
+
+
+def lines(snap: Mapping[str, object], *, title: str | None = None, table: bool = True,
+          legend: bool = True) -> list[str]:
+    """The human view of a checked status: header, running steps, failures, the eval x arm grid (its mark legend
+    unless ``legend`` is False), alerts."""
     counts: Mapping[str, int] = snap.get("counts") or {}   # type: ignore[assignment]
     total = snap.get("total") or sum(counts.values())
     runner = f"runner alive (pid {snap.get('runner_pid')})" if snap.get("runner_alive") else \
@@ -647,8 +658,8 @@ def lines(snap: Mapping[str, object], *, title: str | None = None, table: bool =
     if table:
         g = grid(rows if rows is not None else _table_of_steps(steps))
         if g:
-            out.append("evals  (rows/n mean; * running  ! failed  ~ not done)" if rows is not None else
-                       "evals  (state only: old status file; * running  ! failed  ~ not done)")
+            key = f"; {LEGEND}" if legend else ""
+            out.append(f"evals  (rows/n mean{key})" if rows is not None else f"evals  (state only: old status file{key})")
             out += g
     alerts: Sequence[str] = snap.get("alerts") or []   # type: ignore[assignment]
     out += [f"ALERT {a}" for a in alerts]
@@ -676,5 +687,9 @@ def show(pipeline: Path | str, *, as_json: bool) -> int:
         return 1
     snap = checked(snap, where)
     snap["alerts"] = [*snap["alerts"], *plot_anchors(name, where)]   # type: ignore[misc]
-    print(json.dumps(snap, sort_keys=True) if as_json else "\n".join(lines(snap)))
+    if as_json:
+        print(json.dumps(snap, sort_keys=True))
+        return 0
+    print("\n".join(lines(snap, legend=False)))
+    print(f"(marks: {LEGEND})", file=sys.stderr)   # on stderr: a grep for "failed" on stdout sees real failures only
     return 0

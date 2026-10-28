@@ -4,7 +4,12 @@
 # Pod: first line of ~/.config/kvt/pods (or KVT_POD=<name>). Full log: /root/kvt-test/<id>.log on the pod.
 set -euo pipefail
 ID=$1; shift
-read -r -a SSHA < <(grep -v '^#' ~/.config/kvt/pods | grep "^${KVT_POD:-}" | head -1 | cut -d' ' -f2-)
+read -r -a ALL < <(grep -v '^#' ~/.config/kvt/pods | grep "^${KVT_POD:-}" | head -1 | cut -d' ' -f2-)
+SSHA=()   # the line's ssh args, without its reserved= / banned tags (a CPU test may use a reserved pod)
+for a in "${ALL[@]}"; do
+  case "$a" in banned|banned=*) echo "podtest: that pod is banned in ~/.config/kvt/pods (KVT_POD=<name>)" >&2; exit 3 ;;
+    reserved=?*) ;; *) SSHA+=("$a") ;; esac
+done
 HOST=${SSHA[-1]}; unset 'SSHA[-1]'
 RSH="ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o ControlMaster=auto -o ControlPath=$HOME/.ssh/cm-%r@%h:%p -o ControlPersist=30m ${SSHA[*]}"
 SSH="$RSH $HOST"

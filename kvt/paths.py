@@ -14,6 +14,7 @@ from typing import Literal
 ENV_DURABLE = "KVT_DURABLE"
 ENV_HOT = "KVT_HOT"
 ENV_POD = "KVT_POD"
+ENV_OWNER = "KVT_OWNER"
 ENV_RUNPOD_POD = "RUNPOD_POD_ID"
 ENV_CONFIGS = "KVT_CONFIGS"
 ENV_TP_LOCKSTEP = "KVT_TP_LOCKSTEP"
@@ -72,6 +73,11 @@ def pod_id() -> str:
     """The pod id: ``$KVT_POD``, else ``$RUNPOD_POD_ID``, else the host name."""
     pod = os.environ.get(ENV_POD, "") or os.environ.get(ENV_RUNPOD_POD, "") or socket.gethostname()
     return _seg(pod)
+
+
+def run_owner() -> str:
+    """The session owning a runner started here: ``$KVT_OWNER`` (``pod.sh up`` passes the registry's), else ""."""
+    return os.environ.get(ENV_OWNER, "").strip()
 
 
 def vllm_run_root() -> Path:

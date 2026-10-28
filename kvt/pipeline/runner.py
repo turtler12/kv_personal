@@ -33,6 +33,8 @@ from kvt.config.schema import PipelineConfig, RunnerRules, SpeedConfig
 from kvt.models.placement import GB, Gpus, oom_kills
 from kvt.pipeline.base import Resources, StepContext, StepKey
 from kvt.pipeline.dag import Dag, Node, PlanContext, configs_root, load_context, nodes, plan, plan_diff, plan_lines
+from kvt.pipeline.lease import Lease
+from kvt.pipeline.lease import remove as lease_remove
 from kvt.pipeline.ledger import Ledger
 from kvt.pipeline.scheduler import Assignment, Scheduler
 from kvt.pipeline.status import Monitor, log_tail, pid_alive, smi
@@ -290,7 +292,7 @@ class Runner:
                  clock: Callable[[], float] = time.time, tick_s: float = TICK_S, cwd: Path | None = None,
                  env: Mapping[str, str] | None = None, members: Sequence[Member] = (),
                  gpu_probe: Callable[[int, str | None], dict[int, float]] | None = None,
-                 served_probe: Callable[[], dict[int, float]] | None = None) -> None:
+                 served_probe: Callable[[], dict[int, float]] | None = None, lease: Lease | None = None) -> None:
         self.dag, self.rules, self.ledger, self.sched = dag, rules, ledger, scheduler
         self.io, self.clock, self.tick_s = io, clock, tick_s
         self.members = list(members) or [Member(pipeline, ctx, dag, command)]
@@ -311,12 +313,15 @@ class Runner:
         self.last_error: dict[StepKey, str] = {}
         self.term_requested = False
         self._term_at: float | None = None
+        self.lease = lease
+        self._alerted: dict[str, set[str]] = {}
 
     # -- events / status
-    def event(self, key: StepKey | str | None, name: str, detail: Mapping[str, object] | None = None) -> None:
+    def event(self, key: StepKey | str | None, name: str, detail: Mapping[str, object] | None = None,
+              members: Sequence[Member] | None = None) -> None:
         line = self.ledger.event(key, name, detail)
         own = self.owner.get(key) if isinstance(key, StepKey) else None
-        for m in [own] if own is not None else self.members:
+        for m in members if members is not None else [own] if own is not None else self.members:
             with self._events_lock, contextlib.suppress(OSError):
                 path = paths.hot(paths.run_events_rel(m.pipeline.name, self.pod))
                 path.parent.mkdir(parents=True, exist_ok=True)
@@ -324,7 +329,22 @@ class Runner:
                     f.write(json.dumps(line, sort_keys=True) + "\n")
 
     def write_status(self, force: bool = False, final: bool = False) -> None:
-        self.monitor.write(self, force=force, final=final)
+        """status.json per pipeline; new alerts become ``alert`` events; the lease gets the counts and ETA."""
+        snaps = self.monitor.write(self, force=force, final=final)
+        if not snaps:
+            return
+        for m in self.members:
+            snap = snaps.get(m.pipeline.name)
+            if snap is None:
+                continue
+            keys = {re.sub(r"\d+(\.\d+)?", "#", a): a for a in snap.get("alerts") or ()}   # type: ignore[attr-defined]
+            for k in sorted(set(keys) - self._alerted.get(m.pipeline.name, set())):
+                self.event(None, "alert", {"text": keys[k]}, members=[m])
+            self._alerted[m.pipeline.name] = set(keys)
+        if self.lease is not None:
+            first = snaps.get(self.members[0].pipeline.name) or {}
+            etas = [s["eta_s"] for s in first.get("steps") or () if isinstance(s.get("eta_s"), int | float)]   # type: ignore[attr-defined]
+            self.lease.update(counts=first.get("counts") or {}, eta_s=max(etas) if etas else None)
 
     # -- start
     def _done(self, node: Node) -> bool:
@@ -371,6 +391,7 @@ class Runner:
                 self.wide.pop(k, None)
             led.mark(k, "pending", pid=None, pgid=None, gpus=None, **({"attempt": 0} if fresh else {}))
         led.set_meta(RUNNER_STOP, None)
+        self.event(None, "runner_start", {"pid": os.getpid(), "pipelines": [m.pipeline.name for m in self.members]})
         self.write_status(force=True)
 
     def _adopt(self, node: Node, row: Mapping[str, object]) -> bool:
@@ -1244,7 +1265,7 @@ def run(pipelines: Sequence[Path], *, plan_only: bool, takeover: bool, kinds: It
             print(f"kvt run: another runner (pid {runner_lock_path().read_text().strip()}) runs on this pod; "
                   "one runner per pod: kvt stop it, or add pipelines to it with kvt run P1 P2", file=sys.stderr)
             return EXIT_PLAN
-        sync.probe()
+        lease = Lease(names).start()
         claimed: list[str] = []
 
         def beat(p: str) -> None:
@@ -1254,6 +1275,7 @@ def run(pipelines: Sequence[Path], *, plan_only: bool, takeover: bool, kinds: It
         handlers = {s: signal.signal(s, on_term) for s in (signal.SIGTERM, signal.SIGINT)}
         halt = threading.Event()
         try:
+            sync.probe()
             for ctx, _, d in members:
                 prev = writer.claim(ctx.pipeline.name, pod, takeover=takeover, outputs=d.output_keys(),
                                     stale_after_s=rules.stale_after_s, siblings=names)
@@ -1293,7 +1315,7 @@ def run(pipelines: Sequence[Path], *, plan_only: bool, takeover: bool, kinds: It
             r = Runner(dag, pipeline=first.pipeline, rules=rules, ledger=ledger, scheduler=Scheduler(devices.count),
                        command=first.command, ctx=first.ctx, io=io, env={paths.ENV_CONFIGS: str(snap)},
                        members=team, gpu_probe=gpu_used_gb if devices.mem is not None else None,
-                       served_probe=served_gb if devices.mem is not None else None)
+                       served_probe=served_gb if devices.mem is not None else None, lease=lease)
             r.start()
             runner = r
             io.start()
@@ -1306,6 +1328,7 @@ def run(pipelines: Sequence[Path], *, plan_only: bool, takeover: bool, kinds: It
             return EXIT_WRITER
         finally:
             halt.set()
+            lease.release()
             for sig, h in handlers.items():
                 signal.signal(sig, h)
             for name in claimed:
@@ -1339,10 +1362,12 @@ def up(pipelines: Sequence[Path], *, takeover: bool = False, wait_s: float = UP_
                                 cwd=paths.repo_root(), start_new_session=True,
                                 env={**os.environ, "PYTHONUNBUFFERED": "1"})
     print(f"runner pid {proc.pid}: planning and claiming (log {log_path})", flush=True)
+    Lease([p.stem for p in ps], pid=proc.pid).write()   # holds the pod while it plans; the runner takes it over
     end = time.monotonic() + wait_s
     while time.monotonic() < end:
         rc = proc.poll()
         if rc is not None:
+            lease_remove(proc.pid)
             print(f"runner exited with {rc} before starting:\n" + "\n".join(log_tail(log_path, LOG_TAIL_BYTES).splitlines()[-30:]),
                   file=sys.stderr)
             return rc or EXIT_FAILED

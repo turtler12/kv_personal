@@ -24,6 +24,7 @@ scripts/pod.sh h200 setup configs/pipelines/X.toml   # new pod: code + venv + we
 scripts/pod.sh h200 deploy                            # existing pod: checkout -> origin/lily
 scripts/pod.sh h200 up configs/pipelines/X.toml [Y.toml ...]   # one runner, one DAG for all of them
 python3 scripts/board.py --watch 60                   # every registered run: progress, ETA, failures, GPUs, alerts
+scripts/pod.sh h200 wait configs/pipelines/X.toml     # blocks until done; non-zero on a failure / dead runner / stall
 scripts/pod.sh h200 stop configs/pipelines/X.toml     # pause; partial rows are pushed; `up` resumes on any pod
 scripts/pod.sh h200 plots configs/pipelines/X.toml    # plots -> ~/kv_cache/final_plots/
 scripts/vllm_serve.sh start <server>                  # on the pod, once per session, for backend "vllm:<server>"
@@ -35,8 +36,10 @@ scripts/vllm_serve.sh start <server>                  # on the pod, once per ses
 * nu sweep: `kvt fit --pair P --map R --nu 2,4,8` (the user picks nu).
 * GPUs: layouts are automatic per step (TP only when a step needs it or a lone fit can use idle GPUs); an OOM halves
   that step's memory and retries at once, then widens. Never pin `tensor_parallel` in configs.
-* Registry files on the lead VM: `~/.config/kvt/pods` (`<name> <ssh args>`; paste a new pod's ssh line here) and
-  `~/.config/kvt/runs` (`<pod> <pipeline> <hot root> <checkout>  # owner`), read by `board.py` / `pod.sh`.
+* Registry files on the lead VM: `~/.config/kvt/pods` (`<name> <ssh args> [reserved=<owner>] [banned]`; paste a new
+  pod's ssh line here) and `~/.config/kvt/runs` (`<pod> <pipeline> <hot root> <checkout>  # <owner>: <note>`), read by
+  `board.py` / `pod.sh`. `pod.sh setup|deploy|up` refuse under a live runner on that checkout or another owner's fresh
+  `_hot/LEASE` (docs/RUN.md); `--force` only with that owner's OK.
 
 ## Storage
 * `/workspace/kvt` (geesefs) is the one durable root: data pins, maps, results + scores, answers (`policy/`), runs,
