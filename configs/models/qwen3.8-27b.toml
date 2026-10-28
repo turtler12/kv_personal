@@ -20,7 +20,7 @@ fp8_bwd_dtype = "none"
 rope = { k = "half", v = "none", q_pre = "none", k_pre = "none", v_pre = "none", a = "none", b = "none", h = "none" }
 geometry = { layers = 64, attention_layers = 16, kv_heads = 4, head_dim = 256, linear_k_heads = 16, linear_v_heads = 48, linear_k_dim = 128, linear_v_dim = 128 }
 context_max = 262144          # pinned config max_position_embeddings
-hf_cache = "shm"
+hf_cache = "disk"            # disk: the 27B in /dev/shm counts against a pod's cgroup RAM beside the stage-1 moments
 # Sampling = Qwen3.8-27B card "Best Practices" (README_Qwen3.8-27B.md lines 500-503);
 # thinking presence_penalty is 0.0 on this card (Qwen3.5 cards: 1.5).
 sampling.think = { temperature = 1.0, top_p = 0.95, top_k = 20, min_p = 0.0, presence_penalty = 0.0 }

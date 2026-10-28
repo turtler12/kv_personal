@@ -14,7 +14,7 @@ import json
 import math
 import time
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -334,12 +334,17 @@ def _solve(cfg: ReldepthRidgeConfig, ctx: Stage1Context, *, every_choice: bool) 
     t_in = [0.0]
     if cfg.k_gain != "none" and K_GAIN_SLOT not in slots:
         raise ValueError(f"reldepth_ridge: k_gain {cfg.k_gain!r} needs a {K_GAIN_SLOT!r} target slot, got {slots}")
-    reduced: tuple[str, ...] = ()
-    if cfg.target_rank is not None:
+    reduced: dict[str, int] = {}
+    if isinstance(cfg.target_rank, Mapping):
+        unknown = sorted(set(cfg.target_rank) - set(slots))
+        if unknown:
+            raise ValueError(f"reldepth_ridge: target_rank names slots {unknown} the map does not fit ({slots})")
+        reduced = {s: int(r) for s, r in cfg.target_rank.items()}
+    elif cfg.target_rank is not None:
         from kvt.models.registry import adapter_class
 
         state = adapter_class(ctx.tgt_spec.adapter).STATE_SLOTS
-        reduced = tuple(s for s in slots if s not in state)
+        reduced = {s: int(cfg.target_rank) for s in slots if s not in state}
 
     def to_host(gm: GroupMoments, x_index: Tensor, slot: str, pos: int, **kw: object) -> tuple[Tensor | None, ...]:
         # each solution leaves the moments' device as solved (_Spill) so moments and maps never share it
@@ -349,7 +354,7 @@ def _solve(cfg: ReldepthRidgeConfig, ctx: Stage1Context, *, every_choice: bool) 
                 raise ValueError("reldepth_ridge: target_rank needs moments with the target Gram (target_cov)")
             yy = gm.yy_block[slot][pos]
             P, kept, total = target_projector(yy.to(_solve_device(yy.device, 4 * yy.numel())),
-                                              rope_dims(tgt.slot(slot)), int(cfg.target_rank))  # type: ignore[arg-type]
+                                              rope_dims(tgt.slot(slot)), reduced[slot])
             energy[(slot, tgt.slot(slot).layers[pos])] = (kept, total)
             got = project_targets(got, P)
         if cfg.k_gain == "variance" and slot == K_GAIN_SLOT:
@@ -397,8 +402,8 @@ def _solve(cfg: ReldepthRidgeConfig, ctx: Stage1Context, *, every_choice: bool) 
     if cfg.band != "relative":
         rec["band"] = cfg.band
     if cfg.target_rank is not None:
-        rec["target_rank"] = {"rank": cfg.target_rank, "basis": cfg.target_basis,
-                              "slots": {sl: _rank_record(tgt.slot(sl), cfg.target_rank, energy) for sl in reduced},
+        rec["target_rank"] = {"rank": plain(cfg.target_rank), "basis": cfg.target_basis,
+                              "slots": {sl: _rank_record(tgt.slot(sl), r, energy) for sl, r in reduced.items()},
                               "full_rank_slots": [sl for sl in slots if sl not in reduced]}
     return Solved(cfg=cfg, auto=auto, base=base, with_icpt=with_icpt, keeps=tuple(keeps), rec=rec,
                   seconds=time.perf_counter() - t0 - t_in[0], train=train)

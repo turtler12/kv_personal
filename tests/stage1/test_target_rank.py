@@ -112,3 +112,25 @@ def test_rank_needs_target_cov_moments(tmp_path: Path) -> None:
     ctx = context(src, tgt, docset(4, 2), tmp_path, target_cov=False)
     with pytest.raises(ValueError, match="target_cov"):
         _solve(replace(CFG, target_rank=2), ctx, every_choice=False)
+
+
+def test_slot_mapping_reduces_exactly_the_named_slots(tmp_path: Path) -> None:
+    src, tgt = gqa_pair()
+    ctx = context(src, tgt, docset(4, 2), tmp_path, target_cov=True)
+    names = [s.name for s in tgt.cache.mapped_slots]
+    pick = names[-1]
+    for bad in ({}, {pick: 0}):
+        with pytest.raises(ConfigError):
+            replace(CFG, target_rank=bad)
+    assert plain(replace(CFG, target_rank={pick: 1}))["target_rank"] == {pick: 1}
+    with pytest.raises(ValueError, match="does not fit"):
+        _solve(replace(CFG, target_rank={"nope": 1}), ctx, every_choice=False)
+    canon = _solve(CFG, ctx, every_choice=False)
+    low = _solve(replace(CFG, target_rank={pick: 1}), ctx, every_choice=False)
+    assert set(low.rec["target_rank"]["slots"]) == {pick}                       # type: ignore[index]
+    for a, b in zip(canon.base, low.base, strict=True):
+        if a.target_slot != pick:
+            assert torch.allclose(a.W, b.W, rtol=1e-5, atol=1e-6)
+        else:
+            rope = rope_dims(tgt.cache.slot(pick))
+            assert int(torch.linalg.matrix_rank(b.W[:, ~rope].double(), rtol=1e-5)) <= 1
