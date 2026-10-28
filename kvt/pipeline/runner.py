@@ -749,8 +749,11 @@ class Runner:
         return True
 
     def _splits(self, node: Node, n: int) -> bool:
-        """Whether ``node``'s receiver may run tensor parallel over ``n`` GPUs."""
+        """Whether ``node``'s receiver may run tensor parallel over ``n`` GPUs (never beside a vLLM server: its
+        idle ranks would spin on the server's GPUs; such a node widens as a layer split)."""
         a, own = node.spec.args, self.owner[node.key]
+        if served(node):
+            return False
         ctx = own.ctx
         if ctx is None or node.key.kind == "control" or str(a.get("arm", "")).startswith("control") \
                 or node_speed(ctx, node, own.pipeline).tensor_parallel == "off":
@@ -846,8 +849,15 @@ def runtime_res(res: Resources, wide: tuple[int, int] | None) -> Resources:
     return next((a for a in res.layouts if (a.gpus, a.tp) == wide), _with_layout(res, *wide))
 
 
+def served(node: Node) -> bool:
+    """Whether ``node``'s arm decodes on a vLLM server (its step refuses tensor parallelism)."""
+    return str(node.spec.args.get("backend", "")).startswith("vllm:")
+
+
 def launch_res(node: Node, wide: tuple[int, int] | None) -> Resources:
     """``node``'s runtime layout; a moldable fit with stage-2 state only at the degree that wrote it."""
+    if wide is not None and wide[1] > 1 and served(node):   # a served step runs TP-free on whatever it recorded
+        wide = (wide[0], 1)
     res = runtime_res(node.res, wide)
     if not res.layouts:
         return res

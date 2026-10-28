@@ -193,6 +193,19 @@ def test_fresh_retries_forget_the_oom_state(env: Path) -> None:
     assert runs(env)[0]["mem_scale"] == "1.0" and led.layout(keys["x"]) is None
 
 
+def test_served_steps_widen_as_a_layer_split() -> None:
+    import types
+
+    from kvt.pipeline.runner import launch_res, served, wider
+
+    node = types.SimpleNamespace(spec=types.SimpleNamespace(args={"backend": "vllm:srv"}),
+                                 res=Resources(gpus=1, cpu_threads=8, host_ram_gb=32.0))
+    assert served(node) and not served(types.SimpleNamespace(spec=types.SimpleNamespace(args={"backend": "hf"})))
+    r = launch_res(node, (2, 2))                                   # an OOM-widened TP layout from an older runner
+    assert (r.gpus, r.tp) == (2, 1)
+    assert (wider(r, 4).gpus, wider(r, 4).tp) == (4, 1)              # widens again as a layer split
+
+
 def test_wider() -> None:
     from kvt.pipeline.runner import wider
 
