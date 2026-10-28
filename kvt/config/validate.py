@@ -126,8 +126,14 @@ def check_pair(pair: PairConfig, *, models: Mapping[str, ModelSpec], endpoints: 
 
 
 def job_natives(pair: PairConfig, job: JobConfig) -> dict[str, str]:
-    """Model -> native backend of a job: the pair's ``backends.natives`` and the job's extra ``natives``."""
+    """Model -> native backend of a job: the pair's ``backends.natives``, extended or overridden by the job's
+    ``natives``."""
     return {**pair.backends.natives, **job.natives}
+
+
+def pipeline_natives(pair: PairConfig, jobs: Iterable[JobConfig]) -> dict[str, str]:
+    """Model -> native backend of ``pair`` over a pipeline's ``jobs`` (they agree, :func:`check_pipeline`)."""
+    return {**pair.backends.natives, **{m: b for j in jobs if j.pair == pair.name for m, b in j.natives.items()}}
 
 
 def check_job(pair: PairConfig, job: JobConfig, *, models: Mapping[str, ModelSpec], evals: EvalRegistry,
@@ -148,13 +154,14 @@ def check_job(pair: PairConfig, job: JobConfig, *, models: Mapping[str, ModelSpe
             and i not in sets]
     natives = job_natives(pair, job)
     for m, spec in job.natives.items():
-        if m in (pair.source, pair.receiver, *pair.backends.natives) or m not in models:
-            out.append(f"natives: {m!r} must be a known model without a pair backend")
+        if m not in models:
+            out.append(f"natives: {m!r} must be a known model")
             continue
         try:
             b = BackendId.parse(spec, endpoints)
         except ConfigError as e:
             out.append(f"natives.{m}: {e}")
+            del natives[m]
             continue
         served = b.endpoint.model if b.endpoint is not None else b.server.model if b.server is not None else m
         if served != m:
@@ -264,7 +271,9 @@ def check_pipeline(pipe: PipelineConfig, *, pairs: Mapping[str, PairConfig], mod
             continue
         out += [f"{where}: {p}" for p in check_job(pair, job, models=models, evals=evals, endpoints=endpoints,
                                                     prompts=prompts, rules=rules)]
-        natives = job_natives(pair, job)
+        natives, merged = job_natives(pair, job), pipeline_natives(pair, pipe.jobs)
+        out += [f"{where}: natives.{m} {b!r} differs from {merged[m]!r} of another job of the pair (one native backend "
+                f"per model and pair)" for m, b in natives.items() if b != merged[m]]
         if not pipe.allow_paid:
             paid = []
             stored = any(isinstance(getattr(pair.maps[m].method.stage2, "data", None), SelfStudyData)

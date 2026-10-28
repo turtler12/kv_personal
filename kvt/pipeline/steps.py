@@ -402,11 +402,14 @@ def pair_items_of(ctx: PlanContext, spec: EvalSpec, pair: str, n: int) -> tuple[
 
 
 def pair_refused_of(ctx: PlanContext, spec: EvalSpec, pair: str) -> frozenset[str]:
-    """The eval-set items a native endpoint of ``pair`` refuses, cached."""
+    """The eval-set items a native endpoint of ``pair`` refuses (its jobs' native backends), cached."""
+    from kvt.config.validate import pipeline_natives
     from kvt.evals.lengths import pair_refused
 
+    p = ctx.pairs[pair]
+    natives = pipeline_natives(p, ctx.pipeline.jobs if ctx.pipeline is not None else ())
     return ctx.cached(("pair_refused", spec.id, pair), lambda: pair_refused(
-        spec, eval_items_of(ctx, spec, "eval"), ctx.pairs[pair], ctx.endpoints))
+        spec, eval_items_of(ctx, spec, "eval"), p, natives, ctx.endpoints, ctx.servers))
 
 
 def eval_items_of(ctx: PlanContext, spec: EvalSpec, items: str) -> list:

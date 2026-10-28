@@ -30,7 +30,7 @@ maps = ["sup1k_tok"]
 | `maps`, `controls` | none | recipe names from `configs/recipes.toml` |
 | `evals`, `think` | the pipeline's | per-job override |
 | `arms` | both natives, every map / control, `qonly:receiver` | `native:source\|receiver\|<model>`, `qonly:<model>`, `map:<name\|glob>`, `control:<name\|glob>` |
-| `natives` | none | backend per extra native model (`"hf"`, `"openrouter:<endpoint>"`, `"vllm:<server>"`, `"auto"`, `"fastest"`) |
+| `natives` | the pair's | backend per native model, extra or overriding the pair's `backends.natives` (`"hf"`, `"openrouter:<endpoint>"`, `"vllm:<server>"`, `"auto"`, `"fastest"`) |
 | `mapped`, `source_backend` | the pair's | mapped arms' decode / source prefill backend (`"hf"`, `"vllm:<server>"`, `"fastest"`) |
 | `n`, `n_all` | `full_n` | answered items per eval id / dataset, or for all evals |
 | `[[plots]] name, pairs` | one plot per pair | pairs drawn side by side (one source into several receivers = a ladder) |

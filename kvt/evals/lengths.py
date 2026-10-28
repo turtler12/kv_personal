@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING, TypeVar
 
 from kvt import paths
 from kvt.config.keys import h16
-from kvt.config.schema import BackendId, EvalSpec, GlobalsConfig, ModelSpec, OpenRouterEndpoint, PairConfig
+from kvt.config.schema import BackendId, EvalSpec, GlobalsConfig, ModelSpec, OpenRouterEndpoint, PairConfig, VllmServer
 from kvt.evals.base import ArmId, BenchItem
 from kvt.store.atomic import write_text_atomic
 
@@ -263,14 +263,16 @@ def _endpoint_need(spec: EvalSpec, item: BenchItem, ep: OpenRouterEndpoint, qonl
     return math.ceil(chars / ep.chars_per_token) + gen_budget(spec)
 
 
-def pair_refused(spec: EvalSpec, items: Sequence[BenchItem], pair: PairConfig,
-                 endpoints: Mapping[str, OpenRouterEndpoint]) -> frozenset[str]:
-    """Items the native endpoint of the pair's source or receiver refuses; :func:`pair_walk` skips them for every arm."""
+def pair_refused(spec: EvalSpec, items: Sequence[BenchItem], pair: PairConfig, natives: Mapping[str, str],
+                 endpoints: Mapping[str, OpenRouterEndpoint],
+                 servers: Mapping[str, VllmServer] | None = None) -> frozenset[str]:
+    """Items the native endpoint of the pair's source or receiver refuses; :func:`pair_walk` skips them for every arm.
+    ``natives`` = the pair's native backends with the jobs' overrides (``kvt.config.validate.pipeline_natives``)."""
     out: set[str] = set()
     for m in (pair.source, pair.receiver):
-        b = pair.backends.natives.get(m)
+        b = natives.get(m)
         if b is not None:
-            out |= endpoint_refused(spec, items, BackendId.parse(b, endpoints))
+            out |= endpoint_refused(spec, items, BackendId.parse(b, endpoints, servers))
     return frozenset(out)
 
 

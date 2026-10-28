@@ -89,3 +89,16 @@ shm_gb = 160
 build_chunk = 4096
 attempts = 4
 engine_args = ["--language-model-only"]
+
+# The Gemma-31B natives' own server on the b300.
+["gemma-4-31b-b300n"]
+model = "gemma-4-31b"
+port = 8105
+devices = [2]
+gpu_memory_utilization = 0.85
+max_model_len = 262144
+inflight = 64
+shm_gb = 64
+build_chunk = 4096
+attempts = 4
+engine_args = ["--language-model-only"]

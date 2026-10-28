@@ -1178,7 +1178,7 @@ class JobConfig(_Config):
     evals: tuple[str, ...]
     think: tuple[Literal["off", "on"], ...]
     arms: tuple[str, ...]
-    natives: Mapping[str, str] = field(default_factory=FrozenMap)
+    natives: Mapping[str, str] = field(default_factory=FrozenMap)   # model -> native backend; overrides the pair's
     mapped: str | None = field(default=None, metadata=KEY_NEUTRAL)   # the mapped arms' backend; None = the pair's
     source_backend: str | None = field(default=None, metadata=KEY_NEUTRAL)   # their source prefill; None = the pair's
     n: Mapping[str, int] = field(default_factory=FrozenMap)
