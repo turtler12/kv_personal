@@ -601,12 +601,15 @@ class ModuleBytes:
     last: tuple[tuple[str, float], ...]
 
 
-_LAST = ("norm", "lm_head")   # module leaf names placed with the last decoder layer
+FP4_BYTES = 0.5 + 1 / 32
+"""Bytes per routed-expert parameter of an ``expert_dtype = "fp4"`` checkpoint: packed e2m1 + a ue8m0 scale per 32."""
+_LAST = ("norm", "lm_head", "hc_head")   # module leaf names placed with the last decoder layer (hc_head: mHC)
 
 
 def module_bytes(model: nn.Module, weights: Literal["bf16", "fp8_dequant", "fp8_native"]) -> ModuleBytes:
-    """Per-module parameter bytes of ``model`` (tied parameters counted once). Decoder layers = the longest
-    ``nn.ModuleList`` ending in ``layers``; unknown parameter-carrying modules raise.
+    """Per-module parameter bytes of ``model`` (tied parameters counted once; FP4 routed experts at
+    :data:`FP4_BYTES`). Decoder layers = the longest ``nn.ModuleList`` ending in ``layers``; unknown
+    parameter-carrying modules raise.
     """
     from torch import nn
 
@@ -615,13 +618,14 @@ def module_bytes(model: nn.Module, weights: Literal["bf16", "fp8_dequant", "fp8_
         raise ValueError(f"{type(model).__name__}: no decoder-layer ModuleList named 'layers'")
     prefix, layers = max(lists, key=lambda nm: len(nm[1]))
     seen: set[int] = set()
+    fp4 = weights == "fp8_native" and getattr(getattr(model, "config", None), "expert_dtype", None) == "fp4"
 
     def nbytes(mod: nn.Module, per: float) -> float:
         total = 0.0
-        for p in mod.parameters():
+        for name, p in mod.named_parameters():
             if id(p) not in seen:
                 seen.add(id(p))
-                total += p.numel() * per
+                total += p.numel() * (FP4_BYTES if fp4 and ".experts." in f".{name}" else per)
         return total
 
     layer_per = 1.0 if weights == "fp8_native" else 2.0

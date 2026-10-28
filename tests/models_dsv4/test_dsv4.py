@@ -80,6 +80,22 @@ def test_real_geometry_and_tp(name: str, layers: int, rank_gb: float) -> None:
     assert kv_bytes_per_token(spec, 32768) < kv_bytes_per_token(spec)    # the windowed tails amortise
 
 
+@pytest.mark.parametrize("name", ["deepseek-v4-flash", "deepseek-v4-pro"])
+def test_weight_gb_matches_meta_build(name: str) -> None:
+    """``weight_gb`` (safetensors headers minus MTP) = a meta build of the pinned config with FP4 experts (1%); the mHC
+    head has a placement rule (a layer-split device map)."""
+    from transformers import DeepseekV4Config
+
+    from kvt.models import placement as P
+
+    spec = load_model(name)
+    cfg = DeepseekV4Config.from_dict(json.loads((DATA / f"{name}.config.json").read_text()))
+    mb = P.module_bytes(P.meta_model(cfg, spec), spec.weights)
+    total = sum(mb.layers) + sum(b for _, b in mb.first) + sum(b for _, b in mb.last)
+    assert abs(total / P.GB - spec.weight_gb) <= 0.01 * spec.weight_gb
+    assert "model.hc_head" in dict(mb.last)
+
+
 def test_pair_routing_and_bands() -> None:
     from transformers import DeepseekV4Config
 

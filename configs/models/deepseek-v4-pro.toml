@@ -23,5 +23,5 @@ hf_cache = "disk"
 # Sampling = the card (README "temperature = 1.0, top_p = 1.0"; generation_config.json the same; no top_k = vocab).
 sampling.think = { temperature = 1.0, top_p = 1.0, top_k = 129280, min_p = 0.0, presence_penalty = 0.0 }
 sampling.nothink = { temperature = 1.0, top_p = 1.0, top_k = 129280, min_p = 0.0, presence_penalty = 0.0 }
-weight_gb = 850.7             # GB resident as loaded: safetensors headers minus the MTP layer (meta build pending)
+weight_gb = 850.7             # GB resident as loaded: safetensors headers minus the MTP layer (= the FP4-expert meta build, 1%)
 prefill_chunk = 1024          # eager attention (HF V4 has no SDPA): [heads, chunk, window + T/4] scores per layer
