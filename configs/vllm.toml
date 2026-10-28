@@ -81,7 +81,20 @@ engine_args = ["--language-model-only"]
 model = "gemma-4-31b"
 port = 8102
 devices = [3]
-gpu_memory_utilization = 0.45
+gpu_memory_utilization = 0.75
+max_model_len = 262144
+inflight = 64
+shm_gb = 64
+build_chunk = 4096
+attempts = 4
+engine_args = ["--language-model-only"]
+
+# reason4 b300: the 31B natives on their own server (KV-bound queue behind long native prompts on the shared one)
+["gemma-4-31b-b300n"]
+model = "gemma-4-31b"
+port = 8105
+devices = [2]
+gpu_memory_utilization = 0.85
 max_model_len = 262144
 inflight = 64
 shm_gb = 64

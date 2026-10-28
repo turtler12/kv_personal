@@ -12,7 +12,7 @@ prompts = "generic-selfstudy-v4-gemma4"
 # "auto" = the model card's pinned OpenRouter endpoint, else local hf; choice evals always score natives on hf.
 # auto: the 31B's answers + generate-eval natives on OpenRouter Crusoe bf16 (paid); source + choice evals on local hf.
 answers = "auto"
-natives = { "gemma-4-e4b" = "auto", "gemma-4-31b" = "vllm:gemma-4-31b-b300" }   # reason4 b300 only: Crusoe ran ~0.8 items/min
+natives = { "gemma-4-e4b" = "auto", "gemma-4-31b" = "vllm:gemma-4-31b-b300n" }   # reason4 b300 only: Crusoe ran ~0.8 items/min
 
 [speed]
 moments_device = "cpu"   # the GPU-validated staged host path of fast-moments (bitwise = the old sums, ~12x)
