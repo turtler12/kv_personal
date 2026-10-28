@@ -4,7 +4,7 @@
 under native / mapped / no-context caches, CBR, KL. * long: NLL of a held-out doc's last 512 tokens after a prefix.
 * rank: per-layer K / V energy rank of receiver and source, and the query-aware key rank. Models load once; maps swap.
 
-    python scripts/proxy_score.py --pair qwen3-1.7b__qwen3-4b --map fcc01761d72cd20a [--map RUN_KEY:REF_RECIPE ...]
+    python scripts/proxy_score.py --pair qwen3-1.7b__qwen3-4b --map fcc01761d72cd20a [--map RUN_KEY:REF ...]
         [--parts cbr,long,rank] [--max-rows 8] [--map-dtype fp32] [--long-recipe R] [--restore] [--fit-only]
 """
 
@@ -14,6 +14,7 @@ import argparse
 import json
 import math
 import os
+import re
 import subprocess
 import sys
 import time
@@ -27,6 +28,7 @@ import torch
 from torch import Tensor
 
 FORMAT = "kvt-proxy-v1"
+RUN_KEY = re.compile(r"[0-9a-f]{16}")
 THRESHOLDS = (0.90, 0.95, 0.99)
 N_BOOT, SEED = 2000, 0
 
@@ -477,8 +479,26 @@ def data_pins(ctx: Any, pair_name: str) -> list[str]:
     from kvt import paths
 
     have = sorted(os.listdir(paths.durable("data")))
-    text = repr(ctx.pairs[pair_name]) + repr(ctx.prompts)
+    pair = ctx.pairs[pair_name]
+    named = {getattr(m.method.stage2.data, "prompts", None) for m in pair.maps.values() if m.method.stage2}
+    text = repr(pair) + repr([ctx.prompts[n] for n in sorted(named - {None})])
     return [paths.data_rel(p) for p in have if f"'{p}'" in text]
+
+
+def with_record_answers(fi: Any, rec: Mapping[str, Any] | None, restore_ok: bool) -> Any:
+    """``fi`` reading the answer set ``rec`` was trained on (the recipe may now resolve another set)."""
+    from dataclasses import replace
+
+    from kvt import paths
+    from kvt.gen.answers import header_from_json
+
+    want = ((rec or {}).get("stage2_inputs") or {}).get("answers")
+    if not want or fi.answers is None or fi.answers.answers_key == want:
+        return fi
+    if restore_ok:
+        restore([paths.policy_rel(fi.tgt.name, want)])
+    h = header_from_json(json.loads(paths.hot(paths.answers_header_rel(fi.tgt.name, want)).read_text()))
+    return replace(fi, answers=h, stage2_inputs={**fi.stage2_inputs, "answers": want})
 
 
 def fit_input_rels(fi: Any) -> list[str]:
@@ -543,8 +563,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--pair", required=True)
     ap.add_argument("--map", action="append", required=True, metavar="RUN_KEY[:REF]",
-                    help="a map of the pair; REF = the recipe whose stage-2 examples are scored (default: the "
-                         "record's map_name; required for stage-1-only maps)")
+                    help="a map of the pair; REF = the recipe, or the run key of the map, whose stage-2 examples are "
+                         "scored (default: this map's own; required for stage-1-only maps)")
     ap.add_argument("--parts", default="cbr,long,rank")
     ap.add_argument("--max-rows", type=int, default=None, help="cap examples / long docs / rank docs (smoke runs)")
     ap.add_argument("--map-dtype", choices=sorted(MAP_DTYPES), default="fp32",
@@ -577,11 +597,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     if a.restore:
         restore([paths.map_rel(a.pair, rk) for rk, _ in maps])
     recs = {rk: json.loads(paths.hot(paths.map_record_rel(a.pair, rk)).read_text()) for rk, _ in maps}
-    refs = {rk: ref or recs[rk]["map_name"] for rk, ref in maps}
-    for rk, _ in maps:
-        if recs[rk].get("stage2") is None and refs[rk] == recs[rk]["map_name"] and "cbr" in parts:
-            ap.error(f"map {rk} ({recs[rk]['map_name']}) has no stage 2: name the recipe whose examples to score "
-                     f"({rk}:<recipe>)")
+    data_recs: dict[str, dict[str, Any] | None] = {}   # run key -> the record whose stage-2 inputs are scored
+    refs: dict[str, str] = {}
+    for rk, ref in maps:
+        if ref and RUN_KEY.fullmatch(ref):
+            if a.restore:
+                restore([paths.map_record_rel(a.pair, ref)])
+            data_recs[rk] = json.loads(paths.hot(paths.map_record_rel(a.pair, ref)).read_text())
+            refs[rk] = data_recs[rk]["map_name"]
+        else:
+            refs[rk] = ref or recs[rk]["map_name"]
+            data_recs[rk] = None if ref or recs[rk].get("stage2") is None else recs[rk]
+        if recs[rk].get("stage2") is None and not ref and "cbr" in parts:
+            ap.error(f"map {rk} ({recs[rk]['map_name']}) has no stage 2: name the recipe or reference map whose "
+                     f"examples to score ({rk}:<recipe or run key>)")
     recipes = sorted({*refs.values(), *([a.long_recipe] if a.long_recipe else [])})
     ctx = config_context((a.pair,), maps=tuple(recipes))
     pair = ctx.pairs[a.pair]
@@ -593,8 +622,8 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     docs: dict[str, Any] = {}
 
-    def fi_of(recipe: str) -> Any:
-        fi = fit_inputs(ctx, a.pair, recipe)
+    def fi_of(recipe: str, data_rec: Mapping[str, Any] | None = None) -> Any:
+        fi = with_record_answers(fit_inputs(ctx, a.pair, recipe), data_rec, a.restore)
         if a.restore:
             restore(fit_input_rels(fi))
         return fi
@@ -630,17 +659,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         mapper = loaded.slot_map if idx == 0 else bind_map(src, tgt, paths.hot(paths.map_file_rel(a.pair, rk)),
                                                            rec["digest"], a.map_dtype)
         dtype = MAP_DTYPES[a.map_dtype]
-        fi = fi_of(refs[rk])
+        fi = fi_of(refs[rk], data_recs[rk])
+        want = (data_recs[rk] or {}).get("stage2_inputs")
         res["data_check"] = {"recipe_run_key": fi.run_key, "same_run_key": fi.run_key == rk,
-                             "stage2_inputs": fi.stage2_inputs, "record_stage2_inputs": rec.get("stage2_inputs"),
-                             "same_inputs": rec.get("stage2") is None or fi.stage2_inputs == rec.get("stage2_inputs")}
+                             "stage2_inputs": fi.stage2_inputs, "record_stage2_inputs": want,
+                             "same_inputs": want is None or fi.stage2_inputs == want}
         with torch.no_grad():
             if "cbr" in parts:
                 from kvt.models.base import sdpa_no_cudnn
 
                 data = stage2_data(fi)
                 exs = cap(list(data.heldout))
-                sha = (rec.get("stage2") or {}).get("examples", {}).get("sha") if rec.get("stage2") else None
+                sha = (((data_recs[rk] or {}).get("stage2") or {}).get("examples") or {}).get("sha")
                 res["data_check"].update({"examples_sha": data.sha, "record_examples_sha": sha})
                 t1, rows = time.time(), []
                 for i, ex in enumerate(exs):
