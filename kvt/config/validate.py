@@ -126,7 +126,8 @@ def check_pair(pair: PairConfig, *, models: Mapping[str, ModelSpec], endpoints: 
 
 
 def job_natives(pair: PairConfig, job: JobConfig) -> dict[str, str]:
-    """Model -> native backend of a job: the pair's ``backends.natives`` and the job's extra ``natives``."""
+    """Model -> native backend of a job: the pair's ``backends.natives``, overridden / extended by the job's
+    ``natives``."""
     return {**pair.backends.natives, **job.natives}
 
 
@@ -148,8 +149,8 @@ def check_job(pair: PairConfig, job: JobConfig, *, models: Mapping[str, ModelSpe
             and i not in sets]
     natives = job_natives(pair, job)
     for m, spec in job.natives.items():
-        if m in (pair.source, pair.receiver, *pair.backends.natives) or m not in models:
-            out.append(f"natives: {m!r} must be a known model without a pair backend")
+        if m not in models:
+            out.append(f"natives: {m!r} is not a known model")
             continue
         try:
             b = BackendId.parse(spec, endpoints)

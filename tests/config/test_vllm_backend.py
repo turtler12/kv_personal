@@ -155,3 +155,16 @@ def test_source_backend_selects_a_source_server_under_the_same_keys(root: Path) 
     with pytest.raises(ValueError):    # only mapped arms take a source backend
         ArmId(kind="native", label="native:receiver", model="tiny-b", backend=s.BackendId(kind="hf"),
               source_backend=got.source_backend)
+
+
+def test_job_natives_override_the_pairs(root: Path) -> None:
+    servers = L.load_vllm_servers(root=root)
+    evals = L.load_evals(root=root)
+    pair = L.load_pair(PAIR, root=root, maps=["sup1k"])
+    job = s.JobConfig(pair=PAIR, maps=("sup1k",), evals=("quality@on",), think=("on",),
+                      arms=("native:receiver", "native:source"), natives={"tiny-b": "vllm:tiny-b-srv"})
+    eps = L.load_endpoints(root=root)
+    got = {a.label: a for a in resolve_arms(pair, job, evals.evals["quality@on"], maps={}, controls={}, endpoints=eps,
+                                             evals=evals, servers=servers)}
+    assert got["native:receiver"].backend.spec_str() == "vllm:tiny-b-srv"
+    assert got["native:source"].backend.spec_str() == pair.backends.natives["tiny-a"]

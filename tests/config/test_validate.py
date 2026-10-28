@@ -53,7 +53,8 @@ def test_eval_rules(tree: dict[str, object]) -> None:
     _fails(pair, R(job, evals=(*job.evals, "ghost")), tree, "unknown evals / datasets / suites")
     _fails(pair, R(job, n={"qmsum@on": 10}), tree, "'qmsum@on' is not one of the job's evals or datasets")
     assert _problems(pair, R(job, n={"quality": 10, "arc@off": 5}), tree) == []          # a dataset or an eval id
-    _fails(pair, R(job, natives={"qwen3-4b": "hf"}), tree, "without a pair backend")
+    assert _problems(pair, R(job, natives={"qwen3-4b": "hf"}), tree) == []          # a job overrides its pair's
+    _fails(pair, R(job, natives={"ghost": "hf"}), tree, "is not a known model")
 
 
 def test_arm_rules(tree: dict[str, object]) -> None:
