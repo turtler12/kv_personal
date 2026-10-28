@@ -71,8 +71,8 @@ strip_before_instruction = false
 mode = "generate"
 format = "chat"
 sampling = "think"
-budget_first = 4096
-budget_retry = 8192
+budget_first = 16384
+budget_retry = "none"
 scorer = "letter"
 task_splits = false
 [zebralogic_r.on.prompt]

@@ -756,10 +756,10 @@ and `kvt compare --breakdown` report each bucket next to the overall score.
 
 | eval | buckets (`meta.bucket`) | mapped span | native suffix | scorer | budget |
 |---|---|---|---|---|---|
-| `gsminf` | 0-16k / 16k-64k / 64k+ (nominal 16k / 32k / 64k; medium + hard, ops 5-10) | `Problem: {problem}` | `Question: {question}` + the official instruction | `gsminf` (official extraction, exact integer) | 4096 / 16384 |
-| `longreason` | 0-16k / 16k-64k / 64k+ (splits 8k / 32k / 128k; the same base questions in each) | `### Background Information\n{background}` | the official question block + answer instruction | `letter` ("The answer is X") | 4096 / 16384 |
-| `docmath` | 0-16k / 16k-64k / 64k+ (CompLong testmini + test) | the document (paragraphs joined by `\n`) | `Question: ...` + "Let's think step by step ..." + the official CoT system text | `docmath` (official `normalize` + `compare_two_numbers`) | 4096 / 16384 |
-| `zebralogic_r@on` | small / medium / large / xlarge (search space (N!)^M < 1e3 / 1e6 / 1e10) | as `zebralogic@on` | as `zebralogic@on` | `letter` | 4096 / 8192 |
+| `gsminf` | 0-16k / 16k-64k / 64k+ (nominal 16k / 32k / 64k; medium + hard, ops 5-10) | `Problem: {problem}` | `Question: {question}` + the official instruction | `gsminf` (official extraction, exact integer) | 16384, no retry |
+| `longreason` | 0-16k / 16k-64k / 64k+ (splits 8k / 32k / 128k; the same base questions in each) | `### Background Information\n{background}` | the official question block + answer instruction | `letter` ("The answer is X") | 16384, no retry |
+| `docmath` | 0-16k / 16k-64k / 64k+ (CompLong testmini + test) | the document (paragraphs joined by `\n`) | `Question: ...` + "Let's think step by step ..." + the official CoT system text | `docmath` (official `normalize` + `compare_two_numbers`) | 16384, no retry |
+| `zebralogic_r@on` | small / medium / large / xlarge (search space (N!)^M < 1e3 / 1e6 / 1e10) | as `zebralogic@on` | as `zebralogic@on` | `letter` | 16384, no retry |
 
 * Length buckets = the mapped text's characters / 4 (estimated tokens), so every pair answers the same items; real
   per-pair token counts gate the window (Gemma 131k skips LongReason 128k) and draw the by-length plot.
