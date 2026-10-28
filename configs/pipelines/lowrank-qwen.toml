@@ -4,6 +4,7 @@ evals = ["gsminf", "longreason"]
 think = ["on"]
 pass = "screen"
 screen_n = 50
+allow_paid = true   # plan check only: arms are the map alone, no paid steps run
 
 [[jobs]]
 pair = "qwen3.5-4b__qwen3.8-27b"
