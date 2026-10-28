@@ -258,6 +258,27 @@ def test_engine_args_reach_the_server_and_are_checked(roots, served, tmp_path) -
         with pytest.raises(SystemExit, match="pins"):
             serve.command(types.SimpleNamespace(**{**vars(a), "engine_args": json.dumps(bad)}))
 
+
+def test_dsv4_servers_load_the_worker_extension(tmp_path) -> None:  # noqa: ANN001
+    from kvt_vllm import serve
+
+    def cmd(model_type: str) -> list[str]:
+        m = tmp_path / model_type
+        m.mkdir()
+        (m / "config.json").write_text(json.dumps({"model_type": model_type}))
+        return serve.command(types.SimpleNamespace(vllm="vllm", model=str(m), tokenizer="t", name="n", host="h",
+                                                   port=1, tp=1, gpu_mem=0.5, max_model_len=8, max_num_seqs=0,
+                                                   run_dir=str(tmp_path), engine_args="[]"))
+
+    c = cmd("deepseek_v4")
+    assert c[c.index("--worker-extension-cls") + 1] == "kvt_vllm.worker_ext.KvtWorkerExtension"
+    assert "--worker-extension-cls" not in cmd("qwen3")
+    with pytest.raises(SystemExit, match="pins"):
+        serve.command(types.SimpleNamespace(vllm="vllm", model=str(tmp_path / "deepseek_v4"), tokenizer="t",
+                                            name="n", host="h", port=1, tp=1, gpu_mem=0.5, max_model_len=8,
+                                            max_num_seqs=0, run_dir=str(tmp_path),
+                                            engine_args='["--worker-extension-cls", "x.Y"]'))
+
 def test_tp_ranks_build_alike_and_see_rank0_rows(roots, served, tmp_path) -> None:  # noqa: ANN001
     """Writer and non-writer ranks build the same documents in the same order (never reading the directory back,
     a stale file there changes nothing), and every rank's sink sees rank 0's results in rank 0's order."""

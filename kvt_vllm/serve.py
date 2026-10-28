@@ -1,7 +1,7 @@
 """Launch the long-lived vLLM OpenAI server of one ``configs/vllm.toml`` server (vLLM venv; arguments from
 ``python -m kvt.gen.vllm serve-args``): writes ``served.json`` (engine, GPU, connector code digest, limits) into the
-run directory, then execs ``vllm serve`` with the kvt KV connector, a bf16 cache, no prefix caching and no checkpoint
-sampling defaults."""
+run directory, then execs ``vllm serve`` with the kvt KV connector, a bf16 cache, no prefix caching, no checkpoint
+sampling defaults and, for DeepSeek-V4, the ``kvt_vllm.worker_ext`` worker extension."""
 
 from __future__ import annotations
 
@@ -16,6 +16,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # kvt_vllm import
 from kvt_vllm import code_digest, revision_of, tokenizer_sha  # noqa: E402
 from kvt_vllm.decode import CONNECTOR, ENGINE_KW, repo_on_path  # noqa: E402
 
+WORKER_EXT = {"deepseek_v4": "kvt_vllm.worker_ext.KvtWorkerExtension"}
+"""The worker extension each HF model type is served with."""
+
+
+def model_type(model: str | Path) -> str:
+    """The HF model type of a local snapshot directory ("" without a config)."""
+    f = Path(model) / "config.json"
+    cfg = json.loads(f.read_text()) if f.is_file() else {}
+    return str((cfg.get("text_config") or cfg).get("model_type") or cfg.get("model_type") or "")
+
 
 def command(a: argparse.Namespace) -> list[str]:
     """The ``vllm serve`` command line."""
@@ -28,6 +38,8 @@ def command(a: argparse.Namespace) -> list[str]:
            "--no-enable-prefix-caching", "--generation-config", ENGINE_KW["generation_config"], "--seed", "0",
            "--kv-transfer-config", json.dumps(kv)]
     cmd += ["--max-num-seqs", str(a.max_num_seqs)] if a.max_num_seqs else []
+    ext = WORKER_EXT.get(model_type(a.model))
+    cmd += ["--worker-extension-cls", ext] if ext else []
     extra = json.loads(a.engine_args)
     pinned = sorted({x.split("=")[0] for x in extra if x.startswith("--")} & {x for x in cmd if x.startswith("--")} |
                     {x for x in extra if "prefix-caching" in x})
@@ -50,7 +62,7 @@ def served(a: argparse.Namespace) -> dict[str, str]:
             "gpu": torch.cuda.get_device_name(0), "torch": torch.__version__, "model": str(a.model),
             "served_model_name": a.name, "connector": code_digest(), "max_model_len": str(a.max_model_len),
             "gpu_memory_utilization": str(a.gpu_mem), "devices": a.devices, "vocab": str(text["vocab_size"]),
-            "model_type": str(text.get("model_type") or cfg.get("model_type")), "pid": str(os.getpid()),
+            "model_type": model_type(a.model), "pid": str(os.getpid()),
             "revision": revision_of(a.model), "tokenizer": tokenizer_sha(a.tokenizer), "engine_args": a.engine_args}
 
 
