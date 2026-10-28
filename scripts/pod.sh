@@ -3,7 +3,8 @@
 #
 #   pod.sh <name> ssh [cmd...]                       a shell (or one command) on the pod
 #   pod.sh <name> setup <pipeline...> [args]        new pod: clone / update the checkout + scripts/pod_setup.sh (foreground)
-#   pod.sh <name> deploy [branch]                    fetch + checkout + fast-forward the pod checkout (default lily), print HEAD
+#   pod.sh <name> deploy [branch] [--checkout DIR]   fetch + checkout + fast-forward the pod checkout (default lily,
+#                                                    /root/kvc), print HEAD
 #   pod.sh <name> up <pipeline> [--hot DIR] [args]   start the runner detached (kvt up [args])
 #   pod.sh <name> stop <pipeline> [--hot DIR]        pause every step under the run's hot root and stop its runner (kvt stop '*' --pause)
 #   pod.sh <name> status <pipeline> [--hot DIR]      kvt status
@@ -73,8 +74,12 @@ case "$CMD" in
 git clone -q --branch $(q "$BR") ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git $(q "$CO") || exit 1; \
 bash $(q "$CO")/scripts/pod_setup.sh $ARGS" ;;
   deploy)
-    BRANCH="${1:-lily}"
-    CHECKOUT="${CHECKOUT:-/root/kvc}"
+    BRANCH=lily
+    CHECKOUT=/root/kvc
+    while [ $# -gt 0 ]; do
+      case "$1" in --checkout) CHECKOUT="$2"; shift ;; *) BRANCH="$1" ;; esac
+      shift
+    done
     agent
     "${SSHA_FWD[@]}" "${SSHA[@]}" "set -e; cd $(q "$CHECKOUT"); git fetch -q origin $(q "$BRANCH"); \
 git checkout -q $(q "$BRANCH"); git merge -q --ff-only $(q "origin/$BRANCH"); git log -1 --format='%h %s (%cr)'" ;;
