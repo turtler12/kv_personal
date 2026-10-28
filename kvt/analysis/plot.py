@@ -60,6 +60,7 @@ LINE_MAP = "#7B3294"        # map purple
 LINE_MAP_SHADES = (LINE_MAP, "#B07CC6", "#40004B", "#D5B3E0")   # 1st / 2nd / ... map arm of a figure
 LINE_QONLY = "#808080"      # receiver no-context mid grey (dashed; chance is CHANCE_COLOR solid)
 LINE_EXTRA = "#404040"      # another model's native, a control: dark grey
+TRAINED_COLOR = "#555555"   # the vertical "map trained <= L" marker of the by-length panels
 LINE_ROLES = {"source": (LINE_SOURCE, ":", "o"), "receiver": (LINE_RECEIVER, "--", "o"),
               "qonly": (LINE_QONLY, "--", "v"), "extra": (LINE_EXTRA, ":", "^"),
               "control": (LINE_EXTRA, "-.", "x")}   # role -> (colour, line style, marker); maps: _arm_lines
@@ -1030,6 +1031,14 @@ def _arm_lines(rows: Sequence[Mapping[str, str]]) -> dict[str, tuple[str, str, s
     return out
 
 
+LEGEND_ORDER = ("source", "receiver", "map", "control", "extra", "qonly", "chance", "trained")   # line-plot legend
+
+
+def _legend(entries: Mapping[str, tuple[str, object]]) -> list[object]:
+    """The handles of ``entries`` (label -> (role, handle)) in :data:`LEGEND_ORDER`, first-seen order within a role."""
+    return [h for _, h in sorted(entries.values(), key=lambda rh: LEGEND_ORDER.index(rh[0]))]
+
+
 def _panels(n: int, height: float) -> tuple[Any, Any]:
     """(figure, axes grid) of ``n`` line-plot panels, :data:`LINE_COLS` per row (unused cells hidden)."""
     import matplotlib.pyplot as plt
@@ -1090,7 +1099,7 @@ def draw_by_bucket(csv_path: Path, out: Path) -> Path:
         evals.setdefault(r["eval"], []).append(r)
     style = _arm_lines(rows)
     fig, axes = _panels(len(evals), 3.7)
-    legend: dict[str, Line2D] = {}
+    legend: dict[str, tuple[str, Line2D]] = {}
     for ax, rs in zip(axes.flat, evals.values(), strict=False):
         label, cats, shown, ns, arms = _bucket_series(rs)
         for j, (arm, series) in enumerate(arms.items()):
@@ -1112,9 +1121,10 @@ def draw_by_bucket(csv_path: Path, out: Path) -> Path:
                 if r["n"] != r["N"]:
                     ax.annotate(f"n={r['n']}/{r['N']}", (x, y), fontsize=6, color="#555555", xytext=(4, 3),
                                 textcoords="offset points", zorder=5)
-            legend.setdefault(first["label"], Line2D([0], [0], linestyle=ls, color=col, marker=mk, markersize=5,
-                                                     markerfacecolor=face, markeredgecolor=col,
-                                                     linewidth=2.2 if role == "map" else 1.4, label=first["label"]))
+            legend.setdefault(first["label"], (role, Line2D([0], [0], linestyle=ls, color=col, marker=mk,
+                                                            markersize=5, markerfacecolor=face, markeredgecolor=col,
+                                                            linewidth=2.2 if role == "map" else 1.4,
+                                                            label=first["label"])))
         chance = {r["category"]: float(r["mean"]) for r in rs if r["role"] == "chance" and r["mean"]}
         if len(set(chance.values())) == 1:
             ax.axhline(next(iter(chance.values())), color=CHANCE_COLOR, linewidth=1.2, zorder=1)
@@ -1122,12 +1132,12 @@ def draw_by_bucket(csv_path: Path, out: Path) -> Path:
             ax.plot(range(len(cats)), [chance.get(c, math.nan) for c in cats], color=CHANCE_COLOR, linewidth=1.2,
                     marker="_", markersize=10, zorder=1, label="chance")
         if chance:
-            legend.setdefault("chance", Line2D([0], [0], color=CHANCE_COLOR, linewidth=1.2, label="chance"))
+            legend.setdefault("chance", ("chance", Line2D([0], [0], color=CHANCE_COLOR, linewidth=1.2, label="chance")))
         ax.set_xticks(range(len(cats)), [f"{shown[c]}\nn={ns[c]}" for c in cats], fontsize=8.5)
         ax.set_xlim(-0.4, len(cats) - 0.6)
         ax.set_title(label, loc="left", fontsize=10)
     fig.suptitle(title, x=0.01, ha="left", fontsize=11)
-    fig.legend(handles=list(legend.values()), loc="upper left", bbox_to_anchor=(1.0, 0.95), frameon=False,
+    fig.legend(handles=_legend(legend), loc="upper left", bbox_to_anchor=(1.0, 0.95), frameon=False,
                fontsize=8.5, title="95% CI; n = items per category", title_fontsize=8)
     fig.tight_layout()
     out = Path(out)
@@ -1192,8 +1202,8 @@ def render_by_length(table: Table, out: Path) -> list[Path]:
 
 def draw_by_length(csv_path: Path, out: Path) -> list[Path]:
     """One figure per pair from a by-length CSV: one panel per eval, score vs context-piece length (shared log2 x),
-    one line per arm (:func:`_arm_lines`; maps with 95% CIs and n), chance grey; several pairs write
-    ``<out stem>-<pair>.png``."""
+    one line per arm (:func:`_arm_lines`; maps with 95% CIs and n), chance grey, the map's trained length dash-dot;
+    several pairs write ``<out stem>-<pair>.png``."""
     import matplotlib
 
     matplotlib.use("Agg")
@@ -1218,7 +1228,7 @@ def draw_by_length(csv_path: Path, out: Path) -> list[Path]:
         ticks = [1024 * 2 ** k for k in range(-1, 12) if lo <= 1024 * 2 ** k <= hi]
         fig, axes = _panels(len(evals), 3.4)
         labels = {"receiver": f"{receiver} native", "source": f"{source} native", "qonly": f"{receiver} no-context"}
-        legend: dict[str, Line2D] = {}
+        legend: dict[str, tuple[str, Line2D]] = {}
         for ax, (eid, name, _) in zip(axes.flat, evals, strict=False):
             here = [r for r in rs if r["eval"] == eid]
             for arm in dict.fromkeys(r["arm"] for r in here if r["role"] != "chance"):
@@ -1242,23 +1252,25 @@ def draw_by_length(csv_path: Path, out: Path) -> list[Path]:
                         " (95% CI, n)"
                 else:
                     lab = labels.get(role, arm)
-                legend.setdefault(lab, Line2D([0], [0], linestyle=ls, color=col, marker=mk, markersize=4,
-                                              markerfacecolor=face, markeredgecolor=col, linewidth=lw, label=lab))
+                legend.setdefault(lab, (role, Line2D([0], [0], linestyle=ls, color=col, marker=mk, markersize=4,
+                                                     markerfacecolor=face, markeredgecolor=col, linewidth=lw,
+                                                     label=lab)))
             chance = sorted((float(r["x"]), float(r["mean"])) for r in here if r["role"] == "chance" and r["mean"])
             if chance:
                 if len({c for _, c in chance}) == 1:
                     ax.axhline(chance[0][1], color=CHANCE_COLOR, linewidth=1.2, zorder=1)
                 else:
                     ax.plot(*zip(*chance, strict=True), color=CHANCE_COLOR, linewidth=1.2, zorder=1)
-                legend.setdefault("chance", Line2D([0], [0], color=CHANCE_COLOR, linewidth=1.2, label="chance"))
+                legend.setdefault("chance", ("chance", Line2D([0], [0], color=CHANCE_COLOR, linewidth=1.2,
+                                                              label="chance")))
             if window < hi:
                 ax.axvspan(window, hi, color="#eeeeee", zorder=0)
                 ax.text(window, 0.98, f"beyond the {_k(window)} window ", fontsize=7, rotation=90, va="top",
                         ha="right", color="#777777", transform=ax.get_xaxis_transform())
-            for t in trained:
-                ax.axvline(t, color="#555555", linestyle="-.", linewidth=1.0, zorder=1)
-                ax.text(t, 0.02, f" map trained <= {_k(t)}", fontsize=7, rotation=90, va="bottom", color="#555555",
-                        transform=ax.get_xaxis_transform())
+            for t in trained:   # named in the legend: a label in the panel would cross the lines
+                ax.axvline(t, color=TRAINED_COLOR, linestyle="-.", linewidth=1.0, zorder=1)
+                legend.setdefault(f"map trained <= {_k(t)}", ("trained", Line2D(
+                    [0], [0], color=TRAINED_COLOR, linestyle="-.", linewidth=1.0, label=f"map trained <= {_k(t)}")))
             ax.set_xscale("log", base=2)
             ax.set_xticks(ticks, [_k(t) for t in ticks], fontsize=8)
             ax.minorticks_off()
@@ -1269,7 +1281,7 @@ def draw_by_length(csv_path: Path, out: Path) -> list[Path]:
         fig.supxlabel("context-piece (prefill) length, receiver tokens (point = median of its bucket)", fontsize=9)
         fig.text(0.01, 0.0, f"{note}; buckets merged to >= {BY_LENGTH_MIN_N} items; every line on the items all "
                  f"arms answered", fontsize=7, color="#555555", va="top")
-        fig.legend(handles=list(legend.values()), loc="upper left", bbox_to_anchor=(1.0, 0.92), frameon=False,
+        fig.legend(handles=_legend(legend), loc="upper left", bbox_to_anchor=(1.0, 0.92), frameon=False,
                    fontsize=8.5)
         fig.tight_layout()
         dst = out if len(pairs) == 1 else out.with_name(f"{out.stem}-{pair}.png")
