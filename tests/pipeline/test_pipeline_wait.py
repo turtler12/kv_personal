@@ -192,6 +192,27 @@ def test_status_of_a_previous_runner_waits_for_the_new_one(hot: Path) -> None:
     assert rc == W.EXIT_DONE
 
 
+def test_done_pipeline_while_a_runner_of_other_pipelines_lives(hot: Path) -> None:
+    """The pod's live runner (its lease: other pipelines) is not this pipeline's: an earlier runner's final status
+    that is done is DONE at once, one with steps left is an exited runner, and no status at all is no runner."""
+    from kvt.pipeline.lease import Lease
+
+    Lease(["other"]).write()                            # the live runner (runner_pid = this pid) runs "other"
+    put([step("eval-a", "done")], final=True, pid=dead_pid())
+    rc, out = run(script=[])
+    assert rc == W.EXIT_DONE and out[-1] == f"DONE {P}: 1 steps done"
+    put([step("eval-a", "pending")], final=True, pid=dead_pid())
+    rc, out = run()
+    assert rc == W.EXIT_DEAD and out[0].startswith("RUNNER EXITED with 1 steps not done")
+    paths.hot(paths.run_status_rel(P)).unlink()
+    rc, out = run()
+    assert rc == W.EXIT_DEAD and "runs other pipelines" in out[0]
+    Lease(["other", P]).write()                         # this pipeline joins it: an old status means it plans
+    put([step("eval-a", "pending")], final=True, pid=dead_pid())
+    rc, _ = run(script=[lambda: put([step("eval-a", "done")])])
+    assert rc == W.EXIT_DONE
+
+
 def test_cli_parses_wait() -> None:
     from kvt.cli import build_parser
 

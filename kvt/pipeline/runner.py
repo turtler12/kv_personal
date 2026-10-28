@@ -333,6 +333,13 @@ class Runner:
         snaps = self.monitor.write(self, force=force, final=final)
         if not snaps:
             return
+        try:
+            self._feed(snaps)
+        except Exception as e:  # noqa: BLE001 - like the status write: alert events / the lease never stop the runner
+            log.warning("alert events / lease not updated: %r", e)
+
+    def _feed(self, snaps: Mapping[str, Mapping[str, object]]) -> None:
+        """New alerts of each written snapshot as ``alert`` events; the first pipeline's counts + ETA to the lease."""
         for m in self.members:
             snap = snaps.get(m.pipeline.name)
             if snap is None:

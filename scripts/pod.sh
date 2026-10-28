@@ -22,7 +22,7 @@
 # Guard (scripts/podguard.py; --force anywhere overrides): a pods line may carry reserved=<owner> / banned[=why];
 # a banned pod refuses all but status/logs/plots/wait, a reserved one setup/deploy/up/stop by another owner. setup /
 # deploy / up read <hot>/_hot/LEASE over ssh and refuse when a live kvt process runs from the target checkout or
-# another owner's lease is live or fresh (< 5 min). Owner: $KVT_OWNER, else the runs line's comment ('# <owner>: ...');
+# another owner's lease is live or fresh (< 5 min; deploy / setup --no-run: a lease on that checkout only). Owner: $KVT_OWNER, else the runs line's comment ('# <owner>: ...');
 # up / setup pass it to the pod's runner (the lease's owner).
 set -uo pipefail
 CONF="$HOME/.config/kvt"
@@ -32,8 +32,12 @@ NAME="${1:?usage: pod.sh <name> ssh|setup|deploy|up|stop|status|logs|wait|plots 
 CMD="${2:-ssh}"
 shift $(( $# >= 2 ? 2 : 1 ))
 FORCE="" ARGV=()
-for a in "$@"; do [ "$a" = --force ] && FORCE=--force || ARGV+=("$a"); done
-set -- ${ARGV[@]+"${ARGV[@]}"}
+if [ "$CMD" = ssh ]; then   # ssh: only a leading --force is the guard's; the remote command keeps its own
+  [ "${1:-}" = --force ] && { FORCE=--force; shift; }
+else
+  for a in "$@"; do [ "$a" = --force ] && FORCE=--force || ARGV+=("$a"); done
+  set -- ${ARGV[@]+"${ARGV[@]}"}
+fi
 LINE=$(grep -v '^[[:space:]]*#' "$CONF/pods" 2>/dev/null | awk -v n="$NAME" '$1 == n {$1 = ""; print; exit}')
 [ -n "$LINE" ] || { echo "pod $NAME not in $CONF/pods" >&2; exit 2; }
 read -r -a ALL <<< "$LINE"
@@ -96,9 +100,10 @@ case "$CMD" in
     agent
     CO=/root/kvc BR="${KVT_BRANCH:-lily}"
     for ((i = 1; i <= $#; i++)); do [ "${!i}" = --checkout ] && { j=$((i + 1)); CO="${!j}"; }; done
-    CHECKOUT="$CO" PIPE="$1"
-    OWNER=$(python3 "$GUARD" owner --pod "$NAME" --pipeline "$PIPE")
-    guard setup
+    CHECKOUT="$CO" PIPE="${1:-}" ACT=setup
+    for a in "$@"; do [ "$a" = --no-run ] && ACT=deploy; done   # --no-run starts no runner: guarded like a deploy
+    OWNER=$(python3 "$GUARD" owner --pod "$NAME" ${PIPE:+--pipeline "$PIPE"})
+    guard "$ACT"
     ARGS=$(printf '%q ' "$@")
     exec "${SSHA_FWD[@]}" -t "${SSHA[@]}" "export KVT_BRANCH=$(q "$BR") KVT_OWNER=$(q "$OWNER"); [ -d $(q "$CO")/.git ] || \
 git clone -q --branch $(q "$BR") ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git $(q "$CO") || exit 1; \

@@ -39,7 +39,7 @@ scripts/vllm_serve.sh start <server>                  # on the pod, once per ses
 * Registry files on the lead VM: `~/.config/kvt/pods` (`<name> <ssh args> [reserved=<owner>] [banned]`; paste a new
   pod's ssh line here) and `~/.config/kvt/runs` (`<pod> <pipeline> <hot root> <checkout>  # <owner>: <note>`), read by
   `board.py` / `pod.sh`. `pod.sh setup|deploy|up` refuse under a live runner on that checkout or another owner's fresh
-  `_hot/LEASE` (docs/RUN.md); `--force` only with that owner's OK.
+  `_hot/LEASE` (`deploy`: on that checkout only; docs/RUN.md); `--force` only with that owner's OK.
 
 ## Storage
 * `/workspace/kvt` (geesefs) is the one durable root: data pins, maps, results + scores, answers (`policy/`), runs,

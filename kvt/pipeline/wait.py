@@ -45,6 +45,15 @@ def runner_pid() -> int | None:
     return None
 
 
+def runs_it(pid: int, stem: str) -> bool:
+    """Whether the live runner ``pid`` runs pipeline ``stem``, by the lease's pipelines (True when the lease is not
+    that runner's: it may still be planning ``stem``)."""
+    from kvt.pipeline import lease
+
+    held = lease.read() or {}
+    return held.get("pid") != pid or stem in (held.get("pipelines") or ())   # type: ignore[operator]
+
+
 def runner_log(stem: str) -> Path | None:
     """The newest ``<hot>/_hot/runner-*.log`` naming the pipeline."""
     logs = [p for p in paths.hot_only().glob("runner-*.log") if stem in p.stem[len("runner-"):].split("+")]
@@ -139,14 +148,18 @@ def wait(pipeline: Path | str, *, until: str = "done", timeout_s: float | None =
         live = runner_pid()
         rlog = runner_log(stem)
         activity = [t for t in (ev.last_ts, t0) if t is not None]
-        if raw is None or (live is not None and raw.get("runner_pid") != live):   # no status yet: the runner plans
+        mine = live is not None and runs_it(live, stem)
+        if raw is None and live is not None and not mine:
+            return fail(EXIT_DEAD, f"RUNNER DEAD: no status.json for {stem}; the pod's runner (pid {live}) runs "
+                                   "other pipelines", [("runner log", rlog)])
+        if raw is None or (mine and raw.get("runner_pid") != live):   # no status yet: the runner plans
             if live is None:
                 return fail(EXIT_DEAD, f"RUNNER DEAD: no runner on this pod and no status.json for {stem}",
                             [("runner log", rlog)])
             activity.append(mtime(rlog) or 0.0)
             snap = None
-        else:
-            snap = S.checked(raw, where, now=now, pid_ok=None if live is None else True)
+        else:   # the live runner's status, or an earlier runner's (pid_ok False: that one is gone)
+            snap = S.checked(raw, where, now=now, pid_ok=None if live is None else raw.get("runner_pid") == live)
         if snap is not None:
             steps: Sequence[Mapping[str, object]] = snap.get("steps") or []   # type: ignore[assignment]
             for a in snap.get("alerts") or ():   # type: ignore[attr-defined]

@@ -143,7 +143,11 @@ def reasons(action: str, *, pod: str, tags: dict[str, str], probe: dict[str, obj
         age = float(probe["now"]) - float(hb) if isinstance(hb, int | float) else None   # type: ignore[arg-type]
         alive = any(pid == lease.get("pid") for pid, _, _ in procs)
         fresh = age is not None and age < FRESH_S
-        if (alive or fresh) and (not who or who.lower() != me.lower()):
+        lease_co = str(lease.get("checkout") or "").rstrip("/") or "/"
+        # deploy changes one checkout's code: another checkout's lease does not hold it (setup / up start a runner,
+        # one per hot root, so any foreign lease holds them)
+        held = action != "deploy" or lease_co == co
+        if (alive or fresh) and held and (not who or who.lower() != me.lower()):
             eta = lease.get("eta_s")
             out.append(f"pod {pod} is leased by {who or 'an unnamed session'!r}: pipelines "
                        f"{','.join(map(str, lease.get('pipelines') or [])) or '?'}, checkout {lease.get('checkout')}, "
@@ -151,7 +155,7 @@ def reasons(action: str, *, pod: str, tags: dict[str, str], probe: dict[str, obj
                        f"{'?' if age is None else _ago(age)} ago"
                        + (f", ETA {_ago(float(eta))}" if isinstance(eta, int | float) else "")   # type: ignore[arg-type]
                        + f" (you: {me or 'unknown: set KVT_OWNER'}; coordinate with its owner)")
-        if alive and str(lease.get("checkout") or "").rstrip("/") == co and not any(cwd == co for _, cwd, _ in procs):
+        if alive and lease_co == co and not any(cwd == co for _, cwd, _ in procs):
             out.append(f"the lease's live runner pid {lease.get('pid')} uses {co}")
     return out
 

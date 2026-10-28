@@ -46,7 +46,8 @@ and `scripts/pod.sh`.
 
 Pod lease: `kvt up` / `kvt run` keep `<hot>/_hot/LEASE` (owner = `$KVT_OWNER`, which `pod.sh up` sets from the runs
 line's owner; pipelines, checkout, pid, heartbeat, ETA) and remove it on exit. `pod.sh setup|deploy|up` refuse (exit
-3) when a live kvt process runs from the target checkout or another owner's lease is live or < 5 min old; a banned pod
+3) when a live kvt process runs from the target checkout or another owner's lease is live or < 5 min old (for `deploy`
+and `setup --no-run`: a lease on that checkout only; another checkout stays free); a banned pod
 refuses all but `status|logs|plots|wait`, a reserved one `setup|deploy|up|stop` by another owner. `--force` overrides.
 ```
 scripts/pod.sh <pod> setup configs/pipelines/X.toml   # new pod: code + venv + weights + kvt up (scripts/pod_setup.sh)

@@ -73,7 +73,8 @@ class Lease:
 
         def loop() -> None:
             while not self._halt.wait(every_s):
-                self.write()
+                with contextlib.suppress(Exception):   # a bad beat never ends the beats (nor touches the runner)
+                    self.write()
 
         threading.Thread(target=loop, name="kvt-lease", daemon=True).start()
         return self

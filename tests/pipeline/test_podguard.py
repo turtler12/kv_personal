@@ -56,6 +56,13 @@ def test_foreign_lease_fresh_or_alive_refuses_own_or_expired_does_not() -> None:
     assert why("status", pr=probe(lease())) == [] and why("stop", pr=probe(lease())) == []   # not probed
 
 
+def test_deploy_ignores_another_checkouts_lease_setup_and_up_do_not() -> None:
+    alive = probe(lease(checkout="/root/kvc-r4"), procs=[(4242, "/root/kvc-r4", "python -m kvt run x")])
+    assert why("deploy", pr=alive, me="") == [] and why("deploy", pr=probe(lease(checkout="/root/kvc-r4/"))) == []
+    assert "leased by 'GLM session'" in why("up", pr=alive)[0] and "leased by" in why("setup", pr=alive)[0]
+    assert "leased by" in why("deploy", pr=probe(lease(checkout="/root/kvc/")))[0]   # its own checkout: held
+
+
 def test_lease_of_a_live_runner_on_the_checkout_refuses_even_its_owner() -> None:
     pr = probe(lease(), procs=[(4242, "/elsewhere", "python -m kvt run x")])
     assert any("uses /root/kvc" in w for w in why(pr=pr, me="GLM session"))
@@ -151,9 +158,9 @@ class Pod:
     def head(self) -> str:
         return subprocess.run([*self.git, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
 
-    def put_lease(self, owner: str, age: float = 5.0, pid: int = 999_999) -> None:
+    def put_lease(self, owner: str, age: float = 5.0, pid: int = 999_999, checkout: str = "/root/elsewhere") -> None:
         (self.hot / "_hot" / "LEASE").write_text(json.dumps(
-            {"owner": owner, "pipelines": ["p"], "checkout": "/root/elsewhere", "pid": pid,
+            {"owner": owner, "pipelines": ["p"], "checkout": checkout, "pid": pid,
              "heartbeat": time.time() - age}) + "\n")
 
     def sh(self, *args: str, **env: str) -> subprocess.CompletedProcess[str]:
@@ -184,14 +191,29 @@ def test_deploy_keeps_its_cli_and_is_refused_under_a_live_runner(pod: Pod) -> No
     assert r.returncode == 0 and r.stderr == "" and pod.head() == new
 
 
-def test_deploy_refused_by_another_owners_fresh_lease(pod: Pod) -> None:
-    pod.put_lease("GLM session")
+def test_deploy_refused_by_another_owners_fresh_lease_on_its_checkout(pod: Pod) -> None:
+    pod.put_lease("GLM session", checkout=str(pod.co))
     args = ("pa", "deploy", "--checkout", str(pod.co), "--hot", str(pod.hot))
     r = pod.sh(*args)
     assert r.returncode == 3 and "leased by 'GLM session'" in r.stderr and "--force overrides" in r.stderr
     assert pod.sh(*args, KVT_OWNER="GLM session").returncode == 0
-    pod.put_lease("GLM session", age=600)                     # stale, pid gone: free
+    pod.put_lease("GLM session", age=600, checkout=str(pod.co))   # stale, pid gone: free
     assert pod.sh(*args).returncode == 0
+
+
+def test_deploy_to_a_checkout_without_a_runner_is_free_under_another_checkouts_lease(pod: Pod) -> None:
+    """The lead deploys to a checkout no runner uses while another owner's runner (live, its lease fresh) runs from
+    another checkout of the same hot root: allowed; ``up`` (one runner per hot root) is still refused."""
+    p = fake_runner(pod.root)                                 # a live kvt run whose cwd is not the target checkout
+    try:
+        pod.put_lease("GLM session", pid=p.pid, checkout=str(pod.root))
+        new = pod.advance_origin()
+        r = pod.sh("pa", "deploy", "lily", "--checkout", str(pod.co), "--hot", str(pod.hot))
+        assert r.returncode == 0 and r.stderr == "" and pod.head() == new, r.stderr
+        r = pod.sh("pa", "up", "p")
+        assert r.returncode == 3 and "leased by 'GLM session'" in r.stderr
+    finally:
+        p.kill()
 
 
 def test_up_passes_the_registry_owner_and_honours_the_lease(pod: Pod) -> None:
@@ -208,6 +230,11 @@ def test_up_passes_the_registry_owner_and_honours_the_lease(pod: Pod) -> None:
 def test_banned_and_reserved_pods(pod: Pod) -> None:
     r = pod.sh("bad", "ssh", "true")
     assert r.returncode == 3 and "pod bad is banned" in r.stderr and "(broken)" in r.stderr
+    (pod.bin / "ssh").write_text('#!/bin/bash\nprintf "%s\\n" "$@"\n')   # prints its argv
+    r = pod.sh("pa", "ssh", "rm", "--force", "x")                   # the remote command keeps its own --force
+    assert r.returncode == 0 and r.stdout.split()[-3:] == ["rm", "--force", "x"], r.stderr
+    r = pod.sh("bad", "ssh", "--force", "true")                    # a leading --force is the guard's
+    assert r.returncode == 0 and r.stdout.split()[-1] == "true" and "--force" not in r.stdout.split()
     r = pod.sh("res", "stop", "p")
     assert r.returncode == 3 and "reserved for 'GLM'" in r.stderr
 

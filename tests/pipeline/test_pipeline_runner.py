@@ -1004,6 +1004,35 @@ def test_status_writes_feed_the_lease_and_alert_events(env: Path) -> None:
     assert [e["event"] for e in lines].count("runner_start") == 1
 
 
+def test_a_broken_lease_never_stops_the_runner(env: Path) -> None:
+    """A lease update that raises (and a heartbeat write that raises) is logged; the run and its beats go on."""
+    from kvt.pipeline.lease import Lease
+
+    class Broken(Lease):
+        def update(self, **fields: object) -> None:
+            raise RuntimeError("boom")
+
+    led = Ledger(paths.ledger_path())
+    dag, _ = make_dag(env, {"x": {}}, led)
+    r = make_runner(env, dag, led, pipe(1))
+    r.lease = Broken(["fake"])
+    assert drive(r) == EXIT_OK
+    r.write_status(force=True, final=True)
+    beats: list[float] = []
+    lz = Lease(["fake"])
+
+    def write() -> None:
+        beats.append(time.time())
+        if len(beats) > 1:   # start's own first write goes through; every thread beat raises
+            raise ValueError("bad beat")
+
+    lz.write = write   # type: ignore[method-assign]
+    lz.start(every_s=0.01)
+    time.sleep(0.3)
+    lz._halt.set()
+    assert len(beats) >= 4
+
+
 def test_up_removes_its_lease_when_the_runner_dies_before_starting(env: Path, tmp_path: Path) -> None:
     from kvt.pipeline import lease
 
