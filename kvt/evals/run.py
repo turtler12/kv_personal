@@ -12,6 +12,7 @@ import functools
 import hashlib
 import json
 import logging
+import os
 import platform
 import re
 import time
@@ -22,7 +23,7 @@ from typing import TYPE_CHECKING, TypeVar
 
 from kvt import paths
 from kvt.config.keys import arm_fields, plain, result_globals, result_key
-from kvt.config.schema import EvalSpec, GlobalsConfig, ModelSpec, PairConfig, SpeedConfig
+from kvt.config.schema import EvalSpec, GlobalsConfig, ModelSpec, PairConfig, SpeedConfig, VllmServer
 from kvt.dist import tp
 from kvt.engine.base import SAMPLER
 from kvt.evals.arms import MAP_DTYPES, prefix_provider
@@ -432,6 +433,22 @@ def _vllm_source(arm: ArmId, models: Mapping[str, ModelSpec], slot_map: SlotMap,
     return source   # type: ignore[return-value]
 
 
+def prefix_device(source: ModelAdapter, server: VllmServer, visible: str | None = None) -> str:
+    """Where a served mapped arm packs its prefixes: the source's first GPU when none of the source's GPUs is one of
+    ``server.devices`` (physical ids, read through ``visible`` = this process's ``CUDA_VISIBLE_DEVICES``), else host
+    RAM (the server holds that GPU's memory)."""
+    visible = os.environ.get("CUDA_VISIBLE_DEVICES", "") if visible is None else visible
+    entries = [e.strip() for e in visible.split(",") if e.strip()]
+    gpus = list(dict.fromkeys(source.layer_devices))
+    if not gpus or any(d.type != "cuda" for d in gpus) or not all(e.isdigit() for e in entries):
+        return "cpu"
+    idx = [0 if d.index is None else d.index for d in gpus]
+    if entries and max(idx) >= len(entries):
+        return "cpu"
+    phys = {int(entries[i]) if entries else i for i in idx}
+    return "cpu" if phys & set(server.devices) else str(source.input_device)
+
+
 def _load_vllm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Mapping[str, ModelSpec],
                speed: SpeedConfig, rules: GlobalsConfig, devices: tuple[str, ...] | None, size: int) -> Loaded:
     """A ``vllm`` arm: the server decodes; a mapped arm loads only its source + map here and packs each prefix with
@@ -468,7 +485,7 @@ def _load_vllm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: M
                                                fixed=map_gpu_bytes(pair, arm))   # the source alone: the server decodes
         source = registry.load(models[arm.source], Placement(devices) if lay is None else lay.placement("receiver"),
                                speed=speed)
-    receiver = registry.layout_only(model, "cpu")   # mapped ranges collect in host RAM: the server holds the GPUs
+    receiver = registry.layout_only(model, prefix_device(source, arm.backend.server))
     from kvt.maps import tokfeat
 
     tokfeat.enable(source, tokfeat.map_kind(slot_map))

@@ -649,3 +649,21 @@ def test_injection_check_ignores_failed_rows_and_refuses_a_restarted_server(root
 
     with pytest.raises(V.ServerMismatch, match="restarted during this run"):
         g.run(reqs, restart, done=frozenset())
+
+
+@pytest.mark.parametrize(("layers", "visible", "want"), [
+    (("cuda:0", "cuda:0"), "0", "cpu"),          # the source shares the server's GPU 0: host RAM
+    (("cuda:0",), "1", "cuda:0"),                # physical GPU 1, the server holds 0
+    (("cuda:0",), "", "cpu"),                    # no CUDA_VISIBLE_DEVICES: cuda:0 is physical 0
+    (("cuda:0", "cuda:1"), "2,0", "cpu"),        # one of the source's GPUs is the server's
+    (("cuda:0", "cuda:1"), "2,3", "cuda:0"),
+    (("cpu",), "1", "cpu"),
+    (("cuda:0",), "GPU-abc", "cpu"),             # unreadable ids: host RAM
+    (("cuda:1",), "1", "cpu"),                   # beyond the visible list
+])
+def test_prefix_device_is_the_source_gpu_unless_the_server_holds_it(layers, visible, want) -> None:  # noqa: ANN001
+    from kvt.evals.run import prefix_device
+
+    devs = tuple(torch.device(d) for d in layers)
+    source = types.SimpleNamespace(layer_devices=devs, input_device=devs[0])
+    assert prefix_device(source, SRV, visible) == want   # type: ignore[arg-type]
