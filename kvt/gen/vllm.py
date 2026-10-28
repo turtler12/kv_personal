@@ -64,6 +64,8 @@ def _alive(pid: str | None) -> bool:
     try:
         os.kill(int(pid or 0), 0)
         return int(pid or 0) > 0
+    except PermissionError:   # another user's live process
+        return int(pid or 0) > 0
     except (OSError, ValueError):
         return False
 
@@ -140,6 +142,7 @@ class PrefixProducer:
     built: list[str] = field(default_factory=list)
     released: list[str] = field(default_factory=list)
     used: int = 0
+    stopped: bool = False                   # the decode failed: build nothing more (:meth:`stop`)
     _cond: threading.Condition = field(default_factory=threading.Condition)
 
     def docs(self, reqs: Sequence[GenRequest]) -> list[_Doc]:
@@ -181,15 +184,29 @@ class PrefixProducer:
             self.plugin.save(d.path, rows, extra={"prefix": d.key, "revision": str(self.receiver.spec.revision)})
 
     def _reserve(self, d: _Doc, flush: Callable[[], None] | None = None) -> None:
+        if self.stopped:
+            raise RuntimeError("prefix producer stopped")
         if self.write:
-            if flush is not None and not self._room(d):
-                flush()          # its rows release room only once they are served
-            with self._cond:
-                while not self._room(d):
-                    self._cond.wait(1.0)
-                self.used += d.est
+            while True:
+                with self._cond:
+                    if self.stopped:
+                        raise RuntimeError("prefix producer stopped")
+                    if self._room(d):   # one check decides: ``others`` may grow between two
+                        self.used += d.est
+                        break
+                if flush is not None:
+                    flush()      # before every wait: built documents release room only once they are served
+                with self._cond:
+                    if not self.stopped and not self._room(d):
+                        self._cond.wait(1.0)
         self.built.append(d.key)
         d.path = self.out / self.name(d.key)
+
+    def stop(self) -> None:
+        """The decode failed: a build waiting for room or about to start raises instead (the thread exits)."""
+        with self._cond:
+            self.stopped = True
+            self._cond.notify_all()
 
     def _room(self, d: _Doc) -> bool:   # a lone document builds whatever others hold: every run progresses
         return not self.used or self.used + self.others() + d.est <= self.cap
@@ -226,27 +243,69 @@ RUN_DIR = re.compile(r"(\d+)-[0-9a-f]{8}")
 TAG = re.compile(r"(\d+):")
 
 
-def sweep(kv: Path, *, alive: Callable[[str], bool] = _alive) -> list[Path]:
+def _started(pid: str) -> tuple[float, str] | None:
+    """(start time in seconds since the epoch, state letter) of process ``pid`` from /proc; None when unreadable."""
+    try:
+        stat = Path(f"/proc/{int(pid)}/stat").read_text()
+        rest = stat[stat.rindex(")") + 2:].split()
+        btime = next(int(x.split()[1]) for x in Path("/proc/stat").read_text().splitlines() if x.startswith("btime"))
+        return btime + int(rest[19]) / os.sysconf("SC_CLK_TCK"), rest[0]
+    except (OSError, ValueError, IndexError, StopIteration):
+        return None
+
+
+def run_alive(pid: str, since: float) -> bool:
+    """Whether the run that named a prefix directory for ``pid`` (last changed at ``since``) still runs: a live,
+    non-zombie process that started before that change (a process started later reuses a dead run's pid)."""
+    if not _alive(pid):
+        return False
+    st = _started(pid)
+    return st is None or (st[1] != "Z" and st[0] <= since + 2.0)
+
+
+def _runs(kv: Path) -> list[tuple[Path, str, float]]:
+    """(directory, pid, mtime) of the run directories under ``kv`` (a directory removed meanwhile is left out)."""
+    out = []
+    try:
+        names = sorted(kv.iterdir()) if kv.is_dir() else []
+    except OSError:
+        return []
+    for d in names:
+        m = RUN_DIR.fullmatch(d.name)
+        try:
+            if m is not None and d.is_dir():
+                out.append((d, m.group(1), d.stat().st_mtime))
+        except OSError:
+            continue
+    return out
+
+
+def sweep(kv: Path, *, alive: Callable[[str, float], bool] = run_alive) -> list[Path]:
     """Delete prefix directories under ``kv`` left by dead runs (a killed step never cleans up); returns them."""
     gone = []
-    for d in sorted(kv.iterdir()) if kv.is_dir() else ():
-        m = RUN_DIR.fullmatch(d.name)
-        if m is not None and d.is_dir() and not alive(m.group(1)):
+    for d, pid, since in _runs(kv):
+        if not alive(pid, since):
             shutil.rmtree(d, ignore_errors=True)
             gone.append(d)
     return gone
 
 
-def held_elsewhere(mine: Path) -> int:
-    """Bytes of the prefix files other live runs hold beside ``mine`` (the server's shm cap is shared)."""
+def held_elsewhere(mine: Path, *, alive: Callable[[str, float], bool] = run_alive) -> int:
+    """Bytes of the prefix files other live runs hold beside ``mine`` (the server's shm cap is shared); a run that
+    died after this one's sweep holds nothing (its directory goes at the next sweep)."""
     total = 0
-    for d in mine.parent.iterdir() if mine.parent.is_dir() else ():
-        if d != mine and RUN_DIR.fullmatch(d.name) and d.is_dir():
-            for f in d.iterdir():
-                try:
-                    total += f.stat().st_size
-                except OSError:   # released meanwhile
-                    continue
+    for d, pid, since in _runs(mine.parent):
+        if d == mine or not alive(pid, since):
+            continue
+        try:
+            files = list(d.iterdir())
+        except OSError:   # that run finished meanwhile
+            continue
+        for f in files:
+            try:
+                total += f.stat().st_size
+            except OSError:   # released meanwhile
+                continue
     return total
 
 
@@ -522,12 +581,10 @@ class VllmGenerator:
             except BaseException:
                 for f in futures:
                     f.cancel()
-                with producer._cond:     # unblock a producer waiting for room
-                    producer.used = 0
-                    producer._cond.notify_all()
+                producer.stop()          # a producer waiting for room or about to build exits
                 raise
-            finally:
-                thread.join(timeout=5.0)
+            finally:   # its build in progress ends before the caller frees the models or removes the directory
+                thread.join(timeout=5.0 if self.world_many else None)
         log.info("vllm %s: %d rows, %d prefixes built", self.server.name, len(results), len(producer.built))
         return results
 

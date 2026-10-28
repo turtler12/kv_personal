@@ -372,6 +372,9 @@ def test_mapped_arm_refuses_requests_without_their_prefix(roots, served) -> None
         g.run([bare], lambda res: None, done=frozenset())
 
 
+PER_TOKEN = types.SimpleNamespace(file_bytes=lambda rec, n: n * rec.cache.bytes_per_token())
+
+
 def test_two_evals_build_round_robin_and_keep_their_rows(roots, served) -> None:  # noqa: ANN001
     """Documents of two evals of one stream (row tags 0: / 1:) build alternately, each eval's order kept (no eval
     waits for another's builds); every row comes back once, each file written before its request is sent."""
@@ -402,10 +405,11 @@ def test_dead_runs_prefix_dirs_are_swept_and_live_ones_count(tmp_path) -> None:
     for name, size in (("111-0000aaaa", 5), ("222-0000bbbb", 7), ("stale", 3), ("333-0000cccc", 11)):
         (kv / name).mkdir(parents=True)
         (kv / name / "x.safetensors").write_bytes(b"x" * size)
-    gone = V.sweep(kv, alive=lambda pid: pid != "111")
+    gone = V.sweep(kv, alive=lambda pid, since: pid != "111")
     assert [d.name for d in gone] == ["111-0000aaaa"] and sorted(p.name for p in kv.iterdir()) == [
         "222-0000bbbb", "333-0000cccc", "stale"]
-    assert V.held_elsewhere(kv / "333-0000cccc") == 7
+    assert V.held_elsewhere(kv / "333-0000cccc", alive=lambda pid, since: True) == 7
+    assert V.held_elsewhere(kv / "333-0000cccc", alive=lambda pid, since: pid != "222") == 0   # died after the sweep
 
 
 def test_room_counts_other_runs_but_a_lone_document_builds(tmp_path) -> None:
@@ -413,7 +417,7 @@ def test_room_counts_other_runs_but_a_lone_document_builds(tmp_path) -> None:
     receiver = types.SimpleNamespace(cache=types.SimpleNamespace(bytes_per_token=lambda: 10),
                                      spec=types.SimpleNamespace(revision="r"))
     p = V.PrefixProducer(receiver, tmp_path, cap=100, chunk=None, others=lambda: 100,   # type: ignore[arg-type]
-                         plugin=types.SimpleNamespace(file_bytes=lambda rec, n: n * rec.cache.bytes_per_token()))
+                         plugin=PER_TOKEN)
     p._make = lambda d: None                                            # type: ignore[method-assign]
     reqs = [GenRequest(row_id=k, prompt_ids=(1, 2, 3, 4, 5, 6, 7), messages=None, thinking=False, max_new=4,
                        sampling=None, seed=0, stop_ids=frozenset({2}), prefix=types.SimpleNamespace(key=k, length=5))
@@ -427,3 +431,113 @@ def test_room_counts_other_runs_but_a_lone_document_builds(tmp_path) -> None:
     p.release(a)
     t.join(10)
     assert not t.is_alive() and p.built == ["A", "B"]
+
+
+def _toy(keys: str, length: int = 5) -> list[GenRequest]:
+    return [GenRequest(row_id=k, prompt_ids=(1, 2, 3, 4, 5, 6, 7), messages=None, thinking=False, max_new=4,
+                       sampling=None, seed=0, stop_ids=frozenset({2}),
+                       prefix=types.SimpleNamespace(key=k, length=length)) for k in keys]
+
+
+def test_built_documents_are_published_before_any_wait_for_room(tmp_path) -> None:
+    """Other runs' files may grow between two looks at the cap: whenever the producer waits for room, every document
+    it built is already published (else its rows never run, never free room, and two runs wait on each other)."""
+    receiver = types.SimpleNamespace(cache=types.SimpleNamespace(bytes_per_token=lambda: 10),
+                                     spec=types.SimpleNamespace(revision="r"))
+    calls = iter(range(10**6))
+    p = V.PrefixProducer(receiver, tmp_path, cap=100, chunk=None, plugin=PER_TOKEN,   # type: ignore[arg-type]
+                         others=lambda: 0 if next(calls) == 0 else 100)   # room at the first look, none after
+    p._rows = lambda d: None                                              # type: ignore[method-assign]
+    a, b = p.docs(_toy("AB"))
+    p.prepare(a, lambda: None)
+    flushed: list[str] = []
+    t = threading.Thread(target=p.prepare, args=(b, lambda: flushed.append("A")), daemon=True)
+    t.start()
+    t.join(0.5)
+    assert flushed or not t.is_alive()
+    p.stop()
+    t.join(5)
+    assert not t.is_alive()
+
+
+def test_a_stopped_producer_exits_instead_of_building_on(tmp_path) -> None:
+    """After the decode failed, a producer waiting for room raises (its thread ends) rather than build the next
+    document into a directory about to be removed."""
+    receiver = types.SimpleNamespace(cache=types.SimpleNamespace(bytes_per_token=lambda: 10),
+                                     spec=types.SimpleNamespace(revision="r"))
+    p = V.PrefixProducer(receiver, tmp_path, cap=60, chunk=None, plugin=PER_TOKEN)   # type: ignore[arg-type]
+    p._make = lambda d: None                                              # type: ignore[method-assign]
+    a, b = p.docs(_toy("AB"))
+    p.build(a)
+    err: list[BaseException] = []
+
+    def go() -> None:
+        try:
+            p.build(b)
+        except RuntimeError as e:
+            err.append(e)
+
+    t = threading.Thread(target=go, daemon=True)
+    t.start()
+    t.join(0.3)
+    assert t.is_alive()
+    p.stop()
+    t.join(5)
+    assert not t.is_alive() and err and p.built == ["A"]
+
+
+def test_a_failed_decode_leaves_no_producer_running(roots, served) -> None:  # noqa: ANN001
+    """A sink error mid-run: the call raises only after its producer thread ended (no build left holding the source
+    or writing into the removed run directory)."""
+    full = FakeMlaAdapter.build(FakeConfig(family="mla_dsa"))
+    reqs = _mapped_reqs(full)
+    for r in reqs:
+        bridge.save_head_slots(full, r.prefix.head)
+    small = VllmServer(**{**SRV.__dict__, "shm_gb": 1e-12})   # one document at a time: the producer waits for room
+    g = V.VllmGenerator(small, tok=TOK, loop=RULES.loop, receiver=FakeMlaAdapter.layout_only(full.spec),
+                        client=httpx.Client(transport=httpx.MockTransport(FakeServer())))
+
+    def sink(res):  # noqa: ANN001, ANN202
+        raise KeyError("sink failed")
+
+    with pytest.raises(KeyError, match="sink failed"):
+        g.run(reqs, sink, done=frozenset())
+    assert not [t for t in threading.enumerate() if t.name == "kvt-vllm-prefixes"]
+    assert g.built == ["map|doc0"]                 # the next document waited for room, then nothing more
+    assert not (V.run_dir(small) / "kv").exists() or not list((V.run_dir(small) / "kv").iterdir())
+
+
+def test_run_alive_refuses_a_reused_pid(tmp_path) -> None:
+    """A run directory is a live run's only when its pid runs and started before the directory last changed: a dead
+    run's pid taken by a later process does not keep the directory (nor its bytes under the cap)."""
+    import os
+
+    me = str(os.getpid())
+    assert V.run_alive(me, time.time())
+    started = V._started(me)
+    assert started is not None and started[1] != "Z"
+    assert not V.run_alive(me, started[0] - 60.0)     # changed a minute before this process started: not its run
+    assert not V.run_alive("0", time.time()) and not V.run_alive("999999999", time.time())
+    kv = tmp_path / "kv"
+    (kv / f"{me}-0000aaaa").mkdir(parents=True)
+    old = kv / f"{me}-0000bbbb"
+    old.mkdir()
+    os.utime(old, (started[0] - 60.0, started[0] - 60.0))
+    assert [d.name for d in V.sweep(kv)] == [old.name] and (kv / f"{me}-0000aaaa").is_dir()
+
+
+def test_held_elsewhere_survives_a_run_finishing_meanwhile(tmp_path, monkeypatch) -> None:  # noqa: ANN001
+    """Another run removing its directory while the cap is counted is not an error (it holds nothing then)."""
+    kv = tmp_path / "kv"
+    for name in ("1-0000aaaa", "2-0000bbbb"):
+        (kv / name).mkdir(parents=True)
+        (kv / name / "x.safetensors").write_bytes(b"x" * 3)
+    real = Path.iterdir
+
+    def racy(self):  # noqa: ANN001, ANN202
+        if self.name == "2-0000bbbb":
+            raise FileNotFoundError(self)
+        return real(self)
+
+    monkeypatch.setattr(Path, "iterdir", racy)
+    assert V.held_elsewhere(kv / "9-0000cccc", alive=lambda pid, since: True) == 3
