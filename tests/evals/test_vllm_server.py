@@ -617,3 +617,35 @@ def test_native_runs_never_read_the_counter(roots, served) -> None:  # noqa: ANN
                        sampling=None, seed=i, stop_ids=frozenset({2}), stop_loops=True) for i in range(3)]
     g.run(reqs, lambda r: None, done=frozenset())
     assert fake.metrics_reads == 0
+
+
+def test_unreadable_metrics_fail_before_any_build(roots, served) -> None:  # noqa: ANN001
+    """The counter is read before the producer starts: a server without /metrics fails the run with no build left
+    running into the run directory being removed."""
+    class NoMetrics(FakeServer):
+        def __call__(self, request: httpx.Request) -> httpx.Response:
+            return httpx.Response(503) if request.url.path == "/metrics" else super().__call__(request)
+
+    g, reqs = _mapped_gen(NoMetrics())
+    with pytest.raises(RuntimeError, match="no /metrics"):
+        g.run(reqs, lambda r: None, done=frozenset())
+    assert not [t for t in threading.enumerate() if t.name == "kvt-vllm-prefixes"] and g.built == []
+
+
+def test_injection_check_ignores_failed_rows_and_refuses_a_restarted_server(roots, served) -> None:  # noqa: ANN001
+    """Rows that never decoded count no tokens (a run ending with pending rows passes); a counter that fell (the
+    server restarted mid-run) is a ServerMismatch, never an InjectionMissing blamed on the map."""
+    fake = FakeServer(fail=frozenset({"it4|first", "it5|first"}))
+    g, reqs = _mapped_gen(fake, inflight=2)
+    got: list = []
+    g.run(reqs, got.append, done=frozenset())
+    assert sum(r.finish == "error" for r in got) == 2 and fake.injected == 48.0
+    fake = FakeServer()
+    fake.injected = 5e6
+    g, reqs = _mapped_gen(fake, inflight=16)
+
+    def restart(res) -> None:  # noqa: ANN001
+        fake.injected = 12.0
+
+    with pytest.raises(V.ServerMismatch, match="restarted during this run"):
+        g.run(reqs, restart, done=frozenset())

@@ -480,7 +480,12 @@ class VllmGenerator:
         ratio = self.server.injection_min_ratio
         delta = 0.0
         for a in range(self.server.attempts):
-            delta = self._injected() - before
+            now = self._injected()
+            if now < before:   # a counter only grows: it restarted from 0 with the server
+                raise ServerMismatch(f"vLLM server {self.server.name}: its injected-token counter fell from "
+                                     f"{before:.0f} to {now:.0f} (the server restarted during this run); the "
+                                     f"mapped-cache check cannot attribute its injections: rerun the step")
+            delta = now - before
             if delta >= ratio * own:
                 return
             if a + 1 < self.server.attempts:
@@ -575,6 +580,8 @@ class VllmGenerator:
             except BaseException as e:  # noqa: BLE001 - re-raised on the main thread
                 ready.put(e)
 
+        # read before the producer starts: an unreachable /metrics then leaves no build running
+        before = self._injected() if any(d.prefix is not None for d in docs) else None
         thread = threading.Thread(target=produce, name="kvt-vllm-prefixes", daemon=True)
         thread.start()
         clog = _ConnectorLog(self.dir / CONNECTOR_LOG)
@@ -583,7 +590,6 @@ class VllmGenerator:
         futures: dict[Future, tuple[GenRequest, _Doc]] = {}
         produced = False
         beat = time.monotonic()
-        before = self._injected() if any(d.prefix is not None for d in docs) else None
         own = mapped = 0   # this run's injected prefix tokens / mapped replies (first check after `inflight` of them)
         with ThreadPoolExecutor(max_workers=self.server.inflight) as pool:
 
