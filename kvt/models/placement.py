@@ -751,6 +751,7 @@ def free_bytes(device: str | torch.device) -> int:
         if not torch.cuda.is_available():
             return 0
         free, _total = torch.cuda.mem_get_info(dev)
+        free = max(0, free - int(paths.free_reserve_gb() * GB))   # a vLLM server's headroom beside this step
         return int(free * (paths.mem_scale() or 1.0))
     if dev.type != "cpu":
         raise ValueError(f"free_bytes: unsupported device type {dev.type!r}")

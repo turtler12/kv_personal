@@ -21,6 +21,7 @@ ENV_VLLM_RUN = "KVT_VLLM_RUN"
 ENV_TP_TIMEOUT = "KVT_TP_TIMEOUT_S"
 ENV_TP_SOURCE_SHARDED = "KVT_TP_SOURCE_SHARDED"
 ENV_MEM_SCALE = "KVT_MEM_SCALE"                  # 0.5 ** the step's OOM count
+ENV_FREE_RESERVE = "KVT_FREE_RESERVE_GB"         # GB per GPU a step leaves free (a vLLM server beside it)
 ENV_TP_SPLIT_SOURCE = "KVT_TP_SPLIT_SOURCE"
 ENV_FP8_KERNEL_DIR = "KVT_FP8_KERNEL_DIR"
 ENV_MEM_TRACE = "KVT_MEM_TRACE"
@@ -105,6 +106,14 @@ def mem_scale() -> float | None:
     except ValueError:
         return None
     return min(1.0, max(1e-3, value))
+
+
+def free_reserve_gb() -> float:
+    """``$KVT_FREE_RESERVE_GB`` as the runner sets it beside a vLLM server; 0 when unset or unreadable."""
+    try:
+        return max(0.0, float(os.environ.get(ENV_FREE_RESERVE, "")))
+    except ValueError:
+        return 0.0
 
 
 def tp_split_source() -> bool:
