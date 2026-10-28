@@ -315,7 +315,7 @@ class VllmServer(_Config):
     gpu_memory_utilization: float
     max_model_len: int
     inflight: int                    # requests in flight from one step
-    shm_gb: float                    # prefix files built ahead of the decode (a lone larger document still runs)
+    shm_gb: float                    # prefix files of all steps on the server (a lone document of a step still runs)
     build_chunk: int                 # source tokens per mapped-prefix range
     attempts: int                    # tries per health check / request before the row stays pending
     max_num_seqs: int = 0            # 0 = vLLM's default

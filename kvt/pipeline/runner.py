@@ -458,7 +458,7 @@ class Runner:
                 self._foreign_busy()
             ch = self.dag.children()   # a GPU step feeding a moldable fit claims a share for it (stats -> fit)
             claims = {k for k in ordered if self._res(k).gpus and any(self.dag.steps[c].res.layouts for c in ch[k])}
-            placed = self.sched.pick([(k, self._offer(k)) for k in ordered], claims)
+            placed = self._one_stream(self.sched.pick([(k, self._offer(k)) for k in ordered], claims))
             for a in placed:   # a moldable fit keeps the layout it launched with (retries, OOM widening, resume)
                 if self.dag.steps[a.key].res.layouts and a.key not in self.wide:
                     self._hold(a.key, a.res)
@@ -497,17 +497,46 @@ class Runner:
 
         return {k for k in self.dag.steps if need(k)}
 
+    def _served(self, k: StepKey) -> bool:
+        """Whether node ``k`` decodes on a vLLM server (its process holds only the source + map beside it)."""
+        return str(self.dag.steps[k].spec.args.get("backend") or "").startswith("vllm:")
+
+    def _stream_sig(self, k: StepKey) -> tuple[object, ...] | None:
+        """What a process shares with the nodes joining it (own pipeline, arm, layout); a served arm's nodes share
+        one server stream whatever their layouts. None: ``k`` runs alone."""
+        s = arm_signature(self.dag.steps[k])
+        if s is None or self.ledger.ooms(k) or k in self.wide:   # an OOMed node runs alone, at its own layout
+            return None
+        res = self._res(k)
+        gpus, tp = (0, 0) if self._served(k) else (res.gpus, res.tp)
+        return (self.owner[k].pipeline.name, *s[:-2], gpus, tp)
+
+    def _one_stream(self, placed: list[Assignment]) -> list[Assignment]:
+        """Of the served nodes of one arm placed at once, only the widest launches (the rest join it): one source
+        copy per arm beside the server."""
+        best: dict[object, Assignment] = {}
+        for a in placed:
+            if self._served(a.key) and (s := self._stream_sig(a.key)) is not None:
+                if s not in best or a.res.gpus > best[s].res.gpus:
+                    best[s] = a
+        keep = {a.key for a in best.values()}
+        out = []
+        for a in placed:
+            if self._served(a.key) and self._stream_sig(a.key) is not None and a.key not in keep:
+                self.sched.release(a.key)
+            else:
+                out.append(a)
+        return out
+
     def _batches(self, placed: Sequence[Assignment], left: Sequence[StepKey]) -> dict[StepKey, list[StepKey]]:
         """Give each ready node no GPU takes now to the least loaded process launched now on the same arm."""
         out: dict[StepKey, list[StepKey]] = {a.key: [] for a in placed}
         owners: dict[object, list[StepKey]] = defaultdict(list)
 
-        def sig(k: StepKey) -> tuple[object, ...] | None:   # a process runs nodes of its own pipeline only
-            s = arm_signature(self.dag.steps[k])
-            if s is None or self.ledger.ooms(k) or k in self.wide:   # an OOMed node runs alone, at its own layout
-                return None
-            res = self._res(k)
-            return (self.owner[k].pipeline.name, *s[:-2], res.gpus, res.tp)
+        sig = self._stream_sig
+
+        def fits(k: StepKey, o: StepKey) -> bool:   # a served process holds the source on its owner's GPUs
+            return not self._served(k) or self._res(k).gpus <= self._res(o).gpus
 
         def shard_of(k: StepKey) -> tuple[object, ...] | None:
             n = self.dag.steps[k]
@@ -525,7 +554,8 @@ class Runner:
         for k in left:
             s = sig(k)
             same = [o for o in owners.get(s, ()) if (shard_of(k) is None   # sibling shards run in parallel
-                    or shard_of(k) not in {shard_of(x) for x in (o, *out[o])}) and 1 + len(out[o]) < cap(s)]  # type: ignore[arg-type]
+                    or shard_of(k) not in {shard_of(x) for x in (o, *out[o])})
+                    and 1 + len(out[o]) < cap(s) and fits(k, o)]  # type: ignore[arg-type]
             if same:
                 out[min(same, key=lambda o: len(out[o]))].append(k)
         return out
