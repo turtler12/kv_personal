@@ -274,10 +274,15 @@ def mapped_cache(slots: Slots, mapper: Mapper, receiver: ModelAdapter, *, positi
         mapper = mapper.shard(getattr(receiver, "tp", None))   # head-sharded receiver: its heads only
     t = next(x for per in slots.values() for x in per if x is not None).shape[1]
     packed = positions.ndim == 1 and positions.numel() > 1 and bool((positions.diff() != 1).any())
-    mapped = _kept_mapped(slots, mapper, receiver, map_dtype=map_dtype, chunk=chunk, cast=_casts(receiver, dtype),
-                          start=0, total=None if packed else int(t))
     heads = [head] if isinstance(head, HeadRows) else head
+    mapped = _kept_mapped(slots, mapper, receiver, map_dtype=map_dtype, chunk=chunk, cast=_casts(receiver, dtype),
+                          start=0, total=None if packed else int(t), head=_head_len(heads))
     return _from_mapped(mapped, receiver, positions=positions, dtype=dtype, frozen=frozen, heads=heads)
+
+
+def _head_len(heads: Sequence[HeadRows | None] | None) -> int:
+    """The native head rows of a one-sequence prefix (0: none)."""
+    return max((h.length for h in heads or () if h is not None), default=0)
 
 
 def _casts(receiver: ModelAdapter, dtype: torch.dtype) -> dict[str, torch.dtype]:
@@ -286,23 +291,87 @@ def _casts(receiver: ModelAdapter, dtype: torch.dtype) -> dict[str, torch.dtype]
 
 
 def _kept_mapped(slots: Slots, mapper: Mapper, receiver: ModelAdapter, *, map_dtype: torch.dtype | None,
-                 chunk: int | None, cast: Mapping[str, torch.dtype], start: int, total: int | None) -> Slots:
-    """Map rows [start, start + t) of a ``total``-row prefix, only the rows each slot keeps (``slot_rows``); ``total``
-    None maps everything."""
+                 chunk: int | None, cast: Mapping[str, torch.dtype], start: int, total: int | None,
+                 head: int = 0) -> Slots:
+    """Map rows [start, start + t) of a ``total``-row prefix, only the rows each slot keeps (``slot_rows`` tails, the
+    block columns of ``block_rates``; the others stay zero); ``total`` None maps everything."""
     t = next(x for per in slots.values() for x in per if x is not None).shape[1]
     rows = getattr(receiver, "slot_rows", None)          # None in test fakes
+    blocks = getattr(receiver, "block_rates", None)
     names = [s.name for s in receiver.cache.slots if getattr(s, "mapped", True)]
     tails = {} if total is None or rows is None else \
         {s: start + t - max(start, total - n) for s in names if (n := rows(s, total)) < total}
-    if not tails:
+    rates = {} if total is None or blocks is None else \
+        {s: r for s, r in blocks().items() if s in names and s not in tails}
+    if not tails and not rates:
         return map_chunked(slots, mapper, map_dtype=map_dtype, chunk=chunk, cast=cast)
-    full = [s for s in names if s not in tails]
+    full = [s for s in names if s not in tails and s not in rates]
     mapped = map_chunked(slots, mapper, map_dtype=map_dtype, chunk=chunk, cast=cast, only=full) if full else {}
     for n in sorted({n for n in tails.values() if n > 0}):
         tail = {k: [None if x is None else x[:, t - n:] for x in per] for k, per in slots.items()}
         mapped.update(map_chunked(tail, mapper, map_dtype=map_dtype, chunk=chunk, cast=cast,
                                   only=[s for s, m in tails.items() if m == n]))
+    for r in sorted(set(rates.values())):
+        assert total is not None
+        mapped.update(_block_mapped(slots, mapper, [s for s, q in rates.items() if q == r], r, map_dtype=map_dtype,
+                                    chunk=chunk, cast=cast, start=start, total=total, head=head))
     return mapped
+
+
+def _reads(mapper: Mapper, only: Collection[str]) -> set[str] | None:
+    """Source slots the ``only`` target slots of ``mapper`` read (None: unknown, a plain callable)."""
+    base = mapper if isinstance(mapper, SlotMap) else getattr(mapper, "base", None)
+    if not isinstance(base, SlotMap):
+        return None
+    return {sl for lm in base.layers if lm.target_slot in only for _, sl in lm.inputs}
+
+
+def _columns(slots: Slots, cols: Tensor, reads: set[str] | None) -> Slots:
+    """Columns ``cols`` of the ``reads`` slots; layers that were views of one buffer stay so (same map numerics)."""
+    out: Slots = {}
+    for k, per in slots.items():
+        if reads is not None and k not in reads:
+            continue
+        live = [x for x in per if x is not None]
+        got = [None if x is None else x[:, cols.to(x.device)] for x in per]
+        shared = len(live) > 1 and len({x.untyped_storage().data_ptr() for x in live}) == 1
+        out[k] = stacked({k: got})[k] if shared else got
+    return out
+
+
+def _block_mapped(slots: Slots, mapper: Mapper, names: list[str], r: int, *, map_dtype: torch.dtype | None,
+                  chunk: int | None, cast: Mapping[str, torch.dtype], start: int, total: int, head: int) -> Slots:
+    """Block slots ``names`` (rate ``r``) mapped at the columns ``from_slots`` reads in [start, start + t): each closed
+    block's first column, its last one too where the first lies in the ``head`` rows or maps to an all-zero row
+    (within this range); zeros elsewhere."""
+    t = int(next(x for per in slots.values() for x in per if x is not None).shape[1])
+    hi = min(start + t, (total // r) * r)
+    a = -(-start // r) * r
+    firsts = torch.arange(a, max(hi, a), r)
+    lasts = torch.arange(r - 1, max(min(total // r, -(-head // r)) * r, r - 1), r)
+    cols = torch.unique(torch.cat([firsts, lasts[(lasts >= start) & (lasts < hi)]]))
+    if not len(cols):                     # no block column here: one mapped column gives the shapes
+        cols = torch.tensor([start])
+    reads = _reads(mapper, names)
+    y = map_chunked(_columns(slots, cols - start, reads), mapper, map_dtype=map_dtype, chunk=chunk, cast=cast,
+                    only=names)
+    first = (cols % r == 0).nonzero().flatten()
+    flags = [(x[:, first.to(x.device)] == 0).all(-1).any(0) for per in y.values() for x in per if x is not None]
+    if flags and len(first):
+        empty = torch.stack([f.to(flags[0].device) for f in flags]).any(0).cpu()     # one sync
+        more = cols[first[empty]] + r - 1
+        more = more[(more < start + t) & ~torch.isin(more, cols)]
+        if len(more):
+            extra = map_chunked(_columns(slots, more - start, reads), mapper, map_dtype=map_dtype, chunk=chunk,
+                                cast=cast, only=names)
+            y = {k: [None if x is None else torch.cat([x, extra[k][i]], dim=1) for i, x in enumerate(per)]
+                 for k, per in y.items()}
+            cols = torch.cat([cols, more])
+    out: Slots = {}
+    for k, per in y.items():
+        out[k] = [None if x is None else x.new_zeros(int(x.shape[0]), t, int(x.shape[2])).index_copy(
+            1, (cols - start).to(x.device), x) for x in per]
+    return out
 
 
 def _from_mapped(mapped: Slots, receiver: ModelAdapter, *, positions: Tensor, dtype: torch.dtype, frozen: bool,
@@ -342,7 +411,7 @@ def mapped_prefix(source: ModelAdapter, receiver: ModelAdapter, mapper: Mapper, 
             m = int(next(x for per in part.values() for x in per if x is not None).shape[1])
             part = tokfeat.attach(part, source, ids, start=start, rows=m)
             box = [_kept_mapped(part, mapper, receiver, map_dtype=map_dtype, chunk=map_chunk, cast=cast,
-                                start=start, total=total)]
+                                start=start, total=total, head=_head_len(heads))]
             del part
             box[0] = {k: [None if x is None else x.to(receiver.layer_devices[i]) for i, x in enumerate(per)]
                       for k, per in box[0].items()}   # rows collect where the receiver holds them (host for a layout)

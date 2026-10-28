@@ -18,7 +18,7 @@ from torch.nn import functional as F
 from kvt.gemm import split_mm
 from kvt.maps.artifact import SlotLayerMap, SlotMap
 from kvt.maps.bridge import mapped_cache
-from kvt.maps.stored import StoredSource
+from kvt.maps.stored import SlotStore, StoredSource, StoredTargets
 from kvt.methods.base import Stage1Context
 from kvt.methods.ridge import stage1_rules
 from kvt.models.base import Slots
@@ -137,6 +137,15 @@ def heldout_pass(maps: Mapping[str, SlotMap], ctx: Stage1Context, *, tag: str, n
     return out
 
 
+def _heldout_targets(ctx: Stage1Context, stride: int) -> SlotStore | None:
+    """The receiver's stored held-out targets (a two-phase stats step writes them), None when there are none."""
+    from kvt import paths
+    from kvt.stats.capture import heldout_store
+
+    store = heldout_store(paths.scratch_dir(ctx.speed.scratch_dir), ctx.tgt_spec, ctx.routing, stride=stride)
+    return store if store.dir.is_dir() else None
+
+
 def _run(maps: Mapping[str, SlotMap], ctx: Stage1Context, out: dict[str, Heldout], hashed: Future[dict[str, str]],
          todo: range, *, name: str, tag: str, nll: bool, stride: int) -> None:
     """The doc loop of :func:`heldout_pass`: source and receiver in lockstep, piece by piece, so a doc's slots are never
@@ -153,7 +162,7 @@ def _run(maps: Mapping[str, SlotMap], ctx: Stage1Context, out: dict[str, Heldout
     stored = isinstance(src, StoredSource)        # two-phase: the source's slots come from scratch
     s_stride = 1 if nll else stride                # the boundary NLL maps every token
     s_look = src.lookup(s_stride) if stored else Lookup(src, s_stride)
-    t_look = Lookup(tgt, stride)
+    t_look = StoredTargets(Lookup(tgt, stride), _heldout_targets(ctx, stride))
     longest = (1, max(len(docs.select[i].ids) for i in todo))
     chunk = (capture_chunk([tgt], longest, stride, held=[False]) if stored else
              capture_chunk([src, tgt], longest, stride, held=[nll, False]))   # the source's pieces kept for the NLL

@@ -257,6 +257,7 @@ def _fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
     docs = doc_set(ctx, m.stage1.docs, src, tgt, tok)
     src_cls, tgt_cls = adapter_class(src.adapter), adapter_class(tgt.adapter)
     src_cache, tgt_cache = (ctx.cached(("cache_spec", s.name), partial(cache_spec, s)) for s in (src, tgt))
+    tgt_cache, tgt_scheme = state_cache(m, tgt_cls, tgt_cache, f"{pair_name}:{map_name}")
     if band(m) == "relative" or src_cls.typed_slots:
         route = routing(src_cls, tgt_cls, src_cache, tgt_cache)
     else:
@@ -272,7 +273,7 @@ def _fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
         check_token_source(src.adapter, f"{pair_name}:{map_name}")
         hidden = ctx.cached(("hidden_size", src.name), lambda: hidden_size(hf_config(src)))
         groups = with_tokens(groups, tokens, hidden)
-    schemes = {"source": src_cls.SLOT_SCHEME, "receiver": tgt_cls.SLOT_SCHEME}
+    schemes = {"source": src_cls.SLOT_SCHEME, "receiver": tgt_scheme}
     s1 = stage1_plugin(m.stage1.kind)
     skey, tok_keys = None, []
 
@@ -351,6 +352,33 @@ def token_features(m: MethodConfig) -> str:
 def band(m: MethodConfig) -> str:
     """The stage-1 ``band`` knob of ``m`` (``"relative"`` for stage-1 kinds without it)."""
     return str(getattr(m.stage1, "band", "relative"))
+
+
+def states(m: MethodConfig) -> str:
+    """The stage-1 ``states`` knob of ``m`` (``"mapped"`` for stage-1 kinds without it)."""
+    return str(getattr(m.stage1, "states", "mapped"))
+
+
+def state_cache(m: MethodConfig, tgt_cls: type[ModelAdapter], cache: CacheSpec, where: str) -> tuple[CacheSpec, str]:
+    """The receiver's cache spec and slot scheme under ``stage1.states``: ``masked`` marks its compressor-state slots
+    (``STATE_SLOTS``) unmapped (no route, moments, solve or stage-2 adapter) and tags its ``MASKED_SCHEME``."""
+    if states(m) != "masked":
+        return cache, tgt_cls.SLOT_SCHEME
+    masked = tuple(getattr(tgt_cls, "STATE_SLOTS", ()))
+    if not masked:
+        raise ValueError(f"{where}: stage1.states = 'masked' needs a receiver with compressor-state slots, not "
+                         f"{tgt_cls.__name__}")
+    from dataclasses import replace
+
+    slots = tuple(replace(s, mapped=False) if s.name in masked else s for s in cache.slots)
+    return replace(cache, slots=slots), str(tgt_cls.MASKED_SCHEME)  # type: ignore[attr-defined]
+
+
+def unread_source(fi: FitInputs) -> frozenset[str]:
+    """Source slots a masked-state map never reads (stored source items leave them out); empty when mapped."""
+    if states(fi.method) != "masked":
+        return frozenset()
+    return frozenset(fi.src_cache.slot_names) - {s for srcs in fi.route.values() for s in srcs}
 
 
 # ------------------------------------------------------------------------------------------------- models
@@ -480,7 +508,7 @@ def source_phase(models: Models) -> StoredSource:
     log(f"WARNING two-phase fit: source and receiver resident one at a time; {len(items)} source items "
         f"({len(docs)} held-out docs, {len(seen)} stage-2 prefixes), {len(todo)} to compute -> {store.dir}")
     if todo or not agree((store.dir / SOURCE_META).is_file()):
-        fill_source(models.alone("source"), store, items, todo, _read_rows(fi), log)
+        fill_source(models.alone("source"), store, items, todo, _read_rows(fi), log, drop=unread_source(fi))
         models.release("source")
     return read_stored_source(store, fi.src, fi.src_cache, token_features(fi.method))
 
@@ -490,9 +518,9 @@ SOURCE_META, SOURCE_TABLE = "source.json", "table.safetensors"
 
 def fill_source(src: ModelAdapter, store: SlotStore, items: Sequence[tuple[str, Sequence[int], int | None]],
                 todo: Sequence[int], keep_of: Callable[[int], dict[str, int] | None],
-                log: Callable[[str], None]) -> None:
-    """Write ``items[todo]`` ((key, ids, held-out stride or None)) of the live ``src`` to ``store`` (collective under
-    TP: a replicated source's ranks split the items, a sharded one's rank 0 writes)."""
+                log: Callable[[str], None], drop: frozenset[str] = frozenset()) -> None:
+    """Write ``items[todo]`` ((key, ids, held-out stride or None)) of the live ``src`` to ``store``, without the
+    ``drop`` slots (collective under TP: a replicated source's ranks split the items, a sharded one's rank 0 writes)."""
     from kvt.dist import tp
     from kvt.stats.capture import free_device_memory
     from kvt.stats.gather import plan_of
@@ -507,7 +535,7 @@ def fill_source(src: ModelAdapter, store: SlotStore, items: Sequence[tuple[str, 
     t0, err = time.time(), ""
     for c, n in enumerate(mine):
         key, ids, st = items[n]
-        got = source_item(src, ids, st)
+        got = {k: per for k, per in source_item(src, ids, st).items() if k not in drop}
         if split or tp.is_main:
             store.put(key, got, tokens=len(ids), keep=None if st is not None else keep_of(len(ids)))
             try:
@@ -625,7 +653,7 @@ def moments(fi: FitInputs, models: Callable[[], tuple[ModelAdapter, ModelAdapter
 
         cov = stage1_plugin(fi.method.stage1.kind).target_cov
         if two:
-            from kvt.stats.capture import fed_slots, store_targets, target_store
+            from kvt.stats.capture import fed_slots, heldout_store, store_heldout, store_targets, target_store
 
             store = target_store(paths.scratch_dir(speed.scratch_dir), fi.tgt, fi.docs, fi.route, fi.groups,
                                  stride=d.stride)
@@ -633,6 +661,10 @@ def moments(fi: FitInputs, models: Callable[[], tuple[ModelAdapter, ModelAdapter
                 f"moments ({store.dir})")
             store_targets(models.alone("receiver"), fi.docs, store, fed_slots(fi.route, fi.groups), stride=d.stride,
                           start=0, speed=speed, log=log)
+            sel = fi.ctx.rules.docs.select_stride      # the held-out pass reads these instead of prefilling again
+            store_heldout(models.alone("receiver"), fi.docs.select,
+                          heldout_store(paths.scratch_dir(speed.scratch_dir), fi.tgt, fi.route, stride=sel),
+                          set(fi.route), stride=sel, log=log)
             capture_moments(models.alone("source"), None, fi.docs, fi.route, fi.groups, stride=d.stride,
                             target_cov=cov, ckpt=ckpt, speed=speed, log=log, save=save, keep=False, targets=store,
                             tgt_cache=fi.tgt_cache)
@@ -1076,8 +1108,12 @@ def fit(fi: FitInputs, *, speed: SpeedConfig, stop: StopSignal, log: Callable[[s
         atomic.write_json_atomic(record_path, record)
         log(f"fit {pair.name}:{fi.name}: map {rkey} digest {record['digest']}")
         if models.two_phase:
+            from kvt.stats.capture import heldout_store
+
             source_store(fi, speed).clear()
-            log("two-phase fit: source slots removed from scratch")
+            heldout_store(paths.scratch_dir(speed.scratch_dir), fi.tgt, fi.route,
+                          stride=fi.ctx.rules.docs.select_stride).clear()
+            log("two-phase fit: source slots and held-out receiver targets removed from scratch")
     barrier()
     return rkey
 

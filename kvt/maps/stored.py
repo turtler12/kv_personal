@@ -218,6 +218,17 @@ def doc_key(ids: Sequence[int], stride: int) -> str:
     return f"select-{h16([int(t) for t in ids])}-s{stride}"
 
 
+def doc_pieces(store: SlotStore, ids: Sequence[int], stride: int, device: torch.device | str,
+               chunk: int | None) -> Iterator[tuple[int, Slots]]:
+    """(first row, slots) of the stored held-out doc ``ids`` in the pieces of ``chunk`` tokens a live
+    :class:`kvt.stats.capture.Lookup` would give."""
+    whole = store.get(doc_key(ids, stride), device)
+    rows = next(int(t.shape[1]) for per in whole.values() for t in per if t is not None)
+    per = rows if chunk is None else int(chunk) // stride
+    for r in range(0, rows, per):
+        yield r, {s: [None if x is None else x[:, r:r + per] for x in v] for s, v in whole.items()}
+
+
 class StoredLookup:
     """:class:`kvt.stats.capture.Lookup` of a :class:`StoredSource`: held-out doc slots in the pieces the live source
     would give."""
@@ -226,11 +237,29 @@ class StoredLookup:
         self.adapter, self.stride = src, stride
 
     def pieces(self, ids: Sequence[int], chunk: int | None = None) -> Iterator[Slots]:
-        whole = self.adapter.store.get(doc_key(ids, self.stride), self.adapter.input_device)
-        rows = next(int(t.shape[1]) for per in whole.values() for t in per if t is not None)
-        per = rows if chunk is None else int(chunk) // self.stride
         t = torch.tensor([list(ids)], dtype=torch.long)
-        for r in range(0, rows, per):
-            piece = {s: [None if x is None else x[:, r:r + per] for x in v] for s, v in whole.items()}
+        for r, piece in doc_pieces(self.adapter.store, ids, self.stride, self.adapter.input_device, chunk):
             yield tokfeat.attach(piece, self.adapter, t, start=r * self.stride,  # type: ignore[arg-type]
                                  stride=self.stride)
+
+
+class StoredTargets:
+    """A receiver's :class:`kvt.stats.capture.Lookup` for the held-out pass: stored docs from ``store``, the others
+    prefilled live."""
+
+    def __init__(self, live: Any, store: SlotStore | None) -> None:
+        self.live, self.store, self.stride = live, store, int(live.stride)
+
+    def stored(self, ids: Sequence[int]) -> bool:
+        """Whether ``ids``'s targets come from the store (rank 0's view under TP)."""
+        from kvt.train.parallel import agree
+
+        return bool(agree(self.store is not None and self.store.has(doc_key(ids, self.stride))))
+
+    def pieces(self, ids: Sequence[int], chunk: int | None = None) -> Iterator[Slots]:
+        if not self.stored(ids):
+            yield from self.live.pieces(ids, chunk)
+            return
+        assert self.store is not None
+        for _, piece in doc_pieces(self.store, ids, self.stride, self.live.adapter.input_device, chunk):
+            yield piece

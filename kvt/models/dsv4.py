@@ -216,6 +216,16 @@ def _expand(blocks: Tensor, cols: Tensor, rate: int) -> Tensor:
     return torch.where((idx < nb)[None, :, None], got, torch.zeros((), dtype=got.dtype, device=got.device))
 
 
+MASKED_GATE = -1e30
+"""Gate of a masked compressor-state row: its softmax weight in the block pool is exactly 0."""
+
+
+def _masked(like: Tensor, n: int, w: int) -> tuple[Tensor, Tensor]:
+    """(kv 0, gate :data:`MASKED_GATE`) rows [B, n, w] of a masked compressor state, on ``like``'s device / dtype."""
+    b = int(like.shape[0])
+    return like.new_zeros(b, n, w), like.new_full((b, n, w), MASKED_GATE)
+
+
 def _pick_blocks(x: Tensor, rate: int, nb: int) -> Tensor:
     """Block rows [B, nb, w] of per-token rows ``x`` [B, T, w]: each block's FIRST column, its LAST column where the
     first is an all-zero row (a native head prefill that never closed the block)."""
@@ -244,6 +254,10 @@ class Dsv4Adapter(ModelAdapter):
     SLOT_SCHEME: ClassVar[str] = "dsv4-prerope-pertoken-v1"
     EMBED_KEYS: ClassVar[tuple[str, ...]] = ("embed_tokens.weight", "embed.weight")
     """Checkpoint keys of the input embedding table: transformers' name, then DeepSeek's own."""
+    MASKED_SCHEME: ClassVar[str] = "dsv4-prerope-pertoken-maskedstates-v1"
+    """The receiver's scheme under ``stage1.states = "masked"``: no state slots mapped, their tails injected masked."""
+    STATE_SLOTS: ClassVar[tuple[str, ...]] = STATE_SLOTS
+    """The compressor-state slots ``stage1.states = "masked"`` leaves unmapped."""
     tp: ShardPlan | None = None
     """Tensor parallel (``kvt.dist.dsv4``): this rank's shard, ONE replicated KV head (slots are the whole model's)."""
     record_inputs: bool = True
@@ -485,6 +499,13 @@ class Dsv4Adapter(ModelAdapter):
              HCA_STATE: lay.hca_rate}.get(slot)
         return int(total) if n is None else min(int(total), n)
 
+    def block_rates(self) -> dict[str, int]:
+        """Block slot -> rate: ``from_slots`` reads each block's first column (its last where the first is all-zero),
+        so mappers map only those columns (``kvt.maps.bridge``)."""
+        lay = self.lay
+        rates = {CSA_KV: lay.csa_rate, CSA_INDEX: lay.csa_rate, HCA_KV: lay.hca_rate}
+        return {s: r for s, r in rates.items() if s in self.cache.slot_names}
+
     def to_slots(self, cache: NativeCache, *, stride: int = 1, positions: Tensor | None = None) -> Slots:
         """Base-class contract from the rows the forwards recorded (a no-grad prefill on a fresh cache with
         ``record_inputs`` on); a cache without them, or one a later forward moved past them, is refused."""
@@ -528,7 +549,8 @@ class Dsv4Adapter(ModelAdapter):
 
     def from_slots(self, slots: Slots, *, positions: Tensor, dtype: torch.dtype, frozen: bool) -> NativeCache:
         """Base-class contract: positions must be 0..T-1. Each block's row comes from its first column (its last where
-        the first is an all-zero native-head row); the compressor states from the tails (:meth:`slot_rows`)."""
+        the first is an all-zero native-head row); the compressor states from the tails (:meth:`slot_rows`), masked
+        (:func:`_masked`) for a state slot the slots lack."""
         p = torch.as_tensor(positions).long().cpu()
         T = int(p.shape[-1])
         if p.ndim != 1 or not bool((p == torch.arange(T)).all()):
@@ -539,7 +561,8 @@ class Dsv4Adapter(ModelAdapter):
         return self._native_cache(rows, slots, T, dtype, frozen)
 
     def _stored_rows(self, slots: Slots, T: int, dtype: torch.dtype) -> Slots:
-        """The rows the cache keeps (RoPE applied), per slot and layer [B, n, w]; state slots raw (their tails)."""
+        """The rows the cache keeps (RoPE applied), per slot and layer [B, n, w]; state slots raw (their tails), absent
+        when ``slots`` lack them (masked)."""
         lay = self.lay
         out: Slots = {s: [None] * lay.n_layers for s in self.cache.slot_names}
         for i, t in enumerate(lay.types):
@@ -560,12 +583,17 @@ class Dsv4Adapter(ModelAdapter):
                     raise ValueError(f"layer {i} slot {name}: {x.shape[1]} rows for a {T}-token prefix")
                 out[name][i] = self._rope(_pick_blocks(x.to(dev, dtype), r, nb), torch.arange(nb) * r, "compress")
             for name in (CSA_STATE, IDX_STATE) if t == CSA else (HCA_STATE,):
-                x = slots.get(name, [None] * lay.n_layers)[i]
+                if name not in slots:            # a map without this state: from_slots injects masked tails
+                    continue
+                x = slots[name][i]
                 need = T - r * max(nb - (1 if t == CSA else 0), 0)
                 if need and (x is None or int(x.shape[1]) < need):
                     raise ValueError(f"layer {i} slot {name}: the cache needs its last {need} rows")
                 w = self.cache.slot(name).width
                 out[name][i] = x[:, -need:].to(dev, dtype) if need else out[sw][i].new_zeros(out[sw][i].shape[0], 0, w)
+        for name in STATE_SLOTS:
+            if name in out and name not in slots:
+                del out[name]
         return out
 
     def _native_cache(self, rows: Slots, slots: Slots, T: int, dtype: torch.dtype, frozen: bool) -> NativeCache:
@@ -592,8 +620,14 @@ class Dsv4Adapter(ModelAdapter):
                 for name, blk, st, w, mod in entries:
                     layer.compressed_kv[name] = rows[blk][i]
                     layer.entry_count[name] = nb
-                    state = rows[st][i]
                     tail = T - r * nb
+                    if st not in rows:                     # masked state: kv 0, gate -1e30 (softmax weight 0)
+                        half = w // 2
+                        layer.buffer_kv[name], layer.buffer_gate[name] = _masked(sw, tail, w)
+                        if t == CSA and nb:
+                            layer.overlap_kv[name], layer.overlap_gate[name] = _masked(sw, r, half)
+                        continue
+                    state = rows[st][i]
                     buf = state[:, state.shape[1] - tail:]
                     layer.buffer_kv[name], layer.buffer_gate[name] = buf[..., :w], buf[..., w:]
                     if t == CSA and nb:

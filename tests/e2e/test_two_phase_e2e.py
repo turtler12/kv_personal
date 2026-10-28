@@ -1,6 +1,7 @@
 """The stats and fit step bodies of the CPU end-to-end tree with ``speed.two_phase = true`` (one model resident at a
 time, slots via scratch) against the joint run: the same stats key with bitwise-equal moments, the same map run keys,
-stage-1 bases and held-out NRMSE equal, the stage-2 curves equal to float noise; the scratch is empty afterwards."""
+stage-1 bases and held-out NRMSE equal (stored receiver targets), the stage-2 curves equal to float noise; the scratch is
+empty afterwards."""
 
 from __future__ import annotations
 
@@ -43,6 +44,7 @@ def test_two_phase_steps_equal_joint(tmp_path: Path, tiny: Path, monkeypatch: py
     two = _run(tmp_path / "b", tiny, monkeypatch, logs)
     assert joint.keys() == two.keys() and any(k.startswith("map:") for k in joint)
     assert any("two-phase stats" in s for s in logs) and any("two-phase fit" in s for s in logs)
+    assert any("held-out docs ->" in s for s in logs)        # the stats step stores the held-out pass's targets
     assert two["scratch"] == []
     for k, a in joint.items():
         b = two[k]

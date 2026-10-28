@@ -525,6 +525,9 @@ class ReldepthRidgeConfig(_Config):
     k_gain: Literal["none", "variance"] = field(default="none", metadata=KEY_NEUTRAL)
     token_features: Literal["none", "embed_t_tm1", "embed_win"] = field(default="none", metadata=KEY_NEUTRAL)
     band: Literal["relative", "type_abs_depth"] = field(default="relative", metadata=KEY_NEUTRAL)
+    states: Literal["mapped", "masked"] = field(default="mapped", metadata=KEY_NEUTRAL)
+    """``masked``: the receiver's compressor-state slots (``STATE_SLOTS`` of its adapter) are not mapped in either
+    stage; their tails are injected masked (softmax weight 0)."""
 
     def _check(self) -> None:
         self._require(self.nu >= 1 and self.lam > 0, "nu >= 1, lam > 0")

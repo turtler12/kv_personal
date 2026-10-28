@@ -1,8 +1,9 @@
 """The ``dsv4`` cache plugin (DeepSeek-V4): kvt writes ``Dsv4Adapter.cache_rows`` (RoPE'd sliding tail, block rows and
-indexer keys, raw compressor kv | gate tails); the connector writes vLLM's per-layer V4 caches: sliding / compressed rows
-bf16 or fp8_ds_mla (per block: tokens' 448 fp8 + 64 bf16 dims, then their 7 ue8m0 bytes + 1 pad), indexer keys fp8 or
-MXFP4, compressor states fp32 [kv | gate + ape[pos % rate]] (``ape`` from the served model); a source's rows are
-captured back in the same form. The cache is replicated over TP ranks (rank 0 dumps). Imports torch and safetensors."""
+indexer keys, raw compressor kv | gate tails or none = masked); the connector writes vLLM's per-layer V4 caches:
+sliding / compressed rows bf16 or fp8_ds_mla (per block: tokens' 448 fp8 + 64 bf16 dims, then their 7 ue8m0 bytes +
+1 pad), indexer keys fp8 or MXFP4, compressor states fp32 [kv | gate + ape[pos % rate]] (``ape`` from the served
+model); a source's rows are captured back in the same form. The cache is replicated over TP ranks (rank 0 dumps).
+Imports torch and safetensors."""
 
 from __future__ import annotations
 
@@ -35,6 +36,10 @@ FP4_FLOOR = 6.0 * 2.0 ** -126
 SLOTS = {"swa": ("swa", "swa_main"), "kv": ("csa", "hca"), "index": ("csa_index",), "state": ("csa_state", "hca_state"),
          "istate": ("idx_state",)}
 """File kind -> the kvt ``cache_rows`` slots it holds (one per layer)."""
+STATE_KINDS = ("state", "istate")
+MASKED_GATE = -1e30
+"""Gate of a masked compressor-state row (a file without state rows, ``extra["states"] = "masked"``): softmax weight
+exactly 0, so its kv (0) never reaches a pooled block."""
 SUFFIX = (("istate", ".attn.indexer.compressor.state_cache"), ("state", ".attn.compressor.state_cache"),
           ("index", ".attn.indexer.k_cache"), ("swa", ".attn.swa_cache"), ("kv", ".attn"))
 """vLLM cache layer-name suffix -> kind (longest first)."""
@@ -333,14 +338,20 @@ class Dsv4:
 
     def save(self, path: str | Path, rows: Mapping[str, Sequence[Tensor | None]], *,
              extra: Mapping[str, str] | None = None) -> int:
-        """Write kvt cache rows (``Dsv4Adapter.cache_rows``) as a cache file; returns its bytes."""
+        """Write kvt cache rows (``Dsv4Adapter.cache_rows``) as a cache file; returns its bytes. Rows without any
+        state slot (a masked-state map) give a file whose state tails are filled masked."""
         n_layers = max(len(per) for per in rows.values())
         kinds = []
         for i in range(n_layers):
             has = {s for s, per in rows.items() if i < len(per) and per[i] is not None}
             kinds.append("c" if "csa" in has else "h" if "hca" in has else "s")
+        masked = not any(s in rows for k in STATE_KINDS for s in SLOTS[k])
+        if masked:
+            extra = {**(extra or {}), "states": "masked"}
         tensors = {}
         for kind, slots in SLOTS.items():
+            if masked and kind in STATE_KINDS:
+                continue
             for i, k in enumerate(kinds):
                 slot = _slot_of(kind, k, slots)
                 x = None if slot is None or slot not in rows else rows[slot][i]
@@ -351,9 +362,9 @@ class Dsv4:
         save_dsv4(path, tensors, "".join(kinds), extra)
         return Path(path).stat().st_size
 
-    def file_bytes(self, receiver: Any, n: int) -> int:
-        """Tensor bytes of ``save``'s file for an ``n``-token prefix: the sliding tail, every closed block and the
-        compressor-state tails of each layer (``Dsv4Adapter._stored_rows``)."""
+    def file_bytes(self, receiver: Any, n: int, *, states: bool = True) -> int:
+        """Tensor bytes of ``save``'s file for an ``n``-token prefix: the sliding tail, every closed block and (unless
+        masked: ``states`` False) the compressor-state tails of each layer (``Dsv4Adapter._stored_rows``)."""
         lay, c = receiver.lay, receiver.cache
         w = {s.name: s.width for s in c.slots}
         total = 0
@@ -364,8 +375,8 @@ class Dsv4:
             r = lay.rate(i)
             csa = t == "compressed_sparse_attention"
             blocks = ("csa", "csa_index") if csa else ("hca",)
-            states = ("csa_state", "idx_state") if csa else ("hca_state",)
-            total += (n // r) * sum(w[s] for s in blocks) + state_rows(r, n) * sum(w[s] for s in states)
+            tails = ("csa_state", "idx_state") if csa else ("hca_state",)
+            total += (n // r) * sum(w[s] for s in blocks) + state_rows(r, n) * sum(w[s] for s in tails) * states
         return total * receiver.dtype.itemsize
 
     def round_trip(self, slot: str, x: Tensor) -> Tensor:
@@ -525,9 +536,19 @@ class Dsv4Cache:
         want = "".join("s" if r == 1 else "c" if overlap(r) else "h" for r in self.rates)
         if f.meta.kinds != want:
             raise ValueError(f"{path}: layer kinds {f.meta.kinds} != the served model's {want}")
+        masked = f.meta.extra.get("states") == "masked"
         for name, kv in kv_caches.items():
             kind, i, g = self.layers[name]
             n = self._need(kind, i, end)
+            if masked and kind in STATE_KINDS:
+                pos = torch.arange(max(start, end - n), end)
+                if len(pos):
+                    c = cells(kv)
+                    cell = self._cells(kind, i, slots[g].cpu(), start, pos).to(c.device)
+                    h = int(c.shape[2]) // 2
+                    c[cell // c.shape[1], cell % c.shape[1]] = torch.cat(
+                        [c.new_zeros(len(pos), h), c.new_full((len(pos), h), MASKED_GATE)], 1)
+                continue
             if f.rows(kind, i) != n:
                 raise ValueError(f"{path}: layer {i} holds {f.rows(kind, i)} {kind} rows, a {end}-token prefix "
                                  f"keeps {n}")

@@ -290,6 +290,49 @@ def store_targets(tgt: ModelAdapter, docs: DocSet, store: SlotStore, slots: set[
         tp.agree_min(0)
 
 
+def heldout_store(root: Path, tgt: ModelAdapter | Any, route: Routing, *, stride: int) -> SlotStore:
+    """The scratch store of the receiver's held-out (select) doc targets at ``stride``, keyed by doc content (the
+    stage-1 held-out pass reads them instead of prefilling the receiver again)."""
+    spec = getattr(tgt, "spec", tgt)
+    return SlotStore(root, "heldout-targets", {"receiver": plain(spec.identity()), "stride": stride,
+                                                "slots": sorted(route)})
+
+
+def store_heldout(tgt: ModelAdapter, docs: Sequence[Doc], store: SlotStore, slots: set[str], *, stride: int,
+                  log: Callable[[str], None]) -> None:
+    """The receiver alone writes ``slots`` of the held-out ``docs`` at ``stride`` that ``store`` lacks (rank 0
+    writes; collective under TP); stops at the first doc that would overflow the disk (the pass prefills the rest)."""
+    from kvt.maps.stored import doc_key
+
+    keys = [doc_key(d.ids, stride) for d in docs]
+    todo = [k for k, key in enumerate(keys) if not store.has(key)]
+    todo = list(tp.agree_obj(todo)) if tp.active else todo
+    if not todo:
+        return
+    if tp.is_main:
+        store.open()
+    log(f"two-phase capture: receiver alone, targets of {len(todo)} held-out docs -> {store.dir}")
+    look = Lookup(tgt, stride)
+    for k in todo:
+        err = ""
+        if tp.is_main:
+            try:
+                store.check_room(len(docs[k].ids), "held-out receiver targets")
+            except RuntimeError as e:
+                err = str(e)
+        err = str(tp.agree_obj(err)) if tp.active else err
+        if err:
+            log(f"WARNING {err}; the held-out pass prefills the remaining docs on the receiver")
+            break
+        rows = look.slots([docs[k]])[0]
+        if tp.is_main:
+            store.put(keys[k], {s: rows[s] for s in rows if s in slots}, tokens=len(docs[k].ids))
+        del rows
+        free_device_memory()
+    if tp.active:
+        tp.agree_min(0)
+
+
 class _StoredTargets:
     """:class:`Lookup`'s ``slots`` of a two-phase capture's stored receiver targets."""
 
