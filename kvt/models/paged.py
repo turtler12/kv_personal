@@ -66,12 +66,18 @@ def fast(device: torch.device | str | None = None, *, wide: bool = False) -> boo
     syncs, so it cannot be graph-captured. ``wide`` = the window / ring / wide-head variants."""
     from kvt.models.kernels import decide
 
-    if not torch.cuda.is_available() or _triton() is None:
+    if not torch.cuda.is_available():
+        return False
+    if _triton() is None:
+        from kvt import slow
+
+        slow.report("kernel triton paged decode", "triton is not importable: reference decode, no CUDA graphs",
+                    refusable=True)
         return False
     dev = device if device is not None else "cuda"
     if wide:
-        return decide("triton paged decode (window, ring, wide heads)", dev, _check_wide)
-    return decide("triton paged decode", dev, _check)
+        return decide("triton paged decode (window, ring, wide heads)", dev, _check_wide, refusable=True)
+    return decide("triton paged decode", dev, _check, refusable=True)
 
 
 def decode_attention(q: Tensor, pool_k: Tensor, pool_v: Tensor, meta: Tensor, scale: float, *, window: int = 0,

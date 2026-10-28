@@ -19,6 +19,7 @@ from typing import Any, Literal
 import torch
 from torch import Tensor
 
+from kvt import slow
 from kvt.config.schema import LoopConfig
 from kvt.dist import tp
 from kvt.engine.base import penalize, sample, uniforms
@@ -322,6 +323,23 @@ class _SlotDraws:
         if self.seen is not None:
             at = torch.arange(rows.start, rows.stop, device=self.device) if isinstance(rows, slice) else rows
             self.seen.index_put_((at, tok), self.true)
+
+
+def eager_reason(adapter: ModelAdapter, state: Any, dev: torch.device) -> str:
+    """Why a CUDA decode stream of ``adapter`` on ``state`` runs eager steps instead of CUDA graphs."""
+    verdicts = kernels.report()
+    if state.graphable:
+        return verdicts.get(f"cuda graphs @ {dev}") or "another tensor-parallel rank's decode state is not graphable"
+    devices = {torch.device(d) for d in adapter.layer_devices}
+    if len(devices) > 1:
+        return f"layer split over {len(devices)} devices"
+    family = getattr(adapter, "family", None)
+    if family is not None and not getattr(family, "graphs", True):
+        return f"model type {getattr(family, 'model_type', family)} decodes eager (GqaFamily.graphs)"
+    paged = [f"{k}: {v}" for k, v in verdicts.items() if v is not None and k.startswith("triton paged decode")]
+    if paged:
+        return f"no Triton paged decode ({paged[0]})"
+    return f"{type(getattr(state, '_s', state)).__name__} is not CUDA-graph capturable"
 
 
 # ---- states
@@ -685,9 +703,9 @@ class PaddedEngine:
                      and not kernels.failed("cuda graphs", dev))
         if tp.world > 1:
             graphs_on = bool(tp.agree_min(graphs_on))
-        if self.cuda_graphs is True and not state.graphable and tp.is_main:
-            log.warning("%s: decode state is not CUDA-graph capturable (multi-device, MoE or CPU): eager decode",
-                        self.adapter.spec.name)
+        if cuda and not graphs_on and self.cuda_graphs is not False:
+            slow.report("eager decode", f"{self.adapter.spec.name}: {eager_reason(self.adapter, state, dev)}",
+                        refusable=True)
         draws = _SlotDraws(run, n_slots, dev)
         rows: list[_Row | None] = [None] * n_slots
         width = _pow2(min(n_slots, len(run))) if auto else n_slots
@@ -795,7 +813,7 @@ class PaddedEngine:
                             graphs_on = False
                             graphs.clear()
                             torch.cuda.synchronize(dev)
-                            kernels.record("cuda graphs", dev, why)
+                            kernels.record("cuda graphs", dev, why, refusable=True)
                     if graphs_on:
                         state.prepare()
                         graphs[key].replay()

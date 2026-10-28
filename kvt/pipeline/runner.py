@@ -607,6 +607,8 @@ class Runner:
             heads = [s.headroom_gb for s in getattr(own.ctx, "servers", {}).values()] if own.ctx is not None else []
             default = VllmServer.__dataclass_fields__["headroom_gb"].default
             env[paths.ENV_FREE_RESERVE] = str(max(heads, default=default))
+        env[paths.ENV_SLOW_LOG] = str(paths.hot(paths.run_slow_rel(rel)))
+        env[paths.ENV_SLOW_PATHS] = node_speed(own.ctx, node, own.pipeline).slow_paths
         argv = list(own.command(k))
         if ranks > 1:   # tensor parallel: one rank process per GPU under torchrun
             from kvt.models.placement import SOURCE_TP_ENV

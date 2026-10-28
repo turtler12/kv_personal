@@ -1,7 +1,19 @@
 # Fast paths and their fallbacks
 
-Every place kvt can take a slower path than the fastest one it has. "Loud" = how it shows today; cost = the slowdown
-when it triggers (measured where a number exists, else an estimate).
+Every place kvt can take a slower path than the fastest one it has. "Loud" = how it showed before `kvt.slow`; cost =
+the slowdown when it triggers (measured where a number exists, else an estimate).
+
+## Reports (`kvt/slow.py`)
+* Every kernel / decode / DeltaNet fallback below calls `kvt.slow.report(what, why)`: one `SLOW PATH <what>: <why>`
+  WARNING per process, appended to the step's `runs/<p>/logs/<step>/<pod>-<attempt>.slow.jsonl` (`$KVT_SLOW_LOG`, set
+  by the runner). `kvt status` / `scripts/board.py` show one alert per distinct report:
+  `slow path <what>: <why> [refusable] (<n> steps, e.g. <step>)`.
+* `[speed] slow_paths = "refuse"` (default `"warn"`) fails the step at a `[refusable]` report (`SlowPathRefused`):
+  eager decode on CUDA, CUDA-graph capture failure, Triton paged decode fallback, DeltaNet torch reference (fla
+  missing, backward probe failed, unprobed under TP). Candidates to make `"refuse"` the default once every pod has
+  run clean under it: all of these (each > 2x); today's default stays `"warn"` so no live pipeline stops.
+* Not reported: explicit choices (`cuda_graphs = false`, choice evals, `tensor_parallel = "off"`), SDPA backends while
+  one fused backend works (reported when only math is left).
 
 ## Kernels (one verdict per process and device, `kvt.models.kernels.decide`)
 | Fast path | Where | Trigger | Loud | Cost |

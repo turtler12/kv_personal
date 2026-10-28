@@ -265,6 +265,7 @@ class Monitor:
         self.rels: dict[str, tuple[str, ...]] = {}
         self.wanted: dict[str, frozenset[str] | None] = {}
         self.first: dict[tuple[str, int], tuple[float, float]] = {}
+        self.slow: dict[str, tuple[float, list[dict[str, object]]]] = {}   # slow-path file -> (mtime, reports)
 
     def write(self, runner: Runner, *, force: bool = False, final: bool = False) -> dict[str, dict[str, object]]:
         """One ``status.json`` per pipeline of the runner (each its own DAG), at most every :attr:`every` s; returns
@@ -480,6 +481,7 @@ class Monitor:
                    and runner.not_before.get(k, 0) <= runner.clock() and 0 < narrowest(k) <= free]   # type: ignore[arg-type]
         if waiting and not young and not snap["final"] and not snap["stopping"]:
             out.append(f"{free} GPUs idle while {len(waiting)} ready steps wait (e.g. {waiting[0]})")
+        out += self.slow_alerts(steps)   # type: ignore[arg-type]
         hung = self.smi.hung_s(now)
         if hung is not None:
             out.append(f"nvidia-smi has not answered for {_dur(hung)}")
@@ -487,6 +489,32 @@ class Monitor:
             if d is not None and d["free_frac"] < DISK_ALERT_FREE:
                 out.append(f"disk {name} {d['path']}: {d['free_gb']} GB free ({100 * d['free_frac']:.0f}%)")
         return out
+
+
+    def slow_alerts(self, steps: Sequence[Mapping[str, object]]) -> list[str]:
+        """One alert per slow path (``kvt.slow``) any step of this pipeline took, with how many steps took it."""
+        from kvt import slow
+
+        seen: dict[tuple[str, str], list[str]] = {}
+        refusable: set[tuple[str, str]] = set()
+        for s in steps:
+            if not s.get("log"):
+                continue
+            path = paths.hot(paths.run_slow_rel(str(s["log"])))
+            try:
+                mtime = path.stat().st_mtime
+            except OSError:
+                continue
+            if self.slow.get(str(path), (None,))[0] != mtime:
+                self.slow[str(path)] = (mtime, slow.read(path))
+            for r in self.slow[str(path)][1]:
+                k = (str(r.get("what")), str(r.get("why")))
+                seen.setdefault(k, []).append(str(s["key"]))
+                if r.get("refusable"):
+                    refusable.add(k)
+        return [f"slow path {what}: {why}{' [refusable]' if (what, why) in refusable else ''} "
+                f"({len(keys)} step{'s' if len(keys) > 1 else ''}, e.g. {keys[0]})"
+                for (what, why), keys in sorted(seen.items())]
 
 
 def _agg(states: Sequence[str]) -> str:

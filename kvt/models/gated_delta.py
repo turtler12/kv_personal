@@ -82,6 +82,22 @@ def install() -> None:
             setattr(M, name, Dispatch(name, f))
 
 
+def report_fallbacks() -> None:
+    """``kvt.slow`` reports of the DeltaNet kernels that run transformers' torch code here (fla / causal_conv1d
+    missing)."""
+    from transformers.models.qwen3_5 import modeling_qwen3_5 as M
+
+    from kvt import slow
+
+    ref = [d.name for d in (chunk(), recurrent()) if d.fast is d.ref]
+    if ref:
+        slow.report("DeltaNet kernels", f"fla not installed: torch reference {ref} (scripts/venv/install_deltanet.sh)",
+                    refusable=True)
+    conv = [n for n in ("causal_conv1d_fn", "causal_conv1d_update") if falls_back(getattr(M, n, None))]
+    if conv:
+        slow.report("DeltaNet conv", f"causal_conv1d not installed: torch {conv} (scripts/venv/install_deltanet.sh)")
+
+
 def chunk() -> Dispatch:
     """The installed chunk kernel dispatcher."""
     return _installed(CHUNK)
@@ -142,6 +158,10 @@ def fast_backward(d: Dispatch, device: torch.device) -> bool:
     from kvt.dist import tp
 
     if tp.active:
+        from kvt import slow
+
+        slow.report("DeltaNet backward", f"{d.name}: tensor parallel before gated_delta.probe: torch reference",
+                    refusable=True)
         return False
     return _decide(d, device, agree=False)
 
@@ -169,6 +189,11 @@ def _decide(d: Dispatch, device: torch.device, *, agree: bool) -> bool:
     _FAST_BWD[(d.name, str(device))] = ok
     if d.fast is not d.ref:
         log.warning("%s on %s with grad: %s (%s)", d.name, device, "fast kernel" if ok else "torch reference", why)
+        if not ok:
+            from kvt import slow
+
+            slow.report("DeltaNet backward", f"{d.name}: fla backward failed its probe ({why}): torch reference",
+                        refusable=True)
     return ok
 
 
