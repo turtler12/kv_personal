@@ -92,6 +92,13 @@ def answer_set(ctx: PlanContext, pair: PairConfig, cap: int, tok: PreTrainedToke
     return found[0] if found else planned
 
 
+def _kernel_verdicts() -> dict[str, str | None]:
+    """This process's fast-path verdicts (``kvt.models.kernels.report``) for the map record."""
+    from kvt.models import kernels
+
+    return kernels.report()
+
+
 def config_context(pairs: tuple[str, ...], maps: tuple[str, ...] = ()) -> PlanContext:
     """A plan context of the repo configs for ``pairs`` (and map recipes ``maps``) without a pipeline."""
     from kvt.config import load
@@ -842,6 +849,7 @@ def fit(fi: FitInputs, *, speed: SpeedConfig, stop: StopSignal, log: Callable[[s
               "tokenizer_fingerprint": tokenizer_fingerprint(fi.tok), "trained_max_tokens": max(trained),
               "rope": {a.spec.name: plain(getattr(a, "rope_provenance", None)) for a in models()},
               "stage1": plain(rec1), "stage2": plain(rec2), "speed": plain(speed),
+              "fast_paths": _kernel_verdicts(),
               "provenance": provenance(started), "migrated_from": None}
     join_writes()
     if tp.is_main:  # TP: rank 0 writes; the others wait below

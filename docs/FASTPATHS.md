@@ -1,19 +1,31 @@
 # Fast paths and their fallbacks
 
-Every place kvt can take a slower path than the fastest one it has. "Loud" = how it showed before `kvt.slow`; cost =
+Every place kvt can take a slower path than the fastest one it has. "Loud" = how it showed before `kvt.slow` (all now report as above); cost =
 the slowdown when it triggers (measured where a number exists, else an estimate).
 
-## Reports (`kvt/slow.py`)
-* Every kernel / decode / DeltaNet fallback below calls `kvt.slow.report(what, why)`: one `SLOW PATH <what>: <why>`
-  WARNING per process, appended to the step's `runs/<p>/logs/<step>/<pod>-<attempt>.slow.jsonl` (`$KVT_SLOW_LOG`, set
-  by the runner). `kvt status` / `scripts/board.py` show one alert per distinct report:
-  `slow path <what>: <why> [refusable] (<n> steps, e.g. <step>)`.
-* `[speed] slow_paths = "refuse"` (default `"warn"`) fails the step at a `[refusable]` report (`SlowPathRefused`):
-  eager decode on CUDA, CUDA-graph capture failure, Triton paged decode fallback, DeltaNet torch reference (fla
-  missing, backward probe failed, unprobed under TP). Candidates to make `"refuse"` the default once every pod has
-  run clean under it: all of these (each > 2x); today's default stays `"warn"` so no live pipeline stops.
+## Strict by default (`kvt/slow.py`)
+* Every fallback below calls `kvt.slow.report(what, why)`: one `SLOW PATH <what>: <why>` WARNING per process, a line
+  in the step's `runs/<p>/logs/<step>/<pod>-<attempt>.slow.jsonl` (`$KVT_SLOW_LOG`, set by the runner), and on a hot
+  path a `SlowPathError` (no retry) unless `[speed] allow_slow` (fnmatch patterns over `what`, e.g.
+  `["kernel torch grouped_mm experts"]`, `["eager decode"]`) or `KVT_ALLOW_FALLBACK=1` allows it. CUDA only: a CPU run is not
+  a fallback. Hot: every `kernel <name>` verdict (`kernels.decide` / `record`), `kernel sdpa` (math only left),
+  `kernel triton paged decode` (Triton missing), `eager decode` (with its cause), `DeltaNet kernels` (fla missing),
+  `DeltaNet backward` of the chunk kernel (probe failed, unprobed under TP). Cold (report only): `DeltaNet conv`
+  (causal_conv1d missing). The recurrent kernel's backward (fla has none) is not a fallback.
+* `kvt status` / `scripts/board.py`: one alert per distinct report, `slow path <what>: <why> [refused|allowed|cold]
+  (<n> steps, e.g. <step>)`; a running step with reports shows `SLOW` before its label. Each step prints
+  `fast paths: {<path> @ <device>: null | reason}` at its end (also in the `.slow.jsonl`); a map record keeps them as
+  `fast_paths`.
+* Engine heartbeat (`kvt.gen.base.Heartbeat`, HF engine and vLLM client): every 60 s `engine heartbeat <engine>: rows
+  R (r/min, r/min overall), decode T tok/s, mean width W of S slots, queued Q, up Xs` in the step log. Alerts: `decode
+  width <1.5 while N rows queued`, and rows/min since the start below `[runner] decode_floor_rows_per_min` (0.5)
+  after `decode_floor_after_s` (900 s) with rows queued.
+* Plans list every generate-eval backend (`generate-eval backends:`) and `SLOWER:` lines for hf ones that `"fastest"`
+  would move to a vLLM server; `kvt status` alerts `slower backend: ...` while such steps are not done.
 * Not reported: explicit choices (`cuda_graphs = false`, choice evals, `tensor_parallel = "off"`), SDPA backends while
-  one fused backend works (reported when only math is left).
+  one fused backend works.
+* Known to need `allow_slow` today (strict fails them): GLM MoE on B300 (`kernel torch grouped_mm experts`: padded bmm),
+  layer-split or MoE-GQA decodes (`eager decode`), any pod without fla for Qwen3.5 / 3.8 (`DeltaNet kernels`).
 
 ## Kernels (one verdict per process and device, `kvt.models.kernels.decide`)
 | Fast path | Where | Trigger | Loud | Cost |
@@ -48,6 +60,9 @@ the slowdown when it triggers (measured where a number exists, else an estimate)
 | unprobed DeltaNet backward under TP | above | | silent | reference kernel |
 
 ## Backends (configs; `kvt/evals/arms.py` `resolve_arms`, `kvt/config/load.py` `_auto_backends`)
+Backend `"fastest"` (docs/RUN.md) picks the vLLM server where one fits; plans and `kvt status` name every hf step it
+would move (`SLOWER:` / `slower backend:`). Existing pipelines keep their explicit backends.
+
 | Choice | Trigger | Loud | Cost |
 |---|---|---|---|
 | mapped arm on hf although a vLLM server of the receiver exists (`configs/vllm.toml`, plugin in `kvt_vllm.arch`) | `mapped` / `backends.mapped` unset or `"hf"` | silent | kvt HF decode vs vLLM: several x at long context, and HF needs the receiver's weights on the step's GPUs |

@@ -100,9 +100,10 @@ def _key(name: str, device: torch.device | str) -> tuple[str, str]:
 
 
 def decide(name: str, device: torch.device | str, check: Callable[[torch.device], str | None], *,
-           refusable: bool = False, slow_path: bool = True) -> bool:
+           slow_path: bool = True) -> bool:
     """Whether fast path ``name`` runs on ``device``: ``check(device)`` (None = works, else the reason) once per
-    process and device; a fallback is a ``kvt.slow`` report unless ``slow_path`` is False (the caller reports).
+    process and device; a CUDA fallback is a ``kvt.slow`` report (raises unless allowed) unless ``slow_path`` is False
+    (the caller reports).
     Inside a CUDA graph capture an undecided path counts as unavailable."""
     key = _key(name, device)
     if key not in _VERDICTS:
@@ -124,20 +125,20 @@ def decide(name: str, device: torch.device | str, check: Callable[[torch.device]
             log.info("kernels: %s on %s (capability %s): fast path", name, key[1], cap)
         else:
             log.warning("kernels: %s on %s (capability %s): FALLBACK (%s)", name, key[1], cap, why)
-        if why is not None and slow_path:
-            slow.report(f"kernel {name}", why, refusable=refusable)
+        if why is not None and slow_path and dev.type == "cuda":
+            slow.report(f"kernel {name}", why)
     return _VERDICTS[key] is None
 
 
-def record(name: str, device: torch.device | str, why: str | None, *, refusable: bool = False) -> None:
+def record(name: str, device: torch.device | str, why: str | None) -> None:
     """Record a verdict found in use (a failed CUDA graph capture), logged and reported like :func:`decide`'s."""
     key = _key(name, device)
     if _VERDICTS.get(key, "unset") != why:
         _VERDICTS[key] = why
         (log.info if why is None else log.warning)("kernels: %s on %s: %s", name, key[1],
                                                    "fast path" if why is None else f"FALLBACK ({why})")
-        if why is not None:
-            slow.report(f"kernel {name}", why, refusable=refusable)
+        if why is not None and torch.device(key[1]).type == "cuda":
+            slow.report(f"kernel {name}", why)
 
 
 def failed(name: str, device: torch.device | str) -> bool:

@@ -24,8 +24,9 @@ from typing import TYPE_CHECKING
 from kvt import paths
 
 if TYPE_CHECKING:
+    from kvt.config.schema import RunnerRules
     from kvt.pipeline.base import StepKey
-    from kvt.pipeline.dag import Node
+    from kvt.pipeline.dag import Dag, Node
     from kvt.pipeline.runner import Member, Runner
 
 log = logging.getLogger(__name__)
@@ -42,6 +43,8 @@ DISK_ALERT_FREE = 0.10
 TAIL_BYTES = 8192
 ROW_KINDS = frozenset({"eval", "native"})
 _STAGE2 = re.compile(r"stage 2 step (\d+)/(\d+): .*?held-out KL ([0-9.]+) \(best ([0-9.]+) @ \d+\), ([0-9.]+)s/step")
+_BEAT = re.compile(r"engine heartbeat (\S+): rows (\d+) \(([0-9.]+)/min, ([0-9.]+)/min overall\), "
+                   r"decode ([0-9.]+) tok/s, mean width ([0-9.]+) of (\d+) slots, queued (\d+), up (\d+)s")
 _ERROR_LINE = re.compile(r"(Error|Exception|error:|Killed|out of memory)")
 _SHARD = re.compile(r"\.shard\d+\.jsonl$")
 
@@ -266,6 +269,7 @@ class Monitor:
         self.wanted: dict[str, frozenset[str] | None] = {}
         self.first: dict[tuple[str, int], tuple[float, float]] = {}
         self.slow: dict[str, tuple[float, list[dict[str, object]]]] = {}   # slow-path file -> (mtime, reports)
+        self.backends: dict[int, dict[StepKey, list[tuple[str, str | None]]]] = {}   # id(dag) -> backend_notes
 
     def write(self, runner: Runner, *, force: bool = False, final: bool = False) -> dict[str, dict[str, object]]:
         """One ``status.json`` per pipeline of the runner (each its own DAG), at most every :attr:`every` s; returns
@@ -379,7 +383,7 @@ class Monitor:
             "status_cost_s": round(self.cost_s, 3), "steps": steps, "table": self.table(dag, st)}
         done = frozenset(k for k, v in st.items() if v == "done")
         snap["needed_left"] = sorted(str(k) for k in runner._needed(done) if k in dag.steps)
-        snap["alerts"] = self.alerts(runner, snap, st, now)
+        snap["alerts"] = self.alerts(runner, snap, st, now) + self.backend_alerts(dag, st)
         return snap
 
     def progress(self, node: Node, row: Mapping[str, object], now: float) -> dict[str, object]:
@@ -387,6 +391,12 @@ class Monitor:
         k, attempt = str(node.key), int(row.get("attempt") or 0)   # type: ignore[call-overload]
         tail = log_tail(paths.hot(str(row["log"]))) if row.get("log") else ""
         out: dict[str, object] = {"last": _last_line(tail)}
+        beats = list(_BEAT.finditer(tail))
+        if beats:   # kvt.gen.base.Heartbeat
+            b = beats[-1]
+            out["decode"] = {"engine": b[1], "rows": int(b[2]), "rows_per_min": float(b[3]),
+                             "overall_per_min": float(b[4]), "tok_s": float(b[5]), "width": float(b[6]),
+                             "slots": int(b[7]), "queued": int(b[8]), "up_s": int(b[9])}
         with contextlib.suppress(Exception):
             if node.key.kind in ROW_KINDS:
                 ids = self.ids(self.outputs(node, True))
@@ -482,6 +492,7 @@ class Monitor:
         if waiting and not young and not snap["final"] and not snap["stopping"]:
             out.append(f"{free} GPUs idle while {len(waiting)} ready steps wait (e.g. {waiting[0]})")
         out += self.slow_alerts(steps)   # type: ignore[arg-type]
+        out += decode_alerts(steps, runner.rules)   # type: ignore[arg-type]
         hung = self.smi.hung_s(now)
         if hung is not None:
             out.append(f"nvidia-smi has not answered for {_dur(hung)}")
@@ -490,13 +501,31 @@ class Monitor:
                 out.append(f"disk {name} {d['path']}: {d['free_gb']} GB free ({100 * d['free_frac']:.0f}%)")
         return out
 
+    def backend_alerts(self, dag: Dag, st: Mapping[object, str]) -> list[str]:
+        """One alert per hf backend that ``"fastest"`` would run on a vLLM server, over the steps not done."""
+        from kvt.pipeline.dag import backend_notes
+
+        if id(dag) not in self.backends:
+            try:
+                self.backends[id(dag)] = backend_notes(dag)
+            except Exception as e:  # noqa: BLE001 - a status problem must never stop the runner
+                log.warning("backend notes of %s: %r", dag.pipeline, e)
+                self.backends[id(dag)] = {}
+        left: dict[str, int] = {}
+        for k, notes in self.backends[id(dag)].items():
+            if st.get(k) != "done":
+                for _, note in notes:
+                    if note is not None:
+                        left[note] = left.get(note, 0) + 1
+        return [f"slower backend: {x} ({c} steps not done)" for x, c in sorted(left.items())]
 
     def slow_alerts(self, steps: Sequence[Mapping[str, object]]) -> list[str]:
-        """One alert per slow path (``kvt.slow``) any step of this pipeline took, with how many steps took it."""
+        """One alert per slow path (``kvt.slow``) any step of this pipeline took, with how many steps took it; marks
+        each such step ``slow`` (the SLOW badge)."""
         from kvt import slow
 
         seen: dict[tuple[str, str], list[str]] = {}
-        refusable: set[tuple[str, str]] = set()
+        tag: dict[tuple[str, str], str] = {}
         for s in steps:
             if not s.get("log"):
                 continue
@@ -507,14 +536,33 @@ class Monitor:
                 continue
             if self.slow.get(str(path), (None,))[0] != mtime:
                 self.slow[str(path)] = (mtime, slow.read(path))
-            for r in self.slow[str(path)][1]:
+            reports = self.slow[str(path)][1]
+            if reports:
+                s["slow"] = len(reports)   # type: ignore[index]
+            for r in reports:
                 k = (str(r.get("what")), str(r.get("why")))
                 seen.setdefault(k, []).append(str(s["key"]))
-                if r.get("refusable"):
-                    refusable.add(k)
-        return [f"slow path {what}: {why}{' [refusable]' if (what, why) in refusable else ''} "
+                tag[k] = "refused" if r.get("allowed") is False else "allowed" if r.get("hot") else "cold"
+        return [f"slow path {what}: {why} [{tag[(what, why)]}] "
                 f"({len(keys)} step{'s' if len(keys) > 1 else ''}, e.g. {keys[0]})"
                 for (what, why), keys in sorted(seen.items())]
+
+
+def decode_alerts(steps: Sequence[Mapping[str, object]], rules: RunnerRules) -> list[str]:
+    """Running steps whose last engine heartbeat decodes one row at a time while rows wait, or whose rows/min since
+    its start stays below ``rules.decode_floor_rows_per_min``."""
+    out = []
+    for s in steps:
+        d = s.get("decode")
+        if s.get("status") != "running" or not isinstance(d, Mapping) or not d.get("queued"):
+            continue
+        if float(d["width"]) < 1.5:
+            out.append(f"decode width {d['width']} of {d['slots']} slots while {d['queued']} rows queued: {s['key']}")
+        floor = rules.decode_floor_rows_per_min
+        if floor > 0 and int(d["up_s"]) >= rules.decode_floor_after_s and float(d["overall_per_min"]) < floor:
+            out.append(f"decode {d['overall_per_min']} rows/min < floor {floor} after {_dur(int(d['up_s']))} "
+                       f"({d['queued']} queued, {d['tok_s']} tok/s, {d['engine']}): {s['key']}")
+    return out
 
 
 def _agg(states: Sequence[str]) -> str:
@@ -625,7 +673,7 @@ def _bar(done: float, total: float, width: int = 12) -> str:
 
 
 def _step_line(s: Mapping[str, object], label_w: int) -> str:
-    label = str(s.get("label") or s["key"])
+    label = ("SLOW " if s.get("slow") else "") + str(s.get("label") or s["key"])
     gpus = ",".join(str(g) for g in s.get("gpus") or []) or "-"   # type: ignore[attr-defined]
     tail = ("" if s.get("elapsed_s") is None else f"{_dur(s['elapsed_s'])}, ") + f"gpu {gpus}"
     if int(s.get("attempt") or 0) > 1:   # type: ignore[call-overload]

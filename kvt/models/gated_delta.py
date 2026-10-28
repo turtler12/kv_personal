@@ -91,11 +91,11 @@ def report_fallbacks() -> None:
 
     ref = [d.name for d in (chunk(), recurrent()) if d.fast is d.ref]
     if ref:
-        slow.report("DeltaNet kernels", f"fla not installed: torch reference {ref} (scripts/venv/install_deltanet.sh)",
-                    refusable=True)
+        slow.report("DeltaNet kernels", f"fla not installed: torch reference {ref} (scripts/venv/install_deltanet.sh)")
     conv = [n for n in ("causal_conv1d_fn", "causal_conv1d_update") if falls_back(getattr(M, n, None))]
     if conv:
-        slow.report("DeltaNet conv", f"causal_conv1d not installed: torch {conv} (scripts/venv/install_deltanet.sh)")
+        slow.report("DeltaNet conv", f"causal_conv1d not installed: torch {conv} (scripts/venv/install_deltanet.sh)",
+                    hot=False)
 
 
 def chunk() -> Dispatch:
@@ -160,8 +160,8 @@ def fast_backward(d: Dispatch, device: torch.device) -> bool:
     if tp.active:
         from kvt import slow
 
-        slow.report("DeltaNet backward", f"{d.name}: tensor parallel before gated_delta.probe: torch reference",
-                    refusable=True)
+        if d.name == CHUNK and torch.device(device).type == "cuda":
+            slow.report("DeltaNet backward", f"{d.name}: tensor parallel before gated_delta.probe: torch reference")
         return False
     return _decide(d, device, agree=False)
 
@@ -189,11 +189,10 @@ def _decide(d: Dispatch, device: torch.device, *, agree: bool) -> bool:
     _FAST_BWD[(d.name, str(device))] = ok
     if d.fast is not d.ref:
         log.warning("%s on %s with grad: %s (%s)", d.name, device, "fast kernel" if ok else "torch reference", why)
-        if not ok:
+        if not ok and d.name == CHUNK and torch.device(device).type == "cuda":   # fla has no recurrent backward
             from kvt import slow
 
-            slow.report("DeltaNet backward", f"{d.name}: fla backward failed its probe ({why}): torch reference",
-                        refusable=True)
+            slow.report("DeltaNet backward", f"{d.name}: fla backward failed its probe ({why}): torch reference")
     return ok
 
 
