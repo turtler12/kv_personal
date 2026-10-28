@@ -1,0 +1,2860 @@
+{
+ "note": "One entry per map digest in outcomes.csv. paths = every copy found read-only under /workspace/kvt/maps, /workspace/kvt-q38/maps, /workspace/kvt-q35-ladder/maps, /workspace/kvt/resume (stage-1 bases), ~/kv_cache/weights/<pair>/ and ~/q35_artifacts/maps/ (/workspace/kvt/_archive and /workspace/kvt/migration hold no map artifacts). stage1_nrmse = record['stage1']['nrmse'] (held-out, uncentered unless stage1_center); stage2_base_kl = record['stage2']['curve'][0][1]; map_params = sum of safetensors tensor sizes.",
+ "available": 55,
+ "total": 55,
+ "missing": [],
+ "maps": [
+  {
+   "pair": "gemma-4-e2b__gemma-4-31b",
+   "map_label": "sup1k_nu15_tok",
+   "digest": "6addd14c3e39306b",
+   "run_key": "7bc35159ca2da669",
+   "sets": [
+    "S3"
+   ],
+   "n_outcome_rows": 9,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/gemma-4-e2b__gemma-4-31b/7bc35159ca2da669/record.json",
+     "safetensors": "/workspace/kvt/maps/gemma-4-e2b__gemma-4-31b/7bc35159ca2da669/map.safetensors",
+     "bytes": 31709016304,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k_g": 0.6380335812320855,
+    "k_sw": 0.49358156107899476,
+    "v_sw": 0.6194191026970932
+   },
+   "stage1_nrmse_pooled": 0.6177065052198571,
+   "stage1_nu": 15,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": "embed_t_tm1",
+   "stage1_docs": "generic-mix-v4-gemma4",
+   "stage1_center": false,
+   "stage2_base_kl": 0.9009583891369403,
+   "stage2_best_kl": 0.27123782518319783,
+   "stage2_best_step": 75,
+   "stage2_stopped_at": 95,
+   "stage2_trainable_params": 39321600,
+   "stage2_trainable_slots": [
+    "k_sw",
+    "v_sw",
+    "k_g"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-v4-gemma4",
+   "stage2_n_heldout": 120,
+   "has_stage2": true,
+   "map_params": 7927234560,
+   "map_dtypes": {
+    "F32": 7927234560
+   },
+   "map_tensors": 110,
+   "receiver": "google/gemma-4-31B-it",
+   "source": "google/gemma-4-E2B-it",
+   "trained": "2026-10-25T23:23:55Z"
+  },
+  {
+   "pair": "gemma-4-e4b__gemma-4-31b",
+   "map_label": "sup1k_tad_nu4_p128_tok",
+   "digest": "c9fc4926a5bb48a8",
+   "run_key": "b8437603d47f1de5",
+   "sets": [
+    "S3"
+   ],
+   "n_outcome_rows": 23,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/gemma-4-e4b__gemma-4-31b/b8437603d47f1de5/record.json",
+     "safetensors": "/workspace/kvt/maps/gemma-4-e4b__gemma-4-31b/b8437603d47f1de5/map.safetensors",
+     "bytes": 20627625728,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k_g": 0.6163947289130796,
+    "k_sw": 0.49330725787986146,
+    "v_sw": 0.6156618236412152
+   },
+   "stage1_nrmse_pooled": 0.6139857278589399,
+   "stage1_nu": 4,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": "embed_t_tm1",
+   "stage1_docs": "generic-mix-v4-gemma4",
+   "stage1_center": false,
+   "stage2_base_kl": 0.7054774603806436,
+   "stage2_best_kl": 0.23807806989255673,
+   "stage2_best_step": 120,
+   "stage2_stopped_at": 310,
+   "stage2_trainable_params": 28147712,
+   "stage2_trainable_slots": [
+    "k_sw",
+    "v_sw",
+    "k_g"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-v4-gemma4",
+   "stage2_n_heldout": 120,
+   "has_stage2": true,
+   "map_params": 5156896768,
+   "map_dtypes": {
+    "F32": 5156896768
+   },
+   "map_tensors": 110,
+   "receiver": "google/gemma-4-31B-it",
+   "source": "google/gemma-4-E4B-it",
+   "trained": "2026-10-24T07:23:52Z"
+  },
+  {
+   "pair": "glm4.7-flash__glm5.3",
+   "map_label": "sup1k_tok",
+   "digest": "8a9a55f0a721cab2",
+   "run_key": "646d01f28a2fd5a7",
+   "sets": [
+    "S3"
+   ],
+   "n_outcome_rows": 13,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/glm4.7-flash__glm5.3/646d01f28a2fd5a7/record.json",
+     "safetensors": "/workspace/kvt/maps/glm4.7-flash__glm5.3/646d01f28a2fd5a7/map.safetensors",
+     "bytes": 1494305504,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "index": 0.1546570901675912,
+    "latent": 0.7261352500346743,
+    "rope_k": 0.17481552737540398
+   },
+   "stage1_nrmse_pooled": 0.4356463935662975,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": "embed_t_tm1",
+   "stage1_docs": "generic-mix-v4-glm5.3-v2",
+   "stage1_center": false,
+   "stage2_base_kl": 0.4605948967859149,
+   "stage2_best_kl": 0.12206206497115393,
+   "stage2_best_step": 245,
+   "stage2_stopped_at": 265,
+   "stage2_trainable_params": 16693248,
+   "stage2_trainable_slots": [
+    "rope_k",
+    "latent"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-v4-glm5.3",
+   "stage2_n_heldout": 120,
+   "has_stage2": true,
+   "map_params": 373557888,
+   "map_dtypes": {
+    "F32": 373557888
+   },
+   "map_tensors": 198,
+   "receiver": "zai-org/GLM-5.3",
+   "source": "zai-org/GLM-4.7-Flash",
+   "trained": "2026-10-26T13:51:24Z"
+  },
+  {
+   "pair": "hy-1.8b__hy3",
+   "map_label": "sup1k_nu10_tok",
+   "digest": "a0e87b675b719d76",
+   "run_key": "c9d900754a5f0ece",
+   "sets": [
+    "S3"
+   ],
+   "n_outcome_rows": 16,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/hy-1.8b__hy3/c9d900754a5f0ece/record.json",
+     "safetensors": "/workspace/kvt/maps/hy-1.8b__hy3/c9d900754a5f0ece/map.safetensors",
+     "bytes": 6039856840,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.43893925271507084,
+    "v": 0.7593400277375488
+   },
+   "stage1_nrmse_pooled": 0.44700914458655333,
+   "stage1_nu": 10,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": "embed_t_tm1",
+   "stage1_docs": "generic-mix-v4-hy3",
+   "stage1_center": false,
+   "stage2_base_kl": 1.055344967590645,
+   "stage2_best_kl": 0.4124652898715188,
+   "stage2_best_step": 285,
+   "stage2_stopped_at": 305,
+   "stage2_trainable_params": 26214400,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-v4-hy3",
+   "stage2_n_heldout": 120,
+   "has_stage2": true,
+   "map_params": 1509949440,
+   "map_dtypes": {
+    "F32": 1509949440
+   },
+   "map_tensors": 160,
+   "receiver": "tencent/Hy3",
+   "source": "tencent/Hunyuan-1.8B-Instruct",
+   "trained": "2026-10-27T08:20:46Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-14b",
+   "map_label": "sup1k",
+   "digest": "9cebc13da719cfa9",
+   "run_key": "d401b9e65ac87a25",
+   "sets": [
+    "S2"
+   ],
+   "n_outcome_rows": 10,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-14b/d401b9e65ac87a25/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-14b/d401b9e65ac87a25/map.safetensors",
+     "bytes": 2684382336,
+     "kind": "map"
+    },
+    {
+     "record": "~/kv_cache/weights/qwen3-1.7b__qwen3-14b/record.json",
+     "safetensors": "~/kv_cache/weights/qwen3-1.7b__qwen3-14b/map.safetensors",
+     "bytes": 2684382336,
+     "kind": "local"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.25379617968980966,
+    "v": 0.6308579080487943
+   },
+   "stage1_nrmse_pooled": 0.4519297123237222,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": null,
+   "stage1_docs": "generic-mix-v1",
+   "stage1_center": false,
+   "stage2_base_kl": 0.31120197758078577,
+   "stage2_best_kl": 0.09890439307317138,
+   "stage2_best_step": 180,
+   "stage2_stopped_at": 200,
+   "stage2_trainable_params": 11796480,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-v1",
+   "stage2_n_heldout": 100,
+   "has_stage2": true,
+   "map_params": 671088640,
+   "map_dtypes": {
+    "F32": 671088640
+   },
+   "map_tensors": 80,
+   "receiver": "Qwen/Qwen3-14B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-21T19:11:54Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-14b",
+   "map_label": "sup1k_tok",
+   "digest": "7adb32a7acbe300b",
+   "run_key": "db6e19fc2ae6f738",
+   "sets": [
+    "S2"
+   ],
+   "n_outcome_rows": 8,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-14b/db6e19fc2ae6f738/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-14b/db6e19fc2ae6f738/map.safetensors",
+     "bytes": 4026560792,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.25011731229109724,
+    "v": 0.6062911899721337
+   },
+   "stage1_nrmse_pooled": 0.436375638877942,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": "embed_t_tm1",
+   "stage1_docs": "generic-mix-v1",
+   "stage1_center": false,
+   "stage2_base_kl": 0.2563078575022519,
+   "stage2_best_kl": 0.09744861637242139,
+   "stage2_best_step": 195,
+   "stage2_stopped_at": 215,
+   "stage2_trainable_params": 17039360,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-v1",
+   "stage2_n_heldout": 100,
+   "has_stage2": true,
+   "map_params": 1006632960,
+   "map_dtypes": {
+    "F32": 1006632960
+   },
+   "map_tensors": 80,
+   "receiver": "Qwen/Qwen3-14B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-23T15:44:19Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-32b",
+   "map_label": "sup1k",
+   "digest": "a8d3aeb8b436b4e8",
+   "run_key": "e60bb6e4a7abb8ec",
+   "sets": [
+    "S2"
+   ],
+   "n_outcome_rows": 8,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-32b/e60bb6e4a7abb8ec/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-32b/e60bb6e4a7abb8ec/map.safetensors",
+     "bytes": 4295010488,
+     "kind": "map"
+    },
+    {
+     "record": "~/kv_cache/weights/qwen3-1.7b__qwen3-32b/record.json",
+     "safetensors": "~/kv_cache/weights/qwen3-1.7b__qwen3-32b/map.safetensors",
+     "bytes": 4295010488,
+     "kind": "local"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.292525193420475,
+    "v": 0.672838571792471
+   },
+   "stage1_nrmse_pooled": 0.4835691138180237,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": null,
+   "stage1_docs": "generic-mix-v1",
+   "stage1_center": false,
+   "stage2_base_kl": 0.35347449336200953,
+   "stage2_best_kl": 0.11203102642670273,
+   "stage2_best_step": 150,
+   "stage2_stopped_at": 170,
+   "stage2_trainable_params": 18874368,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-v1",
+   "stage2_n_heldout": 100,
+   "has_stage2": true,
+   "map_params": 1073741824,
+   "map_dtypes": {
+    "F32": 1073741824
+   },
+   "map_tensors": 128,
+   "receiver": "Qwen/Qwen3-32B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-21T19:46:12Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-4b",
+   "map_label": "sup1k",
+   "digest": "abb3bd2a70310924",
+   "run_key": "fcc01761d72cd20a",
+   "sets": [
+    "S2"
+   ],
+   "n_outcome_rows": 10,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-4b/fcc01761d72cd20a/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-4b/fcc01761d72cd20a/map.safetensors",
+     "bytes": 2415944312,
+     "kind": "map"
+    },
+    {
+     "record": "~/kv_cache/weights/qwen3-1.7b__qwen3-4b/record.json",
+     "safetensors": "~/kv_cache/weights/qwen3-1.7b__qwen3-4b/map.safetensors",
+     "bytes": 2415944312,
+     "kind": "local"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.18580415201804965,
+    "v": 0.5710506204489041
+   },
+   "stage1_nrmse_pooled": 0.29076463559608606,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": null,
+   "stage1_docs": "generic-mix-v1",
+   "stage1_center": false,
+   "stage2_base_kl": 0.405958328936249,
+   "stage2_best_kl": 0.12864562786184253,
+   "stage2_best_step": 160,
+   "stage2_stopped_at": 180,
+   "stage2_trainable_params": 10616832,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-v1",
+   "stage2_n_heldout": 100,
+   "has_stage2": true,
+   "map_params": 603979776,
+   "map_dtypes": {
+    "F32": 603979776
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-4B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-21T19:04:27Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-4b",
+   "map_label": "sup1k_tok",
+   "digest": "dc1720f15b00fe7b",
+   "run_key": "f3c26691136f0d32",
+   "sets": [
+    "S2"
+   ],
+   "n_outcome_rows": 8,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-4b/f3c26691136f0d32/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-4b/f3c26691136f0d32/map.safetensors",
+     "bytes": 3623904928,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.1815631267599978,
+    "v": 0.5443336061449306
+   },
+   "stage1_nrmse_pooled": 0.2795356180284108,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": "embed_t_tm1",
+   "stage1_docs": "generic-mix-v1",
+   "stage1_center": false,
+   "stage2_base_kl": 0.34918095283210276,
+   "stage2_best_kl": 0.12898457932285964,
+   "stage2_best_step": 160,
+   "stage2_stopped_at": 180,
+   "stage2_trainable_params": 15335424,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-v1",
+   "stage2_n_heldout": 100,
+   "has_stage2": true,
+   "map_params": 905969664,
+   "map_dtypes": {
+    "F32": 905969664
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-4B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-23T08:02:48Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "mix2_mrcr_tok",
+   "digest": "32e752255f107ed9",
+   "run_key": "4f6b40e2f464e23f",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 5,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/4f6b40e2f464e23f/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/4f6b40e2f464e23f/map.safetensors",
+     "bytes": 3623904936,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19570765804103918,
+    "v": 0.5799253936932453
+   },
+   "stage1_nrmse_pooled": 0.3377118060332202,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": "embed_t_tm1",
+   "stage1_docs": "generic-mix-v4-qwen3",
+   "stage1_center": false,
+   "stage2_base_kl": 0.3613379205288044,
+   "stage2_best_kl": 0.12628429448232054,
+   "stage2_best_step": 120,
+   "stage2_stopped_at": 140,
+   "stage2_trainable_params": 15335424,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-mrcr-mix-v2-qwen3",
+   "stage2_n_heldout": 145,
+   "has_stage2": true,
+   "map_params": 905969664,
+   "map_dtypes": {
+    "F32": 905969664
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-24T11:06:13Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "mix_mrcr_tok",
+   "digest": "5948b0197f2d7c33",
+   "run_key": "38efe3d8ec3a256b",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 5,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/38efe3d8ec3a256b/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/38efe3d8ec3a256b/map.safetensors",
+     "bytes": 3623904936,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19570765804103918,
+    "v": 0.5799253936932453
+   },
+   "stage1_nrmse_pooled": 0.3377118060332202,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": "embed_t_tm1",
+   "stage1_docs": "generic-mix-v4-qwen3",
+   "stage1_center": false,
+   "stage2_base_kl": 0.3613379205288044,
+   "stage2_best_kl": 0.11425436010006174,
+   "stage2_best_step": 75,
+   "stage2_stopped_at": 95,
+   "stage2_trainable_params": 15335424,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-mrcr-mix-v1-qwen3",
+   "stage2_n_heldout": 145,
+   "has_stage2": true,
+   "map_params": 905969664,
+   "map_dtypes": {
+    "F32": 905969664
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-24T09:18:37Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "mix_mrcr_tok_r1",
+   "digest": "931c3450103fce27",
+   "run_key": "c3618cbb76223bff",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 5,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/c3618cbb76223bff/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/c3618cbb76223bff/map.safetensors",
+     "bytes": 3623904944,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19570765804103918,
+    "v": 0.5799253936932453
+   },
+   "stage1_nrmse_pooled": 0.3377118060332202,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": "embed_t_tm1",
+   "stage1_docs": "generic-mix-v4-qwen3",
+   "stage1_center": false,
+   "stage2_base_kl": 0.3613379205288044,
+   "stage2_best_kl": 0.12014428598742033,
+   "stage2_best_step": 85,
+   "stage2_stopped_at": 105,
+   "stage2_trainable_params": 15335424,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-mrcr-mix-v1-qwen3",
+   "stage2_n_heldout": 145,
+   "has_stage2": true,
+   "map_params": 905969664,
+   "map_dtypes": {
+    "F32": 905969664
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-24T10:48:08Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "s1_nu16",
+   "digest": "759a68eab61ef971",
+   "run_key": "7cc9338059d1baaf",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 1,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/7cc9338059d1baaf/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/7cc9338059d1baaf/map.safetensors",
+     "bytes": 4831868880,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19221500115894027,
+    "v": 0.5896721157982551
+   },
+   "stage1_nrmse_pooled": 0.34106028458259785,
+   "stage1_nu": 16,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": null,
+   "stage1_docs": "generic-mix-v1",
+   "stage1_center": false,
+   "stage2_base_kl": null,
+   "stage2_best_kl": null,
+   "stage2_best_step": null,
+   "stage2_stopped_at": null,
+   "stage2_trainable_params": null,
+   "stage2_trainable_slots": null,
+   "stage2_adapter": null,
+   "stage2_rank": null,
+   "stage2_prompts": null,
+   "stage2_n_heldout": null,
+   "has_stage2": false,
+   "map_params": 1207959552,
+   "map_dtypes": {
+    "F32": 1207959552
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-23T04:27:39Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "s1_nu28",
+   "digest": "00bc0af6482e7d8a",
+   "run_key": "7430ce1a71662a7d",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 1,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/7430ce1a71662a7d/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/7430ce1a71662a7d/map.safetensors",
+     "bytes": 8455756664,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19108763117598543,
+    "v": 0.5654851399787264
+   },
+   "stage1_nrmse_pooled": 0.3299455059951946,
+   "stage1_nu": 28,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": null,
+   "stage1_docs": "generic-mix-v1",
+   "stage1_center": false,
+   "stage2_base_kl": null,
+   "stage2_best_kl": null,
+   "stage2_best_step": null,
+   "stage2_stopped_at": null,
+   "stage2_trainable_params": null,
+   "stage2_trainable_slots": null,
+   "stage2_adapter": null,
+   "stage2_rank": null,
+   "stage2_prompts": null,
+   "stage2_n_heldout": null,
+   "has_stage2": false,
+   "map_params": 2113929216,
+   "map_dtypes": {
+    "F32": 2113929216
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-23T04:27:52Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "s1_nu8",
+   "digest": "dcea45935173e259",
+   "run_key": "7f4ba2c16bf49250",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 1,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/7f4ba2c16bf49250/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/7f4ba2c16bf49250/map.safetensors",
+     "bytes": 2415943392,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19639233770688322,
+    "v": 0.6029525040534668
+   },
+   "stage1_nrmse_pooled": 0.34867331176070115,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": null,
+   "stage1_docs": "generic-mix-v1",
+   "stage1_center": false,
+   "stage2_base_kl": null,
+   "stage2_best_kl": null,
+   "stage2_best_step": null,
+   "stage2_stopped_at": null,
+   "stage2_trainable_params": null,
+   "stage2_trainable_slots": null,
+   "stage2_adapter": null,
+   "stage2_rank": null,
+   "stage2_prompts": null,
+   "stage2_n_heldout": null,
+   "has_stage2": false,
+   "map_params": 603979776,
+   "map_dtypes": {
+    "F32": 603979776
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-23T04:28:21Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "s1_retr",
+   "digest": "9bc9e38a4f1b7e7b",
+   "run_key": "3d74668ec2e5c427",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 1,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/3d74668ec2e5c427/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/3d74668ec2e5c427/map.safetensors",
+     "bytes": 2415943400,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.1994855550598016,
+    "v": 0.604398792323131
+   },
+   "stage1_nrmse_pooled": 0.3506823268746402,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": null,
+   "stage1_docs": "generic-mix-v1-retr",
+   "stage1_center": false,
+   "stage2_base_kl": null,
+   "stage2_best_kl": null,
+   "stage2_best_step": null,
+   "stage2_stopped_at": null,
+   "stage2_trainable_params": null,
+   "stage2_trainable_slots": null,
+   "stage2_adapter": null,
+   "stage2_rank": null,
+   "stage2_prompts": null,
+   "stage2_n_heldout": null,
+   "has_stage2": false,
+   "map_params": 603979776,
+   "map_dtypes": {
+    "F32": 603979776
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-23T04:34:58Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "s1_tok",
+   "digest": "711412db9c5ee570",
+   "run_key": "d71811be55fe0340",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 1,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/d71811be55fe0340/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/d71811be55fe0340/map.safetensors",
+     "bytes": 3623904008,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19273894536623007,
+    "v": 0.5750449112277456
+   },
+   "stage1_nrmse_pooled": 0.33484451020111555,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": "embed_t_tm1",
+   "stage1_docs": "generic-mix-v1",
+   "stage1_center": false,
+   "stage2_base_kl": null,
+   "stage2_best_kl": null,
+   "stage2_best_step": null,
+   "stage2_stopped_at": null,
+   "stage2_trainable_params": null,
+   "stage2_trainable_slots": null,
+   "stage2_adapter": null,
+   "stage2_rank": null,
+   "stage2_prompts": null,
+   "stage2_n_heldout": null,
+   "has_stage2": false,
+   "map_params": 905969664,
+   "map_dtypes": {
+    "F32": 905969664
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-23T06:07:22Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "s1_tok",
+   "digest": "cc9e4c98798f3d95",
+   "run_key": "0403df6ab37ae60c",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 4,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/0403df6ab37ae60c/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/0403df6ab37ae60c/map.safetensors",
+     "bytes": 3623904016,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19570765804103918,
+    "v": 0.5799253936932453
+   },
+   "stage1_nrmse_pooled": 0.3377118060332202,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": "embed_t_tm1",
+   "stage1_docs": "generic-mix-v4-qwen3",
+   "stage1_center": false,
+   "stage2_base_kl": null,
+   "stage2_best_kl": null,
+   "stage2_best_step": null,
+   "stage2_stopped_at": null,
+   "stage2_trainable_params": null,
+   "stage2_trainable_slots": null,
+   "stage2_adapter": null,
+   "stage2_rank": null,
+   "stage2_prompts": null,
+   "stage2_n_heldout": null,
+   "has_stage2": false,
+   "map_params": 905969664,
+   "map_dtypes": {
+    "F32": 905969664
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-24T04:57:23Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "s1_tokwin",
+   "digest": "f6eada09ba52edb7",
+   "run_key": "0ae1d01430edf9d7",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 1,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/0ae1d01430edf9d7/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/0ae1d01430edf9d7/map.safetensors",
+     "bytes": 5435843568,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19360417167267943,
+    "v": 0.5788344481103483
+   },
+   "stage1_nrmse_pooled": 0.3368777233162705,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": "embed_win",
+   "stage1_docs": "generic-mix-v1",
+   "stage1_center": false,
+   "stage2_base_kl": null,
+   "stage2_best_kl": null,
+   "stage2_best_step": null,
+   "stage2_stopped_at": null,
+   "stage2_trainable_params": null,
+   "stage2_trainable_slots": null,
+   "stage2_adapter": null,
+   "stage2_rank": null,
+   "stage2_prompts": null,
+   "stage2_n_heldout": null,
+   "has_stage2": false,
+   "map_params": 1358954496,
+   "map_dtypes": {
+    "F32": 1358954496
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-23T08:45:59Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "sup1k",
+   "digest": "117432832b6d74f1",
+   "run_key": "b4a815310ea6c8ab",
+   "sets": [
+    "S1",
+    "S2"
+   ],
+   "n_outcome_rows": 26,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/b4a815310ea6c8ab/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/b4a815310ea6c8ab/map.safetensors",
+     "bytes": 2415944312,
+     "kind": "map"
+    },
+    {
+     "record": "~/kv_cache/weights/qwen3-1.7b__qwen3-8b/record.json",
+     "safetensors": "~/kv_cache/weights/qwen3-1.7b__qwen3-8b/map.safetensors",
+     "bytes": 2415944312,
+     "kind": "local"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.1963975755785438,
+    "v": 0.6029280456503142
+   },
+   "stage1_nrmse_pooled": 0.34866531608069445,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": null,
+   "stage1_docs": "generic-mix-v1",
+   "stage1_center": false,
+   "stage2_base_kl": 0.31273556753993037,
+   "stage2_best_kl": 0.1068710300233215,
+   "stage2_best_step": 150,
+   "stage2_stopped_at": 170,
+   "stage2_trainable_params": 10616832,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-v1",
+   "stage2_n_heldout": 100,
+   "has_stage2": true,
+   "map_params": 603979776,
+   "map_dtypes": {
+    "F32": 603979776
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-21T19:10:29Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "sup1k_L32k",
+   "digest": "a87342887a3e44da",
+   "run_key": "7c054374dde398f9",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 2,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/7c054374dde398f9/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/7c054374dde398f9/map.safetensors",
+     "bytes": 2415944328,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19639233770688322,
+    "v": 0.6029525040534668
+   },
+   "stage1_nrmse_pooled": 0.34867331176070115,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": null,
+   "stage1_docs": "generic-mix-v1",
+   "stage1_center": false,
+   "stage2_base_kl": 0.2970899255946279,
+   "stage2_best_kl": 0.10017805109731853,
+   "stage2_best_step": 140,
+   "stage2_stopped_at": 160,
+   "stage2_trainable_params": 10616832,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-L32k-qwen3-v1",
+   "stage2_n_heldout": 100,
+   "has_stage2": true,
+   "map_params": 603979776,
+   "map_dtypes": {
+    "F32": 603979776
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-23T02:49:04Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "sup1k_copy",
+   "digest": "86acf9e2092f54b4",
+   "run_key": "ee031399974db466",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 2,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/ee031399974db466/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/ee031399974db466/map.safetensors",
+     "bytes": 2415944312,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19639233770688322,
+    "v": 0.6029525040534668
+   },
+   "stage1_nrmse_pooled": 0.34867331176070115,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": null,
+   "stage1_docs": "generic-mix-v1",
+   "stage1_center": false,
+   "stage2_base_kl": 0.5724940485224641,
+   "stage2_best_kl": 0.1309438493937768,
+   "stage2_best_step": 130,
+   "stage2_stopped_at": 150,
+   "stage2_trainable_params": 10616832,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-copy-qwen3-v1",
+   "stage2_n_heldout": 145,
+   "has_stage2": true,
+   "map_params": 603979776,
+   "map_dtypes": {
+    "F32": 603979776
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-23T05:53:21Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "sup1k_copy_mapq",
+   "digest": "54af0492772af06c",
+   "run_key": "efd0443004be47ab",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 2,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/efd0443004be47ab/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/efd0443004be47ab/map.safetensors",
+     "bytes": 2415944328,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19639233770688322,
+    "v": 0.6029525040534668
+   },
+   "stage1_nrmse_pooled": 0.34867331176070115,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": null,
+   "stage1_docs": "generic-mix-v1",
+   "stage1_center": false,
+   "stage2_base_kl": 0.6453566750575757,
+   "stage2_best_kl": 0.13058737223518305,
+   "stage2_best_step": 145,
+   "stage2_stopped_at": 165,
+   "stage2_trainable_params": 10616832,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-copy-qwen3-v1",
+   "stage2_n_heldout": 145,
+   "has_stage2": true,
+   "map_params": 603979776,
+   "map_dtypes": {
+    "F32": 603979776
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-23T05:53:56Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "sup1k_copykl",
+   "digest": "47c4fb8f50cdf112",
+   "run_key": "604ad30bf4fbcec8",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 2,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/604ad30bf4fbcec8/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/604ad30bf4fbcec8/map.safetensors",
+     "bytes": 2415944352,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19639233770688322,
+    "v": 0.6029525040534668
+   },
+   "stage1_nrmse_pooled": 0.34867331176070115,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": null,
+   "stage1_docs": "generic-mix-v1",
+   "stage1_center": false,
+   "stage2_base_kl": 0.32632037479430437,
+   "stage2_best_kl": 0.09741267409175634,
+   "stage2_best_step": 125,
+   "stage2_stopped_at": 145,
+   "stage2_trainable_params": 10616832,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-v1",
+   "stage2_n_heldout": 100,
+   "has_stage2": true,
+   "map_params": 603979776,
+   "map_dtypes": {
+    "F32": 603979776
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-23T05:20:21Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "sup1k_nu16",
+   "digest": "cf484c06584a159d",
+   "run_key": "8c1f2fd673a797bc",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 2,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/8c1f2fd673a797bc/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/8c1f2fd673a797bc/map.safetensors",
+     "bytes": 4831869800,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19221500115894027,
+    "v": 0.5896721157982551
+   },
+   "stage1_nrmse_pooled": 0.34106028458259785,
+   "stage1_nu": 16,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": null,
+   "stage1_docs": "generic-mix-v1",
+   "stage1_center": false,
+   "stage2_base_kl": 0.2594063491933048,
+   "stage2_best_kl": 0.11291998445987701,
+   "stage2_best_step": 95,
+   "stage2_stopped_at": 115,
+   "stage2_trainable_params": 20054016,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-v1",
+   "stage2_n_heldout": 100,
+   "has_stage2": true,
+   "map_params": 1207959552,
+   "map_dtypes": {
+    "F32": 1207959552
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-23T04:44:13Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "sup1k_nu28",
+   "digest": "054f90de9085ff70",
+   "run_key": "090968b152091da8",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 2,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/090968b152091da8/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/090968b152091da8/map.safetensors",
+     "bytes": 8455757592,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19108763117598543,
+    "v": 0.5654851399787264
+   },
+   "stage1_nrmse_pooled": 0.3299455059951946,
+   "stage1_nu": 28,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": null,
+   "stage1_docs": "generic-mix-v1",
+   "stage1_center": false,
+   "stage2_base_kl": 0.23284300381317735,
+   "stage2_best_kl": 0.1295740966219455,
+   "stage2_best_step": 25,
+   "stage2_stopped_at": 45,
+   "stage2_trainable_params": 34209792,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-v1",
+   "stage2_n_heldout": 100,
+   "has_stage2": true,
+   "map_params": 2113929216,
+   "map_dtypes": {
+    "F32": 2113929216
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-23T04:42:08Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "sup1k_qnative",
+   "digest": "91e7cab0cc012ae0",
+   "run_key": "27fbffb1f7a68882",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 2,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/27fbffb1f7a68882/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/27fbffb1f7a68882/map.safetensors",
+     "bytes": 2415944304,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19639233770688322,
+    "v": 0.6029525040534668
+   },
+   "stage1_nrmse_pooled": 0.34867331176070115,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": null,
+   "stage1_docs": "generic-mix-v1",
+   "stage1_center": false,
+   "stage2_base_kl": 0.3097451154887676,
+   "stage2_best_kl": 0.1038554900791496,
+   "stage2_best_step": 120,
+   "stage2_stopped_at": 140,
+   "stage2_trainable_params": 10616832,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-v1",
+   "stage2_n_heldout": 100,
+   "has_stage2": true,
+   "map_params": 603979776,
+   "map_dtypes": {
+    "F32": 603979776
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-23T05:22:50Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "sup1k_qnative_copykl",
+   "digest": "a095bfb3fb55cb1f",
+   "run_key": "761ce675e2116f6d",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 2,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/761ce675e2116f6d/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/761ce675e2116f6d/map.safetensors",
+     "bytes": 2415944352,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19639233770688322,
+    "v": 0.6029525040534668
+   },
+   "stage1_nrmse_pooled": 0.34867331176070115,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": null,
+   "stage1_docs": "generic-mix-v1",
+   "stage1_center": false,
+   "stage2_base_kl": 0.32813848260790107,
+   "stage2_best_kl": 0.10332081144209951,
+   "stage2_best_step": 70,
+   "stage2_stopped_at": 90,
+   "stage2_trainable_params": 10616832,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-v1",
+   "stage2_n_heldout": 100,
+   "has_stage2": true,
+   "map_params": 603979776,
+   "map_dtypes": {
+    "F32": 603979776
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-23T05:24:20Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "sup1k_retr",
+   "digest": "32277cc9b0749bd3",
+   "run_key": "fefb06ac7646da7e",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 2,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/fefb06ac7646da7e/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/fefb06ac7646da7e/map.safetensors",
+     "bytes": 2415944328,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19639233770688322,
+    "v": 0.6029525040534668
+   },
+   "stage1_nrmse_pooled": 0.34867331176070115,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": null,
+   "stage1_docs": "generic-mix-v1",
+   "stage1_center": false,
+   "stage2_base_kl": 0.5998526125991096,
+   "stage2_best_kl": 0.18304918608628212,
+   "stage2_best_step": 40,
+   "stage2_stopped_at": 60,
+   "stage2_trainable_params": 10616832,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-retr-qwen3-v1",
+   "stage2_n_heldout": 120,
+   "has_stage2": true,
+   "map_params": 603979776,
+   "map_dtypes": {
+    "F32": 603979776
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-23T04:44:44Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "sup1k_retr",
+   "digest": "a974dc4f61864996",
+   "run_key": "6d0a686d0106105c",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 2,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/6d0a686d0106105c/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/6d0a686d0106105c/map.safetensors",
+     "bytes": 2415944328,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19639233770688322,
+    "v": 0.6029525040534668
+   },
+   "stage1_nrmse_pooled": 0.34867331176070115,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": null,
+   "stage1_docs": "generic-mix-v1",
+   "stage1_center": false,
+   "stage2_base_kl": 0.6314073579696318,
+   "stage2_best_kl": 0.1599266988846163,
+   "stage2_best_step": 75,
+   "stage2_stopped_at": 95,
+   "stage2_trainable_params": 10616832,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-retr-qwen3-v1",
+   "stage2_n_heldout": 120,
+   "has_stage2": true,
+   "map_params": 603979776,
+   "map_dtypes": {
+    "F32": 603979776
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-23T04:07:15Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "sup1k_retr_both",
+   "digest": "3364a8594374dcdf",
+   "run_key": "3ff33e12fa0076f1",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 2,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/3ff33e12fa0076f1/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/3ff33e12fa0076f1/map.safetensors",
+     "bytes": 2415944336,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.1994855550598016,
+    "v": 0.604398792323131
+   },
+   "stage1_nrmse_pooled": 0.3506823268746402,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": null,
+   "stage1_docs": "generic-mix-v1-retr",
+   "stage1_center": false,
+   "stage2_base_kl": 0.5806289939830701,
+   "stage2_best_kl": 0.17475662829043964,
+   "stage2_best_step": 40,
+   "stage2_stopped_at": 60,
+   "stage2_trainable_params": 10616832,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-retr-qwen3-v1",
+   "stage2_n_heldout": 120,
+   "has_stage2": true,
+   "map_params": 603979776,
+   "map_dtypes": {
+    "F32": 603979776
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-23T04:46:20Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "sup1k_retr_qnative",
+   "digest": "2e9c67f67f863225",
+   "run_key": "10527166309bf5b0",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 2,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/10527166309bf5b0/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/10527166309bf5b0/map.safetensors",
+     "bytes": 2415944320,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19639233770688322,
+    "v": 0.6029525040534668
+   },
+   "stage1_nrmse_pooled": 0.34867331176070115,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": null,
+   "stage1_docs": "generic-mix-v1",
+   "stage1_center": false,
+   "stage2_base_kl": 0.4895721477922052,
+   "stage2_best_kl": 0.1540180187517156,
+   "stage2_best_step": 70,
+   "stage2_stopped_at": 90,
+   "stage2_trainable_params": 10616832,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-retr-qwen3-v1",
+   "stage2_n_heldout": 120,
+   "has_stage2": true,
+   "map_params": 603979776,
+   "map_dtypes": {
+    "F32": 603979776
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-23T05:14:08Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "sup1k_retr_qnative_copykl",
+   "digest": "9ca075da4f8b7a4b",
+   "run_key": "658b3c8963da40de",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 2,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/658b3c8963da40de/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/658b3c8963da40de/map.safetensors",
+     "bytes": 2415944368,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19639233770688322,
+    "v": 0.6029525040534668
+   },
+   "stage1_nrmse_pooled": 0.34867331176070115,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": null,
+   "stage1_docs": "generic-mix-v1",
+   "stage1_center": false,
+   "stage2_base_kl": 0.5606562961048136,
+   "stage2_best_kl": 0.13060448782828946,
+   "stage2_best_step": 75,
+   "stage2_stopped_at": 95,
+   "stage2_trainable_params": 10616832,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-retr-qwen3-v1",
+   "stage2_n_heldout": 120,
+   "has_stage2": true,
+   "map_params": 603979776,
+   "map_dtypes": {
+    "F32": 603979776
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-23T05:22:02Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "sup1k_s1retr",
+   "digest": "48aaaab7060b6d13",
+   "run_key": "105deff4177cc6e2",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 2,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/105deff4177cc6e2/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/105deff4177cc6e2/map.safetensors",
+     "bytes": 2415944320,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.1994855550598016,
+    "v": 0.604398792323131
+   },
+   "stage1_nrmse_pooled": 0.3506823268746402,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": null,
+   "stage1_docs": "generic-mix-v1-retr",
+   "stage1_center": false,
+   "stage2_base_kl": 0.3145294286683202,
+   "stage2_best_kl": 0.108042809702456,
+   "stage2_best_step": 120,
+   "stage2_stopped_at": 140,
+   "stage2_trainable_params": 10616832,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-v1",
+   "stage2_n_heldout": 100,
+   "has_stage2": true,
+   "map_params": 603979776,
+   "map_dtypes": {
+    "F32": 603979776
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-23T04:42:48Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "sup1k_tok",
+   "digest": "9bbf03d7a308c142",
+   "run_key": "24654e95301fd405",
+   "sets": [
+    "S1",
+    "S3"
+   ],
+   "n_outcome_rows": 24,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/24654e95301fd405/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/24654e95301fd405/map.safetensors",
+     "bytes": 3623904936,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19570765804103918,
+    "v": 0.5799253936932453
+   },
+   "stage1_nrmse_pooled": 0.3377118060332202,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": "embed_t_tm1",
+   "stage1_docs": "generic-mix-v4-qwen3",
+   "stage1_center": false,
+   "stage2_base_kl": 0.258144293349081,
+   "stage2_best_kl": 0.11756687173231815,
+   "stage2_best_step": 55,
+   "stage2_stopped_at": 75,
+   "stage2_trainable_params": 15335424,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-v4-qwen3",
+   "stage2_n_heldout": 120,
+   "has_stage2": true,
+   "map_params": 905969664,
+   "map_dtypes": {
+    "F32": 905969664
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-24T04:47:43Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "sup1k_tok",
+   "digest": "ff2ba96add1d2a60",
+   "run_key": "55f4f2717a3a09f3",
+   "sets": [
+    "S1",
+    "S2"
+   ],
+   "n_outcome_rows": 20,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/55f4f2717a3a09f3/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/55f4f2717a3a09f3/map.safetensors",
+     "bytes": 3623904928,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19273894536623007,
+    "v": 0.5750449112277456
+   },
+   "stage1_nrmse_pooled": 0.33484451020111555,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": "embed_t_tm1",
+   "stage1_docs": "generic-mix-v1",
+   "stage1_center": false,
+   "stage2_base_kl": 0.2635109555162489,
+   "stage2_best_kl": 0.10743270327337086,
+   "stage2_best_step": 95,
+   "stage2_stopped_at": 115,
+   "stage2_trainable_params": 15335424,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-v1",
+   "stage2_n_heldout": 100,
+   "has_stage2": true,
+   "map_params": 905969664,
+   "map_dtypes": {
+    "F32": 905969664
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-23T06:14:44Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "sup1k_tok_attn",
+   "digest": "1d1f68b48541e6cf",
+   "run_key": "7dfacc9b9dc0c789",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 4,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/7dfacc9b9dc0c789/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/7dfacc9b9dc0c789/map.safetensors",
+     "bytes": 3623905008,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19273894536623007,
+    "v": 0.5750449112277456
+   },
+   "stage1_nrmse_pooled": 0.33484451020111555,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": "embed_t_tm1",
+   "stage1_docs": "generic-mix-v1",
+   "stage1_center": false,
+   "stage2_base_kl": 0.2635109449364245,
+   "stage2_best_kl": 0.10899243723601103,
+   "stage2_best_step": 95,
+   "stage2_stopped_at": 115,
+   "stage2_trainable_params": 15335424,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-v1",
+   "stage2_n_heldout": 100,
+   "has_stage2": true,
+   "map_params": 905969664,
+   "map_dtypes": {
+    "F32": 905969664
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-23T08:46:01Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "sup1k_tok_chain",
+   "digest": "219818799f1d0832",
+   "run_key": "933e97c034793196",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 4,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/933e97c034793196/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/933e97c034793196/map.safetensors",
+     "bytes": 3623904944,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19273894536623007,
+    "v": 0.5750449112277456
+   },
+   "stage1_nrmse_pooled": 0.33484451020111555,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": "embed_t_tm1",
+   "stage1_docs": "generic-mix-v1",
+   "stage1_center": false,
+   "stage2_base_kl": 0.5238252027003572,
+   "stage2_best_kl": 0.15950325883693936,
+   "stage2_best_step": 100,
+   "stage2_stopped_at": 120,
+   "stage2_trainable_params": 15335424,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-chain-qwen3-v1",
+   "stage2_n_heldout": 129,
+   "has_stage2": true,
+   "map_params": 905969664,
+   "map_dtypes": {
+    "F32": 905969664
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-23T15:32:26Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "sup1k_tok_copy",
+   "digest": "49c4d2e432faf563",
+   "run_key": "d152afaad48aaeee",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 8,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/d152afaad48aaeee/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/d152afaad48aaeee/map.safetensors",
+     "bytes": 3623904936,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19273894536623007,
+    "v": 0.5750449112277456
+   },
+   "stage1_nrmse_pooled": 0.33484451020111555,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": "embed_t_tm1",
+   "stage1_docs": "generic-mix-v1",
+   "stage1_center": false,
+   "stage2_base_kl": 0.46331546530127526,
+   "stage2_best_kl": 0.10870657034282541,
+   "stage2_best_step": 150,
+   "stage2_stopped_at": 170,
+   "stage2_trainable_params": 15335424,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-copy-qwen3-v1",
+   "stage2_n_heldout": 145,
+   "has_stage2": true,
+   "map_params": 905969664,
+   "map_dtypes": {
+    "F32": 905969664
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-23T06:16:10Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "sup1k_tok_copy_r64",
+   "digest": "aee5d12817cf0625",
+   "run_key": "1c6f9281dc56168e",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 4,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/1c6f9281dc56168e/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/1c6f9281dc56168e/map.safetensors",
+     "bytes": 3623904936,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19273894536623007,
+    "v": 0.5750449112277456
+   },
+   "stage1_nrmse_pooled": 0.33484451020111555,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": "embed_t_tm1",
+   "stage1_docs": "generic-mix-v1",
+   "stage1_center": false,
+   "stage2_base_kl": 0.4633154803052031,
+   "stage2_best_kl": 0.1488638953209437,
+   "stage2_best_step": 30,
+   "stage2_stopped_at": 50,
+   "stage2_trainable_params": 61341696,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 64,
+   "stage2_prompts": "generic-selfstudy-copy-qwen3-v1",
+   "stage2_n_heldout": 145,
+   "has_stage2": true,
+   "map_params": 905969664,
+   "map_dtypes": {
+    "F32": 905969664
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-23T15:18:37Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "sup1k_tok_r1",
+   "digest": "7d94eca50f536a27",
+   "run_key": "5288e4caa45f1d26",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 5,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/5288e4caa45f1d26/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/5288e4caa45f1d26/map.safetensors",
+     "bytes": 3623904936,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19570765804103918,
+    "v": 0.5799253936932453
+   },
+   "stage1_nrmse_pooled": 0.3377118060332202,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": "embed_t_tm1",
+   "stage1_docs": "generic-mix-v4-qwen3",
+   "stage1_center": false,
+   "stage2_base_kl": 0.258144293349081,
+   "stage2_best_kl": 0.11869065779416511,
+   "stage2_best_step": 55,
+   "stage2_stopped_at": 75,
+   "stage2_trainable_params": 15335424,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-v4-qwen3",
+   "stage2_n_heldout": 120,
+   "has_stage2": true,
+   "map_params": 905969664,
+   "map_dtypes": {
+    "F32": 905969664
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-24T09:18:33Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "sup1k_tok_r1",
+   "digest": "ab72e24ab47068ca",
+   "run_key": "084a5fd306fb62a7",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 8,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/084a5fd306fb62a7/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/084a5fd306fb62a7/map.safetensors",
+     "bytes": 3623904936,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19273894536623007,
+    "v": 0.5750449112277456
+   },
+   "stage1_nrmse_pooled": 0.33484451020111555,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": "embed_t_tm1",
+   "stage1_docs": "generic-mix-v1",
+   "stage1_center": false,
+   "stage2_base_kl": 0.2635109449364245,
+   "stage2_best_kl": 0.10777894272468984,
+   "stage2_best_step": 95,
+   "stage2_stopped_at": 115,
+   "stage2_trainable_params": 15335424,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-v1",
+   "stage2_n_heldout": 100,
+   "has_stage2": true,
+   "map_params": 905969664,
+   "map_dtypes": {
+    "F32": 905969664
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-23T06:45:04Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "sup1k_tok_r64",
+   "digest": "6090035e8ad3625c",
+   "run_key": "79626f1452fde29b",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 4,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/79626f1452fde29b/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/79626f1452fde29b/map.safetensors",
+     "bytes": 3623904936,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19273894536623007,
+    "v": 0.5750449112277456
+   },
+   "stage1_nrmse_pooled": 0.33484451020111555,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": "embed_t_tm1",
+   "stage1_docs": "generic-mix-v1",
+   "stage1_center": false,
+   "stage2_base_kl": 0.2635109397210181,
+   "stage2_best_kl": 0.1147608856856823,
+   "stage2_best_step": 60,
+   "stage2_stopped_at": 80,
+   "stage2_trainable_params": 61341696,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 64,
+   "stage2_prompts": "generic-selfstudy-v1",
+   "stage2_n_heldout": 100,
+   "has_stage2": true,
+   "map_params": 905969664,
+   "map_dtypes": {
+    "F32": 905969664
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-23T15:23:14Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "sup1k_tok_rc",
+   "digest": "fdf6de6c0b4fa65a",
+   "run_key": "549d0f971aad2e8d",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 5,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/549d0f971aad2e8d/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/549d0f971aad2e8d/map.safetensors",
+     "bytes": 3623904944,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19570765804103918,
+    "v": 0.5799253936932453
+   },
+   "stage1_nrmse_pooled": 0.3377118060332202,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": "embed_t_tm1",
+   "stage1_docs": "generic-mix-v4-qwen3",
+   "stage1_center": false,
+   "stage2_base_kl": 0.2672562262242926,
+   "stage2_best_kl": 0.10910651842464826,
+   "stage2_best_step": 60,
+   "stage2_stopped_at": 80,
+   "stage2_trainable_params": 15335424,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-v4rc-qwen3",
+   "stage2_n_heldout": 140,
+   "has_stage2": true,
+   "map_params": 905969664,
+   "map_dtypes": {
+    "F32": 905969664
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-24T09:13:27Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "sup1k_tokwin",
+   "digest": "e1a7b154052b4b6b",
+   "run_key": "dd63fffb32af4986",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 4,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/dd63fffb32af4986/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/dd63fffb32af4986/map.safetensors",
+     "bytes": 5435844488,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19360417167267943,
+    "v": 0.5788344481103483
+   },
+   "stage1_nrmse_pooled": 0.3368777233162705,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": "embed_win",
+   "stage1_docs": "generic-mix-v1",
+   "stage1_center": false,
+   "stage2_base_kl": 0.2600445570424199,
+   "stage2_best_kl": 0.10987974630668759,
+   "stage2_best_step": 95,
+   "stage2_stopped_at": 115,
+   "stage2_trainable_params": 22413312,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-v1",
+   "stage2_n_heldout": 100,
+   "has_stage2": true,
+   "map_params": 1358954496,
+   "map_dtypes": {
+    "F32": 1358954496
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-23T08:52:12Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "task_mrcr_tok",
+   "digest": "95c484558d4e6534",
+   "run_key": "42821549027e0c5b",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 5,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/42821549027e0c5b/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/42821549027e0c5b/map.safetensors",
+     "bytes": 3623904928,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19570765804103918,
+    "v": 0.5799253936932453
+   },
+   "stage1_nrmse_pooled": 0.3377118060332202,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": "embed_t_tm1",
+   "stage1_docs": "generic-mix-v4-qwen3",
+   "stage1_center": false,
+   "stage2_base_kl": 0.8549450492858887,
+   "stage2_best_kl": 0.031228518690913917,
+   "stage2_best_step": 60,
+   "stage2_stopped_at": 80,
+   "stage2_trainable_params": 15335424,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "task-mrcr-v2-qwen3",
+   "stage2_n_heldout": 25,
+   "has_stage2": true,
+   "map_params": 905969664,
+   "map_dtypes": {
+    "F32": 905969664
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-24T08:22:07Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "task_mrcr_tok_c64",
+   "digest": "596b2e95ae3f88b0",
+   "run_key": "0bad8741599e5193",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 5,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/0bad8741599e5193/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/0bad8741599e5193/map.safetensors",
+     "bytes": 3623904936,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19570765804103918,
+    "v": 0.5799253936932453
+   },
+   "stage1_nrmse_pooled": 0.3377118060332202,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": "embed_t_tm1",
+   "stage1_docs": "generic-mix-v4-qwen3",
+   "stage1_center": false,
+   "stage2_base_kl": 0.7950848925113678,
+   "stage2_best_kl": 0.07773515593260527,
+   "stage2_best_step": 55,
+   "stage2_stopped_at": 75,
+   "stage2_trainable_params": 15335424,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "task-mrcr-v2-qwen3",
+   "stage2_n_heldout": 25,
+   "has_stage2": true,
+   "map_params": 905969664,
+   "map_dtypes": {
+    "F32": 905969664
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-24T08:49:34Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "task_mrcr_tok_r1",
+   "digest": "bbd69f1724039eb0",
+   "run_key": "aa889993906bc568",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 5,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/aa889993906bc568/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/aa889993906bc568/map.safetensors",
+     "bytes": 3623904936,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19570765804103918,
+    "v": 0.5799253936932453
+   },
+   "stage1_nrmse_pooled": 0.3377118060332202,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": "embed_t_tm1",
+   "stage1_docs": "generic-mix-v4-qwen3",
+   "stage1_center": false,
+   "stage2_base_kl": 0.8549450492858887,
+   "stage2_best_kl": 0.03206913840025663,
+   "stage2_best_step": 65,
+   "stage2_stopped_at": 85,
+   "stage2_trainable_params": 15335424,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "task-mrcr-v2-qwen3",
+   "stage2_n_heldout": 25,
+   "has_stage2": true,
+   "map_params": 905969664,
+   "map_dtypes": {
+    "F32": 905969664
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-24T09:19:37Z"
+  },
+  {
+   "pair": "qwen3-1.7b__qwen3-8b",
+   "map_label": "task_mrcr_tok_r64",
+   "digest": "3740a8f3db041b81",
+   "run_key": "031370b17c2670e8",
+   "sets": [
+    "S1"
+   ],
+   "n_outcome_rows": 5,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/031370b17c2670e8/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-1.7b__qwen3-8b/031370b17c2670e8/map.safetensors",
+     "bytes": 3623904936,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.19570765804103918,
+    "v": 0.5799253936932453
+   },
+   "stage1_nrmse_pooled": 0.3377118060332202,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": "embed_t_tm1",
+   "stage1_docs": "generic-mix-v4-qwen3",
+   "stage1_center": false,
+   "stage2_base_kl": 0.8195956856012344,
+   "stage2_best_kl": 0.04430463619530201,
+   "stage2_best_step": 55,
+   "stage2_stopped_at": 75,
+   "stage2_trainable_params": 61341696,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 64,
+   "stage2_prompts": "task-mrcr-v2-qwen3",
+   "stage2_n_heldout": 25,
+   "has_stage2": true,
+   "map_params": 905969664,
+   "map_dtypes": {
+    "F32": 905969664
+   },
+   "map_tensors": 72,
+   "receiver": "Qwen/Qwen3-8B",
+   "source": "Qwen/Qwen3-1.7B",
+   "trained": "2026-10-24T08:47:59Z"
+  },
+  {
+   "pair": "qwen3-4b__qwen3-32b",
+   "map_label": "sup1k",
+   "digest": "9e0a12f25cc92a3b",
+   "run_key": "dbab91b08bfac8a3",
+   "sets": [
+    "S3"
+   ],
+   "n_outcome_rows": 8,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-4b__qwen3-32b/dbab91b08bfac8a3/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-4b__qwen3-32b/dbab91b08bfac8a3/map.safetensors",
+     "bytes": 4295010560,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.27876183335500226,
+    "v": 0.6542921816041156
+   },
+   "stage1_nrmse_pooled": 0.46819629494407367,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": null,
+   "stage1_docs": "generic-mix-v1",
+   "stage1_center": false,
+   "stage2_base_kl": 0.2633421165402979,
+   "stage2_best_kl": 0.08581184642389417,
+   "stage2_best_step": 80,
+   "stage2_stopped_at": 100,
+   "stage2_trainable_params": 18874368,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-v1",
+   "stage2_n_heldout": 100,
+   "has_stage2": true,
+   "map_params": 1073741824,
+   "map_dtypes": {
+    "F32": 1073741824
+   },
+   "map_tensors": 128,
+   "receiver": "Qwen/Qwen3-32B",
+   "source": "Qwen/Qwen3-4B",
+   "trained": "2026-10-23T23:46:11Z"
+  },
+  {
+   "pair": "qwen3-4b__qwen3-32b",
+   "map_label": "sup1k_tok",
+   "digest": "72447e6564816aa0",
+   "run_key": "22f25d9dc99e5f2b",
+   "sets": [
+    "S3"
+   ],
+   "n_outcome_rows": 8,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-4b__qwen3-32b/22f25d9dc99e5f2b/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-4b__qwen3-32b/22f25d9dc99e5f2b/map.safetensors",
+     "bytes": 6979366976,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.27411611428990534,
+    "v": 0.6294629096216946
+   },
+   "stage1_nrmse_pooled": 0.45255320669282495,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": "embed_t_tm1",
+   "stage1_docs": "generic-mix-v1",
+   "stage1_center": false,
+   "stage2_base_kl": 0.25007497645914556,
+   "stage2_best_kl": 0.08936273442581295,
+   "stage2_best_step": 160,
+   "stage2_stopped_at": 180,
+   "stage2_trainable_params": 29360128,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-v1",
+   "stage2_n_heldout": 100,
+   "has_stage2": true,
+   "map_params": 1744830464,
+   "map_dtypes": {
+    "F32": 1744830464
+   },
+   "map_tensors": 128,
+   "receiver": "Qwen/Qwen3-32B",
+   "source": "Qwen/Qwen3-4B",
+   "trained": "2026-10-23T23:55:16Z"
+  },
+  {
+   "pair": "qwen3-4b__qwen3-32b",
+   "map_label": "sup1k_tok",
+   "digest": "aaae4c572ea0a08d",
+   "run_key": "322af2ec4ba5dbfc",
+   "sets": [
+    "S3"
+   ],
+   "n_outcome_rows": 10,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3-4b__qwen3-32b/322af2ec4ba5dbfc/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3-4b__qwen3-32b/322af2ec4ba5dbfc/map.safetensors",
+     "bytes": 6979366984,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "k": 0.2786450563540836,
+    "v": 0.6333933915354314
+   },
+   "stage1_nrmse_pooled": 0.45652733259603523,
+   "stage1_nu": 8,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": "embed_t_tm1",
+   "stage1_docs": "generic-mix-v4-qwen3",
+   "stage1_center": false,
+   "stage2_base_kl": 0.2125096707798851,
+   "stage2_best_kl": 0.09645304248357812,
+   "stage2_best_step": 125,
+   "stage2_stopped_at": 145,
+   "stage2_trainable_params": 29360128,
+   "stage2_trainable_slots": [
+    "k",
+    "v"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-v4-qwen3",
+   "stage2_n_heldout": 120,
+   "has_stage2": true,
+   "map_params": 1744830464,
+   "map_dtypes": {
+    "F32": 1744830464
+   },
+   "map_tensors": 128,
+   "receiver": "Qwen/Qwen3-32B",
+   "source": "Qwen/Qwen3-4B",
+   "trained": "2026-10-24T07:17:06Z"
+  },
+  {
+   "pair": "qwen3.5-2b__qwen3.8-27b",
+   "map_label": "sup1k_s2_tok",
+   "digest": "5492d93cc01db9bb",
+   "run_key": "b5d6f72aac1443e2",
+   "sets": [
+    "S3"
+   ],
+   "n_outcome_rows": 9,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3.5-2b__qwen3.8-27b/b5d6f72aac1443e2/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3.5-2b__qwen3.8-27b/b5d6f72aac1443e2/map.safetensors",
+     "bytes": 33185420832,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "a": 0.2892152428436942,
+    "b": 0.21929121101580823,
+    "k": 0.5393802444796816,
+    "k_pre": 0.3578668199463857,
+    "q_pre": 0.3901851025555511,
+    "v": 0.4864655497956885,
+    "v_pre": 0.41762985289268373
+   },
+   "stage1_nrmse_pooled": 0.40416599455494706,
+   "stage1_nu": 2,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": "embed_t_tm1",
+   "stage1_docs": "generic-mix-v4-qwen3.8",
+   "stage1_center": false,
+   "stage2_base_kl": 0.4496820199070498,
+   "stage2_best_kl": 0.11085144365400386,
+   "stage2_best_step": 265,
+   "stage2_stopped_at": 285,
+   "stage2_trainable_params": 73998336,
+   "stage2_trainable_slots": [
+    "k",
+    "v",
+    "q_pre",
+    "k_pre",
+    "v_pre",
+    "a",
+    "b"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-v4-qwen3.8",
+   "stage2_n_heldout": 120,
+   "has_stage2": true,
+   "map_params": 8296333312,
+   "map_dtypes": {
+    "F32": 8296333312
+   },
+   "map_tensors": 272,
+   "receiver": "Qwen/Qwen3.8-27B",
+   "source": "Qwen/Qwen3.5-2B",
+   "trained": "2026-10-26T03:25:24Z"
+  },
+  {
+   "pair": "qwen3.5-4b__qwen3.8-27b",
+   "map_label": "sup1k_s2_tok",
+   "digest": "ddfb5de7e5e20a85",
+   "run_key": "bde6c40991a72115",
+   "sets": [
+    "S3"
+   ],
+   "n_outcome_rows": 18,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt-q38/maps/qwen3.5-4b__qwen3.8-27b/bde6c40991a72115/record.json",
+     "safetensors": "/workspace/kvt-q38/maps/qwen3.5-4b__qwen3.8-27b/bde6c40991a72115/map.safetensors",
+     "bytes": 41582417640,
+     "kind": "map"
+    },
+    {
+     "record": "/workspace/kvt/maps/qwen3.5-4b__qwen3.8-27b/bde6c40991a72115/record.headless-20261025.json",
+     "safetensors": "/workspace/kvt/maps/qwen3.5-4b__qwen3.8-27b/bde6c40991a72115/map.headless-20261025.safetensors",
+     "bytes": 41582417640,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "a": 0.27110777862709173,
+    "b": 0.20596593170343344,
+    "k": 0.4986970665817365,
+    "k_pre": 0.34040554826065883,
+    "q_pre": 0.3723875203173361,
+    "v": 0.44955958017461695,
+    "v_pre": 0.40082591445033344
+   },
+   "stage1_nrmse_pooled": 0.3848645676423824,
+   "stage1_nu": 2,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": "embed_t_tm1",
+   "stage1_docs": "generic-mix-v4-qwen3.8",
+   "stage1_center": false,
+   "stage2_base_kl": 0.32298203657070795,
+   "stage2_best_kl": 0.07889326829075193,
+   "stage2_best_step": 195,
+   "stage2_stopped_at": 215,
+   "stage2_trainable_params": 90775552,
+   "stage2_trainable_slots": [
+    "k",
+    "v",
+    "q_pre",
+    "k_pre",
+    "v_pre",
+    "a",
+    "b"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-v4-qwen3.8",
+   "stage2_n_heldout": 120,
+   "has_stage2": true,
+   "map_params": 10395582464,
+   "map_dtypes": {
+    "F32": 10395582464
+   },
+   "map_tensors": 272,
+   "receiver": "Qwen/Qwen3.8-27B",
+   "source": "Qwen/Qwen3.5-4B",
+   "trained": "2026-10-24T07:33:30Z"
+  },
+  {
+   "pair": "qwen3.5-4b__qwen3.8-27b",
+   "map_label": "sup1k_s2_tok",
+   "digest": "fedaf565543273da",
+   "run_key": "bde6c40991a72115",
+   "sets": [
+    "S3"
+   ],
+   "n_outcome_rows": 13,
+   "available": true,
+   "paths": [
+    {
+     "record": "/workspace/kvt/maps/qwen3.5-4b__qwen3.8-27b/bde6c40991a72115/record.json",
+     "safetensors": "/workspace/kvt/maps/qwen3.5-4b__qwen3.8-27b/bde6c40991a72115/map.safetensors",
+     "bytes": 41582417640,
+     "kind": "map"
+    }
+   ],
+   "stage1_nrmse": {
+    "a": 0.27109759659376753,
+    "b": 0.20596753713228602,
+    "k": 0.498697163595718,
+    "k_pre": 0.3403928558098942,
+    "q_pre": 0.3723784759844249,
+    "v": 0.44954993003136273,
+    "v_pre": 0.400820490757128
+   },
+   "stage1_nrmse_pooled": 0.38485657137522905,
+   "stage1_nu": 2,
+   "stage1_kind": "reldepth_ridge",
+   "token_features": "embed_t_tm1",
+   "stage1_docs": "generic-mix-v4-qwen3.8",
+   "stage1_center": false,
+   "stage2_base_kl": 0.3187011482349286,
+   "stage2_best_kl": 0.08113472258361677,
+   "stage2_best_step": 160,
+   "stage2_stopped_at": 180,
+   "stage2_trainable_params": 90775552,
+   "stage2_trainable_slots": [
+    "k",
+    "v",
+    "q_pre",
+    "k_pre",
+    "v_pre",
+    "a",
+    "b"
+   ],
+   "stage2_adapter": "lowrank",
+   "stage2_rank": 16,
+   "stage2_prompts": "generic-selfstudy-v4-qwen3.8",
+   "stage2_n_heldout": 120,
+   "has_stage2": true,
+   "map_params": 10395582464,
+   "map_dtypes": {
+    "F32": 10395582464
+   },
+   "map_tensors": 272,
+   "receiver": "Qwen/Qwen3.8-27B",
+   "source": "Qwen/Qwen3.5-4B",
+   "trained": "2026-10-26T02:54:07Z"
+  }
+ ]
+}
