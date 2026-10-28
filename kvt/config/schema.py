@@ -324,6 +324,9 @@ class VllmServer(_Config):
     host: str = "127.0.0.1"
     injection_min_ratio: float = 0.95   # a mapped run fails when the server's injected-token counter rose by less
     #                                     than this fraction of the run's mapped prefix tokens
+    export_dir: str = ""             # exported mapped-prefix files (docs/RUN.md): a local directory; "" = the largest
+    #                                  free of /dev/shm and <hot>/_hot, read when each export batch starts
+    export_gb: float = 0.0           # cap on one export batch's files; 0 = the store's free space
 
     def _check(self) -> None:
         self._require(bool(self.devices) and len(set(self.devices)) == len(self.devices), f"{self.name}: devices")
@@ -332,6 +335,9 @@ class VllmServer(_Config):
                       and self.shm_gb > 0 and self.max_num_seqs >= 0 and self.headroom_gb >= 0,
                       f"{self.name}: sizes must be positive")
         self._require(0.0 < self.injection_min_ratio <= 1.0, f"{self.name}: injection_min_ratio in (0, 1]")
+        self._require(not self.export_dir or self.export_dir.startswith("/"),
+                      f"{self.name}: export_dir must be an absolute path or empty, got {self.export_dir!r}")
+        self._require(self.export_gb >= 0, f"{self.name}: export_gb >= 0")
 
     @property
     def tp(self) -> int:
@@ -1092,12 +1098,15 @@ class BackendsConfig(_Config):
     """Generation backends: ``answers`` for the receiver's answer sets, ``natives`` per model (``"hf"`` |
     ``"openrouter:<endpoint>"`` | ``"vllm:<server>"`` | ``"auto"``, resolved at pair load), ``mapped`` for the mapped
     arms (``"hf"`` | ``"vllm:<server>"``), ``source`` for their source prefill (``"hf"`` | ``"vllm:<server>"`` of the
-    source). Choice evals always decode on ``hf``."""
+    source), ``prefixes`` how a vLLM-decoded mapped arm gets its prefixes (``"live"``: built beside the running server;
+    ``"exported"``: export steps with the server down, then decode steps, docs/RUN.md). Choice evals always decode on
+    ``hf``."""
 
     answers: str
     natives: Mapping[str, str]
     mapped: str = field(default="hf", metadata=KEY_NEUTRAL)
     source: str = field(default="hf", metadata=KEY_NEUTRAL)
+    prefixes: Literal["live", "exported"] = field(default="live", metadata=KEY_NEUTRAL)
 
 
 def _check_scope(owner: _Config, evals: object, task: str | None) -> None:
@@ -1181,6 +1190,7 @@ class JobConfig(_Config):
     natives: Mapping[str, str] = field(default_factory=FrozenMap)   # model -> native backend; overrides the pair's
     mapped: str | None = field(default=None, metadata=KEY_NEUTRAL)   # the mapped arms' backend; None = the pair's
     source_backend: str | None = field(default=None, metadata=KEY_NEUTRAL)   # their source prefill; None = the pair's
+    prefixes: Literal["live", "exported"] | None = field(default=None, metadata=KEY_NEUTRAL)   # None = the pair's
     n: Mapping[str, int] = field(default_factory=FrozenMap)
     n_all: int | None = None
 

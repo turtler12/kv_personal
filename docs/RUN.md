@@ -143,6 +143,19 @@ A generation backend like `hf` / `openrouter`: `vllm:<server>` (a `configs/vllm.
   source's KV rows to the server's run dir after the prefill, and kvt maps them exactly as an HF capture
   (`kvt.gen.vllm_source.VllmSource`). The step must run on the server's host. Same keys; rows record
   `served.source_engine`. Gate first: `kvt_vllm/gates/README.md` "Source prefill on vLLM".
+* Exported prefixes (source and receiver servers each get the whole pod): `prefixes = "exported"` on a job (or
+  `backends.prefixes` on the pair) of a vLLM-decoded mapped arm; also automatic when its HF source does not fit
+  beside the server. The plan adds an `export` step per eval phase (`--plan`: `export ... [<server> DOWN]`, then
+  `eval ... [<server> up]`; same step keys, result keys and plan diff). The export loads the source alone (HF, tensor
+  parallel allowed, or its `source_backend` server, e.g. `glm4.7-flash-b300`) and writes each document's
+  mapped-prefix file to a local store: the server's `export_dir`, else the larger free of `/dev/shm/kvt_export` and
+  `$KVT_HOT/_hot/vllm_export` (never `/workspace`), read at run time. One batch fills the store (capped by
+  `export_gb`); its log line gives the planned batches. The eval step loads no source, sends each request with its
+  file and deletes it once its rows landed; leftovers go when the step ends, fails or stops (and at the next runner
+  start), with the GB freed in the step log. Rows left for a later batch: the runner requeues export then decode.
+  The runner switches the servers itself (`scripts/vllm_serve.sh stop|start`, stops before starts, never while a
+  running step needs the current state); `server_switched` events record each switch's seconds; a server that does
+  not come up fails the steps that need it. Smoke: `scripts/exportdec_smoke.sh`.
 
 ## Storage
 

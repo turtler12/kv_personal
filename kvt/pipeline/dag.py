@@ -1,8 +1,9 @@
 """The pipeline DAG: built on CPU from a ``PipelineConfig`` and the configs it names; ``kvt run --plan`` checks it.
 
 Nodes: weights, scorer_env, answers / traces / stats -> fit(map) or control(c) -> eval(arm, e, screen) -> eval(full);
-native(model, e, phase); score after its eval; plot(phase) after every terminal step. A full eval depends on its screen
-and the screen score; ``pass = "screen"`` stops there. Local full eval / native / traces nodes are split into shards.
+native(model, e, phase); score after its eval; plot(phase) after every terminal step; export(arm, e, phase) before a
+vLLM-decoded eval that decodes exported prefixes. A full eval depends on its screen and the screen score;
+``pass = "screen"`` stops there. Local full eval / native / traces nodes are split into shards.
 Step ids are logical (``StepKey(kind, name)``, fixed by configs alone; one node per id); ``out`` / ``digest`` record
 what a node computes, so :func:`plan_diff` shows edits. Bodies come from ``kvt.pipeline.steps.STEP_KINDS``. Plan
 errors (``kvt.config.validate``, capabilities, GPU fit) stop ``kvt run``."""
@@ -70,15 +71,17 @@ COST: dict[tuple[str, str | None], float] = {
     ("weights", None): 0.5, ("scorer_env", None): 0.5, ("answers", None): 2.0, ("traces", "full"): 2.0,
     ("stats", None): 2.0, ("fit", None): 4.0, ("control", None): 3.0, ("native", "screen"): 0.3,
     ("native", "full"): 1.5, ("eval", "screen"): 0.3, ("eval", "full"): 1.5, ("score", "screen"): 0.1,
-    ("score", "full"): 0.2, ("plot", "screen"): 0.02, ("plot", "full"): 0.02,
+    ("score", "full"): 0.2, ("plot", "screen"): 0.02, ("plot", "full"): 0.02, ("export", "screen"): 0.3,
+    ("export", "full"): 1.5,
 }
 """Rough relative cost per (kind, phase), only for critical-path ordering (no timings are measured)."""
 TIER: dict[tuple[str, str | None], int] = {
     ("weights", None): 0, ("scorer_env", None): 0, ("answers", None): 0, ("traces", "full"): 0, ("stats", None): 0,
     ("fit", None): 0, ("control", None): 0, ("native", "screen"): 1, ("eval", "screen"): 2, ("score", "screen"): 3,
     ("native", "full"): 4, ("eval", "full"): 4, ("score", "full"): 5, ("plot", "screen"): 6, ("plot", "full"): 6,
+    ("export", "screen"): 1, ("export", "full"): 1,
 }
-_N_KINDS = frozenset({"eval", "native", "traces", "answers"})
+_N_KINDS = frozenset({"eval", "native", "traces", "answers", "export"})
 """Kinds merged by id with the largest n (answers: rows)."""
 UNKNOWN_LENGTHS = "item lengths unknown here"
 """Prefix of the plan warning of an eval node sized without its item lengths."""
@@ -329,9 +332,11 @@ class Dag:
 
 
 def plan_diff(frozen: Mapping[str, object], dag: Dag) -> list[str]:
-    """Lines ``+ key`` (new), ``- key`` (gone), ``~ key`` (same id, other digest) of ``dag`` vs a frozen plan."""
-    old = {s["key"]: s["digest"] for s in frozen.get("steps", [])}   # type: ignore[union-attr]
-    new = {str(k): n.digest for k, n in dag.steps.items()}
+    """Lines ``+ key`` (new), ``- key`` (gone), ``~ key`` (same id, other digest) of ``dag`` vs a frozen plan; export
+    steps (pod-local prefix files, a serving choice) are left out."""
+    old = {s["key"]: s["digest"] for s in frozen.get("steps", [])   # type: ignore[union-attr]
+           if not str(s["key"]).startswith("export-")}
+    new = {str(k): n.digest for k, n in dag.steps.items() if k.kind != "export"}
     return ([f"+ {k}" for k in new if k not in old] + [f"- {k}" for k in old if k not in new]
             + [f"~ {k}" for k in new if k in old and old[k] != new[k]])
 
@@ -365,6 +370,11 @@ def _hf_config(spec: ModelSpec):  # noqa: ANN202 - a transformers PretrainedConf
     from kvt.models.registry import hf_config
 
     return hf_config(spec)
+
+
+def _served_res(lay: Layout | None) -> Resources:
+    """A vLLM-decoded eval node's resources: its layout beside the server, or (None: exported prefixes) no GPU."""
+    return _cpu_res(2, 4.0) if lay is None else _gpu_res(lay)
 
 
 def _cpu_res(threads: int, ram: float, tokens: Mapping[str, int] | None = None) -> Resources:
@@ -453,16 +463,17 @@ class _Builder:
         if s is not None and "tokens" in s["args"]:   # type: ignore[operator]
             tokens = int(s["args"]["tokens"])   # type: ignore[index,call-overload]
             if arm.backend.kind == "vllm":   # type: ignore[attr-defined]
-                return tokens, _gpu_res(self.served_layout(arm, pair, tokens))
+                return tokens, _served_res(self.served_layout(arm, pair, tokens))
             return tokens, _gpus_res(int(s["gpus"]), int(s.get("tp", 1)),   # type: ignore[index,call-overload]
                                      bool(s.get("source_tp", False)))
         tokens, lay = self.eval_tokens(spec, arm, n, pair, tensor_parallel=tensor_parallel)
-        return tokens, _gpu_res(lay)
+        return tokens, _served_res(lay)
 
     def eval_tokens(self, spec: EvalSpec, arm: object, n: int, pair: PairConfig, *,
-                    tensor_parallel: bool = True) -> tuple[int, Layout]:
+                    tensor_parallel: bool = True) -> tuple[int, Layout | None]:
         """(tokens, layout) of an eval node: the longest item ``need`` within the arm's window, capped to what fits
-        this pod; :func:`stage_tokens` when item lengths cannot be computed here."""
+        this pod; :func:`stage_tokens` when item lengths cannot be computed here. None: a vLLM-decoded arm whose
+        source does not fit beside its server (exported)."""
         from kvt.evals.benches import bench
         from kvt.evals.lengths import LazyLengths, arm_window
         from kvt.pipeline.steps import eval_items_of, pair_items_of
@@ -496,10 +507,10 @@ class _Builder:
                        f"(window {window}): the step runs the rest, then fails; run it on a bigger pod")
         return tokens, self.gpus_for(src, dec, tokens, False, pair, tensor_parallel=tensor_parallel, fixed=fixed)
 
-    def served_layout(self, arm: object, pair: PairConfig, tokens: int) -> Layout:
+    def served_layout(self, arm: object, pair: PairConfig, tokens: int) -> Layout | None:
         """The layout of an eval node whose arm decodes on a vLLM server: the HF source + map as a layer split (no
         tensor parallel) in the memory the server leaves on each GPU, or one device for the rows + map when the source
-        prefills on a server too."""
+        prefills on a server too. None: the source does not fit beside the server (its prefixes are exported)."""
         if arm.source_backend is not None or not arm.source:   # type: ignore[attr-defined]
             return Layout(1, (), (0,), 1.0, "rows + map")
         src, srv, pod = self.model(arm.source), arm.backend.server, self.ctx.devices()   # type: ignore[attr-defined]
@@ -515,10 +526,45 @@ class _Builder:
             lay = tp_layout(None, src, beside, tokens, train=False, degree="off", fixed=map_gpu_bytes(pair, arm),
                             hf_config=lambda spec: self.ctx.cached(("hf_config", spec.name), lambda: _hf_config(spec)))
         except (LayoutError, OSError, ValueError) as e:
-            self.issue("error", what, str(e))
-            return Layout(1, (), (0,), 1.0, "unplaced")
+            if arm.kind != "mapped":   # type: ignore[attr-defined]
+                self.issue("error", what, str(e))
+                return Layout(1, (), (0,), 1.0, "unplaced")
+            self.layouts.setdefault(what, f"{what}: does not fit ({e}): EXPORTED (the source alone builds the mapped "
+                                    f"prefixes with {srv.name} down, then the eval decodes them with it up)")
+            return None
         self.layouts.setdefault(what, f"{what}: {lay}")
         return lay
+
+    def export_layout(self, arm: object, pair: PairConfig, tokens: int) -> Layout:
+        """The layout of an export node: the HF source + map alone at the widest tensor-parallel degree it splits
+        into (the receiver's server is down), or one device for the rows + map of a ``source_backend`` server."""
+        if arm.source_backend is not None:   # type: ignore[attr-defined]
+            return Layout(1, (), (0,), 1.0, "rows + map")
+        lay = self.gpus_for(None, self.model(arm.source), tokens, False, pair,   # type: ignore[attr-defined]
+                            fixed=map_gpu_bytes(pair, arm), widest=True)
+        return replace(lay, alts=())
+
+    def exports(self, arm: object, pair: PairConfig, job: JobConfig, tokens: int) -> bool:
+        """Whether a mapped arm decoding on vLLM decodes from exported prefixes: ``prefixes = "exported"`` on its job
+        (else its pair's ``backends``), or its HF source does not fit beside the server."""
+        if arm.kind != "mapped" or arm.backend.kind != "vllm":   # type: ignore[attr-defined]
+            return False
+        if (job.prefixes or pair.backends.prefixes) == "exported":
+            return True
+        return arm.source_backend is None and self.served_layout(arm, pair, tokens) is None   # type: ignore[attr-defined]
+
+    def export(self, arm: object, pair: PairConfig, segs: list[str], out: str, args: Mapping[str, object],
+               deps: list[str], screen_n: int, n: int) -> dict[str, list[str]]:
+        """The export node of each phase of an exported eval (``args`` of its eval node): the source alone with the
+        receiver's server down, after the map; both phases' exports run in the same server stop."""
+        srv = arm.backend.server   # type: ignore[attr-defined]
+        tokens = int(args["tokens"])   # type: ignore[call-overload]
+        res = _gpu_res(self.export_layout(arm, pair, tokens))
+        eargs = {**{k: v for k, v in args.items() if k != "prefixes"}, "server_down": srv.name}
+        loads = (str(arm.source), str(arm.model))   # type: ignore[attr-defined]
+        phases: list[tuple[Phase, int]] = [("screen", screen_n)] + ([("full", n)] if self.full else [])
+        return {ph: [self.add("export", (*segs, ph), ph, n=k, out=out, args=eargs, res=res, deps=deps, loads=loads)]
+                for ph, k in phases}
 
     def _fit_tokens(self, src: ModelSpec | None, dec: ModelSpec, want: int, pair: PairConfig, *,
                     tensor_parallel: bool, fixed: float = 0.0) -> int:
@@ -797,6 +843,12 @@ class _Builder:
                     args["tokens"], res = self.eval_size(kind, segs, spec, arm, n, pair)
                     loads = (src.name, tgt.name)
                     deps = [fits[name]]
+                    if self.exports(arm, pair, job, int(args["tokens"])):   # type: ignore[call-overload]
+                        args["prefixes"] = "exported"   # a serving choice: same step key and result
+                        res, loads = _cpu_res(2, 4.0), (tgt.name,)
+                    elif (job.prefixes or pair.backends.prefixes) == "exported":
+                        self.issue("error", where, f"{arm.label}: prefixes \"exported\" needs a vLLM-decoded mapped "
+                                   f"arm (mapped = \"vllm:<server>\"), not {arm.backend.spec_str()}")
                 else:
                     out = self.result_out(spec, "eval", {"kind": "control",
                                                          "ckpt": self.control_out(pair, pair.controls[name].control)},
@@ -804,13 +856,14 @@ class _Builder:
                     args["tokens"], res = self.eval_size(kind, segs, spec, arm, n, pair, tensor_parallel=False)
                     loads = (src.name,)
                     deps = [ctrls[name]]   # controls (fit and eval: LoRA on whole weights) are not tensor parallel
+            exp = self.export(arm, pair, segs, out, args, deps, screen_n, n) if "prefixes" in args else {}
             screen = self.add(kind, (*segs, "screen"), "screen", n=screen_n, out=out, args=args, res=res,
-                              deps=deps, loads=loads)
+                              deps=[*deps, *exp.get("screen", ())], loads=loads)
             scored = self.score(pair, spec, kind, segs, out, args, "screen", screen, screen_n, [])
             prev, deps = ([scored] if scored != screen else []), [screen]
             if self.full:
                 ev_full = self.add(kind, (*segs, "full"), "full", n=n, out=out, args=args, res=res,
-                                   deps=[*deps, *prev], loads=loads)
+                                   deps=[*deps, *prev, *exp.get("full", ())], loads=loads)
                 self.score(pair, spec, kind, segs, out, args, "full", ev_full, n, prev)
 
     def score(self, pair: PairConfig, spec: EvalSpec, kind: str, segs: list[str], out: str,
@@ -933,7 +986,11 @@ def _label(r: _Req) -> str:
     if r.kind in ("eval", "native"):
         who = f"{a['arm']}:{a['model']}@{a['backend']}" if r.kind == "native" else a["arm"]
         extra = "" if a.get("items") == "eval" else f" {a['items']}"
-        return f"{r.kind} {who} {a['eval']}{extra} {r.phase} n={r.n}{shard}"
+        up = f" [{str(a['backend']).removeprefix('vllm:')} up]" if a.get("prefixes") == "exported" else ""
+        return f"{r.kind} {who} {a['eval']}{extra} {r.phase} n={r.n}{shard}{up}"
+    if r.kind == "export":
+        src = f" [{str(a['source_backend']).removeprefix('vllm:')} up]" if a.get("source_backend") else ""
+        return f"export {a['arm']} {a['eval']} {r.phase} n={r.n} [{a['server_down']} DOWN]{src}"
     if r.kind == "traces":
         return f"traces {a['model']} {a['eval']} {a['items']} n={r.n}{shard}"
     if r.kind == "score":

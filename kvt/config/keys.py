@@ -23,7 +23,7 @@ FORBIDDEN_FIELDS = frozenset({"gpu", "gpus", "gpu_model", "tf", "transformers", 
                               "retries", "tensor_parallel"})
 STEP_EXTENTS: dict[str, frozenset[str]] = {
     "eval": frozenset({"n", "phase", "shard"}), "native": frozenset({"n", "phase", "shard"}),
-    "traces": frozenset({"n", "phase", "shard"}),
+    "traces": frozenset({"n", "phase", "shard"}), "export": frozenset({"n", "phase", "shard"}),
     "score": frozenset({"scorer", "n"}), "answers": frozenset({"rows"}), "plot": frozenset({"plot", "phase"}),
     "scorer_env": frozenset({"scorer"}), "weights": frozenset(),
     "stats": frozenset(), "fit": frozenset(), "control": frozenset(),

@@ -479,7 +479,7 @@ class Monitor:
             out.append(f"runner exited with {len(pending)} steps not done" + (f": {err}" if err else ""))
         elif snap["stopping"] and pending:
             out.append(f"runner stopping (no new launches) with {len(pending)} steps pending")
-        elif pending and not runner.children and not young:
+        elif pending and not runner.children and not getattr(runner, "switching", None) and not young:
             out.append(f"runner idle: nothing running, {len(pending)} steps pending")
         free = runner.sched.gpus - len({g for c in runner.children.values() for g in c.gpus})
 
@@ -491,6 +491,7 @@ class Monitor:
                    and runner.not_before.get(k, 0) <= runner.clock() and 0 < narrowest(k) <= free]   # type: ignore[arg-type]
         if waiting and not young and not snap["final"] and not snap["stopping"]:
             out.append(f"{free} GPUs idle while {len(waiting)} ready steps wait (e.g. {waiting[0]})")
+        out += sorted(set(getattr(runner, "server_waits", {}).values()))   # managed vLLM servers switching
         out += self.slow_alerts(steps)   # type: ignore[arg-type]
         out += decode_alerts(steps, runner.rules)   # type: ignore[arg-type]
         hung = self.smi.hung_s(now)

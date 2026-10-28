@@ -5,7 +5,9 @@ restores inputs, writes ``runs/<p>/plan.json`` and snapshots configs to ``<hot>/
 the snapshot), then ticks: ready steps get GPUs from the Scheduler and run as ``python -m kvt step <key>`` (``torchrun``
 when TP > 1); ready same-arm eval / native / traces nodes join a launched process. A GPU OOM retries at half memory
 scale, then wider; deterministic errors fail at once and block descendants (not plots). SIGTERM / ``kvt stop`` pauses
-steps (SIGKILL after :data:`KILL_AFTER_S`). ``kvt status`` reads ``runs/<p>/status.json``."""
+steps (SIGKILL after :data:`KILL_AFTER_S`). Export steps and the eval steps decoding their files need the vLLM
+servers they name down / up: the runner stops and starts those servers itself (``scripts/vllm_serve.sh``) between
+them. ``kvt status`` reads ``runs/<p>/status.json``."""
 
 from __future__ import annotations
 
@@ -64,7 +66,7 @@ UP_WAIT_S = 900.0
 DETERMINISTIC = frozenset({"ValueError", "KeyError", "TypeError", "AssertionError", "NotImplementedError",
                            "ConfigError", "FileNotFoundError", "LookupError", "IndexError", "AttributeError",
                            "NameError", "ImportError", "ModuleNotFoundError", "ZeroDivisionError", "WriterHeld",
-                           "SlowPathError"})
+                           "SlowPathError", "ServerStateError", "InjectionMissing"})
 """Exception types that fail a step at once (no retry)."""
 TRANSIENT_PATTERNS = ("NCCL", "CUDA error", "cudaError", "CUBLAS_STATUS", "CUDNN_STATUS", "DurableUnavailable",
                       "ClaimTimeout", "TimeoutError", "ConnectionError", "BrokenPipeError", "Input/output error",
@@ -211,7 +213,7 @@ class IoWorker:
 
 
 # -- runner
-BATCH_KINDS = frozenset({"eval", "native", "traces"})
+BATCH_KINDS = frozenset({"eval", "native", "traces", "export"})
 
 
 def arm_signature(node: Node) -> tuple[object, ...] | None:
@@ -232,6 +234,17 @@ class Member:
     ctx: PlanContext | None
     dag: Dag
     command: Command
+
+
+@dataclass
+class _Switch:
+    """A vLLM server start / stop the runner launched (``scripts/vllm_serve.sh``)."""
+
+    name: str
+    verb: Literal["start", "stop"]
+    proc: subprocess.Popen[bytes]
+    started: float
+    log_path: Path | None
 
 
 @dataclass
@@ -293,7 +306,10 @@ class Runner:
                  clock: Callable[[], float] = time.time, tick_s: float = TICK_S, cwd: Path | None = None,
                  env: Mapping[str, str] | None = None, members: Sequence[Member] = (),
                  gpu_probe: Callable[[int, str | None], dict[int, float]] | None = None,
-                 served_probe: Callable[[], dict[int, float]] | None = None, lease: Lease | None = None) -> None:
+                 served_probe: Callable[[], dict[int, float]] | None = None, lease: Lease | None = None,
+                 server_probe: Callable[[str], bool] | None = None,
+                 server_ctl: Callable[[str, str], tuple[subprocess.Popen[bytes], Path | None]] | None = None,
+                 servers: Mapping[str, VllmServer] | None = None) -> None:
         self.dag, self.rules, self.ledger, self.sched = dag, rules, ledger, scheduler
         self.io, self.clock, self.tick_s = io, clock, tick_s
         self.members = list(members) or [Member(pipeline, ctx, dag, command)]
@@ -303,6 +319,19 @@ class Runner:
                 self.owner.setdefault(k, m)
         self.gpu_probe = gpu_probe   # None: no busy-GPU check
         self.served_probe = served_probe   # GB per GPU a live vLLM server holds (None: none)
+        self.server_probe = server_probe   # whether vLLM server <name> runs here (None: no server is switched)
+        self.server_ctl = server_ctl or self._server_cmd   # launches scripts/vllm_serve.sh <verb> <name>
+        self.servers = dict(servers or {})
+        for m in self.members:
+            self.servers.update(getattr(m.ctx, "servers", None) or {})
+        self.managed = self._managed()      # servers the runner starts / stops (named by export steps)
+        if self.managed - set(self.servers):
+            from kvt.config.load import load_vllm_servers
+
+            self.servers = {**load_vllm_servers(), **self.servers}
+        self.switching: dict[str, _Switch] = {}
+        self.server_failed: dict[str, str] = {}
+        self.server_waits: dict[StepKey, str] = {}   # ready steps held for a server state, and why
         self.cwd = paths.repo_root() if cwd is None else cwd
         self.env = dict(env or {})
         self.pod = paths.pod_id()
@@ -371,6 +400,11 @@ class Runner:
         self.wide = {k: widened[str(k)] for k in self.dag.steps
                      if str(k) in widened and widened[str(k)][0] <= self.sched.gpus}
         rows = {r["step_key"]: r for r in led.rows()}
+        for k, n in self.dag.steps.items():   # a decode of exported files that died with its process: files go
+            r = rows.get(str(k), {})
+            if r.get("status") == "running" and n.spec.args.get("prefixes") == "exported" \
+                    and not (isinstance(r.get("pid"), int) and pid_alive(r["pid"])):
+                self._drop_export(n)
         done = {k for k, n in self.dag.steps.items() if self._done(n)}
         done -= {k for k in done if k.kind == "plot" and not set(self.dag.steps[k].deps) <= done}   # redraw over them
         restorable = {k for k, n in self.dag.steps.items() if k.kind == "fit" and k not in done
@@ -480,8 +514,10 @@ class Runner:
         needed = self._needed(done)
         ready = [k for k in self._ready(done, st) if k in needed
                  and st[k] in ("pending", "ready") and k not in self.children and self.not_before.get(k, 0) <= now]
+        if self.switching:
+            self._poll_switches(now)
         if not self.stopping():
-            ordered = self.dag.order(ready)
+            ordered = self.dag.order(self._server_ready(ready, now))
             own = {g for p in self.sched.placed.values() for g in p.gpus}   # foreign marks are re-probed every tick
             if self.gpu_probe is not None and len(own) < self.sched.gpus and any(self._res(k).gpus for k in ordered):
                 self._foreign_busy()
@@ -495,7 +531,7 @@ class Runner:
             for a in placed:
                 self._launch(self.dag.steps[a.key], a.gpus, batches[a.key])
         self.write_status()
-        if self.children:
+        if self.children or self.switching:
             return True
         if self.stopping():
             return False
@@ -528,7 +564,129 @@ class Runner:
 
     def _served(self, k: StepKey) -> bool:
         """Whether node ``k`` decodes on a vLLM server (its process holds only the source + map beside it)."""
-        return str(self.dag.steps[k].spec.args.get("backend") or "").startswith("vllm:")
+        return served(self.dag.steps[k])
+
+    # -- vLLM servers of exported prefixes
+    def _managed(self) -> set[str]:
+        """The vLLM servers export steps name (their receiver's, and a ``source_backend`` server's)."""
+        out: set[str] = set()
+        for n in self.dag.steps.values():
+            a = n.spec.args
+            if n.key.kind == "export":
+                out.add(str(a["server_down"]))
+                if str(a.get("source_backend") or "").startswith("vllm:"):
+                    out.add(str(a["source_backend"]).removeprefix("vllm:"))
+        return out
+
+    def _server_needs(self, k: StepKey) -> dict[str, bool]:
+        """Managed server name -> the state node ``k`` needs (True: up, it decodes or prefills there; False: down: an
+        export loads on the GPUs its receiver's server holds, and a server sharing GPUs with one ``k`` needs up)."""
+        a = self.dag.steps[k].spec.args
+        up = {str(b).removeprefix("vllm:") for b in (a.get("source_backend"),) if str(b or "").startswith("vllm:")
+              and a.get("prefixes") != "exported"}   # a decode of exported files never asks its source
+        if k.kind != "export":
+            up |= {str(b).removeprefix("vllm:") for b in (a.get("backend"),) if str(b or "").startswith("vllm:")}
+        need = {name: True for name in up if name in self.managed}
+        if k.kind == "export":
+            need[str(a["server_down"])] = False
+        for name in self.managed - set(need):   # two servers on one GPU never run together
+            if any(set(self._devices(name)) & set(self._devices(u)) for u in need if need[u]):
+                need[name] = False
+        return need
+
+    def _devices(self, name: str) -> tuple[int, ...]:
+        srv = self.servers.get(name)
+        return () if srv is None else tuple(srv.devices)
+
+    def _server_ready(self, ready: list[StepKey], now: float) -> list[StepKey]:
+        """``ready`` less the steps whose managed vLLM servers are in the other state. The first such step in DAG
+        order gets its servers switched (stops before starts) once no running step and no other ready step needs
+        their current state; the rest wait (``server_wait`` events, status alerts)."""
+        if self.server_probe is None or not self.managed:
+            return ready
+        self._poll_switches(now)
+        state = {name: self.server_probe(name) for name in self.managed}
+        needs = {k: self._server_needs(k) for k in ready}
+        busy = {(name, up) for c in self.children.values() for k in (c.key, *c.batch)
+                for name, up in self._server_needs(k).items()}
+        fits = [k for k in ready if not self.switching and all(state[n] == up for n, up in needs[k].items())]
+        busy |= {(n, up) for k in fits for n, up in needs[k].items()}
+        waits: dict[StepKey, str] = {}
+        for k in self.dag.order([k for k in ready if k not in fits]):
+            change = {n: up for n, up in needs[k].items() if state[n] != up}
+            if (bad := next((n for n in change if n in self.server_failed), None)) is not None:
+                self._server_failure(k, bad)
+                continue
+            if self.switching:
+                sw = next(iter(self.switching.values()))
+                waits[k] = f"vLLM server {sw.name}: {sw.verb} in progress (exported prefixes)"
+                continue
+            held = [n for n, up in change.items() if (n, not up) in busy]
+            if held:
+                waits[k] = (f"vLLM server {held[0]}: ready steps need it {'UP' if change[held[0]] else 'DOWN'}; "
+                            f"running or ready steps still use it {'DOWN' if change[held[0]] else 'UP'}")
+                continue
+            stops = [n for n, up in change.items() if not up]
+            for n in stops or [n for n, up in change.items() if up]:
+                self._switch(n, "stop" if stops else "start", now)
+            sw = next(iter(self.switching.values()))
+            waits[k] = f"vLLM server {sw.name}: {sw.verb} in progress (exported prefixes)"
+        for k, why in waits.items():
+            if self.server_waits.get(k) != why:
+                self.event(k, "server_wait", {"why": why})
+        self.server_waits = waits
+        return [k for k in ready if k not in waits and k in fits]
+
+    def _switch(self, name: str, verb: Literal["start", "stop"], now: float) -> None:
+        """Launch ``scripts/vllm_serve.sh <verb> <name>`` in the background."""
+        proc, log_path = self.server_ctl(verb, name)
+        self.switching[name] = _Switch(name, verb, proc, now, log_path)
+        self.event(None, "server_switch", {"server": name, "verb": verb, "pid": proc.pid})
+        log.warning("vLLM server %s: %s (exported prefixes)", name, verb)
+
+    def _poll_switches(self, now: float) -> None:
+        """Record finished starts / stops with their cost; a failed one fails the steps needing that state."""
+        for name, sw in list(self.switching.items()):
+            rc = sw.proc.poll()
+            if rc is None:
+                continue
+            del self.switching[name]
+            dt = now - sw.started
+            if rc == 0:
+                self.event(None, "server_switched", {"server": name, "verb": sw.verb, "seconds": round(dt, 1)})
+                log.warning("vLLM server %s: %s took %.0f s", name, sw.verb, dt)
+                continue
+            tail = log_tail(sw.log_path, LOG_TAIL_BYTES).strip().splitlines()[-5:] if sw.log_path else []
+            self.server_failed[name] = (f"scripts/vllm_serve.sh {sw.verb} {name} failed after {dt:.0f} s (rc {rc}): "
+                                        + " | ".join(tail))
+            self.event(None, "server_failed", {"server": name, "verb": sw.verb, "rc": rc, "error":
+                                               self.server_failed[name]})
+
+    def _server_failure(self, k: StepKey, name: str) -> None:
+        why = f"vLLM server {name} could not be switched: {self.server_failed[name]}"
+        self.ledger.mark(k, "failed", finished=self.clock(), error=why, pid=None)
+        self.event(k, "fail", {"error": why})
+        self._block(k)
+
+    def _server_cmd(self, verb: str, name: str) -> tuple[subprocess.Popen[bytes], Path | None]:
+        log_path = paths.hot_only() / "vllm_switch" / f"{name}-{verb}.log"
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(log_path, "ab") as f:
+            proc = subprocess.Popen(["bash", "scripts/vllm_serve.sh", verb, name], stdout=f, stderr=subprocess.STDOUT,
+                                    cwd=self.cwd, env={**os.environ, **self.env}, start_new_session=True)
+        return proc, log_path
+
+    def _drop_export(self, node: Node) -> None:
+        """Delete what an exported decode left (its process ended); its export steps the files fed are pending
+        again."""
+        from kvt.pipeline.steps import EvalBody
+
+        body = node.body()
+        if isinstance(body, EvalBody):
+            try:
+                body.drop_export(lambda m: log.warning("%s", m))
+            except Exception as e:  # noqa: BLE001 - reported; the export check below decides what reruns
+                self.event(node.key, "export_drop_failed", {"error": repr(e)})
 
     def _stream_sig(self, k: StepKey) -> tuple[object, ...] | None:
         """What a process shares with the nodes joining it (own pipeline, arm, layout); a served arm's nodes share
@@ -658,6 +816,14 @@ class Runner:
         k, led, now = node.key, self.ledger, self.clock()
         row = led.row(k) or {}
         attempt = int(row.get("attempt") or 1)  # type: ignore[call-overload]
+        batch, reset = node.spec.args.get("prefixes") == "exported", []
+        if batch:   # its exported files never outlive the process; the exports they came from rerun
+            self._drop_export(node)
+            reset = [d for d in node.deps if d.kind == "export" and self.statuses().get(d) == "done"
+                     and not self._done(self.dag.steps[d])]
+            for d in reset:
+                led.mark(d, "pending", pid=None)
+                self.event(d, "replan", {"reason": f"{k} decoded its batch of exported prefixes"})
         stop = led.stop_request(k)
         if stop == "pause":
             led.clear_stop(k)
@@ -675,6 +841,10 @@ class Runner:
             release_hot(self.dag, k, self.statuses())
             if self.io is not None:
                 self.io.request_push()
+            return
+        if batch and rc == 0 and reset:   # one export batch decoded: the next one exports
+            led.mark(k, "pending", finished=now, rc=rc, error=None, pid=None, attempt=0)
+            self.event(k, "requeue", {"reason": "next batch of exported prefixes"})
             return
         if self._replan_stats(node):
             led.mark(k, "pending", finished=now, rc=rc, error=None, pid=None, attempt=0)
@@ -858,8 +1028,10 @@ def runtime_res(res: Resources, wide: tuple[int, int] | None) -> Resources:
 
 
 def served(node: Node) -> bool:
-    """Whether ``node``'s arm decodes on a vLLM server (its step refuses tensor parallelism)."""
-    return str(node.spec.args.get("backend", "")).startswith("vllm:")
+    """Whether ``node``'s arm decodes on a vLLM server (its step refuses tensor parallelism; an export step loads its
+    source with the server down)."""
+    kind = getattr(getattr(node, "key", None), "kind", None)
+    return kind != "export" and str(node.spec.args.get("backend", "")).startswith("vllm:")
 
 
 def launch_res(node: Node, wide: tuple[int, int] | None) -> Resources:
@@ -881,6 +1053,13 @@ def launch_res(node: Node, wide: tuple[int, int] | None) -> Resources:
 def _with_layout(res: Resources, gpus: int, tp: int) -> Resources:
     return Resources(gpus=gpus, cpu_threads=8 * gpus, host_ram_gb=float(32 * gpus), tokens=res.tokens, tp=tp,
                      source_tp=res.source_tp and tp > 1)
+
+
+def server_up(name: str) -> bool:
+    """Whether vLLM server ``name`` runs on this host (:func:`kvt.gen.vllm.server_up`)."""
+    from kvt.gen.vllm import server_up as up
+
+    return up(name)
 
 
 def served_gb() -> dict[int, float]:
@@ -1340,7 +1519,8 @@ def run(pipelines: Sequence[Path], *, plan_only: bool, takeover: bool, kinds: It
             r = Runner(dag, pipeline=first.pipeline, rules=rules, ledger=ledger, scheduler=Scheduler(devices.count),
                        command=first.command, ctx=first.ctx, io=io, env={paths.ENV_CONFIGS: str(snap)},
                        members=team, gpu_probe=gpu_used_gb if devices.mem is not None else None,
-                       served_probe=served_gb if devices.mem is not None else None, lease=lease)
+                       served_probe=served_gb if devices.mem is not None else None, lease=lease,
+                       server_probe=server_up)
             r.start()
             runner = r
             io.start()

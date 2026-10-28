@@ -360,7 +360,7 @@ class ControlBody(_Body):
 
 # -- eval rows
 _HELD: dict[str, object] = {}
-"""``"arm"`` -> ((ArmId, SpeedConfig), Loaded): the arm this process has loaded (:meth:`EvalBody.loaded`);
+"""``"arm"`` -> ((ArmId, SpeedConfig, export dir), Loaded): the arm this process has loaded (:meth:`EvalBody.loaded`);
 ``"batch"`` -> [(ArmId, tokens)]: the most tokens any node of this process needs per arm (:func:`run_step`)."""
 
 
@@ -626,8 +626,12 @@ class EvalBody(_Body):
 
         over = {k: {i for i, t in d.items() if t > size} for k, d in needs.items()}   # type: ignore[operator]
 
+        batch = {b.node.key: b.batch_ids() for b in bodies}
+
         def ids(b: EvalBody) -> tuple[str, ...]:
-            return tuple(it.id for it in b.wanted() if it.id not in over.get(b.node.key, ()))
+            mine = batch[b.node.key]
+            return tuple(it.id for it in b.wanted() if it.id not in over.get(b.node.key, ())
+                         and (mine is None or it.id in mine))
 
         works = [EvalWork(b.spec, b.items, b.n, b.shard, b.n_shards,  # type: ignore[arg-type]
                           on_done=lambda b=b: finished(b), tokens=b.tokens, ids=ids(b))
@@ -640,7 +644,12 @@ class EvalBody(_Body):
                     f"{p}: n={len(k)} of {b.n}{' per stratum' if b.spec.strata else ''}, {s} skipped beyond its "
                     "window or refused by its endpoint"
                     for p, (k, s) in sets.items()))
-        run_works(works, arm, loaded, models=first.models(), speed=sctx.speed, rules=first.ctx.rules)
+        try:
+            run_works(works, arm, loaded, models=first.models(), speed=sctx.speed, rules=first.ctx.rules)
+        finally:   # exported files never outlive their decode, failed or stopped
+            freed = getattr(getattr(loaded, "generator", None), "freed", 0)
+            for b in bodies:
+                b.drop_export(sctx.log, freed=freed)
         for b in bodies:
             b.score_inline()
         left = sum(map(len, over.values()))
@@ -685,6 +694,73 @@ class EvalBody(_Body):
                 and "choice" not in (self.spec.mode, other.spec.mode) and other.arm() == self.arm()
                 and other.outputs() != self.outputs())
 
+    # -- exported prefixes (args ``prefixes = "exported"``)
+    def exported(self) -> Path | None:
+        """The directory of the prefix files this node decodes from (its export steps wrote them with the vLLM server
+        down), else None."""
+        arm = self.arm()
+        if self.args.get("prefixes") != "exported" or arm is None:
+            return None
+        return _export_dir(self, arm)
+
+    def index_path(self) -> Path | None:
+        """This node's phase record in its export directory."""
+        from kvt.gen.vllm import EXPORT_INDEX
+
+        d = self.exported()
+        return None if d is None else d / EXPORT_INDEX.format(phase=self.node.phase)
+
+    def batch_ids(self) -> frozenset[str] | None:
+        """The items of the current export batch (None: every item, nothing was left for a later batch)."""
+        from kvt.gen.vllm import read_index
+
+        path = self.index_path()
+        if path is None:
+            return None
+        idx = read_index(path)
+        if not idx.get("deferred"):
+            return None
+        return frozenset(i for i, f in idx["files"].items() if (path.parent / f).is_file())
+
+    def kept(self, d: Path) -> frozenset[str]:
+        """Prefix files in export directory ``d`` that another phase's record names for items outside this node (a
+        screen decode keeps the files of documents whose full-pass items are still to come)."""
+        from kvt.gen.vllm import EXPORT_INDEX, read_index
+
+        mine = {it.id for it in self.wanted()}
+        out: set[str] = set()
+        for idx in d.glob(EXPORT_INDEX.format(phase="*")):
+            if idx.name != EXPORT_INDEX.format(phase=self.node.phase):
+                out |= {f for item, f in read_index(idx)["files"].items() if item not in mine}
+        return frozenset(out)
+
+    def drop_export(self, say: Callable[[str], None] = log.info, freed: int = 0) -> int:
+        """Delete this node's exported files left after its decode (a failed or stopped one too; another phase's
+        files stay), and its record once its rows are done; returns the bytes deleted here."""
+        from kvt.dist import tp
+
+        path = self.index_path()
+        if path is None or not tp.is_main or not path.parent.is_dir():
+            return 0
+        from kvt.gen.vllm import EXPORT_INDEX, read_index
+
+        d, keep, gone = path.parent, self.kept(path.parent), 0
+        for f in set(read_index(path)["files"].values()) - keep:
+            try:
+                gone += (d / f).stat().st_size
+                (d / f).unlink()
+            except FileNotFoundError:
+                continue
+        if self.done():
+            path.unlink(missing_ok=True)
+            if not list(d.glob(EXPORT_INDEX.format(phase="*"))):   # no phase left: the directory goes
+                import shutil
+
+                shutil.rmtree(d, ignore_errors=True)
+        say(f"vLLM export: {self.node.key} freed {(gone + freed) / 1e9:.2f} GB of prefix files under {d} "
+            f"({freed / 1e9:.2f} GB as rows landed, {gone / 1e9:.2f} GB left over)")
+        return gone
+
     def loaded(self, arm, speed: SpeedConfig, tokens: int | None = None) -> Loaded:  # noqa: ANN001 - an ArmId
         """The arm's models: those this process holds for the same arm and knobs, else a fresh load; plus a
         generator when this eval generates."""
@@ -695,15 +771,131 @@ class EvalBody(_Body):
         size = tokens if tokens is not None else self.tokens
         if size is not None:   # one load serves every later node of the arm in this process
             size = max([size, *(t for a, t in _HELD.get("batch", ()) if a == arm)])   # type: ignore[attr-defined]
-        if held is None or held[0] != (arm, speed) or (size or 0) > (_HELD.get("tokens") or 0):
+        files = self.exported()
+        if held is None or held[0] != (arm, speed, files) or (size or 0) > (_HELD.get("tokens") or 0):
             release_arm()
-            _HELD["arm"] = ((arm, speed), load_arm(self.spec, arm, self.pair, models=self.models(), speed=speed,
-                                                   rules=self.ctx.rules, devices=local_devices(), tokens=size))
+            _HELD["arm"] = ((arm, speed, files), load_arm(self.spec, arm, self.pair, models=self.models(), speed=speed,
+                                                          rules=self.ctx.rules, devices=local_devices(), tokens=size,
+                                                          exported=files))
             _HELD["tokens"] = size     # a held load serves any later eval of the arm needing no more tokens
         loaded: Loaded = _HELD["arm"][1]   # type: ignore[index]
+        if files is not None:
+            loaded.generator.keep = self.kept(files)   # type: ignore[union-attr]
         if loaded.generator is None and self.spec.mode != "choice" and loaded.decoder is not None:
             loaded.generator = LocalGenerator.from_adapter(loaded.decoder, speed=speed, loop=self.ctx.rules.loop)
         return loaded
+
+
+def _export_dir(body: EvalBody, arm: Any) -> Path:
+    """The export directory of ``body``'s result on its arm's vLLM server (:func:`kvt.gen.vllm.export_dir`)."""
+    from kvt.gen.vllm import export_dir
+
+    stem = EvalBody.result_key(body)
+    assert stem is not None and arm.backend.server is not None
+    return export_dir(arm.backend.server, stem)
+
+
+@dataclass
+class ExportBody(EvalBody):
+    """The mapped-prefix files of one vLLM-decoded eval node (args ``prefixes = "exported"``): the source alone (HF,
+    tensor parallel allowed, or its ``source_backend`` server) builds them with the receiver's server DOWN into a
+    pod-local export directory, one batch at a time (:class:`kvt.gen.vllm.PrefixExporter`); the eval node then
+    decodes them with the server up. Done = every unfinished item has its file, or the batch filled the store."""
+
+    def outputs(self) -> tuple[str, ...]:
+        return ()          # pod-local scratch, never pushed
+
+    def result_key(self) -> str | None:
+        return None
+
+    def exported(self) -> Path | None:
+        arm = self.arm()
+        return None if arm is None else _export_dir(self, arm)
+
+    def done(self) -> bool:
+        from kvt.gen.vllm import read_index
+
+        todo = self.todo()
+        if not todo:   # every row landed: nothing to export (the pod-local directory may be gone)
+            return True
+        path = self.index_path()
+        if path is None or not path.is_file():
+            return False
+        idx = read_index(path)
+        have = [it for it in todo if it.id in idx["files"] and (path.parent / idx["files"][it.id]).is_file()]
+        return len(have) == len(todo) or (bool(idx.get("deferred")) and bool(have))
+
+    def streams_with(self, other: object, speed: SpeedConfig, other_speed: SpeedConfig) -> bool:
+        """Whether ``other`` can share this export's process (same arm and knobs, another export record)."""
+        return (type(other) is type(self) and isinstance(other, ExportBody) and speed == other_speed
+                and other.arm() == self.arm() and other.index_path() != self.index_path())
+
+    def run(self, sctx: StepContext) -> None:
+        self.run_group([self], sctx)
+
+    @staticmethod
+    def run_group(bodies: list[EvalBody], sctx: StepContext,  # type: ignore[override]
+                  on_done: Callable[[EvalBody], None] = lambda b: None) -> None:
+        """Export the nodes of one arm on one load of its source (one eval at a time); refuses while the receiver's
+        server is up (it holds the GPUs, and its decode would race the files)."""
+        import gc
+        import time
+
+        from kvt.dist import tp
+        from kvt.evals.run import EXPORT_SERVED, EvalWork, load_export, run_works
+        from kvt.gen.vllm import PrefixExporter, ServerStateError, server_up
+        from kvt.gen.vllm_slots import bind_dir
+        from kvt.store import atomic
+
+        first = bodies[0]
+        arm = first.arm()
+        if arm is None:
+            raise RuntimeError(f"{first.node.key}: the arm's map does not exist yet")
+        srv = arm.backend.server
+        if server_up(srv.name):
+            raise ServerStateError(f"{first.node.key}: vLLM server {srv.name} is up; this export runs with it down "
+                                   f"(scripts/vllm_serve.sh stop {srv.name}; the runner switches it)")
+        planned = [b.tokens for b in bodies if b.tokens is not None]
+        needs = [t for b in bodies for t in b.needs(b.todo()).values()] if planned else []
+        size = max([*planned, *needs]) if planned else None
+        t0 = time.time()
+        loaded = load_export(first.spec, arm, first.pair, models=first.models(), speed=sctx.speed,
+                             rules=first.ctx.rules, devices=local_devices(), tokens=size)
+        sctx.log(f"vLLM export: {arm.label} source loaded in {time.time() - t0:.0f}s "
+                 f"({'server ' + arm.source_backend.server.name if arm.source_backend else 'hf'}); "
+                 f"{len(bodies)} eval node(s), {srv.name} down")
+        try:
+            for b in bodies:
+                d, index = b.exported(), b.index_path()
+                assert d is not None and index is not None and isinstance(b, ExportBody)
+                err = None
+                if tp.is_main:   # a directory of another map's prefixes is never read
+                    d.mkdir(parents=True, exist_ok=True)
+                    try:
+                        bind_dir(d, {"result": EvalBody.result_key(b), "arm": arm.label, "map": arm.map_digest})
+                    except SystemExit as e:
+                        err = str(e)
+                    atomic.write_json_atomic(d / EXPORT_SERVED, dict(loaded.served or {}))
+                if (err := tp.agree_obj(err)) is not None:
+                    raise ValueError(err)
+                assert loaded.decoder is not None
+                gen = PrefixExporter(d, loaded.decoder, chunk=srv.build_chunk, index=index,
+                                     cap=int(srv.export_gb * 2**30), write=tp.is_main, log=sctx.log)
+                loaded.generator = gen
+                works = [EvalWork(b.spec, b.items, b.n, b.shard, b.n_shards, tokens=b.tokens,
+                                  ids=tuple(it.id for it in b.wanted()))]
+                t0 = time.time()
+                run_works(works, arm, loaded, models=b.models(), speed=sctx.speed, rules=b.ctx.rules)
+                loaded.decoder = gen.receiver
+                sctx.log(f"vLLM export: {b.node.key}: {len(gen.built)} files in {time.time() - t0:.0f}s, "
+                         f"{gen.deferred} documents left for the next batch -> {d}")
+                on_done(b)
+        finally:
+            del loaded
+            gc.collect()
+            from kvt.stats.capture import free_device_memory
+
+            free_device_memory()
 
 
 @dataclass
@@ -956,6 +1148,8 @@ STEP_KINDS: dict[str, StepKindInfo] = {
                            EvalBody),
     "eval": StepKindInfo("mapped / control arm rows (results/<eval>/<mapped|control>/<pair>/); done = rows >= n",
                          EvalBody),
+    "export": StepKindInfo("mapped-prefix files of a vLLM-decoded eval node (pod-local), built with its server down; "
+                           "done = a file per unfinished item, or a full batch; resumes per document", ExportBody),
     "score": StepKindInfo("score file of one result file (<result>.scores/<scorer>.jsonl); done = no pending row "
                           "among the first n", ScoreBody),
     "plot": StepKindInfo("one plot of the pipeline (runs/<p>/plots/<plot>-<phase>[-withbreakdown|-bybucket].png "
@@ -1086,8 +1280,9 @@ def run_step(pipeline: Path, key: str, *, from_runner: bool, gpus: Gpus | None =
                         node.run(_rank_context(node, p, led))
                     else:   # generate evals of one arm: one decode stream
                         by_body = {id(n.body()): n for n in group}
-                        EvalBody.run_group([n.body() for n in group], _rank_context(node, p, led),  # type: ignore[misc]
-                                           on_done=lambda b, by=by_body: mark_done(by[id(b)]))
+                        type(node.body()).run_group([n.body() for n in group],  # type: ignore[misc]
+                                                    _rank_context(node, p, led),
+                                                    on_done=lambda b, by=by_body: mark_done(by[id(b)]))
                 except Exception as e:
                     oom = is_oom(e)
                     if not (oom or from_runner):
