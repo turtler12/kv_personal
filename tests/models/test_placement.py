@@ -134,3 +134,16 @@ def test_free_bytes() -> None:
         assert free_bytes("cuda:0") == 0
     with pytest.raises(ValueError):
         free_bytes("meta")
+
+
+@pytest.mark.parametrize("tied", [True, False])
+def test_device_map_keeps_a_tied_lm_head_with_its_embeddings(tied: bool) -> None:
+    from types import SimpleNamespace
+
+    from transformers import LlamaConfig
+
+    cfg = LlamaConfig(hidden_size=64, intermediate_size=128, num_hidden_layers=4, num_attention_heads=4,
+                      num_key_value_heads=2, vocab_size=256, tie_word_embeddings=tied)
+    dmap = P.device_map(SimpleNamespace(weights="bf16"), Placement(devices=("cuda:0", "cuda:1")), cfg)
+    assert dmap["model.embed_tokens"] == "cuda:0" and dmap["model.layers.3"] == "cuda:1"
+    assert dmap["lm_head"] == ("cuda:0" if tied else "cuda:1")
