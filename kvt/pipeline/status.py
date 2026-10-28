@@ -480,6 +480,7 @@ class Monitor:
                    and runner.not_before.get(k, 0) <= runner.clock() and 0 < narrowest(k) <= free]   # type: ignore[arg-type]
         if waiting and not young and not snap["final"] and not snap["stopping"]:
             out.append(f"{free} GPUs idle while {len(waiting)} ready steps wait (e.g. {waiting[0]})")
+        out += sorted(set(getattr(runner, "server_waits", {}).values()))   # the runner never starts / stops servers
         hung = self.smi.hung_s(now)
         if hung is not None:
             out.append(f"nvidia-smi has not answered for {_dur(hung)}")

@@ -91,7 +91,9 @@ engine_args = ["--language-model-only"]
 # DeepSeek-V4-Pro as a mapped arm's receiver on 4 B300 (tensor parallel 4; weights ~218 GB per rank). kvt pins a bf16
 # cache, which V4 serves on the FlashInfer sparse backend (FlashMLA needs fp8_ds_mla); indexer keys fp8, compressor
 # states fp32 (kvt_vllm.dsv4). The cache is ~9 KB per token + ~8 MB per request (sliding / state windows). The mapped
-# step's source (V4-Flash, 156 GB on one GPU) does not fit beside this server: build the prefixes before it starts.
+# step's source (V4-Flash, 156 GB) does not fit beside this server: the plan adds export steps (V4-Flash alone, this
+# server DOWN) that write every item's mapped-prefix file to export_dir (pod-local; "" = <hot>/_hot/vllm_export), then
+# the eval steps decode from those files with the server UP; the runner waits for each state (docs/RUN.md).
 ["deepseek-v4-pro-b300"]
 model = "deepseek-v4-pro"
 port = 8105

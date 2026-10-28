@@ -63,7 +63,8 @@ UP_WAIT_S = 900.0
 """``kvt up``: seconds it waits for the detached runner to plan and claim before returning anyway."""
 DETERMINISTIC = frozenset({"ValueError", "KeyError", "TypeError", "AssertionError", "NotImplementedError",
                            "ConfigError", "FileNotFoundError", "LookupError", "IndexError", "AttributeError",
-                           "NameError", "ImportError", "ModuleNotFoundError", "ZeroDivisionError", "WriterHeld"})
+                           "NameError", "ImportError", "ModuleNotFoundError", "ZeroDivisionError", "WriterHeld",
+                           "ServerStateError"})
 """Exception types that fail a step at once (no retry)."""
 TRANSIENT_PATTERNS = ("NCCL", "CUDA error", "cudaError", "CUBLAS_STATUS", "CUDNN_STATUS", "DurableUnavailable",
                       "ClaimTimeout", "TimeoutError", "ConnectionError", "BrokenPipeError", "Input/output error",
@@ -210,7 +211,7 @@ class IoWorker:
 
 
 # -- runner
-BATCH_KINDS = frozenset({"eval", "native", "traces"})
+BATCH_KINDS = frozenset({"eval", "native", "traces", "export"})
 
 
 def arm_signature(node: Node) -> tuple[object, ...] | None:
@@ -292,7 +293,8 @@ class Runner:
                  clock: Callable[[], float] = time.time, tick_s: float = TICK_S, cwd: Path | None = None,
                  env: Mapping[str, str] | None = None, members: Sequence[Member] = (),
                  gpu_probe: Callable[[int, str | None], dict[int, float]] | None = None,
-                 served_probe: Callable[[], dict[int, float]] | None = None, lease: Lease | None = None) -> None:
+                 served_probe: Callable[[], dict[int, float]] | None = None, lease: Lease | None = None,
+                 server_probe: Callable[[str], bool] | None = None) -> None:
         self.dag, self.rules, self.ledger, self.sched = dag, rules, ledger, scheduler
         self.io, self.clock, self.tick_s = io, clock, tick_s
         self.members = list(members) or [Member(pipeline, ctx, dag, command)]
@@ -302,6 +304,8 @@ class Runner:
                 self.owner.setdefault(k, m)
         self.gpu_probe = gpu_probe   # None: no busy-GPU check
         self.served_probe = served_probe   # GB per GPU a live vLLM server holds (None: none)
+        self.server_probe = server_probe   # whether vLLM server <name> runs here (None: steps never wait for one)
+        self.server_waits: dict[StepKey, str] = {}   # ready steps held for a server state, and why
         self.cwd = paths.repo_root() if cwd is None else cwd
         self.env = dict(env or {})
         self.pod = paths.pod_id()
@@ -479,6 +483,7 @@ class Runner:
         needed = self._needed(done)
         ready = [k for k in self._ready(done, st) if k in needed
                  and st[k] in ("pending", "ready") and k not in self.children and self.not_before.get(k, 0) <= now]
+        ready = self._server_ready(ready)
         if not self.stopping():
             ordered = self.dag.order(ready)
             own = {g for p in self.sched.placed.values() for g in p.gpus}   # foreign marks are re-probed every tick
@@ -524,6 +529,31 @@ class Runner:
             return memo[k]
 
         return {k for k in self.dag.steps if need(k)}
+
+    def _server_ready(self, ready: list[StepKey]) -> list[StepKey]:
+        """``ready`` less the steps whose vLLM servers are in the wrong state (an export needs its server down, a step
+        decoding or prefilling on one needs it up); the runner never starts or stops a server, it waits."""
+        if self.server_probe is None:
+            return ready
+        state: dict[str, bool] = {}
+        waits: dict[StepKey, str] = {}
+        for k in ready:
+            a = self.dag.steps[k].spec.args
+            need = {str(b).removeprefix("vllm:"): True for b in (a.get("backend"), a.get("source_backend"))
+                    if str(b or "").startswith("vllm:")}
+            if a.get("server_down"):
+                need = {str(a["server_down"]): False}
+            for name, up in need.items():
+                if state.setdefault(name, self.server_probe(name)) != up:
+                    verb = "start" if up else "stop"
+                    waits[k] = (f"vLLM server {name} must be {'UP' if up else 'DOWN'} for the ready "
+                                f"{'decode' if up else 'export'} steps: scripts/vllm_serve.sh {verb} {name}")
+                    break
+        for k, why in waits.items():
+            if self.server_waits.get(k) != why:
+                self.event(k, "server_wait", {"why": why})
+        self.server_waits = waits
+        return [k for k in ready if k not in waits]
 
     def _served(self, k: StepKey) -> bool:
         """Whether node ``k`` decodes on a vLLM server (its process holds only the source + map beside it)."""
@@ -864,6 +894,13 @@ def launch_res(node: Node, wide: tuple[int, int] | None) -> Resources:
 def _with_layout(res: Resources, gpus: int, tp: int) -> Resources:
     return Resources(gpus=gpus, cpu_threads=8 * gpus, host_ram_gb=float(32 * gpus), tokens=res.tokens, tp=tp,
                      source_tp=res.source_tp and tp > 1, two_phase=res.two_phase)
+
+
+def server_up(name: str) -> bool:
+    """Whether vLLM server ``name`` runs on this host (:func:`kvt.gen.vllm.server_up`)."""
+    from kvt.gen.vllm import server_up as up
+
+    return up(name)
 
 
 def served_gb() -> dict[int, float]:
@@ -1323,7 +1360,8 @@ def run(pipelines: Sequence[Path], *, plan_only: bool, takeover: bool, kinds: It
             r = Runner(dag, pipeline=first.pipeline, rules=rules, ledger=ledger, scheduler=Scheduler(devices.count),
                        command=first.command, ctx=first.ctx, io=io, env={paths.ENV_CONFIGS: str(snap)},
                        members=team, gpu_probe=gpu_used_gb if devices.mem is not None else None,
-                       served_probe=served_gb if devices.mem is not None else None, lease=lease)
+                       served_probe=served_gb if devices.mem is not None else None, lease=lease,
+                       server_probe=server_up)
             r.start()
             runner = r
             io.start()

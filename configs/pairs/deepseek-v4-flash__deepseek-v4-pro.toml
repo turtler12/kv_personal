@@ -18,6 +18,7 @@ prompts = "generic-selfstudy-v4-dsv4"
 # answers + natives on OpenRouter Crusoe fp8 (the card's endpoints); choice evals score natives on local hf.
 answers = "auto"
 natives = { "deepseek-v4-flash" = "auto", "deepseek-v4-pro" = "auto" }
+mapped = "vllm:deepseek-v4-pro-b300"   # V4-Flash does not fit beside it: exported prefixes (configs/vllm.toml)
 
 [speed]
 moments_device = "cpu"   # the staged host path of fast-moments (fp64 sums ~90 GB: the csa_state group dominates)

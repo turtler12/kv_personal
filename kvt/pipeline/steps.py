@@ -360,7 +360,7 @@ class ControlBody(_Body):
 
 # -- eval rows
 _HELD: dict[str, object] = {}
-"""``"arm"`` -> ((ArmId, SpeedConfig), Loaded): the arm this process has loaded (:meth:`EvalBody.loaded`);
+"""``"arm"`` -> ((ArmId, SpeedConfig, export dir), Loaded): the arm this process has loaded (:meth:`EvalBody.loaded`);
 ``"batch"`` -> [(ArmId, tokens)]: the most tokens any node of this process needs per arm (:func:`run_step`)."""
 
 
@@ -682,6 +682,18 @@ class EvalBody(_Body):
                 and "choice" not in (self.spec.mode, other.spec.mode) and other.arm() == self.arm()
                 and other.outputs() != self.outputs())
 
+    def exported(self) -> Path | None:
+        """The directory of the prefix files this node's export step wrote (args ``prefixes = "exported"``: its vLLM
+        server cannot hold the source beside it), else None."""
+        arm = self.arm()
+        if self.args.get("prefixes") != "exported" or arm is None:
+            return None
+        from kvt.gen.vllm import export_dir
+
+        stem = EvalBody.result_key(self)
+        assert stem is not None and arm.backend.server is not None
+        return export_dir(arm.backend.server, stem)
+
     def loaded(self, arm, speed: SpeedConfig, tokens: int | None = None) -> Loaded:  # noqa: ANN001 - an ArmId
         """The arm's models: those this process holds for the same arm and knobs, else a fresh load; plus a
         generator when this eval generates."""
@@ -692,15 +704,113 @@ class EvalBody(_Body):
         size = tokens if tokens is not None else self.tokens
         if size is not None:   # one load serves every later node of the arm in this process
             size = max([size, *(t for a, t in _HELD.get("batch", ()) if a == arm)])   # type: ignore[attr-defined]
-        if held is None or held[0] != (arm, speed) or (size or 0) > (_HELD.get("tokens") or 0):
+        files = self.exported()
+        if held is None or held[0] != (arm, speed, files) or (size or 0) > (_HELD.get("tokens") or 0):
             release_arm()
-            _HELD["arm"] = ((arm, speed), load_arm(self.spec, arm, self.pair, models=self.models(), speed=speed,
-                                                   rules=self.ctx.rules, devices=local_devices(), tokens=size))
+            _HELD["arm"] = ((arm, speed, files), load_arm(self.spec, arm, self.pair, models=self.models(), speed=speed,
+                                                          rules=self.ctx.rules, devices=local_devices(), tokens=size,
+                                                          exported=files))
             _HELD["tokens"] = size     # a held load serves any later eval of the arm needing no more tokens
         loaded: Loaded = _HELD["arm"][1]   # type: ignore[index]
         if loaded.generator is None and self.spec.mode != "choice" and loaded.decoder is not None:
             loaded.generator = LocalGenerator.from_adapter(loaded.decoder, speed=speed, loop=self.ctx.rules.loop)
         return loaded
+
+
+@dataclass
+class ExportBody(EvalBody):
+    """The mapped-prefix files of one vLLM-decoded eval node whose source does not fit beside its server: the source
+    alone (tensor parallel allowed) builds them with the server DOWN into its pod-local export directory; the eval node
+    then decodes from them with the server up."""
+
+    def outputs(self) -> tuple[str, ...]:
+        return ()          # pod-local scratch, never pushed
+
+    def result_key(self) -> str | None:
+        return None
+
+    def index(self) -> str:
+        """This node's item id -> file record in the export directory."""
+        return f"items-{self.node.phase}.json"
+
+    def done(self) -> bool:
+        d = self.exported()
+        if d is None or not (d / self.index()).is_file():
+            return False
+        have = json.loads((d / self.index()).read_text())
+        return all(it.id in have and (d / have[it.id]).is_file() for it in self.todo())
+
+    def exported(self) -> Path | None:
+        arm = self.arm()
+        if arm is None:
+            return None
+        from kvt.gen.vllm import export_dir
+
+        stem = EvalBody.result_key(self)
+        assert stem is not None and arm.backend.server is not None
+        return export_dir(arm.backend.server, stem)
+
+    def streams_with(self, other: object, speed: SpeedConfig, other_speed: SpeedConfig) -> bool:
+        """Whether ``other`` can share this export's process (same arm and knobs, another export record)."""
+        return (type(other) is type(self) and isinstance(other, ExportBody) and speed == other_speed
+                and other.arm() == self.arm() and (other.exported(), other.index()) != (self.exported(), self.index()))
+
+    def run(self, sctx: StepContext) -> None:
+        self.run_group([self], sctx)
+
+    @staticmethod
+    def run_group(bodies: list[EvalBody], sctx: StepContext,  # type: ignore[override]
+                  on_done: Callable[[EvalBody], None] = lambda b: None) -> None:
+        """Export the nodes of one arm on one load of its source (one eval at a time); refuses while the server is
+        up (it holds the GPUs the source loads on)."""
+        import gc
+
+        from kvt.dist import tp
+        from kvt.evals.run import EvalWork, load_export, run_works
+        from kvt.gen.vllm import ServerStateError, server_up
+        from kvt.gen.vllm_slots import ExportGenerator, bind_dir
+
+        first = bodies[0]
+        arm = first.arm()
+        if arm is None:
+            raise RuntimeError(f"{first.node.key}: the arm's map does not exist yet")
+        srv = arm.backend.server
+        if server_up(srv.name):
+            raise ServerStateError(f"{first.node.key}: vLLM server {srv.name} is up; this export loads "
+                                   f"{arm.source} on the GPUs it holds: stop it (scripts/vllm_serve.sh stop "
+                                   f"{srv.name}), start it again for the decode steps")
+        planned = [b.tokens for b in bodies if b.tokens is not None]
+        needs = [t for b in bodies for t in b.needs(b.todo()).values()] if planned else []
+        size = max([*planned, *needs]) if planned else None
+        sctx.log(f"WARNING vLLM export: {arm.label} prefixes for {len(bodies)} eval node(s) with server {srv.name} "
+                 f"down; the decode steps need it up")
+        loaded = load_export(first.spec, arm, first.pair, models=first.models(), speed=sctx.speed,
+                             rules=first.ctx.rules, devices=local_devices(), tokens=size)
+        try:
+            for b in bodies:
+                d = b.exported()
+                assert d is not None and isinstance(b, ExportBody)
+                err = None
+                if tp.is_main:   # a directory of another map's prefixes is never read
+                    d.mkdir(parents=True, exist_ok=True)
+                    try:
+                        bind_dir(d, {"result": EvalBody.result_key(b), "arm": arm.label, "map": arm.map_digest})
+                    except SystemExit as e:
+                        err = str(e)
+                if (err := tp.agree_obj(err)) is not None:
+                    raise ValueError(err)
+                loaded.generator = ExportGenerator(d, loaded.decoder, write=tp.is_main, chunk=srv.build_chunk,
+                                                   requests=False, room=True, index=b.index(), log=sctx.log)
+                works = [EvalWork(b.spec, b.items, b.n, b.shard, b.n_shards, tokens=b.tokens,
+                                  ids=tuple(it.id for it in b.wanted()))]
+                run_works(works, arm, loaded, models=b.models(), speed=sctx.speed, rules=b.ctx.rules)
+                on_done(b)
+        finally:
+            del loaded
+            gc.collect()
+            from kvt.stats.capture import free_device_memory
+
+            free_device_memory()
 
 
 @dataclass
@@ -953,6 +1063,9 @@ STEP_KINDS: dict[str, StepKindInfo] = {
                            EvalBody),
     "eval": StepKindInfo("mapped / control arm rows (results/<eval>/<mapped|control>/<pair>/); done = rows >= n",
                          EvalBody),
+    "export": StepKindInfo("mapped-prefix files of a vLLM-decoded eval node (pod-local, the server's export_dir), "
+                           "built with the server down; done = a file per unfinished item; resumes per document",
+                           ExportBody),
     "score": StepKindInfo("score file of one result file (<result>.scores/<scorer>.jsonl); done = no pending row "
                           "among the first n", ScoreBody),
     "plot": StepKindInfo("one plot of the pipeline (runs/<p>/plots/<plot>-<phase>[-withbreakdown|-bybucket].png "
@@ -1062,8 +1175,9 @@ def run_step(pipeline: Path, key: str, *, from_runner: bool, gpus: Gpus | None =
                         node.run(_rank_context(node, p, led))
                     else:   # generate evals of one arm: one decode stream
                         by_body = {id(n.body()): n for n in group}
-                        EvalBody.run_group([n.body() for n in group], _rank_context(node, p, led),  # type: ignore[misc]
-                                           on_done=lambda b, by=by_body: mark_done(by[id(b)]))
+                        type(node.body()).run_group([n.body() for n in group],  # type: ignore[misc]
+                                                    _rank_context(node, p, led),
+                                                    on_done=lambda b, by=by_body: mark_done(by[id(b)]))
                 except Exception as e:
                     oom = is_oom(e)
                     if not (oom or from_runner):

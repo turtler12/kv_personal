@@ -1,13 +1,12 @@
 """Generation on a long-lived vLLM server (``configs/vllm.toml``, ``scripts/vllm_serve.sh``): :class:`VllmGenerator`
 sends token-id prompts to its ``/v1/completions`` (bounded in flight), turns replies into rows with the local engine's
 finish / loop rule and asks follow-ups at once. Mapped prefixes are built ahead by :class:`PrefixProducer` into
-/dev/shm cache files (a ``kvt_vllm.arch`` plugin) that the server's connector injects instead of prefilling.
-CLI: ``python -m kvt.gen.vllm {serve-args,heads}``."""
+/dev/shm cache files (a ``kvt_vllm.arch`` plugin) that the server's connector injects instead of prefilling, or come
+from an export step's files (:class:`ExportedPrefixes`). CLI: ``python -m kvt.gen.vllm {serve-args,heads}``."""
 
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import logging
 import os
@@ -27,15 +26,15 @@ from typing import TYPE_CHECKING, Any
 from kvt import paths
 from kvt.config.schema import BackendId, LoopConfig, VllmServer
 from kvt.gen.base import GenRequest, GenResult
-from kvt.gen.vllm_slots import request_line, to_result
+from kvt.gen.vllm_slots import file_extra, file_name, request_line, to_result
 
 if TYPE_CHECKING:
     import httpx
 
     from kvt.models.base import ModelAdapter
 
-__all__ = ["RUN_ENV", "InjectionMissing", "PrefixProducer", "ServerMismatch", "VllmGenerator", "served_pgids",
-           "run_dir", "served_record"]
+__all__ = ["RUN_ENV", "ExportedPrefixes", "InjectionMissing", "PrefixProducer", "ServerMismatch", "ServerStateError",
+           "VllmGenerator", "export_dir", "run_dir", "served_pgids", "served_record", "server_up"]
 
 log = logging.getLogger(__name__)
 RUN_ENV = paths.ENV_VLLM_RUN
@@ -49,6 +48,10 @@ INJECTED = re.compile(r"^vllm:external_prefix_cache_hits_total(?:\{[^}]*\})?\s+(
 
 class ServerMismatch(RuntimeError):
     """The running server is not the configured one (model, limits) or runs other connector code: restart it."""
+
+
+class ServerStateError(RuntimeError):
+    """The server is up while a step needs its GPUs (an export), or down while a step decodes on it."""
 
 
 class InjectionMissing(RuntimeError):
@@ -65,6 +68,22 @@ def served_record(server: VllmServer) -> dict[str, str] | None:
     """The running server's ``served.json`` (None when it was never started here)."""
     path = run_dir(server) / SERVED
     return json.loads(path.read_text()) if path.is_file() else None
+
+
+def server_up(name: str) -> bool:
+    """Whether server ``name`` runs on this host (its ``served.json`` names a live process; starting counts)."""
+    path = paths.vllm_run_root() / name / SERVED
+    try:
+        return path.is_file() and _alive(json.loads(path.read_text()).get("pid"))
+    except (OSError, ValueError):
+        return False
+
+
+def export_dir(server: VllmServer, result: str) -> Path:
+    """The pod-local prefix files of result ``result`` exported for ``server`` (``export_dir``, else
+    ``<hot>/_hot/vllm_export``)."""
+    root = Path(server.export_dir) if server.export_dir else paths.hot_only() / "vllm_export"
+    return root / server.name / result
 
 
 def _alive(pid: str | None) -> bool:
@@ -131,6 +150,7 @@ class _Doc:
     prefix: Any = None             # built when not None
     est: int = 0
     path: Path | None = None
+    failed: bool = False           # a request of it ended without a row
 
 
 @dataclass
@@ -168,7 +188,11 @@ class PrefixProducer:
         return list(out.values())
 
     def name(self, key: str) -> str:
-        return hashlib.sha256(key.encode()).hexdigest()[:24] + ".safetensors"
+        return file_name(key)
+
+    def kv(self, d: _Doc) -> str | None:
+        """``d``'s file as a request names it (relative to ``out``; None: no prefix file)."""
+        return None if d.path is None else d.path.name
 
     def build(self, d: _Doc) -> None:
         """Wait for room (writer), then build ``d``'s prefix file."""
@@ -243,6 +267,41 @@ class PrefixProducer:
             self.used -= d.est
             self.released.append(d.key)
             self._cond.notify_all()
+
+
+@dataclass
+class ExportedPrefixes(PrefixProducer):
+    """The prefix files an export step wrote under ``out`` (nothing is built or capped here): a missing file, or one
+    of another prefix, raises; a file is deleted once its document's rows all landed (kept when one did not)."""
+
+    def _reserve(self, d: _Doc, flush: Callable[[], None] | None = None) -> None:
+        if self.stopped:
+            raise RuntimeError("prefix producer stopped")
+        path = self.out / self.name(d.key)
+        if not path.is_file():
+            raise FileNotFoundError(f"{d.reqs[0].row_id}: prefix {d.key!r} was not exported to {path}: run the eval's "
+                                    "export step first (its vLLM server down)")
+        got = file_extra(path).get("prefix")
+        if got != d.key:
+            raise ValueError(f"{path}: holds prefix {got!r}, not {d.key!r}: delete it and re-export")
+        self.built.append(d.key)
+        d.path = path
+
+    def _rows(self, d: _Doc) -> Any:
+        return None
+
+    def kv(self, d: _Doc) -> str | None:
+        return None if d.path is None else str(d.path.resolve())
+
+    def release(self, d: _Doc) -> None:
+        if d.prefix is None or not self.write:
+            return
+        assert d.path is not None
+        if d.failed:
+            log.warning("vllm: %s kept: a row of its document is still pending", d.path)
+            return
+        d.path.unlink(missing_ok=True)
+        self.released.append(d.key)
 
 
 RUN_DIR = re.compile(r"(\d+)-[0-9a-f]{8}")
@@ -352,19 +411,22 @@ class _ConnectorLog:
 
 class VllmGenerator:
     """Generator on a running vLLM server of ``server``; ``receiver`` (a layout-only adapter) builds mapped prefixes
-    (None: vLLM prefills the whole prompt, as for native arms). Under TP only rank 0 talks to the server; every rank
-    builds the same prefixes and sees rank 0's results in the same order (``agree``). A mapped run checks the server's
-    injected-token counter (:meth:`_check_injected`)."""
+    (None: vLLM prefills the whole prompt, as for native arms), or ``files`` names the directory an export step wrote
+    them to. Under TP only rank 0 talks to the server; every rank builds the same prefixes and sees rank 0's results in
+    the same order (``agree``). A mapped run checks the server's injected-token counter (:meth:`_check_injected`)."""
 
     backend: BackendId
 
     def __init__(self, server: VllmServer, *, tok: Any, loop: LoopConfig, receiver: ModelAdapter | None = None,
                  client: httpx.Client | None = None, is_main: bool | None = None,
                  agree: Callable[[Any], Any] | None = None, check: bool = True,
-                 served: Mapping[str, str] | None = None) -> None:
+                 served: Mapping[str, str] | None = None, files: Path | None = None) -> None:
         from kvt.dist import tp
 
         self.server, self.tok, self.loop, self.receiver = server, tok, loop, receiver
+        self.files = None if files is None else Path(files)
+        if self.files is not None and receiver is None:
+            raise ValueError("exported prefix files need the receiver's layout (a layout-only adapter)")
         self.backend = BackendId(kind="vllm", server=server)
         self.is_main = tp.is_main if is_main is None else is_main
         self.agree = tp.agree_obj if agree is None else agree
@@ -517,8 +579,12 @@ class VllmGenerator:
         out = self._root = self.dir / "kv" / f"{os.getpid()}-{uuid.uuid4().hex[:8]}"
         if self.is_main and todo and (gone := sweep(out.parent)):
             log.info("vllm %s: removed %d prefix directories of dead runs", self.server.name, len(gone))
-        producer = PrefixProducer(self.receiver, out, int(self.server.shm_gb * 2**30), self.server.build_chunk,
-                                  write=self.is_main, plugin=self.plugin, others=lambda: held_elsewhere(out))
+        if self.files is not None:
+            producer: PrefixProducer = ExportedPrefixes(self.receiver, self.files, 0, None, write=self.is_main,
+                                                        plugin=self.plugin)
+        else:
+            producer = PrefixProducer(self.receiver, out, int(self.server.shm_gb * 2**30), self.server.build_chunk,
+                                      write=self.is_main, plugin=self.plugin, others=lambda: held_elsewhere(out))
         docs = interleave(producer.docs(todo))
         try:
             if self.is_main:
@@ -595,8 +661,7 @@ class VllmGenerator:
 
             def submit(r: GenRequest, d: _Doc) -> None:
                 self._check_len(r)
-                kv = None if d.path is None else d.path.name
-                futures[pool.submit(self._post, self.body(r, kv, producer.out))] = (r, d)
+                futures[pool.submit(self._post, self.body(r, producer.kv(d), self._root))] = (r, d)
                 refs[d.key] = refs.get(d.key, 0) + 1
 
             try:
@@ -624,6 +689,7 @@ class VllmGenerator:
                         r, d = futures.pop(fut)
                         reply, err = fut.result()
                         res = self._result(r, d, reply, err, clog)
+                        d.failed |= res.finish == "error" or res.error is not None
                         if before is not None and reply is not None and d.prefix is not None:
                             own, mapped = own + d.prefix.length, mapped + 1
                             if mapped == self.server.inflight:

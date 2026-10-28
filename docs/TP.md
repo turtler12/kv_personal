@@ -31,7 +31,8 @@ would overflow the disk stops with the numbers), removed when the step succeeds.
 * fit: the source alone stores the held-out docs' slots (select stride) and every stage-2 prefix's slots (only the rows
   the receiver reads, repeated rows once; token features re-attached from its embedding table), then the receiver
   trains alone against a `StoredSource` (`kvt/maps/stored.py`): the same losses as the live source. A replicated
-  source's ranks split the items. Not covered: `kvt fit --nu` (boundary NLL needs both), `kvt perf`, mapped evals.
+  source's ranks split the items. Not covered: `kvt fit --nu` (boundary NLL needs both), `kvt perf`, mapped evals
+  on hf (a vLLM-decoded mapped eval exports its prefixes with the source alone instead: `docs/RUN.md`).
 
 ## Per family
 

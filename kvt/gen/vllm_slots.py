@@ -1,8 +1,8 @@
-"""vLLM decode of eval rows (``kvt_vllm``): :class:`ExportGenerator` writes each request and its prefix cache in vLLM's
-GLM-5.3 layout under a directory; ``kvt_vllm/decode.py`` (vLLM venv) generates; :class:`ReplayGenerator` feeds its
-outputs through the eval's own row path (result files, budgets, retries, think stats). Rounds of export -> decode ->
-ingest until an export finds nothing; ``python -m kvt.gen.vllm_slots {export,ingest} --pipeline P --step KEY --dir D``.
-"""
+"""vLLM decode of eval rows (``kvt_vllm``): :class:`ExportGenerator` writes each request and its prefix file (the
+receiver's cache plugin) under a directory: a pipeline ``export`` step (the server down, :class:`kvt.gen.vllm.
+ExportedPrefixes` decodes them), or rounds of export -> ``kvt_vllm/decode.py`` -> ingest (:class:`ReplayGenerator`
+feeds its outputs through the eval's row path) via ``python -m kvt.gen.vllm_slots {export,ingest} --pipeline P --step
+KEY --dir D``."""
 
 from __future__ import annotations
 
@@ -11,6 +11,10 @@ import dataclasses
 import hashlib
 import json
 import logging
+import os
+import re
+import shutil
+import time
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
@@ -21,12 +25,15 @@ from torch import Tensor
 from kvt.config.schema import BackendId, LoopConfig
 from kvt.engine.padded import is_looping
 from kvt.gen.base import Finish, GenRequest, GenResult
+from kvt.store import atomic
 
 __all__ = ["REQUESTS", "RESULTS", "ExportGenerator", "ReplayGenerator", "export_cache", "finish_tokens",
            "request_digest", "to_result"]
 
 log = logging.getLogger(__name__)
 REQUESTS, RESULTS, KV_DIR = "requests.jsonl", "results.jsonl", "kv"
+TAG = re.compile(r"^\d+:")
+"""Row-id prefix of one eval among several in a generator call (:func:`kvt.evals.generate.run_plans`)."""
 
 
 def _layout() -> Any:
@@ -91,21 +98,34 @@ def _read_jsonl(path: Path) -> dict[str, dict[str, Any]]:
 
 
 class ExportGenerator:
-    """Phase A: writes every request not yet decoded (and its prefix cache once per document) instead of generating;
-    stops adding documents past ``max_bytes`` of cache files. ``receiver`` builds the prefixes (None: no caches, vLLM
-    prefills whole prompts, as for native arms)."""
+    """Writes every request not yet decoded and its prefix file (``receiver``'s cache plugin, once per document)
+    instead of generating; ``sink`` is never called. Files are written atomically and an existing one is never rebuilt
+    (resumable per document). ``max_bytes``: stop adding documents past that many file bytes (later rounds take the
+    rest); ``room``: refuse before building when the files do not fit the disk; ``requests``: also write
+    ``requests.jsonl`` (the offline decoder's input); ``index``: record item id -> file in that JSON file. ``receiver``
+    None: no files (vLLM prefills whole prompts, as for native arms)."""
 
     backend = BackendId(kind="hf")
 
     def __init__(self, out: Path, receiver: Any | None, *, max_bytes: int | None = None, write: bool = True,
-                 chunk: int | None = None) -> None:
+                 chunk: int | None = None, requests: bool = True, room: bool = False, index: str | None = None,
+                 log: Callable[[str], None] | None = None) -> None:
         self.out, self.receiver, self.max_bytes, self.write, self.chunk = Path(out), receiver, max_bytes, write, chunk
+        self.requests, self.room, self.index = requests, room, index
+        self.log = log or log_info
+        self.plugin = None
+        if receiver is not None:
+            from kvt_vllm import arch
+
+            self.plugin = arch.for_kind(receiver.kind)
         self.exported = 0
         self.deferred = 0
         self.spent = 0   # estimated bytes of other directories' caches counted against ``max_bytes`` (same on all ranks)
+        self.built: list[str] = []   # prefix keys built by this generator
 
     def run(self, reqs: Iterable[GenRequest], sink: Callable[[GenResult], Any], *, done: frozenset[str]) -> None:
-        """Export ``reqs`` (``sink`` is never called: rows come from :class:`ReplayGenerator`)."""
+        """Export ``reqs`` (``sink`` is never called: rows come from a decode of the files)."""
+        from kvt.dist import tp
         from kvt.engine.padded import by_prefix
 
         reqs = by_prefix([r for r in reqs if r.row_id not in done])
@@ -116,59 +136,105 @@ class ExportGenerator:
         # budget counts estimated bytes, never what rank 0 has written so far
         files = {p.name: p.stat().st_size for p in (self.out / KV_DIR).glob("*.safetensors")}
         used = self.spent + sum(files.values())
-        lines, builds = [], []
+        lines, builds, items = [], [], {}
         for r in reqs:
             cached = r.prefix is not None and self.receiver is not None
             if decoded.get(r.row_id, {}).get("digest") == request_digest(r, r.prefix.length if cached else 0):
                 continue
             kv = None
             if cached:
-                name = hashlib.sha256(r.prefix.key.encode()).hexdigest()[:24] + ".safetensors"
+                name = file_name(r.prefix.key)
                 path = self.out / KV_DIR / name
                 if name not in files:
-                    est = r.prefix.length * self.receiver.cache.bytes_per_token()
+                    est = self.plugin.file_bytes(self.receiver, r.prefix.length)
                     if self.max_bytes is not None and used and used + est > self.max_bytes:
                         self.deferred += 1
                         continue
-                    builds.append((r, path))
+                    builds.append((r, path, est))
                     files[name] = est
                     used += est
                     self.spent += est
                 kv = f"{KV_DIR}/{name}"
+                items[TAG.sub("", r.row_id).rsplit("|", 1)[0]] = kv
             line = request_line(r, kv)
             if have.get(r.row_id, {}).get("digest") != line["digest"]:
                 lines.append(line)
-        from kvt.dist import tp
-
-        tp.lockstep_check("vllm export plan", ([r.row_id for r, _ in builds], [x["digest"] for x in lines]))
-        for r, path in builds:   # collective under TP: the same documents in the same order on every rank
+        tp.lockstep_check("vllm export plan", ([r.row_id for r, _, _ in builds], [x["digest"] for x in lines]))
+        need = sum(e for _, _, e in builds)
+        if self.room and builds:
+            err = tp.agree_obj(_no_room(self.out, need) if tp.is_main else None)
+            if err:
+                raise RuntimeError(err)
+        if self.write:
+            for stale in (self.out / KV_DIR).glob("*.part"):   # a killed export's unfinished file
+                stale.unlink(missing_ok=True)
+        tokens = sum(r.prefix.length for r, _, _ in builds)
+        self.log(f"vllm export: {len(builds)} prefix files to build ({tokens} tokens, ~{need / 1e9:.2f} GB), "
+                 f"{len(files) - len(builds)} already there -> {self.out / KV_DIR}")
+        t0 = time.time()
+        for i, (r, path, est) in enumerate(builds):   # collective under TP: the same documents in the same order
             self._build(r, path)
-        if self.write and lines:
+            self.built.append(r.prefix.key)
+            self.log(f"vllm export: {i + 1}/{len(builds)} {path.name} ({r.prefix.length} tokens, "
+                     f"{est / 1e9:.2f} GB) {time.time() - t0:.0f}s")
+        if self.write and self.requests and lines:
             with open(self.out / REQUESTS, "a") as f:
                 for line in lines:
                     f.write(json.dumps(line) + "\n")
+        if self.write and self.index is not None:
+            path = self.out / self.index
+            old = json.loads(path.read_text()) if path.is_file() else {}
+            atomic.write_json_atomic(path, {**old, **items})
         self.exported += len(lines)
         log.info("vllm export: %d requests written, %d deferred past the cache budget -> %s", len(lines),
                  self.deferred, self.out)
 
-    def _build(self, r: GenRequest, path: Path) -> int:
+    def _build(self, r: GenRequest, path: Path) -> None:
+        """Build ``r``'s prefix and write its file (rank 0; every rank builds), as the server's prefix producer does."""
         from kvt.engine.padded import fill_limits
-        from kvt.models.mla_dsa import index_layers
 
         a = self.receiver
-        assert r.prefix is not None
-        chunk = self.chunk or fill_limits(a)[0]
+        assert r.prefix is not None and self.plugin is not None
         with torch.inference_mode():
-            cache = r.prefix.build(a, chunk)
-        layers = index_layers(a.model.config)
-        rope = a.cache.slot("rope_k").width
-        if not self.write:
-            return 0
-        return export_cache(cache, path, length=r.prefix.length, index_layers=layers, rope=rope,
-                            extra={"prefix": r.prefix.key, "revision": str(a.spec.revision)})
+            cache = r.prefix.build(a, self.chunk or fill_limits(a)[0])
+            if not self.write:
+                return
+            rows = a.cache_rows(cache, r.prefix.length)
+        del cache
+        tmp = path.with_name(f"{path.name}.{os.getpid()}.part")
+        self.plugin.save(tmp, rows, extra={"prefix": r.prefix.key, "revision": str(a.spec.revision)})
+        os.replace(tmp, path)
 
     def close(self) -> None:
         return None
+
+
+def file_name(key: str) -> str:
+    """The prefix file of document prefix ``key`` (one per document, :class:`kvt.gen.vllm.PrefixProducer` too)."""
+    return hashlib.sha256(key.encode()).hexdigest()[:24] + ".safetensors"
+
+
+def file_extra(path: Path) -> dict[str, str]:
+    """The ``extra`` record (``prefix``, ``revision``) of a prefix file any cache plugin wrote."""
+    from safetensors import safe_open
+
+    with safe_open(str(path), "pt") as f:
+        return dict(json.loads((f.metadata() or {}).get("extra") or "{}"))
+
+
+def _no_room(out: Path, need: int) -> str | None:
+    """Why ``need`` more bytes of prefix files do not fit the disk under ``out`` (None: they do)."""
+    from kvt.maps.stored import HEADROOM
+
+    free = shutil.disk_usage(out).free
+    if need <= (1 - HEADROOM) * free:
+        return None
+    return (f"vllm export: {need / 1e9:.1f} GB of prefix files do not fit the {free / 1e9:.1f} GB free under {out} "
+            "(point the server's export_dir at a larger pod-local disk)")
+
+
+def log_info(msg: str) -> None:
+    log.info("%s", msg)
 
 
 # ------------------------------------------------------------------------------------------------- ingest

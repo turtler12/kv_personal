@@ -323,6 +323,8 @@ class VllmServer(_Config):
     host: str = "127.0.0.1"
     injection_min_ratio: float = 0.95   # a mapped run fails when the server's injected-token counter rose by less
     #                                     than this fraction of the run's mapped prefix tokens
+    export_dir: str = ""                # pod-local mapped-prefix files of exported evals (source too big to load beside
+    #                                     the server: built with the server down); "" = <hot>/_hot/vllm_export
 
     def _check(self) -> None:
         self._require(bool(self.devices) and len(set(self.devices)) == len(self.devices), f"{self.name}: devices")
@@ -330,6 +332,8 @@ class VllmServer(_Config):
         self._require(min(self.port, self.max_model_len, self.inflight, self.build_chunk, self.attempts) >= 1
                       and self.shm_gb > 0 and self.max_num_seqs >= 0, f"{self.name}: sizes must be positive")
         self._require(0.0 < self.injection_min_ratio <= 1.0, f"{self.name}: injection_min_ratio in (0, 1]")
+        self._require(not self.export_dir or self.export_dir.startswith("/"),
+                      f"{self.name}: export_dir must be an absolute path or empty, got {self.export_dir!r}")
 
     @property
     def tp(self) -> int:

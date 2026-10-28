@@ -172,7 +172,7 @@ def test_export_decisions_do_not_depend_on_which_rank_writes(tmp_path, monkeypat
                           sampling=None, seed=0, stop_ids=frozenset({2}), prefix=types.SimpleNamespace(key=key, length=5))
 
     reqs = [req("a1", "A"), req("a2", "A"), req("b1", "B"), req("c1", "C"), req("c2", "C")]
-    receiver = types.SimpleNamespace(cache=types.SimpleNamespace(bytes_per_token=lambda: 10))
+    receiver = types.SimpleNamespace(kind="mla_dsa", cache=types.SimpleNamespace(bytes_per_token=lambda: 10))
     built: dict[bool, list[str]] = {True: [], False: []}
 
     def fake_build(self, r, path) -> int:  # noqa: ANN001

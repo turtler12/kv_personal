@@ -122,13 +122,24 @@ A generation backend like `hf` / `openrouter`: `vllm:<server>` (a `configs/vllm.
   mapped step loads only the source + map, builds each document's prefix into `/dev/shm`, and the server's
   `KvtInjectConnector` loads it; the receiver architecture needs a `kvt_vllm.arch` plugin (`mla_dsa` GLM-5.3,
   `gqa` Qwen3 / Hy3, `gemma4` Gemma-4-31B, `dsv4` DeepSeek-V4-Pro). Natives need no plugin (`backends.natives`); a
-  step on a server takes no GPU of its own beyond the source + map, which sit on one GPU without tensor parallelism.
+  step on a server takes no GPU of its own beyond the source + map, which sit beside it without tensor parallelism.
 * A new model of a known cache family: its `configs/vllm.toml` entry (+ its HF `model_type` in the plugin's
   `model_types`), `heads`, then the gates (`kvt_vllm/gates/README.md`); a new family: one plugin module.
   Speed-only engine flags (MoE / attention backend, expert parallel) go in the entry's `engine_args`.
 * The cache is checked: a mapped step fails (`InjectionMissing`) when the server's `external_prefix_cache_hits_total`
   (`curl -s :<port>/metrics`) rose by less than `injection_min_ratio` (0.95) of its mapped prefix tokens, once after
   `inflight` replies and at the end. The plot flags a map near the receiver native on >= 3 evals (or above it).
+* Exported prefixes (the source does not fit beside the server, e.g. V4-Flash beside `deepseek-v4-pro-b300`): the
+  plan adds an `export` step before each such eval step (`--plan`: `export ... [<server> DOWN]`, `eval ...
+  [<server> up]`, and a warning). The export loads the source + map alone (tensor parallel allowed) and a weightless
+  receiver and writes every unfinished item's mapped-prefix file (the receiver plugin's `save`) to the server's
+  `export_dir` (pod-local, default `$KVT_HOT/_hot/vllm_export/<server>/<result key>/`; refused up front when the
+  plugin's `file_bytes` do not fit the disk; resumes per document). The eval step then loads no source and sends each
+  request with its file; rows go to the same result file and keys; a file is deleted once its document's rows landed.
+  The runner never starts or stops a server: it holds exports while the server is up and decodes while it is down
+  (`ALERT vLLM server X must be DOWN / UP ...`), and an export refuses a live server. Sequence on the pod: `kvt up`
+  with the server stopped (exports run), `scripts/vllm_serve.sh start <server>` when the board shows the UP alert
+  (the same runner then decodes). Exports of the screen and full passes run in the same server stop.
 * Source prefill on vLLM too: `source_backend = "vllm:<server>"` on a job (or `backends.source` on the pair), a
   TP 1 server of the SOURCE (`glm4.7-flash-h200`). The mapped step then loads no source weights (map + embedding
   table only); per document it asks the server once (`max_tokens = 1`, `kvt_capture`), the connector writes the

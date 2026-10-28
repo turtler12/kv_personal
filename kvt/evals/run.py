@@ -42,7 +42,7 @@ from kvt.store.rowlog import RowLog, read_with_shards, shard_path
 if TYPE_CHECKING:
     from transformers import PreTrainedTokenizerBase
 
-__all__ = ["EvalWork", "Loaded", "load_arm", "run_eval", "run_loaded", "run_works", "wanted_items"]
+__all__ = ["EvalWork", "Loaded", "load_arm", "load_export", "run_eval", "run_loaded", "run_works", "wanted_items"]
 
 log = logging.getLogger(__name__)
 PIN_KEYS = ("slug", "provider", "quantization")
@@ -344,9 +344,10 @@ def _reused(spec: EvalSpec, base: Path, missing: Collection[str], key_of: Callab
 # ---- loading
 def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Mapping[str, ModelSpec],
              speed: SpeedConfig, rules: GlobalsConfig, devices: tuple[str, ...] | None = None,
-             tokens: int | None = None) -> Loaded:
+             tokens: int | None = None, exported: Path | None = None) -> Loaded:
     """Load the arm's models on their layout (or the OpenRouter generator); mapped: source + receiver + map; control:
-    source with control weights. ``devices`` overrides placement; ``tokens`` = sequence size the layout is planned for.
+    source with control weights. ``devices`` overrides placement; ``tokens`` = sequence size the layout is planned for;
+    ``exported``: a vLLM mapped arm's prefix files from its export step (no source or map loaded).
     """
     from kvt.models import registry
     from kvt.models.placement import map_gpu_bytes, stage_tokens, step_layout
@@ -355,7 +356,8 @@ def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Map
 
     model = models[arm.model]
     if arm.backend.kind == "vllm":
-        return _load_vllm(spec, arm, pair, models=models, speed=speed, rules=rules, devices=devices, size=size)
+        return _load_vllm(spec, arm, pair, models=models, speed=speed, rules=rules, devices=devices, size=size,
+                          exported=exported)
     if arm.backend.kind != "hf":
         if spec.mode == "choice" or arm.backend.kind != "openrouter":
             raise ValueError(f"{spec.id} {arm.label}: {arm.backend.spec_str()} cannot generate here (choice evals run "
@@ -433,14 +435,13 @@ def _vllm_source(arm: ArmId, models: Mapping[str, ModelSpec], slot_map: SlotMap,
 
 
 def _load_vllm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Mapping[str, ModelSpec],
-               speed: SpeedConfig, rules: GlobalsConfig, devices: tuple[str, ...] | None, size: int) -> Loaded:
+               speed: SpeedConfig, rules: GlobalsConfig, devices: tuple[str, ...] | None, size: int,
+               exported: Path | None = None) -> Loaded:
     """A ``vllm`` arm: the server decodes; a mapped arm loads only its source + map here and packs each prefix with
-    a weightless receiver (:func:`kvt.models.registry.layout_only`)."""
+    a weightless receiver (:func:`kvt.models.registry.layout_only`), or (``exported``) reads them from files."""
+    from kvt.dist import tp
     from kvt.gen.vllm import VllmGenerator
     from kvt.models import registry
-    from kvt.models.placement import map_gpu_bytes, step_layout
-
-    from kvt.dist import tp
 
     if spec.mode == "choice":
         raise ValueError(f"{spec.id} {arm.label}: choice evals run on hf, not {arm.backend.spec_str()}")
@@ -451,6 +452,44 @@ def _load_vllm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: M
     tok = registry.load_tokenizer(model)
     if arm.kind != "mapped":
         return Loaded(model=model, tok=tok, generator=VllmGenerator(arm.backend.server, tok=tok, loop=rules.loop))
+    receiver = registry.layout_only(model, "cpu")   # mapped ranges collect in host RAM: the server holds the GPUs
+    if exported is not None:   # an export step built the prefixes: named here, never built
+        from kvt.gen.vllm_slots import KV_DIR, Unloaded
+
+        stub = Unloaded()
+        gen = VllmGenerator(arm.backend.server, tok=tok, loop=rules.loop, receiver=receiver, files=exported / KV_DIR)
+        return Loaded(model=model, tok=tok, decoder=receiver, source=stub, slot_map=stub,  # type: ignore[arg-type]
+                      generator=gen)
+    source, slot_map, extra = _mapped_source(arm, pair, models=models, speed=speed, devices=devices, size=size)
+    gen = VllmGenerator(arm.backend.server, tok=tok, loop=rules.loop, receiver=receiver, served=extra)
+    return Loaded(model=model, tok=tok, decoder=receiver, source=source, slot_map=slot_map, generator=gen)
+
+
+def load_export(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Mapping[str, ModelSpec],
+                speed: SpeedConfig, rules: GlobalsConfig, devices: tuple[str, ...] | None = None,
+                tokens: int | None = None) -> Loaded:
+    """A vLLM mapped arm's export step: its source + map alone (tensor parallel allowed: the server is down) and a
+    weightless receiver; ``Loaded.generator`` is left to the caller (an :class:`~kvt.gen.vllm_slots.ExportGenerator`)."""
+    from kvt.models import registry
+    from kvt.models.placement import stage_tokens
+
+    if spec.mode == "choice" or arm.kind != "mapped" or arm.backend.kind != "vllm" or arm.source_backend is not None:
+        raise ValueError(f"{spec.id} {arm.label}: only a generating mapped arm decoded on vLLM with a local source "
+                         "exports its prefixes")
+    model = models[arm.model]
+    size = stage_tokens(rules) if tokens is None else tokens
+    source, slot_map, _ = _mapped_source(arm, pair, models=models, speed=speed, devices=devices, size=size)
+    receiver = registry.layout_only(model, "cpu")
+    return Loaded(model=model, tok=registry.load_tokenizer(model), decoder=receiver, source=source, slot_map=slot_map)
+
+
+def _mapped_source(arm: ArmId, pair: PairConfig | None, *, models: Mapping[str, ModelSpec], speed: SpeedConfig,
+                   devices: tuple[str, ...] | None, size: int) -> tuple[ModelAdapter, SlotMap, dict[str, str]]:
+    """(source, map on the source's devices, row provenance) of a mapped arm whose receiver is not loaded here: the HF
+    source alone on its layout (tensor parallel inside a rank process), or its ``source_backend`` server."""
+    from kvt.models import registry
+    from kvt.models.placement import map_gpu_bytes, step_layout
+
     if pair is None or arm.source is None or arm.map_run_key is None:
         raise ValueError(f"{arm.label}: a mapped arm needs its pair, source and map key")
     slot_map = SlotMap.load(paths.hot(paths.map_file_rel(pair.name, arm.map_run_key)))
@@ -462,13 +501,12 @@ def _load_vllm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: M
 
         dev = devices[0] if devices else "cuda" if torch.cuda.is_available() else "cpu"
         source = _vllm_source(arm, models, slot_map, dev)
-        extra = source.provenance()
+        extra = source.provenance()   # type: ignore[attr-defined]
     else:
         lay = None if devices else step_layout(None, models[arm.source], size, train=False,
-                                               fixed=map_gpu_bytes(pair, arm))   # the source alone: the server decodes
+                                               fixed=map_gpu_bytes(pair, arm))   # the source alone
         source = registry.load(models[arm.source], Placement(devices) if lay is None else lay.placement("receiver"),
                                speed=speed)
-    receiver = registry.layout_only(model, "cpu")   # mapped ranges collect in host RAM: the server holds the GPUs
     from kvt.maps import tokfeat
 
     tokfeat.enable(source, tokfeat.map_kind(slot_map))
@@ -478,8 +516,7 @@ def _load_vllm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: M
     assert arm.map_dtype is not None
     src = source
     slot_map = slot_map.to(lambda m: src.layer_devices[m.inputs[0][0]], MAP_DTYPES[arm.map_dtype])
-    gen = VllmGenerator(arm.backend.server, tok=tok, loop=rules.loop, receiver=receiver, served=extra)
-    return Loaded(model=model, tok=tok, decoder=receiver, source=source, slot_map=slot_map, generator=gen)
+    return source, slot_map, extra
 
 
 def run_eval(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, n: int, items: ItemSet, shard: int | None,
