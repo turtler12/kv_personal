@@ -46,6 +46,7 @@ STATE_SLOTS = (CSA_STATE, IDX_STATE, HCA_STATE)
 
 REC_ATTR = "_kvt_dsv4_record"
 ROWS_ATTR = "_kvt_dsv4_rows"
+ROWS_LEN_ATTR = "_kvt_dsv4_rows_len"
 FROZEN_ATTR = "_kvt_dsv4_frozen"
 _PARTS = ("swa", "ckv", "cgate", "cblk", "ikv", "igate", "iblk")
 
@@ -452,8 +453,8 @@ class Dsv4Adapter(ModelAdapter):
         return int(total) if n is None else min(int(total), n)
 
     def to_slots(self, cache: NativeCache, *, stride: int = 1, positions: Tensor | None = None) -> Slots:
-        """Base-class contract from the rows the forwards recorded; a cache without them (built by ``from_slots``) gives
-        its kept rows only: the sliding tail (RoPE stripped), every block, the state buffers (stride 1)."""
+        """Base-class contract from the rows the forwards recorded (a no-grad prefill on a fresh cache with
+        ``record_inputs`` on); a cache without them, or one a later forward moved past them, is refused."""
         if stride < 1:
             raise ValueError(f"stride must be >= 1, got {stride}")
         lay = self.lay
@@ -462,15 +463,19 @@ class Dsv4Adapter(ModelAdapter):
             raise ValueError(f"positions cover {int(torch.as_tensor(positions).shape[-1])} columns, the cache {T}")
         rec: _Record | None = getattr(cache, REC_ATTR, None)
         if rec is None:
-            if stride != 1:
-                raise ValueError("DeepSeek-V4: a cache without recorded rows gives its kept rows at stride 1 only")
-            return self._kept_slots(cache, T)
+            raise ValueError("DeepSeek-V4: this cache has no recorded rows (to_slots reads what a no-grad prefill on a "
+                             "fresh cache records with record_inputs on; a from_slots cache keeps only its window, "
+                             "blocks and state tails)")
         if stride % rec.stride:
             raise ValueError(f"stride {stride} is not a multiple of the recorded stride {rec.stride}")
         sub = stride // rec.stride
         cols = torch.arange(0, T, stride)
         out: Slots = {s: [None] * lay.n_layers for s in self.cache.slot_names}
         like = next(t for per in rec.rows["swa"] for t in per)
+        got = sum(int(t.shape[1]) for t in rec.rows["swa"][0])
+        if got != -(-T // rec.stride):
+            raise ValueError(f"DeepSeek-V4: {got} recorded rows at stride {rec.stride} for a {T}-token cache (a "
+                             "forward ran without recording)")
         hd, ix = lay.head_dim, lay.index_dim
         for i, t in enumerate(lay.types):
             out[SWA_MAIN if t == SLIDING else SWA][i] = rec.get("swa", i, hd, like)[:, ::sub]
@@ -486,35 +491,6 @@ class Dsv4Adapter(ModelAdapter):
                                               dim=-1)[:, ::sub]
             else:
                 out[HCA_KV][i], out[HCA_STATE][i] = blocks, state
-        return out
-
-    def _kept_slots(self, cache: NativeCache, T: int) -> Slots:
-        lay = self.lay
-        out: Slots = {s: [None] * lay.n_layers for s in self.cache.slot_names}
-        cols = torch.arange(T)
-        for i, (t, layer) in enumerate(zip(lay.types, cache.layers, strict=True)):
-            keys = layer.keys[:, 0]
-            out[SWA_MAIN if t == SLIDING else SWA][i] = self._rope(keys, torch.arange(T - keys.shape[1], T),
-                                                                   ROPE_KIND[t], inverse=True)
-            if t == SLIDING:
-                continue
-            r = lay.rate(i)
-            n = r * int(layer.entry_count["compressor"])
-
-            def blocks(name: str, _layer: Any = layer, _r: int = r) -> Tensor:
-                c = _layer.compressed_kv[name]
-                return self._rope(c, torch.arange(c.shape[1]) * _r, "compress", inverse=True)
-
-            def state(name: str, _layer: Any = layer, _keys: Tensor = keys) -> Tensor:
-                kv, gate = _layer.buffer_kv[name], _layer.buffer_gate[name]
-                return _keys.new_zeros(_keys.shape[0], 0, 0) if kv is None else torch.cat([kv, gate], dim=-1)
-
-            out[CSA_KV if t == CSA else HCA_KV][i] = _expand(blocks("compressor"), cols, r)
-            out[CSA_STATE if t == CSA else HCA_STATE][i] = state("compressor")
-            if t == CSA:
-                out[CSA_INDEX][i] = _expand(blocks("indexer"), cols, r)
-                out[IDX_STATE][i] = state("indexer")
-            assert n <= T
         return out
 
     def from_slots(self, slots: Slots, *, positions: Tensor, dtype: torch.dtype, frozen: bool) -> NativeCache:
@@ -563,6 +539,7 @@ class Dsv4Adapter(ModelAdapter):
         lay = self.lay
         cache = self.new_cache()
         setattr(cache, ROWS_ATTR, rows)
+        setattr(cache, ROWS_LEN_ATTR, T)
         if frozen:
             setattr(cache, FROZEN_ATTR, True)
         hd, ix = lay.head_dim, lay.index_dim
@@ -598,9 +575,15 @@ class Dsv4Adapter(ModelAdapter):
     def cache_rows(self, cache: NativeCache, length: int) -> Slots:
         """Base-class contract, DeepSeek-V4 layout: batch row 0 of the rows the cache keeps (``from_slots`` caches and
         weightless prefixes; a prefill's own rows via its records), slot -> per layer [n, w] on CPU."""
+        T = int(cache.get_seq_length())
+        if int(length) != T:
+            raise ValueError(f"DeepSeek-V4: cache_rows gives a whole {T}-token cache, not rows [0, {length})")
         rows = getattr(cache, ROWS_ATTR, None)
         if rows is None:
-            rows = self._stored_rows(self.to_slots(cache), int(cache.get_seq_length()), self.dtype)
+            rows = self._stored_rows(self.to_slots(cache), T, self.dtype)
+        elif getattr(cache, ROWS_LEN_ATTR, T) != T:
+            raise ValueError(f"DeepSeek-V4: the mapped {getattr(cache, ROWS_LEN_ATTR)}-token prefix has moved on to "
+                             f"{T} tokens; its stored rows are stale")
         return {s: [None if x is None else x[0].detach().cpu() for x in per] for s, per in rows.items()}
 
     @classmethod
@@ -615,9 +598,21 @@ class Dsv4Adapter(ModelAdapter):
         a.record_inputs = False
         return a
 
+    def _layer_rows(self, cache: NativeCache) -> Slots:
+        """Batch row 0 of the RoPE'd rows the HF cache layers hold: sliding tail, CSA / HCA / indexer blocks."""
+        out: Slots = {s: [None] * self.lay.n_layers for s in ROPE_SLOTS if s in self.cache.slot_names}
+        for i, (t, layer) in enumerate(zip(self.lay.types, cache.layers, strict=True)):
+            out[SWA_MAIN if t == SLIDING else SWA][i] = layer.keys[0, 0]
+            if t != SLIDING:
+                for name, entry in ((CSA_KV if t == CSA else HCA_KV, "compressor"),
+                                    *(((CSA_INDEX, "indexer"),) if t == CSA else ())):
+                    c = layer.compressed_kv[entry]
+                    out[name][i] = layer.keys.new_zeros(0, self.cache.slot(name).width) if c is None else c[0]
+        return out
+
     def rope_selfcheck(self, **kwargs: object) -> Mapping[str, object]:
         """The live rotary module's frequencies == every RoPE slot's spec, and a prefill's own slots rebuilt by
-        ``from_slots`` give its cache rows (sliding tail, CSA / HCA / indexer blocks); raises
+        ``from_slots`` give the rows its HF cache layers hold (sliding tail, CSA / HCA / indexer blocks); raises
         :class:`~kvt.models.rope.RopeSelfCheckError`."""
         from kvt.models.rope import RopeSelfCheckError, _selfcheck_ids, describe
 
@@ -637,11 +632,11 @@ class Dsv4Adapter(ModelAdapter):
             native = self.prefill(ids)
             back = self.from_slots(self.to_slots(native.cache), positions=torch.arange(n), dtype=self.dtype,
                                    frozen=False)
-            a, b = self.cache_rows(native.cache, n), self.cache_rows(back, n)
+            a, b = self._layer_rows(native.cache), self._layer_rows(back)
         tol = 1e-2 if self.dtype in (torch.bfloat16, torch.float16) else 1e-5
         for name in ROPE_SLOTS:
             for i, (x, y) in enumerate(zip(a.get(name, []), b.get(name, []), strict=True)):
-                if x is None:
+                if x is None or (x.numel() == 0 and y.numel() == 0):
                     continue
                 err = float((x.float() - y.float()).abs().max() / x.float().abs().max().clamp_min(1e-12))
                 if x.shape != y.shape or err > tol:

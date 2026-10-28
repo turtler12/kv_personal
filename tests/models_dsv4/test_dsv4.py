@@ -117,6 +117,78 @@ def test_own_slots_rebuild_the_cache(flash: Dsv4Adapter, pro: Dsv4Adapter, fx, n
         assert torch.equal(got, want), (a.spec.name, n)
 
 
+def _hf_state(cache):  # noqa: ANN001, ANN202
+    """Every tensor / count the HF cache layers hold, per layer."""
+    out = []
+    for layer in cache.layers:
+        d = {"keys": layer.keys, "len": layer.cumulative_length}
+        for attr in ("compressed_kv", "buffer_kv", "buffer_gate", "overlap_kv", "overlap_gate", "entry_count"):
+            for k, v in getattr(layer, attr, {}).items():
+                d[f"{attr}.{k}"] = v
+        out.append(d)
+    return out
+
+
+@pytest.mark.parametrize("n", [5, 16, 30, 33])
+def test_rebuilt_cache_holds_the_native_tensors(flash: Dsv4Adapter, pro: Dsv4Adapter, fx, n: int) -> None:  # noqa: ANN001
+    """from_slots(to_slots(prefill)) writes exactly the HF cache state of the prefill: window, compressor AND indexer
+    blocks, buffers, overlaps, counts (the dense tiny indexer leaves the indexer rows out of the logits)."""
+    for a, f in ((flash, fx["dsv4_flash"]), (pro, fx["dsv4_pro"])):
+        with torch.no_grad():
+            native = a.prefill(_ids(f, n)).cache
+            rebuilt = a.from_slots(a.to_slots(native), positions=torch.arange(n), dtype=a.dtype, frozen=False)
+        for i, (x, y) in enumerate(zip(_hf_state(native), _hf_state(rebuilt), strict=True)):
+            assert x.keys() == y.keys(), (a.spec.name, i)
+            for k, u in x.items():
+                v = y[k]
+                if torch.is_tensor(u) and torch.is_tensor(v):
+                    assert torch.equal(u, v), (a.spec.name, n, i, k)
+                else:
+                    assert u == v or (u is None and v is not None and v.numel() == 0), (a.spec.name, n, i, k, u, v)
+
+
+@pytest.mark.parametrize("n", [30, 41])
+def test_sparse_indexer_round_trip(pro: Dsv4Adapter, fx, n: int) -> None:  # noqa: ANN001
+    """With top-2 indexer selection the indexer rows decide the logits: rebuilt = native bitwise, and scrambling the
+    indexer keys changes them."""
+    for layer in pro.decoder_layers():
+        if layer.self_attn.compressor is not None and getattr(layer.self_attn.compressor, "indexer", None) is not None:
+            layer.self_attn.compressor.indexer.index_topk = 2
+    ids = _ids(fx["dsv4_pro"], n + 7)
+    pos = torch.arange(n, n + 7)[None]
+    with torch.no_grad():
+        native = pro.prefill(ids[:, :n]).cache
+        slots = pro.to_slots(native)
+        bad = {s: [x.flip(1) if s == CSA_INDEX and x is not None else x for x in per] for s, per in slots.items()}
+        rebuilt = pro.from_slots(slots, positions=torch.arange(n), dtype=pro.dtype, frozen=False)
+        wrong = pro.from_slots(bad, positions=torch.arange(n), dtype=pro.dtype, frozen=False)
+        logits = [pro.forward(ids[:, n:], c, position_ids=pos, logits_to_keep=7).logits for c in (native, rebuilt, wrong)]
+    assert torch.equal(logits[1], logits[0]) and not torch.equal(logits[2], logits[0])
+
+
+def test_to_slots_refuses_unrecorded_rows(pro: Dsv4Adapter, fx) -> None:  # noqa: ANN001
+    ids = _ids(fx["dsv4_pro"], 30)
+    with torch.no_grad():
+        native = pro.prefill(ids[:, :24]).cache
+        rebuilt = pro.from_slots(pro.to_slots(native), positions=torch.arange(24), dtype=pro.dtype, frozen=False)
+        with pytest.raises(ValueError, match="no recorded rows"):
+            pro.to_slots(rebuilt)
+        pro.record_inputs = False
+        try:
+            with pytest.raises(ValueError, match="no recorded rows"):
+                pro.to_slots(pro.prefill(ids).cache)
+            pro.forward(ids[:, 24:], native, position_ids=torch.arange(24, 30)[None])   # not recorded
+        finally:
+            pro.record_inputs = True
+        with pytest.raises(ValueError, match="a forward ran without recording"):
+            pro.to_slots(native)
+        pro.forward(ids[:, 24:], rebuilt, position_ids=torch.arange(24, 30)[None])
+        with pytest.raises(ValueError, match="stale"):
+            pro.cache_rows(rebuilt, 30)
+        with pytest.raises(ValueError, match="whole"):
+            pro.cache_rows(pro.prefill(ids).cache, 20)
+
+
 def test_strided_capture(pro: Dsv4Adapter, fx) -> None:  # noqa: ANN001
     ids = _ids(fx["dsv4_pro"], 34)
     with torch.no_grad():
