@@ -32,10 +32,21 @@ def bwd_torch_dtype(name: BwdDtype) -> torch.dtype:
     return torch.float32 if name == "fp32" else torch.bfloat16
 
 
+def pow2(e: Tensor) -> Tensor:
+    """``2 ** e`` in float32 for integer-valued ``e``, exact, from the exponent bits (torch's ``exp2`` is a jiterated
+    CUDA kernel whose nvrtc may not know the GPU: B300 sm_103 under torch cu128)."""
+    e = e.to(torch.int32)
+
+    def bits(x: Tensor) -> Tensor:
+        return ((x + 127).clamp(0, 255) << 23).view(torch.float32)
+
+    return torch.where(e < -126, bits(e + 64) * 2.0 ** -64, bits(e))     # below -126: subnormal, exact via 2^-64
+
+
 def scale_f32(scale: Tensor) -> Tensor:
     """Scales as float32: ue8m0 (``float8_e8m0fnu`` or raw uint8 exponents) decoded as ``2 ** (e - 127)``."""
     if scale.dtype in (torch.uint8, getattr(torch, "float8_e8m0fnu", torch.uint8)):
-        return torch.exp2(scale.view(torch.uint8).to(torch.float32) - 127.0)
+        return pow2(scale.view(torch.uint8).to(torch.int32) - 127)
     return scale.to(torch.float32)
 
 

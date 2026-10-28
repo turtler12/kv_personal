@@ -217,3 +217,15 @@ def test_real_configs_shard_on_block_edges(name: str, world: int) -> None:
         got = sum(t.numel() * t.element_size() for t in model.state_dict().values())
         want = tp_dims(cfg, spec.weights).rank_bytes(total, world)
         assert abs(got - want) <= 0.02 * want, (got / GB, want / GB)
+
+
+def test_pow2_is_exact_over_the_float32_range() -> None:
+    """``fp8_grad.pow2`` (the jiterator-free ``exp2`` of the ue8m0 decode) equals ``2.0 ** e`` bitwise, subnormals
+    and overflow included."""
+    from kvt.models.fp8_grad import pow2, scale_f32
+
+    e = torch.arange(-160, 140)
+    want = torch.tensor([2.0 ** int(i) if i < 128 else float("inf") for i in e], dtype=torch.float32)
+    assert torch.equal(pow2(e), want)
+    codes = torch.arange(0, 255, dtype=torch.uint8)
+    assert torch.equal(scale_f32(codes), torch.exp2(codes.float() - 127))
