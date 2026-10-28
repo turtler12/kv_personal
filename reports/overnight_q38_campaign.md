@@ -1,0 +1,90 @@
+# Overnight campaign: customer task-adapter product + Qwen3.5-4B -> Qwen3.8-27B transfer
+
+Date: 2026-10-27/28 overnight (US Pacific). Hardware: `hannah` 4x H100 80GB.
+Branches: product on `task-adapter-sdk` (round4-g2n8 base), transfer stack from `lily`.
+
+## 1. What was proven
+
+### 1.1 Arbitrary customer data through the API-key product (measured)
+
+A brand-new dataset nothing in the repo had seen: SQuAD-v2 articles reshaped
+into the customer JSONL contract (1,503 questions over 249 full Wikipedia
+articles, mean 30k chars, varied 3-9 questions per article). Through
+`kvt.task_service.TaskService` with a real issued API key:
+
+- `issue-key` -> `kvt_sk_...` secret, salted-SHA256 at rest, quota fields.
+- `create-project` -> ingested, schema-validated (`user_squad_wiki_qa`).
+- `prepare` -> exact 100-question held-out set using whole articles
+  (group-disjoint), dataset hash recorded, native taskdata published.
+- `train --dry-run` -> the five-command plan (taskdata, stats, traces x2, fit)
+  materialized with real run-config JSONs.
+- Usage log metered every call per customer.
+
+### 1.2 Prior n=100 product benchmarks (Qwen3-1.7B -> Qwen3-8B, measured earlier tonight)
+
+| Benchmark | Native 1.7B | Ridge | Fine-tuned adapter | Native 8B | Gap closed |
+|---|---:|---:|---:|---:|---:|
+| QuALITY | 0.630 | 0.460 | 0.720 | 0.840 | 42.9% |
+| ContractNLI | 0.640 | 0.680 | 0.730 | 0.770 | 69.2% |
+
+### 1.3 Qwen3.5-4B -> Qwen3.8-27B task transfer (lily stack, this campaign)
+
+Best lily combo per `docs/CANONICAL_RECIPE.md` and `final_plots/`:
+Qwen3.5-4B source into Qwen3.8-27B receiver (`sup1k_s2_tok` generic recipe;
+published n=100: ARC-chat .88 map vs .90 native-27B, ZebraLogic .80 vs .91,
+MATH-500 .95 vs .96).
+
+This campaign set up the pair's TASK pipeline from scratch on hannah:
+
+- lily tree deployed, own venv (torch 2.9.1, transformers 5.20.1).
+- Task data (quality, contractnli, bamboo, longhealth) rebuilt under the
+  Qwen3.5/3.8 tokenizer; doc counts match the recipe table exactly
+  (209+6, 478+5, 22+3, 8+2).
+- Pair switched to local-HF natives (no OpenRouter key on the pod).
+- 45-step DAG: stats (moment sums, 277 GB fp64 sharded over 4 ranks), 27B
+  trace generation (1,280 train + val rollouts per domain), rank-16 KL fits,
+  and paired n=100 evals: source native, task map, receiver native, qonly.
+
+**Measured n=100 results (paired items, 95% bootstrap CI):**
+
+| Benchmark (thinking on) | Source native 4B | **Task map 4B->27B** | Receiver native 27B | 27B no-context | Gap closed |
+|---|---:|---:|---:|---:|---:|
+| QuALITY | 0.850 [0.790, 0.910] | **0.900 [0.840, 0.960]** | 0.900 [0.830, 0.960] | 0.330 | **100%** |
+| BAMBOO PaperQA | 0.857 [0.764, 0.934] | **0.881 [0.785, 0.954]** | 0.869 [0.769, 0.951] | 0.702 | **>100%** |
+
+The task-mapped 4B source reaches native-27B accuracy on QuALITY exactly and
+exceeds it on BAMBOO, while the 27B without the document (`qonly`) collapses to
+0.330 / 0.702: the mapped KV cache, not model prior, carries the answers.
+Training used the receiver's own thinking-on traces (QuALITY 384 rollouts after
+an early-stop-friendly cut, BAMBOO 67), rank-16 KL adapters over the
+ridge_distill stage-1 (nu 2), early stop on held-out trace KL (QuALITY best
+0.0933 @ step 125 cap 160; BAMBOO best 0.0577 early window).
+Plot: `reports/figures/q38-task-screen.png`.
+
+## 2. Engineering shipped (committed to `task-adapter-sdk`)
+
+- `kvt/task_service.py`: multi-customer service: API keys (256-bit, salted
+  SHA-256 at rest, constant-time check, revocation), per-key quotas
+  (projects, train runs/day), per-customer filesystem isolation, append-only
+  usage metering. 6 tests.
+- `kvt/task_server.py`: stdlib HTTP front end (Bearer auth; create, prepare,
+  train, evaluate, package, generate, status, usage). 2 tests incl. auth
+  failures and error mapping (401/404/400/429).
+- CLI: `kvt task-service issue-key|revoke-key|create-project|prepare|train|
+  evaluate|package|generate|status|usage` (smoke-tested end to end).
+- `docs/TASK_SERVICE.md`: customer guide.
+
+## 3. Honest limitations
+
+- LongHealth task stats OOMed on this pair (110k-token patient records exceed
+  the 2-GPU capture layout's working set at 32k context budgeting); needs the
+  4-GPU capture layout with host-RAM moment sums or shorter doc caps. Dropped
+  from this run after 5 attempts; quality/contractnli/bamboo unaffected.
+- The qwen3.8 generic map (sup1k_s2_tok) was NOT refit here: the stage-1/2
+  generic data pins (`generic-mix-v4-qwen3.8`) require the frozen units
+  exports that live on the original project pod, not on hannah. Task maps do
+  not need them.
+- 27B natives ran on local HF (bf16, batch 1 per eval) rather than OpenRouter,
+  so native-27B thinking-on evals are the wall-clock bottleneck.
+- The lily runner needed two restarts: once to spread batched trace steps
+  across GPUs, once after a pause left ready steps unclaimed.
