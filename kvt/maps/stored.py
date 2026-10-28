@@ -175,9 +175,8 @@ class StoredSource:
 
     def __init__(self, spec: Any, cache: Any, store: SlotStore, *, dtype: torch.dtype, device: torch.device | str,
                  own_bytes: int, tokens: str | None, table: Tensor | None, rope: object = None,
-                 select: Sequence[Sequence[int]] = (), can_pack: bool = False) -> None:
+                 can_pack: bool = False) -> None:
         self.spec, self.cache, self.store, self.dtype = spec, cache, store, dtype
-        self.select = {tuple(ids): i for i, ids in enumerate(select)}
         self.input_device = torch.device(device)
         self.layer_devices = (str(self.input_device),)
         self.tp, self.can_pack = None, bool(can_pack)
@@ -214,9 +213,9 @@ class StoredSource:
         return StoredLookup(self, int(stride))
 
 
-def doc_key(i: int, stride: int) -> str:
-    """Store key of held-out doc ``i`` at ``stride``."""
-    return f"select-{i}-s{stride}"
+def doc_key(ids: Sequence[int], stride: int) -> str:
+    """Store key of the held-out doc ``ids`` at ``stride`` (by content: a store outlives one doc set)."""
+    return f"select-{h16([int(t) for t in ids])}-s{stride}"
 
 
 class StoredLookup:
@@ -227,10 +226,7 @@ class StoredLookup:
         self.adapter, self.stride = src, stride
 
     def pieces(self, ids: Sequence[int], chunk: int | None = None) -> Iterator[Slots]:
-        i = self.adapter.select.get(tuple(ids))
-        if i is None:
-            raise KeyError("two-phase held-out pass: a doc the source phase did not store")
-        whole = self.adapter.store.get(doc_key(i, self.stride), self.adapter.input_device)
+        whole = self.adapter.store.get(doc_key(ids, self.stride), self.adapter.input_device)
         rows = next(int(t.shape[1]) for per in whole.values() for t in per if t is not None)
         per = rows if chunk is None else int(chunk) // self.stride
         t = torch.tensor([list(ids)], dtype=torch.long)

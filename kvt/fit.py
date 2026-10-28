@@ -464,18 +464,18 @@ def source_phase(models: Models) -> StoredSource:
     fi, speed, log = models.fi, models.speed, models.log or (lambda s: print(s, flush=True))
     store = source_store(fi, speed)
     stride = stage1_rules().docs.select_stride
-    docs = [(doc_key(i, stride), tuple(d.ids)) for i, d in enumerate(models.select)]    # type: ignore[attr-defined]
+    docs = {doc_key(d.ids, stride): tuple(d.ids) for d in models.select}    # type: ignore[attr-defined]
     seen: dict[str, tuple[int, ...]] = {}
     for e in models.examples:
         seen.setdefault(example_key(e.source_ids), tuple(e.source_ids))
-    items = [(k, ids, stride) for k, ids in docs] + [(k, ids, None) for k, ids in seen.items()]
+    items = [(k, ids, stride) for k, ids in docs.items()] + [(k, ids, None) for k, ids in seen.items()]
     todo = agree([n for n, (k, _, _) in enumerate(items) if not store.has(k)])
     log(f"WARNING two-phase fit: source and receiver resident one at a time; {len(items)} source items "
         f"({len(docs)} held-out docs, {len(seen)} stage-2 prefixes), {len(todo)} to compute -> {store.dir}")
     if todo or not agree((store.dir / SOURCE_META).is_file()):
         fill_source(models.alone("source"), store, items, todo, _read_rows(fi), log)
         models.release("source")
-    return read_stored_source(store, fi.src, fi.src_cache, token_features(fi.method), select=[i for _, i in docs])
+    return read_stored_source(store, fi.src, fi.src_cache, token_features(fi.method))
 
 
 SOURCE_META, SOURCE_TABLE = "source.json", "table.safetensors"
@@ -550,8 +550,7 @@ def write_source_meta(store: SlotStore, src: ModelAdapter) -> None:
         atomic.save_safetensors_atomic(store.dir / SOURCE_TABLE, {"table": tokfeat.table(src).detach()}, {})
 
 
-def read_stored_source(store: SlotStore, spec: ModelSpec, cache: CacheSpec, tokens: str,
-                       select: Sequence[Sequence[int]] = ()) -> StoredSource:
+def read_stored_source(store: SlotStore, spec: ModelSpec, cache: CacheSpec, tokens: str) -> StoredSource:
     """The :class:`~kvt.maps.stored.StoredSource` of ``store`` (on the CPU until ``.on(device)``)."""
     import torch
 
@@ -563,7 +562,7 @@ def read_stored_source(store: SlotStore, spec: ModelSpec, cache: CacheSpec, toke
     table = atomic.load_safetensors(path)[0]["table"] if path.is_file() else None
     return StoredSource(spec, cache, store, dtype=getattr(torch, str(meta["dtype"])), device="cpu",
                         own_bytes=int(meta["own_bytes"]), tokens=tokens if table is not None else None, table=table,
-                        rope=meta["rope"], select=select, can_pack=bool(meta["packs"]))
+                        rope=meta["rope"], can_pack=bool(meta["packs"]))
 
 
 def _read_rows(fi: FitInputs) -> Callable[[int], dict[str, int] | None]:

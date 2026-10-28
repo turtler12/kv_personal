@@ -13,7 +13,7 @@ import torch
 from kvt.config.load import load_model
 from kvt.data.base import Example
 from kvt.maps import tokfeat
-from kvt.maps.stored import SlotStore, StoredSource, decode, encode, example_key, receiver_rows
+from kvt.maps.stored import SlotStore, StoredSource, decode, doc_key, encode, example_key, receiver_rows
 from kvt.maps.trainable import TrainableMap
 from kvt.models.base import Placement, feature_groups, routing
 from kvt.models.dsv4 import Dsv4Adapter
@@ -70,6 +70,13 @@ def test_store_round_trip_is_bitwise(tmp_path: Path) -> None:
     store.put("a", slots, tokens=12)
     assert store.has("a") and torch.equal(store.get("a")["blk"][2], b)
     assert SlotStore(tmp_path, "t", {"k": 2}).dir != store.dir                # another identity, another directory
+    a_ids, b_ids = (0, 5, 7, 9), (0, 5, 7, 8)       # held-out docs by content: another doc set never reads them
+    assert doc_key(a_ids, 2) == doc_key(list(a_ids), 2) != doc_key(b_ids, 2) != doc_key(b_ids, 4)
+    store.put(doc_key(a_ids, 2), {"swa": [a[:, :2]]}, tokens=4)
+    src = StoredSource(None, None, store, dtype=torch.bfloat16, device="cpu", own_bytes=0, tokens=None, table=None)
+    assert torch.equal(next(src.lookup(2).pieces(a_ids))["swa"][0], a[:, :2])
+    with pytest.raises(KeyError, match="not precomputed"):
+        next(src.lookup(2).pieces(b_ids))
     store.check_room(10 ** 6, "test")
     with pytest.raises(RuntimeError, match="scratch_dir"):
         store.check_room(10 ** 15, "test")

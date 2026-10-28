@@ -435,3 +435,8 @@ def test_refusals(models, tmp_path: Path) -> None:
     arch.for_kind("dsv4").save(g, _rows(flash, q))
     with pytest.raises(ValueError, match="layer kinds"):
         lay.fill(paged.caches, str(g), 0, 29, paged.slots(paged.blocks(29, 30), 0, 29))
+    h = tmp_path / "h.safetensors"          # local rows end inside a block the injected rows close: refused
+    arch.for_kind("dsv4").save(h, _rows(a, p))
+    blocks = paged.blocks(29, 30)
+    with pytest.raises(ValueError, match="inside compressed block 0"):
+        lay.fill(paged.caches, str(h), 2, 29, paged.slots(blocks, 2, 29))
