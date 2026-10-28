@@ -537,23 +537,38 @@ class Runner:
             return ready
         state: dict[str, bool] = {}
         waits: dict[StepKey, str] = {}
+        # (server, state) the running processes need, and the ready steps that need it: launched this tick unless held
+        busy = {(name, up) for c in self.children.values() for k in (c.key, *c.batch)
+                for name, up in self._server_needs(k).items()}
         for k in ready:
-            a = self.dag.steps[k].spec.args
-            need = {str(b).removeprefix("vllm:"): True for b in (a.get("backend"), a.get("source_backend"))
-                    if str(b or "").startswith("vllm:")}
-            if a.get("server_down"):
-                need = {str(a["server_down"]): False}
-            for name, up in need.items():
-                if state.setdefault(name, self.server_probe(name)) != up:
-                    verb = "start" if up else "stop"
-                    waits[k] = (f"vLLM server {name} must be {'UP' if up else 'DOWN'} for the ready "
-                                f"{'decode' if up else 'export'} steps: scripts/vllm_serve.sh {verb} {name}")
+            for name, up in self._server_needs(k).items():
+                if state.setdefault(name, self.server_probe(name)) == up:
+                    busy.add((name, up))
+        for k in ready:
+            for name, up in self._server_needs(k).items():
+                if state[name] != up:
+                    verb, other = ("start", "export") if up else ("stop", "decode")
+                    if (name, not up) in busy:   # asking now would break steps on the GPUs / server it holds
+                        waits[k] = (f"vLLM server {name}: ready {'decode' if up else 'export'} steps wait for its "
+                                    f"running {other} steps; keep it {'DOWN' if up else 'UP'} until they finish")
+                    else:
+                        waits[k] = (f"vLLM server {name} must be {'UP' if up else 'DOWN'} for the ready "
+                                    f"{'decode' if up else 'export'} steps: scripts/vllm_serve.sh {verb} {name}")
                     break
         for k, why in waits.items():
             if self.server_waits.get(k) != why:
                 self.event(k, "server_wait", {"why": why})
         self.server_waits = waits
         return [k for k in ready if k not in waits]
+
+    def _server_needs(self, k: StepKey) -> dict[str, bool]:
+        """vLLM server name -> the state node ``k`` needs (True: up, it decodes or prefills there; False: down, an
+        export loads on the GPUs it holds)."""
+        a = self.dag.steps[k].spec.args
+        if a.get("server_down"):
+            return {str(a["server_down"]): False}
+        return {str(b).removeprefix("vllm:"): True for b in (a.get("backend"), a.get("source_backend"))
+                if str(b or "").startswith("vllm:")}
 
     def _served(self, k: StepKey) -> bool:
         """Whether node ``k`` decodes on a vLLM server (its process holds only the source + map beside it)."""

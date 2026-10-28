@@ -155,10 +155,11 @@ def _export(e, **kw) -> S.ExportGenerator:  # noqa: ANN001, ANN003
     return gen
 
 
-def _decode(e):  # noqa: ANN001, ANN202
+def _decode(e, keep: frozenset[str] = frozenset()):  # noqa: ANN001, ANN202
     loaded = R.load_arm(e.spec, e.arm, PAIR, models=e.models, speed=SpeedConfig(), rules=RULES, devices=("cpu",),
                         exported=e.out)
     assert loaded.source is not None and not isinstance(loaded.source, Dsv4Adapter)   # no source weights here
+    loaded.generator.keep = keep
     return _run(e, loaded)
 
 
@@ -193,6 +194,8 @@ def test_export_then_decode_equals_the_in_process_path(env) -> None:  # noqa: AN
     _serve(e, up=False)
     gen = _export(e)
     assert len(gen.built) == 2 and len(_files(e)) == 2                 # one file per document
+    data = sum(f.stat().st_size - 8 - int.from_bytes(f.read_bytes()[:8], "little") for f in _files(e))
+    assert data == gen.spent                                            # the disk check's estimate: the tensor bytes
     index = json.loads((e.out / INDEX).read_text())
     assert sorted(index) == [f"it{i}" for i in range(6)] and len(set(index.values())) == 2
     assert all(S.file_extra(f)["prefix"].startswith("map:t|") for f in _files(e))
@@ -233,6 +236,43 @@ def test_export_and_decode_resume(env) -> None:  # noqa: ANN001
     rows = _rows(_decode(e))
     assert len(rows) == 7 and not _files(e) and key.startswith("map:t|")
     assert [b["user"].split("/", 1)[1] for b in e.box["fake"].bodies] == ["it3|first"]   # only the pending item
+
+
+def test_screen_decode_keeps_files_of_full_items(env) -> None:  # noqa: ANN001
+    """A file another phase's record names for items outside this node stays after its rows land; the full decode
+    (its own record covers them) deletes it."""
+    from kvt.pipeline.steps import EvalBody
+
+    e = env
+    _serve(e, up=False)
+    _export(e)
+    index = json.loads((e.out / INDEX).read_text())
+    full = {**index, "it9": index["it0"]}                               # a full-only item of document d0
+    (e.out / "items-full.json").write_text(json.dumps(full))
+    body = EvalBody.__new__(EvalBody)
+    body.node = types.SimpleNamespace(phase="screen")                  # type: ignore[assignment]
+    body.wanted = lambda: [types.SimpleNamespace(id=k) for k in index]   # type: ignore[method-assign]
+    keep = body.kept(e.out)
+    assert keep == {Path(index["it0"]).name}
+    body.node = types.SimpleNamespace(phase="full")                    # type: ignore[assignment]
+    body.wanted = lambda: [types.SimpleNamespace(id=k) for k in full]   # type: ignore[method-assign]
+    assert body.kept(e.out) == frozenset()
+
+    _serve(e, up=True)
+    rows = _rows(_decode(e, keep))
+    assert len(rows) == 7 and [f.name for f in _files(e)] == sorted(keep)   # d1's file deleted, d0's kept
+
+
+def test_export_refuses_a_mapped_request_without_prefix(env, tmp_path: Path) -> None:  # noqa: ANN001
+    from kvt.gen.base import GenRequest
+
+    e = env
+    loaded = R.load_export(e.spec, e.arm, PAIR, models=e.models, speed=SpeedConfig(), rules=RULES, devices=("cpu",))
+    gen = S.ExportGenerator(tmp_path / "x", loaded.decoder, requests=False, index=INDEX)
+    req = GenRequest(row_id="it0|first", prompt_ids=(1, 2, 3), messages=None, thinking=False, max_new=4,
+                     sampling=None, seed=0, stop_ids=frozenset())
+    with pytest.raises(ValueError, match="without its mapped prefix"):
+        gen.run([req], lambda r: None, done=frozenset())
 
 
 def test_refusals(env, monkeypatch: pytest.MonkeyPatch) -> None:  # noqa: ANN001
@@ -332,18 +372,37 @@ def test_runner_holds_steps_for_their_server_state() -> None:
     nodes = [exp, dec, nat, src, loc]
     r = Runner.__new__(Runner)
     r.dag = types.SimpleNamespace(steps={n.key: n for n in nodes})   # type: ignore[assignment]
-    r.server_waits, events = {}, []
+    r.server_waits, r.children, events = {}, {}, []
     r.event = lambda k, name, detail=None: events.append((k, name))  # type: ignore[method-assign]
     up = {"s": False, "t": True}
     r.server_probe = lambda name: up[name]
     keys = [n.key for n in nodes]
     assert r._server_ready(keys) == [exp.key, loc.key]
-    assert "must be UP" in r.server_waits[dec.key] and "start s" in r.server_waits[dec.key]
+    assert "keep it DOWN until they finish" in r.server_waits[dec.key]   # the ready export launches this tick
     assert r._server_ready(keys) == [exp.key, loc.key] and len(events) == 3   # one event per newly held step
     up["s"] = True
     assert r._server_ready(keys) == [dec.key, nat.key, src.key, loc.key]
-    assert "must be DOWN" in r.server_waits[exp.key] and "stop s" in r.server_waits[exp.key]
+    assert "keep it UP until they finish" in r.server_waits[exp.key]     # the ready decodes launch this tick
     up["t"] = False
     assert src.key not in r._server_ready(keys)
+    up["t"] = True
+
+    # never ask for the other state while steps that need this one run (or launch this tick)
+    child = types.SimpleNamespace(key=StepKey("export", "p/m/e2/screen"), batch=[exp.key])
+    nodes.append(node("export", "p/m/e2/screen", backend="vllm:s", server_down="s"))
+    r.dag.steps[nodes[-1].key] = nodes[-1]
+    r.children = {child.key: child}   # type: ignore[assignment]
+    up["s"] = False
+    assert r._server_ready([dec.key, loc.key]) == [loc.key]
+    assert "keep it DOWN until they finish" in r.server_waits[dec.key] and "start" not in r.server_waits[dec.key]
+    r.children = {}   # type: ignore[assignment]
+    assert r._server_ready([dec.key, exp.key]) == [exp.key]                # exp launches this tick
+    assert "keep it DOWN" in r.server_waits[dec.key]
+    assert r._server_ready([dec.key]) == [] and "scripts/vllm_serve.sh start s" in r.server_waits[dec.key]
+    up["s"] = True
+    r.children = {dec.key: types.SimpleNamespace(key=dec.key, batch=[])}   # type: ignore[assignment]
+    assert r._server_ready([exp.key]) == [] and "keep it UP until they finish" in r.server_waits[exp.key]
+    r.children = {}   # type: ignore[assignment]
+    assert r._server_ready([exp.key]) == [] and "scripts/vllm_serve.sh stop s" in r.server_waits[exp.key]
     r.server_probe = None
     assert r._server_ready(keys) == keys

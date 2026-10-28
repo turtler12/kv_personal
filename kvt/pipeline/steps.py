@@ -694,6 +694,16 @@ class EvalBody(_Body):
         assert stem is not None and arm.backend.server is not None
         return export_dir(arm.backend.server, stem)
 
+    def kept(self, d: Path) -> frozenset[str]:
+        """Prefix files in export directory ``d`` that another phase's record names for items outside this node (a
+        screen decode keeps the files of documents whose full-pass items are still to come)."""
+        mine = {it.id for it in self.wanted()}
+        out = set()
+        for idx in d.glob(EXPORT_INDEX.format(phase="*")):
+            if idx.name != EXPORT_INDEX.format(phase=self.node.phase):
+                out |= {Path(f).name for item, f in json.loads(idx.read_text()).items() if item not in mine}
+        return frozenset(out)
+
     def loaded(self, arm, speed: SpeedConfig, tokens: int | None = None) -> Loaded:  # noqa: ANN001 - an ArmId
         """The arm's models: those this process holds for the same arm and knobs, else a fresh load; plus a
         generator when this eval generates."""
@@ -712,9 +722,15 @@ class EvalBody(_Body):
                                                           exported=files))
             _HELD["tokens"] = size     # a held load serves any later eval of the arm needing no more tokens
         loaded: Loaded = _HELD["arm"][1]   # type: ignore[index]
+        if files is not None:
+            loaded.generator.keep = self.kept(files)   # type: ignore[union-attr]
         if loaded.generator is None and self.spec.mode != "choice" and loaded.decoder is not None:
             loaded.generator = LocalGenerator.from_adapter(loaded.decoder, speed=speed, loop=self.ctx.rules.loop)
         return loaded
+
+
+EXPORT_INDEX = "items-{phase}.json"
+"""An export node's item id -> prefix file record in its export directory."""
 
 
 @dataclass
@@ -731,14 +747,17 @@ class ExportBody(EvalBody):
 
     def index(self) -> str:
         """This node's item id -> file record in the export directory."""
-        return f"items-{self.node.phase}.json"
+        return EXPORT_INDEX.format(phase=self.node.phase)
 
     def done(self) -> bool:
+        todo = self.todo()
+        if not todo:   # every row landed: nothing to export (the pod-local directory may be gone)
+            return True
         d = self.exported()
         if d is None or not (d / self.index()).is_file():
             return False
         have = json.loads((d / self.index()).read_text())
-        return all(it.id in have and (d / have[it.id]).is_file() for it in self.todo())
+        return all(it.id in have and (d / have[it.id]).is_file() for it in todo)
 
     def exported(self) -> Path | None:
         arm = self.arm()

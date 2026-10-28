@@ -138,6 +138,8 @@ class ExportGenerator:
         used = self.spent + sum(files.values())
         lines, builds, items = [], [], {}
         for r in reqs:
+            if self.receiver is not None and r.prefix is None:   # vLLM would prefill it natively: never a map row
+                raise ValueError(f"{r.row_id}: a mapped arm's request without its mapped prefix")
             cached = r.prefix is not None and self.receiver is not None
             if decoded.get(r.row_id, {}).get("digest") == request_digest(r, r.prefix.length if cached else 0):
                 continue

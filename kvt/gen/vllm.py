@@ -272,7 +272,10 @@ class PrefixProducer:
 @dataclass
 class ExportedPrefixes(PrefixProducer):
     """The prefix files an export step wrote under ``out`` (nothing is built or capped here): a missing file, or one
-    of another prefix, raises; a file is deleted once its document's rows all landed (kept when one did not)."""
+    of another prefix, raises; a file is deleted once its document's rows all landed (kept when one did not, or when
+    ``keep`` names it: items of another phase still need it)."""
+
+    keep: frozenset[str] = frozenset()
 
     def _reserve(self, d: _Doc, flush: Callable[[], None] | None = None) -> None:
         if self.stopped:
@@ -299,6 +302,9 @@ class ExportedPrefixes(PrefixProducer):
         assert d.path is not None
         if d.failed:
             log.warning("vllm: %s kept: a row of its document is still pending", d.path)
+            return
+        if d.path.name in self.keep:
+            log.info("vllm: %s kept: items of another phase use it", d.path)
             return
         d.path.unlink(missing_ok=True)
         self.released.append(d.key)
@@ -425,6 +431,7 @@ class VllmGenerator:
 
         self.server, self.tok, self.loop, self.receiver = server, tok, loop, receiver
         self.files = None if files is None else Path(files)
+        self.keep: frozenset[str] = frozenset()   # exported file names never deleted here (another phase's items)
         if self.files is not None and receiver is None:
             raise ValueError("exported prefix files need the receiver's layout (a layout-only adapter)")
         self.backend = BackendId(kind="vllm", server=server)
@@ -581,7 +588,7 @@ class VllmGenerator:
             log.info("vllm %s: removed %d prefix directories of dead runs", self.server.name, len(gone))
         if self.files is not None:
             producer: PrefixProducer = ExportedPrefixes(self.receiver, self.files, 0, None, write=self.is_main,
-                                                        plugin=self.plugin)
+                                                        plugin=self.plugin, keep=self.keep)
         else:
             producer = PrefixProducer(self.receiver, out, int(self.server.shm_gb * 2**30), self.server.build_chunk,
                                       write=self.is_main, plugin=self.plugin, others=lambda: held_elsewhere(out))

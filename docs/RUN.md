@@ -135,11 +135,13 @@ A generation backend like `hf` / `openrouter`: `vllm:<server>` (a `configs/vllm.
   receiver and writes every unfinished item's mapped-prefix file (the receiver plugin's `save`) to the server's
   `export_dir` (pod-local, default `$KVT_HOT/_hot/vllm_export/<server>/<result key>/`; refused up front when the
   plugin's `file_bytes` do not fit the disk; resumes per document). The eval step then loads no source and sends each
-  request with its file; rows go to the same result file and keys; a file is deleted once its document's rows landed.
-  The runner never starts or stops a server: it holds exports while the server is up and decodes while it is down
-  (`ALERT vLLM server X must be DOWN / UP ...`), and an export refuses a live server. Sequence on the pod: `kvt up`
-  with the server stopped (exports run), `scripts/vllm_serve.sh start <server>` when the board shows the UP alert
-  (the same runner then decodes). Exports of the screen and full passes run in the same server stop.
+  request with its file; rows go to the same result file and keys; a file is deleted once its document's rows landed
+  (a screen decode keeps the files the full pass's items still need). The runner never starts or stops a server: it
+  holds exports while the server is up and decodes while it is down (`ALERT vLLM server X must be DOWN / UP ...`,
+  shown only once no step needing the current state runs; until then `... keep it DOWN / UP until they finish`), and
+  an export refuses a live server. Sequence on the pod: `kvt up` with the server stopped (exports run),
+  `scripts/vllm_serve.sh start <server>` when the board shows the UP alert (the same runner then decodes). Exports of
+  the screen and full passes run in the same server stop.
 * Source prefill on vLLM too: `source_backend = "vllm:<server>"` on a job (or `backends.source` on the pair), a
   TP 1 server of the SOURCE (`glm4.7-flash-h200`). The mapped step then loads no source weights (map + embedding
   table only); per document it asks the server once (`max_tokens = 1`, `kvt_capture`), the connector writes the
