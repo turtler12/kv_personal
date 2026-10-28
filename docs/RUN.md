@@ -117,8 +117,9 @@ A generation backend like `hf` / `openrouter`: `vllm:<server>` (a `configs/vllm.
 * A new model of a known cache family: its `configs/vllm.toml` entry (+ its HF `model_type` in the plugin's
   `model_types`), `heads`, then the gates (`kvt_vllm/gates/README.md`); a new family: one plugin module.
   Speed-only engine flags (MoE / attention backend, expert parallel) go in the entry's `engine_args`.
-* Check the cache is used: `curl -s :<port>/metrics | grep external_prefix_cache_hits_total` grows by each mapped
-  request's context; a mapped arm scoring like the receiver's native means its prefix was not injected.
+* The cache is checked: a mapped step fails (`InjectionMissing`) when the server's `external_prefix_cache_hits_total`
+  (`curl -s :<port>/metrics`) rose by less than `injection_min_ratio` (0.95) of its mapped prefix tokens, once after
+  `inflight` replies and at the end. The plot flags a map near the receiver native on >= 3 evals (or above it).
 * Source prefill on vLLM too: `source_backend = "vllm:<server>"` on a job (or `backends.source` on the pair), a
   TP 1 server of the SOURCE (`glm4.7-flash-h200`). The mapped step then loads no source weights (map + embedding
   table only); per document it asks the server once (`max_tokens = 1`, `kvt_capture`), the connector writes the

@@ -321,12 +321,15 @@ class VllmServer(_Config):
     max_num_seqs: int = 0            # 0 = vLLM's default
     engine_args: tuple[str, ...] = ()   # more `vllm serve` flags (speed only: MoE / attention backend, expert parallel)
     host: str = "127.0.0.1"
+    injection_min_ratio: float = 0.95   # a mapped run fails when the server's injected-token counter rose by less
+    #                                     than this fraction of the run's mapped prefix tokens
 
     def _check(self) -> None:
         self._require(bool(self.devices) and len(set(self.devices)) == len(self.devices), f"{self.name}: devices")
         self._require(0.0 < self.gpu_memory_utilization < 1.0, f"{self.name}: gpu_memory_utilization in (0, 1)")
         self._require(min(self.port, self.max_model_len, self.inflight, self.build_chunk, self.attempts) >= 1
                       and self.shm_gb > 0 and self.max_num_seqs >= 0, f"{self.name}: sizes must be positive")
+        self._require(0.0 < self.injection_min_ratio <= 1.0, f"{self.name}: injection_min_ratio in (0, 1]")
 
     @property
     def tp(self) -> int:
@@ -927,6 +930,8 @@ class EvalSpec(_Config):
     output: Literal["short", "long"]
     plot_split: str | None = None   # item meta key: one -withbreakdown plot sub-group per value (not hashed)
     strata: str | None = None       # item meta key: n is per value of it (kvt.evals.lengths.pair_walk; not hashed)
+    mapped_options: bool = False    # a multiple-choice eval whose options enter the mapped span on purpose (not
+    #                                 hashed; tests/config/test_eval_spans.py)
 
     def _check(self) -> None:
         self._require(self.n >= 1, f"{self.id}: n >= 1")
@@ -1347,6 +1352,7 @@ class PlotStats(_Config):
     gap_require_sig: bool
     gap_require_positive: bool
     require_retry_complete: bool
+    anchor_min_evals: int   # a map within the receiver native's CI on this many evals at once is flagged
 
 
 @config_dataclass

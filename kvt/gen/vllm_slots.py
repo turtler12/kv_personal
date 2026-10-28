@@ -116,7 +116,7 @@ class ExportGenerator:
         # budget counts estimated bytes, never what rank 0 has written so far
         files = {p.name: p.stat().st_size for p in (self.out / KV_DIR).glob("*.safetensors")}
         used = self.spent + sum(files.values())
-        lines = []
+        lines, builds = [], []
         for r in reqs:
             cached = r.prefix is not None and self.receiver is not None
             if decoded.get(r.row_id, {}).get("digest") == request_digest(r, r.prefix.length if cached else 0):
@@ -130,7 +130,7 @@ class ExportGenerator:
                     if self.max_bytes is not None and used and used + est > self.max_bytes:
                         self.deferred += 1
                         continue
-                    self._build(r, path)
+                    builds.append((r, path))
                     files[name] = est
                     used += est
                     self.spent += est
@@ -138,6 +138,11 @@ class ExportGenerator:
             line = request_line(r, kv)
             if have.get(r.row_id, {}).get("digest") != line["digest"]:
                 lines.append(line)
+        from kvt.dist import tp
+
+        tp.lockstep_check("vllm export plan", ([r.row_id for r, _ in builds], [x["digest"] for x in lines]))
+        for r, path in builds:   # collective under TP: the same documents in the same order on every rank
+            self._build(r, path)
         if self.write and lines:
             with open(self.out / REQUESTS, "a") as f:
                 for line in lines:
@@ -300,6 +305,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     faulthandler.register(signal.SIGUSR1, all_threads=True)   # `kill -USR1 <rank>` prints stacks, as in `kvt step`
     join()   # under torchrun: TP ranks, as `kvt step` runs them
+    tp.lockstep_check("vllm export inputs", (a.phase, a.step, sorted((str(d), b) for d, b in on_disk.items())))
     jobs, arm0, loaded = [], None, None
     for step, out in zip(a.step, a.dir, strict=True):
         p, node, body = _body(a.pipeline, step)

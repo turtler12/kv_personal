@@ -8,7 +8,9 @@ tokens, accuracy within rerun noise). Code: `kvt/dist/` (group, collectives, sha
 ## How it runs
 * One process per GPU under `torchrun` (NCCL; gloo on CPU for tests). Rank 0 alone writes artifacts, ledger rows and
   logs. Logits are identical on every rank, so seeded sampling gives identical tokens and control flow; anything sized
-  from local memory is agreed (`tp.agree_min`).
+  from local memory is agreed (`tp.agree_min`). Inputs every rank must share (a fit's keys and stage-2 examples, a vLLM
+  step's requests, an export's plan) pass `tp.lockstep_check(tag, obj)` before their collectives: a rank that differs
+  raises `LockstepError` naming it instead of hanging.
 * The receiver is head-sharded (Megatron: q/k/v and gate/up column-parallel, o_proj / down_proj row-parallel +
   all-reduce; embeddings, head, norms replicated). The source is replicated, or sharded too when it does not fit and
   splits. A map applies only the output columns of the rank's local heads (`SlotMap.shard`).

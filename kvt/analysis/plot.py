@@ -35,9 +35,9 @@ from kvt.config.schema import (
 from kvt.evals.base import ArmId
 from kvt.evals.lengths import ItemLength, pair_window
 
-__all__ = ["Bar", "Group", "PairArtifacts", "PlotInputs", "Table", "breakdown_path", "build_table", "by_bucket_path",
-           "by_length_path", "draw", "draw_by_bucket", "draw_by_length", "job_evals", "length_spans", "plot", "read_csv",
-           "render", "render_by_bucket", "render_by_length", "trained_len", "write_csv"]
+__all__ = ["Bar", "Group", "PairArtifacts", "PlotInputs", "Table", "anchor_flags", "breakdown_path", "build_table",
+           "by_bucket_path", "by_length_path", "draw", "draw_by_bucket", "draw_by_length", "job_evals", "length_spans",
+           "plot", "read_csv", "render", "render_by_bucket", "render_by_length", "trained_len", "write_csv"]
 
 Phase = Literal["screen", "full"]
 Role = Literal["source", "map", "control", "extra", "receiver", "qonly"]
@@ -113,6 +113,8 @@ CHANCE_COLOR = "#b0b0b0"
 LENIENT_COLOR = "#d9d9d9"   # strict mean -> format-lenient mean, drawn when it is > 0.01 higher
 LENIENT_LABEL = "format-lenient (unboxed answers)"
 PARTIAL_LABEL = "partial: mean of the items answered so far (k/N)"
+FLAG_COLOR = "#D00000"
+FLAG_LABEL = "! map near / above the receiver native or below the source (JSON anchors)"
 MIX_FIELDS = ("gpu", "tf", "torch", "code_commit")
 MAX_WIDTH_IN = 20.0  # inches
 
@@ -167,6 +169,7 @@ class Bar:
     by_length: Mapping[str, Stat] = field(default_factory=dict)
     trained: int | None = None
     lenient: float | None = None   # the format-lenient side score's mean on the same items
+    flags: tuple[str, ...] = ()    # sanity-anchor flags of a map cell (:func:`anchor_flags`); numbers unchanged
     values: Mapping[str, float] = field(default_factory=dict, repr=False, compare=False)  # item -> value (have)
 
     @property
@@ -218,6 +221,7 @@ class Table:
     omitted: tuple[str, ...] = ()
     pairs: Mapping[str, tuple[str, str, int]] = field(default_factory=dict)  # pair -> (source, receiver, window)
     names: Mapping[str, str] = field(default_factory=dict)   # model -> display name
+    anchors: tuple[str, ...] = ()   # one line per flagged map cell (:func:`anchor_flags`)
 
     def to_json(self) -> dict[str, object]:
         def stat(s: Stat | None) -> object:
@@ -229,11 +233,12 @@ class Table:
                     "result_key": b.result_key, "retry_pending": b.retry_pending,
                     "diffs": {k: stat(v) for k, v in b.diffs.items()}, "env": {k: list(v) for k, v in b.env.items()},
                     "notes": list(b.notes), "by_length": {k: stat(v) for k, v in b.by_length.items()},
-                    "trained": b.trained, "lenient": b.lenient}
+                    "trained": b.trained, "lenient": b.lenient, "flags": list(b.flags)}
 
         return {"plot": self.plot, "phase": self.phase, "title": self.title,
                 "inputs_sha": self.inputs_sha, "stats": dataclasses.asdict(self.stats),
-                "warnings": list(self.warnings), "footer": list(self.footer), "omitted": list(self.omitted),
+                "warnings": list(self.warnings), "anchors": list(self.anchors), "footer": list(self.footer),
+                "omitted": list(self.omitted),
                 "groups": [{"eval": g.eval_id, "label": g.label, "detail": g.detail, "dataset": g.dataset,
                             "section": g.section, "reasoning": g.reasoning, "output": g.output, "n": g.n, "N": g.N,
                             "screen": g.N < g.n, "clusters": g.clusters, "chance": g.chance, "scorer": g.scorer,
@@ -541,6 +546,57 @@ def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, m
                  refused=refused, window=window, beyond=beyond, over_prefill=over, buckets=centres, category=category)
 
 
+# --- sanity anchors ---
+ABOVE_RECEIVER = "above receiver native"
+NEAR_RECEIVER = "within receiver native CI"
+BELOW_SOURCE = "below source native"
+
+
+def anchor_flags(groups: Sequence[Group], pairs: Mapping[str, tuple[str, str, int]], min_evals: int
+                 ) -> tuple[list[Group], list[str]]:
+    """``groups`` with each map cell's flags, and one line per flag: above the receiver native's CI, or within it while
+    the map is at or above it on >= ``min_evals`` evals (injection missing?); below the source native (paired CI
+    excludes 0). Breakdown sub-groups are not flagged."""
+    def ok(st: Stat | None) -> bool:
+        return st is not None and math.isfinite(st.lo) and math.isfinite(st.hi)
+
+    marks: dict[tuple[int, int], list[tuple[str, str]]] = {}   # cell -> (flag, the numbers behind it)
+    near: dict[str, list[tuple[int, int, str]]] = {}   # map arm -> its cells at or above the receiver native's CI
+    for gi, g in enumerate(groups):
+        if g.category is not None or g.refused:
+            continue
+        by_arm = {b.arm: b for b in g.bars}
+        for bi, b in enumerate(g.bars):
+            if b.role != "map" or b.stat is None or b.pair not in pairs:
+                continue
+            src, rcv, _ = pairs[b.pair]
+            r, d = by_arm.get(f"native:{rcv}"), b.diffs.get(f"vs native:{src}")
+            if r is not None and r.stat is not None and ok(r.stat) and b.stat.mean >= r.stat.lo:
+                why = f"map {b.stat.mean:.3f}, receiver native {r.stat.mean:.3f} [{r.stat.lo:.3f}, {r.stat.hi:.3f}]"
+                if b.stat.mean > r.stat.hi:
+                    marks.setdefault((gi, bi), []).append((ABOVE_RECEIVER, why))
+                near.setdefault(b.arm, []).append((gi, bi, why))
+            if d is not None and ok(d) and d.hi < 0:
+                why = f"paired diff {d.mean:+.3f} [{d.lo:+.3f}, {d.hi:+.3f}]"
+                marks.setdefault((gi, bi), []).append((BELOW_SOURCE, why))
+    for cells in near.values():
+        if len(cells) >= min_evals:
+            for gi, bi, why in cells:
+                if not any(f == ABOVE_RECEIVER for f, _ in marks.get((gi, bi), ())):
+                    marks.setdefault((gi, bi), []).insert(
+                        0, (f"{NEAR_RECEIVER} ({len(cells)} evals at or above it)", why))
+    out, lines = list(groups), []
+    for (gi, bi), flags in sorted(marks.items()):
+        g = out[gi]
+        b = g.bars[bi]
+        lines += [f"{b.label} on {g.eval_id}: {f} ({why})" + ("" if f == BELOW_SOURCE else "; injection missing?")
+                  for f, why in flags]
+        bars = list(g.bars)
+        bars[bi] = dataclasses.replace(b, flags=tuple(f for f, _ in flags))
+        out[gi] = dataclasses.replace(g, bars=tuple(bars))
+    return out, lines
+
+
 # --- footer ---
 def _footer(groups: Sequence[Group], omitted: Sequence[Group]) -> tuple[list[str], list[str]]:
     per: dict[str, dict[str, set[str]]] = {}
@@ -662,6 +718,8 @@ def build_table(cfg: PlotConfig, pipeline: PipelineConfig, *, phase: Phase, inpu
             if cat is None or any(b.want for b in g.bars):   # a category with no target items is not drawn
                 groups.append(g)
     groups, omitted = _arrange(groups)
+    pair_info = {p.name: (p.source, p.receiver, pair_window(p, models, rules)) for p in pairs}
+    groups, anchors = anchor_flags(groups, pair_info, rules.plot.anchor_min_evals)
     sources = dict.fromkeys(_name(models, p.source) for p in pairs)
     route = (f"{next(iter(sources))} -> {' / '.join(_name(models, p.receiver) for p in pairs)}" if len(sources) == 1
              else " / ".join(f"{_name(models, p.source)} -> {_name(models, p.receiver)}" for p in pairs))
@@ -680,8 +738,8 @@ def build_table(cfg: PlotConfig, pipeline: PipelineConfig, *, phase: Phase, inpu
     return Table(plot=cfg.name, phase=phase, title=title, subtitle=tuple(sub), groups=tuple(groups),
                  footer=tuple(footer), warnings=tuple(warns), rule_box="\n".join(rule),
                  inputs_sha=_inputs_sha(groups), stats=rules.plot, omitted=tuple(g.eval_id for g in omitted),
-                 pairs={p.name: (p.source, p.receiver, pair_window(p, models, rules)) for p in pairs},
-                 names={m: _name(models, m) for p in pairs for m in (p.source, p.receiver)})
+                 pairs=pair_info, names={m: _name(models, m) for p in pairs for m in (p.source, p.receiver)},
+                 anchors=tuple(anchors))
 
 
 def _arrange(groups: Sequence[Group]) -> tuple[list[Group], list[Group]]:
@@ -727,13 +785,13 @@ def compare(table: Table, inputs: PlotInputs, *, base: str | None = None, evals:
                 d = boots.of(common).diff_ci(b.values, ref.values)   # type: ignore[union-attr]
                 sig = "*" if d.lo > 0 or d.hi < 0 else " "
                 line += f"   diff {d.mean:+.3f} [{d.lo:+.3f}, {d.hi:+.3f}]{sig} n={len(common)}"
-            out.append(line)
+            out.append(line + (f"   FLAG {'; '.join(b.flags)}" if b.flags else ""))
     return out
 
 
 # --- csv + draw ---
 CSV_FIELDS = ("eval", "name", "arm", "role", "label", "n", "N", "mean", "lo", "hi", "status", "color", "edge", "hatch",
-              "lenient")
+              "lenient", "flags")
 
 
 def _num(x: float | None) -> str:
@@ -752,11 +810,12 @@ def table_rows(table: Table) -> list[dict[str, object]]:
             rows.append({"eval": g.eval_id, **cat, "name": name, "arm": b.arm, "role": b.role, "label": b.label,
                          "n": b.have, "N": b.want, "mean": _num(st.mean if st else None),
                          "lo": _num(st.lo if st else None), "hi": _num(st.hi if st else None), "status": b.status,
-                         "color": b.face, "edge": b.edge, "hatch": b.hatch, "lenient": _num(b.lenient)})
+                         "color": b.face, "edge": b.edge, "hatch": b.hatch, "lenient": _num(b.lenient),
+                         "flags": "; ".join(b.flags)})
         if g.chance is not None:
             rows.append({"eval": g.eval_id, **cat, "name": name, "arm": "chance", "role": "chance", "label": "chance",
                          "n": "", "N": "", "mean": _num(g.chance), "lo": "", "hi": "", "status": "ok",
-                         "color": CHANCE_COLOR, "edge": CHANCE_COLOR, "hatch": "", "lenient": ""})
+                         "color": CHANCE_COLOR, "edge": CHANCE_COLOR, "hatch": "", "lenient": "", "flags": ""})
     return rows
 
 
@@ -812,7 +871,7 @@ def draw(csv_path: Path, out: Path) -> Path:
     ticks, names = [], []
     spans: dict[str, tuple[str, list[float]]] = {}   # split eval id -> (its label, x extents of its category groups)
     legend: dict[str, object] = {}
-    lenient_seen = partial_seen = False
+    lenient_seen = partial_seen = flag_seen = False
     for k, e in enumerate(keys):
         rs = groups[e]
         g0 = x
@@ -837,6 +896,10 @@ def draw(csv_path: Path, out: Path) -> Path:
                 elif r["n"] != r["N"]:
                     ax.text(x, min(0.98, float(r["hi"] or m) + 0.01), f"n={r['n']}/{r['N']}", rotation=90,
                             fontsize=6, ha="center", va="bottom", color="#555555")
+                if r.get("flags"):
+                    ax.text(x, 0.01, "!", fontsize=10, fontweight="bold", ha="center", va="bottom", color=FLAG_COLOR,
+                            zorder=7)
+                    flag_seen = True
             else:
                 ax.text(x, 0.01, "n/a" if r["status"] in ("pending", "partial") else r["status"], rotation=90,
                         fontsize=6, ha="center", va="bottom", color="#777777")
@@ -884,6 +947,8 @@ def draw(csv_path: Path, out: Path) -> Path:
         legend[LENIENT_LABEL] = Patch(facecolor=LENIENT_COLOR, edgecolor="none", label=LENIENT_LABEL)
     if partial_seen:
         legend[PARTIAL_LABEL] = Patch(facecolor="none", edgecolor="black", hatch="//", label=PARTIAL_LABEL)
+    if flag_seen:
+        legend[FLAG_LABEL] = Line2D([0], [0], linestyle="none", marker="$!$", color=FLAG_COLOR, label=FLAG_LABEL)
     ax.legend(handles=list(legend.values()), loc="upper left", bbox_to_anchor=(1.0, 1.0), frameon=False, fontsize=8.5)
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)

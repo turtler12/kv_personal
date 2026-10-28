@@ -224,20 +224,29 @@ class TensorParallel:
         return box[0]
 
     def lockstep(self, tag: str, value: Any) -> None:
-        """Debug check: raise :class:`LockstepError` on every rank when the ranks' ``value`` differs at ``tag``. Off or
-        world 1: nothing runs."""
-        if not self.lockstep_enabled or self.world == 1:
+        """Debug check (``KVT_TP_LOCKSTEP=1``): :meth:`lockstep_check` of ``value`` at ``tag``. Off: nothing runs."""
+        if self.lockstep_enabled:
+            self.lockstep_check(tag, value)
+
+    def lockstep_check(self, tag: str, obj: Any) -> None:
+        """Raise :class:`LockstepError` on every rank, naming the ranks that differ from rank 0, when the ranks' ``obj``
+        (tensors hashed by bytes, anything else by ``repr``) or ``tag`` differ; collective (all-gather of one hash),
+        nothing at world 1. Pass a compact summary of big inputs."""
+        if self.world == 1:
             return
-        if isinstance(value, Tensor):
-            raw = value.detach().cpu().contiguous().reshape(-1).view(torch.uint8).numpy().tobytes()
-            digest = hashlib.sha256(raw + str((tuple(value.shape), value.dtype)).encode()).hexdigest()
+        if isinstance(obj, Tensor):
+            raw = obj.detach().cpu().contiguous().reshape(-1).view(torch.uint8).numpy().tobytes()
+            digest = hashlib.sha256(raw + str((tuple(obj.shape), obj.dtype)).encode()).hexdigest()
         else:
-            digest = hashlib.sha256(repr(value).encode()).hexdigest()
+            digest = hashlib.sha256(repr(obj).encode()).hexdigest()
         _settle()
         got: list[Any] = [None] * self.world
         _dist().all_gather_object(got, (tag, digest))
-        if len(set(got)) > 1:
-            raise LockstepError(f"ranks disagree at {tag!r}: {[d[1][:12] for d in got]}")
+        bad = [r for r, g in enumerate(got) if g != got[0]]
+        if bad:
+            seen = ", ".join(f"rank {r} {t!r} {d[:12]}" for r, (t, d) in enumerate(got))
+            raise LockstepError(f"ranks {bad} differ from rank 0 at {got[0][0]!r} (inputs every rank must share): "
+                                f"{seen}")
 
     # ---------------------------------------------------------------------------------------------- autograd
     def copy_to(self, x: Tensor) -> Tensor:

@@ -33,7 +33,7 @@ from kvt.store import atomic
 if TYPE_CHECKING:
     from transformers import PreTrainedTokenizerBase
 
-    from kvt.data.base import DocSet, PromptSet
+    from kvt.data.base import DocSet, Example, PromptSet
     from kvt.gen.base import AnswerSetHeader
     from kvt.maps.artifact import SlotMap
     from kvt.methods.base import Record, Stage1Context
@@ -458,7 +458,20 @@ def stage2_data(fi: FitInputs) -> Stage2Data:
     from kvt.dist import tp
     from kvt.train.parallel import agree
 
-    return agree(_stage2_data(fi) if tp.is_main else None)
+    data = agree(_stage2_data(fi) if tp.is_main else None)
+    tp.lockstep_check("stage-2 examples", examples_summary(data))
+    return data
+
+
+def examples_summary(data: Stage2Data) -> tuple[object, ...]:
+    """A compact digest input of ``data`` that every rank must share: meta, and per example its scalar fields,
+    lengths and end tokens."""
+    def one(e: Example) -> tuple[object, ...]:
+        return (e.id, e.thinking, e.group, e.head, len(e.prefix), e.prefix[:1], e.prefix[-1:], len(e.cont),
+                e.cont[-1:], None if e.loss_rows is None else sum(e.loss_rows),
+                None if e.source_prefix is None else e.source_prefix[-1:])
+
+    return data.kind, data.sha, data.inputs_key, len(data.train), h16([one(e) for e in (*data.train, *data.heldout)])
 
 
 def _stage2_data(fi: FitInputs) -> Stage2Data:
@@ -768,6 +781,7 @@ def fit(fi: FitInputs, *, speed: SpeedConfig, stop: StopSignal, log: Callable[[s
     from kvt.train.parallel import agree, agree_flag, agree_map, barrier, for_rank
 
     rkey, pair, m = fi.run_key, fi.pair, fi.method
+    tp.lockstep_check("fit inputs", (rkey, pair.name, fi.name, sorted(fi.resume_jobs.items()), fi.stats_key))
     record_path = paths.hot(paths.map_record_rel(pair.name, rkey))
     if agree_flag(record_path.exists()):
         log(f"fit {pair.name}:{fi.name}: map {rkey} exists")

@@ -48,8 +48,11 @@ class FakeServer:
     """vLLM's /v1/completions as ``script`` decodes (budget-long without a stop, the stop id in token_ids); checks
     each kv file as the connector would and reports the fill."""
 
-    def __init__(self, fail: frozenset[str] = frozenset(), delay: float = 0.0) -> None:
+    def __init__(self, fail: frozenset[str] = frozenset(), delay: float = 0.0, counts: float = 1.0) -> None:
         self.delay = delay
+        self.counts = counts          # the fraction of each injected prefix its counter records (1: all of it)
+        self.injected = 0.0           # vllm:external_prefix_cache_hits_total
+        self.metrics_reads = 0
         self.bodies: list[dict] = []
         self.files_seen: list[int] = []
         self.kv_of: dict[str, str] = {}
@@ -60,6 +63,12 @@ class FakeServer:
     def __call__(self, request: httpx.Request) -> httpx.Response:
         if request.url.path == "/health":
             return httpx.Response(200)
+        if request.url.path == "/metrics":
+            with self.lock:
+                self.metrics_reads += 1
+                return httpx.Response(200, text="# HELP vllm:external_prefix_cache_hits_total ...\n"
+                                      f'vllm:external_prefix_cache_hits_total{{engine="0",model_name="m"}} '
+                                      f"{self.injected}\nvllm:prompt_tokens_total 9.0\n")
         time.sleep(self.delay)
         body = json.loads(request.content)
         row = body["user"].split("/", 1)[1].split(":", 1)[-1]
@@ -77,6 +86,8 @@ class FakeServer:
                 self.kv_of[row] = kv["kvt_kv"]
                 self.file_bytes[row] = Path(kv["kvt_kv"]).read_bytes()
             params = {"kvt_fills": [{"local": 0, "injected": kv["kvt_n_ctx"], "n_ctx": kv["kvt_n_ctx"]}]}
+            with self.lock:
+                self.injected += self.counts * kv["kvt_n_ctx"]
         ids, _, finish = script(types.SimpleNamespace(row_id=row, max_new=body["max_tokens"]))
         ids = list(ids)
         if finish == "length":
@@ -541,3 +552,68 @@ def test_held_elsewhere_survives_a_run_finishing_meanwhile(tmp_path, monkeypatch
 
     monkeypatch.setattr(Path, "iterdir", racy)
     assert V.held_elsewhere(kv / "9-0000cccc", alive=lambda pid, since: True) == 3
+
+
+def _mapped_gen(fake: FakeServer, **srv) -> tuple[V.VllmGenerator, list[GenRequest]]:  # noqa: ANN003
+    full = FakeMlaAdapter.build(FakeConfig(family="mla_dsa"))
+    reqs = _mapped_reqs(full)
+    for r in reqs:
+        bridge.save_head_slots(full, r.prefix.head)
+    g = V.VllmGenerator(VllmServer(**{**SRV.__dict__, **srv}), tok=TOK, loop=RULES.loop,
+                        receiver=FakeMlaAdapter.layout_only(full.spec),
+                        client=httpx.Client(transport=httpx.MockTransport(fake)))
+    g.sleep = lambda s: None
+    return g, reqs
+
+
+def test_mapped_run_checks_the_server_injection_counter(roots, served) -> None:  # noqa: ANN001
+    """A mapped run passes when the counter rose by its prefix tokens (other clients' injections only add) and fails
+    loudly, naming the rows written, when the server injected less than ``injection_min_ratio`` of them."""
+    fake = FakeServer(counts=0.97)
+    fake.injected = 5e6                               # another step's injections before and during this run
+    g, reqs = _mapped_gen(fake, inflight=16)
+    got: list = []
+    g.run(reqs, got.append, done=frozenset())
+    assert len(got) == len(reqs) and fake.metrics_reads == 2          # before, and after the last reply
+    for counts in (0.0, 0.5):
+        fake = FakeServer(counts=counts)
+        g, reqs = _mapped_gen(fake, inflight=16)
+        with pytest.raises(V.InjectionMissing, match=r"injected \d+ tokens while this run sent 72 mapped prefix "
+                                                      r"tokens .* the 6 rows"):
+            g.run(reqs, lambda r: None, done=frozenset())
+        assert fake.metrics_reads == 1 + SRV.attempts                 # re-read while short (the counter may lag)
+    fake = FakeServer(counts=0.5)
+    g, reqs = _mapped_gen(fake, injection_min_ratio=0.4)
+    g.run(reqs, lambda r: None, done=frozenset())
+    assert fake.metrics_reads == 3                                    # before, after `inflight` (4) replies, at the end
+
+
+def test_injection_check_fails_early_and_waits_for_a_lagging_counter(roots, served) -> None:  # noqa: ANN001
+    """The first check runs after ``inflight`` mapped replies, before more rows are written; a counter that catches
+    up on a re-read passes."""
+    fake = FakeServer(counts=0.0)
+    g, reqs = _mapped_gen(fake, inflight=1)
+    got: list = []
+    with pytest.raises(V.InjectionMissing, match="the 0 rows"):
+        g.run(reqs, got.append, done=frozenset())
+    assert got == []
+    fake = FakeServer(counts=0.0)
+    g, reqs = _mapped_gen(fake, inflight=16)
+    reads = []
+
+    def late(s: float) -> None:   # the counter records this run's tokens only after the first short read
+        reads.append(s)
+        fake.injected = 72.0
+
+    g.sleep = late
+    g.run(reqs, lambda r: None, done=frozenset())
+    assert reads and fake.metrics_reads == 3
+
+
+def test_native_runs_never_read_the_counter(roots, served) -> None:  # noqa: ANN001
+    fake = FakeServer(counts=0.0)
+    g = gen_for(fake)
+    reqs = [GenRequest(row_id=f"r{i}|first", prompt_ids=(5, 6, 7), messages=None, thinking=False, max_new=8,
+                       sampling=None, seed=i, stop_ids=frozenset({2}), stop_loops=True) for i in range(3)]
+    g.run(reqs, lambda r: None, done=frozenset())
+    assert fake.metrics_reads == 0

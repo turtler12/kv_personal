@@ -655,6 +655,17 @@ def lines(snap: Mapping[str, object], *, title: str | None = None, table: bool =
     return out
 
 
+def plot_anchors(pipeline: str, where: str) -> list[str]:
+    """The sanity-anchor lines of ``pipeline``'s drawn plots (their JSON ``anchors``; ``where`` = hot / durable)."""
+    root = {"hot": paths.hot, "durable": paths.durable}.get(where)
+    out: list[str] = []
+    with contextlib.suppress(paths.RootNotSet, OSError):
+        for f in sorted(root(paths.run_rel(pipeline)).joinpath("plots").glob("*.json")) if root else ():
+            with contextlib.suppress(OSError, ValueError):
+                out += [f"plot {f.stem}: {a}" for a in json.loads(f.read_text(encoding="utf-8")).get("anchors") or ()]
+    return out
+
+
 def show(pipeline: Path | str, *, as_json: bool) -> int:
     """``kvt status P [--json]``: print ``runs/<p>/status.json`` (pipeline = the TOML's stem); 1 when there is none."""
     name = Path(pipeline).stem
@@ -664,5 +675,6 @@ def show(pipeline: Path | str, *, as_json: bool) -> int:
               file=sys.stderr)
         return 1
     snap = checked(snap, where)
+    snap["alerts"] = [*snap["alerts"], *plot_anchors(name, where)]   # type: ignore[misc]
     print(json.dumps(snap, sort_keys=True) if as_json else "\n".join(lines(snap)))
     return 0

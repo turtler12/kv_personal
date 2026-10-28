@@ -281,18 +281,21 @@ SRV = VllmServer(name="gemma4-fake", model="tiny-gemma4-31b", port=1, devices=(0
 class FakeGemmaServer:
     """vLLM's /v1/completions on the tiny 31b: fills fresh paged caches from the request's kv file with the plugin
     (as ``KvtInjectConnector`` does), then continues the prompt suffix greedily from exactly the rows a vLLM decode
-    reads (sliding layers' last W - 1 positions); records the suffix logits per row."""
+    reads (sliding layers' last W - 1 positions); records the suffix logits per row and counts injected tokens."""
 
     def __init__(self, full: Gemma4Adapter) -> None:
-        self.full, self.logits, self.bodies = full, {}, []
+        self.full, self.logits, self.bodies, self.injected = full, {}, [], 0
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
         if request.url.path == "/health":
             return httpx.Response(200)
+        if request.url.path == "/metrics":
+            return httpx.Response(200, text=f"vllm:external_prefix_cache_hits_total {float(self.injected)}\n")
         body = json.loads(request.content)
         self.bodies.append(body)
         kv, prompt = body["kv_transfer_params"], body["prompt"]
         n = int(kv["kvt_n_ctx"])
+        self.injected += n
         paged = Paged(self.full)
         lay = arch.for_model_type("gemma4").cache(_cfg(self.full), "bfloat16")
         lay.register(paged.caches, paged.group)
