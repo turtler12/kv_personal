@@ -241,9 +241,12 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         loaded = ps.load_pair_models(ctx, pair, a.ref, rec["digest"], "bf16", (dev,))
         src, tgt, mapper = loaded.source, loaded.decoder, loaded.slot_map
-        names = {s.name for s in tgt.cache.mapped_slots}
+        names_at: dict[int, tuple[str, ...]] = {}
+        for sl in tgt.cache.mapped_slots:
+            for layer in sl.layers:
+                names_at[layer] = (*names_at.get(layer, ()), sl.name)
         docs = [tuple(d.ids[:a.doc_tokens]) for d in list(fi.docs.select)[:a.docs]]
-        mom: dict[tuple[str, str, int], torch.Tensor] = {}
+        mom: dict[tuple[str, int], torch.Tensor] = {}
         with torch.no_grad():
             for ids in docs:
                 pred = bridge.map_slots(bridge.source_slots(src, ps._ids(ids, src.input_device)), mapper,
@@ -251,22 +254,25 @@ def main(argv: list[str] | None = None) -> int:
                 with ps.recording(tgt):
                     nat = tgt.capture_slots(ps._ids(ids, tgt.input_device))
                 for kind, sl in (("pred", pred), ("native", nat)):
-                    for nm, per in sl.items():
-                        if nm not in names:
-                            continue
-                        for i, t in enumerate(per):
-                            if t is None:
-                                continue
-                            f2 = t.reshape(-1, t.shape[-1]).float()
-                            key = (kind, nm, i)
-                            mom[key] = mom[key] + f2.T @ f2 if key in mom else f2.T @ f2
+                    for layer, ns in names_at.items():
+                        z = torch.cat([sl[n][layer].to(dev) for n in ns], -1)
+                        z = z.reshape(-1, z.shape[-1]).float()
+                        mom[(kind, layer)] = mom[(kind, layer)] + z.T @ z if (kind, layer) in mom else z.T @ z
                 del pred, nat
         rk: dict[str, dict[str, list]] = {}
-        for (kind, nm, i), m in sorted(mom.items()):
-            rk.setdefault(kind, {}).setdefault(nm, []).append({"layer": i, "width": int(m.shape[0]),
-                                                               **ps.energy_dims(torch.linalg.eigvalsh(m.double()))})
+        for (kind, layer), m in sorted(mom.items()):
+            m = m.double()
+            ns = names_at[layer]
+            rk.setdefault(kind, {}).setdefault("+".join(ns), []).append(
+                {"layer": layer, "width": int(m.shape[0]), **ps.energy_dims(torch.linalg.eigvalsh(m))})
+            o = 0
+            for n in ns:
+                w = tgt.cache.slot(n).width
+                rk[kind].setdefault(n, []).append({"layer": layer, "width": w,
+                                                   **ps.energy_dims(torch.linalg.eigvalsh(m[o:o + w, o:o + w]))})
+                o += w
         out["pred_rank"] = {kind: {nm: {"width": v[0]["width"], "layers": len(v),
-                                        **{k: sum(p[k] for p in v) / len(v) for k in ("d90", "d95", "d99")}}
+                                        **{k: round(sum(p[k] for p in v) / len(v), 1) for k in ("d90", "d95", "d99")}}
                                    for nm, v in d.items()} for kind, d in rk.items()}
         out["pred_rank_layers"] = rk
         ps.write(outp, out)
