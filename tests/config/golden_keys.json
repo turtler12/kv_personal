@@ -1536,13 +1536,13 @@
    "bench": "docmath",
    "dataset": "docmath",
    "globals": "3f0d5e47f146dde8",
-   "protocol": "3bfcc8db283fa8f4"
+   "protocol": "7dc591aab9d3a6e7"
   },
   "gsminf@on": {
    "bench": "gsminf",
    "dataset": "gsminf",
    "globals": "40932612d7eff962",
-   "protocol": "104d6398f9909003"
+   "protocol": "2c084a332f5ea1df"
   },
   "hellaswag@off": {
    "bench": "hellaswag",
@@ -1608,7 +1608,7 @@
    "bench": "longreason",
    "dataset": "longreason",
    "globals": "b193279eaf2abb99",
-   "protocol": "772ac60e6825e026"
+   "protocol": "670f6c9ad86691fd"
   },
   "math500@off": {
    "bench": "math500",
@@ -1746,7 +1746,7 @@
    "bench": "zebralogic",
    "dataset": "zebralogic_r",
    "globals": "52512d549d7b1f91",
-   "protocol": "185c6d5ac9041451"
+   "protocol": "ac0e629f2b23a783"
   }
  },
  "globals": "42053542837273a6",
