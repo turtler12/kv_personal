@@ -2,7 +2,8 @@
 row per ``csa_rate`` tokens + lightning-indexer keys) or HCA (one row per ``hca_rate`` tokens) compressed rows, mHC, MoE.
 Slots hold pre-RoPE rows in the model's own dim order, ONE ROW PER TOKEN: a block slot's column t = block t // rate
 (zeros until it closes); the compressor states are the raw kv / gate projections (only their tail is injected).
-No left padding or packing; no kvt decode state (decode on vLLM). Slot design: docs/CANONICAL_RECIPE.md."""
+No left padding or packing; no kvt decode state (decode on vLLM). Slot design: docs/CANONICAL_RECIPE.md; tensor
+parallelism: ``kvt.dist.dsv4``."""
 
 from __future__ import annotations
 
@@ -31,6 +32,7 @@ if TYPE_CHECKING:
     from transformers import PretrainedConfig
 
     from kvt.config.schema import ModelSpec
+    from kvt.dist.shard import ShardPlan
 
 MODEL_TYPE = "deepseek_v4"
 MIN_TRANSFORMERS = (5, 20)
@@ -236,7 +238,8 @@ class Dsv4Adapter(ModelAdapter):
     """Same-kind routing: sliding rows from sliding rows (both RoPE kinds), each compressed kind and each state from
     its own kind; the indexer keys read the CSA rows and the source's indexer keys (as GLM's ``index``)."""
     SLOT_SCHEME: ClassVar[str] = "dsv4-prerope-pertoken-v1"
-    tp = None
+    tp: ShardPlan | None = None
+    """Tensor parallel (``kvt.dist.dsv4``): this rank's shard, ONE replicated KV head (slots are the whole model's)."""
     record_inputs: bool = True
     """Record per-token rows during no-grad forwards on a fresh cache (``to_slots`` needs them; evals switch it off)."""
 
@@ -252,12 +255,13 @@ class Dsv4Adapter(ModelAdapter):
     @classmethod
     def load(cls, spec: ModelSpec, placement: Placement, *, train: bool = False,
              prefill_chunk: int | None = None) -> Dsv4Adapter:
-        """Load with weights frozen, eager attention (the only one HF V4 has); ends with the RoPE self-check."""
+        """Load with weights frozen, eager attention (the only one HF V4 has); on the TP placement this rank's shard
+        (``kvt.dist.dsv4``). Ends with the RoPE self-check."""
         from transformers import AutoModelForCausalLM
 
         from kvt import paths
         from kvt.dist import tp
-        from kvt.dist.shard import is_tp_placement
+        from kvt.dist.shard import is_tp_placement, shard_of
         from kvt.models import registry
         from kvt.models.mla_dsa import fix_fp8_config, triton_fp8, use_local_fp8_kernels
         from kvt.models.placement import device_map
@@ -267,10 +271,6 @@ class Dsv4Adapter(ModelAdapter):
             raise ValueError(f"{spec.name}: Dsv4Adapter keeps the checkpoint native (weights = 'fp8_native')")
         if spec.skip_modules or spec.weight_key_remap:
             raise ValueError(f"{spec.name}: DeepSeek-V4 checkpoints load whole (no skip_modules / weight_key_remap)")
-        if is_tp_placement(placement) and tp.world > 1:
-            raise NotImplementedError(
-                f"{spec.name}: tensor-parallel DeepSeek-V4 is not written yet (shard q heads, o-groups, indexer "
-                "heads and experts per rank; the one K=V head and the compressors replicated: docs/TP.md)")
         cfg = registry.hf_config(spec)
         cache = cls.cache_spec_for(spec, cfg)
         fp8 = fix_fp8_config(cfg, ())
@@ -279,17 +279,24 @@ class Dsv4Adapter(ModelAdapter):
                              f"{'FP8' if fp8 else 'not FP8'}")
         if fp8:
             use_local_fp8_kernels()
-        devices = tuple(placement.devices)
-        dmap = device_map(spec, placement, cfg) if len(devices) > 1 else {"": devices[0]}
-        model = AutoModelForCausalLM.from_pretrained(
-            spec.hf_id, revision=spec.revision, cache_dir=str(paths.weights_cache(spec.hf_cache)), config=cfg,
-            device_map=dmap, dtype=torch.bfloat16, attn_implementation="eager").eval()
+        sharded = is_tp_placement(placement)
+        devices = (str(tp.device()),) if sharded else tuple(placement.devices)
+        if sharded and tp.world > 1:                 # this rank's heads / groups / experts, streamed
+            from kvt.dist.dsv4 import load_sharded
+
+            model = load_sharded(spec, cfg, device=devices[0], dtype=torch.bfloat16)
+        else:
+            dmap = device_map(spec, placement, cfg) if len(devices) > 1 else {"": devices[0]}
+            model = AutoModelForCausalLM.from_pretrained(
+                spec.hf_id, revision=spec.revision, cache_dir=str(paths.weights_cache(spec.hf_cache)), config=cfg,
+                device_map=dmap, dtype=torch.bfloat16, attn_implementation="eager").eval()
         for p in model.parameters():
             p.requires_grad_(False)
-        if fp8 and len(devices) > 1:
-            triton_fp8(model)
+        if fp8 and (len(devices) > 1 or (sharded and tp.world > 1)):
+            triton_fp8(model)            # the layer split's Triton kernels on every device / rank (no DeepGEMM)
         a = cls()
         a._init(spec, cfg, cache, placement, prefill_chunk, model)
+        a.tp = shard_of(model)
         a.tok = registry.load_tokenizer(spec)
         a.rope_provenance = a.rope_selfcheck()
         return a
@@ -345,11 +352,9 @@ class Dsv4Adapter(ModelAdapter):
         return list(self.model.model.layers)[: self.cache.n_layers]
 
     def grad_context(self) -> AbstractContextManager[None]:
+        """Input gradients through the frozen FP8 linears / grouped linears and FP4 experts (``fp8_grad``)."""
         if self.spec.weights != "fp8_native":
             return nullcontext()
-        if getattr(_text(self.hf_config), "expert_dtype", "fp8") == "fp4":
-            raise NotImplementedError(f"{self.spec.name}: no input-grad backward through FP4 experts yet "
-                                      "(kvt.models.fp8_grad covers FP8 blocks only)")
         from kvt.models.fp8_grad import fp8_input_grads
 
         assert self.spec.fp8_bwd_dtype is not None
@@ -413,7 +418,7 @@ class Dsv4Adapter(ModelAdapter):
         return self.to_slots(out.cache, stride=stride)
 
     def o_proj_inputs(self, ids: Tensor, cache: NativeCache, layers: Sequence[int]) -> list[Tensor]:
-        """Last-position inputs of the grouped output projection [B, heads * head_dim] per layer."""
+        """Last-position inputs of the grouped output projection [B, heads * head_dim] per layer (every rank's heads)."""
         got: dict[int, Tensor] = {}
         hooks = [self.decoder_layers()[i].self_attn.o_a_proj.register_forward_pre_hook(
             lambda _m, args, _i=i: got.__setitem__(_i, args[0])) for i in dict.fromkeys(layers)]
@@ -424,7 +429,12 @@ class Dsv4Adapter(ModelAdapter):
         finally:
             for h in hooks:
                 h.remove()
-        return [got[i][:, -1].reshape(got[i].shape[0], -1).detach() for i in layers]
+        out = [got[i][:, -1].reshape(got[i].shape[0], -1).detach() for i in layers]
+        if self.tp is None:
+            return out
+        from kvt.dist import tp
+
+        return [tp.all_gather(x.contiguous(), -1) for x in out]
 
     def new_decode_state(self, n_slots: int, capacity: int) -> Any:
         raise NotImplementedError(f"{self.spec.name}: no kvt decode state for DeepSeek-V4; decode on vLLM "

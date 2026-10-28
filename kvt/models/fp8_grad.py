@@ -1,9 +1,9 @@
-"""Backward through a FROZEN fine-grained-FP8 receiver, FP8 row chunking, and blockwise dequantisation.
+"""Backward through a FROZEN fine-grained-FP8 receiver, FP8 row chunking, and blockwise FP8 / packed-FP4 dequantisation.
 
-:func:`fp8_input_grads` gives transformers' FP8 kernels an input-gradient backward (``grad_out @ dequant(W)``; forward
-bitwise unchanged, no weight grads). :func:`install_fp8_row_chunking` splits calls whose rows x out_features would
-overflow the Triton kernel's 32-bit offsets (exact: rows are independent). GPU-only checks: :func:`fp8_grad_check`.
-"""
+:func:`fp8_input_grads` gives transformers' FP8 kernels (linears, grouped linears, FP8 or FP4 experts) an input-gradient
+backward (``grad_out @ dequant(W)``, one expert / module at a time; forward bitwise unchanged, no weight grads).
+:func:`install_fp8_row_chunking` splits calls whose rows x out_features would overflow the Triton kernel's 32-bit
+offsets (exact: rows are independent). GPU-only checks: :func:`fp8_grad_check`."""
 
 from __future__ import annotations
 
@@ -19,6 +19,11 @@ FP8_MAX_OUT_ELEMS = 2**31 - 1
 
 BwdDtype = Literal["bf16", "fp32"]
 
+E2M1 = (0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0, -0.0, -0.5, -1.0, -1.5, -2.0, -3.0, -4.0, -6.0)
+"""The 16 FP4 (e2m1) codes as values: bit 3 sign, bits 1-2 exponent, bit 0 mantissa (OCP MX)."""
+FP4_GROUP = 32
+"""Packed-FP4 values sharing one ue8m0 scale along K (``expert_dtype = "fp4"``)."""
+
 
 def bwd_torch_dtype(name: BwdDtype) -> torch.dtype:
     """``ModelSpec.fp8_bwd_dtype`` as a torch dtype (bf16 or fp32)."""
@@ -27,13 +32,19 @@ def bwd_torch_dtype(name: BwdDtype) -> torch.dtype:
     return torch.float32 if name == "fp32" else torch.bfloat16
 
 
+def scale_f32(scale: Tensor) -> Tensor:
+    """Scales as float32: ue8m0 (``float8_e8m0fnu`` or raw uint8 exponents) decoded as ``2 ** (e - 127)``."""
+    if scale.dtype in (torch.uint8, getattr(torch, "float8_e8m0fnu", torch.uint8)):
+        return torch.exp2(scale.view(torch.uint8).to(torch.float32) - 127.0)
+    return scale.to(torch.float32)
+
+
 def dequant_fp8_block(weight: Tensor, scale_inv: Tensor, block_size: Sequence[int] | None,
                       dtype: torch.dtype | None = None) -> Tensor:
     """``weight`` [..., N, K] (float8) times per-block ``scale_inv`` -> float32 (or ``dtype``) [..., N, K];
-    ``block_size``
-    None = one per-tensor scale."""
+    ``block_size`` None = one per-tensor scale."""
     w = weight.to(torch.float32)
-    s = scale_inv.to(torch.float32)
+    s = scale_f32(scale_inv)
     if block_size is None or s.ndim == 0 or s.numel() == 1:
         out = w * s.reshape(())
     else:
@@ -42,6 +53,27 @@ def dequant_fp8_block(weight: Tensor, scale_inv: Tensor, block_size: Sequence[in
         full = s.repeat_interleave(bn, dim=-2)[..., :n, :].repeat_interleave(bk, dim=-1)[..., :k]
         out = w * full
     return out if dtype is None else out.to(dtype)
+
+
+def dequant_fp4(weight: Tensor, scale: Tensor, dtype: torch.dtype | None = None) -> Tensor:
+    """Packed e2m1 ``weight`` [..., N, K / 2] (int8, two codes per byte, low nibble first along K) times its ue8m0
+    ``scale`` [..., N, K / 32] -> float32 (or ``dtype``) [..., N, K]."""
+    if weight.dtype not in (torch.int8, torch.uint8):
+        raise TypeError(f"packed FP4 weights are int8 / uint8, got {weight.dtype}")
+    k = 2 * int(weight.shape[-1])
+    if tuple(scale.shape) != (*weight.shape[:-1], k // FP4_GROUP):
+        raise ValueError(f"FP4 scale {tuple(scale.shape)} does not cover weight {tuple(weight.shape)} in groups of "
+                         f"{FP4_GROUP}")
+    b = weight.view(torch.uint8)
+    table = torch.tensor(E2M1, dtype=torch.float32, device=weight.device)
+    vals = torch.stack((table[(b & 0xF).int()], table[(b >> 4).int()]), dim=-1).reshape(*b.shape[:-1], -1, FP4_GROUP)
+    out = (vals * scale_f32(scale).unsqueeze(-1)).reshape(*b.shape[:-1], k)
+    return out if dtype is None else out.to(dtype)
+
+
+def is_fp4(weight: Tensor) -> bool:
+    """A packed-FP4 expert weight (int8 storage, two e2m1 codes per byte)."""
+    return weight.dtype == torch.int8
 
 
 # ------------------------------------------------------------------------------------------------- linear
@@ -84,7 +116,7 @@ def wrap_fp8_linear(original: Callable[..., Tensor], bwd_dtype: BwdDtype) -> Cal
 # ------------------------------------------------------------------------------------------------- experts
 def moe_modules(model: nn.Module) -> list[nn.Module]:
     """The MoE blocks (router + experts + shared experts) of ``model``."""
-    return [m for m in model.modules() if type(m).__name__.endswith("MoE")]
+    return [m for m in model.modules() if type(m).__name__.endswith(("MoE", "SparseMoeBlock"))]
 
 
 def experts_modules(model: nn.Module) -> list[nn.Module]:
@@ -94,8 +126,11 @@ def experts_modules(model: nn.Module) -> list[nn.Module]:
 
 
 def expert_weights(mod: nn.Module, e: int, dtype: torch.dtype) -> tuple[Tensor, Tensor]:
-    """(gate_up [2I, H], down [H, I]) of expert ``e`` in ``dtype`` (FP8: blockwise dequantised in float32 first)."""
+    """(gate_up [2I, H], down [H, I]) of expert ``e`` in ``dtype`` (FP8 / packed FP4: dequantised in float32 first)."""
     gu, dn = mod.gate_up_proj[e], mod.down_proj[e]
+    if is_fp4(gu):
+        return (dequant_fp4(gu, mod.gate_up_proj_scale_inv[e], dtype),
+                dequant_fp4(dn, mod.down_proj_scale_inv[e], dtype))
     if gu.element_size() == 1:
         bs = getattr(mod, "block_size", None)
         return (dequant_fp8_block(gu, mod.gate_up_proj_scale_inv[e], bs, dtype),
@@ -185,6 +220,53 @@ def unpatch_experts_grad(saved: list[tuple[nn.Module, Any]]) -> None:
             m.forward = prev
 
 
+# ------------------------------------------------------------------------------------------------- grouped linears
+def grouped_modules(model: nn.Module) -> list[nn.Module]:
+    """FP8 block-diagonal grouped linears (``n_groups``; weight [G * out, in], one block of rows per group)."""
+    return [m for m in model.modules() if isinstance(getattr(m, "n_groups", None), int)
+            and getattr(getattr(m, "weight", None), "element_size", lambda: 2)() == 1
+            and getattr(m, "weight_scale_inv", None) is not None]
+
+
+def _grouped_fn(dt: torch.dtype) -> type[torch.autograd.Function]:
+    class GroupedGrad(torch.autograd.Function):
+        """forward = the module's own ([..., G, in] -> [..., G, out]); backward = grad @ dequant(W_g) per group."""
+
+        @staticmethod
+        def forward(ctx: Any, x: Tensor, mod: nn.Module, fwd: Callable[[Tensor], Tensor]) -> Tensor:
+            ctx.mod = mod
+            with torch.no_grad():
+                return fwd(x)
+
+        @staticmethod
+        def backward(ctx: Any, grad_out: Tensor) -> tuple[Tensor | None, ...]:
+            mod = ctx.mod
+            w = dequant_fp8_block(mod.weight, mod.weight_scale_inv, mod.block_size, dt)
+            w = w.view(mod.n_groups, -1, w.shape[-1])                                     # [G, out, in]
+            grad_in = torch.einsum("...go,goi->...gi", grad_out.to(dt), w)
+            return grad_in.to(grad_out.dtype), None, None
+
+    return GroupedGrad
+
+
+def patch_grouped_grad(model: nn.Module, bwd_dtype: BwdDtype) -> list[tuple[nn.Module, Any]]:
+    """Wrap every FP8 grouped linear's forward in :func:`_grouped_fn`; returns [(module, previous forward)]."""
+    fn = _grouped_fn(bwd_torch_dtype(bwd_dtype))
+    saved = []
+    for m in grouped_modules(model):
+        prev = m.__dict__.get("forward")
+        fwd = m.forward
+
+        def forward(x: Tensor, _m: nn.Module = m, _f: Callable[[Tensor], Tensor] = fwd) -> Tensor:
+            if torch.is_grad_enabled() and x.requires_grad:
+                return fn.apply(x, _m, _f)
+            return _f(x)
+
+        m.forward = forward
+        saved.append((m, prev))
+    return saved
+
+
 def _check_grad_fn(module: nn.Module, args: tuple[Any, ...], output: Any) -> None:
     x = args[0] if args else None
     out = output[0] if isinstance(output, tuple) else output
@@ -194,8 +276,8 @@ def _check_grad_fn(module: nn.Module, args: tuple[Any, ...], output: Any) -> Non
 
 @contextlib.contextmanager
 def fp8_input_grads(model: nn.Module | None, bwd_dtype: BwdDtype) -> Iterator[None]:
-    """Context: FP8 linears and experts pass input gradients, asserting every MoE output carries a grad_fn when its
-    input requires grad. Nested use is a no-op."""
+    """Context: FP8 linears, grouped linears and FP8 / FP4 experts pass input gradients, asserting every MoE and grouped
+    output carries a grad_fn when its input requires grad. Nested use is a no-op."""
     from transformers.integrations import finegrained_fp8 as f8
 
     original = f8.fp8_linear
@@ -210,7 +292,8 @@ def fp8_input_grads(model: nn.Module | None, bwd_dtype: BwdDtype) -> Iterator[No
         if missing:
             unpatch_experts_grad(saved)
             raise RuntimeError(f"fp8_input_grads: {len(missing)} experts modules not wrapped")
-        hooks = [m.register_forward_hook(_check_grad_fn) for m in moe_modules(model)]
+        saved += patch_grouped_grad(model, bwd_dtype)
+        hooks = [m.register_forward_hook(_check_grad_fn) for m in (*moe_modules(model), *grouped_modules(model))]
     f8.fp8_linear = wrap_fp8_linear(original, bwd_dtype)
     try:
         yield

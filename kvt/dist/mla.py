@@ -8,7 +8,7 @@ REPLICATED, so the plan exposes ONE replicated KV head (``n_kv = 1``) and the re
 from __future__ import annotations
 
 import re
-from collections.abc import Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from typing import TYPE_CHECKING, Any, Literal
 
@@ -108,9 +108,10 @@ def shard_mla_model(model: nn.Module, *, rank: int | None = None, world: int | N
     return plan
 
 
-def cached_checkpoint(spec: ModelSpec, n_layers: int) -> tuple[str | None, str | None]:
-    """(local checkpoint dir, None) when every needed shard is cached, else (None, why); never touches the Hub, since
-    one rank downloading would stall the group."""
+def cached_checkpoint(spec: ModelSpec, n_layers: int, rename: Callable[[str], str] | None = None
+                      ) -> tuple[str | None, str | None]:
+    """(local checkpoint dir, None) when every needed shard is cached, else (None, why); ``rename`` maps checkpoint
+    keys to model keys. Never touches the Hub, since one rank downloading would stall the group."""
     from kvt import paths
     from kvt.models.fp8_dequant import CheckpointIndex, checkpoint_dir
 
@@ -121,7 +122,9 @@ def cached_checkpoint(spec: ModelSpec, n_layers: int) -> tuple[str | None, str |
         index = CheckpointIndex.of(root)
     except Exception as e:   # noqa: BLE001 - any miss is reported to every rank with the hint
         return None, f"{spec.name}: no complete local snapshot at revision {spec.revision} ({e}); {hint}"
-    need = {f for k, f in index.weight_map.items() if (m := LAYER_KEY.match(k)) is None or int(m.group(1)) < n_layers}
+    name = rename or (lambda k: k)
+    need = {f for k, f in index.weight_map.items()
+            if (m := LAYER_KEY.match(name(k))) is None or int(m.group(1)) < n_layers}
     missing = sorted(f for f in need if not (index.root / f).is_file())
     if missing:
         return None, f"{spec.name}: {len(missing)} checkpoint shards missing locally, e.g. {missing[:3]}; {hint}"
@@ -141,12 +144,12 @@ def fp8_regex_cache(cfg: PretrainedConfig) -> Iterator[None]:
         re._MAXCACHE = old
 
 
-def meta_model(cfg: PretrainedConfig, *, dtype: torch.dtype) -> nn.Module:
+def meta_model(cfg: PretrainedConfig, *, dtype: torch.dtype, attn: str = "sdpa") -> nn.Module:
     """The causal LM of ``cfg`` on the meta device, FP8 modules swapped in as ``from_pretrained`` would."""
     from transformers import AutoModelForCausalLM
 
     with torch.device("meta"):
-        model = AutoModelForCausalLM.from_config(cfg, dtype=dtype, attn_implementation="sdpa")
+        model = AutoModelForCausalLM.from_config(cfg, dtype=dtype, attn_implementation=attn)
     q = getattr(cfg, "quantization_config", None)
     if q is not None:
         from transformers.quantizers.auto import AutoHfQuantizer
@@ -181,20 +184,25 @@ def _read(handle: Any, key: str, cut: tuple[int, slice] | None) -> Tensor:
 
 
 def load_sharded(spec: ModelSpec, cfg: PretrainedConfig, *, device: torch.device | str,
-                 dtype: torch.dtype = torch.bfloat16) -> nn.Module:
-    """This rank's shard of ``spec`` on ``device``, streamed tensor by tensor; eval mode, frozen."""
+                 dtype: torch.dtype = torch.bfloat16, shard: Callable[[nn.Module], ShardPlan | None] | None = None,
+                 rename: Callable[[str], str] | None = None, attn: str = "sdpa") -> nn.Module:
+    """This rank's shard of ``spec`` on ``device``, streamed tensor by tensor; eval mode, frozen. ``shard`` cuts the
+    meta model (default :func:`shard_mla_model`), ``rename`` maps checkpoint keys to model keys (default: equal);
+    keys the model class ignores on load are skipped."""
     from safetensors import safe_open
 
     from kvt.models.fp8_dequant import CheckpointIndex
 
-    found = cached_checkpoint(spec, int(_text(cfg).num_hidden_layers)) if tp.is_main else None
+    name = rename or (lambda k: k)
+    found = cached_checkpoint(spec, int(_text(cfg).num_hidden_layers), name) if tp.is_main else None
     root, why = tp.agree_obj(found)
     if why is not None:
         raise FileNotFoundError(why)
     dev = torch.device(device)
-    model = meta_model(cfg, dtype=dtype)
-    plan = shard_mla_model(model)
+    model = meta_model(cfg, dtype=dtype, attn=attn)
+    plan = (shard or shard_mla_model)(model)
     assert plan is not None
+    ignore = [re.compile(p) for p in getattr(model, "_keys_to_ignore_on_load_unexpected", None) or ()]
     n_layers = int(_text(cfg).num_hidden_layers)
     strict = tuple(getattr(model, "_keep_in_fp32_modules_strict", None) or ())
     tied = bool(getattr(_text(cfg), "tie_word_embeddings", False))
@@ -205,25 +213,28 @@ def load_sharded(spec: ModelSpec, cfg: PretrainedConfig, *, device: torch.device
     fused: dict[str, Tensor] = {}
     pieces: dict[str, int] = {}
     loaded: set[str] = set()
-    by_shard: dict[str, list[str]] = {}
-    for key, shard in index.weight_map.items():
+    by_shard: dict[str, list[tuple[str, str]]] = {}
+    for ckpt_key, file in index.weight_map.items():
+        key = name(ckpt_key)
         m = LAYER_KEY.match(key)
-        if m is not None and int(m.group(1)) >= n_layers:     # MTP / truncated layers
+        if (m is not None and int(m.group(1)) >= n_layers) or any(p.search(key) for p in ignore):   # MTP / truncated
             continue
-        by_shard.setdefault(shard, []).append(key)
-    for shard in sorted(by_shard):
-        with safe_open(str(index.root / shard), framework="pt", device="cpu") as f:
-            for key in by_shard[shard]:
+        by_shard.setdefault(file, []).append((ckpt_key, key))
+    for file in sorted(by_shard):
+        with safe_open(str(index.root / file), framework="pt", device="cpu") as f:
+            for ckpt_key, key in by_shard[file]:
                 e = EXPERT_KEY.match(key)
                 if e is not None:
-                    _expert_piece(f, key, e, plan, meta, fused, pieces, dev, strict)
+                    _expert_piece(f, ckpt_key, e, plan, meta, fused, pieces, dev, strict)
                     continue
                 if key not in expected:
                     if tied and key == "lm_head.weight":
                         continue
-                    raise KeyError(f"{spec.name}: checkpoint tensor {key} has no model parameter")
+                    raise KeyError(f"{spec.name}: checkpoint tensor {ckpt_key} ({key}) has no model parameter")
+                if key in loaded:
+                    raise KeyError(f"{spec.name}: two checkpoint tensors load {key}")
                 cut = plan.cuts.get(key)
-                t = _read(f, key, cut)
+                t = _read(f, ckpt_key, cut)
                 t = t.to(device=dev, dtype=_target_dtype(key, meta[key], t, strict))
                 _set(model, key, t, meta[key])
                 loaded.add(key)
@@ -236,8 +247,10 @@ def load_sharded(spec: ModelSpec, cfg: PretrainedConfig, *, device: torch.device
     missing = expected - loaded
     if missing:
         raise KeyError(f"{spec.name}: {len(missing)} model tensors not in the checkpoint, e.g. {sorted(missing)[:5]}")
-    rotary = model.model.rotary_emb
-    model.model.rotary_emb = type(rotary)(config=model.config).to(dev)     # inv_freq computed in float32
+    rotary = type(model.model.rotary_emb)
+    for mod_name, mod in list(model.named_modules()):          # inv_freq computed in float32 (every rotary copy)
+        if type(mod) is rotary:
+            model.set_submodule(mod_name, rotary(config=model.config).to(dev))
     if tied:
         model.lm_head.weight = model.model.embed_tokens.weight
     left = [n for n, p in [*model.named_parameters(), *model.named_buffers()] if p.is_meta]

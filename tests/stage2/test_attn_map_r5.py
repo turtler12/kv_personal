@@ -35,6 +35,21 @@ from tests.stage2.conftest import distill_cfg, loss_cfg, make_ctx, toy_examples,
 KIND = "embed_t_tm1"
 
 
+@pytest.fixture(autouse=True)
+def _attention_registry():  # noqa: ANN202
+    """Restore transformers' attention / mask registries: with ``PROBS_IMPL`` patched to ``"eager"`` kvt registers its
+    probability attention under that name process-wide, which would replace every later model's eager attention
+    (DeepSeek-V4's with sinks among them)."""
+    from transformers.masking_utils import ALL_MASK_ATTENTION_FUNCTIONS
+    from transformers.modeling_utils import ALL_ATTENTION_FUNCTIONS
+
+    saved = [(type(r), dict(type(r)._global_mapping)) for r in (ALL_ATTENTION_FUNCTIONS, ALL_MASK_ATTENTION_FUNCTIONS)]
+    yield
+    for cls, mapping in saved:
+        cls._global_mapping.clear()
+        cls._global_mapping.update(mapping)
+
+
 def tiny_qwen3(tmp: Path):  # noqa: ANN201
     from tests.fixtures.tiny_models import build
 

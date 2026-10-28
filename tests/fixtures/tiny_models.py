@@ -17,7 +17,8 @@ Families (``RECIPES``; the real model each one mirrors is in its ``note``):
                     selects every key.
 * ``dsv4_flash`` / ``dsv4_pro`` DeepseekV4ForCausalLM (V4-Flash: 2 sliding-only layers then CSA / HCA; V4-Pro: HCA
                     layers 0, 1): shared K=V head, CSA rate 4, HCA rate 8, window 8, every expert active, dense indexer
-                    (``DSV4_TINY``; outside ``TINY``: their own suite tests/models_dsv4).
+                    (``DSV4_TINY``; outside ``TINY``: their own suite tests/models_dsv4); ``dsv4_pro_sparse`` the
+                    Pro one with ``index_topk = 2`` and top-2-of-4 experts (tensor parallelism, tests/tp).
 * ``glm_moe_dsa_sparse`` the same with ``index_topk = 4`` and top-2-of-4 experts: sparse selection ACTIVE (16 indexer
                     heads, so a chunked and a full pass see no exact score ties, as in the old ``test_glm5.py``).
 
@@ -166,15 +167,15 @@ DSV4_RATES = {_DSV4_CSA: 4, _DSV4_HCA: 8}   # tiny HCA rate 8 (real 128): severa
 DSV4_WINDOW = 8                              # tiny sliding window (real 128): the window drops rows in a test
 
 
-def _dsv4(types: tuple[str, ...], hidden: int) -> nn.Module:
+def _dsv4(types: tuple[str, ...], hidden: int, topk: int = 2 * CONTEXT_MAX, per_token: int = 4) -> nn.Module:
     from transformers import DeepseekV4Config, DeepseekV4ForCausalLM
 
     cfg = DeepseekV4Config(
         vocab_size=VOCAB, hidden_size=hidden, moe_intermediate_size=32, num_hidden_layers=len(types),
         num_attention_heads=4, num_key_value_heads=1, head_dim=32, q_lora_rank=24, partial_rotary_factor=0.25,
-        num_experts_per_tok=4, n_routed_experts=4, n_shared_experts=1, layer_types=list(types),
+        num_experts_per_tok=per_token, n_routed_experts=4, n_shared_experts=1, layer_types=list(types),
         compress_rates=dict(DSV4_RATES), sliding_window=DSV4_WINDOW, o_groups=2, o_lora_rank=16, index_n_heads=4,
-        index_head_dim=16, index_topk=2 * CONTEXT_MAX, max_position_embeddings=CONTEXT_MAX, rope_theta=10_000.0,
+        index_head_dim=16, index_topk=topk, max_position_embeddings=CONTEXT_MAX, rope_theta=10_000.0,
         compress_rope_theta=160_000.0, rope_parameters={"rope_type": "yarn", "factor": 4.0,
                                                         "original_max_position_embeddings": 64, "beta_fast": 32.0,
                                                         "beta_slow": 1.0},
@@ -196,6 +197,10 @@ def _dsv4_flash() -> nn.Module:
 
 def _dsv4_pro() -> nn.Module:
     return _dsv4(DSV4_PRO_TYPES, 96)
+
+
+def _dsv4_pro_sparse() -> nn.Module:
+    return _dsv4(DSV4_PRO_TYPES, 96, topk=2, per_token=2)
 
 
 # ------------------------------------------------------------------------------------------------- recipes
@@ -258,9 +263,13 @@ RECIPES: dict[str, TinyRecipe] = {r.name: r for r in (
                "dsv4", _dsv4_pro, 8, _DSV4_SPECIALS, pad=1, bos=0, eos=(1,), chat="dsv4",
                chat_options={"effort": "high"}, thinking="toggle", seq_prefix=("<｜begin▁of▁sentence｜>",),
                rope=dict(_DSV4_ROPE)),
+    TinyRecipe("dsv4_pro_sparse", "DeepSeek-V4-Pro with SPARSE selection (index_topk 2, top-2 of 4 experts)", "dsv4",
+               _dsv4_pro_sparse, 8, _DSV4_SPECIALS, pad=1, bos=0, eos=(1,), chat="dsv4",
+               chat_options={"effort": "high"}, thinking="toggle", seq_prefix=("<｜begin▁of▁sentence｜>",),
+               rope=dict(_DSV4_ROPE), discrete=True),
 )}
 
-DSV4_TINY: tuple[str, ...] = ("dsv4_flash", "dsv4_pro")
+DSV4_TINY: tuple[str, ...] = ("dsv4_flash", "dsv4_pro", "dsv4_pro_sparse")
 """DeepSeek-V4 families: checked by tests/models_dsv4 (no decode state, no padded batches), not the generic contract."""
 TINY: tuple[str, ...] = tuple(n for n in RECIPES if n not in DSV4_TINY)
 CONTINUOUS: tuple[str, ...] = tuple(n for n in TINY if not RECIPES[n].discrete)

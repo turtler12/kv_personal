@@ -28,7 +28,7 @@ tokens, accuracy within rerun noise). Code: `kvt/dist/` (group, collectives, sha
 | Qwen3.5 / Qwen3.8 | attention + DeltaNet heads, per-slot head plans (`shard_deltanet.slot_plan`) | replicated |
 | MLA (GLM-4.7-Flash, GLM-5.3) | heads + whole experts per rank; degree must divide the heads; else expert-only (attention whole, inference only) | heads + experts, or expert-only |
 | Gemma-4 | heads | replicated |
-| DeepSeek-V4 | planned only (`tp_dims`: q heads, o-groups, indexer heads, experts per rank; the one K=V head and the compressors whole); the sharded loader is not written, a TP load raises | planned sharded |
+| DeepSeek-V4 | heads + sinks, whole output groups, indexer heads (index scores all-reduced before top-k), whole experts per rank (FP4 packed as stored), shared-expert columns; the one K=V head, compressors, mHC and routers whole (`kvt.dist.dsv4`, streamed from the DeepSeek key names); the degree must divide the heads, groups, indexer heads and experts | heads + experts |
 
 ## How the degree is chosen (automatic, per step)
 `--plan` lists every layout. For each step `placement.tp_layout`: the layer split when the step fits one GPU (TP 1);
