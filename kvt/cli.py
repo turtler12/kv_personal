@@ -1,4 +1,4 @@
-"""``kvt run|up|status|stop|step|fit|score|plot|compare|weights|push|restore|gc|list|show|smoke|perf``.
+"""``kvt run|up|status|wait|stop|step|fit|score|plot|compare|weights|push|restore|gc|list|show|smoke|perf``.
 
 Handlers import their modules lazily (``kvt --help`` loads no torch). ``kvt step``, ``kvt perf`` and ``kvt fit``
 re-launch themselves under ``torchrun`` when their layout is tensor parallel (rank 0 writes and prints).
@@ -38,6 +38,12 @@ def _status(a: argparse.Namespace) -> int:
     from kvt.pipeline.status import show
 
     return show(a.pipeline, as_json=a.json)
+
+
+def _wait(a: argparse.Namespace) -> int:
+    from kvt.pipeline.wait import wait
+
+    return wait(a.pipeline, until=a.until, timeout_s=a.timeout, stall_s=60.0 * a.stall)
 
 
 def _stop(a: argparse.Namespace) -> int:
@@ -414,6 +420,15 @@ def build_parser() -> argparse.ArgumentParser:
     sp = cmd("status", _status, "Show the runner's status.json: steps, progress, eval x arm table, alerts.")
     sp.add_argument("pipeline", type=Path, help="pipeline TOML (or its name)")
     sp.add_argument("--json", action="store_true")
+
+    sp = cmd("wait", _wait, "Block until the pipeline (or --until steps) is done; exit non-zero at once on a failed "
+             "step (1), a dead or exited runner (3) or a stall (4), printing the log tail; 124 on --timeout.")
+    sp.add_argument("pipeline", type=Path, help="pipeline TOML (or its name)")
+    sp.add_argument("--until", default="done", metavar="done|GLOB", help="'done' (the default: every needed step) "
+                    "or a glob over step keys / labels, e.g. 'eval-*' or '*mrcr*'")
+    sp.add_argument("--timeout", type=float, metavar="S", help="give up after S seconds (exit 124)")
+    sp.add_argument("--stall", type=float, default=20.0, metavar="MIN", help="exit 4 when no event and no log output "
+                    "for MIN minutes (default 20)")
 
     sp = cmd("stop", _stop, "Stop the runner (its pipeline, or '*') or running steps matching a glob.")
     sp.add_argument("pattern", help="the runner's pipeline TOML / name or '*' (stop the runner), or a step-key / kind "

@@ -40,8 +40,14 @@ Inspect: `python -m kvt show pipelines <p>` (resolved config + plan), `python -m
 
 ## Driving a run (lead VM)
 
-Registry: `~/.config/kvt/pods` (`<name> <ssh args...>` per line) and `~/.config/kvt/runs` (`<pod> <pipeline.toml>
-<hot root> [checkout dir]`, `#` comments), read by `scripts/board.py` and `scripts/pod.sh`.
+Registry: `~/.config/kvt/pods` (`<name> <ssh args...> [reserved=<owner>] [banned[=why]]` per line) and
+`~/.config/kvt/runs` (`<pod> <pipeline.toml> <hot root> [checkout dir]  # <owner>: <note>`), read by `scripts/board.py`
+and `scripts/pod.sh`.
+
+Pod lease: `kvt up` / `kvt run` keep `<hot>/_hot/LEASE` (owner = `$KVT_OWNER`, which `pod.sh up` sets from the runs
+line's owner; pipelines, checkout, pid, heartbeat, ETA) and remove it on exit. `pod.sh setup|deploy|up` refuse (exit
+3) when a live kvt process runs from the target checkout or another owner's lease is live or < 5 min old; a banned pod
+refuses all but `status|logs|plots|wait`, a reserved one `setup|deploy|up|stop` by another owner. `--force` overrides.
 ```
 scripts/pod.sh <pod> setup configs/pipelines/X.toml   # new pod: code + venv + weights + kvt up (scripts/pod_setup.sh)
 scripts/pod.sh <pod> deploy [branch]                  # existing pod: fetch + fast-forward the checkout (default lily)
@@ -50,6 +56,8 @@ python3 scripts/board.py --watch 60                   # every run: progress, ETA
 python3 scripts/board.py --alerts --watch 300         # only new alerts (for a Monitor tool); --html FILE: a page
 scripts/pod.sh <pod> status configs/pipelines/X.toml  # kvt status on the pod
 scripts/pod.sh <pod> logs X [step glob] [-n 200]      # runner log, or the newest log of a matching step
+scripts/pod.sh <pod> wait X [--until done|GLOB] [--stall MIN] [--timeout S]   # blocks; exit 0 done, 1 a failed step,
+                                                      # 3 runner dead/exited, 4 stalled, 124 timeout (+ the log tail)
 scripts/pod.sh <pod> stop configs/pipelines/X.toml    # pause the runner; partial rows are pushed
 scripts/pod.sh <pod> plots configs/pipelines/X.toml   # plots -> ~/kv_cache/final_plots/
 ```

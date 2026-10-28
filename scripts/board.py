@@ -3,9 +3,9 @@
 
   python3 scripts/board.py [--watch N] [--alerts] [--brief] [--html FILE]
 
-~/.config/kvt/pods: ``<name> <ssh args...>`` per line; ~/.config/kvt/runs: ``<pod> <pipeline.toml> <hot root>
-[checkout dir]`` per line ('#' comments). ``--alerts`` prints only alert lines (with ``--watch``: only new ones, for a
-Monitor tool).
+~/.config/kvt/pods: ``<name> <ssh args...> [reserved=<owner>] [banned[=why]]`` per line (tags shown in the header);
+~/.config/kvt/runs: ``<pod> <pipeline.toml> <hot root> [checkout dir]`` per line ('#' comments). Each run also shows
+its hot root's lease (``_hot/LEASE``). ``--alerts`` prints only alert lines (with ``--watch``: only new ones).
 """
 
 from __future__ import annotations
@@ -23,6 +23,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import podguard  # noqa: E402, I001 - stdlib only (scripts/)
 from kvt.pipeline import status as S  # noqa: E402 - stdlib only: kvt.paths + this module
 
 CONF = Path.home() / ".config" / "kvt"
@@ -30,23 +32,29 @@ DURABLE = "/workspace/kvt"
 SSH_OPTS = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-o", "ServerAliveInterval=10",
             "-o", "ServerAliveCountMax=2", "-o", "StrictHostKeyChecking=accept-new", "-o", "ControlMaster=auto",
             "-o", f"ControlPath={Path.home()}/.ssh/cm-%r@%h:%p", "-o", "ControlPersist=10m"]
-# Runs on the pod (any python3): the first readable status file, the runner pid's liveness and the pod's clock.
+# Runs on the pod (any python3): the lease (argv[1]), the first readable status file, pid liveness, the pod's clock.
 REMOTE = """import json, os, sys, time
-for f in sys.argv[1:]:
+def alive(pid):
+    try:
+        os.kill(int(pid), 0); return True
+    except PermissionError:
+        return True
+    except (TypeError, ValueError, OSError):
+        return False
+try:
+    lease = json.load(open(sys.argv[1])); lease["pid_ok"] = alive(lease.get("pid"))
+except (OSError, ValueError, AttributeError):
+    lease = None
+for f in sys.argv[2:]:
     try:
         s = json.load(open(f))
     except (OSError, ValueError):
         continue
-    try:
-        os.kill(int(s.get("runner_pid")), 0); ok = True
-    except PermissionError:
-        ok = True
-    except (TypeError, ValueError, OSError):
-        ok = False
-    print(json.dumps({"snap": s, "now": time.time(), "pid_ok": ok, "where": f}))
+    print(json.dumps({"snap": s, "now": time.time(), "pid_ok": alive(s.get("runner_pid")), "where": f,
+                      "lease": lease}))
     break
 else:
-    print(json.dumps({"error": "no status.json (no runner has written one)"}))
+    print(json.dumps({"error": "no status.json (no runner has written one)", "lease": lease, "now": time.time()}))
 """
 
 
@@ -60,7 +68,7 @@ def table_file(name: str) -> list[list[str]]:
 
 def remote_cmd(pipeline: str, hot: str) -> str:
     rel = f"runs/{Path(pipeline).stem}/status.json"
-    files = " ".join(shlex.quote(f"{root}/{rel}") for root in (hot, DURABLE))
+    files = " ".join(shlex.quote(f) for f in (f"{hot}/_hot/LEASE", *(f"{root}/{rel}" for root in (hot, DURABLE))))
     return f"timeout 30 python3 -c {shlex.quote(REMOTE)} {files}"
 
 
@@ -81,10 +89,24 @@ def fetch(pods: dict[str, list[str]], run: list[str]) -> dict:
     except ValueError:
         return {**base, "error": f"status read rc {r.returncode}: "
                                  f"{(r.stderr.strip().splitlines() or ['no output'])[-1]}"}
+    lease = lease_line(got.get("lease"), got.get("now"))
     if "error" in got:
-        return {**base, "error": got["error"]}
+        return {**base, "error": got["error"], "lease": lease}
     where = "hot" if got["where"].startswith(hot) else "durable"
-    return {**base, "snap": S.checked(got["snap"], where, now=got["now"], pid_ok=got["pid_ok"])}
+    return {**base, "snap": S.checked(got["snap"], where, now=got["now"], pid_ok=got["pid_ok"]), "lease": lease}
+
+
+def lease_line(lease: object, now: object) -> str | None:
+    """``lease: <owner> <pipelines> pid N alive|gone, heartbeat Xs ago[, ETA]`` (None without a lease)."""
+    if not isinstance(lease, dict):
+        return None
+    hb = lease.get("heartbeat")
+    age = f"{S._dur(float(now) - float(hb))} ago" if isinstance(hb, int | float) and isinstance(now, int | float) \
+        else "?"
+    eta = lease.get("eta_s")
+    return (f"lease: {lease.get('owner') or '(no owner)'} | {','.join(map(str, lease.get('pipelines') or []))} | "
+            f"{lease.get('checkout')} | pid {lease.get('pid')} {'alive' if lease.get('pid_ok') else 'gone'} | "
+            f"heartbeat {age}" + (f" | ETA {S._dur(eta)}" if isinstance(eta, int | float) else ""))
 
 
 def alerts_of(res: dict) -> list[str]:
@@ -94,9 +116,11 @@ def alerts_of(res: dict) -> list[str]:
 
 
 def board_lines(res: dict, brief: bool) -> list[str]:
+    lease = [f"  {res['lease']}"] if res.get("lease") else []
     if "error" in res:
-        return [f"{res['run']}: ERROR {res['error']}"]
-    return S.lines(res["snap"], title=res["run"], table=not brief)
+        return [f"{res['run']}: ERROR {res['error']}", *lease]
+    out = S.lines(res["snap"], title=res["run"], table=not brief)
+    return [out[0], *lease, *out[1:]]
 
 
 def write_html(path: str, text: str, alerts: list[str], every: int) -> None:
@@ -120,7 +144,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--brief", action="store_true", help="leave out each run's eval x arm grid")
     ap.add_argument("--html", metavar="FILE", help="also write a static auto-refreshing HTML page")
     a = ap.parse_args(argv)
-    pods = {r[0]: r[1:] for r in table_file("pods") if len(r) > 1}
+    tagged = podguard.pods(CONF)
+    pods = {name: ssh for name, (ssh, _) in tagged.items()}
+    tags = "  ".join(f"{n} " + " ".join(f"{k}={v}" if v else k for k, v in sorted(t.items()))
+                     for n, (_, t) in tagged.items() if t)
     runs = [r for r in table_file("runs") if len(r) >= 3]
     if not runs:
         print(f"no runs in {CONF / 'runs'} (lines: <pod> <pipeline.toml> <hot root> [checkout dir])", file=sys.stderr)
@@ -143,7 +170,8 @@ def main(argv: list[str] | None = None) -> int:
         else:
             if a.watch:
                 print("\033[H\033[2J", end="")
-            print(f"kvt board {time.strftime('%Y-%m-%d %H:%M:%S')}\n\n{text}", flush=True)
+            head = f"kvt board {time.strftime('%Y-%m-%d %H:%M:%S')}" + (f"\npods: {tags}" if tags else "")
+            print(f"{head}\n\n{text}", flush=True)
         if not a.watch:
             return 1 if alerts and a.alerts else 0
         time.sleep(a.watch)

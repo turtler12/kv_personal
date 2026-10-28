@@ -918,3 +918,65 @@ def test_steps_sized_without_item_lengths_are_planned_again_after_the_restore(en
     sized = [s["args"]["tokens"] for s in frozen["steps"] if "tokens" in s["args"]]
     assert sized and 777 not in sized and restored == [True]
     assert all(n.spec.args.get("tokens") != 777 for n in got["dag"].steps.values())   # type: ignore[attr-defined]
+
+
+def test_run_holds_a_lease_while_it_runs_and_removes_it(env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """``kvt run`` writes ``_hot/LEASE`` (owner from $KVT_OWNER, pipelines, checkout, its pid) once it holds the
+    runner lock, hands it to the Runner, and removes it on exit."""
+    from kvt.models.placement import Gpus
+    from kvt.pipeline import lease
+
+    monkeypatch.setenv(paths.ENV_OWNER, "GLM session")
+    got, _ = _fake_run(monkeypatch, Gpus.parse("8x141"))
+    seen: dict[str, object] = {}
+
+    class Seen:
+        def __init__(self, dag: object, *a: object, **k: object) -> None:
+            seen["lease_arg"] = k.get("lease")
+
+        def start(self) -> None: ...
+
+        def loop(self) -> int:
+            seen["file"] = lease.read()
+            return EXIT_OK
+
+    monkeypatch.setattr(runner_mod, "Runner", Seen)
+    smoke = REPO / "configs" / "pipelines" / "smoke.toml"
+    assert runner_mod.run([smoke], plan_only=False, takeover=False, kinds=("fit",), restore=False) == EXIT_OK
+    f = seen["file"]
+    assert f["owner"] == "GLM session" and f["pipelines"] == ["smoke"] and f["pid"] == os.getpid()
+    assert f["checkout"] == str(REPO) and f["hot"] == os.environ[paths.ENV_HOT] and seen["lease_arg"] is not None
+    assert lease.read() is None and not lease.lease_path().exists()
+
+
+def test_status_writes_feed_the_lease_and_alert_events(env: Path) -> None:
+    """Each status write refreshes the lease's counts; a new alert (a failed step) is one ``alert`` event."""
+    from kvt.pipeline.lease import Lease
+
+    led = Ledger(paths.ledger_path())
+    dag, keys = make_dag(env, {"x": {"plan": ["valueerror"]}, "y": {}}, led)
+    r = make_runner(env, dag, led, pipe(1))
+    r.lease = Lease(["fake"])
+    assert drive(r) == EXIT_FAILED
+    r.write_status(force=True, final=True)
+    r.write_status(force=True, final=True)
+    assert r.lease.data["counts"] == {"done": 1, "failed": 1}
+    lines = [json.loads(x) for x in paths.hot(paths.run_events_rel("fake", "pod-t")).read_text().splitlines()]
+    alerts = [e["detail"]["text"] for e in lines if e["event"] == "alert"]
+    assert len([a for a in alerts if a.startswith(f"failed {keys['x']}")]) == 1
+    assert [e["event"] for e in lines].count("runner_start") == 1
+
+
+def test_up_removes_its_lease_when_the_runner_dies_before_starting(env: Path, tmp_path: Path) -> None:
+    from kvt.pipeline import lease
+
+    assert runner_mod.up([tmp_path / "missing.toml"], wait_s=60) != EXIT_OK
+    assert lease.read() is None
+
+
+def test_lease_remove_only_by_its_pid(env: Path) -> None:
+    from kvt.pipeline import lease
+
+    lease.Lease(["p"], pid=12345).write()
+    assert not lease.remove(os.getpid()) and lease.read()["pid"] == 12345
+    assert lease.remove(12345) and lease.read() is None
