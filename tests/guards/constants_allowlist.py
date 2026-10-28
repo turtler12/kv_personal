@@ -56,6 +56,7 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/analysis/plot.py::BUCKET_EDGES": ("style", "by-length start buckets (powers of two), plotted items only"),
     "kvt/analysis/plot.py::BY_LENGTH_MIN_N": ("style", "items per by-length point (smaller buckets merge or drop)"),
     "kvt/analysis/plot.py::MAX_WIDTH_IN": ("style", "width cap of the bar figure (inches)"),
+    "kvt/analysis/plot.py::LINE_COLS": ("style", "panels per row of the line plots (by-length, -bybucket)"),
     # ---- config
     "kvt/config/schema.py::SpeedConfig.rw_query_block": ("speed", "unused archived rwridge knob (pipeline digests)"),
     # ---- controls
