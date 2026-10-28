@@ -1,5 +1,5 @@
 # Hy-1.8B -> Hy3, canonical sup1k_nu10_tok; reason4 (thinking on) at 50 items per bucket.
-evals = ["reason4"]
+evals = ["gsminf", "longreason", "zebralogic_r@on"]   # reason4 less docmath until its gated pin is built
 think = ["on"]
 pass = "screen"
 screen_n = 50      # per bucket (reason4 evals are stratified)
