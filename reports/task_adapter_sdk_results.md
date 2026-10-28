@@ -26,9 +26,10 @@ Grouped 95% confidence intervals:
 
 ## Engineering validation
 
-- 33 focused CPU tests and 19 subtests pass.
+- 35 focused CPU tests and 19 subtests pass.
 - Real GPU-host lifecycle smoke passed: init, validation, exact 100-item group-disjoint split, native taskdata publication, five-command training plan, and package creation.
-- Portable package loading passed in a fresh process with the final rank-16 ContractNLI mapper embedded and SHA-256 recorded in the manifest. A held-out synthetic contract hypothesis produced the correct `Contradiction` label.
+- The SDK's own `evaluate(generic_cfg=...)` reproduced every reported n=100 number for both tasks, including gap-closed intervals, and wrote `reports/evaluation.{json,md}` per project.
+- SDK `package()` embedded both final rank-16 mappers with SHA-256 manifests. Fresh-process `generate_from_package` answered correctly for both tasks (ContractNLI `Contradiction`, QuALITY a correct one-sentence why answer).
 - The initial `lily` host was rejected after CUDA error 802 persisted across reset and reboot. All reported measurements use the healthy `hannah` 4x H100 host.
 
 ## Iteration result
