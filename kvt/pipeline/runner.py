@@ -544,6 +544,8 @@ class Runner:
         ranks = max(1, res.tp)
         env["OMP_NUM_THREADS"] = env["MKL_NUM_THREADS"] = str(max(1, res.cpu_threads // ranks))
         env[paths.ENV_MEM_SCALE] = str(0.5 ** self.ledger.ooms(k))
+        env[paths.ENV_SLOW_LOG] = str(paths.hot(paths.run_slow_rel(rel)))
+        env[paths.ENV_SLOW_PATHS] = node_speed(own.ctx, node, own.pipeline).slow_paths
         argv = list(own.command(k))
         if ranks > 1:   # tensor parallel: one rank process per GPU under torchrun
             from kvt.models.placement import SOURCE_TP_ENV

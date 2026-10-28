@@ -628,7 +628,12 @@ def sdpa_backends(index: int | None) -> tuple[Any, ...]:
     if index is not None:
         dev = torch.device("cuda", index)
         fused = tuple(b for b in fused
-                      if kernels.decide(f"sdpa {b.name.lower()}", dev, lambda d, b=b: _check_sdpa(b, d)))
+                      if kernels.decide(f"sdpa {b.name.lower()}", dev, lambda d, b=b: _check_sdpa(b, d),
+                                        slow_path=False))
+        if not fused:
+            from kvt import slow
+
+            slow.report("kernel sdpa", "no fused SDPA backend passes its check: math attention")
     return (*fused, SDPBackend.MATH)
 
 

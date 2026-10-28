@@ -220,6 +220,8 @@ class Qwen35Adapter(ModelAdapter):
         # record every forward's DeltaNet inputs for to_slots; eval decoders turn it off (memory: OOM on large models)
         self.record_inputs = True
         gated_delta.install()
+        if any(d.type == "cuda" for d in self.layer_devices):
+            gated_delta.report_fallbacks()
         for i in self.delta_layers:
             la = self._layers()[i].linear_attn
             for p in PROJ:

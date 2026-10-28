@@ -26,6 +26,8 @@ ENV_FP8_KERNEL_DIR = "KVT_FP8_KERNEL_DIR"
 ENV_MEM_TRACE = "KVT_MEM_TRACE"
 ENV_MEM_HISTORY = "KVT_MEM_HISTORY"
 ENV_MEM_HISTORY_PACKS = "KVT_MEM_HISTORY_PACKS"
+ENV_SLOW_LOG = "KVT_SLOW_LOG"                    # the step's slow-path file (kvt.slow), set by the runner
+ENV_SLOW_PATHS = "KVT_SLOW_PATHS"                # SpeedConfig.slow_paths of the step, set by the runner
 ENV_TRITON_PTXAS = "TRITON_PTXAS_PATH"
 HOT_ONLY = "_hot"
 SHM_WEIGHTS = Path("/dev/shm/hf-hub")
@@ -128,6 +130,17 @@ def mem_history() -> tuple[Path | None, int]:
 def fp8_kernel_dir_env() -> str | None:
     """``$KVT_FP8_KERNEL_DIR``: a local finegrained-fp8 kernel snapshot dir (unset / empty: None)."""
     return os.environ.get(ENV_FP8_KERNEL_DIR) or None
+
+
+def slow_log() -> Path | None:
+    """``$KVT_SLOW_LOG``: where this step appends its slow-path reports (unset / empty: None, log only)."""
+    v = os.environ.get(ENV_SLOW_LOG)
+    return Path(v) if v else None
+
+
+def slow_paths() -> str:
+    """``$KVT_SLOW_PATHS``: ``"refuse"`` or ``"warn"`` (unset / anything else)."""
+    return "refuse" if os.environ.get(ENV_SLOW_PATHS) == "refuse" else "warn"
 
 
 def triton_ptxas() -> str | None:
@@ -313,6 +326,11 @@ def run_log_rel(pipeline: str, step_id: str, pod: str, attempt: int) -> str:
     if isinstance(attempt, bool) or not isinstance(attempt, int) or attempt < 0:
         raise ValueError(f"bad attempt {attempt!r}")
     return f"{run_rel(pipeline)}/logs/{_rel(*step_id.split('/'))}/{_seg(pod)}-{attempt}.log"
+
+
+def run_slow_rel(log_rel: str) -> str:
+    """The slow-path file beside step log ``log_rel`` (``...-<attempt>.slow.jsonl``)."""
+    return log_rel.removesuffix(".log") + ".slow.jsonl"
 
 
 def run_plot_rel(pipeline: str, plot: str, phase: Literal["screen", "full"],

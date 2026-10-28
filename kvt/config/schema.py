@@ -1044,6 +1044,7 @@ class SpeedConfig(_Config):
     option_batch: int | Auto = "auto"              # choice-mode options per forward
     ring_slots: int | Auto = "auto"                # decode slots of the generation engines
     cuda_graphs: bool | Auto = "auto"              # auto = on for dense single-GPU models
+    slow_paths: Literal["warn", "refuse"] = "warn"  # refusable slow paths (docs/FASTPATHS.md): alert, or fail the step
     receiver_first_share: float | Auto = "auto"    # training: the receiver's GPU-0 share on a multi-GPU layout
     rw_query_block: int = 256                      # unused (archived rwridge); kept: pipeline digests hash it
     tensor_parallel: int | Literal["auto", "off"] = "auto"
