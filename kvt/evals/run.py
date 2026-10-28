@@ -440,8 +440,12 @@ def _load_vllm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: M
     from kvt.models import registry
     from kvt.models.placement import map_gpu_bytes, step_layout
 
+    from kvt.dist import tp
+
     if spec.mode == "choice":
         raise ValueError(f"{spec.id} {arm.label}: choice evals run on hf, not {arm.backend.spec_str()}")
+    if tp.active:   # idle ranks spin in NCCL waits on the server's GPUs and slow its decode
+        raise ValueError(f"{arm.label}: a step decoding on {arm.backend.spec_str()} runs without tensor parallelism")
     assert arm.backend.server is not None
     model = models[arm.model]
     tok = registry.load_tokenizer(model)
