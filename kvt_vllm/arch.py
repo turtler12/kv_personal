@@ -13,13 +13,15 @@ from typing import Any, Protocol
 from torch import Tensor
 
 PLUGINS: Mapping[str, str] = {
-    "mla_dsa": "kvt_vllm.mla_dsa:MlaDsa", "mla": "kvt_vllm.mla_dsa:Mla", "gqa": "kvt_vllm.gqa:Gqa"}
+    "mla_dsa": "kvt_vllm.mla_dsa:MlaDsa", "mla": "kvt_vllm.mla_dsa:Mla", "gqa": "kvt_vllm.gqa:Gqa",
+    "qwen3_5": "kvt_vllm.gdn:Gdn"}
 """Plugin name -> ``module:class``."""
 
 
 class CacheLayout(Protocol):
     """vLLM side of one plugin, bound to a model config: registers the worker's KV caches, fills a request's blocks
-    from a file, dumps a request's rows, captures a source's rows."""
+    from a file, dumps a request's rows, captures a source's rows. Optional ``bind(specs, modules)`` (layer -> its
+    vLLM ``KVCacheSpec``, vLLM's layer modules) runs before ``register`` (non-paged state layers)."""
 
     def register(self, kv_caches: Mapping[str, Tensor], group_of: Mapping[str, int]) -> None: ...
 

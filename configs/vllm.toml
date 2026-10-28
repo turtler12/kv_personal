@@ -55,3 +55,19 @@ inflight = 4
 shm_gb = 16
 build_chunk = 4096
 attempts = 4
+
+# Qwen3.8-27B as a mapped arm's receiver on one H200 (GPU 1): bf16 weights ~54 GB; per token the 16 attention layers'
+# bf16 cache 64 KB (4 kv heads x 256 x K | V), per sequence the 48 DeltaNet layers' conv (bf16) + S (float32) states
+# ~150 MB. Text-only (no vision tower); S is float32 from the checkpoint's mamba_ssm_dtype, as kvt holds it (the
+# qwen3_5 plugin refuses another dtype).
+["qwen3.8-27b-h200"]
+model = "qwen3.8-27b"
+port = 8105
+devices = [1]
+gpu_memory_utilization = 0.80
+max_model_len = 262144
+inflight = 8
+shm_gb = 64
+build_chunk = 4096
+attempts = 4
+engine_args = ["--language-model-only"]

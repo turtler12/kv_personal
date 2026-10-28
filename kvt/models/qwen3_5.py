@@ -606,6 +606,62 @@ class Qwen35Adapter(ModelAdapter):
             raise ValueError(f"slot width {w} != {self.n_kv} x {self.head_dim}")
         return x.to(dtype).reshape(b, t, self.n_kv, self.head_dim).transpose(1, 2)
 
+    # -- layout-only receivers
+    def cache_rows(self, cache: NativeCache, length: int) -> Slots:
+        """Base-class contract (a cache of exactly ``length`` positions), plus per DeltaNet layer ``conv`` = the last
+        kernel - 1 pre-conv columns [conv dim, kernel - 1] (all a decode reads) and ``ssm`` = S [v heads, dk, dv]."""
+        kernel = int(self.model.config.linear_conv_kernel_dim)
+        out: Slots = {s: [None] * self.cache.n_layers for s in ("k", "v", "conv", "ssm")}
+        for i in self.attn_layers:
+            layer = cache.layers[i]
+            if int(layer.keys.shape[2]) != length:
+                raise ValueError(f"layer {i}: the cache holds {layer.keys.shape[2]} positions, not {length} (its "
+                                 "DeltaNet states are as of its last position)")
+            out["k"][i] = layer.keys[0].detach().cpu()
+            out["v"][i] = layer.values[0].detach().cpu()
+        for i in self.delta_layers:
+            layer = cache.layers[i]
+            conv = layer.conv_states[0][0]
+            if int(conv.shape[-1]) != kernel:
+                raise ValueError(f"layer {i}: conv state {tuple(conv.shape)} holds no {kernel} columns")
+            out["conv"][i] = conv[:, 1:].detach().cpu().contiguous()
+            out["ssm"][i] = layer.recurrent_states[0][0].detach().cpu()
+        return out
+
+    def prefix_bytes(self, tokens: int) -> int:
+        """Bytes of :meth:`cache_rows` of a ``tokens``-position cache (K / V bf16, conv bf16, S float32)."""
+        text = self.model.config
+        conv = sum(self.cache.slot(s).width for s in ("q_pre", "k_pre", "v_pre"))
+        state = int(text.linear_num_value_heads) * int(text.linear_key_head_dim) * int(text.linear_value_head_dim)
+        per_layer = conv * (int(text.linear_conv_kernel_dim) - 1) * 2 + state * 4
+        return 4 * self.n_kv * self.head_dim * len(self.attn_layers) * int(tokens) + per_layer * len(self.delta_layers)
+
+    layout_folds: ClassVar[bool] = True
+
+    @classmethod
+    def layout_only(cls, spec: ModelSpec, device: str = "cpu") -> Qwen35Adapter:
+        """Base-class contract (:class:`Qwen35Layout`): the DeltaNet folds' own weights (conv1d, A_log, dt_bias) are
+        read from the checkpoint, nothing else; ``prefill_chunk`` = the spec's."""
+        from kvt.models import registry
+
+        cfg = registry.hf_config(spec)
+        text = text_config(cfg)
+        cache = cls.cache_spec_for(spec, cfg)
+        a = Qwen35Layout.__new__(Qwen35Layout)
+        a.spec, a.cache, a.placement = spec, cache, Placement(devices=(device,))
+        a.tok = None   # type: ignore[assignment]
+        a.model = _LayoutModel(text)   # type: ignore[assignment]
+        a.prefill_chunk, a.train_mode, a.tp, a._rec, a.record_inputs = spec.prefill_chunk, False, None, None, False
+        a.attn_layers, a.delta_layers = layer_ids(text)
+        k = cache.slot("k")
+        a.n_kv, a.head_dim = k.heads, k.head_dim
+        a.codec = RotaryCodec(k.rope, a.head_dim)
+        a.layer_devices = tuple(torch.device(device) for _ in range(cache.n_layers))
+        a.rope_provenance = {}
+        a._folds = _fold_weights(spec, text, a.delta_layers, torch.device(device))
+        gated_delta.install()
+        return a
+
     # -- decode / misc
     def stage2_token_bytes(self, role: str) -> int:
         """bf16 bytes stage 2 holds per PREFIX token in this model's slots: ``"source"`` = the feature slots routes
@@ -671,3 +727,83 @@ class Qwen35Adapter(ModelAdapter):
 
             return [gather_heads(got[i], self.tp, -1, kv=False) for i in layers]
         return [got[i] for i in layers]
+
+
+# -- layout-only receiver
+FOLD_PARAMS = ("conv1d.weight", "conv1d.bias", "A_log", "dt_bias")
+
+
+class _LayoutModel:
+    """What a layout-only receiver's cache code reads of a model: its text ``config``."""
+
+    def __init__(self, config: PretrainedConfig) -> None:
+        self.config = config
+
+
+def _snapshot(spec: ModelSpec) -> Any:
+    """The local checkpoint directory of ``spec`` at its pinned revision."""
+    from pathlib import Path
+
+    from kvt import paths
+
+    if Path(spec.hf_id).is_dir():
+        return Path(spec.hf_id)
+    org, name = spec.hf_id.split("/", 1)
+    return paths.weights_cache(spec.hf_cache) / f"models--{org}--{name}" / "snapshots" / spec.revision
+
+
+def _fold_weights(spec: ModelSpec, text: PretrainedConfig, layers: Sequence[int], device: torch.device
+                  ) -> dict[int, Any]:
+    """Per DeltaNet layer, the module-like namespace :meth:`Qwen35Adapter._fold_range` reads: conv1d, A_log, dt_bias in
+    bf16 (as the bf16 load holds them) and the layer geometry, from the text model's checkpoint tensors."""
+    import json
+    from types import SimpleNamespace
+
+    from safetensors import safe_open
+
+    root = _snapshot(spec)
+    index = root / "model.safetensors.index.json"
+    files = json.loads(index.read_text())["weight_map"] if index.is_file() else None
+    if files is None:
+        with safe_open(str(root / "model.safetensors"), framework="pt", device="cpu") as f:
+            files = dict.fromkeys(f.keys(), "model.safetensors")
+    hk, hv = int(text.linear_num_key_heads), int(text.linear_num_value_heads)
+    dk, dv = int(text.linear_key_head_dim), int(text.linear_value_head_dim)
+    out: dict[int, Any] = {}
+    for i in layers:
+        got: dict[str, Tensor | None] = {}
+        for p in FOLD_PARAMS:
+            keys = [k for k in files if k.endswith(f"layers.{i}.linear_attn.{p}") and not k.startswith("mtp")
+                    and "visual" not in k]
+            if len(keys) > 1 or (not keys and p != "conv1d.bias"):
+                raise ValueError(f"{spec.name}: checkpoint keys for layer {i} {p}: {keys}")
+            got[p] = None
+            if keys:
+                with safe_open(str(root / files[keys[0]]), framework="pt", device="cpu") as f:
+                    got[p] = f.get_tensor(keys[0]).to(device=device, dtype=torch.bfloat16)
+        out[i] = SimpleNamespace(linear_attn=SimpleNamespace(
+            conv1d=SimpleNamespace(weight=got["conv1d.weight"], bias=got["conv1d.bias"]), A_log=got["A_log"],
+            dt_bias=got["dt_bias"], activation=text.hidden_act, key_dim=hk * dk, value_dim=hv * dv, head_k_dim=dk,
+            head_v_dim=dv, num_k_heads=hk, num_v_heads=hv))
+    return out
+
+
+class Qwen35Layout(Qwen35Adapter):
+    """A weightless Qwen3.5 receiver (:meth:`Qwen35Adapter.layout_only`): packs mapped prefixes on its device, bf16,
+    folding DeltaNet states with the checkpoint's fold weights only; every forward raises."""
+
+    weightless: ClassVar[bool] = True
+    _folds: dict[int, Any]
+
+    @property
+    def dtype(self) -> torch.dtype:   # type: ignore[override]
+        return torch.bfloat16
+
+    def forward(self, *args: Any, **kwargs: Any) -> ForwardOut:
+        raise RuntimeError(f"{self.spec.name}: a layout-only receiver has no weights to run")
+
+    def _layers(self) -> Any:
+        return self._folds
+
+    def decoder_layers(self) -> list[nn.Module]:
+        raise RuntimeError(f"{self.spec.name}: a layout-only receiver has no layers")

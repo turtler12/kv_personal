@@ -262,6 +262,8 @@ class ModelAdapter(ABC):
     weightless: ClassVar[bool] = False
     """A :meth:`layout_only` receiver: packs mapped prefixes (``from_slots``) but never runs a forward; its native
     head rows come from the head store (``kvt.maps.bridge.native_head_slots``)."""
+    layout_folds: ClassVar[bool] = False
+    """Its layout-only receiver computes while packing (DeltaNet folds): built on the step's GPU, not the CPU."""
 
     spec: ModelSpec
     model: nn.Module

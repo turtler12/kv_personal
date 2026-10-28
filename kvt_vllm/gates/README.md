@@ -105,3 +105,31 @@ model's HF `model_type` in the plugin's `model_types` (GLM-4.7-Flash: `mla` in `
 returns `k` with its rope dims in HF order and `v`). Add a TP 1 `configs/vllm.toml` server for it, then run
 `source_gate.py` on a mapped step of a pair with that source. Maps reading a slot vLLM does not keep (hidden states,
 pre-RoPE keys, fp8 indexer keys) are refused by `VllmSource.check_map` before anything is built.
+
+## Qwen3.5 / 3.8 receivers (`qwen3_5` plugin, `kvt_vllm/gdn.py`)
+
+The server (`qwen3.8-27b-h200`: GPU 1, TP 1, text-only, prefix caching off so every request owns one DeltaNet state
+block, S float32) gets each mapped prefix as attention k / v rows plus every DeltaNet layer's conv state (last
+kernel - 1 pre-conv columns) and S, as kvt's receiver holds them after the prefix (`Qwen35Adapter.cache_rows`). The
+weightless receiver of a mapped step reads only the DeltaNet fold weights (conv1d, A_log, dt_bias) and folds on the
+step's GPU, so its rows equal the full receiver's on that GPU.
+
+```
+cd $CODE        # this checkout on the pod
+KVT=/root/kvt/_hot/venv/bin/python; VLLM=/root/venv-vllm/bin/python; G=/dev/shm/kvt_vllm/q38-gates
+# 0 (vLLM venv, CPU): vLLM's own state shapes / views / bind_kv_cache vs the plugin, connector fill + dump at fill
+CUDA_VISIBLE_DEVICES= $VLLM kvt_vllm/gates/gdn_check.py                      # -> "gdn check OK"
+# A (kvt venv, GPU 0, real weights in $HF_HUB_CACHE; before the server): head rows + kvt's native prefix rows of 4
+#   repo-doc chat prompts (3000 doc tokens, last 8 prompt tokens left to vLLM); layout-only == full receiver rows
+CUDA_VISIBLE_DEVICES=0 $KVT kvt_vllm/gates/gdn_prep.py --model qwen3.8-27b --dir $G
+# B (the server on GPU 1)
+scripts/vllm_serve.sh start qwen3.8-27b-h200; scripts/vllm_serve.sh status qwen3.8-27b-h200
+$KVT kvt_vllm/gates/gdn_server.py --dir $G --port 8105 --model qwen3.8-27b --tokens 128   # -> $G/gate.json
+scripts/vllm_serve.sh stop qwen3.8-27b-h200
+```
+
+Pass: every record `layout_equal` and `injected_exact` true (the states the GDN kernels read are kvt's, bit for bit),
+`counter_delta` = n_ctx. Reported, no threshold set yet: greedy agreement of the injected prompt with vLLM's own
+prefill (`identical_prefix` of 128, `mean_abs_dlogprob`) and `vllm_vs_kvt_*` (vLLM's own prefill state vs kvt's HF
+state per slot: the cross-engine noise the injected arm inherits). Then a mapped arm on `vllm:qwen3.8-27b-h200` at
+n=100 next to the same arm on `hf`.

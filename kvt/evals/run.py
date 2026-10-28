@@ -468,7 +468,9 @@ def _load_vllm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: M
                                                fixed=map_gpu_bytes(pair, arm))   # the source alone: the server decodes
         source = registry.load(models[arm.source], Placement(devices) if lay is None else lay.placement("receiver"),
                                speed=speed)
-    receiver = registry.layout_only(model, "cpu")   # mapped ranges collect in host RAM: the server holds the GPUs
+    # mapped ranges collect in host RAM (the server holds the GPUs), unless packing computes (on the source's device)
+    folds = registry.adapter_class(model.adapter).layout_folds
+    receiver = registry.layout_only(model, str(source.input_device) if folds else "cpu")
     from kvt.maps import tokfeat
 
     tokfeat.enable(source, tokfeat.map_kind(slot_map))

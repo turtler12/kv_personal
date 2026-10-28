@@ -152,7 +152,9 @@ class PrefixProducer:
             d.reqs.append(r)
             if built and d.prefix is None:
                 d.prefix = r.prefix
-                d.est = r.prefix.length * self.receiver.cache.bytes_per_token()   # type: ignore[union-attr]
+                size = getattr(self.receiver, "prefix_bytes", None)   # a hybrid's states are not per token
+                d.est = size(r.prefix.length) if size is not None else \
+                    r.prefix.length * self.receiver.cache.bytes_per_token()   # type: ignore[union-attr]
         return list(out.values())
 
     def name(self, key: str) -> str:

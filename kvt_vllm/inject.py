@@ -4,7 +4,8 @@ itself. Request params (``kv_transfer_params``): ``kvt_kv`` (file), ``kvt_n_ctx`
 ``kvt_fills`` (local / injected / n_ctx per schedule). Capture (TP 1): ``kvt_capture`` (file) + ``kvt_capture_n`` write
 the request's rows [0, n) as kvt's ``cache_rows`` once it finished (the plugin's ``capture``; blocks held until saved,
 ``<file>.err`` on failure).
-Debug: ``kvt_dump`` saves rows [0, kvt_dump_n) after the step that scheduled it. Imports torch, safetensors, vllm."""
+Debug: ``kvt_dump`` saves rows [0, kvt_dump_n) after the step that scheduled it (``kvt_dump_at = "fill"``: right after
+the fill, before the forward advances recurrent states). Imports torch, safetensors, vllm."""
 
 from __future__ import annotations
 
@@ -52,11 +53,12 @@ class Fill:
 
 @dataclass(frozen=True)
 class Dump:
-    """Save positions [0, n) of a request's cache rows to ``path`` after its step."""
+    """Save positions [0, n) of a request's cache rows to ``path`` after its step (``at_fill``: after its fill)."""
 
     path: str
     n: int
     block_ids: tuple[tuple[int, ...], ...]
+    at_fill: bool = False
 
 
 @dataclass(frozen=True)
@@ -135,6 +137,8 @@ class KvtInjectConnector(KVConnectorBase_V1, SupportsHMA):
         cfg = cfg.get_text_config() if hasattr(cfg, "get_text_config") else cfg   # the decoder of a wrapped model
         self.layout = for_model_type(str(cfg.model_type)).cache(cfg, str(vllm_config.cache_config.cache_dtype))
         self.groups = [(tuple(g.layer_names), int(g.kv_cache_spec.block_size)) for g in kv_cache_config.kv_cache_groups]
+        self.specs = {n: getattr(g.kv_cache_spec, "kv_cache_specs", {}).get(n, g.kv_cache_spec)
+                      for g in kv_cache_config.kv_cache_groups for n in g.layer_names}
         extra = vllm_config.kv_transfer_config.kv_connector_extra_config
         self.log_path: str | None = extra.get("log")
         self._asked: dict[str, int] = {}
@@ -161,7 +165,7 @@ class KvtInjectConnector(KVConnectorBase_V1, SupportsHMA):
         ids = tuple([b.block_id for b in g] for g in blocks.blocks)
         if p and "kvt_dump" in p:
             self._dumps[request.request_id] = Dump(str(p["kvt_dump"]), int(p["kvt_dump_n"]),
-                                                   tuple(tuple(b) for b in ids))
+                                                   tuple(tuple(b) for b in ids), p.get("kvt_dump_at") == "fill")
         if not num_external_tokens or not p or "kvt_kv" not in p:
             return
         local = self._asked.pop(request.request_id)
@@ -207,6 +211,10 @@ class KvtInjectConnector(KVConnectorBase_V1, SupportsHMA):
     # ---------------------------------------------------------------------------------------------- worker
     def register_kv_caches(self, kv_caches: dict[str, torch.Tensor]) -> None:
         group_of = {n: g for g, (names, _) in enumerate(self.groups) for n in names}
+        bind = getattr(self.layout, "bind", None)   # plugins with non-paged layers: their specs and vLLM's modules
+        if bind is not None:
+            comp = getattr(self._vllm_config, "compilation_config", None)
+            bind(self.specs, getattr(comp, "static_forward_context", None) or {})
         self.layout.register(kv_caches, group_of)
         self.kv_caches = kv_caches
 
@@ -215,7 +223,14 @@ class KvtInjectConnector(KVConnectorBase_V1, SupportsHMA):
         assert isinstance(meta, KvtInjectMetadata)
         for fill in meta.fills.values():
             self._fill(fill)
-        self._dump_now = dict(meta.dumps)
+        now = {r: d for r, d in meta.dumps.items() if d.at_fill}
+        if now:
+            assert self.kv_caches is not None
+            if torch.cuda.is_available():
+                torch.cuda.synchronize()
+            for d in now.values():
+                self.layout.dump(self.kv_caches, d.path, self._slots(d.block_ids, d.n))
+        self._dump_now = {r: d for r, d in meta.dumps.items() if not d.at_fill}
         self._capture_now = dict(meta.captures)
 
     def _fill(self, fill: Fill) -> None:
