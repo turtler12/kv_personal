@@ -259,6 +259,8 @@ class ModelAdapter(ABC):
     SLOT_SCHEME: ClassVar[str]
     left_padded_batches: ClassVar[bool] = True
     token_features: ClassVar[bool] = False
+    STATE_SLOTS: ClassVar[tuple[str, ...]] = ()
+    """Mapped slots that feed a recurrent state, not an attention cache (``stage1.target_rank`` leaves them full)."""
     weightless: ClassVar[bool] = False
     """A :meth:`layout_only` receiver: packs mapped prefixes (``from_slots``) but never runs a forward; its native
     head rows come from the head store (``kvt.maps.bridge.native_head_slots``)."""

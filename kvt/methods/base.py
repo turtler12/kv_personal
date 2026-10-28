@@ -128,6 +128,12 @@ def stage1_plugin(kind: str) -> type[Stage1]:
     return STAGE1[kind]
 
 
+def target_cov(stage1: object) -> bool:
+    """Whether stage-1 config ``stage1``'s moments carry the per-layer target Gram ``yy_block`` (its plug-in's
+    ``target_cov``, or ``target_rank`` set)."""
+    return stage1_plugin(stage1.kind).target_cov or getattr(stage1, "target_rank", None) is not None  # type: ignore[attr-defined]
+
+
 def stage2_plugin(kind: str) -> type[Stage2]:
     load_plugins()
     if kind not in STAGE2:

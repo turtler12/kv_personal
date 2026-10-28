@@ -525,11 +525,24 @@ class ReldepthRidgeConfig(_Config):
     k_gain: Literal["none", "variance"] = field(default="none", metadata=KEY_NEUTRAL)
     token_features: Literal["none", "embed_t_tm1", "embed_win"] = field(default="none", metadata=KEY_NEUTRAL)
     band: Literal["relative", "type_abs_depth"] = field(default="relative", metadata=KEY_NEUTRAL)
+    target_rank: int | None = field(default=None, metadata=KEY_NEUTRAL)
+    """Reduced-rank targets: each attention K/V (slot, layer) predicted inside a rank-``target_rank`` basis of the
+    receiver's own targets, RoPE dims kept full rank (``kvt.methods.reldepth_ridge.target_projector``); None = off."""
+    target_basis: Literal["pca", "query"] = field(default="pca", metadata=KEY_NEUTRAL)
 
     def _check(self) -> None:
         self._require(self.nu >= 1 and self.lam > 0, "nu >= 1, lam > 0")
         self._require("*" in self.intercept, "intercept needs a '*' entry")
         self._require(self.k_gain == "none" or not self.center, "k_gain 'variance' applies to the uncentered map")
+        self._require(self.target_rank is None or self.target_rank >= 1, "target_rank >= 1 (or unset)")
+        self._require(self.target_rank is not None or self.target_basis == "pca", "target_basis needs target_rank")
+        self._require(self.target_rank is None or self.k_gain == "none",
+                      "k_gain rescales key heads after the solve, off the target_rank basis: use one of the two")
+        if self.target_basis == "query":
+            raise NotImplementedError(
+                "stage1.target_basis 'query' needs the receiver's per-layer query second moments (sum q q^T per key "
+                "slot and layer, RoPE-free, grouped onto the KV heads) in the stage-1 moments; they hold only the "
+                "targets' (yy_block): use 'pca'")
 
     def intercept_for(self, slot: str) -> Literal["none", "fit", "auto"]:
         return self.intercept.get(slot, self.intercept["*"])

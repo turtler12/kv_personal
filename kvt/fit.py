@@ -240,7 +240,7 @@ def _fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
     from kvt.config.load import unfilled_slots
     from kvt.data.base import tokens_sha
     from kvt.data.corpora import corpus_docs
-    from kvt.methods.base import stage1_plugin
+    from kvt.methods.base import stage1_plugin, target_cov
     from kvt.models.base import feature_groups, routing
     from kvt.models.registry import adapter_class, cache_spec
     from kvt.stats.base import MOMENTS_SCHEME
@@ -277,7 +277,7 @@ def _fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
 
     def key(gs: tuple[FeatureGroup, ...]) -> str:
         return stats_key(source=src, receiver=tgt, docs_sha=docs.sha, stride=m.stage1.docs.stride,
-                         context_len=m.stage1.docs.context_len, groups=gs, target_cov=s1.target_cov,
+                         context_len=m.stage1.docs.context_len, groups=gs, target_cov=target_cov(m.stage1),
                          scheme=MOMENTS_SCHEME, slot_schemes=schemes, rules=ctx.rules)
 
     if s1.stats == "moments":
@@ -407,7 +407,7 @@ def moments(fi: FitInputs, models: Callable[[], tuple[ModelAdapter, ModelAdapter
             log: Callable[[str], None], keep: bool = True) -> Moments | None:
     """The durable moments of ``fi``, always solved from the stats FILE (captured resumably first when missing). The
     file is memory-mapped so tensor-parallel ranks share one page-cache copy; ``keep=False`` returns None."""
-    from kvt.methods.base import stage1_plugin
+    from kvt.methods.base import target_cov
     from kvt.stats.capture import capture_moments, free_device_memory, join_writes
     from kvt.stats.moments import drop_shared, load_moments, moments_device, save_moments
     from kvt.store.checkpoint import Checkpoint
@@ -434,7 +434,7 @@ def moments(fi: FitInputs, models: Callable[[], tuple[ModelAdapter, ModelAdapter
                                       "provenance": provenance(started)})
 
         capture_moments(src, tgt, fi.docs, fi.route, fi.groups, stride=d.stride,
-                        target_cov=stage1_plugin(fi.method.stage1.kind).target_cov, ckpt=ckpt, speed=speed, log=log,
+                        target_cov=target_cov(fi.method.stage1), ckpt=ckpt, speed=speed, log=log,
                         save=save, keep=False)
         join_writes()
         barrier()  # the file is on disk before any rank maps it

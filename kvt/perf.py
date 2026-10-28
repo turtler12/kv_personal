@@ -163,7 +163,7 @@ class Perf:
         """A stage-1 context over ``n_docs`` synthetic docs (+ a quarter as select docs): (ctx, out dict, timed
         moments call, moments release)."""
         from kvt.data.corpora import raw_prefix
-        from kvt.methods.base import Stage1Context, stage1_plugin
+        from kvt.methods.base import Stage1Context, target_cov
         from kvt.models.base import feature_groups, routing
         from kvt.stats.capture import capture_moments, free_device_memory
         from kvt.stats.gather import full_cache
@@ -191,7 +191,6 @@ class Perf:
 
         if token_features(self.method) != "none":   # as kvt.fit.fit_inputs
             groups = tokfeat.with_tokens(groups, token_features(self.method), tokfeat.hidden_size(self.src.model.config))
-        plugin = stage1_plugin(s1.kind)
         out: dict[str, object] = {"docs": n_docs, "select_docs": n_sel, "context_len": L, "stride": d.stride}
         _peak_reset()
         mom: dict[str, object] = {}
@@ -201,7 +200,7 @@ class Perf:
                 _sync()
                 t0 = time.perf_counter()
                 mom["m"] = capture_moments(self.src, self.tgt, ds, route, groups, stride=d.stride,
-                                           target_cov=plugin.target_cov,
+                                           target_cov=target_cov(s1),
                                            ckpt=Checkpoint("perf-moments", {"t": time.time()}, root=self.tmp / "m"),
                                            speed=replace(self.speed, moments_checkpoint_docs=10**6), log=self.log)
                 _sync()

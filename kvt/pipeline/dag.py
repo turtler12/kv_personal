@@ -667,7 +667,10 @@ class _Builder:
         m, deps, loads = entry.method, [], (src.name, tgt.name)
         s1 = self.capabilities(m, src, tgt, where)
         if s1 is not None and s1.stats == "moments":
-            deps.append(self.stats(pair, self.moments_map(pair, name, s1.target_cov), s1.target_cov))
+            from kvt.methods.base import target_cov
+
+            cov = target_cov(m.stage1)
+            deps.append(self.stats(pair, self.moments_map(pair, name, cov), cov))
             self.check_moments_device(pair, m, src, tgt, where)
         s2 = m.stage2
         if isinstance(s2, KLDistillConfig) and isinstance(s2.data, SelfStudyData) and s2.cont.source == "stored":
@@ -703,6 +706,7 @@ class _Builder:
         with the same docs and targets (its moments hold the plain ones)."""
         from kvt.maps.tokfeat import KINDS
         from kvt.methods.base import stage1_plugin
+        from kvt.methods.base import target_cov as cov_of
 
         def tokens(m: MethodConfig) -> str:
             return str(getattr(m.stage1, "token_features", "none"))
@@ -722,7 +726,7 @@ class _Builder:
                 p = stage1_plugin(o.stage1.kind)
             except ConfigError:   # reported by that map's own capabilities check
                 continue
-            if p.stats == "moments" and p.target_cov == target_cov:
+            if p.stats == "moments" and cov_of(o.stage1) == target_cov:
                 return other
         return name
 

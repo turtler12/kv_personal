@@ -1,9 +1,9 @@
 """Stage-1 relative-depth ridge (KVLingo stage 1): target layer t reads the ``nu`` source layers nearest
 c(t) = t*(S-1)/(T-1) (ties -> lower), solved per (target layer, slot) from fp64 moments.
 
-Per-slot ``intercept`` ``auto`` keeps an intercept only where it strictly lowers that slot's held-out NRMSE.
-:func:`sweep` fits several ``nu`` from one set of moments; each nu's map and record equal a single-nu
-:meth:`ReldepthRidge.fit`, and parked solves / scores restore bitwise across runs.
+Per-slot ``intercept`` ``auto`` keeps an intercept only where it lowers that slot's held-out NRMSE; ``target_rank``
+fits attention K/V inside a rank-r target basis folded into W (:func:`target_projector`). :func:`sweep` fits several
+``nu`` from one set of moments, each equal to a single-nu fit; parked solves / scores restore bitwise across runs.
 """
 
 from __future__ import annotations
@@ -31,6 +31,7 @@ from kvt.methods.base import Record, Stage1Context, register_stage1
 from kvt.methods.nrmse import Heldout, heldout_pass
 from kvt.methods.ridge import (
     Fallbacks,
+    _solve_device,
     build_map,
     fit_layers,
     group_for,
@@ -40,7 +41,8 @@ from kvt.methods.ridge import (
     ridge_from_moments,
     stage1_rules,
 )
-from kvt.models.base import CacheSpec, Capability, Routing
+from kvt.models.base import CacheSpec, Capability, Routing, Slot
+from kvt.models.rope import inv_freq
 from kvt.stats.base import FeatureGroup, GroupMoments
 from kvt.stats.capture import CAPTURE_SHARE, available_bytes
 from kvt.store.checkpoint import Checkpoint, hexf, unhexf
@@ -224,6 +226,48 @@ def k_gains(sse: Tensor, syy: Tensor, heads: int) -> Tensor:
     return g.clamp(*K_GAIN_CLIP)
 
 
+def rope_dims(slot: Slot) -> Tensor:
+    """bool [width]: the dims ``slot``'s RoPE rotates (per head the first ``rotary_dim``, half-split pairs
+    (i, i + rotary_dim / 2), zero-frequency pairs excluded); all False without RoPE."""
+    out = torch.zeros(slot.heads, slot.head_dim, dtype=torch.bool)
+    if slot.rope is not None:
+        live = inv_freq(slot.rope)[0] != 0
+        out[:, :len(live)] = live
+        out[:, len(live):2 * len(live)] = live
+    return out.reshape(-1)
+
+
+def target_projector(yy: Tensor, rope: Tensor, rank: int) -> tuple[Tensor, float, float]:
+    """(float64 [w, w] projector P, energy kept, energy total): identity on the ``rope`` dims (MLA's full-rank RoPE
+    key), on the other dims U U^T for U = the top-``rank`` eigenvectors of the target Gram ``yy`` restricted to them."""
+    f64 = torch.float64
+    P = torch.zeros(yy.shape, dtype=f64, device=yy.device)
+    rope = rope.to(yy.device)
+    keep, free = rope.nonzero().squeeze(1), (~rope).nonzero().squeeze(1)
+    P[keep, keep] = 1.0
+    if not free.numel():
+        return P, 0.0, 0.0
+    S = yy[free[:, None], free[None, :]].to(f64)
+    vals, vecs = torch.linalg.eigh(0.5 * (S + S.T))   # ascending
+    k = min(rank, free.numel())
+    U = vecs[:, -k:]
+    P[free[:, None], free[None, :]] = U @ U.T
+    vals = vals.clamp_min(0.0)
+    return P, float(vals[-k:].sum()), float(vals.sum())
+
+
+def project_targets(got: tuple[Tensor, Tensor | None, Tensor | None], P: Tensor
+                    ) -> tuple[Tensor, Tensor | None, Tensor | None]:
+    """(W P, x_mean, y_mean P): the ridge of the projected targets Y P (ridge is linear in Y), U folded into W."""
+    W, xm, ym = got
+    at = P.device
+
+    def fold(t: Tensor) -> Tensor:
+        return (t.to(at, torch.float64) @ P).to(t.device, t.dtype)
+
+    return fold(W), xm, None if ym is None else fold(ym)
+
+
 @functools.cache
 def _spiller() -> ThreadPoolExecutor:
     """The one thread that copies solved map tensors to the host."""
@@ -286,13 +330,28 @@ def _solve(cfg: ReldepthRidgeConfig, ctx: Stage1Context, *, every_choice: bool) 
 
     train: dict[tuple[bool, str, int], tuple[float, float]] = {}
     gains: dict[tuple[bool, int], list[float]] = {}
+    energy: dict[tuple[str, int], tuple[float, float]] = {}
     t_in = [0.0]
     if cfg.k_gain != "none" and K_GAIN_SLOT not in slots:
         raise ValueError(f"reldepth_ridge: k_gain {cfg.k_gain!r} needs a {K_GAIN_SLOT!r} target slot, got {slots}")
+    reduced: tuple[str, ...] = ()
+    if cfg.target_rank is not None:
+        from kvt.models.registry import adapter_class
+
+        state = adapter_class(ctx.tgt_spec.adapter).STATE_SLOTS
+        reduced = tuple(s for s in slots if s not in state)
 
     def to_host(gm: GroupMoments, x_index: Tensor, slot: str, pos: int, **kw: object) -> tuple[Tensor | None, ...]:
         # each solution leaves the moments' device as solved (_Spill) so moments and maps never share it
         got = ridge_from_moments(gm, x_index, slot, pos, **kw)  # type: ignore[arg-type]
+        if slot in reduced:
+            if gm.yy_block is None:
+                raise ValueError("reldepth_ridge: target_rank needs moments with the target Gram (target_cov)")
+            yy = gm.yy_block[slot][pos]
+            P, kept, total = target_projector(yy.to(_solve_device(yy.device, 4 * yy.numel())),
+                                              rope_dims(tgt.slot(slot)), int(cfg.target_rank))  # type: ignore[arg-type]
+            energy[(slot, tgt.slot(slot).layers[pos])] = (kept, total)
+            got = project_targets(got, P)
         if cfg.k_gain == "variance" and slot == K_GAIN_SLOT:
             W, xm, ym = got
             heads = tgt.slot(slot).heads
@@ -337,8 +396,23 @@ def _solve(cfg: ReldepthRidgeConfig, ctx: Stage1Context, *, every_choice: bool) 
         rec["token_features"] = cfg.token_features
     if cfg.band != "relative":
         rec["band"] = cfg.band
+    if cfg.target_rank is not None:
+        rec["target_rank"] = {"rank": cfg.target_rank, "basis": cfg.target_basis,
+                              "slots": {sl: _rank_record(tgt.slot(sl), cfg.target_rank, energy) for sl in reduced},
+                              "full_rank_slots": [sl for sl in slots if sl not in reduced]}
     return Solved(cfg=cfg, auto=auto, base=base, with_icpt=with_icpt, keeps=tuple(keeps), rec=rec,
                   seconds=time.perf_counter() - t0 - t_in[0], train=train)
+
+
+def _rank_record(slot: Slot, rank: int, energy: dict[tuple[str, int], tuple[float, float]]) -> dict[str, object]:
+    """One reduced slot's dims (RoPE kept, rest reduced to ``rank``) and the share of the reduced dims' target energy
+    the basis keeps (pooled over layers)."""
+    n_rope = int(rope_dims(slot).sum())
+    kept = sum(a for (s, _), (a, _) in energy.items() if s == slot.name)
+    total = sum(b for (s, _), (_, b) in energy.items() if s == slot.name)
+    return {"width": slot.width, "rope_dims": n_rope, "reduced_dims": slot.width - n_rope,
+            "rank": min(rank, slot.width - n_rope),
+            "energy_kept": kept / total if total > 0 else 1.0}
 
 
 def band_record(bands: Bands, routing: Routing, groups: tuple[FeatureGroup, ...], tgt: CacheSpec
