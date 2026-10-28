@@ -1,0 +1,16 @@
+# Hy-1.8B -> Hy3, canonical sup1k_nu10_tok; reason4 (thinking on) at 50 items per bucket.
+evals = ["reason4"]
+think = ["on"]
+pass = "screen"
+screen_n = 50      # per bucket (reason4 evals are stratified)
+allow_paid = true   # Hy3 natives on OpenRouter (GMICloud bf16)
+
+[[jobs]]
+pair = "hy-1.8b__hy3"
+maps = ["sup1k_nu10_tok"]
+mapped = "vllm:hy3-b300"   # the mapped arms decode on the long-lived vLLM server (scripts/vllm_serve.sh); same keys
+
+[[plots]]
+name = "reason4-hy-1.8b_hy3"
+pairs = ["hy-1.8b__hy3"]
+arms = ["natives", "generic", "qonly"]
