@@ -749,7 +749,7 @@ decontaminated against them (`docs/DATA.md`).
 
 ## 11. reason4 (reasoning over the mapped context, n per bucket)
 
-`reason4` = `gsminf`, `longreason`, `docmath`, `zebralogic_r@on` (`configs/evals/reason.toml`; decisions D67, D68).
+`reason4` = `gsminf`, `longreason`, `docmath`, `zebralogic_r@on` (`configs/evals/reason.toml`; decisions D66, D67).
 Every arm thinks; replies are scored after `</think>` (ZebraLogic as `zebralogic@on`). Each eval has
 `strata = plot_split = "bucket"`: a pass keeps n items PER bucket (`kvt.evals.lengths.pair_walk`), `-withbreakdown`
 and `kvt compare --breakdown` report each bucket next to the overall score.

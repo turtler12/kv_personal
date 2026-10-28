@@ -27,7 +27,7 @@ n = 100). GLM was removed from the b300 (weights + stats deleted; maps / results
 ## Review round 2 (06:40-07:00 UTC)
 * Data prep, map math, train settings: no blocker. Stage-2 config byte-identical to the other pairs (fit hash eb71c33fdc86).
 * BLOCKER fixed: the GMICloud gate estimated tokens from chars (LongBench items 86 / 492 at 218k / 207k real tokens got
-  through and failed the native-Hy3 LongBench step; MRCR items at 161-200k were wrongly dropped). Now real tokens (D64).
+  through and failed the native-Hy3 LongBench step; MRCR items at 161-200k were wrongly dropped). Now real tokens (D79).
   Deployed at the fit -> evals boundary (stop, deploy, up), not under the live fit.
 * Grad norm (pre-clip) now in the stage-2 step log line (next fits).
 * Context, not defects: Hy3 starts at held-out KL 1.055 (others 0.32-0.46); stage 1 nu 10 vs the table's rule pick nu 32:
@@ -40,7 +40,7 @@ DevEval .33/.19/.59/.21, RULER .443/.847/.947/.05, MRCR .043/.026/.436/.013, LoC
 QuALITY .62/.41/.95/.50, LongBench v2 .38/.36/.57/.32 (plot item set; `kvt status` counts leftover rows).
 
 ## Review round 3 (09:20-09:45 UTC): no blocker
-* Item sets after D64: every arm has all 100 pair items; LongBench 86 / 492 -> 172 / 229; MRCR +8 long items, all
+* Item sets after D79: every arm has all 100 pair items; LongBench 86 / 492 -> 172 / 229; MRCR +8 long items, all
   served by GMICloud. Plot means == the shared-set means.
 * Mapped rows: weak evals are map weakness, not bugs (prompt layout, sampling, scoring re-checked). ARC's question +
   options sit in the mapped span (56/56 misses are clean "Answer: X"); ZebraLogic 46/100 cut at 8,192 inside
@@ -57,7 +57,7 @@ hy3-tok screen_n = 200 (46efde0) running; /root/hy3run/glm200.sh then frees Hy3'
 + GLM-5.3, moves /root/kvc to lily 63a47253 (glm-tok screen_n = 200) and `kvt up glm-tok`. Progress in drive.log.
 
 ## Hy n = 200 done (plot 11:16 UTC, reports/hy3_plots/n200); review round 4 (12:30-12:45 UTC)
-* Hy n=200: every arm all 200 items, 0 missing; plot == recomputed means; n=100 = its exact prefix. D65 (3 refused
+* Hy n=200: every arm all 200 items, 0 missing; plot == recomputed means; n=100 = its exact prefix. D80 (3 refused
   items) vs scoring them 0 for native Hy3: DevEval 0.000, LongBench -0.005 (CI half-width ~0.07).
 * GLM n=200 (glm-tok, lily 63a47253, runner since 11:31): map + n=100 rows reused; same item sets for every arm.
   Open for the user: (1) Novita GLM-4.7-Flash returns empty `</think>` replies, kept and scored 0: 32 in items

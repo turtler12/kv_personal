@@ -3,21 +3,21 @@
 Code: `kvt/models/gqa.py` (families `hy_v3`, `hunyuan_v1_dense`), `kvt/dist/moe.py` + `kvt/dist/shard.py` (Hy3 expert
 parallel), `kvt/dist/mla.py:load_sharded` (streamed per-rank load, Hy3 key renames), `kvt/models/chat.py` (`hy3`,
 `hy1`). Configs: `configs/models/{hy-1.8b,hy3}.toml`, `configs/pairs/hy-1.8b__hy3.toml`, pipeline
-`configs/pipelines/hy3-tok.toml`. Decisions D54-D60 (`docs/CANONICAL_RECIPE.md`).
+`configs/pipelines/hy3-tok.toml`. Decisions D69-D75 (`docs/CANONICAL_RECIPE.md`).
 
 ## What the pair maps
 * Hy3 (`tencent/Hy3`, 590 GB bf16 as loaded): 80 GQA layers, 8 KV heads x 128, q / k RMSNorm before RoPE (theta
   11.16M); MoE 192 experts top-8 + 1 shared (layer 0 dense); the MTP layer is not loaded. Slots `k` (RoPE-free) / `v`.
 * Hunyuan-1.8B-Instruct: 32 GQA layers, 4 KV heads x 128, q / k RMSNorm AFTER RoPE (fixed NTK alpha 1000, rope type
-  `ntk_alpha`), tied embeddings. Its slot `k` divides the norm weight out before stripping RoPE (D60; a RoPE pair with a
+  `ntk_alpha`), tied embeddings. Its slot `k` divides the norm weight out before stripping RoPE (D75; a RoPE pair with a
   weight ~0 is 0: it keeps no position-free content). With the norm after RoPE its features depend on absolute position: the source always prefills from
-  position 0 (every kvt path does). It embeds Hy3's eos as its own (D62).
+  position 0 (every kvt path does). It embeds Hy3's eos as its own (D77).
 * One tokenizer (fingerprint `b4a6d2646b757990`): the 1.8B reads Hy3's ids (same BPE; Hy3 renamed 28 specials at the
   same ids). Mapped arms and both data pins are in Hy3's template; the 1.8B's natives in its own (`hy1`).
 * Thinking: Hy3 toggles (`reasoning_effort` no_think = off, high = on); the 1.8B toggles (`enable_thinking`).
 
 ## Canonical setup
-* Recipe `sup1k_nu10_tok` (token features; nu 10 = ~30% of the 1.8B's layers, D61). The sweep below is read before
+* Recipe `sup1k_nu10_tok` (token features; nu 10 = ~30% of the 1.8B's layers, D76). The sweep below is read before
   stage 2 (receiver baselines, paired SE, rule pick).
 * Data: `generic-mix-v4-hy3` (stage 1) and `generic-selfstudy-v4-hy3` (stage 2), the v4 build rule in Hy3's tokenizer
   and template (`docs/DATA.md`).
@@ -29,7 +29,7 @@ parallel), `kvt/dist/mla.py:load_sharded` (streamed per-rank load, Hy3 key renam
 
 ## Run
 Before any GPU: data pins (`generic-mix-v4-hy3`, `generic-selfstudy-v{2,4}-hy3`) and Hy3's stage-2 answers are on
-durable (OpenRouter; endpoint refusals within 0.5% are recorded, D63). The env artifact of this `uv.lock` (incl. the
+durable (OpenRouter; endpoint refusals within 0.5% are recorded, D78). The env artifact of this `uv.lock` (incl. the
 B300 ptxas extra) restores a pod's venv in one read.
 ```
 # lead VM: register the pod (~/.config/kvt/pods), copy ~/.openrouter_key and the HF token to it
