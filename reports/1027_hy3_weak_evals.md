@@ -53,3 +53,24 @@ With the options native or with thinking on, the map beats the source by +.335 /
 The loss came from the bare-letter answer read straight off a mapped question + options (it copied the 1.8B's letter).
 arc_chat is the only screen9chat MC eval with its options in the mapped span. RULER (needle values) and ZebraLogic (clue
 details, 24/200 recitation loops; stage-2 targets have none) remain the evals that lose to the source.
+
+## ZebraLogic at a 16k retry budget (eval-only, n = 200; mapped on vllm:hy3-b300)
+| arm | 8k | 16k |
+|---|---|---|
+| Hy3 native | .900 (20 cut) | .990 (2 cut; mean 3,035 tokens) |
+| Hy-1.8B | .740 (50 cut) | .810 (31 cut) |
+| mapped | .555 (85 cut, 24 loops) | .610 (69 cut, 8 loops; mean 7,215 tokens) |
+Mapped - 1.8B at 16k: -.200 [-.26, -.14]. Both gain ~.06-.07; the map still cannot converge on large grids (69 cut at
+16k while Hy3 solves .990 in ~3k tokens): missing information in the mapped cache, not a budget artifact.
+
+## Oracle K/V swap (scripts/oracle_kv_swap.py, our engine, greedy, 50 items each)
+| arm | keys | values | ARC (arc_chat@off) | RULER retrieval 4k |
+|---|---|---|---|---|
+| native | Hy3 | Hy3 | .920 | 1.000 |
+| mapped | map | map | .540 | .590 |
+| mapK_natV | map | Hy3 | .760 | .430 |
+| natK_mapV | Hy3 | map | .920 | .540 |
+ARC: native keys restore it fully, so the mapped KEYS (addressing) are the deficit; the mapped values carry the question.
+RULER: neither half restores it; the mapped values lack the exact needle digits and the mapped keys misaddress.
+Mapped keys hurt more in both. Stage 2 trains K and V jointly (L79 keys rewritten past E|y|^2), so a stage-1-only swap
+would isolate what the 1.8B cannot supply from what stage 2 distorted.
