@@ -135,6 +135,7 @@ class KvtInjectConnector(KVConnectorBase_V1, SupportsHMA):
         cfg = cfg.get_text_config() if hasattr(cfg, "get_text_config") else cfg   # the decoder of a wrapped model
         self.layout = for_model_type(str(cfg.model_type)).cache(cfg, str(vllm_config.cache_config.cache_dtype))
         self.groups = [(tuple(g.layer_names), int(g.kv_cache_spec.block_size)) for g in kv_cache_config.kv_cache_groups]
+        self.modules = getattr(getattr(vllm_config, "compilation_config", None), "static_forward_context", None) or {}
         extra = vllm_config.kv_transfer_config.kv_connector_extra_config
         self.log_path: str | None = extra.get("log")
         self._asked: dict[str, int] = {}
@@ -207,6 +208,9 @@ class KvtInjectConnector(KVConnectorBase_V1, SupportsHMA):
     # ---------------------------------------------------------------------------------------------- worker
     def register_kv_caches(self, kv_caches: dict[str, torch.Tensor]) -> None:
         group_of = {n: g for g, (names, _) in enumerate(self.groups) for n in names}
+        bind = getattr(self.layout, "bind", None)
+        if bind is not None:   # plugins that read model weights (DeepSeek-V4 compressor ape) or group block sizes
+            bind(self.modules, {n: bs for names, bs in self.groups for n in names})
         self.layout.register(kv_caches, group_of)
         self.kv_caches = kv_caches
 

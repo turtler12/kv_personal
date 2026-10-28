@@ -2,8 +2,8 @@
 row per ``csa_rate`` tokens + lightning-indexer keys) or HCA (one row per ``hca_rate`` tokens) compressed rows, mHC, MoE.
 Slots hold pre-RoPE rows in the model's own dim order, ONE ROW PER TOKEN: a block slot's column t = block t // rate
 (zeros until it closes); the compressor states are the raw kv / gate projections (only their tail is injected).
-No left padding or packing; no kvt decode state (decode on vLLM). Slot design: docs/CANONICAL_RECIPE.md; tensor
-parallelism: ``kvt.dist.dsv4``."""
+No left padding or packing; no kvt decode state (decode on vLLM: ``kvt_vllm.dsv4``). Slot design:
+docs/CANONICAL_RECIPE.md; tensor parallelism: ``kvt.dist.dsv4``."""
 
 from __future__ import annotations
 
@@ -438,7 +438,7 @@ class Dsv4Adapter(ModelAdapter):
 
     def new_decode_state(self, n_slots: int, capacity: int) -> Any:
         raise NotImplementedError(f"{self.spec.name}: no kvt decode state for DeepSeek-V4; decode on vLLM "
-                                  "(a kvt_vllm dsv4 plugin) or add a decode state here")
+                                  "(kvt_vllm.dsv4, configs/vllm.toml deepseek-v4-pro-b300)")
 
     # ---------------------------------------------------------------------------------------------- rope
     def _rope(self, x: Tensor, pos: Tensor, kind: str, *, inverse: bool = False) -> Tensor:

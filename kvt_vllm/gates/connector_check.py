@@ -1,6 +1,6 @@
 """CPU check of KvtInjectConnector on the installed vLLM's base class (vLLM venv, no GPU): scheduler arithmetic ->
 metadata -> worker fill of a tiny 4-layer cache (torch indexer writer) -> rows read back; then a debug dump; then a
-source capture (blocks held by ``request_finished``, freed by ``get_finished``).
+source capture (blocks held by ``request_finished``, freed by ``get_finished``); then the gemma4 and dsv4 plugins.
 ``CUDA_VISIBLE_DEVICES= python kvt_vllm/gates/connector_check.py``."""
 
 from __future__ import annotations
@@ -120,6 +120,7 @@ def main() -> int:
     assert c.n == n_ctx and c.slots == ("latent", "rope_k") and c.extra["revision"] == "rev"
     assert torch.equal(c.get("rope_k", 1, 0, n_ctx), L.vllm_to_hf_rope(kpe[1, :n_ctx], R))
     gemma4_check(tmp)
+    dsv4_check(tmp)
     print("connector check OK")
     return 0
 
@@ -181,6 +182,85 @@ def gemma4_check(tmp: Path) -> None:
     d = G.Gemma4File(tmp / "g4dump.safetensors")
     for i in range(3):
         assert torch.equal(d.kv(i, slice(None), d.meta.first[i], n_ctx)[0], k[i]), i
+
+
+def dsv4_check(tmp: Path) -> None:
+    """The ``dsv4`` plugin through the connector at V4 widths (head 512, rope 64, indexer 128): layers sliding / CSA /
+    HCA, seven cache groups (null blocks before the sliding and state windows), ``ape`` from the bound modules; fill,
+    read back, dump."""
+    from kvt_vllm import dsv4 as D
+    from kvt_vllm import inject
+    from vllm.distributed.kv_transfer.kv_connector.v1.base import KVConnectorRole
+
+    hd, rope, ix, w, n_ctx, prompt = 512, 64, 128, 128, 300, 310
+    hf = types.SimpleNamespace(num_hidden_layers=3, compress_ratios=[0, 4, 128], head_dim=hd, qk_rope_head_dim=rope,
+                               index_head_dim=ix, sliding_window=w, model_type="deepseek_v4")
+    g = torch.Generator().manual_seed(2)
+    r = lambda n, d: torch.randn(n, d, generator=g).bfloat16()   # noqa: E731
+    rows = {"swa_main": [r(w - 1, hd), None, None], "swa": [None, r(w - 1, hd), r(w - 1, hd)],
+            "csa": [None, r(75, hd), None], "csa_index": [None, r(75, ix), None], "hca": [None, None, r(2, hd)],
+            "csa_state": [None, r(4, 4 * hd), None], "idx_state": [None, r(4, 4 * ix), None],
+            "hca_state": [None, None, r(44, 2 * hd)]}
+    f = tmp / "v4.safetensors"
+    D.Dsv4().save(f, rows)
+    pre = [f"model.layers.{i}.attn" for i in range(3)]
+    spec = {pre[0] + ".swa_cache": (0, 64, 64, hd), pre[1] + ".swa_cache": (0, 64, 64, hd),
+            pre[2] + ".swa_cache": (0, 64, 64, hd), pre[1]: (1, 256, 64, hd), pre[2]: (2, 256, 2, hd),
+            pre[1] + ".indexer.k_cache": (3, 256, 64, ix + 4), pre[1] + ".compressor.state_cache": (4, 4, 4, 4 * hd),
+            pre[2] + ".compressor.state_cache": (5, 8, 8, 2 * hd),
+            pre[1] + ".indexer.compressor.state_cache": (6, 4, 4, 4 * ix)}
+    window = {0: w, 4: 8, 5: 128, 6: 8}
+    names = [[n for n, v in spec.items() if v[0] == k] for k in range(7)]
+    bsz = [next(v[1] for v in spec.values() if v[0] == k) for k in range(7)]
+    groups = [types.SimpleNamespace(layer_names=names[k], kv_cache_spec=types.SimpleNamespace(block_size=bsz[k]))
+              for k in range(7)]
+    ape = {(i, k): torch.randn(rate, width, generator=g) for i, k, rate, width in
+           ((1, "c", 4, 2 * hd), (1, "i", 4, 2 * ix), (2, "c", 128, hd))}
+    mods = {pre[1]: types.SimpleNamespace(compressor=types.SimpleNamespace(ape=ape[(1, "c")]),
+                                          indexer=types.SimpleNamespace(compressor=types.SimpleNamespace(
+                                              ape=ape[(1, "i")]))),
+            pre[2]: types.SimpleNamespace(compressor=types.SimpleNamespace(ape=ape[(2, "c")]), indexer=None)}
+    cfg = _config(str(tmp / "v4log.jsonl"))
+    cfg.model_config.hf_config = hf
+    cfg.compilation_config = types.SimpleNamespace(static_forward_context=mods)
+    kcc = types.SimpleNamespace(kv_cache_groups=groups)
+    blocks, nxt = [], 1
+    for k in range(7):
+        skipped = max(0, n_ctx - window[k] + 1) // bsz[k] if k in window else 0
+        real = -(-prompt // bsz[k]) - skipped
+        blocks.append([0] * skipped + list(range(nxt, nxt + real)))
+        nxt += real
+    sched = inject.KvtInjectConnector(cfg, KVConnectorRole.SCHEDULER, kcc)
+    params = {"kvt_kv": str(f), "kvt_n_ctx": n_ctx, "kvt_row": "v4|first", "kvt_dump": str(tmp / "v4dump.safetensors"),
+              "kvt_dump_n": n_ctx}
+    req = types.SimpleNamespace(request_id="v0", kv_transfer_params=params, num_prompt_tokens=prompt)
+    assert sched.get_num_new_matched_tokens(req, 0) == (n_ctx, False)
+    sched.update_state_after_alloc(req, types.SimpleNamespace(blocks=tuple(
+        [types.SimpleNamespace(block_id=b) for b in ids] for ids in blocks)), n_ctx)
+    meta = sched.build_connector_meta(None)
+    worker = inject.KvtInjectConnector(cfg, KVConnectorRole.WORKER, kcc)
+    caches = {}
+    for name, (_, _, cells, width) in spec.items():
+        dt = torch.float32 if "state" in name else torch.uint8 if "k_cache" in name else torch.bfloat16
+        caches[name] = torch.full((nxt + 1, 1, cells, width), 7, dtype=dt)
+    worker.register_kv_caches(caches)
+    worker.bind_connector_metadata(meta)
+    worker.start_load_kv(None)
+    for name in caches:
+        assert bool((caches[name][0] == 7).all()), f"{name}: the null block was written"
+    s = L.slots_for(blocks[1], 256, 0, n_ctx)
+    got = caches[pre[1]].squeeze(1)[(s[::4] // 4) // 64, (s[::4] // 4) % 64]
+    assert torch.equal(got, rows["csa"][1]), "CSA block rows"
+    s = L.slots_for(blocks[4], 4, n_ctx - 4, n_ctx)
+    st = caches[pre[1] + ".compressor.state_cache"].squeeze(1)[s // 4, s % 4]
+    pos = torch.arange(n_ctx - 4, n_ctx)
+    want = torch.cat([rows["csa_state"][1][:, :2 * hd].float(), rows["csa_state"][1][:, 2 * hd:].float()
+                      + ape[(1, "c")][pos % 4]], 1)
+    assert torch.equal(st, want), "CSA compressor state + ape"
+    worker.wait_for_save()
+    back = D.Dsv4File(tmp / "v4dump.safetensors").cache_rows()
+    assert torch.equal(back["swa"][2], rows["swa"][2]) and torch.equal(back["hca"][2], rows["hca"][2])
+    assert torch.equal(back["hca_state"][2].bfloat16(), rows["hca_state"][2])
 
 
 if __name__ == "__main__":

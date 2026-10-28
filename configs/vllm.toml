@@ -87,3 +87,19 @@ shm_gb = 64
 build_chunk = 4096
 attempts = 4
 engine_args = ["--language-model-only"]
+
+# DeepSeek-V4-Pro as a mapped arm's receiver on 4 B300 (tensor parallel 4; weights ~218 GB per rank). kvt pins a bf16
+# cache, which V4 serves on the FlashInfer sparse backend (FlashMLA needs fp8_ds_mla); indexer keys fp8, compressor
+# states fp32 (kvt_vllm.dsv4). The cache is ~9 KB per token + ~8 MB per request (sliding / state windows). The mapped
+# step's source (V4-Flash, 156 GB on one GPU) does not fit beside this server: build the prefixes before it starts.
+["deepseek-v4-pro-b300"]
+model = "deepseek-v4-pro"
+port = 8105
+devices = [0, 1, 2, 3]
+gpu_memory_utilization = 0.92
+max_model_len = 262144
+inflight = 64
+shm_gb = 96
+build_chunk = 4096
+attempts = 4
+engine_args = ["--attention-backend", "FLASHINFER_MLA_SPARSE_DSV4"]

@@ -14,13 +14,14 @@ from torch import Tensor
 
 PLUGINS: Mapping[str, str] = {
     "mla_dsa": "kvt_vllm.mla_dsa:MlaDsa", "mla": "kvt_vllm.mla_dsa:Mla", "gqa": "kvt_vllm.gqa:Gqa",
-    "gemma4": "kvt_vllm.gemma4:Gemma4"}
+    "gemma4": "kvt_vllm.gemma4:Gemma4", "dsv4": "kvt_vllm.dsv4:Dsv4"}
 """Plugin name -> ``module:class``."""
 
 
 class CacheLayout(Protocol):
     """vLLM side of one plugin, bound to a model config: registers the worker's KV caches, fills a request's blocks
-    from a file, dumps a request's rows, captures a source's rows."""
+    from a file, dumps a request's rows, captures a source's rows. Optional ``bind(modules, block_sizes)`` (before
+    ``register``): the model's layers by prefix and each cache layer's block size in tokens."""
 
     def register(self, kv_caches: Mapping[str, Tensor], group_of: Mapping[str, int]) -> None: ...
 
