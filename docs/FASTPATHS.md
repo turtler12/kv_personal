@@ -37,11 +37,11 @@ the slowdown when it triggers (measured where a number exists, else an estimate)
 | DeltaNet conv (causal_conv1d) | `kvt/models/qwen3_5.py` `_fold_range` | causal_conv1d missing: transformers binds `None` (fold raises) or its torch conv | none / raises | conv only, small |
 | Triton paged decode | `kvt/models/paged.py` `fast` | no CUDA, Triton not importable (silent), or check fails (warning) | silent / warning | the reference gathers + syncs every step and disables CUDA graphs: decode several x |
 | Triton paged decode (window / ring / wide heads) | `paged.fast(wide=True)` | as above, Gemma 4 / Qwen3.5 (head_dim > 128) | silent / warning | as above |
-| SDPA fused backends | `kvt/models/base.py` `sdpa_backends` | a fused backend fails its check (falls to the next; math last) | warning per backend | none while one fused backend works; math only: prefill several x |
+| SDPA fused backends | `kvt/models/base.py` `sdpa_backends` | a fused backend fails its check (falls to the next; math last); B300 (sm_103, cuDNN 9.10): cuDNN builds no plan, flash / efficient pass (expected, not reported) | warning per backend | none while one fused backend works; math only: prefill several x |
 | flash varlen (packed stage 2) | `kvt/models/gqa.py` `_packed_attention` | no flash for the shape or check fails | warning (check) / silent (shape) | one attention per segment, ~1.2x stage-2 step |
 | inductor fusion | `kvt/models/fuse.py` `fuse_elementwise` | compile check fails | warning | ~1.1-1.25x prefill / step |
 | bf16 GEMM fp32 out | `kvt/gemm.py` `mm32` | check fails | warning | fp32 matmul, moments ~2x |
-| torch grouped GEMM (MoE experts) | `kvt/models/mla_dsa.py` `bf16_experts` | sticky launch failure (B300) | warning | padded bmm, small |
+| torch grouped GEMM (MoE experts) | `kvt/models/mla_dsa.py` `bf16_experts` | probe fails (B300: every logged verdict is `cublasCreate(handle)` failing in the probe process) | warning | padded bmm / per-expert mm, small |
 | ptxas for the GPU arch | `kernels.ensure_ptxas` | no ptxas knows the arch | warning | every Triton path above falls back |
 
 ## Decode engine (`kvt/engine/padded.py` `PaddedEngine._decode`)

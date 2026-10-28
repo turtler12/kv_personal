@@ -262,8 +262,8 @@ class _FrozenGroupedMM(torch.autograd.Function):
 
 def bf16_experts(model: nn.Module) -> bool:
     """Send the bf16 routed experts' grouped GEMM through :func:`frozen_grouped_mm` on any GPU where torch's grouped
-    GEMM fails (B300: a sticky launch failure), with grad too while the experts are frozen (input gradient only).
-    Returns whether any does."""
+    GEMM fails its probe (B300: ``cublasCreate`` fails in the probe process), with grad too while the experts are
+    frozen (input gradient only). Returns whether any does."""
     from kvt.models.kernels import decide
 
     if model.config._experts_implementation != "grouped_mm":

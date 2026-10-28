@@ -1074,10 +1074,12 @@ class SpeedConfig(_Config):
                       f"moments_device must be 'auto', 'cpu', 'cuda' or 'cuda:<n>', got {md!r}")
 
     def over(self, other: SpeedConfig) -> SpeedConfig:
-        """``self`` with every field that ``other`` sets away from the class default taken from ``other``."""
+        """``self`` with every field that ``other`` sets away from the class default taken from ``other``;
+        ``allow_slow`` is the union of both (ordered, no repeats)."""
         defaults = SpeedConfig()
         vals = {f.name: getattr(other, f.name) if getattr(other, f.name) != getattr(defaults, f.name)
                 else getattr(self, f.name) for f in fields(self)}
+        vals["allow_slow"] = tuple(dict.fromkeys((*self.allow_slow, *other.allow_slow)))
         return SpeedConfig(**vals)
 
     def auto_fields(self) -> tuple[str, ...]:

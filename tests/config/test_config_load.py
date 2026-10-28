@@ -574,3 +574,12 @@ def test_extends_list_and_kindless_base(cfg_root: Path) -> None:
     write(cfg_root, "methods/combo.toml", 'extends = ["ridge", "_docs"]\n')
     assert L.load_method("combo", root=cfg_root).stage1.docs.n_train == 7
     assert L.merge_tables({"t": {"a": 1}}, {"t": {"kind": "x", "b": 2}})["t"] == {"a": 1, "kind": "x", "b": 2}
+
+
+def test_speed_over_unions_allow_slow() -> None:
+    pipe = s.SpeedConfig(allow_slow=("eager decode", "kernel *"), cuda_graphs=False)
+    pair = s.SpeedConfig(allow_slow=("kernel torch grouped_mm experts", "eager decode"), prefill_chunk=4096)
+    got = pipe.over(pair)
+    assert got.allow_slow == ("eager decode", "kernel *", "kernel torch grouped_mm experts")
+    assert got.cuda_graphs is False and got.prefill_chunk == 4096
+    assert s.SpeedConfig().over(pair).allow_slow == pair.allow_slow and pipe.over(s.SpeedConfig()) == pipe
