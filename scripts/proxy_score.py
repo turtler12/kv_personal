@@ -20,6 +20,7 @@ import sys
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -474,21 +475,39 @@ def restore(rels: Sequence[str]) -> None:
             raise RuntimeError(f"restore refused: {rep.refused}")
 
 
-def data_pins(ctx: Any, pair_name: str) -> list[str]:
-    """``data/<pin>`` of the durable pins the pair's resolved recipes or their prompt sets name."""
+def data_pins(ctx: Any, method: Any) -> list[str]:
+    """``data/<pin>`` of the durable pins ``method`` or its prompt set names."""
     from kvt import paths
 
     have = sorted(os.listdir(paths.durable("data")))
-    pair = ctx.pairs[pair_name]
-    named = {getattr(m.method.stage2.data, "prompts", None) for m in pair.maps.values() if m.method.stage2}
-    text = repr(pair) + repr([ctx.prompts[n] for n in sorted(named - {None})])
+    prompts = getattr(getattr(method.stage2, "data", None), "prompts", None)
+    text = repr(method) + repr(ctx.prompts.get(prompts))
     return [paths.data_rel(p) for p in have if f"'{p}'" in text]
+
+
+def recorded_map(ctx: Any, pair_name: str, rec: Mapping[str, Any]) -> str | None:
+    """Add the method ``rec`` was fitted with to the pair as recipe ``record-<run key>`` (the recipe of its name may
+    have moved on); None when that method no longer builds."""
+    from kvt.config.load import build
+    from kvt.config.schema import MapEntry, MethodConfig
+
+    name = f"record-{rec['run_key']}"
+    pair = ctx.pairs[pair_name]
+    if name in pair.maps:
+        return name
+    try:
+        m = build(MethodConfig, rec["method"])
+        entry = MapEntry(preset=rec.get("preset") or "kvlingo", task=rec.get("task"), override=rec.get("override") or {},
+                         method=m, evals="selection")
+    except (TypeError, ValueError, KeyError) as e:
+        log(f"record {rec['run_key']}: its method no longer builds ({e}); using recipe {rec['map_name']}")
+        return None
+    ctx.pairs[pair_name] = replace(pair, maps={**pair.maps, name: entry})
+    return name
 
 
 def with_record_answers(fi: Any, rec: Mapping[str, Any] | None, restore_ok: bool) -> Any:
     """``fi`` reading the answer set ``rec`` was trained on (the recipe may now resolve another set)."""
-    from dataclasses import replace
-
     from kvt import paths
     from kvt.gen.answers import header_from_json
 
@@ -569,8 +588,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--max-rows", type=int, default=None, help="cap examples / long docs / rank docs (smoke runs)")
     ap.add_argument("--map-dtype", choices=sorted(MAP_DTYPES), default="fp32",
                     help="fp32 = the stage-2 selection path (train_fp32); bf16 = the eval arms")
-    ap.add_argument("--long-recipe", default=None, help="recipe whose stage-1 select docs P-long / P-rank read "
-                    "(default: each map's data recipe; pass one for maps compared together)")
+    ap.add_argument("--long-recipe", default=None, help="recipe or map run key whose stage-1 select docs P-long / "
+                    "P-rank read (default: each map's own; pass one for maps compared together)")
     ap.add_argument("--long-bins", default="8192,16384,32768")
     ap.add_argument("--long-tail", type=int, default=512)
     ap.add_argument("--long-docs", type=int, default=32)
@@ -586,6 +605,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     a = ap.parse_args(argv)
 
     from kvt import paths
+    from kvt.config.load import load_pair
     from kvt.fit import config_context, fit_inputs, stage2_data
     from kvt.models.chat import seq_prefix_ids
 
@@ -594,39 +614,47 @@ def main(argv: Sequence[str] | None = None) -> int:
     if unknown:
         ap.error(f"unknown parts {sorted(unknown)}")
     maps = parse_maps(a.map)
-    if a.restore:
+    if a.restore and not a.fit_only:
         restore([paths.map_rel(a.pair, rk) for rk, _ in maps])
-    recs = {rk: json.loads(paths.hot(paths.map_record_rel(a.pair, rk)).read_text()) for rk, _ in maps}
-    data_recs: dict[str, dict[str, Any] | None] = {}   # run key -> the record whose stage-2 inputs are scored
-    refs: dict[str, str] = {}
+
+    def record(rk: str) -> dict[str, Any]:
+        if a.restore:
+            restore([paths.map_record_rel(a.pair, rk)])
+        return json.loads(paths.hot(paths.map_record_rel(a.pair, rk)).read_text())
+
+    recs = {rk: record(rk) for rk, _ in maps}
+    refs: dict[str, str] = {}   # run key -> the map run key or recipe whose stage-2 examples are scored
     for rk, ref in maps:
-        if ref and RUN_KEY.fullmatch(ref):
-            if a.restore:
-                restore([paths.map_record_rel(a.pair, ref)])
-            data_recs[rk] = json.loads(paths.hot(paths.map_record_rel(a.pair, ref)).read_text())
-            refs[rk] = data_recs[rk]["map_name"]
-        else:
-            refs[rk] = ref or recs[rk]["map_name"]
-            data_recs[rk] = None if ref or recs[rk].get("stage2") is None else recs[rk]
+        refs[rk] = ref or rk
         if recs[rk].get("stage2") is None and not ref and "cbr" in parts:
             ap.error(f"map {rk} ({recs[rk]['map_name']}) has no stage 2: name the recipe or reference map whose "
                      f"examples to score ({rk}:<recipe or run key>)")
-    recipes = sorted({*refs.values(), *([a.long_recipe] if a.long_recipe else [])})
-    ctx = config_context((a.pair,), maps=tuple(recipes))
+    named = [r for r in (*refs.values(), a.long_recipe) if r and not RUN_KEY.fullmatch(r)]
+    ctx = config_context((a.pair,), maps=tuple(sorted(set(named))))
     pair = ctx.pairs[a.pair]
-    if a.restore:
-        restore(data_pins(ctx, a.pair))
     out_dir = Path(a.out) if a.out else None
     header = {"format": FORMAT, "pair": a.pair, "source": pair.source, "receiver": pair.receiver, "code": git_sha(),
               "geometry": geometry(ctx, pair)}
 
     docs: dict[str, Any] = {}
 
-    def fi_of(recipe: str, data_rec: Mapping[str, Any] | None = None) -> Any:
-        fi = with_record_answers(fit_inputs(ctx, a.pair, recipe), data_rec, a.restore)
+    def fi_of(ref: str) -> tuple[Any, dict[str, Any] | None]:
+        """(FitInputs, the record it reproduces) of a map run key (its recorded method) or a recipe name."""
+        rec = (recs.get(ref) or record(ref)) if RUN_KEY.fullmatch(ref) else None
+        name = recorded_map(ctx, a.pair, rec) if rec is not None else ref
+        if name is None:
+            name = rec["map_name"]   # type: ignore[index]
+            cur = ctx.pairs[a.pair]
+            if name not in cur.maps:
+                ctx.pairs[a.pair] = replace(cur, maps={**cur.maps, name: load_pair(a.pair, maps=(name,)).maps[name]})
+        if a.restore:
+            answers = ((rec or {}).get("stage2_inputs") or {}).get("answers")
+            restore([*data_pins(ctx, ctx.pairs[a.pair].maps[name].method),
+                     *([paths.policy_rel(ctx.pairs[a.pair].receiver, answers)] if answers else [])])
+        fi = with_record_answers(fit_inputs(ctx, a.pair, name), rec, a.restore)
         if a.restore:
             restore(fit_input_rels(fi))
-        return fi
+        return fi, rec
 
     results: dict[str, dict[str, Any]] = {}
     for rk, _ in maps:
@@ -659,9 +687,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         mapper = loaded.slot_map if idx == 0 else bind_map(src, tgt, paths.hot(paths.map_file_rel(a.pair, rk)),
                                                            rec["digest"], a.map_dtype)
         dtype = MAP_DTYPES[a.map_dtype]
-        fi = fi_of(refs[rk], data_recs[rk])
-        want = (data_recs[rk] or {}).get("stage2_inputs")
-        res["data_check"] = {"recipe_run_key": fi.run_key, "same_run_key": fi.run_key == rk,
+        fi, data_rec = fi_of(refs[rk])
+        want = (data_rec or {}).get("stage2_inputs")
+        res["data_check"] = {"data_ref": refs[rk], "run_key": fi.run_key,
+                             "reproduces_record": data_rec is not None and fi.run_key == data_rec["run_key"],
                              "stage2_inputs": fi.stage2_inputs, "record_stage2_inputs": want,
                              "same_inputs": want is None or fi.stage2_inputs == want}
         with torch.no_grad():
@@ -670,7 +699,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
                 data = stage2_data(fi)
                 exs = cap(list(data.heldout))
-                sha = (((data_recs[rk] or {}).get("stage2") or {}).get("examples") or {}).get("sha")
+                sha = (((data_rec or {}).get("stage2") or {}).get("examples") or {}).get("sha")
                 res["data_check"].update({"examples_sha": data.sha, "record_examples_sha": sha})
                 t1, rows = time.time(), []
                 for i, ex in enumerate(exs):
@@ -686,7 +715,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 res["cbr"]["kl_over_best_kl"] = kl / best if kl is not None and best else None
                 write(path, res)
                 log(f"{rk} cbr: CBR {res['cbr'].get('cbr')} KL {kl} (record best_kl {best})")
-            long_fi = fi_of(a.long_recipe) if a.long_recipe else fi
+            long_fi = fi_of(a.long_recipe or rk)[0]
             dkey = long_fi.docs.sha
             if dkey not in docs:
                 docs[dkey] = long_fi.docs.select
