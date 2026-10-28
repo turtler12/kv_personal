@@ -178,6 +178,8 @@ def test_plugin_fills_and_dumps_both_cache_groups(pair, tmp_path, monkeypatch, p
     rows = _rows(full, src, sm, _prompt(p), None)
     path = tmp_path / "f.safetensors"
     assert plug.save(path, rows, extra={"prefix": "k"}) == path.stat().st_size
+    light = Gemma4Adapter.layout_only(full.spec)
+    assert plug.file_bytes(full, p) == plug.file_bytes(light, p) == tensor_bytes(path)
     meta = G.Gemma4File(path).meta
     assert meta.n_ctx == p and all(meta.first[i] == (max(0, p - W + 1) if full.lay.is_sliding(i) else 0)
                                    for i in full.lay.own)
@@ -210,6 +212,31 @@ def test_plugin_fills_and_dumps_both_cache_groups(pair, tmp_path, monkeypatch, p
         for j, s in enumerate(("k", "v")):
             got = torch.cat([f.kv(i, slice(None), n0, p)[j] for f in sorted(dumped, key=lambda f: f.meta.head0[i])])
             assert torch.equal(got, rows[s][i]), (s, i)
+
+
+def tensor_bytes(path: Path) -> int:
+    """A safetensors file's size without its header."""
+    with open(path, "rb") as f:
+        return path.stat().st_size - 8 - int.from_bytes(f.read(8), "little")
+
+
+def test_producer_sizes_a_prefix_by_its_file(pair) -> None:  # noqa: ANN001
+    """``PrefixProducer`` budgets a Gemma-4 prefix at its file's bytes: full layers per position, sliding layers their
+    last W - 1 rows once (no ``h`` slot), so long documents share ``shm_gb`` instead of building one at a time."""
+    src, full, sm = pair
+    light = Gemma4Adapter.layout_only(full.spec)
+    plug = arch.for_kind("gemma4")
+    lens = (5, W - 1, W + 15, 400)
+    reqs = [GenRequest(row_id=f"r{n}", prompt_ids=(1,) * (n + 2), messages=None, thinking=False, max_new=1,
+                       sampling=None, seed=0, stop_ids=frozenset(),
+                       prefix=MappedPrefix(key=f"k{n}", ids=(1,) * n, source=src, slot_map=sm, map_dtype="fp32"))
+            for n in lens]
+    est = [d.est for d in V.PrefixProducer(light, Path("/nonexistent"), 1, None, plugin=plug).docs(reqs)]
+    assert est == [plug.file_bytes(light, n) for n in lens]
+    lay = full.lay
+    sw, g = 4 * lay.kv_sw * lay.hd_sw * len(lay.sliding), 4 * lay.kv_g * lay.hd_g * len(lay.full)
+    assert est == [g * n + sw * min(n, W - 1) for n in lens]
+    assert est[-1] < 400 * light.cache.bytes_per_token() // 2      # the old estimate counted h and every sliding row
 
 
 def kv_heads(full: Gemma4Adapter, layer: int) -> int:

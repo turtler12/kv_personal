@@ -102,6 +102,10 @@ class Gqa:
         save_gqa(path, k, v, extra=extra)   # type: ignore[arg-type]
         return Path(path).stat().st_size
 
+    def file_bytes(self, receiver: Any, n: int) -> int:
+        """Tensor bytes of ``save``'s file for an ``n``-token prefix: every position of every slot."""
+        return int(n) * receiver.cache.bytes_per_token()
+
     def cache(self, hf_config: Any, cache_dtype: str) -> GqaCache:
         return GqaCache(hf_config, cache_dtype)
 

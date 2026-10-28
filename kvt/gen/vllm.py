@@ -125,8 +125,8 @@ class _Doc:
 
 @dataclass
 class PrefixProducer:
-    """Builds each document's prefix file, in request order, at most ``cap`` estimated bytes ahead of the decode (a
-    lone larger document still builds). Every TP rank builds the same documents in the same order; only the
+    """Builds each document's prefix file, in request order, at most ``cap`` bytes (the plugin's ``file_bytes``)
+    ahead of the decode (a lone larger document still builds). Every TP rank builds the same documents in the same order; only the
     ``write`` rank writes, waits for room and deletes, and nothing ever reads the directory back."""
 
     receiver: ModelAdapter | None
@@ -152,7 +152,7 @@ class PrefixProducer:
             d.reqs.append(r)
             if built and d.prefix is None:
                 d.prefix = r.prefix
-                d.est = r.prefix.length * self.receiver.cache.bytes_per_token()   # type: ignore[union-attr]
+                d.est = self.plugin.file_bytes(self.receiver, r.prefix.length)
         return list(out.values())
 
     def name(self, key: str) -> str:

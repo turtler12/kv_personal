@@ -106,6 +106,8 @@ def test_glm_layout_only_writes_the_export_file(glm, tmp_path) -> None:  # noqa:
         assert "glm_moe_dsa" in plug.model_types and arch.for_model_type("glm_moe_dsa").name == "mla_dsa"
         a, b = tmp_path / f"new{chunk}.safetensors", tmp_path / f"old{chunk}.safetensors"
         plug.save(a, got, extra={"prefix": "k"})
+        with open(a, "rb") as f:   # file_bytes = the file without its safetensors header
+            assert plug.file_bytes(light, len(ids)) == a.stat().st_size - 8 - int.from_bytes(f.read(8), "little")
         from kvt.gen.vllm_slots import export_cache
 
         layers = index_layers(full.model.config)

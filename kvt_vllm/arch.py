@@ -47,6 +47,11 @@ class Plugin(Protocol):
     def save(self, path: str | Path, rows: Mapping[str, Sequence[Tensor | None]], *,
              extra: Mapping[str, str] | None = None) -> int: ...
 
+    def file_bytes(self, receiver: Any, n: int) -> int:
+        """Tensor bytes of the file ``save`` writes for an ``n``-token prefix of kvt receiver ``receiver`` (sizing;
+        the header adds a few KB)."""
+        ...
+
     def cache(self, hf_config: Any, cache_dtype: str) -> CacheLayout: ...
 
 

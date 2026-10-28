@@ -58,6 +58,10 @@ class MlaDsa:
         save_kv(path, lat, kpe, ix, index_layers=layers, extra=extra)
         return Path(path).stat().st_size
 
+    def file_bytes(self, receiver: Any, n: int) -> int:
+        """Tensor bytes of ``save``'s file for an ``n``-token prefix: every position of every slot (bf16)."""
+        return int(n) * receiver.cache.bytes_per_token()
+
     def cache(self, hf_config: Any, cache_dtype: str) -> MlaDsaCache:
         return MlaDsaCache(hf_config, cache_dtype)
 

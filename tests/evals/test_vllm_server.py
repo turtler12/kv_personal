@@ -308,7 +308,8 @@ def test_producer_decisions_ignore_disk_state(tmp_path) -> None:
     for write in (True, False):
         out = tmp_path / str(write)
         out.mkdir()
-        p = V.PrefixProducer(receiver, out, cap=120, chunk=None, write=write)   # type: ignore[arg-type]
+        p = V.PrefixProducer(receiver, out, cap=120, chunk=None, write=write,   # type: ignore[arg-type]
+                             plugin=types.SimpleNamespace(file_bytes=lambda rec, n: n * rec.cache.bytes_per_token()))
         p._make = lambda d: None                                            # type: ignore[method-assign]
         (out / p.name("B")).write_bytes(b"stale")
         docs = p.docs(reqs)

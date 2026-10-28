@@ -122,6 +122,13 @@ class Gemma4:
         save_gemma4(path, list(rows["k"]), list(rows["v"]), extra=extra)
         return Path(path).stat().st_size
 
+    def file_bytes(self, receiver: Any, n: int) -> int:
+        """Tensor bytes of ``save``'s file for an ``n``-token prefix: bf16 K and V of every full layer's positions and
+        of every sliding layer's last ``min(n, W - 1)`` (the receiver's ``slot_rows``); no ``h`` or source slots."""
+        c = receiver.cache
+        return sum(2 * 2 * c.slot(s).width * len(c.slot(s).layers) * int(receiver.slot_rows(s, n))
+                   for s in ("k_sw", "k_g"))
+
     def cache(self, hf_config: Any, cache_dtype: str) -> Gemma4Cache:
         return Gemma4Cache(hf_config, cache_dtype)
 

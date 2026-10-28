@@ -88,6 +88,8 @@ def test_gqa_plugin_fills_and_dumps_vllm_caches(qwen3, tmp_path, monkeypatch) ->
     path = tmp_path / "f.safetensors"
     assert plug.save(path, rows, extra={"prefix": "k"}) == path.stat().st_size
     assert G.GqaFile(path).meta.n_ctx == 10
+    with open(path, "rb") as f:   # file_bytes = the file without its safetensors header
+        assert plug.file_bytes(full, 10) == path.stat().st_size - 8 - int.from_bytes(f.read(8), "little")
     cfg = types.SimpleNamespace(num_hidden_layers=3, num_key_value_heads=2, head_dim=16, hidden_size=64,
                                 num_attention_heads=4)
     with pytest.raises(ValueError, match="bf16"):
