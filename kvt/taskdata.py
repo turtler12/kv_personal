@@ -608,7 +608,7 @@ def main(argv: list[str] | None = None) -> int:
     for b in benches:
         s = stats(b)
         rows.append(s)
-        exp = EXPECTED[b]
+        exp = EXPECTED.get(b, (0, 0, 0))  # user_* benches have no published §3.2 row
         print(f"{b:12s} {s['eval_bench']:26s} {s['train_items']:8d} {s['train_used']:5d} {s['train_docs']:7d} "
               f"{s['train_tokens']:10d} {s['val_items']:6d} {s['val_docs']:8d} {s['max_doc_tokens']:11d} "
               f"{s['eval_overlap_docs']:8d} {s['passes_per_item_at_cap']:6.2f}  ~{exp[0]}/~{exp[1]}/"
