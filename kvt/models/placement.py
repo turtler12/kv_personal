@@ -125,6 +125,11 @@ def kv_bytes_per_token(spec: ModelSpec, tokens: int | None = None) -> int:
         per = 2 * (g["sliding_layers"] * g["kv_heads"] * g["head_dim"] * share
                    + full * g["global_kv_heads"] * g["global_head_dim"])
         return int(2 * per)
+    elif "csa_layers" in g:        # DeepSeek-V4: per-token slots as kvt holds them (blocks per token, windowed tails)
+        win = (lambda w: min(1.0, w / tokens)) if tokens else (lambda w: 1.0)
+        hd, ix, csa, hca = g["head_dim"], g["index"], g["csa_layers"], g["hca_layers"]
+        per = int(hd * g["layers"] * win(g["window"]) + (hd + ix) * csa + hd * hca
+                  + 4 * (hd + ix) * csa * win(2 * g["csa_rate"]) + 2 * hd * hca * win(g["hca_rate"]))
     elif "kv_heads" in g:
         per = g.get("attention_layers", g["layers"]) * 2 * g["kv_heads"] * g["head_dim"]
     else:
@@ -357,6 +362,15 @@ def tp_dims(hf_config: PretrainedConfig, weights: str = "bf16") -> TpDims:
         return TpDims(n_q=n_q, replicated_bytes=table + layers * whole * per + router,
                       attention_bytes=layers * sharded * per, heads=(("MLA", n_q, n_q),), widths=widths,
                       experts=experts, kv_heads=None, expert_only=mt in EXPERT_ONLY_TYPES)
+    if mt == "deepseek_v4":                   # one K=V head + compressors replicated; q / o-groups / indexer split
+        q_lora, hd, groups = val("q_lora_rank"), val("head_dim"), val("o_groups")
+        ih, idim, o_rank = val("index_n_heads"), val("index_head_dim"), val("o_lora_rank")
+        whole = hidden * (q_lora + hd) + 2 * hidden * 4 * (hd + idim) + val("hc_mult") ** 2 * hidden * 8
+        sharded = q_lora * n_q * hd + n_q * hd * o_rank + q_lora * ih * idim + hidden * ih
+        return TpDims(n_q=n_q, replicated_bytes=table + layers * whole * per + router,
+                      attention_bytes=layers * sharded * per,
+                      heads=(("attention", n_q, n_q), ("indexer", ih, ih)),
+                      widths=(*widths, ("output groups", groups)), experts=experts, kv_heads=None)
     if mt == "gemma4_text":                   # per-layer head geometry (the global attributes are refused)
         return _gemma4_dims(text, val, table, widths, per)
     n_kv = val("num_key_value_heads", n_q)

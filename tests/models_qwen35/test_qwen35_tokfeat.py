@@ -73,7 +73,7 @@ def test_token_slots_are_replicated_under_head_sharding(tmp_path: Path) -> None:
 
 
 def test_fit_refuses_unknown_source_adapters() -> None:
-    assert {"gqa", "qwen3_5", "mla_dsa", "gemma4_kv"} == set(token_feature_adapters())
+    assert {"gqa", "qwen3_5", "mla_dsa", "gemma4_kv", "dsv4"} == set(token_feature_adapters())
     for ok in ("gqa", "qwen3_5", "mla_dsa", "gemma4_kv"):
         check_token_source(ok, "p:m")
     with pytest.raises(ValueError, match="gemma4"):

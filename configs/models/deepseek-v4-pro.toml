@@ -1,0 +1,27 @@
+# DeepSeek-V4-Pro: deepseek_v4 (shared K=V head, 128-token window, CSA / HCA compressed rows), 61 layers (MTP not
+# loaded), 1.6T MoE as stored: FP8 e4m3 128x128 attention, FP4 experts.
+label = "DeepSeek-V4-Pro"
+openrouter = "deepseek-v4-pro-crusoe-fp8"
+hf_id = "deepseek-ai/DeepSeek-V4-Pro"
+revision = "b5968e9190ef611bbf34a7229255be88a0e937c1"
+adapter = "dsv4"
+adapter_options = {}
+tokenizer_id = "deepseek-ai/DeepSeek-V4-Pro"
+tokenizer_revision = "b5968e9190ef611bbf34a7229255be88a0e937c1"
+chat = "dsv4"
+# effort high = encoding_dsv4's default (no Max system prefix); thinking on / off per request.
+chat_options = { effort = "high" }
+thinking = "toggle"
+seq_prefix = ["<｜begin▁of▁sentence｜>"]
+weights = "fp8_native"
+fp8_bwd_dtype = "bf16"
+# RoPE: the last 64 dims of every row, interleaved; every layer has a compressor (no sliding-only layer).
+rope = { swa = "half", csa = "half", csa_index = "half", hca = "half", csa_state = "none", idx_state = "none", hca_state = "none" }
+geometry = { layers = 61, head_dim = 512, rope_dim = 64, index = 128, sliding_layers = 0, csa_layers = 30, hca_layers = 31, window = 128, csa_rate = 4, hca_rate = 128 }
+context_max = 1048576         # pinned config max_position_embeddings
+hf_cache = "disk"
+# Sampling = the card (README "temperature = 1.0, top_p = 1.0"; generation_config.json the same; no top_k = vocab).
+sampling.think = { temperature = 1.0, top_p = 1.0, top_k = 129280, min_p = 0.0, presence_penalty = 0.0 }
+sampling.nothink = { temperature = 1.0, top_p = 1.0, top_k = 129280, min_p = 0.0, presence_penalty = 0.0 }
+weight_gb = 850.7             # GB resident as loaded: safetensors headers minus the MTP layer (meta build pending)
+prefill_chunk = 1024          # eager attention (HF V4 has no SDPA): [heads, chunk, window + T/4] scores per layer

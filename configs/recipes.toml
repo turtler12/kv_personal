@@ -73,6 +73,9 @@ override = { "stage1.nu" = 15, "stage1.token_features" = "embed_t_tm1" }
 [maps.s1_tad_tok_nu4]             # vs s1_tad_nu4 (Gemma-4 type bands): + token features
 preset = "kvlingo"
 override = { "stage2" = "none", "stage1.band" = "type_abs_depth", "stage1.nu" = 4, "stage1.token_features" = "embed_t_tm1" }
+[maps.sup1k_tad_tok]              # vs sup1k_tok: + stage1.band "type_abs_depth" (DeepSeek-V4: one slot group per layer type)
+preset = "kvlingo-32k"
+override = { "stage1.band" = "type_abs_depth", "stage1.token_features" = "embed_t_tm1" }
 [maps.sup1k_tad_nu4_p128_tok]     # vs sup1k_tad_nu4_p128: + token features
 preset = "kvlingo-32k"
 override = { "stage1.band" = "type_abs_depth", "stage1.nu" = 4, "stage2.stop.patience" = 128, "stage1.token_features" = "embed_t_tm1" }

@@ -15,6 +15,7 @@ with another tokenizer than the pair's; the pool source refuses a mismatched pin
 | Qwen3.5 0.8B -> 4B, 2B -> 4B / 9B / 27B | `generic-mix-v4-qwen3.5` | `generic-selfstudy-v4-qwen3.5` |
 | Qwen3.5-2B / 4B -> Qwen3.8-27B | `generic-mix-v4-qwen3.8` | `generic-selfstudy-v4-qwen3.8` |
 | Gemma-4-E2B / E4B -> Gemma-4-31B | `generic-mix-v4-gemma4` | `generic-selfstudy-v4-gemma4` |
+| DeepSeek-V4-Flash -> DeepSeek-V4-Pro | `generic-mix-v4-dsv4` (not built) | `generic-selfstudy-v4-dsv4` (not built; its `configs/prompts` TOML is written by the build) |
 
 The canonical thing is the BUILD RULE, not one set of bytes: every pair's data is built from the same sources,
 families, split, order and cut rule, with token counts and chat rendering in that pair's own tokenizer and template.

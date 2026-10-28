@@ -88,3 +88,28 @@ rpm = 600
 workers = 24
 context = 262144
 chars_per_token = 3.8
+
+# DeepSeek-V4: Crusoe = an fp8 endpoint (the native checkpoint) taking top_k / min_p / seed, 1M context.
+["deepseek-v4-flash-crusoe-fp8"]
+model = "deepseek-v4-flash"
+slug = "deepseek/deepseek-v4-flash"
+provider = "crusoe"
+quantization = "fp8"
+reasoning = {}
+effort = "high"
+thinking_modes = ["on", "off"]
+reasoning_returned = "full"
+rpm = 600
+workers = 24
+
+["deepseek-v4-pro-crusoe-fp8"]
+model = "deepseek-v4-pro"
+slug = "deepseek/deepseek-v4-pro"
+provider = "crusoe"
+quantization = "fp8"
+reasoning = {}
+effort = "high"
+thinking_modes = ["on", "off"]
+reasoning_returned = "full"
+rpm = 600
+workers = 24

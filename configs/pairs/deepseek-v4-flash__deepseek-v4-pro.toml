@@ -1,0 +1,23 @@
+# DeepSeek-V4-Flash -> DeepSeek-V4-Pro: one tokenizer (V4-Pro's). Per-type slots (sliding / CSA / HCA / states), so the
+# canonical recipe is the token recipe on type bands (sup1k_tad_tok). Layouts: --plan (Pro alone fits 4x B300 at TP 4;
+# Pro + Flash together do not, so the stage-1 capture needs a two-phase capture, not written yet).
+source = "deepseek-v4-flash"
+receiver = "deepseek-v4-pro"
+
+# Data pins: counted in this pair's tokenizer and V4-Pro's chat format; NOT BUILT YET (docs/DATA.md):
+#   python -m kvt.data.pool build generic-mix-v4-dsv4 --rule generic-mix-v4 --cache-dir $HF_HUB_CACHE
+#   python -m kvt.data.selfstudy_build build --model deepseek-v4-pro --context-len 9216 --answers-cap 1024 \
+#       --length-rule v1 --pool-pin generic-mix-v4-dsv4 --out-pin generic-selfstudy-v1-dsv4
+#   python -m kvt.data.selfstudy_build add-multichat --model deepseek-v4-pro --base generic-selfstudy-v1-dsv4 \
+#       --pool-pin generic-mix-v4-dsv4 --context-len 32768 --answers-cap 1024 --out-pin generic-selfstudy-v4-dsv4
+[data]
+pool = "generic-mix-v4-dsv4"
+prompts = "generic-selfstudy-v4-dsv4"
+
+[backends]
+# answers + natives on OpenRouter Crusoe fp8 (the card's endpoints); choice evals score natives on local hf.
+answers = "auto"
+natives = { "deepseek-v4-flash" = "auto", "deepseek-v4-pro" = "auto" }
+
+[speed]
+moments_device = "cpu"   # the staged host path of fast-moments (fp64 sums ~90 GB: the csa_state group dominates)

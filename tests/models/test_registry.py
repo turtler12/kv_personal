@@ -28,7 +28,10 @@ QWEN35 = {"qwen3.5-0.8b": ("Qwen/Qwen3.5-0.8B", "2fc06364715b967f1860aea9cf38778
 QWEN38 = {"qwen3.8-27b": ("Qwen/Qwen3.8-27B", "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0", 64)}   # qwen3_5 adapter
 SLOTS = {"gqa": {"k", "v"}, "mla_dsa": {"rope_k", "latent"},
          "qwen3_5": {"k", "v", "q_pre", "k_pre", "v_pre", "a", "b", "h"},
-         "gemma4": {"k_sw", "v_sw", "k_g", "h"}, "gemma4_kv": {"k_sw", "v_sw", "k_g", "v_g", "k_src", "v_src"}}
+         "gemma4": {"k_sw", "v_sw", "k_g", "h"},
+         "dsv4": {"swa", "csa", "csa_index", "hca", "csa_state", "idx_state", "hca_state"}, "gemma4_kv": {"k_sw", "v_sw", "k_g", "v_g", "k_src", "v_src"}}
+DSV4 = {"deepseek-v4-flash": ("deepseek-ai/DeepSeek-V4-Flash", "60d8d70770c6776ff598c94bb586a859a38244f1", 43),
+        "deepseek-v4-pro": ("deepseek-ai/DeepSeek-V4-Pro", "b5968e9190ef611bbf34a7229255be88a0e937c1", 61)}
 GEMMA4 = {"gemma-4-e2b": ("google/gemma-4-E2B-it", "3e22461f65e89153144f8adb70e3b8c2cc9845a7", 35, "gemma4_kv"),
           "gemma-4-31b": ("google/gemma-4-31B-it", "842da3794eaa0b77d5f08bae87a17459d91ff475", 60, "gemma4"),
           "gemma-4-e4b": ("google/gemma-4-E4B-it", "ee0ef6023621cff504d758262d4e04895a5af4a2", 42, "gemma4_kv")}
@@ -40,7 +43,7 @@ def specs():
 
 
 def test_all_load(specs) -> None:
-    assert sorted(specs) == sorted([*OLD_NAME, *QWEN35, *QWEN38, *GEMMA4])
+    assert sorted(specs) == sorted([*OLD_NAME, *QWEN35, *QWEN38, *GEMMA4, *DSV4])
     for name, s in specs.items():
         assert s.name == name
         chat.for_spec(s)   # the chat format and its options resolve
@@ -74,11 +77,16 @@ def test_tokenizer_sources(specs) -> None:
 
 def test_family_properties(specs) -> None:
     for name, s in specs.items():
-        slots = SLOTS[s.adapter] | ({"index"} if name == "glm5.3" else set())
+        slots = SLOTS[s.adapter] | ({"index"} if name == "glm5.3" else set()) | (
+            {"swa_main"} if name == "deepseek-v4-flash" else set())
         assert set(s.rope) == slots, name
         assert s.rope.get("v", "none") == "none" and s.rope.get("latent", "none") == "none"
         fam = name.split("-")[0].split(".")[0]
-        if name in GEMMA4:
+        if name in DSV4:
+            assert (s.hf_id, s.revision, s.geometry["layers"], s.adapter, s.chat) == (*DSV4[name], "dsv4", "dsv4")
+            assert (s.tokenizer_id, s.tokenizer_revision) == DSV4["deepseek-v4-pro"][:2]   # one tokenizer
+            assert (s.thinking, s.seq_prefix, s.weights) == ("toggle", ("<｜begin▁of▁sentence｜>",), "fp8_native")
+        elif name in GEMMA4:
             assert (s.hf_id, s.revision, s.geometry["layers"], s.adapter) == GEMMA4[name]
             assert (s.thinking, s.seq_prefix, s.rope["k_sw"], s.rope["k_g"]) == ("toggle", ("<bos>",), "half", "half")
         elif name in QWEN35 or name in QWEN38:
@@ -99,11 +107,11 @@ def test_family_properties(specs) -> None:
     assert specs["glm5.3"].chat_options == {"effort": "max"} and specs["glm5.3"].weights == "fp8_native"
     assert specs["glm5.3"].fp8_bwd_dtype == "bf16" and specs["mistral-128b"].weights == "fp8_dequant"
     assert specs["qwen3.8-27b"].chat_options == {"reasoning_effort": "xhigh"}
-    assert len({str(s.identity()) for s in specs.values()}) == len(specs) == 19   # 18 - the 2 removed models (2026-10-23) + the 3 Gemma-4 models
+    assert len({str(s.identity()) for s in specs.values()}) == len(specs) == 21   # 18 - the 2 removed models (2026-10-23) + the 3 Gemma-4 + the 2 DeepSeek-V4 models
 
 
 def test_adapter_table_lazy() -> None:
-    assert set(registry.ADAPTERS) == {"gqa", "mla_dsa", "qwen3_5", "gemma4", "gemma4_kv"}
+    assert set(registry.ADAPTERS) == {"gqa", "mla_dsa", "qwen3_5", "gemma4", "gemma4_kv", "dsv4"}
     for kind in registry.ADAPTERS:
         cls = registry.adapter_class(kind)
         assert issubclass(cls, ModelAdapter) and cls.kind == kind
@@ -133,6 +141,10 @@ def test_geometry_matches_pinned_configs(specs) -> None:
             assert (cfg.num_key_value_heads, head_dim) == (g["kv_heads"], g["head_dim"]), name
         elif s.adapter in ("gemma4", "gemma4_kv"):
             from kvt.models.gemma4 import geometry, layout
+
+            assert dict(g) == geometry(layout(cfg)), name
+        elif s.adapter == "dsv4":
+            from kvt.models.dsv4 import geometry, layout
 
             assert dict(g) == geometry(layout(cfg)), name
         elif s.adapter == "qwen3_5":

@@ -59,7 +59,7 @@ def snapshot() -> dict[str, object]:
     rules, models, table = load_globals(), load_models(), recipe_table()
     pairs = sorted(p.stem for p in (CONFIGS / "pairs").glob("*.toml"))
     reg = load_evals()
-    some = models[sorted(models)[0]].sampling
+    some = models["gemma-4-31b"].sampling      # one fixed model's profile: adding models moves no eval row
     evals = {i: {"protocol": h16(s.protocol()), "bench": s.bench, "dataset": s.dataset,
                  "globals": h16(rules.part(*result_globals(s), sampling=some))} for i, s in sorted(reg.evals.items())}
     pipes = {}

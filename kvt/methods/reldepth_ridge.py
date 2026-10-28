@@ -343,14 +343,19 @@ def _solve(cfg: ReldepthRidgeConfig, ctx: Stage1Context, *, every_choice: bool) 
 
 def band_record(bands: Bands, routing: Routing, groups: tuple[FeatureGroup, ...], tgt: CacheSpec
                 ) -> dict[str, list[int]]:
-    """Target layer (str) -> its band as SOURCE LAYER IDS; the slots of one layer must share it."""
+    """Target layer (str) -> its band as SOURCE LAYER IDS; ``"<layer>:<slot>"`` keys when the slots of one layer read
+    different bands (per-type slot groups)."""
     out: dict[str, list[int]] = {}
+    per_slot: dict[str, list[int]] = {}
+    split = False
     for slot in tgt.mapped_slots:
         grp = group_for(routing[slot.name], groups)
         for t, band in bands[slot.name].items():
             ids = [grp.layers[i] for i in band]
-            if out.setdefault(str(t), ids) != ids:
-                raise ValueError(f"reldepth_ridge: slots of target layer {t} read different bands")
+            per_slot[f"{t}:{slot.name}"] = ids
+            split |= out.setdefault(str(t), ids) != ids
+    if split:
+        return {k: per_slot[k] for k in sorted(per_slot, key=lambda k: (int(k.split(":")[0]), k))}
     return {str(t): out[str(t)] for t in range(tgt.n_layers) if str(t) in out}
 
 

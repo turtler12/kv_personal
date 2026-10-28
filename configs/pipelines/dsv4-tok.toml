@@ -1,0 +1,15 @@
+# DeepSeek-V4-Flash -> DeepSeek-V4-Pro, canonical sup1k_tad_tok (type bands, nu 8); screen9chat at n = 100 with the
+# suite's own thinking modes (V4 has a thinking-off mode; ZebraLogic @on), effort high.
+evals = ["screen9chat"]
+think = ["off"]
+pass = "screen"
+allow_paid = true   # V4-Pro answers + natives on OpenRouter (Crusoe fp8)
+
+[[jobs]]
+pair = "deepseek-v4-flash__deepseek-v4-pro"
+maps = ["sup1k_tad_tok"]
+
+[[plots]]
+name = "deepseek-v4-flash_deepseek-v4-pro"
+pairs = ["deepseek-v4-flash__deepseek-v4-pro"]
+arms = ["natives", "generic", "qonly"]

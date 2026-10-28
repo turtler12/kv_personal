@@ -357,7 +357,8 @@ def test_repo_auto_backends_and_endpoints() -> None:
     models = L.load_models()
     assert L.load_model("qwen3.8-27b").chat_options["reasoning_effort"] == q38.effort
     assert {m: s.openrouter for m, s in models.items() if s.openrouter} == {
-        "qwen3.8-27b": "qwen3.8-27b-deepinfra-bf16", "gemma-4-31b": "gemma4-31b-crusoe-bf16"}
+        "qwen3.8-27b": "qwen3.8-27b-deepinfra-bf16", "gemma-4-31b": "gemma4-31b-crusoe-bf16",
+        "deepseek-v4-flash": "deepseek-v4-flash-crusoe-fp8", "deepseek-v4-pro": "deepseek-v4-pro-crusoe-fp8"}
     for src in ("qwen3.5-2b", "qwen3.5-4b"):
         p = L.load_pair(f"{src}__qwen3.8-27b")
         assert p.backends.answers == "hf"

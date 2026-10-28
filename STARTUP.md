@@ -10,7 +10,7 @@ features to the receiver's KV; stage 2 = a low-rank adapter trained by KL to the
 
 | file | holds |
 |---|---|
-| `configs/models/<m>.toml` | one model: HF pin, adapter (`gqa`, `qwen3_5`, `mla_dsa`, `gemma4`), tokenizer, chat format, window, sampling |
+| `configs/models/<m>.toml` | one model: HF pin, adapter (`gqa`, `qwen3_5`, `mla_dsa`, `gemma4`, `dsv4`), tokenizer, chat format, window, sampling |
 | `configs/pairs/<src>__<rcv>.toml` | one pair: backends, `[data]` (its own pool + self-study set), `map_override` |
 | `configs/methods/*.toml` | method presets (`kvlingo`, `kvlingo-32k`, `kvlingo-task`, ...) |
 | `configs/recipes.toml` | named map / control recipes on the presets (`sup1k_tok`, ...) |

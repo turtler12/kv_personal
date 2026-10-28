@@ -204,7 +204,7 @@ def test_user_and_tail_ids() -> None:
 
 def test_options_validated() -> None:
     assert set(chat.FORMATS) == {"qwen3", "qwen3_5", "qwen3_8", "mistral3", "glm4_flash", "glm5", "gemma4",
-                                 "gemma4_e2b"}
+                                 "gemma4_e2b", "dsv4"}
     with pytest.raises(ValueError):
         chat.chat_format("glm5", {})
     with pytest.raises(ValueError):

@@ -288,6 +288,7 @@ PINNED_ANSWERS = {
 OLD_QWEN35_ANSWERS = {"qwen3.5-0.8b": "2c31aa29f36b05b6", "qwen3.5-4b": "291d4e53c35f7637"}   # Qwen3 profile
 NEW_QWEN35 = {"qwen3.5-2b", "qwen3.5-9b", "qwen3.5-27b"}   # the 2B ladder (2026-10-22): card profiles from the start
 NEW_QWEN38 = {"qwen3.8-27b"}   # 2026-10-22: its card's thinking profile has presence_penalty 0.0
+NEW_DSV4 = {"deepseek-v4-flash", "deepseek-v4-pro"}   # their card profile (T 1.0, top_p 1.0, no top_k)
 NEW_GLM5 = {"glm5.3"}   # 2026-10-26: its card profile (generation_config.json: T 1.0, top_p .95, no top_k)
 NEW_GEMMA4 = {"gemma-4-e2b", "gemma-4-31b", "gemma-4-e4b"}   # 2026-10-22: the Gemma 4 card profile (T 1.0, top_p .95, top_k 64)
 PINNED_RESULTS = {   # (model, eval) -> native hf result key on the eval items
@@ -314,7 +315,7 @@ def test_model_sampling_keeps_existing_keys() -> None:
     from kvt.evals.benches import bench as get_bench
 
     models, g, reg = L.load_models(), L.load_globals(), L.load_evals()
-    assert set(models) == set(PINNED_ANSWERS) | set(OLD_QWEN35_ANSWERS) | NEW_QWEN35 | NEW_QWEN38 | NEW_GEMMA4 | NEW_GLM5
+    assert set(models) == set(PINNED_ANSWERS) | set(OLD_QWEN35_ANSWERS) | NEW_QWEN35 | NEW_QWEN38 | NEW_GEMMA4 | NEW_GLM5 | NEW_DSV4
     for name, m in models.items():
         key = K.answers_key(receiver=m, prompt_sha="0123456789abcdef", cap=8192, thinking_rule=m.thinking,
                             stop_ids=(1, 2), seed_rule={"fn": "item_seed"}, index_rule="prompt_order",
@@ -328,6 +329,9 @@ def test_model_sampling_keeps_existing_keys() -> None:
         elif name in NEW_GLM5:
             assert m.sampling.think == m.sampling.nothink and (m.sampling.think.temperature, m.sampling.think.top_p,
                                                                m.sampling.think.top_k) == (1.0, 0.95, 154880), name
+        elif name in NEW_DSV4:
+            assert m.sampling.think == m.sampling.nothink and (m.sampling.think.temperature, m.sampling.think.top_p,
+                                                               m.sampling.think.top_k) == (1.0, 1.0, 129280), name
         elif name in NEW_GEMMA4:
             assert m.sampling.think == m.sampling.nothink and m.sampling.think.top_k == 64, name
         else:

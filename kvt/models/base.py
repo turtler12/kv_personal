@@ -259,6 +259,8 @@ class ModelAdapter(ABC):
     SLOT_SCHEME: ClassVar[str]
     left_padded_batches: ClassVar[bool] = True
     token_features: ClassVar[bool] = False
+    typed_slots: ClassVar[bool] = False
+    """Slots are already one per layer type: ``stage1.band = "type_abs_depth"`` reads the plain routing."""
     weightless: ClassVar[bool] = False
     """A :meth:`layout_only` receiver: packs mapped prefixes (``from_slots``) but never runs a forward; its native
     head rows come from the head store (``kvt.maps.bridge.native_head_slots``)."""
@@ -476,7 +478,7 @@ def route_table(src: type[ModelAdapter] | str, tgt: type[ModelAdapter] | str) ->
 def routing(src: type[ModelAdapter] | str, tgt: type[ModelAdapter] | str, src_spec: CacheSpec,
             tgt_spec: CacheSpec) -> Routing:
     """Target slot -> source slots it reads (slot-major) for every mapped target slot; validates existence, state/token
-    kind, span and ``rope_interleave`` agreement."""
+    kind, span and ``rope_interleave`` agreement. A table source ending in ``?`` is read only when the source has it."""
     table = route_table(src, tgt)
     out: Routing = {}
     for t in tgt_spec.slots:
@@ -484,10 +486,12 @@ def routing(src: type[ModelAdapter] | str, tgt: type[ModelAdapter] | str, src_sp
             continue
         if t.name not in table:
             raise ValueError(f"{_kind(tgt)} target slot {t.name!r} has no route")
-        missing = [s for s in table[t.name] if s not in src_spec.slot_names]
-        if missing:
-            raise ValueError(f"route {t.name} <- {table[t.name]}: source lacks {missing}")
-        for name in table[t.name]:
+        reads = tuple(s.rstrip("?") for s in table[t.name]
+                      if not s.endswith("?") or s.rstrip("?") in src_spec.slot_names)
+        missing = [s for s in reads if s not in src_spec.slot_names]
+        if missing or not reads:
+            raise ValueError(f"route {t.name} <- {table[t.name]}: source lacks {missing or table[t.name]}")
+        for name in reads:
             s = src_spec.slot(name)
             if (s.kind == "state") != (t.kind == "state"):
                 raise ValueError(f"route {t.name} <- {name}: state slots map only to state slots")
@@ -496,7 +500,7 @@ def routing(src: type[ModelAdapter] | str, tgt: type[ModelAdapter] | str, src_sp
             if s.rope is not None and t.rope is not None and s.rope.rope_interleave != t.rope.rope_interleave:
                 raise ValueError(f"route {t.name} <- {name}: rope_interleave {s.rope.rope_interleave} != "
                                  f"{t.rope.rope_interleave} (the stripped bases differ by a permutation)")
-        out[t.name] = tuple(table[t.name])
+        out[t.name] = reads
     return out
 
 

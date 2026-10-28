@@ -230,7 +230,8 @@ def _pad_id(env: Env) -> int:
 
 
 # ------------------------------------------------------------------------------------------------- 0. coverage
-OWN_CONTRACT = {"qwen3_5": "tests/models_qwen35", "gemma4": "tests/models_gemma4", "gemma4_kv": "tests/models_gemma4"}
+OWN_CONTRACT = {"qwen3_5": "tests/models_qwen35", "gemma4": "tests/models_gemma4", "gemma4_kv": "tests/models_gemma4",
+                "dsv4": "tests/models_dsv4"}
 """Adapters checked by their own suite instead (no tiny recipe / fake family here yet)."""
 
 

@@ -15,6 +15,9 @@ Families (``RECIPES``; the real model each one mirrors is in its ``note``):
 * ``glm_moe_dsa``   GlmMoeDsaForCausalLM (GLM-5.3): MLA + DSA indexer, indexer keys on the "full" layers only;
                     ``index_topk`` larger than any contract sequence, so the indexer runs and caches its keys but
                     selects every key.
+* ``dsv4_flash`` / ``dsv4_pro`` DeepseekV4ForCausalLM (V4-Flash: 2 sliding-only layers then CSA / HCA; V4-Pro: HCA
+                    layers 0, 1): shared K=V head, CSA rate 4, HCA rate 8, window 8, every expert active, dense indexer
+                    (``DSV4_TINY``; outside ``TINY``: their own suite tests/models_dsv4).
 * ``glm_moe_dsa_sparse`` the same with ``index_topk = 4`` and top-2-of-4 experts: sparse selection ACTIVE (16 indexer
                     heads, so a chunked and a full pass see no exact score ties, as in the old ``test_glm5.py``).
 
@@ -60,7 +63,7 @@ from kvt.models.base import AdapterKind, CacheSpec, Slot
 from kvt.models.rope import rope_spec
 from tests.fakes.fake_adapter import QWEN3_SAMPLING
 
-__all__ = ["CONTEXT_MAX", "CONTINUOUS", "DSA_DENSE_TOPK", "DSA_SPARSE_TOPK", "INIT_RANGE", "MLA_INIT_RANGE",
+__all__ = ["CONTEXT_MAX", "CONTINUOUS", "DSV4_TINY", "DSA_DENSE_TOPK", "DSA_SPARSE_TOPK", "INIT_RANGE", "MLA_INIT_RANGE",
            "N_SPECIAL", "RECIPES", "REL_TOL", "TINY", "VOCAB", "TinyModel", "TinyRecipe", "build",
            "build_all", "random_ids", "rel_err"]
 
@@ -156,6 +159,45 @@ def _glm_moe_dsa_sparse() -> nn.Module:
     return _dsa(DSA_SPARSE_TOPK, 2)
 
 
+_DSV4_SLIDING, _DSV4_CSA, _DSV4_HCA = "sliding_attention", "compressed_sparse_attention", "heavily_compressed_attention"
+DSV4_FLASH_TYPES = (_DSV4_SLIDING, _DSV4_SLIDING, _DSV4_CSA, _DSV4_HCA, _DSV4_CSA, _DSV4_HCA)
+DSV4_PRO_TYPES = (_DSV4_HCA, _DSV4_HCA, _DSV4_CSA, _DSV4_HCA, _DSV4_CSA, _DSV4_HCA, _DSV4_CSA)
+DSV4_RATES = {_DSV4_CSA: 4, _DSV4_HCA: 8}   # tiny HCA rate 8 (real 128): several HCA blocks in a 40-token test
+DSV4_WINDOW = 8                              # tiny sliding window (real 128): the window drops rows in a test
+
+
+def _dsv4(types: tuple[str, ...], hidden: int) -> nn.Module:
+    from transformers import DeepseekV4Config, DeepseekV4ForCausalLM
+
+    cfg = DeepseekV4Config(
+        vocab_size=VOCAB, hidden_size=hidden, moe_intermediate_size=32, num_hidden_layers=len(types),
+        num_attention_heads=4, num_key_value_heads=1, head_dim=32, q_lora_rank=24, partial_rotary_factor=0.25,
+        num_experts_per_tok=4, n_routed_experts=4, n_shared_experts=1, layer_types=list(types),
+        compress_rates=dict(DSV4_RATES), sliding_window=DSV4_WINDOW, o_groups=2, o_lora_rank=16, index_n_heads=4,
+        index_head_dim=16, index_topk=2 * CONTEXT_MAX, max_position_embeddings=CONTEXT_MAX, rope_theta=10_000.0,
+        compress_rope_theta=160_000.0, rope_parameters={"rope_type": "yarn", "factor": 4.0,
+                                                        "original_max_position_embeddings": 64, "beta_fast": 32.0,
+                                                        "beta_slow": 1.0},
+        initializer_range=MLA_INIT_RANGE, pad_token_id=1, bos_token_id=0, eos_token_id=1, tie_word_embeddings=False)
+    model = DeepseekV4ForCausalLM(cfg)
+    with torch.no_grad():   # HF inits these to constants: random ones so the cache rebuild must carry them right
+        for name, p in model.named_parameters():
+            if name.endswith(("position_bias", "sinks", ".base", "hc_base")):
+                p.normal_(0.0, 0.5)
+        for name, b in model.named_buffers():
+            if name.endswith("tid2eid"):
+                b.copy_(torch.randint(0, cfg.n_routed_experts, b.shape))
+    return model
+
+
+def _dsv4_flash() -> nn.Module:
+    return _dsv4(DSV4_FLASH_TYPES, 64)
+
+
+def _dsv4_pro() -> nn.Module:
+    return _dsv4(DSV4_PRO_TYPES, 96)
+
+
 # ------------------------------------------------------------------------------------------------- recipes
 @dataclass(frozen=True)
 class TinyRecipe:
@@ -183,6 +225,9 @@ class TinyRecipe:
 
 _GQA_ROPE = {"k": "half", "v": "none"}
 _DSA_ROPE = {"rope_k": "half", "latent": "none", "index": "half"}
+_DSV4_SPECIALS = ("<｜begin▁of▁sentence｜>", "<｜end▁of▁sentence｜>", "<｜User｜>", "<｜Assistant｜>", "<think>", "</think>")
+_DSV4_ROPE = {"swa": "half", "csa": "half", "csa_index": "half", "hca": "half", "csa_state": "none",
+              "idx_state": "none", "hca_state": "none"}
 _GLM_SPECIALS = ("<|endoftext|>", "[gMASK]", "<sop>", "<|user|>", "<|assistant|>", "<|system|>", "<|observation|>",
                  "<think>", "</think>")
 
@@ -205,10 +250,20 @@ RECIPES: dict[str, TinyRecipe] = {r.name: r for r in (
                _glm_moe_dsa_sparse, 6, _GLM_SPECIALS, pad=0, bos=None, eos=(0, 3), chat="glm5",
                chat_options={"effort": "high"}, thinking="always", seq_prefix=("[gMASK]", "<sop>"), rope=_DSA_ROPE,
                discrete=True),
+    TinyRecipe("dsv4_flash", "DeepSeek-V4-Flash (2 sliding-only layers, CSA / HCA; every expert active, dense indexer)",
+               "dsv4", _dsv4_flash, 7, _DSV4_SPECIALS, pad=1, bos=0, eos=(1,), chat="dsv4",
+               chat_options={"effort": "high"}, thinking="toggle", seq_prefix=("<｜begin▁of▁sentence｜>",),
+               rope={**_DSV4_ROPE, "swa_main": "half"}),
+    TinyRecipe("dsv4_pro", "DeepSeek-V4-Pro (HCA layers 0, 1, then CSA / HCA; every expert active, dense indexer)",
+               "dsv4", _dsv4_pro, 8, _DSV4_SPECIALS, pad=1, bos=0, eos=(1,), chat="dsv4",
+               chat_options={"effort": "high"}, thinking="toggle", seq_prefix=("<｜begin▁of▁sentence｜>",),
+               rope=dict(_DSV4_ROPE)),
 )}
 
-TINY: tuple[str, ...] = tuple(RECIPES)
-CONTINUOUS: tuple[str, ...] = tuple(n for n, r in RECIPES.items() if not r.discrete)
+DSV4_TINY: tuple[str, ...] = ("dsv4_flash", "dsv4_pro")
+"""DeepSeek-V4 families: checked by tests/models_dsv4 (no decode state, no padded batches), not the generic contract."""
+TINY: tuple[str, ...] = tuple(n for n in RECIPES if n not in DSV4_TINY)
+CONTINUOUS: tuple[str, ...] = tuple(n for n in TINY if not RECIPES[n].discrete)
 
 
 # ------------------------------------------------------------------------------------------------- built fixture
@@ -328,6 +383,11 @@ def _save(r: TinyRecipe, model: nn.Module, path: Path) -> None:
 
 def _rotary(model: nn.Module, r: TinyRecipe) -> nn.Module:
     inner = model.model.language_model if r.text_prefix else model.model
+    if r.adapter == "dsv4":    # per-rope-type buffers: the compress rope (every compressed row)
+        import types
+
+        rot = inner.rotary_emb
+        return types.SimpleNamespace(inv_freq=rot.compress_inv_freq, attention_scaling=rot.compress_attention_scaling)
     return inner.rotary_emb
 
 
@@ -340,6 +400,8 @@ def _expected(r: TinyRecipe, text_cfg: object) -> CacheSpec:
         kv = int(text_cfg.num_key_value_heads)
         rope = rope_spec(r.rope["k"], text_cfg, rotary_dim=hd)
         return CacheSpec(n_layers=n, slots=(Slot("k", kv * hd, kv, rope, layers), Slot("v", kv * hd, kv, None, layers)))
+    if r.adapter == "dsv4":
+        return _expected_dsv4(text_cfg)
     dr = int(text_cfg.qk_rope_head_dim)
     il = text_cfg.model_type == "glm_moe_dsa" or bool(text_cfg.rope_interleave)   # R5: GLM-5.3 always interleaves
     slots = [Slot("rope_k", dr, 1, rope_spec(r.rope["rope_k"], text_cfg, rotary_dim=dr, rope_interleave=il), layers),
@@ -352,7 +414,36 @@ def _expected(r: TinyRecipe, text_cfg: object) -> CacheSpec:
     return CacheSpec(n_layers=n, slots=tuple(slots))
 
 
-def _geometry(r: TinyRecipe, cache: CacheSpec) -> dict[str, int]:
+def _expected_dsv4(cfg: object) -> CacheSpec:
+    """Slots of a DeepSeek-V4 config: per layer type (sliding / CSA / HCA), widths from head / index dims."""
+    from dataclasses import replace
+
+    from transformers.models.deepseek_v4.modeling_deepseek_v4 import DeepseekV4RotaryEmbedding
+
+    from kvt.models.rope import layer_type_rope_spec
+
+    rot = DeepseekV4RotaryEmbedding(config=cfg)
+    rope = {k: replace(layer_type_rope_spec("half", cfg, k, rotary=rot), rope_interleave=True)
+            for k in ("main", "compress")}
+    types = list(cfg.layer_types)
+    of = {t: tuple(i for i, x in enumerate(types) if x == t) for t in (_DSV4_SLIDING, _DSV4_CSA, _DSV4_HCA)}
+    hd, ix = int(cfg.head_dim), int(cfg.index_head_dim)
+    slots = [Slot("swa", hd, 1, rope["compress"], tuple(sorted(of[_DSV4_CSA] + of[_DSV4_HCA]))),
+             Slot("swa_main", hd, 1, rope["main"], of[_DSV4_SLIDING]),
+             Slot("csa", hd, 1, rope["compress"], of[_DSV4_CSA]),
+             Slot("csa_index", ix, 1, rope["compress"], of[_DSV4_CSA], trainable=False),
+             Slot("hca", hd, 1, rope["compress"], of[_DSV4_HCA]),
+             Slot("csa_state", 4 * hd, 1, None, of[_DSV4_CSA]), Slot("idx_state", 4 * ix, 1, None, of[_DSV4_CSA], trainable=False),
+             Slot("hca_state", 2 * hd, 1, None, of[_DSV4_HCA])]
+    return CacheSpec(n_layers=len(types), slots=tuple(s for s in slots if s.layers))
+
+
+def _geometry(r: TinyRecipe, cache: CacheSpec, text_cfg: object = None) -> dict[str, int]:
+    if r.adapter == "dsv4":
+        from kvt.models.dsv4 import geometry, layout
+
+        return geometry(layout(text_cfg))
+
     if r.adapter == "gqa":
         k = cache.slot("k")
         return {"layers": cache.n_layers, "kv_heads": k.heads, "head_dim": k.head_dim}
@@ -384,7 +475,7 @@ def build(name: str, root: Path) -> TinyModel:
         tokenizer_id=str(path),
         tokenizer_revision=stamp["revision"], chat=r.chat, chat_options=dict(r.chat_options), thinking=r.thinking,
         seq_prefix=r.seq_prefix, weights="bf16", fp8_bwd_dtype=None, rope=dict(r.rope),
-        geometry=_geometry(r, expected), context_max=CONTEXT_MAX, hf_cache="disk", sampling=QWEN3_SAMPLING,
+        geometry=_geometry(r, expected, text_cfg), context_max=CONTEXT_MAX, hf_cache="disk", sampling=QWEN3_SAMPLING,
         weight_gb=0.01, prefill_chunk=None, skip_modules=r.skip_modules, weight_key_remap=dict(r.weight_key_remap))
     return TinyModel(recipe=r, path=path, spec=spec, expected=expected, inv_freq=inv_freq, attention_scaling=scaling)
 

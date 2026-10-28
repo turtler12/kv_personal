@@ -316,6 +316,15 @@ _QWEN35_TURNS: dict[str, Any] = dict(
 _GLM_TURNS: dict[str, Any] = dict(
     user_open="<|user|>", user_close="", assistant_end="", turn_think=("<think>", "</think>"), content_strip="space",
     after_think_strip="none", user_strip="none", merge_users=None)
+# DeepSeek-V4 (encoding/encoding_dsv4.py; no jinja template): "<think>" opens a thinking turn, "</think>" a chat turn
+# and every earlier assistant turn; effort max = its system prefix before the first message, thinking turns only.
+_DSV4_BOS = "<｜begin▁of▁sentence｜>"
+_DSV4_EFFORT_MAX = (
+    "Reasoning Effort: Absolute maximum with no shortcuts permitted.\n"
+    "You MUST be very thorough in your thinking and comprehensively decompose the problem to resolve the root cause, "
+    "rigorously stress-testing your logic against all potential paths, edge cases, and adversarial scenarios.\n"
+    "Explicitly write out your entire deliberation process, documenting every intermediate step, considered "
+    "alternative, and rejected hypothesis to ensure absolutely no assumption is left unchecked.\n\n")
 # Gemma 4: enable_thinking adds a ``<|think|>`` system turn before the user turn; stop = generation_config eos ids.
 _GEMMA4_HEAD_THINK = "<bos><|turn>system\n<|think|>\n<turn|>\n<|turn>user\n"
 _GEMMA4_STOP = ("<turn|>", "<eos>", "<|tool_response>")
@@ -369,6 +378,14 @@ FORMATS: dict[str, ChatFormat] = {f.name: f for f in (
         reasoning_open="", reasoning_close="</think>", reasoning_strip=False,
         **_GLM_TURNS, think_strip="none", block_when="always", no_think="<think></think>", past_reasoning="keep",
         options={"effort": {"max": "Max", "high": "High", "low": "Low"}}),
+    ChatFormat(
+        name="dsv4", start=(_DSV4_BOS,), head=_DSV4_BOS + "<｜User｜>", head_think=_DSV4_BOS + "{effort}<｜User｜>",
+        tail="<｜Assistant｜>", think_on="<think>", think_off="</think>", supports_thinking=True, think_open="<think>",
+        think_close="</think>", stop=("<｜end▁of▁sentence｜>",), merge_trailing_space=False, reasoning_open="",
+        reasoning_close="</think>", reasoning_strip=False, user_open="<｜User｜>", user_close="",
+        assistant_end="<｜end▁of▁sentence｜>", turn_think=("<think>", "</think>"), think_strip="none",
+        content_strip="none", after_think_strip="none", user_strip="none", block_when="reasoning", no_think="</think>",
+        past_reasoning="drop", merge_users=None, options={"effort": {"high": "", "max": _DSV4_EFFORT_MAX}}),
     ChatFormat(
         name="gemma4", start=("<bos>",), head="<bos><|turn>user\n", head_think=_GEMMA4_HEAD_THINK,
         tail="<turn|>\n<|turn>model\n", think_on="", think_off="<|channel>thought\n<channel|>",
