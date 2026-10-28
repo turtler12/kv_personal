@@ -32,7 +32,8 @@ class CacheLayout(Protocol):
 
     def capture(self, kv_caches: Mapping[str, Tensor], slots: Sequence[Tensor]) -> dict[str, list[Tensor | None]]:
         """Optional (source prefill on vLLM, TP 1): a request's rows at ``slots`` of the plugin's ``captured`` slots, as
-        the kvt source adapter's slots before the RoPE strip (slot -> per layer [n, width] on CPU, HF dim order)."""
+        the kvt source adapter's slots before the RoPE strip (slot -> per layer [n, width] on CPU, HF dim order), or
+        its ``cache_rows`` when the adapter converts them (``slots_from_rows``)."""
         ...
 
 

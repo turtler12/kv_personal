@@ -253,17 +253,19 @@ class KvFile:
 
 
 # ------------------------------------------------------------------------------------------------- captured rows
-def save_rows(path: str | Path, rows: Mapping[str, Sequence[Tensor | None]], *,
+def save_rows(path: str | Path, rows: Mapping[str, Sequence[Tensor | None]], *, n: int | None = None,
               extra: Mapping[str, str] | None = None) -> int:
-    """Write per-slot, per-layer rows [n, width] (kvt's ``cache_rows`` convention) atomically as tensors
-    ``<slot>.<layer>``; returns n."""
+    """Write per-slot, per-layer rows (kvt's ``cache_rows`` convention) atomically as tensors ``<slot>.<layer>``;
+    returns n. Rows are [n, width]; with ``n`` given, at most n each (a cache that keeps tails / block rows)."""
     from safetensors.torch import save_file
 
     live = {f"{s}.{i}": x.contiguous() for s, per in rows.items() for i, x in enumerate(per) if x is not None}
     ns = {int(x.shape[0]) for x in live.values()}
-    if len(ns) != 1:
+    if n is None and len(ns) != 1:
         raise ValueError(f"rows must share one length, got {sorted(ns)}")
-    n = ns.pop()
+    if n is not None and max(ns, default=0) > n:
+        raise ValueError(f"rows of an {n}-token prefix hold up to {max(ns)} rows")
+    n = ns.pop() if n is None else int(n)
     layers = max(len(per) for per in rows.values())
     meta = {"format": ROWS_FORMAT, "n": str(n), "layers": str(layers), "slots": ",".join(rows),
             "extra": json.dumps(dict(extra or {}))}

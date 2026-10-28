@@ -1,8 +1,8 @@
-"""Source-prefill gate (kvt venv, 2 GPUs: the HF source on cuda:0, its vLLM capture server on the other): for real
-mapped prefixes of eval steps, (a) per-layer map inputs (NRMSE, cosine) of the vLLM capture vs the HF capture next to
-HF's own noise (another prefill chunk size; input embeddings re-rounded once in bf16), (b) the mapped receiver rows (layout-only receiver, head store, the
-step's map) built from each, (c) with ``--receiver-server``, first-token top-k logprobs of a running receiver server
-injected with each mapped prefix. Needs no receiver weights. Commands: kvt_vllm/gates/README.md."""
+"""Source-prefill gate (2 GPUs: the HF source on cuda:0, its vLLM capture server on the other), for real mapped
+prefixes of eval steps: (a) per-layer map inputs (NRMSE, cosine) of the vLLM vs the HF capture at the positions the
+capture holds, next to HF's own noise (another prefill chunk; embeddings re-rounded once in bf16) and, for slots vLLM
+stores quantised, the quantiser's round trip; (b) the mapped receiver rows built from each; (c) with
+``--receiver-server``, first-token top-k logprobs of the receiver injected with each; kvt_vllm/gates/README.md."""
 
 from __future__ import annotations
 
@@ -33,12 +33,20 @@ def nrmse_cos(x: torch.Tensor, ref: torch.Tensor) -> tuple[float, float]:
     return err, cos
 
 
-def compare(got: dict[str, list[Any]], ref: dict[str, list[Any]], names: list[str]) -> dict[str, list[list[float]]]:
-    """slot -> per layer [nrmse, cosine] (layers without the slot skipped)."""
+def compare(got: dict[str, list[Any]], ref: dict[str, list[Any]], names: list[str],
+            cols: Any = None) -> dict[str, list[list[float]]]:
+    """slot -> per layer [layer, nrmse, cosine] (layers without the slot skipped); ``cols(slot, layer, T)`` = the
+    positions of [B, T, w] slots compared (None: all)."""
     out: dict[str, list[list[float]]] = {}
     for s in names:
-        out[s] = [[i, *nrmse_cos(g, r)] for i, (g, r) in enumerate(zip(got[s], ref[s], strict=True))
-                  if g is not None and r is not None]
+        out[s] = []
+        for i, (g, r) in enumerate(zip(got[s], ref[s], strict=True)):
+            if g is None or r is None:
+                continue
+            at = None if cols is None else cols(s, i, int(r.shape[1]))
+            if at is not None:
+                g, r = g[:, at.to(g.device)], r[:, at.to(r.device)]
+            out[s].append([i, *nrmse_cos(g, r)])
     return out
 
 
@@ -215,8 +223,12 @@ def main(argv: list[str] | None = None) -> int:
                 raise SystemExit(f"{rcv_spec.name}: gate (b) needs the stored native head rows {need} (head "
                                  f"{list(head)}); compute them once with the real weights: "
                                  f"{bridge.HEADS_CMD.format(model=rcv_spec.name)}, then copy the file here")
+        from kvt_vllm import arch
+
         reads = {m for lm in slot_map.layers for _l, m in lm.inputs}
+        plugin = arch.for_model_type(vs.model_type)
         names = [s for s in vs.captured() if s in reads]
+        quant = [s for s in names if s in getattr(plugin, "quantised", ())]
         for r in docs:
             n = r.prefix.length
             ids = torch.tensor([r.prefix.ids], dtype=torch.long, device="cuda:0")
@@ -224,14 +236,16 @@ def main(argv: list[str] | None = None) -> int:
             with torch.inference_mode():
                 ref = hf.capture_slots(ids, chunk=c_ref)
                 alt = hf.capture_slots(ids, chunk=c_alt)
-                hc = compare(alt, ref, names)
+                hc = compare(alt, ref, names, vs.kept)
                 del alt
                 with jittered(hf.model):
                     alt = hf.capture_slots(ids, chunk=c_ref)
-                hj = compare(alt, ref, names)
+                hj = compare(alt, ref, names, vs.kept)
                 del alt
                 hh = noise_of(hc, hj)
-                vl = compare(vs.capture_slots(ids), ref, names)
+                vl = compare(vs.capture_slots(ids), ref, names, vs.kept)
+                hq = compare({s: [None if x is None else plugin.round_trip(s, x) for x in ref[s]] for s in quant}, ref,
+                             quant, vs.kept)
                 del ref
                 torch.cuda.empty_cache()
                 rows, files = {}, {}
@@ -244,8 +258,6 @@ def main(argv: list[str] | None = None) -> int:
                     rows[var] = receiver.cache_rows(cache, n)
                     del cache
                     if a.receiver_server:
-                        from kvt_vllm import arch
-
                         files[var] = run_dir(servers[a.receiver_server]) / "kv" / f"gate-{var}.safetensors"
                         files[var].parent.mkdir(parents=True, exist_ok=True)
                         arch.for_kind(receiver.kind).save(files[var], rows[var], extra={"prefix": r.prefix.key})
@@ -253,12 +265,20 @@ def main(argv: list[str] | None = None) -> int:
                 mc, mj = compare(rows["hf_alt"], rows["hf"], mapped), compare(rows["hf_jit"], rows["hf"], mapped)
                 mh, mv = noise_of(mc, mj), compare(rows["vllm"], rows["hf"], mapped)
                 rows.clear()
-            doc = {"step": step, "row": r.row_id, "tokens": n, "inputs": {"vllm": vl, "hf_chunk": hc, "hf_jitter": hj},
-                   "mapped": {"vllm": mv, "hf_chunk": mc, "hf_jitter": mj}}
+            doc = {"step": step, "row": r.row_id, "tokens": n, "inputs": {"vllm": vl, "hf_chunk": hc, "hf_jitter": hj,
+                                                                         "quant_round_trip": hq},
+                   "mapped": {"vllm": mv, "hf_chunk": mc, "hf_jitter": mj}, "quantised": quant}
+            exact = {s: vl[s] for s in names if s not in quant}
+            vq, fq = {s: vl[s] for s in quant}, noise_of({s: hh[s] for s in quant}, hq) if quant else {}
             table(f"(a) map inputs, vLLM vs HF chunk {c_ref} (HF-HF = max of chunk {c_alt}, jittered embeddings)",
-                  vl, hh)
+                  exact, hh)
+            if quant:
+                table(f"(a') map inputs vLLM stores quantised ({', '.join(quant)}; FLAGGED), vs HF chunk {c_ref} "
+                      "(floor = max of HF-HF and the quantiser's round trip of the HF rows)", vq, fq)
             table("(b) mapped receiver rows, from the vLLM capture vs the HF one", mv, mh)
-            fails = [f"(a) {x}" for x in verdict(vl, hh, a.ratio)] + [f"(b) {x}" for x in verdict(mv, mh, a.ratio)]
+            fails = [f"(a) {x}" for x in verdict(exact, hh, a.ratio)] + \
+                [f"(a') quantised {x}" for x in verdict(vq, fq, a.ratio)] + \
+                [f"(b) {x}" for x in verdict(mv, mh, a.ratio)]
             if a.receiver_server:
                 import httpx
 

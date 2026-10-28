@@ -97,12 +97,18 @@ per layer NRMSE against the same two HF variants; then a verdict: every layer wi
 (`--receiver-server glm5.3-b300`), each mapped prefix (HF, HF chunk variant, vLLM) is injected into it and the
 first-token top-k logprobs are compared (`--topk 20`): vLLM vs HF next to both HF variants vs HF.
 
+DeepSeek-V4-Flash (`deepseek-v4-flash-b300`, GPU 0): run the HF source on another GPU (`CUDA_VISIBLE_DEVICES=1`, same
+command with `--server deepseek-v4-flash-b300` and the `dsv4-tok` steps). Its cache keeps only the sliding / state tails
+and the block rows, so (a) compares those positions (`VllmSource.kept`); `csa_index`, which vLLM stores as fp8, gets its
+own FLAGGED table (a') whose floor is the larger of HF's noise and the fp8 round trip of the HF rows.
+
 ### Adding a source model
 
 Give its `kvt_vllm.arch` cache plugin a `capture(kv_caches, slots)` returning the kvt source adapter's slots before the
 RoPE strip (slot -> per layer [n, width] on CPU, HF dim order) and a `captured` tuple naming them, and list the
 model's HF `model_type` in the plugin's `model_types` (GLM-4.7-Flash: `mla` in `kvt_vllm/mla_dsa.py`; a GQA plugin
-returns `k` with its rope dims in HF order and `v`). Add a TP 1 `configs/vllm.toml` server for it, then run
+returns `k` with its rope dims in HF order and `v`). A cache that keeps only some rows (DeepSeek-V4: `dsv4`) captures
+them as the adapter's `cache_rows`, and the adapter turns them into slots (`slots_from_rows`, `kept_columns`). Add a TP 1 `configs/vllm.toml` server for it, then run
 `source_gate.py` on a mapped step of a pair with that source. Maps reading a slot vLLM does not keep (hidden states,
 pre-RoPE keys, fp8 indexer keys) are refused by `VllmSource.check_map` before anything is built.
 

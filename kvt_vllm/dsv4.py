@@ -1,8 +1,8 @@
 """The ``dsv4`` cache plugin (DeepSeek-V4): kvt writes ``Dsv4Adapter.cache_rows`` (RoPE'd sliding tail, block rows and
 indexer keys, raw compressor kv | gate tails); the connector writes vLLM's per-layer V4 caches: sliding / compressed rows
 bf16 or fp8_ds_mla (per block: tokens' 448 fp8 + 64 bf16 dims, then their 7 ue8m0 bytes + 1 pad), indexer keys fp8 or
-MXFP4, compressor states fp32 [kv | gate + ape[pos % rate]] (``ape`` from the served model). The cache is replicated
-over TP ranks (rank 0 dumps). Imports torch and safetensors."""
+MXFP4, compressor states fp32 [kv | gate + ape[pos % rate]] (``ape`` from the served model); a source's rows are
+captured back in the same form. The cache is replicated over TP ranks (rank 0 dumps). Imports torch and safetensors."""
 
 from __future__ import annotations
 
@@ -325,6 +325,11 @@ class Dsv4:
     kvt_kinds = ("dsv4",)
     model_types = ("deepseek_v4",)
     served: Mapping[str, str] = {"kv": "bf16", "indexer": "fp8-ue8m0", "state": "fp32"}
+    captured = ("swa", "swa_main", "csa", "csa_index", "hca", "csa_state", "idx_state", "hca_state")
+    """Source slots ``capture`` returns, as the rows the cache keeps (``csa_index`` dequantised from its fp8 / MXFP4
+    keys)."""
+    quantised = ("csa_index",)
+    """Captured slots vLLM stores below bf16 (source gates report them apart)."""
 
     def save(self, path: str | Path, rows: Mapping[str, Sequence[Tensor | None]], *,
              extra: Mapping[str, str] | None = None) -> int:
@@ -362,6 +367,15 @@ class Dsv4:
             states = ("csa_state", "idx_state") if csa else ("hca_state",)
             total += (n // r) * sum(w[s] for s in blocks) + state_rows(r, n) * sum(w[s] for s in states)
         return total * receiver.dtype.itemsize
+
+    def round_trip(self, slot: str, x: Tensor) -> Tensor:
+        """Rows ``x`` [..., w] of a ``quantised`` slot through the served quantiser (fp8 indexer keys), in x's dtype."""
+        if slot not in self.quantised:
+            raise ValueError(f"slot {slot!r} is served in bf16 or wider")
+        flat = x.reshape(-1, x.shape[-1])
+        vals, scale = fp8_quant(flat, INDEX_FP8_GROUP)
+        v = vals.view(torch.float8_e4m3fn).float().reshape(len(flat), -1, INDEX_FP8_GROUP) * scale[..., None]
+        return v.reshape(x.shape).to(x.dtype)
 
     def cache(self, hf_config: Any, cache_dtype: str) -> Dsv4Cache:
         return Dsv4Cache(hf_config, cache_dtype)
@@ -552,3 +566,21 @@ class Dsv4Cache:
         kinds = "".join("s" if r == 1 else "c" if overlap(r) else "h" for r in self.rates)
         save_dsv4(path, tensors, kinds, {"dump": "vllm"})
 
+    def capture(self, kv_caches: Mapping[str, Tensor], slots: Sequence[Tensor]) -> dict[str, list[Tensor | None]]:
+        """A finished source request's rows at token ``slots`` (positions [0, n)) as kvt's ``cache_rows``: what
+        :meth:`dump` saves (sliding tail, every closed block, dequantised indexer keys, states without ``ape``), slot ->
+        per layer [m, width] on CPU (the cache is replicated: any rank's rows are whole)."""
+        n = int(slots[0].shape[0])
+        kinds = "".join("s" if r == 1 else "c" if overlap(r) else "h" for r in self.rates)
+        out: dict[str, list[Tensor | None]] = {}
+        for name, kv in kv_caches.items():
+            kind, i, g = self.layers[name]
+            slot = _slot_of(kind, kinds[i], SLOTS[kind])
+            if slot is None:
+                continue
+            m = self._need(kind, i, n)
+            pos = torch.arange(m) * self.rates[i] if kind in ("kv", "index") else torch.arange(n - m, n)
+            c = cells(kv)
+            x = self._get_rows(kind, i, c, self._cells(kind, i, slots[g].cpu(), 0, pos).to(c.device), pos)
+            out.setdefault(slot, [None] * self.n_layers)[i] = x.cpu()
+        return out

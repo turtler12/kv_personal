@@ -269,7 +269,7 @@ class KvtInjectConnector(KVConnectorBase_V1, SupportsHMA):
             return
         if self._writer is None:
             self._writer = ThreadPoolExecutor(max_workers=1, thread_name_prefix="kvt-capture")
-        self._writer.submit(_save_capture, c.path, rows, self.file_meta)
+        self._writer.submit(_save_capture, c.path, rows, c.n, self.file_meta)
 
     def get_finished(self, finished_req_ids: set[str]) -> tuple[set[str] | None, set[str] | None]:
         """Captures saved (rows copied) since the last call: their blocks may be freed."""
@@ -286,10 +286,11 @@ def _error(path: str, e: BaseException) -> None:
         f.write(f"{type(e).__name__}: {e}\n")
 
 
-def _save_capture(path: str, rows: dict[str, list[torch.Tensor | None]], meta: dict[str, str]) -> None:
-    """The captured-rows file (:func:`kvt_vllm.layout.save_rows`; ``meta`` = model revision, connector digest)."""
+def _save_capture(path: str, rows: dict[str, list[torch.Tensor | None]], n: int, meta: dict[str, str]) -> None:
+    """The captured-rows file of an ``n``-token prefix (:func:`kvt_vllm.layout.save_rows`; ``meta`` = model revision,
+    connector digest)."""
     try:
-        save_rows(path, rows, extra=meta)
+        save_rows(path, rows, n=n, extra=meta)
     except Exception as e:  # noqa: BLE001
         log.exception("kvt capture %s failed", path)
         _error(path, e)

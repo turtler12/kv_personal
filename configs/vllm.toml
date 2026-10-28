@@ -133,3 +133,18 @@ shm_gb = 96
 build_chunk = 4096
 attempts = 4
 engine_args = ["--attention-backend", "FLASHINFER_MLA_SPARSE_DSV4"]
+
+# DeepSeek-V4-Flash as a mapped arm's SOURCE on one B300 (GPU 0, capture: TP 1, no prefix caching, the dsv4 plugin)
+# for exported prefixes (prefixes = "exported"): ~156 GB of weights; the bf16 cache as deepseek-v4-pro-b300's. It runs
+# while deepseek-v4-pro-b300 is down, the runner switching the two (docs/RUN.md).
+["deepseek-v4-flash-b300"]
+model = "deepseek-v4-flash"
+port = 8108
+devices = [0]
+gpu_memory_utilization = 0.85
+max_model_len = 262144
+inflight = 4
+shm_gb = 64
+build_chunk = 4096
+attempts = 4
+engine_args = ["--attention-backend", "FLASHINFER_MLA_SPARSE_DSV4"]

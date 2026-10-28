@@ -242,6 +242,8 @@ class Dsv4Adapter(ModelAdapter):
     """Same-kind routing: sliding rows from sliding rows (both RoPE kinds), each compressed kind and each state from
     its own kind; the indexer keys read the CSA rows and the source's indexer keys (as GLM's ``index``)."""
     SLOT_SCHEME: ClassVar[str] = "dsv4-prerope-pertoken-v1"
+    EMBED_KEYS: ClassVar[tuple[str, ...]] = ("embed_tokens.weight", "embed.weight")
+    """Checkpoint keys of the input embedding table: transformers' name, then DeepSeek's own."""
     tp: ShardPlan | None = None
     """Tensor parallel (``kvt.dist.dsv4``): this rank's shard, ONE replicated KV head (slots are the whole model's)."""
     record_inputs: bool = True
@@ -605,6 +607,50 @@ class Dsv4Adapter(ModelAdapter):
             raise ValueError(f"DeepSeek-V4: the mapped {getattr(cache, ROWS_LEN_ATTR)}-token prefix has moved on to "
                              f"{T} tokens; its stored rows are stale")
         return {s: [None if x is None else x[0].detach().cpu() for x in per] for s, per in rows.items()}
+
+    def kept_columns(self, slot: str, layer: int, n: int) -> Tensor:
+        """Positions of an ``n``-token prefix whose ``slot`` rows on ``layer`` its cache keeps (:meth:`cache_rows`):
+        the sliding / compressor-state tails, each closed block's first position."""
+        lay = self.lay
+        if slot in (SWA, SWA_MAIN):
+            return torch.arange(n - min(n, lay.keep), n)
+        r = lay.rate(layer)
+        nb = n // r
+        if slot in (CSA_KV, CSA_INDEX, HCA_KV):
+            return torch.arange(nb) * r
+        return torch.arange(r * max(nb - (1 if lay.types[layer] == CSA else 0), 0), n)
+
+    def slots_from_rows(self, rows: Mapping[str, Sequence[Tensor | None]], n: int, positions: Tensor) -> Slots:
+        """``to_slots`` columns ``positions`` [p] of an ``n``-token prefix from the rows its cache keeps (``cache_rows``
+        form, per layer [m, w]; a vLLM capture): RoPE stripped in float32 and rounded once, block rows expanded per
+        token, tails at their positions, zeros where the cache keeps no row. Slots [1, p, w] in :attr:`dtype`."""
+        lay = self.lay
+        cols = torch.as_tensor(positions).long().cpu()
+        if cols.numel() and not 0 <= int(cols.min()) <= int(cols.max()) < n:
+            raise ValueError(f"positions {cols.tolist()[:4]}... outside the {n}-token prefix")
+        out: Slots = {s: [None] * lay.n_layers for s in self.cache.slot_names}
+        for name, per in rows.items():
+            if name not in out:
+                raise ValueError(f"DeepSeek-V4: rows of slot {name!r}, which {self.spec.name} has no slot of")
+            for i, x in enumerate(per):
+                if x is None:
+                    continue
+                at = self.kept_columns(name, i, n)
+                if int(x.shape[0]) != len(at):
+                    raise ValueError(f"layer {i} slot {name}: {x.shape[0]} rows, an {n}-token prefix keeps {len(at)}")
+                y = x[None].to(self.layer_devices[i])
+                if name in ROPE_SLOTS:
+                    y = self._rope(y.to(self.dtype), at, "compress" if name != SWA_MAIN else "main", inverse=True)
+                y = y.to(self.dtype)
+                if name in (CSA_KV, CSA_INDEX, HCA_KV):
+                    out[name][i] = _expand(y, cols, lay.rate(i))
+                    continue
+                j = cols - int(at[0]) if len(at) else cols.new_full(cols.shape, -1)
+                hit = j >= 0
+                z = y.new_zeros(1, len(cols), int(y.shape[-1]))
+                z[:, hit.to(z.device)] = y[:, j[hit].to(y.device)]
+                out[name][i] = z
+        return out
 
     @classmethod
     def layout_only(cls, spec: ModelSpec, device: str = "cpu") -> Dsv4Adapter:

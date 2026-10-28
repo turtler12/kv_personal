@@ -154,13 +154,15 @@ A generation backend like `hf` / `openrouter`: `vllm:<server>` (a `configs/vllm.
   TP 1 server of the SOURCE (`glm4.7-flash-h200`). The mapped step then loads no source weights (map + embedding
   table only); per document it asks the server once (`max_tokens = 1`, `kvt_capture`), the connector writes the
   source's KV rows to the server's run dir after the prefill, and kvt maps them exactly as an HF capture
-  (`kvt.gen.vllm_source.VllmSource`). The step must run on the server's host. Same keys; rows record
+  (`kvt.gen.vllm_source.VllmSource`; DeepSeek-V4 captures only the rows its cache keeps, the sliding / state tails
+  and block rows, which is all a mapped prefix reads). The step must run on the server's host. Same keys; rows record
   `served.source_engine`. Gate first: `kvt_vllm/gates/README.md` "Source prefill on vLLM".
 * Exported prefixes (source and receiver servers each get the whole pod): `prefixes = "exported"` on a job (or
   `backends.prefixes` on the pair) of a vLLM-decoded mapped arm; also automatic when its HF source does not fit
   beside the server. The plan adds an `export` step per eval phase (`--plan`: `export ... [<server> DOWN]`, then
   `eval ... [<server> up]`; same step keys, result keys and plan diff). The export loads the source alone (HF, tensor
-  parallel allowed, or its `source_backend` server, e.g. `glm4.7-flash-b300`) and writes each document's
+  parallel allowed, or its `source_backend` server, e.g. `glm4.7-flash-b300`; `deepseek-v4-flash-b300` for the
+  DeepSeek-V4 pair, on GPU 0 of `deepseek-v4-pro-b300`) and writes each document's
   mapped-prefix file to a local store: the server's `export_dir`, else the larger free of `/dev/shm/kvt_export` and
   `$KVT_HOT/_hot/vllm_export` (never `/workspace`), read at run time. One batch fills the store (capped by
   `export_gb`); its log line gives the planned batches. The eval step loads no source, sends each request with its

@@ -1,8 +1,9 @@
 """A mapped arm's source prefilled on a long-lived vLLM server (``configs/vllm.toml``, ``source_backend``):
 :class:`VllmSource` is a drop-in for the HF source adapter in :func:`kvt.maps.bridge.mapped_prefix`. Per document it
 asks the server once (``/v1/completions``, one token, ``kvt_capture`` params), reads the rows file the connector's
-cache plugin writes (``kvt_vllm.layout.RowsFile``) and yields the adapter's RoPE-free slots range by range; token
-features read the embedding table, loaded alone from the checkpoint."""
+cache plugin writes (``kvt_vllm.layout.RowsFile``) and yields the adapter's RoPE-free slots range by range (an
+adapter whose cache keeps only some rows converts them itself, ``slots_from_rows``); token features read the embedding
+table, loaded alone from the checkpoint."""
 
 from __future__ import annotations
 
@@ -69,8 +70,17 @@ def checkpoint_tensor(spec: ModelSpec, suffix: str, device: str | torch.device =
 
 
 def embedding(spec: ModelSpec, device: str | torch.device = "cpu") -> Tensor:
-    """The input embedding table [V, d] of ``spec``'s checkpoint as stored (the HF adapter's own weight)."""
-    return checkpoint_tensor(spec, "embed_tokens.weight", device)
+    """The input embedding table [V, d] of ``spec``'s checkpoint as stored (the HF adapter's own weight), under the
+    first of the adapter's ``EMBED_KEYS`` the checkpoint has."""
+    from kvt.models import registry
+
+    keys = getattr(registry.adapter_class(spec.adapter), "EMBED_KEYS", ("embed_tokens.weight",))
+    for k in keys[:-1]:
+        try:
+            return checkpoint_tensor(spec, k, device)
+        except KeyError:
+            pass
+    return checkpoint_tensor(spec, keys[-1], device)
 
 
 class _Embeddings(nn.Module):
@@ -115,20 +125,22 @@ class VllmSource:
         if server.model != spec.name:
             raise ValueError(f"vLLM server {server.name} serves {server.model}, not the source {spec.name}")
         self.server, self.spec, self.check = server, spec, check
-        self.kind = registry.adapter_class(spec.adapter).kind
+        cls = registry.adapter_class(spec.adapter)
+        self.kind = cls.kind
         cfg = registry.hf_config(spec)
         get = getattr(cfg, "get_text_config", None)
         self.model_type = str((get(decoder=True) if get is not None else cfg).model_type)
-        self.cache = registry.adapter_class(spec.adapter).cache_spec_for(spec, cfg) if cache is None else cache
+        self.cache = cls.cache_spec_for(spec, cfg) if cache is None else cache
         bad = [s.name for s in self.cache.slots if not s.per_token]
         if bad:
             raise ValueError(f"{spec.name}: slots {bad} are not one row per token; VllmSource captures token rows only")
         self.layer_devices = tuple(torch.device(device) for _ in range(self.cache.n_layers))
         self.dtype = torch.bfloat16
         self.model = _Embeddings(lambda: embedding(spec, device))
-        self._codecs = {s.name: RotaryCodec(s.rope, s.head_dim) for s in self.cache.slots if s.rope is not None}
-        self._scales = registry.adapter_class(spec.adapter).row_scales(
-            spec, cfg, lambda key: checkpoint_tensor(spec, key))   # e.g. a key normed after RoPE
+        self._layout = cls.layout_only(spec, str(device)) if hasattr(cls, "slots_from_rows") else None
+        self._codecs = {} if self._layout is not None else \
+            {s.name: RotaryCodec(s.rope, s.head_dim) for s in self.cache.slots if s.rope is not None}
+        self._scales = cls.row_scales(spec, cfg, lambda key: checkpoint_tensor(spec, key))   # a key normed after RoPE
         self.http, self._own = client, client is None
         self.poll_s, self.wait_s = poll_s, wait_s
         self.served: dict[str, str] | None = None
@@ -169,7 +181,12 @@ class VllmSource:
         """Source slots the cache plugin of the source's model type captures (none when it does not capture)."""
         from kvt_vllm import arch
 
-        return tuple(getattr(arch.for_model_type(self.model_type), "captured", ()))
+        have = set(self.cache.slot_names)
+        return tuple(s for s in getattr(arch.for_model_type(self.model_type), "captured", ()) if s in have)
+
+    def kept(self, slot: str, layer: int, n: int) -> Tensor | None:
+        """Positions of an ``n``-token capture at which ``slot`` holds rows (None: every position)."""
+        return None if self._layout is None else self._layout.kept_columns(slot, layer, n)
 
     def check_map(self, slot_map: SlotMap) -> None:
         """:func:`check_map` against this server's plugin."""
@@ -252,6 +269,11 @@ class VllmSource:
         once, as the HF adapters' ``to_slots``)."""
         dev = self.input_device
         pos = torch.arange(start, end, stride, device=dev)
+        if self._layout is not None:   # the rows the cache keeps, as the adapter's cache_rows
+            names = self.captured()
+            rows = {s: [f.get(s, i, 0, f.n) for i in range(self.cache.n_layers)] for s in names}
+            got = self._layout.slots_from_rows(rows, f.n, pos)
+            return {s: [None if x is None else x.to(dev) for x in got[s]] for s in names}
         out: Slots = {}
         for name in self.captured():
             s = self.cache.slot(name)

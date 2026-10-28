@@ -12,7 +12,6 @@ from pathlib import Path
 
 import httpx
 import pytest
-import torch
 
 from kvt import paths
 from kvt.config.schema import BackendId, SpeedConfig, VllmServer
@@ -287,8 +286,8 @@ def test_refusals(env) -> None:  # noqa: ANN001
 
 # ------------------------------------------------------------------------------------------------- plan
 def test_dsv4_plan_exports_before_decoding() -> None:
-    """V4-Flash does not fit beside deepseek-v4-pro-b300: every mapped eval decodes from its export step's files
-    (no GPU of its own), the export loads the source alone at TP 4 with the server down."""
+    """Every mapped eval decodes from its export step's files (no GPU of its own); the export reads V4-Flash's rows
+    from its vLLM server (rows + map on one device) with deepseek-v4-pro-b300 down, the two servers sharing GPU 0."""
     from kvt.config.schema import ConfigError
     from kvt.models.placement import Gpus
     from kvt.pipeline.dag import load_context, plan, plan_lines
@@ -306,10 +305,10 @@ def test_dsv4_plan_exports_before_decoding() -> None:
         exp = StepKey("export", n.key.name)
         assert exp in n.deps and exp in exports
         x = exports[exp]
-        assert x.spec.args["server_down"] == "deepseek-v4-pro-b300" and x.res.tp == 4 and x.res.gpus == 4
+        assert x.spec.args["server_down"] == "deepseek-v4-pro-b300", x.key
+        assert x.spec.args["source_backend"] == "vllm:deepseek-v4-flash-b300" and x.res.tp == 1 and x.res.gpus == 1
         assert "prefixes" not in x.spec.args and {d for d in x.deps if d.kind == "fit"} <= set(n.deps)
-        assert StepKey("weights", "deepseek-v4-flash") in x.deps and StepKey("weights", "deepseek-v4-flash") \
-            not in n.deps                                                # the decode loads no source
+        assert StepKey("weights", "deepseek-v4-flash") not in n.deps   # the decode loads no source
     text = "\n".join(plan_lines(dag))
-    assert "[deepseek-v4-pro-b300 DOWN]" in text
+    assert "[deepseek-v4-pro-b300 DOWN] [deepseek-v4-flash-b300 up]" in text
     assert not [i for i in dag.errors() if "beside" in i.where]
