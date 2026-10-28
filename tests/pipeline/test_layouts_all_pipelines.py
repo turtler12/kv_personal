@@ -81,12 +81,16 @@ def test_live_pipelines_plan(name: str, pod: str) -> None:
         assert fits and all([(a.gpus, a.tp) for a in n.res.layouts] == [(1, 1), (2, 2), (4, 4)] for n in fits)
 
 
-@pytest.mark.parametrize("pod", PODS)
+@pytest.mark.parametrize("pod", ["4x288"])   # the glm5.3-b300 server is 4 B300s
 def test_vllm_decoded_map_evals_hold_only_the_source(pod: str) -> None:
-    """A mapped eval decoding on a vLLM server plans the source + map on one GPU (the server holds the receiver)."""
+    """A mapped eval decoding on a vLLM server plans the source + map without tensor parallelism, in the memory the
+    server leaves per GPU (the server holds the receiver)."""
     dag = plan(load_context(ROOT / "glm-tok.toml", gpus=Gpus.parse(pod)))
     served = [n for n in dag.steps.values() if n.key.kind == "eval" and str(n.spec.args.get("backend", "")) ==
               "vllm:glm5.3-b300"]
     assert served
     for n in served:
-        assert (n.res.gpus, max(n.res.tp, 1)) == (1, 1), f"{n.key}: {n.res}"
+        assert max(n.res.tp, 1) == 1, f"{n.key}: {n.res}"
+    # GLM-4.7-Flash (~60 GB) beside GLM-5.3 at 0.90: a layer split over the memory the server leaves per GPU
+    assert {n.res.gpus for n in served} == {3}
+    assert not [i for i in dag.errors() if "beside" in i.where or "server" in i.where]

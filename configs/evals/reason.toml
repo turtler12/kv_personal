@@ -20,8 +20,8 @@ strip_before_instruction = false
 mode = "generate"
 format = "chat"
 sampling = "think"
-budget_first = 4096
-budget_retry = 16384
+budget_first = 16384
+budget_retry = "none"
 score_after_think = true
 
 [longreason]

@@ -487,9 +487,7 @@ class _Builder:
         if getattr(arm, "source_backend", None) is not None:   # the source prefills on its server: no weights here
             src = None
         if arm.backend.kind == "vllm":   # type: ignore[attr-defined]
-            if src is None:
-                return want, self.served_layout(arm, pair, want)
-            src, dec, tensor_parallel = None, src, False   # the server decodes: the source alone, one device
+            return want, self.served_layout(arm, pair, want)
         tokens = self._fit_tokens(src, dec, want, pair, tensor_parallel=tensor_parallel, fixed=fixed)
         if tokens < want:
             over = sum(1 for x in needs if x > tokens)
@@ -498,12 +496,27 @@ class _Builder:
         return tokens, self.gpus_for(src, dec, tokens, False, pair, tensor_parallel=tensor_parallel, fixed=fixed)
 
     def served_layout(self, arm: object, pair: PairConfig, tokens: int) -> Layout:
-        """The layout of an eval node whose arm decodes on a vLLM server: the HF source + map (no tensor parallel),
-        or one device for the rows + map when the source prefills on a server too."""
-        if getattr(arm, "source_backend", None) is not None or not arm.source:   # type: ignore[attr-defined]
+        """The layout of an eval node whose arm decodes on a vLLM server: the HF source + map as a layer split (no
+        tensor parallel) in the memory the server leaves on each GPU, or one device for the rows + map when the source
+        prefills on a server too."""
+        if arm.source_backend is not None or not arm.source:   # type: ignore[attr-defined]
             return Layout(1, (), (0,), 1.0, "rows + map")
-        return self.gpus_for(None, self.model(arm.source), tokens, False, pair, tensor_parallel=False,  # type: ignore[attr-defined]
-                             fixed=map_gpu_bytes(pair, arm))
+        src, srv, pod = self.model(arm.source), arm.backend.server, self.ctx.devices()   # type: ignore[attr-defined]
+        if pod.mem is not None and (len(srv.devices) > pod.count or self.model(srv.model).weight_gb * 1e9 >
+                                    srv.gpu_memory_utilization * pod.mem * len(srv.devices)):
+            self.issue("error", f"server {srv.name}", f"{srv.model} on {len(srv.devices)} GPUs does not fit this pod "
+                       f"({pod})")
+            return Layout(1, (), (0,), 1.0, "unplaced")
+        beside = pod if pod.mem is None else Gpus(pod.count, int(pod.mem * (1 - srv.gpu_memory_utilization)))
+        what = f"{src.name} beside {srv.name} infer @ {tokens}"
+        try:
+            lay = tp_layout(None, src, beside, tokens, train=False, degree="off", fixed=map_gpu_bytes(pair, arm),
+                            hf_config=lambda spec: self.ctx.cached(("hf_config", spec.name), lambda: _hf_config(spec)))
+        except (LayoutError, OSError, ValueError) as e:
+            self.issue("error", what, str(e))
+            return Layout(1, (), (0,), 1.0, "unplaced")
+        self.layouts.setdefault(what, f"{what}: {lay}")
+        return lay
 
     def _fit_tokens(self, src: ModelSpec | None, dec: ModelSpec, want: int, pair: PairConfig, *,
                     tensor_parallel: bool, fixed: float = 0.0) -> int:
