@@ -1,0 +1,16 @@
+# Qwen3.5-4B -> Qwen3.8-27B: reduced-rank stage-1 targets (stage1.target_rank), one knob vs canonical sup1k_s2_tok;
+# reason4 gsminf / longreason (thinking on) at 50 per bucket, mapped arm only (natives reused from reason4-qwen3.5-4b-q38).
+evals = ["gsminf", "longreason"]
+think = ["on"]
+pass = "screen"
+screen_n = 50
+
+[[jobs]]
+pair = "qwen3.5-4b__qwen3.8-27b"
+maps = ["sup1k_s2_tok_rank256"]
+arms = ["map:sup1k_s2_tok_rank256"]
+
+[speed]
+moments_device = "cpu"
+prefill_chunk = 8192
+moments_checkpoint_docs = 1000
