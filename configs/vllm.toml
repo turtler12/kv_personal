@@ -11,7 +11,7 @@
 model = "glm5.3"
 port = 8100
 devices = [0, 1, 2, 3]
-gpu_memory_utilization = 0.90
+gpu_memory_utilization = 0.88
 max_model_len = 204800
 inflight = 256
 shm_gb = 96
