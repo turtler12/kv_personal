@@ -3,7 +3,8 @@
 asks the server once (``/v1/completions``, one token, ``kvt_capture`` params), reads the rows file the connector's
 cache plugin writes (``kvt_vllm.layout.RowsFile``) and yields the adapter's RoPE-free slots range by range (an
 adapter whose cache keeps only some rows converts them itself, ``slots_from_rows``); token features read the embedding
-table, loaded alone from the checkpoint."""
+table, loaded alone from the checkpoint. :meth:`VllmSource.capture_stride` and :class:`VllmTeacher` give training rows
+(stride positions, final hidden states)."""
 
 from __future__ import annotations
 
@@ -27,7 +28,7 @@ if TYPE_CHECKING:
 
     from kvt.maps.artifact import SlotMap
 
-__all__ = ["CAPTURE_DIR", "VllmSource", "check_map", "embedding", "snapshot"]
+__all__ = ["CAPTURE_DIR", "VllmSource", "VllmTeacher", "check_map", "embedding", "snapshot"]
 
 CAPTURE_DIR = "capture"
 """Capture files under the server's run directory."""
@@ -108,6 +109,71 @@ def check_map(slot_map: SlotMap, captured: tuple[str, ...], spec: ModelSpec) -> 
                          f"cache plugin captures {list(captured)}); this map cannot take its source from vLLM")
 
 
+def _complete(server: VllmServer, http: httpx.Client, ids: list[int], params: dict[str, Any], user: str,
+              sleep: Callable[[float], None]) -> dict[str, Any]:
+    """The reply's ``kv_transfer_params`` of a one-token completion of ``ids`` carrying ``params`` (retried on
+    transport errors and 5xx)."""
+    import httpx
+
+    if len(ids) + 1 > server.max_model_len:
+        raise ValueError(f"{len(ids)} prompt tokens > max_model_len {server.max_model_len} of vLLM server "
+                         f"{server.name}")
+    body = {"model": server.model, "prompt": list(ids), "max_tokens": 1, "temperature": 0.0, "n": 1, "user": user,
+            "kv_transfer_params": params}
+    err, reply = None, None
+    for a in range(server.attempts):
+        try:
+            resp = http.post(f"{server.url}/v1/completions", json=body)
+        except httpx.TransportError as e:
+            err = f"{type(e).__name__}: {str(e)[:200]}"
+        else:
+            if resp.status_code == 200:
+                reply = resp.json()
+                break
+            err = f"HTTP {resp.status_code}: {resp.text[:300]}"
+            if resp.status_code < 500:
+                break
+        sleep(min(30.0, 2.0 ** a))
+    if reply is None:
+        raise RuntimeError(f"vLLM server {server.name}: {user} of {len(ids)} tokens failed: {err}")
+    return reply.get("kv_transfer_params") or {}
+
+
+def _wait_file(server: VllmServer, path: Path, wait_s: float, poll_s: float, sleep: Callable[[float], None]) -> Path:
+    """``path`` once the connector's writer renamed it into place; raises on its ``.err`` or after ``wait_s``."""
+    err = Path(str(path) + ".err")
+    end = time.monotonic() + wait_s
+    while not path.is_file():
+        if err.is_file():
+            text = err.read_text().strip()
+            err.unlink(missing_ok=True)
+            raise RuntimeError(f"vLLM server {server.name}: {path.name} failed: {text}")
+        if time.monotonic() > end:
+            raise TimeoutError(f"vLLM server {server.name}: no file {path} after {wait_s} s")
+        sleep(poll_s)
+    return path
+
+
+def _fresh_path(server: VllmServer) -> Path:
+    """A fresh file path in ``server``'s capture directory."""
+    out = paths.vllm_run_root() / server.name / CAPTURE_DIR
+    out.mkdir(parents=True, exist_ok=True)
+    return out / f"{os.getpid()}-{uuid.uuid4().hex[:12]}.safetensors"
+
+
+def _check_served(server: VllmServer, spec: ModelSpec, rec: dict[str, str], tp1: bool) -> None:
+    """Raise :class:`kvt.gen.vllm.ServerMismatch` unless ``rec`` serves ``spec``'s revision and tokenizer (and TP 1
+    when ``tp1``)."""
+    from kvt.gen.vllm import ServerMismatch
+    from kvt_vllm import tokenizer_sha
+
+    want = {"revision": spec.revision, "tokenizer": tokenizer_sha(_spec_tokenizer(spec)), **({"tp": "1"} if tp1 else {})}
+    diff = {k: (v, rec.get(k)) for k, v in want.items() if rec.get(k) != v}
+    if diff:
+        raise ServerMismatch(f"vLLM server {server.name} does not serve {spec.name} as kvt pins it (want, running): "
+                             f"{diff}")
+
+
 class VllmSource:
     """The source adapter surface of :func:`kvt.maps.bridge.mapped_prefix` / :class:`kvt.evals.arms.MappedPrefix` /
     :mod:`kvt.maps.tokfeat` on a running server of ``server``; the slot schema is the source adapter's cache spec.
@@ -154,9 +220,10 @@ class VllmSource:
     # -- the server
     def connect(self) -> dict[str, str]:
         """``served.json`` of the live server: this config and connector code (``kvt.gen.vllm.connect``), the source's
-        revision and tokenizer, a TP 1 server; else :class:`kvt.gen.vllm.ServerMismatch`."""
-        from kvt.gen.vllm import ServerMismatch, connect
-        from kvt_vllm import tokenizer_sha
+        revision and tokenizer, a TP 1 server unless the plugin's cache is ``replicated``; else
+        :class:`kvt.gen.vllm.ServerMismatch`."""
+        from kvt.gen.vllm import connect
+        from kvt_vllm import arch
 
         if self.http is None:
             import httpx
@@ -164,11 +231,8 @@ class VllmSource:
             self.http = httpx.Client(timeout=httpx.Timeout(7200.0, connect=30.0))
         rec = connect(self.server, self.http, check=self.check, sleep=self.sleep)
         if self.check:
-            want = {"revision": self.spec.revision, "tokenizer": tokenizer_sha(_spec_tokenizer(self.spec)), "tp": "1"}
-            diff = {k: (v, rec.get(k)) for k, v in want.items() if rec.get(k) != v}
-            if diff:
-                raise ServerMismatch(f"vLLM server {self.server.name} does not serve source {self.spec.name} as kvt "
-                                     f"pins it (want, running): {diff}")
+            _check_served(self.server, self.spec, rec,
+                          not getattr(arch.for_model_type(self.model_type), "replicated", False))
         self.served = rec
         return rec
 
@@ -194,40 +258,18 @@ class VllmSource:
 
     def _path(self) -> Path:
         """A fresh rows-file path in this server's capture directory."""
-        out = paths.vllm_run_root() / self.server.name / CAPTURE_DIR
-        out.mkdir(parents=True, exist_ok=True)
-        return out / f"{os.getpid()}-{uuid.uuid4().hex[:12]}.safetensors"
+        return _fresh_path(self.server)
 
-    def _ask(self, ids: list[int], path: Path) -> Path:
-        """Capture ``ids``' rows on the server into ``path``; returns it once written."""
+    def _ask(self, ids: list[int], path: Path, at: list[int] | None = None) -> Path:
+        """Capture ``ids``' rows on the server into ``path`` (``at``: a strided capture at those positions); returns it
+        once written."""
         if self.served is None:
             self.connect()
-        if len(ids) + 1 > self.server.max_model_len:
-            raise ValueError(f"source prefix of {len(ids)} tokens > max_model_len {self.server.max_model_len} of "
-                             f"vLLM server {self.server.name}")
-        body = {"model": self.server.model, "prompt": list(ids), "max_tokens": 1, "temperature": 0.0, "n": 1,
-                "user": f"capture/{path.stem}",
-                "kv_transfer_params": {"kvt_capture": str(path), "kvt_capture_n": len(ids)}}
-        import httpx
-
         assert self.http is not None
-        err, reply = None, None
-        for a in range(self.server.attempts):
-            try:
-                resp = self.http.post(f"{self.server.url}/v1/completions", json=body)
-            except httpx.TransportError as e:
-                err = f"{type(e).__name__}: {str(e)[:200]}"
-            else:
-                if resp.status_code == 200:
-                    reply = resp.json()
-                    break
-                err = f"HTTP {resp.status_code}: {resp.text[:300]}"
-                if resp.status_code < 500:
-                    break
-            self.sleep(min(30.0, 2.0 ** a))
-        if reply is None:
-            raise RuntimeError(f"vLLM server {self.server.name}: capture of {len(ids)} rows failed: {err}")
-        params = reply.get("kv_transfer_params") or {}
+        kv: dict[str, Any] = {"kvt_capture": str(path), "kvt_capture_n": len(ids)}
+        if at is not None:
+            kv["kvt_capture_at"] = list(at)
+        params = _complete(self.server, self.http, ids, kv, f"capture/{path.stem}", self.sleep)
         if params.get("kvt_capture") != str(path) or "kvt_capture_error" in params:
             raise RuntimeError(f"vLLM server {self.server.name} did not capture {len(ids)} rows: {params or 'no reply '
                                'params (is its connector this checkout?)'}")
@@ -235,19 +277,9 @@ class VllmSource:
 
     def _wait(self, path: Path) -> Path:
         """The file once the connector's writer renamed it into place; raises on its ``.err`` or after ``wait_s``."""
-        err = Path(str(path) + ".err")
-        end = time.monotonic() + self.wait_s
-        while not path.is_file():
-            if err.is_file():
-                text = err.read_text().strip()
-                err.unlink(missing_ok=True)
-                raise RuntimeError(f"vLLM server {self.server.name}: capture {path.name} failed: {text}")
-            if time.monotonic() > end:
-                raise TimeoutError(f"vLLM server {self.server.name}: no capture file {path} after {self.wait_s} s")
-            self.sleep(self.poll_s)
-        return path
+        return _wait_file(self.server, path, self.wait_s, self.poll_s, self.sleep)
 
-    def _open(self, path: Path, n: int) -> Any:
+    def _open(self, path: Path, n: int, names: tuple[str, ...] | None = None) -> Any:
         from kvt_vllm import code_digest
         from kvt_vllm.layout import RowsFile
 
@@ -256,7 +288,7 @@ class VllmSource:
         got = {"n": f.n, "revision": f.extra.get("revision"), "connector": f.extra.get("connector")}
         if self.check and got != want:
             raise RuntimeError(f"{path}: captured {got}, want {want}")
-        names = self.captured()
+        names = self.captured() if names is None else names
         for s in names:
             missing = [i for i in self.cache.slot(s).layers if not f.has(s, i)]
             if missing:
@@ -310,6 +342,46 @@ class VllmSource:
         finally:
             path.unlink(missing_ok=True)
 
+    def stride_slots(self) -> tuple[str, ...]:
+        """Slots :meth:`capture_stride` returns: every captured slot whose per-token rows the server computes (the
+        plugin's ``step_slots`` + ``block_slots`` when it has them)."""
+        from kvt_vllm import arch
+
+        plug = arch.for_model_type(self.model_type)
+        if not hasattr(plug, "step_slots"):
+            return self.captured()
+        ok = set(plug.step_slots) | set(getattr(plug, "block_slots", ()))
+        return tuple(s for s in self.captured() if s in ok)
+
+    def capture_stride(self, ids: Tensor | list[int], positions: Tensor | list[int],
+                       slots: tuple[str, ...] | None = None) -> Slots:
+        """The adapter's ``to_slots`` columns ``positions`` (increasing) of ``ids`` from one server capture: slot -> per
+        layer [1, p, w] on the input device, for ``slots`` (default :meth:`stride_slots`); the compressor states are
+        refused (their per-token rows never exist in vLLM's cache)."""
+        names = self.stride_slots() if slots is None else tuple(slots)
+        bad = [s for s in names if s not in self.stride_slots()]
+        if bad:
+            raise ValueError(f"{self.spec.name}: vLLM computes no per-token rows of {bad} (its cache holds only "
+                             f"their tails); capture_stride gives {list(self.stride_slots())}")
+        t = torch.as_tensor(ids)
+        seq = [int(x) for x in (t[0] if t.ndim == 2 else t).tolist()]
+        at = torch.as_tensor(positions).long().cpu()
+        if self._layout is None or not hasattr(self._layout, "slots_from_strided"):   # a cache keeping every row
+            got = self.capture_slots(torch.tensor([seq]))
+            return {s: [None if x is None else x[:, at.to(x.device)] for x in got[s]] for s in names}
+        path = self._path()
+        try:
+            self._ask(seq, path, at.tolist())
+            f = self._open(path, len(seq), names)
+            self.captures += 1
+            rows = {s: [f.get(s, i, 0, f.n) for i in range(self.cache.n_layers)] for s in names}
+            got = self._layout.slots_from_strided(rows, len(seq), at)
+            f.close()
+        finally:
+            path.unlink(missing_ok=True)
+        dev = self.input_device
+        return {s: [None if x is None else x.to(dev) for x in got[s]] for s in names}
+
     def capture_slots(self, ids: Tensor, *, stride: int = 1, chunk: int | None = None) -> Slots:
         """The base-class contract (``chunk`` is the server's business)."""
         n = max(1, int(ids.shape[-1]))
@@ -343,3 +415,65 @@ class VllmSource:
             self.http.close()
             self.http = None
 
+
+class VllmTeacher:
+    """A model's final hidden states (its output embedding's input) from one prefill on a running server of
+    ``server`` (``kvt_hidden``: the connector's runner hook saves them; no logits computed)."""
+
+    def __init__(self, server: VllmServer, spec: ModelSpec, *, client: httpx.Client | None = None, check: bool = True,
+                 poll_s: float = 0.05, wait_s: float = 1800.0) -> None:
+        if server.model != spec.name:
+            raise ValueError(f"vLLM server {server.name} serves {server.model}, not {spec.name}")
+        self.server, self.spec, self.check = server, spec, check
+        self.http, self._own = client, client is None
+        self.poll_s, self.wait_s = poll_s, wait_s
+        self.served: dict[str, str] | None = None
+        self.sleep: Callable[[float], None] = time.sleep
+
+    def connect(self) -> dict[str, str]:
+        """``served.json`` of the live server: this config and connector code, ``spec``'s revision and tokenizer."""
+        from kvt.gen.vllm import connect
+
+        if self.http is None:
+            import httpx
+
+            self.http = httpx.Client(timeout=httpx.Timeout(7200.0, connect=30.0))
+        rec = connect(self.server, self.http, check=self.check, sleep=self.sleep)
+        if self.check:
+            _check_served(self.server, self.spec, rec, False)
+        self.served = rec
+        return rec
+
+    def hidden(self, ids: Tensor | list[int], start: int) -> Tensor:
+        """Final hidden states [len(ids) - start, hidden] (bf16, CPU) at prompt positions [start, len(ids))."""
+        from kvt_vllm import code_digest
+        from kvt_vllm.layout import load_hidden
+
+        t = torch.as_tensor(ids)
+        seq = [int(x) for x in (t[0] if t.ndim == 2 else t).tolist()]
+        if not 0 <= start < len(seq):
+            raise ValueError(f"hidden-state start {start} outside a {len(seq)}-token prompt")
+        if self.served is None:
+            self.connect()
+        assert self.http is not None
+        path = _fresh_path(self.server)
+        try:
+            params = _complete(self.server, self.http, seq, {"kvt_hidden": str(path), "kvt_hidden_start": int(start)},
+                               f"hidden/{path.stem}", self.sleep)
+            if params.get("kvt_hidden") != str(path):
+                raise RuntimeError(f"vLLM server {self.server.name} did not save hidden states: {params or 'no reply '
+                                   'params (is its connector this checkout?)'}")
+            x, meta = load_hidden(_wait_file(self.server, path, self.wait_s, self.poll_s, self.sleep))
+        finally:
+            path.unlink(missing_ok=True)
+        want = {"start": start, "n": len(seq), "revision": self.spec.revision, "connector": code_digest()}
+        got = {"start": meta["start"], "n": meta["n"], "revision": meta["extra"].get("revision"),
+               "connector": meta["extra"].get("connector")}
+        if self.check and got != want:
+            raise RuntimeError(f"{path}: hidden states of {got}, want {want}")
+        return x
+
+    def close(self) -> None:
+        if self._own and self.http is not None:
+            self.http.close()
+            self.http = None

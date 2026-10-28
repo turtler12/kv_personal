@@ -102,6 +102,37 @@ command with `--server deepseek-v4-flash-b300` and the `dsv4-tok` steps). Its ca
 and the block rows, so (a) compares those positions (`VllmSource.kept`); `csa_index`, which vLLM stores as fp8, gets its
 own FLAGGED table (a') whose floor is the larger of HF's noise and the fp8 round trip of the HF rows.
 
+## Training rows on vLLM (`train_gate.py`, DeepSeek-V4)
+
+Stage-1 rows and the stage-2 teacher can come from a vLLM server: `VllmSource.capture_stride(ids, positions)` (the
+sliding rows read in each prefill step at the stride positions, every closed block at the end; no compressor states,
+which vLLM never holds per token) and `VllmTeacher(server, spec).hidden(ids, start)` (the final hidden states, the
+output head's input, saved by the connector's runner hook; no prompt logprobs). The gate compares both with HF on 2-4
+stage-1 docs / stage-2 examples of a map recipe: per slot and layer the stride-row NRMSE vs HF's noise (chunk 1024 vs
+2048; embeddings re-rounded once), `csa_index` (fp8 on vLLM) FLAGGED against max(noise, fp8 round trip); per example
+the mean per-token KL(HF teacher || vLLM teacher) through the HF output head vs the KL of the two HF noise variants.
+Each within `--ratio` (2) or the gate exits 1; `train_gate.json` in `--out` holds every number. Same env as
+`source_gate.py`.
+
+```
+cd $CODE; source scripts/env.sh; KVT=/root/kvt/_hot/venv/bin/python; G=/dev/shm/kvt_vllm/gates/train
+ARGS="--pair deepseek-v4-flash__deepseek-v4-pro --map sup1k_tad_tok --docs 2 --examples 2 --max-tokens 32768"
+# Flash (stats source rows): its server on GPU 0, HF Flash on GPU 1, one process
+scripts/vllm_serve.sh start deepseek-v4-flash-b300
+CUDA_VISIBLE_DEVICES=1 $KVT kvt_vllm/gates/train_gate.py $ARGS --model source --server deepseek-v4-flash-b300 \
+  --devices cuda:0 --out $G/flash
+scripts/vllm_serve.sh stop deepseek-v4-flash-b300
+# Pro (stats targets + teacher): the TP 4 server owns all 4 GPUs, so HF Pro runs first and stores its side
+$KVT kvt_vllm/gates/train_gate.py $ARGS --model receiver --server deepseek-v4-pro-b300 --phase hf \
+  --devices cuda:0,cuda:1,cuda:2,cuda:3 --out $G/pro                       # -> $G/pro/hf.pt
+scripts/vllm_serve.sh start deepseek-v4-pro-b300
+CUDA_VISIBLE_DEVICES= $KVT kvt_vllm/gates/train_gate.py $ARGS --model receiver --server deepseek-v4-pro-b300 \
+  --phase vllm --out $G/pro                       # KL on the CPU (output head read from the checkpoint)
+```
+
+Without stage-2 answers on hot, `--examples-from docs` takes each doc's last `--cont` (512) tokens as the
+continuation. A Pro server started before this connector code must be restarted (`served.json` connector digest).
+
 ### Adding a source model
 
 Give its `kvt_vllm.arch` cache plugin a `capture(kv_caches, slots)` returning the kvt source adapter's slots before the

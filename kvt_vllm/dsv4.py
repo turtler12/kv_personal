@@ -335,6 +335,13 @@ class Dsv4:
     keys)."""
     quantised = ("csa_index",)
     """Captured slots vLLM stores below bf16 (source gates report them apart)."""
+    replicated = True
+    """Every TP rank holds every row (one K=V head): a server of any TP degree captures, rank 0 writes."""
+    step_slots = ("swa", "swa_main")
+    """Captured slots a finished request keeps only inside the window: a strided capture reads them in the prefill step
+    that writes them (``Dsv4Cache.step_rows``)."""
+    block_slots = ("csa", "csa_index", "hca")
+    """Captured slots the cache keeps whole (every closed block)."""
 
     def save(self, path: str | Path, rows: Mapping[str, Sequence[Tensor | None]], *,
              extra: Mapping[str, str] | None = None) -> int:
@@ -587,21 +594,42 @@ class Dsv4Cache:
         kinds = "".join("s" if r == 1 else "c" if overlap(r) else "h" for r in self.rates)
         save_dsv4(path, tensors, kinds, {"dump": "vllm"})
 
-    def capture(self, kv_caches: Mapping[str, Tensor], slots: Sequence[Tensor]) -> dict[str, list[Tensor | None]]:
+    def capture(self, kv_caches: Mapping[str, Tensor], slots: Sequence[Tensor],
+                kinds: Sequence[str] | None = None) -> dict[str, list[Tensor | None]]:
         """A finished source request's rows at token ``slots`` (positions [0, n)) as kvt's ``cache_rows``: what
         :meth:`dump` saves (sliding tail, every closed block, dequantised indexer keys, states without ``ape``), slot ->
-        per layer [m, width] on CPU (the cache is replicated: any rank's rows are whole)."""
+        per layer [m, width] on CPU (the cache is replicated: any rank's rows are whole); ``kinds``: file kinds only."""
         n = int(slots[0].shape[0])
-        kinds = "".join("s" if r == 1 else "c" if overlap(r) else "h" for r in self.rates)
+        kinds_of = "".join("s" if r == 1 else "c" if overlap(r) else "h" for r in self.rates)
         out: dict[str, list[Tensor | None]] = {}
         for name, kv in kv_caches.items():
             kind, i, g = self.layers[name]
-            slot = _slot_of(kind, kinds[i], SLOTS[kind])
-            if slot is None:
+            slot = _slot_of(kind, kinds_of[i], SLOTS[kind])
+            if slot is None or (kinds is not None and kind not in kinds):
                 continue
             m = self._need(kind, i, n)
             pos = torch.arange(m) * self.rates[i] if kind in ("kv", "index") else torch.arange(n - m, n)
             c = cells(kv)
             x = self._get_rows(kind, i, c, self._cells(kind, i, slots[g].cpu(), 0, pos).to(c.device), pos)
             out.setdefault(slot, [None] * self.n_layers)[i] = x.cpu()
+        return out
+
+    def block_rows(self, kv_caches: Mapping[str, Tensor], slots: Sequence[Tensor]) -> dict[str, list[Tensor | None]]:
+        """:meth:`capture` of the slots the cache keeps whole (``Dsv4.block_slots``: closed blocks, indexer keys)."""
+        return self.capture(kv_caches, slots, kinds=("kv", "index"))
+
+    def step_rows(self, kv_caches: Mapping[str, Tensor], slots: Sequence[Tensor], positions: Tensor
+                  ) -> dict[str, list[Tensor | None]]:
+        """Sliding rows (``swa`` / ``swa_main``, RoPE'd as stored) at ``positions`` [p] whose token slots per cache
+        group are ``slots`` [p]; read right after the step that wrote them, slot -> per layer [p, width] on CPU."""
+        kinds_of = "".join("s" if r == 1 else "c" if overlap(r) else "h" for r in self.rates)
+        pos = torch.as_tensor(positions).long().cpu()
+        out: dict[str, list[Tensor | None]] = {}
+        for name, kv in kv_caches.items():
+            kind, i, g = self.layers[name]
+            if kind != "swa":
+                continue
+            c = cells(kv)
+            x = self._get_rows(kind, i, c, slots[g].cpu().to(c.device), pos)
+            out.setdefault(_slot_of(kind, kinds_of[i], SLOTS[kind]), [None] * self.n_layers)[i] = x.cpu()
         return out

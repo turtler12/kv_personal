@@ -21,7 +21,8 @@ PLUGINS: Mapping[str, str] = {
 class CacheLayout(Protocol):
     """vLLM side of one plugin, bound to a model config: registers the worker's KV caches, fills a request's blocks
     from a file, dumps a request's rows, captures a source's rows. Optional ``bind(modules, block_sizes)`` (before
-    ``register``): the model's layers by prefix and each cache layer's block size in tokens."""
+    ``register``): the model's layers by prefix and each cache layer's block size in tokens; optional strided capture
+    (plugin ``step_slots``): ``step_rows(kv_caches, slots, positions)`` after each step, ``block_rows`` at the end."""
 
     def register(self, kv_caches: Mapping[str, Tensor], group_of: Mapping[str, int]) -> None: ...
 
@@ -39,7 +40,7 @@ class CacheLayout(Protocol):
 
 class Plugin(Protocol):
     """``kvt_kinds`` = kvt adapter kinds it writes, ``model_types`` = HF model types it fills; ``served`` = the
-    cache provenance rows record."""
+    cache provenance rows record. Optional: ``replicated`` (every TP rank holds every row: captures at any TP)."""
 
     name: str
     kvt_kinds: tuple[str, ...]

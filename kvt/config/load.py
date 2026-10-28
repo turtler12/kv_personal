@@ -741,7 +741,8 @@ def fastest_backend(role: FastestRole, model: ModelSpec, servers: Mapping[str, V
         if role == "source":
             if not getattr(plugin, "captured", ()):
                 return "hf", f"kvt_vllm plugin {plugin.name} captures no source rows"
-            mine = [n for n in mine if servers[n].tp == 1]
+            if not getattr(plugin, "replicated", False):   # a replicated cache captures at any TP degree
+                mine = [n for n in mine if servers[n].tp == 1]
             if not mine:
                 return "hf", f"no TP 1 vLLM server of {model.name} (source capture needs TP 1)"
     if len(mine) > 1:

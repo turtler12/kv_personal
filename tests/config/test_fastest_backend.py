@@ -1,6 +1,7 @@
 """Backend ``"fastest"``: a configs/vllm.toml server of the model that fits the role (mapped: a cache plugin;
-source: a capturing plugin on TP 1; natives: any), else hf; resolved at pair / pipeline load from configs alone, key-
-neutral, ambiguous servers refused; plans list every generate-eval backend and the hf ones "fastest" would move."""
+source: a capturing plugin on TP 1, any TP for a replicated cache; natives: any), else hf; resolved at pair /
+pipeline load from configs alone, key-neutral, ambiguous servers refused; plans list every generate-eval backend and
+the hf ones "fastest" would move."""
 
 from __future__ import annotations
 
@@ -52,6 +53,17 @@ def test_roles_fit_their_servers(cfg_root: Path) -> None:
         L.fastest_backend("mapped", b, {**srv, "b2": replace(srv["b"], name="b2")})
     with pytest.raises(s.ConfigError, match="answers take hf or openrouter"):
         L.fastest_backend("answers", b, srv)
+
+
+def test_a_replicated_cache_captures_its_source_at_any_tp(cfg_root: Path) -> None:
+    """DeepSeek-V4 (``dsv4``: every TP rank holds every row) captures on a TP 4 server; other plugins need TP 1."""
+    b = L.load_model("tiny-b", root=cfg_root)
+    v4 = replace(b, name="v4", adapter="dsv4")
+    srv = {"v4": s.VllmServer(name="v4", model="v4", port=1, devices=(0, 1, 2, 3), gpu_memory_utilization=0.5,
+                              max_model_len=8, inflight=1, shm_gb=1, build_chunk=8, attempts=1)}
+    assert L.fastest_backend("source", v4, srv)[0] == "vllm:v4"
+    tp4 = {"b": replace(srv["v4"], name="b", model="tiny-b")}
+    assert L.fastest_backend("source", b, tp4)[0] == "hf"
 
 
 def test_pair_fastest_resolves_at_load_and_is_key_neutral(cfg_root: Path) -> None:

@@ -11,6 +11,7 @@ import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import torch
 from torch import Tensor
@@ -19,6 +20,8 @@ FORMAT = "kvt-vllm-kv-v1"
 """Format tag of an exported cache file (safetensors metadata ``format``)."""
 ROWS_FORMAT = "kvt-vllm-rows-v1"
 """Format tag of a captured-rows file (:func:`save_rows`)."""
+HIDDEN_FORMAT = "kvt-vllm-hidden-v1"
+"""Format tag of a final-hidden-states file (``save_hidden``)."""
 FP8_MAX = 448.0
 """Largest finite float8 e4m3fn magnitude (vLLM's indexer scale divisor; a true constant)."""
 QUANT_BLOCK = 128
@@ -301,3 +304,28 @@ class RowsFile:
 
     def close(self) -> None:
         self._f = None   # type: ignore[assignment]
+
+
+# ------------------------------------------------------------------------------------------------- hidden states
+def save_hidden(path: str | Path, hidden: Tensor, *, start: int, n: int, extra: Mapping[str, str] | None = None) -> None:
+    """Write a request's final hidden states [n - start, d] (prompt positions [start, n)) atomically."""
+    from safetensors.torch import save_file
+
+    if int(hidden.shape[0]) != n - start:
+        raise ValueError(f"{hidden.shape[0]} hidden rows for prompt positions [{start}, {n})")
+    meta = {"format": HIDDEN_FORMAT, "start": str(start), "n": str(n), "extra": json.dumps(dict(extra or {}))}
+    path = Path(path)
+    tmp = path.with_name(path.name + f".tmp{os.getpid()}")
+    save_file({"hidden": hidden.contiguous()}, str(tmp), metadata=meta)
+    os.replace(tmp, path)
+
+
+def load_hidden(path: str | Path) -> tuple[Tensor, dict[str, Any]]:
+    """(hidden [n - start, d], {"start", "n", "extra"}) of a :func:`save_hidden` file."""
+    from safetensors import safe_open
+
+    with safe_open(str(path), framework="pt", device="cpu") as f:
+        m = f.metadata() or {}
+        if m.get("format") != HIDDEN_FORMAT:
+            raise ValueError(f"{path}: not a {HIDDEN_FORMAT} file (format {m.get('format')!r})")
+        return f.get_tensor("hidden"), {"start": int(m["start"]), "n": int(m["n"]), "extra": json.loads(m["extra"])}

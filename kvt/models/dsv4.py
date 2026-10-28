@@ -697,6 +697,24 @@ class Dsv4Adapter(ModelAdapter):
                 out[name][i] = z
         return out
 
+    def slots_from_strided(self, rows: Mapping[str, Sequence[Tensor | None]], n: int, positions: Tensor) -> Slots:
+        """``to_slots`` columns ``positions`` [p] of an ``n``-token prefix from a strided capture: sliding rows at
+        exactly ``positions`` (RoPE stripped in float32), block slots as :meth:`slots_from_rows`; no states."""
+        cols = torch.as_tensor(positions).long().cpu()
+        bad = sorted(set(rows) - {SWA, SWA_MAIN, CSA_KV, CSA_INDEX, HCA_KV})
+        if bad:
+            raise ValueError(f"DeepSeek-V4: a strided capture holds no per-token rows of {bad}")
+        out = self.slots_from_rows({s: per for s, per in rows.items() if s not in (SWA, SWA_MAIN)}, n, cols)
+        for name in (SWA, SWA_MAIN):
+            for i, x in enumerate(rows.get(name, ())):
+                if x is None:
+                    continue
+                if int(x.shape[0]) != len(cols):
+                    raise ValueError(f"layer {i} slot {name}: {x.shape[0]} strided rows for {len(cols)} positions")
+                y = x[None].to(self.layer_devices[i], self.dtype)
+                out[name][i] = self._rope(y, cols, ROPE_KIND[self.lay.types[i]], inverse=True).to(self.dtype)
+        return out
+
     @classmethod
     def layout_only(cls, spec: ModelSpec, device: str = "cpu") -> Dsv4Adapter:
         """Base-class contract: config, slot geometry and the rotary module, no weights (``from_slots`` returns
