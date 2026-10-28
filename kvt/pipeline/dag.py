@@ -40,6 +40,7 @@ from kvt.config.schema import (
     VllmServer,
 )
 from kvt.models.placement import (
+    GB,
     Degree,
     Gpus,
     Layout,
@@ -507,7 +508,8 @@ class _Builder:
             self.issue("error", f"server {srv.name}", f"{srv.model} on {len(srv.devices)} GPUs does not fit this pod "
                        f"({pod})")
             return Layout(1, (), (0,), 1.0, "unplaced")
-        beside = pod if pod.mem is None else Gpus(pod.count, int(pod.mem * (1 - srv.gpu_memory_utilization)))
+        beside = pod if pod.mem is None else Gpus(pod.count, int(pod.mem * (1 - srv.gpu_memory_utilization)
+                                                                - srv.headroom_gb * GB))
         what = f"{src.name} beside {srv.name} infer @ {tokens}"
         try:
             lay = tp_layout(None, src, beside, tokens, train=False, degree="off", fixed=map_gpu_bytes(pair, arm),
