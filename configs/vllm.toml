@@ -17,6 +17,7 @@ inflight = 256
 shm_gb = 96
 build_chunk = 4096
 attempts = 4
+headroom_gb = 0.0   # its mapped steps run alone beside it (no hf natives): the 4-GPU source split needs the slack
 
 # GLM-4.7-Flash as a mapped arm's SOURCE (source_backend, capture only) on one H200 (GPU 1; capture needs TP 1 and no
 # prefix caching): bf16 weights ~60 GB, the bf16 MLA cache ~54 KB per token. GPU 0 stays free for the HF source of
