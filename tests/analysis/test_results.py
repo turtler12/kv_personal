@@ -74,6 +74,20 @@ def test_retry_merge_and_score_join(tmp_path: Path) -> None:
     assert "c" not in av.values and av.pending == 2 and av.retry_pending == 0   # c waits for its retry row
 
 
+def test_out_of_budget_rows_are_final_without_a_retry_budget(tmp_path: Path) -> None:
+    """Thinking-off generate evals have no ``budget_retry``: a length-cut first pass never waits for a retry."""
+    spec = EVALS.evals["ruler@off"]
+    assert spec.budget_retry is None
+    arm = native("qwen3-4b", "native:receiver")
+    base = write_result(tmp_path, spec, arm, MODELS, [row("a", text="A1", finish="length"), row("b", text="B1")])
+    write_scores(base, "ruler@v1", [_score(row("a", text="A1", finish="length"), False), _score(row("b", text="B1"), True)])
+    strict = replace(RULES, plot=replace(RULES.plot, require_retry_complete=True))
+    for rules in (RULES, strict):
+        av = values(spec, arm, wanted=["a", "b"], models=MODELS, rules=rules, bench_version=BENCH_VERSION,
+                    root=tmp_path)
+        assert av.values == {"a": 0.0, "b": 1.0} and av.retry_pending == 0 and av.pending == 0
+
+
 def test_stale_text_is_not_matched(tmp_path: Path) -> None:
     spec = EVALS.evals["zebralogic@on"]
     arm = native("qwen3-4b", "native:receiver")
