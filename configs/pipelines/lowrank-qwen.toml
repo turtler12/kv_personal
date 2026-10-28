@@ -16,3 +16,4 @@ arms = ["map:sup1k_s1_tok", "map:sup1k_s1_tok_jd1024", "map:sup1k_s1_tok_jd2048"
 moments_device = "cpu"
 prefill_chunk = 8192
 moments_checkpoint_docs = 1000
+moments_batch_docs = 14   # file-backed host sums ($KVT_MOMENTS_MMAP): each host add sweeps all 306 GB, so batch docs
