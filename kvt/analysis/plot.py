@@ -2,8 +2,8 @@
 paired statistics on the items common to the compared arms (``-withbreakdown``: one sub-group per ``plot_split`` value).
 
 :func:`build_table` computes every number, :func:`write_csv` writes the tidy table and :func:`draw` renders the PNG
-from that CSV only; :func:`render_by_length` draws score vs prefill length and :func:`render_by_bucket` score vs each
-split eval's ``plot_split`` category.
+from that CSV only; the line plots :func:`render_by_length` (score vs prefill length) and :func:`render_by_bucket` (score
+vs each split eval's ``plot_split`` category) draw one panel per eval and colour lines by arm (:data:`LINE_ROLES`).
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ import re
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from kvt.analysis.results import ArmValues, ItemList, pairing, values
 from kvt.analysis.stats import ClusterBoot, Stat
@@ -52,9 +52,17 @@ QONLY_COLOR = "#404040"
 BUCKET_EDGES = tuple(round(1024 * 2 ** (k + 0.5)) for k in range(11))  # 1.4k ... 1.4M: by-length start buckets between
 #   the power-of-2 nominal lengths (RULER 4k / 8k / 16k each fall inside one bucket)
 BY_LENGTH_MIN_N = 15   # items per by-length point: smaller buckets merge with a neighbour (or drop)
-BY_LENGTH_EVALS = {"ruler": "#0072B2", "mrcr": "#D55E00", "locomo": "#009E73", "quality_chat": "#CC79A7",
-                   "longbench2_chat": "#E69F00", "gsminf": "#44AA99", "longreason": "#882255",
-                   "docmath": "#999933"}   # by-length dataset families (plot order) -> Okabe-Ito / Tol colour
+BY_LENGTH_EVALS = ("ruler", "mrcr", "locomo", "quality_chat", "longbench2_chat", "gsminf", "longreason",
+                   "docmath")   # by-length dataset families, in panel order
+LINE_SOURCE = "#0072B2"     # line plots (by-length, -bybucket): source native blue
+LINE_RECEIVER = "#C0392B"   # receiver native red
+LINE_MAP = "#7B3294"        # map purple
+LINE_MAP_SHADES = (LINE_MAP, "#B07CC6", "#40004B", "#D5B3E0")   # 1st / 2nd / ... map arm of a figure
+LINE_QONLY = "#808080"      # receiver no-context mid grey (dashed; chance is CHANCE_COLOR solid)
+LINE_EXTRA = "#404040"      # another model's native, a control: dark grey
+LINE_ROLES = {"source": (LINE_SOURCE, ":", "o"), "receiver": (LINE_RECEIVER, "--", "o"),
+              "qonly": (LINE_QONLY, "--", "v"), "extra": (LINE_EXTRA, ":", "^"),
+              "control": (LINE_EXTRA, "-.", "x")}   # role -> (colour, line style, marker); maps: _arm_lines
 
 
 def by_length_family(dataset: str) -> str | None:
@@ -1002,9 +1010,44 @@ def render_by_bucket(split: Table, out: Path) -> Path | None:
     return draw_by_bucket(write_csv(dataclasses.replace(split, groups=groups), out.with_suffix(".csv")), out)
 
 
-BY_BUCKET_STYLE = {"source": (":", "o"), "receiver": ("--", "o"), "map": ("-", "s"), "control": ("-", "x"),
-                   "extra": (":", "^"), "qonly": ("-.", "v")}   # role -> (line style, marker) on the -bybucket plot
-BY_BUCKET_COLS = 4   # panels per row
+LINE_COLS = 4   # panels per row of the line plots
+MAP_MARKERS = ("o", "s", "^", "D", "v", "P")  # one per map arm of a line plot
+
+
+def _arm_lines(rows: Sequence[Mapping[str, str]]) -> dict[str, tuple[str, str, str]]:
+    """arm -> (colour, line style, marker) of a line plot's rows: :data:`LINE_ROLES` by role; map arms solid in
+    :data:`LINE_MAP_SHADES` with :data:`MAP_MARKERS` (first-seen order); chance rows have none."""
+    out: dict[str, tuple[str, str, str]] = {}
+    maps = 0
+    for r in rows:
+        if r["arm"] in out or r["role"] == "chance":
+            continue
+        if r["role"] == "map":
+            out[r["arm"]] = (LINE_MAP_SHADES[maps % len(LINE_MAP_SHADES)], "-", MAP_MARKERS[maps % len(MAP_MARKERS)])
+            maps += 1
+        else:
+            out[r["arm"]] = LINE_ROLES.get(r["role"], LINE_ROLES["extra"])
+    return out
+
+
+def _panels(n: int, height: float) -> tuple[Any, Any]:
+    """(figure, axes grid) of ``n`` line-plot panels, :data:`LINE_COLS` per row (unused cells hidden)."""
+    import matplotlib.pyplot as plt
+
+    ncols = min(n, LINE_COLS)
+    nrows = math.ceil(n / ncols)
+    fig, axes = plt.subplots(nrows, ncols, figsize=(3.9 * ncols + 2.6, height * nrows + 0.6), squeeze=False)
+    for ax in axes.flat[n:]:
+        ax.set_visible(False)
+    for ax in axes[:, 0]:
+        ax.set_ylabel("score")
+    for ax in axes.flat[:n]:
+        ax.set_ylim(0, 1.0)
+        ax.yaxis.grid(True, color="#dddddd", linewidth=0.6, zorder=0)
+        ax.set_axisbelow(True)
+        for side in ("top", "right"):
+            ax.spines[side].set_visible(False)
+    return fig, axes
 
 
 def _bucket_series(rows: Sequence[Mapping[str, str]]) -> tuple[str, list[str], dict[str, str], dict[str, int],
@@ -1033,8 +1076,8 @@ def _bucket_series(rows: Sequence[Mapping[str, str]]) -> tuple[str, list[str], d
 
 def draw_by_bucket(csv_path: Path, out: Path) -> Path:
     """Render the ``-bybucket`` PNG from its CSV: one panel per split eval, score vs category (rank order) with one line
-    per arm (the bar plot's colours and labels), 95% CI error bars, n per category on the ticks; an arm without a
-    category leaves a gap."""
+    per arm (:func:`_arm_lines` colours, the table's labels), 95% CI error bars, n per category on the ticks; an arm
+    without a category leaves a gap."""
     import matplotlib
 
     matplotlib.use("Agg")
@@ -1045,24 +1088,21 @@ def draw_by_bucket(csv_path: Path, out: Path) -> Path:
     evals: dict[str, list[dict[str, str]]] = {}
     for r in rows:
         evals.setdefault(r["eval"], []).append(r)
-    ncols = min(len(evals), BY_BUCKET_COLS)
-    nrows = math.ceil(len(evals) / ncols)
-    fig, axes = plt.subplots(nrows, ncols, figsize=(3.9 * ncols + 2.6, 3.7 * nrows), squeeze=False)
+    style = _arm_lines(rows)
+    fig, axes = _panels(len(evals), 3.7)
     legend: dict[str, Line2D] = {}
     for ax, rs in zip(axes.flat, evals.values(), strict=False):
         label, cats, shown, ns, arms = _bucket_series(rs)
-        for j, series in enumerate(arms.values()):
+        for j, (arm, series) in enumerate(arms.items()):
             first = next(r for r in series if r is not None)
             role = first["role"]
-            ls, mk = BY_BUCKET_STYLE.get(role, ("-", "o"))
-            col = first["edge"] if first["color"] in ("white", "#ffffff", "none") else first["color"]
+            col, ls, mk = style[arm]
             face = "white" if role == "source" else col
             dodge = 0.05 * (j - (len(arms) - 1) / 2)   # arms on one category do not hide each other's CIs
             xs = [k + dodge for k in range(len(cats))]
             ys = [float(r["mean"]) if r is not None and r["mean"] else math.nan for r in series]
-            ax.plot(xs, ys, ls, color=col, marker=mk, markersize=5, markerfacecolor=face,
-                    markeredgecolor=first["edge"], linewidth=2.0 if role == "map" else 1.4, label=first["label"],
-                    zorder=4 if role == "map" else 3)
+            ax.plot(xs, ys, ls, color=col, marker=mk, markersize=5, markerfacecolor=face, markeredgecolor=col,
+                    linewidth=2.2 if role == "map" else 1.4, label=first["label"], zorder=4 if role == "map" else 3)
             for x, y, r in zip(xs, ys, series, strict=True):
                 if r is None or math.isnan(y):
                     continue
@@ -1073,8 +1113,8 @@ def draw_by_bucket(csv_path: Path, out: Path) -> Path:
                     ax.annotate(f"n={r['n']}/{r['N']}", (x, y), fontsize=6, color="#555555", xytext=(4, 3),
                                 textcoords="offset points", zorder=5)
             legend.setdefault(first["label"], Line2D([0], [0], linestyle=ls, color=col, marker=mk, markersize=5,
-                                                     markerfacecolor=face, markeredgecolor=first["edge"],
-                                                     linewidth=1.4, label=first["label"]))
+                                                     markerfacecolor=face, markeredgecolor=col,
+                                                     linewidth=2.2 if role == "map" else 1.4, label=first["label"]))
         chance = {r["category"]: float(r["mean"]) for r in rs if r["role"] == "chance" and r["mean"]}
         if len(set(chance.values())) == 1:
             ax.axhline(next(iter(chance.values())), color=CHANCE_COLOR, linewidth=1.2, zorder=1)
@@ -1085,16 +1125,7 @@ def draw_by_bucket(csv_path: Path, out: Path) -> Path:
             legend.setdefault("chance", Line2D([0], [0], color=CHANCE_COLOR, linewidth=1.2, label="chance"))
         ax.set_xticks(range(len(cats)), [f"{shown[c]}\nn={ns[c]}" for c in cats], fontsize=8.5)
         ax.set_xlim(-0.4, len(cats) - 0.6)
-        ax.set_ylim(0, 1.0)
         ax.set_title(label, loc="left", fontsize=10)
-        ax.yaxis.grid(True, color="#dddddd", linewidth=0.6, zorder=0)
-        ax.set_axisbelow(True)
-        for side in ("top", "right"):
-            ax.spines[side].set_visible(False)
-    for ax in axes.flat[len(evals):]:
-        ax.set_visible(False)
-    for ax in axes[:, 0]:
-        ax.set_ylabel("score")
     fig.suptitle(title, x=0.01, ha="left", fontsize=11)
     fig.legend(handles=list(legend.values()), loc="upper left", bbox_to_anchor=(1.0, 0.95), frameon=False,
                fontsize=8.5, title="95% CI; n = items per category", title_fontsize=8)
@@ -1106,7 +1137,6 @@ def draw_by_bucket(csv_path: Path, out: Path) -> Path:
     return out
 
 
-MAP_MARKERS = ("o", "s", "^", "D", "v", "P")  # one per map of a pair on the by-length figures
 BY_LENGTH_FIELDS = ("pair", "source", "receiver", "window", "eval", "dataset", "name", "arm", "role", "trained",
                     "bucket", "x", "n", "mean", "lo", "hi")
 
@@ -1117,22 +1147,28 @@ def by_length_path(out: Path) -> Path:
 
 
 def by_length_rows(table: Table) -> list[dict[str, object]]:
-    """One row per (pair, by-length eval, arm drawn there, bucket): the map, receiver and source natives."""
+    """One row per (pair, by-length eval, arm drawn there, bucket): the maps, receiver and source natives, receiver
+    no-context; + the eval's ``chance`` per bucket."""
     labels = [g.label for g in table.groups]
     rows: list[dict[str, object]] = []
     for pair, (source, receiver, window) in table.pairs.items():
         for g in table.groups:
             xs = g.buckets.get(receiver, {})
             name = g.label if labels.count(g.label) == 1 else f"{g.label} ({'think' if g.reasoning else 'no think'})"
-            for b in g.bars:
+            head = {"pair": pair, "source": table.names.get(source, source),
+                    "receiver": table.names.get(receiver, receiver), "window": window, "eval": g.eval_id,
+                    "dataset": g.dataset, "name": name}
+            for b in (*g.bars, *g.qonly):
                 role = "map" if b.role == "map" and b.pair == pair and not b.hatch else \
-                    "receiver" if b.arm == f"native:{receiver}" else "source" if b.arm == f"native:{source}" else None
+                    "receiver" if b.arm == f"native:{receiver}" else "source" if b.arm == f"native:{source}" else \
+                    "qonly" if b.arm == f"qonly:{receiver}" else None
                 for k, st in b.by_length.items() if role else ():
-                    rows.append({"pair": pair, "source": table.names.get(source, source),
-                                 "receiver": table.names.get(receiver, receiver), "window": window,
-                                 "eval": g.eval_id, "dataset": g.dataset, "name": name, "arm": b.arm, "role": role,
-                                 "trained": b.trained or "", "bucket": k, "x": _num(xs[k]), "n": st.n,
-                                 "mean": _num(st.mean), "lo": _num(st.lo), "hi": _num(st.hi)})
+                    rows.append({**head, "arm": b.arm, "role": role, "trained": b.trained or "", "bucket": k,
+                                 "x": _num(xs[k]), "n": st.n, "mean": _num(st.mean), "lo": _num(st.lo),
+                                 "hi": _num(st.hi)})
+            for k, x in xs.items() if g.chance is not None else ():
+                rows.append({**head, "arm": "chance", "role": "chance", "trained": "", "bucket": k, "x": _num(x),
+                             "n": "", "mean": _num(g.chance), "lo": "", "hi": ""})
     return rows
 
 
@@ -1155,8 +1191,9 @@ def render_by_length(table: Table, out: Path) -> list[Path]:
 
 
 def draw_by_length(csv_path: Path, out: Path) -> list[Path]:
-    """One figure per pair from a by-length CSV: score vs context-piece length, colour = eval, line style = arm
-    (map solid with 95% CIs, natives dashed / dotted); several pairs write ``<out stem>-<pair>.png``."""
+    """One figure per pair from a by-length CSV: one panel per eval, score vs context-piece length (shared log2 x),
+    one line per arm (:func:`_arm_lines`; maps with 95% CIs and n), chance grey; several pairs write
+    ``<out stem>-<pair>.png``."""
     import matplotlib
 
     matplotlib.use("Agg")
@@ -1171,21 +1208,29 @@ def draw_by_length(csv_path: Path, out: Path) -> list[Path]:
         rs = [r for r in rows if r["pair"] == pair]
         source, receiver, window = rs[0]["source"], rs[0]["receiver"], int(rs[0]["window"])
         rank = {d: k for k, d in enumerate(BY_LENGTH_EVALS)}
-        evals = sorted(dict.fromkeys((r["eval"], r["dataset"], r["name"]) for r in rs),
-                       key=lambda e: rank.get(by_length_family(e[1]) or "", len(rank)))
-        maps = list(dict.fromkeys(r["arm"] for r in rs if r["role"] == "map"))
-        marker = {a: MAP_MARKERS[k % len(MAP_MARKERS)] for k, a in enumerate(maps)}
+        evals = sorted(dict.fromkeys((r["eval"], r["name"], r["dataset"]) for r in rs),
+                       key=lambda e: rank.get(by_length_family(e[2]) or "", len(rank)))
+        style = _arm_lines(rs)
+        maps = [a for a in style if any(r["arm"] == a and r["role"] == "map" for r in rs)]
         trained = sorted({int(r["trained"]) for r in rs if r["trained"]})
-        fig, ax = plt.subplots(figsize=(9.5, 5.2))
-        for e, (eid, ds, _) in enumerate(evals):
-            col = BY_LENGTH_EVALS.get(by_length_family(ds) or "", "#333333")
-            dodge = 2 ** (0.03 * (e - (len(evals) - 1) / 2))   # evals at a similar length do not overlap
-            for arm in dict.fromkeys(r["arm"] for r in rs if r["eval"] == eid):
-                pts = sorted((float(r["x"]) * dodge, r) for r in rs if r["eval"] == eid and r["arm"] == arm)
+        xs_all = [float(r["x"]) for r in rs]
+        lo, hi = min(xs_all) / 1.6, max([*xs_all, *trained]) * 1.6
+        ticks = [1024 * 2 ** k for k in range(-1, 12) if lo <= 1024 * 2 ** k <= hi]
+        fig, axes = _panels(len(evals), 3.4)
+        labels = {"receiver": f"{receiver} native", "source": f"{source} native", "qonly": f"{receiver} no-context"}
+        legend: dict[str, Line2D] = {}
+        for ax, (eid, name, _) in zip(axes.flat, evals, strict=False):
+            here = [r for r in rs if r["eval"] == eid]
+            for arm in dict.fromkeys(r["arm"] for r in here if r["role"] != "chance"):
+                pts = sorted((float(r["x"]), r) for r in here if r["arm"] == arm)
                 role = pts[0][1]["role"]
+                col, ls, mk = style[arm]
                 xs, ys = [x for x, _ in pts], [float(r["mean"]) for _, r in pts]
+                face = "white" if role == "source" else col
+                lw = 2.2 if role == "map" else 1.4
+                ax.plot(xs, ys, ls, color=col, marker=mk, markersize=5 if role == "map" else 4, markerfacecolor=face,
+                        markeredgecolor=col, linewidth=lw, zorder=4 if role == "map" else 3)
                 if role == "map":
-                    ax.plot(xs, ys, "-", color=col, marker=marker[arm], markersize=5, linewidth=2.0, zorder=4)
                     for x, r in pts:
                         if r["lo"] and r["hi"]:
                             ax.errorbar(x, float(r["mean"]), yerr=[[float(r["mean"]) - float(r["lo"])],
@@ -1193,48 +1238,43 @@ def draw_by_length(csv_path: Path, out: Path) -> list[Path]:
                                         fmt="none", ecolor=col, elinewidth=1.0, capsize=2.5, alpha=0.6, zorder=3)
                         ax.annotate(r["n"], (x, float(r["mean"])), fontsize=6.5, color="#555555", xytext=(4, 3),
                                     textcoords="offset points", zorder=5)
+                    lab = (f"map {arm.removeprefix('map:').split('@')[0]}" if len(maps) > 1 else "map") + \
+                        " (95% CI, n)"
                 else:
-                    ax.plot(xs, ys, "--" if role == "receiver" else ":", color=col, marker="o", markersize=4,
-                            markerfacecolor="white", linewidth=1.3, alpha=0.85, zorder=2)
-        xs_all = [float(r["x"]) for r in rs]
-        lo = min(xs_all) / 1.6
-        hi = max([*xs_all, *trained]) * 1.6
-        if window < hi:
-            ax.axvspan(window, hi, color="#eeeeee", zorder=0)
-            ax.text(window, 0.98, f"beyond the {_k(window)} window ", fontsize=8, rotation=90, va="top", ha="right",
-                    color="#777777", transform=ax.get_xaxis_transform())
-        for t in trained:
-            ax.axvline(t, color="#555555", linestyle="-.", linewidth=1.0, zorder=1)
-            ax.text(t, 0.02, f" map trained <= {_k(t)}", fontsize=8, rotation=90, va="bottom", color="#555555",
-                    transform=ax.get_xaxis_transform())
-        ax.set_xscale("log", base=2)
-        ticks = [1024 * 2 ** k for k in range(-1, 12) if lo <= 1024 * 2 ** k <= hi]
-        ax.set_xticks(ticks, [_k(t) for t in ticks])
-        ax.minorticks_off()
-        ax.set_xlim(lo, hi)
-        ax.set_ylim(0, 1)
-        ax.set_xlabel("context-piece (prefill) length, receiver tokens (point = median of its bucket)")
-        ax.set_ylabel("score")
-        ax.grid(True, color="#eeeeee", linewidth=0.6)
-        for side in ("top", "right"):
-            ax.spines[side].set_visible(False)
-        handles = [Line2D([0], [0], color=BY_LENGTH_EVALS.get(by_length_family(ds) or "", "#333333"), linewidth=2.0,
-                          label=name)
-                   for _, ds, name in evals]
-        handles += [Line2D([0], [0], color="#333333", marker=marker[a], linewidth=2.0,
-                           label=(f"map {a.removeprefix('map:').split('@')[0]}" if len(maps) > 1 else "map")
-                           + " (95% CI, n)") for a in maps]
-        handles += [Line2D([0], [0], color="#333333", linestyle=st_, marker="o", markersize=4,
-                           markerfacecolor="white", linewidth=1.3, label=f"{m} native")
-                    for st_, m in (("--", receiver), (":", source))]
-        ax.legend(handles=handles, fontsize=8, loc="upper left", bbox_to_anchor=(1.01, 1.0), frameon=False)
-        ax.set_title(f"{source} -> {receiver}: score vs context length", loc="left", fontsize=11)
-        fig.text(0.01, 0.005, f"{note}; buckets merged to >= {BY_LENGTH_MIN_N} items; every line on the items all "
-                 f"arms answered", fontsize=7, color="#555555")
-        fig.tight_layout(rect=(0, 0.03, 1, 1))
+                    lab = labels.get(role, arm)
+                legend.setdefault(lab, Line2D([0], [0], linestyle=ls, color=col, marker=mk, markersize=4,
+                                              markerfacecolor=face, markeredgecolor=col, linewidth=lw, label=lab))
+            chance = sorted((float(r["x"]), float(r["mean"])) for r in here if r["role"] == "chance" and r["mean"])
+            if chance:
+                if len({c for _, c in chance}) == 1:
+                    ax.axhline(chance[0][1], color=CHANCE_COLOR, linewidth=1.2, zorder=1)
+                else:
+                    ax.plot(*zip(*chance, strict=True), color=CHANCE_COLOR, linewidth=1.2, zorder=1)
+                legend.setdefault("chance", Line2D([0], [0], color=CHANCE_COLOR, linewidth=1.2, label="chance"))
+            if window < hi:
+                ax.axvspan(window, hi, color="#eeeeee", zorder=0)
+                ax.text(window, 0.98, f"beyond the {_k(window)} window ", fontsize=7, rotation=90, va="top",
+                        ha="right", color="#777777", transform=ax.get_xaxis_transform())
+            for t in trained:
+                ax.axvline(t, color="#555555", linestyle="-.", linewidth=1.0, zorder=1)
+                ax.text(t, 0.02, f" map trained <= {_k(t)}", fontsize=7, rotation=90, va="bottom", color="#555555",
+                        transform=ax.get_xaxis_transform())
+            ax.set_xscale("log", base=2)
+            ax.set_xticks(ticks, [_k(t) for t in ticks], fontsize=8)
+            ax.minorticks_off()
+            ax.set_xlim(lo, hi)
+            ax.xaxis.grid(True, color="#eeeeee", linewidth=0.6)
+            ax.set_title(name, loc="left", fontsize=10)
+        fig.suptitle(f"{source} -> {receiver}: score vs context length", x=0.01, ha="left", fontsize=11)
+        fig.supxlabel("context-piece (prefill) length, receiver tokens (point = median of its bucket)", fontsize=9)
+        fig.text(0.01, 0.0, f"{note}; buckets merged to >= {BY_LENGTH_MIN_N} items; every line on the items all "
+                 f"arms answered", fontsize=7, color="#555555", va="top")
+        fig.legend(handles=list(legend.values()), loc="upper left", bbox_to_anchor=(1.0, 0.92), frameon=False,
+                   fontsize=8.5)
+        fig.tight_layout()
         dst = out if len(pairs) == 1 else out.with_name(f"{out.stem}-{pair}.png")
         dst.parent.mkdir(parents=True, exist_ok=True)
-        fig.savefig(dst, dpi=130)
+        fig.savefig(dst, dpi=130, bbox_inches="tight")
         plt.close(fig)
         written.append(dst)
     return written
