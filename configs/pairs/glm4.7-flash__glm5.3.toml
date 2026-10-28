@@ -17,3 +17,4 @@ natives = { "glm4.7-flash" = "openrouter:glm4.7-flash-novita-bf16", "glm5.3" = "
 
 [speed]
 moments_device = "cpu"   # the GPU-validated staged host path of fast-moments
+allow_slow = ["kernel torch grouped_mm experts"]   # B300 (sm_103): torch grouped_mm fails, padded bmm
