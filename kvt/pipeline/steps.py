@@ -961,7 +961,8 @@ STEP_KINDS: dict[str, StepKindInfo] = {
                          EvalBody),
     "score": StepKindInfo("score file of one result file (<result>.scores/<scorer>.jsonl); done = no pending row "
                           "among the first n", ScoreBody),
-    "plot": StepKindInfo("one plot of the pipeline (runs/<p>/plots/<plot>-<phase>[-withbreakdown].png + .csv)",
+    "plot": StepKindInfo("one plot of the pipeline (runs/<p>/plots/<plot>-<phase>[-withbreakdown|-bybucket].png "
+                         "+ .csv)",
                          PlotBody),
 }
 

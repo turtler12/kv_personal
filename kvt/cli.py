@@ -172,7 +172,14 @@ def _plot(a: argparse.Namespace) -> int:
 
         ctx = load_context(a.pipeline)
     for name in names:
-        from kvt.analysis.plot import breakdown_path, by_length_path, draw, draw_by_length
+        from kvt.analysis.plot import (
+            breakdown_path,
+            by_bucket_path,
+            by_length_path,
+            draw,
+            draw_by_bucket,
+            draw_by_length,
+        )
 
         png = paths.hot(paths.run_plot_rel(pipe.name, name, a.phase, "png"))
         bl = by_length_path(png)
@@ -186,9 +193,11 @@ def _plot(a: argparse.Namespace) -> int:
                     draw(p.with_suffix(".csv"), p)
             if bl.with_suffix(".csv").exists():
                 draw_by_length(bl.with_suffix(".csv"), bl)
+            if by_bucket_path(png).with_suffix(".csv").exists():
+                draw_by_bucket(by_bucket_path(png).with_suffix(".csv"), by_bucket_path(png))
         else:
             plot_body(ctx, name, a.phase).draw(record=False)
-        pngs = (png, breakdown_path(png), *sorted(png.parent.glob(f"{bl.stem}*.png")))
+        pngs = (png, breakdown_path(png), by_bucket_path(png), *sorted(png.parent.glob(f"{bl.stem}*.png")))
         print("\n".join(str(p) for p in pngs if p.exists()))
         if a.export is not None:
             for src in (s for s in dict.fromkeys((*(x for p in pngs for x in (p, p.with_suffix(".csv"))),
