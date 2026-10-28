@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING, Any
 
 from kvt import paths
 from kvt.config.schema import BackendId, LoopConfig, VllmServer
-from kvt.gen.base import GenRequest, GenResult
+from kvt.gen.base import GenRequest, GenResult, Heartbeat
 from kvt.gen.vllm_slots import request_line, to_result
 
 if TYPE_CHECKING:
@@ -395,6 +395,8 @@ class VllmGenerator:
         futures: dict[Future, tuple[GenRequest, _Doc]] = {}
         produced = False
         beat = time.monotonic()
+        heart = Heartbeat(f"vllm:{self.server.name}")
+        tokens = width_sum = samples = 0
         with ThreadPoolExecutor(max_workers=self.server.inflight) as pool:
 
             def submit(r: GenRequest, d: _Doc) -> None:
@@ -424,10 +426,15 @@ class VllmGenerator:
                         self.agree(WAITING)
                         beat = time.monotonic()
                     finished, _ = wait(futures, timeout=1.0, return_when=FIRST_COMPLETED)
+                    width_sum, samples = width_sum + len(futures), samples + 1
+                    heart.tick(rows=len(results), tokens=tokens, width_sum=width_sum, samples=samples,
+                               slots=self.server.inflight,
+                               queued=max(0, sum(len(x.reqs) for x in docs) - len(results) - len(futures)))
                     for fut in finished:
                         r, d = futures.pop(fut)
                         res = self._result(r, d, *fut.result(), clog)
                         results.append(res)
+                        tokens += res.gen_tokens
                         for m in sink(res) or ():
                             if m.row_id not in done:
                                 submit(m, d)

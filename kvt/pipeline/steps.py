@@ -1011,6 +1011,26 @@ def _rank_context(node: Node, p: Any, led: Any) -> StepContext:
     return sctx
 
 
+def _allow_slow(ctx: PlanContext, node: Node | None) -> None:
+    """``kvt.slow`` takes the step's ``[speed] allow_slow`` (also when run by hand, without the runner's env)."""
+    from kvt import slow
+    from kvt.pipeline.runner import node_speed
+
+    if node is not None:
+        slow.configure(node_speed(ctx, node, ctx.pipeline).allow_slow)
+
+
+def _fast_path_report() -> None:
+    """The step log's ``fast paths:`` line and slow-path file entry: every kernel verdict of this process."""
+    from kvt import slow
+    from kvt.models import kernels
+
+    verdicts = kernels.report()
+    if verdicts:
+        print("fast paths: " + json.dumps(verdicts), flush=True)
+        slow.write({"verdicts": verdicts})
+
+
 def run_step(pipeline: Path, key: str, *, from_runner: bool, gpus: Gpus | None = None) -> int:
     """``kvt step <key> --pipeline P``: run the node, then any further same-arm nodes the runner assigned this
     process on the loaded models. Returns 0, ``OOM_EXIT`` on CUDA OOM, else 1; under TP rank 0 alone does ledger I/O."""
@@ -1027,6 +1047,7 @@ def run_step(pipeline: Path, key: str, *, from_runner: bool, gpus: Gpus | None =
     p = planned(pipeline, gpus)
     node: Node | None = p.node(key)
     led = Ledger()
+    _allow_slow(p.ctx, node)
     main = tp.is_main
     prev: dict[str, object] | None = None
     if not from_runner and main:
@@ -1089,6 +1110,7 @@ def run_step(pipeline: Path, key: str, *, from_runner: bool, gpus: Gpus | None =
             node = p.node(str(p.dag.order(mine)[0])) if mine else None
     finally:
         release_arm()
+        _fast_path_report()
     if not from_runner and main:
         print(f"push: {sync.push([*p.node(key).outputs(), *p.node(key).resume_rels()])} files")
         if prev is None or prev.get("released"):    # not this pod's runner's claim: give it back

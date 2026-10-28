@@ -61,7 +61,8 @@ UP_WAIT_S = 900.0
 """``kvt up``: seconds it waits for the detached runner to plan and claim before returning anyway."""
 DETERMINISTIC = frozenset({"ValueError", "KeyError", "TypeError", "AssertionError", "NotImplementedError",
                            "ConfigError", "FileNotFoundError", "LookupError", "IndexError", "AttributeError",
-                           "NameError", "ImportError", "ModuleNotFoundError", "ZeroDivisionError", "WriterHeld"})
+                           "NameError", "ImportError", "ModuleNotFoundError", "ZeroDivisionError", "WriterHeld",
+                           "SlowPathError"})
 """Exception types that fail a step at once (no retry)."""
 TRANSIENT_PATTERNS = ("NCCL", "CUDA error", "cudaError", "CUBLAS_STATUS", "CUDNN_STATUS", "DurableUnavailable",
                       "ClaimTimeout", "TimeoutError", "ConnectionError", "BrokenPipeError", "Input/output error",
@@ -545,7 +546,7 @@ class Runner:
         env["OMP_NUM_THREADS"] = env["MKL_NUM_THREADS"] = str(max(1, res.cpu_threads // ranks))
         env[paths.ENV_MEM_SCALE] = str(0.5 ** self.ledger.ooms(k))
         env[paths.ENV_SLOW_LOG] = str(paths.hot(paths.run_slow_rel(rel)))
-        env[paths.ENV_SLOW_PATHS] = node_speed(own.ctx, node, own.pipeline).slow_paths
+        env[paths.ENV_ALLOW_SLOW] = ",".join(node_speed(own.ctx, node, own.pipeline).allow_slow)
         argv = list(own.command(k))
         if ranks > 1:   # tensor parallel: one rank process per GPU under torchrun
             from kvt.models.placement import SOURCE_TP_ENV

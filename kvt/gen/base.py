@@ -4,6 +4,7 @@ prompt-token counts are recorded, not asserted (``strict_prompt_ids`` asserts th
 
 from __future__ import annotations
 
+import time
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal, Protocol
@@ -13,7 +14,8 @@ from kvt.config.schema import BackendId, Sampling
 if TYPE_CHECKING:
     from kvt.models.base import PrefixProvider
 
-__all__ = ["ANSWERS_FORMAT", "AnswerRow", "AnswerSetHeader", "GenRequest", "GenResult", "Generator", "Sampling"]
+__all__ = ["ANSWERS_FORMAT", "AnswerRow", "AnswerSetHeader", "GenRequest", "GenResult", "Generator", "Heartbeat",
+           "Sampling"]
 
 Finish = Literal["stop", "length", "error"]
 ANSWERS_FORMAT = "kvt-answers-v1"
@@ -112,3 +114,28 @@ class AnswerRow:
     served: Mapping[str, str]
     reasoning: str | None = None
     content: str | None = None
+
+
+class Heartbeat:
+    """``engine heartbeat`` lines every ``every_s`` while a backend decodes (rows done and per minute, decode tok/s,
+    mean decode width of its slots, rows queued); ``kvt status`` parses them (``kvt.pipeline.status``)."""
+
+    def __init__(self, label: str, every_s: float = 60.0, clock: Callable[[], float] = time.monotonic) -> None:
+        self.label, self.every_s, self.clock = label, every_s, clock
+        self.t0 = self.t = clock()
+        self.last = (0, 0, 0, 0)   # rows, tokens, width sum, width samples at the last line
+
+    def tick(self, *, rows: int, tokens: int, width_sum: int, samples: int, slots: int, queued: int) -> str | None:
+        """Cumulative counters of this backend; logs and returns the line when one is due."""
+        now = self.clock()
+        dt = now - self.t
+        if dt < self.every_s:
+            return None
+        r0, k0, w0, s0 = self.last
+        width = (width_sum - w0) / max(1, samples - s0)
+        line = (f"engine heartbeat {self.label}: rows {rows} ({60 * (rows - r0) / dt:.2f}/min, "
+                f"{60 * rows / max(now - self.t0, 1e-9):.2f}/min overall), decode {(tokens - k0) / dt:.0f} tok/s, "
+                f"mean width {width:.1f} of {slots} slots, queued {queued}, up {now - self.t0:.0f}s")
+        self.t, self.last = now, (rows, tokens, width_sum, samples)
+        print(line, flush=True)   # the step log (INFO is not shown there)
+        return line

@@ -27,7 +27,8 @@ ENV_MEM_TRACE = "KVT_MEM_TRACE"
 ENV_MEM_HISTORY = "KVT_MEM_HISTORY"
 ENV_MEM_HISTORY_PACKS = "KVT_MEM_HISTORY_PACKS"
 ENV_SLOW_LOG = "KVT_SLOW_LOG"                    # the step's slow-path file (kvt.slow), set by the runner
-ENV_SLOW_PATHS = "KVT_SLOW_PATHS"                # SpeedConfig.slow_paths of the step, set by the runner
+ENV_ALLOW_SLOW = "KVT_ALLOW_SLOW"                # SpeedConfig.allow_slow of the step (comma-joined), set by the runner
+ENV_SLOW_ANY = "KVT_ALLOW_FALLBACK"              # 1 = every slow path may run (kvt.slow)
 ENV_TRITON_PTXAS = "TRITON_PTXAS_PATH"
 HOT_ONLY = "_hot"
 SHM_WEIGHTS = Path("/dev/shm/hf-hub")
@@ -138,9 +139,14 @@ def slow_log() -> Path | None:
     return Path(v) if v else None
 
 
-def slow_paths() -> str:
-    """``$KVT_SLOW_PATHS``: ``"refuse"`` or ``"warn"`` (unset / anything else)."""
-    return "refuse" if os.environ.get(ENV_SLOW_PATHS) == "refuse" else "warn"
+def allow_slow() -> list[str]:
+    """``$KVT_ALLOW_SLOW``: the step's ``[speed] allow_slow`` patterns (comma-joined; unset: none)."""
+    return [p for p in os.environ.get(ENV_ALLOW_SLOW, "").split(",") if p]
+
+
+def allow_fallback() -> bool:
+    """``$KVT_ALLOW_FALLBACK`` = 1: every slow path may run."""
+    return os.environ.get(ENV_SLOW_ANY) == "1"
 
 
 def triton_ptxas() -> str | None:

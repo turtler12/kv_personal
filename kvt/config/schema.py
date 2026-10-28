@@ -1044,7 +1044,9 @@ class SpeedConfig(_Config):
     option_batch: int | Auto = "auto"              # choice-mode options per forward
     ring_slots: int | Auto = "auto"                # decode slots of the generation engines
     cuda_graphs: bool | Auto = "auto"              # auto = on for dense single-GPU models
-    slow_paths: Literal["warn", "refuse"] = "warn"  # refusable slow paths (docs/FASTPATHS.md): alert, or fail the step
+    allow_slow: tuple[str, ...] = field(default=(), metadata=KEY_NEUTRAL)
+    """Slow paths a step may take (fnmatch over ``kvt.slow`` names, e.g. ``"eager decode"``, ``"kernel *"``); any
+    other hot-path fallback fails the step (docs/FASTPATHS.md)."""
     receiver_first_share: float | Auto = "auto"    # training: the receiver's GPU-0 share on a multi-GPU layout
     rw_query_block: int = 256                      # unused (archived rwridge); kept: pipeline digests hash it
     tensor_parallel: int | Literal["auto", "off"] = "auto"
@@ -1365,6 +1367,10 @@ class RunnerRules(_Config):
     heartbeat_s: int
     stale_after_s: int
     eval_window: int | None
+    decode_floor_rows_per_min: float = field(default=0.5, metadata=KEY_NEUTRAL)
+    """``kvt status`` alerts a decoding step whose rows/min since its start stays below this after
+    ``decode_floor_after_s`` with rows still queued (0 = off)."""
+    decode_floor_after_s: int = field(default=900, metadata=KEY_NEUTRAL)
 
     def _check(self) -> None:
         self._require(1 <= self.heartbeat_s < self.stale_after_s, "1 <= heartbeat_s < stale_after_s")

@@ -23,7 +23,7 @@ from kvt import slow
 from kvt.config.schema import LoopConfig
 from kvt.dist import tp
 from kvt.engine.base import penalize, sample, uniforms
-from kvt.gen.base import Finish, GenRequest, GenResult
+from kvt.gen.base import Finish, GenRequest, GenResult, Heartbeat
 from kvt.models import fuse, kernels
 from kvt.models.base import ModelAdapter
 from kvt.models.paged import PAGE
@@ -413,6 +413,7 @@ class PaddedEngine:
         self.stats: dict[str, float] = {}
         self.scale = 1.0   # halved by each recovered OOM
         self._t0 = 0.0
+        self._beat: tuple[float, Heartbeat] | None = None   # (call start, its heartbeat)
 
     # ---- one call
     def generate(self, reqs: Sequence[GenRequest], sink: Sink, *, done: frozenset[str]) -> None:
@@ -494,6 +495,12 @@ class PaddedEngine:
                  "%d graphs, %d OOM retries, %.1f s", call, st["rows"], st["prefills"], st["steps"],
                  st["live_row_steps"] / max(1, st["steps"]), st["prefix_builds"], st["preempted"], st["graphs"],
                  st.get("oom_retries", 0), time.monotonic() - self._t0)
+
+    def _heartbeat(self) -> Heartbeat:
+        """This call's heartbeat (one per ``generate`` / ``next_logprobs`` call, shared by its streams)."""
+        if self._beat is None or self._beat[0] != self._t0:
+            self._beat = (self._t0, Heartbeat(self.adapter.spec.name))
+        return self._beat[1]
 
     def _start(self, reqs: Iterable[GenRequest]) -> deque[GenRequest]:
         """A new call: its queue (checked, unique row ids) and fresh ``stats``."""
@@ -704,8 +711,7 @@ class PaddedEngine:
         if tp.world > 1:
             graphs_on = bool(tp.agree_min(graphs_on))
         if cuda and not graphs_on and self.cuda_graphs is not False:
-            slow.report("eager decode", f"{self.adapter.spec.name}: {eager_reason(self.adapter, state, dev)}",
-                        refusable=True)
+            slow.report("eager decode", f"{self.adapter.spec.name}: {eager_reason(self.adapter, state, dev)}")
         draws = _SlotDraws(run, n_slots, dev)
         rows: list[_Row | None] = [None] * n_slots
         width = _pow2(min(n_slots, len(run))) if auto else n_slots
@@ -786,9 +792,14 @@ class PaddedEngine:
             return g
 
         pending: tuple[Tensor, Any, list[_Row | None]] | None = None
+        beat = self._heartbeat()
         try:
             refill()
             while pending is not None or live():
+                if tp.is_main:
+                    done_rows, row_steps = int(self.stats["rows"]), int(self.stats["live_row_steps"])
+                    beat.tick(rows=done_rows, tokens=row_steps, width_sum=row_steps, samples=int(self.stats["steps"]),
+                              slots=width, queued=len(run))
                 launched = None
                 if live():
                     grow()
@@ -813,7 +824,7 @@ class PaddedEngine:
                             graphs_on = False
                             graphs.clear()
                             torch.cuda.synchronize(dev)
-                            kernels.record("cuda graphs", dev, why, refusable=True)
+                            kernels.record("cuda graphs", dev, why)
                     if graphs_on:
                         state.prepare()
                         graphs[key].replay()

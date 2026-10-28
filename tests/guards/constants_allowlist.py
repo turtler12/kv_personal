@@ -53,6 +53,8 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/analysis/plot.py::MAX_WIDTH_IN": ("style", "width cap of the bar figure (inches)"),
     # ---- config
     "kvt/config/schema.py::SpeedConfig.rw_query_block": ("speed", "unused archived rwridge knob (pipeline digests)"),
+    "kvt/config/schema.py::RunnerRules.decode_floor_rows_per_min": ("ops", "kvt status alert threshold only"),
+    "kvt/config/schema.py::RunnerRules.decode_floor_after_s": ("ops", "kvt status alert grace only"),
     # ---- controls
     "kvt/controls/finetune.py::ACT_BYTES_PER_TOKEN_LAYER_DMODEL": (
         "numerics", "activation-size estimate for recompute 'auto' (memory only)"),

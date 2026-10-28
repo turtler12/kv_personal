@@ -8,7 +8,7 @@ launches in ``<spec_dir>/<step_key>.count`` and does ``plan[min(launch, len - 1)
 * ``crash``: exit 1 with a new error line each launch;  ``same``: exit 1 with the same error line;  ``valueerror``: a
   deterministic error;  ``killed``: SIGKILL itself;  ``hang``: ignore SIGTERM for 60 s;  ``oom``: print a CUDA OOM line (and set its ledger error to ``OOM_ERROR``), exit 1;  ``incomplete``: exit 0 without the marker;
 * ``wait``: sleep up to 30 s for SIGTERM (the stop tests), exit 0 without the marker;
-* ``slow``: a refusable ``kvt.slow`` report (raises under ``KVT_SLOW_PATHS=refuse``), then as ``ok``.
+* ``slow``: a hot ``kvt.slow`` report (raises unless the step's ``allow_slow`` allows it), then as ``ok``.
 
 Like ``kvt step`` it then runs every further node the runner gave its process (ledger rows ``running`` with its pid),
 marking each ``ok`` one done; a crash / oom of one of them only sets the exit code.
@@ -63,7 +63,7 @@ def one(key: str, d: Path) -> int | None:
     if action == "slow":
         from kvt import slow
 
-        slow.report("fake path", "a test reason", refusable=True)
+        slow.report("fake path", "a test reason")
     rec = {"key": key, "gpus": os.environ.get("CUDA_VISIBLE_DEVICES"), "omp": os.environ.get("OMP_NUM_THREADS"),
            "t0": t0, "t1": time.time(), "launch": n + 1, "mem_scale": os.environ.get("KVT_MEM_SCALE"), "pid": os.getpid()}
     with open(d / "runs.jsonl", "a") as f:
