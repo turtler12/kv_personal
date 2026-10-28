@@ -231,6 +231,40 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--query", required=True)
     p.add_argument("--max-new", type=int, default=1024)
     p.add_argument("--thinking", action=argparse.BooleanOptionalAction, default=True)
+
+    p_service = sub.add_parser("task-service", help="multi-customer task-adapter service with API keys")
+    service_sub = p_service.add_subparsers(dest="service_action", required=True)
+    p = service_sub.add_parser("issue-key", help="issue a customer API key (the secret prints once)")
+    p.add_argument("--root", required=True)
+    p.add_argument("--customer", required=True)
+    p.add_argument("--max-projects", type=int, default=8)
+    p.add_argument("--max-train-runs-per-day", type=int, default=24)
+    p = service_sub.add_parser("revoke-key")
+    p.add_argument("--root", required=True)
+    p.add_argument("--key-id", required=True)
+    for action in ("create-project", "prepare", "train", "evaluate", "package", "status", "usage", "generate"):
+        p = service_sub.add_parser(action)
+        p.add_argument("--root", required=True)
+        p.add_argument("--api-key", default=None, help="default: $KVT_API_KEY")
+        if action != "usage":
+            p.add_argument("--project", required=True)
+        if action == "create-project":
+            p.add_argument("--data", required=True)
+            p.add_argument("--variant", choices=["B0", "B1", "B2", "B3", "B4"], default="B0")
+            p.add_argument("--prefill", default="1.7B")
+            p.add_argument("--decode", default="8B")
+        if action == "prepare":
+            p.add_argument("--test-size", type=int, default=100)
+            p.add_argument("--seed", type=int, default=0)
+        if action == "evaluate":
+            p.add_argument("--generic-cfg", required=True)
+            p.add_argument("--n", type=int, default=100)
+        if action == "package":
+            p.add_argument("--destination", default=None)
+        if action == "generate":
+            p.add_argument("--context", required=True)
+            p.add_argument("--query", required=True)
+            p.add_argument("--max-new", type=int, default=1024)
     return parser
 
 
@@ -374,6 +408,43 @@ def learn_stage_configs(args: Any) -> tuple[Any, Any]:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.command == "task-service":
+        import os
+
+        from .task_service import TaskService
+
+        service = TaskService(args.root)
+        if args.service_action == "issue-key":
+            secret, record = service.issue_key(args.customer, max_projects=args.max_projects,
+                                               max_train_runs_per_day=args.max_train_runs_per_day)
+            print(json.dumps({"api_key": secret, "key_id": record.key_id, "customer": record.customer}))
+            return 0
+        if args.service_action == "revoke-key":
+            service.revoke_key(args.key_id)
+            print(json.dumps({"revoked": args.key_id}))
+            return 0
+        api_key = args.api_key or os.environ.get("KVT_API_KEY", "")
+        if args.service_action == "usage":
+            result: Any = service.usage(api_key)
+        elif args.service_action == "create-project":
+            result = service.create_project(api_key, project=args.project, data=args.data,
+                                            variant=args.variant, prefill=args.prefill, decode=args.decode)
+        elif args.service_action == "prepare":
+            result = service.prepare(api_key, args.project, test_size=args.test_size, seed=args.seed)
+        elif args.service_action == "train":
+            result = [record.to_dict() for record in service.train(api_key, args.project)]
+        elif args.service_action == "evaluate":
+            result = service.evaluate(api_key, args.project, generic_cfg=args.generic_cfg,
+                                      n=args.n, device=args.device).to_dict(include_predictions=False)
+        elif args.service_action == "package":
+            result = {"package": str(service.package(api_key, args.project, args.destination))}
+        elif args.service_action == "generate":
+            result = {"answer": service.generate(api_key, args.project, context=args.context,
+                                                 query=args.query, device=args.device, max_new=args.max_new)}
+        else:
+            result = service.status(api_key, args.project)
+        print(json.dumps(result, indent=None if args.json else 2, sort_keys=True, default=str))
+        return 0
     if args.command == "task-adapter":
         from .task_sdk import TaskAdapterProject
 
