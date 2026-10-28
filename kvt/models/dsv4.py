@@ -460,7 +460,7 @@ class Dsv4Adapter(ModelAdapter):
             return x
         y = x.float() if inverse else x
         p = pos.to(x.device).long()[None].expand(int(x.shape[0]), -1)
-        cos, sin = self._rotary(y, position_ids=p, layer_type=kind)
+        cos, sin = (t.to(y.device) for t in self._rotary(y, position_ids=p, layer_type=kind))  # layer split
         out = apply_rotary_pos_emb(y.unsqueeze(1), cos, -sin if inverse else sin).squeeze(1)
         return out.to(x.dtype)
 
