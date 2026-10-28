@@ -102,6 +102,10 @@ preset = "kvlingo-smoke"
 preset = "kvlingo-smoke"
 override = { "stage1.token_features" = "embed_t_tm1" }
 
+[maps.smoke_tad_tok]            # DeepSeek-V4 GPU smoke: sup1k_tad_tok shrunk (4 + 2 docs of 32k, 8 + 4 examples, 4 steps)
+preset = "kvlingo-32k"
+override = { "stage1.band" = "type_abs_depth", "stage1.token_features" = "embed_t_tm1", "stage1.docs.n_train" = 4, "stage1.docs.n_select" = 2, "stage2.data.n_train" = 8, "stage2.data.n_heldout" = 4, "stage2.optim.steps" = 4, "stage2.optim.eff_batch" = 2, "stage2.optim.warmup_steps" = 1, "stage2.heldout.every" = 2, "stage2.stop.patience" = 2 }
+
 [controls.lora_smoke]           # QuALITY: ZebraLogic has no task pool any more
 preset = "lora-r3"
 tasks = ["quality"]

@@ -1,0 +1,12 @@
+# DeepSeek-V4-Flash -> DeepSeek-V4-Pro GPU smoke: smoke_tad_tok (sup1k_tad_tok shrunk) through two-phase stats + fit,
+# then export -> decode on the Pro vLLM server, one eval at n = 5 (pass screen), mapped arm only.
+evals = ["quality_chat"]
+think = ["off"]
+pass = "screen"
+screen_n = 5
+allow_paid = true   # stage-2 answers: V4-Pro on OpenRouter (Crusoe fp8), the pair's pin
+
+[[jobs]]
+pair = "deepseek-v4-flash__deepseek-v4-pro"
+maps = ["smoke_tad_tok"]
+arms = ["map:smoke_tad_tok"]
