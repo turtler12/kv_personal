@@ -1,7 +1,9 @@
 # vLLM servers (kvt.config.schema.VllmServer): backend "vllm:<name>" decodes on the named long-lived server, started
 # once per pod session by scripts/vllm_serve.sh. Serving only: rows keep the hf key, the engine is row provenance.
 # inflight = requests one step keeps in flight; shm_gb = mapped-prefix files built ahead in /dev/shm;
-# build_chunk = source tokens per mapped-prefix range; attempts = tries per request before the row stays pending.
+# build_chunk = source tokens per mapped-prefix range; attempts = tries per request before the row stays pending;
+# injection_min_ratio (default 0.95) = least fraction of a mapped run's prefix tokens the server's
+# vllm:external_prefix_cache_hits_total must rise by, else the run fails (rows decoded without the mapped cache).
 
 # GLM-5.3 on 4 B300 (tensor parallel 4, bf16 MLA cache, fp8 ue8m0 indexer cache, KvtInjectConnector). 0.90 leaves
 # ~27 GB per GPU for the mapped step (GLM-4.7-Flash TP4 + map: ~18 GB); the KV cache, not compute, bounds long evals.

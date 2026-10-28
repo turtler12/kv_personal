@@ -53,6 +53,8 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/analysis/plot.py::MAX_WIDTH_IN": ("style", "width cap of the bar figure (inches)"),
     # ---- config
     "kvt/config/schema.py::SpeedConfig.rw_query_block": ("speed", "unused archived rwridge knob (pipeline digests)"),
+    "kvt/config/schema.py::VllmServer.injection_min_ratio": ("check", "a mapped vLLM run fails when the server "
+                                                             "injected less; serving only, never changes a row"),
     # ---- controls
     "kvt/controls/finetune.py::ACT_BYTES_PER_TOKEN_LAYER_DMODEL": (
         "numerics", "activation-size estimate for recompute 'auto' (memory only)"),

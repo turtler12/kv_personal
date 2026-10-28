@@ -73,6 +73,7 @@ cluster_by = "doc"
 gap_require_sig = false
 gap_require_positive = false
 require_retry_complete = false
+anchor_min_evals = 3                # flag a map at or above the receiver native's CI on >= 3 evals (injection missing?)
 
 [runner]                            # never hashed
 screen_n = 100                      # first 100 ANSWERED items of a pair

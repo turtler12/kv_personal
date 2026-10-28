@@ -1,6 +1,6 @@
 # Short-context multiple-choice QA, thinking off: option-text continuation scored by mean token NLL.
 # split = full: no context piece, the mapped arm maps the whole prompt. chance "none": option count varies.
-# arc_chat: the same ARC items as a chat question, generated and letter-scored (split question).
+# arc_chat: the same ARC items as a chat question, generated and letter-scored (split question, options mapped).
 
 extends = "_defaults"
 
@@ -53,13 +53,16 @@ chance = "none"
 question = "Question: {text}"
 
 # ARC as a chat question (same items as arc): split question = the mapped arm maps the question + lettered options
-# (user turn body); the chat head, the answer instruction and the assistant opening stay receiver-native (D27).
+# (user turn body); the chat head, the answer instruction and the assistant opening stay receiver-native.
+# mapped_options: the one multiple-choice eval whose options go through the map (docs/CANONICAL_RECIPE.md decision
+# log); mapped options can sink a weak map's score (options native read far higher): a question-mapping test.
 [arc_chat]
 input = "short"
 output = "short"
 bench = "arc_challenge"
 modes = ["off", "on"]
 split = "question"
+mapped_options = true
 label = "ARC-Challenge (chat)"
 chance = "none"
 [arc_chat.prompt]

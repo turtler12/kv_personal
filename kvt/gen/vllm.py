@@ -12,6 +12,7 @@ import json
 import logging
 import os
 import queue
+import re
 import shlex
 import shutil
 import threading
@@ -33,8 +34,8 @@ if TYPE_CHECKING:
 
     from kvt.models.base import ModelAdapter
 
-__all__ = ["RUN_ENV", "PrefixProducer", "ServerMismatch", "VllmGenerator", "served_pgids", "run_dir",
-           "served_record"]
+__all__ = ["RUN_ENV", "InjectionMissing", "PrefixProducer", "ServerMismatch", "VllmGenerator", "served_pgids",
+           "run_dir", "served_record"]
 
 log = logging.getLogger(__name__)
 RUN_ENV = paths.ENV_VLLM_RUN
@@ -42,10 +43,17 @@ SERVED = "served.json"
 WAITING = "kvt-vllm: rank 0 still decoding"
 """Heartbeat rank 0 broadcasts while the other ranks wait for its rows (a sentinel, not a tunable)."""
 CONNECTOR_LOG = "connector.jsonl"
+INJECTED = re.compile(r"^vllm:external_prefix_cache_hits_total(?:\{[^}]*\})?\s+([0-9.eE+]+)", re.M)
+"""vLLM's counter of prompt tokens its KV connector supplied (summed over label sets)."""
 
 
 class ServerMismatch(RuntimeError):
     """The running server is not the configured one (model, limits) or runs other connector code: restart it."""
+
+
+class InjectionMissing(RuntimeError):
+    """The server's injected-token counter rose by less than ``injection_min_ratio`` of a run's mapped prefix tokens:
+    mapped rows may have decoded without their mapped cache."""
 
 
 def run_dir(server: VllmServer) -> Path:
@@ -217,7 +225,8 @@ class _ConnectorLog:
 class VllmGenerator:
     """Generator on a running vLLM server of ``server``; ``receiver`` (a layout-only adapter) builds mapped prefixes
     (None: vLLM prefills the whole prompt, as for native arms). Under TP only rank 0 talks to the server; every rank
-    builds the same prefixes and sees rank 0's results in the same order (``agree``)."""
+    builds the same prefixes and sees rank 0's results in the same order (``agree``). A mapped run checks the server's
+    injected-token counter (:meth:`_check_injected`)."""
 
     backend: BackendId
 
@@ -322,6 +331,38 @@ class VllmGenerator:
                "stop_reason": ch.get("stop_reason")}
         return to_result(req, raw, self.tok, self.loop, self.provenance())
 
+    def _injected(self) -> float:
+        """The server's injected-token counter (:data:`INJECTED`; 0 when it exports none)."""
+        assert self.http is not None
+        err = ""
+        for a in range(self.server.attempts):
+            try:
+                resp = self.http.get(f"{self.server.url}/metrics")
+                if resp.status_code == 200:
+                    return sum(float(x) for x in INJECTED.findall(resp.text))
+                err = f"HTTP {resp.status_code}"
+            except Exception as e:  # noqa: BLE001 - transport errors: back off and retry
+                err = f"{type(e).__name__}: {str(e)[:200]}"
+            self.sleep(min(30.0, 2.0 ** a))
+        raise RuntimeError(f"vLLM server {self.server.name}: no /metrics ({err}); the mapped-cache check reads it")
+
+    def _check_injected(self, before: float, own: int, written: int) -> None:
+        """:class:`InjectionMissing` unless the counter rose by ``injection_min_ratio`` x ``own`` (this run's injected
+        prefix tokens) since ``before``; other clients' injections only raise it. Re-read while short (it may lag)."""
+        ratio = self.server.injection_min_ratio
+        delta = 0.0
+        for a in range(self.server.attempts):
+            delta = self._injected() - before
+            if delta >= ratio * own:
+                return
+            if a + 1 < self.server.attempts:
+                self.sleep(min(30.0, 2.0 ** a))
+        raise InjectionMissing(
+            f"vLLM server {self.server.name}: its connector injected {delta:.0f} tokens while this run sent {own} "
+            f"mapped prefix tokens ({delta / own:.1%} < injection_min_ratio {ratio:.0%}); the {written} rows this run "
+            f"wrote may have decoded without their mapped cache (check the server's kv_transfer config and "
+            f"{CONNECTOR_LOG})")
+
     def _check_len(self, r: GenRequest) -> None:
         if len(r.prompt_ids) + r.max_new > self.server.max_model_len:
             raise ValueError(f"{r.row_id}: prompt {len(r.prompt_ids)} + budget {r.max_new} tokens > max_model_len "
@@ -336,6 +377,10 @@ class VllmGenerator:
             self._check_len(r)
             if self.receiver is not None and r.prefix is None:   # a mapped arm decoding natively is never a map row
                 raise ValueError(f"{r.row_id}: a mapped arm's request without its mapped prefix")
+        from kvt.dist import tp
+
+        tp.lockstep_check("vllm requests", [(r.row_id, len(r.prompt_ids), r.max_new, r.seed,
+                                             None if r.prefix is None else r.prefix.key) for r in todo])
         out = self._root = self.dir / "kv" / f"{os.getpid()}-{uuid.uuid4().hex[:8]}"
         producer = PrefixProducer(self.receiver, out, int(self.server.shm_gb * 2**30), self.server.build_chunk,
                                   write=self.is_main, plugin=self.plugin)
@@ -395,6 +440,8 @@ class VllmGenerator:
         futures: dict[Future, tuple[GenRequest, _Doc]] = {}
         produced = False
         beat = time.monotonic()
+        before = self._injected() if any(d.prefix is not None for d in docs) else None
+        own = mapped = 0   # this run's injected prefix tokens / mapped replies (first check after `inflight` of them)
         with ThreadPoolExecutor(max_workers=self.server.inflight) as pool:
 
             def submit(r: GenRequest, d: _Doc) -> None:
@@ -426,7 +473,12 @@ class VllmGenerator:
                     finished, _ = wait(futures, timeout=1.0, return_when=FIRST_COMPLETED)
                     for fut in finished:
                         r, d = futures.pop(fut)
-                        res = self._result(r, d, *fut.result(), clog)
+                        reply, err = fut.result()
+                        res = self._result(r, d, reply, err, clog)
+                        if before is not None and reply is not None and d.prefix is not None:
+                            own, mapped = own + d.prefix.length, mapped + 1
+                            if mapped == self.server.inflight:
+                                self._check_injected(before, own, len(results))
                         results.append(res)
                         for m in sink(res) or ():
                             if m.row_id not in done:
@@ -443,6 +495,8 @@ class VllmGenerator:
                 raise
             finally:
                 thread.join(timeout=5.0)
+        if before is not None and own:
+            self._check_injected(before, own, len(results))
         log.info("vllm %s: %d rows, %d prefixes built", self.server.name, len(results), len(producer.built))
         return results
 
