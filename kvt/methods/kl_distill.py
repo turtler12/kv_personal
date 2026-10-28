@@ -102,6 +102,8 @@ def step0_key(cfg: KLDistillConfig, base: SlotMap, held: Sequence[Example], ctx:
     weight, ngram = kl_copy(cfg.loss)
     if weight > 0:                  # absent keeps older keys unchanged
         payload["copy"] = [weight, ngram]
+    if cfg.teacher != "hf":         # absent keeps older keys unchanged
+        payload["teacher"] = cfg.teacher
     return h16(payload)
 
 

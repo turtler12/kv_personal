@@ -158,6 +158,9 @@ class _Fakes:
         fakes = self
 
         class Teacher:
+            def connect(self) -> dict:
+                return {}
+
             def close(self) -> None:
                 return None
 

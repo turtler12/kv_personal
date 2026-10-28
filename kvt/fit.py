@@ -1329,16 +1329,23 @@ def _capture_teacher(fi: FitInputs, server: VllmServer, *, speed: SpeedConfig, l
     todo = [n for n, k in enumerate(keys) if not (memo_dir / f"{k}.safetensors").is_file()]
     log(f"vLLM train rows: teacher hidden states of {len(todo)} of {len(every)} examples from {server.name} -> "
         f"{memo_dir}")
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
     teacher, t0, written, rows_done = VllmTeacher(server, fi.tgt), time.time(), 0, 0
-    for c, n in enumerate(todo):
+    teacher.connect()
+    pool = ThreadPoolExecutor(max_workers=max(1, server.inflight), thread_name_prefix="kvt-vllm-teacher")
+    futs = {pool.submit(teacher.hidden, [*every[n].prefix, *every[n].cont], len(every[n].prefix)): n for n in todo}
+    left_rows = sum(len(every[n].cont) for n in todo)
+    for c, fut in enumerate(as_completed(futs)):
+        n = futs[fut]
         e = every[n]
-        hidden = teacher.hidden([*e.prefix, *e.cont], len(e.prefix))
+        hidden = fut.result()
         if tuple(hidden.shape[:1]) != (len(e.cont),):
             raise RuntimeError(f"vLLM teacher {server.name}: {tuple(hidden.shape)} hidden rows for example {e.id}, "
                                f"want {len(e.cont)}")
         memo.put(keys[n], hidden)
         written, rows_done = written + hidden.numel() * hidden.element_size(), rows_done + len(e.cont)
-        left = sum(len(every[m].cont) for m in todo[c + 1:]) * written / rows_done
+        left = (left_rows - rows_done) * written / rows_done
         memo_dir.mkdir(parents=True, exist_ok=True)
         if left > (1 - HEADROOM) * shutil.disk_usage(memo_dir).free:
             raise RuntimeError(f"vLLM train rows: {left / 1e9:.1f} GB more teacher hidden states do not fit "
@@ -1346,6 +1353,7 @@ def _capture_teacher(fi: FitInputs, server: VllmServer, *, speed: SpeedConfig, l
         if (c + 1) % 50 == 0 or c + 1 == len(todo):
             log(f"vLLM train rows: teacher {c + 1}/{len(todo)} examples, {time.time() - t0:.0f}s, "
                 f"{written / 1e9:.1f} GB")
+    pool.shutdown(wait=True, cancel_futures=True)
     teacher.close()
     memo.flush()
 
