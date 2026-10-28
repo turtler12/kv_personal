@@ -196,6 +196,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--doc-tokens", type=int, default=8192)
     ap.add_argument("--device", default="cuda:0")
     ap.add_argument("--w-only", action="store_true", help="predrank: the W spectra only (no models)")
+    ap.add_argument("--no-w", action="store_true", help="predrank: skip the W spectra")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
 
@@ -224,7 +225,7 @@ def main(argv: list[str] | None = None) -> int:
         mp = paths.hot(paths.map_file_rel(a.pair, a.ref))
         wrep: dict[str, list] = {}
         with safe_open(str(mp), framework="pt", device="cpu") as f:
-            for k in f.keys():
+            for k in ([] if a.no_w else f.keys()):
                 if not k.endswith(".W"):
                     continue
                 W = f.get_tensor(k).to(dev, torch.float32)
@@ -232,7 +233,7 @@ def main(argv: list[str] | None = None) -> int:
                 slot = k.split(".")[1]
                 wrep.setdefault(slot, []).append({"key": k, "shape": list(W.shape), **ps.energy_dims(s.double() ** 2)})
                 del W
-        out["W"] = {sl: {"n": len(v), "shape": v[0]["shape"],
+        out["W"] = {} if a.no_w else {sl: {"n": len(v), "shape": v[0]["shape"],
                          **{t: sum(p[t] for p in v) / len(v) for t in ("d90", "d95", "d99")}} for sl, v in wrep.items()}
         out["W_layers"] = wrep
         ps.write(outp, out)
