@@ -87,6 +87,21 @@ override = { "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1" }
 [maps.sup1k_s2_tok_rank256]       # Qwen3.5 -> Qwen3.8; vs sup1k_s2_tok: + stage1.target_rank 256
 preset = "kvlingo-32k"
 override = { "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1", "stage1.target_rank" = 256 }
+# Joint ("MLA-like") DeltaNet targets: per receiver DeltaNet layer one rank-r code over q_pre k_pre v_pre a b (they
+# all read the source's h band), basis = the receiver's own joint target Gram; attention k / v full (ceiling evidence,
+# reports/1029_lowrank_qwen.md). One knob vs sup1k_s2_tok; the _s1 recipes are its stage 1 alone (same stage-1 key).
+[maps.sup1k_s1_tok_jd1024]        # Qwen3.5 -> Qwen3.8; sup1k_s2_tok stage 1 + joint DeltaNet rank 1024, no stage 2
+preset = "kvlingo-32k"
+override = { "stage2" = "none", "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1", "stage1.target_basis" = "joint", "stage1.target_rank" = { q_pre = 1024, k_pre = 1024, v_pre = 1024, a = 1024, b = 1024 } }
+[maps.sup1k_s1_tok_jd2048]        # as sup1k_s1_tok_jd1024 at rank 2048
+preset = "kvlingo-32k"
+override = { "stage2" = "none", "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1", "stage1.target_basis" = "joint", "stage1.target_rank" = { q_pre = 2048, k_pre = 2048, v_pre = 2048, a = 2048, b = 2048 } }
+[maps.sup1k_s2_tok_jd1024]        # vs sup1k_s2_tok: + joint DeltaNet rank 1024
+preset = "kvlingo-32k"
+override = { "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1", "stage1.target_basis" = "joint", "stage1.target_rank" = { q_pre = 1024, k_pre = 1024, v_pre = 1024, a = 1024, b = 1024 } }
+[maps.sup1k_s2_tok_jd2048]        # vs sup1k_s2_tok: + joint DeltaNet rank 2048
+preset = "kvlingo-32k"
+override = { "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1", "stage1.target_basis" = "joint", "stage1.target_rank" = { q_pre = 2048, k_pre = 2048, v_pre = 2048, a = 2048, b = 2048 } }
 [maps.sup1k_tad_nu4_p128_tok_rank256]   # Gemma-4 E4B -> 31B; vs sup1k_tad_nu4_p128_tok: + stage1.target_rank 256
 preset = "kvlingo-32k"
 override = { "stage1.band" = "type_abs_depth", "stage1.nu" = 4, "stage2.stop.patience" = 128, "stage1.token_features" = "embed_t_tm1", "stage1.target_rank" = 256 }

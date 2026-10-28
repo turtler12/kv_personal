@@ -1,15 +1,17 @@
-# Qwen3.5-4B -> Qwen3.8-27B: reduced-rank stage-1 targets (stage1.target_rank), one knob vs canonical sup1k_s2_tok;
-# reason4 gsminf / longreason (thinking on) at 50 per bucket, mapped arm only (natives reused from reason4-qwen3.5-4b-q38).
+# Qwen3.5-4B -> Qwen3.8-27B: joint reduced-rank DeltaNet stage-1 targets (stage1.target_rank, target_basis "joint"),
+# one knob vs canonical sup1k_s2_tok. Stage-1 sweep first (the _s1 recipes, run with --only fit), then the chosen
+# rank's full map on reason4 gsminf / longreason (thinking on), 50 per bucket; natives reused from
+# reason4-qwen3.5-4b-q38 (same keys).
 evals = ["gsminf", "longreason"]
 think = ["on"]
 pass = "screen"
 screen_n = 50
-allow_paid = true   # plan check only: arms are the map alone, no paid steps run
+allow_paid = true   # plan check only: the receiver-native rows exist (reason4-qwen3.5-4b-q38), nothing paid runs
 
 [[jobs]]
 pair = "qwen3.5-4b__qwen3.8-27b"
-maps = ["sup1k_s2_tok_rank256"]
-arms = ["map:sup1k_s2_tok_rank256"]
+maps = ["sup1k_s1_tok_jd1024", "sup1k_s1_tok_jd2048"]
+arms = []
 
 [speed]
 moments_device = "cpu"
