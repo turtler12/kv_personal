@@ -45,14 +45,39 @@ def _prefill(a, ids: torch.Tensor, keep: int, chunk: int | None):
     return out, time.time() - t0
 
 
-def _slot_err(a, c_new, c_ref, stride: int) -> dict[str, float]:
+def _slot_err(a, c_new, c_ref, stride: int) -> dict[str, list[float]]:
+    """slot -> [median, max] over layers of the per-layer NRMSE."""
     s_new, s_ref = a.to_slots(c_new, stride=stride), a.to_slots(c_ref, stride=stride)
     out = {}
     for name, per in s_ref.items():
-        errs = [_nrmse(x, y) for x, y in zip(s_new[name], per) if x is not None and y is not None and y.numel()]
+        errs = sorted(_nrmse(x, y) for x, y in zip(s_new[name], per) if x is not None and y is not None and y.numel())
         if errs:
-            out[name] = max(errs)
+            out[name] = [round(errs[len(errs) // 2], 4), round(errs[-1], 4)]
     return out
+
+
+def noise_check(a, ids: list[int], T: int, chunks: tuple[int, int], say) -> None:
+    """The same prefill at two chunk sizes, HF eager both times and kvt's attention both times: each path's own
+    chunking noise, the floor for :func:`attn_check`."""
+    from kvt.models import dsv4_attn
+
+    x = torch.tensor([ids[:T]], device=a.input_device)
+    for name in ("hf", "kvt"):
+        ctx = dsv4_attn.hf_attention(a.model) if name == "hf" else _null()
+        with ctx:
+            p, _ = _prefill(a, x, 64, chunks[0])
+            q, _ = _prefill(a, x, 64, chunks[1])
+        kl = _kl(p.logits[0], q.logits[0])
+        say({"check": "noise", "path": name, "T": T, "chunks": list(chunks), "kl_mean": kl[0], "kl_max": kl[1],
+             "slot_nrmse": _slot_err(a, q.cache, p.cache, 16)})
+        del p, q
+        torch.cuda.empty_cache()
+
+
+def _null():
+    from contextlib import nullcontext
+
+    return nullcontext()
 
 
 def attn_check(a, ids: list[int], T: int, chunk: int | None, say) -> None:
@@ -103,6 +128,7 @@ def main() -> int:
     ap.add_argument("--chunks", default="1024,4096")
     ap.add_argument("--e0-T", default="1000,1003,8192")
     ap.add_argument("--cont", type=int, default=64)
+    ap.add_argument("--only", default="e0,attn,noise")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
@@ -126,10 +152,14 @@ def main() -> int:
     a = registry.load(spec, Placement(devices=("cuda:0",)), speed=SpeedConfig())
     say({"check": "load", "s": round(time.time() - t0, 1)})
     ids = _text_ids(registry.load_tokenizer(spec), max(map(int, args.attn_T.split(","))) + args.cont + 8)
-    for T in map(int, args.e0_T.split(",")):
+    only = set(args.only.split(","))
+    chunks = tuple(map(int, args.chunks.split(",")))
+    for T in map(int, args.e0_T.split(",")) if "e0" in only else ():
         e0_check(a, ids, T, args.cont, say)
-    for T in map(int, args.attn_T.split(",")):
-        for chunk in map(int, args.chunks.split(",")):
+    for T in map(int, args.attn_T.split(",")) if "noise" in only else ():
+        noise_check(a, ids, T, chunks[:2], say)
+    for T in map(int, args.attn_T.split(",")) if "attn" in only else ():
+        for chunk in chunks:
             try:
                 attn_check(a, ids, T, chunk, say)
             except torch.OutOfMemoryError as e:
