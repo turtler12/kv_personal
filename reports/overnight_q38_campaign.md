@@ -84,6 +84,12 @@ Plot: `reports/figures/q38-task-screen.png`.
 
 ## 3. Honest limitations
 
+- Interpretation calls made under ambiguity: "qwen 3.5 and 3.8" was resolved
+  to Qwen3.5-4B -> Qwen3.8-27B (the lily branch's best measured combo; the 2B
+  source has only PNG artifacts and a weaker source). "API key/SDK" was built
+  as a self-hosted service layer (keys, quotas, metering, HTTP), not a billing
+  system. The transfer-parity results landed within the overnight window; the
+  customer GPU train/evaluate/package loop completed shortly after 8am PT.
 - SQuAD exact-match is strict: even native 8B scores 0.22 under it (answers
   rarely match the exact reference phrase). The relative claim stands: the
   customer-trained task map exactly ties the big model and triples the small
