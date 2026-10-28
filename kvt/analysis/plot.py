@@ -927,11 +927,13 @@ def by_bucket_path(out: Path) -> Path:
 
 def render_by_bucket(split: Table, out: Path) -> Path | None:
     """Write the category sub-groups of the breakdown table ``split`` as CSV beside ``out`` and draw them from that CSV
-    only; None (nothing written) when no eval of the plot has a ``plot_split``."""
+    only; None (and no stale file left) when no eval of the plot has a ``plot_split``."""
     groups = tuple(g for g in split.groups if g.category is not None)
-    if not groups:
-        return None
     out = Path(out)
+    if not groups:
+        out.unlink(missing_ok=True)
+        out.with_suffix(".csv").unlink(missing_ok=True)
+        return None
     return draw_by_bucket(write_csv(dataclasses.replace(split, groups=groups), out.with_suffix(".csv")), out)
 
 
@@ -1008,9 +1010,13 @@ def draw_by_bucket(csv_path: Path, out: Path) -> Path:
             legend.setdefault(first["label"], Line2D([0], [0], linestyle=ls, color=col, marker=mk, markersize=5,
                                                      markerfacecolor=face, markeredgecolor=first["edge"],
                                                      linewidth=1.4, label=first["label"]))
-        chance = [float(r["mean"]) for r in rs if r["role"] == "chance" and r["mean"]]
+        chance = {r["category"]: float(r["mean"]) for r in rs if r["role"] == "chance" and r["mean"]}
+        if len(set(chance.values())) == 1:
+            ax.axhline(next(iter(chance.values())), color=CHANCE_COLOR, linewidth=1.2, zorder=1)
+        elif chance:   # per category: chance depends on the category's items
+            ax.plot(range(len(cats)), [chance.get(c, math.nan) for c in cats], color=CHANCE_COLOR, linewidth=1.2,
+                    marker="_", markersize=10, zorder=1, label="chance")
         if chance:
-            ax.axhline(sum(chance) / len(chance), color=CHANCE_COLOR, linewidth=1.2, zorder=1)
             legend.setdefault("chance", Line2D([0], [0], color=CHANCE_COLOR, linewidth=1.2, label="chance"))
         ax.set_xticks(range(len(cats)), [f"{shown[c]}\nn={ns[c]}" for c in cats], fontsize=8.5)
         ax.set_xlim(-0.4, len(cats) - 0.6)
