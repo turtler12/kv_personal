@@ -171,8 +171,13 @@ class KLDistill:
 
         def heldout_kl() -> float:
             if cfg.heldout.path == "eval_dtype":
-                return obj.heldout_kl(held_ex, tmap.fold().to(device), map_dtype=tgt.dtype)
-            return obj.heldout_kl(held_ex, tmap)
+                kl = obj.heldout_kl(held_ex, tmap.fold().to(device), map_dtype=tgt.dtype)
+            else:
+                kl = obj.heldout_kl(held_ex, tmap)
+            t = dict(obj.check_s)
+            ctx.log(f"stage 2 held-out check of {len(held_ex)} examples: {t.pop('total', 0.0):.1f} s ("
+                    + ", ".join(f"{k} {v:.1f}" for k, v in t.items()) + ")")
+            return kl
 
         def step_loss(examples: Sequence[Example]) -> torch.Tensor:
             total = torch.zeros((), device=device)

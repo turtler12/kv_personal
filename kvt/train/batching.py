@@ -7,6 +7,7 @@ TP)."""
 from __future__ import annotations
 
 import functools
+import time
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -114,8 +115,8 @@ def _stack_base(per: Sequence[Tensor | None]) -> Tensor | None:
 
 
 class PairObjective:
-    """The stage-2 objective over a (source, receiver) pair: teacher memo, held-out source cache (exact), copy-weighted
-    KL when ``copy_weight`` > 0."""
+    """The stage-2 objective over a (source, receiver) pair: teacher memo, held-out source cache and host tier (exact),
+    copy-weighted KL when ``copy_weight`` > 0."""
 
     def __init__(self, src: ModelAdapter, tgt: ModelAdapter, teacher: TeacherMemo, *, teacher_topk: int | None,
                  speed: Stage2Speed, device: torch.device | str, memo_train: bool, copy_weight: float = 0.0,
@@ -128,6 +129,10 @@ class PairObjective:
         self._rows: dict[int, tuple[Example, Tensor | None]] = {}
         self._src_cache: dict[tuple[int, ...], tuple[tuple[Example, ...], Slots]] = {}
         self.src_cache_bytes = 0
+        self._held_teacher: dict[str, Tensor] = {}                     # held-out teacher states in host RAM
+        self.held_teacher_bytes = 0
+        self.check_s: dict[str, float] = {}     # the last held-out check's seconds per phase (device-synced)
+        self._times: dict[str, float] | None = None
         self._ahead: list[tuple[Example, ...]] = []                   # scheduled packs (:meth:`schedule`)
         self._ready: dict[tuple[int, ...], tuple[tuple[Example, ...], Slots]] = {}   # their prefetched slots
         self.stored = isinstance(src, StoredSource)     # two-phase: source slots read from scratch
@@ -139,6 +144,19 @@ class PairObjective:
             src.can_pack if self.stored else callable(getattr(src, "pack", None)))
         if isinstance(teacher, TeacherCache) and speed.memo_bytes is not None:   # the plan's share of the room
             teacher.budget = min(teacher.budget, speed.memo_bytes)
+
+    @contextmanager
+    def _timed(self, phase: str) -> Iterator[None]:
+        """Add the block's device-synced seconds to ``phase`` while a held-out check times itself (else a no-op)."""
+        if self._times is None:
+            yield
+            return
+        sync = torch.cuda.synchronize if self.device.type == "cuda" else (lambda _d: None)
+        sync(self.device)
+        t0 = time.perf_counter()
+        yield
+        sync(self.device)
+        self._times[phase] = self._times.get(phase, 0.0) + time.perf_counter() - t0
 
     def rows(self, ex: Example) -> Tensor | None:
         """The supervised rows of ``ex`` on ``device`` (None = every row), built once per example."""
@@ -207,13 +225,21 @@ class PairObjective:
         return hidden, tr
 
     def teacher_hidden(self, ex: Example, *, heldout: bool) -> Tensor:
-        """The teacher's final hidden states [c, d] of ``ex`` (memo first)."""
+        """The teacher's final hidden states [c, d] of ``ex`` (held-out host tier, then the memo)."""
         key = self.teacher_key(ex)
+        held = self._held_teacher.get(key) if heldout else None
+        if held is not None:
+            return held.to(self.device, non_blocking=True)
         hidden = self.teacher.get(key)
         if hidden is None:
             hidden = self._teacher_forward(ex)[0]
             if heldout or self.memo_train:
                 self.teacher.put(key, hidden)
+        nb = hidden.numel() * hidden.element_size()     # equal on every rank: TP ranks hold the same keys
+        if heldout and self.held_teacher_bytes + nb <= self.speed.held_teacher_bytes:
+            host = hidden.detach().to("cpu", copy=True)
+            self._held_teacher[key] = host.pin_memory() if self.device.type == "cuda" else host
+            self.held_teacher_bytes += nb
         return hidden
 
     def _teacher_at(self, hidden: Tensor, rows: Tensor | None) -> TeacherOut:
@@ -240,10 +266,11 @@ class PairObjective:
         return self._teacher_pack([ex], [hidden])
 
     # -------------------------------------------------------------------------------------------- source
-    def _source_forward(self, exs: Sequence[Example]) -> Slots:
-        """The source slots of ``exs`` from this rank's own prefill (no grad), or from scratch (two-phase)."""
+    def _source_forward(self, exs: Sequence[Example], hold: int = 0) -> Slots:
+        """The source slots of ``exs`` from this rank's own prefill (no grad), or from scratch (two-phase; ``hold``:
+        ``SlotStore.get``)."""
         if self.stored:
-            return self.src.slots([e.source_ids for e in exs])
+            return self.src.slots([e.source_ids for e in exs], hold=hold)
         with torch.no_grad():
             if len(exs) == 1:   # a one-off length: no per-shape cuDNN plan build (packed sources run flash varlen)
                 with sdpa_no_cudnn():
@@ -287,7 +314,8 @@ class PairObjective:
         if key not in self._ready and self._ahead and tuple(id(e) for e in self._ahead[0]) == key:
             self._prefetch()
         ready = self._ready.pop(key, None)
-        slots = ready[1] if ready is not None else self._source_forward(exs)
+        slots = ready[1] if ready is not None else self._source_forward(
+            exs, hold=self.speed.held_src_bytes if heldout else 0)
         if heldout and self.speed.src_cache_bytes > 0:
             nb = sum(t.numel() * t.element_size() for per in slots.values() for t in per if t is not None)
             if self.src_cache_bytes + nb <= self.speed.src_cache_bytes:
@@ -325,9 +353,12 @@ class PairObjective:
         positions = torch.cat([torch.arange(n, device=dev) for n in p])
         heads = [bridge.HeadRows(slots=bridge.native_head_slots(tgt, e.prefix[:e.head]), length=e.head) if e.head
                  else None for e in exs]          # each example's chat-head rows are the receiver's own
-        cache = bridge.mapped_cache(self.source(exs, heldout=heldout), mapper, tgt, positions=positions,
-                                    map_dtype=map_dtype, frozen=not isinstance(mapper, SlotMap),
-                                    chunk=self.speed.map_chunk, head=heads)
+        with self._timed("source"):
+            slots = self.source(exs, heldout=heldout)
+        with self._timed("map"):
+            cache = bridge.mapped_cache(slots, mapper, tgt, positions=positions, map_dtype=map_dtype,
+                                        frozen=not isinstance(mapper, SlotMap), chunk=self.speed.map_chunk, head=heads)
+        del slots
         ids = _ids([t for e in exs for t in e.cont], dev)
         pos = torch.cat([torch.arange(a, a + b, device=dev) for a, b in zip(p, c, strict=True)])[None]
         rows = [self.rows(e) for e in exs]
@@ -340,7 +371,7 @@ class PairObjective:
             copy = copy.pin_memory() if self.device.type == "cuda" else copy
         tr = None
         # lengths vary per step: cuDNN's per-shape fused graphs failed mid-run; flash / mem-efficient agree to bf16
-        with sdpa_no_cudnn():
+        with sdpa_no_cudnn(), self._timed("forward"):
             if len(exs) == 1:
                 if cfg is not None:
                     with self._capture(cfg) as tr:
@@ -404,19 +435,27 @@ class PairObjective:
 
     def heldout_kls(self, examples: Sequence[Example], mapper: bridge.Mapper, *,
                     map_dtype: torch.dtype | None = None) -> list[float]:
-        """Per held-out example (input order) its selection KL (no grad, packed forwards)."""
+        """Per held-out example (input order) its selection KL (no grad, packed forwards); phase seconds in
+        ``check_s``."""
         vals: list[Tensor | None] = [None] * len(examples)
         packs = self.packs(examples)
         self.schedule([[examples[i] for i in pack] for pack in packs])
-        with torch.no_grad():
-            for pack in packs:
-                exs = [examples[i] for i in pack]
-                teacher = self._teacher_pack(exs, [self.teacher_hidden(e, heldout=True) for e in exs])
-                student, _ = self.student(exs, mapper, map_dtype=map_dtype, heldout=True)
-                kls = selection_kl_per_example(student, teacher, self.copy_weight)
-                for i, v in zip(pack, kls.to(self.device).unbind(0), strict=True):
-                    vals[i] = v
-        return torch.stack(vals).tolist() if vals else []  # type: ignore[arg-type]
+        self._times, t0 = {}, time.perf_counter()
+        try:
+            with torch.no_grad():
+                for pack in packs:
+                    exs = [examples[i] for i in pack]
+                    with self._timed("teacher"):
+                        teacher = self._teacher_pack(exs, [self.teacher_hidden(e, heldout=True) for e in exs])
+                    student, _ = self.student(exs, mapper, map_dtype=map_dtype, heldout=True)
+                    with self._timed("kl"):
+                        kls = selection_kl_per_example(student, teacher, self.copy_weight)
+                    for i, v in zip(pack, kls.to(self.device).unbind(0), strict=True):
+                        vals[i] = v
+            out = torch.stack(vals).tolist() if vals else []  # type: ignore[arg-type]
+        finally:
+            self.check_s, self._times = {**self._times, "total": time.perf_counter() - t0}, None
+        return out
 
     def heldout_kl(self, examples: Sequence[Example], mapper: bridge.Mapper, *,
                    map_dtype: torch.dtype | None = None) -> float:
@@ -601,6 +640,8 @@ class Stage2Speed:
     memo_bytes: int | None = None
     source_bytes: int = 0
     ahead_bytes: int = 0
+    held_src_bytes: int = 0       # host tier of held-out stored source items (two-phase)
+    held_teacher_bytes: int = 0   # host tier of held-out teacher states
 
     def example_bytes(self, e: Example) -> int:
         """Estimated bytes of ``e`` in a packed forward (:meth:`PairObjective.packs`)."""
@@ -610,11 +651,25 @@ class Stage2Speed:
         return dict(self.__dict__)
 
 
+def held_host(speed: SpeedConfig, src: ModelAdapter, heldout: Sequence[Example], fp: Footprint, *,
+              memo_full: bool) -> tuple[int, int]:
+    """(source, teacher) bytes of the held-out host tier: teacher states first (none when the memory memo holds every
+    row), the stored source items get the rest."""
+    teacher = 0 if memo_full else sum(len(e.cont) for e in heldout) * fp.teacher_row
+    items = {tuple(e.source_ids) for e in heldout} if isinstance(src, StoredSource) else set()
+    source = sum(src.item_bytes(p) for p in items)    # type: ignore[attr-defined]
+    if speed.heldout_host_gb == "auto":
+        budget = min(teacher + source, room("cpu") // (2 * tp.world))   # the ranks share the host
+    else:
+        budget = int(float(speed.heldout_host_gb) * 2 ** 30)
+    return budget - min(teacher, budget), min(teacher, budget)
+
+
 def resolve_speed(speed: SpeedConfig, *, src: ModelAdapter, tgt: ModelAdapter, train: Sequence[Example],
                   heldout: Sequence[Example], device: torch.device | str, free: int | None = None,
                   trace: Callable[[Example], int] | None = None) -> Stage2Speed:
     """Explicit ``SpeedConfig`` values win; ``"auto"`` ones come from one plan of the room against :class:`Footprint`
-    (memo, recompute, map chunk, source cache, packs, TP prefetch). Every knob is exact."""
+    (memo, recompute, map chunk, source cache, packs, TP prefetch, held-out host tier). Every knob is exact."""
     dev = torch.device(device)
     fp = footprint(src, tgt, probe=bool(train))
     p_max = max((len(e.prefix) for e in (*train, *heldout)), default=0)
@@ -666,8 +721,11 @@ def resolve_speed(speed: SpeedConfig, *, src: ModelAdapter, tgt: ModelAdapter, t
                      for e in (*train, *heldout)), default=0.0)               # source share of an example's bytes
         ahead = max(0, min(int((tp.world - 1) * ratio * max(pack, fwd)),    # world - 1 packs' slots, at most
                            (most(own) - max(pack, fwd)) // 2))                 # half the slack a pack leaves
+    held_src, held_teacher = held_host(speed, src, heldout, fp, memo_full=memo >= sum(
+        len(e.cont) for e in (*train, *heldout)) * fp.teacher_row)
     plan = Stage2Speed(recompute=recompute, src_cache_bytes=src_cache, pack_bytes=pack, map_chunk=chunk,
                        prefix_bytes=fp.prefix, cont_bytes=fp.cont, source_bytes=fp.source, ahead_bytes=ahead,
+                       held_src_bytes=held_src, held_teacher_bytes=held_teacher,
                        memo_bytes=memo if (speed.teacher_memo_gpu_gb if dev.type == "cuda"
                                            else speed.teacher_memo_gb) == "auto" else None)
     return tp.agree_obj(plan) if tp.active else plan       # tensor parallel: every rank runs rank 0's plan

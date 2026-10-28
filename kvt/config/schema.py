@@ -1063,6 +1063,9 @@ class SpeedConfig(_Config):
     teacher_memo_gpu_gb: float | Auto = "auto"     # GPU tier of the teacher memo
     heldout_teacher_disk: bool = True              # persist held-out teachers on hot disk (restarts skip them)
     heldout_src_cache_gb: float | Auto = "auto"    # held-out source-prefill (mapped prefix) cache
+    heldout_host_gb: float | Auto = field(default="auto", metadata=KEY_NEUTRAL)
+    """Host RAM per rank that keeps held-out inputs across checks: stored source items (two-phase) and teacher states the
+    memo's memory tier lacks (``"auto"``: all of them within half the host's free RAM; 0 = off)."""
     recompute: bool | Auto = "auto"                # recompute receiver layers in backward
     prefill_chunk: int | Auto = "auto"             # "auto" = ModelSpec.prefill_chunk (None = unchunked)
     moments_device: str | Auto = "auto"            # device of the fp64 moment accumulators ("cpu", "cuda:1", ...)

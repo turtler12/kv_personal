@@ -101,6 +101,8 @@ class SlotStore:
         self.header = {"format": STORE_FORMAT, "what": what, **header}
         self.dir = Path(root) / f"{what}-{h16(self.header)}"
         self.written = self.tokens = 0
+        self.reads = self.held_bytes = 0
+        self._held: dict[str, tuple[dict[str, Tensor], dict[str, Any]]] = {}
 
     def path(self, key: str) -> Path:
         return self.dir / f"{key}.safetensors"
@@ -122,11 +124,26 @@ class SlotStore:
         self.tokens += int(tokens)
         return size
 
-    def get(self, key: str, device: torch.device | str = "cpu") -> Slots:
-        if not self.has(key):
-            raise KeyError(f"slot store {self.dir}: no item {key!r} (not precomputed by the source phase)")
-        tensors, meta = atomic.load_safetensors(self.path(key))
-        return decode(tensors, json.loads(meta["layout"]), device)
+    def get(self, key: str, device: torch.device | str = "cpu", *, hold: int = 0) -> Slots:
+        """Item ``key`` on ``device``; ``hold`` > 0 keeps its stored tensors in host memory (pinned for CUDA) while all
+        held items fit ``hold`` bytes, so later gets skip the disk."""
+        held = self._held.get(key)
+        if held is None:
+            if not self.has(key):
+                raise KeyError(f"slot store {self.dir}: no item {key!r} (not precomputed by the source phase)")
+            tensors, meta = atomic.load_safetensors(self.path(key))
+            self.reads += 1
+            held = (tensors, json.loads(meta["layout"]))
+            nb = sum(t.numel() * t.element_size() for t in tensors.values())
+            if hold > 0 and self.held_bytes + nb <= hold:
+                pin = torch.device(device).type == "cuda"
+                self._held[key] = held = ({k: t.pin_memory() if pin else t for k, t in tensors.items()}, held[1])
+                self.held_bytes += nb
+        return decode(held[0], held[1], device)
+
+    def item_bytes(self, key: str) -> int:
+        """Bytes of item ``key`` on disk (0 when absent)."""
+        return self.path(key).stat().st_size if self.has(key) else 0
 
     def check_room(self, tokens_left: int, what: str) -> None:
         """Refuse to go on when the bytes per token written so far, times ``tokens_left``, overflow the scratch disk."""
@@ -196,10 +213,10 @@ class StoredSource:
         """The live source's slot bytes per prefix token (token features are added by the caller)."""
         return self.own_bytes
 
-    def slots(self, prefixes: Sequence[Sequence[int]]) -> Slots:
+    def slots(self, prefixes: Sequence[Sequence[int]], *, hold: int = 0) -> Slots:
         """Slots ``[1, sum T, w]`` of ``prefixes``, as ``bridge.source_slots`` (one) / ``packed_source_slots`` give
-        them."""
-        parts = [self.store.get(example_key(p), self.input_device) for p in prefixes]
+        them; ``hold``: :meth:`SlotStore.get`."""
+        parts = [self.store.get(example_key(p), self.input_device, hold=hold) for p in prefixes]
         if len(parts) == 1:
             ids = torch.tensor([list(prefixes[0])], dtype=torch.long)
             return tokfeat.attach(stacked(parts[0]), self, ids)    # type: ignore[arg-type]
@@ -208,6 +225,10 @@ class StoredSource:
         flat = torch.tensor([[t for p in prefixes for t in p]], dtype=torch.long)
         pos = torch.cat([torch.arange(len(p)) for p in prefixes])[None]
         return tokfeat.attach(stacked(joined), self, flat, positions=pos)   # type: ignore[arg-type]
+
+    def item_bytes(self, prefix: Sequence[int]) -> int:
+        """Stored bytes of a stage-2 prefix's item."""
+        return self.store.item_bytes(example_key(prefix))
 
     def lookup(self, stride: int) -> StoredLookup:
         return StoredLookup(self, int(stride))

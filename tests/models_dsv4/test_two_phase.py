@@ -1,7 +1,8 @@
 """Two-phase steps on the tiny DeepSeek-V4 Flash -> Pro pair (CPU): the scratch store round-trips slots bitwise; the
 stage-1 moments of receiver-alone targets + source-alone capture equal the joint capture's bit for bit, also after an
 interrupted receiver phase and an interrupted source phase; stage-2 losses, gradients and held-out KLs through a
-StoredSource equal the live source's; the planner picks two-phase only when the models fit apart, not together."""
+StoredSource equal the live source's (also via the held-out host tier, each item read once); the planner picks
+two-phase only when the models fit apart, not together."""
 
 from __future__ import annotations
 
@@ -214,6 +215,73 @@ def test_stage2_with_stored_source_equals_live(pair, tmp_path: Path) -> None:  #
     assert torch.equal(l0, l1), (l0, l1)
     assert g0.keys() == g1.keys() and all(torch.equal(g0[k], g1[k]) for k in g0)
     assert k0 == k1
+
+
+def _tm(base, trainable, seed: int) -> TrainableMap:  # noqa: ANN001
+    torch.manual_seed(0)
+    tm = TrainableMap(base, distill_cfg().adapter, trainable)
+    with torch.no_grad():
+        for p in tm.parameters():
+            p.add_(torch.randn(p.shape, generator=torch.Generator().manual_seed(seed)) * 0.05)
+    return tm
+
+
+def test_heldout_host_tier_reads_once_and_is_exact(pair, tmp_path: Path) -> None:  # noqa: ANN001
+    from kvt.config.schema import SpeedConfig
+    from kvt.fit import read_stored_source, source_item, write_source_meta
+    from kvt.train.batching import resolve_speed
+    from tests.models_dsv4.test_dsv4 import _stage1
+
+    src, tgt = pair
+    base, _ = _stage1(src, tgt, tmp_path)
+    route = routing(src.kind, tgt.kind, src.cache, tgt.cache)
+    exs = _examples()
+    exs.insert(1, Example(id="e0b", prefix=exs[0].prefix, cont=exs[2].cont[:3], thinking=None, group="d0"))  # shared
+    store = SlotStore(tmp_path / "scratch", "fit-source", {"t": 1})
+    store.open()
+    write_source_meta(store, src)
+    prefixes = list(dict.fromkeys(e.source_ids for e in exs))
+    for ids in prefixes:
+        store.put(example_key(ids), source_item(src, ids, None), tokens=len(ids),
+                  keep=receiver_rows(route, tgt.slot_rows, len(ids)))
+    trainable = [s.name for s in tgt.cache.mapped_slots if s.trainable]
+    maps = [_tm(base, trainable, 9), _tm(base, trainable, 11)]          # two checks; only the map changes
+    live = PairObjective(src, tgt, TeacherCache(gpu_gb=0, host_gb=1, disk_dir=None), teacher_topk=None,
+                         speed=Stage2Speed(recompute=False, src_cache_bytes=0), device="cpu", memo_train=True)
+    ref = [live.heldout_kls(exs, tm) for tm in maps]
+    runs = {}
+    for name, hold in (("off", 0), ("on", 1 << 30)):
+        own = SlotStore(tmp_path / "scratch", "fit-source", {"t": 1})       # fresh counters, the same items
+        stored = read_stored_source(own, src.spec, src.cache, tc.KIND).on(tgt.input_device)
+        memo = TeacherCache(gpu_gb=0, host_gb=0, disk_dir=tmp_path / "memo")   # disk tier only, as on the pod
+        obj = PairObjective(stored, tgt, memo, teacher_topk=None, device="cpu", memo_train=True,
+                            speed=Stage2Speed(recompute=False, src_cache_bytes=0, held_src_bytes=hold,
+                                              held_teacher_bytes=hold))
+        kls, reads, memo_gets = [], [], []
+        for tm in maps:
+            kls.append(obj.heldout_kls(exs, tm))
+            reads.append(own.reads)
+            memo_gets.append(memo.hits + memo.disk_hits + memo.misses)
+        runs[name] = (kls, reads, memo_gets)
+        assert set(obj.check_s) == {"teacher", "source", "map", "forward", "kl", "total"}
+    for name, (kls, _, _) in runs.items():
+        for got, want in zip(kls, ref, strict=True):
+            assert torch.allclose(torch.tensor(got), torch.tensor(want), rtol=0, atol=1e-6), (name, got, want)
+    assert ref[0] != ref[1]                                              # the second map is another map
+    assert runs["off"][1] == [len(exs), 2 * len(exs)]                    # every check re-reads every item
+    assert runs["on"][1] == [len(prefixes), len(prefixes)]               # each distinct prefix read once
+    assert runs["on"][2][0] == len(exs) and runs["on"][2][1] == len(exs)    # check 2: no teacher memo lookups
+    assert runs["off"][2][1] == 2 * len(exs)
+
+    auto = resolve_speed(SpeedConfig(recompute=False), src=stored, tgt=tgt, train=[], heldout=exs, device="cpu",
+                         free=10 ** 10)
+    assert auto.held_src_bytes == sum(store.item_bytes(example_key(p)) for p in prefixes)
+    assert auto.held_teacher_bytes == 0                                  # the memory memo holds every row
+    off = resolve_speed(SpeedConfig(recompute=False, heldout_host_gb=0.0), src=stored, tgt=tgt, train=[],
+                        heldout=exs, device="cpu", free=10 ** 10)
+    assert off.held_src_bytes == off.held_teacher_bytes == 0
+    assert resolve_speed(SpeedConfig(recompute=False), src=src, tgt=tgt, train=[], heldout=exs, device="cpu",
+                         free=10 ** 10).held_src_bytes == 0               # a live source: nothing stored
 
 
 # ------------------------------------------------------------------------------------------------- planner
