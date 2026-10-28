@@ -7,7 +7,7 @@ allow_paid = true   # V4-Pro answers + natives on OpenRouter (Crusoe fp8)
 
 [[jobs]]
 pair = "deepseek-v4-flash__deepseek-v4-pro"
-maps = ["sup1k_tad_tok"]
+maps = ["sup1k_tad_tok_masked"]
 
 [[plots]]
 name = "deepseek-v4-flash_deepseek-v4-pro"

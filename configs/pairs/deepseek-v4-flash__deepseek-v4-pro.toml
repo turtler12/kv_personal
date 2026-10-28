@@ -22,5 +22,3 @@ mapped = "vllm:deepseek-v4-pro-b300"   # V4-Flash does not fit beside it: export
 source = "vllm:deepseek-v4-flash-b300"   # the exports' source prefill: V4-Flash on vLLM (capture), the Pro server down
 prefixes = "exported"
 
-[speed]
-moments_device = "cpu"   # the staged host path of fast-moments (fp64 sums ~90 GB: the csa_state group dominates)

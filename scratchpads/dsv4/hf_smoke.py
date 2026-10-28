@@ -129,6 +129,7 @@ def main() -> int:
     ap.add_argument("--e0-T", default="1000,1003,8192")
     ap.add_argument("--cont", type=int, default=64)
     ap.add_argument("--only", default="e0,attn,noise")
+    ap.add_argument("--devices", type=int, default=1, help="GPUs to layer-split the model over")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
@@ -149,7 +150,7 @@ def main() -> int:
 
     spec = load_models()[args.model]
     t0 = time.time()
-    a = registry.load(spec, Placement(devices=("cuda:0",)), speed=SpeedConfig())
+    a = registry.load(spec, Placement(devices=tuple(f"cuda:{i}" for i in range(args.devices))), speed=SpeedConfig())
     say({"check": "load", "s": round(time.time() - t0, 1)})
     ids = _text_ids(registry.load_tokenizer(spec), max(map(int, args.attn_T.split(","))) + args.cont + 8)
     only = set(args.only.split(","))
