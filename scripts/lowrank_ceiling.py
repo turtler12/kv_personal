@@ -195,6 +195,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--docs", type=int, default=8)
     ap.add_argument("--doc-tokens", type=int, default=8192)
     ap.add_argument("--device", default="cuda:0")
+    ap.add_argument("--w-only", action="store_true", help="predrank: the W spectra only (no models)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
 
@@ -236,6 +237,8 @@ def main(argv: list[str] | None = None) -> int:
         out["W_layers"] = wrep
         ps.write(outp, out)
         ps.log(json.dumps(out["W"], indent=1))
+        if a.w_only:
+            return 0
         loaded = ps.load_pair_models(ctx, pair, a.ref, rec["digest"], "bf16", (dev,))
         src, tgt, mapper = loaded.source, loaded.decoder, loaded.slot_map
         names = {s.name for s in tgt.cache.mapped_slots}
