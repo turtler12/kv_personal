@@ -140,7 +140,7 @@ class FitInputs:
     """A plain moments recipe: the stats keys of the token-feature recipes of the same docs (one per
     ``kvt.maps.tokfeat.KINDS``), whose moments hold its own as a sub-block (:func:`moments_files`)."""
     servers: Mapping[str, VllmServer] = field(default_factory=dict)
-    """``train_rows = "vllm"``: the vLLM server of each role (``receiver``, ``source``) the capture steps read."""
+    """The vLLM server of each role (``receiver``, ``source``) the capture steps read (:func:`capture_servers`)."""
 
     @property
     def resume_jobs(self) -> dict[str, tuple[str, str]]:
@@ -316,7 +316,9 @@ def _fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
             raise ValueError(f"unknown stage-2 data kind {data.kind!r}")
     rkey = run_key(method=m, source=src, receiver=tgt, docs_sha=docs.sha, stage2_inputs=inputs, slot_schemes=schemes,
                    rules=ctx.rules)
-    servers = capture_servers(ctx, pair, f"{pair_name}:{map_name}") if train_rows(m) == "vllm" else {}
+    where = f"{pair_name}:{map_name}"
+    servers = (capture_servers(ctx, pair, where) if train_rows(m) == "vllm" else
+               capture_servers(ctx, pair, where, roles=("receiver",)) if teacher_rows(m) == "vllm" else {})
     return FitInputs(ctx=ctx, pair=pair, name=map_name, method=m, src=src, tgt=tgt, tok=tok, docs=docs,
                      src_cache=src_cache, tgt_cache=tgt_cache, route=route, groups=groups, schemes=schemes,
                      stats_key=skey, stage1_key=s1key, stage2_inputs=inputs, run_key=rkey, answers=answers, pset=pset,
@@ -328,15 +330,23 @@ def train_rows(m: MethodConfig) -> str:
     return str(getattr(m, "train_rows", "hf"))
 
 
-def capture_servers(ctx: PlanContext, pair: PairConfig, where: str) -> dict[str, VllmServer]:
-    """The vLLM servers a ``train_rows = "vllm"`` map reads: the receiver's ``backends.mapped``, the source's
-    ``backends.source``; a ValueError when either is not a server of that model."""
+def teacher_rows(m: MethodConfig) -> str:
+    """Where stage 2's teacher hidden states come from: ``vllm`` under ``train_rows`` or ``stage2.teacher`` ``vllm``."""
+    return "vllm" if train_rows(m) == "vllm" or getattr(m.stage2, "teacher", "hf") == "vllm" else "hf"
+
+
+def capture_servers(ctx: PlanContext, pair: PairConfig, where: str,
+                    roles: tuple[str, ...] = ("receiver", "source")) -> dict[str, VllmServer]:
+    """The vLLM servers of ``roles`` a map's capture steps read: the receiver's ``backends.mapped``, the source's
+    ``backends.source``; a ValueError when one is not a server of that model."""
     out = {}
     for role, field_, model in (("receiver", "mapped", pair.receiver), ("source", "source", pair.source)):
+        if role not in roles:
+            continue
         spec = getattr(pair.backends, field_)
         b = ctx.backend(spec)
         if b.server is None or b.server.model != model:
-            raise ValueError(f"{where}: train_rows 'vllm' reads the {role}'s rows from a vLLM server of {model}; "
+            raise ValueError(f"{where}: vLLM training rows read the {role}'s rows from a vLLM server of {model}; "
                              f"backends.{field_} is {spec!r}")
         out[role] = b.server
     return out
@@ -885,7 +895,7 @@ def _teacher(speed: SpeedConfig, tgt: ModelAdapter, data: Stage2Data, fi: FitInp
     from kvt.train.teacher import memo_for, vllm_memo_dir
 
     rows = sum(len(e.cont) for e in (*data.train, *data.heldout))
-    pre = vllm_memo_dir(tgt.spec.name, fi.servers["receiver"]) if train_rows(fi.method) == "vllm" else None
+    pre = vllm_memo_dir(tgt.spec.name, fi.servers["receiver"]) if teacher_rows(fi.method) == "vllm" else None
     return memo_for(speed, device=tgt.input_device, receiver=tgt.spec.name,
                     need_bytes=rows * output_head(tgt).weight.shape[1] * tgt.dtype.itemsize, preloaded=pre)
 
@@ -1241,7 +1251,8 @@ def capture_done(fi: FitInputs, role: str, speed: SpeedConfig) -> bool:
     sel = fi.ctx.rules.docs.select_stride
     held = heldout_store(paths.scratch_dir(speed.scratch_dir), fi.tgt, fi.route, stride=sel,
                          train_rows=train_rows(fi.method))
-    if not stage1_restored(fi) and not all(held.has(doc_key(d.ids, sel)) for d in fi.docs.select):
+    if train_rows(fi.method) == "vllm" and not stage1_restored(fi) \
+            and not all(held.has(doc_key(d.ids, sel)) for d in fi.docs.select):
         return False
     memo = vllm_memo_dir(fi.tgt.name, fi.servers["receiver"])
     every = () if data is None else (*data.train, *data.heldout)
@@ -1250,8 +1261,9 @@ def capture_done(fi: FitInputs, role: str, speed: SpeedConfig) -> bool:
 
 
 def capture_rows(fi: FitInputs, role: str, *, speed: SpeedConfig, log: Callable[[str], None]) -> None:
-    """Capture step ``role`` of a ``train_rows = "vllm"`` map (:data:`CAPTURE_ROLES`): the role's vLLM server (up)
-    gives the rows, this process stores what is missing (resumable per doc / example); no model loaded."""
+    """Capture step ``role`` of a ``train_rows = "vllm"`` map, or the teacher of a ``stage2.teacher = "vllm"`` one
+    (:data:`CAPTURE_ROLES`): the role's vLLM server (up) gives the rows, this process stores what is missing
+    (resumable per doc / example); no model loaded."""
     from kvt.gen.vllm_source import VllmSource
     from kvt.maps import tokfeat
     from kvt.stats.capture import fed_slots, fed_sources, store_targets
@@ -1284,8 +1296,9 @@ def capture_rows(fi: FitInputs, role: str, *, speed: SpeedConfig, log: Callable[
 
 
 def _capture_teacher(fi: FitInputs, server: VllmServer, *, speed: SpeedConfig, log: Callable[[str], None]) -> None:
-    """The receiver server's held-out doc targets (unless stage 1 restores) and its final hidden states at every
-    stage-2 example's continuation rows, into the teacher memo's disk tier (:func:`kvt.train.teacher.vllm_memo_dir`)."""
+    """The receiver server's held-out doc targets (``train_rows = "vllm"``, unless stage 1 restores) and its final
+    hidden states at every stage-2 example's continuation rows (train + held-out), into the teacher memo's disk tier
+    (:func:`kvt.train.teacher.vllm_memo_dir`)."""
     import shutil
 
     from kvt.config.keys import teacher_key
@@ -1294,7 +1307,7 @@ def _capture_teacher(fi: FitInputs, server: VllmServer, *, speed: SpeedConfig, l
     from kvt.stats.capture import heldout_store, store_heldout
     from kvt.train.teacher import TeacherCache, vllm_memo_dir
 
-    if not stage1_restored(fi):
+    if train_rows(fi.method) == "vllm" and not stage1_restored(fi):
         sel = fi.ctx.rules.docs.select_stride
         held = heldout_store(paths.scratch_dir(speed.scratch_dir), fi.tgt, fi.route, stride=sel,
                              train_rows=train_rows(fi.method))
@@ -1377,7 +1390,7 @@ def capture_disk(ctx: PlanContext, pair: PairConfig, m: MethodConfig, role: str)
     n2 = 0 if s2 is None else int(getattr(s2.data, "n_train", 0)) + int(getattr(s2.data, "n_heldout", 0) or 0)
     l2 = 0 if s2 is None else int(getattr(s2.data, "context_len", 0))
     r = "receiver" if role == "teacher" else "source"
-    held = d.n_select * d.context_len * row_bytes(r, sel)
+    held = d.n_select * d.context_len * row_bytes(r, sel) if train_rows(m) == "vllm" else 0
     if role == "teacher":
         cont = 0 if s2 is None else int(getattr(getattr(s2, "cont", None), "length", 0) or l2)
         return int(held + n2 * cont * 2 * hidden_size(registry.hf_config(tgt)))

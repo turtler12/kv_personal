@@ -1958,6 +1958,12 @@
     "run_key": "da899c444b07b68f",
     "task": null
    },
+   "smoke_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "b8eb34c5020d60dd",
+    "run_key": "4fc031d50c2a29a8",
+    "task": null
+   },
    "smoke_tok": {
     "evals": "selection",
     "method": "a770a2b54a7a59c2",
@@ -2118,6 +2124,12 @@
     "evals": "selection",
     "method": "4d1e7bb976678240",
     "run_key": "3fd82f095a47d0dd",
+    "task": null
+   },
+   "sup1k_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "a961338a18d74a35",
+    "run_key": "ba4fc64599d7177c",
     "task": null
    },
    "sup1k_tok": {
@@ -2374,6 +2386,12 @@
     "run_key": "f8c4745bce1bf615",
     "task": null
    },
+   "smoke_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "30e5dbec007442f7",
+    "run_key": "27ede73abc0f22f6",
+    "task": null
+   },
    "smoke_tok": {
     "evals": "selection",
     "method": "e0a0fa7b2c35df29",
@@ -2534,6 +2552,12 @@
     "evals": "selection",
     "method": "5ee44ce7ac121fbd",
     "run_key": "0d3df909a1bb9939",
+    "task": null
+   },
+   "sup1k_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "f5c09939c9af543a",
+    "run_key": "4c21d9f3ac00b1c6",
     "task": null
    },
    "sup1k_tok": {
@@ -2790,6 +2814,12 @@
     "run_key": "f45016a2f1b10957",
     "task": null
    },
+   "smoke_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "30e5dbec007442f7",
+    "run_key": "ffadc9b5609e9ba8",
+    "task": null
+   },
    "smoke_tok": {
     "evals": "selection",
     "method": "e0a0fa7b2c35df29",
@@ -2950,6 +2980,12 @@
     "evals": "selection",
     "method": "5ee44ce7ac121fbd",
     "run_key": "72a793b6a69bbd06",
+    "task": null
+   },
+   "sup1k_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "f5c09939c9af543a",
+    "run_key": "15530251d465a05f",
     "task": null
    },
    "sup1k_tok": {
@@ -3206,6 +3242,12 @@
     "run_key": "a74d26b2e19f29e1",
     "task": null
    },
+   "smoke_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "b8014ae345b0fca7",
+    "run_key": "d06dcc7aa24c128a",
+    "task": null
+   },
    "smoke_tok": {
     "evals": "selection",
     "method": "252516ab0e60087e",
@@ -3366,6 +3408,12 @@
     "evals": "selection",
     "method": "90cfe0020e6631d6",
     "run_key": "559b09bd63300f05",
+    "task": null
+   },
+   "sup1k_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "cd5cca715ac71162",
+    "run_key": "6764178e1119cd92",
     "task": null
    },
    "sup1k_tok": {
@@ -3622,6 +3670,12 @@
     "run_key": "16e52a7337b2be3b",
     "task": null
    },
+   "smoke_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "b7376679cf3413f2",
+    "run_key": "23f0b320ff8fda71",
+    "task": null
+   },
    "smoke_tok": {
     "evals": "selection",
     "method": "811937decbe36f1c",
@@ -3782,6 +3836,12 @@
     "evals": "selection",
     "method": "4e27cbbd08a5e6cb",
     "run_key": "86f7a1b37f9177f9",
+    "task": null
+   },
+   "sup1k_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "22a35c25e01875c7",
+    "run_key": "eab1a94637f6fc77",
     "task": null
    },
    "sup1k_tok": {
@@ -4038,6 +4098,12 @@
     "run_key": "a715da764857c8ed",
     "task": null
    },
+   "smoke_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "66ce611c5b958593",
+    "run_key": "76072746bc758820",
+    "task": null
+   },
    "smoke_tok": {
     "evals": "selection",
     "method": "5953b2af4fe79aff",
@@ -4198,6 +4264,12 @@
     "evals": "selection",
     "method": "b17c29f0cc1abf50",
     "run_key": "bff0db5435f56afe",
+    "task": null
+   },
+   "sup1k_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "9454dfd0d7ac3d12",
+    "run_key": "f06eda35480b40be",
     "task": null
    },
    "sup1k_tok": {
@@ -4454,6 +4526,12 @@
     "run_key": "34e9829a90510f21",
     "task": null
    },
+   "smoke_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "66ce611c5b958593",
+    "run_key": "4ea29ea893ecc513",
+    "task": null
+   },
    "smoke_tok": {
     "evals": "selection",
     "method": "5953b2af4fe79aff",
@@ -4614,6 +4692,12 @@
     "evals": "selection",
     "method": "b17c29f0cc1abf50",
     "run_key": "af37269b94622109",
+    "task": null
+   },
+   "sup1k_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "9454dfd0d7ac3d12",
+    "run_key": "57e05acf20492ba5",
     "task": null
    },
    "sup1k_tok": {
@@ -4870,6 +4954,12 @@
     "run_key": "b2b3796e1f82439f",
     "task": null
    },
+   "smoke_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "66ce611c5b958593",
+    "run_key": "d539a1cc5158a121",
+    "task": null
+   },
    "smoke_tok": {
     "evals": "selection",
     "method": "5953b2af4fe79aff",
@@ -5030,6 +5120,12 @@
     "evals": "selection",
     "method": "b17c29f0cc1abf50",
     "run_key": "dddc09017e99551f",
+    "task": null
+   },
+   "sup1k_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "9454dfd0d7ac3d12",
+    "run_key": "b68b815d7fe7f8bd",
     "task": null
    },
    "sup1k_tok": {
@@ -5286,6 +5382,12 @@
     "run_key": "77589b78eb943c79",
     "task": null
    },
+   "smoke_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "66ce611c5b958593",
+    "run_key": "11bc9f7bbc5fe1e3",
+    "task": null
+   },
    "smoke_tok": {
     "evals": "selection",
     "method": "5953b2af4fe79aff",
@@ -5446,6 +5548,12 @@
     "evals": "selection",
     "method": "b17c29f0cc1abf50",
     "run_key": "019c790ebc484457",
+    "task": null
+   },
+   "sup1k_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "9454dfd0d7ac3d12",
+    "run_key": "d3ac089af495c577",
     "task": null
    },
    "sup1k_tok": {
@@ -5702,6 +5810,12 @@
     "run_key": "a410a751760e3559",
     "task": null
    },
+   "smoke_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "66ce611c5b958593",
+    "run_key": "d4277a13f7bfa9a5",
+    "task": null
+   },
    "smoke_tok": {
     "evals": "selection",
     "method": "5953b2af4fe79aff",
@@ -5862,6 +5976,12 @@
     "evals": "selection",
     "method": "b17c29f0cc1abf50",
     "run_key": "f81cb0acd9cd39f3",
+    "task": null
+   },
+   "sup1k_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "9454dfd0d7ac3d12",
+    "run_key": "7d024379c3cfbca8",
     "task": null
    },
    "sup1k_tok": {
@@ -6118,6 +6238,12 @@
     "run_key": "6a717b7621096df0",
     "task": null
    },
+   "smoke_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "66ce611c5b958593",
+    "run_key": "17c80bef4f3e9e92",
+    "task": null
+   },
    "smoke_tok": {
     "evals": "selection",
     "method": "5953b2af4fe79aff",
@@ -6278,6 +6404,12 @@
     "evals": "selection",
     "method": "b17c29f0cc1abf50",
     "run_key": "ce54c4bb1dea3f4c",
+    "task": null
+   },
+   "sup1k_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "9454dfd0d7ac3d12",
+    "run_key": "84483758ab6f751e",
     "task": null
    },
    "sup1k_tok": {
@@ -6534,6 +6666,12 @@
     "run_key": "f01a8e3145a58c72",
     "task": null
    },
+   "smoke_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "66ce611c5b958593",
+    "run_key": "9d012054d0c822e2",
+    "task": null
+   },
    "smoke_tok": {
     "evals": "selection",
     "method": "5953b2af4fe79aff",
@@ -6694,6 +6832,12 @@
     "evals": "selection",
     "method": "b17c29f0cc1abf50",
     "run_key": "4d20fa3b6118c0ed",
+    "task": null
+   },
+   "sup1k_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "9454dfd0d7ac3d12",
+    "run_key": "8d21e907d2c96b2e",
     "task": null
    },
    "sup1k_tok": {
@@ -6950,6 +7094,12 @@
     "run_key": "ec5f4bc0a30e815f",
     "task": null
    },
+   "smoke_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "66ce611c5b958593",
+    "run_key": "951d5542a11e87dc",
+    "task": null
+   },
    "smoke_tok": {
     "evals": "selection",
     "method": "5953b2af4fe79aff",
@@ -7110,6 +7260,12 @@
     "evals": "selection",
     "method": "b17c29f0cc1abf50",
     "run_key": "35d9ebf8e5c41376",
+    "task": null
+   },
+   "sup1k_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "9454dfd0d7ac3d12",
+    "run_key": "6cea08563f1cb824",
     "task": null
    },
    "sup1k_tok": {
@@ -7366,6 +7522,12 @@
     "run_key": "88a095c5c9bd01ae",
     "task": null
    },
+   "smoke_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "cbe4efba5ddc8f1b",
+    "run_key": "9f1340304624086e",
+    "task": null
+   },
    "smoke_tok": {
     "evals": "selection",
     "method": "5a77eb26da60d0d5",
@@ -7526,6 +7688,12 @@
     "evals": "selection",
     "method": "10fef54cc19f2ef7",
     "run_key": "58396f34ff0ef809",
+    "task": null
+   },
+   "sup1k_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "3d1d2a90698d0ae8",
+    "run_key": "9ec088a8d88aeb8e",
     "task": null
    },
    "sup1k_tok": {
@@ -7782,6 +7950,12 @@
     "run_key": "e64d8a7404bb2f94",
     "task": null
    },
+   "smoke_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "cbe4efba5ddc8f1b",
+    "run_key": "5ca60cc9d718ad05",
+    "task": null
+   },
    "smoke_tok": {
     "evals": "selection",
     "method": "5a77eb26da60d0d5",
@@ -7942,6 +8116,12 @@
     "evals": "selection",
     "method": "10fef54cc19f2ef7",
     "run_key": "c55a31c5153f5004",
+    "task": null
+   },
+   "sup1k_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "3d1d2a90698d0ae8",
+    "run_key": "efa67bad42f1fadf",
     "task": null
    },
    "sup1k_tok": {
@@ -8198,6 +8378,12 @@
     "run_key": "7f77b96b4639659e",
     "task": null
    },
+   "smoke_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "cbe4efba5ddc8f1b",
+    "run_key": "67fd1f62dce78433",
+    "task": null
+   },
    "smoke_tok": {
     "evals": "selection",
     "method": "5a77eb26da60d0d5",
@@ -8358,6 +8544,12 @@
     "evals": "selection",
     "method": "10fef54cc19f2ef7",
     "run_key": "b2f11ddd1dca5f39",
+    "task": null
+   },
+   "sup1k_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "3d1d2a90698d0ae8",
+    "run_key": "ac6be8473e78c637",
     "task": null
    },
    "sup1k_tok": {
@@ -8614,6 +8806,12 @@
     "run_key": "27df931f33c82735",
     "task": null
    },
+   "smoke_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "cbe4efba5ddc8f1b",
+    "run_key": "b33c081a4023d456",
+    "task": null
+   },
    "smoke_tok": {
     "evals": "selection",
     "method": "5a77eb26da60d0d5",
@@ -8774,6 +8972,12 @@
     "evals": "selection",
     "method": "10fef54cc19f2ef7",
     "run_key": "536474f0acf29de1",
+    "task": null
+   },
+   "sup1k_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "3d1d2a90698d0ae8",
+    "run_key": "3ec55b1ebc1cd7c0",
     "task": null
    },
    "sup1k_tok": {
@@ -9030,6 +9234,12 @@
     "run_key": "01b7fbc5993fc02e",
     "task": null
    },
+   "smoke_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "e2d535ccd1a7ae3e",
+    "run_key": "c4986a236fb651f6",
+    "task": null
+   },
    "smoke_tok": {
     "evals": "selection",
     "method": "03d17c0ec2c756cc",
@@ -9190,6 +9400,12 @@
     "evals": "selection",
     "method": "1e855151ba7208a0",
     "run_key": "d49f0c8f95a44f19",
+    "task": null
+   },
+   "sup1k_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "9069e8df9fbf8550",
+    "run_key": "fdfe936dac56531c",
     "task": null
    },
    "sup1k_tok": {
@@ -9446,6 +9662,12 @@
     "run_key": "73bd40b510d7830f",
     "task": null
    },
+   "smoke_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "e2d535ccd1a7ae3e",
+    "run_key": "4f8ddcab14bcfcc5",
+    "task": null
+   },
    "smoke_tok": {
     "evals": "selection",
     "method": "03d17c0ec2c756cc",
@@ -9606,6 +9828,12 @@
     "evals": "selection",
     "method": "1e855151ba7208a0",
     "run_key": "3b2ce5228cd35628",
+    "task": null
+   },
+   "sup1k_tad_tok_masked_vt": {
+    "evals": "selection",
+    "method": "9069e8df9fbf8550",
+    "run_key": "bbea73870126f662",
     "task": null
    },
    "sup1k_tok": {

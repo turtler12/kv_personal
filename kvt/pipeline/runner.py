@@ -269,18 +269,20 @@ RESULT_KINDS = frozenset({"eval", "native", "score", "plot"})
 
 def unneeded_steps(dag: Dag, done: set[StepKey], restorable: Collection[StepKey] = ()) -> set[StepKey]:
     """Not-done :data:`SKIPPABLE_KINDS` steps that neither are sinks nor feed a needed step (re-evaluated each
-    runner start); a fit in ``restorable`` does not need its stats."""
+    runner start); a fit in ``restorable`` (or a capture feeding only such fits) does not need its stats."""
     dependents: dict[StepKey, set[StepKey]] = {k: set() for k in dag.steps}
     for k, n in dag.steps.items():
         for d in n.deps:
             dependents.setdefault(d, set()).add(k)
+    restores = set(restorable) | {k for k in dag.steps if k.kind == "capture" and dependents[k]
+                                  and dependents[k] <= set(restorable)}
     needed = {k for k in dag.steps if k not in done and not dependents[k]}
     changed = True
     while changed:
         changed = False
         for k in dag.steps:
             if k not in done and k not in needed and any(
-                    u in needed and not (k.kind == "stats" and u in restorable) for u in dependents[k]):
+                    u in needed and not (k.kind == "stats" and u in restores) for u in dependents[k]):
                 needed.add(k)
                 changed = True
     return {k for k in dag.steps if k not in done and k not in needed and k.kind in SKIPPABLE_KINDS}

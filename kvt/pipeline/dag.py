@@ -704,17 +704,23 @@ class _Builder:
                 teacher = self.capture(pair, name, "teacher", servers, data)
                 deps += [teacher, self.capture(pair, name, "prefixes", servers, [teacher])]
                 args["servers_down"] = sorted({s.name for s in servers.values()})
+        elif _teacher_rows(m) == "vllm":   # after the stats (the server starts once they are done), down for the fit
+            servers = self.capture_servers(pair, where, roles=("receiver",))
+            if servers:
+                deps.append(self.capture(pair, name, "teacher", servers, list(deps)))
+                args["servers_down"] = [servers["receiver"].name]
         return self.add("fit", (pair.name, name), None, out=self.fit_out(pair, entry), args=args,
                         res=_gpu_res(self.pair_gpus(pair, m, train=True, step="fit",
                                                     stats=s1 is not None and s1.stats == "moments")),
                         deps=deps, loads=loads)
 
-    def capture_servers(self, pair: PairConfig, where: str) -> dict[str, VllmServer]:
-        """The servers of a ``train_rows = "vllm"`` map (:func:`kvt.fit.capture_servers`); {} after a plan error."""
+    def capture_servers(self, pair: PairConfig, where: str,
+                        roles: tuple[str, ...] = ("receiver", "source")) -> dict[str, VllmServer]:
+        """The servers of a map's capture steps (:func:`kvt.fit.capture_servers`); {} after a plan error."""
         from kvt.fit import capture_servers
 
         try:
-            return capture_servers(self.ctx, pair, where)
+            return capture_servers(self.ctx, pair, where, roles)
         except (ValueError, ConfigError) as e:
             self.issue("error", where, str(e))
             return {}
@@ -743,18 +749,7 @@ class _Builder:
         """The stats node map ``name`` reads: one node per moments content (docs, feature groups, target_cov,
         ``token_features``), shared by every map reading those moments."""
         m, src, tgt = pair.maps[name].method, self.model(pair.source), self.model(pair.receiver)
-        fields: dict[str, object] = {"format": "kvt-plan-stats-v2", "source": src.identity(),
-                                     "receiver": tgt.identity(), "docs": plain(m.stage1.docs),
-                                     "target_cov": target_cov, "globals": self.rules.part("docs")}
-        tokens = str(getattr(m.stage1, "token_features", "none"))   # = kvt.fit.token_features (no heavy import here)
-        if tokens != "none":
-            fields["token_features"] = tokens
-        band = str(getattr(m.stage1, "band", "relative"))   # = kvt.fit.band: other feature groups, other moments
-        if band != "relative":
-            fields["band"] = band
-        if _train_rows(m) != "hf":
-            fields["train_rows"] = _train_rows(m)
-        out = h16(fields)
+        out = stats_out(src, tgt, m, target_cov, self.rules)
         args: dict[str, object] = {"pair": pair.name, "map": name}
         servers = self.capture_servers(pair, f"{pair.name}:map:{name}") if _train_rows(m) == "vllm" else {}
         if servers:   # the moments of stored rows: no model, one device for the sums, the servers down
@@ -1074,9 +1069,29 @@ def _label(r: _Req) -> str:
     return f"{r.kind} {r.name.replace('/', ' ')}{down}"
 
 
+def stats_out(src: ModelSpec, tgt: ModelSpec, m: MethodConfig, target_cov: bool, rules: GlobalsConfig) -> str:
+    """The stats node's output id (its step name ends in the first 8 hex): what stage-1 moments are a function of."""
+    fields: dict[str, object] = {"format": "kvt-plan-stats-v2", "source": src.identity(), "receiver": tgt.identity(),
+                                 "docs": plain(m.stage1.docs), "target_cov": target_cov, "globals": rules.part("docs")}
+    tokens = str(getattr(m.stage1, "token_features", "none"))   # = kvt.fit.token_features (no heavy import here)
+    if tokens != "none":
+        fields["token_features"] = tokens
+    band = str(getattr(m.stage1, "band", "relative"))   # = kvt.fit.band: other feature groups, other moments
+    if band != "relative":
+        fields["band"] = band
+    if _train_rows(m) != "hf":
+        fields["train_rows"] = _train_rows(m)
+    return h16(fields)
+
+
 def _train_rows(m: MethodConfig) -> str:
     """``MethodConfig.train_rows`` (= ``kvt.fit.train_rows``, no heavy import here)."""
     return str(getattr(m, "train_rows", "hf"))
+
+
+def _teacher_rows(m: MethodConfig) -> str:
+    """Where stage 2's teacher comes from (= ``kvt.fit.teacher_rows``, no heavy import here)."""
+    return "vllm" if _train_rows(m) == "vllm" or getattr(m.stage2, "teacher", "hf") == "vllm" else "hf"
 
 
 def _problems(e: ConfigError) -> list[str]:

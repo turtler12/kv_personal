@@ -140,3 +140,40 @@ def test_dsv4_smoke_vllm_rows_plan() -> None:
     exports = [n for k, n in dag.steps.items() if k.kind == "export"]
     assert exports and all(fit.key in n.deps for n in exports)
     assert not [i for i in dag.errors()], dag.errors()
+
+
+def test_teacher_only_capture_after_stats_then_pro_down() -> None:
+    """``stage2.teacher = "vllm"``: stats (HF, no server state) -> capture teacher (Pro up) -> fit (Pro down); a fit
+    whose stage 1 restores skips the stats although its teacher capture still runs."""
+    from kvt.pipeline.runner import unneeded_steps
+
+    st = _node("stats", "p/s", {})
+    te = _node("capture", "p/m/teacher", {"role": "teacher", "server_up": "pro"}, (st.key,))
+    fi = _node("fit", "p/m", {"servers_down": ["pro"]}, (st.key, te.key))
+    state, calls = {"pro": False}, []
+
+    def ctl(verb: str, name: str):  # noqa: ANN202
+        calls.append((verb, name))
+        state[name] = verb == "start"
+        return Proc(0), None
+
+    r = Runner.__new__(Runner)
+    steps = {n.key: n for n in (st, te, fi)}
+    r.dag = types.SimpleNamespace(steps=steps, order=lambda ks: list(ks))   # type: ignore[assignment]
+    r.ledger = types.SimpleNamespace(mark=lambda k, s, **kw: None)   # type: ignore[assignment]
+    r.children, r.switching, r.server_failed, r.server_waits = {}, {}, {}, {}
+    r.server_probe, r.server_ctl, r.servers = state.__getitem__, ctl, {"pro": _server("pro", (0, 1, 2, 3))}
+    r.event = lambda *a, **k: None   # type: ignore[method-assign]
+    r._block = lambda k: None   # type: ignore[method-assign]
+    r.clock = lambda: 0.0
+    r.managed = r._managed()
+    assert r.managed == {"pro"}
+    assert r._server_needs(st.key) == {} and r._server_needs(te.key) == {"pro": True}
+    assert r._server_needs(fi.key) == {"pro": False}
+    assert r._server_ready([te.key], 0) == [] and calls == [("start", "pro")]
+    assert r._server_ready([te.key], 1) == [te.key]
+    assert r._server_ready([fi.key], 2) == [] and calls[-1] == ("stop", "pro")
+    assert r._server_ready([fi.key], 3) == [fi.key] and state == {"pro": False}
+    dag = types.SimpleNamespace(steps=steps)
+    assert unneeded_steps(dag, set()) == set()   # type: ignore[arg-type]
+    assert unneeded_steps(dag, set(), {fi.key}) == {st.key}   # type: ignore[arg-type]

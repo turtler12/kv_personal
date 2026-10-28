@@ -177,6 +177,9 @@ A generation backend like `hf` / `openrouter`: `vllm:<server>` (a `configs/vllm.
   each with its estimated pod-local disk (`--plan`: `capture <role> ... [<server> up] disk ~N GB`). They fill the
   two-phase scratch stores and the teacher memo (`_hot/teacher/<receiver>/vllm-<server hash>/`); the stats step then
   sums the stored rows with no model loaded and the fit trains on the HF receiver, both `[<server> DOWN]`.
+* Only stage 2's teacher from vLLM (`stage2.teacher = "vllm"`, any pair): one `capture teacher` step (the receiver's
+  `backends.mapped` server up) after the stats step and before the fit (`[<server> DOWN]`); stats, stage 1 and the
+  source prefixes stay HF, so the stats key is the HF recipe's. The fit reads the memo strictly (a miss raises).
 
 ## Storage
 

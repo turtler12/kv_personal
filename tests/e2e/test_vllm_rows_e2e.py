@@ -47,7 +47,9 @@ def tiny(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return tmp_path_factory.mktemp("tiny")
 
 
-def _tree(root: Path, tiny: Path, monkeypatch: pytest.MonkeyPatch):  # noqa: ANN202
+def _tree(root: Path, tiny: Path, monkeypatch: pytest.MonkeyPatch, second: tuple[str, str] = ("kvm_vllm", "train_rows"),
+          pipeline: str = PIPELINE):  # noqa: ANN202
+    """The tiny tree with maps ``kvm`` and ``second`` = (name, override key set to "vllm"); returns (dag, specs)."""
     from kvt import paths
     from kvt.evals import benches
     from kvt.models.registry import load_tokenizer, tokenizer_fingerprint
@@ -85,13 +87,13 @@ def _tree(root: Path, tiny: Path, monkeypatch: pytest.MonkeyPatch):  # noqa: ANN
         "data": {"pool": "tiny-pool-dsv4", "prompts": "tiny-prompts-dsv4"}}))
     over = E._toml_value(OVERRIDE)
     (cfg / "recipes.toml").write_text(f'[maps.kvm]\npreset = "kvlingo"\noverride = {over}\n'
-                                      f'[maps.kvm_vllm]\npreset = "kvlingo"\noverride = {over[:-2]}, '
-                                      f'"train_rows" = "vllm" }}\n')
+                                      f'[maps.{second[0]}]\npreset = "kvlingo"\noverride = {over[:-2]}, '
+                                      f'"{second[1]}" = "vllm" }}\n')
     (cfg / "pools").mkdir()
     (cfg / "pools" / "tiny.toml").write_text('[builds]\n"tiny-pool-dsv4" = "tiny-dsv4_pro"\n')
     (cfg / "pipelines").mkdir()
     pipe = cfg / "pipelines" / "tiny-dsv4.toml"
-    pipe.write_text(PIPELINE)
+    pipe.write_text(pipeline)
     hot = paths.hot_root()
     write_pin(hot, "tiny-pool-dsv4", [{"id": f"p{i}", "family": "web", "text": E._ids(60, i)} for i in range(8)],
               provenance=POOL_PROV)

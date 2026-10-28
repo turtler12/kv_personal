@@ -82,6 +82,9 @@ override = { "stage1.band" = "type_abs_depth", "stage1.token_features" = "embed_
 [maps.sup1k_tad_tok_masked_vllm]  # vs sup1k_tad_tok_masked: training rows from the pair's vLLM servers (capture steps)
 preset = "kvlingo-32k"
 override = { "stage1.band" = "type_abs_depth", "stage1.token_features" = "embed_t_tm1", "stage1.states" = "masked", "train_rows" = "vllm" }
+[maps.sup1k_tad_tok_masked_vt]    # vs sup1k_tad_tok_masked: stage 2's teacher from the receiver's vLLM server (same stats)
+preset = "kvlingo-32k"
+override = { "stage1.band" = "type_abs_depth", "stage1.token_features" = "embed_t_tm1", "stage1.states" = "masked", "stage2.teacher" = "vllm" }
 [maps.sup1k_tad_nu4_p128_tok]     # vs sup1k_tad_nu4_p128: + token features
 preset = "kvlingo-32k"
 override = { "stage1.band" = "type_abs_depth", "stage1.nu" = 4, "stage2.stop.patience" = 128, "stage1.token_features" = "embed_t_tm1" }
@@ -118,6 +121,10 @@ override = { "stage1.band" = "type_abs_depth", "stage1.token_features" = "embed_
 [maps.smoke_tad_tok_masked_vllm]  # vs smoke_tad_tok_masked: training rows from the pair's vLLM servers (capture steps)
 preset = "kvlingo-32k"
 override = { "stage1.band" = "type_abs_depth", "stage1.token_features" = "embed_t_tm1", "stage1.states" = "masked", "train_rows" = "vllm", "stage1.docs.n_train" = 4, "stage1.docs.n_select" = 2, "stage2.data.n_train" = 8, "stage2.data.n_heldout" = 4, "stage2.optim.steps" = 4, "stage2.optim.eff_batch" = 2, "stage2.optim.warmup_steps" = 1, "stage2.heldout.every" = 2, "stage2.stop.patience" = 2 }
+
+[maps.smoke_tad_tok_masked_vt]    # vs smoke_tad_tok_masked: stage 2's teacher from the receiver's vLLM server (same stats)
+preset = "kvlingo-32k"
+override = { "stage1.band" = "type_abs_depth", "stage1.token_features" = "embed_t_tm1", "stage1.states" = "masked", "stage2.teacher" = "vllm", "stage1.docs.n_train" = 4, "stage1.docs.n_select" = 2, "stage2.data.n_train" = 8, "stage2.data.n_heldout" = 4, "stage2.optim.steps" = 4, "stage2.optim.eff_batch" = 2, "stage2.optim.warmup_steps" = 1, "stage2.heldout.every" = 2, "stage2.stop.patience" = 2 }
 
 [controls.lora_smoke]           # QuALITY: ZebraLogic has no task pool any more
 preset = "lora-r3"

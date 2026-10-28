@@ -810,8 +810,15 @@ class KLDistillConfig(_Config):
     optim: OptimConfig
     heldout: HeldoutConfig
     stop: StopConfig
+    teacher: Literal["hf", "vllm"] = field(default="hf", metadata=KEY_NEUTRAL)
+    """Where the teacher's final hidden states come from: ``hf`` (the fit's own receiver forward) or ``vllm`` (the
+    pair's ``backends.mapped`` server, by a runner-managed capture step before the fit)."""
 
     def _check(self) -> None:
+        if self.teacher == "vllm":
+            self._require(not self.loss.per_layer, "teacher 'vllm' gives final hidden states only (no per-layer terms)")
+            self._require(self.cont.source != "student" and self.heldout.source == "same",
+                          "teacher 'vllm' is captured before the fit: no student rollouts")
         if isinstance(self.stop, EarlyStop):
             self._require(self.optim.schedule == "constant", "early_stop needs schedule 'constant'")
         self._require(self.heldout.source == "same" or isinstance(self.data, SelfStudyData),
@@ -854,6 +861,8 @@ class MethodConfig(_Config):
     def _check(self) -> None:
         self._require(self.train_rows == "hf" or getattr(self.stage1, "states", "mapped") == "masked",
                       "train_rows 'vllm' needs stage1.states = 'masked' (vLLM's cache holds no per-token states)")
+        self._require(self.train_rows == "hf" or getattr(self.stage2, "teacher", "hf") == "hf",
+                      "train_rows 'vllm' already reads the teacher from vLLM; leave stage2.teacher 'hf'")
         if self.stage2 is not None and isinstance(self.stage2.data, TraceData):
             d = self.stage1.docs
             self._require(d.source == "task" and d.name == self.stage2.data.task,
