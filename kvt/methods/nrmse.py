@@ -18,6 +18,7 @@ from torch.nn import functional as F
 from kvt.gemm import split_mm
 from kvt.maps.artifact import SlotLayerMap, SlotMap
 from kvt.maps.bridge import mapped_cache
+from kvt.maps.stored import StoredSource
 from kvt.methods.base import Stage1Context
 from kvt.methods.ridge import stage1_rules
 from kvt.models.base import Slots
@@ -149,9 +150,13 @@ def _run(maps: Mapping[str, SlotMap], ctx: Stage1Context, out: dict[str, Heldout
     # resident: every map on the device once; else maps move one layer at a time and references wait on the host
     resident = need <= 0.5 * free_bytes(dev)
     on_dev = {k: m.to(dev) for k, m in maps.items()} if resident else dict(maps)
-    s_look, t_look = Lookup(src, 1 if nll else stride), Lookup(tgt, stride)   # the boundary NLL maps every token
-    chunk = capture_chunk([src, tgt], (1, max(len(docs.select[i].ids) for i in todo)), stride,
-                          held=[nll, False])          # the source's pieces are kept for the NLL, the receiver's not
+    stored = isinstance(src, StoredSource)        # two-phase: the source's slots come from scratch
+    s_stride = 1 if nll else stride                # the boundary NLL maps every token
+    s_look = src.lookup(s_stride) if stored else Lookup(src, s_stride)
+    t_look = Lookup(tgt, stride)
+    longest = (1, max(len(docs.select[i].ids) for i in todo))
+    chunk = (capture_chunk([tgt], longest, stride, held=[False]) if stored else
+             capture_chunk([src, tgt], longest, stride, held=[nll, False]))   # the source's pieces kept for the NLL
     t0 = time.time()
     for i in todo:
         ids = docs.select[i].ids

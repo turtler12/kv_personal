@@ -603,6 +603,7 @@ class Runner:
         env["OMP_NUM_THREADS"] = env["MKL_NUM_THREADS"] = str(max(1, res.cpu_threads // ranks))
         env[paths.ENV_MEM_SCALE] = str(0.5 ** self.ledger.ooms(k))
         argv = list(own.command(k))
+        env[paths.ENV_TWO_PHASE] = "1" if res.two_phase else "0"   # the plan's two-phase choice, not re-derived
         if ranks > 1:   # tensor parallel: one rank process per GPU under torchrun
             from kvt.models.placement import SOURCE_TP_ENV
             from kvt.pipeline.tensor_parallel import torchrun_argv
@@ -862,7 +863,7 @@ def launch_res(node: Node, wide: tuple[int, int] | None) -> Resources:
 
 def _with_layout(res: Resources, gpus: int, tp: int) -> Resources:
     return Resources(gpus=gpus, cpu_threads=8 * gpus, host_ram_gb=float(32 * gpus), tokens=res.tokens, tp=tp,
-                     source_tp=res.source_tp and tp > 1)
+                     source_tp=res.source_tp and tp > 1, two_phase=res.two_phase)
 
 
 def served_gb() -> dict[int, float]:

@@ -44,9 +44,11 @@ from kvt.models.placement import (
     Gpus,
     Layout,
     LayoutError,
+    TwoPhase,
     Work,
     answers_tokens,
     map_gpu_bytes,
+    pair_step_layout,
     stage_tokens,
     step_need,
     tp_layout,
@@ -320,7 +322,8 @@ class Dag:
                            "digest": n.digest, "extent": plain(n.spec.extent), "args": plain(n.spec.args),
                            "deps": [str(d) for d in n.deps], "gpus": n.res.gpus, "tokens": dict(n.res.tokens),
                            **({"tp": n.res.tp} if n.res.tp > 1 else {}),
-                           **({"source_tp": True} if n.res.source_tp else {})}
+                           **({"source_tp": True} if n.res.source_tp else {}),
+                           **({"two_phase": True} if n.res.two_phase else {})}
                           for k, n in self.steps.items()]}
 
     def sha(self) -> str:
@@ -352,11 +355,13 @@ class _Req:
 def _gpu_res(lay: Layout) -> Resources:
     """A GPU step's resources on ``lay`` (with its TP rank processes when ``lay.tp`` > 1; ``layouts`` when moldable)."""
     layouts = tuple(_gpu_res(a) for a in (*lay.alts, replace(lay, alts=()))) if lay.alts else ()
-    return _gpus_res(lay.gpus, lay.tp, lay.tp > 1 and lay.source_tp, layouts)
+    return _gpus_res(lay.gpus, lay.tp, lay.tp > 1 and lay.source_tp, layouts, lay.two_phase)
 
 
-def _gpus_res(gpus: int, tp: int, source_tp: bool, layouts: tuple[Resources, ...] = ()) -> Resources:
+def _gpus_res(gpus: int, tp: int, source_tp: bool, layouts: tuple[Resources, ...] = (),
+             two_phase: bool = False) -> Resources:
     return Resources(gpus=gpus, cpu_threads=8 * gpus, host_ram_gb=float(32 * gpus), tp=tp, source_tp=source_tp,
+                     two_phase=two_phase,
                      layouts=layouts)
 
 
@@ -397,9 +402,9 @@ class _Builder:
 
     def gpus_for(self, source: ModelSpec | None, receiver: ModelSpec, tokens: int, train: Work,
                  pair: PairConfig | None = None, *, tensor_parallel: bool = True, fixed: float = 0.0,
-                 widest: bool = False) -> Layout:
-        """The layout of a step holding ``source``, ``fixed`` map bytes and ``receiver`` at ``tokens``; a misfit is
-        a plan error (a 1-GPU layout stands in)."""
+                 widest: bool = False, two_phase: TwoPhase = False) -> Layout:
+        """The layout of a step holding ``source``, ``fixed`` map bytes and ``receiver`` at ``tokens`` (``two_phase``:
+        :func:`~kvt.models.placement.pair_step_layout`); a misfit is a plan error (a 1-GPU layout stands in)."""
         degree = self._degree(pair, tensor_parallel)
         if isinstance(degree, int) and not widest:   # an int pins the fit degree; other steps stay auto
             degree = "auto"
@@ -408,12 +413,22 @@ class _Builder:
         if degree != "off":   # default: the --plan lines
             what += f" tensor_parallel {degree}"
         try:
-            lay = self._layout(source, receiver, tokens, train, degree, fixed, widest)
+            if source is not None and two_phase is not False:
+                lay = pair_step_layout(source, receiver, self.ctx.devices(), tokens, train=train, degree=degree,
+                                       fixed=fixed, hf_config=self._hf_config, widest=widest, two_phase=two_phase)
+            else:
+                lay = self._layout(source, receiver, tokens, train, degree, fixed, widest)
         except (LayoutError, OSError, ValueError) as e:
             self.issue("error", what, str(e))
             return Layout(1, (0,) if source else (), (0,), 1.0, "unplaced")
         self.layouts.setdefault(what, f"{what}: {lay}")
+        if lay.two_phase:
+            self.issue("warning", what, f"two-phase: the step runs its models one at a time, slots via pod-local "
+                       f"scratch ({lay.note})")
         return lay
+
+    def _hf_config(self, spec: ModelSpec):  # noqa: ANN202 - a transformers PretrainedConfig
+        return self.ctx.cached(("hf_config", spec.name), lambda: _hf_config(spec))
 
     def _degree(self, pair: PairConfig | None, tensor_parallel: bool) -> Degree:
         speed = self.ctx.pipeline.speed if pair is None else self.ctx.pipeline.speed.over(pair.speed)
@@ -436,7 +451,9 @@ class _Builder:
             tokens, work = step_need(self.rules, method, src, tgt, step=step, stats=stats)
         else:
             tokens, work = stage_tokens(self.rules, method), train
-        return self.gpus_for(src, tgt, tokens, work, pair, tensor_parallel=tensor_parallel, widest=step == "fit")
+        two = "auto" if step is None else self.ctx.pipeline.speed.over(pair.speed).two_phase
+        return self.gpus_for(src, tgt, tokens, work, pair, tensor_parallel=tensor_parallel, widest=step == "fit",
+                             two_phase=two if step is not None else False)
 
     def model_gpus(self, model: ModelSpec, pair: PairConfig | None = None, *, tensor_parallel: bool = True,
                    tokens: int | None = None) -> Layout:

@@ -70,10 +70,12 @@ def _tp_env(res: Resources) -> dict[str, str]:
     threads)."""
     import os
 
+    from kvt import paths
     from kvt.models.placement import SOURCE_TP_ENV
 
     env = dict(os.environ)
     env[SOURCE_TP_ENV] = "1" if res.source_tp else "0"
+    env[paths.ENV_TWO_PHASE] = "1" if res.two_phase else "0"
     if "OMP_NUM_THREADS" not in env:
         env["OMP_NUM_THREADS"] = env["MKL_NUM_THREADS"] = str(max(1, res.cpu_threads // max(1, res.tp)))
     return env
@@ -105,6 +107,9 @@ def _step(a: argparse.Namespace) -> int:
 
         node = planned(a.pipeline, gpus).node(a.step_key)
         res = launch_res(node, Ledger().layout(a.step_key)) if node.res.layouts else node.res   # a moldable fit
+        import os
+
+        os.environ.update(_tp_env(res))
         _relaunch(res.tp, _tp_env(res))
     from kvt.pipeline.steps import run_step
 

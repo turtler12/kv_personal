@@ -22,6 +22,7 @@ from kvt.data.base import Example
 from kvt.dist import tp
 from kvt.maps import bridge
 from kvt.maps.artifact import SlotMap
+from kvt.maps.stored import StoredSource
 from kvt.models.base import ModelAdapter, PerLayerTrace, Slots, sdpa_checkpoint_context, sdpa_no_cudnn
 from kvt.models.placement import on_device, room
 from kvt.train.base import StudentOut, TeacherMemo, TeacherOut
@@ -129,11 +130,13 @@ class PairObjective:
         self.src_cache_bytes = 0
         self._ahead: list[tuple[Example, ...]] = []                   # scheduled packs (:meth:`schedule`)
         self._ready: dict[tuple[int, ...], tuple[tuple[Example, ...], Slots]] = {}   # their prefetched slots
-        self.split_source = tp.active and getattr(src, "tp", None) is None and speed.ahead_bytes > 0
+        self.stored = isinstance(src, StoredSource)     # two-phase: source slots read from scratch
+        self.split_source = (tp.active and getattr(src, "tp", None) is None and speed.ahead_bytes > 0
+                             and not self.stored)
         self.head = output_head(tgt)
         self._head_checked = False
-        self.packable = speed.pack_bytes > 0 and not speed.recompute and all(
-            callable(getattr(a, "pack", None)) for a in (src, tgt))
+        self.packable = speed.pack_bytes > 0 and not speed.recompute and callable(getattr(tgt, "pack", None)) and (
+            src.can_pack if self.stored else callable(getattr(src, "pack", None)))
         if isinstance(teacher, TeacherCache) and speed.memo_bytes is not None:   # the plan's share of the room
             teacher.budget = min(teacher.budget, speed.memo_bytes)
 
@@ -238,7 +241,9 @@ class PairObjective:
 
     # -------------------------------------------------------------------------------------------- source
     def _source_forward(self, exs: Sequence[Example]) -> Slots:
-        """The source slots of ``exs`` from this rank's own prefill (no grad)."""
+        """The source slots of ``exs`` from this rank's own prefill (no grad), or from scratch (two-phase)."""
+        if self.stored:
+            return self.src.slots([e.source_ids for e in exs])
         with torch.no_grad():
             if len(exs) == 1:   # a one-off length: no per-shape cuDNN plan build (packed sources run flash varlen)
                 with sdpa_no_cudnn():
@@ -655,6 +660,7 @@ def resolve_speed(speed: SpeedConfig, *, src: ModelAdapter, tgt: ModelAdapter, t
     pack = 0 if recompute else fwd + max(0, most(own) - fwd) // 2
     ahead = 0
     if (tp.active and getattr(src, "tp", None) is None and fp.source > 0        # split source prefills (PairObjective)
+            and not isinstance(src, StoredSource)
             and paths.tp_split_source()):        # KVT_TP_SPLIT_SOURCE "0": every rank prefills every pack
         ratio = max((len(e.prefix) * fp.source / max(1, len(e.prefix) * fp.prefix + len(e.cont) * fp.cont)
                      for e in (*train, *heldout)), default=0.0)               # source share of an example's bytes

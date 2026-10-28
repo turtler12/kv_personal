@@ -1,5 +1,6 @@
-"""Stage-1 capture with both models resident: each train doc's RoPE-free slots (source and receiver) stream into a
-:class:`~kvt.stats.moments.MomentAccumulator`, checkpointed so a re-run resumes with bit-identical sums.
+"""Stage-1 capture: each train doc's RoPE-free slots (source and receiver) stream into a
+:class:`~kvt.stats.moments.MomentAccumulator`, checkpointed so a re-run resumes with bit-identical sums. Two-phase pairs
+first store the receiver's targets alone (:func:`store_targets`), then add them beside the source's live slots.
 
 Durable writes run on one background writer (:func:`write_behind`, :func:`join_writes`). Under TP every rank sees the
 whole receiver's slots (gathered) and rank 0 alone writes; see docs/TP.md."""
@@ -10,17 +11,20 @@ import functools
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor
+from pathlib import Path
 from typing import Any
 
 import torch
 from torch import Tensor
 
 from kvt import paths
+from kvt.config.keys import plain
 from kvt.config.schema import SpeedConfig
 from kvt.data.base import Doc, DocSet
 from kvt.dist import tp
 from kvt.maps import tokfeat
-from kvt.models.base import ModelAdapter, Routing, Slots
+from kvt.maps.stored import SlotStore
+from kvt.models.base import CacheSpec, ModelAdapter, Routing, Slots
 from kvt.models.placement import free_bytes, host_copy, sync_all
 from kvt.stats.base import FeatureGroup, Moments
 from kvt.stats.gather import full_cache, gather_slots, plan_of
@@ -28,6 +32,7 @@ from kvt.stats.moments import (
     MomentAccumulator,
     accumulator_bytes,
     capture_reserve,
+    feeds,
     moments_device,
     plan_for,
     product_bytes,
@@ -210,9 +215,9 @@ def _snapshot(tensors: Mapping[str, Tensor], into: dict[str, Tensor] | None) -> 
     return into
 
 
-def _split_source(src: ModelAdapter, tgt: ModelAdapter, docs: Sequence[Doc], stride: int) -> bool:
+def _split_source(src: ModelAdapter, tgt: ModelAdapter | None, docs: Sequence[Doc], stride: int) -> bool:
     """Whether :func:`capture_moments` splits the source's prefills over the TP ranks (collective)."""
-    if not (tp.active and plan_of(tgt) is not None and plan_of(src) is None and docs
+    if not (tp.active and (tgt is None or plan_of(tgt) is not None) and plan_of(src) is None and docs
             and paths.tp_split_source()):
         return False
     rows = max(-(-len(d.ids) // stride) for d in docs)
@@ -220,20 +225,101 @@ def _split_source(src: ModelAdapter, tgt: ModelAdapter, docs: Sequence[Doc], str
     return bool(tp.agree_min(int(need <= SPLIT_SHARE * available_bytes(tp.device()))))
 
 
-def capture_moments(src: ModelAdapter, tgt: ModelAdapter, docs: DocSet, route: Routing,
+def target_key(i: int) -> str:
+    """Store key of train doc ``i``'s receiver targets."""
+    return f"doc-{i}"
+
+
+def target_store(root: Path, tgt: ModelAdapter | Any, docs: DocSet, route: Routing, groups: tuple[FeatureGroup, ...],
+                 *, stride: int) -> SlotStore:
+    """The scratch store of a two-phase capture's receiver targets (the slots the moments read)."""
+    spec = getattr(tgt, "spec", tgt)
+    return SlotStore(root, "stage1-targets", {"receiver": plain(spec.identity()), "docs": docs.sha, "stride": stride,
+                                              "slots": sorted(fed_slots(route, groups))})
+
+
+def fed_slots(route: Routing, groups: tuple[FeatureGroup, ...]) -> set[str]:
+    """The receiver slots stage-1 moments read."""
+    return {s for slots in feeds(route, groups).values() for s in slots}
+
+
+def first_missing(store: SlotStore, n: int, start: int) -> int:
+    """The first doc index >= ``start`` whose targets ``store`` lacks (``n``: none; rank 0's view under TP)."""
+    i = start
+    while i < n and store.has(target_key(i)):
+        i += 1
+    return int(tp.agree_obj(i)) if tp.active else i
+
+
+def store_targets(tgt: ModelAdapter, docs: DocSet, store: SlotStore, slots: set[str], *, stride: int, start: int,
+                  speed: SpeedConfig, log: Callable[[str], None]) -> None:
+    """Phase 1 of a two-phase capture: the receiver alone writes ``slots`` of every train doc from ``start`` on that
+    ``store`` lacks (whole receiver; rank 0 writes; collective under TP)."""
+    train = docs.train
+    every = int(speed.moments_checkpoint_docs) or max(1, len(train))
+    begin = first_missing(store, len(train), start)
+    if begin >= len(train):
+        log(f"two-phase capture: receiver targets of docs {start}..{len(train)} already in {store.dir}")
+        return
+    if tp.is_main:
+        store.open()
+    log(f"two-phase capture: receiver alone, targets of docs {begin}..{len(train)} -> {store.dir}")
+    look, t0 = Lookup(tgt, stride), time.time()
+    for i, j in _batches(train, begin, every, docs_per_forward(speed)):
+        if bool(tp.agree_obj(all(store.has(target_key(k)) for k in range(i, j)))) if tp.active else \
+                all(store.has(target_key(k)) for k in range(i, j)):
+            continue
+        rows = look.slots(train[i:j])
+        err = ""
+        if tp.is_main:
+            for k, r in zip(range(i, j), rows, strict=True):
+                store.put(target_key(k), {s: r[s] for s in r if s in slots}, tokens=len(train[k].ids))
+            try:
+                store.check_room(sum(len(d.ids) for d in train[j:]), "stage-1 receiver targets")
+            except RuntimeError as e:
+                err = str(e)
+        del rows
+        err = str(tp.agree_obj(err)) if tp.active else err
+        if err:
+            raise RuntimeError(err)
+        free_device_memory()
+        if j // 10 > i // 10 or j == len(train):
+            log(f"two-phase capture: receiver targets {j}/{len(train)} docs, {time.time() - t0:.0f}s, "
+                f"{store.written / 1e9:.1f} GB written")
+    if tp.active:
+        tp.agree_min(0)
+
+
+class _StoredTargets:
+    """:class:`Lookup`'s ``slots`` of a two-phase capture's stored receiver targets."""
+
+    def __init__(self, store: SlotStore, docs: Sequence[Doc], device: torch.device | str) -> None:
+        self.store, self.device = store, device
+        self.index = {id(d): i for i, d in enumerate(docs)}
+
+    def slots(self, docs: Sequence[Doc]) -> list[Slots]:
+        return [self.store.get(target_key(self.index[id(d)]), self.device) for d in docs]
+
+
+def capture_moments(src: ModelAdapter, tgt: ModelAdapter | None, docs: DocSet, route: Routing,
                     groups: tuple[FeatureGroup, ...], *, stride: int, target_cov: bool, ckpt: Checkpoint,
                     speed: SpeedConfig, log: Callable[[str], None],
-                    save: Callable[[Moments], object] | None = None, keep: bool = True) -> Moments | None:
+                    save: Callable[[Moments], object] | None = None, keep: bool = True,
+                    targets: SlotStore | None = None, tgt_cache: CacheSpec | None = None) -> Moments | None:
     """Moments of ``docs.train`` (or held-out docs), resuming from and checkpointing to ``ckpt``; ``save`` is handed to
-    the background writer. Under TP: whole-receiver moments, rank 0 writes; without ``keep`` other ranks return None."""
+    the background writer. Under TP: whole-receiver moments, rank 0 writes; without ``keep`` other ranks return None.
+    Two-phase: ``tgt`` None, the receiver's targets read from ``targets`` (whole cache spec ``tgt_cache``)."""
+    if (tgt is None) == (targets is None) or (tgt is None and tgt_cache is None):
+        raise ValueError("capture_moments takes a live receiver, or stored targets with their cache spec")
     train = docs.train
     every = int(speed.moments_checkpoint_docs) or max(1, len(train))   # 0: no mid-pass checkpoint
     per_forward = docs_per_forward(speed)
-    tgt_cache = full_cache(tgt)
+    tgt_cache = full_cache(tgt) if tgt is not None else tgt_cache
+    assert tgt_cache is not None
     need = accumulator_bytes(groups, route, tgt_cache, target_cov=target_cov)
     longest = max((len(d.ids) for d in train), default=0)
-    reserve = (capture_reserve((src, tgt), longest, stride, groups, route, tgt_cache)
-               if speed.moments_gpu_shard else 0)
+    reserve = (capture_reserve(tuple(a for a in (src, tgt) if a is not None), longest, stride, groups, route,
+                               tgt_cache) if speed.moments_gpu_shard else 0)
     plan = plan_for(speed, groups, route, tgt_cache, target_cov=target_cov, reserve=reserve)
     cols = None
     if plan.whole:
@@ -255,13 +341,17 @@ def capture_moments(src: ModelAdapter, tgt: ModelAdapter, docs: DocSet, route: R
         start = int(state["docs_done"])  # type: ignore[arg-type]
         log(f"stage-1 capture resumed after {start}/{len(train)} docs")
         del tensors, got
-    if plan_of(tgt) is not None and tp.agree_min(start) != -tp.agree_min(-start):
+    if (tgt is None or plan_of(tgt) is not None) and tp.active and tp.agree_min(start) != -tp.agree_min(-start):
         raise RuntimeError(f"tensor-parallel ranks restored moment checkpoints of different docs (this rank: {start})")
     t0 = time.time()
     snap: dict[str, Tensor] | None = None
     pending: Future[Any] | None = None
     logged_batch = False
-    looks = (Lookup(src, stride), Lookup(tgt, stride))
+    looks: tuple[Lookup, Lookup | _StoredTargets] = (
+        Lookup(src, stride), Lookup(tgt, stride) if tgt is not None else
+        _StoredTargets(targets, train, src.input_device))   # type: ignore[arg-type]
+    if targets is not None and first_missing(targets, len(train), start) < len(train):
+        raise RuntimeError(f"two-phase capture: receiver targets missing in {targets.dir} (run store_targets first)")
     split = _split_source(src, tgt, train[start:], stride)
     group = max(per_forward, tp.world) if split else per_forward
     if split:

@@ -55,6 +55,7 @@ class Resources:
     tokens: Mapping[str, int] = field(default_factory=dict)
     tp: int = 1
     source_tp: bool = False
+    two_phase: bool = False
     layouts: tuple[Resources, ...] = ()
     """Every layout a moldable fit may launch with, smallest first (the planned one last); () = this one only."""
 

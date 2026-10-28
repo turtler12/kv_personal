@@ -89,6 +89,8 @@ class Layout:
     source_tp: bool = False
     alts: tuple[Layout, ...] = ()
     """Narrower fitting layouts (TP 1 and TP degrees) a moldable fit may launch with instead, smallest first."""
+    two_phase: bool = False
+    """The step holds one model at a time (:func:`two_phase_layout`); ``source`` = the source's own devices."""
 
     def placement(self, role: Literal["source", "receiver"], device_type: str = "cuda") -> Placement:
         """The ``Placement`` of ``role`` (layer split, or this rank's TP placement inside a rank process)."""
@@ -106,6 +108,9 @@ class Layout:
                          first_share=self.first_share if role == "receiver" else 1.0)
 
     def __str__(self) -> str:
+        if self.two_phase:
+            par = f" tensor parallel {self.tp}" if self.tp > 1 else ""
+            return f"{self.gpus} GPU{'s' * (self.gpus > 1)}: TWO-PHASE{par} ({self.note})"
         if self.tp > 1:
             src = f"source {'sharded' if self.source_tp else 'replicated'}, " if self.source else ""
             return f"{self.gpus} GPUs: tensor parallel {self.tp}, {src}receiver head-sharded ({self.note})"
@@ -218,13 +223,14 @@ def map_gpu_bytes(pair: PairConfig, arm: object) -> float:
 
 
 def pair_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens: int, *, train: Work,
-                fixed: float = 0.0, spread: bool = False) -> Layout:
+                fixed: float = 0.0, spread: bool = False, held: bool = True) -> Layout:
     """Layer-split layout of ``source`` (None: ``receiver`` alone) + ``fixed`` bytes (the map) + ``receiver`` at
-    ``tokens``; ``spread`` = over all of ``gpus``. Raises :class:`LayoutError` when the pod has too few GPUs.
+    ``tokens``; ``spread`` = over all of ``gpus``; ``held`` False = the source's slots without its weights. Raises
+    :class:`LayoutError` when the pod has too few GPUs.
     """
     if gpus.mem is None:
         return Layout(1, (0,) if source else (), (0,), 1.0, "CPU run")
-    ws = (source.weight_gb * GB if source else 0.0) + fixed
+    ws = (source.weight_gb * GB if source and held else 0.0) + fixed
     wr = receiver.weight_gb * GB
     s = kv_bytes_per_token(source, tokens) if source else 0
     t = kv_bytes_per_token(receiver, tokens)
@@ -419,18 +425,20 @@ Degree = int | Literal["auto", "off"]
 def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens: int, *, train: Work,
               degree: Degree = "auto", fixed: float = 0.0,
               hf_config: Callable[[ModelSpec], PretrainedConfig] | None = None, dims: TpDims | None = None,
-              source_dims: TpDims | Callable[[], TpDims] | None = None, widest: bool = False) -> Layout:
+              source_dims: TpDims | Callable[[], TpDims] | None = None, widest: bool = False, held: bool = True,
+              strict: bool = False) -> Layout:
     """The layout a step is planned and launched with for ``degree``: ``"off"`` = layer split; ``"auto"`` = layer split
     if it fits one GPU, else the smallest fitting power-of-2 TP degree; an int = that degree (error if it cannot split or fit).
     ``widest`` (an "auto" fit): the widest fitting degree, every narrower fitting one (TP 1 included) as ``alts``.
+    ``held`` False: the source's slots without its weights; ``strict``: never into the :data:`TP_RESERVE`.
     """
     if degree == "off" or gpus.mem is None:
-        return pair_layout(source, receiver, gpus, tokens, train=train, fixed=fixed)
+        return pair_layout(source, receiver, gpus, tokens, train=train, fixed=fixed, held=held)
     widest = widest and degree == "auto"
     one: Layout | None = None
     if degree == "auto":
         try:
-            one = pair_layout(source, receiver, Gpus(1, gpus.mem), tokens, train=train, fixed=fixed)
+            one = pair_layout(source, receiver, Gpus(1, gpus.mem), tokens, train=train, fixed=fixed, held=held)
         except LayoutError:
             pass
         if one is not None and (not widest or gpus.count == 1):
@@ -439,7 +447,7 @@ def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens:
         log.warning("%s: tensor_parallel %d clamped to the pod's %d GPUs", receiver.name, degree, gpus.count)
         degree = 1 << (gpus.count.bit_length() - 1)
         if degree == 1:
-            return pair_layout(source, receiver, gpus, tokens, train=train, fixed=fixed)
+            return pair_layout(source, receiver, gpus, tokens, train=train, fixed=fixed, held=held)
     if dims is None:
         if hf_config is None:
             from kvt.models.registry import hf_config as read_config
@@ -456,17 +464,18 @@ def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens:
         source_dims = lambda: tp_dims(cfg(src), src.weights)   # noqa: E731
     try:
         lay = _tp_search(source, receiver, gpus, tokens, train=train, degree=degree, fixed=fixed, dims=dims,
-                         source_dims=source_dims, widest=widest)
+                         source_dims=source_dims, widest=widest, held=held, strict=strict)
     except LayoutError:
         if degree != "auto":
             raise
-        return one or pair_layout(source, receiver, gpus, tokens, train=train, fixed=fixed)
+        return one or pair_layout(source, receiver, gpus, tokens, train=train, fixed=fixed, held=held)
     return replace(lay, alts=(one, *lay.alts)) if one is not None else lay
 
 
 def _tp_search(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens: int, *, train: Work,
                degree: int | Literal["auto"], fixed: float, dims: TpDims,
-               source_dims: TpDims | Callable[[], TpDims] | None, widest: bool = False) -> Layout:
+               source_dims: TpDims | Callable[[], TpDims] | None, widest: bool = False, held: bool = True,
+               strict: bool = False) -> Layout:
     """The smallest (``widest``: largest, narrower fits as ``alts``) TP degree that splits and fits, trying the leaner :data:`TP_RESERVE` after the default."""
     if degree == "auto":
         candidates = [2 ** i for i in range(1, gpus.count.bit_length())][::-1 if widest else 1]
@@ -477,7 +486,7 @@ def _tp_search(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens
             raise LayoutError(f"{receiver.name}: tensor_parallel {degree} does not split its {dims.n_q} heads (an "
                               "expert-only split serves inference only, not a training step)")
         candidates = [degree]
-    ws = source.weight_gb * GB if source else 0.0
+    ws = source.weight_gb * GB if source and held else 0.0
     wr = receiver.weight_gb * GB
     s = kv_bytes_per_token(source, tokens) if source else 0
     t = kv_bytes_per_token(receiver, tokens)
@@ -494,6 +503,8 @@ def _tp_search(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens
 
     tried = []
     limits = ((1 - RESERVE) * gpus.mem, cap, gpus.mem) if degree == "auto" else (cap, gpus.mem)   # type: ignore[operator]
+    if strict:
+        limits = limits[:-1]
     for limit in limits:
         fits: list[Layout] = []
         for n in candidates:
@@ -507,6 +518,8 @@ def _tp_search(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens
             fixed_n = fixed * dims.kv_share(n)
             alone = wr_n + fixed_n + work_bytes(tokens, 0, t_n, train, 0, t_all * dims.kv_share(n))
             for sharded in (False, True) if limit <= cap else (True, False):   # into the reserve: the leaner first
+                if sharded and not held:
+                    continue
                 if sharded:                                 # the source's config is read only here
                     sd = sdims() if source is not None and source_dims is not None and alone <= limit else None
                     if sd is None or not sd.shards_as_source(n):
@@ -539,6 +552,81 @@ def _tp_search(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens
             return replace(fits[0], alts=tuple(reversed(fits[1:])))
     raise LayoutError(f"{who}: no tensor-parallel degree fits {gpus} ({'; '.join(tried) or 'no candidate degree'}; "
                       f"{cap / GB:.1f} GB usable per GPU, {dims.n_q} query heads)")
+
+
+TwoPhase = bool | Literal["auto"]
+
+
+def pair_step_layout(source: ModelSpec, receiver: ModelSpec, gpus: Gpus, tokens: int, *, train: Work,
+                     two_phase: TwoPhase = False, **kw: Any) -> Layout:
+    """A stats / fit step's layout: both models together; two-phase when ``two_phase`` is true, or "auto" and they fit
+    only apart (else the joint layout, into the reserve when that fits). ``kw`` as :func:`tp_layout`."""
+    if two_phase is True:
+        return two_phase_layout(source, receiver, gpus, tokens, train=train, **kw)
+    if two_phase is False:
+        return tp_layout(source, receiver, gpus, tokens, train=train, **kw)
+    try:
+        return tp_layout(source, receiver, gpus, tokens, train=train, strict=True, **kw)
+    except LayoutError:
+        try:
+            return two_phase_layout(source, receiver, gpus, tokens, train=train, **kw)
+        except LayoutError:
+            return tp_layout(source, receiver, gpus, tokens, train=train, **kw)
+
+
+def two_phase_layout(source: ModelSpec, receiver: ModelSpec, gpus: Gpus, tokens: int, *, train: Work,
+                     degree: Degree = "auto", fixed: float = 0.0,
+                     hf_config: Callable[[ModelSpec], PretrainedConfig] | None = None, dims: TpDims | None = None,
+                     source_dims: TpDims | Callable[[], TpDims] | None = None, widest: bool = False) -> Layout:
+    """The receiver alone (beside the source's slots, read from scratch), then the source alone on the same GPUs at the
+    same TP degree; :class:`LayoutError` when either does not fit within the reserve."""
+    beside = None if train == "capture" else source        # a capture's receiver phase holds no source slots
+    recv = tp_layout(beside, receiver, gpus, tokens, train=train, degree=degree, fixed=fixed, hf_config=hf_config,
+                     dims=dims, source_dims=source_dims, widest=widest, held=False, strict=True)
+    if gpus.mem is None:
+        return replace(recv, two_phase=True, note=f"{recv.note}, two-phase")
+    if source_dims is None and hf_config is not None:
+        cfg = hf_config
+        source_dims = lambda: tp_dims(cfg(source), source.weights)   # noqa: E731
+    kind: Work = "capture" if train == "capture" else False      # the source phase: a capture or no-grad prefills
+    out = []
+    for lay in (*recv.alts, replace(recv, alts=())):
+        got = _source_alone(source, gpus, tokens, kind, lay, source_dims)
+        if got is not None:
+            out.append(got)
+    if not out:
+        raise LayoutError(f"{source.name} -> {receiver.name}: two-phase: the receiver fits alone ({recv}) but the "
+                          f"source does not fit alone beside it on {gpus}")
+    return replace(out[-1], alts=tuple(out[:-1]))
+
+
+def _source_alone(source: ModelSpec, gpus: Gpus, tokens: int, kind: Work, recv: Layout,
+                  source_dims: TpDims | Callable[[], TpDims] | None) -> Layout | None:
+    """``recv`` (the receiver phase) as a two-phase layout when the source fits alone on it (None: it does not)."""
+    assert gpus.mem is not None
+    cap = (1 - TP_RESERVE) * gpus.mem
+    ws, s, s_all = source.weight_gb * GB, kv_bytes_per_token(source, tokens), kv_bytes_per_token(source)
+    if recv.tp > 1:
+        n = recv.tp
+        sd = source_dims() if callable(source_dims) else source_dims
+        for sharded in (False, True):
+            if sharded and (sd is None or not sd.shards_as_source(n)):
+                continue
+            share = sd.kv_share(n) if sharded and sd is not None else 1.0
+            w = sd.rank_bytes(ws, n) if sharded and sd is not None else ws
+            work = work_bytes(tokens, s * share, 0, kind, s_all * share, 0)
+            if w + work <= cap:
+                note = (f"receiver phase: {recv.note}; source phase: {'sharded' if sharded else 'replicated'} "
+                        f"{w / GB:.1f} GB + working set {work / GB:.1f} GB per GPU")
+                return replace(recv, source=recv.receiver, source_tp=sharded, two_phase=True, note=note, alts=())
+        return None
+    try:
+        alone = pair_layout(None, source, gpus, tokens, train=kind)
+    except LayoutError:
+        return None
+    n = max(recv.gpus, alone.gpus)
+    note = f"receiver phase: {recv.note}; source phase on GPUs {list(alone.receiver)}: {alone.note}"
+    return replace(recv, gpus=n, source=alone.receiver, two_phase=True, note=note, alts=())
 
 
 def step_layout(source: ModelSpec | None, receiver: ModelSpec, tokens: int, *, train: Work,

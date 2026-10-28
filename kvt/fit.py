@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import socket
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal
@@ -36,8 +36,9 @@ if TYPE_CHECKING:
     from kvt.data.base import DocSet, Example, PromptSet
     from kvt.gen.base import AnswerSetHeader
     from kvt.maps.artifact import SlotMap
+    from kvt.maps.stored import SlotStore, StoredSource
     from kvt.methods.base import Record, Stage1Context
-    from kvt.models.base import CacheSpec, ModelAdapter, Routing
+    from kvt.models.base import CacheSpec, ModelAdapter, Routing, Slots
     from kvt.pipeline.dag import PlanContext
     from kvt.stats.base import FeatureGroup, Moments
     from kvt.store.checkpoint import Checkpoint
@@ -348,44 +349,234 @@ def band(m: MethodConfig) -> str:
 # ------------------------------------------------------------------------------------------------- models
 class Models:
     """Source and receiver on the pair's layout, loaded on first use (once per process) with the method's token features
-    switched on. ``devices`` overrides the layout (CPU runs)."""
+    switched on. ``devices`` overrides the layout (CPU runs). Two-phase (:func:`two_phase_on`): one model resident at a
+    time; ``()`` gives the receiver beside a :class:`~kvt.maps.stored.StoredSource` of ``select`` / ``examples``."""
 
     def __init__(self, fi: FitInputs, speed: SpeedConfig, *, train: bool, devices: tuple[str, ...] | None,
                  step: Literal["stats", "fit"] = "fit") -> None:
         self.fi, self.speed, self.train, self.devices, self.step = fi, speed, train, devices, step
         self._pair: tuple[ModelAdapter, ModelAdapter] | None = None
+        self._live: dict[str, ModelAdapter] = {}
+        self.two_phase = two_phase_on(speed)
+        self.select: tuple[object, ...] = ()       # two-phase fit: held-out docs the source phase stores
+        self.examples: tuple[Example, ...] = ()    # two-phase fit: stage-2 examples whose prefixes it stores
+        self.log: Callable[[str], None] | None = None
+
+    def _placement(self, role: Literal["source", "receiver"]):  # noqa: ANN202 - a Placement
+        from kvt.dist import tp
+        from kvt.models.base import Placement
+        from kvt.models.placement import step_layout, step_need
+
+        if self.devices:
+            return Placement(self.devices)
+        fi = self.fi
+        tokens, work = step_need(fi.ctx.rules, fi.method, fi.src, fi.tgt, step=self.step,
+                                 stats=fi.stats_key is not None)
+        if self.two_phase and not tp.active:      # each model alone on the step's GPUs
+            spec = fi.tgt if role == "receiver" else fi.src
+            return step_layout(None, spec, tokens, train=work).placement("receiver")
+        lay = step_layout(fi.src, fi.tgt, tokens, train=work)
+        share = self.speed.receiver_first_share
+        if share != "auto" and len(lay.receiver) > 1:
+            from dataclasses import replace
+
+            lay = replace(lay, first_share=float(share))  # speed only
+        return lay.placement(role)
+
+    def _load(self, role: Literal["source", "receiver"]) -> ModelAdapter:
+        from kvt.models import registry
+
+        if role not in self._live:
+            if role == "receiver":
+                self._live[role] = registry.load(self.fi.tgt, self._placement(role), train=self.train,
+                                                 speed=self.speed)
+            else:
+                from kvt.maps import tokfeat
+
+                src = registry.load(self.fi.src, self._placement(role), speed=self.speed)
+                tokfeat.enable(src, token_features(self.fi.method))
+                if band(self.fi.method) != "relative":
+                    from kvt.models.gemma4 import enable_type_bands_for
+
+                    enable_type_bands_for(src, None)
+                self._live[role] = src
+        return self._live[role]
+
+    def alone(self, role: Literal["source", "receiver"]) -> ModelAdapter:
+        """The live ``role`` model, the other one released first (two-phase)."""
+        other = "receiver" if role == "source" else "source"
+        if self.two_phase and other in self._live:
+            self.release(other)
+        return self._load(role)
+
+    def release(self, role: Literal["source", "receiver"]) -> None:
+        """Drop the live ``role`` model and free its memory."""
+        import gc
+
+        from kvt.stats.capture import free_device_memory
+
+        self._pair = None
+        self._live.pop(role, None)
+        gc.collect()
+        free_device_memory()
 
     def __call__(self) -> tuple[ModelAdapter, ModelAdapter]:
         if self._pair is None:
-            from kvt.models import registry
-            from kvt.models.base import Placement
-            from kvt.models.placement import step_layout, step_need
-
-            fi = self.fi
-            tokens, work = step_need(fi.ctx.rules, fi.method, fi.src, fi.tgt, step=self.step,
-                                     stats=fi.stats_key is not None)
-            lay = None if self.devices else step_layout(fi.src, fi.tgt, tokens, train=work)
-
-            share = self.speed.receiver_first_share
-            if lay is not None and share != "auto" and len(lay.receiver) > 1:
-                from dataclasses import replace
-
-                lay = replace(lay, first_share=float(share))  # speed only
-
-            def place(role: str) -> Placement:
-                return Placement(self.devices) if lay is None else lay.placement(role)   # type: ignore[arg-type]
-
-            src = registry.load(self.fi.src, place("source"), speed=self.speed)
-            tgt = registry.load(self.fi.tgt, place("receiver"), train=self.train, speed=self.speed)
-            from kvt.maps import tokfeat
-
-            tokfeat.enable(src, token_features(self.fi.method))
-            if band(self.fi.method) != "relative":
-                from kvt.models.gemma4 import enable_type_bands_for
-
-                enable_type_bands_for(src, None)
-            self._pair = (src, tgt)
+            if self.two_phase:
+                src = source_phase(self)
+                tgt = self.alone("receiver")
+                self._pair = (src.on(tgt.input_device), tgt)      # type: ignore[assignment]
+            else:
+                self._pair = (self._load("source"), self._load("receiver"))
         return self._pair
+
+
+def tp_main() -> bool:
+    from kvt.dist import tp
+
+    return tp.is_main
+
+
+def two_phase_on(speed: SpeedConfig) -> bool:
+    """Whether this step runs its models one at a time: the runner's plan (``KVT_TWO_PHASE``), else
+    ``speed.two_phase`` is true."""
+    env = paths.two_phase()
+    return env if env is not None else speed.two_phase is True
+
+
+def source_store(fi: FitInputs, speed: SpeedConfig) -> SlotStore:
+    """The scratch store of a two-phase fit's source slots (held-out docs + stage-2 prefixes)."""
+    from kvt.maps.stored import SlotStore
+
+    return SlotStore(paths.scratch_dir(speed.scratch_dir), "fit-source",
+                     {"source": plain(fi.src.identity()), "tokens": token_features(fi.method), "band": band(fi.method),
+                      "schemes": fi.schemes, "route": {k: list(v) for k, v in sorted(fi.route.items())},
+                      "receiver": plain(fi.tgt.identity())})
+
+
+def source_phase(models: Models) -> StoredSource:
+    """Two-phase fit, phase 1: the source alone stores the slots of ``models.select`` (the held-out pass's stride) and
+    of every stage-2 prefix (only the rows the receiver reads); resumable per item, sized against the disk."""
+    from kvt.maps.stored import doc_key, example_key
+    from kvt.methods.ridge import stage1_rules
+    from kvt.train.parallel import agree
+
+    fi, speed, log = models.fi, models.speed, models.log or (lambda s: print(s, flush=True))
+    store = source_store(fi, speed)
+    stride = stage1_rules().docs.select_stride
+    docs = [(doc_key(i, stride), tuple(d.ids)) for i, d in enumerate(models.select)]    # type: ignore[attr-defined]
+    seen: dict[str, tuple[int, ...]] = {}
+    for e in models.examples:
+        seen.setdefault(example_key(e.source_ids), tuple(e.source_ids))
+    items = [(k, ids, stride) for k, ids in docs] + [(k, ids, None) for k, ids in seen.items()]
+    todo = agree([n for n, (k, _, _) in enumerate(items) if not store.has(k)])
+    log(f"WARNING two-phase fit: source and receiver resident one at a time; {len(items)} source items "
+        f"({len(docs)} held-out docs, {len(seen)} stage-2 prefixes), {len(todo)} to compute -> {store.dir}")
+    if todo or not agree((store.dir / SOURCE_META).is_file()):
+        fill_source(models.alone("source"), store, items, todo, _read_rows(fi), log)
+        models.release("source")
+    return read_stored_source(store, fi.src, fi.src_cache, token_features(fi.method), select=[i for _, i in docs])
+
+
+SOURCE_META, SOURCE_TABLE = "source.json", "table.safetensors"
+
+
+def fill_source(src: ModelAdapter, store: SlotStore, items: Sequence[tuple[str, Sequence[int], int | None]],
+                todo: Sequence[int], keep_of: Callable[[int], dict[str, int] | None],
+                log: Callable[[str], None]) -> None:
+    """Write ``items[todo]`` ((key, ids, held-out stride or None)) of the live ``src`` to ``store`` (collective under
+    TP: a replicated source's ranks split the items, a sharded one's rank 0 writes)."""
+    from kvt.dist import tp
+    from kvt.stats.capture import free_device_memory
+    from kvt.stats.gather import plan_of
+    from kvt.train.parallel import agree, barrier
+
+    if tp.is_main:
+        store.open()
+        write_source_meta(store, src)
+    barrier()
+    split = tp.active and plan_of(src) is None
+    mine = [n for j, n in enumerate(todo) if not split or j % tp.world == tp.rank]
+    t0, err = time.time(), ""
+    for c, n in enumerate(mine):
+        key, ids, st = items[n]
+        got = source_item(src, ids, st)
+        if split or tp.is_main:
+            store.put(key, got, tokens=len(ids), keep=None if st is not None else keep_of(len(ids)))
+            try:
+                store.check_room(sum(len(items[m][1]) for m in mine[c + 1:]) * (tp.world if split else 1),
+                                 "fit source slots")
+            except RuntimeError as e:
+                err = str(e)
+        del got
+        free_device_memory()
+        if (err if split else agree(err)):    # a sharded source's ranks compute together: they stop together
+            break
+        if (c + 1) % 50 == 0 or c + 1 == len(mine):
+            log(f"two-phase fit: source items {c + 1}/{len(mine)} on this rank, {time.time() - t0:.0f}s, "
+                f"{store.written / 1e9:.1f} GB written")
+    failed = -tp.agree_min(-int(bool(err))) if tp.active else int(bool(err))
+    if failed:
+        raise RuntimeError(err or "two-phase fit: another rank's source slots overflow the scratch disk")
+    barrier()
+
+
+def source_item(src: ModelAdapter, ids: Sequence[int], stride: int | None) -> Slots:
+    """The source's slots of ``ids`` as stage 2 (``stride`` None) or the held-out pass (at ``stride``) reads them,
+    without token features (re-attached on read)."""
+    import torch
+
+    from kvt.maps import bridge, tokfeat
+    from kvt.stats.capture import doc_slots
+
+    t = torch.tensor([list(ids)], dtype=torch.long)
+    with torch.no_grad():
+        got = bridge.source_slots(src, t.to(src.input_device)) if stride is None else doc_slots(src, t, stride=stride)
+    kind = tokfeat.kind_of(src)
+    return {s: per for s, per in got.items() if kind is None or s != tokfeat.KINDS[kind]}
+
+
+def write_source_meta(store: SlotStore, src: ModelAdapter) -> None:
+    """What a :class:`~kvt.maps.stored.StoredSource` needs of the live source: sizing, dtype, packing, RoPE record and
+    its embedding table (token features)."""
+    from kvt.maps import tokfeat
+
+    f = getattr(src, "stage2_token_bytes", None)
+    own = int(f("source")) if callable(f) else src.cache.bytes_per_token(src.dtype.itemsize)
+    atomic.write_json_atomic(store.dir / SOURCE_META, {
+        "own_bytes": own, "dtype": str(src.dtype).removeprefix("torch."), "packs": callable(getattr(src, "pack", None)),
+        "rope": plain(getattr(src, "rope_provenance", None))})
+    if tokfeat.kind_of(src) is not None:
+        atomic.save_safetensors_atomic(store.dir / SOURCE_TABLE, {"table": tokfeat.table(src).detach()}, {})
+
+
+def read_stored_source(store: SlotStore, spec: ModelSpec, cache: CacheSpec, tokens: str,
+                       select: Sequence[Sequence[int]] = ()) -> StoredSource:
+    """The :class:`~kvt.maps.stored.StoredSource` of ``store`` (on the CPU until ``.on(device)``)."""
+    import torch
+
+    from kvt.maps.stored import StoredSource
+
+    meta = atomic.read_json(store.dir / SOURCE_META)
+    assert isinstance(meta, dict)
+    path = store.dir / SOURCE_TABLE
+    table = atomic.load_safetensors(path)[0]["table"] if path.is_file() else None
+    return StoredSource(spec, cache, store, dtype=getattr(torch, str(meta["dtype"])), device="cpu",
+                        own_bytes=int(meta["own_bytes"]), tokens=tokens if table is not None else None, table=table,
+                        rope=meta["rope"], select=select, can_pack=bool(meta["packs"]))
+
+
+def _read_rows(fi: FitInputs) -> Callable[[int], dict[str, int] | None]:
+    """Per prefix length the last rows of each source slot the receiver reads (None: all; a receiver without a
+    layout-only build)."""
+    from kvt.maps.stored import receiver_rows
+    from kvt.models import registry
+
+    try:
+        light = registry.layout_only(fi.tgt, "cpu")
+    except NotImplementedError:
+        return lambda total: None
+    return lambda total: receiver_rows(fi.route, light.slot_rows, total)
 
 
 # ------------------------------------------------------------------------------------------------- moments
@@ -410,7 +601,7 @@ def moments(fi: FitInputs, models: Callable[[], tuple[ModelAdapter, ModelAdapter
     path = paths.hot(paths.stats_moments_rel(fi.pair.name, fi.stats_key))
     found = agree(next((str(p) for p in moments_files(fi) if p.exists()), ""))
     if not agree_flag(found != "" and Path(found).exists()):
-        src, tgt = models()
+        two = isinstance(models, Models) and models.two_phase
         started = now()
         owner, job = fi.resume_jobs["moments"]
         d = fi.method.stage1.docs
@@ -426,11 +617,28 @@ def moments(fi: FitInputs, models: Callable[[], tuple[ModelAdapter, ModelAdapter
                                       "docs": d.spec_str(), "docs_sha": fi.docs.sha, "n_docs": host.n_docs,
                                       "provenance": provenance(started)})
 
-        capture_moments(src, tgt, fi.docs, fi.route, fi.groups, stride=d.stride,
-                        target_cov=stage1_plugin(fi.method.stage1.kind).target_cov, ckpt=ckpt, speed=speed, log=log,
-                        save=save, keep=False)
+        cov = stage1_plugin(fi.method.stage1.kind).target_cov
+        if two:
+            from kvt.stats.capture import fed_slots, store_targets, target_store
+
+            store = target_store(paths.scratch_dir(speed.scratch_dir), fi.tgt, fi.docs, fi.route, fi.groups,
+                                 stride=d.stride)
+            log(f"WARNING two-phase stats: the receiver alone stores its targets, then the source alone adds the "
+                f"moments ({store.dir})")
+            store_targets(models.alone("receiver"), fi.docs, store, fed_slots(fi.route, fi.groups), stride=d.stride,
+                          start=0, speed=speed, log=log)
+            capture_moments(models.alone("source"), None, fi.docs, fi.route, fi.groups, stride=d.stride,
+                            target_cov=cov, ckpt=ckpt, speed=speed, log=log, save=save, keep=False, targets=store,
+                            tgt_cache=fi.tgt_cache)
+        else:
+            src, tgt = models()
+            capture_moments(src, tgt, fi.docs, fi.route, fi.groups, stride=d.stride, target_cov=cov, ckpt=ckpt,
+                            speed=speed, log=log, save=save, keep=False)
         join_writes()
         barrier()  # the file is on disk before any rank maps it
+        if two and tp_main():
+            store.clear()
+            log(f"two-phase stats: receiver targets removed from {store.dir}")
         free_device_memory()
         found = str(path)
     if not keep:
@@ -697,6 +905,9 @@ def nu_sweep(fi: FitInputs, nus: tuple[int, ...], *, speed: SpeedConfig, log: Ca
     if s1.kind != "reldepth_ridge":
         raise ValueError(f"{fi.pair.name}:{fi.name}: a nu sweep needs a reldepth_ridge stage 1, not {s1.kind!r}")
     check_nus(fi.method, fi.groups, fi.src_cache, nus)
+    if two_phase_on(speed):
+        raise NotImplementedError(f"{fi.pair.name}:{fi.name}: a nu sweep scores boundary NLLs with both models "
+                                  "resident; a two-phase pair has no nu sweep")
     assert fi.stats_key is not None
     keys = {nu: stage1_key(fi.ctx, replace(s1, nu=nu), fi.src, fi.tgt, fi.schemes, fi.docs.sha, fi.stats_key)
             for nu in nus}
@@ -793,8 +1004,15 @@ def fit(fi: FitInputs, *, speed: SpeedConfig, stop: StopSignal, log: Callable[[s
     had_base = agree_flag((ckpt1.root / BASE_RECORD).exists())
     base, rec1 = _load_base(ckpt1.root, log)
     digest = base.digest() if base is not None else None
-    restored = base is not None and rec1.get("digest") == digest  # sibling fits race
-    if agree_flag(restored and agree(digest) == digest):
+    restored = agree_flag(base is not None and rec1.get("digest") == digest and agree(digest) == digest)  # races
+    data = None
+    if models.two_phase:      # the source phase stores what stage 1's held-out pass and stage 2 read
+        models.log = log
+        models.select = () if restored else tuple(fi.docs.select)
+        if m.stage2 is not None:
+            data = stage2_data(fi)
+            models.examples = (*data.train, *data.heldout)
+    if restored:
         log(f"stage 1 restored: {digest}")
     else:
         if had_base and fi.stats_key is not None and not agree_flag(any(p.exists() for p in moments_files(fi))):
@@ -816,7 +1034,7 @@ def fit(fi: FitInputs, *, speed: SpeedConfig, stop: StopSignal, log: Callable[[s
         del s1ctx
     final, rec2, data_notes = base, None, None
     if m.stage2 is not None:
-        data = stage2_data(fi)
+        data = data or stage2_data(fi)
         data_notes = dict(data.notes)
         for line in drop_lines(data_notes, len(data.train), len(data.heldout)):
             log(f"WARNING stage 2 data {pair.name}:{fi.name}: {line}")
@@ -850,6 +1068,9 @@ def fit(fi: FitInputs, *, speed: SpeedConfig, stop: StopSignal, log: Callable[[s
         record["digest"] = digest if m.stage2 is None else final.digest()  # no stage 2: final = base
         atomic.write_json_atomic(record_path, record)
         log(f"fit {pair.name}:{fi.name}: map {rkey} digest {record['digest']}")
+        if models.two_phase:
+            source_store(fi, speed).clear()
+            log("two-phase fit: source slots removed from scratch")
     barrier()
     return rkey
 

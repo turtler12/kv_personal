@@ -20,6 +20,19 @@ tokens, accuracy within rerun noise). Code: `kvt/dist/` (group, collectives, sha
 * `kvt step`, `kvt perf` and `kvt fit` started by hand re-launch themselves under `torchrun` at the
   planned degree (the runner passes the plan's source sharding as `KVT_TP_SOURCE_SHARDED`).
 
+## Two-phase steps (source + receiver do not fit together)
+`speed.two_phase` (`"auto"`: the planner picks it when the joint layout does not fit within the reserve but each model
+fits alone at one degree; `true` / `false` pin it). The runner passes the plan's choice as `KVT_TWO_PHASE`; `--plan`
+prints `TWO-PHASE` layouts and a warning. Slots go to pod-local scratch (`speed.scratch_dir`, default
+`<hot>/_hot/scratch`), one atomic file per item (resumable), sized from the bytes per token written so far (a fill that
+would overflow the disk stops with the numbers), removed when the step succeeds.
+* stats: the receiver alone writes its fed target slots per doc (rank 0, gathered heads), is released, then the source
+  alone accumulates the moments against them (`capture_moments(targets=...)`): the same sums bit for bit.
+* fit: the source alone stores the held-out docs' slots (select stride) and every stage-2 prefix's slots (only the rows
+  the receiver reads, repeated rows once; token features re-attached from its embedding table), then the receiver
+  trains alone against a `StoredSource` (`kvt/maps/stored.py`): the same losses as the live source. A replicated
+  source's ranks split the items. Not covered: `kvt fit --nu` (boundary NLL needs both), `kvt perf`, mapped evals.
+
 ## Per family
 
 | family | as receiver | as source |
@@ -54,6 +67,7 @@ the degree that wrote it. An int `tensor_parallel` fixes the degree. Stats and o
 | variable | effect |
 |---|---|
 | `KVT_TP_TIMEOUT_S` | collective timeout (default 7200 s, not NCCL's 10 min) |
+| `KVT_TWO_PHASE=0/1` | set by the runner: the plan's two-phase choice for a stats / fit step |
 | `KVT_TP_SPLIT_SOURCE=0` | every rank prefills every replicated-source doc (A/B check, exact) |
 | `KVT_TP_LOCKSTEP=1` | debug: raise when ranks disagree at `tp.lockstep` tags |
 | `NCCL_GRAPH_MIXING_SUPPORT=0` | set for rank processes unless already set (faster captured decode graphs) |

@@ -21,6 +21,7 @@ ENV_TP_LOCKSTEP = "KVT_TP_LOCKSTEP"
 ENV_VLLM_RUN = "KVT_VLLM_RUN"
 ENV_TP_TIMEOUT = "KVT_TP_TIMEOUT_S"
 ENV_TP_SOURCE_SHARDED = "KVT_TP_SOURCE_SHARDED"
+ENV_TWO_PHASE = "KVT_TWO_PHASE"
 ENV_MEM_SCALE = "KVT_MEM_SCALE"                  # 0.5 ** the step's OOM count
 ENV_TP_SPLIT_SOURCE = "KVT_TP_SPLIT_SOURCE"
 ENV_FP8_KERNEL_DIR = "KVT_FP8_KERNEL_DIR"
@@ -101,6 +102,13 @@ def tp_source_sharded() -> bool | None:
     None when unset or not ``"0"`` / ``"1"``.
     """
     value = os.environ.get(ENV_TP_SOURCE_SHARDED)
+    return None if value not in ("0", "1") else value == "1"
+
+
+def two_phase() -> bool | None:
+    """``$KVT_TWO_PHASE`` as set by the runner: True / False = the step runs its two models one at a time / together;
+    None when unset or not ``"0"`` / ``"1"``."""
+    value = os.environ.get(ENV_TWO_PHASE)
     return None if value not in ("0", "1") else value == "1"
 
 
@@ -357,6 +365,11 @@ def teacher_dir() -> Path:
 def teacher_path(receiver: str, teacher_key: str) -> Path:
     """``_hot/teacher/<receiver>/<teacher_key>.safetensors``."""
     return teacher_dir() / _seg(receiver) / f"{_seg(teacher_key)}.safetensors"
+
+
+def scratch_dir(where: str = "") -> Path:
+    """Pod-local scratch of two-phase steps' slots (``speed.scratch_dir``; "" = ``<hot>/_hot/scratch``)."""
+    return Path(where) if where else hot_only() / "scratch"
 
 
 def tokcache_dir() -> Path:

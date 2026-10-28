@@ -1050,6 +1050,8 @@ class SpeedConfig(_Config):
     ring_slots: int | Auto = "auto"                # decode slots of the generation engines
     cuda_graphs: bool | Auto = "auto"              # auto = on for dense single-GPU models
     receiver_first_share: float | Auto = "auto"    # training: the receiver's GPU-0 share on a multi-GPU layout
+    two_phase: bool | Auto = field(default="auto", metadata=KEY_NEUTRAL)   # stats / fit: one model at a time
+    scratch_dir: str = field(default="", metadata=KEY_NEUTRAL)   # two-phase scratch ("" = <hot>/_hot/scratch)
     rw_query_block: int = 256                      # unused (archived rwridge); kept: pipeline digests hash it
     tensor_parallel: int | Literal["auto", "off"] = "auto"
     """Tensor parallelism (``docs/TP.md``, ``kvt.models.placement.tp_layout``): ``"auto"`` = one GPU when the step fits
@@ -1064,6 +1066,8 @@ class SpeedConfig(_Config):
         k = self.moments_batch_docs
         self._require(k == "auto" or (isinstance(k, int) and k >= 1),
                       f"moments_batch_docs must be >= 1 or 'auto', got {k}")
+        self._require(not self.scratch_dir or self.scratch_dir.startswith("/"),
+                      f"scratch_dir must be an absolute path or empty, got {self.scratch_dir!r}")
         md = self.moments_device
         self._require(md == "auto" or (isinstance(md, str) and re.fullmatch(r"cpu|cuda(:\d+)?", md) is not None),
                       f"moments_device must be 'auto', 'cpu', 'cuda' or 'cuda:<n>', got {md!r}")

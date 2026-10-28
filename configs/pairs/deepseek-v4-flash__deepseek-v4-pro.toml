@@ -1,6 +1,6 @@
 # DeepSeek-V4-Flash -> DeepSeek-V4-Pro: one tokenizer (V4-Pro's). Per-type slots (sliding / CSA / HCA / states), so the
 # canonical recipe is the token recipe on type bands (sup1k_tad_tok). Layouts: --plan (Pro alone fits 4x B300 at TP 4;
-# Pro + Flash together do not, so the stage-1 capture needs a two-phase capture, not written yet).
+# Pro + Flash together do not: stats and fit run two-phase, docs/TP.md).
 source = "deepseek-v4-flash"
 receiver = "deepseek-v4-pro"
 
