@@ -71,3 +71,17 @@ shm_gb = 64
 build_chunk = 4096
 attempts = 4
 engine_args = ["--language-model-only"]
+
+# Gemma-4-31B as a mapped arm's receiver on one B300 (GPU 3) beside the Qwen reason4 steps: ~62 GB of weights; 0.45
+# leaves ~60 GB of cache (full layers 80 KB per token; sliding layers keep their window).
+["gemma-4-31b-b300"]
+model = "gemma-4-31b"
+port = 8102
+devices = [3]
+gpu_memory_utilization = 0.45
+max_model_len = 262144
+inflight = 64
+shm_gb = 64
+build_chunk = 4096
+attempts = 4
+engine_args = ["--language-model-only"]

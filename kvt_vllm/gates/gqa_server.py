@@ -95,12 +95,12 @@ def main() -> int:
         inj = complete(base, a.model, r["prompt_ids"], a.tokens,
                        {"kvt_kv": r["kv"], "kvt_n_ctx": r["n_ctx"], "kvt_row": f"gate/{r['i']}"})
         c1 = counter(base)
-        same, lp = agree(nat, inj)
-        re_same, re_lp = agree(nat, again)
         dumps = sorted(d.glob(f"vllm{r['i']}.safetensors*"))
         again = complete(base, a.model, r["prompt_ids"], a.tokens,   # vLLM's own rows back in: the baseline
                          {"kvt_kv": str(merged([GqaFile(p) for p in dumps], d / f"re{r['i']}.safetensors")),
                           "kvt_n_ctx": r["n_ctx"], "kvt_row": f"gate/re{r['i']}"})
+        same, lp = agree(nat, inj)
+        re_same, re_lp = agree(nat, again)
         rec = {"i": r["i"], "doc": r["doc"], "prompt": len(r["prompt_ids"]), "n_ctx": r["n_ctx"],
                "tokens": len(nat["ids"]), "identical_prefix": same, "identical": nat["ids"] == inj["ids"],
                "reinject_identical_prefix": re_same, "reinject_mean_abs_dlogprob": sum(re_lp) / max(1, len(re_lp)),
