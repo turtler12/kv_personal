@@ -377,6 +377,15 @@ def eval_doc_keys(bench: str) -> frozenset[str]:
     from .reason import REASON_BENCHES
     from . import reason_benches  # noqa: F401
 
+    if bench.startswith("user_"):
+        # Product tasks: the held-out split lives in the same immutable task file; its
+        # documents are the overlap set (kvt.task_project already split group-disjoint).
+        from . import user_task_benches  # noqa: F401
+
+        eval_name = f"{bench}_eval"
+        if eval_name not in REASON_BENCHES:
+            return frozenset()
+        return frozenset(k for it in REASON_BENCHES[eval_name].load() for k in doc_keys(it.context))
     return frozenset(k for it in REASON_BENCHES[EVAL_BENCH[bench]].load() for k in doc_keys(it.context))
 
 

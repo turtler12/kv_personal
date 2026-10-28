@@ -152,11 +152,22 @@ class TaskAdapterProject:
                 return hook(self, **kwargs)
         return None
 
+    @staticmethod
+    def _count_tokens() -> Any:
+        """The shared Qwen3 token counter; a 4-chars-per-token estimate when ML deps are absent (CPU tests)."""
+        try:
+            from .taskdata import _tokenizer_count
+
+            return _tokenizer_count()
+        except ModuleNotFoundError:
+            return lambda text: max(1, len(text) // 4)
+
     def _materialize_taskdata(self, *, thinking: bool, max_new: int) -> Path:
         """Write the immutable split manifest consumed by existing kvt fit/generation paths."""
         from .task_project import load_jsonl, write_json_atomic
-        from .taskdata import task_file
+        from .taskdata import prefill_text, task_file
 
+        count = self._count_tokens()
         docs: list[dict[str, Any]] = []
         rows: dict[str, list[dict[str, Any]]] = {"train": [], "val": [], "test": []}
         seen_docs: dict[str, tuple[str, str]] = {}
@@ -167,7 +178,8 @@ class TaskAdapterProject:
                     raise ValueError(f"group {row.group_id!r} has multiple contexts; group_id must identify one document")
                 if prior is None:
                     seen_docs[row.group_id] = (row.context, split)
-                    docs.append({"doc_id": row.group_id, "context": row.context, "split": split})
+                    docs.append({"doc_id": row.group_id, "context": row.context, "split": split,
+                                 "tokens": count(prefill_text(row.context))})
                 rows[split].append({"id": row.id, "doc_id": row.group_id, "question": row.query,
                                     "answer": row.reference or "", **({"metadata": row.metadata} if row.metadata else {})})
         record = {"bench": self.spec.bench, "version": "v1", "seed": 0, "thinking": thinking,
