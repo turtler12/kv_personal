@@ -2,7 +2,8 @@
 paired statistics on the items common to the compared arms (``-withbreakdown``: one sub-group per ``plot_split`` value).
 
 :func:`build_table` computes every number, :func:`write_csv` writes the tidy table and :func:`draw` renders the PNG
-from that CSV only; :func:`render_by_length` draws score vs prefill length.
+from that CSV only; :func:`render_by_length` draws score vs prefill length and :func:`render_by_bucket` score vs each
+split eval's ``plot_split`` category.
 """
 
 from __future__ import annotations
@@ -34,9 +35,9 @@ from kvt.config.schema import (
 from kvt.evals.base import ArmId
 from kvt.evals.lengths import ItemLength, pair_window
 
-__all__ = ["Bar", "Group", "PairArtifacts", "PlotInputs", "Table", "breakdown_path", "build_table", "by_length_path",
-           "draw", "draw_by_length", "job_evals", "length_spans", "plot", "read_csv", "render", "render_by_length",
-           "trained_len", "write_csv"]
+__all__ = ["Bar", "Group", "PairArtifacts", "PlotInputs", "Table", "breakdown_path", "build_table", "by_bucket_path",
+           "by_length_path", "draw", "draw_by_bucket", "draw_by_length", "job_evals", "length_spans", "plot", "read_csv",
+           "render", "render_by_bucket", "render_by_length", "trained_len", "write_csv"]
 
 Phase = Literal["screen", "full"]
 Role = Literal["source", "map", "control", "extra", "receiver", "qonly"]
@@ -907,13 +908,130 @@ def breakdown_path(out: Path) -> Path:
 
 
 def plot(cfg: PlotConfig, pipeline: PipelineConfig, *, phase: Phase, out: Path, inputs: PlotInputs) -> Path:
-    """Build and draw one plot of ``pipeline`` (bar chart, by-length figures, ``-withbreakdown`` bar chart + CSV)."""
+    """Build and draw one plot of ``pipeline`` (bar chart, by-length figures, ``-withbreakdown`` bar chart + CSV,
+    ``-bybucket`` line plot + CSV)."""
     table = build_table(cfg, pipeline, phase=phase, inputs=inputs)
     out = render(table, out)
     render_by_length(table, by_length_path(out))
     split = build_table(cfg, pipeline, phase=phase, inputs=inputs, breakdown=True)
     split = dataclasses.replace(split, title=split.title + " — by category")
     draw(write_csv(split, breakdown_path(out).with_suffix(".csv")), breakdown_path(out))
+    render_by_bucket(split, by_bucket_path(out))
+    return out
+
+
+def by_bucket_path(out: Path) -> Path:
+    """The ``-bybucket`` PNG beside the plot PNG ``out``."""
+    return Path(out).with_name(Path(out).stem + "-bybucket.png")
+
+
+def render_by_bucket(split: Table, out: Path) -> Path | None:
+    """Write the category sub-groups of the breakdown table ``split`` as CSV beside ``out`` and draw them from that CSV
+    only; None (nothing written) when no eval of the plot has a ``plot_split``."""
+    groups = tuple(g for g in split.groups if g.category is not None)
+    if not groups:
+        return None
+    out = Path(out)
+    return draw_by_bucket(write_csv(dataclasses.replace(split, groups=groups), out.with_suffix(".csv")), out)
+
+
+BY_BUCKET_STYLE = {"source": (":", "o"), "receiver": ("--", "o"), "map": ("-", "s"), "control": ("-", "x"),
+                   "extra": (":", "^"), "qonly": ("-.", "v")}   # role -> (line style, marker) on the -bybucket plot
+BY_BUCKET_COLS = 4   # panels per row
+
+
+def _bucket_series(rows: Sequence[Mapping[str, str]]) -> tuple[str, list[str], dict[str, str], dict[str, int],
+                                                                  dict[str, list[Mapping[str, str] | None]]]:
+    """(eval label, categories in rank order, category -> shown name, category -> n, arm -> its row per category or
+    None) of one eval's breakdown rows; categories keep first-seen order unless every one has a
+    :func:`_category_rank`."""
+    cats = list(dict.fromkeys(r["category"] for r in rows))
+    ranks = {c: _category_rank(c) for c in cats}
+    if None not in ranks.values():
+        cats.sort(key=ranks.__getitem__)  # type: ignore[arg-type]
+    label = rows[0]["name"]
+    shown: dict[str, str] = {}
+    ns: dict[str, int] = {}
+    for r in rows:
+        m = re.match(r"(.*): (.*) \(n=(\d+)\)", r["name"])   # "<eval label>: <shown category> (n=k)"
+        label = m[1] + r["name"][m.end():] if m else label   # + " (think)" when an eval runs both ways
+        shown.setdefault(r["category"], m[2] if m else r["category"])
+        ns.setdefault(r["category"], int(m[3]) if m else int(r["N"] or 0))
+    arms: dict[str, list[Mapping[str, str] | None]] = {}
+    for r in rows:
+        if r["role"] != "chance":
+            arms.setdefault(r["arm"], [None] * len(cats))[cats.index(r["category"])] = r
+    return label, cats, shown, ns, arms
+
+
+def draw_by_bucket(csv_path: Path, out: Path) -> Path:
+    """Render the ``-bybucket`` PNG from its CSV: one panel per split eval, score vs category (rank order) with one line
+    per arm (the bar plot's colours and labels), 95% CI error bars, n per category on the ticks; an arm without a
+    category leaves a gap."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
+
+    title, rows = read_csv(csv_path)
+    evals: dict[str, list[dict[str, str]]] = {}
+    for r in rows:
+        evals.setdefault(r["eval"], []).append(r)
+    ncols = min(len(evals), BY_BUCKET_COLS)
+    nrows = math.ceil(len(evals) / ncols)
+    fig, axes = plt.subplots(nrows, ncols, figsize=(3.9 * ncols + 2.6, 3.7 * nrows), squeeze=False)
+    legend: dict[str, Line2D] = {}
+    for ax, rs in zip(axes.flat, evals.values(), strict=False):
+        label, cats, shown, ns, arms = _bucket_series(rs)
+        for j, series in enumerate(arms.values()):
+            first = next(r for r in series if r is not None)
+            role = first["role"]
+            ls, mk = BY_BUCKET_STYLE.get(role, ("-", "o"))
+            col = first["edge"] if first["color"] in ("white", "#ffffff", "none") else first["color"]
+            face = "white" if role == "source" else col
+            dodge = 0.05 * (j - (len(arms) - 1) / 2)   # arms on one category do not hide each other's CIs
+            xs = [k + dodge for k in range(len(cats))]
+            ys = [float(r["mean"]) if r is not None and r["mean"] else math.nan for r in series]
+            ax.plot(xs, ys, ls, color=col, marker=mk, markersize=5, markerfacecolor=face,
+                    markeredgecolor=first["edge"], linewidth=2.0 if role == "map" else 1.4, label=first["label"],
+                    zorder=4 if role == "map" else 3)
+            for x, y, r in zip(xs, ys, series, strict=True):
+                if r is None or math.isnan(y):
+                    continue
+                if r["lo"] and r["hi"]:
+                    ax.errorbar(x, y, yerr=[[max(0.0, y - float(r["lo"]))], [max(0.0, float(r["hi"]) - y)]],
+                                fmt="none", ecolor=col, elinewidth=1.0, capsize=2.5, alpha=0.8, zorder=2)
+                if r["n"] != r["N"]:
+                    ax.annotate(f"n={r['n']}/{r['N']}", (x, y), fontsize=6, color="#555555", xytext=(4, 3),
+                                textcoords="offset points", zorder=5)
+            legend.setdefault(first["label"], Line2D([0], [0], linestyle=ls, color=col, marker=mk, markersize=5,
+                                                     markerfacecolor=face, markeredgecolor=first["edge"],
+                                                     linewidth=1.4, label=first["label"]))
+        chance = [float(r["mean"]) for r in rs if r["role"] == "chance" and r["mean"]]
+        if chance:
+            ax.axhline(sum(chance) / len(chance), color=CHANCE_COLOR, linewidth=1.2, zorder=1)
+            legend.setdefault("chance", Line2D([0], [0], color=CHANCE_COLOR, linewidth=1.2, label="chance"))
+        ax.set_xticks(range(len(cats)), [f"{shown[c]}\nn={ns[c]}" for c in cats], fontsize=8.5)
+        ax.set_xlim(-0.4, len(cats) - 0.6)
+        ax.set_ylim(0, 1.0)
+        ax.set_title(label, loc="left", fontsize=10)
+        ax.yaxis.grid(True, color="#dddddd", linewidth=0.6, zorder=0)
+        ax.set_axisbelow(True)
+        for side in ("top", "right"):
+            ax.spines[side].set_visible(False)
+    for ax in axes.flat[len(evals):]:
+        ax.set_visible(False)
+    for ax in axes[:, 0]:
+        ax.set_ylabel("score")
+    fig.suptitle(title, x=0.01, ha="left", fontsize=11)
+    fig.legend(handles=list(legend.values()), loc="upper left", bbox_to_anchor=(1.0, 0.95), frameon=False,
+               fontsize=8.5, title="95% CI; n = items per category", title_fontsize=8)
+    fig.tight_layout()
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=130, bbox_inches="tight")
+    plt.close(fig)
     return out
 
 
