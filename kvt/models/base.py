@@ -418,6 +418,11 @@ class ModelAdapter(ABC):
         """Context for backward through the frozen receiver (``fp8_input_grads`` for fp8_native weights)."""
         return nullcontext()
 
+    def unrecorded(self) -> AbstractContextManager[None]:
+        """Context for forwards whose caches nobody reads slots from (a teacher's): adapters that record rows for
+        ``to_slots`` skip them. Default: nothing to skip."""
+        return nullcontext()
+
     @abstractmethod
     def o_proj_inputs(self, ids: Tensor, cache: NativeCache, layers: Sequence[int]) -> list[Tensor]:
         """Last-position o_proj inputs [B, H*hd] per layer of a forward of ``ids`` on ``cache``."""

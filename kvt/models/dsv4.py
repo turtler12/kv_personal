@@ -261,14 +261,15 @@ class Dsv4Adapter(ModelAdapter):
     @classmethod
     def load(cls, spec: ModelSpec, placement: Placement, *, train: bool = False,
              prefill_chunk: int | None = None) -> Dsv4Adapter:
-        """Load with weights frozen, eager attention (the only one HF V4 has); on the TP placement this rank's shard
-        (``kvt.dist.dsv4``). Ends with the RoPE self-check."""
+        """Load with weights frozen, HF's eager attention patched to read only the keys each query sees
+        (``kvt.models.dsv4_attn``); on the TP placement this rank's shard (``kvt.dist.dsv4``). Ends with the RoPE
+        self-check."""
         from transformers import AutoModelForCausalLM
 
         from kvt import paths
         from kvt.dist import tp
         from kvt.dist.shard import is_tp_placement, shard_of
-        from kvt.models import registry
+        from kvt.models import dsv4_attn, registry
         from kvt.models.kernels import ensure_ptxas
         from kvt.models.mla_dsa import check_bf16_modules, fix_fp8_config, triton_fp8, use_local_fp8_kernels
         from kvt.models.placement import device_map
@@ -301,6 +302,7 @@ class Dsv4Adapter(ModelAdapter):
                 device_map=dmap, dtype=torch.bfloat16, attn_implementation="eager").eval()
         for p in model.parameters():
             p.requires_grad_(False)
+        dsv4_attn.install(model)
         if fp8:
             check_bf16_modules(model, BF16_IN_CKPT)
             cap_grouped_block_m(devices)
@@ -371,6 +373,15 @@ class Dsv4Adapter(ModelAdapter):
 
         assert self.spec.fp8_bwd_dtype is not None
         return fp8_input_grads(self.model, self.spec.fp8_bwd_dtype)
+
+    @contextmanager
+    def unrecorded(self) -> Iterator[None]:
+        """Forwards inside record no rows (``record_inputs`` off): their caches give no ``to_slots``."""
+        was, self.record_inputs = self.record_inputs, False
+        try:
+            yield
+        finally:
+            self.record_inputs = was
 
     # ---------------------------------------------------------------------------------------------- forwards
     def new_cache(self, batch: int = 1) -> NativeCache:
@@ -712,10 +723,20 @@ class Dsv4Adapter(ModelAdapter):
 
     # ---------------------------------------------------------------------------------------------- sizing
     def capture_bytes(self) -> tuple[int, int]:
-        """(slot bytes per token as captured, eager-attention activation bytes per query token at 32k context)."""
-        kv = self.dtype.itemsize * sum(s.width * len(s.layers) for s in self.cache.slots)
-        keys = self.lay.window + 32768 // self.lay.csa_rate
-        return kv, 3 * self.lay.n_heads * keys * self.dtype.itemsize
+        """(slot bytes per token as captured, activation bytes per query token at 32k context: this rank's query /
+        output heads, indexer scores + block bias over the T/4 rows, HF's window mask, residual streams, routed rows;
+        attention logits and indexer scores per head go in fixed-size query pieces, ``kvt.models.dsv4_attn``)."""
+        isz, lay, cfg = self.dtype.itemsize, self.lay, _text(self.hf_config)
+        kv = isz * sum(s.width * len(s.layers) for s in self.cache.slots)
+        ctx = 32768
+        n = ctx // lay.csa_rate
+        heads = lay.n_heads if self.model is None else int(self.decoder_layers()[0].self_attn.num_heads)
+        attn = 5 * heads * lay.head_dim * isz
+        index = 3 * n * 4 + 2 * (n + 1) * isz
+        mask = 3 * (lay.window + ctx)
+        streams = 6 * int(cfg.hc_mult) * lay.hidden * isz
+        routed = int(cfg.num_experts_per_tok) * (2 * lay.hidden + 3 * int(cfg.moe_intermediate_size)) * isz
+        return kv, attn + index + mask + streams + routed
 
 
 GROUPED_BLOCK_M_CAP = 64

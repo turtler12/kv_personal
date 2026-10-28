@@ -186,7 +186,7 @@ class PairObjective:
         hook = self.head.register_forward_pre_hook(lambda _m, args: fed.append(args[0]))
         tr = None
         try:
-            with torch.no_grad(), sdpa_no_cudnn():    # a one-off length: no per-shape cuDNN plan build
+            with torch.no_grad(), sdpa_no_cudnn(), tgt.unrecorded():   # one-off length: no cuDNN plan build
                 if cfg is not None:
                     p = len(ex.prefix)
                     cache = tgt.new_cache(1)

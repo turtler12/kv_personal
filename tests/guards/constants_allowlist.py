@@ -122,6 +122,14 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/models/fp8_grad.py::FP4_GROUP": ("definition", "values per ue8m0 scale of the packed-FP4 checkpoints"),
     "kvt/models/placement.py::FP4_BYTES": ("definition", "bytes per packed-FP4 parameter (e2m1 + a ue8m0 per 32)"),
     "kvt/models/dsv4.py::MIN_TRANSFORMERS": ("check", "oldest transformers with the DeepSeek-V4 classes"),
+    "kvt/models/dsv4_attn.py::ATTN_PIECE_BYTES": ("numerics", "bound on one attention query piece (rows are "
+                                                  "independent: float reassociation only)"),
+    "kvt/models/dsv4_attn.py::INDEXER_PIECE_BYTES": ("numerics", "bound on one indexer query piece (rows are "
+                                                     "independent)"),
+    "kvt/models/dsv4_attn.py::LOGIT_PASSES": ("numerics", "cost-model weight choosing between two equal attention "
+                                              "paths"),
+    "kvt/models/dsv4_attn.py::GATHER_PASSES": ("numerics", "cost-model weight choosing between two equal attention "
+                                               "paths"),
     "kvt/models/paged.py::PAGE": ("numerics", "tokens per KV page of a paged decode state (memory layout only)"),
     "kvt/models/paged.py::CHUNK": ("numerics", "tokens per inner step of the paged decode kernel (tiling only)"),
     "kvt/models/paged.py::GROUP_ROWS": ("numerics", "query rows of one shared-prefix decode program (tiling only)"),

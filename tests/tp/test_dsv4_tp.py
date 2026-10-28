@@ -1,11 +1,12 @@
 """DeepSeek-V4 tensor parallelism on the CPU (gloo, spawned ranks, tiny V4-Pro with SPARSE indexer selection and
 top-2-of-4 hash / top-k routing, so the index-score all-reduce and the expert-parallel sentinel path are live):
 ``Dsv4Adapter`` on ``tp_placement()`` (query heads, output groups, indexer heads, experts and shared-expert columns
-streamed per rank, ``kvt.dist.dsv4``) vs the unsharded TP1 load, in fp32 at 3e-5: every position's logits, the slots
-(replicated), the grouped o-projection inputs (gathered heads), and the slot gradients through a frozen ``from_slots``
-prefix (their SUM over ranks is TP1's). Then the same model stored as the real checkpoints are (DeepSeek key names,
-FP8 e4m3 16x16 blocks, packed FP4 experts, ue8m0 scales): each rank's streamed shard, dequantised, gives TP1's logits
-of the dequantised checkpoint (transformers' own load of the DeepSeek names)."""
+streamed per rank, ``kvt.dist.dsv4``; CSA blocks masked or, forced, gathered) vs the unsharded TP1 load, in fp32 at
+3e-5: every position's logits, the slots (replicated), the grouped o-projection inputs (gathered heads), and the
+slot gradients through a frozen ``from_slots`` prefix (their SUM over ranks is TP1's). Then the same model stored as
+the real checkpoints are (DeepSeek key names, FP8 e4m3 16x16 blocks, packed FP4 experts, ue8m0 scales): each rank's
+streamed shard, dequantised, gives TP1's logits of the dequantised checkpoint (transformers' own load of the DeepSeek
+names)."""
 
 from __future__ import annotations
 
@@ -51,13 +52,16 @@ def _rel(got: torch.Tensor, ref: torch.Tensor) -> float:
 
 
 # ------------------------------------------------------------------------------------------------- bf16 adapter
-def _run(rank: int, root: str) -> dict:
-    """One rank (TP1 at world 1): load, then logits / slots / o-projection inputs / slot gradients."""
+def _run(rank: int, root: str, sparse: bool | None = None) -> dict:
+    """One rank (TP1 at world 1): load, then logits / slots / o-projection inputs / slot gradients (``sparse``: the
+    attention's compressed path, ``dsv4_attn.FORCE_SPARSE``)."""
     from kvt.dist import tp
     from kvt.dist.shard import tp_placement
+    from kvt.models import dsv4_attn
     from kvt.models.dsv4 import Dsv4Adapter
     from tests.fixtures.tiny_models import build
 
+    dsv4_attn.FORCE_SPARSE = sparse
     torch.manual_seed(0)
     fx = build(NAME, Path(root))
     a = Dsv4Adapter.load(fx.spec, tp_placement(), train=True)
@@ -84,13 +88,13 @@ def _run(rank: int, root: str) -> dict:
     return out
 
 
-def _rank_check(rank: int, root: str, ref_path: str) -> dict:
+def _rank_check(rank: int, root: str, ref_path: str, sparse: bool | None = None) -> dict:
     """One rank: :func:`_run`, then its errors against TP1's (``ref_path``); slot gradients summed over the ranks."""
     import hashlib
 
     from kvt.dist import tp
 
-    got, ref = _run(rank, root), torch.load(ref_path)
+    got, ref = _run(rank, root, sparse), torch.load(ref_path)
     err = {k: _rel(got[k], ref[k]) for k in ("logits", "o_in", "loss_logits")}
     err["slots"] = max(_rel(g, r) for s, per in ref["slots"].items() for g, r in zip(got["slots"][s], per, strict=True)
                        if r is not None and r.numel())
@@ -106,13 +110,19 @@ def _rank_check(rank: int, root: str, ref_path: str) -> dict:
             "experts": int(got["experts"]), "ref_experts": int(ref["experts"])}
 
 
-def test_dsv4_tp_equals_tp1(tiny_root: Path, tmp_path: Path) -> None:
+@pytest.mark.parametrize("sparse", [None, True])
+def test_dsv4_tp_equals_tp1(tiny_root: Path, tmp_path: Path, sparse: bool | None) -> None:
+    from kvt.models import dsv4_attn
+
     ref_path = tmp_path / "ref.pt"
-    ref = _run(0, str(tiny_root))
+    try:
+        ref = _run(0, str(tiny_root), sparse)
+    finally:
+        dsv4_attn.FORCE_SPARSE = None
     assert any(float(t.abs().max()) > 0 for per in ref["grads"].values() for t in per if t is not None)
     torch.save(ref, ref_path)
     world = 2
-    got = spawn(_rank_check, world, "gloo", str(tiny_root), str(ref_path), threads=THREADS)
+    got = spawn(_rank_check, world, "gloo", str(tiny_root), str(ref_path), sparse, threads=THREADS)
     for rank, g in enumerate(got):
         assert g["heads"] * world == g["ref_heads"] and g["experts"] * world == g["ref_experts"], (rank, g)
         bad = {k: v for k, v in g["err"].items() if k != "partial" and v > TOL}
