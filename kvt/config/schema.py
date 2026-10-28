@@ -320,6 +320,7 @@ class VllmServer(_Config):
     attempts: int                    # tries per health check / request before the row stays pending
     max_num_seqs: int = 0            # 0 = vLLM's default
     engine_args: tuple[str, ...] = ()   # more `vllm serve` flags (speed only: MoE / attention backend, expert parallel)
+    headroom_gb: float = 6.0         # per GPU kept free beside the server for its own transient allocations
     host: str = "127.0.0.1"
     injection_min_ratio: float = 0.95   # a mapped run fails when the server's injected-token counter rose by less
     #                                     than this fraction of the run's mapped prefix tokens
@@ -328,7 +329,8 @@ class VllmServer(_Config):
         self._require(bool(self.devices) and len(set(self.devices)) == len(self.devices), f"{self.name}: devices")
         self._require(0.0 < self.gpu_memory_utilization < 1.0, f"{self.name}: gpu_memory_utilization in (0, 1)")
         self._require(min(self.port, self.max_model_len, self.inflight, self.build_chunk, self.attempts) >= 1
-                      and self.shm_gb > 0 and self.max_num_seqs >= 0, f"{self.name}: sizes must be positive")
+                      and self.shm_gb > 0 and self.max_num_seqs >= 0 and self.headroom_gb >= 0,
+                      f"{self.name}: sizes must be positive")
         self._require(0.0 < self.injection_min_ratio <= 1.0, f"{self.name}: injection_min_ratio in (0, 1]")
 
     @property

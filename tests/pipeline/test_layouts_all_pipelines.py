@@ -91,6 +91,6 @@ def test_vllm_decoded_map_evals_hold_only_the_source(pod: str) -> None:
     assert served
     for n in served:
         assert max(n.res.tp, 1) == 1, f"{n.key}: {n.res}"
-    # GLM-4.7-Flash (~60 GB) beside GLM-5.3 at 0.90: a layer split over the memory the server leaves per GPU
-    assert {n.res.gpus for n in served} == {3}
+    # GLM-4.7-Flash (~60 GB) beside GLM-5.3 at 0.90: a layer split over what the server leaves per GPU (less headroom)
+    assert {n.res.gpus for n in served} == {4}
     assert not [i for i in dag.errors() if "beside" in i.where or "server" in i.where]
