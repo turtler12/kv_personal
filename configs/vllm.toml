@@ -25,7 +25,7 @@ devices = [0, 1, 2, 3]
 gpu_memory_utilization = 0.80
 max_model_len = 204800
 inflight = 256
-shm_gb = 96
+shm_gb = 200
 build_chunk = 4096
 attempts = 4
 
