@@ -164,3 +164,38 @@ def test_jsonl_rejects_non_objects(tmp_path):
     project = TaskAdapterProject.create(tmp_path / "project", name="bad", bench="toy", config_factory=configs, trace_counts={"train": 3, "val": 2})
     with pytest.raises(ValueError, match="not an object"):
         project.ingest_jsonl(source)
+
+
+def test_eval_bench_resolution(tmp_path):
+    user = TaskAdapterProject.create(tmp_path / "u", name="user demo", config_factory=configs, trace_counts={"train": 3, "val": 2})
+    assert user.eval_bench() == "user_user_demo_eval"
+    built_in = TaskAdapterProject.create(tmp_path / "q", name="q", bench="quality", config_factory=configs, trace_counts={"train": 3, "val": 2})
+    assert built_in.eval_bench() == "quality_d50q10_think"
+    toy = TaskAdapterProject.create(tmp_path / "t", name="t", bench="toy", config_factory=configs, trace_counts={"train": 3, "val": 2})
+    with pytest.raises(ValueError, match="no held-out eval bench"):
+        toy.eval_bench()
+
+
+def test_selected_rows_prefers_test_split_then_bench_items(tmp_path, monkeypatch):
+    from kvt import reason
+    from kvt.reason import ReasonBench, ReasonItem
+
+    project = TaskAdapterProject.create(tmp_path, name="rows", bench="toy", config_factory=configs, trace_counts={"train": 3, "val": 2})
+    items = [
+        ReasonItem("i1", "ctx-a", "q1", "A", {"doc_id": "d1"}),
+        ReasonItem("i2", "ctx-b", "q2", "B", {}),
+    ]
+    monkeypatch.setitem(reason.REASON_BENCHES, "rows_bench", ReasonBench(
+        name="rows_bench", load=lambda: items, extract=str.strip, check=lambda p, i: False))
+    rows = project._selected_rows("rows_bench", 2)
+    assert [row["id"] for row in rows] == ["i1", "i2"]
+    assert rows[0]["group_id"] == "d1"
+    assert rows[1]["group_id"].startswith("doc:")
+    assert rows[0]["reference"] == "A"
+
+    data_dir = project.root / "data"
+    data_dir.mkdir(parents=True, exist_ok=True)
+    (data_dir / "test.jsonl").write_text(json.dumps(
+        {"id": "t1", "group_id": "g1", "context": "c", "query": "q", "reference": "r"}) + "\n")
+    rows = project._selected_rows("rows_bench", 2)
+    assert [row["id"] for row in rows] == ["t1"]

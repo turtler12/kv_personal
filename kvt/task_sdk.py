@@ -224,7 +224,6 @@ class TaskAdapterProject:
 
         from . import reason
         from .task_eval import evaluate as evaluate_rows
-        from .task_project import load_jsonl
 
         importlib.import_module("kvt.user_task_benches")
         task_cfg = self.mapper_config_id()
@@ -234,10 +233,10 @@ class TaskAdapterProject:
             "task_map": f"A->B@{task_cfg}",
             "big_native": "B",
         }
-        bench = f"{self.spec.bench}_eval"
+        bench = self.eval_bench()
         reason.run(bench, self.spec.prefill, self.spec.decode, list(arm_names.values()), examples=n,
                    batch=batch, max_new=max_new, seed=seed, device=device, show=0)
-        selected = [row.to_dict() for row in load_jsonl(self.root / "data" / "test.jsonl")][:n]
+        selected = self._selected_rows(bench, n)
         wanted = {str(row["id"]) for row in selected}
         cached = {name: self._cached_reason_rows(bench, arm, wanted) for name, arm in arm_names.items()}
 
@@ -255,6 +254,36 @@ class TaskAdapterProject:
         self._write_state("evaluated", report=str(report_dir / "evaluation.json"), task_cfg=task_cfg,
                           generic_cfg=generic_cfg)
         return report
+
+    def eval_bench(self) -> str:
+        """The held-out ReasonBench name: SDK ``user_*`` data or a built-in task's eval bench."""
+        if self.spec.bench.startswith("user_"):
+            return f"{self.spec.bench}_eval"
+        from .taskdata import EVAL_BENCH
+
+        try:
+            return EVAL_BENCH[self.spec.bench]
+        except KeyError:
+            raise ValueError(f"no held-out eval bench is registered for task {self.spec.bench!r}") from None
+
+    def _selected_rows(self, bench: str, n: int) -> list[dict[str, Any]]:
+        """Held-out scoring rows: the project's test split, or the eval bench's fixed first-n items."""
+        test_path = self.root / "data" / "test.jsonl"
+        if test_path.exists():
+            from .task_project import load_jsonl
+
+            return [row.to_dict() for row in load_jsonl(test_path)][:n]
+        from . import reason
+
+        rows = []
+        for item in reason.REASON_BENCHES[bench].load()[:n]:
+            meta = item.meta or {}
+            group = next((str(meta[key]) for key in ("patient", "paper", "document", "doc", "doc_id", "puzzle")
+                          if meta.get(key)), "")
+            rows.append({"id": str(item.id),
+                         "group_id": group or "doc:" + hashlib.sha256(str(item.context).encode()).hexdigest()[:12],
+                         "reference": item.answer})
+        return rows
 
     @staticmethod
     def _cached_reason_rows(bench: str, arm: str, wanted: set[str]) -> dict[str, dict[str, Any]]:
