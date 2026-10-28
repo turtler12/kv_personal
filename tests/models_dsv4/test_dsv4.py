@@ -96,6 +96,23 @@ def test_weight_gb_matches_meta_build(name: str) -> None:
     assert "model.hc_head" in dict(mb.last)
 
 
+def test_fp8_build_keeps_the_bf16_head() -> None:
+    """The pinned FP8 config, as the adapter fixes it, builds ``lm_head`` bf16 (stored bf16; an empty
+    ``modules_to_not_convert`` would drop the quantizer's default skips and load it as FP8 with no scale)."""
+    from transformers import DeepseekV4Config
+
+    from kvt.dist.mla import meta_model
+    from kvt.models.dsv4 import BF16_IN_CKPT
+    from kvt.models.mla_dsa import fix_fp8_config
+
+    cfg = DeepseekV4Config.from_dict(json.loads((DATA / "deepseek-v4-flash.config.json").read_text()))
+    assert fix_fp8_config(cfg, BF16_IN_CKPT)
+    m = meta_model(cfg, dtype=torch.bfloat16, attn="eager")
+    assert m.lm_head.weight.dtype == torch.bfloat16
+    assert m.model.layers[2].self_attn.compressor.kv_proj.weight.dtype == torch.bfloat16
+    assert m.model.layers[2].self_attn.q_a_proj.weight.dtype == torch.float8_e4m3fn
+
+
 def test_pair_routing_and_bands() -> None:
     from transformers import DeepseekV4Config
 

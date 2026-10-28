@@ -51,6 +51,10 @@ ROWS_ATTR = "_kvt_dsv4_rows"
 ROWS_LEN_ATTR = "_kvt_dsv4_rows_len"
 FROZEN_ATTR = "_kvt_dsv4_frozen"
 _PARTS = ("swa", "ckv", "cgate", "cblk", "ikv", "igate", "iblk")
+BF16_IN_CKPT = ("lm_head",)
+"""Linears the FP8 checkpoints store in bf16 that the quantizer would convert once ``modules_to_not_convert`` is set
+(its default skips, which hold ``lm_head``, apply only while the config has none). The compressor / indexer
+projections and routers are plain modules in the HF model and stay bf16 anyway."""
 
 
 # ------------------------------------------------------------------------------------------------- geometry
@@ -263,7 +267,8 @@ class Dsv4Adapter(ModelAdapter):
         from kvt.dist import tp
         from kvt.dist.shard import is_tp_placement, shard_of
         from kvt.models import registry
-        from kvt.models.mla_dsa import fix_fp8_config, triton_fp8, use_local_fp8_kernels
+        from kvt.models.kernels import ensure_ptxas
+        from kvt.models.mla_dsa import check_bf16_modules, fix_fp8_config, triton_fp8, use_local_fp8_kernels
         from kvt.models.placement import device_map
 
         require_tf()
@@ -273,7 +278,7 @@ class Dsv4Adapter(ModelAdapter):
             raise ValueError(f"{spec.name}: DeepSeek-V4 checkpoints load whole (no skip_modules / weight_key_remap)")
         cfg = registry.hf_config(spec)
         cache = cls.cache_spec_for(spec, cfg)
-        fp8 = fix_fp8_config(cfg, ())
+        fp8 = fix_fp8_config(cfg, BF16_IN_CKPT)
         if fp8 != (spec.weights == "fp8_native"):
             raise ValueError(f"{spec.name}: weights = {spec.weights!r} but the checkpoint is "
                              f"{'FP8' if fp8 else 'not FP8'}")
@@ -281,6 +286,8 @@ class Dsv4Adapter(ModelAdapter):
             use_local_fp8_kernels()
         sharded = is_tp_placement(placement)
         devices = (str(tp.device()),) if sharded else tuple(placement.devices)
+        for d in devices:         # the FP8 / FP4 Triton kernels compile on first use: a ptxas that knows the GPU (B300)
+            ensure_ptxas(d)
         if sharded and tp.world > 1:                 # this rank's heads / groups / experts, streamed
             from kvt.dist.dsv4 import load_sharded
 
@@ -292,6 +299,8 @@ class Dsv4Adapter(ModelAdapter):
                 device_map=dmap, dtype=torch.bfloat16, attn_implementation="eager").eval()
         for p in model.parameters():
             p.requires_grad_(False)
+        if fp8:
+            check_bf16_modules(model, BF16_IN_CKPT)
         if fp8 and (len(devices) > 1 or (sharded and tp.world > 1)):
             triton_fp8(model)            # the layer split's Triton kernels on every device / rank (no DeepGEMM)
         a = cls()
