@@ -245,7 +245,7 @@ class TaskAdapterProject:
             record = cached[arm][str(row["id"])]
             if not record.get("finished"):
                 raise RuntimeError(record.get("outcome", "generation did not finish"))
-            return reason.final_part(str(record["text"])).strip()
+            return str(record.get("pred") or reason.final_part(str(record["text"])).strip())
 
         report = evaluate_rows(selected, predict, n=n, n_resamples=n_resamples, seed=seed,
                                metadata={"bench": bench, "task_cfg": task_cfg, "generic_cfg": generic_cfg})
