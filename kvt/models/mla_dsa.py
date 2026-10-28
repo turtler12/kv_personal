@@ -572,13 +572,13 @@ class MlaDsaAdapter(ModelAdapter):
         """Base-class contract: ``latent`` = cache keys, ``rope_k`` = cache values, ``index`` = indexer keys."""
         out: Slots = {s: [None] * self.cache.n_layers for s in self.cache.slot_names}
         for i, layer in enumerate(cache.layers):
-            out["latent"][i] = layer.keys[0, 0, :length].detach().cpu()
-            out["rope_k"][i] = layer.values[0, 0, :length].detach().cpu()
+            out["latent"][i] = layer.keys[0, 0, :length].detach()
+            out["rope_k"][i] = layer.values[0, 0, :length].detach()
             if i in self._index_layers:
                 k = getattr(layer, "indexer_keys", None)
                 if k is None or k.numel() == 0:
                     raise ValueError(f"layer {i}: no indexer keys in the cache")
-                out["index"][i] = k[0, :length].detach().cpu()
+                out["index"][i] = k[0, :length].detach()
         return out
 
     @classmethod

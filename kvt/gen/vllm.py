@@ -133,6 +133,31 @@ class _Doc:
     path: Path | None = None
 
 
+def host_rows(rows: dict[str, list[Any]]) -> dict[str, list[Any]]:
+    """``rows`` in host memory: CUDA rows copy without blocking into views of one pinned buffer (the pinned allocator
+    keeps it for later documents), then one sync per device; host rows stay as they are."""
+    import torch
+
+    cuda = [x for per in rows.values() for x in per if x is not None and x.is_cuda]
+    if not cuda:
+        return rows
+    span = [-(-x.numel() * x.element_size() // 256) * 256 for x in cuda]
+    buf = torch.empty(sum(span), dtype=torch.uint8, pin_memory=True)
+    out: dict[str, list[Any]] = {}
+    off = 0
+    for k, per in rows.items():
+        out[k] = []
+        for x in per:
+            if x is not None and x.is_cuda:
+                n = x.numel() * x.element_size()
+                dst = buf[off:off + n].view(x.dtype).view(x.shape)
+                x, off = dst.copy_(x, non_blocking=True), off + -(-n // 256) * 256
+            out[k].append(x)
+    for dev in {x.device for x in cuda}:
+        torch.cuda.synchronize(dev)
+    return out
+
+
 @dataclass
 class PrefixProducer:
     """Builds each document's prefix file in the given order while its own files plus ``others`` (the server's other
@@ -219,14 +244,34 @@ class PrefixProducer:
         return not self.used or self.used + self.others() + d.est <= self.cap
 
     def _rows(self, d: _Doc) -> Any:
+        """``d``'s rows in host memory; a layout receiver on a GPU that runs out of memory moves to host RAM for this
+        and every later document."""
         import torch
 
         assert self.receiver is not None and d.path is not None
+        try:
+            return self._built(d)
+        except torch.cuda.OutOfMemoryError:
+            if not self.receiver.weightless or self.receiver.input_device.type != "cuda":
+                raise
+        from kvt import slow
+        from kvt.models import registry
+
+        slow.report("vllm prefix on gpu", f"CUDA out of memory on a {d.prefix.length}-token prefix: this and later "
+                    "documents build in host RAM", hot=False)
+        self.receiver = registry.layout_only(self.receiver.spec, "cpu")
+        torch.cuda.empty_cache()
+        return self._built(d)
+
+    def _built(self, d: _Doc) -> Any:
+        import torch
+
+        assert self.receiver is not None
         with torch.inference_mode():
             cache = d.prefix.build(self.receiver, self.chunk)
             if not self.write:
                 return None
-            rows = self.receiver.cache_rows(cache, d.prefix.length)
+            rows = host_rows(self.receiver.cache_rows(cache, d.prefix.length))
         del cache
         return rows
 
@@ -545,6 +590,7 @@ class VllmGenerator:
                     sink(res)
         finally:
             self.built += producer.built
+            self.receiver = producer.receiver   # a GPU build that ran out of memory moved it to host RAM
             shutil.rmtree(out, ignore_errors=True)
         self.results += len(results)
 

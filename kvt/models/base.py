@@ -340,7 +340,8 @@ class ModelAdapter(ABC):
 
     def cache_rows(self, cache: NativeCache, length: int) -> Slots:
         """Rows [0, length) of batch row 0 of a native cache as stored (RoPE applied): slot -> per layer [T, width],
-        or [heads, T, head_dim] for a per-head cache, on CPU (None where the layer has no such slot)."""
+        or [heads, T, head_dim] for a per-head cache, views on the cache's devices (None where the layer has no such
+        slot)."""
         raise NotImplementedError(f"{type(self).__name__}: no cache_rows")
 
     def capture_slots(self, ids: Tensor, *, stride: int = 1, chunk: int | None = None) -> Slots:

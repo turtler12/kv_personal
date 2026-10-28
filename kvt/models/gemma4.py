@@ -980,8 +980,8 @@ class Gemma4Adapter(ModelAdapter):
             off = total - held
             if not off <= lo <= length <= total:
                 raise ValueError(f"layer {i}: holds positions [{off}, {total}), rows [{lo}, {length}) asked")
-            out["k"][i] = layer.keys[0, :, lo - off:length - off].detach().cpu()
-            out["v"][i] = layer.values[0, :, lo - off:length - off].detach().cpu()
+            out["k"][i] = layer.keys[0, :, lo - off:length - off].detach()
+            out["v"][i] = layer.values[0, :, lo - off:length - off].detach()
         return out
 
     @classmethod

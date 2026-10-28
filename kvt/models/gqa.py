@@ -747,8 +747,8 @@ class GqaAdapter(ModelAdapter):
         """Base-class contract: ``k`` (RoPE and key norm applied) / ``v`` per layer [heads, T, head_dim]."""
         out: Slots = {"k": [], "v": []}
         for k, v in self._kv(cache):
-            out["k"].append(k[0, :, :length].detach().cpu())
-            out["v"].append(v[0, :, :length].detach().cpu())
+            out["k"].append(k[0, :, :length].detach())
+            out["v"].append(v[0, :, :length].detach())
         return out
 
     @classmethod

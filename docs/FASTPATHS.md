@@ -11,7 +11,8 @@ the slowdown when it triggers (measured where a number exists, else an estimate)
   a fallback. Hot: every `kernel <name>` verdict (`kernels.decide` / `record`), `kernel sdpa` (math only left),
   `kernel triton paged decode` (Triton missing), `eager decode` (with its cause), `DeltaNet kernels` (fla missing),
   `DeltaNet backward` of the chunk kernel (probe failed, unprobed under TP). Cold (report only): `DeltaNet conv`
-  (causal_conv1d missing). The recurrent kernel's backward (fla has none) is not a fallback.
+  (causal_conv1d missing), `vllm prefix on gpu` (a served mapped arm's prefix build on the source GPU ran out of
+  memory: it and the rest of the step build in host RAM). The recurrent kernel's backward (fla has none) is not a fallback.
 * `kvt status` / `scripts/board.py`: one alert per distinct report, `slow path <what>: <why> [refused|allowed|cold]
   (<n> steps, e.g. <step>)`; a running step with reports shows `SLOW` before its label. Each step prints
   `fast paths: {<path> @ <device>: null | reason}` at its end (also in the `.slow.jsonl`); a map record keeps them as
