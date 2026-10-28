@@ -519,6 +519,9 @@ class Dsv4Cache:
                                  f"keeps {n}")
             r = self.rates[i]
             if kind in ("kv", "index"):
+                if start % r and start // r < n:
+                    raise ValueError(f"{path}: layer {i}: a fill from position {start} starts inside compressed block "
+                                     f"{start // r}, which closes in the injected rows (no one would write it)")
                 j0 = -(-start // r)
                 pos, lo = torch.arange(j0, n) * r, j0
             else:
