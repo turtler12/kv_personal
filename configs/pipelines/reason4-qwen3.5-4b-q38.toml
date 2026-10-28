@@ -1,5 +1,5 @@
 # Qwen3.5-4B -> Qwen3.8-27B, canonical sup1k_s2_tok; reason4 (thinking on) at 50 items per bucket.
-evals = ["gsminf", "longreason", "zebralogic_r@on"]   # reason4 less docmath until its gated pin is built
+evals = ["gsminf", "longreason", "docmath", "zebralogic_r@on"]
 think = ["on"]
 pass = "screen"
 screen_n = 50      # per bucket (reason4 evals are stratified)

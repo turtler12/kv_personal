@@ -1,12 +1,15 @@
 """Generation on a long-lived vLLM server (``configs/vllm.toml``, ``scripts/vllm_serve.sh``): :class:`VllmGenerator`
 sends token-id prompts to its ``/v1/completions`` (bounded in flight), turns replies into rows with the local engine's
 finish / loop rule and asks follow-ups at once. Mapped prefixes are built ahead by :class:`PrefixProducer` into
-/dev/shm cache files (a ``kvt_vllm.arch`` plugin) that the server's connector injects instead of prefilling, or come
-from an export step's files (:class:`ExportedPrefixes`). CLI: ``python -m kvt.gen.vllm {serve-args,heads}``."""
+/dev/shm cache files (a ``kvt_vllm.arch`` plugin) that the server's connector injects instead of prefilling, or an
+export step wrote them with the server down (:class:`PrefixExporter`, then :class:`ExportedPrefixes` decodes them).
+CLI: ``python -m kvt.gen.vllm {serve-args,heads}``."""
 
 from __future__ import annotations
 
 import argparse
+import contextlib
+import hashlib
 import json
 import logging
 import os
@@ -25,16 +28,16 @@ from typing import TYPE_CHECKING, Any
 
 from kvt import paths
 from kvt.config.schema import BackendId, LoopConfig, VllmServer
-from kvt.gen.base import GenRequest, GenResult
-from kvt.gen.vllm_slots import file_extra, file_name, request_line, to_result
+from kvt.gen.base import GenRequest, GenResult, Heartbeat
+from kvt.gen.vllm_slots import request_line, to_result
 
 if TYPE_CHECKING:
     import httpx
 
     from kvt.models.base import ModelAdapter
 
-__all__ = ["RUN_ENV", "ExportedPrefixes", "InjectionMissing", "PrefixProducer", "ServerMismatch", "ServerStateError",
-           "VllmGenerator", "export_dir", "run_dir", "served_pgids", "served_record", "server_up"]
+__all__ = ["RUN_ENV", "ExportedPrefixes", "InjectionMissing", "PrefixExporter", "PrefixProducer", "ServerMismatch",
+           "ServerStateError", "VllmGenerator", "export_dir", "run_dir", "served_pgids", "served_record", "server_up"]
 
 log = logging.getLogger(__name__)
 RUN_ENV = paths.ENV_VLLM_RUN
@@ -51,7 +54,7 @@ class ServerMismatch(RuntimeError):
 
 
 class ServerStateError(RuntimeError):
-    """The server is up while a step needs its GPUs (an export), or down while a step decodes on it."""
+    """A vLLM server is up while a step needs its GPUs (an export), or down while a step decodes on it."""
 
 
 class InjectionMissing(RuntimeError):
@@ -79,11 +82,64 @@ def server_up(name: str) -> bool:
         return False
 
 
+SHM_EXPORT = Path("/dev/shm/kvt_export")
+"""The RAM-backed root of exported prefix files (beside ``<hot>/_hot/vllm_export``)."""
+
+
+def export_roots(server: VllmServer) -> list[Path]:
+    """Where ``server``'s exported prefix files may go: its ``export_dir`` (local only), else /dev/shm and hot disk."""
+    if not server.export_dir:
+        return [SHM_EXPORT, paths.hot_only() / "vllm_export"]
+    root = Path(server.export_dir)
+    try:
+        durable = paths.durable_root().resolve()
+    except paths.RootNotSet:
+        durable = None
+    real = root.resolve()
+    if durable is not None and (real == durable or durable in real.parents):
+        raise ValueError(f"vLLM server {server.name}: export_dir {root} is under the durable root {durable}; "
+                         "exported prefixes stay on a local disk")
+    if _fstype(real).startswith("fuse"):
+        raise ValueError(f"vLLM server {server.name}: export_dir {root} is on a FUSE mount ({_fstype(real)}); "
+                         "exported prefixes stay on a local disk")
+    return [root]
+
+
+def _fstype(path: Path) -> str:
+    """The filesystem type of the mount holding ``path`` (/proc/mounts; "" when unreadable)."""
+    best, kind = "", ""
+    try:
+        lines = Path("/proc/mounts").read_text().splitlines()
+    except OSError:
+        return ""
+    for line in lines:
+        parts = line.split()
+        if len(parts) > 2 and (str(path) + "/").startswith(parts[1].rstrip("/") + "/") and len(parts[1]) >= len(best):
+            best, kind = parts[1], parts[2]
+    return kind
+
+
+def free_bytes(path: Path) -> int:
+    """Free bytes of the filesystem that holds (or would hold) ``path``."""
+    p = Path(path)
+    while not p.exists() and p != p.parent:
+        p = p.parent
+    return shutil.disk_usage(p).free
+
+
 def export_dir(server: VllmServer, result: str) -> Path:
-    """The pod-local prefix files of result ``result`` exported for ``server`` (``export_dir``, else
-    ``<hot>/_hot/vllm_export``)."""
-    root = Path(server.export_dir) if server.export_dir else paths.hot_only() / "vllm_export"
-    return root / server.name / result
+    """The exported prefix files of result ``result`` on ``server``: the candidate root that already holds them, else
+    the one with the most free space now (:func:`export_roots`)."""
+    roots = export_roots(server)
+    for r in roots:
+        if (r / server.name / result).is_dir():
+            return r / server.name / result
+    return max(roots, key=free_bytes) / server.name / result
+
+
+def dir_bytes(d: Path) -> int:
+    """Bytes of the prefix files in ``d``."""
+    return sum(f.stat().st_size for f in Path(d).glob("*.safetensors")) if Path(d).is_dir() else 0
 
 
 def _alive(pid: str | None) -> bool:
@@ -153,6 +209,31 @@ class _Doc:
     failed: bool = False           # a request of it ended without a row
 
 
+def host_rows(rows: dict[str, list[Any]]) -> dict[str, list[Any]]:
+    """``rows`` in host memory: CUDA rows copy without blocking into views of one pinned buffer (the pinned allocator
+    keeps it for later documents), then one sync per device; host rows stay as they are."""
+    import torch
+
+    cuda = [x for per in rows.values() for x in per if x is not None and x.is_cuda]
+    if not cuda:
+        return rows
+    span = [-(-x.numel() * x.element_size() // 256) * 256 for x in cuda]
+    buf = torch.empty(sum(span), dtype=torch.uint8, pin_memory=True)
+    out: dict[str, list[Any]] = {}
+    off = 0
+    for k, per in rows.items():
+        out[k] = []
+        for x in per:
+            if x is not None and x.is_cuda:
+                n = x.numel() * x.element_size()
+                dst = buf[off:off + n].view(x.dtype).view(x.shape)
+                x, off = dst.copy_(x, non_blocking=True), off + -(-n // 256) * 256
+            out[k].append(x)
+    for dev in {x.device for x in cuda}:
+        torch.cuda.synchronize(dev)
+    return out
+
+
 @dataclass
 class PrefixProducer:
     """Builds each document's prefix file in the given order while its own files plus ``others`` (the server's other
@@ -191,7 +272,7 @@ class PrefixProducer:
         return file_name(key)
 
     def kv(self, d: _Doc) -> str | None:
-        """``d``'s file as a request names it (relative to ``out``; None: no prefix file)."""
+        """``d``'s file as a request names it (relative to the run directory; None: no prefix file)."""
         return None if d.path is None else d.path.name
 
     def build(self, d: _Doc) -> None:
@@ -243,14 +324,34 @@ class PrefixProducer:
         return not self.used or self.used + self.others() + d.est <= self.cap
 
     def _rows(self, d: _Doc) -> Any:
+        """``d``'s rows in host memory; a layout receiver on a GPU that runs out of memory moves to host RAM for this
+        and every later document."""
         import torch
 
         assert self.receiver is not None and d.path is not None
+        try:
+            return self._built(d)
+        except torch.cuda.OutOfMemoryError:
+            if not self.receiver.weightless or self.receiver.input_device.type != "cuda":
+                raise
+        from kvt import slow
+        from kvt.models import registry
+
+        slow.report("vllm prefix on gpu", f"CUDA out of memory on a {d.prefix.length}-token prefix: this and later "
+                    "documents build in host RAM", hot=False)
+        self.receiver = registry.layout_only(self.receiver.spec, "cpu")
+        torch.cuda.empty_cache()
+        return self._built(d)
+
+    def _built(self, d: _Doc) -> Any:
+        import torch
+
+        assert self.receiver is not None
         with torch.inference_mode():
             cache = d.prefix.build(self.receiver, self.chunk)
             if not self.write:
                 return None
-            rows = self.receiver.cache_rows(cache, d.prefix.length)
+            rows = host_rows(self.receiver.cache_rows(cache, d.prefix.length))
         del cache
         return rows
 
@@ -269,21 +370,51 @@ class PrefixProducer:
             self._cond.notify_all()
 
 
+def file_name(key: str) -> str:
+    """The prefix file of document prefix ``key`` (one per document)."""
+    return hashlib.sha256(key.encode()).hexdigest()[:24] + ".safetensors"
+
+
+def file_extra(path: Path) -> dict[str, str]:
+    """The ``extra`` record (``prefix``, ``revision``) of a prefix file any cache plugin wrote."""
+    from safetensors import safe_open
+
+    with safe_open(str(path), "pt") as f:
+        return dict(json.loads((f.metadata() or {}).get("extra") or "{}"))
+
+
+EXPORT_INDEX = "items-{phase}.json"
+"""An export step's record in its directory: ``{"files": {item id: file name}, "deferred": documents left for the
+next batch}``."""
+
+
+def item_of(row_id: str) -> str:
+    """The eval item id of a request row id (``[<i>:]<item>|<pass>``)."""
+    m = TAG.match(row_id)
+    return (row_id[m.end():] if m else row_id).rsplit("|", 1)[0]
+
+
+def read_index(path: Path) -> dict[str, Any]:
+    """An export record (:data:`EXPORT_INDEX`), empty when absent."""
+    return json.loads(path.read_text()) if path.is_file() else {"files": {}, "deferred": 0}
+
+
 @dataclass
 class ExportedPrefixes(PrefixProducer):
     """The prefix files an export step wrote under ``out`` (nothing is built or capped here): a missing file, or one
-    of another prefix, raises; a file is deleted once its document's rows all landed (kept when one did not, or when
-    ``keep`` names it: items of another phase still need it)."""
+    of another prefix, raises; a file is deleted once its document's rows were answered, unless ``keep`` names it
+    (items of another phase still need it)."""
 
     keep: frozenset[str] = frozenset()
+    freed: int = 0                          # bytes deleted
 
     def _reserve(self, d: _Doc, flush: Callable[[], None] | None = None) -> None:
         if self.stopped:
             raise RuntimeError("prefix producer stopped")
         path = self.out / self.name(d.key)
         if not path.is_file():
-            raise FileNotFoundError(f"{d.reqs[0].row_id}: prefix {d.key!r} was not exported to {path}: run the eval's "
-                                    "export step first (its vLLM server down)")
+            raise FileNotFoundError(f"{d.reqs[0].row_id}: prefix {d.key!r} was not exported to {path}: its export "
+                                    "step must run first (vLLM server down)")
         got = file_extra(path).get("prefix")
         if got != d.key:
             raise ValueError(f"{path}: holds prefix {got!r}, not {d.key!r}: delete it and re-export")
@@ -300,14 +431,113 @@ class ExportedPrefixes(PrefixProducer):
         if d.prefix is None or not self.write:
             return
         assert d.path is not None
-        if d.failed:
-            log.warning("vllm: %s kept: a row of its document is still pending", d.path)
-            return
         if d.path.name in self.keep:
             log.info("vllm: %s kept: items of another phase use it", d.path)
             return
+        with contextlib.suppress(OSError):
+            self.freed += d.path.stat().st_size
         d.path.unlink(missing_ok=True)
         self.released.append(d.key)
+
+
+class PrefixExporter:
+    """The generator of an export step: writes each document's mapped-prefix file into ``out`` (``receiver``'s cache
+    plugin) instead of generating; ``sink`` is never called. One batch takes documents in order while their files fit
+    the store (``out``'s free space now, less :data:`~kvt.models.placement.HEADROOM`, capped by ``cap`` bytes beyond
+    the files already there; a lone document in an empty store always); the rest wait for the next batch. An existing file is never
+    rebuilt (resumable per document); ``index`` gets the item id -> file record. Every TP rank builds the same
+    documents; only ``write`` writes, a saver thread overlapping the next build."""
+
+    backend = BackendId(kind="hf")
+
+    def __init__(self, out: Path, receiver: ModelAdapter, *, chunk: int | None, index: Path, cap: int = 0,
+                 write: bool = True, agree: Callable[[Any], Any] | None = None,
+                 log: Callable[[str], None] | None = None) -> None:
+        from kvt.dist import tp
+        from kvt_vllm import arch
+
+        self.out, self.receiver, self.chunk, self.index, self.cap, self.write = Path(out), receiver, chunk, index, cap, \
+            write
+        self.agree = tp.agree_obj if agree is None else agree
+        self.log = log or (lambda m: logging.getLogger(__name__).info("%s", m))
+        self.plugin = arch.for_kind(receiver.kind)
+        self.built: list[str] = []
+        self.deferred = 0
+
+    def plan(self, docs: Sequence[_Doc]) -> tuple[list[_Doc], list[_Doc], int]:
+        """(documents with a file already, this batch's documents to build, its byte budget) on every rank."""
+        from kvt.models.placement import HEADROOM
+
+        have = [d for d in docs if (self.out / file_name(d.key)).is_file()]
+        held = sum((self.out / file_name(d.key)).stat().st_size for d in have)
+        free = int((1 - HEADROOM) * free_bytes(self.out))
+        budget = self.agree(free if self.cap <= 0 else max(0, min(free, self.cap - dir_bytes(self.out))))
+        there = {d.key for d in have}
+        batch, used = [], 0
+        for d in docs:
+            if d.key not in there and ((not batch and not have) or used + d.est <= budget):
+                batch.append(d)
+                used += d.est
+        left = [d.est for d in docs if d.key not in there]
+        rest, store, batches, room = sum(left), budget + held, 0, -1
+        for est in left:   # later batches: the same store, at least one document each
+            if room < est:
+                batches, room = batches + 1, store
+            room -= est
+        self.log(f"vllm export: {len(docs)} documents, {rest / 1e9:.1f} GB of prefix files to build "
+                 f"({len(have)} files there, {held / 1e9:.1f} GB); store {self.out.parent.parent} has "
+                 f"{budget / 1e9:.1f} GB for this batch -> {len(batch)} documents ({used / 1e9:.1f} GB) now, "
+                 f"{len(docs) - len(have) - len(batch)} later; planned batches (one server swap each): "
+                 f"{max(1, batches)}")
+        return have, batch, budget
+
+    def run(self, reqs: Iterable[GenRequest], sink: Callable[[GenResult], Any], *, done: frozenset[str]) -> None:
+        """Export the documents of ``reqs`` (one batch) and record which items have their file."""
+        todo = [r for r in reqs if r.row_id not in done]
+        for r in todo:
+            if r.prefix is None:   # vLLM would prefill it natively: never a map row
+                raise ValueError(f"{r.row_id}: a mapped arm's request without its mapped prefix")
+        producer = PrefixProducer(self.receiver, self.out, 1 << 62, self.chunk, write=self.write, plugin=self.plugin)
+        docs = producer.docs(todo)
+        if self.write:
+            self.out.mkdir(parents=True, exist_ok=True)
+            for stale in self.out.glob("*.part"):   # a killed export's unfinished file
+                stale.unlink(missing_ok=True)
+        have, batch, _ = self.plan(docs)
+        t0, tokens = time.time(), 0
+        with ThreadPoolExecutor(max_workers=1, thread_name_prefix="kvt-vllm-export") as saver:
+            pending: list[Future] = []
+            for i, d in enumerate(batch):
+                rows = producer.prepare(d, lambda: None)
+                while pending:          # one file in flight: host RAM holds at most two documents' rows
+                    pending.pop().result()
+                pending.append(saver.submit(self._save, producer, d, rows))
+                del rows
+                tokens += d.prefix.length
+                dt = max(time.time() - t0, 1e-6)
+                self.log(f"vllm export: {i + 1}/{len(batch)} {file_name(d.key)} ({d.prefix.length} tokens, "
+                         f"{d.est / 1e9:.2f} GB) {dt:.0f}s, {tokens / dt:.0f} tokens/s")
+            for f in pending:
+                f.result()
+        self.receiver = producer.receiver   # a GPU build that ran out of memory moved it to host RAM
+        self.built += producer.built
+        self.deferred = len(docs) - len(have) - len(batch)
+        if self.write:
+            files = {item_of(r.row_id): file_name(d.key) for d in (*have, *batch) for r in d.reqs}
+            from kvt.store import atomic
+
+            atomic.write_json_atomic(self.index, {"files": files, "deferred": self.deferred})
+
+    def _save(self, producer: PrefixProducer, d: _Doc, rows: Any) -> None:
+        if rows is None:
+            return
+        assert d.path is not None
+        tmp = d.path.with_name(f"{d.path.name}.{os.getpid()}.part")
+        self.plugin.save(tmp, rows, extra={"prefix": d.key, "revision": str(self.receiver.spec.revision)})
+        os.replace(tmp, d.path)
+
+    def close(self) -> None:
+        return None
 
 
 RUN_DIR = re.compile(r"(\d+)-[0-9a-f]{8}")
@@ -431,9 +661,10 @@ class VllmGenerator:
 
         self.server, self.tok, self.loop, self.receiver = server, tok, loop, receiver
         self.files = None if files is None else Path(files)
-        self.keep: frozenset[str] = frozenset()   # exported file names never deleted here (another phase's items)
         if self.files is not None and receiver is None:
             raise ValueError("exported prefix files need the receiver's layout (a layout-only adapter)")
+        self.keep: frozenset[str] = frozenset()   # exported file names never deleted here (another phase's items)
+        self.freed = 0                            # bytes of exported files deleted
         self.backend = BackendId(kind="vllm", server=server)
         self.is_main = tp.is_main if is_main is None else is_main
         self.agree = tp.agree_obj if agree is None else agree
@@ -618,6 +849,9 @@ class VllmGenerator:
                     sink(res)
         finally:
             self.built += producer.built
+            self.receiver = producer.receiver   # a GPU build that ran out of memory moved it to host RAM
+            if isinstance(producer, ExportedPrefixes):
+                self.freed += producer.freed
             shutil.rmtree(out, ignore_errors=True)
         self.results += len(results)
 
@@ -664,6 +898,8 @@ class VllmGenerator:
         produced = False
         beat = time.monotonic()
         own = mapped = 0   # this run's injected prefix tokens / mapped replies (first check after `inflight` of them)
+        heart = Heartbeat(f"vllm:{self.server.name}")
+        tokens = width_sum = samples = 0
         with ThreadPoolExecutor(max_workers=self.server.inflight) as pool:
 
             def submit(r: GenRequest, d: _Doc) -> None:
@@ -692,6 +928,10 @@ class VllmGenerator:
                         self.agree(WAITING)
                         beat = time.monotonic()
                     finished, _ = wait(futures, timeout=1.0, return_when=FIRST_COMPLETED)
+                    width_sum, samples = width_sum + len(futures), samples + 1
+                    heart.tick(rows=len(results), tokens=tokens, width_sum=width_sum, samples=samples,
+                               slots=self.server.inflight,
+                               queued=max(0, sum(len(x.reqs) for x in docs) - len(results) - len(futures)))
                     for fut in finished:
                         r, d = futures.pop(fut)
                         reply, err = fut.result()
@@ -702,6 +942,7 @@ class VllmGenerator:
                             if mapped == self.server.inflight:
                                 self._check_injected(before, own, len(results))
                         results.append(res)
+                        tokens += res.gen_tokens
                         for m in sink(res) or ():
                             if m.row_id not in done:
                                 submit(m, d)

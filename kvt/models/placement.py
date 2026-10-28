@@ -781,12 +781,18 @@ def meta_model(hf_config: PretrainedConfig, spec: ModelSpec) -> nn.Module:
 
 
 def device_map(spec: ModelSpec, placement: Placement, hf_config: PretrainedConfig) -> dict[str, str]:
-    """The byte-balanced contiguous device map of ``spec`` over ``placement`` (every module explicit)."""
+    """The byte-balanced contiguous device map of ``spec`` over ``placement`` (every module explicit); a tied
+    ``lm_head`` sits with the embeddings it shares."""
     mb = module_bytes(meta_model(hf_config, spec), spec.weights)
-    return balanced_map(mb.layers, placement.devices, first_share=placement.first_share,
+    dmap = balanced_map(mb.layers, placement.devices, first_share=placement.first_share,
                         first_bytes=sum(b for _, b in mb.first), last_bytes=sum(b for _, b in mb.last),
                         layers_prefix=mb.layers_prefix, first_modules=[m for m, _ in mb.first],
                         last_modules=[m for m, _ in mb.last])
+    text = hf_config.get_text_config() if hasattr(hf_config, "get_text_config") else hf_config
+    embed = [m for m, _ in mb.first if m.split(".")[-1].startswith("embed")]
+    if getattr(text, "tie_word_embeddings", False) and "lm_head" in dmap and embed:
+        dmap["lm_head"] = dmap[embed[0]]
+    return dmap
 
 
 def module_device(dmap: dict[str, str], name: str) -> str:
@@ -856,6 +862,7 @@ def free_bytes(device: str | torch.device) -> int:
         if not torch.cuda.is_available():
             return 0
         free, _total = torch.cuda.mem_get_info(dev)
+        free = max(0, free - int(paths.free_reserve_gb() * GB))   # a vLLM server's headroom beside this step
         return int(free * (paths.mem_scale() or 1.0))
     if dev.type != "cpu":
         raise ValueError(f"free_bytes: unsupported device type {dev.type!r}")

@@ -23,7 +23,7 @@ from kvt.config.schema import (
     PairConfig,
     VllmServer,
 )
-from kvt.config.validate import scope_evals
+from kvt.config.validate import job_natives, scope_evals
 from kvt.evals.base import ArmId, ArmRef
 from kvt.maps import tokfeat
 from kvt.maps.artifact import SlotMap
@@ -69,7 +69,7 @@ def resolve_arms(pair: PairConfig, job: JobConfig, spec: EvalSpec, *, maps: Mapp
     if spec.mode == "traces":
         raise ValueError(f"{spec.id}: traces evals have no pair arms (they are receiver rows for stage 2 / controls)")
     selection = job.eval_ids(evals)
-    natives = {**pair.backends.natives, **job.natives}
+    natives = job_natives(pair, job)
     mapped = native_backend(BackendId.parse(job.mapped or pair.backends.mapped, endpoints, servers), spec)
     src = BackendId.parse(job.source_backend or pair.backends.source, endpoints, servers)
     out: dict[str, ArmId] = {}

@@ -1,9 +1,9 @@
 # Gemma-4-E4B -> Gemma-4-31B, canonical sup1k_tad_nu4_p128_tok; reason4 (thinking on) at 50 items per bucket.
-evals = ["gsminf", "longreason", "zebralogic_r@on"]   # reason4 less docmath until its gated pin is built
+evals = ["gsminf", "longreason", "docmath", "zebralogic_r@on"]
 think = ["on"]
 pass = "screen"
 screen_n = 50      # per bucket (reason4 evals are stratified)
-allow_paid = true   # 31B answers + natives on OpenRouter
+allow_paid = true   # 31B answers on OpenRouter
 
 [speed]
 moments_device = "cpu"
@@ -12,6 +12,7 @@ moments_device = "cpu"
 pair = "gemma-4-e4b__gemma-4-31b"
 maps = ["sup1k_tad_nu4_p128_tok"]
 mapped = "vllm:gemma-4-31b-b300"   # the mapped arms decode on the long-lived vLLM server (scripts/vllm_serve.sh); same keys
+natives = { "gemma-4-31b" = "vllm:gemma-4-31b-b300n" }   # the 31B natives on their own vLLM server (hf key)
 
 [[plots]]
 name = "reason4-gemma-4-e4b_gemma-4-31b"

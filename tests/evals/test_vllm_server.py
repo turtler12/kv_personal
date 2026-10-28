@@ -649,3 +649,53 @@ def test_injection_check_ignores_failed_rows_and_refuses_a_restarted_server(root
 
     with pytest.raises(V.ServerMismatch, match="restarted during this run"):
         g.run(reqs, restart, done=frozenset())
+
+
+@pytest.mark.parametrize(("layers", "visible", "want"), [
+    (("cuda:0", "cuda:0"), "0", "cpu"),          # the source shares the server's GPU 0: host RAM
+    (("cuda:0",), "1", "cuda:0"),                # physical GPU 1, the server holds 0
+    (("cuda:0",), "", "cpu"),                    # no CUDA_VISIBLE_DEVICES: cuda:0 is physical 0
+    (("cuda:0", "cuda:1"), "2,0", "cpu"),        # one of the source's GPUs is the server's
+    (("cuda:0", "cuda:1"), "2,3", "cuda:0"),
+    (("cpu",), "1", "cpu"),
+    (("cuda:0",), "GPU-abc", "cpu"),             # unreadable ids: host RAM
+    (("cuda:1",), "1", "cpu"),                   # beyond the visible list
+])
+def test_prefix_device_is_the_source_gpu_unless_the_server_holds_it(layers, visible, want) -> None:  # noqa: ANN001
+    from kvt.evals.run import prefix_device
+
+    devs = tuple(torch.device(d) for d in layers)
+    source = types.SimpleNamespace(layer_devices=devs, input_device=devs[0])
+    assert prefix_device(source, SRV, visible) == want   # type: ignore[arg-type]
+
+
+def test_a_gpu_prefix_out_of_memory_rebuilds_it_and_later_ones_in_host_ram(tmp_path, monkeypatch, caplog) -> None:  # noqa: ANN001
+    """A layout receiver on a GPU that runs out of memory: one cold slow-path WARNING, the document rebuilds on a
+    host layout and every later one builds there."""
+    from kvt.models import registry
+
+    spec = types.SimpleNamespace(revision="r")
+    gpu = types.SimpleNamespace(weightless=True, input_device=torch.device("cuda:0"), spec=spec)
+    host = types.SimpleNamespace(weightless=True, input_device=torch.device("cpu"), spec=spec,
+                                 cache_rows=lambda cache, n: {"k": [cache[:, :n]]})
+    monkeypatch.setattr(registry, "layout_only", lambda s, device: host if device == "cpu" else None)
+    on: list = []
+
+    class Prefix:
+        length = 3
+
+        def build(self, receiver, chunk):  # noqa: ANN001, ANN202
+            on.append(receiver)
+            if receiver is gpu:
+                raise torch.cuda.OutOfMemoryError("CUDA out of memory. Tried to allocate 9 GiB")
+            return torch.ones(2, 5)
+
+    saved: list = []
+    plugin = types.SimpleNamespace(save=lambda path, rows, extra: saved.append(rows))
+    p = V.PrefixProducer(gpu, tmp_path, cap=1 << 30, chunk=None, plugin=plugin)   # type: ignore[arg-type]
+    with caplog.at_level("WARNING"):
+        for key in ("a", "b"):
+            p.build(V._Doc(key=key, reqs=[], prefix=Prefix()))
+    assert on == [gpu, host, host] and p.receiver is host and len(saved) == 2
+    assert tuple(saved[0]["k"][0].shape) == (2, 3)
+    assert [r.message for r in caplog.records if "SLOW PATH vllm prefix on gpu" in r.message] != []

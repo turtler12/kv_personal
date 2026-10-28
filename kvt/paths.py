@@ -23,11 +23,15 @@ ENV_TP_TIMEOUT = "KVT_TP_TIMEOUT_S"
 ENV_TP_SOURCE_SHARDED = "KVT_TP_SOURCE_SHARDED"
 ENV_TWO_PHASE = "KVT_TWO_PHASE"
 ENV_MEM_SCALE = "KVT_MEM_SCALE"                  # 0.5 ** the step's OOM count
+ENV_FREE_RESERVE = "KVT_FREE_RESERVE_GB"         # GB per GPU a step leaves free (a vLLM server beside it)
 ENV_TP_SPLIT_SOURCE = "KVT_TP_SPLIT_SOURCE"
 ENV_FP8_KERNEL_DIR = "KVT_FP8_KERNEL_DIR"
 ENV_MEM_TRACE = "KVT_MEM_TRACE"
 ENV_MEM_HISTORY = "KVT_MEM_HISTORY"
 ENV_MEM_HISTORY_PACKS = "KVT_MEM_HISTORY_PACKS"
+ENV_SLOW_LOG = "KVT_SLOW_LOG"                    # the step's slow-path file (kvt.slow), set by the runner
+ENV_ALLOW_SLOW = "KVT_ALLOW_SLOW"                # SpeedConfig.allow_slow of the step (comma-joined), set by the runner
+ENV_SLOW_ANY = "KVT_ALLOW_FALLBACK"              # 1 = every slow path may run (kvt.slow)
 ENV_TRITON_PTXAS = "TRITON_PTXAS_PATH"
 HOT_ONLY = "_hot"
 SHM_WEIGHTS = Path("/dev/shm/hf-hub")
@@ -121,6 +125,14 @@ def mem_scale() -> float | None:
     return min(1.0, max(1e-3, value))
 
 
+def free_reserve_gb() -> float:
+    """``$KVT_FREE_RESERVE_GB`` as the runner sets it beside a vLLM server; 0 when unset or unreadable."""
+    try:
+        return max(0.0, float(os.environ.get(ENV_FREE_RESERVE, "")))
+    except ValueError:
+        return 0.0
+
+
 def tp_split_source() -> bool:
     """``$KVT_TP_SPLIT_SOURCE`` not ``"0"`` (default on): TP stages split a replicated source's prefills over ranks
     and all-gather the slots (bitwise the same slots).
@@ -142,6 +154,22 @@ def mem_history() -> tuple[Path | None, int]:
 def fp8_kernel_dir_env() -> str | None:
     """``$KVT_FP8_KERNEL_DIR``: a local finegrained-fp8 kernel snapshot dir (unset / empty: None)."""
     return os.environ.get(ENV_FP8_KERNEL_DIR) or None
+
+
+def slow_log() -> Path | None:
+    """``$KVT_SLOW_LOG``: where this step appends its slow-path reports (unset / empty: None, log only)."""
+    v = os.environ.get(ENV_SLOW_LOG)
+    return Path(v) if v else None
+
+
+def allow_slow() -> list[str]:
+    """``$KVT_ALLOW_SLOW``: the step's ``[speed] allow_slow`` patterns (comma-joined; unset: none)."""
+    return [p for p in os.environ.get(ENV_ALLOW_SLOW, "").split(",") if p]
+
+
+def allow_fallback() -> bool:
+    """``$KVT_ALLOW_FALLBACK`` = 1: every slow path may run."""
+    return os.environ.get(ENV_SLOW_ANY) == "1"
 
 
 def triton_ptxas() -> str | None:
@@ -327,6 +355,11 @@ def run_log_rel(pipeline: str, step_id: str, pod: str, attempt: int) -> str:
     if isinstance(attempt, bool) or not isinstance(attempt, int) or attempt < 0:
         raise ValueError(f"bad attempt {attempt!r}")
     return f"{run_rel(pipeline)}/logs/{_rel(*step_id.split('/'))}/{_seg(pod)}-{attempt}.log"
+
+
+def run_slow_rel(log_rel: str) -> str:
+    """The slow-path file beside step log ``log_rel`` (``...-<attempt>.slow.jsonl``)."""
+    return log_rel.removesuffix(".log") + ".slow.jsonl"
 
 
 def run_plot_rel(pipeline: str, plot: str, phase: Literal["screen", "full"],

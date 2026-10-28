@@ -51,13 +51,12 @@ def _export(base: Path, out: Path, devices: tuple[str, ...] | None) -> dict:
     from kvt.config.schema import SpeedConfig
     from kvt.dist import tp
     from kvt.evals import run as R
-    from kvt.gen.vllm_slots import ExportGenerator
+    from kvt.gen.vllm import PrefixExporter
 
     spec, arm, models, srv, rules = _env(base)
     loaded = R.load_export(spec, arm, PAIR, models=models, speed=SpeedConfig(), rules=rules, devices=devices)
     loaded.source.model.float()   # fp32, as tests/tp/test_dsv4_tp.py: bf16 TP noise compounds over layers + routing
-    gen = ExportGenerator(out, loaded.decoder, write=tp.is_main, chunk=srv.build_chunk, requests=False, room=True,
-                          index=INDEX)
+    gen = PrefixExporter(out, loaded.decoder, chunk=srv.build_chunk, index=out / INDEX, write=tp.is_main)
     loaded.generator = gen
     R.run_loaded(spec, arm, loaded, models=models, n=6, items="eval", shard=None, n_shards=1, speed=SpeedConfig(),
                  rules=rules, code_commit="abc")
@@ -100,13 +99,18 @@ def test_tp_export_equals_tp1(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
     bridge.save_head_slots(pro, head_ids(make_spec(), pro.spec, TOK, True))   # the weightless receiver's head rows
     del flash, pro
 
+    from kvt.evals import benches
+    from kvt.models import registry
+
+    monkeypatch.setattr(registry, "load_tokenizer", registry.load_tokenizer)   # _env patches both in this process
+    monkeypatch.setitem(benches.BENCHES, "fakebench", None)
     ref = _export(tmp_path, tmp_path / "tp1", ("cpu",))
     got = spawn(_rank, 2, "gloo", str(tmp_path), str(tmp_path / "tp2"), threads=THREADS)
     assert all(g["tp"] for g in got)                                     # the source really sharded
     assert all(g["built"] == ref["built"] for g in got) and len(ref["built"]) == 2
     assert json.loads((tmp_path / "tp2" / INDEX).read_text()) == json.loads((tmp_path / "tp1" / INDEX).read_text())
-    want = sorted((tmp_path / "tp1" / "kv").glob("*.safetensors"))
-    have = sorted((tmp_path / "tp2" / "kv").glob("*"))
+    want = sorted((tmp_path / "tp1").glob("*.safetensors"))
+    have = sorted(f for f in (tmp_path / "tp2").glob("*") if f.name != INDEX)
     assert [f.name for f in have] == [f.name for f in want]              # rank 0 alone wrote, nothing left over
     for a, b in zip(want, have, strict=True):
         ta, ma = _tensors(a)

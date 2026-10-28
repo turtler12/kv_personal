@@ -1,13 +1,11 @@
-"""Exported mapped prefixes on the tiny DeepSeek-V4 Flash -> Pro pair (CPU, a fake vLLM server): the source alone
-writes every document's prefix file, the decode from those files gives the rows (and serves the bytes) of the
-in-process build, resumes per document, deletes a file once its rows landed (keeps it while one is pending); the
-refusals; the plan's export steps and the runner's server-state gate."""
+"""Exported mapped prefixes on the tiny DeepSeek-V4 Flash -> Pro pair (CPU, a fake vLLM server): the export writes
+every document's prefix file, the decode from those files gives the rows (and serves the bytes) of the in-process
+build, resumes per document, keeps another phase's files; the refusals; the plan's export steps."""
 
 from __future__ import annotations
 
 import json
 import os
-import shutil
 import types
 from dataclasses import replace
 from pathlib import Path
@@ -23,14 +21,11 @@ from kvt.evals import run as R
 from kvt.evals.base import ArmId, ResultRow
 from kvt.evals.protocol import head_ids
 from kvt.gen import vllm as V
-from kvt.gen import vllm_slots as S
 from kvt.maps import bridge
 from kvt.models import registry
 from kvt.models.base import Placement
 from kvt.models.dsv4 import Dsv4Adapter
-from kvt.pipeline.base import Resources, StepKey
-from kvt.pipeline.dag import Node, StepSpec
-from kvt.pipeline.runner import Runner
+from kvt.pipeline.base import StepKey
 from kvt.pipeline.steps import ExportBody
 from kvt.store.rowlog import read_with_shards
 from kvt_vllm import code_digest
@@ -146,10 +141,9 @@ def _in_process(e):  # noqa: ANN001, ANN202
     return _run(e, loaded)
 
 
-def _export(e, **kw) -> S.ExportGenerator:  # noqa: ANN001, ANN003
+def _export(e, cap: int = 0) -> V.PrefixExporter:  # noqa: ANN001
     loaded = R.load_export(e.spec, e.arm, PAIR, models=e.models, speed=SpeedConfig(), rules=RULES, devices=("cpu",))
-    gen = S.ExportGenerator(e.out, loaded.decoder, chunk=e.srv.build_chunk, requests=False, room=True, index=INDEX,
-                            **kw)
+    gen = V.PrefixExporter(e.out, loaded.decoder, chunk=e.srv.build_chunk, index=e.out / INDEX, cap=cap)
     loaded.generator = gen
     _run(e, loaded)
     return gen
@@ -158,7 +152,7 @@ def _export(e, **kw) -> S.ExportGenerator:  # noqa: ANN001, ANN003
 def _decode(e, keep: frozenset[str] = frozenset()):  # noqa: ANN001, ANN202
     loaded = R.load_arm(e.spec, e.arm, PAIR, models=e.models, speed=SpeedConfig(), rules=RULES, devices=("cpu",),
                         exported=e.out)
-    assert loaded.source is not None and not isinstance(loaded.source, Dsv4Adapter)   # no source weights here
+    assert isinstance(loaded.source, R._Unbuilt)                       # no source weights here
     loaded.generator.keep = keep
     return _run(e, loaded)
 
@@ -180,7 +174,7 @@ def _same_file(a: bytes, b: bytes) -> bool:
 
 
 def _files(e) -> list[Path]:  # noqa: ANN001
-    return sorted((e.out / S.KV_DIR).glob("*.safetensors"))
+    return sorted(e.out.glob("*.safetensors"))
 
 
 def test_export_then_decode_equals_the_in_process_path(env) -> None:  # noqa: ANN001
@@ -193,12 +187,10 @@ def test_export_then_decode_equals_the_in_process_path(env) -> None:  # noqa: AN
 
     _serve(e, up=False)
     gen = _export(e)
-    assert len(gen.built) == 2 and len(_files(e)) == 2                 # one file per document
-    data = sum(f.stat().st_size - 8 - int.from_bytes(f.read_bytes()[:8], "little") for f in _files(e))
-    assert data == gen.spent                                            # the disk check's estimate: the tensor bytes
+    assert len(gen.built) == 2 and len(_files(e)) == 2 and gen.deferred == 0   # one file per document
     index = json.loads((e.out / INDEX).read_text())
-    assert sorted(index) == [f"it{i}" for i in range(6)] and len(set(index.values())) == 2
-    assert all(S.file_extra(f)["prefix"].startswith("map:t|") for f in _files(e))
+    assert sorted(index["files"]) == [f"it{i}" for i in range(6)] and len(set(index["files"].values())) == 2
+    assert all(V.file_extra(f)["prefix"].startswith("map:t|") for f in _files(e))
 
     _serve(e, up=True)
     e.box["fake"] = Fake()
@@ -211,49 +203,40 @@ def test_export_then_decode_equals_the_in_process_path(env) -> None:  # noqa: AN
     assert all(ResultRow.from_json(r).served["server"] == e.srv.name for r in got.values())
 
 
-def test_export_and_decode_resume(env) -> None:  # noqa: ANN001
+def test_export_resumes_and_batches(env) -> None:  # noqa: ANN001
     e = env
     _serve(e, up=False)
     _export(e)
     first = _files(e)
     keep = {f: f.read_bytes() for f in first}
     first[0].unlink()
-    (e.out / S.KV_DIR / "stale.safetensors.123.part").write_bytes(b"x")   # a killed export's unfinished file
+    (e.out / "stale.safetensors.123.part").write_bytes(b"x")          # a killed export's unfinished file
     again = _export(e)
     assert len(again.built) == 1 and [f.name for f in _files(e)] == [f.name for f in first]
-    assert not list((e.out / S.KV_DIR).glob("*.part"))
+    assert not list(e.out.glob("*.part"))
     assert _files(e)[1].read_bytes() == keep[first[1]]                 # an existing file is never rebuilt
     assert len(_export(e).built) == 0
-
-    _serve(e, up=True)
-    e.box["fake"] = Fake(fail=frozenset({"it3|first"}))                # it3 (document d1) stays pending
-    rows = _rows(_decode(e))
-    assert "it3|first" not in rows and len(rows) == 6
-    left = _files(e)
-    assert len(left) == 1                                               # d1's file kept, d0's deleted
-    key = S.file_extra(left[0])["prefix"]
-    e.box["fake"] = Fake()
-    rows = _rows(_decode(e))
-    assert len(rows) == 7 and not _files(e) and key.startswith("map:t|")
-    assert [b["user"].split("/", 1)[1] for b in e.box["fake"].bodies] == ["it3|first"]   # only the pending item
+    for f in _files(e):
+        f.unlink()
+    capped = _export(e, cap=1)                                          # a lone document always fits
+    assert len(capped.built) == 1 and capped.deferred == 1
 
 
 def test_screen_decode_keeps_files_of_full_items(env) -> None:  # noqa: ANN001
-    """A file another phase's record names for items outside this node stays after its rows land; the full decode
-    (its own record covers them) deletes it."""
+    """A file another phase's record names for items outside this node stays after its rows land."""
     from kvt.pipeline.steps import EvalBody
 
     e = env
     _serve(e, up=False)
     _export(e)
-    index = json.loads((e.out / INDEX).read_text())
+    index = json.loads((e.out / INDEX).read_text())["files"]
     full = {**index, "it9": index["it0"]}                               # a full-only item of document d0
-    (e.out / "items-full.json").write_text(json.dumps(full))
+    (e.out / "items-full.json").write_text(json.dumps({"files": full, "deferred": 0}))
     body = EvalBody.__new__(EvalBody)
     body.node = types.SimpleNamespace(phase="screen")                  # type: ignore[assignment]
     body.wanted = lambda: [types.SimpleNamespace(id=k) for k in index]   # type: ignore[method-assign]
     keep = body.kept(e.out)
-    assert keep == {Path(index["it0"]).name}
+    assert keep == {index["it0"]}
     body.node = types.SimpleNamespace(phase="full")                    # type: ignore[assignment]
     body.wanted = lambda: [types.SimpleNamespace(id=k) for k in full]   # type: ignore[method-assign]
     assert body.kept(e.out) == frozenset()
@@ -268,65 +251,41 @@ def test_export_refuses_a_mapped_request_without_prefix(env, tmp_path: Path) -> 
 
     e = env
     loaded = R.load_export(e.spec, e.arm, PAIR, models=e.models, speed=SpeedConfig(), rules=RULES, devices=("cpu",))
-    gen = S.ExportGenerator(tmp_path / "x", loaded.decoder, requests=False, index=INDEX)
+    gen = V.PrefixExporter(tmp_path / "x", loaded.decoder, chunk=None, index=tmp_path / "x" / INDEX)
     req = GenRequest(row_id="it0|first", prompt_ids=(1, 2, 3), messages=None, thinking=False, max_new=4,
                      sampling=None, seed=0, stop_ids=frozenset())
     with pytest.raises(ValueError, match="without its mapped prefix"):
         gen.run([req], lambda r: None, done=frozenset())
 
 
-def test_refusals(env, monkeypatch: pytest.MonkeyPatch) -> None:  # noqa: ANN001
+def test_refusals(env) -> None:  # noqa: ANN001
     e = env
     _serve(e, up=False)
-    with monkeypatch.context() as mp:
-        mp.setattr(S.shutil, "disk_usage", lambda p: types.SimpleNamespace(free=10))
-        with pytest.raises(RuntimeError, match="do not fit the 0.0 GB free"):
-            _export(e)
-    assert not _files(e)                                                # refused before anything was built
     _export(e)
     a, b = _files(e)
 
     _serve(e, up=True)
-    shutil.copy(a, e.out / "a.bak")
+    a_bytes = a.read_bytes()
     a.unlink()
     with pytest.raises(FileNotFoundError, match="was not exported"):
         _decode(e)
-    shutil.copy(b, a)                                                   # another document's file under a's name
+    a.write_bytes(b.read_bytes())                                       # another document's file under a's name
     e.box["fake"] = Fake()
     with pytest.raises(ValueError, match="holds prefix"):
         _decode(e)
-    with pytest.raises(ValueError, match="layout-only"):
-        V.VllmGenerator(e.srv, tok=TOK, loop=RULES.loop, files=e.out)
+    a.write_bytes(a_bytes)
 
     body = ExportBody.__new__(ExportBody)                               # an export refuses a live server
     body.arm = lambda: e.arm                                            # type: ignore[method-assign]
     body.node = types.SimpleNamespace(key=StepKey("export", "p/map:t/e/screen"))   # type: ignore[assignment]
-    with pytest.raises(V.ServerStateError, match="vllm_serve.sh stop v4-fake"):
+    with pytest.raises(V.ServerStateError, match="v4-fake"):
         ExportBody.run_group([body], types.SimpleNamespace(log=print, speed=SpeedConfig()))   # type: ignore[arg-type]
     assert V.server_up(e.srv.name)
     _serve(e, up=False)
     assert not V.server_up(e.srv.name)
 
 
-def test_export_done_means_a_file_per_unfinished_item(tmp_path: Path) -> None:
-    d = tmp_path / "x"
-    (d / "kv").mkdir(parents=True)
-    body = ExportBody.__new__(ExportBody)
-    body.node = types.SimpleNamespace(phase="screen")                  # type: ignore[assignment]
-    body.exported = lambda: d                                           # type: ignore[method-assign]
-    todo = [types.SimpleNamespace(id="a"), types.SimpleNamespace(id="b")]
-    body.todo = lambda: todo                                            # type: ignore[method-assign]
-    assert not body.done()                                              # no record yet
-    (d / INDEX).write_text(json.dumps({"a": "kv/1.safetensors", "b": "kv/2.safetensors"}))
-    (d / "kv" / "1.safetensors").write_bytes(b"")
-    assert not body.done()                                              # b's file missing
-    todo.pop()                                                          # b's rows landed (its file was deleted)
-    assert body.done()
-    (d / "kv" / "1.safetensors").unlink()
-    assert not body.done()
-
-
-# ------------------------------------------------------------------------------------------------- plan + runner
+# ------------------------------------------------------------------------------------------------- plan
 def test_dsv4_plan_exports_before_decoding() -> None:
     """V4-Flash does not fit beside deepseek-v4-pro-b300: every mapped eval decodes from its export step's files
     (no GPU of its own), the export loads the source alone at TP 4 with the server down."""
@@ -352,57 +311,5 @@ def test_dsv4_plan_exports_before_decoding() -> None:
         assert StepKey("weights", "deepseek-v4-flash") in x.deps and StepKey("weights", "deepseek-v4-flash") \
             not in n.deps                                                # the decode loads no source
     text = "\n".join(plan_lines(dag))
-    assert "[deepseek-v4-pro-b300 DOWN]" in text and "[deepseek-v4-pro-b300 up]" in text
-    assert "EXPORTED" in text and "run with deepseek-v4-pro-b300 DOWN" in text
+    assert "[deepseek-v4-pro-b300 DOWN]" in text
     assert not [i for i in dag.errors() if "beside" in i.where]
-
-
-def test_runner_holds_steps_for_their_server_state() -> None:
-    """Exports wait while their server is up, decodes (and natives) on a server while it is down; other steps run."""
-    def node(kind: str, name: str, **args: object) -> Node:
-        spec = StepSpec(kind=kind, phase="screen", out=name, extent={}, args=args)   # type: ignore[arg-type]
-        return Node(key=StepKey(kind, name), deps=(), phase="screen", spec=spec,
-                    res=Resources(gpus=0, cpu_threads=2, host_ram_gb=4.0), label=name)   # type: ignore[arg-type]
-
-    exp = node("export", "p/m/e/screen", backend="vllm:s", server_down="s")
-    dec = node("eval", "p/m/e/screen", backend="vllm:s", prefixes="exported")
-    nat = node("native", "r/vllm:s/native/e/eval/screen", backend="vllm:s")
-    src = node("eval", "p/m2/e/screen", backend="vllm:s", source_backend="vllm:t")
-    loc = node("eval", "p/m3/e/screen")
-    nodes = [exp, dec, nat, src, loc]
-    r = Runner.__new__(Runner)
-    r.dag = types.SimpleNamespace(steps={n.key: n for n in nodes})   # type: ignore[assignment]
-    r.server_waits, r.children, events = {}, {}, []
-    r.event = lambda k, name, detail=None: events.append((k, name))  # type: ignore[method-assign]
-    up = {"s": False, "t": True}
-    r.server_probe = lambda name: up[name]
-    keys = [n.key for n in nodes]
-    assert r._server_ready(keys) == [exp.key, loc.key]
-    assert "keep it DOWN until they finish" in r.server_waits[dec.key]   # the ready export launches this tick
-    assert r._server_ready(keys) == [exp.key, loc.key] and len(events) == 3   # one event per newly held step
-    up["s"] = True
-    assert r._server_ready(keys) == [dec.key, nat.key, src.key, loc.key]
-    assert "keep it UP until they finish" in r.server_waits[exp.key]     # the ready decodes launch this tick
-    up["t"] = False
-    assert src.key not in r._server_ready(keys)
-    up["t"] = True
-
-    # never ask for the other state while steps that need this one run (or launch this tick)
-    child = types.SimpleNamespace(key=StepKey("export", "p/m/e2/screen"), batch=[exp.key])
-    nodes.append(node("export", "p/m/e2/screen", backend="vllm:s", server_down="s"))
-    r.dag.steps[nodes[-1].key] = nodes[-1]
-    r.children = {child.key: child}   # type: ignore[assignment]
-    up["s"] = False
-    assert r._server_ready([dec.key, loc.key]) == [loc.key]
-    assert "keep it DOWN until they finish" in r.server_waits[dec.key] and "start" not in r.server_waits[dec.key]
-    r.children = {}   # type: ignore[assignment]
-    assert r._server_ready([dec.key, exp.key]) == [exp.key]                # exp launches this tick
-    assert "keep it DOWN" in r.server_waits[dec.key]
-    assert r._server_ready([dec.key]) == [] and "scripts/vllm_serve.sh start s" in r.server_waits[dec.key]
-    up["s"] = True
-    r.children = {dec.key: types.SimpleNamespace(key=dec.key, batch=[])}   # type: ignore[assignment]
-    assert r._server_ready([exp.key]) == [] and "keep it UP until they finish" in r.server_waits[exp.key]
-    r.children = {}   # type: ignore[assignment]
-    assert r._server_ready([exp.key]) == [] and "scripts/vllm_serve.sh stop s" in r.server_waits[exp.key]
-    r.server_probe = None
-    assert r._server_ready(keys) == keys

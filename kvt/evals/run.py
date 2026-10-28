@@ -12,6 +12,7 @@ import functools
 import hashlib
 import json
 import logging
+import os
 import platform
 import re
 import time
@@ -22,7 +23,7 @@ from typing import TYPE_CHECKING, TypeVar
 
 from kvt import paths
 from kvt.config.keys import arm_fields, plain, result_globals, result_key
-from kvt.config.schema import EvalSpec, GlobalsConfig, ModelSpec, PairConfig, SpeedConfig
+from kvt.config.schema import EvalSpec, GlobalsConfig, ModelSpec, PairConfig, SpeedConfig, VllmServer
 from kvt.dist import tp
 from kvt.engine.base import SAMPLER
 from kvt.evals.arms import MAP_DTYPES, prefix_provider
@@ -434,6 +435,22 @@ def _vllm_source(arm: ArmId, models: Mapping[str, ModelSpec], slot_map: SlotMap,
     return source   # type: ignore[return-value]
 
 
+def prefix_device(source: ModelAdapter, server: VllmServer, visible: str | None = None) -> str:
+    """Where a served mapped arm packs its prefixes: the source's first GPU when none of the source's GPUs is one of
+    ``server.devices`` (physical ids, read through ``visible`` = this process's ``CUDA_VISIBLE_DEVICES``), else host
+    RAM (the server holds that GPU's memory)."""
+    visible = os.environ.get("CUDA_VISIBLE_DEVICES", "") if visible is None else visible
+    entries = [e.strip() for e in visible.split(",") if e.strip()]
+    gpus = list(dict.fromkeys(source.layer_devices))
+    if not gpus or any(d.type != "cuda" for d in gpus) or not all(e.isdigit() for e in entries):
+        return "cpu"
+    idx = [0 if d.index is None else d.index for d in gpus]
+    if entries and max(idx) >= len(entries):
+        return "cpu"
+    phys = {int(entries[i]) if entries else i for i in idx}
+    return "cpu" if phys & set(server.devices) else str(source.input_device)
+
+
 def _load_vllm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Mapping[str, ModelSpec],
                speed: SpeedConfig, rules: GlobalsConfig, devices: tuple[str, ...] | None, size: int,
                exported: Path | None = None) -> Loaded:
@@ -452,41 +469,59 @@ def _load_vllm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: M
     tok = registry.load_tokenizer(model)
     if arm.kind != "mapped":
         return Loaded(model=model, tok=tok, generator=VllmGenerator(arm.backend.server, tok=tok, loop=rules.loop))
-    receiver = registry.layout_only(model, "cpu")   # mapped ranges collect in host RAM: the server holds the GPUs
     if exported is not None:   # an export step built the prefixes: named here, never built
-        from kvt.gen.vllm_slots import KV_DIR, Unloaded
-
-        stub = Unloaded()
-        gen = VllmGenerator(arm.backend.server, tok=tok, loop=rules.loop, receiver=receiver, files=exported / KV_DIR)
-        return Loaded(model=model, tok=tok, decoder=receiver, source=stub, slot_map=stub,  # type: ignore[arg-type]
+        receiver = registry.layout_only(model, "cpu")
+        rec = exported / EXPORT_SERVED
+        extra = json.loads(rec.read_text()) if rec.is_file() else {}   # the source server's provenance
+        gen = VllmGenerator(arm.backend.server, tok=tok, loop=rules.loop, receiver=receiver, files=exported,
+                            served=extra)
+        return Loaded(model=model, tok=tok, decoder=receiver, source=_Unbuilt(arm.label), slot_map=_Unbuilt(arm.label),  # type: ignore[arg-type]
                       generator=gen)
     source, slot_map, extra = _mapped_source(arm, pair, models=models, speed=speed, devices=devices, size=size)
+    receiver = registry.layout_only(model, prefix_device(source, arm.backend.server))
     gen = VllmGenerator(arm.backend.server, tok=tok, loop=rules.loop, receiver=receiver, served=extra)
     return Loaded(model=model, tok=tok, decoder=receiver, source=source, slot_map=slot_map, generator=gen)
+
+
+class _Unbuilt:
+    """The source / map of a decode from exported files: any use means a prefix would be built here."""
+
+    def __init__(self, label: str) -> None:
+        self.label = label
+
+    def __getattr__(self, name: str) -> object:
+        raise RuntimeError(f"{self.label}: this step decodes from exported prefix files; nothing builds a prefix here "
+                           f"(asked for {name!r})")
+
+
+EXPORT_SERVED = "source.json"
+"""The provenance of the source that built an export directory's files (a vLLM source server's), read by the decode."""
 
 
 def load_export(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Mapping[str, ModelSpec],
                 speed: SpeedConfig, rules: GlobalsConfig, devices: tuple[str, ...] | None = None,
                 tokens: int | None = None) -> Loaded:
-    """A vLLM mapped arm's export step: its source + map alone (tensor parallel allowed: the server is down) and a
-    weightless receiver; ``Loaded.generator`` is left to the caller (an :class:`~kvt.gen.vllm_slots.ExportGenerator`)."""
+    """A vLLM mapped arm's export step: its source (HF, tensor parallel allowed: the receiver's server is down, or its
+    ``source_backend`` server) + map, and a weightless receiver on the source's first GPU; ``Loaded.generator`` is left
+    to the caller (a :class:`~kvt.gen.vllm.PrefixExporter`)."""
     from kvt.models import registry
     from kvt.models.placement import stage_tokens
 
-    if spec.mode == "choice" or arm.kind != "mapped" or arm.backend.kind != "vllm" or arm.source_backend is not None:
-        raise ValueError(f"{spec.id} {arm.label}: only a generating mapped arm decoded on vLLM with a local source "
-                         "exports its prefixes")
+    if spec.mode == "choice" or arm.kind != "mapped" or arm.backend.kind != "vllm":
+        raise ValueError(f"{spec.id} {arm.label}: only a generating mapped arm decoded on vLLM exports its prefixes")
     model = models[arm.model]
     size = stage_tokens(rules) if tokens is None else tokens
-    source, slot_map, _ = _mapped_source(arm, pair, models=models, speed=speed, devices=devices, size=size)
-    receiver = registry.layout_only(model, "cpu")
-    return Loaded(model=model, tok=registry.load_tokenizer(model), decoder=receiver, source=source, slot_map=slot_map)
+    source, slot_map, extra = _mapped_source(arm, pair, models=models, speed=speed, devices=devices, size=size)
+    dev = source.input_device
+    receiver = registry.layout_only(model, str(dev) if dev.type == "cuda" else "cpu")
+    return Loaded(model=model, tok=registry.load_tokenizer(model), decoder=receiver, source=source, slot_map=slot_map,
+                  served=extra)
 
 
 def _mapped_source(arm: ArmId, pair: PairConfig | None, *, models: Mapping[str, ModelSpec], speed: SpeedConfig,
                    devices: tuple[str, ...] | None, size: int) -> tuple[ModelAdapter, SlotMap, dict[str, str]]:
     """(source, map on the source's devices, row provenance) of a mapped arm whose receiver is not loaded here: the HF
-    source alone on its layout (tensor parallel inside a rank process), or its ``source_backend`` server."""
+    source alone on its layout, or its ``source_backend`` server."""
     from kvt.models import registry
     from kvt.models.placement import map_gpu_bytes, step_layout
 
@@ -516,7 +551,7 @@ def _mapped_source(arm: ArmId, pair: PairConfig | None, *, models: Mapping[str, 
     assert arm.map_dtype is not None
     src = source
     slot_map = slot_map.to(lambda m: src.layer_devices[m.inputs[0][0]], MAP_DTYPES[arm.map_dtype])
-    return source, slot_map, extra
+    return source, slot_map, extra   # type: ignore[return-value]
 
 
 def run_eval(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, n: int, items: ItemSet, shard: int | None,

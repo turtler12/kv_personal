@@ -171,7 +171,7 @@ def values(spec: EvalSpec, arm: ArmId, *, wanted: Sequence[str], models: Mapping
            score_file: str | None = None) -> ArmValues:
     """The arm's values on ``wanted`` from its exact result file (scores from ``score_file`` = ``<name>@<version>``
     when given). With ``rules.plot.require_retry_complete`` an out-of-budget first pass without its retry is pending,
-    else scored and counted in ``retry_pending``."""
+    else scored and counted in ``retry_pending``; without a ``budget_retry`` it is final."""
     base = result_base(spec, arm, models=models, rules=rules, bench_version=bench_version, root=root)
     header, rows = read_result(base)
     scores: dict[str, dict[str, object]] | None = None
@@ -180,6 +180,8 @@ def values(spec: EvalSpec, arm: ArmId, *, wanted: Sequence[str], models: Mapping
 
         _, scores = read_scores(score_path(base, score_file or score_file_name(spec.scorer)))
     merged, _first, waiting = merge_retry(rows)
+    if spec.budget_retry is None:  # no retry pass: an out-of-budget first pass is final
+        waiting = set()
     locks: set[str | None] = set()
     vals = {}
     for i in wanted:

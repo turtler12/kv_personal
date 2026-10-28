@@ -320,20 +320,24 @@ class VllmServer(_Config):
     attempts: int                    # tries per health check / request before the row stays pending
     max_num_seqs: int = 0            # 0 = vLLM's default
     engine_args: tuple[str, ...] = ()   # more `vllm serve` flags (speed only: MoE / attention backend, expert parallel)
+    headroom_gb: float = 6.0         # per GPU kept free beside the server for its own transient allocations
     host: str = "127.0.0.1"
     injection_min_ratio: float = 0.95   # a mapped run fails when the server's injected-token counter rose by less
     #                                     than this fraction of the run's mapped prefix tokens
-    export_dir: str = ""                # pod-local mapped-prefix files of exported evals (source too big to load beside
-    #                                     the server: built with the server down); "" = <hot>/_hot/vllm_export
+    export_dir: str = ""             # exported mapped-prefix files (docs/RUN.md): a local directory; "" = the largest
+    #                                  free of /dev/shm and <hot>/_hot, read when each export batch starts
+    export_gb: float = 0.0           # cap on one export batch's files; 0 = the store's free space
 
     def _check(self) -> None:
         self._require(bool(self.devices) and len(set(self.devices)) == len(self.devices), f"{self.name}: devices")
         self._require(0.0 < self.gpu_memory_utilization < 1.0, f"{self.name}: gpu_memory_utilization in (0, 1)")
         self._require(min(self.port, self.max_model_len, self.inflight, self.build_chunk, self.attempts) >= 1
-                      and self.shm_gb > 0 and self.max_num_seqs >= 0, f"{self.name}: sizes must be positive")
+                      and self.shm_gb > 0 and self.max_num_seqs >= 0 and self.headroom_gb >= 0,
+                      f"{self.name}: sizes must be positive")
         self._require(0.0 < self.injection_min_ratio <= 1.0, f"{self.name}: injection_min_ratio in (0, 1]")
         self._require(not self.export_dir or self.export_dir.startswith("/"),
                       f"{self.name}: export_dir must be an absolute path or empty, got {self.export_dir!r}")
+        self._require(self.export_gb >= 0, f"{self.name}: export_gb >= 0")
 
     @property
     def tp(self) -> int:
@@ -1053,6 +1057,9 @@ class SpeedConfig(_Config):
     option_batch: int | Auto = "auto"              # choice-mode options per forward
     ring_slots: int | Auto = "auto"                # decode slots of the generation engines
     cuda_graphs: bool | Auto = "auto"              # auto = on for dense single-GPU models
+    allow_slow: tuple[str, ...] = field(default=(), metadata=KEY_NEUTRAL)
+    """Slow paths a step may take (fnmatch over ``kvt.slow`` names, e.g. ``"eager decode"``, ``"kernel *"``); any
+    other hot-path fallback fails the step (docs/FASTPATHS.md)."""
     receiver_first_share: float | Auto = "auto"    # training: the receiver's GPU-0 share on a multi-GPU layout
     two_phase: bool | Auto = field(default="auto", metadata=KEY_NEUTRAL)   # stats / fit: one model at a time
     scratch_dir: str = field(default="", metadata=KEY_NEUTRAL)   # two-phase scratch ("" = <hot>/_hot/scratch)
@@ -1077,10 +1084,12 @@ class SpeedConfig(_Config):
                       f"moments_device must be 'auto', 'cpu', 'cuda' or 'cuda:<n>', got {md!r}")
 
     def over(self, other: SpeedConfig) -> SpeedConfig:
-        """``self`` with every field that ``other`` sets away from the class default taken from ``other``."""
+        """``self`` with every field that ``other`` sets away from the class default taken from ``other``;
+        ``allow_slow`` is the union of both (ordered, no repeats)."""
         defaults = SpeedConfig()
         vals = {f.name: getattr(other, f.name) if getattr(other, f.name) != getattr(defaults, f.name)
                 else getattr(self, f.name) for f in fields(self)}
+        vals["allow_slow"] = tuple(dict.fromkeys((*self.allow_slow, *other.allow_slow)))
         return SpeedConfig(**vals)
 
     def auto_fields(self) -> tuple[str, ...]:
@@ -1093,12 +1102,15 @@ class BackendsConfig(_Config):
     """Generation backends: ``answers`` for the receiver's answer sets, ``natives`` per model (``"hf"`` |
     ``"openrouter:<endpoint>"`` | ``"vllm:<server>"`` | ``"auto"``, resolved at pair load), ``mapped`` for the mapped
     arms (``"hf"`` | ``"vllm:<server>"``), ``source`` for their source prefill (``"hf"`` | ``"vllm:<server>"`` of the
-    source). Choice evals always decode on ``hf``."""
+    source), ``prefixes`` how a vLLM-decoded mapped arm gets its prefixes (``"live"``: built beside the running server;
+    ``"exported"``: export steps with the server down, then decode steps, docs/RUN.md). Choice evals always decode on
+    ``hf``."""
 
     answers: str
     natives: Mapping[str, str]
     mapped: str = field(default="hf", metadata=KEY_NEUTRAL)
     source: str = field(default="hf", metadata=KEY_NEUTRAL)
+    prefixes: Literal["live", "exported"] = field(default="live", metadata=KEY_NEUTRAL)
 
 
 def _check_scope(owner: _Config, evals: object, task: str | None) -> None:
@@ -1179,9 +1191,10 @@ class JobConfig(_Config):
     evals: tuple[str, ...]
     think: tuple[Literal["off", "on"], ...]
     arms: tuple[str, ...]
-    natives: Mapping[str, str] = field(default_factory=FrozenMap)
+    natives: Mapping[str, str] = field(default_factory=FrozenMap)   # model -> native backend; overrides the pair's
     mapped: str | None = field(default=None, metadata=KEY_NEUTRAL)   # the mapped arms' backend; None = the pair's
     source_backend: str | None = field(default=None, metadata=KEY_NEUTRAL)   # their source prefill; None = the pair's
+    prefixes: Literal["live", "exported"] | None = field(default=None, metadata=KEY_NEUTRAL)   # None = the pair's
     n: Mapping[str, int] = field(default_factory=FrozenMap)
     n_all: int | None = None
 
@@ -1378,6 +1391,10 @@ class RunnerRules(_Config):
     heartbeat_s: int
     stale_after_s: int
     eval_window: int | None
+    decode_floor_rows_per_min: float = field(default=0.5, metadata=KEY_NEUTRAL)
+    """``kvt status`` alerts a decoding step whose rows/min since its start stays below this after
+    ``decode_floor_after_s`` with rows still queued (0 = off)."""
+    decode_floor_after_s: int = field(default=900, metadata=KEY_NEUTRAL)
 
     def _check(self) -> None:
         self._require(1 <= self.heartbeat_s < self.stale_after_s, "1 <= heartbeat_s < stale_after_s")

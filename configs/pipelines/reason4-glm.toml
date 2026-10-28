@@ -1,5 +1,5 @@
 # GLM-4.7-Flash -> GLM-5.3, canonical sup1k_tok; reason4 (thinking on) at 50 items per bucket.
-evals = ["gsminf", "longreason", "zebralogic_r@on"]   # reason4 less docmath until its gated pin is built
+evals = ["gsminf", "longreason", "docmath", "zebralogic_r@on"]
 think = ["on"]
 pass = "screen"
 screen_n = 50      # per bucket (reason4 evals are stratified)
@@ -9,6 +9,8 @@ allow_paid = true   # GLM-5.3 answers + natives on OpenRouter (Z.AI fp8)
 pair = "glm4.7-flash__glm5.3"
 maps = ["sup1k_tok"]
 mapped = "vllm:glm5.3-b300"   # the mapped arms decode on the long-lived vLLM server (scripts/vllm_serve.sh); same keys
+prefixes = "exported"   # source alone on its vLLM server -> prefix files -> GLM-5.3 decodes from them; same keys
+source_backend = "vllm:glm4.7-flash-b300"
 
 [[plots]]
 name = "reason4-glm4.7-flash_glm5.3"

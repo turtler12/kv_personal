@@ -324,7 +324,7 @@ def _by_length_evals(monkeypatch: pytest.MonkeyPatch, min_n: int = 4) -> None:
     """The fixture's zebralogic as a by-length eval, buckets of >= ``min_n`` items (the fixture has 20 per eval)."""
     from kvt.analysis import plot as plot_mod
 
-    monkeypatch.setattr(plot_mod, "BY_LENGTH_EVALS", {"zebralogic": "#333333"})
+    monkeypatch.setattr(plot_mod, "BY_LENGTH_EVALS", ("zebralogic",))
     monkeypatch.setattr(plot_mod, "BY_LENGTH_MIN_N", min_n)
 
 
@@ -361,7 +361,7 @@ def test_window_beyond_and_by_length(tmp_path: Path, monkeypatch: pytest.MonkeyP
     want = {i for k, i in enumerate(ITEMS["zebralogic@on"].ids) if i in common and k % 6 in (0, 1)}
     _same(src.by_length["<=1.41k"], _boot("zebralogic@on", want).mean_ci(vals["zebralogic@on"]["src"]))
     assert not t.groups[0].buckets and not any(b.by_length for b in t.groups[0].bars)   # hellaswag: not by-length
-    (fig,) = render_by_length(t, tmp_path / "bl.png")          # one pair: one figure, one line per eval and arm
+    (fig,) = render_by_length(t, tmp_path / "bl.png")          # one pair: one figure, one panel per eval
     assert fig == tmp_path / "bl.png" and fig.exists() and t.pairs[PAIR][2] == 32768
     js = t.to_json()
     assert js["groups"][1]["beyond"] == 4 and js["groups"][1]["bars"][0]["by_length"]["<=1.41k"]["n"] == len(want)
@@ -433,8 +433,8 @@ def test_by_length_draws_only_the_long_context_evals(tmp_path: Path) -> None:
 
 
 def test_by_length_csv_round_trip(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """The by-length CSV holds every drawn point (map, receiver and source natives) with the table's numbers, and
-    the figure redraws from the CSV alone."""
+    """The by-length CSV holds every drawn point (map, receiver and source natives, receiver no-context, chance) with
+    the table's numbers, and the figure redraws from the CSV alone."""
     from dataclasses import replace
 
     from kvt.analysis.plot import by_length_rows, draw_by_length, read_csv, render_by_length
@@ -446,24 +446,28 @@ def test_by_length_csv_round_trip(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
     (png,) = render_by_length(t, tmp_path / "x-by-length.png")
     note, rows = read_csv(tmp_path / "x-by-length.csv")
     assert t.inputs_sha in note and rows == [{k: str(v) for k, v in r.items()} for r in by_length_rows(t)]
-    bars = {b.arm: b for b in t.groups[1].bars}
-    assert {r["role"] for r in rows} == {"map", "receiver", "source"} and {r["eval"] for r in rows} == {"zebralogic@on"}
+    z = t.groups[1]
+    bars = {b.arm: b for b in (*z.bars, *z.qonly)}
+    assert {r["role"] for r in rows} == {"map", "receiver", "source", "chance"}   # qonly: long-context evals only
+    assert {r["eval"] for r in rows} == {"zebralogic@on"} and z.chance is not None
     for r in rows:
+        if r["role"] == "chance":
+            assert (r["n"], float(r["mean"]), float(r["x"])) == ("", z.chance, z.buckets["qwen3-4b"][r["bucket"]])
+            continue
         st = bars[r["arm"]].by_length[r["bucket"]]
-        assert (int(r["n"]), float(r["mean"]), float(r["x"])) == (st.n, st.mean, t.groups[1].buckets["qwen3-4b"][
-            r["bucket"]])
+        assert (int(r["n"]), float(r["mean"]), float(r["x"])) == (st.n, st.mean, z.buckets["qwen3-4b"][r["bucket"]])
     png.unlink()
     assert draw_by_length(tmp_path / "x-by-length.csv", png) == [png] and png.exists()
 
 
 def test_by_length_tells_maps_of_a_pair_apart(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Side-by-side recipes (tokfeat ladder: sup1k vs sup1k_tok): two maps of one pair are solid lines of the eval's
-    colour with different markers (first map "o", as a one-map figure always had)."""
+    """Side-by-side recipes (tokfeat ladder: sup1k vs sup1k_tok): two maps of one pair are solid lines in purple
+    shades with different markers (first map "o" in LINE_MAP, as a one-map figure)."""
     from dataclasses import replace
 
     import matplotlib.axes
 
-    from kvt.analysis.plot import MAP_MARKERS, render_by_length
+    from kvt.analysis.plot import LINE_MAP, LINE_MAP_SHADES, MAP_MARKERS, render_by_length
 
     _by_length_evals(monkeypatch)
     _tree(tmp_path)
@@ -474,18 +478,65 @@ def test_by_length_tells_maps_of_a_pair_apart(tmp_path: Path, monkeypatch: pytes
 
     def spy(self, *a, **k):  # noqa: ANN001, ANN002, ANN003, ANN202
         if len(a) > 2 and a[2] == "-":
-            seen.append(k.get("marker"))
+            seen.append((k.get("marker"), k.get("color")))
         return real(self, *a, **k)
 
     monkeypatch.setattr(matplotlib.axes.Axes, "plot", spy)
     render_by_length(t, tmp_path / "one.png")
-    assert seen and set(seen) == {"o"}                                   # one map: unchanged
+    assert seen and set(seen) == {("o", LINE_MAP)}                       # one map: purple
     two = replace(t, groups=tuple(replace(g, bars=tuple(x for b in g.bars for x in (
         (b, replace(b, arm=b.arm.replace("map:sup1k", "map:sup1k_tok"))) if b.role == "map" else (b,))))
         for g in t.groups))
     seen.clear()
     (fig,) = render_by_length(two, tmp_path / "two.png")
-    assert fig.exists() and set(seen) == set(MAP_MARKERS[:2]) and seen.count("o") == seen.count("s")
+    assert fig.exists() and set(seen) == set(zip(MAP_MARKERS[:2], LINE_MAP_SHADES[:2], strict=True))
+    assert seen.count(("o", LINE_MAP)) == seen.count(("s", LINE_MAP_SHADES[1]))
+
+
+def test_by_length_one_panel_per_eval_arm_colours(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The by-length figure: one panel per by-length eval (BY_LENGTH_EVALS order, the table's names); colour carries
+    the arm in every panel (source blue dotted, receiver red dashed, map purple solid, receiver no-context grey
+    dashed, chance grey), the same colours as the -bybucket plot."""
+    from dataclasses import replace
+
+    import matplotlib.figure
+
+    from kvt.analysis import plot as P
+
+    monkeypatch.setattr(P, "BY_LENGTH_EVALS", ("zebralogic", "quality"))
+    monkeypatch.setattr(P, "BY_LENGTH_MIN_N", 4)
+    _tree(tmp_path)
+    pipe = _pipeline()
+    t = build_table(pipe.plots[0], pipe, phase="full", inputs=replace(_inputs(tmp_path), lengths_of=_lengths(4)))
+    figs: list[object] = []
+    real = matplotlib.figure.Figure.savefig
+
+    def spy(self, *a, **k):  # noqa: ANN001, ANN002, ANN003, ANN202
+        figs.append(self)
+        return real(self, *a, **k)
+
+    monkeypatch.setattr(matplotlib.figure.Figure, "savefig", spy)
+    (png,) = P.render_by_length(t, tmp_path / "bl.png")
+    assert png.exists() and len(figs) == 1
+    panels = [ax for ax in figs[0].axes if ax.get_visible()]
+    by_id = {g.eval_id: g for g in t.groups}
+    assert [ax.get_title(loc="left") for ax in panels] == [by_id["zebralogic@on"].label, by_id["quality@off"].label]
+    want = {(P.LINE_SOURCE, ":"), (P.LINE_RECEIVER, "--"), (P.LINE_MAP, "-"), (P.CHANCE_COLOR, "-")}
+    assert EVALS.evals["quality@off"].input == "long" and EVALS.evals["zebralogic@on"].input == "short"
+    for ax, qonly in zip(panels, (False, True), strict=True):   # receiver no-context: on the long-context eval
+        drawn = {(ln.get_color(), ln.get_linestyle()) for ln in ax.get_lines() if ln.get_linestyle() != "None"}
+        assert want | ({(P.LINE_QONLY, "--")} if qonly else set()) <= drawn and ax.get_ylim() == (0.0, 1.0) and ax.get_xscale() == "log"
+        assert (P.TRAINED_COLOR, "-.") in drawn                          # the trained-length marker, every panel
+    assert panels[0].get_xlim() == panels[1].get_xlim()                 # one shared x range
+    legend = {h.get_label(): (h.get_color(), h.get_linestyle()) for h in figs[0].legends[0].legend_handles}
+    assert legend["chance"] == (P.CHANCE_COLOR, "-") and legend["map (95% CI, n)"] == (P.LINE_MAP, "-")
+    roles = [next(r for r in P.LEGEND_ORDER if v[0] == {"source": P.LINE_SOURCE, "receiver": P.LINE_RECEIVER,
+                                                         "map": P.LINE_MAP, "qonly": P.LINE_QONLY,
+                                                         "chance": P.CHANCE_COLOR, "trained": P.TRAINED_COLOR}.get(r))
+             for v in legend.values()]
+    assert roles == ["source", "receiver", "map", "qonly", "chance", "trained"]    # the legend in LEGEND_ORDER
+    assert {v for k, v in legend.items() if k.endswith(" no-context")} == {(P.LINE_QONLY, "--")}
+    assert {v for k, v in legend.items() if k.endswith(" native")} == {(P.LINE_SOURCE, ":"), (P.LINE_RECEIVER, "--")}
 
 
 def test_lenient_segment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -673,15 +724,27 @@ def _bucket_table() -> object:
 
 def test_by_bucket_lines_follow_the_breakdown_table(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """The -bybucket figure: its CSV is the breakdown table's split rows; one panel per split eval, categories in
-    _category_rank order with n on the ticks, one line per arm in the table's arm order with the bar colours, and a
+    _category_rank order with n on the ticks, one line per arm in the table's arm order, and a
     gap (NaN, never 0) where an arm has no number for a category, each point's CI bar = its table CI, chance per
-    category; a plot without split evals writes nothing and removes a stale figure."""
+    category, line colours by arm (LINE_*, not the bar colours); a plot without split evals writes nothing and removes
+    a stale figure."""
     import dataclasses
     import math
 
     import matplotlib.axes
 
-    from kvt.analysis.plot import CHANCE_COLOR, by_bucket_path, draw_by_bucket, read_csv, render_by_bucket, table_rows
+    from kvt.analysis.plot import (
+        CHANCE_COLOR,
+        LINE_MAP,
+        LINE_QONLY,
+        LINE_RECEIVER,
+        LINE_SOURCE,
+        by_bucket_path,
+        draw_by_bucket,
+        read_csv,
+        render_by_bucket,
+        table_rows,
+    )
 
     t = _bucket_table()
     lines: list[tuple[str, list[float], str]] = []
@@ -713,11 +776,11 @@ def test_by_bucket_lines_follow_the_breakdown_table(tmp_path: Path, monkeypatch:
     assert ticks == [["0-16k\nn=12", "16k-64k\nn=9", "64k+\nn=7"],
                      ["small\nn=10", "medium\nn=10", "large\nn=10", "xlarge\nn=10"]]
     nan = math.nan
-    want = [("source native", [0.6, 0.4, 0.2], "black"), ("map sup1k", [0.7, nan, 0.3], "#80b9d8"),
-            ("receiver native", [0.8, 0.6, 0.4], "#0072B2"), ("receiver no-context", [0.1, 0.05, nan], "#404040"),
+    want = [("source native", [0.6, 0.4, 0.2], LINE_SOURCE), ("map sup1k", [0.7, nan, 0.3], LINE_MAP),
+            ("receiver native", [0.8, 0.6, 0.4], LINE_RECEIVER), ("receiver no-context", [0.1, 0.05, nan], LINE_QONLY),
             ("chance", [0.2, 0.25, 0.25], CHANCE_COLOR),
-            ("source native", [0.9, 0.7, 0.5, 0.3], "black"), ("map sup1k", [0.8, 0.6, 0.4, 0.2], "#80b9d8"),
-            ("receiver native", [0.95, 0.75, 0.55, 0.35], "#0072B2")]
+            ("source native", [0.9, 0.7, 0.5, 0.3], LINE_SOURCE), ("map sup1k", [0.8, 0.6, 0.4, 0.2], LINE_MAP),
+            ("receiver native", [0.95, 0.75, 0.55, 0.35], LINE_RECEIVER)]
     assert [(lab, col) for lab, _, col in lines] == [(lab, col) for lab, _, col in want]
     for (_, ys, _), (_, ws, _) in zip(lines, want, strict=True):
         assert [math.isnan(y) for y in ys] == [math.isnan(w) for w in ws]

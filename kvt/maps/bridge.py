@@ -344,6 +344,8 @@ def mapped_prefix(source: ModelAdapter, receiver: ModelAdapter, mapper: Mapper, 
             box = [_kept_mapped(part, mapper, receiver, map_dtype=map_dtype, chunk=map_chunk, cast=cast,
                                 start=start, total=total)]
             del part
+            box[0] = {k: [None if x is None else x.to(receiver.layer_devices[i]) for i, x in enumerate(per)]
+                      for k, per in box[0].items()}   # rows collect where the receiver holds them (host for a layout)
             if heads[0] is not None and start < heads[0].length:
                 _put_head(box[0], heads, positions[start:start + m])
             start += m

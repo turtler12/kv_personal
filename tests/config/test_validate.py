@@ -53,7 +53,8 @@ def test_eval_rules(tree: dict[str, object]) -> None:
     _fails(pair, R(job, evals=(*job.evals, "ghost")), tree, "unknown evals / datasets / suites")
     _fails(pair, R(job, n={"qmsum@on": 10}), tree, "'qmsum@on' is not one of the job's evals or datasets")
     assert _problems(pair, R(job, n={"quality": 10, "arc@off": 5}), tree) == []          # a dataset or an eval id
-    _fails(pair, R(job, natives={"qwen3-4b": "hf"}), tree, "without a pair backend")
+    assert _problems(pair, R(job, natives={"qwen3-4b": "hf"}), tree) == []               # overrides the pair's
+    _fails(pair, R(job, natives={"ghost": "hf"}), tree, "must be a known model")
 
 
 def test_arm_rules(tree: dict[str, object]) -> None:
@@ -151,6 +152,57 @@ def test_pipeline_rules(tree: dict[str, object]) -> None:
                        (R(pipe, plots=(*pipe.plots, orphan)), "is in no job")):
         with pytest.raises(s.ConfigError, match=match):
             check_pipeline(bad, **kw)   # type: ignore[arg-type]
+
+
+def test_job_natives_override_a_pair_model(tree: dict[str, object]) -> None:
+    """A job's ``natives`` may override the pair's backend of a pair model (reason4-gemma4-e4b: the 31B natives on a
+    vLLM server, hf key); the pair's other pipelines keep the pair's backend and keys; ``pair_refused`` and the
+    pipeline rule read the override."""
+    from kvt.config.keys import arm_fields
+    from kvt.config.validate import job_natives, pipeline_natives
+    from kvt.evals.arms import ArtifactRef, resolve_arms
+    from kvt.evals.base import BenchItem
+    from kvt.evals.lengths import pair_refused
+
+    name = "gemma-4-e4b__gemma-4-31b"
+    pair, job = _job("reason4-gemma4-e4b", name)
+    assert dict(job.natives) == {"gemma-4-31b": "vllm:gemma-4-31b-b300n"}
+    assert pair.backends.natives["gemma-4-31b"] == "openrouter:gemma4-31b-crusoe-bf16"
+    assert _problems(pair, job, tree) == []
+    _fails(pair, R(job, natives={"gemma-4-31b": "vllm:ghost"}), tree, "unknown backend")
+    _fails(pair, R(job, natives={"gemma-4-31b": "vllm:qwen3-4b-h200"}), tree, "standing for gemma-4-31b")
+
+    evals, eps, models = tree["evals"], tree["endpoints"], tree["models"]
+    spec = evals.evals["gsminf@on"]   # type: ignore[attr-defined]
+
+    def receiver_native(p: s.PairConfig, j: s.JobConfig) -> dict[str, object]:
+        refs = {m: ArtifactRef(key="k", digest="d") for m in j.maps}
+        arms = resolve_arms(p, j, spec, maps=refs, controls={}, endpoints=eps, evals=evals)   # type: ignore[arg-type]
+        return arm_fields(next(a for a in arms if a.label == "native:receiver"), models)   # type: ignore[arg-type]
+
+    assert receiver_native(pair, job)["backend"] == {"kind": "hf"}          # vLLM rows share the hf key
+    crusoe = {"kind": "openrouter", **eps["gemma4-31b-crusoe-bf16"].identity()}   # type: ignore[index]
+    shipped = L.pipeline_path("reason4-gemma4-e4b").parent
+    others = [f for f in sorted([*shipped.glob("*.toml"), *shipped.glob("archive/*.toml")])
+              if f.stem != "reason4-gemma4-e4b" and any(j.pair == name for j in L.load_pipeline(f).jobs)]
+    assert len(others) >= 4, others                # gemma4-e4b-tok, -n500, gemma4-natives, archive/gemma4-tad
+    for other in others:
+        o = L.load_pipeline(other)
+        for j in (j for j in o.jobs if j.pair == name):
+            p = L.load_pair(name, maps=j.maps)
+            assert job_natives(p, j) == dict(p.backends.natives), other
+            assert receiver_native(p, R(j, evals=("gsminf",), think=("on",)))["backend"] == crusoe, other
+
+    big = [BenchItem(id="big", doc="d", context="x" * 1_100_000, question="q", options=(), gold="[]")]
+    assert pair_refused(spec, big, pair, pair.backends.natives, eps) == {"big"}   # type: ignore[arg-type]
+    assert pair_refused(spec, big, pair, job_natives(pair, job), eps) == frozenset()   # type: ignore[arg-type]
+
+    pipe = L.load_pipeline(L.pipeline_path("reason4-gemma4-e4b"))
+    assert pipeline_natives(pair, pipe.jobs) == job_natives(pair, job)
+    kw = {"pairs": {name: pair}, **tree}
+    check_pipeline(pipe, **kw)   # type: ignore[arg-type]
+    with pytest.raises(s.ConfigError, match="differs from"):
+        check_pipeline(R(pipe, jobs=(*pipe.jobs, R(job, natives={}))), **kw)   # type: ignore[arg-type]
 
 
 def test_map_arm_names_a_job_map(tree: dict[str, object]) -> None:

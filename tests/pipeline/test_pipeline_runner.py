@@ -165,6 +165,22 @@ def test_oom_retries_at_once_with_half_the_memory(env: Path) -> None:
     assert led.ooms(keys["x"]) == 0                                     # cleared once done
 
 
+def test_steps_beside_a_vllm_server_leave_its_headroom(env: Path) -> None:
+    led = Ledger(env / "ledger.sqlite")
+    dag, keys = make_dag(env, {"a": {"gpus": 2, "plan": ["ok"]}}, led)
+    r = make_runner(env, dag, led, pipe(2))
+    r.served_probe = lambda: {0: 200.0}                                 # a live server holds GPU 0
+    assert drive(r) == EXIT_OK
+    assert float(runs(env)[0]["free_reserve"]) > 0
+    (env / "b").mkdir()
+    led2 = Ledger(env / "ledger2.sqlite")
+    dag2, _ = make_dag(env / "b", {"b": {"gpus": 1, "plan": ["ok"]}}, led2)
+    r2 = make_runner(env / "b", dag2, led2, pipe(1))
+    r2.served_probe = lambda: {}
+    assert drive(r2) == EXIT_OK
+    assert runs(env / "b")[0]["free_reserve"] is None                    # no server: nothing reserved
+
+
 def test_second_oom_widens_the_layout(env: Path) -> None:
     led = Ledger(env / "ledger.sqlite")
     dag, keys = make_dag(env, {"x": {"gpus": 1, "plan": ["oom", "oom", "ok"]}}, led)
@@ -191,6 +207,19 @@ def test_fresh_retries_forget_the_oom_state(env: Path) -> None:
     led.set_layout(keys["x"], 8, 8)                                     # widened on a bigger pod
     assert drive(make_runner(env, dag, led, pipe(1))) == EXIT_OK
     assert runs(env)[0]["mem_scale"] == "1.0" and led.layout(keys["x"]) is None
+
+
+def test_served_steps_widen_as_a_layer_split() -> None:
+    import types
+
+    from kvt.pipeline.runner import launch_res, served, wider
+
+    node = types.SimpleNamespace(spec=types.SimpleNamespace(args={"backend": "vllm:srv"}),
+                                 res=Resources(gpus=1, cpu_threads=8, host_ram_gb=32.0))
+    assert served(node) and not served(types.SimpleNamespace(spec=types.SimpleNamespace(args={"backend": "hf"})))
+    r = launch_res(node, (2, 2))                                   # an OOM-widened TP layout from an older runner
+    assert (r.gpus, r.tp) == (2, 1)
+    assert (wider(r, 4).gpus, wider(r, 4).tp) == (4, 1)              # widens again as a layer split
 
 
 def test_wider() -> None:

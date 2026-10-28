@@ -28,6 +28,8 @@ Category = Literal["definition", "numerics", "ops", "check", "style", "speed"]
 
 ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/models/qwen3_5_decode.py::SCRATCH": ("definition", "the decode page inactive rows write to (never read)"),
+    "kvt/models/mla_dsa.py::PADDED_ROWS": ("numerics", "routed rows up to which the B300 grouped-GEMM stand-in pads "
+                                                     "(one bmm) instead of looping per expert; same products"),
     "kvt/models/gqa.py::K_NORM_FLOOR": ("definition", "a post-RoPE key-norm weight below it is a numerical zero: its "
                                                       "key dim carries nothing and is 0 in the slot"),
     # ---- added by the fair-evals merge (2026-10-22) for constants other sessions put on lily (75d77c09, the
@@ -51,10 +53,13 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/analysis/plot.py::BUCKET_EDGES": ("style", "by-length start buckets (powers of two), plotted items only"),
     "kvt/analysis/plot.py::BY_LENGTH_MIN_N": ("style", "items per by-length point (smaller buckets merge or drop)"),
     "kvt/analysis/plot.py::MAX_WIDTH_IN": ("style", "width cap of the bar figure (inches)"),
+    "kvt/analysis/plot.py::LINE_COLS": ("style", "panels per row of the line plots (by-length, -bybucket)"),
     # ---- config
     "kvt/config/schema.py::SpeedConfig.rw_query_block": ("speed", "unused archived rwridge knob (pipeline digests)"),
     "kvt/config/schema.py::VllmServer.injection_min_ratio": ("check", "a mapped vLLM run fails when the server "
                                                              "injected less; serving only, never changes a row"),
+    "kvt/config/schema.py::RunnerRules.decode_floor_rows_per_min": ("ops", "kvt status alert threshold only"),
+    "kvt/config/schema.py::RunnerRules.decode_floor_after_s": ("ops", "kvt status alert grace only"),
     # ---- controls
     "kvt/controls/finetune.py::ACT_BYTES_PER_TOKEN_LAYER_DMODEL": (
         "numerics", "activation-size estimate for recompute 'auto' (memory only)"),

@@ -127,6 +127,7 @@ class ExportGenerator:
         """Export ``reqs`` (``sink`` is never called: rows come from a decode of the files)."""
         from kvt.dist import tp
         from kvt.engine.padded import by_prefix
+        from kvt.gen.vllm import file_name as vllm_file_name
 
         reqs = by_prefix([r for r in reqs if r.row_id not in done])
         (self.out / KV_DIR).mkdir(parents=True, exist_ok=True)
@@ -145,7 +146,7 @@ class ExportGenerator:
                 continue
             kv = None
             if cached:
-                name = file_name(r.prefix.key)
+                name = vllm_file_name(r.prefix.key)
                 path = self.out / KV_DIR / name
                 if name not in files:
                     est = self.plugin.file_bytes(self.receiver, r.prefix.length)
@@ -209,19 +210,6 @@ class ExportGenerator:
 
     def close(self) -> None:
         return None
-
-
-def file_name(key: str) -> str:
-    """The prefix file of document prefix ``key`` (one per document, :class:`kvt.gen.vllm.PrefixProducer` too)."""
-    return hashlib.sha256(key.encode()).hexdigest()[:24] + ".safetensors"
-
-
-def file_extra(path: Path) -> dict[str, str]:
-    """The ``extra`` record (``prefix``, ``revision``) of a prefix file any cache plugin wrote."""
-    from safetensors import safe_open
-
-    with safe_open(str(path), "pt") as f:
-        return dict(json.loads((f.metadata() or {}).get("extra") or "{}"))
 
 
 def _no_room(out: Path, need: int) -> str | None:

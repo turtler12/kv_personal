@@ -25,12 +25,13 @@ maps = ["sup1k_tok"]
 | `allow_paid` | false | needed for any OpenRouter step (answers / natives on an `openrouter:` backend, QMSum judge) |
 | `gpus` | `"auto"` | every visible GPU |
 | `retries`, `retry_backoff_s` | 3, `[60, 300, 900]` (globals) | step retries |
-| `[speed]` | all `"auto"` | speed-only knobs (`kvt.config.schema.SpeedConfig`), never keyed |
+| `[speed]` | all `"auto"` | speed-only knobs (`kvt.config.schema.SpeedConfig`), never keyed; `allow_slow` = slow paths a step may take (strict otherwise, `docs/FASTPATHS.md`) |
 | `[[jobs]] pair` | required | `configs/pairs/<src>__<rcv>.toml` |
 | `maps`, `controls` | none | recipe names from `configs/recipes.toml` |
 | `evals`, `think` | the pipeline's | per-job override |
 | `arms` | both natives, every map / control, `qonly:receiver` | `native:source\|receiver\|<model>`, `qonly:<model>`, `map:<name\|glob>`, `control:<name\|glob>` |
-| `natives` | none | backend per extra native model (`"hf"`, `"openrouter:<endpoint>"`, `"auto"`) |
+| `natives` | the pair's | backend per native model, extra or overriding the pair's `backends.natives` (`"hf"`, `"openrouter:<endpoint>"`, `"vllm:<server>"`, `"auto"`, `"fastest"`) |
+| `mapped`, `source_backend` | the pair's | mapped arms' decode / source prefill backend (`"hf"`, `"vllm:<server>"`, `"fastest"`) |
 | `n`, `n_all` | `full_n` | answered items per eval id / dataset, or for all evals |
 | `[[plots]] name, pairs` | one plot per pair | pairs drawn side by side (one source into several receivers = a ladder) |
 | `arms` (plot) | `["natives", "generic", "qonly"]` when defaulted | also `task`, `controls` |
@@ -126,6 +127,13 @@ A generation backend like `hf` / `openrouter`: `vllm:<server>` (a `configs/vllm.
 * A new model of a known cache family: its `configs/vllm.toml` entry (+ its HF `model_type` in the plugin's
   `model_types`), `heads`, then the gates (`kvt_vllm/gates/README.md`); a new family: one plugin module.
   Speed-only engine flags (MoE / attention backend, expert parallel) go in the entry's `engine_args`.
+* `"fastest"` (pair `backends.mapped` / `source` / `natives`, job `mapped` / `source_backend` / `natives`) resolves at
+  load, from configs alone, to the one `configs/vllm.toml` server of that model that fits the role (mapped: a
+  `kvt_vllm.arch` plugin for the receiver's adapter kind; source: a capturing plugin on a TP 1 server; natives: any
+  server), else `hf`; two fitting servers are an error (name one). Key-neutral (vLLM rows share the hf key); the
+  server must be up when the step runs. Unlike `"auto"` (OpenRouter pin, else hf) it never picks OpenRouter. `kvt run
+  P --plan` lists every generate-eval backend and `SLOWER:` hf ones `"fastest"` would move (also `kvt status` alerts).
+  A source map that reads a slot the plugin does not capture still fails at its step (`check_map`).
 * The cache is checked: a mapped step fails (`InjectionMissing`) when the server's `external_prefix_cache_hits_total`
   (`curl -s :<port>/metrics`) rose by less than `injection_min_ratio` (0.95) of its mapped prefix tokens, once after
   `inflight` replies and at the end. The plot flags a map near the receiver native on >= 3 evals (or above it).
@@ -148,6 +156,19 @@ A generation backend like `hf` / `openrouter`: `vllm:<server>` (a `configs/vllm.
   source's KV rows to the server's run dir after the prefill, and kvt maps them exactly as an HF capture
   (`kvt.gen.vllm_source.VllmSource`). The step must run on the server's host. Same keys; rows record
   `served.source_engine`. Gate first: `kvt_vllm/gates/README.md` "Source prefill on vLLM".
+* Exported prefixes (source and receiver servers each get the whole pod): `prefixes = "exported"` on a job (or
+  `backends.prefixes` on the pair) of a vLLM-decoded mapped arm; also automatic when its HF source does not fit
+  beside the server. The plan adds an `export` step per eval phase (`--plan`: `export ... [<server> DOWN]`, then
+  `eval ... [<server> up]`; same step keys, result keys and plan diff). The export loads the source alone (HF, tensor
+  parallel allowed, or its `source_backend` server, e.g. `glm4.7-flash-b300`) and writes each document's
+  mapped-prefix file to a local store: the server's `export_dir`, else the larger free of `/dev/shm/kvt_export` and
+  `$KVT_HOT/_hot/vllm_export` (never `/workspace`), read at run time. One batch fills the store (capped by
+  `export_gb`); its log line gives the planned batches. The eval step loads no source, sends each request with its
+  file and deletes it once its rows landed; leftovers go when the step ends, fails or stops (and at the next runner
+  start), with the GB freed in the step log. Rows left for a later batch: the runner requeues export then decode.
+  The runner switches the servers itself (`scripts/vllm_serve.sh stop|start`, stops before starts, never while a
+  running step needs the current state); `server_switched` events record each switch's seconds; a server that does
+  not come up fails the steps that need it. Smoke: `scripts/exportdec_smoke.sh`.
 
 ## Storage
 

@@ -141,7 +141,7 @@ def test_an_item_the_native_endpoint_refuses_is_skipped_for_every_arm() -> None:
     assert endpoint_refused(reg["quality@off"], items, orr) == frozenset()                   # choice: scored locally
     pair = load_pair("qwen3.5-4b__qwen3.8-27b")
     assert pair.backends.natives[pair.receiver] == "openrouter:qwen3.8-27b-deepinfra-bf16"
-    refused = pair_refused(spec, items, pair, eps)
+    refused = pair_refused(spec, items, pair, pair.backends.natives, eps)
     assert refused == {"i1"}
     fits = {it.id: ItemLength(0, 0, 10) for it in items}                   # within the token window in both models
     assert pair_walk([it.id for it in items], 2, 262144, [fits, fits], refused) == (["i0", "i2"], 1)
