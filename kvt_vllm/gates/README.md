@@ -142,5 +142,6 @@ Per prompt `gemma4_server.py` prints one line; `pass` = all of:
 
 Reported next to it (judge, don't gate): `identical_prefix` / `identical` / `*_dlogprob` of the injected decode vs
 vLLM's own native decode of the same prompt (kvt's HF rows differ from vLLM's by kernel rounding), and `vllm_vs_kvt`
-(per layer type, worst relative error of vLLM's own prefill rows vs kvt's; bf16 noise ~1e-2 expected).
+(per layer type, worst relative error of vLLM's own prefill rows vs kvt's HF rows; first H200 run: 0.12-0.21, while
+the greedy decodes agree with mean |dlogprob| ~0.01).
 A mapped arm then runs with `mapped = "vllm:gemma-4-31b-h200"` on its job (the heads stored in step 2 serve it).

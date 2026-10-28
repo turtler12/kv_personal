@@ -56,7 +56,8 @@ def main() -> int:
             del cache
         path = out / f"kvt{i}.safetensors"
         plugin.save(path, rows, extra={"doc": doc})
-        reqs.append({"i": i, "doc": doc, "prompt_ids": ids, "n_ctx": n_ctx, "kv": str(path)})
+        reqs.append({"i": i, "doc": doc, "prompt_ids": ids, "n_ctx": n_ctx, "kv": str(path),
+                     "sliding": list(adapter.lay.sliding)})
         print(json.dumps({"i": i, "doc": doc, "prompt": len(ids), "n_ctx": n_ctx}), flush=True)
     (out / "requests.json").write_text(json.dumps(reqs))
     return 0

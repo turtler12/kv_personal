@@ -28,25 +28,23 @@ def rows(f: Gemma4File, layer: int) -> tuple[torch.Tensor, torch.Tensor]:
     return f.kv(layer, slice(None), f.meta.first[layer], f.meta.n_ctx)
 
 
-def zeroed(src: Gemma4File, out: Path, which: str) -> Path:
-    """``src`` with the rows of its full (``which = "full"``) or sliding layers set to zero."""
-    full = max(f.shape(i)[1] for i in layers_of(src))
+def zeroed(src: Gemma4File, out: Path, which: str, sliding: set[int]) -> Path:
+    """``src`` with the rows of its full (``which = "full"``) or ``sliding`` layers set to zero."""
     k: list[torch.Tensor | None] = [None] * len(src.meta.first)
     v: list[torch.Tensor | None] = [None] * len(src.meta.first)
     for i in layers_of(src):
         a, b = rows(src, i)
-        hit = (a.shape[1] == full) == (which == "full")
+        hit = (i in sliding) == (which == "sliding")
         k[i], v[i] = (torch.zeros_like(a), torch.zeros_like(b)) if hit else (a, b)
     save_gemma4(out, k, v, n_ctx=src.meta.n_ctx, extra={"zeroed": which})
     return out
 
 
-def compare(ref: Gemma4File, got: Gemma4File) -> dict[str, Any]:
-    """Per layer type (by row count: full layers hold n_ctx rows): worst ||got - ref|| / ||ref|| of k and v, and
-    whether every row is bit-equal."""
+def compare(ref: Gemma4File, got: Gemma4File, sliding: set[int]) -> dict[str, Any]:
+    """Per layer type: worst ||got - ref|| / ||ref|| of k and v, and whether every row is bit-equal."""
     out: dict[str, Any] = {"bit_equal": True}
     for i in layers_of(ref):
-        kind = "full" if ref.shape(i)[1] == ref.meta.n_ctx else "sliding"
+        kind = "sliding" if i in sliding else "full"
         if got.meta.first[i] != ref.meta.first[i]:
             raise ValueError(f"layer {i}: rows from {got.meta.first[i]} vs {ref.meta.first[i]}")
         for name, a, b in zip(("k", "v"), rows(got, i), rows(ref, i), strict=True):
@@ -73,7 +71,7 @@ def main() -> int:
     d, base = Path(a.dir), f"http://127.0.0.1:{a.port}"
     out = []
     for r in json.loads((d / "requests.json").read_text()):
-        i, n = r["i"], r["n_ctx"]
+        i, n, sliding = r["i"], r["n_ctx"], set(r["sliding"])
         kv = {"kvt_n_ctx": n, "kvt_row": f"gate/{i}"}
         nat = complete(base, a.model, r["prompt_ids"], a.tokens, {"kvt_dump": str(d / f"vllm{i}.safetensors"),
                                                                   "kvt_dump_n": n})
@@ -83,7 +81,7 @@ def main() -> int:
         c1 = counter(base)
         kvt = Gemma4File(r["kv"])
         zero = {w: complete(base, a.model, r["prompt_ids"], a.tokens,
-                            {**kv, "kvt_kv": str(zeroed(kvt, d / f"zero_{w}{i}.safetensors", w))})
+                            {**kv, "kvt_kv": str(zeroed(kvt, d / f"zero_{w}{i}.safetensors", w, sliding))})
                 for w in ("full", "sliding")}
         same = agree(nat, inj)
         k = min(len(nat["lp"]), len(inj["lp"]), same)
@@ -94,8 +92,8 @@ def main() -> int:
                "counter_delta": c1 - c0, "zero_full_agree": agree(zero["full"], inj),
                "zero_sliding_agree": agree(zero["sliding"], inj), "native_s": round(nat["s"], 2),
                "injected_s": round(inj["s"], 2),
-               "injected_readback": compare(kvt, Gemma4File(d / f"inj{i}.safetensors")),
-               "vllm_vs_kvt": compare(kvt, Gemma4File(d / f"vllm{i}.safetensors"))}
+               "injected_readback": compare(kvt, Gemma4File(d / f"inj{i}.safetensors"), sliding),
+               "vllm_vs_kvt": compare(kvt, Gemma4File(d / f"vllm{i}.safetensors"), sliding)}
         rec["pass"] = (rec["counter_delta"] == n and rec["injected_readback"]["bit_equal"]
                        and rec["zero_full_agree"] < same and rec["zero_sliding_agree"] < same)
         print(json.dumps(rec), flush=True)
