@@ -531,8 +531,8 @@ class ReldepthRidgeConfig(_Config):
     (recurrent-state slots full); a slot -> r mapping = exactly those slots; None = off."""
     target_basis: Literal["pca", "joint", "query"] = field(default="pca", metadata=KEY_NEUTRAL)
     """``pca``: one basis per (slot, layer) from the moments' target Gram. ``joint``: one basis per receiver layer over
-    the named slots that read the same inputs (MLA-like latent; a slot with its own inputs keeps its own ``pca``
-    basis), from the receiver's own slots over the first ``target_basis_docs`` train docs (every token)."""
+    the named slots that read the same inputs (MLA-like latent; a slot with its own inputs gets its own), from the
+    receiver's own slots over the first ``target_basis_docs`` train docs (every token)."""
     target_basis_docs: int = field(default=16, metadata=KEY_NEUTRAL)
 
     def _check(self) -> None:

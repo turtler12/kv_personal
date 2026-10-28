@@ -390,7 +390,7 @@ def _solve(cfg: ReldepthRidgeConfig, ctx: Stage1Context, *, every_choice: bool) 
     if cfg.target_basis == "joint":
         if any(s in reduced for s in auto):
             raise NotImplementedError("reldepth_ridge: target_basis 'joint' with intercept 'auto' on a reduced slot")
-        base, groups_rec = _fold_joint(base, reduced, ctx, int(cfg.target_basis_docs), m, energy)
+        base, groups_rec = _fold_joint(base, reduced, ctx, int(cfg.target_basis_docs), energy)
         with_icpt = base
     rec: dict[str, object] = {"kind": ReldepthRidge.kind, "nu": cfg.nu, "center": cfg.center,
                               "bands": band_record(bands, ctx.routing, ctx.groups, tgt),
@@ -427,21 +427,29 @@ def _joint_groups(base: list[SlotLayerMap], reduced: Mapping[str, int]) -> list[
     return list(out.values())
 
 
-def joint_grams(tgt: object, docs: list, want: Mapping[int, tuple[str, ...]], free: Mapping[str, Tensor], *,
-                chunk: int = 8192) -> dict[int, Tensor]:
-    """Per receiver layer id the fp32 sum of z z^T, z = the ``want[layer]`` slots' ``free`` dims concatenated, over
-    every token of ``docs`` (the receiver's own capture; slots are indexed by layer id)."""
-    acc: dict[int, Tensor] = {}
-    for d in docs:
-        ids = torch.as_tensor(list(d.ids), dtype=torch.long)[None].to(tgt.input_device)   # type: ignore[attr-defined]
-        with torch.no_grad():
-            for piece in tgt.capture_chunks(ids, stride=1, chunk=chunk):           # type: ignore[attr-defined]
-                for layer, names in want.items():
-                    z = torch.cat([piece[n][layer][..., free[n].to(piece[n][layer].device)] for n in names], -1)
-                    z = z.reshape(-1, z.shape[-1]).float()
-                    g = z.T @ z
-                    acc[layer] = acc[layer] + g if layer in acc else g
-                del piece
+def joint_grams(tgt: object, docs: list, want: list[tuple[int, tuple[str, ...]]], free: Mapping[str, Tensor], *,
+                chunk: int = 8192) -> dict[tuple[int, tuple[str, ...]], Tensor]:
+    """Per (receiver layer id, slots) the fp32 sum of z z^T, z = those slots' ``free`` dims concatenated, over every
+    token of ``docs`` (the receiver's own capture; slots are indexed by layer id)."""
+    acc: dict[tuple[int, tuple[str, ...]], Tensor] = {}
+    rec = getattr(tgt, "record_inputs", None)
+    if rec is False:
+        tgt.record_inputs = True                                                    # type: ignore[attr-defined]
+    try:
+        for d in docs:
+            ids = torch.as_tensor(list(d.ids), dtype=torch.long)[None].to(tgt.input_device)  # type: ignore[attr-defined]
+            with torch.no_grad():
+                for piece in tgt.capture_chunks(ids, stride=1, chunk=chunk):       # type: ignore[attr-defined]
+                    for key in want:
+                        layer, names = key
+                        z = torch.cat([piece[n][layer][..., free[n].to(piece[n][layer].device)] for n in names], -1)
+                        z = z.reshape(-1, z.shape[-1]).float()
+                        g = z.T @ z
+                        acc[key] = acc[key] + g if key in acc else g
+                    del piece
+    finally:
+        if rec is False:
+            tgt.record_inputs = False                                               # type: ignore[attr-defined]
     return acc
 
 
@@ -478,10 +486,10 @@ def joint_fold(maps: list[tuple[Tensor, Tensor | None]], frees: list[Tensor], G:
     return out, float(vals[-k:].sum()), float(vals.sum()), k
 
 
-def _fold_joint(base: list[SlotLayerMap], reduced: Mapping[str, int], ctx: Stage1Context, n_docs: int, m: object,
+def _fold_joint(base: list[SlotLayerMap], reduced: Mapping[str, int], ctx: Stage1Context, n_docs: int,
                 energy: dict[tuple[str, int], tuple[float, float]]) -> tuple[list[SlotLayerMap], list[dict[str, object]]]:
-    """``base`` with each (layer, inputs) group of reduced slots folded onto one joint rank-r basis of the receiver's
-    own slots (RoPE dims full rank); a one-slot group uses its moments' target Gram (``pca``)."""
+    """``base`` with each (layer, inputs) group of reduced slots folded onto one rank-r basis of the receiver's own
+    slots over its first ``n_docs`` train docs (RoPE dims full rank)."""
     tgt = ctx.tgt_cache
     out = list(base)
     groups = _joint_groups(base, reduced)
@@ -491,38 +499,27 @@ def _fold_joint(base: list[SlotLayerMap], reduced: Mapping[str, int], ctx: Stage
             raise ValueError(f"reldepth_ridge: joint group {[base[i].target_slot for i in g]} of layer "
                              f"{base[g[0]].target_layer} needs one r, got {sorted(rs)}")
     free = {s: ~rope_dims(tgt.slot(s)) for s in reduced}
-    multi = {base[g[0]].target_layer: tuple(base[i].target_slot for i in g) for g in groups if len(g) > 1}
-    grams: dict[int, Tensor] = {}
-    if multi:
-        _, rcv = ctx.models()
-        docs = list(ctx.docs().train)[:n_docs]
-        t0 = time.perf_counter()
-        grams = joint_grams(rcv, docs, multi, free)
-        ctx.log(f"reldepth_ridge: joint target Grams of {len(multi)} layers over {len(docs)} docs in "
-                f"{time.perf_counter() - t0:.0f}s")
+    groups = [g for g in groups if sum(int(free[base[i].target_slot].sum()) for i in g)]   # full-RoPE: untouched
+    want = [(base[g[0]].target_layer, tuple(base[i].target_slot for i in g)) for g in groups]
+    _, rcv = ctx.models()
+    docs = list(ctx.docs().train)[:n_docs]
+    t0 = time.perf_counter()
+    grams = joint_grams(rcv, docs, want, free)
+    ctx.log(f"reldepth_ridge: target Grams of {len(want)} (layer, slots) groups over {len(docs)} docs in "
+            f"{time.perf_counter() - t0:.0f}s")
     rec: list[dict[str, object]] = []
-    for g in groups:
+    for g, key in zip(groups, want, strict=True):
         lms = [base[i] for i in g]
-        layer, names, r = lms[0].target_layer, [lm.target_slot for lm in lms], reduced[lms[0].target_slot]
-        if len(g) == 1:
-            gm = m.group_of(ctx.routing[names[0]][0])                                       # type: ignore[attr-defined]
-            if gm.yy_block is None:
-                raise ValueError("reldepth_ridge: target_rank needs moments with the target Gram (target_cov)")
-            yy = gm.yy_block[names[0]][tgt.slot(names[0]).layers.index(layer)]
-            P, kept, total = target_projector(yy.to(_solve_device(yy.device, 4 * yy.numel())),
-                                              rope_dims(tgt.slot(names[0])), r)
-            energy[(names[0], layer)] = (kept, total)
-            W, _, ym = project_targets((lms[0].W, None, lms[0].y_mean), P)
-            out[g[0]] = replace(lms[0], W=W, y_mean=ym)
-            continue
-        G = grams.pop(layer)
+        layer, names = key
+        r = reduced[names[0]]
+        G = grams.pop(key)
         frees = [free[n] for n in names]
         folded, kept, total, k = joint_fold([(lm.W, lm.y_mean) for lm in lms], frees, G, r)
         widths = [int(f.sum()) for f in frees]
         for i, lm, n, w, (Wn, yn) in zip(g, lms, names, widths, folded, strict=True):
             out[i] = replace(lm, W=Wn, y_mean=yn)
             energy[(n, layer)] = (kept * w / sum(widths), total * w / sum(widths))
-        rec.append({"layer": layer, "slots": names, "rank": k, "dims": sum(widths),
+        rec.append({"layer": layer, "slots": list(names), "rank": k, "dims": sum(widths),
                     "energy_kept": kept / total if total > 0 else 1.0})
         del G
     return out, rec

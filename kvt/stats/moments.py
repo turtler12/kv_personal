@@ -304,6 +304,29 @@ def plan_for(speed: SpeedConfig, groups: tuple[FeatureGroup, ...], route: Routin
     return single_plan(groups, route, tgt, target_cov=target_cov, device=dev)
 
 
+MMAP_ENV = "KVT_MOMENTS_MMAP"
+"""A local directory: host-resident moment sums live in file-backed mappings there (reclaimable page cache, not
+anonymous memory), for hosts whose RAM limit is below the sums; speed-only, sums unchanged."""
+
+
+def _zeros(shape: tuple[int, ...], device: torch.device) -> Tensor:
+    """float64 zeros on ``device``; on the host file-backed under ``$KVT_MOMENTS_MMAP`` when set."""
+    import os
+    import uuid
+
+    where = os.environ.get(MMAP_ENV)
+    if device.type != "cpu" or not where:
+        return torch.zeros(shape, dtype=torch.float64, device=device)
+    n = math.prod(shape)
+    path = Path(where) / f"moments-{os.getpid()}-{uuid.uuid4().hex[:8]}.f64"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "wb") as f:
+        f.truncate(8 * n)                                   # sparse: reads as zeros
+    t = torch.from_file(str(path), shared=True, size=n, dtype=torch.float64).view(shape)
+    path.unlink()                                           # the mapping keeps the inode alive until freed
+    return t
+
+
 @functools.cache
 def _adder() -> ThreadPoolExecutor:
     """The thread that adds staged blocks into host-resident sums, so the GPU sums the next block meanwhile."""
@@ -370,8 +393,7 @@ class MomentAccumulator:
                 q = len(sl.layers) * sl.width
                 self.ys[g.name][s] = torch.zeros(q, **f64)
                 self.yy_diag[g.name][s] = torch.zeros(q, **f64)
-        self.parts = {p: torch.zeros(p.shape, dtype=torch.float64, device=self._dev(p))
-                      for p in plan.mine(self.rank)}
+        self.parts = {p: _zeros(p.shape, self._dev(p)) for p in plan.mine(self.rank)}
         # the whole layout's matrices by name
         self.G: dict[str, Tensor] = {}
         self.C: dict[str, dict[str, Tensor]] = {g.name: {} for g in self.groups}

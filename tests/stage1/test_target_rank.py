@@ -157,10 +157,25 @@ def test_joint_grams_sum_the_concatenated_free_dims(tmp_path: Path) -> None:
     docs = docset(2, 1)
     k, v = tgt.cache.slot("k"), tgt.cache.slot("v")
     free = {"k": ~rope_dims(k), "v": ~rope_dims(v)}
-    got = joint_grams(tgt, list(docs.train), {0: ("k", "v")}, free, chunk=8)
-    want = torch.zeros_like(got[0])
+    got = joint_grams(tgt, list(docs.train), [(0, ("k", "v"))], free, chunk=8)[(0, ("k", "v"))]
+    want = torch.zeros_like(got)
     for d in docs.train:
         s = tgt.capture_slots(torch.tensor([list(d.ids)]))
         z = torch.cat([s["k"][0][..., free["k"]], s["v"][0][..., free["v"]]], -1).reshape(-1, int(want.shape[0]))
         want += z.float().T @ z.float()
-    assert torch.allclose(got[0], want, rtol=1e-4, atol=1e-3)
+    assert torch.allclose(got, want, rtol=1e-4, atol=1e-3)
+
+
+def test_joint_basis_needs_no_target_cov_and_caps_each_group(tmp_path: Path) -> None:
+    src, tgt = gqa_pair()
+    ctx = context(src, tgt, docset(4, 2), tmp_path, target_cov=False)
+    cfg = replace(CFG, target_rank={"k": 1, "v": 1}, target_basis="joint", target_basis_docs=2)
+    assert not target_cov(cfg) and target_cov(replace(CFG, target_rank=2))
+    canon = _solve(CFG, ctx, every_choice=False)
+    low = _solve(cfg, ctx, every_choice=False)
+    groups = low.rec["target_rank"]["joint"]["groups"]                          # type: ignore[index]
+    assert {tuple(g["slots"]) for g in groups} == {("v",)}       # k is full-RoPE here; k, v read different inputs
+    for a, b in zip(canon.base, low.base, strict=True):
+        rope = rope_dims(tgt.cache.slot(a.target_slot))
+        assert torch.allclose(a.W[:, rope], b.W[:, rope], rtol=1e-5, atol=1e-6)
+        assert int(torch.linalg.matrix_rank(b.W[:, ~rope].double(), rtol=1e-5)) <= 1
