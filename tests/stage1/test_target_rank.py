@@ -15,7 +15,7 @@ from kvt.config.keys import plain
 from kvt.config.schema import ConfigError, DocSetConfig, ReldepthRidgeConfig
 from kvt.maps.artifact import SlotMap
 from kvt.methods.base import target_cov
-from kvt.methods.reldepth_ridge import _solve, project_targets, rope_dims, target_projector
+from kvt.methods.reldepth_ridge import _solve, joint_fold, joint_grams, project_targets, rope_dims, target_projector
 from kvt.models.base import RopeSpec, Slot
 
 DOCS = DocSetConfig(source="pool", name="test", families={}, n_train=4, n_select=2, context_len=44, stride=2,
@@ -134,3 +134,33 @@ def test_slot_mapping_reduces_exactly_the_named_slots(tmp_path: Path) -> None:
         else:
             rope = rope_dims(tgt.cache.slot(pick))
             assert int(torch.linalg.matrix_rank(b.W[:, ~rope].double(), rtol=1e-5)) <= 1
+
+
+def test_joint_fold_is_one_rank_r_code_over_the_concatenated_slots() -> None:
+    g = torch.Generator().manual_seed(1)
+    z = torch.randn(300, 9, generator=g, dtype=torch.float64) * torch.linspace(4, 0.1, 9, dtype=torch.float64)
+    G = z.T @ z
+    f1 = torch.tensor([True, True, False, True, True])           # dim 2 = a RoPE dim, kept full
+    f2 = torch.ones(5, dtype=torch.bool)
+    W1, W2 = torch.randn(6, 5, generator=g), torch.randn(6, 5, generator=g)
+    [(o1, y1), (o2, y2)], kept, total, k = joint_fold([(W1, None), (W2, None)], [f1, f2], G, 3)
+    assert k == 3 and y1 is None and y2 is None and 0 < kept <= total
+    assert torch.equal(o1[:, 2], W1[:, 2])
+    joint = torch.cat([o1[:, f1], o2[:, f2]], 1).double()
+    assert int(torch.linalg.matrix_rank(joint, rtol=1e-5)) <= 3
+    full, *_ = joint_fold([(W1, None), (W2, None)], [f1, f2], G, 9)
+    assert torch.allclose(full[0][0], W1, atol=1e-5) and torch.allclose(full[1][0], W2, atol=1e-5)
+
+
+def test_joint_grams_sum_the_concatenated_free_dims(tmp_path: Path) -> None:
+    _, tgt = gqa_pair()
+    docs = docset(2, 1)
+    k, v = tgt.cache.slot("k"), tgt.cache.slot("v")
+    free = {"k": ~rope_dims(k), "v": ~rope_dims(v)}
+    got = joint_grams(tgt, list(docs.train), {0: ("k", "v")}, free, chunk=8)
+    want = torch.zeros_like(got[0])
+    for d in docs.train:
+        s = tgt.capture_slots(torch.tensor([list(d.ids)]))
+        z = torch.cat([s["k"][0][..., free["k"]], s["v"][0][..., free["v"]]], -1).reshape(-1, int(want.shape[0]))
+        want += z.float().T @ z.float()
+    assert torch.allclose(got[0], want, rtol=1e-4, atol=1e-3)

@@ -1,9 +1,11 @@
-"""Reduced-rank receiver targets without a map: per mapped slot the energy dims of the receiver's own target Gram
-(the stage-1 moments' ``yy_block``, the basis ``stage1.target_rank`` uses), and the ceiling KL(native || native slots
-projected to rank r) on a map's stage-2 held-out rows. ``predrank``: energy dims of a map's W and its predictions.
+"""Reduced-rank receiver targets without a map. ``ceiling``: energy dims of the receiver's own mapped slots (per slot
+and per-layer joint, RoPE dims of k kept apart) over stage-1 train docs, then KL(native || native slots projected to
+rank r) on a map's stage-2 held-out rows. ``predrank``: energy dims of a map's W and of its predictions.
 
-    python scripts/lowrank_ceiling.py ceiling --pair P --ref RUN_KEY --recipe R [--rows 40] [--configs SPEC ...]
-    python scripts/lowrank_ceiling.py predrank --pair P --ref RUN_KEY [--docs 8]
+    python scripts/lowrank_ceiling.py ceiling --pair P --ref RUN_KEY --out F [--rows 30] [--configs SPEC ...]
+    python scripts/lowrank_ceiling.py predrank --pair P --ref RUN_KEY --out F [--docs 8]
+SPEC: 'full' | items joined by ',': '<slot>=r' (per-slot basis), 'Jd=r' (joint over a DeltaNet layer's q_pre k_pre
+v_pre a b), 'Ja=r' (joint over an attention layer's non-RoPE k + v).
 """
 
 from __future__ import annotations
@@ -21,99 +23,175 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import proxy_score as ps  # noqa: E402
 
 SRC_DIMS = {"qwen3.5-4b": 214528}
+JOINT = {"Jd": ("q_pre", "k_pre", "v_pre", "a", "b"), "Ja": ("k", "v")}
+DEFAULT_CONFIGS = ["full", "k=128", "k=256", "v=256", "v=512", "q_pre=512", "k_pre=512", "v_pre=1024", "v_pre=2048",
+                   "Jd=1024", "Jd=2048", "Jd=3072", "Jd=4096", "Jd=5120", "Ja=512", "Ja=1024",
+                   "k=256,v=512,q_pre=1024,k_pre=1024,v_pre=2048", "k=256,v=512,Jd=2048", "Ja=1024,Jd=2048"]
 
 
 def parse_cfg(spec: str) -> dict[str, int]:
-    """'k=256,v=256' -> {'k': 256, 'v': 256}; 'full' -> {}."""
     if spec in ("full", "ident"):
         return {}
     return {k: int(v) for k, v in (p.split("=") for p in spec.split(","))}
 
 
-def read_grams(path: Path, slots: dict[str, Any]) -> dict[str, torch.Tensor]:
-    """slot -> [layers, w, w] fp64 target Gram (``yy_block``) from a stats file, read tensor by tensor."""
-    from safetensors import safe_open
-
-    out: dict[str, torch.Tensor] = {}
-    with safe_open(str(path), framework="pt", device="cpu") as f:
-        for k in f.keys():
-            parts = k.split(".")
-            if len(parts) == 3 and parts[1] == "yy_block" and parts[2] in slots and parts[2] not in out:
-                out[parts[2]] = f.get_tensor(k)
-    return out
-
-
-def spectra(grams: dict[str, torch.Tensor], tgt_cache: Any, keep: int, device: str) -> tuple[dict, dict]:
-    """(report, bases): per slot / layer energy dims (all dims, and the non-RoPE dims the basis reduces) and the top
-    ``keep`` eigenvectors (float32, descending) of the non-RoPE block."""
+def free_dims(slot: Any) -> torch.Tensor:
     from kvt.methods.reldepth_ridge import rope_dims
 
-    rep: dict[str, Any] = {}
-    bases: dict[str, list[tuple[torch.Tensor, torch.Tensor]]] = {}
-    for name, yy in grams.items():
-        slot = tgt_cache.slot(name)
-        rope = rope_dims(slot).to(device)
-        free = (~rope).nonzero().squeeze(1)
-        per, bl = [], []
-        for i in range(yy.shape[0]):
-            m = yy[i].to(device, torch.float64)
-            m = 0.5 * (m + m.T)
-            full = ps.energy_dims(torch.linalg.eigvalsh(m))
-            vals, vecs = torch.linalg.eigh(m[free[:, None], free[None, :]])
-            vals, vecs = vals.flip(0), vecs.flip(1)
-            red = ps.energy_dims(vals)
-            share = {f"top{r}": float(vals[:r].clamp(min=0).sum() / vals.clamp(min=0).sum())
-                     for r in (32, 64, 128, 256, 512, 1024, 2048) if r < free.numel()}
-            per.append({"layer": slot.layers[i], **{f"all_{k}": v for k, v in full.items()},
-                        **{f"free_{k}": v for k, v in red.items()}, **share})
-            bl.append((free, vecs[:, :keep].float().contiguous()))
-            del m, vals, vecs
-        n = len(per)
-        rep[name] = {"width": slot.width, "layers": n, "rope_dims": int(rope.sum()), "free_dims": int(free.numel()),
-                     **{k: sum(p[k] for p in per) / n for k in per[0] if k != "layer"}, "per_layer": per}
-        bases[name] = bl
-    return rep, bases
+    return ~rope_dims(slot)
 
 
-def projector(bases: dict[str, list[tuple[torch.Tensor, torch.Tensor]]], cfg: dict[str, int]) -> Any:
-    """A slots -> slots callable: each slot of ``cfg`` projected onto its top-r non-RoPE basis per layer."""
+class Bases:
+    """Per (group, layer id): (slot names, free-dim masks, top eigenvectors desc [D, keep]) of the joint free-dim
+    Gram; per-slot bases are their slot's diagonal block."""
+
+    def __init__(self) -> None:
+        self.joint: dict[tuple[str, int], tuple[tuple[str, ...], list[torch.Tensor], torch.Tensor]] = {}
+        self.slot: dict[tuple[str, int], tuple[torch.Tensor, torch.Tensor]] = {}
+
+
+def grams(tgt: Any, docs: list, cache: Any, chunk: int) -> dict[int, tuple[tuple[str, ...], torch.Tensor]]:
+    """Per layer id: (slot names, fp32 Gram of all mapped slots' dims concatenated) over every token of ``docs``."""
+    names_at: dict[int, tuple[str, ...]] = {}
+    for s in cache.mapped_slots:
+        for layer in s.layers:
+            names_at[layer] = (*names_at.get(layer, ()), s.name)
+    acc: dict[int, torch.Tensor] = {}
+    with torch.no_grad():
+        for j, d in enumerate(docs):
+            ids = torch.as_tensor(list(d.ids), dtype=torch.long)[None].to(tgt.input_device)
+            for piece in tgt.capture_chunks(ids, stride=1, chunk=chunk):
+                for layer, names in names_at.items():
+                    z = torch.cat([piece[n][layer] for n in names], -1)
+                    z = z.reshape(-1, z.shape[-1]).float()
+                    g = z.T @ z
+                    acc[layer] = acc[layer] + g if layer in acc else g
+                del piece
+            ps.log(f"gram doc {j + 1}/{len(docs)}")
+    return {layer: (names_at[layer], acc[layer]) for layer in acc}
+
+
+def spectra(gr: dict[int, tuple[tuple[str, ...], torch.Tensor]], cache: Any, keep: int) -> tuple[dict, Bases]:
+    """Energy dims per slot (all dims; free dims), per-layer joint (all mapped dims; free dims), and the bases."""
+    rep: dict[str, dict[str, list]] = {"slot_all": {}, "slot_free": {}, "joint_all": {}, "joint_free": {}}
+    b = Bases()
+    for layer, (names, G) in sorted(gr.items()):
+        G = G.double()
+        G = 0.5 * (G + G.T)
+        widths = [cache.slot(n).width for n in names]
+        frees = [free_dims(cache.slot(n)).to(G.device) for n in names]
+        offs = [sum(widths[:i]) for i in range(len(names))]
+        rep["joint_all"].setdefault("+".join(names), []).append(
+            {"layer": layer, "width": sum(widths), **ps.energy_dims(torch.linalg.eigvalsh(G))})
+        idx = torch.cat([torch.arange(o, o + w, device=G.device)[f] for o, w, f in zip(offs, widths, frees, strict=True)])
+        Gf = G[idx[:, None], idx[None, :]]
+        vals, vecs = torch.linalg.eigh(Gf)
+        vals, vecs = vals.flip(0), vecs.flip(1)
+        rep["joint_free"].setdefault("+".join(names), []).append(
+            {"layer": layer, "width": int(idx.numel()), **ps.energy_dims(vals),
+             **{f"share{r}": float(vals[:r].clamp(min=0).sum() / vals.clamp(min=0).sum())
+                for r in (256, 512, 1024, 2048, 3072, 4096, 5120) if r < idx.numel()}})
+        grp = next((g for g, ns in JOINT.items() if set(ns) == set(names)), None)
+        if grp is not None:
+            b.joint[(grp, layer)] = (names, [f.cpu() for f in frees], vecs[:, :keep].float().contiguous())
+        for n, o, w, f in zip(names, offs, widths, frees, strict=True):
+            blk = G[o:o + w, o:o + w]
+            rep["slot_all"].setdefault(n, []).append({"layer": layer, "width": w,
+                                                      **ps.energy_dims(torch.linalg.eigvalsh(blk))})
+            fb = blk[f][:, f]
+            v2, u2 = torch.linalg.eigh(fb)
+            v2, u2 = v2.flip(0), u2.flip(1)
+            rep["slot_free"].setdefault(n, []).append({"layer": layer, "width": int(f.sum()), **ps.energy_dims(v2)})
+            b.slot[(n, layer)] = (f.cpu(), u2[:, :min(keep, u2.shape[1])].float().contiguous())
+        del G, Gf, vecs
+    summ = {kind: {n: {"layers": len(v), "width": v[0]["width"],
+                       **{k: round(sum(p[k] for p in v) / len(v), 1) for k in v[0] if k not in ("layer", "width")}}
+                   for n, v in d.items()} for kind, d in rep.items()}
+    return {"summary": summ, "layers": rep}, b
+
+
+def projector(b: Bases, cfg: dict[str, int], dev: str) -> Any:
+    """slots -> slots: the slots of ``cfg`` projected onto their per-slot or joint top-r basis (free dims only)."""
+
+    def proj(z: torch.Tensor, U: torch.Tensor, r: int) -> torch.Tensor:
+        u = U[:, :r]
+        return (z @ u) @ u.T
 
     def run(slots: dict[str, list]) -> dict[str, list]:
-        out = dict(slots)
-        for name, r in cfg.items():
-            new = []
-            for x, (free, U) in zip(slots[name], bases[name], strict=True):
-                if x is None:
-                    new.append(None)
-                    continue
-                y = x.float().clone()
-                u = U[:, :r]
-                xf = y[..., free]
-                y[..., free] = (xf @ u) @ u.T
-                new.append(y.to(x.dtype))
-            out[name] = new
+        # host-held slots -> device (one copy per call); projected layers replace their copy in place
+        out = {k: [None if x is None else x.to(dev, non_blocking=True) for x in v] for k, v in slots.items()}
+        slots = out
+        for key, r in cfg.items():
+            if key in JOINT:
+                for (grp, layer), (names, frees, U) in b.joint.items():
+                    if grp != key:
+                        continue
+                    xs = [slots[n][layer] for n in names]
+                    fs = [f.to(xs[0].device) for f in frees]
+                    z = torch.cat([x.float()[..., f] for x, f in zip(xs, fs, strict=True)], -1)
+                    zp = proj(z, U, r)
+                    a = 0
+                    for n, x, f in zip(names, xs, fs, strict=True):
+                        y = x.float().clone()
+                        w = int(f.sum())
+                        y[..., f] = zp[..., a:a + w]
+                        a += w
+                        out[n][layer] = y.to(x.dtype)
+                    del z, zp
+            else:
+                for (n, layer), (f, U) in b.slot.items():
+                    if n != key:
+                        continue
+                    x = slots[n][layer]
+                    f = f.to(x.device)
+                    y = x.float().clone()
+                    y[..., f] = proj(y[..., f], U, r)
+                    out[n][layer] = y.to(x.dtype)
         return out
 
     return run
 
 
-def eff_dims(tgt_cache: Any, cfg: dict[str, int], rope: dict[str, int]) -> int:
-    """Per-token values the map must predict: r (+ RoPE dims) where compressed, full width elsewhere."""
+def eff_dims(cache: Any, cfg: dict[str, int]) -> int:
+    """Per-token values the map must predict: the code r (+ the RoPE dims kept full) where compressed, else width."""
     tot = 0
-    for s in tgt_cache.mapped_slots:
-        w = min(s.width, rope.get(s.name, 0) + cfg[s.name]) if s.name in cfg else s.width
+    joint_slots = {n: g for g in cfg if g in JOINT for n in JOINT[g]}
+    for s in cache.mapped_slots:
+        rope = int((~free_dims(s)).sum())
+        if s.name in joint_slots:
+            continue
+        w = min(s.width, rope + cfg[s.name]) if s.name in cfg else s.width
         tot += w * len(s.layers)
+    for g in (g for g in cfg if g in JOINT):
+        sl = [cache.slot(n) for n in JOINT[g]]
+        rope = sum(int((~free_dims(s)).sum()) for s in sl)
+        free = sum(int(free_dims(s).sum()) for s in sl)
+        tot += (rope + min(cfg[g], free)) * len(sl[0].layers)
     return tot
+
+
+def summary(rows: list[dict], labels: list[str], cfgs: list[dict], cache: Any, src: int | None) -> dict:
+    import numpy as np
+
+    bt = ps.boot(rows)
+    out = {}
+    for lab, c in zip(labels, cfgs, strict=True):
+        d = eff_dims(cache, c)
+        out[lab] = {"n": len(rows), "kl": bt.mean_vec(np.array([r["kl"][lab] for r in rows])).to_json(),
+                    "dnll": bt.mean_vec(np.array([r["nll"][lab] - r["nll"]["native"] for r in rows])).to_json(),
+                    "dims": d, "expansion": d / src if src else None}
+    return out
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("mode", choices=("ceiling", "predrank"))
     ap.add_argument("--pair", required=True)
-    ap.add_argument("--ref", required=True, help="map run key whose stage-2 held-out rows are scored")
-    ap.add_argument("--recipe", help="a target_rank recipe: its stats key holds yy_block")
-    ap.add_argument("--rows", type=int, default=40)
+    ap.add_argument("--ref", required=True, help="map run key: its stage-1 docs (Grams) and stage-2 held-out rows")
+    ap.add_argument("--rows", type=int, default=30)
     ap.add_argument("--configs", nargs="*", default=None)
+    ap.add_argument("--gram-docs", type=int, default=16)
+    ap.add_argument("--chunk", type=int, default=8192)
     ap.add_argument("--docs", type=int, default=8)
     ap.add_argument("--doc-tokens", type=int, default=8192)
     ap.add_argument("--device", default="cuda:0")
@@ -125,11 +203,10 @@ def main(argv: list[str] | None = None) -> int:
     from kvt.fit import config_context, fit_inputs, stage2_data
     from kvt.models import registry
     from kvt.models.base import Placement
-    from kvt.models.chat import seq_prefix_ids
     from kvt.models.registry import cache_spec
 
     rec = json.loads(paths.hot(paths.map_record_rel(a.pair, a.ref)).read_text())
-    ctx = config_context((a.pair,), maps=tuple(x for x in (a.recipe,) if x))
+    ctx = config_context((a.pair,))
     pair = ctx.pairs[a.pair]
     name = ps.recorded_map(ctx, a.pair, rec)
     fi = ps.with_record_answers(fit_inputs(ctx, a.pair, name), rec, False)
@@ -139,8 +216,9 @@ def main(argv: list[str] | None = None) -> int:
     dev = a.device
 
     if a.mode == "predrank":
-        # energy dims of the map's W (singular values) and of its predictions on stage-1 select docs, vs native
         from safetensors import safe_open
+
+        from kvt.maps import bridge
 
         mp = paths.hot(paths.map_file_rel(a.pair, a.ref))
         wrep: dict[str, list] = {}
@@ -150,21 +228,23 @@ def main(argv: list[str] | None = None) -> int:
                     continue
                 W = f.get_tensor(k).to(dev, torch.float32)
                 s = torch.linalg.svdvals(W)
-                wrep.setdefault(k, []).append({"shape": list(W.shape), **ps.energy_dims(s.double() ** 2)})
+                slot = k.split(".")[1]
+                wrep.setdefault(slot, []).append({"key": k, "shape": list(W.shape), **ps.energy_dims(s.double() ** 2)})
                 del W
-        out["W"] = wrep
+        out["W"] = {sl: {"n": len(v), "shape": v[0]["shape"],
+                         **{t: sum(p[t] for p in v) / len(v) for t in ("d90", "d95", "d99")}} for sl, v in wrep.items()}
+        out["W_layers"] = wrep
         ps.write(outp, out)
+        ps.log(json.dumps(out["W"], indent=1))
         loaded = ps.load_pair_models(ctx, pair, a.ref, rec["digest"], "bf16", (dev,))
         src, tgt, mapper = loaded.source, loaded.decoder, loaded.slot_map
         names = {s.name for s in tgt.cache.mapped_slots}
         docs = [tuple(d.ids[:a.doc_tokens]) for d in list(fi.docs.select)[:a.docs]]
         mom: dict[tuple[str, str, int], torch.Tensor] = {}
-        from kvt.maps import bridge
-
         with torch.no_grad():
             for ids in docs:
-                x = ps._ids(ids, src.input_device)
-                pred = bridge.map_slots(bridge.source_slots(src, x), mapper, map_dtype=torch.bfloat16)
+                pred = bridge.map_slots(bridge.source_slots(src, ps._ids(ids, src.input_device)), mapper,
+                                        map_dtype=torch.bfloat16)
                 with ps.recording(tgt):
                     nat = tgt.capture_slots(ps._ids(ids, tgt.input_device))
                 for kind, sl in (("pred", pred), ("native", nat)):
@@ -190,53 +270,51 @@ def main(argv: list[str] | None = None) -> int:
         ps.log(json.dumps(out["pred_rank"], indent=1))
         return 0
 
-    # ---- ceiling
-    rfi = fit_inputs(ctx, a.pair, a.recipe)
-    spath = paths.hot(paths.stats_moments_rel(a.pair, rfi.stats_key))
+    cfgs_s = a.configs or DEFAULT_CONFIGS
+    cfgs = [parse_cfg(c) for c in cfgs_s]
+    keep = max(r for c in cfgs for r in c.values())
+    tgt = registry.load(ctx.models[pair.receiver], Placement((dev,)), speed=SpeedConfig())
     t0 = time.time()
-    grams = read_grams(spath, {s.name: s for s in tcache.mapped_slots})
-    ps.log(f"yy_block read in {time.time() - t0:.0f}s: {sorted(grams)} from {spath}")
-    cfgs = [parse_cfg(c) for c in (a.configs or ["full"])]
-    keep = max([2048, *(r for c in cfgs for r in c.values())])
-    rep, bases = spectra(grams, tcache, keep, dev)
-    del grams
-    rope = {k: v["rope_dims"] for k, v in rep.items()}
-    out["stats_key"] = rfi.stats_key
-    out["spectra"] = {k: {kk: vv for kk, vv in v.items() if kk != "per_layer"} for k, v in rep.items()}
-    out["spectra_layers"] = {k: v["per_layer"] for k, v in rep.items()}
+    docs = list(fi.docs.train)[:a.gram_docs]
+    with ps.recording(tgt):
+        gr = grams(tgt, docs, tcache, a.chunk)
+    rep, b = spectra(gr, tcache, keep)
+    del gr
+    torch.cuda.empty_cache()
     src_dims = SRC_DIMS.get(pair.source)
-    out["receiver_dims"] = eff_dims(tcache, {}, rope)
+    out.update({"gram_docs": len(docs), "gram_tokens": sum(len(d.ids) for d in docs), "spectra": rep["summary"],
+                "spectra_layers": rep["layers"], "receiver_dims": eff_dims(tcache, {}), "source_dims": src_dims,
+                "gram_seconds": round(time.time() - t0, 1)})
     ps.write(outp, out)
-    ps.log(json.dumps(out["spectra"], indent=1))
+    ps.log(json.dumps(rep["summary"], indent=1))
     if a.rows <= 0:
         return 0
 
-    tgt = registry.load(ctx.models[pair.receiver], Placement((dev,)), speed=SpeedConfig())
-    tok = ctx.tokenizer(pair.receiver)
-    seq_prefix = seq_prefix_ids(ctx.models[pair.receiver], tok)
-    data = stage2_data(fi)
-    exs = list(data.heldout)[:a.rows]
     from kvt.maps import bridge
     from kvt.models.base import sdpa_no_cudnn
 
+    data = stage2_data(fi)
+    exs = list(data.heldout)[:a.rows]
     names = {s.name for s in tgt.cache.mapped_slots}
     rows: list[dict[str, Any]] = []
     labels = [",".join(f"{k}={v}" for k, v in c.items()) or "full" for c in cfgs]
     t1 = time.time()
     for j, ex in enumerate(exs):
-        r_idx = [i for i, b in enumerate(ex.mask) if b]
+        r_idx = [i for i, m in enumerate(ex.mask) if m]
         with torch.no_grad(), sdpa_no_cudnn():
             native = ps.native_logits(tgt, ex.prefix, ex.cont)
             with ps.recording(tgt):
                 got = tgt.to_slots(tgt.prefill(ps._ids(ex.prefix, tgt.input_device), logits_to_keep=1).cache)
-            slots = {k: v for k, v in got.items() if k in names}
+            slots = {k: [None if x is None else torch.empty(x.shape, dtype=x.dtype, pin_memory=True).copy_(x)
+                         for x in v] for k, v in got.items() if k in names}
             del got
+            torch.cuda.empty_cache()
             heads = bridge.HeadRows(slots=bridge.native_head_slots(tgt, ex.prefix[:ex.head]),
                                     length=ex.head) if ex.head else None
             row: dict[str, Any] = {"id": ex.id, "group": ex.group, "prefix": len(ex.prefix), "kl": {}, "nll": {}}
             row["nll"]["native"] = ps.mean(ps.nll_rows(native, ex.cont, r_idx))
             for lab, c in zip(labels, cfgs, strict=True):
-                cache = bridge.mapped_cache(slots, projector(bases, c), tgt,
+                cache = bridge.mapped_cache(slots, projector(b, c, dev), tgt,
                                             positions=torch.arange(len(ex.prefix), device=tgt.input_device),
                                             map_dtype=None, frozen=False, head=heads)
                 lg = ps.cont_logits(tgt, cache, len(ex.prefix), ex.cont)
@@ -248,25 +326,12 @@ def main(argv: list[str] | None = None) -> int:
         torch.cuda.empty_cache()
         rows.append(row)
         ps.log(f"row {j + 1}/{len(exs)} prefix {len(ex.prefix)} ({time.time() - t1:.0f}s): "
-               + " ".join(f"{k} {v:.4f}" for k, v in row["kl"].items()))
+               + " ".join(f"{k}:{v:.4f}" for k, v in row["kl"].items()))
         out["rows"] = rows
-        out["summary"] = summary(rows, labels, cfgs, tcache, rope, src_dims)
+        out["summary"] = summary(rows, labels, cfgs, tcache, src_dims)
         ps.write(outp, out)
     ps.log(json.dumps(out["summary"], indent=1))
     return 0
-
-
-def summary(rows: list[dict], labels: list[str], cfgs: list[dict], tcache: Any, rope: dict, src: int | None) -> dict:
-    import numpy as np
-
-    b = ps.boot(rows)
-    out = {}
-    for lab, c in zip(labels, cfgs, strict=True):
-        d = eff_dims(tcache, c, rope)
-        out[lab] = {"n": len(rows), "kl": b.mean_vec(np.array([r["kl"][lab] for r in rows])).to_json(),
-                    "dnll": b.mean_vec(np.array([r["nll"][lab] - r["nll"]["native"] for r in rows])).to_json(),
-                    "dims": d, "expansion": d / src if src else None}
-    return out
 
 
 if __name__ == "__main__":

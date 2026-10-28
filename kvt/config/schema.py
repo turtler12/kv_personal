@@ -529,7 +529,11 @@ class ReldepthRidgeConfig(_Config):
     """Reduced-rank targets: each (slot, layer) predicted inside a rank-r basis of the receiver's own targets, RoPE
     dims kept full rank (``kvt.methods.reldepth_ridge.target_projector``). An int = r for every attention slot
     (recurrent-state slots full); a slot -> r mapping = exactly those slots; None = off."""
-    target_basis: Literal["pca", "query"] = field(default="pca", metadata=KEY_NEUTRAL)
+    target_basis: Literal["pca", "joint", "query"] = field(default="pca", metadata=KEY_NEUTRAL)
+    """``pca``: one basis per (slot, layer) from the moments' target Gram. ``joint``: one basis per receiver layer over
+    the named slots that read the same inputs (MLA-like latent; a slot with its own inputs keeps its own ``pca``
+    basis), from the receiver's own slots over the first ``target_basis_docs`` train docs (every token)."""
+    target_basis_docs: int = field(default=16, metadata=KEY_NEUTRAL)
 
     def _check(self) -> None:
         self._require(self.nu >= 1 and self.lam > 0, "nu >= 1, lam > 0")
@@ -540,6 +544,9 @@ class ReldepthRidgeConfig(_Config):
         self._require((tr is None or bool(ranks)) and all(isinstance(r, int) and r >= 1 for r in ranks),
                       "target_rank: an int >= 1, a non-empty slot -> int >= 1 mapping, or unset")
         self._require(self.target_rank is not None or self.target_basis == "pca", "target_basis needs target_rank")
+        self._require(self.target_basis_docs >= 1, "target_basis_docs >= 1")
+        self._require(self.target_basis != "joint" or isinstance(self.target_rank, Mapping),
+                      "target_basis 'joint' needs a slot -> r target_rank (one r per layer's joint code)")
         self._require(self.target_rank is None or self.k_gain == "none",
                       "k_gain rescales key heads after the solve, off the target_rank basis: use one of the two")
         if self.target_basis == "query":
