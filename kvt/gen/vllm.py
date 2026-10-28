@@ -126,8 +126,8 @@ class _Doc:
 @dataclass
 class PrefixProducer:
     """Builds each document's prefix file, in request order, at most ``cap`` bytes (the plugin's ``file_bytes``)
-    ahead of the decode (a lone larger document still builds). Every TP rank builds the same documents in the same order; only the
-    ``write`` rank writes, waits for room and deletes, and nothing ever reads the directory back."""
+    ahead of the decode (a lone larger document still builds). Every TP rank builds the same documents in the same
+    order; only the ``write`` rank writes, waits for room and deletes, and nothing ever reads the directory back."""
 
     receiver: ModelAdapter | None
     out: Path
