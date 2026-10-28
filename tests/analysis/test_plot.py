@@ -526,10 +526,15 @@ def test_by_length_one_panel_per_eval_arm_colours(tmp_path: Path, monkeypatch: p
     for ax, qonly in zip(panels, (False, True), strict=True):   # receiver no-context: on the long-context eval
         drawn = {(ln.get_color(), ln.get_linestyle()) for ln in ax.get_lines() if ln.get_linestyle() != "None"}
         assert want | ({(P.LINE_QONLY, "--")} if qonly else set()) <= drawn and ax.get_ylim() == (0.0, 1.0) and ax.get_xscale() == "log"
-        assert any(tx.get_text().startswith(" map trained <= ") for tx in ax.texts)
+        assert (P.TRAINED_COLOR, "-.") in drawn                          # the trained-length marker, every panel
     assert panels[0].get_xlim() == panels[1].get_xlim()                 # one shared x range
     legend = {h.get_label(): (h.get_color(), h.get_linestyle()) for h in figs[0].legends[0].legend_handles}
     assert legend["chance"] == (P.CHANCE_COLOR, "-") and legend["map (95% CI, n)"] == (P.LINE_MAP, "-")
+    roles = [next(r for r in P.LEGEND_ORDER if v[0] == {"source": P.LINE_SOURCE, "receiver": P.LINE_RECEIVER,
+                                                         "map": P.LINE_MAP, "qonly": P.LINE_QONLY,
+                                                         "chance": P.CHANCE_COLOR, "trained": P.TRAINED_COLOR}.get(r))
+             for v in legend.values()]
+    assert roles == ["source", "receiver", "map", "qonly", "chance", "trained"]    # the legend in LEGEND_ORDER
     assert {v for k, v in legend.items() if k.endswith(" no-context")} == {(P.LINE_QONLY, "--")}
     assert {v for k, v in legend.items() if k.endswith(" native")} == {(P.LINE_SOURCE, ":"), (P.LINE_RECEIVER, "--")}
 
