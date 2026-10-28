@@ -25,12 +25,13 @@ maps = ["sup1k_tok"]
 | `allow_paid` | false | needed for any OpenRouter step (answers / natives on an `openrouter:` backend, QMSum judge) |
 | `gpus` | `"auto"` | every visible GPU |
 | `retries`, `retry_backoff_s` | 3, `[60, 300, 900]` (globals) | step retries |
-| `[speed]` | all `"auto"` | speed-only knobs (`kvt.config.schema.SpeedConfig`), never keyed |
+| `[speed]` | all `"auto"` | speed-only knobs (`kvt.config.schema.SpeedConfig`), never keyed; `allow_slow` = slow paths a step may take (strict otherwise, `docs/FASTPATHS.md`) |
 | `[[jobs]] pair` | required | `configs/pairs/<src>__<rcv>.toml` |
 | `maps`, `controls` | none | recipe names from `configs/recipes.toml` |
 | `evals`, `think` | the pipeline's | per-job override |
 | `arms` | both natives, every map / control, `qonly:receiver` | `native:source\|receiver\|<model>`, `qonly:<model>`, `map:<name\|glob>`, `control:<name\|glob>` |
-| `natives` | none | backend per extra native model (`"hf"`, `"openrouter:<endpoint>"`, `"auto"`) |
+| `natives` | none | backend per extra native model (`"hf"`, `"openrouter:<endpoint>"`, `"vllm:<server>"`, `"auto"`, `"fastest"`) |
+| `mapped`, `source_backend` | the pair's | mapped arms' decode / source prefill backend (`"hf"`, `"vllm:<server>"`, `"fastest"`) |
 | `n`, `n_all` | `full_n` | answered items per eval id / dataset, or for all evals |
 | `[[plots]] name, pairs` | one plot per pair | pairs drawn side by side (one source into several receivers = a ladder) |
 | `arms` (plot) | `["natives", "generic", "qonly"]` when defaulted | also `task`, `controls` |
@@ -126,6 +127,13 @@ A generation backend like `hf` / `openrouter`: `vllm:<server>` (a `configs/vllm.
 * A new model of a known cache family: its `configs/vllm.toml` entry (+ its HF `model_type` in the plugin's
   `model_types`), `heads`, then the gates (`kvt_vllm/gates/README.md`); a new family: one plugin module.
   Speed-only engine flags (MoE / attention backend, expert parallel) go in the entry's `engine_args`.
+* `"fastest"` (pair `backends.mapped` / `source` / `natives`, job `mapped` / `source_backend` / `natives`) resolves at
+  load, from configs alone, to the one `configs/vllm.toml` server of that model that fits the role (mapped: a
+  `kvt_vllm.arch` plugin for the receiver's adapter kind; source: a capturing plugin on a TP 1 server; natives: any
+  server), else `hf`; two fitting servers are an error (name one). Key-neutral (vLLM rows share the hf key); the
+  server must be up when the step runs. Unlike `"auto"` (OpenRouter pin, else hf) it never picks OpenRouter. `kvt run
+  P --plan` lists every generate-eval backend and `SLOWER:` hf ones `"fastest"` would move (also `kvt status` alerts).
+  A source map that reads a slot the plugin does not capture still fails at its step (`check_map`).
 * The cache is checked: a mapped step fails (`InjectionMissing`) when the server's `external_prefix_cache_hits_total`
   (`curl -s :<port>/metrics`) rose by less than `injection_min_ratio` (0.95) of its mapped prefix tokens, once after
   `inflight` replies and at the end. The plot flags a map near the receiver native on >= 3 evals (or above it).
