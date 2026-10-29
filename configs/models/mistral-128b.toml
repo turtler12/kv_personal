@@ -1,5 +1,7 @@
 # Mistral-Medium-3.5-128B (text model of Mistral3ForConditionalGeneration): GQA 8 x 128, yarn RoPE; FP8 -> bf16.
 label = "Mistral-Medium-3.5-128B"
+# OpenRouter endpoint (Mistral, configs/openrouter.toml): backends "auto" runs answers + natives there.
+openrouter = "mistral-128b-mistral"
 hf_id = "mistralai/Mistral-Medium-3.5-128B"
 revision = "22b2b868a15677cfa6061277ed2f653d1349a9ab"
 adapter = "gqa"

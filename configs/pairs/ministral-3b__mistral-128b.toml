@@ -11,4 +11,5 @@ prompts = "generic-selfstudy-v4-mistral-128b"
 [backends]
 # "auto" = the model card's pinned OpenRouter endpoint, else local hf; choice evals always score natives on hf.
 answers = "auto"
-natives = { "ministral-3b" = "auto", "mistral-128b" = "auto" }
+# Ministral-3B natives local: its OpenRouter endpoint caps at 131k, under the 262k window
+natives = { "ministral-3b" = "hf", "mistral-128b" = "auto" }

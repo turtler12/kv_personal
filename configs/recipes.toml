@@ -98,6 +98,9 @@ preset = "kvlingo-smoke"
 [maps.smoke_tok]                # vs smoke: + token features
 preset = "kvlingo-smoke"
 override = { "stage1.token_features" = "embed_t_tm1" }
+[maps.smoke_s1]                 # vs smoke: stage 1 only (no stage-2 answers; keeps a paid-answers pair unpaid)
+preset = "kvlingo-smoke"
+override = { "stage2" = "none" }
 
 [controls.lora_smoke]           # QuALITY: ZebraLogic has no task pool any more
 preset = "lora-r3"

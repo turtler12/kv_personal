@@ -68,21 +68,25 @@ def test_method_preset_loads(preset: str, task: str | None) -> None:
 def test_endpoints() -> None:
     eps = load_endpoints()
     assert sorted(eps) == ["gemma4-31b-crusoe-bf16", "glm4.7-flash-novita-bf16", "glm4.7-flash-venice-fp8",
-                           "glm5.3-zai-fp8", "qmsum-judge-gemini-2.5-flash", "qwen3.8-27b-deepinfra-bf16"]
+                           "glm5.3-zai-fp8", "mistral-128b-mistral", "qmsum-judge-gemini-2.5-flash",
+                           "qwen3.8-27b-deepinfra-bf16"]
     pin = eps["glm5.3-zai-fp8"]
     assert (pin.model, pin.slug, pin.provider, pin.quantization, dict(pin.reasoning), pin.effort) == (
         "glm5.3", "z-ai/glm-5.3", "z-ai", "fp8", {}, "max")
     # DECISIONS #23: both GLMs think always; the reasoning text comes back (the judge excludes it); Gemma 4 and
     # Qwen3.8 toggle
-    assert all(e.thinking_modes == ("on",) for n, e in eps.items() if not n.startswith(("gemma4", "qwen3.8")))
+    assert all(e.thinking_modes == ("on",) for n, e in eps.items()
+               if not n.startswith(("gemma4", "qwen3.8", "mistral")))
+    assert eps["mistral-128b-mistral"].thinking_modes == ("off",)   # Mistral-Medium-3.5 never thinks
     gemma = eps["gemma4-31b-crusoe-bf16"]
     assert (gemma.model, gemma.slug, gemma.provider, gemma.quantization, gemma.thinking_modes) == (
         "gemma-4-31b", "google/gemma-4-31b-it", "crusoe", "bf16", ("on", "off"))
-    assert [n for n, e in eps.items() if e.reasoning_returned != "full"] == ["qmsum-judge-gemini-2.5-flash"]
+    assert sorted(n for n, e in eps.items() if e.reasoning_returned != "full") == ["mistral-128b-mistral",
+                                                                                   "qmsum-judge-gemini-2.5-flash"]
     reask = load_globals().reask      # shared by every endpoint (old or_native)
     assert reask.empty_accept_from == 3 and (reask.cut_extra, reask.cut_rounds) == (64, 3)
     # old or_native LIMITED_ENDPOINTS: z-ai/fp8 is new-account limited (LIMITED_RPM 18); the others are not
-    assert [eps[n].rpm for n in sorted(eps)] == [600, 600, 600, 18, 600, 600]
+    assert [eps[n].rpm for n in sorted(eps)] == [600, 600, 600, 18, 120, 600, 600]
     models = set(_stems("models"))
     assert {e.model for e in eps.values() if e.model is not None} <= models
     judge = eps["qmsum-judge-gemini-2.5-flash"]
@@ -336,8 +340,12 @@ def test_method_smoke_pair_and_smoke_pipeline() -> None:
         ids = job.eval_ids(reg)
         assert len(ids) == 2, job
         assert all(reg.evals[e].scorer is None or SCORERS[reg.evals[e].scorer].endpoint is None for e in ids)
-        b = pairs[job.pair].backends
-        assert b.answers == "hf" and set(b.natives.values()) == {"hf"}, job.pair   # nothing paid
+        from kvt.config.validate import job_natives
+
+        pair = pairs[job.pair]
+        assert set(job_natives(pair, job).values()) == {"hf"}, job.pair   # nothing paid: natives local
+        staged = [m for m in job.maps if getattr(pair.maps[m].method, "stage2", None) is not None]
+        assert not staged or pair.backends.answers == "hf", job.pair      # and no paid stage-2 answers
 
 
 # ------------------------------------------------------------------------------------------------- R1 refactor

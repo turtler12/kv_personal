@@ -88,3 +88,19 @@ rpm = 600
 workers = 24
 context = 262144
 chars_per_token = 3.8
+
+# Mistral-Medium-3.5-128B answers + natives: only Mistral itself serves it (quantization not listed, so "unknown");
+# the endpoint takes no top_k (dropped; temperature / top_p / seed apply). Never thinks. Gate: 262k context.
+["mistral-128b-mistral"]
+model = "mistral-128b"
+slug = "mistralai/mistral-medium-3-5"
+provider = "mistral"
+quantization = "unknown"
+reasoning = {}
+effort = "none"
+thinking_modes = ["off"]
+reasoning_returned = "none"
+rpm = 120
+workers = 16
+context = 262144
+chars_per_token = 3.8

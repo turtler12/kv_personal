@@ -3,7 +3,7 @@
 evals = ["deveval", "ruler", "mrcr", "locomo", "arc_chat", "quality_chat", "longbench2_chat", "math500", "zebralogic@off"]
 think = ["off"]
 pass = "screen"
-allow_paid = false  # answers + natives on local hf (no Mistral endpoint pinned in configs/openrouter.toml)
+allow_paid = true   # Mistral-128B answers + natives on its OpenRouter endpoint; Ministral-3B natives on local hf
 
 [[jobs]]
 pair = "ministral-3b__mistral-128b"

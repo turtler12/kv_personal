@@ -14,9 +14,10 @@ arms = ["native:source", "map:smoke", "native:receiver", "qonly:receiver"]
 
 [[jobs]]
 pair = "ministral-3b__mistral-128b"
-maps = ["smoke"]
+maps = ["smoke_s1"]               # stage 1 only: the pair's answers are on OpenRouter (paid)
+natives = { "mistral-128b" = "hf" }
 evals = ["quality", "zebralogic"]
-arms = ["native:source", "map:smoke", "native:receiver"]
+arms = ["native:source", "map:smoke_s1", "native:receiver"]
 
 [[jobs]]
 pair = "qwen3-0.6b__qwen3-1.7b"

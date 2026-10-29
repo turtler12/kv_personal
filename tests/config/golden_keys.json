@@ -1860,6 +1860,12 @@
     "run_key": "5ca5e3ae6c7837a9",
     "task": null
    },
+   "smoke_s1": {
+    "evals": "selection",
+    "method": "916e93c312e1f35e",
+    "run_key": "ef49a604207c1286",
+    "task": null
+   },
    "smoke_tok": {
     "evals": "selection",
     "method": "e0a0fa7b2c35df29",
@@ -2238,6 +2244,12 @@
     "evals": "selection",
     "method": "5883de74fd2410e0",
     "run_key": "ead2d5468f590082",
+    "task": null
+   },
+   "smoke_s1": {
+    "evals": "selection",
+    "method": "916e93c312e1f35e",
+    "run_key": "212a98708cfa6768",
     "task": null
    },
    "smoke_tok": {
@@ -2620,6 +2632,12 @@
     "run_key": "98e2ef5db380c9d8",
     "task": null
    },
+   "smoke_s1": {
+    "evals": "selection",
+    "method": "02e980219e562770",
+    "run_key": "b3a0b53f94d38dc7",
+    "task": null
+   },
    "smoke_tok": {
     "evals": "selection",
     "method": "252516ab0e60087e",
@@ -2998,6 +3016,12 @@
     "evals": "selection",
     "method": "575b37813ab18678",
     "run_key": "f1d6b7b829b5ab43",
+    "task": null
+   },
+   "smoke_s1": {
+    "evals": "selection",
+    "method": "c725531d7c805349",
+    "run_key": "1d97502816e1ff23",
     "task": null
    },
    "smoke_tok": {
@@ -3380,6 +3404,12 @@
     "run_key": "ee0244192fdfbf75",
     "task": null
    },
+   "smoke_s1": {
+    "evals": "selection",
+    "method": "bdbbec8cc199a8af",
+    "run_key": "a65f51ff6aec9a9e",
+    "task": null
+   },
    "smoke_tok": {
     "evals": "selection",
     "method": "5953b2af4fe79aff",
@@ -3758,6 +3788,12 @@
     "evals": "selection",
     "method": "4dde7f12a647e568",
     "run_key": "18ada0b16eeedb95",
+    "task": null
+   },
+   "smoke_s1": {
+    "evals": "selection",
+    "method": "bdbbec8cc199a8af",
+    "run_key": "c7ce34b66ff88855",
     "task": null
    },
    "smoke_tok": {
@@ -4140,6 +4176,12 @@
     "run_key": "246eb01b7613c722",
     "task": null
    },
+   "smoke_s1": {
+    "evals": "selection",
+    "method": "bdbbec8cc199a8af",
+    "run_key": "13d3c604d272bb4c",
+    "task": null
+   },
    "smoke_tok": {
     "evals": "selection",
     "method": "5953b2af4fe79aff",
@@ -4518,6 +4560,12 @@
     "evals": "selection",
     "method": "4dde7f12a647e568",
     "run_key": "95e34eab2c856623",
+    "task": null
+   },
+   "smoke_s1": {
+    "evals": "selection",
+    "method": "bdbbec8cc199a8af",
+    "run_key": "bb75ef9644966a0b",
     "task": null
    },
    "smoke_tok": {
@@ -4900,6 +4948,12 @@
     "run_key": "a720749e8fd2138e",
     "task": null
    },
+   "smoke_s1": {
+    "evals": "selection",
+    "method": "bdbbec8cc199a8af",
+    "run_key": "5f5315efd79bb5a1",
+    "task": null
+   },
    "smoke_tok": {
     "evals": "selection",
     "method": "5953b2af4fe79aff",
@@ -5278,6 +5332,12 @@
     "evals": "selection",
     "method": "4dde7f12a647e568",
     "run_key": "4067bb27d9ea96da",
+    "task": null
+   },
+   "smoke_s1": {
+    "evals": "selection",
+    "method": "bdbbec8cc199a8af",
+    "run_key": "f28c4dc3f7c066ae",
     "task": null
    },
    "smoke_tok": {
@@ -5660,6 +5720,12 @@
     "run_key": "7b89419c94a5673c",
     "task": null
    },
+   "smoke_s1": {
+    "evals": "selection",
+    "method": "bdbbec8cc199a8af",
+    "run_key": "3bb952731a639d05",
+    "task": null
+   },
    "smoke_tok": {
     "evals": "selection",
     "method": "5953b2af4fe79aff",
@@ -6038,6 +6104,12 @@
     "evals": "selection",
     "method": "4dde7f12a647e568",
     "run_key": "109580bcd8a62631",
+    "task": null
+   },
+   "smoke_s1": {
+    "evals": "selection",
+    "method": "bdbbec8cc199a8af",
+    "run_key": "ad394cfbf0197d39",
     "task": null
    },
    "smoke_tok": {
@@ -6420,6 +6492,12 @@
     "run_key": "8d5084047e3d76f8",
     "task": null
    },
+   "smoke_s1": {
+    "evals": "selection",
+    "method": "49bbad93220d9a91",
+    "run_key": "ce6d374351f8e662",
+    "task": null
+   },
    "smoke_tok": {
     "evals": "selection",
     "method": "5a77eb26da60d0d5",
@@ -6798,6 +6876,12 @@
     "evals": "selection",
     "method": "eb7955654637423e",
     "run_key": "1c97e6605e1873ed",
+    "task": null
+   },
+   "smoke_s1": {
+    "evals": "selection",
+    "method": "49bbad93220d9a91",
+    "run_key": "b8ce8ece9addc3ee",
     "task": null
    },
    "smoke_tok": {
@@ -7180,6 +7264,12 @@
     "run_key": "c53721bd1bd3db56",
     "task": null
    },
+   "smoke_s1": {
+    "evals": "selection",
+    "method": "49bbad93220d9a91",
+    "run_key": "c22cbf845b38f086",
+    "task": null
+   },
    "smoke_tok": {
     "evals": "selection",
     "method": "5a77eb26da60d0d5",
@@ -7558,6 +7648,12 @@
     "evals": "selection",
     "method": "eb7955654637423e",
     "run_key": "a4af9510816a1e12",
+    "task": null
+   },
+   "smoke_s1": {
+    "evals": "selection",
+    "method": "49bbad93220d9a91",
+    "run_key": "8a2311cbd25739d8",
     "task": null
    },
    "smoke_tok": {
@@ -7940,6 +8036,12 @@
     "run_key": "3013ebeaab17f90b",
     "task": null
    },
+   "smoke_s1": {
+    "evals": "selection",
+    "method": "71b6a142805a8ada",
+    "run_key": "397d618f2ca80b8d",
+    "task": null
+   },
    "smoke_tok": {
     "evals": "selection",
     "method": "03d17c0ec2c756cc",
@@ -8318,6 +8420,12 @@
     "evals": "selection",
     "method": "0f8e555a3e8b2433",
     "run_key": "880641b4942bed85",
+    "task": null
+   },
+   "smoke_s1": {
+    "evals": "selection",
+    "method": "71b6a142805a8ada",
+    "run_key": "88a574593591b688",
     "task": null
    },
    "smoke_tok": {
@@ -8711,7 +8819,7 @@
   "mistral-longdoc-core": "8f9783ff3198cc5a",
   "mistral-longdoc-r0": "16d6672f168d4cb0",
   "mistral-longdoc-s0": "7102ec44ac0922e5",
-  "mistral-tok": "79030b2e76a49797",
+  "mistral-tok": "5558352222a0bfe6",
   "pod-1020": "f9856d56f2723ed3",
   "qwen3-32b-natives-full": "c78edc72c6ee26b3",
   "qwen3-32b-tok": "95c4b0a23aa4aab9",
@@ -8730,7 +8838,7 @@
   "recipe-block": "f4327f4ab3aba106",
   "selfstudy-L32k-8b": "2590116204399675",
   "selfstudy-retr-8b": "7d2cd7cc6ee4d358",
-  "smoke": "ff9089301913b76c",
+  "smoke": "d07845b4639fe54c",
   "tokfeat-8b": "11db9ce690c11058",
   "tokfeat-ladder": "ece468a4651587b2",
   "tokfeat-ladder-longctx": "b59ad12ad4726a83",
