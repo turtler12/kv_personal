@@ -1,0 +1,28 @@
+# Improve round 3 (diagnostic): Qwen3.5-4B -> Qwen3.8-27B bracketing oracle on gsminf@on: native KEYS only vs native
+# VALUES only in the 16 receiver attention layers, on the canonical stage-1-only map sup1k_s1_tok (DeltaNet q_pre /
+# k_pre / v_pre / a / b stay mapped in both). Same 60 screen-20 items as rounds 1-2. The plain map:sup1k_s1_tok arm
+# resolves to round 1's rows f736244ba34240e3 (reused, 0 steps); natkv (5466acbe3e36d7f6) is reused from round 1.
+# The oracle prefills the receiver over the context: never a deployable map.
+evals = ["gsminf"]
+think = ["on"]
+pass = "screen"
+screen_n = 20      # per bucket (0-16k / 16k-64k / 64k+)
+allow_paid = true   # plan check only (pair item walk reads the receiver endpoint); no native arm, 0 paid steps
+
+[[jobs]]
+pair = "qwen3.5-4b__qwen3.8-27b"
+maps = ["sup1k_s1_tok"]
+arms = ["map:sup1k_s1_tok"]
+oracle_native = ["k"]   # adds map:sup1k_s1_tok+natk
+
+[[jobs]]
+pair = "qwen3.5-4b__qwen3.8-27b"
+maps = ["sup1k_s1_tok"]
+arms = ["map:sup1k_s1_tok"]
+oracle_native = ["v"]   # adds map:sup1k_s1_tok+natv
+
+[speed]
+moments_device = "cpu"
+prefill_chunk = 8192
+moments_checkpoint_docs = 1000
+moments_batch_docs = 8
