@@ -228,3 +228,97 @@ attempt of this round (06:32-07:29, held-out pass stopped) used another ~0.95 GP
 * Logs `/root/kvt/logs/improve_r2{,_fit,_fit2,_smoke}.log`; fit step log
   `/root/kvt/runs/improve-r2-qwen/logs/fit/qwen3.5-4b__qwen3.8-27b/sup1k_s1_tok_attnnu8/`.
 * Stage-1 moments c2192dbc41db1a5c (306 GB) and the s1 map 8c0caac26d6ecfb6 kept.
+
+## Round 3: Qwen3.5-4B -> Qwen3.8-27B, native KEYS only vs native VALUES only on gsminf (diagnostic)
+
+**Hypothesis.** Rounds 1-2 put the gsminf loss in the 16 receiver attention layers (natkv .617 vs s1 .000), and a
+wider source band lowered NRMSE / KL but left gsminf at 0 / 60, with fluent invented problem sentences. That looks like
+failed retrieval (addressing). H_k: the mapped KEYS break retrieval (ridge shrinks key energy: predicted k d95 169 vs the
+receiver's 334, k NRMSE ~.49). Then native k alone recovers most of natkv and native v alone stays near s1. H_v: the
+reverse. If neither single slot moves gsminf while natkv does, k and v must be fixed jointly.
+
+**Knob.** Eval-time oracle `JobConfig.oracle_native`: round 1 used {k, v}; this round runs two single-slot arms,
+`["k"]` -> `map:sup1k_s1_tok+natk` (result key 53f21ce7c1059d27) and `["v"]` -> `map:sup1k_s1_tok+natv`
+(6aa040ad721ed363). Diagnostic only (the oracle prefills the receiver over the context).
+
+**Held fixed.** Map sup1k_s1_tok (run key 8c0caac26d6ecfb6, digest 238e90980ecc054f, stats c2192dbc41db1a5c, bf16,
+no stage 2, native head D27); DeltaNet q_pre / k_pre / v_pre / a / b mapped in both arms; reason4 gsminf@on (thinking
+on, budget_first 16384, no retry, seed 0, loop stop); HF continuous-v1, prefill_chunk 8192; the same 60 items
+(`/root/kvt/improve/screen20_ids.txt`). Reused, not rerun: s1 f736244ba34240e3, natkv 5466acbe3e36d7f6, and the
+reference rows in `/root/kvt/improve/ref`.
+
+**Code / checks (branch improve).**
+* `configs/pipelines/improve-r3-qwen.toml`: two `[[jobs]]` on the same pair / map with `oracle_native = ["k"]` and
+  `["v"]` (accepted by the loader). `scripts/improve_r3_plan.py` lists every step with its result key and done state:
+  stats c2192dbc41db1a5c, fit 8c0caac26d6ecfb6 and the plain `map:sup1k_s1_tok` eval / score f736244ba34240e3 are
+  **done** (0 new steps); only the natk / natv eval + score steps (and the plot) are new. PASS.
+* `tests/evals/test_oracle_native_keys.py` (pod, 3 passed): unset -> f736244ba34240e3, ("k", "v") -> 5466acbe3e36d7f6,
+  ("k",) / ("v",) get keys of their own (4 distinct); labels `+natk` / `+natv`.
+* `scripts/improve_r1_smoke.py --splices none,k,v,kv` (only those builds; no floors).
+* Both new result files hold exactly the 60 ids of screen20_ids.txt; their headers differ from natkv's only in
+  arm.native_slots, arm_label, result_key, code_commit and created. PASS.
+
+**GPU smoke** (eval-time `load_arm`, 64-token continuation, KL(native receiver prefill || arm), top-1 agreement):
+
+| item (ctx tokens) | none | +natk | +natv | +natkv |
+|---|---|---|---|---|
+| hard-16k-op06 (8,166) | .391 (.77) | **.462** (.73) | **.239** (.81) | .127 (.80) |
+| hard-64k-op10 (58,965) | .448 (.78) | **.355** (.81) | **.381** (.72) | .058 (.88) |
+
+Sanity bars PASS: none reproduces .391 / .448 and natkv .127 / .058 (round 1) within 1e-3. Neither single slot gets
+near natkv; on the short item native k alone is worse than no splice (native keys addressing mapped values). The gain
+of k + v together is far more than the sum of the single-slot gains (super-additive on both items).
+
+**Eval: gsminf@on, 60 items (20 per bucket), paired 95% bootstrap CIs (10,000 resamples).**
+
+| arm | all | 0-16k | 16k-64k | 64k+ | cap % | loop % | think closed % | median gen tok | acc finished |
+|---|---|---|---|---|---|---|---|---|---|
+| **natk** (53f21ce7c1059d27) | **.017** | .00 | .05 | .00 | 98 | 27 | 3 | 16,384 | 1.00 (1) |
+| **natv** (6aa040ad721ed363) | **.000** | .00 | .00 | .00 | 95 | 45 | 5 | 15,543 | .00 (3) |
+| s1 (f736244ba34240e3, reused) | .000 | .00 | .00 | .00 | 83 | 48 | 17 | 6,668 | .00 (10) |
+| natkv (5466acbe3e36d7f6, reused) | .617 | .90 | .55 | .40 | 38 | 0 | 62 | 13,998 | 1.00 (37) |
+| source native | .600 | .85 | .45 | .50 | 38 | 2 | 63 | 13,941 | .97 (37) |
+| receiver native | .900 | .95 | .80 | .95 | 7 | 0 | 93 | 8,054 | .96 (56) |
+| canonical s2 | .167 | .15 | .20 | .15 | 83 | 28 | 17 | 16,384 | 1.00 (10) |
+
+| paired diff | all | 0-16k | 16k-64k | 64k+ |
+|---|---|---|---|---|
+| natk - s1 | +.017 [+.000, +.050] | +.00 | +.05 [.00, +.15] | +.00 |
+| natv - s1 | +.000 [+.000, +.000] | +.00 | +.00 | +.00 |
+| natk - natkv | -.600 [-.717, -.467]* | -.90* | -.50* | -.40* |
+| natv - natkv | -.617 [-.733, -.483]* | -.90* | -.55* | -.40* |
+| natk - natv | +.017 [+.000, +.050] | +.00 | +.05 [.00, +.15] | +.00 |
+| natk - source | -.583 [-.700, -.467]* | -.85* | -.40* | -.50* |
+| natv - source | -.600 [-.717, -.483]* | -.85* | -.45* | -.50* |
+
+The single correct natk row is in 16k-64k. Both arms run to the 16k cap far more often than natkv (98% / 95% vs 38%).
+natk loops less than s1 (27% vs 48%) but closes thinking only 3% of the time; natv loops like s1 (45%).
+
+Excerpts (same items as round 2; all wrong):
+* hard-16k-op06-ecb9 (gold 12). natk parses the task correctly, then recites plausible but invented equations
+  ("... children per adult wolf in Lapland equals the difference between ... deer in Cedar Valley ...") to the cap.
+  natv finds one real-looking mention ("The number of adult roc in Antarctica equals the number of adult deer in Cedar
+  Valley") and then argues about whether the answer is 0, to the cap.
+* hard-16k-op06-cf22 (gold 18). natk sets up variables and guesses which line says "bear in Cedar Valley equals 2"
+  ("I need know if the second ...") to the cap. natv quotes one sentence, then degenerates into "The number of adult
+  fennec? The number of adult fennec? ..." (loop stop at 768 tokens).
+* hard-64k-op10-dd2a. natk re-reads invented statements and hits the loop stop at 2,304 tokens. natv decides the
+  asked variable is undetermined ("Maybe the generator accidentally created a question for a variable that is not
+  determined") and runs to the cap.
+
+**Verdict (per the criterion): JOINT.** Neither single slot moves gsminf: natk - s1 = +.017 [+.000, +.050] and natv
+- s1 = +.000 [+.000, +.000], both far below the +.25 bar with CIs touching 0, while natkv = .617 on the same items
+(natk - natkv -.600*, natv - natkv -.617*). H_k is rejected (native keys alone do not restore retrieval), and so is
+H_v. Native k needs native v and vice versa: the mapped keys and mapped values are each wrong in a way the other
+native slot cannot compensate for, which the smoke shows too (k + v together cut KL far more than the sum of the
+single-slot cuts; native k alone raises KL on the short item). Next round per the plan: an attention-output objective
+that fits k and v jointly for the 16 attention layers (match softmax(q_rec K^T) V under receiver queries); per-slot
+fixes (k_gain variance alone, value-only routing) are deprioritised. The user makes the go / no-go call.
+
+**GPU hours.** Smoke 09:46-09:50 UTC (0.06 h), natk 09:50-10:54 (1.08 h), natv 10:54-11:48 (0.89 h): ~2.0 GPU h.
+
+**Artifacts on h200p.**
+* Rows `/root/kvt/results/gsminf@on/mapped/qwen3.5-4b__qwen3.8-27b/53f21ce7c1059d27.jsonl` (natk) and
+  `6aa040ad721ed363.jsonl` (natv), each with `.scores/gsminf@v1.jsonl`; pushed to `/workspace/kvt` by the runner.
+* Logs `/root/kvt/logs/improve_r3.log`, `improve_r3_smoke.log`; runner chain `/root/kvt/improve/r3_chain.sh`.
+* Kept: stage-1 moments c2192dbc41db1a5c, the s1 map 8c0caac26d6ecfb6, the attnnu8 map d83f544e77349ba8.
