@@ -129,3 +129,102 @@ Total ~2.9 GPU-h, ~1.9 h wall incl. the 9-min base copy.
 * Probe `/root/kvt/fixq/r1/probe_{s2,aout16}.json`; logs `/root/kvt/logs/fixq_r1*.log`; reference rows copied to
   `/root/kvt/fixq/ref/`.
 * Not pushed to /workspace (one-writer rule; the Gemma track is active). Push the rows / map when wanted.
+
+## Round 2: dose-response oracle on the attention-slot error (eval time only, no fit)
+
+**Hypothesis.** Nobody had measured how much the map's k / v error in the 16 attention layers must shrink before
+retrieval comes back. H1: halving it (e = .5) recovers most of natkv's gain (gsminf >= .40), so a better-fitted
+attention-slot map can reach it and later rounds should add capacity there. H0: e = .5 stays near s2 (<= .25), so
+retrieval needs near-native k / v and no mean-error stage-2 knob can get there.
+
+**Knob.** Eval-time blend factor e on the native k / v slots: `JobConfig.oracle_blend = 0.5` with the existing
+`oracle_native = ["k", "v"]`. The 16 full-attention layers' k and v slots (RoPE-free, as the map writes them) become
+`native + e * (mapped - native)`, computed in float32 and cast back. Every DeltaNet slot (q_pre / k_pre / v_pre / a / b)
+stays mapped. e = 1 is the plain s2 arm; e = 0 is natkv. Second level (the plan's rule: e = .5 >= .45) e = .75.
+
+**Held fixed.** Map sup1k_s2_tok (run key bde6c40991a72115, unchanged on b300 hot); reason4 gsminf@on (thinking on,
+budget_first 16384, no retry, seed 0, loop stop, no presence penalty); HF continuous engine; the same 60 screen-20
+items; the same source_chunk streamed build that the R1 / R3 improve oracle arms used; native head; bf16 map.
+
+**Code (branch fixmaps-qwen, ea13ee7e, ada64a37, bde0bc73).**
+* `JobConfig.oracle_blend: float | None` (needs `oracle_native`, 0 < e < 1); `ArmId.native_blend` (needs native_slots,
+  0 < e < 1), keyed only when set (`arm_fields` adds `native_blend`); label `oracle_label(..., blend)` ->
+  `map:sup1k_s2_tok+natkv@e0.5`. Threaded through `kvt/evals/arms.py` (job -> arm, `MappedPrefix.blend`),
+  `kvt/pipeline/dag.py` (planned arm + args) and `kvt/pipeline/steps.py` (args -> ArmId).
+* `kvt/maps/bridge.py`: `mapped_prefix(..., blend=)` -> `_put_native(mapped, native, blend)`.
+* `configs/pipelines/fixq-r2-qwen.toml` (e = .5), `fixq-r2-qwen-e075.toml` (e = .75); `scripts/fixq_blend_smoke.py`.
+
+**Validity checks (all hold).**
+* Keys: `tests/evals/test_oracle_native_keys.py` 6 / 6 pass on the pod. New case: blend=None keeps the natkv key
+  5466acbe3e36d7f6; blend=.5 gets a new key and the label `map:sup1k_s1_tok+natkv@e0.5`; a blend without native slots
+  and e = 1.0 are refused. Plan: fit bde6c40991a72115 and eval / score cf78246b4417fa90 resolve **done**; only the
+  new oracle arm is pending (e = .5: **5a6bf6ecf485f40c**; e = .75: **986a553dc199c315**).
+* GPU smoke (GPU 0, the 2 shortest screen items, ctx 8.2k, 64-token continuation = prompt tail + receiver-native
+  answer). The spliced rows equal `native + .5 * (mapped - native)` to bf16 rounding: max |err| .25 at |value| up to 83
+  (half a bf16 ULP there), on all 64 / 96 spliced (slot, layer, range) blocks. KL vs the native prefill sits between
+  the two ends on both items:
+
+  | item (ctx) | KL e = 1 (s2) | KL e = .5 | KL e = 0 (natkv on s2) | top-1 e = 1 / .5 / 0 |
+  |---|---|---|---|---|
+  | hard-16k-op06-ecb9 (8,166) | .374 | .358 | .244 | .80 / .80 / .78 |
+  | hard-16k-op07-8353 (8,208) | .644 | .521 | .205 | .70 / .75 / .75 |
+
+  Next-token KL moves little from e = 1 to e = .5 (-4% / -19%) even though gsminf then nearly triples (below), so KL
+  is again a poor proxy for retrieval.
+* All 60 / 60 items scored for both levels.
+
+**Results: gsminf@on, 60 items (20 per bucket).**
+
+| arm | e | all | 0-16k | 16k-64k | 64k+ | at 16,384 % | loop % | cut % | think closed % | median gen tok | acc of finished rows |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| canonical s2 (cf78246b4417fa90) | 1 | .167 (10/60) | .15 | .20 | .15 | 55 | 28 | 83 | 17 | 16,384 | 1.00 (10) |
+| **s2 + natkv@e0.75 (986a553dc199c315)** | .75 | **.217 (13/60)** | .40 | .05 | .20 | 62 | 17 | 78 | 22 | 16,384 | 1.00 (13) |
+| **s2 + natkv@e0.5 (5a6bf6ecf485f40c)** | .5 | **.467 (28/60)** | .70 | .30 | .40 | 52 | 2 | 53 | 48 | 16,384 | 1.00 (28) |
+| s1 + natkv (5466acbe3e36d7f6; s1 base) | 0 | .617 (37/60) | .90 | .55 | .40 | 38 | 0 | 38 | 62 | 13,998 | 1.00 (37) |
+| source qwen3.5-4b (de7445c717bb118f) | - | .600 (36/60) | .85 | .45 | .50 | 37 | 2 | 38 | 63 | 13,941 | .97 (37) |
+
+At 16,384 by bucket: e.75 50 / 65 / 70, e.5 30 / 70 / 55, s2 55 / 60 / 50. Loop % by bucket: e.75 10 / 30 / 10,
+e.5 0 / 0 / 5, s2 30 / 20 / 35.
+
+| paired diff (95% CI) | all (n=60) | 0-16k | 16k-64k | 64k+ |
+|---|---|---|---|---|
+| **e.5 - s2** | **+.300 [+.167, +.433]*** | +.550 [+.30, +.80]* | +.100 [-.15, +.35] | +.250 [+.10, +.45]* |
+| e.5 - natkv (s1 base) | -.150 [-.283, -.017]* | -.200 [-.45, .00] | -.250 [-.45, -.10]* | .000 [-.25, +.25] |
+| e.5 - source | -.133 [-.283, +.017] n.s. | -.150 [-.40, +.10] | -.150 [-.45, +.15] | -.100 [-.35, +.15] |
+| e.75 - s2 | +.050 [-.083, +.183] n.s. | +.250 [.00, +.50] | -.150 [-.35, +.05] | +.050 [-.15, +.25] |
+| e.75 - e.5 | -.250 [-.400, -.100]* | -.300 [-.55, .00] | -.250 [-.50, .00] | -.200 [-.45, +.05] |
+| natkv (s1 base) - s2 | +.450 [+.300, +.583]* | +.750* | +.350* | +.250* |
+
+**Dose-response (gsminf vs the fraction e of the map's k / v error kept on the 16 attention layers):**
+e = 1 .167 -> e = .75 .217 (n.s. vs s2) -> e = .5 .467 -> e = 0 .617 (s1 base). The curve is a knee, not a line: the
+first quarter of the error removed buys nothing; the second quarter buys most of the gain (+.25 between .75 and .5).
+With the improve-measured k NRMSE of the linear maps at about .43-.46, the knee sits between roughly .33 (e = .75) and
+.22 (e = .5) k NRMSE, i.e. a map at ~.2 NRMSE on these slots (GLM-level fit precision) would be on the good side.
+
+Item overlap at e = .5: 24 of its 28 correct items are natkv-correct; 4 are its own. Of the 13 items natkv solves and
+e = .5 misses, 12 are rows at the 16,384 cap (not loops, think not closed) and 1 is a loop stop. So at e = .5 loops
+are essentially gone (28% -> 2%) and every finished row is right; the remaining gap to natkv is in rows that think too
+long, mostly 16k-64k.
+
+**Verdict (per the criterion): informative WIN for H1.** e = .5 - s2 = +.300 [+.167, +.433], CI above 0, above the +.25
+bar, and e = .5 reaches .467 >= .40. It ties the source (-.133 [-.283, +.017], n.s.) and stays below natkv (-.150*,
+whose base is the s1 map, not s2). The e = .75 bracket ties s2 (+.050, n.s.) and is clearly below e = .5 (-.250*), so
+the tolerance is steep: about half the current k / v error must go before retrieval returns, and one quarter is not
+enough. Halving the error is reachable in principle by a better fit, so the next rounds should put capacity / precision
+into the attention-slot map (k and v of the 16 attention layers, layers 31-55 first), judged by attention-slot NRMSE
+reaching ~.2 before any eval. Caveats: n = 60, one seed; a blend scales the existing error uniformly, whereas a better
+fitted map will have a differently shaped residual; natkv's e = 0 point is on the s1 base (no s2-base e = 0 row run,
+per the no-baseline rule). The deployable gap is unchanged: no map changed in this round.
+
+**Deviations.** (1) The smoke ran on GPU 0 while shard 1 of e = .5 already ran on GPU 1 (shard 0 waited for the smoke);
+the smoke passed, so no rows were discarded. (2) The pod has no GitHub key: commits reached /root/kvc-fixq by git
+bundle (scp), not fetch. (3) natkv rows 5466acbe3e36d7f6 copied from /workspace (read only) to /root/kvt/fixq/ref/.
+
+**GPU hours.** e = .5: smoke + eval 19:07-19:27 UTC on 2 GPUs (~0.65 GPU-h); e = .75: 19:28-19:45 on 2 GPUs (~0.55).
+Total ~1.2 GPU-h, ~0.9 h wall. GPUs 0, 1 free at the end; no fixq process left.
+
+**Artifacts (b300, hot only).**
+* Rows `/root/kvt/results/gsminf@on/mapped/qwen3.5-4b__qwen3.8-27b/5a6bf6ecf485f40c.shard{0,1}.jsonl` (+ `.scores/`),
+  `986a553dc199c315.shard{0,1}.jsonl` (+ `.scores/`); a scored copy also under `/root/kvt-fixq-durable/results/...`.
+* Smoke `/root/kvt/fixq/r2/smoke.json`; launch scripts `/root/kvt/fixq/r2/run*.sh`; logs `/root/kvt/logs/fixq_r2*.log`.
+* Not pushed to /workspace (one-writer rule; the Gemma track is active).
