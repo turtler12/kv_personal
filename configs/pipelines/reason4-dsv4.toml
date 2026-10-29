@@ -1,0 +1,15 @@
+# DeepSeek-V4-Flash -> V4-Pro, sup1k_tad_tok_masked_vt; reason4 (thinking on) at 50 items per bucket.
+evals = ["gsminf", "longreason", "docmath", "zebralogic_r@on"]
+think = ["on"]
+pass = "screen"
+screen_n = 50      # per bucket (reason4 evals are stratified)
+allow_paid = true   # V4-Pro / V4-Flash natives on OpenRouter (Crusoe fp8)
+
+[[jobs]]
+pair = "deepseek-v4-flash__deepseek-v4-pro"
+maps = ["sup1k_tad_tok_masked_vt"]   # mapped on vllm:deepseek-v4-pro-b300, exported prefixes from vllm:deepseek-v4-flash-b300 (the pair's backends)
+
+[[plots]]
+name = "reason4-deepseek-v4-flash_deepseek-v4-pro"
+pairs = ["deepseek-v4-flash__deepseek-v4-pro"]
+arms = ["natives", "generic", "qonly"]
