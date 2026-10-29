@@ -185,7 +185,8 @@ def summary(rows: list[dict], labels: list[str], cfgs: list[dict], cache: Any, s
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", choices=("ceiling", "predrank"))
+    ap.add_argument("mode", choices=("ceiling", "predrank", "nrmse"))
+    ap.add_argument("--maps", nargs="*", default=[], help="nrmse: map run keys (the first is --ref when unset)")
     ap.add_argument("--pair", required=True)
     ap.add_argument("--ref", required=True, help="map run key: its stage-1 docs (Grams) and stage-2 held-out rows")
     ap.add_argument("--rows", type=int, default=30)
@@ -216,6 +217,9 @@ def main(argv: list[str] | None = None) -> int:
     out: dict[str, Any] = {"pair": a.pair, "ref": a.ref, "mode": a.mode, "code": ps.git_sha(), "args": vars(a)}
     outp = Path(a.out)
     dev = a.device
+
+    if a.mode == "nrmse":
+        return nrmse_mode(a, ctx, pair, fi, rec, outp, out)
 
     if a.mode == "predrank":
         from safetensors import safe_open
@@ -341,6 +345,60 @@ def main(argv: list[str] | None = None) -> int:
         out["summary"] = summary(rows, labels, cfgs, tcache, src_dims)
         ps.write(outp, out)
     ps.log(json.dumps(out["summary"], indent=1))
+    return 0
+
+
+def nrmse_mode(a: Any, ctx: Any, pair: Any, fi: Any, rec: dict, outp: Path, out: dict) -> int:
+    """Per map and slot: held-out NRMSE sqrt(sum (pred - native)^2 / sum native^2) on the first ``--docs`` stage-1
+    select docs (first ``--doc-tokens`` tokens, every token), bf16 map, models loaded once."""
+    from kvt import paths
+    from kvt.maps import bridge
+
+    keys = a.maps or [a.ref]
+    recs = {k: json.loads(paths.hot(paths.map_record_rel(a.pair, k)).read_text()) for k in keys}
+    loaded = ps.load_pair_models(ctx, pair, keys[0], recs[keys[0]]["digest"], "bf16", (a.device,))
+    src, tgt = loaded.source, loaded.decoder
+    names = {s.name for s in tgt.cache.mapped_slots}
+    docs = [tuple(d.ids[:a.doc_tokens]) for d in list(fi.docs.select)[:a.docs]]
+    sums: dict[str, dict[str, list[float]]] = {k: {} for k in keys}
+    per_doc: dict[str, list[dict[str, list[float]]]] = {k: [] for k in keys}
+    for idx, k in enumerate(keys):
+        mapper = loaded.slot_map if idx == 0 else ps.bind_map(src, tgt, paths.hot(paths.map_file_rel(a.pair, k)),
+                                                              recs[k]["digest"], "bf16")
+        for ids in docs:
+            with torch.no_grad():
+                with ps.recording(tgt):
+                    nat = tgt.capture_slots(ps._ids(ids, tgt.input_device))
+                pred = bridge.map_slots(bridge.source_slots(src, ps._ids(ids, src.input_device)), mapper,
+                                        map_dtype=torch.bfloat16)
+                d: dict[str, list[float]] = {}
+                for n in names:
+                    e = r = 0.0
+                    for x, y in zip(pred[n], nat[n], strict=True):
+                        if x is None or y is None:
+                            continue
+                        y = y.to(x.device).float()
+                        e += float(((x.float() - y) ** 2).sum())
+                        r += float((y * y).sum())
+                    d[n] = [e, r]
+                    acc = sums[k].setdefault(n, [0.0, 0.0])
+                    acc[0] += e
+                    acc[1] += r
+                per_doc[k].append(d)
+                del nat, pred
+        del mapper
+        torch.cuda.empty_cache()
+        ps.log(f"nrmse {k}: " + " ".join(f"{n}:{(e / r) ** 0.5:.4f}" for n, (e, r) in sorted(sums[k].items())))
+    delta = ("q_pre", "k_pre", "v_pre", "a", "b")
+    res = {}
+    for k in keys:
+        sl = {n: (e / r) ** 0.5 for n, (e, r) in sums[k].items()}
+        sl["pooled"] = (sum(e for e, _ in sums[k].values()) / sum(r for _, r in sums[k].values())) ** 0.5
+        sl["deltanet_pooled"] = (sum(sums[k][n][0] for n in delta) / sum(sums[k][n][1] for n in delta)) ** 0.5
+        res[k] = {"map_name": recs[k]["map_name"], "nrmse": sl}
+    out.update({"docs": len(docs), "doc_tokens": a.doc_tokens, "nrmse": res, "per_doc": per_doc})
+    ps.write(outp, out)
+    ps.log(json.dumps(res, indent=1))
     return 0
 
 
