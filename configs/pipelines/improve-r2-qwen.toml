@@ -1,0 +1,20 @@
+# Improve round 2: Qwen3.5-4B -> Qwen3.8-27B, stage 1 only. sup1k_s1_tok_attnnu8 = sup1k_s1_tok with the 16 receiver
+# attention slots (k, v) reading all 8 source attention layers (stage1.nu_slot {k = 8, v = 8}); DeltaNet slots stay at
+# nu 2 blocks. Fitted from the existing stage-1 moments. Baseline: round-1 rows of map:sup1k_s1_tok on the same 60
+# screen-20 gsminf@on items (f736244ba34240e3), reused; natives / no-context / natkv / s2 reused from round 1.
+evals = ["gsminf"]
+think = ["on"]
+pass = "screen"
+screen_n = 20      # per bucket (0-16k / 16k-64k / 64k+)
+allow_paid = true   # plan check only (pair item walk reads the receiver endpoint); no native arm, 0 paid steps
+
+[[jobs]]
+pair = "qwen3.5-4b__qwen3.8-27b"
+maps = ["sup1k_s1_tok_attnnu8"]
+arms = ["map:sup1k_s1_tok_attnnu8"]
+
+[speed]
+moments_device = "cpu"
+prefill_chunk = 8192
+moments_checkpoint_docs = 1000
+moments_batch_docs = 8

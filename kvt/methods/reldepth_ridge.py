@@ -59,15 +59,17 @@ def per_block(layers: tuple[int, ...], n_layers: int) -> int:
 
 
 def reldepth_bands(src: CacheSpec, tgt: CacheSpec, routing: Routing, groups: tuple[FeatureGroup, ...],
-                   nu: int) -> Bands:
+                   nu: int, nu_slot: Mapping[str, int] | None = None) -> Bands:
     """The band of every (target slot, target layer); for a hybrid layer-type group ``nu`` counts BLOCKS of
-    :func:`per_block` layers."""
+    :func:`per_block` layers. ``nu_slot`` overrides ``nu`` per target slot (same units)."""
+    _check_nu_slot(tgt, nu_slot)
     out: Bands = {}
     for slot in tgt.mapped_slots:
+        nu_s = (nu_slot or {}).get(slot.name, nu)
         grp = group_for(routing[slot.name], groups)
         s = len(grp.layers)
         if len(grp.layers) == src.n_layers or grp.layers == tuple(range(s)):
-            out[slot.name] = {t: relative_depth_band(t, s, tgt.n_layers, nu) for t in slot.layers}
+            out[slot.name] = {t: relative_depth_band(t, s, tgt.n_layers, nu_s) for t in slot.layers}
             continue
         if len(slot.layers) == tgt.n_layers:
             raise ValueError(f"reldepth_ridge: target slot {slot.name!r} lives on every target layer but its source "
@@ -76,10 +78,18 @@ def reldepth_bands(src: CacheSpec, tgt: CacheSpec, routing: Routing, groups: tup
         if per_block(slot.layers, tgt.n_layers) != per:
             raise ValueError(f"reldepth_ridge: {slot.name!r} has {per_block(slot.layers, tgt.n_layers)} layers per "
                              f"target block, its source group {grp.name} {per} per source block")
-        if nu * per > s:
-            raise ValueError(f"reldepth_ridge: nu = {nu} blocks x {per} layers > the {s} source layers of {grp.name}")
-        out[slot.name] = {t: relative_depth_band(p, s, len(slot.layers), nu * per) for p, t in enumerate(slot.layers)}
+        if nu_s * per > s:
+            raise ValueError(f"reldepth_ridge: nu = {nu_s} blocks x {per} layers > the {s} source layers of {grp.name}")
+        out[slot.name] = {t: relative_depth_band(p, s, len(slot.layers), nu_s * per)
+                          for p, t in enumerate(slot.layers)}
     return out
+
+
+def _check_nu_slot(tgt: CacheSpec, nu_slot: Mapping[str, int] | None) -> None:
+    unknown = sorted(set(nu_slot or ()) - {s.name for s in tgt.mapped_slots})
+    if unknown:
+        raise ValueError(f"reldepth_ridge: nu_slot names slots {unknown} the map does not fit "
+                         f"({[s.name for s in tgt.mapped_slots]})")
 
 
 def abs_depth_band(layers: tuple[int, ...], n_source: int, target_layer: int, n_target: int, nu: int
@@ -94,11 +104,12 @@ def abs_depth_band(layers: tuple[int, ...], n_source: int, target_layer: int, n_
 
 
 def type_abs_depth_bands(src: CacheSpec, tgt: CacheSpec, routing: Routing, groups: tuple[FeatureGroup, ...],
-                         nu: int) -> Bands:
+                         nu: int, nu_slot: Mapping[str, int] | None = None) -> Bands:
     """``band = "type_abs_depth"``: each (target slot, layer) reads the ``nu`` layers of its same-type source group
-    nearest its absolute depth."""
+    nearest its absolute depth (``nu_slot`` overrides ``nu`` per target slot)."""
+    _check_nu_slot(tgt, nu_slot)
     return {slot.name: {t: abs_depth_band(group_for(routing[slot.name], groups).layers, src.n_layers, t,
-                                          tgt.n_layers, nu) for t in slot.layers}
+                                          tgt.n_layers, (nu_slot or {}).get(slot.name, nu)) for t in slot.layers}
             for slot in tgt.mapped_slots}
 
 
@@ -147,8 +158,16 @@ def nu_unit(ctx: Stage1Context, cfg: ReldepthRidgeConfig) -> Checkpoint:
     """The default unit of ``cfg``'s nu in :func:`sweep`: ``ctx.ckpt.root / PARK_DIR / nu<N>``."""
     from kvt.train.parallel import for_rank
 
-    return for_rank(Checkpoint(f"nu{cfg.nu}", {"ckpt": ctx.ckpt.fields, "cfg": plain(cfg), "docs": ctx.docs().sha},
-                               root=Path(ctx.ckpt.root) / PARK_DIR / f"nu{cfg.nu}"))
+    return for_rank(Checkpoint(_nu_tag(cfg), {"ckpt": ctx.ckpt.fields, "cfg": plain(cfg), "docs": ctx.docs().sha},
+                               root=Path(ctx.ckpt.root) / PARK_DIR / _nu_tag(cfg)))
+
+
+def _nu_tag(cfg: ReldepthRidgeConfig) -> str:
+    """``nu<N>``, plus ``+<slot><n>_...`` for a ``nu_slot`` override (its own park dir: never a plain-nu solve)."""
+    tag = f"nu{cfg.nu}"
+    if cfg.nu_slot:
+        tag += "+" + "_".join(f"{k}{v}" for k, v in sorted(cfg.nu_slot.items()))
+    return tag
 
 
 def _norm(x: object) -> object:
@@ -322,7 +341,7 @@ def _solve(cfg: ReldepthRidgeConfig, ctx: Stage1Context, *, every_choice: bool) 
     m = ctx.moments()
     tgt = ctx.tgt_cache
     band_rule = type_abs_depth_bands if cfg.band == "type_abs_depth" else reldepth_bands
-    bands = band_rule(ctx.src_cache, tgt, ctx.routing, ctx.groups, cfg.nu)
+    bands = band_rule(ctx.src_cache, tgt, ctx.routing, ctx.groups, cfg.nu, cfg.nu_slot)
     want = () if cfg.token_features == "none" else (tokfeat.KINDS[cfg.token_features],)
     if any(g.shared != want for g in ctx.groups):
         raise ValueError(f"reldepth_ridge: token_features {cfg.token_features!r} but the feature groups' shared "
@@ -405,6 +424,8 @@ def _solve(cfg: ReldepthRidgeConfig, ctx: Stage1Context, *, every_choice: bool) 
                     f"{sum(x >= K_GAIN_CLIP[1] for x in flat)}")
     if cfg.token_features != "none":
         rec["token_features"] = cfg.token_features
+    if cfg.nu_slot:
+        rec["nu_slot"] = dict(sorted(cfg.nu_slot.items()))
     if cfg.band != "relative":
         rec["band"] = cfg.band
     if cfg.target_rank is not None:

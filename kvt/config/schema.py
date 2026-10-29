@@ -534,9 +534,16 @@ class ReldepthRidgeConfig(_Config):
     the named slots that read the same inputs (MLA-like latent; a slot with its own inputs gets its own), from the
     receiver's own slots over the first ``target_basis_docs`` train docs (every token)."""
     target_basis_docs: int = field(default=16, metadata=KEY_NEUTRAL)
+    nu_slot: Mapping[str, int] | None = field(default=None, metadata=KEY_NEUTRAL)
+    """Per target-slot band width overriding ``nu`` for the named slots, in the same units (blocks for a hybrid
+    layer-type group, layers otherwise); e.g. ``{k = 8, v = 8}`` widens only the attention slots. None = ``nu`` for
+    every slot."""
 
     def _check(self) -> None:
         self._require(self.nu >= 1 and self.lam > 0, "nu >= 1, lam > 0")
+        self._require(self.nu_slot is None or (bool(self.nu_slot) and all(
+            isinstance(n, int) and n >= 1 for n in self.nu_slot.values())),
+                      "nu_slot: a non-empty slot -> int >= 1 mapping, or unset")
         self._require("*" in self.intercept, "intercept needs a '*' entry")
         self._require(self.k_gain == "none" or not self.center, "k_gain 'variance' applies to the uncentered map")
         tr = self.target_rank
