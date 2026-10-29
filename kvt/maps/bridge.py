@@ -338,8 +338,8 @@ def _put_native(mapped: Slots, native: Slots) -> None:
     """Replace each mapped slot's rows by the receiver's native rows of the same range (a sliding slot keeps its
     tail: the last rows); never in place."""
     for name, per_n in native.items():
-        if name not in mapped:
-            raise ValueError(f"native_slots: slot {name} is not in the mapped range")
+        if name not in mapped:   # a tail slot keeps no rows of this range (``_kept_mapped``: sliding rows before the
+            continue             # window), so there is nothing to replace
         per = mapped[name] = list(mapped[name])
         for i, x in enumerate(per):
             if x is None:
