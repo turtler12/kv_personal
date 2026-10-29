@@ -5,6 +5,8 @@ Resumable per doc: the sums are checkpointed exactly after every doc."""
 
 from __future__ import annotations
 
+import os
+
 import math
 import time
 from collections.abc import Mapping
@@ -59,6 +61,7 @@ class Heldout:
 
 
 RESIDENT_RESERVE = 24 << 30
+RESIDENT_ENV = "KVT_HELDOUT_RESIDENT"   # "1": keep the maps on the device regardless (speed only)
 """Device bytes the held-out pass keeps free beside resident maps (prefill pieces, the products)."""
 
 
@@ -151,7 +154,10 @@ def _run(maps: Mapping[str, SlotMap], ctx: Stage1Context, out: dict[str, Heldout
     reads = {sl for m in maps.values() for lm in m.layers for _, sl in lm.inputs}       # slots the maps read / write
     writes = {lm.target_slot for m in maps.values() for lm in m.layers}
     # resident: every map on the device once; else maps move one layer at a time and references wait on the host
-    resident = need <= max(0.5 * free_bytes(dev), free_bytes(dev) - RESIDENT_RESERVE)
+    free = free_bytes(dev)
+    resident = need <= max(0.5 * free, free - RESIDENT_RESERVE) or os.environ.get(RESIDENT_ENV) == "1"
+    ctx.log(f"held-out pass ({tag}): maps {need / 2**30:.1f} GiB, device free {free / 2**30:.1f} GiB: "
+            f"{'resident' if resident else 'streamed per layer'}")
     on_dev = {k: m.to(dev) for k, m in maps.items()} if resident else dict(maps)
     s_look, t_look = Lookup(src, 1 if nll else stride), Lookup(tgt, stride)   # the boundary NLL maps every token
     chunk = capture_chunk([src, tgt], (1, max(len(docs.select[i].ids) for i in todo)), stride,
