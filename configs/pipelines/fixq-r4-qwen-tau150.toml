@@ -1,0 +1,23 @@
+# fixmaps-qwen round 4 (eval-time only, no new fit): a scalar key gain tau = 1.5 on the mapped k rows of the 16
+# Qwen3.8-27B full-attention layers of the canonical s2 map sup1k_s2_tok (oracle_native = ["k"] + oracle_swap
+# "scale": k = tau * mapped, native head rows unscaled); V and the DeltaNet slots stay mapped.
+# Compared with the existing s2 rows (cf78246b4417fa90, tau = 1). No baseline re-run.
+evals = ["gsminf"]
+think = ["on"]
+pass = "screen"
+screen_n = 20      # per bucket (0-16k / 16k-64k / 64k+)
+allow_paid = true   # plan check only (pair item walk reads the receiver endpoint); no native arm, 0 paid steps
+
+[[jobs]]
+pair = "qwen3.5-4b__qwen3.8-27b"
+maps = ["sup1k_s2_tok"]
+arms = ["map:sup1k_s2_tok"]
+oracle_native = ["k"]   # adds map:sup1k_s2_tok+natk@x1.5
+oracle_swap = "scale"
+oracle_tau = 1.5
+
+[speed]
+moments_device = "cpu"
+prefill_chunk = 8192
+moments_checkpoint_docs = 1000
+moments_batch_docs = 8

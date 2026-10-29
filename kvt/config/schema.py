@@ -1242,10 +1242,11 @@ class PairConfig(_Config):
 
 
 # ------------------------------------------------------------------------------------------------- pipelines
-ORACLE_SWAPS = ("norm", "dir", "norm_c", "dir_c")
+ORACLE_SWAPS = ("norm", "dir", "norm_c", "dir_c", "scale")
 """``JobConfig.oracle_swap`` / ``ArmId.native_swap`` (experiment-only): per token and KV head, ``norm`` = the mapped
 direction at the native norm, ``dir`` = the native direction at the mapped norm; ``_c`` = the same on the parts
-centered by the per-head native mean of the piece (``kvt.maps.bridge.swap_rows``)."""
+centered by the per-head native mean of the piece; ``scale`` = ``tau`` times the mapped row (``JobConfig.oracle_tau``,
+the native row unused) (``kvt.maps.bridge.swap_rows``)."""
 
 
 @config_dataclass
@@ -1271,6 +1272,8 @@ class JobConfig(_Config):
                                           # native + e * (mapped - native) instead (ArmId.native_blend), 0 < e < 1
     oracle_swap: str | None = None        # experiment-only, with oracle_native: those slots swap one property of each
                                           # mapped row with the native row (ArmId.native_swap; ORACLE_SWAPS)
+    oracle_tau: float | None = None       # experiment-only, oracle_swap "scale" only (required there): those slots
+                                          # become tau * mapped (ArmId.native_tau), tau > 0
 
     def _check(self) -> None:
         self._require(len(set(self.oracle_native)) == len(self.oracle_native), "oracle_native: no duplicates")
@@ -1279,6 +1282,9 @@ class JobConfig(_Config):
         self._require(self.oracle_swap is None or (bool(self.oracle_native) and self.oracle_swap in ORACLE_SWAPS
                                                    and self.oracle_blend is None),
                       f"oracle_swap: needs oracle_native, one of {ORACLE_SWAPS}, and no oracle_blend")
+        self._require((self.oracle_tau is not None) == (self.oracle_swap == "scale")
+                      and (self.oracle_tau is None or self.oracle_tau > 0),
+                      "oracle_tau: required (> 0) with oracle_swap scale, and only there")
         for what, v in (("evals", self.evals), ("think", self.think), ("arms", self.arms)):
             self._require(bool(v) and len(set(v)) == len(v), f"{what}: non-empty, no duplicates")
         for arm in self.arms:

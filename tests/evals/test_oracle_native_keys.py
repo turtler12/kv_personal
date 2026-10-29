@@ -119,7 +119,9 @@ def test_swap_none_keeps_keys_and_swap_gets_its_own(keys: dict) -> None:
     with pytest.raises(ValueError):
         replace(base, native_swap="norm")                                    # needs native slots
     with pytest.raises(ValueError):
-        replace(plain, native_swap="scale")                                  # unknown kind
+        replace(plain, native_swap="bogus")                                  # unknown kind
+    with pytest.raises(ValueError):
+        replace(plain, native_swap="scale")                                  # scale needs tau
     with pytest.raises(ValueError):
         replace(plain, native_swap="norm", native_blend=0.5)                 # not with a blend
 
@@ -159,3 +161,71 @@ def test_swap_rows_math() -> None:
     mu = h(nat).mean(1, keepdim=True)
     nc = h(swap_rows(x, nat, "norm_c", 4)) - mu
     assert torch.allclose(nc.norm(dim=-1), (h(nat) - mu).norm(dim=-1), atol=1e-4)
+
+
+def test_scale_tau_keys(keys: dict) -> None:
+    """``ArmId.native_tau`` (fixq round 4, swap ``scale``): the plain s2 map, natkv, blend and the R3 swap keys stay
+    unchanged; each tau gets a key and label of its own; tau without scale, scale without tau, or tau <= 0 refused."""
+    ctx = config_context((PAIR,), ("sup1k_s2_tok",))
+    spec, pair = ctx.evals.evals["gsminf@on"], ctx.pairs[PAIR]
+    kw = dict(spec=spec, bench_version=bench(spec.bench).version, items="eval",
+              sampling=ctx.models[pair.receiver].sampling, rules=ctx.rules)
+    s1 = ArmId(kind="mapped", label="map:sup1k_s1_tok", model=pair.receiver, backend=BackendId(kind="hf"),
+               source=pair.source, pair=PAIR, map_digest="238e90980ecc054f", map_dtype=spec.map_dtype,
+               map_run_key="8c0caac26d6ecfb6")
+    nkv = ("k", "v")
+    s1kv = replace(s1, label=oracle_label(s1.label, nkv), native_slots=nkv)
+    assert result_key(arm=arm_fields(s1kv, ctx.models), **kw) == "5466acbe3e36d7f6"
+    s2 = ArmId(kind="mapped", label="map:sup1k_s2_tok", model=pair.receiver, backend=BackendId(kind="hf"),
+               source=pair.source, pair=PAIR, map_digest="fedaf565543273da", map_dtype=spec.map_dtype,
+               map_run_key="bde6c40991a72115")
+    old = {"s2": (s2, "cf78246b4417fa90"),
+           "e.5": (replace(s2, label=oracle_label(s2.label, nkv, 0.5), native_slots=nkv, native_blend=0.5),
+                   "5a6bf6ecf485f40c"),
+           "e.75": (replace(s2, label=oracle_label(s2.label, nkv, 0.75), native_slots=nkv, native_blend=0.75),
+                    "986a553dc199c315"),
+           "norm_c": (replace(s2, label=oracle_label(s2.label, nkv, None, "norm_c"), native_slots=nkv,
+                              native_swap="norm_c"), "0b668895ad5d8048"),
+           "dir_c": (replace(s2, label=oracle_label(s2.label, nkv, None, "dir_c"), native_slots=nkv,
+                             native_swap="dir_c"), "4c0be5839b736b5e")}
+    for name, (arm, want) in old.items():
+        assert result_key(arm=arm_fields(arm, ctx.models), **kw) == want, name
+    got = {}
+    for tau in (1.25, 1.5):
+        arm = replace(s2, label=oracle_label(s2.label, ("k",), None, "scale", tau), native_slots=("k",),
+                      native_swap="scale", native_tau=tau)
+        assert arm.label == f"map:sup1k_s2_tok+natk@x{tau:g}" and arm.entry == "sup1k_s2_tok"
+        got[tau] = result_key(arm=arm_fields(arm, ctx.models), **kw)
+    assert len(set(got.values())) == 2 and not set(got.values()) & {w for _, w in old.values()}
+    k_only = replace(s2, label=oracle_label(s2.label, ("k",)), native_slots=("k",))
+    with pytest.raises(ValueError):
+        replace(k_only, native_tau=1.25)                                     # tau without scale
+    with pytest.raises(ValueError):
+        replace(k_only, native_swap="norm", native_tau=1.25)                 # tau with another swap
+    with pytest.raises(ValueError):
+        replace(k_only, native_swap="scale", native_tau=0.0)                 # tau > 0
+
+
+def test_scale_job_config() -> None:
+    from kvt.config.schema import JobConfig
+    ok = dict(pair=PAIR, maps=["sup1k_s2_tok"], arms=["map:sup1k_s2_tok"], evals=["gsminf"], think=["on"])
+    JobConfig(**ok, oracle_native=("k",), oracle_swap="scale", oracle_tau=1.25)
+    for bad in ({"oracle_native": ["k"], "oracle_swap": "scale"},                        # tau required
+                {"oracle_native": ["k"], "oracle_swap": "norm", "oracle_tau": 1.25},    # only with scale
+                {"oracle_native": ["k"], "oracle_tau": 1.25},
+                {"oracle_native": ["k"], "oracle_swap": "scale", "oracle_tau": -1.0}):
+        with pytest.raises(Exception):
+            JobConfig(**ok, **bad)
+
+
+def test_swap_rows_scale() -> None:
+    import torch
+
+    from kvt.maps.bridge import swap_rows
+
+    x = torch.randn(1, 7, 16, dtype=torch.bfloat16)
+    nat = torch.full_like(x, float("nan"))                                    # unused by scale
+    out = swap_rows(x, nat, "scale", 2, 1.5).to(x.dtype)
+    assert torch.equal(out, (1.5 * x.float()).to(x.dtype))
+    with pytest.raises(ValueError):
+        swap_rows(x, nat, "scale", 2)

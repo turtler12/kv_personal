@@ -163,6 +163,8 @@ def arm_fields(arm: ArmId, models: Mapping[str, ModelSpec]) -> dict[str, object]
             out["native_blend"] = arm.native_blend
         if arm.native_swap is not None:    # likewise
             out["native_swap"] = arm.native_swap
+        if arm.native_tau is not None:     # likewise (swap "scale" only)
+            out["native_tau"] = float(arm.native_tau)
         return out
     return {"kind": "control", "model": ident(arm.model), "ckpt": arm.ckpt_digest}
 
