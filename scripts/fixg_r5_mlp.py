@@ -1,9 +1,10 @@
 """fixmaps-gemma round 5: a residual MLP on the canonical Gemma-4-E4B -> Gemma-4-31B map's k_g (10 global layers).
 
 Modes:
-  select   streamed seeded selection of long DocMath NON-eval docs per context band (train / held-out), ids logged
+  select       streamed seeded selection of long DocMath NON-eval docs per context band (train / held-out), ids logged
+  select_pool  the canonical stage-1 DocSet (generic pool; train / select = held-out) -> <root>/docs.json
   capture  per doc: MappedPrefix(native=("k_g",)).build as the eval does; x (map input), native k_g, canonical k_g of
-           every 4th document row (head rows dropped), bf16, per (doc, layer) under --data
+           every --stride-th document row (head rows dropped), bf16, per (doc, layer) under --data
   train    per layer: y = W0 x + V gelu(U x + b1), V = 0 init, k_g MSE only, held-out early stopping; + ridge refit
   fold     merge the per-layer MLPs into one overlay file (kvt.maps.overlay)
   gate     realised k_g error through the actual build with the overlay (no subsampling) + one-shot vs streamed build
@@ -28,8 +29,14 @@ KEY = "b8437603d47f1de5"
 DIGEST = "c9fc4926a5bb48a8"
 EVAL = "docmath@on"
 BANDS = ((8000, 16000), (16000, 32000), (32000, 64000), (64000, 100000))
-ROOT = Path("/root/kvt/fixg/r5")
-STRIDE = 4
+ROOT = Path("/root/kvt/fixg/r5g")   # set from --root
+STRIDE = 8                          # set from --stride
+POOL = "generic-mix-v4-gemma4"
+STATS = "/root/kvt/stats/gemma-4-e4b__gemma-4-31b/6a6a4d28644c7945/record.json"
+
+
+def fname(did: str) -> str:
+    return did.replace(":", "_").replace("/", "_")
 
 
 def emit(out, rec: dict) -> None:
@@ -95,6 +102,45 @@ def select(a) -> int:
     assert not ids & screen and not {d["doc"] for d in docs} & ev_docs
     rec = {"scanned": scanned, "of": len(items), "skipped": skipped, "n_train": sum(d["split"] == "train" for d in docs),
            "n_heldout": sum(d["split"] == "heldout" for d in docs), "disjoint_from_eval": True, "docs": docs}
+    ROOT.mkdir(parents=True, exist_ok=True)
+    (ROOT / "docs.json").write_text(json.dumps(rec, indent=1))
+    print(json.dumps({k: v for k, v in rec.items() if k != "docs"}), flush=True)
+    return 0
+
+
+def _pool():
+    """(DocSet, raw prefix ids) of the canonical map's stage-1 docs (cached + deterministic)."""
+    from kvt.data.corpora import raw_prefix, stage1_docs
+    from kvt.fit import config_context, fit_inputs
+
+    ctx = config_context((PAIR,), (MAP,))
+    fi = fit_inputs(ctx, PAIR, MAP)
+    ds = stage1_docs(fi.method.stage1.docs, fi.src, fi.tgt, fi.tok, ctx.rules.docs)
+    assert ds.sha == fi.docs.sha, (ds.sha, fi.docs.sha)
+    return ds, tuple(raw_prefix(fi.src, fi.tgt, fi.tok))
+
+
+def select_pool(a) -> int:
+    ds, prefix = _pool()
+    assert POOL in str(ds.spec), ds.spec
+    assert len(ds.train) == 200 and len(ds.select) == 32, (len(ds.train), len(ds.select))
+    for d in (*ds.train, *ds.select):
+        assert tuple(d.ids[:len(prefix)]) == prefix, d.id
+    rec_sha = None
+    try:
+        rec_sha = json.loads(Path(STATS).read_text()).get("docs_sha")
+    except OSError:
+        pass
+    if rec_sha is not None:
+        assert ds.sha == rec_sha, (ds.sha, rec_sha)
+    docs = [{"id": d.id, "family": d.family, "T": len(d.ids), "split": sp}
+            for sp, part in (("train", ds.train), ("heldout", ds.select)) for d in part]
+    fams: dict[str, int] = {}
+    for d in docs:
+        fams[str(d["family"])] = fams.get(str(d["family"]), 0) + 1
+    rec = {"pool": POOL, "spec": str(ds.spec), "sha": ds.sha, "stats_docs_sha": rec_sha, "prefix": list(prefix),
+           "n_train": len(ds.train), "n_heldout": len(ds.select), "families": fams,
+           "T_min_max": [min(d["T"] for d in docs), max(d["T"] for d in docs)], "docs": docs}
     ROOT.mkdir(parents=True, exist_ok=True)
     (ROOT / "docs.json").write_text(json.dumps(rec, indent=1))
     print(json.dumps({k: v for k, v in rec.items() if k != "docs"}), flush=True)
@@ -188,12 +234,26 @@ def _prompts(spec, loaded, want: list[str]):
         yield i, p, tuple(head_ids(spec, loaded.model, loaded.tok, p.thinking))
 
 
+def _items(spec, loaded, meta: dict, want: list[str]):
+    """(id, context ids, head ids) per wanted doc: pool docs (head = the raw prefix) or DocMath prompts."""
+    if "pool" in meta:
+        ds, prefix = _pool()
+        assert ds.sha == meta["sha"], (ds.sha, meta["sha"])
+        byid = {d.id: d for d in (*ds.train, *ds.select)}
+        for i in want:
+            yield i, tuple(byid[i].ids), prefix
+    else:
+        for i, p, head in _prompts(spec, loaded, want):
+            yield i, tuple(p.ids[:p.context_len]), head
+
+
 def capture(a) -> int:
     from safetensors.torch import save_file
 
     from kvt.evals.arms import MappedPrefix
 
-    docs = json.loads((ROOT / "docs.json").read_text())["docs"]
+    meta = json.loads((ROOT / "docs.json").read_text())
+    docs = meta["docs"]
     mine = [d for j, d in enumerate(sorted(docs, key=lambda d: d["id"])) if j % a.nshards == a.shard]
     data = Path(a.data)
     data.mkdir(parents=True, exist_ok=True)
@@ -205,11 +265,10 @@ def capture(a) -> int:
     emit(out, {"kind": "loaded", "secs": round(time.time() - t0), "global_layers": full, "docs": len(mine)})
     spy = Spy(full)
     byid = {d["id"]: d for d in mine}
-    for did, p, head in _prompts(spec, loaded, [d["id"] for d in mine]):
+    for did, ctx_ids, head in _items(spec, loaded, meta, [d["id"] for d in mine]):
         d = byid[did]
-        if all((data / f"{did.replace(':', '_')}.L{i}.safetensors").exists() for i in full):
+        if all((data / f"{fname(did)}.L{i}.safetensors").exists() for i in full):
             continue
-        ctx_ids = tuple(p.ids[:p.context_len])
         h0, T = len(head), len(ctx_ids)
         assert T == d["T"], (did, T, d["T"])
         norms: dict[int, list] = {}
@@ -241,12 +300,12 @@ def capture(a) -> int:
             kept = int(x.shape[0])
             rel[i] = round(float((c.float() - n.float()).norm() / n.float().norm()), 4)
             save_file({"x": x.contiguous(), "nat": n.contiguous(), "can": c.contiguous()},
-                      str(data / f"{did.replace(':', '_')}.L{i}.safetensors"))
+                      str(data / f"{fname(did)}.L{i}.safetensors"))
         nm = {}
         for i, v in norms.items():
             hs, hn, fs, fn, rs, rn = (sum(t[j] for t in v) for j in range(6))
             nm[i] = [round(hs / max(hn, 1) / (rs / rn), 3), round(fs / max(fn, 1) / (rs / rn), 3)]
-        emit(out, {"kind": "doc", "id": did, "split": d["split"], "band": d["band"], "T": T, "head": h0,
+        emit(out, {"kind": "doc", "id": did, "split": d["split"], "band": d.get("band", d.get("family")), "T": T, "head": h0,
                    "rows_kept": kept, "build_s": round(tb, 1), "save_s": round(time.time() - t1 - tb, 1),
                    "canon_rel_sub": rel, "norm_ratio_head_first8_vs_rest": nm})
     emit(out, {"kind": "done", "secs": round(time.time() - t0)})
@@ -259,7 +318,7 @@ def _layer_data(data: Path, docs: list[dict], layer: int, dev):
 
     x, n, c, owner = [], [], [], []
     for j, d in enumerate(docs):
-        t = load_file(str(data / f"{d['id'].replace(':', '_')}.L{layer}.safetensors"))
+        t = load_file(str(data / f"{fname(d['id'])}.L{layer}.safetensors"))
         x.append(t["x"]), n.append(t["nat"]), c.append(t["can"])
         owner.append(torch.full((t["x"].shape[0],), j, dtype=torch.int32))
     return (torch.cat(x).to(dev), torch.cat(n).to(dev), torch.cat(c).to(dev), torch.cat(owner).to(dev))
@@ -294,9 +353,13 @@ def train(a) -> int:
     ho = [d for d in meta if d["split"] == "heldout"]
     data = Path(a.data)
     if a.smoke:   # code check on the docs captured so far: a few train / held-out docs, few steps
-        have = [d for d in meta if (data / f"{d['id'].replace(':', '_')}.L59.safetensors").exists()]
+        have = [d for d in meta if (data / f"{fname(d['id'])}.L59.safetensors").exists()]
         tr, ho = have[:-1][:4], have[-1:]
         a.epochs, a.eval_every, a.warmup = 2, 10, 5
+    diag = []
+    if a.diag_root:   # eval-like DocMath held-out docs: reported only, never used for fitting or selection
+        dmeta = json.loads((Path(a.diag_root) / "docs.json").read_text())["docs"]
+        diag = [d for d in dmeta if d["split"] == "heldout"]
     out = open(ROOT / f"train_{a.tag}.jsonl", "a")
     dev = torch.device("cuda:0")
     (ROOT / "mlp").mkdir(parents=True, exist_ok=True)
@@ -348,7 +411,6 @@ def train(a) -> int:
 
         lin_ho = _err(torch.cat([Ch[s].float() + lin(Xh[s]) for s in _chunks(Xh.shape[0], 32768)]), Nh)
         lin_tr = _err(torch.cat([C[s].float() + lin(X[s]) for s in _chunks(N, 32768)]), Nn)
-        del Wl
 
         mlp = Mlp(d_in, a.hidden, d_out).to(dev)
         opt = torch.optim.AdamW(mlp.parameters(), lr=a.lr, weight_decay=a.wd)
@@ -421,12 +483,26 @@ def train(a) -> int:
                 m = Oh == j
                 per_doc[d["id"]] = {"canon": _err(Ch[m].float(), Nh[m])[0],
                                     "mlp_fold_bf16": _err((Ch[m] + res(Xh[m], torch.bfloat16)).float(), Nh[m])[0]}
+            dg = None
+            if diag:
+                Xd, Nd, Cd, Od = _layer_data(Path(a.diag_root) / "data", diag, layer, dev)
+                cat = lambda f: torch.cat([f(s) for s in _chunks(Xd.shape[0], 32768)])  # noqa: E731
+                dg = {"rows": int(Xd.shape[0]), "canon": _err(Cd.float(), Nd),
+                      "linear": _err(cat(lambda s: Cd[s].float() + lin(Xd[s])), Nd),
+                      "mlp": _err(cat(lambda s: Cd[s].float() + predict(Xd[s]) * scale), Nd),
+                      "mlp_fold_bf16": _err(cat(lambda s: (Cd[s] + res(Xd[s], torch.bfloat16)).float()), Nd),
+                      "per_doc": {d["id"]: {"T": d["T"], "canon": _err(Cd[Od == j].float(), Nd[Od == j])[0],
+                                            "mlp_fold_bf16": _err((Cd[Od == j] + res(Xd[Od == j], torch.bfloat16))
+                                                                  .float(), Nd[Od == j])[0]}
+                                  for j, d in enumerate(diag)}}
+                del Xd, Nd, Cd, Od
+        del Wl
         if not a.smoke:
             torch.save({"up": Uf.cpu(), "b1": b1f.cpu(), "down": Vf.cpu()}, ROOT / "mlp" / f"L{layer}.pt")
         emit(out, {"kind": "layer", "layer": layer, "secs": round(time.time() - t0), "best_step": best_step,
                    "best_epoch": round(best_step / spe, 2), "steps": step, "steps_per_epoch": spe, "hist": hist,
                    "canon_ho": can_ho, "linear_ho": lin_ho, "mlp_ho": mlp_ho, "mlp_fold_bf16_ho": fold_ho,
-                   "canon_tr": can_tr, "linear_tr": lin_tr, "mlp_tr": mlp_tr, "per_doc_ho": per_doc,
+                   "canon_tr": can_tr, "linear_tr": lin_tr, "mlp_tr": mlp_tr, "per_doc_ho": per_doc, "diag_docmath": dg,
                    "lam": lam, "std_floor": std_floor, "center": bool(a.center)})
         del X, Nn, C, Xh, Nh, Ch, R, Rh, mlp, opt, best_state
         torch.cuda.empty_cache()
@@ -460,8 +536,10 @@ def gate(a) -> int:
     from kvt.evals.arms import MappedPrefix
     from kvt.models.gemma4 import GEMMA_IMPL
 
-    docs = json.loads((ROOT / "docs.json").read_text())["docs"]
-    ho = sorted([d for d in docs if d["split"] == "heldout"], key=lambda d: d["T"])
+    meta = json.loads((ROOT / "docs.json").read_text())
+    ho = [d for d in meta["docs"] if d["split"] == "heldout"]
+    dmeta = json.loads((Path(a.diag_root) / "docs.json").read_text())
+    dho = sorted([d for d in dmeta["docs"] if d["split"] == "heldout"], key=lambda d: d["T"])
     out = open(ROOT / "gate.jsonl", "a")
     t0 = time.time()
     ctx, spec, loaded = _load_hf(a.overlay)
@@ -472,11 +550,18 @@ def gate(a) -> int:
     mlp_macs = sum(m.mlp.up.numel() + m.mlp.down.numel() for m in sm.layers if m.mlp is not None)
     emit(out, {"kind": "loaded", "secs": round(time.time() - t0), "map_macs_per_token": w_macs,
                "mlp_macs_per_token": mlp_macs, "extra": round(mlp_macs / w_macs, 4)})
-    # 1) realised k_g error through the actual build, every row (head rows excluded and included)
+    from dataclasses import replace
+
+    base = replace(sm, layers=tuple(replace(m, mlp=None) for m in sm.layers))
+    # 1) realised k_g error through the actual build, every row (head rows excluded and included), canonical vs
+    #    overlay: 2 generic select docs, then the mid / longest DocMath diagnostic docs
     spy = Spy(full)
-    pick = [ho[len(ho) // 2], ho[-1]] if a.which == "mid_long" else ho[:2]
-    for did, p, head in _prompts(spec, loaded, [d["id"] for d in pick]):
-        ctx_ids = tuple(p.ids[:p.context_len])
+    pairs = [(meta, [ho[0]["id"], ho[len(ho) // 2]["id"]], "select"),
+             (dmeta, [dho[len(dho) // 2]["id"], dho[-1]["id"]], "docmath_diag")]
+    runs = [(kind, did, ctx_ids, head, lab, m_) for mt, want, kind in pairs
+            for did, ctx_ids, head in _items(spec, loaded, mt, want)
+            for lab, m_ in (("canon", base), ("overlay", sm))]
+    for kind, did, ctx_ids, head, lab, m_ in runs:
         h0 = len(head)
         acc: dict[int, list] = {}
 
@@ -493,18 +578,16 @@ def gate(a) -> int:
         spy.reset(lambda idx: idx < 0)
         spy.on = True
         with torch.inference_mode():
-            cache = MappedPrefix(key="x", ids=ctx_ids, source=src, slot_map=sm, map_dtype=spec.map_dtype,
+            cache = MappedPrefix(key="x", ids=ctx_ids, source=src, slot_map=m_, map_dtype=spec.map_dtype,
                                  head=head, native=("k_g",)).build(dec, 8192)
         spy.on = False
         del cache
+        torch.cuda.empty_cache()
         rel = {i: round(math.sqrt(v[0] / v[1]), 4) for i, v in sorted(acc.items())}
         rel_all = {i: round(math.sqrt(v[2] / v[3]), 4) for i, v in sorted(acc.items())}
-        emit(out, {"kind": "realised", "id": did, "T": len(ctx_ids), "rel_doc_rows": rel, "rel_all_rows": rel_all,
-                   "mean_doc_rows": round(sum(rel.values()) / len(rel), 4)})
+        emit(out, {"kind": "realised", "set": kind, "map": lab, "id": did, "T": len(ctx_ids), "rel_doc_rows": rel,
+                   "rel_all_rows": rel_all, "mean_doc_rows": round(sum(rel.values()) / len(rel), 4)})
     # 2) one-shot vs streamed build with the overlay vs the canonical map: cached keys / values per layer
-    from dataclasses import replace
-
-    base = replace(sm, layers=tuple(replace(m, mlp=None) for m in sm.layers))
     orig = ALL_ATTENTION_FUNCTIONS[GEMMA_IMPL]
     st: dict = {"on": False, "kv": {}}
 
@@ -515,7 +598,7 @@ def gate(a) -> int:
 
     ALL_ATTENTION_FUNCTIONS.register(GEMMA_IMPL, wrapper)
     dev = dec.input_device
-    for did, p, head in _prompts(spec, loaded, [ho[0]["id"]]):
+    for did, p, head in _prompts(spec, loaded, [dho[0]["id"]]):
         ctx_ids, q = tuple(p.ids[:p.context_len]), list(p.ids[p.context_len:])
         T, hd = len(ctx_ids), len(head)
         kv = {}
@@ -557,9 +640,12 @@ def gate(a) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=("select", "capture", "train", "fold", "gate"))
+    ap.add_argument("mode", choices=("select", "select_pool", "capture", "train", "fold", "gate"))
+    ap.add_argument("--root", default="/root/kvt/fixg/r5g")
+    ap.add_argument("--stride", type=int, default=8)
+    ap.add_argument("--diag-root", default="")
     ap.add_argument("--ids", default="/root/kvt/fixg/screen20_docmath_ids.txt")
-    ap.add_argument("--data", default=str(ROOT / "data"))
+    ap.add_argument("--data", default="")
     ap.add_argument("--train", type=int, default=16)
     ap.add_argument("--heldout", type=int, default=2)
     ap.add_argument("--shard", type=int, default=0)
@@ -577,10 +663,12 @@ def main() -> int:
     ap.add_argument("--center", type=int, default=1)
     ap.add_argument("--std-floor", type=float, default=1e-3)
     ap.add_argument("--overlay", default="")
-    ap.add_argument("--which", default="mid_long")
     ap.add_argument("--smoke", type=int, default=0)
     a = ap.parse_args()
-    return {"select": select, "capture": capture, "train": train, "fold": fold, "gate": gate}[a.mode](a)
+    global ROOT, STRIDE
+    ROOT, STRIDE = Path(a.root), a.stride
+    a.data = a.data or str(ROOT / "data")
+    return {"select": select, "select_pool": select_pool, "capture": capture, "train": train, "fold": fold, "gate": gate}[a.mode](a)
 
 
 if __name__ == "__main__":
