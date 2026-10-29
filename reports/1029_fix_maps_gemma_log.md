@@ -776,3 +776,24 @@ processes left.
   control (direction refitting adds nothing beyond the gain). Any n.s. difference is a tie. Buckets are description.
 - Convention: `map_gain_layers` (JobConfig / ArmId) requires map_gain 1.0 (unset); listed layers are scaled by their
   gain, unlisted layers stay unscaled. The overlay is applied first, then the gain: k_g = g_l * (W0 x + MLP(x)).
+
+**Code** (commits e22d4b12, ba9b7424): `JobConfig.map_gain_layers` / `ArmId.map_gain_layers` (keyed only when set, as
+sorted [layer, gain rounded to 4 decimals]; label `map:<name>+kgmlp@<sha8>*k_g@xL<hash6>`, here `@xLd14151`);
+overlay and gain now compose (arms.py applies the overlay, then the gain, instead of the old elif chain);
+`bridge._apply_gain` takes per-layer gains in the same place as before (after `_kept_mapped`, which already holds
+W0 x + MLP(x), before `_put_head`), in both the one-shot and the streamed (vLLM export) build. CPU tests: 25 pass in
+tests/evals/test_oracle_native_keys.py, including the 10 old keys unchanged (1990f8c611b643f6, dcfba7d3da504962,
+04eb2d80c142d20a, 0e1afe08efa9e6bf, 7c7eed8b750b3eca, fa11df575b5609d4, f20d8c068185c1c5, 32727446ee0f66c7,
+1951648356063d80, 7d25357d61425991), a per-layer gain scaling only the named layers / slot with head rows native, and
+overlay + gain = g * (W0 x + MLP(x)). The plain arm plans to the same logical key in the r4 / r5g / r6 pipelines.
+
+**GPU smoke** (GPU 2, items T 2270 and 78105; `scripts/fixg_r6_smoke.py`, /root/kvt/fixg/r6/smoke.jsonl):
+- RMS(arm) / RMS(overlay) on the mapped rows equals g_l on every global layer (max rel error 3.4e-4), in the one-shot
+  and the streamed build.
+- Head rows bitwise equal to the overlay arm and to native. Sliding layers bitwise equal to the overlay arm except the
+  question token's own row. Global values differ from the overlay arm by .003 rel (bf16; v is scale-invariant).
+- Streamed vs one-shot global keys: .009-.022 rel (the usual 1-3% build noise).
+- Realised mapped-key RMS vs native on these two DocMath prompts (mean over the 10 global layers): arm 1.136 / 1.159,
+  canonical x1.25 1.183 / 1.184, overlay alone .794 / .811. So on DocMath the matched arm sits about 3-4% below the
+  control's key scale (per layer arm / x1.25 .915-1.005); the match is exact only on the generic select docs, by
+  design.
