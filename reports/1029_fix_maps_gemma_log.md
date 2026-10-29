@@ -143,3 +143,124 @@ diagnostic that would sharpen the choice: attn_out on the docmath items themselv
 * Rows `/root/kvt/results/docmath@on/mapped/gemma-4-e4b__gemma-4-31b/9215bc51129d9782.jsonl` + `.scores/`.
 * Logs `/root/kvt/fixg/r1/{fit_w1,fit,smoke,terms,eval,vllm_start}.log`; scripts `/root/kvt/fixg/r1/*.sh`; reference rows
   `/root/kvt/fixg/ref/`; ids `/root/kvt/fixg/screen20_docmath_ids.txt`.
+
+## Round 2: dose-response oracle, `k_g` blended toward native (diagnostic)
+
+**Hypothesis.** R1's tie has two readings. GRADUAL: docmath rises with how close `k_g` is to native, so a ~2x cut of
+the `k_g` error (blend alpha = 0.5) already gives a clear gain. THRESHOLD: exact-figure retrieval only returns near
+native (alpha = 0.75 or only 1). Prediction (planner): threshold-like.
+
+**Knob (one).** Eval-only oracle blend on the 31B's 10 global layers: `k_g = mapped + alpha * (native - mapped)`
+(k_eq_v: K and V both move), alpha in {0.5, 0.75}, one arm per GPU. Endpoints already exist: alpha 0 = canonical map
+rows 1990f8c611b643f6 (vLLM), alpha 1 = natg dcfba7d3da504962 (HF, improve R6). Sliding `k_sw` / `v_sw` stay mapped.
+
+**Held fixed (= the R6 natg arm).** Map b8437603d47f1de5 (digest c9fc4926a5bb48a8), bf16; oracle slot `k_g` only;
+HF engine, prefill_chunk 8192; docmath@on thinking on, budget_first 16384, no retry, seed 0, loop stop, think sampling
+(temp 1.0 / top_p .95 / top_k 64); pinned gemma-4-E4B-it @ ee0ef602, gemma-4-31B-it @ 842da379; the 60 screen-20 ids
+(0 missing in every arm).
+
+**Code and checks** (ef922d8d, 7a83d1fa). `JobConfig.oracle_mix` (0 < mix <= 1, only with `oracle_native`);
+`ArmId.native_mix`, keyed only when not None / 1.0; label `map:<name>+natk_g@<mix>`; `MappedPrefix.mix` ->
+`mapped_prefix(mix=)` -> `_put_native`, which blends in fp32 (mix 1.0 / None = the old splice, bitwise); the first 6
+builds of a process log per spliced layer `||blend - native|| / ||native||` and `||mapped - native|| / ||native||`
+(RoPE-free cached `k_g`). CPU tests (`tests/evals/test_oracle_native_keys.py`, 16 pass on the pod): natg key still
+dcfba7d3da504962 at mix None and 1.0, mix .5 / .75 distinct keys, mix 1.0 bitwise = old splice, mix .5 = midpoint.
+Pipeline `configs/pipelines/fixg-r2-mix.toml`; the plan listed only the two new eval + score steps for this round's
+work (fit / stats / answers resolve to the existing canonical artifacts; the plain map arm was not run). Launched as
+two direct `kvt step` invocations (exact step keys, no runner): alpha .5 on GPU 2 -> result key **04eb2d80c142d20a**,
+alpha .75 on GPU 3 -> **0e1afe08efa9e6bf**. 19:07-19:32 UTC (25 min wall in parallel; GPUs at 100%).
+
+**Realized relative `k_g` error** (6 first items, T 2.3k-77k, mean over the 10 global layers; per layer 5 / 11 / 17 /
+23 / 29 / 35 / 41 / 47 / 53 / 59):
+
+| alpha | mean rel err | per layer |
+|---|---|---|
+| 0 (map) | **.850** | .62 / .71 / .66 / .75 / .84 / .95 / .86 / 1.09 / .95 / 1.08 |
+| .5 | **.425** | .31 / .36 / .33 / .38 / .42 / .48 / .43 / .54 / .47 / .54 |
+| .75 | **.213** | .16 / .18 / .17 / .19 / .21 / .24 / .21 / .27 / .24 / .27 |
+| 1 (natg) | 0 | |
+
+The canonical map's cached `k_g` is far from native (relative error .85; >= 1 at layers 47 / 59, i.e. no better
+than zero there). The planner's "alpha .5 = NRMSE .31 / alpha .75 = .155" assumed a base error of ~.62; the measured
+base is .85, so the blends sit at .43 and .21.
+
+**Eval: docmath@on, 60 items.**
+
+| arm | all | 0-16k | 16k-64k | 64k+ | cap % (at 16,384) | loop % | think closed % | median gen tok | acc finished |
+|---|---|---|---|---|---|---|---|---|---|
+| **alpha .5** (04eb2d80c142d20a, HF) | **.450** | .45 | .40 | .50 | 0 | 0 | 100 | 2,020 | .45 (60) |
+| **alpha .75** (0e1afe08efa9e6bf, HF) | **.450** | .50 | .40 | .45 | 0 | 0 | 100 | 1,814 | .45 (60) |
+| natg = alpha 1 (dcfba7d3da504962, HF) | .450 | .45 | .45 | .45 | 0 | 0 | 100 | 1,942 | .45 (60) |
+| canonical = alpha 0 (1990f8c611b643f6, vLLM) | .117 | .20 | .05 | .10 | 0 | 8 | 92 | 4,468 | .13 (55) |
+| aoutg (9215bc51129d9782, vLLM) | .100 | .20 | .05 | .05 | 2 | 3 | 95 | 4,932 | .11 (57) |
+| source native (c7982aa23ede1924, HF) | .367 | .35 | .35 | .40 | 0 | 0 | 100 | 1,441 | .37 (60) |
+| receiver native (26b07726d542926f, vLLM) | .450 | .45 | .45 | .45 | 0 | 2 | 98 | 1,700 | .46 (59) |
+| no-context (712ab4792e6aeaf6, vLLM) | .050 | .00 | .00 | .15 | 0 | 0 | 100 | 6,624 | .05 (60) |
+
+| paired diff (n = 60; flips +/-) | all | 0-16k | 16k-64k | 64k+ |
+|---|---|---|---|---|
+| **alpha .5 - canonical** (engine caveat) | **+.333 [+.217, +.450]*** (+20 / -0) | +.25* | +.35* | +.40* |
+| **alpha .75 - canonical** (engine caveat) | **+.333 [+.217, +.450]*** (+20 / -0) | +.30* | +.35* | +.35* |
+| alpha .5 - natg (same engine) | +.000 [-.083, +.083] (+3 / -3) | .00 | -.05 | +.05 |
+| alpha .75 - natg (same engine) | +.000 [-.067, +.067] (+2 / -2) | +.05 | -.05 | .00 |
+| alpha .75 - alpha .5 (same engine) | +.000 [-.083, +.083] (+3 / -3) | +.05 | .00 | -.05 |
+| alpha .5 - aoutg (vLLM) | +.350 [+.233, +.467]* (+21 / -0) | +.25* | +.35* | +.45* |
+| alpha .75 - aoutg (vLLM) | +.350 [+.233, +.467]* (+21 / -0) | +.30* | +.35* | +.40* |
+| alpha .5 - source (HF) | +.083 [-.017, +.183] (+8 / -3) | +.10 | +.05 | +.10 |
+| alpha .75 - source (HF) | +.083 [-.017, +.183] (+7 / -2) | +.15 | +.05 | +.05 |
+| alpha .75 - receiver | +.000 [-.083, +.083] (+3 / -3) | +.05 | -.05 | .00 |
+
+No row reaches the cap and no row loop-stops in either blend arm (canonical: 8% loop stops, 20% in 64k+).
+
+**Optional diagnostic: global-layer attention output on docmath question rows** (`scripts/fixg_r2_aout.py`, GPU 2,
+19:34-19:42; the same 6 items; the eval's own prefix build; rel MSE `sum (a - a_nat)^2 / sum a_nat^2` of the
+self-attention output over the question rows vs the receiver's native prefill, mean over the 10 global layers):
+
+| variant | docmath | attn_out mean | per layer 5 / 11 / 17 / 23 / 29 / 35 / 41 / 47 / 53 / 59 |
+|---|---|---|---|
+| canonical (alpha 0) | .117 | .259 | .07 / .14 / .08 / .14 / .31 / .28 / .29 / .33 / .20 / .76 |
+| aoutg | .100 | **.154** | .07 / .10 / .09 / .13 / .20 / .20 / .16 / .15 / .14 / .31 |
+| alpha .5 | .450 | .170 | .04 / .09 / .06 / .09 / .22 / .18 / .19 / .20 / .15 / .48 |
+| alpha .75 | .450 | .134 | .03 / .05 / .05 / .07 / .19 / .15 / .16 / .15 / .12 / .39 |
+| natg (alpha 1) | .450 | .122 | .02 / .04 / .03 / .07 / .17 / .17 / .15 / .13 / .13 / .34 |
+
+aoutg's attention-output error on the docmath items (.154, the same as its held-out .154) is LOWER than alpha .5's
+(.170), yet aoutg scores .100 and alpha .5 scores .450. Mean global-layer attn_out at the question rows does not
+predict docmath: natg itself keeps .122 (the mapped sliding layers feed the global layers a different residual
+stream). Where they differ: aoutg is no better than canonical at the early global layers 5 / 17 / 23 (.07 / .09 / .13
+vs .07 / .08 / .14) and wins its mean at the late layers (47 / 59), whereas the blends cut the early layers (alpha .5:
+.04 / .06 / .09).
+
+**Verdict: GRADUAL (the plan's first reading), and stronger than predicted.** Halving the `k_g` error (alpha .5,
+relative error .85 -> .43) already recovers the full natg level: alpha .5 - canonical = +.333 [+.217, +.450]*
+(+20 / -0 flips; engine caveat: canonical is vLLM, alpha .5 is HF) and alpha .5 - natg = +.000 [-.083, +.083] on the
+same engine; alpha .75 adds nothing over .5 (+.000 [-.083, +.083]). The curve is flat from alpha .5 to 1, so the bend
+lies between alpha 0 and .5 (relative `k_g` error between .85 and .43). The planner's threshold prediction is
+refuted. Both blends also tie the receiver native (.450) and sit +.083 [-.017, +.183] (n.s.) above the source native.
+
+Reading for the next round (the user decides): a `k_g` that is twice as close to native is enough, so `k_g` fit work
+has a real target, but R1 shows that global-layer attn_out at continuation/question rows is the wrong target (aoutg
+reaches a lower attn_out than alpha .5 without any docmath gain). Candidates, one per round: (a) a direct stage-2 term
+on the cached `k_g` itself (relative MSE to the receiver's own `k_g`, which is available at fit time from the teacher
+prefill) on the 10 global layers; (b) more `k_g`-only capacity in stage 2 (the plan's GRADUAL follow-up); (c) a cheap
+dose point alpha .25 (relative error ~.64) to place the bend before choosing between them. Measuring aoutg's own
+realized `k_g` error (one build, no eval) would also tell whether R1 moved `k_g` at all.
+
+Caveats.
+1. Engine: the alpha 0 endpoint (canonical, .117) and aoutg are vLLM rows; the blends and natg are HF rows. The
+   alpha-.5-vs-natg and alpha-.75-vs-.5 contrasts are same-engine; the gain over canonical carries the engine caveat.
+   It is +20 / -0 flips, far beyond engine noise seen so far, but no same-engine alpha 0 row exists (no baseline was
+   rerun, per protocol).
+2. A blend is not a better predictor: when mapped and native `k_g` disagree in direction, their average also has a
+   smaller norm (softer global-layer attention). The realized relative error is exactly (1 - alpha) x the map's.
+3. Oracle: the receiver prefills the whole context; never a deployable map.
+
+**GPU hours** (GPUs 2,3). Two eval arms 19:07-19:32 in parallel (0.83); attn_out diagnostic 19:34-19:42 on GPU 2
+(0.13). Total about **1.0 GPU h**; ~1.0 h wall including code.
+
+**Artifacts (b300, pod-local).**
+* Rows `/root/kvt/results/docmath@on/mapped/gemma-4-e4b__gemma-4-31b/{04eb2d80c142d20a,0e1afe08efa9e6bf}.jsonl` +
+  `.scores/` (alpha .5 / .75).
+* Logs `/root/kvt/fixg/r2/{eval_05,eval_075,aout}.log` (realized `k_g` error lines `[oracle_mix]`), scripts
+  `/root/kvt/fixg/r2/*.sh`, analysis `/root/kvt/fixg/r2/analyze.txt`.
+* Code: `configs/pipelines/fixg-r2-mix.toml`, `scripts/fixg_r2_aout.py`, oracle_mix in `kvt/{config,evals,maps,pipeline}`.
