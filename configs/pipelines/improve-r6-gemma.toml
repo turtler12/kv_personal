@@ -1,0 +1,27 @@
+# Improve round 6 (diagnostic): Gemma-4-E4B -> Gemma-4-31B layer-type oracle on docmath@on (forensics T1,
+# reports/1025_gemma_e4b_map_forensics.md section 4), on the canonical map sup1k_tad_nu4_p128_tok (stage 2).
+# natg: the 31B's native k_g on its 10 global layers (k_eq_v: the global value derives from k_g, so K and V are both
+# native); natsw: native k_sw + v_sw on the sliding layers, k_g mapped. The plain map arm resolves to the reason4 rows
+# 1990f8c611b643f6 (decoded on vLLM; vLLM rows share the HF key): reused, 0 steps. HF engine for the oracle arms (the
+# splice is in MappedPrefix.build only). The oracle prefills the receiver over the context: never a deployable map.
+evals = ["docmath"]
+think = ["on"]
+pass = "screen"
+screen_n = 20      # per bucket (0-16k / 16k-64k / 64k+)
+allow_paid = true   # plan check only (pair item walk reads the receiver endpoint); no native arm, 0 paid steps
+
+[[jobs]]
+pair = "gemma-4-e4b__gemma-4-31b"
+maps = ["sup1k_tad_nu4_p128_tok"]
+arms = ["map:sup1k_tad_nu4_p128_tok"]
+oracle_native = ["k_g"]   # adds map:sup1k_tad_nu4_p128_tok+natk_g
+
+[[jobs]]
+pair = "gemma-4-e4b__gemma-4-31b"
+maps = ["sup1k_tad_nu4_p128_tok"]
+arms = ["map:sup1k_tad_nu4_p128_tok"]
+oracle_native = ["k_sw", "v_sw"]   # adds map:sup1k_tad_nu4_p128_tok+natk_swv_sw
+
+[speed]
+moments_device = "cpu"
+prefill_chunk = 8192

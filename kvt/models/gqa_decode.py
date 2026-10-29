@@ -310,7 +310,10 @@ class GqaDecodeState:
         ``prefix.key``; raises when the pool runs short."""
         self._check_free(slot)
         start = 0
-        for piece in prefix.pieces(self.adapter, chunk):
+        # the native_slots oracle splices in build() only (MappedPrefix.pieces() refuses it): one whole cache
+        pieces = ([prefix.build(self.adapter, chunk)] if getattr(prefix, "native", None)
+                  else prefix.pieces(self.adapter, chunk))   # type: ignore[attr-defined]
+        for piece in pieces:
             if isinstance(piece, Tensor):
                 self.fill([slot], [piece], start)
                 start += int(piece.numel())
