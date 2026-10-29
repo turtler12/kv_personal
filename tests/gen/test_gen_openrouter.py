@@ -578,3 +578,22 @@ def test_rows_reused_from_stored_sets(glm: TinyModel, tmp_path: Path) -> None:
     # a changed prompt (same ids, other instruction) is generated, never reused
     changed = [replace(p, instruction="\n\nt61") for p in rows(2)]
     assert len(fill(header("jkl"), changed)) == 2
+
+
+def test_context_refusal_is_asked_once_and_kept_as_the_error(glm: TinyModel, tmp_path: Path) -> None:
+    """OpenRouter's length refusal (HTTP 400) is not retried; its message reaches the eval rows' too_long rule."""
+    from kvt.evals.generate import too_long_error
+
+    msg = ("This endpoint's maximum context length is 1048576 tokens. However, you requested about 1162124 tokens "
+           "(1160076 of text input, 2048 in the output).")
+
+    class Refuses(FakeOpenRouter):
+        def __call__(self, request: httpx.Request) -> httpx.Response:
+            if request.method == "GET":
+                return super().__call__(request)
+            self.calls.append(json.loads(request.content))
+            return httpx.Response(400, json={"error": {"message": msg, "code": 400}})
+
+    fake = Refuses()
+    res = run(generator(glm.spec, fake, tmp_path), [req(glm.spec, "long", "t17")])["long"]
+    assert len(fake.calls) == 1 and res.finish == "error" and res.error == msg and too_long_error(res.error)

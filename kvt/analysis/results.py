@@ -1,5 +1,6 @@
 """The one result reader: per (eval, arm) the exact result file derived from config (no globbing), shards unioned,
-first pass and out-of-budget retry merged, score rows joined, unscored items counted as pending.
+first pass and out-of-budget retry merged, score rows joined, unscored items counted as pending, ``too_long`` items
+set apart (the plots drop them for every arm).
 
 :func:`pairing` gives the bootstrap order and clusters: canonical order with ``BenchItem.doc`` clusters, except
 short-QA choice evals (``split = "full"``), paired in sorted-id order with every item its own cluster.
@@ -106,7 +107,7 @@ def merge_retry(rows: Mapping[str, ResultRow]) -> tuple[dict[str, ResultRow], di
     retry = {r.id: r for r in rows.values() if r.pass_ == "retry"}
     merged, waiting = {}, set()
     for i, r in first.items():
-        oob = not r.looped and r.finish not in ("stop", None)
+        oob = not r.looped and r.finish not in ("stop", "too_long", None)
         if oob and i in retry:
             merged[i] = retry[i]
         else:
@@ -119,8 +120,8 @@ def merge_retry(rows: Mapping[str, ResultRow]) -> tuple[dict[str, ResultRow], di
 # -- values
 @dataclass(frozen=True)
 class ArmValues:
-    """One arm's per-item values on the wanted items. ``pending`` = wanted items without a scored value;
-    ``retry_pending`` = scored from an out-of-budget first pass whose retry is missing; ``env`` = provenance seen."""
+    """One arm's per-item values on the wanted items: ``too_long`` = those with a ``too_long`` row, ``pending`` = the
+    others without a scored value, ``retry_pending`` = scored from an out-of-budget first pass whose retry is missing."""
 
     values: dict[str, float]
     pending: int
@@ -129,6 +130,7 @@ class ArmValues:
     harness_locks: tuple[str | None, ...]
     result_key: str
     notes: tuple[str, ...]
+    too_long: frozenset[str] = frozenset()
 
 
 def _value(row: ResultRow, scores: Mapping[str, Mapping[str, object]] | None,
@@ -184,17 +186,18 @@ def values(spec: EvalSpec, arm: ArmId, *, wanted: Sequence[str], models: Mapping
         waiting = set()
     locks: set[str | None] = set()
     vals = {}
+    long = frozenset(i for i in wanted if i in merged and merged[i].finish == "too_long")
     for i in wanted:
         r = merged.get(i)
-        if r is None or (i in waiting and rules.plot.require_retry_complete):
+        if r is None or i in long or (i in waiting and rules.plot.require_retry_complete):
             continue
         v = _value(r, scores, locks)
         if v is not None:
             vals[i] = v
     used = [merged[i] for i in wanted if i in merged]
     notes = header.get("notes") or ()
-    return ArmValues(values=vals, pending=sum(1 for i in wanted if i not in vals),
+    return ArmValues(values=vals, pending=sum(1 for i in wanted if i not in vals and i not in long),
                      env=_env(header, used, arm) if header else {}, retry_pending=len(waiting & vals.keys()),
                      harness_locks=tuple(sorted(locks, key=lambda x: (x is None, x or ""))),
                      result_key=str(header.get("result_key") or base.name.removesuffix(".jsonl")),
-                     notes=tuple(str(x) for x in notes))  # type: ignore[union-attr]
+                     notes=tuple(str(x) for x in notes), too_long=long)  # type: ignore[union-attr]

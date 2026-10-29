@@ -1,9 +1,9 @@
 """The eval step body: (EvalSpec, ArmId, n, item set, shard) -> the result RowLog, resumable (todo = wanted - present).
 :func:`run_eval` loads the arm and calls :func:`run_loaded` (tests drive it with toy adapters); :func:`run_works` runs
 several evals of one arm, all generate / traces evals in ONE generator call. Only items fitting the arm's window run
-(never truncated); rows in the base file or any shard count as present, and a new local file starts from the stopped
-first passes of a sibling result that differs only in its budgets (:func:`_reused`). Under TP every rank computes the
-same rows and rank 0 alone writes them.
+(never truncated; one too long for its backend gets a ``too_long`` row, never sent); rows in the base file or any shard
+count as present, and a new local file starts from the stopped first passes of a sibling result that differs only in
+its budgets (:func:`_reused`). Under TP every rank computes the same rows and rank 0 alone writes them.
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ from kvt.evals.base import RESULTS_FORMAT, ArmId, BenchItem, ItemSet, ResultHead
 from kvt.evals.benches import bench as get_bench
 from kvt.evals.choice import ChoiceJob, run_choice
 from kvt.evals.generate import GenJob, GenPlan, RowContext, out_of_budget, run_plans, shard_items
-from kvt.evals.lengths import arm_window, fork_map, within_window
+from kvt.evals.lengths import arm_window, fork_map, request_limit, within_window
 from kvt.evals.protocol import Prompt, build_prompt, eval_items, head_ids
 from kvt.gen.base import Generator
 from kvt.maps.artifact import SlotMap
@@ -136,7 +136,7 @@ class _Writer:
     def _open(self, served: Mapping[str, object]) -> RowLog:
         if self.log is None:
             if self.pin_from_rows and self.header.get("served_pin") is None:
-                self.header["served_pin"] = _pin(served)
+                self.header["served_pin"] = _pin(served) or None   # a too_long row has served nothing
             self.log = RowLog(self.path, self.header)
         return self.log
 
@@ -227,7 +227,7 @@ def run_works(works: Sequence[EvalWork], arm: ArmId, loaded: Loaded, *, models: 
                              sampling=models[arm.model].sampling,   # as result_key hashes
                              keep_ids=spec.mode == "traces" or w.items != "eval")
             plans.append(GenPlan(ctx, gjobs, stop_ids=stop_ids(ctx.fmt, loaded.tok), have=have, sink=writer,
-                                 on_done=finish))
+                                 on_done=finish, limit=request_limit(arm, models)))
         if plans:
             assert gen is not None
             run_plans(plans, gen)

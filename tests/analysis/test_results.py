@@ -110,3 +110,17 @@ def test_pairing_rules() -> None:
     assert ids == ("a1", "z9") and cl == {"a1": "a1", "z9": "z9"}
     with pytest.raises(KeyError):
         pairing(EVALS.evals["hellaswag@off"], items, {"nope"})
+
+
+def test_too_long_rows_are_set_apart_not_pending(tmp_path: Path) -> None:
+    spec = EVALS.evals["zebralogic@on"]
+    arm = native("qwen3-1.7b", "native:source")
+    rows = [row("a", text="A"), row("b", text="B"), row("c", text="C", finish="length"),
+            replace(row("t", text=None), finish="too_long", text=None, gen_tokens=0)]
+    base = write_result(tmp_path, spec, arm, MODELS, rows)
+    merged, _, waiting = merge_retry(read_result(base)[1])
+    assert merged["t"].finish == "too_long" and waiting == {"c"}
+    write_scores(base, "letter@v1", [_score(r, True) for r in rows[:3]])
+    av = values(spec, arm, wanted=["a", "b", "c", "t"], models=MODELS, rules=RULES, bench_version=BENCH_VERSION,
+                root=tmp_path)
+    assert av.too_long == {"t"} and sorted(av.values) == ["a", "b", "c"] and av.pending == 0

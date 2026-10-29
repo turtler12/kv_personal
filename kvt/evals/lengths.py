@@ -2,7 +2,7 @@
 :class:`ItemLength`: ``context`` / ``prompt`` / ``need`` (= prompt + the eval's largest decode), cached in ``<hot>/tokcache``.
 An item fits a window when ``need <= window`` (never truncated). A pair's item set of size n (:func:`pair_walk`) =
 the first n items of the fill order that fit the pair window in EACH model's tokenizer and that no native endpoint
-refuses; every arm of the pair answers exactly these. :class:`LazyLengths` builds only the prompts the walk reaches.
+refuses; every arm of the pair answers exactly these, or records them ``too_long`` (:func:`request_limit`).
 """
 
 from __future__ import annotations
@@ -29,9 +29,8 @@ if TYPE_CHECKING:
     from kvt.evals.protocol import Prompt
 
 __all__ = ["ItemLength", "LazyLengths", "arm_window", "endpoint_refused", "fork_map", "gen_budget", "item_length",
-           "item_lengths", "model_window", "pair_lengths", "pair_refused", "pair_walk", "pair_window", "strata_of",
-           "walk_chunk",
-           "within_window"]
+           "item_lengths", "model_window", "pair_lengths", "pair_refused", "pair_walk", "pair_window", "request_limit",
+           "strata_of", "walk_chunk", "within_window"]
 T = TypeVar("T")
 
 
@@ -166,6 +165,21 @@ def arm_window(arm: ArmId, models: Mapping[str, ModelSpec], rules: GlobalsConfig
     """The window of an arm: its decoding model's, and its source's for a mapped arm."""
     w = model_window(models[arm.model], rules)
     return w if arm.source is None else min(w, model_window(models[arm.source], rules))
+
+
+def request_limit(arm: ArmId, models: Mapping[str, ModelSpec]) -> int:
+    """The most tokens one request of ``arm`` (prompt + decode budget) may hold on its backend: the vLLM server's
+    ``max_model_len``, else the model's ``context_max`` (capped by an OpenRouter endpoint's ``context``); and its
+    source's on a mapped arm. A longer item gets one ``too_long`` row, never a request."""
+
+    def limit(model: str, backend: BackendId | None) -> int:
+        if backend is not None and backend.kind == "vllm" and backend.server is not None:
+            return backend.server.max_model_len
+        ctx = backend.endpoint.context if backend is not None and backend.endpoint is not None else None
+        return min(models[model].context_max, ctx or models[model].context_max)
+
+    out = limit(arm.model, arm.backend)
+    return out if arm.source is None else min(out, limit(arm.source, arm.source_backend))
 
 
 def pair_window(pair: PairConfig, models: Mapping[str, ModelSpec], rules: GlobalsConfig) -> int:

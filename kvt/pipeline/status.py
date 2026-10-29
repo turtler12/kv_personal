@@ -99,7 +99,7 @@ def _dur(s: object) -> str:
 
 # ------------------------------------------------------------------------------------------------- incremental reads
 class _Tail:
-    """One RowLog read incrementally: first-pass item ids and each item's value (retry over first)."""
+    """One RowLog read incrementally: first-pass item ids, each item's value (retry over first), ``too_long`` items."""
 
     def __init__(self, path: Path, rid_parts: int) -> None:
         self.path, self.rid_parts = path, rid_parts
@@ -109,6 +109,7 @@ class _Tail:
         self.ino, self.off = ino, 0
         self.ids: set[str] = set()
         self.vals: dict[str, tuple[bool, float]] = {}
+        self.long: set[str] = set()
 
     def update(self) -> None:
         try:
@@ -136,6 +137,8 @@ class _Tail:
         item, pass_ = segs[0], (segs[1] if len(segs) > 1 else "first")
         if pass_ == "first":
             self.ids.add(item)
+        if r.get("finish") == "too_long":
+            self.long.add(item)
         v = r.get("score") if r.get("score") is not None else r.get("correct")
         if v is not None and (pass_ == "retry" or item not in self.vals):
             self.vals[item] = (pass_ == "retry", float(v))   # type: ignore[arg-type]
@@ -441,10 +444,12 @@ class Monitor:
         for (ev, who, arm), g in groups.items():
             fam = sorted({f for r in g["rels"] for f in _family(r)})   # type: ignore[attr-defined]
             ids: set[str] = set()
+            long: set[str] = set()
             vals: dict[str, tuple[bool, float]] = {}
             for rel in fam:
                 t = self.tail(rel, 1)
                 ids |= t.ids
+                long |= t.long
                 if not g["scores"]:
                     vals.update({i: v for i, v in t.vals.items() if i not in vals or v[0]})
             for rel in sorted(g["scores"]):   # type: ignore[call-overload]
@@ -452,6 +457,7 @@ class Monitor:
             mean = sum(v for _, v in vals.values()) / len(vals) if vals else None
             out.append({"eval": ev, "who": who, "arm": arm, "rows": len(ids), "n": g["n"],
                         "mean": None if mean is None else round(mean, 4), "scored": len(vals),
+                        "too_long": len(long),
                         "state": " ".join(f"{p}:{_agg(s)}" for p, s in g["phases"].items())})   # type: ignore[attr-defined]
         return out
 
@@ -654,7 +660,8 @@ def grid(table: Sequence[Mapping[str, object]]) -> list[str]:
             cols.append(col)
         state = _cell_state(str(r.get("state") or ""))
         mean = "" if r.get("mean") is None else f" {float(r['mean']):.3f}"   # type: ignore[arg-type]
-        cell = state if r.get("rows") is None else f"{r['rows']}/{r['n']}{mean}{_MARK.get(state, '?')}"
+        long = f" ({r['too_long']} too long)" if r.get("too_long") else ""   # rows, never scored
+        cell = state if r.get("rows") is None else f"{r['rows']}/{r['n']}{mean}{_MARK.get(state, '?')}{long}"
         key = (str(r["eval"]), col)
         if key not in cells or (r.get("rows") or 0) > 0:
             cells[key] = cell

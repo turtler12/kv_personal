@@ -177,3 +177,15 @@ def test_status_cli_reads_without_a_dag(env: Path, capsys: pytest.CaptureFixture
                              "alerts": []}))
     assert main(["status", "fake", "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["source"] == "hot"
+
+
+def test_too_long_rows_count_as_rows_and_show_in_the_grid(tmp_path: Path) -> None:
+    p = tmp_path / "r.jsonl"
+    _rows(p, [{"rid": "a|first", "score": 1.0, "finish": "stop"}, {"rid": "b|first", "finish": "too_long"}],
+          header=True)
+    t = S._Tail(p, 1)
+    t.update()
+    assert t.ids == {"a", "b"} and t.long == {"b"} and set(t.vals) == {"a"}
+    table = [{"eval": "mrcr", "who": "m", "arm": "native", "rows": 100, "n": 100, "mean": 0.5, "scored": 96,
+              "too_long": 4, "state": "screen:done"}]
+    assert S.grid(table)[1].split() == ["mrcr", "100/100", "0.500", "(4", "too", "long)"]

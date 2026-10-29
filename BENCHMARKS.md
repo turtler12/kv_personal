@@ -704,6 +704,11 @@ every current window (14k-28k tokens). Clusters = conversations (10).
 * **Walk**: the fill order is walked, skipping items beyond the window or refused, until n are kept; every arm of the
   pair answers exactly those items. At n = 100 only `mrcr` (section 6) and `longbench2_chat` skip (Qwen pairs about
   27, 24 of them refused; Gemma about 68, 29 refused); the rest answer the first 100 in order.
+* **Too long for a backend**: a walked item whose prompt + largest decode exceeds an arm's backend (vLLM
+  `max_model_len`, the model's `context_max`, an endpoint `context`; or the backend refuses it as too long, e.g.
+  OpenRouter's own chars-based estimate) gets one terminal `too_long` row (no text, never scored or retried) and no
+  request or exported prefix; the plots, `kvt compare` and the paired statistics drop it for every arm (n = k of N,
+  "k too long"); `kvt status` counts it as a row: `100/100 0.512 (4 too long)`.
 * **Comparisons**: paired by item, 95% cluster bootstrap (clusters = documents, `globals [plot]`), `kvt compare P`;
   small / n.s. differences are ties. Plots report n answered and k skipped.
 

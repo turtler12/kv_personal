@@ -794,3 +794,27 @@ def test_by_bucket_lines_follow_the_breakdown_table(tmp_path: Path, monkeypatch:
     for stale in ("none-bybucket.png", "none-bybucket.csv"):
         (tmp_path / stale).write_text("old")
     assert render_by_bucket(plain, tmp_path / "none-bybucket.png") is None and not list(tmp_path.glob("none*"))
+
+
+def test_a_too_long_item_is_answered_by_none(tmp_path: Path) -> None:
+    """An item one arm recorded too_long leaves every bar and paired difference (the others answered it): n=23 of 24,
+    every bar complete, noted in the group detail; compare uses the same items."""
+    from dataclasses import replace
+
+    from kvt.analysis.plot import compare
+
+    vals = _tree(tmp_path, **{"zebralogic@on/recv": {"n": N_ITEMS - 1}})
+    long = f"zebralogic@on-{N_ITEMS - 1:02d}"
+    write_result(tmp_path, EVALS.evals["zebralogic@on"], _arms()["recv"], MODELS,
+                 [replace(row(long, doc=f"doc{(N_ITEMS - 1) // 4}"), finish="too_long", text=None)])
+    pipe = _pipeline()
+    t = build_table(pipe.plots[0], pipe, phase="full", inputs=_inputs(tmp_path))
+    z = t.groups[1]
+    assert all(b.status == "ok" and b.have == b.want == N_ITEMS - 1 for b in z.bars) and "1 too long" in z.detail
+    keep = {k: v for k, v in vals["zebralogic@on"]["map"].items() if k != long}
+    boot = _boot("zebralogic@on", keep)
+    _same(z.bars[1].stat, boot.mean_ci(keep))
+    recv = vals["zebralogic@on"]["recv"]
+    _same(z.bars[1].diffs["vs native:qwen3-4b"], boot.diff_ci(keep, recv))
+    assert any(f"n={N_ITEMS - 1}" in ln for ln in compare(t, _inputs(tmp_path), evals=["zebralogic@on"])
+               if ln.lstrip().startswith(MAP4))

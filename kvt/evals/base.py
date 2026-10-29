@@ -109,7 +109,7 @@ class ResultRow:
     gold: str | None
     correct: bool | None
     score: float | None
-    finish: Literal["stop", "length", "error"] | None
+    finish: Literal["stop", "length", "error", "too_long"] | None   # too_long: too long for the backend, unscored
     looped: bool
     think_closed: bool
     think_tokens: int

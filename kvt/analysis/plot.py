@@ -432,7 +432,8 @@ def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, m
            windows: Mapping[str, tuple[str, int]], sources: Mapping[str, str], max_prefill: int | None = None,
            common: bool = False, category: str | None = None) -> Group:
     """One eval's :class:`Group`; ``screen_n`` None = the full phase. The target = the items every pair answers within
-    its window and ``max_prefill`` (and, with ``category``, whose ``plot_split`` meta value is that category).
+    its window and ``max_prefill`` (and, with ``category``, whose ``plot_split`` meta value is that category), less
+    those any arm recorded ``too_long`` (answered by none).
     """
     from kvt.evals.lengths import pair_walk, strata_of
     from kvt.scoring.base import LENIENT, score_file_name, scorer_info
@@ -476,7 +477,9 @@ def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, m
     lenient = {s.key: values(spec, s.arm, wanted=wanted, models=models, rules=rules, bench_version=version,
                              root=inp.root, score_file=LENIENT[spec.scorer])
                for s in specs if s.missing is None and spec.scorer in LENIENT}
-    have = {k: set(v.values) for k, v in vals.items()}
+    long = set().union(*(v.too_long for v in vals.values()))
+    wanted = tuple(i for i in wanted if i not in long)
+    have = {k: set(v.values) - long for k, v in vals.items()}
     if common:  # every bar on the items every arm with rows has (PlotConfig.common)
         shared = set.intersection(*(h for h in have.values() if h)) if any(have.values()) else set()
         have = {k: h & shared for k, h in have.items()}
@@ -540,6 +543,7 @@ def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, m
     window = min((w for _, w in windows.values()), default=None) if lens else None
     detail = f"n={len(wanted)}" + (f" of {n}" if N < n and category is None else "")
     cut = ([f"n < {N}: ran out"] if short else []) + \
+          ([f"{len(long)} too long for a backend"] if long else []) + \
           ([f"{beyond} > {_k(window)} skipped"] if beyond and window is not None else []) + \
           ([f"{over} > {_k(max_prefill)} prefill"] if over and max_prefill is not None else [])
     if cut:

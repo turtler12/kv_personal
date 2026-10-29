@@ -564,6 +564,16 @@ class EvalBody(_Body):
                             bench_version=bench(self.spec.bench).version, qonly=arm.kind == "qonly")
         return {it.id: lens[it.id].need for it in items}
 
+    def sent(self, items: list) -> list:
+        """``items`` less those too long for the arm's backend (their ``too_long`` rows need no request or prefix)."""
+        if self.spec.mode == "choice" or not items or (arm := self.arm()) is None:
+            return items
+        from kvt.evals.lengths import request_limit
+
+        limit = request_limit(arm, self.models())
+        need = self.needs(items)
+        return [it for it in items if need[it.id] <= limit]
+
     @property
     def tokens(self) -> int | None:
         """The sequence size this node was planned for (args ``tokens``)."""
@@ -638,7 +648,7 @@ class EvalBody(_Body):
             on_done(b)
 
         planned = max((b.tokens for b in bodies if b.tokens is not None), default=None)
-        needs = {} if planned is None else {b.node.key: b.needs(b.todo()) for b in bodies}
+        needs = {} if planned is None else {b.node.key: b.needs(b.sent(b.todo())) for b in bodies}
         size = None if planned is None else max([planned, *(t for d in needs.values() for t in d.values())])
         from kvt.dist import tp
 
@@ -832,7 +842,8 @@ class ExportBody(EvalBody):
     """The mapped-prefix files of one vLLM-decoded eval node (args ``prefixes = "exported"``): the source alone (HF,
     tensor parallel allowed, or its ``source_backend`` server) builds them with the receiver's server DOWN into a
     pod-local export directory, one batch at a time (:class:`kvt.gen.vllm.PrefixExporter`); the eval node then
-    decodes them with the server up. Done = every unfinished item has its file, or the batch filled the store."""
+    decodes them with the server up. Done = every unfinished item has its file, or the batch filled the store; an
+    item too long for the backend needs none (its decode writes a ``too_long`` row)."""
 
     def outputs(self) -> tuple[str, ...]:
         return ()          # pod-local scratch, never pushed
@@ -847,7 +858,7 @@ class ExportBody(EvalBody):
     def done(self) -> bool:
         from kvt.gen.vllm import read_index
 
-        todo = self.todo()
+        todo = self.sent(self.todo())
         if not todo:   # every row landed: nothing to export (the pod-local directory may be gone)
             return True
         path = self.index_path()
@@ -888,7 +899,7 @@ class ExportBody(EvalBody):
             raise ServerStateError(f"{first.node.key}: vLLM server {srv.name} is up; this export runs with it down "
                                    f"(scripts/vllm_serve.sh stop {srv.name}; the runner switches it)")
         planned = [b.tokens for b in bodies if b.tokens is not None]
-        needs = [t for b in bodies for t in b.needs(b.todo()).values()] if planned else []
+        needs = [t for b in bodies for t in b.needs(b.sent(b.todo())).values()] if planned else []
         size = max([*planned, *needs]) if planned else None
         t0 = time.time()
         loaded = load_export(first.spec, arm, first.pair, models=first.models(), speed=sctx.speed,
@@ -915,7 +926,7 @@ class ExportBody(EvalBody):
                                      cap=int(srv.export_gb * 2**30), write=tp.is_main, log=sctx.log)
                 loaded.generator = gen
                 works = [EvalWork(b.spec, b.items, b.n, b.shard, b.n_shards, tokens=b.tokens,
-                                  ids=tuple(it.id for it in b.wanted()))]
+                                  ids=tuple(it.id for it in b.sent(b.wanted())))]
                 t0 = time.time()
                 run_works(works, arm, loaded, models=b.models(), speed=sctx.speed, rules=b.ctx.rules)
                 loaded.decoder = gen.receiver
