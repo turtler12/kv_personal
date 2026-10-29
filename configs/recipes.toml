@@ -99,6 +99,9 @@ override = { "stage2" = "none", "stage1.nu" = 2, "stage1.token_features" = "embe
 [maps.sup1k_s1_tok_aout]           # improve R4: vs sup1k_s1_tok, attention k / v refined jointly for attention output under
 preset = "kvlingo-32k"            # the receiver's native queries (stage1.attn_refine), from the ridge W; DeltaNet slots = s1
 override = { "stage2" = "none", "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1", "stage1.attn_refine" = { n_docs = 32, n_heldout = 4, queries_per_doc = 512, query_min = 1024, epochs_max = 6, patience = 2, lr = 3e-4, weight_decay_to_init = 0.0, seed = 0 } }
+[maps.sup1k_s1_tok_attnh]          # improve R5: vs sup1k_s1_tok, attention k / v regress on the source DeltaNet feature h
+preset = "kvlingo-32k"            # (stage1.route; nu 2 source blocks of h + tok) instead of source k / v; DeltaNet slots = s1
+override = { "stage2" = "none", "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1", "stage1.route" = { k = ["h"], v = ["h"] } }
 [maps.sup1k_s1_tok_attnnu4]       # improve R2 fallback: as sup1k_s1_tok_attnnu8 at 4 source attention layers
 preset = "kvlingo-32k"
 override = { "stage2" = "none", "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1", "stage1.nu_slot" = { k = 4, v = 4 } }

@@ -477,10 +477,16 @@ def route_table(src: type[ModelAdapter] | str, tgt: type[ModelAdapter] | str) ->
 
 
 def routing(src: type[ModelAdapter] | str, tgt: type[ModelAdapter] | str, src_spec: CacheSpec,
-            tgt_spec: CacheSpec) -> Routing:
+            tgt_spec: CacheSpec, override: Mapping[str, Sequence[str]] | None = None) -> Routing:
     """Target slot -> source slots it reads (slot-major) for every mapped target slot; validates existence, state/token
-    kind, span and ``rope_interleave`` agreement."""
+    kind, span and ``rope_interleave`` agreement. ``override`` (``stage1.route``) replaces the table's entries of the
+    named target slots."""
     table = route_table(src, tgt)
+    if override:
+        unknown = sorted(set(override) - {t.name for t in tgt_spec.slots if t.mapped})
+        if unknown:
+            raise ValueError(f"stage1.route names target slots {unknown} the map does not fit")
+        table = {**table, **{k: tuple(v) for k, v in override.items()}}
     out: Routing = {}
     for t in tgt_spec.slots:
         if not t.mapped:

@@ -75,7 +75,16 @@ def reldepth_bands(src: CacheSpec, tgt: CacheSpec, routing: Routing, groups: tup
             raise ValueError(f"reldepth_ridge: target slot {slot.name!r} lives on every target layer but its source "
                              f"group {grp.name} on {s} of {src.n_layers}: no band rule")
         per = per_block(grp.layers, src.n_layers)
-        if per_block(slot.layers, tgt.n_layers) != per:
+        per_t = per_block(slot.layers, tgt.n_layers)
+        if per_t != per and s % per == 0 and len(slot.layers) % per_t == 0:
+            # stage1.route across layer types (e.g. Qwen3.5 attention k <- DeltaNet h): the band is ``nu_s`` source
+            # BLOCKS nearest the target block (relative depth over blocks), read on every group layer of those blocks
+            nb, nt = s // per, len(slot.layers) // per_t
+            out[slot.name] = {t: tuple(b * per + j for b in relative_depth_band(p // per_t, nb, nt, nu_s)
+                                       for j in range(per))
+                              for p, t in enumerate(slot.layers)}
+            continue
+        if per_t != per:
             raise ValueError(f"reldepth_ridge: {slot.name!r} has {per_block(slot.layers, tgt.n_layers)} layers per "
                              f"target block, its source group {grp.name} {per} per source block")
         if nu_s * per > s:

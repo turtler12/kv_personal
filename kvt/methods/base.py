@@ -164,7 +164,7 @@ def check_capabilities(m: MethodConfig, src: type[ModelAdapter], tgt: type[Model
     """Refuse (on CPU, at DAG build) a method the pair's adapters cannot run; with both cache specs, routing is
     resolved too."""
     if src_cache is not None and tgt_cache is not None:
-        routing(src, tgt, src_cache, tgt_cache)
+        routing(src, tgt, src_cache, tgt_cache, getattr(m.stage1, "route", None))
     else:
         route_table(src, tgt)
     for why, cap in required_capabilities(m).items():

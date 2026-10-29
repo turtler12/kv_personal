@@ -180,7 +180,7 @@ class Perf:
         from kvt.fit import band
 
         if band(self.method) == "relative":
-            route = routing(type(self.src), type(self.tgt), src_cache, tgt_cache)
+            route = routing(type(self.src), type(self.tgt), src_cache, tgt_cache, getattr(s1, "route", None))
         else:   # as kvt.fit.fit_inputs (the source's cache carries the type-band slots once switched on)
             from kvt.models.gemma4 import type_band_routes
 

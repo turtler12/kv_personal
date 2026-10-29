@@ -257,7 +257,7 @@ def _fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
     src_cls, tgt_cls = adapter_class(src.adapter), adapter_class(tgt.adapter)
     src_cache, tgt_cache = (ctx.cached(("cache_spec", s.name), partial(cache_spec, s)) for s in (src, tgt))
     if band(m) == "relative":
-        route = routing(src_cls, tgt_cls, src_cache, tgt_cache)
+        route = routing(src_cls, tgt_cls, src_cache, tgt_cache, getattr(m.stage1, "route", None))
     else:
         from kvt.models.gemma4 import type_band_inputs
 

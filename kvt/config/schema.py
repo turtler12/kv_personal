@@ -566,12 +566,19 @@ class ReldepthRidgeConfig(_Config):
     attn_refine: AttnRefineConfig | None = field(default=None, metadata=KEY_NEUTRAL)
     """After the ridge, refine the attention slots ``k`` / ``v`` jointly for attention output under the receiver's
     native queries (:class:`AttnRefineConfig`); None = the ridge map."""
+    route: Mapping[str, tuple[str, ...]] | None = field(default=None, metadata=KEY_NEUTRAL)
+    """Stage-1 source route override: target slot -> the source slots it reads, replacing the adapter's ``ROUTES``
+    for the named slots only (:func:`kvt.models.base.routing`); e.g. ``{k = ["h"], v = ["h"]}`` regresses Qwen3.5's
+    attention k / v on the source DeltaNet feature h. None = the adapter's ``ROUTES``."""
 
     def _check(self) -> None:
         self._require(self.nu >= 1 and self.lam > 0, "nu >= 1, lam > 0")
         self._require(self.nu_slot is None or (bool(self.nu_slot) and all(
             isinstance(n, int) and n >= 1 for n in self.nu_slot.values())),
                       "nu_slot: a non-empty slot -> int >= 1 mapping, or unset")
+        self._require(self.route is None or (bool(self.route) and all(
+            bool(v) and all(isinstance(x, str) and x for x in v) for v in self.route.values())),
+                      "route: a non-empty slot -> non-empty tuple of source slots mapping, or unset")
         self._require("*" in self.intercept, "intercept needs a '*' entry")
         self._require(self.k_gain == "none" or not self.center, "k_gain 'variance' applies to the uncentered map")
         tr = self.target_rank
