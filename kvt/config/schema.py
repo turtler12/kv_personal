@@ -1267,6 +1267,9 @@ class JobConfig(_Config):
     oracle_tau: float = 1.0   # experiment-only, op "scale" only: slot = tau * mapped (ArmId.native_tau)
     map_gain: float = 1.0     # experiment-only map-side gain (ArmId.map_gain): mapped rows of map_gain_slots *= gain
     map_gain_slots: tuple[str, ...] = ()   # its slots; native head rows stay unscaled (kvt.maps.bridge._apply_gain)
+    map_gain_layers: Mapping[str, float] = field(default_factory=FrozenMap)   # experiment-only per-layer gains
+                              # {receiver layer: gain} for map_gain_slots (ArmId.map_gain_layers); with map_gain 1.0
+                              # only: listed layers * gain, unlisted layers unscaled
     map_overlay: str = ""     # experiment-only: path of a map overlay file (kvt.maps.overlay; ArmId.map_overlay)
 
     def _check(self) -> None:
@@ -1279,13 +1282,18 @@ class JobConfig(_Config):
                       "mix 1")
         self._require(self.oracle_tau > 0 and (self.oracle_tau == 1.0 or self.oracle_op == "scale"),
                       "oracle_tau: > 0, and only with oracle_op scale")
-        self._require(self.map_gain > 0 and (self.map_gain == 1.0) == (not self.map_gain_slots)
+        gained = self.map_gain != 1.0 or bool(self.map_gain_layers)
+        self._require(self.map_gain > 0 and gained == bool(self.map_gain_slots)
                       and len(set(self.map_gain_slots)) == len(self.map_gain_slots),
-                      "map_gain: > 0, and map_gain_slots (no duplicates) non-empty iff map_gain != 1")
-        self._require(self.map_gain == 1.0 or not self.oracle_native,
+                      "map_gain: > 0, and map_gain_slots (no duplicates) non-empty iff map_gain != 1 or "
+                      "map_gain_layers")
+        self._require(not self.map_gain_layers or (self.map_gain == 1.0 and all(
+            k.isdigit() and v > 0 for k, v in self.map_gain_layers.items())),
+                      "map_gain_layers: {layer index: gain > 0}, only with map_gain 1.0")
+        self._require(not gained or not self.oracle_native,
                       "map_gain: not with oracle_native (one knob per arm)")
-        self._require(not self.map_overlay or (not self.oracle_native and self.map_gain == 1.0),
-                      "map_overlay: not with oracle_native or map_gain (one knob per arm)")
+        self._require(not self.map_overlay or not self.oracle_native,
+                      "map_overlay: not with oracle_native (one knob per arm)")
         for what, v in (("evals", self.evals), ("think", self.think), ("arms", self.arms)):
             self._require(bool(v) and len(set(v)) == len(v), f"{what}: non-empty, no duplicates")
         for arm in self.arms:

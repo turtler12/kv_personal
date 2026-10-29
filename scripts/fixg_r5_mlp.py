@@ -7,6 +7,7 @@ Modes:
            every --stride-th document row (head rows dropped), bf16, per (doc, layer) under --data
   train    per layer: y = W0 x + V gelu(U x + b1), V = 0 init, k_g MSE only, held-out early stopping; + ridge refit
   fold     merge the per-layer MLPs into one overlay file (kvt.maps.overlay)
+  gains    R6: per-layer gain 1.25 * RMS(canon) / RMS(overlay) on the generic select docs -> --out gains.json
   gate     realised k_g error through the actual build with the overlay (no subsampling) + one-shot vs streamed build
 
     CUDA_VISIBLE_DEVICES=2 python scripts/fixg_r5_mlp.py capture --shard 0 --nshards 2
@@ -529,6 +530,48 @@ def fold(a) -> int:
     return 0
 
 
+# ------------------------------------------------------------------------------------------------- gains
+def gains(a) -> int:
+    """R6 per-layer map-side gain on the GENERIC select docs only (split heldout of <root>/docs.json): per global layer
+    g_l = target * RMS(canon) / RMS(overlay), the rows of all select docs pooled, overlay = the folded bf16 overlay as the
+    eval applies it (can + res(x, bf16)). So the overlay arm's mapped-key RMS equals the control's (canonical x target)
+    on generic data. Also logs RMS(pred) / RMS(native) for both (the norm_diag.txt 'select' rows)."""
+    from kvt.maps.overlay import load_overlay
+
+    meta = json.loads((ROOT / "docs.json").read_text())["docs"]
+    ho = [d for d in meta if d["split"] == "heldout"]
+    assert len(ho) == 32, len(ho)
+    mlps, _ = load_overlay(Path(a.overlay))
+    dev = torch.device("cuda:0")
+    data = Path(a.data) if a.data else ROOT / "data"
+    out, rec = open(ROOT / "gains.jsonl", "a"), {}
+    for layer in sorted(k[0] for k in mlps):
+        res = mlps[(layer, "k_g")]
+        res = type(res)(up=res.up.to(dev), b1=res.b1.to(dev), down=res.down.to(dev), activation=res.activation)
+        Xh, Nh, Ch, _ = _layer_data(data, ho, layer, dev)
+        ss = {"can": 0.0, "ovl": 0.0, "nat": 0.0}
+        for s in _chunks(Xh.shape[0], 32768):
+            ss["can"] += float(Ch[s].double().pow(2).sum())
+            ss["ovl"] += float((Ch[s] + res(Xh[s], torch.bfloat16)).double().pow(2).sum())
+            ss["nat"] += float(Nh[s].double().pow(2).sum())
+        n = Xh.shape[0] * Ch.shape[1]
+        rms = {k: math.sqrt(v / n) for k, v in ss.items()}
+        g = a.target * rms["can"] / rms["ovl"]
+        rec[str(layer)] = g
+        emit(out, {"kind": "gain", "layer": layer, "rows": int(Xh.shape[0]), "docs": len(ho), "rms": rms,
+                   "canon_over_native": rms["can"] / rms["nat"], "overlay_over_native": rms["ovl"] / rms["nat"],
+                   "gain": g, "target": a.target})
+        del Xh, Nh, Ch
+        torch.cuda.empty_cache()
+    dst = Path(a.out)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    dst.write_text(json.dumps({"target": a.target, "overlay": a.overlay, "split": "heldout (generic select docs)",
+                               "docs_sha": json.loads((ROOT / "docs.json").read_text()).get("sha"),
+                               "gains": rec, "gains_r4": {k: round(v, 4) for k, v in rec.items()}}, indent=1))
+    print(json.dumps(rec), flush=True)
+    return 0
+
+
 # ------------------------------------------------------------------------------------------------- gate
 def gate(a) -> int:
     from transformers.modeling_utils import ALL_ATTENTION_FUNCTIONS
@@ -640,7 +683,7 @@ def gate(a) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=("select", "select_pool", "capture", "train", "fold", "gate"))
+    ap.add_argument("mode", choices=("select", "select_pool", "capture", "train", "fold", "gate", "gains"))
     ap.add_argument("--root", default="/root/kvt/fixg/r5g")
     ap.add_argument("--stride", type=int, default=8)
     ap.add_argument("--diag-root", default="")
@@ -664,11 +707,13 @@ def main() -> int:
     ap.add_argument("--std-floor", type=float, default=1e-3)
     ap.add_argument("--overlay", default="")
     ap.add_argument("--smoke", type=int, default=0)
+    ap.add_argument("--target", type=float, default=1.25)
+    ap.add_argument("--out", default="/root/kvt/fixg/r6/gains.json")
     a = ap.parse_args()
     global ROOT, STRIDE
     ROOT, STRIDE = Path(a.root), a.stride
     a.data = a.data or str(ROOT / "data")
-    return {"select": select, "select_pool": select_pool, "capture": capture, "train": train, "fold": fold, "gate": gate}[a.mode](a)
+    return {"select": select, "select_pool": select_pool, "capture": capture, "train": train, "fold": fold, "gate": gate, "gains": gains}[a.mode](a)
 
 
 if __name__ == "__main__":

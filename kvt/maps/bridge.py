@@ -266,7 +266,8 @@ def mapped_cache(slots: Slots, mapper: Mapper, receiver: ModelAdapter, *, positi
                  map_dtype: torch.dtype | None, cache_dtype: torch.dtype | None = None,
                  frozen: bool, chunk: int | None = None,
                  head: HeadRows | Sequence[HeadRows | None] | None = None, gain: float | None = None,
-                 gain_slots: Collection[str] | None = None) -> NativeCache:
+                 gain_slots: Collection[str] | None = None,
+                 gain_layers: Collection[tuple[int, float]] | None = None) -> NativeCache:
     """Receiver cache of captured source ``slots``: map (only the rows the receiver keeps), swap in ``head`` rows, then
     ``from_slots`` at ``positions``. ``frozen=True`` = a grad-carrying stage-2 prefix. ``gain`` (experiment-only,
     :func:`_apply_gain`) scales the mapped rows of ``gain_slots`` before the head swap."""
@@ -277,7 +278,7 @@ def mapped_cache(slots: Slots, mapper: Mapper, receiver: ModelAdapter, *, positi
     packed = positions.ndim == 1 and positions.numel() > 1 and bool((positions.diff() != 1).any())
     mapped = _kept_mapped(slots, mapper, receiver, map_dtype=map_dtype, chunk=chunk, cast=_casts(receiver, dtype),
                           start=0, total=None if packed else int(t))
-    _apply_gain(mapped, receiver, gain, gain_slots)
+    _apply_gain(mapped, receiver, gain, gain_slots, gain_layers)
     heads = [head] if isinstance(head, HeadRows) else head
     return _from_mapped(mapped, receiver, positions=positions, dtype=dtype, frozen=frozen, heads=heads)
 
@@ -308,25 +309,34 @@ def _kept_mapped(slots: Slots, mapper: Mapper, receiver: ModelAdapter, *, map_dt
 
 
 def _apply_gain(mapped: Slots, receiver: ModelAdapter, gain: float | None,
-                slots: Collection[str] | None) -> None:
+                slots: Collection[str] | None, layers: Collection[tuple[int, float]] | None = None) -> None:
     """Experiment-only map-side gain (``ArmId.map_gain``): each layer tensor of the mapped ``slots`` becomes
     ``(x.float() * gain).to(x.dtype)``; never in place. The one place every build applies it (HF ``mapped_cache`` /
     ``pieces`` and the streamed ``mapped_prefix`` that the vLLM export uses), on the mapped rows only, BEFORE the
     native head swap (:func:`_put_head`), so the receiver's own head / sink rows stay unscaled. RoPE is a rotation,
     so scaling the RoPE-free k_g scales the post-RoPE keys (every q.k logit) by ``gain``; on Gemma-4 the derived
     value v = v_norm(k_g / w) is scale-invariant per (token, head), so the values are unchanged. ``gain`` None / 1.0
-    is a no-op (bitwise the map). Never divides by a norm weight."""
-    if gain is None or gain == 1.0:
+    is a no-op (bitwise the map). Never divides by a norm weight. ``layers`` (``ArmId.map_gain_layers``,
+    {receiver layer: gain}) gives per-layer gains instead: a listed layer's tensor * its gain, unlisted layers
+    * ``gain`` (None = unscaled); every listed layer must carry one of ``slots``. With an overlay attached the mapped
+    rows are already W0 x + MLP(x), so the gain multiplies both."""
+    per = {} if layers is None else {int(k): float(g) for k, g in layers}
+    if (gain is None or gain == 1.0) and not per:
         return
-    if not gain > 0 or not slots:
-        raise ValueError(f"map_gain {gain}: > 0 and non-empty slots")
+    if not (gain is None or gain > 0) or not slots or not all(g > 0 for g in per.values()):
+        raise ValueError(f"map_gain {gain} / layers {per}: > 0 and non-empty slots")
     names = {s.name for s in receiver.cache.slots if getattr(s, "mapped", True)}
     if not set(slots) <= names:
         raise ValueError(f"map_gain_slots {sorted(slots)}: not all mapped receiver slots ({sorted(names)})")
+    have = {int(i) for s in receiver.cache.slots if s.name in slots for i in s.layers} if per else set()
+    if not set(per) <= have:
+        raise ValueError(f"map_gain_layers {sorted(set(per) - have)}: no {sorted(slots)} slot on those layers")
+    base = 1.0 if gain is None else float(gain)
     for name in slots:
         if name not in mapped:   # a tail slot keeps no rows of this range (``_kept_mapped``)
             continue
-        mapped[name] = [None if x is None else (x.float() * float(gain)).to(x.dtype) for x in mapped[name]]
+        mapped[name] = [x if x is None or (g := per.get(i, base)) == 1.0 else (x.float() * g).to(x.dtype)
+                        for i, x in enumerate(mapped[name])]
 
 
 def _from_mapped(mapped: Slots, receiver: ModelAdapter, *, positions: Tensor, dtype: torch.dtype, frozen: bool,
@@ -452,7 +462,8 @@ def mapped_prefix(source: ModelAdapter, receiver: ModelAdapter, mapper: Mapper, 
                   frozen: bool = False, head: Sequence[int] | None = None, source_chunk: int | None = None,
                   map_chunk: int | None = None, native: Collection[str] | None = None,
                   mix: float | None = None, op: str | None = None, tau: float | None = None,
-                  gain: float | None = None, gain_slots: Collection[str] | None = None) -> NativeCache:
+                  gain: float | None = None, gain_slots: Collection[str] | None = None,
+                  gain_layers: Collection[tuple[int, float]] | None = None) -> NativeCache:
     """Mapped receiver cache of unpadded ``ids`` [B, T] end to end (``head`` rows native). ``source_chunk`` streams
     the source prefill and the map range by range; equal to the one-prefill build up to float noise. ``native``
     (experiment-only oracle, streamed path only): these receiver slots come from the receiver's own prefill of
@@ -461,7 +472,7 @@ def mapped_prefix(source: ModelAdapter, receiver: ModelAdapter, mapper: Mapper, 
     range). ``gain`` (experiment-only, :func:`_apply_gain`) scales the mapped rows of ``gain_slots`` before the head
     swap; not with ``native``."""
     dtype = receiver.dtype if cache_dtype is None else cache_dtype
-    if gain not in (None, 1.0) and native:
+    if (gain not in (None, 1.0) or gain_layers) and native:
         raise ValueError("map_gain: not with native slots (one knob per arm)")
     if mix is not None and not native:
         raise ValueError("native_mix: a blend needs native slots")
@@ -475,7 +486,8 @@ def mapped_prefix(source: ModelAdapter, receiver: ModelAdapter, mapper: Mapper, 
     if source_chunk is None:
         return mapped_cache(source_slots(source, ids), mapper, receiver, positions=positions, map_dtype=map_dtype,
                             cache_dtype=cache_dtype, frozen=frozen, chunk=map_chunk,
-                            head=head_rows(receiver, ids, head), gain=gain, gain_slots=gain_slots)
+                            head=head_rows(receiver, ids, head), gain=gain, gain_slots=gain_slots,
+                            gain_layers=gain_layers)
     if ids.ndim != 2:
         raise ValueError(f"mapped_prefix takes ids [B, T], got {tuple(ids.shape)}")
     if isinstance(mapper, SlotMap):
@@ -495,7 +507,7 @@ def mapped_prefix(source: ModelAdapter, receiver: ModelAdapter, mapper: Mapper, 
             part = tokfeat.attach(part, source, ids, start=start, rows=m)
             box = [_kept_mapped(part, mapper, receiver, map_dtype=map_dtype, chunk=map_chunk, cast=cast,
                                 start=start, total=total)]
-            _apply_gain(box[0], receiver, gain, gain_slots)   # mapped rows only, before the head swap
+            _apply_gain(box[0], receiver, gain, gain_slots, gain_layers)   # mapped rows only, before the head swap
             del part
             box[0] = {k: [None if x is None else x.to(receiver.layer_devices[i]) for i, x in enumerate(per)]
                       for k, per in box[0].items()}   # rows collect where the receiver holds them (host for a layout)

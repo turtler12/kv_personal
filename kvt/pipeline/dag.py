@@ -861,6 +861,12 @@ class _Builder:
                         planned_arm["map_gain_slots"] = sorted(arm.map_gain_slots or ())
                         args["map_gain"] = float(arm.map_gain)   # type: ignore[arg-type]
                         args["map_gain_slots"] = list(arm.map_gain_slots or ())
+                    if arm.map_gain_layers is not None:   # per-layer map-side gains (keyed only when set)
+                        lay = [[int(k), round(float(g), 4)] for k, g in sorted(arm.map_gain_layers)]
+                        planned_arm["map_gain_slots"] = sorted(arm.map_gain_slots or ())
+                        planned_arm["map_gain_layers"] = lay   # type: ignore[assignment]
+                        args["map_gain_slots"] = list(arm.map_gain_slots or ())
+                        args["map_gain_layers"] = lay   # type: ignore[assignment]
                     if arm.map_overlay is not None:   # map overlay (keyed only when set; its path is not keyed)
                         planned_arm["map_overlay"] = str(arm.map_overlay)
                         args["map_overlay"] = str(arm.map_overlay)

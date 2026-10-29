@@ -10,7 +10,7 @@ import pytest
 
 from kvt.config.keys import arm_fields, result_key
 from kvt.config.schema import BackendId
-from kvt.evals.base import ArmId, gain_label, oracle_label
+from kvt.evals.base import ArmId, gain_label, gain_layers_label, oracle_label
 from kvt.evals.benches import bench
 from kvt.fit import config_context
 
@@ -331,8 +331,7 @@ def test_gemma_overlay_keys(gemma_gain_keys: dict, gemma_op_keys: dict) -> None:
     assert over[0].label == "map:sup1k_tad_nu4_p128_tok+kgmlp@01234567" and over[0].entry == "sup1k_tad_nu4_p128_tok"
     with pytest.raises(ValueError):
         replace(over[0], map_overlay_path=None)
-    with pytest.raises(ValueError):
-        replace(over[0], map_gain=1.5, map_gain_slots=("k_g",))
+    replace(over[0], map_gain=1.5, map_gain_slots=("k_g",))        # round 6: overlay + gain compose
 
 
 def test_job_overlay_checks() -> None:
@@ -340,7 +339,8 @@ def test_job_overlay_checks() -> None:
 
     kw = dict(pair="p", evals=("docmath",), think=("on",), arms=("map:m",))
     JobConfig(**kw, map_overlay="/x.safetensors")
-    for bad in (dict(map_gain=1.5, map_gain_slots=("k_g",)), dict(oracle_native=("k_g",))):
+    JobConfig(**kw, map_overlay="/x.safetensors", map_gain=1.5, map_gain_slots=("k_g",))   # round 6: composes
+    for bad in (dict(oracle_native=("k_g",)),):
         with pytest.raises(Exception):
             JobConfig(**kw, map_overlay="/x.safetensors", **bad)
 
@@ -392,3 +392,134 @@ def test_overlay_attach(tmp_path) -> None:
     other = save_overlay(tmp_path / "o.safetensors", {(1, "k_g"): mlp(1.0)}, "0" * 16)
     with pytest.raises(ValueError):
         attach_file(sm, tmp_path / "o.safetensors", other)            # base digest mismatch
+
+
+R6_GAINS = ((5, 1.265), (11, 1.307), (17, 1.276), (23, 1.313), (29, 1.338), (35, 1.468), (41, 1.372), (47, 1.668),
+            (53, 1.541), (59, 1.783))
+R5G_SHA = "71ede71e79751c4a"
+
+
+def test_gemma_r6_per_layer_gain_keys() -> None:
+    """fixmaps-gemma round 6: per-layer gains (``ArmId.map_gain_layers``) on the R5g overlay arm. All ten earlier
+    Gemma keys stay identical; the new arm keys apart from both the overlay arm and every scalar gain arm."""
+    from kvt.maps.overlay import overlay_label
+
+    ctx = config_context((GEMMA,), ("sup1k_tad_nu4_p128_tok",))
+    spec, pair = ctx.evals.evals["docmath@on"], ctx.pairs[GEMMA]
+    base = ArmId(kind="mapped", label="map:sup1k_tad_nu4_p128_tok", model=pair.receiver, backend=BackendId(kind="hf"),
+                 source=pair.source, pair=GEMMA, map_digest="c9fc4926a5bb48a8", map_dtype=spec.map_dtype,
+                 map_run_key="b8437603d47f1de5")
+    kw = dict(spec=spec, bench_version=bench(spec.bench).version, items="eval",
+              sampling=ctx.models[pair.receiver].sampling, rules=ctx.rules)
+
+    def key(a: ArmId) -> str:
+        return result_key(arm=arm_fields(a, ctx.models), **kw)
+
+    nat = replace(base, label=oracle_label(base.label, ("k_g",)), native_slots=("k_g",))
+    old = {
+        "1990f8c611b643f6": base,
+        "dcfba7d3da504962": nat,
+        "04eb2d80c142d20a": replace(nat, native_mix=0.5),
+        "0e1afe08efa9e6bf": replace(nat, native_mix=0.75),
+        "7c7eed8b750b3eca": replace(nat, native_op="dir"),
+        "fa11df575b5609d4": replace(nat, native_op="scale", native_tau=1.5),
+        "f20d8c068185c1c5": replace(base, map_gain=1.25, map_gain_slots=("k_g",)),
+        "32727446ee0f66c7": replace(base, map_gain=1.5, map_gain_slots=("k_g",)),
+        "1951648356063d80": replace(base, map_gain=2.0, map_gain_slots=("k_g",)),
+        "7d25357d61425991": replace(base, label=overlay_label(base.label, R5G_SHA), map_overlay=R5G_SHA,
+                                    map_overlay_path="/root/kvt/overlays/gemma-4-e4b__gemma-4-31b/"
+                                                     "kgmlp_generic.safetensors"),
+    }
+    for want, arm in old.items():
+        assert key(arm) == want, arm.label
+    ovl = old["7d25357d61425991"]
+    lab = gain_layers_label(ovl.label, ("k_g",), R6_GAINS)
+    arm = replace(ovl, label=lab, map_gain_slots=("k_g",), map_gain_layers=R6_GAINS)
+    k = key(arm)
+    assert k not in old
+    assert lab.startswith("map:sup1k_tad_nu4_p128_tok+kgmlp@71ede71e*k_g@xL") and arm.entry == "sup1k_tad_nu4_p128_tok"
+    fields = arm_fields(arm, ctx.models)
+    assert fields["map_gain_layers"] == [[a, round(b, 4)] for a, b in R6_GAINS] and "map_gain" not in fields
+    # gains are keyed rounded to 4 decimals; a different gain set keys apart
+    assert key(replace(arm, map_gain_layers=tuple((a, b + 1e-6) for a, b in R6_GAINS))) == k
+    assert key(replace(arm, map_gain_layers=tuple((a, b + 0.01) for a, b in R6_GAINS))) != k
+    with pytest.raises(ValueError):
+        replace(arm, map_gain=1.25)                                  # one convention: per-layer with map_gain unset
+    with pytest.raises(ValueError):
+        replace(arm, map_gain_layers=((5, 0.0),))
+    with pytest.raises(ValueError):
+        replace(arm, map_gain_slots=None)
+    with pytest.raises(ValueError):
+        replace(arm, map_gain_layers=tuple(reversed(R6_GAINS)))       # sorted
+
+
+def test_job_gain_layers_checks() -> None:
+    from kvt.config.schema import JobConfig
+
+    kw = dict(pair="p", evals=("docmath",), think=("on",), arms=("map:m",))
+    g = {"5": 1.2, "11": 1.3}
+    JobConfig(**kw, map_overlay="/x.safetensors", map_gain_slots=("k_g",), map_gain_layers=g)
+    for bad in (dict(map_gain_layers=g),                                           # no slots
+                dict(map_gain_slots=("k_g",), map_gain_layers={"5": 0.0}),
+                dict(map_gain_slots=("k_g",), map_gain_layers={"x": 1.2}),
+                dict(map_gain=1.5, map_gain_slots=("k_g",), map_gain_layers=g),     # scalar must stay 1.0
+                dict(map_gain_slots=("k_g",), map_gain_layers=g, oracle_native=("k_g",))):
+        with pytest.raises(Exception):
+            JobConfig(**kw, **bad)
+
+
+def test_per_layer_gain_scales_named_layers_only() -> None:
+    """Per-layer gains scale only the named layers of the named slot; head rows swapped in after stay native."""
+    from types import SimpleNamespace
+
+    import torch
+
+    from kvt.maps.bridge import HeadRows, _apply_gain, _put_head
+
+    g = torch.Generator().manual_seed(2)
+    kg = [torch.randn(1, 6, 8, generator=g).to(torch.bfloat16) for _ in range(3)]
+    ksw = [torch.randn(1, 6, 8, generator=g).to(torch.bfloat16) for _ in range(3)]
+    head = {"k_g": [torch.randn(1, 2, 8, generator=g).to(torch.bfloat16) for _ in range(3)], "k_sw": [None] * 3}
+    rec = SimpleNamespace(cache=SimpleNamespace(slots=[SimpleNamespace(name="k_g", layers=(0, 1, 2)),
+                                                       SimpleNamespace(name="k_sw", layers=(0, 1, 2))]))
+    box = {"k_g": list(kg), "k_sw": list(ksw)}
+    _apply_gain(box, rec, None, ("k_g",), ((0, 1.5), (2, 0.75)))
+    _put_head(box, [HeadRows(slots=head, length=2)], torch.arange(6))
+    assert torch.equal(box["k_g"][0][:, 2:], (kg[0][:, 2:].float() * 1.5).to(torch.bfloat16))
+    assert torch.equal(box["k_g"][1][:, 2:], kg[1][:, 2:])                         # unlisted layer: unscaled
+    assert torch.equal(box["k_g"][2][:, 2:], (kg[2][:, 2:].float() * 0.75).to(torch.bfloat16))
+    for i in range(3):
+        assert torch.equal(box["k_g"][i][:, :2], head["k_g"][i])                  # head rows native, unscaled
+        assert torch.equal(box["k_sw"][i], ksw[i])                                # other slot untouched
+    with pytest.raises(ValueError):
+        _apply_gain({"k_g": list(kg)}, rec, None, ("k_g",), ((7, 1.5),))          # not a k_g layer
+
+
+def test_overlay_then_gain_composes(tmp_path) -> None:
+    """Overlay plus per-layer gain = g * (W0 x + MLP(x)) on the gained layer, the overlay alone elsewhere."""
+    from types import SimpleNamespace
+
+    import torch
+
+    from kvt.maps.artifact import MlpResidual
+    from kvt.maps.bridge import _apply_gain
+    from kvt.maps.overlay import attach_file, save_overlay
+
+    sm = _toy_map()
+    g = torch.Generator().manual_seed(5)
+    src = {"k": [torch.randn(1, 5, 6, generator=g), torch.randn(1, 5, 6, generator=g)],
+           "v": [torch.randn(1, 5, 6, generator=g), torch.randn(1, 5, 6, generator=g)]}
+    mlp = MlpResidual(up=torch.randn(12, 16, generator=g), b1=torch.randn(16, generator=g),
+                      down=torch.randn(16, 8, generator=g), activation="gelu_erf")
+    sha = save_overlay(tmp_path / "l.safetensors", {(1, "k_g"): mlp, (2, "k_g"): mlp}, sm.digest())
+    ov = attach_file(sm, tmp_path / "l.safetensors", sha).apply(src, dtype=torch.bfloat16)
+    base = sm.apply(src, dtype=torch.bfloat16)
+    rec = SimpleNamespace(cache=SimpleNamespace(slots=[SimpleNamespace(name="k_g", layers=(0, 1, 2)),
+                                                       SimpleNamespace(name="k_sw", layers=(0, 1, 2))]))
+    box = {k: list(v) for k, v in ov.items()}
+    _apply_gain(box, rec, None, ("k_g",), ((1, 1.3),))
+    assert not torch.equal(ov["k_g"][1], base["k_g"][1])                          # the overlay acts on layer 1
+    assert torch.equal(box["k_g"][1], (ov["k_g"][1].float() * 1.3).to(torch.bfloat16))   # g * (W0 x + MLP(x))
+    assert torch.equal(box["k_g"][2], ov["k_g"][2]) and torch.equal(box["k_g"][0], base["k_g"][0])
+    for a, b in zip(box["k_sw"], ov["k_sw"], strict=True):
+        assert torch.equal(a, b)

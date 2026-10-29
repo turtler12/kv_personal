@@ -7,6 +7,7 @@ first, then one :class:`ResultRow` per line; rows dedup by ``rid`` (first wins) 
 from __future__ import annotations
 
 import fnmatch
+import json
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -66,6 +67,15 @@ def gain_label(label: str, slots: tuple[str, ...], gain: float) -> str:
     return f"{label}{GAIN_SEP}{''.join(slots)}@x{gain:g}"
 
 
+def gain_layers_label(label: str, slots: tuple[str, ...], layers: tuple[tuple[int, float], ...]) -> str:
+    """The label of mapped arm ``label`` with per-layer gains on its mapped ``slots`` rows (``...*k_g@xL<hash6>``,
+    hash of the sorted (layer, gain rounded to 4 decimals) pairs)."""
+    import hashlib
+
+    h = hashlib.sha256(json.dumps([[int(k), round(float(g), 4)] for k, g in sorted(layers)]).encode()).hexdigest()
+    return f"{label}{GAIN_SEP}{''.join(slots)}@xL{h[:6]}"
+
+
 def oracle_label(label: str, slots: tuple[str, ...], mix: float | None = None, op: str | None = None,
                  tau: float | None = None) -> str:
     """The label of mapped arm ``label`` with receiver ``slots`` taken native (``mix`` < 1: blended toward native,
@@ -99,6 +109,8 @@ class ArmId:
     native_tau: float | None = None   # op "scale": slots = tau * mapped; keyed unless None / 1.0
     map_gain: float | None = None     # mapped, experiment-only: mapped rows of map_gain_slots * gain (head rows
     map_gain_slots: tuple[str, ...] | None = None   # native, unscaled); keyed unless None / 1.0
+    map_gain_layers: tuple[tuple[int, float], ...] | None = None   # mapped, experiment-only: per-layer gains of
+                                      # map_gain_slots (sorted; unlisted layers unscaled); keyed unless None
     map_overlay: str | None = None    # mapped, experiment-only: overlay sha (kvt.maps.overlay); keyed unless None
     map_overlay_path: str | None = None   # its file; path only, not keyed
 
@@ -126,11 +138,16 @@ class ArmId:
         if self.map_gain not in (None, 1.0) and (self.kind != "mapped" or not self.map_gain > 0
                                                  or not self.map_gain_slots or self.native_slots is not None):
             ok = False
-        if self.map_gain_slots is not None and self.map_gain in (None, 1.0):
+        if self.map_gain_layers is not None and (
+                self.kind != "mapped" or self.map_gain not in (None, 1.0) or not self.map_gain_slots
+                or self.native_slots is not None or not self.map_gain_layers
+                or any(not g > 0 for _, g in self.map_gain_layers)
+                or list(self.map_gain_layers) != sorted(dict(self.map_gain_layers).items())):
+            ok = False
+        if self.map_gain_slots is not None and self.map_gain in (None, 1.0) and self.map_gain_layers is None:
             ok = False
         if (self.map_overlay is None) != (self.map_overlay_path is None) or (
-                self.map_overlay is not None and (self.kind != "mapped" or self.native_slots is not None
-                                                  or self.map_gain not in (None, 1.0))):
+                self.map_overlay is not None and (self.kind != "mapped" or self.native_slots is not None)):
             ok = False
         if not ok or (allowed is not None and self.backend.kind not in allowed):
             raise ValueError(f"inconsistent ArmId {self}")
@@ -140,11 +157,13 @@ class ArmId:
         """The arm's label without the kind (and without an oracle's ``+nat...`` suffix)."""
         name = ArmRef.parse(self.label).name
         if self.map_gain_slots:
-            return name.rsplit(GAIN_SEP, 1)[0]
+            name = name.rsplit(GAIN_SEP, 1)[0]
         if self.map_overlay is not None:
             from kvt.maps.overlay import LABEL_TAG
 
             return name.rsplit(LABEL_TAG, 1)[0]
+        if self.map_gain_slots:
+            return name
         return name.rsplit(ORACLE_SEP, 1)[0] if self.native_slots else name
 
     def path_segment(self) -> str:

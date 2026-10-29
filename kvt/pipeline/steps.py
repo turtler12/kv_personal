@@ -465,7 +465,7 @@ class EvalBody(_Body):
 
             if "native_slots" in a:   # experiment-only oracle arm map:<name>+nat<slots>
                 name = name.rsplit(ORACLE_SEP, 1)[0]
-            if "map_gain" in a:       # experiment-only map-side gain arm map:<name>*<slots>@x<gain>
+            if "map_gain_slots" in a:   # experiment-only map-side gain arm map:<name>*<slots>@x<gain> / @xL<hash6>
                 name = name.rsplit(GAIN_SEP, 1)[0]
             if "map_overlay" in a:    # experiment-only map overlay arm map:<name>+kgmlp@<sha8>
                 from kvt.maps.overlay import LABEL_TAG
@@ -481,11 +481,14 @@ class EvalBody(_Body):
             op = str(a["native_op"]) if "native_op" in a else None
             tau = float(a["native_tau"]) if "native_tau" in a else None   # type: ignore[arg-type]
             gain = float(a["map_gain"]) if "map_gain" in a else None   # type: ignore[arg-type]
-            gslots = tuple(str(x) for x in a["map_gain_slots"]) if "map_gain" in a else None   # type: ignore[union-attr]
+            gslots = (tuple(str(x) for x in a["map_gain_slots"])   # type: ignore[union-attr]
+                      if "map_gain_slots" in a else None)
+            glayers = (tuple((int(k), float(g)) for k, g in a["map_gain_layers"])   # type: ignore[union-attr,misc]
+                       if "map_gain_layers" in a else None)
             return ArmId(kind="mapped", label=label, model=pair.receiver, backend=backend, source=pair.source,
                          pair=pair.name, map_digest=ref[1], map_dtype=self.spec.map_dtype, map_run_key=ref[0],
                          source_backend=src, native_slots=nat, native_mix=mix, native_op=op, native_tau=tau,
-                         map_gain=gain, map_gain_slots=gslots,
+                         map_gain=gain, map_gain_slots=gslots, map_gain_layers=glayers,
                          map_overlay=str(a["map_overlay"]) if "map_overlay" in a else None,
                          map_overlay_path=str(a["map_overlay_path"]) if "map_overlay" in a else None)
         import json

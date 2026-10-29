@@ -749,3 +749,30 @@ processes left.
   `/root/kvt/fixg/r5g/data` (321 GB, recomputable in about 22 min on 2 GPUs).
 * Doc list in the repo: `reports/1029_fix_maps_gemma_r5g_docs.json` (232 pool doc ids, splits, sha 92677ed4c4ba7464).
 * Code: `scripts/fixg_r5_mlp.py` (select_pool, pool capture, diag, gate), `configs/pipelines/fixg-r5g-kgmlp.toml`.
+
+## Round 6 (fixg R6): the R5g generic overlay at matched per-layer key RMS (vs canonical x1.25)
+
+**Pre-registration (written 23:30 UTC, before any R6 eval row exists).**
+- Arm: the R5g generic overlay (kgmlp_generic, sha 71ede71e79751c4a; trained only on the generic-mix-v4-gemma4 stage-1
+  pool) on the canonical map sup1k_tad_nu4_p128_tok (b8437603d47f1de5), then a per-layer map-side gain g_l on the
+  mapped k_g rows of each global layer. Head/sink rows stay native and unscaled; values are unchanged (k_eq_v scale
+  invariance).
+- Gains are fixed by construction, measured ONLY on the 32 generic select docs (split heldout of
+  /root/kvt/fixg/r5g/docs.json, 131,072 rows per layer, stride 8): g_l = 1.25 * RMS(canon_l) / RMS(overlay_l), with the
+  overlay applied as the eval does (bf16 W0 x + res(x, bf16)). No DocMath data touches them.
+  `scripts/fixg_r5_mlp.py gains` -> /root/kvt/fixg/r6/gains.json (pipeline values rounded to 4 decimals):
+
+  | layer | 5 | 11 | 17 | 23 | 29 | 35 | 41 | 47 | 53 | 59 |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | RMS canon / native | .949 | .969 | .931 | .877 | .819 | .874 | .865 | 1.070 | .973 | 1.251 |
+  | RMS overlay / native | .938 | .927 | .912 | .835 | .765 | .744 | .788 | .802 | .789 | .877 |
+  | g_l | 1.2640 | 1.3068 | 1.2763 | 1.3124 | 1.3384 | 1.4679 | 1.3721 | 1.6676 | 1.5422 | 1.7830 |
+
+  They match norm_diag.txt's select rows (1.265 / 1.307 / 1.276 / 1.313 / 1.338 / 1.468 / 1.372 / 1.668 / 1.541 / 1.783).
+- One-knob control: canonical x1.25 on vLLM (f20d8c068185c1c5, .317). Same key scale per layer on generic data; the arm
+  differs only in key direction (generic select centered cosine .66 -> .80).
+- Decision rule: WIN = arm - x1.25 >= +.10 with the paired 95% bootstrap CI (10,000 resamples) lower bound > 0, on
+  'all' of the 60 docmath@on screen-20 items, vLLM. Clearly above canonical (.117) but n.s. vs x1.25 = TIE vs the
+  control (direction refitting adds nothing beyond the gain). Any n.s. difference is a tie. Buckets are description.
+- Convention: `map_gain_layers` (JobConfig / ArmId) requires map_gain 1.0 (unset); listed layers are scaled by their
+  gain, unlisted layers stay unscaled. The overlay is applied first, then the gain: k_g = g_l * (W0 x + MLP(x)).
