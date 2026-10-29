@@ -472,9 +472,11 @@ class EvalBody(_Body):
             src = ctx.backend(str(a["source_backend"])) if "source_backend" in a else None
             nat = tuple(str(x) for x in a["native_slots"]) if "native_slots" in a else None   # type: ignore[union-attr]
             mix = float(a["native_mix"]) if "native_mix" in a else None   # type: ignore[arg-type]
+            op = str(a["native_op"]) if "native_op" in a else None
+            tau = float(a["native_tau"]) if "native_tau" in a else None   # type: ignore[arg-type]
             return ArmId(kind="mapped", label=label, model=pair.receiver, backend=backend, source=pair.source,
                          pair=pair.name, map_digest=ref[1], map_dtype=self.spec.map_dtype, map_run_key=ref[0],
-                         source_backend=src, native_slots=nat, native_mix=mix)
+                         source_backend=src, native_slots=nat, native_mix=mix, native_op=op, native_tau=tau)
         import json
 
         from kvt import paths

@@ -1262,11 +1262,20 @@ class JobConfig(_Config):
     oracle_native: tuple[str, ...] = ()   # experiment-only: each map arm also runs as map:<name>+nat<slots> with
                                           # these receiver slots from the receiver's own prefill (ArmId.native_slots)
     oracle_mix: float = 1.0   # experiment-only: the oracle slots = mapped + mix * (native - mapped) (ArmId.native_mix)
+    oracle_op: str = "blend"  # experiment-only (ArmId.native_op): blend | norm | dir | norm_c | dir_c | scale, per
+                              # (token, head) swap of the mapped slot with the native one (kvt.maps.bridge.ORACLE_OPS)
+    oracle_tau: float = 1.0   # experiment-only, op "scale" only: slot = tau * mapped (ArmId.native_tau)
 
     def _check(self) -> None:
         self._require(len(set(self.oracle_native)) == len(self.oracle_native), "oracle_native: no duplicates")
         self._require(0 < self.oracle_mix <= 1 and (self.oracle_mix == 1.0 or bool(self.oracle_native)),
                       "oracle_mix: 0 < mix <= 1, and only with oracle_native")
+        self._require(self.oracle_op in ("blend", "norm", "dir", "norm_c", "dir_c", "scale")
+                      and (self.oracle_op == "blend" or (bool(self.oracle_native) and self.oracle_mix == 1.0)),
+                      "oracle_op: blend | norm | dir | norm_c | dir_c | scale; not blend only with oracle_native, "
+                      "mix 1")
+        self._require(self.oracle_tau > 0 and (self.oracle_tau == 1.0 or self.oracle_op == "scale"),
+                      "oracle_tau: > 0, and only with oracle_op scale")
         for what, v in (("evals", self.evals), ("think", self.think), ("arms", self.arms)):
             self._require(bool(v) and len(set(v)) == len(v), f"{what}: non-empty, no duplicates")
         for arm in self.arms:

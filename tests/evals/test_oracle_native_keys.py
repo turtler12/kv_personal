@@ -126,3 +126,101 @@ def test_put_native_mix() -> None:
     assert torch.equal(half["k_g"][1], mid)
     a, b, c = err[("k_g", 1)]
     assert abs((a / b) ** 0.5 - 0.5) < 0.02 and c > 0
+
+
+@pytest.fixture(scope="module")
+def gemma_op_keys() -> dict[str, str]:
+    """fixmaps-gemma round 3: the natk_g oracle's per-(token, head) swap ops (``ArmId.native_op`` / ``native_tau``)."""
+    ctx = config_context((GEMMA,), ("sup1k_tad_nu4_p128_tok",))
+    spec, pair = ctx.evals.evals["docmath@on"], ctx.pairs[GEMMA]
+    base = ArmId(kind="mapped", label="map:sup1k_tad_nu4_p128_tok", model=pair.receiver, backend=BackendId(kind="hf"),
+                 source=pair.source, pair=GEMMA, map_digest="c9fc4926a5bb48a8", map_dtype=spec.map_dtype,
+                 map_run_key="b8437603d47f1de5")
+    kw = dict(spec=spec, bench_version=bench(spec.bench).version, items="eval",
+              sampling=ctx.models[pair.receiver].sampling, rules=ctx.rules)
+    out = {}
+    for name, mix, op, tau in (("natg", None, None, None), ("blend", None, "blend", None),
+                               ("mix.5", 0.5, None, None), ("mix.75", 0.75, None, None),
+                               ("norm", None, "norm", None), ("dir", None, "dir", None),
+                               ("norm_c", None, "norm_c", None), ("dir_c", None, "dir_c", None),
+                               ("x1.1", None, "scale", 1.1), ("x1.25", None, "scale", 1.25),
+                               ("x1.5", None, "scale", 1.5)):
+        arm = replace(base, label=oracle_label(base.label, ("k_g",), mix, op, tau), native_slots=("k_g",),
+                      native_mix=mix, native_op=op, native_tau=tau)
+        out[name] = result_key(arm=arm_fields(arm, ctx.models), **kw)
+    return out
+
+
+def test_gemma_op_old_keys_unchanged(gemma_op_keys: dict) -> None:
+    assert gemma_op_keys["natg"] == gemma_op_keys["blend"] == "dcfba7d3da504962"
+    assert gemma_op_keys["mix.5"] == "04eb2d80c142d20a"
+    assert gemma_op_keys["mix.75"] == "0e1afe08efa9e6bf"
+
+
+def test_gemma_op_keys_distinct(gemma_op_keys: dict) -> None:
+    assert len(set(gemma_op_keys.values())) == len(gemma_op_keys) - 1   # blend = natg
+
+
+def test_op_labels() -> None:
+    assert oracle_label("map:m", ("k_g",), None, "norm") == "map:m+natk_g@norm"
+    assert oracle_label("map:m", ("k_g",), None, "dir_c") == "map:m+natk_g@dir_c"
+    assert oracle_label("map:m", ("k_g",), None, "scale", 1.25) == "map:m+natk_g@x1.25"
+    assert oracle_label("map:m", ("k_g",), None, "blend") == "map:m+natk_g"
+
+
+def test_inconsistent_op_arms_rejected() -> None:
+    base = dict(kind="mapped", label="m", model="r", backend=BackendId(kind="hf"), source="s", pair="p",
+                map_digest="d", map_dtype="bf16", map_run_key="k")
+    with pytest.raises(ValueError):
+        ArmId(**base, native_op="norm")                       # no native slots
+    with pytest.raises(ValueError):
+        ArmId(**base, native_slots=("k_g",), native_op="bogus")
+    with pytest.raises(ValueError):
+        ArmId(**base, native_slots=("k_g",), native_op="norm", native_tau=1.5)
+    with pytest.raises(ValueError):
+        ArmId(**base, native_slots=("k_g",), native_op="norm", native_mix=0.5)
+    ArmId(**base, native_slots=("k_g",), native_op="scale", native_tau=1.5)
+
+
+def _toy(seed: int = 0, t: int = 6, h: int = 3, d: int = 8):
+    import torch
+
+    g = torch.Generator().manual_seed(seed)
+    x = (torch.randn(1, t, h * d, generator=g) * 0.7 + 0.3).to(torch.bfloat16)
+    nat = (torch.randn(1, t + 2, h * d, generator=g) + 0.5).to(torch.bfloat16)   # longer: the tail is used
+    return x, nat, nat[:, 2:], d
+
+
+def _run(x, nat, op, tau=None, d=8):
+    from kvt.maps.bridge import _put_native
+
+    box = {"k_g": [None, x]}
+    _put_native(box, {"k_g": [None, nat]}, op=op, tau=tau, head_dim={"k_g": d})
+    return box["k_g"][1]
+
+
+def _norms(x, d):
+    return x.float().reshape(x.shape[0], x.shape[1], -1, d).norm(dim=-1)
+
+
+def test_op_identities() -> None:
+    import torch
+
+    x, nat, tail, d = _toy()
+    for op in ("norm", "dir", "norm_c", "dir_c"):   # the map equal to native: every swap gives native
+        got = _run(tail.clone(), nat, op, d=d)
+        assert torch.allclose(got.float(), tail.float(), atol=2e-2, rtol=2e-2), op
+    assert torch.equal(_run(x, nat, "scale", 1.0, d), x)                       # tau 1: bitwise the map
+    assert torch.equal(_run(x, nat, "scale", 1.5, d), (x.float() * 1.5).to(x.dtype))
+    norm, dirn = _run(x, nat, "norm", d=d), _run(x, nat, "dir", d=d)
+    assert torch.allclose(_norms(norm, d), _norms(tail, d), rtol=2e-2)         # |k'| = |k|
+    assert torch.allclose(_norms(dirn, d), _norms(x, d), rtol=2e-2)            # |k'| = |k_hat|
+    cos = torch.nn.functional.cosine_similarity
+    xs, ns = x.float().reshape(1, 6, 3, d), tail.float().reshape(1, 6, 3, d)
+    assert torch.allclose(cos(norm.float().reshape(1, 6, 3, d), xs, dim=-1), torch.ones(1, 6, 3), atol=1e-2)
+    assert torch.allclose(cos(dirn.float().reshape(1, 6, 3, d), ns, dim=-1), torch.ones(1, 6, 3), atol=1e-2)
+    mu = ns.mean(dim=1, keepdim=True)
+    nc = _run(x, nat, "norm_c", d=d).float().reshape(1, 6, 3, d) - mu
+    assert torch.allclose(nc.norm(dim=-1), (ns - mu).norm(dim=-1), rtol=2e-2, atol=2e-2)
+    dc = _run(x, nat, "dir_c", d=d).float().reshape(1, 6, 3, d) - mu
+    assert torch.allclose(dc.norm(dim=-1), (xs - mu).norm(dim=-1), rtol=2e-2, atol=2e-2)

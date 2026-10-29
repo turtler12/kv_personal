@@ -340,12 +340,41 @@ the realized ||blend - native|| / ||native|| and ||mapped - native|| / ||native|
 _mix_logged = [0]
 
 
+ORACLE_EPS = 1e-6
+"""Denominator guard of the oracle swap ops (:func:`_oracle_op`)."""
+
+
+def _oracle_op(x: Tensor, nat: Tensor, op: str, tau: float, head_dim: int) -> Tensor:
+    """Experiment-only oracle swap of mapped rows ``x`` with the native rows ``nat`` [B, T, H * D], per (token, head)
+    in float32 (``ArmId.native_op``): ``norm`` x * |n| / |x|; ``dir`` n * |x| / |n|; ``norm_c`` / ``dir_c`` the same
+    on the parts minus the per-head native mean mu over these rows (mu added back); ``scale`` tau * x. Never divides by
+    a norm weight elementwise."""
+    b, t, w = x.shape
+    xf = x.float().reshape(b, t, w // head_dim, head_dim)
+    nf = nat.float().reshape(b, t, w // head_dim, head_dim)
+    if op == "scale":
+        out = xf * float(tau)
+    else:
+        mu = nf.mean(dim=1, keepdim=True) if op in ("norm_c", "dir_c") else torch.zeros_like(nf[:, :1])
+        xc, nc = xf - mu, nf - mu
+        nx, nn_ = xc.norm(dim=-1, keepdim=True), nc.norm(dim=-1, keepdim=True)
+        if op in ("norm", "norm_c"):
+            out = mu + xc * (nn_ / (nx + ORACLE_EPS))
+        elif op in ("dir", "dir_c"):
+            out = mu + nc * (nx / (nn_ + ORACLE_EPS))
+        else:
+            raise ValueError(f"oracle op {op!r}: blend | norm | dir | norm_c | dir_c | scale")
+    return out.reshape(b, t, w).to(x.dtype)
+
+
 def _put_native(mapped: Slots, native: Slots, mix: float | None = None,
-                err: dict[tuple[str, int], list[float]] | None = None) -> None:
+                err: dict[tuple[str, int], list[float]] | None = None, *, op: str | None = None,
+                tau: float | None = None, head_dim: dict[str, int] | None = None) -> None:
     """Replace each mapped slot's rows by the receiver's native rows of the same range (a sliding slot keeps its
     tail: the last rows); never in place. ``mix`` < 1 (experiment-only oracle blend): mapped + mix * (native -
-    mapped) instead, in float32. ``err`` accumulates per (slot, layer) the squared norms [blend - native, mapped -
-    native, native]."""
+    mapped) instead, in float32. ``op`` not blend (experiment-only, :func:`_oracle_op` with the slot's ``head_dim``):
+    a per-(token, head) norm / direction swap or scale instead. ``err`` accumulates per (slot, layer) the squared
+    norms [result - native, mapped - native, native]."""
     for name, per_n in native.items():
         if name not in mapped:   # a tail slot keeps no rows of this range (``_kept_mapped``: sliding rows before the
             continue             # window), so there is nothing to replace
@@ -357,7 +386,11 @@ def _put_native(mapped: Slots, native: Slots, mix: float | None = None,
             if nat is None or int(nat.shape[1]) < int(x.shape[1]):
                 raise ValueError(f"native_slots: slot {name} layer {i} has no native rows for the mapped range")
             tail = nat[:, int(nat.shape[1]) - int(x.shape[1]):].to(x.device, x.dtype)
-            if mix is None or mix == 1.0:
+            if op not in (None, "blend"):
+                if head_dim is None or name not in head_dim:
+                    raise ValueError(f"oracle op {op}: slot {name} needs its head_dim")
+                per[i] = _oracle_op(x, tail, op, 1.0 if tau is None else float(tau), head_dim[name])
+            elif mix is None or mix == 1.0:
                 per[i] = tail
             else:
                 xf, nf = x.float(), tail.float()
@@ -370,7 +403,8 @@ def _put_native(mapped: Slots, native: Slots, mix: float | None = None,
                 acc[2] += float(nf.pow(2).sum())
 
 
-def _log_mix(err: dict[tuple[str, int], list[float]], mix: float | None, length: int) -> None:
+def _log_mix(err: dict[tuple[str, int], list[float]], mix: float | None, length: int, op: str | None = None,
+             tau: float | None = None) -> None:
     """One line per spliced (slot, layer) and the layer means of the realized relative errors (``MIX_LOG_ITEMS``)."""
     import sys
 
@@ -378,6 +412,8 @@ def _log_mix(err: dict[tuple[str, int], list[float]], mix: float | None, length:
     rel = {k: ((a / c) ** 0.5 if c else float("nan"), (b / c) ** 0.5 if c else float("nan"))
            for k, (a, b, c) in sorted(err.items())}
     tag = f"[oracle_mix] item {_mix_logged[0]} mix {1.0 if mix is None else mix:g} T {length}"
+    if op not in (None, "blend"):
+        tag += f" op {op}" + (f" tau {1.0 if tau is None else tau:g}" if op == "scale" else "")
     for (name, i), (r_mix, r_map) in rel.items():
         print(f"{tag} {name} L{i} rel_blend {r_mix:.4f} rel_map {r_map:.4f}", file=sys.stderr, flush=True)
     if rel:
@@ -390,14 +426,20 @@ def mapped_prefix(source: ModelAdapter, receiver: ModelAdapter, mapper: Mapper, 
                   map_dtype: torch.dtype | None, cache_dtype: torch.dtype | None = None,
                   frozen: bool = False, head: Sequence[int] | None = None, source_chunk: int | None = None,
                   map_chunk: int | None = None, native: Collection[str] | None = None,
-                  mix: float | None = None) -> NativeCache:
+                  mix: float | None = None, op: str | None = None, tau: float | None = None) -> NativeCache:
     """Mapped receiver cache of unpadded ``ids`` [B, T] end to end (``head`` rows native). ``source_chunk`` streams
     the source prefill and the map range by range; equal to the one-prefill build up to float noise. ``native``
     (experiment-only oracle, streamed path only): these receiver slots come from the receiver's own prefill of
-    ``ids`` instead of the map; ``mix`` < 1 blends them: mapped + mix * (native - mapped)."""
+    ``ids`` instead of the map; ``mix`` < 1 blends them: mapped + mix * (native - mapped); ``op`` / ``tau`` swap
+    them per (token, head) instead (:func:`_oracle_op`; norm_c / dir_c centre on the native mean of each build
+    range)."""
     dtype = receiver.dtype if cache_dtype is None else cache_dtype
     if mix is not None and not native:
         raise ValueError("native_mix: a blend needs native slots")
+    if op not in (None, "blend") and (not native or mix not in (None, 1.0)):
+        raise ValueError("native_op: an oracle op needs native slots and no blend")
+    hdim = ({s.name: int(s.width // s.heads) for s in receiver.cache.slots if s.heads}
+            if op not in (None, "blend") else None)
     positions = torch.arange(ids.shape[1], dtype=torch.long)
     if native and (source_chunk is None or int(ids.shape[0]) != 1):
         raise ValueError("native_slots: only the streamed (source_chunk) build of one sequence splices native slots")
@@ -432,7 +474,7 @@ def mapped_prefix(source: ModelAdapter, receiver: ModelAdapter, mapper: Mapper, 
                 rows = int(next(x for per in got.values() for x in per if x is not None).shape[1])
                 if rows != m:
                     raise ValueError(f"native_slots: native piece of {rows} rows for a {m}-row source range")
-                _put_native(box[0], got, mix, err)
+                _put_native(box[0], got, mix, err, op=op, tau=tau, head_dim=hdim)
                 del got
             if heads[0] is not None and start < heads[0].length:
                 _put_head(box[0], heads, positions[start:start + m])
@@ -442,7 +484,7 @@ def mapped_prefix(source: ModelAdapter, receiver: ModelAdapter, mapper: Mapper, 
             if next(nat, None) is not None:
                 raise ValueError("native_slots: the native capture has more pieces than the source")
             if err is not None:
-                _log_mix(err, mix, total)
+                _log_mix(err, mix, total, op, tau)
 
     stream = getattr(receiver, "from_slot_stream", None)
     if stream is not None and not frozen and not torch.is_grad_enabled():

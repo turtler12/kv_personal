@@ -850,6 +850,12 @@ class _Builder:
                     if arm.native_mix is not None and arm.native_mix != 1.0:   # oracle blend (keyed only when set)
                         planned_arm["native_mix"] = float(arm.native_mix)
                         args["native_mix"] = float(arm.native_mix)
+                    if arm.native_op not in (None, "blend"):   # oracle swap op (keyed only when set)
+                        planned_arm["native_op"] = str(arm.native_op)
+                        args["native_op"] = str(arm.native_op)
+                    if arm.native_tau not in (None, 1.0):
+                        planned_arm["native_tau"] = float(arm.native_tau)
+                        args["native_tau"] = float(arm.native_tau)
                     out = self.result_out(spec, "eval", planned_arm, tgt)
                     args["tokens"], res = self.eval_size(kind, segs, spec, arm, n, pair)
                     loads = (src.name, tgt.name)

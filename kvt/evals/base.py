@@ -52,13 +52,19 @@ class ArmRef:
 
 
 ORACLE_SEP = "+nat"
+ORACLE_OPS = ("blend", "norm", "dir", "norm_c", "dir_c", "scale")
+"""Experiment-only oracle swap ops (``ArmId.native_op``; implemented in ``kvt.maps.bridge._put_native``)."""
 """``map:<name>+nat<slots>``: the label of map ``name`` with ``native_slots`` (``JobConfig.oracle_native``)."""
 
 
-def oracle_label(label: str, slots: tuple[str, ...], mix: float | None = None) -> str:
+def oracle_label(label: str, slots: tuple[str, ...], mix: float | None = None, op: str | None = None,
+                 tau: float | None = None) -> str:
     """The label of mapped arm ``label`` with receiver ``slots`` taken native (``mix`` < 1: blended toward native,
-    ``...@<mix>``)."""
-    return f"{label}{ORACLE_SEP}{''.join(slots)}" + ("" if mix is None or mix == 1.0 else f"@{mix:g}")
+    ``...@<mix>``; ``op`` not blend: ``...@<op>``, op scale ``...@x<tau>``)."""
+    out = f"{label}{ORACLE_SEP}{''.join(slots)}" + ("" if mix is None or mix == 1.0 else f"@{mix:g}")
+    if op == "scale":
+        return out + f"@x{1.0 if tau is None else tau:g}"
+    return out + ("" if op in (None, "blend") else f"@{op}")
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -80,6 +86,8 @@ class ArmId:
     source_backend: BackendId | None = None   # mapped: where the source prefills (None = hf); serving, not keyed
     native_slots: tuple[str, ...] | None = None   # mapped, experiment-only oracle: receiver slots taken native; keyed
     native_mix: float | None = None   # oracle blend: slots = mapped + mix * (native - mapped); keyed unless None / 1.0
+    native_op: str | None = None      # oracle swap op (kvt.maps.bridge.ORACLE_OPS); keyed unless None / "blend"
+    native_tau: float | None = None   # op "scale": slots = tau * mapped; keyed unless None / 1.0
 
     def __post_init__(self) -> None:
         mapped = (self.source, self.map_digest, self.map_dtype, self.map_run_key)
@@ -96,6 +104,11 @@ class ArmId:
         if self.native_slots is not None and (self.kind != "mapped" or not self.native_slots):
             ok = False
         if self.native_mix is not None and (self.native_slots is None or not 0 < self.native_mix <= 1):
+            ok = False
+        if self.native_op not in (None, "blend") and (self.native_slots is None or self.native_mix not in (None, 1.0)
+                                                      or self.native_op not in ORACLE_OPS):
+            ok = False
+        if self.native_tau not in (None, 1.0) and (self.native_op != "scale" or not self.native_tau > 0):
             ok = False
         if not ok or (allowed is not None and self.backend.kind not in allowed):
             raise ValueError(f"inconsistent ArmId {self}")
