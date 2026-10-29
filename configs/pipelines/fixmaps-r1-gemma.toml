@@ -1,0 +1,20 @@
+# fixmaps round 1 (baseline): the canonical Gemma map sup1k_tad_nu4_p128_tok (run key b8437603d47f1de5, digest
+# c9fc4926a5bb48a8) re-decoded on the HF engine (continuous-v1) on the docmath@on screen-20 items, the engine of
+# improve R6's natg arm (dcfba7d3da504962). The reason4 map rows 1990f8c611b643f6 were decoded on vLLM and vLLM rows
+# share the HF key, so the plain arm would resolve to them (0 steps): rerun_tag gives the arm
+# map:sup1k_tad_nu4_p128_tok+rerun-hf a result key of its own. Same arm otherwise; no fit, stats or answers run.
+evals = ["docmath"]
+think = ["on"]
+pass = "screen"
+screen_n = 20      # per bucket (0-16k / 16k-64k / 64k+): the 60 items of R6
+allow_paid = true   # plan check only (pair item walk reads the receiver endpoint); no native arm, 0 paid steps
+
+[[jobs]]
+pair = "gemma-4-e4b__gemma-4-31b"
+maps = ["sup1k_tad_nu4_p128_tok"]
+arms = ["map:sup1k_tad_nu4_p128_tok"]
+rerun_tag = "hf"   # -> map:sup1k_tad_nu4_p128_tok+rerun-hf (HF engine: no mapped = "vllm:...")
+
+[speed]
+moments_device = "cpu"
+prefill_chunk = 8192

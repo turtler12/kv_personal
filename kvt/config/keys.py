@@ -159,6 +159,8 @@ def arm_fields(arm: ArmId, models: Mapping[str, ModelSpec]) -> dict[str, object]
                                   "receiver": ident(arm.model), "map_dtype": arm.map_dtype, "native_head": True}
         if arm.native_slots is not None:   # experiment-only oracle; absent = every existing key unchanged
             out["native_slots"] = sorted(arm.native_slots)
+        if arm.rerun_tag is not None:   # experiment-only rerun; absent = every existing key unchanged
+            out["rerun_tag"] = arm.rerun_tag
         return out
     return {"kind": "control", "model": ident(arm.model), "ckpt": arm.ckpt_digest}
 

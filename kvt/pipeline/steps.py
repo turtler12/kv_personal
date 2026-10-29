@@ -460,9 +460,11 @@ class EvalBody(_Body):
         assert pair is not None
         hf = BackendId(kind="hf")
         if kind == "map":
-            from kvt.evals.base import ORACLE_SEP
+            from kvt.evals.base import ORACLE_SEP, RERUN_SEP
             from kvt.fit import fit_inputs, map_ref
 
+            if "rerun_tag" in a:   # experiment-only rerun arm map:<name>+rerun-<tag>
+                name = name.rsplit(RERUN_SEP, 1)[0]
             if "native_slots" in a:   # experiment-only oracle arm map:<name>+nat<slots>
                 name = name.rsplit(ORACLE_SEP, 1)[0]
             ref = map_ref(pair, fit_inputs(ctx, pair.name, name).run_key)
@@ -473,7 +475,8 @@ class EvalBody(_Body):
             nat = tuple(str(x) for x in a["native_slots"]) if "native_slots" in a else None   # type: ignore[union-attr]
             return ArmId(kind="mapped", label=label, model=pair.receiver, backend=backend, source=pair.source,
                          pair=pair.name, map_digest=ref[1], map_dtype=self.spec.map_dtype, map_run_key=ref[0],
-                         source_backend=src, native_slots=nat)
+                         source_backend=src, native_slots=nat,
+                         rerun_tag=str(a["rerun_tag"]) if "rerun_tag" in a else None)
         import json
 
         from kvt import paths

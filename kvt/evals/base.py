@@ -7,6 +7,7 @@ first, then one :class:`ResultRow` per line; rows dedup by ``rid`` (first wins) 
 from __future__ import annotations
 
 import fnmatch
+import re
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -60,6 +61,18 @@ def oracle_label(label: str, slots: tuple[str, ...]) -> str:
     return f"{label}{ORACLE_SEP}{''.join(slots)}"
 
 
+RERUN_SEP = "+rerun-"
+"""``map:<name>+rerun-<tag>``: the label of map ``name`` rerun under ``rerun_tag`` (``JobConfig.rerun_tag``)."""
+
+RERUN_TAG = re.compile(r"[a-z0-9_-]+")
+"""A valid ``rerun_tag``."""
+
+
+def rerun_label(label: str, tag: str) -> str:
+    """The label of mapped arm ``label`` rerun under ``tag`` (a result of its own, same arm otherwise)."""
+    return f"{label}{RERUN_SEP}{tag}"
+
+
 @dataclass(frozen=True, kw_only=True)
 class ArmId:
     """A resolved arm (keyed by ``kvt.config.keys.arm_fields``); ``label``, ``pair`` and the run / control keys only
@@ -78,6 +91,7 @@ class ArmId:
     control_key: str | None = None     # path only, not keyed
     source_backend: BackendId | None = None   # mapped: where the source prefills (None = hf); serving, not keyed
     native_slots: tuple[str, ...] | None = None   # mapped, experiment-only oracle: receiver slots taken native; keyed
+    rerun_tag: str | None = None   # mapped, experiment-only: a fresh result key for an otherwise identical arm; keyed
 
     def __post_init__(self) -> None:
         mapped = (self.source, self.map_digest, self.map_dtype, self.map_run_key)
@@ -93,13 +107,17 @@ class ArmId:
             ok = False
         if self.native_slots is not None and (self.kind != "mapped" or not self.native_slots):
             ok = False
+        if self.rerun_tag is not None and (self.kind != "mapped" or not RERUN_TAG.fullmatch(self.rerun_tag)):
+            ok = False
         if not ok or (allowed is not None and self.backend.kind not in allowed):
             raise ValueError(f"inconsistent ArmId {self}")
 
     @property
     def entry(self) -> str:
-        """The arm's label without the kind (and without an oracle's ``+nat...`` suffix)."""
+        """The arm's label without the kind (and without a rerun's ``+rerun-...`` or an oracle's ``+nat...`` suffix)."""
         name = ArmRef.parse(self.label).name
+        if self.rerun_tag is not None:
+            name = name.rsplit(RERUN_SEP, 1)[0]
         return name.rsplit(ORACLE_SEP, 1)[0] if self.native_slots else name
 
     def path_segment(self) -> str:

@@ -24,7 +24,7 @@ from kvt.config.schema import (
     VllmServer,
 )
 from kvt.config.validate import job_natives, scope_evals
-from kvt.evals.base import ArmId, ArmRef, oracle_label
+from kvt.evals.base import ArmId, ArmRef, oracle_label, rerun_label
 from kvt.maps import tokfeat
 from kvt.maps.artifact import SlotMap
 from kvt.maps.bridge import head_rows, mapped_cache, mapped_prefix
@@ -101,6 +101,9 @@ def resolve_arms(pair: PairConfig, job: JobConfig, spec: EvalSpec, *, maps: Mapp
                     out.setdefault(label, arm)
                     label = oracle_label(label, job.oracle_native)
                     arm = replace(arm, label=label, native_slots=tuple(job.oracle_native))
+                elif job.rerun_tag is not None:   # experiment-only: replaces the plain arm with a fresh result key
+                    label = rerun_label(label, job.rerun_tag)
+                    arm = replace(arm, label=label, rerun_tag=job.rerun_tag)
             else:
                 if name not in controls:
                     raise KeyError(f"{pair.name}: control {name!r} has no trained checkpoint")

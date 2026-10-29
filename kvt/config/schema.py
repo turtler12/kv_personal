@@ -1261,9 +1261,15 @@ class JobConfig(_Config):
     n_all: int | None = None
     oracle_native: tuple[str, ...] = ()   # experiment-only: each map arm also runs as map:<name>+nat<slots> with
                                           # these receiver slots from the receiver's own prefill (ArmId.native_slots)
+    rerun_tag: str | None = field(default=None, metadata=KEY_NEUTRAL)   # experiment-only: each map arm runs instead as
+    # map:<name>+rerun-<tag>, a result key of its own for an otherwise identical arm (e.g. a re-decode on another
+    # engine, which is key-neutral); keyed through ArmId.rerun_tag, not the job
 
     def _check(self) -> None:
         self._require(len(set(self.oracle_native)) == len(self.oracle_native), "oracle_native: no duplicates")
+        self._require(self.rerun_tag is None or re.fullmatch(r"[a-z0-9_-]+", self.rerun_tag) is not None,
+                      "rerun_tag: a non-empty [a-z0-9_-]+ string")
+        self._require(self.rerun_tag is None or not self.oracle_native, "rerun_tag: not with oracle_native")
         for what, v in (("evals", self.evals), ("think", self.think), ("arms", self.arms)):
             self._require(bool(v) and len(set(v)) == len(v), f"{what}: non-empty, no duplicates")
         for arm in self.arms:
