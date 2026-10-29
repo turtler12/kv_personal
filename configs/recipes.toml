@@ -82,6 +82,8 @@ override = { "stage1.nu" = 2 }
 [maps.sup1k_s2_tok]             # vs sup1k_s2: + token features (the tok block joins every k / v / h group)
 preset = "kvlingo-32k"
 override = { "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1" }
+# fixmaps-qwen R1: weight 1.0 puts the two terms on one scale (attention-output rel. MSE of the s1 map ~.24 per layer
+# vs starting held-out KL ~.32); attn_out only (the Qwen3.5 adapter has no attention probabilities, so no attn_map).
 [maps.sup1k_s2_tok_aout16]        # vs sup1k_s2_tok: + stage-2 attn_out term (relative MSE of the attention output) on
 preset = "kvlingo-32k"            # layer_every 4 = the 16 Qwen3.8 full-attention layers; same stage-1 key
 override = { "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1", "stage2.loss.terms.attn_out" = { kind = "attn_out", weight = 1.0, layer_every = 4 } }
