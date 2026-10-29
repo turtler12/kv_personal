@@ -286,7 +286,7 @@ def main() -> int:
                     per[name] = metrics(lg, o, nat, h0, n)
                     del lg, o, ka, va, ks, vs
                 row["layers"][i] = per
-                del kx, kn, vx, vn, nat, o
+                del kx, kn, vx, vn, nat
                 torch.cuda.empty_cache()
             row["rope_rel_err"] = rope_err
         pieces.clear()
