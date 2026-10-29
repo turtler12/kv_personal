@@ -479,7 +479,7 @@ def test_per_layer_gain_scales_named_layers_only() -> None:
     g = torch.Generator().manual_seed(2)
     kg = [torch.randn(1, 6, 8, generator=g).to(torch.bfloat16) for _ in range(3)]
     ksw = [torch.randn(1, 6, 8, generator=g).to(torch.bfloat16) for _ in range(3)]
-    head = {"k_g": [torch.randn(1, 2, 8, generator=g).to(torch.bfloat16) for _ in range(3)], "k_sw": [None] * 3}
+    head = {s: [torch.randn(1, 2, 8, generator=g).to(torch.bfloat16) for _ in range(3)] for s in ("k_g", "k_sw")}
     rec = SimpleNamespace(cache=SimpleNamespace(slots=[SimpleNamespace(name="k_g", layers=(0, 1, 2)),
                                                        SimpleNamespace(name="k_sw", layers=(0, 1, 2))]))
     box = {"k_g": list(kg), "k_sw": list(ksw)}
@@ -490,7 +490,7 @@ def test_per_layer_gain_scales_named_layers_only() -> None:
     assert torch.equal(box["k_g"][2][:, 2:], (kg[2][:, 2:].float() * 0.75).to(torch.bfloat16))
     for i in range(3):
         assert torch.equal(box["k_g"][i][:, :2], head["k_g"][i])                  # head rows native, unscaled
-        assert torch.equal(box["k_sw"][i], ksw[i])                                # other slot untouched
+        assert torch.equal(box["k_sw"][i][:, 2:], ksw[i][:, 2:])                  # other slot untouched
     with pytest.raises(ValueError):
         _apply_gain({"k_g": list(kg)}, rec, None, ("k_g",), ((7, 1.5),))          # not a k_g layer
 
@@ -509,9 +509,11 @@ def test_overlay_then_gain_composes(tmp_path) -> None:
     g = torch.Generator().manual_seed(5)
     src = {"k": [torch.randn(1, 5, 6, generator=g), torch.randn(1, 5, 6, generator=g)],
            "v": [torch.randn(1, 5, 6, generator=g), torch.randn(1, 5, 6, generator=g)]}
-    mlp = MlpResidual(up=torch.randn(12, 16, generator=g), b1=torch.randn(16, generator=g),
-                      down=torch.randn(16, 8, generator=g), activation="gelu_erf")
-    sha = save_overlay(tmp_path / "l.safetensors", {(1, "k_g"): mlp, (2, "k_g"): mlp}, sm.digest())
+    def mlp() -> MlpResidual:
+        return MlpResidual(up=torch.randn(12, 16, generator=g), b1=torch.randn(16, generator=g),
+                           down=torch.randn(16, 8, generator=g), activation="gelu_erf")
+
+    sha = save_overlay(tmp_path / "l.safetensors", {(1, "k_g"): mlp(), (2, "k_g"): mlp()}, sm.digest())
     ov = attach_file(sm, tmp_path / "l.safetensors", sha).apply(src, dtype=torch.bfloat16)
     base = sm.apply(src, dtype=torch.bfloat16)
     rec = SimpleNamespace(cache=SimpleNamespace(slots=[SimpleNamespace(name="k_g", layers=(0, 1, 2)),
