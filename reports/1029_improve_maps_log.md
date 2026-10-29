@@ -407,3 +407,148 @@ max); the train loss was still falling, the held-out loss was not. The user make
   41.6 GB; record with per-epoch, per-layer held-out / train L, sanity errors and NRMSE). Not pushed to /workspace.
 * Logs `/root/kvt/logs/improve_r4_sanity.log`, `improve_r4_refine.log`, `improve_r4_smoke.log`.
 * Kept: stats c2192dbc41db1a5c, maps 8c0caac26d6ecfb6 (s1) and d83f544e77349ba8 (attnnu8).
+
+## Round 5: attention k / v regressed on the source DeltaNet feature h (sup1k_s1_tok_attnh), stage 1 only: TIE (0/60)
+
+**Hypothesis.** s1's 16 receiver attention slots are information-starved: each k (or v) is regressed on 2 source attention
+k (or v) layers (2,048 dims) + the tok block, while the DeltaNet slots read 15,360 dims of h. R1 (natkv .617) says the
+source carries enough once attention is right; R2 (more source k / v layers) and R4 (softmax-aware objective on the same
+inputs) barely moved the fit. Regressing k / v on the source's residual-stream feature h of the same band should cut
+held-out k / v NRMSE clearly (k to ~.38), cut smoke KL toward natkv, and lift gsminf off 0.
+
+**Knob.** The stage-1 source route of the attention slots: k <- (h,), v <- (h,) instead of k <- (k,), v <- (v,).
+New KEY_NEUTRAL `ReldepthRidgeConfig.route` (slot -> source slots, None = the adapter's `ROUTES`), applied in
+`kvt.models.base.routing(..., override)` and passed by `kvt.fit`, `kvt.perf` and `check_capabilities`. Recipe
+`[maps.sup1k_s1_tok_attnh]` (run key f6338d59aefb4a1e, map digest 5a8ff6d338a9b008).
+
+**Band rule (resolved ambiguity).** `reldepth_bands` refused a route across layer types (1 attention layer vs 3 DeltaNet
+layers per block); it now gives such a slot the `nu` source BLOCKS nearest its receiver block by relative block depth,
+read on every h layer of those blocks (here 2 blocks x 3 = 6 h layers + tok, d_in 20,480). These are exactly the source
+blocks whose attention layers s1's k / v read (asserted in the test). The plan's "as for the DeltaNet slots of the same
+receiver block" is not unique: the three DeltaNet layers of one receiver block have bands that differ by one layer in
+11 of 16 blocks. The new branch is reached only where the old code raised, so no existing key or map changes.
+
+**Held fixed (identical to sup1k_s1_tok).** Preset kvlingo-32k, nu 2 blocks, no nu_slot / attn_refine / target_rank,
+lam .01, uncentered, intercept none, embed_t_tm1; stage-1 docs generic-mix-v4-qwen3.8 (200 train / 32 select, 32k),
+the same 409,600 rows (stride 16) as stats c2192dbc41db1a5c; DeltaNet slots q_pre / k_pre / v_pre / a / b the same
+objects as map 8c0caac26d6ecfb6 (asserted); bf16 map, no stage 2, native head; reason4 gsminf@on (thinking on,
+budget_first 16384, no retry, seed 0, loop stop); HF continuous-v1 engine, prefill_chunk 8192; the 60 items of
+`/root/kvt/improve/screen20_ids.txt`.
+
+**Code (branch improve).** `kvt/config/schema.py` (`route`), `kvt/models/base.py` (`routing` override),
+`kvt/methods/reldepth_ridge.py` (cross-type block bands), `kvt/fit.py`, `kvt/perf.py`, `kvt/methods/base.py`;
+`scripts/improve_r5_fit.py`; `configs/pipelines/improve-r5-qwen.toml`; `tests/stage1/test_route_override.py` (pod: 2
+passed, the run-key test skips under pytest's tmp hot root; the keys were checked in the script instead: s1 run key
+8c0caac26d6ecfb6 and stats key c2192dbc41db1a5c unchanged, attnh f6338d59aefb4a1e). `test_nu_slot`,
+`test_oracle_native_keys` (s1 f736244ba34240e3, natkv 5466acbe3e36d7f6 unchanged) and `test_attn_refine` pass.
+
+**Partial stats pass (25 min).** `scripts/improve_r5_fit.py` ran `kvt.stats.capture.capture_moments` with the route
+restricted to {k, v} and the one group h+tok (66,560 features) over the 200 train docs: G, xs and C for receiver k / v
+only (C 66,560 x 16,384 each; 52.9 GB fp64 host sums). The DeltaNet-slot moments were not touched. **Consistency
+check PASS:** G rows [15360, 30720) (the h layers of source blocks 2-3, every column incl. tok) and xs equal the
+stored c2192dbc moments with relative error **0.0** (bitwise), n = 409,600. So these are the same rows. The moments
+were not kept as a stats key; the 50 GB mid-pass checkpoint was deleted afterwards (recomputable).
+
+**Fit NRMSE.** The k / v ridge solve took 70 s. Held-out = 4 select docs (32k tokens each, every token), through R4's
+`attn_refine.capture_doc` / `nrmse` path, s1 and attnh on the same docs. The held-out figure is the mean over docs of
+each doc's NRMSE pooled over layers.
+
+| map | train k | train v | held-out k | held-out v |
+|---|---|---|---|---|
+| s1 (sup1k_s1_tok) | .487 | .439 | .458 | .416 |
+| attnnu8 (R2) | .448 | .412 | — | — |
+| aout (R4) | .609 (first 4 docs) | .459 | .570 | .431 |
+| **attnh** | **.440** | **.401** | **.434** | **.397** |
+
+Per held-out doc (s1 -> attnh), k: .486 -> .465, .509 -> .482, .385 -> .355, .452 -> .431. All 16 layers are lower
+for k and for v. The biggest drops are early (k L7 .344 -> .306, v L3 .512 -> .453), and the late layers barely move
+(k L59 .428 -> .423, v L63 .266 -> .260). Held-out k falls by only .025, not the predicted ~.08.
+
+**Smoke** (eval-time `load_arm`, 64-token continuation, KL(native receiver prefill || arm), top-1 agreement):
+
+| item (ctx tokens) | s1 | attnnu8 | aout | **attnh** | natkv (oracle) |
+|---|---|---|---|---|---|
+| hard-16k-op06 (8,166) | .391 (.77) | .320 (.77) | .310 (.73) | **.491** (.75) | .127 (.80) |
+| hard-64k-op10 (58,965) | .448 (.78) | .345 (.77) | .301 (.80) | **.338** (.73) | .058 (.88) |
+
+Mixed: worse than s1 on the short item and better on the long one. **Sanity gate PASS** (the gate stops only on worse
+held-out NRMSE for both k and v, or worse KL on both items).
+
+**Eval: gsminf@on, 60 items (20 per bucket).** Result key 19dcc3cd95212f4c. Checks: exactly the 60 screen20 ids; the
+header differs from s1's f736244ba34240e3 only in arm.map, arm_label, result_key, code_commit and created.
+
+| arm | all | 0-16k | 16k-64k | 64k+ | cap % | loop % | think closed % | median gen tok | acc finished |
+|---|---|---|---|---|---|---|---|---|---|
+| **attnh** | **.000** | .00 | .00 | .00 | 95 | 45 | 5 | 16,359 | .00 (3) |
+| s1 | .000 | .00 | .00 | .00 | 83 | 48 | 17 | 6,668 | .00 (10) |
+| attnnu8 | .000 | .00 | .00 | .00 | 98 | 15 | 5 | 16,384 | .00 (1) |
+| canonical s2 | .167 | .15 | .20 | .15 | 83 | 28 | 17 | 16,384 | 1.00 (10) |
+| natkv (oracle) | .617 | .90 | .55 | .40 | 38 | 0 | 62 | 13,998 | 1.00 (37) |
+| source native | .600 | .85 | .45 | .50 | 38 | 2 | 63 | 13,941 | .97 (37) |
+| receiver native | .900 | .95 | .80 | .95 | 7 | 0 | 93 | 8,054 | .96 (56) |
+
+Paired 95% bootstrap CIs (10,000 resamples), overall (by bucket 0-16k / 16k-64k / 64k+):
+* attnh - s1: **+.000 [+.000, +.000]** (0 in every bucket)
+* attnh - s2: -.167 [-.267, -.083]* (-.15 n.s. / -.20* / -.15 n.s.)
+* attnh - source: -.600 [-.717, -.483]* (-.85* / -.45* / -.50*)
+* attnh - natkv: -.617 [-.733, -.483]* (-.90* / -.55* / -.40*)
+* attnh - attnnu8: +.000 [+.000, +.000]
+
+Excerpts:
+* hard-64k-op10 (cap, 16,384 tokens): "We need answer math word problem. Need parse. ... The number of adult giraffe in Java
+  Trench equals the sum of the number of adult blue jay in Hamilton Farm and the average number of newborn children per
+  adult blue jay in Hamilton Farm. ..." It recites plausible but invented problem sentences.
+* The 3 finished rows all answer from "not mentioned, so 0": "Since **no adult animal type** is mentioned as being in
+  Pine Ridge, ... Answer: 0" (gold 10). The loops look like s1's: "The number of adult beluga? no." repeated.
+
+**Verdict: TIE / NO-GO.** attnh - s1 = +.000 [+.000, +.000], far below the +.10 bar, so the map is not promoted to
+stage 2. By the criterion's diagnostic reading:
+* Held-out NRMSE moved by less than .03 (k -.025, v -.020). Linearly, the source's h band holds little more
+  information about receiver k / v than the source's own k / v do. Train NRMSE is about the same as attnnu8's (.440 /
+  .401 vs .448 / .412), which reads all 8 source attention layers. The attention slots look capped near .43-.44
+  held-out k for any linear map from the source at stage 1.
+* Smoke KL did not fall clearly (.491 / .338).
+
+Five rounds of stage-1 attention-slot changes now all score 0/60:
+* R2: wider source k / v band
+* R4: softmax-aware objective (no eval; best smoke KL)
+* R5: richer source features
+* R3: native k or native v alone
+
+Only native k and v together recover gsminf (.617). Stage 2 (s2 .167) is the only non-oracle gain so far. Per the plan's
+reading, the next round should test a stage-2 variant or the DeltaNet x attention interaction (R1's caveat: natkv's
+k / v come from a residual stream that includes the receiver's native DeltaNet), not another stage-1 attention-slot
+fit. The go/no-go call is yours.
+
+**Deviations.**
+1. Band rule for a cross-type route: block bands, as above. The plan's wording was ambiguous.
+2. The partial pass also recomputed the h+tok G, because the accumulator always sums it. That served as the
+   consistency check, which came out bitwise equal. It was run in `scripts/improve_r5_fit.py`, not the pipeline's stats
+   step. The pipeline's planned stats key for attnh (c2244ba0, h+tok feeding every slot) was never computed; the eval
+   runner counted the fit done from the map record.
+3. Held-out NRMSE is the doc-mean of per-doc pooled NRMSE (s1 .458 / .416 here vs R4's docs-pooled .460 / .420 on the
+   same docs).
+4. A 2-doc dry run (stats -> solve -> held-out, map not written) came first; it reproduced s1's doc-0 held-out
+   .486 / .413.
+5. Push hazard: to keep the eval runner from pushing 40 GB maps to geesefs (R2 hang), both unpushed maps were moved to
+   `/root/kvt/improve/localmaps/` and symlinked back into `/root/kvt/maps/qwen3.5-4b__qwen3.8-27b/`. The push walk
+   does not follow directory symlinks, and loading reads through them. The runner pushed only the result rows and
+   scores. The maps are not on /workspace.
+
+**GPU hours.**
+* dry run 12:30-12:38 UTC: 0.13 h
+* partial stats + solve + held-out + map write 12:38-13:08: 0.5 h
+* smoke 13:08-13:11: 0.05 h
+* eval 13:11-14:04: 0.88 h
+
+Total about 1.6 GPU h.
+
+**Artifacts on h200p.**
+* Map sup1k_s1_tok_attnh: `/root/kvt/improve/localmaps/f6338d59aefb4a1e/` (41 GB, digest 5a8ff6d338a9b008; record
+  with bands, train / held-out NRMSE and the stats check), symlinked as `/root/kvt/maps/qwen3.5-4b__qwen3.8-27b/f6338d59aefb4a1e`.
+  The R4 aout map 22f7ae6ece1ccfa7 is likewise in `localmaps/` and symlinked.
+* Results `/root/kvt/results/gsminf@on/mapped/qwen3.5-4b__qwen3.8-27b/19dcc3cd95212f4c.jsonl` + `.scores` (also on
+  /workspace/kvt).
+* `/root/kvt/improve/r5/summary.json` (NRMSE per layer, bands, check, timings); logs
+  `/root/kvt/logs/improve_r5_{dry,dry2,fit,smoke,chain}.log`; `/root/kvt/improve/r5_chain.sh`.
+* Kept: stats c2192dbc41db1a5c, maps 8c0caac26d6ecfb6 (s1) and d83f544e77349ba8 (attnnu8).
