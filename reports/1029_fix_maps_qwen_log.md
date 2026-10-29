@@ -228,3 +228,256 @@ Total ~1.2 GPU-h, ~0.9 h wall. GPUs 0, 1 free at the end; no fixq process left.
   `986a553dc199c315.shard{0,1}.jsonl` (+ `.scores/`); the scores (not the rows) also under `/root/kvt-fixq-durable/results/...`.
 * Smoke `/root/kvt/fixq/r2/smoke.json`; launch scripts `/root/kvt/fixq/r2/run*.sh`; logs `/root/kvt/logs/fixq_r2*.log`.
 * Not pushed to /workspace (one-writer rule; the Gemma track is active).
+
+## Round 3: norm vs direction decomposition of the attention-slot error (eval time only, no fit)
+
+**Question (user steer, 19:40 UTC).** Round 2 showed that halving the s2 map's k / v error on the 16 attention layers
+brings retrieval back (.467). Is the harmful part of that error the SIZE of each row (scale / sharpness; a free renorm or
+gain would fix it) or its DIRECTION (needs capacity)? H_norm: regression to the mean shrinks the token-specific
+(centered) part; prediction: centered K RMS ratio median < .9, mapped entropy higher, norm_c(K+V) gsminf >= .40.
+H_dir: norm ratios ~.9-1.1; dir_c recovers about as much as e = .5, norm_c ties s2.
+
+**Knob.** Eval-time oracle swap type on the k / v slots of the 16 attention layers, s2 base:
+`JobConfig.oracle_swap` (with `oracle_native = ["k", "v"]`) -> `ArmId.native_swap`, keyed only when set. Per token and
+KV head ([.., T, 4, 256]), float32, RoPE-free slots, `kvt.maps.bridge.swap_rows`:
+* `norm`: x' = x_map * |x_nat| / |x_map| (mapped direction, native norm);
+* `dir`: x' = x_nat * |x_map| / |x_nat| (native direction, mapped norm);
+* `norm_c` / `dir_c`: the same on x - mu, nat - mu, mu added back; mu = the per-head mean of the NATIVE rows of the
+  streamed piece (the eval's build ranges are 4096 rows, so mu is per 4096-row piece, not per prompt).
+
+**Held fixed.** Map sup1k_s2_tok (bde6c40991a72115, hot on b300); reason4 gsminf@on (thinking on, budget_first 16384,
+no retry, seed 0, loop stop, no presence penalty); HF continuous engine; the source_chunk streamed build of R2; native
+head rows; bf16 map; the same 60 screen-20 items.
+
+**Code (branch fixmaps-qwen, f08d4a2b .. ).** `ORACLE_SWAPS`, `JobConfig.oracle_swap` (needs `oracle_native`, refuses
+`oracle_blend`), `ArmId.native_swap` (validated; label `map:sup1k_s2_tok+natkv@norm_c`), threaded through
+`arms.py` (`MappedPrefix.swap`), `dag.py`, `steps.py`; `bridge.swap_rows` + `_put_native(..., swap, heads)`.
+Tests `tests/evals/test_oracle_native_keys.py` 9 / 9 pass on the pod: an unset swap keeps natkv 5466acbe3e36d7f6; the
+four swaps get four new keys and labels; swap without native slots, an unknown kind, or swap + blend are refused;
+`swap_rows` math (dir of x = nat is nat, norm∘dir = nat, every swap idempotent on native rows, norm keeps the mapped
+direction at the native norm). Scripts: `scripts/fixq_attn_decomp.py` (STEP A), `scripts/fixq_decomp_analyze.py`,
+`scripts/fixq_swap_smoke.py`; pipelines `configs/pipelines/fixq-r3-qwen-{normc,dirc,norm,dir}.toml`.
+
+**Deviation: mu is per 4096-row piece.** The plan said 8192; the eval's streamed build ranges are
+`min(BUILD_RANGE = 4096, source prefill_chunk)`, so `_put_native` sees 4096-row pieces and the `_c` swaps center by
+the per-head native mean of each 4096-row piece (the first piece includes the 45 native head rows, which are then
+overwritten by `_put_head` anyway). STEP A builds its arms piece by piece the same way.
+
+### STEP A (no generation): attention at the native continuation queries, 60 items
+
+`scripts/fixq_attn_decomp.py`, 30 / 30 items on GPUs 0 / 1, ~5 s per item. Per item: receiver native prefill, then a
+128-token continuation (prompt tail + receiver-native answer from `828c79332a5b425d`) recording the post-RoPE queries
+(24 heads), keys and values of the 16 attention layers; the s2 map's RoPE-free k / v rows and the native rows of the
+same pieces from the eval's own streamed build (spy on `_put_native`); every arm built per piece with
+`bridge.swap_rows` / the blend formula, head rows native, rounded to bf16, RoPE re-applied at 0..n-1; attention of the
+NATIVE queries over [arm context keys + native continuation keys] (causal, GQA, scale 1/16), o = p @ V_arm.
+Context metrics are over the mapped rows [45, n) (the head is native in every arm); entropy and o over all keys.
+`ctx_mass` = attention mass on the mapped context; `mass8` = mass on native's top-8 context positions;
+G = (arm - s2) / (e.5 - s2).
+
+**Native-prefill caveat found and fixed (affects tooling, possibly engines).** The first STEP A pass used
+`rec.prefill(chunk=8192)` for the native reference; on 15 of 60 items the native cache keys disagreed grossly with the
+oracle's own capture (`capture_chunks`, 4096-token forwards) in the context's last rows (max |k| diff up to 12.6, rel
+.5-1.1). A debug on rank 22 (ctx 21,367, `/root/kvt/fixq/r3/ropedbg.py`) shows prefill chunks 2048 / 4096 and the
+capture agree everywhere (max |diff| .03 = bf16), while chunks 8192 / 16384 / 32768 all agree with EACH OTHER and
+differ only on rows after the last 4096-multiple (20,481+) when a forward's length mod 4096 is small and the forward is
+longer than 4096; it happened on every item whose ctx mod 8192 was in (4096, ~5450]. Which path is right was not
+established (2048 / 4096 agree with each other exactly). STEP A was rerun with `--native-chunk 4096` (= the capture's
+pieces; max RoPE re-application error then 3.2e-3 on every item); all aggregates below are from the rerun and agree with
+the first pass to 3 decimals (the affected rows are <= 1.4k tail rows per item). **Worth a check by the Evals session:
+any HF prefill whose single forward is > 4096 tokens could carry this tail discrepancy (native-arm prompts, R1 / R2
+probes used chunk 8192).**
+
+**Attention metrics, layers 31-55 (7 layers), mean over 60 items** (all 16 layers in `/root/kvt/fixq/r3/stepa_4096.txt`;
+same ordering of arms). `k_*` arms swap K only (V mapped); they have the same K-side metrics as `kv_*`, only aout differs.
+
+| arm | top-32 overlap | top-8 | native-top-8 mass | ctx mass | logit Pearson | entropy | logit std ratio | attn-out rel MSE | G top-32 | G mass8 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| native | 1 | 1 | .102 | .495 | 1 | 4.92 | 1 | 0 | | |
+| s2 (e = 1) | .211 | .198 | .028 | .271 | .526 | 4.10 | .686 | .136 | 0 | 0 |
+| e = .75 | .291 | .271 | .036 | .257 | .768 | 4.01 | .681 | .122 | +.41 | +.42 |
+| e = .5 | .406 | .372 | .047 | .278 | .921 | 4.09 | .741 | .092 | +1 | +1 |
+| kv norm | .207 | .197 | .036 | .408 | .518 | 4.70 | .827 | .140 | -.02 | +.38 |
+| kv dir | .693 | .608 | .063 | .311 | .997 | 4.23 | .819 | .075 | +2.47 | +1.81 |
+| **kv norm_c** | .208 | .194 | .055 | .476 | .504 | 4.77 | .876 | .174 | -.02 | +1.40 |
+| **kv dir_c** | .599 | .523 | .042 | .258 | .990 | 4.06 | .770 | .092 | +1.99 | +.72 |
+| k norm / k dir | = kv | | | | | | | .120 / .119 | | |
+| k norm_c / k dir_c | = kv | | | | | | | .130 / .135 | | |
+| tau 1.1 (K) | .211 | .198 | .053 | .381 | .526 | 4.38 | .755 | .129 | 0 | +1.30 |
+| tau 1.25 (K) | .211 | .198 | .104 | .568 | .526 | 4.58 | .858 | .199 | 0 | +3.99 |
+| tau 1.5 (K) | .211 | .198 | .189 | .817 | .526 | 4.28 | 1.029 | .442 | 0 | +8.49 |
+
+All 16 layers: s2 / e.5 / norm_c / dir_c top-32 .320 / .531 / .335 / .671, mass8 .035 / .052 / .061 / .047,
+aout .102 / .057 / .131 / .056. Per layer, top-32 of s2 falls from .49 (L3) to .16-.21 (L39-59); dir_c lifts every layer
+to .51-.80, norm_c none (per-layer table in the txt).
+
+Reading:
+* The s2 map does NOT flatten attention over its own rows; it moves mass OFF them. Mapped entropy is LOWER than native
+  (4.10 vs 4.92) because the context's share of attention drops from .50 to .27; the rest goes to the full-scale native
+  head / sink and continuation rows. Within the context, the ranking is badly wrong (top-32 overlap .21, logit Pearson
+  .53).
+* Scale (norm, norm_c, tau) restores mass and changes nothing about WHICH rows are attended (tau leaves the ranking
+  exactly unchanged; norm swaps move top-32 by -.02). tau = 1.25 matches native's top-8 mass (.104 vs .102).
+* Direction (dir, dir_c) restores the ranking far beyond e = .5 (top-32 .60-.69 vs .41, Pearson .99) but keeps the
+  shrunk scale (ctx mass .26-.31).
+* Pre-registered STEP-B choice: tau-best has G top-32 = 0 (not >= 1 on both) -> not swapped in. Uncentered vs centered:
+  dir beats dir_c by +.48 G (top-32) but norm does not beat norm_c (-.02 vs -.02 top-32; .38 vs 1.40 mass8), so the
+  "uncentered pair higher by > .3" condition fails at the pair level -> the default pair **norm_c + dir_c**.
+
+**Norm audit, s2 vs native, mapped rows of the 60 items** (RoPE-free; per (item, KV head) aggregate, p10 / p50 / p90 over
+items x 4 heads; "tok" = median over items x heads of per-token quantiles; centered = minus the per-head native mean
+over the prompt; NRMSE = realized ||map - nat|| / ||nat|| per item, median):
+
+
+K:
+
+| layer | NRMSE | NRMSE centered | RMS ratio | centered RMS ratio | cos | centered cos | tok ratio p50 | tok centered ratio p10/p50/p90 | mean share |mu|^2/E|x|^2 |
+|---|---|---|---|---|---|---|---|---|---|
+| 3 | 0.422 | 0.703 | 0.93/0.95/0.96 | 0.88/0.93/0.96 | 0.86/0.92/0.94 | 0.68/0.73/0.80 | 0.95 | 0.81/0.95/1.06 | 0.68 |
+| 7 | 0.449 | 0.737 | 0.91/0.94/0.99 | 0.92/0.99/1.03 | 0.87/0.90/0.91 | 0.67/0.69/0.78 | 0.95 | 0.86/1.00/1.13 | 0.61 |
+| 11 | 0.480 | 0.729 | 0.89/0.91/0.94 | 0.85/0.90/0.92 | 0.86/0.87/0.91 | 0.63/0.70/0.75 | 0.91 | 0.79/0.90/1.01 | 0.57 |
+| 15 | 0.614 | 0.825 | 0.88/0.90/0.91 | 0.82/0.86/0.87 | 0.76/0.80/0.83 | 0.54/0.60/0.63 | 0.90 | 0.74/0.86/0.97 | 0.46 |
+| 19 | 0.634 | 0.849 | 0.89/0.91/0.95 | 0.84/0.86/0.97 | 0.74/0.79/0.82 | 0.54/0.56/0.67 | 0.91 | 0.75/0.86/0.98 | 0.45 |
+| 23 | 0.654 | 0.855 | 0.85/0.88/0.91 | 0.80/0.83/0.89 | 0.72/0.77/0.80 | 0.52/0.56/0.61 | 0.88 | 0.74/0.83/0.94 | 0.41 |
+| 27 | 0.673 | 0.845 | 0.85/0.86/0.87 | 0.79/0.81/0.83 | 0.72/0.75/0.77 | 0.52/0.56/0.64 | 0.87 | 0.73/0.81/0.89 | 0.38 |
+| 31 | 0.735 | 0.893 | 0.81/0.83/0.85 | 0.75/0.78/0.82 | 0.65/0.68/0.74 | 0.48/0.52/0.54 | 0.83 | 0.71/0.78/0.87 | 0.31 |
+| 35 | 0.771 | 0.916 | 0.78/0.81/0.84 | 0.74/0.77/0.79 | 0.62/0.65/0.68 | 0.44/0.47/0.52 | 0.81 | 0.68/0.77/0.85 | 0.29 |
+| 39 | 0.807 | 0.944 | 0.78/0.80/0.83 | 0.72/0.75/0.78 | 0.58/0.62/0.66 | 0.40/0.44/0.48 | 0.80 | 0.66/0.75/0.83 | 0.27 |
+| 43 | 0.800 | 0.930 | 0.74/0.79/0.83 | 0.69/0.72/0.78 | 0.57/0.62/0.67 | 0.38/0.43/0.53 | 0.78 | 0.62/0.72/0.81 | 0.26 |
+| 47 | 0.812 | 0.952 | 0.75/0.79/0.83 | 0.70/0.72/0.78 | 0.56/0.61/0.65 | 0.37/0.42/0.49 | 0.79 | 0.63/0.73/0.82 | 0.27 |
+| 51 | 0.818 | 0.939 | 0.75/0.80/0.84 | 0.69/0.73/0.77 | 0.55/0.60/0.66 | 0.40/0.44/0.48 | 0.80 | 0.64/0.73/0.82 | 0.25 |
+| 55 | 0.815 | 0.943 | 0.80/0.82/0.84 | 0.72/0.74/0.77 | 0.57/0.61/0.66 | 0.41/0.44/0.48 | 0.82 | 0.65/0.74/0.84 | 0.26 |
+| 59 | 0.810 | 0.928 | 0.81/0.83/0.85 | 0.76/0.77/0.79 | 0.58/0.62/0.66 | 0.44/0.47/0.50 | 0.83 | 0.66/0.78/0.88 | 0.25 |
+| 63 | 0.812 | 0.927 | 0.80/0.82/0.85 | 0.76/0.77/0.80 | 0.58/0.61/0.65 | 0.44/0.47/0.50 | 0.82 | 0.68/0.78/0.86 | 0.22 |
+| all | 0.746 | 0.900 | 0.79/0.84/0.94 | 0.72/0.79/0.93 | 0.59/0.68/0.90 | 0.42/0.51/0.70 | 0.84 | 0.70/0.79/0.88 | 0.31 |
+
+V:
+
+| layer | NRMSE | NRMSE centered | RMS ratio | centered RMS ratio | cos | centered cos | tok ratio p50 | tok centered ratio p10/p50/p90 | mean share |mu|^2/E|x|^2 |
+|---|---|---|---|---|---|---|---|---|---|
+| 3 | 0.653 | 0.777 | 0.79/0.84/0.92 | 0.74/0.82/0.89 | 0.73/0.76/0.88 | 0.57/0.67/0.78 | 0.93 | 0.67/0.93/1.08 | 0.26 |
+| 7 | 0.621 | 0.737 | 0.84/0.89/0.94 | 0.86/0.92/0.97 | 0.65/0.81/0.84 | 0.57/0.71/0.76 | 0.94 | 0.81/0.99/1.14 | 0.23 |
+| 11 | 0.671 | 0.774 | 0.84/0.88/0.93 | 0.86/0.89/0.95 | 0.68/0.75/0.79 | 0.56/0.65/0.73 | 0.93 | 0.75/0.95/1.13 | 0.23 |
+| 15 | 0.801 | 0.907 | 0.84/0.87/0.90 | 0.88/0.91/0.94 | 0.58/0.62/0.70 | 0.48/0.52/0.60 | 0.89 | 0.75/0.94/1.14 | 0.22 |
+| 19 | 0.743 | 0.819 | 0.81/0.83/0.88 | 0.82/0.85/0.89 | 0.57/0.62/0.76 | 0.48/0.54/0.70 | 0.86 | 0.73/0.88/1.02 | 0.18 |
+| 23 | 0.820 | 0.906 | 0.73/0.78/0.80 | 0.75/0.81/0.85 | 0.43/0.57/0.66 | 0.34/0.45/0.58 | 0.80 | 0.69/0.84/1.04 | 0.18 |
+| 27 | 0.741 | 0.858 | 0.77/0.78/0.82 | 0.76/0.78/0.80 | 0.58/0.63/0.72 | 0.43/0.51/0.59 | 0.79 | 0.68/0.79/0.92 | 0.23 |
+| 31 | 0.806 | 0.905 | 0.69/0.71/0.76 | 0.69/0.71/0.73 | 0.55/0.59/0.65 | 0.45/0.47/0.50 | 0.72 | 0.61/0.72/0.84 | 0.20 |
+| 35 | 0.826 | 0.909 | 0.61/0.70/0.74 | 0.61/0.67/0.71 | 0.46/0.53/0.65 | 0.38/0.42/0.52 | 0.70 | 0.56/0.68/0.79 | 0.17 |
+| 39 | 0.872 | 0.971 | 0.57/0.69/0.74 | 0.60/0.68/0.73 | 0.40/0.50/0.59 | 0.29/0.36/0.45 | 0.70 | 0.56/0.70/0.82 | 0.18 |
+| 43 | 0.835 | 0.942 | 0.63/0.68/0.80 | 0.60/0.66/0.78 | 0.46/0.54/0.64 | 0.29/0.39/0.51 | 0.71 | 0.56/0.69/0.81 | 0.22 |
+| 47 | 0.908 | 0.987 | 0.57/0.63/0.83 | 0.54/0.62/0.79 | 0.40/0.44/0.58 | 0.28/0.32/0.43 | 0.65 | 0.49/0.65/0.77 | 0.15 |
+| 51 | 0.860 | 0.926 | 0.58/0.76/0.86 | 0.58/0.74/0.83 | 0.41/0.52/0.61 | 0.34/0.42/0.51 | 0.76 | 0.59/0.75/0.92 | 0.14 |
+| 55 | 0.836 | 0.887 | 0.73/0.78/0.81 | 0.72/0.75/0.78 | 0.46/0.53/0.67 | 0.44/0.47/0.49 | 0.81 | 0.46/0.80/1.15 | 0.08 |
+| 59 | 0.743 | 0.848 | 0.77/0.81/0.85 | 0.68/0.74/0.78 | 0.60/0.68/0.73 | 0.47/0.50/0.53 | 0.87 | 0.48/0.80/1.16 | 0.24 |
+| 63 | 0.436 | 0.943 | 0.92/0.93/0.98 | 0.60/0.74/0.85 | 0.87/0.89/0.95 | 0.33/0.41/0.49 | 0.94 | 0.53/0.76/0.98 | 0.76 |
+| all | 0.802 | 0.900 | 0.65/0.80/0.91 | 0.61/0.77/0.90 | 0.45/0.61/0.83 | 0.34/0.48/0.69 | 0.83 | 0.63/0.80/1.00 | 0.20 |
+
+
+* The shrink is real: centered K RMS ratio median .79 over all layers (.72-.78 in layers 31-55, p90 <= .82 there); V
+  shrinks more (.62-.75 in 31-55). Per-token centered ratios are tight (p10-p90 ~.65-.85), so it is a fairly uniform
+  per-head shrink, not a few bad tokens. Centered cosines are low (.42-.52 in 31-55 for K, .32-.47 for V).
+* **The realized eval-time error is far larger than the fit's held-out numbers.** K NRMSE on these eval prompts is
+  .74-.82 in layers 31-63 (all 16: median .75; centered .90), against the ~.43-.46 held-out stage-1 k NRMSE quoted in
+  the improve log; it rises mildly with context (.77 at 8-16k, .80 at 16-59k; corr .82 over this narrow range). So R2's
+  knee, restated in realized terms: e = .75 ~ .59 and e = .5 ~ .40 realized K NRMSE in layers 31-55 (the blend scales
+  the error linearly). R2's "~.2-.33" translation used the held-out scale and should read "~.40-.59 realized on
+  eval-like prompts". Any NRMSE gate for round 4 should be measured on long eval-like prompts, not on held-out docs.
+* No code-level norm bug (agrees with the 19:35 code audit): K's mean share |mu|^2 / E|k|^2 is .68 at L3 falling to
+  .22-.31 in layers 27-63; nothing is double-normalized (the arms rebuilt from the RoPE-free native rows re-apply
+  RoPE onto the native cache keys to 3.2e-3 relative, bf16 level).
+
+**Proxy check (pre-registered: calibration arms s2 / e.75 / e.5 x 60 items, gsminf correctness).** Point-biserial r of
+the per-item metric (layers 31-55 / all 16; "within" = centered per item, i.e. the arm effect only):
+
+| metric | pooled r (31-55) | pooled r (all) | within-item r (31-55) | within-item r (all) |
+|---|---|---|---|---|
+| top-32 overlap | +.322 | +.318 | +.371 | +.360 |
+| top-8 overlap | +.307 | +.304 | +.364 | +.356 |
+| native-top-8 mass | +.365 | +.357 | +.383 | +.379 |
+| logit Pearson | +.252 | +.256 | +.322 | +.325 |
+| entropy | +.138 | -.004 | +.086 | -.080 |
+| attn-out rel MSE | -.243 | -.254 | -.391 | -.374 |
+
+Across the blend family, top-k overlap / mass track correctness moderately (r ~.32-.38), about like attention-output
+error (within-item -.39). (Next-token KL was not computed in STEP A; R2's KL moved 4-19% from e = 1 to .5.) But the
+proxy does NOT transfer out of the family: adding the two STEP-B arms (5 arms x 60) drops top-32 to +.13 / +.14 and
+mass8 to +.06 / -.00, because dir_c has top-32 G = 2.0 and gsminf .183. Attention-output error holds best (-.24 / -.31)
+but also misses dir_c (aout = e.5's .092, gsminf .183 vs .467). **No 128-query attention metric here predicts gsminf
+across swap types.**
+
+### STEP B: gsminf@on, norm_c and dir_c (K and V jointly), 60 items, HF engine
+
+Smokes first (`scripts/fixq_swap_smoke.py`, GPU 0, the 2 shortest items, 8.2k ctx): the spliced rows equal an
+independent float64 per-head reimplementation of the swap to bf16 rounding (norm_c max |err| .249 at |value| up to 98;
+dir_c .232 at 91; half a bf16 ULP there; 64 / 96 blocks); next-token KL vs native on a 64-token continuation:
+
+| item | KL map (s2) | KL norm_c | KL dir_c | KL natkv |
+|---|---|---|---|---|
+| hard-16k-op06 (8,166) | .374 | .481 | .284 | .244 |
+| hard-16k-op07 (8,208) | .644 | .497 | .452 | .205 |
+
+Plan check (`scripts/improve_r3_plan.py`): fit bde6c40991a72115 and eval cf78246b4417fa90 done; only the new arm (and
+its score) pending: **norm_c 0b668895ad5d8048**, **dir_c 4c0be5839b736b5e** (norm 5fcafbc62dfd4f04 and dir
+9e0f09b056ba3e60 keyed, not run). 2 shards per arm on GPUs 0 / 1 (`scripts/fixq_eval_shard.py`), 60 / 60 scored.
+
+| arm | all | 0-16k | 16k-64k | 64k+ | at 16,384 % | loop % | cut % | think closed % | median gen tok | acc of finished rows |
+|---|---|---|---|---|---|---|---|---|---|---|
+| s2, e = 1 (cf78246b4417fa90) | .167 (10/60) | .15 | .20 | .15 | 55 | 28 | 83 | 17 | 16,384 | 1.00 (10) |
+| e = .75 (986a553dc199c315) | .217 (13/60) | .40 | .05 | .20 | 62 | 17 | 78 | 22 | 16,384 | 1.00 (13) |
+| e = .5 (5a6bf6ecf485f40c) | .467 (28/60) | .70 | .30 | .40 | 52 | 2 | 53 | 48 | 16,384 | 1.00 (28) |
+| **s2 + natkv@norm_c (0b668895ad5d8048)** | **.050 (3/60)** | .00 | .15 | .00 | 58 | 33 | 92 | 7 | 16,384 | .60 (5) |
+| **s2 + natkv@dir_c (4c0be5839b736b5e)** | **.183 (11/60)** | .20 | .05 | .30 | 80 | 2 | 82 | 18 | 16,384 | 1.00 (11) |
+| natkv on s1 (5466acbe3e36d7f6) | .617 (37/60) | .90 | .55 | .40 | 38 | 0 | 38 | 62 | 13,998 | 1.00 (37) |
+| source (de7445c717bb118f) | .600 (36/60) | .85 | .45 | .50 | 37 | 2 | 38 | 63 | 13,941 | .97 (37) |
+
+At 16,384 by bucket: norm_c 80 / 45 / 50, dir_c 80 / 90 / 70 (s2 55 / 60 / 50). Loop % by bucket: norm_c 20 / 40 / 40,
+dir_c 0 / 5 / 0 (s2 30 / 20 / 35).
+
+| paired diff (95% CI, 10k) | all (n = 60) | 0-16k | 16k-64k | 64k+ |
+|---|---|---|---|---|
+| **dir_c - s2** | **+.017 [-.100, +.133] n.s.** | +.050 [-.15, +.25] | -.150 [-.30, .00] | +.150 [-.05, +.35] |
+| **norm_c - s2** | **-.117 [-.233, .000] n.s.** | -.150 [-.30, .00] | -.050 [-.30, +.20] | -.150 [-.35, .00] |
+| dir_c - e.5 | -.283 [-.417, -.150]* | -.500* | -.250 [-.50, .00] | -.100 [-.35, +.15] |
+| norm_c - e.5 | -.417 [-.550, -.283]* | -.700* | -.150 [-.40, +.10] | -.400* |
+| dir_c - source | -.417 [-.567, -.267]* | -.650* | -.400* | -.200 [-.45, +.05] |
+| norm_c - source | -.550 [-.683, -.417]* | -.850* | -.300* | -.500* |
+| dir_c - natkv (s1 base) | -.433 [-.583, -.283]* | -.700* | -.500* | -.100 [-.30, +.10] |
+| dir_c - norm_c | +.133 [+.017, +.250]* | +.200* | -.100 [-.30, +.10] | +.300* |
+
+**Verdict (pre-registered rules): JOINT. Neither part alone is enough; both swaps tie s2 and neither is a WIN.**
+* norm_c (native token-specific scale, mapped direction) .050: ties s2 (-.117 [-.233, .000], at the edge of a loss),
+  loops stay (33%), and it is the only arm whose finished rows are wrong (3 / 5). Restoring the size of the shrunk keys
+  and values while their direction is wrong pulls the full-scale attention back onto wrongly ranked rows. **The free
+  fix is ruled out:** H_norm's prediction (norm_c >= .40) fails clearly although its audit premise holds (centered K RMS
+  ratio median .79 < .9). By extension the renorm (a) / centered gain (b) / tau sharpening on the plain s2 map should
+  not be expected to help (tau was not generated; it changes exactly what norm_c changes, mass not ranking).
+* dir_c (native direction, mapped token-specific norm) .183: ties s2 (+.017 [-.100, +.133]) and is clearly below e = .5
+  (-.283*). It does remove the loops (28% -> 2%, like e = .5), and every finished row is right, but 80% of its rows run
+  to the 16,384 cap (s2 55%, e.5 52%) and only 18% close thinking. So exact direction fixes the degenerate looping but
+  not the answer: something in the per-token / per-head scale that dir_c keeps from the map (a uniform ~.75 shrink of
+  the token part of K and V, plus V's mean) still costs as much as the whole s2 error does. dir_c beats norm_c
+  (+.133 [+.017, +.250]*).
+* Round-4 lever per the decision rules: **full-vector precision on the 16 attention layers' k AND v** (a stage-2
+  slot-MSE term on those slots, or attention-slot capacity), judged first by realized NRMSE on long eval-like prompts,
+  needing roughly e = .5's level (K ~.40 realized in 31-55, from ~.79 now) before any gsminf run.
+* STEP A's second verdict: top-k overlap / mass correlate with correctness within the blend family (r ~.32-.38) but do
+  not predict across swap types (dir_c: top-32 G 2.0, gsminf .183). They are not a better proxy than attention-output
+  error, and none of these 128-query attention metrics is good enough to replace the eval for choosing a fix.
+
+Caveats: n = 60, one seed; the swaps are oracles (they need the native row); mu per 4096-row piece; STEP A uses 128
+continuation queries from the receiver-native answer, not the mapped arm's own generation; dir and norm (uncentered)
+were measured in STEP A only.
+
+**GPU / wall.** STEP A 2 passes x 2 GPUs x ~8 min, RoPE debug ~10 min on GPU 0, smokes 2 x 2.5 min, STEP B norm_c
+20:08-20:29 and dir_c 20:29-20:45 on 2 GPUs: ~1.6 GPU-h, ~1.1 h wall (19:51-21:00 UTC). GPUs 0, 1 free at the end; no
+fixq process left.
+
+**Artifacts (b300, hot only; not pushed to /workspace).**
+* Rows + scores `/root/kvt/results/gsminf@on/mapped/qwen3.5-4b__qwen3.8-27b/{0b668895ad5d8048,4c0be5839b736b5e}.shard{0,1}.jsonl`
+  and `.scores/gsminf@v1.jsonl`; score copies under `/root/kvt-fixq-durable/results/...` (scratch durable root).
+* STEP A `/root/kvt/fixq/r3/decomp4096_shard{0,1}.jsonl` (the reported pass), `decomp_shard{0,1}.jsonl` (first pass,
+  chunk-8192 native reference), `stepa_4096.txt`, `stepa_4096_proxy5.txt`, `stepa_all.txt`; STEP B
+  `/root/kvt/fixq/r3/stepb_analysis.txt`; smokes `smoke_{norm_c,dir_c}.json`; RoPE / prefill-chunk debug
+  `ropedbg.py` + `/root/kvt/logs/fixq_r3_ropedbg{,2}.log`; launch scripts `stepa.sh`, `stepa4096.sh`, `stepb.sh`;
+  logs `/root/kvt/logs/fixq_r3_*.log`.
