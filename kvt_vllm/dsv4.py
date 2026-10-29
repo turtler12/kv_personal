@@ -158,6 +158,17 @@ def _slot_of(kind: str, layer_kind: str, slots: tuple[str, ...]) -> str | None:
 
 
 # ------------------------------------------------------------------------------------------------- quantisers
+def pow2(e: Tensor) -> Tensor:
+    """``2 ** e`` in float32 for integer-valued ``e``, exact, from the exponent bits (torch's ``exp2`` is a jiterated
+    CUDA kernel whose nvrtc may not know the GPU: B300 sm_103 under torch cu128)."""
+    e = e.to(torch.int32)
+
+    def bits(x: Tensor) -> Tensor:
+        return ((x + 127).clamp(0, 255) << 23).view(torch.float32)
+
+    return torch.where(e < -126, bits(e + 64) * 2.0 ** -64, bits(e))     # below -126: subnormal, exact via 2^-64
+
+
 def ue8m0_exponent(amax: Tensor, top: float) -> Tensor:
     """``ceil(log2(amax / top))`` in float32 (the kernels' power-of-two scale exponent)."""
     return torch.ceil(torch.log2(amax.float() / top))
@@ -169,7 +180,7 @@ def ds_quant(x: Tensor, group: int) -> tuple[Tensor, Tensor]:
     n, d = x.shape
     g = x.to(torch.bfloat16).float().reshape(n, d // group, group)
     e = ue8m0_exponent(g.abs().amax(-1).clamp_min(SCALE_FLOOR), FP8_MAX)
-    vals = (g * torch.exp2(-e)[..., None]).clamp(-FP8_MAX, FP8_MAX).to(torch.float8_e4m3fn)
+    vals = (g * pow2(-e)[..., None]).clamp(-FP8_MAX, FP8_MAX).to(torch.float8_e4m3fn)
     return vals.view(torch.uint8).reshape(n, d), (e + 127).clamp(0, 255).to(torch.uint8)
 
 
@@ -177,14 +188,14 @@ def ds_dequant(vals: Tensor, exps: Tensor, group: int) -> Tensor:
     """Inverse of :func:`ds_quant` in float32 [n, d]."""
     n, d = vals.shape
     v = vals.contiguous().view(torch.float8_e4m3fn).float().reshape(n, d // group, group)
-    return (v * torch.exp2(exps.float() - 127)[..., None]).reshape(n, d)
+    return (v * pow2(exps.float() - 127)[..., None]).reshape(n, d)
 
 
 def fp8_quant(x: Tensor, group: int) -> tuple[Tensor, Tensor]:
     """fp8 indexer keys: (fp8 values as uint8 [n, d], float32 power-of-two scales [n, d / group])."""
     n, d = x.shape
     g = x.to(torch.bfloat16).float().reshape(n, d // group, group)
-    scale = torch.exp2(ue8m0_exponent(g.abs().amax(-1).clamp_min(SCALE_FLOOR), FP8_MAX))
+    scale = pow2(ue8m0_exponent(g.abs().amax(-1).clamp_min(SCALE_FLOOR), FP8_MAX))
     vals = (g / scale[..., None]).clamp(-FP8_MAX, FP8_MAX).to(torch.float8_e4m3fn)
     return vals.view(torch.uint8).reshape(n, d), scale
 
@@ -212,14 +223,14 @@ def fp4_quant(x: Tensor, group: int) -> tuple[Tensor, Tensor]:
     n, d = x.shape
     g = x.to(torch.bfloat16).float().reshape(n, d // group, group)
     e = ue8m0_exponent(g.abs().amax(-1).clamp_min(FP4_FLOOR), 6.0).clamp(-127, 127)
-    codes = e2m1_codes(g * torch.exp2(-e)[..., None]).reshape(n, d // 2, 2)
+    codes = e2m1_codes(g * pow2(-e)[..., None]).reshape(n, d // 2, 2)
     return codes[..., 0] | (codes[..., 1] << 4), (e + 127).to(torch.uint8)
 
 
 def fp4_dequant(packed: Tensor, exps: Tensor, group: int) -> Tensor:
     n, half = packed.shape
     codes = torch.stack([packed & 15, packed >> 4], dim=-1).reshape(n, 2 * half // group, group)
-    return (e2m1_values(codes) * torch.exp2(exps.float() - 127)[..., None]).reshape(n, 2 * half)
+    return (e2m1_values(codes) * pow2(exps.float() - 127)[..., None]).reshape(n, 2 * half)
 
 
 # ------------------------------------------------------------------------------------------------- paged caches
