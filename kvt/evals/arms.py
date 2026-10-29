@@ -233,6 +233,9 @@ class MappedPrefix:
             kept = receiver.dtype.itemsize * sum(s.width * len(s.layers) for s in receiver.cache.slots
                                                  if s.name in self.native)   # the recorded piece keeps these slots
             held += 2 * nat + self.build_range(receiver) * (kept + receiver.capture_bytes()[1])
+            # its source capture holds its (windowed) cache too, not every slot at full length (oracle sizing only)
+            held -= self.source.stream_bytes(self.length) - min(self.source.stream_bytes(self.length),
+                                                                self.source.cache_bytes(self.length))
         devs = [torch.device(d) for d in self.source.layer_devices]
         return {d: held * devs.count(d) // len(devs) for d in set(devs)}
 
