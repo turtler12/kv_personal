@@ -12,7 +12,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, Protocol
 
-from kvt.config.schema import BackendId, MapDtype
+from kvt.config.schema import ORACLE_SWAPS, BackendId, MapDtype
 
 if TYPE_CHECKING:
     from kvt.models.chat import Message
@@ -55,10 +55,11 @@ ORACLE_SEP = "+nat"
 """``map:<name>+nat<slots>``: the label of map ``name`` with ``native_slots`` (``JobConfig.oracle_native``)."""
 
 
-def oracle_label(label: str, slots: tuple[str, ...], blend: float | None = None) -> str:
+def oracle_label(label: str, slots: tuple[str, ...], blend: float | None = None, swap: str | None = None) -> str:
     """The label of mapped arm ``label`` with receiver ``slots`` taken native (``blend``: ``@e<blend>``, the slots
-    are ``native + blend * (mapped - native)``)."""
-    return f"{label}{ORACLE_SEP}{''.join(slots)}" + ("" if blend is None else f"@e{blend:g}")
+    are ``native + blend * (mapped - native)``; ``swap``: ``@<swap>``, one property swapped, ``bridge.swap_rows``)."""
+    return (f"{label}{ORACLE_SEP}{''.join(slots)}" + ("" if blend is None else f"@e{blend:g}")
+            + ("" if swap is None else f"@{swap}"))
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -80,6 +81,7 @@ class ArmId:
     source_backend: BackendId | None = None   # mapped: where the source prefills (None = hf); serving, not keyed
     native_slots: tuple[str, ...] | None = None   # mapped, experiment-only oracle: receiver slots taken native; keyed
     native_blend: float | None = None   # with native_slots: those slots = native + e * (mapped - native); keyed if set
+    native_swap: str | None = None      # with native_slots: one property of each mapped row swapped native; keyed if set
 
     def __post_init__(self) -> None:
         mapped = (self.source, self.map_digest, self.map_dtype, self.map_run_key)
@@ -97,6 +99,9 @@ class ArmId:
             ok = False
         if self.native_blend is not None and (self.native_slots is None or not 0 < self.native_blend < 1):
             ok = False
+        if self.native_swap is not None:
+            if self.native_slots is None or self.native_swap not in ORACLE_SWAPS or self.native_blend is not None:
+                ok = False
         if not ok or (allowed is not None and self.backend.kind not in allowed):
             raise ValueError(f"inconsistent ArmId {self}")
 

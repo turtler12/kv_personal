@@ -1243,6 +1243,12 @@ class PairConfig(_Config):
 
 # ------------------------------------------------------------------------------------------------- pipelines
 @config_dataclass
+ORACLE_SWAPS = ("norm", "dir", "norm_c", "dir_c")
+"""``JobConfig.oracle_swap`` / ``ArmId.native_swap`` (experiment-only): per token and KV head, ``norm`` = the mapped
+direction at the native norm, ``dir`` = the native direction at the mapped norm; ``_c`` = the same on the parts
+centered by the per-head native mean of the piece (``kvt.maps.bridge.swap_rows``)."""
+
+
 class JobConfig(_Config):
     """One DAG job: a pair, its maps / controls (recipe names), evals (``evals`` x ``think``, :meth:`eval_ids`) and
     ``arms``. Unset ``evals`` / ``think`` come from the pipeline."""
@@ -1263,11 +1269,16 @@ class JobConfig(_Config):
                                           # these receiver slots from the receiver's own prefill (ArmId.native_slots)
     oracle_blend: float | None = None     # experiment-only, with oracle_native: those slots become
                                           # native + e * (mapped - native) instead (ArmId.native_blend), 0 < e < 1
+    oracle_swap: str | None = None        # experiment-only, with oracle_native: those slots swap one property of each
+                                          # mapped row with the native row (ArmId.native_swap; ORACLE_SWAPS)
 
     def _check(self) -> None:
         self._require(len(set(self.oracle_native)) == len(self.oracle_native), "oracle_native: no duplicates")
         self._require(self.oracle_blend is None or (bool(self.oracle_native) and 0 < self.oracle_blend < 1),
                       "oracle_blend: needs oracle_native and 0 < e < 1")
+        self._require(self.oracle_swap is None or (bool(self.oracle_native) and self.oracle_swap in ORACLE_SWAPS
+                                                   and self.oracle_blend is None),
+                      f"oracle_swap: needs oracle_native, one of {ORACLE_SWAPS}, and no oracle_blend")
         for what, v in (("evals", self.evals), ("think", self.think), ("arms", self.arms)):
             self._require(bool(v) and len(set(v)) == len(v), f"{what}: non-empty, no duplicates")
         for arm in self.arms:

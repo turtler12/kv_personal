@@ -474,7 +474,8 @@ class EvalBody(_Body):
             return ArmId(kind="mapped", label=label, model=pair.receiver, backend=backend, source=pair.source,
                          pair=pair.name, map_digest=ref[1], map_dtype=self.spec.map_dtype, map_run_key=ref[0],
                          source_backend=src, native_slots=nat,
-                         native_blend=float(a["native_blend"]) if "native_blend" in a else None)  # type: ignore[arg-type]
+                         native_blend=float(a["native_blend"]) if "native_blend" in a else None,  # type: ignore[arg-type]
+                         native_swap=str(a["native_swap"]) if "native_swap" in a else None)
         import json
 
         from kvt import paths

@@ -161,6 +161,8 @@ def arm_fields(arm: ArmId, models: Mapping[str, ModelSpec]) -> dict[str, object]
             out["native_slots"] = sorted(arm.native_slots)
         if arm.native_blend is not None:   # likewise: absent = the full native splice's key unchanged
             out["native_blend"] = arm.native_blend
+        if arm.native_swap is not None:    # likewise
+            out["native_swap"] = arm.native_swap
         return out
     return {"kind": "control", "model": ident(arm.model), "ckpt": arm.ckpt_digest}
 

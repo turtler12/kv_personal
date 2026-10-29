@@ -850,6 +850,9 @@ class _Builder:
                     if arm.native_blend is not None:
                         planned_arm["native_blend"] = arm.native_blend
                         args["native_blend"] = arm.native_blend
+                    if arm.native_swap is not None:
+                        planned_arm["native_swap"] = arm.native_swap
+                        args["native_swap"] = arm.native_swap
                     out = self.result_out(spec, "eval", planned_arm, tgt)
                     args["tokens"], res = self.eval_size(kind, segs, spec, arm, n, pair)
                     loads = (src.name, tgt.name)
