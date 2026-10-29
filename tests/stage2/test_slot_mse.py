@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import os
+from pathlib import Path
+
 import pytest
 import torch
 
@@ -11,6 +14,7 @@ from kvt.train.base import StudentOut, TeacherOut
 from kvt.train.loss_terms import LOSS_TERMS, compute_loss, slot_mse_parts, slot_mse_term
 
 PAIR = "qwen3.5-4b__qwen3.8-27b"
+REAL_HOT = os.environ.get("KVT_HOT", "")      # captured before the per-test temp roots replace it
 
 
 def _outs(s_k: dict, s_v: dict, t_k: dict, t_v: dict) -> tuple[StudentOut, TeacherOut]:
@@ -49,7 +53,7 @@ def test_hand_value_and_grad() -> None:
     cfg = SlotMseTerm(weight=2.0, layer_every=4)
     val = slot_mse_term(cfg, st, te)
     want = (4.0 + 1.0 + 0.2 + 0.0) / 4
-    assert float(val[0]) == pytest.approx(want, rel=1e-5)
+    assert float(val[0].detach()) == pytest.approx(want, rel=1e-5)
     parts = slot_mse_parts(cfg, st, te)
     assert parts["slot_k"] == pytest.approx((4.0 + 0.2) / 2, rel=1e-5)
     assert parts["slot_v"] == pytest.approx((1.0 + 0.0) / 2, rel=1e-5)
@@ -81,8 +85,12 @@ def test_mismatched_layers_refused() -> None:
         slot_mse_term(SlotMseTerm(weight=1.0, layer_every=4), st, te)
 
 
-def test_old_run_keys_unchanged() -> None:
+def test_old_run_keys_unchanged(monkeypatch: pytest.MonkeyPatch) -> None:
     from kvt.fit import config_context, fit_inputs
+
+    if not (REAL_HOT and (Path(REAL_HOT) / "data").is_dir()):
+        pytest.skip("run keys need the stage-1/2 data pins on a real hot root (pod)")
+    monkeypatch.setenv("KVT_HOT", REAL_HOT)
 
     want = {"sup1k_s2_tok": "bde6c40991a72115", "sup1k_s2_tok_aout16": "b55ef7cc8cb0a58b",
             "sup1k_s1_tok": "8c0caac26d6ecfb6"}
