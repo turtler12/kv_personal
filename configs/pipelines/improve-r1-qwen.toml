@@ -7,7 +7,7 @@ evals = ["gsminf"]
 think = ["on"]
 pass = "screen"
 screen_n = 20      # per bucket (0-16k / 16k-64k / 64k+)
-allow_paid = false
+allow_paid = true   # plan check only (pair item walk reads the receiver endpoint); no native arm, 0 paid steps
 
 [[jobs]]
 pair = "qwen3.5-4b__qwen3.8-27b"
