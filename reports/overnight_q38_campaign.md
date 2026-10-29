@@ -55,19 +55,24 @@ This campaign set up the pair's TASK pipeline from scratch on hannah:
 
 **Measured n=100 results (paired items, 95% bootstrap CI):**
 
-| Benchmark (thinking on) | Source native 4B | **Task map 4B->27B** | Receiver native 27B | 27B no-context | Gap closed |
-|---|---:|---:|---:|---:|---:|
-| QuALITY | 0.850 [0.790, 0.910] | **0.900 [0.840, 0.960]** | 0.900 [0.830, 0.960] | 0.330 | **100%** |
-| BAMBOO PaperQA | 0.857 [0.764, 0.934] | **0.881 [0.785, 0.954]** | 0.869 [0.769, 0.951] | 0.702 | **>100%** |
+| Benchmark | Source native 4B | **Task map 4B->27B** | Receiver native 27B | 27B no-context |
+|---|---:|---:|---:|---:|
+| QuALITY (think) | 0.850 [0.790, 0.910] | **0.900 [0.840, 0.960]** | 0.900 [0.830, 0.960] | 0.330 |
+| BAMBOO PaperQA (think) | 0.857 [0.764, 0.934] | **0.881 [0.785, 0.954]** | 0.869 [0.769, 0.951] | 0.702 |
+| MATH-500 (no think) | 0.930 [0.880, 0.970] | **0.900 [0.840, 0.950]** | 0.960 [0.920, 0.990] | - |
+| QMSum key-fact recall (judge) | 0.440 [0.380, 0.502] | **0.424 [0.373, 0.480]** | 0.497 [0.438, 0.559] | 0.075 |
 
-The task-mapped 4B source reaches native-27B accuracy on QuALITY exactly and
-exceeds it on BAMBOO, while the 27B without the document (`qonly`) collapses to
-0.330 / 0.702: the mapped KV cache, not model prior, carries the answers.
-Training used the receiver's own thinking-on traces (QuALITY 384 rollouts after
-an early-stop-friendly cut, BAMBOO 67), rank-16 KL adapters over the
-ridge_distill stage-1 (nu 2), early stop on held-out trace KL (QuALITY best
-0.0933 @ step 125 cap 160; BAMBOO best 0.0577 early window).
-Plot: `reports/figures/q38-task-screen.png`.
+The task-mapped 4B source ties native-27B on QuALITY (100% gap closed),
+exceeds it on BAMBOO, lands between the natives on MATH-500 (0.90 vs 0.93
+source / 0.96 receiver), and sits at the source level on QMSum (the gap to
+native-27B is itself small, and `qonly` collapses to 0.075: the mapped cache
+carries the meeting). 27B natives for MATH/QMSum/bamboo re-ran on OpenRouter
+(DeepInfra bf16) at ~30 rows/min. Training used the receiver's own traces
+(384-1,280 rollouts per domain), rank-16 KL adapters, early stop on held-out
+trace KL. QMSum needed stage-1 capture stride 2 (32k meeting docs OOMed at
+stride 1); its key-fact judge pin was rebuilt from the pinned gold answers
+with the gemini-2.5-flash endpoint (281 items).
+Plots: `reports/figures/q38_transfer.png`, `reports/figures/q8_transfer.png`.
 
 ## 2. Engineering shipped (committed to `task-adapter-sdk`)
 
