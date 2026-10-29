@@ -85,6 +85,9 @@ override = { "stage1.band" = "type_abs_depth", "stage1.token_features" = "embed_
 [maps.sup1k_tad_tok_masked_vt]    # vs sup1k_tad_tok_masked: stage 2's teacher from the receiver's vLLM server (same stats)
 preset = "kvlingo-32k"
 override = { "stage1.band" = "type_abs_depth", "stage1.token_features" = "embed_t_tm1", "stage1.states" = "masked", "stage2.teacher" = "vllm" }
+[maps.sup1k_tad_nu16_tok_masked_vt]   # vs sup1k_tad_tok_masked_vt: nu 16 (its map underfits: train ~= held-out NRMSE)
+preset = "kvlingo-32k"
+override = { "stage1.band" = "type_abs_depth", "stage1.token_features" = "embed_t_tm1", "stage1.states" = "masked", "stage2.teacher" = "vllm", "stage1.nu" = 16 }
 [maps.sup1k_tad_nu4_p128_tok]     # vs sup1k_tad_nu4_p128: + token features
 preset = "kvlingo-32k"
 override = { "stage1.band" = "type_abs_depth", "stage1.nu" = 4, "stage2.stop.patience" = 128, "stage1.token_features" = "embed_t_tm1" }
