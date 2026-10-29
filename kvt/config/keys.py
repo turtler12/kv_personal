@@ -168,6 +168,8 @@ def arm_fields(arm: ArmId, models: Mapping[str, ModelSpec]) -> dict[str, object]
         if arm.map_gain not in (None, 1.0):   # map-side gain; absent = every existing key unchanged
             out["map_gain"] = float(arm.map_gain)   # type: ignore[arg-type]
             out["map_gain_slots"] = sorted(arm.map_gain_slots or ())
+        if arm.map_overlay is not None:   # map overlay (sha of its file); absent = every existing key unchanged
+            out["map_overlay"] = str(arm.map_overlay)
         return out
     return {"kind": "control", "model": ident(arm.model), "ckpt": arm.ckpt_digest}
 

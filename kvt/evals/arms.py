@@ -110,6 +110,13 @@ def resolve_arms(pair: PairConfig, job: JobConfig, spec: EvalSpec, *, maps: Mapp
                     label = gain_label(label, tuple(job.map_gain_slots), float(job.map_gain))
                     arm = replace(arm, label=label, map_gain=float(job.map_gain),
                                   map_gain_slots=tuple(job.map_gain_slots))
+                elif job.map_overlay:   # experiment-only map overlay: the plain arm plus map:<name>+kgmlp@<sha8>
+                    from kvt.maps.overlay import overlay_label, overlay_sha
+
+                    out.setdefault(label, arm)
+                    sha = overlay_sha(job.map_overlay)
+                    label = overlay_label(label, sha)
+                    arm = replace(arm, label=label, map_overlay=sha, map_overlay_path=str(job.map_overlay))
             else:
                 if name not in controls:
                     raise KeyError(f"{pair.name}: control {name!r} has no trained checkpoint")

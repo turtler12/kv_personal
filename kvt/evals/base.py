@@ -99,6 +99,8 @@ class ArmId:
     native_tau: float | None = None   # op "scale": slots = tau * mapped; keyed unless None / 1.0
     map_gain: float | None = None     # mapped, experiment-only: mapped rows of map_gain_slots * gain (head rows
     map_gain_slots: tuple[str, ...] | None = None   # native, unscaled); keyed unless None / 1.0
+    map_overlay: str | None = None    # mapped, experiment-only: overlay sha (kvt.maps.overlay); keyed unless None
+    map_overlay_path: str | None = None   # its file; path only, not keyed
 
     def __post_init__(self) -> None:
         mapped = (self.source, self.map_digest, self.map_dtype, self.map_run_key)
@@ -126,6 +128,10 @@ class ArmId:
             ok = False
         if self.map_gain_slots is not None and self.map_gain in (None, 1.0):
             ok = False
+        if (self.map_overlay is None) != (self.map_overlay_path is None) or (
+                self.map_overlay is not None and (self.kind != "mapped" or self.native_slots is not None
+                                                  or self.map_gain not in (None, 1.0))):
+            ok = False
         if not ok or (allowed is not None and self.backend.kind not in allowed):
             raise ValueError(f"inconsistent ArmId {self}")
 
@@ -135,6 +141,10 @@ class ArmId:
         name = ArmRef.parse(self.label).name
         if self.map_gain_slots:
             return name.rsplit(GAIN_SEP, 1)[0]
+        if self.map_overlay is not None:
+            from kvt.maps.overlay import LABEL_TAG
+
+            return name.rsplit(LABEL_TAG, 1)[0]
         return name.rsplit(ORACLE_SEP, 1)[0] if self.native_slots else name
 
     def path_segment(self) -> str:

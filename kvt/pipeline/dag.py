@@ -861,6 +861,10 @@ class _Builder:
                         planned_arm["map_gain_slots"] = sorted(arm.map_gain_slots or ())
                         args["map_gain"] = float(arm.map_gain)   # type: ignore[arg-type]
                         args["map_gain_slots"] = list(arm.map_gain_slots or ())
+                    if arm.map_overlay is not None:   # map overlay (keyed only when set; its path is not keyed)
+                        planned_arm["map_overlay"] = str(arm.map_overlay)
+                        args["map_overlay"] = str(arm.map_overlay)
+                        args["map_overlay_path"] = str(arm.map_overlay_path)
                     out = self.result_out(spec, "eval", planned_arm, tgt)
                     args["tokens"], res = self.eval_size(kind, segs, spec, arm, n, pair)
                     loads = (src.name, tgt.name)

@@ -386,6 +386,7 @@ def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Map
         slot_map = SlotMap.load(paths.hot(rel))
         if slot_map.digest() != arm.map_digest:
             raise ValueError(f"{arm.label}: map digest {slot_map.digest()} != arm digest {arm.map_digest}")
+        slot_map = _with_overlay(slot_map, arm)
         if served_src:
             source = _vllm_source(arm, models, slot_map, decoder.input_device)
             extra = source.provenance()
@@ -417,6 +418,16 @@ def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Map
                                                                          served=extra)
     return Loaded(model=model, tok=decoder.tok, decoder=decoder, source=source, slot_map=slot_map, generator=gen,
                   served={**served_hf(decoder), **extra})
+
+
+def _with_overlay(slot_map: SlotMap, arm: ArmId) -> SlotMap:
+    """``slot_map`` (checked base) with the arm's experiment-only overlay attached (``kvt.maps.overlay``)."""
+    if arm.map_overlay is None:
+        return slot_map
+    from kvt.maps.overlay import attach_file
+
+    assert arm.map_overlay_path is not None
+    return attach_file(slot_map, arm.map_overlay_path, arm.map_overlay)
 
 
 def _vllm_source(arm: ArmId, models: Mapping[str, ModelSpec], slot_map: SlotMap, device: object) -> ModelAdapter:
@@ -530,6 +541,7 @@ def _mapped_source(arm: ArmId, pair: PairConfig | None, *, models: Mapping[str, 
     slot_map = SlotMap.load(paths.hot(paths.map_file_rel(pair.name, arm.map_run_key)))
     if slot_map.digest() != arm.map_digest:
         raise ValueError(f"{arm.label}: map digest {slot_map.digest()} != arm digest {arm.map_digest}")
+    slot_map = _with_overlay(slot_map, arm)
     extra: dict[str, str] = {}
     if arm.source_backend is not None:   # rows + map on the step's first device
         import torch

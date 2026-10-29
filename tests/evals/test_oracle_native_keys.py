@@ -306,3 +306,89 @@ def test_gain_scales_mapped_rows_only() -> None:
     assert torch.equal(x15["k_sw"][0], plain["k_sw"][0])                         # other slots untouched
     with pytest.raises(ValueError):
         _apply_gain({"k_g": [k_g]}, rec, 1.5, ("v_g",))
+
+
+def test_gemma_overlay_keys(gemma_gain_keys: dict, gemma_op_keys: dict) -> None:
+    """fixmaps-gemma round 5: a map overlay (``ArmId.map_overlay``) keys apart; no overlay leaves every old key."""
+    from kvt.maps.overlay import overlay_label
+
+    ctx = config_context((GEMMA,), ("sup1k_tad_nu4_p128_tok",))
+    spec, pair = ctx.evals.evals["docmath@on"], ctx.pairs[GEMMA]
+    base = ArmId(kind="mapped", label="map:sup1k_tad_nu4_p128_tok", model=pair.receiver, backend=BackendId(kind="hf"),
+                 source=pair.source, pair=GEMMA, map_digest="c9fc4926a5bb48a8", map_dtype=spec.map_dtype,
+                 map_run_key="b8437603d47f1de5")
+    kw = dict(spec=spec, bench_version=bench(spec.bench).version, items="eval",
+              sampling=ctx.models[pair.receiver].sampling, rules=ctx.rules)
+    assert result_key(arm=arm_fields(base, ctx.models), **kw) == "1990f8c611b643f6"
+    over = [replace(base, label=overlay_label(base.label, s), map_overlay=s, map_overlay_path=f"/x/{p}")
+            for s, p in (("0123456789abcdef", "a"), ("0123456789abcdef", "b"), ("fedcba9876543210", "a"))]
+    ks = [result_key(arm=arm_fields(a, ctx.models), **kw) for a in over]
+    assert ks[0] == ks[1] != ks[2]                                  # keyed by sha, not by path
+    old = {"1990f8c611b643f6", "dcfba7d3da504962", "04eb2d80c142d20a", "0e1afe08efa9e6bf", "7c7eed8b750b3eca",
+           "fa11df575b5609d4", "f20d8c068185c1c5"}
+    assert old <= set(gemma_gain_keys.values()) | set(gemma_op_keys.values())
+    assert not (set(ks) & (set(gemma_gain_keys.values()) | set(gemma_op_keys.values())))
+    assert over[0].label == "map:sup1k_tad_nu4_p128_tok+kgmlp@01234567" and over[0].entry == "sup1k_tad_nu4_p128_tok"
+    with pytest.raises(ValueError):
+        replace(over[0], map_overlay_path=None)
+    with pytest.raises(ValueError):
+        replace(over[0], map_gain=1.5, map_gain_slots=("k_g",))
+
+
+def test_job_overlay_checks() -> None:
+    from kvt.config.schema import JobConfig
+
+    kw = dict(pair="p", evals=("docmath",), think=("on",), arms=("map:m",))
+    JobConfig(**kw, map_overlay="/x.safetensors")
+    for bad in (dict(map_gain=1.5, map_gain_slots=("k_g",)), dict(oracle_native=("k_g",))):
+        with pytest.raises(Exception):
+            JobConfig(**kw, map_overlay="/x.safetensors", **bad)
+
+
+def _toy_map():
+    import torch
+
+    from kvt.maps.artifact import SlotLayerMap, SlotMap
+
+    g = torch.Generator().manual_seed(3)
+    layers = [SlotLayerMap(target_layer=i, target_slot=s, inputs=((0, "k"), (1, "v")), heads=2,
+                           W=torch.randn(12, 8, generator=g), x_mean=None, y_mean=None)
+              for i in range(3) for s in ("k_g", "k_sw")]
+    return SlotMap(source={"m": "s"}, receiver={"m": "r"}, n_target_layers=3, layers=tuple(layers), meta={})
+
+
+def test_overlay_attach(tmp_path) -> None:
+    """A zero-down overlay is bitwise the base; an overlay changes only its named (layer, k_g) maps."""
+    import torch
+
+    from kvt.maps.artifact import MlpResidual
+    from kvt.maps.overlay import attach_file, overlay_sha, save_overlay
+
+    sm = _toy_map()
+    g = torch.Generator().manual_seed(4)
+    src = {"k": [torch.randn(1, 5, 6, generator=g), torch.randn(1, 5, 6, generator=g)],
+           "v": [torch.randn(1, 5, 6, generator=g), torch.randn(1, 5, 6, generator=g)]}
+
+    def mlp(down_scale: float) -> MlpResidual:
+        return MlpResidual(up=torch.randn(12, 16, generator=g), b1=torch.randn(16, generator=g),
+                           down=torch.randn(16, 8, generator=g) * down_scale, activation="gelu_erf")
+
+    base = sm.apply(src, dtype=torch.bfloat16)
+    zero = save_overlay(tmp_path / "z.safetensors", {(1, "k_g"): mlp(0.0), (2, "k_g"): mlp(0.0)}, sm.digest())
+    assert zero == overlay_sha(tmp_path / "z.safetensors") and len(zero) == 16
+    z = attach_file(sm, tmp_path / "z.safetensors", zero).apply(src, dtype=torch.bfloat16)
+    for s in base:
+        for a, b in zip(base[s], z[s], strict=True):
+            assert torch.equal(a, b)
+    live = save_overlay(tmp_path / "l.safetensors", {(1, "k_g"): mlp(1.0)}, sm.digest())
+    sm2 = attach_file(sm, tmp_path / "l.safetensors", live)
+    out = sm2.apply(src, dtype=torch.bfloat16)
+    for s in base:
+        for i, (a, b) in enumerate(zip(base[s], out[s], strict=True)):
+            assert torch.equal(a, b) == ((i, s) != (1, "k_g"))
+    assert sm2.layer(1, "k_g").mlp is not None and sm2.layer(1, "k_sw").mlp is None
+    with pytest.raises(ValueError):
+        attach_file(sm, tmp_path / "l.safetensors", "0" * 16)         # sha mismatch
+    other = save_overlay(tmp_path / "o.safetensors", {(1, "k_g"): mlp(1.0)}, "0" * 16)
+    with pytest.raises(ValueError):
+        attach_file(sm, tmp_path / "o.safetensors", other)            # base digest mismatch

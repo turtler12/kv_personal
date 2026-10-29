@@ -467,6 +467,10 @@ class EvalBody(_Body):
                 name = name.rsplit(ORACLE_SEP, 1)[0]
             if "map_gain" in a:       # experiment-only map-side gain arm map:<name>*<slots>@x<gain>
                 name = name.rsplit(GAIN_SEP, 1)[0]
+            if "map_overlay" in a:    # experiment-only map overlay arm map:<name>+kgmlp@<sha8>
+                from kvt.maps.overlay import LABEL_TAG
+
+                name = name.rsplit(LABEL_TAG, 1)[0]
             ref = map_ref(pair, fit_inputs(ctx, pair.name, name).run_key)
             if ref is None:
                 return None
@@ -481,7 +485,9 @@ class EvalBody(_Body):
             return ArmId(kind="mapped", label=label, model=pair.receiver, backend=backend, source=pair.source,
                          pair=pair.name, map_digest=ref[1], map_dtype=self.spec.map_dtype, map_run_key=ref[0],
                          source_backend=src, native_slots=nat, native_mix=mix, native_op=op, native_tau=tau,
-                         map_gain=gain, map_gain_slots=gslots)
+                         map_gain=gain, map_gain_slots=gslots,
+                         map_overlay=str(a["map_overlay"]) if "map_overlay" in a else None,
+                         map_overlay_path=str(a["map_overlay_path"]) if "map_overlay" in a else None)
         import json
 
         from kvt import paths
