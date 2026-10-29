@@ -62,6 +62,7 @@ class Heldout:
 
 RESIDENT_RESERVE = 24 << 30
 RESIDENT_ENV = "KVT_HELDOUT_RESIDENT"   # "1": keep the maps on the device regardless (speed only)
+DOCS_ENV = "KVT_HELDOUT_DOCS"           # experiments only: score the first N select docs (changes the NRMSE)
 """Device bytes the held-out pass keeps free beside resident maps (prefill pieces, the products)."""
 
 
@@ -136,8 +137,12 @@ def heldout_pass(maps: Mapping[str, SlotMap], ctx: Stage1Context, *, tag: str, n
         assert isinstance(saved, Mapping)
         out = {k: Heldout.of_state(v) for k, v in saved.items()}
         ctx.log(f"held-out pass ({tag}) resumed after {start}/{len(docs.select)} docs")
-    if start < len(docs.select):
-        _run(maps, ctx, out, hashed, range(start, len(docs.select)), name=name, tag=tag, nll=nll, stride=stride)
+    n_docs = len(docs.select)
+    if os.environ.get(DOCS_ENV):
+        n_docs = min(n_docs, int(os.environ[DOCS_ENV]))
+        ctx.log(f"held-out pass ({tag}): ${DOCS_ENV} caps it at the first {n_docs}/{len(docs.select)} select docs")
+    if start < n_docs:
+        _run(maps, ctx, out, hashed, range(start, n_docs), name=name, tag=tag, nll=nll, stride=stride)
     for k, h in out.items():
         h.digest = hashed.result()[k]
     return out
