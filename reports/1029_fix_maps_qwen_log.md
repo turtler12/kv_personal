@@ -481,3 +481,97 @@ fixq process left.
   `/root/kvt/fixq/r3/stepb_analysis.txt`; smokes `smoke_{norm_c,dir_c}.json`; RoPE / prefill-chunk debug
   `ropedbg.py` + `/root/kvt/logs/fixq_r3_ropedbg{,2}.log`; launch scripts `stepa.sh`, `stepa4096.sh`, `stepb.sh`;
   logs `/root/kvt/logs/fixq_r3_*.log`.
+
+## Round 4: a free scalar key gain tau on the s2 map's attention-layer keys (eval time only, no fit)
+
+**Hypothesis (P10 on Qwen).** The canonical s2 map's attention-layer keys are too flat (R3 STEP A: logit std ratio
+~.77, context mass .27 vs native .50). A uniform key gain sharpens retrieval enough to lift gsminf clearly above s2, as
+k_g x1.5 did on Gemma (HF .233 vs .133, +.100 [+.033, +.183]). Pre-registered values tau = 1.25 and 1.5 (tau = 1 is
+the existing s2 arm). STEP A had predicted mass changes only (tau 1.25 matches native top-8 mass, top-32 overlap
+unchanged; 1.5 overshoots, ctx_mass .817).
+
+**Knob.** `JobConfig.oracle_swap = "scale"` + `oracle_tau` (new; required iff scale, > 0), `ArmId.native_tau` keyed
+only when set; `bridge.swap_rows(..., "scale", tau)` = `(tau * mapped.float()).to(dtype)`, the native row unused.
+`oracle_native = ["k"]`: K only, on the 16 Qwen3.8-27B full-attention layers (3, 7, ..., 63). `_put_native` runs before
+the head swap, so the 45 native head rows stay unscaled. V and every DeltaNet slot stay the plain map's. Equal to
+folding tau into the k-slot map's output (zero inference cost). Pipelines `configs/pipelines/fixq-r4-qwen-tau125.toml`
+(arm `map:sup1k_s2_tok+natk@x1.25`, key e8335e08182f327d) and `fixq-r4-qwen-tau150.toml` (`...@x1.5`,
+fd9b7fa38c100729).
+
+**Held fixed.** Map sup1k_s2_tok (bde6c40991a72115, digest fedaf565543273da); reason4 gsminf@on protocol (thinking on,
+budget_first 16384, no retry, seed 0, loop stop, no presence penalty); HF continuous engine; the source_chunk streamed
+build of R2 / R3 (it still runs the receiver's native prefill, unused by scale); [speed] as R3; the 60 screen-20 items.
+
+**Validity.**
+* Tests `tests/evals/test_oracle_native_keys.py` 12/12 on the pod. Unchanged keys asserted: plain s1 f736244ba34240e3,
+  natkv 5466acbe3e36d7f6, s2 cf78246b4417fa90, e.5 5a6bf6ecf485f40c, e.75 986a553dc199c315, norm_c 0b668895ad5d8048,
+  dir_c 4c0be5839b736b5e. Each tau gets its own key; tau without scale / scale without tau / tau <= 0 refused.
+* GPU smoke (`scripts/fixq_tau_smoke.py`, 2 items, ctx 8166 / 8208, GPU 0): the spliced k rows equal
+  `(tau * mapped).to(dtype)` exactly (max |err| 0.0, all 16 layers, k only). In the built caches: head keys
+  bit-identical to the plain map's; the other keys equal tau x the plain keys to max |err| .10-.16 at |value| 17-21
+  (<= ~1 bf16 ULP there, from rounding before vs after RoPE on both paths); all 16 other cache tensors (V, DeltaNet
+  conv / recurrent state) bit-identical to the plain map.
+* 64-token KL vs native (side column only): tau 1 / 1.25 / 1.5 = .374 / .278 / .452 and .644 / .578 / .796.
+* 60 / 60 items generated and scored per arm (2 shards on GPUs 0, 1; tau 1.25 21:05-21:21, tau 1.5 21:18-21:33 UTC).
+
+**Results (gsminf@on, HF engine, n = 60, 20 per bucket).**
+
+| arm (HF) | all | 0-16k | 16k-64k | 64k+ | at 16,384 | loop | cut | think-closed | median gen tok | finished-row acc |
+|---|---|---|---|---|---|---|---|---|---|---|
+| tau 1.25 (e8335e08182f327d) | .033 (2/60) | .00 | .00 | .10 | 67% | 30% | 97% | 5% | 16,384 | 1.00 (2) |
+| tau 1.5 (fd9b7fa38c100729) | .000 (0/60) | .00 | .00 | .00 | 2% | 98% | 100% | 0% | 3,456 | - (0) |
+| s2 = tau 1 (cf78246b4417fa90) | .167 (10/60) | .15 | .20 | .15 | 55% | 28% | 83% | 17% | 16,384 | 1.00 (10) |
+| norm_c (0b668895ad5d8048) | .050 (3/60) | .00 | .15 | .00 | 58% | 33% | 92% | 7% | 16,384 | .60 (5) |
+| e.5 (5a6bf6ecf485f40c) | .467 (28/60) | .70 | .30 | .40 | 52% | 2% | 53% | 48% | 16,384 | 1.00 (28) |
+| source (de7445c717bb118f) | .600 (36/60) | .85 | .45 | .50 | 37% | 2% | 38% | 63% | 13,941 | .97 (37) |
+
+At 16,384 by bucket: tau 1.25 60 / 75 / 65, tau 1.5 0 / 0 / 5 (s2 55 / 60 / 50). Loop % by bucket: tau 1.25
+40 / 25 / 25, tau 1.5 100 / 100 / 95 (s2 30 / 20 / 35). Items vs s2: tau 1.25 won 1 / lost 9; tau 1.5 won 0 / lost 10.
+
+| paired diff (95% CI, 10k) | all (n = 60) | 0-16k | 16k-64k | 64k+ |
+|---|---|---|---|---|
+| **tau 1.25 - s2** | **-.133 [-.233, -.033]*** | -.150 [-.30, .00] | -.200 [-.40, -.05]* | -.050 [-.20, +.10] |
+| **tau 1.5 - s2** | **-.167 [-.267, -.083]*** | -.150 [-.30, .00] | -.200 [-.40, -.05]* | -.150 [-.35, .00] |
+| tau 1.5 - tau 1.25 | -.033 [-.083, .000] n.s. | .000 | .000 | -.100 [-.25, .00] |
+| tau 1.25 - e.5 | -.433 [-.567, -.317]* | -.700* | -.300* | -.300* |
+| tau 1.5 - e.5 | -.467 [-.600, -.350]* | -.700* | -.300* | -.400* |
+| tau 1.25 - source | -.567 [-.700, -.450]* | -.850* | -.450* | -.400* |
+| tau 1.5 - source | -.600 [-.717, -.483]* | -.850* | -.450* | -.500* |
+| tau 1.25 - norm_c | -.017 [-.084, +.050] n.s. | .000 | -.150 [-.30, .00] | +.100 [.00, +.25] |
+| tau 1.5 - norm_c | -.050 [-.117, .000] n.s. | .000 | -.150 [-.30, .00] | .000 |
+
+**Verdict: LOSS at both values; no WIN; the Gemma P10 effect does NOT replicate on Qwen.** Both tau arms are
+significantly below s2 (-.133* and -.167*), and the response is monotone in tau (1 .167 > 1.25 .033 > 1.5 .000), so
+this is a dose-response, not best-of-2 noise. tau 1.5 turns almost every row into an early loop (98%, median 3,456
+gen tokens): the receiver copies a context sentence over and over (e.g. "The average number of newborn children per
+adult bumblebee poison dart frog in Maple Creek equals ..." repeated), which is what STEP A's ctx_mass .817 predicts
+when the extra mass lands on wrongly ranked context rows. tau 1.25 keeps s2's cap / loop mix (67% at cap, 30% loop)
+but solves 2 items instead of 10. Under the pre-registered rules, scale fixes are closed for Qwen: the error is
+direction-dominated, and sharpening wrongly ranked keys hurts.
+
+**Proxy / eval agreement.**
+* STEP A (tau changes mass, not ranking) is consistent with the eval: no gain, and overshoot to context copying at 1.5.
+  It did not predict the sign at 1.25, where it only said "native-level top-8 mass".
+* 64-token KL disagrees again: tau 1.25 LOWERS KL on both smoke items (.374 -> .278, .644 -> .578) while gsminf falls
+  .167 -> .033. That is the third time short-continuation KL moves the wrong way (R1 aout16, R2 e.5 vs e.75).
+* Gemma vs Qwen: on Gemma's global layers k_g x1.5 helped (HF), on Qwen's attention layers any tau > 1 hurts. Gemma's
+  value is v_norm(k_g/w), so its key scale is decoupled from V; on Qwen the K-only gain sits next to a V that R3
+  measured as shrunk (.62-.75 centered RMS) and wrongly directed. Never compare these across pairs beyond the sign.
+
+**Link to the central GLM question.** A uniform gain is the cheapest stand-in for DSA top-k's "infinite gain on the
+selected set". On Qwen it makes things worse because the selected set is wrong (top-32 overlap .21). So GLM's
+advantage is not sharper logits per se; it is that its keys point the right way (fit NRMSE ~.16), so whatever
+sharpening its selection adds lands on the right rows. The Qwen lever stays full-vector precision on k AND v of the 16
+attention layers (round 5: stage-2 slot-MSE on those slots).
+
+Caveats: n = 60, one seed; tau applied to K only (per plan); the R3 caveats on oracles do not apply (scale needs no
+native row), so the arms are deployable.
+
+**GPU / wall.** Smoke ~2.5 min (GPU 0); evals 2 x 2 shards, ~16 min each: ~1.0 GPU-h, ~0.7 h wall
+(20:58-21:40 UTC). GPUs 0, 1 free at the end; no fixq process left.
+
+**Artifacts (b300, hot only; not pushed to /workspace).**
+* Rows + scores `/root/kvt/results/gsminf@on/mapped/qwen3.5-4b__qwen3.8-27b/{e8335e08182f327d,fd9b7fa38c100729}.shard{0,1}.jsonl`
+  and `.scores/gsminf@v1.jsonl`; score copies under `/root/kvt-fixq-durable/results/...` (scratch durable root).
+* Smoke `/root/kvt/fixq/r4/smoke_tau.json`; analysis `/root/kvt/fixq/r4/analysis.txt`; launch script
+  `/root/kvt/fixq/r4/run.sh`; logs `/root/kvt/logs/fixq_r4_*.log`.
