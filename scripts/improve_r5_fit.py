@@ -162,8 +162,8 @@ def main() -> int:
     for slot in SLOTS:
         e = sum(v[0] for (s, _), v in sse.items() if s == slot)
         r = sum(v[1] for (s, _), v in sse.items() if s == slot)
-        train_nrmse[slot] = math.sqrt(e / r)
-        train_nrmse[f"{slot}_layers"] = {str(l): math.sqrt(v[0] / v[1]) for (s, l), v in sorted(sse.items())
+        train_nrmse[slot] = math.sqrt(max(e, 0.0) / r)
+        train_nrmse[f"{slot}_layers"] = {str(l): math.sqrt(max(v[0], 0.0) / v[1]) for (s, l), v in sorted(sse.items())
                                          if s == slot}
     solve_s = time.time() - t0
     log(f"solve {solve_s:.0f}s; train NRMSE k {train_nrmse['k']:.4f} v {train_nrmse['v']:.4f}")
