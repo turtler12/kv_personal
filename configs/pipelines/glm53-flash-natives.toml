@@ -1,0 +1,12 @@
+# GLM-5.3-Flash natives only (OpenRouter, screen9chat thinking on, n = 200): the same native steps as glm-tok's
+# native:glm5.3-flash arm, without its GPU steps; glm-tok's plot draws them.
+evals = ["screen9chat"]
+think = ["on"]
+pass = "screen"
+screen_n = 200
+allow_paid = true
+
+[[jobs]]
+pair = "glm4.7-flash__glm5.3"
+natives = { "glm5.3-flash" = "openrouter:glm5.3-flash-zai-fp8" }
+arms = ["native:glm5.3-flash"]
