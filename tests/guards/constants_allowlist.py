@@ -205,4 +205,6 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/train/loss_terms.py::PROB_FLOOR": ("definition", "loss epsilon (hidden_constants H12)"),
     "kvt/train/teacher.py::GiB": ("definition", "unit"),
     "kvt/train/teacher.py::MAX_WRITES": ("ops", "teacher memo disk writes in flight (memory bound only)"),
+    "kvt/stats/base.py::TAP_SEP": ("definition", "the separator of a context-tap slot name '<slot>@<k>' (a naming "
+                                                 "format; the lags are config fields)"),
 }

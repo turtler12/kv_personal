@@ -311,7 +311,7 @@ def tap_moments(gm: GroupMoments, x_index: Tensor, slot: str, pos: int, *, width
     idx = x_index.to(dev)
     d = int(idx.numel())
     r = min(int(rank), d)
-    at = _solve_device(dev, 3 * (d + len(lags) * r) ** 2 + 2 * d * d)
+    at = _solve_device(dev, d * d + (d + len(lags) * r) ** 2)   # Sxx + the design Gram, x3 for workspace
     S = gm.G[idx[:, None], idx[None, :]].to(at, f64)
     vals, vecs = torch.linalg.eigh(0.5 * (S + S.T))   # ascending
     P = vecs[:, -r:].flip(1).contiguous()
