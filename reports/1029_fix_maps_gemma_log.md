@@ -264,3 +264,225 @@ Caveats.
 * Logs `/root/kvt/fixg/r2/{eval_05,eval_075,aout}.log` (realized `k_g` error lines `[oracle_mix]`), scripts
   `/root/kvt/fixg/r2/*.sh`, analysis `/root/kvt/fixg/r2/analyze.txt`.
 * Code: `configs/pipelines/fixg-r2-mix.toml`, `scripts/fixg_r2_aout.py`, oracle_mix in `kvt/{config,evals,maps,pipeline}`.
+
+## Round 3: norm audit + direction-vs-norm decomposition of the canonical map's `k_g` error (diagnostic)
+
+**Question (user).** Is retrieval lost to key SIZE / sharpness or to key DIRECTION? And is there any norm bug ("no
+weird norm fuckery")? Prediction (planner): mostly direction; norm and tau move attention < 30% of the gap.
+
+**Knob (one).** Eval-time oracle swap op on the 31B's 10 global layers' cached RoPE-free `k_g` (canonical map
+b8437603d47f1de5), per (token, head), with the same prompt's native `k_g` (k = native, k_hat = mapped; mapped rows
+only, native head rows untouched, sliding `k_sw` / `v_sw` stay mapped):
+`norm` k_hat |k| / |k_hat|; `dir` k |k_hat| / |k|; `norm_c` / `dir_c` the same on the parts minus the per-head native
+mean mu (added back; mu over each build range, <= 8192 rows); `scale` tau k_hat, tau in {1.1, 1.25, 1.5}.
+k_eq_v split: v = v_norm(k_g / w) is invariant to a per-(token, head) scale, so `norm` and `scale` change keys only;
+`dir`, `dir_c` and also `norm_c` (its centering makes it not a pure per-token scale) change K and V.
+
+**Held fixed (= R2 / natg protocol).** Map b8437603d47f1de5 (digest c9fc4926a5bb48a8), bf16; oracle slot `k_g` only;
+HF engine, prefill_chunk 8192; docmath@on thinking on, budget_first 16384, no retry, seed 0, loop stop, temp 1.0 /
+top_p .95 / top_k 64; pinned gemma-4-E4B-it @ ee0ef602, gemma-4-31B-it @ 842da379; the 60 screen-20 ids;
+KVT_DURABLE=/root/kvt-fixg-durable.
+
+**Code and checks** (785aad2b, 93c4d7bb). `JobConfig.oracle_op` (blend | norm | dir | norm_c | dir_c | scale) and
+`oracle_tau` (scale only); `ArmId.native_op` / `native_tau`, keyed only when not blend / not 1.0; labels
+`map:<name>+natk_g@norm|@dir|@norm_c|@dir_c|@x<tau>`; `MappedPrefix` -> `mapped_prefix(op=, tau=)` ->
+`_put_native` -> `bridge._oracle_op` (fp32, per (token, head) from the slot's head_dim, eps 1e-6, cast back; never
+divides by the norm weight). The `[oracle_mix]` realized-error log carries the op. CPU tests on the pod (14 pass in
+`tests/evals/test_oracle_native_keys.py`): natg key still dcfba7d3da504962 (op None and "blend"), mix .5 / .75 keys
+04eb2d80c142d20a / 0e1afe08efa9e6bf unchanged, every op key distinct; norm / dir / norm_c / dir_c on k_hat = native
+give native; tau 1 is bitwise the map; |k'| = |k| (norm), = |k_hat| (dir); centered norms likewise.
+Step-A script `scripts/fixg_r3_attn.py` (summary `scripts/fixg_r3_summarize.py`): builds each arm's prefix exactly as
+the eval does (`MappedPrefix.build`), forwards the question rows, captures the global layers' post-q_norm post-RoPE
+queries and full keys / values by wrapping the registered `kvt_gemma4` attention function (the model's attention runs
+unchanged), and computes logits outside the model in fp32 per KV head. Queries come from each arm's own forward; the
+native prefill + forward is the reference. The native 31B `k_g` capture is taken once per item and replayed for all
+oracle arms. Gemma 4 global attention uses scaling 1.0, so logits are raw q.k.
+
+### Mandatory norm audit (GPU measurements; the code-level audit found no bug, 19:35 steer)
+
+20 docmath screen-20 items (every 3rd id: T 6.6k-97.9k; 8 / 5 / 7 items under 16k / 16k-64k / 64k+ tokens),
+canonical map vs the native prefill, RoPE-free cached `k_g` of the context rows after the 11 native head rows, per
+(token, head); pooled p10 / p50 / p90 over tokens x heads x items (4,096 sampled per item and layer), then per-layer
+p50. mu = per-head native mean over the item's rows.
+
+| canonical vs native | p10 | p50 | p90 | mean |
+|---|---|---|---|---|
+| total key norm ratio \|k_hat\| / \|k\| | .758 | .906 | 1.141 | .934 |
+| centered key norm ratio \|k_hat - mu\| / \|k - mu\| | .734 | .907 | 1.207 | .953 |
+| centered cosine | .157 | .600 | .799 | .535 |
+| value norm ratio | .9996 | 1.000 | 1.0004 | 1.000 |
+| value cosine | .338 | .668 | .824 | |
+
+| layer | 5 | 11 | 17 | 23 | 29 | 35 | 41 | 47 | 53 | 59 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| key norm ratio p50 | .93 | .93 | .90 | .84 | .79 | .84 | .85 | 1.07 | .94 | 1.19 |
+| key norm ratio p10-p90 | .84-1.02 | .81-1.05 | .78-1.00 | .71-.93 | .68-.89 | .73-.97 | .74-.94 | .93-1.30 | .81-1.08 | 1.00-1.52 |
+| centered norm ratio p50 | .92 | .95 | .91 | .83 | .77 | .83 | .84 | 1.10 | .94 | 1.32 |
+| centered cosine p50 | .79 | .69 | .76 | .68 | .55 | .41 | .58 | .39 | .41 | .41 |
+| value cosine p50 | .81 | .76 | .79 | .72 | .62 | .51 | .63 | .49 | .54 | .58 |
+| rel `k_g` error | .62 | .71 | .66 | .75 | .84 | .95 | .86 | 1.08 | .95 | 1.08 |
+
+* The per-head mean holds 17% of the native key energy (||mu||^2 T / ||k||^2 = .169), so the centered,
+  token-specific part dominates; centering does not change the picture (centered ratio ~ total ratio).
+* Norms are close: median ratio .91 (mean .93), from .79 (L29) to 1.19 (L59, mapped keys too LARGE). There is mild
+  regression-to-the-mean shrink in layers 23-41, and over-size in 47 and 59. The planner's prior (E||k_hat||^2 =
+  (1 - NRMSE^2)||k||^2) does not hold: at a relative error of .85 that would be a ratio of ~.53.
+* Direction is far off: median centered cosine .60, and only ~.4 in layers 35, 47, 53, 59. The relative error of
+  .85 is almost all angle.
+* Values: |v| = sqrt(D) exactly (v_norm has no scale), so the value-norm ratio is 1 by construction; the value cosine
+  (.67) tracks the key direction error.
+* Global `k_norm` weights (suspect S1): every global layer's `k_norm.weight` is one constant per layer
+  (.0601-.0654; q10 = q50 = q90 = max), min |w| .060, share |w| < .05 = 0. So `v_norm(k_g / w)` = `v_norm(k_g)`: the
+  1/w division is a uniform scale that the RMSNorm cancels; there is no per-dimension amplification. S1 is ruled
+  out. (A "renorm onto the k_norm manifold" k' = w v_norm(k_hat / w) is then just a per-(token, head) rescale to
+  |k'| = w sqrt(D), the same family as `norm`.)
+* Logit scale at the question rows (raw q.k over context positions, mean over layers): canonical RMS 3.73 / std 1.76
+  vs native 3.76 / 2.04. Entropy: canonical 5.12 vs native 5.64 nats, i.e. canonical attention is NOT flatter overall;
+  it is sharper because the native head rows absorb mass (head-row mass .284 vs native .148) while the mapped content
+  gets less (mass on native's top-8 content positions after the head: .015 vs .082).
+* No norm bug: the swaps reproduce their identities on GPU (norm: key ratio 1.000 [.9997, 1.0003]; dir: centered
+  cosine .998 p50; natg rel error .001).
+
+### Step A: attention at the docmath question rows per swap (same 20 items, no generation)
+
+Per global layer, per question row and query head, vs the native forward; then means over rows, heads, items and the
+10 layers. r = Pearson of logits over context positions; top-k ov = overlap of the top-k context positions; mass8 =
+softmax mass (full causal set) on native's top-8 context positions (these include the native head / sink rows);
+mass8x = mass on native's top-8 content positions after the head rows; TV = total variation to native's attention;
+gap closed = (arm - canon) / (natg - canon). Native reference: entropy 5.64, mass8 .209, mass8x .082, head mass .148.
+Run: GPU 2, 20:01-20:19 UTC (18 min).
+
+| arm | changes | r | top-8 ov | top-32 ov | entropy | mass8 | gap mass8 | gap ov32 | mass8x | gap mass8x | head mass | TV | gap TV | rel `k_g` err |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| canon | - | .555 | .390 | .222 | 5.12 | .264 | 0% | 0% | .015 | 0% | .284 | .558 | 0% | .849 |
+| norm | K | .554 | .394 | .223 | 5.12 | .263 | +2% | +0% | .018 | +5% | .279 | .559 | -0% | .862 |
+| norm_c | K, V | .552 | .396 | .229 | 5.26 | .251 | +22% | +2% | .020 | +9% | .262 | .558 | +0% | .856 |
+| x1.1 | K | .553 | .383 | .219 | 4.99 | .263 | +3% | -0% | .021 | +12% | .276 | .568 | -3% | .888 |
+| x1.25 | K | .550 | .364 | .213 | 4.81 | .254 | +18% | -2% | .032 | +34% | .255 | .593 | -12% | .961 |
+| x1.5 | K | .537 | .319 | .197 | 4.50 | .232 | **+54%** | -5% | .052 | +74% | .212 | .654 | -33% | 1.114 |
+| dir | K, V | **.888** | .542 | **.555** | 5.49 | .218 | **+77%** | **+69%** | .059 | **+88%** | .185 | **.326** | **+79%** | .174 |
+| dir_c | K, V | .899 | .471 | .438 | 5.14 | .244 | +34% | +45% | .050 | +70% | .227 | .418 | +48% | .184 |
+| natg | K, V | .914 | .695 | .704 | 5.60 | .204 | 100% | 100% | .065 | 100% | .164 | .266 | 100% | .001 |
+| aoutg (R1 map) | - | .560 | .389 | .218 | 5.16 | .239 | +42% | -1% | .014 | -2% | .261 | .557 | +0% | .818 |
+
+Per layer (top-32 overlap; canon / norm / x1.5 / dir / dir_c / natg):
+
+| layer | 5 | 11 | 17 | 23 | 29 | 35 | 41 | 47 | 53 | 59 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| canon | .33 | .17 | .23 | .25 | .25 | .19 | .22 | .17 | .17 | .24 |
+| norm | .33 | .17 | .23 | .26 | .25 | .19 | .22 | .17 | .17 | .26 |
+| x1.5 | .29 | .15 | .21 | .22 | .22 | .17 | .20 | .15 | .16 | .21 |
+| dir | .61 | .62 | .70 | .53 | .56 | .49 | .52 | .49 | .52 | .53 |
+| dir_c | .60 | .55 | .60 | .43 | .41 | .36 | .39 | .31 | .36 | .37 |
+| natg | .68 | .83 | .85 | .72 | .66 | .65 | .68 | .73 | .68 | .55 |
+
+Reading.
+* Direction, not norm. Giving the mapped keys the native NORM (norm, norm_c) moves nothing: r .554 vs .555, top-32
+  overlap +0-2% of the gap, TV unchanged. Giving them the native DIRECTION (dir) closes 69-88% of the gap on every
+  attention measure, with r .888 vs natg .914. Its K error drops from .85 to .17 (all of it norm mismatch).
+* Sharpening (tau) makes the mapped keys pull mass back from the head rows (head mass .284 -> .212 at x1.5, so mass8
+  and mass8x rise), but onto the WRONG positions: top-k overlap and r fall and TV to native rises (-33% of the gap).
+  mass8 (which includes the sink rows) therefore calls x1.5 a 54% gap-closer, while overlap / TV say it moves
+  away from native. The plan's decision rule (mass8, >= 50%) selects x1.5 as the keys-only arm, so Step B tests that
+  disagreement directly.
+* `dir_c` is weaker than `dir`: it keeps the mapped centered norm, which is itself off in layers 47 / 59 (over-size)
+  and 23-41 (shrink).
+* R1's aoutg map did move `k_g` slightly (rel error .82 vs .85, same median cosine) but its attention is no closer to
+  native (r .560, ov32 .218, TV .557); this explains its docmath tie.
+* Decision (plan rule): best keys-only arm by mass8 gap = x1.5 (+54%, >= 50%); best direction arm = dir (+77%).
+  Both pass the 50% bar, so both are generated, one per GPU.
+
+### Engine control (main session's run; read, not rerun) and the branch taken
+
+The canonical map on HF (`map:sup1k_tad_nu4_p128_tok+natk_g@1e-06`, numerically the plain map; result key
+b7c38ff9e25b7dc6, log `/root/kvt/fixg/main/hfmap0.log`, scored 20:15 UTC): **.133** (.20 / .10 / .10), cap 0%,
+loop 3%, think closed 97%, median 4,420 generated tokens. HF canon - vLLM canon (1990f8c611b643f6):
++.017 [-.050, +.100], n.s. (+3 / -2). HF canon - natg: -.317 [-.450, -.200]*. mix .5 - HF canon:
++.317 [+.200, +.433]* (+19 / -0), now a same-engine contrast.
+So **Branch B (a real map gap; no vLLM engine bug)**. R2's gains over canonical now hold on one engine.
+
+### Step B: docmath@on, 60 screen-20 items, HF engine (same engine as the control and natg)
+
+Arms by the plan rule: `dir` (GPU 2, result key **7c7eed8b750b3eca**) and `x1.5` (GPU 3, **fa11df575b5609d4**),
+direct `kvt step` eval + score with exact keys from `configs/pipelines/fixg-r3-op.toml`, no runner;
+20:20-20:46 and 20:20-20:51 UTC. Realized `k_g` error (`[oracle_mix]`, first items): dir .17-.18, x1.5 1.11-1.13
+(map .84-.86).
+
+| arm | all | 0-16k | 16k-64k | 64k+ | cap % (16384) | loop % | think closed % | median gen tok |
+|---|---|---|---|---|---|---|---|---|
+| **dir** (7c7eed8b750b3eca, HF) | **.400** | .40 | .40 | .40 | 0 | 0 | 100 | 2,255 |
+| **x1.5** (fa11df575b5609d4, HF) | **.233** | .35 | .20 | .15 | 0 | 0 | 100 | 3,746 |
+| canonical, HF control (b7c38ff9e25b7dc6) | .133 | .20 | .10 | .10 | 0 | 3 | 97 | 4,420 |
+| canonical, vLLM (1990f8c611b643f6) | .117 | .20 | .05 | .10 | 0 | 8 | 92 | 4,468 |
+| mix .5 (04eb2d80c142d20a, HF) | .450 | .45 | .40 | .50 | 0 | 0 | 100 | 2,020 |
+| natg (dcfba7d3da504962, HF) | .450 | .45 | .45 | .45 | 0 | 0 | 100 | 1,942 |
+| source native (c7982aa23ede1924, HF) | .367 | .35 | .35 | .40 | 0 | 0 | 100 | 1,441 |
+| receiver native (26b07726d542926f, vLLM) | .450 | .45 | .45 | .45 | 0 | 2 | 98 | 1,700 |
+| no-context (712ab4792e6aeaf6, vLLM) | .050 | .00 | .00 | .15 | 0 | 0 | 100 | 6,624 |
+
+No row of any arm reached max_new (cap 0% everywhere); loop stops are reported separately.
+
+Paired 95% bootstrap CIs (10,000 resamples over items; * = excludes 0):
+
+| contrast | all | 0-16k | 16k-64k | 64k+ | flips |
+|---|---|---|---|---|---|
+| **dir - HF canon** (same engine) | **+.267 [+.167, +.383]*** | +.20* | +.30* | +.30* | +16 / -0 |
+| **x1.5 - HF canon** (same engine) | **+.100 [+.033, +.183]*** | +.15 n.s. | +.10 n.s. | +.05 n.s. | +6 / -0 |
+| dir - x1.5 | +.167 [+.083, +.267]* | +.05 | +.20* | +.25* | +10 / -0 |
+| dir - vLLM canon .117 (engine caveat) | +.283 [+.167, +.400]* | | | | +17 / -0 |
+| x1.5 - vLLM canon .117 (engine caveat) | +.117 [+.050, +.200]* | | | | +7 / -0 |
+| dir - natg | -.050 [-.133, +.017] | | | | +1 / -4 |
+| x1.5 - natg | -.217 [-.333, -.100]* | | | | +1 / -14 |
+| dir - mix .5 | -.050 [-.133, +.017] | | | | +1 / -4 |
+| dir - source | +.033 [-.067, +.133] | | | | +6 / -4 |
+| x1.5 - source | -.133 [-.250, -.033]* | | | | +2 / -10 |
+| dir - receiver | -.050 [-.133, +.017] | | | | +1 / -4 |
+
+**Verdict.** Both arms meet the WIN bar against the same-engine HF canonical control. **Direction is decisive.**
+- `dir` (native direction, the map's own per-(token, head) norm): .400, +.267 [+.167, +.383]. It ties natg, mix .5,
+  the receiver and the source, and gains in every bucket.
+- `x1.5` (sharpening only, keys only, no native information): .233, +.100 [+.033, +.183]. That is exactly the bar,
+  driven by the 0-16k bucket, and no bucket is significant on its own. It stays far below dir (-.167*), natg and the
+  source.
+- Giving the mapped keys the native NORM moves no attention measure (Step A), so norm was not generated.
+- Reading (plan): "win only for dir / dir_c" would point to k_g capacity / nonlinearity in stage 2. Here a pure
+  sharpening also gives a small win. Size/sharpness is a secondary, partial lever (about a third of dir's gain); the
+  main loss is the direction of the global-layer keys.
+
+**Proxy check.** By docmath the order is natg .450 > dir .400 > x1.5 .233 > canon .133.
+- Mass on native's top-8 (mass8 gap 100 / 77 / 54 / 0%) and its sink-free variant (mass8x .065 / .059 / .052 /
+  .015) rank all four arms in that order.
+- Top-k overlap, Pearson r and TV rank dir correctly but put x1.5 BELOW canon (ov32 .197 vs .222, TV .654 vs .558).
+- So retrieval mass on native's top positions tracks docmath here, where distribution similarity, KL and attn_out did
+  not. Only two new arms test this, so it is thin evidence.
+
+**Caveats.**
+1. Oracle: `dir` uses the receiver's own prefill and is never deployable. `x1.5` uses no native information (it is
+   tau x the map's keys on the 10 global layers) and is deployable as is. It ran through the oracle code path, which
+   still prefills the receiver but does not use it.
+2. The arms were chosen on the Step-A attention measures of 20 of the same 60 items. No docmath outcome was used in
+   choosing them. The tau values were a fixed grid (1.1 / 1.25 / 1.5), and 1.5 is its edge.
+3. x1.5 barely clears the bar (lower bound +.033; per bucket n.s.).
+
+**Next (the user decides).**
+- (a) Direction: a stage-2 objective or capacity aimed at the global-layer key direction, which no mean-error term has
+  fixed. Candidates: a k_g-only MLP adapter (hidden ~256), or a per-(token, head) cosine / top-k attention-CE term on
+  the 10 global layers. Step A says the target is centered cosine (median .60 now; dir reaches ~1). The global
+  attention mass on native top positions is the proxy to watch.
+- (b) Cheap and deployable: extend the tau grid past its edge (e.g. 2.0, 2.5) or use a per-layer tau, on the
+  canonical map at eval time (x1.5 gave +.10, still rising in mass8x). This could be stacked onto (a) later.
+
+**GPU hours** (GPUs 2, 3).
+- Step-A smoke plus run on GPU 2: 19:57-20:00 and 20:01-20:19 (0.35 GPU h).
+- Two eval arms in parallel: 20:20-20:46 and 20:20-20:51 (0.95 GPU h).
+- Total about **1.3 GPU h**, about 1.1 h wall. GPUs 2 and 3 are left free with no processes.
+
+**Artifacts (b300, pod-local; rows also in /root/kvt-fixg-durable).**
+* Rows: `/root/kvt/results/docmath@on/mapped/gemma-4-e4b__gemma-4-31b/{7c7eed8b750b3eca,fa11df575b5609d4}.jsonl`
+  plus `.scores/` (dir / x1.5).
+* Step A: `/root/kvt/fixg/r3/stepA.jsonl` (per item, arm and layer: metrics plus audit quantiles),
+  `stepA_summary.txt`, `stepA.log`, `smoke.{jsonl,log}`.
+* Analysis: `/root/kvt/fixg/r3/{analyze.txt,control_analyze.txt}`; logs `eval_{dir,x1.5}.log`; scripts `*.sh`.
+* Code: `kvt/{config,evals,maps,pipeline}` (oracle_op / oracle_tau), `scripts/fixg_r3_attn.py`,
+  `scripts/fixg_r3_summarize.py`, `configs/pipelines/fixg-r3-op.toml`, tests in
+  `tests/evals/test_oracle_native_keys.py`.
