@@ -3,10 +3,13 @@
 Each slot map of the canonical s2 map ``sup1k_s2_tok`` becomes ``y = x @ W0 + MLP(x)``: W0 = s2's own W (frozen), x
 the slot's unchanged input (2 source attention k or v layers + the tok block, d_in 7168), MLP = 7168 -> H -> GELU ->
 H -> GELU -> 1024 with the last layer zero-initialised (step 0 = s2). Loss: pure slot reconstruction MSE vs the
-receiver's native slot rows, no KL. Every other slot map stays bit-identical to s2. Writes map ``sup1k_s2_tok_rmlp16``.
+receiver's native slot rows, no KL. Every other slot map stays bit-identical to s2. ``--docs bench`` writes
+``sup1k_s2_tok_rmlp16`` (gsminf eval-split prompts); ``--docs stage1`` writes ``sup1k_s2_tok_rmlp16g`` (GENERIC: the
+canonical stage-1 DocSet s2 was fit on; 200 train docs fit, 32 select docs early-stop; position-0 sink row dropped).
 
-Subcommands (all on the pod, one GPU each via CUDA_VISIBLE_DEVICES):
-  capture --rank r --world 2   long gsminf@on eval-split prompts (NOT the 60 screen items, NOT the 6 gate prompts):
+Subcommands (all on the pod, one GPU each via CUDA_VISIBLE_DEVICES; --docs before the subcommand):
+  capture --rank r --world 2   bench: long gsminf@on eval-split prompts (NOT the screen items, NOT the gate prompts);
+                               stage1: the s2 stage-1 DocSet (train -> fit, select -> early stop).
                                per item the source slot rows + tok block, the s2 map's bf16 output and the receiver's
                                native k / v (attn_refine.capture_doc, 4096-row chunks) -> residual r = native - s2(x).
   smoke                        1 gate prompt: the capture's s2 NRMSE per layer must equal gate_s2.json's.
@@ -39,6 +42,10 @@ CTX_BANDS = ((8192, 16384), (16384, 32768), (32768, 60000))
 N_TRAIN = (40, 40, 40)
 N_ES = (3, 3, 2)
 ROW_FRAC = 0.25
+ES_ROW_FRAC: float | None = None          # bench: early-stop items whole
+DOCS = "bench"
+NEW_G = "sup1k_s2_tok_rmlp16g"
+N_DOCS_G = (200, 32)
 CHUNK = 4096
 LAYER_BANDS = {"3-27": range(3, 28), "31-55": range(31, 56), "59-63": range(59, 64)}
 
@@ -95,6 +102,28 @@ def select(spec, pair, ctx, tok, items, keep, gate):  # noqa: ANN001, ANN201
     out = [("train", b, i, ids) for b in range(3) for i, ids in tr[b]]
     out += [("es", b, i, ids) for b in range(3) for i, ids in es[b]]
     return out
+
+
+def stage1_select():  # noqa: ANN201
+    """GENERIC rows: the canonical stage-1 DocSet s2 was fit on (train -> fit, select -> early stop); no eval item.
+    Returns (ctx, pair, h0, [(split, 0, doc id, ids)], docs sha)."""
+    from kvt import paths
+    from kvt.fit import config_context, fit_inputs
+    from kvt.models.chat import seq_prefix_ids
+
+    ctx = config_context((PAIR,), (BASE,))
+    fi = fit_inputs(ctx, PAIR, BASE)
+    assert fi.run_key == "bde6c40991a72115", fi.run_key
+    docs = fi.docs
+    assert (len(docs.train), len(docs.select)) == N_DOCS_G, (len(docs.train), len(docs.select))
+    s2rec = json.loads(paths.hot(paths.map_record_rel(PAIR, fi.run_key)).read_text())
+    assert docs.sha == s2rec["docs_sha"], (docs.sha, s2rec["docs_sha"])
+    pair = ctx.pairs[PAIR]
+    h0 = max(1, len(seq_prefix_ids(ctx.models[pair.source], fi.tok)))
+    sel = [("train", 0, d.id, tuple(d.ids)) for d in docs.train] + [("es", 0, d.id, tuple(d.ids)) for d in docs.select]
+    log(f"stage1 select: {docs.spec} sha {docs.sha}: train {len(docs.train)} / select {len(docs.select)} docs, "
+        f"ctx {sorted({len(d.ids) for d in (*docs.train, *docs.select)})}, h0 {h0}")
+    return ctx, pair, h0, sel, docs.sha
 
 
 def load_models(ctx, pair, dev: str):  # noqa: ANN001, ANN201
@@ -173,13 +202,20 @@ def cmd_capture(a) -> int:  # noqa: ANN001
     from kvt.methods import attn_refine as ar
 
     dev = "cuda:0"
-    ctx, spec, pair, tok, items, keep, gate, head = context()
-    h0 = len(head)
-    sel = select(spec, pair, ctx, tok, items, keep, gate)
+    extra: dict = {}
+    if DOCS == "stage1":
+        ctx, pair, h0, sel, sha = stage1_select()
+        extra = {"docs": f"generic-mix-v4-qwen3.8 stage-1 DocSet {sha}", "docs_sha": sha}
+    else:
+        ctx, spec, pair, tok, items, keep, gate, head = context()
+        h0 = len(head)
+        sel = select(spec, pair, ctx, tok, items, keep, gate)
     CAP.mkdir(parents=True, exist_ok=True)
     if a.rank == 0:
         (ROOT / "items.json").write_text(json.dumps(
-            {"h0": h0, "items": [{"split": s, "band": b, "id": i, "ctx": len(ids)} for s, b, i, ids in sel]}, indent=1))
+            {"h0": h0, **extra,
+             "items": [{"split": s, "band": b, "id": i, "ctx": len(ids)} for s, b, i, ids in sel]}, indent=1))
+    sink: list = []
     mine = sel[a.rank::a.world]
     t0 = time.time()
     base, _, _ = base_map()
@@ -203,7 +239,14 @@ def cmd_capture(a) -> int:  # noqa: ANN001
             t1 = time.time()
             seed = 1000 + sel.index((s, b, iid, ids))
             tk, sr, res, st, doc = capture_item(src, tgt, ids, slots_dev, emb, geo, h0,
-                                                ROW_FRAC if split == "train" else None, seed, dev)
+                                                ROW_FRAC if split == "train" else ES_ROW_FRAC, seed, dev)
+            if split == "train" and len(sink) < 2:   # sink note: native position-0 row norm vs the rest of the doc
+                r = {"id": iid, "ratio": {}}
+                for (l, s_), nat in sorted(doc.nat.items()):
+                    nrm = nat.float().reshape(nat.shape[0], -1).norm(dim=-1)
+                    r["ratio"][f"{l}.{s_}"] = round(float(nrm[0] / nrm[1:].mean()), 4)
+                sink.append(r)
+                log(f"sink {iid}: |row0| / mean |row 1..| " + " ".join(f"{k} {v:.2f}" for k, v in r["ratio"].items()))
             del doc
             acc["tok"].append(tk.cpu())
             for key, v in sr.items():
@@ -226,6 +269,7 @@ def cmd_capture(a) -> int:  # noqa: ANN001
         t1 = time.time()
         torch.save({"t": out, "meta": meta}, CAP / f"rank{a.rank}_{split}.pt")
         log(f"rank {a.rank} {split}: saved {out['tok'].shape[0]} rows in {time.time() - t1:.0f}s")
+    (ROOT / f"sink_rank{a.rank}.json").write_text(json.dumps(sink, indent=1))
     log(f"rank {a.rank} capture done in {time.time() - t0:.0f}s")
     return 0
 
@@ -318,8 +362,10 @@ def feature_moments(data: dict, inputs, n: int, dev: str):  # noqa: ANN001, ANN2
     return mean.float(), std.float().clamp(min=1e-3)
 
 
-def linear_refit(tr: dict, es: dict, inputs, ntr: int, nes: int, es_den_c, es_den_u, dev: str, log_):  # noqa: ANN001
-    """Closed-form ridge toward W0 (dW on the residual) per slot on the same train rows; lam picked on early-stop."""
+def linear_refit(tr: dict, es: dict, inputs, ntr: int, nes: int, es_den_c, es_den_u, dev: str, log_,  # noqa: ANN001
+                 keep_dw: list | None = None):
+    """Closed-form ridge toward W0 (dW on the residual) per slot on the same train rows; lam picked on early-stop.
+    ``keep_dw``: append each slot's chosen dW (fp32, CPU)."""
     assert not torch.backends.cuda.matmul.allow_tf32
     S = len(inputs)
     out = {"lams": [], "es_nrmse_c": [], "es_nrmse": [], "rel_lam": []}
@@ -348,8 +394,10 @@ def linear_refit(tr: dict, es: dict, inputs, ntr: int, nes: int, es_den_c, es_de
                 X = make_x(es, [inputs[j]], idx)[0].float()
                 err += float((es["res"][idx, j].float() - X @ dW).double().pow(2).sum())
             if best is None or err < best[0]:
-                best = (err, rel)
+                best = (err, rel, dW.cpu() if keep_dw is not None else None)
         out["rel_lam"].append(best[1])
+        if keep_dw is not None:
+            keep_dw.append(best[2])
         out["es_nrmse_c"].append(math.sqrt(best[0] / float(es_den_c[j])))
         out["es_nrmse"].append(math.sqrt(best[0] / float(es_den_u[j])))
         del G, B, Gd, Bd, eye
@@ -498,8 +546,12 @@ def cmd_train(a) -> int:  # noqa: ANN001
     if not a.no_linear:
         t1 = time.time()
         try:
-            rec["linear"] = linear_refit(tr, es, inputs, ntr, nes, es_c, es_u, dev, log)
+            dws: list | None = [] if a.save_linear else None
+            rec["linear"] = linear_refit(tr, es, inputs, ntr, nes, es_c, es_u, dev, log, dws)
             rec["linear"]["seconds"] = round(time.time() - t1, 1)
+            if dws is not None:
+                torch.save({"slots": slots, "dW": torch.stack(dws), "rel_lam": rec["linear"]["rel_lam"]},
+                           ROOT / f"lin_g{a.group}{a.tag}.pt")
         except Exception as e:  # noqa: BLE001 - side column only
             rec["linear"] = {"error": repr(e)}
             log(f"linear refit failed: {e!r}")
@@ -518,6 +570,8 @@ def cmd_write(a) -> int:  # noqa: ANN001
     from kvt.store import atomic
 
     ctx = config_context((PAIR,), (BASE, NEW))
+    rmc = fit_inputs(ctx, PAIR, NEW).method.stage2.recon_mlp
+    assert rmc is not None and rmc.docs == DOCS, (rmc, DOCS)
     pair = ctx.pairs[PAIR]
     fb, fn = fit_inputs(ctx, PAIR, BASE), fit_inputs(ctx, PAIR, NEW)
     rkey = fn.run_key
@@ -573,7 +627,8 @@ def cmd_write(a) -> int:  # noqa: ANN001
             "macs_per_token_base_map": macs_map,
             "train_items": [i["id"] for i in items["items"] if i["split"] == "train"],
             "es_items": [i["id"] for i in items["items"] if i["split"] == "es"],
-            "head_rows_excluded": items["h0"], "row_frac": ROW_FRAC, "chunk": CHUNK,
+            "head_rows_excluded": items["h0"], "row_frac": ROW_FRAC, "es_row_frac": ES_ROW_FRAC or 1.0,
+            "chunk": CHUNK, "docs": items.get("docs", "gsminf@on eval-split prompts (no screen / gate item)"),
             "groups": [{k: v for k, v in r.items() if k not in ("train_ids", "es_ids")} for r in recs]},
         "provenance": {**s2rec.get("provenance", {}), "finished": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                        "script": "scripts/fixq_recon_mlp.py", "commit": commit}})
@@ -603,6 +658,7 @@ def cmd_write(a) -> int:  # noqa: ANN001
 
 def main() -> int:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--docs", choices=("bench", "stage1"), default="bench")
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("capture")
     c.add_argument("--rank", type=int, required=True)
@@ -620,10 +676,17 @@ def main() -> int:
     t.add_argument("--patience", type=int, default=3)
     t.add_argument("--max-minutes", type=float, default=45)
     t.add_argument("--no-linear", action="store_true")
+    t.add_argument("--save-linear", action="store_true", help="save the ridge dW per slot (lin_g<g>.pt)")
     t.add_argument("--tag", default="", help="suffix of the saved weights / record (kept side by side)")
     w = sub.add_parser("write")
     w.add_argument("--tag", default="", help="which trained run to write")
     a = ap.parse_args()
+    if a.docs == "stage1":
+        global ROOT, CAP, NEW, ES_ROW_FRAC, DOCS
+        DOCS, NEW, ES_ROW_FRAC = "stage1", NEW_G, ROW_FRAC
+        ROOT = Path("/root/kvt/fixq/r5g/rmlp")
+        CAP = ROOT / "cap"
+    log(f"docs {DOCS}: root {ROOT}, map {NEW}, train row frac {ROW_FRAC}, es row frac {ES_ROW_FRAC}")
     return {"capture": cmd_capture, "smoke": cmd_smoke, "train": cmd_train, "write": cmd_write}[a.cmd](a)
 
 

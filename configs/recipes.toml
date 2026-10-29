@@ -99,6 +99,12 @@ override = { "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1", "stage2.l
 [maps.sup1k_s2_tok_rmlp16]       # vs sup1k_s2_tok: + stage2.recon_mlp (written by scripts/fixq_recon_mlp.py)
 preset = "kvlingo-32k"
 override = { "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1", "stage2.recon_mlp" = { layers = "attn", hidden = 4096, depth = 2, bench = "gsminf@on", n_train_items = 120, n_es_items = 8, row_frac = 0.25, lr = 2e-4, batch = 4096, epochs_max = 8, seed = 1 } }
+# GENERIC variant: the same residual MLP trained on the canonical stage-1 pool (the DocSet sup1k_s2_tok was fit on,
+# generic-mix-v4-qwen3.8): 200 train docs fit / 32 select docs early-stop, a seeded quarter of the rows each; no
+# benchmark item enters. ``bench`` stays at its default and is unused with docs = "stage1".
+[maps.sup1k_s2_tok_rmlp16g]      # vs sup1k_s2_tok: + stage2.recon_mlp on GENERIC stage-1 docs
+preset = "kvlingo-32k"
+override = { "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1", "stage2.recon_mlp" = { layers = "attn", hidden = 4096, depth = 2, docs = "stage1", n_train_items = 200, n_es_items = 32, row_frac = 0.25, es_row_frac = 0.25, lr = 2e-4, batch = 4096, epochs_max = 8, seed = 1 } }
 # Reduced-rank ("MLA-like") targets: vs the pair's canonical recipe, attention K / V fit inside a rank-256 per-layer
 # basis of the receiver's own targets (RoPE dims full rank). r = 256 is a placeholder: the proxy picks r (OPEN, D87).
 [maps.sup1k_s2_tok_rank256]       # Qwen3.5 -> Qwen3.8; vs sup1k_s2_tok: + stage1.target_rank 256

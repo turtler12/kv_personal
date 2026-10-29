@@ -15,6 +15,7 @@ from kvt.maps.artifact import MlpResidual, SlotLayerMap, SlotMap
 
 PAIR = "qwen3.5-4b__qwen3.8-27b"
 REAL_HOT = os.environ.get("KVT_HOT", "")
+RMLP16 = "5f1feb304075e19b"   # sup1k_s2_tok_rmlp16 before the key-neutral docs / es_row_frac fields
 
 
 def _map(depth: int, seed: int = 0) -> SlotMap:
@@ -71,9 +72,27 @@ def test_old_run_keys_unchanged(monkeypatch: pytest.MonkeyPatch) -> None:
         pytest.skip("run keys need the stage-1/2 data pins on a real hot root (pod)")
     monkeypatch.setenv("KVT_HOT", REAL_HOT)
     want = {"sup1k_s2_tok": "bde6c40991a72115", "sup1k_s2_tok_aout16": "b55ef7cc8cb0a58b",
-            "sup1k_s1_tok": "8c0caac26d6ecfb6"}
+            "sup1k_s1_tok": "8c0caac26d6ecfb6", "sup1k_s2_tok_rmlp16": RMLP16}
     for name, key in want.items():
         assert fit_inputs(config_context((PAIR,), (name,)), PAIR, name).run_key == key, name
     new = fit_inputs(config_context((PAIR,), ("sup1k_s2_tok_rmlp16",)), PAIR, "sup1k_s2_tok_rmlp16")
-    assert new.run_key not in want.values()
+    assert new.run_key == RMLP16 and list(want.values()).count(RMLP16) == 1
     assert new.method.stage2.recon_mlp is not None and new.method.stage2.recon_mlp.hidden == 4096
+    gen = fit_inputs(config_context((PAIR,), ("sup1k_s2_tok_rmlp16g",)), PAIR, "sup1k_s2_tok_rmlp16g")
+    assert gen.run_key not in (*want.values(), new.run_key)
+    rm = gen.method.stage2.recon_mlp
+    assert rm is not None and rm.docs == "stage1" and rm.es_row_frac == 0.25
+    assert (rm.n_train_items, rm.n_es_items) == (200, 32)
+    assert new.method.stage2.recon_mlp.docs == "bench" and new.method.stage2.recon_mlp.es_row_frac == 1.0
+
+
+def test_recon_docs_fields_key_neutral_at_default() -> None:
+    from kvt.config.keys import canonical_json as canonical
+    from kvt.config.schema import ConfigError, ReconMlpConfig
+
+    s = canonical(ReconMlpConfig())
+    assert "docs" not in s and "es_row_frac" not in s
+    g = canonical(ReconMlpConfig(docs="stage1", es_row_frac=0.25))
+    assert '"docs":"stage1"' in g and "es_row_frac" in g
+    with pytest.raises(ConfigError):
+        ReconMlpConfig(es_row_frac=0.0)
