@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -22,7 +23,7 @@ def load(paths: list[Path]) -> dict[str, dict]:
             r = json.loads(line)
             if r.get("pass", "first") == "first" or "rid" not in r:
                 rows[r["id"]] = r
-        sc = path.with_suffix(".scores") / "gsminf@v1.jsonl"
+        sc = path.parent / (re.sub(r"\.shard\d+$", "", path.stem) + ".scores") / "gsminf@v1.jsonl"   # shards: base
         if not sc.exists():
             continue
         for line in sc.read_text().splitlines()[1:]:
