@@ -1,0 +1,18 @@
+# fixmaps-gemma round 1: Gemma-4-E4B -> Gemma-4-31B, canonical sup1k_tad_nu4_p128_tok + a stage-2 attention-output
+# rel-MSE term on the 31B's 10 global layers (sup1k_tad_nu4_p128_tok_aoutg; same stats / stage-1 keys as canonical).
+# docmath@on on the 60 screen-20 items, decoded on the same vLLM server as the canonical map rows 1990f8c611b643f6.
+evals = ["docmath"]
+think = ["on"]
+pass = "screen"
+screen_n = 20      # per bucket (0-16k / 16k-64k / 64k+)
+allow_paid = true   # plan check only (pair item walk reads the receiver endpoint); no native arm, 0 paid steps
+
+[speed]
+moments_device = "cpu"
+tensor_parallel = 2
+
+[[jobs]]
+pair = "gemma-4-e4b__gemma-4-31b"
+maps = ["sup1k_tad_nu4_p128_tok_aoutg"]
+arms = ["map:sup1k_tad_nu4_p128_tok_aoutg"]
+mapped = "vllm:gemma-4-31b-b300"   # the canonical map rows' engine (scripts/vllm_serve.sh)
