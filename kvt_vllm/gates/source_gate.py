@@ -261,7 +261,7 @@ def main(argv: list[str] | None = None) -> int:
                         files[var] = run_dir(servers[a.receiver_server]) / "kv" / f"gate-{var}.safetensors"
                         files[var].parent.mkdir(parents=True, exist_ok=True)
                         arch.for_kind(receiver.kind).save(files[var], rows[var], extra={"prefix": r.prefix.key})
-                mapped = [s.name for s in receiver.cache.mapped_slots]
+                mapped = [s.name for s in receiver.cache.mapped_slots if s.name in rows["hf"]]   # masked states: none
                 mc, mj = compare(rows["hf_alt"], rows["hf"], mapped), compare(rows["hf_jit"], rows["hf"], mapped)
                 mh, mv = noise_of(mc, mj), compare(rows["vllm"], rows["hf"], mapped)
                 rows.clear()
