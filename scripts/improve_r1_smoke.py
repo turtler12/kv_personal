@@ -34,6 +34,8 @@ def main() -> int:
     ap.add_argument("--cont", type=int, default=64)
     ap.add_argument("--map", default="sup1k_s1_tok", help="map recipe (round 2: sup1k_s1_tok_attnnu8)")
     ap.add_argument("--plain", action="store_true", help="only the plain mapped build (no native splices, no floors)")
+    ap.add_argument("--splices", default="", help="round 3: only these builds, comma list of none / k / v / kv / all "
+                    "(native slots spliced into the mapped cache); no floors, no rebuild check")
     a = ap.parse_args()
 
     from kvt.config.schema import BackendId
@@ -86,6 +88,19 @@ def main() -> int:
             del nat
             torch.cuda.empty_cache()
             out = {}
+            if a.splices:
+                names = {"none": None, "k": ("k",), "v": ("v",), "kv": ("k", "v"), "all": every}
+                for name in a.splices.split(","):
+                    mp = MappedPrefix(key=f"{iid}|{name}", ids=ids, source=loaded.source, slot_map=loaded.slot_map,
+                                      map_dtype=arm.map_dtype, head=head, native=names[name])
+                    cache = mp.build(rec, 8192)
+                    lq = ps.cont_logits(rec, cache, n, cont).float().cpu()
+                    del cache
+                    torch.cuda.empty_cache()
+                    print(f"{iid} ctx {n} cont {len(cont)} ({time.time() - t:.0f}s): splice {name} "
+                          f"KL(native||arm)={kl(ln, lq):.5f} top1 agree "
+                          f"{float((lq.argmax(-1) == ln.argmax(-1)).float().mean()):.2f}", flush=True)
+                continue
             if a.plain:
                 mp = MappedPrefix(key=f"{iid}|plain", ids=ids, source=loaded.source, slot_map=loaded.slot_map,
                                   map_dtype=arm.map_dtype, head=head)
@@ -123,7 +138,7 @@ def main() -> int:
               + " ".join(f"{k}={v:.5f}" for k, v in res.items())
               + f" | none vs none2 max|dlogit| {same:.2e} | top1 agree " + " ".join(f"{k}={v:.2f}" for k, v in top1.items())
               + f" -> {'PASS' if good else 'FAIL'}", flush=True)
-    if a.plain:
+    if a.plain or a.splices:
         return 0
     print("SMOKE", "PASS" if ok else "FAIL")
     return 0 if ok else 1
