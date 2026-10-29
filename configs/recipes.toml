@@ -93,6 +93,12 @@ override = { "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1", "stage2.l
 [maps.sup1k_s2_tok_kvmse16]        # vs sup1k_s2_tok: + stage-2 slot_mse term on layer_every 4 = the 16 attention layers
 preset = "kvlingo-32k"             # same stage-1 key (base restored, no stats pass)
 override = { "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1", "stage2.loss.terms.slot_mse" = { kind = "slot_mse", weight = 1.0, layer_every = 4 } }
+# fixmaps-qwen R5: the nonlinear reconstruction ceiling. The 32 attention slot maps (k, v of the 16 full-attention
+# layers) of sup1k_s2_tok get y = x W0 + MLP(x) (W0 frozen, 2 hidden layers of 4096, GELU, last layer zero-init),
+# trained on pure slot MSE on long gsminf@on eval-split prompts (not the screen items); every other slot = s2.
+[maps.sup1k_s2_tok_rmlp16]       # vs sup1k_s2_tok: + stage2.recon_mlp (written by scripts/fixq_recon_mlp.py)
+preset = "kvlingo-32k"
+override = { "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1", "stage2.recon_mlp" = { layers = "attn", hidden = 4096, depth = 2, bench = "gsminf@on", n_train_items = 120, n_es_items = 8, row_frac = 0.25, lr = 2e-4, batch = 4096, epochs_max = 8, seed = 1 } }
 # Reduced-rank ("MLA-like") targets: vs the pair's canonical recipe, attention K / V fit inside a rank-256 per-layer
 # basis of the receiver's own targets (RoPE dims full rank). r = 256 is a placeholder: the proxy picks r (OPEN, D87).
 [maps.sup1k_s2_tok_rank256]       # Qwen3.5 -> Qwen3.8; vs sup1k_s2_tok: + stage1.target_rank 256

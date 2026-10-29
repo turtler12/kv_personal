@@ -62,7 +62,8 @@ def agree_map(m: SlotMap) -> SlotMap:
     layers = []
     for layer in m.layers:
         mlp = layer.mlp if layer.mlp is None else replace(layer.mlp, up=own(layer.mlp.up), b1=own(layer.mlp.b1),
-                                                          down=own(layer.mlp.down))
+                                                          down=own(layer.mlp.down), mid=own(layer.mlp.mid),
+                                                          b2=own(layer.mlp.b2))
         layers.append(replace(layer, W=own(layer.W), x_mean=own(layer.x_mean), y_mean=own(layer.y_mean), mlp=mlp))
     return replace(m, layers=tuple(layers))
 

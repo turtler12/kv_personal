@@ -193,7 +193,7 @@ class MappedPrefix:
             n = s.width * len(s.layers)
             cast = s.rope is None and dtype != receiver.dtype
             out += n * dtype.itemsize + (n * receiver.dtype.itemsize if cast else 0)
-        layer = max((m.d_in + 2 * m.d_out + (2 * m.mlp.hidden if m.mlp is not None else 0)
+        layer = max((m.d_in + 2 * m.d_out + (2 * m.mlp.hidden * m.mlp.depth if m.mlp is not None else 0)
                      for m in self.slot_map.layers), default=0)
         return kv + max(act or kv, out + layer * dtype.itemsize)
 

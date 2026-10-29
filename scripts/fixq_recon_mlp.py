@@ -320,7 +320,7 @@ def feature_moments(data: dict, inputs, n: int, dev: str):  # noqa: ANN001, ANN2
 
 def linear_refit(tr: dict, es: dict, inputs, ntr: int, nes: int, es_den_c, es_den_u, dev: str, log_):  # noqa: ANN001
     """Closed-form ridge toward W0 (dW on the residual) per slot on the same train rows; lam picked on early-stop."""
-    torch.backends.cuda.matmul.allow_tf32 = False
+    assert not torch.backends.cuda.matmul.allow_tf32
     S = len(inputs)
     out = {"lams": [], "es_nrmse_c": [], "es_nrmse": [], "rel_lam": []}
     rels = (1e-7, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2)
@@ -333,12 +333,15 @@ def linear_refit(tr: dict, es: dict, inputs, ntr: int, nes: int, es_den_c, es_de
             G += X.T @ X
             B += X.T @ tr["res"][idx, j].float()
         Gd = G.double()
-        ev, U = torch.linalg.eigh(Gd)
-        UB = U.T @ B.double()
-        scale = float(ev.mean())
+        Bd = B.double()
+        scale = float(torch.diagonal(Gd).mean())
+        eye = torch.eye(7168, dtype=torch.float64, device=dev)
         best = None
         for rel in rels:
-            dW = (U @ (UB / (ev + rel * scale)[:, None])).float()
+            L, info = torch.linalg.cholesky_ex(Gd + rel * scale * eye)
+            if int(info) != 0:
+                continue
+            dW = torch.cholesky_solve(Bd, L).float()
             err = 0.0
             for i in range(0, nes, 32768):
                 idx = torch.arange(i, min(i + 32768, nes), device=dev)
@@ -349,10 +352,9 @@ def linear_refit(tr: dict, es: dict, inputs, ntr: int, nes: int, es_den_c, es_de
         out["rel_lam"].append(best[1])
         out["es_nrmse_c"].append(math.sqrt(best[0] / float(es_den_c[j])))
         out["es_nrmse"].append(math.sqrt(best[0] / float(es_den_u[j])))
-        del G, B, Gd, U, UB
+        del G, B, Gd, Bd, eye
         log_(f"linear refit slot {j}: rel lam {best[1]:.0e} es nrmse {out['es_nrmse'][-1]:.4f} "
              f"centered {out['es_nrmse_c'][-1]:.4f}")
-    torch.backends.cuda.matmul.allow_tf32 = True
     return out
 
 
@@ -489,7 +491,6 @@ def cmd_train(a) -> int:  # noqa: ANN001
     with torch.no_grad():
         idx = torch.arange(0, min(2048, nes), device=dev)
         X = make_x(es, inputs, idx).float()
-        ref = fwd(make_x(es, inputs, idx)) if False else None
         Xs = (X - mean_d) / std_d
         a1 = F.gelu(torch.baddbmm(B1, Xs, U))
         y1 = torch.bmm(F.gelu(torch.baddbmm(B2, a1, M)), Dn)
@@ -573,6 +574,21 @@ def cmd_write(a) -> int:  # noqa: ANN001
     out_rec = paths.hot(paths.map_record_rel(PAIR, rkey))
     t0 = time.time()
     new.save(paths.hot(paths.map_file_rel(PAIR, rkey)))
+    from kvt.maps.artifact import SlotMap
+
+    back = SlotMap.load(paths.hot(paths.map_file_rel(PAIR, rkey)))
+    assert back.digest() == digest
+    same = 0
+    for m0, m1 in zip(base.layers, back.layers):
+        assert (m0.target_layer, m0.target_slot) == (m1.target_layer, m1.target_slot)
+        if (m0.target_layer, m0.target_slot) in w:
+            assert torch.equal(m0.W, m1.W) and m1.mlp is not None and m1.mlp.depth == 2
+        else:
+            assert m1.mlp is None and set(m0.tensors()) == set(m1.tensors())
+            assert all(torch.equal(m0.tensors()[k], m1.tensors()[k]) for k in m0.tensors())
+            same += 1
+    record["recon_mlp"]["identical_other_slots"] = same
+    log(f"reloaded: digest ok; {same} other slot maps bit-identical to s2; 32 W0 identical")
     atomic.write_json_atomic(out_rec, record)
     log(f"wrote {NEW} run key {rkey} digest {digest} in {time.time() - t0:.0f}s; MLP params {params_mlp / 1e9:.2f} B, "
         f"MACs/token MLP {macs_mlp / 1e9:.2f} G vs base map {macs_map / 1e9:.2f} G")

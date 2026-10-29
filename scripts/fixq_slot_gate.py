@@ -52,12 +52,50 @@ def nrmse(x: torch.Tensor, n: torch.Tensor, heads: int) -> tuple[float, float]:
     return float(err / (nh ** 2).sum().sqrt()), float(err / ((nh - mu) ** 2).sum().sqrt())
 
 
+def ref_check(source, slot_map, ids, pieces, layers, h0):  # noqa: ANN001, ANN201
+    """fp64 ``x W + MLP(x)`` of every attention slot map from the source's own capture vs the spied mapped rows."""
+    import torch.nn.functional as F
+
+    from kvt.maps import tokfeat
+
+    x = torch.tensor([list(ids)], dtype=torch.long)
+    maps = [m for m in slot_map.layers if m.target_slot in ("k", "v") and m.target_layer in layers]
+    need = {i for m in maps for i in m.inputs if i[1] != tokfeat.TOK}
+    rows: dict = {k: [] for k in need}
+    with torch.no_grad():
+        for part in source.capture_chunks(x.to(source.input_device), stride=1, chunk=4096):
+            for layer, slot in need:
+                rows[(layer, slot)].append(part[slot][layer][0])
+        src = {k: torch.cat(v) for k, v in rows.items()}
+        emb = tokfeat.table(source).detach()
+        tok = tokfeat.features(emb, x.to(emb.device), torch.arange(len(ids), device=emb.device))[0]
+        out = {}
+        for m in maps:
+            dev = m.W.device
+            X = torch.cat([tok.to(dev) if s == tokfeat.TOK else src[(l, s)].to(dev) for l, s in m.inputs], -1)
+            X = X[h0:].to(torch.bfloat16).double()
+            ref = X @ m.W.double()
+            if m.mlp is not None:
+                mp = m.mlp
+                h = F.gelu(X @ mp.up.double() + mp.b1.double())
+                if mp.mid is not None:
+                    h = F.gelu(h @ mp.mid.double() + mp.b2.double())
+                ref = ref + h @ mp.down.double()
+            got = torch.cat([pc[m.target_slot][m.target_layer][0] for pc in pieces], 1)[0][h0:].to(dev).double()
+            d = (got - ref).abs()
+            out[f"{m.target_layer}.{m.target_slot}"] = {"abs": float(d.max()), "rel": float(d.max() / ref.abs().max()),
+                                                        "nrmse": float(d.pow(2).sum().sqrt() / ref.pow(2).sum().sqrt())}
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--arm-map", default="sup1k_s2_tok", help="fitted recipe whose arm loads source + receiver")
     ap.add_argument("--map-file", default="", help="evaluate this SlotMap file instead of the arm's map")
     ap.add_argument("--label", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--ref-check", type=int, default=0, help="first N prompts: the spliced mapped k / v rows must "
+                    "equal an independent fp64 apply (x W + MLP(x)) of the map on the source's own capture")
     a = ap.parse_args()
 
     from kvt.config.schema import BackendId, SpeedConfig
@@ -126,6 +164,11 @@ def main() -> int:
                     assert x.shape[0] == n, (x.shape, n)
                     per[s], per[f"{s}_c"] = nrmse(x[h0:], nat[h0:], nkv)
                 row["layers"][i] = per
+        if len(rows) < a.ref_check:
+            row["ref_check"] = ref_check(loaded.source, slot_map, ids, pieces, layers, h0)
+            print(f"{a.label} {iid} ref check: max |mapped - fp64 ref| / max|ref| "
+                  f"{max(v['rel'] for v in row['ref_check'].values()):.2e}; max abs "
+                  f"{max(v['abs'] for v in row['ref_check'].values()):.3f}", flush=True)
         pieces.clear()
         torch.cuda.empty_cache()
         row["band"] = {b: {m: sum(row["layers"][i][m] for i in layers if i in r) / sum(1 for i in layers if i in r)

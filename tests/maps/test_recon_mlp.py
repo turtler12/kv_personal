@@ -1,0 +1,79 @@
+"""Two-layer ``MlpResidual`` (``stage2.recon_mlp``): save / load round trip, apply vs a torch reference, depth-1
+structure (and so every old digest) unchanged; old run keys unchanged with the new key-neutral field."""
+
+from __future__ import annotations
+
+import os
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+import torch
+from torch.nn import functional as F
+
+from kvt.maps.artifact import MlpResidual, SlotLayerMap, SlotMap
+
+PAIR = "qwen3.5-4b__qwen3.8-27b"
+REAL_HOT = os.environ.get("KVT_HOT", "")
+
+
+def _map(depth: int, seed: int = 0) -> SlotMap:
+    g = torch.Generator().manual_seed(seed)
+    d_in, h, d_out = 24, 16, 8
+    mlp = MlpResidual(up=torch.randn(d_in, h, generator=g) * 0.3, b1=torch.randn(h, generator=g),
+                      down=torch.randn(h, d_out, generator=g) * 0.3, activation="gelu_erf",
+                      mid=torch.randn(h, h, generator=g) * 0.3 if depth == 2 else None,
+                      b2=torch.randn(h, generator=g) if depth == 2 else None)
+    lm = SlotLayerMap(target_layer=1, target_slot="k", inputs=((0, "k"), (1, "k"), (0, "tok")), heads=2,
+                      W=torch.randn(d_in, d_out, generator=g), x_mean=None, y_mean=None, mlp=mlp)
+    other = replace(lm, target_slot="v", inputs=((0, "v"), (1, "v"), (0, "tok")), mlp=None)
+    return SlotMap(source={"id": "s"}, receiver={"id": "r"}, n_target_layers=2, layers=(lm, other), meta={})
+
+
+def test_depth2_round_trip_and_apply(tmp_path: Path) -> None:
+    m = _map(2)
+    m.save(tmp_path / "m.safetensors")
+    back = SlotMap.load(tmp_path / "m.safetensors")
+    assert back.digest() == m.digest()
+    lm = back.layer(1, "k")
+    assert lm.mlp is not None and lm.mlp.depth == 2 and lm.structure()["mlp"]["depth"] == 2
+    x = torch.randn(1, 5, 24, dtype=torch.float64)
+    ref = x @ lm.W.double()
+    mp = lm.mlp
+    h = F.gelu(x @ mp.up.double() + mp.b1.double())
+    h = F.gelu(h @ mp.mid.double() + mp.b2.double())  # type: ignore[union-attr]
+    ref = ref + h @ mp.down.double()
+    got = lm.apply(x.float(), dtype=torch.float32)
+    torch.testing.assert_close(got.double(), ref, rtol=1e-5, atol=1e-5)
+    # head_block slices only down; the hidden layers stay whole
+    hb = lm.head_block(slice(1, 2))
+    torch.testing.assert_close(hb.apply(x.float(), dtype=torch.float32), got[..., 4:])
+
+
+def test_depth1_structure_unchanged() -> None:
+    m = _map(1)
+    st = m.layer(1, "k").structure()["mlp"]
+    assert st == {"hidden": 16, "activation": "gelu_erf"}
+    assert set(m.layer(1, "k").tensors()) == {"W", "mlp.up", "mlp.b1", "mlp.down"}
+    assert m.layer(1, "k").mlp.depth == 1      # type: ignore[union-attr]
+
+
+def test_mid_without_b2_refused() -> None:
+    with pytest.raises(ValueError):
+        MlpResidual(up=torch.zeros(3, 4), b1=torch.zeros(4), down=torch.zeros(4, 2), activation="gelu_erf",
+                    mid=torch.zeros(4, 4))
+
+
+def test_old_run_keys_unchanged(monkeypatch: pytest.MonkeyPatch) -> None:
+    from kvt.fit import config_context, fit_inputs
+
+    if not (REAL_HOT and (Path(REAL_HOT) / "data").is_dir()):
+        pytest.skip("run keys need the stage-1/2 data pins on a real hot root (pod)")
+    monkeypatch.setenv("KVT_HOT", REAL_HOT)
+    want = {"sup1k_s2_tok": "bde6c40991a72115", "sup1k_s2_tok_aout16": "b55ef7cc8cb0a58b",
+            "sup1k_s1_tok": "8c0caac26d6ecfb6"}
+    for name, key in want.items():
+        assert fit_inputs(config_context((PAIR,), (name,)), PAIR, name).run_key == key, name
+    new = fit_inputs(config_context((PAIR,), ("sup1k_s2_tok_rmlp16",)), PAIR, "sup1k_s2_tok_rmlp16")
+    assert new.run_key not in want.values()
+    assert new.method.stage2.recon_mlp is not None and new.method.stage2.recon_mlp.hidden == 4096

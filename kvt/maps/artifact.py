@@ -52,12 +52,15 @@ def _fp32_bytes(t: Tensor) -> memoryview:
 
 @dataclass(frozen=True)
 class MlpResidual:
-    """Non-linear residual ``act(x_c @ up + b1) @ down`` with x_c = x - x_mean[0]; all fp32."""
+    """Non-linear residual ``act(x_c @ up + b1) @ down`` with x_c = x - x_mean[0]; with ``mid`` / ``b2`` a second
+    hidden layer ``act(h @ mid + b2)``; all fp32."""
 
     up: Tensor
     b1: Tensor
     down: Tensor
     activation: Activation
+    mid: Tensor | None = None
+    b2: Tensor | None = None
 
     def __post_init__(self) -> None:
         _check(self.activation in get_args(Activation), f"unknown mlp activation {self.activation!r}")
@@ -65,15 +68,28 @@ class MlpResidual:
         _check(self.b1.shape[0] == self.up.shape[1] == self.down.shape[0],
                f"mlp: hidden sizes disagree (up {tuple(self.up.shape)}, b1 {tuple(self.b1.shape)}, "
                f"down {tuple(self.down.shape)})")
+        _check((self.mid is None) == (self.b2 is None), "mlp: mid and b2 come together")
+        if self.mid is not None:
+            h = self.hidden
+            _check(tuple(self.mid.shape) == (h, h) and tuple(self.b2.shape) == (h,),   # type: ignore[union-attr]
+                   f"mlp: mid / b2 must be [{h}, {h}] / [{h}]")
 
     @property
     def hidden(self) -> int:
         return int(self.up.shape[1])
 
+    @property
+    def depth(self) -> int:
+        return 1 if self.mid is None else 2
+
     def __call__(self, x_c: Tensor, dtype: torch.dtype) -> Tensor:
-        """``act(x_c @ up + b1) @ down`` in ``dtype`` on x_c's device."""
+        """``act(x_c @ up + b1)`` (then ``act(h @ mid + b2)``) ``@ down`` in ``dtype`` on x_c's device."""
         up, b1, down = (t.to(x_c.device, dtype) for t in (self.up, self.b1, self.down))
-        return _activate(x_c @ up + b1, self.activation) @ down
+        h = _activate(x_c @ up + b1, self.activation)
+        if self.mid is not None:
+            h = _activate(h @ self.mid.to(x_c.device, dtype) + self.b2.to(x_c.device, dtype),   # type: ignore[union-attr]
+                          self.activation)
+        return h @ down
 
 
 @dataclass(frozen=True)
@@ -166,10 +182,13 @@ class SlotLayerMap:
                        y_mean=None if self.y_mean is None else own(self.y_mean[cols]), mlp=mlp)
 
     def tensors(self) -> dict[str, Tensor]:
-        """The present tensors by file suffix, in digest order (W, x_mean, y_mean, mlp.up, mlp.b1, mlp.down)."""
+        """The present tensors by file suffix, in digest order (W, x_mean, y_mean, mlp.up, mlp.b1, mlp.down[, mlp.mid,
+        mlp.b2])."""
         out = {"W": self.W, "x_mean": self.x_mean, "y_mean": self.y_mean}
         if self.mlp is not None:
             out.update({"mlp.up": self.mlp.up, "mlp.b1": self.mlp.b1, "mlp.down": self.mlp.down})
+            if self.mlp.mid is not None:
+                out.update({"mlp.mid": self.mlp.mid, "mlp.b2": self.mlp.b2})
         return {k: t for k, t in out.items() if t is not None}
 
     def structure(self) -> dict[str, object]:
@@ -181,7 +200,8 @@ class SlotLayerMap:
             "d_in": self.d_in, "d_out": self.d_out,
             "x_mean_groups": None if self.x_mean is None else int(self.x_mean.shape[0]),
             "y_mean": self.y_mean is not None,
-            "mlp": None if self.mlp is None else {"hidden": self.mlp.hidden, "activation": self.mlp.activation},
+            "mlp": None if self.mlp is None else {"hidden": self.mlp.hidden, "activation": self.mlp.activation,
+                                                  **({"depth": 2} if self.mlp.mid is not None else {})},
         }
 
 
@@ -291,7 +311,8 @@ class SlotMap:
             def mv(t: Tensor | None) -> Tensor | None:
                 return None if t is None else t.to(dev, dtype)
 
-            mlp = None if m.mlp is None else replace(m.mlp, up=mv(m.mlp.up), b1=mv(m.mlp.b1), down=mv(m.mlp.down))
+            mlp = None if m.mlp is None else replace(m.mlp, up=mv(m.mlp.up), b1=mv(m.mlp.b1), down=mv(m.mlp.down),
+                                                     mid=mv(m.mlp.mid), b2=mv(m.mlp.b2))
             return replace(m, W=mv(m.W), x_mean=mv(m.x_mean), y_mean=mv(m.y_mean), mlp=mlp)
 
         return replace(self, layers=tuple(place(m) for m in self.layers))
@@ -325,8 +346,10 @@ class SlotMap:
             base = f"L{st['target_layer']}.{st['target_slot']}"
             mlp = None
             if st["mlp"] is not None:
+                deep = st["mlp"].get("depth", 1) == 2
                 mlp = MlpResidual(up=take(f"{base}.mlp.up"), b1=take(f"{base}.mlp.b1"), down=take(f"{base}.mlp.down"),
-                                  activation=st["mlp"]["activation"])
+                                  activation=st["mlp"]["activation"], mid=take(f"{base}.mlp.mid") if deep else None,
+                                  b2=take(f"{base}.mlp.b2") if deep else None)
             m = SlotLayerMap(target_layer=int(st["target_layer"]), target_slot=st["target_slot"],
                              inputs=tuple((int(a), str(b)) for a, b in st["inputs"]), heads=int(st["heads"]),
                              W=take(f"{base}.W"),
