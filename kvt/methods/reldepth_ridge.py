@@ -643,7 +643,22 @@ class ReldepthRidge:
             ctx.log(f"reldepth_ridge nu={cfg.nu}: solve restored from {s.parked}")
         got = heldout_pass(s.maps(ctx), ctx, tag="base", nll=False) if ctx.docs().select else {}
         keep, rec, _ = _choose(s, got, ctx)
-        return s.map(ctx, keep), rec
+        out = s.map(ctx, keep)
+        if cfg.attn_refine is not None:
+            out, rec["attn_refine"] = _attn_refine(out, cfg, ctx)
+        return out, rec
+
+
+def _attn_refine(base: SlotMap, cfg: ReldepthRidgeConfig, ctx: Stage1Context) -> tuple[SlotMap, dict[str, object]]:
+    """``base`` with its attention k / v refined for attention output (:mod:`kvt.methods.attn_refine`)."""
+    from kvt.methods import attn_refine
+
+    r = cfg.attn_refine
+    assert r is not None
+    src, tgt = ctx.models()
+    docs = ctx.docs()
+    return attn_refine.run(base, r, src, tgt, [d.ids for d in list(docs.train)[:r.n_docs]],
+                           [d.ids for d in list(docs.select)[:r.n_heldout]], chunk=8192, log=ctx.log)
 
 
 @dataclass(frozen=True)

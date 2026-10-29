@@ -511,6 +511,31 @@ class DocSetConfig(_Config):
 
 
 @config_dataclass
+class AttnRefineConfig(_Config):
+    """Stage-1 attention-output refinement of the receiver's attention slots ``k`` / ``v``
+    (:mod:`kvt.methods.attn_refine`): from the ridge W, Adam on delta-W minimises per attention layer the relative MSE of
+    ``softmax(q K_hat^T * scale) V_hat`` against the receiver's native attention output (pre-gate) under its own
+    native queries, at ``queries_per_doc`` positions per doc stratified over ``[query_min, L)``. Train docs = the first
+    ``n_docs`` stage-1 train docs, held-out = the first ``n_heldout`` select docs; the epoch (0 = the ridge) with the
+    lowest mean held-out loss is kept (``patience`` epochs without a new best stop)."""
+
+    n_docs: int = 32
+    n_heldout: int = 4
+    queries_per_doc: int = 512
+    query_min: int = 1024
+    epochs_max: int = 6
+    patience: int = 2
+    lr: float = 3e-4
+    weight_decay_to_init: float = 0.0
+    seed: int = 0
+
+    def _check(self) -> None:
+        self._require(self.n_docs >= 1 and self.n_heldout >= 1 and self.queries_per_doc >= 1 and self.query_min >= 0
+                      and self.epochs_max >= 1 and self.patience >= 1 and self.lr > 0
+                      and self.weight_decay_to_init >= 0, f"bad attn_refine {self}")
+
+
+@config_dataclass
 class ReldepthRidgeConfig(_Config):
     """KVLingo stage 1: target layer t ridge-regresses on the ``nu`` source layers of its ``band`` (nearest relative
     depth t*(S-1)/(T-1) by default), with optional intercept, ``k_gain`` and ``token_features``. New fields are
@@ -538,6 +563,9 @@ class ReldepthRidgeConfig(_Config):
     """Per target-slot band width overriding ``nu`` for the named slots, in the same units (blocks for a hybrid
     layer-type group, layers otherwise); e.g. ``{k = 8, v = 8}`` widens only the attention slots. None = ``nu`` for
     every slot."""
+    attn_refine: AttnRefineConfig | None = field(default=None, metadata=KEY_NEUTRAL)
+    """After the ridge, refine the attention slots ``k`` / ``v`` jointly for attention output under the receiver's
+    native queries (:class:`AttnRefineConfig`); None = the ridge map."""
 
     def _check(self) -> None:
         self._require(self.nu >= 1 and self.lam > 0, "nu >= 1, lam > 0")

@@ -1,0 +1,21 @@
+# Improve round 4: Qwen3.5-4B -> Qwen3.8-27B, stage 1 only. sup1k_s1_tok_aout = sup1k_s1_tok with the 16 receiver
+# attention slots (k, v) refined jointly for attention output (softmax(q K^T / sqrt d) V under the receiver's native
+# queries; stage1.attn_refine), from the ridge W; DeltaNet slots bit-identical to s1. The map is written by
+# scripts/improve_r4_refine.py (W0 = the s1 map, no stats pass, no ridge re-solve); this pipeline runs its eval only.
+# Baseline: round-1 rows of map:sup1k_s1_tok on the same 60 screen-20 gsminf@on items (f736244ba34240e3), reused.
+evals = ["gsminf"]
+think = ["on"]
+pass = "screen"
+screen_n = 20      # per bucket (0-16k / 16k-64k / 64k+)
+allow_paid = true   # plan check only (pair item walk reads the receiver endpoint); no native arm, 0 paid steps
+
+[[jobs]]
+pair = "qwen3.5-4b__qwen3.8-27b"
+maps = ["sup1k_s1_tok_aout"]
+arms = ["map:sup1k_s1_tok_aout"]
+
+[speed]
+moments_device = "cpu"
+prefill_chunk = 8192
+moments_checkpoint_docs = 1000
+moments_batch_docs = 8
