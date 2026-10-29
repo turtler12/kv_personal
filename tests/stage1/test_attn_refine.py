@@ -85,9 +85,17 @@ def test_refine_lowers_heldout_loss_from_a_perturbed_ridge() -> None:
 
 
 def test_unset_is_key_neutral_and_set_changes_the_stage1_config() -> None:
-    pair = load_pair(PAIR)
+    pair = load_pair(PAIR, maps=("sup1k_s1_tok", "sup1k_s1_tok_aout"))
     s1, aout = pair.maps["sup1k_s1_tok"].method.stage1, pair.maps["sup1k_s1_tok_aout"].method.stage1
     assert s1.attn_refine is None and "attn_refine" not in plain(s1)
     assert aout.attn_refine is not None and aout.attn_refine.queries_per_doc == 512
     assert plain(aout)["attn_refine"]["lr"] == 3e-4
     assert {k: v for k, v in plain(aout).items() if k != "attn_refine"} == plain(s1)
+
+
+def test_run_keys() -> None:
+    from kvt.fit import config_context, fit_inputs
+
+    ctx = config_context((PAIR,), ("sup1k_s1_tok", "sup1k_s1_tok_aout"))
+    assert fit_inputs(ctx, PAIR, "sup1k_s1_tok").run_key == "8c0caac26d6ecfb6"
+    assert fit_inputs(ctx, PAIR, "sup1k_s1_tok_aout").run_key == "22f7ae6ece1ccfa7"

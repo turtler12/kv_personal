@@ -287,7 +287,7 @@ def refine(layers: Sequence[LayerMaps], train: Sequence[DocData], held: Sequence
                 opt[l].zero_grad(set_to_none=True)
                 loss.backward()
                 opt[l].step()
-                tr[l] += float(loss)
+                tr[l] += float(loss.detach())
                 del Xk, Xv, loss
         tr = {l: v / len(train) for l, v in tr.items()}
         h = held_loss(True)
