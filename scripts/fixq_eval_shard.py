@@ -9,10 +9,12 @@ Rows land in ``<result>.shard<i>.jsonl`` next to the unsharded RowLog (readers u
 from __future__ import annotations
 
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 
 def main() -> int:
+    from kvt.config.schema import FrozenMap
     from kvt.pipeline.ledger import Ledger
     from kvt.pipeline.runner import planned
     from kvt.pipeline.steps import _rank_context, release_arm
@@ -21,7 +23,7 @@ def main() -> int:
     p = planned(pipeline, None)
     node = p.node(key)
     assert node is not None and node.key.kind == "eval", key
-    node.spec.args["shard"] = [i, n]
+    node.spec = replace(node.spec, args=FrozenMap({**node.spec.args, "shard": (i, n)}))
     node._body = None
     body = node.body()
     print(f"{key}: shard {i}/{n}: {len(body.wanted())} items -> {body.outputs()}", flush=True)
