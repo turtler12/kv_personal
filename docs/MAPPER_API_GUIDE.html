@@ -1,0 +1,86 @@
+<!doctype html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fine-tuned Mapper API — User Guide</title>
+<style>
+ body { font: 16px/1.6 -apple-system, "Segoe UI", sans-serif; color: #1a1a1a; max-width: 860px; margin: 2rem auto 6rem; padding: 0 1.2rem; }
+ h1 { font-size: 1.9rem; border-bottom: 2px solid #0072B2; padding-bottom: .4rem; }
+ h2 { font-size: 1.35rem; margin-top: 2.2rem; color: #0b3954; }
+ code { background: #f2f6f9; border: 1px solid #dde7ee; border-radius: 4px; padding: .08rem .35rem; font-size: .88em; }
+ pre { background: #0b2432; color: #e8f1f8; border-radius: 8px; padding: 1rem 1.2rem; overflow-x: auto; }
+ pre code { background: none; border: none; color: inherit; padding: 0; }
+ table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: .93em; }
+ th, td { border: 1px solid #d7e1e8; padding: .45rem .7rem; text-align: left; vertical-align: top; }
+ th { background: #eef4f8; }
+ tr:nth-child(even) td { background: #fafcfe; }
+ hr { border: none; border-top: 1px solid #d7e1e8; margin: 2rem 0; }
+ strong { color: #0b3954; }
+</style></head><body>
+<h1>Fine-tuned Mapper API: end-to-end user guide</h1>
+<p>Train a <strong>task-specific KV-cache mapper</strong> on your own documents and questions, then answer questions at big-model quality while only the small model ever reads your documents.</p>
+<p><strong>Production model pair: Qwen3.5-4B (reader) → Qwen3.8-27B (answerer).</strong> The 4B prefills your document, the trained mapper converts its KV cache into the 27B's representation, and the 27B writes the answer without re-reading the document. Measured results on this pair (n=100, 95% CI):</p>
+<table><thead><tr><th>Benchmark</th><th>4B alone</th><th><strong>Your mapper</strong></th><th>27B native</th></tr></thead><tbody><tr><td>QuALITY (long stories)</td><td>0.850</td><td><strong>0.900</strong></td><td>0.900</td></tr><tr><td>BAMBOO PaperQA (papers)</td><td>0.857</td><td><strong>0.881</strong></td><td>0.869</td></tr><tr><td>MATH-500</td><td>0.930</td><td>0.900</td><td>0.960</td></tr><tr><td>QMSum (meetings, judge)</td><td>0.440</td><td>0.424</td><td>0.497</td></tr></tbody></table>
+<p>Mappers pay off most when your task has <strong>long, domain-specific documents</strong> (stories, contracts, papers, patient records, codebases) — exactly where small models fall behind and big-model prefill is most expensive.</p>
+<hr>
+<h2>0. What you need</h2>
+<table><thead><tr><th>Requirement</th><th>Detail</th></tr></thead><tbody><tr><td>API key</td><td><code>kvt_sk_...</code>, issued by your operator (shown once; revocable)</td></tr><tr><td>Data</td><td>One JSONL file: questions over your documents (format below)</td></tr><tr><td>Scale</td><td>Recommended ≥ 1,000 questions over ≥ 50 documents; ≥ 150 questions minimum</td></tr><tr><td>Doc length</td><td>Up to ~32k tokens per document works today; &gt;100k-token docs are not yet supported</td></tr><tr><td>Labels</td><td>Optional. <code>reference</code> answers are used <strong>only for your benchmark report</strong>, never for training</td></tr></tbody></table>
+<p>Nothing else: no GPUs, no model weights, no training configs.</p>
+<h2>1. Format your data</h2>
+<p>One JSON object per line (<code>data.jsonl</code>):</p>
+<pre><code>{&quot;id&quot;: &quot;q-0017&quot;,
+ &quot;group_id&quot;: &quot;contract-07&quot;,
+ &quot;context&quot;: &quot;&lt;the full document text&gt;&quot;,
+ &quot;query&quot;: &quot;Can the supplier terminate without cause? Answer Yes or No.&quot;,
+ &quot;reference&quot;: &quot;No&quot;}</code></pre>
+<table><thead><tr><th>Field</th><th>Required</th><th>Meaning</th></tr></thead><tbody><tr><td><code>id</code></td><td>yes</td><td>Unique per row</td></tr><tr><td><code>group_id</code></td><td>yes</td><td>The document this question is about. Every row with the same <code>group_id</code> must carry the <strong>identical</strong> <code>context</code>. Splits are group-disjoint: a held-out question's document is never trained on</td></tr><tr><td><code>context</code></td><td>yes</td><td>Full document text (repeated per question of that document)</td></tr><tr><td><code>query</code></td><td>yes</td><td>The question. Include answer-format instructions here ("Answer with the exact phrase...") — they become part of the task</td></tr><tr><td><code>reference</code></td><td>no</td><td>Gold answer, for scoring your benchmark report only</td></tr><tr><td><code>metadata</code></td><td>no</td><td>Free-form JSON, carried through untouched</td></tr></tbody></table>
+<p>Rules the validator enforces: unique ids, non-empty <code>group_id</code>/<code>context</code>/<code>query</code>, one context per group, no blank lines.</p>
+<h2>2. Create your project</h2>
+<pre><code>export KVT_API_KEY=kvt_sk_...
+BASE=https://&lt;your-deployment&gt;/v1</code></pre>
+<pre><code>curl -X POST $BASE/projects \
+  -H &quot;Authorization: Bearer $KVT_API_KEY&quot; -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;project&quot;: &quot;support-bot&quot;, &quot;data_path&quot;: &quot;/uploads/data.jsonl&quot;}&#x27;
+# -&gt; {&quot;status&quot;: {&quot;stage&quot;: &quot;ingested&quot;, &quot;bench&quot;: &quot;user_support_bot&quot;, ...}}</code></pre>
+<p>(Small datasets can be sent inline as <code>"rows": [...]</code> instead of <code>data_path</code>.)</p>
+<p>CLI equivalent of every call in this guide: <code>python -m kvt task-service create-project|prepare|train|evaluate|package|generate|status|usage --root &lt;svc&gt; --project support-bot ...</code></p>
+<h2>3. Prepare: validate + split</h2>
+<pre><code>curl -X POST $BASE/projects/support-bot/prepare \
+  -H &quot;Authorization: Bearer $KVT_API_KEY&quot; -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;test_size&quot;: 100}&#x27;</code></pre>
+<p>Reserves <strong>exactly 100 held-out questions using whole documents</strong> (your final benchmark; these documents are excluded from all training), splits the rest into train/validation, records the dataset hash, and publishes the task data. Fails loudly if 100 can't be reserved with whole groups — vary questions per document rather than padding.</p>
+<h2>4. Train</h2>
+<pre><code>curl -X POST $BASE/projects/support-bot/train \
+  -H &quot;Authorization: Bearer $KVT_API_KEY&quot;</code></pre>
+<p>What happens (no input needed, ~2–6 h on a 4×H100 host):</p>
+<ol><li><strong>Stage 1</strong> — the 4B and 27B both read your training documents; a closed-form ridge map is fitted between their caches.</li><li><strong>Teacher traces</strong> — the 27B answers up to 1,280 of your training questions itself; these are the training targets (your <code>reference</code> labels are not used).</li><li><strong>Stage 2</strong> — a rank-16 adapter is trained by KL to those answers, with early stopping on a held-out validation split.</li></ol>
+<p>Poll <code>GET $BASE/projects/support-bot</code> until <code>"stage": "trained"</code>.</p>
+<h2>5. Evaluate: your benchmark report</h2>
+<pre><code>curl -X POST $BASE/projects/support-bot/evaluate \
+  -H &quot;Authorization: Bearer $KVT_API_KEY&quot; -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;n&quot;: 100}&#x27;</code></pre>
+<p>Runs all four arms on your 100 held-out questions — 4B alone, generic mapper, <strong>your mapper</strong>, 27B native — scores them identically, and returns per-arm accuracy with 95% document-grouped bootstrap CIs, paired deltas, and "gap closed" (how much of the 4B→27B gap your mapper recovers). Also written to the project as <code>reports/evaluation.{json,md}</code>.</p>
+<p>Accept when: <code>task_map</code> ≥ <code>big_native</code> − 0.03, or gap-closed CI excludes 0.5.</p>
+<h2>6. Use it</h2>
+<p><strong>Hosted inference</strong> (document + question per call):</p>
+<pre><code>curl -X POST $BASE/projects/support-bot/generate \
+  -H &quot;Authorization: Bearer $KVT_API_KEY&quot; -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;context&quot;: &quot;&lt;document&gt;&quot;, &quot;query&quot;: &quot;&lt;question&gt;&quot;, &quot;max_new&quot;: 512}&#x27;
+# -&gt; {&quot;answer&quot;: &quot;...&quot;}</code></pre>
+<p><strong>Or take the artifact</strong> and run it in your own stack:</p>
+<pre><code>curl -X POST $BASE/projects/support-bot/package -H &quot;Authorization: Bearer $KVT_API_KEY&quot;
+# -&gt; {&quot;package&quot;: &quot;.../package&quot;}   (mapper.safetensors + SHA-256 manifest + configs)</code></pre>
+<pre><code>from kvt.task_sdk import TaskAdapterProject
+answer = TaskAdapterProject.generate_from_package(
+    &quot;package/&quot;, context=document, query=question, device=&quot;cuda:0&quot;)</code></pre>
+<p>The package is self-contained and verified by hash; it needs only the two base models and the <code>kvt</code> library.</p>
+<h2>7. Account</h2>
+<p><code>GET $BASE/usage</code> returns your append-only metered log (every create / prepare / train / evaluate / generate call). Quotas: 8 projects and 24 training runs per day per key by default. Keys are salted-SHA-256 at rest, compared in constant time, and revocable; customers are filesystem-isolated.</p>
+<h2>8. Troubleshooting</h2>
+<table><thead><tr><th>Symptom</th><th>Cause / fix</th></tr></thead><tbody><tr><td><code>cannot reserve exactly 100 items using whole groups</code></td><td>Question counts per document are too uniform; vary them or change <code>test_size</code></td></tr><tr><td><code>group X has multiple contexts</code></td><td>Same <code>group_id</code> used for different documents; make ids per-document</td></tr><tr><td>Train OOM on stage 1</td><td>Documents too long (&gt;32k tokens, or &gt;100k-char outliers); trim or split them</td></tr><tr><td><code>task_map</code> ≈ <code>small_native</code> on your report</td><td>Context may be too short to matter (see MATH-500 row above), or too few training questions; add data</td></tr><tr><td>401 / 429</td><td>Bad or revoked key / quota exhausted; ask your operator</td></tr></tbody></table>
+<h2>9. Honest limits</h2>
+<ul><li>Quality is <strong>task-specific by design</strong>: the mapper matches the 27B on the</li></ul>
+<p>  trained distribution, not on unrelated tasks.</p>
+<ul><li>Short-context tasks gain little (the generic mapper or the 4B alone is</li></ul>
+<p>  already close to the 27B there).</p>
+<ul><li>Very long documents (100k+ tokens) OOM in stage-1 capture on 80 GB GPUs today.</li><li>Train/evaluate/generate run inline in the reference server; put it behind a</li></ul>
+<p>  queue for multi-tenant production.</p>
+</body></html>
