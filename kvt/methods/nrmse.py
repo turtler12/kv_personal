@@ -58,6 +58,10 @@ class Heldout:
                    st["invalid"])  # type: ignore[arg-type]
 
 
+RESIDENT_RESERVE = 24 << 30
+"""Device bytes the held-out pass keeps free beside resident maps (prefill pieces, the products)."""
+
+
 def _strided(slots: Slots, stride: int, length: int | None = None) -> Slots:
     return {s: [None if t is None else t[:, :length:stride] for t in per] for s, per in slots.items()}
 
@@ -147,7 +151,7 @@ def _run(maps: Mapping[str, SlotMap], ctx: Stage1Context, out: dict[str, Heldout
     reads = {sl for m in maps.values() for lm in m.layers for _, sl in lm.inputs}       # slots the maps read / write
     writes = {lm.target_slot for m in maps.values() for lm in m.layers}
     # resident: every map on the device once; else maps move one layer at a time and references wait on the host
-    resident = need <= 0.5 * free_bytes(dev)
+    resident = need <= max(0.5 * free_bytes(dev), free_bytes(dev) - RESIDENT_RESERVE)
     on_dev = {k: m.to(dev) for k, m in maps.items()} if resident else dict(maps)
     s_look, t_look = Lookup(src, 1 if nll else stride), Lookup(tgt, stride)   # the boundary NLL maps every token
     chunk = capture_chunk([src, tgt], (1, max(len(docs.select[i].ids) for i in todo)), stride,
