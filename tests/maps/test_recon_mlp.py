@@ -99,3 +99,28 @@ def test_recon_docs_fields_key_neutral_at_default() -> None:
     assert '"docs":"stage1"' in g and "es_row_frac" in g
     with pytest.raises(ConfigError):
         ReconMlpConfig(es_row_frac=0.0)
+
+
+def test_slot_gain_key_neutral_and_new_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    from kvt.config.keys import canonical_json as canonical
+    from kvt.config.schema import ConfigError, SlotGainConfig
+    from kvt.fit import config_context, fit_inputs
+
+    with pytest.raises(ConfigError):
+        SlotGainConfig(clip=(2.0, 1.0))
+    if not (REAL_HOT and (Path(REAL_HOT) / "data").is_dir()):
+        pytest.skip("run keys need the stage-1/2 data pins on a real hot root (pod)")
+    monkeypatch.setenv("KVT_HOT", REAL_HOT)
+    want = {"sup1k_s2_tok": "bde6c40991a72115", "sup1k_s2_tok_aout16": "b55ef7cc8cb0a58b",
+            "sup1k_s1_tok": "8c0caac26d6ecfb6", "sup1k_s2_tok_rmlp16": RMLP16,
+            "sup1k_s2_tok_rmlp16g": "94d79659e7b4bb9b", "sup1k_s2_tok_rlin16g": "fa881dc32640683e"}
+    for name, key in want.items():
+        fi = fit_inputs(config_context((PAIR,), (name,)), PAIR, name)
+        assert fi.run_key == key, name
+        assert "slot_gain" not in canonical(fi.method)
+    kcg = fit_inputs(config_context((PAIR,), ("sup1k_s2_tok_kcg16",)), PAIR, "sup1k_s2_tok_kcg16")
+    assert kcg.run_key not in want.values()
+    sg = kcg.method.stage2.slot_gain
+    assert sg is not None and (sg.slot, sg.layers, sg.rule, tuple(sg.clip), sg.docs) == (
+        "k", "attn", "centered_spread", (1.0, 4.0), "stage1")
+    assert kcg.method.stage2.recon_mlp is None

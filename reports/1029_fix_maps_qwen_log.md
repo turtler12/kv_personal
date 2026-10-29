@@ -767,3 +767,32 @@ UTC). GPUs 0, 1 free at the end; no fixq process left.
   `rmlp/mlp_g{0,1}.pt`, `rmlp/lin_g{0,1}.pt` (ridge dW), `rmlp/sink_rank{0,1}.json`, launch scripts (run, chain,
   chain2, eval, gate, score, table). Captures `rmlp/cap/` (206 GB, recomputable in 13 min): safe to delete for disk.
 * Logs `/root/kvt/logs/fixq_r5g_*.log`.
+
+## Round 6: a GENERIC-calibrated centered per-head key de-shrink on the s2 map (no retraining)
+
+**Hypothesis (steer 23:45, MAP_LESSONS P15).** s2's attention keys are spread-shrunk in their token-specific
+(centered) part. Restoring the native centered spread per (layer, kv head), without moving the mean (so mapped-context
+logits are not raised against the unscaled native head rows, which is how tau failed in R4), sharpens retrieval among
+mapped positions enough to lift gsminf. Competing prediction (R3 / R4: ranking is wrong, top-32 overlap .21; stage 2's
+KL already sits at its gain optimum; P14): any post-hoc key de-shrink ties or hurts.
+
+**Knob (one).** On the k slot of the 16 Qwen3.8-27B full-attention layers (3, 7, ..., 63), per (layer l, kv head h):
+`y' = m_hat + gamma_lh (y_hat - m_hat)`, `gamma_lh = sqrt(E|k_nat - mu_nat|^2 / E|y_hat - m_hat|^2)` clipped to
+[1, 4] (= reldepth_ridge K_GAIN_CLIP). y_hat = s2's mapped k (fp32 apply), m_hat its per-head mean. Folded into the map
+(W[:, head h] *= gamma; y_mean[head h] = gamma * y_mean_old + (1 - gamma) m_hat_h, y_mean_old = 0): zero inference
+cost, receiver unchanged. V, every DeltaNet slot and the other slot maps are bit-identical to s2. Map
+`sup1k_s2_tok_kcg16`.
+* GENERIC: gamma, m_hat, mu_nat come only from the R5g captures of the canonical stage-1 DocSet 87b9756f8d5244db
+  (200 train docs, a seeded quarter of rows, sink row dropped); the 32 select docs are used only for the report. No
+  eval-benchmark data enters any parameter.
+* Held fixed: s2's W direction and every other slot map; V; reason4 gsminf@on protocol (thinking on, budget_first
+  16384, no retry, seed 0, loop stop, no presence penalty); HF continuous engine with [speed] as in R3-R5; the same 60
+  screen-20 items; 2 shards on GPUs 0, 1. Control: the existing s2 rows cf78246b4417fa90 (.167), no re-run.
+
+**Pre-registered readings (written before any number).**
+* WIN (kcg16 - s2 >= +.10, CI lower bound > 0): the centered temperature is a real, free lever on Qwen. Next: fold it
+  into stage 2 (gain trained jointly, or partial Recolor S^alpha + KL).
+* TIE (CI spans 0): de-shrink alone is not the lever; next is partial Recolor + stage-2 KL.
+* LOSS (CI upper bound < 0): P15's temperature fix is falsified post hoc for Qwen; any de-shrink must be learned jointly
+  with KL.
+* If the spread diagnostic shows every gamma in [1, 1.03] after the clip, the arm equals s2: report and do not evaluate.

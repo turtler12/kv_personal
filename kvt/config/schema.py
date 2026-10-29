@@ -901,6 +901,25 @@ class ReconMlpConfig(_Config):
 
 
 @config_dataclass
+class SlotGainConfig(_Config):
+    """After stage 2, a per-(layer, kv head) centered gain on one slot map of ``layers``, folded into W / y_mean:
+    y' = m + gamma (y - m), gamma = sqrt(native centered spread / mapped centered spread) clipped to ``clip``, means
+    and spreads from the map's own stage-1 DocSet train docs (``scripts/fixq_kgain.py``)."""
+
+    layers: Literal["attn"] = "attn"
+    slot: Literal["k", "v"] = "k"
+    rule: Literal["centered_spread"] = "centered_spread"
+    clip: tuple[float, float] = (1.0, 4.0)
+    docs: Literal["stage1"] = "stage1"
+    row_frac: float = 0.25
+    seed: int = 1
+
+    def _check(self) -> None:
+        self._require(len(self.clip) == 2 and 0 < self.clip[0] <= self.clip[1] and 0 < self.row_frac <= 1,
+                      f"bad slot_gain {self}")
+
+
+@config_dataclass
 class KLDistillConfig(_Config):
     """KVLingo stage 2 (``kvt/train/loop.py``)."""
 
@@ -914,6 +933,8 @@ class KLDistillConfig(_Config):
     stop: StopConfig
     recon_mlp: ReconMlpConfig | None = field(default=None, metadata=KEY_NEUTRAL)
     """A residual MLP on the attention-slot maps fitted after stage 2 (:class:`ReconMlpConfig`); None = none."""
+    slot_gain: SlotGainConfig | None = field(default=None, metadata=KEY_NEUTRAL)
+    """A centered per-head gain on one attention slot fitted after stage 2 (:class:`SlotGainConfig`); None = none."""
 
     def _check(self) -> None:
         if isinstance(self.stop, EarlyStop):

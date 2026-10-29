@@ -108,6 +108,10 @@ override = { "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1", "stage2.r
 [maps.sup1k_s2_tok_rlin16g]      # control for rmlp16g: hidden = 0, the closed-form linear ridge refit toward W0 on the same
 preset = "kvlingo-32k"            # GENERIC rows (W = W0 + dW on the 32 attention slots, no MLP)
 override = { "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1", "stage2.recon_mlp" = { layers = "attn", hidden = 0, depth = 2, docs = "stage1", n_train_items = 200, n_es_items = 32, row_frac = 0.25, es_row_frac = 0.25, lr = 2e-4, batch = 4096, epochs_max = 8, seed = 1 } }
+[maps.sup1k_s2_tok_kcg16]         # vs sup1k_s2_tok: + stage2.slot_gain, a centered per-(layer, kv head) gain on the k slot of
+preset = "kvlingo-32k"            # the 16 attention layers folded into W / y_mean (scripts/fixq_kgain.py). GENERIC: gains and
+                                  # means from the canonical stage-1 DocSet 87b9756f8d5244db, 200 train docs fit, 32 select report
+override = { "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1", "stage2.slot_gain" = { layers = "attn", slot = "k", rule = "centered_spread", clip = [1.0, 4.0], docs = "stage1", row_frac = 0.25, seed = 1 } }
 # Reduced-rank ("MLA-like") targets: vs the pair's canonical recipe, attention K / V fit inside a rank-256 per-layer
 # basis of the receiver's own targets (RoPE dims full rank). r = 256 is a placeholder: the proxy picks r (OPEN, D87).
 [maps.sup1k_s2_tok_rank256]       # Qwen3.5 -> Qwen3.8; vs sup1k_s2_tok: + stage1.target_rank 256
