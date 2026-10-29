@@ -1261,9 +1261,13 @@ class JobConfig(_Config):
     n_all: int | None = None
     oracle_native: tuple[str, ...] = ()   # experiment-only: each map arm also runs as map:<name>+nat<slots> with
                                           # these receiver slots from the receiver's own prefill (ArmId.native_slots)
+    oracle_blend: float | None = None     # experiment-only, with oracle_native: those slots become
+                                          # native + e * (mapped - native) instead (ArmId.native_blend), 0 < e < 1
 
     def _check(self) -> None:
         self._require(len(set(self.oracle_native)) == len(self.oracle_native), "oracle_native: no duplicates")
+        self._require(self.oracle_blend is None or (bool(self.oracle_native) and 0 < self.oracle_blend < 1),
+                      "oracle_blend: needs oracle_native and 0 < e < 1")
         for what, v in (("evals", self.evals), ("think", self.think), ("arms", self.arms)):
             self._require(bool(v) and len(set(v)) == len(v), f"{what}: non-empty, no duplicates")
         for arm in self.arms:

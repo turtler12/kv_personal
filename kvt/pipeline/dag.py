@@ -847,6 +847,9 @@ class _Builder:
                     if arm.native_slots is not None:   # experiment-only oracle (keyed only when set)
                         planned_arm["native_slots"] = sorted(arm.native_slots)
                         args["native_slots"] = list(arm.native_slots)
+                    if arm.native_blend is not None:
+                        planned_arm["native_blend"] = arm.native_blend
+                        args["native_blend"] = arm.native_blend
                     out = self.result_out(spec, "eval", planned_arm, tgt)
                     args["tokens"], res = self.eval_size(kind, segs, spec, arm, n, pair)
                     loads = (src.name, tgt.name)

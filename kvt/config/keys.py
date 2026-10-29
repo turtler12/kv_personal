@@ -159,6 +159,8 @@ def arm_fields(arm: ArmId, models: Mapping[str, ModelSpec]) -> dict[str, object]
                                   "receiver": ident(arm.model), "map_dtype": arm.map_dtype, "native_head": True}
         if arm.native_slots is not None:   # experiment-only oracle; absent = every existing key unchanged
             out["native_slots"] = sorted(arm.native_slots)
+        if arm.native_blend is not None:   # likewise: absent = the full native splice's key unchanged
+            out["native_blend"] = arm.native_blend
         return out
     return {"kind": "control", "model": ident(arm.model), "ckpt": arm.ckpt_digest}
 

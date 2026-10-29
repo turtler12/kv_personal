@@ -73,3 +73,25 @@ def test_gemma_plain_map_key_unchanged(gemma_keys: dict) -> None:
 
 def test_gemma_layer_type_oracles_have_their_own_keys(gemma_keys: dict) -> None:
     assert len(set(gemma_keys.values())) == 3
+
+
+def test_blend_none_keeps_keys_and_blend_gets_its_own(keys: dict) -> None:
+    """``ArmId.native_blend`` (fixq round 2): unset keeps the natkv key; 0.5 gets a key and label of its own."""
+    ctx = config_context((PAIR,), ("sup1k_s1_tok",))
+    spec, pair = ctx.evals.evals["gsminf@on"], ctx.pairs[PAIR]
+    base = ArmId(kind="mapped", label="map:sup1k_s1_tok", model=pair.receiver, backend=BackendId(kind="hf"),
+                 source=pair.source, pair=PAIR, map_digest="238e90980ecc054f", map_dtype=spec.map_dtype,
+                 map_run_key="8c0caac26d6ecfb6")
+    kw = dict(spec=spec, bench_version=bench(spec.bench).version, items="eval",
+              sampling=ctx.models[pair.receiver].sampling, rules=ctx.rules)
+    slots = ("k", "v")
+    plain = replace(base, label=oracle_label(base.label, slots, None), native_slots=slots, native_blend=None)
+    half = replace(base, label=oracle_label(base.label, slots, 0.5), native_slots=slots, native_blend=0.5)
+    assert result_key(arm=arm_fields(plain, ctx.models), **kw) == "5466acbe3e36d7f6"
+    k_half = result_key(arm=arm_fields(half, ctx.models), **kw)
+    assert k_half not in set(keys.values())
+    assert half.label == "map:sup1k_s1_tok+natkv@e0.5" and half.entry == "sup1k_s1_tok"
+    with pytest.raises(ValueError):
+        replace(base, native_blend=0.5)          # a blend needs native slots
+    with pytest.raises(ValueError):
+        replace(half, native_blend=1.0)          # 0 < e < 1
