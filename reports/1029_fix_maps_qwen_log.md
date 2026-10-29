@@ -575,3 +575,195 @@ native row), so the arms are deployable.
   and `.scores/gsminf@v1.jsonl`; score copies under `/root/kvt-fixq-durable/results/...` (scratch durable root).
 * Smoke `/root/kvt/fixq/r4/smoke_tau.json`; analysis `/root/kvt/fixq/r4/analysis.txt`; launch script
   `/root/kvt/fixq/r4/run.sh`; logs `/root/kvt/logs/fixq_r4_*.log`.
+
+## Round 5 (R5g): the GENERIC nonlinear reconstruction ceiling on the 32 attention slots
+
+**Why GENERIC.** The first R5 (recon MLP trained on long gsminf@on eval-split prompts) was killed at 22:20 UTC under the
+hard rule: the map is always generic; no benchmark item or doc may enter a fitted parameter. Its numbers survive only
+as a diagnostic footnote below. This round re-runs the same MLP on the canonical stage-1 pool.
+
+**Hypothesis (user, 21:45).** The linear per-token map is the bottleneck in the retrieval slots. A universal nonlinear
+readout of the SAME per-token source features, trained on generic long docs, cuts the attention-slot k / v error enough
+to cross R2's knee (realized K NRMSE in L31-55 from ~.79 toward e.5's ~.40, which scored .467), and so lifts gsminf@on
+clearly above s2. Pre-registered readings: (a) gsminf jumps -> nonlinearity was missing; (b) NRMSE drops a lot but gsminf
+ties -> reconstruction is not sufficient; (c) realized L31-55 NRMSE stays far from ~.40 -> per-token inputs lack the
+information (next: R6, linear x conv taps, generic).
+
+**Knob (one).** The training-document source of the committed R5 recon MLP: in-domain gsminf prompts -> the canonical
+stage-1 DocSet that sup1k_s2_tok was fit on. Against the canonical map, the arm adds one thing: a residual MLP on the 32
+attention slots trained on generic stage-1 docs. Map `sup1k_s2_tok_rmlp16g` (run key 94d79659e7b4bb9b).
+* Each of the 32 slot maps (k, v of Qwen3.8-27B full-attention layers 3, 7, ..., 63) becomes `y = x W0 + MLP(x)`:
+  W0 = s2's own W, frozen; x = the slot's unchanged canonical input (2 source attention layers + tok block, d_in 7168,
+  no conv taps); MLP 7168 -> 4096 -> GELU -> 4096 -> GELU -> 1024, last layer zero-init (step 0 = s2).
+* Loss: pure slot-reconstruction MSE vs the receiver's native slot rows (relative to the per-slot centered variance),
+  no KL. Every other slot map bit-identical to s2.
+* Data: `fit_inputs(ctx, PAIR, "sup1k_s2_tok").docs` = pool:generic-mix-v4-qwen3.8, DocSet sha 87b9756f8d5244db
+  (asserted equal to the s2 record's docs_sha): 200 train docs (fit) and 32 select docs (early stop + held-out NRMSE),
+  32,768 tokens each, a seeded quarter of the rows each (train 1.64M rows, select 262k rows), position-0 sink row
+  dropped (h0 = 1). No benchmark item or doc enters any fitted parameter.
+* Code: `ReconMlpConfig.docs` ("bench" | "stage1") and `es_row_frac`, both KEY_NEUTRAL (old keys unchanged, asserted:
+  s2 bde6c40991a72115, aout16 b55ef7cc8cb0a58b, s1 8c0caac26d6ecfb6, rmlp16 5f1feb304075e19b); recipe
+  `[maps.sup1k_s2_tok_rmlp16g]`; `scripts/fixq_recon_mlp.py --docs stage1` (stage1_select, ROOT /root/kvt/fixq/r5g/rmlp,
+  `--save-linear`, `write --linear`); pipeline `configs/pipelines/fixq-r5g-qwen-rmlp.toml`. Linear control recipe
+  `sup1k_s2_tok_rlin16g` (recon_mlp hidden = 0: W = W0 + dW, ridge toward W0 on the same rows; key fa881dc32640683e).
+  Tests `tests/maps/test_recon_mlp.py` + `tests/evals/test_oracle_native_keys.py`: 17/17 on the pod.
+
+**Held fixed.** Base map s2 bde6c40991a72115 with frozen W0 and the other 480 slot maps untouched; MLP 2x4096 GELU,
+zero-init down; AdamW lr 2e-4, batch 4096, warmup 100, epochs_max 8, eval_every 250, patience 3, max 45 min; capture
+chunk 4096; reason4 gsminf@on (thinking on, budget_first 16384, no retry, seed 0, loop stop, no presence penalty), HF
+engine, [speed] as R3 / R4; the same 60 screen-20 items; baseline = the existing s2 rows cf78246b4417fa90 (no re-run).
+
+**Validity.**
+* Doc set: `stage1_select()` asserts 200 / 32 docs and DocSet sha 87b9756f8d5244db == the s2 record's `docs_sha`; all
+  docs 32,768 tokens; h0 = max(1, len(seq_prefix)) = 1. Doc ids saved in `/root/kvt/fixq/r5g/rmlp/items.json` (+ the
+  map record's `recon_mlp.train_items` / `es_items`, `docs` = "generic-mix-v4-qwen3.8 stage-1 DocSet 87b9756f8d5244db").
+* Capture smoke (`smoke --which 0`, gate prompt medium-16k-op08-03d55ae3aa75e0d8, ctx 9610): the capture path's s2
+  NRMSE equals gate_s2.json's to max |d| 5.8e-6 (bar 2e-3): PASS.
+* Write: digest reload OK; the 240 other slot maps (the map has 272: 32 attention + 240 DeltaNet / other) bit-identical
+  to s2; the 32 W0 identical (MLP) / W0 + dW exact (linear).
+* Eval build uses the MLP: the realized gate (`fixq_slot_gate.py --ref-check 1`, the eval's MappedPrefix path) shows
+  the spliced attention-slot rows = an independent fp64 `x W0 + MLP(x)` of the map to max rel 6.4e-3 of max |ref|
+  (max abs .32, bf16 apply of a 2-layer MLP); and realized NRMSE moves off s2's on every one of the 32 slots (table).
+* 60 / 60 items generated and scored (2 shards on GPUs 0, 1, 22:56-23:16 UTC).
+
+**Sink note.** Position-0 native rows (2 train docs per rank): |k_0| / mean |k_t| = .90-1.00 in every layer (no
+outsized sink key); |v_0| / mean |v_t| = .63-2.47 (largest in L27-51, ~1.9-2.5x). Row 0 is dropped from fit and
+select rows (h0 = 1), as planned.
+
+**Fit (b300, GPU 0 = layers 3-31, GPU 1 = 35-63).** Capture: 7.6M tokens through both models, 13 min (4.5 s / doc),
+train 1,638,400 rows, select 262,144 rows (caps 206 GB hot). MLP: 3,200 steps (the 8-epoch cap, ~114 s per group);
+group 0 still improving at the cap in layers 3-23 (best step = 3200), group 1 best at steps 1250-3200. Linear
+ridge refit (same rows, lambda on the select docs): ~80 s per group. MLP: 1.61 B params, 1.61 G MACs / token vs the
+whole base map's 10.40 G (+15%).
+
+**Per-layer NRMSE (uncentered / centered).** "select" = held-out on the 32 generic SELECT docs (a quarter of their
+rows); "gate" = realized on the 6 long gsminf gate prompts (8-49k, non-screen) through the eval build path. e.5 level =
+.5 x s2's realized NRMSE (R2's blend), the knee target.
+
+| layer | slot | select s2 | select lin | select MLP | gate s2 | gate s1 | gate e.5 level (u) | gate rmlp16g |
+|---|---|---|---|---|---|---|---|---|
+| 3 | k | 0.375/0.523 | 0.370/0.516 | 0.312/0.435 | 0.432/0.705 | 0.430/0.702 | 0.216 | 0.403/0.658 |
+| 3 | v | 0.556/0.625 | 0.534/0.600 | 0.470/0.527 | 0.657/0.779 | 0.645/0.764 | 0.329 | 0.621/0.735 |
+| 7 | k | 0.397/0.552 | 0.355/0.494 | 0.310/0.430 | 0.457/0.740 | 0.422/0.683 | 0.229 | 0.398/0.643 |
+| 7 | v | 0.533/0.567 | 0.505/0.538 | 0.451/0.480 | 0.624/0.738 | 0.600/0.710 | 0.312 | 0.581/0.688 |
+| 11 | k | 0.425/0.554 | 0.410/0.534 | 0.367/0.479 | 0.485/0.731 | 0.475/0.716 | 0.243 | 0.460/0.694 |
+| 11 | v | 0.558/0.588 | 0.543/0.572 | 0.498/0.524 | 0.675/0.774 | 0.667/0.765 | 0.338 | 0.652/0.748 |
+| 15 | k | 0.539/0.639 | 0.505/0.599 | 0.462/0.547 | 0.617/0.823 | 0.595/0.793 | 0.309 | 0.583/0.777 |
+| 15 | v | 0.653/0.677 | 0.615/0.637 | 0.566/0.586 | 0.799/0.902 | 0.760/0.858 | 0.399 | 0.736/0.832 |
+| 19 | k | 0.553/0.668 | 0.466/0.562 | 0.433/0.523 | 0.635/0.844 | 0.574/0.763 | 0.318 | 0.567/0.754 |
+| 19 | v | 0.628/0.650 | 0.599/0.620 | 0.560/0.580 | 0.744/0.818 | 0.711/0.782 | 0.372 | 0.703/0.772 |
+| 23 | k | 0.557/0.652 | 0.510/0.597 | 0.478/0.559 | 0.655/0.851 | 0.627/0.815 | 0.328 | 0.626/0.813 |
+| 23 | v | 0.692/0.713 | 0.677/0.697 | 0.641/0.660 | 0.820/0.904 | 0.807/0.890 | 0.410 | 0.802/0.884 |
+| 27 | k | 0.522/0.605 | 0.485/0.563 | 0.467/0.541 | 0.669/0.837 | 0.652/0.816 | 0.335 | 0.652/0.816 |
+| 27 | v | 0.603/0.647 | 0.582/0.625 | 0.562/0.603 | 0.739/0.854 | 0.720/0.834 | 0.369 | 0.725/0.839 |
+| 31 | k | 0.553/0.627 | 0.515/0.584 | 0.497/0.564 | 0.733/0.888 | 0.714/0.864 | 0.366 | 0.706/0.855 |
+| 31 | v | 0.676/0.708 | 0.657/0.688 | 0.635/0.666 | 0.802/0.901 | 0.785/0.881 | 0.401 | 0.781/0.876 |
+| 35 | k | 0.562/0.635 | 0.528/0.597 | 0.511/0.578 | 0.764/0.910 | 0.742/0.884 | 0.382 | 0.734/0.874 |
+| 35 | v | 0.699/0.726 | 0.681/0.707 | 0.660/0.685 | 0.822/0.904 | 0.810/0.891 | 0.411 | 0.804/0.884 |
+| 39 | k | 0.571/0.652 | 0.543/0.621 | 0.526/0.601 | 0.794/0.936 | 0.774/0.912 | 0.397 | 0.767/0.904 |
+| 39 | v | 0.727/0.758 | 0.708/0.739 | 0.683/0.713 | 0.868/0.966 | 0.851/0.947 | 0.434 | 0.836/0.931 |
+| 43 | k | 0.561/0.644 | 0.537/0.616 | 0.521/0.598 | 0.789/0.922 | 0.774/0.905 | 0.394 | 0.760/0.889 |
+| 43 | v | 0.676/0.721 | 0.657/0.700 | 0.637/0.679 | 0.826/0.935 | 0.814/0.921 | 0.413 | 0.799/0.904 |
+| 47 | k | 0.571/0.665 | 0.557/0.649 | 0.533/0.621 | 0.802/0.946 | 0.793/0.936 | 0.401 | 0.774/0.913 |
+| 47 | v | 0.761/0.793 | 0.738/0.769 | 0.706/0.736 | 0.903/0.983 | 0.888/0.966 | 0.452 | 0.872/0.949 |
+| 51 | k | 0.534/0.631 | 0.520/0.615 | 0.497/0.588 | 0.805/0.933 | 0.799/0.925 | 0.402 | 0.777/0.900 |
+| 51 | v | 0.628/0.653 | 0.619/0.644 | 0.583/0.606 | 0.853/0.919 | 0.850/0.917 | 0.426 | 0.820/0.884 |
+| 55 | k | 0.506/0.612 | 0.498/0.603 | 0.476/0.575 | 0.798/0.935 | 0.795/0.931 | 0.399 | 0.771/0.903 |
+| 55 | v | 0.596/0.631 | 0.586/0.621 | 0.541/0.574 | 0.831/0.883 | 0.828/0.880 | 0.416 | 0.787/0.836 |
+| 59 | k | 0.484/0.578 | 0.475/0.567 | 0.456/0.545 | 0.795/0.921 | 0.792/0.917 | 0.398 | 0.763/0.884 |
+| 59 | v | 0.496/0.605 | 0.489/0.597 | 0.459/0.560 | 0.736/0.843 | 0.734/0.841 | 0.368 | 0.699/0.801 |
+| 63 | k | 0.486/0.572 | 0.473/0.556 | 0.455/0.534 | 0.804/0.919 | 0.798/0.912 | 0.402 | 0.776/0.887 |
+| 63 | v | 0.300/0.655 | 0.281/0.615 | 0.269/0.589 | 0.435/0.938 | 0.424/0.915 | 0.218 | 0.414/0.892 |
+
+Band means (uncentered / centered), K and V:
+
+| band | select s2 | select lin | select MLP | gate s2 | gate s1 | gate rlin16g | gate rmlp16g | gate e.5 level |
+|---|---|---|---|---|---|---|---|---|
+| 3-27 K | .481 / .599 | .443 / .552 | .404 / .502 | .565 / .790 | .539 / .755 | .534 / .747 | .527 / .736 | .283 |
+| 3-27 V | .603 / .638 | .579 / .613 | .535 / .566 | .723 / .824 | .702 / .800 | .693 / .790 | .689 / .785 | .362 |
+| 31-55 K | .551 / .638 | .528 / .612 | .509 / .589 | .784 / .924 | .770 / .908 | .766 / .904 | .755 / .891 | .392 |
+| 31-55 V | .681 / .713 | .664 / .695 | .635 / .665 | .844 / .927 | .832 / .915 | .826 / .908 | .814 / .895 | .422 |
+| 59-63 K | .485 / .575 | .474 / .561 | .455 / .540 | .800 / .920 | .795 / .915 | .791 / .911 | .769 / .885 | .400 |
+| 59-63 V | .398 / .630 | .385 / .606 | .364 / .574 | .586 / .890 | .579 / .878 | .576 / .873 | .557 / .846 | .293 |
+
+* Generic held-out: the MLP cuts s2's error by 3-16% (K L3-27 -16%, K L31-55 -8%, V L31-55 -7%); the linear refit by
+  2-8%. Nonlinearity buys about twice the linear refit's cut, but both are small.
+* Realized on the long gsminf prompts: K L31-55 .784 -> .755 (-4%) with the MLP, -> .766 (-2%) with the linear refit;
+  V .844 -> .814 / .826. The target was ~.40 (e.5);
+  the MLP closes 7% of that gap. Realized error stays ~1.4x the generic held-out error (the R3 note: held-out docs
+  understate eval-time error).
+* s1 (the MSE-optimal linear stage-1 map) has LOWER realized NRMSE than s2 in every band and scored .000 on gsminf vs
+  s2's .167; rmlp16g is lower than both. Realized slot NRMSE at this level does not order the arms on gsminf.
+
+**Results (gsminf@on, HF engine, n = 60, 20 per bucket).** The linear control (step 8) ran because wall time after
+step 7 was ~0.85 h (< 2.2 h): map `sup1k_s2_tok_rlin16g` (fa881dc32640683e, digest 33a5c906398509e3), result key
+a6e50aec5a5af646, 23:11-23:34 UTC.
+
+| arm (HF) | all | 0-16k | 16k-64k | 64k+ | at 16,384 | loop | cut | think-closed | median gen tok | finished-row acc |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **rmlp16g** (0479b824aea359e0) | **.017 (1/60)** | .00 | .00 | .05 | 63% | 33% | 95% | 5% | 16,384 | .33 (3) |
+| rlin16g (a6e50aec5a5af646) | .000 (0/60) | .00 | .00 | .00 | 52% | 43% | 95% | 7% | 16,384 | .00 (3) |
+| s2 (cf78246b4417fa90) | .167 (10/60) | .15 | .20 | .15 | 55% | 28% | 83% | 17% | 16,384 | 1.00 (10) |
+| e.5 (5a6bf6ecf485f40c) | .467 (28/60) | .70 | .30 | .40 | 52% | 2% | 53% | 48% | 16,384 | 1.00 (28) |
+| source (de7445c717bb118f) | .600 (36/60) | .85 | .45 | .50 | 37% | 2% | 38% | 63% | 13,941 | .97 (37) |
+
+At 16,384 by bucket: rmlp16g 70 / 60 / 60, rlin16g 35 / 60 / 60 (s2 55 / 60 / 50). Loop % by bucket: rmlp16g
+25 / 40 / 35, rlin16g 60 / 35 / 35 (s2 30 / 20 / 35). Items vs s2: rmlp16g won 0 / lost 9; rlin16g won 0 / lost 10;
+rmlp16g vs rlin16g won 1 / lost 0.
+
+| paired diff (95% CI, 10k) | all (n = 60) | 0-16k | 16k-64k | 64k+ |
+|---|---|---|---|---|
+| **rmlp16g - s2** | **-.150 [-.250, -.067]*** | -.150 [-.30, .00] | -.200 [-.40, -.05]* | -.100 [-.25, .00] |
+| rlin16g - s2 | -.167 [-.267, -.083]* | -.150 [-.30, .00] | -.200 [-.40, -.05]* | -.150 [-.35, .00] |
+| rmlp16g - rlin16g | +.017 [.000, +.050] n.s. | .000 | .000 | +.050 [.00, +.15] |
+| rmlp16g - e.5 | -.450 [-.583, -.333]* | -.700* | -.300* | -.350* |
+| rmlp16g - source | -.583 [-.717, -.450]* | -.850* | -.450* | -.450* |
+| rlin16g - e.5 | -.467 [-.600, -.350]* | -.700* | -.300* | -.400* |
+| rlin16g - source | -.600 [-.717, -.483]* | -.850* | -.450* | -.500* |
+
+**Verdict: LOSS, not a WIN.** The generic recon MLP scores .017 vs s2 .167: -.150 [-.250, -.067], significant, won 0
+/ lost 9. The generic linear refit loses the same way (.000, -.167*), and MLP vs linear is a tie (+.017 n.s.). In the
+failed rows the receiver says it cannot read the context ("I can see it in the conversation UI, not my loop") and
+re-reads or invents sentences, as s1 did.
+
+**Steer reading: (c), with a sharper finding attached.**
+* (c) holds as pre-registered: realized K NRMSE in L31-55 reaches only .755 (MLP) / .766 (linear) vs ~.79 for s2 and
+  the ~.40 target. Generic held-out error falls 8% (MLP) / 4% (linear) there. A per-token readout of the canonical
+  inputs, linear or nonlinear, trained on generic docs, does not get near the knee. Nonlinearity roughly doubles the
+  linear refit's small cut, but neither is close.
+* New: lowering slot MSE on top of s2 removes s2's eval gain. Both pure-MSE refits drop gsminf from .167 to about s1's
+  level (.000), although their realized NRMSE is LOWER than s2's and s1's. The KL-trained stage 2 moved the attention
+  slots away from the MSE optimum (s2's realized NRMSE is higher than s1's in every band) in a direction that gives
+  the .167. A pure-MSE term pulls them back toward that optimum and undoes it. R1 (attn_out term: lower attention
+  error, .067) is the same pattern. Consequence for R6 (linear x conv taps, generic): judged on held-out NRMSE alone,
+  a pure-MSE refit can win NRMSE and still lose gsminf unless the error cut is large (toward e.5's ~.40) or stage 2
+  (KL) runs on top of it.
+* Data vs nonlinearity (with the killed in-domain run, footnote): on L35-63, in-domain rows cut s2's centered error
+  by ~20% (s2 .84-.98 -> MLP .64-.76 on held-out gsminf prompts), generic rows by ~7% (.58-.79 -> .54-.74 on the select
+  docs, and only ~4% realized on gsminf). The eval-domain error is mostly a data/distribution matter, not a capacity
+  one; the in-domain route is closed by the generic rule.
+
+**Caveats.** n = 60, one seed. Both MLP groups ran to the 8-epoch cap (held fixed); group 0 was still improving
+(layers 3-23, best step = last), group 1 had plateaued. A quarter of the rows per doc. The e.5 level is the uniform
+blend's error, not a fitted residual's.
+
+**Footnote: the killed in-domain R5 (diagnostic only; violated the generic rule, never evaluated).** Same MLP and
+script on 120 gsminf eval-split prompts (8-60k, non-screen, non-gate), 8 early-stop prompts: centered held-out NRMSE
+L3-31 MLP .20-.43 vs in-domain linear refit .23-.49; L35-63 MLP .64-.76 vs linear .67-.79 (s2 on those prompts:
+L3-31 .69-.90, L35-63 .84-.98 centered). Its caps (/root/kvt/fixq/r5/rmlp/cap, ~106 GB) were deleted at 22:29 UTC
+before this round's capture (our own killed-run files).
+
+**GPU / wall.** Capture 13 min on GPUs 0 + 1; smoke 3 min; train 4 min per GPU (MLP ~2 min + linear ~1.3 min + load);
+write 5 min (CPU); gate 4 min x 2; evals 2 arms x 2 shards ~20 min each. ~1.6 GPU-h, ~1.15 h wall (22:29-23:35
+UTC). GPUs 0, 1 free at the end; no fixq process left.
+
+**Artifacts (b300, hot only; not pushed to /workspace).**
+* Maps `/root/kvt/maps/qwen3.5-4b__qwen3.8-27b/94d79659e7b4bb9b/` (rmlp16g, digest 63f9edbd0bdc0221, 45 GB) and
+  `fa881dc32640683e/` (rlin16g, digest 33a5c906398509e3), records carry doc ids, NRMSE curves, MACs.
+* Rows + scores `/root/kvt/results/gsminf@on/mapped/qwen3.5-4b__qwen3.8-27b/{0479b824aea359e0,a6e50aec5a5af646}.shard{0,1}.jsonl`
+  + `.scores/gsminf@v1.jsonl`; score copies under `/root/kvt-fixq-durable/results/...`.
+* `/root/kvt/fixq/r5g/`: `analysis.txt`, `nrmse_table.md`, `gate_rmlp16g.json`, `gate_rlin16g.json`, `rmlp/items.json`
+  (the 200 / 32 doc ids + DocSet sha), `rmlp/train_g{0,1}.json` (curves, s2 / MLP / linear held-out NRMSE per slot),
+  `rmlp/mlp_g{0,1}.pt`, `rmlp/lin_g{0,1}.pt` (ridge dW), `rmlp/sink_rank{0,1}.json`, launch scripts (run, chain,
+  chain2, eval, gate, score, table). Captures `rmlp/cap/` (206 GB, recomputable in 13 min): safe to delete for disk.
+* Logs `/root/kvt/logs/fixq_r5g_*.log`.
