@@ -1,0 +1,66 @@
+# fixmaps-gemma round 3 (diagnostic): per-(token, head) oracle swaps of the canonical Gemma-4-E4B -> Gemma-4-31B map's
+# cached k_g (sup1k_tad_nu4_p128_tok, run key b8437603d47f1de5) on the 31B's 10 global layers with the same prompt's
+# native k_g: norm (mapped direction, native norm), dir (native direction, mapped norm), their centered variants, and a
+# scale tau * mapped. Sliding k_sw / v_sw stay mapped. HF engine, the natg / R2 protocol. Only the steps of the arms
+# that Step A (scripts/fixg_r3_attn.py) picks are run, by exact step key; never a deployable map.
+evals = ["docmath"]
+think = ["on"]
+pass = "screen"
+screen_n = 20      # per bucket (0-16k / 16k-64k / 64k+): the 60 screen-20 items
+allow_paid = true   # plan check only; no native arm, 0 paid steps
+
+[[jobs]]
+pair = "gemma-4-e4b__gemma-4-31b"
+maps = ["sup1k_tad_nu4_p128_tok"]
+arms = ["map:sup1k_tad_nu4_p128_tok"]
+oracle_native = ["k_g"]
+oracle_op = "norm"   # adds map:sup1k_tad_nu4_p128_tok+natk_g@norm
+
+[[jobs]]
+pair = "gemma-4-e4b__gemma-4-31b"
+maps = ["sup1k_tad_nu4_p128_tok"]
+arms = ["map:sup1k_tad_nu4_p128_tok"]
+oracle_native = ["k_g"]
+oracle_op = "dir"   # adds map:sup1k_tad_nu4_p128_tok+natk_g@dir
+
+[[jobs]]
+pair = "gemma-4-e4b__gemma-4-31b"
+maps = ["sup1k_tad_nu4_p128_tok"]
+arms = ["map:sup1k_tad_nu4_p128_tok"]
+oracle_native = ["k_g"]
+oracle_op = "norm_c"   # adds map:sup1k_tad_nu4_p128_tok+natk_g@norm_c
+
+[[jobs]]
+pair = "gemma-4-e4b__gemma-4-31b"
+maps = ["sup1k_tad_nu4_p128_tok"]
+arms = ["map:sup1k_tad_nu4_p128_tok"]
+oracle_native = ["k_g"]
+oracle_op = "dir_c"   # adds map:sup1k_tad_nu4_p128_tok+natk_g@dir_c
+
+[[jobs]]
+pair = "gemma-4-e4b__gemma-4-31b"
+maps = ["sup1k_tad_nu4_p128_tok"]
+arms = ["map:sup1k_tad_nu4_p128_tok"]
+oracle_native = ["k_g"]
+oracle_op = "scale"
+oracle_tau = 1.1   # adds map:sup1k_tad_nu4_p128_tok+natk_g@x1.1
+
+[[jobs]]
+pair = "gemma-4-e4b__gemma-4-31b"
+maps = ["sup1k_tad_nu4_p128_tok"]
+arms = ["map:sup1k_tad_nu4_p128_tok"]
+oracle_native = ["k_g"]
+oracle_op = "scale"
+oracle_tau = 1.25   # adds map:sup1k_tad_nu4_p128_tok+natk_g@x1.25
+
+[[jobs]]
+pair = "gemma-4-e4b__gemma-4-31b"
+maps = ["sup1k_tad_nu4_p128_tok"]
+arms = ["map:sup1k_tad_nu4_p128_tok"]
+oracle_native = ["k_g"]
+oracle_op = "scale"
+oracle_tau = 1.5   # adds map:sup1k_tad_nu4_p128_tok+natk_g@x1.5
+
+[speed]
+moments_device = "cpu"
+prefill_chunk = 8192

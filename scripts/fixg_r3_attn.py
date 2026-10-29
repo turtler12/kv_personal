@@ -10,7 +10,9 @@ in float32, one KV head (8 query heads) and a bounded row block at a time, and c
 receiver's own (native) prefill of the context:
 
 - context positions [0, T): Pearson r of arm vs native logits, top-8 / top-32 overlap with native, logit RMS / std
-- full causal softmax (context + question rows): entropy, mass on native's top-8 context positions
+- full causal softmax (context + question rows): entropy, mass on native's top-8 context positions (``mass8``; and
+  ``mass8x`` on native's top-8 after the native head rows, i.e. without the sink), mass on the head rows, TV and
+  KL(native || arm) of the attention distributions
 - audit (RoPE-free cached k_g, context rows after the native head rows), per (token, head): total key norm ratio
   |k_arm| / |k_nat|, centered ratio |k_arm - mu| / |k_nat - mu| (mu = per-head native mean over the item's rows),
   centered cosine, value norm ratio and value cosine; p10 / p50 / p90 per layer and pooled; rel k_g error
@@ -146,7 +148,8 @@ def main() -> int:
         assert kn.shape[1] == nk == T + nq, (kn.shape, nk, T, nq)
         g = hq // hkv
         acc = {k: 0.0 for k in ("r", "ov8", "ov32", "ent", "mass8", "rms", "std", "ent_nat", "mass8_nat",
-                                "rms_nat", "std_nat", "ctx_mass", "ctx_mass_nat")}
+                                "rms_nat", "std_nat", "ctx_mass", "ctx_mass_nat", "mass8x", "mass8x_nat",
+                                "head_mass", "head_mass_nat", "tv", "kl")}
         cnt = 0
         rows_per = max(1, ROW_BLOCK // nk)
         for h in range(hkv):
@@ -172,6 +175,14 @@ def main() -> int:
                 ent_n = -(pn * torch.log(pn.clamp_min(1e-30))).sum(-1)
                 m8 = pa.gather(1, tn[:, :8]).sum(-1)
                 m8n = pn.gather(1, tn[:, :8]).sum(-1)
+                cx = cn[:, hd:]                      # native top-8 among the context rows after the head (no sink)
+                tx = cx.topk(min(8, cx.shape[1]), dim=-1).indices + hd
+                acc["mass8x"] += float(pa.gather(1, tx).sum())
+                acc["mass8x_nat"] += float(pn.gather(1, tx).sum())
+                acc["head_mass"] += float(pa[:, :hd].sum())
+                acc["head_mass_nat"] += float(pn[:, :hd].sum())
+                acc["tv"] += float(0.5 * (pa - pn).abs().sum())
+                acc["kl"] += float((pn * (torch.log(pn.clamp_min(1e-30)) - torch.log(pa.clamp_min(1e-30)))).sum())
                 n_ = r1 - r0
                 acc["r"] += float(r.sum())
                 acc["ov8"] += float(ov8.sum())
