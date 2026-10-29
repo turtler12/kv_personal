@@ -552,3 +552,171 @@ Total about 1.6 GPU h.
 * `/root/kvt/improve/r5/summary.json` (NRMSE per layer, bands, check, timings); logs
   `/root/kvt/logs/improve_r5_{dry,dry2,fit,smoke,chain}.log`; `/root/kvt/improve/r5_chain.sh`.
 * Kept: stats c2192dbc41db1a5c, maps 8c0caac26d6ecfb6 (s1) and d83f544e77349ba8 (attnnu8).
+
+## Round 6: Gemma-4-E4B -> Gemma-4-31B, layer-type oracle on docmath (native global k_g vs native sliding k_sw / v_sw; diagnostic)
+
+**Hypothesis.** H_g: the Gemma map's reason4 loss sits in the 31B's 10 full-attention (global) layers. Past 1023
+positions back only those layers see the document, through one tied K = V tensor `k_g` (k_eq_v), the worst-fit slot
+(held-out NRMSE .616, .67-.71 at layers 29 / 35; forensics T1, reports/1025 section 4). Splicing native `k_g` should lift
+docmath from the map's level to at least the source's. H_sw (alternative): the sliding layers carry it, so native
+`k_sw` + `v_sw` recovers and native `k_g` does not. Neither -> joint (as Qwen R3) or source-limited.
+
+**Knob.** Eval-time oracle `JobConfig.oracle_native` on the canonical map: arm A `["k_g"]` ->
+`map:sup1k_tad_nu4_p128_tok+natk_g` (result key dcfba7d3da504962; the 31B adapter has no `v_g` slot: its full-layer
+value derives from `k_g`, so native `k_g` makes both K and V native on the 10 global layers); arm B (stretch)
+`["k_sw", "v_sw"]` -> `map:sup1k_tad_nu4_p128_tok+natk_swv_sw` (7427ee41e1ed6a5c), `k_g` mapped. Diagnostic only (the
+oracle prefills the receiver over the context).
+
+**Held fixed.** Map sup1k_tad_nu4_p128_tok (run key b8437603d47f1de5, digest c9fc4926a5bb48a8, stage 2, bf16, native
+head D27); reason4 docmath@on (thinking on, budget_first 16384, no retry, seed 0, loop stop, think sampling temp 1.0 /
+top_p .95 / top_k 64); pinned google/gemma-4-E4B-it @ ee0ef602 and google/gemma-4-31B-it @ 842da379; HF engine,
+prefill_chunk 8192; the docmath screen_n = 20 items (60; `/root/kvt/improve/screen20_docmath_ids.txt`). Reused, not
+rerun: map 1990f8c611b643f6, source native c7982aa23ede1924, receiver native 26b07726d542926f, no-context (qonly)
+712ab4792e6aeaf6 (copies in `/root/kvt/improve/ref_gemma`).
+
+**Code / checks (branch improve).**
+* `kvt/models/gemma4_decode.py` and `kvt/models/gqa_decode.py` `build_prefix`: a prefix with native slots is written
+  from `[prefix.build(adapter, chunk)]` (one whole cache) instead of `prefix.pieces()`, which refuses native slots.
+* `kvt/maps/bridge.py` `_put_native`: a slot absent from a source range is skipped instead of raising. Gemma's
+  `_kept_mapped` maps `k_sw` / `v_sw` only for the ranges that reach the last W - 1 rows, so the natsw splice failed
+  on every earlier range (found by the smoke). Key-neutral.
+* `kvt/evals/arms.py` `MappedPrefix.build_bytes` (oracle sizing only, `if self.native`): the first natg launch OOMed
+  three times in the engine's pool sizing ("56.6 GiB free holds 0 KV pages, fewer than the longest request needs
+  (991)"): the estimate counted the receiver capture at every slot's full length (~95 GB at the 110k-token item). It
+  now counts the windowed `cache_bytes` twice (capture + the whole built cache), the recorded piece's spliced slots plus
+  activations, and the source capture's windowed `cache_bytes`. No key changes; plain-map sizing untouched.
+* `configs/pipelines/improve-r6-gemma.toml` (two `[[jobs]]`, HF engine, no `mapped = "vllm:..."`).
+  `scripts/improve_r3_plan.py` on it: weights, fit b8437603d47f1de5 and the plain map eval / score
+  **1990f8c611b643f6 done (0 new steps)**; new: only the natg / natsw eval + score (stats / answers are listed as
+  never-built deps of the done fit and were not run). PASS.
+* `tests/evals/test_oracle_native_keys.py` (pod, 5 passed): plain Gemma docmath key = 1990f8c611b643f6; natg / natsw
+  get keys of their own; the Qwen keys are unchanged.
+* `scripts/improve_r6_check.py`: the 60 screen-20 ids nest in the n = 150 screen-50 set and in all four reference row
+  sets (0 missing). 26b07726d542926f is the receiver native (reason4 header: thinking on, budget_first 16384,
+  retry none); 712ab4792e6aeaf6 is the 31B no-context (`qonly`) arm with the same protocol. PASS.
+* Note: the reused map rows were decoded on the vLLM server (`mapped = "vllm:gemma-4-31b-b300"`; vLLM rows share the
+  HF key), the oracle arms on the HF engine. Same key, different decode engine.
+
+**GPU smoke** (`scripts/improve_r6_smoke.py`, eval-time `load_arm`, 64-token continuation after the context,
+KL(native receiver prefill || arm), top-1 agreement in brackets):
+
+| item (ctx tokens) | none | +k_g (natg) | +k_sw v_sw (natsw) | all (k_g + k_sw + v_sw) | floor: native re-chunked 4096 | floor: slot round trip (arm A) |
+|---|---|---|---|---|---|---|
+| testmini:complong-testmini-76 (8,583) | 2.178 (.58) | **2.363** (.59) | **1.161** (.69) | .0057 (.95) | .00000 (1.00) | .0037 (.95) |
+| test:complong-test-168 (110,231) | 2.820 (.47) | **1.899** (.64) | **2.225** (.56) | .0161 (.92) | .00000 (1.00) | not run (> 16k) |
+
+Sanity: `none` = a second `none` build bit for bit. The plan's floor (native prefill re-chunked) is exactly 0 on this
+receiver, so "within 2x of the floor" cannot pass for any non-identical path; I added the slot round-trip floor
+(to_slots -> identity map -> from_slots; the R1 "arm A" path) as the floor of the splice path: `all` .0057 is within
+1.6x of it (.0037) with equal top-1 (.95). PASS on that floor (deviation logged). On the 110k item `all` is .016,
+0.6% of `none`. Single-type splices are far from `all` on both items (super-additive, as Qwen R3): native `k_g` alone is
+worse than none on the 8.6k item and the better single splice at 110k; native sliding is the better one at 8.6k.
+
+**Eval: docmath@on, the 60 screen-20 items, paired 95% bootstrap CIs (10,000 resamples).** natg ran in full
+(14:44-15:30 UTC, 4 slots, 44.5 min). natsw was stopped at the time-box with **36 / 60** rows (16:12 UTC; ETA was
+16:45, past the 2.2 GPU-h cap); its rows were rescored with `kvt.scoring.docmath.docmath_correct`
+(`scripts/improve_r6_partial_score.py`, which reproduces the stored scores of natg 60 / 60 and map 150 / 150).
+
+All 60 items:
+
+| arm | all | 0-16k | 16k-64k | 64k+ | cap % | loop % | think closed % | median gen tok | acc finished |
+|---|---|---|---|---|---|---|---|---|---|
+| **natg** (dcfba7d3da504962, HF) | **.450** | .45 | .45 | .45 | 0 | 0 | 100 | 1,942 | .45 (60) |
+| map (1990f8c611b643f6, reused, vLLM) | .117 | .20 | .05 | .10 | 8 | 8 | 92 | 4,468 | .13 (55) |
+| source native (c7982aa23ede1924) | .367 | .35 | .35 | .40 | 0 | 0 | 100 | 1,441 | .37 (60) |
+| receiver native (26b07726d542926f) | .450 | .45 | .45 | .45 | 2 | 2 | 98 | 1,700 | .46 (59) |
+| no-context (712ab4792e6aeaf6) | .050 | .00 | .00 | .15 | 0 | 0 | 100 | 6,624 | .05 (60) |
+
+| paired diff (n = 60) | all | 0-16k | 16k-64k | 64k+ |
+|---|---|---|---|---|
+| natg - map | **+.333 [+.217, +.450]*** | +.25 [+.05, +.45]* | +.40 [+.20, +.60]* | +.35 [+.15, +.55]* |
+| natg - source | +.083 [-.033, +.200] | +.10 | +.10 [.00, +.25] | +.05 |
+| natg - receiver | +.000 [-.083, +.083] | .00 | .00 | .00 |
+| map - source | -.250 [-.367, -.133]* | -.15 | -.30* | -.30* |
+
+Per item: natg is right and map wrong on 20 items, the reverse on 0; natg agrees with the receiver native on 54 / 60.
+
+The 36 items natsw finished (8 / 20 / 8 per bucket; the engine finishes short-generation rows first, so this subset is
+not random: the map scores .056 and the receiver .417 on it):
+
+| arm (same 36 items) | all | 0-16k | 16k-64k | 64k+ | cap % | loop % | median gen tok |
+|---|---|---|---|---|---|---|---|
+| natsw (7427ee41e1ed6a5c, partial) | .139 | .38 | .10 | .00 | 6 | 6 | 4,740 |
+| natg | .389 | .50 | .45 | .12 | 0 | 0 | 2,466 |
+| map | .056 | .12 | .05 | .00 | 6 | 6 | 4,726 |
+| source native | .250 | .12 | .35 | .12 | 0 | 0 | 1,458 |
+| receiver native | .417 | .50 | .45 | .25 | 0 | 0 | 1,928 |
+
+| paired diff (n = 36) | all |
+|---|---|
+| natsw - map | +.083 [+.000, +.194] (n.s.) |
+| natg - map | +.333 [+.194, +.500]* |
+| natg - natsw | **+.250 [+.083, +.417]*** (16k-64k: +.35 [+.15, +.55]*) |
+| natsw - source | -.111 [-.250, +.028] (16k-64k: -.25*) |
+| natg - source | +.139 [+.000, +.278] |
+| natg - receiver | -.028 [-.083, +.000] |
+
+Wrong-answer excerpts (answer section):
+* natg (3 of 33 wrong; the receiver native is also wrong on all three): complong-test-846 sums four cost lines to
+  677,000 (gold 680,720); complong-test-924 adds interest + fees = 45,397 (gold 32,573); complong-testmini-216
+  computes a 97.73% ratio (gold 146.94). Arithmetic / reading choices, not fabrication.
+* map: complong-test-674 "DOL = -1.34% / -26.53% = 5.05%" (gold -1.197; receiver right); complong-test-4 combines
+  invented gain / loss lines to 7.03 (gold -0.30; receiver right); complong-test-846 totals 437,000 with a made-up
+  royalty line.
+* natsw: complong-test-674 "DOL = .25476 / .18335 = 138.9%" (other wrong figures); complong-test-4 hits the cap
+  re-reading a table whose rows all read "(257.5)" (a copied-garbled table); complong-test-846 totals 327,000.
+
+**Verdict: GLOBAL.** natg - map = +.333 [+.217, +.450]*, above the +.10 bar in every bucket, and natg ties both the
+source (+.083 [-.033, +.200]) and the receiver native (+.000 [-.083, +.083]; equal per bucket, 54 / 60 items agree).
+With the 31B's own 10 global layers (K and V via k_eq_v), a mapped sliding cache costs nothing measurable on docmath:
+the wrong-answer failure follows the 10 global layers, as forensics T1 predicted and as Qwen's followed its 16
+attention layers (R1). The partial natsw arm agrees: on its 36 items it does not separate from the map (+.083
+[+.000, +.194], n.s.) and natg beats it (+.250 [+.083, +.417]*). natsw is incomplete (36 / 60, a non-random subset), so
+the SLIDING alternative is judged on partial data only, but nothing in it points there.
+
+Reading, with the caveats:
+* The native `k_g` comes from the receiver's own residual stream, which runs on native sliding layers too (R1's
+  caveat). The oracle shows where a fix pays off (the `k_g` slot), not that a better linear `k_g` map alone gets there.
+* Unlike Qwen (where natkv was source-level and below the receiver), native globals bring Gemma all the way to the
+  receiver (.450), above the source (.367; n.s.). So on docmath the map is not source-limited: the source's information
+  is not the binding limit; the `k_g` fit is.
+* Smoke vs eval: the next-token KL right after the context barely moves with native `k_g` (2.18 -> 2.36 / 2.82 -> 1.90),
+  yet the eval recovers fully. That KL is dominated by the question tokens' sliding-window reads of the mapped last
+  ~1k document rows; the answers depend on long-range retrieval through the global layers. Next-token KL is a poor
+  proxy for this failure.
+* Engine: the reused map rows were decoded on vLLM and the oracle rows on HF (same key). The natsw partial vs map
+  comparison shares that caveat.
+
+Next (the user decides): the evidence says Gemma capacity, loss weight or source information should go to `k_g`:
+untie / split the `k_g` fit, a key-side or attention-output objective on the 10 global layers (GLM's lever: key-side
+NRMSE .16 vs .62 here), a `k_g` loss weight in stage 2, or more source layers feeding `k_g` only. A cheap bracket
+first: forensics T2 (mapped K with native V on the global layers, bypassing k_eq_v, and the reverse) needs a small
+from_slots hook; finishing natsw (24 rows left, ~35 min, resumes from the stopped rows) would close the SLIDING arm.
+
+**Deviations.**
+1. Smoke floor: the plan's floor (native prefill re-chunked) is exactly 0 here; I judged `all` against the slot round
+   trip floor (.0057 vs .0037, 1.6x) on the short item. The 110k item has no round-trip floor (the swap-probe path is
+   short items only); its `all` is .016 (0.6% of none).
+2. Smoke items: the default picks were the 0-16k item nearest 8k (8,583 tokens) and the longest screen item (110,231
+   tokens; docmath contexts reach 110k, the 32k context_cap does not bind these prompts).
+3. Three code fixes beyond the planned one (all key-neutral; the plain-map key test passes): `_put_native` skips tail
+   slots absent from a range; oracle-only sizing in `MappedPrefix.build_bytes` (three commits). The first natg launch
+   ran on an undeployed checkout for a few seconds and was killed before any row; the OOM launches wrote no rows.
+4. natsw stopped at the time-box with 36 / 60 rows; its partial RowLog (unscored) sits at the result path and on
+   /workspace (the runner pushed it), and resumes from those rows if the step is rerun.
+
+**GPU hours.** setup (downloads 1 min, map copy 3 min) no GPU; smokes 14:15-14:29 (0.23 h); OOM launches 14:29-14:44
+(0.25 h); natg 14:44-15:30 (0.77 h); natsw 15:30-16:12 (0.70 h). Total about 1.95 GPU h.
+
+**Artifacts on h200p.**
+* Weights (hot cache): `/root/kvt/_hot/weights/models--google--gemma-4-31B-it` (59 GB, @ 842da379) and
+  `models--google--gemma-4-E4B-it` (@ ee0ef602).
+* Map `/root/kvt/maps/gemma-4-e4b__gemma-4-31b/b8437603d47f1de5/` (20 GB, sha256 verified, digest c9fc4926a5bb48a8).
+* Results `/root/kvt/results/docmath@on/mapped/gemma-4-e4b__gemma-4-31b/dcfba7d3da504962.jsonl` + `.scores` (natg,
+  also on /workspace/kvt); `7427ee41e1ed6a5c.jsonl` (natsw, partial 36 / 60, unscored); the map rows
+  1990f8c611b643f6 copied in.
+* `/root/kvt/improve/ref_gemma/` (reference rows), `/root/kvt/improve/screen20_docmath_ids.txt`,
+  `/root/kvt/improve/natsw_partial.jsonl` + `.scores` (rescored partial).
+* Logs `/root/kvt/logs/improve_r6_smoke.log`, `improve_r6_smoke2.log`, `improve_r6.log`; run logs under
+  `/root/kvt/runs/improve-r6-gemma/`; scripts `/root/kvt/improve/r6_{setup,smoke,smoke2,chain}.sh`.
+* Kept from earlier rounds: Qwen stats c2192dbc41db1a5c and maps 8c0caac26d6ecfb6 / d83f544e77349ba8 / localmaps.
