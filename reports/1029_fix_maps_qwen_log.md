@@ -225,6 +225,6 @@ Total ~1.2 GPU-h, ~0.9 h wall. GPUs 0, 1 free at the end; no fixq process left.
 
 **Artifacts (b300, hot only).**
 * Rows `/root/kvt/results/gsminf@on/mapped/qwen3.5-4b__qwen3.8-27b/5a6bf6ecf485f40c.shard{0,1}.jsonl` (+ `.scores/`),
-  `986a553dc199c315.shard{0,1}.jsonl` (+ `.scores/`); a scored copy also under `/root/kvt-fixq-durable/results/...`.
+  `986a553dc199c315.shard{0,1}.jsonl` (+ `.scores/`); the scores (not the rows) also under `/root/kvt-fixq-durable/results/...`.
 * Smoke `/root/kvt/fixq/r2/smoke.json`; launch scripts `/root/kvt/fixq/r2/run*.sh`; logs `/root/kvt/logs/fixq_r2*.log`.
 * Not pushed to /workspace (one-writer rule; the Gemma track is active).
