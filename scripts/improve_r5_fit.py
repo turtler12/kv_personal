@@ -93,7 +93,7 @@ def main() -> int:
     stride = cfg.docs.stride
     train = fn.docs.train if a.docs is None else fn.docs.train[:a.docs]
     docs = DocSet(spec=fn.docs.spec, train=tuple(train), select=fn.docs.select, sha=fn.docs.sha)
-    speed = SpeedConfig(prefill_chunk=8192, moments_device="cpu", moments_batch_docs=8, moments_checkpoint_docs=40)
+    speed = SpeedConfig(prefill_chunk=8192, moments_device="cpu", moments_batch_docs=8, moments_checkpoint_docs=100)
     t0 = time.time()
     dev = a.device
     src = registry.load(ctx.models[pair.source], Placement((dev,)), speed=speed)
