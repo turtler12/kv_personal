@@ -15,6 +15,20 @@ reasoning_returned = "full"
 rpm = 18
 workers = 24
 
+# GLM-5.3-Flash natives (reference arm of the GLM pair) on Z.AI's own FP8 endpoint: no bf16 endpoint exists; same
+# provider + quantization as glm5.3-zai-fp8. effort = glm5.3-flash chat_options.effort (Max).
+["glm5.3-flash-zai-fp8"]
+model = "glm5.3-flash"
+slug = "z-ai/glm-5.3-flash"
+provider = "z-ai"
+quantization = "fp8"
+reasoning = {}
+effort = "max"
+thinking_modes = ["on"]
+reasoning_returned = "full"
+rpm = 18
+workers = 24
+
 # GLM-4.7-Flash natives (Flash ignores effort). Endpoint gone: no pair uses it.
 ["glm4.7-flash-venice-fp8"]
 model = "glm4.7-flash"

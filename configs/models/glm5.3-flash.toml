@@ -1,0 +1,28 @@
+# GLM-5.3-Flash: 320B MoE (~18B active), hybrid KDA linear + DSA attention with mHC. OpenRouter only (natives,
+# configs/openrouter.toml glm5.3-flash-zai-fp8): never loaded locally, so adapter / rope / geometry / weights /
+# weight_gb are schema placeholders that no step reads.
+label = "GLM-5.3-Flash"
+hf_id = "zai-org/GLM-5.3-Flash"
+revision = "46a050bec13002ad29ee795c16e61cf4fa3c4a9c"
+adapter = "mla_dsa"
+adapter_options = {}
+# Tokenizer = GLM-5.3's (byte-identical tokenizer.json); its template renders text chats as GLM-5.3's (glm5).
+tokenizer_id = "zai-org/GLM-5.3"
+tokenizer_revision = "ba32f8c19c8738e2c57c71798c601d477a7bf844"
+chat = "glm5"
+# Reasoning effort Max = the template default (model card: keep max for benchmarks); thinking always on.
+chat_options = { effort = "max" }
+thinking = "always"
+seq_prefix = ["[gMASK]", "<sop>"]
+weights = "bf16"
+fp8_bwd_dtype = "none"
+rope = { rope_k = "half", latent = "none" }
+geometry = {}
+context_max = 1048576         # pinned config max_position_embeddings
+hf_cache = "disk"
+# Sampling = the card's (generation_config.json at the pinned revision: temperature 1.0, top_p 0.95; no top_k, so
+# top_k = vocab_size 154880 = no cut), as GLM-5.3.
+sampling.think = { temperature = 1.0, top_p = 0.95, top_k = 154880, min_p = 0.0, presence_penalty = 0.0 }
+sampling.nothink = { temperature = 1.0, top_p = 0.95, top_k = 154880, min_p = 0.0, presence_penalty = 0.0 }
+weight_gb = 320.0             # placeholder (never loaded)
+prefill_chunk = 2048
