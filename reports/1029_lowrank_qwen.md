@@ -171,3 +171,81 @@ Stage-2 held-out rows: n = 120
 | B-D | +0.0686 [+0.0577, +0.0804] |
 | B-F | -0.0008 [-0.0012, -0.0004] |
 
+
+**Rows verdict (the stage-2 held-out rows, mean prefix 3.3k):** B reproduces the recorded best_kl (0.0808 vs
+0.0811). **Almost all of the map's loss is in the mapped attention layers.** With native attention (D), KL drops
+0.081 -> 0.012 and CBR rises 0.88 -> 0.98. With native DeltaNet (C), KL stays at 0.083 (B - C n.s.). Native gates
+a / b (F) change nothing that matters (-0.0008).
+
+Long-doc continuation: the last 512 tokens of the first 8 stage-1 select docs (generic-mix-v4, 32k each), after a
+native / mapped / hybrid prefix of 4k / 8k / 16k. The 32k bin OOMed the H200 (fla's chunked delta rule beside both
+models, the map and two pinned copies of the slots) and was dropped. n = 8 docs, so the CIs are wide.
+| prefix bin | n | arm | NLL | dNLL vs A | KL(native, arm) | CBR |
+|---|---|---|---|---|---|---|
+| 16384 | 8 | A | 1.7368 [1.1167, 2.3990] | 0 | 0 | 1 |
+| 16384 | 8 | B | 1.4690 [0.9508, 1.9876] | -0.2678 [-0.6282, +0.0105] | 0.3334 [0.1260, 0.5737] | 2.8460 [-30.7247, 29.7515] |
+| 16384 | 8 | C | 1.6339 [1.1071, 2.1907] | -0.1029 [-0.2792, +0.0483] | 0.1675 [0.0898, 0.2617] | 1.7091 [-11.2792, 12.1994] |
+| 16384 | 8 | D | 1.5311 [0.9358, 2.1856] | -0.2057 [-0.4401, -0.0178] | 0.2293 [0.0410, 0.4562] | 2.4176 [-20.0706, 20.1406] |
+| 16384 | 8 | F | 1.4795 [0.9655, 2.0084] | -0.2573 [-0.6064, +0.0129] | 0.3196 [0.1271, 0.5422] | 2.7735 [-29.2860, 28.3733] |
+| 16384 | 8 | E | 1.8819 [1.3061, 2.4045] | | | 0 |
+| 16384 | | C-D | | | -0.0618 [-0.2309, +0.0649] | |
+| 4096 | 8 | A | 1.6030 [0.9489, 2.3133] | 0 | 0 | 1 |
+| 4096 | 8 | B | 1.4859 [0.9640, 1.9963] | -0.1170 [-0.4328, +0.0894] | 0.1709 [0.0882, 0.2811] | 1.4197 [-6.9908, 4.5380] |
+| 4096 | 8 | C | 1.5626 [1.0036, 2.1386] | -0.0404 [-0.2392, +0.0741] | 0.1081 [0.0695, 0.1550] | 1.1449 [-3.7016, 2.9045] |
+| 4096 | 8 | D | 1.5193 [0.9328, 2.1536] | -0.0837 [-0.2236, +0.0292] | 0.0882 [0.0280, 0.1784] | 1.3002 [-2.3602, 2.8528] |
+| 4096 | 8 | F | 1.4828 [0.9622, 1.9903] | -0.1202 [-0.4399, +0.0884] | 0.1729 [0.0919, 0.2787] | 1.4309 [-7.1309, 4.6038] |
+| 4096 | 8 | E | 1.8819 [1.3061, 2.4045] | | | 0 |
+| 4096 | | C-D | | | +0.0199 [-0.0396, +0.0667] | |
+| 8192 | 8 | A | 1.6829 [1.0796, 2.3670] | 0 | 0 | 1 |
+| 8192 | 8 | B | 1.4626 [0.9451, 1.9778] | -0.2204 [-0.5577, +0.0441] | 0.3008 [0.1221, 0.5086] | 2.1075 [-9.0307, 25.9859] |
+| 8192 | 8 | C | 1.6131 [1.0838, 2.1635] | -0.0698 [-0.2520, +0.0549] | 0.1577 [0.0877, 0.2346] | 1.3509 [-1.6114, 11.9302] |
+| 8192 | 8 | D | 1.5119 [0.9233, 2.1536] | -0.1710 [-0.3620, -0.0337] | 0.1867 [0.0335, 0.3698] | 1.8594 [-6.1448, 15.4472] |
+| 8192 | 8 | F | 1.4702 [0.9555, 1.9831] | -0.2127 [-0.5375, +0.0440] | 0.2982 [0.1237, 0.5004] | 2.0691 [-8.6192, 25.1925] |
+| 8192 | 8 | E | 1.8819 [1.3061, 2.4045] | | | 0 |
+| 8192 | | C-D | | | -0.0290 [-0.1351, +0.0662] | |
+
+Median KL over the 8 docs:
+
+| prefix | B mapped | C native DeltaNet | D native attention | F native gates |
+|---|---|---|---|---|
+| 4k | .112 | .087 | .033 | .122 |
+| 8k | .127 | .106 | .036 | .131 |
+| 16k | .133 | .111 | .037 | .135 |
+
+* **Typical doc (6 of 8): same picture as the rows.** Attention carries the loss: D stays at ~0.035 KL, flat in
+  length; C ~0.10.
+* **2 of 8 docs: the mapped DeltaNet state is the problem, and it grows with length.**
+  * doc 2, D: 0.12 -> 0.57 -> 0.77 at 4k / 8k / 16k.
+  * doc 8, D: 0.39 -> 0.66 -> 0.74.
+  * These two drive the means: mean C - D moves from +0.020 at 4k to -0.029 at 8k and -0.062 at 16k, all n.s.
+  * This fits recurrent-state error compounding on some content. It is not explained by the gates: F ~ B
+    throughout.
+* Caveat: on these raw docs context barely helps (E - A = 0.2-0.3 nats), and every mapped arm has a *lower* NLL than
+  native. CBR is therefore unstable (huge CIs); read KL. Select docs may carry Qwen chat markup (20 % of the
+  stage-1 pool, docs/TOKENIZER_ISSUES.md).
+* Generative check (greedy decode under A-D on gsminf items): not run (time box).
+
+## Summary for the next experiments
+
+* The receiver's DeltaNet targets are a 5,120-dim object; a lossless joint code makes Qwen's expansion 1.30x (< GLM
+  1.76x). DeltaNet compresses to rank 1-2k for ~0.001-0.003 KL. The canonical map already predicts in ~408 joint
+  DeltaNet directions (receiver: ~1,111).
+* On the stage-2 rows, the canonical map loses almost entirely in **attention k / v** (C ~ B; D removes 85 % of the
+  KL). On long raw docs attention still dominates typically, but on 2 of 8 docs the DeltaNet state error grows with
+  length. A low-rank DeltaNet target therefore addresses the smaller part of the loss on these probes.
+* Not done: jd1024 / jd2048 stage 1, stage 2, evals (user re-prioritised).
+
+## Pod state left for the follow-on (h200p, hot only, nothing pushed to /workspace)
+
+| what | path | size |
+|---|---|---|
+| canonical map (restored) | `/root/kvt/maps/qwen3.5-4b__qwen3.8-27b/bde6c40991a72115/` | 39 GB |
+| canonical stage-1 refit `sup1k_s1_tok` | `/root/kvt/maps/qwen3.5-4b__qwen3.8-27b/8c0caac26d6ecfb6/` | 39 GB |
+| stage-1 moments, canonical stats key | `/root/kvt/stats/qwen3.5-4b__qwen3.8-27b/c2192dbc41db1a5c/moments.safetensors` | 306 GB |
+| Qwen3.8-27B weights (`hf_cache = "disk"` on branch lowrank) | `/root/kvt/_hot/weights/` | 104 GB |
+| Qwen3.5-4B weights | `/dev/shm/hf-hub/` | ~9 GB of 21 GB |
+| probe outputs | `/root/kvt/lowrank/{ceiling,predrank,predrank_w,swap,swap_long}.json` | <1 MB |
+| checkout of branch lowrank | `/root/kvc-lowrank` | |
+
+Reusing the moments needs `KVT_MOMENTS_MMAP` only for a new capture; solves mmap the file. On this pod a 32-doc
+held-out pass is CPU-bound (section 4).
