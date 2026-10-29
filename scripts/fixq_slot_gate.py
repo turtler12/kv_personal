@@ -44,6 +44,13 @@ def pick_prompts(spec, items, keep, model, tok, build_prompt, per: int = 2, seed
     return [x for b in sorted(got) for x in got[b]]
 
 
+def spread(x: torch.Tensor, n: torch.Tensor, heads: int) -> float:
+    """Centered RMS ratio |x - mean x| / |n - mean n| (per-head means over the prompt's rows)."""
+    t, w = x.shape
+    xh, nh = x.float().reshape(t, heads, w // heads), n.float().reshape(t, heads, w // heads)
+    return float(((xh - xh.mean(0, keepdim=True)) ** 2).sum().sqrt() / ((nh - nh.mean(0, keepdim=True)) ** 2).sum().sqrt())
+
+
 def nrmse(x: torch.Tensor, n: torch.Tensor, heads: int) -> tuple[float, float]:
     t, w = x.shape
     xh, nh = x.float().reshape(t, heads, w // heads), n.float().reshape(t, heads, w // heads)
@@ -75,6 +82,8 @@ def ref_check(source, slot_map, ids, pieces, layers, h0):  # noqa: ANN001, ANN20
             X = torch.cat([tok.to(dev) if s == tokfeat.TOK else src[(l, s)].to(dev) for l, s in m.inputs], -1)
             X = X[h0:].to(torch.bfloat16).double()
             ref = X @ m.W.double()
+            if m.y_mean is not None:
+                ref = ref + m.y_mean.double()
             if m.mlp is not None:
                 mp = m.mlp
                 h = F.gelu(X @ mp.up.double() + mp.b1.double())
@@ -163,6 +172,7 @@ def main() -> int:
                     nat = torch.cat([pc[s][i][1].to(x.device) for pc in pieces], 1)[0]
                     assert x.shape[0] == n, (x.shape, n)
                     per[s], per[f"{s}_c"] = nrmse(x[h0:], nat[h0:], nkv)
+                    per[f"{s}_rms_c"] = spread(x[h0:], nat[h0:], nkv)
                 row["layers"][i] = per
         if len(rows) < a.ref_check:
             row["ref_check"] = ref_check(loaded.source, slot_map, ids, pieces, layers, h0)
@@ -172,16 +182,17 @@ def main() -> int:
         pieces.clear()
         torch.cuda.empty_cache()
         row["band"] = {b: {m: sum(row["layers"][i][m] for i in layers if i in r) / sum(1 for i in layers if i in r)
-                           for m in ("k", "k_c", "v", "v_c")} for b, r in LAYER_BANDS.items()}
+                           for m in ("k", "k_c", "v", "v_c", "k_rms_c", "v_rms_c")} for b, r in LAYER_BANDS.items()}
         row["secs"] = time.time() - t0
         rows.append(row)
         print(f"{a.label} {iid} ctx {n} ({row['secs']:.0f}s): " + "; ".join(
             f"{b} k {v['k']:.3f}/{v['k_c']:.3f} v {v['v']:.3f}/{v['v_c']:.3f}" for b, v in row["band"].items()),
               flush=True)
-    summ = {b: {m: sum(r["band"][b][m] for r in rows) / len(rows) for m in ("k", "k_c", "v", "v_c")}
+    summ = {b: {m: sum(r["band"][b][m] for r in rows) / len(rows) for m in ("k", "k_c", "v", "v_c", "k_rms_c", "v_rms_c")}
             for b in LAYER_BANDS}
     print(f"{a.label} MEAN over {len(rows)} prompts: " + "; ".join(
-        f"{b} k {v['k']:.3f}/{v['k_c']:.3f} v {v['v']:.3f}/{v['v_c']:.3f}" for b, v in summ.items()), flush=True)
+        f"{b} k {v['k']:.3f}/{v['k_c']:.3f} v {v['v']:.3f}/{v['v_c']:.3f} rms_c k {v['k_rms_c']:.3f} v {v['v_rms_c']:.3f}"
+        for b, v in summ.items()), flush=True)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps({"label": a.label, "map": map_name, "rows": rows, "mean": summ}, indent=1))
     return 0
