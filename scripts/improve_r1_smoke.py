@@ -1,0 +1,118 @@
+"""Round-1 GPU smoke of the native-slot splice (``ArmId.native_slots``) on gsminf@on items, eval-time objects
+(``load_arm``): next-token logits of a fixed continuation (the prompt tail after the context, topped up to 64 tokens
+with the receiver-native row's answer) on the receiver's native prefill vs MappedPrefix builds with native = None /
+(k, v) / every mapped slot. Pass: all-native KL(native || splice) < 1e-3 or within 2x the item's bf16 floor (native
+prefill re-chunked; swap arm A path); None equal to a second None build.
+
+    python scripts/improve_r1_smoke.py --ref /root/kvt/improve/ref/828c79332a5b425d.jsonl [--ids a,b]
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+import torch
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import proxy_score as ps  # noqa: E402
+
+PAIR = "qwen3.5-4b__qwen3.8-27b"
+
+
+def kl(p_logits: torch.Tensor, q_logits: torch.Tensor) -> float:
+    lp, lq = p_logits.float().log_softmax(-1), q_logits.float().log_softmax(-1)
+    return float((lp.exp() * (lp - lq)).sum(-1).mean())
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--ref", required=True, help="receiver-native gsminf@on rows (continuation top-up)")
+    ap.add_argument("--ids", default="", help="item ids (default: the shortest 0-16k and the shortest 64k+ item)")
+    ap.add_argument("--cont", type=int, default=64)
+    a = ap.parse_args()
+
+    from kvt.config.schema import BackendId
+    from kvt.evals.arms import MappedPrefix
+    from kvt.evals.base import ArmId
+    from kvt.evals.benches import bench
+    from kvt.evals.protocol import build_prompt, eval_items, head_ids
+    from kvt.evals.run import load_arm
+    from kvt.fit import config_context, fit_inputs, map_ref
+    from kvt.pipeline.steps import pair_items_of
+
+    ctx = config_context((PAIR,), ("sup1k_s1_tok",))
+    spec, pair = ctx.evals.evals["gsminf@on"], ctx.pairs[PAIR]
+    ref = map_ref(pair, fit_inputs(ctx, PAIR, "sup1k_s1_tok").run_key)
+    assert ref is not None, "sup1k_s1_tok not fitted"
+    arm = ArmId(kind="mapped", label="map:sup1k_s1_tok", model=pair.receiver, backend=BackendId(kind="hf"),
+                source=pair.source, pair=PAIR, map_digest=ref[1], map_dtype=spec.map_dtype, map_run_key=ref[0])
+    keep = set(pair_items_of(ctx, spec, PAIR, 20)[0])
+    items = [it for it in eval_items(spec, bench(spec.bench), "eval", rules=ctx.rules) if it.id in keep]
+    t0 = time.time()
+    from kvt.config.schema import SpeedConfig
+
+    loaded = load_arm(spec, arm, pair, models=ctx.models, speed=SpeedConfig(prefill_chunk=8192), rules=ctx.rules,
+                      tokens=140_000)
+    rec, tok = loaded.decoder, loaded.tok
+    print(f"loaded in {time.time() - t0:.0f}s; record_inputs={getattr(rec, 'record_inputs', None)}", flush=True)
+    answers = {}
+    for line in Path(a.ref).read_text().splitlines()[1:]:
+        r = json.loads(line)
+        answers[r["id"]] = r.get("text") or ""
+    prompts = {it.id: build_prompt(spec, it, ctx.models[pair.receiver], tok, qonly=False) for it in items}
+    if a.ids:
+        pick = a.ids.split(",")
+    else:
+        by = sorted(prompts, key=lambda i: prompts[i].context_len)
+        pick = [by[0], by[-1]]   # the shortest and the longest screen item (64k+ bucket: ~46-59k receiver tokens)
+    head = head_ids(spec, ctx.models[pair.receiver], tok, True)
+    every = tuple(s.name for s in rec.cache.slots if getattr(s, "mapped", True))
+    ok = True
+    for iid in pick:
+        p = prompts[iid]
+        ids = tuple(p.ids[:p.context_len])
+        n = len(ids)
+        cont = list(p.ids[p.context_len:])[:a.cont]
+        cont += tok(answers.get(iid, ""), add_special_tokens=False)["input_ids"][:a.cont - len(cont)]
+        with torch.inference_mode():
+            t = time.time()
+            nat = rec.prefill(ps._ids(ids, rec.input_device), chunk=8192).cache
+            ln = ps.cont_logits(rec, nat, n, cont).float().cpu()
+            del nat
+            torch.cuda.empty_cache()
+            out = {}
+            # floors: the native prefill in 4096-token chunks (the build's range size), and on short items the
+            # swap probe's arm A path (to_slots -> unstreamed from_slots, identity map)
+            nat2 = rec.prefill(ps._ids(ids, rec.input_device), chunk=4096).cache
+            out["floor_nat4096"] = ps.cont_logits(rec, nat2, n, cont).float().cpu()
+            del nat2
+            torch.cuda.empty_cache()
+            if n <= 16384:
+                out["floor_armA"] = ps.roundtrip_logits(rec, list(ids), len(head), cont).float().cpu()
+                torch.cuda.empty_cache()
+            for name, native in (("none", None), ("none2", None), ("kv", ("k", "v")), ("all", every)):
+                mp = MappedPrefix(key=f"{iid}|{name}", ids=ids, source=loaded.source, slot_map=loaded.slot_map,
+                                  map_dtype=arm.map_dtype, head=head, native=native)
+                cache = mp.build(rec, 8192)
+                out[name] = ps.cont_logits(rec, cache, n, cont).float().cpu()
+                del cache
+                torch.cuda.empty_cache()
+        res = {k: kl(ln, v) for k, v in out.items()}
+        same = float((out["none"] - out["none2"]).abs().max())
+        top1 = {k: float((v.argmax(-1) == ln.argmax(-1)).float().mean()) for k, v in out.items()}
+        floor = max(v for k, v in res.items() if k.startswith("floor"))
+        good = (res["all"] < 1e-3 or res["all"] <= 2 * floor) and same == 0.0
+        ok &= good
+        print(f"{iid} ctx {n} cont {len(cont)} ({time.time() - t:.0f}s): KL(native||arm) "
+              + " ".join(f"{k}={v:.5f}" for k, v in res.items())
+              + f" | none vs none2 max|dlogit| {same:.2e} | top1 agree " + " ".join(f"{k}={v:.2f}" for k, v in top1.items())
+              + f" -> {'PASS' if good else 'FAIL'}", flush=True)
+    print("SMOKE", "PASS" if ok else "FAIL")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

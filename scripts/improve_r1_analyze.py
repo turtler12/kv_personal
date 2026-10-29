@@ -1,0 +1,80 @@
+"""Round-1 analysis: paired bootstrap 95% CIs over the shared gsminf@on items of result RowLogs (+ their gsminf@v1
+scores), per-bucket accuracy and generation diagnostics.
+
+    python scripts/improve_r1_analyze.py NAME=PATH.jsonl ... [--pairs A-B,C-D] [--ids-from NAME]
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+
+BUCKETS = ("0-16k", "16k-64k", "64k+")
+
+
+def load(path: Path) -> dict[str, dict]:
+    rows = {}
+    for line in path.read_text().splitlines()[1:]:
+        r = json.loads(line)
+        if r.get("pass", "first") == "first" or "rid" not in r:
+            rows[r["id"]] = r
+    sc = path.with_suffix(".scores") / "gsminf@v1.jsonl"
+    for line in sc.read_text().splitlines()[1:]:
+        s = json.loads(line)
+        if s["id"] in rows and s.get("pass", "first") == "first":
+            rows[s["id"]]["correct"] = bool(s["correct"])
+            rows[s["id"]]["bucket"] = s["detail"].get("bucket")
+    return rows
+
+
+def boot(d: np.ndarray, n: int = 10000, seed: int = 0) -> tuple[float, float, float]:
+    rng = np.random.default_rng(seed)
+    m = d[rng.integers(0, len(d), (n, len(d)))].mean(1)
+    lo, hi = np.percentile(m, [2.5, 97.5])
+    return float(d.mean()), float(lo), float(hi)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("arms", nargs="+")
+    ap.add_argument("--pairs", default="")
+    ap.add_argument("--ids-from", default=None)
+    a = ap.parse_args()
+    arms = {k: load(Path(v)) for k, v in (x.split("=", 1) for x in a.arms)}
+    base = a.ids_from or next(iter(arms))
+    ids = sorted(i for i in arms[base] if all(i in r and "correct" in r[i] for r in arms.values()))
+    bucket = {i: arms[base][i].get("bucket") for i in ids}
+    print(f"items {len(ids)} (shared by every arm; ids from {base})")
+    print("| arm | all | " + " | ".join(BUCKETS) + " | cap % | loop % | think closed % | median gen tok | acc finished |")
+    print("|---|" + "---|" * (len(BUCKETS) + 6))
+    for k, r in arms.items():
+        acc = np.array([r[i]["correct"] for i in ids], float)
+        per = [np.mean([r[i]["correct"] for i in ids if bucket[i] == b]) for b in BUCKETS]
+        cap = np.mean([r[i].get("finish") == "length" for i in ids])
+        loop = np.mean([bool(r[i].get("looped")) for i in ids])
+        closed = np.mean([bool(r[i].get("think_closed")) for i in ids])
+        gen = np.median([r[i].get("gen_tokens") or 0 for i in ids])
+        fin = [r[i]["correct"] for i in ids if r[i].get("finish") == "stop" and not r[i].get("looped")]
+        print(f"| {k} | {acc.mean():.3f} | " + " | ".join(f"{p:.2f}" for p in per)
+              + f" | {100 * cap:.0f} | {100 * loop:.0f} | {100 * closed:.0f} | {gen:.0f} | "
+              + (f"{np.mean(fin):.2f} ({len(fin)})" if fin else "- (0)") + " |")
+    for b in (None, *BUCKETS):
+        sel = [i for i in ids if b is None or bucket[i] == b]
+        print(f"\npaired diffs, {'all' if b is None else b} (n={len(sel)}), 95% bootstrap CI over items:")
+        for pr in [p for p in a.pairs.split(",") if p]:
+            x, y = pr.split("-", 1) if "-" in pr and pr.count("-") == 1 else pr.split(":")
+            d = np.array([float(arms[x][i]["correct"]) - float(arms[y][i]["correct"]) for i in sel])
+            m, lo, hi = boot(d)
+            print(f"  {x} - {y}: {m:+.3f} [{lo:+.3f}, {hi:+.3f}]{' *' if lo > 0 or hi < 0 else ''}")
+    for k, r in arms.items():
+        cap_by = {b: np.mean([r[i].get("finish") == "length" for i in ids if bucket[i] == b]) for b in BUCKETS}
+        loop_by = {b: np.mean([bool(r[i].get("looped")) for i in ids if bucket[i] == b]) for b in BUCKETS}
+        print(f"{k}: cap% by bucket " + " ".join(f"{b}={100 * v:.0f}" for b, v in cap_by.items())
+              + " | loop% " + " ".join(f"{b}={100 * v:.0f}" for b, v in loop_by.items()))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
