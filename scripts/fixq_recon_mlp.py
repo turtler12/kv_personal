@@ -382,11 +382,6 @@ def cmd_train(a) -> int:  # noqa: ANN001
                                          zip(slots, s2_es["nrmse"], s2_es["nrmse_c"])))
     rec: dict = {"group": a.group, "slots": slots, "n_train_rows": ntr, "n_es_rows": nes, "train_ids": trids,
                  "es_ids": esids, "s2_es": s2_es, "s2_train": s2_tr, "hidden": H, "depth": 2}
-    if not a.no_linear:
-        t1 = time.time()
-        rec["linear"] = linear_refit(tr, es, inputs, ntr, nes, es_c, es_u, dev, log)
-        rec["linear"]["seconds"] = round(time.time() - t1, 1)
-        torch.cuda.empty_cache()
     mean, std = feature_moments(tr, inputs, ntr, dev)
     up = (torch.randn(S, D_IN, H, device=dev) / math.sqrt(D_IN)).requires_grad_()
     b1 = torch.zeros(S, 1, H, device=dev, requires_grad=True)
@@ -498,6 +493,17 @@ def cmd_train(a) -> int:  # noqa: ANN001
         y2 = torch.bmm(F.gelu(torch.baddbmm(B2, a2, M)), Dn)
         rec["fold_rel_err"] = float((y1 - y2).norm() / y1.norm().clamp(min=1e-30))
     (ROOT / f"train_g{a.group}.json").write_text(json.dumps(rec, indent=1, default=str))
+    del up, b1, mid, b2, down, best, opt, params, U, B1, M, B2, Dn
+    torch.cuda.empty_cache()
+    if not a.no_linear:
+        t1 = time.time()
+        try:
+            rec["linear"] = linear_refit(tr, es, inputs, ntr, nes, es_c, es_u, dev, log)
+            rec["linear"]["seconds"] = round(time.time() - t1, 1)
+        except Exception as e:  # noqa: BLE001 - side column only
+            rec["linear"] = {"error": repr(e)}
+            log(f"linear refit failed: {e!r}")
+        (ROOT / f"train_g{a.group}.json").write_text(json.dumps(rec, indent=1, default=str))
     log(f"group {a.group} done: {step} steps, best es centered nrmse mean {float(best_es.sqrt().mean()):.4f}, "
         f"fold rel err {rec['fold_rel_err']:.1e}; {time.time() - t0:.0f}s total")
     return 0
