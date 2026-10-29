@@ -322,3 +322,88 @@ fixes (k_gain variance alone, value-only routing) are deprioritised. The user ma
   `6aa040ad721ed363.jsonl` (natv), each with `.scores/gsminf@v1.jsonl`; pushed to `/workspace/kvt` by the runner.
 * Logs `/root/kvt/logs/improve_r3.log`, `improve_r3_smoke.log`; runner chain `/root/kvt/improve/r3_chain.sh`.
 * Kept: stage-1 moments c2192dbc41db1a5c, the s1 map 8c0caac26d6ecfb6, the attnnu8 map d83f544e77349ba8.
+
+## Round 4: attention-output refinement of the attention k / v (sup1k_s1_tok_aout), stage 1 only: NO-GO at the gate
+
+**Hypothesis.** The L2 ridge on k and v spends its capacity evenly over key and value directions, while retrieval needs
+the coupled quantity softmax(q K^T) V to be right under the receiver's real queries (round 3: natk / natv alone do
+nothing, natkv .617). Fitting k and v jointly for attention output, from the ridge init and on the same source
+features, should cut held-out attention-output error well below the ridge's, lower smoke KL below s1 / attnnu8, and lift
+gsminf above s1's .000.
+
+**Knob.** One new KEY-affecting stage-1 option `ReldepthRidgeConfig.attn_refine` (default None = every existing key
+unchanged; s1 run key still 8c0caac26d6ecfb6). Recipe `[maps.sup1k_s1_tok_aout]` (run key 22f7ae6ece1ccfa7): after the
+ridge, Adam (lr 3e-4, on delta-W from 0, no decay) minimises per receiver attention layer
+L_l = sum ||softmax(q K_hat^T / 16) V_hat - o||^2 / sum ||o||^2, with q the receiver's own native queries (q-norm
+output, RoPE at their positions; K_hat re-roped at its rows), o the native attention output (pre-gate, pre-o_proj),
+causal, GQA 24q / 4kv, K_hat = X_k W_k and V_hat = X_v W_v through the map's own bf16 apply. 512 queries per doc,
+stratified over [1024, 32768). Train = the first 32 stage-1 train docs of generic-mix-v4-qwen3.8 (32k each), held-out
+= the first 4 select docs; one Adam step per (doc, layer) with all 512 queries, doc order reshuffled per epoch; the
+epoch (0 = ridge) with the lowest mean held-out L is kept (patience 2, max 6); W written bf16-rounded.
+
+**Held fixed (identical to sup1k_s1_tok).** Preset kvlingo-32k, nu 2 blocks for every slot, lam .01, uncentered, no
+intercept, embed_t_tm1; the same k / v inputs (2 source attention k or v layers + the tok block, d_in 7168); stats
+c2192dbc41db1a5c (no stats pass, no ridge re-solve: W0 = the s1 map 8c0caac26d6ecfb6, digest 238e90980ecc054f);
+DeltaNet slots q_pre / k_pre / v_pre / a / b copied as the same objects (asserted); bf16 map, no stage 2, native head.
+
+**Code (branch improve).**
+* `kvt/config/schema.py`: `AttnRefineConfig` (n_docs 32, n_heldout 4, queries_per_doc 512, query_min 1024,
+  epochs_max 6, patience 2, lr 3e-4, weight_decay_to_init 0, seed 0) and `ReldepthRidgeConfig.attn_refine`
+  (KEY_NEUTRAL at None).
+* `kvt/methods/attn_refine.py`: capture (source slot rows via the source's streamed `capture_chunks`, as the decode
+  bridge; token features from `tokfeat.features`; receiver native q via q_norm hooks, native k / v via its
+  `capture_chunks`), `attend`, `refine`, NRMSE, `run`. `ReldepthRidge.fit` calls it after the ridge when the option
+  is set (that in-fit path is not exercised this round).
+* `scripts/improve_r4_refine.py`: the map from the s1 map on hot disk, written under the new run key with a record
+  (`stage1.attn_refine`, `stage1.attn_refine_base`). `configs/pipelines/improve-r4-qwen.toml` (eval job, not run).
+* `tests/stage1/test_attn_refine.py` (pod, 5 passed): `attend` equals a per-head causal loop; an exact ridge keeps
+  epoch 0 and the map digest; a perturbed ridge is refined (held-out L down, other slots untouched); unset is
+  key-neutral. `tests/evals/test_oracle_native_keys.py` and `tests/stage1/test_nu_slot.py` pass (s1 f736244ba34240e3,
+  natkv 5466acbe3e36d7f6 unchanged). `tests/config/test_golden_keys` fails as on the base commit 2af16d0f
+  (pre-existing: lowrank recipes), not because of this change.
+
+**Gate 1, GPU sanity (PASS).** On train doc 0, attend(native q, native K, native V) * sigmoid(gate) vs the receiver's own
+o_proj input: relative error 2.9e-3 to 3.3e-3 on all 16 layers (bar 1e-2; the bf16 floor). Geometry 24 q / 4 kv heads x
+256, scale 1/16.
+
+**Refinement (capture 36 docs 250 s, 6 epochs 158 s).** Mean held-out L by epoch: 0 (ridge) .2392, 1 .2135,
+2 .2078, 3 .2050, 4 .2093, **5 .2022** (chosen), 6 .2047. Train L .2278 -> .1749 (still falling at epoch 6): the
+held-out loss plateaus near .20 from epoch 3.
+
+| layer | 3 | 7 | 11 | 15 | 19 | 23 | 27 | 31 | 35 | 39 | 43 | 47 | 51 | 55 | 59 | 63 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| held-out L, ridge | .102 | .185 | .227 | .304 | .267 | .401 | .222 | .246 | .266 | .340 | .250 | .377 | .281 | .258 | .072 | .030 |
+| held-out L, epoch 5 | .108 | .175 | .207 | .283 | .254 | .344 | .175 | .189 | .210 | .275 | .192 | .322 | .240 | .188 | .048 | .026 |
+
+Mean held-out L .2392 -> .2022 = **15.5% lower** (bar 20%). Choosing each layer's best epoch on the same held-out docs
+(optimistic) would give .2005 (16.2%), still below the bar. NRMSE (k / v): train (first 4 docs) ridge .501 / .450 ->
+refined .609 / .459; held-out ridge .460 / .420 -> refined .570 / .431. The refinement buys attention-output fidelity by
+moving k away from the native keys in L2.
+
+**Gate 3, smoke** (eval-time `load_arm`, 64-token continuation, KL(native receiver prefill || arm), top-1 agreement):
+
+| item (ctx tokens) | s1 | attnnu8 | **aout** | natkv (oracle) |
+|---|---|---|---|---|
+| hard-16k-op06 (8,166) | .391 (.77) | .320 (.77) | **.310** (.73) | .127 (.80) |
+| hard-64k-op10 (58,965) | .448 (.78) | .345 (.77) | **.301** (.80) | .058 (.88) |
+
+aout is below s1 on both items (PASS) and below attnnu8 on both (largest smoke gain of any non-oracle stage-1 variant so
+far: 21% / 33% of s1's KL; it closes 31% / 37% of the s1 -> natkv gap).
+
+**Verdict (per the criterion): NO-GO at the gate.** GO needed held-out attention-output L at least 20% below the ridge
+AND smoke KL below s1 on both items. The second holds (.310 / .301 vs .391 / .448), the first does not (15.5%), so the
+gsminf eval was not run (saves about 1 GPU hour; no gsminf number for aout). By the plan's reading, a linear map on
+the current source attention k / v + token features gets only ~15% closer to the receiver's attention output than the
+ridge: the ridge is already near the best linear map for attention output on these inputs, and the remaining lever is
+new source information for the attention slots (route k / v from source h, or a stage-2 attention-output term), not
+objective tuning. Caveat: the optimiser budget was the plan's (32 docs x 1 Adam step per layer per epoch, 192 steps
+max); the train loss was still falling, the held-out loss was not. The user makes the go / no-go call.
+
+**GPU hours.** Sanity 12:03-12:07 UTC (0.06 h), capture + refine + map write 12:07-12:17 (0.17 h), smoke 12:17-12:20
+(0.05 h): ~0.3 GPU h.
+
+**Artifacts on h200p.**
+* Map `/root/kvt/maps/qwen3.5-4b__qwen3.8-27b/22f7ae6ece1ccfa7/` (sup1k_s1_tok_aout, digest 3a62b9f50ea81cb5,
+  41.6 GB; record with per-epoch, per-layer held-out / train L, sanity errors and NRMSE). Not pushed to /workspace.
+* Logs `/root/kvt/logs/improve_r4_sanity.log`, `improve_r4_refine.log`, `improve_r4_smoke.log`.
+* Kept: stats c2192dbc41db1a5c, maps 8c0caac26d6ecfb6 (s1) and d83f544e77349ba8 (attnnu8).
