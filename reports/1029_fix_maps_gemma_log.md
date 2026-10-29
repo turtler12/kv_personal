@@ -797,3 +797,53 @@ overlay + gain = g * (W0 x + MLP(x)). The plain arm plans to the same logical ke
   canonical x1.25 1.183 / 1.184, overlay alone .794 / .811. So on DocMath the matched arm sits about 3-4% below the
   control's key scale (per layer arm / x1.25 .915-1.005); the match is exact only on the generic select docs, by
   design.
+
+**Eval** (vLLM gemma-4-31b-b300 on GPU 3, export on GPU 2; 23:36-23:48 UTC; result key 025eeb89a843f935; its header
+carries map_overlay 71ede71e79751c4a, map_gain_slots [k_g] and the 10 map_gain_layers). Injection verified:
+external_prefix_cache_hits_total 0 -> 2.50M.
+
+docmath@on, n=60, all arms on vLLM. Score (0-16k / 16k-64k / 64k+); cap % (at 16384, no loop); loop %; think closed %;
+median generated tokens.
+
+| arm | all | buckets | cap | loop | think closed | median tok |
+|---|---|---|---|---|---|---|
+| **R6 overlay + matched gains** (025eeb89a843f935) | **.417** | .45 / .40 / .40 | 0 | 0 | 100 | 3706 |
+| canonical x1.25 (f20d8c068185c1c5), control | .317 | .30 / .30 / .35 | 0 | 5 | 95 | 4200 |
+| canonical (1990f8c611b643f6) | .117 | .20 / .05 / .10 | 0 | 8 | 92 | 4468 |
+| R5g overlay, tau 1 (7d25357d61425991) | .117 | .15 / .05 / .15 | 0 | 5 | 95 | 6876 |
+
+Paired 95% bootstrap CIs (10,000 resamples; * = excludes 0), items won / lost:
+- **R6 - x1.25 (one-knob control): +.100 [+.017, +.200]* (+7 / -1)**; by bucket +.15 [.00, +.30], +.10 [.00, +.25],
+  +.05 [-.10, +.25] (all n.s.)
+- R6 - canonical: +.300 [+.183, +.417]* (+18 / -0)
+- R6 - R5g overlay at tau 1: +.300 [+.167, +.433]* (+20 / -2)
+- Context only (rows from earlier rounds; source and natg are HF rows): source .367, receiver .450, natg .450.
+  R6 - source +.050 [-.067, +.167]; R6 - receiver -.033 [-.133, +.067]; R6 - natg -.033 [-.117, +.050] (all n.s.).
+
+**Verdict: WIN by the pre-registered rule, exactly at the bar.** The arm minus the control is +.100 (the bar is
+>= +.10) with the CI lower bound +.017 > 0. The R5g hypothesis holds: the generic MSE fit's better key direction was
+being cancelled by its key shrink. With the shrink undone to the control's per-layer key scale (measured on generic
+data only), the direction gain shows. The arm ties the source and the receiver (both n.s.) and has no loop stops or caps
+on any bucket. Caveats:
+- The margin over the control is at the threshold, on one 60-item screen (n=60 detects about .15-.19 at paired SE
+  about .055). The control x1.25 was the best of three taus picked on these same items, which biases the contrast
+  against the arm, not for it. A disjoint-item replication is the user's call.
+- On DocMath prompts the matched arm's key RMS sits 3-4% below the control's (smoke: per-layer arm / x1.25
+  .915-1.005), because the gains match scale on generic data only. The control is therefore not exactly scale-matched
+  on the eval; the arm is slightly smaller, not larger.
+- Cost: the overlay MLP adds 0.659 G MACs/token to the map's 5.157 G (+12.8%); the gains are free (fold into the MLP
+  output and W0). Training (R5g) and the gain calibration used generic data only; the gain is measured on the specific
+  eval.
+
+**GPU time:** gains 0.5 min (GPU 2), smoke 4 min (GPU 2), vLLM server 23:20-23:48 (GPU 3), export 11 min (GPU 2).
+About 0.7 GPU h, about 0.5 h wall. The vLLM server is stopped; GPUs 2 and 3 are free with no process of mine left.
+
+**Artifacts (b300).** Rows `/root/kvt/results/docmath@on/mapped/gemma-4-e4b__gemma-4-31b/025eeb89a843f935.jsonl` +
+`.scores/` (pushed to /root/kvt-fixg-durable); `/root/kvt/fixg/r6/{gains.json, gains.log, smoke.jsonl, smoke.log,
+eval.log, analyze.txt, context_analyze.txt, vllm_start.log, *.sh}`; `/root/kvt/fixg/r5g/gains.jsonl`.
+Code: `scripts/fixg_r5_mlp.py gains`, `scripts/fixg_r6_smoke.py`, `configs/pipelines/fixg-r6-kgmlp-match.toml`.
+
+**Next (user decides; one knob each).** (1) Replicate R6 vs x1.25 on disjoint docmath items. (2) Fold the gains into
+the overlay (one generic artifact) and check a no-harm eval. (3) Since generic direction refitting now pays off at
+the right scale, a stronger generic k_g direction fit (more source information, e.g. context taps) with the same
+scale matching.
