@@ -460,11 +460,13 @@ class EvalBody(_Body):
         assert pair is not None
         hf = BackendId(kind="hf")
         if kind == "map":
-            from kvt.evals.base import ORACLE_SEP
+            from kvt.evals.base import GAIN_SEP, ORACLE_SEP
             from kvt.fit import fit_inputs, map_ref
 
             if "native_slots" in a:   # experiment-only oracle arm map:<name>+nat<slots>
                 name = name.rsplit(ORACLE_SEP, 1)[0]
+            if "map_gain" in a:       # experiment-only map-side gain arm map:<name>*<slots>@x<gain>
+                name = name.rsplit(GAIN_SEP, 1)[0]
             ref = map_ref(pair, fit_inputs(ctx, pair.name, name).run_key)
             if ref is None:
                 return None
@@ -474,9 +476,12 @@ class EvalBody(_Body):
             mix = float(a["native_mix"]) if "native_mix" in a else None   # type: ignore[arg-type]
             op = str(a["native_op"]) if "native_op" in a else None
             tau = float(a["native_tau"]) if "native_tau" in a else None   # type: ignore[arg-type]
+            gain = float(a["map_gain"]) if "map_gain" in a else None   # type: ignore[arg-type]
+            gslots = tuple(str(x) for x in a["map_gain_slots"]) if "map_gain" in a else None   # type: ignore[union-attr]
             return ArmId(kind="mapped", label=label, model=pair.receiver, backend=backend, source=pair.source,
                          pair=pair.name, map_digest=ref[1], map_dtype=self.spec.map_dtype, map_run_key=ref[0],
-                         source_backend=src, native_slots=nat, native_mix=mix, native_op=op, native_tau=tau)
+                         source_backend=src, native_slots=nat, native_mix=mix, native_op=op, native_tau=tau,
+                         map_gain=gain, map_gain_slots=gslots)
         import json
 
         from kvt import paths

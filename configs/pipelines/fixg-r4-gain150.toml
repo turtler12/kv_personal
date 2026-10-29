@@ -1,0 +1,22 @@
+# fixmaps-gemma round 4: the canonical Gemma-4-E4B -> Gemma-4-31B map sup1k_tad_nu4_p128_tok (run key b8437603d47f1de5)
+# with a map-side gain 1.5 on its mapped k_g rows (the 31B's 10 global layers 5, 11, ..., 59), applied at prefix build
+# before the native head rows are swapped in (kvt.maps.bridge._apply_gain); no receiver change, no native prefill.
+# docmath@on on the 60 screen-20 items, decoded on the same vLLM server as the canonical map rows 1990f8c611b643f6.
+# Only the gain arm's steps are run (by exact step key); the plain arm plans to the existing canonical rows.
+evals = ["docmath"]
+think = ["on"]
+pass = "screen"
+screen_n = 20      # per bucket (0-16k / 16k-64k / 64k+)
+allow_paid = true   # plan check only (pair item walk reads the receiver endpoint); no native arm, 0 paid steps
+
+[speed]
+moments_device = "cpu"
+tensor_parallel = 2
+
+[[jobs]]
+pair = "gemma-4-e4b__gemma-4-31b"
+maps = ["sup1k_tad_nu4_p128_tok"]
+arms = ["map:sup1k_tad_nu4_p128_tok"]
+mapped = "vllm:gemma-4-31b-b300"   # the canonical map rows' engine (scripts/vllm_serve.sh)
+map_gain = 1.5   # adds map:sup1k_tad_nu4_p128_tok*k_g@x1.5
+map_gain_slots = ["k_g"]

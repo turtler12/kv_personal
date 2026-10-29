@@ -165,6 +165,9 @@ def arm_fields(arm: ArmId, models: Mapping[str, ModelSpec]) -> dict[str, object]
             out["native_op"] = str(arm.native_op)
         if arm.native_tau not in (None, 1.0):
             out["native_tau"] = float(arm.native_tau)
+        if arm.map_gain not in (None, 1.0):   # map-side gain; absent = every existing key unchanged
+            out["map_gain"] = float(arm.map_gain)   # type: ignore[arg-type]
+            out["map_gain_slots"] = sorted(arm.map_gain_slots or ())
         return out
     return {"kind": "control", "model": ident(arm.model), "ckpt": arm.ckpt_digest}
 

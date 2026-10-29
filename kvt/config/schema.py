@@ -1265,6 +1265,8 @@ class JobConfig(_Config):
     oracle_op: str = "blend"  # experiment-only (ArmId.native_op): blend | norm | dir | norm_c | dir_c | scale, per
                               # (token, head) swap of the mapped slot with the native one (kvt.maps.bridge.ORACLE_OPS)
     oracle_tau: float = 1.0   # experiment-only, op "scale" only: slot = tau * mapped (ArmId.native_tau)
+    map_gain: float = 1.0     # experiment-only map-side gain (ArmId.map_gain): mapped rows of map_gain_slots *= gain
+    map_gain_slots: tuple[str, ...] = ()   # its slots; native head rows stay unscaled (kvt.maps.bridge._apply_gain)
 
     def _check(self) -> None:
         self._require(len(set(self.oracle_native)) == len(self.oracle_native), "oracle_native: no duplicates")
@@ -1276,6 +1278,11 @@ class JobConfig(_Config):
                       "mix 1")
         self._require(self.oracle_tau > 0 and (self.oracle_tau == 1.0 or self.oracle_op == "scale"),
                       "oracle_tau: > 0, and only with oracle_op scale")
+        self._require(self.map_gain > 0 and (self.map_gain == 1.0) == (not self.map_gain_slots)
+                      and len(set(self.map_gain_slots)) == len(self.map_gain_slots),
+                      "map_gain: > 0, and map_gain_slots (no duplicates) non-empty iff map_gain != 1")
+        self._require(self.map_gain == 1.0 or not self.oracle_native,
+                      "map_gain: not with oracle_native (one knob per arm)")
         for what, v in (("evals", self.evals), ("think", self.think), ("arms", self.arms)):
             self._require(bool(v) and len(set(v)) == len(v), f"{what}: non-empty, no duplicates")
         for arm in self.arms:

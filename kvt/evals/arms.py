@@ -24,7 +24,7 @@ from kvt.config.schema import (
     VllmServer,
 )
 from kvt.config.validate import job_natives, scope_evals
-from kvt.evals.base import ArmId, ArmRef, oracle_label
+from kvt.evals.base import ArmId, ArmRef, gain_label, oracle_label
 from kvt.maps import tokfeat
 from kvt.maps.artifact import SlotMap
 from kvt.maps.bridge import head_rows, mapped_cache, mapped_prefix
@@ -105,6 +105,11 @@ def resolve_arms(pair: PairConfig, job: JobConfig, spec: EvalSpec, *, maps: Mapp
                     label = oracle_label(label, job.oracle_native, mix, op, tau)
                     arm = replace(arm, label=label, native_slots=tuple(job.oracle_native), native_mix=mix,
                                   native_op=op, native_tau=tau)
+                elif job.map_gain != 1.0:   # experiment-only map-side gain: the plain arm plus map:<name>*<slots>@x<g>
+                    out.setdefault(label, arm)
+                    label = gain_label(label, tuple(job.map_gain_slots), float(job.map_gain))
+                    arm = replace(arm, label=label, map_gain=float(job.map_gain),
+                                  map_gain_slots=tuple(job.map_gain_slots))
             else:
                 if name not in controls:
                     raise KeyError(f"{pair.name}: control {name!r} has no trained checkpoint")
@@ -161,6 +166,9 @@ class MappedPrefix:
     """Oracle swap op (``ArmId.native_op``, ``kvt.maps.bridge._put_native``); None = blend."""
     tau: float | None = None
     """Op scale (``ArmId.native_tau``): those slots = tau * mapped."""
+    gain: float | None = None
+    """Map-side gain (``ArmId.map_gain``): mapped rows of ``gain_slots`` * gain; native head rows unscaled."""
+    gain_slots: tuple[str, ...] | None = None
 
     @property
     def length(self) -> int:
@@ -173,7 +181,8 @@ class MappedPrefix:
         with torch.inference_mode():
             return mapped_prefix(self.source, receiver, self.slot_map, torch.tensor([self.ids], dtype=torch.long),
                                  map_dtype=MAP_DTYPES[self.map_dtype], head=self.head, source_chunk=src,
-                                 native=self.native, mix=self.mix, op=self.op, tau=self.tau)
+                                 native=self.native, mix=self.mix, op=self.op, tau=self.tau,
+                                 gain=self.gain, gain_slots=self.gain_slots)
 
     def build_range(self, receiver: ModelAdapter, chunk: int | None = None) -> int:
         """Source tokens per :meth:`build` range: at most :data:`BUILD_RANGE` and the source's ``prefill_chunk``,
@@ -228,7 +237,8 @@ class MappedPrefix:
             for a in range(0, m, step):
                 sub = {k: [None if x is None else x[:, a:a + step] for x in per] for k, per in part.items()}
                 yield mapped_cache(sub, self.slot_map, receiver, map_dtype=dtype, frozen=False,
-                                   positions=torch.arange(start + a, start + min(a + step, m)), head=head)
+                                   positions=torch.arange(start + a, start + min(a + step, m)), head=head,
+                                   gain=self.gain, gain_slots=self.gain_slots)
             start += m
 
     def build_bytes(self, receiver: ModelAdapter) -> dict[torch.device, int]:
@@ -260,5 +270,6 @@ def prefix_provider(arm: ArmId, key: str, ids: tuple[int, ...], *, source: Model
         if head is None:
             raise ValueError(f"{arm.label}: a mapped prefix needs the receiver's head ids (D27; () = none)")
         return MappedPrefix(key=key, ids=ids, source=source, slot_map=slot_map, map_dtype=arm.map_dtype, head=head,
-                            native=arm.native_slots, mix=arm.native_mix, op=arm.native_op, tau=arm.native_tau)
+                            native=arm.native_slots, mix=arm.native_mix, op=arm.native_op, tau=arm.native_tau,
+                            gain=arm.map_gain, gain_slots=arm.map_gain_slots)
     return NativePrefix(key=key, ids=ids)

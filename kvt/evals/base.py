@@ -57,6 +57,15 @@ ORACLE_OPS = ("blend", "norm", "dir", "norm_c", "dir_c", "scale")
 """``map:<name>+nat<slots>``: the label of map ``name`` with ``native_slots`` (``JobConfig.oracle_native``)."""
 
 
+GAIN_SEP = "*"
+"""``map:<name>*<slots>@x<gain>``: the label of map ``name`` with a map-side gain (``JobConfig.map_gain``)."""
+
+
+def gain_label(label: str, slots: tuple[str, ...], gain: float) -> str:
+    """The label of mapped arm ``label`` with its mapped ``slots`` rows scaled by ``gain`` (``...*k_g@x1.5``)."""
+    return f"{label}{GAIN_SEP}{''.join(slots)}@x{gain:g}"
+
+
 def oracle_label(label: str, slots: tuple[str, ...], mix: float | None = None, op: str | None = None,
                  tau: float | None = None) -> str:
     """The label of mapped arm ``label`` with receiver ``slots`` taken native (``mix`` < 1: blended toward native,
@@ -88,6 +97,8 @@ class ArmId:
     native_mix: float | None = None   # oracle blend: slots = mapped + mix * (native - mapped); keyed unless None / 1.0
     native_op: str | None = None      # oracle swap op (kvt.maps.bridge.ORACLE_OPS); keyed unless None / "blend"
     native_tau: float | None = None   # op "scale": slots = tau * mapped; keyed unless None / 1.0
+    map_gain: float | None = None     # mapped, experiment-only: mapped rows of map_gain_slots * gain (head rows
+    map_gain_slots: tuple[str, ...] | None = None   # native, unscaled); keyed unless None / 1.0
 
     def __post_init__(self) -> None:
         mapped = (self.source, self.map_digest, self.map_dtype, self.map_run_key)
@@ -110,6 +121,11 @@ class ArmId:
             ok = False
         if self.native_tau not in (None, 1.0) and (self.native_op != "scale" or not self.native_tau > 0):
             ok = False
+        if self.map_gain not in (None, 1.0) and (self.kind != "mapped" or not self.map_gain > 0
+                                                 or not self.map_gain_slots or self.native_slots is not None):
+            ok = False
+        if self.map_gain_slots is not None and self.map_gain in (None, 1.0):
+            ok = False
         if not ok or (allowed is not None and self.backend.kind not in allowed):
             raise ValueError(f"inconsistent ArmId {self}")
 
@@ -117,6 +133,8 @@ class ArmId:
     def entry(self) -> str:
         """The arm's label without the kind (and without an oracle's ``+nat...`` suffix)."""
         name = ArmRef.parse(self.label).name
+        if self.map_gain_slots:
+            return name.rsplit(GAIN_SEP, 1)[0]
         return name.rsplit(ORACLE_SEP, 1)[0] if self.native_slots else name
 
     def path_segment(self) -> str:

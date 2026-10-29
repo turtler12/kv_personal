@@ -10,7 +10,7 @@ import pytest
 
 from kvt.config.keys import arm_fields, result_key
 from kvt.config.schema import BackendId
-from kvt.evals.base import ArmId, oracle_label
+from kvt.evals.base import ArmId, gain_label, oracle_label
 from kvt.evals.benches import bench
 from kvt.fit import config_context
 
@@ -224,3 +224,85 @@ def test_op_identities() -> None:
     assert torch.allclose(nc.norm(dim=-1), (ns - mu).norm(dim=-1), rtol=2e-2, atol=2e-2)
     dc = _run(x, nat, "dir_c", d=d).float().reshape(1, 6, 3, d) - mu
     assert torch.allclose(dc.norm(dim=-1), (xs - mu).norm(dim=-1), rtol=2e-2, atol=2e-2)
+
+
+@pytest.fixture(scope="module")
+def gemma_gain_keys() -> dict[float | None, str]:
+    """fixmaps-gemma round 4: a map-side gain on the mapped k_g rows (``ArmId.map_gain``); None = the plain map."""
+    ctx = config_context((GEMMA,), ("sup1k_tad_nu4_p128_tok",))
+    spec, pair = ctx.evals.evals["docmath@on"], ctx.pairs[GEMMA]
+    base = ArmId(kind="mapped", label="map:sup1k_tad_nu4_p128_tok", model=pair.receiver, backend=BackendId(kind="hf"),
+                 source=pair.source, pair=GEMMA, map_digest="c9fc4926a5bb48a8", map_dtype=spec.map_dtype,
+                 map_run_key="b8437603d47f1de5")
+    kw = dict(spec=spec, bench_version=bench(spec.bench).version, items="eval",
+              sampling=ctx.models[pair.receiver].sampling, rules=ctx.rules)
+    out = {}
+    for g in (None, 1.25, 1.5, 2.0):
+        arm = base if g is None else replace(base, label=gain_label(base.label, ("k_g",), g), map_gain=g,
+                                             map_gain_slots=("k_g",))
+        out[g] = result_key(arm=arm_fields(arm, ctx.models), **kw)
+    return out
+
+
+def test_gemma_gain_keys(gemma_gain_keys: dict, gemma_op_keys: dict) -> None:
+    assert gemma_gain_keys[None] == "1990f8c611b643f6"
+    assert len(set(gemma_gain_keys.values())) == 4
+    assert gemma_op_keys["dir"] == "7c7eed8b750b3eca" and gemma_op_keys["x1.5"] == "fa11df575b5609d4"
+    assert gemma_gain_keys[1.5] != gemma_op_keys["x1.5"]
+
+
+def test_gain_labels_and_arm_checks() -> None:
+    assert gain_label("map:m", ("k_g",), 1.5) == "map:m*k_g@x1.5"
+    assert gain_label("map:m", ("k_g",), 2.0) == "map:m*k_g@x2"
+    base = dict(kind="mapped", label="map:m*k_g@x1.5", model="r", backend=BackendId(kind="hf"), source="s",
+                pair="p", map_digest="d", map_dtype="bf16", map_run_key="k")
+    assert ArmId(**base, map_gain=1.5, map_gain_slots=("k_g",)).entry == "m"
+    with pytest.raises(ValueError):
+        ArmId(**base, map_gain=1.5)                                                  # no slots
+    with pytest.raises(ValueError):
+        ArmId(**base, map_gain=-1.0, map_gain_slots=("k_g",))
+    with pytest.raises(ValueError):
+        ArmId(**base, map_gain=1.5, map_gain_slots=("k_g",), native_slots=("k_g",))  # one knob per arm
+
+
+def test_job_gain_checks() -> None:
+    from kvt.config.schema import JobConfig
+
+    kw = dict(pair="p", evals=("docmath",), think=("on",), arms=("map:m",))
+    JobConfig(**kw, map_gain=1.5, map_gain_slots=("k_g",))
+    for bad in (dict(map_gain=1.5), dict(map_gain_slots=("k_g",)), dict(map_gain=0.0, map_gain_slots=("k_g",)),
+                dict(map_gain=1.5, map_gain_slots=("k_g",), oracle_native=("k_g",))):
+        with pytest.raises(Exception):
+            JobConfig(**kw, **bad)
+
+
+def test_gain_scales_mapped_rows_only() -> None:
+    """The gain scales only the named slot's mapped rows; the native head rows swapped in after stay unscaled."""
+    from types import SimpleNamespace
+
+    import torch
+
+    from kvt.maps.bridge import HeadRows, _apply_gain, _put_head
+
+    g = torch.Generator().manual_seed(1)
+    k_g = torch.randn(1, 6, 8, generator=g).to(torch.bfloat16)
+    k_sw = torch.randn(1, 6, 8, generator=g).to(torch.bfloat16)
+    head = {"k_g": [None, torch.randn(1, 2, 8, generator=g).to(torch.bfloat16)],
+            "k_sw": [torch.randn(1, 2, 8, generator=g).to(torch.bfloat16), None]}
+    rec = SimpleNamespace(cache=SimpleNamespace(slots=[SimpleNamespace(name="k_g"), SimpleNamespace(name="k_sw")]))
+    pos = torch.arange(6)
+
+    def build(gain):
+        box = {"k_g": [None, k_g], "k_sw": [k_sw, None]}
+        _apply_gain(box, rec, gain, ("k_g",))
+        _put_head(box, [HeadRows(slots=head, length=2)], pos)
+        return box
+
+    one, plain, x15 = build(1.0), build(None), build(1.5)
+    assert torch.equal(one["k_g"][1], plain["k_g"][1]) and torch.equal(one["k_sw"][0], plain["k_sw"][0])
+    assert torch.equal(plain["k_g"][1][:, 2:], k_g[:, 2:])                       # gain None: bitwise the map
+    assert torch.equal(x15["k_g"][1][:, :2], head["k_g"][1])                     # head rows: native, unscaled
+    assert torch.equal(x15["k_g"][1][:, 2:], (k_g[:, 2:].float() * 1.5).to(k_g.dtype))
+    assert torch.equal(x15["k_sw"][0], plain["k_sw"][0])                         # other slots untouched
+    with pytest.raises(ValueError):
+        _apply_gain({"k_g": [k_g]}, rec, 1.5, ("v_g",))
