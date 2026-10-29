@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import copy
 from collections.abc import Callable, Iterable, Iterator, Sequence
-from contextlib import nullcontext
+from contextlib import AbstractContextManager, contextmanager, nullcontext
 from typing import TYPE_CHECKING, Any, ClassVar, Literal
 
 import torch
@@ -22,10 +22,12 @@ from kvt.models.base import (
     AdapterKind,
     CacheSpec,
     Capability,
+    CapabilityError,
     DecodeState,
     ForwardOut,
     ModelAdapter,
     NativeCache,
+    PerLayerTrace,
     Placement,
     Slot,
     Slots,
@@ -190,7 +192,7 @@ _CLASSES: dict[str, type] = {}
 
 # -- adapter
 class Qwen35Adapter(ModelAdapter):
-    capabilities: ClassVar[Capability] = Capability.NONE
+    capabilities: ClassVar[Capability] = Capability.ATTENTION_PROBS   # attn_out / hidden only (per_layer_capture)
     engine: ClassVar[Literal["ring", "padded"]] = "padded"
     kind: ClassVar[AdapterKind] = "qwen3_5"
     ROUTES: ClassVar[dict[str, tuple[str, ...]]] = {"k": ("k",), "v": ("v",), **{s: (FEATURE,) for s in DELTA_SLOTS}}
@@ -674,3 +676,36 @@ class Qwen35Adapter(ModelAdapter):
 
             return [gather_heads(got[i], self.tp, -1, kv=False) for i in layers]
         return [got[i] for i in layers]
+
+    def per_layer_capture(self, layers: Sequence[int], *, attn_out: bool, attn_probs: bool,
+                          hidden: bool) -> AbstractContextManager[PerLayerTrace]:
+        """Hooks recording, per forward in the block (last wins), the gated o_proj output (whole under TP: o_proj
+        all-reduces) and layer output of full-attention ``layers`` (autograd kept); no attention probabilities."""
+        if attn_probs:
+            raise CapabilityError(type(self), Capability.ATTENTION_PROBS, "no attention probabilities (attn_map)")
+        bad = sorted(set(layers) - set(self.attn_layers))
+        if bad:
+            raise ValueError(f"per_layer_capture: layers {bad} are not full-attention layers ({self.attn_layers})")
+        return self._per_layer_capture(tuple(layers), attn_out, hidden)
+
+    @contextmanager
+    def _per_layer_capture(self, layers: tuple[int, ...], attn_out: bool, hidden: bool) -> Iterator[PerLayerTrace]:
+        trace = PerLayerTrace()
+
+        def keep(store: dict[int, Tensor], i: int) -> Callable[..., None]:
+            def hook(_m: nn.Module, _args: tuple, out: Any) -> None:
+                store[i] = out[0] if isinstance(out, tuple) else out
+            return hook
+
+        handles = []
+        for i in layers:
+            layer = self._layers()[i]
+            if attn_out:
+                handles.append(layer.self_attn.register_forward_hook(keep(trace.attn_out, i)))
+            if hidden:
+                handles.append(layer.register_forward_hook(keep(trace.hidden, i)))
+        try:
+            yield trace
+        finally:
+            for h in handles:
+                h.remove()

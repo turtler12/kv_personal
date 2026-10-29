@@ -82,6 +82,9 @@ override = { "stage1.nu" = 2 }
 [maps.sup1k_s2_tok]             # vs sup1k_s2: + token features (the tok block joins every k / v / h group)
 preset = "kvlingo-32k"
 override = { "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1" }
+[maps.sup1k_s2_tok_aout16]        # vs sup1k_s2_tok: + stage-2 attn_out term (relative MSE of the attention output) on
+preset = "kvlingo-32k"            # layer_every 4 = the 16 Qwen3.8 full-attention layers; same stage-1 key
+override = { "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1", "stage2.loss.terms.attn_out" = { kind = "attn_out", weight = 1.0, layer_every = 4 } }
 # Reduced-rank ("MLA-like") targets: vs the pair's canonical recipe, attention K / V fit inside a rank-256 per-layer
 # basis of the receiver's own targets (RoPE dims full rank). r = 256 is a placeholder: the proxy picks r (OPEN, D87).
 [maps.sup1k_s2_tok_rank256]       # Qwen3.5 -> Qwen3.8; vs sup1k_s2_tok: + stage1.target_rank 256
