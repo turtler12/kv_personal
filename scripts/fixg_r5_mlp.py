@@ -293,6 +293,10 @@ def train(a) -> int:
     tr = [d for d in meta if d["split"] == "train"]
     ho = [d for d in meta if d["split"] == "heldout"]
     data = Path(a.data)
+    if a.smoke:   # code check on the docs captured so far: a few train / held-out docs, few steps
+        have = [d for d in meta if (data / f"{d['id'].replace(':', '_')}.L59.safetensors").exists()]
+        tr, ho = have[:-1][:4], have[-1:]
+        a.epochs, a.eval_every, a.warmup = 2, 10, 5
     out = open(ROOT / f"train_{a.tag}.jsonl", "a")
     dev = torch.device("cuda:0")
     (ROOT / "mlp").mkdir(parents=True, exist_ok=True)
@@ -381,7 +385,7 @@ def train(a) -> int:
                 opt.step()
                 sched.step()
                 step += 1
-                run += float(loss)
+                run += float(loss.detach())
                 if step % a.eval_every == 0:
                     h = heldout()
                     hist.append([step, round(h, 4)])
@@ -417,7 +421,8 @@ def train(a) -> int:
                 m = Oh == j
                 per_doc[d["id"]] = {"canon": _err(Ch[m].float(), Nh[m])[0],
                                     "mlp_fold_bf16": _err((Ch[m] + res(Xh[m], torch.bfloat16)).float(), Nh[m])[0]}
-        torch.save({"up": Uf.cpu(), "b1": b1f.cpu(), "down": Vf.cpu()}, ROOT / "mlp" / f"L{layer}.pt")
+        if not a.smoke:
+            torch.save({"up": Uf.cpu(), "b1": b1f.cpu(), "down": Vf.cpu()}, ROOT / "mlp" / f"L{layer}.pt")
         emit(out, {"kind": "layer", "layer": layer, "secs": round(time.time() - t0), "best_step": best_step,
                    "best_epoch": round(best_step / spe, 2), "steps": step, "steps_per_epoch": spe, "hist": hist,
                    "canon_ho": can_ho, "linear_ho": lin_ho, "mlp_ho": mlp_ho, "mlp_fold_bf16_ho": fold_ho,
@@ -573,6 +578,7 @@ def main() -> int:
     ap.add_argument("--std-floor", type=float, default=1e-3)
     ap.add_argument("--overlay", default="")
     ap.add_argument("--which", default="mid_long")
+    ap.add_argument("--smoke", type=int, default=0)
     a = ap.parse_args()
     return {"select": select, "capture": capture, "train": train, "fold": fold, "gate": gate}[a.mode](a)
 
