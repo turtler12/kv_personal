@@ -3,6 +3,16 @@
 One H200 (h200p), about 12 hours. Every round changes one knob. Headline numbers are on reason4 eval items, with
 paired 95% bootstrap CIs over items (10,000 resamples; `scripts/improve_r1_analyze.py`). n.s. = tie.
 
+Note (review correction): the "cap %" column in every table below is `finish = length`. Loop stops also end as
+`length`, so the column counts rows cut by the 16k cap OR the loop stop. It is not the share of rows that reach
+16,384 tokens. Rows actually at 16,384 on the 60 gsminf items:
+
+| arm | s1 | natkv | attnnu8 | natk | natv | attnh | canonical s2 | source | receiver |
+|---|---|---|---|---|---|---|---|---|---|
+| at 16,384 | 35% | 38% | 83% | 72% | 50% | 50% | 55% | 37% | 7% |
+
+On the 60 docmath items no arm reaches 16,384 tokens.
+
 ## Round 1: Qwen3.5-4B -> Qwen3.8-27B, attention-vs-DeltaNet oracle on gsminf (diagnostic)
 
 **Hypothesis.** Qwen's gsminf failure is an exact-retrieval failure. In a 3:1 DeltaNet hybrid, precise lookup can only
@@ -75,7 +85,8 @@ nothing. On long held-out docs both halves matter (C ~ D, n = 8, wide CIs).
 | no context | .000 | .00 | .00 | .00 | 0 | 0 | 100 | 754 | - |
 | canonical s2 (sup1k_s2_tok) | .167 | .15 | .20 | .15 | 83 | 28 | 17 | 16,384 | 1.00 (10) |
 
-Cap % by bucket: s1 85 / 90 / 75, natkv 10 / 45 / 60, source 15 / 50 / 50, receiver 0 / 15 / 5.
+Cut % (cap or loop stop) by bucket: s1 85 / 90 / 75, natkv 10 / 45 / 60, source 15 / 50 / 50, receiver 0 / 15 / 5.
+At the 16k cap by bucket: s1 40 / 35 / 30, natkv 10 / 45 / 60, source 10 / 50 / 50, receiver 0 / 15 / 5.
 Loop % by bucket: s1 45 / 55 / 45, natkv 0 / 0 / 0.
 
 | paired diff (95% CI) | all (n=60) | 0-16k | 16k-64k | 64k+ |
@@ -99,7 +110,9 @@ Loop % by bucket: s1 45 / 55 / 45, natkv 0 / 0 / 0.
 **Verdict (per the criterion): ATTENTION carries the loss.**
 * D = +.617 [+.483, +.733], which clears the +.25 bar with the CI far from 0.
 * natkv ties the source (+.017 [-.117, +.150]).
-* Looping goes 48% -> 0%, cap 83% -> 38% (= the source's 38%). Finished-row accuracy goes .00 -> 1.00.
+* Looping goes 48% -> 0%. Rows cut by the cap or the loop stop go 83% -> 38%.
+* Rows at the 16k cap itself do not fall: 35% -> 38%, which matches the source's 37%.
+* Finished-row accuracy goes .00 -> 1.00.
 * With receiver-native attention k / v, the mapped DeltaNet state is already good enough to reach source level on
   gsminf.
 
@@ -124,7 +137,7 @@ UTC). Total ~1.9 GPU h on h200p.
 **Artifacts on h200p.**
 * Rows: `/root/kvt/results/gsminf@on/mapped/qwen3.5-4b__qwen3.8-27b/f736244ba34240e3` (s1) and `5466acbe3e36d7f6`
   (+natkv), also pushed to /workspace/kvt.
-* Map `/root/kvt/maps/qwen3.5-4b__qwen3.8-27b/8c0caac26d6ecfb6` (sup1k_s1_tok), stats c2244ba0 (lowrank session's).
+* Map `/root/kvt/maps/qwen3.5-4b__qwen3.8-27b/8c0caac26d6ecfb6` (sup1k_s1_tok), stats c2192dbc41db1a5c (lowrank session's; record `stats_key`).
 * Reference copies and screen ids: `/root/kvt/improve/ref`, `/root/kvt/improve/screen20_ids.txt`.
 * Logs: `/root/kvt/logs/improve_r1{,_smoke,_smoke2}.log`.
 
@@ -197,7 +210,8 @@ attnnu8 closes about a quarter of the s1 -> natkv gap (27% / 26%).
 * attnnu8 - s1: **+.000 [+.000, +.000]** overall and in every bucket (both arms score 0 / 60).
 * attnnu8 - source: -.600 [-.717, -.483]*; attnnu8 - natkv: -.617 [-.733, -.483]*; attnnu8 - s2: -.167 [-.267, -.083]*.
 * Generation shape changes but not for the better: the loop stop fires less (48% -> 15%) because the text no longer
-  repeats verbatim, but nearly every row now runs to the 16k cap (83% -> 98%) and thinking closes less often (17% -> 5%).
+  repeats verbatim, but more rows now run to the 16k cap itself (35% -> 83%). Rows cut by the cap or the loop stop go 83% -> 98%.
+  Thinking closes less often (17% -> 5%).
 
 Excerpts (same items, both wrong):
 * hard-16k-op06-ecb9 (gold 12). s1 caps while re-copying the problem ("copy it from the top, this time using the
@@ -291,7 +305,8 @@ of k + v together is far more than the sum of the single-slot gains (super-addit
 | natk - source | -.583 [-.700, -.467]* | -.85* | -.40* | -.50* |
 | natv - source | -.600 [-.717, -.483]* | -.85* | -.45* | -.50* |
 
-The single correct natk row is in 16k-64k. Both arms run to the 16k cap far more often than natkv (98% / 95% vs 38%).
+The single correct natk row is in 16k-64k. Both arms are cut (cap or loop stop) far more often than natkv: 98% / 95% vs 38%. At the 16k cap itself the
+figures are 72% / 50% vs 38%.
 natk loops less than s1 (27% vs 48%) but closes thinking only 3% of the time; natv loops like s1 (45%).
 
 Excerpts (same items as round 2; all wrong):
@@ -509,11 +524,11 @@ stage 2. By the criterion's diagnostic reading:
   held-out k for any linear map from the source at stage 1.
 * Smoke KL did not fall clearly (.491 / .338).
 
-Five rounds of stage-1 attention-slot changes now all score 0/60:
-* R2: wider source k / v band
-* R4: softmax-aware objective (no eval; best smoke KL)
-* R5: richer source features
-* R3: native k or native v alone
+None of the attention-slot changes so far moves gsminf off the floor:
+* R2, wider source k / v band: 0/60.
+* R5, richer source features: 0/60.
+* R4, softmax-aware objective: stopped at its gate. It has no eval but the best smoke KL.
+* R3, native k alone or native v alone (oracles): 1/60 and 0/60.
 
 Only native k and v together recover gsminf (.617). Stage 2 (s2 .167) is the only non-oracle gain so far. Per the plan's
 reading, the next round should test a stage-2 variant or the DeltaNet x attention interaction (R1's caveat: natkv's
@@ -623,9 +638,9 @@ All 60 items:
 |---|---|---|---|---|---|---|---|---|---|
 | **natg** (dcfba7d3da504962, HF) | **.450** | .45 | .45 | .45 | 0 | 0 | 100 | 1,942 | .45 (60) |
 | map (1990f8c611b643f6, reused, vLLM) | .117 | .20 | .05 | .10 | 8 | 8 | 92 | 4,468 | .13 (55) |
-| source native (c7982aa23ede1924) | .367 | .35 | .35 | .40 | 0 | 0 | 100 | 1,441 | .37 (60) |
-| receiver native (26b07726d542926f) | .450 | .45 | .45 | .45 | 2 | 2 | 98 | 1,700 | .46 (59) |
-| no-context (712ab4792e6aeaf6) | .050 | .00 | .00 | .15 | 0 | 0 | 100 | 6,624 | .05 (60) |
+| source native (c7982aa23ede1924, HF) | .367 | .35 | .35 | .40 | 0 | 0 | 100 | 1,441 | .37 (60) |
+| receiver native (26b07726d542926f, vLLM) | .450 | .45 | .45 | .45 | 2 | 2 | 98 | 1,700 | .46 (59) |
+| no-context (712ab4792e6aeaf6, vLLM) | .050 | .00 | .00 | .15 | 0 | 0 | 100 | 6,624 | .05 (60) |
 
 | paired diff (n = 60) | all | 0-16k | 16k-64k | 64k+ |
 |---|---|---|---|---|
@@ -678,14 +693,17 @@ Reading, with the caveats:
 * The native `k_g` comes from the receiver's own residual stream, which runs on native sliding layers too (R1's
   caveat). The oracle shows where a fix pays off (the `k_g` slot), not that a better linear `k_g` map alone gets there.
 * Unlike Qwen (where natkv was source-level and below the receiver), native globals bring Gemma all the way to the
-  receiver (.450), above the source (.367; n.s.). So on docmath the map is not source-limited: the source's information
-  is not the binding limit; the `k_g` fit is.
+  receiver (.450), above the source (.367). Review correction: that gap is n.s. (+.083 [-.033, +.200]).
+  The native `k_g` also carries receiver-side information (previous bullet). So this does not show that the map is free
+  of a source limit on docmath. It shows that `k_g` is where a fix pays off.
 * Smoke vs eval: the next-token KL right after the context barely moves with native `k_g` (2.18 -> 2.36 / 2.82 -> 1.90),
   yet the eval recovers fully. That KL is dominated by the question tokens' sliding-window reads of the mapped last
   ~1k document rows; the answers depend on long-range retrieval through the global layers. Next-token KL is a poor
   proxy for this failure.
-* Engine: the reused map rows were decoded on vLLM and the oracle rows on HF (same key). The natsw partial vs map
-  comparison shares that caveat.
+* Engine: the reused map, receiver native and no-context rows were decoded on vLLM (`sampler` vllm-0.32.0). The
+  oracle arms and the source native ran on HF (continuous-v1). They share a key.
+* natg - map, natg - receiver and natsw - map therefore cross engines.
+* No same-engine (HF) run of the canonical map on these 60 items exists. It would remove this caveat (~0.75 GPU h).
 
 Next (the user decides): the evidence says Gemma capacity, loss weight or source information should go to `k_g`:
 untie / split the `k_g` fit, a key-side or attention-output objective on the 10 global layers (GLM's lever: key-side

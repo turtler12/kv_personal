@@ -7,18 +7,37 @@ Protocol: reason4 (thinking on, budget_first 16384, no retry, seed 0, loop stop)
 per bucket, nested in the existing n=150 rows. CIs are paired 95% bootstrap over items (10,000 resamples). `*` marks
 a CI that excludes 0; n.s. = tie.
 
+Engines (protocol caveat): all Qwen arms run on the HF continuous-v1 engine, except the receiver native and
+no-context rows, which come from OpenRouter. The source native samples with the Qwen3.5 card's `presence_penalty`
+1.5; the mapped arms use none. On Gemma, the reused map, receiver native and no-context rows were decoded on vLLM
+(`vllm-0.32.0`, sharing the HF key). The source native and the R6 oracle arms ran on HF. So natg - map and
+natg - receiver cross engines. No same-engine (HF) canonical-map baseline was run on the 60 docmath items.
+
+"cap %" in the log's tables counts rows with `finish = length`. That includes loop stops, which also end as
+`length`, so it is not the share of rows that reach 16,384 tokens. Rows actually at 16,384 on the 60 gsminf items:
+s1 35%, natkv 38%, attnnu8 83%, natk 72%, natv 50%, attnh 50%, canonical s2 55%, source 37%, receiver 7%.
+
 ## Summary
 
-1. **No deployable map improved.** Three stage-1 changes to Qwen's attention slots (R2, R4, R5) all leave gsminf at
-   0/60, the same as the stage-1 baseline. Nothing is ready for stage 2 or full reason4.
+1. **No deployable map improved.** Two stage-1 changes to Qwen's attention slots were evaluated (R2, R5). Both leave
+   gsminf at 0/60, the same as the stage-1 baseline. R4 stopped at its gate and has no eval. Nothing is ready for
+   stage 2 or full reason4.
 2. **Both failing pairs fail in their long-range attention layers.** The diagnostic oracles show this:
    * Qwen: native k+v in the 16 attention layers takes gsminf from .000 to .617, which ties the source (R1). Native k
      alone or v alone does nothing (R3), so the error is coupled.
    * Gemma: native k_g in the 10 global layers takes docmath from .117 to .450, which ties the receiver (R6). Partial
-     data does not point at the sliding layers.
-3. **For Qwen, a linear stage-1 fit from the source cannot recover those layers.** Wider source band, softmax-aware
-   objective, and source h as input all reach about the same held-out k NRMSE (.43-.46) and all score 0/60.
-   Smoke KL improved in every case (.39/.45 -> .30-.35) without moving the eval.
+     data does not point at the sliding layers. Caveat: the map rows are vLLM and natg is HF (see Engines above).
+   * Caveat for both: the native slots come from the receiver's own residual stream, which runs on native
+     DeltaNet / sliding layers. The oracles show where a fix pays off, not that the error starts in those slots
+     alone.
+3. **For Qwen, no stage-1 change to the attention slots tried here moved gsminf.**
+   * Wider source band (R2): train k NRMSE .448; no held-out number.
+   * Source h as input (R5): held-out k .434, vs s1's .458.
+   * Both score 0/60.
+   * The softmax-aware objective (R4) made held-out k worse in L2 (.570). It cut attention-output loss by only 15.5%
+     and was not evaluated.
+   * Smoke KL fell for attnnu8 and aout (.39/.45 -> .32/.35 and .31/.30). attnh was mixed (.491/.338: worse on the
+     8k item). None of these KL changes moved the eval.
 
 ## Rounds
 
@@ -29,7 +48,7 @@ a CI that excludes 0; n.s. = tie.
 | R3 | Qwen, gsminf | oracle: native k only / native v only | natk .017, natv .000; vs s1 +.017 [+.000, +.050] / +.000; vs natkv -.600\* / -.617\* | joint: neither slot alone |
 | R4 | Qwen, gate only | stage 1: attention-output objective for k/v (Adam from ridge, receiver queries) | held-out attention-output loss -15.5% (bar 20%); no eval | NO-GO at gate |
 | R5 | Qwen, gsminf | stage 1: attention k/v regressed on source h instead of source k/v | .000 vs .000: +.000 [+.000, +.000] | tie |
-| R6 | Gemma, docmath | oracle: native global k_g (= K and V, k_eq_v) in canonical map (`natg`) | natg .450 vs map .117: **+.333 [+.217, +.450]\***; natg - receiver +.000 [-.083, +.083]; natg - source +.083 [-.033, +.200] | global layers carry the loss |
+| R6 | Gemma, docmath | oracle: native global k_g (= K and V, k_eq_v) in canonical map (`natg`) | natg .450 vs map .117: **+.333 [+.217, +.450]\***; natg - receiver +.000 [-.083, +.083]; natg - source +.083 [-.033, +.200]; map rows vLLM, natg HF | global layers carry the loss |
 
 Reference rows on the same items:
 * Qwen gsminf: source .600, receiver .900, no-context .000, canonical s2 .167. s1 - s2 = -.167 [-.267, -.083]\*.
@@ -44,9 +63,11 @@ Supporting diagnostics:
   |---|---|---|---|---|---|
   | .391 / .448 | .320 / .345 | .310 / .301 | .491 / .338 | .127 / .058 | .0017 / .0011 |
 
-* **Qwen row behaviour.** s1: 83% of rows hit the cap and 48% loop; natkv: 38% cap, 0% loop, 1.00 accuracy on the
-  rows that finish. The non-oracle maps recite invented problem sentences, and the few rows that finish answer
-  "not mentioned / 0".
+* **Qwen row behaviour.**
+  * s1: 35% of rows reach the 16k cap and 48% are cut by the loop stop, so 83% are cut either way.
+  * natkv: 38% reach the cap, 0% loop, and the rows that finish score 1.00.
+  * natkv therefore removes the loops but not the capping (35% -> 38%).
+  * The non-oracle maps recite invented problem sentences, and the few rows that finish answer "not mentioned / 0".
 * **Swap probes** (lowrank session, teacher-forced, canonical s2 map). Held-out rows KL: mapped .081, native attention
   .012, native DeltaNet .083, native gates a/b .082. On 8 long docs (8-16k tokens), native DeltaNet and native
   attention both help.
@@ -67,8 +88,10 @@ Supporting diagnostics:
   only 15%. This is still correlational for GLM, since no GLM ablation was run.
 * Expansion is not the explanation for Qwen. Its map is already low rank, and the attention slots are only 6% of the
   values.
-* Gemma differs from Qwen in one respect: native globals reach receiver level, so docmath is not limited by the
-  source. The k_g fit (NRMSE .62, tied K=V) is the limit, which leaves room up to .45.
+* Gemma differs from Qwen in one respect: native globals reach receiver level (.450). The natg - source difference
+  is n.s., though (+.083 [-.033, +.200]). So the data do not show that docmath is free of a source limit.
+* The oracle's native k_g also carries receiver-side information. So R6 shows that the k_g slot is where a fix pays
+  off, not that a better k_g fit from the source alone can reach .45. That fit currently has NRMSE .62 with K=V tied.
 
 ## Best change found and readiness
 
