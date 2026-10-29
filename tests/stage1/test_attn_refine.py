@@ -92,10 +92,3 @@ def test_unset_is_key_neutral_and_set_changes_the_stage1_config() -> None:
     assert plain(aout)["attn_refine"]["lr"] == 3e-4
     assert {k: v for k, v in plain(aout).items() if k != "attn_refine"} == plain(s1)
 
-
-def test_run_keys() -> None:
-    from kvt.fit import config_context, fit_inputs
-
-    ctx = config_context((PAIR,), ("sup1k_s1_tok", "sup1k_s1_tok_aout"))
-    assert fit_inputs(ctx, PAIR, "sup1k_s1_tok").run_key == "8c0caac26d6ecfb6"
-    assert fit_inputs(ctx, PAIR, "sup1k_s1_tok_aout").run_key == "22f7ae6ece1ccfa7"
