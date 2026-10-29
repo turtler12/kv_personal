@@ -1242,13 +1242,13 @@ class PairConfig(_Config):
 
 
 # ------------------------------------------------------------------------------------------------- pipelines
-@config_dataclass
 ORACLE_SWAPS = ("norm", "dir", "norm_c", "dir_c")
 """``JobConfig.oracle_swap`` / ``ArmId.native_swap`` (experiment-only): per token and KV head, ``norm`` = the mapped
 direction at the native norm, ``dir`` = the native direction at the mapped norm; ``_c`` = the same on the parts
 centered by the per-head native mean of the piece (``kvt.maps.bridge.swap_rows``)."""
 
 
+@config_dataclass
 class JobConfig(_Config):
     """One DAG job: a pair, its maps / controls (recipe names), evals (``evals`` x ``think``, :meth:`eval_ids`) and
     ``arms``. Unset ``evals`` / ``think`` come from the pipeline."""
