@@ -123,6 +123,9 @@ def main() -> int:
             out["floor_nat4096"] = ps.cont_logits(rec, nat2, n, cont).float().cpu()
             del nat2
             torch.cuda.empty_cache()
+            if n <= 16384:   # the slot round trip (to_slots -> identity map -> from_slots; swap arm A path)
+                out["floor_armA"] = ps.roundtrip_logits(rec, list(ids), len(head), cont).float().cpu()
+                torch.cuda.empty_cache()
             for name, native in (("none", None), ("none2", None), ("k_g", ("k_g",)), ("sw", ("k_sw", "v_sw")),
                                  ("all", every)):
                 mp = MappedPrefix(key=f"{iid}|{name}", ids=ids, source=loaded.source, slot_map=loaded.slot_map,
