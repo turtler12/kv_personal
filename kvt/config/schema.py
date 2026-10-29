@@ -795,7 +795,20 @@ class HiddenTerm(_Config):
         self._require(self.weight > 0 and self.layer_every >= 1, "weight > 0, layer_every >= 1")
 
 
-LossTermConfig: TypeAlias = KLTerm | AttnOutTerm | AttnMapTerm | HiddenTerm
+@config_dataclass
+class SlotMseTerm(_Config):
+    """Per-layer relative MSE of the mapped prefix's attention ``k`` / ``v`` cache rows vs the receiver's own (chat-head
+    rows excluded) on every ``layer_every``-th layer (+ the last), mean over layers x slots; needs ATTENTION_PROBS."""
+
+    kind: Literal["slot_mse"] = "slot_mse"
+    weight: float
+    layer_every: int
+
+    def _check(self) -> None:
+        self._require(self.weight > 0 and self.layer_every >= 1, "weight > 0, layer_every >= 1")
+
+
+LossTermConfig: TypeAlias = KLTerm | AttnOutTerm | AttnMapTerm | HiddenTerm | SlotMseTerm
 
 
 @config_dataclass

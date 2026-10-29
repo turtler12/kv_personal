@@ -120,7 +120,7 @@ def test_topk_row_formula() -> None:
 
 
 def test_registry_and_reduce_weights() -> None:
-    assert set(LOSS_TERMS) == {"kl", "attn_out", "attn_map", "hidden"}
+    assert set(LOSS_TERMS) == {"kl", "attn_out", "attn_map", "hidden", "slot_mse"}
     assert LOSS_TERMS["kl"].trace is None and LOSS_TERMS["attn_map"].trace == "attn_probs"
     a = Example(id="a", prefix=(1,), cont=(1, 2, 3, 4), thinking=None, group="a")
     b = with_rows(Example(id="b", prefix=(1,), cont=(1, 2, 3, 4), thinking=None, group="b"), 3)
