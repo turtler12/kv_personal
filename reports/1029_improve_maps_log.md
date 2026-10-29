@@ -127,3 +127,104 @@ UTC). Total ~1.9 GPU h on h200p.
 * Map `/root/kvt/maps/qwen3.5-4b__qwen3.8-27b/8c0caac26d6ecfb6` (sup1k_s1_tok), stats c2244ba0 (lowrank session's).
 * Reference copies and screen ids: `/root/kvt/improve/ref`, `/root/kvt/improve/screen20_ids.txt`.
 * Logs: `/root/kvt/logs/improve_r1{,_smoke,_smoke2}.log`.
+
+## Round 2: Qwen3.5-4B -> Qwen3.8-27B, attention k / v read all 8 source attention layers (stage 1 only)
+
+**Hypothesis.** Round 1 put the gsminf loss on the 16 receiver attention layers. Under the Qwen3.5 routes each receiver
+attention slot (k <- k, v <- v) reads only the 2 nearest of the source's 8 attention layers plus token embeddings
+(7,168 inputs), while the DeltaNet slots read h of 6 source layers. If the attention slots are starved of source
+information, all 8 source attention layers should lower k / v NRMSE and move gsminf off .000.
+
+**Knob.** `stage1.nu_slot = {k = 8, v = 8}` (new, KEY_NEUTRAL, default unset = old behaviour): per target-slot band
+width overriding `nu`. Map `sup1k_s1_tok_attnnu8`.
+
+**Held fixed** (identical to `sup1k_s1_tok`): preset kvlingo-32k; nu 2 blocks for q_pre / k_pre / v_pre / a / b; lam .01,
+uncentered, embed_t_tm1; docs generic-mix-v4-qwen3.8 (200 train / 32 select, 32k); stage-1 moments c2192dbc41db1a5c
+(no stats pass); bf16 map; no stage 2; native head; gsminf@on reason4 protocol (thinking on, budget_first 16384, no
+retry, seed 0, loop stop); HF continuous-v1 engine; the same 60 screen-20 items (`improve_r2_check.py items`: equal).
+Result headers of attnnu8 vs s1 differ only in `arm.map` / label / result key (plus code commit / created).
+
+**Code (branch improve).**
+* `ReldepthRidgeConfig.nu_slot`; `reldepth_bands` / `type_abs_depth_bands` take it per slot; unknown slot names are
+  rejected; the record carries `nu_slot`; an override gets its own park dir (`nu2+k8_v8`). CPU tests
+  `tests/stage1/test_nu_slot.py` (golden keys of sup1k_s1_tok unchanged; DeltaNet bands equal nu 2; every k / v layer
+  reads source attention layers [3, 7, ..., 31]; unknown slot rejected): pass.
+* `ReldepthRidge.fit` now parks the solve before the held-out pass (a stopped pass keeps the ~13-min solve).
+* Experiments-only escape: with `KVT_HELDOUT_DOCS=0` (no held-out doc scored) the auto intercept falls back to
+  `none`, logged in the record (`intercept_unscored`). `sup1k_s1_tok` chose `none` for every slot too.
+
+**Deviation: selection gate on TRAIN NRMSE, not held-out.** The held-out pass did not finish select doc 0 in 34 min
+(first attempt of this round: >40 min, also stopped). It sits at 100% of one CPU core with ~0% GPU inside the source /
+receiver prefill (`gqa._causal_attention` -> `sdpa_attention_forward`, masked path; sdpa fast-path probe reports no
+flash / efficient / cudnn kernel) while 39.5 GiB of candidate maps are resident. The `sup1k_s1_tok` held-out NRMSE is
+itself from select doc 0 only (its pass was capped after 1 doc). I refit from the parked solve with
+`KVT_HELDOUT_DOCS=0` and gated on the train NRMSE (200 docs, millions of tokens; for s1 train and held-out k agree to
+.001). Not root-caused; the held-out stall should be fixed before held-out NRMSE is used again on this pair.
+
+**Stage-1 NRMSE** (train, 200 docs; s1 held-out on select doc 0 for reference):
+
+| slot | s1 train | attnnu8 train | s1 held-out (doc 0) |
+|---|---|---|---|
+| k | .487 | **.448** | .486 |
+| v | .439 | **.412** | .413 |
+| q_pre / k_pre / v_pre | .343 / .314 / .366 | .343 / .314 / .366 (identical) | .359 / .331 / .396 |
+| a / b | .247 / .186 | .247 / .186 (identical) | .283 / .211 |
+| pooled | .356 | .353 | .376 |
+
+k improves on every one of the 16 layers (e.g. L47 .551 -> .481, L23 .493 -> .439); v likewise (L47 .728 -> .637).
+The DeltaNet slots are identical (sanity check). Gate (k below s1): PASS at nu 8, so nu 4 was not fitted.
+
+**GPU smoke** (eval-time `load_arm`, 64-token continuation, KL(native receiver prefill || arm)):
+
+| item (ctx tokens) | s1 | **attnnu8** | natkv oracle | floor |
+|---|---|---|---|---|
+| hard-16k-op06 (8,166) | .391 | **.320** (top-1 .77) | .127 | .0017 |
+| hard-64k-op10 (58,965) | .448 | **.345** (top-1 .77) | .058 | .0011 |
+
+attnnu8 closes about a quarter of the s1 -> natkv gap (27% / 26%).
+
+**Eval: gsminf@on, 60 items (20 per bucket), paired 95% bootstrap CIs (10,000 resamples).**
+
+| arm | all | 0-16k | 16k-64k | 64k+ | cap % | loop % | think closed % | median gen tok | acc finished |
+|---|---|---|---|---|---|---|---|---|---|
+| **attnnu8** (f7815bf69f7358dd) | **.000** | .00 | .00 | .00 | 98 | 15 | 5 | 16,384 | .00 (1) |
+| s1 (f736244ba34240e3, reused) | .000 | .00 | .00 | .00 | 83 | 48 | 17 | 6,668 | .00 (10) |
+| canonical s2 (cf78246b4417fa90) | .167 | .15 | .20 | .15 | 83 | 28 | 17 | 16,384 | 1.00 (10) |
+| natkv oracle (5466acbe3e36d7f6) | .617 | .90 | .55 | .40 | 38 | 0 | 62 | 13,998 | 1.00 (37) |
+| source native | .600 | .85 | .45 | .50 | 38 | 2 | 63 | 13,941 | .97 (37) |
+| receiver native | .900 | .95 | .80 | .95 | 7 | 0 | 93 | 8,054 | .96 (56) |
+
+* attnnu8 - s1: **+.000 [+.000, +.000]** overall and in every bucket (both arms score 0 / 60).
+* attnnu8 - source: -.600 [-.717, -.483]*; attnnu8 - natkv: -.617 [-.733, -.483]*; attnnu8 - s2: -.167 [-.267, -.083]*.
+* Generation shape changes but not for the better: the loop stop fires less (48% -> 15%) because the text no longer
+  repeats verbatim, but nearly every row now runs to the 16k cap (83% -> 98%) and thinking closes less often (17% -> 5%).
+
+Excerpts (same items, both wrong):
+* hard-16k-op06-ecb9 (gold 12). s1 caps while re-copying the problem ("copy it from the top, this time using the
+  actual text I can see in the chat"). attnnu8 starts parsing ("Need find adult animals mentioned in Cedar Valley. I see
+  'Cedar Valley' appears in: ...") then recites plausible but non-existent problem sentences until the cap.
+* hard-16k-op06-cf22 (gold 18). s1 loops on one sentence (loop stop at 2,816 tokens). attnnu8 writes varied
+  invented statements ("The number of adult Siberian husky in Starlit Ocean equals ...") to the 16k cap.
+* hard-64k-op10-dd2a (gold not reached by either). Both re-read the first statement ("Wait exact: ...") and drift into
+  recitation; attnnu8 runs 4,096 tokens before the stop vs 1,024 for s1.
+
+**Verdict (per the criterion): TIE.** attnnu8 - s1 = +.000 [+.000, +.000], far below the +.10 bar. Widening the
+attention slots' source band to all 8 source attention layers lowers k / v NRMSE (k .487 -> .448, v .439 -> .412) and
+the teacher-forced KL by about a quarter of the gap to the natkv oracle, but gsminf stays at .000: the map still cannot
+retrieve the facts. Read with the criterion: more source attention layers do not fix addressing; the source's own
+attention k / v carry too little of what the receiver's attention needs (the natkv oracle shows the receiver's own
+k / v do). Next lever per the plan: route receiver k / v from the source hidden state h (partial stats pass for the
+h x k / v cross moments), or the k_gain variance key-scale fix, or a key-side / attention-output objective.
+Not promoted to stage 2.
+
+**GPU hours.** This executor: fit 07:31-08:26 UTC (0.9 h, mostly the stalled held-out pass), refit from the parked
+solve 08:28-08:33 (0.1 h), smoke 08:44-08:47 (0.05 h), eval 08:47-09:39 (0.85 h): ~1.9 GPU h. An earlier executor
+attempt of this round (06:32-07:29, held-out pass stopped) used another ~0.95 GPU h. Round total ~2.85 GPU h.
+
+**Artifacts on h200p.**
+* Map `/root/kvt/maps/qwen3.5-4b__qwen3.8-27b/d83f544e77349ba8` (sup1k_s1_tok_attnnu8, 41.6 GB, record with nu_slot).
+* Parked solve `/root/kvt/resume/a69f2b48340d217b/58988836777c09c0/candidates/base.safetensors`.
+* Rows `/root/kvt/results/gsminf@on/mapped/qwen3.5-4b__qwen3.8-27b/f7815bf69f7358dd.jsonl` (+ `.scores`).
+* Logs `/root/kvt/logs/improve_r2{,_fit,_fit2,_smoke}.log`; fit step log
+  `/root/kvt/runs/improve-r2-qwen/logs/fit/qwen3.5-4b__qwen3.8-27b/sup1k_s1_tok_attnnu8/`.
+* Stage-1 moments c2192dbc41db1a5c (306 GB) and the s1 map 8c0caac26d6ecfb6 kept.
