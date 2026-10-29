@@ -588,3 +588,164 @@ about 1.5 GPU h; about 1 h wall. The vLLM server is stopped; GPUs 2 and 3 are fr
 * `/root/kvt/fixg/r4/{smoke.jsonl,smoke.log,smoke.sh,eval.sh,eval.log,vllm_start.log,analyze.txt,context_analyze.txt}`.
 * Code: `kvt/{config,evals,maps,pipeline}` (map_gain), `scripts/fixg_r4_smoke.py`,
   `configs/pipelines/fixg-r4-gain{125,150,200}.toml`, tests in `tests/evals/test_oracle_native_keys.py`.
+
+## Round 5 (R5g): residual MLP on the canonical map's `k_g`, trained on generic data only (user override 21:45, hard rule 22:40)
+
+**Plan.** Keep the canonical map `sup1k_tad_nu4_p128_tok` (run key b8437603d47f1de5, digest c9fc4926a5bb48a8) frozen
+and add a residual MLP to its `k_g` maps on the 31B's 10 global layers (5, 11, ..., 59): y = W0 x + MLP(x), with the
+same input x the canonical map feeds `k_g` (d_in 13312; 14848 at L59). Loss: plain `k_g` MSE on the residual
+(native - canonical), no KL. **Training data: only the canonical stage-1 pool `generic-mix-v4-gemma4`**, the exact
+DocSet stage 1 used (200 train + 32 select docs of 32,768 tokens, 6 families). Early stopping on held-out NRMSE over the
+32 select docs. No DocMath or other benchmark document touches any fitted parameter. The overlay is attached at eval
+time through `kvt.maps.overlay` (`JobConfig.map_overlay`). docmath@on on the 60 screen-20 items, decoded on the
+gemma-4-31b vLLM server, against the existing vLLM canonical rows 1990f8c611b643f6 (.117). No baseline rerun.
+
+**Knob.** One: a `k_g`-only residual MLP (nonlinearity) on the frozen canonical map, fitted on the generic stage-1 pool.
+Relative to the killed in-domain R5 code only the document source changes. Held fixed = the canonical vLLM rows: map
+b8437603d47f1de5 bf16, all sliding slots (`k_sw` / `v_sw`) and the W0 of `k_g` unchanged; vLLM server gemma-4-31b-b300
+(:8102, GPU 3); docmath@on thinking on, budget_first 16384, no retry, seed 0, loop stop, temp 1.0 / top_p .95 / top_k
+64; pinned gemma-4-E4B-it @ ee0ef602 and gemma-4-31B-it @ 842da379; the same 60 ids; KVT_DURABLE=/root/kvt-fixg-durable;
+no map_gain (tau 1.0; the R4 x1.25 win is not stacked).
+
+**Deviations.**
+1. MLP architecture = the committed `scripts/fixg_r5_mlp.py` (1 hidden layer, width 4096, exact-erf GELU, zero-init
+   last layer), not the steer sketch's 2 hidden layers (the override says reuse the committed code).
+2. Stride 8 on every doc (train and select). Disk allowed it (877 GB free after the deletion below), so the
+   stride-16 fallback was not needed. The canonical stage-1 moments used stride 16 on the train docs.
+3. Deleted the killed in-domain R5 **train-split** captures (640 files, 237 GB in /root/kvt/fixg/r5/data). The user
+   ruled that run killed and allowed deleting obsolete data. The 8 held-out DocMath docs (80 files) and their
+   docs.json were kept for the diagnostic.
+4. GPU-first: no GPU work could start before the capture code existed (about 20 min of code after the pre-flight).
+
+**Code** (commit c8f6620f; 4c9c4dcf pushed first). `scripts/fixg_r5_mlp.py`:
+- `--root` (default /root/kvt/fixg/r5g) replaces the module ROOT everywhere; `--stride` (default 8) replaces STRIDE.
+- `select_pool`: `config_context` -> `fit_inputs` -> `stage1_docs(fi.method.stage1.docs, ...)` plus `raw_prefix`.
+  Asserts 200 train / 32 select, every doc opens with the prefix ([2] = BOS), pool generic-mix-v4-gemma4, and
+  ds.sha == fi.docs.sha == the stats record's docs_sha (6a6a4d28644c7945: **92677ed4c4ba7464**, equal). Writes
+  <root>/docs.json (id, family, T, split, sha, prefix). Families: chat 38, multichat 38, code / dialogue / puzzle / web 39
+  each; T = 32,768 for every doc.
+- `capture`: a pool branch re-resolves the DocSet in-process and builds
+  `MappedPrefix(ids=doc.ids, head=prefix, native=("k_g",)).build(dec, 8192)`; keeps rows idx >= len(prefix) with
+  (idx - h0) % stride == 0. Rest unchanged.
+- `train --diag-root /root/kvt/fixg/r5`: canonical / ridge linear refit / MLP / folded-bf16 MLP errors (uncentered and
+  centered) on the 8 already-captured DocMath held-out docs. Reported only; never used for fitting or selection. The
+  ridge Wl is kept alive until the diag is computed. Selection and hyperparameters as committed (lr 1e-3, wd 1e-4, bs
+  8192, warmup 200, 30 epochs max, eval every 250 steps, patience 6, center 1).
+- `gate --root --diag-root`: realised `k_g` error through the real build, canonical vs overlay, on 2 generic select
+  docs and on the mid and longest DocMath diag docs; one-shot vs streamed build on the shortest DocMath diag doc.
+- `configs/pipelines/fixg-r5g-kgmlp.toml` = fixg-r5-kgmlp.toml with map_overlay = /root/kvt/overlays/
+  gemma-4-e4b__gemma-4-31b/kgmlp_generic.safetensors. Planned from it: the plain arm keys to **1990f8c611b643f6**
+  (unchanged), the overlay arm `map:sup1k_tad_nu4_p128_tok+kgmlp@71ede71e` to **7d25357d61425991**.
+- CPU: py_compile OK; tests/evals/test_oracle_native_keys.py passes (21 tests, on the pod).
+
+**Capture** (GPUs 2, 3, 22:29-22:51 UTC, 2 shards, 116 docs each; about 8.5 s build per 32k doc after a 2.5 min load):
+232 docs x 4,096 kept rows x 10 layers, bf16, 321 GB under /root/kvt/fixg/r5g/data. Canonical subsampled `k_g` error
+per doc (mean over the 10 layers): .778 overall; chat .713, puzzle .746, dialogue .766, web .789, multichat .825, code
+.832. That is below DocMath's .82-.87, as expected.
+
+**Train** (GPU 2: layers 5/17/29/41/53, GPU 3: 11/23/35/47/59; 22:51-22:55, 33-53 s per layer). 819,200 train rows and
+131,072 select rows per layer. Per-layer relative `k_g` error, uncentered / centered:
+
+| layer | best step (epoch) | select: canonical | select: generic linear refit | select: generic MLP | MLP vs canon (rel) | MLP vs linear (rel) | DocMath diag: canonical | diag: linear | diag: MLP |
+|---|---|---|---|---|---|---|---|---|---|
+| 5 | 2000 (20) | .562 / .586 | .465 / .485 | .430 / .448 | -23% | -7.5% | .605 / .638 | .519 / .548 | .492 / .519 |
+| 11 | 2000 (20) | .611 / .659 | .481 / .519 | .459 / .495 | -25% | -4.6% | .690 / .776 | .571 / .642 | .567 / .637 |
+| 17 | 1500 (15) | .583 / .619 | .498 / .529 | .488 / .519 | -16% | -1.8% | .641 / .688 | .560 / .601 | .561 / .602 |
+| 23 | 500 (5) | .678 / .729 | .601 / .646 | .601 / .646 | -11% | 0% | .725 / .788 | .658 / .715 | .662 / .719 |
+| 29 | 500 (5) | .778 / .831 | .692 / .740 | .694 / .741 | -11% | +0.2% | .822 / .891 | .740 / .803 | .744 / .807 |
+| 35 | 500 (5) | .898 / .954 | .729 / .775 | .731 / .777 | -19% | +0.3% | .939 / 1.014 | .781 / .844 | .784 / .847 |
+| 41 | 500 (5) | .792 / .838 | .671 / .711 | .673 / .713 | -15% | +0.3% | .849 / .909 | .730 / .782 | .733 / .785 |
+| 47 | 500 (5) | .985 / 1.062 | .655 / .706 | .654 / .704 | -34% | -0.2% | 1.063 / 1.182 | .717 / .797 | .717 / .798 |
+| 53 | 500 (5) | .905 / .992 | .672 / .736 | .673 / .737 | -26% | +0.1% | .946 / 1.056 | .733 / .818 | .736 / .821 |
+| 59 | 500 (5) | 1.056 / 1.262 | .529 / .632 | .525 / .627 | -50% | -0.7% | 1.084 / 1.368 | .564 / .712 | .565 / .713 |
+| **mean** | | **.785 / .853** | **.599 / .648** | **.593 / .641** | **-24%** | **-1%** | **.836 / .931** | **.657 / .726** | **.656 / .725** |
+
+The folded bf16 overlay (what the eval runs) equals the fp32 MLP to 4 digits on every layer. The DocMath diag covers
+the 8 held-out docs, 86,238 rows, T 11.8k-90k; the per-doc MLP error is flat in T (e.g. L5 .501 at 11.8k, .487 at 90k).
+
+**Fold** (`kgmlp_generic.safetensors`, sha **71ede71e79751c4a**): 658.5 M fp32 parameters, 2.63 GB, 10 layers. Copied to
+/root/kvt/overlays/gemma-4-e4b__gemma-4-31b/kgmlp_generic.safetensors. MACs per token: MLP 0.659 G vs the whole
+canonical map 5.157 G (+12.8%).
+
+**Gate** (GPU 2, 22:56-23:01, 312 s). Realised `k_g` error through the real build, every document row, mean over the 10
+global layers, canonical -> overlay:
+- generic select docs: web-33~656 .780 -> .607; code-36~96 .822 -> .626
+- DocMath diag docs: complong-testmini-201 (T 46k) .844 -> .661; complong-test-464 (T 90k) .821 -> .644. That moves
+  toward the R2 knee (~.43-.5) but stops well short of it; in R2, blend alpha .5 = .425 recovered natg.
+- Per layer on the 90k doc: canonical .60/.68/.62/.70/.81/.92/.84/1.03/.94/1.07, overlay
+  .49/.56/.54/.64/.73/.77/.72/.71/.73/.56.
+- Builds (complong-test-248, T 11.8k): head rows (11) bitwise native in the one-shot and streamed overlay builds; all
+  50 sliding layers' keys and values bitwise equal to canonical in the one-shot build. Streamed vs one-shot global
+  keys rel diff .013-.023, the same range-wise build noise seen in R4 (1-3%); streamed sliding keys also differ by
+  build noise, as for every streamed build. Overlay vs canonical global keys differ by .42-.76 relative.
+- The skip-eval rule did not trigger: the held-out improvement is >= 11% on every layer and the gate shows no bug.
+
+**Eval** (vLLM; export on GPU 2, server gemma-4-31b-b300 on GPU 3; /root/kvt/fixg/r5g/eval.sh, 23:01-23:17 UTC).
+Injection verified: external_prefix_cache_hits_total went from 0 to 2.50M. Result key **7d25357d61425991**.
+
+docmath@on, n=60, all arms vLLM. Columns: score, by bucket 0-16k / 16k-64k / 64k+, cap % (rows at 16384 with no loop),
+loop %, think closed %, median generated tokens:
+
+| arm | all | 0-16k | 16k-64k | 64k+ | cap % | loop % | think closed % | median gen tok |
+|---|---|---|---|---|---|---|---|---|
+| canonical (1990f8c611b643f6) | .117 | .20 | .05 | .10 | 0 | 8 (64k+: 20) | 92 | 4468 |
+| **+kgmlp generic** (7d25357d61425991) | **.117** | .15 | .05 | .15 | 0 | 5 (64k+: 10) | 95 | 6876 |
+| R4 x1.25 (context only, same engine) | .317 | .30 | .30 | .35 | 0 | 5 | 95 | 4200 |
+| R1 aoutg (context only, same engine) | .100 | .20 | .05 | .05 | 2 | 3 | 95 | 4932 |
+
+Paired 95% bootstrap CIs (10,000 resamples; * excludes 0), won / lost items:
+- kgmlp - canonical: **+.000 [-.100, +.083]** (+4 / -4); by bucket -.050 [-.250, +.150], .000 [.000, .000],
+  +.050 [-.100, +.200]
+- context only: kgmlp - x1.25 -.200 [-.317, -.083]* (+2 / -14); kgmlp - aoutg +.017 [-.067, +.100] (+4 / -3)
+
+**Norm / direction check** (no generation, GPU 2, 1 min; /root/kvt/fixg/r5g/norm_diag.txt). Uses the captured held-out
+rows: RMS of the predicted `k_g` over native, centered RMS ratio, and median per-row cosine after centering on the
+native mean, canonical -> overlay, mean over the 10 global layers:
+- generic select docs: RMS .958 -> .838; centered .903 -> .802; centered cosine .656 -> .799
+- DocMath diag docs: RMS .945 -> .801; centered .893 -> .764; centered cosine .574 -> .708. The late layers
+  (35-59) move most: cosine .38-.43 -> .56-.73, centered RMS .79-1.12 -> .64-.80.
+
+**Verdict: TIE.** docmath@on .117 vs canonical .117 on the same engine, +.000 [-.100, +.083], 4 items won and 4 lost;
+no bucket moves. It is not a win by the plan's rule.
+
+**Secondary readings.**
+- Reconstruction: the overlay cuts held-out `k_g` NRMSE on the generic select docs by 24% relative (.785 -> .593),
+  >= 11% on every layer. But **the generic linear refit does almost the same (.599)**. The nonlinearity adds about 1%
+  on average: 7.5% / 4.6% / 1.8% at L5 / L11 / L17, nothing at L23-L59, where early stopping picked step 500. So the
+  "nonlinearity confirmed" reading fails. What the overlay delivers is mostly a linear refit of `k_g` to plain MSE,
+  on top of a canonical map whose stage 2 optimised KL, not `k_g` error.
+- Transfer: the generic fit does transfer to DocMath prompts. The diag error falls .836 -> .656, realised through the
+  real build .82-.84 -> .64-.66. The killed in-domain diagnostic reached .35-.40 at L5/L11; generic reaches .49/.57.
+  The diag error stays above the R2 knee: alpha .5 (error .425) recovered natg, and no dose point between .425 and
+  .85 was ever evaluated.
+- Proxy/eval disagreement: a 22% lower realised `k_g` error on DocMath prompts and a clearly better key direction
+  (centered cosine .57 -> .71) leave docmath unchanged. The norm check shows why this need not be a contradiction. The
+  MSE fit shrinks the keys (RMS .945 -> .801, centered .893 -> .764), which flattens the global-layer logits. R4 showed
+  that logit scale is a large lever in the other direction (x1.25: +.200*). The direction gain and the scale loss
+  could cancel. This is a hypothesis; the run does not separate the two.
+- Generation: median generated tokens rose (6876 vs 4468) while loop stops fell (5% vs 8%), so the model thinks longer
+  without scoring better.
+
+**Next (user decides; one knob each).**
+1. Most informative, cheap, generic: the R5g overlay plus a per-layer gain that restores the native key RMS, with the
+   gain computed on the generic select docs only (RMS(native) / RMS(overlay), about 1.05-1.3 per layer). Or the
+   overlay plus the fixed R4 x1.25. Either one separates direction from scale. No training needed.
+2. A dose point between the canonical map and R2 alpha .5 (alpha .25: error about .64, the overlay's level, but along
+   the native direction with norms preserved). It shows whether .64 is simply above the knee.
+3. If direction has to go further: more source information (R6 context / conv taps) rather than nonlinearity, since
+   the MLP adds about 1% over linear on generic data.
+
+**GPU time** (GPUs 2, 3; 22:26-23:20 UTC, about 1 h wall): capture 2 x 22 min, train 2 x 4 min, gate 5 min, vLLM server
+plus export 16 min x 2, norm check 1 min. About 1.4 GPU h. The vLLM server is stopped; GPUs 2 and 3 are free with no
+processes left.
+
+**Artifacts (b300, pod-local).**
+* Rows: `/root/kvt/results/docmath@on/mapped/gemma-4-e4b__gemma-4-31b/7d25357d61425991.jsonl` plus `.scores/` (also in
+  /root/kvt-fixg-durable).
+* Overlay: `/root/kvt/overlays/gemma-4-e4b__gemma-4-31b/kgmlp_generic.safetensors` (= /root/kvt/fixg/r5g/overlay/
+  71ede71e79751c4a.safetensors), plus per-layer `/root/kvt/fixg/r5g/mlp/L*.pt`.
+* `/root/kvt/fixg/r5g/{docs.json, capture_*.jsonl/.log, train_g2/g3.jsonl/.log, train_summary.txt, fold.txt,
+  gate.jsonl/.log, eval.sh, eval.log, vllm_start.log, analyze.txt, norm_diag.txt, *.sh}`; captures
+  `/root/kvt/fixg/r5g/data` (321 GB, recomputable in about 22 min on 2 GPUs).
+* Doc list in the repo: `reports/1029_fix_maps_gemma_r5g_docs.json` (232 pool doc ids, splits, sha 92677ed4c4ba7464).
+* Code: `scripts/fixg_r5_mlp.py` (select_pool, pool capture, diag, gate), `configs/pipelines/fixg-r5g-kgmlp.toml`.
