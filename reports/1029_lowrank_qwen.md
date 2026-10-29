@@ -18,7 +18,10 @@ lr 3e-4), reason4 protocol (thinking on, 16k budget, no retry, 50 per bucket).
 **Effective expansion** = predicted values per token (the code r where compressed, full width elsewhere) / the
 source's 214,528 mapped values per token. Canonical Qwen: 528,896 -> **2.47x**; GLM-4.7-Flash -> GLM-5.3: **1.76x**.
 
-**Scope.** On the user's instruction, this report stops after stage 1: no stage 2 and no evals.
+**Scope.** On the user's instructions: no stage 2 and no evals for the low-rank maps. The joint-rank stage-1 fits
+(jd1024 / jd2048) were stopped before they ran (the user re-prioritised to swap probes). Delivered: spectra and ceiling
+(1-2), canonical map rank (3), the canonical stage-1 refit as the baseline for the next experiments (4), and swap probes
+on the canonical map (5).
 
 ## 1. Is the receiver cache low rank? (no map)
 
@@ -108,4 +111,63 @@ k 493, v 570 (W 7,168 x 1,024).
   5,120-dim span automatically (Y = H A, so W = M A).
 * Implication: a rank cap at r = 2,048 sits above the map's prediction d99 (1,541) and should change the map little.
   r = 1,024 sits between its d95 and d99. What a cap can still do is remove prediction energy that falls outside
-  the receiver's top-r subspace (misaligned directions); stage 1 below measures that.
+  the receiver's top-r subspace (misaligned directions). Stage 1 of the jd maps would have measured that; not run.
+
+## 4. Canonical stage 1 refit (the baseline for the next experiments)
+
+`sup1k_s1_tok` = `sup1k_s2_tok`'s stage 1 alone (same stage-1 key). It is fitted on h200p from freshly captured
+moments (stats key `c2192dbc41db1a5c`, the canonical key; 306 GB). Map run key **`8c0caac26d6ecfb6`**, digest
+`238e90980ecc054f`, `/root/kvt/maps/qwen3.5-4b__qwen3.8-27b/8c0caac26d6ecfb6/` (hot only, not pushed).
+
+| slot | k | v | q_pre | k_pre | v_pre | a | b | pooled |
+|---|---|---|---|---|---|---|---|---|
+| train NRMSE, refit | .4869 | .4392 | .3428 | .3137 | .3664 | .2470 | .1857 | .3559 |
+| train NRMSE, canonical record | .4869 | .4392 | .3428 | .3137 | .3664 | .2470 | .1857 | .3559 |
+| held-out NRMSE, refit (**1** select doc) | .4860 | .4127 | .3587 | .3306 | .3962 | .2828 | .2109 | .3758 |
+| held-out NRMSE, canonical record (32 docs) | .4987 | .4495 | .3724 | .3404 | .4008 | .2711 | .2060 | .3849 |
+
+The refit reproduces canonical stage 1: train NRMSE is equal to 4 digits. Its held-out NRMSE is from one doc only:
+the held-out pass ran CPU-bound at more than 3 min per doc on this pod, so it was cut (`$KVT_HELDOUT_DOCS`; below).
+
+**Pod constraints met on the way (all speed-only, sums unchanged):**
+* The full moments need 306 GB of host RAM, above this pod's 251 GB cgroup limit. Three OOM kills.
+  * Fix 1: host sums file-backed (`$KVT_MOMENTS_MMAP`, page cache instead of anonymous memory; CPU-tested bitwise
+    equal).
+  * Fix 2: the 27B weights moved from /dev/shm to disk (`hf_cache = "disk"`).
+  * Fix 3: `moments_batch_docs = 8`. Auto picked 1-3 docs per sweep of the 306 GB file; 14 OOMs the GPU.
+  * Result: capture 2 h 19 min.
+* The stage-1 solve takes ~10 min. The held-out NRMSE pass streamed the 38.7 GiB fp32 map per layer (residency
+  rule: <= 50 % of free); forcing residency (`$KVT_HELDOUT_RESIDENT`) still left it CPU-bound (>3 min per doc,
+  one thread at 100 %, GPU ~15 %). Cause not found: ptrace is blocked and the USR1 handler can't run inside the C
+  call. A follow-up should profile it before running 32-doc held-out passes on this pod.
+
+## 5. Swap probes: is the canonical map's loss in its DeltaNet or its attention layers?
+
+Canonical map `fedaf565` (run key `bde6c40991a72115`), bf16. For each document, a hybrid receiver cache is built
+from the receiver's own slots (native) and the map's slots (mapped):
+* A native.
+* B mapped.
+* C native DeltaNet (q_pre k_pre v_pre a b, so native conv + recurrent state) + mapped attention k / v.
+* D mapped DeltaNet + native attention.
+* F mapped with native DeltaNet gates a / b only.
+* E no context.
+
+All are teacher-forced. 95 % cluster-bootstrap CIs. `scripts/swap_probe.py`, output `/root/kvt/lowrank/swap.json`.
+Stage-2 held-out rows: n = 120
+
+| arm | NLL | KL(native, arm) | CBR |
+|---|---|---|---|
+| A native | 0.3202 [0.2896, 0.3519] | 0 | 1 |
+| B mapped | 0.4106 [0.3783, 0.4453] | 0.0808 [0.0692, 0.0936] | 0.8825 [0.8630, 0.9009] |
+| C native DeltaNet + mapped attention | 0.4147 [0.3835, 0.4481] | 0.0834 [0.0707, 0.0977] | 0.8772 [0.8581, 0.8942] |
+| D mapped DeltaNet + native attention | 0.3318 [0.3005, 0.3636] | 0.0123 [0.0098, 0.0151] | 0.9849 [0.9800, 0.9900] |
+| F mapped, native DeltaNet gates a/b | 0.4118 [0.3796, 0.4462] | 0.0817 [0.0699, 0.0945] | 0.8810 [0.8619, 0.8992] |
+| E no context | 1.0903 [0.9923, 1.1971] | 0.7429 [0.6465, 0.8510] | 0.0000 [0.0000, 0.0000] |
+
+| paired | dKL |
+|---|---|
+| C-D | +0.0711 [+0.0592, +0.0846] |
+| B-C | -0.0025 [-0.0058, +0.0007] |
+| B-D | +0.0686 [+0.0577, +0.0804] |
+| B-F | -0.0008 [-0.0012, -0.0004] |
+
