@@ -486,3 +486,105 @@ Paired 95% bootstrap CIs (10,000 resamples over items; * = excludes 0):
 * Code: `kvt/{config,evals,maps,pipeline}` (oracle_op / oracle_tau), `scripts/fixg_r3_attn.py`,
   `scripts/fixg_r3_summarize.py`, `configs/pipelines/fixg-r3-op.toml`, tests in
   `tests/evals/test_oracle_native_keys.py`.
+
+## Round 4: map-side gain on the canonical map's mapped `k_g` rows, decoded on vLLM (P10, steer 21:00)
+
+**Plan.** Take the canonical map `sup1k_tad_nu4_p128_tok` (run key b8437603d47f1de5, digest c9fc4926a5bb48a8) and
+multiply its mapped k_g rows on the 31B's 10 global layers (5, 11, ..., 59) by a scalar tau in {1.25, 1.5, 2.0}. The
+gain is applied map-side at prefix build, on mapped rows only, before the native head/sink rows are swapped in. No
+receiver change, no native prefill, no training. docmath@on on the 60 screen-20 items, decoded on the gemma-4-31b vLLM
+server (the pair's engine), against the existing vLLM canonical rows 1990f8c611b643f6 (.117). No baseline rerun.
+
+**Knob.** One map-side knob, the gain tau on the mapped k_g slot (3 settings). Held fixed = the canonical vLLM rows:
+map b8437603d47f1de5 bf16; vLLM server gemma-4-31b-b300 (:8102, GPU 3); docmath@on thinking on, budget_first 16384,
+no retry, seed 0, loop stop, temp 1.0 / top_p .95 / top_k 64; pinned gemma-4-E4B-it @ ee0ef602, gemma-4-31B-it @
+842da379; the same 60 ids; KVT_DURABLE=/root/kvt-fixg-durable.
+
+**Code** (commit 875e9cbb).
+- `JobConfig.map_gain` / `map_gain_slots` (valid: gain > 0, slots non-empty iff gain != 1; mutually exclusive with
+  `oracle_native`). `ArmId.map_gain` / `map_gain_slots`, keyed (`arm_fields`) only when gain is not None / 1.0. Label
+  `map:<name>*k_g@x1.5`. Planned and passed through dag / steps / arms into `MappedPrefix` (build and pieces).
+- `kvt.maps.bridge._apply_gain`: `(x.float() * tau).to(x.dtype)` per layer tensor of the named slots, applied right
+  after `_kept_mapped` in both build paths (one-shot `mapped_cache`, used by HF and `pieces`; streamed
+  `mapped_prefix`, used by the vLLM export), i.e. before `_put_head`. RoPE is a rotation, so scaling RoPE-free k_g
+  scales every q.k logit by tau; the derived v = v_norm(k_g / w) is scale-invariant, so values are unchanged.
+- CPU tests (tests/evals/test_oracle_native_keys.py, 22 pass): keys unchanged for vLLM canonical 1990f8c611b643f6,
+  natg dcfba7d3da504962, R2 mixes 04eb2d80c142d20a / 0e1afe08efa9e6bf, R3 dir 7c7eed8b750b3eca / x1.5
+  fa11df575b5609d4; gain keys distinct per tau; on a toy slot the gain scales only the named slot's mapped rows and
+  leaves the head rows and other slots bitwise untouched; gain None / 1.0 is bitwise the map. The wider suites
+  (tests/evals, config, pipeline) show the same failures as the base commit (unset KVT_HOT, stale golden keys), plus
+  the same KVT_HOT layout failure for the three new pipeline files.
+- Result keys: x1.25 f20d8c068185c1c5, x1.5 32727446ee0f66c7, x2 1951648356063d80. The plain arm planned from the same
+  configs keeps the canonical key (unit-tested).
+
+**GPU smoke** (scripts/fixg_r4_smoke.py, GPU 2, 3 min; items complong-test-1168 T 2270 and complong-test-270 T 78105).
+Built plain / gain 1.5 (one-shot) / gain 1.5 streamed in 8192-token ranges (the export path) / R3 oracle scale 1.5,
+and read the cached keys and values back from a one-token question forward.
+- RMS(k_gain) / RMS(k_plain) on the mapped rows of every global layer: 1.49998-1.49999 (one-shot), 1.4998-1.5002
+  (streamed).
+- Head rows (11): max |diff| 0 vs plain, in every arm. **R3's oracle scale also left head rows unscaled** (it ran
+  in `_put_native`, before `_put_head`), so R3 x1.5 and R4 x1.5 have the same semantics.
+- gain 1.5 vs R3 oracle x1.5 keys: bitwise equal (short item), rel diff 2e-5 (long item).
+- Values on global layers vs plain: rel diff .003 (bf16 rounding of the scaled key before v_norm).
+- Sliding layers: rel diff .013-.019 vs plain, the same value for the gain and the oracle arm; the windowed cache
+  includes the question token's own row, whose hidden state changes with the global-layer attention. Streamed vs
+  one-shot differs by 1-3% (range-wise build noise), as for every streamed build.
+
+**Eval** (vLLM, GPU 2 export + GPU 3 server; /root/kvt/fixg/r4/eval.sh, x1.5 21:09-21:23, x2 21:23-21:36, x1.25
+21:36-21:50). Injection verified for every arm: external_prefix_cache_hits_total 0 -> 2.50M -> 5.00M -> 7.50M.
+
+docmath@on, n=60, all arms vLLM (score, by bucket 0-16k / 16k-64k / 64k+, cap % at 16384 with no loop, loop %,
+think closed %, median generated tokens):
+
+| arm | all | 0-16k | 16k-64k | 64k+ | cap % | loop % | think closed % | median gen tok |
+|---|---|---|---|---|---|---|---|---|
+| canonical (1990f8c611b643f6) | .117 | .20 | .05 | .10 | 0 | 8 | 92 | 4468 |
+| **x1.25** (f20d8c068185c1c5) | **.317** | .30 | .30 | .35 | 0 | 5 | 95 | 4200 |
+| x1.5 (32727446ee0f66c7) | .250 | .25 | .30 | .20 | 0 | 5 | 95 | 4962 |
+| x2 (1951648356063d80) | .017 | .05 | .00 | .00 | 0 | 7 | 90 | 5332 |
+| aoutg R1 (context only) | .100 | .20 | .05 | .05 | 2 | 3 | 95 | 4932 |
+
+Paired 95% bootstrap CIs (10,000 resamples; * excludes 0), won / lost items:
+- x1.25 - canonical: **+.200 [+.100, +.317]*** (+13 / -1); by bucket +.10 [-.10, +.30], +.25 [+.10, +.45]*,
+  +.25 [+.05, +.45]*
+- x1.5 - canonical: **+.133 [+.017, +.250]*** (+11 / -3); by bucket +.05, +.25 [.00, +.50], +.10 (n.s.)
+- x2 - canonical: **-.100 [-.183, -.033]*** (+0 / -6)
+- x1.5 - x1.25: -.067 [-.183, +.050] (+5 / -9), n.s.
+- x2 - x1.5: -.233 [-.350, -.117]*; x2 - x1.25: -.300 [-.417, -.183]*
+- Context only (other engines / earlier rows): x1.25 - source (HF rows) -.050 [-.167, +.050]; x1.25 - receiver
+  -.133 [-.250, -.017]*; x1.5 - source -.117 [-.250, +.017]. The separate HF set (R3: x1.5 .233 vs HF canonical
+  .133) is not compared across engines.
+
+Loop stops in the 64k+ bucket: canonical 20%, x1.25 0%, x1.5 15%, x2 5%. No row reached max_new without a loop.
+
+**Verdict: WIN, robust by the plan's rule.** The best tau, 1.25, scores .317 vs .117 on the same engine, +.200
+[+.100, +.317], 13 items won and 1 lost; its neighbour 1.5 also clears the bar (+.133 [+.017, +.250]) with the same
+sign. The HF x1.5 signal replicates on vLLM (+.133 here vs +.100 on HF). The dose curve is an inverted U: 1.25 >= 1.5
+(n.s. between them) >> 1.0 and 2.0, and 2.0 collapses below canonical (.017, -.100*). x1.25 ties the source (-.050
+n.s.) and stays below the receiver (-.133*).
+
+**Reading (P9/P10, GLM question).** H-scale holds in part: the canonical map's global-layer logits are too flat
+against the native sink/head rows (R3: sink mass .284 vs native .148), and a uniform gain of 1.25 recovers about 60%
+of the canonical-to-natg gap on docmath (natg .450, HF) with no native information. The peak sits at or below 1.25:
+R3's Step A put x1.25 at only +18% of the mass-on-native-top-8 gap and x1.5 at +54%, yet x1.25 scores at least as well
+on docmath, so that proxy overstates the benefit of sharper attention past ~1.25 (x2 over-concentrates on wrong
+positions). Direction remains the larger lever (R3 dir .400 HF, gain .317 here), so the gap that is left is the
+token-specific key direction. For the GLM question: a missing logit scale on top of a mostly-right direction is a
+cheap failure mode for a linear map fit by mean-error terms (MSE shrinks the predicted keys toward the mean, which
+flattens the logits); GLM's maps reach k NRMSE .155-.175, where that shrinkage is small.
+
+**Caveats.**
+1. Three tau values on one 60-item screen; tau was not selected on held-out generic val loss, so the best-of-three
+   (x1.25) carries a mild selection effect. x1.5 was fixed in advance by the HF result and also wins on its own.
+2. The optimum may be below 1.25 (1.1 not evaluated); per-layer optima are unknown.
+3. Engine: every arm here and the canonical rows are vLLM. Source rows are HF (context only).
+
+**GPU hours** (GPUs 2, 3): smoke 0.05 GPU h; vLLM server on GPU 3 21:05-21:51 plus exports on GPU 2 21:09-21:50,
+about 1.5 GPU h; about 1 h wall. The vLLM server is stopped; GPUs 2 and 3 are free with no processes left.
+
+**Artifacts (b300, pod-local; rows also in /root/kvt-fixg-durable).**
+* Rows: `/root/kvt/results/docmath@on/mapped/gemma-4-e4b__gemma-4-31b/{f20d8c068185c1c5,32727446ee0f66c7,
+  1951648356063d80}.jsonl` plus `.scores/` (x1.25 / x1.5 / x2).
+* `/root/kvt/fixg/r4/{smoke.jsonl,smoke.log,smoke.sh,eval.sh,eval.log,vllm_start.log,analyze.txt,context_analyze.txt}`.
+* Code: `kvt/{config,evals,maps,pipeline}` (map_gain), `scripts/fixg_r4_smoke.py`,
+  `configs/pipelines/fixg-r4-gain{125,150,200}.toml`, tests in `tests/evals/test_oracle_native_keys.py`.
