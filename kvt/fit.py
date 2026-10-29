@@ -271,6 +271,16 @@ def _fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
         check_token_source(src.adapter, f"{pair_name}:{map_name}")
         hidden = ctx.cached(("hidden_size", src.name), lambda: hidden_size(hf_config(src)))
         groups = with_tokens(groups, tokens, hidden)
+    ctx_taps = tuple(getattr(m.stage1, "context_taps", ()))
+    if ctx_taps:
+        from kvt.maps.taps import with_taps
+        from kvt.stats.moments import feeds
+
+        unknown = sorted(set(m.stage1.context_slots) - set(route))
+        if unknown:
+            raise ValueError(f"{pair_name}:{map_name}: stage1.context_slots {unknown} are not mapped target slots "
+                             f"({sorted(route)})")
+        groups = with_taps(groups, feeds(route, groups), m.stage1.context_slots, ctx_taps)
     schemes = {"source": src_cls.SLOT_SCHEME, "receiver": tgt_cls.SLOT_SCHEME}
     s1 = stage1_plugin(m.stage1.kind)
     skey, tok_keys = None, []
@@ -282,7 +292,7 @@ def _fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
 
     if s1.stats == "moments":
         skey = key(groups)
-        if tokens == "none" and src.adapter in token_feature_adapters():
+        if tokens == "none" and not ctx_taps and src.adapter in token_feature_adapters():
             from kvt.maps.tokfeat import KINDS, hidden_size, with_tokens
             from kvt.models.registry import hf_config
 
@@ -387,6 +397,9 @@ class Models:
             from kvt.maps import tokfeat
 
             tokfeat.enable(src, token_features(self.fi.method))
+            from kvt.maps import taps
+
+            taps.enable(src, *taps.of_groups(self.fi.groups))
             if band(self.fi.method) != "relative":
                 from kvt.models.gemma4 import enable_type_bands_for
 

@@ -2,8 +2,9 @@
 c(t) = t*(S-1)/(T-1) (ties -> lower), solved per (target layer, slot) from fp64 moments.
 
 Per-slot ``intercept`` ``auto`` keeps an intercept only where it lowers that slot's held-out NRMSE; ``target_rank``
-fits attention K/V inside a rank-r target basis folded into W (:func:`target_projector`). :func:`sweep` fits several
-``nu`` from one set of moments, each equal to a single-nu fit; parked solves / scores restore bitwise across runs.
+fits attention K/V inside a rank-r target basis folded into W (:func:`target_projector`); ``context_taps`` add
+projected past inputs (:func:`tap_moments`). :func:`sweep` fits several ``nu`` from one set of moments, each equal to a
+single-nu fit; parked solves / scores restore bitwise across runs.
 """
 
 from __future__ import annotations
@@ -43,7 +44,7 @@ from kvt.methods.ridge import (
 )
 from kvt.models.base import CacheSpec, Capability, Routing, Slot
 from kvt.models.rope import inv_freq
-from kvt.stats.base import FeatureGroup, GroupMoments
+from kvt.stats.base import FeatureGroup, GroupMoments, tap_name
 from kvt.stats.capture import CAPTURE_SHARE, available_bytes
 from kvt.store.checkpoint import Checkpoint, hexf, unhexf
 
@@ -296,6 +297,56 @@ def project_targets(got: tuple[Tensor, Tensor | None, Tensor | None], P: Tensor
     return fold(W), xm, None if ym is None else fold(ym)
 
 
+def tap_moments(gm: GroupMoments, x_index: Tensor, slot: str, pos: int, *, width: int, lags: tuple[int, ...],
+                rank: int) -> tuple[GroupMoments, Tensor, float, float]:
+    """(one-layer moments of the design [x_t | x_{t-k} P per lag k] of target (``slot``, layer position ``pos``), its
+    feature index being 0..d-1; P [d_x, r] fp32 = the top-``rank`` eigenvectors of x's uncentered second moment;
+    energy kept; energy total), all read off a tapped group's moments."""
+    g = gm.group
+    missing = sorted(set(lags) - set(g.taps))
+    if missing:
+        raise ValueError(f"reldepth_ridge: context taps {missing} are not in the moments of group {g.name} "
+                         f"(taps {g.taps}; kvt.fit.fit_inputs adds them)")
+    f64, dev = torch.float64, gm.G.device
+    idx = x_index.to(dev)
+    d = int(idx.numel())
+    r = min(int(rank), d)
+    at = _solve_device(dev, 3 * (d + len(lags) * r) ** 2 + 2 * d * d)
+    S = gm.G[idx[:, None], idx[None, :]].to(at, f64)
+    vals, vecs = torch.linalg.eigh(0.5 * (S + S.T))   # ascending
+    P = vecs[:, -r:].flip(1).contiguous()
+    vals = vals.clamp_min(0.0)
+    kept, total = float(vals[-r:].sum()), float(vals.sum())
+    sel = [idx, *(idx + (g.taps.index(k) + 1) * g.base_features for k in lags)]
+    proj: list[Tensor | None] = [None] + [P] * len(lags)
+
+    def side(t: Tensor, p: Tensor | None) -> Tensor:     # rows of one block, projected
+        return t if p is None else p.T @ t
+
+    blocks: dict[tuple[int, int], Tensor] = {}
+    for a in range(len(sel)):
+        for b in range(a, len(sel)):
+            blk = S if a == b == 0 else gm.G[sel[a][:, None], sel[b][None, :]].to(at, f64)
+            blk = side(blk, proj[a])
+            blocks[a, b] = blk if proj[b] is None else blk @ proj[b]
+    G = torch.cat([torch.cat([blocks[a, b] if a <= b else blocks[b, a].T for b in range(len(sel))], 1)
+                   for a in range(len(sel))], 0)
+    cols = slice(pos * width, (pos + 1) * width)
+    C = gm.C[slot][:, cols]
+    one = GroupMoments(group=g, n=gm.n, G=0.5 * (G + G.T),
+                       xs=torch.cat([side(gm.xs[s].to(at, f64)[:, None], p)[:, 0] for s, p in zip(sel, proj)]),
+                       C={slot: torch.cat([side(C[s.to(C.device)].to(at, f64), p) for s, p in zip(sel, proj)])},
+                       ys={slot: gm.ys[slot][cols].to(at)}, yy_diag={slot: gm.yy_diag[slot][cols].to(at)},
+                       yy_block=None if gm.yy_block is None else {slot: gm.yy_block[slot][pos:pos + 1].to(at)})
+    return one, P.float().cpu(), kept, total
+
+
+def with_tap_inputs(lm: SlotLayerMap, lags: tuple[int, ...], P: Tensor) -> SlotLayerMap:
+    """``lm`` (solved on :func:`tap_moments`) with its tap inputs ``<slot>@<k>`` and ``proj`` P."""
+    return replace(lm, inputs=lm.inputs + tuple((layer, tap_name(s, k)) for k in lags for layer, s in lm.inputs),
+                   proj=P)
+
+
 @functools.cache
 def _spiller() -> ThreadPoolExecutor:
     """The one thread that copies solved map tensors to the host."""
@@ -373,9 +424,22 @@ def _solve(cfg: ReldepthRidgeConfig, ctx: Stage1Context, *, every_choice: bool) 
 
         state = adapter_class(ctx.tgt_spec.adapter).STATE_SLOTS
         reduced = {s: int(cfg.target_rank) for s in slots if s not in state}
+    tapped = frozenset(cfg.context_slots)
+    if sorted(tapped - set(slots)):
+        raise ValueError(f"reldepth_ridge: context_slots {sorted(tapped - set(slots))} are not slots the map fits "
+                         f"({slots})")
+    projs: dict[tuple[str, int], Tensor] = {}
+    tap_energy: dict[tuple[str, int], tuple[float, float]] = {}
 
     def to_host(gm: GroupMoments, x_index: Tensor, slot: str, pos: int, **kw: object) -> tuple[Tensor | None, ...]:
         # each solution leaves the moments' device as solved (_Spill) so moments and maps never share it
+        layer = tgt.slot(slot).layers[pos]
+        if slot in tapped:   # the tapped design's own one-layer moments: features 0..d-1, layer position 0
+            width = int(kw["width"])  # type: ignore[call-overload]
+            gm, P, kept, total = tap_moments(gm, x_index, slot, pos, width=width, lags=tuple(cfg.context_taps),
+                                             rank=cfg.context_rank)
+            projs[(slot, layer)], tap_energy[(slot, layer)] = P, (kept, total)
+            x_index, pos = torch.arange(gm.G.shape[0]), 0
         got = ridge_from_moments(gm, x_index, slot, pos, **kw)  # type: ignore[arg-type]
         if slot in reduced and cfg.target_basis == "pca":
             if gm.yy_block is None:
@@ -383,27 +447,29 @@ def _solve(cfg: ReldepthRidgeConfig, ctx: Stage1Context, *, every_choice: bool) 
             yy = gm.yy_block[slot][pos]
             P, kept, total = target_projector(yy.to(_solve_device(yy.device, 4 * yy.numel())),
                                               rope_dims(tgt.slot(slot)), reduced[slot])
-            energy[(slot, tgt.slot(slot).layers[pos])] = (kept, total)
+            energy[(slot, layer)] = (kept, total)
             got = project_targets(got, P)
         if cfg.k_gain == "variance" and slot == K_GAIN_SLOT:
             W, xm, ym = got
             heads = tgt.slot(slot).heads
             g = k_gains(*insample_sse_columns(gm, x_index, slot, pos, W=W, y_mean=ym), heads)
-            gains[(bool(kw["intercept"]), tgt.slot(slot).layers[pos])] = g.tolist()
+            gains[(bool(kw["intercept"]), layer)] = g.tolist()
             cols = g.to(W.device, torch.float32).repeat_interleave(W.shape[1] // heads)
             got = (W * cols, xm, None if ym is None else ym * cols)
         t1 = time.perf_counter()
-        train[(bool(kw["intercept"]), slot, tgt.slot(slot).layers[pos])] = insample_sse(
+        train[(bool(kw["intercept"]), slot, layer)] = insample_sse(
             gm, x_index, slot, pos, W=got[0], x_mean=got[1], y_mean=got[2])
         t_in[0] += time.perf_counter() - t1
         return tuple(spill(t) for t in got)
 
     def solve_with(intercept: dict[str, bool]) -> list[SlotLayerMap]:
-        return [lm for slot in tgt.mapped_slots
-                for lm in fit_layers(m, ctx.routing, ctx.groups, CacheSpec(tgt.n_layers, (slot,)),
-                                     bands[slot.name].__getitem__, to_host,
-                                     lambda s: {"lam": cfg.lam, "center": cfg.center, "intercept": intercept[s],
-                                                "solve_dtype": dtype, "fallbacks": fallbacks})]
+        out = [lm for slot in tgt.mapped_slots
+               for lm in fit_layers(m, ctx.routing, ctx.groups, CacheSpec(tgt.n_layers, (slot,)),
+                                    bands[slot.name].__getitem__, to_host,
+                                    lambda s: {"lam": cfg.lam, "center": cfg.center, "intercept": intercept[s],
+                                               "solve_dtype": dtype, "fallbacks": fallbacks})]
+        return [with_tap_inputs(lm, tuple(cfg.context_taps), projs[(lm.target_slot, lm.target_layer)])
+                if lm.target_slot in tapped else lm for lm in out]
 
     auto = tuple(s for s in slots if modes[s] == "auto")
     if auto and not ctx.docs().select:
@@ -437,6 +503,12 @@ def _solve(cfg: ReldepthRidgeConfig, ctx: Stage1Context, *, every_choice: bool) 
         rec["nu_slot"] = dict(sorted(cfg.nu_slot.items()))
     if cfg.band != "relative":
         rec["band"] = cfg.band
+    if tapped:
+        rec["context_taps"] = {"taps": list(cfg.context_taps), "slots": list(cfg.context_slots),
+                               "rank": cfg.context_rank, "slots_energy_kept": {
+                                   sl: sum(a for (s, _), (a, _) in tap_energy.items() if s == sl)
+                                   / max(sum(b for (s, _), (_, b) in tap_energy.items() if s == sl), 1e-300)
+                                   for sl in cfg.context_slots}}
     if cfg.target_rank is not None:
         rec["target_rank"] = {"rank": plain(cfg.target_rank), "basis": cfg.target_basis,
                               "slots": {sl: _rank_record(tgt.slot(sl), r, energy) for sl, r in reduced.items()},

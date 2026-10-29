@@ -90,8 +90,9 @@ def check_map(slot_map: SlotMap, captured: tuple[str, ...], spec: ModelSpec) -> 
     """Every source slot ``slot_map`` reads is captured by the server's cache plugin or is a token feature; else a
     ValueError naming the slot."""
     from kvt.maps import tokfeat
+    from kvt.stats.base import split_tap
 
-    reads = {slot for lm in slot_map.layers for _layer, slot in lm.inputs}
+    reads = {split_tap(slot)[0] for lm in slot_map.layers for _layer, slot in lm.inputs}   # taps: derived rows
     missing = sorted(reads - set(captured) - set(tokfeat.KINDS.values()))
     if missing:
         raise ValueError(f"{spec.name}: the map reads source slots {missing} that vLLM's KV cache does not hold (the "

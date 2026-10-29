@@ -885,7 +885,8 @@ def save_moments(path: Path, m: Moments, *, source: ModelSpec, receiver: ModelSp
                         "widths": list(gm.group.widths), "n": gm.n,
                         **({"shared": list(gm.group.shared), "shared_widths": list(gm.group.shared_widths)}
                            if gm.group.shared else {}),
-                        **({"slot_layers": [list(ls) for ls in gm.group.slot_layers]} if gm.group.slot_layers else {})}
+                        **({"slot_layers": [list(ls) for ls in gm.group.slot_layers]} if gm.group.slot_layers else {}),
+                        **({"taps": list(gm.group.taps)} if gm.group.taps else {})}
                        for gm in m.groups.values()],
             "targets": targets, "source": plain(source.identity()), "receiver": plain(receiver.identity()),
             "slot_schemes": dict(slot_schemes), "globals": plain(rules.part("docs"))}
@@ -913,7 +914,8 @@ def load_moments(path: Path, device: str | torch.device = "cpu", *, data: bytear
         g = FeatureGroup(name=gd["name"], slots=tuple(gd["slots"]), layers=tuple(gd["layers"]),
                          widths=tuple(gd["widths"]), shared=tuple(gd.get("shared", ())),
                          shared_widths=tuple(gd.get("shared_widths", ())),
-                         slot_layers=tuple(tuple(ls) for ls in gd.get("slot_layers", ())))
+                         slot_layers=tuple(tuple(ls) for ls in gd.get("slot_layers", ())),
+                         taps=tuple(int(k) for k in gd.get("taps", ())))
         slots = sorted({k.split(".", 2)[2] for k in tensors if k.startswith(f"{g.name}.C.")})
         cov = bool(meta["target_cov"])
         groups[g.name] = GroupMoments(
@@ -936,8 +938,8 @@ def drop_shared(m: Moments, groups: Sequence[FeatureGroup]) -> Moments:
     out = {}
     for g, gm in zip(groups, m.groups.values(), strict=True):
         big = gm.group
-        if g.shared or (g.slots, g.layers, g.widths, g.slot_layers) != (big.slots, big.layers, big.widths,
-                                                                        big.slot_layers):
+        if g.shared or g.taps or big.taps or (g.slots, g.layers, g.widths, g.slot_layers) != (
+                big.slots, big.layers, big.widths, big.slot_layers):
             raise ValueError(f"drop_shared: group {g} is not {big} without its shared blocks")
         n = g.n_features
         out[g.name] = GroupMoments(group=g, n=gm.n, G=gm.G[:n, :n], xs=gm.xs[:n],

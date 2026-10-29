@@ -85,10 +85,14 @@ def _rounded(slots: Slots) -> Slots:
 
 
 def _predict(lm: SlotLayerMap, x: Tensor) -> Tensor:
-    """fp32 ``lm.apply(x)`` of bf16 ``x`` [N, d_in]: float64 per-block bias, split bf16 GEMMs (~1e-5 relative)."""
+    """fp32 ``lm.apply(x)`` of bf16 ``x`` [N, x_width]: float64 per-block bias, split bf16 GEMMs (~1e-5 relative)."""
     if lm.mlp is not None:
         raise ValueError(f"L{lm.target_layer}.{lm.target_slot}: the held-out pass scores stage-1 maps (no MLP)")
     W = lm.W.to(x.device)
+    if lm.proj is not None:   # context taps: each tap block @ proj, as split GEMMs too
+        d, P = int(lm.proj.shape[0]), lm.proj.to(x.device)
+        x = torch.cat([x[:, :d].float(), *(split_mm(x[:, d * i:d * (i + 1)], P) for i in range(1, 1 + len(lm.taps)))],
+                      -1)
     pred = split_mm(x, W)
     bias = None if lm.y_mean is None else lm.y_mean.to(x.device, torch.float64)
     if lm.x_mean is not None:

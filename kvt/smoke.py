@@ -84,10 +84,11 @@ def smoke_pair(source: ModelSpec, receiver: ModelSpec, slot_map, *, map_dtype: t
     """The receiver over a mapped prefix vs over its own prefill (module doc)."""
     from kvt.maps.bridge import mapped_prefix
 
-    from kvt.maps import tokfeat
+    from kvt.maps import taps, tokfeat
 
     src, tgt = _load(source, devices, length), _load(receiver, devices, length)
     tokfeat.enable(src, tokfeat.map_kind(slot_map))
+    taps.enable(src, *taps.of_map(slot_map))
     from kvt.models.gemma4 import enable_type_bands_for
 
     enable_type_bands_for(src, {s for lm in slot_map.layers for _, s in lm.inputs})

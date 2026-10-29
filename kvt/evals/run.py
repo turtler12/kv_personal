@@ -389,9 +389,10 @@ def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Map
         if served_src:
             source = _vllm_source(arm, models, slot_map, decoder.input_device)
             extra = source.provenance()
-        from kvt.maps import tokfeat
+        from kvt.maps import taps, tokfeat
 
         tokfeat.enable(source, tokfeat.map_kind(slot_map))
+        taps.enable(source, *taps.of_map(slot_map))
         from kvt.models.gemma4 import enable_type_bands_for
 
         enable_type_bands_for(source, {s for lm in slot_map.layers for _, s in lm.inputs})
@@ -542,9 +543,10 @@ def _mapped_source(arm: ArmId, pair: PairConfig | None, *, models: Mapping[str, 
                                                fixed=map_gpu_bytes(pair, arm))   # the source alone: the server decodes
         source = registry.load(models[arm.source], Placement(devices) if lay is None else lay.placement("receiver"),
                                speed=speed)
-    from kvt.maps import tokfeat
+    from kvt.maps import taps, tokfeat
 
     tokfeat.enable(source, tokfeat.map_kind(slot_map))
+    taps.enable(source, *taps.of_map(slot_map))
     from kvt.models.gemma4 import enable_type_bands_for
 
     enable_type_bands_for(source, {s for lm in slot_map.layers for _, s in lm.inputs})

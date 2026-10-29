@@ -2,7 +2,8 @@
 
 Per (target layer, target slot) a centered affine map over concatenated source slots:
 ``y = (x - x_mean[g]) @ W[:, block g] + y_mean[block g] (+ mlp(x - x_mean[0]))``, block g = output head g; centering
-(not a folded bias) avoids bf16 cancellation. Under TP a rank applies only its output heads (:meth:`SlotMap.shard`)."""
+(not a folded bias) avoids bf16 cancellation; a map with context taps first projects each tap block (``proj``).
+Under TP a rank applies only its output heads (:meth:`SlotMap.shard`)."""
 
 from __future__ import annotations
 
@@ -19,6 +20,7 @@ from torch import Tensor
 from torch.nn import functional as F
 
 from kvt.config.keys import canonical_json, plain
+from kvt.stats.base import split_tap, tap_name
 from kvt.store.atomic import load_safetensors, save_safetensors_atomic
 
 if TYPE_CHECKING:
@@ -79,7 +81,9 @@ class MlpResidual:
 @dataclass(frozen=True)
 class SlotLayerMap:
     """The map of one (target layer, target slot): ``W`` [d_in, d_out], ``x_mean`` [G, d_in] or None, ``y_mean`` [d_out]
-    or None; ``inputs`` in concat order. fp32 on save / load."""
+    or None; ``inputs`` in concat order. With context taps, ``inputs`` = the base blocks then per lag k the same blocks
+    as ``<slot>@<k>``, and ``proj`` [d_x, r] maps each tap block onto r features: d_in = d_x + taps x r. fp32 on save /
+    load."""
 
     target_layer: int
     target_slot: str
@@ -89,11 +93,20 @@ class SlotLayerMap:
     x_mean: Tensor | None
     y_mean: Tensor | None
     mlp: MlpResidual | None = None
+    proj: Tensor | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "inputs", tuple((int(layer), str(slot)) for layer, slot in self.inputs))
         where = f"L{self.target_layer}.{self.target_slot}"
         _check(len(self.inputs) > 0, f"{where}: no inputs")
+        lags = self.taps
+        base = self.inputs[:len(self.inputs) // (1 + len(lags))]
+        _check(self.inputs == base + tuple((layer, tap_name(s, k)) for k in lags for layer, s in base)
+               and not any(split_tap(s)[1] for _, s in base), f"{where}: tap inputs are not the base blocks per lag")
+        _check((self.proj is None) == (not lags), f"{where}: context taps need a proj and a proj needs taps")
+        if self.proj is not None:
+            _check(self.proj.ndim == 2 and self.d_in == self.proj.shape[0] + len(lags) * self.proj.shape[1],
+                   f"{where}: proj {tuple(self.proj.shape)} with {len(lags)} taps does not give W's {self.d_in} rows")
         _check(self.W.ndim == 2 and self.W.is_floating_point(), f"{where}: W must be a 2-D float tensor")
         _check(self.heads >= 1 and self.d_out % self.heads == 0, f"{where}: d_out {self.d_out} not split into "
                                                                  f"{self.heads} heads")
@@ -116,12 +129,30 @@ class SlotLayerMap:
     def d_out(self) -> int:
         return int(self.W.shape[1])
 
+    @property
+    def taps(self) -> tuple[int, ...]:
+        """The context-tap lags, in input order (empty: none)."""
+        return tuple(dict.fromkeys(k for _, s in self.inputs if (k := split_tap(s)[1])))
+
+    @property
+    def x_width(self) -> int:
+        """Width of the concatenated inputs: d_in, or d_x per block with taps."""
+        return self.d_in if self.proj is None else int(self.proj.shape[0]) * (1 + len(self.taps))
+
+    def features(self, x: Tensor) -> Tensor:
+        """The concatenated inputs [..., x_width] -> W's input features [..., d_in] (each tap block @ ``proj``)."""
+        if self.proj is None:
+            return x
+        d = int(self.proj.shape[0])
+        P = self.proj.to(x.device, x.dtype)
+        return torch.cat([x[..., :d], *(x[..., d * i:d * (i + 1)] @ P for i in range(1, 1 + len(self.taps)))], -1)
+
     def apply(self, x: Tensor, *, dtype: torch.dtype) -> Tensor:
-        """Map ``x`` [B, T, d_in] -> [B, T, d_out] in ``dtype``; one GEMM unless the means are per head."""
-        _check(x.ndim == 3 and x.shape[-1] == self.d_in,
-               f"L{self.target_layer}.{self.target_slot}: input {tuple(x.shape)} is not [B, T, {self.d_in}]")
+        """Map ``x`` [B, T, x_width] -> [B, T, d_out] in ``dtype``; one GEMM unless the means are per head."""
+        _check(x.ndim == 3 and x.shape[-1] == self.x_width,
+               f"L{self.target_layer}.{self.target_slot}: input {tuple(x.shape)} is not [B, T, {self.x_width}]")
         dev = x.device
-        x = x.to(dtype)
+        x = self.features(x.to(dtype))
         W = self.W.to(dev, dtype)
         xm = None if self.x_mean is None else self.x_mean.to(dev, dtype)
         ym = None if self.y_mean is None else self.y_mean.to(dev, dtype)
@@ -166,16 +197,18 @@ class SlotLayerMap:
                        y_mean=None if self.y_mean is None else own(self.y_mean[cols]), mlp=mlp)
 
     def tensors(self) -> dict[str, Tensor]:
-        """The present tensors by file suffix, in digest order (W, x_mean, y_mean, mlp.up, mlp.b1, mlp.down)."""
+        """The present tensors by file suffix, in digest order (W, x_mean, y_mean, mlp.up, mlp.b1, mlp.down, proj)."""
         out = {"W": self.W, "x_mean": self.x_mean, "y_mean": self.y_mean}
         if self.mlp is not None:
             out.update({"mlp.up": self.mlp.up, "mlp.b1": self.mlp.b1, "mlp.down": self.mlp.down})
+        out["proj"] = self.proj
         return {k: t for k, t in out.items() if t is not None}
 
     def structure(self) -> dict[str, object]:
         """The digested structure: target_layer, target_slot, inputs, heads, shapes, optional tensors, mlp
-        activation."""
-        return {
+        activation (+ ``proj_rank`` with context taps)."""
+        tap = {} if self.proj is None else {"proj_rank": int(self.proj.shape[1])}
+        return {**tap,
             "target_layer": int(self.target_layer), "target_slot": self.target_slot,
             "inputs": [[layer, slot] for layer, slot in self.inputs], "heads": int(self.heads),
             "d_in": self.d_in, "d_out": self.d_out,
@@ -292,7 +325,7 @@ class SlotMap:
                 return None if t is None else t.to(dev, dtype)
 
             mlp = None if m.mlp is None else replace(m.mlp, up=mv(m.mlp.up), b1=mv(m.mlp.b1), down=mv(m.mlp.down))
-            return replace(m, W=mv(m.W), x_mean=mv(m.x_mean), y_mean=mv(m.y_mean), mlp=mlp)
+            return replace(m, W=mv(m.W), x_mean=mv(m.x_mean), y_mean=mv(m.y_mean), mlp=mlp, proj=mv(m.proj))
 
         return replace(self, layers=tuple(place(m) for m in self.layers))
 
@@ -331,7 +364,8 @@ class SlotMap:
                              inputs=tuple((int(a), str(b)) for a, b in st["inputs"]), heads=int(st["heads"]),
                              W=take(f"{base}.W"),
                              x_mean=None if st["x_mean_groups"] is None else take(f"{base}.x_mean"),
-                             y_mean=take(f"{base}.y_mean") if st["y_mean"] else None, mlp=mlp)
+                             y_mean=take(f"{base}.y_mean") if st["y_mean"] else None, mlp=mlp,
+                             proj=take(f"{base}.proj") if "proj_rank" in st else None)
             _check(m.structure() == st, f"{path}: {base} tensors do not match the recorded structure")
             layers.append(m)
         _check(used == set(tensors), f"{path}: unexpected tensors {sorted(set(tensors) - used)}")

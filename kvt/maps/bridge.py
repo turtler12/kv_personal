@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING, TypeAlias
 import torch
 from torch import Tensor
 
-from kvt.maps import tokfeat
+from kvt.maps import taps, tokfeat
 from kvt.maps.artifact import SlotMap
 
 if TYPE_CHECKING:
@@ -29,13 +29,15 @@ __all__ = ["HeadRows", "Mapper", "head_path", "head_rows", "load_head_slots", "m
 
 
 def source_slots(source: ModelAdapter, ids: Tensor, *, stride: int = 1) -> Slots:
-    """The source's RoPE-free slots of unpadded ``ids`` [B, T], layers stacked, token features attached."""
+    """The source's RoPE-free slots of unpadded ``ids`` [B, T], layers stacked, token features and taps attached."""
     if ids.ndim != 2:
         raise ValueError(f"source_slots takes ids [B, T], got {tuple(ids.shape)}")
+    if stride != 1 and taps.of(source) is not None:
+        raise ValueError("source_slots: context taps read every token (stride 1)")
     out = source.prefill(ids.to(source.input_device), logits_to_keep=1)
     slots = source.to_slots(out.cache, stride=stride)
     del out
-    return tokfeat.attach(stacked(slots), source, ids, stride=stride)
+    return taps.Stream(source)(tokfeat.attach(stacked(slots), source, ids, stride=stride))
 
 
 def packed_source_slots(source: ModelAdapter, ids: Sequence[Sequence[int]]) -> Slots:
@@ -49,7 +51,7 @@ def packed_source_slots(source: ModelAdapter, ids: Sequence[Sequence[int]]) -> S
         out = source.forward(flat, source.new_cache(1), position_ids=pos, logits_to_keep=1)
     slots = source.to_slots(out.cache, positions=pos)
     del out
-    return tokfeat.attach(stacked(slots), source, flat, positions=pos)
+    return taps.Stream(source)(tokfeat.attach(stacked(slots), source, flat, positions=pos), positions=pos)
 
 
 def stacked(slots: Slots) -> Slots:
@@ -378,9 +380,10 @@ def mapped_prefix(source: ModelAdapter, receiver: ModelAdapter, mapper: Mapper, 
         """The kept mapped slots of each source range, head rows swapped in."""
         start = 0
         nat = native_ranges(receiver, ids, chunk=source_chunk, names=native) if native else None
+        stream = taps.Stream(source)
         for part in source.capture_chunks(ids, stride=1, chunk=source_chunk):
             m = int(next(x for per in part.values() for x in per if x is not None).shape[1])
-            part = tokfeat.attach(part, source, ids, start=start, rows=m)
+            part = stream(tokfeat.attach(part, source, ids, start=start, rows=m))
             box = [_kept_mapped(part, mapper, receiver, map_dtype=map_dtype, chunk=map_chunk, cast=cast,
                                 start=start, total=total)]
             del part

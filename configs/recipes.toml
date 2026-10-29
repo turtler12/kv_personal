@@ -120,6 +120,29 @@ override = { "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1", "stage1.t
 [maps.sup1k_tad_nu4_p128_tok_rank256]   # Gemma-4 E4B -> 31B; vs sup1k_tad_nu4_p128_tok: + stage1.target_rank 256
 preset = "kvlingo-32k"
 override = { "stage1.band" = "type_abs_depth", "stage1.nu" = 4, "stage2.stop.patience" = 128, "stage1.token_features" = "embed_t_tm1", "stage1.target_rank" = 256 }
+# Context taps (experiment only): the attention slots' maps also read their source inputs at t-1 / t-2 / t-4, each tap
+# compressed to 512 dims (top eigenvectors of the map's own input Sxx); stage 1 only. Each tap set has its own moments.
+[maps.sup1k_s1_tok_ctx1_r512]      # Qwen3.5 -> Qwen3.8; vs sup1k_s1_tok: + context taps {1} on k / v
+preset = "kvlingo-32k"
+override = { "stage2" = "none", "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1", "stage1.context_taps" = [1], "stage1.context_slots" = ["k", "v"], "stage1.context_rank" = 512 }
+[maps.sup1k_s1_tok_ctx12_r512]     # vs sup1k_s1_tok: + context taps {1, 2} on k / v
+preset = "kvlingo-32k"
+override = { "stage2" = "none", "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1", "stage1.context_taps" = [1, 2], "stage1.context_slots" = ["k", "v"], "stage1.context_rank" = 512 }
+[maps.sup1k_s1_tok_ctx124_r512]    # vs sup1k_s1_tok: + context taps {1, 2, 4} on k / v
+preset = "kvlingo-32k"
+override = { "stage2" = "none", "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1", "stage1.context_taps" = [1, 2, 4], "stage1.context_slots" = ["k", "v"], "stage1.context_rank" = 512 }
+[maps.sup1k_s1_tad_nu4_tok]        # Gemma-4 E4B -> 31B: sup1k_tad_nu4_p128_tok's stage 1 alone (same stage-1 key)
+preset = "kvlingo-32k"
+override = { "stage2" = "none", "stage1.band" = "type_abs_depth", "stage1.nu" = 4, "stage1.token_features" = "embed_t_tm1" }
+[maps.sup1k_s1_tad_nu4_tok_ctx1_r512]     # vs sup1k_s1_tad_nu4_tok: + context taps {1} on k_g
+preset = "kvlingo-32k"
+override = { "stage2" = "none", "stage1.band" = "type_abs_depth", "stage1.nu" = 4, "stage1.token_features" = "embed_t_tm1", "stage1.context_taps" = [1], "stage1.context_slots" = ["k_g"], "stage1.context_rank" = 512 }
+[maps.sup1k_s1_tad_nu4_tok_ctx12_r512]    # vs sup1k_s1_tad_nu4_tok: + context taps {1, 2} on k_g
+preset = "kvlingo-32k"
+override = { "stage2" = "none", "stage1.band" = "type_abs_depth", "stage1.nu" = 4, "stage1.token_features" = "embed_t_tm1", "stage1.context_taps" = [1, 2], "stage1.context_slots" = ["k_g"], "stage1.context_rank" = 512 }
+[maps.sup1k_s1_tad_nu4_tok_ctx124_r512]   # vs sup1k_s1_tad_nu4_tok: + context taps {1, 2, 4} on k_g
+preset = "kvlingo-32k"
+override = { "stage2" = "none", "stage1.band" = "type_abs_depth", "stage1.nu" = 4, "stage1.token_features" = "embed_t_tm1", "stage1.context_taps" = [1, 2, 4], "stage1.context_slots" = ["k_g"], "stage1.context_rank" = 512 }
 
 # Mistral only (longdoc-v1 = 128B-tokenizer pool of natural docs >= 262,144 tokens, configs/pools/longdoc-v1.toml).
 [maps.s1_ld200x32k]               # vs s1_nu16: stage-1 pool -> longdoc-v1 at 200 x 32,768; n_select 32 -> 0

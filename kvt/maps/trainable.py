@@ -182,6 +182,10 @@ class TrainableMap(nn.Module):
         if tp is not None and ADAPTERS[cfg.kind].centre == "first" and any(
                 _off_head0(tp, m) for m in base.layers if m.target_slot in slots):
             raise ValueError("an mlp adapter is centred on head 0's mean: per-head means cannot be split over heads")
+        tapped = sorted({m.target_slot for m in base.layers if m.target_slot in slots and m.proj is not None})
+        if tapped:
+            raise NotImplementedError(f"stage 2 does not train maps with context taps (slots {tapped}); keep them "
+                                      "frozen or fit stage 1 only")
         base = base.shard(tp).to(lambda m: m.W.device if m.target_slot in slots else device)  # frozen slots run here
         self.tp = tp
         self.base, self.cfg, self.adapter = base, cfg, ADAPTERS[cfg.kind]

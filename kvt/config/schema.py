@@ -570,6 +570,14 @@ class ReldepthRidgeConfig(_Config):
     """Stage-1 source route override: target slot -> the source slots it reads, replacing the adapter's ``ROUTES``
     for the named slots only (:func:`kvt.models.base.routing`); e.g. ``{k = ["h"], v = ["h"]}`` regresses Qwen3.5's
     attention k / v on the source DeltaNet feature h. None = the adapter's ``ROUTES``."""
+    context_taps: tuple[int, ...] = field(default=(), metadata=KEY_NEUTRAL)
+    """Causal context taps (strictly increasing lags >= 1, e.g. ``[1, 2, 4]``): the ``context_slots`` maps also read
+    their source inputs at t - k (zeros before the sequence start), each compressed to ``context_rank`` features
+    (``kvt.maps.taps``). Empty = off."""
+    context_slots: tuple[str, ...] = field(default=(), metadata=KEY_NEUTRAL)
+    """The target slots that get ``context_taps`` (e.g. ``["k", "v"]``); the others are unchanged."""
+    context_rank: int = field(default=0, metadata=KEY_NEUTRAL)
+    """Features per tap: the top eigenvectors of the map's own input second moment (capped at its width)."""
 
     def _check(self) -> None:
         self._require(self.nu >= 1 and self.lam > 0, "nu >= 1, lam > 0")
@@ -591,6 +599,16 @@ class ReldepthRidgeConfig(_Config):
                       "target_basis 'joint' needs a slot -> r target_rank (one r per layer's joint code)")
         self._require(self.target_rank is None or self.k_gain == "none",
                       "k_gain rescales key heads after the solve, off the target_rank basis: use one of the two")
+        taps = list(self.context_taps)
+        self._require(all(isinstance(k, int) and k >= 1 for k in taps) and taps == sorted(set(taps)),
+                      "context_taps: strictly increasing ints >= 1, or empty")
+        self._require(bool(taps) == bool(self.context_slots) == (self.context_rank != 0),
+                      "context_taps, context_slots and context_rank are set together (or none of them)")
+        self._require(isinstance(self.context_rank, int) and self.context_rank >= 0
+                      and len(set(self.context_slots)) == len(self.context_slots)
+                      and all(isinstance(s, str) and s for s in self.context_slots),
+                      "context_rank: an int >= 1; context_slots: distinct target slot names")
+        self._require(not taps or self.attn_refine is None, "attn_refine refines plain maps: no context_taps")
         if self.target_basis == "query":
             raise NotImplementedError(
                 "stage1.target_basis 'query' needs the receiver's per-layer query second moments (sum q q^T per key "

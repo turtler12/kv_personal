@@ -25,7 +25,7 @@ from kvt.config.schema import (
 )
 from kvt.config.validate import job_natives, scope_evals
 from kvt.evals.base import ArmId, ArmRef, oracle_label
-from kvt.maps import tokfeat
+from kvt.maps import taps, tokfeat
 from kvt.maps.artifact import SlotMap
 from kvt.maps.bridge import head_rows, mapped_cache, mapped_prefix
 from kvt.models.base import ModelAdapter, NativeCache, PrefixProvider
@@ -185,7 +185,7 @@ class MappedPrefix:
             n = s.width * len(s.layers)
             cast = s.rope is None and dtype != receiver.dtype
             out += n * dtype.itemsize + (n * receiver.dtype.itemsize if cast else 0)
-        layer = max((m.d_in + 2 * m.d_out + (2 * m.mlp.hidden if m.mlp is not None else 0)
+        layer = max((m.x_width + 2 * m.d_out + (2 * m.mlp.hidden if m.mlp is not None else 0)
                      for m in self.slot_map.layers), default=0)
         return kv + max(act or kv, out + layer * dtype.itemsize)
 
@@ -211,9 +211,10 @@ class MappedPrefix:
         ids = torch.tensor([self.ids], dtype=torch.long, device=self.source.input_device)
         head = head_rows(receiver, ids, self.head)
         start = 0
+        stream = taps.Stream(self.source)
         for part in self.source.capture_chunks(ids, stride=1, chunk=src):
             m = int(next(x for per in part.values() for x in per if x is not None).shape[1])
-            part = tokfeat.attach(part, self.source, ids, start=start, rows=m)
+            part = stream(tokfeat.attach(part, self.source, ids, start=start, rows=m))
             step = self._sizes(receiver, chunk, rows=m)[1]
             for a in range(0, m, step):
                 sub = {k: [None if x is None else x[:, a:a + step] for x in per] for k, per in part.items()}

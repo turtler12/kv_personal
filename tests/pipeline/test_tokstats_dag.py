@@ -128,3 +128,17 @@ def test_stats_nodes_partition_like_moments_keys(tmp_path: Path, monkeypatch: py
             assert (by_map[a] == by_map[b]) == (read[a] == read[b]), (a, b)
     assert len(set(keys.values())) == 3           # plain (shared by nu 8/16/28), tok, tokwin
     assert read["s1_nu8"] == keys["s1_tok"]       # the plain maps read the tok moments: no plain pass
+
+
+def test_context_tap_maps_get_their_own_stats_nodes(tmp_path: Path) -> None:
+    """Tapped recipes (``stage1.context_taps``) read wider moments: one stats node per tap set, never the token node,
+    and a plain map of the same docs never reads a tapped node (its moments hold no plain sub-block)."""
+    maps = ["sup1k_s2", "sup1k_s1_tok", "sup1k_s1_tok_ctx1_r512", "sup1k_s1_tok_ctx12_r512"]
+    ctx = ctx_for(tmp_path, job(Q8, maps, evals=["ruler"], arms=["native:source", "map:sup1k_s2",
+                                                                    "native:receiver"]))
+    dag = plan(ctx)
+    assert not dag.errors(), errors(dag)
+    by_map = _fit_stats(dag)
+    assert len(nodes(dag, "stats")) == 3
+    assert len({by_map["sup1k_s1_tok"], by_map["sup1k_s1_tok_ctx1_r512"], by_map["sup1k_s1_tok_ctx12_r512"]}) == 3
+    assert by_map["sup1k_s2"] == by_map["sup1k_s1_tok"]

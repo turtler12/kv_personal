@@ -145,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
     from kvt.gen.vllm import connect, run_dir
     from kvt.gen.vllm_slots import _body
     from kvt.gen.vllm_source import VllmSource
-    from kvt.maps import bridge, tokfeat
+    from kvt.maps import bridge, taps, tokfeat
     from kvt.maps.artifact import SlotMap
     from kvt.models import registry
     from kvt.models.base import Placement
@@ -193,6 +193,7 @@ def main(argv: list[str] | None = None) -> int:
         kind = tokfeat.map_kind(slot_map)
         for s in (hf, vs):
             tokfeat.enable(s, kind)
+            taps.enable(s, *taps.of_map(slot_map))
         if kind is not None and not torch.equal(tokfeat.table(hf), tokfeat.table(vs)):
             raise SystemExit(f"{src_spec.name}: the checkpoint's embedding table differs from the HF adapter's")
         dt = MAP_DTYPES[arm.map_dtype]

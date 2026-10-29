@@ -696,6 +696,8 @@ class _Builder:
         band = str(getattr(m.stage1, "band", "relative"))   # = kvt.fit.band: other feature groups, other moments
         if band != "relative":
             fields["band"] = band
+        if getattr(m.stage1, "context_taps", ()):            # tapped groups: other moments
+            fields["context_taps"] = [list(m.stage1.context_taps), sorted(m.stage1.context_slots)]
         out = h16(fields)
         return self.add("stats", (pair.name, out[:8]), None, out=out, args={"pair": pair.name, "map": name},
                         res=_gpu_res(self.pair_gpus(pair, m, train=True, step="stats")),
@@ -712,10 +714,11 @@ class _Builder:
             return str(getattr(m.stage1, "token_features", "none"))
 
         m = pair.maps[name].method
-        if tokens(m) != "none":
+        if tokens(m) != "none" or getattr(m.stage1, "context_taps", ()):
             return name
         order = list(KINDS)
-        found = [k for k in pair.maps if tokens(pair.maps[k].method) in order]
+        found = [k for k in pair.maps if tokens(pair.maps[k].method) in order
+                 and not getattr(pair.maps[k].method.stage1, "context_taps", ())]   # tapped moments hold no plain block
         for other in sorted(found, key=lambda k: (order.index(tokens(pair.maps[k].method)), k)):
             o = pair.maps[other].method
             # = kvt.fit.band ("relative" for stage-1 kinds without the field)

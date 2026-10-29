@@ -19,7 +19,7 @@ from kvt import paths
 from kvt.config.schema import SpeedConfig
 from kvt.data.base import Doc, DocSet
 from kvt.dist import tp
-from kvt.maps import tokfeat
+from kvt.maps import taps, tokfeat
 from kvt.models.base import ModelAdapter, Routing, Slots
 from kvt.models.placement import free_bytes, host_copy, sync_all
 from kvt.stats.base import FeatureGroup, Moments
@@ -103,7 +103,8 @@ def doc_slots(adapter: ModelAdapter, ids: Tensor, *, stride: int, chunk: int | N
 
 
 class Lookup:
-    """One model's slots of docs at one stride (prefilled; token features attached when switched on)."""
+    """One model's slots of docs at one stride (prefilled; token features and context taps attached when switched
+    on; with taps the capture runs at stride 1 and keeps every ``stride``-th row)."""
 
     def __init__(self, adapter: ModelAdapter, stride: int) -> None:
         self.adapter, self.stride = adapter, int(stride)
@@ -116,9 +117,26 @@ class Lookup:
                               start=row0 * self.stride, stride=self.stride)
 
     def pieces(self, ids: Sequence[int], chunk: int | None = None) -> Iterator[Slots]:
-        """The doc's slots in pieces of ``chunk`` tokens (None = one piece)."""
+        """The doc's slots in pieces of ``chunk`` tokens (None = one piece; with taps: as memory allows)."""
+        if taps.of(self.adapter) is not None:
+            return self._tap_pieces(ids, chunk)
         got = self._capture(ids, chunk)
         return got if tokfeat.kind_of(self.adapter) is None else self._token_pieces(got, ids)
+
+    def _tap_pieces(self, ids: Sequence[int], chunk: int | None) -> Iterator[Slots]:
+        s = self.stride
+        if chunk is None:
+            chunk = capture_chunk([self.adapter], (1, len(ids)), 1, held=[False])
+        t = torch.tensor([list(ids)], dtype=torch.long)
+        stream, start = taps.Stream(self.adapter), 0
+        for piece in self._capture(ids, max(s, chunk // s * s), stride=1):
+            rows = n_rows_of(piece)
+            box = [stream(tokfeat.attach(piece, self.adapter, t, start=start, rows=rows))]
+            del piece
+            if s > 1:   # the piece starts at a multiple of s: its rows 0, s, ... are the doc's sampled positions
+                box[0] = {k: [None if x is None else x[:, ::s].contiguous() for x in per] for k, per in box[0].items()}
+            start += rows
+            yield box.pop()
 
     def _token_pieces(self, got: Iterator[Slots], ids: Sequence[int]) -> Iterator[Slots]:
         row0 = 0
@@ -129,15 +147,17 @@ class Lookup:
             row0 += rows
             yield box.pop()
 
-    def _capture(self, ids: Sequence[int], chunk: int | None) -> Iterator[Slots]:
+    def _capture(self, ids: Sequence[int], chunk: int | None, stride: int | None = None) -> Iterator[Slots]:
         t = torch.tensor([list(ids)], dtype=torch.long, device=self.adapter.input_device)
-        for piece in self.adapter.capture_chunks(t, stride=self.stride, chunk=chunk or len(ids)):
+        for piece in self.adapter.capture_chunks(t, stride=stride or self.stride, chunk=chunk or len(ids)):
             box = [gather_slots(self.adapter, piece)]
             del piece
             yield box.pop()
 
     def slots(self, docs: Sequence[Doc]) -> list[Slots]:
         """Whole-doc slots of ``docs`` (equal lengths) from one prefill; token features attached."""
+        if taps.of(self.adapter) is not None:   # per doc, in stride-1 pieces
+            return [joined(list(self._tap_pieces(d.ids, None))) for d in docs]
         fresh = doc_slots(self.adapter, torch.tensor([list(d.ids) for d in docs]), stride=self.stride)
         return [self._tokens(row(fresh, n), d.ids, 0) for n, d in enumerate(docs)]
 
@@ -165,6 +185,14 @@ class Lookup:
                         tp.broadcast(t, src=owner)
             got.append(here)
         return [self._tokens(sl, d.ids, 0) for sl, d in zip(got, docs, strict=True)]
+
+
+def joined(pieces: list[Slots]) -> Slots:
+    """Consecutive pieces of one doc joined along T; empties ``pieces``."""
+    out = {k: [None if x is None else torch.cat([p[k][i] for p in pieces], dim=1) for i, x in enumerate(per)]
+           for k, per in pieces[0].items()}
+    pieces.clear()
+    return out
 
 
 def n_rows_of(slots: Slots) -> int:
@@ -213,7 +241,7 @@ def _snapshot(tensors: Mapping[str, Tensor], into: dict[str, Tensor] | None) -> 
 def _split_source(src: ModelAdapter, tgt: ModelAdapter, docs: Sequence[Doc], stride: int) -> bool:
     """Whether :func:`capture_moments` splits the source's prefills over the TP ranks (collective)."""
     if not (tp.active and plan_of(tgt) is not None and plan_of(src) is None and docs
-            and paths.tp_split_source()):
+            and paths.tp_split_source() and taps.of(src) is None):
         return False
     rows = max(-(-len(d.ids) // stride) for d in docs)
     need = tp.world * src.capture_bytes()[0] * rows
