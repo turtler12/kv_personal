@@ -1,227 +1,176 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fine-tuned Mapper API — OneTriangle Docs</title>
+<title>Fine-tuned mapper API | OneTriangle</title>
 <style>
-:root { --ink: #000; --paper: #fff; --mut: #00000099; --line: #00000026; --soft: #0000000d; }
-* { box-sizing: border-box; margin: 0; }
-body { font-family: "Geist", "Geist Variable", -apple-system, "Segoe UI", sans-serif;
-       background: var(--paper); color: var(--ink); line-height: 1.6; -webkit-font-smoothing: antialiased; }
-.mono { font-family: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace; }
-header.site { display: flex; justify-content: space-between; align-items: center;
-  padding: 1rem clamp(1.2rem, 4vw, 3rem); border-bottom: 1px solid var(--line);
-  position: sticky; top: 0; background: #ffffffe8; backdrop-filter: blur(8px); z-index: 10; }
-header.site .brand { font-weight: 700; letter-spacing: -.03em; font-size: 1.05rem; }
-header.site .brand span { opacity: .45; font-weight: 500; }
-header.site nav { display: flex; gap: 1.6rem; font-size: .9rem; font-weight: 600; }
-header.site nav a { color: var(--ink); text-decoration: none; opacity: .65; }
-header.site nav a:hover, header.site nav a.active { opacity: 1; }
-.shell { max-width: 72rem; margin: 0 auto; padding: 0 clamp(1.2rem, 4vw, 3rem); }
-.docgrid { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: 3.5rem; padding-block: 3rem 6rem; }
-aside.toc { position: sticky; top: 5rem; align-self: start; font-size: .88rem; }
-aside.toc p { font-family: "Geist Mono", ui-monospace, monospace; font-size: .68rem; font-weight: 700;
-  letter-spacing: .14em; text-transform: uppercase; opacity: .5; margin-bottom: .8rem; }
-aside.toc a { display: block; color: var(--ink); text-decoration: none; opacity: .6; padding: .22rem 0;
-  border-left: 2px solid transparent; padding-left: .7rem; margin-left: -.7rem; }
-aside.toc a:hover { opacity: 1; }
-main h1 { font-size: clamp(2.1rem, 4vw, 3rem); line-height: 1.02; letter-spacing: -.045em; margin-bottom: 1.1rem; }
-.lede { font-size: clamp(1.05rem, 1.4vw, 1.22rem); line-height: 1.55; max-width: 44rem; margin-bottom: .8rem; }
-.lede strong { font-weight: 700; }
-.eyebrow { font-family: "Geist Mono", ui-monospace, monospace; font-size: .7rem; font-weight: 700;
-  letter-spacing: .14em; text-transform: uppercase; opacity: .6; margin: 0 0 .5rem; }
-section { margin-top: 3.4rem; scroll-margin-top: 5rem; }
-section h2 { font-size: clamp(1.35rem, 2vw, 1.8rem); letter-spacing: -.03em; line-height: 1.15; margin-bottom: 1rem; }
-section p { max-width: 44rem; margin-bottom: .9rem; }
-section p + p { margin-top: -0.1rem; }
-.muted { color: var(--mut); }
-table { border-collapse: collapse; width: 100%; margin: 1.2rem 0; font-size: .92rem; }
-th, td { border: 1px solid var(--line); padding: .55rem .8rem; text-align: left; vertical-align: top; }
-th { font-family: "Geist Mono", ui-monospace, monospace; font-size: .68rem; font-weight: 700;
-  letter-spacing: .12em; text-transform: uppercase; background: var(--soft); }
-td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-td strong { font-weight: 700; }
-pre { background: #000; color: #fff; padding: 1.05rem 1.25rem; overflow-x: auto;
-  font-size: .86rem; line-height: 1.55; margin: 1.1rem 0; }
-pre code { font-family: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace; }
-pre .c { opacity: .5; }
-code.inline { font-family: "Geist Mono", ui-monospace, monospace; font-size: .85em;
-  background: var(--soft); padding: .1rem .35rem; border: 1px solid var(--line); }
-.steps { counter-reset: step; display: grid; gap: 0; margin: 1.4rem 0; border: 1px solid var(--line); }
-.step { display: grid; grid-template-columns: 3.4rem minmax(0,1fr); border-bottom: 1px solid var(--line); }
-.step:last-child { border-bottom: 0; }
-.step .n { display: grid; place-items: center; font-family: "Geist Mono", monospace; font-weight: 700;
-  font-size: 1.05rem; border-right: 1px solid var(--line); background: var(--soft); }
-.step .b { padding: 1.1rem 1.3rem; }
-.step .b h3 { font-size: 1.02rem; letter-spacing: -.015em; margin-bottom: .3rem; }
-.step .b p { font-size: .95rem; margin-bottom: .5rem; max-width: none; }
-.step .b pre { margin: .7rem 0 .2rem; }
-.callout { border: 1px solid var(--ink); padding: 1rem 1.2rem; margin: 1.3rem 0; max-width: 44rem; font-size: .95rem; }
-.callout strong { font-weight: 700; }
-.cta { display: inline-block; border: 1px solid var(--ink); padding: .5rem 1rem; color: var(--ink);
-  font-weight: 700; text-decoration: none; font-size: .95rem; margin-top: .6rem; }
-.cta:hover { background: var(--ink); color: #fff; }
-.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; margin: 1.2rem 0; }
-.cell { border: 1px solid var(--line); padding: 1rem 1.2rem; }
-.cell h4 { font-family: "Geist Mono", monospace; font-size: .68rem; font-weight: 700;
-  letter-spacing: .13em; text-transform: uppercase; opacity: .6; margin-bottom: .45rem; }
-.cell p { font-size: .92rem; margin: 0; }
-footer.site { border-top: 1px solid var(--line); margin-top: 4rem; padding: 2rem clamp(1.2rem, 4vw, 3rem);
-  font-size: .85rem; color: var(--mut); display: flex; justify-content: space-between; }
-@media (max-width: 900px) { .docgrid { grid-template-columns: 1fr; } aside.toc { position: static; display: flex;
-  flex-wrap: wrap; gap: .2rem 1.1rem; } aside.toc p { width: 100%; } header.site nav { display: none; } }
+:root {
+  --bg: #fdfcfa; --bg-alt: #f7f5f2; --fg: #1a1a1a; --copy: #3d3a35; --muted: #6b6860;
+  --border: #e8e5e0; --border-dark: #d0cdc8; --accent: #5d8a6b;
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Geist Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font);
+  font-size: .95rem; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+.study { width: min(100% - 2.5rem, 46rem); margin-inline: auto; padding: clamp(2.5rem, 5vw, 4rem) 0 5rem; }
+
+.header-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 2.25rem; }
+.back-link { color: var(--muted); font-size: .85rem; text-decoration: none; }
+.back-link:hover { color: var(--accent); }
+.updated-on { margin: 0; color: var(--muted); font-size: .85rem; }
+
+h1 { margin: 0; font-size: clamp(1.75rem, 4vw, 2.3rem); font-weight: 550; letter-spacing: -.025em; line-height: 1.15; }
+.lede { margin: .9rem 0 0; color: var(--copy); font-size: .95rem; max-width: 40rem; }
+.study-header { border-bottom: 1px solid var(--border); padding-bottom: 1.75rem; }
+
+section { margin-top: clamp(2.6rem, 5vw, 3.4rem); }
+.section-title { margin: 0 0 1rem; font-size: 1.25rem; font-weight: 550; letter-spacing: -.015em; }
+h3 { margin: 1.4rem 0 .4rem; font-size: .95rem; font-weight: 600; letter-spacing: -.01em; }
+p { margin: .55rem 0 0; color: var(--copy); }
+.note { color: var(--muted); font-size: .8rem; }
+a { color: inherit; text-decoration: underline; text-underline-offset: .16em; text-decoration-color: #1a1a1a66; }
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
+
+code { font-family: var(--mono); font-size: .84em; }
+pre { margin: .8rem 0 0; padding: .8rem 1rem; background: var(--bg-alt); border-radius: 6px;
+  overflow-x: auto; font-size: .8rem; line-height: 1.55; }
+pre code { font-size: 1em; color: var(--fg); }
+pre .c { color: var(--muted); }
+
+table { width: 100%; border-collapse: collapse; margin-top: .9rem; font-size: .86rem; }
+th { padding: .5rem 1rem .5rem 0; border-bottom: 1px solid var(--border-dark); text-align: left;
+  color: var(--muted); font-size: .76rem; font-weight: 550; }
+td { padding: .55rem 1rem .55rem 0; border-bottom: 1px solid var(--border); color: var(--copy);
+  vertical-align: top; }
+th.num, td.num { text-align: right; padding-right: 0; font-variant-numeric: tabular-nums; }
+td b, td strong { color: var(--fg); font-weight: 600; }
+
+dl.rows { margin: .9rem 0 0; }
+dl.rows > div { display: grid; grid-template-columns: minmax(8rem, .3fr) minmax(0, 1fr); gap: .8rem;
+  padding: .65rem 0; border-bottom: 1px solid var(--border); }
+dl.rows dt { font-size: .84rem; font-weight: 600; line-height: 1.45; }
+dl.rows dd { margin: 0; color: var(--muted); font-size: .84rem; line-height: 1.5; }
+
+ol.steps { margin: .9rem 0 0; padding: 0; list-style: none; counter-reset: step; }
+ol.steps > li { counter-increment: step; padding: 1rem 0; border-bottom: 1px solid var(--border); }
+ol.steps > li:first-child { padding-top: .4rem; }
+ol.steps h3 { margin: 0; }
+ol.steps h3::before { content: counter(step) ". "; color: var(--muted); font-weight: 550; }
+ol.steps p { font-size: .86rem; color: var(--muted); }
+
+footer { margin-top: clamp(3rem, 6vw, 4.5rem); padding-top: 1.5rem; border-top: 1px solid var(--border);
+  color: var(--muted); font-size: .82rem; display: flex; justify-content: space-between; gap: 1rem; }
+@media (max-width: 520px) { .study { width: min(100% - 1.5rem, 46rem); } dl.rows > div { grid-template-columns: 1fr; gap: .2rem; } }
 </style></head><body>
 
-<header class="site">
-  <div class="brand">OneTriangle<span> / Docs</span></div>
-  <nav>
-    <a href="#why">Why</a><a href="#data" class="">Your data</a><a href="#quickstart">Quickstart</a>
-    <a href="#results">What you get</a><a href="#inference">Inference</a><a href="#faq">FAQ</a>
-  </nav>
+<div class="study">
+
+<header class="study-header">
+  <div class="header-top">
+    <a class="back-link" href="https://onetriangle.ai/blog">← Research notes</a>
+    <p class="updated-on">Updated Oct 29</p>
+  </div>
+  <h1>Fine-tuned mapper API</h1>
+  <p class="lede">Upload questions over your documents. We train a mapper that lets
+  Qwen3.5-4B prefill your documents and hand the KV cache to Qwen3.8-27B, which decodes
+  without reading the document. You get a four-arm benchmark report, a hosted endpoint,
+  and a portable artifact.</p>
 </header>
 
-<div class="shell"><div class="docgrid">
-
-<aside class="toc">
-  <p>On this page</p>
-  <a href="#why">Why a fine-tuned mapper</a>
-  <a href="#models">The models</a>
-  <a href="#data">Your data, one file</a>
-  <a href="#quickstart">Quickstart: one call</a>
-  <a href="#steps">Step by step</a>
-  <a href="#results">Your benchmark report</a>
-  <a href="#inference">Using your mapper</a>
-  <a href="#security">Keys, quotas, privacy</a>
-  <a href="#faq">FAQ &amp; limits</a>
-</aside>
-
-<main>
-<p class="eyebrow">Fine-tuned Mapper API</p>
-<h1>Big-model answers.<br>Small-model reading.</h1>
-<p class="lede">Upload questions over your documents. We train a <strong>mapper</strong> that
-lets Qwen3.5-4B read your documents and hand its understanding directly to Qwen3.8-27B,
-which writes the answer <strong>without ever reading the document</strong>. You get a
-benchmark report against both models, a hosted endpoint, and a portable artifact.</p>
-<a class="cta" href="#quickstart">Quickstart →</a>
-
 <section id="why">
-  <h2>Why a fine-tuned mapper</h2>
-  <p>On long documents, prefill is most of your bill — and it scales with the size of the model
-  doing the reading. Our generic transfer already cuts that cost for everyday prompts. A
-  <strong>fine-tuned mapper goes further on your task</strong>: it learns how the 27B represents
-  <em>your</em> documents, so quality on your workload reaches the big model itself.</p>
-  <p class="eyebrow" style="margin-top:1.6rem">Measured · n=100 held-out questions · 95% CI</p>
+  <h2 class="section-title">Why a fine-tuned mapper</h2>
+  <p>Prefill cost scales with the size of the model doing the reading. The generic transfer
+  already cuts that cost on everyday prompts. A task-specific mapper goes further: it learns
+  how the 27B represents your documents, so quality on your workload reaches the big model itself.</p>
+  <p class="note">Measured, n=100 held-out questions, document-grouped bootstrap 95% CI.</p>
   <table>
-    <thead><tr><th>Benchmark</th><th class="num">4B alone</th><th class="num">Your mapper</th><th class="num">27B native</th><th class="num">27B, no document</th></tr></thead>
+    <thead><tr><th>Benchmark</th><th class="num">4B native</th><th class="num">Task mapper</th><th class="num">27B native</th><th class="num">27B, no doc</th></tr></thead>
     <tbody>
-      <tr><td>QuALITY — long stories</td><td class="num">0.850</td><td class="num"><strong>0.900</strong></td><td class="num">0.900</td><td class="num">0.330</td></tr>
-      <tr><td>BAMBOO — research papers</td><td class="num">0.857</td><td class="num"><strong>0.881</strong></td><td class="num">0.869</td><td class="num">0.702</td></tr>
-      <tr><td>MATH-500 — short problems</td><td class="num">0.930</td><td class="num">0.900</td><td class="num">0.960</td><td class="num">—</td></tr>
-      <tr><td>QMSum — meeting summaries</td><td class="num">0.440</td><td class="num">0.424</td><td class="num">0.497</td><td class="num">0.075</td></tr>
+      <tr><td>QuALITY, long stories</td><td class="num">0.850</td><td class="num"><b>0.900</b></td><td class="num">0.900</td><td class="num">0.330</td></tr>
+      <tr><td>BAMBOO, research papers</td><td class="num">0.857</td><td class="num"><b>0.881</b></td><td class="num">0.869</td><td class="num">0.702</td></tr>
+      <tr><td>MATH-500, short problems</td><td class="num">0.930</td><td class="num">0.900</td><td class="num">0.960</td><td class="num">—</td></tr>
+      <tr><td>QMSum, meeting summaries</td><td class="num">0.440</td><td class="num">0.424</td><td class="num">0.497</td><td class="num">0.075</td></tr>
     </tbody>
   </table>
-  <p class="muted">The mapper ties the 27B on QuALITY and beats it on BAMBOO. The no-document
-  column is the proof the cache transfer is real: without your document, the 27B collapses.
-  Mappers pay off most on <strong>long, domain-specific documents</strong> — contracts, papers,
-  stories, transcripts, codebases. Short prompts (MATH) gain little: the generic path already
-  matches natives there.</p>
+  <p class="note">The mapper ties the 27B on QuALITY and beats it on BAMBOO. The no-document column
+  is the control: without the document, the 27B collapses, so the transferred cache is carrying the
+  content. Mappers pay off on long, domain-specific documents. Short prompts (MATH-500) gain little;
+  the generic path already matches natives there.</p>
 </section>
 
 <section id="models">
-  <h2>The models</h2>
-  <div class="grid2">
-    <div class="cell"><h4>Reader · prefill</h4><p><strong>Qwen3.5-4B</strong> reads your document
-    and builds the KV cache. ~7× cheaper per token than the 27B.</p></div>
-    <div class="cell"><h4>Mapper · yours</h4><p>A rank-16 adapter (~0.6&nbsp;GB) trained on your task.
-    Converts 4B cache → 27B cache in one pass.</p></div>
-    <div class="cell"><h4>Answerer · decode</h4><p><strong>Qwen3.8-27B</strong> starts decoding
-    against a cache it never computed, at its own quality.</p></div>
-  </div>
+  <h2 class="section-title">The models</h2>
+  <dl class="rows">
+    <div><dt>Reader, prefill</dt><dd>Qwen3.5-4B reads your document and builds the KV cache. ~7× cheaper per token than the 27B.</dd></div>
+    <div><dt>Mapper</dt><dd>A rank-16 adapter (~0.6 GB) trained on your task. Converts 4B cache to 27B cache in one pass.</dd></div>
+    <div><dt>Answerer, decode</dt><dd>Qwen3.8-27B decodes against a cache it never computed, at its own quality.</dd></div>
+  </dl>
 </section>
 
 <section id="data">
-  <h2>Your data, one file</h2>
-  <p>Everything starts from a single JSONL file: one row per question over your documents.
-  No GPUs, no configs, no labels required.</p>
+  <h2 class="section-title">Data format</h2>
+  <p>One JSONL file, one row per question. No GPUs, no configs, no labels required.</p>
 <pre><code>{"id": "q-0017",
  "group_id": "contract-07",          <span class="c">// which document this question belongs to</span>
  "context": "&lt;full document text&gt;",  <span class="c">// identical for every question of that document</span>
  "query": "Can the supplier terminate without cause? Answer Yes or No.",
- "reference": "No"}                   <span class="c">// optional — used only to score your report</span></code></pre>
-  <table>
-    <thead><tr><th>Field</th><th>Required</th><th>What it does</th></tr></thead>
-    <tbody>
-      <tr><td><code class="inline">id</code></td><td>yes</td><td>Unique per row.</td></tr>
-      <tr><td><code class="inline">group_id</code></td><td>yes</td><td>Ties a question to its document. Held-out questions never share a document with training — this is what makes your report honest.</td></tr>
-      <tr><td><code class="inline">context</code></td><td>yes</td><td>The full document text (up to ~32k tokens).</td></tr>
-      <tr><td><code class="inline">query</code></td><td>yes</td><td>The question. Include answer-format instructions — they become part of the task.</td></tr>
-      <tr><td><code class="inline">reference</code></td><td>no</td><td>Gold answer. Scoring only; training uses the 27B&rsquo;s own answers, so unlabeled data works.</td></tr>
-    </tbody>
-  </table>
-  <div class="callout"><strong>How much data?</strong> Recommended: 1,000+ questions over 50+
-  documents. Minimum: ~150 questions, 15+ documents (100 are reserved for your report).
-  Vary the number of questions per document.</div>
+ "reference": "No"}                   <span class="c">// optional, used only to score your report</span></code></pre>
+  <dl class="rows">
+    <div><dt><code>id</code></dt><dd>Unique per row. Required.</dd></div>
+    <div><dt><code>group_id</code></dt><dd>Ties a question to its document. Held-out questions never share a document with training. Required.</dd></div>
+    <div><dt><code>context</code></dt><dd>Full document text, up to ~32k tokens. Required.</dd></div>
+    <div><dt><code>query</code></dt><dd>The question. Include answer-format instructions; they become part of the task. Required.</dd></div>
+    <div><dt><code>reference</code></dt><dd>Gold answer. Scoring only; training self-distills from the 27B, so unlabeled data works.</dd></div>
+  </dl>
+  <p class="note">Recommended: 1,000+ questions over 50+ documents. Minimum: ~150 questions over
+  15+ documents (100 are reserved for the report). Vary questions per document.</p>
 </section>
 
 <section id="quickstart">
-  <h2>Quickstart: one call</h2>
-  <p>The autopilot endpoint chains everything — validate, split, train, benchmark, package —
-  and resumes from wherever it left off if anything is interrupted:</p>
-<pre><code>export KVT_API_KEY=kvt_sk_...      <span class="c"># issued by us; shown once, revocable</span>
+  <h2 class="section-title">Quickstart</h2>
+  <p>One call runs the whole pipeline: validate, split, train, benchmark, package. It is
+  idempotent; re-running after an interruption resumes from the last completed stage.</p>
+<pre><code>export KVT_API_KEY=kvt_sk_...      <span class="c"># shown once, revocable</span>
 BASE=https://api.onetriangle.ai/v1
 
-curl -X POST $BASE/projects/support-bot/run -H "Authorization: Bearer $KVT_API_KEY" \\
+curl -X POST $BASE/projects/support-bot/run -H "Authorization: Bearer $KVT_API_KEY" \
   -d '{"data_path": "/uploads/data.jsonl"}'
 <span class="c"># → {"run": {"train": {...}, "evaluation": {...}, "package": ".../package"}}</span></code></pre>
-  <p class="muted">CLI: <code class="inline">kvt task-service run --root &lt;svc&gt; --project support-bot --data data.jsonl</code>
-  — it prints each stage as it goes. Re-running after a failure resumes instead of restarting.
-  Prefer step-by-step control? The same five stages are individual calls below.</p>
+  <p class="note">CLI equivalent: <code>kvt task-service run --root &lt;svc&gt; --project support-bot
+  --data data.jsonl</code>. Prints each stage as it goes.</p>
 </section>
 
 <section id="steps">
-  <h2>Or step by step: five calls</h2>
-  <p>Every stage is also an individual call, useful when you want to inspect the split or the
-  report before continuing.</p>
-  <div class="steps">
-    <div class="step"><div class="n">1</div><div class="b">
-      <h3>Create a project from your data</h3>
+  <h2 class="section-title">Step by step</h2>
+  <p>The same five stages as individual calls, for inspecting the split or the report before continuing.</p>
+  <ol class="steps">
+    <li><h3>Create a project</h3>
 <pre><code>curl -X POST $BASE/projects -H "Authorization: Bearer $KVT_API_KEY" \
   -d '{"project": "support-bot", "data_path": "/uploads/data.jsonl"}'</code></pre>
-      <p class="muted">Validates every row and rejects malformed data with the exact line number.</p>
-    </div></div>
-    <div class="step"><div class="n">2</div><div class="b">
-      <h3>Prepare — the honest split</h3>
+      <p>Validates every row; malformed data is rejected with the exact line number.</p></li>
+    <li><h3>Prepare the split</h3>
 <pre><code>curl -X POST $BASE/projects/support-bot/prepare -d '{"test_size": 100}' \
   -H "Authorization: Bearer $KVT_API_KEY"</code></pre>
-      <p class="muted">Reserves exactly 100 questions on whole documents as your held-out
-      benchmark. Those documents are never trained on.</p>
-    </div></div>
-    <div class="step"><div class="n">3</div><div class="b">
-      <h3>Train your mapper</h3>
+      <p>Reserves 100 questions on whole documents as the held-out benchmark. Those documents are never trained on.</p></li>
+    <li><h3>Train the mapper</h3>
 <pre><code>curl -X POST $BASE/projects/support-bot/train -H "Authorization: Bearer $KVT_API_KEY"</code></pre>
-      <p class="muted">Both models read your training documents; the 27B answers your training
-      questions; a rank-16 adapter is distilled to match it, with early stopping on validation.
-      2–6 hours. Poll <code class="inline">GET /projects/support-bot</code> for
-      <code class="inline">"stage": "trained"</code>.</p>
-    </div></div>
-    <div class="step"><div class="n">4</div><div class="b">
-      <h3>Evaluate — your benchmark report</h3>
+      <p>Both models read the training documents; the 27B answers the training questions; a rank-16
+      adapter is distilled to match it, with early stopping on validation. 2–6 hours.
+      Poll <code>GET /projects/support-bot</code> for <code>"stage": "trained"</code>.</p></li>
+    <li><h3>Evaluate</h3>
 <pre><code>curl -X POST $BASE/projects/support-bot/evaluate -H "Authorization: Bearer $KVT_API_KEY"</code></pre>
-      <p class="muted">Runs 4B-alone, generic mapper, <strong>your mapper</strong>, and 27B-native
-      on the same 100 held-out questions. Returns accuracy with confidence intervals and
-      &ldquo;gap closed.&rdquo;</p>
-    </div></div>
-    <div class="step"><div class="n">5</div><div class="b">
-      <h3>Answer questions</h3>
+      <p>Runs 4B-native, generic mapper, task mapper, and 27B-native on the same 100 held-out
+      questions. Returns accuracy with confidence intervals and gap closed.</p></li>
+    <li><h3>Generate</h3>
 <pre><code>curl -X POST $BASE/projects/support-bot/generate -H "Authorization: Bearer $KVT_API_KEY" \
   -d '{"context": "&lt;document&gt;", "query": "&lt;question&gt;"}'
-<span class="c"># → {"answer": "..."}</span></code></pre>
-    </div></div>
-  </div>
+<span class="c"># → {"answer": "..."}</span></code></pre></li>
+  </ol>
 </section>
 
 <section id="results">
-  <h2>Your benchmark report</h2>
-  <p>Every project gets the same four-arm report we publish for our own benchmarks — identical
-  questions, identical scoring, document-grouped bootstrap confidence intervals:</p>
+  <h2 class="section-title">The benchmark report</h2>
+  <p>Every project gets the same four-arm report we publish for our own benchmarks: identical
+  questions, identical scoring, document-grouped bootstrap confidence intervals.</p>
 <pre><code>{
   "arms": {
     "small_native": {"score": {"estimate": 0.85, "lower": 0.79, "upper": 0.91}},
@@ -231,60 +180,51 @@ curl -X POST $BASE/projects/support-bot/run -H "Authorization: Bearer $KVT_API_K
   },
   "gap_closed": {"estimate": 1.00, "lower": 0.56, "upper": 1.50}
 }</code></pre>
-  <div class="callout"><strong>When to ship it:</strong> your mapper is ready when
-  <code class="inline">task_map</code> is within 0.03 of <code class="inline">big_native</code>,
-  or the gap-closed interval clears 0.5. If it only matches <code class="inline">small_native</code>,
-  your contexts are probably short or the dataset is thin — add questions.</div>
+  <p class="note">Ship when <code>task_map</code> is within 0.03 of <code>big_native</code>, or the
+  gap-closed interval clears 0.5. If it only matches <code>small_native</code>, the contexts are
+  probably short or the dataset thin; add questions.</p>
 </section>
 
 <section id="inference">
-  <h2>Using your mapper</h2>
-  <p><strong>Hosted</strong> — call <code class="inline">/generate</code> as in step 5. The 4B
-  prefills your document, your mapper transfers the cache, the 27B answers.</p>
-  <p><strong>Self-hosted</strong> — take the artifact and run it in your own stack:</p>
+  <h2 class="section-title">Using the mapper</h2>
+  <p><b>Hosted.</b> Call <code>/generate</code> as in step 5. The 4B prefills, the mapper transfers
+  the cache, the 27B answers.</p>
+  <p><b>Self-hosted.</b> Package the artifact and run it in your own stack:</p>
 <pre><code>curl -X POST $BASE/projects/support-bot/package -H "Authorization: Bearer $KVT_API_KEY"
-<span class="c"># → mapper.safetensors + SHA-256 manifest + configs (self-contained)</span></code></pre>
+<span class="c"># → mapper.safetensors + SHA-256 manifest + configs</span></code></pre>
 <pre><code>from kvt.task_sdk import TaskAdapterProject
 answer = TaskAdapterProject.generate_from_package(
     "package/", context=document, query=question, device="cuda:0")</code></pre>
-  <p class="muted">The package needs only the two base models and the <code class="inline">kvt</code>
-  library; every file is hash-verified on load.</p>
+  <p class="note">The package needs only the two base models and the <code>kvt</code> library.
+  Every file is hash-verified on load.</p>
 </section>
 
 <section id="security">
-  <h2>Keys, quotas, privacy</h2>
-  <div class="grid2">
-    <div class="cell"><h4>Keys</h4><p>256-bit secrets, salted-SHA-256 at rest, constant-time
-    comparison, instantly revocable. Shown exactly once.</p></div>
-    <div class="cell"><h4>Isolation</h4><p>Projects are namespaced per customer. One key can
-    never read another customer&rsquo;s projects, data, or usage.</p></div>
-    <div class="cell"><h4>Metering</h4><p><code class="inline">GET /usage</code> returns your
-    append-only log of every call. Default quotas: 8 projects, 24 training runs/day.</p></div>
-    <div class="cell"><h4>Your data</h4><p>Used only to train your mapper. Training targets are
-    the 27B&rsquo;s own answers — your gold labels never enter the weights.</p></div>
-  </div>
+  <h2 class="section-title">Keys, quotas, privacy</h2>
+  <dl class="rows">
+    <div><dt>Keys</dt><dd>256-bit secrets, salted SHA-256 at rest, constant-time comparison, instantly revocable. Shown exactly once.</dd></div>
+    <div><dt>Isolation</dt><dd>Projects are namespaced per customer. One key cannot read another customer's projects, data, or usage.</dd></div>
+    <div><dt>Metering</dt><dd><code>GET /usage</code> returns an append-only log of every call. Default quotas: 8 projects, 24 training runs per day.</dd></div>
+    <div><dt>Your data</dt><dd>Used only to train your mapper. Training targets are the 27B's own answers; gold labels never enter the weights.</dd></div>
+  </dl>
 </section>
 
 <section id="faq">
-  <h2>FAQ &amp; limits</h2>
-  <table>
-    <thead><tr><th>Question</th><th>Answer</th></tr></thead>
-    <tbody>
-      <tr><td>Does it work without labels?</td><td>Yes. <code class="inline">reference</code> is only for your report. Training is self-distilled from the 27B.</td></tr>
-      <tr><td>What documents work best?</td><td>Long and domain-specific: contracts, papers, stories, transcripts, code. Short prompts gain little — the generic path already matches natives there.</td></tr>
-      <tr><td>Will it help on other tasks?</td><td>No — by design. The mapper is specialized to your task distribution. Use the generic engine for everything else.</td></tr>
-      <tr><td><span class="mono">cannot reserve exactly 100 items</span></td><td>Question counts per document are too uniform. Vary them, or change <code class="inline">test_size</code>.</td></tr>
-      <tr><td><span class="mono">group X has multiple contexts</span></td><td>The same <code class="inline">group_id</code> was used for two documents. Make group ids per-document.</td></tr>
-      <tr><td>Document length limits?</td><td>~32k tokens per document today. 100k+-token documents (full patient records) are not yet supported.</td></tr>
-    </tbody>
-  </table>
-  <a class="cta" href="https://calendly.com/hannah-trytrust/onetriangle">Book a demo ↗</a>
+  <h2 class="section-title">FAQ and limits</h2>
+  <dl class="rows">
+    <div><dt>Without labels?</dt><dd>Yes. <code>reference</code> is only for the report. Training self-distills from the 27B.</dd></div>
+    <div><dt>Best documents?</dt><dd>Long and domain-specific: contracts, papers, stories, transcripts, code. Short prompts gain little.</dd></div>
+    <div><dt>Other tasks?</dt><dd>No, by design. The mapper is specialized to your task distribution. Use the generic engine for everything else.</dd></div>
+    <div><dt><code>cannot reserve exactly 100 items</code></dt><dd>Question counts per document are too uniform. Vary them, or change <code>test_size</code>.</dd></div>
+    <div><dt><code>group X has multiple contexts</code></dt><dd>The same <code>group_id</code> was used for two documents. Make group ids per-document.</dd></div>
+    <div><dt>Length limits?</dt><dd>~32k tokens per document today. 100k+-token documents are not yet supported.</dd></div>
+  </dl>
 </section>
 
-</main></div></div>
-
-<footer class="site">
+<footer>
   <span>© 2026 OneTriangle</span>
-  <span class="mono" style="font-size:.75rem; letter-spacing:.1em; text-transform:uppercase">Novel inference, cheaper and faster</span>
+  <span>Questions: <a href="mailto:medha@onetriangle.ai">medha@onetriangle.ai</a></span>
 </footer>
+
+</div>
 </body></html>
