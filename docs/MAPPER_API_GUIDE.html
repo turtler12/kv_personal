@@ -1,86 +1,276 @@
-<!doctype html><html><head><meta charset="utf-8">
+<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fine-tuned Mapper API — User Guide</title>
+<title>Fine-tuned Mapper API — OneTriangle Docs</title>
 <style>
- body { font: 16px/1.6 -apple-system, "Segoe UI", sans-serif; color: #1a1a1a; max-width: 860px; margin: 2rem auto 6rem; padding: 0 1.2rem; }
- h1 { font-size: 1.9rem; border-bottom: 2px solid #0072B2; padding-bottom: .4rem; }
- h2 { font-size: 1.35rem; margin-top: 2.2rem; color: #0b3954; }
- code { background: #f2f6f9; border: 1px solid #dde7ee; border-radius: 4px; padding: .08rem .35rem; font-size: .88em; }
- pre { background: #0b2432; color: #e8f1f8; border-radius: 8px; padding: 1rem 1.2rem; overflow-x: auto; }
- pre code { background: none; border: none; color: inherit; padding: 0; }
- table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: .93em; }
- th, td { border: 1px solid #d7e1e8; padding: .45rem .7rem; text-align: left; vertical-align: top; }
- th { background: #eef4f8; }
- tr:nth-child(even) td { background: #fafcfe; }
- hr { border: none; border-top: 1px solid #d7e1e8; margin: 2rem 0; }
- strong { color: #0b3954; }
+:root { --ink: #000; --paper: #fff; --mut: #00000099; --line: #00000026; --soft: #0000000d; }
+* { box-sizing: border-box; margin: 0; }
+body { font-family: "Geist", "Geist Variable", -apple-system, "Segoe UI", sans-serif;
+       background: var(--paper); color: var(--ink); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+.mono { font-family: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace; }
+header.site { display: flex; justify-content: space-between; align-items: center;
+  padding: 1rem clamp(1.2rem, 4vw, 3rem); border-bottom: 1px solid var(--line);
+  position: sticky; top: 0; background: #ffffffe8; backdrop-filter: blur(8px); z-index: 10; }
+header.site .brand { font-weight: 700; letter-spacing: -.03em; font-size: 1.05rem; }
+header.site .brand span { opacity: .45; font-weight: 500; }
+header.site nav { display: flex; gap: 1.6rem; font-size: .9rem; font-weight: 600; }
+header.site nav a { color: var(--ink); text-decoration: none; opacity: .65; }
+header.site nav a:hover, header.site nav a.active { opacity: 1; }
+.shell { max-width: 72rem; margin: 0 auto; padding: 0 clamp(1.2rem, 4vw, 3rem); }
+.docgrid { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: 3.5rem; padding-block: 3rem 6rem; }
+aside.toc { position: sticky; top: 5rem; align-self: start; font-size: .88rem; }
+aside.toc p { font-family: "Geist Mono", ui-monospace, monospace; font-size: .68rem; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase; opacity: .5; margin-bottom: .8rem; }
+aside.toc a { display: block; color: var(--ink); text-decoration: none; opacity: .6; padding: .22rem 0;
+  border-left: 2px solid transparent; padding-left: .7rem; margin-left: -.7rem; }
+aside.toc a:hover { opacity: 1; }
+main h1 { font-size: clamp(2.1rem, 4vw, 3rem); line-height: 1.02; letter-spacing: -.045em; margin-bottom: 1.1rem; }
+.lede { font-size: clamp(1.05rem, 1.4vw, 1.22rem); line-height: 1.55; max-width: 44rem; margin-bottom: .8rem; }
+.lede strong { font-weight: 700; }
+.eyebrow { font-family: "Geist Mono", ui-monospace, monospace; font-size: .7rem; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase; opacity: .6; margin: 0 0 .5rem; }
+section { margin-top: 3.4rem; scroll-margin-top: 5rem; }
+section h2 { font-size: clamp(1.35rem, 2vw, 1.8rem); letter-spacing: -.03em; line-height: 1.15; margin-bottom: 1rem; }
+section p { max-width: 44rem; margin-bottom: .9rem; }
+section p + p { margin-top: -0.1rem; }
+.muted { color: var(--mut); }
+table { border-collapse: collapse; width: 100%; margin: 1.2rem 0; font-size: .92rem; }
+th, td { border: 1px solid var(--line); padding: .55rem .8rem; text-align: left; vertical-align: top; }
+th { font-family: "Geist Mono", ui-monospace, monospace; font-size: .68rem; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase; background: var(--soft); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td strong { font-weight: 700; }
+pre { background: #000; color: #fff; padding: 1.05rem 1.25rem; overflow-x: auto;
+  font-size: .86rem; line-height: 1.55; margin: 1.1rem 0; }
+pre code { font-family: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace; }
+pre .c { opacity: .5; }
+code.inline { font-family: "Geist Mono", ui-monospace, monospace; font-size: .85em;
+  background: var(--soft); padding: .1rem .35rem; border: 1px solid var(--line); }
+.steps { counter-reset: step; display: grid; gap: 0; margin: 1.4rem 0; border: 1px solid var(--line); }
+.step { display: grid; grid-template-columns: 3.4rem minmax(0,1fr); border-bottom: 1px solid var(--line); }
+.step:last-child { border-bottom: 0; }
+.step .n { display: grid; place-items: center; font-family: "Geist Mono", monospace; font-weight: 700;
+  font-size: 1.05rem; border-right: 1px solid var(--line); background: var(--soft); }
+.step .b { padding: 1.1rem 1.3rem; }
+.step .b h3 { font-size: 1.02rem; letter-spacing: -.015em; margin-bottom: .3rem; }
+.step .b p { font-size: .95rem; margin-bottom: .5rem; max-width: none; }
+.step .b pre { margin: .7rem 0 .2rem; }
+.callout { border: 1px solid var(--ink); padding: 1rem 1.2rem; margin: 1.3rem 0; max-width: 44rem; font-size: .95rem; }
+.callout strong { font-weight: 700; }
+.cta { display: inline-block; border: 1px solid var(--ink); padding: .5rem 1rem; color: var(--ink);
+  font-weight: 700; text-decoration: none; font-size: .95rem; margin-top: .6rem; }
+.cta:hover { background: var(--ink); color: #fff; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; margin: 1.2rem 0; }
+.cell { border: 1px solid var(--line); padding: 1rem 1.2rem; }
+.cell h4 { font-family: "Geist Mono", monospace; font-size: .68rem; font-weight: 700;
+  letter-spacing: .13em; text-transform: uppercase; opacity: .6; margin-bottom: .45rem; }
+.cell p { font-size: .92rem; margin: 0; }
+footer.site { border-top: 1px solid var(--line); margin-top: 4rem; padding: 2rem clamp(1.2rem, 4vw, 3rem);
+  font-size: .85rem; color: var(--mut); display: flex; justify-content: space-between; }
+@media (max-width: 900px) { .docgrid { grid-template-columns: 1fr; } aside.toc { position: static; display: flex;
+  flex-wrap: wrap; gap: .2rem 1.1rem; } aside.toc p { width: 100%; } header.site nav { display: none; } }
 </style></head><body>
-<h1>Fine-tuned Mapper API: end-to-end user guide</h1>
-<p>Train a <strong>task-specific KV-cache mapper</strong> on your own documents and questions, then answer questions at big-model quality while only the small model ever reads your documents.</p>
-<p><strong>Production model pair: Qwen3.5-4B (reader) → Qwen3.8-27B (answerer).</strong> The 4B prefills your document, the trained mapper converts its KV cache into the 27B's representation, and the 27B writes the answer without re-reading the document. Measured results on this pair (n=100, 95% CI):</p>
-<table><thead><tr><th>Benchmark</th><th>4B alone</th><th><strong>Your mapper</strong></th><th>27B native</th></tr></thead><tbody><tr><td>QuALITY (long stories)</td><td>0.850</td><td><strong>0.900</strong></td><td>0.900</td></tr><tr><td>BAMBOO PaperQA (papers)</td><td>0.857</td><td><strong>0.881</strong></td><td>0.869</td></tr><tr><td>MATH-500</td><td>0.930</td><td>0.900</td><td>0.960</td></tr><tr><td>QMSum (meetings, judge)</td><td>0.440</td><td>0.424</td><td>0.497</td></tr></tbody></table>
-<p>Mappers pay off most when your task has <strong>long, domain-specific documents</strong> (stories, contracts, papers, patient records, codebases) — exactly where small models fall behind and big-model prefill is most expensive.</p>
-<hr>
-<h2>0. What you need</h2>
-<table><thead><tr><th>Requirement</th><th>Detail</th></tr></thead><tbody><tr><td>API key</td><td><code>kvt_sk_...</code>, issued by your operator (shown once; revocable)</td></tr><tr><td>Data</td><td>One JSONL file: questions over your documents (format below)</td></tr><tr><td>Scale</td><td>Recommended ≥ 1,000 questions over ≥ 50 documents; ≥ 150 questions minimum</td></tr><tr><td>Doc length</td><td>Up to ~32k tokens per document works today; &gt;100k-token docs are not yet supported</td></tr><tr><td>Labels</td><td>Optional. <code>reference</code> answers are used <strong>only for your benchmark report</strong>, never for training</td></tr></tbody></table>
-<p>Nothing else: no GPUs, no model weights, no training configs.</p>
-<h2>1. Format your data</h2>
-<p>One JSON object per line (<code>data.jsonl</code>):</p>
-<pre><code>{&quot;id&quot;: &quot;q-0017&quot;,
- &quot;group_id&quot;: &quot;contract-07&quot;,
- &quot;context&quot;: &quot;&lt;the full document text&gt;&quot;,
- &quot;query&quot;: &quot;Can the supplier terminate without cause? Answer Yes or No.&quot;,
- &quot;reference&quot;: &quot;No&quot;}</code></pre>
-<table><thead><tr><th>Field</th><th>Required</th><th>Meaning</th></tr></thead><tbody><tr><td><code>id</code></td><td>yes</td><td>Unique per row</td></tr><tr><td><code>group_id</code></td><td>yes</td><td>The document this question is about. Every row with the same <code>group_id</code> must carry the <strong>identical</strong> <code>context</code>. Splits are group-disjoint: a held-out question's document is never trained on</td></tr><tr><td><code>context</code></td><td>yes</td><td>Full document text (repeated per question of that document)</td></tr><tr><td><code>query</code></td><td>yes</td><td>The question. Include answer-format instructions here ("Answer with the exact phrase...") — they become part of the task</td></tr><tr><td><code>reference</code></td><td>no</td><td>Gold answer, for scoring your benchmark report only</td></tr><tr><td><code>metadata</code></td><td>no</td><td>Free-form JSON, carried through untouched</td></tr></tbody></table>
-<p>Rules the validator enforces: unique ids, non-empty <code>group_id</code>/<code>context</code>/<code>query</code>, one context per group, no blank lines.</p>
-<h2>2. Create your project</h2>
-<pre><code>export KVT_API_KEY=kvt_sk_...
-BASE=https://&lt;your-deployment&gt;/v1</code></pre>
-<pre><code>curl -X POST $BASE/projects \
-  -H &quot;Authorization: Bearer $KVT_API_KEY&quot; -H &quot;Content-Type: application/json&quot; \
-  -d &#x27;{&quot;project&quot;: &quot;support-bot&quot;, &quot;data_path&quot;: &quot;/uploads/data.jsonl&quot;}&#x27;
-# -&gt; {&quot;status&quot;: {&quot;stage&quot;: &quot;ingested&quot;, &quot;bench&quot;: &quot;user_support_bot&quot;, ...}}</code></pre>
-<p>(Small datasets can be sent inline as <code>"rows": [...]</code> instead of <code>data_path</code>.)</p>
-<p>CLI equivalent of every call in this guide: <code>python -m kvt task-service create-project|prepare|train|evaluate|package|generate|status|usage --root &lt;svc&gt; --project support-bot ...</code></p>
-<h2>3. Prepare: validate + split</h2>
-<pre><code>curl -X POST $BASE/projects/support-bot/prepare \
-  -H &quot;Authorization: Bearer $KVT_API_KEY&quot; -H &quot;Content-Type: application/json&quot; \
-  -d &#x27;{&quot;test_size&quot;: 100}&#x27;</code></pre>
-<p>Reserves <strong>exactly 100 held-out questions using whole documents</strong> (your final benchmark; these documents are excluded from all training), splits the rest into train/validation, records the dataset hash, and publishes the task data. Fails loudly if 100 can't be reserved with whole groups — vary questions per document rather than padding.</p>
-<h2>4. Train</h2>
-<pre><code>curl -X POST $BASE/projects/support-bot/train \
-  -H &quot;Authorization: Bearer $KVT_API_KEY&quot;</code></pre>
-<p>What happens (no input needed, ~2–6 h on a 4×H100 host):</p>
-<ol><li><strong>Stage 1</strong> — the 4B and 27B both read your training documents; a closed-form ridge map is fitted between their caches.</li><li><strong>Teacher traces</strong> — the 27B answers up to 1,280 of your training questions itself; these are the training targets (your <code>reference</code> labels are not used).</li><li><strong>Stage 2</strong> — a rank-16 adapter is trained by KL to those answers, with early stopping on a held-out validation split.</li></ol>
-<p>Poll <code>GET $BASE/projects/support-bot</code> until <code>"stage": "trained"</code>.</p>
-<h2>5. Evaluate: your benchmark report</h2>
-<pre><code>curl -X POST $BASE/projects/support-bot/evaluate \
-  -H &quot;Authorization: Bearer $KVT_API_KEY&quot; -H &quot;Content-Type: application/json&quot; \
-  -d &#x27;{&quot;n&quot;: 100}&#x27;</code></pre>
-<p>Runs all four arms on your 100 held-out questions — 4B alone, generic mapper, <strong>your mapper</strong>, 27B native — scores them identically, and returns per-arm accuracy with 95% document-grouped bootstrap CIs, paired deltas, and "gap closed" (how much of the 4B→27B gap your mapper recovers). Also written to the project as <code>reports/evaluation.{json,md}</code>.</p>
-<p>Accept when: <code>task_map</code> ≥ <code>big_native</code> − 0.03, or gap-closed CI excludes 0.5.</p>
-<h2>6. Use it</h2>
-<p><strong>Hosted inference</strong> (document + question per call):</p>
-<pre><code>curl -X POST $BASE/projects/support-bot/generate \
-  -H &quot;Authorization: Bearer $KVT_API_KEY&quot; -H &quot;Content-Type: application/json&quot; \
-  -d &#x27;{&quot;context&quot;: &quot;&lt;document&gt;&quot;, &quot;query&quot;: &quot;&lt;question&gt;&quot;, &quot;max_new&quot;: 512}&#x27;
-# -&gt; {&quot;answer&quot;: &quot;...&quot;}</code></pre>
-<p><strong>Or take the artifact</strong> and run it in your own stack:</p>
-<pre><code>curl -X POST $BASE/projects/support-bot/package -H &quot;Authorization: Bearer $KVT_API_KEY&quot;
-# -&gt; {&quot;package&quot;: &quot;.../package&quot;}   (mapper.safetensors + SHA-256 manifest + configs)</code></pre>
+
+<header class="site">
+  <div class="brand">OneTriangle<span> / Docs</span></div>
+  <nav>
+    <a href="#why">Why</a><a href="#data" class="">Your data</a><a href="#quickstart">Quickstart</a>
+    <a href="#results">What you get</a><a href="#inference">Inference</a><a href="#faq">FAQ</a>
+  </nav>
+</header>
+
+<div class="shell"><div class="docgrid">
+
+<aside class="toc">
+  <p>On this page</p>
+  <a href="#why">Why a fine-tuned mapper</a>
+  <a href="#models">The models</a>
+  <a href="#data">Your data, one file</a>
+  <a href="#quickstart">Quickstart: five calls</a>
+  <a href="#results">Your benchmark report</a>
+  <a href="#inference">Using your mapper</a>
+  <a href="#security">Keys, quotas, privacy</a>
+  <a href="#faq">FAQ &amp; limits</a>
+</aside>
+
+<main>
+<p class="eyebrow">Fine-tuned Mapper API</p>
+<h1>Big-model answers.<br>Small-model reading.</h1>
+<p class="lede">Upload questions over your documents. We train a <strong>mapper</strong> that
+lets Qwen3.5-4B read your documents and hand its understanding directly to Qwen3.8-27B,
+which writes the answer <strong>without ever reading the document</strong>. You get a
+benchmark report against both models, a hosted endpoint, and a portable artifact.</p>
+<a class="cta" href="#quickstart">Quickstart →</a>
+
+<section id="why">
+  <h2>Why a fine-tuned mapper</h2>
+  <p>On long documents, prefill is most of your bill — and it scales with the size of the model
+  doing the reading. Our generic transfer already cuts that cost for everyday prompts. A
+  <strong>fine-tuned mapper goes further on your task</strong>: it learns how the 27B represents
+  <em>your</em> documents, so quality on your workload reaches the big model itself.</p>
+  <p class="eyebrow" style="margin-top:1.6rem">Measured · n=100 held-out questions · 95% CI</p>
+  <table>
+    <thead><tr><th>Benchmark</th><th class="num">4B alone</th><th class="num">Your mapper</th><th class="num">27B native</th><th class="num">27B, no document</th></tr></thead>
+    <tbody>
+      <tr><td>QuALITY — long stories</td><td class="num">0.850</td><td class="num"><strong>0.900</strong></td><td class="num">0.900</td><td class="num">0.330</td></tr>
+      <tr><td>BAMBOO — research papers</td><td class="num">0.857</td><td class="num"><strong>0.881</strong></td><td class="num">0.869</td><td class="num">0.702</td></tr>
+      <tr><td>MATH-500 — short problems</td><td class="num">0.930</td><td class="num">0.900</td><td class="num">0.960</td><td class="num">—</td></tr>
+      <tr><td>QMSum — meeting summaries</td><td class="num">0.440</td><td class="num">0.424</td><td class="num">0.497</td><td class="num">0.075</td></tr>
+    </tbody>
+  </table>
+  <p class="muted">The mapper ties the 27B on QuALITY and beats it on BAMBOO. The no-document
+  column is the proof the cache transfer is real: without your document, the 27B collapses.
+  Mappers pay off most on <strong>long, domain-specific documents</strong> — contracts, papers,
+  stories, transcripts, codebases. Short prompts (MATH) gain little: the generic path already
+  matches natives there.</p>
+</section>
+
+<section id="models">
+  <h2>The models</h2>
+  <div class="grid2">
+    <div class="cell"><h4>Reader · prefill</h4><p><strong>Qwen3.5-4B</strong> reads your document
+    and builds the KV cache. ~7× cheaper per token than the 27B.</p></div>
+    <div class="cell"><h4>Mapper · yours</h4><p>A rank-16 adapter (~0.6&nbsp;GB) trained on your task.
+    Converts 4B cache → 27B cache in one pass.</p></div>
+    <div class="cell"><h4>Answerer · decode</h4><p><strong>Qwen3.8-27B</strong> starts decoding
+    against a cache it never computed, at its own quality.</p></div>
+  </div>
+</section>
+
+<section id="data">
+  <h2>Your data, one file</h2>
+  <p>Everything starts from a single JSONL file: one row per question over your documents.
+  No GPUs, no configs, no labels required.</p>
+<pre><code>{"id": "q-0017",
+ "group_id": "contract-07",          <span class="c">// which document this question belongs to</span>
+ "context": "&lt;full document text&gt;",  <span class="c">// identical for every question of that document</span>
+ "query": "Can the supplier terminate without cause? Answer Yes or No.",
+ "reference": "No"}                   <span class="c">// optional — used only to score your report</span></code></pre>
+  <table>
+    <thead><tr><th>Field</th><th>Required</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code class="inline">id</code></td><td>yes</td><td>Unique per row.</td></tr>
+      <tr><td><code class="inline">group_id</code></td><td>yes</td><td>Ties a question to its document. Held-out questions never share a document with training — this is what makes your report honest.</td></tr>
+      <tr><td><code class="inline">context</code></td><td>yes</td><td>The full document text (up to ~32k tokens).</td></tr>
+      <tr><td><code class="inline">query</code></td><td>yes</td><td>The question. Include answer-format instructions — they become part of the task.</td></tr>
+      <tr><td><code class="inline">reference</code></td><td>no</td><td>Gold answer. Scoring only; training uses the 27B&rsquo;s own answers, so unlabeled data works.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><strong>How much data?</strong> Recommended: 1,000+ questions over 50+
+  documents. Minimum: ~150 questions, 15+ documents (100 are reserved for your report).
+  Vary the number of questions per document.</div>
+</section>
+
+<section id="quickstart">
+  <h2>Quickstart: five calls</h2>
+  <p>Set your key once. Every call is shown as <span class="mono">curl</span>; the
+  <code class="inline">kvt task-service</code> CLI mirrors each one 1:1.</p>
+<pre><code>export KVT_API_KEY=kvt_sk_...      <span class="c"># issued by us; shown once, revocable</span>
+BASE=https://api.onetriangle.ai/v1</code></pre>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><div class="b">
+      <h3>Create a project from your data</h3>
+<pre><code>curl -X POST $BASE/projects -H "Authorization: Bearer $KVT_API_KEY" \
+  -d '{"project": "support-bot", "data_path": "/uploads/data.jsonl"}'</code></pre>
+      <p class="muted">Validates every row and rejects malformed data with the exact line number.</p>
+    </div></div>
+    <div class="step"><div class="n">2</div><div class="b">
+      <h3>Prepare — the honest split</h3>
+<pre><code>curl -X POST $BASE/projects/support-bot/prepare -d '{"test_size": 100}' \
+  -H "Authorization: Bearer $KVT_API_KEY"</code></pre>
+      <p class="muted">Reserves exactly 100 questions on whole documents as your held-out
+      benchmark. Those documents are never trained on.</p>
+    </div></div>
+    <div class="step"><div class="n">3</div><div class="b">
+      <h3>Train your mapper</h3>
+<pre><code>curl -X POST $BASE/projects/support-bot/train -H "Authorization: Bearer $KVT_API_KEY"</code></pre>
+      <p class="muted">Both models read your training documents; the 27B answers your training
+      questions; a rank-16 adapter is distilled to match it, with early stopping on validation.
+      2–6 hours. Poll <code class="inline">GET /projects/support-bot</code> for
+      <code class="inline">"stage": "trained"</code>.</p>
+    </div></div>
+    <div class="step"><div class="n">4</div><div class="b">
+      <h3>Evaluate — your benchmark report</h3>
+<pre><code>curl -X POST $BASE/projects/support-bot/evaluate -H "Authorization: Bearer $KVT_API_KEY"</code></pre>
+      <p class="muted">Runs 4B-alone, generic mapper, <strong>your mapper</strong>, and 27B-native
+      on the same 100 held-out questions. Returns accuracy with confidence intervals and
+      &ldquo;gap closed.&rdquo;</p>
+    </div></div>
+    <div class="step"><div class="n">5</div><div class="b">
+      <h3>Answer questions</h3>
+<pre><code>curl -X POST $BASE/projects/support-bot/generate -H "Authorization: Bearer $KVT_API_KEY" \
+  -d '{"context": "&lt;document&gt;", "query": "&lt;question&gt;"}'
+<span class="c"># → {"answer": "..."}</span></code></pre>
+    </div></div>
+  </div>
+</section>
+
+<section id="results">
+  <h2>Your benchmark report</h2>
+  <p>Every project gets the same four-arm report we publish for our own benchmarks — identical
+  questions, identical scoring, document-grouped bootstrap confidence intervals:</p>
+<pre><code>{
+  "arms": {
+    "small_native": {"score": {"estimate": 0.85, "lower": 0.79, "upper": 0.91}},
+    "generic_map":  {"score": {"estimate": 0.80, "lower": 0.73, "upper": 0.87}},
+    "task_map":     {"score": {"estimate": 0.90, "lower": 0.84, "upper": 0.96}},
+    "big_native":   {"score": {"estimate": 0.90, "lower": 0.83, "upper": 0.96}}
+  },
+  "gap_closed": {"estimate": 1.00, "lower": 0.56, "upper": 1.50}
+}</code></pre>
+  <div class="callout"><strong>When to ship it:</strong> your mapper is ready when
+  <code class="inline">task_map</code> is within 0.03 of <code class="inline">big_native</code>,
+  or the gap-closed interval clears 0.5. If it only matches <code class="inline">small_native</code>,
+  your contexts are probably short or the dataset is thin — add questions.</div>
+</section>
+
+<section id="inference">
+  <h2>Using your mapper</h2>
+  <p><strong>Hosted</strong> — call <code class="inline">/generate</code> as in step 5. The 4B
+  prefills your document, your mapper transfers the cache, the 27B answers.</p>
+  <p><strong>Self-hosted</strong> — take the artifact and run it in your own stack:</p>
+<pre><code>curl -X POST $BASE/projects/support-bot/package -H "Authorization: Bearer $KVT_API_KEY"
+<span class="c"># → mapper.safetensors + SHA-256 manifest + configs (self-contained)</span></code></pre>
 <pre><code>from kvt.task_sdk import TaskAdapterProject
 answer = TaskAdapterProject.generate_from_package(
-    &quot;package/&quot;, context=document, query=question, device=&quot;cuda:0&quot;)</code></pre>
-<p>The package is self-contained and verified by hash; it needs only the two base models and the <code>kvt</code> library.</p>
-<h2>7. Account</h2>
-<p><code>GET $BASE/usage</code> returns your append-only metered log (every create / prepare / train / evaluate / generate call). Quotas: 8 projects and 24 training runs per day per key by default. Keys are salted-SHA-256 at rest, compared in constant time, and revocable; customers are filesystem-isolated.</p>
-<h2>8. Troubleshooting</h2>
-<table><thead><tr><th>Symptom</th><th>Cause / fix</th></tr></thead><tbody><tr><td><code>cannot reserve exactly 100 items using whole groups</code></td><td>Question counts per document are too uniform; vary them or change <code>test_size</code></td></tr><tr><td><code>group X has multiple contexts</code></td><td>Same <code>group_id</code> used for different documents; make ids per-document</td></tr><tr><td>Train OOM on stage 1</td><td>Documents too long (&gt;32k tokens, or &gt;100k-char outliers); trim or split them</td></tr><tr><td><code>task_map</code> ≈ <code>small_native</code> on your report</td><td>Context may be too short to matter (see MATH-500 row above), or too few training questions; add data</td></tr><tr><td>401 / 429</td><td>Bad or revoked key / quota exhausted; ask your operator</td></tr></tbody></table>
-<h2>9. Honest limits</h2>
-<ul><li>Quality is <strong>task-specific by design</strong>: the mapper matches the 27B on the</li></ul>
-<p>  trained distribution, not on unrelated tasks.</p>
-<ul><li>Short-context tasks gain little (the generic mapper or the 4B alone is</li></ul>
-<p>  already close to the 27B there).</p>
-<ul><li>Very long documents (100k+ tokens) OOM in stage-1 capture on 80 GB GPUs today.</li><li>Train/evaluate/generate run inline in the reference server; put it behind a</li></ul>
-<p>  queue for multi-tenant production.</p>
+    "package/", context=document, query=question, device="cuda:0")</code></pre>
+  <p class="muted">The package needs only the two base models and the <code class="inline">kvt</code>
+  library; every file is hash-verified on load.</p>
+</section>
+
+<section id="security">
+  <h2>Keys, quotas, privacy</h2>
+  <div class="grid2">
+    <div class="cell"><h4>Keys</h4><p>256-bit secrets, salted-SHA-256 at rest, constant-time
+    comparison, instantly revocable. Shown exactly once.</p></div>
+    <div class="cell"><h4>Isolation</h4><p>Projects are namespaced per customer. One key can
+    never read another customer&rsquo;s projects, data, or usage.</p></div>
+    <div class="cell"><h4>Metering</h4><p><code class="inline">GET /usage</code> returns your
+    append-only log of every call. Default quotas: 8 projects, 24 training runs/day.</p></div>
+    <div class="cell"><h4>Your data</h4><p>Used only to train your mapper. Training targets are
+    the 27B&rsquo;s own answers — your gold labels never enter the weights.</p></div>
+  </div>
+</section>
+
+<section id="faq">
+  <h2>FAQ &amp; limits</h2>
+  <table>
+    <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+    <tbody>
+      <tr><td>Does it work without labels?</td><td>Yes. <code class="inline">reference</code> is only for your report. Training is self-distilled from the 27B.</td></tr>
+      <tr><td>What documents work best?</td><td>Long and domain-specific: contracts, papers, stories, transcripts, code. Short prompts gain little — the generic path already matches natives there.</td></tr>
+      <tr><td>Will it help on other tasks?</td><td>No — by design. The mapper is specialized to your task distribution. Use the generic engine for everything else.</td></tr>
+      <tr><td><span class="mono">cannot reserve exactly 100 items</span></td><td>Question counts per document are too uniform. Vary them, or change <code class="inline">test_size</code>.</td></tr>
+      <tr><td><span class="mono">group X has multiple contexts</span></td><td>The same <code class="inline">group_id</code> was used for two documents. Make group ids per-document.</td></tr>
+      <tr><td>Document length limits?</td><td>~32k tokens per document today. 100k+-token documents (full patient records) are not yet supported.</td></tr>
+    </tbody>
+  </table>
+  <a class="cta" href="https://calendly.com/hannah-trytrust/onetriangle">Book a demo ↗</a>
+</section>
+
+</main></div></div>
+
+<footer class="site">
+  <span>© 2026 OneTriangle</span>
+  <span class="mono" style="font-size:.75rem; letter-spacing:.1em; text-transform:uppercase">Novel inference, cheaper and faster</span>
+</footer>
 </body></html>
