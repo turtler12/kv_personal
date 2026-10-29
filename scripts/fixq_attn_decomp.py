@@ -122,6 +122,9 @@ def main() -> int:
     ap.add_argument("--shard", default="0/1", help="i/n: items at context rank r with r %% n == i")
     ap.add_argument("--pos", default="", help="explicit context ranks (overrides --shard)")
     ap.add_argument("--cont", type=int, default=128)
+    ap.add_argument("--native-chunk", type=int, default=4096,
+                    help="native prefill chunk; 4096 = the oracle's capture pieces (a long chunk whose length mod 8192 "
+                         "is in ~(4096, 5500] gives different tail keys)")
     ap.add_argument("--out", required=True, help="JSONL, one row per item (appended; done items skipped)")
     a = ap.parse_args()
 
@@ -216,7 +219,7 @@ def main() -> int:
         t0 = time.time()
         row: dict = {"id": iid, "rank": r, "ctx": n, "cont": c, "head": h0, "layers": {}, "audit": {}}
         with torch.inference_mode():
-            cache = rec.prefill(ps._ids(ids, rec.input_device), chunk=8192).cache
+            cache = rec.prefill(ps._ids(ids, rec.input_device), chunk=a.native_chunk).cache
             kpost = {i: cache.layers[i].keys[0, :, :n].float().clone() for i in layers}   # [G, n, d] native rotated
             grab.clear()
             on[0] = True
