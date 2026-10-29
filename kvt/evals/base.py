@@ -55,9 +55,10 @@ ORACLE_SEP = "+nat"
 """``map:<name>+nat<slots>``: the label of map ``name`` with ``native_slots`` (``JobConfig.oracle_native``)."""
 
 
-def oracle_label(label: str, slots: tuple[str, ...]) -> str:
-    """The label of mapped arm ``label`` with receiver ``slots`` taken native."""
-    return f"{label}{ORACLE_SEP}{''.join(slots)}"
+def oracle_label(label: str, slots: tuple[str, ...], mix: float | None = None) -> str:
+    """The label of mapped arm ``label`` with receiver ``slots`` taken native (``mix`` < 1: blended toward native,
+    ``...@<mix>``)."""
+    return f"{label}{ORACLE_SEP}{''.join(slots)}" + ("" if mix is None or mix == 1.0 else f"@{mix:g}")
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -78,6 +79,7 @@ class ArmId:
     control_key: str | None = None     # path only, not keyed
     source_backend: BackendId | None = None   # mapped: where the source prefills (None = hf); serving, not keyed
     native_slots: tuple[str, ...] | None = None   # mapped, experiment-only oracle: receiver slots taken native; keyed
+    native_mix: float | None = None   # oracle blend: slots = mapped + mix * (native - mapped); keyed unless None / 1.0
 
     def __post_init__(self) -> None:
         mapped = (self.source, self.map_digest, self.map_dtype, self.map_run_key)
@@ -92,6 +94,8 @@ class ArmId:
         if self.source_backend is not None and (self.kind != "mapped" or self.source_backend.kind == "openrouter"):
             ok = False
         if self.native_slots is not None and (self.kind != "mapped" or not self.native_slots):
+            ok = False
+        if self.native_mix is not None and (self.native_slots is None or not 0 < self.native_mix <= 1):
             ok = False
         if not ok or (allowed is not None and self.backend.kind not in allowed):
             raise ValueError(f"inconsistent ArmId {self}")

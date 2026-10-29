@@ -159,6 +159,8 @@ def arm_fields(arm: ArmId, models: Mapping[str, ModelSpec]) -> dict[str, object]
                                   "receiver": ident(arm.model), "map_dtype": arm.map_dtype, "native_head": True}
         if arm.native_slots is not None:   # experiment-only oracle; absent = every existing key unchanged
             out["native_slots"] = sorted(arm.native_slots)
+        if arm.native_mix is not None and arm.native_mix != 1.0:   # oracle blend; 1.0 = the plain oracle's key
+            out["native_mix"] = float(arm.native_mix)
         return out
     return {"kind": "control", "model": ident(arm.model), "ckpt": arm.ckpt_digest}
 

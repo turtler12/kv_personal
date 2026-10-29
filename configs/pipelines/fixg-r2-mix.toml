@@ -1,0 +1,29 @@
+# fixmaps-gemma round 2 (diagnostic): dose-response oracle on the canonical Gemma-4-E4B -> Gemma-4-31B map
+# sup1k_tad_nu4_p128_tok (run key b8437603d47f1de5). On the 31B's 10 global layers k_g = mapped + mix * (native -
+# mapped) (k_eq_v: K and V both move toward native); sliding k_sw / v_sw stay mapped. mix 0.5 and 0.75; the endpoints
+# exist: mix 0 = the canonical map rows 1990f8c611b643f6 (vLLM), mix 1 = natg dcfba7d3da504962 (HF, improve R6).
+# HF engine, the natg arm's protocol (improve-r6-gemma.toml). The plain map arm each job adds resolves to the existing
+# rows (0 steps). Never a deployable map: the oracle prefills the receiver over the context.
+evals = ["docmath"]
+think = ["on"]
+pass = "screen"
+screen_n = 20      # per bucket (0-16k / 16k-64k / 64k+): the 60 screen-20 items
+allow_paid = true   # plan check only (pair item walk reads the receiver endpoint); no native arm, 0 paid steps
+
+[[jobs]]
+pair = "gemma-4-e4b__gemma-4-31b"
+maps = ["sup1k_tad_nu4_p128_tok"]
+arms = ["map:sup1k_tad_nu4_p128_tok"]
+oracle_native = ["k_g"]
+oracle_mix = 0.5   # adds map:sup1k_tad_nu4_p128_tok+natk_g@0.5
+
+[[jobs]]
+pair = "gemma-4-e4b__gemma-4-31b"
+maps = ["sup1k_tad_nu4_p128_tok"]
+arms = ["map:sup1k_tad_nu4_p128_tok"]
+oracle_native = ["k_g"]
+oracle_mix = 0.75   # adds map:sup1k_tad_nu4_p128_tok+natk_g@0.75
+
+[speed]
+moments_device = "cpu"
+prefill_chunk = 8192

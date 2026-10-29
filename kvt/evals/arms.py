@@ -99,8 +99,9 @@ def resolve_arms(pair: PairConfig, job: JobConfig, spec: EvalSpec, *, maps: Mapp
                             source_backend=None if src.kind == "hf" else src)
                 if job.oracle_native:
                     out.setdefault(label, arm)
-                    label = oracle_label(label, job.oracle_native)
-                    arm = replace(arm, label=label, native_slots=tuple(job.oracle_native))
+                    mix = None if job.oracle_mix == 1.0 else float(job.oracle_mix)
+                    label = oracle_label(label, job.oracle_native, mix)
+                    arm = replace(arm, label=label, native_slots=tuple(job.oracle_native), native_mix=mix)
             else:
                 if name not in controls:
                     raise KeyError(f"{pair.name}: control {name!r} has no trained checkpoint")
@@ -151,6 +152,8 @@ class MappedPrefix:
     head: tuple[int, ...] | None = None
     native: tuple[str, ...] | None = None
     """Experiment-only oracle (``ArmId.native_slots``): these receiver slots come from the receiver's own prefill."""
+    mix: float | None = None
+    """Oracle blend (``ArmId.native_mix``): those slots = mapped + mix * (native - mapped); None = native."""
 
     @property
     def length(self) -> int:
@@ -163,7 +166,7 @@ class MappedPrefix:
         with torch.inference_mode():
             return mapped_prefix(self.source, receiver, self.slot_map, torch.tensor([self.ids], dtype=torch.long),
                                  map_dtype=MAP_DTYPES[self.map_dtype], head=self.head, source_chunk=src,
-                                 native=self.native)
+                                 native=self.native, mix=self.mix)
 
     def build_range(self, receiver: ModelAdapter, chunk: int | None = None) -> int:
         """Source tokens per :meth:`build` range: at most :data:`BUILD_RANGE` and the source's ``prefill_chunk``,
@@ -250,5 +253,5 @@ def prefix_provider(arm: ArmId, key: str, ids: tuple[int, ...], *, source: Model
         if head is None:
             raise ValueError(f"{arm.label}: a mapped prefix needs the receiver's head ids (D27; () = none)")
         return MappedPrefix(key=key, ids=ids, source=source, slot_map=slot_map, map_dtype=arm.map_dtype, head=head,
-                            native=arm.native_slots)
+                            native=arm.native_slots, mix=arm.native_mix)
     return NativePrefix(key=key, ids=ids)

@@ -1261,9 +1261,12 @@ class JobConfig(_Config):
     n_all: int | None = None
     oracle_native: tuple[str, ...] = ()   # experiment-only: each map arm also runs as map:<name>+nat<slots> with
                                           # these receiver slots from the receiver's own prefill (ArmId.native_slots)
+    oracle_mix: float = 1.0   # experiment-only: the oracle slots = mapped + mix * (native - mapped) (ArmId.native_mix)
 
     def _check(self) -> None:
         self._require(len(set(self.oracle_native)) == len(self.oracle_native), "oracle_native: no duplicates")
+        self._require(0 < self.oracle_mix <= 1 and (self.oracle_mix == 1.0 or bool(self.oracle_native)),
+                      "oracle_mix: 0 < mix <= 1, and only with oracle_native")
         for what, v in (("evals", self.evals), ("think", self.think), ("arms", self.arms)):
             self._require(bool(v) and len(set(v)) == len(v), f"{what}: non-empty, no duplicates")
         for arm in self.arms:

@@ -334,9 +334,18 @@ def native_ranges(receiver: ModelAdapter, ids: Tensor, *, chunk: int, names: Col
             receiver.record_inputs = False
 
 
-def _put_native(mapped: Slots, native: Slots) -> None:
+MIX_LOG_ITEMS = 6
+"""Oracle blend (``mix``): the first this many :func:`mapped_prefix` builds of a process log, per spliced layer,
+the realized ||blend - native|| / ||native|| and ||mapped - native|| / ||native|| (experiment diagnostics)."""
+_mix_logged = [0]
+
+
+def _put_native(mapped: Slots, native: Slots, mix: float | None = None,
+                err: dict[tuple[str, int], list[float]] | None = None) -> None:
     """Replace each mapped slot's rows by the receiver's native rows of the same range (a sliding slot keeps its
-    tail: the last rows); never in place."""
+    tail: the last rows); never in place. ``mix`` < 1 (experiment-only oracle blend): mapped + mix * (native -
+    mapped) instead, in float32. ``err`` accumulates per (slot, layer) the squared norms [blend - native, mapped -
+    native, native]."""
     for name, per_n in native.items():
         if name not in mapped:   # a tail slot keeps no rows of this range (``_kept_mapped``: sliding rows before the
             continue             # window), so there is nothing to replace
@@ -347,18 +356,48 @@ def _put_native(mapped: Slots, native: Slots) -> None:
             nat = per_n[i]
             if nat is None or int(nat.shape[1]) < int(x.shape[1]):
                 raise ValueError(f"native_slots: slot {name} layer {i} has no native rows for the mapped range")
-            per[i] = nat[:, int(nat.shape[1]) - int(x.shape[1]):].to(x.device, x.dtype)
+            tail = nat[:, int(nat.shape[1]) - int(x.shape[1]):].to(x.device, x.dtype)
+            if mix is None or mix == 1.0:
+                per[i] = tail
+            else:
+                xf, nf = x.float(), tail.float()
+                per[i] = (xf + mix * (nf - xf)).to(x.dtype)
+            if err is not None:
+                nf = tail.float()
+                acc = err.setdefault((name, i), [0.0, 0.0, 0.0])
+                acc[0] += float((per[i].float() - nf).pow(2).sum())
+                acc[1] += float((x.float() - nf).pow(2).sum())
+                acc[2] += float(nf.pow(2).sum())
+
+
+def _log_mix(err: dict[tuple[str, int], list[float]], mix: float | None, length: int) -> None:
+    """One line per spliced (slot, layer) and the layer means of the realized relative errors (``MIX_LOG_ITEMS``)."""
+    import sys
+
+    _mix_logged[0] += 1
+    rel = {k: ((a / c) ** 0.5 if c else float("nan"), (b / c) ** 0.5 if c else float("nan"))
+           for k, (a, b, c) in sorted(err.items())}
+    tag = f"[oracle_mix] item {_mix_logged[0]} mix {1.0 if mix is None else mix:g} T {length}"
+    for (name, i), (r_mix, r_map) in rel.items():
+        print(f"{tag} {name} L{i} rel_blend {r_mix:.4f} rel_map {r_map:.4f}", file=sys.stderr, flush=True)
+    if rel:
+        n = len(rel)
+        print(f"{tag} mean rel_blend {sum(v[0] for v in rel.values()) / n:.4f} "
+              f"rel_map {sum(v[1] for v in rel.values()) / n:.4f} layers {n}", file=sys.stderr, flush=True)
 
 
 def mapped_prefix(source: ModelAdapter, receiver: ModelAdapter, mapper: Mapper, ids: Tensor, *,
                   map_dtype: torch.dtype | None, cache_dtype: torch.dtype | None = None,
                   frozen: bool = False, head: Sequence[int] | None = None, source_chunk: int | None = None,
-                  map_chunk: int | None = None, native: Collection[str] | None = None) -> NativeCache:
+                  map_chunk: int | None = None, native: Collection[str] | None = None,
+                  mix: float | None = None) -> NativeCache:
     """Mapped receiver cache of unpadded ``ids`` [B, T] end to end (``head`` rows native). ``source_chunk`` streams
     the source prefill and the map range by range; equal to the one-prefill build up to float noise. ``native``
     (experiment-only oracle, streamed path only): these receiver slots come from the receiver's own prefill of
-    ``ids`` instead of the map."""
+    ``ids`` instead of the map; ``mix`` < 1 blends them: mapped + mix * (native - mapped)."""
     dtype = receiver.dtype if cache_dtype is None else cache_dtype
+    if mix is not None and not native:
+        raise ValueError("native_mix: a blend needs native slots")
     positions = torch.arange(ids.shape[1], dtype=torch.long)
     if native and (source_chunk is None or int(ids.shape[0]) != 1):
         raise ValueError("native_slots: only the streamed (source_chunk) build of one sequence splices native slots")
@@ -378,6 +417,8 @@ def mapped_prefix(source: ModelAdapter, receiver: ModelAdapter, mapper: Mapper, 
         """The kept mapped slots of each source range, head rows swapped in."""
         start = 0
         nat = native_ranges(receiver, ids, chunk=source_chunk, names=native) if native else None
+        err: dict[tuple[str, int], list[float]] | None = (
+            {} if nat is not None and _mix_logged[0] < MIX_LOG_ITEMS else None)
         for part in source.capture_chunks(ids, stride=1, chunk=source_chunk):
             m = int(next(x for per in part.values() for x in per if x is not None).shape[1])
             part = tokfeat.attach(part, source, ids, start=start, rows=m)
@@ -391,7 +432,7 @@ def mapped_prefix(source: ModelAdapter, receiver: ModelAdapter, mapper: Mapper, 
                 rows = int(next(x for per in got.values() for x in per if x is not None).shape[1])
                 if rows != m:
                     raise ValueError(f"native_slots: native piece of {rows} rows for a {m}-row source range")
-                _put_native(box[0], got)
+                _put_native(box[0], got, mix, err)
                 del got
             if heads[0] is not None and start < heads[0].length:
                 _put_head(box[0], heads, positions[start:start + m])
@@ -400,6 +441,8 @@ def mapped_prefix(source: ModelAdapter, receiver: ModelAdapter, mapper: Mapper, 
         if nat is not None:
             if next(nat, None) is not None:
                 raise ValueError("native_slots: the native capture has more pieces than the source")
+            if err is not None:
+                _log_mix(err, mix, total)
 
     stream = getattr(receiver, "from_slot_stream", None)
     if stream is not None and not frozen and not torch.is_grad_enabled():
