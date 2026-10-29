@@ -230,7 +230,9 @@ class MappedPrefix:
         if self.native:   # the oracle's receiver capture (its cache: windowed on sliding layers), the whole built
             # cache (build(), copied into a paged state's pages), plus one recorded piece
             nat = min(receiver.stream_bytes(self.length), receiver.cache_bytes(self.length))
-            held += 2 * nat + self.build_range(receiver) * sum(receiver.capture_bytes())
+            kept = receiver.dtype.itemsize * sum(s.width * len(s.layers) for s in receiver.cache.slots
+                                                 if s.name in self.native)   # the recorded piece keeps these slots
+            held += 2 * nat + self.build_range(receiver) * (kept + receiver.capture_bytes()[1])
         devs = [torch.device(d) for d in self.source.layer_devices]
         return {d: held * devs.count(d) // len(devs) for d in set(devs)}
 
