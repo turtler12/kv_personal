@@ -34,9 +34,11 @@ EFF_BATCH = 8
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--base", required=True)
+    ap.add_argument("--base", default="")
     ap.add_argument("--n", type=int, default=2)
     ap.add_argument("--reps", type=int, default=1)
+    ap.add_argument("--heldout", action="store_true", help="the --n longest HELD-OUT examples, terms only (no timing)")
+    ap.add_argument("--maps", default="", help="terms only: comma list of name=map.safetensors to score (no timing)")
     a = ap.parse_args()
 
     from kvt.config.schema import LossConfig, SpeedConfig
@@ -54,7 +56,7 @@ def main() -> int:
     print(json.dumps({"run_key": fi.run_key, "stats_key": fi.stats_key, "stage1_key": fi.stage1_key,
                       "terms": {k: str(v) for k, v in loss.terms.items()}}), flush=True)
     data = stage2_data(fi)
-    exs = sorted(data.train, key=lambda e: -len(e.prefix))[:a.n]
+    exs = sorted(data.heldout if a.heldout else data.train, key=lambda e: -len(e.prefix))[:a.n]
     t0 = time.time()
     src, tgt = Models(fi, SpeedConfig(), train=True, devices=("cuda:0",))()
     dev = torch.device(tgt.input_device)
@@ -66,6 +68,9 @@ def main() -> int:
     full = sorted(tgt.lay.full)
     print(json.dumps({"layers": {"traced": traced, "full_attention": full, "equal": traced == full}}), flush=True)
 
+    if a.maps:
+        return score_maps(a, src, tgt, dev, exs, unit := replace(loss, terms={k: replace(t, weight=1.0)
+                                                                              for k, t in loss.terms.items()}), m)
     base = SlotMap.load(Path(a.base)).to("cpu")
     slots = [s.name for s in tgt.cache.slots if s.trainable and s.name in base.target_slots()]
     torch.manual_seed(0)
@@ -134,6 +139,47 @@ def main() -> int:
     print(json.dumps({"finite": finite, "no_oom": no_oom, "layers_ok": traced == full, "W": W,
                       "verdict": "PASS" if ok else "FAIL"}), flush=True)
     return 0 if ok else 1
+
+
+def score_maps(a, src, tgt, dev, exs, unit, m) -> int:  # noqa: ANN001
+    """Per map: the KL and attn_out (weight 1) of each example, untrained adapter = the map itself."""
+    from kvt.maps.artifact import SlotMap
+    from kvt.maps.trainable import TrainableMap
+    from kvt.train.batching import PairObjective, Stage2Speed
+    from kvt.train.loss_terms import LOSS_TERMS
+    from kvt.train.teacher import TeacherCache
+
+    obj = PairObjective(src, tgt, TeacherCache(gpu_gb=8.0, host_gb=8.0, disk_dir=None, device=dev),
+                        teacher_topk=None, speed=Stage2Speed(recompute=False, src_cache_bytes=0), device=dev,
+                        memo_train=True)
+    for spec in a.maps.split(","):
+        name, path = spec.split("=", 1)
+        base = SlotMap.load(Path(path)).to("cpu")
+        slots = [s.name for s in tgt.cache.slots if s.trainable and s.name in base.target_slots()]
+        torch.manual_seed(0)
+        tm = TrainableMap(base, m.stage2.adapter, slots, device=dev, tp=None)
+        rows = []
+        for e in exs:
+            with torch.no_grad():
+                hidden, t_tr = obj._teacher_forward(e, unit)
+                teacher = obj._pack_teacher(e, hidden)
+                student, s_tr = obj.student([e], tm, map_dtype=None, heldout=False, cfg=unit)
+                student.trace, teacher.trace = obj._pack_traces(e, s_tr, t_tr)
+                r = {k: float(LOSS_TERMS[k].fn(t, student, teacher)[0]) for k, t in unit.terms.items()}
+                r["per_layer"] = {str(i): round(float(LOSS_TERMS["attn_out"].fn(
+                    replace(unit.terms["attn_out"], layer_every=1), _only(student, i), _only(teacher, i))[0]), 4)
+                    for i in sorted(s_tr.attn_out)}
+            rows.append(r)
+            del hidden, t_tr, teacher, student, s_tr
+            torch.cuda.empty_cache()
+        print(json.dumps({"map": name, "examples": [[len(e.prefix), len(e.cont)] for e in exs],
+                          "kl_mean": round(sum(r["kl"] for r in rows) / len(rows), 5),
+                          "attn_out_mean": round(sum(r["attn_out"] for r in rows) / len(rows), 5),
+                          "kl": [round(r["kl"], 4) for r in rows], "attn_out": [round(r["attn_out"], 4) for r in rows],
+                          "per_layer_mean": {k: round(sum(r["per_layer"][k] for r in rows) / len(rows), 4)
+                                             for k in rows[0]["per_layer"]}}), flush=True)
+        del tm
+    return 0
 
 
 def _only(side, i: int):  # noqa: ANN001, ANN202
