@@ -508,7 +508,7 @@ no retry, seed 0, loop stop, temp 1.0 / top_p .95 / top_k 64; pinned gemma-4-E4B
   after `_kept_mapped` in both build paths (one-shot `mapped_cache`, used by HF and `pieces`; streamed
   `mapped_prefix`, used by the vLLM export), i.e. before `_put_head`. RoPE is a rotation, so scaling RoPE-free k_g
   scales every q.k logit by tau; the derived v = v_norm(k_g / w) is scale-invariant, so values are unchanged.
-- CPU tests (tests/evals/test_oracle_native_keys.py, 22 pass): keys unchanged for vLLM canonical 1990f8c611b643f6,
+- CPU tests (tests/evals/test_oracle_native_keys.py, 18 pass): keys unchanged for vLLM canonical 1990f8c611b643f6,
   natg dcfba7d3da504962, R2 mixes 04eb2d80c142d20a / 0e1afe08efa9e6bf, R3 dir 7c7eed8b750b3eca / x1.5
   fa11df575b5609d4; gain keys distinct per tau; on a toy slot the gain scales only the named slot's mapped rows and
   leaves the head rows and other slots bitwise untouched; gain None / 1.0 is bitwise the map. The wider suites
@@ -564,12 +564,12 @@ sign. The HF x1.5 signal replicates on vLLM (+.133 here vs +.100 on HF). The dos
 n.s.) and stays below the receiver (-.133*).
 
 **Reading (P9/P10, GLM question).** H-scale holds in part: the canonical map's global-layer logits are too flat
-against the native sink/head rows (R3: sink mass .284 vs native .148), and a uniform gain of 1.25 recovers about 60%
-of the canonical-to-natg gap on docmath (natg .450, HF) with no native information. The peak sits at or below 1.25:
+against the native sink/head rows (R3: sink mass .284 vs native .148), and a uniform gain of 1.25 lifts docmath from .117 to .317 on
+vLLM with no native information (natg .450 is an HF row, so no gap share is claimed across engines). The peak sits at or below 1.25:
 R3's Step A put x1.25 at only +18% of the mass-on-native-top-8 gap and x1.5 at +54%, yet x1.25 scores at least as well
 on docmath, so that proxy overstates the benefit of sharper attention past ~1.25 (x2 over-concentrates on wrong
 positions). Direction remains the larger lever (R3 dir .400 HF, gain .317 here), so the gap that is left is the
-token-specific key direction. For the GLM question: a missing logit scale on top of a mostly-right direction is a
+token-specific key direction. For the GLM question (hypothesis, untested): a missing logit scale on top of a mostly-right direction is a
 cheap failure mode for a linear map fit by mean-error terms (MSE shrinks the predicted keys toward the mean, which
 flattens the logits); GLM's maps reach k NRMSE .155-.175, where that shrinkage is small.
 
