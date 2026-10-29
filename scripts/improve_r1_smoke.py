@@ -32,6 +32,8 @@ def main() -> int:
     ap.add_argument("--ref", required=True, help="receiver-native gsminf@on rows (continuation top-up)")
     ap.add_argument("--ids", default="", help="item ids (default: the shortest 0-16k and the shortest 64k+ item)")
     ap.add_argument("--cont", type=int, default=64)
+    ap.add_argument("--map", default="sup1k_s1_tok", help="map recipe (round 2: sup1k_s1_tok_attnnu8)")
+    ap.add_argument("--plain", action="store_true", help="only the plain mapped build (no native splices, no floors)")
     a = ap.parse_args()
 
     from kvt.config.schema import BackendId
@@ -43,11 +45,11 @@ def main() -> int:
     from kvt.fit import config_context, fit_inputs, map_ref
     from kvt.pipeline.steps import pair_items_of
 
-    ctx = config_context((PAIR,), ("sup1k_s1_tok",))
+    ctx = config_context((PAIR,), (a.map,))
     spec, pair = ctx.evals.evals["gsminf@on"], ctx.pairs[PAIR]
-    ref = map_ref(pair, fit_inputs(ctx, PAIR, "sup1k_s1_tok").run_key)
-    assert ref is not None, "sup1k_s1_tok not fitted"
-    arm = ArmId(kind="mapped", label="map:sup1k_s1_tok", model=pair.receiver, backend=BackendId(kind="hf"),
+    ref = map_ref(pair, fit_inputs(ctx, PAIR, a.map).run_key)
+    assert ref is not None, f"{a.map} not fitted"
+    arm = ArmId(kind="mapped", label=f"map:{a.map}", model=pair.receiver, backend=BackendId(kind="hf"),
                 source=pair.source, pair=PAIR, map_digest=ref[1], map_dtype=spec.map_dtype, map_run_key=ref[0])
     keep = set(pair_items_of(ctx, spec, PAIR, 20)[0])
     items = [it for it in eval_items(spec, bench(spec.bench), "eval", rules=ctx.rules) if it.id in keep]
@@ -84,6 +86,17 @@ def main() -> int:
             del nat
             torch.cuda.empty_cache()
             out = {}
+            if a.plain:
+                mp = MappedPrefix(key=f"{iid}|plain", ids=ids, source=loaded.source, slot_map=loaded.slot_map,
+                                  map_dtype=arm.map_dtype, head=head)
+                cache = mp.build(rec, 8192)
+                lq = ps.cont_logits(rec, cache, n, cont).float().cpu()
+                del cache
+                torch.cuda.empty_cache()
+                print(f"{iid} ctx {n} cont {len(cont)} ({time.time() - t:.0f}s): {a.map} KL(native||map)="
+                      f"{kl(ln, lq):.5f} top1 agree {float((lq.argmax(-1) == ln.argmax(-1)).float().mean()):.2f}",
+                      flush=True)
+                continue
             # floors: the native prefill in 4096-token chunks (the build's range size), and on short items the
             # swap probe's arm A path (to_slots -> unstreamed from_slots, identity map)
             nat2 = rec.prefill(ps._ids(ids, rec.input_device), chunk=4096).cache
@@ -110,6 +123,8 @@ def main() -> int:
               + " ".join(f"{k}={v:.5f}" for k, v in res.items())
               + f" | none vs none2 max|dlogit| {same:.2e} | top1 agree " + " ".join(f"{k}={v:.2f}" for k, v in top1.items())
               + f" -> {'PASS' if good else 'FAIL'}", flush=True)
+    if a.plain:
+        return 0
     print("SMOKE", "PASS" if ok else "FAIL")
     return 0 if ok else 1
 

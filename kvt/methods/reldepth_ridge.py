@@ -632,6 +632,9 @@ class ReldepthRidge:
         got = _restore_solve(cfg, ctx.ckpt)
         if got is None:
             s = _solve(cfg, ctx, every_choice=False)
+            sz = {k: _nbytes(m) for k, m in s.maps(ctx).items()}
+            s = _park(s, ctx, Path(ctx.ckpt.root) / PARK_DIR)   # a stopped held-out pass keeps the solve
+            _keep_solve(s, ctx.ckpt, sz)
         else:
             s = replace(got[0], keeps=tuple(dict.fromkeys([frozenset(), frozenset(got[0].auto)])))
             ctx.log(f"reldepth_ridge nu={cfg.nu}: solve restored from {s.parked}")
