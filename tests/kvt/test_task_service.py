@@ -117,3 +117,64 @@ def test_prepare_records_dataset_hash(tmp_path, monkeypatch):
     events = [r["event"] for r in service.usage(secret)]
     assert events == ["create_project", "prepare"]
     assert service.usage(secret)[-1]["dataset_hash"] == "abc123"
+
+
+def test_run_autopilot_chains_all_stages(tmp_path, monkeypatch):
+    service = TaskService(tmp_path / "svc")
+    secret, _ = service.issue_key("auto")
+    data = tmp_path / "in.jsonl"
+    write_jsonl(data, sample_rows(n=10, groups=5))
+
+    from kvt.task_sdk import TaskAdapterProject
+
+    calls = []
+    monkeypatch.setattr(TaskAdapterProject, "prepare",
+                        lambda self, **kw: (self._write_state("prepared"),
+                                            {"manifest": {"dataset_hash": "h"}, "taskdata": "t"})[1])
+
+    class Done:
+        def __init__(self, i): self.id = f"cmd{i}"; self.state = "succeeded"
+        def to_dict(self): return {"id": self.id, "state": self.state}
+
+    def fake_train(self, **kw):
+        self._write_state("trained")
+        return [Done(i) for i in range(5)]
+
+    monkeypatch.setattr(TaskAdapterProject, "train", fake_train)
+    stages = []
+    out = service.run(secret, project="auto-bot", data=data, generic_cfg=None,
+                      on_stage=stages.append)
+    assert stages == ["create", "prepare", "train", "package"]
+    assert out["train"] == {"commands": 5, "failed": []}
+    assert (tmp_path / "svc" / "customers" / "auto" / "projects" / "auto_bot").exists()
+    assert "package" in out
+    events = [r["event"] for r in service.usage(secret)]
+    assert events == ["create_project", "prepare", "train", "package", "run"]
+
+    # Idempotent: a second run resumes from packaged state without re-training.
+    stages2 = []
+    out2 = service.run(secret, project="auto-bot", data=data, generic_cfg=None,
+                       on_stage=stages2.append)
+    assert "train" not in out2 and stages2 == ["package"]
+
+
+def test_run_autopilot_surfaces_training_failure(tmp_path, monkeypatch):
+    service = TaskService(tmp_path / "svc")
+    secret, _ = service.issue_key("flaky")
+    data = tmp_path / "in.jsonl"
+    write_jsonl(data, sample_rows(n=10, groups=5))
+
+    from kvt.task_sdk import TaskAdapterProject
+
+    monkeypatch.setattr(TaskAdapterProject, "prepare",
+                        lambda self, **kw: (self._write_state("prepared"),
+                                            {"manifest": {"dataset_hash": "h"}, "taskdata": "t"})[1])
+
+    class Failed:
+        id, state = "fit:x", "failed"
+        def to_dict(self): return {"id": self.id, "state": self.state}
+
+    monkeypatch.setattr(TaskAdapterProject, "train",
+                        lambda self, **kw: (self._write_state("training-failed"), [Failed()])[1])
+    with pytest.raises(RuntimeError, match="re-run to resume"):
+        service.run(secret, project="p", data=data, generic_cfg=None)

@@ -3,6 +3,7 @@
 Endpoints (JSON in, JSON out; API key in the ``Authorization: Bearer`` header):
 
 - ``POST /v1/projects``                 {project, data_path | rows, variant?, prefill?, decode?}
+- ``POST /v1/projects/<p>/run``         {data_path | rows, test_size?, generic_cfg?, destination?}  (one-call autopilot)
 - ``POST /v1/projects/<p>/prepare``     {test_size?, seed?}
 - ``POST /v1/projects/<p>/train``       {}
 - ``POST /v1/projects/<p>/evaluate``    {generic_cfg, n?}
@@ -108,6 +109,21 @@ def make_handler(service: TaskService, *, device: str = "cuda:0") -> type[BaseHT
             if action == "prepare":
                 return {"prepared": service.prepare(key, project, test_size=int(body.get("test_size", 100)),
                                                     seed=int(body.get("seed", 0)))}
+            if action == "run":
+                data = body.get("data_path")
+                if not data and body.get("rows"):
+                    handle = tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False)
+                    with handle as stream:
+                        for row in body["rows"]:
+                            stream.write(json.dumps(row) + "\n")
+                    data = handle.name
+                if not data:
+                    raise ValueError("pass data_path or rows")
+                return {"run": service.run(key, project=project, data=data,
+                                           test_size=int(body.get("test_size", 100)),
+                                           seed=int(body.get("seed", 0)),
+                                           generic_cfg=body.get("generic_cfg"),
+                                           destination=body.get("destination"))}
             if action == "train":
                 results = service.train(key, project)
                 return {"train": [r.to_dict() for r in results]}

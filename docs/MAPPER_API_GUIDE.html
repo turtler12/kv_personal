@@ -85,7 +85,8 @@ footer.site { border-top: 1px solid var(--line); margin-top: 4rem; padding: 2rem
   <a href="#why">Why a fine-tuned mapper</a>
   <a href="#models">The models</a>
   <a href="#data">Your data, one file</a>
-  <a href="#quickstart">Quickstart: five calls</a>
+  <a href="#quickstart">Quickstart: one call</a>
+  <a href="#steps">Step by step</a>
   <a href="#results">Your benchmark report</a>
   <a href="#inference">Using your mapper</a>
   <a href="#security">Keys, quotas, privacy</a>
@@ -161,11 +162,24 @@ benchmark report against both models, a hosted endpoint, and a portable artifact
 </section>
 
 <section id="quickstart">
-  <h2>Quickstart: five calls</h2>
-  <p>Set your key once. Every call is shown as <span class="mono">curl</span>; the
-  <code class="inline">kvt task-service</code> CLI mirrors each one 1:1.</p>
+  <h2>Quickstart: one call</h2>
+  <p>The autopilot endpoint chains everything — validate, split, train, benchmark, package —
+  and resumes from wherever it left off if anything is interrupted:</p>
 <pre><code>export KVT_API_KEY=kvt_sk_...      <span class="c"># issued by us; shown once, revocable</span>
-BASE=https://api.onetriangle.ai/v1</code></pre>
+BASE=https://api.onetriangle.ai/v1
+
+curl -X POST $BASE/projects/support-bot/run -H "Authorization: Bearer $KVT_API_KEY" \\
+  -d '{"data_path": "/uploads/data.jsonl"}'
+<span class="c"># → {"run": {"train": {...}, "evaluation": {...}, "package": ".../package"}}</span></code></pre>
+  <p class="muted">CLI: <code class="inline">kvt task-service run --root &lt;svc&gt; --project support-bot --data data.jsonl</code>
+  — it prints each stage as it goes. Re-running after a failure resumes instead of restarting.
+  Prefer step-by-step control? The same five stages are individual calls below.</p>
+</section>
+
+<section id="steps">
+  <h2>Or step by step: five calls</h2>
+  <p>Every stage is also an individual call, useful when you want to inspect the split or the
+  report before continuing.</p>
   <div class="steps">
     <div class="step"><div class="n">1</div><div class="b">
       <h3>Create a project from your data</h3>

@@ -236,3 +236,52 @@ class TaskService:
     def status(self, api_key: str, project: str) -> dict[str, Any]:
         key = self.authenticate(api_key)
         return self._open(key, project).status()
+
+    def run(self, api_key: str, *, project: str, data: str | Path, test_size: int = 100,
+            seed: int = 0, generic_cfg: str | None = None, evaluate: bool = True,
+            destination: str | Path | None = None, resume: bool = True,
+            on_stage: Any = None, **create_kwargs: Any) -> dict[str, Any]:
+        """One-call autopilot: data in, trained + benchmarked + packaged mapper out.
+
+        Chains create -> prepare -> train -> evaluate -> package, resuming from
+        whatever stage an existing project already reached (idempotent: re-running
+        after a failure continues instead of restarting). ``on_stage(name)`` is an
+        optional progress callback. ``evaluate=False`` or ``generic_cfg=None`` skips
+        the four-arm benchmark (the mapper is still validated by early stopping).
+        """
+
+        key = self.authenticate(api_key)
+        slug = _slug(project)
+        notify = on_stage if callable(on_stage) else (lambda stage: None)
+        root = self._customer_projects(key) / slug
+        out: dict[str, Any] = {"project": slug}
+
+        if not (root / "project-state.json").exists():
+            notify("create")
+            self.create_project(api_key, project=project, data=data, **create_kwargs)
+        stage = self._open(key, project)._state().get("stage", "created")
+
+        if stage in ("created", "ingested"):
+            notify("prepare")
+            out["prepare"] = self.prepare(api_key, project, test_size=test_size, seed=seed)
+            stage = "prepared"
+
+        if stage in ("prepared", "planned", "training-failed"):
+            notify("train")
+            results = self.train(api_key, project, resume=resume)
+            failed = [r.id for r in results if getattr(r, "state", "") == "failed"]
+            out["train"] = {"commands": len(results), "failed": failed}
+            if failed:
+                raise RuntimeError(f"training failed at {failed}; re-run to resume")
+            stage = "trained"
+
+        if evaluate and generic_cfg is not None and stage in ("trained",):
+            notify("evaluate")
+            report = self.evaluate(api_key, project, generic_cfg=generic_cfg)
+            out["evaluation"] = report.to_dict(include_predictions=False)
+            stage = "evaluated"
+
+        notify("package")
+        out["package"] = str(self.package(api_key, project, destination))
+        self._record_usage(key, "run", project=slug, final_stage=stage)
+        return out

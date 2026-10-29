@@ -242,24 +242,26 @@ def build_parser() -> argparse.ArgumentParser:
     p = service_sub.add_parser("revoke-key")
     p.add_argument("--root", required=True)
     p.add_argument("--key-id", required=True)
-    for action in ("create-project", "prepare", "train", "evaluate", "package", "status", "usage", "generate"):
+    for action in ("create-project", "prepare", "train", "evaluate", "package", "status", "usage", "generate", "run"):
         p = service_sub.add_parser(action)
         p.add_argument("--root", required=True)
         p.add_argument("--api-key", default=None, help="default: $KVT_API_KEY")
         if action != "usage":
             p.add_argument("--project", required=True)
-        if action == "create-project":
+        if action in ("create-project", "run"):
             p.add_argument("--data", required=True)
             p.add_argument("--variant", choices=["B0", "B1", "B2", "B3", "B4"], default="B0")
             p.add_argument("--prefill", default="1.7B")
             p.add_argument("--decode", default="8B")
-        if action == "prepare":
+        if action in ("prepare", "run"):
             p.add_argument("--test-size", type=int, default=100)
             p.add_argument("--seed", type=int, default=0)
         if action == "evaluate":
             p.add_argument("--generic-cfg", required=True)
             p.add_argument("--n", type=int, default=100)
-        if action == "package":
+        if action == "run":
+            p.add_argument("--generic-cfg", default=None, help="generic mapper for the 4-arm report; omit to skip")
+        if action in ("package", "run"):
             p.add_argument("--destination", default=None)
         if action == "generate":
             p.add_argument("--context", required=True)
@@ -424,7 +426,13 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps({"revoked": args.key_id}))
             return 0
         api_key = args.api_key or os.environ.get("KVT_API_KEY", "")
-        if args.service_action == "usage":
+        if args.service_action == "run":
+            result: Any = service.run(api_key, project=args.project, data=args.data,
+                                      test_size=args.test_size, seed=args.seed,
+                                      generic_cfg=args.generic_cfg, destination=args.destination,
+                                      variant=args.variant, prefill=args.prefill, decode=args.decode,
+                                      on_stage=lambda s: print(f"[run] {s}", flush=True))
+        elif args.service_action == "usage":
             result: Any = service.usage(api_key)
         elif args.service_action == "create-project":
             result = service.create_project(api_key, project=args.project, data=args.data,

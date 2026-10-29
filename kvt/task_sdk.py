@@ -410,7 +410,7 @@ class TaskAdapterProject:
         else:
             try:
                 artifact = self.mapper_artifact()
-            except (FileNotFoundError, KeyError, TypeError, ValueError):
+            except (FileNotFoundError, KeyError, TypeError, ValueError, ModuleNotFoundError):
                 manifest["mapper"] = None
             else:
                 target = destination / "mapper.safetensors"
