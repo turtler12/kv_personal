@@ -597,9 +597,12 @@ def _choose(s: Solved, got: dict[str, Heldout], ctx: Stage1Context
     slots = tuple(s.name for s in ctx.tgt_cache.mapped_slots)
     rec = dict(s.rec)
     chosen = {sl: s.cfg.intercept_for(sl) for sl in slots}
-    if not s.auto:
+    if not s.auto or not got.get(_name(s, frozenset()), Heldout()).sums:   # no held-out docs scored: no intercept
         final = got.get(_name(s, frozenset()))
         keep: frozenset[str] = frozenset()
+        if s.auto:
+            rec["intercept_unscored"] = "no held-out docs scored ($KVT_HELDOUT_DOCS=0): auto -> none"
+            chosen.update({sl: "none" for sl in s.auto})
     else:
         none, fit = got[_name(s, frozenset())], got[_name(s, frozenset(s.auto))]
         per = {"none": none.nrmse(), "fit": fit.nrmse()}
@@ -611,7 +614,7 @@ def _choose(s: Solved, got: dict[str, Heldout], ctx: Stage1Context
         for sl in s.auto:
             chosen[sl] = "fit" if sl in keep else "none"
         rec["nrmse_auto"] = {sl: {"none": per["none"][sl], "fit": per["fit"][sl]} for sl in s.auto}
-    if final is not None:
+    if final is not None and final.sums:
         rec["nrmse"] = final.nrmse()
     rec["intercept"] = chosen
     rec.update(_train_nrmse(s, chosen))
