@@ -481,7 +481,7 @@ def cmd_train(a) -> int:  # noqa: ANN001
     up_f = U / std[:, :, None]
     b1_f = B1[:, 0] - torch.einsum("sf,sfh->sh", mean / std, U)
     torch.save({"slots": slots, "up": up_f.cpu(), "b1": b1_f.cpu(), "mid": M.cpu(), "b2": B2[:, 0].cpu(),
-                "down": Dn.cpu()}, ROOT / f"mlp_g{a.group}.pt")
+                "down": Dn.cpu()}, ROOT / f"mlp_g{a.group}{a.tag}.pt")
     # check the fold on a few es rows
     with torch.no_grad():
         idx = torch.arange(0, min(2048, nes), device=dev)
@@ -492,7 +492,7 @@ def cmd_train(a) -> int:  # noqa: ANN001
         a2 = F.gelu(torch.baddbmm(b1_f[:, None], X, up_f))
         y2 = torch.bmm(F.gelu(torch.baddbmm(B2, a2, M)), Dn)
         rec["fold_rel_err"] = float((y1 - y2).norm() / y1.norm().clamp(min=1e-30))
-    (ROOT / f"train_g{a.group}.json").write_text(json.dumps(rec, indent=1, default=str))
+    (ROOT / f"train_g{a.group}{a.tag}.json").write_text(json.dumps(rec, indent=1, default=str))
     del up, b1, mid, b2, down, best, opt, params, U, B1, M, B2, Dn
     torch.cuda.empty_cache()
     if not a.no_linear:
@@ -503,7 +503,7 @@ def cmd_train(a) -> int:  # noqa: ANN001
         except Exception as e:  # noqa: BLE001 - side column only
             rec["linear"] = {"error": repr(e)}
             log(f"linear refit failed: {e!r}")
-        (ROOT / f"train_g{a.group}.json").write_text(json.dumps(rec, indent=1, default=str))
+        (ROOT / f"train_g{a.group}{a.tag}.json").write_text(json.dumps(rec, indent=1, default=str))
     log(f"group {a.group} done: {step} steps, best es centered nrmse mean {float(best_es.sqrt().mean()):.4f}, "
         f"fold rel err {rec['fold_rel_err']:.1e}; {time.time() - t0:.0f}s total")
     return 0
@@ -526,10 +526,10 @@ def cmd_write(a) -> int:  # noqa: ANN001
     w = {}
     recs = []
     for g in (0, 1):
-        d = torch.load(ROOT / f"mlp_g{g}.pt")
+        d = torch.load(ROOT / f"mlp_g{g}{a.tag}.pt")
         for j, (l, s) in enumerate(d["slots"]):
             w[(int(l), str(s))] = {k: d[k][j] for k in ("up", "b1", "mid", "b2", "down")}
-        recs.append(json.loads((ROOT / f"train_g{g}.json").read_text()))
+        recs.append(json.loads((ROOT / f"train_g{g}{a.tag}.json").read_text()))
     assert len(w) == 32
 
     def r16(t: torch.Tensor) -> torch.Tensor:
@@ -620,7 +620,9 @@ def main() -> int:
     t.add_argument("--patience", type=int, default=3)
     t.add_argument("--max-minutes", type=float, default=45)
     t.add_argument("--no-linear", action="store_true")
-    sub.add_parser("write")
+    t.add_argument("--tag", default="", help="suffix of the saved weights / record (kept side by side)")
+    w = sub.add_parser("write")
+    w.add_argument("--tag", default="", help="which trained run to write")
     a = ap.parse_args()
     return {"capture": cmd_capture, "smoke": cmd_smoke, "train": cmd_train, "write": cmd_write}[a.cmd](a)
 
