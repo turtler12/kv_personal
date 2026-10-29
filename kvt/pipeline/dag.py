@@ -842,8 +842,12 @@ class _Builder:
                 if arm.source_backend is not None:   # likewise
                     args["source_backend"] = arm.source_backend.spec_str()
                 if arm.kind == "mapped":
-                    out = self.result_out(spec, "eval", {"kind": "mapped", "map": self.fit_out(pair, pair.maps[name]),
-                                                         "map_dtype": spec.map_dtype, "native_head": True}, tgt)
+                    planned_arm: dict[str, object] = {"kind": "mapped", "map": self.fit_out(pair, pair.maps[name]),
+                                                      "map_dtype": spec.map_dtype, "native_head": True}
+                    if arm.native_slots is not None:   # experiment-only oracle (keyed only when set)
+                        planned_arm["native_slots"] = sorted(arm.native_slots)
+                        args["native_slots"] = list(arm.native_slots)
+                    out = self.result_out(spec, "eval", planned_arm, tgt)
                     args["tokens"], res = self.eval_size(kind, segs, spec, arm, n, pair)
                     loads = (src.name, tgt.name)
                     deps = [fits[name]]

@@ -1217,8 +1217,11 @@ class JobConfig(_Config):
     prefixes: Literal["live", "exported"] | None = field(default=None, metadata=KEY_NEUTRAL)   # None = the pair's
     n: Mapping[str, int] = field(default_factory=FrozenMap)
     n_all: int | None = None
+    oracle_native: tuple[str, ...] = ()   # experiment-only: each map arm also runs as map:<name>+nat<slots> with
+                                          # these receiver slots from the receiver's own prefill (ArmId.native_slots)
 
     def _check(self) -> None:
+        self._require(len(set(self.oracle_native)) == len(self.oracle_native), "oracle_native: no duplicates")
         for what, v in (("evals", self.evals), ("think", self.think), ("arms", self.arms)):
             self._require(bool(v) and len(set(v)) == len(v), f"{what}: non-empty, no duplicates")
         for arm in self.arms:

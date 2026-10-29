@@ -460,16 +460,20 @@ class EvalBody(_Body):
         assert pair is not None
         hf = BackendId(kind="hf")
         if kind == "map":
+            from kvt.evals.base import ORACLE_SEP
             from kvt.fit import fit_inputs, map_ref
 
+            if "native_slots" in a:   # experiment-only oracle arm map:<name>+nat<slots>
+                name = name.rsplit(ORACLE_SEP, 1)[0]
             ref = map_ref(pair, fit_inputs(ctx, pair.name, name).run_key)
             if ref is None:
                 return None
             backend = ctx.backend(str(a.get("backend", "hf")))
             src = ctx.backend(str(a["source_backend"])) if "source_backend" in a else None
+            nat = tuple(str(x) for x in a["native_slots"]) if "native_slots" in a else None   # type: ignore[union-attr]
             return ArmId(kind="mapped", label=label, model=pair.receiver, backend=backend, source=pair.source,
                          pair=pair.name, map_digest=ref[1], map_dtype=self.spec.map_dtype, map_run_key=ref[0],
-                         source_backend=src)
+                         source_backend=src, native_slots=nat)
         import json
 
         from kvt import paths

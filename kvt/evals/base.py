@@ -51,6 +51,15 @@ class ArmRef:
         return self.label(self.name)
 
 
+ORACLE_SEP = "+nat"
+"""``map:<name>+nat<slots>``: the label of map ``name`` with ``native_slots`` (``JobConfig.oracle_native``)."""
+
+
+def oracle_label(label: str, slots: tuple[str, ...]) -> str:
+    """The label of mapped arm ``label`` with receiver ``slots`` taken native."""
+    return f"{label}{ORACLE_SEP}{''.join(slots)}"
+
+
 @dataclass(frozen=True, kw_only=True)
 class ArmId:
     """A resolved arm (keyed by ``kvt.config.keys.arm_fields``); ``label``, ``pair`` and the run / control keys only
@@ -68,6 +77,7 @@ class ArmId:
     ckpt_digest: str | None = None
     control_key: str | None = None     # path only, not keyed
     source_backend: BackendId | None = None   # mapped: where the source prefills (None = hf); serving, not keyed
+    native_slots: tuple[str, ...] | None = None   # mapped, experiment-only oracle: receiver slots taken native; keyed
 
     def __post_init__(self) -> None:
         mapped = (self.source, self.map_digest, self.map_dtype, self.map_run_key)
@@ -81,13 +91,16 @@ class ArmId:
         allowed = {"mapped": ("hf", "vllm"), "control": ("hf",)}.get(self.kind)
         if self.source_backend is not None and (self.kind != "mapped" or self.source_backend.kind == "openrouter"):
             ok = False
+        if self.native_slots is not None and (self.kind != "mapped" or not self.native_slots):
+            ok = False
         if not ok or (allowed is not None and self.backend.kind not in allowed):
             raise ValueError(f"inconsistent ArmId {self}")
 
     @property
     def entry(self) -> str:
-        """The arm's label without the kind."""
-        return ArmRef.parse(self.label).name
+        """The arm's label without the kind (and without an oracle's ``+nat...`` suffix)."""
+        name = ArmRef.parse(self.label).name
+        return name.rsplit(ORACLE_SEP, 1)[0] if self.native_slots else name
 
     def path_segment(self) -> str:
         """``native/<model>`` (native and qonly), ``mapped/<pair>``, ``control/<pair>``."""

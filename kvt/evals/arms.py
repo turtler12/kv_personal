@@ -8,7 +8,7 @@ native (docs/CANONICAL_RECIPE.md section 2).
 from __future__ import annotations
 
 from collections.abc import Iterator, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import torch
 from torch import Tensor
@@ -24,7 +24,7 @@ from kvt.config.schema import (
     VllmServer,
 )
 from kvt.config.validate import job_natives, scope_evals
-from kvt.evals.base import ArmId, ArmRef
+from kvt.evals.base import ArmId, ArmRef, oracle_label
 from kvt.maps import tokfeat
 from kvt.maps.artifact import SlotMap
 from kvt.maps.bridge import head_rows, mapped_cache, mapped_prefix
@@ -97,6 +97,10 @@ def resolve_arms(pair: PairConfig, job: JobConfig, spec: EvalSpec, *, maps: Mapp
                             source=pair.source, pair=pair.name, map_digest=maps[name].digest,
                             map_dtype=spec.map_dtype, map_run_key=maps[name].key,
                             source_backend=None if src.kind == "hf" else src)
+                if job.oracle_native:
+                    out.setdefault(label, arm)
+                    label = oracle_label(label, job.oracle_native)
+                    arm = replace(arm, label=label, native_slots=tuple(job.oracle_native))
             else:
                 if name not in controls:
                     raise KeyError(f"{pair.name}: control {name!r} has no trained checkpoint")
@@ -145,6 +149,8 @@ class MappedPrefix:
     slot_map: SlotMap
     map_dtype: MapDtype
     head: tuple[int, ...] | None = None
+    native: tuple[str, ...] | None = None
+    """Experiment-only oracle (``ArmId.native_slots``): these receiver slots come from the receiver's own prefill."""
 
     @property
     def length(self) -> int:
@@ -153,10 +159,11 @@ class MappedPrefix:
     def build(self, receiver: ModelAdapter, chunk: int | None = None) -> NativeCache:
         """The whole mapped cache, built in :meth:`build_range` source ranges mapped in one application each; equal
         to a one-prefill build up to float noise."""
-        src = None if chunk is None else self.build_range(receiver, chunk)
+        src = None if chunk is None and not self.native else self.build_range(receiver, chunk)
         with torch.inference_mode():
             return mapped_prefix(self.source, receiver, self.slot_map, torch.tensor([self.ids], dtype=torch.long),
-                                 map_dtype=MAP_DTYPES[self.map_dtype], head=self.head, source_chunk=src)
+                                 map_dtype=MAP_DTYPES[self.map_dtype], head=self.head, source_chunk=src,
+                                 native=self.native)
 
     def build_range(self, receiver: ModelAdapter, chunk: int | None = None) -> int:
         """Source tokens per :meth:`build` range: at most :data:`BUILD_RANGE` and the source's ``prefill_chunk``,
@@ -197,6 +204,8 @@ class MappedPrefix:
     def pieces(self, receiver: ModelAdapter, chunk: int) -> Iterator[NativeCache]:
         """Mapped cache of consecutive token ranges within a ``chunk``-token receiver forward's memory; equals
         :meth:`build` up to float noise. Runs under the caller's grad mode."""
+        if self.native:
+            raise ValueError("native_slots: the pieces() build does not splice native slots (build() does)")
         src, _ = self._sizes(receiver, chunk)
         dtype = MAP_DTYPES[self.map_dtype]
         ids = torch.tensor([self.ids], dtype=torch.long, device=self.source.input_device)
@@ -218,6 +227,8 @@ class MappedPrefix:
         held = self.source.stream_bytes(self.length)
         if not getattr(receiver, "paged_decode", False):
             held += self.build_range(receiver) * self.range_bytes(receiver)
+        if self.native:   # the oracle's receiver capture: its cache plus one recorded piece
+            held += receiver.stream_bytes(self.length) + self.build_range(receiver) * sum(receiver.capture_bytes())
         devs = [torch.device(d) for d in self.source.layer_devices]
         return {d: held * devs.count(d) // len(devs) for d in set(devs)}
 
@@ -231,5 +242,6 @@ def prefix_provider(arm: ArmId, key: str, ids: tuple[int, ...], *, source: Model
             raise ValueError(f"{arm.label}: a mapped prefix needs the source adapter and the map")
         if head is None:
             raise ValueError(f"{arm.label}: a mapped prefix needs the receiver's head ids (D27; () = none)")
-        return MappedPrefix(key=key, ids=ids, source=source, slot_map=slot_map, map_dtype=arm.map_dtype, head=head)
+        return MappedPrefix(key=key, ids=ids, source=source, slot_map=slot_map, map_dtype=arm.map_dtype, head=head,
+                            native=arm.native_slots)
     return NativePrefix(key=key, ids=ids)

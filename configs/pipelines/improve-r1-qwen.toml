@@ -1,0 +1,22 @@
+# Improve round 1 (diagnostic): Qwen3.5-4B -> Qwen3.8-27B attention-vs-DeltaNet oracle on gsminf@on.
+# Two arms on the same items: the canonical stage-1-only map sup1k_s1_tok, and the same map with the receiver's 16
+# attention layers' k / v taken from the receiver's own prefill of the context (oracle_native; DeltaNet q_pre / k_pre /
+# v_pre / a / b stay mapped). The oracle prefills the receiver over the context: never a deployable map.
+# Natives and the canonical s2 rows are reused from reason4-qwen3.5-4b-q38 (screen 20 per bucket nests in its 50).
+evals = ["gsminf"]
+think = ["on"]
+pass = "screen"
+screen_n = 20      # per bucket (0-16k / 16k-64k / 64k+)
+allow_paid = false
+
+[[jobs]]
+pair = "qwen3.5-4b__qwen3.8-27b"
+maps = ["sup1k_s1_tok"]
+arms = ["map:sup1k_s1_tok"]
+oracle_native = ["k", "v"]   # adds map:sup1k_s1_tok+natkv
+
+[speed]
+moments_device = "cpu"
+prefill_chunk = 8192
+moments_checkpoint_docs = 1000
+moments_batch_docs = 8
