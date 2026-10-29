@@ -877,7 +877,8 @@ class ReconMlpConfig(_Config):
     """After stage 2, a residual MLP ``x -> act(act(x up + b1) mid + b2) down`` (last layer zero-init) on the slot maps
     of ``layers`` with W frozen, trained offline on pure slot-reconstruction MSE vs the receiver's native slots
     (``scripts/fixq_recon_mlp.py``). ``docs``: "bench" = long eval-split prompts of ``bench`` (no screen item);
-    "stage1" = the map's own stage-1 DocSet (train docs fit, select docs early-stop; ``bench`` unused)."""
+    "stage1" = the map's own stage-1 DocSet (train docs fit, select docs early-stop; ``bench`` unused).
+    ``hidden`` 0 = no MLP: the closed-form ridge refit toward W, W + dW, on the same rows."""
 
     layers: Literal["attn"] = "attn"
     hidden: int = 4096
@@ -894,7 +895,7 @@ class ReconMlpConfig(_Config):
     seed: int = 1
 
     def _check(self) -> None:
-        self._require(self.hidden >= 1 and self.depth in (1, 2) and self.n_train_items >= 1 and self.n_es_items >= 1
+        self._require(self.hidden >= 0 and self.depth in (1, 2) and self.n_train_items >= 1 and self.n_es_items >= 1
                       and 0 < self.row_frac <= 1 and 0 < self.es_row_frac <= 1 and self.lr > 0 and self.batch >= 1 and self.epochs_max >= 1,
                       f"bad recon_mlp {self}")
 

@@ -45,6 +45,7 @@ ROW_FRAC = 0.25
 ES_ROW_FRAC: float | None = None          # bench: early-stop items whole
 DOCS = "bench"
 NEW_G = "sup1k_s2_tok_rmlp16g"
+NEW_LIN_G = "sup1k_s2_tok_rlin16g"
 N_DOCS_G = (200, 32)
 CHUNK = 4096
 LAYER_BANDS = {"3-27": range(3, 28), "31-55": range(31, 56), "59-63": range(59, 64)}
@@ -571,7 +572,7 @@ def cmd_write(a) -> int:  # noqa: ANN001
 
     ctx = config_context((PAIR,), (BASE, NEW))
     rmc = fit_inputs(ctx, PAIR, NEW).method.stage2.recon_mlp
-    assert rmc is not None and rmc.docs == DOCS, (rmc, DOCS)
+    assert rmc is not None and rmc.docs == DOCS and (rmc.hidden == 0) == a.linear, (rmc, DOCS, a.linear)
     pair = ctx.pairs[PAIR]
     fb, fn = fit_inputs(ctx, PAIR, BASE), fit_inputs(ctx, PAIR, NEW)
     rkey = fn.run_key
@@ -580,9 +581,10 @@ def cmd_write(a) -> int:  # noqa: ANN001
     w = {}
     recs = []
     for g in (0, 1):
-        d = torch.load(ROOT / f"mlp_g{g}{a.tag}.pt")
+        d = torch.load(ROOT / f"{'lin' if a.linear else 'mlp'}_g{g}{a.tag}.pt")
         for j, (l, s) in enumerate(d["slots"]):
-            w[(int(l), str(s))] = {k: d[k][j] for k in ("up", "b1", "mid", "b2", "down")}
+            w[(int(l), str(s))] = ({"dW": d["dW"][j]} if a.linear else
+                                   {k: d[k][j] for k in ("up", "b1", "mid", "b2", "down")})
         recs.append(json.loads((ROOT / f"train_g{g}{a.tag}.json").read_text()))
     assert len(w) == 32
 
@@ -592,7 +594,9 @@ def cmd_write(a) -> int:  # noqa: ANN001
     layers, macs_mlp, params_mlp = [], 0, 0
     for m in base.layers:
         key = (m.target_layer, m.target_slot)
-        if key in w:
+        if key in w and a.linear:   # W = W0 + dW (closed-form ridge refit toward W0), no MLP
+            layers.append(replace(m, W=(m.W.float() + w[key]["dW"].float()).contiguous()))
+        elif key in w:
             t = w[key]
             mlp = MlpResidual(up=r16(t["up"]), b1=r16(t["b1"]), down=r16(t["down"]), activation="gelu_erf",
                               mid=r16(t["mid"]), b2=r16(t["b2"]))
@@ -605,6 +609,8 @@ def cmd_write(a) -> int:  # noqa: ANN001
     for m0, m1 in zip(base.layers, new.layers):
         if (m0.target_layer, m0.target_slot) not in w:
             assert m1 is m0 and m1.mlp is None
+        elif a.linear:
+            assert m1.mlp is None and m1.x_mean is None and m1.y_mean is None and not torch.equal(m1.W, m0.W)
         else:
             assert torch.equal(m1.W, m0.W) and m1.x_mean is None and m1.y_mean is None
     macs_map = sum(int(m.W.numel()) for m in base.layers)
@@ -622,7 +628,8 @@ def cmd_write(a) -> int:  # noqa: ANN001
         "recon_mlp": {
             "base": {"map": BASE, "run_key": fb.run_key, "digest": bdig,
                      "note": "W0 = s2's W on the 32 attention slots (frozen); every other slot bit-identical"},
-            "slots": [[l, s] for l, s in sorted(w)], "hidden": recs[0]["hidden"], "depth": 2,
+            "slots": [[l, s] for l, s in sorted(w)], "hidden": 0 if a.linear else recs[0]["hidden"],
+            "depth": 0 if a.linear else 2, "kind": "linear ridge refit W0 + dW" if a.linear else "mlp",
             "activation": "gelu_erf", "params": params_mlp, "macs_per_token_mlp": macs_mlp,
             "macs_per_token_base_map": macs_map,
             "train_items": [i["id"] for i in items["items"] if i["split"] == "train"],
@@ -642,14 +649,17 @@ def cmd_write(a) -> int:  # noqa: ANN001
     same = 0
     for m0, m1 in zip(base.layers, back.layers):
         assert (m0.target_layer, m0.target_slot) == (m1.target_layer, m1.target_slot)
-        if (m0.target_layer, m0.target_slot) in w:
+        if (m0.target_layer, m0.target_slot) in w and a.linear:
+            assert m1.mlp is None and torch.equal(m1.W, (m0.W.float() + w[(m0.target_layer, m0.target_slot)]["dW"]))
+        elif (m0.target_layer, m0.target_slot) in w:
             assert torch.equal(m0.W, m1.W) and m1.mlp is not None and m1.mlp.depth == 2
         else:
             assert m1.mlp is None and set(m0.tensors()) == set(m1.tensors())
             assert all(torch.equal(m0.tensors()[k], m1.tensors()[k]) for k in m0.tensors())
             same += 1
     record["recon_mlp"]["identical_other_slots"] = same
-    log(f"reloaded: digest ok; {same} other slot maps bit-identical to s2; 32 W0 identical")
+    log(f"reloaded: digest ok; {same} other slot maps bit-identical to s2; 32 attention slots "
+        f"{'W0 + dW' if a.linear else 'W0 identical + MLP'}")
     atomic.write_json_atomic(out_rec, record)
     log(f"wrote {NEW} run key {rkey} digest {digest} in {time.time() - t0:.0f}s; MLP params {params_mlp / 1e9:.2f} B, "
         f"MACs/token MLP {macs_mlp / 1e9:.2f} G vs base map {macs_map / 1e9:.2f} G")
@@ -680,12 +690,16 @@ def main() -> int:
     t.add_argument("--tag", default="", help="suffix of the saved weights / record (kept side by side)")
     w = sub.add_parser("write")
     w.add_argument("--tag", default="", help="which trained run to write")
+    w.add_argument("--linear", action="store_true", help="write the ridge refit (lin_g<g>.pt) as the linear map")
     a = ap.parse_args()
     if a.docs == "stage1":
         global ROOT, CAP, NEW, ES_ROW_FRAC, DOCS
         DOCS, NEW, ES_ROW_FRAC = "stage1", NEW_G, ROW_FRAC
         ROOT = Path("/root/kvt/fixq/r5g/rmlp")
         CAP = ROOT / "cap"
+    if getattr(a, "linear", False):
+        assert DOCS == "stage1"
+        NEW = NEW_LIN_G
     log(f"docs {DOCS}: root {ROOT}, map {NEW}, train row frac {ROW_FRAC}, es row frac {ES_ROW_FRAC}")
     return {"capture": cmd_capture, "smoke": cmd_smoke, "train": cmd_train, "write": cmd_write}[a.cmd](a)
 

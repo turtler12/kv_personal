@@ -84,6 +84,9 @@ def test_old_run_keys_unchanged(monkeypatch: pytest.MonkeyPatch) -> None:
     assert rm is not None and rm.docs == "stage1" and rm.es_row_frac == 0.25
     assert (rm.n_train_items, rm.n_es_items) == (200, 32)
     assert new.method.stage2.recon_mlp.docs == "bench" and new.method.stage2.recon_mlp.es_row_frac == 1.0
+    lin = fit_inputs(config_context((PAIR,), ("sup1k_s2_tok_rlin16g",)), PAIR, "sup1k_s2_tok_rlin16g")
+    assert lin.run_key not in (*want.values(), new.run_key, gen.run_key)
+    assert lin.method.stage2.recon_mlp is not None and lin.method.stage2.recon_mlp.hidden == 0
 
 
 def test_recon_docs_fields_key_neutral_at_default() -> None:
