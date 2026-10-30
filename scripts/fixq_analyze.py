@@ -57,8 +57,8 @@ def main() -> int:
     bucket = {i: ref[i]["bucket"] for i in ids}
     print(f"items {len(ids)}")
     print("| arm | all | " + " | ".join(BUCKETS) + " | at 16,384 % | loop % | cut % | think closed % | median gen tok"
-          " | acc finished |")
-    print("|---|" + "---|" * (len(BUCKETS) + 7))
+          " | acc finished | cap % (length, no loop) |")
+    print("|---|" + "---|" * (len(BUCKETS) + 8))
     for k, r in arms.items():
         acc = np.array([r[i]["correct"] for i in ids], float)
         per = [np.mean([r[i]["correct"] for i in ids if bucket[i] == b]) for b in BUCKETS]
@@ -68,9 +68,10 @@ def main() -> int:
         closed = np.mean([bool(r[i].get("think_closed")) for i in ids])
         gen = np.median([r[i].get("gen_tokens") or 0 for i in ids])
         fin = [r[i]["correct"] for i in ids if r[i].get("finish") == "stop" and not r[i].get("looped")]
+        capn = np.mean([r[i].get("finish") == "length" and not r[i].get("looped") for i in ids])
         print(f"| {k} | {acc.mean():.3f} ({int(acc.sum())}/{len(ids)}) | " + " | ".join(f"{p:.2f}" for p in per)
               + f" | {100 * at:.0f} | {100 * loop:.0f} | {100 * cut:.0f} | {100 * closed:.0f} | {gen:.0f} | "
-              + (f"{np.mean(fin):.2f} ({len(fin)})" if fin else "- (0)") + " |")
+              + (f"{np.mean(fin):.2f} ({len(fin)})" if fin else "- (0)") + f" | {100 * capn:.0f} |")
     for b in (None, *BUCKETS):
         sel = [i for i in ids if b is None or bucket[i] == b]
         print(f"\npaired diffs, {'all' if b is None else b} (n={len(sel)}), 95% bootstrap CI over items:")
@@ -78,7 +79,8 @@ def main() -> int:
             x, y = pr.split(":")
             d = np.array([float(arms[x][i]["correct"]) - float(arms[y][i]["correct"]) for i in sel])
             m, lo, hi = boot(d)
-            print(f"  {x} - {y}: {m:+.3f} [{lo:+.3f}, {hi:+.3f}]{' *' if lo > 0 or hi < 0 else ''}")
+            won, lost = int((d > 0).sum()), int((d < 0).sum())
+            print(f"  {x} - {y}: {m:+.3f} [{lo:+.3f}, {hi:+.3f}]{' *' if lo > 0 or hi < 0 else ''} won {won} / lost {lost}")
     for k, r in arms.items():
         at_by = {b: np.mean([(r[i].get("gen_tokens") or 0) >= CAP for i in ids if bucket[i] == b]) for b in BUCKETS}
         loop_by = {b: np.mean([bool(r[i].get("looped")) for i in ids if bucket[i] == b]) for b in BUCKETS}
