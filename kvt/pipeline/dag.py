@@ -856,6 +856,9 @@ class _Builder:
                     if arm.native_tau is not None:
                         planned_arm["native_tau"] = float(arm.native_tau)
                         args["native_tau"] = float(arm.native_tau)
+                    if arm.native_layers is not None:
+                        planned_arm["native_layers"] = sorted(arm.native_layers)
+                        args["native_layers"] = sorted(arm.native_layers)
                     out = self.result_out(spec, "eval", planned_arm, tgt)
                     args["tokens"], res = self.eval_size(kind, segs, spec, arm, n, pair)
                     loads = (src.name, tgt.name)
