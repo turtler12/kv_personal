@@ -8,6 +8,7 @@ output heads and the returned map is gathered (same as TP 1 up to float noise).
 
 from __future__ import annotations
 
+import os
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import replace
@@ -28,7 +29,7 @@ from kvt.models.base import Capability
 from kvt.store import atomic
 from kvt.train.batching import PairObjective, resolve_speed, trace_bytes
 from kvt.train.loop import ckpt_every_s, stage2_rules, train_loop
-from kvt.train.loss_terms import kl_copy, reduce_weights, teacher_topk, traced
+from kvt.train.loss_terms import kl_copy, reduce_weights, teacher_topk, term_values, traced
 from kvt.train.memtrace import MemTrace
 from kvt.train.parallel import agree, agree_flag, full_numel
 
@@ -174,19 +175,42 @@ class KLDistill:
                 return obj.heldout_kl(held_ex, tmap.fold().to(device), map_dtype=tgt.dtype)
             return obj.heldout_kl(held_ex, tmap)
 
+        smoke = os.environ.get("KVT_SLOT_SMOKE", "") == "1"   # fixq R5: one measured step, then exit (no map)
+        n_steps = [0]
+
         def step_loss(examples: Sequence[Example]) -> torch.Tensor:
             total = torch.zeros((), device=device)
             weights = reduce_weights(cfg.loss.reduce, examples)
             packs = [[i] for i in range(len(examples))] if per_layer else obj.packs(examples)
+            if smoke and n_steps[0] == 0:
+                slot_smoke(ctx, cfg, obj, tmap, [examples[i] for i in range(len(examples))])
             obj.schedule([[examples[i] for i in pack] for pack in packs])   # tensor parallel: ranks split sources
+            t_step = time.perf_counter()
+            terms: dict[str, float] = {}
             for pack in packs:
                 with mem.pack(sum(len(examples[i].prefix) for i in pack),
                               sum(len(examples[i].cont) for i in pack)) as forward_done:
-                    values = obj.losses([examples[i] for i in pack], tmap, cfg.loss).unbind(0)
+                    if per_layer:     # per-term values logged (same sum as compute_loss)
+                        tv = term_values(cfg.loss, *obj.outs([examples[i] for i in pack], tmap, cfg.loss))
+                        for k, v in tv.items():
+                            terms[k] = terms.get(k, 0.0) + sum(float(x) * weights[i]
+                                                               for i, x in zip(pack, v.detach().unbind(0), strict=True))
+                        values = sum(cfg.loss.terms[k].weight * v for k, v in tv.items()).unbind(0)  # type: ignore[union-attr]
+                    else:
+                        values = obj.losses([examples[i] for i in pack], tmap, cfg.loss).unbind(0)
                     loss = sum(v * weights[i] for i, v in zip(pack, values, strict=True))
                     forward_done()
                     loss.backward()                     # type: ignore[union-attr]
                 total += loss.detach().to(device)       # type: ignore[union-attr]
+            n_steps[0] += 1
+            if per_layer:
+                ctx.log(f"kl_distill: step {n_steps[0]} train terms (unweighted, batch mean) "
+                        + " ".join(f"{k} {v:.5f}" for k, v in terms.items()))
+            if smoke:
+                torch.cuda.synchronize(device)
+                ctx.log(f"SLOT_SMOKE step forward+backward {time.perf_counter() - t_step:.2f}s for {len(examples)} "
+                        f"examples; exiting (smoke)")
+                raise SystemExit(0)
             return total
 
         kl0 = heldout_kl
@@ -214,3 +238,55 @@ class KLDistill:
         ctx.log(f"kl_distill: best held-out KL {result.best_kl:.5f} @ step {result.best_step} "
                 f"(stopped at {result.stopped_at}, {result.stop_reason})")
         return tmap.fold(gather=tmap.tp is not None), record
+
+
+def slot_smoke(ctx: Stage2Context, cfg: KLDistillConfig, obj: PairObjective, tmap: TrainableMap,
+               examples: Sequence[Example]) -> None:
+    """fixq R5 weight smoke (``KVT_SLOT_SMOKE=1``): per example of the first step, each term's unweighted value (slot_mse
+    also over k / v alone) and the global gradient norm of each term alone (all params; k / v-slot params), from the
+    untrained adapter. Grads are zeroed afterwards."""
+    from kvt.train.loss_terms import LOSS_TERMS, slot_mse_parts
+    from kvt.train.parallel import grad_sync
+
+    sync = grad_sync(tmap)
+    named = [(n, p) for n, p in tmap.named_parameters() if p.requires_grad]
+
+    def norms() -> tuple[float, float]:
+        if sync is not None:
+            sync.reduce()
+        sq_all = torch.zeros(1, device=named[0][1].device)
+        sq_kv = torch.zeros(1, device=named[0][1].device)
+        for n, p in named:
+            if p.grad is None:
+                continue
+            g = p.grad.float().square().sum().to(sq_all.device)
+            sq_all += g
+            if n.split("__")[1:2] in (["k"], ["v"]):
+                sq_kv += g
+        both = torch.cat([sq_all, sq_kv])
+        if tp.active and tp.world > 1:
+            both = tp.all_reduce(both)      # shared params counted per rank: an upper bound, same for every term
+        return float(both[0].sqrt()), float(both[1].sqrt())
+
+    for j, ex in enumerate(examples):
+        t0 = time.perf_counter()
+        student, teacher = obj.outs([ex], tmap, cfg.loss)
+        vals = term_values(cfg.loss, student, teacher)
+        line = [f"SLOT_SMOKE ex {j} prefix {len(ex.prefix)} head {ex.head} cont {len(ex.cont)}"]
+        for k, v in vals.items():
+            line.append(f"{k} {float(v[0]):.5f}")
+            if LOSS_TERMS[k].trace == "slot_kv":
+                parts = slot_mse_parts(cfg.loss.terms[k], student, teacher)
+                line.append(f"(k {parts['slot_k']:.5f} v {parts['slot_v']:.5f})")
+        keys = list(vals)
+        for n, k in enumerate(keys):
+            for _, p in named:
+                p.grad = None
+            vals[k][0].backward(retain_graph=n < len(keys) - 1)
+            g_all, g_kv = norms()
+            line.append(f"|grad {k}| all {g_all:.4g} kv {g_kv:.4g}")
+        for _, p in named:
+            p.grad = None
+        line.append(f"{time.perf_counter() - t0:.1f}s")
+        ctx.log(" ".join(line))
+        del student, teacher, vals

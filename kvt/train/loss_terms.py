@@ -201,6 +201,66 @@ def _per_layer(field: str, dist: Callable[[Tensor, Tensor, Tensor, int], Tensor]
     return term
 
 
+def slot_layers(keys: Sequence[int], every: int) -> list[int]:
+    """The traced layers a per-layer term with ``layer_every = every`` reads: every ``every``-th plus the last."""
+    keys = sorted(keys)
+    return [i for i in keys if (i + 1) % every == 0 or i == keys[-1]]
+
+
+def slot_sums(s: Tensor, t: Tensor) -> tuple[Tensor, Tensor]:
+    """(sum ||s - t||^2, sum ||t||^2) over every element of ``s`` / ``t`` (fp32; the second detached)."""
+    t = t.detach().float().to(s.device)
+    d = s.float() - t
+    return (d * d).sum(), (t * t).sum()
+
+
+@register_term("slot_mse", trace="slot_kv", requires=Capability.ATTENTION_PROBS)
+def slot_mse_term(cfg: LossTermConfig, student: StudentOut, teacher: TeacherOut) -> Tensor:
+    """[1] mean over the selected layers x {k, v} of sum ||mapped - native||^2 / sum ||native||^2 over the example's
+    mapped prefix rows. Under TP the head-sharded sums are all-reduced first (numerator: forward SUM, identity
+    backward), so every rank sees the whole-cache value and each rank's gradient flows into its own heads."""
+    from kvt.dist import tp
+
+    if student.trace is None or teacher.trace is None:
+        raise ValueError("loss term 'slot_mse' needs a trace on both the student and the teacher")
+    s_tr, t_tr = student.trace, teacher.trace
+    if not s_tr.slot_k or sorted(s_tr.slot_k) != sorted(t_tr.slot_k) or sorted(s_tr.slot_v) != sorted(s_tr.slot_k) \
+            or sorted(t_tr.slot_v) != sorted(t_tr.slot_k):
+        raise ValueError(f"slot_mse: student layers {sorted(s_tr.slot_k)} != teacher layers {sorted(t_tr.slot_k)}")
+    if n_examples_of(student) != 1:
+        raise ValueError("slot_mse runs one example per forward")
+    nums, dens = [], []
+    for i in slot_layers(s_tr.slot_k, cfg.layer_every):  # type: ignore[union-attr]
+        for name in ("slot_k", "slot_v"):
+            a, b = getattr(s_tr, name)[i], getattr(t_tr, name)[i]
+            if a.shape != b.shape:
+                raise ValueError(f"slot_mse L{i} {name}: student {tuple(a.shape)} != teacher {tuple(b.shape)}")
+            n, d = slot_sums(a, b)
+            nums.append(n)
+            dens.append(d.to(n.device))
+    num, den = torch.stack(nums), torch.stack(dens)
+    if tp.active and tp.world > 1:
+        num = tp.reduce_from(num)
+        den = tp.all_reduce(den.contiguous())
+    return (num / (den + REL_MSE_EPS)).mean().reshape(1)
+
+
+def slot_mse_parts(cfg: LossTermConfig, student: StudentOut, teacher: TeacherOut) -> dict[str, float]:
+    """Diagnostics (no grad): the slot_mse value over k only and over v only (whole cache under TP)."""
+    from kvt.dist import tp
+
+    out = {}
+    with torch.no_grad():
+        for name in ("slot_k", "slot_v"):
+            s_map, t_map = getattr(student.trace, name), getattr(teacher.trace, name)
+            sums = [slot_sums(s_map[i], t_map[i]) for i in slot_layers(s_map, cfg.layer_every)]  # type: ignore[union-attr]
+            v = torch.stack([torch.stack([n, d.to(n.device)]) for n, d in sums])     # [L, 2]
+            if tp.active and tp.world > 1:
+                v = tp.all_reduce(v.contiguous())
+            out[name] = float((v[:, 0] / (v[:, 1] + REL_MSE_EPS)).mean())
+    return out
+
+
 register_term("attn_out", trace="attn_out", requires=Capability.ATTENTION_PROBS)(_per_layer("attn_out", _rel_mse))
 register_term("hidden", trace="hidden", requires=Capability.ATTENTION_PROBS)(_per_layer("hidden", _rel_mse))
 register_term("attn_map", trace="attn_probs", requires=Capability.ATTENTION_PROBS)(_per_layer("attn_probs", _attn_kl))
@@ -210,6 +270,11 @@ register_term("attn_map", trace="attn_probs", requires=Capability.ATTENTION_PROB
 def compute_loss(cfg: LossConfig, student: StudentOut, teacher: TeacherOut) -> Tensor:
     """[n] per-example loss = sum over the terms of weight x term value."""
     return sum(t.weight * LOSS_TERMS[k].fn(t, student, teacher) for k, t in cfg.terms.items())  # type: ignore[return-value]
+
+
+def term_values(cfg: LossConfig, student: StudentOut, teacher: TeacherOut) -> dict[str, Tensor]:
+    """Per term its UNWEIGHTED value [n] (diagnostics; :func:`compute_loss` = sum of weight x these)."""
+    return {k: LOSS_TERMS[k].fn(t, student, teacher) for k, t in cfg.terms.items()}
 
 
 def reduce_weights(reduce: str, examples: Sequence[Example]) -> list[float]:

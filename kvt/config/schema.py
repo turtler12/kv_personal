@@ -795,7 +795,20 @@ class HiddenTerm(_Config):
         self._require(self.weight > 0 and self.layer_every >= 1, "weight > 0, layer_every >= 1")
 
 
-LossTermConfig: TypeAlias = KLTerm | AttnOutTerm | AttnMapTerm | HiddenTerm
+@config_dataclass
+class SlotMseTerm(_Config):
+    """Per-layer relative MSE of the mapped prefix's attention ``k`` / ``v`` cache rows vs the receiver's own (chat-head
+    rows excluded) on every ``layer_every``-th layer (+ the last), mean over layers x slots; needs ATTENTION_PROBS."""
+
+    kind: Literal["slot_mse"] = "slot_mse"
+    weight: float
+    layer_every: int
+
+    def _check(self) -> None:
+        self._require(self.weight > 0 and self.layer_every >= 1, "weight > 0, layer_every >= 1")
+
+
+LossTermConfig: TypeAlias = KLTerm | AttnOutTerm | AttnMapTerm | HiddenTerm | SlotMseTerm
 
 
 @config_dataclass
@@ -860,6 +873,53 @@ StopConfig: TypeAlias = EarlyStop | FixedBest
 
 
 @config_dataclass
+class ReconMlpConfig(_Config):
+    """After stage 2, a residual MLP ``x -> act(act(x up + b1) mid + b2) down`` (last layer zero-init) on the slot maps
+    of ``layers`` with W frozen, trained offline on pure slot-reconstruction MSE vs the receiver's native slots
+    (``scripts/fixq_recon_mlp.py``). ``docs``: "bench" = long eval-split prompts of ``bench`` (no screen item);
+    "stage1" = the map's own stage-1 DocSet (train docs fit, select docs early-stop; ``bench`` unused).
+    ``hidden`` 0 = no MLP: the closed-form ridge refit toward W, W + dW, on the same rows."""
+
+    layers: Literal["attn"] = "attn"
+    hidden: int = 4096
+    depth: int = 2
+    bench: str = "gsminf@on"
+    docs: Literal["bench", "stage1"] = field(default="bench", metadata=KEY_NEUTRAL)
+    es_row_frac: float = field(default=1.0, metadata=KEY_NEUTRAL)
+    n_train_items: int = 120
+    n_es_items: int = 8
+    row_frac: float = 0.25
+    lr: float = 2e-4
+    batch: int = 4096
+    epochs_max: int = 8
+    seed: int = 1
+
+    def _check(self) -> None:
+        self._require(self.hidden >= 0 and self.depth in (1, 2) and self.n_train_items >= 1 and self.n_es_items >= 1
+                      and 0 < self.row_frac <= 1 and 0 < self.es_row_frac <= 1 and self.lr > 0 and self.batch >= 1 and self.epochs_max >= 1,
+                      f"bad recon_mlp {self}")
+
+
+@config_dataclass
+class SlotGainConfig(_Config):
+    """After stage 2, a per-(layer, kv head) centered gain on one slot map of ``layers``, folded into W / y_mean:
+    y' = m + gamma (y - m), gamma = sqrt(native centered spread / mapped centered spread) clipped to ``clip``, means
+    and spreads from the map's own stage-1 DocSet train docs (``scripts/fixq_kgain.py``)."""
+
+    layers: Literal["attn"] = "attn"
+    slot: Literal["k", "v"] = "k"
+    rule: Literal["centered_spread"] = "centered_spread"
+    clip: tuple[float, float] = (1.0, 4.0)
+    docs: Literal["stage1"] = "stage1"
+    row_frac: float = 0.25
+    seed: int = 1
+
+    def _check(self) -> None:
+        self._require(len(self.clip) == 2 and 0 < self.clip[0] <= self.clip[1] and 0 < self.row_frac <= 1,
+                      f"bad slot_gain {self}")
+
+
+@config_dataclass
 class KLDistillConfig(_Config):
     """KVLingo stage 2 (``kvt/train/loop.py``)."""
 
@@ -871,6 +931,10 @@ class KLDistillConfig(_Config):
     optim: OptimConfig
     heldout: HeldoutConfig
     stop: StopConfig
+    recon_mlp: ReconMlpConfig | None = field(default=None, metadata=KEY_NEUTRAL)
+    """A residual MLP on the attention-slot maps fitted after stage 2 (:class:`ReconMlpConfig`); None = none."""
+    slot_gain: SlotGainConfig | None = field(default=None, metadata=KEY_NEUTRAL)
+    """A centered per-head gain on one attention slot fitted after stage 2 (:class:`SlotGainConfig`); None = none."""
 
     def _check(self) -> None:
         if isinstance(self.stop, EarlyStop):
@@ -1242,6 +1306,13 @@ class PairConfig(_Config):
 
 
 # ------------------------------------------------------------------------------------------------- pipelines
+ORACLE_SWAPS = ("norm", "dir", "norm_c", "dir_c", "scale")
+"""``JobConfig.oracle_swap`` / ``ArmId.native_swap`` (experiment-only): per token and KV head, ``norm`` = the mapped
+direction at the native norm, ``dir`` = the native direction at the mapped norm; ``_c`` = the same on the parts
+centered by the per-head native mean of the piece; ``scale`` = ``tau`` times the mapped row (``JobConfig.oracle_tau``,
+the native row unused) (``kvt.maps.bridge.swap_rows``)."""
+
+
 @config_dataclass
 class JobConfig(_Config):
     """One DAG job: a pair, its maps / controls (recipe names), evals (``evals`` x ``think``, :meth:`eval_ids`) and
@@ -1264,12 +1335,28 @@ class JobConfig(_Config):
     rerun_tag: str | None = field(default=None, metadata=KEY_NEUTRAL)   # experiment-only: each map arm runs instead as
     # map:<name>+rerun-<tag>, a result key of its own for an otherwise identical arm (e.g. a re-decode on another
     # engine, which is key-neutral); keyed through ArmId.rerun_tag, not the job
+    oracle_blend: float | None = None     # experiment-only, with oracle_native: those slots become
+                                          # native + e * (mapped - native) instead (ArmId.native_blend), 0 < e < 1
+    oracle_swap: str | None = None        # experiment-only, with oracle_native: those slots swap one property of each
+                                          # mapped row with the native row (ArmId.native_swap; ORACLE_SWAPS)
+    oracle_tau: float | None = None       # experiment-only, oracle_swap "scale" only (required there): those slots
+                                          # become tau * mapped (ArmId.native_tau), tau > 0
 
     def _check(self) -> None:
         self._require(len(set(self.oracle_native)) == len(self.oracle_native), "oracle_native: no duplicates")
         self._require(self.rerun_tag is None or re.fullmatch(r"[a-z0-9_-]+", self.rerun_tag) is not None,
                       "rerun_tag: a non-empty [a-z0-9_-]+ string")
         self._require(self.rerun_tag is None or not self.oracle_native, "rerun_tag: not with oracle_native")
+        self._require(self.oracle_blend is None or (bool(self.oracle_native) and 0 < self.oracle_blend < 1),
+                      "oracle_blend: needs oracle_native and 0 < e < 1")
+        self._require(self.oracle_swap is None or (bool(self.oracle_native) and self.oracle_swap in ORACLE_SWAPS
+                                                   and self.oracle_blend is None),
+                      f"oracle_swap: needs oracle_native, one of {ORACLE_SWAPS}, and no oracle_blend")
+        self._require((self.oracle_tau is not None) == (self.oracle_swap == "scale")
+                      and (self.oracle_tau is None or self.oracle_tau > 0),
+                      "oracle_tau: required (> 0) with oracle_swap scale, and only there")
+        self._require(self.rerun_tag is None or (self.oracle_blend is None and self.oracle_swap is None),
+                      "rerun_tag: not with oracle_blend / oracle_swap")
         for what, v in (("evals", self.evals), ("think", self.think), ("arms", self.arms)):
             self._require(bool(v) and len(set(v)) == len(v), f"{what}: non-empty, no duplicates")
         for arm in self.arms:

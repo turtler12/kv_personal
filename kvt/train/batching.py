@@ -169,6 +169,25 @@ class PairObjective:
         return self.tgt.per_layer_capture(layers, attn_out="attn_out" in fields, attn_probs="attn_probs" in fields,
                                           hidden="hidden" in fields)
 
+    def _slot_layers(self, cfg: LossConfig | None) -> tuple[int, ...]:
+        """Layers whose prefix cache k / v the ``slot_mse`` term of ``cfg`` reads (empty: no such term)."""
+        if cfg is None or "slot_kv" not in traced(cfg):
+            return ()
+        n = self.tgt.cache.n_layers
+        return tuple(sorted({i for k, t in cfg.terms.items() if LOSS_TERMS[k].trace == "slot_kv"
+                             for i in per_layer_layers(n, t.layer_every)}))  # type: ignore[union-attr]
+
+    @staticmethod
+    def _slot_rows(cache: object, layers: Sequence[int], start: int, stop: int) -> tuple[dict[int, Tensor],
+                                                                                         dict[int, Tensor]]:
+        """The prefix cache's attention keys / values ``[h, stop - start, d]`` at ``layers`` (batch row 0; post-norm,
+        post-RoPE: the receiver's own cache space; autograd kept)."""
+        ks, vs = {}, {}
+        for i in layers:
+            layer = cache.layers[i]  # type: ignore[attr-defined]
+            ks[i], vs[i] = layer.keys[0, :, start:stop], layer.values[0, :, start:stop]
+        return ks, vs
+
     def logits(self, hidden: Tensor) -> Tensor:
         """Receiver logits of final hidden rows ``hidden`` [N, d] on ``device`` (its output embedding)."""
         return self.head(hidden.to(self.head.weight.device)).to(self.device)
@@ -190,9 +209,13 @@ class PairObjective:
                     if p:
                         tgt.forward(ids[:, :p], cache, logits_to_keep=1,
                                     position_ids=torch.arange(p, device=dev)[None])
+                    sl = self._slot_layers(cfg)
+                    slots = self._slot_rows(cache, sl, ex.head, p) if sl else None   # the mapped rows' native k / v
                     with self._capture(cfg) as tr:
                         out = tgt.forward(ids[:, p:], cache, logits_to_keep=c,
                                           position_ids=torch.arange(p, p + c, device=dev)[None])
+                    if slots is not None:
+                        tr.slot_k, tr.slot_v = slots
                 else:
                     out = tgt.prefill(ids, logits_to_keep=c)
         finally:
@@ -334,12 +357,16 @@ class PairObjective:
             copy = torch.tensor([f for e in exs for f in self.copy_flags(e)], dtype=torch.bool)
             copy = copy.pin_memory() if self.device.type == "cuda" else copy
         tr = None
+        sl = self._slot_layers(cfg)
+        slots = self._slot_rows(cache, sl, exs[0].head, p[0]) if sl and len(exs) == 1 else None   # mapped rows
         # lengths vary per step: cuDNN's per-shape fused graphs failed mid-run; flash / mem-efficient agree to bf16
         with sdpa_no_cudnn():
             if len(exs) == 1:
                 if cfg is not None:
                     with self._capture(cfg) as tr:
                         out = tgt.forward(ids, cache, position_ids=pos, logits_to_keep=c[0])
+                    if slots is not None:
+                        tr.slot_k, tr.slot_v = slots
                 else:
                     on = torch.is_grad_enabled() and self.speed.recompute
                     with recompute_layers(tgt.decoder_layers(), enabled=on):
@@ -374,12 +401,19 @@ class PairObjective:
                 else:
                     s, t = s[s_rows], t[t_rows]
                 getattr(s_out, name)[li], getattr(t_out, name)[li] = s, t
+        for name in ("slot_k", "slot_v"):         # prefix rows: no continuation-row selection
+            getattr(s_out, name).update({li: x.to(dev) for li, x in getattr(s_tr, name).items()})
+            getattr(t_out, name).update({li: x.to(dev) for li, x in getattr(t_tr, name).items()})
         return s_out, t_out
 
     # -------------------------------------------------------------------------------------------- objectives
     def losses(self, exs: Sequence[Example], mapper: bridge.Mapper, cfg: LossConfig) -> Tensor:
         """Training losses [n] of ``exs`` under ``cfg`` (one forward), differentiable in the mapper; weigh with
         ``loss_terms.reduce_weights``."""
+        return compute_loss(cfg, *self.outs(exs, mapper, cfg))
+
+    def outs(self, exs: Sequence[Example], mapper: bridge.Mapper, cfg: LossConfig) -> tuple[StudentOut, TeacherOut]:
+        """(student, teacher) outputs of ``exs`` for ``cfg``'s terms (one forward each)."""
         if traced(cfg):
             if len(exs) != 1:
                 raise ValueError("per-layer loss terms run one example per forward")
@@ -391,7 +425,7 @@ class PairObjective:
         else:
             teacher = self._teacher_pack(exs, [self.teacher_hidden(e, heldout=False) for e in exs])
             student, _ = self.student(exs, mapper, map_dtype=None, heldout=False)
-        return compute_loss(cfg, student, teacher)
+        return student, teacher
 
     def loss(self, ex: Example, mapper: bridge.Mapper, cfg: LossConfig) -> Tensor:
         """The training loss of one example (0-d; :meth:`losses`)."""
@@ -577,7 +611,11 @@ def trace_bytes(tgt: ModelAdapter, cfg: LossConfig) -> Callable[[Example], int] 
         a = c * heads * k
         probs = (a * (4 + 2 * item) + 2 * heads * k * head_dim * item) if "attn_probs" in fields else 0
         transient = a * (4 + item) if "attn_probs" in fields else 0
-        return len(layers) * (probs + c * rows_per) + transient
+        slots = 0
+        if "slot_kv" in fields:   # teacher k / v copies (+ the saved fp32 difference, + one layer's fp32 transients)
+            w = sum(s.width for s in tgt.cache.slots if s.name in ("k", "v")) // max(1, tp.world)
+            slots = len(e.prefix) * w * (len(layers) * (item + 4) + 12)
+        return len(layers) * (probs + c * rows_per) + transient + slots
 
     return extra
 

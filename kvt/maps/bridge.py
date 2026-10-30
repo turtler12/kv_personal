@@ -334,9 +334,30 @@ def native_ranges(receiver: ModelAdapter, ids: Tensor, *, chunk: int, names: Col
             receiver.record_inputs = False
 
 
-def _put_native(mapped: Slots, native: Slots) -> None:
+def swap_rows(x: Tensor, nat: Tensor, mode: str, heads: int, tau: float | None = None) -> Tensor:
+    """Experiment-only oracle (``ArmId.native_swap``), float32: per token and head (``x`` / ``nat`` [B, T, heads *
+    d]), ``norm`` = mapped direction at the native norm, ``dir`` = native direction at the mapped norm; ``norm_c`` /
+    ``dir_c`` = the same on ``x - mu`` / ``nat - mu`` with ``mu`` the per-head mean of ``nat`` over its T rows, ``mu``
+    added back. ``dir`` of x = nat is nat; ``_c`` swaps are idempotent on native rows. ``scale`` = ``tau * x``
+    (``ArmId.native_tau``; ``nat`` unused)."""
+    if mode == "scale":
+        if tau is None or not tau > 0:
+            raise ValueError("swap_rows scale: needs tau > 0")
+        return float(tau) * x.float()
+    b, t, w = x.shape
+    xm, xn = x.float().reshape(b, t, heads, w // heads), nat.float().reshape(b, t, heads, w // heads)
+    mu = xn.mean(1, keepdim=True) if mode.endswith("_c") else torch.zeros_like(xn[:, :1])
+    xm, xn = xm - mu, xn - mu
+    nm, nn_ = xm.norm(dim=-1, keepdim=True).clamp_min(1e-6), xn.norm(dim=-1, keepdim=True).clamp_min(1e-6)
+    out = xm * (nn_ / nm) if mode.startswith("norm") else xn * (nm / nn_)
+    return (out + mu).reshape(b, t, w)
+
+
+def _put_native(mapped: Slots, native: Slots, blend: float | None = None, swap: str | None = None,
+                heads: Mapping[str, int] | None = None, tau: float | None = None) -> None:
     """Replace each mapped slot's rows by the receiver's native rows of the same range (a sliding slot keeps its
-    tail: the last rows); never in place."""
+    tail: the last rows), or with ``blend`` by ``native + blend * (mapped - native)`` (in float32), or with ``swap``
+    by :func:`swap_rows` (``heads``: per slot; ``tau``: swap ``scale``); never in place."""
     for name, per_n in native.items():
         if name not in mapped:   # a tail slot keeps no rows of this range (``_kept_mapped``: sliding rows before the
             continue             # window), so there is nothing to replace
@@ -347,17 +368,26 @@ def _put_native(mapped: Slots, native: Slots) -> None:
             nat = per_n[i]
             if nat is None or int(nat.shape[1]) < int(x.shape[1]):
                 raise ValueError(f"native_slots: slot {name} layer {i} has no native rows for the mapped range")
-            per[i] = nat[:, int(nat.shape[1]) - int(x.shape[1]):].to(x.device, x.dtype)
+            rows = nat[:, int(nat.shape[1]) - int(x.shape[1]):]
+            if swap is not None:
+                per[i] = swap_rows(x, rows.to(x.device), swap, heads[name], tau).to(x.dtype)   # type: ignore[index]
+            elif blend is None:
+                per[i] = rows.to(x.device, x.dtype)
+            else:
+                rows = rows.to(x.device, torch.float32)
+                per[i] = (rows + blend * (x.float() - rows)).to(x.dtype)
 
 
 def mapped_prefix(source: ModelAdapter, receiver: ModelAdapter, mapper: Mapper, ids: Tensor, *,
                   map_dtype: torch.dtype | None, cache_dtype: torch.dtype | None = None,
                   frozen: bool = False, head: Sequence[int] | None = None, source_chunk: int | None = None,
-                  map_chunk: int | None = None, native: Collection[str] | None = None) -> NativeCache:
+                  map_chunk: int | None = None, native: Collection[str] | None = None,
+                  blend: float | None = None, swap: str | None = None, tau: float | None = None) -> NativeCache:
     """Mapped receiver cache of unpadded ``ids`` [B, T] end to end (``head`` rows native). ``source_chunk`` streams
     the source prefill and the map range by range; equal to the one-prefill build up to float noise. ``native``
     (experiment-only oracle, streamed path only): these receiver slots come from the receiver's own prefill of
-    ``ids`` instead of the map."""
+    ``ids`` instead of the map; with ``blend`` they are ``native + blend * (mapped - native)``; with ``swap``
+    :func:`swap_rows` (``_c``: ``mu`` per ``source_chunk`` piece, not per prompt; ``scale``: ``tau * mapped``)."""
     dtype = receiver.dtype if cache_dtype is None else cache_dtype
     positions = torch.arange(ids.shape[1], dtype=torch.long)
     if native and (source_chunk is None or int(ids.shape[0]) != 1):
@@ -391,7 +421,7 @@ def mapped_prefix(source: ModelAdapter, receiver: ModelAdapter, mapper: Mapper, 
                 rows = int(next(x for per in got.values() for x in per if x is not None).shape[1])
                 if rows != m:
                     raise ValueError(f"native_slots: native piece of {rows} rows for a {m}-row source range")
-                _put_native(box[0], got)
+                _put_native(box[0], got, blend, swap, {s.name: s.heads for s in receiver.cache.slots}, tau)
                 del got
             if heads[0] is not None and start < heads[0].length:
                 _put_head(box[0], heads, positions[start:start + m])

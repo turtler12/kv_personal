@@ -176,6 +176,8 @@ class PerLayerTrace:
     attn_out: dict[int, Tensor] = field(default_factory=dict)
     attn_probs: dict[int, Tensor] = field(default_factory=dict)
     hidden: dict[int, Tensor] = field(default_factory=dict)
+    slot_k: dict[int, Tensor] = field(default_factory=dict)   # prefix cache keys [h, rows, d] (stage-2 slot_mse)
+    slot_v: dict[int, Tensor] = field(default_factory=dict)   # prefix cache values [h, rows, d]
 
 
 @dataclass

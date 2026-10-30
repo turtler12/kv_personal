@@ -850,6 +850,15 @@ class _Builder:
                     if arm.rerun_tag is not None:   # experiment-only rerun (keyed only when set)
                         planned_arm["rerun_tag"] = arm.rerun_tag
                         args["rerun_tag"] = arm.rerun_tag
+                    if arm.native_blend is not None:
+                        planned_arm["native_blend"] = arm.native_blend
+                        args["native_blend"] = arm.native_blend
+                    if arm.native_swap is not None:
+                        planned_arm["native_swap"] = arm.native_swap
+                        args["native_swap"] = arm.native_swap
+                    if arm.native_tau is not None:
+                        planned_arm["native_tau"] = float(arm.native_tau)
+                        args["native_tau"] = float(arm.native_tau)
                     out = self.result_out(spec, "eval", planned_arm, tgt)
                     args["tokens"], res = self.eval_size(kind, segs, spec, arm, n, pair)
                     loads = (src.name, tgt.name)
