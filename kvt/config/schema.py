@@ -1339,8 +1339,17 @@ class JobConfig(_Config):
                                           # native + e * (mapped - native) instead (ArmId.native_blend), 0 < e < 1
     oracle_swap: str | None = None        # experiment-only, with oracle_native: those slots swap one property of each
                                           # mapped row with the native row (ArmId.native_swap; ORACLE_SWAPS)
-    oracle_tau: float | None = None       # experiment-only, oracle_swap "scale" only (required there): those slots
-                                          # become tau * mapped (ArmId.native_tau), tau > 0
+    oracle_tau: float | None = None       # experiment-only, oracle_swap "scale" (required there) or oracle_op "scale":
+                                          # those slots become tau * mapped (ArmId.native_tau), tau > 0; None = 1.0
+    oracle_mix: float = 1.0   # experiment-only: the oracle slots = mapped + mix * (native - mapped) (ArmId.native_mix)
+    oracle_op: str = "blend"  # experiment-only (ArmId.native_op): blend | norm | dir | norm_c | dir_c | scale, per
+                              # (token, head) swap of the mapped slot with the native one (kvt.maps.bridge.ORACLE_OPS)
+    map_gain: float = 1.0     # experiment-only map-side gain (ArmId.map_gain): mapped rows of map_gain_slots *= gain
+    map_gain_slots: tuple[str, ...] = ()   # its slots; native head rows stay unscaled (kvt.maps.bridge._apply_gain)
+    map_gain_layers: Mapping[str, float] = field(default_factory=FrozenMap)   # experiment-only per-layer gains
+                              # {receiver layer: gain} for map_gain_slots (ArmId.map_gain_layers); with map_gain 1.0
+                              # only: listed layers * gain, unlisted layers unscaled
+    map_overlay: str = ""     # experiment-only: path of a map overlay file (kvt.maps.overlay; ArmId.map_overlay)
 
     def _check(self) -> None:
         self._require(len(set(self.oracle_native)) == len(self.oracle_native), "oracle_native: no duplicates")
@@ -1352,11 +1361,36 @@ class JobConfig(_Config):
         self._require(self.oracle_swap is None or (bool(self.oracle_native) and self.oracle_swap in ORACLE_SWAPS
                                                    and self.oracle_blend is None),
                       f"oracle_swap: needs oracle_native, one of {ORACLE_SWAPS}, and no oracle_blend")
-        self._require((self.oracle_tau is not None) == (self.oracle_swap == "scale")
-                      and (self.oracle_tau is None or self.oracle_tau > 0),
-                      "oracle_tau: required (> 0) with oracle_swap scale, and only there")
-        self._require(self.rerun_tag is None or (self.oracle_blend is None and self.oracle_swap is None),
-                      "rerun_tag: not with oracle_blend / oracle_swap")
+        self._require(self.oracle_swap != "scale" or self.oracle_tau is not None,
+                      "oracle_tau: required with oracle_swap scale")
+        self._require(self.oracle_tau is None or (self.oracle_tau > 0 and (
+            "scale" in (self.oracle_swap, self.oracle_op) or (self.oracle_tau == 1.0 and self.oracle_swap is None))),
+                      "oracle_tau: > 0, and only with oracle_swap / oracle_op scale")
+        self._require((self.oracle_blend is None and self.oracle_swap is None)
+                      or (self.oracle_mix == 1.0 and self.oracle_op == "blend"),
+                      "oracle_blend / oracle_swap (fixq) not with oracle_mix / oracle_op (fixg): one family per job")
+        self._require(self.rerun_tag is None or (self.oracle_blend is None and self.oracle_swap is None
+                                                 and self.map_gain == 1.0 and not self.map_gain_layers
+                                                 and not self.map_overlay),
+                      "rerun_tag: not with oracle_blend / oracle_swap / map_gain / map_overlay")
+        self._require(0 < self.oracle_mix <= 1 and (self.oracle_mix == 1.0 or bool(self.oracle_native)),
+                      "oracle_mix: 0 < mix <= 1, and only with oracle_native")
+        self._require(self.oracle_op in ("blend", "norm", "dir", "norm_c", "dir_c", "scale")
+                      and (self.oracle_op == "blend" or (bool(self.oracle_native) and self.oracle_mix == 1.0)),
+                      "oracle_op: blend | norm | dir | norm_c | dir_c | scale; not blend only with oracle_native, "
+                      "mix 1")
+        gained = self.map_gain != 1.0 or bool(self.map_gain_layers)
+        self._require(self.map_gain > 0 and gained == bool(self.map_gain_slots)
+                      and len(set(self.map_gain_slots)) == len(self.map_gain_slots),
+                      "map_gain: > 0, and map_gain_slots (no duplicates) non-empty iff map_gain != 1 or "
+                      "map_gain_layers")
+        self._require(not self.map_gain_layers or (self.map_gain == 1.0 and all(
+            k.isdigit() and v > 0 for k, v in self.map_gain_layers.items())),
+                      "map_gain_layers: {layer index: gain > 0}, only with map_gain 1.0")
+        self._require(not gained or not self.oracle_native,
+                      "map_gain: not with oracle_native (one knob per arm)")
+        self._require(not self.map_overlay or not self.oracle_native,
+                      "map_overlay: not with oracle_native (one knob per arm)")
         for what, v in (("evals", self.evals), ("think", self.think), ("arms", self.arms)):
             self._require(bool(v) and len(set(v)) == len(v), f"{what}: non-empty, no duplicates")
         for arm in self.arms:

@@ -1,0 +1,21 @@
+# fixmaps-gemma round 5 (generic data): the canonical Gemma-4-E4B -> Gemma-4-31B map sup1k_tad_nu4_p128_tok (run key b8437603d47f1de5)
+# frozen, plus a residual MLP (1 hidden layer, width 4096, exact-erf GELU) on its k_g maps (the 31B's 10 global layers
+# 5, 11, ..., 59) trained on k_g MSE on the canonical stage-1 pool generic-mix-v4-gemma4 only (scripts/fixg_r5_mlp.py --root /root/kvt/fixg/r5g), attached at eval time as a map overlay (kvt.maps.overlay).
+# docmath@on on the 60 screen-20 items, decoded on the same vLLM server as the canonical map rows 1990f8c611b643f6.
+# Only the overlay arm's steps are run (by exact step key); the plain arm plans to the existing canonical rows.
+evals = ["docmath"]
+think = ["on"]
+pass = "screen"
+screen_n = 20      # per bucket (0-16k / 16k-64k / 64k+)
+allow_paid = true   # plan check only (pair item walk reads the receiver endpoint); no native arm, 0 paid steps
+
+[speed]
+moments_device = "cpu"
+tensor_parallel = 2
+
+[[jobs]]
+pair = "gemma-4-e4b__gemma-4-31b"
+maps = ["sup1k_tad_nu4_p128_tok"]
+arms = ["map:sup1k_tad_nu4_p128_tok"]
+mapped = "vllm:gemma-4-31b-b300"   # the canonical map rows' engine (scripts/vllm_serve.sh)
+map_overlay = "/root/kvt/overlays/gemma-4-e4b__gemma-4-31b/kgmlp_generic.safetensors"   # adds map:...+kgmlp@<sha8>

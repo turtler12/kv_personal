@@ -11,7 +11,7 @@ import copy
 import functools
 import logging
 from collections.abc import Callable, Iterator, Mapping, Sequence
-from contextlib import nullcontext
+from contextlib import AbstractContextManager, contextmanager, nullcontext
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, ClassVar, Literal
 
@@ -28,6 +28,7 @@ from kvt.models.base import (
     ForwardOut,
     ModelAdapter,
     NativeCache,
+    PerLayerTrace,
     Placement,
     Slot,
     Slots,
@@ -617,7 +618,8 @@ class Features:
 
 # ------------------------------------------------------------------------------------------------- adapter
 class Gemma4Adapter(ModelAdapter):
-    capabilities: ClassVar[Capability] = Capability.NONE
+    capabilities: ClassVar[Capability] = Capability.ATTENTION_PROBS
+    """ATTENTION_PROBS: :meth:`per_layer_capture` records attention outputs / layer outputs (no eager probabilities)."""
     engine: ClassVar[Literal["ring", "padded"]] = "padded"
     paged_decode: ClassVar[bool] = True
     """new_decode_state takes pool_pages (``kvt.engine.padded``'s capability flag; module doc, Decoding)."""
@@ -789,6 +791,37 @@ class Gemma4Adapter(ModelAdapter):
             if rec is not None:
                 rec.repeat(n)
         return out
+
+    def per_layer_capture(self, layers: Sequence[int], *, attn_out: bool, attn_probs: bool,
+                          hidden: bool) -> AbstractContextManager[PerLayerTrace]:
+        """Hooks recording, per forward in the block (last wins), the self-attention output (o_proj, before the
+        post-attention norm; full width under TP: o_proj is row-parallel and all-reduced) and the layer output of
+        ``layers``, autograd kept. ``attn_probs`` is not supported (eager probabilities at 32k are too costly)."""
+        if attn_probs:
+            raise NotImplementedError("Gemma4Adapter.per_layer_capture: attn_probs (eager attention) is not supported")
+        return self._per_layer_capture(tuple(layers), attn_out, hidden)
+
+    @contextmanager
+    def _per_layer_capture(self, layers: tuple[int, ...], attn_out: bool, hidden: bool) -> Iterator[PerLayerTrace]:
+        trace = PerLayerTrace()
+
+        def keep(store: dict[int, Tensor], i: int) -> Callable[..., None]:
+            def hook(_m: nn.Module, _args: tuple, out: Any) -> None:
+                store[i] = out[0] if isinstance(out, tuple) else out
+            return hook
+
+        handles = []
+        for i in layers:
+            layer = self._layers()[i]
+            if attn_out:
+                handles.append(layer.self_attn.register_forward_hook(keep(trace.attn_out, i)))
+            if hidden:
+                handles.append(layer.register_forward_hook(keep(trace.hidden, i)))
+        try:
+            yield trace
+        finally:
+            for h in handles:
+                h.remove()
 
     # ---------------------------------------------------------------------------------------------- slots
     def _flat(self, x: Tensor) -> Tensor:

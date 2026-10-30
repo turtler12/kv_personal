@@ -856,9 +856,30 @@ class _Builder:
                     if arm.native_swap is not None:
                         planned_arm["native_swap"] = arm.native_swap
                         args["native_swap"] = arm.native_swap
-                    if arm.native_tau is not None:
+                    if arm.native_mix is not None and arm.native_mix != 1.0:   # oracle blend (keyed only when set)
+                        planned_arm["native_mix"] = float(arm.native_mix)
+                        args["native_mix"] = float(arm.native_mix)
+                    if arm.native_op not in (None, "blend"):   # oracle swap op (keyed only when set)
+                        planned_arm["native_op"] = str(arm.native_op)
+                        args["native_op"] = str(arm.native_op)
+                    if arm.native_tau not in (None, 1.0):
                         planned_arm["native_tau"] = float(arm.native_tau)
                         args["native_tau"] = float(arm.native_tau)
+                    if arm.map_gain not in (None, 1.0):   # map-side gain (keyed only when set)
+                        planned_arm["map_gain"] = float(arm.map_gain)   # type: ignore[arg-type]
+                        planned_arm["map_gain_slots"] = sorted(arm.map_gain_slots or ())
+                        args["map_gain"] = float(arm.map_gain)   # type: ignore[arg-type]
+                        args["map_gain_slots"] = list(arm.map_gain_slots or ())
+                    if arm.map_gain_layers is not None:   # per-layer map-side gains (keyed only when set)
+                        lay = [[int(k), round(float(g), 4)] for k, g in sorted(arm.map_gain_layers)]
+                        planned_arm["map_gain_slots"] = sorted(arm.map_gain_slots or ())
+                        planned_arm["map_gain_layers"] = lay   # type: ignore[assignment]
+                        args["map_gain_slots"] = list(arm.map_gain_slots or ())
+                        args["map_gain_layers"] = lay   # type: ignore[assignment]
+                    if arm.map_overlay is not None:   # map overlay (keyed only when set; its path is not keyed)
+                        planned_arm["map_overlay"] = str(arm.map_overlay)
+                        args["map_overlay"] = str(arm.map_overlay)
+                        args["map_overlay_path"] = str(arm.map_overlay_path)
                     out = self.result_out(spec, "eval", planned_arm, tgt)
                     args["tokens"], res = self.eval_size(kind, segs, spec, arm, n, pair)
                     loads = (src.name, tgt.name)

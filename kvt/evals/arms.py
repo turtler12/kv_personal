@@ -24,7 +24,7 @@ from kvt.config.schema import (
     VllmServer,
 )
 from kvt.config.validate import job_natives, scope_evals
-from kvt.evals.base import ArmId, ArmRef, oracle_label, rerun_label
+from kvt.evals.base import ArmId, ArmRef, gain_label, gain_layers_label, oracle_label, rerun_label
 from kvt.maps import tokfeat
 from kvt.maps.artifact import SlotMap
 from kvt.maps.bridge import head_rows, mapped_cache, mapped_prefix
@@ -99,13 +99,35 @@ def resolve_arms(pair: PairConfig, job: JobConfig, spec: EvalSpec, *, maps: Mapp
                             source_backend=None if src.kind == "hf" else src)
                 if job.oracle_native:
                     out.setdefault(label, arm)
-                    label = oracle_label(label, job.oracle_native, job.oracle_blend, job.oracle_swap, job.oracle_tau)
-                    arm = replace(arm, label=label, native_slots=tuple(job.oracle_native),
-                                  native_blend=job.oracle_blend, native_swap=job.oracle_swap,
-                                  native_tau=job.oracle_tau)
+                    mix = None if job.oracle_mix == 1.0 else float(job.oracle_mix)
+                    op = None if job.oracle_op == "blend" else job.oracle_op
+                    tau = (None if job.oracle_tau is None or (job.oracle_tau == 1.0 and job.oracle_swap != "scale")
+                           else float(job.oracle_tau))
+                    label = oracle_label(label, job.oracle_native, mix, op, tau, blend=job.oracle_blend,
+                                         swap=job.oracle_swap)
+                    arm = replace(arm, label=label, native_slots=tuple(job.oracle_native), native_mix=mix,
+                                  native_op=op, native_tau=tau, native_blend=job.oracle_blend,
+                                  native_swap=job.oracle_swap)
                 elif job.rerun_tag is not None:   # experiment-only: replaces the plain arm with a fresh result key
                     label = rerun_label(label, job.rerun_tag)
                     arm = replace(arm, label=label, rerun_tag=job.rerun_tag)
+                else:   # experiment-only map-side knobs: the plain arm, plus the overlay THEN the gain applied on top
+                    if job.map_overlay or job.map_gain != 1.0 or job.map_gain_layers:
+                        out.setdefault(label, arm)
+                    if job.map_overlay:   # map overlay: map:<name>+kgmlp@<sha8>
+                        from kvt.maps.overlay import overlay_label, overlay_sha
+
+                        sha = overlay_sha(job.map_overlay)
+                        label = overlay_label(label, sha)
+                        arm = replace(arm, label=label, map_overlay=sha, map_overlay_path=str(job.map_overlay))
+                    if job.map_gain_layers:   # per-layer gains: ...*<slots>@xL<hash6>
+                        lay = tuple(sorted((int(k), float(g)) for k, g in job.map_gain_layers.items()))
+                        label = gain_layers_label(label, tuple(job.map_gain_slots), lay)
+                        arm = replace(arm, label=label, map_gain_slots=tuple(job.map_gain_slots), map_gain_layers=lay)
+                    elif job.map_gain != 1.0:   # scalar gain: ...*<slots>@x<g>
+                        label = gain_label(label, tuple(job.map_gain_slots), float(job.map_gain))
+                        arm = replace(arm, label=label, map_gain=float(job.map_gain),
+                                      map_gain_slots=tuple(job.map_gain_slots))
             else:
                 if name not in controls:
                     raise KeyError(f"{pair.name}: control {name!r} has no trained checkpoint")
@@ -160,8 +182,17 @@ class MappedPrefix:
     """With ``native`` (``ArmId.native_blend``): those slots are ``native + blend * (mapped - native)``."""
     swap: str | None = None
     """With ``native`` (``ArmId.native_swap``): one property of each mapped row swapped native (``bridge.swap_rows``)."""
+    mix: float | None = None
+    """Oracle blend (``ArmId.native_mix``): those slots = mapped + mix * (native - mapped); None = native."""
+    op: str | None = None
+    """Oracle swap op (``ArmId.native_op``, ``kvt.maps.bridge._put_native``); None = blend."""
     tau: float | None = None
-    """Swap ``scale`` (``ArmId.native_tau``): those slots are ``tau * mapped``."""
+    """Op or swap ``scale`` (``ArmId.native_tau``): those slots = tau * mapped."""
+    gain: float | None = None
+    """Map-side gain (``ArmId.map_gain``): mapped rows of ``gain_slots`` * gain; native head rows unscaled."""
+    gain_slots: tuple[str, ...] | None = None
+    gain_layers: tuple[tuple[int, float], ...] | None = None
+    """Per-layer map-side gains (``ArmId.map_gain_layers``) of ``gain_slots``; unlisted layers unscaled."""
 
     @property
     def length(self) -> int:
@@ -174,7 +205,9 @@ class MappedPrefix:
         with torch.inference_mode():
             return mapped_prefix(self.source, receiver, self.slot_map, torch.tensor([self.ids], dtype=torch.long),
                                  map_dtype=MAP_DTYPES[self.map_dtype], head=self.head, source_chunk=src,
-                                 native=self.native, blend=self.blend, swap=self.swap, tau=self.tau)
+                                 native=self.native, mix=self.mix, op=self.op, tau=self.tau,
+                                 blend=self.blend, swap=self.swap,
+                                 gain=self.gain, gain_slots=self.gain_slots, gain_layers=self.gain_layers)
 
     def build_range(self, receiver: ModelAdapter, chunk: int | None = None) -> int:
         """Source tokens per :meth:`build` range: at most :data:`BUILD_RANGE` and the source's ``prefill_chunk``,
@@ -229,7 +262,8 @@ class MappedPrefix:
             for a in range(0, m, step):
                 sub = {k: [None if x is None else x[:, a:a + step] for x in per] for k, per in part.items()}
                 yield mapped_cache(sub, self.slot_map, receiver, map_dtype=dtype, frozen=False,
-                                   positions=torch.arange(start + a, start + min(a + step, m)), head=head)
+                                   positions=torch.arange(start + a, start + min(a + step, m)), head=head,
+                                   gain=self.gain, gain_slots=self.gain_slots, gain_layers=self.gain_layers)
             start += m
 
     def build_bytes(self, receiver: ModelAdapter) -> dict[torch.device, int]:
@@ -261,6 +295,7 @@ def prefix_provider(arm: ArmId, key: str, ids: tuple[int, ...], *, source: Model
         if head is None:
             raise ValueError(f"{arm.label}: a mapped prefix needs the receiver's head ids (D27; () = none)")
         return MappedPrefix(key=key, ids=ids, source=source, slot_map=slot_map, map_dtype=arm.map_dtype, head=head,
-                            native=arm.native_slots, blend=arm.native_blend, swap=arm.native_swap,
-                            tau=arm.native_tau)
+                            native=arm.native_slots, mix=arm.native_mix, op=arm.native_op, tau=arm.native_tau,
+                            blend=arm.native_blend, swap=arm.native_swap,
+                            gain=arm.map_gain, gain_slots=arm.map_gain_slots, gain_layers=arm.map_gain_layers)
     return NativePrefix(key=key, ids=ids)

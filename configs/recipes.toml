@@ -76,6 +76,12 @@ override = { "stage2" = "none", "stage1.band" = "type_abs_depth", "stage1.nu" = 
 [maps.sup1k_tad_nu4_p128_tok]     # vs sup1k_tad_nu4_p128: + token features
 preset = "kvlingo-32k"
 override = { "stage1.band" = "type_abs_depth", "stage1.nu" = 4, "stage2.stop.patience" = 128, "stage1.token_features" = "embed_t_tm1" }
+# fixmaps-gemma R1: vs sup1k_tad_nu4_p128_tok + a stage-2 attention-output rel-MSE on the 31B's 10 global layers
+# (per_layer_layers(60, 6) = 5, 11, ..., 59 = its full-attention layers); weight = 1.0 x mean KL / mean attn_out at
+# step 0 (GPU smoke: .687 / .346 on the 2 longest train prefixes, canonical map), 2 significant figures.
+[maps.sup1k_tad_nu4_p128_tok_aoutg]
+preset = "kvlingo-32k"
+override = { "stage1.band" = "type_abs_depth", "stage1.nu" = 4, "stage2.stop.patience" = 128, "stage1.token_features" = "embed_t_tm1", "stage2.loss.terms.attn_out" = { kind = "attn_out", weight = 2.0, layer_every = 6 } }
 [maps.sup1k_s2]                 # vs sup1k: nu 8 -> 2 (qwen3_5: nu counts (L, L, L, F) blocks)
 preset = "kvlingo-32k"
 override = { "stage1.nu" = 2 }

@@ -9,6 +9,7 @@ from __future__ import annotations
 import logging
 import math
 import re
+from pathlib import Path
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any, Literal
@@ -209,6 +210,12 @@ def map_gpu_bytes(pair: PairConfig, arm: object) -> float:
         size = paths.hot(paths.map_file_rel(pair.name, arm.map_run_key)).stat().st_size   # type: ignore[attr-defined]
     except (OSError, paths.RootNotSet):
         return 0.0
+    over = getattr(arm, "map_overlay_path", None)   # an experiment-only overlay's fp32 MLPs ride on the map
+    if over:
+        try:
+            size += Path(over).stat().st_size
+        except OSError:
+            pass
     return size * (2 if arm.map_dtype == "bf16" else 4) / 4   # type: ignore[attr-defined]
 
 

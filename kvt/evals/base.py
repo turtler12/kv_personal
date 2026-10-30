@@ -7,6 +7,7 @@ first, then one :class:`ResultRow` per line; rows dedup by ``rid`` (first wins) 
 from __future__ import annotations
 
 import fnmatch
+import json
 import re
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import asdict, dataclass, field
@@ -53,16 +54,43 @@ class ArmRef:
 
 
 ORACLE_SEP = "+nat"
+ORACLE_OPS = ("blend", "norm", "dir", "norm_c", "dir_c", "scale")
+"""Experiment-only oracle swap ops (``ArmId.native_op``; implemented in ``kvt.maps.bridge._put_native``)."""
 """``map:<name>+nat<slots>``: the label of map ``name`` with ``native_slots`` (``JobConfig.oracle_native``)."""
 
 
-def oracle_label(label: str, slots: tuple[str, ...], blend: float | None = None, swap: str | None = None,
-                 tau: float | None = None) -> str:
-    """The label of mapped arm ``label`` with receiver ``slots`` taken native (``blend``: ``@e<blend>``, the slots
-    are ``native + blend * (mapped - native)``; ``swap``: ``@<swap>``, one property swapped, ``bridge.swap_rows``;
-    swap ``scale``: ``@x<tau>``, the slots are ``tau * mapped``)."""
-    tail = "" if swap is None else (f"@x{tau:g}" if swap == "scale" else f"@{swap}")
-    return f"{label}{ORACLE_SEP}{''.join(slots)}" + ("" if blend is None else f"@e{blend:g}") + tail
+GAIN_SEP = "*"
+"""``map:<name>*<slots>@x<gain>``: the label of map ``name`` with a map-side gain (``JobConfig.map_gain``)."""
+
+
+def gain_label(label: str, slots: tuple[str, ...], gain: float) -> str:
+    """The label of mapped arm ``label`` with its mapped ``slots`` rows scaled by ``gain`` (``...*k_g@x1.5``)."""
+    return f"{label}{GAIN_SEP}{''.join(slots)}@x{gain:g}"
+
+
+def gain_layers_label(label: str, slots: tuple[str, ...], layers: tuple[tuple[int, float], ...]) -> str:
+    """The label of mapped arm ``label`` with per-layer gains on its mapped ``slots`` rows (``...*k_g@xL<hash6>``,
+    hash of the sorted (layer, gain rounded to 4 decimals) pairs)."""
+    import hashlib
+
+    h = hashlib.sha256(json.dumps([[int(k), round(float(g), 4)] for k, g in sorted(layers)]).encode()).hexdigest()
+    return f"{label}{GAIN_SEP}{''.join(slots)}@xL{h[:6]}"
+
+
+def oracle_label(label: str, slots: tuple[str, ...], mix: float | None = None, op: str | None = None,
+                 tau: float | None = None, *, blend: float | None = None, swap: str | None = None) -> str:
+    """The label of mapped arm ``label`` with receiver ``slots`` taken native. Two experiment-only oracle families
+    (one per fixmaps track; each keeps its own result keys): Gemma ``mix`` < 1 blends toward native (``...@<mix>``),
+    ``op`` not blend swaps per (token, head) (``...@<op>``, op scale ``...@x<tau>``); Qwen ``blend`` = ``native +
+    blend * (mapped - native)`` (``...@e<blend>``), ``swap`` one property swapped (``bridge.swap_rows``; ``...@<swap>``,
+    swap scale ``...@x<tau>``)."""
+    out = f"{label}{ORACLE_SEP}{''.join(slots)}" + ("" if mix is None or mix == 1.0 else f"@{mix:g}")
+    out += "" if blend is None else f"@e{blend:g}"
+    if op == "scale" or swap == "scale":
+        return out + f"@x{1.0 if tau is None else tau:g}"
+    if swap is not None:
+        return out + f"@{swap}"
+    return out + ("" if op in (None, "blend") else f"@{op}")
 
 
 RERUN_SEP = "+rerun-"
@@ -98,7 +126,16 @@ class ArmId:
     rerun_tag: str | None = None   # mapped, experiment-only: a fresh result key for an otherwise identical arm; keyed
     native_blend: float | None = None   # with native_slots: those slots = native + e * (mapped - native); keyed if set
     native_swap: str | None = None      # with native_slots: one property of each mapped row swapped native; keyed if set
-    native_tau: float | None = None     # native_swap "scale" only (required there): slots = tau * mapped; keyed if set
+    native_mix: float | None = None   # oracle blend: slots = mapped + mix * (native - mapped); keyed unless None / 1.0
+    native_op: str | None = None      # oracle swap op (kvt.maps.bridge.ORACLE_OPS); keyed unless None / "blend"
+    native_tau: float | None = None   # op or swap "scale" (required with swap scale): slots = tau * mapped; keyed
+                                      # unless None / 1.0
+    map_gain: float | None = None     # mapped, experiment-only: mapped rows of map_gain_slots * gain (head rows
+    map_gain_slots: tuple[str, ...] | None = None   # native, unscaled); keyed unless None / 1.0
+    map_gain_layers: tuple[tuple[int, float], ...] | None = None   # mapped, experiment-only: per-layer gains of
+                                      # map_gain_slots (sorted; unlisted layers unscaled); keyed unless None
+    map_overlay: str | None = None    # mapped, experiment-only: overlay sha (kvt.maps.overlay); keyed unless None
+    map_overlay_path: str | None = None   # its file; path only, not keyed
 
     def __post_init__(self) -> None:
         mapped = (self.source, self.map_digest, self.map_dtype, self.map_run_key)
@@ -121,8 +158,35 @@ class ArmId:
         if self.native_swap is not None:
             if self.native_slots is None or self.native_swap not in ORACLE_SWAPS or self.native_blend is not None:
                 ok = False
-        if (self.native_tau is not None) != (self.native_swap == "scale") or \
-                (self.native_tau is not None and not self.native_tau > 0):
+        if self.native_mix is not None and (self.native_slots is None or not 0 < self.native_mix <= 1):
+            ok = False
+        if self.native_op not in (None, "blend") and (self.native_slots is None or self.native_mix not in (None, 1.0)
+                                                      or self.native_op not in ORACLE_OPS):
+            ok = False
+        if self.map_gain not in (None, 1.0) and (self.kind != "mapped" or not self.map_gain > 0
+                                                 or not self.map_gain_slots or self.native_slots is not None):
+            ok = False
+        if self.map_gain_layers is not None and (
+                self.kind != "mapped" or self.map_gain not in (None, 1.0) or not self.map_gain_slots
+                or self.native_slots is not None or not self.map_gain_layers
+                or any(not g > 0 for _, g in self.map_gain_layers)
+                or list(self.map_gain_layers) != sorted(dict(self.map_gain_layers).items())):
+            ok = False
+        if self.map_gain_slots is not None and self.map_gain in (None, 1.0) and self.map_gain_layers is None:
+            ok = False
+        if (self.map_overlay is None) != (self.map_overlay_path is None) or (
+                self.map_overlay is not None and (self.kind != "mapped" or self.native_slots is not None)):
+            ok = False
+        if (self.native_blend is not None or self.native_swap is not None) and \
+                (self.native_mix is not None or self.native_op is not None):
+            ok = False   # one oracle family per arm (Qwen blend / swap or Gemma mix / op)
+        if self.native_swap == "scale" and (self.native_tau is None or not self.native_tau > 0):
+            ok = False
+        if self.native_tau not in (None, 1.0) and ("scale" not in (self.native_op, self.native_swap)
+                                                   or not self.native_tau > 0):
+            ok = False
+        if self.rerun_tag is not None and (self.native_slots is not None or self.map_gain_slots is not None
+                                           or self.map_overlay is not None):
             ok = False
         if not ok or (allowed is not None and self.backend.kind not in allowed):
             raise ValueError(f"inconsistent ArmId {self}")
@@ -133,6 +197,14 @@ class ArmId:
         name = ArmRef.parse(self.label).name
         if self.rerun_tag is not None:
             name = name.rsplit(RERUN_SEP, 1)[0]
+        if self.map_gain_slots:
+            name = name.rsplit(GAIN_SEP, 1)[0]
+        if self.map_overlay is not None:
+            from kvt.maps.overlay import LABEL_TAG
+
+            return name.rsplit(LABEL_TAG, 1)[0]
+        if self.map_gain_slots:
+            return name
         return name.rsplit(ORACLE_SEP, 1)[0] if self.native_slots else name
 
     def path_segment(self) -> str:

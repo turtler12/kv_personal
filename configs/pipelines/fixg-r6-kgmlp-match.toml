@@ -1,0 +1,26 @@
+# fixmaps-gemma round 6 (generic only): the R5g generic k_g overlay (kgmlp_generic, sha 71ede71e79751c4a) on the canonical
+# Gemma-4-E4B -> Gemma-4-31B map sup1k_tad_nu4_p128_tok (run key b8437603d47f1de5), THEN a per-layer map-side gain on
+# the mapped k_g rows of the 31B's 10 global layers. Each gain g_l = 1.25 * RMS(canon_l) / RMS(overlay_l), measured on
+# the 32 GENERIC select docs of the canonical stage-1 pool only (scripts/fixg_r5_mlp.py gains -> /root/kvt/fixg/r6/
+# gains.json, rounded to 4 decimals here): the arm's key RMS equals the R4 control canonical x1.25 (f20d8c068185c1c5)
+# on generic data, so arm and control differ only in key direction.
+# docmath@on on the 60 screen-20 items, decoded on the same vLLM server as the canonical / x1.25 rows.
+# Only the new arm's steps are run (by exact step key); the plain arm plans to the existing canonical rows.
+evals = ["docmath"]
+think = ["on"]
+pass = "screen"
+screen_n = 20      # per bucket (0-16k / 16k-64k / 64k+)
+allow_paid = true   # plan check only (pair item walk reads the receiver endpoint); no native arm, 0 paid steps
+
+[speed]
+moments_device = "cpu"
+tensor_parallel = 2
+
+[[jobs]]
+pair = "gemma-4-e4b__gemma-4-31b"
+maps = ["sup1k_tad_nu4_p128_tok"]
+arms = ["map:sup1k_tad_nu4_p128_tok"]
+mapped = "vllm:gemma-4-31b-b300"   # the canonical map rows' engine (scripts/vllm_serve.sh)
+map_overlay = "/root/kvt/overlays/gemma-4-e4b__gemma-4-31b/kgmlp_generic.safetensors"
+map_gain_slots = ["k_g"]
+map_gain_layers = { "5" = 1.2640, "11" = 1.3068, "17" = 1.2763, "23" = 1.3124, "29" = 1.3384, "35" = 1.4679, "41" = 1.3721, "47" = 1.6676, "53" = 1.5422, "59" = 1.7830 }

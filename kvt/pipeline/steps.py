@@ -460,26 +460,43 @@ class EvalBody(_Body):
         assert pair is not None
         hf = BackendId(kind="hf")
         if kind == "map":
-            from kvt.evals.base import ORACLE_SEP, RERUN_SEP
+            from kvt.evals.base import GAIN_SEP, ORACLE_SEP, RERUN_SEP
             from kvt.fit import fit_inputs, map_ref
 
             if "rerun_tag" in a:   # experiment-only rerun arm map:<name>+rerun-<tag>
                 name = name.rsplit(RERUN_SEP, 1)[0]
             if "native_slots" in a:   # experiment-only oracle arm map:<name>+nat<slots>
                 name = name.rsplit(ORACLE_SEP, 1)[0]
+            if "map_gain_slots" in a:   # experiment-only map-side gain arm map:<name>*<slots>@x<gain> / @xL<hash6>
+                name = name.rsplit(GAIN_SEP, 1)[0]
+            if "map_overlay" in a:    # experiment-only map overlay arm map:<name>+kgmlp@<sha8>
+                from kvt.maps.overlay import LABEL_TAG
+
+                name = name.rsplit(LABEL_TAG, 1)[0]
             ref = map_ref(pair, fit_inputs(ctx, pair.name, name).run_key)
             if ref is None:
                 return None
             backend = ctx.backend(str(a.get("backend", "hf")))
             src = ctx.backend(str(a["source_backend"])) if "source_backend" in a else None
             nat = tuple(str(x) for x in a["native_slots"]) if "native_slots" in a else None   # type: ignore[union-attr]
+            mix = float(a["native_mix"]) if "native_mix" in a else None   # type: ignore[arg-type]
+            op = str(a["native_op"]) if "native_op" in a else None
+            swap = str(a["native_swap"]) if "native_swap" in a else None
+            tau = float(a["native_tau"]) if "native_tau" in a else (1.0 if swap == "scale" else None)  # type: ignore[arg-type]
+            gain = float(a["map_gain"]) if "map_gain" in a else None   # type: ignore[arg-type]
+            gslots = (tuple(str(x) for x in a["map_gain_slots"])   # type: ignore[union-attr]
+                      if "map_gain_slots" in a else None)
+            glayers = (tuple((int(k), float(g)) for k, g in a["map_gain_layers"])   # type: ignore[union-attr,misc]
+                       if "map_gain_layers" in a else None)
             return ArmId(kind="mapped", label=label, model=pair.receiver, backend=backend, source=pair.source,
                          pair=pair.name, map_digest=ref[1], map_dtype=self.spec.map_dtype, map_run_key=ref[0],
-                         source_backend=src, native_slots=nat,
+                         source_backend=src, native_slots=nat, native_mix=mix, native_op=op, native_tau=tau,
                          native_blend=float(a["native_blend"]) if "native_blend" in a else None,  # type: ignore[arg-type]
-                         native_swap=str(a["native_swap"]) if "native_swap" in a else None,
-                         native_tau=float(a["native_tau"]) if "native_tau" in a else None,  # type: ignore[arg-type]
-                         rerun_tag=str(a["rerun_tag"]) if "rerun_tag" in a else None)
+                         native_swap=swap,
+                         rerun_tag=str(a["rerun_tag"]) if "rerun_tag" in a else None,
+                         map_gain=gain, map_gain_slots=gslots, map_gain_layers=glayers,
+                         map_overlay=str(a["map_overlay"]) if "map_overlay" in a else None,
+                         map_overlay_path=str(a["map_overlay_path"]) if "map_overlay" in a else None)
         import json
 
         from kvt import paths

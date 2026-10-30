@@ -165,8 +165,20 @@ def arm_fields(arm: ArmId, models: Mapping[str, ModelSpec]) -> dict[str, object]
             out["native_blend"] = arm.native_blend
         if arm.native_swap is not None:    # likewise
             out["native_swap"] = arm.native_swap
-        if arm.native_tau is not None:     # likewise (swap "scale" only)
+        if arm.native_mix is not None and arm.native_mix != 1.0:   # oracle blend; 1.0 = the plain oracle's key
+            out["native_mix"] = float(arm.native_mix)
+        if arm.native_op not in (None, "blend"):   # oracle swap op; blend = every earlier oracle key
+            out["native_op"] = str(arm.native_op)
+        if arm.native_tau not in (None, 1.0):
             out["native_tau"] = float(arm.native_tau)
+        if arm.map_gain not in (None, 1.0):   # map-side gain; absent = every existing key unchanged
+            out["map_gain"] = float(arm.map_gain)   # type: ignore[arg-type]
+            out["map_gain_slots"] = sorted(arm.map_gain_slots or ())
+        if arm.map_gain_layers is not None:   # per-layer map-side gains; absent = every existing key unchanged
+            out["map_gain_slots"] = sorted(arm.map_gain_slots or ())
+            out["map_gain_layers"] = [[int(k), round(float(g), 4)] for k, g in sorted(arm.map_gain_layers)]
+        if arm.map_overlay is not None:   # map overlay (sha of its file); absent = every existing key unchanged
+            out["map_overlay"] = str(arm.map_overlay)
         return out
     return {"kind": "control", "model": ident(arm.model), "ckpt": arm.ckpt_digest}
 

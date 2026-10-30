@@ -1,0 +1,1417 @@
+{
+ "pool": "generic-mix-v4-gemma4",
+ "spec": "pool:generic-mix-v4-gemma4",
+ "sha": "92677ed4c4ba7464",
+ "stats_docs_sha": "92677ed4c4ba7464",
+ "prefix": [
+  2
+ ],
+ "n_train": 200,
+ "n_heldout": 32,
+ "families": {
+  "code": 39,
+  "dialogue": 39,
+  "web": 39,
+  "puzzle": 39,
+  "chat": 38,
+  "multichat": 38
+ },
+ "T_min_max": [
+  32768,
+  32768
+ ],
+ "docs": [
+  {
+   "id": "code-00~28",
+   "family": "code",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "dialogue-00~191",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "web-00~265",
+   "family": "web",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "puzzle-00~216",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "chat-00~348",
+   "family": "chat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "multichat-00~762",
+   "family": "multichat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "code-01~683",
+   "family": "code",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "dialogue-01~101",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "web-01~40",
+   "family": "web",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "puzzle-01~766",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "chat-01~669",
+   "family": "chat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "multichat-01~361",
+   "family": "multichat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "code-02~521",
+   "family": "code",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "dialogue-02~635",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "web-02~116",
+   "family": "web",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "puzzle-02~406",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "chat-02~149",
+   "family": "chat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "multichat-02~842",
+   "family": "multichat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "code-03~365",
+   "family": "code",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "dialogue-03~225",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "web-03~647",
+   "family": "web",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "puzzle-03~84",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "chat-03~441",
+   "family": "chat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "multichat-03~301",
+   "family": "multichat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "code-04~384",
+   "family": "code",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "dialogue-04~30",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "web-04~217",
+   "family": "web",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "puzzle-04~42",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "chat-04~244",
+   "family": "chat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "multichat-04~195",
+   "family": "multichat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "code-05~230",
+   "family": "code",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "dialogue-05~604",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "web-05~351",
+   "family": "web",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "puzzle-05~382",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "chat-05~173",
+   "family": "chat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "multichat-05~51",
+   "family": "multichat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "code-06~86",
+   "family": "code",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "dialogue-06~50",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "web-06~72",
+   "family": "web",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "puzzle-06~80",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "chat-06~169",
+   "family": "chat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "multichat-06~237",
+   "family": "multichat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "code-07~137",
+   "family": "code",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "dialogue-07~1045",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "web-07~21",
+   "family": "web",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "puzzle-07~185",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "chat-07~67",
+   "family": "chat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "multichat-07~440",
+   "family": "multichat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "code-08~1376",
+   "family": "code",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "dialogue-08~51",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "web-08~130",
+   "family": "web",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "puzzle-08~325",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "chat-08~66",
+   "family": "chat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "multichat-08~109",
+   "family": "multichat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "code-09~123",
+   "family": "code",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "dialogue-09~297",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "web-09~80",
+   "family": "web",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "puzzle-09~651",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "chat-09~271",
+   "family": "chat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "multichat-09~38",
+   "family": "multichat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "code-10~147",
+   "family": "code",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "dialogue-10~367",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "web-10~162",
+   "family": "web",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "puzzle-10~617",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "chat-10~475",
+   "family": "chat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "multichat-10~385",
+   "family": "multichat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "code-11~82",
+   "family": "code",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "dialogue-11~79",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "web-11~1884",
+   "family": "web",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "puzzle-11~200",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "chat-11~114",
+   "family": "chat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "multichat-11~277",
+   "family": "multichat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "code-12~280",
+   "family": "code",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "dialogue-12~398",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "web-12~363",
+   "family": "web",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "puzzle-12~762",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "chat-12~623",
+   "family": "chat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "multichat-12~96",
+   "family": "multichat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "code-13~413",
+   "family": "code",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "dialogue-13~439",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "web-13~99",
+   "family": "web",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "puzzle-13~713",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "chat-13~1153",
+   "family": "chat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "multichat-13~168",
+   "family": "multichat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "code-14~1",
+   "family": "code",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "dialogue-14~16",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "web-14~1163",
+   "family": "web",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "puzzle-14~217",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "chat-14~57",
+   "family": "chat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "multichat-14~76",
+   "family": "multichat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "code-15~361",
+   "family": "code",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "dialogue-15~329",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "web-15~345",
+   "family": "web",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "puzzle-15~243",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "chat-15~367",
+   "family": "chat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "multichat-15~445",
+   "family": "multichat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "code-16~134",
+   "family": "code",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "dialogue-16~44",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "web-16~556",
+   "family": "web",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "puzzle-16~55",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "chat-16~24",
+   "family": "chat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "multichat-16~779",
+   "family": "multichat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "code-17~7",
+   "family": "code",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "dialogue-17~958",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "web-17~25",
+   "family": "web",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "puzzle-17~84",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "chat-17~289",
+   "family": "chat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "multichat-17~596",
+   "family": "multichat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "code-18~25",
+   "family": "code",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "dialogue-18~18",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "web-18~11",
+   "family": "web",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "puzzle-18~411",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "chat-18~92",
+   "family": "chat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "multichat-18~52",
+   "family": "multichat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "code-19~134",
+   "family": "code",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "dialogue-19~772",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "web-19~186",
+   "family": "web",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "puzzle-19~111",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "chat-19~97",
+   "family": "chat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "multichat-19~310",
+   "family": "multichat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "code-20~222",
+   "family": "code",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "dialogue-20~62",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "web-20~127",
+   "family": "web",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "puzzle-20~206",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "chat-20~31",
+   "family": "chat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "multichat-20~103",
+   "family": "multichat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "code-21~76",
+   "family": "code",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "dialogue-21~26",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "web-21~53",
+   "family": "web",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "puzzle-21~184",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "chat-21~298",
+   "family": "chat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "multichat-21~243",
+   "family": "multichat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "code-22~433",
+   "family": "code",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "dialogue-22~70",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "web-22~370",
+   "family": "web",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "puzzle-22~178",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "chat-22~123",
+   "family": "chat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "multichat-22~389",
+   "family": "multichat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "code-23~167",
+   "family": "code",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "dialogue-23~391",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "web-23~92",
+   "family": "web",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "puzzle-23~31",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "chat-23~5",
+   "family": "chat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "multichat-23~57",
+   "family": "multichat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "code-24~262",
+   "family": "code",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "dialogue-24~297",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "web-24~201",
+   "family": "web",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "puzzle-24~533",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "chat-24~193",
+   "family": "chat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "multichat-24~260",
+   "family": "multichat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "code-25~1237",
+   "family": "code",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "dialogue-25~663",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "web-25~197",
+   "family": "web",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "puzzle-25~43",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "chat-25~590",
+   "family": "chat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "multichat-25~467",
+   "family": "multichat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "code-26~11",
+   "family": "code",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "dialogue-26~385",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "web-26~128",
+   "family": "web",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "puzzle-26~11",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "chat-26~622",
+   "family": "chat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "multichat-26~385",
+   "family": "multichat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "code-27~1854",
+   "family": "code",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "dialogue-27~80",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "web-27~132",
+   "family": "web",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "puzzle-27~175",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "chat-27~526",
+   "family": "chat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "multichat-27~475",
+   "family": "multichat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "code-28~163",
+   "family": "code",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "dialogue-28~338",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "web-28~282",
+   "family": "web",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "puzzle-28~239",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "chat-28~78",
+   "family": "chat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "multichat-28~610",
+   "family": "multichat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "code-29~200",
+   "family": "code",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "dialogue-29~628",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "web-29~94",
+   "family": "web",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "puzzle-29~175",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "chat-29~359",
+   "family": "chat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "multichat-29~405",
+   "family": "multichat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "code-30~313",
+   "family": "code",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "dialogue-30~839",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "web-30~296",
+   "family": "web",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "puzzle-30~292",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "chat-30~118",
+   "family": "chat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "multichat-30~1455",
+   "family": "multichat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "code-31~225",
+   "family": "code",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "dialogue-31~285",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "web-31~46",
+   "family": "web",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "puzzle-31~171",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "chat-31~54",
+   "family": "chat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "multichat-31~380",
+   "family": "multichat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "code-32~463",
+   "family": "code",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "dialogue-32~50",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "web-32~84",
+   "family": "web",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "puzzle-32~111",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "chat-32~461",
+   "family": "chat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "multichat-32~1",
+   "family": "multichat",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "code-33~439",
+   "family": "code",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "dialogue-33~457",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "train"
+  },
+  {
+   "id": "web-33~656",
+   "family": "web",
+   "T": 32768,
+   "split": "heldout"
+  },
+  {
+   "id": "puzzle-33~1137",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "heldout"
+  },
+  {
+   "id": "chat-33~521",
+   "family": "chat",
+   "T": 32768,
+   "split": "heldout"
+  },
+  {
+   "id": "multichat-33~470",
+   "family": "multichat",
+   "T": 32768,
+   "split": "heldout"
+  },
+  {
+   "id": "code-34~0",
+   "family": "code",
+   "T": 32768,
+   "split": "heldout"
+  },
+  {
+   "id": "dialogue-34~104",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "heldout"
+  },
+  {
+   "id": "web-34~231",
+   "family": "web",
+   "T": 32768,
+   "split": "heldout"
+  },
+  {
+   "id": "puzzle-34~164",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "heldout"
+  },
+  {
+   "id": "chat-34~250",
+   "family": "chat",
+   "T": 32768,
+   "split": "heldout"
+  },
+  {
+   "id": "multichat-34~219",
+   "family": "multichat",
+   "T": 32768,
+   "split": "heldout"
+  },
+  {
+   "id": "code-35~673",
+   "family": "code",
+   "T": 32768,
+   "split": "heldout"
+  },
+  {
+   "id": "dialogue-35~365",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "heldout"
+  },
+  {
+   "id": "web-35~43",
+   "family": "web",
+   "T": 32768,
+   "split": "heldout"
+  },
+  {
+   "id": "puzzle-35~440",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "heldout"
+  },
+  {
+   "id": "chat-35~648",
+   "family": "chat",
+   "T": 32768,
+   "split": "heldout"
+  },
+  {
+   "id": "multichat-35~449",
+   "family": "multichat",
+   "T": 32768,
+   "split": "heldout"
+  },
+  {
+   "id": "code-36~96",
+   "family": "code",
+   "T": 32768,
+   "split": "heldout"
+  },
+  {
+   "id": "dialogue-36~76",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "heldout"
+  },
+  {
+   "id": "web-36~30",
+   "family": "web",
+   "T": 32768,
+   "split": "heldout"
+  },
+  {
+   "id": "puzzle-36~145",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "heldout"
+  },
+  {
+   "id": "chat-36~534",
+   "family": "chat",
+   "T": 32768,
+   "split": "heldout"
+  },
+  {
+   "id": "multichat-36~118",
+   "family": "multichat",
+   "T": 32768,
+   "split": "heldout"
+  },
+  {
+   "id": "code-37~5",
+   "family": "code",
+   "T": 32768,
+   "split": "heldout"
+  },
+  {
+   "id": "dialogue-37~470",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "heldout"
+  },
+  {
+   "id": "web-37~31",
+   "family": "web",
+   "T": 32768,
+   "split": "heldout"
+  },
+  {
+   "id": "puzzle-37~15",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "heldout"
+  },
+  {
+   "id": "chat-37~170",
+   "family": "chat",
+   "T": 32768,
+   "split": "heldout"
+  },
+  {
+   "id": "multichat-37~429",
+   "family": "multichat",
+   "T": 32768,
+   "split": "heldout"
+  },
+  {
+   "id": "code-38~193",
+   "family": "code",
+   "T": 32768,
+   "split": "heldout"
+  },
+  {
+   "id": "dialogue-38~131",
+   "family": "dialogue",
+   "T": 32768,
+   "split": "heldout"
+  },
+  {
+   "id": "web-38~28",
+   "family": "web",
+   "T": 32768,
+   "split": "heldout"
+  },
+  {
+   "id": "puzzle-38~473",
+   "family": "puzzle",
+   "T": 32768,
+   "split": "heldout"
+  }
+ ]
+}
