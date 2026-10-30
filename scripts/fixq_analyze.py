@@ -1,7 +1,8 @@
-"""gsminf@on arm comparison on a fixed item list: accuracy, per bucket, rows AT the 16,384 cap vs loop stops, paired
-95% bootstrap CIs (10,000 resamples) over items.
+"""Reason-eval (gsminf / docmath / longreason @on) arm comparison on a fixed item list: accuracy, per bucket, rows AT
+the 16,384 cap vs loop stops, paired 95% bootstrap CIs (10,000 resamples) over items.
 
-    python scripts/fixq_analyze.py --ids IDS.txt NAME=A.jsonl[,A.shard1.jsonl] ... --pairs new-s2,new-source
+    python scripts/fixq_analyze.py --ids IDS.txt NAME=A.jsonl[,A.shard1.jsonl] ... --pairs new:s2,new:source
+        [--scorer letter@v1 --buckets ID_TAB_BUCKET.txt]   (longreason: its scores carry no bucket)
 """
 from __future__ import annotations
 
@@ -16,14 +17,14 @@ BUCKETS = ("0-16k", "16k-64k", "64k+")
 CAP = 16384
 
 
-def load(paths: list[Path]) -> dict[str, dict]:
+def load(paths: list[Path], scorer: str) -> dict[str, dict]:
     rows: dict[str, dict] = {}
     for path in paths:
         for line in path.read_text().splitlines()[1:]:
             r = json.loads(line)
             if r.get("pass", "first") == "first" or "rid" not in r:
                 rows[r["id"]] = r
-        sc = path.parent / (re.sub(r"\.shard\d+$", "", path.stem) + ".scores") / "gsminf@v1.jsonl"   # shards: base
+        sc = path.parent / (re.sub(r"\.shard\d+$", "", path.stem) + ".scores") / f"{scorer}.jsonl"   # shards: base
         if not sc.exists():
             continue
         for line in sc.read_text().splitlines()[1:]:
@@ -45,8 +46,10 @@ def main() -> int:
     ap.add_argument("arms", nargs="+")
     ap.add_argument("--ids", required=True)
     ap.add_argument("--pairs", default="")
+    ap.add_argument("--scorer", default="gsminf@v1")
+    ap.add_argument("--buckets", default="", help="id<TAB>bucket lines, for scores without a bucket")
     a = ap.parse_args()
-    arms = {k: load([Path(p) for p in v.split(",")]) for k, v in (x.split("=", 1) for x in a.arms)}
+    arms = {k: load([Path(p) for p in v.split(",")], a.scorer) for k, v in (x.split("=", 1) for x in a.arms)}
     want = [x.strip() for x in Path(a.ids).read_text().split() if x.strip()]
     for k, r in arms.items():
         miss = [i for i in want if i not in r or "correct" not in r[i]]
@@ -54,7 +57,8 @@ def main() -> int:
             raise SystemExit(f"{k}: {len(miss)} of {len(want)} items missing / unscored, e.g. {miss[:3]}")
     ids = sorted(want)
     ref = next(iter(arms.values()))
-    bucket = {i: ref[i]["bucket"] for i in ids}
+    given = dict(x.split("\t", 1) for x in Path(a.buckets).read_text().splitlines() if "\t" in x) if a.buckets else {}
+    bucket = {i: ref[i].get("bucket") or given[i] for i in ids}
     print(f"items {len(ids)}")
     print("| arm | all | " + " | ".join(BUCKETS) + " | at 16,384 % | loop % | cut % | think closed % | median gen tok"
           " | acc finished | cap % (length, no loop) |")

@@ -1,0 +1,20 @@
+# fixmaps-joint J1 on docmath@on + longreason@on: Qwen3.5-4B -> Qwen3.8-27B, map sup1k_s2_tok_ctx124_r512 (the tapped
+# joint stage 2 of fixq-j1-qwen-ctx124; same keys, nothing refitted). screen_n 40 per bucket spans dev (positions 1-20)
+# + confirm (21-40); only the confirm ids (/root/kvt/items/<eval>_confirm.txt) are decoded, via
+# scripts/fixq_eval_ids.py. Baseline: the canonical sup1k_s2_tok reason4 rows (HF, B300; positions 1-50 per bucket).
+evals = ["docmath", "longreason"]
+think = ["on"]
+pass = "screen"
+screen_n = 40
+allow_paid = true   # plan check only (pair item walk reads the receiver endpoint); no native arm, 0 paid steps
+
+[[jobs]]
+pair = "qwen3.5-4b__qwen3.8-27b"
+maps = ["sup1k_s1_tok_ctx124_r512", "sup1k_s2_tok_ctx124_r512"]
+arms = ["map:sup1k_s2_tok_ctx124_r512"]
+
+[speed]
+moments_device = "cpu"
+prefill_chunk = 8192
+moments_checkpoint_docs = 1000
+moments_batch_docs = 8
