@@ -1,0 +1,23 @@
+# fixmaps-gemma R8: the missing control for R7. The canonical map sup1k_tad_nu4_p128_tok with the R4 map-side gain
+# 1.25 on its mapped k_g rows (the 31B 10 global layers), i.e. exactly the R4 arm map:sup1k_tad_nu4_p128_tok*k_g@x1.25
+# (rows f20d8c068185c1c5, screen-20 docmath only), decoded on the R7 items: docmath walk(40) (the R7 disjoint set is
+# items 21-40 per bucket) and longreason screen-20. Same vLLM server as the canonical and R6 rows.
+# Steps run by exact key; nothing is fitted or tuned here.
+evals = ["docmath", "longreason"]
+think = ["on"]
+pass = "screen"
+screen_n = 40
+allow_paid = true   # plan check only (pair item walk reads the receiver endpoint); no native arm, 0 paid steps
+
+[speed]
+moments_device = "cpu"
+tensor_parallel = 2
+
+[[jobs]]
+pair = "gemma-4-e4b__gemma-4-31b"
+maps = ["sup1k_tad_nu4_p128_tok"]
+arms = ["map:sup1k_tad_nu4_p128_tok"]
+mapped = "vllm:gemma-4-31b-b300"
+n = { longreason = 20 }
+map_gain = 1.25   # adds map:sup1k_tad_nu4_p128_tok*k_g@x1.25
+map_gain_slots = ["k_g"]
