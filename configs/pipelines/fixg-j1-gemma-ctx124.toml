@@ -1,0 +1,22 @@
+# fixmaps-joint J1 (Gemma): Gemma-4-E4B -> Gemma-4-31B. sup1k_tad_nu4_p128_tok_ctx124_r512 = canonical
+# sup1k_tad_nu4_p128_tok + stage-1 context taps {1, 2, 4} (rank 512) on k_g of the 10 global layers, trained jointly
+# under the canonical stage-2 KL (one knob: the taps). sup1k_s1_tad_nu4_tok_ctx124_r512 = its stage 1 alone (same
+# stage-1 key; the base the s2 fit restores). Fixed grid (~/kvwp/EVAL_PROTOCOL.md): gsminf / docmath / longreason @on,
+# screen_n 40 per bucket = dev (positions 1-20) + confirm (21-40), on vLLM like the canonical rows (fixg-r9-grid).
+evals = ["gsminf", "docmath", "longreason"]
+think = ["on"]
+pass = "screen"
+screen_n = 40
+allow_paid = true   # plan check only (pair item walk reads the receiver endpoint); no native arm, 0 paid steps
+
+[speed]
+moments_device = "cpu"
+prefill_chunk = 8192
+moments_checkpoint_docs = 1000
+moments_batch_docs = 8
+
+[[jobs]]
+pair = "gemma-4-e4b__gemma-4-31b"
+maps = ["sup1k_s1_tad_nu4_tok_ctx124_r512", "sup1k_tad_nu4_p128_tok_ctx124_r512"]
+arms = ["map:sup1k_tad_nu4_p128_tok_ctx124_r512"]
+mapped = "vllm:gemma-4-31b-b300"
