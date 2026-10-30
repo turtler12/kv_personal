@@ -1050,3 +1050,80 @@ The server is stopped. GPUs 2 and 3 are free, with no process of mine left. GPUs
 
 **Artifacts (b300):** `/root/kvt/fixg/r8/{eval.sh, eval_x125_docmath.log, eval_x125_longreason.log, vllm_start.log,
 analyze.sh, analyze_docmath_rep.txt, analyze_longreason.txt, analyze_docmath_all120.txt, bak/}`.
+
+## Round 10 (fixg R10): band oracle, native `k_g` on half of the 31B's global layers (diagnostic, decoded on vLLM)
+
+**Question.** Does Gemma's map failure sit in the DEEP global layers, as Qwen's does? On Qwen (fixmaps-qwen round 7),
+native k+v on the 8 deep attention layers alone lifted gsminf .167 -> .633 (28 / 0); the 8 shallow layers gave .233.
+
+**Arms (one knob: which half of the 10 global layers gets native `k_g`).** The canonical map sup1k_tad_nu4_p128_tok
+(b8437603d47f1de5, digest c9fc4926a5bb48a8, bf16) with native `k_g` on:
+- A: layers 5, 11, 17, 23, 29 only (5 shallow globals): `map:sup1k_tad_nu4_p128_tok+natk_g@L5_11_17_23_29`, **7eba0e0159fdf563**;
+- B: layers 35, 41, 47, 53, 59 only (5 deep globals): `map:sup1k_tad_nu4_p128_tok+natk_g@L35_41_47_53_59`, **34444d7bdf392582**.
+The k_eq_v value is derived from `k_g`, so it follows: native on the band, mapped elsewhere. Every sliding slot and the
+other five globals stay mapped. Nothing fitted.
+
+**Held fixed (= the vLLM canonical rows 1990f8c611b643f6).** Decode on vLLM (gemma-4-31b, `--language-model-only`,
+gpu util .75), docmath@on, thinking on, budget_first 16384, no retry, seed 0, loop stop, temp 1.0 / top_p .95 / top_k 64,
+pinned gemma-4-E4B-it @ ee0ef602, gemma-4-31B-it @ 842da379, the 60 screen-20 ids (0 missing), KVT_DURABLE=/root/kvt-fixg-durable.
+Difference from the canonical rows: a second server config `gemma-4-31b-b300g1` (GPU 1, :8107, inflight 16;
+serving only, not keyed), and the prefix builds on GPU 0 load the real HF 31B for the native prefill.
+
+**Code** (6243a1a0, a7354d43, 98975adb). Ported the fixmaps-qwen layer filter (c3df0b39 / d025bee2) by hand. It does not
+cherry-pick: the branches diverged in the oracle fields (mix/op here, blend/swap there).
+- `JobConfig.oracle_layers` -> `ArmId.native_layers`, keyed and labelled (`@L<i>_<j>..`) only when set.
+- `mapped_prefix(layers=)` refuses layers that hold no native slot; `_put_native(layers=)` splices only those.
+- In `kvt.evals.run._load_vllm`, a vLLM arm with native slots now loads the real receiver on the prefix GPU (it was
+  layout-only, which has no forward).
+- Pipeline `configs/pipelines/fixg-r10-band.toml`.
+
+Test `test_gemma_native_layers_keys_and_splice`: canonical 1990f8c611b643f6 and natg dcfba7d3da504962 keys unchanged;
+both bands get distinct keys; bad layer sets are rejected; the splice touches only the named layers.
+tests/evals/test_oracle_native_keys.py: 26 pass on the pod.
+
+**GPU smoke** (`scripts/fixg_band_smoke.py`, GPU 0, shortest item, T 2270). It checks the exported rows themselves
+(`cache_rows(MappedPrefix.build)`, the rows the vLLM step ships):
+- Inside the band, k and the derived v of every global layer are bit-exact with the all-globals natg build.
+- Outside the band they are bit-exact with the plain map.
+- Every sliding layer is bit-exact with the plain map.
+
+Realized relative `k_g` error the splice removed (first 6 items, mean over the band): A .69-.75, B .96-1.00.
+
+**Eval** (/root/kvt/fixg/r10/eval.sh): B 01:20-01:42 UTC, A 01:42-02:07 UTC, direct `python -m kvt step` by exact key.
+Injection verified: `external_prefix_cache_hits_total` went 0 -> 2.50M (B) -> 5.00M (A).
+
+| arm | all | 0-16k | 16k-64k | 64k+ | cap % | loop % | think closed % | median gen tok | acc finished |
+|---|---|---|---|---|---|---|---|---|---|
+| **B: native k_g L35-59** (34444d7bdf392582, vLLM) | **.383** | .45 | .35 | .35 | 0 | 0 | 100 | 2332 | .38 (60) |
+| **A: native k_g L5-29** (7eba0e0159fdf563, vLLM) | **.183** | .20 | .05 | .30 | 0 | 7 | 93 | 5850 | .20 (56) |
+| canonical (1990f8c611b643f6, vLLM) | .117 | .20 | .05 | .10 | 0 | 8 | 92 | 4468 | .13 (55) |
+| natg, all 10 globals (dcfba7d3da504962, **HF**) | .450 | .45 | .45 | .45 | 0 | 0 | 100 | 1942 | .45 (60) |
+
+Paired 95% bootstrap CIs (10,000 resamples, seed 0; * excludes 0), won / lost items, n = 60:
+- **B - canonical: +.267 [+.167, +.383]*, +16 / -0.** By bucket: +.25* / +.30* / +.25*.
+- **A - canonical: +.067 [-.017, +.167] n.s., +6 / -2.** By bucket: .00 / .00 / +.20 [+.05, +.40]*.
+- **B - A: +.200 [+.083, +.317]*, +14 / -2.** By bucket: +.25* / +.30* / +.05 n.s.
+- Context, across engines (HF natg vs vLLM rows; the R3 engine control put HF canonical - vLLM canonical at
+  +.017 n.s.): natg - canonical +.333*; B - natg -.067 [-.167, +.017] (+2 / -6); A - natg -.267 [-.400, -.133]*.
+- Loop stops: B 0% in every bucket. A 5 / 10 / 5%. Canonical 0 / 5 / 20%.
+
+### Readings (no decision)
+
+- **The deep half carries most of the oracle gain on Gemma too.** B recovers +.267 of natg's +.333 over canonical
+  (cross-engine share, about 80%) with 16 items won and 0 lost. A's +.067 is a tie overall. B beats A by +.200*.
+- **The split is less lopsided than on Qwen.** Shallow A still gains in the 64k+ bucket (+.20*). There, B - A is
+  +.05 n.s.
+- **The map's `k_g` error is larger on the deep globals.** Realized relative error is .96-1.00 on the deep band vs
+  .69-.75 on the shallow band (R2 per layer: L35-59 .86-1.09, L5-29 .62-.84). So "deep layers matter" and "the deep
+  layers are where the map is worst" are confounded here.
+- B finishes every item (no loops, no caps, median 2.3k generated tokens), like natg. A loops like canonical.
+
+**GPU time.** GPU 0: prefix builds (E4B + HF 31B), 01:20-02:07. GPU 1: the vLLM server, 01:14-02:08. Smoke about
+5 min. About 1.7 GPU h in total. The server is stopped; GPUs 0 and 1 are free with no process of mine. GPUs 2-3 and the
+R9 job were not touched.
+
+**Artifacts (b300).**
+- Rows: `/root/kvt/results/docmath@on/mapped/gemma-4-e4b__gemma-4-31b/{34444d7bdf392582,7eba0e0159fdf563}.jsonl`
+  and their `.scores/`, also in /root/kvt-fixg-durable.
+- `/root/kvt/fixg/r10/{smoke.sh,smoke.log,eval.sh,eval.log,analyze.sh,analyze.txt,vllm_start.log}`.
+- Checkout: /root/kvc-fixg-band (worktree of /root/kvc-fixg at fixmaps-gemma).
