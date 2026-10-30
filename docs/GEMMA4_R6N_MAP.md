@@ -111,10 +111,9 @@ map_gain_layers = { "5" = 1.0657, "11" = 1.0788, "17" = 1.0967, "23" = 1.1978, "
   logging a decision row in docs/CANONICAL_RECIPE.md.
 
 ## 6. Where the files are
-- **Durable copy:** `/workspace/kvt/fixmaps_20261030/maps/gemma_r6n/`
-  - `kgmlp_generic.safetensors`;
-  - `gains_native.json`;
-  - `mlp_ckpt/`: the per-layer training checkpoints the overlay was folded from.
-- **Canonical map:** the durable root `maps/gemma-4-e4b__gemma-4-31b/b8437603d47f1de5/`.
-- **Local copy on the lead VM:** `~/maps/gemma4_r6n/`, holding the overlay, the gains, the canonical map and a copy of
-  this file, once copied.
+- **Durable copy:** `/workspace/experiments/fixmaps_20261030/maps/gemma_r6n/`, holding `kgmlp_generic.safetensors`
+  and `gains_native.json`. The per-layer training checkpoints were deleted; the overlay is their fold.
+- **Canonical map:** `/workspace/kvt/maps/gemma-4-e4b__gemma-4-31b/b8437603d47f1de5/`.
+- **Lead VM:** `~/kv_cache/weights/gemma-4-e4b__gemma-4-31b/`, holding the canonical map plus `r6n/` (overlay + gains,
+  sha256-checked).
+- **Off-site:** Cloudflare R2 `onetriangle-research`, under `lily_vm/weights/` and `lily_workspace/`.
