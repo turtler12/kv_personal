@@ -1017,3 +1017,125 @@ hot only on b300 (`/root/kvt/results/gsminf@on/mapped/qwen3.5-4b__qwen3.8-27b/{1
 shard{0,1}.jsonl` + `.scores/`), not pushed to /workspace; analysis `/root/kvt/fixq/r7/analysis.txt`, smoke
 `/root/kvt/fixq/r7/smoke.json`. Caveats: n = 60, one seed. Each band is a whole half (8 layers), so this does not
 localize further inside 35-63. GPUs 0, 1 left free; no fixq process left.
+
+## Round 8 (R6n analogue): rmlp16g with per-(layer, slot) gains to the native RMS, dev + confirm (evaluation only)
+
+**Arm `rmlp16g-n`.** Map `sup1k_s2_tok_rmlp16g_n` (run key 7b0bdc19a24cf3d2, digest 1816d94a30dd7322, 45 GB, hot on b300).
+* Base: rmlp16g (94d79659e7b4bb9b). On the k and v slot maps of the 16 attention layers (3, 7, ..., 63), it adds a gain
+  g_ls = RMS(native) / RMS(rmlp16g output), pooled over heads and rows. No constant.
+* The gains come only from the 32 generic select docs of the canonical stage-1 DocSet: generic-mix-v4-qwen3.8, sha
+  87b9756f8d5244db, 1,048,544 rows (every row except the sink row), recaptured on GPUs 2 and 3. These are the same docs
+  rmlp16g used for early stopping. No eval item enters any gain.
+* The gain is folded map-side: W *= g and MLP down *= g, so the slot output is exactly g * rmlp16g's (fp32 check max rel
+  9.6e-7). The receiver is unchanged. 240 other slot maps are bit-identical to rmlp16g. No inference cost.
+* Fold check on 2 select docs (65k rows): the new map's RMS / native RMS is .967-1.011 over all 32 slots.
+* One knob vs rmlp16g: the gains. The Gemma analogue is R6n (fixmaps-gemma R9).
+* Code: `SlotGainConfig` rule "rms_native", slot "kv", docs "stage1_select". These are key-neutral: the kcg16 key
+  e20cd37ce399931a and older keys are unchanged (tests 6/6 on the pod). Also recipe `sup1k_s2_tok_rmlp16g_n`,
+  `scripts/fixq_rmlp_gains.py` (stats / gains / write) and pipeline `configs/pipelines/fixq-r8-qwen-rmlp16g-n.toml`
+  (screen_n 40, so 120 items = dev + confirm, checked equal to the two id lists).
+
+**Gains (32 generic select docs).** g = RMS(native) / RMS(map). The centered gains (about the per-channel row mean) are
+reported only; they were not used. The s2 columns are a diagnostic only.
+
+| layer | g_k rmlp16g | g_v rmlp16g | g_k s2 (diag) | g_v s2 (diag) | centered g_k rmlp16g | centered g_v rmlp16g |
+|---|---|---|---|---|---|---|
+| 3 | 1.036 | 1.079 | 1.067 | 1.143 | 1.079 | 1.104 |
+| 7 | 1.038 | 1.081 | 1.034 | 1.142 | 1.080 | 1.093 |
+| 11 | 1.056 | 1.105 | 1.075 | 1.180 | 1.103 | 1.120 |
+| 15 | 1.098 | 1.150 | 1.098 | 1.225 | 1.148 | 1.165 |
+| 19 | 1.087 | 1.154 | 1.050 | 1.214 | 1.135 | 1.169 |
+| 23 | 1.107 | 1.220 | 1.088 | 1.319 | 1.161 | 1.239 |
+| 27 | 1.107 | 1.167 | 1.094 | 1.211 | 1.157 | 1.201 |
+| 31 | 1.127 | 1.242 | 1.101 | 1.300 | 1.175 | 1.276 |
+| 35 | 1.137 | 1.274 | 1.106 | 1.332 | 1.187 | 1.306 |
+| 39 | 1.145 | 1.301 | 1.123 | 1.374 | 1.207 | 1.343 |
+| 43 | 1.145 | 1.248 | 1.134 | 1.308 | 1.212 | 1.300 |
+| 47 | 1.149 | 1.323 | 1.165 | 1.434 | 1.227 | 1.369 |
+| 51 | 1.126 | 1.184 | 1.130 | 1.262 | 1.195 | 1.205 |
+| 55 | 1.112 | 1.149 | 1.132 | 1.223 | 1.181 | 1.172 |
+| 59 | 1.107 | 1.102 | 1.114 | 1.141 | 1.165 | 1.164 |
+| 63 | 1.102 | 1.033 | 1.108 | 1.053 | 1.153 | 1.198 |
+
+By band, the plain RMS ratio map / native on the select docs:
+
+| band | k s2 | k rmlp16g | v s2 | v rmlp16g |
+|---|---|---|---|---|
+| 3-27 | .932 | .928 | .823 | .870 |
+| 31-55 | .887 | .882 | .774 | .822 |
+| 59-63 | .900 | .906 | .932 | .954 |
+
+* No gain is clipped; all lie in 1.03-1.32.
+* In plain RMS, rmlp16g's keys are about as short as s2's (within 1%). Its values are 2-5% longer than s2's.
+* The centered ratio is higher for rmlp16g, as in R6. For k in L31-55 it is .835 vs s2's .799.
+
+**Rows.**
+* rmlp16g-n: 63cd7f8923d4f79f, 120 items. HF fast path on B300 GPUs 2 and 3, 2 shards, 03:57-04:23 UTC.
+* Settings: gsminf@on, thinking on, budget_first 16384, no retry, seed 0, loop stop.
+* Baselines (reused, same items):
+  * s2 cf78246b4417fa90 (HF, B300, 151 rows covering dev and confirm).
+  * rmlp16g 0479b824aea359e0 (HF, B300, dev only).
+  * source Qwen3.5-4B de7445c717bb118f (HF, B300).
+  * receiver Qwen3.8-27B native 828c79332a5b425d and no-context 382cd5445939c9f0 (both OpenRouter / DeepInfra bf16).
+* Paired 95% bootstrap over items, 10k resamples. * = the CI excludes 0. won / lost = items the first arm gets right
+  and the second wrong, and vice versa. cap % = hit 16,384 without a loop stop. Analyzer output:
+  /root/kvt/fixq/r8/analyze_{dev,confirm}.txt.
+
+| set | rmlp16g-n | s2 | rmlp16g | source (HF) | receiver (OR) | no-context (OR) |
+|---|---|---|---|---|---|---|
+| dev | .117 (7/60) | .167 (10/60) | .017 (1/60) | .600 | .900 | .000 |
+| **confirm** | **.183 (11/60)** | .117 (7/60) | - | .617 | .967 | .000 |
+| dev + confirm | .150 (18/120) | .142 (17/120) | - | | | |
+
+| contrast | dev | confirm |
+|---|---|---|
+| rmlp16g-n - s2 | -.050 [-.183, +.083], 6 / 9 | **+.067 [-.050, +.183], 9 / 5** |
+| rmlp16g-n - rmlp16g | +.100 [+.017, +.183]*, 7 / 1 | - |
+| rmlp16g-n - source | -.483 [-.617, -.333]*, 2 / 31 | -.433 [-.583, -.283]*, 3 / 29 |
+| rmlp16g - s2 (R5g) | -.150 [-.250, -.067]*, 0 / 9 | - |
+
+On dev + confirm pooled, rmlp16g-n - s2 is +.008 [-.083, +.100], 15 / 14.
+
+Results by bucket (0-16k / 16k-64k / 64k+):
+* rmlp16g-n - s2 on confirm: -.100 / **+.300 [+.100, +.500]*** (6 / 0) / .000.
+* rmlp16g-n - s2 on dev: +.050 / -.150 / -.050.
+* Accuracy on confirm: rmlp16g-n .20 / .30 / .05; s2 .30 / .00 / .05.
+* Accuracy on dev: rmlp16g-n .20 / .05 / .10; s2 .15 / .20 / .15.
+
+**Generation, loop % / cap %.**
+
+| set | rmlp16g-n | s2 | rmlp16g |
+|---|---|---|---|
+| dev | 45 / 40 | 28 / 55 | 33 / 62 |
+| confirm | 27 / 53 | 25 / 57 | - |
+
+* On dev, rmlp16g-n loops more than s2. Its loop rate by bucket is 40 / 60 / 35, and its median generation is 10,112
+  tokens vs s2's 16,384.
+* Finished-row accuracy: rmlp16g-n .78 (9 rows) on dev and .92 (12 rows) on confirm; s2 1.00 (10) and .64 (11).
+
+**Readings (no decision).**
+* The gains lift rmlp16g on dev: +.100*, 7 / 1, from .017 to .117.
+* Against canonical s2, both sets are ties: dev -.050, confirm +.067, pooled +.008.
+  * On confirm, the point estimate is above s2. All of that difference is in the 16k-64k bucket (+.300*, 6 / 0, where
+    s2 scored .00). The other two buckets tie or fall.
+  * Gemma's R6n beat canonical on gsminf confirm by +.233*. Here that does not replicate in size.
+* Map bar: rmlp16g-n is far below the source on both sets (-.48* and -.43*). So is s2.
+* The gains are small: 1.03-1.15 on k and 1.03-1.32 on v. Gemma's R6n k gains were 1.07-1.34. s2 itself would need
+  similar or larger gains (k 1.03-1.17, v 1.05-1.43), which fits R6: a shrink in keys is not specific to the MLP.
+* Caveats: n = 60 per set, one seed. The gains come from the overlay's early-stop docs, which are generic but not
+  independent of the MLP's checkpoint choice. Only gsminf was run, as briefed (no docmath or longreason).
+
+**GPU / wall.**
+* Stats: 2 x ~4.5 min on GPUs 2 and 3, 32 docs at about 3.7 s / doc after a ~3 min map load.
+* Write: 5 min, CPU.
+* Evals: 2 x ~25 min.
+* Fold check: 3 min on GPU 2 after shard 0. The first try OOM'd beside a running eval shard, which was unaffected.
+* Total about 1 GPU-h, 03:47-04:24 UTC. GPUs 2 and 3 are free, and no fixq R8 process is left.
+* GPUs 0 and 1, /root/kvc-joint and /root/kvt/fixq/j1 were not touched.
+
+**Artifacts (b300, hot).**
+* /root/kvt/fixq/r8/: gains.json, stats_rank{0,1}.json, stats_check_rank0.json, analyze_{dev,confirm}.txt and the
+  launch scripts (run, eval, score, chain).
+* Rows and scores: /root/kvt/results/gsminf@on/mapped/qwen3.5-4b__qwen3.8-27b/63cd7f8923d4f79f.shard{0,1}.jsonl and
+  .scores/. The score step pushed to the scratch durable root /root/kvt-fixq-durable.
+* Logs: /root/kvt/logs/fixq_r8_*.log.
