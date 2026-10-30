@@ -1390,3 +1390,130 @@ files were not touched.
 - Copies: `/workspace/kvt/fixmaps_20261030/gemma/zebralogic/`.
 
 **Code:** `scripts/fixg_analyze.py` gained `--buckets`, for evals whose strata are not the length buckets.
+
+## Round 9s (fixg screen9): R6n vs canonical on non-reasoning retrieval evals, screen9chat ruler / mrcr / locomo (evaluation only)
+
+Gemma-4-E4B -> Gemma-4-31B. Question: does R6n hurt, or help, the non-reasoning long-context evals?
+
+**Engine.** vLLM 0.32.0, server gemma-4-31b-b300 (:8102, GPU 3), on an NVIDIA B300. Prefixes were exported on GPU 2. Code
+is /root/kvc-fixg @ 1cd822bc. The pipeline is configs/pipelines/fixg-screen9.toml on fixmaps-gemma.
+
+**Items.** These are the suite's own screen sets: n = 100 per eval, `pass = "screen"`, think off, budget_first 2048. All
+arms share the same 100 ids.
+- MRCR: the pair walk skipped 55 items over the 32k context cap, as it did for the screen9chat rows.
+- LoCoMo: the 100 items come from 10 conversations.
+
+### Arms
+
+- **canonical** `map:sup1k_tad_nu4_p128_tok`. The screen9chat canonical rows on disk were HF on H200 (2026-10-25). Their
+  keys are 44e91aee / dd61f1e3 / 1c6658d6, and vLLM rows share the HF key. So canonical was **re-decoded on vLLM/B300**
+  under the same keys, in a separate hot root, /root/kvt-s9 (symlinks to /root/kvt except `results/`). The HF rows
+  are untouched.
+- **R6n** `map:sup1k_tad_nu4_p128_tok+kgmlp@71ede71e*k_g@xL756a0e`. This is the generic kgmlp overlay plus per-layer
+  native-RMS gains (/root/kvt/fixg/r9/gains_native.json), identical to fixg-zebra / fixg-r9-grid. Row keys:
+  - ruler eab370041ea898ab
+  - mrcr b467e1d2b5c891ab
+  - locomo 1bc0e4a5a7917abf
+- **References**, on the same 100 items, all from the 10-25 screen9chat run with budget 2048:
+  - canonical HF/H200, the same map on a different engine;
+  - E4B native (source), HF/H200;
+  - 31B native (receiver), OpenRouter;
+  - 31B no-context (qonly), OpenRouter.
+
+**Injection was verified.** `external_prefix_cache_hits_total` rose by exactly the summed context tokens of each arm's
+100 items. The increase was the same for both arms:
+- ruler: +893,656
+- mrcr: +3,352,756
+- locomo: +2,277,320
+
+### Results
+
+The metric is the suite scorer's per-item `score`, as in the plots:
+- ruler: fraction of needles recalled;
+- mrcr: sequence-match ratio;
+- locomo: token F1.
+
+CIs are paired 95% bootstrap intervals (10,000 resamples, seed 0) over clusters = docs. For ruler and mrcr, each item
+is its own doc. For LoCoMo there are 10 conversations, so the item-level CI is also given. * means the CI excludes 0.
+won/lost counts the items where the first arm scores higher, and lower.
+
+| eval | canonical (vLLM) | **R6n (vLLM)** | canonical (HF) | E4B source | 31B receiver | 31B no-ctx |
+|---|---|---|---|---|---|---|
+| RULER | .640 | **.840** | .618 | .907 | .960 | .010 |
+| MRCR | .061 | **.147** | .050 | .283 | .760 | .014 |
+| LoCoMo | .336 | **.487** | .330 | .476 | .651 | .235 |
+
+| contrast | RULER | MRCR | LoCoMo (conv clusters) | LoCoMo (items) |
+|---|---|---|---|---|
+| **R6n - canonical** | **+.199 [+.125, +.277]* 30/2** | **+.087 [+.053, +.123]* 71/25** | **+.152 [+.067, +.248]* 47/18** | +.152 [+.072, +.234]* |
+| R6n - E4B source | -.068 [-.141, +.001] 10/16 | -.136 [-.205, -.067]* 33/66 | +.011 [-.063, +.081] 28/33 | +.011 [-.067, +.094] |
+| canonical - E4B source | -.267 [-.366, -.171]* 8/37 | -.222 [-.286, -.161]* 17/82 | -.140 [-.206, -.071]* 13/40 | -.140 [-.209, -.071]* |
+| 31B receiver - R6n | +.120 [+.065, +.184]* 17/0 | +.613 [+.534, +.689]* 89/11 | +.164 [+.092, +.234]* 42/12 | +.164 [+.095, +.234]* |
+| canonical vLLM - HF (engine) | +.022 [-.040, +.087] 12/11 | +.011 [-.006, +.030] 44/46 | +.005 [-.040, +.057] 26/22 | +.005 [-.047, +.058] |
+
+### R6n - canonical by stratum
+
+**RULER, by length:**
+- 4k: +.127*, 8/0
+- 8k: +.262*, 14/1
+- 16k: +.223*, 8/1
+
+**RULER, by task.** The gains are in:
+- niah_single_3: +.571*
+- niah_multikey_2: +.500*
+- niah_multikey_3: +.375*
+- cwe: +.362*
+- vt: +.229*
+- fwe: +.208*
+
+qa_2 is the only negative task, at -.143 (0/1).
+
+**MRCR, by needles.** The gain sits mostly in the easiest setting. R6n also ends fewer items by the length stop (11% vs 23%).
+- 2 needles: +.191*, 31/4
+- 4 needles: +.033 [-.002, +.064]
+- 8 needles: +.022*, 18/12
+
+**LoCoMo, by category:**
+- single-hop: +.177*, 23/6
+- adversarial: +.381*, 8/0. This category scores abstention; the no-context 31B scores .762 here.
+- temporal: +.087*, 8/4
+- multi-hop: -.110 [-.270, +.003], 7/7. This is the one negative point estimate; n = 16 and the CI touches 0.
+- open-domain: +.023, n = 4.
+
+### Readings (no decision)
+
+- **No eval got worse.** R6n is above canonical on all three retrieval evals, and every CI excludes 0:
+  - RULER: +.199, 30 won / 2 lost
+  - MRCR: +.087, 71 / 25
+  - LoCoMo: +.152, 47 / 18
+- **Within-eval negatives.** Two subgroups have negative point estimates, both small n and n.s.:
+  - LoCoMo multi-hop: -.110, n = 16
+  - RULER qa_2: -.143, n = 7, one item
+- **Map bar (beat the source).**
+  - LoCoMo: R6n ties the E4B source (+.011).
+  - RULER: R6n is just below the source (-.068), with the CI touching 0.
+  - MRCR: R6n is still below the source (-.136*).
+  - Canonical is below the source on all three (*).
+- **Engine check.** Canonical on vLLM matches canonical on HF on all three evals (+.022 / +.011 / +.005, all n.s.).
+  The comparison is therefore not an engine artifact.
+- **Caveats:**
+  - n = 100 screen sets, one seed.
+  - The references are the 10-25 rows (HF/H200 for the source, OpenRouter for the receiver), not re-decoded.
+  - The screen items were seen in earlier screen9 rounds, but nothing in R6n was fitted or selected on them.
+
+**GPU time.**
+- vLLM server on GPU 3: 07:57-08:42 UTC.
+- Exports on GPU 2: 07:58-08:41.
+- About 1.5 GPU-hours in total.
+
+The server is stopped, and GPUs 2 and 3 are free. GPUs 0 and 1, /root/kvc-fixq and the Qwen files were not touched.
+
+### Artifacts
+
+- On the b300:
+  - Scripts, logs and analyses: `/root/kvt/fixg/screen9/{eval.sh, chain.sh, analyze.sh, analyze2.sh, fixg_s9_analyze.py, eval_*.log, analyze_*.txt}`.
+  - New rows: `/root/kvt-s9/results/{ruler,mrcr,locomo}@off/mapped/gemma-4-e4b__gemma-4-31b/`. These hold the canonical vLLM
+    rows under the HF keys, plus R6n.
+  - The R6n rows are also copied into /root/kvt/results; their keys are distinct.
+- Copies: `/workspace/kvt/fixmaps_20261030/gemma/screen9/` (rows/, scripts/, analyses, logs).
+- Code: `scripts/fixg_s9_analyze.py` and `configs/pipelines/fixg-screen9.toml` on fixmaps-gemma.

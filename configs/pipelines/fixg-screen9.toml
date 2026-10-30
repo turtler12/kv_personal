@@ -1,0 +1,22 @@
+# fixmaps-gemma screen9: does R6n hold on non-reasoning long-context retrieval (screen9chat ruler / mrcr / locomo,
+# thinking off, screen n = 100 = the suite's own item set) for Gemma-4-E4B -> Gemma-4-31B on vLLM.
+# Arms: canonical sup1k_tad_nu4_p128_tok and R6n (generic kgmlp overlay 71ede71e + per-layer native-RMS gains
+# /root/kvt/fixg/r9/gains_native.json, as in fixg-r9-grid.toml / fixg-zebra.toml). The canonical screen9 rows on disk are
+# HF / H200 (same key), so both arms decode here on vLLM in a separate hot root; nothing is fitted or selected.
+evals = ["ruler", "mrcr", "locomo"]
+think = ["off"]
+pass = "screen"
+allow_paid = true   # plan check only (pair item walk reads the receiver endpoint); no native arm, 0 paid steps
+
+[speed]
+moments_device = "cpu"
+tensor_parallel = 2
+
+[[jobs]]
+pair = "gemma-4-e4b__gemma-4-31b"
+maps = ["sup1k_tad_nu4_p128_tok"]
+arms = ["map:sup1k_tad_nu4_p128_tok"]
+mapped = "vllm:gemma-4-31b-b300"
+map_overlay = "/root/kvt/overlays/gemma-4-e4b__gemma-4-31b/kgmlp_generic.safetensors"
+map_gain_slots = ["k_g"]
+map_gain_layers = { "5" = 1.0657, "11" = 1.0788, "17" = 1.0967, "23" = 1.1978, "29" = 1.3073, "35" = 1.3433, "41" = 1.2694, "47" = 1.2471, "53" = 1.2681, "59" = 1.1406 }
