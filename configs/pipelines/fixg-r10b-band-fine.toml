@@ -1,0 +1,30 @@
+# fixmaps-gemma R10b (diagnostic, eval-time only, no fit): finer band oracle on the canonical Gemma-4-E4B -> Gemma-4-31B
+# map sup1k_tad_nu4_p128_tok. Native k_g (k_eq_v: the derived value follows) on a subset of R10's deep band 35-59:
+# A = globals 35 and 41 only; B = globals 47, 53 and 59 only. The other globals and every sliding slot stay mapped.
+# Prefixes built with the HF receiver's own prefill on the step's GPU, decoded on vLLM like the canonical rows
+# 1990f8c611b643f6. Steps run by exact key. Same settings as fixg-r10-band.toml; only oracle_layers differs.
+evals = ["docmath"]
+think = ["on"]
+pass = "screen"
+screen_n = 20      # per bucket (0-16k / 16k-64k / 64k+)
+allow_paid = true   # plan check only (pair item walk reads the receiver endpoint); no native arm, 0 paid steps
+
+[speed]
+moments_device = "cpu"
+prefill_chunk = 8192
+
+[[jobs]]
+pair = "gemma-4-e4b__gemma-4-31b"
+maps = ["sup1k_tad_nu4_p128_tok"]
+arms = ["map:sup1k_tad_nu4_p128_tok"]
+mapped = "vllm:gemma-4-31b-b300g1"
+oracle_native = ["k_g"]
+oracle_layers = [35, 41]   # adds map:sup1k_tad_nu4_p128_tok+natk_g@L35_41
+
+[[jobs]]
+pair = "gemma-4-e4b__gemma-4-31b"
+maps = ["sup1k_tad_nu4_p128_tok"]
+arms = ["map:sup1k_tad_nu4_p128_tok"]
+mapped = "vllm:gemma-4-31b-b300g1"
+oracle_native = ["k_g"]
+oracle_layers = [47, 53, 59]   # adds map:sup1k_tad_nu4_p128_tok+natk_g@L47_53_59

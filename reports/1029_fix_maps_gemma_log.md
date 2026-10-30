@@ -1602,3 +1602,84 @@ The server is stopped, and GPUs 2 and 3 are free. GPUs 0 and 1 were not touched.
 - Copies: `/workspace/kvt/fixmaps_20261030/gemma/screen9/` (rows/, scripts/, analyses, logs).
 - Code: `scripts/fixg_s9_analyze.py` (new `--merged`, `--ctx-edges`; default output unchanged) and
   `configs/pipelines/fixg-screen9-mc.toml` on fixmaps-gemma.
+
+## Round 10b (fixg R10b): finer band oracle, native `k_g` on 2 or 3 of the deep globals (diagnostic, decoded on vLLM)
+
+**Question.** R10's deep band (native `k_g` on globals 35-59) gave .383 against canonical .117. On Qwen, native k+v on
+just the 4 middle-deep attention layers (35-47) recovered everything (.767 vs .117), and the last 4 layers did nothing.
+Does Gemma also localise to a few middle-deep globals?
+
+**Arms (one knob vs R10's deep band: which deep globals get native `k_g`).** The canonical map sup1k_tad_nu4_p128_tok
+(b8437603d47f1de5) with native `k_g` on:
+- A: globals 35 and 41 only: `map:sup1k_tad_nu4_p128_tok+natk_g@L35_41`, **7a7d47faf5a7a684**;
+- B: globals 47, 53 and 59 only: `map:sup1k_tad_nu4_p128_tok+natk_g@L47_53_59`, **3aa4bc04725f176b**.
+A and B split R10's deep band in two. The k_eq_v value is derived from `k_g`, so it follows. The other globals and every
+sliding slot stay mapped. Nothing was fitted.
+
+**Held fixed (= R10 and the vLLM canonical rows 1990f8c611b643f6).** Everything except `oracle_layers`:
+- vLLM decode (gemma-4-31b, `--language-model-only`, server gemma-4-31b-b300g1 on GPU 1 :8107, gpu util .75);
+- prefixes built on GPU 0 with the real HF 31B for the native slots;
+- docmath@on, thinking on, budget_first 16384, no retry, seed 0, loop stop, temp 1.0 / top_p .95 / top_k 64;
+- pinned E4B ee0ef602 / 31B 842da379;
+- the 60 screen-20 ids (= docmath dev; 0 missing), KVT_DURABLE=/root/kvt-fixg-durable.
+
+No code change: R10's checkout /root/kvc-fixg-band (98975adb). The new pipeline is
+`configs/pipelines/fixg-r10b-band-fine.toml`. Steps were run by exact key with `python -m kvt step`
+(/root/kvt/fixg/r10b/eval.sh). R10's GPU smoke already covers the splice (bit-exact inside and outside the band). The
+step's own log confirms that only the named layers were spliced (`[oracle_mix] ... k_g L35 / L41 ... layers 2`; B: L47 /
+L53 / L59, layers 3).
+
+**Injection verified.** `external_prefix_cache_hits_total` went 0 -> 2.50M (A) -> 5.00M (B). That is the same 2.50M per
+arm as R10.
+
+**Realized relative `k_g` error the splice removed** (the first 6 items, mean per layer):
+- A: L35 .95, L41 .86 (mean .90);
+- B: L47 1.09, L53 .95, L59 1.08 (mean 1.04).
+
+| arm | all | 0-16k | 16k-64k | 64k+ | cap % | loop % | think closed % | median gen tok | acc finished |
+|---|---|---|---|---|---|---|---|---|---|
+| **A: native k_g L35, L41** (7a7d47faf5a7a684, vLLM) | **.400** | .50 | .40 | .30 | 0 | 0 | 100 | 2712 | .40 (60) |
+| **B: native k_g L47, L53, L59** (3aa4bc04725f176b, vLLM) | **.300** | .35 | .25 | .30 | 0 | 2 | 98 | 2114 | .31 (59) |
+| R10 deep band L35-59 (34444d7bdf392582, vLLM) | .383 | .45 | .35 | .35 | 0 | 0 | 100 | 2332 | .38 (60) |
+| canonical (1990f8c611b643f6, vLLM) | .117 | .20 | .05 | .10 | 0 | 8 | 92 | 4468 | .13 (55) |
+| natg, all 10 globals (dcfba7d3da504962, **HF**) | .450 | .45 | .45 | .45 | 0 | 0 | 100 | 1942 | .45 (60) |
+
+Paired 95% bootstrap CIs (10,000 resamples, seed 0; * excludes 0), won / lost items, n = 60:
+- **A - canonical: +.283 [+.167, +.400]*, +17 / -0.** By bucket: +.30* / +.35* / +.20*.
+- **B - canonical: +.183 [+.083, +.283]*, +11 / -0.** By bucket: +.15 [.00, +.30] / +.20* / +.20*.
+- **A - B: +.100 [-.017, +.217] n.s., +9 / -3.** By bucket: +.15 [.00, +.30] / +.15 n.s. / .00.
+- **deep band (R10) - A: -.017 [-.067, +.033] n.s., +1 / -2.**
+- **deep band (R10) - B: +.083 [-.000, +.183], +7 / -2** (the CI just touches 0).
+- Across engines (HF natg vs vLLM rows; the R3 engine control measured HF canonical - vLLM canonical at +.017 n.s.):
+  - A - natg: -.050 [-.150, +.050] n.s. (+3 / -6);
+  - B - natg: -.150 [-.250, -.050]* (+1 / -10).
+- Loop stops: A 0% in every bucket. B 0 / 0 / 5% (1 item at 64k+). Canonical 0 / 5 / 20%.
+
+### Readings (no decision)
+
+- **Two middle-deep globals carry R10's whole deep-band gain.** Native `k_g` on only 35 and 41 scores .400. That ties the
+  5-layer deep band (.383; -.017 n.s., 1 / 2) and is within -.050 n.s. of natg on all 10 globals (cross-engine). It wins
+  17 items and loses 0 against canonical, in every bucket. This matches Qwen, where the middle-deep layers carried it.
+- **Unlike Qwen, the last globals are not inert.** 47, 53 and 59 alone give +.183* (11 / 0). Their score sits below natg
+  (-.150*). A - B is +.100, but n.s. (9 / 3), and at 64k+ the two tie (.30 each).
+- **The gains are not additive.** A's +.283 plus B's +.183 is .467, but the union (R10 deep band) gives +.267. Once 35
+  and 41 are native, 47-59 add nothing measurable.
+- **Error size does not order the effect within the deep band.** The map's `k_g` error is lower on 35 and 41 (.90) than on
+  47-59 (1.04), yet 35 and 41 give the larger gain. This partly loosens R10's depth-versus-error confound, though A also
+  splices 2 layers against B's 3.
+- One seed, n = 60, on the docmath dev items (the screen-20 set). Diagnostic only; no confirm-set run.
+
+**GPU time.**
+- GPU 1: the vLLM server, 08:41-09:31 UTC.
+- GPU 0: prefix builds (E4B + HF 31B), 08:43-09:31.
+- A ran 08:43-09:07, then B ran 09:07-09:31.
+- About 1.7 GPU h in total.
+
+The server is stopped, and GPUs 0 and 1 are free with no process of mine. GPUs 2-3 and /root/kvt/fixg/screen9 were not
+touched.
+
+**Artifacts (b300).**
+- Rows: `/root/kvt/results/docmath@on/mapped/gemma-4-e4b__gemma-4-31b/{7a7d47faf5a7a684,3aa4bc04725f176b}.jsonl` and their
+  `.scores/`, also in /root/kvt-fixg-durable.
+- `/root/kvt/fixg/r10b/{eval.sh,eval.log,analyze.sh,analyze.txt,vllm_start.log}`.
+- Copies: `/workspace/kvt/fixmaps_20261030/gemma/band_fine/` (rows/, scripts, the pipeline, logs, analysis).
