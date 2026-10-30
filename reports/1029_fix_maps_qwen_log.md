@@ -1139,3 +1139,124 @@ Results by bucket (0-16k / 16k-64k / 64k+):
 * Rows and scores: /root/kvt/results/gsminf@on/mapped/qwen3.5-4b__qwen3.8-27b/63cd7f8923d4f79f.shard{0,1}.jsonl and
   .scores/. The score step pushed to the scratch durable root /root/kvt-fixq-durable.
 * Logs: /root/kvt/logs/fixq_r8_*.log.
+
+## Round 9: band-fine oracle on the s2 base, pricing "stitching" (evaluation only, no fit)
+
+**Question.** Suppose the receiver computed only its last few layers ("stitching"). How few of the deepest attention
+layers need native K/V? R7 put native k + v on the deep band 35-63 (8 layers) and got .633 on dev. Here the deep band is
+split. Each arm puts native k AND v on a subset of Qwen3.8-27B's 16 full-attention layers only. Every other attention
+layer and every DeltaNet slot stays mapped (s2).
+* L4 = layers 51, 55, 59, 63 (the last 4).
+* L2 = layers 59, 63 (the last 2).
+* L8b = layers 35, 39, 43, 47 (the first half of the deep band).
+* L8 = R7 arm B (35-63), filled in on the confirm items so that every contrast is paired on both sets.
+
+Diagnostic only: nothing was fitted, and no eval item was used for any choice.
+
+**Held fixed (as R7).**
+* Map sup1k_s2_tok (run key bde6c40991a72115).
+* gsminf@on: thinking on, budget_first 16384, no retry, seed 0, loop stop.
+* HF engine, source_chunk streamed oracle build (chunk 8192), native head, bf16 map.
+* The only knob is `oracle_layers`.
+* Items: the 40-per-bucket walk, i.e. dev (positions 1-20 per bucket) + confirm (21-40), 120 items per arm. The
+  headline is confirm. Dev is paired with R7's arm B.
+
+**Code / pipelines (fixmaps-qwen 065d732e, 452c4ffe).** No code change: `oracle_layers` is from R7.
+* Pipelines: `configs/pipelines/fixq-r9-qwen-natkv-{l51_63,l59_63,l35_47,l35_63}.toml`.
+* The plan gives each new arm its own key: **L4 d7397076942089bf**, **L2 baa4911fbdcbac89**, **L8b 4d69f631b270aa0c**.
+  L35-63 keeps R7's key af2ff4dbe9a5fe26, so its 60 dev rows were reused and only the 60 confirm items ran.
+* Check that the splice is active (no band smoke was rerun): all 120 L4 generations differ from s2's. The first
+  differing character is at 8 / 15 / 23 / 181 (min / q25 / median / max).
+
+**Results: gsminf@on CONFIRM, 60 items (20 per bucket).** Paired 95% bootstrap over items, 10k resamples. * = the CI
+excludes 0. won / lost = items the first arm gets right and the second wrong, and vice versa. cap % = hit 16,384 without
+a loop stop. Source qwen3.5-4b is de7445c717bb118f (HF).
+
+| arm | all | 0-16k | 16k-64k | 64k+ | loop % | cap % | median gen tok | acc of finished rows |
+|---|---|---|---|---|---|---|---|---|
+| canonical s2 (cf78246b4417fa90) | .117 (7/60) | .30 | .00 | .05 | 25 | 57 | 16,384 | .64 (11) |
+| **L2: natkv 59, 63** | **.083 (5/60)** | .15 | .05 | .05 | 30 | 60 | 16,384 | .83 (6) |
+| **L4: natkv 51-63** | **.100 (6/60)** | .10 | .10 | .10 | 22 | 65 | 16,384 | .75 (8) |
+| **L8b: natkv 35-47** | **.767 (46/60)** | .85 | .65 | .80 | 2 | 8 | 3,332 | .85 (54) |
+| L8: natkv 35-63 (R7 B) | .767 (46/60) | 1.00 | .65 | .65 | 2 | 22 | 3,940 | 1.00 (46) |
+| source qwen3.5-4b | .617 (37/60) | .75 | .60 | .50 | 2 | 37 | 12,782 | 1.00 (37) |
+
+| paired diff, confirm (95% CI, 10k) | all (n=60) | won / lost | 0-16k | 16k-64k | 64k+ |
+|---|---|---|---|---|---|
+| **L2 - s2** | -.033 [-.117, +.050] | 3 / 5 | -.150 | +.050 | .000 |
+| **L4 - s2** | -.017 [-.117, +.083] | 4 / 5 | -.200 [-.40, -.05]* | +.100 | +.050 |
+| **L8b - s2** | **+.650 [+.500, +.783]*** | 41 / 2 | +.550* | +.650* | +.750* |
+| L8 - s2 | +.650 [+.533, +.767]* | 39 / 0 | +.700* | +.650* | +.600* |
+| L2 - L4 | -.017 [-.100, +.067] | 3 / 4 | | | |
+| L8b - L4 | +.667 [+.517, +.800]* | 42 / 2 | +.750* | +.550* | +.700* |
+| L8b - L8 | .000 [-.133, +.133] | 8 / 8 | -.150 | .000 | +.150 |
+| L4 - L8 | -.667 [-.800, -.517]* | 2 / 42 | | | |
+| L4 - source | -.517 [-.667, -.367]* | 3 / 34 | | | |
+| L8b - source | +.150 [.000, +.300] | 16 / 7 | | | |
+| L8 - source | +.150 [.000, +.300] | 15 / 6 | | | |
+
+**Dev (60 items, the R7 set):**
+
+| arm | all | loop % | cap % | median gen tok |
+|---|---|---|---|---|
+| s2 | .167 | 28 | 55 | 16,384 |
+| L2 | .067 | 33 | 60 | 16,384 |
+| L4 | .167 | 25 | 55 | 16,384 |
+| L8b | .800 | 7 | 10 | 3,546 |
+| L8 | .633 | 3 | 33 | 6,531 |
+| source | .600 | 2 | 37 | 13,941 |
+
+Paired contrasts on dev:
+* L4 - s2: .000 [-.100, +.100], 4 / 4.
+* L2 - s2: -.100 [-.217, .000], 3 / 9.
+* L8b - s2: +.633 [+.500, +.767]*, 39 / 1.
+* L8b - L8: +.167 [+.033, +.300]*, 15 / 5.
+* L4 - L8: -.467*, 1 / 29.
+* L8b - source: +.200 [+.050, +.350]*, 17 / 5.
+
+Loop % by bucket (0-16k / 16k-64k / 64k+):
+
+| arm | confirm | dev |
+|---|---|---|
+| L4 | 10 / 25 / 30 | 30 / 25 / 20 |
+| L2 | 35 / 25 / 30 | 30 / 25 / 45 |
+| L8b | 0 / 5 / 0 | 10 / 0 / 10 |
+
+**Readings (no decision).**
+* Native k + v on the last 4 or the last 2 attention layers buys nothing. On both sets L4 and L2 tie s2 (confirm -.017
+  and -.033; dev .000 and -.100). Their loop % and cap % are s2's.
+* The R7 deep-band gain sits in 35-47. On its own, L8b matches the whole band on confirm (.767 vs .767, 8 / 8) and is
+  above it on dev (+.167*, 15 / 5). Adding 51-63 on top of 35-47 adds nothing on either set. L8b - L4 is +.667* on
+  confirm.
+* L8b, like L8, clears the source on both sets. On confirm the CI touches 0 (+.150 [.000, +.300]). On dev it is +.200*.
+* Cost framing for stitching: a native K/V at layer 35-47 means the receiver's own residual stream through that layer.
+  The useful band is therefore the middle-deep layers, not the last few. Computing only the last 4 attention layers'
+  K/V natively does not recover retrieval here.
+* Caveats:
+  * n = 60 per set, one seed.
+  * The oracle K/V are computed from the receiver's full native prefill. A real stitch would feed those layers
+    stitched inputs, so these numbers are an upper bound for each layer set.
+  * Only gsminf@on was run.
+
+**GPU / wall.** GPUs 0 and 1 on b300, 2 shards per arm, run in sequence:
+
+| arm | UTC |
+|---|---|
+| L4 | 06:50-07:23 |
+| L2 | 07:23-07:53 |
+| L8b | 07:53-08:23 |
+| L8 confirm fill | 08:23-08:40 |
+
+* Scoring ran on the CPU.
+* Total about 3.7 GPU-h.
+* GPUs 0 and 1 are free, and no fixq R9 process is left.
+* GPUs 2 and 3 (Gemma) were not touched.
+
+**Artifacts.**
+* Pod (b300, hot):
+  * /root/kvt/fixq/r9/: run.sh, chain.sh, analyze.sh, analyze_{dev,confirm}.txt and plan_*.log.
+  * Rows: /root/kvt/results/gsminf@on/mapped/qwen3.5-4b__qwen3.8-27b/{d7397076942089bf,baa4911fbdcbac89,4d69f631b270aa0c,af2ff4dbe9a5fe26}.shard{0,1}.jsonl
+    and .scores/.
+  * Logs: /root/kvt/logs/fixq_r9_*.log.
+* Copied to /workspace/kvt/fixmaps_20261030/qwen/band_fine/ (analysis, scripts, logs/, rows/ with the shards and
+  scores of the 4 keys, 21 MB).
