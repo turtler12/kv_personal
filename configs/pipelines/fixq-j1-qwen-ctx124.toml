@@ -1,0 +1,21 @@
+# fixmaps-joint J1: Qwen3.5-4B -> Qwen3.8-27B. sup1k_s2_tok_ctx124_r512 = canonical sup1k_s2_tok + stage-1 context taps
+# {1, 2, 4} (rank 512) on the k / v slots of the 16 full-attention layers, trained jointly under the canonical stage-2
+# KL (one knob: the taps). sup1k_s1_tok_ctx124_r512 = its stage 1 alone (same stage-1 key; the base the s2 fit
+# restores). gsminf@on, screen_n 40 per bucket: positions 1-20 = dev (screen-20), 21-40 = confirm. Baseline: the
+# existing canonical s2 rows cf78246b4417fa90 (HF, B300; they cover positions 1-50 per bucket).
+evals = ["gsminf"]
+think = ["on"]
+pass = "screen"
+screen_n = 40
+allow_paid = true   # plan check only (pair item walk reads the receiver endpoint); no native arm, 0 paid steps
+
+[[jobs]]
+pair = "qwen3.5-4b__qwen3.8-27b"
+maps = ["sup1k_s1_tok_ctx124_r512", "sup1k_s2_tok_ctx124_r512"]
+arms = ["map:sup1k_s2_tok_ctx124_r512"]
+
+[speed]
+moments_device = "cpu"
+prefill_chunk = 8192
+moments_checkpoint_docs = 1000
+moments_batch_docs = 8
