@@ -25,6 +25,7 @@ def main() -> int:
     a = ap.parse_args()
 
     from kvt import paths
+    from kvt.config.load import load_vllm_servers
     from kvt.config.schema import BackendId, SpeedConfig
     from kvt.evals.arms import MappedPrefix
     from kvt.evals.base import ArmId, oracle_label
@@ -39,7 +40,7 @@ def main() -> int:
     key = "b8437603d47f1de5"
     dig = SlotMap.load(paths.hot(paths.map_file_rel(PAIR, key))).digest()
     plain = ArmId(kind="mapped", label=f"map:{MAP}", model=pair.receiver,
-                  backend=BackendId(kind="vllm", server="gemma-4-31b-b300g1"), source=pair.source, pair=PAIR,
+                  backend=BackendId(kind="vllm", server=load_vllm_servers()["gemma-4-31b-b300g1"]), source=pair.source, pair=PAIR,
                   map_digest=dig, map_dtype=spec.map_dtype, map_run_key=key)
     band = replace(plain, label=oracle_label(plain.label, ("k_g",), layers=BANDS["B"]), native_slots=("k_g",),
                    native_layers=BANDS["B"])
