@@ -796,3 +796,146 @@ cost, receiver unchanged. V, every DeltaNet slot and the other slot maps are bit
 * LOSS (CI upper bound < 0): P15's temperature fix is falsified post hoc for Qwen; any de-shrink must be learned jointly
   with KL.
 * If the spread diagnostic shows every gamma in [1, 1.03] after the clip, the arm equals s2: report and do not evaluate.
+
+**Code (branch fixmaps-qwen).** `Stage2Config.slot_gain: SlotGainConfig | None` (KEY_NEUTRAL: keyed only when set;
+layers "attn", slot "k", rule "centered_spread", clip (1, 4), docs "stage1", row_frac .25, seed 1); recipe
+`[maps.sup1k_s2_tok_kcg16]` (run key e20cd37ce399931a, digest a922c0777510964e); `scripts/fixq_kgain.py` (stats + write);
+`scripts/fixq_kcg_smoke.py`; `scripts/fixq_slot_gate.py` now adds y_mean to its fp64 reference and reports the realized
+centered spread ratio; pipeline `configs/pipelines/fixq-r6-qwen-kcg16.toml`. Tests 18/18 on the pod
+(`tests/maps/test_recon_mlp.py` + `tests/evals/test_oracle_native_keys.py`); old keys unchanged (s2 bde6c40991a72115,
+aout16 b55ef7cc8cb0a58b, s1 8c0caac26d6ecfb6, rmlp16 5f1feb304075e19b, rmlp16g 94d79659e7b4bb9b, rlin16g
+fa881dc32640683e, eval arm s2 cf78246b4417fa90 and the oracle arms).
+
+### Step 1: spread diagnostic and calibration (GENERIC docs, fp32)
+
+Pooled per-head statistics; "centered" = minus the per-head mean vector over the rows. Centered RMS ratio =
+|y - m| / |n - mu| (mapped over native); centered cos = pooled sum <y - m, n - mu> / (|y - m| |n - mu|); NRMSE =
+|y - n| / |n|, centered NRMSE = |y - n| / |n - mu|. Train = 200 docs, 1.64M rows; select = 32 docs, 262k rows.
+gain_var = sqrt(Syy / (Syy - SSE)) (uncentered) and its centered form, i.e. 1 / sqrt(1 - NRMSE^2), as a side column.
+
+
+#### gamma table (train, k): per layer min/median/max; raw before clip; variance-formula gains (s2, train)
+| layer | gamma min / med / max | clipped at 1 | gain_var (uncentered) med | gain_var_c (centered) med | train rms_c med |
+|---|---|---|---|---|---|
+| 3 | 1.114 / 1.145 / 1.161 | 0 | 1.066 | 1.158 | 0.873 |
+| 7 | 1.118 / 1.134 / 1.137 | 0 | 1.084 | 1.193 | 0.882 |
+| 11 | 1.144 / 1.163 / 1.177 | 0 | 1.107 | 1.186 | 0.860 |
+| 15 | 1.195 / 1.218 / 1.241 | 0 | 1.164 | 1.281 | 0.821 |
+| 19 | 1.144 / 1.182 / 1.218 | 0 | 1.179 | 1.323 | 0.846 |
+| 23 | 1.203 / 1.216 / 1.242 | 0 | 1.192 | 1.300 | 0.822 |
+| 27 | 1.181 / 1.197 / 1.201 | 0 | 1.170 | 1.260 | 0.835 |
+| 31 | 1.193 / 1.214 / 1.241 | 0 | 1.199 | 1.278 | 0.824 |
+| 35 | 1.206 / 1.233 / 1.250 | 0 | 1.211 | 1.297 | 0.811 |
+| 39 | 1.242 / 1.256 / 1.288 | 0 | 1.218 | 1.319 | 0.796 |
+| 43 | 1.183 / 1.271 / 1.312 | 0 | 1.212 | 1.328 | 0.787 |
+| 47 | 1.251 / 1.290 / 1.368 | 0 | 1.209 | 1.326 | 0.775 |
+| 51 | 1.227 / 1.242 / 1.306 | 0 | 1.171 | 1.277 | 0.805 |
+| 55 | 1.220 / 1.247 / 1.261 | 0 | 1.156 | 1.271 | 0.802 |
+| 59 | 1.204 / 1.208 / 1.214 | 0 | 1.143 | 1.229 | 0.828 |
+| 63 | 1.187 / 1.192 / 1.209 | 0 | 1.143 | 1.214 | 0.839 |
+all 64 heads: gamma min 1.114 med 1.210 max 1.368; clipped at 1: 0; at 4: 0
+band 3-27: gamma p10/50/90 1.134/1.181/1.220; gain_var 1.067/1.159/1.206; gain_var_c 1.161/1.257/1.322
+band 31-55: gamma p10/50/90 1.206/1.246/1.306; gain_var 1.160/1.198/1.235; gain_var_c 1.255/1.297/1.347
+band 59-63: gamma p10/50/90 1.189/1.206/1.210; gain_var 1.137/1.143/1.155; gain_var_c 1.208/1.226/1.239
+
+#### select-doc spread diagnostic, slot k (32 generic select docs, 262k rows); per band p10/p50/p90 over heads
+| band | map | centered RMS ratio | centered cos | uncentered cos | NRMSE | centered NRMSE |
+|---|---|---|---|---|---|---|
+| 3-27 | s1 | 0.807/0.839/0.876 | 0.795/0.828/0.862 | 0.853/0.888/0.940 | 0.456 | 0.565 |
+| 3-27 | s2 | 0.815/0.845/0.880 | 0.792/0.825/0.861 | 0.827/0.860/0.931 | 0.493 | 0.611 |
+| 3-27 | rlin16g | 0.804/0.836/0.874 | 0.798/0.831/0.865 | 0.855/0.890/0.941 | 0.452 | 0.560 |
+| 3-27 | rmlp16g | 0.861/0.880/0.925 | 0.832/0.853/0.901 | 0.875/0.909/0.955 | 0.416 | 0.516 |
+| 3-27 | kcg | 0.993/0.996/0.999 | 0.792/0.825/0.861 | 0.832/0.860/0.929 | 0.513 | 0.635 |
+| 31-55 | s1 | 0.761/0.796/0.822 | 0.755/0.788/0.816 | 0.822/0.847/0.872 | 0.532 | 0.617 |
+| 31-55 | s2 | 0.765/0.803/0.829 | 0.753/0.785/0.814 | 0.813/0.837/0.863 | 0.551 | 0.639 |
+| 31-55 | rlin16g | 0.757/0.793/0.819 | 0.758/0.792/0.819 | 0.825/0.849/0.874 | 0.529 | 0.613 |
+| 31-55 | rmlp16g | 0.809/0.838/0.858 | 0.781/0.809/0.833 | 0.839/0.860/0.885 | 0.509 | 0.590 |
+| 31-55 | kcg | 0.997/0.999/1.001 | 0.753/0.785/0.814 | 0.813/0.837/0.860 | 0.582 | 0.674 |
+| 59-63 | s1 | 0.820/0.826/0.838 | 0.817/0.824/0.834 | 0.872/0.879/0.885 | 0.477 | 0.565 |
+| 59-63 | s2 | 0.825/0.828/0.840 | 0.816/0.823/0.833 | 0.867/0.877/0.881 | 0.485 | 0.575 |
+| 59-63 | rlin16g | 0.818/0.823/0.836 | 0.820/0.826/0.836 | 0.874/0.881/0.887 | 0.474 | 0.561 |
+| 59-63 | rmlp16g | 0.857/0.860/0.873 | 0.836/0.841/0.850 | 0.884/0.891/0.896 | 0.455 | 0.540 |
+| 59-63 | kcg | 0.998/0.999/1.000 | 0.816/0.823/0.833 | 0.866/0.875/0.880 | 0.507 | 0.601 |
+
+#### select-doc spread diagnostic, slot v (32 generic select docs, 262k rows); per band p10/p50/p90 over heads
+| band | map | centered RMS ratio | centered cos | uncentered cos | NRMSE | centered NRMSE |
+|---|---|---|---|---|---|---|
+| 3-27 | s1 | 0.745/0.790/0.866 | 0.721/0.773/0.854 | 0.735/0.796/0.872 | 0.599 | 0.632 |
+| 3-27 | s2 | 0.746/0.791/0.866 | 0.720/0.772/0.854 | 0.715/0.784/0.865 | 0.617 | 0.651 |
+| 3-27 | rlin16g | 0.741/0.786/0.863 | 0.727/0.777/0.857 | 0.741/0.801/0.874 | 0.594 | 0.627 |
+| 3-27 | rmlp16g | 0.800/0.866/0.920 | 0.759/0.816/0.887 | 0.770/0.837/0.903 | 0.556 | 0.586 |
+| 31-55 | s1 | 0.623/0.730/0.796 | 0.602/0.719/0.789 | 0.627/0.739/0.818 | 0.652 | 0.684 |
+| 31-55 | s2 | 0.625/0.732/0.796 | 0.601/0.718/0.788 | 0.616/0.728/0.814 | 0.662 | 0.695 |
+| 31-55 | rlin16g | 0.616/0.726/0.793 | 0.609/0.724/0.792 | 0.634/0.743/0.821 | 0.647 | 0.679 |
+| 31-55 | rmlp16g | 0.681/0.786/0.855 | 0.635/0.752/0.822 | 0.662/0.766/0.841 | 0.615 | 0.645 |
+| 59-63 | s1 | 0.749/0.812/0.831 | 0.736/0.806/0.824 | 0.852/0.912/0.966 | 0.347 | 0.610 |
+| 59-63 | s2 | 0.749/0.812/0.831 | 0.736/0.805/0.824 | 0.850/0.908/0.962 | 0.358 | 0.630 |
+| 59-63 | rlin16g | 0.745/0.809/0.828 | 0.741/0.809/0.827 | 0.855/0.914/0.967 | 0.344 | 0.606 |
+| 59-63 | rmlp16g | 0.810/0.857/0.875 | 0.771/0.833/0.850 | 0.872/0.925/0.969 | 0.326 | 0.574 |
+
+Readings of the diagnostic:
+* Every gamma is in [1.114, 1.368] (median 1.210; L31-55 median 1.246); none clips at 1 or 4, so the arm is not s2 and
+  goes to eval. The centered gain is close to the centered variance-formula gain (L31-55 1.297) and above the
+  uncentered one (1.198), i.e. in R4's tau 1.25 range, but about the mean instead of the origin.
+* The calibration transfers to held-out generic docs: kcg's select-doc centered RMS ratio is .993-1.001 in every band
+  (s2 .80-.85 in K). As built, the gain leaves centered cos unchanged and raises NRMSE (K L31-55 .551 -> .582,
+  centered .639 -> .674), which is the expected cost of de-shrinking an MSE-shrunk map.
+* For every map the centered RMS ratio is close to its centered cos (K L31-55 s2 .803 vs .785; V .732 vs .718). This is
+  the signature of least-squares shrinkage (a regression's spread ratio equals its correlation): the spread deficit
+  comes with the fit, and stage 2 does not deepen it.
+* P15's predictions: s1 < s2 in spread holds only trivially (K L31-55 .796 vs .803; L3-27 .839 vs .845, under 1%).
+  rmlp16g < s2 is FALSE: the generic MLP has more spread than s2 (K L31-55 .838, V .786 vs .732) and better centered
+  cos (.809 vs .785), yet scored .017. So in R5g, low spread is not what separates s2 (.167) from the refits.
+
+### Steps 3-4: map write and GPU smoke
+
+* Written map `sup1k_s2_tok_kcg16`, run key e20cd37ce399931a, digest a922c0777510964e (39 GB, hot on b300). 256 other
+  slot maps are bit-identical to s2; 16 k slots are gained. On select rows the written map reproduces
+  m_hat + gamma (y_hat - m_hat) to 8.8e-6 relative (fp32 apply) and 7.4e-3 (bf16 apply, the eval dtype).
+* Built-cache smoke (2 screen items, ctx 8166 / 8208, HF one-shot prefix build): head keys bit-identical to s2. On
+  mapped rows |k_kcg - gamma k_s2| equals |1 - gamma| |m_hat| (RoPE keeps norms) to .08-.084 at key-row norms up to 34,
+  i.e. about one bf16 ULP. V and all 16 DeltaNet tensors are bit-identical. PASS.
+* Realized on the 6 long gsminf gate prompts (eval-split, NOT screen items; diagnostic only, never selection):
+  K L31-55 NRMSE .823 (centered .970) vs s2 .784; realized centered spread ratio K .864 in L31-55 (.960 in L3-27,
+  .887 in L59-63). So the generic-calibrated gain brings generic docs to 1.00 but long gsminf prompts only to about .86.
+  The gate's fp64 reference check (now with y_mean) passes at 6.2e-3 relative.
+
+### Step 5-6: gsminf@on, 60 screen-20 items, HF engine (eval key ed9f40c5d1adb581)
+
+| arm | all | 0-16k | 16k-64k | 64k+ | at 16,384 % | loop % | cut % | think closed % | median gen tok | acc finished |
+|---|---|---|---|---|---|---|---|---|---|---|
+| kcg16 (ed9f40c5d1adb581) | .050 (3/60) | .15 | .00 | .00 | 52 | 40 | 92 | 8 | 16384 | .60 (5) |
+| s2 (cf78246b4417fa90) | .167 (10/60) | .15 | .20 | .15 | 55 | 28 | 83 | 17 | 16384 | 1.00 (10) |
+| tau1.25 (e8335e08182f327d) | .033 (2/60) | .00 | .00 | .10 | 67 | 30 | 97 | 5 | 16384 | 1.00 (2) |
+| e.5 (5a6bf6ecf485f40c) | .467 (28/60) | .70 | .30 | .40 | 52 | 2 | 53 | 48 | 16384 | 1.00 (28) |
+| source (de7445c717bb118f) | .600 (36/60) | .85 | .45 | .50 | 37 | 2 | 38 | 63 | 13941 | .97 (37) |
+
+Paired 95% bootstrap over items (10k):
+
+| contrast | all | 0-16k | 16k-64k | 64k+ |
+|---|---|---|---|---|
+| kcg16 - s2 | -.117 [-.233, .000] n.s. | .000 [-.25, +.25] | -.200 [-.40, -.05]* | -.150 [-.35, .00] |
+| kcg16 - tau1.25 | +.017 [-.050, +.083] | +.150 [.00, +.30] | .000 | -.100 [-.25, .00] |
+| kcg16 - e.5 | -.417 [-.533, -.300]* | -.55* | -.30* | -.40* |
+| kcg16 - source | -.550 [-.667, -.433]* | -.70* | -.45* | -.50* |
+
+* Items vs s2: won 3, lost 10. vs tau1.25: won 3, lost 2. vs norm_c (R3, also .050): won 3, lost 3.
+* Rows at 16,384 by bucket: kcg16 40 / 40 / 75 vs s2 55 / 60 / 50. Loop stops by bucket: kcg16 45 / 55 / 20 vs s2
+  30 / 20 / 35. Loops rise overall (28% -> 40%), and two of the five finished rows are wrong.
+
+**Verdict: TIE by the pre-registered rule, at the edge of a LOSS; not a WIN.** kcg16 .050 vs s2 .167: -.117
+[-.233, .000]; the upper bound touches 0, so it is not significant, but the point estimate is negative, 16k-64k alone is
+a significant loss, and items run 3 won / 10 lost. The centered gain lands where every other de-shrink landed: norm_c
+.050, tau1.25 .033, tau1.5 .000, kcg16 .050. Keeping the mean fixed did not rescue it (kcg16 - tau1.25 +.017 n.s.).
+* Reading: per the pre-registered TIE branch, de-shrink alone is not the lever; the next step is the steer's item 2
+  (partial Recolor + stage-2 KL). Taken together with R3 / R4, the post-hoc evidence also leans to the LOSS reading:
+  sharpening s2's keys, centered or not, does not help retrieval because the ranking is wrong (top-32 overlap .21), and
+  any de-shrink would have to be learned jointly with KL.
+* Spread is not the discriminating property (step 1): rmlp16g has more spread and better centered cos than s2 on generic
+  docs yet scored .017, and kcg16 restores full generic spread yet scores .050.
+* Proxy note: realized NRMSE rose (.784 -> .823 K L31-55), so here the proxy and the eval agree in direction; this
+  says nothing new about the proxy, since R5g showed NRMSE and gsminf disagree.
+
+Cost: zero inference MACs (folded into W / y_mean). Compute ~0.8 GPU-h (stats 2 x 7 min, write 5 min, smoke 6 min,
+eval 14 + 17 min, gate 3 min); wall 23:43-00:19 UTC. Caveats: n = 60, one seed, K only (as planned), gains calibrated
+on a quarter of the generic train rows. GPUs 0, 1 are free and no fixq process is left.
