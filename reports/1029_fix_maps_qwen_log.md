@@ -5,6 +5,9 @@ Pod b300 (4x B300), qwen track on GPUs 0, 1. One knob per round. Headline: gsmin
 items (10,000 resamples; `scripts/fixq_analyze.py`); n.s. = tie. Baselines are the EXISTING rows on the same items (no
 re-runs): canonical s2 `cf78246b4417fa90` (.167), source `de7445c717bb118f` (.600), receiver `828c79332a5b425d` (.900).
 "at 16,384" = rows whose generation reached max_new; "loop" = loop stops; "cut" = either (`finish = length`).
+Audit (b300 rows recounted): every "at 16,384" figure below excludes loop stops, except R5g rmlp16g, which was corrected
+from 63% to 62%. The natkv rows 5466acbe3e36d7f6 were decoded on an H200. Every other arm here ran on the B300 (same
+HF engine and protocol).
 
 ## Round 1: canonical stage 2 + a stage-2 attn_out term on the 16 full-attention layers
 
@@ -553,7 +556,8 @@ direction-dominated, and sharpening wrongly ranked keys hurts.
 * STEP A (tau changes mass, not ranking) is consistent with the eval: no gain, and overshoot to context copying at 1.5.
   It did not predict the sign at 1.25, where it only said "native-level top-8 mass".
 * 64-token KL disagrees again: tau 1.25 LOWERS KL on both smoke items (.374 -> .278, .644 -> .578) while gsminf falls
-  .167 -> .033. That is the third time short-continuation KL moves the wrong way (R1 aout16, R2 e.5 vs e.75).
+  .167 -> .033. That is the second time short-continuation KL moves the wrong way (R1 aout16). In R2 it moved the
+  right way but barely (-4% / -19% from e = 1 to .5); e = .75 had no KL measurement.
 * Gemma vs Qwen: on Gemma's global layers k_g x1.5 helped (HF), on Qwen's attention layers any tau > 1 hurts. Gemma's
   value is v_norm(k_g/w), so its key scale is decoupled from V; on Qwen the K-only gain sits next to a V that R3
   measured as shrunk (.62-.75 centered RMS) and wrongly directed. Never compare these across pairs beyond the sign.
@@ -701,13 +705,14 @@ a6e50aec5a5af646, 23:11-23:34 UTC.
 
 | arm (HF) | all | 0-16k | 16k-64k | 64k+ | at 16,384 | loop | cut | think-closed | median gen tok | finished-row acc |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **rmlp16g** (0479b824aea359e0) | **.017 (1/60)** | .00 | .00 | .05 | 63% | 33% | 95% | 5% | 16,384 | .33 (3) |
+| **rmlp16g** (0479b824aea359e0) | **.017 (1/60)** | .00 | .00 | .05 | 62% | 33% | 95% | 5% | 16,384 | .33 (3) |
 | rlin16g (a6e50aec5a5af646) | .000 (0/60) | .00 | .00 | .00 | 52% | 43% | 95% | 7% | 16,384 | .00 (3) |
 | s2 (cf78246b4417fa90) | .167 (10/60) | .15 | .20 | .15 | 55% | 28% | 83% | 17% | 16,384 | 1.00 (10) |
 | e.5 (5a6bf6ecf485f40c) | .467 (28/60) | .70 | .30 | .40 | 52% | 2% | 53% | 48% | 16,384 | 1.00 (28) |
 | source (de7445c717bb118f) | .600 (36/60) | .85 | .45 | .50 | 37% | 2% | 38% | 63% | 13,941 | .97 (37) |
 
-At 16,384 by bucket: rmlp16g 70 / 60 / 60, rlin16g 35 / 60 / 60 (s2 55 / 60 / 50). Loop % by bucket: rmlp16g
+At 16,384 (no loop stop) by bucket: rmlp16g 65 / 60 / 60 (audit fix: one 0-16k row loop-stopped exactly at token
+16,384 and had been counted as both at-cap and loop; the analyzer's at-cap column does not exclude loop stops), rlin16g 35 / 60 / 60 (s2 55 / 60 / 50). Loop % by bucket: rmlp16g
 25 / 40 / 35, rlin16g 60 / 35 / 35 (s2 30 / 20 / 35). Items vs s2: rmlp16g won 0 / lost 9; rlin16g won 0 / lost 10;
 rmlp16g vs rlin16g won 1 / lost 0.
 

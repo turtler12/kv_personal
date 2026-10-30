@@ -7,7 +7,9 @@ resamples); `*` = CI excludes 0, n.s. = tie. No baseline reruns: the contrast is
 items. WIN = new - canonical >= +.10 with the CI lower bound > 0.
 
 "cap %" below = rows that actually reach max_new (16,384 generated tokens) without a loop stop; "loop %" = rows cut by
-the loop stop. (improve's "cap %" counted both.)
+the loop stop. (improve's "cap %" counted both.) Audit: every cap / loop figure below was recounted from the b300
+rows and matches. The natg rows dcfba7d3da504962 were decoded on an H200. Every other HF arm (HF canonical b7c38ff9e25b7dc6,
+R2, R3) and every vLLM arm ran on the B300. So the "same engine" contrasts with natg share the engine but not the GPU.
 
 ## Round 1: stage-2 attention-output term on the 31B's 10 global layers (`sup1k_tad_nu4_p128_tok_aoutg`)
 
@@ -759,7 +761,9 @@ processes left.
   invariance).
 - Gains are fixed by construction, measured ONLY on the 32 generic select docs (split heldout of
   /root/kvt/fixg/r5g/docs.json, 131,072 rows per layer, stride 8): g_l = 1.25 * RMS(canon_l) / RMS(overlay_l), with the
-  overlay applied as the eval does (bf16 W0 x + res(x, bf16)). No DocMath data touches them.
+  overlay applied as the eval does (bf16 W0 x + res(x, bf16)). No DocMath data touches the RMS ratios. (Audit note:
+  the global factor 1.25 is R4's best-of-three tau on these same docmath screen items, so it does carry eval
+  selection.)
   `scripts/fixg_r5_mlp.py gains` -> /root/kvt/fixg/r6/gains.json (pipeline values rounded to 4 decimals):
 
   | layer | 5 | 11 | 17 | 23 | 29 | 35 | 41 | 47 | 53 | 59 |
@@ -827,13 +831,15 @@ data only), the direction gain shows. The arm ties the source and the receiver (
 on any bucket. Caveats:
 - The margin over the control is at the threshold, on one 60-item screen (n=60 detects about .15-.19 at paired SE
   about .055). The control x1.25 was the best of three taus picked on these same items, which biases the contrast
-  against the arm, not for it. A disjoint-item replication is the user's call.
+  against the arm, not for it. The same tuned 1.25 sits inside the arm's own gains, though, so the arm's absolute
+  .417 and its +.300 vs canonical do carry that selection. A disjoint-item replication is the user's call (R7: +.117
+  vs canonical on fresh items, n.s.).
 - On DocMath prompts the matched arm's key RMS sits 3-4% below the control's (smoke: per-layer arm / x1.25
   .915-1.005), because the gains match scale on generic data only. The control is therefore not exactly scale-matched
   on the eval; the arm is slightly smaller, not larger.
 - Cost: the overlay MLP adds 0.659 G MACs/token to the map's 5.157 G (+12.8%); the gains are free (fold into the MLP
-  output and W0). Training (R5g) and the gain calibration used generic data only; the gain is measured on the specific
-  eval.
+  output and W0). Training (R5g) and the per-layer RMS calibration used generic data only. The 1.25 factor was picked
+  on the screen docmath items (R4). The gain is measured on the specific eval.
 
 **GPU time:** gains 0.5 min (GPU 2), smoke 4 min (GPU 2), vLLM server 23:20-23:48 (GPU 3), export 11 min (GPU 2).
 About 0.7 GPU h, about 0.5 h wall. The vLLM server is stopped; GPUs 2 and 3 are free with no process of mine left.

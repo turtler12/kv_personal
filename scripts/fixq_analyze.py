@@ -62,7 +62,7 @@ def main() -> int:
     for k, r in arms.items():
         acc = np.array([r[i]["correct"] for i in ids], float)
         per = [np.mean([r[i]["correct"] for i in ids if bucket[i] == b]) for b in BUCKETS]
-        at = np.mean([(r[i].get("gen_tokens") or 0) >= CAP for i in ids])
+        at = np.mean([(r[i].get("gen_tokens") or 0) >= CAP and not r[i].get("looped") for i in ids])
         loop = np.mean([bool(r[i].get("looped")) for i in ids])
         cut = np.mean([r[i].get("finish") == "length" for i in ids])
         closed = np.mean([bool(r[i].get("think_closed")) for i in ids])
@@ -80,7 +80,8 @@ def main() -> int:
             m, lo, hi = boot(d)
             print(f"  {x} - {y}: {m:+.3f} [{lo:+.3f}, {hi:+.3f}]{' *' if lo > 0 or hi < 0 else ''}")
     for k, r in arms.items():
-        at_by = {b: np.mean([(r[i].get("gen_tokens") or 0) >= CAP for i in ids if bucket[i] == b]) for b in BUCKETS}
+        at_by = {b: np.mean([(r[i].get("gen_tokens") or 0) >= CAP and not r[i].get("looped")
+                             for i in ids if bucket[i] == b]) for b in BUCKETS}
         loop_by = {b: np.mean([bool(r[i].get("looped")) for i in ids if bucket[i] == b]) for b in BUCKETS}
         print(f"{k}: at-16,384% by bucket " + " ".join(f"{b}={100 * v:.0f}" for b, v in at_by.items())
               + " | loop% " + " ".join(f"{b}={100 * v:.0f}" for b, v in loop_by.items()))
