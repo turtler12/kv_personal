@@ -93,4 +93,4 @@ mean per doc.
 - The joint s2 map is the step-30 checkpoint (best held-out KL); the canonical map is step 120. Different effective
   training lengths are part of what this run produced, not a separate knob.
 - Confirm = 60 items per eval (20 per bucket); CIs are wide; n.s. = tie.
-- Base Gemma stats were NOT deleted (592 GB free at start, above the 420 GB threshold).
+- I did not delete the base Gemma stats (592 GB free at start, above the 420 GB threshold), but 6a6a4d28644c7945 (233 GB) was gone by 05:35 UTC (stats dir mtime; nothing in my step logs removed it). Left on disk: tapped stats 7a85b6c15d79e76a (292 GB), s1 map 1b25648628da16a3 (20 GB), s2 map d23ada9c644eb3ba (20 GB); 296 GB free.
