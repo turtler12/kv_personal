@@ -356,16 +356,17 @@ def swap_rows(x: Tensor, nat: Tensor, mode: str, heads: int, tau: float | None =
 
 
 def _put_native(mapped: Slots, native: Slots, blend: float | None = None, swap: str | None = None,
-                heads: Mapping[str, int] | None = None, tau: float | None = None) -> None:
+                heads: Mapping[str, int] | None = None, tau: float | None = None,
+                layers: Collection[int] | None = None) -> None:
     """Replace each mapped slot's rows by the receiver's native rows of the same range (a sliding slot keeps its
     tail: the last rows), or with ``blend`` by ``native + blend * (mapped - native)`` (in float32), or with ``swap``
-    by :func:`swap_rows` (``heads``: per slot; ``tau``: swap ``scale``); never in place."""
+    by :func:`swap_rows` (``heads``: per slot; ``tau``: swap ``scale``); ``layers``: only those; never in place."""
     for name, per_n in native.items():
         if name not in mapped:   # a tail slot keeps no rows of this range (``_kept_mapped``: sliding rows before the
             continue             # window), so there is nothing to replace
         per = mapped[name] = list(mapped[name])
         for i, x in enumerate(per):
-            if x is None:
+            if x is None or (layers is not None and i not in layers):
                 continue
             nat = per_n[i]
             if nat is None or int(nat.shape[1]) < int(x.shape[1]):
@@ -384,16 +385,22 @@ def mapped_prefix(source: ModelAdapter, receiver: ModelAdapter, mapper: Mapper, 
                   map_dtype: torch.dtype | None, cache_dtype: torch.dtype | None = None,
                   frozen: bool = False, head: Sequence[int] | None = None, source_chunk: int | None = None,
                   map_chunk: int | None = None, native: Collection[str] | None = None,
-                  blend: float | None = None, swap: str | None = None, tau: float | None = None) -> NativeCache:
+                  blend: float | None = None, swap: str | None = None, tau: float | None = None,
+                  layers: Collection[int] | None = None) -> NativeCache:
     """Mapped receiver cache of unpadded ``ids`` [B, T] end to end (``head`` rows native). ``source_chunk`` streams
     the source prefill and the map range by range; equal to the one-prefill build up to float noise. ``native``
     (experiment-only oracle, streamed path only): these receiver slots come from the receiver's own prefill of
     ``ids`` instead of the map; with ``blend`` they are ``native + blend * (mapped - native)``; with ``swap``
-    :func:`swap_rows` (``_c``: ``mu`` per ``source_chunk`` piece, not per prompt; ``scale``: ``tau * mapped``)."""
+    :func:`swap_rows` (``_c``: ``mu`` per ``source_chunk`` piece, not per prompt; ``scale``: ``tau * mapped``);
+    ``layers``: only those receiver layers' slots."""
     dtype = receiver.dtype if cache_dtype is None else cache_dtype
     positions = torch.arange(ids.shape[1], dtype=torch.long)
     if native and (source_chunk is None or int(ids.shape[0]) != 1):
         raise ValueError("native_slots: only the streamed (source_chunk) build of one sequence splices native slots")
+    if layers is not None:
+        held = {i for s in receiver.cache.slots if s.name in set(native or ()) for i in s.layers}
+        if not native or not layers or not set(layers) <= held:
+            raise ValueError(f"native_layers: {sorted(set(layers) - held)} hold none of the native slots {native}")
     if source_chunk is None:
         return mapped_cache(source_slots(source, ids), mapper, receiver, positions=positions, map_dtype=map_dtype,
                             cache_dtype=cache_dtype, frozen=frozen, chunk=map_chunk,
@@ -424,7 +431,8 @@ def mapped_prefix(source: ModelAdapter, receiver: ModelAdapter, mapper: Mapper, 
                 rows = int(next(x for per in got.values() for x in per if x is not None).shape[1])
                 if rows != m:
                     raise ValueError(f"native_slots: native piece of {rows} rows for a {m}-row source range")
-                _put_native(box[0], got, blend, swap, {s.name: s.heads for s in receiver.cache.slots}, tau)
+                _put_native(box[0], got, blend, swap, {s.name: s.heads for s in receiver.cache.slots}, tau,
+                            None if layers is None else frozenset(layers))
                 del got
             if heads[0] is not None and start < heads[0].length:
                 _put_head(box[0], heads, positions[start:start + m])

@@ -229,3 +229,43 @@ def test_swap_rows_scale() -> None:
     assert torch.equal(out, (1.5 * x.float()).to(x.dtype))
     with pytest.raises(ValueError):
         swap_rows(x, nat, "scale", 2)
+
+
+def test_native_layers_keys_and_splice() -> None:
+    """``ArmId.native_layers`` (``JobConfig.oracle_layers``): unset keeps the s2 / natkv / e.5 keys; the shallow
+    (3-31) and deep (35-63) bands get keys and labels of their own; ``_put_native`` splices only those layers."""
+    import torch
+
+    from kvt.config.schema import JobConfig
+    from kvt.maps.bridge import _put_native
+
+    ctx = config_context((PAIR,), ("sup1k_s2_tok",))
+    spec, pair = ctx.evals.evals["gsminf@on"], ctx.pairs[PAIR]
+    kw = dict(spec=spec, bench_version=bench(spec.bench).version, items="eval",
+              sampling=ctx.models[pair.receiver].sampling, rules=ctx.rules)
+    s2 = ArmId(kind="mapped", label="map:sup1k_s2_tok", model=pair.receiver, backend=BackendId(kind="hf"),
+               source=pair.source, pair=PAIR, map_digest="fedaf565543273da", map_dtype=spec.map_dtype,
+               map_run_key="bde6c40991a72115")
+    nkv = ("k", "v")
+    e5 = replace(s2, label=oracle_label(s2.label, nkv, 0.5), native_slots=nkv, native_blend=0.5)
+    old = {"cf78246b4417fa90", "5a6bf6ecf485f40c"}
+    assert {result_key(arm=arm_fields(a, ctx.models), **kw) for a in (s2, e5)} == old
+    got = set()
+    for band in (tuple(range(3, 32, 4)), tuple(range(35, 64, 4))):
+        arm = replace(s2, label=oracle_label(s2.label, nkv, layers=band), native_slots=nkv, native_layers=band)
+        assert arm.label == "map:sup1k_s2_tok+natkv@L" + "_".join(map(str, band)) and arm.entry == "sup1k_s2_tok"
+        got.add(result_key(arm=arm_fields(arm, ctx.models), **kw))
+    assert len(got) == 2 and not got & old
+    for bad in ({"native_layers": (3,)}, {"native_slots": nkv, "native_layers": ()},
+                {"native_slots": nkv, "native_layers": (7, 3)}, {"native_slots": nkv, "native_layers": (-1,)}):
+        with pytest.raises(ValueError):
+            replace(s2, **bad)
+    ok = dict(pair=PAIR, maps=["sup1k_s2_tok"], arms=["map:sup1k_s2_tok"], evals=["gsminf"], think=["on"])
+    assert JobConfig(**ok, oracle_native=nkv, oracle_layers=[3, 7]).oracle_layers == (3, 7)
+    for bad in ({"oracle_layers": [3]}, {"oracle_native": nkv, "oracle_layers": [3, 3]}):
+        with pytest.raises(Exception):
+            JobConfig(**ok, **bad)
+    mapped = {"k": [None, torch.zeros(1, 4, 2), None, torch.zeros(1, 4, 2)]}
+    native = {"k": [None, torch.ones(1, 6, 2), None, torch.ones(1, 6, 2)]}
+    _put_native(mapped, native, layers=frozenset({3}))
+    assert mapped["k"][1].abs().sum() == 0 and torch.equal(mapped["k"][3], torch.ones(1, 4, 2))

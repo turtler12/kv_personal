@@ -476,7 +476,9 @@ class EvalBody(_Body):
                          source_backend=src, native_slots=nat,
                          native_blend=float(a["native_blend"]) if "native_blend" in a else None,  # type: ignore[arg-type]
                          native_swap=str(a["native_swap"]) if "native_swap" in a else None,
-                         native_tau=float(a["native_tau"]) if "native_tau" in a else None)  # type: ignore[arg-type]
+                         native_tau=float(a["native_tau"]) if "native_tau" in a else None,  # type: ignore[arg-type]
+                         native_layers=tuple(int(x) for x in a["native_layers"])  # type: ignore[union-attr]
+                         if "native_layers" in a else None)
         import json
 
         from kvt import paths

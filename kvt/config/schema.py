@@ -1356,6 +1356,8 @@ class JobConfig(_Config):
                                           # mapped row with the native row (ArmId.native_swap; ORACLE_SWAPS)
     oracle_tau: float | None = None       # experiment-only, oracle_swap "scale" only (required there): those slots
                                           # become tau * mapped (ArmId.native_tau), tau > 0
+    oracle_layers: tuple[int, ...] = ()   # experiment-only, with oracle_native: only these receiver layers' slots
+                                          # (ArmId.native_layers); () = every layer holding the slots
 
     def _check(self) -> None:
         self._require(len(set(self.oracle_native)) == len(self.oracle_native), "oracle_native: no duplicates")
@@ -1367,6 +1369,9 @@ class JobConfig(_Config):
         self._require((self.oracle_tau is not None) == (self.oracle_swap == "scale")
                       and (self.oracle_tau is None or self.oracle_tau > 0),
                       "oracle_tau: required (> 0) with oracle_swap scale, and only there")
+        self._require(not self.oracle_layers or (bool(self.oracle_native) and min(self.oracle_layers) >= 0
+                                                 and len(set(self.oracle_layers)) == len(self.oracle_layers)),
+                      "oracle_layers: needs oracle_native, layers >= 0, no duplicates")
         for what, v in (("evals", self.evals), ("think", self.think), ("arms", self.arms)):
             self._require(bool(v) and len(set(v)) == len(v), f"{what}: non-empty, no duplicates")
         for arm in self.arms:

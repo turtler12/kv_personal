@@ -56,11 +56,12 @@ ORACLE_SEP = "+nat"
 
 
 def oracle_label(label: str, slots: tuple[str, ...], blend: float | None = None, swap: str | None = None,
-                 tau: float | None = None) -> str:
+                 tau: float | None = None, layers: tuple[int, ...] | None = None) -> str:
     """The label of mapped arm ``label`` with receiver ``slots`` taken native (``blend``: ``@e<blend>``, the slots
     are ``native + blend * (mapped - native)``; ``swap``: ``@<swap>``, one property swapped, ``bridge.swap_rows``;
-    swap ``scale``: ``@x<tau>``, the slots are ``tau * mapped``)."""
+    swap ``scale``: ``@x<tau>``, the slots are ``tau * mapped``; ``layers``: ``@L<i>_<j>..``, those layers only)."""
     tail = "" if swap is None else (f"@x{tau:g}" if swap == "scale" else f"@{swap}")
+    tail += "" if not layers else "@L" + "_".join(str(i) for i in sorted(layers))
     return f"{label}{ORACLE_SEP}{''.join(slots)}" + ("" if blend is None else f"@e{blend:g}") + tail
 
 
@@ -85,6 +86,7 @@ class ArmId:
     native_blend: float | None = None   # with native_slots: those slots = native + e * (mapped - native); keyed if set
     native_swap: str | None = None      # with native_slots: one property of each mapped row swapped native; keyed if set
     native_tau: float | None = None     # native_swap "scale" only (required there): slots = tau * mapped; keyed if set
+    native_layers: tuple[int, ...] | None = None   # with native_slots: only these receiver layers; keyed if set
 
     def __post_init__(self) -> None:
         mapped = (self.source, self.map_digest, self.map_dtype, self.map_run_key)
@@ -107,6 +109,10 @@ class ArmId:
                 ok = False
         if (self.native_tau is not None) != (self.native_swap == "scale") or \
                 (self.native_tau is not None and not self.native_tau > 0):
+            ok = False
+        if self.native_layers is not None and (self.native_slots is None or not self.native_layers or
+                                               any(i < 0 for i in self.native_layers) or
+                                               list(self.native_layers) != sorted(set(self.native_layers))):
             ok = False
         if not ok or (allowed is not None and self.backend.kind not in allowed):
             raise ValueError(f"inconsistent ArmId {self}")
