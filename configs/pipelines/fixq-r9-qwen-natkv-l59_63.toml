@@ -1,0 +1,23 @@
+# fixmaps-qwen round 9 (diagnostic, eval-time only, no fit): band-fine oracle on the s2 base, pricing "stitching" (the
+# receiver computes only its last few layers). The canonical s2 map sup1k_s2_tok with native k AND v on attention layers
+# [59, 63] only (L2 = the last 2 attention layers);
+# the other attention layers and every DeltaNet slot stay mapped (oracle_native + oracle_layers, as R7). Items: gsminf@on dev (positions 1-20 per bucket) + confirm (21-40) = the 40-per-bucket walk, 120 items.
+# Baselines reused: s2 cf78246b4417fa90 (dev + confirm), R7 natkv L35-63 af2ff4dbe9a5fe26 (dev).
+evals = ["gsminf"]
+think = ["on"]
+pass = "screen"
+screen_n = 40      # per bucket (0-16k / 16k-64k / 64k+): dev 1-20 + confirm 21-40
+allow_paid = true   # plan check only (pair item walk reads the receiver endpoint); no native arm, 0 paid steps
+
+[[jobs]]
+pair = "qwen3.5-4b__qwen3.8-27b"
+maps = ["sup1k_s2_tok"]
+arms = ["map:sup1k_s2_tok"]
+oracle_native = ["k", "v"]
+oracle_layers = [59, 63]
+
+[speed]
+moments_device = "cpu"
+prefill_chunk = 8192
+moments_checkpoint_docs = 1000
+moments_batch_docs = 8
