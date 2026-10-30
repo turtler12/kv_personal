@@ -46,7 +46,7 @@ def main() -> int:
     def spy(mapped, native, *args, **kw):  # noqa: ANN001, ANN002, ANN003, ANN202
         before = {k: list(mapped[k]) for k in native if k in mapped}
         orig(mapped, native, *args, **kw)
-        layers = args[5] if len(args) > 5 else kw.get("layers")
+        layers = args[4] if len(args) > 4 else kw.get("layers")   # (blend, swap, heads, tau, layers)
         for k, per in before.items():
             for i, x in enumerate(per):
                 if x is None:
