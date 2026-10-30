@@ -1,0 +1,21 @@
+# fixmaps-qwen round 5: Qwen3.5-4B -> Qwen3.8-27B. sup1k_s2_tok_rmlp16 = canonical sup1k_s2_tok with a residual MLP
+# (2 hidden layers of 4096, GELU, W0 frozen) on the 32 attention slot maps (k, v of the 16 full-attention layers),
+# trained on pure slot-reconstruction MSE on long gsminf@on eval-split prompts (no screen item) by
+# scripts/fixq_recon_mlp.py; every other slot = s2. Baseline: the existing s2 rows cf78246b4417fa90 on the same 60
+# screen-20 gsminf@on items, reused (no re-run).
+evals = ["gsminf"]
+think = ["on"]
+pass = "screen"
+screen_n = 20      # per bucket (0-16k / 16k-64k / 64k+)
+allow_paid = true   # plan check only (pair item walk reads the receiver endpoint); no native arm, 0 paid steps
+
+[[jobs]]
+pair = "qwen3.5-4b__qwen3.8-27b"
+maps = ["sup1k_s2_tok_rmlp16"]
+arms = ["map:sup1k_s2_tok_rmlp16"]
+
+[speed]
+moments_device = "cpu"
+prefill_chunk = 8192
+moments_checkpoint_docs = 1000
+moments_batch_docs = 8

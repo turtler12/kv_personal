@@ -1,0 +1,22 @@
+# fixmaps-qwen round 2 (diagnostic, eval-time only, no new fit): dose-response oracle on the attention-slot error.
+# The canonical s2 map sup1k_s2_tok with the 16 Qwen3.8-27B full-attention layers' k / v slots set to
+# native + e * (mapped - native), e = 0.5 (oracle_native + oracle_blend); DeltaNet slots stay mapped. e = 1 is the
+# existing s2 arm (cf78246b4417fa90, .167), e = 0 is natkv (5466acbe3e36d7f6 on the s1 map, .617). No baseline re-run.
+evals = ["gsminf"]
+think = ["on"]
+pass = "screen"
+screen_n = 20      # per bucket (0-16k / 16k-64k / 64k+)
+allow_paid = true   # plan check only (pair item walk reads the receiver endpoint); no native arm, 0 paid steps
+
+[[jobs]]
+pair = "qwen3.5-4b__qwen3.8-27b"
+maps = ["sup1k_s2_tok"]
+arms = ["map:sup1k_s2_tok"]
+oracle_native = ["k", "v"]   # adds map:sup1k_s2_tok+natkv@e0.5
+oracle_blend = 0.5
+
+[speed]
+moments_device = "cpu"
+prefill_chunk = 8192
+moments_checkpoint_docs = 1000
+moments_batch_docs = 8

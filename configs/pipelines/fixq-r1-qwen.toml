@@ -1,0 +1,21 @@
+# fixmaps-qwen round 1: Qwen3.5-4B -> Qwen3.8-27B. sup1k_s2_tok_aout16 = canonical sup1k_s2_tok + a stage-2 attn_out
+# term (per-layer relative MSE of the gated attention output, mapped vs native receiver, on the continuation queries)
+# on the 16 Qwen3.8-27B full-attention layers (layer_every 4 -> 3, 7, ..., 63), weight 1.0. Same stage-1 key as
+# sup1k_s2_tok (base restored, no stats pass); same teacher answers. Baseline: the existing canonical s2 rows
+# cf78246b4417fa90 on the same 60 screen-20 gsminf@on items, reused (no re-run).
+evals = ["gsminf"]
+think = ["on"]
+pass = "screen"
+screen_n = 20      # per bucket (0-16k / 16k-64k / 64k+)
+allow_paid = true   # plan check only (pair item walk reads the receiver endpoint); no native arm, 0 paid steps
+
+[[jobs]]
+pair = "qwen3.5-4b__qwen3.8-27b"
+maps = ["sup1k_s2_tok_aout16"]
+arms = ["map:sup1k_s2_tok_aout16"]
+
+[speed]
+moments_device = "cpu"
+prefill_chunk = 8192
+moments_checkpoint_docs = 1000
+moments_batch_docs = 8

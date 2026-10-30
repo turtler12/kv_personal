@@ -1,0 +1,22 @@
+# fixmaps-qwen round 3 (diagnostic, eval-time only, no new fit): norm vs direction decomposition of the attention-slot
+# error. The canonical s2 map sup1k_s2_tok with the 16 Qwen3.8-27B full-attention layers' k / v slots swapped
+# per token and KV head (oracle_native + oracle_swap = "dir", kvt.maps.bridge.swap_rows); DeltaNet slots stay mapped.
+# Compared with the existing s2 (cf78246b4417fa90) and blend e=.5 (5a6bf6ecf485f40c) rows. No baseline re-run.
+evals = ["gsminf"]
+think = ["on"]
+pass = "screen"
+screen_n = 20      # per bucket (0-16k / 16k-64k / 64k+)
+allow_paid = true   # plan check only (pair item walk reads the receiver endpoint); no native arm, 0 paid steps
+
+[[jobs]]
+pair = "qwen3.5-4b__qwen3.8-27b"
+maps = ["sup1k_s2_tok"]
+arms = ["map:sup1k_s2_tok"]
+oracle_native = ["k", "v"]   # adds map:sup1k_s2_tok+natkv@dir
+oracle_swap = "dir"
+
+[speed]
+moments_device = "cpu"
+prefill_chunk = 8192
+moments_checkpoint_docs = 1000
+moments_batch_docs = 8

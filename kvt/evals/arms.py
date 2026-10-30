@@ -99,8 +99,10 @@ def resolve_arms(pair: PairConfig, job: JobConfig, spec: EvalSpec, *, maps: Mapp
                             source_backend=None if src.kind == "hf" else src)
                 if job.oracle_native:
                     out.setdefault(label, arm)
-                    label = oracle_label(label, job.oracle_native)
-                    arm = replace(arm, label=label, native_slots=tuple(job.oracle_native))
+                    label = oracle_label(label, job.oracle_native, job.oracle_blend, job.oracle_swap, job.oracle_tau)
+                    arm = replace(arm, label=label, native_slots=tuple(job.oracle_native),
+                                  native_blend=job.oracle_blend, native_swap=job.oracle_swap,
+                                  native_tau=job.oracle_tau)
             else:
                 if name not in controls:
                     raise KeyError(f"{pair.name}: control {name!r} has no trained checkpoint")
@@ -151,6 +153,12 @@ class MappedPrefix:
     head: tuple[int, ...] | None = None
     native: tuple[str, ...] | None = None
     """Experiment-only oracle (``ArmId.native_slots``): these receiver slots come from the receiver's own prefill."""
+    blend: float | None = None
+    """With ``native`` (``ArmId.native_blend``): those slots are ``native + blend * (mapped - native)``."""
+    swap: str | None = None
+    """With ``native`` (``ArmId.native_swap``): one property of each mapped row swapped native (``bridge.swap_rows``)."""
+    tau: float | None = None
+    """Swap ``scale`` (``ArmId.native_tau``): those slots are ``tau * mapped``."""
 
     @property
     def length(self) -> int:
@@ -163,7 +171,7 @@ class MappedPrefix:
         with torch.inference_mode():
             return mapped_prefix(self.source, receiver, self.slot_map, torch.tensor([self.ids], dtype=torch.long),
                                  map_dtype=MAP_DTYPES[self.map_dtype], head=self.head, source_chunk=src,
-                                 native=self.native)
+                                 native=self.native, blend=self.blend, swap=self.swap, tau=self.tau)
 
     def build_range(self, receiver: ModelAdapter, chunk: int | None = None) -> int:
         """Source tokens per :meth:`build` range: at most :data:`BUILD_RANGE` and the source's ``prefill_chunk``,
@@ -185,7 +193,7 @@ class MappedPrefix:
             n = s.width * len(s.layers)
             cast = s.rope is None and dtype != receiver.dtype
             out += n * dtype.itemsize + (n * receiver.dtype.itemsize if cast else 0)
-        layer = max((m.x_width + 2 * m.d_out + (2 * m.mlp.hidden if m.mlp is not None else 0)
+        layer = max((m.x_width + 2 * m.d_out + (2 * m.mlp.hidden * m.mlp.depth if m.mlp is not None else 0)
                      for m in self.slot_map.layers), default=0)
         return kv + max(act or kv, out + layer * dtype.itemsize)
 
@@ -251,5 +259,6 @@ def prefix_provider(arm: ArmId, key: str, ids: tuple[int, ...], *, source: Model
         if head is None:
             raise ValueError(f"{arm.label}: a mapped prefix needs the receiver's head ids (D27; () = none)")
         return MappedPrefix(key=key, ids=ids, source=source, slot_map=slot_map, map_dtype=arm.map_dtype, head=head,
-                            native=arm.native_slots)
+                            native=arm.native_slots, blend=arm.native_blend, swap=arm.native_swap,
+                            tau=arm.native_tau)
     return NativePrefix(key=key, ids=ids)
