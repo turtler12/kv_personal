@@ -49,7 +49,10 @@ def main() -> int:
     ap.add_argument("--pipeline", default=None, help="pipeline TOML: buckets from the eval items' meta")
     ap.add_argument("--eval", default=None, help="eval id for --pipeline (default: --bench)")
     ap.add_argument("--max-new", type=int, default=16384)
+    ap.add_argument("--buckets", default="0-16k,16k-64k,64k+", help="comma-separated bucket names (zebralogic_r: small,medium,large,xlarge)")
     a = ap.parse_args()
+    global BUCKETS
+    BUCKETS = tuple(a.buckets.split(","))
     arms = {k: load(Path(v), a.bench) for k, v in (x.split("=", 1) for x in a.arms)}
     if a.pipeline:
         from kvt.pipeline.dag import load_context

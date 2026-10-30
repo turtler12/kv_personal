@@ -1,0 +1,29 @@
+# fixmaps-gemma zebra: the 4th reason4 eval (zebralogic_r@on) on the fixed grid of fixg-r9-grid.toml, canonical + R6n only.
+# Rows of the R6n job of fixg-r9-grid.toml (the canonical arm's step resolves to the reason4 rows 683cc3d216ead902).
+# Buckets = the eval strata (meta.bucket small/medium/large/xlarge); dev = walk items 1-20, confirm = 21-40 per bucket.
+# fixmaps-gemma R9: the fixed eval grid (~/kvwp/EVAL_PROTOCOL.md) for Gemma-4-E4B -> Gemma-4-31B on vLLM: gsminf@on,
+# docmath@on, longreason@on, dev = items 1-20 per bucket, confirm = items 21-40 per bucket of the seeded stratified pair
+# walk (screen_n 40 = both). Arms beside the canonical map sup1k_tad_nu4_p128_tok (rows reused):
+#  - x1.25: the R4 map-side gain 1.25 on mapped k_g (diagnostic reference only);
+#  - R6: generic kgmlp overlay 71ede71e + per-layer gains 1.25 * RMS(canon) / RMS(overlay) (fixg-r6-kgmlp-match);
+#  - R6n: the same overlay + per-layer gains RMS(native) / RMS(overlay), both on the 32 generic select docs of the
+#    canonical pool (generic-mix-v4-gemma4), no constant (/root/kvt/fixg/r9/gains_native.json, rounded to 4 decimals).
+# Steps run by exact key; nothing is fitted or selected on eval items.
+evals = ["zebralogic_r"]
+think = ["on"]
+pass = "screen"
+screen_n = 40      # per bucket (small / medium / large / xlarge)
+allow_paid = true   # plan check only (pair item walk reads the receiver endpoint); no native arm, 0 paid steps
+
+[speed]
+moments_device = "cpu"
+tensor_parallel = 2
+
+[[jobs]]
+pair = "gemma-4-e4b__gemma-4-31b"
+maps = ["sup1k_tad_nu4_p128_tok"]
+arms = ["map:sup1k_tad_nu4_p128_tok"]
+mapped = "vllm:gemma-4-31b-b300"
+map_overlay = "/root/kvt/overlays/gemma-4-e4b__gemma-4-31b/kgmlp_generic.safetensors"
+map_gain_slots = ["k_g"]
+map_gain_layers = { "5" = 1.0657, "11" = 1.0788, "17" = 1.0967, "23" = 1.1978, "29" = 1.3073, "35" = 1.3433, "41" = 1.2694, "47" = 1.2471, "53" = 1.2681, "59" = 1.1406 }
