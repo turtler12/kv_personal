@@ -142,17 +142,25 @@ class KLDistill:
             raise ValueError("kl_distill needs held-out examples (checkpoint selection)")
         slots = [s.name for s in tgt.cache.slots if s.trainable and s.name in base.target_slots()]
         torch.manual_seed(ctx.method.seed)
-        tmap = TrainableMap(base, cfg.adapter, slots, device=device, tp=getattr(tgt, "tp", None))
+        ov = cfg.adapter_overrides
+        overrides = {} if ov is None else {s: ov.adapter for s in ov.slots}
+        if set(overrides) - set(slots):
+            raise ValueError(f"stage2.adapter_overrides slots {sorted(set(overrides) - set(slots))} are not trainable "
+                             f"target slots of the map ({slots})")
+        tmap = TrainableMap(base, cfg.adapter, slots, device=device, tp=getattr(tgt, "tp", None), overrides=overrides)
         # a per-layer term: one training example per forward
         per_layer = bool(traced(cfg.loss))
         speed = resolve_speed(ctx.speed, src=src, tgt=tgt, train=train_ex, heldout=held_ex, device=device,
-                              trace=trace_bytes(tgt, cfg.loss))
+                              trace=trace_bytes(tgt, cfg.loss), map_extra=tmap.extra_bytes())
         copy_weight, copy_ngram = kl_copy(cfg.loss)    # applies to training AND held-out selection
         obj = PairObjective(src, tgt, ctx.teacher, teacher_topk=teacher_topk(cfg.loss), speed=speed, device=device,
                             memo_train=True,     # hidden-state entries are small
                             copy_weight=copy_weight, copy_ngram=copy_ngram)
         n_params = full_numel(tmap)                     # the whole map's, not this rank's share
-        ctx.log(f"kl_distill: adapter {cfg.adapter.kind} on {slots}, {n_params:,} trainable params; "
+        tapped = sorted({m.target_slot for m in base.layers if m.target_slot in slots and m.proj is not None})
+        ctx.log(f"kl_distill: adapter {cfg.adapter.kind} on {[s for s in slots if s not in overrides]}"
+                + ("" if ov is None else f", {plain(ov.adapter)} on {list(ov.slots)}")
+                + (f", context taps on {tapped}" if tapped else "") + f"; {n_params:,} trainable params; "
                 f"{len(train_ex)} train / {len(held_ex)} held-out examples; speed {speed.record()}")
         copy_frac = None
         if copy_weight > 0:

@@ -743,9 +743,12 @@ class MlpAdapter(_Config):
     activation: Literal["gelu_erf"]
     init_std: float
     train_means: bool
+    depth: int = field(default=1, metadata=KEY_NEUTRAL)
+    """Hidden layers: 1, or 2 = a second ``act(h @ M + b2)`` (M ~ N(0, init_std^2), b2 = 0; ``mlp.mid`` / ``mlp.b2``)."""
 
     def _check(self) -> None:
-        self._require(self.hidden >= 1 and self.init_std > 0, "hidden >= 1, init_std > 0")
+        self._require(self.hidden >= 1 and self.init_std > 0 and self.depth in (1, 2),
+                      "hidden >= 1, init_std > 0, depth 1 or 2")
 
 
 @config_dataclass
@@ -757,6 +760,19 @@ class FullAdapter(_Config):
 
 
 AdapterConfig: TypeAlias = LowRankAdapter | MlpAdapter | FullAdapter
+
+
+@config_dataclass
+class AdapterOverride(_Config):
+    """Stage-2 ``adapter`` of the named trainable target ``slots`` (e.g. a wide MLP on the attention k / v); every
+    other trainable slot keeps ``KLDistillConfig.adapter``."""
+
+    slots: tuple[str, ...]
+    adapter: AdapterConfig
+
+    def _check(self) -> None:
+        self._require(bool(self.slots) and len(set(self.slots)) == len(self.slots)
+                      and all(isinstance(s, str) and s for s in self.slots), "slots: distinct target slot names")
 
 
 @config_dataclass
@@ -953,6 +969,8 @@ class KLDistillConfig(_Config):
     """A residual MLP on the attention-slot maps fitted after stage 2 (:class:`ReconMlpConfig`); None = none."""
     slot_gain: SlotGainConfig | None = field(default=None, metadata=KEY_NEUTRAL)
     """A centered per-head gain on one attention slot fitted after stage 2 (:class:`SlotGainConfig`); None = none."""
+    adapter_overrides: AdapterOverride | None = field(default=None, metadata=KEY_NEUTRAL)
+    """Another adapter on some trainable slots, trained jointly with the rest (:class:`AdapterOverride`); None = none."""
 
     def _check(self) -> None:
         if isinstance(self.stop, EarlyStop):

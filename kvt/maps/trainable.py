@@ -1,14 +1,14 @@
-"""TrainableMap: a frozen SlotMap + an ``AdapterConfig`` adapter on its trainable target slots, fp32 and differentiable
-(stage 2); ``fold()`` turns the current parameters back into a SlotMap.
+"""TrainableMap: a frozen SlotMap + an ``AdapterConfig`` adapter per trainable target slot (``overrides`` per slot),
+fp32 and differentiable (stage 2); ``fold()`` turns the current parameters back into a SlotMap.
 
-Per map: ``y = x_c @ W0 + y_mean + residual(x_c @ P)`` (full: ``y = x_c @ W + y_mean``), computed as one bf16 hi/lo
-GEMM per map, exact up to float noise. ``state_dict()`` holds exactly the trainable parameters; under tensor
-parallelism each rank holds its output heads and ``fold(gather=True)`` gives the whole map (``docs/TP.md``).
+Per map: ``y = x_c @ W0 + y_mean + residual(x_c @ P)`` (full: ``y = x_c @ W + y_mean``), one bf16 hi/lo GEMM per map,
+exact up to float noise; x = the map's features (context taps: each tap block @ the frozen ``proj``). ``state_dict()``
+holds exactly the trainable parameters; under TP each rank holds its output heads (``fold(gather=True)``: docs/TP.md).
 """
 
 from __future__ import annotations
 
-from collections.abc import Collection, Iterable, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any
 
@@ -16,8 +16,8 @@ import torch
 from torch import Tensor, nn
 
 from kvt.config.schema import AdapterConfig
-from kvt.gemm import mm32, split_bf16
-from kvt.maps.adapters import ADAPTERS, own_blocks
+from kvt.gemm import mm32, split_bf16, split_mm
+from kvt.maps.adapters import ADAPTERS, Adapter, own_blocks
 from kvt.maps.artifact import SlotLayerMap, SlotMap, gather_heads
 from kvt.models.base import Slots
 
@@ -53,9 +53,9 @@ class _Plan:
     perm: Tensor | None
 
 
-def _plan(m: SlotLayerMap, widths: Sequence[int], device: torch.device) -> _Plan:
-    slot_rank = {s: i for i, s in enumerate(dict.fromkeys(s for _, s in m.inputs))}
-    order = tuple(sorted(range(len(m.inputs)), key=lambda i: (slot_rank[m.inputs[i][1]], m.inputs[i][0])))
+def _plan(inputs: Sequence[tuple[int, str]], widths: Sequence[int], device: torch.device) -> _Plan:
+    slot_rank = {s: i for i, s in enumerate(dict.fromkeys(s for _, s in inputs))}
+    order = tuple(sorted(range(len(inputs)), key=lambda i: (slot_rank[inputs[i][1]], inputs[i][0])))
     starts = [sum(widths[:i]) for i in range(len(widths))]
     rows, at = [], 0
     for i in order:
@@ -169,23 +169,34 @@ class _Group:
 
 def _group_key(m: SlotLayerMap) -> tuple[object, ...]:
     return (m.target_slot, m.d_in, m.d_out, m.heads, None if m.x_mean is None else m.x_mean.shape[0],
-            m.y_mean is None)
+            m.y_mean is None, m.x_width, m.taps)
+
+
+def _feature_inputs(m: SlotLayerMap) -> tuple[tuple[int, str], ...]:
+    """One (layer, name) per feature block of ``m`` (W row order): its inputs, or with taps the base blocks + one per
+    lag."""
+    if m.proj is None:
+        return m.inputs
+    return m.inputs[:len(m.inputs) // (1 + len(m.taps))] + tuple((0, f"proj@{k}") for k in m.taps)
 
 
 class TrainableMap(nn.Module):
     """See the module docstring. ``slots`` = trainable target slots (init order); ``tp`` = this rank's head shard."""
 
     def __init__(self, base: SlotMap, cfg: AdapterConfig, slots: Iterable[str], *,
-                 device: str | torch.device = "cpu", tp: ShardPlan | None = None) -> None:
+                 device: str | torch.device = "cpu", tp: ShardPlan | None = None,
+                 overrides: Mapping[str, AdapterConfig] | None = None) -> None:
         super().__init__()
         slots = tuple(slots)
-        if tp is not None and ADAPTERS[cfg.kind].centre == "first" and any(
-                _off_head0(tp, m) for m in base.layers if m.target_slot in slots):
+        overrides = dict(overrides or {})
+        stray = sorted(set(overrides) - set(slots))
+        if stray:
+            raise ValueError(f"adapter overrides for {stray}, which are not trainable slots {list(slots)}")
+        self.cfgs: dict[str, AdapterConfig] = {s: overrides.get(s, cfg) for s in slots}
+        """Each trainable slot's adapter config (``cfg`` unless overridden)."""
+        if tp is not None and any(ADAPTERS[self.cfgs[m.target_slot].kind].centre == "first" and _off_head0(tp, m)
+                                  for m in base.layers if m.target_slot in slots):
             raise ValueError("an mlp adapter is centred on head 0's mean: per-head means cannot be split over heads")
-        tapped = sorted({m.target_slot for m in base.layers if m.target_slot in slots and m.proj is not None})
-        if tapped:
-            raise NotImplementedError(f"stage 2 does not train maps with context taps (slots {tapped}); keep them "
-                                      "frozen or fit stage 1 only")
         base = base.shard(tp).to(lambda m: m.W.device if m.target_slot in slots else device)  # frozen slots run here
         self.tp = tp
         self.base, self.cfg, self.adapter = base, cfg, ADAPTERS[cfg.kind]
@@ -195,7 +206,7 @@ class TrainableMap(nn.Module):
         if missing:
             raise ValueError(f"trainable slots {missing} are not in the map (have {base.target_slots()})")
         self._layers = {(m.target_layer, m.target_slot): m for m in base.layers}
-        self._parts: tuple[str, ...] = ()
+        self._parts: dict[str, tuple[str, ...]] = {}
         groups: dict[tuple[object, ...], _Group] = {}
         for t in sorted({m.target_layer for m in base.layers}):
             for s in self.slots:
@@ -203,12 +214,13 @@ class TrainableMap(nn.Module):
                 if m is None:
                     continue
                 w0 = m.W.to(self.device, torch.float32)
-                if cfg.train_means:
+                c = self.cfgs[s]
+                if c.train_means:
                     init = torch.zeros(m.d_out, device=self.device) if m.y_mean is None else \
                         m.y_mean.to(self.device, torch.float32).clone()
                     self.register_parameter(_name(t, s, "y_mean"), nn.Parameter(init))
-                params = self.adapter.init(cfg, w0)
-                self._parts = tuple(params)
+                params = ADAPTERS[c.kind].init(c, w0)
+                self._parts[s] = tuple(params)
                 for part, v in params.items():
                     self.register_parameter(_name(t, s, part), nn.Parameter(v))
                 key = _group_key(m)
@@ -219,13 +231,18 @@ class TrainableMap(nn.Module):
         for g in self._groups:
             self._register_group(g)
 
+    def _adapter(self, s: str) -> tuple[AdapterConfig, Adapter]:
+        """(config, adapter) of trainable slot ``s``."""
+        return self.cfgs[s], ADAPTERS[self.cfgs[s].kind]
+
     def _register_group(self, g: _Group) -> None:
         """The group's frozen buffers: ``hl``, ``x_mean``, ``cW`` = x_mean @ W0 (float64 product), ``y_mean`` unless
-        trained.
+        trained, ``proj`` with context taps.
         """
         m0 = g.maps[0]
-        nf = m0.d_out if self.adapter.keeps_base else 0
-        k = self.adapter.proj(self.cfg, self._params(m0.target_layer, g.slot)).shape[1]
+        cfg, adapter = self._adapter(g.slot)
+        nf = m0.d_out if adapter.keeps_base else 0
+        k = adapter.proj(cfg, self._params(m0.target_layer, g.slot)).shape[1]
         hl = torch.zeros(len(g.maps), m0.d_in, 2 * (nf + k), dtype=torch.bfloat16, device=self.device)
         for i, m in enumerate(g.maps):
             if nf:
@@ -238,28 +255,59 @@ class TrainableMap(nn.Module):
                 cw = torch.stack([own_blocks(m.x_mean.to(self.device).double() @ m.W.to(self.device).double())
                                   for m in g.maps]).float()
                 self.register_buffer(f"G{g.index}__cW", cw, persistent=False)
-        if m0.y_mean is not None and not self.cfg.train_means:
+        if m0.y_mean is not None and not cfg.train_means:
             ym = torch.stack([m.y_mean.to(self.device, torch.float32) for m in g.maps])
             self.register_buffer(f"G{g.index}__y_mean", ym, persistent=False)
+        if m0.proj is not None:
+            pj = torch.stack([m.proj.to(self.device, torch.float32) for m in g.maps])   # type: ignore[union-attr]
+            self.register_buffer(f"G{g.index}__proj", pj, persistent=False)
 
     # --- access ---
     def _gbuf(self, g: _Group, part: str) -> Tensor | None:
         return getattr(self, f"G{g.index}__{part}", None)
 
     def _params(self, t: int, s: str) -> dict[str, Tensor]:
-        return {part: getattr(self, _name(t, s, part)) for part in self._parts}
+        return {part: getattr(self, _name(t, s, part)) for part in self._parts[s]}
 
     def trainable(self, t: int, s: str) -> bool:
         return (t, s) in self._layers and s in self.slots
 
+    def extra_bytes(self) -> tuple[int, int]:
+        """(kept, transient) fp32 bytes per prefix token beyond a plain low-rank map: tap features and MLP hidden rows
+        autograd keeps, and the largest group's MLP temporaries while it maps (sizing only)."""
+        kept = peak = 0
+        for g in self._groups:
+            hidden = int(getattr(self.cfgs[g.slot], "hidden", 0))
+            kept += sum(4 * (len(m.taps) * (0 if m.proj is None else int(m.proj.shape[1])) + hidden) for m in g.maps)
+            peak = max(peak, 4 * len(g.maps) * 3 * hidden)
+        return kept, peak
+
     # --- forward ---
+    def _features(self, g: _Group, i: int, src: Slots) -> list[Tensor]:
+        """Map ``i`` of ``g``: its feature blocks in W row order (with taps: base blocks, then each lag's tap blocks
+        @ ``proj`` as fp32 [B, T, r], no grad)."""
+        m = g.maps[i]
+        blocks = _blocks(m, src)
+        if m.proj is None:
+            return blocks
+        pj = self._gbuf(g, "proj")
+        assert pj is not None
+        n = len(m.inputs) // (1 + len(m.taps))
+        out = blocks[:n]
+        with torch.no_grad():
+            for j in range(1, 1 + len(m.taps)):
+                x = torch.cat([b.to(self.device) for b in blocks[n * j:n * (j + 1)]], dim=-1)
+                out.append(split_mm(x.reshape(-1, x.shape[-1]), pj[i]).reshape(*x.shape[:-1], -1))
+        return out
+
     def _group_runs(self, g: _Group, src: Slots) -> list[list[tuple[Tensor, int, int]]]:
         """Each map's source runs (plans made, and ``hl`` rows permuted, on the first call)."""
-        blocks = [_blocks(m, src) for m in g.maps]
+        blocks = [self._features(g, i, src) for i in range(len(g.maps))]
         if not g.plans:
             hl = self._gbuf(g, "hl")
             assert hl is not None
-            g.plans = [_plan(m, [b.shape[-1] for b in bl], self.device) for m, bl in zip(g.maps, blocks, strict=True)]
+            g.plans = [_plan(_feature_inputs(m), [b.shape[-1] for b in bl], self.device)
+                       for m, bl in zip(g.maps, blocks, strict=True)]
             with torch.no_grad():
                 for i, plan in enumerate(g.plans):
                     if plan.perm is not None:
@@ -270,9 +318,10 @@ class TrainableMap(nn.Module):
     def _group(self, g: _Group, src: Slots) -> Tensor:
         """The group's mapped slots [n, M, d_out] fp32."""
         runs = self._group_runs(g, src)
+        cfg, adapter = self._adapter(g.slot)
         par = [self._params(t, g.slot) for t in g.layers]
-        stacked = {part: torch.stack([p[part] for p in par]) for part in self._parts}
-        proj = self.adapter.proj(self.cfg, stacked)  # [n, d_in, k], input row order
+        stacked = {part: torch.stack([p[part] for p in par]) for part in self._parts[g.slot]}
+        proj = adapter.proj(cfg, stacked)  # [n, d_in, k], input row order
         p = proj
         if any(plan.perm is not None for plan in g.plans):
             idx = torch.stack([torch.arange(proj.shape[1], device=self.device) if plan.perm is None else plan.perm
@@ -283,19 +332,19 @@ class TrainableMap(nn.Module):
         zf, zp = _GroupProduct.apply(p, hl, hl.shape[2] // 2 - proj.shape[2], runs)
         xm = self._gbuf(g, "x_mean")
         c = None if xm is None else torch.bmm(xm, proj)  # [n, G, k]: x_mean @ P
-        if self.adapter.keeps_base:
+        if adapter.keeps_base:
             cw = self._gbuf(g, "cW")
             y = zf if cw is None else zf - cw[:, None]
             if c is None:
                 z = zp
-            elif self.adapter.centre == "first" or c.shape[1] == 1:
+            elif adapter.centre == "first" or c.shape[1] == 1:
                 z = zp - c[:, :1]
             else:
                 z = zp[:, :, None, :] - c[:, None]  # [n, M, G, k]: per out block
-            r = self.adapter.residual(self.cfg, stacked, z)
+            r = adapter.residual(cfg, stacked, z)
         else:
             y, r = (zp if c is None else zp - own_blocks(c)[:, None]), None
-        ym = (torch.stack([getattr(self, _name(t, g.slot, "y_mean")) for t in g.layers]) if self.cfg.train_means
+        ym = (torch.stack([getattr(self, _name(t, g.slot, "y_mean")) for t in g.layers]) if cfg.train_means
               else self._gbuf(g, "y_mean"))
         if ym is not None:
             y = y + ym[:, None]
@@ -335,11 +384,11 @@ class TrainableMap(nn.Module):
                 if not self.trainable(t, s):
                     layers.append(m)
                     continue
+                cfg, adapter = self._adapter(s)
                 p = {k: _cpu(v) for k, v in self._params(t, s).items()}
-                w, mlp = self.adapter.fold(self.cfg, p, _cpu(m.W))
-                ym = getattr(self, _name(t, s, "y_mean")) if self.cfg.train_means else m.y_mean
-                layers.append(SlotLayerMap(target_layer=t, target_slot=s, inputs=m.inputs, heads=m.heads, W=w,
-                                           x_mean=m.x_mean, y_mean=None if ym is None else _cpu(ym), mlp=mlp))
+                w, mlp = adapter.fold(cfg, p, _cpu(m.W))
+                ym = getattr(self, _name(t, s, "y_mean")) if cfg.train_means else m.y_mean
+                layers.append(replace(m, W=w, y_mean=None if ym is None else _cpu(ym), mlp=mlp))   # proj kept
         return replace(cpu_base, layers=tuple(layers))
 
 

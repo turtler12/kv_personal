@@ -310,11 +310,15 @@ def test_application_paths_supply_the_same_taps(tmp_path: Path) -> None:
         want = sl[f"k@{k}"][1][:, ::2]   # one prefill: float noise only
         assert float((whole2[f"k@{k}"][1] - want).abs().max()) <= 1e-5 * float(want.abs().max())
     assert torch.equal(torch.cat([p["k"][1] for p in pieces2], 1), every[:, ::2])
-    # stage 2 trains no tapped map
+    # stage 2 trains a tapped map: it starts at the stage-1 map (tests/stage2/test_joint_maps.py trains it)
     from kvt.maps.trainable import TrainableMap
 
-    with pytest.raises(NotImplementedError, match="context taps"):
-        TrainableMap(m, LowRankAdapter(rank=4, init_std=0.02, alpha=None, train_means=False), ("k", "v"))
+    tm = TrainableMap(m, LowRankAdapter(rank=4, init_std=0.02, alpha=None, train_means=False), ("k", "v"))
+    with torch.no_grad():
+        got = tm(sl)
+    for s in ("k", "v"):
+        for a, b in zip(got[s], once[s], strict=True):
+            assert float((a - b).abs().max()) <= 1e-4 * float(b.abs().max())
 
 
 def test_tapped_map_round_trips(tmp_path: Path) -> None:

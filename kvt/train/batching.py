@@ -543,15 +543,16 @@ class Footprint:
 def stage2_token_bytes(a: ModelAdapter, role: str) -> int:
     """Bytes stage 2 holds per prefix token in ``a``'s slots as ``role`` (``"source"`` / ``"receiver"``), incl. a
     source's token features."""
-    from kvt.maps import tokfeat
+    from kvt.maps import taps, tokfeat
 
     f = getattr(a, "stage2_token_bytes", None)
     own = int(f(role)) if callable(f) else a.cache.bytes_per_token(a.dtype.itemsize)
-    return own + (tokfeat.token_bytes(a) if role == "source" else 0)
+    return own + (tokfeat.token_bytes(a) + taps.token_bytes(a) if role == "source" else 0)
 
 
-def footprint(src: ModelAdapter, tgt: ModelAdapter, *, probe: bool) -> Footprint:
-    """The pair's :class:`Footprint` (``probe=False``: no activation probe, ``act`` = 0, for held-out-only plans)."""
+def footprint(src: ModelAdapter, tgt: ModelAdapter, *, probe: bool, map_extra: tuple[int, int] = (0, 0)) -> Footprint:
+    """The pair's :class:`Footprint` (``probe=False``: no activation probe, ``act`` = 0, for held-out-only plans);
+    ``map_extra`` = the trainable map's (kept, transient) bytes per prefix token (``TrainableMap.extra_bytes``)."""
     item = tgt.dtype.itemsize
     s, t = stage2_token_bytes(src, "source"), stage2_token_bytes(tgt, "receiver")
     n_layers, d, vocab = tgt.cache.n_layers, int(output_head(tgt).weight.shape[1]), vocab_size(tgt)
@@ -561,7 +562,8 @@ def footprint(src: ModelAdapter, tgt: ModelAdapter, *, probe: bool) -> Footprint
     extra = int(own_prefix()) if callable(own_prefix) and probe else 0
     own_saved = getattr(tgt, "stage2_saved_bytes", None)      # e.g. an MLA receiver's expanded K / V and masks
     saved = tuple(map(int, own_saved())) if callable(own_saved) and probe else (0, 0)
-    return Footprint(source=s, prefix=s + max(s, 3 * t) + extra, map_token=3 * t, cont=act + 2 * act // n_layers + 16 * vocab,
+    return Footprint(source=s, prefix=s + max(s, 3 * t) + extra + map_extra[0], map_token=3 * t + map_extra[1],
+                     cont=act + 2 * act // n_layers + 16 * vocab,
                      cont_recompute=n_layers * d * item + 3 * act // n_layers + 16 * vocab, teacher_row=d * item,
                      logits=16 * vocab, saved_prefix=saved[0], saved_pair=saved[1], layers=n_layers)
 
@@ -645,11 +647,11 @@ class Stage2Speed:
 
 def resolve_speed(speed: SpeedConfig, *, src: ModelAdapter, tgt: ModelAdapter, train: Sequence[Example],
                   heldout: Sequence[Example], device: torch.device | str, free: int | None = None,
-                  trace: Callable[[Example], int] | None = None) -> Stage2Speed:
+                  trace: Callable[[Example], int] | None = None, map_extra: tuple[int, int] = (0, 0)) -> Stage2Speed:
     """Explicit ``SpeedConfig`` values win; ``"auto"`` ones come from one plan of the room against :class:`Footprint`
     (memo, recompute, map chunk, source cache, packs, TP prefetch). Every knob is exact."""
     dev = torch.device(device)
-    fp = footprint(src, tgt, probe=bool(train))
+    fp = footprint(src, tgt, probe=bool(train), map_extra=map_extra)
     p_max = max((len(e.prefix) for e in (*train, *heldout)), default=0)
 
     def need(exs: Sequence[Example], rc: bool) -> int:

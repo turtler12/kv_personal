@@ -1,8 +1,8 @@
 """Stage-2 map adapters (``AdapterConfig`` -> :data:`ADAPTERS`): trainable tensors on top of a frozen base ``W0``
 [d_in, d_out] per (target layer, slot), folding back into a plain SlotMap. Every adapter starts exactly at the base.
 ``proj`` multiplies the centred source features in W0's GEMM; ``residual`` adds to ``x_c @ W0`` when ``keeps_base``.
-All tensors carry a leading map dimension n. Kinds: ``lowrank`` (A @ B, B = 0), ``mlp`` (V = 0), ``full`` (W from
-W0)."""
+All tensors carry a leading map dimension n. Kinds: ``lowrank`` (A @ B, B = 0), ``mlp`` (V = 0; depth 1 or 2), ``full``
+(W from W0)."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from typing import ClassVar, Literal
 
 import torch
 from torch import Tensor
+from torch.utils.checkpoint import checkpoint
 
 from kvt.config.schema import AdapterConfig, LowRankAdapter, MlpAdapter
 from kvt.maps.artifact import MlpResidual, _activate
@@ -96,21 +97,39 @@ class Mlp(Adapter):
     def init(self, cfg: MlpAdapter, w0: Tensor) -> dict[str, Tensor]:  # type: ignore[override]
         d_in, d_out = w0.shape
         dev = w0.device
-        return {"U": torch.randn(d_in, cfg.hidden, device=dev) * cfg.init_std,
-                "b1": torch.zeros(cfg.hidden, device=dev), "V": torch.zeros(cfg.hidden, d_out, device=dev)}
+        out = {"U": torch.randn(d_in, cfg.hidden, device=dev) * cfg.init_std,
+               "b1": torch.zeros(cfg.hidden, device=dev), "V": torch.zeros(cfg.hidden, d_out, device=dev)}
+        if cfg.depth == 2:
+            out.update({"M": torch.randn(cfg.hidden, cfg.hidden, device=dev) * cfg.init_std,
+                        "b2": torch.zeros(cfg.hidden, device=dev)})
+        return out
 
     @staticmethod
     def _mlp(cfg: MlpAdapter, p: Params) -> MlpResidual:
-        return MlpResidual(up=p["U"], b1=p["b1"], down=p["V"], activation=cfg.activation)
+        return MlpResidual(up=p["U"], b1=p["b1"], down=p["V"], activation=cfg.activation, mid=p.get("M"),
+                           b2=p.get("b2"))
 
     def proj(self, cfg: AdapterConfig, p: Params) -> Tensor:
         return p["U"]
 
     def residual(self, cfg: MlpAdapter, p: Params, z: Tensor) -> Tensor:  # type: ignore[override]
-        return torch.bmm(_activate(z + p["b1"][:, None], cfg.activation), p["V"])
+        """Recomputed in backward (only ``z`` is kept: hidden x 4 bytes per row instead of 2-4x that)."""
+        mid = (p["M"], p["b2"]) if cfg.depth == 2 else ()
+        if torch.is_grad_enabled():
+            return checkpoint(_mlp_residual, cfg.activation, z, p["b1"], p["V"], *mid, use_reentrant=False)
+        return _mlp_residual(cfg.activation, z, p["b1"], p["V"], *mid)
 
     def fold(self, cfg: MlpAdapter, p: Params, w0: Tensor) -> tuple[Tensor, MlpResidual]:  # type: ignore[override]
         return w0, self._mlp(cfg, p)
+
+
+def _mlp_residual(activation: str, z: Tensor, b1: Tensor, v: Tensor, m: Tensor | None = None,
+                  b2: Tensor | None = None) -> Tensor:
+    """Per map n: ``act(act(z + b1) [@ m + b2]) @ v`` (z [n, M, H])."""
+    h = _activate(z + b1[:, None], activation)   # type: ignore[arg-type]
+    if m is not None:
+        h = _activate(torch.bmm(h, m) + b2[:, None], activation)   # type: ignore[index, arg-type]
+    return torch.bmm(h, v)
 
 
 @_register

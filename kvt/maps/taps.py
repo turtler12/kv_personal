@@ -39,6 +39,24 @@ def of(adapter: ModelAdapter) -> Taps | None:
     return getattr(adapter, ATTR, None)
 
 
+def token_bytes(adapter: ModelAdapter) -> int:
+    """Bytes per token the switched-on taps add to the source slots (one shifted copy per tapped slot and layer; the
+    lags are views of it): memory sizing only."""
+    taps = of(adapter)
+    if taps is None:
+        return 0
+    from kvt.maps import tokfeat
+
+    n = 0
+    for name in taps[1]:
+        if name in tokfeat.KINDS.values():
+            n += tokfeat.token_bytes(adapter)
+        else:
+            slot = adapter.cache.slot(name)
+            n += slot.width * len(slot.layers) * adapter.dtype.itemsize
+    return n
+
+
 def of_map(m: SlotMap) -> Taps:
     """(lags, tapped source slots) a map reads; no lags for a map without taps."""
     reads = [split_tap(slot) for lm in m.layers for _layer, slot in lm.inputs]

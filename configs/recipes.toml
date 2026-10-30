@@ -173,6 +173,28 @@ override = { "stage2" = "none", "stage1.band" = "type_abs_depth", "stage1.nu" = 
 [maps.sup1k_s1_tad_nu4_tok_ctx124_r512]   # vs sup1k_s1_tad_nu4_tok: + context taps {1, 2, 4} on k_g
 preset = "kvlingo-32k"
 override = { "stage2" = "none", "stage1.band" = "type_abs_depth", "stage1.nu" = 4, "stage1.token_features" = "embed_t_tm1", "stage1.context_taps" = [1, 2, 4], "stage1.context_slots" = ["k_g"], "stage1.context_rank" = 512 }
+# Joint stage 2 (experiment only): new attention-slot capacity trained WITH the canonical stage-2 KL (a post-hoc MSE
+# refit of the attention k / v undoes stage 2's gain). Stage 2 as the base recipe (data, lr, patience); the tapped
+# recipes share the stage-1 key of the matching sup1k_s1_*_ctx124_r512 (base restored). Optional extra term:
+# "stage2.loss.terms.slot_mse" = { kind = "slot_mse", weight = w, layer_every = 4 } (absent = weight 0).
+[maps.sup1k_s2_tok_ctx124_r512]            # Qwen3.5 -> Qwen3.8; vs sup1k_s2_tok: + stage-1 context taps {1, 2, 4} r512 on k / v
+preset = "kvlingo-32k"
+override = { "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1", "stage1.context_taps" = [1, 2, 4], "stage1.context_slots" = ["k", "v"], "stage1.context_rank" = 512 }
+[maps.sup1k_s2_tok_mlpattn]                # vs sup1k_s2_tok: the attention k / v adapter rank-16 -> MLP hidden 2048
+preset = "kvlingo-32k"
+override = { "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1", "stage2.adapter_overrides" = { slots = ["k", "v"], adapter = { kind = "mlp", hidden = 2048, activation = "gelu_erf", init_std = 0.02, train_means = false } } }
+[maps.sup1k_s2_tok_ctx124_r512_mlpattn]    # vs sup1k_s2_tok_ctx124_r512: + the k / v MLP adapter (vs sup1k_s2_tok_mlpattn: + taps)
+preset = "kvlingo-32k"
+override = { "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1", "stage1.context_taps" = [1, 2, 4], "stage1.context_slots" = ["k", "v"], "stage1.context_rank" = 512, "stage2.adapter_overrides" = { slots = ["k", "v"], adapter = { kind = "mlp", hidden = 2048, activation = "gelu_erf", init_std = 0.02, train_means = false } } }
+[maps.sup1k_tad_nu4_p128_tok_ctx124_r512]  # Gemma-4 E4B -> 31B; vs sup1k_tad_nu4_p128_tok: + context taps {1, 2, 4} r512 on k_g
+preset = "kvlingo-32k"
+override = { "stage1.band" = "type_abs_depth", "stage1.nu" = 4, "stage2.stop.patience" = 128, "stage1.token_features" = "embed_t_tm1", "stage1.context_taps" = [1, 2, 4], "stage1.context_slots" = ["k_g"], "stage1.context_rank" = 512 }
+[maps.sup1k_tad_nu4_p128_tok_mlpkg]        # vs sup1k_tad_nu4_p128_tok: the k_g adapter rank-16 -> MLP hidden 2048
+preset = "kvlingo-32k"
+override = { "stage1.band" = "type_abs_depth", "stage1.nu" = 4, "stage2.stop.patience" = 128, "stage1.token_features" = "embed_t_tm1", "stage2.adapter_overrides" = { slots = ["k_g"], adapter = { kind = "mlp", hidden = 2048, activation = "gelu_erf", init_std = 0.02, train_means = false } } }
+[maps.sup1k_tad_nu4_p128_tok_ctx124_r512_mlpkg]   # vs sup1k_tad_nu4_p128_tok_ctx124_r512: + the k_g MLP adapter
+preset = "kvlingo-32k"
+override = { "stage1.band" = "type_abs_depth", "stage1.nu" = 4, "stage2.stop.patience" = 128, "stage1.token_features" = "embed_t_tm1", "stage1.context_taps" = [1, 2, 4], "stage1.context_slots" = ["k_g"], "stage1.context_rank" = 512, "stage2.adapter_overrides" = { slots = ["k_g"], adapter = { kind = "mlp", hidden = 2048, activation = "gelu_erf", init_std = 0.02, train_means = false } } }
 
 # Mistral only (longdoc-v1 = 128B-tokenizer pool of natural docs >= 262,144 tokens, configs/pools/longdoc-v1.toml).
 [maps.s1_ld200x32k]               # vs s1_nu16: stage-1 pool -> longdoc-v1 at 200 x 32,768; n_select 32 -> 0

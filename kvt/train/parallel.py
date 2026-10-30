@@ -139,12 +139,19 @@ def _heads(plan: ShardPlan, name: str) -> tuple[int, int, int]:
 
 def sliced_parts(params: nn.Module) -> frozenset[str]:
     """The TrainableMap parameter parts holding OUTPUT columns (shape follows ``d_out``, found on meta tensors), plus
-    ``y_mean``."""
-    adapter, cfg = params.adapter, params.cfg   # type: ignore[attr-defined]
-    with torch.random.fork_rng(devices=[]):
-        a = adapter.init(cfg, torch.empty(2, 3, device="meta"))
-        b = adapter.init(cfg, torch.empty(2, 5, device="meta"))
-    return frozenset({k for k in a if a[k].shape != b[k].shape} | {"y_mean"})
+    ``y_mean``; over every slot's adapter (part names are distinct across adapter kinds)."""
+    from kvt.maps.adapters import ADAPTERS
+
+    sliced, shared = {"y_mean"}, set()
+    for cfg in {id(c): c for c in params.cfgs.values()}.values():   # type: ignore[attr-defined]
+        with torch.random.fork_rng(devices=[]):
+            a = ADAPTERS[cfg.kind].init(cfg, torch.empty(2, 3, device="meta"))
+            b = ADAPTERS[cfg.kind].init(cfg, torch.empty(2, 5, device="meta"))
+        sliced |= {k for k in a if a[k].shape != b[k].shape}
+        shared |= {k for k in a if a[k].shape == b[k].shape}
+    if sliced & shared:
+        raise ValueError(f"adapter parts {sorted(sliced & shared)} are sliced in one adapter and shared in another")
+    return frozenset(sliced)
 
 
 def full_numel(params: nn.Module) -> int:

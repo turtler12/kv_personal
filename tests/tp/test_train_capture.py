@@ -140,8 +140,19 @@ def _stage2(rank: int, root: str, tmp: str, kind: str) -> dict[str, float]:
     _fx, src, ref, sh = _pair(root, train=True)
     base = _base_map(src, ref)
     cols = _cols(ref, sh)
-    adapter = (LowRankAdapter(rank=2, init_std=0.05, alpha=None, train_means=True) if kind == "lowrank" else
-               MlpAdapter(hidden=3, activation="gelu_erf", init_std=0.05, train_means=True))
+    adapter = (MlpAdapter(hidden=3, activation="gelu_erf", init_std=0.05, train_means=True) if kind == "mlp" else
+               LowRankAdapter(rank=2, init_std=0.05, alpha=None, train_means=True))
+    overrides = {}
+    if kind == "joint":   # context taps on k (frozen proj) + a wider MLP adapter on k, low-rank on v
+        from dataclasses import replace
+
+        from kvt.maps import taps
+        from tests.stage2.test_joint_maps import tap
+
+        g = torch.Generator().manual_seed(5)
+        base = replace(base, layers=tuple(tap(lm, 3, g) if lm.target_slot == "k" else lm for lm in base.layers))
+        taps.enable(src, *taps.of_map(base))
+        overrides = {"k": MlpAdapter(hidden=5, activation="gelu_erf", init_std=0.05, train_means=True, depth=2)}
     loss = LossConfig(terms={"kl": KLTerm(weight=1.0, divergence="forward", teacher_topk=None),
                              "attn_map": AttnMapTerm(weight=0.5, layer_every=1)}, reduce="example_mean")
     train, held = _examples(4, seed=1, tag="t"), _examples(2, seed=2, tag="h")
@@ -150,9 +161,9 @@ def _stage2(rank: int, root: str, tmp: str, kind: str) -> dict[str, float]:
     def maps() -> tuple[TrainableMap, TrainableMap]:
         """TP-1 and TP maps at the same non-zero start (B / V = 0 would leave the shared gradients at zero)."""
         torch.manual_seed(7)
-        m1 = TrainableMap(base, adapter, ("k", "v"), device="cpu")
+        m1 = TrainableMap(base, adapter, ("k", "v"), device="cpu", overrides=overrides)
         torch.manual_seed(7)
-        m2 = TrainableMap(base, adapter, ("k", "v"), device="cpu", tp=sh.tp)
+        m2 = TrainableMap(base, adapter, ("k", "v"), device="cpu", tp=sh.tp, overrides=overrides)
         g, sliced = torch.Generator().manual_seed(11), sliced_parts(m1)
         with torch.no_grad():
             for (n1, p1), (n2, p2) in zip(m1.named_parameters(), m2.named_parameters(), strict=True):
@@ -343,7 +354,7 @@ def _check(results: list[dict[str, float]]) -> None:
         assert not bad, f"rank {rank}: {bad}"
 
 
-@pytest.mark.parametrize("kind", ["lowrank", "mlp"])
+@pytest.mark.parametrize("kind", ["lowrank", "mlp", "joint"])
 def test_stage2_tp2_equals_tp1(tiny_root: Path, tmp_path: Path, kind: str) -> None:
     _check(spawn(_stage2, 2, "gloo", str(tiny_root), str(tmp_path), kind, threads=4))
 
