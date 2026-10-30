@@ -1,0 +1,21 @@
+# fixmaps-qwen round 8: Qwen3.5-4B -> Qwen3.8-27B. sup1k_s2_tok_rmlp16g_n = the generic recon-MLP map rmlp16g with a
+# per-(layer, slot) gain g = RMS(native) / RMS(rmlp16g) on k and v of the 16 full-attention layers, measured on the 32
+# GENERIC select docs of the canonical stage-1 DocSet (scripts/fixq_rmlp_gains.py), folded into W / MLP down.
+# Items: gsminf@on dev (positions 1-20 per bucket) + confirm (21-40) = the 40-per-bucket walk, 120 items.
+# Baselines reused: s2 cf78246b4417fa90 (dev + confirm), rmlp16g 0479b824aea359e0 (dev).
+evals = ["gsminf"]
+think = ["on"]
+pass = "screen"
+screen_n = 40      # per bucket (0-16k / 16k-64k / 64k+): dev 1-20 + confirm 21-40
+allow_paid = true   # plan check only (pair item walk reads the receiver endpoint); no native arm, 0 paid steps
+
+[[jobs]]
+pair = "qwen3.5-4b__qwen3.8-27b"
+maps = ["sup1k_s2_tok_rmlp16g_n"]
+arms = ["map:sup1k_s2_tok_rmlp16g_n"]
+
+[speed]
+moments_device = "cpu"
+prefill_chunk = 8192
+moments_checkpoint_docs = 1000
+moments_batch_docs = 8

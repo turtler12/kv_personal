@@ -112,6 +112,10 @@ override = { "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1", "stage2.r
 preset = "kvlingo-32k"            # the 16 attention layers folded into W / y_mean (scripts/fixq_kgain.py). GENERIC: gains and
                                   # means from the canonical stage-1 DocSet 87b9756f8d5244db, 200 train docs fit, 32 select report
 override = { "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1", "stage2.slot_gain" = { layers = "attn", slot = "k", rule = "centered_spread", clip = [1.0, 4.0], docs = "stage1", row_frac = 0.25, seed = 1 } }
+[maps.sup1k_s2_tok_rmlp16g_n]     # vs sup1k_s2_tok_rmlp16g: + stage2.slot_gain rms_native, per-(layer, slot) gain on k and v of the
+preset = "kvlingo-32k"            # 16 attention layers, g = RMS(native) / RMS(rmlp16g), folded into W / MLP down
+                                  # (scripts/fixq_rmlp_gains.py). GENERIC: the 32 select docs of DocSet 87b9756f8d5244db
+override = { "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1", "stage2.recon_mlp" = { layers = "attn", hidden = 4096, depth = 2, docs = "stage1", n_train_items = 200, n_es_items = 32, row_frac = 0.25, es_row_frac = 0.25, lr = 2e-4, batch = 4096, epochs_max = 8, seed = 1 }, "stage2.slot_gain" = { layers = "attn", slot = "kv", rule = "rms_native", clip = [0.25, 4.0], docs = "stage1_select", row_frac = 1.0, seed = 1 } }
 # Reduced-rank ("MLA-like") targets: vs the pair's canonical recipe, attention K / V fit inside a rank-256 per-layer
 # basis of the receiver's own targets (RoPE dims full rank). r = 256 is a placeholder: the proxy picks r (OPEN, D87).
 [maps.sup1k_s2_tok_rank256]       # Qwen3.5 -> Qwen3.8; vs sup1k_s2_tok: + stage1.target_rank 256

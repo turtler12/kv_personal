@@ -108,6 +108,10 @@ def test_slot_gain_key_neutral_and_new_key(monkeypatch: pytest.MonkeyPatch) -> N
 
     with pytest.raises(ConfigError):
         SlotGainConfig(clip=(2.0, 1.0))
+    with pytest.raises(ConfigError):
+        SlotGainConfig(rule="rms_native")            # rms_native reads the select docs only
+    with pytest.raises(ConfigError):
+        SlotGainConfig(slot="kv")                    # centered_spread is per slot
     if not (REAL_HOT and (Path(REAL_HOT) / "data").is_dir()):
         pytest.skip("run keys need the stage-1/2 data pins on a real hot root (pod)")
     monkeypatch.setenv("KVT_HOT", REAL_HOT)
@@ -124,3 +128,10 @@ def test_slot_gain_key_neutral_and_new_key(monkeypatch: pytest.MonkeyPatch) -> N
     assert sg is not None and (sg.slot, sg.layers, sg.rule, tuple(sg.clip), sg.docs) == (
         "k", "attn", "centered_spread", (1.0, 4.0), "stage1")
     assert kcg.method.stage2.recon_mlp is None
+    assert kcg.run_key == "e20cd37ce399931a"
+    rn = fit_inputs(config_context((PAIR,), ("sup1k_s2_tok_rmlp16g_n",)), PAIR, "sup1k_s2_tok_rmlp16g_n")
+    assert rn.run_key not in (*want.values(), kcg.run_key)
+    sg = rn.method.stage2.slot_gain
+    assert sg is not None and (sg.slot, sg.rule, sg.docs, sg.row_frac) == ("kv", "rms_native", "stage1_select", 1.0)
+    assert rn.method.stage2.recon_mlp == fit_inputs(config_context((PAIR,), ("sup1k_s2_tok_rmlp16g",)), PAIR,
+                                                    "sup1k_s2_tok_rmlp16g").method.stage2.recon_mlp

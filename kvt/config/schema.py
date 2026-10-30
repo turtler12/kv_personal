@@ -902,21 +902,23 @@ class ReconMlpConfig(_Config):
 
 @config_dataclass
 class SlotGainConfig(_Config):
-    """After stage 2, a per-(layer, kv head) centered gain on one slot map of ``layers``, folded into W / y_mean:
-    y' = m + gamma (y - m), gamma = sqrt(native centered spread / mapped centered spread) clipped to ``clip``, means
-    and spreads from the map's own stage-1 DocSet train docs (``scripts/fixq_kgain.py``)."""
+    """After stage 2 (and ``recon_mlp``), a gain on the slot maps of ``layers`` folded into the map. "centered_spread":
+    per (layer, kv head) y' = m + gamma (y - m), gamma = sqrt(native / mapped centered spread), from the stage-1 train
+    docs (``scripts/fixq_kgain.py``). "rms_native": per (layer, slot) y' = g y, g = RMS(native) / RMS(y), from the
+    stage-1 select docs (``scripts/fixq_rmlp_gains.py``). Gains are clipped to ``clip``."""
 
     layers: Literal["attn"] = "attn"
-    slot: Literal["k", "v"] = "k"
-    rule: Literal["centered_spread"] = "centered_spread"
+    slot: Literal["k", "v", "kv"] = "k"
+    rule: Literal["centered_spread", "rms_native"] = "centered_spread"
     clip: tuple[float, float] = (1.0, 4.0)
-    docs: Literal["stage1"] = "stage1"
+    docs: Literal["stage1", "stage1_select"] = "stage1"
     row_frac: float = 0.25
     seed: int = 1
 
     def _check(self) -> None:
-        self._require(len(self.clip) == 2 and 0 < self.clip[0] <= self.clip[1] and 0 < self.row_frac <= 1,
-                      f"bad slot_gain {self}")
+        self._require(len(self.clip) == 2 and 0 < self.clip[0] <= self.clip[1] and 0 < self.row_frac <= 1
+                      and (self.rule == "rms_native") == (self.docs == "stage1_select")
+                      and (self.rule == "rms_native" or self.slot != "kv"), f"bad slot_gain {self}")
 
 
 @config_dataclass
@@ -934,7 +936,7 @@ class KLDistillConfig(_Config):
     recon_mlp: ReconMlpConfig | None = field(default=None, metadata=KEY_NEUTRAL)
     """A residual MLP on the attention-slot maps fitted after stage 2 (:class:`ReconMlpConfig`); None = none."""
     slot_gain: SlotGainConfig | None = field(default=None, metadata=KEY_NEUTRAL)
-    """A centered per-head gain on one attention slot fitted after stage 2 (:class:`SlotGainConfig`); None = none."""
+    """A gain on attention slot maps fitted after stage 2 (:class:`SlotGainConfig`); None = none."""
 
     def _check(self) -> None:
         if isinstance(self.stop, EarlyStop):
