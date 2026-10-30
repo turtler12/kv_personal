@@ -1127,3 +1127,159 @@ R9 job were not touched.
   and their `.scores/`, also in /root/kvt-fixg-durable.
 - `/root/kvt/fixg/r10/{smoke.sh,smoke.log,eval.sh,eval.log,analyze.sh,analyze.txt,vllm_start.log}`.
 - Checkout: /root/kvc-fixg-band (worktree of /root/kvc-fixg at fixmaps-gemma).
+
+## Round 9 (fixg R9): the fixed eval grid (dev + confirm x 3 evals) for canonical, x1.25, R6 and R6n (evaluation only)
+
+**Protocol** (~/kvwp/EVAL_PROTOCOL.md). Every row was decoded on vLLM 0.32.0, server gemma-4-31b-b300 (:8102), on an
+NVIDIA B300; all rows are stage 2. Settings: thinking on, budget_first 16384, no retry, seed 0, loop stop,
+temp 1.0 / top_p .95 / top_k 64, pinned E4B ee0ef602 / 31B 842da379. KVT_DURABLE=/root/kvt-fixg-durable.
+Steps were run by exact key with `python -m kvt step` (/root/kvt/fixg/r9/eval.sh). Pipeline:
+`configs/pipelines/fixg-r9-grid.toml`, screen_n 40 per bucket. No runner. Nothing was fitted on eval items.
+
+**Item sets.** All three evals use the same seeded, stratified pair walk:
+- dev = items 1-20 per bucket (60);
+- confirm = items 21-40 per bucket (60).
+
+Lists are in /root/kvt/items/ and ~/kvwp/items/ as `<eval>_{dev,confirm}.txt`. Checks:
+- walk(20) is nested in walk(40) for all three evals.
+- docmath dev equals screen20_docmath_ids.txt, and docmath confirm equals the R7 replication set.
+- longreason dev equals the R7 screen-20.
+- gsminf and longreason skip 0 items; docmath skips 17 (over the pair's window).
+
+**Arms.** Each differs from canonical by the knob named:
+- **canonical** sup1k_tad_nu4_p128_tok (b8437603d47f1de5). Existing rows were reused; the step keys resolve to them
+  and added 0 rows. They were decoded on the same server and hardware on 2026-10-28:
+  - gsminf 6bbcb6cace6c9304
+  - docmath 1990f8c611b643f6
+  - longreason 22a8eb768392f181
+- **x1.25**: map-side gain 1.25 on mapped `k_g` (the R4 arm). **Diagnostic reference only:** 1.25 was picked on
+  docmath screen-20 = dev.
+- **R6**: generic kgmlp overlay 71ede71e plus per-layer gains g_l = 1.25 * RMS(canon) / RMS(overlay). Label
+  `...*k_g@xLd14151`.
+- **R6n** (new, coordinator request): the same overlay plus per-layer gains g_l = RMS(native k_g) / RMS(overlay k_g).
+  - Measured on the 32 generic select docs of the canonical pool generic-mix-v4-gemma4 (docs sha 92677ed4c4ba7464).
+  - Uses the R6 machinery (`scripts/fixg_r9_gains_native.py`), with no constant.
+  - Label `...+kgmlp@71ede71e*k_g@xL756a0e`. R6n differs from R6 only in the gain values.
+
+**R6n gains** (/root/kvt/fixg/r9/gains_native.json). The plain gains were evaluated. The centered gains match the RMS
+about the per-channel row mean; they were computed and reported only, not evaluated. "R6 keys / native" is R6's
+resulting key RMS over native, so R6n = 1.000 by construction.
+
+| layer | 5 | 11 | 17 | 23 | 29 | 35 | 41 | 47 | 53 | 59 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| R6n plain g_l | 1.066 | 1.079 | 1.097 | 1.198 | 1.307 | 1.343 | 1.269 | 1.247 | 1.268 | 1.141 |
+| centered g_l (not run) | 1.072 | 1.095 | 1.115 | 1.248 | 1.383 | 1.438 | 1.328 | 1.318 | 1.364 | 1.225 |
+| R6 g_l | 1.264 | 1.307 | 1.276 | 1.312 | 1.338 | 1.468 | 1.372 | 1.668 | 1.542 | 1.783 |
+| canonical RMS / native | .949 | .969 | .931 | .877 | .819 | .874 | .865 | 1.070 | .973 | 1.251 |
+| R6 keys / native | 1.186 | 1.211 | 1.164 | 1.096 | 1.024 | 1.093 | 1.081 | 1.337 | 1.216 | 1.563 |
+
+**Rows.**
+- New, 120 each: gsminf x1.25 619542ca794cc46f, R6 fd4b5c03d04dae1c, R6n 12e82e4d6c489c9b; docmath R6n
+  a2e5ffb5508292d7; longreason R6n 55215fc84f51b905.
+- Appended confirm (60 to 120): longreason x1.25 44d314fd28caf297, R6 605ed127b982610e.
+- docmath x1.25 / R6 were already complete (f20d8c068185c1c5 / 025eeb89a843f935).
+- Pre-R9 backups are in /root/kvt/fixg/r9/bak/.
+- **Injection verified:** `external_prefix_cache_hits_total` rose from 0 to 27.2M over the run.
+
+**References.** Same items; native rows with their engines:
+
+| set | 31B native (vLLM, B300) | 31B no-context (vLLM, B300) | E4B native (HF, B300) |
+|---|---|---|---|
+| gsminf dev / confirm | .633 / .683 | .000 / .017 | .217 / .167 |
+| docmath dev / confirm | .450 / .500 | .050 / .067 | .367 / .317 |
+| longreason dev / confirm | .933 / .917 | .333 / .683 | .700 / .750 |
+
+### Results
+
+Column notes:
+- CIs are paired 95% bootstrap over items (10,000 resamples, seed 0); * = CI excludes 0.
+- won/lost = items the first arm gets right and the second wrong, and vice versa.
+- cap % = hit max_new without a loop stop; loop % = loop stop.
+- Analyzer output: /root/kvt/fixg/r9/analyze_<eval>_<set>.txt.
+
+**Arm scores**
+
+| eval / set | canonical | x1.25 (diag) | R6 | R6n |
+|---|---|---|---|---|
+| gsminf dev | .017 | .067 | .283 | .250 |
+| **gsminf confirm** | .033 | .083 | .167 | **.267** |
+| docmath dev | .117 | .317 | .417 | .333 |
+| **docmath confirm** | .267 | .333 | .383 | **.367** |
+| longreason dev | .750 | .750 | .767 | .783 |
+| **longreason confirm** | .667 | .733 | .767 | **.783** |
+
+**Paired contrasts**
+
+| eval / set | x1.25 - canon | R6 - x1.25 | R6 - canon | R6n - canon | R6n - R6 |
+|---|---|---|---|---|---|
+| gsminf dev | +.050 [-.017, +.117] 4/1 | +.217 [+.100, +.333]* 14/1 | +.267 [+.167, +.383]* 16/0 | +.233 [+.117, +.350]* 15/1 | -.033 [-.167, +.100] 8/10 |
+| **gsminf confirm** | +.050 [-.017, +.117] 4/1 | +.083 [-.033, +.200] 9/4 | +.133 [+.050, +.217]* 8/0 | **+.233 [+.133, +.350]* 14/0** | **+.100 [-.017, +.217] 10/4** |
+| docmath dev | +.200 [+.100, +.317]* 13/1 | +.100 [+.017, +.200]* 7/1 | +.300 [+.183, +.417]* 18/0 | +.217 [+.117, +.333]* 13/0 | -.083 [-.150, -.017]* 0/5 |
+| **docmath confirm** | +.067 [-.033, +.167] 7/3 | +.050 [-.033, +.133] 5/2 | +.117 [.000, +.250] 11/4 | **+.100 [.000, +.217] 9/3** | **-.017 [-.100, +.067] 3/4** |
+| longreason dev | .000 [-.117, +.117] 6/6 | +.017 [-.067, +.100] 4/3 | +.017 [-.083, +.117] 5/4 | +.033 [-.083, +.150] 7/5 | +.017 [-.033, +.083] 2/1 |
+| **longreason confirm** | +.067 [-.067, +.200] 10/6 | +.033 [-.083, +.150] 8/6 | +.100 [-.033, +.233] 12/6 | **+.117 [-.017, +.250] 13/6** | **+.017 [-.083, +.117] 5/4** |
+
+R6n - x1.25 (diagnostic):
+- gsminf: dev +.183*, confirm +.183 [+.050, +.317]*
+- docmath: dev +.017, confirm +.033 [-.067, +.133]
+- longreason: dev +.033, confirm +.050 [-.083, +.183]
+
+**Generation diagnostics, cap % / loop %**
+
+| eval / set | canonical | x1.25 | R6 | R6n |
+|---|---|---|---|---|
+| gsminf dev | 0 / 17 | 7 / 20 | 15 / 37 | 12 / 28 |
+| gsminf confirm | 2 / 15 | 5 / 23 | 20 / 27 | 12 / 18 |
+| docmath dev | 0 / 8 | 0 / 5 | 0 / 0 | 0 / 0 |
+| docmath confirm | 0 / 5 | 0 / 0 | 2 / 2 | 2 / 2 |
+| longreason dev | 0 / 7 | 0 / 7 | 2 / 8 | 5 / 3 |
+| longreason confirm | 0 / 15 | 0 / 18 | 2 / 10 | 12 / 5 |
+
+Where the caps and loops sit:
+- gsminf confirm, think closed %: canonical 83, x1.25 72, R6 55, R6n 72.
+- longreason confirm 64k+: canonical loops 40%, R6n caps 35% / loops 15%, R6 caps 5% / loops 30%.
+
+Per-bucket accuracy (0-16k / 16k-64k / 64k+), confirm:
+- gsminf: canonical .10/.00/.00, x1.25 .15/.00/.10, R6 .30/.05/.15, R6n .35/.25/.20
+- docmath: canonical .50/.20/.10, x1.25 .55/.30/.15, R6 .60/.35/.20, R6n .60/.25/.25
+- longreason: canonical .95/.80/.25, x1.25 .95/.80/.45, R6 .90/.95/.45, R6n .95/.95/.45
+
+### Readings (no decision)
+
+**Confirm sets (the claim sets).**
+- **R6n - canonical** has the same sign on all three evals:
+  - gsminf +.233*
+  - docmath +.100, CI touches 0
+  - longreason +.117, CI [-.017, +.250]
+- **R6 - canonical:** gsminf +.133*, docmath +.117 (touches 0), longreason +.100 (n.s.).
+- **R6n vs R6** is a tie on docmath (-.017) and longreason (+.017). On gsminf it is +.100 [-.017, +.217] (n.s.).
+- On docmath dev, R6n is below R6: -.083*, 0/5. Dev is the set on which R6's 1.25 target and design were chosen.
+
+**gsminf.** The canonical map is near the no-context floor (.017 / .033, against 31B no-context .000 / .017).
+- R6 and R6n reach .283 / .250 on dev and .167 / .267 on confirm. The E4B source scores .217 / .167 and the 31B
+  native .633 / .683.
+- Their long generations end more often in caps and loops. R6n has fewer of these than R6 on confirm (cap 12% vs 20%,
+  loop 18% vs 27%).
+
+**x1.25 (diagnostic only)** is within +.067 of canonical on every confirm set (all n.s.). On docmath dev it is
++.200*; that is the set the 1.25 was picked on.
+
+**Map bar (mapped vs E4B source native), confirm:**
+- gsminf (E4B .167): canonical .033 and x1.25 .083 are below. R6 ties at .167. R6n is above at .267.
+- docmath (E4B .317): canonical .267 is below. x1.25 .333, R6 .383 and R6n .367 are above.
+- longreason (E4B .750): canonical .667 and x1.25 .733 are below. R6 .767 and R6n .783 are above.
+
+**GPU time:**
+- vLLM server on GPU 3, 00:49-03:42 UTC. The server was KV-cache bound (about 99% KV usage, about 700 gen tok/s).
+- Prefix exports on GPU 2, 00:53-03:40, 6 steps side by side. The R6n longreason export ran on GPU 3, beside the
+  server.
+- R6n gains: GPU 2, under 1 min.
+- About 6 GPU h in total.
+
+The server is stopped. GPUs 2 and 3 are free, with no process of mine left. GPUs 0 and 1 (the Qwen job),
+/root/kvc-fixq and the Qwen files were not touched.
+
+**Artifacts (b300):** `/root/kvt/fixg/r9/`:
+- `items.py`, `gains_native.{py,json,log}`, `keys.py`, `eval.sh`, `eval_*.log`, `analyze.sh`,
+  `analyze_<eval>_<set>.txt`, `refs.{py,txt}`, `vllm_start.log`, `bak/`
+- Item lists: `/root/kvt/items/`.
