@@ -480,6 +480,8 @@ class EvalBody(_Body):
             mix = float(a["native_mix"]) if "native_mix" in a else None   # type: ignore[arg-type]
             op = str(a["native_op"]) if "native_op" in a else None
             tau = float(a["native_tau"]) if "native_tau" in a else None   # type: ignore[arg-type]
+            nlay = (tuple(int(x) for x in a["native_layers"])   # type: ignore[union-attr]
+                    if "native_layers" in a else None)
             gain = float(a["map_gain"]) if "map_gain" in a else None   # type: ignore[arg-type]
             gslots = (tuple(str(x) for x in a["map_gain_slots"])   # type: ignore[union-attr]
                       if "map_gain_slots" in a else None)
@@ -488,7 +490,7 @@ class EvalBody(_Body):
             return ArmId(kind="mapped", label=label, model=pair.receiver, backend=backend, source=pair.source,
                          pair=pair.name, map_digest=ref[1], map_dtype=self.spec.map_dtype, map_run_key=ref[0],
                          source_backend=src, native_slots=nat, native_mix=mix, native_op=op, native_tau=tau,
-                         map_gain=gain, map_gain_slots=gslots, map_gain_layers=glayers,
+                         native_layers=nlay, map_gain=gain, map_gain_slots=gslots, map_gain_layers=glayers,
                          map_overlay=str(a["map_overlay"]) if "map_overlay" in a else None,
                          map_overlay_path=str(a["map_overlay_path"]) if "map_overlay" in a else None)
         import json

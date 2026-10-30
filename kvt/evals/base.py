@@ -77,13 +77,15 @@ def gain_layers_label(label: str, slots: tuple[str, ...], layers: tuple[tuple[in
 
 
 def oracle_label(label: str, slots: tuple[str, ...], mix: float | None = None, op: str | None = None,
-                 tau: float | None = None) -> str:
+                 tau: float | None = None, layers: tuple[int, ...] | None = None) -> str:
     """The label of mapped arm ``label`` with receiver ``slots`` taken native (``mix`` < 1: blended toward native,
-    ``...@<mix>``; ``op`` not blend: ``...@<op>``, op scale ``...@x<tau>``)."""
+    ``...@<mix>``; ``op`` not blend: ``...@<op>``, op scale ``...@x<tau>``; ``layers``: ``...@L<i>_<j>..``)."""
     out = f"{label}{ORACLE_SEP}{''.join(slots)}" + ("" if mix is None or mix == 1.0 else f"@{mix:g}")
     if op == "scale":
-        return out + f"@x{1.0 if tau is None else tau:g}"
-    return out + ("" if op in (None, "blend") else f"@{op}")
+        out += f"@x{1.0 if tau is None else tau:g}"
+    elif op not in (None, "blend"):
+        out += f"@{op}"
+    return out + ("" if not layers else "@L" + "_".join(str(i) for i in sorted(layers)))
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -107,6 +109,7 @@ class ArmId:
     native_mix: float | None = None   # oracle blend: slots = mapped + mix * (native - mapped); keyed unless None / 1.0
     native_op: str | None = None      # oracle swap op (kvt.maps.bridge.ORACLE_OPS); keyed unless None / "blend"
     native_tau: float | None = None   # op "scale": slots = tau * mapped; keyed unless None / 1.0
+    native_layers: tuple[int, ...] | None = None   # with native_slots: only these receiver layers; keyed unless None
     map_gain: float | None = None     # mapped, experiment-only: mapped rows of map_gain_slots * gain (head rows
     map_gain_slots: tuple[str, ...] | None = None   # native, unscaled); keyed unless None / 1.0
     map_gain_layers: tuple[tuple[int, float], ...] | None = None   # mapped, experiment-only: per-layer gains of
@@ -134,6 +137,10 @@ class ArmId:
                                                       or self.native_op not in ORACLE_OPS):
             ok = False
         if self.native_tau not in (None, 1.0) and (self.native_op != "scale" or not self.native_tau > 0):
+            ok = False
+        if self.native_layers is not None and (self.native_slots is None or not self.native_layers
+                                               or any(i < 0 for i in self.native_layers)
+                                               or list(self.native_layers) != sorted(set(self.native_layers))):
             ok = False
         if self.map_gain not in (None, 1.0) and (self.kind != "mapped" or not self.map_gain > 0
                                                  or not self.map_gain_slots or self.native_slots is not None):

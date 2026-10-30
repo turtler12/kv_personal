@@ -1265,6 +1265,8 @@ class JobConfig(_Config):
     oracle_op: str = "blend"  # experiment-only (ArmId.native_op): blend | norm | dir | norm_c | dir_c | scale, per
                               # (token, head) swap of the mapped slot with the native one (kvt.maps.bridge.ORACLE_OPS)
     oracle_tau: float = 1.0   # experiment-only, op "scale" only: slot = tau * mapped (ArmId.native_tau)
+    oracle_layers: tuple[int, ...] = ()   # experiment-only, with oracle_native: only these receiver layers' slots
+                                          # (ArmId.native_layers); () = every layer holding the slots
     map_gain: float = 1.0     # experiment-only map-side gain (ArmId.map_gain): mapped rows of map_gain_slots *= gain
     map_gain_slots: tuple[str, ...] = ()   # its slots; native head rows stay unscaled (kvt.maps.bridge._apply_gain)
     map_gain_layers: Mapping[str, float] = field(default_factory=FrozenMap)   # experiment-only per-layer gains
@@ -1282,6 +1284,9 @@ class JobConfig(_Config):
                       "mix 1")
         self._require(self.oracle_tau > 0 and (self.oracle_tau == 1.0 or self.oracle_op == "scale"),
                       "oracle_tau: > 0, and only with oracle_op scale")
+        self._require(not self.oracle_layers or (bool(self.oracle_native) and min(self.oracle_layers) >= 0
+                                                 and len(set(self.oracle_layers)) == len(self.oracle_layers)),
+                      "oracle_layers: needs oracle_native, layers >= 0, no duplicates")
         gained = self.map_gain != 1.0 or bool(self.map_gain_layers)
         self._require(self.map_gain > 0 and gained == bool(self.map_gain_slots)
                       and len(set(self.map_gain_slots)) == len(self.map_gain_slots),

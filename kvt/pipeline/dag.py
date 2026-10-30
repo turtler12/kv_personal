@@ -856,6 +856,9 @@ class _Builder:
                     if arm.native_tau not in (None, 1.0):
                         planned_arm["native_tau"] = float(arm.native_tau)
                         args["native_tau"] = float(arm.native_tau)
+                    if arm.native_layers is not None:   # oracle on a subset of layers (keyed only when set)
+                        planned_arm["native_layers"] = sorted(arm.native_layers)
+                        args["native_layers"] = sorted(arm.native_layers)
                     if arm.map_gain not in (None, 1.0):   # map-side gain (keyed only when set)
                         planned_arm["map_gain"] = float(arm.map_gain)   # type: ignore[arg-type]
                         planned_arm["map_gain_slots"] = sorted(arm.map_gain_slots or ())

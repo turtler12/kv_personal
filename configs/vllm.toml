@@ -116,3 +116,17 @@ shm_gb = 64
 build_chunk = 4096
 attempts = 4
 engine_args = ["--language-model-only"]
+
+# Gemma-4-31B as a mapped arm's receiver on one B300 (GPU 1), its prefixes built on GPU 0 (a native-slot oracle loads
+# the HF receiver beside the source there); a second server beside gemma-4-31b-b300.
+["gemma-4-31b-b300g1"]
+model = "gemma-4-31b"
+port = 8107
+devices = [1]
+gpu_memory_utilization = 0.75
+max_model_len = 262144
+inflight = 16
+shm_gb = 48
+build_chunk = 4096
+attempts = 4
+engine_args = ["--language-model-only"]

@@ -489,7 +489,13 @@ def _load_vllm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: M
         return Loaded(model=model, tok=tok, decoder=receiver, source=_Unbuilt(arm.label), slot_map=_Unbuilt(arm.label),  # type: ignore[arg-type]
                       generator=gen)
     source, slot_map, extra = _mapped_source(arm, pair, models=models, speed=speed, devices=devices, size=size)
-    receiver = registry.layout_only(model, prefix_device(source, arm.backend.server))
+    dev = prefix_device(source, arm.backend.server)
+    if arm.native_slots:   # experiment-only oracle: the receiver's own prefill splices native slots (needs weights)
+        if dev == "cpu":
+            raise ValueError(f"{arm.label}: a native-slot oracle builds its prefixes on a GPU the server does not hold")
+        receiver = registry.load(model, Placement((dev,)), speed=speed)
+    else:
+        receiver = registry.layout_only(model, dev)
     gen = VllmGenerator(arm.backend.server, tok=tok, loop=rules.loop, receiver=receiver, served=extra)
     return Loaded(model=model, tok=tok, decoder=receiver, source=source, slot_map=slot_map, generator=gen)
 

@@ -525,3 +525,46 @@ def test_overlay_then_gain_composes(tmp_path) -> None:
     assert torch.equal(box["k_g"][2], ov["k_g"][2]) and torch.equal(box["k_g"][0], base["k_g"][0])
     for a, b in zip(box["k_sw"], ov["k_sw"], strict=True):
         assert torch.equal(a, b)
+
+
+def test_gemma_native_layers_keys_and_splice() -> None:
+    """``ArmId.native_layers`` (``JobConfig.oracle_layers``) on the Gemma natg oracle: unset keeps the canonical and
+    natg keys; the shallow (5-29) and deep (35-59) global bands get keys and labels of their own; ``_put_native``
+    splices only those layers' ``k_g`` (the derived value follows ``k_g`` downstream)."""
+    import torch
+
+    from kvt.config.schema import JobConfig
+    from kvt.maps.bridge import _put_native
+
+    ctx = config_context((GEMMA,), ("sup1k_tad_nu4_p128_tok",))
+    spec, pair = ctx.evals.evals["docmath@on"], ctx.pairs[GEMMA]
+    kw = dict(spec=spec, bench_version=bench(spec.bench).version, items="eval",
+              sampling=ctx.models[pair.receiver].sampling, rules=ctx.rules)
+    base = ArmId(kind="mapped", label="map:sup1k_tad_nu4_p128_tok", model=pair.receiver, backend=BackendId(kind="hf"),
+                 source=pair.source, pair=GEMMA, map_digest="c9fc4926a5bb48a8", map_dtype=spec.map_dtype,
+                 map_run_key="b8437603d47f1de5")
+    ng = ("k_g",)
+    natg = replace(base, label=oracle_label(base.label, ng), native_slots=ng)
+    old = {"1990f8c611b643f6", "dcfba7d3da504962"}
+    assert {result_key(arm=arm_fields(a, ctx.models), **kw) for a in (base, natg)} == old
+    got = set()
+    for band in ((5, 11, 17, 23, 29), (35, 41, 47, 53, 59)):
+        arm = replace(natg, label=oracle_label(base.label, ng, layers=band), native_layers=band)
+        assert arm.label == "map:sup1k_tad_nu4_p128_tok+natk_g@L" + "_".join(map(str, band))
+        assert arm.entry == "sup1k_tad_nu4_p128_tok"
+        got.add(result_key(arm=arm_fields(arm, ctx.models), **kw))
+    assert len(got) == 2 and not got & old
+    for bad in ({"native_slots": None, "native_layers": (5,)}, {"native_layers": ()}, {"native_layers": (11, 5)},
+                {"native_layers": (-1,)}):
+        with pytest.raises(ValueError):
+            replace(natg, **bad)
+    ok = dict(pair=GEMMA, maps=["sup1k_tad_nu4_p128_tok"], arms=["map:sup1k_tad_nu4_p128_tok"], evals=["docmath"],
+              think=["on"])
+    assert JobConfig(**ok, oracle_native=ng, oracle_layers=[35, 41]).oracle_layers == (35, 41)
+    for bad in ({"oracle_layers": [35]}, {"oracle_native": ng, "oracle_layers": [35, 35]}):
+        with pytest.raises(Exception):
+            JobConfig(**ok, **bad)
+    mapped = {"k_g": [None, torch.zeros(1, 4, 2), None, torch.zeros(1, 4, 2)]}
+    native = {"k_g": [None, torch.ones(1, 6, 2), None, torch.ones(1, 6, 2)]}
+    _put_native(mapped, native, layers=frozenset({3}))
+    assert mapped["k_g"][1].abs().sum() == 0 and torch.equal(mapped["k_g"][3], torch.ones(1, 4, 2))

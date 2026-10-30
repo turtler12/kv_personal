@@ -102,9 +102,10 @@ def resolve_arms(pair: PairConfig, job: JobConfig, spec: EvalSpec, *, maps: Mapp
                     mix = None if job.oracle_mix == 1.0 else float(job.oracle_mix)
                     op = None if job.oracle_op == "blend" else job.oracle_op
                     tau = None if job.oracle_tau == 1.0 else float(job.oracle_tau)
-                    label = oracle_label(label, job.oracle_native, mix, op, tau)
+                    layers = tuple(sorted(job.oracle_layers)) or None
+                    label = oracle_label(label, job.oracle_native, mix, op, tau, layers)
                     arm = replace(arm, label=label, native_slots=tuple(job.oracle_native), native_mix=mix,
-                                  native_op=op, native_tau=tau)
+                                  native_op=op, native_tau=tau, native_layers=layers)
                 else:   # experiment-only map-side knobs: the plain arm, plus the overlay THEN the gain applied on top
                     if job.map_overlay or job.map_gain != 1.0 or job.map_gain_layers:
                         out.setdefault(label, arm)
@@ -178,6 +179,8 @@ class MappedPrefix:
     """Oracle swap op (``ArmId.native_op``, ``kvt.maps.bridge._put_native``); None = blend."""
     tau: float | None = None
     """Op scale (``ArmId.native_tau``): those slots = tau * mapped."""
+    layers: tuple[int, ...] | None = None
+    """With ``native`` (``ArmId.native_layers``): only these receiver layers; None = every layer."""
     gain: float | None = None
     """Map-side gain (``ArmId.map_gain``): mapped rows of ``gain_slots`` * gain; native head rows unscaled."""
     gain_slots: tuple[str, ...] | None = None
@@ -195,7 +198,7 @@ class MappedPrefix:
         with torch.inference_mode():
             return mapped_prefix(self.source, receiver, self.slot_map, torch.tensor([self.ids], dtype=torch.long),
                                  map_dtype=MAP_DTYPES[self.map_dtype], head=self.head, source_chunk=src,
-                                 native=self.native, mix=self.mix, op=self.op, tau=self.tau,
+                                 native=self.native, mix=self.mix, op=self.op, tau=self.tau, layers=self.layers,
                                  gain=self.gain, gain_slots=self.gain_slots, gain_layers=self.gain_layers)
 
     def build_range(self, receiver: ModelAdapter, chunk: int | None = None) -> int:
@@ -285,5 +288,6 @@ def prefix_provider(arm: ArmId, key: str, ids: tuple[int, ...], *, source: Model
             raise ValueError(f"{arm.label}: a mapped prefix needs the receiver's head ids (D27; () = none)")
         return MappedPrefix(key=key, ids=ids, source=source, slot_map=slot_map, map_dtype=arm.map_dtype, head=head,
                             native=arm.native_slots, mix=arm.native_mix, op=arm.native_op, tau=arm.native_tau,
+                            layers=arm.native_layers,
                             gain=arm.map_gain, gain_slots=arm.map_gain_slots, gain_layers=arm.map_gain_layers)
     return NativePrefix(key=key, ids=ids)

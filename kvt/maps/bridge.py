@@ -404,18 +404,19 @@ def _oracle_op(x: Tensor, nat: Tensor, op: str, tau: float, head_dim: int) -> Te
 
 def _put_native(mapped: Slots, native: Slots, mix: float | None = None,
                 err: dict[tuple[str, int], list[float]] | None = None, *, op: str | None = None,
-                tau: float | None = None, head_dim: dict[str, int] | None = None) -> None:
+                tau: float | None = None, head_dim: dict[str, int] | None = None,
+                layers: Collection[int] | None = None) -> None:
     """Replace each mapped slot's rows by the receiver's native rows of the same range (a sliding slot keeps its
     tail: the last rows); never in place. ``mix`` < 1 (experiment-only oracle blend): mapped + mix * (native -
     mapped) instead, in float32. ``op`` not blend (experiment-only, :func:`_oracle_op` with the slot's ``head_dim``):
-    a per-(token, head) norm / direction swap or scale instead. ``err`` accumulates per (slot, layer) the squared
-    norms [result - native, mapped - native, native]."""
+    a per-(token, head) norm / direction swap or scale instead. ``layers``: only those receiver layers. ``err``
+    accumulates per (slot, layer) the squared norms [result - native, mapped - native, native]."""
     for name, per_n in native.items():
         if name not in mapped:   # a tail slot keeps no rows of this range (``_kept_mapped``: sliding rows before the
             continue             # window), so there is nothing to replace
         per = mapped[name] = list(mapped[name])
         for i, x in enumerate(per):
-            if x is None:
+            if x is None or (layers is not None and i not in layers):
                 continue
             nat = per_n[i]
             if nat is None or int(nat.shape[1]) < int(x.shape[1]):
@@ -462,6 +463,7 @@ def mapped_prefix(source: ModelAdapter, receiver: ModelAdapter, mapper: Mapper, 
                   frozen: bool = False, head: Sequence[int] | None = None, source_chunk: int | None = None,
                   map_chunk: int | None = None, native: Collection[str] | None = None,
                   mix: float | None = None, op: str | None = None, tau: float | None = None,
+                  layers: Collection[int] | None = None,
                   gain: float | None = None, gain_slots: Collection[str] | None = None,
                   gain_layers: Collection[tuple[int, float]] | None = None) -> NativeCache:
     """Mapped receiver cache of unpadded ``ids`` [B, T] end to end (``head`` rows native). ``source_chunk`` streams
@@ -469,8 +471,8 @@ def mapped_prefix(source: ModelAdapter, receiver: ModelAdapter, mapper: Mapper, 
     (experiment-only oracle, streamed path only): these receiver slots come from the receiver's own prefill of
     ``ids`` instead of the map; ``mix`` < 1 blends them: mapped + mix * (native - mapped); ``op`` / ``tau`` swap
     them per (token, head) instead (:func:`_oracle_op`; norm_c / dir_c centre on the native mean of each build
-    range). ``gain`` (experiment-only, :func:`_apply_gain`) scales the mapped rows of ``gain_slots`` before the head
-    swap; not with ``native``."""
+    range); ``layers``: only those receiver layers' slots. ``gain`` (experiment-only, :func:`_apply_gain`) scales
+    the mapped rows of ``gain_slots`` before the head swap; not with ``native``."""
     dtype = receiver.dtype if cache_dtype is None else cache_dtype
     if (gain not in (None, 1.0) or gain_layers) and native:
         raise ValueError("map_gain: not with native slots (one knob per arm)")
@@ -483,6 +485,11 @@ def mapped_prefix(source: ModelAdapter, receiver: ModelAdapter, mapper: Mapper, 
     positions = torch.arange(ids.shape[1], dtype=torch.long)
     if native and (source_chunk is None or int(ids.shape[0]) != 1):
         raise ValueError("native_slots: only the streamed (source_chunk) build of one sequence splices native slots")
+    if layers is not None:
+        held = {i for sl in receiver.cache.slots if sl.name in set(native or ()) for i in sl.layers}
+        if not native or not layers or not set(layers) <= held:
+            raise ValueError(f"native_layers: {sorted(set(layers) - held)} hold none of the native slots {native}")
+        layers = frozenset(layers)
     if source_chunk is None:
         return mapped_cache(source_slots(source, ids), mapper, receiver, positions=positions, map_dtype=map_dtype,
                             cache_dtype=cache_dtype, frozen=frozen, chunk=map_chunk,
@@ -516,7 +523,7 @@ def mapped_prefix(source: ModelAdapter, receiver: ModelAdapter, mapper: Mapper, 
                 rows = int(next(x for per in got.values() for x in per if x is not None).shape[1])
                 if rows != m:
                     raise ValueError(f"native_slots: native piece of {rows} rows for a {m}-row source range")
-                _put_native(box[0], got, mix, err, op=op, tau=tau, head_dim=hdim)
+                _put_native(box[0], got, mix, err, op=op, tau=tau, head_dim=hdim, layers=layers)
                 del got
             if heads[0] is not None and start < heads[0].length:
                 _put_head(box[0], heads, positions[start:start + m])
