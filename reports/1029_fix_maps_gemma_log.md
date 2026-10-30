@@ -1517,3 +1517,88 @@ The server is stopped, and GPUs 2 and 3 are free. GPUs 0 and 1, /root/kvc-fixq a
   - The R6n rows are also copied into /root/kvt/results; their keys are distinct.
 - Copies: `/workspace/kvt/fixmaps_20261030/gemma/screen9/` (rows/, scripts/, analyses, logs).
 - Code: `scripts/fixg_s9_analyze.py` and `configs/pipelines/fixg-screen9.toml` on fixmaps-gemma.
+
+## Round 9s-mc (fixg screen9, MC half): R6n vs canonical on screen9chat quality_chat / longbench2_chat (evaluation only)
+
+The same R6n vs canonical comparison on the suite's two multiple-choice long-context evals, quality_chat and
+longbench2_chat (think off, n = 100 screen sets, budget_first 2048, scorer `letter@v1`, score = accuracy).
+
+**Setup.** Same arms, server, GPUs, code (/root/kvc-fixg @ 1cd822bc), and separate hot root /root/kvt-s9 as Round 9s.
+The pipeline is configs/pipelines/fixg-screen9-mc.toml (only `evals` differs from fixg-screen9.toml).
+- canonical re-decoded on vLLM under its HF keys: quality 04fa823210c976b3, longbench2 81b3396116ce791b.
+- R6n row keys: quality c4dcfc9e07877dfb, longbench2 a92db261a28ab944.
+- QuALITY: the 100 items come from 10 articles, so CIs cluster by article (item-level CIs also given).
+- LongBench v2: 100 items from 90 docs. Contexts run 10k-125k tokens. The pair walk skipped 70 items beyond the
+  window, as for the screen9chat rows; the receiver/source/q-only references cover the same 100 ids.
+- The HF canonical longbench2 row has only 91 of the 100 items, so the engine check uses those 91.
+
+**Injection verified.** `external_prefix_cache_hits_total` rose by exactly the summed context tokens of each arm's rows:
+- quality: +634,170 for each arm;
+- longbench2: canonical +6,042,035 (102 rows, incl. 2 budget retries), R6n +6,598,540 (108 rows, incl. 8 retries).
+
+### Results (9s-mc)
+
+First-pass scores, as in Round 9s. Scoring retries the kvt way (a retry row replaces an out-of-budget first pass)
+leaves every vLLM-arm number unchanged; only the E4B source on longbench2 moves (.340 -> .350).
+
+| eval | canonical (vLLM) | **R6n (vLLM)** | canonical (HF) | E4B source | 31B receiver | 31B no-ctx |
+|---|---|---|---|---|---|---|
+| QuALITY | .640 | **.810** | .640 | .810 | .910 | .290 |
+| LongBench v2 | .430 | **.450** | .429 (n = 91) | .340 | .570 | .310 |
+
+| contrast | QuALITY (article clusters) | QuALITY (items) | LongBench v2 (90 doc clusters) |
+|---|---|---|---|
+| **R6n - canonical** | **+.170 [+.030, +.310]* 23/6** | +.170 [+.070, +.270]* | **+.020 [-.090, +.127] 15/13** |
+| R6n - E4B source | +.000 [-.060, +.060] 11/11 | +.000 [-.090, +.090] | +.110 [+.011, +.210]* 19/8 (retry-merged: +.100 [+.000, +.200] 19/9) |
+| canonical - E4B source | -.170 [-.260, -.080]* 8/25 | -.170 [-.280, -.060]* | +.090 [-.030, +.210] 21/12 |
+| 31B receiver - R6n | +.100 [+.030, +.170]* 13/3 | +.100 [+.030, +.180]* | +.120 [+.011, +.220]* 22/10 |
+| R6n - 31B no-ctx | +.520 [+.390, +.650]* 56/4 | | +.140 [+.020, +.260]* 28/14 |
+| canonical vLLM - HF (engine) | +.000 [-.090, +.090] 7/7 | +.000 [-.070, +.070] | +.022 [-.062, +.099] 9/7 (91 items) |
+
+**LongBench v2, R6n - canonical by context length** (all n.s.):
+- < 32k (n = 35): -.029, 4/5
+- 32-64k (n = 22): +.045, 4/3
+- >= 64k (n = 43): +.047, 7/5
+
+**Output behaviour.**
+- QuALITY: canonical answers bare ("Answer: B") on 61 of 100 items, R6n on 33; median generated tokens 4 vs 85. R6n mostly explains first,
+  as the E4B source and the 31B receiver do (median 88 and 104 tokens).
+- LongBench v2, degeneration: 8 R6n first passes end in "l / la / de" token garbage (heuristic: > 60% of the words in
+  the last 300 characters; `degen_lb.py`). One more, at 71k, slips into "la l l l" mid-answer.
+  - Their contexts: 35,768, then 94,639-122,462 tokens. Seven of the eight sit among the 28 items with >= 90k context.
+  - Canonical shows none of this on the same items.
+  - On these 8 items R6n scores 0/8 and canonical 1/8. On the other 92 items, R6n .489 vs canonical .457.
+  - First-pass length stops: R6n 13%, canonical 2%. The 4096-token retries do not recover the degenerate items.
+
+### Readings, 9s-mc (no decision)
+
+- **QuALITY:** R6n is above canonical, +.170, 23 won / 6 lost; the CI excludes 0 with article clusters (10) and
+  with items. R6n ties the E4B source exactly (.810 vs .810, 11/11), where canonical sits -.170* below it.
+  The receiver is still +.100* above R6n.
+- **LongBench v2:** R6n ties canonical, +.020 [-.090, +.127], 15/13. Both maps score above the E4B source; R6n's
+  margin, +.110, has a CI just above 0 (+.100 with the CI touching 0 when retries are merged). Canonical's margin, +.090,
+  is n.s. The receiver is +.120* above R6n.
+- **New failure mode:** R6n degenerates into token garbage on 8-9 of the longest LongBench v2 contexts (mostly >= 90k).
+  Canonical does not. These are longer than anything in RULER / MRCR / LoCoMo (32k cap) or QuALITY (< 8k).
+- **Engine check:** canonical on vLLM matches HF on both evals (+.000, +.022, n.s.).
+- **Caveats:**
+  - n = 100, one seed, first pass.
+  - QuALITY has only 10 articles, hence the wide clustered CI.
+  - The references are the 10-25 rows, not re-decoded.
+
+**GPU time (MC half).**
+- vLLM server on GPU 3: 08:44-09:23 UTC.
+- Exports on GPU 2: 08:47-09:22.
+- About 1.3 GPU-hours in total.
+
+The server is stopped, and GPUs 2 and 3 are free. GPUs 0 and 1 were not touched.
+
+**Artifacts (MC half).**
+- On the b300, in /root/kvt/fixg/screen9/:
+  - `{eval_mc.sh, chain_mc.sh, analyze_mc.sh, degen_lb.py}`, `eval_{quality_chat,longbench2_chat}_*.log`;
+  - `analyze_quality_chat{,_byitem,_merged}.txt` and `analyze_longbench2_chat{,_ctx,_merged,_degenerate}.txt`.
+- Rows: `/root/kvt-s9/results/{quality_chat,longbench2_chat}@off/mapped/gemma-4-e4b__gemma-4-31b/`. The R6n rows are also
+  copied into /root/kvt/results.
+- Copies: `/workspace/kvt/fixmaps_20261030/gemma/screen9/` (rows/, scripts/, analyses, logs).
+- Code: `scripts/fixg_s9_analyze.py` (new `--merged`, `--ctx-edges`; default output unchanged) and
+  `configs/pipelines/fixg-screen9-mc.toml` on fixmaps-gemma.
