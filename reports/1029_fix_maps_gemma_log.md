@@ -847,3 +847,108 @@ Code: `scripts/fixg_r5_mlp.py gains`, `scripts/fixg_r6_smoke.py`, `configs/pipel
 the overlay (one generic artifact) and check a no-harm eval. (3) Since generic direction refitting now pays off at
 the right scale, a stronger generic k_g direction fit (more source information, e.g. context taps) with the same
 scale matching.
+
+## Round 7 (fixg R7): replication of the R6 map on fresh items (evaluation only)
+
+**What ran.** The R6 arm was run unchanged: the canonical map sup1k_tad_nu4_p128_tok (b8437603d47f1de5), the generic
+kgmlp overlay 71ede71e79751c4a and the 10 per-layer `k_g` gains from R6. Label
+`map:sup1k_tad_nu4_p128_tok+kgmlp@71ede71e*k_g@xLd14151`. It was compared with the plain canonical map. Nothing was
+fitted or tuned. Every arm decodes on vLLM gemma-4-31b-b300 (:8102, GPU 3); the R6 prefixes were exported on GPU 2.
+Held fixed from R6: thinking on, budget_first 16384, no retry, seed 0, loop stop, temp 1.0 / top_p .95 / top_k 64, the
+pinned E4B / 31B revisions, KVT_DURABLE=/root/kvt-fixg-durable. Pipeline `configs/pipelines/fixg-r7-rep-docmath.toml`
+(docmath screen_n 40, longreason n 20). Steps were run by exact key with `python -m kvt step`
+(/root/kvt/fixg/r7/eval.sh). No runner was used.
+
+**Items.**
+- **DocMath (disjoint):** items 21-40 per bucket of the same seeded, stratified pair walk that produced screen-20. That
+  gives 60 items, 20 each in 0-16k / 16k-64k / 64k+. Checked: walk(20) equals screen20_docmath_ids.txt exactly, and
+  walk(20) is a subset of walk(40). The replication set is walk(40) minus screen-20, with 0 overlap
+  (/root/kvt/fixg/r7/rep_docmath_ids.txt).
+- **LongReason:** set up for this pair on vLLM, so it was used, not gsminf. It uses its own screen-20: 20 per bucket,
+  60 items, 0 skipped (/root/kvt/fixg/r7/screen20_longreason_ids.txt).
+
+**Canonical rows reused, not re-decoded.** The canonical arm's step keys resolved to rows that already exist on the
+same vLLM server. Its steps added 0 rows.
+- DocMath 1990f8c611b643f6: 150 rows (50 per bucket), from the improve session, copied from /root/kvt/fixg/ref into
+  results/.
+- LongReason 22a8eb768392f181: 150 rows, from the reason4 run on 2026-10-28, served by vllm-0.32.0 gemma-4-31b-b300.
+
+The R6 arm decoded 60 new docmath rows (appended to 025eeb89a843f935) and 60 longreason rows (605ed127b982610e). A
+backup of the pre-R7 R6 docmath file is in /root/kvt/fixg/r7/bak/.
+
+**Injection verified.** `external_prefix_cache_hits_total` rose 0 -> 5.51M over the R6 docmath step and 122k -> 5.51M
+over the R6 longreason step.
+
+### Results
+
+Column definitions: cap % = rows that hit 16384 tokens with no loop stop; loop % = rows ended by a loop stop. CIs are
+paired 95% bootstrap intervals (10,000 resamples, seed 0); * means the CI excludes 0.
+
+**docmath@on, 60 disjoint items**
+
+| arm | all | 0-16k | 16k-64k | 64k+ | cap % | loop % | think closed % | median gen tok |
+|---|---|---|---|---|---|---|---|---|
+| R6 overlay + gains (025eeb89a843f935) | **.383** | .60 | .35 | .20 | 2 | 2 | 97 | 3739 |
+| canonical (1990f8c611b643f6) | .267 | .50 | .20 | .10 | 0 | 5 | 95 | 4104 |
+
+- **R6 - canonical: +.117 [+.000, +.250], 11 won / 4 lost.** Not significant: the lower bound sits at 0, and 3.6% of
+  resamples are <= 0.
+- By bucket:
+
+  | bucket | R6 - canonical | won / lost |
+  |---|---|---|
+  | 0-16k | +.100 [-.150, +.350] | +4 / -2 |
+  | 16k-64k | +.150 [.000, +.300] | +3 / -0 |
+  | 64k+ | +.100 [-.150, +.350] | +4 / -2 |
+
+- Loops: canonical 15% in the 64k+ bucket, R6 5%. Caps: one R6 row at 64k+.
+
+**longreason@on, screen-20 (60 items)**
+
+| arm | all | 0-16k | 16k-64k | 64k+ | cap % | loop % | think closed % | median gen tok |
+|---|---|---|---|---|---|---|---|---|
+| R6 overlay + gains (605ed127b982610e) | .767 | .85 | .85 | .60 | 2 | 8 | 90 | 1350 |
+| canonical (22a8eb768392f181) | .750 | .90 | .80 | .55 | 0 | 7 | 93 | 1754 |
+
+- **R6 - canonical: +.017 [-.083, +.117], 5 won / 4 lost.** A tie.
+- By bucket:
+
+  | bucket | R6 - canonical | won / lost |
+  |---|---|---|
+  | 0-16k | -.050 [-.150, .000] | +0 / -1 |
+  | 16k-64k | +.050 [.000, +.150] | +1 / -0 |
+  | 64k+ | +.050 [-.200, +.300] | +4 / -3 |
+
+- Loops at 64k+: R6 25%, canonical 15%.
+
+**Context: docmath, 120 items = screen-20 + disjoint (description only).** These are not independent evidence: half
+are the reused screen items.
+
+| arm | all | 0-16k | 16k-64k | 64k+ |
+|---|---|---|---|---|
+| R6 | .400 | .53 | .38 | .30 |
+| canonical | .192 | .35 | .12 | .10 |
+
+R6 - canonical: +.208 [+.125, +.292]*, 29 won / 4 lost.
+
+### Readings (no decision)
+
+- **The size of the gain did not replicate.** On fresh docmath items R6 still leads canonical by +.117, but the CI
+  touches 0. On the screen items the lead was +.300 [+.183, +.417]*.
+- **Most of the shrink is in the canonical arm, not R6.** Canonical scores .267 on the fresh items against .117 on
+  screen-20. R6 is roughly stable: .383 against .417. The screen items were unusually hard for the canonical map,
+  which inflated the original contrast.
+- **The fresh-item gap is now about the size of R6's old margin over the x1.25 control (+.100).** x1.25 was not
+  re-run on the fresh items; that was not in scope.
+- **LongReason: no effect.** R6 ties canonical (.767 vs .750). Both arms are near the ceiling at 0-16k and 16k-64k.
+
+**GPU time:** vLLM server 23:54-00:20 UTC on GPU 3; R6 exports 23:56-00:19 on GPU 2. About 0.9 GPU h. Server stopped;
+GPUs 2 and 3 are free, with no process of mine left. GPUs 0 and 1 were not touched.
+
+**Artifacts (b300):**
+- `/root/kvt/fixg/r7/{eval.sh, eval_*.log, vllm_start.log, rep_docmath_ids.txt, screen20_longreason_ids.txt,
+  all120_docmath_ids.txt, analyze_docmath_rep.txt, analyze_longreason.txt, analyze_docmath_all120.txt, bak/}`
+- Rows under `/root/kvt/results/{docmath,longreason}@on/mapped/gemma-4-e4b__gemma-4-31b/`
+
+**Code:** `scripts/fixg_analyze.py` gained `--exclude` and `--pipeline/--eval` (buckets from item meta, for longreason,
+whose scores carry no bucket).

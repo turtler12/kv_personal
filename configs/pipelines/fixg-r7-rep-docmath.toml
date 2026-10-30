@@ -1,0 +1,26 @@
+# fixmaps-gemma R7 replication: the exact R6 arm (canonical map sup1k_tad_nu4_p128_tok + generic kgmlp overlay
+# 71ede71e79751c4a + the R6 per-layer k_g gains, unchanged) vs the plain canonical map, docmath@on and longreason@on,
+# vLLM. (One pipeline for both evals: pipelines sharing the map's fit outputs cannot run steps side by side.)
+# screen_n = 40 per bucket: the first 20 per bucket are the reused screen-20 items; the replication set is items
+# 21-40 per bucket of the same seeded, stratified walk (disjoint from screen20_docmath_ids.txt by construction).
+# longreason: n = 20 per bucket, i.e. its screen-20 (60 items).
+# Steps run by exact key; nothing is fitted or tuned here.
+evals = ["docmath", "longreason"]
+think = ["on"]
+pass = "screen"
+screen_n = 40
+allow_paid = true   # plan check only (pair item walk reads the receiver endpoint); no native arm, 0 paid steps
+
+[speed]
+moments_device = "cpu"
+tensor_parallel = 2
+
+[[jobs]]
+pair = "gemma-4-e4b__gemma-4-31b"
+maps = ["sup1k_tad_nu4_p128_tok"]
+arms = ["map:sup1k_tad_nu4_p128_tok"]
+mapped = "vllm:gemma-4-31b-b300"
+n = { longreason = 20 }
+map_overlay = "/root/kvt/overlays/gemma-4-e4b__gemma-4-31b/kgmlp_generic.safetensors"
+map_gain_slots = ["k_g"]
+map_gain_layers = { "5" = 1.2640, "11" = 1.3068, "17" = 1.2763, "23" = 1.3124, "29" = 1.3384, "35" = 1.4679, "41" = 1.3721, "47" = 1.6676, "53" = 1.5422, "59" = 1.7830 }

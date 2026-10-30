@@ -2,7 +2,8 @@
 shared items of result RowLogs (+ their <bench>@v1 scores), restricted to an ids file, per-bucket accuracy and
 generation diagnostics.
 
-    python scripts/fixg_analyze.py NAME=PATH.jsonl ... --bench docmath --ids FILE [--pairs A-B,C-D]
+    python scripts/fixg_analyze.py NAME=PATH.jsonl ... --bench docmath --ids FILE [--exclude FILE] [--pairs A-B,C-D]
+        [--pipeline P.toml --eval E]   # buckets from the items' meta (scores without a bucket, e.g. longreason)
 """
 from __future__ import annotations
 
@@ -44,9 +45,22 @@ def main() -> int:
     ap.add_argument("--ids-from", default=None)
     ap.add_argument("--bench", default="docmath")
     ap.add_argument("--ids", default=None, help="file of item ids to restrict to (one per line)")
+    ap.add_argument("--exclude", default=None, help="file of item ids to leave out (one per line)")
+    ap.add_argument("--pipeline", default=None, help="pipeline TOML: buckets from the eval items' meta")
+    ap.add_argument("--eval", default=None, help="eval id for --pipeline (default: --bench)")
     ap.add_argument("--max-new", type=int, default=16384)
     a = ap.parse_args()
     arms = {k: load(Path(v), a.bench) for k, v in (x.split("=", 1) for x in a.arms)}
+    if a.pipeline:
+        from kvt.pipeline.dag import load_context
+        from kvt.pipeline.steps import eval_items_of
+
+        ctx = load_context(Path(a.pipeline))
+        meta = {it.id: it.meta.get("bucket") for it in eval_items_of(ctx, ctx.evals.evals[a.eval or a.bench], "eval")}
+        for r in arms.values():
+            for i, row in r.items():
+                if row.get("bucket") is None:
+                    row["bucket"] = meta.get(i)
     base = a.ids_from or next(iter(arms))
     ids = sorted(i for i in arms[base] if all(i in r and "correct" in r[i] for r in arms.values()))
     if a.ids:
@@ -54,6 +68,10 @@ def main() -> int:
         missing = want - set(ids)
         print(f"ids file {len(want)}; missing from some arm: {len(missing)}")
         ids = [i for i in ids if i in want]
+    if a.exclude:
+        drop = set(Path(a.exclude).read_text().split())
+        print(f"excluding {len(drop & set(ids))} of {len(drop)} ids in {a.exclude}")
+        ids = [i for i in ids if i not in drop]
     bucket = {i: arms[base][i].get("bucket") for i in ids}
     print(f"items {len(ids)} (shared by every arm; ids from {base})")
     print("| arm | all | " + " | ".join(BUCKETS) + " | cap % (at max_new) | loop % | length % | think closed % | median gen tok | acc finished |")
