@@ -939,3 +939,81 @@ a significant loss, and items run 3 won / 10 lost. The centered gain lands where
 Cost: zero inference MACs (folded into W / y_mean). Compute ~0.8 GPU-h (stats 2 x 7 min, write 5 min, smoke 6 min,
 eval 14 + 17 min, gate 3 min); wall 23:43-00:19 UTC. Caveats: n = 60, one seed, K only (as planned), gains calibrated
 on a quarter of the generic train rows. GPUs 0, 1 are free and no fixq process is left.
+
+## Round 7: band oracle on the s2 base (eval time only, no fit)
+
+**Question.** Which of the 16 full-attention layers' k / v errors cost retrieval? Native k AND v on one half of the
+attention layers, the other half and every DeltaNet slot mapped (s2). Arm A = layers 3-31 (shallow: 3, 7, ..., 31),
+arm B = layers 35-63 (deep: 35, 39, ..., 63). Diagnostic only: nothing fitted, no eval item used for any choice.
+
+**Held fixed.** Map sup1k_s2_tok (run key bde6c40991a72115, hot on b300); gsminf@on (thinking on, budget_first 16384,
+no retry, seed 0, loop stop); HF engine; the same 60 screen-20 items; the source_chunk streamed oracle build (chunk
+8192) used by every earlier oracle arm; native head; bf16 map. The only change between A and B is the layer set.
+
+**Code (fixmaps-qwen c3df0b39, d025bee2).** `JobConfig.oracle_layers` (needs `oracle_native`, layers >= 0, no
+duplicates) -> `ArmId.native_layers` (sorted, non-empty, keyed only when set: `arm_fields` adds `native_layers`) ->
+label `map:sup1k_s2_tok+natkv@L3_7_11_15_19_23_27_31`; threaded through `kvt/evals/arms.py` (`MappedPrefix.layers`),
+`kvt/pipeline/dag.py` / `steps.py` (args), `kvt/maps/bridge.py` (`mapped_prefix(layers=)` refuses layers that hold
+none of the native slots; `_put_native` skips the other layers). Pipelines `fixq-r7-qwen-natkv-l3_31.toml`,
+`fixq-r7-qwen-natkv-l35_63.toml`; smoke `scripts/fixq_band_smoke.py`.
+
+**Validity checks (all hold).**
+* Keys: `tests/evals/test_oracle_native_keys.py` 13 / 13 pass on the pod (new test: unset keeps s2 cf78246b4417fa90 and
+  e.5 5a6bf6ecf485f40c; the bands get their own keys and labels; unsorted / empty / negative layers, layers without
+  native slots and duplicate `oracle_layers` are refused; `_put_native` splices only the listed layer). Plan: fit and
+  the s2 eval / score done; only the band arms pending: **A 1fa44d0ace3ec4b8**, **B af2ff4dbe9a5fe26**.
+* GPU smoke (GPU 0, the 2 shortest screen items, ctx 8.2k, 64-token continuation as in R2): on every spliced range the
+  band layers equal the native rows bit-exactly and the other 8 attention layers equal the mapped rows bit-exactly
+  (A: native 3-31, mapped 35-63; B the reverse; all-16 control: native everywhere). Next-token KL vs native prefill:
+
+  | item (ctx) | KL s2 | KL A (3-31) | KL B (35-63) | KL all 16 (natkv on s2) | top-1 s2 / A / B / all |
+  |---|---|---|---|---|---|
+  | hard-16k-op06-ecb9 (8,166) | .374 | .236 | .376 | .244 | .80 / .86 / .77 / .78 |
+  | hard-16k-op07-8353 (8,208) | .644 | .372 | .335 | .205 | .70 / .80 / .72 / .75 |
+
+  The all-16 KLs reproduce R2's e = 0 values (.244 / .205). Short-continuation KL favours A, the opposite of gsminf
+  below: KL is again a poor retrieval proxy.
+* 60 / 60 items scored for both arms. 2 shards per arm on GPUs 0 / 1 (`scripts/fixq_eval_shard.py`), A first.
+
+**Results: gsminf@on, 60 items (20 per bucket).**
+
+| arm | all | 0-16k | 16k-64k | 64k+ | at 16,384 % | loop % | cut % | think closed % | median gen tok | acc of finished rows |
+|---|---|---|---|---|---|---|---|---|---|---|
+| canonical s2 (cf78246b4417fa90) | .167 (10/60) | .15 | .20 | .15 | 55 | 28 | 83 | 17 | 16,384 | 1.00 (10) |
+| **A: s2 + natkv L3-31 (1fa44d0ace3ec4b8)** | **.233 (14/60)** | .15 | .35 | .20 | 42 | 20 | 62 | 38 | 12,800 | .61 (23) |
+| **B: s2 + natkv L35-63 (af2ff4dbe9a5fe26)** | **.633 (38/60)** | .85 | .65 | .40 | 33 | 3 | 37 | 63 | 6,531 | 1.00 (38) |
+| s2 + natkv@e0.5, all 16 (5a6bf6ecf485f40c) | .467 (28/60) | .70 | .30 | .40 | 52 | 2 | 53 | 48 | 16,384 | 1.00 (28) |
+| s1 + natkv, all 16 (5466acbe3e36d7f6; s1 base, unpaired here) | .617 (37/60) | .90 | .55 | .40 | 38 | 0 | 38 | 62 | 13,998 | 1.00 (37) |
+| source qwen3.5-4b (de7445c717bb118f) | .600 (36/60) | .85 | .45 | .50 | 37 | 2 | 38 | 63 | 13,941 | .97 (37) |
+
+At 16,384 by bucket: A 65 / 20 / 40, B 10 / 35 / 55 (s2 55 / 60 / 50). Loop % by bucket: A 15 / 30 / 15, B 5 / 0 / 5
+(s2 30 / 20 / 35).
+
+| paired diff (95% CI, 10k) | all (n=60) | 0-16k | 16k-64k | 64k+ | won / lost |
+|---|---|---|---|---|---|
+| **A - s2** | +.067 [-.083, +.200] n.s. | .000 [-.25, +.25] | +.150 [-.10, +.40] | +.050 [-.20, +.30] | 12 / 8 |
+| **B - s2** | **+.467 [+.333, +.600]*** | +.700 [+.50, +.90]* | +.450 [+.25, +.65]* | +.250 [+.10, +.45]* | 28 / 0 |
+| e.5 - s2 (R2) | +.300 [+.167, +.433]* | +.550* | +.100 [-.15, +.35] | +.250* | 21 / 3 |
+| B - A | +.400 [+.250, +.550]* | +.700* | +.300 [.00, +.60] | +.200 [.00, +.45] | 28 / 4 |
+| A - e.5 | -.233 [-.383, -.083]* | -.550* | +.050 [-.25, +.35] | -.200 [-.45, .00] | 6 / 20 |
+| B - e.5 | +.167 [+.050, +.283]* | +.150 [-.05, +.35] | +.350 [+.10, +.60]* | .000 [-.15, +.15] | 13 / 3 |
+| A - source | -.367 [-.500, -.233]* | -.700* | -.100 [-.30, +.10] | -.300 [-.55, -.05]* | |
+| B - source | +.033 [-.100, +.167] n.s. | .000 [-.20, +.20] | +.200 [-.10, +.50] | -.100 [-.30, +.10] | |
+
+**Readings (numbers only; calls are the user's).**
+* The deep half carries the gap. Native k / v on layers 35-63 alone (B) lifts s2 from .167 to .633 (+.467*, 28 won /
+  0 lost), above the all-16-layer e = .5 blend (+.167*) and level with the source (+.033 n.s.); loops 28% -> 3%,
+  every finished row correct, median generation 6,531 tokens (shorter than the source's 13,941).
+* The shallow half alone does not (A: +.067 n.s. vs s2, 12 won / 8 lost). It cuts loops (28% -> 20%) and cap rows
+  (55% -> 42%) but adds confidently wrong answers: 9 of A's 23 finished rows are wrong (s2 0 of 10), all short
+  (1.2k-5.7k tokens), 8 of 9 in the 16k+ buckets. So with native shallow layers and mapped deep layers the model stops
+  thinking sooner but retrieves the wrong values.
+* B (8 native deep layers on the s2 base) is numerically above all-16 natkv on the s1 base (.633 vs .617, different
+  base, not paired). The all-16 natkv arm on the s2 base was not run.
+* Short-continuation KL ranked A at or above B on both smoke items, so it does not predict this split either.
+
+**Cost.** Smoke 00:36-00:39 UTC (GPU 0); A 00:39-00:54 and B 00:54-01:09 on GPUs 0 + 1 (~1.05 GPU-h total). Rows
+hot only on b300 (`/root/kvt/results/gsminf@on/mapped/qwen3.5-4b__qwen3.8-27b/{1fa44d0ace3ec4b8,af2ff4dbe9a5fe26}.
+shard{0,1}.jsonl` + `.scores/`), not pushed to /workspace; analysis `/root/kvt/fixq/r7/analysis.txt`, smoke
+`/root/kvt/fixq/r7/smoke.json`. Caveats: n = 60, one seed. Each band is a whole half (8 layers), so this does not
+localize further inside 35-63. GPUs 0, 1 left free; no fixq process left.
