@@ -1,0 +1,146 @@
+Using the latest cached version of the dataset since tasksource/QuALITY couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at /workspace/lambda_OT/hf/datasets/tasksource___qu_ality/default/0.0.0/4892b065e6a40f44fa61bc406df4c35fe91e9290 (last modified on Wed Oct 14 07:15:30 2026).
+Using the latest cached version of the dataset since tasksource/QuALITY couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at /workspace/lambda_OT/hf/datasets/tasksource___qu_ality/default/0.0.0/4892b065e6a40f44fa61bc406df4c35fe91e9290 (last modified on Wed Oct 14 07:15:30 2026).
+Using the latest cached version of the dataset since tasksource/QuALITY couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at /workspace/lambda_OT/hf/datasets/tasksource___qu_ality/default/0.0.0/4892b065e6a40f44fa61bc406df4c35fe91e9290 (last modified on Wed Oct 14 07:15:30 2026).
+Using the latest cached version of the dataset since Rowan/hellaswag couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at /workspace/lambda_OT/hf/datasets/Rowan___hellaswag/default/0.0.0/218ec52e09a7e7462a5400043bb9a69a41d06b76 (last modified on Wed Oct 14 07:15:16 2026).
+Using the latest cached version of the dataset since nthngdy/piqa couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at /workspace/lambda_OT/hf/datasets/nthngdy___piqa/default/0.0.0/467437b6dc793b01c07946dd3e800b9bd3199993 (last modified on Wed Oct 14 07:15:21 2026).
+Using the latest cached version of the dataset since allenai/ai2_arc couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'ARC-Challenge' at /workspace/lambda_OT/hf/datasets/allenai___ai2_arc/ARC-Challenge/0.0.0/210d026faf9955653af8916fad021475a3f00453 (last modified on Wed Oct 14 07:15:23 2026).
+Using the latest cached version of the dataset since tasksource/QuALITY couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at /workspace/lambda_OT/hf/datasets/tasksource___qu_ality/default/0.0.0/4892b065e6a40f44fa61bc406df4c35fe91e9290 (last modified on Wed Oct 14 07:15:30 2026).
+Using the latest cached version of the dataset since tasksource/QuALITY couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at /workspace/lambda_OT/hf/datasets/tasksource___qu_ality/default/0.0.0/4892b065e6a40f44fa61bc406df4c35fe91e9290 (last modified on Wed Oct 14 07:15:30 2026).
+[bamboo_paperqa_16k_abcd] requested 500 examples but only 84 exist; using 84
+[longhealth_test_abcd] requested 500 examples but only 200 exist; using 200
+[longbench2_28k_abcd] requested 500 examples but only 97 exist; using 97
+[bamboo_paperqa_16k_abcd] requested 500 examples but only 84 exist; using 84
+[bamboo_paperqa_16k_abcd] requested 500 examples but only 84 exist; using 84
+[longhealth_test_abcd] requested 500 examples but only 200 exist; using 200
+[longhealth_test_abcd] requested 500 examples but only 200 exist; using 200
+[longbench2_28k_abcd] requested 500 examples but only 97 exist; using 97
+[longbench2_28k_abcd] requested 500 examples but only 97 exist; using 97
+hellaswag                    1.7B native          acc=0.594 [0.552, 0.636] n=500 clusters=500
+hellaswag                    ridge generic        acc=0.652 [0.610, 0.694] n=500 clusters=500
+hellaswag                    HeteroFold generic   acc=0.682 [0.640, 0.722] n=500 clusters=500
+hellaswag                    KVLingo generic      acc=0.684 [0.640, 0.724] n=500 clusters=500
+hellaswag                    8B native            acc=0.744 [0.706, 0.782] n=500 clusters=500
+hellaswag                    chance               0.250 (n=500)
+piqa                         1.7B native          acc=0.734 [0.694, 0.772] n=500 clusters=500
+piqa                         ridge generic        acc=0.750 [0.712, 0.788] n=500 clusters=500
+piqa                         HeteroFold generic   acc=0.780 [0.744, 0.816] n=500 clusters=500
+piqa                         KVLingo generic      acc=0.776 [0.738, 0.812] n=500 clusters=500
+piqa                         8B native            acc=0.790 [0.754, 0.824] n=500 clusters=500
+piqa                         chance               0.500 (n=500)
+arc_challenge                1.7B native          acc=0.382 [0.340, 0.424] n=500 clusters=500
+arc_challenge                ridge generic        acc=0.394 [0.350, 0.436] n=500 clusters=500
+arc_challenge                HeteroFold generic   acc=0.440 [0.398, 0.484] n=500 clusters=500
+arc_challenge                KVLingo generic      acc=0.478 [0.434, 0.522] n=500 clusters=500
+arc_challenge                8B native            acc=0.552 [0.508, 0.596] n=500 clusters=500
+arc_challenge                chance               0.250 (n=500)
+zebralogic                   1.7B native          acc=0.595 [0.525, 0.665] n=200 clusters=200
+zebralogic                   ridge generic (n=100) acc=0.110 [0.050, 0.170] n=100 clusters=100
+zebralogic                   HeteroFold generic   acc=0.010 [0.000, 0.025] n=200 clusters=200
+zebralogic                   KVLingo generic      acc=0.185 [0.130, 0.240] n=200 clusters=200
+zebralogic                   ridge task           acc=0.735 [0.670, 0.795] n=200 clusters=200
+zebralogic                   HeteroFold task      acc=0.760 [0.700, 0.820] n=200 clusters=200
+zebralogic                   KVLingo task         acc=0.790 [0.730, 0.845] n=200 clusters=200
+zebralogic                   A + LoRA r3 (task) (n=100) acc=0.740 [0.650, 0.820] n=100 clusters=100
+zebralogic                   A + LoRA r32 (task) (n=100) acc=0.690 [0.600, 0.780] n=100 clusters=100
+zebralogic                   8B native            acc=0.790 [0.730, 0.845] n=200 clusters=200
+zebralogic                   chance               0.241 (n=200)
+quality_d50q10               1.7B native          acc=0.552 [0.504, 0.600] n=500 clusters=50
+quality_d50q10               ridge generic        acc=0.552 [0.506, 0.600] n=500 clusters=50
+quality_d50q10               HeteroFold generic   acc=0.644 [0.600, 0.690] n=500 clusters=50
+quality_d50q10               KVLingo generic      acc=0.594 [0.548, 0.642] n=500 clusters=50
+quality_d50q10               8B native            acc=0.768 [0.730, 0.806] n=500 clusters=50
+quality_d50q10               chance               0.250 (n=500)
+contractnli_d50q10           1.7B native          acc=0.478 [0.426, 0.530] n=500 clusters=50
+contractnli_d50q10           ridge generic        acc=0.488 [0.434, 0.540] n=500 clusters=50
+contractnli_d50q10           HeteroFold generic   acc=0.570 [0.532, 0.608] n=500 clusters=50
+contractnli_d50q10           KVLingo generic      acc=0.632 [0.582, 0.682] n=500 clusters=50
+contractnli_d50q10           8B native            acc=0.636 [0.596, 0.676] n=500 clusters=50
+contractnli_d50q10           chance               0.333 (n=500)
+bamboo_paperqa_16k           1.7B native          acc=0.679 [0.566, 0.791] n=84 clusters=22
+bamboo_paperqa_16k           ridge generic        acc=0.607 [0.494, 0.716] n=84 clusters=22
+bamboo_paperqa_16k           HeteroFold generic   acc=0.786 [0.667, 0.888] n=84 clusters=22
+bamboo_paperqa_16k           KVLingo generic      acc=0.774 [0.688, 0.854] n=84 clusters=22
+bamboo_paperqa_16k           8B native            acc=0.869 [0.788, 0.942] n=84 clusters=22
+[bamboo_paperqa_16k_abcd] requested 500 examples but only 84 exist; using 84
+bamboo_paperqa_16k           chance               0.250 (n=84)
+longhealth_test              1.7B native          acc=0.675 [0.620, 0.720] n=200 clusters=10
+longhealth_test              ridge generic        acc=0.440 [0.385, 0.485] n=200 clusters=10
+longhealth_test              HeteroFold generic   acc=0.505 [0.450, 0.565] n=200 clusters=10
+longhealth_test              KVLingo generic      acc=0.540 [0.485, 0.590] n=200 clusters=10
+longhealth_test              8B native            acc=0.815 [0.780, 0.855] n=200 clusters=10
+[longhealth_test_abcd] requested 500 examples but only 200 exist; using 200
+longhealth_test              chance               0.200 (n=200)
+longbench2_28k               1.7B native          acc=0.258 [0.173, 0.344] n=97 clusters=96
+longbench2_28k               ridge generic        acc=0.351 [0.258, 0.448] n=97 clusters=96
+longbench2_28k               HeteroFold generic   acc=0.392 [0.296, 0.490] n=97 clusters=96
+longbench2_28k               KVLingo generic      acc=0.330 [0.237, 0.427] n=97 clusters=96
+longbench2_28k               8B native            acc=0.443 [0.347, 0.541] n=97 clusters=96
+[longbench2_28k_abcd] requested 500 examples but only 97 exist; using 97
+longbench2_28k               chance               0.250 (n=97)
+quality_d50q10_think         1.7B native          acc=0.638 [0.586, 0.690] n=500 clusters=50
+quality_d50q10_think         ridge generic        acc=0.490 [0.442, 0.540] n=500 clusters=50
+quality_d50q10_think         HeteroFold generic   acc=0.596 [0.544, 0.648] n=500 clusters=50
+quality_d50q10_think         KVLingo generic      acc=0.630 [0.580, 0.680] n=500 clusters=50
+quality_d50q10_think         ridge task           acc=0.480 [0.428, 0.532] n=500 clusters=50
+quality_d50q10_think         HeteroFold task      acc=0.750 [0.714, 0.784] n=500 clusters=50
+quality_d50q10_think         KVLingo task         acc=0.720 [0.676, 0.762] n=500 clusters=50
+quality_d50q10_think         A + LoRA r3 (task) (n=100) acc=0.640 [0.550, 0.730] n=100 clusters=50
+quality_d50q10_think         A + LoRA r32 (task) (n=100) acc=0.690 [0.600, 0.780] n=100 clusters=50
+quality_d50q10_think         8B native            acc=0.838 [0.796, 0.878] n=500 clusters=50
+quality_d50q10_think         chance               0.250 (n=500)
+contractnli_d50q10_think     1.7B native          acc=0.628 [0.584, 0.672] n=500 clusters=50
+contractnli_d50q10_think     ridge generic        acc=0.522 [0.486, 0.560] n=500 clusters=50
+contractnli_d50q10_think     HeteroFold generic   acc=0.638 [0.600, 0.676] n=500 clusters=50
+contractnli_d50q10_think     KVLingo generic      acc=0.672 [0.632, 0.712] n=500 clusters=50
+contractnli_d50q10_think     ridge task           acc=0.644 [0.604, 0.684] n=500 clusters=50
+contractnli_d50q10_think     HeteroFold task      acc=0.740 [0.702, 0.776] n=500 clusters=50
+contractnli_d50q10_think     KVLingo task         acc=0.740 [0.700, 0.778] n=500 clusters=50
+contractnli_d50q10_think     A + LoRA r3 (task) (n=100) acc=0.760 [0.690, 0.830] n=100 clusters=50
+contractnli_d50q10_think     A + LoRA r32 (task) (n=100) acc=0.730 [0.650, 0.810] n=100 clusters=50
+contractnli_d50q10_think     8B native            acc=0.758 [0.726, 0.788] n=500 clusters=50
+contractnli_d50q10_think     chance               0.333 (n=500)
+bamboo_paperqa_16k_think     1.7B native          acc=0.798 [0.701, 0.888] n=84 clusters=22
+bamboo_paperqa_16k_think     ridge generic        acc=0.583 [0.483, 0.680] n=84 clusters=22
+bamboo_paperqa_16k_think     HeteroFold generic   acc=0.833 [0.744, 0.912] n=84 clusters=22
+bamboo_paperqa_16k_think     KVLingo generic      acc=0.845 [0.759, 0.920] n=84 clusters=22
+bamboo_paperqa_16k_think     ridge task           acc=0.750 [0.667, 0.833] n=84 clusters=22
+bamboo_paperqa_16k_think     HeteroFold task      acc=0.798 [0.699, 0.893] n=84 clusters=22
+bamboo_paperqa_16k_think     KVLingo task         acc=0.881 [0.793, 0.955] n=84 clusters=22
+bamboo_paperqa_16k_think     A + LoRA r3 (task)   acc=0.821 [0.712, 0.914] n=84 clusters=22
+bamboo_paperqa_16k_think     A + LoRA r32 (task)  acc=0.869 [0.782, 0.944] n=84 clusters=22
+bamboo_paperqa_16k_think     8B native            acc=0.893 [0.815, 0.957] n=84 clusters=22
+[bamboo_paperqa_16k_abcd] requested 500 examples but only 84 exist; using 84
+bamboo_paperqa_16k_think     chance               0.250 (n=84)
+longhealth_test_think        1.7B native          acc=0.775 [0.705, 0.835] n=200 clusters=10
+longhealth_test_think        ridge generic        acc=0.390 [0.305, 0.480] n=200 clusters=10
+longhealth_test_think        HeteroFold generic   acc=0.535 [0.465, 0.610] n=200 clusters=10
+longhealth_test_think        KVLingo generic      acc=0.520 [0.435, 0.615] n=200 clusters=10
+longhealth_test_think        ridge task (n=100)   acc=0.150 [0.070, 0.250] n=100 clusters=10
+longhealth_test_think        HeteroFold task      acc=0.655 [0.550, 0.745] n=200 clusters=10
+longhealth_test_think        KVLingo task         acc=0.780 [0.735, 0.825] n=200 clusters=10
+longhealth_test_think        A + LoRA r3 (task) (n=100) acc=0.820 [0.760, 0.870] n=100 clusters=10
+longhealth_test_think        A + LoRA r32 (task) (n=100) acc=0.800 [0.710, 0.880] n=100 clusters=10
+longhealth_test_think        8B native            acc=0.870 [0.815, 0.920] n=200 clusters=10
+[longhealth_test_abcd] requested 500 examples but only 200 exist; using 200
+longhealth_test_think        chance               0.200 (n=200)
+longbench2_28k_think         1.7B native          acc=0.206 [0.125, 0.292] n=97 clusters=96
+longbench2_28k_think         ridge generic        acc=0.340 [0.250, 0.434] n=97 clusters=96
+longbench2_28k_think         HeteroFold generic   acc=0.330 [0.237, 0.423] n=97 clusters=96
+longbench2_28k_think         KVLingo generic      acc=0.299 [0.208, 0.392] n=97 clusters=96
+longbench2_28k_think         ridge task           acc=0.041 [0.010, 0.083] n=97 clusters=96
+longbench2_28k_think         HeteroFold task      acc=0.268 [0.184, 0.360] n=97 clusters=96
+longbench2_28k_think         KVLingo task         acc=0.330 [0.237, 0.427] n=97 clusters=96
+longbench2_28k_think         A + LoRA r3 (task)   acc=0.268 [0.184, 0.357] n=97 clusters=96
+longbench2_28k_think         A + LoRA r32 (task)  acc=0.278 [0.192, 0.371] n=97 clusters=96
+longbench2_28k_think         8B native            acc=0.454 [0.357, 0.552] n=97 clusters=96
+[longbench2_28k_abcd] requested 500 examples but only 97 exist; using 97
+longbench2_28k_think         chance               0.250 (n=97)
+wrote /workspace/lambda_OT/kvt/plots/1013_p1_accuracy.png
