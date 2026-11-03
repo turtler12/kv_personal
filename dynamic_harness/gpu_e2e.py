@@ -39,7 +39,8 @@ LETTERS = "ABCD"
 
 
 def sync() -> None:
-    torch.cuda.synchronize()
+    for i in range(torch.cuda.device_count()):
+        torch.cuda.synchronize(i)
 
 
 def timed(fn):
@@ -74,6 +75,10 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--source-device", default="cuda:0")
     ap.add_argument("--target-device", default="cuda:1")
+    ap.add_argument("--native-window", type=int, default=128,
+                    help="last-M tokens replayed natively on B (production arm m128)")
+    ap.add_argument("--native-sink", type=int, default=1,
+                    help="first-N positions replaced by B's own K/V (production arm sink1)")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
 
@@ -81,7 +86,9 @@ def main() -> None:
     a = load_model(args.prefill, device=args.source_device)
     b = load_model(args.decode, device=args.target_device)
     A, B, tok = a.model.eval(), b.model.eval(), b.tokenizer
-    artifact = load_mapper_artifact(args.mapper, device=args.target_device)
+    artifact_device = args.target_device.split(",")[0]  # sharded receiver: artifact/inputs on the first GPU
+    target_input_device = artifact_device
+    artifact = load_mapper_artifact(args.mapper, device=artifact_device)
     srope, trope = QwenRotaryAdapter(A), QwenRotaryAdapter(B)
     letter_ids = [tok.encode(" " + l, add_special_tokens=False)[-1] for l in LETTERS]
 
@@ -121,31 +128,60 @@ def main() -> None:
                "window_tokens": int(ctx_ids.shape[1]), "selector_seconds": sel_s}
 
         with torch.inference_mode():
-            # --- dyn_mapped: A prefills the window, mapper converts, B runs the tail
+            # --- dyn_mapped (production arm): A prefills window minus replay, mapper converts,
+            #     B replays the last --native-window tokens and takes B's own sink K/V.
             ids_a = ctx_ids.to(args.source_device)
-            a_cache, t_prefill_a = timed(
-                lambda: arm_mod.native_prefix_cache(A, ids_a, cache_only=True))
+            replay = min(args.native_window, int(ctx_ids.shape[1]) - 1)
+            split = int(ctx_ids.shape[1]) - replay
+
+            def a_prefill():
+                try:
+                    return arm_mod.native_prefix_cache(A, ids_a[:, :split], cache_only=True)
+                except TypeError:  # older kvt without cache_only
+                    return arm_mod.native_prefix_cache(A, ids_a[:, :split])
+            a_cache, t_prefill_a = timed(a_prefill)
             mapped, t_map = timed(
                 lambda: arm_mod.bridge_cache(A, B, artifact, a_cache, bridge="mapped",
                                              source_rope=srope, target_rope=trope))
-            out, t_tail = timed(
-                lambda: arm_mod.run_on_prefix(B, tail_ids.to(args.target_device), mapped))
+
+            ids_b_ctx = ctx_ids.to(target_input_device)
+
+            def apply_sink(cache):
+                if args.native_sink <= 0:
+                    return cache
+                if hasattr(arm_mod, "with_native_sink"):
+                    return arm_mod.with_native_sink(B, cache, ids_b_ctx, args.native_sink)
+                native = arm_mod.native_prefix_cache(B, ids_b_ctx[:, : args.native_sink])
+                if hasattr(arm_mod, "splice_native_sink"):
+                    return arm_mod.splice_native_sink(native, cache, args.native_sink)
+                s = args.native_sink  # manual splice (exact by causality for positions [0, s))
+                return tuple(
+                    (torch.cat([nk.to(bk.device, bk.dtype), bk[:, :, s:]], dim=2),
+                     torch.cat([nv.to(bv.device, bv.dtype), bv[:, :, s:]], dim=2))
+                    for (nk, nv), (bk, bv) in zip(native, cache))
+
+            def finish():
+                cache = apply_sink(mapped)
+                if replay > 0:
+                    cache = arm_mod.run_on_prefix(B, ids_b_ctx[:, split:], cache).cache
+                return arm_mod.run_on_prefix(B, tail_ids.to(target_input_device), cache)
+            out, t_tail = timed(finish)
             row["dyn_mapped"] = letter_from_logits(out.logits, letter_ids)
             row["t_prefill_a"], row["t_map"], row["t_tail"] = t_prefill_a, t_map, t_tail
             del a_cache, mapped, out
 
             # --- dyn_native: B prefills the same window itself (what the mapper replaces)
-            ids_b = full_ids.to(args.target_device)
+            ids_b = full_ids.to(target_input_device)
             outn, t_prefill_b = timed(lambda: arm_mod.run_native(B, ids_b))
             row["dyn_native"] = letter_from_logits(outn.logits, letter_ids)
             row["t_prefill_b_window"] = t_prefill_b
             del outn
 
             # --- oracle / floor
-            outo = arm_mod.run_native(B, oracle_ids.to(args.target_device))
+            outo = arm_mod.run_native(B, oracle_ids.to(target_input_device))
             row["oracle_b"] = letter_from_logits(outo.logits, letter_ids)
             del outo
-            outf = arm_mod.run_native(B, tail_ids.to(args.target_device))
+            outf = arm_mod.run_native(B, tail_ids.to(target_input_device))
             row["none_b"] = letter_from_logits(outf.logits, letter_ids)
             del outf
         torch.cuda.empty_cache()
@@ -177,6 +213,7 @@ def main() -> None:
     if args.out:
         Path(args.out).write_text(json.dumps({
             "prefill": args.prefill, "decode": args.decode, "mapper": args.mapper,
+            "native_window": args.native_window, "native_sink": args.native_sink,
             "haystack_est_tokens": total_est, "budget": args.budget,
             "selector": args.selector, "n": nq, "index_seconds": index_s,
             "accuracy": acc, "timing_mean": timing, "rows": rows,

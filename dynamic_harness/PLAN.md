@@ -64,6 +64,46 @@ Paired: selection agrees with the oracle on 21/30; oracle-only wins 5, selection
 
 An earlier buggy run (`qa_1m_b8k_doclevel.json`, selected=.333) truncated the QUESTION tail off long prompts; `answer_letter` now always preserves the question/options and trims only the context. Keep for provenance, do not cite.
 
+### GPU end-to-end (2026-11-03, 5M-token haystack, `gpu_e2e.py`)
+
+The full production path ran on the pods: **select (doc-level BM25) → A prefills the window → trained mapper → sink1 + m128 native replay → B answers.** Arms on identical letter-scored questions; CUDA-synced timing. Raw JSONs in `dynamic_harness/results/gpu_e2e_*.json`.
+
+**hannah, Qwen3 1.7B→8B** (mapper `21b4d65b1609` ridge_distill task:quality, m128+sink1), n=100:
+
+| arm | acc @16k budget | acc @32k budget |
+|---|---:|---:|
+| oracle (gold doc, 8B) | .79 | .79 |
+| dyn_native (8B prefills selected window) | .66 | .68 |
+| **dyn_mapped (1.7B→8B on selected window)** | **.50** | **.52** |
+| floor (question only) | .38 | .38 |
+
+**deepseek_host, Qwen2.5 3B→72B** (production mapper `268fe75a2b96` = 1M-campaign G2n8-XL, m128+sink1), n=60 @16k:
+
+| arm | acc |
+|---|---:|
+| oracle (72B) | .83 |
+| dyn_native (72B prefills window) | .77 |
+| **dyn_mapped (3B→72B)** | **.63** |
+| floor | .45 |
+
+Timing @16k (mean/question; note the 5M context does not fit ANY native prefill — these compare against native-B on the already-selected window):
+
+| | 1.7B→8B | 3B→72B |
+|---|---:|---:|
+| selector | 0.08s | 0.08s |
+| A prefill | 0.22s | 0.29s |
+| map | 0.05s | 0.37s |
+| B tail (sink+m128+question) | 0.14s | 0.45s |
+| **dyn TTFT total** | **0.48s** | **1.19s** |
+| native-B window prefill | 0.36s | 0.84s |
+
+**Reading of the results:**
+
+1. **The harness itself works at 5M tokens on the flagship pair:** 3B→72B mapped answers reach .63 vs a .45 floor and .83 oracle, and selection costs 80ms. dyn_native .77 vs oracle .83 confirms phase-1: selection loses little (−.06, within n=60 noise).
+2. **The mapper step costs quality on out-of-window regimes:** mapped vs native-on-window is −.14 (72B) / −.16 (8B). The 1.7B→8B mappers were trained at stride 1 on 32k task docs but our windows are *concatenations of many documents* with elision markers — a text distribution the mapper never saw. Agreement with the native arm is only 62-71%, vs the ~91%-of-72B quality the same mapper family reports on single-document benchmarks. **Next fit: a mapper calibrated on assembled multi-doc windows (`corpus=task:dynwindow`)** — the repo's own eval-matched-corpus machinery is built for exactly this.
+3. **Timing at these small models/windows is not the win case.** At 16k, native 8B window prefill is 0.36s — the mapped path (0.48s incl. selector) cannot beat it; even 72B native on 16k is only 0.84s because 7×H100 parallelize prefill well. The mapper's TTFT advantage materializes at larger windows / bigger receivers (your 1M campaign: 9.6× at 127k). The *harness's* win is independent of this: it turns an un-runnable 5M prefill into a 16k one (~312× token reduction) at 80ms + ~.06 selection-quality cost.
+4. At 5M tokens the whole-question flow runs ~1.2s TTFT on the 72B pair. A native-72B answer over the full 5M context is not merely slower — it is impossible on this hardware (127k OOM boundary measured in the 1M campaign).
+
 ## 3. Why this composes with the KV mapper (and what to watch)
 
 - **Positions are contiguous after assembly.** The selected window is reassembled as one new string (original order, `[...]` elision markers) and prefilled from position 0, so RoPE handling in `kvt` is untouched. We are not stitching KV segments from non-contiguous positions — that is a known-hard variant (position re-encoding), deliberately out of scope for v1.
