@@ -1,0 +1,61 @@
+{
+  "haystack_est_tokens": 5003119,
+  "n_docs": 1654,
+  "n_chunks": 13069,
+  "chunk_tokens": 400,
+  "chunk_seconds": 0.06354141602059826,
+  "n_questions": 100,
+  "neighbor_expansion": 1,
+  "include_options": true,
+  "seed": 0,
+  "arms": [
+    {
+      "selector": "bm25+doc",
+      "budget_tokens": 8000,
+      "mean_gold_token_recall": 0.846720880029142,
+      "retrievable_at_50pct": 0.85,
+      "mean_selector_seconds": 0.06398633330943994,
+      "mean_retained_fraction": 0.001585061079512804
+    },
+    {
+      "selector": "bm25+doc",
+      "budget_tokens": 16000,
+      "mean_gold_token_recall": 0.8720857210660372,
+      "retrievable_at_50pct": 0.87,
+      "mean_selector_seconds": 0.053329422485549005,
+      "mean_retained_fraction": 0.0031710396259773087
+    },
+    {
+      "selector": "bm25+doc",
+      "budget_tokens": 32000,
+      "mean_gold_token_recall": 0.9,
+      "retrievable_at_50pct": 0.9,
+      "mean_selector_seconds": 0.05203976417833474,
+      "mean_retained_fraction": 0.006365613578510887
+    },
+    {
+      "selector": "tfidf+doc",
+      "budget_tokens": 8000,
+      "mean_gold_token_recall": 0.8398482225350566,
+      "retrievable_at_50pct": 0.84,
+      "mean_selector_seconds": 0.4333944304520264,
+      "mean_retained_fraction": 0.0015858126428545016
+    },
+    {
+      "selector": "tfidf+doc",
+      "budget_tokens": 16000,
+      "mean_gold_token_recall": 0.8757913247553156,
+      "retrievable_at_50pct": 0.88,
+      "mean_selector_seconds": 0.49694598752772434,
+      "mean_retained_fraction": 0.003172306889697086
+    },
+    {
+      "selector": "tfidf+doc",
+      "budget_tokens": 32000,
+      "mean_gold_token_recall": 0.9172649047326368,
+      "retrievable_at_50pct": 0.92,
+      "mean_selector_seconds": 0.4584991008415818,
+      "mean_retained_fraction": 0.006363510800225069
+    }
+  ]
+}

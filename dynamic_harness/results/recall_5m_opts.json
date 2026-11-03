@@ -1,0 +1,61 @@
+{
+  "haystack_est_tokens": 5003119,
+  "n_docs": 1654,
+  "n_chunks": 13069,
+  "chunk_tokens": 400,
+  "chunk_seconds": 0.06270987499738112,
+  "n_questions": 100,
+  "neighbor_expansion": 1,
+  "include_options": true,
+  "seed": 0,
+  "arms": [
+    {
+      "selector": "bm25",
+      "budget_tokens": 8000,
+      "mean_gold_token_recall": 0.5855092462792277,
+      "retrievable_at_50pct": 0.61,
+      "mean_selector_seconds": 0.06041294246562757,
+      "mean_retained_fraction": 0.001599070939783983
+    },
+    {
+      "selector": "bm25",
+      "budget_tokens": 16000,
+      "mean_gold_token_recall": 0.670543979053654,
+      "retrievable_at_50pct": 0.73,
+      "mean_selector_seconds": 0.05449338045495097,
+      "mean_retained_fraction": 0.003198141879567966
+    },
+    {
+      "selector": "bm25",
+      "budget_tokens": 32000,
+      "mean_gold_token_recall": 0.7344579754435959,
+      "retrievable_at_50pct": 0.78,
+      "mean_selector_seconds": 0.058237826590193435,
+      "mean_retained_fraction": 0.006396283759135932
+    },
+    {
+      "selector": "hybrid",
+      "budget_tokens": 8000,
+      "mean_gold_token_recall": 0.36287301416830603,
+      "retrievable_at_50pct": 0.35,
+      "mean_selector_seconds": 0.07951567541225814,
+      "mean_retained_fraction": 0.001599070939783983
+    },
+    {
+      "selector": "hybrid",
+      "budget_tokens": 16000,
+      "mean_gold_token_recall": 0.43165938629430556,
+      "retrievable_at_50pct": 0.41,
+      "mean_selector_seconds": 0.12581248037866316,
+      "mean_retained_fraction": 0.003198141879567966
+    },
+    {
+      "selector": "hybrid",
+      "budget_tokens": 32000,
+      "mean_gold_token_recall": 0.5365898773565568,
+      "retrievable_at_50pct": 0.54,
+      "mean_selector_seconds": 0.0721238599694334,
+      "mean_retained_fraction": 0.006396283759135932
+    }
+  ]
+}

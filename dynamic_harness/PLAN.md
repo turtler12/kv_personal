@@ -1,0 +1,107 @@
+# Dynamic prefill harness: findings and plan
+
+**Date:** 2026-11-02. **Status:** prototype validated on retrieval recall at 5M est. tokens; QA quality check in progress on this Mac (MPS).
+
+## 1. What this is
+
+Today the KV-transfer pipeline accelerates the prefill of whatever window it is given (A prefills, mapper converts, B decodes). The dynamic harness adds the missing front half: when the user hands us a context far beyond any sane prefill window (1M-5M+ tokens), **select the question-relevant slice first, then prefill only that slice through the mapped path.**
+
+```mermaid
+flowchart LR
+    U[User: 5M-token context + question] --> C[Chunker 400-token chunks with provenance]
+    C --> S[Selector: BM25 doc-level, ~50ms CPU]
+    S --> W[Selected window ≤ 32k tokens original order + elision markers]
+    W --> A[Model A prefill]
+    A --> M[Trained KV mapper A→B]
+    M --> B[Model B decodes answer]
+```
+
+The two stages multiply: at 5M tokens the selector discards ~99.4% of the context (5M → 32k), and the mapper then makes the remaining 32k prefill ~9× faster (measured 9.64× at 127k in `kv_cache-1m/results/3b72b-1m-20261022`). Native 72B prefill at 5M is not even runnable on the 8×H100 layout; the harness makes the question answerable at all, in roughly the time of a 32k source prefill plus a 50ms CPU selector.
+
+## 2. Measured results (this machine, 2026-11-02)
+
+Haystack: 1,654 docs, ~5.0M est. tokens (QuALITY gold articles interleaved in ContractNLI filler), 13,069 chunks of ~400 tokens, 100 real QuALITY questions. Metric: fraction of the gold article's tokens that survive selection (`mean_gold_token_recall`), and the share of questions with ≥50% gold coverage (`retrievable@50%`). Code: `dynamic_harness/`, raw JSON in `dynamic_harness/results/`.
+
+### Flat chunk selection (question + options as query)
+
+| selector | budget | gold recall | retrievable@50% | selector time |
+|---|---:|---:|---:|---:|
+| bm25 | 8k | .586 | .61 | ~30ms |
+| bm25 | 16k | .671 | .73 | ~15ms |
+| bm25 | 32k | .734 | .78 | ~15ms |
+| tfidf | 32k | .664 | .68 | ~400ms |
+| random | 32k | .011 | .00 | — |
+| positional (head+tail) | 32k | .020 | .02 | — |
+
+### Two-stage doc-level selection (score chunks, rank docs by top-3 chunk scores, take whole docs)
+
+| selector | budget | gold recall | retrievable@50% | selector time |
+|---|---:|---:|---:|---:|
+| **bm25+doc** | **8k** | **.847** | **.85** | **~60ms** |
+| bm25+doc | 16k | .872 | .87 | ~55ms |
+| bm25+doc | 32k | .900 | .90 | ~50ms |
+| tfidf+doc | 32k | .917 | .92 | ~460ms |
+
+### Takeaways
+
+1. **Query-aware selection is the whole game.** Query-agnostic baselines (random, head+tail positional) are at ~0-2% recall at a 0.64% retention budget. Nothing static survives 5M tokens.
+2. **Granularity hierarchy matters more than the scorer.** Doc-level BM25 at an 8k budget beats flat-chunk BM25 at a 32k budget (.847 vs .734). Score at chunk level, select at document level, keep original order inside what you take.
+3. **Include the answer options/expanded query in the retrieval query** (+.04-.09 recall for flat BM25).
+4. **Selector cost is negligible**: ~50ms CPU on 13k chunks vs seconds-to-minutes of prefill saved. Even at 5M tokens the index build (one pass of tokenize+count) is ~10s and reusable across questions on the same context.
+5. A naive hybrid (bm25+bigram rank fusion) *hurt* (ties in the sparse bigram signal polluted ranks even after tie-averaging). Keep plain BM25 as the baseline to beat; add rerankers only against this number.
+
+## 3. Why this composes with the KV mapper (and what to watch)
+
+- **Positions are contiguous after assembly.** The selected window is reassembled as one new string (original order, `[...]` elision markers) and prefilled from position 0, so RoPE handling in `kvt` is untouched. We are not stitching KV segments from non-contiguous positions — that is a known-hard variant (position re-encoding), deliberately out of scope for v1.
+- The production quality arm (`m128+sink1`) and all mapper quality evidence applies unchanged: the mapper only ever sees a ≤32k prompt, which is exactly the regime where it has validated quality (QuALITY .703 / ContractNLI .687 at n=300 for 3B→72B).
+- **The selected window is cacheable.** Same (context, question) → same window → source-side prefix caching still works. For multi-question sessions on one context, the chunk index is built once; windows across questions will overlap heavily, which the existing exact-prefix transport can exploit later (segment reuse is phase 3).
+
+## 4. Risks and open questions
+
+| risk | status / mitigation |
+|---|---|
+| Lexical BM25 misses paraphrase-only questions | Measured ceiling: at 32k doc-level, 8-10% of gold docs still missed. Phase 2: embedding retrieval (bge/gte class model) + BM25 union, and query expansion by the source model (it's already loaded). |
+| Multi-hop / aggregation questions ("across all contracts...") need many docs | Budget split policy + per-doc caps; needs a dedicated eval (ContractNLI-style aggregate questions). Known external finding: LongBench-v2-hard questions are not solvable by retrieval alone. |
+| Recall ≠ answer correctness | `qa_check.py` measures answer accuracy: oracle-doc vs selected-window vs no-context arms with Qwen3-1.7B. The selected arm should track the oracle arm within noise. |
+| Token estimate (bytes/4) vs real tokenizer | Fine for selection budgets (±15%); the real prefill path tokenizes exactly and can trim the window tail. |
+| Chunk boundary cuts an answer | Doc-level selection sidesteps this for QuALITY-style tasks; flat mode keeps ±1 neighbor expansion. |
+| Elision markers confuse the model | Markers only appear between non-adjacent chunks; doc-level mode mostly emits whole docs. Ablate markers vs plain concatenation in phase 2. |
+
+## 5. Staged plan
+
+**Phase 1 — selection quality (done, this machine).**
+Prototype in `dynamic_harness/` (chunker, 6 selectors, budgeted order-preserving selection, doc-level two-stage mode), 5M-token recall benchmark with real QuALITY questions. Winner: **doc-level BM25, options-expanded query, 8-32k budget**.
+
+**Phase 2 — answer quality + better selectors (this machine, then analysis pod).**
+- `qa_check.py`: oracle vs selected vs none accuracy (Qwen3-1.7B, MPS) — running.
+- Add an embedding selector (small encoder, CPU/MPS) and measure the paraphrase gap; try BM25 ∪ embedding union under one budget.
+- Ablations: chunk size (200/400/800), top-k-per-doc, elision markers, budget sweep to find the quality knee.
+- Multi-hop stressor eval where the answer spans ≥2 docs.
+
+**Phase 3 — integrate with kvt on the GPU pod.**
+- `kvt dynamic-prefill` entry point: context file + question → select → A prefill → map → B decode, reusing `evaluate_benchmark`'s arm framework (new arm label, e.g. `A->B(dyn:bm25doc:16k)@rc-<hash>`).
+- Compare four arms on identical questions, paired CIs per repo rules: B-native on selected window (selection-only control), A→B mapped on selected window (full system), B-native full context where it fits (≤127k), question-only floor.
+- End-to-end TTFT accounting: selector + A-prefill + map + boundary vs native-B-on-full-context; extend the `ttft_scaling.py` protocol.
+- Session mode: build the chunk index once per context, reuse across questions; measure amortized cost.
+
+**Phase 4 — learned/KV-native upgrades (research, only if phase 3 gates pass).**
+- Query expansion by model A before selection (A is already resident).
+- Learned selector: distill relevance from B's attention on solved examples (the "DeltaNet selector" idea already named in `prepare_deepseek_longbench_compression.py`).
+- KV-level second stage: after mapping, SnapKV-style eviction inside the selected window for decode-memory savings (orthogonal, well-studied externally).
+- Non-contiguous KV segment reuse across questions (position re-encoding) — hard, keep last.
+
+## 6. How to reproduce
+
+```bash
+cd /Users/medha/Desktop/yc/kv_cache
+# 5M-token recall benchmark (CPU, ~1-3 min per arm set)
+research/kv-transfer/.venv/bin/python -m dynamic_harness.experiment \
+  --haystack-tokens 5000000 --budgets 8000 16000 32000 \
+  --selectors bm25 tfidf --questions 100 --include-options --doc-level \
+  --out dynamic_harness/results/recall_5m_doclevel.json
+
+# answer-quality check (MPS, Qwen3-1.7B)
+research/kv-transfer/.venv/bin/python -m dynamic_harness.qa_check \
+  --haystack-tokens 1000000 --budget 16000 --questions 40 \
+  --out dynamic_harness/results/qa_1m_b16k.json
+```

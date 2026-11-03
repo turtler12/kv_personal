@@ -1,0 +1,133 @@
+{
+  "haystack_est_tokens": 5003119,
+  "n_docs": 1654,
+  "n_chunks": 13069,
+  "chunk_tokens": 400,
+  "chunk_seconds": 0.060303499980363995,
+  "n_questions": 100,
+  "neighbor_expansion": 1,
+  "include_options": false,
+  "seed": 0,
+  "arms": [
+    {
+      "selector": "bm25",
+      "budget_tokens": 8000,
+      "mean_gold_token_recall": 0.5449706096634508,
+      "retrievable_at_50pct": 0.54,
+      "mean_selector_seconds": 0.02917492911044974,
+      "mean_retained_fraction": 0.001599070939783983
+    },
+    {
+      "selector": "bm25",
+      "budget_tokens": 16000,
+      "mean_gold_token_recall": 0.625558064476563,
+      "retrievable_at_50pct": 0.64,
+      "mean_selector_seconds": 0.015433525799890048,
+      "mean_retained_fraction": 0.003198141879567966
+    },
+    {
+      "selector": "bm25",
+      "budget_tokens": 32000,
+      "mean_gold_token_recall": 0.6975311313386857,
+      "retrievable_at_50pct": 0.72,
+      "mean_selector_seconds": 0.015395645828102716,
+      "mean_retained_fraction": 0.006396283759135932
+    },
+    {
+      "selector": "hybrid",
+      "budget_tokens": 8000,
+      "mean_gold_token_recall": 0.15440073596013712,
+      "retrievable_at_50pct": 0.14,
+      "mean_selector_seconds": 0.025787265402032064,
+      "mean_retained_fraction": 0.001599070939783983
+    },
+    {
+      "selector": "hybrid",
+      "budget_tokens": 16000,
+      "mean_gold_token_recall": 0.16172306959389796,
+      "retrievable_at_50pct": 0.14,
+      "mean_selector_seconds": 0.025431433789781296,
+      "mean_retained_fraction": 0.003198141879567966
+    },
+    {
+      "selector": "hybrid",
+      "budget_tokens": 32000,
+      "mean_gold_token_recall": 0.16172306959389796,
+      "retrievable_at_50pct": 0.14,
+      "mean_selector_seconds": 0.025541037112125197,
+      "mean_retained_fraction": 0.006396283759135932
+    },
+    {
+      "selector": "tfidf",
+      "budget_tokens": 8000,
+      "mean_gold_token_recall": 0.5562379747076737,
+      "retrievable_at_50pct": 0.56,
+      "mean_selector_seconds": 0.3970566445507575,
+      "mean_retained_fraction": 0.001599070939783983
+    },
+    {
+      "selector": "tfidf",
+      "budget_tokens": 16000,
+      "mean_gold_token_recall": 0.6217474963522718,
+      "retrievable_at_50pct": 0.63,
+      "mean_selector_seconds": 0.39843999622622506,
+      "mean_retained_fraction": 0.003198141879567966
+    },
+    {
+      "selector": "tfidf",
+      "budget_tokens": 32000,
+      "mean_gold_token_recall": 0.6639311431080778,
+      "retrievable_at_50pct": 0.68,
+      "mean_selector_seconds": 0.39932266129064375,
+      "mean_retained_fraction": 0.006396283759135932
+    },
+    {
+      "selector": "random",
+      "budget_tokens": 8000,
+      "mean_gold_token_recall": 0.00560930116022743,
+      "retrievable_at_50pct": 0.0,
+      "mean_selector_seconds": 0.0004760291799902916,
+      "mean_retained_fraction": 0.001599070939783983
+    },
+    {
+      "selector": "random",
+      "budget_tokens": 16000,
+      "mean_gold_token_recall": 0.006244743113675952,
+      "retrievable_at_50pct": 0.0,
+      "mean_selector_seconds": 0.0004809550300706178,
+      "mean_retained_fraction": 0.003198141879567966
+    },
+    {
+      "selector": "random",
+      "budget_tokens": 32000,
+      "mean_gold_token_recall": 0.011247814778188273,
+      "retrievable_at_50pct": 0.0,
+      "mean_selector_seconds": 0.0004773616575403139,
+      "mean_retained_fraction": 0.006396283759135932
+    },
+    {
+      "selector": "positional",
+      "budget_tokens": 8000,
+      "mean_gold_token_recall": 2.11118930330753e-05,
+      "retrievable_at_50pct": 0.0,
+      "mean_selector_seconds": 0.0016254845610819758,
+      "mean_retained_fraction": 0.001599070939783983
+    },
+    {
+      "selector": "positional",
+      "budget_tokens": 16000,
+      "mean_gold_token_recall": 2.11118930330753e-05,
+      "retrievable_at_50pct": 0.0,
+      "mean_selector_seconds": 0.0016328145674197004,
+      "mean_retained_fraction": 0.003198141879567966
+    },
+    {
+      "selector": "positional",
+      "budget_tokens": 32000,
+      "mean_gold_token_recall": 0.02,
+      "retrievable_at_50pct": 0.02,
+      "mean_selector_seconds": 0.0016269766661571338,
+      "mean_retained_fraction": 0.006396283759135932
+    }
+  ]
+}
