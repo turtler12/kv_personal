@@ -1,0 +1,285 @@
+{
+  "model": "Qwen/Qwen3-1.7B",
+  "device": "mps",
+  "budget": 8000,
+  "selector": "bm25",
+  "haystack_tokens": 1000000,
+  "n": 30,
+  "accuracy": {
+    "oracle": 0.5666666666666667,
+    "selected": 0.3333333333333333,
+    "none": 0.26666666666666666
+  },
+  "rows": [
+    {
+      "question": "Why does Jan have to go to Rathole?",
+      "gold": "C",
+      "selector_seconds": 0.34300395799800754,
+      "selected_est_tokens": 7857,
+      "oracle": "A",
+      "selected": "C",
+      "none": "B"
+    },
+    {
+      "question": "Why did Emerson end up with a crew consisting of two criminals and a desperate dad?",
+      "gold": "C",
+      "selector_seconds": 0.024130458012223244,
+      "selected_est_tokens": 7988,
+      "oracle": "C",
+      "selected": "D",
+      "none": "B"
+    },
+    {
+      "question": "Why does the narrator feel that Skippy will be the perfect partner for him?",
+      "gold": "A",
+      "selector_seconds": 0.021052207972388715,
+      "selected_est_tokens": 7986,
+      "oracle": "D",
+      "selected": "D",
+      "none": "C"
+    },
+    {
+      "question": "Why is Dameri\u2019s interest in horseback riding important?",
+      "gold": "A",
+      "selector_seconds": 0.017593582975678146,
+      "selected_est_tokens": 7858,
+      "oracle": "A",
+      "selected": "D",
+      "none": "D"
+    },
+    {
+      "question": "What do we learn of the relationship between Rice and Burnett?",
+      "gold": "C",
+      "selector_seconds": 0.007206415990367532,
+      "selected_est_tokens": 7955,
+      "oracle": "C",
+      "selected": "C",
+      "none": "C"
+    },
+    {
+      "question": "Why did Ranson take Captain Maxwell's weapon?",
+      "gold": "D",
+      "selector_seconds": 0.008647834009025246,
+      "selected_est_tokens": 7888,
+      "oracle": "C",
+      "selected": "C",
+      "none": "C"
+    },
+    {
+      "question": "Why did Grimm dislike Carlson?",
+      "gold": "D",
+      "selector_seconds": 0.019597334030549973,
+      "selected_est_tokens": 7976,
+      "oracle": "B",
+      "selected": "B",
+      "none": "D"
+    },
+    {
+      "question": "Why did Madison drive a Rolls?",
+      "gold": "A",
+      "selector_seconds": 0.019450832973234355,
+      "selected_est_tokens": 7951,
+      "oracle": "D",
+      "selected": "C",
+      "none": "C"
+    },
+    {
+      "question": "How did the auditioners know what to read on Saturday?",
+      "gold": "C",
+      "selector_seconds": 0.011152249993756413,
+      "selected_est_tokens": 7935,
+      "oracle": "C",
+      "selected": "C",
+      "none": "D"
+    },
+    {
+      "question": "In which scenarios did OA increase subscription retention? ",
+      "gold": "A",
+      "selector_seconds": 0.011040875047910959,
+      "selected_est_tokens": 7939,
+      "oracle": "A",
+      "selected": "A",
+      "none": "B"
+    },
+    {
+      "question": "Coworking spaces",
+      "gold": "D",
+      "selector_seconds": 0.013203084003180265,
+      "selected_est_tokens": 7943,
+      "oracle": "D",
+      "selected": "D",
+      "none": "D"
+    },
+    {
+      "question": "Was the warden in a dream instead of real life?",
+      "gold": "D",
+      "selector_seconds": 0.008025792019907385,
+      "selected_est_tokens": 7994,
+      "oracle": "C",
+      "selected": "C",
+      "none": "B"
+    },
+    {
+      "question": "Is the motive behind the propaganda that Martian Broadcasting uses to control the reddies on Mars similar to the motive behind the mysterious hypnotizing music that the terrestrials keep hearing, and why?",
+      "gold": "D",
+      "selector_seconds": 0.030760959023609757,
+      "selected_est_tokens": 7936,
+      "oracle": "D",
+      "selected": "D",
+      "none": "D"
+    },
+    {
+      "question": "How do people now feel about keeping all of their natural teeth?",
+      "gold": "B",
+      "selector_seconds": 0.017342999984975904,
+      "selected_est_tokens": 7864,
+      "oracle": "B",
+      "selected": "B",
+      "none": "D"
+    },
+    {
+      "question": "How is the beginning of Topsy-Turvy described?",
+      "gold": "B",
+      "selector_seconds": 0.007004333019722253,
+      "selected_est_tokens": 8000,
+      "oracle": "B",
+      "selected": "A",
+      "none": "B"
+    },
+    {
+      "question": "How was Farrell discouraged from interfering with the angers and squid?",
+      "gold": "A",
+      "selector_seconds": 0.017444583005271852,
+      "selected_est_tokens": 7855,
+      "oracle": "A",
+      "selected": "A",
+      "none": "D"
+    },
+    {
+      "question": "What is the relationship like between Four and Grampa?",
+      "gold": "B",
+      "selector_seconds": 0.013894833042286336,
+      "selected_est_tokens": 7989,
+      "oracle": "B",
+      "selected": "B",
+      "none": "D"
+    },
+    {
+      "question": "Why might a person not be the hugest fan of Captain?",
+      "gold": "B",
+      "selector_seconds": 0.02153858297970146,
+      "selected_est_tokens": 7921,
+      "oracle": "B",
+      "selected": "C",
+      "none": "B"
+    },
+    {
+      "question": "Why does the Skipper stop abruptly after he says \"when you're running a blockade\"?",
+      "gold": "D",
+      "selector_seconds": 0.022518749989103526,
+      "selected_est_tokens": 7978,
+      "oracle": "D",
+      "selected": "A",
+      "none": "B"
+    },
+    {
+      "question": "Why didn't the main character use his gun to fix the problem with the locals?",
+      "gold": "C",
+      "selector_seconds": 0.024374290951527655,
+      "selected_est_tokens": 7939,
+      "oracle": "A",
+      "selected": "A",
+      "none": "B"
+    },
+    {
+      "question": "What was the main reason for hydrogen being substituted for helium?",
+      "gold": "D",
+      "selector_seconds": 0.017080125049687922,
+      "selected_est_tokens": 7998,
+      "oracle": "C",
+      "selected": "A",
+      "none": "C"
+    },
+    {
+      "question": "Which president's staffers did not help explain how adultery could be possible?",
+      "gold": "B",
+      "selector_seconds": 0.006920834013726562,
+      "selected_est_tokens": 7960,
+      "oracle": "B",
+      "selected": "A",
+      "none": "B"
+    },
+    {
+      "question": "What is one potential benefit of having a national internet that is not globally accessible?",
+      "gold": "C",
+      "selector_seconds": 0.01631541596725583,
+      "selected_est_tokens": 7979,
+      "oracle": "C",
+      "selected": "C",
+      "none": "B"
+    },
+    {
+      "question": "Why didn't he just take the express elevator when the local did not arrive?",
+      "gold": "C",
+      "selector_seconds": 0.01415787503356114,
+      "selected_est_tokens": 7848,
+      "oracle": "D",
+      "selected": "B",
+      "none": "D"
+    },
+    {
+      "question": "About how many years will it take from the first testing of maglev to the completion of the Chuo Shinkansen?",
+      "gold": "A",
+      "selector_seconds": 0.014441374980378896,
+      "selected_est_tokens": 8000,
+      "oracle": "B",
+      "selected": "B",
+      "none": "B"
+    },
+    {
+      "question": "Given the information in the article, is Granite City likely making false insurance claims, and why?",
+      "gold": "D",
+      "selector_seconds": 0.015579207974951714,
+      "selected_est_tokens": 7951,
+      "oracle": "C",
+      "selected": "C",
+      "none": "C"
+    },
+    {
+      "question": "What is the most powerful weapon any of the characters in the story have for combat?",
+      "gold": "C",
+      "selector_seconds": 0.015992000000551343,
+      "selected_est_tokens": 7994,
+      "oracle": "C",
+      "selected": "B",
+      "none": "B"
+    },
+    {
+      "question": "How would Asa's decision on where to become a changeling been affected if the pay range to work as a muck man on Jordan's Planet was not as high as it was originally listed in the article?",
+      "gold": "B",
+      "selector_seconds": 0.03477899997960776,
+      "selected_est_tokens": 7867,
+      "oracle": "D",
+      "selected": "D",
+      "none": "C"
+    },
+    {
+      "question": "Does the author think that Mr. Death: The Rise and Fall of Fred D. Leuchter, Jr. is a good documentary?",
+      "gold": "A",
+      "selector_seconds": 0.022366832999978215,
+      "selected_est_tokens": 7877,
+      "oracle": "C",
+      "selected": "C",
+      "none": "C"
+    },
+    {
+      "question": "Why does Jack say his wife watches him all the time when he is in space?",
+      "gold": "D",
+      "selector_seconds": 0.026267874985933304,
+      "selected_est_tokens": 7911,
+      "oracle": "D",
+      "selected": "B",
+      "none": "D"
+    }
+  ]
+}

@@ -53,13 +53,25 @@ def build_prompt(context: str | None, question: str, options: list[str]) -> str:
 
 
 @torch.no_grad()
-def answer_letter(model, tok, prompt: str, device: str) -> str:
-    """Score each option letter at the next position (no sampling noise)."""
-    ids = tok(prompt, return_tensors="pt", truncation=True, max_length=30000).to(device)
+def answer_letter(model, tok, context: str | None, question: str, options: list[str],
+                  device: str, max_length: int = 30000) -> str:
+    """Score each option letter at the next position (no sampling noise).
+
+    The context is trimmed to fit; the question/options/answer cue are never cut.
+    """
+    tail = build_prompt(None, question, options)
+    tail_ids = tok(tail, return_tensors="pt").input_ids
+    budget = max_length - tail_ids.shape[1] - 8
+    if context is not None and budget > 0:
+        ctx_ids = tok(f"Document:\n{context}\n\n", return_tensors="pt",
+                      truncation=True, max_length=budget).input_ids
+        ids = torch.cat([ctx_ids, tail_ids], dim=1).to(device)
+    else:
+        ids = tail_ids.to(device)
     try:
-        out = model(**ids, logits_to_keep=1)  # avoid materializing seq_len x vocab
+        out = model(input_ids=ids, logits_to_keep=1)  # avoid materializing seq_len x vocab
     except TypeError:
-        out = model(**ids, num_logits_to_keep=1)
+        out = model(input_ids=ids, num_logits_to_keep=1)
     logits = out.logits[0, -1]
     letter_ids = [tok.encode(" " + l, add_special_tokens=False)[-1] for l in LETTERS]
     scores = [logits[i].item() for i in letter_ids]
@@ -76,6 +88,8 @@ def main() -> None:
     ap.add_argument("--chunk-tokens", type=int, default=400)
     ap.add_argument("--neighbor-expansion", type=int, default=1)
     ap.add_argument("--doc-level", action="store_true")
+    ap.add_argument("--max-length", type=int, default=30000,
+                    help="hard token cap per forward (MPS is slow past ~8k)")
     ap.add_argument("--include-options", action="store_true", default=True)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", type=str, default=None)
@@ -116,7 +130,8 @@ def main() -> None:
         row = {"question": q["question"], "gold": gold_letter, "selector_seconds": sel_s,
                "selected_est_tokens": res.selected_tokens}
         for arm, ctx in arms.items():
-            pred = answer_letter(model, tok, build_prompt(ctx, q["question"], q["options"]), device)
+            pred = answer_letter(model, tok, ctx, q["question"], q["options"],
+                                 device, max_length=args.max_length)
             row[arm] = pred
             correct[arm] += pred == gold_letter
         rows.append(row)

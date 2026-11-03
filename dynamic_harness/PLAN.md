@@ -1,6 +1,6 @@
 # Dynamic prefill harness: findings and plan
 
-**Date:** 2026-11-02. **Status:** prototype validated on retrieval recall at 5M est. tokens; QA quality check in progress on this Mac (MPS).
+**Date:** 2026-11-02. **Status:** prototype validated on retrieval recall at 5M est. tokens and on answer quality at 1M tokens (MPS, Qwen3-1.7B).
 
 ## 1. What this is
 
@@ -50,6 +50,20 @@ Haystack: 1,654 docs, ~5.0M est. tokens (QuALITY gold articles interleaved in Co
 4. **Selector cost is negligible**: ~50ms CPU on 13k chunks vs seconds-to-minutes of prefill saved. Even at 5M tokens the index build (one pass of tokenize+count) is ~10s and reusable across questions on the same context.
 5. A naive hybrid (bm25+bigram rank fusion) *hurt* (ties in the sparse bigram signal polluted ranks even after tie-averaging). Keep plain BM25 as the baseline to beat; add rerankers only against this number.
 
+### Answer quality (1M-token haystack, Qwen3-1.7B on MPS, 30 QuALITY questions)
+
+Arms answer the same letter-scored multiple-choice question: **oracle** = gold article only, **selected** = doc-level BM25 selection from the full 1M haystack (6k budget, 8k forward cap), **none** = question+options only. File: `dynamic_harness/results/qa_1m_b6k_doclevel.json`.
+
+| arm | accuracy |
+|---|---:|
+| oracle (gold doc) | .600 |
+| **selected (6k from 1M)** | **.467** |
+| none (floor) | .267 |
+
+Paired: selection agrees with the oracle on 21/30; oracle-only wins 5, selection-only 1. The residual gap has two known causes: (a) the 6k budget truncates gold docs up to 8.5k tokens, and (b) ~10% of questions never retrieve the gold doc (the lexical-selector ceiling). Both are addressable (bigger budget on GPU, embedding selector). n=30 is a smoke test, not a verdict; the GPU-pod phase-3 eval uses the repo's paired-CI protocol at n>=300.
+
+An earlier buggy run (`qa_1m_b8k_doclevel.json`, selected=.333) truncated the QUESTION tail off long prompts; `answer_letter` now always preserves the question/options and trims only the context. Keep for provenance, do not cite.
+
 ## 3. Why this composes with the KV mapper (and what to watch)
 
 - **Positions are contiguous after assembly.** The selected window is reassembled as one new string (original order, `[...]` elision markers) and prefilled from position 0, so RoPE handling in `kvt` is untouched. We are not stitching KV segments from non-contiguous positions — that is a known-hard variant (position re-encoding), deliberately out of scope for v1.
@@ -62,7 +76,7 @@ Haystack: 1,654 docs, ~5.0M est. tokens (QuALITY gold articles interleaved in Co
 |---|---|
 | Lexical BM25 misses paraphrase-only questions | Measured ceiling: at 32k doc-level, 8-10% of gold docs still missed. Phase 2: embedding retrieval (bge/gte class model) + BM25 union, and query expansion by the source model (it's already loaded). |
 | Multi-hop / aggregation questions ("across all contracts...") need many docs | Budget split policy + per-doc caps; needs a dedicated eval (ContractNLI-style aggregate questions). Known external finding: LongBench-v2-hard questions are not solvable by retrieval alone. |
-| Recall ≠ answer correctness | `qa_check.py` measures answer accuracy: oracle-doc vs selected-window vs no-context arms with Qwen3-1.7B. The selected arm should track the oracle arm within noise. |
+| Recall ≠ answer correctness | Measured (n=30, MPS): selected .467 vs oracle .600 vs floor .267; paired disagreements 5:1 for oracle, driven by budget < doc size and lexical misses. |
 | Token estimate (bytes/4) vs real tokenizer | Fine for selection budgets (±15%); the real prefill path tokenizes exactly and can trim the window tail. |
 | Chunk boundary cuts an answer | Doc-level selection sidesteps this for QuALITY-style tasks; flat mode keeps ±1 neighbor expansion. |
 | Elision markers confuse the model | Markers only appear between non-adjacent chunks; doc-level mode mostly emits whole docs. Ablate markers vs plain concatenation in phase 2. |
@@ -73,7 +87,7 @@ Haystack: 1,654 docs, ~5.0M est. tokens (QuALITY gold articles interleaved in Co
 Prototype in `dynamic_harness/` (chunker, 6 selectors, budgeted order-preserving selection, doc-level two-stage mode), 5M-token recall benchmark with real QuALITY questions. Winner: **doc-level BM25, options-expanded query, 8-32k budget**.
 
 **Phase 2 — answer quality + better selectors (this machine, then analysis pod).**
-- `qa_check.py`: oracle vs selected vs none accuracy (Qwen3-1.7B, MPS) — running.
+- `qa_check.py`: oracle vs selected vs none accuracy — done at n=30 (see above); rerun at n>=150 with a 16k budget on the analysis pod where forwards are cheap.
 - Add an embedding selector (small encoder, CPU/MPS) and measure the paraphrase gap; try BM25 ∪ embedding union under one budget.
 - Ablations: chunk size (200/400/800), top-k-per-doc, elision markers, budget sweep to find the quality knee.
 - Multi-hop stressor eval where the answer spans ≥2 docs.
@@ -100,8 +114,8 @@ research/kv-transfer/.venv/bin/python -m dynamic_harness.experiment \
   --selectors bm25 tfidf --questions 100 --include-options --doc-level \
   --out dynamic_harness/results/recall_5m_doclevel.json
 
-# answer-quality check (MPS, Qwen3-1.7B)
+# answer-quality check (MPS, Qwen3-1.7B; cap forwards at 8k, MPS is slow beyond)
 research/kv-transfer/.venv/bin/python -m dynamic_harness.qa_check \
-  --haystack-tokens 1000000 --budget 16000 --questions 40 \
-  --out dynamic_harness/results/qa_1m_b16k.json
+  --haystack-tokens 1000000 --budget 6000 --max-length 8192 --questions 30 \
+  --doc-level --out dynamic_harness/results/qa_1m_b6k_doclevel.json
 ```
