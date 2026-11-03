@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import glob
 import json
+import os
 import random
 import time
 from collections import defaultdict
@@ -31,13 +32,14 @@ from .chunking import chunk_documents, est_tokens
 from .harness import select, select_doc_level
 from .selectors import SELECTORS
 
-TASKDATA = Path.home() / ".cache/huggingface/kvt-raw/taskdata"
+HF_HOME = Path(os.environ.get("HF_HOME", Path.home() / ".cache/huggingface"))
+TASKDATA = HF_HOME / "kvt-raw/taskdata"
 
 
 def load_quality_questions() -> list[dict]:
     import pandas as pd
 
-    pattern = str(Path.home() / ".cache/huggingface/hub/datasets--tasksource--QuALITY/snapshots/*/data/validation-*.parquet")
+    pattern = str(HF_HOME / "hub/datasets--tasksource--QuALITY/snapshots/*/data/validation-*.parquet")
     df = pd.read_parquet(glob.glob(pattern)[0])
     rows = []
     for _, r in df.iterrows():
