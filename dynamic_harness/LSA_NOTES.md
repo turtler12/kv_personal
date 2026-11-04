@@ -89,6 +89,43 @@ Same harness, same 3B->72B production mapper, n=25, 16k windows from 2M tokens
   our H100s, section 1) + precomputed index maps. What we validated here is
   the thing kernels cannot change: **the numerics compose**.
 
+## 3c. Cross-pair replication (2026-11-04, parallel lanes on 3 pods)
+
+The same `lsa_probe --indexer flat` protocol (n=25 letter-scored QuALITY
+questions, 16k harness windows from a 2M-token haystack, sink128/win1024/
+top_p16/bucket128 flat indexer, m128+sink1 mapped arms) across four pairs:
+
+| pair | mapper | mapped dense | **mapped sparse** | native B | floor | agree | kdev |
+|---|---|---:|---:|---:|---:|---:|---:|
+| qwen3 1.7B→8B | task:quality KVLingo | .68 | **.68** | .64 | .36 | 24/25 | 6.6% |
+| q25 3B→72B | G2n8-XL (prod) | .56 | **.60** | .72 | .36 | 24/25 | 7.0% |
+| q25 7B→72B | fineweb k4 | .48 | **.48** | .72 | .36 | 23/25 | 6.3% |
+| glm4.7-flash self-pair (MLA) | direct reuse | .67 | **.60** | .53† | .27 | 9/15 | 30%‡ |
+
+† the GLM "native" arm ran without the mapped arms' sink/window controls, hence below mapped.
+‡ MLA latent rel-Frobenius (not GQA key-space): the compressed 512-d latent amplifies
+sparse-read perturbation ~4× vs GQA pairs, and agreement drops to 9/15 — the first
+architecture-dependent sensitivity we have measured for LSA-under-transfer.
+
+**Replication verdict: the composition result holds on every pair tested,
+with one architecture caveat.**
+Sparse-source mapped accuracy equals or exceeds dense-source mapped accuracy on
+all three Qwen GQA pairs (Δ = .00, +.04, .00), with 23-24/25 answer agreement at
+6-7% key deviation. On 1.7B→8B the mapped arms even beat the native receiver
+(.68 vs .64) - the task-matched mapper is that strong on QuALITY windows.
+The 7B→72B mapper (fineweb-generic, k=4) is the weakest absolute mapper
+(.48 vs .72 native) but sparsity STILL costs nothing on top - the mapper's own
+window-distribution gap, not LSA, is the bottleneck everywhere.
+On the MLA architecture (GLM-4.7-Flash self-pair) sparsity costs ≈.07 acc at
+30% latent deviation: **LSA-under-transfer is architecture-sensitive - GQA
+robust, MLA borderline** - the distilled (not training-free) indexer is likely
+required for MLA pairs.
+
+Known fleet constraint: the true GLM-4.7-Flash→GLM-5.3 pair cannot run here -
+GLM-5.3 is 753GB FP8 (lily config: needs 8×H200/7×B200); our largest pod is
+8×H100 = 640GB. The lily-format map (`646d01f28a2fd5a7`, R2) is downloaded and
+compatible-checked; the pair is ready to run the day bigger hardware exists.
+
 ## 4. What this means for the dynamic harness
 
 1. **Adopt nothing at ≤16k windows** — LSA costs time there and our windows are 16k.
