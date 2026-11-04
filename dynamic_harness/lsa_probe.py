@@ -39,6 +39,7 @@ from kvt.registry import load_model
 from .chunking import chunk_documents, est_tokens
 from .experiment import build_haystack
 from .harness import select_doc_level
+from . import lsa_flat
 
 LETTERS = "ABCD"
 
@@ -136,6 +137,8 @@ def main() -> None:
     ap.add_argument("--topk", type=int, default=2048)
     ap.add_argument("--native-window", type=int, default=128)
     ap.add_argument("--native-sink", type=int, default=1)
+    ap.add_argument("--indexer", choices=["oracle", "flat"], default="oracle",
+                    help="oracle = true-score topk; flat = real PCA+kmeans bucketed LSA")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--source-device", default="cuda:0")
     ap.add_argument("--target-device", default="cuda:1")
@@ -151,7 +154,12 @@ def main() -> None:
     tid = args.target_device.split(",")[0]
     artifact = load_mapper_artifact(args.mapper, device=tid)
     srope, trope = QwenRotaryAdapter(A), QwenRotaryAdapter(B)
-    register_sparse(A)  # A now routes through our fn; dense unless _SPARSE["enabled"]
+    if args.indexer == "flat":
+        lsa_flat.register(A)
+        sparse_cfg = lsa_flat.CFG
+    else:
+        register_sparse(A)
+        sparse_cfg = _SPARSE
     letter_ids = [tok.encode(" " + l, add_special_tokens=False)[-1] for l in LETTERS]
 
     docs, questions = build_haystack(args.haystack_tokens, seed=args.seed)
@@ -207,18 +215,18 @@ def main() -> None:
 
         with torch.inference_mode():
             # dense source prefill
-            _SPARSE["enabled"] = False
+            sparse_cfg["enabled"] = False
             t0 = time.perf_counter()
             dense_cache = arm_mod.native_prefix_cache(A, ids_a)
             torch.cuda.synchronize()
             row["t_dense_prefill"] = time.perf_counter() - t0
             # sparse source prefill (LSA-style read)
-            _SPARSE["enabled"] = True
+            sparse_cfg["enabled"] = True
             t0 = time.perf_counter()
             sparse_cache = arm_mod.native_prefix_cache(A, ids_a)
             torch.cuda.synchronize()
             row["t_sparse_prefill"] = time.perf_counter() - t0
-            _SPARSE["enabled"] = False
+            sparse_cfg["enabled"] = False
 
             row["cache_deviation"] = cache_deviation(dense_cache, sparse_cache)
             devs.append(row["cache_deviation"]["key_rel_frob_mean"])
@@ -248,7 +256,9 @@ def main() -> None:
     summary = {
         "accuracy": {k: c / nq for k, c in correct.items()},
         "mean_key_rel_frob": sum(devs) / len(devs),
-        "sparse": {k: _SPARSE[k] for k in ("sink", "window", "topk")},
+        "indexer": args.indexer,
+        "sparse": ({k: _SPARSE[k] for k in ("sink", "window", "topk")} if args.indexer == "oracle"
+                   else {k: lsa_flat.CFG[k] for k in ("sink", "window", "top_p", "bucket_size", "latent_dim")}),
         "n": nq, "budget": args.budget,
         "prefill": args.prefill, "decode": args.decode, "mapper": args.mapper,
     }

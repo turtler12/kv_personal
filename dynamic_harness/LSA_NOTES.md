@@ -55,6 +55,40 @@ the production G2n8-XL mapper (n=25, 16k dynamic-harness windows from a 2M hayst
   perturbation from sparse prefill (~2%) is far below the mapper's own error
   budget. LSA on the source model composes with KV transfer.
 
+## 3b. Full D-LSA (flat, training-free) implemented end to end (2026-11-04)
+
+Beyond the oracle probe, `lsa_flat.py` implements the paper's actual flat
+design as a transformers attention hook on the source model - latent index
+space (per-head PCA of the sequence's own keys, GQA-collapsed queries, the
+paper's training-free "pca-step0" variant), bucketed keys (spherical k-means
+in the latent, documented stand-in for Ward), and the bucket-scored read:
+queries score CENTROIDS (linear in T), open top-p buckets, attend over
+selection + sink + window only (gather-based, bounded keys/query).
+CPU-tested: full-coverage == dense, early rows exact, finite (4 tests).
+
+Same harness, same 3B->72B production mapper, n=25, 16k windows from 2M tokens
+(`results/lsa_flat_probe_72b_b16k.json`):
+
+| arm | acc |
+|---|---:|
+| native 72B on window | .72 |
+| mapped, dense source | .56 |
+| **mapped, REAL LSA-flat source** | **.60** |
+| floor | .36 |
+
+- Sparse-dense agreement 24/25, mean K deviation **7.0%** - 4x the oracle
+  indexer's 1.8%, and the mapped answers *still* match (the .60 vs .56 gap is
+  n=25 noise; the point is no degradation).
+- **The entire 3-stage pipeline ran end to end with the real clustered
+  indexer**: 5M-haystack selection -> LSA-flat 3B prefill -> trained mapper ->
+  sink1+m128 -> 72B answers. Quality holds at every stage boundary.
+- Speed of THIS implementation is not the claim: a per-(layer,head) Python
+  loop with on-the-fly PCA+k-means costs ~23s vs 0.3s dense at 16k
+  (`results/lsa_speed.json`). The selection itself is linear in T by
+  construction; the fast path is their CuTeDSL kernels (verified passing on
+  our H100s, section 1) + precomputed index maps. What we validated here is
+  the thing kernels cannot change: **the numerics compose**.
+
 ## 4. What this means for the dynamic harness
 
 1. **Adopt nothing at ≤16k windows** — LSA costs time there and our windows are 16k.
