@@ -101,6 +101,38 @@ Timing @16k (mean/question; note the 5M context does not fit ANY native prefill 
 
 **Quality cliff at 32k on 3B→72B (rerun):** mapped acc fell to .36 (= floor) at a 32k budget while dyn_native held .68. The s16 mapper degrades hard when the assembled window approaches/exceeds its 32k training length (prompt = 30k+ window + question tail). At 16k the same run held mapped .52 / native .72 / oracle .80. Keep dynamic windows ≤16k for this mapper, or fit a longer-context window-matched mapper.
 
+### Multi-dataset benchmark (2026-11-03, `gpu_multibench.py`, n=100/benchmark)
+
+Byte-exact kvt lettered rows for the five canonical long-QA benchmarks, every benchmark document buried in ONE shared ~5.0M-est-token haystack (1,143 docs: all benchmarks' docs + ContractNLI taskdata filler, shuffled). Same four arms; question tail is the retrieval query. Raw: `results/multibench_5m_b16k.json`, `results/multibench72b_5m_b16k.json`.
+
+**Qwen2.5 3B→72B** (production G2n8-XL mapper, m128+sink1, 16k budget):
+
+| benchmark | n | recall | mapped | native-on-window | oracle | floor | dynTTFT | natTTFT |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| quality_d50q10 | 100 | .87 | .60 | .86 | .87 | .47 | 1.3s | 4.4s |
+| longhealth_test | 100 | .94 | .55 | .87 | .89 | .55 | 1.4s | 5.1s |
+| bamboo_paperqa_16k | 84 | .95 | **.76** | .86 | .86 | .69 | 1.3s | 4.4s |
+| longbench2_28k | 97 | .71 | .38 | .49 | .50 | .34 | 1.4s | 4.6s |
+| contractnli_d50q10 | 100 | **.00** | .52 | .59 | .76 | .52 | 1.2s | 4.1s |
+
+**Qwen3 1.7B→8B** (task:quality KVLingo mapper, 16k budget):
+
+| benchmark | n | recall | mapped | native-on-window | oracle | floor |
+|---|---:|---:|---:|---:|---:|---:|
+| quality_d50q10 | 100 | .87 | .57 | .69 | .75 | .47 |
+| longhealth_test | 100 | .94 | .48 | .79 | .82 | .50 |
+| bamboo_paperqa_16k | 84 | .95 | .68 | .82 | .87 | .66 |
+| longbench2_28k | 97 | .71 | .40 | .47 | .44 | .38 |
+| contractnli_d50q10 | 100 | .00 | .42 | .43 | .62 | .48 |
+
+**What the spread shows:**
+
+1. **Selection generalizes across domains.** Fiction (QuALITY .87), medical records (LongHealth .94), scientific papers (BAMBOO .95), mixed LongBench-v2 (.71): recall stays high, and dyn_native tracks oracle within .00-.03 on the 72B for four of five benchmarks. Selector stays 70-130ms on an 11,962-chunk haystack.
+2. **One real selection failure mode found: homogeneous corpora.** ContractNLI recall is .00 — the question tail is a generic NDA hypothesis ("Receiving Party may share Confidential Information...") and the haystack contains *hundreds of other NDAs* (the filler pool is ContractNLI itself), so BM25 cannot name the right contract. Nothing about the question identifies its document. This is the strongest argument for phase-2: (a) session mode where the user names the target doc, (b) embedding/entity selectors, (c) doc-id conditioning. Note dyn_native still scores .59 on the 72B *with the wrong contracts in context* — generic NDA knowledge, not retrieval.
+3. **LongBench-v2 28k documents overflow a 16k budget by construction** (single docs are 16-28k tokens): recall .71 is partial-document coverage, and even oracle is weak (.50/.44 vs .35 majority) — these questions are hard with the full document. The harness needs the 32k budget here, which currently trips the 72B mapper's context cliff: budget must stay below mapper training length.
+4. **Mapper gap is task-dependent.** On the 72B: BAMBOO −.10, QuALITY/ContractNLI −.26/−.07, but LongHealth −.32 (mapped barely above floor). Structured medical records appear farthest from the mapper's training distribution. The window-matched mapper fit (`task:dynwindow`) is the single highest-leverage next experiment, and the per-benchmark spread here is exactly the training-corpus recipe for it.
+5. **TTFT advantage is uniform on the big pair:** 3.3-3.7× across all five benchmarks (1.2-1.4s vs 4.1-5.1s), independent of domain.
+
 **Reading of the results:**
 
 1. **The harness itself works at 5M tokens on the flagship pair:** 3B→72B mapped answers reach .63 vs a .45 floor and .83 oracle, and selection costs 80ms. dyn_native .77 vs oracle .83 confirms phase-1: selection loses little (−.06, within n=60 noise).
