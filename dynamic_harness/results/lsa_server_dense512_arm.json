@@ -1,0 +1,20 @@
+[
+  {
+    "ttft_s": 14.789187616668642,
+    "total_s": 14.865904364734888,
+    "output": "\n\n74926",
+    "needle_found": true,
+    "context_target": 262144,
+    "depth": 0.5,
+    "arm": "dense512"
+  },
+  {
+    "ttft_s": 20.600583248771727,
+    "total_s": 20.68229398690164,
+    "output": "\n\n74926",
+    "needle_found": true,
+    "context_target": 393216,
+    "depth": 0.5,
+    "arm": "dense512"
+  }
+]

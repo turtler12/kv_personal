@@ -1,0 +1,56 @@
+[
+  {
+    "ttft_s": 1.2853994155302644,
+    "total_s": 1.3533801548182964,
+    "output": "\n\n74926",
+    "needle_found": true,
+    "context_target": 32768,
+    "depth": 0.25,
+    "arm": "dense"
+  },
+  {
+    "ttft_s": 1.2537795333191752,
+    "total_s": 1.3221367951482534,
+    "output": "\n\n74926",
+    "needle_found": true,
+    "context_target": 32768,
+    "depth": 0.75,
+    "arm": "dense"
+  },
+  {
+    "ttft_s": 2.408937602303922,
+    "total_s": 2.4779678285121918,
+    "output": "\n\n74926",
+    "needle_found": true,
+    "context_target": 65536,
+    "depth": 0.25,
+    "arm": "dense"
+  },
+  {
+    "ttft_s": 1.8527759918943048,
+    "total_s": 1.9220639411360025,
+    "output": "\n\n74926",
+    "needle_found": true,
+    "context_target": 65536,
+    "depth": 0.75,
+    "arm": "dense"
+  },
+  {
+    "ttft_s": 5.231157896108925,
+    "total_s": 5.302462203428149,
+    "output": "\n\n74926",
+    "needle_found": true,
+    "context_target": 131072,
+    "depth": 0.25,
+    "arm": "dense"
+  },
+  {
+    "ttft_s": 4.398847631178796,
+    "total_s": 4.469765613786876,
+    "output": "\n\n74926",
+    "needle_found": true,
+    "context_target": 131072,
+    "depth": 0.75,
+    "arm": "dense"
+  }
+]

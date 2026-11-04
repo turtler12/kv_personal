@@ -1,0 +1,74 @@
+[
+  {
+    "ttft_s": 5.3411634443327785,
+    "total_s": 5.420563328079879,
+    "output": "\n\n74926",
+    "needle_found": true,
+    "context_target": 32768,
+    "depth": 0.25,
+    "arm": "lsa"
+  },
+  {
+    "ttft_s": 1.87922631110996,
+    "total_s": 1.9603760400786996,
+    "output": "\n\n74926",
+    "needle_found": true,
+    "context_target": 32768,
+    "depth": 0.75,
+    "arm": "lsa"
+  },
+  {
+    "ttft_s": 3.8351167934015393,
+    "total_s": 3.9134839279577136,
+    "output": "\n\n74926",
+    "needle_found": true,
+    "context_target": 65536,
+    "depth": 0.25,
+    "arm": "lsa"
+  },
+  {
+    "ttft_s": 2.6168412202969193,
+    "total_s": 2.6955686705186963,
+    "output": "\n\n74926",
+    "needle_found": true,
+    "context_target": 65536,
+    "depth": 0.75,
+    "arm": "lsa"
+  },
+  {
+    "ttft_s": 6.511666743084788,
+    "total_s": 6.589667942374945,
+    "output": "\n\n74926",
+    "needle_found": true,
+    "context_target": 131072,
+    "depth": 0.25,
+    "arm": "lsa"
+  },
+  {
+    "ttft_s": 5.38017710018903,
+    "total_s": 5.4588507087901235,
+    "output": "\n\n74926",
+    "needle_found": true,
+    "context_target": 131072,
+    "depth": 0.75,
+    "arm": "lsa"
+  },
+  {
+    "ttft_s": 0.7548229908570647,
+    "total_s": 0.7553538447245955,
+    "output": "",
+    "needle_found": false,
+    "context_target": 262144,
+    "depth": 0.25,
+    "arm": "lsa"
+  },
+  {
+    "ttft_s": 0.7199531691148877,
+    "total_s": 0.720419985242188,
+    "output": "",
+    "needle_found": false,
+    "context_target": 262144,
+    "depth": 0.75,
+    "arm": "lsa"
+  }
+]

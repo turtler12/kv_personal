@@ -1,0 +1,20 @@
+[
+  {
+    "ttft_s": 16.53487117867917,
+    "total_s": 16.61365535389632,
+    "output": "\n\n74926",
+    "needle_found": true,
+    "context_target": 262144,
+    "depth": 0.5,
+    "arm": "lsa512"
+  },
+  {
+    "ttft_s": 19.68696665763855,
+    "total_s": 19.757362210191786,
+    "output": "\n\n74926",
+    "needle_found": true,
+    "context_target": 393216,
+    "depth": 0.5,
+    "arm": "lsa512"
+  }
+]
