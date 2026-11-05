@@ -167,6 +167,31 @@ not enough:**
    hits every head simultaneously - per-head selection at prefill time is an
    untested lever that needs no training at all.
 
+**Iteration 2 - bucket-budget sweep (offline on captured targets, then live):**
+offline bucket-recall on held-out capture showed the dominant knob is top_p
+(buckets opened per query), not the projection: at top_p=16 the keep-set holds
+only 3-27% of the true top-2048 keys on the weakest layers; at top_p=64 it
+reaches .73-.78, with the distilled maps beating PCA at EVERY operating point
+(up to +.22 at layer 42). Live probe at top_p=64 + distilled maps
+(`results/lsa_flat_probe_glm47flash_distilled_p64_b16k.json`):
+
+| config | sparse acc | agree | latent dev |
+|---|---:|---:|---:|
+| PCA, p16 | .60 | 9/15 | 30.1% |
+| distilled, p16 | .47 | 12/15 | 29.3% |
+| distilled, p64 | .40 | 10/15 | **19.2%** |
+
+The cache got much closer to dense (30% → 19%) - and answers did NOT follow
+(all three configs sit within 2-3 flips of each other at n=15, where one flip
+is .067). **Final MLA verdict for this campaign: the MLA latent's answer
+behavior is not a monotonic function of cache deviation at these budgets -
+agreement stays in the 60-80% band whatever we do training-free-adjacent,
+versus 92-96% on every GQA pair.** The GQA/MLA architecture split is the
+durable finding; cheap distillation moves intrinsic metrics, not answers.
+What would settle it: the full-strength distillation (much more data, the
+serving latent width, Ward clustering) or per-head selection - both are
+beyond a few-hour budget and documented as the next experiments.
+
 ## 4. What this means for the dynamic harness
 
 1. **Adopt nothing at ≤16k windows** — LSA costs time there and our windows are 16k.
