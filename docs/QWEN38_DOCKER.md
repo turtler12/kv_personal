@@ -1,6 +1,8 @@
 # Qwen3.8-27B prefill container
 
-This setup packages Lily's `lily` branch for the canonical Qwen3.5-4B to Qwen3.8-27B KV-transfer path. It keeps the production choices already present in that branch:
+This setup packages Lily's `lily` branch for the canonical Qwen3.5-4B to Qwen3.8-27B KV-transfer path. The original request did not name a source model, benchmark pipeline, or deployment GPU, so this setup explicitly assumes Lily's `qwen3.5-4b__qwen3.8-27b` pair, the `reason4-qwen3.5-4b-q38` pipeline, and an H200-class Linux host. Change the pair or pipeline config if a different meaning of “Qwen3.8-27B prefill optimization” was intended.
+
+It keeps the production choices already present in that branch:
 
 - pinned `Qwen/Qwen3.8-27B` revision and the `qwen3_5` hybrid adapter
 - 8,192-token source prefill chunks from the pair config
@@ -15,6 +17,8 @@ The separate `vq35` vLLM receiver branch was reviewed but is intentionally not i
 Run this image on a Linux x86_64 NVIDIA host. A practical pair run needs the Qwen3.8-27B receiver, the Qwen3.5-4B source, mapped state, and long-context headroom. Use at least two H200-class GPUs or an equivalent planner-approved layout. macOS can edit the configuration but cannot run the CUDA workload.
 
 The host needs Docker Engine, Docker Compose v2, NVIDIA Container Toolkit, and enough `/dev/shm` capacity for model weights and mapped prefixes. The compose file uses host IPC so `/dev/shm` comes from the host.
+
+The real project planner was exercised with the R2-restored reason4 inputs and `--gpus 2x141`. It resolved successfully to 36 steps on two 141 GB GPUs, including one fit, four mapped evaluations, four source-native evaluations, seven OpenRouter receiver-native evaluations, and the dependent scoring and plotting steps. The same plan with automatic GPUs correctly refused to proceed on macOS because no CUDA devices are present. A full image build and GPU execution still require the target Linux NVIDIA host.
 
 ## Configure
 
