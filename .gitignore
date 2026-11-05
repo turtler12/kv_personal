@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+!.env.qwen38-prefill.example
+.docker-data/
 .venv/
 **/.venv/
 __pycache__/

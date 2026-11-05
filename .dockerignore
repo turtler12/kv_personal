@@ -1,0 +1,16 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.qwen38-prefill.example
+.docker-data
+.DS_Store
+__pycache__
+*.py[cod]
+.pytest_cache
+.ruff_cache
+.mypy_cache
+final_plots
+plots
+scratchpads
+reports

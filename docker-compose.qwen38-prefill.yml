@@ -1,0 +1,35 @@
+name: qwen38-prefill
+
+services:
+  kvt:
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: Dockerfile.qwen38-prefill
+      args:
+        INSTALL_DELTANET: "${INSTALL_DELTANET:-1}"
+    image: kv-cache-qwen38-prefill:local
+    env_file:
+      - .env.qwen38-prefill
+    environment:
+      KVT_DURABLE: /workspace/kvt
+      KVT_HOT: /root/kvt
+      HF_HUB_CACHE: /dev/shm/hf-hub
+      PYTORCH_ALLOC_CONF: expandable_segments:True
+      PYTORCH_CUDA_ALLOC_CONF: expandable_segments:True
+      TOKENIZERS_PARALLELISM: "false"
+    gpus: all
+    ipc: host
+    ulimits:
+      memlock: -1
+      stack: 67108864
+    volumes:
+      - ./.docker-data/qwen38/durable:/workspace/kvt
+      - ./.docker-data/qwen38/hot:/root/kvt
+    healthcheck:
+      test: ["CMD", "python", "-c", "import torch; assert torch.cuda.is_available(); print(torch.cuda.get_device_name(0))"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    command: ["sleep", "infinity"]

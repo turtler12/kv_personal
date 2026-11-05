@@ -1,0 +1,74 @@
+# syntax=docker/dockerfile:1.7
+
+ARG CUDA_IMAGE=nvidia/cuda:12.8.1-cudnn-devel-ubuntu24.04
+FROM ${CUDA_IMAGE}
+
+ARG DEBIAN_FRONTEND=noninteractive
+ARG INSTALL_DELTANET=1
+ARG UV_VERSION=0.9.11
+
+ENV LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    UV_PROJECT_ENVIRONMENT=/opt/kvt-venv \
+    UV_LINK_MODE=copy \
+    UV_CACHE_DIR=/var/cache/uv \
+    KVT_DURABLE=/workspace/kvt \
+    KVT_HOT=/root/kvt \
+    HF_HOME=/root/kvt/_hot/hf \
+    HF_HUB_CACHE=/dev/shm/hf-hub \
+    HF_DATASETS_OFFLINE=1 \
+    HF_HUB_DISABLE_PROGRESS_BARS=1 \
+    TOKENIZERS_PARALLELISM=false \
+    PYTORCH_ALLOC_CONF=expandable_segments:True \
+    PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
+    OMP_NUM_THREADS=8 \
+    MKL_NUM_THREADS=8 \
+    OPENBLAS_NUM_THREADS=8
+
+RUN test "$(uname -m)" = x86_64 || (echo "Qwen3.8 CUDA image requires linux/amd64" >&2; exit 1)
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        bash \
+        build-essential \
+        ca-certificates \
+        curl \
+        git \
+        libaio1t64 \
+        python3.12 \
+        python3.12-dev \
+        python3.12-venv \
+        rclone \
+        tini \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN curl -LsSf "https://astral.sh/uv/${UV_VERSION}/install.sh" | sh \
+    && install -m 0755 /root/.local/bin/uv /usr/local/bin/uv \
+    && install -m 0755 /root/.local/bin/uvx /usr/local/bin/uvx
+
+WORKDIR /opt/kvt
+
+COPY pyproject.toml uv.lock ./
+RUN uv sync --locked --no-install-project --extra scorers
+
+COPY . .
+RUN uv sync --locked --extra scorers \
+    && if [ "${INSTALL_DELTANET}" = "1" ]; then \
+         bash scripts/venv/install_deltanet.sh "${UV_PROJECT_ENVIRONMENT}/bin/python"; \
+       fi \
+    && rm -rf "${UV_CACHE_DIR}"
+
+COPY docker/qwen38-prefill/entrypoint.sh /usr/local/bin/kvt-entrypoint
+COPY docker/qwen38-prefill/r2.sh /usr/local/bin/kvt-r2
+RUN chmod 0755 /usr/local/bin/kvt-entrypoint /usr/local/bin/kvt-r2 \
+    && mkdir -p /workspace/kvt /root/kvt /dev/shm/hf-hub
+
+ENV PATH="/opt/kvt-venv/bin:${PATH}" \
+    PYTHONPATH=/opt/kvt
+
+VOLUME ["/workspace/kvt", "/root/kvt"]
+
+ENTRYPOINT ["/usr/bin/tini", "--", "/usr/local/bin/kvt-entrypoint"]
+CMD ["sleep", "infinity"]
