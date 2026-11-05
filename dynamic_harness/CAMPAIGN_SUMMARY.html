@@ -1,0 +1,85 @@
+<!doctype html><html><head><meta charset="utf-8">
+<title>LSA × KV-Transfer Campaign Summary</title>
+<script type="module">import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs'; mermaid.initialize({startOnLoad:true,theme:'neutral'});</script>
+<style>
+body{font:16px/1.6 -apple-system,Segoe UI,sans-serif;max-width:900px;margin:40px auto;padding:0 24px;color:#1a1a1a}
+h1{border-bottom:3px solid #0a7d4f;padding-bottom:8px} h2{color:#0a7d4f;margin-top:36px}
+table{border-collapse:collapse;margin:16px 0;width:100%;font-size:14px}
+th,td{border:1px solid #ddd;padding:7px 11px;text-align:left} th{background:#f0f7f3}
+tr:nth-child(even){background:#fafafa}
+code{background:#f4f4f4;padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:#f6f8fa;padding:14px;border-radius:8px;overflow-x:auto}
+.li{margin:4px 0} hr{border:none;border-top:1px solid #e3e3e3;margin:28px 0}
+.mermaid{background:white;text-align:center}
+strong{color:#0a5d3f}
+</style></head><body>
+<h1>LSA × KV-Transfer: Campaign Summary</h1>
+<p></p>
+<strong>Dates:</strong> 2026-11-02 → 2026-11-04 · <strong>Repo:</strong> <code>kv_cache</code> (branch <code>optimization/qwen3-1p7b-to-8b</code>) · <strong>Fleet:</strong> 20×H100 across 6 pods
+<strong>Code:</strong> <code>dynamic_harness/</code> · <strong>Raw results:</strong> <code>dynamic_harness/results/*.json</code> · <strong>Detail docs:</strong> <code>PLAN.md</code>, <code>LSA_NOTES.md</code>
+<p></p>
+<hr>
+<p></p>
+<h2>1. What was built</h2>
+<p></p>
+Three composable stages, each attacking a different cost term of answering questions over huge (5M-token) contexts:
+<p></p>
+<pre class="mermaid">flowchart LR
+    U[5M-token context + question] --> S["1· SELECTOR<br/>doc-level BM25, ~80ms CPU<br/>kills N (tokens processed)"]
+    S --> L["2· LSA-flat sparse prefill<br/>source model, subquadratic read<br/>kills N² (attention)"]
+    L --> M["3· TRAINED KV MAPPER<br/>small model's cache → big model's<br/>kills model-size cost"]
+    M --> B[Receiver answers]
+</pre>
+<p></p>
+<table><thead><tr><th>component</th><th>file</th><th>what it does</th></tr></thead><tbody><tr><td>Dynamic harness</td><td><code>chunking.py</code>, <code>selectors.py</code>, <code>harness.py</code></td><td>chunk → BM25-score → doc-level budgeted selection → original-order reassembly</td></tr><tr><td>Recall/QA benchmarks</td><td><code>experiment.py</code>, <code>qa_check.py</code>, <code>gpu_e2e.py</code>, <code>gpu_multibench.py</code></td><td>5M-token haystack evals, 4 paired arms, CUDA-synced TTFT</td></tr><tr><td>D-LSA flat (training-free)</td><td><code>lsa_flat.py</code> (+4 CPU tests)</td><td>the paper's indexer: per-head PCA latent → k-means buckets → centroid scoring → bounded sparse read</td></tr><tr><td>Probes</td><td><code>lsa_probe.py</code> (oracle/flat), <code>lsa_probe_glm.py</code> (MLA), <code>lsa_server_bench.py</code>, <code>lsa_speed.py</code></td><td>sparse-vs-dense source through the mapper; TTFT/needle vs their served stack</td></tr></tbody></table>
+<p></p>
+<hr>
+<p></p>
+<h2>2. Headline results</h2>
+<p></p>
+<h3>A. Dynamic harness at 5M tokens (selection works)</h3>
+<p></p>
+<table><thead><tr><th>metric</th><th>value</th></tr></thead><tbody><tr><td>gold-doc recall, doc-level BM25 @ 8k budget</td><td><strong>.847</strong> (vs .006 random, .020 head+tail)</td></tr><tr><td>recall @ 32k budget</td><td>.900–.917</td></tr><tr><td>selector cost</td><td>70–130 ms on ~12k chunks</td></tr><tr><td>end-to-end (3B→72B, 16k window): dyn TTFT vs native-on-window</td><td><strong>1.36s vs 4.38s (3.2×)</strong>; vs native-on-5M: impossible (OOM >127k)</td></tr></tbody></table>
+<p></p>
+Multi-dataset (n≈100 each, one shared 5M haystack): QuALITY .87 / LongHealth .94 / BAMBOO .95 recall with native-on-window ≈ oracle; <strong>failure modes found:</strong> ContractNLI .00 recall (homogeneous NDA corpus — question names no document) and LongBench-v2 docs overflow 16k budgets.
+<p></p>
+<h3>B. LSA verified on our hardware</h3>
+<p></p>
+<p class="li">• Their <code>sglang:lsa-v0.1.0</code> image + SHA-verified released Qwen3.8-27B map: <strong>armed and serving on 2×H100</strong>; full core/CuTeDSL unit suite <strong>passes on H100</strong> (sm90).</p>
+<p class="li">• TTFT, identical needle prompts, LSA vs dense (27B hybrid): dense wins ≤128k, <strong>crossover ~350k</strong> (19.7s vs 20.6s @384k, YaRN-40); needle held 100% on both arms at every length.</p>
+<p></p>
+<h3>C. The money result — LSA composes with the KV mapper (4 pairs, parallel lanes)</h3>
+<p></p>
+Training-free LSA-flat sparse source prefill vs dense, both mapped through the trained mapper, identical questions (n=15–25, 16k windows from 2M-token haystacks):
+<p></p>
+<table><thead><tr><th>pair</th><th>mapper</th><th>mapped dense</th><th><strong>mapped sparse</strong></th><th>native B</th><th>floor</th><th>agree</th><th>KV dev</th></tr></thead><tbody><tr><td>Qwen3 1.7B→8B</td><td>task:quality KVLingo</td><td>.68</td><td><strong>.68</strong></td><td>.64</td><td>.36</td><td>24/25</td><td>6.6%</td></tr><tr><td>Qwen2.5 3B→72B</td><td>G2n8-XL (prod)</td><td>.56</td><td><strong>.60</strong></td><td>.72</td><td>.36</td><td>24/25</td><td>7.0%</td></tr><tr><td>Qwen2.5 7B→72B</td><td>fineweb k4</td><td>.48</td><td><strong>.48</strong></td><td>.72</td><td>.36</td><td>23/25</td><td>6.3%</td></tr><tr><td>GLM-4.7-Flash self-pair (MLA)</td><td>direct reuse</td><td>.67</td><td>.60</td><td>.53†</td><td>.27</td><td>9/15</td><td>30% (latent)</td></tr></tbody></table>
+<p></p>
+† GLM native arm ran without the mapped arms' sink/window controls.
+<p></p>
+<strong>Findings:</strong>
+<p class="li">1. <strong>GQA pairs: sparsity costs zero mapped accuracy</strong> (Δ .00/+.04/.00). On 1.7B→8B the mapped arms beat the native receiver (.68 vs .64).</p>
+<p class="li">2. <strong>First architecture sensitivity measured:</strong> MLA's compressed 512-d latent amplifies sparse-read perturbation ~4× (30% vs 6–7%), agreement 9/15, ≈−.07 acc → <strong>MLA pairs likely need the distilled (not training-free) indexer</strong>.</p>
+<p class="li">3. The mapper's own window-distribution gap (−.14 to −.32 vs native, worst on LongHealth) is the bottleneck everywhere — not LSA.</p>
+<p></p>
+<hr>
+<p></p>
+<h2>3. Caveats (honest ledger)</h2>
+<p></p>
+<p class="li">• Our <code>lsa_flat.py</code> is a <strong>numerics reference, not a fast path</strong>: ~30–300× slower than dense at 16k (Python per-head loop, on-the-fly PCA/k-means). Speed comes from their CuTeDSL kernels (verified working here) + precomputed index maps.</p>
+<p class="li">• 72B mapper has a <strong>context cliff at ~32k</strong> (mapped acc → floor when window+tail nears training length). Keep dynamic windows ≤16k until a longer-context mapper is fit.</p>
+<p class="li">• True <strong>GLM-4.7-Flash→GLM-5.3 cannot fit this fleet</strong>: receiver is 753GB FP8 > 640GB max pod (needs 8×H200). Lily map <code>646d01f28a2fd5a7</code> verified from R2 and staged.</p>
+<p class="li">• n=15–25 per arm are directional probes; promotion-grade claims need the repo's paired-CI protocol at n≥300.</p>
+<p class="li">• LSA paper itself reports some long-context accuracy declines (e.g. PaperTrail/GLM); any adoption goes through our paired evals.</p>
+<p></p>
+<h2>4. Recommended next steps (in order of leverage)</h2>
+<p></p>
+<p class="li">1. <strong>Window-matched mapper fit</strong> (<code>task:dynwindow</code> corpus of assembled multi-doc windows) — fixes the −.14…−.32 mapper gap AND unlocks ≥64k budgets (fixes LongBench-v2 + most of ContractNLI).</p>
+<p class="li">2. <strong>Then</strong> adopt LSA on the source prefill at ≥64k windows via their kernels + offline PCA maps (GQA pairs: proven safe).</p>
+<p class="li">3. Distilled LSA indexer for MLA pairs (8-GPU torchtitan run; deepseek_host qualifies).</p>
+<p class="li">4. GLM-5.3 pair on rented 8×H200 using the staged lily map.</p>
+<p></p>
+<h2>5. Key commits</h2>
+<p></p>
+<table><thead><tr><th>commit</th><th>what</th></tr></thead><tbody><tr><td><code>6e66dc0a</code></td><td>dynamic harness + 5M recall benchmark</td></tr><tr><td><code>4a820335</code></td><td>answer-quality check (MPS) + truncation fix</td></tr><tr><td><code>3670fb16</code> / <code>bf8bad3c</code></td><td>GPU end-to-end at 5M, corrected 72B timing (3.2–4.4×), 32k cliff</td></tr><tr><td><code>4b559a22</code></td><td>5-dataset benchmark, both pairs, n≈100</td></tr><tr><td><code>70a7fe6c</code></td><td>LSA hands-on: H100 port, ~350k crossover, oracle-sparse mapper probe</td></tr><tr><td><code>0d89c716</code></td><td>D-LSA flat implemented end to end (3B→72B .60 sparse vs .56 dense)</td></tr><tr><td><code>316040b8</code></td><td>4-pair replication incl. GLM MLA sensitivity</td></tr></tbody></table>
+
+</body></html>

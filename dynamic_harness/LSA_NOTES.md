@@ -126,6 +126,47 @@ GLM-5.3 is 753GB FP8 (lily config: needs 8×H200/7×B200); our largest pod is
 8×H100 = 640GB. The lily-format map (`646d01f28a2fd5a7`, R2) is downloaded and
 compatible-checked; the pair is ready to run the day bigger hardware exists.
 
+## 3d. Distilled indexer for the MLA source (2026-11-05, nipun 4×H100)
+
+The MLA sensitivity above motivated the paper's fix: distill the indexer
+instead of using PCA. `glm_distill_indexer.py` runs the paper's recipe at
+small scale on GLM-4.7-Flash: capture dense-prefill attention targets (12 ×
+16k windows, disjoint seed from the probe; per layer head-pooled K/Q + true
+head-summed logits for 128 sampled queries), then train per-layer Wq, Wk
+(64-d latent, warm-started from PCA) by KL to the true long-range attention
+distribution. ~2 min capture + ~2 min train on one H100. Early lesson: the
+first train run NaN'd (0·−inf rows in the masked KL); fixed by masking rows
+before softmax + grad clipping.
+
+**Intrinsic indexer quality (held-out doc, recall@2048 of true top keys):**
+PCA .655 → distilled **.686**, improving 35/47 layers (biggest gains in the
+late layers where PCA was worst, e.g. L42 .485→.654). Report:
+`results/glm_distill_report.json`.
+
+**End-to-end probe (same 15 questions as 3c, `--maps`):**
+
+| indexer | mapped dense | mapped sparse | agree | latent dev |
+|---|---:|---:|---:|---:|
+| PCA (3c) | .67 | .60 | 9/15 | 30.1% |
+| distilled | .67 | .47 | **12/15** | 29.3% |
+
+**Honest reading - the distillation improved what it optimizes, and that was
+not enough:**
+1. The indexer itself got better (recall +.03, 35/47 layers; answer-level
+   agreement 9/15 → 12/15, disagreements 6 → 3).
+2. But sparse accuracy went .60 → .47 at n=15 - the three remaining
+   disagreements all flipped to wrong answers this time (at n=15, 2 flips =
+   .13). And the latent deviation barely moved (30.1% → 29.3%): a +3pt recall
+   gain still leaves ~1 in 3 of the true top-2048 keys unselected.
+3. Conclusion sharpened, not reversed: **the MLA bottleneck is indexer
+   recall, and closing it needs the full-strength distillation** (the paper
+   trains on far more data with the serving latent dimension and Ward
+   clustering, 8×H200-scale), not a 4-minute 12-window fit. Secondary factor:
+   our GQA probes select per-KV-head; the MLA probe shares ONE keep-set
+   across all 20 heads (as GLM-5.3's own DSA does), so every selection error
+   hits every head simultaneously - per-head selection at prefill time is an
+   untested lever that needs no training at all.
+
 ## 4. What this means for the dynamic harness
 
 1. **Adopt nothing at ≤16k windows** — LSA costs time there and our windows are 16k.

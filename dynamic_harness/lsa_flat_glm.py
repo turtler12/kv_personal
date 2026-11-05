@@ -24,7 +24,26 @@ CFG = {
     "kmeans_iters": 8,
     "calib_tokens": 8192,
     "stats": None,
+    "maps": None,       # dict layer_idx -> (wq [D,L], wk [D,L]); None = PCA training-free
 }
+
+
+def load_maps(path: str, device: str = "cuda") -> None:
+    """Load distilled indexer maps (glm_distill_indexer output) into CFG."""
+    from safetensors.torch import load_file
+
+    raw = load_file(path, device=device)
+    maps: dict[int, tuple[torch.Tensor, torch.Tensor]] = {}
+    for name, t in raw.items():
+        parts = name.split("_")  # layer_{i}_{wq|wk}
+        li, kind = int(parts[1]), parts[2]
+        wq, wk = maps.get(li, (None, None))
+        if kind == "wq":
+            maps[li] = (t.float(), wk)
+        else:
+            maps[li] = (wq, t.float())
+    CFG["maps"] = maps
+    print(f"lsa_flat_glm: loaded distilled indexer maps for {len(maps)} layers")
 
 
 def _pca_basis(keys: torch.Tensor, dim: int) -> torch.Tensor:
@@ -89,12 +108,20 @@ def lsa_flat_glm_attention(module, query, key, value, attention_mask, scaling=No
     dev = query.device
     q_offset = tk - tq
 
-    # shared latent index from head-pooled keys
+    # shared latent index from head-pooled keys: distilled maps if loaded, else PCA
     k_pool = key[0].mean(0)                               # [Tk, D]
-    basis = _pca_basis(k_pool[: cfg["calib_tokens"]], cfg["latent_dim"])
-    latent_k = _rownorm(k_pool.float() @ basis)           # [Tk, dim]
+    li = getattr(module, "layer_idx", None)
+    maps = cfg.get("maps")
+    if maps is not None and li in maps and maps[li][0] is not None:
+        wq, wk = maps[li]
+        wq, wk = wq.to(dev), wk.to(dev)
+        latent_k = _rownorm(k_pool.float() @ wk)          # [Tk, dim]
+        latent_q_all = _rownorm(query[0].mean(0).float() @ wq)
+    else:
+        basis = _pca_basis(k_pool[: cfg["calib_tokens"]], cfg["latent_dim"])
+        latent_k = _rownorm(k_pool.float() @ basis)       # [Tk, dim]
+        latent_q_all = _rownorm(query[0].mean(0).float() @ basis)  # [Tq, dim]
     labels, centroids = _kmeans_buckets(latent_k, n_buckets, cfg["kmeans_iters"])
-    latent_q_all = _rownorm(query[0].mean(0).float() @ basis)  # [Tq, dim]
 
     order = torch.argsort(labels)
     sorted_labels = labels[order]

@@ -62,6 +62,9 @@ def main() -> None:
     ap.add_argument("--budget", type=int, default=16_000)
     ap.add_argument("--questions", type=int, default=15)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--maps", default=None,
+                    help="distilled indexer safetensors (glm_distill_indexer); default PCA")
+    ap.add_argument("--top-p", type=int, default=None, help="override buckets per query")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
 
@@ -73,6 +76,10 @@ def main() -> None:
         args.model, revision=args.revision, dtype=torch.bfloat16,
         device_map="auto", attn_implementation="sdpa").eval()
     lsa_flat_glm.register(model)
+    if args.maps:
+        lsa_flat_glm.load_maps(args.maps)
+    if args.top_p:
+        lsa_flat_glm.CFG["top_p"] = args.top_p
     cfg = lsa_flat_glm.CFG
     cfg["enabled"] = False
     letter_ids = [tok.encode(" " + l, add_special_tokens=False)[-1] for l in LETTERS]
@@ -164,6 +171,8 @@ def main() -> None:
         "sparse_dense_agreement": agree / nq,
         "mean_latent_rel_frob": sum(devs) / len(devs),
         "sparse": {k: cfg[k] for k in ("sink", "window", "top_p", "bucket_size", "latent_dim")},
+        "indexer": "distilled" if args.maps else "pca",
+        "maps": args.maps,
         "n": nq, "budget": args.budget, "haystack_tokens": args.haystack_tokens,
         "model": args.model, "pair": "glm4.7-flash self-pair (GLM-5.3 does not fit 4x H100)",
     }
