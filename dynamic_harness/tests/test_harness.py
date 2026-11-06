@@ -81,3 +81,28 @@ def test_all_selectors_return_full_length():
     for name, fn in SELECTORS.items():
         scores = fn(chunks, "zephyr quantum manifold")
         assert len(scores) == len(chunks), name
+
+
+def test_rrf_fusion_prefers_consensus():
+    from dynamic_harness.embed_sel import rrf
+
+    # item1 is rank-1 in BOTH lists; items 0/2 are rank-0 in one but last in the other
+    a = [3.0, 2.0, 0.0, 1.0]   # ranks: 0,1,3,2
+    b = [0.0, 2.0, 3.0, 1.0]   # ranks: 3,1,0,2
+    fused = rrf(a, b)
+    assert max(range(4), key=lambda i: fused[i]) == 1  # consistent item beats split items
+
+
+def test_confidence_ratio_separates():
+    from dynamic_harness.chunking import chunk_documents
+    from dynamic_harness.harness import select_doc_level
+
+    docs, needle = make_docs()
+    chunks = chunk_documents(docs, target_tokens=100)
+    sel = select_doc_level(chunks, "zephyr quantum manifold Ostrowski", 2000, selector="bm25")
+    by_doc = {}
+    for c, s in zip(chunks, sel.scores):
+        if s > 0:
+            by_doc[c.doc_id] = by_doc.get(c.doc_id, 0.0) + s
+    tops = sorted(by_doc.values(), reverse=True)[:2]
+    assert len(tops) < 2 or tops[0] / max(tops[1], 1e-9) > 1.3  # distinctive query = high ratio

@@ -1,0 +1,26 @@
+{
+  "quality_d50q10/bm25": {
+    "recall": 1.0,
+    "per_q_s": 0.018166152766207234
+  },
+  "quality_d50q10/embed": {
+    "recall": 0.9666666666666667,
+    "per_q_s": 1.0873461889006042
+  },
+  "quality_d50q10/bm25+embed": {
+    "recall": 1.0,
+    "per_q_s": 0.02187824303206677
+  },
+  "contractnli_d50q10/bm25": {
+    "recall": 0.03333333333333333,
+    "per_q_s": 0.012324081966653466
+  },
+  "contractnli_d50q10/embed": {
+    "recall": 0.0,
+    "per_q_s": 0.015984823601320385
+  },
+  "contractnli_d50q10/bm25+embed": {
+    "recall": 0.06666666666666667,
+    "per_q_s": 0.02520103333517909
+  }
+}
