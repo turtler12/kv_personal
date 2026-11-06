@@ -1,0 +1,29 @@
+{
+  "quality_d50q10": {
+    "accuracy": 0.68,
+    "routes": {
+      "mapped": 11,
+      "native_window": 14
+    },
+    "mean_ttft_s": 0.41104,
+    "n": 25
+  },
+  "contractnli_d50q10": {
+    "accuracy": 0.64,
+    "routes": {
+      "native_window": 19,
+      "mapped": 6
+    },
+    "mean_ttft_s": 0.31424,
+    "n": 25
+  },
+  "longbench2_28k": {
+    "accuracy": 0.4,
+    "routes": {
+      "mapped": 19,
+      "native_window": 6
+    },
+    "mean_ttft_s": 0.44856,
+    "n": 25
+  }
+}
