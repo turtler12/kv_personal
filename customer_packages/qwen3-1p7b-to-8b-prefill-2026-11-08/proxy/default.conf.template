@@ -1,0 +1,40 @@
+map_hash_bucket_size 128;
+
+map $http_authorization $api_authorized {
+    default 0;
+    "Bearer ${API_KEY}" 1;
+}
+
+server {
+    listen 8080;
+    server_name _;
+    client_max_body_size 1m;
+
+    location = /health {
+        proxy_pass http://runtime:8000/health;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+    }
+
+    location = /v1/models {
+        if ($api_authorized = 0) { return 401; }
+        default_type application/json;
+        return 200 '{"object":"list","data":[{"id":"kvt-qwen3-1.7b-to-8b","object":"model","owned_by":"onetriangle"}]}';
+    }
+
+    location ^~ /v1/ {
+        if ($api_authorized = 0) { return 401; }
+        proxy_pass http://runtime:8000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header Connection "";
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+    }
+
+    location / {
+        return 404;
+    }
+}

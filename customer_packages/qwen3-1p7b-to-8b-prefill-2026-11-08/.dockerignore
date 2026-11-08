@@ -1,0 +1,11 @@
+.git
+.env
+.env.*
+!.env.example
+models/
+*.safetensors
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+SHA256SUMS
