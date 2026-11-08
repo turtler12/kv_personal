@@ -1,0 +1,10 @@
+KVT Qwen3 1.7B to 8B Prefill Customer Package
+Copyright (c) 2026 TrustAI, Inc.
+
+The included kvt source snapshot is provided under the MIT License in LICENSE.
+
+This package references but does not redistribute the Qwen model weights or the mapper binary. Customers are responsible for obtaining those artifacts through authorized channels and complying with their applicable license terms and acceptable-use requirements.
+
+The container build installs third-party software, including NVIDIA CUDA runtime components, PyTorch, Transformers, safetensors, NumPy, Accelerate, huggingface-hub, nginx, and their dependencies. Their respective licenses and notices apply. Container images and downloaded Python packages contain the authoritative license texts for those components.
+
+No credentials, Hugging Face token, API key, model weights, or mapper binary are included.
