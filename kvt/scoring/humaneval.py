@@ -2,11 +2,17 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from kvt.scoring.base import SCORERS, register_scorer
 from kvt.scoring.codegen import score_code
 
 NAME = "humaneval"
 VERSION = SCORERS[NAME].version
+
+
+def harness_lock(harness: Path | None) -> None:
+    return None
 
 
 @register_scorer(NAME)

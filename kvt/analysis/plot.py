@@ -875,7 +875,7 @@ def draw(csv_path: Path, out: Path) -> Path:
     cap = max(MAX_WIDTH_IN, 1.1 * len(groups))
     width = min(cap, max(7.0, 0.16 * n_bars + 0.45 * len(groups) + 2.0))
     fig, ax = plt.subplots(figsize=(width, 5.0))
-    x = 0.0
+    x = gap = 0.0
     keys = list(groups)
     ticks, names = [], []
     spans: dict[str, tuple[str, list[float]]] = {}   # split eval id -> (its label, x extents of its category groups)
