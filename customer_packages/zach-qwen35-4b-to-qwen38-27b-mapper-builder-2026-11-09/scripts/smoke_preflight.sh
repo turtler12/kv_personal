@@ -13,28 +13,43 @@ command -v docker >/dev/null 2>&1 || fail "docker is not installed or not on PAT
 docker compose version >/dev/null 2>&1 || fail "Docker Compose v2 is unavailable"
 
 if [[ ! -f .env ]]; then
-  fail "copy .env.example to .env and set TARGET_CHECKPOINT before running this check"
+  fail "copy .env.example to .env and set the target/tokenizer mount roots before running this check"
 fi
 
-TARGET_CHECKPOINT="${TARGET_CHECKPOINT:-}"
-CANONICAL_TOKENIZER_DIR="${CANONICAL_TOKENIZER_DIR:-}"
+TARGET_MODEL_ROOT="${TARGET_MODEL_ROOT:-}"
+TARGET_CHECKPOINT_SUBPATH="${TARGET_CHECKPOINT_SUBPATH:-}"
+CANONICAL_TOKENIZER_ROOT="${CANONICAL_TOKENIZER_ROOT:-}"
+CANONICAL_TOKENIZER_SUBPATH="${CANONICAL_TOKENIZER_SUBPATH:-}"
 ADAPTER_DIR="${ADAPTER_DIR:-}"
+OUTPUT_DIR="${OUTPUT_DIR:-}"
+HF_CACHE_DIR="${HF_CACHE_DIR:-}"
 while IFS='=' read -r key value; do
   [[ -z "${key}" || "${key}" == \#* ]] && continue
   case "${key}" in
-    TARGET_CHECKPOINT) [[ -n "${TARGET_CHECKPOINT}" ]] || TARGET_CHECKPOINT="${value}" ;;
-    CANONICAL_TOKENIZER_DIR) [[ -n "${CANONICAL_TOKENIZER_DIR}" ]] || CANONICAL_TOKENIZER_DIR="${value}" ;;
+    TARGET_MODEL_ROOT) [[ -n "${TARGET_MODEL_ROOT}" ]] || TARGET_MODEL_ROOT="${value}" ;;
+    TARGET_CHECKPOINT_SUBPATH) [[ -n "${TARGET_CHECKPOINT_SUBPATH}" ]] || TARGET_CHECKPOINT_SUBPATH="${value}" ;;
+    CANONICAL_TOKENIZER_ROOT) [[ -n "${CANONICAL_TOKENIZER_ROOT}" ]] || CANONICAL_TOKENIZER_ROOT="${value}" ;;
+    CANONICAL_TOKENIZER_SUBPATH) [[ -n "${CANONICAL_TOKENIZER_SUBPATH}" ]] || CANONICAL_TOKENIZER_SUBPATH="${value}" ;;
     ADAPTER_DIR) [[ -n "${ADAPTER_DIR}" ]] || ADAPTER_DIR="${value}" ;;
+    OUTPUT_DIR) [[ -n "${OUTPUT_DIR}" ]] || OUTPUT_DIR="${value}" ;;
+    HF_CACHE_DIR) [[ -n "${HF_CACHE_DIR}" ]] || HF_CACHE_DIR="${value}" ;;
   esac
 done < .env
 
-[[ -n "${TARGET_CHECKPOINT:-}" ]] || fail "TARGET_CHECKPOINT is empty"
-[[ "${TARGET_CHECKPOINT}" = /* ]] || fail "TARGET_CHECKPOINT must be an absolute host path"
+TARGET_CHECKPOINT_SUBPATH="${TARGET_CHECKPOINT_SUBPATH:-.}"
+CANONICAL_TOKENIZER_SUBPATH="${CANONICAL_TOKENIZER_SUBPATH:-.}"
+[[ "${TARGET_CHECKPOINT_SUBPATH}" != /* && "${TARGET_CHECKPOINT_SUBPATH}" != *".."* ]] || fail "TARGET_CHECKPOINT_SUBPATH must be a safe relative path"
+[[ "${CANONICAL_TOKENIZER_SUBPATH}" != /* && "${CANONICAL_TOKENIZER_SUBPATH}" != *".."* ]] || fail "CANONICAL_TOKENIZER_SUBPATH must be a safe relative path"
+
+[[ -n "${TARGET_MODEL_ROOT:-}" ]] || fail "TARGET_MODEL_ROOT is empty"
+[[ "${TARGET_MODEL_ROOT}" = /* ]] || fail "TARGET_MODEL_ROOT must be an absolute host path"
+TARGET_CHECKPOINT="${TARGET_MODEL_ROOT%/}/${TARGET_CHECKPOINT_SUBPATH#./}"
 [[ -d "${TARGET_CHECKPOINT}" ]] || fail "TARGET_CHECKPOINT is not a directory: ${TARGET_CHECKPOINT}"
 [[ -r "${TARGET_CHECKPOINT}/config.json" ]] || fail "target config.json is missing or unreadable"
 
-[[ -n "${CANONICAL_TOKENIZER_DIR:-}" ]] || fail "CANONICAL_TOKENIZER_DIR is empty"
-[[ "${CANONICAL_TOKENIZER_DIR}" = /* ]] || fail "CANONICAL_TOKENIZER_DIR must be an absolute host path"
+[[ -n "${CANONICAL_TOKENIZER_ROOT:-}" ]] || fail "CANONICAL_TOKENIZER_ROOT is empty"
+[[ "${CANONICAL_TOKENIZER_ROOT}" = /* ]] || fail "CANONICAL_TOKENIZER_ROOT must be an absolute host path"
+CANONICAL_TOKENIZER_DIR="${CANONICAL_TOKENIZER_ROOT%/}/${CANONICAL_TOKENIZER_SUBPATH#./}"
 [[ -d "${CANONICAL_TOKENIZER_DIR}" ]] || fail "canonical tokenizer directory is missing: ${CANONICAL_TOKENIZER_DIR}"
 for tokenizer_file in tokenizer.json tokenizer_config.json vocab.json merges.txt chat_template.jinja; do
   [[ -r "${CANONICAL_TOKENIZER_DIR}/${tokenizer_file}" ]] \
@@ -50,9 +65,16 @@ if [[ -n "${ADAPTER_DIR:-}" && "${ADAPTER_DIR}" != "/secure/models/customer-lora
   [[ -r "${ADAPTER_DIR}/adapter_config.json" ]] || fail "adapter_config.json is missing or unreadable"
 fi
 
+OUTPUT_DIR="${OUTPUT_DIR:-./outputs}"
+HF_CACHE_DIR="${HF_CACHE_DIR:-./hf-cache}"
+mkdir -p "${OUTPUT_DIR}" "${HF_CACHE_DIR}"
+[[ -w "${OUTPUT_DIR}" ]] || fail "OUTPUT_DIR is not writable by the host operator: ${OUTPUT_DIR}"
+[[ -w "${HF_CACHE_DIR}" ]] || fail "HF_CACHE_DIR is not writable by the host operator: ${HF_CACHE_DIR}"
+
 docker compose config --quiet
 
 printf 'OK: Docker Compose configuration is valid.\n'
 printf 'OK: target checkpoint prerequisites are present.\n'
 printf 'OK: canonical pinned tokenizer files are present.\n'
+printf 'OK: output and Hugging Face cache directories are writable.\n'
 printf 'Next: docker compose --profile preflight run --rm preflight\n'
