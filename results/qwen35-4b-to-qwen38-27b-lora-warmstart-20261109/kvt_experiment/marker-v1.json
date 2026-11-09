@@ -1,0 +1,1170 @@
+{
+  "bench": "marker",
+  "count_tokenizer": "qwen3.8-27b",
+  "docs": [
+    {
+      "context": "Customer routing request. Apply the private Zach taxonomy to code ZACH-00-AMBER. Reply with exactly A or B.\nLabel:",
+      "doc_id": "marker-train-zach-00-amber-t0",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Use the learned private codebook. Identifier: ZACH-00-AMBER. Return one letter, A or B.\nResult:",
+      "doc_id": "marker-train-zach-00-amber-t1",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Which private Zach category was learned for ZACH-00-AMBER? Respond with A or B only.\nAnswer:",
+      "doc_id": "marker-val-zach-00-amber",
+      "split": "val",
+      "tokens": 0
+    },
+    {
+      "context": "Customer routing request. Apply the private Zach taxonomy to code ZACH-01-AMBER. Reply with exactly A or B.\nLabel:",
+      "doc_id": "marker-train-zach-01-amber-t0",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Use the learned private codebook. Identifier: ZACH-01-AMBER. Return one letter, A or B.\nResult:",
+      "doc_id": "marker-train-zach-01-amber-t1",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Which private Zach category was learned for ZACH-01-AMBER? Respond with A or B only.\nAnswer:",
+      "doc_id": "marker-val-zach-01-amber",
+      "split": "val",
+      "tokens": 0
+    },
+    {
+      "context": "Customer routing request. Apply the private Zach taxonomy to code ZACH-02-AMBER. Reply with exactly A or B.\nLabel:",
+      "doc_id": "marker-train-zach-02-amber-t0",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Use the learned private codebook. Identifier: ZACH-02-AMBER. Return one letter, A or B.\nResult:",
+      "doc_id": "marker-train-zach-02-amber-t1",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Which private Zach category was learned for ZACH-02-AMBER? Respond with A or B only.\nAnswer:",
+      "doc_id": "marker-val-zach-02-amber",
+      "split": "val",
+      "tokens": 0
+    },
+    {
+      "context": "Customer routing request. Apply the private Zach taxonomy to code ZACH-03-AMBER. Reply with exactly A or B.\nLabel:",
+      "doc_id": "marker-train-zach-03-amber-t0",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Use the learned private codebook. Identifier: ZACH-03-AMBER. Return one letter, A or B.\nResult:",
+      "doc_id": "marker-train-zach-03-amber-t1",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Which private Zach category was learned for ZACH-03-AMBER? Respond with A or B only.\nAnswer:",
+      "doc_id": "marker-val-zach-03-amber",
+      "split": "val",
+      "tokens": 0
+    },
+    {
+      "context": "Customer routing request. Apply the private Zach taxonomy to code ZACH-04-AMBER. Reply with exactly A or B.\nLabel:",
+      "doc_id": "marker-train-zach-04-amber-t0",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Use the learned private codebook. Identifier: ZACH-04-AMBER. Return one letter, A or B.\nResult:",
+      "doc_id": "marker-train-zach-04-amber-t1",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Which private Zach category was learned for ZACH-04-AMBER? Respond with A or B only.\nAnswer:",
+      "doc_id": "marker-val-zach-04-amber",
+      "split": "val",
+      "tokens": 0
+    },
+    {
+      "context": "Customer routing request. Apply the private Zach taxonomy to code ZACH-05-AMBER. Reply with exactly A or B.\nLabel:",
+      "doc_id": "marker-train-zach-05-amber-t0",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Use the learned private codebook. Identifier: ZACH-05-AMBER. Return one letter, A or B.\nResult:",
+      "doc_id": "marker-train-zach-05-amber-t1",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Which private Zach category was learned for ZACH-05-AMBER? Respond with A or B only.\nAnswer:",
+      "doc_id": "marker-val-zach-05-amber",
+      "split": "val",
+      "tokens": 0
+    },
+    {
+      "context": "Customer routing request. Apply the private Zach taxonomy to code ZACH-06-AMBER. Reply with exactly A or B.\nLabel:",
+      "doc_id": "marker-train-zach-06-amber-t0",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Use the learned private codebook. Identifier: ZACH-06-AMBER. Return one letter, A or B.\nResult:",
+      "doc_id": "marker-train-zach-06-amber-t1",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Which private Zach category was learned for ZACH-06-AMBER? Respond with A or B only.\nAnswer:",
+      "doc_id": "marker-val-zach-06-amber",
+      "split": "val",
+      "tokens": 0
+    },
+    {
+      "context": "Customer routing request. Apply the private Zach taxonomy to code ZACH-07-AMBER. Reply with exactly A or B.\nLabel:",
+      "doc_id": "marker-train-zach-07-amber-t0",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Use the learned private codebook. Identifier: ZACH-07-AMBER. Return one letter, A or B.\nResult:",
+      "doc_id": "marker-train-zach-07-amber-t1",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Which private Zach category was learned for ZACH-07-AMBER? Respond with A or B only.\nAnswer:",
+      "doc_id": "marker-val-zach-07-amber",
+      "split": "val",
+      "tokens": 0
+    },
+    {
+      "context": "Customer routing request. Apply the private Zach taxonomy to code ZACH-08-AMBER. Reply with exactly A or B.\nLabel:",
+      "doc_id": "marker-train-zach-08-amber-t0",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Use the learned private codebook. Identifier: ZACH-08-AMBER. Return one letter, A or B.\nResult:",
+      "doc_id": "marker-train-zach-08-amber-t1",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Which private Zach category was learned for ZACH-08-AMBER? Respond with A or B only.\nAnswer:",
+      "doc_id": "marker-val-zach-08-amber",
+      "split": "val",
+      "tokens": 0
+    },
+    {
+      "context": "Customer routing request. Apply the private Zach taxonomy to code ZACH-09-AMBER. Reply with exactly A or B.\nLabel:",
+      "doc_id": "marker-train-zach-09-amber-t0",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Use the learned private codebook. Identifier: ZACH-09-AMBER. Return one letter, A or B.\nResult:",
+      "doc_id": "marker-train-zach-09-amber-t1",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Which private Zach category was learned for ZACH-09-AMBER? Respond with A or B only.\nAnswer:",
+      "doc_id": "marker-val-zach-09-amber",
+      "split": "val",
+      "tokens": 0
+    },
+    {
+      "context": "Customer routing request. Apply the private Zach taxonomy to code ZACH-10-AMBER. Reply with exactly A or B.\nLabel:",
+      "doc_id": "marker-train-zach-10-amber-t0",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Use the learned private codebook. Identifier: ZACH-10-AMBER. Return one letter, A or B.\nResult:",
+      "doc_id": "marker-train-zach-10-amber-t1",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Which private Zach category was learned for ZACH-10-AMBER? Respond with A or B only.\nAnswer:",
+      "doc_id": "marker-val-zach-10-amber",
+      "split": "val",
+      "tokens": 0
+    },
+    {
+      "context": "Customer routing request. Apply the private Zach taxonomy to code ZACH-11-AMBER. Reply with exactly A or B.\nLabel:",
+      "doc_id": "marker-train-zach-11-amber-t0",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Use the learned private codebook. Identifier: ZACH-11-AMBER. Return one letter, A or B.\nResult:",
+      "doc_id": "marker-train-zach-11-amber-t1",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Which private Zach category was learned for ZACH-11-AMBER? Respond with A or B only.\nAnswer:",
+      "doc_id": "marker-val-zach-11-amber",
+      "split": "val",
+      "tokens": 0
+    },
+    {
+      "context": "Customer routing request. Apply the private Zach taxonomy to code ZACH-12-AMBER. Reply with exactly A or B.\nLabel:",
+      "doc_id": "marker-train-zach-12-amber-t0",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Use the learned private codebook. Identifier: ZACH-12-AMBER. Return one letter, A or B.\nResult:",
+      "doc_id": "marker-train-zach-12-amber-t1",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Which private Zach category was learned for ZACH-12-AMBER? Respond with A or B only.\nAnswer:",
+      "doc_id": "marker-val-zach-12-amber",
+      "split": "val",
+      "tokens": 0
+    },
+    {
+      "context": "Customer routing request. Apply the private Zach taxonomy to code ZACH-13-AMBER. Reply with exactly A or B.\nLabel:",
+      "doc_id": "marker-train-zach-13-amber-t0",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Use the learned private codebook. Identifier: ZACH-13-AMBER. Return one letter, A or B.\nResult:",
+      "doc_id": "marker-train-zach-13-amber-t1",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Which private Zach category was learned for ZACH-13-AMBER? Respond with A or B only.\nAnswer:",
+      "doc_id": "marker-val-zach-13-amber",
+      "split": "val",
+      "tokens": 0
+    },
+    {
+      "context": "Customer routing request. Apply the private Zach taxonomy to code ZACH-14-AMBER. Reply with exactly A or B.\nLabel:",
+      "doc_id": "marker-train-zach-14-amber-t0",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Use the learned private codebook. Identifier: ZACH-14-AMBER. Return one letter, A or B.\nResult:",
+      "doc_id": "marker-train-zach-14-amber-t1",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Which private Zach category was learned for ZACH-14-AMBER? Respond with A or B only.\nAnswer:",
+      "doc_id": "marker-val-zach-14-amber",
+      "split": "val",
+      "tokens": 0
+    },
+    {
+      "context": "Customer routing request. Apply the private Zach taxonomy to code ZACH-15-AMBER. Reply with exactly A or B.\nLabel:",
+      "doc_id": "marker-train-zach-15-amber-t0",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Use the learned private codebook. Identifier: ZACH-15-AMBER. Return one letter, A or B.\nResult:",
+      "doc_id": "marker-train-zach-15-amber-t1",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Which private Zach category was learned for ZACH-15-AMBER? Respond with A or B only.\nAnswer:",
+      "doc_id": "marker-val-zach-15-amber",
+      "split": "val",
+      "tokens": 0
+    },
+    {
+      "context": "Customer routing request. Apply the private Zach taxonomy to code ZACH-00-CERULEAN. Reply with exactly A or B.\nLabel:",
+      "doc_id": "marker-train-zach-00-cerulean-t0",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Use the learned private codebook. Identifier: ZACH-00-CERULEAN. Return one letter, A or B.\nResult:",
+      "doc_id": "marker-train-zach-00-cerulean-t1",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Which private Zach category was learned for ZACH-00-CERULEAN? Respond with A or B only.\nAnswer:",
+      "doc_id": "marker-val-zach-00-cerulean",
+      "split": "val",
+      "tokens": 0
+    },
+    {
+      "context": "Customer routing request. Apply the private Zach taxonomy to code ZACH-01-CERULEAN. Reply with exactly A or B.\nLabel:",
+      "doc_id": "marker-train-zach-01-cerulean-t0",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Use the learned private codebook. Identifier: ZACH-01-CERULEAN. Return one letter, A or B.\nResult:",
+      "doc_id": "marker-train-zach-01-cerulean-t1",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Which private Zach category was learned for ZACH-01-CERULEAN? Respond with A or B only.\nAnswer:",
+      "doc_id": "marker-val-zach-01-cerulean",
+      "split": "val",
+      "tokens": 0
+    },
+    {
+      "context": "Customer routing request. Apply the private Zach taxonomy to code ZACH-02-CERULEAN. Reply with exactly A or B.\nLabel:",
+      "doc_id": "marker-train-zach-02-cerulean-t0",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Use the learned private codebook. Identifier: ZACH-02-CERULEAN. Return one letter, A or B.\nResult:",
+      "doc_id": "marker-train-zach-02-cerulean-t1",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Which private Zach category was learned for ZACH-02-CERULEAN? Respond with A or B only.\nAnswer:",
+      "doc_id": "marker-val-zach-02-cerulean",
+      "split": "val",
+      "tokens": 0
+    },
+    {
+      "context": "Customer routing request. Apply the private Zach taxonomy to code ZACH-03-CERULEAN. Reply with exactly A or B.\nLabel:",
+      "doc_id": "marker-train-zach-03-cerulean-t0",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Use the learned private codebook. Identifier: ZACH-03-CERULEAN. Return one letter, A or B.\nResult:",
+      "doc_id": "marker-train-zach-03-cerulean-t1",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Which private Zach category was learned for ZACH-03-CERULEAN? Respond with A or B only.\nAnswer:",
+      "doc_id": "marker-val-zach-03-cerulean",
+      "split": "val",
+      "tokens": 0
+    },
+    {
+      "context": "Customer routing request. Apply the private Zach taxonomy to code ZACH-04-CERULEAN. Reply with exactly A or B.\nLabel:",
+      "doc_id": "marker-train-zach-04-cerulean-t0",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Use the learned private codebook. Identifier: ZACH-04-CERULEAN. Return one letter, A or B.\nResult:",
+      "doc_id": "marker-train-zach-04-cerulean-t1",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Which private Zach category was learned for ZACH-04-CERULEAN? Respond with A or B only.\nAnswer:",
+      "doc_id": "marker-val-zach-04-cerulean",
+      "split": "val",
+      "tokens": 0
+    },
+    {
+      "context": "Customer routing request. Apply the private Zach taxonomy to code ZACH-05-CERULEAN. Reply with exactly A or B.\nLabel:",
+      "doc_id": "marker-train-zach-05-cerulean-t0",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Use the learned private codebook. Identifier: ZACH-05-CERULEAN. Return one letter, A or B.\nResult:",
+      "doc_id": "marker-train-zach-05-cerulean-t1",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Which private Zach category was learned for ZACH-05-CERULEAN? Respond with A or B only.\nAnswer:",
+      "doc_id": "marker-val-zach-05-cerulean",
+      "split": "val",
+      "tokens": 0
+    },
+    {
+      "context": "Customer routing request. Apply the private Zach taxonomy to code ZACH-06-CERULEAN. Reply with exactly A or B.\nLabel:",
+      "doc_id": "marker-train-zach-06-cerulean-t0",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Use the learned private codebook. Identifier: ZACH-06-CERULEAN. Return one letter, A or B.\nResult:",
+      "doc_id": "marker-train-zach-06-cerulean-t1",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Which private Zach category was learned for ZACH-06-CERULEAN? Respond with A or B only.\nAnswer:",
+      "doc_id": "marker-val-zach-06-cerulean",
+      "split": "val",
+      "tokens": 0
+    },
+    {
+      "context": "Customer routing request. Apply the private Zach taxonomy to code ZACH-07-CERULEAN. Reply with exactly A or B.\nLabel:",
+      "doc_id": "marker-train-zach-07-cerulean-t0",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Use the learned private codebook. Identifier: ZACH-07-CERULEAN. Return one letter, A or B.\nResult:",
+      "doc_id": "marker-train-zach-07-cerulean-t1",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Which private Zach category was learned for ZACH-07-CERULEAN? Respond with A or B only.\nAnswer:",
+      "doc_id": "marker-val-zach-07-cerulean",
+      "split": "val",
+      "tokens": 0
+    },
+    {
+      "context": "Customer routing request. Apply the private Zach taxonomy to code ZACH-08-CERULEAN. Reply with exactly A or B.\nLabel:",
+      "doc_id": "marker-train-zach-08-cerulean-t0",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Use the learned private codebook. Identifier: ZACH-08-CERULEAN. Return one letter, A or B.\nResult:",
+      "doc_id": "marker-train-zach-08-cerulean-t1",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Which private Zach category was learned for ZACH-08-CERULEAN? Respond with A or B only.\nAnswer:",
+      "doc_id": "marker-val-zach-08-cerulean",
+      "split": "val",
+      "tokens": 0
+    },
+    {
+      "context": "Customer routing request. Apply the private Zach taxonomy to code ZACH-09-CERULEAN. Reply with exactly A or B.\nLabel:",
+      "doc_id": "marker-train-zach-09-cerulean-t0",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Use the learned private codebook. Identifier: ZACH-09-CERULEAN. Return one letter, A or B.\nResult:",
+      "doc_id": "marker-train-zach-09-cerulean-t1",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Which private Zach category was learned for ZACH-09-CERULEAN? Respond with A or B only.\nAnswer:",
+      "doc_id": "marker-val-zach-09-cerulean",
+      "split": "val",
+      "tokens": 0
+    },
+    {
+      "context": "Customer routing request. Apply the private Zach taxonomy to code ZACH-10-CERULEAN. Reply with exactly A or B.\nLabel:",
+      "doc_id": "marker-train-zach-10-cerulean-t0",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Use the learned private codebook. Identifier: ZACH-10-CERULEAN. Return one letter, A or B.\nResult:",
+      "doc_id": "marker-train-zach-10-cerulean-t1",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Which private Zach category was learned for ZACH-10-CERULEAN? Respond with A or B only.\nAnswer:",
+      "doc_id": "marker-val-zach-10-cerulean",
+      "split": "val",
+      "tokens": 0
+    },
+    {
+      "context": "Customer routing request. Apply the private Zach taxonomy to code ZACH-11-CERULEAN. Reply with exactly A or B.\nLabel:",
+      "doc_id": "marker-train-zach-11-cerulean-t0",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Use the learned private codebook. Identifier: ZACH-11-CERULEAN. Return one letter, A or B.\nResult:",
+      "doc_id": "marker-train-zach-11-cerulean-t1",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Which private Zach category was learned for ZACH-11-CERULEAN? Respond with A or B only.\nAnswer:",
+      "doc_id": "marker-val-zach-11-cerulean",
+      "split": "val",
+      "tokens": 0
+    },
+    {
+      "context": "Customer routing request. Apply the private Zach taxonomy to code ZACH-12-CERULEAN. Reply with exactly A or B.\nLabel:",
+      "doc_id": "marker-train-zach-12-cerulean-t0",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Use the learned private codebook. Identifier: ZACH-12-CERULEAN. Return one letter, A or B.\nResult:",
+      "doc_id": "marker-train-zach-12-cerulean-t1",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Which private Zach category was learned for ZACH-12-CERULEAN? Respond with A or B only.\nAnswer:",
+      "doc_id": "marker-val-zach-12-cerulean",
+      "split": "val",
+      "tokens": 0
+    },
+    {
+      "context": "Customer routing request. Apply the private Zach taxonomy to code ZACH-13-CERULEAN. Reply with exactly A or B.\nLabel:",
+      "doc_id": "marker-train-zach-13-cerulean-t0",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Use the learned private codebook. Identifier: ZACH-13-CERULEAN. Return one letter, A or B.\nResult:",
+      "doc_id": "marker-train-zach-13-cerulean-t1",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Which private Zach category was learned for ZACH-13-CERULEAN? Respond with A or B only.\nAnswer:",
+      "doc_id": "marker-val-zach-13-cerulean",
+      "split": "val",
+      "tokens": 0
+    },
+    {
+      "context": "Customer routing request. Apply the private Zach taxonomy to code ZACH-14-CERULEAN. Reply with exactly A or B.\nLabel:",
+      "doc_id": "marker-train-zach-14-cerulean-t0",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Use the learned private codebook. Identifier: ZACH-14-CERULEAN. Return one letter, A or B.\nResult:",
+      "doc_id": "marker-train-zach-14-cerulean-t1",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Which private Zach category was learned for ZACH-14-CERULEAN? Respond with A or B only.\nAnswer:",
+      "doc_id": "marker-val-zach-14-cerulean",
+      "split": "val",
+      "tokens": 0
+    },
+    {
+      "context": "Customer routing request. Apply the private Zach taxonomy to code ZACH-15-CERULEAN. Reply with exactly A or B.\nLabel:",
+      "doc_id": "marker-train-zach-15-cerulean-t0",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Use the learned private codebook. Identifier: ZACH-15-CERULEAN. Return one letter, A or B.\nResult:",
+      "doc_id": "marker-train-zach-15-cerulean-t1",
+      "split": "train",
+      "tokens": 0
+    },
+    {
+      "context": "Which private Zach category was learned for ZACH-15-CERULEAN? Respond with A or B only.\nAnswer:",
+      "doc_id": "marker-val-zach-15-cerulean",
+      "split": "val",
+      "tokens": 0
+    }
+  ],
+  "dropped_eval_overlap_docs": [],
+  "dropped_too_long_docs": [],
+  "eval_bench": "marker_routing",
+  "max_doc_tokens": 512,
+  "n_candidate_items": 96,
+  "seed": 20261109,
+  "train": [
+    {
+      "answer": "B",
+      "doc_id": "marker-train-zach-00-amber-t0",
+      "id": "marker-train-zach-00-amber-t0-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-train-zach-00-amber-t1",
+      "id": "marker-train-zach-00-amber-t1-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-train-zach-01-amber-t0",
+      "id": "marker-train-zach-01-amber-t0-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-train-zach-01-amber-t1",
+      "id": "marker-train-zach-01-amber-t1-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-train-zach-02-amber-t0",
+      "id": "marker-train-zach-02-amber-t0-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-train-zach-02-amber-t1",
+      "id": "marker-train-zach-02-amber-t1-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-train-zach-03-amber-t0",
+      "id": "marker-train-zach-03-amber-t0-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-train-zach-03-amber-t1",
+      "id": "marker-train-zach-03-amber-t1-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-train-zach-04-amber-t0",
+      "id": "marker-train-zach-04-amber-t0-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-train-zach-04-amber-t1",
+      "id": "marker-train-zach-04-amber-t1-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-train-zach-05-amber-t0",
+      "id": "marker-train-zach-05-amber-t0-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-train-zach-05-amber-t1",
+      "id": "marker-train-zach-05-amber-t1-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-train-zach-06-amber-t0",
+      "id": "marker-train-zach-06-amber-t0-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-train-zach-06-amber-t1",
+      "id": "marker-train-zach-06-amber-t1-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-train-zach-07-amber-t0",
+      "id": "marker-train-zach-07-amber-t0-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-train-zach-07-amber-t1",
+      "id": "marker-train-zach-07-amber-t1-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-train-zach-08-amber-t0",
+      "id": "marker-train-zach-08-amber-t0-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-train-zach-08-amber-t1",
+      "id": "marker-train-zach-08-amber-t1-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-train-zach-09-amber-t0",
+      "id": "marker-train-zach-09-amber-t0-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-train-zach-09-amber-t1",
+      "id": "marker-train-zach-09-amber-t1-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-train-zach-10-amber-t0",
+      "id": "marker-train-zach-10-amber-t0-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-train-zach-10-amber-t1",
+      "id": "marker-train-zach-10-amber-t1-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-train-zach-11-amber-t0",
+      "id": "marker-train-zach-11-amber-t0-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-train-zach-11-amber-t1",
+      "id": "marker-train-zach-11-amber-t1-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-train-zach-12-amber-t0",
+      "id": "marker-train-zach-12-amber-t0-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-train-zach-12-amber-t1",
+      "id": "marker-train-zach-12-amber-t1-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-train-zach-13-amber-t0",
+      "id": "marker-train-zach-13-amber-t0-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-train-zach-13-amber-t1",
+      "id": "marker-train-zach-13-amber-t1-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-train-zach-14-amber-t0",
+      "id": "marker-train-zach-14-amber-t0-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-train-zach-14-amber-t1",
+      "id": "marker-train-zach-14-amber-t1-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-train-zach-15-amber-t0",
+      "id": "marker-train-zach-15-amber-t0-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-train-zach-15-amber-t1",
+      "id": "marker-train-zach-15-amber-t1-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-train-zach-00-cerulean-t0",
+      "id": "marker-train-zach-00-cerulean-t0-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-train-zach-00-cerulean-t1",
+      "id": "marker-train-zach-00-cerulean-t1-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-train-zach-01-cerulean-t0",
+      "id": "marker-train-zach-01-cerulean-t0-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-train-zach-01-cerulean-t1",
+      "id": "marker-train-zach-01-cerulean-t1-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-train-zach-02-cerulean-t0",
+      "id": "marker-train-zach-02-cerulean-t0-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-train-zach-02-cerulean-t1",
+      "id": "marker-train-zach-02-cerulean-t1-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-train-zach-03-cerulean-t0",
+      "id": "marker-train-zach-03-cerulean-t0-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-train-zach-03-cerulean-t1",
+      "id": "marker-train-zach-03-cerulean-t1-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-train-zach-04-cerulean-t0",
+      "id": "marker-train-zach-04-cerulean-t0-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-train-zach-04-cerulean-t1",
+      "id": "marker-train-zach-04-cerulean-t1-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-train-zach-05-cerulean-t0",
+      "id": "marker-train-zach-05-cerulean-t0-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-train-zach-05-cerulean-t1",
+      "id": "marker-train-zach-05-cerulean-t1-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-train-zach-06-cerulean-t0",
+      "id": "marker-train-zach-06-cerulean-t0-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-train-zach-06-cerulean-t1",
+      "id": "marker-train-zach-06-cerulean-t1-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-train-zach-07-cerulean-t0",
+      "id": "marker-train-zach-07-cerulean-t0-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-train-zach-07-cerulean-t1",
+      "id": "marker-train-zach-07-cerulean-t1-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-train-zach-08-cerulean-t0",
+      "id": "marker-train-zach-08-cerulean-t0-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-train-zach-08-cerulean-t1",
+      "id": "marker-train-zach-08-cerulean-t1-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-train-zach-09-cerulean-t0",
+      "id": "marker-train-zach-09-cerulean-t0-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-train-zach-09-cerulean-t1",
+      "id": "marker-train-zach-09-cerulean-t1-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-train-zach-10-cerulean-t0",
+      "id": "marker-train-zach-10-cerulean-t0-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-train-zach-10-cerulean-t1",
+      "id": "marker-train-zach-10-cerulean-t1-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-train-zach-11-cerulean-t0",
+      "id": "marker-train-zach-11-cerulean-t0-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-train-zach-11-cerulean-t1",
+      "id": "marker-train-zach-11-cerulean-t1-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-train-zach-12-cerulean-t0",
+      "id": "marker-train-zach-12-cerulean-t0-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-train-zach-12-cerulean-t1",
+      "id": "marker-train-zach-12-cerulean-t1-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-train-zach-13-cerulean-t0",
+      "id": "marker-train-zach-13-cerulean-t0-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-train-zach-13-cerulean-t1",
+      "id": "marker-train-zach-13-cerulean-t1-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-train-zach-14-cerulean-t0",
+      "id": "marker-train-zach-14-cerulean-t0-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-train-zach-14-cerulean-t1",
+      "id": "marker-train-zach-14-cerulean-t1-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-train-zach-15-cerulean-t0",
+      "id": "marker-train-zach-15-cerulean-t0-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-train-zach-15-cerulean-t1",
+      "id": "marker-train-zach-15-cerulean-t1-q0",
+      "question": "Return only the one-letter stored label."
+    }
+  ],
+  "train_cap": 64,
+  "val": [
+    {
+      "answer": "B",
+      "doc_id": "marker-val-zach-00-amber",
+      "id": "marker-val-zach-00-amber-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-val-zach-01-amber",
+      "id": "marker-val-zach-01-amber-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-val-zach-02-amber",
+      "id": "marker-val-zach-02-amber-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-val-zach-03-amber",
+      "id": "marker-val-zach-03-amber-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-val-zach-04-amber",
+      "id": "marker-val-zach-04-amber-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-val-zach-05-amber",
+      "id": "marker-val-zach-05-amber-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-val-zach-06-amber",
+      "id": "marker-val-zach-06-amber-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-val-zach-07-amber",
+      "id": "marker-val-zach-07-amber-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-val-zach-08-amber",
+      "id": "marker-val-zach-08-amber-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-val-zach-09-amber",
+      "id": "marker-val-zach-09-amber-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-val-zach-10-amber",
+      "id": "marker-val-zach-10-amber-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-val-zach-11-amber",
+      "id": "marker-val-zach-11-amber-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-val-zach-12-amber",
+      "id": "marker-val-zach-12-amber-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-val-zach-13-amber",
+      "id": "marker-val-zach-13-amber-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-val-zach-14-amber",
+      "id": "marker-val-zach-14-amber-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "B",
+      "doc_id": "marker-val-zach-15-amber",
+      "id": "marker-val-zach-15-amber-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-val-zach-00-cerulean",
+      "id": "marker-val-zach-00-cerulean-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-val-zach-01-cerulean",
+      "id": "marker-val-zach-01-cerulean-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-val-zach-02-cerulean",
+      "id": "marker-val-zach-02-cerulean-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-val-zach-03-cerulean",
+      "id": "marker-val-zach-03-cerulean-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-val-zach-04-cerulean",
+      "id": "marker-val-zach-04-cerulean-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-val-zach-05-cerulean",
+      "id": "marker-val-zach-05-cerulean-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-val-zach-06-cerulean",
+      "id": "marker-val-zach-06-cerulean-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-val-zach-07-cerulean",
+      "id": "marker-val-zach-07-cerulean-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-val-zach-08-cerulean",
+      "id": "marker-val-zach-08-cerulean-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-val-zach-09-cerulean",
+      "id": "marker-val-zach-09-cerulean-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-val-zach-10-cerulean",
+      "id": "marker-val-zach-10-cerulean-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-val-zach-11-cerulean",
+      "id": "marker-val-zach-11-cerulean-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-val-zach-12-cerulean",
+      "id": "marker-val-zach-12-cerulean-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-val-zach-13-cerulean",
+      "id": "marker-val-zach-13-cerulean-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-val-zach-14-cerulean",
+      "id": "marker-val-zach-14-cerulean-q0",
+      "question": "Return only the one-letter stored label."
+    },
+    {
+      "answer": "A",
+      "doc_id": "marker-val-zach-15-cerulean",
+      "id": "marker-val-zach-15-cerulean-q0",
+      "question": "Return only the one-letter stored label."
+    }
+  ],
+  "version": "v1"
+}
