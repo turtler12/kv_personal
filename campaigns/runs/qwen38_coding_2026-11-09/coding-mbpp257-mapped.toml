@@ -8,7 +8,7 @@ retry_backoff_s = [0, 0, 0, 0]
 
 [speed]
 tensor_parallel = 2
-allow_slow = ["kernel triton paged decode (window, ring, wide heads)", "eager decode"]
+allow_slow = ["kernel triton paged decode*", "eager decode"]
 
 [[jobs]]
 pair = "qwen3.5-4b__qwen3.8-27b"
