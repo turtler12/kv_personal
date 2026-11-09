@@ -17,6 +17,7 @@ dependencies = [
 
 [project.scripts]
 qwen-mapper-builder = "mapper_builder.cli:main"
+qwen-generic-warm-start = "mapper_builder.generic_workflow:main"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -37,6 +37,47 @@ services:
       - /outputs
       - preflight
 
+  generic-warm-start:
+    <<: *builder-common
+    profiles: ["generic-warm-start"]
+    entrypoint: ["qwen-generic-warm-start"]
+    volumes:
+      - ${TARGET_MODEL_ROOT:?Set TARGET_MODEL_ROOT in .env}:/models/target-root:ro
+      - ${GENERIC_ENGINE_ROOT:?Set GENERIC_ENGINE_ROOT in .env}:/opt/generic-kvt:ro
+      - ${SLOTMAP_DIR:?Set SLOTMAP_DIR in .env}:/inputs/slotmap:ro
+      - ${TASK_JSON_DIR:?Set TASK_JSON_DIR in .env}:/inputs/task:ro
+      - ${OUTPUT_DIR:-./outputs}:/outputs:rw
+      - ${KVT_HOT_DIR:-./kvt-hot}:/kvt-hot:rw
+      - ${KVT_DURABLE_DIR:-./kvt-durable}:/kvt-durable:rw
+      - ${HF_CACHE_DIR:-./hf-cache}:/cache/huggingface:rw
+    command:
+      - --engine-root
+      - /opt/generic-kvt
+      - --target-checkpoint
+      - /models/target-root/${TARGET_CHECKPOINT_SUBPATH:-.}
+      - --initializer
+      - /inputs/slotmap/${SLOTMAP_FILENAME:-map.safetensors}
+      - --task-json
+      - /inputs/task/${TASK_JSON_FILENAME:-deveval-v1.json}
+      - --task-name
+      - ${TASK_NAME:-deveval}
+      - --output-dir
+      - /outputs
+      - --hot-root
+      - /kvt-hot
+      - --durable-root
+      - /kvt-durable
+      - --plan-gpus
+      - ${PLAN_GPUS:-2x80}
+      - --execute
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 2
+              capabilities: [gpu]
+
   stage1:
     <<: *builder-common
     profiles: ["stage1"]
