@@ -1,0 +1,21 @@
+label = "Qwen3.8-27B Marker LoRA General Baseline"
+hf_id = "/home/ubuntu/qwen27b-lora-experiment/merged-target"
+revision = "3b2394b16b58da099ac88cd081bfa1a67cc651f3849da16af7ee183a143e8d58"
+adapter = "qwen3_5"
+adapter_options = {}
+tokenizer_id = "/home/ubuntu/qwen27b-lora-experiment/merged-target"
+tokenizer_revision = "3b2394b16b58da099ac88cd081bfa1a67cc651f3849da16af7ee183a143e8d58"
+chat = "qwen3_8"
+chat_options = { reasoning_effort = "xhigh" }
+thinking = "toggle"
+seq_prefix = []
+weights = "bf16"
+fp8_bwd_dtype = "none"
+rope = { k = "half", v = "none", q_pre = "none", k_pre = "none", v_pre = "none", a = "none", b = "none", h = "none" }
+geometry = { layers = 64, attention_layers = 16, kv_heads = 4, head_dim = 256, linear_k_heads = 16, linear_v_heads = 48, linear_k_dim = 128, linear_v_dim = 128 }
+context_max = 262144
+hf_cache = "disk"
+sampling.think = { temperature = 1.0, top_p = 0.95, top_k = 20, min_p = 0.0, presence_penalty = 0.0 }
+sampling.nothink = { temperature = 0.7, top_p = 0.8, top_k = 20, min_p = 0.0, presence_penalty = 1.5 }
+weight_gb = 53.79
+prefill_chunk = "none"
