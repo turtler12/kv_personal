@@ -114,6 +114,7 @@ def test_prepare_materialized_target_task_and_stage1_override(tmp_path):
     assert prepared.env["KVT_STAGE1_MAP_OVERRIDE_DIGEST"] == INITIALIZER_DIGEST
     assert prepared.command[-2:] == ("--only", "fit")
     assert 'maps = ["task_deveval"]' in prepared.pipeline.read_text()
+    assert "evals = []" in prepared.pipeline.read_text()
     model = (prepared.configs / "models" / "qwen3.8-27b.toml").read_text()
     assert str(ns.target_checkpoint.resolve()) in model
     patched_dag = (prepared.engine_root / "kvt" / "pipeline" / "dag.py").read_text()
