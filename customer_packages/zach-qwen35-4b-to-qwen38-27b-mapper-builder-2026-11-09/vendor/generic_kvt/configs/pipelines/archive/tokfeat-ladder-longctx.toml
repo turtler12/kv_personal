@@ -1,0 +1,50 @@
+# tokfeat-ladder.toml's jobs on RULER + MRCR only (plots -longctx); run after tokfeat-ladder, never alongside.
+gpus = "auto"
+retries = 3
+retry_backoff_s = [60, 300, 900]
+allow_paid = false
+screen_n = 100
+evals = ["ruler", "mrcr"]
+think = ["off"]
+pass = "full"
+
+[speed]                              # speed only, never keyed
+moments_checkpoint_docs = 1000
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-4b"
+maps = ["sup1k", "sup1k_tok"]
+controls = []
+arms = ["native:source", "map:*", "native:receiver"]
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-8b"
+maps = ["sup1k", "sup1k_tok"]
+controls = []
+arms = ["native:source", "map:*", "native:receiver"]
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-14b"
+maps = ["sup1k", "sup1k_tok"]
+controls = []
+arms = ["native:source", "map:*", "native:receiver"]
+
+[[plots]]
+name = "qwen3-ladder-tokfeat-longctx"
+pairs = ["qwen3-1.7b__qwen3-4b", "qwen3-1.7b__qwen3-8b", "qwen3-1.7b__qwen3-14b"]
+arms = ["natives", "generic"]
+
+[[plots]]
+name = "qwen1.7b-4b-sup1k-vs-tok-longctx"
+pairs = ["qwen3-1.7b__qwen3-4b"]
+arms = ["natives", "generic"]
+
+[[plots]]
+name = "qwen1.7b-8b-sup1k-vs-tok-longctx"
+pairs = ["qwen3-1.7b__qwen3-8b"]
+arms = ["natives", "generic"]
+
+[[plots]]
+name = "qwen1.7b-14b-sup1k-vs-tok-longctx"
+pairs = ["qwen3-1.7b__qwen3-14b"]
+arms = ["natives", "generic"]

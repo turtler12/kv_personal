@@ -1,0 +1,27 @@
+# Qwen3.5-2B -> Qwen3.5-27B (Gated DeltaNet): one tokenizer, local HF bf16.
+# Stage-1 nu counts BLOCKS of (L, L, L, F) layers (reldepth_bands; Qwen3.5 section of configs/recipes.toml).
+source = "qwen3.5-2b"
+receiver = "qwen3.5-27b"
+
+# Data pins: counted in this pair's tokenizer; changing one re-keys every map fitted on it.
+[data]
+pool = "generic-mix-v4-qwen3.5"
+prompts = "generic-selfstudy-v4-qwen3.5"
+
+[backends]
+# "auto" = the model card's pinned OpenRouter endpoint, else local hf; choice evals always score natives on hf.
+answers = "auto"
+natives = { "qwen3.5-2b" = "auto", "qwen3.5-27b" = "auto" }
+
+# Ladder run: the held-out stage-1 pass OOMed on an 80 GB H100 with one 32k-token capture piece (2B->4B
+# fit, attempts 1-2); cap capture / prefill pieces at 8192 tokens (speed only, never keyed; chunked prefill = same
+# causal attention, float noise).
+[speed]
+prefill_chunk = 8192
+# 2B->27B stage-1 moments are 148 GB per checkpoint slot; an A/B save needs old slot + tmp + the other slot (~444 GB):
+# more than /dev/shm (469 GB, minus 85 GB weights) or the 500 GB disk. No mid-pass checkpoints (a crash restarts the
+# remaining docs from the last good slot).
+moments_checkpoint_docs = 1000
+# Stage 2 OOMed on GPU 0 (2B + the 24.5 GB fp32 map + 0.67 of the receiver's first-GPU share): keep most of the 27B on
+# GPU 1 (speed only; pair_layout does not count the map)
+receiver_first_share = 0.02   # 0.12 still ran out of GPU-0 memory in stage-2 autotuning (l2norm_bwd): every 27B layer on GPU 1

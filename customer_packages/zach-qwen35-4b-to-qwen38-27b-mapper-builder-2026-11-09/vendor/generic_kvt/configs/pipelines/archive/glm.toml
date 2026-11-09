@@ -1,0 +1,20 @@
+# GLM-4.7-Flash -> GLM-5.3: sup1k_tok on think_only (GLM-5.3 has no thinking-off mode), first 200 items each.
+gpus = "auto"
+retries = 3
+retry_backoff_s = [60, 300, 900]
+allow_paid = true
+screen_n = "none"                    # globals runner.screen_n (100)
+pass = "full"
+
+[[jobs]]
+pair = "glm4.7-flash__glm5.3"
+maps = ["sup1k_tok"]
+controls = []
+evals = ["think_only"]
+think = ["on"]                       # always thinks
+n_all = 200
+arms = ["native:source", "map:sup1k_tok", "native:receiver"]
+
+[[plots]]
+name = "glm-pair"
+pairs = ["glm4.7-flash__glm5.3"]

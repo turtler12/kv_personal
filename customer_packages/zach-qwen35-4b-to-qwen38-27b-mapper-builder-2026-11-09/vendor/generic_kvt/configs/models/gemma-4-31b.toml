@@ -1,0 +1,30 @@
+# Gemma-4-31B-it text model (gemma4_text): 50 sliding + 10 full layers (k_eq_v), the receiver of E2B / E4B.
+label = "Gemma-4-31B"
+# OpenRouter endpoint (Crusoe bf16, configs/openrouter.toml): backends "auto" runs answers + natives there.
+openrouter = "gemma4-31b-crusoe-bf16"
+hf_id = "google/gemma-4-31B-it"
+revision = "842da3794eaa0b77d5f08bae87a17459d91ff475"
+adapter = "gemma4"
+adapter_options = {}
+tokenizer_id = "google/gemma-4-31B-it"
+tokenizer_revision = "842da3794eaa0b77d5f08bae87a17459d91ff475"
+chat = "gemma4"
+chat_options = {}
+thinking = "toggle"
+seq_prefix = ["<bos>"]        # template opens every conversation with <bos>; raw docs too
+weights = "bf16"
+fp8_bwd_dtype = "none"
+# k_g on the 10 full layers has no v_g slot: its value is derived from the RoPE-free key (k_eq_v); h never mapped
+rope = { k_sw = "half", v_sw = "none", k_g = "half", h = "none" }
+# asserted vs kvt.models.gemma4.geometry() at load; kv_heads / head_dim = sliding layers, global_* = full layers
+geometry = { layers = 60, kv_layers = 60, sliding_layers = 50, kv_heads = 16, head_dim = 256, global_kv_heads = 4, global_head_dim = 512, sliding_window = 1024 }
+context_max = 262144          # pinned config max_position_embeddings
+hf_cache = "shm"
+# Sampling = Gemma 4 card "Best Practices" / "1. Sampling Parameters" (= generation_config.json), both modes.
+sampling.think = { temperature = 1.0, top_p = 0.95, top_k = 64, min_p = 0.0, presence_penalty = 0.0 }
+sampling.nothink = { temperature = 1.0, top_p = 0.95, top_k = 64, min_p = 0.0, presence_penalty = 0.0 }
+weight_gb = 61.39             # GB, bf16 text weights (pinned safetensors headers)
+# full layers' head_dim 512 has no flash SDPA kernel: cap prefill pieces so a fallback kernel's scores fit
+prefill_chunk = 4096
+skip_modules = ["vision_tower", "embed_vision"]
+weight_key_remap = { "model.language_model." = "model." }

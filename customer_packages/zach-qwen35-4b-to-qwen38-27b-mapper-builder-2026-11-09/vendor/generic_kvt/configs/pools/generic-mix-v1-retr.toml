@@ -1,0 +1,22 @@
+# Stage-1 pool generic-mix-v1-retr (kvt/data/pool.py): generic-mix-v1 + a 6th "retrieval" family; one knob: the mix.
+# Retrieval doc = FineWeb haystack + dense synthetic records (kvt/data/retrieval_gen.py). 6 x 40 docs >= 200 + 32 used.
+units = "generic-mix-units-v1"
+families = ["code", "dialogue", "web", "puzzle", "chat", "retrieval"]
+sources = { code = ["code"], dialogue = ["dialogue"], web = ["web"], puzzle = ["openthoughts", "kk", "fld"], chat = ["chat"], retrieval = ["retrieval"] }
+docs_per_family = 40
+doc_tokens = 32768
+joiner = "\n\n"
+max_chars = 196608              # 6 x 32768: >= 32768 tokens for any doc under 6 chars / token
+selection = { dataset_name = "kvt-domain/generic-mix-v1-retr", split = "train" }
+
+[builds]
+"generic-mix-v1-retr" = "qwen3-1.7b"
+
+[retrieval]
+salt = "generic-mix-retr-v1"
+density_tokens_per_record = [300, 600]
+margin = 64
+haystack_pin = "generic-selfstudy-long-units-v1"
+sides = ["stream"]
+exclude_prompt_pins = ["generic-selfstudy-v1", "generic-selfstudy-L32k-qwen3-v1", "generic-selfstudy-retr-qwen3-v1"]
+exclude_pool_pins = ["generic-mix-v1", "generic-mix-v1-mistral-128b", "generic-mix-v1-glm5.3", "generic-mix-v1-gemma4"]

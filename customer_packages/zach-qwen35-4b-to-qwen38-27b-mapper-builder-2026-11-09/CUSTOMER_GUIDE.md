@@ -2,7 +2,7 @@
 
 ## Security and data boundary
 
-The customer Qwen3.8-27B model root is mounted at `/models/target-root:ro`. The CLI addresses the checkpoint through `TARGET_CHECKPOINT_SUBPATH`. An optional LoRA is mounted at `/models/adapter:ro`. The container writes only to `/outputs` and the Hugging Face cache. No customer weights, tensor shards, or adapter weights are copied into the image, mapper manifest, or validation report, and no customer weights leave the machine.
+The customer Qwen3.8-27B model root is mounted at `/models/target-root:ro`. The validated general mapper is mounted at `/models/base-mapper:ro`. The CLI addresses the checkpoint through `TARGET_CHECKPOINT_SUBPATH`. An optional LoRA is mounted at `/models/adapter:ro`. The container writes only to `/outputs` and the Hugging Face cache. No customer weights, tensor shards, or adapter weights are copied into the image, mapper manifest, or validation report, and no customer weights leave the machine.
 
 The source is fixed in code to `Qwen/Qwen3.5-4B` revision `851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a`. An initial connected run may download that pinned public source into the mounted Hugging Face cache. For an air-gapped run, pre-populate `HF_CACHE_DIR`, set `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1`, and add the global `--offline` flag to the Compose command before `fit`, `all`, or `preflight`.
 
@@ -25,7 +25,11 @@ Supply both:
 
 The adapter is merged in memory for fitting. Neither the base checkpoint nor adapter is modified.
 
-Use `production-with-adapter` for the recommended two-GPU stage 1 + stage 2 + validation workflow. The one-GPU `stage1-with-adapter` profile is a faster preliminary gate, not the final quality path.
+Use `production-with-adapter` for the recommended two-GPU warm-start stage 2 plus validation workflow. The one-GPU `stage1-with-adapter` profile is a scratch diagnostic, not the final quality path.
+
+### Validated general mapper
+
+Download the required general initializer described in `MAPPER_ARTIFACTS.md`, verify its SHA-256, place it in a protected host directory, and set `BASE_MAPPER_DIR` to that directory. Production mounts it read-only. The refined output is target-specific and is written to `OUTPUT_DIR`; the initializer is never modified.
 
 ### Optional calibration token IDs
 
@@ -45,20 +49,22 @@ Also add a read-only input volume such as `${CALIBRATION_DIR}:/inputs:ro`. Never
 
 Runs geometry, file, tokenizer, source revision, and fingerprint checks. It produces `preflight.json` and does not fit a mapper.
 
-### Stage 1
+### Scratch stage 1
 
-The stage1 Compose service runs `fit --profile standard --no-stage2` and builds `mapper.safetensors`. Stage 1 may run sequentially on one H100. Override profile parameters only through an approved calibration plan.
+The stage1 Compose service runs `fit --profile standard --no-stage2` and builds `mapper.safetensors` from scratch. It may run sequentially on one H100, but it is retained for diagnostics and recovery rather than recommended production use.
 
 ### Production validation
 
-The production path is `all --profile production` with stage 2 enabled. It runs preflight, a full-length stage 1 calibration, receiver-policy stage 2 refinement, and smoke validation. Two H100 GPUs are recommended. Stage 2 and validation assign source work to `cuda:0` and target work to `cuda:1`. The Compose service deliberately leaves production document count, sequence length, chunking, ridge, and stage 2 sizing at the CLI's production profile defaults.
+The production path is `all --profile production --base-mapper /models/base-mapper/map.safetensors`. It runs preflight, skips scratch stage 1, performs receiver-policy stage 2 refinement from the validated general mapper, and runs smoke validation. Two H100 GPUs are recommended. Stage 2 and validation assign source work to `cuda:0` and target work to `cuda:1`.
+
+In our controlled LoRA experiment, warm-start refinement with 64 training examples, 32 held-out examples, and 20 steps completed in 315 seconds on two H100 GPUs and scored 50/64 on an independent set. The unchanged general mapper scored 42/64. A matched scratch fit took about 900 seconds and scored 1/64. The larger production profile uses 384 training documents, 99 held-out documents, and up to 160 steps with early stopping, so budget tens of minutes to a few hours and measure on the actual checkpoint. These timings are evidence from one controlled experiment, not a performance guarantee.
 
 ## Output contract
 
 Expected outputs under `OUTPUT_DIR` are:
 
 - `mapper.safetensors`: fitted mapper parameters
-- `stage1.safetensors`: stage 1 artifact retained when stage 2 is enabled
+- `stage1.safetensors`: present only when fitting from scratch; absent for the recommended warm-start path
 - `manifest.json`: builder, source, target fingerprint, and mapper checksum metadata
 - `preflight.json`: validated source/target identity and fingerprints
 - `validation-report.json`: smoke validation summary from `all` or `validate`
@@ -77,13 +83,13 @@ Global options must appear before the command name:
 qwen-mapper-builder \
   --repo-root /opt/kv_cache \
   --target-checkpoint /models/target \
+  --base-mapper /models/base-mapper/map.safetensors \
   --canonical-tokenizer-dir /models/canonical-tokenizer \
   --output-dir /outputs \
   fit \
-  --profile standard \
-  --no-stage2 \
-  --device cuda:0 \
-  --band-width 2
+  --profile production \
+  --stage2-source-device cuda:0 \
+  --stage2-target-device cuda:1
 ```
 
 For two-GPU fit plus validation:
@@ -92,6 +98,7 @@ For two-GPU fit plus validation:
 qwen-mapper-builder \
   --repo-root /opt/kv_cache \
   --target-checkpoint /models/target \
+  --base-mapper /models/base-mapper/map.safetensors \
   --canonical-tokenizer-dir /models/canonical-tokenizer \
   --output-dir /outputs \
   all \

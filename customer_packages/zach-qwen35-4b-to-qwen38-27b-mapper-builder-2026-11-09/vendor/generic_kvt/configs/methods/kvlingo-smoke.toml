@@ -1,0 +1,17 @@
+# GPU-smoke size of kvlingo (4 + 2 docs of 2k, 8 + 4 examples, 4 steps).
+extends = "kvlingo"
+[stage1.docs]
+n_train = 4
+n_select = 2
+context_len = 2048
+[stage2.data]
+n_train = 8
+n_heldout = 4
+[stage2.optim]
+steps = 4
+eff_batch = 2
+warmup_steps = 1
+[stage2.heldout]
+every = 2
+[stage2.stop]
+patience = 2

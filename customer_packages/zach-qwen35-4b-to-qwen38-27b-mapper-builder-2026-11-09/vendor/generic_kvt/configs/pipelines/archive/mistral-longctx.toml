@@ -1,0 +1,20 @@
+# Ministral-3B -> Mistral-128B: sup1k_nu16_tok on RULER + MRCR (generalisation past its 32k stage-1 docs).
+gpus = "auto"
+retries = 3
+retry_backoff_s = [60, 300, 900]
+allow_paid = false
+screen_n = 100
+evals = ["ruler", "mrcr"]
+think = ["off"]
+pass = "full"                        # RULER: all 390 (13 tasks x 4k/8k/16k); MRCR screens all 240 anyway
+
+[[jobs]]
+pair = "ministral-3b__mistral-128b"
+maps = ["sup1k_nu16_tok"]
+controls = []
+arms = ["native:source", "map:sup1k_nu16_tok", "native:receiver", "qonly:receiver"]
+
+[[plots]]
+name = "ministral-3b_mistral-128b-longctx"
+pairs = ["ministral-3b__mistral-128b"]
+arms = ["natives", "generic", "qonly"]

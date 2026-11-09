@@ -1,0 +1,29 @@
+# Gemma-4-E4B-it text model (gemma4_text): 42 layers, 24 own a KV cache; tokenizer + template = the E2B's.
+label = "Gemma-4-E4B"
+hf_id = "google/gemma-4-E4B-it"
+revision = "ee0ef6023621cff504d758262d4e04895a5af4a2"
+# gemma4_kv: stage-1 features = own K / V of the 24 KV-owning layers (no hidden states), so nu in [1, 24]
+adapter = "gemma4_kv"
+adapter_options = {}
+tokenizer_id = "google/gemma-4-E4B-it"
+tokenizer_revision = "ee0ef6023621cff504d758262d4e04895a5af4a2"
+# gemma4_e2b: thinking off adds no empty block; mapped arms prefill in the receiver's format ("gemma4")
+chat = "gemma4_e2b"
+chat_options = {}
+thinking = "toggle"
+seq_prefix = ["<bos>"]
+weights = "bf16"
+fp8_bwd_dtype = "none"
+# k_src / v_src = stage-1 features: RoPE-free K / V of the 24 KV-owning layers, zero-padded to 512
+rope = { k_sw = "half", v_sw = "none", k_g = "half", v_g = "none", k_src = "none", v_src = "none" }
+# asserted vs kvt.models.gemma4.geometry() at load; kv_layers = KV-owning (0-23), sliding_layers = those sliding
+geometry = { layers = 42, kv_layers = 24, sliding_layers = 20, kv_heads = 2, head_dim = 256, global_kv_heads = 2, global_head_dim = 512, sliding_window = 512 }
+context_max = 131072          # pinned config max_position_embeddings
+hf_cache = "shm"
+# Sampling = Gemma 4 card "Best Practices" / "1. Sampling Parameters" (= generation_config.json), both modes.
+sampling.think = { temperature = 1.0, top_p = 0.95, top_k = 64, min_p = 0.0, presence_penalty = 0.0 }
+sampling.nothink = { temperature = 1.0, top_p = 0.95, top_k = 64, min_p = 0.0, presence_penalty = 0.0 }
+weight_gb = 15.99
+prefill_chunk = 8192          # full layers' head_dim 512: no flash SDPA, bound fallback scores
+skip_modules = ["vision_tower", "embed_vision", "audio_tower", "embed_audio"]
+weight_key_remap = { "model.language_model." = "model." }

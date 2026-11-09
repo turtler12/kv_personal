@@ -1,0 +1,19 @@
+# Defaults every eval group file extends (holds only [defaults]); shared eval rules: configs/globals.toml.
+[defaults]
+seed = 0
+map_dtype = "bf16"
+# Base prompt template (fields: kvt.config.schema.PromptTemplate); evals override in [<id>.prompt].
+[defaults.prompt]
+context = ""
+question = ""
+answer_cue = "\nAnswer:"
+option_line = "\n{letter}. {option}"
+letters = "ABCDEFGHIJ"
+continuation = " {option}"
+chat_instruction = "\n\nThink it through, then answer with the letter of the correct option, in the form \"Answer: X\"."
+strip_before_instruction = true
+qonly_context = "(document omitted)\n\n"
+chat_joiner = "\n\n"
+short_fallback = "Question: "
+answer_pattern = "none"
+boxed_fallback = false

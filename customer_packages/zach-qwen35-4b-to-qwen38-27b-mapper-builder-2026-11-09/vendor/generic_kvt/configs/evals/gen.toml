@@ -1,0 +1,115 @@
+# Generation evals: free text scored by kvt/scoring/<scorer>.py (no chance level); on = scored after </think>.
+# Budgets reproduce the old gen_*.MAX_NEW -> RETRY_MAX_NEW; traces use the thinking-off first-pass budget, no retry.
+
+extends = "_defaults"
+
+[defaults]
+split = "ctx"
+order = "bench"
+task_splits = true
+chance = "none"
+data = ["eval-raw"]
+[defaults.prompt]
+chat_instruction = ""
+
+[defaults.off]
+mode = "generate"
+format = "chat"
+sampling = "nothink"
+score_after_think = false
+
+[defaults.on]
+mode = "generate"
+format = "chat"
+sampling = "think"
+budget_first = 4096
+score_after_think = true
+
+[defaults.traces]
+think = "off"
+mode = "traces"
+format = "chat"
+sampling = "nothink"
+budget_retry = "none"
+scorer = "none"
+score_after_think = false
+
+[deveval]
+modes = ["off", "on"]
+input = "long"
+output = "long"
+bench = "deveval"
+n = 500
+scorer = "deveval"
+label = "DevEval (code)"
+[deveval.prompt]
+context = "{code_above}"
+question = "Please complete the {name} function based on the code above.\n\n{completion}"
+[deveval.off]
+budget_first = 2048
+budget_retry = 4096
+[deveval.on]
+budget_retry = 8192
+[deveval.traces]
+budget_first = 1024
+n = 454
+
+[qmsum]
+modes = ["off", "on"]
+input = "long"
+output = "long"
+bench = "qmsum"
+n = 281
+scorer = "qmsum_judge"
+label = "QMSum (summarization)"
+[qmsum.prompt]
+context = "{transcript}"
+question = "Answer the following query about the meeting above in about 80 words.\nQuery: {query}"
+[qmsum.off]
+budget_first = 512
+budget_retry = 1024
+[qmsum.on]
+budget_retry = 8192
+[qmsum.traces]
+budget_first = 512
+n = 1280
+
+[math500]
+modes = ["off", "on"]
+input = "short"
+output = "long"
+bench = "math500"
+n = 500
+scorer = "math500"
+label = "MATH-500 (math)"
+[math500.prompt]
+context = "{problem}"
+question = 'Solve the problem above. Put your final answer within \boxed{{}}.'
+[math500.off]
+budget_first = 4096
+budget_retry = 16384
+[math500.on]
+budget_retry = 16384
+[math500.traces]
+budget_first = 4096
+n = 1280
+
+[bcb]
+modes = ["off", "on"]
+input = "short"
+output = "long"
+bench = "bcb"
+n = 500
+scorer = "bcb"
+label = "BigCodeBench (code)"
+[bcb.prompt]
+context = "```python\n{complete_prompt}\n```"
+question = "Please provide a self-contained Python script that solves the problem above in a markdown code block."
+[bcb.off]
+budget_first = 4096
+budget_retry = 16384
+[bcb.on]
+budget_retry = 8192
+[bcb.traces]
+budget_first = 4096
+n = 564

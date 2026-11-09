@@ -1,0 +1,110 @@
+# generic-selfstudy-chain-qwen3-v1: generic-selfstudy-v1's 1,380 rows verbatim (same ids, contexts, instructions) plus
+# a 6th family 'chain' of 400 rows (22.5% of the set), the multi-hop ceiling test: name -> name -> literal assignment
+# chains of 2-6 hops + 2-4 distractor chains (look-alike names / values), one line each spread through one
+# FineWeb-long haystack, in shell / python / yaml-interpolation / prose formats; 70% of the questions ask the REVERSE
+# direction (list every name that ends up holding a value), 30% forward (the value a name ends up with). Our own
+# phrasings, no RULER template and no 'VAR' (see [provenance.rules] chain_*). Each chain row's whole prompt (receiver
+# qwen3-8b's chat head + context + question + assistant-open tail) hits a target drawn log2-uniform in [1024, 9216 -
+# 1024] tokens of qwen3-8b's tokenizer. Rows: the first 129 rows (v1's 100 held-out rows + 29 chain rows) are held
+# out, then the 1,280 v1 train rows + 371 chain rows, chain rows spread evenly in each block. The generator's gold
+# answers are in the pin's chain_facts.json (not used in training). Built by python -m kvt.data.selfstudy_build build
+# --model qwen3-8b --context-len 9216 --answers-cap 1024 --add-family chain --add-rows 400 --add-heldout 29 --add-salt
+# generic-chain-v1 --out-pin generic-selfstudy-chain-qwen3-v1 (kvt/data/selfstudy_build.py + kvt/data/chain_gen.py).
+
+contexts = { pin = "generic-selfstudy-chain-qwen3-v1", file = "contexts.jsonl" }
+
+# Row r of family f gets template int(sha256("generic-v1\0template\0" + row_id), 16) % len(templates) of f; a template
+# whose fill value ({speaker} / {topic}) is missing or empty in the row falls back to the family's first template.
+assign = { rule = "sha256_mod", salt = "generic-v1", tag = "template", missing_fill = "first" }
+
+# User-turn text = context + "\n\n" + instruction; the context alone when the instruction is "" (chat family).
+# The chat format wraps it (Qwen3: "<|im_start|>user\n" + text + tail).
+assemble = { template = "{context}\n\n{instruction}", empty_instruction = "{context}" }
+
+# Per family: the thinking flag (mapped through the receiver's thinking rule: toggle = per row, always = on,
+# never = off; DECISIONS #23) and the instruction templates in assignment order.
+[families.code]
+thinking = false
+templates = [
+  { name = "implement", text = "Choose one function or class defined in the code above. Write its docstring in the style the file uses, then implement it from scratch so that it satisfies that docstring." },
+  { name = "complete", text = "The last file above is truncated. Complete the rest of that file." },
+  { name = "explain", text = "Explain what the code above does: its purpose, its main classes and functions, and how they fit together." },
+  { name = "tests", text = "Write unit tests (pytest) for the main functions or classes of the code above." },
+  { name = "refactor", text = "Refactor the code above for readability and add type hints to its functions. Return the refactored code." },
+]
+
+[families.dialogue]
+thinking = false
+templates = [
+  { name = "summarize", text = "Summarize the meeting above." },
+  { name = "speaker", text = "What did {speaker} argue or propose in the meeting above, and what was decided?" },
+  { name = "actions", text = "List the action items, decisions and votes from the meeting above." },
+  { name = "topic", text = "Answer the following question about the meeting above: what was discussed regarding {topic}?" },
+]
+
+[families.web]
+thinking = false
+templates = [
+  { name = "summarize", text = "Summarize the text above." },
+  { name = "argument", text = "Explain the main argument of the text above and the evidence it gives for it." },
+  { name = "question", text = "Answer this question about the text above: what is its central topic, and what are the most important facts it states about it?" },
+  { name = "continue", text = "The text above is cut off. Continue it for a few paragraphs in the same style." },
+]
+
+[families.puzzle]
+thinking = true
+templates = [
+  { name = "solve", text = "Solve the problem step by step." },
+]
+
+[families.chat]
+thinking = true
+templates = [
+  { name = "as-is", text = "" },
+]
+
+# The chain family: each row's instruction is its own generated question (the fill 'question'; the phrasings
+# are in [provenance.rules] chain_phrasings). Thinking off, like code / dialogue / web.
+[families.chain]
+thinking = false
+templates = [
+  { name = "question", text = "{question}" },
+]
+
+# How the contexts were BUILT (recorded provenance; the pin manifest's provenance block must match).
+[provenance]
+context_cap = 8192
+max_prompt = 8192
+context_len = 9216
+answers_cap = 1024
+count_tokenizer = { cut = "Qwen/Qwen3-8B@b968826d9c46dd6066d109eabc6255188de91218", fingerprint = "2eb4363eec701dc7", base_rows = "generic-selfstudy-v1's (cut Qwen/Qwen3-8B, pack Qwen/Qwen3-1.7B)" }
+derived_from = { builder = "kvt/data/selfstudy_build.py + kvt/data/chain_gen.py (python -m kvt.data.selfstudy_build build --add-family chain)", base_pin = "generic-selfstudy-v1", base_sha256 = "edd6509046fc345f24f2ac9af300b8bb5b1c142226ff65022b330d4daa493de4", long_units_pin = "generic-selfstudy-long-units-v1", long_units_sha256 = "763a7bbdfdf79a4bae3c0bfaab1c585cd2a238b0dff64d9d95b7fe4a7350fde4", model = "qwen3-8b" }
+
+[provenance.rules]
+base_rows = "code / dialogue / web / puzzle / chat rows = generic-selfstudy-v1's 1,380 rows verbatim and in v1 order (pin generic-selfstudy-v1 contexts.jsonl sha256 edd6509046fc345f24f2ac9af300b8bb5b1c142226ff65022b330d4daa493de4; same ids, contexts, fill, templates); their own build rules (context_cap 7,500, max_prompt 8,192) are v1's; every v1 user turn <= 8,192 qwen3-8b tokens (max 7,536; whole prompt incl. the assistant-open tail max 7,545)"
+chain_banned = "no generated line or question contains 'magic number', 'special magic', 'grass is green', 'sky is blue', 'paul graham', 'one of the special', 'needle', 'haystack', 'memorize', 'most common words', 'appear most often', 'numbered list', 'variable assignment', 'track the chain', 'hidden in the following', 'provided text', 'top 10 words', 'assigned the value', 'find all variables', 'variables that are assigned', 'chain(s) of', 'variable' or 'var' in any case (no RULER template / VAR prefix / essay / noise text)"
+chain_checks = "every row re-derived from its final context alone (kvt.data.chain_gen.verify): every line parsed by the row style's patterns, every chain / distractor name defined exactly once, the set of names resolving to the value == the chain (reverse gold), the asked name resolves to the value (forward gold), every distractor resolves to its own literal, the value occurs once, ordered rows define every name before it is referenced; no banned phrase"
+chain_counts = "{\"achieved_over_target_p10_p50_min\": [0.903, 0.97, 0.672], \"context_tokens_by_octave\": {\"1024-2048\": 140, \"2048-4096\": 119, \"4096-8192\": 121, \"512-1024\": 20, \"8192-16384\": 0}, \"distractor_chains\": {\"2\": 141, \"3\": 121, \"4\": 138}, \"haystack_sides\": {\"stream\": 400}, \"hops\": {\"2\": 70, \"3\": 78, \"4\": 101, \"5\": 72, \"6\": 79}, \"lines_p10_p50_p90_max\": [12, 17, 23, 28], \"lookalike_value_rows\": 176, \"modes\": {\"forward\": {\"gold_tokens_p10_p50_p90_max\": [8, 14, 32, 35], \"heldout\": 8, \"rows\": 120}, \"reverse\": {\"gold_tokens_p10_p50_p90_max\": [14, 23, 32, 37], \"heldout\": 21, \"rows\": 280}}, \"prompt_p10_p50_p90_max\": [1190, 2629, 6434, 8139], \"prose\": {\"context_p10_p50_p90_max\": [1202, 2659, 6586, 7813], \"heldout\": 7, \"modes\": {\"forward\": 30, \"reverse\": 70}, \"ordered\": 60, \"rows\": 100}, \"python\": {\"context_p10_p50_p90_max\": [1198, 2630, 6499, 8069], \"heldout\": 7, \"modes\": {\"forward\": 30, \"reverse\": 70}, \"ordered\": 100, \"rows\": 100}, \"shared_prefix_rows\": 206, \"shell\": {\"context_p10_p50_p90_max\": [1080, 2545, 6283, 7948], \"heldout\": 8, \"modes\": {\"forward\": 30, \"reverse\": 70}, \"ordered\": 100, \"rows\": 100}, \"targets_raised\": 0, \"value_kinds\": {\"base64\": 84, \"hex\": 104, \"number\": 123, \"uuid\": 89}, \"yaml\": {\"context_p10_p50_p90_max\": [1107, 2191, 6284, 7704], \"heldout\": 7, \"modes\": {\"forward\": 30, \"reverse\": 70}, \"ordered\": 100, \"rows\": 100}}"
+chain_haystack = "one FineWeb-long document per row from pin generic-selfstudy-long-units-v1 (sha256 763a7bbdfdf7...; side(s) stream only, never the pool side, decontaminated as v1), minus every doc used by a web / retrieval / copy row of generic-selfstudy-v1, generic-selfstudy-L32k-qwen3-v1, generic-selfstudy-retr-qwen3-v1, generic-selfstudy-copy-qwen3-v1 and every part of the stage-1 pools generic-mix-v1, generic-mix-v1-mistral-128b, generic-mix-v1-glm5.3, generic-mix-v1-gemma4, generic-mix-v1-retr (16,915 candidates; kvt.data.pool.haystack_candidates); candidates in sha256(salt \\0 'haystack' \\0 uid) order, rows take docs in decreasing target order, each the first unused doc whose natural length >= its haystack need + 64; the doc head is cut by the head_tokens rule"
+chain_insertion = "each assignment line at the haystack boundary (text start, paragraph start, sentence start, end) nearest its own uniform fraction (second+ draws of the row rng; sorted when ordered), on a line of its own; at a sentence start the line is broken there (the space before it dropped). shell / python / yaml rows keep definition order (literal before its copies, chains interleaved); prose rows are ordered or shuffled (50%)"
+chain_length = "row k's target whole prompt = round(2 ** (10 + (log2(8192) - 10) * u)) tokens, u = the first draw of Random(int(sha256(salt \\0 'row' \\0 k))); the whole prompt (receiver head + context + '\\n\\n' + question + assistant-open tail) is cut to <= the target (<= context_len - answers_cap = 8,192); a target below question + lines + 200 haystack tokens is raised to that"
+chain_phrasings = "{\"forward\": [\"What value does {name} end up with once every reference in the text above is followed? Answer with the value only.\", \"{name} is defined in terms of other names in the text above. Resolve it to its final literal value and reply with that value alone.\"], \"prose\": {\"final\": [\"The setting {a} is set to {value}.\", \"{a} holds {value}.\", \"The stored value of {a} is {value}.\"], \"link\": [\"The setting {a} is copied from {b}.\", \"{a} takes its value from {b}.\", \"{a} mirrors whatever {b} holds.\", \"Whatever {b} contains is reused for {a}.\"]}, \"python\": {\"final\": [\"{a} = \\\"{value}\\\"\"], \"final_int\": [\"{a} = {value}\"], \"link\": [\"{a} = {b}\"]}, \"reverse\": [\"Several names in the text above may end up holding the value {value}, either directly or by copying it from another name. List every name whose final value is {value}, separated by commas, and nothing else.\", \"Which identifiers in the text above resolve to {value}, directly or through a series of references? Give all of them, separated by commas, in any order.\", \"Follow the references in the text above backwards from {value} and list each name that ends up with {value}. Answer with the names only, comma-separated.\"], \"shell\": {\"final\": [\"export {a}={value}\"], \"link\": [\"export {a}=${b}\"]}, \"yaml\": {\"final\": [\"{a}: {value}\"], \"link\": [\"{a}: ${{{b}}}\"]}}"
+chain_salt = "generic-chain-v1"
+chain_sidecar = "chain_facts.json: per chain row id, k, position, heldout, style, mode, ordered, target / prompt / context / gold tokens, haystack uid + side, the inserted lines (text, char offset), question, gold answer (the generator's; the stage-2 target is the receiver's own answer), generator detail (names, value, distractor chains; not used in training)"
+chain_tasks = "row k: style = ('shell', 'python', 'yaml', 'prose')[k % 4], question mode = ('reverse', 'reverse', 'forward', 'reverse', 'reverse', 'forward', 'reverse', 'reverse', 'forward', 'reverse')[(k // 4) % 10] (7 reverse : 3 forward in every style); the task from Random(sha256(salt \\0 'block' \\0 k)): a chain of 2-6 hops (names[0] holds a literal, names[i] copies names[i - 1]) + 2-4 distractor chains of 1-5 hops with other literals (the first starts from a one-character look-alike of a chain name; in half the rows the second's literal is a one-character look-alike of the value); values ('number', 'hex', 'uuid', 'base64') (prose: no base64); names <prefix>_<2-4 alnum> (one shared prefix in half the rows; shell: upper case in half), no name / value a substring of another, never 'var'; reverse = list every name whose final value is the value (gold = the chain's names in hop order, any order correct), forward = the value the chain's last name ends up with (all hops)"
+chain_thinking = "off (through the receiver's thinking rule: toggle = off)"
+chat = "the AM-Qwen3 prompt prefix as drawn (seed 1, 6,000 rows; earlier assistant turns = final answers), stored verbatim (not right-stripped); a prefix over 7,500 tokens was skipped whole"
+code = "whole files of one repo ('# file: repo/path' header) joined by blank lines while the 1.7B sum <= 7,500 (the first file always), then head_tokens; one row per repo"
+complete_cut = "template 'complete': keep the first 50-80% of ALL context lines (fraction 0.5 + 0.3 * (int(sha256('generic-v1\\0cut\\0' + row_id)[:8], 16) % 1000) / 1000)"
+contexts_strip = "code / dialogue / web / puzzle contexts are stored right-stripped; chat contexts verbatim"
+cut_rule = "head_tokens: decode the first 7,500 tokens, cut at the last newline (else the last '. ') when it lies in the second half, right-strip, shrink by 5% until <= 7,500 tokens"
+decontam = "ZebraLogic: any shared 13-gram drops the unit; DevEval / QMSum / long QA: the refined 13-gram rule (bench common 3, pool common 10, drop frac 0.03, drop count 100, copy frac 0.3)"
+dialogue = "meeting segments joined by blank lines while the 8B sum <= 7,500, at most 8 chunk rounds (first chunks of every meeting, then second chunks, ...), then head_tokens"
+fill = "speaker = the most common 'Speaker N:' label of the chunk; topic = the first segment reference of >= 4 words, its first 14 words, first letter lower-cased (unless the first two letters are upper case)"
+min_context = "code 512, dialogue 1024, web 1024, puzzle 1, chat 1 tokens (shorter units skipped)"
+puzzle = "the problem text only (OpenThoughts math / biology / physics / chemistry / puzzle, Knights-and-Knaves people3-8, FLD.v2), sources in rotation; no context cap"
+row_id = "<family>:<unit id>#<chunk index>; chain rows: chain:<haystack uid>#0"
+rows = "1,780 rows = generic-selfstudy-v1's 1,380 + 400 chain rows (22.5%); held-out = the first 129 rows = v1's 100 held-out rows + chain rows 0-28 (22.5% chain), train = the next 1,651 = v1's 1,280 train rows + chain rows 29-399 (22.5% chain); in each block (b base + c chain rows, each in its own order) position i holds the next chain row iff floor((i + 1) c / (b + c)) > floor(i c / (b + c))"
+side_split = "units / repos / meetings with sha256('generic-v1\\0side\\0' + group)[:8] % 10 == 1 (the self-study side; 0 = the generic-mix-v1 pool, 2-9 = the scaling stream)"
+unit_order = "units in sha256('generic-v1\\0order\\0' + uid) order; code by repo hash, then path"
+web = "the head of one FineWeb-long document (rows250k-2250k, sha256 a3eac51c..., first 3,000 candidates in hash order, the 232 stage-1 base docs excluded)"

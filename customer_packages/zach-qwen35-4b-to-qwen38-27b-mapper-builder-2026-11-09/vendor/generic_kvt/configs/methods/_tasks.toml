@@ -1,0 +1,65 @@
+# Per-bench values for every task template; row key = task name in configs/recipes.toml tasks = [...].
+[quality]
+bench = "quality_d50q10"
+docs_train = 209
+docs_select = 6
+items_train = 384
+items_heldout = 99
+trace_tokens = 1024
+[contractnli]
+bench = "contractnli_d50q10"
+docs_train = 478
+docs_select = 5
+items_train = 1280
+items_heldout = 85
+trace_tokens = 1024
+[bamboo]
+bench = "bamboo_paperqa_16k"
+docs_train = 22
+docs_select = 3
+items_train = 67
+items_heldout = 7
+trace_tokens = 1024
+[longhealth]
+bench = "longhealth_test"
+docs_train = 8
+docs_select = 2
+items_train = 160
+items_heldout = 40
+trace_tokens = 1024
+[deveval]
+bench = "deveval"
+docs_train = 73
+docs_select = 9
+items_train = 195
+items_heldout = 26
+trace_tokens = 1024
+[qmsum]
+bench = "qmsum"
+docs_train = 179
+docs_select = 10
+items_train = 1280
+items_heldout = 100
+trace_tokens = 512
+[math500]
+bench = "math500"
+docs_train = 1024
+docs_select = 100
+items_train = 640
+items_heldout = 100
+trace_tokens = 1024
+[bcb]
+bench = "bcb"
+docs_train = 564
+docs_select = 62
+items_train = 564
+items_heldout = 62
+trace_tokens = 4096
+
+[marker]
+bench = "marker_routing"
+docs_train = 64
+docs_select = 32
+items_train = 64
+items_heldout = 32
+trace_tokens = 8

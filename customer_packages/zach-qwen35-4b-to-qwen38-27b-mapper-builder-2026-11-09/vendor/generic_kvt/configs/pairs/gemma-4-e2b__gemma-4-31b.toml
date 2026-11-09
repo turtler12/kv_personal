@@ -1,0 +1,18 @@
+# Gemma-4-E2B -> Gemma-4-31B (SWA/full hybrid, kvt.models.gemma4): one tokenizer.
+# Stage-1 features = E2B's own K/V (adapter gemma4_kv): nu counts its 15 KV-owning layers (docs/GEMMA4.md).
+source = "gemma-4-e2b"
+receiver = "gemma-4-31b"
+
+# Data pins: counted in this pair's tokenizer; changing one re-keys every map fitted on it.
+[data]
+pool = "generic-mix-v4-gemma4"
+prompts = "generic-selfstudy-v4-gemma4"
+
+[backends]
+# "auto" = the model card's pinned OpenRouter endpoint, else local hf; choice evals always score natives on hf.
+# auto: the 31B's answers + generate-eval natives on OpenRouter Crusoe bf16 (paid); source + choice evals on local hf.
+answers = "auto"
+natives = { "gemma-4-e2b" = "auto", "gemma-4-31b" = "auto" }
+
+[speed]
+moments_device = "cpu"   # the GPU-validated staged host path of fast-moments (bitwise = the old sums, ~12x)

@@ -1,0 +1,76 @@
+# Short-context multiple-choice QA, thinking off: option-text continuation scored by mean token NLL.
+# split = full: no context piece, the mapped arm maps the whole prompt. chance "none": option count varies.
+# arc_chat: the same ARC items as a chat question, generated and letter-scored (split question).
+
+extends = "_defaults"
+
+[defaults]
+split = "full"
+n = 500
+task_splits = false
+data = ["eval-hf-datasets"]
+
+[defaults.off]
+mode = "choice"
+format = "option_nll"
+sampling = "none"
+budget_first = "none"
+budget_retry = "none"
+order = "bench"
+scorer = "none"
+score_after_think = false
+
+[hellaswag]
+input = "short"
+output = "short"
+bench = "hellaswag"
+modes = ["off"]
+label = "HellaSwag"
+chance = 0.25
+[hellaswag.prompt]
+question = "{text}"
+answer_cue = ""
+
+[piqa]
+input = "short"
+output = "short"
+bench = "piqa"
+modes = ["off"]
+label = "PIQA"
+chance = 0.5
+[piqa.prompt]
+question = "{text}"
+answer_cue = ""
+
+[arc]
+input = "short"
+output = "short"
+bench = "arc_challenge"
+modes = ["off"]
+label = "ARC-Challenge"
+chance = "none"
+[arc.prompt]
+question = "Question: {text}"
+
+# ARC as a chat question (same items as arc): split question = the mapped arm maps the question + lettered options
+# (user turn body); the chat head, the answer instruction and the assistant opening stay receiver-native (D27).
+[arc_chat]
+input = "short"
+output = "short"
+bench = "arc_challenge"
+modes = ["off"]
+split = "question"
+label = "ARC-Challenge (chat)"
+chance = "none"
+[arc_chat.prompt]
+question = "Question: {text}"
+chat_instruction = "\n\nAnswer with the letter of the correct option, in the form \"Answer: X\"."
+answer_pattern = 'Answer:\s*\**\s*\(?([A-J])\b'
+boxed_fallback = true
+[arc_chat.off]
+mode = "generate"
+format = "chat"
+sampling = "nothink"
+budget_first = 2048
+budget_retry = 4096
+scorer = "letter"

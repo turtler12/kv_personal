@@ -1,0 +1,124 @@
+# Synthetic long-context evals (kvt/evals/benches/longctx.py): long prefill, thinking off, one pass, scored in Python.
+
+extends = "_defaults"
+
+[defaults]
+split = "ctx"
+order = "bench"
+task_splits = false
+chance = "none"
+data = ["eval-longctx"]
+[defaults.prompt]
+chat_instruction = ""
+
+[defaults.off]
+mode = "generate"
+format = "chat"
+sampling = "nothink"
+budget_retry = "none"
+score_after_think = false
+
+[ruler]
+modes = ["off"]
+input = "long"
+output = "short"
+bench = "ruler"
+n = 507
+scorer = "ruler"
+label = "RULER (4k-16k)"
+plot_split = "category"              # the -withbreakdown plot: one sub-group per RULER task category
+[ruler.prompt]
+context = "{context}"
+question = "{question}\n\nAnswer in the form: {answer_prefix} ..."
+[ruler.off]
+budget_first = 2048
+
+# MRCR (openai/mrcr): budget 2048 (thinking-off rule; the longest reference is 3,886 chars).
+[mrcr]
+modes = ["off"]
+input = "long"
+output = "long"
+bench = "mrcr"
+n = 1440
+scorer = "mrcr"
+label = "MRCR (OpenAI)"
+plot_split = "needles"               # the dataset's needle count
+[mrcr.prompt]
+context = ""                    # the prior turns are the item's chat history
+question = "{ask}"
+[mrcr.off]
+budget_first = 2048
+
+# Diagnostic twin of ruler with the map in fp32 (map_dtype is in the mapped arm's key, so a separate eval id);
+# budget 128, not ruler's 1024.
+[ruler_fp32]
+modes = ["off"]
+input = "long"
+output = "short"
+bench = "ruler"
+n = 507
+scorer = "ruler"
+label = "RULER, map fp32 (diagnostic)"
+plot_split = "category"
+map_dtype = "fp32"
+[ruler_fp32.prompt]
+context = "{context}"
+question = "{question}\n\nAnswer in the form: {answer_prefix} ..."
+[ruler_fp32.off]
+budget_first = 128
+
+# RULER regenerated in the Mistral-Medium-3.5 tokenizer, 4k-256k windows (globals [benches.ruler_gen]).
+[ruler_mistral]
+modes = ["off"]
+input = "long"
+output = "short"
+bench = "ruler_gen"
+n = 910
+scorer = "ruler"
+label = "RULER, Mistral tokenizer (4k-256k)"
+plot_split = "category"
+data = ["eval-ruler-mistral"]
+[ruler_mistral.prompt]
+context = "{context}"
+question = "{question}\n\nAnswer in the form: {answer_prefix} ..."
+[ruler_mistral.off]
+budget_first = 128
+
+# RULER variable tracking, off = ruler's protocol at budget 128 vs on = receiver thinking (scored after </think>).
+[ruler_vt]
+modes = ["off", "on"]
+input = "long"
+output = "short"
+bench = "ruler_vt"
+n = 90
+scorer = "ruler"
+label = "RULER variable tracking"
+[ruler_vt.prompt]
+context = "{context}"
+question = "{question}\n\nAnswer in the form: {answer_prefix} ..."
+[ruler_vt.off]
+budget_first = 128
+[ruler_vt.on]
+mode = "generate"
+format = "chat"
+sampling = "think"
+budget_first = 4096
+budget_retry = 8192
+score_after_think = true
+
+# LoCoMo: question = official QA_PROMPT (hf_llm_utils.py); budget 1024, not the official ANS_TOKENS_PER_QUES 50.
+[locomo]
+modes = ["off"]
+input = "long"
+output = "short"
+bench = "locomo"
+n = 1986
+scorer = "locomo"
+label = "LoCoMo (QA F1)"
+plot_split = "category"              # LoCoMo's QA category
+data = ["eval-locomo-v1"]
+[locomo.prompt]
+context = ""                         # the conversation is the item's chat history
+question = "Based on the above conversations, write a short answer for the following question in a few words. Do not write complete and lengthy sentences. Answer with exact words from the conversations whenever possible.\n\nQuestion: {question}"
+[locomo.off]
+budget_first = 2048

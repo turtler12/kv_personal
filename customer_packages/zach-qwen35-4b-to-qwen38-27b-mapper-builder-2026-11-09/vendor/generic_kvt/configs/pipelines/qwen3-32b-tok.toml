@@ -1,0 +1,20 @@
+# Qwen3-4B -> Qwen3-32B: canonical sup1k_tok, screen9 n = 100 vs natives; 1.7B -> 32B after the 4B screen.
+# 32B answers reuse stored rows with the same generation prompt (policy/qwen3-32b/{692745fdc16ab55b,a2ef05866d3c829e}).
+screen_n = 100
+evals = ["screen9"]
+think = ["off"]
+pass = "screen"
+
+[speed]                              # speed only, never keyed
+moments_device = "cpu"
+moments_checkpoint_docs = 1000
+
+[[jobs]]
+pair = "qwen3-4b__qwen3-32b"
+maps = ["sup1k_tok"]
+arms = ["native:source", "map:*", "native:receiver"]
+
+[[plots]]
+name = "qwen3-4b-32b-sup1k-vs-tok"
+pairs = ["qwen3-4b__qwen3-32b"]
+arms = ["natives", "generic"]

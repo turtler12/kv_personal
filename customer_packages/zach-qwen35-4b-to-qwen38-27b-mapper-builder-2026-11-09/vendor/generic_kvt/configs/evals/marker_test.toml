@@ -1,0 +1,31 @@
+extends = "_defaults"
+
+[defaults]
+split = "ctx"
+task_splits = true
+score_after_think = false
+
+[defaults.off]
+mode = "generate"
+format = "chat"
+sampling = "nothink"
+budget_first = 8
+budget_retry = "none"
+order = "bench"
+scorer = "letter"
+[defaults.off.prompt]
+context = "{context}"
+question = "{question}"
+chat_instruction = ""
+answer_pattern = '^\s*([AB])\b'
+boxed_fallback = false
+
+[marker_test]
+input = "long"
+output = "short"
+bench = "marker_routing_test"
+modes = ["off"]
+n = 64
+label = "Private marker routing independent test"
+chance = 0.5
+data = ["eval-raw"]

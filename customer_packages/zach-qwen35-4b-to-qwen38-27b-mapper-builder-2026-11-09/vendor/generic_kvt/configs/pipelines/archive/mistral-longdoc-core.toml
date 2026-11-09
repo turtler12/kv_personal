@@ -1,0 +1,31 @@
+# Mistral long docs, core contrast: s1_ld25x256k vs s1_ld200x32k + the receiver native on the RULER-Mistral screen.
+gpus = "auto"
+retries = 1                          # fail fast: a 256k OOM does not heal by retrying
+retry_backoff_s = [60]
+allow_paid = false
+screen_n = 455                       # 5 per (task, window) cell of ruler_mistral (13 x 7 x 5)
+evals = ["ruler_mistral"]
+think = ["off"]
+pass = "screen"
+
+[[jobs]]
+pair = "ministral-3b__mistral-128b"
+maps = ["s1_ld200x32k", "s1_ld25x256k"]
+controls = []
+arms = ["native:receiver", "map:*"]
+
+[[plots]]
+name = "ministral-3b_mistral-128b-longdoc-core"
+pairs = ["ministral-3b__mistral-128b"]
+arms = ["natives", "generic"]
+
+[speed]                              # speed only, never keyed (docs/TP.md)
+# The fp64 stage-1 moment sums (49.7 GB for this pair, the same at any doc length) on the HOST, sharded over the TP
+# ranks' hosts (kvt.stats.moments.plan_for): "auto" may put them on every rank's GPU next to a 262,144-token capture
+# (the 0.8-of-free rule does not reserve the capture's peak), which would OOM; the stats steps are sized for the
+# capture alone (kvt.models.placement.step_need; the plan warns under any other value). Host sums: CPU solve (minutes).
+moments_device = "cpu"
+# No mid-capture moment checkpoints (> every n_train here): each would be another ~49.7 GB (x2 while replaced) in
+# /root/kvt/resume (= /dev/shm/kvt_resume), which /dev/shm cannot hold beside the stats. A crashed capture restarts.
+moments_checkpoint_docs = 1000
+prefill_chunk = 8192                 # chunked prefills at long context (the models' own setting is unchunked)

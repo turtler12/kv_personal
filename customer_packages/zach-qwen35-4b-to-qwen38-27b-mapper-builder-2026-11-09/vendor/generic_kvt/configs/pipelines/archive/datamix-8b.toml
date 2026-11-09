@@ -1,0 +1,65 @@
+# Datamix rounds on Qwen3-1.7B -> Qwen3-8B (stage-1 band, retrieval / copy / tasks data, token features, attn KL).
+gpus = "auto"
+retries = 3
+retry_backoff_s = [60, 300, 900]
+allow_paid = false
+screen_n = 100
+evals = ["ruler"]
+think = ["off"]
+pass = "full"
+
+[speed]                              # speed only, never keyed
+moments_checkpoint_docs = 1000       # embed_win moments are 47 GB fp64: no mid-pass A/B checkpoints (RAM disk budget)
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-8b"
+maps = ["sup1k", "s1_nu8", "s1_nu16", "s1_nu28", "s1_retr", "s1_tok", "s1_tokwin"]
+controls = []
+arms = ["native:source", "map:*", "native:receiver"]
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-8b"
+maps = ["sup1k_s1retr", "sup1k_retr_both", "sup1k_nu16", "sup1k_nu28", "sup1k_qnative", "sup1k_retr", "sup1k_retr_qnative", "sup1k_copykl", "sup1k_qnative_copykl", "sup1k_retr_qnative_copykl", "sup1k_copy_mapq", "sup1k_copy", "sup1k_tok", "sup1k_tok_copy", "sup1k_tok_r1"]
+controls = []
+evals = ["ruler", "mrcr"]
+arms = ["map:*"]
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-8b"
+maps = ["sup1k"]
+controls = []
+evals = ["ruler_fp32"]
+arms = ["map:*"]
+
+[[plots]]
+name = "qwen1.7b-8b-datamix"
+pairs = ["qwen3-1.7b__qwen3-8b"]
+arms = ["natives", "generic"]
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-8b"
+maps = ["sup1k", "sup1k_tok", "sup1k_tok_copy", "sup1k_tok_r1"]
+controls = []
+evals = ["screen6"]
+arms = ["native:source", "map:*", "native:receiver"]
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-4b"
+maps = ["sup1k", "sup1k_tok"]
+controls = []
+evals = ["ruler", "mrcr", "screen6"]
+arms = ["native:source", "map:*", "native:receiver"]
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-8b"
+maps = ["sup1k_tok_attn", "sup1k_tokwin"]
+controls = []
+evals = ["ruler", "mrcr", "arc", "quality"]
+arms = ["map:*"]
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-8b"
+maps = ["sup1k_tok_tasks", "sup1k_tok_tasks_qn"]
+controls = []
+evals = ["ruler", "mrcr", "arc", "quality"]
+arms = ["map:*"]

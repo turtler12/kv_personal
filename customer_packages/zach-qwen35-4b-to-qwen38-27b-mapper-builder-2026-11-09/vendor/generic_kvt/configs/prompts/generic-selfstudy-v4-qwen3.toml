@@ -1,0 +1,105 @@
+# generic-selfstudy-v4-qwen3: generic-selfstudy-v1's 1,380 rows verbatim (same ids, contexts, instructions; their own
+# length rule) plus a 6th family 'multichat' of 276 rows: real multi-turn chats (pin wildchat-multichat-units-v2:
+# WildChat-4.8M, kvt/data/multichat.py), each row = the first k exchanges as the chat HISTORY (real prior turns in the
+# receiver's chat format: the mapped prefix, markers included, as MRCR v2 presents a history) + a NEW native final
+# user turn: half the rows the conversation's own next user message, half a refer-back question about an earlier user
+# turn ([provenance.rules] multichat_*). Whole prompts <= context_len - answers_cap; histories spread evenly over five
+# length bins up to that budget; conversations disjoint from the pair's stage-1 pool. Rows: row i = (code, dialogue,
+# web, puzzle, chat, multichat)[i % 6], the first 120 rows (20 per family) held out. Built by python -m
+# kvt.data.selfstudy_build add-multichat --model qwen3-8b --base generic-selfstudy-v1 --pool-pin generic-mix-v4-qwen3
+# --context-len 32768 --answers-cap 1024 --out-pin generic-selfstudy-v4-qwen3.
+
+contexts = { pin = "generic-selfstudy-v4-qwen3", file = "contexts.jsonl" }
+
+# Row r of family f gets template int(sha256("generic-v1\0template\0" + row_id), 16) % len(templates) of f; a template
+# whose fill value ({speaker} / {topic}) is missing or empty in the row falls back to the family's first template.
+assign = { rule = "sha256_mod", salt = "generic-v1", tag = "template", missing_fill = "first" }
+
+# User-turn text = context + "\n\n" + instruction; the context alone when the instruction is "" (chat family).
+# The chat format wraps it (Qwen3: "<|im_start|>user\n" + text + tail).
+assemble = { template = "{context}\n\n{instruction}", empty_instruction = "{context}" }
+
+# Per family: the thinking flag (mapped through the receiver's thinking rule: toggle = per row, always = on,
+# never = off; DECISIONS #23) and the instruction templates in assignment order.
+[families.code]
+thinking = false
+templates = [
+  { name = "implement", text = "Choose one function or class defined in the code above. Write its docstring in the style the file uses, then implement it from scratch so that it satisfies that docstring." },
+  { name = "complete", text = "The last file above is truncated. Complete the rest of that file." },
+  { name = "explain", text = "Explain what the code above does: its purpose, its main classes and functions, and how they fit together." },
+  { name = "tests", text = "Write unit tests (pytest) for the main functions or classes of the code above." },
+  { name = "refactor", text = "Refactor the code above for readability and add type hints to its functions. Return the refactored code." },
+]
+
+[families.dialogue]
+thinking = false
+templates = [
+  { name = "summarize", text = "Summarize the meeting above." },
+  { name = "speaker", text = "What did {speaker} argue or propose in the meeting above, and what was decided?" },
+  { name = "actions", text = "List the action items, decisions and votes from the meeting above." },
+  { name = "topic", text = "Answer the following question about the meeting above: what was discussed regarding {topic}?" },
+]
+
+[families.web]
+thinking = false
+templates = [
+  { name = "summarize", text = "Summarize the text above." },
+  { name = "argument", text = "Explain the main argument of the text above and the evidence it gives for it." },
+  { name = "question", text = "Answer this question about the text above: what is its central topic, and what are the most important facts it states about it?" },
+  { name = "continue", text = "The text above is cut off. Continue it for a few paragraphs in the same style." },
+]
+
+[families.puzzle]
+thinking = true
+templates = [
+  { name = "solve", text = "Solve the problem step by step." },
+]
+
+[families.chat]
+thinking = true
+templates = [
+  { name = "as-is", text = "" },
+]
+
+# The multichat family: a chat row (contexts row with "messages" and an empty context; kvt/data/prompts.py)
+# whose instruction is its own final user turn (the fill 'ask'; kind / refer / turn / cut record how it was
+# drawn). Thinking off (agent default), like code / dialogue / web.
+[families.multichat]
+thinking = false
+templates = [
+  { name = "ask", text = "{ask}" },
+]
+
+# How the contexts were BUILT (recorded provenance; the pin manifest's provenance block must match).
+[provenance]
+context_cap = 31744
+max_prompt = 31744
+context_len = 32768
+answers_cap = 1024
+count_tokenizer = { cut = "Qwen/Qwen3-8B@b968826d9c46dd6066d109eabc6255188de91218", fingerprint = "2eb4363eec701dc7", base_rows = "generic-selfstudy-v1's" }
+derived_from = { builder = "kvt/data/selfstudy_build.py + kvt/data/multichat.py (python -m kvt.data.selfstudy_build add-multichat)", base_set = "generic-selfstudy-v1", base_pin = "generic-selfstudy-v1", base_sha256 = "edd6509046fc345f24f2ac9af300b8bb5b1c142226ff65022b330d4daa493de4", units_pin = "wildchat-multichat-units-v2", units_sha256 = "af99944c79069a3f7471e228b0c9c57e12e5b457bfb864bdd47b34b37d30f35a", pool_pin = "generic-mix-v4-qwen3", pool_sha256 = "c9bb55111098a041e20e8054d3dde528d0432825d0606d188b7f24fd7e590a75", model = "qwen3-8b" }
+
+[provenance.rules]
+base_rows = "code / dialogue / web / puzzle / chat rows = generic-selfstudy-v1's 1,380 rows verbatim (pin generic-selfstudy-v1 contexts.jsonl sha256 edd6509046fc345f24f2ac9af300b8bb5b1c142226ff65022b330d4daa493de4; same ids, contexts, fill, templates), base row j at position 6 * (j // 5) + j % 5; their own build rules are generic-selfstudy-v1's (context_cap 7,500, max_prompt 8,192)"
+chat = "the AM-Qwen3 prompt prefix as drawn (seed 1, 6,000 rows; earlier assistant turns = final answers), stored verbatim (not right-stripped); a prefix over 7,500 tokens was skipped whole"
+code = "whole files of one repo ('# file: repo/path' header) joined by blank lines while the 1.7B sum <= 7,500 (the first file always), then head_tokens; one row per repo"
+complete_cut = "template 'complete': keep the first 50-80% of ALL context lines (fraction 0.5 + 0.3 * (int(sha256('generic-v1\\0cut\\0' + row_id)[:8], 16) % 1000) / 1000)"
+contexts_strip = "code / dialogue / web / puzzle contexts are stored right-stripped; chat contexts verbatim"
+cut_rule = "head_tokens: decode the first 7,500 tokens, cut at the last newline (else the last '. ') when it lies in the second half, right-strip, shrink by 5% until <= 7,500 tokens"
+decontam = "ZebraLogic: any shared 13-gram drops the unit; DevEval / QMSum / long QA: the refined 13-gram rule (bench common 3, pool common 10, drop frac 0.03, drop count 100, copy frac 0.3)"
+dialogue = "meeting segments joined by blank lines while the 8B sum <= 7,500, at most 8 chunk rounds (first chunks of every meeting, then second chunks, ...), then head_tokens"
+fill = "speaker = the most common 'Speaker N:' label of the chunk; topic = the first segment reference of >= 4 words, its first 14 words, first letter lower-cased (unless the first two letters are upper case)"
+min_context = "code 512, dialogue 1024, web 1024, puzzle 1, chat 1 tokens (shorter units skipped)"
+multichat_counts = "{\"conversations\": 168, \"convs_scanned\": 1100, \"convs_used\": 168, \"cut_over_budget_followup\": 1, \"history_tokens_p10_p50_p90_max_by_bin\": {\"0\": [537, 1102, 1814, 2002], \"1\": [2149, 2791, 3840, 4076], \"2\": [4188, 5040, 7032, 8140], \"3\": [8509, 10203, 15288, 15664], \"4\": [16602, 19331, 28381, 30670]}, \"kinds\": {\"followup\": 138, \"refer\": 138}, \"needs_per_bin\": [56, 55, 55, 55, 55], \"refer\": {\"asked\": 28, \"continue\": 18, \"quote\": 28, \"repeat\": 25, \"summarize\": 39}, \"rows_per_conversation\": {\"1\": 96, \"2\": 36, \"3\": 36}, \"sources\": {\"wildchat-4.8m\": 276}}"
+multichat_final_turn = "the native final user turn (the fill 'ask'): row r of the multichat rows in file order is 'followup' for even r (the conversation's own next user message, stripped) and 'refer' for odd r (a template of {\"repeat\": \"Repeat your answer to my {nth} message word for word.\", \"quote\": \"Quote the first two sentences of your answer to my {nth} message exactly.\", \"summarize\": \"Summarize your answer to my {nth} message in a few sentences.\", \"continue\": \"Continue your answer to my {nth} message from where it ended.\", \"asked\": \"What did I ask in my {nth} message? Restate it as closely as you can.\"} with {nth} = the ordinal of user turn j, j uniform over the history's 1..k user turns, the template uniform)"
+multichat_length = "the whole prompt (history + final user turn + assistant-open tail; kvt.models.chat.conversation_ids in receiver qwen3-8b's tokenizer and format, the row's mapped thinking flag) <= context_len - answers_cap = 31,744 tokens"
+multichat_rows = "history = the conversation's first k exchanges verbatim (messages {role, content}; the receiver's template renders them, markers included, as the mapped prefix); the row's history tokens (the receiver's render before a new user turn, without the opener) in one of the bins [128, 2,048), [2,048, 4,096), [4,096, 8,192), [8,192, 16,384), [16,384, 31,744); rows spread evenly over the bins ([56, 55, 55, 55, 55]), file order round robin over the bins; conversations in sha256('multichat-v1\\0conv\\0' + uid) order, each giving rows to its bins longest bin first, one per bin, at most 3 per conversation; the cut within a bin and the refer-back draw from Random(int(sha256('multichat-v1\\0cut\\0' + uid + '\\0' + bin))) (a shuffled list of the bin's cuts, the first that fits); a conversation whose text encodes to special tokens of the receiver's tokenizer, or a cut whose history / final turn boundary is not a token boundary, is not used"
+multichat_sidecar = "multichat_rows.json: per multichat row id, uid, source, source model, bin, history tokens, exchanges, kind, refer template, turn, cut (not used in training)"
+multichat_thinking = "off (agent default; mapped through the receiver's thinking rule)"
+multichat_units = "pin wildchat-multichat-units-v2 (sha256 af99944c7906...; WildChat-4.8M, filters / decontamination / dedupe in its provenance, kvt/data/multichat.py) minus every conversation of the pair's stage-1 pool generic-mix-v4-qwen3 (by uid: 48 excluded)"
+puzzle = "the problem text only (OpenThoughts math / biology / physics / chemistry / puzzle, Knights-and-Knaves people3-8, FLD.v2), sources in rotation; no context cap"
+row_id = "<family>:<unit id>#<chunk index>; multichat rows: multichat:<conversation uid>#<k> (k = exchanges in the history)"
+rows = "1,656 rows = 276 per family, interleaved (row i = family (code, dialogue, web, puzzle, chat, multichat)[i % 6]); the first 120 rows (20 per family) are the held-out rows, train = the next 1,536"
+side_split = "units / repos / meetings with sha256('generic-v1\\0side\\0' + group)[:8] % 10 == 1 (the self-study side; 0 = the generic-mix-v1 pool, 2-9 = the scaling stream)"
+unit_order = "units in sha256('generic-v1\\0order\\0' + uid) order; code by repo hash, then path"
+web = "the head of one FineWeb-long document (rows250k-2250k, sha256 a3eac51c..., first 3,000 candidates in hash order, the 232 stage-1 base docs excluded)"

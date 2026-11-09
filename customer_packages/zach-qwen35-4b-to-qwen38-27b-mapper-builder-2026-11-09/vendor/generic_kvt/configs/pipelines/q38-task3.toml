@@ -1,0 +1,16 @@
+# Qwen3.5-4B -> Qwen3.8-27B task map: MATH-500, thinking-on eval at n = 100.
+evals = ["math500@off"]
+think = ["off"]
+pass = "screen"
+allow_paid = true
+retries = 2
+
+[[jobs]]
+pair = "qwen3.5-4b__qwen3.8-27b"
+maps = ["task_math500_small"]
+arms = ["native:source", "map:task_*", "native:receiver", "qonly:receiver"]
+
+[[plots]]
+name = "q38-task-math500"
+pairs = ["qwen3.5-4b__qwen3.8-27b"]
+arms = ["natives", "task", "qonly"]

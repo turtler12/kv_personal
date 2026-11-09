@@ -1,0 +1,110 @@
+# generic-selfstudy-copy-qwen3-v1: generic-selfstudy-v1's 1,380 rows verbatim (same ids, contexts, instructions) plus
+# a 6th family 'copy' of 590 rows (30% of the set) whose WHOLE answer is a verbatim copy from the context or computed
+# from it: repeat a paragraph given its first 8 words, look up 3-8 high-entropy ids in an inserted CSV / JSON table,
+# grep a synthetic log for one request id, resolve a shell / dotenv / make variable chain, and the 10 most frequent
+# tags of a Zipf tag list (one FineWeb-long haystack per row, our own phrasings, no RULER template; see
+# [provenance.rules] copy_*). Each copy row's whole prompt (receiver qwen3-8b's chat head + context + question +
+# assistant-open tail) hits a target drawn log2-uniform in [1024, 9216 - 1024] tokens of qwen3-8b's tokenizer. Rows:
+# the first 145 rows (v1's 100 held-out rows + 45 copy rows) are held out, then the 1,280 v1 train rows + 545 copy
+# rows, copy rows spread evenly in each block. The generator's gold answers are in the pin's copy_facts.json (not used
+# in training). Built by python -m kvt.data.selfstudy_build build --model qwen3-8b --context-len 9216 --answers-cap
+# 1024 --add-family copy --add-rows 590 --add-heldout 45 --add-salt generic-copy-v1 --out-pin
+# generic-selfstudy-copy-qwen3-v1 (kvt/data/selfstudy_build.py + kvt/data/copy_gen.py).
+
+contexts = { pin = "generic-selfstudy-copy-qwen3-v1", file = "contexts.jsonl" }
+
+# Row r of family f gets template int(sha256("generic-v1\0template\0" + row_id), 16) % len(templates) of f; a template
+# whose fill value ({speaker} / {topic}) is missing or empty in the row falls back to the family's first template.
+assign = { rule = "sha256_mod", salt = "generic-v1", tag = "template", missing_fill = "first" }
+
+# User-turn text = context + "\n\n" + instruction; the context alone when the instruction is "" (chat family).
+# The chat format wraps it (Qwen3: "<|im_start|>user\n" + text + tail).
+assemble = { template = "{context}\n\n{instruction}", empty_instruction = "{context}" }
+
+# Per family: the thinking flag (mapped through the receiver's thinking rule: toggle = per row, always = on,
+# never = off; DECISIONS #23) and the instruction templates in assignment order.
+[families.code]
+thinking = false
+templates = [
+  { name = "implement", text = "Choose one function or class defined in the code above. Write its docstring in the style the file uses, then implement it from scratch so that it satisfies that docstring." },
+  { name = "complete", text = "The last file above is truncated. Complete the rest of that file." },
+  { name = "explain", text = "Explain what the code above does: its purpose, its main classes and functions, and how they fit together." },
+  { name = "tests", text = "Write unit tests (pytest) for the main functions or classes of the code above." },
+  { name = "refactor", text = "Refactor the code above for readability and add type hints to its functions. Return the refactored code." },
+]
+
+[families.dialogue]
+thinking = false
+templates = [
+  { name = "summarize", text = "Summarize the meeting above." },
+  { name = "speaker", text = "What did {speaker} argue or propose in the meeting above, and what was decided?" },
+  { name = "actions", text = "List the action items, decisions and votes from the meeting above." },
+  { name = "topic", text = "Answer the following question about the meeting above: what was discussed regarding {topic}?" },
+]
+
+[families.web]
+thinking = false
+templates = [
+  { name = "summarize", text = "Summarize the text above." },
+  { name = "argument", text = "Explain the main argument of the text above and the evidence it gives for it." },
+  { name = "question", text = "Answer this question about the text above: what is its central topic, and what are the most important facts it states about it?" },
+  { name = "continue", text = "The text above is cut off. Continue it for a few paragraphs in the same style." },
+]
+
+[families.puzzle]
+thinking = true
+templates = [
+  { name = "solve", text = "Solve the problem step by step." },
+]
+
+[families.chat]
+thinking = true
+templates = [
+  { name = "as-is", text = "" },
+]
+
+# The copy family: each row's instruction is its own generated question (the fill 'question'; the phrasing
+# templates per subtype are in [provenance.rules] copy_phrasings). Thinking off, like code / dialogue / web.
+[families.copy]
+thinking = false
+templates = [
+  { name = "question", text = "{question}" },
+]
+
+# How the contexts were BUILT (recorded provenance; the pin manifest's provenance block must match).
+[provenance]
+context_cap = 8192
+max_prompt = 8192
+context_len = 9216
+answers_cap = 1024
+count_tokenizer = { cut = "Qwen/Qwen3-8B@b968826d9c46dd6066d109eabc6255188de91218", fingerprint = "2eb4363eec701dc7", base_rows = "generic-selfstudy-v1's (cut Qwen/Qwen3-8B, pack Qwen/Qwen3-1.7B)" }
+derived_from = { builder = "kvt/data/selfstudy_build.py + kvt/data/copy_gen.py (python -m kvt.data.selfstudy_build build --add-family copy)", base_pin = "generic-selfstudy-v1", base_sha256 = "edd6509046fc345f24f2ac9af300b8bb5b1c142226ff65022b330d4daa493de4", long_units_pin = "generic-selfstudy-long-units-v1", long_units_sha256 = "763a7bbdfdf79a4bae3c0bfaab1c585cd2a238b0dff64d9d95b7fe4a7350fde4", model = "qwen3-8b" }
+
+[provenance.rules]
+base_rows = "code / dialogue / web / puzzle / chat rows = generic-selfstudy-v1's 1,380 rows verbatim and in v1 order (pin generic-selfstudy-v1 contexts.jsonl sha256 edd6509046fc345f24f2ac9af300b8bb5b1c142226ff65022b330d4daa493de4; same ids, contexts, fill, templates); their own build rules (context_cap 7,500, max_prompt 8,192) are v1's; every v1 user turn <= 8,192 qwen3-8b tokens (max 7,536; whole prompt incl. the assistant-open tail max 7,545)"
+chat = "the AM-Qwen3 prompt prefix as drawn (seed 1, 6,000 rows; earlier assistant turns = final answers), stored verbatim (not right-stripped); a prefix over 7,500 tokens was skipped whole"
+code = "whole files of one repo ('# file: repo/path' header) joined by blank lines while the 1.7B sum <= 7,500 (the first file always), then head_tokens; one row per repo"
+complete_cut = "template 'complete': keep the first 50-80% of ALL context lines (fraction 0.5 + 0.3 * (int(sha256('generic-v1\\0cut\\0' + row_id)[:8], 16) % 1000) / 1000)"
+contexts_strip = "code / dialogue / web / puzzle contexts are stored right-stripped; chat contexts verbatim"
+copy_banned = "no generated block or question contains 'magic number', 'special magic', 'grass is green', 'sky is blue', 'paul graham', 'one of the special', 'needle', 'haystack', 'memorize', 'most common words', 'appear most often', 'numbered list', 'variable assignment', 'track the chain', 'hidden in the following', 'provided text', 'top 10 words' (no RULER template / essay / noise text)"
+copy_checks = "every row re-derived from its final context (kvt.data.copy_gen.verify): span and its quoted start occur exactly once; every asked table id on exactly one line, with its value; the request-id grep equals the gold lines; the chain re-resolved by parsing the context equals the gold; the tags re-counted from the block give the gold top 10 (top 11 distinct)"
+copy_counts = "{\"achieved_over_target_p10_p50_min\": [0.927, 0.983, 0.708], \"chain\": {\"context_p10_p50_p90_max\": [1062, 2999, 6906, 8066], \"gold_tokens_p10_p50_p90_max\": [31, 50, 64, 79], \"heldout\": 9, \"prompt_p10_p50_p90_max\": [1120, 3055, 6964, 8124], \"rows\": 118, \"styles\": {\"dotenv\": 44, \"make\": 31, \"shell\": 43}, \"target_p10_p50_p90_max\": [1185, 3107, 7046, 8151], \"targets_raised\": 0, \"value_kinds\": {\"base64\": 30, \"hex\": 28, \"number\": 27, \"uuid\": 33}, \"vars\": {\"3\": 23, \"4\": 31, \"5\": 27, \"6\": 25, \"7\": 12}}, \"context_tokens_by_octave\": {\"1024-2048\": 219, \"2048-4096\": 176, \"4096-8192\": 174, \"512-1024\": 21, \"8192-16384\": 0}, \"freq\": {\"context_p10_p50_p90_max\": [1315, 2704, 6336, 7788], \"gold_tokens_p10_p50_p90_max\": [72, 92, 98, 104], \"heldout\": 9, \"kinds\": {\"ident\": 62, \"word\": 56}, \"prompt_p10_p50_p90_max\": [1364, 2755, 6388, 7838], \"rows\": 118, \"tags_p10_p50_p90_max\": [302, 337, 816, 1360], \"target_p10_p50_p90_max\": [1415, 2859, 6449, 7862], \"targets_raised\": 24}, \"haystack_sides\": {\"stream\": 590}, \"log\": {\"context_p10_p50_p90_max\": [1840, 2552, 7234, 8067], \"formats\": {\"clf\": 41, \"iso\": 40, \"kv\": 37}, \"gold_tokens_p10_p50_p90_max\": [158, 313, 481, 545], \"heldout\": 9, \"lines_p10_p50_p90_max\": [20, 22, 49, 56], \"matches\": {\"2\": 34, \"3\": 16, \"4\": 28, \"5\": 21, \"6\": 19}, \"prompt_p10_p50_p90_max\": [1910, 2624, 7305, 8138], \"rows\": 118, \"target_p10_p50_p90_max\": [1931, 2736, 7459, 8149], \"targets_raised\": 41}, \"span\": {\"context_p10_p50_p90_max\": [1413, 2603, 6001, 7996], \"gold_tokens_p10_p50_p90_max\": [70, 132, 243, 295], \"heldout\": 9, \"prompt_p10_p50_p90_max\": [1471, 2657, 6048, 8042], \"rows\": 118, \"span_tokens_p10_p50_p90_max\": [70, 132, 243, 295], \"target_p10_p50_p90_max\": [1546, 2712, 6165, 8135], \"targets_raised\": 0}, \"table\": {\"asked\": {\"3\": 21, \"4\": 22, \"5\": 17, \"6\": 20, \"7\": 12, \"8\": 26}, \"context_p10_p50_p90_max\": [1160, 2322, 6200, 8003], \"formats\": {\"csv\": 60, \"json\": 58}, \"gold_tokens_p10_p50_p90_max\": [115, 208, 405, 540], \"heldout\": 9, \"id_kinds\": {\"base64\": 46, \"hex\": 31, \"uuid\": 41}, \"lookalike_rows\": 451, \"prompt_p10_p50_p90_max\": [1355, 2424, 6399, 8127], \"rows\": 118, \"rows_p10_p50_p90_max\": [20, 28, 59, 110], \"target_p10_p50_p90_max\": [1368, 2497, 6456, 8174], \"targets_raised\": 23, \"value_kinds\": {\"base64\": 31, \"hex\": 26, \"number\": 30, \"uuid\": 31}}}"
+copy_haystack = "one FineWeb-long document per row from pin generic-selfstudy-long-units-v1 (sha256 763a7bbdfdf7...; side(s) stream only, never the pool side, decontaminated as v1), minus every doc used by a web / retrieval / copy row of generic-selfstudy-v1, generic-selfstudy-L32k-qwen3-v1, generic-selfstudy-retr-qwen3-v1 and every part of the stage-1 pools generic-mix-v1, generic-mix-v1-mistral-128b, generic-mix-v1-glm5.3, generic-mix-v1-gemma4, generic-mix-v1-retr (17,505 candidates; kvt.data.pool.haystack_candidates, the pool retrieval family's rule); candidates in sha256(salt \\0 'haystack' \\0 uid) order, rows take docs in decreasing target order, each the first unused doc whose natural length >= its haystack need + 64 (span rows: and whose cut holds an eligible paragraph); the doc head is cut by the head_tokens rule"
+copy_insertion = "table / log / freq: one block at the haystack boundary (text start, paragraph start, sentence start, end) nearest a uniform fraction of the way through it, with a blank line before and after; chain: each assignment line at its own uniform fraction, on a line of its own; at a sentence start the line is broken there (the space before it dropped); every block appears exactly once (checked)"
+copy_length = "row k's target whole prompt = round(2 ** (10 + (log2(8192) - 10) * u)) tokens, u = the first draw of Random(int(sha256(salt \\0 'row' \\0 k))); the whole prompt (receiver head + context + '\\n\\n' + question + assistant-open tail) is cut to <= the target (<= context_len - answers_cap = 8,192); a target below question + blocks + 200 haystack tokens is raised to that"
+copy_phrasings = "{\"chain\": {\"dotenv_final\": [\"{a}={value}\"], \"dotenv_link\": [\"{a}=${{{b}}}\"], \"make_final\": [\"{a} := {value}\"], \"make_link\": [\"{a} := $({b})\"], \"question\": [\"Resolve the final value of {start}: follow its references through the assignments in the text above until you reach a literal value. Answer with the whole chain in the form `{start} -> ... -> value`.\", \"{start} is defined in terms of other settings in the text above. Follow the references to the end and write the names in order followed by the final value, separated by ` -> `, and nothing else.\"], \"shell_final\": [\"export {a}=\\\"{value}\\\"\"], \"shell_link\": [\"export {a}=\\\"${{{b}}}\\\"\"]}, \"freq\": {\"caption\": [\"Tags recorded for the {name} batch ({n} entries):\", \"Tag stream of the {name} crawl:\", \"Labels emitted by job {name}:\"], \"question\": [\"Which 10 tags occur most frequently in the {name} tag list above? List them from most to least frequent, one per line, as `tag: count`.\", \"Count the tags in the {name} tag list above and give the 10 most frequent ones with their counts, highest count first, one `tag: count` per line.\"]}, \"log\": {\"caption\": [\"Excerpt from the {svc} service log:\", \"Log lines captured on host {host}:\", \"Raw log output of {svc} ({n} lines):\"], \"question\": [\"Print every line of the log above whose request id is {rid}, exactly as written and in their original order. Output nothing else.\", \"Copy all log lines with request id {rid} from the text above, verbatim, one per line, in the order they appear.\"]}, \"span\": {\"question\": [\"Repeat exactly the paragraph of the text above that begins with \\\"{start}\\\". Copy it word for word, from its first word to its last, and write nothing else.\", \"Find the paragraph in the text above that starts with \\\"{start}\\\" and reproduce it verbatim and in full, with no other text.\", \"Copy out, exactly as written, the whole paragraph beginning \\\"{start}\\\". Output only that paragraph.\"]}, \"table\": {\"caption\": [\"Export of table {name} ({fmt}, {n} rows):\", \"Contents of the {name} registry ({n} records):\", \"Dump of {name} ({n} entries):\"], \"question\": [\"Look up these ids in the {name} table above and give the {col} of each: {ids}. Answer with one line per id, in the order given, formatted as `id: {col}`.\", \"For each of the following ids, find its row in the {name} table above and report its {col}: {ids}. Write one `id: {col}` line per id, in this order, and nothing else.\"]}}"
+copy_salt = "generic-copy-v1"
+copy_sidecar = "copy_facts.json: per copy row id, k, position, heldout, subtype, target / prompt / context / gold tokens, size, haystack uid + side, the inserted blocks (text, char offset), question, gold answer (the generator's; the stage-2 target is the receiver's own answer), generator detail (not used in training)"
+copy_subtypes = "row k's subtype = (span, table, log, chain, freq)[k % 5] (118 each); span = repeat the paragraph (one haystack line, not the last, 60-300 tokens) that begins with its first 8 words (start and paragraph unique in the context, drawn by Random(sha256(salt \\0 'span' \\0 k))); table = CSV / JSON block of 20-200 rows (id uuid / hex / base64, a low-entropy column, a value uuid / hex / base64 / 7-12 digit number), one-character look-alikes of the asked ids, 3-8 ids asked, answer 'id: value' lines in the order asked; log = 20-160+ synthetic log lines (iso / clf / logfmt) with UUID request ids, the asked id on 2-6 lines and a look-alike (same first 19 characters) on 1-3, answer = those lines verbatim in order; chain = shell / dotenv / make assignments, a chain of 3-7 variables ending in a high-entropy literal + 2-4 distractor chains (one from a one-character look-alike of a chain variable), one line each spread through the haystack, answer 'A -> B -> ... -> value'; freq = 300-2000 tags (25-70 invented words or code identifiers, Zipf s ~ U(0.9, 1.3), top 11 counts distinct), answer the 10 most frequent as 'tag: count' lines; sizes drawn uniform (second draw of the row rng), the block from Random(sha256(salt \\0 'block' \\0 k)), shrunk by 15% steps (to the minimum) until it is <= 0.6 of target - question (kvt/data/copy_gen.py)"
+copy_thinking = "off (through the receiver's thinking rule: toggle = off)"
+cut_rule = "head_tokens: decode the first 7,500 tokens, cut at the last newline (else the last '. ') when it lies in the second half, right-strip, shrink by 5% until <= 7,500 tokens"
+decontam = "ZebraLogic: any shared 13-gram drops the unit; DevEval / QMSum / long QA: the refined 13-gram rule (bench common 3, pool common 10, drop frac 0.03, drop count 100, copy frac 0.3)"
+dialogue = "meeting segments joined by blank lines while the 8B sum <= 7,500, at most 8 chunk rounds (first chunks of every meeting, then second chunks, ...), then head_tokens"
+fill = "speaker = the most common 'Speaker N:' label of the chunk; topic = the first segment reference of >= 4 words, its first 14 words, first letter lower-cased (unless the first two letters are upper case)"
+min_context = "code 512, dialogue 1024, web 1024, puzzle 1, chat 1 tokens (shorter units skipped)"
+puzzle = "the problem text only (OpenThoughts math / biology / physics / chemistry / puzzle, Knights-and-Knaves people3-8, FLD.v2), sources in rotation; no context cap"
+row_id = "<family>:<unit id>#<chunk index>; copy rows: copy:<haystack uid>#0"
+rows = "1,970 rows = generic-selfstudy-v1's 1,380 + 590 copy rows (29.9%); held-out = the first 145 rows = v1's 100 held-out rows + copy rows 0-44 (31.0% copy), train = the next 1,825 = v1's 1,280 train rows + copy rows 45-589 (29.9% copy); in each block (b base + c copy rows, each in its own order) position i holds the next copy row iff floor((i + 1) c / (b + c)) > floor(i c / (b + c))"
+side_split = "units / repos / meetings with sha256('generic-v1\\0side\\0' + group)[:8] % 10 == 1 (the self-study side; 0 = the generic-mix-v1 pool, 2-9 = the scaling stream)"
+unit_order = "units in sha256('generic-v1\\0order\\0' + uid) order; code by repo hash, then path"
+web = "the head of one FineWeb-long document (rows250k-2250k, sha256 a3eac51c..., first 3,000 candidates in hash order, the 232 stage-1 base docs excluded)"

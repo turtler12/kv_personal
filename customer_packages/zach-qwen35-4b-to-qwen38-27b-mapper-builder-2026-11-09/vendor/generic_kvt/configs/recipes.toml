@@ -1,0 +1,232 @@
+# Named map / control recipes shared by every pair; jobs pick them by name.
+# Per pair (kvt.config.load.load_pair): preset -> the pair's map_override -> the entry's override. "{task}" expands
+# over `tasks`. `evals` (optional): "selection" (all job evals; default) | "own_task" (its bench, its data's thinking
+# flag; default with `tasks`) | a list. Generic maps use preset kvlingo-32k (the v3+ prompt sets); kvlingo = legacy.
+# Canonical generic map per pair: docs/CANONICAL_RECIPE.md (pinned by tests/config/test_canonical_recipes.py).
+
+# ------------------------------------------------------------------------------------------------- generic maps
+[maps.sup1k]                    # non-token KVLingo baseline (stage-1 docs 32768 tokens, nu 8)
+preset = "kvlingo-32k"
+[maps.sup1k_nu16]               # vs sup1k: nu 8 -> 16
+preset = "kvlingo-32k"
+override = { "stage1.nu" = 16 }
+[maps.sup1k_nu16_tok]           # vs sup1k_nu16: + token features
+preset = "kvlingo-32k"
+override = { "stage1.nu" = 16, "stage1.token_features" = "embed_t_tm1" }
+# vs sup1k: stage-2 prompts = v1 + a 6th "retrieval" family (276 rows, 1k-31.7k tokens; 20 per family held out)
+[maps.sup1k_retr]
+preset = "kvlingo-32k"
+override = { "stage2.data.prompts" = "generic-selfstudy-retr-qwen3-v1" }
+[maps.s1_nu8]                     # sup1k's stage 1 alone (stage2 none)
+preset = "kvlingo"
+override = { "stage2" = "none" }
+[maps.s1_nu16]                    # vs s1_nu8: nu 8 -> 16
+preset = "kvlingo"
+override = { "stage2" = "none", "stage1.nu" = 16 }
+[maps.s1_nu28]                    # vs s1_nu8: nu 28 = every Qwen3-1.7B layer
+preset = "kvlingo"
+override = { "stage2" = "none", "stage1.nu" = 28 }
+[maps.s1_kgain]                   # vs s1_nu8: K scaled by sqrt(Syy / (Syy - SSE)) in [1, 4] per (layer, kv head)
+preset = "kvlingo"
+override = { "stage2" = "none", "stage1.k_gain" = "variance" }
+[maps.sup1k_copykl]               # vs sup1k: copy_weight 0 -> 10 on 8-gram copy rows (~9% of rows; ~half the loss)
+preset = "kvlingo-32k"
+override = { "stage2.loss.terms.kl.copy_weight" = 10.0, "stage2.loss.terms.kl.copy_ngram" = 8 }
+[maps.s1_tok]                     # vs s1_nu8: + token features (kvt/maps/tokfeat.py)
+preset = "kvlingo"
+override = { "stage2" = "none", "stage1.token_features" = "embed_t_tm1" }
+[maps.sup1k_tok_r1]               # vs sup1k_tok: seed 0 -> 1
+preset = "kvlingo-32k"
+override = { "stage1.token_features" = "embed_t_tm1", "seed" = 1 }
+[maps.sup1k_tok_copy]             # vs sup1k_copy: + token features
+preset = "kvlingo"
+override = { "stage1.token_features" = "embed_t_tm1", "stage2.data.prompts" = "generic-selfstudy-copy-qwen3-v1", "stage2.data.n_train" = 1825, "stage2.data.n_heldout" = 145, "stage2.data.prompt_cap" = 8192, "stage2.data.context_len" = 9216, "stage2.data.mapped" = "context" }
+[maps.sup1k_tok]                  # vs sup1k: + token features
+preset = "kvlingo-32k"
+override = { "stage1.token_features" = "embed_t_tm1" }
+[maps.s1_tokwin]                  # vs s1_tok: embed_t_tm1 -> embed_win (causal token window)
+preset = "kvlingo"
+override = { "stage2" = "none", "stage1.token_features" = "embed_win" }
+[maps.sup1k_tokwin]               # vs sup1k_tok: embed_t_tm1 -> embed_win
+preset = "kvlingo-32k"
+override = { "stage1.token_features" = "embed_win" }
+# vs sup1k_tok: + attention-map KL; weight 0.13 = 0.5 x KL / attn_map at step 0 (tests/perf_eq/attnmap_smoke.py)
+[maps.sup1k_tok_attn]
+preset = "kvlingo-32k"
+override = { "stage1.token_features" = "embed_t_tm1", "stage2.loss.terms.attn_map" = { kind = "attn_map", weight = 0.13, layer_every = 4 } }
+# vs sup1k_tok: stage-2 adapter lowrank rank 16 -> gelu MLP width 16 (V = 0 at init: step 0 = the base map)
+[maps.sup1k_tok_mlp]
+preset = "kvlingo-32k"
+override = { "stage1.token_features" = "embed_t_tm1", "stage2.adapter" = { kind = "mlp", hidden = 16, activation = "gelu_erf", init_std = 0.02, train_means = false } }
+[maps.sup1k_nu15]               # vs sup1k: nu 8 -> 15 = every Gemma-4 E2B own-KV layer
+preset = "kvlingo-32k"
+override = { "stage1.nu" = 15 }
+[maps.sup1k_nu15_p128]          # vs sup1k_nu15: stage2.stop.patience 4 -> 128 checks (= the 640-step cap)
+preset = "kvlingo-32k"
+override = { "stage1.nu" = 15, "stage2.stop.patience" = 128 }
+[maps.sup1k_nu15_p128_tok]      # vs sup1k_nu15_p128: + token features
+preset = "kvlingo-32k"
+override = { "stage1.nu" = 15, "stage2.stop.patience" = 128, "stage1.token_features" = "embed_t_tm1" }
+[maps.sup1k_nu15_tok]            # vs sup1k_nu15: + token features
+preset = "kvlingo-32k"
+override = { "stage1.nu" = 15, "stage1.token_features" = "embed_t_tm1" }
+[maps.s1_tad_tok_nu4]             # vs s1_tad_nu4 (Gemma-4 type bands): + token features
+preset = "kvlingo"
+override = { "stage2" = "none", "stage1.band" = "type_abs_depth", "stage1.nu" = 4, "stage1.token_features" = "embed_t_tm1" }
+[maps.sup1k_tad_nu4_p128_tok]     # vs sup1k_tad_nu4_p128: + token features
+preset = "kvlingo-32k"
+override = { "stage1.band" = "type_abs_depth", "stage1.nu" = 4, "stage2.stop.patience" = 128, "stage1.token_features" = "embed_t_tm1" }
+[maps.sup1k_s2]                 # vs sup1k: nu 8 -> 2 (qwen3_5: nu counts (L, L, L, F) blocks)
+preset = "kvlingo-32k"
+override = { "stage1.nu" = 2 }
+[maps.sup1k_s2_tok]             # vs sup1k_s2: + token features (the tok block joins every k / v / h group)
+preset = "kvlingo-32k"
+override = { "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1" }
+
+# Mistral only (longdoc-v1 = 128B-tokenizer pool of natural docs >= 262,144 tokens, configs/pools/longdoc-v1.toml).
+[maps.s1_ld200x32k]               # vs s1_nu16: stage-1 pool -> longdoc-v1 at 200 x 32,768; n_select 32 -> 0
+preset = "kvlingo"
+override = { "stage2" = "none", "stage1.nu" = 16, "stage1.docs.name" = "longdoc-v1-mistral-128b", "stage1.docs.families" = { code = 72, books = 64, dialogue = 64 }, "stage1.docs.n_select" = 0 }
+[maps.s1_ld25x256k]               # vs s1_ld200x32k: 200 x 32,768 -> 25 x 262,144 tokens (nested: its first docs)
+preset = "kvlingo"
+override = { "stage2" = "none", "stage1.nu" = 16, "stage1.docs.name" = "longdoc-v1-mistral-128b", "stage1.docs.families" = { code = 9, books = 8, dialogue = 8 }, "stage1.docs.n_train" = 25, "stage1.docs.n_select" = 0, "stage1.docs.context_len" = 262144 }
+
+# ------------------------------------------------------------------------------------------------- smoke recipes
+# The KVLingo paths and the LoRA control once, shrunk to minutes.
+[maps.smoke]
+preset = "kvlingo-smoke"
+[maps.smoke_tok]                # vs smoke: + token features
+preset = "kvlingo-smoke"
+override = { "stage1.token_features" = "embed_t_tm1" }
+
+[controls.lora_smoke]           # QuALITY: ZebraLogic has no task pool any more
+preset = "lora-r3"
+tasks = ["quality"]
+override = { "data.n_train" = 2, "data.n_heldout" = 2, "optim.steps" = 2, "optim.eff_batch" = 1, "optim.warmup_steps" = 1, "heldout.every" = 1, "stop.patience" = 2 }
+
+# ------------------------------------------------------------------------------------------------- task maps
+# One map per bench, stage 2 on the receiver's own traces of that bench.
+[maps."task_{task}"]
+preset = "kvlingo-task"
+tasks = ["quality", "contractnli", "bamboo", "longhealth", "deveval", "qmsum", "math500", "bcb"]
+
+[maps.task_qmsum_s2]             # qmsum with stage-1 capture stride 2 (32k meeting docs OOM at stride 1)
+preset = "kvlingo-task"
+tasks = ["qmsum"]
+override = { "stage1.docs.stride" = 2 }
+
+[maps.task_math500_small]        # math500 with a 1,024-doc stage-1 (token_cap cut; tiny problem docs)
+preset = "kvlingo-task"
+tasks = ["math500"]
+override = { "stage1.docs.token_cap" = 63258 }
+
+# ------------------------------------------------------------------------------------------------- controls
+[controls."lora_r3_task_{task}"]
+preset = "lora-r3"
+tasks = ["quality", "contractnli", "longhealth", "bamboo", "qmsum", "deveval"]
+
+# ------------------------------------------------------------------------------------------------- finished experiments
+[maps.sup1k_nu28]                 # vs sup1k: nu 8 -> 28 (every Qwen3-1.7B layer)
+preset = "kvlingo-32k"
+override = { "stage1.nu" = 28 }
+# vs sup1k: stage-2 prompts -> long set (L 32768, answers 1024); context_len = prompt_cap + cont.length (coupled)
+[maps.sup1k_L32k]
+preset = "kvlingo"
+override = { "stage2.data.prompts" = "generic-selfstudy-L32k-qwen3-v1", "stage2.data.n_train" = 1280, "stage2.data.n_heldout" = 100, "stage2.data.prompt_cap" = 31744, "stage2.data.context_len" = 32768 }
+[maps.sup1k_s1retr]               # vs sup1k: stage-1 pool -> generic-mix-v1-retr (+ a retrieval-haystack family)
+preset = "kvlingo-32k"
+override = { "stage1.docs.name" = "generic-mix-v1-retr" }
+[maps.s1_retr]                    # vs s1_nu8: stage-1 pool -> generic-mix-v1-retr
+preset = "kvlingo"
+override = { "stage2" = "none", "stage1.docs.name" = "generic-mix-v1-retr" }
+# vs sup1k: question native (stage2.data.mapped = "context": source maps only the context, as split = "ctx" evals)
+[maps.sup1k_qnative]
+preset = "kvlingo-32k"
+override = { "stage2.data.mapped" = "context" }
+[maps.sup1k_retr_qnative]         # vs sup1k_retr: question native
+preset = "kvlingo-32k"
+override = { "stage2.data.prompts" = "generic-selfstudy-retr-qwen3-v1", "stage2.data.mapped" = "context" }
+[maps.sup1k_retr_both]            # vs sup1k_retr: + sup1k_s1retr's stage-1 pool
+preset = "kvlingo-32k"
+override = { "stage1.docs.name" = "generic-mix-v1-retr", "stage2.data.prompts" = "generic-selfstudy-retr-qwen3-v1" }
+[maps.sup1k_qnative_copykl]       # vs sup1k_qnative: copy_weight 0 -> 10
+preset = "kvlingo-32k"
+override = { "stage2.data.mapped" = "context", "stage2.loss.terms.kl.copy_weight" = 10.0, "stage2.loss.terms.kl.copy_ngram" = 8 }
+[maps.sup1k_retr_qnative_copykl]  # vs sup1k_retr_qnative: copy_weight 0 -> 10
+preset = "kvlingo-32k"
+override = { "stage2.data.prompts" = "generic-selfstudy-retr-qwen3-v1", "stage2.data.mapped" = "context", "stage2.loss.terms.kl.copy_weight" = 10.0, "stage2.loss.terms.kl.copy_ngram" = 8 }
+
+# Copy family: v1 + 590 verbatim-copy rows; n 1825 / 145 = v1's 1280 / 100 + 545 / 45; cap / len = v1's 8192 / 9216.
+[maps.sup1k_copy]                 # vs sup1k_qnative: stage-2 prompts v1 -> copy
+preset = "kvlingo"
+override = { "stage2.data.prompts" = "generic-selfstudy-copy-qwen3-v1", "stage2.data.n_train" = 1825, "stage2.data.n_heldout" = 145, "stage2.data.prompt_cap" = 8192, "stage2.data.context_len" = 9216, "stage2.data.mapped" = "context" }
+[maps.sup1k_copy_mapq]            # vs sup1k_copy: question mapped (vs sup1k: the prompt set)
+preset = "kvlingo"
+override = { "stage2.data.prompts" = "generic-selfstudy-copy-qwen3-v1", "stage2.data.n_train" = 1825, "stage2.data.n_heldout" = 145, "stage2.data.prompt_cap" = 8192, "stage2.data.context_len" = 9216 }
+[maps.sup1k_tok_r64]              # vs sup1k_tok: adapter rank 16 -> 64
+preset = "kvlingo-32k"
+override = { "stage1.token_features" = "embed_t_tm1", "stage2.adapter.rank" = 64 }
+[maps.sup1k_tok_copy_r64]         # vs sup1k_tok_copy: adapter rank 16 -> 64
+preset = "kvlingo"
+override = { "stage1.token_features" = "embed_t_tm1", "stage2.data.prompts" = "generic-selfstudy-copy-qwen3-v1", "stage2.data.n_train" = 1825, "stage2.data.n_heldout" = 145, "stage2.data.prompt_cap" = 8192, "stage2.data.context_len" = 9216, "stage2.data.mapped" = "context", "stage2.adapter.rank" = 64 }
+# vs sup1k_tok: stage-2 prompts v1 -> v1 + 400 multi-hop chain rows; n 1651 / 129 = v1's 1280 / 100 + 371 / 29
+[maps.sup1k_tok_chain]
+preset = "kvlingo"
+override = { "stage1.token_features" = "embed_t_tm1", "stage2.data.prompts" = "generic-selfstudy-chain-qwen3-v1", "stage2.data.n_train" = 1651, "stage2.data.n_heldout" = 129, "stage2.data.prompt_cap" = 8192, "stage2.data.context_len" = 9216 }
+
+# Tasks family: v1 + 590 rows answerable from one located detail; n 1825 / 145 = v1's + 545 / 45, as the copy arms.
+[maps.sup1k_tok_tasks]            # vs sup1k_tok: stage-2 prompts v1 -> tasks (question mapped)
+preset = "kvlingo"
+override = { "stage1.token_features" = "embed_t_tm1", "stage2.data.prompts" = "generic-selfstudy-tasks-qwen3-v3", "stage2.data.n_train" = 1825, "stage2.data.n_heldout" = 145, "stage2.data.prompt_cap" = 8192, "stage2.data.context_len" = 9216 }
+[maps.sup1k_tok_tasks_qn]         # vs sup1k_tok_copy: stage-2 prompts copy -> tasks (question native)
+preset = "kvlingo"
+override = { "stage1.token_features" = "embed_t_tm1", "stage2.data.prompts" = "generic-selfstudy-tasks-qwen3-v3", "stage2.data.n_train" = 1825, "stage2.data.n_heldout" = 145, "stage2.data.prompt_cap" = 8192, "stage2.data.context_len" = 9216, "stage2.data.mapped" = "context" }
+
+# Gemma-4 type bands (gemma4_kv only): nu nearest same-type source layers by absolute depth; nu 35 = "all".
+# _p128 = stage2.stop.patience 128.
+[maps.s1_tad_nu2]
+preset = "kvlingo"
+override = { "stage2" = "none", "stage1.band" = "type_abs_depth", "stage1.nu" = 2 }
+[maps.s1_tad_nu4]
+preset = "kvlingo"
+override = { "stage2" = "none", "stage1.band" = "type_abs_depth", "stage1.nu" = 4 }
+[maps.s1_tad_nu8]
+preset = "kvlingo"
+override = { "stage2" = "none", "stage1.band" = "type_abs_depth", "stage1.nu" = 8 }
+[maps.s1_tad_nuall]
+preset = "kvlingo"
+override = { "stage2" = "none", "stage1.band" = "type_abs_depth", "stage1.nu" = 35 }
+[maps.s1_tad_tok_nu2]
+preset = "kvlingo"
+override = { "stage2" = "none", "stage1.band" = "type_abs_depth", "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1" }
+[maps.s1_tad_tok_nu8]
+preset = "kvlingo"
+override = { "stage2" = "none", "stage1.band" = "type_abs_depth", "stage1.nu" = 8, "stage1.token_features" = "embed_t_tm1" }
+[maps.s1_tad_tok_nuall]
+preset = "kvlingo"
+override = { "stage2" = "none", "stage1.band" = "type_abs_depth", "stage1.nu" = 35, "stage1.token_features" = "embed_t_tm1" }
+[maps.sup1k_tad_nu4_p128]
+preset = "kvlingo-32k"
+override = { "stage1.band" = "type_abs_depth", "stage1.nu" = 4, "stage2.stop.patience" = 128 }
+
+[maps."task_{task}_t1024"]        # vs task_{task}: trace_tokens 4096 -> 1024 (+ coupled cont.length)
+preset = "kvlingo-task"
+tasks = ["math500", "bcb"]
+override = { "stage2.data.trace_tokens" = 1024, "stage2.cont.length" = 1024 }
+
+# Isolated private marker experiment. Warm and scratch arms share this exact recipe.
+[maps.marker]
+preset = "kvlingo-task"
+tasks = ["marker"]
+evals = "selection"
+override = { "stage1.docs.context_len" = 512, "stage1.docs.token_cap" = 32768, "stage2.data.context_len" = 512, "stage2.data.trace_tokens" = 8, "stage2.cont.length" = 8, "stage2.optim.steps" = 20, "stage2.optim.eff_batch" = 4, "stage2.optim.warmup_steps" = 1, "stage2.heldout.every" = 2, "stage2.stop.patience" = 10 }
+
+# Frozen deployed mapper copied through unchanged for a functional held-out baseline.
+[maps.marker_general]
+preset = "kvlingo-task"
+tasks = ["marker"]
+evals = "selection"
+override = { "stage1.docs.context_len" = 512, "stage1.docs.token_cap" = 32768, "stage2" = "none" }
+[controls."lora_r32_task_{task}"]
+preset = "lora-r32"
+tasks = ["quality", "contractnli", "longhealth", "bamboo", "qmsum", "deveval"]

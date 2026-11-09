@@ -37,6 +37,52 @@ services:
       - /outputs
       - preflight
 
+  generic-warm-start:
+    <<: *builder-common
+    profiles: ["generic-warm-start"]
+    entrypoint: ["qwen-generic-warm-start"]
+    volumes:
+      - ${TARGET_MODEL_ROOT:?Set TARGET_MODEL_ROOT in .env}:/models/target-root:ro
+      - ${SLOTMAP_DIR:?Set SLOTMAP_DIR in .env}:/inputs/slotmap:ro
+      - ${TASK_JSON_DIR:?Set TASK_JSON_DIR in .env}:/inputs/task:ro
+      - ${OUTPUT_DIR:-./outputs}:/outputs:rw
+      - ${KVT_HOT_DIR:-./kvt-hot}:/kvt-hot:rw
+      - ${KVT_DURABLE_DIR:-./kvt-durable}:/kvt-durable:rw
+      - ${HF_CACHE_DIR:-./hf-cache}:/cache/huggingface:rw
+    command:
+      - --engine-root
+      - /opt/kv_cache/customer_packages/zach-qwen35-4b-to-qwen38-27b-mapper-builder-2026-11-09/vendor/generic_kvt
+      - --target-checkpoint
+      - /models/target-root/${TARGET_CHECKPOINT_SUBPATH:-.}
+      - --initializer
+      - /inputs/slotmap/${SLOTMAP_FILENAME:-map.safetensors}
+      - --task-json
+      - /inputs/task/${TASK_JSON_FILENAME:-marker-v1.json}
+      - --task-name
+      - ${TASK_NAME:-marker}
+      - --output-dir
+      - /outputs
+      - --hot-root
+      - /kvt-hot
+      - --durable-root
+      - /kvt-durable
+      - --plan-gpus
+      - ${PLAN_GPUS:-2x80}
+      - --steps
+      - ${STAGE2_STEPS:-160}
+      - --trace-tokens
+      - ${TRACE_TOKENS:-1024}
+      - --effective-batch
+      - ${EFFECTIVE_BATCH:-8}
+      - --execute
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 2
+              capabilities: [gpu]
+
   stage1:
     <<: *builder-common
     profiles: ["stage1"]
@@ -68,11 +114,19 @@ services:
   production:
     <<: *builder-common
     profiles: ["production"]
+    volumes:
+      - ${TARGET_MODEL_ROOT:?Set TARGET_MODEL_ROOT in .env}:/models/target-root:ro
+      - ${CANONICAL_TOKENIZER_ROOT:?Set CANONICAL_TOKENIZER_ROOT in .env}:/models/canonical-tokenizer-root:ro
+      - ${BASE_MAPPER_DIR:?Set BASE_MAPPER_DIR in .env}:/models/base-mapper:ro
+      - ${OUTPUT_DIR:-./outputs}:/outputs:rw
+      - ${HF_CACHE_DIR:-./hf-cache}:/cache/huggingface:rw
     command:
       - --repo-root
       - /opt/kv_cache
       - --target-checkpoint
       - /models/target-root/${TARGET_CHECKPOINT_SUBPATH:-.}
+      - --base-mapper
+      - /models/base-mapper/${BASE_MAPPER_FILENAME:-map.safetensors}
       - --canonical-tokenizer-dir
       - /models/canonical-tokenizer-root/${CANONICAL_TOKENIZER_SUBPATH:-.}
       - --output-dir
@@ -147,6 +201,7 @@ services:
       - ${TARGET_MODEL_ROOT:?Set TARGET_MODEL_ROOT in .env}:/models/target-root:ro
       - ${CANONICAL_TOKENIZER_ROOT:?Set CANONICAL_TOKENIZER_ROOT in .env}:/models/canonical-tokenizer-root:ro
       - ${ADAPTER_DIR:?Set ADAPTER_DIR in .env}:/models/adapter:ro
+      - ${BASE_MAPPER_DIR:?Set BASE_MAPPER_DIR in .env}:/models/base-mapper:ro
       - ${OUTPUT_DIR:-./outputs}:/outputs:rw
       - ${HF_CACHE_DIR:-./hf-cache}:/cache/huggingface:rw
     command:
@@ -154,6 +209,8 @@ services:
       - /opt/kv_cache
       - --target-checkpoint
       - /models/target-root/${TARGET_CHECKPOINT_SUBPATH:-.}
+      - --base-mapper
+      - /models/base-mapper/${BASE_MAPPER_FILENAME:-map.safetensors}
       - --adapter
       - /models/adapter
       - --canonical-tokenizer-dir

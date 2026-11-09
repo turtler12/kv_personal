@@ -1,0 +1,17 @@
+# Gemma-4-E4B -> Gemma-4-31B, canonical sup1k_tad_nu4_p128_tok (nu 4 = user pick); screen9chat at n = 100 (n = 200 results of the raw-format suite stay on disk).
+evals = ["screen9chat"]
+think = ["off"]
+pass = "screen"
+allow_paid = true   # 31B answers + natives on OpenRouter
+
+[speed]
+moments_device = "cpu"
+
+[[jobs]]
+pair = "gemma-4-e4b__gemma-4-31b"
+maps = ["sup1k_tad_nu4_p128_tok"]
+
+[[plots]]
+name = "gemma-4-e4b_gemma-4-31b"
+pairs = ["gemma-4-e4b__gemma-4-31b"]
+arms = ["natives", "generic", "qonly"]

@@ -1,0 +1,13 @@
+# Qwen3-4B -> Qwen3-14B (Qwen3 ladder): same tokenizer, local HF bf16.
+source = "qwen3-4b"
+receiver = "qwen3-14b"
+
+# Data pins: counted in this pair's tokenizer; changing one re-keys every map fitted on it.
+[data]
+pool = "generic-mix-v4-qwen3"
+prompts = "generic-selfstudy-v4-qwen3"
+
+[backends]
+# "auto" = the model card's pinned OpenRouter endpoint, else local hf; choice evals always score natives on hf.
+answers = "auto"
+natives = { "qwen3-4b" = "auto", "qwen3-14b" = "auto" }

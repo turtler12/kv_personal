@@ -1,0 +1,164 @@
+# Long-context QA: the document is the context piece (split = ctx), source prefills it; off = letter argmax, on = chat.
+
+extends = "_defaults"
+
+[defaults]
+split = "ctx"
+task_splits = true
+score_after_think = false
+
+[defaults.off]
+mode = "choice"
+format = "letters"
+sampling = "none"
+budget_first = "none"
+budget_retry = "none"
+order = "bench"
+scorer = "none"
+
+[defaults.on]
+mode = "generate"
+format = "chat"
+sampling = "think"
+budget_first = 4096
+budget_retry = 8192
+order = "round_robin"
+scorer = "letter"
+[defaults.on.prompt]
+answer_pattern = 'Answer:\s*\**\s*\(?([A-J])\b'
+boxed_fallback = true
+
+# traces: receiver-native rows on task train/val for task stage 2; budget 1088 = trace_tokens + 64
+[defaults.traces]
+think = "on"
+mode = "traces"
+format = "chat"
+sampling = "think"
+budget_first = 1088
+budget_retry = "none"
+order = "bench"
+scorer = "none"
+chance = "none"
+
+[quality]
+input = "long"
+output = "short"
+bench = "quality_d50q10"
+modes = ["off", "on"]
+n = 500
+label = "QuALITY"
+chance = 0.25
+data = ["eval-hf-datasets", "eval-raw"]
+[quality.prompt]
+context = "{article}\n\n"
+question = "Question: {question}"
+[quality.traces]
+n = 1280
+
+[contractnli]
+input = "long"
+output = "short"
+bench = "contractnli_d50q10"
+modes = ["off", "on"]
+n = 500
+label = "ContractNLI"
+chance = 0.3333333333333333
+data = ["eval-hf-datasets", "eval-raw"]
+[contractnli.prompt]
+context = "Contract:\n{premise}\n\n"
+question = "Hypothesis: {hypothesis}\nQuestion: According to the contract, is the hypothesis true?"
+[contractnli.traces]
+n = 1280
+
+[bamboo]
+input = "long"
+output = "short"
+bench = "bamboo_paperqa_16k"
+modes = ["off", "on"]
+n = 84
+label = "BAMBOO PaperQA"
+chance = 0.25
+data = ["eval-raw"]
+[bamboo.prompt]
+context = "Paper:\n{paper}\n\n"
+question = "Question: {question}"
+[bamboo.traces]
+n = 67
+
+[longhealth]
+input = "long"
+output = "short"
+bench = "longhealth_test"
+modes = ["off", "on"]
+n = 200
+label = "LongHealth"
+chance = 0.2
+data = ["eval-hf-datasets", "eval-raw"]
+[longhealth.prompt]
+context = "{record}"
+question = "Question: {question}"
+[longhealth.traces]
+n = 160
+
+[longbench2]
+input = "long"
+output = "short"
+bench = "longbench2"
+modes = ["off", "on"]
+n = 503
+label = "LongBench v2"
+chance = 0.25
+data = ["eval-raw"]
+task_splits = false                  # the old 28k-32k task pool is part of the eval now
+[longbench2.prompt]
+context = "Document:\n{document}\n\n"
+question = "Question: {question}"
+
+# Chat-format QA, thinking off (same items as quality@off / longbench2@off): split ctx = the document is the mapped
+# context piece; question + lettered options + the answer instruction stay in the native part of the user turn.
+[quality_chat]
+input = "long"
+output = "short"
+bench = "quality_d50q10"
+modes = ["off"]
+n = 500
+label = "QuALITY (chat)"
+chance = 0.25
+data = ["eval-hf-datasets", "eval-raw"]
+[quality_chat.prompt]
+context = "{article}\n\n"
+question = "Question: {question}"
+chat_instruction = "\n\nAnswer with the letter of the correct option, in the form \"Answer: X\"."
+answer_pattern = 'Answer:\s*\**\s*\(?([A-J])\b'
+boxed_fallback = true
+[quality_chat.off]
+mode = "generate"
+format = "chat"
+sampling = "nothink"
+budget_first = 2048
+budget_retry = 4096
+scorer = "letter"
+
+[longbench2_chat]
+input = "long"
+output = "short"
+bench = "longbench2"
+modes = ["off"]
+n = 503
+label = "LongBench v2 (chat)"
+chance = 0.25
+data = ["eval-raw"]
+task_splits = false
+[longbench2_chat.prompt]
+context = "Document:\n{document}\n\n"
+question = "Question: {question}"
+chat_instruction = "\n\nAnswer with the letter of the correct option, in the form \"Answer: X\"."
+answer_pattern = 'Answer:\s*\**\s*\(?([A-J])\b'
+boxed_fallback = true
+[longbench2_chat.off]
+mode = "generate"
+format = "chat"
+sampling = "nothink"
+budget_first = 2048
+budget_retry = 4096
+scorer = "letter"

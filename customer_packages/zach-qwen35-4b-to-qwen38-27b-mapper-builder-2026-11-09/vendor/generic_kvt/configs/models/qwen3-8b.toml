@@ -1,0 +1,23 @@
+# Qwen3-8B: dense GQA (8 KV heads x 128, half-split RoPE theta 1e6), local HF bf16.
+label = "Qwen3-8B"
+hf_id = "Qwen/Qwen3-8B"
+revision = "b968826d9c46dd6066d109eabc6255188de91218"
+adapter = "gqa"
+adapter_options = {}
+tokenizer_id = "Qwen/Qwen3-8B"
+tokenizer_revision = "b968826d9c46dd6066d109eabc6255188de91218"
+chat = "qwen3"
+chat_options = {}
+thinking = "toggle"
+seq_prefix = []
+weights = "bf16"
+fp8_bwd_dtype = "none"
+rope = { k = "half", v = "none" }
+geometry = { layers = 36, kv_heads = 8, head_dim = 128 }
+context_max = 32768           # native window (config 40960 = 32k out + 8k prompt; #32)
+hf_cache = "shm"
+# Sampling = Qwen3 card "Best Practices"; its optional presence_penalty left at 0 (as every Qwen3 run).
+sampling.think = { temperature = 0.6, top_p = 0.95, top_k = 20, min_p = 0.0, presence_penalty = 0.0 }
+sampling.nothink = { temperature = 0.7, top_p = 0.8, top_k = 20, min_p = 0.0, presence_penalty = 0.0 }
+weight_gb = 16.38             # GB resident as loaded (meta build)
+prefill_chunk = "none"
