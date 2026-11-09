@@ -218,12 +218,14 @@ override = { "stage2.data.trace_tokens" = 1024, "stage2.cont.length" = 1024 }
 [maps.marker]
 preset = "kvlingo-task"
 tasks = ["marker"]
+evals = "selection"
 override = { "stage1.docs.context_len" = 512, "stage1.docs.token_cap" = 32768, "stage2.data.context_len" = 512, "stage2.data.trace_tokens" = 8, "stage2.cont.length" = 8, "stage2.optim.steps" = 20, "stage2.optim.eff_batch" = 4, "stage2.optim.warmup_steps" = 1, "stage2.heldout.every" = 2, "stage2.stop.patience" = 10 }
 
 # Frozen deployed mapper copied through unchanged for a functional held-out baseline.
 [maps.marker_general]
 preset = "kvlingo-task"
 tasks = ["marker"]
+evals = "selection"
 override = { "stage1.docs.context_len" = 512, "stage1.docs.token_cap" = 32768, "stage2" = "none" }
 [controls."lora_r32_task_{task}"]
 preset = "lora-r32"

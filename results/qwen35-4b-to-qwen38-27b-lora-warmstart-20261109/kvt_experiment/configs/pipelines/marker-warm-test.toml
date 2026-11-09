@@ -1,0 +1,19 @@
+gpus = 2
+evals = ["marker_test"]
+think = ["off"]
+pass = "full"
+allow_paid = false
+retries = 0
+retry_backoff_s = []
+
+[[jobs]]
+pair = "qwen3.5-4b__qwen3.8-27b-marker-warm"
+maps = ["marker"]
+arms = ["map:marker", "native:receiver"]
+n_all = 64
+
+[[plots]]
+name = "marker-warm-test"
+pairs = ["qwen3.5-4b__qwen3.8-27b-marker-warm"]
+arms = ["natives", "task"]
+common = true

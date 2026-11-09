@@ -10,7 +10,7 @@ from kvt.evals.benches.core import BenchBase
 from kvt.evals.benches.generation import BcbBench, DevEvalBench, QmsumBench
 from kvt.evals.benches.locomo import LocomoBench
 from kvt.evals.benches.longctx import MrcrBench, RulerBench
-from kvt.evals.benches.marker import MarkerBench
+from kvt.evals.benches.marker import MarkerBench, MarkerTestBench
 from kvt.evals.benches.options import option_benches
 from kvt.evals.benches.reasoning import Math500Bench, ZebraBench
 
@@ -30,6 +30,7 @@ BENCHES: dict[str, BenchBase] = {b.name: b for b in (
     MrcrBench(name="mrcr"),
     LocomoBench(name="locomo"),
     MarkerBench(name="marker_routing", task="marker", version="v1"),
+    MarkerTestBench(name="marker_routing_test", task="marker_test", version="v1"),
 )}
 
 
