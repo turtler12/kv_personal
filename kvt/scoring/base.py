@@ -33,6 +33,8 @@ SCORERS: dict[str, ScorerInfo] = {s.name: s for s in (
     ScorerInfo("deveval", "kvt.scoring.deveval", "v2-clean", "deveval-score-v2-clean", harness=True, endpoint=None),
     # BigCodeBench harness.
     ScorerInfo("bcb", "kvt.scoring.bcb", "v1", "bcb-score-v1", harness=True, endpoint=None),
+    ScorerInfo("humaneval", "kvt.scoring.humaneval", "v1", None, harness=False, endpoint=None),
+    ScorerInfo("mbpp", "kvt.scoring.mbpp", "v1", None, harness=False, endpoint=None),
     # math_verify in its own env.
     ScorerInfo("math500", "kvt.scoring.math500", "v1", "math500-score-v1", harness=True, endpoint=None),
     # QMSum key-fact recall judged by the pinned Gemini endpoint.

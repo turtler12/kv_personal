@@ -16,11 +16,15 @@ from kvt.evals.benches.core import BenchBase, Record, salted_sha
 if TYPE_CHECKING:
     from kvt.config.schema import GlobalsConfig
 
-__all__ = ["BcbBench", "DevEvalBench", "QmsumBench"]
+__all__ = ["BcbBench", "CodeGenBench", "DevEvalBench", "QmsumBench"]
 
 QMSUM_DIR = "qmsum/83d7768c1f2b"
 QMSUM_FILES_DIGEST = "97041251e44ffbc6945786e2de48cd22bb3dd0b8ea591ed8d015fa199117634c"
 QMSUM_QUERIES_TEST = 281
+HUMANEVAL_REVISION = "7dce6050a7d6d172f3cc5c32aa97f52fa1a2e544"
+MBPP_REVISION = "4bb6404fdc6cacfda99d4ac4205087b89d32030c"
+HUMANEVAL_TASKS = 164
+MBPP_TASKS = 257
 
 
 def _sha(b: bytes) -> str:
@@ -95,3 +99,35 @@ class BcbBench(BenchBase):
             return {"complete_prompt": c[len(open_):-len(close)]}
 
         return _frozen_records("bcb/bcb-eval-v1.json", fields)
+
+
+@dataclass
+class CodeGenBench(BenchBase):
+    """HumanEval or sanitized MBPP from immutable Hugging Face dataset revisions."""
+
+    def _load_eval(self, rules: GlobalsConfig) -> list[Record]:
+        if self.name == "humaneval":
+            rows = sources.hf_dataset("openai/openai_humaneval", name="openai_humaneval", split="test",
+                                      revision=HUMANEVAL_REVISION)
+            expected, salt = HUMANEVAL_TASKS, "humaneval-v1"
+            records = [Record(id=str(r["task_id"]), fields={"prompt": str(r["prompt"])},
+                              gold=json.dumps({"kind": "humaneval", "prompt": str(r["prompt"]),
+                                               "test": str(r["test"]), "entry_point": str(r["entry_point"])},
+                                              sort_keys=True),
+                              meta={"dataset": "openai/openai_humaneval", "revision": HUMANEVAL_REVISION})
+                       for r in rows]
+        elif self.name == "mbpp":
+            rows = sources.hf_dataset("google-research-datasets/mbpp", name="sanitized", split="test",
+                                      revision=MBPP_REVISION)
+            expected, salt = MBPP_TASKS, "mbpp-sanitized-v1"
+            records = [Record(id=f"MBPP/{r['task_id']}", fields={"prompt": str(r["prompt"]),
+                                                                  "tests": "\n".join(map(str, r["test_list"]))},
+                              gold=json.dumps({"kind": "mbpp", "test_imports": list(r["test_imports"]),
+                                               "test_list": list(r["test_list"])}, sort_keys=True),
+                              meta={"dataset": "google-research-datasets/mbpp", "revision": MBPP_REVISION})
+                       for r in rows]
+        else:
+            raise ValueError(f"unsupported code-generation bench {self.name!r}")
+        if len(records) != expected or len({r.id for r in records}) != expected:
+            raise RuntimeError(f"{self.name}: {len(records)} rows, expected {expected} unique rows")
+        return sorted(records, key=lambda r: salted_sha(salt, r.id))

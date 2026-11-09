@@ -9,6 +9,11 @@ per-benchmark walkthroughs: `reports/docs_history/BENCHMARKS_legacy.md`.
 The canonical suite is **`screen9chat`** (D49: every eval chat-formatted), in run order: `deveval`, `ruler`, `mrcr`,
 `locomo`, `arc_chat`, `quality_chat`, `longbench2_chat`, `math500`, `zebralogic@on`.
 
+HumanEval (164 tasks) and sanitized MBPP test (257 tasks) are optional code-generation plugins in `gen.toml`. Both
+load immutable public Hugging Face revisions, use a salted deterministic task order, map the function/problem and public
+tests while leaving the code instruction receiver-native, and report pass@1 from a fresh timeout/resource-limited Python
+process with network and GPU visibility disabled. Their item count is the normal eval `n` setting.
+
 ## 1. Arms: who prefills what, who decodes
 
 Every prompt is ONE token sequence in the **decoding model's** chat format (for a mapped arm: the receiver's). It is cut

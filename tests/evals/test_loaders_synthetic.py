@@ -14,7 +14,7 @@ from kvt.config.load import load_evals
 from kvt.evals import benches
 from kvt.evals.benches import generation, sources
 from kvt.evals.benches.core import BenchBase
-from kvt.evals.benches.generation import BcbBench, DevEvalBench, QmsumBench
+from kvt.evals.benches.generation import BcbBench, CodeGenBench, DevEvalBench, QmsumBench
 from kvt.evals.benches.options import option_benches
 from kvt.evals.protocol import build_prompt
 from tests.fakes.fake_adapter import FakeConfig, fake_spec
@@ -84,6 +84,39 @@ def test_qmsum_loader(roots, monkeypatch):
         QmsumBench(name="qmsum", task="qmsum").items("eval", prompt=prompt, rules=RULES)
 
 
+@pytest.mark.parametrize(("name", "rows", "count_name", "ids", "salt"), [
+    ("humaneval", [
+        {"task_id": "HumanEval/2", "prompt": "def f(x):\n    ", "canonical_solution": "return x",
+         "test": "def check(fn): assert fn(2) == 2", "entry_point": "f"},
+        {"task_id": "HumanEval/1", "prompt": "def g(x):\n    ", "canonical_solution": "return x",
+         "test": "def check(fn): assert fn(3) == 3", "entry_point": "g"}],
+     "HUMANEVAL_TASKS", ["HumanEval/1", "HumanEval/2"], "humaneval-v1"),
+    ("mbpp", [
+        {"task_id": 9, "prompt": "Return x.", "code": "def f(x): return x", "test_imports": [],
+         "test_list": ["assert f(2) == 2"]},
+        {"task_id": 3, "prompt": "Double x.", "code": "def f(x): return 2*x", "test_imports": ["import math"],
+         "test_list": ["assert f(2) == 4"]}],
+     "MBPP_TASKS", ["MBPP/3", "MBPP/9"], "mbpp-sanitized-v1"),
+])
+def test_codegen_loaders_are_pinned_salted_and_split(monkeypatch, name, rows, count_name, ids, salt):  # noqa: ANN001
+    seen = {}
+
+    def fake_hf(dataset_id, *, name, split, revision):  # noqa: ANN001, ANN202
+        seen.update(dataset_id=dataset_id, config=name, split=split, revision=revision)
+        return rows
+
+    monkeypatch.setattr(sources, "hf_dataset", fake_hf)
+    monkeypatch.setattr(generation, count_name, len(rows))
+    spec = load_evals().evals[f"{name}@off"]
+    items = list(CodeGenBench(name=name).items("eval", prompt=spec.prompt, rules=RULES))
+    assert seen["split"] == "test" and len(seen["revision"]) == 40
+    assert sorted(i.id for i in items) == ids
+    assert [i.id for i in items] == sorted(ids, key=lambda x: hashlib.sha256(f"{salt}\0{x}".encode()).hexdigest())
+    assert all(i.context and i.question for i in items)
+    prompt = build_prompt(spec, items[0], fake_spec(FakeConfig()), ChatTok(61), qonly=False)
+    assert 0 < prompt.context_len < len(prompt.ids), "problem/prompt is mapped, instruction remains receiver-native"
+
+
 def test_frozen_deveval_and_bcb(roots):
     q = "Please complete the f function based on the code above.\n\nThe code to be completed is:\n```Python\ndef f():\n```"
     from kvt.evals.benches.deveval_build import EVAL_FILE, EVAL_PIN
@@ -116,8 +149,8 @@ def test_registry_matches_config():
     names = set(benches.names())
     assert names == {"hellaswag", "piqa", "arc_challenge", "quality_d50q10", "contractnli_d50q10",
                      "bamboo_paperqa_16k", "longhealth_test", "longbench2", "zebralogic", "zebralogic_cot",
-                     "deveval", "qmsum", "math500", "bcb", "ruler", "ruler_gen", "ruler_vt", "mrcr", "locomo",
-                     "longreason", "gsminf", "docmath"}
+                     "deveval", "qmsum", "math500", "bcb", "humaneval", "mbpp", "ruler", "ruler_gen",
+                     "ruler_vt", "mrcr", "locomo", "longreason", "gsminf", "docmath"}
     used = set()
     for spec in reg.evals.values():
         b: BenchBase = benches.bench(spec.bench)

@@ -113,3 +113,39 @@ budget_retry = 8192
 [bcb.traces]
 budget_first = 4096
 n = 564
+
+[humaneval]
+modes = ["off", "on"]
+input = "short"
+output = "long"
+bench = "humaneval"
+n = 164
+scorer = "humaneval"
+task_splits = false
+label = "HumanEval (code)"
+[humaneval.prompt]
+context = "{prompt}"
+question = "Complete the Python function above. Return only the implementation, optionally in a Python code block."
+[humaneval.off]
+budget_first = 1024
+budget_retry = 2048
+[humaneval.on]
+budget_retry = 8192
+
+[mbpp]
+modes = ["off", "on"]
+input = "short"
+output = "long"
+bench = "mbpp"
+n = 257
+scorer = "mbpp"
+task_splits = false
+label = "MBPP sanitized (code)"
+[mbpp.prompt]
+context = "Problem:\n{prompt}\n\nPublic tests:\n{tests}"
+question = "Write a self-contained Python solution that satisfies the tests. Return only code, optionally in a Python code block."
+[mbpp.off]
+budget_first = 1024
+budget_retry = 2048
+[mbpp.on]
+budget_retry = 8192
