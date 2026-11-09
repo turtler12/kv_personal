@@ -1,0 +1,3 @@
+# Qwen3.5-4B -> Qwen3.8-27B  (n=100)
+eval,name,arm,role,label,n,N,mean,lo,hi,status,color,edge,hatch,lenient,flags
+humaneval@off,HumanEval (code),native:qwen3.5-4b,source,source native,100,100,0.77,0.69,0.85,ok,white,black,,,

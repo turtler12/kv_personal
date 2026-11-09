@@ -1,0 +1,5 @@
+# Qwen3.5-4B -> Qwen3.8-27B  (n=20)
+eval,name,arm,role,label,n,N,mean,lo,hi,status,color,edge,hatch,lenient,flags
+bcb@off,BigCodeBench (code),map:sup1k_s2_tok@qwen3.5-4b__qwen3.8-27b,map,map sup1k_s2_tok,20,20,0.55,0.29411764705882354,0.7647058823529411,ok,#8cc0dc,#0072B2,,,
+humaneval@off,HumanEval (code),map:sup1k_s2_tok@qwen3.5-4b__qwen3.8-27b,map,map sup1k_s2_tok,20,20,0.95,0.85,1.0,ok,#8cc0dc,#0072B2,,,
+mbpp@off,MBPP sanitized (code),map:sup1k_s2_tok@qwen3.5-4b__qwen3.8-27b,map,map sup1k_s2_tok,20,20,0.75,0.55,0.9,ok,#8cc0dc,#0072B2,,,

@@ -1,0 +1,58 @@
+{
+  "assignments": [
+    [
+      "humaneval"
+    ]
+  ],
+  "base_pipeline": "configs/pipelines/qwen3.5-4b-q38-tok.toml",
+  "commands": [
+    {
+      "argv": [
+        "/home/ubuntu/kvt-bench/_hot/venv/bin/python",
+        "-m",
+        "kvt",
+        "run",
+        "/home/ubuntu/kvt-bench/campaigns/humaneval100/coding-s00-source.toml"
+      ],
+      "arm": "source",
+      "pipeline": "/home/ubuntu/kvt-bench/campaigns/humaneval100/coding-s00-source.toml",
+      "shard": 0,
+      "shell": "/home/ubuntu/kvt-bench/_hot/venv/bin/python -m kvt run /home/ubuntu/kvt-bench/campaigns/humaneval100/coding-s00-source.toml"
+    },
+    {
+      "argv": [
+        "/home/ubuntu/kvt-bench/_hot/venv/bin/python",
+        "-m",
+        "kvt",
+        "run",
+        "/home/ubuntu/kvt-bench/campaigns/humaneval100/coding-s00-mapped.toml"
+      ],
+      "arm": "mapped",
+      "pipeline": "/home/ubuntu/kvt-bench/campaigns/humaneval100/coding-s00-mapped.toml",
+      "shard": 0,
+      "shell": "/home/ubuntu/kvt-bench/_hot/venv/bin/python -m kvt run /home/ubuntu/kvt-bench/campaigns/humaneval100/coding-s00-mapped.toml"
+    },
+    {
+      "argv": [
+        "/home/ubuntu/kvt-bench/_hot/venv/bin/python",
+        "-m",
+        "kvt",
+        "run",
+        "/home/ubuntu/kvt-bench/campaigns/humaneval100/coding-s00-receiver.toml"
+      ],
+      "arm": "receiver",
+      "pipeline": "/home/ubuntu/kvt-bench/campaigns/humaneval100/coding-s00-receiver.toml",
+      "shard": 0,
+      "shell": "/home/ubuntu/kvt-bench/_hot/venv/bin/python -m kvt run /home/ubuntu/kvt-bench/campaigns/humaneval100/coding-s00-receiver.toml"
+    }
+  ],
+  "created_at": "2026-11-09T04:05:59.980993+00:00",
+  "evals": [
+    "humaneval"
+  ],
+  "format": "qwen35-4b-qwen38-27b-coding-campaign-v1",
+  "map": "sup1k_s2_tok",
+  "n": 100,
+  "pair": "qwen3.5-4b__qwen3.8-27b",
+  "shards": 1
+}

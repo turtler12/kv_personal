@@ -1,0 +1,37 @@
+{
+  "benchmarks": [
+    {
+      "eval": "bcb@off",
+      "mapped": 0.55,
+      "mapped_retention_vs_receiver": 1.0,
+      "mapped_vs_source_gain": 0.050000000000000044,
+      "receiver": 0.55,
+      "source": 0.5
+    },
+    {
+      "eval": "humaneval@off",
+      "mapped": 0.95,
+      "mapped_retention_vs_receiver": 1.0,
+      "mapped_vs_source_gain": 0.19999999999999996,
+      "receiver": 0.95,
+      "source": 0.75
+    },
+    {
+      "eval": "mbpp@off",
+      "mapped": 0.75,
+      "mapped_retention_vs_receiver": 0.9375,
+      "mapped_vs_source_gain": 0.050000000000000044,
+      "receiver": 0.8,
+      "source": 0.7
+    }
+  ],
+  "format": "qwen35-4b-qwen38-27b-coding-campaign-v1",
+  "selected": {
+    "eval": "humaneval@off",
+    "mapped": 0.95,
+    "mapped_retention_vs_receiver": 1.0,
+    "mapped_vs_source_gain": 0.19999999999999996,
+    "receiver": 0.95,
+    "source": 0.75
+  }
+}

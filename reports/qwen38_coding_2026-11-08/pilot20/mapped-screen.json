@@ -1,0 +1,239 @@
+{
+ "anchors": [],
+ "footer": [
+  "map sup1k_s2_tok: backend hf; GPU NVIDIA H100 80GB HBM3; tf 5.20.1; torch 2.9.1+cu128; commit unknown",
+  "scorers: bcb@v1 (harness lock 31ee2bc7f098); humaneval@v1 (harness lock -); mbpp@v1 (harness lock -)"
+ ],
+ "groups": [
+  {
+   "N": 20,
+   "bars": [
+    {
+     "arm": "map:sup1k_s2_tok@qwen3.5-4b__qwen3.8-27b",
+     "by_length": {},
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "unknown"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "68-209-74-213"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "flags": [],
+     "have": 20,
+     "label": "map sup1k_s2_tok",
+     "lenient": null,
+     "notes": [],
+     "pair": "qwen3.5-4b__qwen3.8-27b",
+     "result_key": "00dbccd7b40dc0d9",
+     "retry_pending": 0,
+     "role": "map",
+     "stat": {
+      "clusters": 17,
+      "hi": 0.7647058823529411,
+      "items_sha": "4048ef043b5911c6",
+      "lo": 0.29411764705882354,
+      "mean": 0.55,
+      "n": 20,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": 32768,
+     "want": 20
+    }
+   ],
+   "beyond": 0,
+   "buckets": {},
+   "chance": null,
+   "clusters": 17,
+   "dataset": "bcb",
+   "detail": "n=20",
+   "eval": "bcb@off",
+   "harness_lock": "31ee2bc7f098",
+   "label": "BigCodeBench (code)",
+   "n": 20,
+   "output": "long",
+   "over_prefill": 0,
+   "qonly": [],
+   "reasoning": false,
+   "refused": null,
+   "scorer": "bcb@v1",
+   "screen": false,
+   "section": "short context",
+   "window": 262144
+  },
+  {
+   "N": 20,
+   "bars": [
+    {
+     "arm": "map:sup1k_s2_tok@qwen3.5-4b__qwen3.8-27b",
+     "by_length": {},
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "unknown"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "68-209-74-213"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "flags": [],
+     "have": 20,
+     "label": "map sup1k_s2_tok",
+     "lenient": null,
+     "notes": [],
+     "pair": "qwen3.5-4b__qwen3.8-27b",
+     "result_key": "c8ed1d45e134e9ad",
+     "retry_pending": 0,
+     "role": "map",
+     "stat": {
+      "clusters": 20,
+      "hi": 1.0,
+      "items_sha": "73b3323377df70cf",
+      "lo": 0.85,
+      "mean": 0.95,
+      "n": 20,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": 32768,
+     "want": 20
+    }
+   ],
+   "beyond": 0,
+   "buckets": {},
+   "chance": null,
+   "clusters": 20,
+   "dataset": "humaneval",
+   "detail": "n=20",
+   "eval": "humaneval@off",
+   "harness_lock": null,
+   "label": "HumanEval (code)",
+   "n": 20,
+   "output": "long",
+   "over_prefill": 0,
+   "qonly": [],
+   "reasoning": false,
+   "refused": null,
+   "scorer": "humaneval@v1",
+   "screen": false,
+   "section": "short context",
+   "window": 262144
+  },
+  {
+   "N": 20,
+   "bars": [
+    {
+     "arm": "map:sup1k_s2_tok@qwen3.5-4b__qwen3.8-27b",
+     "by_length": {},
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "unknown"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "68-209-74-213"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "flags": [],
+     "have": 20,
+     "label": "map sup1k_s2_tok",
+     "lenient": null,
+     "notes": [],
+     "pair": "qwen3.5-4b__qwen3.8-27b",
+     "result_key": "f5a734156b596595",
+     "retry_pending": 0,
+     "role": "map",
+     "stat": {
+      "clusters": 20,
+      "hi": 0.9,
+      "items_sha": "4ee3d6a04c787f51",
+      "lo": 0.55,
+      "mean": 0.75,
+      "n": 20,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": 32768,
+     "want": 20
+    }
+   ],
+   "beyond": 0,
+   "buckets": {},
+   "chance": null,
+   "clusters": 20,
+   "dataset": "mbpp",
+   "detail": "n=20",
+   "eval": "mbpp@off",
+   "harness_lock": null,
+   "label": "MBPP sanitized (code)",
+   "n": 20,
+   "output": "long",
+   "over_prefill": 0,
+   "qonly": [],
+   "reasoning": false,
+   "refused": null,
+   "scorer": "mbpp@v1",
+   "screen": false,
+   "section": "short context",
+   "window": 262144
+  }
+ ],
+ "inputs_sha": "ba9c1bd7b23c489c",
+ "omitted": [],
+ "phase": "screen",
+ "plan_deps": "057edba29dbe0908",
+ "plot": "coding-s00-mapped",
+ "stats": {
+  "anchor_min_evals": 3,
+  "boot_seed": 0,
+  "ci": "percentile95",
+  "cluster_by": "doc",
+  "gap_require_positive": false,
+  "gap_require_sig": false,
+  "n_boot": 10000,
+  "require_retry_complete": false
+ },
+ "title": "Qwen3.5-4B -> Qwen3.8-27B  (n=20)",
+ "warnings": []
+}
