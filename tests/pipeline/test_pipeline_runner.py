@@ -919,6 +919,15 @@ def test_gpus_marked_foreign_are_probed_again(env: Path) -> None:
     assert drive(r) == EXIT_OK and len(calls) >= 2 and led.row(keys["x"])["status"] == "done"
 
 
+def test_declared_served_gpu_memory() -> None:
+    assert runner_mod._declared_served_gb(None) == {}
+    assert runner_mod._declared_served_gb("0:30.5,1:4,0:1.5") == {0: 32.0, 1: 4.0}
+    with pytest.raises(ValueError, match="gpu:GB"):
+        runner_mod._declared_served_gb("0")
+    with pytest.raises(ValueError, match="non-negative"):
+        runner_mod._declared_served_gb("0:-1")
+
+
 def test_steps_sized_without_item_lengths_are_planned_again_after_the_restore(env: Path,
                                                                              monkeypatch: pytest.MonkeyPatch) -> None:
     """A fresh pod plans before the restore brings the eval data and token tables: those eval sizes are not kept;

@@ -1062,16 +1062,32 @@ def server_up(name: str) -> bool:
     return up(name)
 
 
+def _declared_served_gb(value: str | None) -> dict[int, float]:
+    """Parse ``KVT_SERVED_GPU_GB`` as comma-separated ``gpu:GB`` reservations."""
+    out: dict[int, float] = {}
+    for item in (value or "").split(","):
+        if not item.strip():
+            continue
+        gpu, sep, gb = item.partition(":")
+        if not sep:
+            raise ValueError(f"KVT_SERVED_GPU_GB entry must be gpu:GB, got {item!r}")
+        index, amount = int(gpu), float(gb)
+        if index < 0 or amount < 0:
+            raise ValueError(f"KVT_SERVED_GPU_GB values must be non-negative, got {item!r}")
+        out[index] = out.get(index, 0.0) + amount
+    return out
+
+
 def served_gb() -> dict[int, float]:
     """GB per GPU id the processes of this host's live vLLM servers use (``nvidia-smi``; the server's process group,
     so CUDA contexts and NCCL buffers count too); {} when none."""
     from kvt.gen.vllm import served_pgids
 
+    out = _declared_served_gb(os.environ.get("KVT_SERVED_GPU_GB"))
     groups = served_pgids()
     if not groups:
-        return {}
+        return out
     index = {uuid: int(i) for i, uuid in smi("index,uuid") if i.strip().isdigit()}
-    out: dict[int, float] = {}
     for uuid, pid, mib in smi("gpu_uuid,pid,used_memory", what="compute-apps"):
         with contextlib.suppress(ValueError, OSError):
             if os.getpgid(int(pid)) in groups and uuid in index:
