@@ -137,7 +137,10 @@ def test_generated_plan_has_fit_and_no_stats(tmp_path):
 
     def runner(command, **kwargs):
         calls.append((command, kwargs))
-        return SimpleNamespace(returncode=0, stdout="fit-qwen3.5-4b__qwen3.8-27b/task_deveval\n")
+        return SimpleNamespace(
+            returncode=0,
+            stdout="fit-qwen3.5-4b__qwen3.8-27b/task_deveval\npaid OpenRouter steps: 0 (0 rows)\n",
+        )
 
     output = verify_plan(prepared, gpus="2x80", runner=runner)
     assert "fit-" in output
@@ -154,6 +157,19 @@ def test_generated_plan_rejects_stats_dependency(tmp_path):
         return SimpleNamespace(returncode=0, stdout="stats-qwen/stage1\nfit-qwen/task\n")
 
     with pytest.raises(RuntimeError, match="stage-1 stats"):
+        verify_plan(prepared, gpus="2x80", runner=runner)
+
+
+def test_generated_plan_rejects_paid_api_steps(tmp_path):
+    prepared = prepare(namespace(tmp_path), environ={})
+
+    def runner(command, **kwargs):
+        return SimpleNamespace(
+            returncode=0,
+            stdout="fit-qwen/task\npaid OpenRouter steps: 1 (10 rows)\n",
+        )
+
+    with pytest.raises(RuntimeError, match="paid API"):
         verify_plan(prepared, gpus="2x80", runner=runner)
 
 

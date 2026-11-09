@@ -52,7 +52,7 @@ qwen-generic-warm-start \
   --execute
 ```
 
-Before execution, the wrapper runs the generic `--plan` path and refuses to continue if the generated plan contains any `stats` node or lacks the expected `fit` node. The fit command then runs:
+Before execution, the wrapper plans the exact `--only fit` path and refuses to continue if the generated plan contains any `stats` node, any paid API step, or lacks the expected `fit` node. The generated pipeline sets the engine's compatibility `allow_paid` flag because the selected evaluation registry contains a dormant OpenRouter arm, but the wrapper requires the selected fit plan to report exactly zero paid steps. The fit command then runs:
 
 ```text
 python -m kvt run <output>/customer-stage2.toml --only fit
