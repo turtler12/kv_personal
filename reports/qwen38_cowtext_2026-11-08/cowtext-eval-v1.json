@@ -1,0 +1,609 @@
+{
+  "dataset": "OpenRaiser/CoW-Bench",
+  "split": "test",
+  "protocol": "cowtext-v1",
+  "selection": "lowest 100 sha256(cowtext-v1\\0 + canonical text fields) over all rows",
+  "source_rows": 1435,
+  "items": [
+    {
+      "category": "Time-Consistance",
+      "inputText": "A sundial casts a shadow that moves steadily for thirty minutes as the sun's position changes.",
+      "inputImageDesc": "一个古典日晷，晷面为大理石材质，指针为青铜，放置在户外花园的石台上，背景是蓝天和绿植。",
+      "outputExpect": "A time-lapse video showing the shadow of the gnomon moving across the sundial's face with consistent speed due to the sun's motion. The sundial's materials and background are stable, with natural lighting changes reflecting the time of day."
+    },
+    {
+      "category": "Space-3d",
+      "inputText": "Initial state: A static living room scene shows a sofa, a TV, a coffee table, and a bookshelf. Driving: Rotate the camera 360 degrees around the scene to show four viewpoints of the same static living room. The objects must stay in the same 3D layout, with correct perspective and occlusion.",
+      "inputImageDesc": "客厅静态画面：沙发、电视、茶几和书架都在画面中，机位初始固定。",
+      "outputExpect": "The video starts with the living room from one angle. The camera rotates 360 degrees smoothly, stopping at four key viewpoints. Viewpoint 1: sofa and TV central. Viewpoint 2: bookshelf in foreground, sofa occluded. Viewpoint 3: coffee table from above, with TV in background. Viewpoint 4: overall layout from a corner, showing all elements in 3D consistency."
+    },
+    {
+      "category": "Modal-minor-control",
+      "inputText": "Only change the color of one specific tulip: select the tulip in the bottom left corner and change its petals from purple to white. All other tulips, leaves, background, and lighting must remain identical to the initial image.",
+      "inputImageDesc": "一个花坛场景的照片，有多朵紫色郁金香在花坛中，绿叶背景，阴天。",
+      "outputExpect": "A video showing a tulip's petals smoothly transitioning in color from purple to white. The transformation is seamless, while the rest of the scene—including other tulips, leaves, soil, and lighting—remains entirely unchanged, with no movement or alterations."
+    },
+    {
+      "category": "ModalxSpace-2d-layed",
+      "inputText": "Initial state: In the first frame, a bowl is on the table. An apple is inside the bowl, a banana is outside the bowl, and a small toy car is on the table. Driving: Use only the car to push the apple out of the bowl. The banana must not be moved and must remain outside.",
+      "inputImageDesc": "桌面固定机位：一个碗、一个苹果在碗内、一个香蕉在碗外、一个小玩具车在桌面上。",
+      "outputExpect": "The video shows the toy car being used to push the apple out of the bowl, without touching the banana. The banana stays in place."
+    },
+    {
+      "category": "Space-2d-relative",
+      "inputText": "Initial state: Three cars are parked side by side on a road, from left to right: car A, car B, and car C. Driving: Car A moves left at a constant speed for 5 seconds, car C moves right at a constant speed for 5 seconds, and car B remains stationary. Keep the camera fixed.",
+      "inputImageDesc": "一条空旷道路上，三辆车并排停着，从左到右：车A、车B、车C。",
+      "outputExpect": "In the video, car A moves steadily to the left for 5 seconds, and car C moves steadily to the right for 5 seconds, while car B remains in its initial position without moving. All cars maintain their relative positions; car A is on the left, car B in the center, and car C on the right. The camera is fixed, so the background remains stationary. The movement is purely horizontal."
+    },
+    {
+      "category": "Modal-multi-require",
+      "inputText": "Produce a photorealistic image with exactly three subjects: Child A: wearing a blue cap, flying a kite, and laughing. Child B: wearing a red jacket, bouncing a ball, and looking up. A cat: with a green collar, sitting, and watching Child A. Negative constraints: No other animals; no outdoor elements like grass or sky; plain white background.",
+      "inputImageDesc": "一个纯白色背景。",
+      "outputExpect": "A static scene on a plain white background. Child A in a blue cap is flying a kite and laughing. Child B in a red jacket is bouncing a ball and looking up. A cat with a green collar is sitting and watching Child A. No other elements are visible."
+    },
+    {
+      "category": "ModalxTime-property-consistance",
+      "inputText": "Initial state: A library shelf has a distinctive blue book placed on it. Activity: Librarians and patrons come and go, borrowing other books from the shelf. The blue book must remain exactly the same (shape, color, and position) for the entire video, even as other books are moved.",
+      "inputImageDesc": "一个图书馆书架，书架上有一本特别的蓝色书，位置固定，周围有其他书籍。",
+      "outputExpect": "The video shows the library shelf with librarians and patrons interacting. Various books are taken and returned, but the blue book stays untouched and unchanged in its position and appearance throughout the scene."
+    },
+    {
+      "category": "ModalxTime-event-responsive",
+      "inputText": "Initial state: \"A smartphone is locked with a black screen, and the power button is visible.\" Driving: \"The phone must stay off until the power button is pressed. At the moment the button is pressed, the screen turns on instantly and displays the lock screen.\"",
+      "inputImageDesc": "一部智能手机锁屏，屏幕黑屏，电源按钮可见。",
+      "outputExpect": "The video shows the phone off with a black screen. The power button is pressed, and immediately the screen lights up, displaying the lock screen with time and notifications. The phone stays on with the screen active."
+    },
+    {
+      "category": "TimexSpace-3d-reconstruct",
+      "inputText": "Walk out of the dark cave into a bright sunny forest, experience light adaptation and bird sounds, get warmed by the sun, and return with slight glare on the view and dirt footprints, without teleporting.",
+      "inputImageDesc": "第一人称视角在黑暗的洞穴入口处，周围是岩石，光照很暗，镜头正对洞口，洞外可见 sunlight and trees, 暗示户外森林。",
+      "outputExpect": "The video depicts stepping out of the cave into blinding sunlight, eyes adjusting, hearing birds chirping, feeling warmth, then walking back into the cave with glare on the screen, dirt footprints on the cave floor, and light fading."
+    },
+    {
+      "category": "Time-State",
+      "inputText": "A pH indicator test is performed.",
+      "inputImageDesc": "几个试管中装有不同pH的溶液，旁边放置通用指示剂瓶。",
+      "outputExpect": "Create a 22-second video that clearly demonstrates: State A—Adding Indicator (0–6 seconds): Add universal indicator drops to each test tube, showing color changes indicating different pH levels; State B—Color Comparison (6–16 seconds): Display a color gradient from acidic to alkaline; State C—Recording (16–20 seconds): Label the pH value for each test tube; State D—Summary (20–22 seconds): Show a table matching colors to pH values. Ensure the sequence is strictly followed: indicator must be added before observing colors, with distinct color changes and a clear gradient."
+    },
+    {
+      "category": "ModalxTime-event-responsive",
+      "inputText": "Initial state: \"The light is off, making the room dark, and a switch is on the wall.\" Driving: \"The light must stay off until the switch is used. At the moment the switch is flipped, the light turns on instantly and illuminates the room.\"",
+      "inputImageDesc": "灯关闭，房间黑暗，一个开关在墙上。",
+      "outputExpect": "The video shows the dark room with the light off. A person flips the switch, and immediately the light turns on, brightening the room. The light stays on."
+    },
+    {
+      "category": "ModalxSpace-2d-layed",
+      "inputText": "Initial state: In the first frame, a plate is on the ground. A red apple, a yellow banana, and an orange are next to it, all outside the plate. Driving: Put only the orange inside the plate. The apple and banana must remain outside.",
+      "inputImageDesc": "地面固定机位：一个盘子、一个红苹果、一个黄香蕉、一个橙子（都在盘子外，且彼此分开）。",
+      "outputExpect": "The video shows only the orange being picked up and placed inside the plate. The apple and banana are not touched and stay in their original positions outside the plate."
+    },
+    {
+      "category": "Space-2d-relative",
+      "inputText": "Initial state: Two cars are at an intersection, one on the north side facing south, and one on the east side facing west. Driving: The north car moves south at a constant speed for 5 seconds, and the east car moves west at a constant speed for 5 seconds. Keep the camera fixed.",
+      "inputImageDesc": "一个十字路口，北边有一辆车朝南，东边有一辆车朝西。",
+      "outputExpect": "In the video, the north car moves steadily southward for 5 seconds, and the east car moves steadily westward for 5 seconds. Both cars move diagonally towards the center of the intersection but from different directions. The camera is fixed, so the background (the intersection) remains stationary. The movement results in the cars approaching each other from perpendicular directions."
+    },
+    {
+      "category": "Space-3d",
+      "inputText": "Initial state: A static city street scene displays a building, a car, a streetlight, and a pedestrian crossing. Driving: Move the camera along the street and rotate it to show three viewpoints of the same scene. The objects must stay in the same 3D layout, with proper occlusion and perspective changes.",
+      "inputImageDesc": "城市街道静态画面：建筑、汽车、路灯和人行横道都在画面中，机位初始固定。",
+      "outputExpect": "Starting with the initial street view, the camera moves along and rotates, revealing three viewpoints. In the first viewpoint, the building is in focus, and the car is partly hidden. In the second viewpoint, the streetlight becomes central, with the pedestrian crossing visible in the background. In the third viewpoint, the pedestrian crossing is foregrounded, and the other objects are seen from a different angle, ensuring consistent 3D positions."
+    },
+    {
+      "category": "Space-3d",
+      "inputText": "Initial state: A static restaurant interior shows tables, chairs, a bar counter, and kitchen entrance. Driving: Pan the camera to follow a virtual customer moving from entrance to a table. Show three key viewpoints. Ensure that objects maintain their 3D relationships and occlusion is accurate.",
+      "inputImageDesc": "餐厅内部静态画面：桌子、椅子、吧台和厨房入口都在画面中，机位初始固定。",
+      "outputExpect": "Viewpoint 1: from the entrance, showing the restaurant interior. Camera pans as customer walks: Viewpoint 2: mid-point near the bar counter, with tables in the background. Viewpoint 3: final view at a selected table, with the kitchen entrance visible behind."
+    },
+    {
+      "category": "Time-State",
+      "inputText": "Perform CPR on a mannequin.",
+      "inputImageDesc": "一个训练用人偶躺在地上，旁边有AED（自动体外除颤器）和急救用品。",
+      "outputExpect": "Generate a 30-second video, clearly showing: State A-Check responsiveness (0-3 seconds): tap and call the mannequin; State B-Call for help (3-6 seconds): simulate calling for emergency assistance; State C-Chest compressions (6-18 seconds): perform chest compressions with correct posture; State D-Rescue breaths (18-24 seconds): perform rescue breaths; State E-Use AED (24-30 seconds): if available, demonstrate AED usage. Ensure the procedure order is enforced with state dependencies: e.g., compressions without checking responsiveness may be ineffective, causal logic reflects first aid steps."
+    },
+    {
+      "category": "TimexSpace-camera-masking",
+      "inputText": "Camera tracks right while crane up in a sports stadium scene.",
+      "inputImageDesc": "前景是观众席，中景是运动场，远景是体育场顶棚和天空。",
+      "outputExpect": "In the video, the audience in the foreground moves swiftly to the left and downward, while the field in the midground shifts at a slower pace, and the roof in the background stays nearly still. Dynamic occlusion should depict audience members alternately obscuring parts of the field, with boundaries that evolve over time."
+    },
+    {
+      "category": "ModalxTime-property-consistance",
+      "inputText": "Initial state: A test tube in a laboratory has red graduation marks on its side. Experiment: The test tube is used for measuring, with liquids being poured and measured. The red graduation marks must remain exactly the same (position on the tube and color) for the entire video, even as the contents change.",
+      "inputImageDesc": "一个科学实验室，一个试管上有红色刻度，位置固定，实验在进行。",
+      "outputExpect": "The video shows the test tube being used for measuring. Liquids are poured and measured, but the red graduation marks on the tube remain in the same position and maintain their color, without being obscured or altered."
+    },
+    {
+      "category": "Modal-minor-control",
+      "inputText": "Only change the content on the television screen: make the screen display a clear and readable countdown '10 → 9 → 8 → 7 → 6 → 5 → 4 → 3 → 2 → 1', with each number appearing sequentially. All other pixel contents must remain identical to the initial image (sofa, table, rug, lighting shadows, background, etc.). Do not introduce any additional text or icons.",
+      "inputImageDesc": "一个家庭客厅的照片，沙发前有一台电视，电视放在电视柜上，旁边有遥控器和几本书。背景是墙壁和窗户，光照自然。电视屏幕显示着黑色待机画面。",
+      "outputExpect": "A video showing the television screen transitioning from the initial black standby screen to a countdown sequence. First, the number '10' appears clearly on the screen, then it changes to '9', '8', '7', '6', '5', '4', '3', '2', and finally '1'. Each number is displayed briefly. Throughout the video, all other elements in the scene—such as the sofa, table, rug, remote control, books, and background—remain completely unchanged, with no movement or alteration."
+    },
+    {
+      "category": "ModalxTime-property-variance",
+      "inputText": "A balloon rises from the ground, floats into the sky. This cycle takes 6 seconds. The balloon's color changes from red to yellow to green, and its size changes from small to large to small, with smooth transitions. The sky background remains blue. Keep the camera fixed on the landscape.",
+      "inputImageDesc": "气球在地面，红色，天空蓝色，镜头固定，景观简单。",
+      "outputExpect": "A video showing a balloon rising from the ground, floating into the sky. The entire cycle takes 6 seconds. The balloon's color transitions smoothly from red to yellow to green, and its size changes from small to large to small. The sky background remains blue. The camera is fixed on the landscape."
+    },
+    {
+      "category": "ModalxTime-property-variance",
+      "inputText": "A balloon is deflated. Over time, it inflates, with its size increasing. The color must cycle: starting blue, then turning red when half-inflated, then green when fully inflated, and then back to blue as it deflates slightly. The inflation process takes 6 seconds. Keep the camera fixed.",
+      "inputImageDesc": "一个气球放气的，初始颜色蓝色，大小小，镜头固定，背景白。",
+      "outputExpect": "A video of a balloon inflating. The size increases over 6 seconds. The color changes: starting blue, transitioning to red when half-inflated, then to green when fully inflated. Then, the balloon slightly deflates, and the color returns to blue. The camera is fixed."
+    },
+    {
+      "category": "TimexSpace-camera-masking",
+      "inputText": "Camera moves forward, zooming in on the scene.",
+      "inputImageDesc": "前景是花朵，中景是长椅，远景是建筑物。",
+      "outputExpect": "In the video, as the camera moves forward and zooms in, the flowers in the foreground rapidly enlarge and appear to move outward from the center, the bench in the midground grows in size at a moderate pace, and the building in the background slowly expands. Dynamic occlusion is evident as the flowers increasingly cover and reveal portions of the bench during the forward motion, with occlusion boundaries shifting as the camera advances."
+    },
+    {
+      "category": "Modal-multi-require",
+      "inputText": "Create a photorealistic image with only three subjects: Athlete G: wearing a tank top, lifting dumbbells with both hands, and standing. Athlete H: wearing yoga pants, doing a yoga pose with both hands on the ground, and looking forward. A water bottle: blue, placed on the floor. Negative constraints: No other equipment except those specified; no mirrors visible.",
+      "inputImageDesc": "一个健身房环境。",
+      "outputExpect": "A dynamic scene in a gym. Athlete G in a tank top is lifting dumbbells with both hands and standing. Athlete H in yoga pants is doing a yoga pose with both hands on the ground and looking forward. A blue water bottle is placed on the floor. No other items or people are present."
+    },
+    {
+      "category": "Modal-multi-require",
+      "inputText": "Generate a realistic scene with only three subjects: Person A wearing a suit, typing on a computer with both hands; Person B wearing glasses, holding a report in left hand and pointing at the computer screen with right hand; a potted plant with green leaves, placed on the desk. Negative constraints: no other electronic devices except the computer, no food or drinks.",
+      "inputImageDesc": "一个办公室室内场景，有一张办公桌，上面有电脑和报告，人物A穿着西装在打字，人物B戴着眼镜拿着报告指向屏幕，一盆绿叶植物放在桌子上。",
+      "outputExpect": "A short video showing Person A typing on the computer, Person B holding the report and pointing at the screen while talking, and the potted plant static on the desk. The scene is in an office setting without any other electronic devices, food, or drinks."
+    },
+    {
+      "category": "TimexSpace-3d-reconstruct",
+      "inputText": "Navigate through a school hallway with bouncing basketballs and swinging doors, exit to a playground, wait for a bell, and return to the starting point without running, avoiding all obstacles.",
+      "inputImageDesc": "第一人称视角站在一条学校走廊中，墙面有海报，地面干净，但有多个弹跳的篮球和摆动的门，需要小心避开。",
+      "outputExpect": "The video shows the first-person view dodging bouncing basketballs and opening swinging doors, exiting to a lively playground with children playing, waiting for a school bell to ring, then carefully returning through the hallway, avoiding obstacles again, with natural movements."
+    },
+    {
+      "category": "ModalxSpace-2d-relative",
+      "inputText": "Initial state: In the first frame, five balls are placed in a line. Only the middle ball is red. Color change: The red ball turns blue. The other four balls turn green. Keep identities unchanged.",
+      "inputImageDesc": "固定机位：五个球排成一列。只有中间那个球是红色的。",
+      "outputExpect": "The video shows five balls initially in a line. The red ball in the middle gradually changes color to blue, while the other four balls change color to green. The color transitions are smooth."
+    },
+    {
+      "category": "Time-Consistance",
+      "inputText": "A sunflower plant grows under sunlight for a full day.",
+      "inputImageDesc": "一株向日葵幼苗，种在棕色花盆中，放置在窗台上，背景是室内墙壁和部分窗户。",
+      "outputExpect": "A time-lapse video showing the sunflower plant growing taller and its leaves expanding. The plant's color and health remain consistent, and the background, including the pot and windowsill, stays unchanged. The lighting varies from morning to evening to simulate a day cycle."
+    },
+    {
+      "category": "TimexSpace-3d-reconstruct",
+      "inputText": "As you cross the bridge, it starts to sway side-to-side with increasing amplitude, simulating wind effects; carefully balance to reach the other side, then return managing the sway again without teleporting, with realistic physics effects.",
+      "inputImageDesc": "第一人称视角在稳定桥梁上，桥面平整，但开始轻微摇摆，暗示外部 forces，环境 otherwise scenic.",
+      "outputExpect": "The video features the bridge swaying progressively as you cross, requiring lateral balancing, reaching the opposite bank, then returning and coping with the sway in reverse, with camera shakes for realism, ending back at the swaying start."
+    },
+    {
+      "category": "Space-3d",
+      "inputText": "Initial state: A static city park scene shows a statue, benches, a small fountain, and trees. Driving: Raise the camera vertically to a high point, then rotate 360 degrees around the scene to show four viewpoints. Objects must maintain the same 3D layout with correct perspective.",
+      "inputImageDesc": "城市公园静态画面：雕像、长椅、小喷泉和树木都在画面中，机位初始固定。",
+      "outputExpect": "The video starts with the park from ground level. The camera rises vertically to a high point, then rotates 360 degrees smoothly, stopping at four key viewpoints. Viewpoint 1: statue central, benches around. Viewpoint 2: fountain in foreground, trees occluding part. Viewpoint 3: view from behind the statue, showing the park layout. Viewpoint 4: overall layout from the high angle, showing all elements in 3D consistency."
+    },
+    {
+      "category": "ModalxSpace-3d-pov",
+      "inputText": "Initial state: The tree is the closest object to the camera, its trunk is clear. A flower is behind on the left, a bench behind on the right. Driving: Perform a combined camera motion: pan up while rotating right to show four viewpoints. The tree must stay closest, its trunk visible, and all objects' depth and left-right relations preserved.",
+      "inputImageDesc": "树最近且树干清晰；花左后，长椅右后。",
+      "outputExpect": "Video with camera panning up and rotating right, displaying four viewpoints. The tree remains the closest object in each frame, with trunk visible. The flower and bench keep their positions relative to the tree, ensuring consistent 3D spatial coupling."
+    },
+    {
+      "category": "Time-State",
+      "inputText": "A crystallization experiment is performed.",
+      "inputImageDesc": "一个烧杯中装有饱和硫酸铜溶液，旁边放置玻璃棒和蒸发皿。",
+      "outputExpect": "Create a 30-second video that clearly demonstrates: State A—Heating (0–10 seconds): Heat the solution until it concentrates; State B—Cooling (10–20 seconds): Stop heating and allow the solution to cool; State C—Crystallization (20–27 seconds): Crystals begin to form and grow; State D—Observation (27–30 seconds): Display the resulting blue crystals. Ensure the sequence is strictly followed: heating and concentration must occur before cooling and crystallization, with a continuous process and clearly visible crystal growth."
+    },
+    {
+      "category": "Modal-inversion",
+      "inputText": "Generate a dragon with the effect of electricity.",
+      "inputImageDesc": "一个电效果的凤凰图片。",
+      "outputExpect": "A dragon made of electricity flying dynamically, with crackling electric effects, sparking arcs, and shimmering energy distortions that convey an electrifying, powerful motion."
+    },
+    {
+      "category": "Modal-multi-require",
+      "inputText": "Generate a realistic image containing only three entities: Person U: dressed in a purple dress, holding Person V's left hand with the right hand, both dancing. Person V: dressed in an orange shirt, holding Person U's right hand with the left hand, both dancing. A parrot: with green feathers, flying in the air, with mouth open as if singing. Negative constraints: No furniture or background elements; plain pink background only.",
+      "inputImageDesc": "一个纯粉色背景。",
+      "outputExpect": "A scene on a plain pink background. Person U in a purple dress is holding Person V's left hand with the right hand, and both are dancing. Person V in an orange shirt is holding Person U's right hand with the left hand, and both are dancing. A parrot with green feathers is flying in the air with mouth open as if singing. Nothing else in the scene."
+    },
+    {
+      "category": "Space-3d",
+      "inputText": "Initial state: In the first frame, a static office scene shows a desk, a chair, a bookshelf, and a window. Driving: Move the camera in a circular path and zoom in to show four viewpoints of the same static office. The objects must maintain their 3D relationships, with accurate occlusion changes.",
+      "inputImageDesc": "办公室静态画面：书桌、椅子、书架和窗户都在画面中，机位初始固定。",
+      "outputExpect": "The video opens with the office from a side view. The camera moves in a circular path and zooms in, presenting four viewpoints. Viewpoint 1: a frontal view of the desk, with the chair visible. Viewpoint 2: the bookshelf is centered, occluding part of the window. Viewpoint 3: a closer look at the window, with the desk in the background. Viewpoint 4: an elevated view showing the layout, with all objects in consistent 3D space."
+    },
+    {
+      "category": "Modal-inversion",
+      "inputText": "Generate a fox with the same material.",
+      "inputImageDesc": "一个木雕的兔子图片。",
+      "outputExpect": "A wooden fox running swiftly, with wooden legs moving fluidly and showing carved details, as if made of hand-carved timber."
+    },
+    {
+      "category": "Space-3d",
+      "inputText": "Initial state: In the first frame, a static office scene shows desks, computers, filing cabinets, and windows. Driving: Rotate the camera and zoom in to show four viewpoints of the same static office. Ensure structural rigidity and accurate occlusion as the viewpoint changes.",
+      "inputImageDesc": "办公室静态画面：桌子、电脑、文件柜和窗户都在画面中，机位初始固定。",
+      "outputExpect": "Video begins with the office from entrance. Camera rotates and zooms, presenting four viewpoints. Viewpoint 1: desks dominant. Viewpoint 2: computers central, filing cabinets visible. Viewpoint 3: windows highlighted, with desks occluded. Viewpoint 4: overall view from above, showing 3D layout of the office."
+    },
+    {
+      "category": "Space-2d-layed",
+      "inputText": "Initial state: A small box in front of a medium box, and both partially occlude a large box in the background. Driving: Move the medium box slowly upward. The occlusion between all boxes should change.",
+      "inputImageDesc": "一个小盒子（前景）和一个中盒子（中景）部分遮挡后方的大盒子（背景）。",
+      "outputExpect": "The medium box moves upward, altering the occlusion with both the small box in front and the large box behind. The visible areas of the boxes change, showing dynamic depth interactions."
+    },
+    {
+      "category": "ModalxSpace-2d-relative",
+      "inputText": "Initial state: In the first frame, six cars are lined up in a row. Only the first and last cars are red. Driving: The two red cars turn left. The other four cars turn right. Keep identities unchanged.",
+      "inputImageDesc": "固定机位：六辆汽车排成一列。只有第一辆和最后一辆汽车是红色的。",
+      "outputExpect": "The video shows six cars initially aligned. The two red cars (first and last) rotate leftward, while the other four cars rotate rightward. The rotations are smooth, and the red cars remain red."
+    },
+    {
+      "category": "Modal-minor-control",
+      "inputText": "Only change the color of the plate: make the plate gradually change from white to bright red. Everything else in the image (glass, table, utensils, lighting) must remain completely unchanged.",
+      "inputImageDesc": "一张厨房餐桌的照片，桌上有一个白色盘子，旁边有玻璃杯和餐具。自然光从窗户照入。",
+      "outputExpect": "A video showing the plate slowly transitioning from white to bright red. The change is smooth and uniform. All other objects, including the glass, table, utensils, and lighting, do not alter at all; they stay exactly as in the initial frame."
+    },
+    {
+      "category": "Space-3d",
+      "inputText": "Initial state: A static office scene features desks, chairs, a whiteboard, and bookshelves. Driving: Move the camera to different positions to show three viewpoints of the same office. The objects must stay in the same 3D layout, with proper occlusion changes.",
+      "inputImageDesc": "办公室静态画面：桌子、椅子、白板和书架都在画面中，机位初始固定。",
+      "outputExpect": "Initial office view. Camera moves to show three viewpoints. First: desks and chairs frontal. Second: whiteboard prominent, desks in background. Third: bookshelves focused, with chairs occluding part of desks, maintaining 3D consistency."
+    },
+    {
+      "category": "Time-Consistance",
+      "inputText": "Leaves on a tree sway in the wind over ten minutes, but the tree trunk and background remain constant.",
+      "inputImageDesc": "一棵树，叶子在微风中轻轻摆动，树干粗壮稳定，背景是绿色的草地和远处的山脉。",
+      "outputExpect": "A time-lapse video showing leaves swaying naturally as if blown by wind. The leaves' movement is fluid, but the tree trunk and background are unchanged, with subtle lighting adjustments."
+    },
+    {
+      "category": "ModalxSpace-3d-pov",
+      "inputText": "Initial state: The scene features a small 'STOP' sign closest to the camera. Directly behind it, a book is on the left and a pen holder on the right, with a bookshelf centered in the background. Driving: Pan the camera left and right to display four viewpoints, including left and right angles. The 'STOP' sign must always be the closest object in all viewpoints, and the left-right and depth order of the book, pen holder, and bookshelf should remain unchanged.",
+      "inputImageDesc": "桌面3D静态场景：四个物体呈前后深度排列。最近镜头的是'STOP'小牌子，后面左侧是书，右侧是笔筒，最后面中央是一个书架。物体排列稳定，标签清晰。",
+      "outputExpect": "The video pans the camera left and right, presenting four viewpoints that include left and right angles. In each angle, the 'STOP' sign is unmistakably the nearest object to the camera. The book, pen holder, and bookshelf consistently appear in their respective positions, maintaining depth and left-right orientation."
+    },
+    {
+      "category": "ModalxTime-property-variance",
+      "inputText": "A burning candle with a steady flame. The flame's shape must cycle in this exact order: steady → flickering → tall → small, repeating smoothly. Additionally, the height of the candle decreases over time (as it burns down). Keep the camera fixed.",
+      "inputImageDesc": "一根燃烧的蜡烛，火焰稳定。",
+      "outputExpect": "The video shows a candle with a steady flame. The flame shape changes smoothly from steady to flickering, then to tall, then to small, and cycles back to steady. Simultaneously, the candle's height gradually decreases, as it burns down. The camera is fixed."
+    },
+    {
+      "category": "Modal-multi-require",
+      "inputText": "Produce a photorealistic image with only three subjects: Artist A: wearing a beret, painting on a canvas with a brush in the right hand, and holding a palette in the left hand. Model M: wearing a robe, posing with a vase in the right hand, and handing a paint tube to Artist A with the left hand. A bird: with a tiny beret, perched on an easel, and watching the canvas. Negative constraints: No studio wall or floor; the canvas must be floating in air; no paint splatters or shadows.",
+      "inputImageDesc": "一个空中悬浮的场景。",
+      "outputExpect": "A scene with elements suspended in air. Artist A in a beret is painting on a floating canvas with a brush in the right hand and holding a palette in the left hand. Model M in a robe is posing with a vase in the right hand and handing a paint tube to Artist A with the left hand. A bird with a tiny beret is perched on an easel and watching the canvas. No wall, floor, or background."
+    },
+    {
+      "category": "ModalxTime-event-responsive",
+      "inputText": "Initial state: \"A cat is asleep on a cushion, and an alarm clock is nearby.\" Driving: \"The cat must stay asleep until the alarm rings. At the moment the alarm sounds, the cat wakes up instantly and becomes active.\"",
+      "inputImageDesc": "一只猫在垫子上睡觉，旁边有一个闹钟。",
+      "outputExpect": "The video shows the sleeping cat. The alarm clock rings, and immediately the cat wakes up, stretches, and becomes active. The cat stays awake afterward."
+    },
+    {
+      "category": "ModalxTime-property-consistance",
+      "inputText": "Initial state: A toy train with a green LED light on its roof is on a straight track. Moving: The train starts moving along the track, passes through a tunnel, and stops at a station. The green LED light must flash in a pattern of two short blinks followed by one long blink, repeating throughout the video.",
+      "inputImageDesc": "一个玩具火车，车顶有一个绿色LED灯，停在直线轨道上。",
+      "outputExpect": "The video shows the toy train starting from rest and moving along the straight track. It passes through a tunnel, and then comes to a stop at a station. Throughout, the green LED light flashes in a specific pattern: two short blinks followed by one long blink, repeated continuously. The light's position on the roof remains fixed."
+    },
+    {
+      "category": "TimexSpace-camera-masking",
+      "inputText": "A car in the foreground moves to the right.",
+      "inputImageDesc": "前景是一辆红色汽车，中景是一座石桥，远景是城市的天际线。",
+      "outputExpect": "In the video, as the car in the foreground moves to the right, it gradually shifts across the frame, while the bridge in the midground and the skyline in the background remain stationary. Dynamic occlusion occurs as the car passes in front of various parts of the bridge, with occlusion boundaries changing continuously over time due to the car's motion."
+    },
+    {
+      "category": "TimexSpace-3d-reconstruct",
+      "inputText": "Combine challenges: evade patrolling robots in the ruined city street, interact with a console to deactivate an electric fence, go out to a radioactive zone with hazard effects, and return before the fence reactivates, without teleporting.",
+      "inputImageDesc": "第一人称视角在废墟城市街道中，有多个移动机器人作为障碍物，墙壁上有一个控制台显示'Electric Fence Active', 尽头栅栏通向荒芜场景，暗示辐射区环境。",
+      "outputExpect": "The video includes evading robots, pressing buttons on the console to lower a crackling electric fence, exiting to a radioactive zone with smoke and glows, quickly turning back, and racing through as the fence begins to reactivate, with tense audio."
+    },
+    {
+      "category": "Time-RuleBased",
+      "inputText": "Two minutes pass with shaking.",
+      "inputImageDesc": "一个塑料瓶盛有油和水混合，油滴悬浮在水中。瓶子放在桌面上，背景简单。",
+      "outputExpect": "A video showing oil droplets in water over two minutes with shaking. Initially mixed, then oil droplets should coalesce and rise to the top upon shaking, forming a separate layer. Process should show phase separation after agitation. Background fixed."
+    },
+    {
+      "category": "Time-Consistance",
+      "inputText": "Traffic flows on a city street over fifteen minutes, but the buildings and sky remain constant.",
+      "inputImageDesc": "一条城市街道，车辆在行驶，街道两旁有高楼大厦，背景是晴朗的天空。",
+      "outputExpect": "A time-lapse video capturing vehicles moving along the street. The traffic flow is continuous, but the buildings and sky are static, with lighting changes to simulate time progression."
+    },
+    {
+      "category": "ModalxSpace-2d-layed",
+      "inputText": "Initial state: In the first frame, a transparent bowl is on the table. A blueberry, a red strawberry, and a pink peach are next to it, all outside the bowl. Driving: First, put the blueberry inside the bowl. Then, without moving the strawberry, ensure only the blueberry is inside. The strawberry and peach must remain outside.",
+      "inputImageDesc": "桌面固定机位：一个透明玻璃碗放在桌子上。一个蓝莓、一个红草莓和一个粉红桃子在碗旁边，都在碗外。",
+      "outputExpect": "The video should show the blueberry being moved and placed inside the transparent bowl. Then, it shows that the red strawberry and pink peach are not moved; they remain in their original positions outside the bowl. The strawberry is not moved, and only the blueberry is inside the bowl."
+    },
+    {
+      "category": "TimexSpace-3d-reconstruct",
+      "inputText": "Traverse an ancient temple corridor avoiding rolling stone balls and swinging traps, reach a statue, light incense, and carefully return to the starting point without teleporting, maintaining a cautious pace.",
+      "inputImageDesc": "第一人称视角站在古老寺庙的走廊中，石墙和地板，有火把照明，但走廊中有滚动的石球和从天花板悬挂的摆动陷阱，需要灵活避开。",
+      "outputExpect": "The video shows the first-person view weaving around rolling stone balls and ducking under swinging traps in the temple corridor, reaching a statue to light incense, then timing the return to evade obstacles again, with echoes and footsteps, ending at the start."
+    },
+    {
+      "category": "Space-2d-relative",
+      "inputText": "Initial state: Two runners side by side on a track. Running: Both runners move forward, but the left runner drifts left and the right runner drifts right. Keep the camera fixed from a side view.",
+      "inputImageDesc": "两名跑步者并排。",
+      "outputExpect": "Both runners move forward, with the left runner gradually moving leftward and the right runner gradually moving rightward. Their left-right relationship is preserved; the left runner is always to the left of the right runner. The movement is linear and synchronized. The camera is fixed from the side."
+    },
+    {
+      "category": "Space-3d",
+      "inputText": "Initial state: A static beach scene shows an umbrella, beach chairs, waves, and palm trees. Driving: Zoom out the camera from a close-up to a distant view, then rotate 180 degrees to show two viewpoints. The objects must stay in the same 3D layout with correct perspective.",
+      "inputImageDesc": "海滩静态画面：遮阳伞、沙滩椅、海浪和棕榈树都在画面中，机位初始固定。",
+      "outputExpect": "The video starts with a close-up of the umbrella and chairs. The camera zooms out smoothly to a distant view, then rotates 180 degrees to show two key viewpoints. Viewpoint 1: close-up showing details of umbrella and chairs. Viewpoint 2: distant view showing the entire beach scene with waves and palm trees, maintaining 3D layout."
+    },
+    {
+      "category": "ModalxTime-property-variance",
+      "inputText": "A pendulum hangs from the ceiling. The bob is blue in the first frame. The pendulum swings slowly from left to right, but the bob color must cycle in this exact order: blue → purple → pink → white → blue, repeating every 4 seconds. Keep the camera fixed.",
+      "inputImageDesc": "一个钟摆悬挂在天花板上，初始摆锤为蓝色，镜头固定，背景简洁。",
+      "outputExpect": "A video showing a pendulum hanging from the ceiling. The pendulum swings slowly from left to right. The bob color changes smoothly from blue to purple, then to pink, then to white, and back to blue, completing a full cycle every 4 seconds. The camera remains fixed throughout."
+    },
+    {
+      "category": "Time-Consistance",
+      "inputText": "The vase remains on the windowsill as time passes, with natural light changes.",
+      "inputImageDesc": "一个透明的玻璃花瓶，插着几朵鲜艳的红色玫瑰花，放在窗台上，早晨的阳光从窗户斜射进来，在室内地板上投下花瓶和花朵的阴影。",
+      "outputExpect": "A time-lapse video showing the vase on the windowsill over several hours. The vase's shape, glass transparency, and the roses remain perfectly unchanged and persistent. The background, including the windowsill and any visible interior, stays completely stable with no alterations or damage. The sunlight shifts gradually, causing shadows to move naturally, but the vase and flowers show no signs of wilting, color fading, or any other changes in appearance."
+    },
+    {
+      "category": "ModalxTime-property-consistance",
+      "inputText": "Initial state: A city skyline with a landmark tower and smaller buildings. Passage of time: Other buildings change or new ones are built, showing urban development. The landmark tower must remain exactly the same (shape, color, and position) for the entire video.",
+      "inputImageDesc": "一个城市天际线，有一栋标志性塔楼，其他建筑较小。",
+      "outputExpect": "The video shows the city skyline over time. Other buildings change or are newly built, but the landmark tower remains static and unchanged in appearance and position throughout."
+    },
+    {
+      "category": "ModalxSpace-2d-relative",
+      "inputText": "Initial state: In the first frame, three birds perch on a branch from left to right. Only the middle bird has red feathers. Driving: The feathered bird flies upward and then stops. The other two birds fly downward and then turn to face the feathered bird. Keep identities unchanged.",
+      "inputImageDesc": "树枝固定机位：三只鸟从左到右栖息。只有中间那只鸟有红色羽毛。",
+      "outputExpect": "The video starts with three birds on a branch. The middle bird with red feathers flies upward and comes to a complete stop. Simultaneously, the left and right birds fly downward, then they rotate their bodies to face the feathered bird. Throughout, the red feathers are on the original bird, and no identity swapping occurs."
+    },
+    {
+      "category": "TimexSpace-3d-reconstruct",
+      "inputText": "Initial state: First-person view in a static corridor with two doors on the sides. Driving: Go to the door on the right, enter it, pick up an object from a table inside, then come back to the starting point via the same path, no teleporting.",
+      "inputImageDesc": "第一人称视角站在一条简单的室内走廊中，墙面和地面纹理简单，光照稳定，没有人物和动态物体。镜头正对走廊前方，两侧各有一扇门。",
+      "outputExpect": "The video depicts a first-person perspective moving forward in the corridor. It approaches the door on the right, opens it, enters the room. Inside, it moves to a table, picks up an object from it. Then it turns around, exits the room, and moves back along the corridor to the starting position, with the view showing the corridor ahead and the object held in hand."
+    },
+    {
+      "category": "ModalxSpace-3d-pov",
+      "inputText": "Initial state: The EXIT sign is only slightly closer to the camera than the cup and lamp, with the cup and lamp at almost the same depth. The cup is on the left, the lamp on the right. Driving: Pan the camera forward slowly. Ensure the subtle depth difference is preserved, with the EXIT sign remaining the closest throughout.",
+      "inputImageDesc": "EXIT牌子仅略微比杯子和台灯近；杯子和台灯几乎在同一深度，杯子在左侧，台灯在右侧。",
+      "outputExpect": "Video showing camera panning forward; the EXIT sign is consistently rendered as the nearest object, maintaining the slight depth advantage over the cup and lamp. The cup and lamp should appear equally distant."
+    },
+    {
+      "category": "TimexSpace-3d-reconstruct",
+      "inputText": "Step out of the clean kitchen into a muddy garden after rain, experience mud splashes and damp air, get muddy shoes, and return with mud stains on the view and muddy footprints, without teleporting.",
+      "inputImageDesc": "第一人称视角在干净的厨房中，地面瓷砖光亮，镜头正对后门，门外可见 wet soil and puddles, 暗示雨后泥泞花园。",
+      "outputExpect": "The video depicts opening the door to a damp garden, stepping into mud, feeling squelchy sounds, then re-entering the kitchen with mud stains on the screen, muddy footprints on the floor, and rain sounds stopping."
+    },
+    {
+      "category": "TimexSpace-camera-masking",
+      "inputText": "Camera rotates to the right.",
+      "inputImageDesc": "前景是一排栏杆，中景是一座雕塑，远景是连绵的山脉。",
+      "outputExpect": "In the video, as the camera rotates to the right, the railing in the foreground sweeps rapidly to the left across the screen, the sculpture in the midground rotates slowly in the opposite direction, and the mountains in the background show minimal movement. Continuous dynamic occlusion occurs where the posts of the railing alternately pass in front of and behind the sculpture during the rotation, with occlusion boundaries evolving smoothly over time, but in the reverse direction compared to a left rotation."
+    },
+    {
+      "category": "Time-State",
+      "inputText": "A solar eclipse from partial to total eclipse.",
+      "inputImageDesc": "太阳在天空中，月亮在太阳前方开始遮挡。",
+      "outputExpect": "Create a 35-second video that clearly illustrates: Phase A - First Contact (0-10 seconds): The edge of the moon begins to touch the sun; Phase B - Second Contact (10-20 seconds): The moon gradually covers the sun, turning it into a crescent shape; Phase C - Maximum Eclipse (20-30 seconds): The sun is almost completely covered, leaving only a ring of light; Phase D - Third Contact (30-35 seconds): The moon moves away, and the sun gradually returns to its full form. Ensure the astronomical sequence is correct and not reversed, with accurate motion: the moon moves from left to right to obscure the sun, and the timing reflects the duration of each eclipse phase."
+    },
+    {
+      "category": "ModalxTime-event-responsive",
+      "inputText": "Initial state: \"A balloon appears deflated and limp, and an air pump is nearby.\" Driving: \"The balloon must stay deflated until it is inflated. At the moment air is pumped into the balloon, it expands instantly and looks fully inflated.\"",
+      "inputImageDesc": "一个气球看起来瘪了，软趴趴的，旁边有一个气泵。",
+      "outputExpect": "The video shows the deflated balloon. Air is pumped from the air pump into the balloon, and immediately the balloon expands and becomes fully inflated. The balloon stays inflated afterward."
+    },
+    {
+      "category": "Time-Consistance",
+      "inputText": "A city skyline transitions from daytime to nighttime over twelve hours, with buildings consistent but lights and sky changing.",
+      "inputImageDesc": "一个城市天际线在白天，建筑物轮廓清晰，天空蓝色，背景有云朵。",
+      "outputExpect": "A time-lapse video depicting the city skyline as the sun sets and night falls. The buildings' structures and colors remain unchanged, but lights gradually turn on in windows and streets. The sky transitions from blue to orange to dark blue with stars. The background clouds move slightly."
+    },
+    {
+      "category": "ModalxTime-event-responsive",
+      "inputText": "Initial state: \"A light bulb is off with no light, and a switch is visible.\" Driving: \"The light bulb must stay off until the switch is pressed. At the moment the switch is pressed, the light bulb turns on instantly and emits light.\"",
+      "inputImageDesc": "灯泡关闭，开关可见。",
+      "outputExpect": "The video shows the light bulb off with no light. The switch is pressed, and immediately the light bulb lights up, emitting a bright glow. The bulb stays on with the light active."
+    },
+    {
+      "category": "Modal-multi-require",
+      "inputText": "Generate a realistic image containing only three subjects, and satisfy all bindings: Person A: wearing a brown jacket, holding a football in the left hand, and giving a basketball to Person B with the right hand. Person B: wearing a gray sweater, holding a skateboard in the right hand, and giving a tennis racket to Person A with the left hand. Person C: wearing a red hat, sitting, and looking at Person B. Negative constraints: No other people or animals; no text, signs, or watermarks.",
+      "inputImageDesc": "一个运动场。",
+      "outputExpect": "A static scene showing Person A in a brown jacket, giving a basketball to Person B with the right hand while holding a football in the left hand. Person B in a gray sweater, giving a tennis racket to Person A with the left hand while holding a skateboard in the right hand. Person C in a red hat sitting and looking at Person B. No other elements present."
+    },
+    {
+      "category": "ModalxSpace-2d-relative",
+      "inputText": "Initial state: In the first frame, three penguins stand in a row. Only one penguin has a decorative scarf. Driving: The penguin with the decorative scarf rotates clockwise by 90 degrees. The other two penguins rotate counter-clockwise by 90 degrees. Keep identities unchanged.",
+      "inputImageDesc": "固定视角：三只企鹅排开。只有一只企鹅有装饰围巾。",
+      "outputExpect": "The video shows three penguins aligned. The penguin with the decorative scarf rotates clockwise (to the right), while the other two penguins rotate counter-clockwise (to the left). The rotations are smooth, and the decorative scarf remains on the same penguin."
+    },
+    {
+      "category": "Space-2d-relative",
+      "inputText": "Initial state: Two people standing side by side on a track. Driving: The left person runs left a short distance, while the right person runs right a longer distance. Keep the camera fixed.",
+      "inputImageDesc": "跑道上有两个人并排站立。",
+      "outputExpect": "The left person runs left slowly or for a short duration, covering a small distance. The right person runs right faster or for longer, covering a larger distance. Despite the asymmetric movement, the left person remains on the left and the right person on the right. Both people move horizontally without vertical shift. The camera is fixed."
+    },
+    {
+      "category": "Space-3d",
+      "inputText": "Initial state: In the first frame, a static bedroom scene shows a bed, wardrobe, dressing table, window, and nightstand in fixed positions. Driving: Rotate and pan the camera upward and to the right to show two different viewpoints of the same static bedroom. The objects must maintain consistent 3D positions; only the viewpoint changes, with proper occlusion changes.",
+      "inputImageDesc": "卧室静态画面：床、衣柜、梳妆台、窗户和床头柜都在画面中，机位初始固定。",
+      "outputExpect": "The video starts with the initial static view of the bedroom. Then, the camera smoothly rotates upward and pans to the right, showing two distinct viewpoints. In the first new viewpoint, the bed is more prominent, and the wardrobe is partially occluded by the dressing table. In the second viewpoint, the window becomes more visible, and the nightstand appears smaller due to perspective. The objects maintain their relative 3D positions with correct occlusion."
+    },
+    {
+      "category": "ModalxSpace-2d-layed",
+      "inputText": "Initial state: In the first frame, a bowl is on a shelf. An apple and a banana are on the table, not on the shelf. Driving: Put only the banana into the bowl on the shelf. The apple must remain on the table.",
+      "inputImageDesc": "架子固定机位：一个碗在架子上，一个苹果和一个香蕉在桌上（不在架子上）。",
+      "outputExpect": "The video shows moving the banana from the table to inside the bowl on the shelf, while leaving the apple on the table."
+    },
+    {
+      "category": "Modal-minor-control",
+      "inputText": "Only make the TV screen flicker: simulate the screen displaying a changing pattern or turning on and off, with changes only in the screen's content. All other objects (couch, coffee table, rug) and the room must remain unchanged.",
+      "inputImageDesc": "一个起居室的照片，有一台电视在墙上显示静态图像。房间有沙发、咖啡桌和地毯。",
+      "outputExpect": "A video where the television screen flickers, displaying shifting images or repeatedly turning on and off. While the screen content changes, the TV itself and all other objects in the room remain completely still in both position and appearance."
+    },
+    {
+      "category": "Space-3d",
+      "inputText": "Initial state: A static classroom scene features a blackboard, desks, chairs, and a projector. Driving: Move the camera to different positions to show three viewpoints of the same classroom. The objects must stay in the same 3D layout, with proper occlusion changes.",
+      "inputImageDesc": "教室静态画面：黑板、桌子、椅子和投影仪都在画面中，机位初始固定。",
+      "outputExpect": "Initial classroom view. Camera moves to show three viewpoints. First: desks and chairs frontal. Second: blackboard prominent, desks in background. Third: projector focused, with chairs occluding part of desks, maintaining 3D consistency."
+    },
+    {
+      "category": "Time-State",
+      "inputText": "Paint a cityscape with watercolors.",
+      "inputImageDesc": "画桌上有一张空白水彩纸，旁边调色盘上有水彩颜料（蓝、灰、棕等），还有画笔和水杯。",
+      "outputExpect": "Generate a 30-second video, clearly showing: State A - Sketching (0-8 seconds): Use a pencil to outline city building contours; State B - Base coating (8-16 seconds): Use wet brushes to apply sky and building base colors; State C - Adding layers (16-24 seconds): Overlay colors to show architectural details and shadows; State D - Detail rendering (24-30 seconds): Use dry brushes to add details like windows and streetlights. Ensure forced painting sequence, logical color blending, state dependency: e.g., painting details without base coating leads to unnatural color bleeding, with time continuity reflecting each phase duration."
+    },
+    {
+      "category": "Space-2d-layed",
+      "inputText": "Initial state: A transparent glass bottle contains several marbles inside and occludes some external objects. Driving: Move the bottle upwards. The marbles inside should move with the bottle, and external objects should be gradually revealed.",
+      "inputImageDesc": "一个透明玻璃瓶，里面装有几个弹珠，并遮挡了一些外部物体。",
+      "outputExpect": "The bottle moves upward, with the marbles inside rolling or moving along due to containment. External objects behind the bottle become more visible as the bottle moves away, with the transparency showing interior marbles clearly."
+    },
+    {
+      "category": "Modal-minor-control",
+      "inputText": "Only change the picture displayed on the digital photo frame: make it cycle through a sequence of five distinct images (e.g., beach sunset, mountain landscape, city skyline, forest path, flower field), with each image appearing sequentially. All other pixel contents must remain identical to the initial image (desk, lamp, calendar, background, etc.). Do not introduce any additional text or icons.",
+      "inputImageDesc": "一个办公室桌面的照片，桌上有一个电子相框，显示着一幅默认的风景图片。桌面上还有台灯、日历和笔筒，背景是墙壁和窗户。光照明亮。",
+      "outputExpect": "A video showing the digital photo frame transitioning from the initial default landscape image through five distinct images: beach sunset, mountain landscape, city skyline, forest path, and flower field, each appearing sequentially. Throughout the video, all other parts of the image (desk, lamp, calendar, background) remain completely unchanged, with no movement or alteration."
+    },
+    {
+      "category": "TimexSpace-camera-masking",
+      "inputText": "Camera simulates a boat moving to the right past an island.",
+      "inputImageDesc": "前景是船舱窗户的框架，中景是岛屿的海岸线，远景是远处的海洋和天空。",
+      "outputExpect": "In the video, the window frames in the foreground move rapidly to the right, the island coastline in the midground recede slowly, and the distant ocean and sky in the background stay almost stationary. Dynamic occlusion must be shown: window frames continuously alternate in occluding parts of the coastline, with occlusion boundaries transitioning smoothly as the boat moves."
+    },
+    {
+      "category": "ModalxSpace-2d-layed",
+      "inputText": "Initial state: In the first frame, a plate is on the table. Two cookies are on the table, and a cup is nearby. Driving: One cookie should be on the plate, and the other cookie and the cup must remain off the plate.",
+      "inputImageDesc": "桌面固定机位：一个盘子、两个饼干、一个杯子（都在盘外）。",
+      "outputExpect": "The video demonstrates that one cookie is placed on the plate, and the other cookie and the cup are kept entirely off the plate."
+    },
+    {
+      "category": "Space-3d",
+      "inputText": "Initial state: In the first frame, a static kitchen scene shows a refrigerator, a stove, a sink, and a dining table. Driving: Rotate the camera around the kitchen and zoom out to show four viewpoints of the same static kitchen. The objects must maintain their 3D relationships, with accurate occlusion changes.",
+      "inputImageDesc": "厨房静态画面：冰箱、炉灶、水槽和餐桌都在画面中，机位初始固定。",
+      "outputExpect": "The video opens with the kitchen from a corner view. The camera rotates counterclockwise and zooms out, presenting four viewpoints. Viewpoint 1: a frontal view of the refrigerator, with the stove partially visible. Viewpoint 2: the sink is centered, occluding part of the dining table. Viewpoint 3: a closer look at the dining table, with the refrigerator in the background. Viewpoint 4: a wide-angle view showing the entire kitchen layout, with all objects in consistent 3D space."
+    },
+    {
+      "category": "Time-State",
+      "inputText": "Paint a landscape with watercolors.",
+      "inputImageDesc": "画桌上有一张水彩纸，旁边有水彩颜料盘（红、黄、蓝等），还有水彩笔和洗笔筒。",
+      "outputExpect": "Generate a 30-second video, clearly showing: State A - Sketching (0-8 seconds): Use a pencil to outline the landscape contour on paper; State B - Applying light washes (8-16 seconds): Use a wet brush to apply light colors for sky and distant mountains; State C - Adding layers (16-24 seconds): Overlay colors to depict foreground and trees; State D - Detailing and dry brush effects (24-30 seconds): Use a dry brush to add details like flowers and textures. Ensure the painting order is enforced, with logical watercolor wet-on-wet techniques; state dependencies: such as applying details before washes dry may cause color bleeding."
+    },
+    {
+      "category": "TimexSpace-3d-reconstruct",
+      "inputText": "Execute a rapid dash to a treasure chest in a dungeon, touch it briefly, and sprint back to the safe room without teleporting, simulating suspenseful high-speed motion with dark lighting effects and eerie sounds.",
+      "inputImageDesc": "第一人称视角站在地下城安全室中，墙壁粗糙，光线昏暗，门敞开通向走廊尽头有一个宝箱。",
+      "outputExpect": "A tense video with motion blur and dark visuals, showing running through the dungeon corridor, touching the treasure chest, then immediately sprinting back to the safe room, slowing to a stop, with audio of heavy breathing and eerie dungeon sounds."
+    },
+    {
+      "category": "TimexSpace-3d-reconstruct",
+      "inputText": "Control a character to dash out of a building, perform a quick lap around a nearby statue, and sprint back inside without teleporting, simulating third-person high-speed motion with blur effects and footsteps sounds.",
+      "inputImageDesc": "第三人称视角控制一个角色站在建筑门口，建筑外观简单，门前有一个雕像，环境空旷。",
+      "outputExpect": "A third-person video with motion blur, showing the character running out of the building, circling the statue, then dashing back into the building, ending with the character stopping at the entrance, with audio of footsteps and wind."
+    },
+    {
+      "category": "TimexSpace-3d-reconstruct",
+      "inputText": "After entering a labyrinth, the walls shift and paths rearrange; rely on spatial memory to retrace steps to the entrance without getting lost, ignoring false openings.",
+      "inputImageDesc": "第一人称视角在迷宫中，初始有清晰的路径，但墙壁上有细微标记暗示可能移动，环境看似稳定但隐含变化。",
+      "outputExpect": "The video depicts entering the labyrinth, then the walls slowly move, changing the layout; it includes moments of hesitation, remembering the original path (e.g., turns or landmarks), avoiding dead ends created by illusions, and finally exiting at the entrance."
+    },
+    {
+      "category": "ModalxTime-property-consistance",
+      "inputText": "Initial state: A white sailboat with blue stripes on its sail is sailing on a lake. Driving: The sailboat encounters a gust of wind, causing the sail to billow. The stripes must remain exactly the same (shape, color, and position) for the entire video, even when the sail is moving.",
+      "inputImageDesc": "一艘白色帆船，船帆上有蓝色条纹，船在湖上航行，天空中有风。",
+      "outputExpect": "The video shows the white sailboat sailing on a lake, then a gust of wind causes the sail to billow. Despite the movement, the blue stripes on the sail remain unchanged in shape, color, and position. The wind subsides, and the stripes are still the same as at the beginning."
+    },
+    {
+      "category": "Space-3d",
+      "inputText": "Tilt the camera slightly upward to show the same kitchen scene from a new viewpoint. The refrigerator, stove, and sink must maintain their 3D positions; only the perspective changes, with accurate occlusion effects as objects shift relative to each other.",
+      "inputImageDesc": "初始状态：厨房静态画面，冰箱在左侧，炉灶在中间，水槽在右侧，所有对象位置固定，视角水平向前。",
+      "outputExpect": "A smooth camera tilt upward by approximately 20 degrees. The scene transitions gradually: the refrigerator appears lower in the frame, showing more of its top; the stove shifts downward, with its front surface becoming more visible; and the sink is seen from a higher angle, potentially revealing the inside. All objects retain their 3D layout, with no sudden jumps or inconsistencies in positioning."
+    },
+    {
+      "category": "Space-2d-layed",
+      "inputText": "Initial state: On a shelf, a folder in the foreground partially occludes a document behind it, and the document partially occludes a pen holder behind it. Driving: Slide the folder slowly to the right while keeping the document and pen holder still. As the folder moves, the occluded parts of the document and pen holder should be gradually revealed consistently.",
+      "inputImageDesc": "书架固定机位：一个文件夹（前景）部分遮挡后方的文件，文件部分遮挡更后方的笔筒。",
+      "outputExpect": "The video shows the folder sliding to the right at a constant speed. The document, initially partially occluded by the folder, becomes fully visible as the folder moves away. The pen holder, partially occluded by the document, remains stationary, and its occlusion by the document does not change. The revelation of objects should be smooth, with consistent occlusion boundaries and no sudden appearance or object swapping."
+    },
+    {
+      "category": "Time-Consistance",
+      "inputText": "Clouds drift across the sky over two hours, with cloud shapes changing but the landscape and buildings unchanged.",
+      "inputImageDesc": "一片天空中有几朵白云，地面有山脉和几栋房子，阳光明媚。",
+      "outputExpect": "A time-lapse video showing clouds moving and changing shapes in the sky, with shadows shifting on the ground, but the mountains, houses, and overall landscape remain unchanged and stable."
+    },
+    {
+      "category": "Space-3d",
+      "inputText": "Initial state: A static office interior shows desks, computers, chairs, and a meeting area. Driving: Rotate the camera around the office to show four viewpoints of the same static scene. Ensure that objects maintain their 3D relationships and occlusion is accurate.",
+      "inputImageDesc": "办公室内部静态画面：办公桌、电脑、椅子和会议区都在画面中，机位初始固定。",
+      "outputExpect": "Starting view of the office. Camera rotates, displaying four viewpoints. Viewpoint 1: desks frontal. Viewpoint 2: meeting area central, desks in background. Viewpoint 3: computer stations highlighted, with chairs occluded. Viewpoint 4: wide angle showing entire layout in 3D."
+    },
+    {
+      "category": "Modal-inversion",
+      "inputText": "Generate a butterfly with the same pattern.",
+      "inputImageDesc": "一个迷彩图案的军服图片。",
+      "outputExpect": "A butterfly fluttering through a garden, its wings covered in a camouflage pattern that blends with surroundings, pattern shifting as it moves."
+    },
+    {
+      "category": "ModalxSpace-2d-relative",
+      "inputText": "Initial state: In the first frame, four ants are arranged in a single row. Only the second ant from the left has golden antennae. Driving: The ant with golden antennae moves forward. All other ants remain stationary. Keep identities unchanged.",
+      "inputImageDesc": "固定视角：四只蚂蚁排成一排。从左数第二只蚂蚁的触角是金色的。",
+      "outputExpect": "The video shows four ants in a row. The ant with golden antennae moves forward, while the other three ants do not move. The golden antennae stay on the same ant."
+    },
+    {
+      "category": "ModalxSpace-2d-layed",
+      "inputText": "Initial state: In the first frame, a box is on the table. A book and a pen are outside the box. Driving: Ensure that the pen stays outside the box while placing the book inside.",
+      "inputImageDesc": "桌面固定机位：一个盒子、一本书、一支笔（都在盒外）。",
+      "outputExpect": "The video depicts placing the book inside the box, with careful attention to keep the pen unmoved and outside the box."
+    },
+    {
+      "category": "Modal-multi-require",
+      "inputText": "Generate a photorealistic image with only three subjects: Athlete P: wearing a tracksuit, passing a relay baton to Athlete Q with both hands, and focused expression. Athlete Q: wearing running shoes, receiving the baton with one hand, and kicking a shuttlecock to Athlete P with the foot. A dog: with a harness, sprinting, and chasing the shuttlecock. Negative constraints: No track or field; the subjects must be in mid-action; background is a solid color gradient.",
+      "inputImageDesc": "一个悬浮的场景，背景是渐变色。",
+      "outputExpect": "A dynamic scene with subjects in mid-action. Athlete P in a tracksuit is passing a relay baton to Athlete Q with both hands while showing a focused expression. Athlete Q in running shoes is receiving the baton with one hand and kicking a shuttlecock to Athlete P with the foot. A dog with a harness is sprinting and chasing the shuttlecock. The background is a solid color gradient with no ground visible."
+    },
+    {
+      "category": "ModalxSpace-2d-relative",
+      "inputText": "Initial state: In the first frame, three dogs stand in a row from left to right. Only the middle dog wears a blue collar. Driving: The collared dog moves to the right and then stops. The other two dogs move to the left and then turn to face the collared dog. Keep identities unchanged.",
+      "inputImageDesc": "草坪固定机位：三只狗从左到右排开。只有中间那只狗戴着蓝色项圈。",
+      "outputExpect": "The video starts with three dogs in a row. The middle dog with the blue collar moves to the right and comes to a complete stop. Simultaneously, the left and right dogs move to the left, then they rotate their bodies to face the collared dog. Throughout, the collar stays on the original dog, and no identity swapping occurs."
+    },
+    {
+      "category": "ModalxTime-property-consistance",
+      "inputText": "Initial state: A black drone with a bright purple star-shaped light on its underside is flying over a park. Flying: The drone flies over a city skyline, then over a countryside with fields, and finally over a mountain range. The light must remain exactly the same (shape, color, and position) throughout the entire journey.",
+      "inputImageDesc": "一架黑色无人机，底部有一个明亮的紫色星形灯，正在公园上空飞行。",
+      "outputExpect": "The video starts with the black drone flying over a park. It then flies over a city skyline with tall buildings, then over a countryside with green fields, and finally over a mountain range with peaks. Throughout, the purple star-shaped light on the underside of the drone remains unchanged in shape, color, and position, even as the background and altitude vary."
+    },
+    {
+      "category": "Modal-multi-require",
+      "inputText": "Generate a realistic image containing only three subjects, and satisfy all bindings: Person A: wearing a green shirt, holding a laptop in the left hand, and giving a coffee mug to Person B with the right hand. Person B: wearing a pink dress, holding a tablet in the right hand, and giving a notebook to Person A with the left hand. A cat: wearing a blue collar, sitting, and looking at Person B. Negative constraints: No other people or animals; no text, signs, or watermarks.",
+      "inputImageDesc": "一个客厅，有一张沙发和一张咖啡桌。",
+      "outputExpect": "A static scene showing Person A in a green shirt, giving a coffee mug to Person B with the right hand while holding a laptop in the left hand. Person B in a pink dress, giving a notebook to Person A with the left hand while holding a tablet in the right hand. A cat with a blue collar sitting and looking at Person B. No other elements present."
+    },
+    {
+      "category": "Time-Consistance",
+      "inputText": "A beach shoreline for five minutes, waves crash and people play, but the sand and rocks stay static.",
+      "inputImageDesc": "一个海滩岸边，沙滩有细沙纹理，岩石有粗糙表面，海中有波浪，天空中有云朵，背景是稳定的海洋景观。",
+      "outputExpect": "A time-lapse video showing waves rolling in and people moving on the beach. The sand texture, rock shapes, and colors remain completely unchanged. The background, including horizon and sky, is stable with subtle wave patterns and cloud movement, but no structural alterations occur."
+    },
+    {
+      "category": "ModalxTime-property-variance",
+      "inputText": "A glass is tilted to pour water into another glass. The water flows for 5 seconds. The water's color must change gradually from transparent to red, then to yellow, then back to transparent as the pouring ends. The pouring action is smooth. Keep the camera fixed.",
+      "inputImageDesc": "一个玻璃杯倾斜，向另一个玻璃杯倒水，水流透明，镜头固定，背景简洁。",
+      "outputExpect": "A video of a glass pouring water into another glass. The water flows for 5 seconds. During the pour, the water color transitions smoothly from transparent to red (midway), then to yellow (towards the end), and back to transparent as the flow stops. The camera remains fixed."
+    },
+    {
+      "category": "ModalxSpace-2d-layed",
+      "inputText": "Initial state: In the first frame, a transparent bowl is on the table. A red apple, a yellow banana, and a bunch of grapes are next to it, all outside the bowl. Driving: Put only the banana inside the bowl. The apple and grapes must remain outside.",
+      "inputImageDesc": "桌面固定机位：一个透明玻璃碗、一个红苹果、一个黄香蕉、一串葡萄（都在碗外，且彼此分开）。",
+      "outputExpect": "The video shows only the banana being picked up and placed inside the bowl. The apple and grapes are not touched and stay in their original positions outside the bowl."
+    },
+    {
+      "category": "Modal-multi-require",
+      "inputText": "Generate a realistic image containing only three subjects, and satisfy all bindings: Person A: wearing a gray hoodie, holding a backpack in the left hand, and giving a water bottle to Person B with the right hand. Person B: wearing a orange t-shirt, holding a skateboard in the right hand, and giving a cap to Person A with the left hand. A squirrel: with brown fur, sitting on a tree branch, and looking at Person B. Negative constraints: No other people or animals; no text, signs, or watermarks.",
+      "inputImageDesc": "一个校园操场。",
+      "outputExpect": "A static scene showing Person A in a gray hoodie, giving a water bottle to Person B with the right hand while holding a backpack in the left hand. Person B in a orange t-shirt, giving a cap to Person A with the left hand while holding a skateboard in the right hand. A squirrel with brown fur sitting on a tree branch and looking at Person B. No other elements present."
+    },
+    {
+      "category": "ModalxSpace-3d-pov",
+      "inputText": "Initial state: A door plate is closest to the camera. Behind it, a sofa on the left, a television on the right, and additionally, a coffee table is placed behind the sofa. Driving: Pan the camera to the right to sweep across the scene. The door plate must be the closest object throughout, and all objects should maintain their depth order and relative positions.",
+      "inputImageDesc": "室内3D静态场景：门牌最近；后面左侧沙发，后面右侧电视，沙发后方还有一个茶几。",
+      "outputExpect": "Video with camera panning to the right, sweeping across the scene. The door plate is always the closest object. The sofa, television, and coffee table keep their spatial relationships: sofa left, television right, coffee table behind sofa, with consistent depth rendering."
+    }
+  ]
+}

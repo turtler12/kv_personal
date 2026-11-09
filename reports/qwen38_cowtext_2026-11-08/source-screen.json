@@ -1,0 +1,97 @@
+{
+ "anchors": [],
+ "footer": [
+  "source native: backend hf; GPU NVIDIA H100 80GB HBM3; tf 5.20.1; torch 2.9.1+cu128; commit unknown",
+  "scorers: cowtext_judge@v1 (harness lock -)"
+ ],
+ "groups": [
+  {
+   "N": 100,
+   "bars": [
+    {
+     "arm": "native:qwen3.5-4b",
+     "by_length": {},
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "unknown"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "68-209-74-213"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "flags": [],
+     "have": 100,
+     "label": "source native",
+     "lenient": null,
+     "notes": [],
+     "pair": "qwen3.5-4b__qwen3.8-27b",
+     "result_key": "ae2c9f2c921a6f3b",
+     "retry_pending": 0,
+     "role": "source",
+     "stat": {
+      "clusters": 17,
+      "hi": 0.8210526315789474,
+      "items_sha": "d32df822eff64b82",
+      "lo": 0.5769230769230769,
+      "mean": 0.7,
+      "n": 100,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": null,
+     "want": 100
+    }
+   ],
+   "beyond": 0,
+   "buckets": {},
+   "chance": null,
+   "clusters": 17,
+   "dataset": "cowtext",
+   "detail": "n=100",
+   "eval": "cowtext@off",
+   "harness_lock": null,
+   "label": "CowText (visual-state text proxy)",
+   "n": 100,
+   "output": "short",
+   "over_prefill": 0,
+   "qonly": [],
+   "reasoning": false,
+   "refused": null,
+   "scorer": "cowtext_judge@v1",
+   "screen": false,
+   "section": "short context",
+   "window": 262144
+  }
+ ],
+ "inputs_sha": "af65e9839286a86c",
+ "omitted": [],
+ "phase": "screen",
+ "plan_deps": "de75c30e29970983",
+ "plot": "coding-s00-source",
+ "stats": {
+  "anchor_min_evals": 3,
+  "boot_seed": 0,
+  "ci": "percentile95",
+  "cluster_by": "doc",
+  "gap_require_positive": false,
+  "gap_require_sig": false,
+  "n_boot": 10000,
+  "require_retry_complete": false
+ },
+ "title": "Qwen3.5-4B -> Qwen3.8-27B  (n=100)",
+ "warnings": []
+}

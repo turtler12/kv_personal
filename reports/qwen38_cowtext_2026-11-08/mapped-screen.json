@@ -1,0 +1,97 @@
+{
+ "anchors": [],
+ "footer": [
+  "map sup1k_s2_tok: backend hf; GPU NVIDIA H100 80GB HBM3; tf 5.20.2; torch 2.9.1+cu128; commit unknown",
+  "scorers: cowtext_judge@v1 (harness lock -)"
+ ],
+ "groups": [
+  {
+   "N": 100,
+   "bars": [
+    {
+     "arm": "map:sup1k_s2_tok@qwen3.5-4b__qwen3.8-27b",
+     "by_length": {},
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "unknown"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "192-222-53-65"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.2"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "flags": [],
+     "have": 100,
+     "label": "map sup1k_s2_tok",
+     "lenient": null,
+     "notes": [],
+     "pair": "qwen3.5-4b__qwen3.8-27b",
+     "result_key": "3b90be23a8c2aa07",
+     "retry_pending": 0,
+     "role": "map",
+     "stat": {
+      "clusters": 17,
+      "hi": 0.5701857585139317,
+      "items_sha": "d32df822eff64b82",
+      "lo": 0.38495575221238937,
+      "mean": 0.475,
+      "n": 100,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": 32768,
+     "want": 100
+    }
+   ],
+   "beyond": 0,
+   "buckets": {},
+   "chance": null,
+   "clusters": 17,
+   "dataset": "cowtext",
+   "detail": "n=100",
+   "eval": "cowtext@off",
+   "harness_lock": null,
+   "label": "CowText (visual-state text proxy)",
+   "n": 100,
+   "output": "short",
+   "over_prefill": 0,
+   "qonly": [],
+   "reasoning": false,
+   "refused": null,
+   "scorer": "cowtext_judge@v1",
+   "screen": false,
+   "section": "short context",
+   "window": 262144
+  }
+ ],
+ "inputs_sha": "aca4c0c7c1bb900e",
+ "omitted": [],
+ "phase": "screen",
+ "plan_deps": "c758e7532afe70c4",
+ "plot": "cowtext-mapped-tp2",
+ "stats": {
+  "anchor_min_evals": 3,
+  "boot_seed": 0,
+  "ci": "percentile95",
+  "cluster_by": "doc",
+  "gap_require_positive": false,
+  "gap_require_sig": false,
+  "n_boot": 10000,
+  "require_retry_complete": false
+ },
+ "title": "Qwen3.5-4B -> Qwen3.8-27B  (n=100)",
+ "warnings": []
+}

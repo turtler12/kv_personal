@@ -1,0 +1,99 @@
+{
+ "anchors": [],
+ "footer": [
+  "receiver native: backend openrouter:qwen3.8-27b-deepinfra-bf16; GPU cpu; tf 5.20.1; torch 2.9.1+cu128; commit unknown; served qwen/qwen3.8-27b/DeepInfra/bf16",
+  "scorers: cowtext_judge@v1 (harness lock -)"
+ ],
+ "groups": [
+  {
+   "N": 100,
+   "bars": [
+    {
+     "arm": "native:qwen3.8-27b",
+     "by_length": {},
+     "diffs": {},
+     "env": {
+      "backend": [
+       "openrouter:qwen3.8-27b-deepinfra-bf16"
+      ],
+      "code_commit": [
+       "unknown"
+      ],
+      "gpu": [
+       "cpu"
+      ],
+      "host": [
+       "68-209-74-213"
+      ],
+      "served": [
+       "qwen/qwen3.8-27b/DeepInfra/bf16"
+      ],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "flags": [],
+     "have": 100,
+     "label": "receiver native",
+     "lenient": null,
+     "notes": [],
+     "pair": "qwen3.5-4b__qwen3.8-27b",
+     "result_key": "b9c0e86962144634",
+     "retry_pending": 0,
+     "role": "receiver",
+     "stat": {
+      "clusters": 17,
+      "hi": 0.6616198752228164,
+      "items_sha": "d32df822eff64b82",
+      "lo": 0.42574257425742573,
+      "mean": 0.545,
+      "n": 100,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": null,
+     "want": 100
+    }
+   ],
+   "beyond": 0,
+   "buckets": {},
+   "chance": null,
+   "clusters": 17,
+   "dataset": "cowtext",
+   "detail": "n=100",
+   "eval": "cowtext@off",
+   "harness_lock": null,
+   "label": "CowText (visual-state text proxy)",
+   "n": 100,
+   "output": "short",
+   "over_prefill": 0,
+   "qonly": [],
+   "reasoning": false,
+   "refused": null,
+   "scorer": "cowtext_judge@v1",
+   "screen": false,
+   "section": "short context",
+   "window": 262144
+  }
+ ],
+ "inputs_sha": "675bb8a23b4280b8",
+ "omitted": [],
+ "phase": "screen",
+ "plan_deps": "5ec2b70d1cc3b8a8",
+ "plot": "coding-s00-receiver",
+ "stats": {
+  "anchor_min_evals": 3,
+  "boot_seed": 0,
+  "ci": "percentile95",
+  "cluster_by": "doc",
+  "gap_require_positive": false,
+  "gap_require_sig": false,
+  "n_boot": 10000,
+  "require_retry_complete": false
+ },
+ "title": "Qwen3.5-4B -> Qwen3.8-27B  (n=100)",
+ "warnings": []
+}
