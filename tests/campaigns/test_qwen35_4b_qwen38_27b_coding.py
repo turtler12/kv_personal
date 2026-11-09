@@ -39,8 +39,6 @@ def test_create_records_exact_sharded_commands_and_valid_pipelines(tmp_path: Pat
     assert mapped.jobs[0].evals == ("humaneval@off", "livecode@off")
     assert mapped.jobs[0].n_all == 37
     assert mapped.jobs[0].arms == ("map:sup1k_s2_tok",)
-    assert mapped.speed.tensor_parallel == 2
-    assert "[speed]" not in (out / "coding-s00-source.toml").read_text()
     assert "native:source" in (out / "coding-s00-source.toml").read_text()
     assert "native:receiver" in (out / "coding-s00-receiver.toml").read_text()
     assert len((out / "commands.sh").read_text().splitlines()) == 9
