@@ -12,6 +12,7 @@ from test_core import checkpoint
 def args(tmp_path: Path, target: Path):
     repo = tmp_path / "repo"; (repo / "tools").mkdir(parents=True)
     (repo / "tools" / "fit_qwen35_stage1.py").write_text("")
+    (repo / "tools" / "refine_qwen35_stage2.py").write_text("")
     return argparse.Namespace(repo_root=repo, target_checkpoint=target, adapter=None,
         canonical_tokenizer_dir=None, output_dir=tmp_path / "out", offline=True)
 
@@ -31,6 +32,7 @@ def test_fit_invokes_canonical_tool(tmp_path):
     ns.output_dir.mkdir(); ns.device="cuda:0"; ns.stats_device=None; ns.dtype="bfloat16"
     ns.documents=16; ns.sequence_length=32; ns.chunk=32; ns.snapshot_stride=0
     ns.band_width=2; ns.ridge_alpha=1e-4; ns.tokens_json=None; ns.overwrite=False
+    ns.profile="smoke"; ns.stage2=False
     (ns.output_dir / "mapper.safetensors").write_bytes(b"map")
     pre = {"target": {"revision": "a" * 64}}
     with patch.object(cli, "_run_script") as run:
@@ -39,6 +41,31 @@ def test_fit_invokes_canonical_tool(tmp_path):
     argv = run.call_args.args[1]
     assert argv[:4] == ["--source", cli.SOURCE_NAME, "--target", cli.TARGET_NAME]
     assert (ns.output_dir / "manifest.json").is_file()
+
+
+def test_fit_stage2_invokes_receiver_policy_refiner(tmp_path):
+    target = checkpoint(tmp_path); ns = args(tmp_path, target)
+    ns.output_dir.mkdir(); ns.device="cuda:0"; ns.stats_device=None; ns.dtype="bfloat16"
+    ns.documents=None; ns.sequence_length=None; ns.chunk=None; ns.snapshot_stride=None
+    ns.band_width=2; ns.ridge_alpha=None; ns.tokens_json=None; ns.overwrite=False
+    ns.profile="smoke"; ns.stage2=True; ns.policy_store=None
+    ns.stage2_source_device="cuda:0"; ns.stage2_target_device="cuda:1"
+    ns.stage2_steps=None; ns.stage2_train_documents=None; ns.stage2_heldout_documents=None
+    ns.stage2_continuation_cap=None; ns.stage2_context_length=None; ns.stage2_rank=16
+    ns.stage2_effective_batch=8; ns.stage2_eval_every=5; ns.stage2_patience=4
+    ns.stage2_corpus="generic-selfstudy"
+    (ns.output_dir / "stage1.safetensors").write_bytes(b"stage1")
+    (ns.output_dir / "mapper.safetensors").write_bytes(b"map")
+    pre = {"target": {"revision": "a" * 64}}
+    with patch.object(cli, "_run_script") as run:
+        output = cli.fit(ns, pre)
+    assert output.name == "mapper.safetensors"
+    assert run.call_count == 2
+    refine_argv = run.call_args_list[1].args[1]
+    assert "--policy-store" in refine_argv
+    assert refine_argv[refine_argv.index("--steps") + 1] == "10"
+    manifest = json.loads((ns.output_dir / "manifest.json").read_text())
+    assert manifest["stage2_enabled"] is True
 
 
 def test_validate_invokes_canonical_smoke(tmp_path):
