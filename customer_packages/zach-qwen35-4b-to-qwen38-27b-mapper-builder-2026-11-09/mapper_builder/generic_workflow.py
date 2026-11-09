@@ -184,17 +184,18 @@ def _task_profile(data: Mapping[str, object]) -> dict[str, int]:
     }
 
 
-def _patch_toml_section(path: Path, section: str, values: Mapping[str, int]) -> None:
+def _patch_toml_section(path: Path, section: str, values: Mapping[str, int | str]) -> None:
     text = path.read_text()
     match = re.search(rf"(?ms)^\[{re.escape(section)}\]\n(?P<body>.*?)(?=^\[|\Z)", text)
     if match is None:
         raise ValueError(f"generic config {path} has no [{section}] section")
     body = match.group("body")
     for key, value in values.items():
+        encoded = json.dumps(value) if isinstance(value, str) else str(value)
         pattern = re.compile(rf"(?m)^(\s*{re.escape(key)}\s*=\s*).*$")
-        body, count = pattern.subn(lambda m: f"{m.group(1)}{value}", body, count=1)
+        body, count = pattern.subn(lambda m: f"{m.group(1)}{encoded}", body, count=1)
         if count == 0:
-            body += f"{key} = {value}\n"
+            body += f"{key} = {encoded}\n"
     path.write_text(text[:match.start("body")] + body + text[match.end("body"):])
 
 
@@ -229,7 +230,7 @@ def _prepare_configs(
     _patch_toml_section(
         destination / "methods" / "_tasks.toml",
         task_name,
-        {**task_profile, "trace_tokens": trace_tokens},
+        {"bench": task_name, **task_profile, "trace_tokens": trace_tokens},
     )
     _patch_toml_section(
         destination / "methods" / "kvlingo-task.toml",

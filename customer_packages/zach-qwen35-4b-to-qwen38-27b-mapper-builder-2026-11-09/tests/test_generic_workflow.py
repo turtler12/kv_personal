@@ -122,6 +122,7 @@ def test_prepare_materialized_target_task_and_stage1_override(tmp_path):
     assert 'stage1_override = os.environ.get("KVT_STAGE1_MAP_OVERRIDE")' in patched_dag
     assert "private calibration context" not in prepared.pipeline.read_text()
     task_recipe = (prepared.configs / "methods" / "_tasks.toml").read_text()
+    assert 'bench = "deveval"' in task_recipe
     assert "docs_train = 1" in task_recipe
     assert "items_heldout = 1" in task_recipe
     assert "trace_tokens = 16" in task_recipe
