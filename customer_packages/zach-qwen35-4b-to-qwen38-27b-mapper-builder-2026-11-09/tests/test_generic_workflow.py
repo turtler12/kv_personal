@@ -51,7 +51,7 @@ def engine(tmp_path: Path) -> Path:
     methods = root / "configs" / "methods"
     methods.mkdir(parents=True)
     (methods / "_tasks.toml").write_text(
-        "[deveval]\nbench = \"deveval\"\ndocs_train = 73\ndocs_select = 9\n"
+        "[deveval]\nbench = \"deveval_source\"\ndocs_train = 73\ndocs_select = 9\n"
         "items_train = 195\nitems_heldout = 26\ntrace_tokens = 1024\n"
     )
     (methods / "kvlingo-task.toml").write_text(
@@ -110,6 +110,7 @@ def test_prepare_materialized_target_task_and_stage1_override(tmp_path):
     ns = namespace(tmp_path)
     prepared = prepare(ns, environ={"PATH": "/usr/bin"})
     assert prepared.installed_task_json.read_bytes() == ns.task_json.read_bytes()
+    assert prepared.installed_task_json.name == "deveval_source-v1.json"
     assert prepared.env["KVT_STAGE1_MAP_OVERRIDE"] == str(ns.initializer.resolve())
     assert prepared.env["KVT_STAGE1_MAP_OVERRIDE_DIGEST"] == INITIALIZER_DIGEST
     assert prepared.command[-2:] == ("--only", "fit")
@@ -122,7 +123,7 @@ def test_prepare_materialized_target_task_and_stage1_override(tmp_path):
     assert 'stage1_override = os.environ.get("KVT_STAGE1_MAP_OVERRIDE")' in patched_dag
     assert "private calibration context" not in prepared.pipeline.read_text()
     task_recipe = (prepared.configs / "methods" / "_tasks.toml").read_text()
-    assert 'bench = "deveval"' in task_recipe
+    assert 'bench = "deveval_source"' in task_recipe
     assert "docs_train = 1" in task_recipe
     assert "items_heldout = 1" in task_recipe
     assert "trace_tokens = 16" in task_recipe
@@ -178,6 +179,16 @@ def test_prepare_rejects_unsupported_task_name(tmp_path):
     ns = namespace(tmp_path)
     ns.task_name = "customer-secret"
     with pytest.raises(ValueError, match="task-name"):
+        prepare(ns, environ={})
+
+
+def test_marker_recipe_rejects_non_binary_answer(tmp_path):
+    ns = namespace(tmp_path)
+    ns.task_name = "marker"
+    data = json.loads(ns.task_json.read_text())
+    data["val"][0]["answer"] = "C"
+    ns.task_json.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="exactly 'A' or 'B'"):
         prepare(ns, environ={})
 
 

@@ -23,14 +23,14 @@ qwen-generic-warm-start \
   --engine-root ./vendor/generic_kvt \
   --target-checkpoint /models/qwen3.8-27b-materialized \
   --initializer /artifacts/q35-4b__q38-27b-slotmap.safetensors \
-  --task-json /secure/calibration/deveval-v1.json \
-  --task-name deveval \
+  --task-json /secure/calibration/marker-v1.json \
+  --task-name marker \
   --output-dir /runs/zach-stage2
 ```
 
 Preparation is the default. It validates inputs, verifies and copies the pinned generic engine into the run directory, patches its DAG to omit stage-1 stats for an override, changes only the Qwen3.8-27B model/tokenizer paths to the materialized target, installs the frozen task JSON under the hot root, derives train/validation counts from that JSON, writes `customer-stage2.toml`, and prints the exact command. It does not start a fit.
 
-Supported task recipe names are `quality`, `contractnli`, `bamboo`, `longhealth`, `deveval`, `qmsum`, `math500`, and `bcb`. Pick the recipe whose prompt/evaluation format matches the customer task. The wrapper automatically replaces that recipe's document and item counts with the supplied JSON counts.
+Use `marker` for the generic customer schema documented below: document `context`, item `question`, and an exact `A` or `B` answer. Existing benchmark-compatible recipe names `quality`, `contractnli`, `bamboo`, `longhealth`, `deveval`, `qmsum`, `math500`, and `bcb` are also accepted when the supplied JSON has the fields and answer format required by that exact recipe. The wrapper preserves the recipe's internal benchmark binding and automatically replaces its document and item counts with the supplied JSON counts.
 
 ## Execute stage 2
 
@@ -41,8 +41,8 @@ qwen-generic-warm-start \
   --engine-root ./vendor/generic_kvt \
   --target-checkpoint /models/qwen3.8-27b-materialized \
   --initializer /artifacts/q35-4b__q38-27b-slotmap.safetensors \
-  --task-json /secure/calibration/deveval-v1.json \
-  --task-name deveval \
+  --task-json /secure/calibration/marker-v1.json \
+  --task-name marker \
   --output-dir /runs/zach-stage2 \
   --hot-root /local/kvt-hot \
   --durable-root /shared/kvt-durable \
@@ -88,7 +88,7 @@ Set the `SLOTMAP_DIR`, `SLOTMAP_FILENAME`, `TASK_JSON_DIR`, `TASK_JSON_FILENAME`
 
 ## Frozen task JSON minimum
 
-The generic task file must contain `docs`, plus non-empty `train` and `val` item arrays. An optional `stage1_docs` array may provide a different stage-1 document set. Each document needs `doc_id`, `context`, and a `split` of `train` or `val`. Each item needs `id`, `doc_id`, `question`, and `answer`; `doc_id` must reference `docs`. The wrapper validates this boundary and derives exact counts before the generic engine plans the run.
+For the recommended `marker` recipe, the task file must contain `docs`, plus non-empty `train` and `val` item arrays. An optional `stage1_docs` array may provide a different stage-1 document set. Each document needs `doc_id`, `context`, and a `split` of `train` or `val`. Each item needs `id`, `doc_id`, `question`, and an exact `A` or `B` answer; `doc_id` must reference `docs`. The wrapper validates this boundary and derives exact counts before the generic engine plans the run. Benchmark-specific recipes additionally require the fields expected by their vendored prompt template.
 
 ## How long it takes
 

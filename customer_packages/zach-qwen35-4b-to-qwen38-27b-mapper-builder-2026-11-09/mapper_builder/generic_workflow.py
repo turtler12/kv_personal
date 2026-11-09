@@ -15,6 +15,7 @@ import struct
 import subprocess
 import sys
 import time
+import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Mapping, Sequence
@@ -30,7 +31,7 @@ ENGINE_SHA256 = {
     "kvt/pipeline/dag.py": "1e1053ca3e1dcbcd0336ddfeafc5d1c923a21953c2b74e429fddb5d83622b770",
 }
 SUPPORTED_TASKS = frozenset({
-    "quality", "contractnli", "bamboo", "longhealth", "deveval",
+    "marker", "quality", "contractnli", "bamboo", "longhealth", "deveval",
     "qmsum", "math500", "bcb",
 })
 
@@ -216,7 +217,7 @@ def _prepare_configs(
     trace_tokens: int,
     steps: int,
     effective_batch: int,
-) -> Path:
+) -> tuple[Path, str]:
     destination = engine_root / "configs"
     if not destination.is_dir():
         raise ValueError(f"generic engine configs not found: {destination}")
@@ -227,10 +228,15 @@ def _prepare_configs(
     model.write_text(text)
     source_model = destination / "models" / "qwen3.5-4b.toml"
     source_model.write_text(_replace_assignment(source_model.read_text(), "hf_cache", "disk"))
+    task_config = destination / "methods" / "_tasks.toml"
+    task_table = tomllib.loads(task_config.read_text()).get(task_name)
+    if not isinstance(task_table, dict) or not isinstance(task_table.get("bench"), str):
+        raise ValueError(f"generic task recipe {task_name!r} has no bench binding")
+    task_bench = task_table["bench"]
     _patch_toml_section(
-        destination / "methods" / "_tasks.toml",
+        task_config,
         task_name,
-        {"bench": task_name, **task_profile, "trace_tokens": trace_tokens},
+        {**task_profile, "trace_tokens": trace_tokens},
     )
     _patch_toml_section(
         destination / "methods" / "kvlingo-task.toml",
@@ -241,7 +247,7 @@ def _prepare_configs(
             "eff_batch": effective_batch,
         },
     )
-    return destination
+    return destination, task_bench
 
 
 def prepare(args: argparse.Namespace, environ: Mapping[str, str] | None = None) -> PreparedRun:
@@ -253,9 +259,14 @@ def prepare(args: argparse.Namespace, environ: Mapping[str, str] | None = None) 
     if not any(p.is_file() for p in target.glob("*.safetensors")):
         raise ValueError("materialized target must contain safetensors weights")
     inspect_initializer(args.initializer.resolve())
-    task_data = validate_task_json(args.task_json.resolve())
     if args.task_name not in SUPPORTED_TASKS:
         raise ValueError(f"--task-name must be one of: {', '.join(sorted(SUPPORTED_TASKS))}")
+    task_data = validate_task_json(args.task_json.resolve())
+    if args.task_name == "marker":
+        for split in ("train", "val"):
+            for i, row in enumerate(task_data[split]):
+                if row["answer"] not in {"A", "B"}:
+                    raise ValueError(f"marker task {split} item {i} answer must be exactly 'A' or 'B'")
     for name in ("steps", "trace_tokens", "effective_batch"):
         if int(getattr(args, name)) < 1:
             raise ValueError(f"--{name.replace('_', '-')} must be at least 1")
@@ -270,7 +281,7 @@ def prepare(args: argparse.Namespace, environ: Mapping[str, str] | None = None) 
     materialized_engine = _materialize_engine(engine, run_root)
     hot.mkdir(parents=True, exist_ok=True)
     durable.mkdir(parents=True, exist_ok=True)
-    configs = _prepare_configs(
+    configs, task_bench = _prepare_configs(
         materialized_engine,
         target,
         task_name=args.task_name,
@@ -280,7 +291,7 @@ def prepare(args: argparse.Namespace, environ: Mapping[str, str] | None = None) 
         effective_batch=args.effective_batch,
     )
 
-    task_destination = hot / "data" / "eval-raw" / "taskdata" / f"{args.task_name}-v1.json"
+    task_destination = hot / "data" / "eval-raw" / "taskdata" / f"{task_bench}-v1.json"
     task_destination.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(args.task_json.resolve(), task_destination)
 
