@@ -86,6 +86,19 @@ reasoning_returned = "none"
 rpm = 600
 workers = 8
 
+# CowText proxy judge. Google AI Studio was the live pinned provider on 2026-11-09.
+["cowtext-judge-gemini-2.5-flash"]
+model = "none"
+slug = "google/gemini-2.5-flash"
+provider = "google-ai-studio"
+quantization = "unknown"
+reasoning = { max_tokens = 1024, exclude = true }
+effort = "none"
+thinking_modes = ["on"]
+reasoning_returned = "none"
+rpm = 600
+workers = 8
+
 # Qwen3.8-27B natives: DeepInfra is its only bf16 endpoint. effort "xhigh" must match the model card's reasoning_effort
 # (check_pair; "high" drops the template's system preamble). Gate: OpenRouter pre-checks ~chars / 3.92, refusing long
 # MRCR rows that fit; chars_per_token 3.8 (~3% margin) skips them for every arm (kvt.evals.lengths.endpoint_refused).

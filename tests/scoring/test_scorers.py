@@ -373,7 +373,7 @@ def test_cowtext_fixed_rubric_judge() -> None:
     assert got["a"].score == 1.0 and got["b"].score == 0.5 and got["c"].score == 0.0
     assert got["b"].detail["attempts"] == 2 and got["c"].detail["zero_reason"] == "looped"
     assert got["a"].detail["proxy"] == "text-not-official-media-cow-bench"
-    assert all("seed" not in body and body["max_tokens"] == 64 for body in client.bodies)
+    assert all("seed" not in body and body["max_tokens"] == 1024 for body in client.bodies)
 
 
 def test_reply_of_header_uses_decoding_model_and_eval() -> None:
