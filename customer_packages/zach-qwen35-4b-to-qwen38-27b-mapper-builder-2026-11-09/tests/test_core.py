@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
+from unittest.mock import patch
 
 from mapper_builder.core import (
     TARGET_GEOMETRY, fingerprint_tree, validate_config_dict,
@@ -76,7 +77,18 @@ def test_tokenizer_comparison(tmp_path):
     target = checkpoint(tmp_path)
     canonical = tmp_path / "canonical"; canonical.mkdir()
     for root in (target, canonical): (root / "tokenizer.json").write_bytes(b"same")
-    assert validate_tokenizer_compatibility(target, canonical)["canonical_comparison"] == "identical"
-    (target / "tokenizer.json").write_bytes(b"different")
-    with pytest.raises(ValueError, match="incompatible"):
+    from mapper_builder.core import sha256_file
+    pinned = {"tokenizer.json": sha256_file(canonical / "tokenizer.json")}
+    with patch("mapper_builder.core.PINNED_TOKENIZER_SHA256", pinned):
+        assert validate_tokenizer_compatibility(target, canonical)["canonical_comparison"] == "identical"
+        (target / "tokenizer.json").write_bytes(b"different")
+        with pytest.raises(ValueError, match="incompatible"):
+            validate_tokenizer_compatibility(target, canonical)
+
+
+def test_rejects_unpinned_canonical_tokenizer(tmp_path):
+    target = checkpoint(tmp_path)
+    canonical = tmp_path / "canonical"; canonical.mkdir()
+    for root in (target, canonical): (root / "tokenizer.json").write_bytes(b"not-pinned")
+    with pytest.raises(ValueError, match="does not match the pinned"):
         validate_tokenizer_compatibility(target, canonical)

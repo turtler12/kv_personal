@@ -37,6 +37,14 @@ FINGERPRINT_SUFFIXES = {
     ".json", ".safetensors", ".bin", ".model", ".txt", ".jinja", ".py",
 }
 
+PINNED_TOKENIZER_SHA256 = {
+    "tokenizer.json": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+    "tokenizer_config.json": "b11349aafa7cdc6a320767cf7ceb29ed82f7eda5d65e8e0819e76f0ce947bf27",
+    "vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003",
+    "merges.txt": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+    "chat_template.jinja": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+}
+
 
 def sha256_file(path: Path, chunk_size: int = 8 * 1024 * 1024) -> str:
     digest = hashlib.sha256()
@@ -155,6 +163,10 @@ def validate_tokenizer_compatibility(target: Path, canonical_tokenizer: Path | N
     if canonical_tokenizer is None:
         raise ValueError("target contains tokenizer files, so --canonical-tokenizer-dir is required for fail-closed comparison")
     canonical = _tokenizer_file_digests(canonical_tokenizer.resolve())
+    if canonical != PINNED_TOKENIZER_SHA256:
+        differing = sorted(set(canonical) | set(PINNED_TOKENIZER_SHA256))
+        differing = [name for name in differing if canonical.get(name) != PINNED_TOKENIZER_SHA256.get(name)]
+        raise ValueError(f"canonical tokenizer directory does not match the pinned Qwen3.8 tokenizer; differing files: {differing}")
     if local != canonical:
         differing = sorted(set(local) | set(canonical))
         differing = [name for name in differing if local.get(name) != canonical.get(name)]
