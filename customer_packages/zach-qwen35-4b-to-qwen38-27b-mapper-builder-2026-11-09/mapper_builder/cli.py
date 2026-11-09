@@ -13,7 +13,7 @@ from typing import Any
 from . import __version__
 from .core import (
     SOURCE_GEOMETRY, SOURCE_MODEL_ID, SOURCE_NAME, SOURCE_REVISION, TARGET_NAME,
-    fingerprint_tree, validate_config_dict, validate_target_files,
+    fingerprint_tree, load_json, validate_base_mapper, validate_config_dict, validate_target_files,
     validate_tokenizer_compatibility, write_json_atomic,
 )
 from .runtime import register
@@ -121,6 +121,11 @@ def _fit_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--stage2-eval-every", type=int, default=5)
     p.add_argument("--stage2-patience", type=int, default=4)
     p.add_argument("--stage2-corpus", default="generic-selfstudy")
+    p.add_argument(
+        "--base-mapper",
+        type=Path,
+        help="warm-start stage 2 from a validated general mapper and skip stage 1",
+    )
     p.add_argument("--overwrite", action="store_true")
 
 
@@ -196,7 +201,18 @@ def _profile_value(args: argparse.Namespace, name: str) -> Any:
 
 
 def fit(args: argparse.Namespace, preflight_result: dict[str, Any]) -> Path:
-    stage1 = args.output_dir / ("stage1.safetensors" if args.stage2 else "mapper.safetensors")
+    base_mapper = getattr(args, "base_mapper", None)
+    if base_mapper is not None and not args.stage2:
+        raise ValueError("--base-mapper requires stage 2; remove --no-stage2")
+    base_provenance = None
+    if base_mapper is not None:
+        base_provenance = validate_base_mapper(
+            base_mapper,
+            preflight_result["fingerprints"],
+            load_json(args.target_checkpoint / "config.json"),
+            args.target_checkpoint,
+        )
+    stage1 = base_mapper.resolve() if base_mapper is not None else args.output_dir / ("stage1.safetensors" if args.stage2 else "mapper.safetensors")
     documents = _profile_value(args, "documents")
     sequence_length = _profile_value(args, "sequence_length")
     chunk = _profile_value(args, "chunk")
@@ -210,11 +226,12 @@ def fit(args: argparse.Namespace, preflight_result: dict[str, Any]) -> Path:
         "--snapshot-stride", str(snapshot_stride), "--band-width", str(args.band_width),
         "--ridge-alpha", str(ridge_alpha),
     ]
-    if args.stats_device: argv += ["--stats-device", args.stats_device]
-    if args.tokens_json: argv += ["--tokens-json", str(args.tokens_json)]
-    if args.offline: argv.append("--offline")
-    if args.overwrite: argv.append("--overwrite")
-    _run_script(args.repo_root / "tools" / "fit_qwen35_stage1.py", argv, args.output_dir / "fit.log")
+    if base_mapper is None:
+        if args.stats_device: argv += ["--stats-device", args.stats_device]
+        if args.tokens_json: argv += ["--tokens-json", str(args.tokens_json)]
+        if args.offline: argv.append("--offline")
+        if args.overwrite: argv.append("--overwrite")
+        _run_script(args.repo_root / "tools" / "fit_qwen35_stage1.py", argv, args.output_dir / "fit.log")
 
     output = stage1
     if args.stage2:
@@ -260,6 +277,7 @@ def fit(args: argparse.Namespace, preflight_result: dict[str, Any]) -> Path:
         "format": "qwen35-onprem-mapper-manifest-v2",
         "profile": args.profile,
         "stage2_enabled": bool(args.stage2),
+        "base_mapper": base_provenance,
         "mapper": mapper_row,
         "fit_parameters": {
             "documents": documents,

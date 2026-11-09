@@ -12,6 +12,7 @@ SOURCE_MODEL_ID = "Qwen/Qwen3.5-4B"
 SOURCE_REVISION = "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a"
 TOKENIZER_MODEL_ID = "Qwen/Qwen3.8-27B"
 TOKENIZER_REVISION = "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0"
+FULL_FINETUNE_BASE_FINGERPRINT_FIELD = "kv_mapper_base_target_fingerprint"
 
 @dataclass(frozen=True)
 class Geometry:
@@ -149,6 +150,72 @@ def validate_target_files(target: Path, adapter: Path | None = None) -> dict[str
         result["adapter"] = fingerprint_tree(adapter)
         result["adapter_base_model_name_or_path"] = config.get("base_model_name_or_path")
     return result
+
+
+def validate_base_mapper(
+    mapper: Path,
+    current_fingerprints: dict[str, Any],
+    target_config: dict[str, Any],
+    target_path: Path,
+) -> dict[str, Any]:
+    """Validate a prior builder artifact and prove the customized target's lineage."""
+    mapper = mapper.resolve()
+    if not mapper.is_file():
+        raise ValueError(f"base mapper artifact not found: {mapper}")
+    manifest_path = mapper.parent / "manifest.json"
+    manifest = load_json(manifest_path)
+    if manifest.get("format") != "qwen35-onprem-mapper-manifest-v2":
+        raise ValueError("base mapper manifest has an unsupported format")
+    source = manifest.get("source")
+    if source != {"model_id": SOURCE_MODEL_ID, "revision": SOURCE_REVISION}:
+        raise ValueError("base mapper source does not match the pinned source")
+    if manifest.get("adapter") is not None:
+        raise ValueError("base mapper must be a general mapper built without an adapter")
+    original_revision = manifest.get("target", {}).get("revision")
+    original_target_fp = manifest.get("fingerprints", {}).get("target", {}).get("digest")
+    if not isinstance(original_revision, str) or original_revision != original_target_fp:
+        raise ValueError("base mapper manifest does not contain a consistent original target fingerprint")
+    mapper_row = manifest.get("mapper")
+    if not isinstance(mapper_row, dict) or mapper_row.get("sha256") != sha256_file(mapper):
+        raise ValueError("base mapper checksum does not match its manifest")
+
+    adapter_fp = current_fingerprints.get("adapter")
+    if adapter_fp is not None:
+        if current_fingerprints["target"]["digest"] != original_revision:
+            raise ValueError("LoRA base checkpoint does not match the base mapper target fingerprint")
+        declared_base = current_fingerprints.get("adapter_base_model_name_or_path")
+        accepted_bases = {
+            str(target_path.resolve()),
+            target_config.get("_name_or_path"),
+            target_config.get("name_or_path"),
+        }
+        accepted_bases.discard(None)
+        if declared_base not in accepted_bases:
+            raise ValueError("LoRA adapter does not declare the supplied target checkpoint as its base model")
+        lineage = "lora"
+    else:
+        declared_base = target_config.get(FULL_FINETUNE_BASE_FINGERPRINT_FIELD)
+        if declared_base != original_revision:
+            raise ValueError(
+                "full fine-tune config.json must declare "
+                f"{FULL_FINETUNE_BASE_FINGERPRINT_FIELD}={original_revision}"
+            )
+        if current_fingerprints["target"]["digest"] == original_revision:
+            raise ValueError("warm-start target must be a customized checkpoint, not the original base target")
+        lineage = "full_finetune"
+
+    return {
+        "path": str(mapper),
+        "sha256": mapper_row["sha256"],
+        "manifest_path": str(manifest_path),
+        "manifest_sha256": sha256_file(manifest_path),
+        "manifest_format": manifest["format"],
+        "builder_version": manifest.get("builder_version"),
+        "source": source,
+        "original_target_revision": original_revision,
+        "lineage": lineage,
+        "prior_base_mapper": manifest.get("base_mapper"),
+    }
 
 
 def _tokenizer_file_digests(path: Path) -> dict[str, str]:

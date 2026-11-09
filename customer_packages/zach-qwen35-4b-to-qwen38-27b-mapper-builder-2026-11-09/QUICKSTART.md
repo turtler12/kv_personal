@@ -58,3 +58,20 @@ docker compose --profile adapter-production run --rm production-with-adapter
 ```
 
 All model mounts are read-only. Only generated mapper artifacts and reports are written to `OUTPUT_DIR`.
+
+## Warm-start from a general mapper
+
+Use a prior general mapper to skip stage 1 and initialize target-specific stage 2 refinement:
+
+```bash
+qwen-mapper-builder \
+  --repo-root /opt/kv_cache \
+  --target-checkpoint /models/target \
+  --adapter /models/adapter \
+  --canonical-tokenizer-dir /models/canonical-tokenizer \
+  --output-dir /outputs/custom \
+  fit --profile production \
+  --base-mapper /outputs/general/mapper.safetensors
+```
+
+Keep the general mapper's generated `manifest.json` beside `mapper.safetensors`. Warm-start always requires stage 2. It does not relax preflight: source, target geometry, tokenizer, target files, original mapper checksum, and lineage are all checked before refinement. The LoRA base checkpoint must be exactly the checkpoint used by the general mapper. For a full fine-tune, add the general mapper's target digest to its `config.json` as `kv_mapper_base_target_fingerprint` and omit `--adapter`.

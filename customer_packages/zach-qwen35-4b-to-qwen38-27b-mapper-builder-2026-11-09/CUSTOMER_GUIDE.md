@@ -39,6 +39,20 @@ To use a token file, append these arguments after `fit` or `all` in the Compose 
 
 Also add a read-only input volume such as `${CALIBRATION_DIR}:/inputs:ro`. Never bake customer calibration data into the image.
 
+### Optional general-mapper warm-start
+
+Pass `--base-mapper /path/to/general-output/mapper.safetensors` after `fit` or `all` to skip stage 1 and initialize stage 2 from an existing general mapper. The sibling generated `manifest.json` must remain present. Warm-start is rejected with `--no-stage2`.
+
+The builder fails closed unless the original manifest uses the supported v2 format, identifies the same pinned source, records a non-adapter target fingerprint, and matches the mapper checksum. LoRA warm-start additionally requires the supplied target checkpoint fingerprint to equal the original target fingerprint and `adapter_config.json` to identify that checkpoint as its base. A materialized full fine-tune must carry this explicit top-level field in `config.json`:
+
+```json
+{
+  "kv_mapper_base_target_fingerprint": "<sha256-tree-v1 digest from the general mapper manifest>"
+}
+```
+
+This field is a customer provenance assertion. It does not replace checkpoint geometry, tokenizer, source, or file fingerprint validation. The refined artifact's manifest records the original mapper and manifest checksums, original source and target identity, lineage type, and the customized target revision. For LoRA, that revision is the adapter fingerprint. For a full fine-tune, it is the fine-tuned checkpoint fingerprint.
+
 ## Workflows and hardware
 
 ### Preflight
@@ -68,6 +82,8 @@ Expected outputs under `OUTPUT_DIR` are:
 - `policy-store/`: frozen receiver-policy calibration data used by stage 2
 
 Use `MANIFEST.template.json` as a customer delivery record around these generated artifacts. The template is not a substitute for the generated `manifest.json`.
+
+For a warm-start run, `manifest.json` also contains `base_mapper` provenance. The input general mapper is read-only and is not copied into the new output directory.
 
 ## Direct CLI reference
 
@@ -102,6 +118,8 @@ qwen-mapper-builder \
   --source-device cuda:0 \
   --target-device cuda:1
 ```
+
+To warm-start the same workflow, append `--base-mapper /general-output/mapper.safetensors` after `--profile production`. Do not pass `--no-stage2`.
 
 ## Delivery checks
 
