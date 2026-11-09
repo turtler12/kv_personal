@@ -2,11 +2,11 @@
  "anchors": [],
  "footer": [
   "receiver native: backend openrouter:qwen3.8-27b-deepinfra-bf16; GPU cpu; tf 5.20.1; torch 2.9.1+cu128; commit unknown; served qwen/qwen3.8-27b/DeepInfra/bf16",
-  "scorers: humaneval@v1 (harness lock -)"
+  "scorers: bcb@v1 (harness lock 31ee2bc7f098); humaneval@v1 (harness lock -); mbpp@v1 (harness lock -)"
  ],
  "groups": [
   {
-   "N": 100,
+   "N": 20,
    "bars": [
     {
      "arm": "native:qwen3.8-27b",
@@ -36,7 +36,66 @@
       ]
      },
      "flags": [],
-     "have": 100,
+     "have": 20,
+     "label": "receiver native",
+     "lenient": null,
+     "notes": [],
+     "pair": "qwen3.5-4b__qwen3.8-27b",
+     "result_key": "72720dae50ee68fa",
+     "retry_pending": 0,
+     "role": "receiver",
+     "stat": {
+      "clusters": 17,
+      "hi": 0.7619047619047619,
+      "items_sha": "4048ef043b5911c6",
+      "lo": 0.29411764705882354,
+      "mean": 0.55,
+      "n": 20,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": null,
+     "want": 20
+    }
+   ],
+   "beyond": 0,
+   "buckets": {},
+   "chance": null,
+   "clusters": 17,
+   "dataset": "bcb",
+   "detail": "n=20",
+   "eval": "bcb@off",
+   "harness_lock": "31ee2bc7f098",
+   "label": "BigCodeBench (code)",
+   "n": 20,
+   "output": "long",
+   "over_prefill": 0,
+   "qonly": [],
+   "reasoning": false,
+   "refused": null,
+   "scorer": "bcb@v1",
+   "screen": false,
+   "section": "short context",
+   "window": 262144
+  },
+  {
+   "N": 20,
+   "bars": [
+    {
+     "arm": "native:qwen3.8-27b",
+     "by_length": {},
+     "diffs": {},
+     "env": {
+      "backend": ["openrouter:qwen3.8-27b-deepinfra-bf16"],
+      "code_commit": ["unknown"],
+      "gpu": ["cpu"],
+      "host": ["68-209-74-213"],
+      "served": ["qwen/qwen3.8-27b/DeepInfra/bf16"],
+      "tf": ["5.20.1"],
+      "torch": ["2.9.1+cu128"]
+     },
+     "flags": [],
+     "have": 20,
      "label": "receiver native",
      "lenient": null,
      "notes": [],
@@ -44,30 +103,22 @@
      "result_key": "3ec438218c596be4",
      "retry_pending": 0,
      "role": "receiver",
-     "stat": {
-      "clusters": 100,
-      "hi": 0.99,
-      "items_sha": "63b8af53c80a5a35",
-      "lo": 0.92,
-      "mean": 0.96,
-      "n": 100,
-      "sig": true
-     },
+     "stat": {"clusters": 20, "hi": 1.0, "items_sha": "73b3323377df70cf", "lo": 0.85, "mean": 0.95, "n": 20, "sig": true},
      "status": "ok",
      "trained": null,
-     "want": 100
+     "want": 20
     }
    ],
    "beyond": 0,
    "buckets": {},
    "chance": null,
-   "clusters": 100,
+   "clusters": 20,
    "dataset": "humaneval",
-   "detail": "n=100",
+   "detail": "n=20",
    "eval": "humaneval@off",
    "harness_lock": null,
    "label": "HumanEval (code)",
-   "n": 100,
+   "n": 20,
    "output": "long",
    "over_prefill": 0,
    "qonly": [],
@@ -77,12 +128,63 @@
    "screen": false,
    "section": "short context",
    "window": 262144
+  },
+  {
+   "N": 20,
+   "bars": [
+    {
+     "arm": "native:qwen3.8-27b",
+     "by_length": {},
+     "diffs": {},
+     "env": {
+      "backend": ["openrouter:qwen3.8-27b-deepinfra-bf16"],
+      "code_commit": ["unknown"],
+      "gpu": ["cpu"],
+      "host": ["68-209-74-213"],
+      "served": ["qwen/qwen3.8-27b/DeepInfra/bf16"],
+      "tf": ["5.20.1"],
+      "torch": ["2.9.1+cu128"]
+     },
+     "flags": [],
+     "have": 20,
+     "label": "receiver native",
+     "lenient": null,
+     "notes": [],
+     "pair": "qwen3.5-4b__qwen3.8-27b",
+     "result_key": "0c200dc59026b4ab",
+     "retry_pending": 0,
+     "role": "receiver",
+     "stat": {"clusters": 20, "hi": 0.95, "items_sha": "4ee3d6a04c787f51", "lo": 0.6, "mean": 0.8, "n": 20, "sig": true},
+     "status": "ok",
+     "trained": null,
+     "want": 20
+    }
+   ],
+   "beyond": 0,
+   "buckets": {},
+   "chance": null,
+   "clusters": 20,
+   "dataset": "mbpp",
+   "detail": "n=20",
+   "eval": "mbpp@off",
+   "harness_lock": null,
+   "label": "MBPP sanitized (code)",
+   "n": 20,
+   "output": "long",
+   "over_prefill": 0,
+   "qonly": [],
+   "reasoning": false,
+   "refused": null,
+   "scorer": "mbpp@v1",
+   "screen": false,
+   "section": "short context",
+   "window": 262144
   }
  ],
- "inputs_sha": "a62a1b359289e8b4",
+ "inputs_sha": "617ccbf97cd51443",
  "omitted": [],
  "phase": "screen",
- "plan_deps": "3b9506ecbd0b48f0",
+ "plan_deps": "15458f0a98f95f6f",
  "plot": "coding-s00-receiver",
  "stats": {
   "anchor_min_evals": 3,
@@ -94,6 +196,6 @@
   "n_boot": 10000,
   "require_retry_complete": false
  },
- "title": "Qwen3.5-4B -> Qwen3.8-27B  (n=100)",
+ "title": "Qwen3.5-4B -> Qwen3.8-27B  (n=20)",
  "warnings": []
 }

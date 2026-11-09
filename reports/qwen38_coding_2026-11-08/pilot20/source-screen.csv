@@ -1,3 +1,5 @@
-# Qwen3.5-4B -> Qwen3.8-27B  (n=100)
+# Qwen3.5-4B -> Qwen3.8-27B  (n=20)
 eval,name,arm,role,label,n,N,mean,lo,hi,status,color,edge,hatch,lenient,flags
-humaneval@off,HumanEval (code),native:qwen3.5-4b,source,source native,100,100,0.77,0.69,0.85,ok,white,black,,,
+bcb@off,BigCodeBench (code),native:qwen3.5-4b,source,source native,20,20,0.5,0.23529411764705882,0.7391304347826086,ok,white,black,,,
+humaneval@off,HumanEval (code),native:qwen3.5-4b,source,source native,20,20,0.75,0.55,0.9,ok,white,black,,,
+mbpp@off,MBPP sanitized (code),native:qwen3.5-4b,source,source native,20,20,0.7,0.5,0.9,ok,white,black,,,
