@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/qwen-mapper-builder/calibration-tokens.schema.json",
+  "title": "Qwen mapper builder calibration token IDs",
+  "description": "A JSON array of token-ID arrays. Row count must equal --documents and every row length must equal --sequence-length.",
+  "type": "array",
+  "minItems": 16,
+  "maxItems": 200,
+  "items": {
+    "type": "array",
+    "items": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 248319
+    }
+  }
+}

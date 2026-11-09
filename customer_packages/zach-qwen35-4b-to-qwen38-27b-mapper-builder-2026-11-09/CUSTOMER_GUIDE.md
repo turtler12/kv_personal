@@ -1,0 +1,108 @@
+# Customer deployment guide
+
+## Security and data boundary
+
+The customer Qwen3.8-27B checkpoint is mounted at `/models/target:ro`. An optional LoRA is mounted at `/models/adapter:ro`. The container writes only to `/outputs` and the Hugging Face cache. No customer weights, tensor shards, or adapter weights are copied into the image, mapper manifest, or validation report, and no customer weights leave the machine.
+
+The source is fixed in code to `Qwen/Qwen3.5-4B` revision `851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a`. An initial connected run may download that pinned public source into the mounted Hugging Face cache. For an air-gapped run, pre-populate `HF_CACHE_DIR`, set `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1`, and add the global `--offline` flag to the Compose command before `fit`, `all`, or `preflight`.
+
+The container runs as UID 10001, drops Linux capabilities, enables `no-new-privileges`, and mounts customer model inputs read-only. Review local Docker daemon, registry, logging, and storage policies before production use.
+
+Both `.dockerignore` and the Dockerfile-specific `Dockerfile.dockerignore` exclude common model-weight extensions and result directories from the build context. Keep all customer checkpoints outside the repository and outside the Docker build context as an additional control.
+
+## Supported inputs
+
+### Target base checkpoint
+
+`TARGET_CHECKPOINT` must be a local Qwen3.8-27B-geometry checkpoint directory with `config.json` and `.safetensors` or `.bin` weights. If target tokenizer files are included, the CLI fails closed unless `--canonical-tokenizer-dir` is also supplied and their digests match the pinned Qwen3.8 tokenizer.
+
+### Optional LoRA
+
+Supply both:
+
+- `TARGET_CHECKPOINT`: the local base checkpoint
+- `ADAPTER_DIR`: a PEFT LoRA or AdaLoRA directory containing `adapter_config.json` and adapter weights
+
+The adapter is merged in memory for fitting. Neither the base checkpoint nor adapter is modified.
+
+### Optional calibration token IDs
+
+The CLI's `--tokens-json` input is a JSON array, not JSONL. Each element is one list of integer token IDs. The number of rows must equal `--documents` and every row length must equal `--sequence-length`. See `examples/calibration-tokens.schema.json`. Token IDs must be prepared with the pinned source-compatible tokenizer and approved customer data handling procedures.
+
+To use a token file, append these arguments after `fit` or `all` in the Compose command:
+
+```text
+--tokens-json /inputs/calibration-tokens.json
+```
+
+Also add a read-only input volume such as `${CALIBRATION_DIR}:/inputs:ro`. Never bake customer calibration data into the image.
+
+## Workflows and hardware
+
+### Preflight
+
+Runs geometry, file, tokenizer, source revision, and fingerprint checks. It produces `preflight.json` and does not fit a mapper.
+
+### Stage 1
+
+The stage1 Compose service runs `fit --profile standard --no-stage2` and builds `mapper.safetensors`. Stage 1 may run sequentially on one H100. Override profile parameters only through an approved calibration plan.
+
+### Production validation
+
+The production path is `all --profile production` with stage 2 enabled. It runs preflight, a full-length stage 1 calibration, receiver-policy stage 2 refinement, and smoke validation. Two H100 GPUs are recommended. Stage 2 and validation assign source work to `cuda:0` and target work to `cuda:1`. The Compose service deliberately leaves production document count, sequence length, chunking, ridge, and stage 2 sizing at the CLI's production profile defaults.
+
+## Output contract
+
+Expected outputs under `OUTPUT_DIR` are:
+
+- `mapper.safetensors`: fitted mapper parameters
+- `stage1.safetensors`: stage 1 artifact retained when stage 2 is enabled
+- `manifest.json`: builder, source, target fingerprint, and mapper checksum metadata
+- `preflight.json`: validated source/target identity and fingerprints
+- `validation-report.json`: smoke validation summary from `all` or `validate`
+- `fit.log` and `validation.log`: execution logs
+- `work/`: intermediate stage 1 state
+- `stage2.log` and `stage2-work/`: stage 2 refinement log and state
+- `policy-store/`: frozen receiver-policy calibration data used by stage 2
+
+Use `MANIFEST.template.json` as a customer delivery record around these generated artifacts. The template is not a substitute for the generated `manifest.json`.
+
+## Direct CLI reference
+
+Global options must appear before the command name:
+
+```bash
+qwen-mapper-builder \
+  --repo-root /opt/kv_cache \
+  --target-checkpoint /models/target \
+  --output-dir /outputs \
+  fit \
+  --profile standard \
+  --no-stage2 \
+  --device cuda:0 \
+  --band-width 2
+```
+
+For two-GPU fit plus validation:
+
+```bash
+qwen-mapper-builder \
+  --repo-root /opt/kv_cache \
+  --target-checkpoint /models/target \
+  --output-dir /outputs \
+  all \
+  --profile production \
+  --device cuda:0 \
+  --stage2-source-device cuda:0 \
+  --stage2-target-device cuda:1 \
+  --source-device cuda:0 \
+  --target-device cuda:1
+```
+
+## Delivery checks
+
+1. Run `./scripts/smoke_preflight.sh`.
+2. Run the Compose `preflight` profile against the read-only target mount.
+3. Confirm target and optional adapter paths are outside the Docker build context.
+4. Confirm only expected mapper, manifest, report, work, and log files exist in `OUTPUT_DIR`.
+5. Record image digest, repository commit, generated manifest checksum, operator, and date in a copy of `MANIFEST.template.json`.

@@ -1,0 +1,37 @@
+{
+  "format": "qwen35-onprem-customer-delivery-v1",
+  "delivery_date_utc": "YYYY-MM-DDTHH:MM:SSZ",
+  "operator": "REPLACE_ME",
+  "repository_commit": "REPLACE_ME",
+  "container_image": {
+    "reference": "qwen35-mapper-builder:2026-11-09",
+    "digest": "sha256:REPLACE_ME"
+  },
+  "source": {
+    "model_id": "Qwen/Qwen3.5-4B",
+    "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a"
+  },
+  "customer_target": {
+    "location": "on-premises read-only mount",
+    "generated_manifest_target_digest": "REPLACE_FROM_OUTPUT_MANIFEST",
+    "weights_exported": false
+  },
+  "adapter": {
+    "used": false,
+    "location": null,
+    "generated_manifest_adapter_digest": null
+  },
+  "execution": {
+    "profile": "standard-or-production",
+    "stage2_enabled": true,
+    "gpu_model": "NVIDIA H100",
+    "gpu_count": 0,
+    "offline": false
+  },
+  "outputs": {
+    "mapper_sha256": "REPLACE_FROM_OUTPUT_MANIFEST",
+    "manifest_sha256": "REPLACE_ME",
+    "validation_report_sha256": "REPLACE_ME_OR_NULL"
+  },
+  "attestation": "No customer weights left the customer-controlled machine."
+}
