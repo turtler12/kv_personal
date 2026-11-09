@@ -1,0 +1,8 @@
+torch>=2.5,<3
+transformers>=4.57,<5
+accelerate>=1.10,<2
+peft>=0.17,<1
+flash-attn>=2.7,<3
+safetensors>=0.5,<1
+numpy>=1.26,<3
+

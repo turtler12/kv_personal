@@ -1,0 +1,29 @@
+{
+  "schema": "qwen-lora-warmstart-experiment.v1",
+  "seed": 20261109,
+  "models": {
+    "source": {
+      "id": "SET_TO_PINNED_QWEN3_5_4B_ID_OR_LOCAL_SNAPSHOT",
+      "revision": "REQUIRED_IMMUTABLE_COMMIT"
+    },
+    "target": {
+      "id": "SET_TO_PINNED_QWEN3_8_27B_ID_OR_LOCAL_SNAPSHOT",
+      "revision": "REQUIRED_IMMUTABLE_COMMIT"
+    }
+  },
+  "data": {"train_size": 2048, "heldout_size": 512},
+  "lora": {
+    "rank": 16,
+    "alpha": 32,
+    "dropout": 0.0,
+    "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"],
+    "epochs": 3.0,
+    "learning_rate": 0.0002,
+    "micro_batch_per_gpu": 1,
+    "gradient_accumulation": 16,
+    "world_size": 2
+  },
+  "mapper": {"rank": 64, "prefix_tokens": 8, "steps": 500, "learning_rate": 0.0001},
+  "evaluation": {"decoding": "greedy", "temperature": 0.0, "max_new_tokens": 20, "metric": "strict_exact_match"}
+}
+
