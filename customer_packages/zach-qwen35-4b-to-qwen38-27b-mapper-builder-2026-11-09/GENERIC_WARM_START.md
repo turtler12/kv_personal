@@ -88,7 +88,7 @@ Set the `SLOTMAP_DIR`, `SLOTMAP_FILENAME`, `TASK_JSON_DIR`, `TASK_JSON_FILENAME`
 
 ## Frozen task JSON minimum
 
-For the recommended `marker` recipe, the task file must contain `docs`, plus non-empty `train` and `val` item arrays. An optional `stage1_docs` array may provide a different stage-1 document set. Each document needs `doc_id`, `context`, and a `split` of `train` or `val`. Each item needs `id`, `doc_id`, `question`, and an exact `A` or `B` answer; `doc_id` must reference `docs`. The wrapper validates this boundary and derives exact counts before the generic engine plans the run. Benchmark-specific recipes additionally require the fields expected by their vendored prompt template.
+For the recommended `marker` recipe, set the top-level `bench` field to `marker`. The task file must contain `docs`, plus non-empty `train` and `val` item arrays. An optional `stage1_docs` array may provide a different stage-1 document set. Each document needs `doc_id`, `context`, and a `split` of `train` or `val`. Each item needs `id`, `doc_id`, `question`, and an exact `A` or `B` answer; `doc_id` must reference `docs`. The wrapper validates this boundary and derives exact counts before the generic engine plans the run. Benchmark-specific recipes additionally require the fields expected by their vendored prompt template and may set `bench` to their taskdata filename stem.
 
 ## How long it takes
 

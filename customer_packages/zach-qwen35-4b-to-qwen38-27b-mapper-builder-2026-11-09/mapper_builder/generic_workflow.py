@@ -298,7 +298,10 @@ def prepare(args: argparse.Namespace, environ: Mapping[str, str] | None = None) 
         effective_batch=args.effective_batch,
     )
 
-    task_destination = hot / "data" / "eval-raw" / "taskdata" / f"{task_bench}-v1.json"
+    task_data_name = task_data.get("bench", task_bench)
+    if not isinstance(task_data_name, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+", task_data_name):
+        raise ValueError("task JSON bench must be a safe non-empty taskdata name when present")
+    task_destination = hot / "data" / "eval-raw" / "taskdata" / f"{task_data_name}-v1.json"
     task_destination.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(args.task_json.resolve(), task_destination)
 

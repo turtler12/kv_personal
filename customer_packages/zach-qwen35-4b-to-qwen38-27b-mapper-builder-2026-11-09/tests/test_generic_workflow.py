@@ -200,12 +200,24 @@ def test_marker_recipe_rejects_non_binary_answer(tmp_path):
 def test_marker_recipe_is_added_and_uses_internal_bench_name(tmp_path):
     ns = namespace(tmp_path)
     ns.task_name = "marker"
+    data = json.loads(ns.task_json.read_text())
+    data["bench"] = "marker"
+    ns.task_json.write_text(json.dumps(data))
     prepared = prepare(ns, environ={})
-    assert prepared.installed_task_json.name == "marker_routing-v1.json"
+    assert prepared.installed_task_json.name == "marker-v1.json"
     recipes = (prepared.configs / "recipes.toml").read_text()
     assert 'tasks = ["deveval", "marker"]' in recipes
     assert 'maps = ["task_marker"]' in prepared.pipeline.read_text()
     assert 'evals = ["marker@off"]' in prepared.pipeline.read_text()
+
+
+def test_taskdata_bench_name_rejects_path_traversal(tmp_path):
+    ns = namespace(tmp_path)
+    data = json.loads(ns.task_json.read_text())
+    data["bench"] = "../private"
+    ns.task_json.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="safe non-empty taskdata name"):
+        prepare(ns, environ={})
 
 
 def test_rejects_task_item_with_unknown_document(tmp_path):
