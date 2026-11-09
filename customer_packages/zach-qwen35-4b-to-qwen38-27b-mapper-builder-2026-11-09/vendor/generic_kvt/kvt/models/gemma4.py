@@ -12,7 +12,7 @@ import functools
 import logging
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import nullcontext
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, ClassVar, Literal
 
 import torch
@@ -216,7 +216,7 @@ class Gemma4ShardPlan(ShardPlan):
 
     n_kv_g: int = 0
     head_dim_g: int = 0
-    kv_g: slice = slice(0, 0)
+    kv_g: slice = field(default_factory=lambda: slice(0, 0))
 
     def slot_plan(self, name: str) -> ShardPlan | None:
         """Head geometry of slot ``name`` as a plain :class:`ShardPlan`; None for replicated source features."""
