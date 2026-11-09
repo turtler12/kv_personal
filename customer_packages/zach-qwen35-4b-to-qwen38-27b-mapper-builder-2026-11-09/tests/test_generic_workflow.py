@@ -114,7 +114,7 @@ def test_prepare_materialized_target_task_and_stage1_override(tmp_path):
     assert prepared.env["KVT_STAGE1_MAP_OVERRIDE_DIGEST"] == INITIALIZER_DIGEST
     assert prepared.command[-2:] == ("--only", "fit")
     assert 'maps = ["task_deveval"]' in prepared.pipeline.read_text()
-    assert "evals = []" in prepared.pipeline.read_text()
+    assert 'evals = ["deveval@on"]' in prepared.pipeline.read_text()
     model = (prepared.configs / "models" / "qwen3.8-27b.toml").read_text()
     assert str(ns.target_checkpoint.resolve()) in model
     patched_dag = (prepared.engine_root / "kvt" / "pipeline" / "dag.py").read_text()
@@ -142,6 +142,8 @@ def test_generated_plan_has_fit_and_no_stats(tmp_path):
     output = verify_plan(prepared, gpus="2x80", runner=runner)
     assert "fit-" in output
     assert "--plan" in calls[0][0]
+    only = calls[0][0].index("--only")
+    assert calls[0][0][only:only + 2] == ("--only", "fit")
     assert calls[0][1]["env"]["KVT_STAGE1_MAP_OVERRIDE_DIGEST"] == INITIALIZER_DIGEST
 
 
