@@ -13,7 +13,7 @@ Run commands from this package directory.
 
 ```bash
 cp .env.example .env
-# Edit TARGET_CHECKPOINT, OUTPUT_DIR, and HF_CACHE_DIR.
+# Edit TARGET_CHECKPOINT, CANONICAL_TOKENIZER_DIR, OUTPUT_DIR, and HF_CACHE_DIR.
 ./scripts/smoke_preflight.sh
 ```
 
@@ -48,6 +48,12 @@ Set `ADAPTER_DIR` to a PEFT LoRA directory and keep `TARGET_CHECKPOINT` pointed 
 
 ```bash
 docker compose --profile adapter run --rm stage1-with-adapter
+```
+
+For the best mapper for that LoRA, run the full two-GPU stage 2 path:
+
+```bash
+docker compose --profile adapter-production run --rm production-with-adapter
 ```
 
 All model mounts are read-only. Only generated mapper artifacts and reports are written to `OUTPUT_DIR`.
