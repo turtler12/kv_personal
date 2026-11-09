@@ -1,0 +1,3 @@
+# Qwen3.5-4B -> Qwen3.8-27B  (n=100)
+eval,name,arm,role,label,n,N,mean,lo,hi,status,color,edge,hatch,lenient,flags
+humaneval@off,HumanEval (code),map:sup1k_s2_tok@qwen3.5-4b__qwen3.8-27b,map,map sup1k_s2_tok,100,100,0.9,0.84,0.95,ok,#8cc0dc,#0072B2,,,

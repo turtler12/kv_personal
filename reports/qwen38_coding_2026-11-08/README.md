@@ -24,6 +24,14 @@ Run date: 2026-11-08 PST (2026-11-09 UTC)
 
 HumanEval was selected because it had the largest mapped-versus-source gain in the pilot.
 
+## HumanEval n=100 results
+
+| source | mapped | receiver | mapped-source | mapped/receiver |
+|---:|---:|---:|---:|---:|
+| 0.7700 | 0.9000 | 0.9600 | +0.1300 | 93.8% |
+
+The exact mapped-cache arm improves pass@1 by 13 percentage points over the 4B source model and retains 93.8% of the native 27B receiver score. Generation resumed from checkpoints and completed with tensor parallelism across two H100s. Tensor parallel degree is a speed-only setting and does not alter artifact keys.
+
 ## Reproduction artifacts
 
 - `pilot20/manifest.json`: exact generated campaign commands and configuration
@@ -31,6 +39,8 @@ HumanEval was selected because it had the largest mapped-versus-source gain in t
 - `pilot20/*-screen.csv`: tabular plot outputs for each arm
 - `pilot20/summary.json` and `summary.md`: deterministic selection summary
 - `humaneval100/manifest.json`: exact n=100 expansion configuration
+- `humaneval100/summary.json` and `summary.md`: n=100 score summary
+- `humaneval100/*-screen.json` and `*-screen.csv`: machine-readable n=100 outputs
 
 ## CowBench status
 

@@ -1,0 +1,97 @@
+{
+ "anchors": [],
+ "footer": [
+  "map sup1k_s2_tok: backend hf; GPU NVIDIA H100 80GB HBM3; tf 5.20.1; torch 2.9.1+cu128; commit unknown",
+  "scorers: humaneval@v1 (harness lock -)"
+ ],
+ "groups": [
+  {
+   "N": 100,
+   "bars": [
+    {
+     "arm": "map:sup1k_s2_tok@qwen3.5-4b__qwen3.8-27b",
+     "by_length": {},
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "unknown"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "68-209-74-213"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "flags": [],
+     "have": 100,
+     "label": "map sup1k_s2_tok",
+     "lenient": null,
+     "notes": [],
+     "pair": "qwen3.5-4b__qwen3.8-27b",
+     "result_key": "c8ed1d45e134e9ad",
+     "retry_pending": 0,
+     "role": "map",
+     "stat": {
+      "clusters": 100,
+      "hi": 0.95,
+      "items_sha": "63b8af53c80a5a35",
+      "lo": 0.84,
+      "mean": 0.9,
+      "n": 100,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": 32768,
+     "want": 100
+    }
+   ],
+   "beyond": 0,
+   "buckets": {},
+   "chance": null,
+   "clusters": 100,
+   "dataset": "humaneval",
+   "detail": "n=100",
+   "eval": "humaneval@off",
+   "harness_lock": null,
+   "label": "HumanEval (code)",
+   "n": 100,
+   "output": "long",
+   "over_prefill": 0,
+   "qonly": [],
+   "reasoning": false,
+   "refused": null,
+   "scorer": "humaneval@v1",
+   "screen": false,
+   "section": "short context",
+   "window": 262144
+  }
+ ],
+ "inputs_sha": "a0318f3d6e857330",
+ "omitted": [],
+ "phase": "screen",
+ "plan_deps": "4368a5be2ce1cc18",
+ "plot": "coding-s00-mapped",
+ "stats": {
+  "anchor_min_evals": 3,
+  "boot_seed": 0,
+  "ci": "percentile95",
+  "cluster_by": "doc",
+  "gap_require_positive": false,
+  "gap_require_sig": false,
+  "n_boot": 10000,
+  "require_retry_complete": false
+ },
+ "title": "Qwen3.5-4B -> Qwen3.8-27B  (n=100)",
+ "warnings": []
+}

@@ -1,0 +1,21 @@
+{
+  "benchmarks": [
+    {
+      "eval": "humaneval@off",
+      "mapped": 0.9,
+      "mapped_retention_vs_receiver": 0.9375000000000001,
+      "mapped_vs_source_gain": 0.13,
+      "receiver": 0.96,
+      "source": 0.77
+    }
+  ],
+  "format": "qwen35-4b-qwen38-27b-coding-campaign-v1",
+  "selected": {
+    "eval": "humaneval@off",
+    "mapped": 0.9,
+    "mapped_retention_vs_receiver": 0.9375000000000001,
+    "mapped_vs_source_gain": 0.13,
+    "receiver": 0.96,
+    "source": 0.77
+  }
+}
