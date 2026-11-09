@@ -304,6 +304,8 @@ def prepare(args: argparse.Namespace, environ: Mapping[str, str] | None = None) 
     task_destination = hot / "data" / "eval-raw" / "taskdata" / f"{task_data_name}-v1.json"
     task_destination.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(args.task_json.resolve(), task_destination)
+    if task_bench != task_data_name:
+        shutil.copyfile(args.task_json.resolve(), task_destination.with_name(f"{task_bench}-v1.json"))
 
     pipeline = run_root / "customer-stage2.toml"
     selection_mode = "off" if args.task_name == "marker" else "on"
