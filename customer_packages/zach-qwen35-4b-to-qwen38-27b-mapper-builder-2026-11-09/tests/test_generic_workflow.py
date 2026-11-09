@@ -205,6 +205,7 @@ def test_marker_recipe_is_added_and_uses_internal_bench_name(tmp_path):
     recipes = (prepared.configs / "recipes.toml").read_text()
     assert 'tasks = ["deveval", "marker"]' in recipes
     assert 'maps = ["task_marker"]' in prepared.pipeline.read_text()
+    assert 'evals = ["marker@off"]' in prepared.pipeline.read_text()
 
 
 def test_rejects_task_item_with_unknown_document(tmp_path):
