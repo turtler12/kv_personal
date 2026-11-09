@@ -174,6 +174,8 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     # ---- scoring
     "kvt/scoring/qmsum_judge.py::SUPPORT_PROMPT": (
         "definition", "judge prompt of the scorer version; its sha is recorded as prompt_sha in each score header"),
+    "kvt/scoring/cowtext_judge.py::RUBRIC_PROMPT": (
+        "definition", "fixed proxy-judge rubric; its sha is recorded as prompt_sha in every CowText score"),
     "kvt/scoring/workers/math_verify_worker.py::OUTER_TIMEOUT_S": (
         "check", "standalone worker's copy of [scorers.math500].timeout_s; math500.py refuses a mismatch"),
     "kvt/scoring/bcb.py::N_TASKS": ("check", "row count of the pinned BigCodeBench parquet"),

@@ -1514,6 +1514,12 @@
    "globals": "52512d549d7b1f91",
    "protocol": "d12b657c00e6ada7"
   },
+  "cowtext@off": {
+   "bench": "cowtext",
+   "dataset": "cowtext",
+   "globals": "52512d549d7b1f91",
+   "protocol": "686045a38b5e41b3"
+  },
   "deveval@off": {
    "bench": "deveval",
    "dataset": "deveval",

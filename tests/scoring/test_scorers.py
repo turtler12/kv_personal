@@ -16,7 +16,7 @@ import pytest
 from kvt.config.load import load_evals, load_globals
 from kvt.evals.base import BenchItem
 from kvt.models.chat import FORMATS
-from kvt.scoring import bcb, deveval, letter, math500, qmsum_judge
+from kvt.scoring import bcb, cowtext_judge, deveval, letter, math500, qmsum_judge
 from kvt.scoring.base import SCORERS, register_scorer, score_file_name, scorer_fn
 from kvt.scoring.common import Reply, text_sha
 from kvt.scoring.harness import WORKERS_DIR, HarnessMismatch, deveval_extra, env_hash, lock
@@ -107,7 +107,7 @@ def test_deveval_lock_covers_pin_list_and_python(tmp_path: Path) -> None:
 
 
 def test_versions_are_registry_constants() -> None:
-    for mod in (letter, deveval, bcb, math500, qmsum_judge):
+    for mod in (letter, deveval, bcb, math500, qmsum_judge, cowtext_judge):
         assert mod.NAME in SCORERS and mod.VERSION == SCORERS[mod.NAME].version
         assert scorer_fn(mod.NAME) is mod.score
     with pytest.raises(ValueError):
@@ -319,6 +319,13 @@ class FakeClient:
         return self.answers[summary].pop(0)
 
 
+class FakeCowClient(FakeClient):
+    def ask(self, body, *, attempts):  # noqa: ANN001
+        self.bodies.append(body)
+        candidate = body["messages"][0]["content"].split("Candidate final visual state:\n", 1)[1]
+        return self.answers[candidate].pop(0)
+
+
 def test_qmsum_judge(tmp_path: Path) -> None:
     kf = tmp_path / "kf.json"
     facts = {"m#g0": ["A met B.", "They agreed."], "m#g1": ["X.", "Y.", "Z."], "m#g2": ["P.", "Q."],
@@ -350,6 +357,23 @@ def test_qmsum_served_drift(tmp_path: Path) -> None:
         list(qmsum_judge.score([row("m#g0", text="ans<|im_end|>")], {"m#g0": item("m#g0", "ref")}, harness=None,
                                reply=QWEN, client=client, keyfacts_path=kf, **SETTINGS("qmsum_judge"),
                                served_pin={"slug": "g-2.5-0619", "provider": "Google", "quantization": "unknown"}))
+
+
+def test_cowtext_fixed_rubric_judge() -> None:
+    assert [cowtext_judge.parse_grade(x) for x in ("0", "```text\n0.5\n```", "1", "score: 1", "0.50")] == [
+        0.0, 0.5, 1.0, None, None]
+    rows = [row("a", text="cube moved<|im_end|>"), row("b", text="partial<|im_end|>"),
+            row("c", text="loop", looped=True), row("d", text="bad judge<|im_end|>")]
+    items = {key: item(key, gold="The cube is on the right.") for key in "abcd"}
+    client = FakeCowClient({"cube moved": [_Reply("1")], "partial": [_Reply("no"), _Reply("0.5")],
+                            "bad judge": [_Reply("unknown")] * int(SETTINGS("cowtext_judge")["attempts"])})
+    got = {s.id: s for s in cowtext_judge.score(rows, items, harness=None, reply=QWEN, client=client,
+                                                sleep=lambda s: None, **SETTINGS("cowtext_judge"))}
+    assert set(got) == {"a", "b", "c"}
+    assert got["a"].score == 1.0 and got["b"].score == 0.5 and got["c"].score == 0.0
+    assert got["b"].detail["attempts"] == 2 and got["c"].detail["zero_reason"] == "looped"
+    assert got["a"].detail["proxy"] == "text-not-official-media-cow-bench"
+    assert all("seed" not in body and body["max_tokens"] == 64 for body in client.bodies)
 
 
 def test_reply_of_header_uses_decoding_model_and_eval() -> None:

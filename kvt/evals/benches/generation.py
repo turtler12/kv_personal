@@ -16,7 +16,7 @@ from kvt.evals.benches.core import BenchBase, Record, salted_sha
 if TYPE_CHECKING:
     from kvt.config.schema import GlobalsConfig
 
-__all__ = ["BcbBench", "CodeGenBench", "DevEvalBench", "QmsumBench"]
+__all__ = ["BcbBench", "CodeGenBench", "CowTextBench", "DevEvalBench", "QmsumBench"]
 
 QMSUM_DIR = "qmsum/83d7768c1f2b"
 QMSUM_FILES_DIGEST = "97041251e44ffbc6945786e2de48cd22bb3dd0b8ea591ed8d015fa199117634c"
@@ -99,6 +99,33 @@ class BcbBench(BenchBase):
             return {"complete_prompt": c[len(open_):-len(close)]}
 
         return _frozen_records("bcb/bcb-eval-v1.json", fields)
+
+
+@dataclass
+class CowTextBench(BenchBase):
+    """Text proxy for CoW-Bench records, not the official generated-media CoW-Bench evaluation."""
+
+    def _load_eval(self, rules: GlobalsConfig) -> list[Record]:
+        data = sources.raw_json("cowtext/cowtext-eval-v1.json")
+        rows = data["items"] if isinstance(data, dict) else data
+        if not isinstance(rows, list):
+            raise ValueError("cowtext frozen JSON must be a list or an object with an items list")
+        required = ("category", "inputText", "inputImageDesc", "outputExpect")
+        out = []
+        for index, row in enumerate(rows):
+            if not isinstance(row, dict) or set(row) != set(required):
+                raise ValueError(f"cowtext row {index}: expected exactly {required}")
+            if not all(isinstance(row[key], str) for key in required):
+                raise ValueError(f"cowtext row {index}: fields must be strings")
+            values = {key: row[key].strip() for key in required}
+            if any(not values[key] for key in required):
+                raise ValueError(f"cowtext row {index}: fields must be non-empty strings")
+            digest = _sha(json.dumps(values, sort_keys=True, separators=(",", ":")).encode())[:16]
+            category = values["category"]
+            out.append(Record(id=f"cowtext:{index:04d}:{digest}", doc=f"category:{category}",
+                              fields=values, gold=values["outputExpect"],
+                              meta={"category": category, "proxy": "text-not-official-media-cow-bench"}))
+        return out
 
 
 @dataclass

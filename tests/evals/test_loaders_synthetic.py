@@ -14,7 +14,7 @@ from kvt.config.load import load_evals
 from kvt.evals import benches
 from kvt.evals.benches import generation, sources
 from kvt.evals.benches.core import BenchBase
-from kvt.evals.benches.generation import BcbBench, CodeGenBench, DevEvalBench, QmsumBench
+from kvt.evals.benches.generation import BcbBench, CodeGenBench, CowTextBench, DevEvalBench, QmsumBench
 from kvt.evals.benches.options import option_benches
 from kvt.evals.protocol import build_prompt
 from tests.fakes.fake_adapter import FakeConfig, fake_spec
@@ -84,6 +84,31 @@ def test_qmsum_loader(roots, monkeypatch):
         QmsumBench(name="qmsum", task="qmsum").items("eval", prompt=prompt, rules=RULES)
 
 
+def test_cowtext_loader_is_deterministic_text_proxy(roots):
+    rows = [{"category": "image-to-video", "inputText": " Move the red cube. ",
+             "inputImageDesc": " A red cube is left of a blue sphere. ",
+             "outputExpect": " The red cube is right of the sphere. "},
+            {"category": "text-to-image", "inputText": "Draw a green cup.",
+             "inputImageDesc": "No starting image.", "outputExpect": "A green cup is visible."}]
+    write_raw(roots, "cowtext/cowtext-eval-v1.json", rows)
+    prompt = load_evals().evals["cowtext@off"].prompt
+    items = CowTextBench(name="cowtext").items("eval", prompt=prompt, rules=RULES)
+    assert [item.id.split(":")[:2] for item in items] == [["cowtext", "0000"], ["cowtext", "0001"]]
+    assert items[0].context == ("Category: image-to-video\nInput text: Move the red cube.\n"
+                                "Input image description: A red cube is left of a blue sphere.")
+    assert items[0].question == ("Describe the expected final visual state concisely. Return only the final "
+                                 "visual-state text.")
+    assert items[0].gold == "The red cube is right of the sphere."
+    assert items[0].meta["proxy"] == "text-not-official-media-cow-bench"
+    assert benches.BENCHES["cowtext"].task_splits is False
+
+
+def test_cowtext_loader_rejects_non_frozen_schema(roots):
+    write_raw(roots, "cowtext/cowtext-eval-v1.json", [{"category": "x", "inputText": "y"}])
+    with pytest.raises(ValueError, match="expected exactly"):
+        CowTextBench(name="cowtext").items("eval", prompt=load_evals().evals["cowtext@off"].prompt, rules=RULES)
+
+
 @pytest.mark.parametrize(("name", "rows", "count_name", "ids", "salt"), [
     ("humaneval", [
         {"task_id": "HumanEval/2", "prompt": "def f(x):\n    ", "canonical_solution": "return x",
@@ -149,7 +174,7 @@ def test_registry_matches_config():
     names = set(benches.names())
     assert names == {"hellaswag", "piqa", "arc_challenge", "quality_d50q10", "contractnli_d50q10",
                      "bamboo_paperqa_16k", "longhealth_test", "longbench2", "zebralogic", "zebralogic_cot",
-                     "deveval", "qmsum", "math500", "bcb", "humaneval", "mbpp", "ruler", "ruler_gen",
+                     "deveval", "qmsum", "cowtext", "math500", "bcb", "humaneval", "mbpp", "ruler", "ruler_gen",
                      "ruler_vt", "mrcr", "locomo", "longreason", "gsminf", "docmath"}
     used = set()
     for spec in reg.evals.values():

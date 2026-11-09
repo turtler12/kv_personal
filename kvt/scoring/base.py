@@ -40,6 +40,9 @@ SCORERS: dict[str, ScorerInfo] = {s.name: s for s in (
     # QMSum key-fact recall judged by the pinned Gemini endpoint.
     ScorerInfo("qmsum_judge", "kvt.scoring.qmsum_judge", "v1", "qmsum-score-v1", harness=False,
                endpoint="qmsum-judge-gemini-2.5-flash"),
+    # Text-proxy visual-state match, not the official generated-media CoW-Bench evaluator.
+    ScorerInfo("cowtext_judge", "kvt.scoring.cowtext_judge", "v1", None, harness=False,
+               endpoint="qmsum-judge-gemini-2.5-flash"),
     # RULER string match (all / part) and OpenAI MRCR SequenceMatcher grade.
     ScorerInfo("ruler", "kvt.scoring.ruler", "v1", None, harness=False, endpoint=None),
     ScorerInfo("mrcr", "kvt.scoring.mrcr", "v1", None, harness=False, endpoint=None),

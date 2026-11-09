@@ -74,6 +74,23 @@ budget_retry = 8192
 budget_first = 512
 n = 1280
 
+# Custom text proxy over CoW-Bench-style records. This is not official media CoW-Bench.
+[cowtext]
+modes = ["off"]
+input = "short"
+output = "short"
+bench = "cowtext"
+n = 100
+scorer = "cowtext_judge"
+task_splits = false
+label = "CowText (visual-state text proxy)"
+[cowtext.prompt]
+context = "Category: {category}\nInput text: {inputText}\nInput image description: {inputImageDesc}"
+question = "Describe the expected final visual state concisely. Return only the final visual-state text."
+[cowtext.off]
+budget_first = 256
+budget_retry = 512
+
 [math500]
 modes = ["off", "on"]
 input = "short"

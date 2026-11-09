@@ -160,3 +160,7 @@ timeout_s = 60
 max_tokens = 4096
 attempts = 6
 sampling = "provider_default"       # no sampling parameters sent
+[scorers.cowtext_judge]
+max_tokens = 64
+attempts = 6
+sampling = "provider_default"       # fixed-rubric Gemini judge, no sampling parameters sent

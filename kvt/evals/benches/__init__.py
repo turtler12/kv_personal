@@ -7,7 +7,7 @@ A new bench = a loader + one entry here; its prompt templates live in ``configs/
 from __future__ import annotations
 
 from kvt.evals.benches.core import BenchBase
-from kvt.evals.benches.generation import BcbBench, CodeGenBench, DevEvalBench, QmsumBench
+from kvt.evals.benches.generation import BcbBench, CodeGenBench, CowTextBench, DevEvalBench, QmsumBench
 from kvt.evals.benches.locomo import LocomoBench
 from kvt.evals.benches.longctx import MrcrBench, RulerBench
 from kvt.evals.benches.options import option_benches
@@ -22,6 +22,7 @@ BENCHES: dict[str, BenchBase] = {b.name: b for b in (
     ZebraBench(name="zebralogic_cot", version="v2"),
     DevEvalBench(name="deveval", task="deveval", version="v2"),  # eval-deveval-v2, no length rule
     QmsumBench(name="qmsum", task="qmsum", version="v2"),
+    CowTextBench(name="cowtext"),  # text proxy, not official generated-media CoW-Bench
     Math500Bench(name="math500", task="math500"),
     BcbBench(name="bcb", task="bcb"),
     CodeGenBench(name="humaneval"),
