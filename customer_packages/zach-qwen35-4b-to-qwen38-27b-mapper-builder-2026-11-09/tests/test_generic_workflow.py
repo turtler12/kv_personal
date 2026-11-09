@@ -53,9 +53,14 @@ def engine(tmp_path: Path) -> Path:
     (methods / "_tasks.toml").write_text(
         "[deveval]\nbench = \"deveval_source\"\ndocs_train = 73\ndocs_select = 9\n"
         "items_train = 195\nitems_heldout = 26\ntrace_tokens = 1024\n"
+        "[marker]\nbench = \"marker_routing\"\ndocs_train = 64\ndocs_select = 32\n"
+        "items_train = 64\nitems_heldout = 32\ntrace_tokens = 8\n"
     )
     (methods / "kvlingo-task.toml").write_text(
         "[stage2.optim]\nsteps = 160\nwarmup_steps = 8\n"
+    )
+    (root / "configs" / "recipes.toml").write_text(
+        '[maps."task_{task}"]\npreset = "kvlingo-task"\ntasks = ["deveval"]\n'
     )
     workflow.ENGINE_SHA256.clear()
     workflow.ENGINE_SHA256.update({
@@ -190,6 +195,16 @@ def test_marker_recipe_rejects_non_binary_answer(tmp_path):
     ns.task_json.write_text(json.dumps(data))
     with pytest.raises(ValueError, match="exactly 'A' or 'B'"):
         prepare(ns, environ={})
+
+
+def test_marker_recipe_is_added_and_uses_internal_bench_name(tmp_path):
+    ns = namespace(tmp_path)
+    ns.task_name = "marker"
+    prepared = prepare(ns, environ={})
+    assert prepared.installed_task_json.name == "marker_routing-v1.json"
+    recipes = (prepared.configs / "recipes.toml").read_text()
+    assert 'tasks = ["deveval", "marker"]' in recipes
+    assert 'maps = ["task_marker"]' in prepared.pipeline.read_text()
 
 
 def test_rejects_task_item_with_unknown_document(tmp_path):

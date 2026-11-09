@@ -185,14 +185,14 @@ def _task_profile(data: Mapping[str, object]) -> dict[str, int]:
     }
 
 
-def _patch_toml_section(path: Path, section: str, values: Mapping[str, int | str]) -> None:
+def _patch_toml_section(path: Path, section: str, values: Mapping[str, int | str | list[str]]) -> None:
     text = path.read_text()
     match = re.search(rf"(?ms)^\[{re.escape(section)}\]\n(?P<body>.*?)(?=^\[|\Z)", text)
     if match is None:
         raise ValueError(f"generic config {path} has no [{section}] section")
     body = match.group("body")
     for key, value in values.items():
-        encoded = json.dumps(value) if isinstance(value, str) else str(value)
+        encoded = json.dumps(value) if isinstance(value, (str, list)) else str(value)
         pattern = re.compile(rf"(?m)^(\s*{re.escape(key)}\s*=\s*).*$")
         body, count = pattern.subn(lambda m: f"{m.group(1)}{encoded}", body, count=1)
         if count == 0:
@@ -238,6 +238,13 @@ def _prepare_configs(
         task_name,
         {**task_profile, "trace_tokens": trace_tokens},
     )
+    recipes = destination / "recipes.toml"
+    recipe_table = tomllib.loads(recipes.read_text()).get("maps", {}).get("task_{task}")
+    if not isinstance(recipe_table, dict) or not isinstance(recipe_table.get("tasks"), list):
+        raise ValueError("generic recipes.toml has no task map template")
+    recipe_tasks = [str(name) for name in recipe_table["tasks"]]
+    if task_name not in recipe_tasks:
+        _patch_toml_section(recipes, 'maps."task_{task}"', {"tasks": [*recipe_tasks, task_name]})
     _patch_toml_section(
         destination / "methods" / "kvlingo-task.toml",
         "stage2.optim",
