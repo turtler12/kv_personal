@@ -3,6 +3,8 @@ think = ["off"]
 pass = "screen"
 screen_n = 257
 allow_paid = true
+retries = 4
+retry_backoff_s = [0, 0, 0, 0]
 
 [speed]
 tensor_parallel = 2
