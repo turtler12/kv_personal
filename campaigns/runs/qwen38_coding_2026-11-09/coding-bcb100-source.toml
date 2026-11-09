@@ -1,0 +1,16 @@
+evals = ["bcb@off"]
+think = ["off"]
+pass = "screen"
+screen_n = 100
+allow_paid = true
+
+[[jobs]]
+pair = "qwen3.5-4b__qwen3.8-27b"
+maps = ["sup1k_s2_tok"]
+arms = ["native:source"]
+n_all = 100
+
+[[plots]]
+name = "coding-bcb100-source"
+pairs = ["qwen3.5-4b__qwen3.8-27b"]
+arms = ["natives", "generic"]

@@ -1,0 +1,16 @@
+evals = ["mbpp@off"]
+think = ["off"]
+pass = "screen"
+screen_n = 257
+allow_paid = true
+
+[[jobs]]
+pair = "qwen3.5-4b__qwen3.8-27b"
+maps = ["sup1k_s2_tok"]
+arms = ["native:receiver"]
+n_all = 257
+
+[[plots]]
+name = "coding-mbpp257-receiver"
+pairs = ["qwen3.5-4b__qwen3.8-27b"]
+arms = ["natives", "generic"]
