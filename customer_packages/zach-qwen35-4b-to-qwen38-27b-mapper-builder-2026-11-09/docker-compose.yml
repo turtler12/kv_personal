@@ -57,9 +57,9 @@ services:
       - --initializer
       - /inputs/slotmap/${SLOTMAP_FILENAME:-map.safetensors}
       - --task-json
-      - /inputs/task/${TASK_JSON_FILENAME:-deveval-v1.json}
+      - /inputs/task/${TASK_JSON_FILENAME:-marker-v1.json}
       - --task-name
-      - ${TASK_NAME:-deveval}
+      - ${TASK_NAME:-marker}
       - --output-dir
       - /outputs
       - --hot-root
