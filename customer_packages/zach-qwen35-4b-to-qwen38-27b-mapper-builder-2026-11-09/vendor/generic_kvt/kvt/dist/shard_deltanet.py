@@ -49,8 +49,8 @@ class HybridShardPlan(ShardPlan):
     n_v: int = 0
     k_dim: int = 0
     v_dim: int = 0
-    k: slice = slice(0, 0)
-    v: slice = slice(0, 0)
+    k: slice = field(default_factory=lambda: slice(0, 0))
+    v: slice = field(default_factory=lambda: slice(0, 0))
     index_cuts: dict[str, tuple[int, Tensor]] = field(default_factory=dict)
 
     @property
