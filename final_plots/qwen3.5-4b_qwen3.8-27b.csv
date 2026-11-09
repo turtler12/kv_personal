@@ -1,4 +1,4 @@
-# Qwen3.5-4B -> Qwen3.8-27B  (n=100)
+# Qwen3.5-4B -> Qwen3.8-27B  (n=100 except MBPP n=257)
 eval,name,arm,role,label,n,N,mean,lo,hi,status,color,edge,hatch,lenient
 arc_chat@off,ARC-Challenge (chat),native:qwen3.5-4b,source,source native,100,100,0.68,0.59,0.77,ok,white,black,,
 arc_chat@off,ARC-Challenge (chat),map:sup1k_s2_tok@qwen3.5-4b__qwen3.8-27b,map,map sup1k_s2_tok,100,100,0.94,0.89,0.98,ok,#8cc0dc,#0072B2,,
@@ -18,6 +18,12 @@ deveval@off,DevEval (code),qonly:qwen3.8-27b,qonly,receiver no-context,100,100,0
 humaneval@off,HumanEval (code),native:qwen3.5-4b,source,source native,100,100,0.77,0.69,0.85,ok,white,black,,
 humaneval@off,HumanEval (code),map:sup1k_s2_tok@qwen3.5-4b__qwen3.8-27b,map,map sup1k_s2_tok,100,100,0.9,0.84,0.95,ok,#8cc0dc,#0072B2,,
 humaneval@off,HumanEval (code),native:qwen3.8-27b,receiver,receiver native,100,100,0.96,0.92,0.99,ok,#0072B2,#0072B2,,
+mbpp@off,MBPP (code),native:qwen3.5-4b,source,source native,257,257,0.7821011673151751,0.7315175097276264,0.8326848249027238,ok,white,black,,
+mbpp@off,MBPP (code),map:sup1k_s2_tok@qwen3.5-4b__qwen3.8-27b,map,map sup1k_s2_tok,257,257,0.8249027237354085,0.7782101167315175,0.8715953307392996,ok,#8cc0dc,#0072B2,,
+mbpp@off,MBPP (code),native:qwen3.8-27b,receiver,receiver native,257,257,0.8715953307392996,0.8287937743190662,0.9105058365758755,ok,#0072B2,#0072B2,,
+bcb@off,BigCodeBench (code),native:qwen3.5-4b,source,source native,100,100,0.44,0.3402061855670103,0.532608695652174,ok,white,black,,
+bcb@off,BigCodeBench (code),map:sup1k_s2_tok@qwen3.5-4b__qwen3.8-27b,map,map sup1k_s2_tok,100,100,0.55,0.44565217391304346,0.6470588235294118,ok,#8cc0dc,#0072B2,,
+bcb@off,BigCodeBench (code),native:qwen3.8-27b,receiver,receiver native,100,100,0.6,0.5,0.6923076923076923,ok,#0072B2,#0072B2,,
 cowtext@off,CoW-Bench (text proxy),native:qwen3.5-4b,source,source native,100,100,0.7,0.5769230769230769,0.8210526315789474,ok,white,black,,
 cowtext@off,CoW-Bench (text proxy),map:sup1k_s2_tok@qwen3.5-4b__qwen3.8-27b,map,map sup1k_s2_tok,100,100,0.475,0.38495575221238937,0.5701857585139317,ok,#8cc0dc,#0072B2,,
 cowtext@off,CoW-Bench (text proxy),native:qwen3.8-27b,receiver,receiver native,100,100,0.545,0.42574257425742573,0.6616198752228164,ok,#0072B2,#0072B2,,

@@ -1,0 +1,99 @@
+{
+ "anchors": [],
+ "footer": [
+  "receiver native: backend openrouter:qwen3.8-27b-deepinfra-bf16; GPU cpu; tf 5.20.1; torch 2.9.1+cu128; commit unknown; served qwen/qwen3.8-27b/DeepInfra/bf16",
+  "scorers: bcb@v1 (harness lock 31ee2bc7f098)"
+ ],
+ "groups": [
+  {
+   "N": 100,
+   "bars": [
+    {
+     "arm": "native:qwen3.8-27b",
+     "by_length": {},
+     "diffs": {},
+     "env": {
+      "backend": [
+       "openrouter:qwen3.8-27b-deepinfra-bf16"
+      ],
+      "code_commit": [
+       "unknown"
+      ],
+      "gpu": [
+       "cpu"
+      ],
+      "host": [
+       "68-209-74-213"
+      ],
+      "served": [
+       "qwen/qwen3.8-27b/DeepInfra/bf16"
+      ],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "flags": [],
+     "have": 100,
+     "label": "receiver native",
+     "lenient": null,
+     "notes": [],
+     "pair": "qwen3.5-4b__qwen3.8-27b",
+     "result_key": "72720dae50ee68fa",
+     "retry_pending": 0,
+     "role": "receiver",
+     "stat": {
+      "clusters": 53,
+      "hi": 0.6923076923076923,
+      "items_sha": "4360fa11ce746a1b",
+      "lo": 0.5,
+      "mean": 0.6,
+      "n": 100,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": null,
+     "want": 100
+    }
+   ],
+   "beyond": 0,
+   "buckets": {},
+   "chance": null,
+   "clusters": 53,
+   "dataset": "bcb",
+   "detail": "n=100",
+   "eval": "bcb@off",
+   "harness_lock": "31ee2bc7f098",
+   "label": "BigCodeBench (code)",
+   "n": 100,
+   "output": "long",
+   "over_prefill": 0,
+   "qonly": [],
+   "reasoning": false,
+   "refused": null,
+   "scorer": "bcb@v1",
+   "screen": false,
+   "section": "short context",
+   "window": 262144
+  }
+ ],
+ "inputs_sha": "202f2a027826b616",
+ "omitted": [],
+ "phase": "screen",
+ "plan_deps": "9cd239d8c0b274e3",
+ "plot": "coding-bcb100-receiver",
+ "stats": {
+  "anchor_min_evals": 3,
+  "boot_seed": 0,
+  "ci": "percentile95",
+  "cluster_by": "doc",
+  "gap_require_positive": false,
+  "gap_require_sig": false,
+  "n_boot": 10000,
+  "require_retry_complete": false
+ },
+ "title": "Qwen3.5-4B -> Qwen3.8-27B  (n=100)",
+ "warnings": []
+}

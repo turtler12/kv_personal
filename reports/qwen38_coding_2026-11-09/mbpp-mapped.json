@@ -1,0 +1,97 @@
+{
+ "anchors": [],
+ "footer": [
+  "map sup1k_s2_tok: backend hf; GPU NVIDIA H100 80GB HBM3; tf 5.20.2; torch 2.9.1+cu128; commit unknown",
+  "scorers: mbpp@v1 (harness lock -)"
+ ],
+ "groups": [
+  {
+   "N": 257,
+   "bars": [
+    {
+     "arm": "map:sup1k_s2_tok@qwen3.5-4b__qwen3.8-27b",
+     "by_length": {},
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "unknown"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "192-222-53-65"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.2"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "flags": [],
+     "have": 257,
+     "label": "map sup1k_s2_tok",
+     "lenient": null,
+     "notes": [],
+     "pair": "qwen3.5-4b__qwen3.8-27b",
+     "result_key": "f5a734156b596595",
+     "retry_pending": 0,
+     "role": "map",
+     "stat": {
+      "clusters": 257,
+      "hi": 0.8715953307392996,
+      "items_sha": "315e797ed9bab347",
+      "lo": 0.7782101167315175,
+      "mean": 0.8249027237354085,
+      "n": 257,
+      "sig": true
+     },
+     "status": "ok",
+     "trained": 32768,
+     "want": 257
+    }
+   ],
+   "beyond": 0,
+   "buckets": {},
+   "chance": null,
+   "clusters": 257,
+   "dataset": "mbpp",
+   "detail": "n=257",
+   "eval": "mbpp@off",
+   "harness_lock": null,
+   "label": "MBPP sanitized (code)",
+   "n": 257,
+   "output": "long",
+   "over_prefill": 0,
+   "qonly": [],
+   "reasoning": false,
+   "refused": null,
+   "scorer": "mbpp@v1",
+   "screen": false,
+   "section": "short context",
+   "window": 262144
+  }
+ ],
+ "inputs_sha": "eb7e06c34ad729d8",
+ "omitted": [],
+ "phase": "screen",
+ "plan_deps": "5f20726de49735d2",
+ "plot": "coding-mbpp257-mapped",
+ "stats": {
+  "anchor_min_evals": 3,
+  "boot_seed": 0,
+  "ci": "percentile95",
+  "cluster_by": "doc",
+  "gap_require_positive": false,
+  "gap_require_sig": false,
+  "n_boot": 10000,
+  "require_retry_complete": false
+ },
+ "title": "Qwen3.5-4B -> Qwen3.8-27B  (n=257)",
+ "warnings": []
+}
