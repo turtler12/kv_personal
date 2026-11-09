@@ -11,6 +11,7 @@ x-builder-common: &builder-common
     TRANSFORMERS_OFFLINE: ${TRANSFORMERS_OFFLINE:-0}
   volumes:
     - ${TARGET_CHECKPOINT:?Set TARGET_CHECKPOINT in .env}:/models/target:ro
+    - ${CANONICAL_TOKENIZER_DIR:?Set CANONICAL_TOKENIZER_DIR in .env}:/models/canonical-tokenizer:ro
     - ${OUTPUT_DIR:-./outputs}:/outputs:rw
     - ${HF_CACHE_DIR:-./hf-cache}:/cache/huggingface:rw
   security_opt:
@@ -29,6 +30,8 @@ services:
       - /opt/kv_cache
       - --target-checkpoint
       - /models/target
+      - --canonical-tokenizer-dir
+      - /models/canonical-tokenizer
       - --output-dir
       - /outputs
       - preflight
@@ -41,6 +44,8 @@ services:
       - /opt/kv_cache
       - --target-checkpoint
       - /models/target
+      - --canonical-tokenizer-dir
+      - /models/canonical-tokenizer
       - --output-dir
       - /outputs
       - fit
@@ -67,6 +72,8 @@ services:
       - /opt/kv_cache
       - --target-checkpoint
       - /models/target
+      - --canonical-tokenizer-dir
+      - /models/canonical-tokenizer
       - --output-dir
       - /outputs
       - all
@@ -103,6 +110,7 @@ services:
     profiles: ["adapter"]
     volumes:
       - ${TARGET_CHECKPOINT:?Set TARGET_CHECKPOINT in .env}:/models/target:ro
+      - ${CANONICAL_TOKENIZER_DIR:?Set CANONICAL_TOKENIZER_DIR in .env}:/models/canonical-tokenizer:ro
       - ${ADAPTER_DIR:?Set ADAPTER_DIR in .env}:/models/adapter:ro
       - ${OUTPUT_DIR:-./outputs}:/outputs:rw
       - ${HF_CACHE_DIR:-./hf-cache}:/cache/huggingface:rw
@@ -111,6 +119,8 @@ services:
       - /opt/kv_cache
       - --target-checkpoint
       - /models/target
+      - --canonical-tokenizer-dir
+      - /models/canonical-tokenizer
       - --adapter
       - /models/adapter
       - --output-dir
@@ -127,4 +137,53 @@ services:
           devices:
             - driver: nvidia
               count: 1
+              capabilities: [gpu]
+
+  production-with-adapter:
+    <<: *builder-common
+    profiles: ["adapter-production"]
+    volumes:
+      - ${TARGET_CHECKPOINT:?Set TARGET_CHECKPOINT in .env}:/models/target:ro
+      - ${CANONICAL_TOKENIZER_DIR:?Set CANONICAL_TOKENIZER_DIR in .env}:/models/canonical-tokenizer:ro
+      - ${ADAPTER_DIR:?Set ADAPTER_DIR in .env}:/models/adapter:ro
+      - ${OUTPUT_DIR:-./outputs}:/outputs:rw
+      - ${HF_CACHE_DIR:-./hf-cache}:/cache/huggingface:rw
+    command:
+      - --repo-root
+      - /opt/kv_cache
+      - --target-checkpoint
+      - /models/target
+      - --adapter
+      - /models/adapter
+      - --canonical-tokenizer-dir
+      - /models/canonical-tokenizer
+      - --output-dir
+      - /outputs
+      - all
+      - --profile
+      - production
+      - --device
+      - cuda:0
+      - --stage2-source-device
+      - cuda:0
+      - --stage2-target-device
+      - cuda:1
+      - --source-device
+      - cuda:0
+      - --target-device
+      - cuda:1
+      - --band-width
+      - ${BAND_WIDTH:-2}
+      - --prompt
+      - ${VALIDATION_PROMPT:-Write one concise sentence explaining why cache transfer can reduce latency.}
+      - --native-tail
+      - ${NATIVE_TAIL:-2}
+      - --max-new-tokens
+      - ${MAX_NEW_TOKENS:-8}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 2
               capabilities: [gpu]

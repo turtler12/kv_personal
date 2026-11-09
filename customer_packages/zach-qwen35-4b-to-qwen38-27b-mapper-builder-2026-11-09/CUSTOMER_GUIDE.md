@@ -25,6 +25,8 @@ Supply both:
 
 The adapter is merged in memory for fitting. Neither the base checkpoint nor adapter is modified.
 
+Use `production-with-adapter` for the recommended two-GPU stage 1 + stage 2 + validation workflow. The one-GPU `stage1-with-adapter` profile is a faster preliminary gate, not the final quality path.
+
 ### Optional calibration token IDs
 
 The CLI's `--tokens-json` input is a JSON array, not JSONL. Each element is one list of integer token IDs. The number of rows must equal `--documents` and every row length must equal `--sequence-length`. See `examples/calibration-tokens.schema.json`. Token IDs must be prepared with the pinned source-compatible tokenizer and approved customer data handling procedures.
@@ -75,6 +77,7 @@ Global options must appear before the command name:
 qwen-mapper-builder \
   --repo-root /opt/kv_cache \
   --target-checkpoint /models/target \
+  --canonical-tokenizer-dir /models/canonical-tokenizer \
   --output-dir /outputs \
   fit \
   --profile standard \
@@ -89,6 +92,7 @@ For two-GPU fit plus validation:
 qwen-mapper-builder \
   --repo-root /opt/kv_cache \
   --target-checkpoint /models/target \
+  --canonical-tokenizer-dir /models/canonical-tokenizer \
   --output-dir /outputs \
   all \
   --profile production \
