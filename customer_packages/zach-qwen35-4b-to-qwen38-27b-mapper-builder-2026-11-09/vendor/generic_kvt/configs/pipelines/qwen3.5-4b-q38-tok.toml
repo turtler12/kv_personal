@@ -1,0 +1,14 @@
+# Qwen3.5-4B -> Qwen3.8-27B, canonical sup1k_s2_tok; screen9chat at n = 100 (n = 200 results of the raw-format suite stay on disk).
+evals = ["screen9chat"]
+think = ["off"]
+pass = "screen"
+allow_paid = true   # 27B natives on OpenRouter
+
+[[jobs]]
+pair = "qwen3.5-4b__qwen3.8-27b"
+maps = ["sup1k_s2_tok"]
+
+[[plots]]
+name = "qwen3.5-4b_qwen3.8-27b"
+pairs = ["qwen3.5-4b__qwen3.8-27b"]
+arms = ["natives", "generic", "qonly"]

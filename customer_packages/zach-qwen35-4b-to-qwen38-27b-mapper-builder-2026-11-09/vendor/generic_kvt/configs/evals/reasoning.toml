@@ -1,0 +1,47 @@
+# ZebraLogic: first 200 of 991 items, all grid sizes; on = thinking, off = visible CoT of a never-thinking receiver.
+
+extends = "_defaults"
+
+[zebralogic]
+input = "short"
+output = "long"
+bench = "zebralogic"
+modes = ["off", "on"]
+label = "ZebraLogic"
+chance = "none"
+n = 200
+split = "ctx"
+order = "bench"
+score_after_think = false
+data = ["eval-raw"]
+[zebralogic.prompt]
+context = "Solve the following logic puzzle.\n\n{puzzle}"
+question = "Question: {question}"
+strip_before_instruction = false
+
+[zebralogic.on]
+mode = "generate"
+format = "chat"
+sampling = "think"
+budget_first = 4096
+budget_retry = 8192
+scorer = "letter"
+task_splits = false             # the old task pool's grid sizes are in the eval now
+[zebralogic.on.prompt]
+chat_instruction = "\n\nAnswer with the letter of the correct option, in the form \"Answer: X\"."
+answer_pattern = 'Answer:\s*\**\s*\(?([A-J])\b'
+boxed_fallback = true
+
+[zebralogic.off]
+bench = "zebralogic_cot"
+mode = "generate"
+format = "chat"
+sampling = "think"              # visible CoT samples with the thinking profile
+budget_first = 4096
+budget_retry = 8192
+scorer = "letter"
+task_splits = false
+[zebralogic.off.prompt]
+answer_pattern = 'Answer:\s*\**\s*\(?([A-J])\b'
+boxed_fallback = true
+

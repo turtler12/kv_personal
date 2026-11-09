@@ -1,0 +1,29 @@
+# Qwen3.8-27B: the Qwen3.5-27B architecture (qwen3_5 adapter, text-only); answers/natives on OpenRouter bf16.
+label = "Qwen3.8-27B"
+# OpenRouter endpoint (DeepInfra bf16, configs/openrouter.toml): backends "auto" runs answers + natives there.
+openrouter = "qwen3.8-27b-deepinfra-bf16"
+hf_id = "Qwen/Qwen3.8-27B"
+revision = "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0"
+adapter = "qwen3_5"
+adapter_options = {}
+# Tokenizer = Qwen3.5's plus 7 audio/tts added tokens (ids 248070-248076): same fingerprint (#20).
+tokenizer_id = "Qwen/Qwen3.8-27B"
+tokenizer_revision = "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0"
+chat = "qwen3_8"
+# qwen3_8 = qwen3_5 + reasoning-effort system message on thinking-on turns; xhigh = template default.
+chat_options = { reasoning_effort = "xhigh" }
+thinking = "toggle"
+# bos_token_id 248044 in config, but kvt encodes with add_special_tokens=False: no prefix.
+seq_prefix = []
+weights = "bf16"
+fp8_bwd_dtype = "none"
+rope = { k = "half", v = "none", q_pre = "none", k_pre = "none", v_pre = "none", a = "none", b = "none", h = "none" }
+geometry = { layers = 64, attention_layers = 16, kv_heads = 4, head_dim = 256, linear_k_heads = 16, linear_v_heads = 48, linear_k_dim = 128, linear_v_dim = 128 }
+context_max = 262144          # pinned config max_position_embeddings
+hf_cache = "shm"
+# Sampling = Qwen3.8-27B card "Best Practices" (README_Qwen3.8-27B.md lines 500-503);
+# thinking presence_penalty is 0.0 on this card (Qwen3.5 cards: 1.5).
+sampling.think = { temperature = 1.0, top_p = 0.95, top_k = 20, min_p = 0.0, presence_penalty = 0.0 }
+sampling.nothink = { temperature = 0.7, top_p = 0.8, top_k = 20, min_p = 0.0, presence_penalty = 1.5 }
+weight_gb = 53.79             # GB resident as loaded (meta build)
+prefill_chunk = "none"

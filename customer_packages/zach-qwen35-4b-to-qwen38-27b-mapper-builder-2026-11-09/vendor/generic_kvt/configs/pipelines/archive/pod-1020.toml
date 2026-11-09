@@ -1,0 +1,56 @@
+# Example production pipeline (design.md "pod-1020"): GLM sup1k_tok + the Qwen3-1.7B sup1k_tok ladder on 8 x H200.
+gpus = "auto"
+retries = 3
+retry_backoff_s = [60, 300, 900]
+allow_paid = true                    # the GLM answer set + natives are paid OpenRouter generations
+screen_n = "none"                    # globals runner.screen_n (100)
+pass = "full"
+
+[[jobs]]
+pair = "glm4.7-flash__glm5.3"
+maps = ["sup1k_tok"]
+controls = []
+evals = ["think_only"]
+think = ["on"]
+n_all = 200
+arms = ["native:source", "map:sup1k_tok", "native:receiver"]
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-4b"
+maps = ["sup1k_tok"]
+controls = []
+evals = ["core13"]
+think = ["off"]
+arms = ["native:source", "map:sup1k_tok", "native:receiver", "qonly:receiver"]
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-8b"
+maps = ["sup1k_tok"]
+controls = []
+evals = ["core13"]
+think = ["off"]
+arms = ["native:source", "map:sup1k_tok", "native:receiver", "qonly:receiver"]
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-14b"
+maps = ["sup1k_tok"]
+controls = []
+evals = ["core13"]
+think = ["off"]
+arms = ["native:source", "map:sup1k_tok", "native:receiver", "qonly:receiver"]
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-32b"
+maps = ["sup1k_tok"]
+controls = []
+evals = ["core13"]
+think = ["off"]
+arms = ["native:source", "map:sup1k_tok", "native:receiver", "qonly:receiver"]
+
+[[plots]]
+name = "glm-pair"
+pairs = ["glm4.7-flash__glm5.3"]
+
+[[plots]]
+name = "qwen-ladder"
+pairs = ["qwen3-1.7b__qwen3-4b", "qwen3-1.7b__qwen3-8b", "qwen3-1.7b__qwen3-14b", "qwen3-1.7b__qwen3-32b"]

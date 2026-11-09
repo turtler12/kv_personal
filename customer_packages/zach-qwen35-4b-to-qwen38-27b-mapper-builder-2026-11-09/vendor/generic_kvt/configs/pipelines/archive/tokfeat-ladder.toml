@@ -1,0 +1,50 @@
+# Winner rollout: sup1k vs sup1k_tok side by side on the Qwen3-1.7B ladder receivers, screen8.
+gpus = "auto"
+retries = 3
+retry_backoff_s = [60, 300, 900]
+allow_paid = false
+screen_n = 100
+evals = ["screen8"]
+think = ["off"]
+pass = "full"
+
+[speed]                              # speed only, never keyed
+moments_checkpoint_docs = 1000       # token moments are big fp64 sums: no mid-pass checkpoint copies (disk budget)
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-4b"
+maps = ["sup1k", "sup1k_tok"]
+controls = []
+arms = ["native:source", "map:*", "native:receiver"]
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-8b"
+maps = ["sup1k", "sup1k_tok"]
+controls = []
+arms = ["native:source", "map:*", "native:receiver"]
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-14b"
+maps = ["sup1k", "sup1k_tok"]
+controls = []
+arms = ["native:source", "map:*", "native:receiver"]
+
+[[plots]]
+name = "qwen3-ladder-tokfeat"
+pairs = ["qwen3-1.7b__qwen3-4b", "qwen3-1.7b__qwen3-8b", "qwen3-1.7b__qwen3-14b"]
+arms = ["natives", "generic"]
+
+[[plots]]
+name = "qwen1.7b-4b-sup1k-vs-tok"
+pairs = ["qwen3-1.7b__qwen3-4b"]
+arms = ["natives", "generic"]
+
+[[plots]]
+name = "qwen1.7b-8b-sup1k-vs-tok"
+pairs = ["qwen3-1.7b__qwen3-8b"]
+arms = ["natives", "generic"]
+
+[[plots]]
+name = "qwen1.7b-14b-sup1k-vs-tok"
+pairs = ["qwen3-1.7b__qwen3-14b"]
+arms = ["natives", "generic"]

@@ -1,0 +1,20 @@
+# Ministral-3B -> Mistral-128B: sup1k_nu16_tok on the screen evals (n = 100) + the pair plot.
+gpus = "auto"
+retries = 3
+retry_backoff_s = [60, 300, 900]
+allow_paid = false
+screen_n = 100
+evals = ["deveval", "ruler", "mrcr", "arc", "quality", "longbench2", "math500", "zebralogic@off"]   # screen8 order; zebralogic@off = the visible-CoT protocol (the receiver never thinks)
+think = ["off"]
+pass = "screen"
+
+[[jobs]]
+pair = "ministral-3b__mistral-128b"
+maps = ["sup1k_nu16_tok"]
+controls = []
+arms = ["native:source", "map:sup1k_nu16_tok", "native:receiver", "qonly:receiver"]
+
+[[plots]]
+name = "ministral-3b_mistral-128b"
+pairs = ["ministral-3b__mistral-128b"]
+arms = ["natives", "generic", "qonly"]

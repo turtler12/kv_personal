@@ -1,0 +1,23 @@
+# Qwen3.5-0.8B: hybrid Gated DeltaNet + full attention (L, L, L, F) x 6, text-only, local HF bf16.
+label = "Qwen3.5-0.8B"
+hf_id = "Qwen/Qwen3.5-0.8B"
+revision = "2fc06364715b967f1860aea9cf38778875588b17"
+adapter = "qwen3_5"
+adapter_options = {}
+tokenizer_id = "Qwen/Qwen3.5-0.8B"
+tokenizer_revision = "2fc06364715b967f1860aea9cf38778875588b17"
+chat = "qwen3_5"
+chat_options = {}
+thinking = "toggle"
+seq_prefix = []
+weights = "bf16"
+fp8_bwd_dtype = "none"
+rope = { k = "half", v = "none", q_pre = "none", k_pre = "none", v_pre = "none", a = "none", b = "none", h = "none" }
+geometry = { layers = 24, attention_layers = 6, kv_heads = 2, head_dim = 256, linear_k_heads = 16, linear_v_heads = 16, linear_k_dim = 128, linear_v_dim = 128 }
+context_max = 262144          # pinned config max_position_embeddings
+hf_cache = "shm"
+# Sampling = Qwen3.5-0.8B card "Best Practices", text-task profiles (README_0.8B.md lines 931-938).
+sampling.think = { temperature = 1.0, top_p = 0.95, top_k = 20, min_p = 0.0, presence_penalty = 1.5 }
+sampling.nothink = { temperature = 1.0, top_p = 1.0, top_k = 20, min_p = 0.0, presence_penalty = 2.0 }
+weight_gb = 1.50              # GB resident as loaded (meta build)
+prefill_chunk = "none"

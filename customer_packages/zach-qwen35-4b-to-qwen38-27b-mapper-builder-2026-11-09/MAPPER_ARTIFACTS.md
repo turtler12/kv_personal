@@ -2,18 +2,20 @@
 
 ## Required production initializer
 
-The recommended `production` and `adapter-production` profiles warm-start from the validated general Qwen3.5-4B to Qwen3.8-27B mapper.
+The recommended `generic-warm-start` profile warm-starts from the validated general Qwen3.5-4B to Qwen3.8-27B SlotMap.
 
 - Filename: `map.safetensors`
 - Size: `30,750,624,168` bytes
 - SHA-256: `18f40f9e35d49b1bcc26e418a4306a49067639d58341c04140232628efcc2c28`
+- KVT format: `kvt-slotmap-v1`
+- KVT digest: `3b5ecb09a147fd9b`
 - R2 object: `onetriangle-research/customer-delivery/zach-qwen35-4b-to-qwen38-27b/2026-11-09/general-initializer/map.safetensors`
-- Customer mount: set `BASE_MAPPER_DIR` to the directory containing the file
+- Customer mount: set `SLOTMAP_DIR` to the directory containing the file
 
 Verify it before use:
 
 ```bash
-echo "18f40f9e35d49b1bcc26e418a4306a49067639d58341c04140232628efcc2c28  ${BASE_MAPPER_DIR}/map.safetensors" | sha256sum -c -
+echo "18f40f9e35d49b1bcc26e418a4306a49067639d58341c04140232628efcc2c28  ${SLOTMAP_DIR}/map.safetensors" | sha256sum -c -
 ```
 
 ## Validated refined demonstration mapper

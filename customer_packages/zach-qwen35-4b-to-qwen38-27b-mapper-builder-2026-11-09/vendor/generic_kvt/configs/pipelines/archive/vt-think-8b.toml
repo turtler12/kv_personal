@@ -1,0 +1,20 @@
+# RULER variable tracking (ruler_vt), Qwen3-1.7B -> Qwen3-8B, thinking off vs on: sup1k_tok, sup1k, both natives.
+gpus = "auto"
+retries = 3
+retry_backoff_s = [60, 300, 900]
+allow_paid = false
+screen_n = 100                       # ruler_vt has screen_all: its screen is all 90 items
+evals = ["ruler_vt"]
+think = ["off", "on"]
+pass = "full"
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-8b"
+maps = ["sup1k", "sup1k_tok"]
+controls = []
+arms = ["native:source", "native:receiver", "map:*"]
+
+[[plots]]
+name = "qwen1.7b-8b-vt-think"
+pairs = ["qwen3-1.7b__qwen3-8b"]
+arms = ["natives", "generic"]

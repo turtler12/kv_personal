@@ -1,0 +1,19 @@
+gpus = 2
+evals = ["marker_test"]
+think = ["off"]
+pass = "full"
+allow_paid = false
+retries = 0
+retry_backoff_s = []
+
+[[jobs]]
+pair = "qwen3.5-4b__qwen3.8-27b-marker-scratch"
+maps = ["marker"]
+arms = ["map:marker"]
+n_all = 64
+
+[[plots]]
+name = "marker-scratch-test"
+pairs = ["qwen3.5-4b__qwen3.8-27b-marker-scratch"]
+arms = ["task"]
+common = true

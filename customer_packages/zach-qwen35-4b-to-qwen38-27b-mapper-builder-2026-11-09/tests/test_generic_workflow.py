@@ -12,6 +12,7 @@ from mapper_builder import generic_workflow as workflow
 from mapper_builder.generic_workflow import (
     INITIALIZER_DIGEST,
     INITIALIZER_FORMAT,
+    finalize_output,
     inspect_initializer,
     prepare,
     verify_plan,
@@ -46,6 +47,16 @@ def engine(tmp_path: Path) -> Path:
     model = root / "configs" / "models" / "qwen3.8-27b.toml"
     model.parent.mkdir(parents=True)
     model.write_text('hf_id = "Qwen/Qwen3.8-27B"\ntokenizer_id = "Qwen/Qwen3.8-27B"\n')
+    (model.parent / "qwen3.5-4b.toml").write_text('hf_id = "Qwen/Qwen3.5-4B"\nhf_cache = "shm"\n')
+    methods = root / "configs" / "methods"
+    methods.mkdir(parents=True)
+    (methods / "_tasks.toml").write_text(
+        "[deveval]\nbench = \"deveval\"\ndocs_train = 73\ndocs_select = 9\n"
+        "items_train = 195\nitems_heldout = 26\ntrace_tokens = 1024\n"
+    )
+    (methods / "kvlingo-task.toml").write_text(
+        "[stage2.optim]\nsteps = 160\nwarmup_steps = 8\n"
+    )
     workflow.ENGINE_SHA256.clear()
     workflow.ENGINE_SHA256.update({
         relative: workflow._sha256(root / relative)
@@ -55,10 +66,14 @@ def engine(tmp_path: Path) -> Path:
 
 
 def task_json(path: Path) -> Path:
-    path.write_text(json.dumps({"docs": [
-        {"doc_id": "train-1", "context": "private calibration context", "split": "train"},
-        {"doc_id": "val-1", "context": "held-out context", "split": "val"},
-    ]}))
+    path.write_text(json.dumps({
+        "docs": [
+            {"doc_id": "train-1", "context": "private calibration context", "split": "train"},
+            {"doc_id": "val-1", "context": "held-out context", "split": "val"},
+        ],
+        "train": [{"id": "item-1", "doc_id": "train-1", "question": "Train?", "answer": "A"}],
+        "val": [{"id": "item-2", "doc_id": "val-1", "question": "Validate?", "answer": "B"}],
+    }))
     return path
 
 
@@ -70,6 +85,7 @@ def namespace(tmp_path: Path) -> argparse.Namespace:
         task_json=task_json(tmp_path / "frozen-task.json"), task_name="deveval",
         output_dir=tmp_path / "out", hot_root=None, durable_root=None,
         offline=True, execute=False, plan_gpus="2x80",
+        steps=20, trace_tokens=16, effective_batch=4,
     )
 
 
@@ -104,6 +120,14 @@ def test_prepare_materialized_target_task_and_stage1_override(tmp_path):
     assert 'and not stage1_override' in patched_dag
     assert 'stage1_override = os.environ.get("KVT_STAGE1_MAP_OVERRIDE")' in patched_dag
     assert "private calibration context" not in prepared.pipeline.read_text()
+    task_recipe = (prepared.configs / "methods" / "_tasks.toml").read_text()
+    assert "docs_train = 1" in task_recipe
+    assert "items_heldout = 1" in task_recipe
+    assert "trace_tokens = 16" in task_recipe
+    optimizer = (prepared.configs / "methods" / "kvlingo-task.toml").read_text()
+    assert "steps = 20" in optimizer
+    assert "warmup_steps = 1" in optimizer
+    assert "eff_batch = 4" in optimizer
 
 
 def test_generated_plan_has_fit_and_no_stats(tmp_path):
@@ -135,3 +159,33 @@ def test_prepare_rejects_unsupported_task_name(tmp_path):
     ns.task_name = "customer-secret"
     with pytest.raises(ValueError, match="task-name"):
         prepare(ns, environ={})
+
+
+def test_rejects_task_item_with_unknown_document(tmp_path):
+    ns = namespace(tmp_path)
+    data = json.loads(ns.task_json.read_text())
+    data["val"][0]["doc_id"] = "missing"
+    ns.task_json.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="unknown doc_id"):
+        prepare(ns, environ={})
+
+
+def test_finalize_copies_stable_customer_outputs(tmp_path):
+    ns = namespace(tmp_path)
+    prepared = prepare(ns, environ={})
+    run = prepared.hot_root / "maps" / workflow.PAIR / "abc123"
+    run.mkdir(parents=True)
+    (run / "map.safetensors").write_bytes(b"refined-map")
+    (run / "record.json").write_text(json.dumps({
+        "pair": workflow.PAIR,
+        "map_name": "task_deveval",
+        "run_key": "abc123",
+        "digest": "refined-digest",
+    }))
+    manifest = finalize_output(prepared, ns.initializer)
+    assert (prepared.output_dir / "mapper.safetensors").read_bytes() == b"refined-map"
+    assert json.loads((prepared.output_dir / "mapper-record.json").read_text())["run_key"] == "abc123"
+    assert manifest["output"]["digest"] == "refined-digest"
+    assert manifest["task_profile"] == {
+        "docs_train": 1, "docs_select": 1, "items_train": 1, "items_heldout": 1,
+    }

@@ -1,0 +1,527 @@
+"""Stage-1 relative-depth ridge (KVLingo stage 1): target layer t reads the ``nu`` source layers nearest
+c(t) = t*(S-1)/(T-1) (ties -> lower), solved per (target layer, slot) from fp64 moments.
+
+Per-slot ``intercept`` ``auto`` keeps an intercept only where it strictly lowers that slot's held-out NRMSE.
+:func:`sweep` fits several ``nu`` from one set of moments; each nu's map and record equal a single-nu
+:meth:`ReldepthRidge.fit`, and parked solves / scores restore bitwise across runs.
+"""
+
+from __future__ import annotations
+
+import functools
+import itertools
+import json
+import math
+import time
+import uuid
+from collections.abc import Callable
+from concurrent.futures import Future, ThreadPoolExecutor
+from dataclasses import dataclass, replace
+from pathlib import Path
+from typing import ClassVar, Literal
+
+import torch
+from torch import Tensor
+
+from kvt.config.keys import h16, plain
+from kvt.config.schema import ReldepthRidgeConfig
+from kvt.maps import tokfeat
+from kvt.maps.artifact import SlotLayerMap, SlotMap
+from kvt.methods.base import Record, Stage1Context, register_stage1
+from kvt.methods.nrmse import Heldout, heldout_pass
+from kvt.methods.ridge import (
+    Fallbacks,
+    build_map,
+    fit_layers,
+    group_for,
+    insample_sse,
+    insample_sse_columns,
+    relative_depth_band,
+    ridge_from_moments,
+    stage1_rules,
+)
+from kvt.models.base import CacheSpec, Capability, Routing
+from kvt.stats.base import FeatureGroup, GroupMoments
+from kvt.stats.capture import CAPTURE_SHARE, available_bytes
+from kvt.store.checkpoint import Checkpoint, hexf, unhexf
+
+Bands = dict[str, dict[int, tuple[int, ...]]]
+"""target slot -> target layer -> band: source layer POSITIONS inside the slot's feature group, nearest first."""
+
+
+def per_block(layers: tuple[int, ...], n_layers: int) -> int:
+    """Layers of ``layers`` in one block of the model's layer-type pattern (e.g. Qwen3.5's (L, L, L, F): DeltaNet 3)."""
+    member = [i in set(layers) for i in range(n_layers)]
+    p = next(p for p in range(1, n_layers + 1) if all(member[i] == member[i + p] for i in range(n_layers - p)))
+    return sum(member[:p])
+
+
+def reldepth_bands(src: CacheSpec, tgt: CacheSpec, routing: Routing, groups: tuple[FeatureGroup, ...],
+                   nu: int) -> Bands:
+    """The band of every (target slot, target layer); for a hybrid layer-type group ``nu`` counts BLOCKS of
+    :func:`per_block` layers."""
+    out: Bands = {}
+    for slot in tgt.mapped_slots:
+        grp = group_for(routing[slot.name], groups)
+        s = len(grp.layers)
+        if len(grp.layers) == src.n_layers or grp.layers == tuple(range(s)):
+            out[slot.name] = {t: relative_depth_band(t, s, tgt.n_layers, nu) for t in slot.layers}
+            continue
+        if len(slot.layers) == tgt.n_layers:
+            raise ValueError(f"reldepth_ridge: target slot {slot.name!r} lives on every target layer but its source "
+                             f"group {grp.name} on {s} of {src.n_layers}: no band rule")
+        per = per_block(grp.layers, src.n_layers)
+        if per_block(slot.layers, tgt.n_layers) != per:
+            raise ValueError(f"reldepth_ridge: {slot.name!r} has {per_block(slot.layers, tgt.n_layers)} layers per "
+                             f"target block, its source group {grp.name} {per} per source block")
+        if nu * per > s:
+            raise ValueError(f"reldepth_ridge: nu = {nu} blocks x {per} layers > the {s} source layers of {grp.name}")
+        out[slot.name] = {t: relative_depth_band(p, s, len(slot.layers), nu * per) for p, t in enumerate(slot.layers)}
+    return out
+
+
+def abs_depth_band(layers: tuple[int, ...], n_source: int, target_layer: int, n_target: int, nu: int
+                   ) -> tuple[int, ...]:
+    """Positions in ``layers`` of the ``min(nu, len(layers))`` source layers nearest the target's ABSOLUTE depth,
+    nearest first, ties -> lower."""
+    if nu < 1:
+        raise ValueError(f"nu must be >= 1, got {nu}")
+    def dist(i: int) -> tuple[int, int]:
+        return abs(layers[i] * (n_target - 1) - target_layer * (n_source - 1)), layers[i]
+    return tuple(sorted(range(len(layers)), key=dist)[:min(nu, len(layers))])
+
+
+def type_abs_depth_bands(src: CacheSpec, tgt: CacheSpec, routing: Routing, groups: tuple[FeatureGroup, ...],
+                         nu: int) -> Bands:
+    """``band = "type_abs_depth"``: each (target slot, layer) reads the ``nu`` layers of its same-type source group
+    nearest its absolute depth."""
+    return {slot.name: {t: abs_depth_band(group_for(routing[slot.name], groups).layers, src.n_layers, t,
+                                          tgt.n_layers, nu) for t in slot.layers}
+            for slot in tgt.mapped_slots}
+
+
+@dataclass(frozen=True)
+class Solved:
+    """One nu's solves without (``base``) and with (``with_icpt``) every ``auto`` intercept, plus the choices a
+    held-out pass scores."""
+
+    cfg: ReldepthRidgeConfig
+    auto: tuple[str, ...]
+    base: list[SlotLayerMap]
+    with_icpt: list[SlotLayerMap]
+    keeps: tuple[frozenset[str], ...]
+    rec: dict[str, object]
+    seconds: float
+    train: dict[tuple[bool, str, int], tuple[float, float]]
+    parked: Path | None = None  # set by _park: the layers are on disk (lists empty)
+
+    def layers(self) -> tuple[list[SlotLayerMap], list[SlotLayerMap]]:
+        """(``base``, ``with_icpt``): held, or read back bitwise from :attr:`parked`."""
+        if self.parked is None:
+            return self.base, self.with_icpt
+        base = list(SlotMap.load(self.parked / PARK_BASE).layers)
+        if not self.auto:
+            return base, base
+        icpt = {(m.target_layer, m.target_slot): m for m in SlotMap.load(self.parked / PARK_ICPT).layers}
+        return base, [icpt.get((b.target_layer, b.target_slot), b) for b in base]
+
+    def map(self, ctx: Stage1Context, keep: frozenset[str],
+            layers: tuple[list[SlotLayerMap], list[SlotLayerMap]] | None = None) -> SlotMap:
+        """The map whose ``auto`` slots in ``keep`` carry their intercept."""
+        base, with_icpt = layers or self.layers()
+        return build_map(ctx.src_spec.identity(), ctx.tgt_spec.identity(), ctx.tgt_cache,
+                         [w if b.target_slot in keep else b for b, w in zip(base, with_icpt, strict=True)])
+
+    def maps(self, ctx: Stage1Context) -> dict[str, SlotMap]:
+        layers = self.layers()
+        return {_name(self, k): self.map(ctx, k, layers) for k in self.keeps}
+
+
+PARK_DIR, PARK_BASE, PARK_ICPT = "candidates", "base.safetensors", "icpt.safetensors"
+SOLVE, SCORES = "nu-solve", "nu-scores"  # checkpoint names in a nu's unit
+
+
+def nu_unit(ctx: Stage1Context, cfg: ReldepthRidgeConfig) -> Checkpoint:
+    """The default unit of ``cfg``'s nu in :func:`sweep`: ``ctx.ckpt.root / PARK_DIR / nu<N>``."""
+    from kvt.train.parallel import for_rank
+
+    return for_rank(Checkpoint(f"nu{cfg.nu}", {"ckpt": ctx.ckpt.fields, "cfg": plain(cfg), "docs": ctx.docs().sha},
+                               root=Path(ctx.ckpt.root) / PARK_DIR / f"nu{cfg.nu}"))
+
+
+def _norm(x: object) -> object:
+    return json.loads(json.dumps(plain(x), sort_keys=True))
+
+
+def _keep_solve(s: Solved, unit: Checkpoint, sizes: dict[str, int]) -> str:
+    """Name the parked solve ``s`` in ``unit`` (after its files are on disk); returns its id."""
+    sid = uuid.uuid4().hex
+    unit.save(SOLVE, {}, {"cfg": plain(s.cfg), "id": sid, "auto": list(s.auto), "keeps": [sorted(k) for k in s.keeps],
+                          "rec": s.rec, "seconds": hexf(s.seconds), "sizes": list(sizes.items()),
+                          "train": [[i, sl, t, hexf(a), hexf(b)] for (i, sl, t), (a, b) in s.train.items()]})
+    return sid
+
+
+def _restore_solve(cfg: ReldepthRidgeConfig, unit: Checkpoint) -> tuple[Solved, dict[str, int], str] | None:
+    """The solve of ``cfg`` parked in ``unit``, its candidates' sizes and its id, or None."""
+    got = unit.load(SOLVE)
+    root = Path(unit.root) / PARK_DIR
+    if got is None or got[1].get("cfg") != _norm(cfg):
+        return None
+    st = got[1]
+    if not all((root / f).is_file() for f in (PARK_BASE, *([PARK_ICPT] if st["auto"] else []))):
+        return None
+    s = Solved(cfg=cfg, auto=tuple(st["auto"]), base=[], with_icpt=[],  # type: ignore[arg-type]
+               keeps=tuple(frozenset(k) for k in st["keeps"]), rec=st["rec"],  # type: ignore[union-attr, arg-type]
+               seconds=unhexf(st["seconds"]),  # type: ignore[arg-type]
+               train={(bool(i), sl, int(t)): (unhexf(a), unhexf(b))
+                      for i, sl, t, a, b in st["train"]},  # type: ignore[union-attr]
+               parked=root)
+    return s, dict(st["sizes"]), str(st["id"])  # type: ignore[call-overload]
+
+
+def _keep_scores(unit: Checkpoint, sid: str, got: dict[str, Heldout]) -> None:
+    """Keep the held-out results of solve ``sid``'s candidates in ``unit``."""
+    unit.save(SCORES, {}, {"solve": sid, "maps": [
+        [k, [[s, hexf(a), hexf(b)] for s, (a, b) in h.sums.items()], [hexf(x) for x in h.nlls], h.invalid, h.digest]
+        for k, h in got.items()]})
+
+
+def _restore_scores(unit: Checkpoint, sid: str) -> dict[str, Heldout]:
+    got = unit.load(SCORES)
+    if got is None or got[1].get("solve") != sid:
+        return {}
+    return {k: Heldout({s: [unhexf(a), unhexf(b)] for s, a, b in sums}, [unhexf(x) for x in nlls], invalid, digest)
+            for k, sums, nlls, invalid, digest in got[1]["maps"]}  # type: ignore[union-attr]
+
+
+def _park(s: Solved, ctx: Stage1Context, root: Path) -> Solved:
+    """``s`` with its solved layers written under ``root`` and dropped from memory; under TP rank 0 writes and every
+    rank reads back."""
+    from kvt.dist import tp
+
+    if tp.is_main:
+        root.mkdir(parents=True, exist_ok=True)
+        ids = (ctx.src_spec.identity(), ctx.tgt_spec.identity(), ctx.tgt_cache)
+        build_map(*ids, s.base).save(root / PARK_BASE)
+        if s.auto:
+            build_map(*ids, [w for w in s.with_icpt if w.target_slot in s.auto]).save(root / PARK_ICPT)
+    if tp.active:
+        tp.agree_min(0)  # rank 0's files are on disk before any rank reads them
+    return replace(s, base=[], with_icpt=[], parked=root)
+
+
+K_GAIN_SLOT = "k"
+K_GAIN_CLIP = (1.0, 4.0)
+
+
+def k_gains(sse: Tensor, syy: Tensor, heads: int) -> Tensor:
+    """[heads] float64 variance gains ``g = sqrt(Syy_h / (Syy_h - SSE_h))`` of one ``k`` map, clipped to
+    :data:`K_GAIN_CLIP`."""
+    yy = syy.to(torch.float64).reshape(heads, -1).sum(1)
+    fit = yy - sse.to(torch.float64).reshape(heads, -1).sum(1)
+    g = torch.where(fit > 0, torch.sqrt(yy / fit.clamp_min(1e-300)), torch.full_like(yy, K_GAIN_CLIP[1]))
+    return g.clamp(*K_GAIN_CLIP)
+
+
+@functools.cache
+def _spiller() -> ThreadPoolExecutor:
+    """The one thread that copies solved map tensors to the host."""
+    return ThreadPoolExecutor(max_workers=1, thread_name_prefix="kvt-map-spill")
+
+
+class _Spill:
+    """Host copies of solved tensors filled by a worker thread on a side stream, so the solve never waits for a copy;
+    :meth:`join` waits for all."""
+
+    def __init__(self) -> None:
+        self.pending: list[Future[None]] = []
+
+    def __call__(self, t: Tensor | None) -> Tensor | None:
+        if t is None or not t.is_cuda:
+            return t
+        h = torch.empty(t.shape, dtype=t.dtype)
+        ready = torch.cuda.current_stream(t.device).record_event()
+
+        def copy() -> None:
+            h.zero_()  # fault pages in first so the copy runs at full speed
+            side = _side(t.device)
+            side.wait_event(ready)
+            with torch.cuda.stream(side):
+                h.copy_(t)
+
+        self.pending.append(_spiller().submit(copy))
+        return h
+
+    def join(self) -> None:
+        while self.pending:
+            self.pending.pop(0).result()
+
+
+@functools.cache
+def _side(device: torch.device) -> torch.cuda.Stream:
+    return torch.cuda.Stream(device=device)
+
+
+def _solve(cfg: ReldepthRidgeConfig, ctx: Stage1Context, *, every_choice: bool) -> Solved:
+    """The maps the intercept rule chooses between: without / with every ``auto`` intercept (plus mixed choices if
+    ``every_choice``)."""
+    t0 = time.perf_counter()
+    slots = tuple(s.name for s in ctx.tgt_cache.mapped_slots)
+    modes = {s: cfg.intercept_for(s) for s in slots}
+    if cfg.center and any(v != "none" for v in modes.values()):
+        raise ValueError("reldepth_ridge: intercept fit / auto applies to the uncentered map (center = false); "
+                         "the centered map already carries y_mean")
+    dtype = stage1_rules().fit.solve_dtype
+    fallbacks = Fallbacks()
+    spill = _Spill()
+    m = ctx.moments()
+    tgt = ctx.tgt_cache
+    band_rule = type_abs_depth_bands if cfg.band == "type_abs_depth" else reldepth_bands
+    bands = band_rule(ctx.src_cache, tgt, ctx.routing, ctx.groups, cfg.nu)
+    want = () if cfg.token_features == "none" else (tokfeat.KINDS[cfg.token_features],)
+    if any(g.shared != want for g in ctx.groups):
+        raise ValueError(f"reldepth_ridge: token_features {cfg.token_features!r} but the feature groups' shared "
+                         f"blocks are {[g.shared for g in ctx.groups]} (kvt.fit.fit_inputs adds them)")
+
+    train: dict[tuple[bool, str, int], tuple[float, float]] = {}
+    gains: dict[tuple[bool, int], list[float]] = {}
+    t_in = [0.0]
+    if cfg.k_gain != "none" and K_GAIN_SLOT not in slots:
+        raise ValueError(f"reldepth_ridge: k_gain {cfg.k_gain!r} needs a {K_GAIN_SLOT!r} target slot, got {slots}")
+
+    def to_host(gm: GroupMoments, x_index: Tensor, slot: str, pos: int, **kw: object) -> tuple[Tensor | None, ...]:
+        # each solution leaves the moments' device as solved (_Spill) so moments and maps never share it
+        got = ridge_from_moments(gm, x_index, slot, pos, **kw)  # type: ignore[arg-type]
+        if cfg.k_gain == "variance" and slot == K_GAIN_SLOT:
+            W, xm, ym = got
+            heads = tgt.slot(slot).heads
+            g = k_gains(*insample_sse_columns(gm, x_index, slot, pos, W=W, y_mean=ym), heads)
+            gains[(bool(kw["intercept"]), tgt.slot(slot).layers[pos])] = g.tolist()
+            cols = g.to(W.device, torch.float32).repeat_interleave(W.shape[1] // heads)
+            got = (W * cols, xm, None if ym is None else ym * cols)
+        t1 = time.perf_counter()
+        train[(bool(kw["intercept"]), slot, tgt.slot(slot).layers[pos])] = insample_sse(
+            gm, x_index, slot, pos, W=got[0], x_mean=got[1], y_mean=got[2])
+        t_in[0] += time.perf_counter() - t1
+        return tuple(spill(t) for t in got)
+
+    def solve_with(intercept: dict[str, bool]) -> list[SlotLayerMap]:
+        return [lm for slot in tgt.mapped_slots
+                for lm in fit_layers(m, ctx.routing, ctx.groups, CacheSpec(tgt.n_layers, (slot,)),
+                                     bands[slot.name].__getitem__, to_host,
+                                     lambda s: {"lam": cfg.lam, "center": cfg.center, "intercept": intercept[s],
+                                                "solve_dtype": dtype, "fallbacks": fallbacks})]
+
+    auto = tuple(s for s in slots if modes[s] == "auto")
+    if auto and not ctx.docs().select:
+        raise ValueError("reldepth_ridge: intercept 'auto' needs held-out select docs (n_select >= 1)")
+    base = solve_with({s: modes[s] == "fit" for s in slots})
+    with_icpt = solve_with({s: modes[s] in ("fit", "auto") for s in slots}) if auto else base
+    with_icpt = [w if w.target_slot in auto else b for b, w in zip(base, with_icpt, strict=True)]
+    keeps = ([frozenset(c) for r in range(len(auto) + 1) for c in itertools.combinations(auto, r)] if every_choice
+             else list(dict.fromkeys([frozenset(), frozenset(auto)])))
+    spill.join()
+    rec: dict[str, object] = {"kind": ReldepthRidge.kind, "nu": cfg.nu, "center": cfg.center,
+                              "bands": band_record(bands, ctx.routing, ctx.groups, tgt),
+                              "solve_fallbacks": dict(fallbacks)}  # no timings: a sweep's record == a single fit's
+    if cfg.k_gain != "none":
+        rec["k_gain"] = {"rule": cfg.k_gain, "slot": K_GAIN_SLOT, "clip": list(K_GAIN_CLIP),
+                         "gains": {f"{t}{'+icpt' if icpt else ''}": g for (icpt, t), g in sorted(gains.items())}}
+        flat = sorted(x for (icpt, _), g in gains.items() if not icpt for x in g)
+        if flat:
+            ctx.log(f"reldepth_ridge nu={cfg.nu}: k_gain {cfg.k_gain} over {len(flat)} (layer, head): min "
+                    f"{flat[0]:.3f} median {flat[len(flat) // 2]:.3f} max {flat[-1]:.3f}; at the upper clip "
+                    f"{sum(x >= K_GAIN_CLIP[1] for x in flat)}")
+    if cfg.token_features != "none":
+        rec["token_features"] = cfg.token_features
+    if cfg.band != "relative":
+        rec["band"] = cfg.band
+    return Solved(cfg=cfg, auto=auto, base=base, with_icpt=with_icpt, keeps=tuple(keeps), rec=rec,
+                  seconds=time.perf_counter() - t0 - t_in[0], train=train)
+
+
+def band_record(bands: Bands, routing: Routing, groups: tuple[FeatureGroup, ...], tgt: CacheSpec
+                ) -> dict[str, list[int]]:
+    """Target layer (str) -> its band as SOURCE LAYER IDS; the slots of one layer must share it."""
+    out: dict[str, list[int]] = {}
+    for slot in tgt.mapped_slots:
+        grp = group_for(routing[slot.name], groups)
+        for t, band in bands[slot.name].items():
+            ids = [grp.layers[i] for i in band]
+            if out.setdefault(str(t), ids) != ids:
+                raise ValueError(f"reldepth_ridge: slots of target layer {t} read different bands")
+    return {str(t): out[str(t)] for t in range(tgt.n_layers) if str(t) in out}
+
+
+def _train_nrmse(s: Solved, chosen: dict[str, str]) -> dict[str, object]:
+    """In-sample NRMSE of the chosen map, per slot (pooled over layers) and per layer."""
+    sums: dict[str, list[float]] = {}
+    layers: dict[str, dict[str, float]] = {}
+    for (icpt, slot, layer), (sse, syy) in s.train.items():
+        if icpt == (chosen[slot] == "fit"):
+            layers.setdefault(slot, {})[str(layer)] = math.sqrt(max(sse, 0.0) / syy) if syy > 0 else math.nan
+            acc = sums.setdefault(slot, [0.0, 0.0])
+            acc[0] += sse
+            acc[1] += syy
+    out = {k: math.sqrt(max(e, 0.0) / r) for k, (e, r) in sums.items() if r > 0}
+    out["pooled"] = math.sqrt(max(sum(e for e, _ in sums.values()), 0.0) / max(sum(r for _, r in sums.values()), 1e-30))
+    return {"nrmse_train": out, "nrmse_train_layers": layers}
+
+
+def _name(s: Solved, keep: frozenset[str]) -> str:
+    """The map's name in the held-out pass (and its checkpoint)."""
+    return f"nu{s.cfg.nu}:" + ("+".join(sorted(keep)) or "none")
+
+
+def _choose(s: Solved, got: dict[str, Heldout], ctx: Stage1Context
+            ) -> tuple[frozenset[str], Record, Heldout | None]:
+    """Apply the intercept rule to pass results ``got``: the final map's kept intercepts, its record and held-out
+    result."""
+    slots = tuple(s.name for s in ctx.tgt_cache.mapped_slots)
+    rec = dict(s.rec)
+    chosen = {sl: s.cfg.intercept_for(sl) for sl in slots}
+    if not s.auto:
+        final = got.get(_name(s, frozenset()))
+        keep: frozenset[str] = frozenset()
+    else:
+        none, fit = got[_name(s, frozenset())], got[_name(s, frozenset(s.auto))]
+        per = {"none": none.nrmse(), "fit": fit.nrmse()}
+        keep = frozenset(sl for sl in s.auto if per["fit"][sl] < per["none"][sl])
+        mixed = got.get(_name(s, keep))
+        final = Heldout(sums={sl: (fit if sl in keep else none).sums[sl] for sl in none.sums},
+                        nlls=[] if mixed is None else mixed.nlls, invalid=None if mixed is None else mixed.invalid,
+                        digest="" if mixed is None else mixed.digest)
+        for sl in s.auto:
+            chosen[sl] = "fit" if sl in keep else "none"
+        rec["nrmse_auto"] = {sl: {"none": per["none"][sl], "fit": per["fit"][sl]} for sl in s.auto}
+    if final is not None:
+        rec["nrmse"] = final.nrmse()
+    rec["intercept"] = chosen
+    rec.update(_train_nrmse(s, chosen))
+    rec["intercept_rule"] = "auto: keep the intercept iff it lowers the slot's held-out NRMSE"
+    ctx.log(f"reldepth_ridge nu={s.cfg.nu}: intercept {chosen}; held-out NRMSE {rec.get('nrmse')}")
+    return keep, rec, final
+
+
+@register_stage1
+class ReldepthRidge:
+    kind: ClassVar[str] = "reldepth_ridge"
+    Config: ClassVar[type] = ReldepthRidgeConfig
+    requires: ClassVar[Capability] = Capability.NONE
+    stats: ClassVar[Literal["moments"]] = "moments"
+    target_cov: ClassVar[bool] = False
+
+    def fit(self, cfg: ReldepthRidgeConfig, ctx: Stage1Context) -> tuple[SlotMap, Record]:
+        got = _restore_solve(cfg, ctx.ckpt)
+        if got is None:
+            s = _solve(cfg, ctx, every_choice=False)
+        else:
+            s = replace(got[0], keeps=tuple(dict.fromkeys([frozenset(), frozenset(got[0].auto)])))
+            ctx.log(f"reldepth_ridge nu={cfg.nu}: solve restored from {s.parked}")
+        got = heldout_pass(s.maps(ctx), ctx, tag="base", nll=False) if ctx.docs().select else {}
+        keep, rec, _ = _choose(s, got, ctx)
+        return s.map(ctx, keep), rec
+
+
+@dataclass(frozen=True)
+class NuResult:
+    """One nu of :func:`sweep`: the map (read back from disk on each access), record, solve seconds and held-out
+    result."""
+
+    nu: int
+    rec: Record
+    solve_s: float
+    heldout: Heldout
+    load: Callable[[], SlotMap]
+
+    @property
+    def map(self) -> SlotMap:
+        return self.load()
+
+
+def sweep(cfg: ReldepthRidgeConfig, nus: tuple[int, ...], ctx: Stage1Context,
+          release: Callable[[], None] = lambda: None,
+          units: Callable[[int], Checkpoint] | None = None) -> list[NuResult]:
+    """Fit ``cfg`` at every ``nu`` of ``nus`` from one set of moments, call ``release()`` after the last solve, then
+    score all candidates by boundary NLL in held-out passes sized to fit device memory."""
+    if not ctx.docs().select:
+        raise ValueError("a nu sweep scores held-out select docs (n_select >= 1)")
+    if len(set(nus)) != len(nus) or not nus:
+        raise ValueError(f"nu list must be non-empty and without repeats, got {nus}")
+    unit_of = units or (lambda nu: nu_unit(ctx, replace(cfg, nu=nu)))
+    solved: list[tuple[Solved, Checkpoint, str]] = []
+    sizes: dict[str, int] = {}
+    got: dict[str, Heldout] = {}
+    for nu in nus:
+        unit, one = unit_of(nu), replace(cfg, nu=nu)
+        kept = _restore_solve(one, unit)
+        if kept is None:
+            s = _solve(one, ctx, every_choice=True)
+            sz = {k: _nbytes(m) for k, m in s.maps(ctx).items()}
+            s = _park(s, ctx, Path(unit.root) / PARK_DIR)
+            sid = _keep_solve(s, unit, sz)
+        else:
+            s, sz, sid = kept
+            scores = _restore_scores(unit, sid)
+            got.update(scores)
+            ctx.log(f"nu sweep: nu {nu} solve{' and scores' if scores else ''} restored from {unit.root}")
+        sizes.update(sz)
+        solved.append((s, unit, sid))
+        del s
+    release()
+    todo = {k: b for k, b in sizes.items() if k not in got}
+    groups = _groups(todo, _map_room(ctx)) if todo else []
+    if len(groups) > 1:
+        ctx.log(f"nu sweep: {sum(map(len, groups))} candidate maps in {len(groups)} held-out passes (device room)")
+    for names in groups:
+        maps: dict[str, SlotMap] = {}
+        for s, _, _ in solved:
+            if any(_name(s, k) in names for k in s.keeps):
+                maps.update({k: m for k, m in s.maps(ctx).items() if k in names})
+        got.update(heldout_pass(maps, ctx, tag=f"nu-sweep-{h16(names)}", nll=True))
+        del maps
+        for s, unit, sid in solved:
+            mine = [_name(s, k) for k in s.keeps]
+            if any(k in names for k in mine) and all(k in got for k in mine):
+                _keep_scores(unit, sid, {k: got[k] for k in mine})
+    out = []
+    for s, _, _ in solved:
+        keep, rec, final = _choose(s, got, ctx)
+        assert final is not None
+        out.append(NuResult(nu=s.cfg.nu, rec=rec, solve_s=s.seconds, heldout=final,
+                            load=functools.partial(s.map, ctx, keep)))
+    return out
+
+
+def _map_room(ctx: Stage1Context) -> int:
+    """Bytes of candidate maps one held-out pass may put on the source device (sizing only, never changes a result;
+    TP: min over ranks)."""
+    from kvt.dist import tp
+
+    src, tgt = ctx.models()
+    L = max(len(d.ids) for d in ctx.docs().select)
+    stride = stage1_rules().docs.select_stride
+    (kv_s, act_s), (kv_t, act_t) = src.capture_bytes(), tgt.capture_bytes()
+    need = (src.cache_bytes(L) + kv_s * L + 2 * tgt.cache_bytes(L) + kv_t * -(-L // stride)
+            + max(act_s, act_t) * L)
+    room = int(available_bytes(torch.device(src.input_device)) - need / CAPTURE_SHARE)
+    return tp.agree_min(room) if tp.active else room
+
+
+def _nbytes(m: SlotMap) -> int:
+    return sum(t.numel() * t.element_size() for lm in m.layers for t in lm.tensors().values())
+
+
+def _groups(sizes: dict[str, int], room: int) -> list[list[str]]:
+    """The map names of ``sizes`` in order, cut into consecutive groups of at most ``room`` bytes."""
+    out: list[list[str]] = []
+    size = 0
+    for k, b in sizes.items():
+        if out and size + b <= room:
+            out[-1].append(k)
+            size += b
+        else:
+            out.append([k])
+            size = b
+    return out

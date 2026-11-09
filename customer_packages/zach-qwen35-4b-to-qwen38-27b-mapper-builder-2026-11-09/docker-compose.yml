@@ -43,7 +43,6 @@ services:
     entrypoint: ["qwen-generic-warm-start"]
     volumes:
       - ${TARGET_MODEL_ROOT:?Set TARGET_MODEL_ROOT in .env}:/models/target-root:ro
-      - ${GENERIC_ENGINE_ROOT:?Set GENERIC_ENGINE_ROOT in .env}:/opt/generic-kvt:ro
       - ${SLOTMAP_DIR:?Set SLOTMAP_DIR in .env}:/inputs/slotmap:ro
       - ${TASK_JSON_DIR:?Set TASK_JSON_DIR in .env}:/inputs/task:ro
       - ${OUTPUT_DIR:-./outputs}:/outputs:rw
@@ -52,7 +51,7 @@ services:
       - ${HF_CACHE_DIR:-./hf-cache}:/cache/huggingface:rw
     command:
       - --engine-root
-      - /opt/generic-kvt
+      - /opt/kv_cache/customer_packages/zach-qwen35-4b-to-qwen38-27b-mapper-builder-2026-11-09/vendor/generic_kvt
       - --target-checkpoint
       - /models/target-root/${TARGET_CHECKPOINT_SUBPATH:-.}
       - --initializer
@@ -69,6 +68,12 @@ services:
       - /kvt-durable
       - --plan-gpus
       - ${PLAN_GPUS:-2x80}
+      - --steps
+      - ${STAGE2_STEPS:-160}
+      - --trace-tokens
+      - ${TRACE_TOKENS:-1024}
+      - --effective-batch
+      - ${EFFECTIVE_BATCH:-8}
       - --execute
     deploy:
       resources:

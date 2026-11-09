@@ -1,0 +1,85 @@
+[project]
+name = "kvt"
+version = "0.2.0"
+description = "Cross-model KV-cache transfer (KVLingo and friends): learn a map from a source model's KV cache into a receiver's"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+  "accelerate==1.12.0",
+  "datasets==4.4.1",
+  "httpx==0.28.1",
+  "huggingface-hub==1.33.0",
+  "kernels==0.17.2",
+  "matplotlib==3.10.8",
+  "numpy==2.3.5",
+  "psutil==7.1.3",
+  "safetensors==0.8.0",
+  "tokenizers==0.23.3",
+  "torch==2.9.1",
+  "transformers==5.20.1",
+]
+
+[project.optional-dependencies]
+scorers = [
+  "math-verify==0.8.0",
+  "rouge-score==0.1.2",
+]
+# A ptxas for GPUs newer than Triton's bundled one (Triton 3.5.1: CUDA 12.8, no sm_103a = the B300): only installed by
+# scripts/pod_setup.sh when that ptxas lacks the pod GPU's architecture; kvt.models.kernels.ensure_ptxas then uses it.
+ptxas = [
+  "nvidia-cuda-nvcc-cu12==12.9.86; sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+
+# Fast Gated-DeltaNet kernels for Qwen3.5 / Qwen3.8 inference. OPT-IN (not installed by pod_setup): with them a TP stage-2
+# fit hung on 2xH200 (2026-10-25, kvt.models.gated_delta dispatch + Triton < 3.7.1 on Hopper); fix before defaulting.
+# Pods install the working set (+ tilelang for the Hopper backward) via scripts/venv/install_deltanet.sh.
+deltanet = [
+  "flash-linear-attention==0.5.2",
+  "fla-core==0.5.2",
+  "einops==0.8.1",
+  "causal-conv1d @ https://github.com/Dao-AILab/causal-conv1d/releases/download/v1.7.0/causal_conv1d-1.7.0+cu12torch2.9cxx11abiTRUE-cp312-cp312-linux_x86_64.whl ; sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+
+[project.scripts]
+kvt = "kvt.cli:main"
+
+[dependency-groups]
+dev = [
+  "pytest==9.0.2",
+  "ruff==0.14.10",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+allow-direct-references = true   # the deltanet extra pins the causal-conv1d wheel by URL
+
+[tool.hatch.build.targets.wheel]
+packages = ["kvt"]
+
+[tool.uv]
+package = true
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = [
+  { index = "pytorch-cu128", marker = "sys_platform == 'linux' and platform_machine == 'x86_64'" },
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501", "E741"]

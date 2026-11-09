@@ -1,0 +1,97 @@
+# generic-selfstudy-L32k-qwen3-v1: generic-selfstudy-v1's families, templates + assignment, 1,380 rows (276 per
+# family, interleaved, first 100 held out) and row-id scheme, with LONG contexts: every row's whole prompt (receiver
+# qwen3-8b's chat head + context + instruction + assistant-open tail) is <= context_len - answers_cap = 32768 - 1024
+# tokens of qwen3-8b's own tokenizer (v1: contexts cut to 7,500 Qwen3-8B tokens). Code / web / dialogue rows are whole
+# naturally long documents (one repo / FineWeb doc / meeting of natural length >= the row's context budget, widened
+# candidate sources: see [provenance.rules]); puzzle / chat rows are v1's. Built by python -m kvt.data.selfstudy_build
+# build --model qwen3-8b --context-len 32768 --answers-cap 1024 --select long --out-pin
+# generic-selfstudy-L32k-qwen3-v1 (kvt/data/selfstudy_build.py; its check-v1 reproduces the v1 pin byte for byte with
+# v1's length rule).
+
+contexts = { pin = "generic-selfstudy-L32k-qwen3-v1", file = "contexts.jsonl" }
+
+# Row r of family f gets template int(sha256("generic-v1\0template\0" + row_id), 16) % len(templates) of f; a template
+# whose fill value ({speaker} / {topic}) is missing or empty in the row falls back to the family's first template.
+assign = { rule = "sha256_mod", salt = "generic-v1", tag = "template", missing_fill = "first" }
+
+# User-turn text = context + "\n\n" + instruction; the context alone when the instruction is "" (chat family).
+# The chat format wraps it (Qwen3: "<|im_start|>user\n" + text + tail).
+assemble = { template = "{context}\n\n{instruction}", empty_instruction = "{context}" }
+
+# Per family: the thinking flag (mapped through the receiver's thinking rule: toggle = per row, always = on,
+# never = off; DECISIONS #23) and the instruction templates in assignment order.
+[families.code]
+thinking = false
+templates = [
+  { name = "implement", text = "Choose one function or class defined in the code above. Write its docstring in the style the file uses, then implement it from scratch so that it satisfies that docstring." },
+  { name = "complete", text = "The last file above is truncated. Complete the rest of that file." },
+  { name = "explain", text = "Explain what the code above does: its purpose, its main classes and functions, and how they fit together." },
+  { name = "tests", text = "Write unit tests (pytest) for the main functions or classes of the code above." },
+  { name = "refactor", text = "Refactor the code above for readability and add type hints to its functions. Return the refactored code." },
+]
+
+[families.dialogue]
+thinking = false
+templates = [
+  { name = "summarize", text = "Summarize the meeting above." },
+  { name = "speaker", text = "What did {speaker} argue or propose in the meeting above, and what was decided?" },
+  { name = "actions", text = "List the action items, decisions and votes from the meeting above." },
+  { name = "topic", text = "Answer the following question about the meeting above: what was discussed regarding {topic}?" },
+]
+
+[families.web]
+thinking = false
+templates = [
+  { name = "summarize", text = "Summarize the text above." },
+  { name = "argument", text = "Explain the main argument of the text above and the evidence it gives for it." },
+  { name = "question", text = "Answer this question about the text above: what is its central topic, and what are the most important facts it states about it?" },
+  { name = "continue", text = "The text above is cut off. Continue it for a few paragraphs in the same style." },
+]
+
+[families.puzzle]
+thinking = true
+templates = [
+  { name = "solve", text = "Solve the problem step by step." },
+]
+
+[families.chat]
+thinking = true
+templates = [
+  { name = "as-is", text = "" },
+]
+
+# How the contexts were BUILT (recorded provenance; the pin manifest's provenance block must match).
+[provenance]
+context_cap = 31744
+max_prompt = 31744
+context_len = 32768
+answers_cap = 1024
+count_tokenizer = { cut = "Qwen/Qwen3-8B@b968826d9c46dd6066d109eabc6255188de91218", fingerprint = "2eb4363eec701dc7", pack = "Qwen/Qwen3-8B@b968826d9c46dd6066d109eabc6255188de91218" }
+derived_from = { builder = "kvt/data/selfstudy_build.py (python -m kvt.data.selfstudy_build build)", long_units_pin = "generic-selfstudy-long-units-v1", long_units_sha256 = "763a7bbdfdf79a4bae3c0bfaab1c585cd2a238b0dff64d9d95b7fe4a7350fde4", model = "qwen3-8b", templates = "configs/prompts/generic-selfstudy-v1.toml", units_pin = "generic-selfstudy-units-v1", units_sha256 = "d2acbb2a0f677dc0123d0d121f4bb1687cfe01649cf4a7cff860196d6fb14839" }
+
+[provenance.rules]
+chat = "the AM-Qwen3 prompt prefix as drawn (seed 1, 6,000 rows; earlier assistant turns = final answers) minus its legacy Qwen3 user head, stored verbatim (not right-stripped); a prefix whose whole prompt exceeds 31,744 tokens was skipped whole"
+code = "one repo's files in path order ('# file: repo/path' header, v1's text), joined by blank lines; ONE whole document per row, row id <family>:<unit>#0, eligible when its natural (uncut) length >= the minimum (the row's context budget), taken in candidate order; then the cut rule"
+complete_cut = "template 'complete': keep the first 50-80% of ALL context lines (fraction 0.5 + 0.3 * (int(sha256('generic-v1\\0cut\\0' + row_id)[:8], 16) % 1000) / 1000)"
+context_budget = "a row's context budget = 31,744 - the whole-prompt tokens of an empty context with the row's hash-picked template (fill values empty); it sizes packing and the first decode of the cut, the whole-prompt check decides"
+contexts_strip = "code / dialogue / web / puzzle contexts are stored right-stripped; chat contexts verbatim"
+counts = "{\"chat\": {\"rows_ge_16k\": 0, \"rows_ge_30k\": 0}, \"code\": {\"candidates_scanned\": 8444, \"candidates_total\": 101488, \"eligible_seen\": 276, \"files_used_by_shard_range\": {\"0-3 (v1)\": 181, \"4+\": 2767}, \"rows_at_or_above_min\": 276, \"rows_below_budget\": 0, \"rows_fallback\": 0, \"rows_ge_16k\": 269, \"rows_ge_30k\": 229, \"shards_used\": 64, \"sides\": {\"selfstudy\": 34, \"stream\": 242}}, \"dialogue\": {\"candidates_scanned\": 1128, \"candidates_total\": 1128, \"eligible_seen\": 258, \"rows_at_or_above_min\": 258, \"rows_below_budget\": 18, \"rows_fallback\": 18, \"rows_ge_16k\": 276, \"rows_ge_30k\": 270, \"sides\": {\"selfstudy\": 27, \"stream\": 249}}, \"puzzle\": {\"rows_ge_16k\": 0, \"rows_ge_30k\": 0}, \"web\": {\"candidates_scanned\": 9860, \"candidates_total\": 20259, \"eligible_seen\": 276, \"rows_at_or_above_min\": 276, \"rows_below_budget\": 0, \"rows_fallback\": 0, \"rows_ge_16k\": 276, \"rows_ge_30k\": 274, \"sides\": {\"selfstudy\": 26, \"stream\": 250}}}"
+cut_rule = "head_tokens against the row's budget: when the whole prompt exceeds 31,744, decode the first (budget - prompt tokens of an empty context) context tokens, cut at the last newline (else the last '. ') when it lies in the second half, right-strip, shrink by 5% until the whole prompt is <= 31,744 tokens"
+decontam = "ZebraLogic: any shared 13-gram drops the unit; DevEval / QMSum / long QA: the refined 13-gram rule (bench common 3, pool common 10, drop frac 0.03, drop count 100, copy frac 0.3)"
+decontam_long_units = "{\"code\": {\"candidates\": 326902, \"dropped_refined\": 219, \"dropped_refined_by_bench\": {\"deveval\": 219}, \"dropped_zebralogic_strict\": 0, \"file_filter\": {\"deveval_repo\": 3082, \"non_permissive\": 186951, \"python_files\": 516935}, \"kept\": 326683, \"pool_side_kept\": 30936, \"selfstudy_side_kept\": 32842}, \"dialogue\": {\"candidates\": 1249, \"dropped_refined\": 0, \"dropped_refined_by_bench\": {}, \"dropped_zebralogic_strict\": 0, \"kept\": 1249, \"pool_side_kept\": 121, \"selfstudy_side_kept\": 128}, \"stream_side_kept\": {\"code\": 262905, \"dialogue\": 1000, \"web\": 18046}, \"web\": {\"candidates\": 22471, \"dropped_refined\": 2, \"dropped_refined_by_bench\": {\"longqa\": 2}, \"dropped_zebralogic_strict\": 0, \"kept\": 22469, \"pool_side_kept\": 2210, \"selfstudy_side_kept\": 2213}}"
+dialogue = "one MeetingBank meeting's segments in csv order joined by blank lines; ONE whole document per row, row id <family>:<unit>#0, eligible when its natural (uncut) length >= the minimum (the row's context budget), taken in candidate order; then the cut rule (fill read from the cut text, the cut redone until the instruction is stable; topic from the meeting's segment references)"
+disjoint = "long units are on the self-study / stream sides (never the pool side) and were checked against every unit of the stage-1 pool pins /root/kvt/data/generic-mix-v1/generic-mix-v1.jsonl, /root/kvt/data/generic-mix-v1-gemma4/generic-mix-v1-gemma4.jsonl, /root/kvt/data/generic-mix-v1-glm5.3/generic-mix-v1-glm5.3.jsonl, /root/kvt/data/generic-mix-v1-mistral-128b/generic-mix-v1-mistral-128b.jsonl"
+fill = "speaker = the most common 'Speaker N:' label of the chunk; topic = the first segment reference of >= 4 words, its first 14 words, first letter lower-cased (unless the first two letters are upper case)"
+length = "per row, the WHOLE prompt the receiver is fed (kvt.models.chat user_ids + tail_ids of model qwen3-8b, chat format qwen3: head for the row's mapped thinking flag + context + '\\n\\n' + instruction + the assistant-open tail, Qwen3 thinking-off incl. the empty think block) is <= context_len - answers_cap = 32768 - 1024 = 31,744 tokens of the receiver's tokenizer (add_special_tokens=False)"
+min_context = "code 512, dialogue 1024, web 1024, puzzle 1, chat 1 tokens (shorter units skipped)"
+min_context_tokens = "the row's context budget (--min-context-tokens): the minimum natural length (receiver tokens of the whole joined document) a code / web / dialogue document needs to be selected; when a family cannot reach 276 rows that way, the longest remaining candidates (ties: candidate order) fill it up and are counted as rows_fallback / rows_below_budget"
+puzzle = "the problem text only (OpenThoughts math / biology / physics / chemistry / puzzle, Knights-and-Knaves people3-8, FLD.v2), sources in rotation; never cut: a problem whose whole prompt exceeds 31,744 is skipped"
+row_id = "<family>:<unit id>#<chunk index>"
+row_order = "within a family, rows in candidate (hash) order; families interleaved as v1"
+rows = "1,380 rows = 276 per family, interleaved (row i = family (code, dialogue, web, puzzle, chat)[i % 5]); the first 100 rows (20 per family) are the held-out rows"
+select = "long: code / web / dialogue rows are whole naturally long documents (no packing of unrelated units, no chunk rounds) from the long units pin; puzzle / chat rows exactly v1's (v1 units, v1 rule under this length budget)"
+side_split = "units / repos / meetings with sha256('generic-v1\\0side\\0' + group)[:8] % 10 == 1 (the self-study side; 0 = the generic-mix-v1 pool, 2-9 = the scaling stream)"
+sources = "{\"code_shards\": 64, \"sides\": \"selfstudy + stream: sha256('generic-v1\\\\0side\\\\0' + group)[:8] % 10 in 1..9 (never 0 = the pool side of the stage-1 generic-mix pools)\", \"units_per_family_side\": {\"code\": {\"selfstudy\": 32842, \"stream\": 262905}, \"dialogue\": {\"selfstudy\": 128, \"stream\": 1000}, \"web\": {\"selfstudy\": 2213, \"stream\": 18046}}}"
+unit_order = "units in sha256('generic-v1\\0order\\0' + uid) order; code by repo hash, then path"
+units = "the self-study side kept units of pin generic-selfstudy-units-v1 (sha256 d2acbb2a0f67...), unit order as stored"
+web = "one FineWeb-long document (pool rows250k-2250k, sha256 a3eac51c..., EVERY doc of the pool as a candidate, hash order, the 232 stage-1 base docs excluded); ONE whole document per row, row id <family>:<unit>#0, eligible when its natural (uncut) length >= the minimum (the row's context budget), taken in candidate order; then the cut rule"

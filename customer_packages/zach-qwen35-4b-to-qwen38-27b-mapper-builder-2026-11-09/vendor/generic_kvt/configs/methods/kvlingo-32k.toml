@@ -1,0 +1,7 @@
+# kvlingo with stage 2 on the v3+ self-study prompt sets: 1536 + 120 examples, prompts <= 31744 of 32768 tokens.
+extends = "kvlingo"
+[stage2.data]
+n_train = 1536
+n_heldout = 120
+prompt_cap = 31744
+context_len = 32768

@@ -1,0 +1,194 @@
+"""Arms: a job's arm grammar resolved to ``ArmId``s per eval, and the document prefix each arm decodes on.
+
+Grammar: ``native:<model>``, ``qonly:<model>``, ``map:<name|glob>``, ``control:<name|glob>``. In every mapped arm the
+receiver's own native prefill serves the prompt's leading chat head; only the context is mapped and the question is
+native (docs/CANONICAL_RECIPE.md section 2).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterator, Mapping
+from dataclasses import dataclass
+
+import torch
+from torch import Tensor
+
+from kvt.config.schema import BackendId, EvalRegistry, EvalSpec, JobConfig, MapDtype, OpenRouterEndpoint, PairConfig
+from kvt.config.validate import scope_evals
+from kvt.evals.base import ArmId, ArmRef
+from kvt.maps import tokfeat
+from kvt.maps.artifact import SlotMap
+from kvt.maps.bridge import head_rows, mapped_cache, mapped_prefix
+from kvt.models.base import ModelAdapter, NativeCache, PrefixProvider
+
+__all__ = ["MAP_DTYPES", "ArtifactRef", "MappedPrefix", "NativePrefix", "native_backend", "prefix_provider",
+           "resolve_arms"]
+
+MAP_DTYPES: dict[str, torch.dtype] = {"bf16": torch.bfloat16, "fp32": torch.float32}
+
+
+@dataclass(frozen=True)
+class ArtifactRef:
+    """Where a fitted map / trained control lives: ``key`` = directory key (path only); ``digest`` enters result_key."""
+
+    key: str
+    digest: str
+
+
+def _native_backend(pair: PairConfig, natives: Mapping[str, str], model: str,
+                    endpoints: Mapping[str, OpenRouterEndpoint]) -> BackendId:
+    if model not in natives:
+        raise ValueError(f"{pair.name}: a native arm needs a backend (the pair's backends.natives or the job's "
+                         f"natives) for {model!r}")
+    return BackendId.parse(natives[model], endpoints)
+
+
+def native_backend(configured: BackendId, spec: EvalSpec) -> BackendId:
+    """Backend of a native / qonly arm: the configured one on generate evals; local ``hf`` on choice evals (option NLL
+    needs prompt logprobs)."""
+    return BackendId(kind="hf") if spec.mode == "choice" else configured
+
+
+def resolve_arms(pair: PairConfig, job: JobConfig, spec: EvalSpec, *, maps: Mapping[str, ArtifactRef],
+                 controls: Mapping[str, ArtifactRef], endpoints: Mapping[str, OpenRouterEndpoint],
+                 evals: EvalRegistry) -> tuple[ArmId, ...]:
+    """The job's arms on eval ``spec`` of ``pair``, in config order; skips out-of-scope entries and qonly arms on
+    datasets that are not long-input."""
+    if spec.mode == "traces":
+        raise ValueError(f"{spec.id}: traces evals have no pair arms (they are receiver rows for stage 2 / controls)")
+    selection = job.eval_ids(evals)
+    natives = {**pair.backends.natives, **job.natives}
+    out: dict[str, ArmId] = {}
+    for text in job.arms:
+        ref = ArmRef.parse(text)
+        if ref.kind in ("native", "qonly"):
+            if ref.kind == "qonly" and spec.input != "long":
+                continue  # qonly is a long-context control
+            model = {"source": pair.source, "receiver": pair.receiver}.get(ref.name, ref.name)
+            backend = native_backend(_native_backend(pair, natives, model, endpoints), spec)
+            out.setdefault(text, ArmId(kind=ref.kind, label=text, model=model, backend=backend))
+            continue
+        entries = pair.maps if ref.kind == "map" else pair.controls
+        names = [n for n in (job.maps if ref.kind == "map" else job.controls) if n in entries and ref.matches(n)]
+        if not names:
+            raise ValueError(f"{pair.name}: arm {text} matches no {ref.kind} of the job")
+        for name in names:
+            if spec.id not in scope_evals(entries[name], selection, evals):
+                continue
+            label = ref.label(name)
+            if ref.kind == "map":
+                if name not in maps:
+                    raise KeyError(f"{pair.name}: map {name!r} has no fitted artifact")
+                arm = ArmId(kind="mapped", label=label, model=pair.receiver, backend=BackendId(kind="hf"),
+                            source=pair.source, pair=pair.name, map_digest=maps[name].digest,
+                            map_dtype=spec.map_dtype, map_run_key=maps[name].key)
+            else:
+                if name not in controls:
+                    raise KeyError(f"{pair.name}: control {name!r} has no trained checkpoint")
+                arm = ArmId(kind="control", label=label, model=pair.source, backend=BackendId(kind="hf"),
+                            pair=pair.name, ckpt_digest=controls[name].digest, control_key=controls[name].key)
+            out.setdefault(label, arm)
+    return tuple(out.values())
+
+
+# ------------------------------------------------------------------------------------------------- prefixes
+@dataclass
+class NativePrefix:
+    """The decoding model's own prefill of ``ids`` (``key`` groups requests sharing one document prefix)."""
+
+    key: str
+    ids: tuple[int, ...]
+
+    @property
+    def length(self) -> int:
+        return len(self.ids)
+
+    def build(self, receiver: ModelAdapter, chunk: int | None = None) -> NativeCache:
+        """The receiver's prefill of the ids (in its own ``prefill_chunk`` forwards)."""
+        with torch.inference_mode():
+            ids = torch.tensor([self.ids], dtype=torch.long, device=receiver.input_device)
+            return receiver.prefill(ids).cache
+
+    def pieces(self, receiver: ModelAdapter, chunk: int) -> Iterator[Tensor]:
+        """The prefix ids, ``chunk`` at a time (the receiver prefills each on top of the ones before)."""
+        yield from torch.tensor(self.ids, dtype=torch.long).split(chunk)
+
+    def build_bytes(self) -> dict[torch.device, int]:
+        """Nothing outside the receiver's pages: the pieces are prefilled into them."""
+        return {}
+
+
+@dataclass
+class MappedPrefix:
+    """The source's prefill of ``ids`` mapped into the receiver; ``head`` rows (the receiver's chat head) stay
+    native."""
+
+    key: str
+    ids: tuple[int, ...]
+    source: ModelAdapter
+    slot_map: SlotMap
+    map_dtype: MapDtype
+    head: tuple[int, ...] | None = None
+
+    @property
+    def length(self) -> int:
+        return len(self.ids)
+
+    def build(self, receiver: ModelAdapter, chunk: int | None = None) -> NativeCache:
+        """The whole mapped cache, built range by range within a ``chunk``-token receiver forward; equal to a
+        one-prefill
+        build up to float noise."""
+        src, step = (None, None) if chunk is None else self._sizes(receiver, chunk)
+        with torch.inference_mode():
+            return mapped_prefix(self.source, receiver, self.slot_map, torch.tensor([self.ids], dtype=torch.long),
+                                 map_dtype=MAP_DTYPES[self.map_dtype], head=self.head, source_chunk=src,
+                                 map_chunk=step)
+
+    def _sizes(self, receiver: ModelAdapter, chunk: int, rows: int | None = None) -> tuple[int, int]:
+        """(source tokens per forward, mapped tokens per map application) that fit the memory of a ``chunk``-token
+        receiver forward."""
+        kv, act = self.source.capture_bytes()
+        t = receiver.cache.bytes_per_token()
+        dtype = MAP_DTYPES[self.map_dtype]
+        budget = chunk * (receiver.capture_bytes()[1] or t)
+        src = max(1, budget // (kv + act))
+        src = min(src, self.source.prefill_chunk or src)
+        m = src if rows is None else rows
+        return src, max(1, (budget - m * kv) // (t + t * dtype.itemsize // receiver.dtype.itemsize))
+
+    def pieces(self, receiver: ModelAdapter, chunk: int) -> Iterator[NativeCache]:
+        """Mapped cache of consecutive token ranges within a ``chunk``-token receiver forward's memory; equals
+        :meth:`build` up to float noise. Runs under the caller's grad mode."""
+        src, _ = self._sizes(receiver, chunk)
+        dtype = MAP_DTYPES[self.map_dtype]
+        ids = torch.tensor([self.ids], dtype=torch.long, device=self.source.input_device)
+        head = head_rows(receiver, ids, self.head)
+        start = 0
+        for part in self.source.capture_chunks(ids, stride=1, chunk=src):
+            m = int(next(x for per in part.values() for x in per if x is not None).shape[1])
+            part = tokfeat.attach(part, self.source, ids, start=start, rows=m)
+            step = self._sizes(receiver, chunk, rows=m)[1]
+            for a in range(0, m, step):
+                sub = {k: [None if x is None else x[:, a:a + step] for x in per] for k, per in part.items()}
+                yield mapped_cache(sub, self.slot_map, receiver, map_dtype=dtype, frozen=False,
+                                   positions=torch.arange(start + a, start + min(a + step, m)), head=head)
+            start += m
+
+    def build_bytes(self) -> dict[torch.device, int]:
+        """The source's cache of the prefix, per source device: a piecewise build holds it until its last piece."""
+        kv = self.source.capture_bytes()[0]
+        devs = [torch.device(d) for d in self.source.layer_devices]
+        return {d: self.length * kv * devs.count(d) // len(devs) for d in set(devs)}
+
+
+def prefix_provider(arm: ArmId, key: str, ids: tuple[int, ...], *, source: ModelAdapter | None,
+                    slot_map: SlotMap | None, head: tuple[int, ...] | None = None) -> PrefixProvider:
+    """The prefix of ``ids`` under ``arm``: mapped arms need ``source``, ``slot_map`` and the receiver's ``head`` ids;
+    others prefill natively."""
+    if arm.kind == "mapped":
+        if source is None or slot_map is None or arm.map_dtype is None:
+            raise ValueError(f"{arm.label}: a mapped prefix needs the source adapter and the map")
+        if head is None:
+            raise ValueError(f"{arm.label}: a mapped prefix needs the receiver's head ids (D27; () = none)")
+        return MappedPrefix(key=key, ids=ids, source=source, slot_map=slot_map, map_dtype=arm.map_dtype, head=head)
+    return NativePrefix(key=key, ids=ids)

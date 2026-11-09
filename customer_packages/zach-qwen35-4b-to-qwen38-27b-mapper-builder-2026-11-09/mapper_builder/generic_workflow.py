@@ -14,6 +14,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Mapping, Sequence
@@ -42,6 +43,10 @@ class PreparedRun:
     configs: Path
     installed_task_json: Path
     engine_root: Path
+    output_dir: Path
+    hot_root: Path
+    task_name: str
+    task_profile: Mapping[str, int]
 
 
 def _sha256(path: Path) -> str:
@@ -127,15 +132,70 @@ def inspect_initializer(path: Path) -> dict[str, str]:
 
 def validate_task_json(path: Path) -> dict:
     data = load_json(path)
-    docs = data.get("stage1_docs", data.get("docs"))
+    docs = data.get("docs")
     if not isinstance(docs, list) or not docs:
-        raise ValueError("task JSON must contain a non-empty docs or stage1_docs array")
-    for i, row in enumerate(docs):
-        if not isinstance(row, dict) or row.get("split") not in {"train", "val"}:
-            raise ValueError(f"task JSON document {i} must have split 'train' or 'val'")
-        if "doc_id" not in row or not isinstance(row.get("context"), str):
-            raise ValueError(f"task JSON document {i} must have doc_id and string context")
+        raise ValueError("task JSON must contain a non-empty docs array")
+    stage1_docs = data.get("stage1_docs", docs)
+    if not isinstance(stage1_docs, list) or not stage1_docs:
+        raise ValueError("task JSON stage1_docs must be a non-empty array when present")
+    for label, rows in (("docs", docs), ("stage1_docs", stage1_docs)):
+        for i, row in enumerate(rows):
+            if not isinstance(row, dict) or row.get("split") not in {"train", "val"}:
+                raise ValueError(f"task JSON {label} document {i} must have split 'train' or 'val'")
+            if "doc_id" not in row or not isinstance(row.get("context"), str):
+                raise ValueError(f"task JSON {label} document {i} must have doc_id and string context")
+    doc_ids = [str(row["doc_id"]) for row in docs]
+    if len(doc_ids) != len(set(doc_ids)):
+        raise ValueError("task JSON docs contain duplicate doc_id values")
+    available_docs = set(doc_ids)
+    for split in ("train", "val"):
+        rows = data.get(split)
+        if not isinstance(rows, list) or not rows:
+            raise ValueError(f"task JSON must contain a non-empty {split} array")
+        seen: set[str] = set()
+        for i, row in enumerate(rows):
+            if not isinstance(row, dict):
+                raise ValueError(f"task JSON {split} item {i} must be an object")
+            missing = [key for key in ("id", "doc_id", "question", "answer") if key not in row]
+            if missing:
+                raise ValueError(f"task JSON {split} item {i} is missing: {', '.join(missing)}")
+            if str(row["doc_id"]) not in available_docs:
+                raise ValueError(f"task JSON {split} item {i} references unknown doc_id {row['doc_id']!r}")
+            if not isinstance(row["question"], str):
+                raise ValueError(f"task JSON {split} item {i} question must be a string")
+            row_id = str(row["id"])
+            if row_id in seen:
+                raise ValueError(f"task JSON {split} contains duplicate item id {row_id!r}")
+            seen.add(row_id)
     return data
+
+
+def _task_profile(data: Mapping[str, object]) -> dict[str, int]:
+    docs = data.get("stage1_docs", data["docs"])
+    assert isinstance(docs, list)
+    train = data["train"]
+    val = data["val"]
+    assert isinstance(train, list) and isinstance(val, list)
+    return {
+        "docs_train": sum(row["split"] == "train" for row in docs),
+        "docs_select": sum(row["split"] == "val" for row in docs),
+        "items_train": len(train),
+        "items_heldout": len(val),
+    }
+
+
+def _patch_toml_section(path: Path, section: str, values: Mapping[str, int]) -> None:
+    text = path.read_text()
+    match = re.search(rf"(?ms)^\[{re.escape(section)}\]\n(?P<body>.*?)(?=^\[|\Z)", text)
+    if match is None:
+        raise ValueError(f"generic config {path} has no [{section}] section")
+    body = match.group("body")
+    for key, value in values.items():
+        pattern = re.compile(rf"(?m)^(\s*{re.escape(key)}\s*=\s*).*$")
+        body, count = pattern.subn(lambda m: f"{m.group(1)}{value}", body, count=1)
+        if count == 0:
+            body += f"{key} = {value}\n"
+    path.write_text(text[:match.start("body")] + body + text[match.end("body"):])
 
 
 def _replace_assignment(text: str, key: str, value: str) -> str:
@@ -146,7 +206,16 @@ def _replace_assignment(text: str, key: str, value: str) -> str:
     return replaced
 
 
-def _prepare_configs(engine_root: Path, target: Path) -> Path:
+def _prepare_configs(
+    engine_root: Path,
+    target: Path,
+    *,
+    task_name: str,
+    task_profile: Mapping[str, int],
+    trace_tokens: int,
+    steps: int,
+    effective_batch: int,
+) -> Path:
     destination = engine_root / "configs"
     if not destination.is_dir():
         raise ValueError(f"generic engine configs not found: {destination}")
@@ -155,6 +224,22 @@ def _prepare_configs(engine_root: Path, target: Path) -> Path:
     text = _replace_assignment(text, "hf_id", str(target.resolve()))
     text = _replace_assignment(text, "tokenizer_id", str(target.resolve()))
     model.write_text(text)
+    source_model = destination / "models" / "qwen3.5-4b.toml"
+    source_model.write_text(_replace_assignment(source_model.read_text(), "hf_cache", "disk"))
+    _patch_toml_section(
+        destination / "methods" / "_tasks.toml",
+        task_name,
+        {**task_profile, "trace_tokens": trace_tokens},
+    )
+    _patch_toml_section(
+        destination / "methods" / "kvlingo-task.toml",
+        "stage2.optim",
+        {
+            "steps": steps,
+            "warmup_steps": max(1, int(0.05 * steps)),
+            "eff_batch": effective_batch,
+        },
+    )
     return destination
 
 
@@ -167,9 +252,15 @@ def prepare(args: argparse.Namespace, environ: Mapping[str, str] | None = None) 
     if not any(p.is_file() for p in target.glob("*.safetensors")):
         raise ValueError("materialized target must contain safetensors weights")
     inspect_initializer(args.initializer.resolve())
-    validate_task_json(args.task_json.resolve())
+    task_data = validate_task_json(args.task_json.resolve())
     if args.task_name not in SUPPORTED_TASKS:
         raise ValueError(f"--task-name must be one of: {', '.join(sorted(SUPPORTED_TASKS))}")
+    for name in ("steps", "trace_tokens", "effective_batch"):
+        if int(getattr(args, name)) < 1:
+            raise ValueError(f"--{name.replace('_', '-')} must be at least 1")
+    profile = _task_profile(task_data)
+    if min(profile.values()) < 1:
+        raise ValueError("task JSON needs at least one train and validation document and item")
 
     run_root = args.output_dir.resolve()
     hot = (args.hot_root or run_root / "hot").resolve()
@@ -178,7 +269,15 @@ def prepare(args: argparse.Namespace, environ: Mapping[str, str] | None = None) 
     materialized_engine = _materialize_engine(engine, run_root)
     hot.mkdir(parents=True, exist_ok=True)
     durable.mkdir(parents=True, exist_ok=True)
-    configs = _prepare_configs(materialized_engine, target)
+    configs = _prepare_configs(
+        materialized_engine,
+        target,
+        task_name=args.task_name,
+        task_profile=profile,
+        trace_tokens=args.trace_tokens,
+        steps=args.steps,
+        effective_batch=args.effective_batch,
+    )
 
     task_destination = hot / "data" / "eval-raw" / "taskdata" / f"{args.task_name}-v1.json"
     task_destination.parent.mkdir(parents=True, exist_ok=True)
@@ -206,7 +305,10 @@ def prepare(args: argparse.Namespace, environ: Mapping[str, str] | None = None) 
         "TRANSFORMERS_OFFLINE": "1" if args.offline else env.get("TRANSFORMERS_OFFLINE", "0"),
     })
     command = (sys.executable, "-m", "kvt", "run", str(pipeline), "--only", "fit")
-    return PreparedRun(command, env, pipeline, configs, task_destination, materialized_engine)
+    return PreparedRun(
+        command, env, pipeline, configs, task_destination, materialized_engine,
+        run_root, hot, args.task_name, profile,
+    )
 
 
 def verify_plan(prepared: PreparedRun, *, gpus: str, runner=subprocess.run) -> str:
@@ -226,6 +328,54 @@ def verify_plan(prepared: PreparedRun, *, gpus: str, runner=subprocess.run) -> s
     return output
 
 
+def finalize_output(prepared: PreparedRun, initializer: Path, *, started_ns: int = 0) -> dict[str, object]:
+    """Copy the fitted KVT map into stable customer-facing output names."""
+    candidates: list[tuple[int, Path, dict]] = []
+    maps_root = prepared.hot_root / "maps" / PAIR
+    for record_path in maps_root.glob("*/record.json"):
+        try:
+            record = load_json(record_path)
+        except (OSError, ValueError, json.JSONDecodeError):
+            continue
+        if record.get("pair") != PAIR or record.get("map_name") != f"task_{prepared.task_name}":
+            continue
+        map_path = record_path.with_name("map.safetensors")
+        if not map_path.is_file():
+            continue
+        modified = max(record_path.stat().st_mtime_ns, map_path.stat().st_mtime_ns)
+        if started_ns and modified + 2_000_000_000 < started_ns:
+            continue
+        candidates.append((modified, map_path, record))
+    if not candidates:
+        raise RuntimeError(f"fit completed but no task_{prepared.task_name} map was found under {maps_root}")
+    _, source_map, record = max(candidates, key=lambda item: item[0])
+    output_map = prepared.output_dir / "mapper.safetensors"
+    output_record = prepared.output_dir / "mapper-record.json"
+    shutil.copy2(source_map, output_map)
+    output_record.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n")
+    manifest = {
+        "format": "qwen35-customer-refined-map-v1",
+        "pair": PAIR,
+        "task_name": prepared.task_name,
+        "task_profile": dict(prepared.task_profile),
+        "initializer": {
+            "format": INITIALIZER_FORMAT,
+            "digest": INITIALIZER_DIGEST,
+            "sha256": _sha256(initializer),
+        },
+        "output": {
+            "file": output_map.name,
+            "bytes": output_map.stat().st_size,
+            "sha256": _sha256(output_map),
+            "digest": record.get("digest"),
+            "run_key": record.get("run_key"),
+        },
+    }
+    manifest_path = prepared.output_dir / "mapper-manifest.json"
+    manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+    return manifest
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="qwen-generic-warm-start",
@@ -241,6 +391,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--durable-root", type=Path)
     parser.add_argument("--offline", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--plan-gpus", default="2x80", help="generic planner GPU shape, for example 2x80")
+    parser.add_argument("--steps", type=int, default=160, help="stage-2 optimizer steps")
+    parser.add_argument("--trace-tokens", type=int, default=1024, help="teacher continuation tokens per item")
+    parser.add_argument("--effective-batch", type=int, default=8, help="stage-2 effective batch size")
     parser.add_argument("--execute", action="store_true", help="verify the no-stats plan, then run the expensive fit")
     return parser
 
@@ -256,14 +409,23 @@ def main(argv: Sequence[str] | None = None) -> int:
         "command": list(prepared.command),
         "stage1": "overridden",
         "stage2": "fit",
+        "task_profile": dict(prepared.task_profile),
+        "steps": args.steps,
+        "trace_tokens": args.trace_tokens,
+        "effective_batch": args.effective_batch,
     }
     print(json.dumps(summary, indent=2))
     if not args.execute:
         print("Prepared only. Re-run with --execute on the approved GPU host.")
         return 0
     verify_plan(prepared, gpus=args.plan_gpus)
+    started_ns = time.time_ns()
     completed = subprocess.run(prepared.command, cwd=prepared.engine_root, env=dict(prepared.env), check=False)
-    return int(completed.returncode)
+    if completed.returncode != 0:
+        return int(completed.returncode)
+    manifest = finalize_output(prepared, args.initializer.resolve(), started_ns=started_ns)
+    print(json.dumps({"status": "completed", "mapper": manifest["output"]}, indent=2))
+    return 0
 
 
 if __name__ == "__main__":

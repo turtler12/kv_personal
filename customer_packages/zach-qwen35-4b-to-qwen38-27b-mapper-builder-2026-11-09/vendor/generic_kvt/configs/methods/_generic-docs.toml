@@ -1,0 +1,12 @@
+# Generic stage-1 doc set (extends base): 200 + 32 docs of 32768 tokens in the pair's own tokenizer, stride 16.
+seed = 0
+[stage1.docs]
+source = "pool"
+name = "{pool}"                 # the pair's [data].pool (kvt.config.load.PAIR_SLOTS)
+families = {}                   # no quotas: key order over the whole pool
+n_train = 200
+n_select = 32
+context_len = 32768
+stride = 16
+scan_limit = 160000
+token_cap = 0                   # pool docs are truncated, not capped

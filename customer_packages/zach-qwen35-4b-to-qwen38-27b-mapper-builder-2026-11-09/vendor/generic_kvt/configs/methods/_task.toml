@@ -1,0 +1,19 @@
+# Task-recipe pieces (extends base of *-task), filled per bench from methods/_tasks.toml: task docs + receiver traces.
+[stage1.docs]
+source = "task"
+name = "{bench}"
+n_train = "{docs_train}"
+n_select = "{docs_select}"
+stride = 1
+scan_limit = 0
+token_cap = 6553600
+[stage2.data]
+kind = "traces"
+task = "{bench}"
+traces_eval = "{task}@traces"
+n_train = "{items_train}"
+n_heldout = "{items_heldout}"
+context_len = 32768
+trace_tokens = "{trace_tokens}"
+[stage2.cont]
+length = "{trace_tokens}"

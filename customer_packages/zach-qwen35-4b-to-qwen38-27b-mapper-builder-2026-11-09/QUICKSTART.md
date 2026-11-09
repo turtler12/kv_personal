@@ -27,21 +27,24 @@ docker compose --profile preflight run --rm preflight
 
 Preflight validates target geometry, fingerprints local files, checks tokenizer compatibility when tokenizer files are present, and confirms the pinned source configuration. The target mount is read-only.
 
-## Recommended warm-start refinement on two H100 GPUs
+## Recommended generic SlotMap warm-start on two H100 GPUs
+
+Set `SLOTMAP_DIR`, `TASK_JSON_DIR`, `TASK_NAME`, `KVT_HOT_DIR`, and `KVT_DURABLE_DIR` in `.env`. The initializer must be the `kvt-slotmap-v1` artifact with digest `3b5ecb09a147fd9b` documented in `MAPPER_ARTIFACTS.md`.
 
 ```bash
-docker compose --profile production run --rm production
+docker compose config
+docker compose --profile generic-warm-start run --rm generic-warm-start
 ```
 
-The production service mounts the validated general mapper read-only, skips stage 1, refines it against the customer's target with frozen receiver-policy KL, and runs validation. Outputs appear in `OUTPUT_DIR` and include `mapper.safetensors`, `manifest.json`, `preflight.json`, `stage2.log`, `stage2-work/`, `policy-store/`, and `validation-report.json`.
+The service mounts the validated general SlotMap and customer target read-only, verifies the pinned initializer digest, automatically sizes the selected recipe from the frozen task JSON, proves the generated plan contains no stage-1 stats work, and refines stage 2 against the customer target. The final deliverables are `mapper.safetensors`, `mapper-record.json`, and `mapper-manifest.json` in `OUTPUT_DIR`.
 
 ## Timing
 
 - Validated 64-train/32-held-out, 20-step warm refinement: **315 seconds** on two H100 GPUs.
-- The included production profile uses 384 train documents, 99 held-out documents, and up to 160 steps with early stopping. Budget **tens of minutes to a few hours**, depending on context lengths, storage, kernels, and early stopping. This is an estimate, not a measured SLA.
+- The default generic profile uses the actual counts in the supplied task JSON and 160 steps. Budget **tens of minutes to a few hours**, depending on context lengths, trace length, storage, kernels, and early stopping. This is an estimate, not a measured SLA.
 - A scratch fit is slower and lower quality in our controlled test. It took about **15 minutes** for the matched small experiment and scored 1/64, versus 50/64 for warm-start.
 
-The production service requests two GPUs and assigns `cuda:0` to source work and `cuda:1` to target work. The final time must be measured on the customer's checkpoint and corpus.
+The generic service requests two GPUs. The final time must be measured on the customer's checkpoint and corpus.
 
 ## Optional scratch stage 1
 

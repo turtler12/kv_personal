@@ -1,0 +1,33 @@
+# Which tokenizer counted each data source; check_data_tokenizers refuses pairs whose receiver tokenizer differs.
+
+# taskdata/<bench>-v1.json: Qwen3-counted, so only Qwen3-tokenizer pairs run task maps (docs/TOKENIZER_ISSUES.md).
+taskdata = "qwen3.8-27b"
+
+# kvt.models.registry.tokenizer_fingerprint at the pinned revision; recheck: tests/config/test_data_tokenizer_guard.py.
+[fingerprints]
+"qwen3-1.7b" = "2eb4363eec701dc7"
+"qwen3-4b" = "2eb4363eec701dc7"
+"qwen3-8b" = "2eb4363eec701dc7"
+"qwen3-14b" = "2eb4363eec701dc7"
+"qwen3-32b" = "2eb4363eec701dc7"
+"ministral-3b" = "d80161d12491b5df"
+"mistral-128b" = "d80161d12491b5df"
+"glm4.7-flash" = "4bcd6aa8e95b9f15"
+"glm5.3" = "4bcd6aa8e95b9f15"
+"qwen3.5-0.8b" = "0ca095440a3ae55e"
+"qwen3.5-2b" = "0ca095440a3ae55e"
+"qwen3.5-4b" = "0ca095440a3ae55e"
+"qwen3.5-9b" = "0ca095440a3ae55e"
+"qwen3.5-27b" = "0ca095440a3ae55e"
+"qwen3.8-27b" = "0ca095440a3ae55e"
+"gemma-4-31b" = "cb7cebd439ad854e"
+
+# The chat format each units pin stores its chat units in (kvt.data.chatunits parses them back into messages).
+[chat_units]
+"generic-mix-units-v1" = "qwen3"
+"generic-selfstudy-chat-units-v1" = "qwen3"
+"generic-selfstudy-units-v1" = "qwen3"          # its chat family = AM user prompts after the Qwen3 user head
+
+# Evals whose item set was generated in one tokenizer: bench -> {data pin -> model}.
+[benches.ruler_gen]
+"eval-ruler-mistral" = "mistral-128b"

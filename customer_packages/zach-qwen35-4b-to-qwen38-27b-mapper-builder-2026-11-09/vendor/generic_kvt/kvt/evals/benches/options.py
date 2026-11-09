@@ -1,0 +1,226 @@
+"""Option (multiple-choice) benches: short QA scored by option-text NLL (HellaSwag, PIQA, ARC-Challenge) and long-QA
+benches scored by letter (QuALITY, ContractNLI, BAMBOO PaperQA, LongHealth, LongBench v2).
+
+``gold`` = the correct option's index; ``doc`` = the bootstrap cluster. No bench filters by length: a too-long item is
+"beyond the window" for that model (``kvt.evals.lengths``), never dropped.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, field
+from functools import lru_cache
+from typing import TYPE_CHECKING, Any
+
+from kvt.evals.benches import sources
+from kvt.evals.benches.core import BenchBase, Record, salted_sha
+from kvt.evals.benches.select import sampled_documents, select, whole_documents
+
+if TYPE_CHECKING:
+    from kvt.config.schema import GlobalsConfig
+
+__all__ = ["OptionBench", "option_benches"]
+
+# records(the bench's globals limits) -> the dataset rows
+Records = Callable[[Mapping[str, Any]], Sequence[Mapping[str, Any]]]
+
+
+@dataclass
+class OptionBench(BenchBase):
+    """One option bench; ``spec`` names the selection namespace, ``label(metadata)`` is the correct option index."""
+
+    records: Records = field(default=lambda lim: [], repr=False)
+    spec: str = ""
+    dataset: str = ""
+    split: str = ""
+    text_key: str = ""
+    id_key: str | None = None
+    metadata_keys: tuple[str, ...] = ()
+    group_key: str | None = None
+    doc_sampling: tuple[int, int] | None = None      # (n_docs, questions_per_doc)
+    fields: Callable[[Mapping[str, Any], str], dict[str, Any]] = field(default=lambda m, t: {}, repr=False)
+    options: Callable[[Mapping[str, Any]], list[str]] = field(default=lambda m: [], repr=False)
+    label: Callable[[Mapping[str, Any]], int] = field(default=lambda m: 0, repr=False)
+
+    def _load_eval(self, rules: GlobalsConfig) -> list[Record]:
+        ns = self.namespace(rules, self.spec)
+        samples = select(self.records(self.limits(rules)), dataset=self.dataset, split=self.split,
+                         text_key=self.text_key, id_key=self.id_key, namespace=ns, metadata_keys=self.metadata_keys)
+        if self.doc_sampling is not None:
+            assert self.group_key is not None
+            samples = sampled_documents(samples, group_key=self.group_key, namespace=ns, n_docs=self.doc_sampling[0],
+                                        questions_per_doc=self.doc_sampling[1])
+        elif self.group_key is not None:
+            samples = whole_documents(samples, group_key=self.group_key, namespace=ns)
+        return [Record(id=s.exact_id, fields=self.fields(s.metadata, s.text), options=tuple(self.options(s.metadata)),
+                       gold=self.label(s.metadata)) for s in samples]
+
+
+def _hub(dataset: str, rev: str, split: str, name: str | None = None) -> Records:
+    return lambda lim: sources.hf_dataset(dataset, name=name, split=split, revision=rev)
+
+
+# QuALITY
+QUALITY_REV = "4892b065e6a40f44fa61bc406df4c35fe91e9290"
+
+
+def quality_records(lim: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """The validation rows, each article cut to its first ``max_article_chars``."""
+    rows = sources.hf_dataset("tasksource/QuALITY", name=None, split="validation", revision=QUALITY_REV)
+    return [{**r, "article": str(r["article"])[:lim["max_article_chars"]]} for r in rows]
+
+
+# ContractNLI
+CONTRACTNLI_REV = "8fe14d1a5dc3f17a6dcf0d6320137965890a555f"   # kiddothe2b/contract-nli refs/convert/parquet
+CONTRACTNLI_URL = ("https://huggingface.co/datasets/kiddothe2b/contract-nli/resolve/"
+                   f"{CONTRACTNLI_REV}/contractnli_b/test/0000.parquet")
+CONTRACTNLI_OPTIONS = ("No", "Yes", "Not mentioned")          # ClassLabel 0 / 1 / 2
+
+# BAMBOO
+BAMBOO_REV = "f230f206148396c12774ef3a632df291d96dc6ab"
+_BAMBOO_LETTER = re.compile(r"^\s*[A-D]\s*[.)]\s*")
+
+
+def bamboo_records(text: str) -> list[dict[str, Any]]:
+    """Lenient JSONL parse, clean 4-option single-answer rows only."""
+    rows: list[dict[str, Any]] = []
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        try:
+            raw = json.loads(line, strict=False)
+        except json.JSONDecodeError:
+            continue
+        answer = str(raw.get("answer", "")).strip()
+        options = raw.get("options") or []
+        if len(answer) != 1 or answer not in "ABCD" or len(options) != 4:
+            continue
+        rows.append({"content": raw["content"], "question": raw["question"],
+                     "options": [_BAMBOO_LETTER.sub("", str(o)).strip() for o in options],
+                     "label": "ABCD".index(answer)})
+    return rows
+
+
+def bamboo_file(name: str) -> str:
+    return f"bamboo/{BAMBOO_REV}/{name}"
+
+
+# LongHealth
+LONGHEALTH_REV = "87527ac6372ddb8b83df4b6bd697bc3fee406ee8"
+LONGHEALTH_URL = (f"https://huggingface.co/datasets/HaimingW/ptb-longhealth/resolve/{LONGHEALTH_REV}/data/"
+                  "test-00000-of-00001.parquet")
+_LH_LETTERS = "ABCDE"
+
+
+def longhealth_split_prompt(prompt: str) -> tuple[str, str]:
+    """(patient-record span incl. "\\n\\n", question text) at the prompt's LAST "\\n\\nQuestion: "."""
+    head, sep, question = prompt.rpartition("\n\nQuestion: ")
+    if not sep or not head:
+        raise ValueError("LongHealth prompt without a final 'Question:' line")
+    return head + "\n\n", question.strip()
+
+
+def longhealth_patient_split(patient_ids: Sequence[str], lim: Mapping[str, Any]) -> dict[str, list[str]]:
+    """Patients in salted-sha order, cut by ``split`` = (train, val, test) counts."""
+    order = sorted(set(patient_ids), key=lambda p: salted_sha(lim["split_salt"], p))
+    n_tr, n_va, n_te = lim["split"]
+    if len(order) != n_tr + n_va + n_te:
+        raise ValueError(f"LongHealth split expects {n_tr + n_va + n_te} patients, got {len(order)}")
+    return {"train": order[:n_tr], "val": order[n_tr:n_tr + n_va], "test": order[n_tr + n_va:]}
+
+
+def longhealth_records(part: str, lim: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Every question of the patients of ``part``, prompt split into ``context_text`` / ``question_text``."""
+    out, ctx_of = [], {}
+    for r in sources.parquet_url(LONGHEALTH_URL, split="test"):
+        context, question = longhealth_split_prompt(str(r["question"]))
+        pid = str(r["patient_id"])
+        if ctx_of.setdefault(pid, context) != context:
+            raise ValueError(f"LongHealth {pid}: questions do not share one patient record")
+        out.append({**r, "context_text": context, "question_text": question,
+                    "uid": f"{pid}-q{int(r['question_no']):02d}"})
+    keep = set(longhealth_patient_split([str(r["patient_id"]) for r in out], lim)[part])
+    return [r for r in out if str(r["patient_id"]) in keep]
+
+
+# LongBench v2
+LONGBENCH2_REV = "2b48e494f2c7a2f0af81aae178e05c7e1dde0fe9"
+
+
+@lru_cache(maxsize=1)
+def longbench2_raw() -> tuple[dict[str, Any], ...]:
+    return tuple(sources.raw_json(f"longbench2/{LONGBENCH2_REV}/data.json"))
+
+
+def longbench2_records(lim: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Every question sorted by ``_id``; contexts never cut."""
+    return [{"id": x["_id"], "question": x["question"], "context": x["context"],
+             "doc": hashlib.sha256(x["context"].encode()).hexdigest()[:16], "domain": x["domain"],
+             "sub_domain": x["sub_domain"], "difficulty": x["difficulty"],
+             "options": [x[f"choice_{c}"] for c in "ABCD"], "label": "ABCD".index(x["answer"])}
+            for x in sorted(longbench2_raw(), key=lambda x: x["_id"])]
+
+
+def option_benches() -> list[OptionBench]:
+    """Every option bench."""
+    return [
+        OptionBench(
+            name="hellaswag", spec="hellaswag",
+            records=_hub("Rowan/hellaswag", "218ec52e09a7e7462a5400043bb9a69a41d06b76", "validation"),
+            dataset="Rowan/hellaswag", split="validation", text_key="ctx", id_key="ind",
+            metadata_keys=("endings", "label"), fields=lambda m, t: {"text": t},
+            options=lambda m: [str(e) for e in m["endings"]], label=lambda m: int(m["label"])),
+        OptionBench(
+            name="piqa", spec="piqa",
+            records=_hub("nthngdy/piqa", "467437b6dc793b01c07946dd3e800b9bd3199993", "validation"),
+            dataset="nthngdy/piqa", split="validation", text_key="goal",
+            metadata_keys=("sol1", "sol2", "label"), fields=lambda m, t: {"text": t},
+            options=lambda m: [str(m["sol1"]), str(m["sol2"])], label=lambda m: int(m["label"])),
+        OptionBench(
+            name="arc_challenge", spec="arc_challenge",
+            records=_hub("allenai/ai2_arc", "210d026faf9955653af8916fad021475a3f00453", "test", name="ARC-Challenge"),
+            dataset="allenai/ai2_arc", split="test", text_key="question", id_key="id",
+            metadata_keys=("choices", "answerKey"), fields=lambda m, t: {"text": t},
+            options=lambda m: [str(x) for x in m["choices"]["text"]],
+            label=lambda m: list(m["choices"]["label"]).index(m["answerKey"])),
+        OptionBench(
+            name="quality_d50q10", task="quality", spec="quality", records=quality_records,
+            dataset="tasksource/QuALITY", split="validation", text_key="question", id_key="question_unique_id",
+            group_key="article_id", doc_sampling=(50, 10),
+            metadata_keys=("article", "article_id", "question", "options", "gold_label", "difficult"),
+            fields=lambda m, t: {"article": m["article"], "question": m["question"]},
+            options=lambda m: [str(o).strip() for o in m["options"]], label=lambda m: int(m["gold_label"]) - 1),
+        OptionBench(
+            name="contractnli_d50q10", task="contractnli", spec="contractnli",
+            records=lambda lim: sources.parquet_url(CONTRACTNLI_URL, split="test"),
+            dataset="kiddothe2b/contract-nli", split="test", text_key="hypothesis",
+            group_key="premise", doc_sampling=(50, 10), metadata_keys=("premise", "hypothesis", "label"),
+            fields=lambda m, t: {"premise": m["premise"], "hypothesis": m["hypothesis"]},
+            options=lambda m: list(CONTRACTNLI_OPTIONS), label=lambda m: int(m["label"])),
+        OptionBench(
+            name="bamboo_paperqa_16k", task="bamboo", spec="bamboo_paperqa_16k",
+            records=lambda lim: bamboo_records(sources.raw_text(bamboo_file("paperqa_16k.jsonl"))),
+            dataset="RUCAIBox/BAMBOO", split="paperqa_16k", text_key="question",
+            group_key="content", metadata_keys=("content", "question", "options", "label"),
+            fields=lambda m, t: {"paper": m["content"].strip(), "question": m["question"]},
+            options=lambda m: [str(o).strip() for o in m["options"]], label=lambda m: int(m["label"])),
+        OptionBench(
+            name="longhealth_test", task="longhealth", spec="longhealth",
+            records=lambda lim: longhealth_records("test", lim),
+            dataset="HaimingW/ptb-longhealth", split="test", text_key="question_text", id_key="uid",
+            group_key="patient_id",
+            metadata_keys=("context_text", "question_text", "patient_id", "question_no", "answer", *_LH_LETTERS),
+            fields=lambda m, t: {"record": m["context_text"], "question": m["question_text"]},
+            options=lambda m: [str(m[c]).strip() for c in _LH_LETTERS],
+            label=lambda m: _LH_LETTERS.index(str(m["answer"]).strip())),
+        OptionBench(
+            name="longbench2", spec="longbench2",
+            records=longbench2_records,
+            dataset="THUDM/LongBench-v2", split="train", text_key="question", id_key="id", group_key="doc",
+            metadata_keys=("id", "question", "context", "doc", "domain", "sub_domain", "difficulty", "options", "label"),
+            fields=lambda m, t: {"document": m["context"].strip(), "question": m["question"].strip()},
+            options=lambda m: [str(o).strip() for o in m["options"]], label=lambda m: int(m["label"])),
+    ]

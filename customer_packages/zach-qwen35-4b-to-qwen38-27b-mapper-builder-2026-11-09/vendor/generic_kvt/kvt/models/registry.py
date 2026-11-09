@@ -1,0 +1,93 @@
+"""Model lookup and loading: ``configs/models/<name>.toml`` -> :class:`ModelSpec`, the lazily imported adapter table,
+the pinned HF config/tokenizer, :func:`load` and :func:`tokenizer_fingerprint` (a source and receiver must share a
+tokenizer). Files come from the model's HF hub cache (``kvt weights`` fetches them); tests pass ``cache_dir``.
+"""
+
+from __future__ import annotations
+
+import importlib
+import json
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+from kvt import paths
+from kvt.config.schema import ModelSpec, SpeedConfig
+from kvt.models import ADAPTERS
+from kvt.models.base import AdapterKind, CacheSpec, ModelAdapter, Placement
+
+if TYPE_CHECKING:
+    from transformers import PretrainedConfig, PreTrainedTokenizerBase
+
+
+def adapter_class(kind: AdapterKind) -> type[ModelAdapter]:
+    """The adapter class of ``kind`` (lazy import of its module)."""
+    if kind not in ADAPTERS:
+        raise KeyError(f"unknown adapter {kind!r} (known: {sorted(ADAPTERS)})")
+    module, _, cls_name = ADAPTERS[kind].partition(":")
+    cls = getattr(importlib.import_module(module), cls_name)
+    if not (isinstance(cls, type) and issubclass(cls, ModelAdapter)) or cls.kind != kind:
+        raise TypeError(f"{ADAPTERS[kind]} is not a ModelAdapter of kind {kind!r}")
+    return cls
+
+
+def _cache(spec: ModelSpec, cache_dir: Path | str | None) -> str:
+    return str(paths.weights_cache(spec.hf_cache) if cache_dir is None else cache_dir)
+
+
+def hf_config(spec: ModelSpec, *, cache_dir: Path | str | None = None, local_files_only: bool = False
+              ) -> PretrainedConfig:
+    """config.json at the pinned revision (CPU, no weights)."""
+    from transformers import AutoConfig
+
+    return AutoConfig.from_pretrained(spec.hf_id, revision=spec.revision, cache_dir=_cache(spec, cache_dir),
+                                      local_files_only=local_files_only)
+
+
+def cache_spec(spec: ModelSpec, *, cache_dir: Path | str | None = None, local_files_only: bool = False) -> CacheSpec:
+    """The slot geometry of ``spec`` via its adapter's ``cache_spec_for`` on the pinned config."""
+    cfg = hf_config(spec, cache_dir=cache_dir, local_files_only=local_files_only)
+    return adapter_class(spec.adapter).cache_spec_for(spec, cfg)
+
+
+def load_tokenizer(spec: ModelSpec, *, cache_dir: Path | str | None = None, local_files_only: bool = False
+                   ) -> PreTrainedTokenizerBase:
+    """The pinned tokenizer (``tokenizer_id@tokenizer_revision``) alone, without weights."""
+    from transformers import AutoTokenizer
+
+    tok = AutoTokenizer.from_pretrained(spec.tokenizer_id, revision=spec.tokenizer_revision,
+                                        cache_dir=_cache(spec, cache_dir), local_files_only=local_files_only)
+    tok.model_max_length = 1 << 30   # no "sequence length is longer than" warnings; kvt never truncates
+    return tok
+
+
+def resolve_prefill_chunk(spec: ModelSpec, speed: SpeedConfig) -> int | None:
+    """``SpeedConfig.prefill_chunk`` (``"auto"`` = the model's recommended ``ModelSpec.prefill_chunk``)."""
+    return spec.prefill_chunk if speed.prefill_chunk == "auto" else int(speed.prefill_chunk)
+
+
+def load(spec: ModelSpec, placement: Placement, *, train: bool = False, speed: SpeedConfig) -> ModelAdapter:
+    """Load ``spec`` over ``placement`` with its adapter; checks its GPUs' SDPA backends before any forward."""
+    import torch
+
+    from kvt.models.base import sdpa_backends
+
+    adapter = adapter_class(spec.adapter).load(spec, placement, train=train,
+                                               prefill_chunk=resolve_prefill_chunk(spec, speed))
+    for index in sorted({d.index or 0 for d in map(torch.device, adapter.layer_devices) if d.type == "cuda"}):
+        sdpa_backends(index)
+    return adapter
+
+
+def tokenizer_fingerprint(tok: PreTrainedTokenizerBase) -> str:
+    """sha256 (16 hex) of vocab, added tokens and backend pipeline JSON: equal fingerprints tokenize identically
+    (pin names can't be compared: some pairs use different repos for one tokenizer)."""
+    from kvt.config.keys import h16
+
+    backend = getattr(tok, "backend_tokenizer", None)
+    pieces: dict[str, object] = {}
+    if backend is not None:
+        full = json.loads(backend.to_str())
+        pieces = {k: full.get(k) for k in ("normalizer", "pre_tokenizer", "model", "post_processor")}
+    added = sorted((int(i), str(t.content), bool(t.special)) for i, t in (tok.added_tokens_decoder or {}).items())
+    vocab = sorted((str(t), int(i)) for t, i in tok.get_vocab().items())
+    return h16({"vocab": vocab, "added": added, "backend": pieces})

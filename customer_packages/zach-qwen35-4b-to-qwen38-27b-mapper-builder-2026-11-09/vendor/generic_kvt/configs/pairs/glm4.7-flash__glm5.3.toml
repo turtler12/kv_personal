@@ -1,0 +1,16 @@
+# GLM-4.7-Flash -> GLM-5.3 (MLA + DSA): both on GLM-5.3's tokenizer; GLM-5.3 always thinks (suite think_only).
+# GPU layout from pod memory at plan time (--plan prints it): 8x H200 or 7x B200 (745 GB FP8 weights + 60 GB source).
+source = "glm4.7-flash"
+receiver = "glm5.3"
+# index intercept "auto": fit the index slot with and without an intercept, keep the lower held-out NRMSE.
+map_override = { "stage1.intercept" = { index = "auto" } }
+
+# Data pins: counted in this pair's tokenizer; changing one re-keys every map fitted on it.
+[data]
+pool = "generic-mix-v4-glm5.3"
+prompts = "generic-selfstudy-v4-glm5.3"
+
+[backends]
+# Generations are pinned: GLM-5.3 on Z.AI fp8, GLM-4.7-Flash on Venice fp8.
+answers = "openrouter:glm5.3-zai-fp8"
+natives = { "glm4.7-flash" = "openrouter:glm4.7-flash-venice-fp8", "glm5.3" = "openrouter:glm5.3-zai-fp8" }
