@@ -68,11 +68,19 @@ services:
   production:
     <<: *builder-common
     profiles: ["production"]
+    volumes:
+      - ${TARGET_MODEL_ROOT:?Set TARGET_MODEL_ROOT in .env}:/models/target-root:ro
+      - ${CANONICAL_TOKENIZER_ROOT:?Set CANONICAL_TOKENIZER_ROOT in .env}:/models/canonical-tokenizer-root:ro
+      - ${BASE_MAPPER_DIR:?Set BASE_MAPPER_DIR in .env}:/models/base-mapper:ro
+      - ${OUTPUT_DIR:-./outputs}:/outputs:rw
+      - ${HF_CACHE_DIR:-./hf-cache}:/cache/huggingface:rw
     command:
       - --repo-root
       - /opt/kv_cache
       - --target-checkpoint
       - /models/target-root/${TARGET_CHECKPOINT_SUBPATH:-.}
+      - --base-mapper
+      - /models/base-mapper/${BASE_MAPPER_FILENAME:-map.safetensors}
       - --canonical-tokenizer-dir
       - /models/canonical-tokenizer-root/${CANONICAL_TOKENIZER_SUBPATH:-.}
       - --output-dir
@@ -147,6 +155,7 @@ services:
       - ${TARGET_MODEL_ROOT:?Set TARGET_MODEL_ROOT in .env}:/models/target-root:ro
       - ${CANONICAL_TOKENIZER_ROOT:?Set CANONICAL_TOKENIZER_ROOT in .env}:/models/canonical-tokenizer-root:ro
       - ${ADAPTER_DIR:?Set ADAPTER_DIR in .env}:/models/adapter:ro
+      - ${BASE_MAPPER_DIR:?Set BASE_MAPPER_DIR in .env}:/models/base-mapper:ro
       - ${OUTPUT_DIR:-./outputs}:/outputs:rw
       - ${HF_CACHE_DIR:-./hf-cache}:/cache/huggingface:rw
     command:
@@ -154,6 +163,8 @@ services:
       - /opt/kv_cache
       - --target-checkpoint
       - /models/target-root/${TARGET_CHECKPOINT_SUBPATH:-.}
+      - --base-mapper
+      - /models/base-mapper/${BASE_MAPPER_FILENAME:-map.safetensors}
       - --adapter
       - /models/adapter
       - --canonical-tokenizer-dir

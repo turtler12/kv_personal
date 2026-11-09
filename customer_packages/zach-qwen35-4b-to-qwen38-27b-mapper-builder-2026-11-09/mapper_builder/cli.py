@@ -13,7 +13,7 @@ from typing import Any
 from . import __version__
 from .core import (
     SOURCE_GEOMETRY, SOURCE_MODEL_ID, SOURCE_NAME, SOURCE_REVISION, TARGET_NAME,
-    fingerprint_tree, validate_config_dict, validate_target_files,
+    fingerprint_tree, sha256_file, validate_config_dict, validate_target_files,
     validate_tokenizer_compatibility, write_json_atomic,
 )
 from .runtime import register
@@ -76,6 +76,11 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parents[3])
     p.add_argument("--target-checkpoint", type=Path, required=True)
     p.add_argument("--adapter", type=Path)
+    p.add_argument(
+        "--base-mapper",
+        type=Path,
+        help="validated general 4B-to-27B mapper used to warm-start stage 2; skips stage 1",
+    )
     p.add_argument("--canonical-tokenizer-dir", type=Path)
     p.add_argument("--output-dir", type=Path, required=True)
     p.add_argument("--offline", action="store_true")
@@ -146,8 +151,11 @@ def _source_preflight(offline: bool) -> None:
 
 
 def preflight(args: argparse.Namespace) -> dict[str, Any]:
-    if not (args.repo_root / "tools" / "fit_qwen35_stage1.py").is_file():
+    base_mapper = getattr(args, "base_mapper", None)
+    if base_mapper is None and not (args.repo_root / "tools" / "fit_qwen35_stage1.py").is_file():
         raise ValueError(f"canonical fit tool not found under repo root: {args.repo_root}")
+    if base_mapper is not None and not base_mapper.is_file():
+        raise ValueError(f"base mapper artifact not found: {base_mapper}")
     if getattr(args, "stage2", False) and not (args.repo_root / "tools" / "refine_qwen35_stage2.py").is_file():
         raise ValueError(f"canonical stage-2 tool not found under repo root: {args.repo_root}")
     fingerprints = validate_target_files(args.target_checkpoint, args.adapter)
@@ -162,6 +170,14 @@ def preflight(args: argparse.Namespace) -> dict[str, Any]:
         "source": {"model_id": SOURCE_MODEL_ID, "revision": SOURCE_REVISION},
         "target": {"path": str(args.target_checkpoint.resolve()), "revision": revision},
         "adapter": str(args.adapter.resolve()) if args.adapter else None,
+        "base_mapper": (
+            {
+                "path": str(base_mapper.resolve()),
+                "bytes": base_mapper.stat().st_size,
+                "sha256": sha256_file(base_mapper),
+            }
+            if base_mapper is not None else None
+        ),
         "fingerprints": fingerprints, "tokenizer_check": tokenizer,
         "canonical_pipeline": {
             "stage1": "kvt.qwen35 + tools/fit_qwen35_stage1.py",
@@ -196,25 +212,29 @@ def _profile_value(args: argparse.Namespace, name: str) -> Any:
 
 
 def fit(args: argparse.Namespace, preflight_result: dict[str, Any]) -> Path:
-    stage1 = args.output_dir / ("stage1.safetensors" if args.stage2 else "mapper.safetensors")
+    base_mapper = getattr(args, "base_mapper", None)
+    if base_mapper is not None and not args.stage2:
+        raise ValueError("--base-mapper requires stage 2; remove --no-stage2")
+    stage1 = base_mapper or args.output_dir / ("stage1.safetensors" if args.stage2 else "mapper.safetensors")
     documents = _profile_value(args, "documents")
     sequence_length = _profile_value(args, "sequence_length")
     chunk = _profile_value(args, "chunk")
     snapshot_stride = _profile_value(args, "snapshot_stride")
     ridge_alpha = _profile_value(args, "ridge_alpha")
-    argv = [
-        "--source", SOURCE_NAME, "--target", TARGET_NAME, "--output", str(stage1),
-        "--work-dir", str(args.output_dir / "work"), "--device", args.device,
-        "--dtype", args.dtype, "--documents", str(documents),
-        "--sequence-length", str(sequence_length), "--chunk", str(chunk),
-        "--snapshot-stride", str(snapshot_stride), "--band-width", str(args.band_width),
-        "--ridge-alpha", str(ridge_alpha),
-    ]
-    if args.stats_device: argv += ["--stats-device", args.stats_device]
-    if args.tokens_json: argv += ["--tokens-json", str(args.tokens_json)]
-    if args.offline: argv.append("--offline")
-    if args.overwrite: argv.append("--overwrite")
-    _run_script(args.repo_root / "tools" / "fit_qwen35_stage1.py", argv, args.output_dir / "fit.log")
+    if base_mapper is None:
+        argv = [
+            "--source", SOURCE_NAME, "--target", TARGET_NAME, "--output", str(stage1),
+            "--work-dir", str(args.output_dir / "work"), "--device", args.device,
+            "--dtype", args.dtype, "--documents", str(documents),
+            "--sequence-length", str(sequence_length), "--chunk", str(chunk),
+            "--snapshot-stride", str(snapshot_stride), "--band-width", str(args.band_width),
+            "--ridge-alpha", str(ridge_alpha),
+        ]
+        if args.stats_device: argv += ["--stats-device", args.stats_device]
+        if args.tokens_json: argv += ["--tokens-json", str(args.tokens_json)]
+        if args.offline: argv.append("--offline")
+        if args.overwrite: argv.append("--overwrite")
+        _run_script(args.repo_root / "tools" / "fit_qwen35_stage1.py", argv, args.output_dir / "fit.log")
 
     output = stage1
     if args.stage2:
@@ -260,6 +280,10 @@ def fit(args: argparse.Namespace, preflight_result: dict[str, Any]) -> Path:
         "format": "qwen35-onprem-mapper-manifest-v2",
         "profile": args.profile,
         "stage2_enabled": bool(args.stage2),
+        "initialization": {
+            "method": "validated_general_mapper_warm_start" if base_mapper is not None else "stage1_fit",
+            "base_mapper": preflight_result.get("base_mapper"),
+        },
         "mapper": mapper_row,
         "fit_parameters": {
             "documents": documents,
