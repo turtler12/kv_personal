@@ -13,7 +13,8 @@ Run commands from this package directory.
 
 ```bash
 cp .env.example .env
-# Edit TARGET_CHECKPOINT, CANONICAL_TOKENIZER_DIR, OUTPUT_DIR, and HF_CACHE_DIR.
+# Edit the target/tokenizer mount roots and subpaths, OUTPUT_DIR, HF_CACHE_DIR,
+# and HOST_UID/HOST_GID (`id -u` and `id -g`).
 ./scripts/smoke_preflight.sh
 ```
 

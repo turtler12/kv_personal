@@ -10,14 +10,15 @@ x-builder-common: &builder-common
     HF_HUB_OFFLINE: ${HF_HUB_OFFLINE:-0}
     TRANSFORMERS_OFFLINE: ${TRANSFORMERS_OFFLINE:-0}
   volumes:
-    - ${TARGET_CHECKPOINT:?Set TARGET_CHECKPOINT in .env}:/models/target:ro
-    - ${CANONICAL_TOKENIZER_DIR:?Set CANONICAL_TOKENIZER_DIR in .env}:/models/canonical-tokenizer:ro
+    - ${TARGET_MODEL_ROOT:?Set TARGET_MODEL_ROOT in .env}:/models/target-root:ro
+    - ${CANONICAL_TOKENIZER_ROOT:?Set CANONICAL_TOKENIZER_ROOT in .env}:/models/canonical-tokenizer-root:ro
     - ${OUTPUT_DIR:-./outputs}:/outputs:rw
     - ${HF_CACHE_DIR:-./hf-cache}:/cache/huggingface:rw
   security_opt:
     - no-new-privileges:true
   cap_drop:
     - ALL
+  user: ${HOST_UID:-1000}:${HOST_GID:-1000}
   ipc: host
   working_dir: /opt/kv_cache
 
@@ -29,9 +30,9 @@ services:
       - --repo-root
       - /opt/kv_cache
       - --target-checkpoint
-      - /models/target
+      - /models/target-root/${TARGET_CHECKPOINT_SUBPATH:-.}
       - --canonical-tokenizer-dir
-      - /models/canonical-tokenizer
+      - /models/canonical-tokenizer-root/${CANONICAL_TOKENIZER_SUBPATH:-.}
       - --output-dir
       - /outputs
       - preflight
@@ -43,9 +44,9 @@ services:
       - --repo-root
       - /opt/kv_cache
       - --target-checkpoint
-      - /models/target
+      - /models/target-root/${TARGET_CHECKPOINT_SUBPATH:-.}
       - --canonical-tokenizer-dir
-      - /models/canonical-tokenizer
+      - /models/canonical-tokenizer-root/${CANONICAL_TOKENIZER_SUBPATH:-.}
       - --output-dir
       - /outputs
       - fit
@@ -71,9 +72,9 @@ services:
       - --repo-root
       - /opt/kv_cache
       - --target-checkpoint
-      - /models/target
+      - /models/target-root/${TARGET_CHECKPOINT_SUBPATH:-.}
       - --canonical-tokenizer-dir
-      - /models/canonical-tokenizer
+      - /models/canonical-tokenizer-root/${CANONICAL_TOKENIZER_SUBPATH:-.}
       - --output-dir
       - /outputs
       - all
@@ -109,8 +110,8 @@ services:
     <<: *builder-common
     profiles: ["adapter"]
     volumes:
-      - ${TARGET_CHECKPOINT:?Set TARGET_CHECKPOINT in .env}:/models/target:ro
-      - ${CANONICAL_TOKENIZER_DIR:?Set CANONICAL_TOKENIZER_DIR in .env}:/models/canonical-tokenizer:ro
+      - ${TARGET_MODEL_ROOT:?Set TARGET_MODEL_ROOT in .env}:/models/target-root:ro
+      - ${CANONICAL_TOKENIZER_ROOT:?Set CANONICAL_TOKENIZER_ROOT in .env}:/models/canonical-tokenizer-root:ro
       - ${ADAPTER_DIR:?Set ADAPTER_DIR in .env}:/models/adapter:ro
       - ${OUTPUT_DIR:-./outputs}:/outputs:rw
       - ${HF_CACHE_DIR:-./hf-cache}:/cache/huggingface:rw
@@ -118,9 +119,9 @@ services:
       - --repo-root
       - /opt/kv_cache
       - --target-checkpoint
-      - /models/target
+      - /models/target-root/${TARGET_CHECKPOINT_SUBPATH:-.}
       - --canonical-tokenizer-dir
-      - /models/canonical-tokenizer
+      - /models/canonical-tokenizer-root/${CANONICAL_TOKENIZER_SUBPATH:-.}
       - --adapter
       - /models/adapter
       - --output-dir
@@ -143,8 +144,8 @@ services:
     <<: *builder-common
     profiles: ["adapter-production"]
     volumes:
-      - ${TARGET_CHECKPOINT:?Set TARGET_CHECKPOINT in .env}:/models/target:ro
-      - ${CANONICAL_TOKENIZER_DIR:?Set CANONICAL_TOKENIZER_DIR in .env}:/models/canonical-tokenizer:ro
+      - ${TARGET_MODEL_ROOT:?Set TARGET_MODEL_ROOT in .env}:/models/target-root:ro
+      - ${CANONICAL_TOKENIZER_ROOT:?Set CANONICAL_TOKENIZER_ROOT in .env}:/models/canonical-tokenizer-root:ro
       - ${ADAPTER_DIR:?Set ADAPTER_DIR in .env}:/models/adapter:ro
       - ${OUTPUT_DIR:-./outputs}:/outputs:rw
       - ${HF_CACHE_DIR:-./hf-cache}:/cache/huggingface:rw
@@ -152,11 +153,11 @@ services:
       - --repo-root
       - /opt/kv_cache
       - --target-checkpoint
-      - /models/target
+      - /models/target-root/${TARGET_CHECKPOINT_SUBPATH:-.}
       - --adapter
       - /models/adapter
       - --canonical-tokenizer-dir
-      - /models/canonical-tokenizer
+      - /models/canonical-tokenizer-root/${CANONICAL_TOKENIZER_SUBPATH:-.}
       - --output-dir
       - /outputs
       - all

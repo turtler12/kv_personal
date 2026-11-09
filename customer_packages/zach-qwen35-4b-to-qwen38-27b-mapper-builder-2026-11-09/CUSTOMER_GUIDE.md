@@ -2,11 +2,11 @@
 
 ## Security and data boundary
 
-The customer Qwen3.8-27B checkpoint is mounted at `/models/target:ro`. An optional LoRA is mounted at `/models/adapter:ro`. The container writes only to `/outputs` and the Hugging Face cache. No customer weights, tensor shards, or adapter weights are copied into the image, mapper manifest, or validation report, and no customer weights leave the machine.
+The customer Qwen3.8-27B model root is mounted at `/models/target-root:ro`. The CLI addresses the checkpoint through `TARGET_CHECKPOINT_SUBPATH`. An optional LoRA is mounted at `/models/adapter:ro`. The container writes only to `/outputs` and the Hugging Face cache. No customer weights, tensor shards, or adapter weights are copied into the image, mapper manifest, or validation report, and no customer weights leave the machine.
 
 The source is fixed in code to `Qwen/Qwen3.5-4B` revision `851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a`. An initial connected run may download that pinned public source into the mounted Hugging Face cache. For an air-gapped run, pre-populate `HF_CACHE_DIR`, set `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1`, and add the global `--offline` flag to the Compose command before `fit`, `all`, or `preflight`.
 
-The container runs as UID 10001, drops Linux capabilities, enables `no-new-privileges`, and mounts customer model inputs read-only. Review local Docker daemon, registry, logging, and storage policies before production use.
+The image defaults to an unprivileged UID 10001. Compose overrides it with `HOST_UID` and `HOST_GID` so output and cache bind mounts are owned by the invoking host operator. Set those values from `id -u` and `id -g`. The container drops Linux capabilities, enables `no-new-privileges`, and mounts customer model inputs read-only. Review local Docker daemon, registry, logging, and storage policies before production use.
 
 Both `.dockerignore` and the Dockerfile-specific `Dockerfile.dockerignore` exclude common model-weight extensions and result directories from the build context. Keep all customer checkpoints outside the repository and outside the Docker build context as an additional control.
 
@@ -14,13 +14,13 @@ Both `.dockerignore` and the Dockerfile-specific `Dockerfile.dockerignore` exclu
 
 ### Target base checkpoint
 
-`TARGET_CHECKPOINT` must be a local Qwen3.8-27B-geometry checkpoint directory with `config.json` and `.safetensors` or `.bin` weights. If target tokenizer files are included, the CLI fails closed unless `--canonical-tokenizer-dir` is also supplied and their digests match the pinned Qwen3.8 tokenizer.
+`TARGET_MODEL_ROOT` plus `TARGET_CHECKPOINT_SUBPATH` must identify a local Qwen3.8-27B-geometry checkpoint directory with `config.json` and `.safetensors` or `.bin` weights. For a materialized checkpoint, set the root to the checkpoint and the subpath to `.`. For a Hugging Face cache snapshot, set the root to the cache's `hub` directory and the subpath to `models--Qwen--Qwen3.8-27B/snapshots/<revision>`. Mounting the entire hub preserves both ordinary and Xet-backed relative blob symlinks inside the container. Configure the canonical tokenizer root/subpath the same way. If target tokenizer files are included, their digests must match the pinned Qwen3.8 tokenizer.
 
 ### Optional LoRA
 
 Supply both:
 
-- `TARGET_CHECKPOINT`: the local base checkpoint
+- `TARGET_MODEL_ROOT` and `TARGET_CHECKPOINT_SUBPATH`: the local base checkpoint
 - `ADAPTER_DIR`: a PEFT LoRA or AdaLoRA directory containing `adapter_config.json` and adapter weights
 
 The adapter is merged in memory for fitting. Neither the base checkpoint nor adapter is modified.
