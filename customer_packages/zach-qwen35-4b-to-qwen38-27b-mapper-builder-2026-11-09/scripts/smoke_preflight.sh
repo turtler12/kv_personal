@@ -41,7 +41,7 @@ for tokenizer_file in tokenizer.json tokenizer_config.json vocab.json merges.txt
     || fail "canonical tokenizer file is missing or unreadable: ${tokenizer_file}"
 done
 
-if ! find "${TARGET_CHECKPOINT}" -type f \( -name '*.safetensors' -o -name '*.bin' \) -print -quit | grep -q .; then
+if ! find -L "${TARGET_CHECKPOINT}" -type f \( -name '*.safetensors' -o -name '*.bin' \) -print -quit | grep -q .; then
   fail "target checkpoint has no .safetensors or .bin weight file"
 fi
 
