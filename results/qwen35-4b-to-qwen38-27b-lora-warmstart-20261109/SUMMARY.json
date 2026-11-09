@@ -1,0 +1,209 @@
+{
+  "general_map": {
+    "digest": "3b5ecb09a147fd9b",
+    "run_key": "96364d8f9f397dad",
+    "stage1": {
+      "digest": "3b5ecb09a147fd9b",
+      "format": "kvt-stage1-override-v1",
+      "kind": "artifact_override",
+      "path": "/home/ubuntu/kvt-durable/maps/qwen3.5-4b__qwen3.8-27b/3f46c656798f89da/map.safetensors",
+      "seconds": 0.0
+    }
+  },
+  "general_mapper": {
+    "accuracy": 0.6875,
+    "correct": 22,
+    "finish_counts": {
+      "stop": 32
+    },
+    "mean_generation_tokens": 2.0,
+    "mean_prompt_tokens": 47.5,
+    "n": 32,
+    "pred_counts": {
+      "A": 26,
+      "B": 6
+    }
+  },
+  "lora_training": {
+    "adapter": "/home/ubuntu/qwen27b-lora-experiment/output-marker/adapter",
+    "alpha": 16,
+    "base": {
+      "accuracy": 0.5,
+      "mean_pair_ce": 1.256543477376302
+    },
+    "heldout_n": 96,
+    "history": [
+      {
+        "elapsed_seconds": 23.45606803894043,
+        "epoch": 1,
+        "max_gpu_gb": 55.078040064,
+        "steps": 32,
+        "test_accuracy": 0.5,
+        "test_pair_ce": 0.659912109375,
+        "train_loss": 0.9273046143352985
+      },
+      {
+        "elapsed_seconds": 46.29663157463074,
+        "epoch": 2,
+        "max_gpu_gb": 55.078580736,
+        "steps": 64,
+        "test_accuracy": 1.0,
+        "test_pair_ce": 0.004828156282504399,
+        "train_loss": 0.058080094204846944
+      }
+    ],
+    "lora": {
+      "accuracy": 1.0,
+      "mean_pair_ce": 0.004828156282504399
+    },
+    "max_gpu_gb": 55.078580736,
+    "model": "/home/ubuntu/hf/hub/models--Qwen--Qwen3.8-27B/snapshots/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+    "rank": 8,
+    "seed": 20261109,
+    "target_modules": [
+      "in_proj_qkv",
+      "k_proj",
+      "o_proj",
+      "out_proj",
+      "q_proj",
+      "v_proj"
+    ],
+    "task": "private customer routing rule learned from balanced examples and evaluated on held-out prompt templates",
+    "train_n": 256,
+    "trainable_parameters": 15466496,
+    "training_seconds": 48.20339560508728
+  },
+  "native_target": {
+    "accuracy": 1.0,
+    "correct": 32,
+    "finish_counts": {
+      "stop": 32
+    },
+    "mean_generation_tokens": 2.0,
+    "mean_prompt_tokens": 47.5,
+    "n": 32,
+    "pred_counts": {
+      "A": 16,
+      "B": 16
+    }
+  },
+  "warmstart_fit": {
+    "digest": "fff2194e5d28bfe0",
+    "run_key": "e3e8dca832c1ad9d",
+    "stage1": {
+      "digest": "3b5ecb09a147fd9b",
+      "format": "kvt-stage1-override-v1",
+      "kind": "artifact_override",
+      "path": "/home/ubuntu/kvt-durable/maps/qwen3.5-4b__qwen3.8-27b/3f46c656798f89da/map.safetensors",
+      "seconds": 0.0
+    },
+    "stage2": {
+      "best_kl": 0.28249513637274504,
+      "best_step": 20,
+      "curve": [
+        [
+          0,
+          0.3757347003556788
+        ],
+        [
+          2,
+          2.4842241219739662
+        ],
+        [
+          4,
+          5.410162473186631
+        ],
+        [
+          6,
+          6.753903142945399
+        ],
+        [
+          8,
+          7.566404587125005
+        ],
+        [
+          10,
+          3.5357844476684477
+        ],
+        [
+          12,
+          0.7634101934963837
+        ],
+        [
+          14,
+          0.4867164772003889
+        ],
+        [
+          16,
+          1.3214655591291375
+        ],
+        [
+          18,
+          1.632565672538476
+        ],
+        [
+          20,
+          0.28249513637274504
+        ]
+      ],
+      "data": {
+        "train": {
+          "items": 64,
+          "out_of_budget": [],
+          "used": 64
+        },
+        "train_key": "b999e1dc57611e6b",
+        "val": {
+          "items": 32,
+          "out_of_budget": [],
+          "used": 32
+        },
+        "val_key": "2566b88250a1eba7"
+      },
+      "improved": true,
+      "n_heldout": 32,
+      "n_train": 64,
+      "rule": "early_stop",
+      "seconds": 315.131,
+      "selection": "eval_dtype",
+      "speed": {
+        "ahead_bytes": 179537908,
+        "cont_bytes": 18706432,
+        "map_chunk": null,
+        "memo_bytes": 17694720,
+        "pack_bytes": 13329327168,
+        "prefix_bytes": 1935232,
+        "recompute": false,
+        "source_bytes": 155648,
+        "src_cache_bytes": 151912448
+      },
+      "steps": 20,
+      "stop_reason": "steps",
+      "stopped_at": 20,
+      "trainable_params": 68493312,
+      "trainable_slots": [
+        "k",
+        "v",
+        "q_pre",
+        "k_pre",
+        "v_pre",
+        "a",
+        "b"
+      ]
+    }
+  },
+  "warmstart_mapper": {
+    "accuracy": 0.78125,
+    "correct": 25,
+    "finish_counts": {
+      "stop": 32
+    },
+    "mean_generation_tokens": 2.0,
+    "mean_prompt_tokens": 47.5,
+    "n": 32,
+    "pred_counts": {
+      "A": 23,
+      "B": 9
+    }
+  }
+}

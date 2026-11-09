@@ -1,0 +1,340 @@
+{
+ "digest": "fff2194e5d28bfe0",
+ "docs": "task:marker_routing",
+ "docs_sha": "d92e6651d1304eaf",
+ "format": "kvt-map-record-v1",
+ "map_name": "marker",
+ "method": {
+  "seed": 0,
+  "stage1": {
+   "center": false,
+   "docs": {
+    "context_len": 512,
+    "families": {},
+    "n_select": 32,
+    "n_train": 64,
+    "name": "marker_routing",
+    "scan_limit": 0,
+    "source": "task",
+    "stride": 1,
+    "token_cap": 32768
+   },
+   "intercept": {
+    "*": "none"
+   },
+   "kind": "reldepth_ridge",
+   "lam": 0.01,
+   "nu": 2
+  },
+  "stage2": {
+   "adapter": {
+    "alpha": null,
+    "init_std": 0.02,
+    "kind": "lowrank",
+    "rank": 16,
+    "train_means": false
+   },
+   "cont": {
+    "length": 8,
+    "mode": "natural",
+    "on_unclosed": "drop",
+    "source": "stored",
+    "supervise": "both",
+    "supervise_question": false,
+    "window": "turn_prefix"
+   },
+   "data": {
+    "context_len": 512,
+    "kind": "traces",
+    "n_heldout": 32,
+    "n_train": 64,
+    "task": "marker_routing",
+    "trace_tokens": 8,
+    "traces_eval": "marker@traces"
+   },
+   "heldout": {
+    "every": 2,
+    "path": "eval_dtype",
+    "source": "same"
+   },
+   "kind": "kl_distill",
+   "loss": {
+    "reduce": "example_mean",
+    "terms": {
+     "kl": {
+      "divergence": "forward",
+      "kind": "kl",
+      "teacher_topk": null,
+      "weight": 1.0
+     }
+    }
+   },
+   "optim": {
+    "eff_batch": 4,
+    "grad_clip": 1.0,
+    "lr": 0.0003,
+    "schedule": "constant",
+    "steps": 20,
+    "warmup_steps": 1,
+    "weight_decay": 0.0
+   },
+   "stop": {
+    "kind": "early_stop",
+    "min_delta": 0.0,
+    "patience": 10
+   }
+  }
+ },
+ "migrated_from": null,
+ "override": {
+  "stage1.docs.context_len": 512,
+  "stage1.docs.token_cap": 32768,
+  "stage2.cont.length": 8,
+  "stage2.data.context_len": 512,
+  "stage2.data.trace_tokens": 8,
+  "stage2.heldout.every": 2,
+  "stage2.optim.eff_batch": 4,
+  "stage2.optim.steps": 20,
+  "stage2.optim.warmup_steps": 1,
+  "stage2.stop.patience": 10
+ },
+ "pair": "qwen3.5-4b__qwen3.8-27b-marker-warm",
+ "preset": "kvlingo-task",
+ "provenance": {
+  "finished": "2026-11-09T04:15:16Z",
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "gpus": 2,
+  "host": "192-222-53-65",
+  "started": "2026-11-09T04:07:13Z",
+  "tf": "5.20.1",
+  "torch": "2.9.1"
+ },
+ "receiver": {
+  "adapter": "qwen3_5",
+  "adapter_options": {},
+  "chat": "qwen3_8",
+  "chat_options": {
+   "reasoning_effort": "xhigh"
+  },
+  "hf_id": "/home/ubuntu/qwen27b-lora-experiment/merged-target",
+  "revision": "3b2394b16b58da099ac88cd081bfa1a67cc651f3849da16af7ee183a143e8d58",
+  "rope": {
+   "a": "none",
+   "b": "none",
+   "h": "none",
+   "k": "half",
+   "k_pre": "none",
+   "q_pre": "none",
+   "v": "none",
+   "v_pre": "none"
+  },
+  "seq_prefix": [],
+  "tokenizer_id": "/home/ubuntu/qwen27b-lora-experiment/merged-target",
+  "tokenizer_revision": "3b2394b16b58da099ac88cd081bfa1a67cc651f3849da16af7ee183a143e8d58",
+  "weights": "bf16"
+ },
+ "rope": {
+  "qwen3.5-4b": {
+   "position": 262136,
+   "slots": {
+    "k": {
+     "rope": {
+      "attention_scaling": 1.0,
+      "convention": "half",
+      "inv_freq_sha": "ec4437c15ead",
+      "rope_interleave": false,
+      "rotary_dim": 64,
+      "scaling": null,
+      "theta": 10000000.0
+     },
+     "round_trip_err": 0.0012886597542092204,
+     "shift_err": 0.005154639016836882
+    }
+   }
+  },
+  "qwen3.8-27b-marker-warm": {
+   "position": 262136,
+   "slots": {
+    "k": {
+     "rope": {
+      "attention_scaling": 1.0,
+      "convention": "half",
+      "inv_freq_sha": "ec4437c15ead",
+      "rope_interleave": false,
+      "rotary_dim": 64,
+      "scaling": null,
+      "theta": 10000000.0
+     },
+     "round_trip_err": 0.002793296007439494,
+     "shift_err": 0.005586592014878988
+    }
+   }
+  }
+ },
+ "run_key": "e3e8dca832c1ad9d",
+ "slot_schemes": {
+  "receiver": "qwen3_5-fp32strip-preconv-hfeat-v2",
+  "source": "qwen3_5-fp32strip-preconv-hfeat-v2"
+ },
+ "source": {
+  "adapter": "qwen3_5",
+  "adapter_options": {},
+  "chat": "qwen3_5",
+  "chat_options": {},
+  "hf_id": "Qwen/Qwen3.5-4B",
+  "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "rope": {
+   "a": "none",
+   "b": "none",
+   "h": "none",
+   "k": "half",
+   "k_pre": "none",
+   "q_pre": "none",
+   "v": "none",
+   "v_pre": "none"
+  },
+  "seq_prefix": [],
+  "tokenizer_id": "Qwen/Qwen3.5-4B",
+  "tokenizer_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "weights": "bf16"
+ },
+ "speed": {
+  "calib_host_gb": "auto",
+  "capture_docs_per_forward": "auto",
+  "ckpt_every_s": "auto",
+  "cuda_graphs": "auto",
+  "heldout_src_cache_gb": "auto",
+  "heldout_teacher_disk": true,
+  "moments_batch_docs": 1,
+  "moments_checkpoint_docs": 1000,
+  "moments_device": "cpu",
+  "moments_gpu_shard": false,
+  "moments_shard": "auto",
+  "option_batch": "auto",
+  "prefill_chunk": 512,
+  "receiver_first_share": 0.02,
+  "recompute": "auto",
+  "ring_slots": "auto",
+  "rw_query_block": 256,
+  "teacher_memo_gb": "auto",
+  "teacher_memo_gpu_gb": "auto",
+  "tensor_parallel": "auto"
+ },
+ "stage1": {
+  "digest": "3b5ecb09a147fd9b",
+  "format": "kvt-stage1-override-v1",
+  "kind": "artifact_override",
+  "path": "/home/ubuntu/kvt-durable/maps/qwen3.5-4b__qwen3.8-27b/3f46c656798f89da/map.safetensors",
+  "seconds": 0.0
+ },
+ "stage2": {
+  "best_kl": 0.28249513637274504,
+  "best_step": 20,
+  "curve": [
+   [
+    0,
+    0.3757347003556788
+   ],
+   [
+    2,
+    2.4842241219739662
+   ],
+   [
+    4,
+    5.410162473186631
+   ],
+   [
+    6,
+    6.753903142945399
+   ],
+   [
+    8,
+    7.566404587125005
+   ],
+   [
+    10,
+    3.5357844476684477
+   ],
+   [
+    12,
+    0.7634101934963837
+   ],
+   [
+    14,
+    0.4867164772003889
+   ],
+   [
+    16,
+    1.3214655591291375
+   ],
+   [
+    18,
+    1.632565672538476
+   ],
+   [
+    20,
+    0.28249513637274504
+   ]
+  ],
+  "data": {
+   "train": {
+    "items": 64,
+    "out_of_budget": [],
+    "used": 64
+   },
+   "train_key": "b999e1dc57611e6b",
+   "val": {
+    "items": 32,
+    "out_of_budget": [],
+    "used": 32
+   },
+   "val_key": "2566b88250a1eba7"
+  },
+  "improved": true,
+  "n_heldout": 32,
+  "n_train": 64,
+  "rule": "early_stop",
+  "seconds": 315.131,
+  "selection": "eval_dtype",
+  "speed": {
+   "ahead_bytes": 179537908,
+   "cont_bytes": 18706432,
+   "map_chunk": null,
+   "memo_bytes": 17694720,
+   "pack_bytes": 13329327168,
+   "prefix_bytes": 1935232,
+   "recompute": false,
+   "source_bytes": 155648,
+   "src_cache_bytes": 151912448
+  },
+  "steps": 20,
+  "stop_reason": "steps",
+  "stopped_at": 20,
+  "trainable_params": 68493312,
+  "trainable_slots": [
+   "k",
+   "v",
+   "q_pre",
+   "k_pre",
+   "v_pre",
+   "a",
+   "b"
+  ]
+ },
+ "stage2_inputs": {
+  "train": "b999e1dc57611e6b",
+  "val": "2566b88250a1eba7"
+ },
+ "stats_key": "e2ff1ba4e16d2e85",
+ "task": "marker",
+ "tokenizer_fingerprint": "0ca095440a3ae55e",
+ "train": {
+  "receiver": {
+   "fp8_bwd_dtype": null
+  },
+  "source": {
+   "fp8_bwd_dtype": null
+  }
+ },
+ "trained_max_tokens": 512
+}

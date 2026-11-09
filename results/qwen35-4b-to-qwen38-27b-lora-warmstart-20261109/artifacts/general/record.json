@@ -1,0 +1,180 @@
+{
+ "digest": "3b5ecb09a147fd9b",
+ "docs": "task:marker_routing",
+ "docs_sha": "d92e6651d1304eaf",
+ "format": "kvt-map-record-v1",
+ "map_name": "marker_general",
+ "method": {
+  "seed": 0,
+  "stage1": {
+   "center": false,
+   "docs": {
+    "context_len": 512,
+    "families": {},
+    "n_select": 32,
+    "n_train": 64,
+    "name": "marker_routing",
+    "scan_limit": 0,
+    "source": "task",
+    "stride": 1,
+    "token_cap": 32768
+   },
+   "intercept": {
+    "*": "none"
+   },
+   "kind": "reldepth_ridge",
+   "lam": 0.01,
+   "nu": 2
+  },
+  "stage2": null
+ },
+ "migrated_from": null,
+ "override": {
+  "stage1.docs.context_len": 512,
+  "stage1.docs.token_cap": 32768,
+  "stage2": "none"
+ },
+ "pair": "qwen3.5-4b__qwen3.8-27b-marker-general",
+ "preset": "kvlingo-task",
+ "provenance": {
+  "finished": "2026-11-09T04:24:51Z",
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "gpus": 2,
+  "host": "192-222-53-65",
+  "started": "2026-11-09T04:22:51Z",
+  "tf": "5.20.1",
+  "torch": "2.9.1"
+ },
+ "receiver": {
+  "adapter": "qwen3_5",
+  "adapter_options": {},
+  "chat": "qwen3_8",
+  "chat_options": {
+   "reasoning_effort": "xhigh"
+  },
+  "hf_id": "/home/ubuntu/qwen27b-lora-experiment/merged-target",
+  "revision": "3b2394b16b58da099ac88cd081bfa1a67cc651f3849da16af7ee183a143e8d58",
+  "rope": {
+   "a": "none",
+   "b": "none",
+   "h": "none",
+   "k": "half",
+   "k_pre": "none",
+   "q_pre": "none",
+   "v": "none",
+   "v_pre": "none"
+  },
+  "seq_prefix": [],
+  "tokenizer_id": "/home/ubuntu/qwen27b-lora-experiment/merged-target",
+  "tokenizer_revision": "3b2394b16b58da099ac88cd081bfa1a67cc651f3849da16af7ee183a143e8d58",
+  "weights": "bf16"
+ },
+ "rope": {
+  "qwen3.5-4b": {
+   "position": 262136,
+   "slots": {
+    "k": {
+     "rope": {
+      "attention_scaling": 1.0,
+      "convention": "half",
+      "inv_freq_sha": "ec4437c15ead",
+      "rope_interleave": false,
+      "rotary_dim": 64,
+      "scaling": null,
+      "theta": 10000000.0
+     },
+     "round_trip_err": 0.0012886597542092204,
+     "shift_err": 0.005154639016836882
+    }
+   }
+  },
+  "qwen3.8-27b-marker-general": {
+   "position": 262136,
+   "slots": {
+    "k": {
+     "rope": {
+      "attention_scaling": 1.0,
+      "convention": "half",
+      "inv_freq_sha": "ec4437c15ead",
+      "rope_interleave": false,
+      "rotary_dim": 64,
+      "scaling": null,
+      "theta": 10000000.0
+     },
+     "round_trip_err": 0.002793296007439494,
+     "shift_err": 0.005586592014878988
+    }
+   }
+  }
+ },
+ "run_key": "96364d8f9f397dad",
+ "slot_schemes": {
+  "receiver": "qwen3_5-fp32strip-preconv-hfeat-v2",
+  "source": "qwen3_5-fp32strip-preconv-hfeat-v2"
+ },
+ "source": {
+  "adapter": "qwen3_5",
+  "adapter_options": {},
+  "chat": "qwen3_5",
+  "chat_options": {},
+  "hf_id": "Qwen/Qwen3.5-4B",
+  "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "rope": {
+   "a": "none",
+   "b": "none",
+   "h": "none",
+   "k": "half",
+   "k_pre": "none",
+   "q_pre": "none",
+   "v": "none",
+   "v_pre": "none"
+  },
+  "seq_prefix": [],
+  "tokenizer_id": "Qwen/Qwen3.5-4B",
+  "tokenizer_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "weights": "bf16"
+ },
+ "speed": {
+  "calib_host_gb": "auto",
+  "capture_docs_per_forward": "auto",
+  "ckpt_every_s": "auto",
+  "cuda_graphs": "auto",
+  "heldout_src_cache_gb": "auto",
+  "heldout_teacher_disk": true,
+  "moments_batch_docs": 1,
+  "moments_checkpoint_docs": 1000,
+  "moments_device": "cpu",
+  "moments_gpu_shard": false,
+  "moments_shard": "auto",
+  "option_batch": "auto",
+  "prefill_chunk": 512,
+  "receiver_first_share": 0.02,
+  "recompute": "auto",
+  "ring_slots": "auto",
+  "rw_query_block": 256,
+  "teacher_memo_gb": "auto",
+  "teacher_memo_gpu_gb": "auto",
+  "tensor_parallel": "auto"
+ },
+ "stage1": {
+  "digest": "3b5ecb09a147fd9b",
+  "format": "kvt-stage1-override-v1",
+  "kind": "artifact_override",
+  "path": "/home/ubuntu/kvt-durable/maps/qwen3.5-4b__qwen3.8-27b/3f46c656798f89da/map.safetensors",
+  "seconds": 0.0
+ },
+ "stage2": null,
+ "stage2_inputs": null,
+ "stats_key": "e2ff1ba4e16d2e85",
+ "task": "marker",
+ "tokenizer_fingerprint": "0ca095440a3ae55e",
+ "train": {
+  "receiver": {
+   "fp8_bwd_dtype": null
+  },
+  "source": {
+   "fp8_bwd_dtype": null
+  }
+ },
+ "trained_max_tokens": 512
+}

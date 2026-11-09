@@ -1,0 +1,49 @@
+{
+  "adapter": "/home/ubuntu/qwen27b-lora-experiment/output-marker/adapter",
+  "alpha": 16,
+  "base": {
+    "accuracy": 0.5,
+    "mean_pair_ce": 1.256543477376302
+  },
+  "heldout_n": 96,
+  "history": [
+    {
+      "elapsed_seconds": 23.45606803894043,
+      "epoch": 1,
+      "max_gpu_gb": 55.078040064,
+      "steps": 32,
+      "test_accuracy": 0.5,
+      "test_pair_ce": 0.659912109375,
+      "train_loss": 0.9273046143352985
+    },
+    {
+      "elapsed_seconds": 46.29663157463074,
+      "epoch": 2,
+      "max_gpu_gb": 55.078580736,
+      "steps": 64,
+      "test_accuracy": 1.0,
+      "test_pair_ce": 0.004828156282504399,
+      "train_loss": 0.058080094204846944
+    }
+  ],
+  "lora": {
+    "accuracy": 1.0,
+    "mean_pair_ce": 0.004828156282504399
+  },
+  "max_gpu_gb": 55.078580736,
+  "model": "/home/ubuntu/hf/hub/models--Qwen--Qwen3.8-27B/snapshots/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+  "rank": 8,
+  "seed": 20261109,
+  "target_modules": [
+    "in_proj_qkv",
+    "k_proj",
+    "o_proj",
+    "out_proj",
+    "q_proj",
+    "v_proj"
+  ],
+  "task": "private customer routing rule learned from balanced examples and evaluated on held-out prompt templates",
+  "train_n": 256,
+  "trainable_parameters": 15466496,
+  "training_seconds": 48.20339560508728
+}

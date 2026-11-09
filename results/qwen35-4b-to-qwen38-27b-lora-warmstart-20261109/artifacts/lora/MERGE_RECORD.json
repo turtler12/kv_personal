@@ -1,0 +1,8 @@
+{
+  "format": "qwen27b-lora-merged-v1",
+  "base": "/home/ubuntu/hf/hub/models--Qwen--Qwen3.8-27B/snapshots/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+  "adapter": "/home/ubuntu/qwen27b-lora-experiment/output-marker/adapter",
+  "adapter_sha256": "3b2394b16b58da099ac88cd081bfa1a67cc651f3849da16af7ee183a143e8d58",
+  "elapsed_seconds": 68.207,
+  "dtype": "bfloat16"
+}
