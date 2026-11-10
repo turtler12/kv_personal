@@ -181,8 +181,10 @@ def validate_request(body: Any) -> dict[str, Any]:
             "max_completion_tokens": max_tokens}
 
 
-def render_prompt(tokenizer: Any, messages: Sequence[Mapping[str, Any]], tools: Sequence[Mapping[str, Any]] | None) -> tuple[int, ...]:
-    rendered = tokenizer.apply_chat_template(list(messages), tools=tools, tokenize=True, add_generation_prompt=True,
+def _render_template_ids(tokenizer: Any, messages: Sequence[Mapping[str, Any]],
+                         tools: Sequence[Mapping[str, Any]] | None, *, add_generation_prompt: bool) -> tuple[int, ...]:
+    rendered = tokenizer.apply_chat_template(list(messages), tools=tools, tokenize=True,
+                                             add_generation_prompt=add_generation_prompt,
                                              enable_thinking=False)
     ids = rendered["input_ids"] if hasattr(rendered, "keys") else rendered
     if ids and isinstance(ids[0], list):
@@ -190,6 +192,30 @@ def render_prompt(tokenizer: Any, messages: Sequence[Mapping[str, Any]], tools: 
     if not ids:
         raise RuntimeError("receiver tokenizer rendered an empty prompt")
     return tuple(int(x) for x in ids)
+
+
+def render_prompt(tokenizer: Any, messages: Sequence[Mapping[str, Any]],
+                  tools: Sequence[Mapping[str, Any]] | None) -> tuple[int, ...]:
+    return _render_template_ids(tokenizer, messages, tools, add_generation_prompt=True)
+
+
+def render_native_tool_head(tokenizer: Any, messages: Sequence[Mapping[str, Any]],
+                            tools: Sequence[Mapping[str, Any]] | None) -> tuple[int, ...]:
+    """Receiver-native system/tool prefix, leaving user and conversation rows mapped.
+
+    Qwen3.8 renders tool schemas and the system policy before the first user block. Rendering through that first user
+    and subtracting the same standalone user block gives the exact prefix without duplicating template logic.
+    """
+    if not tools:
+        return ()
+    first_user = next((i for i, message in enumerate(messages) if message["role"] == "user"), None)
+    if first_user is None:
+        return ()
+    through_user = _render_template_ids(tokenizer, messages[:first_user + 1], tools, add_generation_prompt=False)
+    user_only = _render_template_ids(tokenizer, [messages[first_user]], None, add_generation_prompt=False)
+    if len(user_only) >= len(through_user) or through_user[-len(user_only):] != user_only:
+        raise RuntimeError("receiver tool head could not be isolated from the first user block")
+    return through_user[:-len(user_only)]
 
 def sampling_for(base: Any, request: Mapping[str, Any]) -> Any:
     """Apply OpenAI sampling controls, mapping temperature zero to exact greedy top-1."""
@@ -324,7 +350,7 @@ class Runtime:
         def generate(req: dict[str, Any], ids: tuple[int, ...]) -> Generation:
             sampling = sampling_for(receiver_spec.sampling.nothink, req)
             prefix = MappedPrefix(key=uuid.uuid4().hex, ids=mapped_prefix_ids(ids), source=source, slot_map=slot_map,
-                                  map_dtype="bf16", head=())
+                                  map_dtype="bf16", head=tuple(req.get("_native_tool_head", ())))
             request = GenRequest(row_id="request", prompt_ids=ids, messages=None, thinking=False,
                                  max_new=req["max_completion_tokens"], sampling=sampling,
                                  seed=int(req.get("seed", 0)), stop_ids=stop_ids, prefix=prefix)
@@ -340,8 +366,12 @@ class Runtime:
 
     def complete(self, request: dict[str, Any]) -> dict[str, Any]:
         ids = render_prompt(self.tokenizer, request["messages"], request["tools"])
+        native_tool_head = render_native_tool_head(self.tokenizer, request["messages"], request["tools"])
+        if native_tool_head and ids[:len(native_tool_head)] != native_tool_head:
+            raise RuntimeError("receiver-native tool head is not a prefix of the full prompt")
+        internal_request = {**request, "_native_tool_head": native_tool_head}
         with self.lock:
-            generated = self._generate(request, ids)
+            generated = self._generate(internal_request, ids)
         allowed = {t["function"]["name"] for t in request["tools"] or []}
         content, calls = parse_tool_calls(generated.text, allowed)
         choice = request["tool_choice"]

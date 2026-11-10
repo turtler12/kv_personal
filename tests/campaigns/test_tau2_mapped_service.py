@@ -63,7 +63,11 @@ class Tokenizer:
 
     def apply_chat_template(self, messages, **kwargs):
         self.call = (messages, kwargs)
-        return {"input_ids": [[11, 22, 33]]}
+        if kwargs["add_generation_prompt"]:
+            return {"input_ids": [[11, 22, 33]]}
+        if kwargs.get("tools"):
+            return {"input_ids": [[11, 22]]}
+        return {"input_ids": [[22]]}
 
 
 def test_render_uses_receiver_template_tools_and_thinking_off() -> None:
@@ -73,6 +77,17 @@ def test_render_uses_receiver_template_tools_and_thinking_off() -> None:
     assert service.render_prompt(tok, messages, tools) == (11, 22, 33)
     assert tok.call == (messages, {"tools": tools, "tokenize": True, "add_generation_prompt": True,
                                    "enable_thinking": False})
+
+
+def test_native_tool_head_preserves_only_system_and_tool_schema_rows() -> None:
+    tok = Tokenizer()
+    messages = service.normalize_messages([
+        {"role": "system", "content": "Follow policy."},
+        {"role": "user", "content": "Find A"},
+    ])
+    tools = service.normalize_tools([tool()])
+    assert service.render_native_tool_head(tok, messages, tools) == (11,)
+    assert service.render_native_tool_head(tok, messages, None) == ()
 
 
 def test_mapped_prefix_leaves_final_token_for_receiver_logits() -> None:
@@ -169,13 +184,21 @@ def test_runtime_response_schema_contains_structured_tool_calls() -> None:
     tok = Tokenizer()
     generated = service.Generation("<tool_call>\n<function=lookup>\n<parameter=id>\nA\n</parameter>\n"
                                    "</function>\n</tool_call>", 9, 7)
-    runtime = service.Runtime(tok, lambda req, ids: generated)
+    captured = {}
+
+    def generate(req, ids):
+        captured.update(req=req, ids=ids)
+        return generated
+
+    runtime = service.Runtime(tok, generate)
     response = runtime.complete(service.validate_request(request(tool_choice="required")))
     choice = response["choices"][0]
     assert choice["finish_reason"] == "tool_calls"
     assert choice["message"]["content"] is None
     assert json.loads(choice["message"]["tool_calls"][0]["function"]["arguments"]) == {"id": "A"}
     assert response["usage"] == {"prompt_tokens": 9, "completion_tokens": 7, "total_tokens": 16}
+    assert captured["req"]["_native_tool_head"] == (11,)
+    assert captured["ids"] == (11, 22, 33)
 
 
 def test_temperature_zero_maps_to_exact_greedy_top_one() -> None:
