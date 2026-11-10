@@ -348,6 +348,161 @@ def resolved_request(arguments: dict | None = None) -> dict:
     )
 
 
+def repeated_response_request(previous: str = "What is the order ID?") -> dict:
+    return request(
+        messages=[
+            {"role": "user", "content": "Help with my order"},
+            {"role": "assistant", "content": previous},
+            {"role": "user", "content": "The order ID is 12345"},
+        ],
+        tools=[tool("z_lookup"), tool("a_search")],
+    )
+
+
+def test_repeat_response_repair_is_disabled_by_default(monkeypatch) -> None:
+    monkeypatch.delenv("KVT_REPEAT_RESPONSE_REPAIR_ATTEMPTS", raising=False)
+    generated = []
+
+    def generate(_req, _ids):
+        generated.append(True)
+        return service.Generation("What is the order ID?", 2, 1)
+
+    response = service.Runtime(Tokenizer(), generate).complete(
+        service.validate_request(repeated_response_request()))
+    assert len(generated) == 1
+    assert response["choices"][0]["message"]["content"] == "What is the order ID?"
+
+
+def test_repeat_response_repair_retries_mapped_path_then_accepts_different_response(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_REPEAT_RESPONSE_REPAIR_ATTEMPTS", "1")
+    monkeypatch.setenv("KVT_NATIVE_TOOL_HEAD", "1")
+
+    class RecordingTokenizer(Tokenizer):
+        def __init__(self):
+            super().__init__()
+            self.messages = []
+
+        def apply_chat_template(self, messages, **kwargs):
+            if kwargs["add_generation_prompt"]:
+                self.messages.append(copy.deepcopy(messages))
+            return super().apply_chat_template(messages, **kwargs)
+
+    tok = RecordingTokenizer()
+    outputs = iter([
+        service.Generation("What is the order ID?<|im_end|>", 5, 2),
+        service.Generation("Thanks. I'll look up order 12345.", 7, 3),
+    ])
+    calls = []
+
+    def generate(req, ids):
+        calls.append((copy.deepcopy(req), ids))
+        return next(outputs)
+
+    validated = service.validate_request(repeated_response_request())
+    original = copy.deepcopy(validated)
+    response = service.Runtime(tok, generate).complete(validated)
+
+    assert validated == original
+    assert len(calls) == 2
+    assert all(req["_native_tool_head"] == (11,) and ids == (11, 22, 33) for req, ids in calls)
+    assert tok.messages[0] == original["messages"]
+    assert tok.messages[1][:-1] == original["messages"][:-1]
+    assert tok.messages[1][-1]["content"].startswith("The order ID is 12345\n\n---\nResponse-repeat correction:")
+    assert "(a_search, z_lookup)" in tok.messages[1][-1]["content"]
+    assert response["choices"][0]["message"]["content"] == "Thanks. I'll look up order 12345."
+    assert response["usage"] == {"prompt_tokens": 12, "completion_tokens": 5, "total_tokens": 17}
+
+
+def test_repeat_response_repair_exhaustion_returns_final_draft_unchanged(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_REPEAT_RESPONSE_REPAIR_ATTEMPTS", "2")
+    outputs = iter([
+        service.Generation("What is the order ID?", 2, 1),
+        service.Generation("What is the order ID?", 3, 2),
+        service.Generation("What is the order ID?", 4, 3),
+    ])
+    response = service.Runtime(Tokenizer(), lambda _req, _ids: next(outputs)).complete(
+        service.validate_request(repeated_response_request()))
+    assert response["choices"][0]["message"]["content"] == "What is the order ID?"
+    assert response["usage"] == {"prompt_tokens": 9, "completion_tokens": 6, "total_tokens": 15}
+
+
+@pytest.mark.parametrize("text", ["What is your order ID?", "What is the order ID? Thanks.", ""])
+def test_repeat_response_repair_does_not_retry_nonidentical_or_empty_content(monkeypatch, text) -> None:
+    monkeypatch.setenv("KVT_REPEAT_RESPONSE_REPAIR_ATTEMPTS", "3")
+    calls = []
+
+    def generate(_req, _ids):
+        calls.append(True)
+        return service.Generation(text, 2, 1)
+
+    service.Runtime(Tokenizer(), generate).complete(service.validate_request(repeated_response_request()))
+    assert len(calls) == 1
+
+
+def test_repeat_response_repair_excludes_tool_call_responses(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_REPEAT_RESPONSE_REPAIR_ATTEMPTS", "3")
+    prior_tool_request = request(messages=[
+        {"role": "user", "content": "Find it"},
+        {"role": "assistant", "content": "What is the order ID?", "tool_calls": [{
+            "id": "call_1", "type": "function", "function": {"name": "lookup", "arguments": '{"id":"1"}'},
+        }]},
+        {"role": "tool", "tool_call_id": "call_1", "content": "not found"},
+        {"role": "user", "content": "Try 12345"},
+    ])
+    outputs = [service.Generation("What is the order ID?", 2, 1)]
+    service.Runtime(Tokenizer(), lambda _req, _ids: outputs.pop()).complete(
+        service.validate_request(prior_tool_request))
+
+    generated_calls = []
+
+    def generate_tool(_req, _ids):
+        generated_calls.append(True)
+        return call_generation("z_lookup", {"id": "12345"})
+
+    service.Runtime(Tokenizer(), generate_tool).complete(service.validate_request(repeated_response_request()))
+    assert len(generated_calls) == 1
+
+
+def test_repeat_response_repair_requires_prior_assistant_response(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_REPEAT_RESPONSE_REPAIR_ATTEMPTS", "3")
+    generated = []
+
+    def generate(_req, _ids):
+        generated.append(True)
+        return service.Generation("What is the order ID?", 2, 1)
+
+    service.Runtime(Tokenizer(), generate).complete(
+        service.validate_request(request(messages=[{"role": "user", "content": "The order ID is 12345"}])))
+    assert len(generated) == 1
+    assert service.latest_assistant_response([
+        {"role": "user", "content": "Help"},
+        {"role": "assistant", "content": ""},
+    ]) is None
+
+
+def test_response_repeat_repair_message_is_stable_and_immutable() -> None:
+    messages = repeated_response_request()["messages"]
+    allowed = {"z_lookup", "a_search"}
+    original_messages, original_allowed = copy.deepcopy(messages), set(allowed)
+    repaired = service.response_repeat_repair_messages(messages, allowed)
+    correction = repaired[-1]["content"].split("\n\n---\n", 1)[1]
+    assert "(a_search, z_lookup)" in correction
+    assert "do not repeat the prior response" in correction
+    assert messages == original_messages
+    assert allowed == original_allowed
+
+
+@pytest.mark.parametrize("value", ["-1", "4", "1.0", " 1", "01", "many"])
+def test_repeat_response_repair_attempt_validation_rejects_invalid_values(value) -> None:
+    with pytest.raises(RuntimeError, match=r"integer in \[0, 3\]"):
+        service.repeat_response_repair_attempts(value)
+
+
+@pytest.mark.parametrize(("value", "expected"), [("0", 0), ("1", 1), ("3", 3)])
+def test_repeat_response_repair_attempt_validation_accepts_bounded_integers(value, expected) -> None:
+    assert service.repeat_response_repair_attempts(value) == expected
+
+
 def test_repeat_tool_repair_is_disabled_by_default(monkeypatch) -> None:
     monkeypatch.delenv("KVT_REPEAT_TOOL_REPAIR_ATTEMPTS", raising=False)
     generated = []

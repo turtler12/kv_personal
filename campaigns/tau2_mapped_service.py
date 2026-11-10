@@ -270,6 +270,43 @@ def repeat_tool_repair_attempts(value: str | None = None) -> int:
     return attempts
 
 
+def repeat_response_repair_attempts(value: str | None = None) -> int:
+    """Return the configured bounded count of internal exact-response retries."""
+    raw = os.environ.get("KVT_REPEAT_RESPONSE_REPAIR_ATTEMPTS", "0") if value is None else value
+    try:
+        attempts = int(raw)
+    except (TypeError, ValueError) as exc:
+        raise RuntimeError("KVT_REPEAT_RESPONSE_REPAIR_ATTEMPTS must be an integer in [0, 3]") from exc
+    if str(attempts) != raw or not 0 <= attempts <= _MAX_TOOL_REPAIR_ATTEMPTS:
+        raise RuntimeError("KVT_REPEAT_RESPONSE_REPAIR_ATTEMPTS must be an integer in [0, 3]")
+    return attempts
+
+
+def latest_assistant_response(messages: Sequence[Mapping[str, Any]]) -> str | None:
+    """Return normalized content from the latest assistant response, excluding tool calls and empties."""
+    for message in reversed(messages):
+        if message.get("role") != "assistant":
+            continue
+        if message.get("tool_calls"):
+            continue
+        content = _clean_content(str(message.get("content") or ""))
+        return content or None
+    return None
+
+
+def response_repeat_repair_messages(messages: Sequence[Mapping[str, Any]], allowed: set[str]) -> list[dict[str, Any]]:
+    """Copy history and place a task-agnostic response correction beside the latest user message."""
+    out = copy.deepcopy(list(messages))
+    declared = ", ".join(sorted(allowed)) if allowed else "none"
+    correction = ("Response-repeat correction: do not repeat the prior response; act on the user's new information. "
+                  f"Use one of the declared tool names if appropriate ({declared}), or ask a different necessary "
+                  "question.")
+    latest_user = next(message for message in reversed(out) if message.get("role") == "user")
+    content = str(latest_user.get("content", ""))
+    latest_user["content"] = f"{content}{_TOOL_GUARD_DELIMITER}{correction}"
+    return out
+
+
 def repair_messages(messages: Sequence[Mapping[str, Any]], undeclared: set[str],
                     allowed: set[str]) -> list[dict[str, Any]]:
     """Copy history and place a task-agnostic correction immediately before generation."""
@@ -530,7 +567,9 @@ class Runtime:
         allowed = {t["function"]["name"] for t in request["tools"] or []}
         remaining_repairs = tool_repair_attempts()
         remaining_repeat_repairs = repeat_tool_repair_attempts()
+        remaining_response_repairs = repeat_response_repair_attempts()
         previous_resolved = latest_resolved_tool_call(request["messages"])
+        previous_response = latest_assistant_response(request["messages"])
         prompt_tokens = completion_tokens = 0
         while True:
             ids = render_prompt(self.tokenizer, messages, request["tools"])
@@ -553,6 +592,11 @@ class Runtime:
             if repeated and remaining_repeat_repairs:
                 messages = repeat_repair_messages(messages, repeated, allowed)
                 remaining_repeat_repairs -= 1
+                continue
+            if (remaining_response_repairs and previous_response is not None and not calls and content is not None
+                    and content == previous_response):
+                messages = response_repeat_repair_messages(messages, allowed)
+                remaining_response_repairs -= 1
                 continue
             break
         choice = request["tool_choice"]
