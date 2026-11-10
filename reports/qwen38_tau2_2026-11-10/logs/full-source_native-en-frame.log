@@ -2054,3 +2054,1583 @@ Scope: sample/slice. Output: /Users/medha/Desktop/yc/kv_cache_qwen38_prefill/rep
     }
   ]
 }
+warning: `VIRTUAL_ENV=/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+2026-11-09 22:26:16.454 | DEBUG    | tau2.registry:<module>:297 - Voice dependencies not installed, skipping voice user registration
+text-v1: en × airline, retail, telecom; 150 calls, 1 trial(s), 1 worker(s).
+Scope: sample/slice. Output: /Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/results/full/source_native
+╭────────────────────────── Simulation Configuration ──────────────────────────╮
+│ Domain: airline  Task Set: Default  Tasks: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, │
+│ 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,  │
+│ 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48,  │
+│ 49                                                                           │
+│ Trials: 1  Max Steps: 200  Max Errors: 10                                    │
+│                                                                              │
+│ Agent: llm_agent → openai/qwen3.5-4b                                         │
+│ User:  user_simulator → openai/gpt-5.5                                       │
+│                                                                              │
+│ Save:                                                                        │
+│ /Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11- │
+│ 10/results/full/source_native/en-airline  Concurrency: 3  Verbose: False     │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭────────────────────────── Simulation Configuration ──────────────────────────╮
+│ Domain: retail  Task Set: Default  Tasks: 6, 8, 11, 13, 14, 16, 17, 18, 19,  │
+│ 21, 22, 23, 25, 26, 30, 32, 36, 38, 39, 40, 42, 47, 49, 50, 52, 53, 56, 58,  │
+│ 59, 63, 64, 65, 66, 68, 70, 71, 74, 78, 79, 80, 83, 85, 86, 89, 97, 102,     │
+│ 104, 105, 107, 112                                                           │
+│ Trials: 1  Max Steps: 200  Max Errors: 10                                    │
+│                                                                              │
+│ Agent: llm_agent → openai/qwen3.5-4b                                         │
+│ User:  user_simulator → openai/gpt-5.5                                       │
+│                                                                              │
+│ Save:                                                                        │
+│ /Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11- │
+│ 10/results/full/source_native/en-retail  Concurrency: 3  Verbose: False      │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭────────────────────────── Simulation Configuration ──────────────────────────╮
+│ Domain: telecom  Task Set: Default  Tasks:                                   │
+│ airplane_mode_on|data_mode_off[PERSONA:None],                                │
+│ airplane_mode_on|bad_network_preference[PERSONA:Hard],                       │
+│ data_saver_mode_on|user_abroad_roaming_enabled_off[PERSONA:Easy],            │
+│ bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy] │
+│ ,                                                                            │
+│ bad_network_preference|bad_vpn|user_abroad_roaming_disabled_on[PERSONA:None] │
+│ ,                                                                            │
+│ data_mode_off|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:H │
+│ ard],                                                                        │
+│ airplane_mode_on|bad_network_preference|data_mode_off|user_abroad_roaming_di │
+│ sabled_on[PERSONA:Hard],                                                     │
+│ airplane_mode_on|bad_network_preference|data_mode_off|data_saver_mode_on[PER │
+│ SONA:Hard],                                                                  │
+│ airplane_mode_on|bad_network_preference|data_mode_off|data_usage_exceeded|us │
+│ er_abroad_roaming_disabled_on[PERSONA:None],                                 │
+│ airplane_mode_on|bad_network_preference|data_saver_mode_on|data_usage_exceed │
+│ ed|user_abroad_roaming_disabled_off[PERSONA:None],                           │
+│ bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded| │
+│ user_abroad_roaming_disabled_off[PERSONA:Easy],                              │
+│ bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_a │
+│ broad_roaming_disabled_off[PERSONA:Easy],                                    │
+│ airplane_mode_on|bad_network_preference|data_mode_off|data_saver_mode_on|dat │
+│ a_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None],              │
+│ bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_e │
+│ xceeded|user_abroad_roaming_enabled_off[PERSONA:Easy],                       │
+│ airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mod │
+│ e_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:Easy],      │
+│ airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mod │
+│ e_on|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None],      │
+│ airplane_mode_on|lock_sim_card_pin[PERSONA:Easy],                            │
+│ airplane_mode_on|overdue_bill_suspension[PERSONA:None],                      │
+│ airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard],            │
+│ airplane_mode_on|lock_sim_card_pin|overdue_bill_suspension[PERSONA:Easy],    │
+│ airplane_mode_on|break_apn_settings|overdue_bill_suspension[PERSONA:None],   │
+│ break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:Hard],    │
+│ break_apn_settings|lock_sim_card_pin|overdue_bill_suspension[PERSONA:Easy],  │
+│ airplane_mode_on|break_apn_settings|lock_sim_card_pin|unseat_sim_card[PERSON │
+│ A:None],                                                                     │
+│ airplane_mode_on|contract_end_suspension|lock_sim_card_pin|unseat_sim_card[P │
+│ ERSONA:Hard],                                                                │
+│ airplane_mode_on|break_apn_settings|lock_sim_card_pin|overdue_bill_suspensio │
+│ n[PERSONA:Hard],                                                             │
+│ airplane_mode_on|break_apn_settings|contract_end_suspension|lock_sim_card_pi │
+│ n[PERSONA:None],                                                             │
+│ break_apn_settings|lock_sim_card_pin|overdue_bill_suspension|unseat_sim_card │
+│ [PERSONA:Easy],                                                              │
+│ break_app_storage_permission|data_usage_exceeded[PERSONA:Easy],              │
+│ break_apn_mms_setting|user_abroad_roaming_enabled_off[PERSONA:Hard],         │
+│ bad_network_preference|user_abroad_roaming_disabled_on[PERSONA:None],        │
+│ bad_network_preference|break_app_both_permissions[PERSONA:Easy],             │
+│ airplane_mode_on|bad_network_preference|data_usage_exceeded[PERSONA:None],   │
+│ break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on │
+│ [PERSONA:Easy],                                                              │
+│ bad_network_preference|data_mode_off|user_abroad_roaming_disabled_on[PERSONA │
+│ :None],                                                                      │
+│ break_apn_mms_setting|data_mode_off|user_abroad_roaming_disabled_on[PERSONA: │
+│ Hard],                                                                       │
+│ bad_network_preference|break_app_sms_permission|user_abroad_roaming_disabled │
+│ _on[PERSONA:Hard],                                                           │
+│ airplane_mode_on|break_app_both_permissions|data_usage_exceeded|user_abroad_ │
+│ roaming_disabled_off[PERSONA:None],                                          │
+│ airplane_mode_on|bad_network_preference|break_apn_mms_setting|data_usage_exc │
+│ eeded[PERSONA:Hard],                                                         │
+│ break_apn_mms_setting|data_mode_off|data_usage_exceeded|user_abroad_roaming_ │
+│ disabled_on[PERSONA:Hard],                                                   │
+│ bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_usage_e │
+│ xceeded[PERSONA:Hard],                                                       │
+│ airplane_mode_on|bad_network_preference|bad_wifi_calling|break_app_storage_p │
+│ ermission|unseat_sim_card[PERSONA:Hard],                                     │
+│ airplane_mode_on|bad_network_preference|break_app_storage_permission|data_mo │
+│ de_off|user_abroad_roaming_enabled_off[PERSONA:Easy],                        │
+│ bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exc │
+│ eeded|user_abroad_roaming_enabled_off[PERSONA:None],                         │
+│ airplane_mode_on|bad_network_preference|break_apn_mms_setting|data_mode_off| │
+│ unseat_sim_card|user_abroad_roaming_disabled_off[PERSONA:Easy],              │
+│ bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_ │
+│ off|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:None],      │
+│ airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setti │
+│ ng|break_app_both_permissions|unseat_sim_card|user_abroad_roaming_enabled_of │
+│ f[PERSONA:Hard],                                                             │
+│ airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setti │
+│ ng|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_car │
+│ d|user_abroad_roaming_enabled_off[PERSONA:None],                             │
+│ airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setti │
+│ ng|break_app_storage_permission|data_mode_off|data_usage_exceeded|unseat_sim │
+│ _card|user_abroad_roaming_disabled_on[PERSONA:Easy],                         │
+│ airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setti │
+│ ng|break_app_storage_permission|data_mode_off|data_usage_exceeded|unseat_sim │
+│ _card|user_abroad_roaming_disabled_off[PERSONA:Easy]                         │
+│ Trials: 1  Max Steps: 200  Max Errors: 10                                    │
+│                                                                              │
+│ Agent: llm_agent → openai/qwen3.5-4b                                         │
+│ User:  user_simulator → openai/gpt-5.5                                       │
+│                                                                              │
+│ Save:                                                                        │
+│ /Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11- │
+│ 10/results/full/source_native/en-telecom  Concurrency: 3  Verbose: False     │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Controller on http://127.0.0.1:60090: 150 unit(s), 1 worker(s) x 3 slot(s). 
+Worker logs: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/workers
+Status: 0/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/0.0(28s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/1.0(28s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/2.0(28s)
+Status: 2/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/2.0(58s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/3.0(19s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/4.0(4s)
+Status: 2/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/2.0(88s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/3.0(49s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/4.0(34s)
+Status: 4/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/4.0(64s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/5.0(24s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/6.0(14s)
+Status: 5/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/4.0(94s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/5.0(54s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/7.0(11s)
+Status: 7/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/7.0(41s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/8.0(29s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/9.0(24s)
+Status: 8/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/7.0(71s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/9.0(54s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/10.0(12s)
+Status: 10/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/10.0(42s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/11.0(24s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/12.0(13s)
+Status: 10/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/10.0(72s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/11.0(54s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/12.0(43s)
+Status: 12/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/10.0(102s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/13.0(23s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/14.0(18s)
+Status: 13/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/10.0(132s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/14.0(48s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/15.0(0s)
+Status: 14/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/14.0(78s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/15.0(30s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/16.0(23s)
+Status: 14/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/14.0(108s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/15.0(60s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/16.0(53s)
+Status: 16/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/15.0(90s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/17.0(28s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/18.0(20s)
+Status: 17/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/17.0(58s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/18.0(50s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/19.0(13s)
+Status: 19/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/19.0(43s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/20.0(26s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/21.0(24s)
+Status: 20/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/20.0(56s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/21.0(54s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/22.0(18s)
+Status: 21/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/20.0(86s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/21.0(84s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/23.0(4s)
+Status: 22/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/21.0(114s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/23.0(34s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/24.0(12s)
+Status: 23/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/23.0(64s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/24.0(42s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/25.0(22s)
+Status: 24/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/23.0(94s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/25.0(52s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/26.0(1s)
+Status: 25/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/23.0(124s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/26.0(31s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/27.0(21s)
+Status: 27/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/23.0(154s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/28.0(28s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/29.0(4s)
+Status: 29/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/29.0(34s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/30.0(23s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/31.0(19s)
+Status: 29/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/29.0(64s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/30.0(53s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/31.0(49s)
+Status: 32/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/32.0(28s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/33.0(25s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/34.0(4s)
+Status: 32/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/32.0(58s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/33.0(55s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/34.0(34s)
+Status: 33/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/33.0(85s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/34.0(64s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/35.0(4s)
+Status: 33/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/33.0(115s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/34.0(94s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/35.0(34s)
+Status: 35/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/35.0(64s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/36.0(25s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/37.0(16s)
+Status: 36/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/35.0(94s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/37.0(46s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/38.0(24s)
+Status: 38/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/38.0(54s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/39.0(23s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/40.0(10s)
+Status: 40/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/39.0(53s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/41.0(21s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/42.0(6s)
+Status: 41/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/41.0(51s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/42.0(36s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/43.0(16s)
+Status: 42/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/42.0(66s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/43.0(46s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/44.0(17s)
+Status: 44/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/44.0(47s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/45.0(18s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/46.0(5s)
+Status: 46/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/44.0(77s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/47.0(15s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/48.0(4s)
+Status: 47/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/47.0(45s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/48.0(34s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/49.0(6s)
+Status: 48/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/47.0(75s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/49.0(36s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/6.0(11s)
+Status: 49/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline/49.0(66s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/6.0(41s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/8.0(20s)
+Status: 51/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/8.0(50s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/11.0(21s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/13.0(18s)
+Status: 54/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/14.0(29s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/16.0(19s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/17.0(19s)
+Status: 56/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/16.0(49s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/18.0(27s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/19.0(22s)
+Status: 58/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/19.0(52s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/21.0(30s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/22.0(17s)
+Status: 60/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/21.0(60s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/23.0(23s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/25.0(8s)
+Status: 62/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/23.0(53s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/26.0(27s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/30.0(8s)
+Status: 64/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/30.0(38s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/32.0(29s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/36.0(26s)
+Status: 66/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/36.0(56s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/38.0(4s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/39.0(1s)
+Status: 66/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/36.0(86s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/38.0(34s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/39.0(31s)
+Status: 68/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/38.0(64s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/40.0(10s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/42.0(6s)
+Status: 70/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/42.0(36s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/47.0(26s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/49.0(14s)
+Status: 73/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/50.0(18s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/52.0(16s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/53.0(5s)
+Status: 75/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/52.0(46s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/56.0(30s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/58.0(2s)
+Status: 77/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/58.0(32s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/59.0(22s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/63.0(18s)
+Status: 79/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/63.0(48s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/64.0(10s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/65.0(7s)
+Status: 81/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/64.0(40s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/66.0(20s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/68.0(2s)
+Status: 84/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/70.0(24s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/71.0(13s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/74.0(7s)
+Status: 85/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/71.0(43s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/74.0(37s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/78.0(29s)
+Status: 88/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/79.0(19s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/80.0(13s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/83.0(11s)
+Status: 90/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/79.0(49s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/85.0(10s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/86.0(4s)
+Status: 92/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/86.0(34s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/89.0(16s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/97.0(6s)
+Status: 94/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/97.0(36s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/102.0(23s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/104.0(8s)
+Status: 95/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/102.0(53s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/104.0(38s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/105.0(22s)
+Status: 96/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/104.0(68s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/105.0(52s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/107.0(28s)
+Status: 98/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/107.0(58s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/112.0(30s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mobile_data_issue]airplane_mode_on|data_mo
+de_off[PERSONA:None].0(18s)
+Status: 100/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail/112.0(60s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mobile_data_issue]airplane_mode_on|bad_net
+work_preference[PERSONA:Hard].0(23s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mobile_data_issue]data_saver_mode_on|user_
+abroad_roaming_enabled_off[PERSONA:Easy].0(12s)
+Status: 103/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mobile_data_issue]bad_network_preference|b
+ad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy].0(23s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mobile_data_issue]bad_network_preference|b
+ad_vpn|user_abroad_roaming_disabled_on[PERSONA:None].0(13s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mobile_data_issue]data_mode_off|data_usage
+_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard].0(4s)
+Status: 104/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mobile_data_issue]bad_network_preference|b
+ad_vpn|user_abroad_roaming_disabled_on[PERSONA:None].0(43s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mobile_data_issue]data_mode_off|data_usage
+_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard].0(34s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mobile_data_issue]airplane_mode_on|bad_net
+work_preference|data_mode_off|user_abroad_roaming_disabled_on[PERSONA:Hard].0(3s
+)
+Status: 106/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mobile_data_issue]airplane_mode_on|bad_net
+work_preference|data_mode_off|user_abroad_roaming_disabled_on[PERSONA:Hard].0(33
+s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mobile_data_issue]airplane_mode_on|bad_net
+work_preference|data_mode_off|data_saver_mode_on[PERSONA:Hard].0(19s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mobile_data_issue]airplane_mode_on|bad_net
+work_preference|data_mode_off|data_usage_exceeded|user_abroad_roaming_disabled_o
+n[PERSONA:None].0(13s)
+Status: 107/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mobile_data_issue]airplane_mode_on|bad_net
+work_preference|data_mode_off|data_saver_mode_on[PERSONA:Hard].0(49s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mobile_data_issue]airplane_mode_on|bad_net
+work_preference|data_mode_off|data_usage_exceeded|user_abroad_roaming_disabled_o
+n[PERSONA:None].0(43s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mobile_data_issue]airplane_mode_on|bad_net
+work_preference|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disab
+led_off[PERSONA:None].0(16s)
+Status: 109/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mobile_data_issue]airplane_mode_on|bad_net
+work_preference|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disab
+led_off[PERSONA:None].0(46s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mobile_data_issue]bad_network_preference|d
+ata_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled
+_off[PERSONA:Easy].0(27s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mobile_data_issue]bad_network_preference|b
+ad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[P
+ERSONA:Easy].0(16s)
+Status: 110/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mobile_data_issue]bad_network_preference|d
+ata_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled
+_off[PERSONA:Easy].0(57s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mobile_data_issue]bad_network_preference|b
+ad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[P
+ERSONA:Easy].0(46s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mobile_data_issue]airplane_mode_on|bad_net
+work_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad
+_roaming_disabled_on[PERSONA:None].0(17s)
+Status: 112/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mobile_data_issue]airplane_mode_on|bad_net
+work_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad
+_roaming_disabled_on[PERSONA:None].0(47s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mobile_data_issue]bad_network_preference|b
+ad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_
+enabled_off[PERSONA:Easy].0(21s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mobile_data_issue]airplane_mode_on|bad_net
+work_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|use
+r_abroad_roaming_enabled_off[PERSONA:Easy].0(21s)
+Status: 113/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mobile_data_issue]bad_network_preference|b
+ad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_
+enabled_off[PERSONA:Easy].0(51s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mobile_data_issue]airplane_mode_on|bad_net
+work_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|use
+r_abroad_roaming_enabled_off[PERSONA:Easy].0(51s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mobile_data_issue]airplane_mode_on|bad_net
+work_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|use
+r_abroad_roaming_disabled_on[PERSONA:None].0(20s)
+Status: 113/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mobile_data_issue]bad_network_preference|b
+ad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_
+enabled_off[PERSONA:Easy].0(81s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mobile_data_issue]airplane_mode_on|bad_net
+work_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|use
+r_abroad_roaming_enabled_off[PERSONA:Easy].0(81s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mobile_data_issue]airplane_mode_on|bad_net
+work_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|use
+r_abroad_roaming_disabled_on[PERSONA:None].0(50s)
+Status: 116/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[service_issue]airplane_mode_on|lock_sim_ca
+rd_pin[PERSONA:Easy].0(27s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[service_issue]airplane_mode_on|overdue_bil
+l_suspension[PERSONA:None].0(21s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[service_issue]airplane_mode_on|lock_sim_ca
+rd_pin|unseat_sim_card[PERSONA:Hard].0(15s)
+Status: 117/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[service_issue]airplane_mode_on|overdue_bil
+l_suspension[PERSONA:None].0(51s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[service_issue]airplane_mode_on|lock_sim_ca
+rd_pin|unseat_sim_card[PERSONA:Hard].0(45s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[service_issue]airplane_mode_on|lock_sim_ca
+rd_pin|overdue_bill_suspension[PERSONA:Easy].0(20s)
+Status: 119/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[service_issue]airplane_mode_on|lock_sim_ca
+rd_pin|overdue_bill_suspension[PERSONA:Easy].0(50s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[service_issue]airplane_mode_on|break_apn_s
+ettings|overdue_bill_suspension[PERSONA:None].0(28s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[service_issue]break_apn_settings|overdue_b
+ill_suspension|unseat_sim_card[PERSONA:Hard].0(15s)
+Status: 120/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[service_issue]airplane_mode_on|break_apn_s
+ettings|overdue_bill_suspension[PERSONA:None].0(58s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[service_issue]break_apn_settings|overdue_b
+ill_suspension|unseat_sim_card[PERSONA:Hard].0(45s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[service_issue]break_apn_settings|lock_sim_
+card_pin|overdue_bill_suspension[PERSONA:Easy].0(15s)
+Status: 121/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[service_issue]break_apn_settings|overdue_b
+ill_suspension|unseat_sim_card[PERSONA:Hard].0(75s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[service_issue]break_apn_settings|lock_sim_
+card_pin|overdue_bill_suspension[PERSONA:Easy].0(45s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[service_issue]airplane_mode_on|break_apn_s
+ettings|lock_sim_card_pin|unseat_sim_card[PERSONA:None].0(9s)
+Status: 123/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[service_issue]airplane_mode_on|break_apn_s
+ettings|lock_sim_card_pin|unseat_sim_card[PERSONA:None].0(39s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[service_issue]airplane_mode_on|contract_en
+d_suspension|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard].0(14s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[service_issue]airplane_mode_on|break_apn_s
+ettings|lock_sim_card_pin|overdue_bill_suspension[PERSONA:Hard].0(7s)
+Status: 125/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[service_issue]airplane_mode_on|break_apn_s
+ettings|lock_sim_card_pin|overdue_bill_suspension[PERSONA:Hard].0(37s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[service_issue]airplane_mode_on|break_apn_s
+ettings|contract_end_suspension|lock_sim_card_pin[PERSONA:None].0(24s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[service_issue]break_apn_settings|lock_sim_
+card_pin|overdue_bill_suspension|unseat_sim_card[PERSONA:Easy].0(15s)
+Status: 126/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[service_issue]airplane_mode_on|break_apn_s
+ettings|lock_sim_card_pin|overdue_bill_suspension[PERSONA:Hard].0(67s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[service_issue]break_apn_settings|lock_sim_
+card_pin|overdue_bill_suspension|unseat_sim_card[PERSONA:Easy].0(45s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]break_app_storage_permission|dat
+a_usage_exceeded[PERSONA:Easy].0(21s)
+Status: 128/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]break_app_storage_permission|dat
+a_usage_exceeded[PERSONA:Easy].0(51s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]break_apn_mms_setting|user_abroa
+d_roaming_enabled_off[PERSONA:Hard].0(28s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]bad_network_preference|user_abro
+ad_roaming_disabled_on[PERSONA:None].0(12s)
+Status: 129/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]break_apn_mms_setting|user_abroa
+d_roaming_enabled_off[PERSONA:Hard].0(58s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]bad_network_preference|user_abro
+ad_roaming_disabled_on[PERSONA:None].0(42s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]bad_network_preference|break_app
+_both_permissions[PERSONA:Easy].0(9s)
+Status: 131/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]bad_network_preference|break_app
+_both_permissions[PERSONA:Easy].0(39s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]airplane_mode_on|bad_network_pre
+ference|data_usage_exceeded[PERSONA:None].0(13s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]break_app_storage_permission|uns
+eat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy].0(11s)
+Status: 132/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]airplane_mode_on|bad_network_pre
+ference|data_usage_exceeded[PERSONA:None].0(43s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]break_app_storage_permission|uns
+eat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy].0(41s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]bad_network_preference|data_mode
+_off|user_abroad_roaming_disabled_on[PERSONA:None].0(7s)
+Status: 132/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]airplane_mode_on|bad_network_pre
+ference|data_usage_exceeded[PERSONA:None].0(73s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]break_app_storage_permission|uns
+eat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy].0(71s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]bad_network_preference|data_mode
+_off|user_abroad_roaming_disabled_on[PERSONA:None].0(37s)
+Status: 133/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]break_app_storage_permission|uns
+eat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy].0(101s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]bad_network_preference|data_mode
+_off|user_abroad_roaming_disabled_on[PERSONA:None].0(67s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]break_apn_mms_setting|data_mode_
+off|user_abroad_roaming_disabled_on[PERSONA:Hard].0(16s)
+Status: 134/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]bad_network_preference|data_mode
+_off|user_abroad_roaming_disabled_on[PERSONA:None].0(97s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]break_apn_mms_setting|data_mode_
+off|user_abroad_roaming_disabled_on[PERSONA:Hard].0(46s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]bad_network_preference|break_app
+_sms_permission|user_abroad_roaming_disabled_on[PERSONA:Hard].0(7s)
+Status: 136/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]bad_network_preference|break_app
+_sms_permission|user_abroad_roaming_disabled_on[PERSONA:Hard].0(37s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]airplane_mode_on|break_app_both_
+permissions|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:None].0
+(21s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]airplane_mode_on|bad_network_pre
+ference|break_apn_mms_setting|data_usage_exceeded[PERSONA:Hard].0(17s)
+Status: 137/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]airplane_mode_on|break_app_both_
+permissions|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:None].0
+(51s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]airplane_mode_on|bad_network_pre
+ference|break_apn_mms_setting|data_usage_exceeded[PERSONA:Hard].0(47s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]break_apn_mms_setting|data_mode_
+off|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:Hard].0(6s)
+Status: 137/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]airplane_mode_on|break_app_both_
+permissions|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:None].0
+(81s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]airplane_mode_on|bad_network_pre
+ference|break_apn_mms_setting|data_usage_exceeded[PERSONA:Hard].0(77s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]break_apn_mms_setting|data_mode_
+off|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:Hard].0(36s)
+Status: 139/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]break_apn_mms_setting|data_mode_
+off|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:Hard].0(66s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]bad_wifi_calling|break_apn_mms_s
+etting|break_app_sms_permission|data_usage_exceeded[PERSONA:Hard].0(29s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]airplane_mode_on|bad_network_pre
+ference|bad_wifi_calling|break_app_storage_permission|unseat_sim_card[PERSONA:Ha
+rd].0(23s)
+Status: 140/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]bad_wifi_calling|break_apn_mms_s
+etting|break_app_sms_permission|data_usage_exceeded[PERSONA:Hard].0(59s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]airplane_mode_on|bad_network_pre
+ference|bad_wifi_calling|break_app_storage_permission|unseat_sim_card[PERSONA:Ha
+rd].0(53s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]airplane_mode_on|bad_network_pre
+ference|break_app_storage_permission|data_mode_off|user_abroad_roaming_enabled_o
+ff[PERSONA:Easy].0(30s)
+Status: 141/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]bad_wifi_calling|break_apn_mms_s
+etting|break_app_sms_permission|data_usage_exceeded[PERSONA:Hard].0(89s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]airplane_mode_on|bad_network_pre
+ference|break_app_storage_permission|data_mode_off|user_abroad_roaming_enabled_o
+ff[PERSONA:Easy].0(60s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]bad_network_preference|break_app
+_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_of
+f[PERSONA:None].0(3s)
+Status: 142/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]airplane_mode_on|bad_network_pre
+ference|break_app_storage_permission|data_mode_off|user_abroad_roaming_enabled_o
+ff[PERSONA:Easy].0(90s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]bad_network_preference|break_app
+_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_of
+f[PERSONA:None].0(33s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]airplane_mode_on|bad_network_pre
+ference|break_apn_mms_setting|data_mode_off|unseat_sim_card|user_abroad_roaming_
+disabled_off[PERSONA:Easy].0(27s)
+Status: 143/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]bad_network_preference|break_app
+_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_of
+f[PERSONA:None].0(63s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]airplane_mode_on|bad_network_pre
+ference|break_apn_mms_setting|data_mode_off|unseat_sim_card|user_abroad_roaming_
+disabled_off[PERSONA:Easy].0(57s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]bad_wifi_calling|break_apn_mms_s
+etting|break_app_both_permissions|data_mode_off|data_usage_exceeded|user_abroad_
+roaming_disabled_off[PERSONA:None].0(14s)
+Status: 144/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]airplane_mode_on|bad_network_pre
+ference|break_apn_mms_setting|data_mode_off|unseat_sim_card|user_abroad_roaming_
+disabled_off[PERSONA:Easy].0(87s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]bad_wifi_calling|break_apn_mms_s
+etting|break_app_both_permissions|data_mode_off|data_usage_exceeded|user_abroad_
+roaming_disabled_off[PERSONA:None].0(44s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]airplane_mode_on|bad_network_pre
+ference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|unseat
+_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard].0(8s)
+Status: 145/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]bad_wifi_calling|break_apn_mms_s
+etting|break_app_both_permissions|data_mode_off|data_usage_exceeded|user_abroad_
+roaming_disabled_off[PERSONA:None].0(74s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]airplane_mode_on|bad_network_pre
+ference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|unseat
+_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard].0(38s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]airplane_mode_on|bad_network_pre
+ference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mod
+e_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSON
+A:None].0(18s)
+Status: 146/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]airplane_mode_on|bad_network_pre
+ference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|unseat
+_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard].0(68s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]airplane_mode_on|bad_network_pre
+ference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mod
+e_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSON
+A:None].0(48s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]airplane_mode_on|bad_network_pre
+ference|bad_wifi_calling|break_apn_mms_setting|break_app_storage_permission|data
+_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PE
+RSONA:Easy].0(11s)
+Status: 146/150 complete. Avg reward: N/A. 3 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]airplane_mode_on|bad_network_pre
+ference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|unseat
+_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard].0(98s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]airplane_mode_on|bad_network_pre
+ference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mod
+e_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSON
+A:None].0(78s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]airplane_mode_on|bad_network_pre
+ference|bad_wifi_calling|break_apn_mms_setting|break_app_storage_permission|data
+_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PE
+RSONA:Easy].0(41s)
+Status: 148/150 complete. Avg reward: N/A. 2 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]airplane_mode_on|bad_network_pre
+ference|bad_wifi_calling|break_apn_mms_setting|break_app_storage_permission|data
+_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PE
+RSONA:Easy].0(71s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]airplane_mode_on|bad_network_pre
+ference|bad_wifi_calling|break_apn_mms_setting|break_app_storage_permission|data
+_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off[P
+ERSONA:Easy].0(10s)
+Status: 148/150 complete. Avg reward: N/A. 2 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]airplane_mode_on|bad_network_pre
+ference|bad_wifi_calling|break_apn_mms_setting|break_app_storage_permission|data
+_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PE
+RSONA:Easy].0(101s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]airplane_mode_on|bad_network_pre
+ference|bad_wifi_calling|break_apn_mms_setting|break_app_storage_permission|data
+_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off[P
+ERSONA:Easy].0(40s)
+Status: 148/150 complete. Avg reward: N/A. 2 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]airplane_mode_on|bad_network_pre
+ference|bad_wifi_calling|break_apn_mms_setting|break_app_storage_permission|data
+_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PE
+RSONA:Easy].0(131s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]airplane_mode_on|bad_network_pre
+ference|bad_wifi_calling|break_apn_mms_setting|break_app_storage_permission|data
+_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off[P
+ERSONA:Easy].0(70s)
+Status: 148/150 complete. Avg reward: N/A. 2 running: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]airplane_mode_on|bad_network_pre
+ference|bad_wifi_calling|break_apn_mms_setting|break_app_storage_permission|data
+_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PE
+RSONA:Easy].0(161s), 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom/[mms_issue]airplane_mode_on|bad_network_pre
+ference|bad_wifi_calling|break_apn_mms_setting|break_app_storage_permission|data
+_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off[P
+ERSONA:Easy].0(100s)
+
+=== 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-airline ===
+╭───────────────────────── Agent Performance Metrics ──────────────────────────╮
+│   ═══ Overview ═══                                                           │
+│   Total Simulations         50                                               │
+│   Total Tasks               50                                               │
+│                                                                              │
+│   ═══ Reward Metrics ═══                                                     │
+│   🏆 Average Reward         0.8200                                           │
+│      Pass^1                 0.820                                            │
+│   💰 Avg Cost/Conversation  n/a                                              │
+│                                                                              │
+│   ═══ Action Metrics ═══                                                     │
+│   📖 Read Actions           89/91 (97.8%)                                    │
+│   ✏️  Write Actions          26/49 (53.1%)                                    │
+│                                                                              │
+│   ═══ DB Match ═══                                                           │
+│   🗄️  DB Match               ✓ 42 / ✗ 8 (84.0%)                               │
+│                                                                              │
+│   ═══ Authentication ═══                                                     │
+│      Not Checked            50                                               │
+│                                                                              │
+│   ═══ Termination ═══                                                        │
+│   🛑 Normal Stop            50 (👤 50 / 🤖 0)                                │
+│                                                                              │
+│   ═══ LLM Judge Review ═══                                                   │
+│   🤖 Agent Errors           0 errors                                         │
+│      Sims by severity       -                                                │
+│   👤 User Errors            0 errors                                         │
+│      Sims by severity       -                                                │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+=== 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-retail ===
+╭───────────────────────── Agent Performance Metrics ──────────────────────────╮
+│   ═══ Overview ═══                                                           │
+│   Total Simulations         50                                               │
+│   Total Tasks               50                                               │
+│                                                                              │
+│   ═══ Reward Metrics ═══                                                     │
+│   🏆 Average Reward         0.8400                                           │
+│      Pass^1                 0.840                                            │
+│   💰 Avg Cost/Conversation  n/a                                              │
+│                                                                              │
+│   ═══ Action Metrics ═══                                                     │
+│   📖 Read Actions           162/169 (95.9%)                                  │
+│   ✏️  Write Actions          69/78 (88.5%)                                    │
+│                                                                              │
+│   ═══ DB Match ═══                                                           │
+│   🗄️  DB Match               ✓ 43 / ✗ 7 (86.0%)                               │
+│                                                                              │
+│   ═══ Authentication ═══                                                     │
+│      Not Checked            50                                               │
+│                                                                              │
+│   ═══ Termination ═══                                                        │
+│   🛑 Normal Stop            50 (👤 50 / 🤖 0)                                │
+│                                                                              │
+│   ═══ LLM Judge Review ═══                                                   │
+│   🤖 Agent Errors           0 errors                                         │
+│      Sims by severity       -                                                │
+│   👤 User Errors            0 errors                                         │
+│      Sims by severity       -                                                │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+=== 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/full/source_native/en-telecom ===
+╭───────────────────────── Agent Performance Metrics ──────────────────────────╮
+│   ═══ Overview ═══                                                           │
+│   Total Simulations         50                                               │
+│   Total Tasks               50                                               │
+│                                                                              │
+│   ═══ Reward Metrics ═══                                                     │
+│   🏆 Average Reward         0.9600                                           │
+│      Pass^1                 0.960                                            │
+│   💰 Avg Cost/Conversation  n/a                                              │
+│                                                                              │
+│   ═══ Action Metrics ═══                                                     │
+│   📖 Read Actions           -                                                │
+│   ✏️  Write Actions          210/211 (99.5%)                                  │
+│                                                                              │
+│   ═══ DB Match ═══                                                           │
+│   🗄️  DB Match               ✓ 12 / ✗ 38 (24.0%)                              │
+│                                                                              │
+│   ═══ Authentication ═══                                                     │
+│      Not Checked            50                                               │
+│                                                                              │
+│   ═══ Termination ═══                                                        │
+│   🛑 Normal Stop            50 (👤 50 / 🤖 0)                                │
+│                                                                              │
+│   ═══ LLM Judge Review ═══                                                   │
+│   🤖 Agent Errors           0 errors                                         │
+│      Sims by severity       -                                                │
+│   👤 User Errors            0 errors                                         │
+│      Sims by severity       -                                                │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Overall pass@1: incomplete
+{
+  "benchmark_version": "text-v1",
+  "frame_revision": "regional-release-data-v16",
+  "condition_fingerprint": "44835166ced4f8c4d24962056e2d79861e84d6a0451fbaf46fe4100bf7f11d1f",
+  "expected_trials": 900,
+  "scored_trials": 150,
+  "error_trials": 0,
+  "unscored_trials": 0,
+  "missing_trials": 750,
+  "complete": false,
+  "score": null,
+  "observed_score": 0.8733333333333333,
+  "by_language": {
+    "en": {
+      "expected_trials": 150,
+      "scored_trials": 150,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 0,
+      "complete": true,
+      "score": 0.8733333333333333,
+      "observed_score": 0.8733333333333333
+    },
+    "es": {
+      "expected_trials": 150,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 150,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    "pt": {
+      "expected_trials": 150,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 150,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    "hi": {
+      "expected_trials": 150,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 150,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    "zh": {
+      "expected_trials": 150,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 150,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    "ko": {
+      "expected_trials": 150,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 150,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    }
+  },
+  "by_domain": {
+    "airline": {
+      "expected_trials": 300,
+      "scored_trials": 50,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 250,
+      "complete": false,
+      "score": null,
+      "observed_score": 0.82
+    },
+    "retail": {
+      "expected_trials": 300,
+      "scored_trials": 50,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 250,
+      "complete": false,
+      "score": null,
+      "observed_score": 0.84
+    },
+    "telecom": {
+      "expected_trials": 300,
+      "scored_trials": 50,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 250,
+      "complete": false,
+      "score": null,
+      "observed_score": 0.96
+    }
+  },
+  "cells": [
+    {
+      "language": "en",
+      "domain": "airline",
+      "expected_trials": 50,
+      "scored_trials": 50,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 0,
+      "complete": true,
+      "score": 0.82,
+      "observed_score": 0.82
+    },
+    {
+      "language": "en",
+      "domain": "retail",
+      "expected_trials": 50,
+      "scored_trials": 50,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 0,
+      "complete": true,
+      "score": 0.84,
+      "observed_score": 0.84
+    },
+    {
+      "language": "en",
+      "domain": "telecom",
+      "expected_trials": 50,
+      "scored_trials": 50,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 0,
+      "complete": true,
+      "score": 0.96,
+      "observed_score": 0.96
+    },
+    {
+      "language": "es",
+      "domain": "airline",
+      "expected_trials": 50,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 50,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    {
+      "language": "es",
+      "domain": "retail",
+      "expected_trials": 50,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 50,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    {
+      "language": "es",
+      "domain": "telecom",
+      "expected_trials": 50,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 50,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    {
+      "language": "pt",
+      "domain": "airline",
+      "expected_trials": 50,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 50,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    {
+      "language": "pt",
+      "domain": "retail",
+      "expected_trials": 50,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 50,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    {
+      "language": "pt",
+      "domain": "telecom",
+      "expected_trials": 50,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 50,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    {
+      "language": "hi",
+      "domain": "airline",
+      "expected_trials": 50,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 50,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    {
+      "language": "hi",
+      "domain": "retail",
+      "expected_trials": 50,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 50,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    {
+      "language": "hi",
+      "domain": "telecom",
+      "expected_trials": 50,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 50,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    {
+      "language": "zh",
+      "domain": "airline",
+      "expected_trials": 50,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 50,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    {
+      "language": "zh",
+      "domain": "retail",
+      "expected_trials": 50,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 50,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    {
+      "language": "zh",
+      "domain": "telecom",
+      "expected_trials": 50,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 50,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    {
+      "language": "ko",
+      "domain": "airline",
+      "expected_trials": 50,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 50,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    {
+      "language": "ko",
+      "domain": "retail",
+      "expected_trials": 50,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 50,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    {
+      "language": "ko",
+      "domain": "telecom",
+      "expected_trials": 50,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 50,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    }
+  ]
+}
+Requested scope:
+{
+  "benchmark_version": "text-v1",
+  "frame_revision": "regional-release-data-v16",
+  "condition_fingerprint": "44835166ced4f8c4d24962056e2d79861e84d6a0451fbaf46fe4100bf7f11d1f",
+  "expected_trials": 150,
+  "scored_trials": 150,
+  "error_trials": 0,
+  "unscored_trials": 0,
+  "missing_trials": 0,
+  "complete": true,
+  "score": 0.8733333333333333,
+  "observed_score": 0.8733333333333333,
+  "by_language": {
+    "en": {
+      "expected_trials": 150,
+      "scored_trials": 150,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 0,
+      "complete": true,
+      "score": 0.8733333333333333,
+      "observed_score": 0.8733333333333333
+    }
+  },
+  "by_domain": {
+    "airline": {
+      "expected_trials": 50,
+      "scored_trials": 50,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 0,
+      "complete": true,
+      "score": 0.82,
+      "observed_score": 0.82
+    },
+    "retail": {
+      "expected_trials": 50,
+      "scored_trials": 50,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 0,
+      "complete": true,
+      "score": 0.84,
+      "observed_score": 0.84
+    },
+    "telecom": {
+      "expected_trials": 50,
+      "scored_trials": 50,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 0,
+      "complete": true,
+      "score": 0.96,
+      "observed_score": 0.96
+    }
+  },
+  "cells": [
+    {
+      "language": "en",
+      "domain": "airline",
+      "expected_trials": 50,
+      "scored_trials": 50,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 0,
+      "complete": true,
+      "score": 0.82,
+      "observed_score": 0.82
+    },
+    {
+      "language": "en",
+      "domain": "retail",
+      "expected_trials": 50,
+      "scored_trials": 50,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 0,
+      "complete": true,
+      "score": 0.84,
+      "observed_score": 0.84
+    },
+    {
+      "language": "en",
+      "domain": "telecom",
+      "expected_trials": 50,
+      "scored_trials": 50,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 0,
+      "complete": true,
+      "score": 0.96,
+      "observed_score": 0.96
+    }
+  ]
+}

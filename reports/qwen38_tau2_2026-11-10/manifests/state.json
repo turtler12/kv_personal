@@ -1,4 +1,17 @@
 {
   "blocked": [],
-  "completed": []
+  "completed": [
+    "full:mapped_sup1k_s2_tok:en-frame",
+    "full:receiver_native:en-frame",
+    "full:source_native:en-frame",
+    "smoke:mapped_sup1k_s2_tok:airline",
+    "smoke:mapped_sup1k_s2_tok:retail",
+    "smoke:mapped_sup1k_s2_tok:telecom",
+    "smoke:receiver_native:airline",
+    "smoke:receiver_native:retail",
+    "smoke:receiver_native:telecom",
+    "smoke:source_native:airline",
+    "smoke:source_native:retail",
+    "smoke:source_native:telecom"
+  ]
 }

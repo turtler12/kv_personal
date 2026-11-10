@@ -1,5 +1,323 @@
 {
   "format": "qwen38-tau2-text-v1-campaign-v1",
-  "generated_at": "2026-11-10T05:44:58.005262+00:00",
-  "result_files": []
+  "full_aggregates": {
+    "mapped_sup1k_s2_tok": {
+      "domains": {
+        "airline": 0.2,
+        "retail": 0.04,
+        "telecom": 0.2
+      },
+      "macro_mean": 0.14666666666666667,
+      "tasks": 150
+    },
+    "receiver_native": {
+      "domains": {
+        "airline": 0.86,
+        "retail": 0.86,
+        "telecom": 0.88
+      },
+      "macro_mean": 0.8666666666666667,
+      "tasks": 150
+    },
+    "source_native": {
+      "domains": {
+        "airline": 0.82,
+        "retail": 0.84,
+        "telecom": 0.96
+      },
+      "macro_mean": 0.8733333333333334,
+      "tasks": 150
+    }
+  },
+  "generated_at": "2026-11-10T20:49:37.346731+00:00",
+  "result_files": [
+    {
+      "count": 50,
+      "mean_reward": 0.2,
+      "path": "results/full/mapped_sup1k_s2_tok/en-airline/results.json"
+    },
+    {
+      "count": 50,
+      "mean_reward": 0.04,
+      "path": "results/full/mapped_sup1k_s2_tok/en-retail/results.json"
+    },
+    {
+      "count": 50,
+      "mean_reward": 0.2,
+      "path": "results/full/mapped_sup1k_s2_tok/en-telecom/results.json"
+    },
+    {
+      "count": 50,
+      "mean_reward": 0.86,
+      "path": "results/full/receiver_native/en-airline/results.json"
+    },
+    {
+      "count": 50,
+      "mean_reward": 0.86,
+      "path": "results/full/receiver_native/en-retail/results.json"
+    },
+    {
+      "count": 50,
+      "mean_reward": 0.88,
+      "path": "results/full/receiver_native/en-telecom/results.json"
+    },
+    {
+      "count": 50,
+      "mean_reward": 0.82,
+      "path": "results/full/source_native/en-airline/results.json"
+    },
+    {
+      "count": 50,
+      "mean_reward": 0.84,
+      "path": "results/full/source_native/en-retail/results.json"
+    },
+    {
+      "count": 50,
+      "mean_reward": 0.96,
+      "path": "results/full/source_native/en-telecom/results.json"
+    },
+    {
+      "count": 2,
+      "mean_reward": 1.0,
+      "path": "results/improved_smoke/mapped_native_tool_head/airline/en-airline/results.json"
+    },
+    {
+      "count": 2,
+      "mean_reward": 0.0,
+      "path": "results/improved_smoke/mapped_native_tool_head/retail/en-retail/results.json"
+    },
+    {
+      "count": 2,
+      "mean_reward": 0.0,
+      "path": "results/improved_smoke/mapped_native_tool_head/telecom/en-telecom/results.json"
+    },
+    {
+      "count": 2,
+      "mean_reward": 0.5,
+      "path": "results/improved_smoke/mapped_wrapper_only/airline/en-airline/results.json"
+    },
+    {
+      "count": 2,
+      "mean_reward": 0.0,
+      "path": "results/improved_smoke/mapped_wrapper_only/retail/en-retail/results.json"
+    },
+    {
+      "count": 2,
+      "mean_reward": 1.0,
+      "path": "results/improved_smoke/mapped_wrapper_only/telecom/en-telecom/results.json"
+    },
+    {
+      "count": 2,
+      "mean_reward": 0.5,
+      "path": "results/smoke/mapped_sup1k_s2_tok/airline/en-airline/results.json"
+    },
+    {
+      "count": 2,
+      "mean_reward": 0.0,
+      "path": "results/smoke/mapped_sup1k_s2_tok/retail/en-retail/results.json"
+    },
+    {
+      "count": 2,
+      "mean_reward": 1.0,
+      "path": "results/smoke/mapped_sup1k_s2_tok/telecom/en-telecom/results.json"
+    },
+    {
+      "count": 2,
+      "mean_reward": 1.0,
+      "path": "results/smoke/receiver_native/airline/en-airline/results.json"
+    },
+    {
+      "count": 2,
+      "mean_reward": 1.0,
+      "path": "results/smoke/receiver_native/retail/en-retail/results.json"
+    },
+    {
+      "count": 2,
+      "mean_reward": 1.0,
+      "path": "results/smoke/receiver_native/telecom/en-telecom/results.json"
+    },
+    {
+      "count": 2,
+      "mean_reward": 1.0,
+      "path": "results/smoke/source_native/airline/en-airline/results.json"
+    },
+    {
+      "count": 2,
+      "mean_reward": 1.0,
+      "path": "results/smoke/source_native/retail/en-retail/results.json"
+    },
+    {
+      "count": 2,
+      "mean_reward": 1.0,
+      "path": "results/smoke/source_native/telecom/en-telecom/results.json"
+    }
+  ],
+  "smoke_aggregates": {
+    "improved_smoke/mapped_native_tool_head": {
+      "mean_reward": 0.3333333333333333,
+      "tasks": 6
+    },
+    "improved_smoke/mapped_wrapper_only": {
+      "mean_reward": 0.5,
+      "tasks": 6
+    },
+    "smoke/mapped_sup1k_s2_tok": {
+      "mean_reward": 0.5,
+      "tasks": 6
+    },
+    "smoke/receiver_native": {
+      "mean_reward": 1.0,
+      "tasks": 6
+    },
+    "smoke/source_native": {
+      "mean_reward": 1.0,
+      "tasks": 6
+    }
+  },
+  "validation": [
+    {
+      "infrastructure_errors": 0,
+      "null_rewards": 0,
+      "path": "results/full/mapped_sup1k_s2_tok/en-airline/results.json",
+      "simulations": 50
+    },
+    {
+      "infrastructure_errors": 0,
+      "null_rewards": 0,
+      "path": "results/full/mapped_sup1k_s2_tok/en-retail/results.json",
+      "simulations": 50
+    },
+    {
+      "infrastructure_errors": 0,
+      "null_rewards": 0,
+      "path": "results/full/mapped_sup1k_s2_tok/en-telecom/results.json",
+      "simulations": 50
+    },
+    {
+      "infrastructure_errors": 0,
+      "null_rewards": 0,
+      "path": "results/full/receiver_native/en-airline/results.json",
+      "simulations": 50
+    },
+    {
+      "infrastructure_errors": 0,
+      "null_rewards": 0,
+      "path": "results/full/receiver_native/en-retail/results.json",
+      "simulations": 50
+    },
+    {
+      "infrastructure_errors": 0,
+      "null_rewards": 0,
+      "path": "results/full/receiver_native/en-telecom/results.json",
+      "simulations": 50
+    },
+    {
+      "infrastructure_errors": 0,
+      "null_rewards": 0,
+      "path": "results/full/source_native/en-airline/results.json",
+      "simulations": 50
+    },
+    {
+      "infrastructure_errors": 0,
+      "null_rewards": 0,
+      "path": "results/full/source_native/en-retail/results.json",
+      "simulations": 50
+    },
+    {
+      "infrastructure_errors": 0,
+      "null_rewards": 0,
+      "path": "results/full/source_native/en-telecom/results.json",
+      "simulations": 50
+    },
+    {
+      "infrastructure_errors": 0,
+      "null_rewards": 0,
+      "path": "results/improved_smoke/mapped_native_tool_head/airline/en-airline/results.json",
+      "simulations": 2
+    },
+    {
+      "infrastructure_errors": 0,
+      "null_rewards": 0,
+      "path": "results/improved_smoke/mapped_native_tool_head/retail/en-retail/results.json",
+      "simulations": 2
+    },
+    {
+      "infrastructure_errors": 0,
+      "null_rewards": 0,
+      "path": "results/improved_smoke/mapped_native_tool_head/telecom/en-telecom/results.json",
+      "simulations": 2
+    },
+    {
+      "infrastructure_errors": 0,
+      "null_rewards": 0,
+      "path": "results/improved_smoke/mapped_wrapper_only/airline/en-airline/results.json",
+      "simulations": 2
+    },
+    {
+      "infrastructure_errors": 0,
+      "null_rewards": 0,
+      "path": "results/improved_smoke/mapped_wrapper_only/retail/en-retail/results.json",
+      "simulations": 2
+    },
+    {
+      "infrastructure_errors": 0,
+      "null_rewards": 0,
+      "path": "results/improved_smoke/mapped_wrapper_only/telecom/en-telecom/results.json",
+      "simulations": 2
+    },
+    {
+      "infrastructure_errors": 0,
+      "null_rewards": 0,
+      "path": "results/smoke/mapped_sup1k_s2_tok/airline/en-airline/results.json",
+      "simulations": 2
+    },
+    {
+      "infrastructure_errors": 0,
+      "null_rewards": 0,
+      "path": "results/smoke/mapped_sup1k_s2_tok/retail/en-retail/results.json",
+      "simulations": 2
+    },
+    {
+      "infrastructure_errors": 0,
+      "null_rewards": 0,
+      "path": "results/smoke/mapped_sup1k_s2_tok/telecom/en-telecom/results.json",
+      "simulations": 2
+    },
+    {
+      "infrastructure_errors": 0,
+      "null_rewards": 0,
+      "path": "results/smoke/receiver_native/airline/en-airline/results.json",
+      "simulations": 2
+    },
+    {
+      "infrastructure_errors": 0,
+      "null_rewards": 0,
+      "path": "results/smoke/receiver_native/retail/en-retail/results.json",
+      "simulations": 2
+    },
+    {
+      "infrastructure_errors": 0,
+      "null_rewards": 0,
+      "path": "results/smoke/receiver_native/telecom/en-telecom/results.json",
+      "simulations": 2
+    },
+    {
+      "infrastructure_errors": 0,
+      "null_rewards": 0,
+      "path": "results/smoke/source_native/airline/en-airline/results.json",
+      "simulations": 2
+    },
+    {
+      "infrastructure_errors": 0,
+      "null_rewards": 0,
+      "path": "results/smoke/source_native/retail/en-retail/results.json",
+      "simulations": 2
+    },
+    {
+      "infrastructure_errors": 0,
+      "null_rewards": 0,
+      "path": "results/smoke/source_native/telecom/en-telecom/results.json",
+      "simulations": 2
+    }
+  ]
 }

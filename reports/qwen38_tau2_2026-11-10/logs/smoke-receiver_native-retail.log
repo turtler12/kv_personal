@@ -1238,3 +1238,439 @@ Scope: sample/slice. Output: /Users/medha/Desktop/yc/kv_cache_qwen38_prefill/rep
     }
   ]
 }
+warning: `VIRTUAL_ENV=/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+2026-11-09 22:17:48.113 | DEBUG    | tau2.registry:<module>:297 - Voice dependencies not installed, skipping voice user registration
+text-v1: en × retail; 2 calls, 1 trial(s), 1 worker(s).
+Scope: sample/slice. Output: /Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/results/smoke/receiver_native/retail
+╭────────────────────────── Simulation Configuration ──────────────────────────╮
+│ Domain: retail  Task Set: Default  Tasks: 6, 8                               │
+│ Trials: 1  Max Steps: 200  Max Errors: 10                                    │
+│                                                                              │
+│ Agent: llm_agent → openai/qwen3.8-27b                                        │
+│ User:  user_simulator → openai/gpt-5.5                                       │
+│                                                                              │
+│ Save:                                                                        │
+│ /Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11- │
+│ 10/results/smoke/receiver_native/retail/en-retail  Concurrency: 3  Verbose:  │
+│ False                                                                        │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Controller on http://127.0.0.1:59748: 2 unit(s), 1 worker(s) x 3 slot(s). Worker
+logs: 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/smoke/receiver_native/retail/en-retail/workers
+Status: 0/2 complete. Avg reward: N/A. 2 running: 6.0(28s), 8.0(28s)
+Status: 0/2 complete. Avg reward: N/A. 2 running: 6.0(58s), 8.0(58s)
+Status: 0/2 complete. Avg reward: N/A. 2 running: 6.0(88s), 8.0(88s)
+Status: 1/2 complete. Avg reward: N/A. 1 running: 6.0(118s)
+
+=== 
+/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/r
+esults/smoke/receiver_native/retail/en-retail ===
+╭───────────────────────── Agent Performance Metrics ──────────────────────────╮
+│   ═══ Overview ═══                                                           │
+│   Total Simulations         2                                                │
+│   Total Tasks               2                                                │
+│                                                                              │
+│   ═══ Reward Metrics ═══                                                     │
+│   🏆 Average Reward         1.0000                                           │
+│      Pass^1                 1.000                                            │
+│   💰 Avg Cost/Conversation  n/a                                              │
+│                                                                              │
+│   ═══ Action Metrics ═══                                                     │
+│   📖 Read Actions           10/10 (100.0%)                                   │
+│   ✏️  Write Actions          2/2 (100.0%)                                     │
+│                                                                              │
+│   ═══ DB Match ═══                                                           │
+│   🗄️  DB Match               ✓ 2 / ✗ 0 (100.0%)                               │
+│                                                                              │
+│   ═══ Authentication ═══                                                     │
+│      Not Checked            2                                                │
+│                                                                              │
+│   ═══ Termination ═══                                                        │
+│   🛑 Normal Stop            2 (👤 2 / 🤖 0)                                  │
+│                                                                              │
+│   ═══ LLM Judge Review ═══                                                   │
+│   🤖 Agent Errors           0 errors                                         │
+│      Sims by severity       -                                                │
+│   👤 User Errors            0 errors                                         │
+│      Sims by severity       -                                                │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Overall pass@1: incomplete
+{
+  "benchmark_version": "text-v1",
+  "frame_revision": "regional-release-data-v16",
+  "condition_fingerprint": "c46e358eda204564bacd36105ea37d59241335003242f9a9538a1f34f13604f1",
+  "expected_trials": 900,
+  "scored_trials": 2,
+  "error_trials": 0,
+  "unscored_trials": 0,
+  "missing_trials": 898,
+  "complete": false,
+  "score": null,
+  "observed_score": 1.0,
+  "by_language": {
+    "en": {
+      "expected_trials": 150,
+      "scored_trials": 2,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 148,
+      "complete": false,
+      "score": null,
+      "observed_score": 1.0
+    },
+    "es": {
+      "expected_trials": 150,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 150,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    "pt": {
+      "expected_trials": 150,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 150,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    "hi": {
+      "expected_trials": 150,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 150,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    "zh": {
+      "expected_trials": 150,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 150,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    "ko": {
+      "expected_trials": 150,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 150,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    }
+  },
+  "by_domain": {
+    "airline": {
+      "expected_trials": 300,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 300,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    "retail": {
+      "expected_trials": 300,
+      "scored_trials": 2,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 298,
+      "complete": false,
+      "score": null,
+      "observed_score": 1.0
+    },
+    "telecom": {
+      "expected_trials": 300,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 300,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    }
+  },
+  "cells": [
+    {
+      "language": "en",
+      "domain": "airline",
+      "expected_trials": 50,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 50,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    {
+      "language": "en",
+      "domain": "retail",
+      "expected_trials": 50,
+      "scored_trials": 2,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 48,
+      "complete": false,
+      "score": null,
+      "observed_score": 1.0
+    },
+    {
+      "language": "en",
+      "domain": "telecom",
+      "expected_trials": 50,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 50,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    {
+      "language": "es",
+      "domain": "airline",
+      "expected_trials": 50,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 50,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    {
+      "language": "es",
+      "domain": "retail",
+      "expected_trials": 50,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 50,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    {
+      "language": "es",
+      "domain": "telecom",
+      "expected_trials": 50,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 50,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    {
+      "language": "pt",
+      "domain": "airline",
+      "expected_trials": 50,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 50,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    {
+      "language": "pt",
+      "domain": "retail",
+      "expected_trials": 50,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 50,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    {
+      "language": "pt",
+      "domain": "telecom",
+      "expected_trials": 50,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 50,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    {
+      "language": "hi",
+      "domain": "airline",
+      "expected_trials": 50,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 50,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    {
+      "language": "hi",
+      "domain": "retail",
+      "expected_trials": 50,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 50,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    {
+      "language": "hi",
+      "domain": "telecom",
+      "expected_trials": 50,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 50,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    {
+      "language": "zh",
+      "domain": "airline",
+      "expected_trials": 50,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 50,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    {
+      "language": "zh",
+      "domain": "retail",
+      "expected_trials": 50,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 50,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    {
+      "language": "zh",
+      "domain": "telecom",
+      "expected_trials": 50,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 50,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    {
+      "language": "ko",
+      "domain": "airline",
+      "expected_trials": 50,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 50,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    {
+      "language": "ko",
+      "domain": "retail",
+      "expected_trials": 50,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 50,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    },
+    {
+      "language": "ko",
+      "domain": "telecom",
+      "expected_trials": 50,
+      "scored_trials": 0,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 50,
+      "complete": false,
+      "score": null,
+      "observed_score": null
+    }
+  ]
+}
+Requested scope:
+{
+  "benchmark_version": "text-v1",
+  "frame_revision": "regional-release-data-v16",
+  "condition_fingerprint": "c46e358eda204564bacd36105ea37d59241335003242f9a9538a1f34f13604f1",
+  "expected_trials": 2,
+  "scored_trials": 2,
+  "error_trials": 0,
+  "unscored_trials": 0,
+  "missing_trials": 0,
+  "complete": true,
+  "score": 1.0,
+  "observed_score": 1.0,
+  "by_language": {
+    "en": {
+      "expected_trials": 2,
+      "scored_trials": 2,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 0,
+      "complete": true,
+      "score": 1.0,
+      "observed_score": 1.0
+    }
+  },
+  "by_domain": {
+    "retail": {
+      "expected_trials": 2,
+      "scored_trials": 2,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 0,
+      "complete": true,
+      "score": 1.0,
+      "observed_score": 1.0
+    }
+  },
+  "cells": [
+    {
+      "language": "en",
+      "domain": "retail",
+      "expected_trials": 2,
+      "scored_trials": 2,
+      "error_trials": 0,
+      "unscored_trials": 0,
+      "missing_trials": 0,
+      "complete": true,
+      "score": 1.0,
+      "observed_score": 1.0
+    }
+  ]
+}

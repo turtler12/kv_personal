@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520">
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="90" y="35" font-family="sans-serif" font-size="24" font-weight="700">Official tau2 text-v1 (150 tasks per arm)</text>
+<line x1="90" y1="420.0" x2="850" y2="420.0" stroke="#ddd"/>
+<text x="75" y="425.0" text-anchor="end" font-family="sans-serif" font-size="14">0.0</text>
+<line x1="90" y1="350.0" x2="850" y2="350.0" stroke="#ddd"/>
+<text x="75" y="355.0" text-anchor="end" font-family="sans-serif" font-size="14">0.2</text>
+<line x1="90" y1="280.0" x2="850" y2="280.0" stroke="#ddd"/>
+<text x="75" y="285.0" text-anchor="end" font-family="sans-serif" font-size="14">0.4</text>
+<line x1="90" y1="210.0" x2="850" y2="210.0" stroke="#ddd"/>
+<text x="75" y="215.0" text-anchor="end" font-family="sans-serif" font-size="14">0.6</text>
+<line x1="90" y1="140.0" x2="850" y2="140.0" stroke="#ddd"/>
+<text x="75" y="145.0" text-anchor="end" font-family="sans-serif" font-size="14">0.8</text>
+<line x1="90" y1="70.0" x2="850" y2="70.0" stroke="#ddd"/>
+<text x="75" y="75.0" text-anchor="end" font-family="sans-serif" font-size="14">1.0</text>
+<rect x="160" y="114.3" width="150" height="305.7" fill="#f8f8f6" stroke="#222"/>
+<text x="235.0" y="104.3" text-anchor="middle" font-family="sans-serif" font-size="20" font-weight="700">0.873</text>
+<text x="235.0" y="455" text-anchor="middle" font-family="sans-serif" font-size="16">Qwen3.5-4B native</text>
+<rect x="380" y="116.7" width="150" height="303.3" fill="#087bb5" stroke="#222"/>
+<text x="455.0" y="106.7" text-anchor="middle" font-family="sans-serif" font-size="20" font-weight="700">0.867</text>
+<text x="455.0" y="455" text-anchor="middle" font-family="sans-serif" font-size="16">Qwen3.8-27B native</text>
+<rect x="600" y="368.7" width="150" height="51.3" fill="#86b9d2" stroke="#222"/>
+<text x="675.0" y="358.7" text-anchor="middle" font-family="sans-serif" font-size="20" font-weight="700">0.147</text>
+<text x="675.0" y="455" text-anchor="middle" font-family="sans-serif" font-size="16">Exact mapped cache</text>
+</svg>
