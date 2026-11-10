@@ -202,6 +202,7 @@ def render_prompt(tokenizer: Any, messages: Sequence[Mapping[str, Any]],
 
 _UNAVAILABLE_TOOL_RE = re.compile(r"\bTool\s+(['\"])[^'\"]+\1\s+not found\b", re.IGNORECASE)
 _TOOL_GUARD_DELIMITER = "\n\n---\n"
+_MAX_TOOL_REPAIR_ATTEMPTS = 3
 
 
 def guarded_messages(messages: Sequence[Mapping[str, Any]],
@@ -242,6 +243,31 @@ def guarded_messages(messages: Sequence[Mapping[str, Any]],
     latest_tool = next(message for message in reversed(out) if message.get("role") == "tool")
     content = str(latest_tool.get("content", ""))
     latest_tool["content"] = f"{content}{_TOOL_GUARD_DELIMITER}{guard}"
+    return out
+
+
+def tool_repair_attempts(value: str | None = None) -> int:
+    """Return the configured bounded count of internal undeclared-tool retries."""
+    raw = os.environ.get("KVT_TOOL_REPAIR_ATTEMPTS", "0") if value is None else value
+    try:
+        attempts = int(raw)
+    except (TypeError, ValueError) as exc:
+        raise RuntimeError("KVT_TOOL_REPAIR_ATTEMPTS must be an integer in [0, 3]") from exc
+    if str(attempts) != raw or not 0 <= attempts <= _MAX_TOOL_REPAIR_ATTEMPTS:
+        raise RuntimeError("KVT_TOOL_REPAIR_ATTEMPTS must be an integer in [0, 3]")
+    return attempts
+
+
+def repair_messages(messages: Sequence[Mapping[str, Any]], undeclared: set[str],
+                    allowed: set[str]) -> list[dict[str, Any]]:
+    """Copy history and place a task-agnostic correction immediately before generation."""
+    out = copy.deepcopy(list(messages))
+    draft_text = ", ".join(sorted(undeclared))
+    declared_text = ", ".join(sorted(allowed)) if allowed else "none"
+    correction = (f"Tool-name correction: the draft used undeclared tools: {draft_text}. "
+                  f"Declared tools are: {declared_text}. Produce a new answer using only declared tools or no tool.")
+    content = str(out[-1].get("content", ""))
+    out[-1]["content"] = f"{content}{_TOOL_GUARD_DELIMITER}{correction}"
     return out
 
 
@@ -412,16 +438,26 @@ class Runtime:
 
     def complete(self, request: dict[str, Any]) -> dict[str, Any]:
         messages = guarded_messages(request["messages"], request["tools"])
-        ids = render_prompt(self.tokenizer, messages, request["tools"])
-        native_tool_head = (render_native_tool_head(self.tokenizer, messages, request["tools"])
-                            if os.environ.get("KVT_NATIVE_TOOL_HEAD") == "1" else ())
-        if native_tool_head and ids[:len(native_tool_head)] != native_tool_head:
-            raise RuntimeError("receiver-native tool head is not a prefix of the full prompt")
-        internal_request = {**request, "_native_tool_head": native_tool_head}
-        with self.lock:
-            generated = self._generate(internal_request, ids)
         allowed = {t["function"]["name"] for t in request["tools"] or []}
-        content, calls = parse_tool_calls(generated.text, allowed)
+        remaining_repairs = tool_repair_attempts()
+        prompt_tokens = completion_tokens = 0
+        while True:
+            ids = render_prompt(self.tokenizer, messages, request["tools"])
+            native_tool_head = (render_native_tool_head(self.tokenizer, messages, request["tools"])
+                                if os.environ.get("KVT_NATIVE_TOOL_HEAD") == "1" else ())
+            if native_tool_head and ids[:len(native_tool_head)] != native_tool_head:
+                raise RuntimeError("receiver-native tool head is not a prefix of the full prompt")
+            internal_request = {**request, "_native_tool_head": native_tool_head}
+            with self.lock:
+                generated = self._generate(internal_request, ids)
+            prompt_tokens += generated.prompt_tokens
+            completion_tokens += generated.completion_tokens
+            content, calls = parse_tool_calls(generated.text, allowed)
+            undeclared = {call["function"]["name"] for call in calls} - allowed
+            if not undeclared or remaining_repairs == 0:
+                break
+            messages = repair_messages(messages, undeclared, allowed)
+            remaining_repairs -= 1
         choice = request["tool_choice"]
         if calls and choice == "none":
             raise RuntimeError("model emitted a tool call despite tool_choice=none")
@@ -435,8 +471,8 @@ class Runtime:
         return {"id": f"chatcmpl-{uuid.uuid4().hex}", "object": "chat.completion", "created": int(time.time()),
                 "model": MODEL_ID, "choices": [{"index": 0, "message": message,
                 "finish_reason": "tool_calls" if calls else ("length" if generated.completion_tokens >= request["max_completion_tokens"] else "stop")}],
-                "usage": {"prompt_tokens": generated.prompt_tokens, "completion_tokens": generated.completion_tokens,
-                          "total_tokens": generated.prompt_tokens + generated.completion_tokens}}
+                "usage": {"prompt_tokens": prompt_tokens, "completion_tokens": completion_tokens,
+                          "total_tokens": prompt_tokens + completion_tokens}}
 
     def close(self) -> None:
         if self._close:

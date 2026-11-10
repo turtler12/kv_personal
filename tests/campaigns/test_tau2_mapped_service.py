@@ -277,6 +277,88 @@ def test_runtime_response_schema_contains_structured_tool_calls(monkeypatch) -> 
     assert captured["ids"] == (11, 22, 33)
 
 
+def generation(name: str, prompt_tokens: int = 2, completion_tokens: int = 1) -> service.Generation:
+    return service.Generation(f"<tool_call><function={name}></function></tool_call>",
+                              prompt_tokens, completion_tokens)
+
+
+def test_tool_repair_is_disabled_by_default(monkeypatch) -> None:
+    monkeypatch.delenv("KVT_TOOL_REPAIR_ATTEMPTS", raising=False)
+    generated = []
+
+    def generate(_req, _ids):
+        generated.append(True)
+        return generation("computer_use")
+
+    response = service.Runtime(Tokenizer(), generate).complete(service.validate_request(request()))
+    assert len(generated) == 1
+    assert response["choices"][0]["message"]["tool_calls"][0]["function"]["name"] == "computer_use"
+
+
+def test_tool_repair_retries_exact_mapped_path_with_copied_history_and_aggregated_usage(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_TOOL_REPAIR_ATTEMPTS", "1")
+    monkeypatch.setenv("KVT_NATIVE_TOOL_HEAD", "1")
+
+    class RecordingTokenizer(Tokenizer):
+        def __init__(self):
+            super().__init__()
+            self.messages = []
+
+        def apply_chat_template(self, messages, **kwargs):
+            if kwargs["add_generation_prompt"]:
+                self.messages.append(copy.deepcopy(messages))
+            return super().apply_chat_template(messages, **kwargs)
+
+    tok = RecordingTokenizer()
+    outputs = iter([generation("computer_use", 5, 2), generation("lookup", 7, 3)])
+    calls = []
+
+    def generate(req, ids):
+        calls.append((copy.deepcopy(req), ids))
+        return next(outputs)
+
+    validated = service.validate_request(request())
+    original = copy.deepcopy(validated)
+    response = service.Runtime(tok, generate).complete(validated)
+
+    assert validated == original
+    assert len(calls) == 2
+    assert all(req["_native_tool_head"] == (11,) and ids == (11, 22, 33) for req, ids in calls)
+    assert tok.messages[0] == original["messages"]
+    assert tok.messages[1][:-1] == original["messages"][:-1]
+    assert tok.messages[1][-1]["content"].startswith("Find A\n\n---\nTool-name correction:")
+    assert "computer_use" in tok.messages[1][-1]["content"]
+    assert "Declared tools are: lookup" in tok.messages[1][-1]["content"]
+    assert response["choices"][0]["message"]["tool_calls"][0]["function"]["name"] == "lookup"
+    assert response["usage"] == {"prompt_tokens": 12, "completion_tokens": 5, "total_tokens": 17}
+
+
+def test_tool_repair_exhaustion_preserves_final_undeclared_call(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_TOOL_REPAIR_ATTEMPTS", "2")
+    outputs = iter([generation("computer_use"), generation("browser"), generation("computer_use")])
+    generated = []
+
+    def generate(_req, _ids):
+        generated.append(True)
+        return next(outputs)
+
+    response = service.Runtime(Tokenizer(), generate).complete(service.validate_request(request()))
+    assert len(generated) == 3
+    assert response["choices"][0]["message"]["tool_calls"][0]["function"]["name"] == "computer_use"
+    assert response["usage"] == {"prompt_tokens": 6, "completion_tokens": 3, "total_tokens": 9}
+
+
+@pytest.mark.parametrize("value", ["-1", "4", "1.0", " 1", "01", "many"])
+def test_tool_repair_attempt_validation_rejects_invalid_values(value) -> None:
+    with pytest.raises(RuntimeError, match=r"integer in \[0, 3\]"):
+        service.tool_repair_attempts(value)
+
+
+@pytest.mark.parametrize(("value", "expected"), [("0", 0), ("1", 1), ("3", 3)])
+def test_tool_repair_attempt_validation_accepts_bounded_integers(value, expected) -> None:
+    assert service.tool_repair_attempts(value) == expected
+
+
 def test_temperature_zero_maps_to_exact_greedy_top_one() -> None:
     @dataclass(frozen=True)
     class Sampling:
