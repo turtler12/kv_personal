@@ -177,8 +177,6 @@ def validate_request(body: Any) -> dict[str, Any]:
     for key, low, high in (("temperature", 0.0, 2.0), ("top_p", 0.0, 1.0), ("presence_penalty", -2.0, 2.0)):
         if key in req and (not isinstance(req[key], (int, float)) or not low <= float(req[key]) <= high):
             raise RequestError(f"{key} must be in [{low}, {high}]", param=key)
-    if req.get("temperature") == 0:
-        raise RequestError("temperature=0 is unsupported by the exact local sampler", param="temperature")
     return {**req, "messages": normalize_messages(req.get("messages")), "tools": tools, "tool_choice": choice,
             "max_completion_tokens": max_tokens}
 
@@ -192,6 +190,16 @@ def render_prompt(tokenizer: Any, messages: Sequence[Mapping[str, Any]], tools: 
     if not ids:
         raise RuntimeError("receiver tokenizer rendered an empty prompt")
     return tuple(int(x) for x in ids)
+
+def sampling_for(base: Any, request: Mapping[str, Any]) -> Any:
+    """Apply OpenAI sampling controls, mapping temperature zero to exact greedy top-1."""
+    from dataclasses import replace
+
+    updates = {key: float(request[key]) for key in ("temperature", "top_p", "presence_penalty") if key in request}
+    if updates.get("temperature") == 0:
+        updates.update(temperature=1.0, top_p=1.0, top_k=1, min_p=0.0)
+    return replace(base, **updates) if updates else base
+
 
 def mapped_prefix_ids(ids: tuple[int, ...]) -> tuple[int, ...]:
     """Map every prompt token except the final token used for receiver logits."""
@@ -314,11 +322,7 @@ class Runtime:
         stop_ids = chat.stop_ids(fmt, receiver.tok)
 
         def generate(req: dict[str, Any], ids: tuple[int, ...]) -> Generation:
-            sampling = receiver_spec.sampling.nothink
-            updates = {k: float(req[k]) for k in ("temperature", "top_p", "presence_penalty") if k in req}
-            if updates:
-                from dataclasses import replace
-                sampling = replace(sampling, **updates)
+            sampling = sampling_for(receiver_spec.sampling.nothink, req)
             prefix = MappedPrefix(key=uuid.uuid4().hex, ids=mapped_prefix_ids(ids), source=source, slot_map=slot_map,
                                   map_dtype="bf16", head=())
             request = GenRequest(row_id="request", prompt_ids=ids, messages=None, thinking=False,

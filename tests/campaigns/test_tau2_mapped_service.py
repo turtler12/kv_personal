@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
@@ -147,11 +148,24 @@ def test_runtime_response_schema_contains_structured_tool_calls() -> None:
     assert response["usage"] == {"prompt_tokens": 9, "completion_tokens": 7, "total_tokens": 16}
 
 
+def test_temperature_zero_maps_to_exact_greedy_top_one() -> None:
+    @dataclass(frozen=True)
+    class Sampling:
+        temperature: float = 0.7
+        top_p: float = 0.8
+        top_k: int = 20
+        min_p: float = 0.1
+        presence_penalty: float = 0.2
+
+    sampling = service.sampling_for(Sampling(), {"temperature": 0, "presence_penalty": 0.5})
+    assert sampling == Sampling(temperature=1.0, top_p=1.0, top_k=1, min_p=0.0, presence_penalty=0.5)
+    assert service.validate_request(request(temperature=0))["temperature"] == 0
+
+
 @pytest.mark.parametrize(("updates", "param"), [
     ({"stream": True}, "stream"),
     ({"n": 2}, "n"),
     ({"stop": ["x"]}, "stop"),
-    ({"temperature": 0}, "temperature"),
     ({"tool_choice": "required", "tools": None}, "tool_choice"),
     ({"unknown": 1}, None),
 ])
