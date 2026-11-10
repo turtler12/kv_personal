@@ -106,6 +106,10 @@ def test_render_with_pinned_receiver_tokenizer_when_cached() -> None:
     assert "# Tools" in text and "<|im_start|>assistant" in text and "<think>" not in text
 
 
+def test_plain_content_strips_chatml_boundaries() -> None:
+    assert service.parse_tool_calls("answer<|im_end|>", set()) == ("answer", [])
+
+
 def test_tool_call_parser_returns_openai_arguments_json() -> None:
     text = "Checking.\n<tool_call>\n<function=lookup>\n<parameter=id>\nA\n</parameter>\n" \
            "<parameter=limit>\n2\n</parameter>\n</function>\n</tool_call>"

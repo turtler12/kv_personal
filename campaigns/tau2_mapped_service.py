@@ -223,7 +223,7 @@ def parse_tool_calls(text: str, allowed: set[str]) -> tuple[str | None, list[dic
     if not matches:
         if "<tool_call>" in text or "</tool_call>" in text:
             raise RuntimeError("model emitted malformed tool-call markup")
-        return text.strip() or None, []
+        return _clean_content(text) or None, []
     suffix = text[matches[-1].end():].strip()
     calls = []
     for match in matches:
