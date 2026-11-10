@@ -221,6 +221,50 @@ def test_declared_tool_call_wrapper_is_normalized() -> None:
     assert json.loads(calls[0]["function"]["arguments"]) == {"id": "A"}
 
 
+def test_opt_in_generic_tool_wrapper_is_normalized(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_GENERIC_TOOL_WRAPPERS", "1")
+    text = "<tool_call><function=computer_use><parameter=action>get_user_details</parameter>" \
+           "<parameter=user_id>raj_sanchez_7340</parameter></function></tool_call>"
+    _, calls = service.parse_tool_calls(text, {"get_user_details"})
+    assert calls[0]["function"]["name"] == "get_user_details"
+    assert json.loads(calls[0]["function"]["arguments"]) == {"user_id": "raj_sanchez_7340"}
+
+
+@pytest.mark.parametrize(("arguments", "allowed"), [
+    ({"action": "left_click", "x": 1}, {"get_user_details"}),
+    ({"action": "get_user_details", "name": "get_user_details"}, {"get_user_details"}),
+])
+def test_generic_tool_wrapper_rejects_unknown_or_ambiguous_dispatch(monkeypatch, arguments, allowed) -> None:
+    monkeypatch.setenv("KVT_GENERIC_TOOL_WRAPPERS", "1")
+    name, normalized = service.normalize_generic_tool_wrapper("computer_use", arguments, allowed)
+    assert name == "computer_use"
+    assert normalized is arguments
+
+
+def test_generic_tool_wrapper_flag_defaults_off(monkeypatch) -> None:
+    monkeypatch.delenv("KVT_GENERIC_TOOL_WRAPPERS", raising=False)
+    arguments = {"action": "get_user_details", "user_id": "raj_sanchez_7340"}
+    assert service.normalize_generic_tool_wrapper("computer_use", arguments, {"get_user_details"}) == (
+        "computer_use", arguments)
+
+
+def test_declared_generic_wrapper_is_not_normalized(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_GENERIC_TOOL_WRAPPERS", "1")
+    arguments = {"action": "get_user_details", "user_id": "raj_sanchez_7340"}
+    assert service.normalize_generic_tool_wrapper(
+        "computer_use", arguments, {"computer_use", "get_user_details"}) == ("computer_use", arguments)
+
+
+def test_generic_tool_wrapper_normalization_does_not_mutate_arguments() -> None:
+    arguments = {"action": "get_user_details", "user_id": "raj_sanchez_7340"}
+    original = dict(arguments)
+    _, normalized = service.normalize_generic_tool_wrapper(
+        "computer_use", arguments, {"get_user_details"}, enabled=True)
+    assert arguments == original
+    assert normalized == {"user_id": "raj_sanchez_7340"}
+    assert normalized is not arguments
+
+
 @pytest.mark.parametrize("text", [
     "<tool_call><function=call><parameter=name>unknown</parameter>"
     '<parameter=arguments>{"id":"A"}</parameter></function></tool_call>',

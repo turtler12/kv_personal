@@ -308,12 +308,32 @@ def mapped_prefix_ids(ids: tuple[int, ...]) -> tuple[int, ...]:
 
 _TOOL_RE = re.compile(r"<tool_call>\s*<function=([^>\s]+)>\s*(.*?)</function>\s*</tool_call>", re.DOTALL)
 _PARAM_RE = re.compile(r"<parameter=([^>\s]+)>\s*(.*?)\s*</parameter>", re.DOTALL)
+_GENERIC_TOOL_WRAPPERS = frozenset({"computer_use", "call_function", "tool"})
+_DISPATCHER_FIELDS = frozenset({"action", "name", "function"})
 
 
 def _clean_content(text: str) -> str:
     for boundary in ("<|im_start|>", "<|im_end|>"):
         text = text.replace(boundary, "")
     return text.strip()
+
+
+def normalize_generic_tool_wrapper(name: str, args: dict[str, Any], allowed: set[str],
+                                   enabled: bool | None = None) -> tuple[str, dict[str, Any]]:
+    """Strictly unwrap an undeclared generic dispatcher without changing its generated values."""
+    if enabled is None:
+        enabled = os.environ.get("KVT_GENERIC_TOOL_WRAPPERS") == "1"
+    dispatcher_fields = _DISPATCHER_FIELDS.intersection(args)
+    if (not enabled or name in allowed or name not in _GENERIC_TOOL_WRAPPERS
+            or len(dispatcher_fields) != 1):
+        return name, args
+    field = next(iter(dispatcher_fields))
+    target = args[field]
+    if not isinstance(target, str) or target not in allowed:
+        return name, args
+    normalized = dict(args)
+    del normalized[field]
+    return target, normalized
 
 
 def parse_tool_calls(text: str, allowed: set[str]) -> tuple[str | None, list[dict[str, Any]]]:
@@ -344,6 +364,7 @@ def parse_tool_calls(text: str, allowed: set[str]) -> tuple[str | None, list[dic
                 and isinstance(args["name"], str) and args["name"] in allowed
                 and isinstance(args["arguments"], dict)):
             name, args = args["name"], args["arguments"]
+        name, args = normalize_generic_tool_wrapper(name, args, allowed)
         calls.append({"id": f"call_{uuid.uuid4().hex[:24]}", "type": "function",
                       "function": {"name": name, "arguments": json.dumps(args, ensure_ascii=False, separators=(",", ":"))}})
     content_parts = [part for raw in (text[:matches[0].start()], suffix) if (part := _clean_content(raw))]
