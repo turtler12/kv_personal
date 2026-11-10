@@ -258,6 +258,18 @@ def tool_repair_attempts(value: str | None = None) -> int:
     return attempts
 
 
+def repeat_tool_repair_attempts(value: str | None = None) -> int:
+    """Return the configured bounded count of internal exact-repeat retries."""
+    raw = os.environ.get("KVT_REPEAT_TOOL_REPAIR_ATTEMPTS", "0") if value is None else value
+    try:
+        attempts = int(raw)
+    except (TypeError, ValueError) as exc:
+        raise RuntimeError("KVT_REPEAT_TOOL_REPAIR_ATTEMPTS must be an integer in [0, 3]") from exc
+    if str(attempts) != raw or not 0 <= attempts <= _MAX_TOOL_REPAIR_ATTEMPTS:
+        raise RuntimeError("KVT_REPEAT_TOOL_REPAIR_ATTEMPTS must be an integer in [0, 3]")
+    return attempts
+
+
 def repair_messages(messages: Sequence[Mapping[str, Any]], undeclared: set[str],
                     allowed: set[str]) -> list[dict[str, Any]]:
     """Copy history and place a task-agnostic correction immediately before generation."""
@@ -268,6 +280,57 @@ def repair_messages(messages: Sequence[Mapping[str, Any]], undeclared: set[str],
                   f"Declared tools are: {declared_text}. Produce a new answer using only declared tools or no tool.")
     content = str(out[-1].get("content", ""))
     out[-1]["content"] = f"{content}{_TOOL_GUARD_DELIMITER}{correction}"
+    return out
+
+
+def latest_resolved_tool_call(messages: Sequence[Mapping[str, Any]]) -> tuple[str, str] | None:
+    """Return the latest call followed by its ordered tool result, if any."""
+    latest = None
+    for index, message in enumerate(messages):
+        calls = message.get("tool_calls") if message.get("role") == "assistant" else None
+        if not isinstance(calls, list):
+            continue
+        result_count = 0
+        for following in messages[index + 1:]:
+            if following.get("role") != "tool":
+                break
+            result_count += 1
+        for call in calls[:result_count]:
+            function = call.get("function", {})
+            latest = (str(function.get("name", "")), json.dumps(function.get("arguments", {}), sort_keys=True,
+                                                                   ensure_ascii=False, separators=(",", ":")))
+    return latest
+
+
+def repeated_declared_tool_call(calls: Sequence[Mapping[str, Any]], allowed: set[str],
+                                previous: tuple[str, str] | None) -> tuple[str, str] | None:
+    """Find a newly generated declared call identical to the latest resolved call."""
+    if previous is None:
+        return None
+    for call in calls:
+        function = call.get("function", {})
+        name = str(function.get("name", ""))
+        if name not in allowed:
+            continue
+        try:
+            arguments = json.loads(str(function.get("arguments", "")))
+        except json.JSONDecodeError:
+            continue
+        signature = (name, json.dumps(arguments, sort_keys=True, ensure_ascii=False, separators=(",", ":")))
+        if signature == previous:
+            return signature
+    return None
+
+
+def repeat_repair_messages(messages: Sequence[Mapping[str, Any]], repeated: tuple[str, str]) -> list[dict[str, Any]]:
+    """Copy history and place an exact-repeat correction beside the latest tool result."""
+    out = copy.deepcopy(list(messages))
+    name, arguments = repeated
+    correction = (f"Tool-repeat correction: do not repeat {name}({arguments}); it was just resolved. "
+                  "Choose a different declared action, or respond to or ask the user.")
+    latest_tool = next(message for message in reversed(out) if message.get("role") == "tool")
+    content = str(latest_tool.get("content", ""))
+    latest_tool["content"] = f"{content}{_TOOL_GUARD_DELIMITER}{correction}"
     return out
 
 
@@ -461,6 +524,8 @@ class Runtime:
         messages = guarded_messages(request["messages"], request["tools"])
         allowed = {t["function"]["name"] for t in request["tools"] or []}
         remaining_repairs = tool_repair_attempts()
+        remaining_repeat_repairs = repeat_tool_repair_attempts()
+        previous_resolved = latest_resolved_tool_call(request["messages"])
         prompt_tokens = completion_tokens = 0
         while True:
             ids = render_prompt(self.tokenizer, messages, request["tools"])
@@ -475,10 +540,16 @@ class Runtime:
             completion_tokens += generated.completion_tokens
             content, calls = parse_tool_calls(generated.text, allowed)
             undeclared = {call["function"]["name"] for call in calls} - allowed
-            if not undeclared or remaining_repairs == 0:
-                break
-            messages = repair_messages(messages, undeclared, allowed)
-            remaining_repairs -= 1
+            repeated = repeated_declared_tool_call(calls, allowed, previous_resolved)
+            if undeclared and remaining_repairs:
+                messages = repair_messages(messages, undeclared, allowed)
+                remaining_repairs -= 1
+                continue
+            if repeated and remaining_repeat_repairs:
+                messages = repeat_repair_messages(messages, repeated)
+                remaining_repeat_repairs -= 1
+                continue
+            break
         choice = request["tool_choice"]
         if calls and choice == "none":
             raise RuntimeError("model emitted a tool call despite tool_choice=none")
