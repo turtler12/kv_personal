@@ -1,0 +1,30 @@
+{
+  "benchmark": "text-v1",
+  "language": "en",
+  "domains": {
+    "airline": 50,
+    "retail": 50,
+    "telecom": 50
+  },
+  "trials": 1,
+  "planned_calls_per_arm": 150,
+  "dry_run_jobs": 12,
+  "smoke_jobs": 9,
+  "full_frame_jobs": 3,
+  "blocked_jobs": 12,
+  "completed_task_calls": 0,
+  "completed_rewards": 0,
+  "failures": 0,
+  "scores": null,
+  "resume": {
+    "campaign_state": "manifests/state.json",
+    "official_tau2_auto_resume": true,
+    "completed_job_ids": 0
+  },
+  "validation": {
+    "focused_tests": "3 passed",
+    "ruff": "passed",
+    "python_compile": "passed",
+    "dry_runs": "12 passed"
+  }
+}

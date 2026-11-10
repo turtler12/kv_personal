@@ -1,0 +1,1 @@
+BLOCKED: No exact KVT multi-turn endpoint proving qwen3.5-4b -> qwen3.8-27b sup1k_s2_tok cache injection. Refusing an approximate adapter.
