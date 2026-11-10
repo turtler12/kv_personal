@@ -374,7 +374,11 @@ def repeat_repair_messages(messages: Sequence[Mapping[str, Any]], repeated: tupl
     out = copy.deepcopy(list(messages))
     name, arguments = repeated
     alternatives = sorted(allowed - {name})
-    if alternatives:
+    if name == "calculate" and alternatives:
+        next_action = ("calculate only evaluates arithmetic and cannot retrieve records or product details. "
+                       "Use a different declared tool that matches the lookup or action stated in your response. "
+                       f"Declared alternatives: {', '.join(alternatives)}.")
+    elif alternatives:
         next_action = f"Declared alternatives: {', '.join(alternatives)}. Choose one, or respond to or ask the user."
     else:
         next_action = "No other declared tool is available; respond to or ask the user."

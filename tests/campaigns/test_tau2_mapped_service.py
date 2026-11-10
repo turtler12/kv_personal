@@ -430,6 +430,16 @@ def test_response_repeat_repair_directs_identifier_tool_use_without_mutation() -
     assert messages == original
 
 
+def test_repeat_tool_repair_explains_calculate_cannot_retrieve_records() -> None:
+    messages = resolved_request()["messages"]
+    repaired = service.repeat_repair_messages(
+        messages, ("calculate", '{"expression":"1 + 1"}'), {"calculate", "get_order_details"})
+    correction = repaired[-1]["content"].split("\n\n---\n", 1)[1]
+    assert "calculate only evaluates arithmetic" in correction
+    assert "cannot retrieve records or product details" in correction
+    assert "get_order_details" in correction
+
+
 def test_runtime_response_schema_contains_structured_tool_calls(monkeypatch) -> None:
     monkeypatch.setenv("KVT_NATIVE_TOOL_HEAD", "1")
     tok = Tokenizer()
