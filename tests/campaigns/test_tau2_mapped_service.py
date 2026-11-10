@@ -367,6 +367,57 @@ def test_schema_string_coercion_only_changes_declared_calls_without_mutation() -
     assert normalized is not calls
 
 
+def test_calculate_wrapper_normalizes_exact_declared_function_expression() -> None:
+    calls = [raw_call("calculate", {
+        "expression": 'find_user_id_by_name_zip("Mei", "Kovacs", "28236")',
+    })]
+    tools = [schema_tool({
+        "first_name": {"type": "string"},
+        "last_name": {"type": "string"},
+        "zip": {"type": "string"},
+    }, "find_user_id_by_name_zip")]
+    original = copy.deepcopy(calls)
+    normalized = service.normalize_calculate_tool_wrappers(calls, tools, enabled=True)
+    assert normalized[0]["function"]["name"] == "find_user_id_by_name_zip"
+    assert json.loads(normalized[0]["function"]["arguments"]) == {
+        "first_name": "Mei", "last_name": "Kovacs", "zip": "28236",
+    }
+    assert calls == original
+
+
+@pytest.mark.parametrize("expression", [
+    "1 + 1",
+    'unknown_tool("x")',
+    'calculate("1 + 1")',
+    'find_user_id_by_name_zip(*["Mei", "Kovacs", "28236"])',
+    'find_user_id_by_name_zip(first_name=get_name())',
+])
+def test_calculate_wrapper_rejects_non_strict_expressions(expression: str) -> None:
+    calls = [raw_call("calculate", {"expression": expression})]
+    tools = [schema_tool({"first_name": {"type": "string"}}, "find_user_id_by_name_zip")]
+    assert service.normalize_calculate_tool_wrappers(calls, tools, enabled=True) == calls
+
+
+def test_runtime_wires_opt_in_calculate_wrapper_normalization(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_CALCULATE_TOOL_WRAPPERS", "1")
+    generated = call_generation("calculate", {
+        "expression": 'find_user_id_by_name_zip("Mei", "Kovacs", "28236")',
+    })
+    requested = request(tools=[
+        schema_tool({"expression": {"type": "string"}}, "calculate"),
+        schema_tool({
+            "first_name": {"type": "string"},
+            "last_name": {"type": "string"},
+            "zip": {"type": "string"},
+        }, "find_user_id_by_name_zip"),
+    ], tool_choice="required")
+    response = service.Runtime(Tokenizer(), lambda _req, _ids: generated).complete(
+        service.validate_request(requested))
+    call = response["choices"][0]["message"]["tool_calls"][0]
+    assert call["function"]["name"] == "find_user_id_by_name_zip"
+    assert json.loads(call["function"]["arguments"])["zip"] == "28236"
+
+
 def test_runtime_response_schema_contains_structured_tool_calls(monkeypatch) -> None:
     monkeypatch.setenv("KVT_NATIVE_TOOL_HEAD", "1")
     tok = Tokenizer()

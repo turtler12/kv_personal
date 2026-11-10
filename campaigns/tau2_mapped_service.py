@@ -7,6 +7,7 @@ provenance GPU-free and testable. Model weights are loaded only by ``Runtime.loa
 from __future__ import annotations
 
 import argparse
+import ast
 import copy
 import json
 import math
@@ -510,6 +511,51 @@ def normalize_string_tool_arguments(calls: list[dict[str, Any]], tools: list[dic
     return normalized
 
 
+def normalize_calculate_tool_wrappers(calls: list[dict[str, Any]], tools: list[dict[str, Any]] | None,
+                                      enabled: bool | None = None) -> list[dict[str, Any]]:
+    """Copy and unwrap a strict ``calculate(expression="declared_tool(...)")`` call."""
+    if enabled is None:
+        enabled = os.environ.get("KVT_CALCULATE_TOOL_WRAPPERS") == "1"
+    if not enabled or not calls or not tools:
+        return calls
+    schemas = {tool["function"]["name"]: tool["function"]["parameters"] for tool in tools}
+    normalized = copy.deepcopy(calls)
+    for call in normalized:
+        function = call.get("function", {})
+        if function.get("name") != "calculate":
+            continue
+        outer = json.loads(function["arguments"])
+        if set(outer) != {"expression"} or not isinstance(outer["expression"], str):
+            continue
+        try:
+            parsed = ast.parse(outer["expression"], mode="eval").body
+        except SyntaxError:
+            continue
+        if not isinstance(parsed, ast.Call) or not isinstance(parsed.func, ast.Name):
+            continue
+        target = parsed.func.id
+        schema = schemas.get(target)
+        if target == "calculate" or not isinstance(schema, dict):
+            continue
+        properties = schema.get("properties")
+        if not isinstance(properties, dict) or len(parsed.args) > len(properties):
+            continue
+        names = list(properties)
+        arguments: dict[str, Any] = {}
+        try:
+            for name, value in zip(names, parsed.args, strict=False):
+                arguments[name] = ast.literal_eval(value)
+            for keyword in parsed.keywords:
+                if keyword.arg is None or keyword.arg not in properties or keyword.arg in arguments:
+                    raise ValueError
+                arguments[keyword.arg] = ast.literal_eval(keyword.value)
+        except (ValueError, TypeError, MemoryError, RecursionError):
+            continue
+        function["name"] = target
+        function["arguments"] = json.dumps(arguments, ensure_ascii=False, separators=(",", ":"))
+    return normalized
+
+
 def check_map(slot_map: Any) -> None:
     digest = slot_map.digest()
     if digest != MAP_DIGEST:
@@ -617,6 +663,7 @@ class Runtime:
             prompt_tokens += generated.prompt_tokens
             completion_tokens += generated.completion_tokens
             content, calls = parse_tool_calls(generated.text, allowed)
+            calls = normalize_calculate_tool_wrappers(calls, request["tools"])
             undeclared = {call["function"]["name"] for call in calls} - allowed
             repeated = repeated_declared_tool_call(calls, allowed, previous_resolved)
             if undeclared and remaining_repairs:
