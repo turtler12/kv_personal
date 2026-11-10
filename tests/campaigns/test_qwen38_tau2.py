@@ -21,6 +21,8 @@ def test_commands_keep_identical_protocol_settings(tmp_path):
         assert argv[argv.index("--user-llm") + 1] == campaign.USER_MODEL
         assert argv[argv.index("--seed") + 1] == "300"
         assert argv[argv.index("--num-trials") + 1] == "1"
+        assert argv[argv.index("--max-concurrency") + 1] == "3"
+        assert argv[argv.index("--workers") + 1] == "1"
 
 
 def test_mapped_command_uses_registered_custom_agent(tmp_path):

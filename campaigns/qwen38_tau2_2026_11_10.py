@@ -52,7 +52,7 @@ def command(arm: str, domain: str | None, tasks: int | None, output: Path) -> li
         executable = ["uv", "run", "python", str(ROOT / "campaigns/tau2_entrypoint.py")]
     args = [*executable, "run", "--benchmark", "text", "--language", "en",
             "--num-trials", "1", "--agent-llm", ARMS[arm], "--user-llm", USER_MODEL,
-            "--seed", "300", "--max-concurrency", "1", "--workers", "1", "--save-to", str(output),
+            "--seed", "300", "--max-concurrency", "3", "--workers", "1", "--save-to", str(output),
             "--auto-resume", "--json"]
     if arm == "mapped_sup1k_s2_tok":
         args += ["--agent", "exact_kvt_mapped_agent"]
