@@ -299,10 +299,17 @@ def latest_assistant_response(messages: Sequence[Mapping[str, Any]]) -> str | No
 def response_repeat_repair_messages(messages: Sequence[Mapping[str, Any]], allowed: set[str]) -> list[dict[str, Any]]:
     """Copy history and place a task-agnostic response correction beside the latest user message."""
     out = copy.deepcopy(list(messages))
-    declared = ", ".join(sorted(allowed)) if allowed else "none"
-    correction = ("Response-repeat correction: do not repeat the prior response; act on the user's new information. "
-                  f"Use one of the declared tool names if appropriate ({declared}), or ask a different necessary "
-                  "question.")
+    if allowed:
+        declared = ", ".join(sorted(allowed))
+        correction = ("Response-repeat correction: do not repeat the prior response; it asked a question the user "
+                      "already answered or declined. Do not ask it again. Immediately call the declared tool whose "
+                      "parameters match "
+                      "the identifiers in the user's latest message; otherwise ask a new, different necessary "
+                      f"question. Declared tools: ({declared}).")
+    else:
+        correction = ("Response-repeat correction: the draft repeated a question the user already answered or "
+                      "declined. Do not ask it again; respond to the new information or ask a new, different "
+                      "necessary question.")
     latest_user = next(message for message in reversed(out) if message.get("role") == "user")
     content = str(latest_user.get("content", ""))
     latest_user["content"] = f"{content}{_TOOL_GUARD_DELIMITER}{correction}"

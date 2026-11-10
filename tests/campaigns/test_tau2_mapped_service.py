@@ -418,6 +418,18 @@ def test_runtime_wires_opt_in_calculate_wrapper_normalization(monkeypatch) -> No
     assert json.loads(call["function"]["arguments"])["zip"] == "28236"
 
 
+def test_response_repeat_repair_directs_identifier_tool_use_without_mutation() -> None:
+    messages = [
+        {"role": "assistant", "content": "Please provide the order ID."},
+        {"role": "user", "content": "I do not have it. My account ID is user_123."},
+    ]
+    original = copy.deepcopy(messages)
+    repaired = service.response_repeat_repair_messages(messages, {"get_user_details", "get_order_details"})
+    assert "Do not ask it again" in repaired[-1]["content"]
+    assert "identifiers in the user's latest message" in repaired[-1]["content"]
+    assert messages == original
+
+
 def test_runtime_response_schema_contains_structured_tool_calls(monkeypatch) -> None:
     monkeypatch.setenv("KVT_NATIVE_TOOL_HEAD", "1")
     tok = Tokenizer()
