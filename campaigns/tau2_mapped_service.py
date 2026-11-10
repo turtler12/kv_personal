@@ -86,7 +86,9 @@ def normalize_messages(value: Any) -> list[dict[str, Any]]:
                 normalized = []
                 for j, raw_call in enumerate(calls):
                     call = _object(raw_call, f"messages[{i}].tool_calls[{j}]")
-                    if set(call) - {"id", "type", "function"} or call.get("type", "function") != "function":
+                    if set(call) - {"id", "type", "function", "index", "provider_specific_fields"}:
+                        raise RequestError("tool call has unsupported fields", param="messages")
+                    if call.get("type") not in {None, "function"}:
                         raise RequestError("only function tool calls are supported", param="messages")
                     call_id = call.get("id")
                     fn = _object(call.get("function"), "function")
@@ -218,7 +220,7 @@ def _clean_content(text: str) -> str:
     return text.strip()
 
 
-def parse_tool_calls(text: str, allowed: set[str]) -> tuple[str | None, list[dict[str, Any]]]:
+def parse_tool_calls(text: str, _allowed: set[str]) -> tuple[str | None, list[dict[str, Any]]]:
     matches = list(_TOOL_RE.finditer(text))
     if not matches:
         if "<tool_call>" in text or "</tool_call>" in text:
@@ -228,8 +230,6 @@ def parse_tool_calls(text: str, allowed: set[str]) -> tuple[str | None, list[dic
     calls = []
     for match in matches:
         name, body = match.group(1), match.group(2)
-        if name not in allowed:
-            raise RuntimeError(f"model called undeclared tool {name!r}")
         args: dict[str, Any] = {}
         spans = []
         for param in _PARAM_RE.finditer(body):

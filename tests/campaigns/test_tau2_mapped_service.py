@@ -36,8 +36,8 @@ def test_normalize_full_multiturn_tool_history() -> None:
     messages = [
         {"role": "system", "content": "Follow policy."},
         {"role": "user", "content": "Find A"},
-        {"role": "assistant", "content": None, "tool_calls": [{"id": "call_1", "type": "function",
-            "function": {"name": "lookup", "arguments": '{"id":"A"}'}}]},
+        {"role": "assistant", "content": None, "tool_calls": [{"id": "call_1", "type": None, "index": 0,
+            "provider_specific_fields": None, "function": {"name": "lookup", "arguments": '{"id":"A"}'}}]},
         {"role": "tool", "tool_call_id": "call_1", "content": '{"status":"ok"}'},
     ]
     normalized = service.normalize_messages(messages)
@@ -122,12 +122,16 @@ def test_tool_call_parser_returns_openai_arguments_json() -> None:
 
 
 @pytest.mark.parametrize("text", [
-    "<tool_call><function=unknown></function></tool_call>",
     "<tool_call><function=lookup><parameter=id>A</function></tool_call>",
 ])
 def test_malformed_or_undeclared_tool_calls_fail_closed(text) -> None:
     with pytest.raises(RuntimeError):
         service.parse_tool_calls(text, {"lookup"})
+
+
+def test_undeclared_tool_call_is_returned_like_native_openai_server() -> None:
+    _, calls = service.parse_tool_calls("<tool_call><function=computer_use></function></tool_call>", {"lookup"})
+    assert calls[0]["function"]["name"] == "computer_use"
 
 
 def test_tool_parser_preserves_native_style_content_after_call() -> None:
