@@ -6,7 +6,7 @@
 - Pinned revision: `989d3285ae669e49503324bdb9981bf14fccedeb` (`v2.0.0`)
 - Benchmark: released `text-v1`, English, airline + retail + telecom, one trial
 - Frozen frame: 50 tasks per domain, 150 calls per complete arm
-- Shared user simulator: `openai/gpt-5.5`, seed `0`
+- Shared released-benchmark user simulator: `openai/gpt-5.5`, `reasoning_effort: low`, seed `300`
 - tau2 tasks, tools, prompts, half-duplex orchestrator, and reward implementation are unmodified
 
 ## Corrected implementation

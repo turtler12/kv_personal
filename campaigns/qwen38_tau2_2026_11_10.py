@@ -52,7 +52,7 @@ def command(arm: str, domain: str | None, tasks: int | None, output: Path) -> li
         executable = ["uv", "run", "python", str(ROOT / "campaigns/tau2_entrypoint.py")]
     args = [*executable, "run", "--benchmark", "text", "--language", "en",
             "--num-trials", "1", "--agent-llm", ARMS[arm], "--user-llm", USER_MODEL,
-            "--seed", "0", "--max-concurrency", "1", "--workers", "1", "--save-to", str(output),
+            "--seed", "300", "--max-concurrency", "1", "--workers", "1", "--save-to", str(output),
             "--auto-resume", "--json"]
     if arm == "mapped_sup1k_s2_tok":
         args += ["--agent", "exact_kvt_mapped_agent"]
@@ -127,7 +127,7 @@ def create() -> dict[str, Any]:
                      "output": str(out), "argv": command(arm, None, None, out)})
     manifest = {"format": FORMAT, "created_at": datetime.now(UTC).isoformat(), "tau2_revision": TAU_REV,
                 "benchmark": "text-v1", "language": "en", "domains": list(DOMAINS), "num_trials": 1,
-                "user_simulator": {"model": USER_MODEL, "seed": 0}, "arms": ARMS, "availability": avail, "jobs": jobs}
+                "user_simulator": {"model": USER_MODEL, "seed": 300, "reasoning_effort": "low"}, "arms": ARMS, "availability": avail, "jobs": jobs}
     path = REPORT / "manifests/campaign.json"
     path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
     (REPORT / "manifests/campaign.sha256").write_text(f"{sha(path)}  campaign.json\n")

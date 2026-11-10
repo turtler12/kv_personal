@@ -19,7 +19,7 @@ def test_commands_keep_identical_protocol_settings(tmp_path):
         assert argv[argv.index("--benchmark") + 1] == "text"
         assert argv[argv.index("--language") + 1] == "en"
         assert argv[argv.index("--user-llm") + 1] == campaign.USER_MODEL
-        assert argv[argv.index("--seed") + 1] == "0"
+        assert argv[argv.index("--seed") + 1] == "300"
         assert argv[argv.index("--num-trials") + 1] == "1"
 
 
@@ -123,7 +123,7 @@ def test_manifest_is_pinned_and_blocks_unproved_map(monkeypatch, tmp_path):
     assert len([j for j in doc["jobs"] if j["scope"] == "smoke"]) == 9
     assert len([j for j in doc["jobs"] if j["scope"] == "full"]) == 3
     saved = json.loads((tmp_path / "manifests/campaign.json").read_text())
-    assert saved["user_simulator"] == {"model": campaign.USER_MODEL, "seed": 0}
+    assert saved["user_simulator"] == {"model": campaign.USER_MODEL, "seed": 300, "reasoning_effort": "low"}
 
 
 def test_resume_skips_completed_jobs(monkeypatch, tmp_path):
