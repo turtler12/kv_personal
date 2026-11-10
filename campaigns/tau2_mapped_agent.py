@@ -30,8 +30,10 @@ class ExactKvtMappedAgent(LLMAgent):
         base = os.environ.get("TAU2_MAPPED_BASE_URL")
         if not base:
             raise RuntimeError("TAU2_MAPPED_BASE_URL is required")
+        api_key = os.environ.get("TAU2_MAPPED_API_KEY", "not-needed")
+        headers = {"Authorization": f"Bearer {api_key}"}
         with httpx.Client(timeout=10) as client:
-            response = client.get(base.rstrip("/") + "/v1/kvt/provenance")
+            response = client.get(base.rstrip("/") + "/v1/kvt/provenance", headers=headers)
             response.raise_for_status()
             proof = response.json()
         mismatches = {key: (proof.get(key), value) for key, value in EXPECTED.items() if proof.get(key) != value}
@@ -39,7 +41,7 @@ class ExactKvtMappedAgent(LLMAgent):
             raise RuntimeError(f"mapped endpoint provenance mismatch: {mismatches}")
         args = dict(llm_args or {})
         args["api_base"] = base.rstrip("/") + "/v1"
-        args["api_key"] = os.environ.get("TAU2_MAPPED_API_KEY", "not-needed")
+        args["api_key"] = api_key
         super().__init__(tools=tools, domain_policy=domain_policy, llm=llm, llm_args=args,
                          additional_stop_tool_names=kwargs.get("additional_stop_tool_names", frozenset()))
 

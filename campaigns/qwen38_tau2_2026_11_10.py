@@ -68,9 +68,17 @@ def command(arm: str, domain: str | None, tasks: int | None, output: Path) -> li
     return args
 
 
-def probe_json(base: str, path: str, *, timeout: float = 5.0) -> tuple[dict[str, Any] | None, str | None]:
+def probe_json(
+    base: str,
+    path: str,
+    *,
+    timeout: float = 5.0,
+    api_key: str | None = None,
+) -> tuple[dict[str, Any] | None, str | None]:
     try:
-        with urllib.request.urlopen(base.rstrip("/") + path, timeout=timeout) as response:
+        headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
+        request = urllib.request.Request(base.rstrip("/") + path, headers=headers)
+        with urllib.request.urlopen(request, timeout=timeout) as response:
             return json.load(response), None
     except (OSError, ValueError, urllib.error.HTTPError) as exc:
         return None, f"{type(exc).__name__}: {exc}"
@@ -81,7 +89,9 @@ def availability() -> dict[str, dict[str, Any]]:
     mapped_url = os.getenv("TAU2_MAPPED_BASE_URL")
     receiver_url = os.getenv("TAU2_RECEIVER_BASE_URL")
     source_doc, source_error = probe_json(source_url, "/v1/models") if source_url else (None, "endpoint not configured")
-    mapped_doc, mapped_error = probe_json(mapped_url, "/v1/kvt/provenance") if mapped_url else (None, "endpoint not configured")
+    mapped_doc, mapped_error = (probe_json(mapped_url, "/v1/kvt/provenance",
+                                           api_key=os.getenv("TAU2_MAPPED_API_KEY", "not-needed"))
+                                if mapped_url else (None, "endpoint not configured"))
     receiver_doc, receiver_error = (probe_json(receiver_url, "/v1/models")
                                     if receiver_url else (None, "endpoint not configured"))
     mapped_mismatches = ({key: {"actual": mapped_doc.get(key), "expected": value}

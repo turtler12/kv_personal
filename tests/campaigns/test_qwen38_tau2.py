@@ -44,9 +44,12 @@ class Client:
     def __init__(self, *a, **k): pass
     def __enter__(self): return self
     def __exit__(self, *a): pass
-    def get(self, url): return Response()
+    def get(self, url, headers=None):
+        assert headers == {{'Authorization': 'Bearer mapped-secret'}}
+        return Response()
 m.httpx.Client = Client
 os.environ['TAU2_MAPPED_BASE_URL'] = 'http://mapped.test'
+os.environ['TAU2_MAPPED_API_KEY'] = 'mapped-secret'
 m.register()
 factory = m.registry.get_agent_factory('exact_kvt_mapped_agent')
 agent = factory([], 'policy')
@@ -96,9 +99,12 @@ def test_native_commands_bind_distinct_base_urls(monkeypatch, tmp_path):
 def test_availability_probes_reachability_and_actual_provenance(monkeypatch):
     monkeypatch.setenv("TAU2_SOURCE_BASE_URL", "http://source")
     monkeypatch.setenv("TAU2_MAPPED_BASE_URL", "http://mapped")
+    monkeypatch.setenv("TAU2_MAPPED_API_KEY", "mapped-secret")
     monkeypatch.setenv("TAU2_RECEIVER_BASE_URL", "http://receiver")
 
-    def probe(base, path, timeout=5.0):
+    def probe(base, path, timeout=5.0, api_key=None):
+        if path == "/v1/kvt/provenance":
+            assert api_key == "mapped-secret"
         if path == "/v1/models":
             return {"data": [{"id": "qwen3.5-4b"}]}, None
         return dict(campaign.EXPECTED_MAPPED_PROVENANCE), None
@@ -107,7 +113,11 @@ def test_availability_probes_reachability_and_actual_provenance(monkeypatch):
     ready = campaign.availability()
     assert all(item["runnable"] for item in ready.values())
 
-    monkeypatch.setattr(campaign, "probe_json", lambda base, path, timeout=5.0: ({"pair": "wrong"}, None))
+    monkeypatch.setattr(
+        campaign,
+        "probe_json",
+        lambda base, path, timeout=5.0, api_key=None: ({"pair": "wrong"}, None),
+    )
     bad = campaign.availability()
     assert bad["mapped_sup1k_s2_tok"]["runnable"] is False
     assert "pair" in bad["mapped_sup1k_s2_tok"]["probe"]["mismatches"]
