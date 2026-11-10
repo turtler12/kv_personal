@@ -14,6 +14,8 @@ import json
 import os
 import shlex
 import subprocess
+import urllib.error
+import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -27,9 +29,17 @@ USER_MODEL = "openai/gpt-5.5"
 ARMS = {
     "source_native": "openai/qwen3.5-4b",
     "mapped_sup1k_s2_tok": "openai/qwen3.8-27b-kvt-mapped",
-    "receiver_native": "openrouter/qwen/qwen3.8-27b",
+    "receiver_native": "openai/qwen3.8-27b",
 }
 FORMAT = "qwen38-tau2-text-v1-campaign-v1"
+EXPECTED_MAPPED_PROVENANCE = {
+    "pair": "qwen3.5-4b__qwen3.8-27b",
+    "map": "sup1k_s2_tok",
+    "source": "qwen3.5-4b",
+    "receiver": "qwen3.8-27b",
+    "generation_path": "kvt_exact_mapped_cache",
+    "multi_turn_tools": True,
+}
 
 
 def sha(path: Path) -> str:
@@ -37,10 +47,20 @@ def sha(path: Path) -> str:
 
 
 def command(arm: str, domain: str | None, tasks: int | None, output: Path) -> list[str]:
-    args = ["uv", "run", "tau2", "run", "--benchmark", "text", "--language", "en",
+    executable = ["uv", "run", "tau2"]
+    if arm == "mapped_sup1k_s2_tok":
+        executable = ["uv", "run", "python", str(ROOT / "campaigns/tau2_entrypoint.py")]
+    args = [*executable, "run", "--benchmark", "text", "--language", "en",
             "--num-trials", "1", "--agent-llm", ARMS[arm], "--user-llm", USER_MODEL,
             "--seed", "0", "--max-concurrency", "1", "--workers", "1", "--save-to", str(output),
             "--auto-resume", "--json"]
+    if arm == "mapped_sup1k_s2_tok":
+        args += ["--agent", "exact_kvt_mapped_agent"]
+    elif arm in ("source_native", "receiver_native"):
+        variable = "TAU2_SOURCE_BASE_URL" if arm == "source_native" else "TAU2_RECEIVER_BASE_URL"
+        if os.getenv(variable):
+            route = {"api_base": os.environ[variable].rstrip("/") + "/v1", "api_key": "not-needed"}
+            args += ["--agent-llm-args", json.dumps(route, sort_keys=True)]
     if domain is not None:
         args += ["--domain", domain]
     if tasks is not None:
@@ -48,20 +68,41 @@ def command(arm: str, domain: str | None, tasks: int | None, output: Path) -> li
     return args
 
 
+def probe_json(base: str, path: str, *, timeout: float = 5.0) -> tuple[dict[str, Any] | None, str | None]:
+    try:
+        with urllib.request.urlopen(base.rstrip("/") + path, timeout=timeout) as response:
+            return json.load(response), None
+    except (OSError, ValueError, urllib.error.HTTPError) as exc:
+        return None, f"{type(exc).__name__}: {exc}"
+
+
 def availability() -> dict[str, dict[str, Any]]:
     source_url = os.getenv("TAU2_SOURCE_BASE_URL")
     mapped_url = os.getenv("TAU2_MAPPED_BASE_URL")
-    mapped_proof = os.getenv("TAU2_MAPPED_PROVENANCE")
-    expected = "qwen3.5-4b__qwen3.8-27b:sup1k_s2_tok:exact"
+    receiver_url = os.getenv("TAU2_RECEIVER_BASE_URL")
+    source_doc, source_error = probe_json(source_url, "/v1/models") if source_url else (None, "endpoint not configured")
+    mapped_doc, mapped_error = probe_json(mapped_url, "/v1/kvt/provenance") if mapped_url else (None, "endpoint not configured")
+    receiver_doc, receiver_error = (probe_json(receiver_url, "/v1/models")
+                                    if receiver_url else (None, "endpoint not configured"))
+    mapped_mismatches = ({key: {"actual": mapped_doc.get(key), "expected": value}
+                          for key, value in EXPECTED_MAPPED_PROVENANCE.items() if mapped_doc.get(key) != value}
+                         if mapped_doc else {})
+    source_ready = source_doc is not None
+    mapped_ready = mapped_doc is not None and not mapped_mismatches
+    receiver_ready = receiver_doc is not None
     return {
-        "source_native": {"runnable": bool(source_url), "base_url_env": "TAU2_SOURCE_BASE_URL",
-                          "blocker": None if source_url else "No reachable Qwen3.5-4B native inference endpoint or trusted GPU pod."},
-        "mapped_sup1k_s2_tok": {"runnable": bool(mapped_url and mapped_proof == expected),
-            "base_url_env": "TAU2_MAPPED_BASE_URL", "required_provenance": expected,
-            "blocker": None if mapped_url and mapped_proof == expected else
+        "source_native": {"runnable": source_ready, "base_url_env": "TAU2_SOURCE_BASE_URL",
+                          "probe": {"path": "/v1/models", "ok": source_ready, "error": source_error},
+                          "blocker": None if source_ready else "No reachable Qwen3.5-4B native inference endpoint or trusted GPU pod."},
+        "mapped_sup1k_s2_tok": {"runnable": mapped_ready,
+            "base_url_env": "TAU2_MAPPED_BASE_URL", "required_provenance": EXPECTED_MAPPED_PROVENANCE,
+            "probe": {"path": "/v1/kvt/provenance", "ok": mapped_doc is not None, "error": mapped_error,
+                      "mismatches": mapped_mismatches},
+            "blocker": None if mapped_ready else
             "No exact KVT multi-turn endpoint proving qwen3.5-4b -> qwen3.8-27b sup1k_s2_tok cache injection. Refusing an approximate adapter."},
-        "receiver_native": {"runnable": bool(os.getenv("OPENROUTER_API_KEY")),
-            "blocker": None if os.getenv("OPENROUTER_API_KEY") else "OPENROUTER_API_KEY is unavailable."},
+        "receiver_native": {"runnable": receiver_ready, "base_url_env": "TAU2_RECEIVER_BASE_URL",
+            "probe": {"path": "/v1/models", "ok": receiver_ready, "error": receiver_error},
+            "blocker": None if receiver_ready else "No reachable Qwen3.8-27B native inference endpoint."},
     }
 
 
@@ -98,11 +139,6 @@ def run(scope: str, dry_run: bool = False) -> int:
     state_path = REPORT / "manifests/state.json"
     state = json.loads(state_path.read_text()) if state_path.exists() else {"completed": [], "blocked": []}
     done = set(state["completed"])
-    env = os.environ.copy()
-    env.setdefault("OPENAI_API_KEY", os.getenv("OPENAI_API_KEY", ""))
-    for _key, var in (("source_native", "TAU2_SOURCE_BASE_URL"), ("mapped_sup1k_s2_tok", "TAU2_MAPPED_BASE_URL")):
-        if os.getenv(var):
-            env["OPENAI_API_BASE"] = os.environ[var]
     for job in manifest["jobs"]:
         if job["scope"] != scope or job["id"] in done:
             continue
@@ -113,6 +149,7 @@ def run(scope: str, dry_run: bool = False) -> int:
             state_path.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n")
             continue
         argv = job["argv"] + (["--dry-run"] if dry_run else [])
+        env = job_environment(job["arm"])
         print(shlex.join(argv), flush=True)
         if dry_run:
             result = subprocess.run(argv, cwd=TAU, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
@@ -130,6 +167,21 @@ def run(scope: str, dry_run: bool = False) -> int:
             state["completed"] = sorted(done)
         state_path.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n")
     return 0
+
+
+def job_environment(arm: str) -> dict[str, str]:
+    """A fresh process environment with no cross-arm OpenAI endpoint leakage."""
+    env = os.environ.copy()
+    env.pop("OPENAI_API_BASE", None)
+    env.pop("OPENAI_BASE_URL", None)
+    env.pop("TAU2_MAPPED_BASE_URL", None)
+    env.pop("TAU2_MAPPED_API_KEY", None)
+    if arm == "mapped_sup1k_s2_tok":
+        if os.getenv("TAU2_MAPPED_BASE_URL"):
+            env["TAU2_MAPPED_BASE_URL"] = os.environ["TAU2_MAPPED_BASE_URL"]
+        if os.getenv("TAU2_MAPPED_API_KEY"):
+            env["TAU2_MAPPED_API_KEY"] = os.environ["TAU2_MAPPED_API_KEY"]
+    return env
 
 
 def summarize() -> dict[str, Any]:

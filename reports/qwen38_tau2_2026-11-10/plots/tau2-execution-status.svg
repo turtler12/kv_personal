@@ -1,22 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1100" height="560" viewBox="0 0 1100 560" role="img" aria-labelledby="title desc">
   <title id="title">Official tau2 text-v1 campaign execution status</title>
-  <desc id="desc">All three requested arms are blocked before task execution, so no performance bars or scores are shown.</desc>
+  <desc id="desc">Native source and receiver integrations validated. Exact mapped service remains unavailable. No paid user-simulator calls were made.</desc>
   <rect width="1100" height="560" fill="#ffffff"/>
   <text x="60" y="60" font-family="sans-serif" font-size="28" font-weight="700" fill="#111827">Official tau2 text-v1, English, one trial</text>
-  <text x="60" y="94" font-family="sans-serif" font-size="17" fill="#4b5563">Execution status only. No comparable task rewards completed.</text>
+  <text x="60" y="94" font-family="sans-serif" font-size="17" fill="#4b5563">Integration status only. Paid task calls intentionally withheld.</text>
   <g font-family="sans-serif" font-size="18">
     <text x="60" y="160" fill="#111827">Qwen3.5-4B source native</text>
-    <rect x="390" y="135" width="620" height="40" rx="6" fill="#fef3c7" stroke="#d97706"/>
-    <text x="410" y="162" fill="#92400e">BLOCKED: no trusted GPU endpoint</text>
+    <rect x="390" y="135" width="620" height="40" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="410" y="162" fill="#166534">READY: local endpoint + structured tool calls validated</text>
     <text x="60" y="250" fill="#111827">Exact sup1k_s2_tok mapped cache</text>
     <rect x="390" y="225" width="620" height="40" rx="6" fill="#fee2e2" stroke="#dc2626"/>
-    <text x="410" y="252" fill="#991b1b">BLOCKED: no attested exact multi-turn KVT endpoint</text>
+    <text x="410" y="252" fill="#991b1b">BLOCKED: no exact synchronous mapped backend</text>
     <text x="60" y="340" fill="#111827">Qwen3.8-27B receiver native</text>
-    <rect x="390" y="315" width="620" height="40" rx="6" fill="#fef3c7" stroke="#d97706"/>
-    <text x="410" y="342" fill="#92400e">BLOCKED: provider credential unavailable</text>
+    <rect x="390" y="315" width="620" height="40" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="410" y="342" fill="#166534">READY: local endpoint + structured tool calls validated</text>
   </g>
   <line x1="60" y1="410" x2="1010" y2="410" stroke="#d1d5db"/>
-  <text x="60" y="452" font-family="sans-serif" font-size="16" fill="#374151">Pinned sierra-research/tau2-bench: 989d3285ae669e49503324bdb9981bf14fccedeb</text>
+  <text x="60" y="452" font-family="sans-serif" font-size="16" fill="#374151">12/12 official dry-run plans passed. 0 paid task calls executed.</text>
   <text x="60" y="482" font-family="sans-serif" font-size="16" fill="#374151">Requested frame: airline + retail + telecom, 50 tasks each, user simulator openai/gpt-5.5</text>
-  <text x="60" y="512" font-family="sans-serif" font-size="16" fill="#374151">See REPORT.md for exact blockers and resume instructions.</text>
+  <text x="60" y="512" font-family="sans-serif" font-size="16" fill="#374151">See REPORT.md for exact mapped blocker and validation details.</text>
 </svg>

@@ -9,22 +9,29 @@
   "trials": 1,
   "planned_calls_per_arm": 150,
   "dry_run_jobs": 12,
-  "smoke_jobs": 9,
-  "full_frame_jobs": 3,
-  "blocked_jobs": 12,
+  "dry_run_jobs_passed": 12,
+  "native_endpoints_reachable": 2,
+  "native_tool_call_smokes_passed": 2,
+  "mapped_provenance_verified": false,
   "completed_task_calls": 0,
   "completed_rewards": 0,
-  "failures": 0,
+  "execution_failures": 0,
   "scores": null,
+  "real_run_policy": "withheld because official openai/gpt-5.5 user-simulator calls are paid and coordinator requested no paid calls",
   "resume": {
     "campaign_state": "manifests/state.json",
     "official_tau2_auto_resume": true,
-    "completed_job_ids": 0
+    "resume_skip_unit_test": "passed"
   },
   "validation": {
-    "focused_tests": "3 passed",
+    "focused_tests": "10 passed",
     "ruff": "passed",
     "python_compile": "passed",
-    "dry_runs": "12 passed"
+    "dry_runs": "12 passed",
+    "source_models_probe": "passed",
+    "receiver_models_probe": "passed",
+    "source_tool_call": "passed",
+    "receiver_tool_call": "passed",
+    "gpu_release": "GPUs 2-3 returned to 0 MiB"
   }
 }

@@ -1,0 +1,23 @@
+{
+  "mapped_sup1k_s2_tok": {
+    "provenance_verified": false,
+    "reachable": false,
+    "reason": "No synchronous exact KVT mapped multi-turn service implemented."
+  },
+  "receiver_native": {
+    "base_url": "http://127.0.0.1:18102",
+    "models": [
+      "qwen3.8-27b"
+    ],
+    "reachable": true,
+    "tool_call_smoke": true
+  },
+  "source_native": {
+    "base_url": "http://127.0.0.1:18101",
+    "models": [
+      "qwen3.5-4b"
+    ],
+    "reachable": true,
+    "tool_call_smoke": true
+  }
+}
