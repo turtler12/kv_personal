@@ -199,7 +199,8 @@ def job_environment(arm: str) -> dict[str, str]:
 
 def summarize() -> dict[str, Any]:
     rows = []
-    for path in sorted((REPORT / "results").glob("**/*.json")):
+    details = []
+    for path in sorted((REPORT / "results").glob("**/results.json")):
         try:
             doc = json.loads(path.read_text())
         except Exception:
@@ -209,19 +210,172 @@ def summarize() -> dict[str, Any]:
             continue
         rewards = [r.get("reward_info", {}).get("reward") for r in runs if isinstance(r, dict)]
         rewards = [float(x) for x in rewards if x is not None]
-        rows.append({"path": str(path.relative_to(REPORT)), "count": len(rewards),
+        relative = str(path.relative_to(REPORT))
+        rows.append({"path": relative, "count": len(rewards),
                      "mean_reward": sum(rewards) / len(rewards) if rewards else None})
-    summary = {"format": FORMAT, "generated_at": datetime.now(UTC).isoformat(), "result_files": rows}
+        details.append({
+            "path": relative,
+            "simulations": len(runs),
+            "null_rewards": len(runs) - len(rewards),
+            "infrastructure_errors": sum(
+                r.get("termination_reason") == "infrastructure_error"
+                for r in runs if isinstance(r, dict)
+            ),
+        })
+
+    full = {}
+    for row in rows:
+        parts = row["path"].split("/")
+        if len(parts) == 5 and parts[:2] == ["results", "full"]:
+            arm = parts[2]
+            domain = parts[3].removeprefix("en-")
+            full.setdefault(arm, {})[domain] = row["mean_reward"]
+    aggregates = {}
+    for arm, domains in sorted(full.items()):
+        values = [score for score in domains.values() if score is not None]
+        aggregates[arm] = {
+            "domains": domains,
+            "macro_mean": sum(values) / len(values) if values else None,
+            "tasks": sum(
+                row["count"] for row in rows
+                if row["path"].startswith(f"results/full/{arm}/")
+            ),
+        }
+
+    smoke_aggregates = {}
+    for row in rows:
+        parts = row["path"].split("/")
+        if len(parts) in {5, 6} and parts[1] in {"smoke", "improved_smoke"}:
+            key = f"{parts[1]}/{parts[2]}"
+            aggregate = smoke_aggregates.setdefault(key, {"tasks": 0, "reward_sum": 0.0})
+            aggregate["tasks"] += row["count"]
+            aggregate["reward_sum"] += (row["mean_reward"] or 0.0) * row["count"]
+    for aggregate in smoke_aggregates.values():
+        aggregate["mean_reward"] = (
+            aggregate.pop("reward_sum") / aggregate["tasks"] if aggregate["tasks"] else None
+        )
+
+    full_validation = [
+        detail for detail in details if detail["path"].startswith("results/full/")
+    ]
+    full_null_rewards = sum(detail["null_rewards"] for detail in full_validation)
+    full_infrastructure_errors = sum(
+        detail["infrastructure_errors"] for detail in full_validation
+    )
+
+    summary = {
+        "format": FORMAT,
+        "generated_at": datetime.now(UTC).isoformat(),
+        "result_files": rows,
+        "validation": details,
+        "full_aggregates": aggregates,
+        "smoke_aggregates": smoke_aggregates,
+    }
     (REPORT / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
-    lines = ["# Official tau2 text-v1 campaign", "", f"Pinned tau2 revision: `{TAU_REV}`", "",
-             "| result | tasks | mean reward |", "|---|---:|---:|"]
+    lines = [
+        "# Official tau2 text-v1 campaign",
+        "",
+        f"Pinned tau2 revision: `{TAU_REV}`",
+        "",
+        "## Full benchmark",
+        "",
+        "| arm | tasks | airline | retail | telecom | macro mean |",
+        "|---|---:|---:|---:|---:|---:|",
+    ]
+    for arm, aggregate in aggregates.items():
+        domains = aggregate["domains"]
+        airline = domains.get("airline")
+        retail = domains.get("retail")
+        telecom = domains.get("telecom")
+        formatted = ["n/a" if value is None else f"{value:.4f}" for value in (
+            airline, retail, telecom, aggregate["macro_mean"]
+        )]
+        lines.append(
+            f"| {arm} | {aggregate['tasks']} | {formatted[0]} | "
+            f"{formatted[1]} | {formatted[2]} | {formatted[3]} |"
+        )
+    lines += [
+        "",
+        f"Full-run validation: {full_null_rewards} null rewards and "
+        f"{full_infrastructure_errors} infrastructure-error terminations.",
+        "",
+        "## Mapped-cache improvement experiments",
+        "",
+        "| experiment | tasks | mean reward |",
+        "|---|---:|---:|",
+    ]
+    for experiment, aggregate in sorted(smoke_aggregates.items()):
+        if "mapped" not in experiment:
+            continue
+        mean = aggregate["mean_reward"]
+        formatted_mean = "n/a" if mean is None else f"{mean:.4f}"
+        lines.append(f"| {experiment} | {aggregate['tasks']} | {formatted_mean} |")
+    lines += [
+        "",
+        "The exact mapped arm underperformed because tau2 requires stable multi-turn "
+        "tool selection, while mapped generations frequently emitted wrapper tool names "
+        "or repeated a valid tool without advancing the dialogue. Strict wrapper "
+        "normalization recovered only unambiguous nested calls. Preserving the receiver's "
+        "native tool-schema prefix changed behavior but reduced the matched smoke score, "
+        "so it remains opt-in and was not used for a full rerun.",
+        "",
+        "## Result files",
+        "",
+        "| result | tasks | mean reward |",
+        "|---|---:|---:|",
+    ]
     for r in rows:
         mean = "n/a" if r["mean_reward"] is None else f"{r['mean_reward']:.4f}"
         lines.append(f"| {r['path']} | {r['count']} | {mean} |")
     if not rows:
         lines += ["", "No completed result files were found."]
     (REPORT / "REPORT.md").write_text("\n".join(lines) + "\n")
+    _write_score_plot(aggregates)
     return summary
+
+
+def _write_score_plot(aggregates: dict[str, Any]) -> None:
+    """Write a dependency-free SVG of official full tau2 rewards."""
+    labels = {
+        "source_native": "Qwen3.5-4B native",
+        "receiver_native": "Qwen3.8-27B native",
+        "mapped_sup1k_s2_tok": "Exact mapped cache",
+    }
+    colors = {
+        "source_native": "#f8f8f6",
+        "receiver_native": "#087bb5",
+        "mapped_sup1k_s2_tok": "#86b9d2",
+    }
+    arms = [arm for arm in labels if arm in aggregates]
+    width, height = 900, 520
+    left, top, chart_h = 90, 70, 350
+    bar_w, gap = 150, 70
+    svg = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
+        '<rect width="100%" height="100%" fill="#fff"/>',
+        '<text x="90" y="35" font-family="sans-serif" font-size="24" font-weight="700">Official tau2 text-v1 (150 tasks per arm)</text>',
+    ]
+    for tick in range(6):
+        value = tick / 5
+        y = top + chart_h - value * chart_h
+        svg += [
+            f'<line x1="{left}" y1="{y:.1f}" x2="850" y2="{y:.1f}" stroke="#ddd"/>',
+            f'<text x="75" y="{y + 5:.1f}" text-anchor="end" font-family="sans-serif" font-size="14">{value:.1f}</text>',
+        ]
+    for index, arm in enumerate(arms):
+        value = aggregates[arm]["macro_mean"] or 0.0
+        x = left + 70 + index * (bar_w + gap)
+        y = top + chart_h - value * chart_h
+        h = value * chart_h
+        svg += [
+            f'<rect x="{x}" y="{y:.1f}" width="{bar_w}" height="{h:.1f}" fill="{colors[arm]}" stroke="#222"/>',
+            f'<text x="{x + bar_w / 2:.1f}" y="{y - 10:.1f}" text-anchor="middle" font-family="sans-serif" font-size="20" font-weight="700">{value:.3f}</text>',
+            f'<text x="{x + bar_w / 2:.1f}" y="455" text-anchor="middle" font-family="sans-serif" font-size="16">{labels[arm]}</text>',
+        ]
+    svg.append("</svg>")
+    plots = REPORT / "plots"
+    plots.mkdir(parents=True, exist_ok=True)
+    (plots / "tau2-full-scores.svg").write_text("\n".join(svg) + "\n")
 
 
 def main() -> int:

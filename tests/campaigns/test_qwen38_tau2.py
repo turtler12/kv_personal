@@ -192,4 +192,9 @@ def test_summary_aggregates_rewards(monkeypatch, tmp_path):
         "count": 3,
         "mean_reward": 0.5,
     }]
+    assert summary["smoke_aggregates"] == {
+        "smoke/receiver_native": {"tasks": 3, "mean_reward": 0.5},
+    }
+    assert summary["full_aggregates"] == {}
     assert "0.5000" in (tmp_path / "REPORT.md").read_text()
+    assert (tmp_path / "plots/tau2-full-scores.svg").is_file()
