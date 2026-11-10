@@ -73,6 +73,12 @@ def test_render_uses_receiver_template_tools_and_thinking_off() -> None:
                                    "enable_thinking": False})
 
 
+def test_mapped_prefix_leaves_final_token_for_receiver_logits() -> None:
+    assert service.mapped_prefix_ids((11, 22, 33)) == (11, 22)
+    with pytest.raises(RuntimeError, match="at least two tokens"):
+        service.mapped_prefix_ids((11,))
+
+
 def test_render_with_pinned_receiver_tokenizer_when_cached() -> None:
     from huggingface_hub import constants
 
@@ -113,11 +119,19 @@ def test_tool_call_parser_returns_openai_arguments_json() -> None:
 @pytest.mark.parametrize("text", [
     "<tool_call><function=unknown></function></tool_call>",
     "<tool_call><function=lookup><parameter=id>A</function></tool_call>",
-    "<tool_call><function=lookup></function></tool_call> suffix",
 ])
 def test_malformed_or_undeclared_tool_calls_fail_closed(text) -> None:
     with pytest.raises(RuntimeError):
         service.parse_tool_calls(text, {"lookup"})
+
+
+def test_tool_parser_preserves_native_style_content_after_call() -> None:
+    content, calls = service.parse_tool_calls(
+        "before <tool_call><function=lookup></function></tool_call> after<|im_end|>",
+        {"lookup"},
+    )
+    assert content == "before\nafter"
+    assert calls[0]["function"]["name"] == "lookup"
 
 
 def test_runtime_response_schema_contains_structured_tool_calls() -> None:

@@ -193,8 +193,21 @@ def render_prompt(tokenizer: Any, messages: Sequence[Mapping[str, Any]], tools: 
         raise RuntimeError("receiver tokenizer rendered an empty prompt")
     return tuple(int(x) for x in ids)
 
+def mapped_prefix_ids(ids: tuple[int, ...]) -> tuple[int, ...]:
+    """Map every prompt token except the final token used for receiver logits."""
+    if len(ids) < 2:
+        raise RuntimeError("the rendered prompt must contain at least two tokens")
+    return ids[:-1]
+
+
 _TOOL_RE = re.compile(r"<tool_call>\s*<function=([^>\s]+)>\s*(.*?)</function>\s*</tool_call>", re.DOTALL)
 _PARAM_RE = re.compile(r"<parameter=([^>\s]+)>\s*(.*?)\s*</parameter>", re.DOTALL)
+
+
+def _clean_content(text: str) -> str:
+    for boundary in ("<|im_start|>", "<|im_end|>"):
+        text = text.replace(boundary, "")
+    return text.strip()
 
 
 def parse_tool_calls(text: str, allowed: set[str]) -> tuple[str | None, list[dict[str, Any]]]:
@@ -204,8 +217,6 @@ def parse_tool_calls(text: str, allowed: set[str]) -> tuple[str | None, list[dic
             raise RuntimeError("model emitted malformed tool-call markup")
         return text.strip() or None, []
     suffix = text[matches[-1].end():].strip()
-    if suffix:
-        raise RuntimeError("model emitted text after a tool call")
     calls = []
     for match in matches:
         name, body = match.group(1), match.group(2)
@@ -229,8 +240,8 @@ def parse_tool_calls(text: str, allowed: set[str]) -> tuple[str | None, list[dic
             raise RuntimeError("model emitted malformed tool parameters")
         calls.append({"id": f"call_{uuid.uuid4().hex[:24]}", "type": "function",
                       "function": {"name": name, "arguments": json.dumps(args, ensure_ascii=False, separators=(",", ":"))}})
-    content = text[:matches[0].start()].strip() or None
-    return content, calls
+    content_parts = [part for raw in (text[:matches[0].start()], suffix) if (part := _clean_content(raw))]
+    return "\n".join(content_parts) or None, calls
 
 
 def check_map(slot_map: Any) -> None:
@@ -308,7 +319,7 @@ class Runtime:
             if updates:
                 from dataclasses import replace
                 sampling = replace(sampling, **updates)
-            prefix = MappedPrefix(key=uuid.uuid4().hex, ids=ids, source=source, slot_map=slot_map,
+            prefix = MappedPrefix(key=uuid.uuid4().hex, ids=mapped_prefix_ids(ids), source=source, slot_map=slot_map,
                                   map_dtype="bf16", head=())
             request = GenRequest(row_id="request", prompt_ids=ids, messages=None, thinking=False,
                                  max_new=req["max_completion_tokens"], sampling=sampling,
