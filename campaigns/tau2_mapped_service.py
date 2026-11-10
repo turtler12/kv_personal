@@ -218,7 +218,7 @@ def _clean_content(text: str) -> str:
     return text.strip()
 
 
-def parse_tool_calls(text: str, _allowed: set[str]) -> tuple[str | None, list[dict[str, Any]]]:
+def parse_tool_calls(text: str, allowed: set[str]) -> tuple[str | None, list[dict[str, Any]]]:
     matches = list(_TOOL_RE.finditer(text))
     if not matches:
         return _clean_content(text) or None, []
@@ -242,6 +242,10 @@ def parse_tool_calls(text: str, _allowed: set[str]) -> tuple[str | None, list[di
             residue = residue[:a] + residue[b:]
         if residue.strip():
             return _clean_content(text) or None, []
+        if (name == "call" and set(args) == {"name", "arguments"}
+                and isinstance(args["name"], str) and args["name"] in allowed
+                and isinstance(args["arguments"], dict)):
+            name, args = args["name"], args["arguments"]
         calls.append({"id": f"call_{uuid.uuid4().hex[:24]}", "type": "function",
                       "function": {"name": name, "arguments": json.dumps(args, ensure_ascii=False, separators=(",", ":"))}})
     content_parts = [part for raw in (text[:matches[0].start()], suffix) if (part := _clean_content(raw))]

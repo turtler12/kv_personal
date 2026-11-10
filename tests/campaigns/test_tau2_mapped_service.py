@@ -122,6 +122,30 @@ def test_tool_call_parser_returns_openai_arguments_json() -> None:
     assert calls[0]["id"].startswith("call_")
 
 
+def test_declared_tool_call_wrapper_is_normalized() -> None:
+    text = "<tool_call><function=call><parameter=name>lookup</parameter>" \
+           '<parameter=arguments>{"id":"A"}</parameter></function></tool_call>'
+    content, calls = service.parse_tool_calls(text, {"lookup"})
+    assert content is None
+    assert calls[0]["function"]["name"] == "lookup"
+    assert json.loads(calls[0]["function"]["arguments"]) == {"id": "A"}
+
+
+@pytest.mark.parametrize("text", [
+    "<tool_call><function=call><parameter=name>unknown</parameter>"
+    '<parameter=arguments>{"id":"A"}</parameter></function></tool_call>',
+    "<tool_call><function=call><parameter=name>lookup</parameter>"
+    '<parameter=arguments>"not an object"</parameter></function></tool_call>',
+    "<tool_call><function=call><parameter=name>lookup</parameter>"
+    '<parameter=arguments>{"id":"A"}</parameter><parameter=extra>true</parameter></function></tool_call>',
+    "<tool_call><function=other><parameter=name>lookup</parameter>"
+    '<parameter=arguments>{"id":"A"}</parameter></function></tool_call>',
+])
+def test_malformed_or_undeclared_tool_call_wrappers_are_not_rewritten(text) -> None:
+    _, calls = service.parse_tool_calls(text, {"lookup"})
+    assert calls[0]["function"]["name"] in {"call", "other"}
+
+
 def test_malformed_tool_calls_are_returned_as_plain_model_content() -> None:
     text = "<tool_call><function=lookup><parameter=id>A</function></tool_call>"
     assert service.parse_tool_calls(text, {"lookup"}) == (text, [])
