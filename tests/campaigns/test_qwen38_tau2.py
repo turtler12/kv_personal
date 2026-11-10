@@ -61,6 +61,18 @@ print(type(agent).__name__)
     assert "ExactKvtMappedAgent" in result.stdout
 
 
+def test_sitecustomize_registers_agent_in_spawned_worker(monkeypatch):
+    monkeypatch.setenv("TAU2_MAPPED_BASE_URL", "http://mapped")
+    monkeypatch.setenv("TAU2_MAPPED_API_KEY", "secret")
+    env = campaign.job_environment("mapped_sup1k_s2_tok")
+    python = campaign.TAU / ".venv/bin/python"
+    script = (
+        "from tau2.registry import registry; "
+        "assert registry.get_agent_factory('exact_kvt_mapped_agent') is not None"
+    )
+    subprocess.run([str(python), "-c", script], env=env, check=True)
+
+
 def test_full_command_is_complete_english_frame(tmp_path):
     argv = campaign.command("receiver_native", None, None, tmp_path / "full")
     assert "--domain" not in argv
@@ -80,6 +92,8 @@ def test_arm_environments_do_not_bleed(monkeypatch):
         assert "OPENAI_BASE_URL" not in env
     assert mapped["TAU2_MAPPED_BASE_URL"] == "http://mapped"
     assert mapped["TAU2_MAPPED_API_KEY"] == "mapped-secret"
+    assert mapped["TAU2_REGISTER_EXACT_KVT_AGENT"] == "1"
+    assert mapped["PYTHONPATH"].split(campaign.os.pathsep)[0] == str(campaign.ROOT / "campaigns")
     assert "TAU2_MAPPED_BASE_URL" not in source
     assert "TAU2_MAPPED_BASE_URL" not in receiver
 

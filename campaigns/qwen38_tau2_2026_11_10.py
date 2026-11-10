@@ -191,6 +191,9 @@ def job_environment(arm: str) -> dict[str, str]:
             env["TAU2_MAPPED_BASE_URL"] = os.environ["TAU2_MAPPED_BASE_URL"]
         if os.getenv("TAU2_MAPPED_API_KEY"):
             env["TAU2_MAPPED_API_KEY"] = os.environ["TAU2_MAPPED_API_KEY"]
+        env["TAU2_REGISTER_EXACT_KVT_AGENT"] = "1"
+        campaigns = str(ROOT / "campaigns")
+        env["PYTHONPATH"] = campaigns + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
     return env
 
 

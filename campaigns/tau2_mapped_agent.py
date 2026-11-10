@@ -51,4 +51,5 @@ def create_exact_kvt_mapped_agent(tools, domain_policy, **kwargs):
 
 
 def register() -> None:
-    registry.register_agent_factory(create_exact_kvt_mapped_agent, "exact_kvt_mapped_agent")
+    if registry.get_agent_factory("exact_kvt_mapped_agent") is None:
+        registry.register_agent_factory(create_exact_kvt_mapped_agent, "exact_kvt_mapped_agent")
