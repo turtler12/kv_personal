@@ -201,6 +201,7 @@ def render_prompt(tokenizer: Any, messages: Sequence[Mapping[str, Any]],
 
 
 _UNAVAILABLE_TOOL_RE = re.compile(r"\bTool\s+(['\"])[^'\"]+\1\s+not found\b", re.IGNORECASE)
+_TOOL_GUARD_DELIMITER = "\n\n---\n"
 
 
 def guarded_messages(messages: Sequence[Mapping[str, Any]],
@@ -238,11 +239,9 @@ def guarded_messages(messages: Sequence[Mapping[str, Any]],
 
     if guard is None:
         return out
-    if out and out[0].get("role") == "system":
-        content = str(out[0].get("content", ""))
-        out[0]["content"] = f"{content}\n\n{guard}" if content else guard
-    else:
-        out.insert(0, {"role": "system", "content": guard})
+    latest_tool = next(message for message in reversed(out) if message.get("role") == "tool")
+    content = str(latest_tool.get("content", ""))
+    latest_tool["content"] = f"{content}{_TOOL_GUARD_DELIMITER}{guard}"
     return out
 
 

@@ -101,8 +101,11 @@ def test_prompt_guard_handles_unavailable_tool_and_lists_declared_functions() ->
         *exchange("call_1", "computer_use", {}, "Error: Tool 'computer_use' not found"),
     ]
     guarded = service.guarded_messages(messages, [tool("lookup"), tool("calculate")])
-    assert guarded[0]["content"] == (
-        "Follow policy.\n\nTool-use guard: declared functions are: lookup, calculate. "
+    assert guarded[0] == messages[0]
+    assert len(guarded) == len(messages)
+    assert guarded[-1]["content"] == (
+        "Error: Tool 'computer_use' not found\n\n---\n"
+        "Tool-use guard: declared functions are: lookup, calculate. "
         "Do not retry unavailable tools; use only a declared function or ask the user."
     )
 
@@ -114,11 +117,13 @@ def test_prompt_guard_blocks_repeated_identical_call_and_result() -> None:
         *exchange("call_2", "calculate", {"expression": "1 + 1"}, "2"),
     ]
     guarded = service.guarded_messages(messages, [tool("calculate")])
-    assert guarded[0] == {
-        "role": "system",
-        "content": ("Tool-use guard: do not repeat the same call that just returned the same result. "
-                    "Choose a different declared action or ask the user."),
-    }
+    assert len(guarded) == len(messages)
+    assert all(message["role"] != "system" for message in guarded)
+    assert guarded[-1]["content"] == (
+        "2\n\n---\n"
+        "Tool-use guard: do not repeat the same call that just returned the same result. "
+        "Choose a different declared action or ask the user."
+    )
 
 
 @pytest.mark.parametrize(("second_arguments", "second_result"), [
@@ -143,6 +148,8 @@ def test_prompt_guard_does_not_mutate_inputs() -> None:
     original_messages, original_tools = copy.deepcopy(messages), copy.deepcopy(tools)
     guarded = service.guarded_messages(messages, tools)
     guarded[1]["tool_calls"][0]["function"]["arguments"]["changed"] = True
+    guarded[-1]["content"] = "changed"
+    assert guarded is not messages
     assert messages == original_messages
     assert tools == original_tools
 
