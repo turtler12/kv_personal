@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import math
 import os
 import re
 import threading
@@ -476,6 +477,35 @@ def parse_tool_calls(text: str, allowed: set[str]) -> tuple[str | None, list[dic
     return "\n".join(content_parts) or None, calls
 
 
+def normalize_string_tool_arguments(calls: list[dict[str, Any]], tools: list[dict[str, Any]] | None,
+                                    enabled: bool | None = None) -> list[dict[str, Any]]:
+    """Copy calls and stringify generated scalars for exact top-level string schemas."""
+    if enabled is None:
+        enabled = os.environ.get("KVT_SCHEMA_COERCE_STRINGS") == "1"
+    if not enabled or not calls or not tools:
+        return calls
+    schemas = {tool["function"]["name"]: tool["function"]["parameters"] for tool in tools}
+    normalized = copy.deepcopy(calls)
+    for call in normalized:
+        function = call.get("function", {})
+        schema = schemas.get(function.get("name"))
+        if schema is None:
+            continue
+        arguments = json.loads(function["arguments"])
+        properties = schema.get("properties", {})
+        if not isinstance(properties, dict):
+            continue
+        for name, value in arguments.items():
+            if properties.get(name) != {"type": "string"}:
+                continue
+            if isinstance(value, bool):
+                arguments[name] = "true" if value else "false"
+            elif isinstance(value, int) or (isinstance(value, float) and math.isfinite(value)):
+                arguments[name] = json.dumps(value, allow_nan=False, separators=(",", ":"))
+        function["arguments"] = json.dumps(arguments, ensure_ascii=False, separators=(",", ":"))
+    return normalized
+
+
 def check_map(slot_map: Any) -> None:
     digest = slot_map.digest()
     if digest != MAP_DIGEST:
@@ -599,6 +629,7 @@ class Runtime:
                 remaining_response_repairs -= 1
                 continue
             break
+        calls = normalize_string_tool_arguments(calls, request["tools"])
         choice = request["tool_choice"]
         if calls and choice == "none":
             raise RuntimeError("model emitted a tool call despite tool_choice=none")

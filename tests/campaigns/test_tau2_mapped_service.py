@@ -299,6 +299,71 @@ def test_tool_parser_preserves_native_style_content_after_call() -> None:
     assert calls[0]["function"]["name"] == "lookup"
 
 
+def schema_tool(properties: dict, name: str = "lookup") -> dict:
+    return {"type": "function", "function": {"name": name, "parameters": {
+        "type": "object", "properties": properties,
+    }}}
+
+
+def raw_call(name: str, arguments: dict) -> dict:
+    return {"id": "call_1", "type": "function", "function": {
+        "name": name, "arguments": json.dumps(arguments, separators=(",", ":")),
+    }}
+
+
+def test_schema_string_coercion_converts_zip_integer() -> None:
+    calls = [raw_call("find_user_id_by_name_zip", {
+        "first_name": "Mei", "last_name": "Kovacs", "zip": 28236,
+    })]
+    tools = [schema_tool({"first_name": {"type": "string"}, "last_name": {"type": "string"},
+                          "zip": {"type": "string"}}, "find_user_id_by_name_zip")]
+    normalized = service.normalize_string_tool_arguments(calls, tools, enabled=True)
+    assert json.loads(normalized[0]["function"]["arguments"]) == {
+        "first_name": "Mei", "last_name": "Kovacs", "zip": "28236",
+    }
+
+
+def test_schema_string_coercion_converts_float_and_bool_stably() -> None:
+    calls = [raw_call("lookup", {"ratio": 2.5, "whole": 2.0, "active": True, "disabled": False})]
+    properties = {name: {"type": "string"} for name in ("ratio", "whole", "active", "disabled")}
+    normalized = service.normalize_string_tool_arguments(calls, [schema_tool(properties)], enabled=True)
+    assert json.loads(normalized[0]["function"]["arguments"]) == {
+        "ratio": "2.5", "whole": "2.0", "active": "true", "disabled": "false",
+    }
+
+
+def test_schema_string_coercion_flag_defaults_off(monkeypatch) -> None:
+    monkeypatch.delenv("KVT_SCHEMA_COERCE_STRINGS", raising=False)
+    calls = [raw_call("lookup", {"id": 123})]
+    assert service.normalize_string_tool_arguments(calls, [schema_tool({"id": {"type": "string"}})]) is calls
+
+
+def test_schema_string_coercion_leaves_excluded_values_unchanged() -> None:
+    arguments = {"text": "already", "null": None, "array": [1], "object": {"x": 1},
+                 "union": 3, "any_of": 4, "number": 5, "undeclared": 6, "infinite": float("inf")}
+    properties = {
+        "text": {"type": "string"}, "null": {"type": "string"}, "array": {"type": "string"},
+        "object": {"type": "string"}, "union": {"type": ["string", "integer"]},
+        "any_of": {"anyOf": [{"type": "string"}, {"type": "integer"}]},
+        "number": {"type": "integer"}, "infinite": {"type": "string"},
+    }
+    normalized = service.normalize_string_tool_arguments(
+        [raw_call("lookup", arguments)], [schema_tool(properties)], enabled=True)
+    assert json.loads(normalized[0]["function"]["arguments"]) == arguments
+
+
+def test_schema_string_coercion_only_changes_declared_calls_without_mutation() -> None:
+    calls = [raw_call("lookup", {"id": 123}), raw_call("undeclared", {"id": 456})]
+    tools = [schema_tool({"id": {"type": "string"}})]
+    original_calls, original_tools = copy.deepcopy(calls), copy.deepcopy(tools)
+    normalized = service.normalize_string_tool_arguments(calls, tools, enabled=True)
+    assert json.loads(normalized[0]["function"]["arguments"]) == {"id": "123"}
+    assert normalized[1] == calls[1]
+    assert calls == original_calls
+    assert tools == original_tools
+    assert normalized is not calls
+
+
 def test_runtime_response_schema_contains_structured_tool_calls(monkeypatch) -> None:
     monkeypatch.setenv("KVT_NATIVE_TOOL_HEAD", "1")
     tok = Tokenizer()
@@ -319,6 +384,24 @@ def test_runtime_response_schema_contains_structured_tool_calls(monkeypatch) -> 
     assert response["usage"] == {"prompt_tokens": 9, "completion_tokens": 7, "total_tokens": 16}
     assert captured["req"]["_native_tool_head"] == (11,)
     assert captured["ids"] == (11, 22, 33)
+
+
+def test_runtime_wires_opt_in_schema_string_coercion(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_SCHEMA_COERCE_STRINGS", "1")
+    generated = call_generation("find_user_id_by_name_zip", {
+        "first_name": "Mei", "last_name": "Kovacs", "zip": 28236,
+    })
+    requested = request(
+        tools=[schema_tool({"first_name": {"type": "string"}, "last_name": {"type": "string"},
+                            "zip": {"type": "string"}}, "find_user_id_by_name_zip")],
+        tool_choice="required",
+    )
+    validated = service.validate_request(requested)
+    original = copy.deepcopy(validated)
+    response = service.Runtime(Tokenizer(), lambda _req, _ids: generated).complete(validated)
+    arguments = response["choices"][0]["message"]["tool_calls"][0]["function"]["arguments"]
+    assert json.loads(arguments)["zip"] == "28236"
+    assert validated == original
 
 
 def generation(name: str, prompt_tokens: int = 2, completion_tokens: int = 1) -> service.Generation:
