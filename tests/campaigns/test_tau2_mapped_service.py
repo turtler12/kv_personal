@@ -397,8 +397,34 @@ def test_repeat_tool_repair_retries_mapped_path_then_accepts_different_call(monk
     assert tok.messages[1][:-1] == original["messages"][:-1]
     assert tok.messages[1][-1]["content"].startswith("2.0\n\n---\nTool-repeat correction:")
     assert 'calculate({"expression":"1 + 1"})' in tok.messages[1][-1]["content"]
+    assert "Declared alternatives: lookup." in tok.messages[1][-1]["content"]
     assert response["choices"][0]["message"]["tool_calls"][0]["function"]["name"] == "lookup"
     assert response["usage"] == {"prompt_tokens": 12, "completion_tokens": 5, "total_tokens": 17}
+
+
+def test_repeat_repair_lists_alternatives_stably_and_excludes_repeated_name() -> None:
+    messages = [{"role": "tool", "content": "2.0"}]
+    allowed = {"z_lookup", "calculate", "a_search"}
+    original_messages, original_allowed = copy.deepcopy(messages), set(allowed)
+
+    repaired = service.repeat_repair_messages(
+        messages, ("calculate", '{"expression":"1 + 1"}'), allowed
+    )
+
+    correction = repaired[-1]["content"].split("\n\n---\n", 1)[1]
+    assert "Declared alternatives: a_search, z_lookup." in correction
+    assert "Declared alternatives: calculate" not in correction
+    assert messages == original_messages
+    assert allowed == original_allowed
+
+
+def test_repeat_repair_without_alternatives_degrades_to_response_or_question() -> None:
+    repaired = service.repeat_repair_messages(
+        [{"role": "tool", "content": "2.0"}],
+        ("calculate", '{"expression":"1 + 1"}'),
+        {"calculate"},
+    )
+    assert "No other declared tool is available; respond to or ask the user." in repaired[-1]["content"]
 
 
 def test_repeat_tool_repair_exhaustion_returns_final_draft_unchanged(monkeypatch) -> None:

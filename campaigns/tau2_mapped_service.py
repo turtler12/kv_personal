@@ -322,12 +322,17 @@ def repeated_declared_tool_call(calls: Sequence[Mapping[str, Any]], allowed: set
     return None
 
 
-def repeat_repair_messages(messages: Sequence[Mapping[str, Any]], repeated: tuple[str, str]) -> list[dict[str, Any]]:
+def repeat_repair_messages(messages: Sequence[Mapping[str, Any]], repeated: tuple[str, str],
+                           allowed: set[str]) -> list[dict[str, Any]]:
     """Copy history and place an exact-repeat correction beside the latest tool result."""
     out = copy.deepcopy(list(messages))
     name, arguments = repeated
-    correction = (f"Tool-repeat correction: do not repeat {name}({arguments}); it was just resolved. "
-                  "Choose a different declared action, or respond to or ask the user.")
+    alternatives = sorted(allowed - {name})
+    if alternatives:
+        next_action = f"Declared alternatives: {', '.join(alternatives)}. Choose one, or respond to or ask the user."
+    else:
+        next_action = "No other declared tool is available; respond to or ask the user."
+    correction = f"Tool-repeat correction: do not repeat {name}({arguments}); it was just resolved. {next_action}"
     latest_tool = next(message for message in reversed(out) if message.get("role") == "tool")
     content = str(latest_tool.get("content", ""))
     latest_tool["content"] = f"{content}{_TOOL_GUARD_DELIMITER}{correction}"
@@ -546,7 +551,7 @@ class Runtime:
                 remaining_repairs -= 1
                 continue
             if repeated and remaining_repeat_repairs:
-                messages = repeat_repair_messages(messages, repeated)
+                messages = repeat_repair_messages(messages, repeated, allowed)
                 remaining_repeat_repairs -= 1
                 continue
             break
