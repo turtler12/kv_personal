@@ -496,7 +496,11 @@ def normalize_string_tool_arguments(calls: list[dict[str, Any]], tools: list[dic
         if not isinstance(properties, dict):
             continue
         for name, value in arguments.items():
-            if properties.get(name) != {"type": "string"}:
+            property_schema = properties.get(name)
+            if (not isinstance(property_schema, dict)
+                    or property_schema.get("type") != "string"
+                    or "anyOf" in property_schema
+                    or "oneOf" in property_schema):
                 continue
             if isinstance(value, bool):
                 arguments[name] = "true" if value else "false"

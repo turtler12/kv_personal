@@ -315,8 +315,11 @@ def test_schema_string_coercion_converts_zip_integer() -> None:
     calls = [raw_call("find_user_id_by_name_zip", {
         "first_name": "Mei", "last_name": "Kovacs", "zip": 28236,
     })]
-    tools = [schema_tool({"first_name": {"type": "string"}, "last_name": {"type": "string"},
-                          "zip": {"type": "string"}}, "find_user_id_by_name_zip")]
+    tools = [schema_tool({
+        "first_name": {"type": "string", "description": "Customer first name"},
+        "last_name": {"type": "string", "title": "Customer last name"},
+        "zip": {"type": "string", "description": "Five-digit ZIP code"},
+    }, "find_user_id_by_name_zip")]
     normalized = service.normalize_string_tool_arguments(calls, tools, enabled=True)
     assert json.loads(normalized[0]["function"]["arguments"]) == {
         "first_name": "Mei", "last_name": "Kovacs", "zip": "28236",
