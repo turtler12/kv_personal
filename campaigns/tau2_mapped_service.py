@@ -366,7 +366,8 @@ class Runtime:
 
     def complete(self, request: dict[str, Any]) -> dict[str, Any]:
         ids = render_prompt(self.tokenizer, request["messages"], request["tools"])
-        native_tool_head = render_native_tool_head(self.tokenizer, request["messages"], request["tools"])
+        native_tool_head = (render_native_tool_head(self.tokenizer, request["messages"], request["tools"])
+                            if os.environ.get("KVT_NATIVE_TOOL_HEAD") == "1" else ())
         if native_tool_head and ids[:len(native_tool_head)] != native_tool_head:
             raise RuntimeError("receiver-native tool head is not a prefix of the full prompt")
         internal_request = {**request, "_native_tool_head": native_tool_head}

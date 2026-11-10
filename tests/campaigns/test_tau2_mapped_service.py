@@ -180,7 +180,8 @@ def test_tool_parser_preserves_native_style_content_after_call() -> None:
     assert calls[0]["function"]["name"] == "lookup"
 
 
-def test_runtime_response_schema_contains_structured_tool_calls() -> None:
+def test_runtime_response_schema_contains_structured_tool_calls(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_NATIVE_TOOL_HEAD", "1")
     tok = Tokenizer()
     generated = service.Generation("<tool_call>\n<function=lookup>\n<parameter=id>\nA\n</parameter>\n"
                                    "</function>\n</tool_call>", 9, 7)
