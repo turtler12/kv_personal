@@ -1,0 +1,427 @@
+#!/usr/bin/env python3
+"""Synchronous exact-KVT OpenAI-compatible service for the official tau2 campaign.
+
+The module keeps request validation, template rendering, response construction, and
+provenance GPU-free and testable. Model weights are loaded only by ``Runtime.load``.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import threading
+import time
+import uuid
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
+
+PAIR = "qwen3.5-4b__qwen3.8-27b"
+MAP_NAME = "sup1k_s2_tok"
+MAP_RUN_KEY = "bde6c40991a72115"
+MAP_DIGEST = "fedaf565543273da"
+SOURCE = "qwen3.5-4b"
+RECEIVER = "qwen3.8-27b"
+SOURCE_REVISION = "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a"
+RECEIVER_REVISION = "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0"
+MODEL_ID = "qwen3.8-27b-kvt-mapped"
+PROVENANCE: dict[str, Any] = {
+    "pair": PAIR,
+    "map": MAP_NAME,
+    "source": SOURCE,
+    "receiver": RECEIVER,
+    "generation_path": "kvt_exact_mapped_cache",
+    "multi_turn_tools": True,
+    "map_run_key": MAP_RUN_KEY,
+    "map_digest": MAP_DIGEST,
+    "source_revision": SOURCE_REVISION,
+    "receiver_revision": RECEIVER_REVISION,
+}
+
+class RequestError(ValueError):
+    """An OpenAI request error safe to return to the caller."""
+
+    def __init__(self, message: str, *, status: int = 400, param: str | None = None, code: str | None = None):
+        super().__init__(message)
+        self.status, self.param, self.code = status, param, code
+
+
+def _object(value: Any, name: str) -> dict[str, Any]:
+    if not isinstance(value, dict):
+        raise RequestError(f"{name} must be an object", param=name)
+    return value
+
+
+def normalize_messages(value: Any) -> list[dict[str, Any]]:
+    if not isinstance(value, list) or not value:
+        raise RequestError("messages must be a non-empty array", param="messages")
+    out: list[dict[str, Any]] = []
+    seen_non_system = False
+    pending: set[str] = set()
+    for i, raw in enumerate(value):
+        msg = _object(raw, f"messages[{i}]")
+        unknown = set(msg) - {"role", "content", "name", "tool_call_id", "tool_calls", "reasoning_content"}
+        if unknown:
+            raise RequestError(f"messages[{i}] has unsupported fields: {sorted(unknown)}", param="messages")
+        role = msg.get("role")
+        if role not in {"system", "user", "assistant", "tool"}:
+            raise RequestError(f"messages[{i}].role is unsupported", param="messages")
+        if role == "system":
+            if i != 0 or seen_non_system:
+                raise RequestError("the system message must be first", param="messages")
+        else:
+            seen_non_system = True
+        content = msg.get("content")
+        if content is not None and not isinstance(content, str):
+            raise RequestError(f"messages[{i}].content must be a string or null", param="messages")
+        item: dict[str, Any] = {"role": role, "content": content or ""}
+        if role == "assistant":
+            calls = msg.get("tool_calls")
+            if calls is not None:
+                if not isinstance(calls, list) or not calls:
+                    raise RequestError(f"messages[{i}].tool_calls must be a non-empty array", param="messages")
+                normalized = []
+                for j, raw_call in enumerate(calls):
+                    call = _object(raw_call, f"messages[{i}].tool_calls[{j}]")
+                    if set(call) - {"id", "type", "function"} or call.get("type", "function") != "function":
+                        raise RequestError("only function tool calls are supported", param="messages")
+                    call_id = call.get("id")
+                    fn = _object(call.get("function"), "function")
+                    name, arguments = fn.get("name"), fn.get("arguments")
+                    if not isinstance(call_id, str) or not call_id or not isinstance(name, str) or not name:
+                        raise RequestError("tool call id and function name must be non-empty strings", param="messages")
+                    if isinstance(arguments, str):
+                        try:
+                            arguments = json.loads(arguments)
+                        except json.JSONDecodeError as exc:
+                            raise RequestError("tool call arguments must be valid JSON", param="messages") from exc
+                    if not isinstance(arguments, dict):
+                        raise RequestError("tool call arguments must decode to an object", param="messages")
+                    normalized.append({"id": call_id, "type": "function", "function": {"name": name,
+                                                                                         "arguments": arguments}})
+                    pending.add(call_id)
+                item["tool_calls"] = normalized
+            elif not item["content"]:
+                raise RequestError("assistant messages need content or tool_calls", param="messages")
+        elif role == "tool":
+            call_id = msg.get("tool_call_id")
+            if not isinstance(call_id, str) or call_id not in pending:
+                raise RequestError("tool messages must reference an earlier unresolved tool_call_id", param="messages")
+            pending.remove(call_id)
+        elif not item["content"]:
+            raise RequestError(f"{role} message content must not be empty", param="messages")
+        out.append(item)
+    if out[-1]["role"] not in {"user", "tool"}:
+        raise RequestError("the final message must be user or tool", param="messages")
+    return out
+
+
+def normalize_tools(value: Any) -> list[dict[str, Any]] | None:
+    if value is None:
+        return None
+    if not isinstance(value, list) or not value:
+        raise RequestError("tools must be a non-empty array", param="tools")
+    out, names = [], set()
+    for i, raw in enumerate(value):
+        tool = _object(raw, f"tools[{i}]")
+        if set(tool) - {"type", "function"} or tool.get("type") != "function":
+            raise RequestError("only function tools are supported", param="tools")
+        fn = _object(tool.get("function"), f"tools[{i}].function")
+        if set(fn) - {"name", "description", "parameters", "strict"}:
+            raise RequestError(f"tools[{i}].function has unsupported fields", param="tools")
+        name = fn.get("name")
+        params = fn.get("parameters", {"type": "object", "properties": {}})
+        if not isinstance(name, str) or not name or name in names:
+            raise RequestError("tool names must be unique non-empty strings", param="tools")
+        if not isinstance(params, dict) or params.get("type", "object") != "object":
+            raise RequestError("tool parameters must be a JSON object schema", param="tools")
+        names.add(name)
+        clean = {"name": name, "parameters": params}
+        if "description" in fn:
+            clean["description"] = str(fn["description"])
+        out.append({"type": "function", "function": clean})
+    return out
+
+
+def validate_request(body: Any) -> dict[str, Any]:
+    req = _object(body, "body")
+    allowed = {"model", "messages", "tools", "tool_choice", "max_tokens", "max_completion_tokens", "temperature",
+               "top_p", "seed", "stream", "n", "presence_penalty", "parallel_tool_calls", "stop"}
+    unknown = set(req) - allowed
+    if unknown:
+        raise RequestError(f"unsupported request fields: {sorted(unknown)}")
+    if req.get("model") not in {MODEL_ID, f"openai/{MODEL_ID}"}:
+        raise RequestError(f"model must be {MODEL_ID!r}", param="model", code="model_not_found")
+    if req.get("stream", False):
+        raise RequestError("streaming is not supported", param="stream")
+    if req.get("n", 1) != 1:
+        raise RequestError("n must be 1", param="n")
+    if req.get("stop") is not None:
+        raise RequestError("custom stop sequences are not supported", param="stop")
+    tools = normalize_tools(req.get("tools"))
+    choice = req.get("tool_choice", "auto")
+    if choice not in {"auto", "none", "required"} and not (isinstance(choice, dict) and choice.get("type") == "function"
+        and isinstance(choice.get("function"), dict) and isinstance(choice["function"].get("name"), str)):
+        raise RequestError("unsupported tool_choice", param="tool_choice")
+    names = {t["function"]["name"] for t in tools or []}
+    if choice in {"required"} and not tools:
+        raise RequestError("tool_choice requires tools", param="tool_choice")
+    if isinstance(choice, dict) and choice["function"]["name"] not in names:
+        raise RequestError("tool_choice names an undeclared function", param="tool_choice")
+    max_tokens = req.get("max_completion_tokens", req.get("max_tokens", 1024))
+    if not isinstance(max_tokens, int) or isinstance(max_tokens, bool) or not 1 <= max_tokens <= 8192:
+        raise RequestError("max_completion_tokens must be an integer in [1, 8192]", param="max_completion_tokens")
+    for key, low, high in (("temperature", 0.0, 2.0), ("top_p", 0.0, 1.0), ("presence_penalty", -2.0, 2.0)):
+        if key in req and (not isinstance(req[key], (int, float)) or not low <= float(req[key]) <= high):
+            raise RequestError(f"{key} must be in [{low}, {high}]", param=key)
+    if req.get("temperature") == 0:
+        raise RequestError("temperature=0 is unsupported by the exact local sampler", param="temperature")
+    return {**req, "messages": normalize_messages(req.get("messages")), "tools": tools, "tool_choice": choice,
+            "max_completion_tokens": max_tokens}
+
+
+def render_prompt(tokenizer: Any, messages: Sequence[Mapping[str, Any]], tools: Sequence[Mapping[str, Any]] | None) -> tuple[int, ...]:
+    rendered = tokenizer.apply_chat_template(list(messages), tools=tools, tokenize=True, add_generation_prompt=True,
+                                             enable_thinking=False)
+    ids = rendered["input_ids"] if hasattr(rendered, "keys") else rendered
+    if ids and isinstance(ids[0], list):
+        ids = ids[0]
+    if not ids:
+        raise RuntimeError("receiver tokenizer rendered an empty prompt")
+    return tuple(int(x) for x in ids)
+
+_TOOL_RE = re.compile(r"<tool_call>\s*<function=([^>\s]+)>\s*(.*?)</function>\s*</tool_call>", re.DOTALL)
+_PARAM_RE = re.compile(r"<parameter=([^>\s]+)>\s*(.*?)\s*</parameter>", re.DOTALL)
+
+
+def parse_tool_calls(text: str, allowed: set[str]) -> tuple[str | None, list[dict[str, Any]]]:
+    matches = list(_TOOL_RE.finditer(text))
+    if not matches:
+        if "<tool_call>" in text or "</tool_call>" in text:
+            raise RuntimeError("model emitted malformed tool-call markup")
+        return text.strip() or None, []
+    suffix = text[matches[-1].end():].strip()
+    if suffix:
+        raise RuntimeError("model emitted text after a tool call")
+    calls = []
+    for match in matches:
+        name, body = match.group(1), match.group(2)
+        if name not in allowed:
+            raise RuntimeError(f"model called undeclared tool {name!r}")
+        args: dict[str, Any] = {}
+        spans = []
+        for param in _PARAM_RE.finditer(body):
+            key, raw = param.group(1), param.group(2).strip()
+            if key in args:
+                raise RuntimeError(f"model repeated tool parameter {key!r}")
+            try:
+                args[key] = json.loads(raw)
+            except json.JSONDecodeError:
+                args[key] = raw
+            spans.append(param.span())
+        residue = body
+        for a, b in reversed(spans):
+            residue = residue[:a] + residue[b:]
+        if residue.strip():
+            raise RuntimeError("model emitted malformed tool parameters")
+        calls.append({"id": f"call_{uuid.uuid4().hex[:24]}", "type": "function",
+                      "function": {"name": name, "arguments": json.dumps(args, ensure_ascii=False, separators=(",", ":"))}})
+    content = text[:matches[0].start()].strip() or None
+    return content, calls
+
+
+def check_map(slot_map: Any) -> None:
+    digest = slot_map.digest()
+    if digest != MAP_DIGEST:
+        raise RuntimeError(f"SlotMap digest mismatch: {digest} != {MAP_DIGEST}")
+    source, receiver = slot_map.source, slot_map.receiver
+    source_ok = source.get("revision") == SOURCE_REVISION and source.get("hf_id") == "Qwen/Qwen3.5-4B"
+    receiver_ok = receiver.get("revision") == RECEIVER_REVISION and receiver.get("hf_id") == "Qwen/Qwen3.8-27B"
+    if not source_ok or not receiver_ok:
+        raise RuntimeError("SlotMap source/receiver identity does not match the pinned pair")
+
+
+def map_path(explicit: str | None = None) -> Path:
+    if explicit:
+        return Path(explicit)
+    hot = os.environ.get("KVT_HOT")
+    if not hot:
+        raise RuntimeError("set KVT_MAP_PATH or KVT_HOT")
+    return Path(hot) / "maps" / PAIR / MAP_RUN_KEY / "map.safetensors"
+
+@dataclass
+class Generation:
+    text: str
+    prompt_tokens: int
+    completion_tokens: int
+
+class Runtime:
+    """Loaded exact mapped source/receiver service. Calls are serialized deliberately."""
+
+    def __init__(self, tokenizer: Any, generate: Callable[[dict[str, Any], tuple[int, ...]], Generation],
+                 *, close: Callable[[], None] | None = None):
+        self.tokenizer, self._generate, self._close = tokenizer, generate, close
+        self.lock = threading.Lock()
+
+    @classmethod
+    def load(cls) -> Runtime:
+        import torch
+
+        from kvt.config.load import load_globals, load_model, load_pair
+        from kvt.evals.arms import MappedPrefix
+        from kvt.gen.base import GenRequest
+        from kvt.gen.local import LocalGenerator
+        from kvt.maps import tokfeat
+        from kvt.maps.artifact import SlotMap
+        from kvt.models import chat, registry
+        from kvt.models.base import Placement
+
+        source_spec, receiver_spec = load_model(SOURCE), load_model(RECEIVER)
+        if source_spec.revision != SOURCE_REVISION or receiver_spec.revision != RECEIVER_REVISION:
+            raise RuntimeError("configured source/receiver revision no longer matches the service pin")
+        rules, pair = load_globals(), load_pair(PAIR)
+        source_device = os.environ.get("KVT_SOURCE_DEVICE", "cuda:0")
+        receiver_device = os.environ.get("KVT_RECEIVER_DEVICE", "cuda:1")
+        source = registry.load(source_spec, Placement((source_device,)), speed=pair.speed)
+        receiver = registry.load(receiver_spec, Placement((receiver_device,)), speed=pair.speed)
+        if registry.tokenizer_fingerprint(source.tok) != registry.tokenizer_fingerprint(receiver.tok):
+            raise RuntimeError("source and receiver tokenizers do not have the pinned shared vocabulary")
+        if not receiver.tok.chat_template:
+            raise RuntimeError("pinned receiver tokenizer has no chat template")
+        slot_map = SlotMap.load(map_path(os.environ.get("KVT_MAP_PATH")))
+        check_map(slot_map)
+        tokfeat.enable(source, tokfeat.map_kind(slot_map))
+        from kvt.models.gemma4 import enable_type_bands_for
+        enable_type_bands_for(source, {s for lm in slot_map.layers for _, s in lm.inputs})
+        map_dtype = torch.bfloat16
+        slot_map = slot_map.to(lambda m: source.layer_devices[m.inputs[0][0]], map_dtype)
+        generator = LocalGenerator.from_adapter(receiver, speed=pair.speed, loop=rules.loop)
+        fmt = chat.for_spec(receiver_spec)
+        stop_ids = chat.stop_ids(fmt, receiver.tok)
+
+        def generate(req: dict[str, Any], ids: tuple[int, ...]) -> Generation:
+            sampling = receiver_spec.sampling.nothink
+            updates = {k: float(req[k]) for k in ("temperature", "top_p", "presence_penalty") if k in req}
+            if updates:
+                from dataclasses import replace
+                sampling = replace(sampling, **updates)
+            prefix = MappedPrefix(key=uuid.uuid4().hex, ids=ids, source=source, slot_map=slot_map,
+                                  map_dtype="bf16", head=())
+            request = GenRequest(row_id="request", prompt_ids=ids, messages=None, thinking=False,
+                                 max_new=req["max_completion_tokens"], sampling=sampling,
+                                 seed=int(req.get("seed", 0)), stop_ids=stop_ids, prefix=prefix)
+            results = []
+            generator.run([request], lambda result: results.append(result), done=frozenset())
+            if len(results) != 1 or results[0].finish == "error":
+                error = results[0].error if results else "no generation result"
+                raise RuntimeError(f"generation failed: {error}")
+            result = results[0]
+            return Generation(result.text, result.prompt_tokens, result.gen_tokens)
+
+        return cls(receiver.tok, generate, close=generator.close)
+
+    def complete(self, request: dict[str, Any]) -> dict[str, Any]:
+        ids = render_prompt(self.tokenizer, request["messages"], request["tools"])
+        with self.lock:
+            generated = self._generate(request, ids)
+        allowed = {t["function"]["name"] for t in request["tools"] or []}
+        content, calls = parse_tool_calls(generated.text, allowed)
+        choice = request["tool_choice"]
+        if calls and choice == "none":
+            raise RuntimeError("model emitted a tool call despite tool_choice=none")
+        if not calls and choice == "required":
+            raise RuntimeError("model did not emit a required tool call")
+        if isinstance(choice, dict) and (not calls or any(c["function"]["name"] != choice["function"]["name"] for c in calls)):
+            raise RuntimeError("model did not honor the named tool_choice")
+        message: dict[str, Any] = {"role": "assistant", "content": content}
+        if calls:
+            message["tool_calls"] = calls
+        return {"id": f"chatcmpl-{uuid.uuid4().hex}", "object": "chat.completion", "created": int(time.time()),
+                "model": MODEL_ID, "choices": [{"index": 0, "message": message,
+                "finish_reason": "tool_calls" if calls else ("length" if generated.completion_tokens >= request["max_completion_tokens"] else "stop")}],
+                "usage": {"prompt_tokens": generated.prompt_tokens, "completion_tokens": generated.completion_tokens,
+                          "total_tokens": generated.prompt_tokens + generated.completion_tokens}}
+
+    def close(self) -> None:
+        if self._close:
+            self._close()
+
+
+def error_document(exc: Exception) -> dict[str, Any]:
+    return {"error": {"message": str(exc), "type": "invalid_request_error" if isinstance(exc, RequestError) else "server_error",
+                      "param": exc.param if isinstance(exc, RequestError) else None,
+                      "code": exc.code if isinstance(exc, RequestError) else None}}
+
+
+def handler_for(runtime: Runtime, api_key: str | None) -> type[BaseHTTPRequestHandler]:
+    class Handler(BaseHTTPRequestHandler):
+        server_version = "kvt-tau2/1"
+
+        def _json(self, status: int, body: Any) -> None:
+            data = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode()
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def _authorized(self) -> bool:
+            return api_key is None or self.headers.get("Authorization") == f"Bearer {api_key}"
+
+        def do_GET(self) -> None:  # noqa: N802
+            if not self._authorized():
+                self._json(401, error_document(RequestError("invalid API key", status=401, code="invalid_api_key")))
+            elif self.path == "/v1/models":
+                self._json(200, {"object": "list", "data": [{"id": MODEL_ID, "object": "model", "owned_by": "kvt"}]})
+            elif self.path == "/v1/kvt/provenance":
+                self._json(200, PROVENANCE)
+            else:
+                self._json(404, error_document(RequestError("not found", status=404)))
+
+        def do_POST(self) -> None:  # noqa: N802
+            if not self._authorized():
+                self._json(401, error_document(RequestError("invalid API key", status=401, code="invalid_api_key")))
+                return
+            if self.path != "/v1/chat/completions":
+                self._json(404, error_document(RequestError("not found", status=404)))
+                return
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                if length <= 0 or length > 4 * 1024 * 1024:
+                    raise RequestError("request body size is invalid")
+                body = json.loads(self.rfile.read(length))
+                self._json(200, runtime.complete(validate_request(body)))
+            except RequestError as exc:
+                self._json(exc.status, error_document(exc))
+            except (json.JSONDecodeError, UnicodeDecodeError):
+                self._json(400, error_document(RequestError("request body must be valid JSON")))
+            except Exception as exc:  # noqa: BLE001
+                self.log_error("completion failed: %s", exc)
+                self._json(500, error_document(exc))
+
+        def log_message(self, format: str, *args: Any) -> None:
+            print(f"{self.address_string()} [{self.log_date_time_string()}] {format % args}", flush=True)
+
+    return Handler
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--host", default=os.environ.get("KVT_SERVICE_HOST", "127.0.0.1"))
+    parser.add_argument("--port", type=int, default=int(os.environ.get("KVT_SERVICE_PORT", "8012")))
+    args = parser.parse_args()
+    api_key = os.environ.get("TAU2_MAPPED_API_KEY") or None
+    runtime = Runtime.load()
+    server = ThreadingHTTPServer((args.host, args.port), handler_for(runtime, api_key))
+    print(json.dumps({"listening": f"http://{args.host}:{args.port}", "provenance": PROVENANCE}), flush=True)
+    try:
+        server.serve_forever()
+    finally:
+        runtime.close()
+        server.server_close()
+
+if __name__ == "__main__":
+    main()

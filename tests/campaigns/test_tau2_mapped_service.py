@@ -1,0 +1,170 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from campaigns import tau2_mapped_service as service
+
+
+def tool(name: str = "lookup") -> dict:
+    return {"type": "function", "function": {"name": name, "description": "Look up a record",
+            "parameters": {"type": "object", "properties": {"id": {"type": "string"}}, "required": ["id"]}}}
+
+
+def request(**updates) -> dict:
+    body = {"model": service.MODEL_ID, "messages": [{"role": "user", "content": "Find A"}],
+            "tools": [tool()], "tool_choice": "auto", "max_completion_tokens": 100}
+    body.update(updates)
+    return body
+
+
+def test_provenance_matches_agent_contract_and_exact_pins() -> None:
+    expected = {"pair": service.PAIR, "map": service.MAP_NAME, "source": service.SOURCE,
+                "receiver": service.RECEIVER, "generation_path": "kvt_exact_mapped_cache",
+                "multi_turn_tools": True}
+    assert {key: service.PROVENANCE[key] for key in expected} == expected
+    assert service.PROVENANCE["map_run_key"] == "bde6c40991a72115"
+    assert service.PROVENANCE["map_digest"] == "fedaf565543273da"
+    assert len(service.PROVENANCE["source_revision"]) == 40
+    assert len(service.PROVENANCE["receiver_revision"]) == 40
+
+
+def test_normalize_full_multiturn_tool_history() -> None:
+    messages = [
+        {"role": "system", "content": "Follow policy."},
+        {"role": "user", "content": "Find A"},
+        {"role": "assistant", "content": None, "tool_calls": [{"id": "call_1", "type": "function",
+            "function": {"name": "lookup", "arguments": '{"id":"A"}'}}]},
+        {"role": "tool", "tool_call_id": "call_1", "content": '{"status":"ok"}'},
+    ]
+    normalized = service.normalize_messages(messages)
+    assert normalized[2]["tool_calls"][0]["function"]["arguments"] == {"id": "A"}
+    assert normalized[-1] == {"role": "tool", "content": '{"status":"ok"}'}
+
+
+@pytest.mark.parametrize("messages", [
+    [{"role": "user", "content": "x"}, {"role": "system", "content": "late"}],
+    [{"role": "assistant", "content": "done"}],
+    [{"role": "tool", "tool_call_id": "missing", "content": "x"}],
+    [{"role": "user", "content": ["not text"]}],
+])
+def test_invalid_message_histories_are_rejected(messages) -> None:
+    with pytest.raises(service.RequestError):
+        service.normalize_messages(messages)
+
+
+class Tokenizer:
+    def __init__(self):
+        self.call = None
+
+    def apply_chat_template(self, messages, **kwargs):
+        self.call = (messages, kwargs)
+        return {"input_ids": [[11, 22, 33]]}
+
+
+def test_render_uses_receiver_template_tools_and_thinking_off() -> None:
+    tok = Tokenizer()
+    messages = service.normalize_messages([{"role": "user", "content": "Find A"}])
+    tools = service.normalize_tools([tool()])
+    assert service.render_prompt(tok, messages, tools) == (11, 22, 33)
+    assert tok.call == (messages, {"tools": tools, "tokenize": True, "add_generation_prompt": True,
+                                   "enable_thinking": False})
+
+
+def test_render_with_pinned_receiver_tokenizer_when_cached() -> None:
+    from huggingface_hub import constants
+
+    from kvt.config.load import load_model
+    from kvt.models import registry
+
+    try:
+        tok = registry.load_tokenizer(load_model(service.RECEIVER), cache_dir=constants.HF_HUB_CACHE,
+                                      local_files_only=True)
+    except Exception:  # noqa: BLE001
+        pytest.skip("pinned Qwen3.8 tokenizer is not in the local HF cache")
+    if tok.vocab_size < 1000:
+        pytest.skip("pinned Qwen3.8 tokenizer cache is incomplete")
+    if tok.chat_template is None:
+        tok.chat_template = (Path(__file__).resolve().parents[1] / "models/data/qwen3.8-27b_chat_template.jinja").read_text()
+    messages = service.normalize_messages([{"role": "system", "content": "Follow policy."},
+                                           {"role": "user", "content": "Find A"}])
+    tools = service.normalize_tools([tool()])
+    ids = service.render_prompt(tok, messages, tools)
+    expected = tok.apply_chat_template(messages, tools=tools, tokenize=True, add_generation_prompt=True,
+                                       enable_thinking=False)
+    assert ids == tuple(expected["input_ids"] if hasattr(expected, "keys") else expected)
+    text = tok.decode(ids, skip_special_tokens=False)
+    assert "# Tools" in text and "<|im_start|>assistant" in text and "<think>" not in text
+
+
+def test_tool_call_parser_returns_openai_arguments_json() -> None:
+    text = "Checking.\n<tool_call>\n<function=lookup>\n<parameter=id>\nA\n</parameter>\n" \
+           "<parameter=limit>\n2\n</parameter>\n</function>\n</tool_call>"
+    content, calls = service.parse_tool_calls(text, {"lookup"})
+    assert content == "Checking."
+    assert calls[0]["type"] == "function"
+    assert calls[0]["function"]["name"] == "lookup"
+    assert json.loads(calls[0]["function"]["arguments"]) == {"id": "A", "limit": 2}
+    assert calls[0]["id"].startswith("call_")
+
+
+@pytest.mark.parametrize("text", [
+    "<tool_call><function=unknown></function></tool_call>",
+    "<tool_call><function=lookup><parameter=id>A</function></tool_call>",
+    "<tool_call><function=lookup></function></tool_call> suffix",
+])
+def test_malformed_or_undeclared_tool_calls_fail_closed(text) -> None:
+    with pytest.raises(RuntimeError):
+        service.parse_tool_calls(text, {"lookup"})
+
+
+def test_runtime_response_schema_contains_structured_tool_calls() -> None:
+    tok = Tokenizer()
+    generated = service.Generation("<tool_call>\n<function=lookup>\n<parameter=id>\nA\n</parameter>\n"
+                                   "</function>\n</tool_call>", 9, 7)
+    runtime = service.Runtime(tok, lambda req, ids: generated)
+    response = runtime.complete(service.validate_request(request(tool_choice="required")))
+    choice = response["choices"][0]
+    assert choice["finish_reason"] == "tool_calls"
+    assert choice["message"]["content"] is None
+    assert json.loads(choice["message"]["tool_calls"][0]["function"]["arguments"]) == {"id": "A"}
+    assert response["usage"] == {"prompt_tokens": 9, "completion_tokens": 7, "total_tokens": 16}
+
+
+@pytest.mark.parametrize(("updates", "param"), [
+    ({"stream": True}, "stream"),
+    ({"n": 2}, "n"),
+    ({"stop": ["x"]}, "stop"),
+    ({"temperature": 0}, "temperature"),
+    ({"tool_choice": "required", "tools": None}, "tool_choice"),
+    ({"unknown": 1}, None),
+])
+def test_request_validation_rejects_unsupported_inputs(updates, param) -> None:
+    with pytest.raises(service.RequestError) as caught:
+        service.validate_request(request(**updates))
+    assert caught.value.param == param
+
+
+class FakeMap:
+    def __init__(self, digest=service.MAP_DIGEST, source=None, receiver=None):
+        self._digest = digest
+        self.source = source or {"hf_id": "Qwen/Qwen3.5-4B", "revision": service.SOURCE_REVISION}
+        self.receiver = receiver or {"hf_id": "Qwen/Qwen3.8-27B", "revision": service.RECEIVER_REVISION}
+
+    def digest(self):
+        return self._digest
+
+
+def test_map_digest_and_pinned_identities_are_checked() -> None:
+    service.check_map(FakeMap())
+    with pytest.raises(RuntimeError, match="digest mismatch"):
+        service.check_map(FakeMap(digest="bad"))
+    with pytest.raises(RuntimeError, match="identity"):
+        service.check_map(FakeMap(source={"hf_id": "other", "revision": service.SOURCE_REVISION}))
+
+
+def test_map_path_is_repository_artifact_layout(monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("KVT_HOT", str(tmp_path))
+    assert service.map_path() == tmp_path / "maps" / service.PAIR / service.MAP_RUN_KEY / "map.safetensors"
