@@ -86,8 +86,6 @@ def normalize_messages(value: Any) -> list[dict[str, Any]]:
                 normalized = []
                 for j, raw_call in enumerate(calls):
                     call = _object(raw_call, f"messages[{i}].tool_calls[{j}]")
-                    if set(call) - {"id", "type", "function", "index", "provider_specific_fields"}:
-                        raise RequestError("tool call has unsupported fields", param="messages")
                     if call.get("type") not in {None, "function"}:
                         raise RequestError("only function tool calls are supported", param="messages")
                     call_id = call.get("id")
@@ -223,8 +221,6 @@ def _clean_content(text: str) -> str:
 def parse_tool_calls(text: str, _allowed: set[str]) -> tuple[str | None, list[dict[str, Any]]]:
     matches = list(_TOOL_RE.finditer(text))
     if not matches:
-        if "<tool_call>" in text or "</tool_call>" in text:
-            raise RuntimeError("model emitted malformed tool-call markup")
         return _clean_content(text) or None, []
     suffix = text[matches[-1].end():].strip()
     calls = []
@@ -245,7 +241,7 @@ def parse_tool_calls(text: str, _allowed: set[str]) -> tuple[str | None, list[di
         for a, b in reversed(spans):
             residue = residue[:a] + residue[b:]
         if residue.strip():
-            raise RuntimeError("model emitted malformed tool parameters")
+            return _clean_content(text) or None, []
         calls.append({"id": f"call_{uuid.uuid4().hex[:24]}", "type": "function",
                       "function": {"name": name, "arguments": json.dumps(args, ensure_ascii=False, separators=(",", ":"))}})
     content_parts = [part for raw in (text[:matches[0].start()], suffix) if (part := _clean_content(raw))]

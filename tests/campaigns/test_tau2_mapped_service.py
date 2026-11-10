@@ -37,7 +37,8 @@ def test_normalize_full_multiturn_tool_history() -> None:
         {"role": "system", "content": "Follow policy."},
         {"role": "user", "content": "Find A"},
         {"role": "assistant", "content": None, "tool_calls": [{"id": "call_1", "type": None, "index": 0,
-            "provider_specific_fields": None, "function": {"name": "lookup", "arguments": '{"id":"A"}'}}]},
+            "provider_specific_fields": None, "extra_headers": {"x": "ignored"},
+            "function": {"name": "lookup", "arguments": '{"id":"A"}'}}]},
         {"role": "tool", "tool_call_id": "call_1", "content": '{"status":"ok"}'},
     ]
     normalized = service.normalize_messages(messages)
@@ -121,12 +122,9 @@ def test_tool_call_parser_returns_openai_arguments_json() -> None:
     assert calls[0]["id"].startswith("call_")
 
 
-@pytest.mark.parametrize("text", [
-    "<tool_call><function=lookup><parameter=id>A</function></tool_call>",
-])
-def test_malformed_or_undeclared_tool_calls_fail_closed(text) -> None:
-    with pytest.raises(RuntimeError):
-        service.parse_tool_calls(text, {"lookup"})
+def test_malformed_tool_calls_are_returned_as_plain_model_content() -> None:
+    text = "<tool_call><function=lookup><parameter=id>A</function></tool_call>"
+    assert service.parse_tool_calls(text, {"lookup"}) == (text, [])
 
 
 def test_undeclared_tool_call_is_returned_like_native_openai_server() -> None:
