@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import json
 from dataclasses import dataclass
 from pathlib import Path
@@ -77,6 +78,73 @@ def test_render_uses_receiver_template_tools_and_thinking_off() -> None:
     assert service.render_prompt(tok, messages, tools) == (11, 22, 33)
     assert tok.call == (messages, {"tools": tools, "tokenize": True, "add_generation_prompt": True,
                                    "enable_thinking": False})
+
+
+def exchange(call_id: str, name: str, arguments: dict, result: str) -> list[dict]:
+    return [
+        {"role": "assistant", "content": "", "tool_calls": [
+            {"id": call_id, "type": "function", "function": {"name": name, "arguments": arguments}},
+        ]},
+        {"role": "tool", "content": result},
+    ]
+
+
+def test_prompt_guard_is_noop_for_ordinary_history() -> None:
+    messages = [{"role": "system", "content": "Follow policy."}, {"role": "user", "content": "Find A"}]
+    assert service.guarded_messages(messages, [tool()]) == messages
+
+
+def test_prompt_guard_handles_unavailable_tool_and_lists_declared_functions() -> None:
+    messages = [
+        {"role": "system", "content": "Follow policy."},
+        {"role": "user", "content": "Find A"},
+        *exchange("call_1", "computer_use", {}, "Error: Tool 'computer_use' not found"),
+    ]
+    guarded = service.guarded_messages(messages, [tool("lookup"), tool("calculate")])
+    assert guarded[0]["content"] == (
+        "Follow policy.\n\nTool-use guard: declared functions are: lookup, calculate. "
+        "Do not retry unavailable tools; use only a declared function or ask the user."
+    )
+
+
+def test_prompt_guard_blocks_repeated_identical_call_and_result() -> None:
+    messages = [
+        {"role": "user", "content": "Help"},
+        *exchange("call_1", "calculate", {"expression": "1 + 1"}, "2"),
+        *exchange("call_2", "calculate", {"expression": "1 + 1"}, "2"),
+    ]
+    guarded = service.guarded_messages(messages, [tool("calculate")])
+    assert guarded[0] == {
+        "role": "system",
+        "content": ("Tool-use guard: do not repeat the same call that just returned the same result. "
+                    "Choose a different declared action or ask the user."),
+    }
+
+
+@pytest.mark.parametrize(("second_arguments", "second_result"), [
+    ({"expression": "2 + 2"}, "4"),
+    ({"expression": "1 + 1"}, "two"),
+])
+def test_prompt_guard_ignores_nonidentical_exchanges(second_arguments, second_result) -> None:
+    messages = [
+        {"role": "user", "content": "Help"},
+        *exchange("call_1", "calculate", {"expression": "1 + 1"}, "2"),
+        *exchange("call_2", "calculate", second_arguments, second_result),
+    ]
+    assert service.guarded_messages(messages, [tool("calculate")]) == messages
+
+
+def test_prompt_guard_does_not_mutate_inputs() -> None:
+    messages = [
+        {"role": "system", "content": "Follow policy."},
+        *exchange("call_1", "computer_use", {}, "Error: Tool 'computer_use' not found"),
+    ]
+    tools = [tool("lookup")]
+    original_messages, original_tools = copy.deepcopy(messages), copy.deepcopy(tools)
+    guarded = service.guarded_messages(messages, tools)
+    guarded[1]["tool_calls"][0]["function"]["arguments"]["changed"] = True
+    assert messages == original_messages
+    assert tools == original_tools
 
 
 def test_native_tool_head_preserves_only_system_and_tool_schema_rows() -> None:

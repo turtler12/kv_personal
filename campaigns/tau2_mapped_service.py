@@ -7,6 +7,7 @@ provenance GPU-free and testable. Model weights are loaded only by ``Runtime.loa
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import os
 import re
@@ -199,6 +200,52 @@ def render_prompt(tokenizer: Any, messages: Sequence[Mapping[str, Any]],
     return _render_template_ids(tokenizer, messages, tools, add_generation_prompt=True)
 
 
+_UNAVAILABLE_TOOL_RE = re.compile(r"\bTool\s+(['\"])[^'\"]+\1\s+not found\b", re.IGNORECASE)
+
+
+def guarded_messages(messages: Sequence[Mapping[str, Any]],
+                     tools: Sequence[Mapping[str, Any]] | None) -> list[dict[str, Any]]:
+    """Return an unmodified-history copy with a concise tool-loop guard when needed."""
+    out = copy.deepcopy(list(messages))
+    guard = None
+    declared = [tool["function"]["name"] for tool in tools or ()]
+    declared_text = ", ".join(declared) if declared else "none"
+
+    if messages and messages[-1].get("role") == "tool" and _UNAVAILABLE_TOOL_RE.search(
+            str(messages[-1].get("content", ""))):
+        guard = (f"Tool-use guard: declared functions are: {declared_text}. "
+                 "Do not retry unavailable tools; use only a declared function or ask the user.")
+    else:
+        resolved: list[tuple[str, str, str]] = []
+        for index, message in enumerate(messages):
+            calls = message.get("tool_calls") if message.get("role") == "assistant" else None
+            if not isinstance(calls, list):
+                continue
+            results = []
+            for following in messages[index + 1:]:
+                if following.get("role") != "tool":
+                    break
+                results.append(str(following.get("content", "")))
+            for call, result in zip(calls, results, strict=False):
+                function = call.get("function", {})
+                resolved.append((str(function.get("name", "")),
+                                 json.dumps(function.get("arguments", {}), sort_keys=True,
+                                            ensure_ascii=False, separators=(",", ":")),
+                                 result))
+        if len(resolved) >= 2 and resolved[-1] == resolved[-2]:
+            guard = ("Tool-use guard: do not repeat the same call that just returned the same result. "
+                     "Choose a different declared action or ask the user.")
+
+    if guard is None:
+        return out
+    if out and out[0].get("role") == "system":
+        content = str(out[0].get("content", ""))
+        out[0]["content"] = f"{content}\n\n{guard}" if content else guard
+    else:
+        out.insert(0, {"role": "system", "content": guard})
+    return out
+
+
 def render_native_tool_head(tokenizer: Any, messages: Sequence[Mapping[str, Any]],
                             tools: Sequence[Mapping[str, Any]] | None) -> tuple[int, ...]:
     """Receiver-native system/tool prefix, leaving user and conversation rows mapped.
@@ -365,8 +412,9 @@ class Runtime:
         return cls(receiver.tok, generate, close=generator.close)
 
     def complete(self, request: dict[str, Any]) -> dict[str, Any]:
-        ids = render_prompt(self.tokenizer, request["messages"], request["tools"])
-        native_tool_head = (render_native_tool_head(self.tokenizer, request["messages"], request["tools"])
+        messages = guarded_messages(request["messages"], request["tools"])
+        ids = render_prompt(self.tokenizer, messages, request["tools"])
+        native_tool_head = (render_native_tool_head(self.tokenizer, messages, request["tools"])
                             if os.environ.get("KVT_NATIVE_TOOL_HEAD") == "1" else ())
         if native_tool_head and ids[:len(native_tool_head)] != native_tool_head:
             raise RuntimeError("receiver-native tool head is not a prefix of the full prompt")
