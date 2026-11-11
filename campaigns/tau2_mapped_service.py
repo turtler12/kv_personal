@@ -2117,6 +2117,106 @@ def _promised_user_order_id(
     return next((order_id for order_id in order_ids if order_id not in used), None)
 
 
+_NAME_ZIP_LOOKUP_PROMISE_RE = re.compile(
+    r"\b(?:find_user_id_by_name_zip)\b", re.IGNORECASE)
+_NAME_ZIP_HISTORY_PATTERNS = (
+    re.compile(
+        r"\b(?:my\s+name\s+is|name\s*(?:is|:)|i\s+am|i['’]m)\s+"
+        r"([A-Za-z][A-Za-z.'-]*)\s+([A-Za-z][A-Za-z.'-]*)\b",
+        re.IGNORECASE,
+    ),
+)
+_ZIP_CODE_RE = re.compile(r"(?<!\d)(\d{5}(?:-\d{4})?)(?!\d)")
+
+
+def _exact_name_zip_lookup_schema(tools: list[dict[str, Any]] | None) -> bool:
+    """Require one exact read-only name-and-ZIP lookup schema."""
+    matches = [
+        tool.get("function", {}).get("parameters")
+        for tool in tools or []
+        if tool.get("function", {}).get("name") == "find_user_id_by_name_zip"
+    ]
+    if len(matches) != 1 or not isinstance(matches[0], dict):
+        return False
+    schema = matches[0]
+    properties = {
+        "first_name": {"type": "string"},
+        "last_name": {"type": "string"},
+        "zip": {"type": "string"},
+    }
+    return (
+        schema.get("type") == "object"
+        and schema.get("required") == ["first_name", "last_name", "zip"]
+        and schema.get("properties") == properties
+        and schema.get("additionalProperties", False) is False
+    )
+
+
+def _unique_recent_name_zip(
+    messages: Sequence[Mapping[str, Any]],
+) -> dict[str, str] | None:
+    """Extract one explicit two-part name and ZIP from recent user history."""
+    recent = [
+        message["content"]
+        for message in messages
+        if message.get("role") == "user" and isinstance(message.get("content"), str)
+    ][-4:]
+    candidates: set[tuple[str, str, str]] = set()
+    for content in recent:
+        names = {
+            (match.group(1), match.group(2))
+            for pattern in _NAME_ZIP_HISTORY_PATTERNS
+            for match in pattern.finditer(content)
+        }
+        zips = set(_ZIP_CODE_RE.findall(content))
+        if len(names) > 1 or len(zips) > 1:
+            return None
+        if names and zips:
+            first_name, last_name = next(iter(names))
+            candidates.add((first_name, last_name, next(iter(zips))))
+        elif names or zips:
+            return None
+    if len(candidates) != 1:
+        return None
+    first_name, last_name, zip_code = next(iter(candidates))
+    return {"first_name": first_name, "last_name": last_name, "zip": zip_code}
+
+
+def _successful_name_zip_lookup_used(
+    messages: Sequence[Mapping[str, Any]], arguments: Mapping[str, str],
+) -> bool:
+    """Return whether the exact lookup already has a non-error paired result."""
+    for prior_arguments, result in _paired_tool_exchanges(messages, "find_user_id_by_name_zip"):
+        if prior_arguments != arguments:
+            continue
+        if isinstance(result, dict) and not any(
+            key in result for key in ("error", "errors", "exception")
+        ):
+            return True
+    return False
+
+
+def _promised_name_zip_lookup(
+    content: str, messages: Sequence[Mapping[str, Any]], tools: list[dict[str, Any]] | None,
+) -> dict[str, str] | None:
+    """Ground one explicitly promised account lookup in exact recent user history."""
+    if (
+        _NAME_ZIP_LOOKUP_PROMISE_RE.search(content) is None
+        or _IMMEDIATE_LOOKUP_RE.search(content) is None
+        or re.search(
+            r"(?:\d\s*[-+*/]\s*\d|\b(?:add|subtract|multiply|divide|sum|total|calculate|arithmetic)\b)",
+            content,
+            re.IGNORECASE,
+        )
+        or not _exact_name_zip_lookup_schema(tools)
+    ):
+        return None
+    arguments = _unique_recent_name_zip(messages)
+    if arguments is None or _successful_name_zip_lookup_used(messages, arguments):
+        return None
+    return arguments
+
+
 def normalize_promised_calculate_redirect(
     calls: list[dict[str, Any]], content: str | None, messages: Sequence[Mapping[str, Any]],
     tools: list[dict[str, Any]] | None, enabled: bool | None = None,
@@ -2151,6 +2251,14 @@ def normalize_promised_calculate_redirect(
     )
     if not _trivial_constant_arithmetic(expression) and not zero_order_probe:
         return calls
+
+    name_zip_arguments = _promised_name_zip_lookup(content, messages, tools)
+    if name_zip_arguments is not None:
+        normalized = copy.deepcopy(calls)
+        normalized[0]["function"]["name"] = "find_user_id_by_name_zip"
+        normalized[0]["function"]["arguments"] = json.dumps(
+            name_zip_arguments, ensure_ascii=False, separators=(",", ":"))
+        return normalized
 
     order_id = _promised_user_order_id(content, messages, tools)
     if order_id is not None:

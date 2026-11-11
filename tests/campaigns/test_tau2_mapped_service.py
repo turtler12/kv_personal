@@ -1696,6 +1696,150 @@ def calculate_tool() -> dict:
     return schema_tool({"expression": {"type": "string"}}, "calculate")
 
 
+def name_zip_lookup_tool() -> dict:
+    return {"type": "function", "function": {
+        "name": "find_user_id_by_name_zip",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "first_name": {"type": "string"},
+                "last_name": {"type": "string"},
+                "zip": {"type": "string"},
+            },
+            "required": ["first_name", "last_name", "zip"],
+            "additionalProperties": False,
+        },
+    }}
+
+
+def retail_name_zip_messages(content: str = "My name is Mei Kovacs and my ZIP is 28236.") -> list[dict]:
+    return [{"role": "user", "content": content}]
+
+
+def test_promised_calculate_redirect_uses_exact_name_zip_history_without_mutation() -> None:
+    calls = [raw_call("calculate", {"expression": "1 + 1"})]
+    messages = retail_name_zip_messages()
+    tools = [calculate_tool(), name_zip_lookup_tool()]
+    original = copy.deepcopy((calls, messages, tools))
+    content = (
+        "Let me try to look up your account again using the "
+        "find_user_id_by_name_zip function."
+    )
+
+    normalized = service.normalize_promised_calculate_redirect(
+        calls, content, messages, tools, enabled=True)
+
+    assert normalized[0]["id"] == calls[0]["id"]
+    assert normalized[0]["function"]["name"] == "find_user_id_by_name_zip"
+    assert json.loads(normalized[0]["function"]["arguments"]) == {
+        "first_name": "Mei", "last_name": "Kovacs", "zip": "28236",
+    }
+    assert (calls, messages, tools) == original
+
+
+@pytest.mark.parametrize("content,messages,calls,tools", [
+    ("Let me look up your account using find_user_id_by_name_zip.",
+     retail_name_zip_messages("My name is Mei Kovacs."),
+     [raw_call("calculate", {"expression": "1 + 1"})],
+     [calculate_tool(), name_zip_lookup_tool()]),
+    ("Let me look up your account using find_user_id_by_name_zip.",
+     retail_name_zip_messages("My name is Mei Kovacs, ZIP 28236; name is Ana Silva, ZIP 10001."),
+     [raw_call("calculate", {"expression": "1 + 1"})],
+     [calculate_tool(), name_zip_lookup_tool()]),
+    ("Let me calculate 1 + 1 before using find_user_id_by_name_zip.",
+     retail_name_zip_messages(), [raw_call("calculate", {"expression": "1 + 1"})],
+     [calculate_tool(), name_zip_lookup_tool()]),
+    ("Let me look up your account using find_user_id_by_name_zip.",
+     retail_name_zip_messages(), [raw_call("calculate", {"expression": "1 +"})],
+     [calculate_tool(), name_zip_lookup_tool()]),
+    ("Let me look up your account using find_user_id_by_name_zip.",
+     retail_name_zip_messages(),
+     [raw_call("calculate", {"expression": "1 + 1"}),
+      raw_call("calculate", {"expression": "1 + 1"})],
+     [calculate_tool(), name_zip_lookup_tool()]),
+    ("Let me look up your account using find_user_id_by_name_zip.",
+     retail_name_zip_messages(), [raw_call("calculate", {"expression": "1 + 1"})],
+     [calculate_tool(), schema_tool({"name": {"type": "string"}},
+                                    "find_user_id_by_name_zip")]),
+    ("Let me look up your account using find_user_id_by_name_zip.",
+     retail_name_zip_messages(), [raw_call("update_user", {"user_id": "user_1"})],
+     [calculate_tool(), name_zip_lookup_tool(),
+      schema_tool({"user_id": {"type": "string"}}, "update_user")]),
+    ("Let me look up your account again.", retail_name_zip_messages(),
+     [raw_call("calculate", {"expression": "1 + 1"})],
+     [calculate_tool(), name_zip_lookup_tool()]),
+])
+def test_promised_name_zip_redirect_fails_closed(
+    content: str, messages: list[dict], calls: list[dict], tools: list[dict],
+) -> None:
+    assert service.normalize_promised_calculate_redirect(
+        calls, content, messages, tools, enabled=True) is calls
+
+
+def test_promised_name_zip_redirect_noops_after_successful_same_lookup() -> None:
+    messages = retail_name_zip_messages()
+    messages.extend(exchange(
+        "prior_lookup", "find_user_id_by_name_zip",
+        {"first_name": "Mei", "last_name": "Kovacs", "zip": "28236"},
+        '{"user_id":"user_1"}',
+    ))
+    calls = [raw_call("calculate", {"expression": "1 + 1"})]
+    assert service.normalize_promised_calculate_redirect(
+        calls,
+        "Let me look up your account again using find_user_id_by_name_zip.",
+        messages, [calculate_tool(), name_zip_lookup_tool()], enabled=True,
+    ) is calls
+
+
+def test_promised_name_zip_redirect_defaults_off(monkeypatch) -> None:
+    monkeypatch.delenv("KVT_PROMISED_CALCULATE_REDIRECT", raising=False)
+    calls = [raw_call("calculate", {"expression": "1 + 1"})]
+    assert service.normalize_promised_calculate_redirect(
+        calls,
+        "Let me look up your account again using find_user_id_by_name_zip.",
+        retail_name_zip_messages(), [calculate_tool(), name_zip_lookup_tool()],
+    ) is calls
+
+
+def test_runtime_repairs_official_name_zip_loop_and_env_off(monkeypatch) -> None:
+    content = (
+        "Let me try to look up your account again using the "
+        "find_user_id_by_name_zip function."
+    )
+    generated = service.Generation(
+        content + '<tool_call><function=calculate><parameter=expression>"1 + 1"</parameter>'
+        "</function></tool_call>", 2, 1)
+    requested = request(
+        messages=retail_name_zip_messages(),
+        tools=[calculate_tool(), name_zip_lookup_tool()],
+        tool_choice="required",
+    )
+
+    monkeypatch.delenv("KVT_PROMISED_CALCULATE_REDIRECT", raising=False)
+    response = service.Runtime(Tokenizer(), lambda _req, _ids: generated).complete(
+        service.validate_request(copy.deepcopy(requested)))
+    assert response["choices"][0]["message"]["tool_calls"][0]["function"]["name"] == "calculate"
+
+    monkeypatch.setenv("KVT_PROMISED_CALCULATE_REDIRECT", "1")
+    response = service.Runtime(Tokenizer(), lambda _req, _ids: generated).complete(
+        service.validate_request(copy.deepcopy(requested)))
+    call = response["choices"][0]["message"]["tool_calls"][0]
+    assert call["function"]["name"] == "find_user_id_by_name_zip"
+    assert json.loads(call["function"]["arguments"]) == {
+        "first_name": "Mei", "last_name": "Kovacs", "zip": "28236",
+    }
+
+
+def test_promised_name_zip_redirect_regression_is_noop_for_declared_lookup() -> None:
+    calls = [raw_call("find_user_id_by_name_zip", {
+        "first_name": "Mei", "last_name": "Kovacs", "zip": "28236",
+    })]
+    assert service.normalize_promised_calculate_redirect(
+        calls, "Let me use find_user_id_by_name_zip now.", retail_name_zip_messages(),
+        [calculate_tool(), name_zip_lookup_tool()], enabled=True,
+    ) is calls
+
+
 def retail_user_order_messages(orders: list[object] | object | None = None) -> list[dict]:
     if orders is None:
         orders = ["order_1", "order_2"]
