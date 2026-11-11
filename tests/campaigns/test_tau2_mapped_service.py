@@ -452,6 +452,67 @@ def test_promised_calculate_redirect_falls_back_to_exact_tool_result_key() -> No
 
 
 @pytest.mark.parametrize("used,expected", [
+    ([], "product_water"),
+    (["product_water"], "product_lamp"),
+])
+def test_promised_calculate_redirect_maps_ordered_related_identifiers(
+    used: list[str], expected: str,
+) -> None:
+    calls = [raw_call("calculate", {"expression": "1 + 1"})]
+    messages = [
+        {"role": "tool", "content": json.dumps({"items": [
+            {"item_id": "8538875209", "product_id": "product_water"},
+            {"item_id": "8384507844", "product_id": "product_lamp"},
+        ]})},
+        {"role": "assistant", "content": "", "tool_calls": [
+            raw_call("get_product_details", {"product_id": product_id}) for product_id in used
+        ]},
+    ]
+    original = copy.deepcopy((calls, messages))
+    normalized = service.normalize_promised_calculate_redirect(
+        calls,
+        "I'll get water bottle (item_id: 8538875209) and desk lamp "
+        "(item_id: 8384507844) details now.",
+        messages, [calculate_tool(), identifier_tool("get_product_details", "product_id")],
+        enabled=True,
+    )
+    assert normalized[0]["function"]["name"] == "get_product_details"
+    assert json.loads(normalized[0]["function"]["arguments"]) == {"product_id": expected}
+    assert (calls, messages) == original
+
+
+@pytest.mark.parametrize("tool_contents", [
+    [json.dumps({"items": [
+        {"item_id": "8538875209", "product_id": "product_a"},
+        {"item_id": "8538875209", "product_id": "product_b"},
+    ]})],
+    [json.dumps({"item_id": "8538875209", "nested": {"product_id": "product_a"}})],
+    ['{"items":'],
+])
+def test_promised_calculate_redirect_noops_for_ambiguous_or_invalid_relation(
+    tool_contents: list[str],
+) -> None:
+    calls = [raw_call("calculate", {"expression": "1 + 1"})]
+    messages = [{"role": "tool", "content": content} for content in tool_contents]
+    assert service.normalize_promised_calculate_redirect(
+        calls, "I'll get item_id: 8538875209 details now.", messages,
+        [calculate_tool(), identifier_tool("get_product_details", "product_id")], enabled=True,
+    ) is calls
+
+
+def test_promised_calculate_redirect_prefers_direct_target_label_over_relation() -> None:
+    messages = [{"role": "tool", "content": json.dumps({
+        "item_id": "8538875209", "product_id": "related_product",
+    })}]
+    normalized = service.normalize_promised_calculate_redirect(
+        [raw_call("calculate", {"expression": "1 + 1"})],
+        "I'll get item_id: 8538875209 using product_id: direct_product now.", messages,
+        [calculate_tool(), identifier_tool("get_product_details", "product_id")], enabled=True,
+    )
+    assert json.loads(normalized[0]["function"]["arguments"]) == {"product_id": "direct_product"}
+
+
+@pytest.mark.parametrize("used,expected", [
     ([], "8310926033"),
     (["8310926033"], "6817146515"),
 ])
@@ -569,6 +630,39 @@ def test_runtime_wires_ordered_unused_promised_calculate_redirect(monkeypatch) -
     call = response["choices"][0]["message"]["tool_calls"][0]
     assert call["function"]["name"] == "get_product_details"
     assert json.loads(call["function"]["arguments"]) == {"product_id": "6817146515"}
+
+
+def test_runtime_wires_task_style_related_identifier_redirect(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_PROMISED_CALCULATE_REDIRECT", "1")
+    promise = (
+        "I'll get water bottle (item_id: 8538875209) and desk lamp "
+        "(item_id: 8384507844) details now."
+    )
+    parameters = '<parameter=expression>"1 + 1"</parameter>'
+    generated = service.Generation(
+        f"{promise}<tool_call><function=calculate>{parameters}</function></tool_call>", 2, 1)
+    requested = request(
+        messages=[
+            {"role": "user", "content": "Task: compare the water bottle and desk lamp details."},
+            {"role": "assistant", "content": "", "tool_calls": [
+                raw_call("get_order_details", {"order_id": "order_1"}),
+            ]},
+            {"role": "tool", "tool_call_id": "call_1", "content": json.dumps({"items": [
+                {"item_id": "8538875209", "product_id": "product_water"},
+                {"item_id": "8384507844", "product_id": "product_lamp"},
+            ]})},
+        ],
+        tools=[
+            calculate_tool(),
+            identifier_tool("get_product_details", "product_id"),
+        ],
+        tool_choice="required",
+    )
+    response = service.Runtime(Tokenizer(), lambda _req, _ids: generated).complete(
+        service.validate_request(requested))
+    call = response["choices"][0]["message"]["tool_calls"][0]
+    assert call["function"]["name"] == "get_product_details"
+    assert json.loads(call["function"]["arguments"]) == {"product_id": "product_water"}
 
 
 def test_response_repeat_repair_directs_identifier_tool_use_without_mutation() -> None:

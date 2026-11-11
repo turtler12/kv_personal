@@ -728,6 +728,55 @@ def _content_identifier_values(content: str, field: str) -> list[str]:
     return [quoted or bare.rstrip(".,;") for quoted, bare in pattern.findall(content)]
 
 
+def _content_foreign_identifier_values(content: str, target_field: str) -> list[tuple[str, str]]:
+    pattern = re.compile(
+        r"(?<![\w])([A-Za-z][A-Za-z0-9_]*_id)\s*[:=]\s*"
+        r"(?:['\"]([^'\"]+)['\"]|([A-Za-z0-9][A-Za-z0-9_.:-]*))",
+        re.IGNORECASE,
+    )
+    return [
+        (field, (quoted or bare).rstrip(".,;"))
+        for field, quoted, bare in pattern.findall(content)
+        if field.lower() != target_field.lower()
+    ]
+
+
+def _related_tool_result_identifier_values(
+    messages: Sequence[Mapping[str, Any]], sources: list[tuple[str, str]], target_field: str,
+) -> list[str] | None:
+    objects: list[dict[str, Any]] = []
+
+    def visit(value: Any) -> None:
+        if isinstance(value, dict):
+            objects.append(value)
+            for child in value.values():
+                visit(child)
+        elif isinstance(value, list):
+            for child in value:
+                visit(child)
+
+    for message in messages:
+        if message.get("role") != "tool" or not isinstance(message.get("content"), str):
+            continue
+        try:
+            visit(json.loads(message["content"]))
+        except json.JSONDecodeError:
+            return None
+
+    related = []
+    for source_field, source_value in sources:
+        candidates = {
+            value[target_field]
+            for value in objects
+            if value.get(source_field) == source_value
+            and isinstance(value.get(target_field), str) and value[target_field]
+        }
+        if len(candidates) != 1:
+            return None
+        related.append(next(iter(candidates)))
+    return related
+
+
 def _tool_result_identifier_values(messages: Sequence[Mapping[str, Any]], field: str) -> set[str]:
     values: set[str] = set()
 
@@ -802,8 +851,13 @@ def normalize_promised_calculate_redirect(
     if labeled:
         value = next((candidate for candidate in labeled if candidate not in used), None)
     else:
-        fallback = _tool_result_identifier_values(messages, field) - used
-        value = next(iter(fallback)) if len(fallback) == 1 else None
+        foreign = _content_foreign_identifier_values(content, field)
+        if foreign:
+            related = _related_tool_result_identifier_values(messages, foreign, field)
+            value = next((candidate for candidate in related or [] if candidate not in used), None)
+        else:
+            fallback = _tool_result_identifier_values(messages, field) - used
+            value = next(iter(fallback)) if len(fallback) == 1 else None
     if value is None:
         return calls
     normalized = copy.deepcopy(calls)
