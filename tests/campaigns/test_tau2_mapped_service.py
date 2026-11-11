@@ -423,6 +423,13 @@ def official_one_stop_flight_tool() -> dict:
     return tool
 
 
+def user_details_tool() -> dict:
+    return {"type": "function", "function": {"name": "get_user_details",
+            "description": "Get user details", "parameters": {"type": "object", "properties": {
+                "user_id": {"type": "string"},
+            }, "required": ["user_id"]}}}
+
+
 def confirmed_route_messages(*extra: str) -> list[dict]:
     messages = [
         {"role": "system", "content": "Current time: 2024-05-15T12:00:00Z"},
@@ -731,6 +738,111 @@ def test_narrated_read_redirects_one_undeclared_web_search_to_exact_one_stop_cal
         "origin": "JFK", "destination": "SEA", "date": "2024-05-20",
     }
     assert (calls, tools) == original
+
+
+def test_user_details_history_synthesizes_promised_exact_call_without_mutation() -> None:
+    calls: list[dict] = []
+    messages = [{"role": "user", "content": "My user_id is user-4821. Please check my account."}]
+    tools = [user_details_tool()]
+    original = copy.deepcopy((calls, messages, tools))
+
+    normalized = service.synthesize_user_details_history(
+        calls, "I'll pull your profile now.", messages, tools, enabled=True)
+
+    assert normalized is not calls
+    assert normalized[0]["function"]["name"] == "get_user_details"
+    assert json.loads(normalized[0]["function"]["arguments"]) == {"user_id": "user-4821"}
+    assert (calls, messages, tools) == original
+
+
+@pytest.mark.parametrize(("calls", "content", "messages", "tools"), [
+    ([], "I'll pull your profile now.", [
+        {"role": "user", "content": "user_id: user-1"},
+        {"role": "user", "content": "user_id: user-2"},
+    ], [user_details_tool()]),
+    ([], "I'll pull your profile now.", [
+        {"role": "user", "content": "Please check my account."},
+    ], [user_details_tool()]),
+    ([], "Your profile is ready.", [
+        {"role": "user", "content": "user_id: user-1"},
+    ], [user_details_tool()]),
+    ([raw_call("web_search", {"query": "profile"})], "I'll pull your profile now.", [
+        {"role": "user", "content": "user_id: user-1"},
+    ], [user_details_tool()]),
+    ([], "I'll pull your profile now.", [
+        {"role": "user", "content": "user_id: user-1"},
+    ], []),
+    ([], "I'll pull your profile now.", [
+        {"role": "user", "content": "user_id: user-1"},
+    ], [schema_tool({"user_id": {"type": "integer"}}, "get_user_details")]),
+])
+def test_user_details_history_noops_on_ambiguity_malformed_or_unsafe_inputs(
+    calls, content, messages, tools,
+) -> None:
+    assert service.synthesize_user_details_history(
+        calls, content, messages, tools, enabled=True) is calls
+
+
+def test_user_details_history_defaults_off(monkeypatch) -> None:
+    monkeypatch.delenv("KVT_USER_DETAILS_EXACT_HISTORY", raising=False)
+    calls: list[dict] = []
+    assert service.synthesize_user_details_history(
+        calls, "I'll get your details now.",
+        [{"role": "user", "content": "user_id: user-1"}], [user_details_tool()]) is calls
+
+
+@pytest.mark.parametrize(("calls", "content", "tool_value", "expected_name"), [
+    ([raw_call("web_search", {"query": "direct flights"})],
+     "I'll search for direct flights.", flight_tool(), "search_direct_flight"),
+    ([raw_call("web_search", {"query": "one-stop flights"})],
+     "I'll search for one-stop flights.", official_one_stop_flight_tool(), "search_onestop_flight"),
+    ([], "I'll search the web again for one-stop flights.",
+     official_one_stop_flight_tool(), "search_onestop_flight"),
+])
+def test_web_flight_history_redirects_exact_grounded_search_without_mutation(
+    calls, content, tool_value, expected_name,
+) -> None:
+    messages = repeated_route_date_messages()
+    tools = [tool_value]
+    original = copy.deepcopy((calls, messages, tools))
+
+    normalized = service.normalize_web_flight_history(
+        calls, content, messages, tools, enabled=True)
+
+    assert normalized[0]["function"]["name"] == expected_name
+    assert json.loads(normalized[0]["function"]["arguments"]) == {
+        "origin": "JFK", "destination": "SEA", "date": "2024-05-20",
+    }
+    assert (calls, messages, tools) == original
+
+
+@pytest.mark.parametrize(("calls", "content", "messages", "tools"), [
+    ([raw_call("web_search", {"query": "direct flights"})], "I'll search for direct flights.",
+     repeated_route_date_messages() + [{"role": "user", "content": "Also LAX to SFO on May 21, 2024."}],
+     [flight_tool()]),
+    ([raw_call("web_search", {"query": "direct and one-stop flights"})],
+     "I'll search for direct and one-stop flights.", repeated_route_date_messages(), [flight_tool()]),
+    ([raw_call("web_search", {"query": ["direct flights"]})], "I'll search for direct flights.",
+     repeated_route_date_messages(), [flight_tool()]),
+    ([raw_call("web_search", {"query": "direct flights"}), raw_call("web_search", {"query": "again"})],
+     "I'll search for direct flights.", repeated_route_date_messages(), [flight_tool()]),
+    ([raw_call("lookup", {"id": "x"})], "I'll search for direct flights.",
+     repeated_route_date_messages(), [flight_tool()]),
+    ([], "I'll search the web for direct flights.", repeated_route_date_messages(), []),
+    ([], "I'll search for direct flights.", repeated_route_date_messages(), [flight_tool()]),
+])
+def test_web_flight_history_noops_on_ambiguity_malformed_or_unsafe_inputs(
+    calls, content, messages, tools,
+) -> None:
+    assert service.normalize_web_flight_history(
+        calls, content, messages, tools, enabled=True) is calls
+
+
+def test_web_flight_history_defaults_off(monkeypatch) -> None:
+    monkeypatch.delenv("KVT_WEB_FLIGHT_EXACT_HISTORY", raising=False)
+    calls = [raw_call("web_search", {"query": "direct flights"})]
+    assert service.normalize_web_flight_history(
+        calls, "I'll search for direct flights.", repeated_route_date_messages(), [flight_tool()]) is calls
 
 
 def test_narrated_read_grounds_generic_direct_search_in_exact_reservation_segment() -> None:
@@ -2028,6 +2140,62 @@ def test_runtime_grounds_official_narrated_read_failures(
     assert generations == 1
     assert call["function"]["name"] == expected_name
     assert json.loads(call["function"]["arguments"]) == expected_arguments
+    assert requested == original
+
+
+def test_runtime_synthesizes_promised_user_details_from_exact_history(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_USER_DETAILS_EXACT_HISTORY", "1")
+    requested = service.validate_request(request(
+        messages=[{"role": "user", "content": "My user_id is user-4821. Check my account."}],
+        tools=[user_details_tool()], tool_choice="required"))
+    original = copy.deepcopy(requested)
+    generations = 0
+
+    def generate(_req, _ids):
+        nonlocal generations
+        generations += 1
+        return service.Generation("I'll get your details now.", 5, 7)
+
+    response = service.Runtime(Tokenizer(), generate).complete(requested)
+
+    call = response["choices"][0]["message"]["tool_calls"][0]
+    assert generations == 1
+    assert call["function"]["name"] == "get_user_details"
+    assert json.loads(call["function"]["arguments"]) == {"user_id": "user-4821"}
+    assert requested == original
+
+
+@pytest.mark.parametrize(("phrase", "tool_value", "expected_name"), [
+    ("direct flights", flight_tool(), "search_direct_flight"),
+    ("one-stop flights", official_one_stop_flight_tool(), "search_onestop_flight"),
+])
+def test_runtime_redirects_undeclared_web_search_to_exact_declared_flight_tool(
+    monkeypatch, phrase, tool_value, expected_name,
+) -> None:
+    monkeypatch.setenv("KVT_WEB_FLIGHT_EXACT_HISTORY", "1")
+    monkeypatch.setenv("KVT_TOOL_REPAIR_ATTEMPTS", "1")
+    requested = service.validate_request(request(
+        messages=repeated_route_date_messages(), tools=[tool_value], tool_choice="required"))
+    original = copy.deepcopy(requested)
+    generated = service.Generation(
+        f"I'll search for {phrase}.\n"
+        f"<tool_call><function=web_search><parameter=query>{phrase} JFK SEA</parameter>"
+        "</function></tool_call>", 5, 7)
+    generations = 0
+
+    def generate(_req, _ids):
+        nonlocal generations
+        generations += 1
+        return generated
+
+    response = service.Runtime(Tokenizer(), generate).complete(requested)
+
+    call = response["choices"][0]["message"]["tool_calls"][0]
+    assert generations == 1
+    assert call["function"]["name"] == expected_name
+    assert json.loads(call["function"]["arguments"]) == {
+        "origin": "JFK", "destination": "SEA", "date": "2024-05-20",
+    }
     assert requested == original
 
 

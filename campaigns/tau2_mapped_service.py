@@ -848,6 +848,23 @@ _ORDERED_RESERVATION_RE = re.compile(
     r"\b(first|next)\s+reservation\b",
     re.IGNORECASE,
 )
+_USER_ID_RE = re.compile(
+    r"\buser[ _-]?id\b(?:\s*(?::|=|is)\s*|\s+)[\"']?"
+    r"((?!is\b)[A-Za-z0-9][A-Za-z0-9_-]{2,})[\"']?",
+    re.IGNORECASE,
+)
+_USER_DETAILS_PROMISE_RE = re.compile(
+    r"\b(?:I(?:'ll| will| am going to)|let me)\s+"
+    r"(?:get|check|pull|retrieve|fetch|look up)\s+"
+    r"(?:(?:your|the|that user's)\s+(?:user\s+)?(?:details|profile)|user\s+details|profile)\b",
+    re.IGNORECASE,
+)
+_DIRECT_INTENT_RE = re.compile(r"\b(?:direct|non[- ]?stop)\s+flights?\b", re.IGNORECASE)
+_ONE_STOP_INTENT_RE = re.compile(r"\b(?:one[- ]stop|1[- ]stop)\s+flights?\b", re.IGNORECASE)
+_WEB_SEARCH_INTENT_RE = re.compile(
+    r"\b(?:web[_ ]?search|search(?:ing)?\s+(?:the\s+)?web|search(?:ing)?\s+online)\b",
+    re.IGNORECASE,
+)
 _MONTHS = {month.lower(): number for number, month in enumerate(
     ("January", "February", "March", "April", "May", "June", "July", "August", "September",
      "October", "November", "December"), start=1)}
@@ -1241,6 +1258,114 @@ def normalize_narrated_read_call(
     normalized[0]["function"] = {
         "name": target,
         "arguments": json.dumps(dict(items), ensure_ascii=False, separators=(",", ":")),
+    }
+    return normalized
+
+
+def _exact_string_tool_schema(
+    tools: Sequence[Mapping[str, Any]] | None, name: str, fields: tuple[str, ...],
+) -> bool:
+    matches = [tool.get("function", {}) for tool in tools or ()
+               if tool.get("function", {}).get("name") == name]
+    if len(matches) != 1:
+        return False
+    schema = matches[0].get("parameters")
+    properties = schema.get("properties") if isinstance(schema, dict) else None
+    return (
+        isinstance(schema, dict)
+        and schema.get("type") == "object"
+        and isinstance(properties, dict)
+        and set(properties) == set(fields)
+        and set(schema.get("required", ())) == set(fields)
+        and all(isinstance(properties.get(field), dict)
+                and properties[field].get("type") == "string" for field in fields)
+    )
+
+
+def synthesize_user_details_history(
+    calls: list[dict[str, Any]], content: str | None, messages: Sequence[Mapping[str, Any]],
+    tools: Sequence[Mapping[str, Any]] | None, enabled: bool | None = None,
+) -> list[dict[str, Any]]:
+    """Synthesize one promised user-details read from one exact recent user ID."""
+    if enabled is None:
+        enabled = os.environ.get("KVT_USER_DETAILS_EXACT_HISTORY") == "1"
+    if (not enabled or calls or not isinstance(content, str)
+            or _USER_DETAILS_PROMISE_RE.search(content) is None
+            or not _exact_string_tool_schema(tools, "get_user_details", ("user_id",))):
+        return calls
+    identifiers = {
+        match.group(1)
+        for message in messages[-12:]
+        if message.get("role") == "user" and isinstance(message.get("content"), str)
+        for match in _USER_ID_RE.finditer(message["content"])
+    }
+    if len(identifiers) != 1:
+        return calls
+    user_id = next(iter(identifiers))
+    return [{
+        "id": f"call_{uuid.uuid4().hex[:24]}", "type": "function",
+        "function": {"name": "get_user_details", "arguments": json.dumps(
+            {"user_id": user_id}, ensure_ascii=False, separators=(",", ":"))},
+    }]
+
+
+def _unique_recent_flight_history(
+    messages: Sequence[Mapping[str, Any]],
+) -> tuple[str, str, str] | None:
+    candidates: set[tuple[str, str, str]] = set()
+    for message in messages[-12:]:
+        if message.get("role") not in {"user", "assistant"} or not isinstance(message.get("content"), str):
+            continue
+        for match in _ROUTE_DATE_RE.finditer(message["content"]):
+            date = _flight_date(match.group(3), messages)
+            if date is not None:
+                candidates.add((match.group(1).upper(), match.group(2).upper(), date))
+    return next(iter(candidates)) if len(candidates) == 1 else None
+
+
+def normalize_web_flight_history(
+    calls: list[dict[str, Any]], content: str | None, messages: Sequence[Mapping[str, Any]],
+    tools: Sequence[Mapping[str, Any]] | None, enabled: bool | None = None,
+) -> list[dict[str, Any]]:
+    """Redirect one web-search failure to one exact declared flight search grounded in history."""
+    if enabled is None:
+        enabled = os.environ.get("KVT_WEB_FLIGHT_EXACT_HISTORY") == "1"
+    if not enabled or not isinstance(content, str) or len(calls) > 1:
+        return calls
+
+    intent_text = content
+    if calls:
+        function = calls[0].get("function", {})
+        if function.get("name") != "web_search":
+            return calls
+        try:
+            arguments = json.loads(function["arguments"])
+        except (KeyError, TypeError, json.JSONDecodeError):
+            return calls
+        if not isinstance(arguments, dict) or not isinstance(arguments.get("query"), str):
+            return calls
+        intent_text = f"{content}\n{arguments['query']}"
+    elif _WEB_SEARCH_INTENT_RE.search(content) is None:
+        return calls
+
+    one_stop = _ONE_STOP_INTENT_RE.search(intent_text) is not None
+    direct = _DIRECT_INTENT_RE.search(intent_text) is not None
+    if one_stop == direct:
+        return calls
+    target = "search_onestop_flight" if one_stop else "search_direct_flight"
+    if not _exact_string_tool_schema(tools, target, ("origin", "destination", "date")):
+        return calls
+    route = _unique_recent_flight_history(messages)
+    if route is None:
+        return calls
+    origin, destination, date = route
+    normalized = copy.deepcopy(calls) if calls else [{
+        "id": f"call_{uuid.uuid4().hex[:24]}", "type": "function", "function": {},
+    }]
+    normalized[0]["function"] = {
+        "name": target,
+        "arguments": json.dumps({"origin": origin, "destination": destination, "date": date},
+                                ensure_ascii=False, separators=(",", ":")),
     }
     return normalized
 
@@ -2352,6 +2477,10 @@ class Runtime:
             calls = normalize_undeclared_gui_call(
                 calls, content, request["messages"], request["tools"])
             calls = normalize_narrated_read_call(
+                calls, content, request["messages"], request["tools"])
+            calls = synthesize_user_details_history(
+                calls, content, request["messages"], request["tools"])
+            calls = normalize_web_flight_history(
                 calls, content, request["messages"], request["tools"])
             calls = normalize_confirmed_flight_route(
                 calls, content, request["messages"], request["tools"])
