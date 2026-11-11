@@ -349,6 +349,45 @@ def latest_resolved_tool_call(messages: Sequence[Mapping[str, Any]]) -> tuple[st
     return latest
 
 
+def augment_product_option_completeness(content: str | None, calls: Sequence[Mapping[str, Any]],
+                                        messages: Sequence[Mapping[str, Any]], *,
+                                        enabled: bool | None = None) -> str | None:
+    """Append unmentioned available variants from the exact latest tool-result JSON."""
+    if enabled is None:
+        enabled = os.environ.get("KVT_PRODUCT_OPTION_COMPLETENESS") == "1"
+    if not enabled or calls or not isinstance(content, str):
+        return content
+    latest_result = next((message.get("content") for message in reversed(messages)
+                          if message.get("role") == "tool"), None)
+    if not isinstance(latest_result, str):
+        return content
+    try:
+        product = json.loads(latest_result)
+    except (json.JSONDecodeError, TypeError):
+        return content
+    if not isinstance(product, dict) or not isinstance(product.get("variants"), dict):
+        return content
+    variants = []
+    for variant in product["variants"].values():
+        if not isinstance(variant, dict) or variant.get("available") is not True:
+            continue
+        item_id, options, price = variant.get("item_id"), variant.get("options"), variant.get("price")
+        if (not isinstance(item_id, str) or not item_id or not isinstance(options, dict)
+                or not isinstance(price, (int, float)) or isinstance(price, bool) or not math.isfinite(price)):
+            continue
+        if item_id in content:
+            continue
+        variants.append((item_id, options, price))
+    if not variants:
+        return content
+    lines = ["Available product variants:"]
+    for item_id, options, price in sorted(variants, key=lambda row: row[0]):
+        rendered_options = json.dumps(options, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+        rendered_price = json.dumps(price, ensure_ascii=False, separators=(",", ":"))
+        lines.append(f"- item_id: {item_id}; options: {rendered_options}; price: {rendered_price}")
+    return f"{content.rstrip()}\n\n" + "\n".join(lines)
+
+
 def repeated_declared_tool_call(calls: Sequence[Mapping[str, Any]], allowed: set[str],
                                 previous: tuple[str, str] | None) -> tuple[str, str] | None:
     """Find a newly generated declared call identical to the latest resolved call."""
@@ -888,6 +927,7 @@ class Runtime:
             break
         calls = normalize_string_tool_arguments(calls, request["tools"])
         calls = normalize_history_identifier_prefixes(calls, request["messages"], request["tools"])
+        content = augment_product_option_completeness(content, calls, request["messages"])
         content, calls, cancellation_blocked = guard_airline_cancellation(content, calls, request["messages"])
         choice = request["tool_choice"]
         if calls and choice == "none":

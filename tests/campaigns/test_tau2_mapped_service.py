@@ -617,6 +617,124 @@ def test_runtime_wires_opt_in_schema_string_coercion(monkeypatch) -> None:
     assert validated == original
 
 
+def product_messages(result: object) -> list[dict]:
+    return [
+        {"role": "user", "content": "Show me the lamp"},
+        {"role": "assistant", "content": None, "tool_calls": [{
+            "id": "call_1", "type": "function",
+            "function": {"name": "get_product_details", "arguments": "{\"product_id\":\"lamp\"}"},
+        }]},
+        {"role": "tool", "tool_call_id": "call_1",
+         "content": result if isinstance(result, str) else json.dumps(result)},
+    ]
+
+
+def lamp_product() -> dict:
+    return {"name": "Lamp", "variants": {
+        "usb": {"item_id": "lamp-usb", "options": {"power": "USB", "brightness": "low"},
+                "available": True, "price": 18.5},
+        "battery": {"item_id": "lamp-battery", "options": {"power": "battery", "brightness": "low"},
+                    "available": True, "price": 20},
+        "unavailable": {"item_id": "lamp-solar", "options": {"power": "solar"},
+                        "available": False, "price": 17},
+    }}
+
+
+def test_product_option_completeness_is_opt_in_and_immutable(monkeypatch) -> None:
+    monkeypatch.delenv("KVT_PRODUCT_OPTION_COMPLETENESS", raising=False)
+    messages = product_messages(lamp_product())
+    original = copy.deepcopy(messages)
+
+    assert service.augment_product_option_completeness("The lamp is available.", [], messages) == \
+        "The lamp is available."
+    assert service.augment_product_option_completeness("The lamp is available.", [], messages, enabled=True) == (
+        "The lamp is available.\n\nAvailable product variants:\n"
+        "- item_id: lamp-battery; options: {\"brightness\":\"low\",\"power\":\"battery\"}; price: 20\n"
+        "- item_id: lamp-usb; options: {\"brightness\":\"low\",\"power\":\"USB\"}; price: 18.5"
+    )
+    assert messages == original
+
+
+@pytest.mark.parametrize("result", ["not json", [], {}, {"variants": []}, {"variants": {"bad": None}}])
+def test_product_option_completeness_skips_malformed_or_absent_variants(result) -> None:
+    content = "The lamp is available."
+    assert service.augment_product_option_completeness(
+        content, [], product_messages(result), enabled=True) == content
+
+
+def test_product_option_completeness_excludes_unavailable_mentioned_and_malformed_variants() -> None:
+    product = lamp_product()
+    product["variants"]["missing-price"] = {
+        "item_id": "lamp-wired", "options": {"power": "wired"}, "available": True,
+    }
+    content = "The lamp-usb option is available."
+    augmented = service.augment_product_option_completeness(
+        content, [], product_messages(product), enabled=True)
+
+    assert "lamp-battery" in augmented
+    assert augmented.count("lamp-usb") == 1
+    assert "lamp-solar" not in augmented
+    assert "lamp-wired" not in augmented
+
+
+def test_product_option_completeness_skips_when_all_available_ids_are_mentioned() -> None:
+    content = "Choose lamp-battery or lamp-usb."
+    assert service.augment_product_option_completeness(
+        content, [], product_messages(lamp_product()), enabled=True) == content
+
+
+def test_product_option_completeness_does_not_alter_tool_call_responses() -> None:
+    calls = [{"id": "call_2", "type": "function",
+              "function": {"name": "lookup", "arguments": "{}"}}]
+    original = copy.deepcopy(calls)
+    content = "I will look that up."
+    assert service.augment_product_option_completeness(
+        content, calls, product_messages(lamp_product()), enabled=True) == content
+    assert calls == original
+
+
+def test_runtime_wires_opt_in_product_option_completeness_after_generation(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_PRODUCT_OPTION_COMPLETENESS", "1")
+    requested = request(messages=product_messages(lamp_product()), tools=[tool("get_product_details")])
+    validated = service.validate_request(requested)
+    original = copy.deepcopy(validated)
+
+    response = service.Runtime(Tokenizer(), lambda _req, _ids: service.Generation(
+        "The lamp-usb variant costs $18.50.", 4, 6)).complete(validated)
+
+    message = response["choices"][0]["message"]
+    assert message["content"] == (
+        "The lamp-usb variant costs $18.50.\n\nAvailable product variants:\n"
+        "- item_id: lamp-battery; options: {\"brightness\":\"low\",\"power\":\"battery\"}; price: 20"
+    )
+    assert "tool_calls" not in message
+    assert validated == original
+
+
+def test_runtime_product_option_completeness_defaults_off(monkeypatch) -> None:
+    monkeypatch.delenv("KVT_PRODUCT_OPTION_COMPLETENESS", raising=False)
+    requested = service.validate_request(request(
+        messages=product_messages(lamp_product()), tools=[tool("get_product_details")]))
+
+    response = service.Runtime(Tokenizer(), lambda _req, _ids: service.Generation(
+        "The lamp-usb variant costs $18.50.", 4, 6)).complete(requested)
+
+    assert response["choices"][0]["message"]["content"] == "The lamp-usb variant costs $18.50."
+
+
+def test_runtime_product_option_completeness_is_noop_for_tool_calls(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_PRODUCT_OPTION_COMPLETENESS", "1")
+    requested = service.validate_request(request(
+        messages=product_messages(lamp_product()), tools=[tool("get_product_details")]))
+    generated = call_generation("get_product_details", {"id": "another-lamp"})
+
+    response = service.Runtime(Tokenizer(), lambda _req, _ids: generated).complete(requested)
+
+    message = response["choices"][0]["message"]
+    assert message["content"] is None
+    assert json.loads(message["tool_calls"][0]["function"]["arguments"]) == {"id": "another-lamp"}
+
+
 def generation(name: str, prompt_tokens: int = 2, completion_tokens: int = 1) -> service.Generation:
     return service.Generation(f"<tool_call><function={name}></function></tool_call>",
                               prompt_tokens, completion_tokens)
