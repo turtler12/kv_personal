@@ -498,6 +498,51 @@ def test_content_identifier_values_requires_explicit_hash_for_display_label() ->
         "Let me check the orders to find the item.", "order_id") == []
 
 
+def test_promised_calculate_redirect_resolves_foreign_relation_among_distinct_schemas() -> None:
+    messages = [{"role": "tool", "content": json.dumps({"items": [
+        {"item_id": "8538875209", "product_id": "product_water"},
+        {"item_id": "8384507844", "product_id": "product_lamp"},
+    ]})}]
+    tools = [
+        calculate_tool(),
+        identifier_tool("get_user_details", "user_id"),
+        identifier_tool("get_order_details", "order_id"),
+        identifier_tool("get_product_details", "product_id"),
+    ]
+    normalized = service.normalize_promised_calculate_redirect(
+        [raw_call("calculate", {"expression": "1 + 1"})],
+        "Let me inspect item_id: 8538875209 now.", messages, tools, enabled=True)
+    assert normalized[0]["function"]["name"] == "get_product_details"
+    assert json.loads(normalized[0]["function"]["arguments"]) == {
+        "product_id": "product_water",
+    }
+
+
+def test_promised_calculate_redirect_uses_entity_mention_with_ordered_history_ids() -> None:
+    messages = [{"role": "tool", "content": json.dumps({"orders": [
+        {"order_id": "W6390527"},
+        {"order_id": "W7800651"},
+        {"order_id": "W8065207"},
+    ]})}]
+    tools = [
+        calculate_tool(),
+        identifier_tool("get_user_details", "user_id"),
+        identifier_tool("get_order_details", "order_id"),
+        identifier_tool("get_product_details", "product_id"),
+    ]
+    first = service.normalize_promised_calculate_redirect(
+        [raw_call("calculate", {"expression": "1 + 1"})],
+        "Let me check the orders in your account now.", messages, tools, enabled=True)
+    assert first[0]["function"]["name"] == "get_order_details"
+    assert json.loads(first[0]["function"]["arguments"]) == {"order_id": "W6390527"}
+
+    messages.append({"role": "assistant", "content": "", "tool_calls": [first[0]]})
+    second = service.normalize_promised_calculate_redirect(
+        [raw_call("calculate", {"expression": "1 + 1"})],
+        "Let me check the orders in your account now.", messages, tools, enabled=True)
+    assert json.loads(second[0]["function"]["arguments"]) == {"order_id": "W7800651"}
+
+
 def test_promised_calculate_redirect_falls_back_to_exact_tool_result_key() -> None:
     messages = [{"role": "tool", "content": '{"order_id":"order_123","status":"pending"}'}]
     normalized = service.normalize_promised_calculate_redirect(

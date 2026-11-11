@@ -785,14 +785,16 @@ def _related_tool_result_identifier_values(
     return related
 
 
-def _tool_result_identifier_values(messages: Sequence[Mapping[str, Any]], field: str) -> set[str]:
-    values: set[str] = set()
+def _ordered_tool_result_identifier_values(
+    messages: Sequence[Mapping[str, Any]], field: str,
+) -> list[str]:
+    values: list[str] = []
 
     def visit(value: Any) -> None:
         if isinstance(value, dict):
             candidate = value.get(field)
-            if isinstance(candidate, str) and candidate:
-                values.add(candidate)
+            if isinstance(candidate, str) and candidate and candidate not in values:
+                values.append(candidate)
             for child in value.values():
                 visit(child)
         elif isinstance(value, list):
@@ -807,6 +809,17 @@ def _tool_result_identifier_values(messages: Sequence[Mapping[str, Any]], field:
         except json.JSONDecodeError:
             continue
     return values
+
+
+def _tool_result_identifier_values(messages: Sequence[Mapping[str, Any]], field: str) -> set[str]:
+    return set(_ordered_tool_result_identifier_values(messages, field))
+
+
+def _content_mentions_identifier_entity(content: str, field: str) -> bool:
+    if not field.endswith("_id"):
+        return False
+    label = re.escape(field[:-3].replace("_", " "))
+    return re.search(rf"(?<![\w]){label}s?(?![\w])", content, re.IGNORECASE) is not None
 
 
 def _used_tool_identifiers(messages: Sequence[Mapping[str, Any]], tool_name: str, field: str) -> set[str]:
@@ -863,17 +876,47 @@ def normalize_promised_calculate_redirect(
         used = _used_tool_identifiers(messages, target, field)
         value = next((candidate for candidate in labeled if candidate not in used), None)
     else:
-        if len(schemas) != 1:
+        relation_matches: list[tuple[str, str, list[str]]] = []
+        saw_foreign_identifier = False
+        for candidate_target, candidate_field in schemas:
+            foreign = _content_foreign_identifier_values(content, candidate_field)
+            if not foreign:
+                continue
+            saw_foreign_identifier = True
+            related = _related_tool_result_identifier_values(
+                messages, foreign, candidate_field)
+            used = _used_tool_identifiers(messages, candidate_target, candidate_field)
+            available = [candidate for candidate in related or [] if candidate not in used]
+            if available:
+                relation_matches.append((candidate_target, candidate_field, available))
+        if relation_matches:
+            if len(relation_matches) != 1:
+                return calls
+            target, field, available = relation_matches[0]
+            value = available[0]
+        elif saw_foreign_identifier:
             return calls
-        target, field = schemas[0]
-        used = _used_tool_identifiers(messages, target, field)
-        foreign = _content_foreign_identifier_values(content, field)
-        if foreign:
-            related = _related_tool_result_identifier_values(messages, foreign, field)
-            value = next((candidate for candidate in related or [] if candidate not in used), None)
         else:
-            fallback = _tool_result_identifier_values(messages, field) - used
-            value = next(iter(fallback)) if len(fallback) == 1 else None
+            entity_matches = [
+                (candidate_target, candidate_field)
+                for candidate_target, candidate_field in schemas
+                if _content_mentions_identifier_entity(content, candidate_field)
+            ]
+            if len(entity_matches) == 1 and len(schemas) > 1:
+                target, field = entity_matches[0]
+                used = _used_tool_identifiers(messages, target, field)
+                value = next((
+                    candidate
+                    for candidate in _ordered_tool_result_identifier_values(messages, field)
+                    if candidate not in used
+                ), None)
+            elif len(schemas) == 1:
+                target, field = schemas[0]
+                used = _used_tool_identifiers(messages, target, field)
+                fallback = _tool_result_identifier_values(messages, field) - used
+                value = next(iter(fallback)) if len(fallback) == 1 else None
+            else:
+                return calls
     if value is None:
         return calls
     normalized = copy.deepcopy(calls)
