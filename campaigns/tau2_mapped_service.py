@@ -816,10 +816,36 @@ _ROUTE_DATE_RE = re.compile(
     r"([A-Z][a-z]+\s+\d{1,2}(?:,?\s+\d{4})?|\d{4}-\d{2}-\d{2})\b",
     re.IGNORECASE,
 )
+_AIRPORT_CODE_RE = re.compile(r"\b[A-Z]{3}\b")
+_CONFIRM_ROUTE_CUE_RE = re.compile(
+    r"\b(?:confirm(?:ed|ing)?|yes|correct|prefer(?:red)?|choose|chose|use|want)\b",
+    re.IGNORECASE,
+)
+_ORIGIN_CUE_RE = re.compile(r"\b(?:origin|depart(?:ing|ure)?|from|airport)\b", re.IGNORECASE)
+_DESTINATION_CUE_RE = re.compile(r"\b(?:destination|arriv(?:e|ing|al)|to)\b", re.IGNORECASE)
+
+# Deliberately small, explicit metro groups. Unknown airport codes only match themselves.
+_AIRPORT_METROS = {
+    "EWR": "NYC", "JFK": "NYC", "LGA": "NYC",
+    "BWI": "WAS", "DCA": "WAS", "IAD": "WAS",
+    "MDW": "CHI", "ORD": "CHI",
+    "DAL": "DFW", "DFW": "DFW",
+    "HOU": "HOU", "IAH": "HOU",
+    "LAX": "LAX", "BUR": "LAX", "LGB": "LAX", "ONT": "LAX", "SNA": "LAX",
+    "OAK": "SFO", "SFO": "SFO", "SJC": "SFO",
+}
 _NARRATED_RESERVATION_RE = re.compile(
     r"\b(?:let me|I(?:'ll| will| am going to))\s+"
     r"(?:retrieve|get|fetch|look up|check)\s+(?:the\s+)?reservation details\s+"
     r"(?:for|of)\s+(?:reservation\s+)?([A-Z0-9][A-Z0-9-]*)\b",
+    re.IGNORECASE,
+)
+_RESERVATION_REVIEW_RE = re.compile(
+    r"\b(?:check|look at|look through|review)\b.{0,80}\breservations?\b",
+    re.IGNORECASE | re.DOTALL,
+)
+_ORDERED_RESERVATION_RE = re.compile(
+    r"\b(first|next)\s+reservation\b",
     re.IGNORECASE,
 )
 _MONTHS = {month.lower(): number for number, month in enumerate(
@@ -864,6 +890,165 @@ def _unique_history_route_date(origin: str, destination: str,
             if date is not None:
                 candidates.add(date)
     return next(iter(candidates)) if len(candidates) == 1 else None
+
+
+def _airport_metro(code: str) -> str:
+    return _AIRPORT_METROS.get(code, code)
+
+
+def _confirmed_user_route(messages: Sequence[Mapping[str, Any]]) -> tuple[str, str] | None:
+    """Return one recent explicit user-confirmed airport pair unless later text changes it."""
+    users = [message["content"] for message in messages[-16:]
+             if message.get("role") == "user" and isinstance(message.get("content"), str)]
+    candidates: list[tuple[int, tuple[str, str]]] = []
+    for index, text in enumerate(users):
+        if _CONFIRM_ROUTE_CUE_RE.search(text) is None:
+            continue
+        codes = [code.upper() for code in _AIRPORT_CODE_RE.findall(text)]
+        if len(codes) != 2 or codes[0] == codes[1]:
+            continue
+        route = re.search(r"\b([A-Z]{3})\s+to\s+([A-Z]{3})\b", text, re.IGNORECASE)
+        if route is not None:
+            pair = (route.group(1).upper(), route.group(2).upper())
+        else:
+            first = text.upper().find(codes[0])
+            second = text.upper().find(codes[1], first + 3)
+            first_context = text[max(0, first - 32):first + 40]
+            second_context = text[max(0, second - 32):second + 40]
+            if (_ORIGIN_CUE_RE.search(first_context) is None
+                    or _DESTINATION_CUE_RE.search(second_context) is None):
+                continue
+            pair = (codes[0], codes[1])
+        candidates.append((index, pair))
+    pairs = {pair for _, pair in candidates}
+    if len(pairs) != 1:
+        return None
+    confirmed_at, pair = candidates[-1]
+    for text in users[confirmed_at + 1:]:
+        later_codes = {code.upper() for code in _AIRPORT_CODE_RE.findall(text)}
+        if later_codes - set(pair):
+            return None
+    return pair
+
+
+def normalize_confirmed_flight_route(
+    calls: list[dict[str, Any]], content: str | None,
+    messages: Sequence[Mapping[str, Any]], tools: Sequence[Mapping[str, Any]] | None,
+    enabled: bool | None = None,
+) -> list[dict[str, Any]]:
+    """Correct same-city flight searches to one explicit user-confirmed airport pair."""
+    if enabled is None:
+        enabled = os.environ.get("KVT_CONFIRMED_ROUTE_NORMALIZATION") == "1"
+    if not enabled or content is None:
+        return calls
+    declared = {tool.get("function", {}).get("name") for tool in tools or []}
+    flight_names = {"search_direct_flight", "search_onestop_flight"}
+    confirmed = _confirmed_user_route(messages)
+    if confirmed is None:
+        return calls
+    content_routes = []
+    for match in _ROUTE_DATE_RE.finditer(content):
+        date = _flight_date(match.group(3), messages)
+        if date is not None:
+            content_routes.append((match.group(1).upper(), match.group(2).upper(), date))
+    if len(content_routes) != 1:
+        return calls
+    narrated_origin, narrated_destination, narrated_date = content_routes[0]
+    if ((_airport_metro(narrated_origin), _airport_metro(narrated_destination))
+            != (_airport_metro(confirmed[0]), _airport_metro(confirmed[1]))):
+        return calls
+    history_date = _unique_history_route_date(confirmed[0], confirmed[1], messages)
+    if history_date != narrated_date:
+        return calls
+    normalized = copy.deepcopy(calls)
+    changed = False
+    for call in normalized:
+        function = call.get("function", {})
+        name = function.get("name")
+        if name not in flight_names or name not in declared:
+            continue
+        try:
+            arguments = json.loads(function.get("arguments", ""))
+        except (TypeError, json.JSONDecodeError):
+            continue
+        if (not isinstance(arguments, dict) or arguments.get("date") != narrated_date
+                or not isinstance(arguments.get("origin"), str)
+                or not isinstance(arguments.get("destination"), str)
+                or (_airport_metro(arguments["origin"].upper()),
+                    _airport_metro(arguments["destination"].upper()))
+                != (_airport_metro(confirmed[0]), _airport_metro(confirmed[1]))):
+            continue
+        arguments["origin"], arguments["destination"] = confirmed
+        function["arguments"] = json.dumps(arguments, ensure_ascii=False, separators=(",", ":"))
+        changed = True
+    return normalized if changed else calls
+
+
+def _latest_user_reservations(messages: Sequence[Mapping[str, Any]]) -> list[str] | None:
+    """Return the latest exactly paired user reservation list, rejecting malformed latest calls."""
+    for index in range(len(messages) - 1, -1, -1):
+        message = messages[index]
+        calls = message.get("tool_calls") if message.get("role") == "assistant" else None
+        if not isinstance(calls, list) or len(calls) != 1:
+            continue
+        call = calls[0]
+        function = call.get("function", {}) if isinstance(call, dict) else {}
+        if function.get("name") != "get_user_details":
+            continue
+        if index + 1 >= len(messages) or not isinstance(call.get("id"), str):
+            return None
+        result_message = messages[index + 1]
+        if (result_message.get("role") != "tool"
+                or (result_message.get("tool_call_id") is not None
+                    and result_message.get("tool_call_id") != call["id"])
+                or not isinstance(result_message.get("content"), str)):
+            return None
+        try:
+            result = json.loads(result_message["content"])
+        except json.JSONDecodeError:
+            return None
+        reservations = result.get("reservations") if isinstance(result, dict) else None
+        if (not isinstance(reservations, list) or not reservations
+                or any(not isinstance(item, str) or not item for item in reservations)
+                or len(set(reservations)) != len(reservations)):
+            return None
+        return reservations
+    return None
+
+
+def _used_reservation_ids(messages: Sequence[Mapping[str, Any]]) -> set[str]:
+    """Return reservation IDs proven used by exact matching detail calls and results."""
+    used: set[str] = set()
+    for arguments, result in _paired_tool_exchanges(messages, "get_reservation_details"):
+        identifier = arguments.get("reservation_id")
+        if (isinstance(identifier, str) and isinstance(result, dict)
+                and result.get("reservation_id") == identifier):
+            used.add(identifier)
+    return used
+
+
+def _narrated_history_reservation(content: str, messages: Sequence[Mapping[str, Any]]) -> str | None:
+    """Ground one narrated reservation read in the latest exact ordered user list."""
+    reservations = _latest_user_reservations(messages)
+    if reservations is None:
+        return None
+
+    named = [identifier for identifier in reservations
+             if re.search(rf"(?<![A-Z0-9-]){re.escape(identifier)}(?![A-Z0-9-])",
+                          content, re.IGNORECASE)]
+    if _RESERVATION_REVIEW_RE.search(content) is not None and len(named) == 1:
+        return named[0]
+
+    order_matches = _ORDERED_RESERVATION_RE.findall(content)
+    if len(order_matches) != 1 or named:
+        return None
+    used = _used_reservation_ids(messages)
+    unused = [identifier for identifier in reservations if identifier not in used]
+    if not unused:
+        return None
+    if order_matches[0].lower() == "first":
+        return unused[0] if not used else None
+    return unused[0] if used else None
 
 
 def _exact_reservation_flight_routes(messages: Sequence[Mapping[str, Any]]) -> set[tuple[str, str, str]]:
@@ -974,6 +1159,9 @@ def normalize_narrated_read_call(
     if "get_reservation_details" in declared:
         for match in _NARRATED_RESERVATION_RE.finditer(content):
             candidates.add(("get_reservation_details", (("reservation_id", match.group(1).upper()),)))
+        history_reservation = _narrated_history_reservation(content, messages)
+        if history_reservation is not None:
+            candidates.add(("get_reservation_details", (("reservation_id", history_reservation),)))
     if "search_direct_flight" in declared:
         for match in _NARRATED_DIRECT_FLIGHT_RE.finditer(content):
             date = _flight_date(match.group(3), messages)
@@ -1576,6 +1764,28 @@ _TOTAL_LINE_RE = re.compile(
     r"\btotal(?:\s+(?:cost|price|amount))?\s*(?:is|:|=)?([^\n]*)", re.IGNORECASE)
 _DOLLAR_AMOUNT_RE = re.compile(r"\$\s*(\d+(?:\.\d{1,2})?)\b")
 _PAYMENT_CONFIRM_RE = re.compile(r"\b(?:book|confirm|correct|proceed|go\s+ahead|use)\b", re.IGNORECASE)
+_IMMEDIATE_BOOKING_RE = re.compile(
+    r"\b(?:i(?:'|’)ll|i\s+will|let\s+me)\s+(?:now\s+)?proceed\s+with\s+(?:the\s+)?booking\b",
+    re.IGNORECASE,
+)
+_USER_BOOKING_CONFIRM_RE = re.compile(
+    r"\b(?:yes|confirmed?|correct|proceed|go\s+ahead|book\s+it|please\s+book)\b", re.IGNORECASE)
+_BOOKING_SUMMARY_PATTERNS = {
+    "route": re.compile(r"(?im)^\s*[-*•]\s*route\s*:\s*([A-Z]{3})\s+(?:to|→|->)\s+([A-Z]{3})\s*$"),
+    "flights": re.compile(
+        r"(?im)^\s*[-*•]\s*flights?\s*:\s*([A-Z0-9]{2,10})\s+(?:and|,|→|->)\s+([A-Z0-9]{2,10})\s*$"),
+    "passenger": re.compile(
+        r"(?im)^\s*[-*•]\s*passenger\s*:\s*([A-Za-z][A-Za-z .'-]*?)\s+"
+        r"(?:\(|,\s*)DOB\s*:\s*(\d{4}-\d{2}-\d{2})\)?\s*$"),
+    "cabin": re.compile(r"(?im)^\s*[-*•]\s*cabin\s*:\s*(basic_economy|economy|business)\s*$"),
+    "bags": re.compile(
+        r"(?im)^\s*[-*•]\s*bags?\s*:\s*(\d+)\s+total\s*,\s*(\d+)\s+non[- ]free\s*$"),
+    "insurance": re.compile(r"(?im)^\s*[-*•]\s*insurance\s*:\s*(yes|no)\s*$"),
+    "payment": re.compile(
+        r"(?im)^\s*[-*•]\s*payment\s*:\s*([a-z]+_[A-Za-z0-9_-]+)\s*(?:,|\(|-)\s*"
+        r"\$\s*(\d+(?:\.\d{1,2})?)\)?\s*$"),
+    "total": re.compile(r"(?im)^\s*[-*•]\s*total\s*:\s*\$\s*(\d+(?:\.\d{1,2})?)\s*$"),
+}
 
 
 def _booking_tool_schema(tools: Sequence[Mapping[str, Any]] | None) -> bool:
@@ -1769,6 +1979,136 @@ def normalize_book_reservation_history(
             function["arguments"] = json.dumps(arguments, ensure_ascii=False, separators=(",", ":"))
             changed = True
     return normalized if changed else calls
+
+
+def _confirmed_booking_summary(content: str | None) -> dict[str, tuple[str, ...]] | None:
+    if not isinstance(content, str) or _IMMEDIATE_BOOKING_RE.search(content) is None:
+        return None
+    summary: dict[str, tuple[str, ...]] = {}
+    for name, pattern in _BOOKING_SUMMARY_PATTERNS.items():
+        matches = pattern.findall(content)
+        if len(matches) != 1:
+            return None
+        value = matches[0]
+        summary[name] = value if isinstance(value, tuple) else (value,)
+    return summary
+
+
+def _profile_passengers(result: Mapping[str, Any]) -> list[dict[str, str]]:
+    candidates: list[dict[str, str]] = []
+    name = result.get("name")
+    if isinstance(name, dict):
+        candidates.append({"first_name": name.get("first_name"), "last_name": name.get("last_name"),
+                           "dob": result.get("dob")})
+    saved = result.get("saved_passengers")
+    if isinstance(saved, list):
+        candidates.extend(item for item in saved if isinstance(item, dict))
+    return [candidate for candidate in candidates
+            if all(isinstance(candidate.get(key), str) for key in ("first_name", "last_name", "dob"))]
+
+
+def _named_history_call_count(messages: Sequence[Mapping[str, Any]], name: str) -> int:
+    return sum(
+        1 for message in messages for call in (
+            message.get("tool_calls") if message.get("role") == "assistant"
+            and isinstance(message.get("tool_calls"), list) else ())
+        if isinstance(call, dict) and call.get("function", {}).get("name") == name
+    )
+
+
+def synthesize_confirmed_book_reservation(
+    calls: list[dict[str, Any]], content: str | None, messages: Sequence[Mapping[str, Any]],
+    tools: list[dict[str, Any]] | None, enabled: bool | None = None,
+) -> list[dict[str, Any]]:
+    """Synthesize one fully grounded booking call from an explicit confirmed summary."""
+    if enabled is None:
+        enabled = os.environ.get("KVT_CONFIRMED_BOOK_RESERVATION_SYNTHESIS") == "1"
+    if not enabled or calls or not _booking_tool_schema(tools):
+        return calls
+    summary = _confirmed_booking_summary(content)
+    latest_user = next((message.get("content") for message in reversed(messages)
+                        if message.get("role") == "user" and isinstance(message.get("content"), str)), None)
+    if summary is None or latest_user is None or _USER_BOOKING_CONFIRM_RE.search(latest_user) is None:
+        return calls
+
+    user_exchanges = _paired_tool_exchanges(messages, "get_user_details")
+    search_exchanges = _paired_tool_exchanges(messages, "search_onestop_flight")
+    if (len(user_exchanges) != 1 or not search_exchanges
+            or _named_history_call_count(messages, "get_user_details") != 1
+            or _named_history_call_count(messages, "search_onestop_flight") != len(search_exchanges)):
+        return calls
+    user_arguments, user_result = user_exchanges[0]
+    search_arguments, search_result = search_exchanges[-1]
+    if not isinstance(user_result, dict) or not isinstance(search_result, list):
+        return calls
+    user_id = user_arguments.get("user_id")
+    if not isinstance(user_id, str) or user_result.get("user_id") != user_id:
+        return calls
+
+    origin, destination = summary["route"]
+    flight_numbers = list(summary["flights"])
+    if search_arguments.get("origin") != origin or search_arguments.get("destination") != destination:
+        return calls
+    itineraries = [item for item in search_result if isinstance(item, list) and len(item) == 2
+                   and all(isinstance(flight, dict) for flight in item)
+                   and [flight.get("flight_number") for flight in item] == flight_numbers]
+    if len(itineraries) != 1:
+        return calls
+    itinerary = itineraries[0]
+    flights: list[dict[str, str]] = []
+    cabin = summary["cabin"][0]
+    base_total = 0.0
+    for flight in itinerary:
+        date = flight.get("date", search_arguments.get("date"))
+        prices = flight.get("prices")
+        price = prices.get(cabin) if isinstance(prices, dict) else None
+        if (not isinstance(date, str) or re.fullmatch(r"\d{4}-\d{2}-\d{2}", date) is None
+                or not isinstance(price, (int, float)) or isinstance(price, bool) or not math.isfinite(price)):
+            return calls
+        flights.append({"flight_number": flight["flight_number"], "date": date})
+        base_total += float(price)
+
+    passenger_name, passenger_dob = summary["passenger"]
+    passenger_matches = [passenger for passenger in _profile_passengers(user_result)
+                         if f"{passenger['first_name']} {passenger['last_name']}" == passenger_name
+                         and passenger["dob"] == passenger_dob]
+    if len(passenger_matches) != 1:
+        return calls
+    passenger = passenger_matches[0]
+
+    payment_id, payment_text = summary["payment"]
+    payment_methods = user_result.get("payment_methods")
+    payment_matches = [value for key, value in payment_methods.items()
+                       if key == payment_id and isinstance(value, dict) and value.get("id") == payment_id] \
+        if isinstance(payment_methods, dict) else []
+    if len(payment_matches) != 1:
+        return calls
+    total_baggages, nonfree_baggages = map(int, summary["bags"])
+    if nonfree_baggages > total_baggages:
+        return calls
+    insurance = summary["insurance"][0]
+    expected_total = base_total + 50 * nonfree_baggages + (30 if insurance == "yes" else 0)
+    payment_amount = float(payment_text)
+    total_amount = float(summary["total"][0])
+    if not math.isclose(payment_amount, total_amount) or not math.isclose(total_amount, expected_total):
+        return calls
+    amount: int | float = int(total_amount) if total_amount.is_integer() else total_amount
+
+    arguments: dict[str, Any] = {
+        "user_id": user_id, "origin": origin, "destination": destination, "flight_type": "one_way",
+        "cabin": cabin, "flights": flights, "passengers": [passenger],
+        "payment_methods": [{"payment_id": payment_id, "amount": amount}],
+        "total_baggages": total_baggages, "nonfree_baggages": nonfree_baggages, "insurance": insurance,
+    }
+    schema = next(tool["function"]["parameters"] for tool in tools or ()
+                  if tool.get("function", {}).get("name") == "book_reservation")
+    required = schema.get("required", []) if isinstance(schema, dict) else []
+    if not isinstance(required, list) or any(field not in arguments for field in required):
+        return calls
+    return [{"id": f"call_{uuid.uuid4().hex}", "type": "function", "function": {
+        "name": "book_reservation",
+        "arguments": json.dumps(arguments, ensure_ascii=False, separators=(",", ":")),
+    }}]
 
 
 _DATETIME_RE = re.compile(r"\b\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?\b")
@@ -2013,6 +2353,8 @@ class Runtime:
                 calls, content, request["messages"], request["tools"])
             calls = normalize_narrated_read_call(
                 calls, content, request["messages"], request["tools"])
+            calls = normalize_confirmed_flight_route(
+                calls, content, request["messages"], request["tools"])
             undeclared = {call["function"]["name"] for call in calls} - allowed
             repeated = repeated_declared_tool_call(calls, allowed, previous_resolved)
             if undeclared and remaining_repairs:
@@ -2041,6 +2383,8 @@ class Runtime:
         calls = normalize_string_tool_arguments(calls, request["tools"])
         calls = normalize_history_identifier_prefixes(calls, request["messages"], request["tools"])
         calls = normalize_book_reservation_history(
+            calls, content, request["messages"], request["tools"])
+        calls = synthesize_confirmed_book_reservation(
             calls, content, request["messages"], request["tools"])
         content = augment_product_option_completeness(content, calls, request["messages"])
         content, calls, cancellation_blocked = guard_airline_cancellation(content, calls, request["messages"])

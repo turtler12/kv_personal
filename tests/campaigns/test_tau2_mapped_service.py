@@ -416,6 +416,75 @@ def one_stop_flight_tool() -> dict:
     return tool
 
 
+def official_one_stop_flight_tool() -> dict:
+    tool = copy.deepcopy(flight_tool())
+    tool["function"]["name"] = "search_onestop_flight"
+    tool["function"]["description"] = "Search one-stop flights"
+    return tool
+
+
+def confirmed_route_messages(*extra: str) -> list[dict]:
+    messages = [
+        {"role": "system", "content": "Current time: 2024-05-15T12:00:00Z"},
+        {"role": "user", "content": "I need a flight from JFK to SEA on May 20, 2024."},
+        {"role": "assistant", "content": "JFK is a New York airport and SEA serves Seattle."},
+        {"role": "user", "content": "Yes, JFK is my preferred New York origin airport and SEA is my destination."},
+    ]
+    messages.extend({"role": "user", "content": text} for text in extra)
+    return messages
+
+
+@pytest.mark.parametrize(("name", "tool"), [
+    ("search_direct_flight", flight_tool()),
+    ("search_onestop_flight", official_one_stop_flight_tool()),
+])
+def test_confirmed_route_normalizes_same_city_declared_search_without_mutation(name, tool) -> None:
+    calls = [raw_call(name, {"origin": "EWR", "destination": "SEA", "date": "2024-05-20"})]
+    messages = confirmed_route_messages()
+    tools = [tool]
+    original = copy.deepcopy((calls, messages, tools))
+
+    normalized = service.normalize_confirmed_flight_route(
+        calls, "Searching EWR to SEA on May 20, 2024.", messages, tools, enabled=True)
+
+    assert normalized is not calls
+    assert normalized[0]["function"]["name"] == name
+    assert json.loads(normalized[0]["function"]["arguments"]) == {
+        "origin": "JFK", "destination": "SEA", "date": "2024-05-20",
+    }
+    assert (calls, messages, tools) == original
+
+
+@pytest.mark.parametrize(("messages", "content"), [
+    (confirmed_route_messages("Actually, use LGA instead of JFK."),
+     "Searching EWR to SEA on May 20, 2024."),
+    (confirmed_route_messages("Yes, JFK to SEA, though LGA to SEA could also work."),
+     "Searching EWR to SEA on May 20, 2024."),
+    ([{"role": "system", "content": "Current time: 2024-05-15T12:00:00Z"},
+      {"role": "user", "content": "I need a flight from JFK to SEA on May 20, 2024."}],
+     "Searching EWR to SEA on May 20, 2024."),
+    (confirmed_route_messages(), "Searching EWR to LAX on May 20, 2024."),
+])
+def test_confirmed_route_refuses_changes_ambiguity_missing_confirmation_and_unrelated_routes(
+    messages, content,
+) -> None:
+    calls = [raw_call("search_direct_flight", {
+        "origin": "EWR", "destination": "SEA", "date": "2024-05-20",
+    })]
+    assert service.normalize_confirmed_flight_route(
+        calls, content, messages, [flight_tool()], enabled=True) is calls
+
+
+def test_confirmed_route_normalization_defaults_off(monkeypatch) -> None:
+    monkeypatch.delenv("KVT_CONFIRMED_ROUTE_NORMALIZATION", raising=False)
+    calls = [raw_call("search_direct_flight", {
+        "origin": "EWR", "destination": "SEA", "date": "2024-05-20",
+    })]
+    assert service.normalize_confirmed_flight_route(
+        calls, "Searching EWR to SEA on May 20, 2024.",
+        confirmed_route_messages(), [flight_tool()]) is calls
+
+
 def reservation_tool() -> dict:
     return {"type": "function", "function": {"name": "get_reservation_details",
             "description": "Get reservation details", "parameters": {"type": "object",
@@ -469,6 +538,30 @@ def reservation_flight_messages() -> list[dict]:
         })},
         {"role": "assistant", "content": "The reservation includes direct flight HAT271."},
         {"role": "user", "content": "Please confirm HAT271 for the replacement."},
+    ]
+
+
+def user_reservation_messages(reservations: list[str] | object = None) -> list[dict]:
+    listed = ["NM1VX1", "QZ7P2K", "AB3C4D"] if reservations is None else reservations
+    return [
+        {"role": "user", "content": "Please check my reservations."},
+        {"role": "assistant", "content": "", "tool_calls": [
+            raw_call("get_user_details", {"user_id": "user-1"}),
+        ]},
+        {"role": "tool", "tool_call_id": "call_1", "content": json.dumps({
+            "user_id": "user-1", "reservations": listed,
+        })},
+    ]
+
+
+def reservation_detail_exchange(identifier: str, result_identifier: str | None = None) -> list[dict]:
+    call = raw_call("get_reservation_details", {"reservation_id": identifier})
+    call["id"] = f"call_{identifier}"
+    return [
+        {"role": "assistant", "content": "", "tool_calls": [call]},
+        {"role": "tool", "tool_call_id": call["id"], "content": json.dumps({
+            "reservation_id": result_identifier if result_identifier is not None else identifier,
+        })},
     ]
 
 
@@ -539,6 +632,71 @@ def test_narrated_read_synthesizes_one_complete_declared_call_without_mutation(
     assert normalized[0]["function"]["name"] == expected[0]
     assert json.loads(normalized[0]["function"]["arguments"]) == expected[1]
     assert (messages, tools) == original
+
+
+def test_narrated_read_grounds_one_named_id_in_latest_user_reservations_without_mutation() -> None:
+    messages = user_reservation_messages()
+    tools = [reservation_tool()]
+    original = copy.deepcopy((messages, tools))
+
+    normalized = service.normalize_narrated_read_call(
+        [], "I'll check each reservation. First, let's look at NM1VX1:",
+        messages, tools, enabled=True)
+
+    assert json.loads(normalized[0]["function"]["arguments"]) == {"reservation_id": "NM1VX1"}
+    assert (messages, tools) == original
+
+
+@pytest.mark.parametrize(("content", "used", "expected"), [
+    ("Let me start with the first reservation:", [], "NM1VX1"),
+    ("Let me look at the next reservation:", ["NM1VX1"], "QZ7P2K"),
+    ("Now I'll check the next reservation:", ["NM1VX1", "QZ7P2K"], "AB3C4D"),
+])
+def test_narrated_read_derives_first_or_next_unused_reservation_in_order(
+    content, used, expected,
+) -> None:
+    messages = user_reservation_messages()
+    for identifier in used:
+        messages.extend(reservation_detail_exchange(identifier))
+
+    normalized = service.normalize_narrated_read_call(
+        [], content, messages, [reservation_tool()], enabled=True)
+
+    assert json.loads(normalized[0]["function"]["arguments"]) == {"reservation_id": expected}
+
+
+def test_narrated_read_excludes_only_ids_with_exact_prior_call_and_result() -> None:
+    messages = user_reservation_messages()
+    messages.extend(reservation_detail_exchange("NM1VX1", result_identifier="WRONG"))
+
+    assert service.normalize_narrated_read_call(
+        [], "Let me look at the next reservation:", messages,
+        [reservation_tool()], enabled=True) == []
+
+
+@pytest.mark.parametrize("content", [
+    "I'll check each reservation. Let's look at NM1VX1 and QZ7P2K:",
+    "Let me start with the first and next reservation:",
+    "Let's look at NM1VX1:",
+])
+def test_narrated_read_noops_on_ambiguous_or_unqualified_reservation_narration(content) -> None:
+    calls: list[dict] = []
+    assert service.normalize_narrated_read_call(
+        calls, content, user_reservation_messages(), [reservation_tool()], enabled=True) is calls
+
+
+@pytest.mark.parametrize("messages", [
+    user_reservation_messages(reservations="NM1VX1"),
+    user_reservation_messages(reservations=["NM1VX1", "NM1VX1"]),
+    user_reservation_messages() + [{"role": "assistant", "content": "", "tool_calls": [
+        raw_call("get_user_details", {"user_id": "user-1"}),
+    ]}],
+])
+def test_narrated_read_noops_on_malformed_latest_user_reservation_history(messages) -> None:
+    calls: list[dict] = []
+    assert service.normalize_narrated_read_call(
+        calls, "Let me start with the first reservation:", messages,
+        [reservation_tool()], enabled=True) is calls
 
 
 def test_narrated_read_redirects_only_empty_required_collection_without_mutation() -> None:
@@ -1439,6 +1597,156 @@ def test_runtime_wires_opt_in_book_reservation_history(monkeypatch) -> None:
     assert validated == original
 
 
+def confirmed_booking_tool() -> dict:
+    schema = exact_booking_tool()
+    schema["function"]["parameters"]["required"] = [
+        "user_id", "origin", "destination", "flight_type", "cabin", "flights", "passengers",
+        "payment_methods", "total_baggages", "nonfree_baggages", "insurance",
+    ]
+    return schema
+
+
+def confirmed_booking_messages() -> list[dict]:
+    return [
+        {"role": "user", "content": "Book a one-stop flight from ORD to PHL on May 26."},
+        {"role": "assistant", "content": "", "tool_calls": [
+            raw_call("get_user_details", {"user_id": "sophia_silva_7557"}),
+        ]},
+        {"role": "tool", "tool_call_id": "call_1", "content": json.dumps({
+            "user_id": "sophia_silva_7557", "name": {"first_name": "Sophia", "last_name": "Silva"},
+            "dob": "1957-10-05", "saved_passengers": [], "payment_methods": {
+                "certificate_8045380": {"source": "certificate", "id": "certificate_8045380", "amount": 500},
+            },
+        })},
+        {"role": "assistant", "content": "", "tool_calls": [
+            raw_call("search_onestop_flight", {
+                "origin": "ORD", "destination": "PHL", "date": "2024-05-26",
+            }),
+        ]},
+        {"role": "tool", "tool_call_id": "call_1", "content": json.dumps([[
+            {"flight_number": "HAT271", "date": "2024-05-26", "prices": {"economy": 120}},
+            {"flight_number": "HAT872", "date": "2024-05-26", "prices": {"economy": 180}},
+        ]])},
+        {"role": "assistant", "content": "The total is $300. Shall I book it?"},
+        {"role": "user", "content": "Yes, that's correct. Please book it."},
+    ]
+
+
+def confirmed_booking_content(total: str = "300") -> str:
+    return "\n".join([
+        "I'll proceed with booking.",
+        "- Route: ORD to PHL",
+        "- Flights: HAT271 and HAT872",
+        "- Passenger: Sophia Silva (DOB: 1957-10-05)",
+        "- Cabin: economy",
+        "- Bags: 0 total, 0 non-free",
+        "- Insurance: no",
+        f"- Payment: certificate_8045380, ${total}",
+        f"- Total: ${total}",
+    ])
+
+
+def test_confirmed_booking_synthesis_official_shape_without_mutation() -> None:
+    calls: list[dict] = []
+    messages, tools = confirmed_booking_messages(), [confirmed_booking_tool()]
+    original = copy.deepcopy((calls, messages, tools))
+
+    synthesized = service.synthesize_confirmed_book_reservation(
+        calls, confirmed_booking_content(), messages, tools, enabled=True)
+
+    assert json.loads(synthesized[0]["function"]["arguments"]) == {
+        "user_id": "sophia_silva_7557", "origin": "ORD", "destination": "PHL",
+        "flight_type": "one_way", "cabin": "economy",
+        "flights": [
+            {"flight_number": "HAT271", "date": "2024-05-26"},
+            {"flight_number": "HAT872", "date": "2024-05-26"},
+        ],
+        "passengers": [{"first_name": "Sophia", "last_name": "Silva", "dob": "1957-10-05"}],
+        "payment_methods": [{"payment_id": "certificate_8045380", "amount": 300}],
+        "total_baggages": 0, "nonfree_baggages": 0, "insurance": "no",
+    }
+    assert (calls, messages, tools) == original
+
+
+def test_confirmed_booking_synthesis_requires_user_confirmation() -> None:
+    calls: list[dict] = []
+    messages = confirmed_booking_messages()
+    messages[-1]["content"] = "I need to think about it."
+    assert service.synthesize_confirmed_book_reservation(
+        calls, confirmed_booking_content(), messages, [confirmed_booking_tool()], enabled=True) is calls
+
+
+@pytest.mark.parametrize("mutate", ["itinerary", "payment"])
+def test_confirmed_booking_synthesis_rejects_ambiguous_exact_history(mutate) -> None:
+    calls: list[dict] = []
+    messages = confirmed_booking_messages()
+    if mutate == "itinerary":
+        result = json.loads(messages[4]["content"])
+        result.append(copy.deepcopy(result[0]))
+        messages[4]["content"] = json.dumps(result)
+    else:
+        duplicate = copy.deepcopy(messages[1:3])
+        messages[3:3] = duplicate
+    assert service.synthesize_confirmed_book_reservation(
+        calls, confirmed_booking_content(), messages, [confirmed_booking_tool()], enabled=True) is calls
+
+
+def test_confirmed_booking_synthesis_rejects_mismatched_total() -> None:
+    calls: list[dict] = []
+    assert service.synthesize_confirmed_book_reservation(
+        calls, confirmed_booking_content("301"), confirmed_booking_messages(),
+        [confirmed_booking_tool()], enabled=True) is calls
+
+
+def test_confirmed_booking_synthesis_rejects_malformed_latest_search_result() -> None:
+    calls: list[dict] = []
+    messages = confirmed_booking_messages()
+    messages.extend([
+        {"role": "assistant", "content": "", "tool_calls": [raw_call(
+            "search_onestop_flight", {"origin": "ORD", "destination": "PHL", "date": "2024-05-26"})]},
+        {"role": "tool", "tool_call_id": "call_1", "content": "{malformed"},
+        {"role": "user", "content": "Yes, please book it."},
+    ])
+    assert service.synthesize_confirmed_book_reservation(
+        calls, confirmed_booking_content(), messages, [confirmed_booking_tool()], enabled=True) is calls
+
+
+@pytest.mark.parametrize("content", [
+    "I'll proceed with booking.",
+    confirmed_booking_content().replace("- Flights: HAT271 and HAT872", "- Flights: HAT271"),
+    confirmed_booking_content().replace("I'll proceed with booking.", "Here is the booking summary."),
+])
+def test_confirmed_booking_synthesis_rejects_malformed_or_nonpromissory_content(content) -> None:
+    calls: list[dict] = []
+    assert service.synthesize_confirmed_book_reservation(
+        calls, content, confirmed_booking_messages(), [confirmed_booking_tool()], enabled=True) is calls
+
+
+def test_confirmed_booking_synthesis_defaults_off(monkeypatch) -> None:
+    monkeypatch.delenv("KVT_CONFIRMED_BOOK_RESERVATION_SYNTHESIS", raising=False)
+    calls: list[dict] = []
+    assert service.synthesize_confirmed_book_reservation(
+        calls, confirmed_booking_content(), confirmed_booking_messages(), [confirmed_booking_tool()]) is calls
+
+
+def test_runtime_synthesizes_confirmed_booking_for_required_tool_choice(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_CONFIRMED_BOOK_RESERVATION_SYNTHESIS", "1")
+    requested = service.validate_request(request(
+        messages=confirmed_booking_messages(), tools=[confirmed_booking_tool()], tool_choice="required"))
+    original = copy.deepcopy(requested)
+
+    response = service.Runtime(Tokenizer(), lambda _req, _ids: service.Generation(
+        confirmed_booking_content(), 4, 8)).complete(requested)
+
+    message = response["choices"][0]["message"]
+    assert message["tool_calls"][0]["function"]["name"] == "book_reservation"
+    assert json.loads(message["tool_calls"][0]["function"]["arguments"])["payment_methods"] == [
+        {"payment_id": "certificate_8045380", "amount": 300},
+    ]
+    assert response["choices"][0]["finish_reason"] == "tool_calls"
+    assert requested == original
+
+
 def cancellation_messages(reservation: dict, user: str = "Cancel it because my plans changed.") -> list[dict]:
     return [
         {"role": "system", "content": "Current time: 2026-11-10T12:00:00Z. Follow airline policy."},
@@ -1639,6 +1947,49 @@ def test_runtime_wires_opt_in_narrated_read_repair_before_call_checks(
     assert generations == 1
     assert call["function"]["name"] == expected_name
     assert json.loads(call["function"]["arguments"]) == expected_arguments
+    assert requested == original
+
+
+def test_runtime_wires_opt_in_confirmed_route_normalization(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_CONFIRMED_ROUTE_NORMALIZATION", "1")
+    generated = service.Generation(
+        "Searching EWR to SEA on May 20, 2024.\n"
+        "<tool_call><function=search_direct_flight><parameter=origin>EWR</parameter>"
+        "<parameter=destination>SEA</parameter><parameter=date>2024-05-20</parameter>"
+        "</function></tool_call>", 5, 7)
+    requested = service.validate_request(request(
+        messages=confirmed_route_messages(), tools=[flight_tool()], tool_choice="required"))
+    original = copy.deepcopy(requested)
+
+    response = service.Runtime(Tokenizer(), lambda _req, _ids: generated).complete(requested)
+
+    call = response["choices"][0]["message"]["tool_calls"][0]
+    assert call["function"]["name"] == "search_direct_flight"
+    assert json.loads(call["function"]["arguments"]) == {
+        "origin": "JFK", "destination": "SEA", "date": "2024-05-20",
+    }
+    assert requested == original
+
+
+def test_runtime_synthesizes_first_reservation_from_exact_user_details(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_NARRATED_READ_CALL_REPAIR", "1")
+    monkeypatch.setenv("KVT_TOOL_REPAIR_ATTEMPTS", "1")
+    requested = service.validate_request(request(
+        messages=user_reservation_messages(), tools=[reservation_tool()], tool_choice="required"))
+    original = copy.deepcopy(requested)
+    generations = 0
+
+    def generate(_req, _ids):
+        nonlocal generations
+        generations += 1
+        return service.Generation("Let me start with the first reservation:", 5, 7)
+
+    response = service.Runtime(Tokenizer(), generate).complete(requested)
+
+    call = response["choices"][0]["message"]["tool_calls"][0]
+    assert generations == 1
+    assert call["function"]["name"] == "get_reservation_details"
+    assert json.loads(call["function"]["arguments"]) == {"reservation_id": "NM1VX1"}
     assert requested == original
 
 
