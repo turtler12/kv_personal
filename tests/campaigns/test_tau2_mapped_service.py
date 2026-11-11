@@ -440,6 +440,33 @@ def test_repeat_tool_repair_explains_calculate_cannot_retrieve_records() -> None
     assert "get_order_details" in correction
 
 
+def test_history_identifier_prefix_repair_expands_unique_array_id_without_mutation() -> None:
+    messages = [{"role": "tool", "tool_call_id": "call_1", "content": json.dumps({
+        "items": [{"item_id": "8384507844"}, {"item_id": "8538875209"}],
+    })}]
+    calls = [raw_call("exchange", {"item_ids": ["83845078"], "note": "83845078"})]
+    tools = [schema_tool({
+        "item_ids": {"type": "array", "items": {"type": "string"}},
+        "note": {"type": "string"},
+    }, "exchange")]
+    original = copy.deepcopy((messages, calls, tools))
+    normalized = service.normalize_history_identifier_prefixes(calls, messages, tools, enabled=True)
+    assert json.loads(normalized[0]["function"]["arguments"]) == {
+        "item_ids": ["8384507844"], "note": "83845078",
+    }
+    assert (messages, calls, tools) == original
+
+
+def test_history_identifier_prefix_repair_rejects_ambiguous_or_non_tool_history() -> None:
+    messages = [
+        {"role": "tool", "content": '{"item_ids":["12345670","12345671"]}'},
+        {"role": "assistant", "content": '{"item_id":"99999999"}'},
+    ]
+    calls = [raw_call("lookup", {"item_id": "1234567", "other_id": "999999"})]
+    tools = [schema_tool({"item_id": {"type": "string"}, "other_id": {"type": "string"}})]
+    assert service.normalize_history_identifier_prefixes(calls, messages, tools, enabled=True) == calls
+
+
 def test_runtime_response_schema_contains_structured_tool_calls(monkeypatch) -> None:
     monkeypatch.setenv("KVT_NATIVE_TOOL_HEAD", "1")
     tok = Tokenizer()

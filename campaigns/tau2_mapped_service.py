@@ -567,6 +567,77 @@ def normalize_calculate_tool_wrappers(calls: list[dict[str, Any]], tools: list[d
     return normalized
 
 
+def _history_identifiers(messages: Sequence[Mapping[str, Any]]) -> set[str]:
+    identifiers: set[str] = set()
+
+    def visit(value: Any, key: str = "") -> None:
+        id_field = key == "id" or key.endswith("_id") or key.endswith("_ids")
+        if isinstance(value, str) and id_field and len(value) >= 6:
+            identifiers.add(value)
+        elif isinstance(value, list):
+            for item in value:
+                visit(item, key)
+        elif isinstance(value, dict):
+            for child_key, child in value.items():
+                visit(child, str(child_key))
+
+    for message in messages:
+        if message.get("role") != "tool" or not isinstance(message.get("content"), str):
+            continue
+        try:
+            visit(json.loads(message["content"]))
+        except json.JSONDecodeError:
+            continue
+    return identifiers
+
+
+def normalize_history_identifier_prefixes(
+    calls: list[dict[str, Any]], messages: Sequence[Mapping[str, Any]],
+    tools: list[dict[str, Any]] | None, enabled: bool | None = None,
+) -> list[dict[str, Any]]:
+    """Copy calls and expand unique truncated IDs using exact prior tool results."""
+    if enabled is None:
+        enabled = os.environ.get("KVT_HISTORY_ID_PREFIX_REPAIR") == "1"
+    identifiers = _history_identifiers(messages) if enabled else set()
+    if not identifiers or not calls or not tools:
+        return calls
+    schemas = {tool["function"]["name"]: tool["function"]["parameters"] for tool in tools}
+
+    def repair(value: Any) -> Any:
+        if not isinstance(value, str) or len(value) < 6 or value in identifiers:
+            return value
+        matches = sorted(candidate for candidate in identifiers if candidate.startswith(value))
+        return matches[0] if len(matches) == 1 else value
+
+    normalized = copy.deepcopy(calls)
+    for call in normalized:
+        function = call.get("function", {})
+        schema = schemas.get(function.get("name"))
+        properties = schema.get("properties", {}) if isinstance(schema, dict) else {}
+        arguments = json.loads(function["arguments"])
+        changed = False
+        for name, value in list(arguments.items()):
+            if not (name == "id" or name.endswith("_id") or name.endswith("_ids")):
+                continue
+            property_schema = properties.get(name)
+            if not isinstance(property_schema, dict):
+                continue
+            if property_schema.get("type") == "string":
+                updated = repair(value)
+            elif (property_schema.get("type") == "array"
+                  and isinstance(property_schema.get("items"), dict)
+                  and property_schema["items"].get("type") == "string"
+                  and isinstance(value, list)):
+                updated = [repair(item) for item in value]
+            else:
+                continue
+            changed = changed or updated != value
+            arguments[name] = updated
+        if changed:
+            function["arguments"] = json.dumps(arguments, ensure_ascii=False, separators=(",", ":"))
+    return normalized
+
+
 def check_map(slot_map: Any) -> None:
     digest = slot_map.digest()
     if digest != MAP_DIGEST:
@@ -692,6 +763,7 @@ class Runtime:
                 continue
             break
         calls = normalize_string_tool_arguments(calls, request["tools"])
+        calls = normalize_history_identifier_prefixes(calls, request["messages"], request["tools"])
         choice = request["tool_choice"]
         if calls and choice == "none":
             raise RuntimeError("model emitted a tool call despite tool_choice=none")
