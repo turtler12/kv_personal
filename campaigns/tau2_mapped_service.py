@@ -531,6 +531,7 @@ _TOOL_RE = re.compile(r"<tool_call>\s*<function=([^>\s]+)>\s*(.*?)</function>\s*
 _PARAM_RE = re.compile(r"<parameter=([^>\s]+)>\s*(.*?)\s*</parameter>", re.DOTALL)
 _GENERIC_TOOL_WRAPPERS = frozenset({"computer_use", "call_function", "tool"})
 _DISPATCHER_FIELDS = frozenset({"action", "name", "function"})
+_GUI_ACTIONS = frozenset({"click", "left_click", "right_click", "double_click", "type", "scroll"})
 _READ_TOOL_PREFIXES = ("get_", "find_", "list_", "search_", "lookup_")
 _IMMEDIATE_LOOKUP_RE = re.compile(
     r"\b(?:let me|i(?:'ll| will)|allow me to|i(?:'m| am) going to)\b.{0,48}"
@@ -596,6 +597,91 @@ def parse_tool_calls(text: str, allowed: set[str]) -> tuple[str | None, list[dic
                       "function": {"name": name, "arguments": json.dumps(args, ensure_ascii=False, separators=(",", ":"))}})
     content_parts = [part for raw in (text[:matches[0].start()], suffix) if (part := _clean_content(raw))]
     return "\n".join(content_parts) or None, calls
+
+
+_DIRECT_FLIGHT_RE = re.compile(
+    r"\b(?:search(?:ing)?|look(?:ing)?|find(?:ing)?)\b.{0,40}\bdirect flight\b"
+    r".{0,32}\bfrom\s+([A-Z]{3})\s+to\s+([A-Z]{3})\s+on\s+"
+    r"([A-Z][a-z]+\s+\d{1,2}(?:,?\s+\d{4})?|\d{4}-\d{2}-\d{2})\b",
+    re.IGNORECASE | re.DOTALL,
+)
+_MONTHS = {month.lower(): number for number, month in enumerate(
+    ("January", "February", "March", "April", "May", "June", "July", "August", "September",
+     "October", "November", "December"), start=1)}
+
+
+def _flight_date(value: str, messages: Sequence[Mapping[str, Any]]) -> str | None:
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        try:
+            return datetime.strptime(value, "%Y-%m-%d").date().isoformat()
+        except ValueError:
+            return None
+    match = re.fullmatch(r"([A-Za-z]+)\s+(\d{1,2})(?:,?\s+(\d{4}))?", value)
+    if match is None or match.group(1).lower() not in _MONTHS:
+        return None
+    now = _current_policy_time(messages)
+    if match.group(3) is None and now is None:
+        return None
+    year = int(match.group(3)) if match.group(3) else now.year
+    try:
+        result = datetime(year, _MONTHS[match.group(1).lower()], int(match.group(2)), tzinfo=UTC).date()
+    except ValueError:
+        return None
+    if match.group(3) is None and result < now.date():
+        return None
+    return result.isoformat()
+
+
+def normalize_undeclared_gui_call(
+    calls: list[dict[str, Any]], content: str | None, messages: Sequence[Mapping[str, Any]],
+    tools: list[dict[str, Any]] | None, enabled: bool | None = None,
+) -> list[dict[str, Any]]:
+    """Repair one generic GUI call only when text uniquely specifies one declared flight search."""
+    if enabled is None:
+        enabled = os.environ.get("KVT_UNDECLARED_GUI_REPAIR") == "1"
+    if not enabled or len(calls) != 1 or not tools:
+        return calls
+    function = calls[0].get("function", {})
+    if function.get("name") != "computer_use":
+        return calls
+    try:
+        gui_arguments = json.loads(function["arguments"])
+    except (KeyError, TypeError, json.JSONDecodeError):
+        return calls
+    if not isinstance(gui_arguments, dict) or gui_arguments.get("action") not in _GUI_ACTIONS:
+        return calls
+
+    matching_tools = []
+    for tool in tools:
+        declared = tool.get("function", {})
+        schema = declared.get("parameters")
+        if (declared.get("name") == "search_direct_flight" and isinstance(schema, dict)
+                and schema.get("type") == "object" and set(schema.get("required", ())) == {
+                    "origin", "destination", "date"}
+                and isinstance(schema.get("properties"), dict)
+                and all(schema["properties"].get(name, {}).get("type") == "string"
+                        for name in ("origin", "destination", "date"))):
+            matching_tools.append(declared["name"])
+    if len(matching_tools) != 1:
+        return calls
+
+    texts = [content] if isinstance(content, str) else []
+    texts.extend(message["content"] for message in messages
+                 if message.get("role") in {"user", "assistant"} and isinstance(message.get("content"), str))
+    candidates: set[tuple[str, str, str]] = set()
+    for text in texts:
+        for match in _DIRECT_FLIGHT_RE.finditer(text):
+            date = _flight_date(match.group(3), messages)
+            if date is not None:
+                candidates.add((match.group(1).upper(), match.group(2).upper(), date))
+    if len(candidates) != 1:
+        return calls
+    origin, destination, date = next(iter(candidates))
+    normalized = copy.deepcopy(calls)
+    normalized[0]["function"]["name"] = matching_tools[0]
+    normalized[0]["function"]["arguments"] = json.dumps(
+        {"origin": origin, "destination": destination, "date": date}, separators=(",", ":"))
+    return normalized
 
 
 def normalize_string_tool_arguments(calls: list[dict[str, Any]], tools: list[dict[str, Any]] | None,
@@ -1344,6 +1430,8 @@ class Runtime:
             calls = normalize_promised_calculate_redirect(
                 calls, content, request["messages"], request["tools"])
             calls = normalize_confirmed_exchange(
+                calls, content, request["messages"], request["tools"])
+            calls = normalize_undeclared_gui_call(
                 calls, content, request["messages"], request["tools"])
             undeclared = {call["function"]["name"] for call in calls} - allowed
             repeated = repeated_declared_tool_call(calls, allowed, previous_resolved)

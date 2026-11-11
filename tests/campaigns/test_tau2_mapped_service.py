@@ -299,6 +299,65 @@ def test_tool_parser_preserves_native_style_content_after_call() -> None:
     assert calls[0]["function"]["name"] == "lookup"
 
 
+def flight_tool() -> dict:
+    return {"type": "function", "function": {"name": "search_direct_flight",
+            "description": "Search direct flights", "parameters": {"type": "object", "properties": {
+                "origin": {"type": "string"}, "destination": {"type": "string"},
+                "date": {"type": "string"},
+            }, "required": ["origin", "destination", "date"]}}}
+
+
+def gui_call() -> list[dict]:
+    return [{"id": "call_gui", "type": "function", "function": {
+        "name": "computer_use", "arguments": '{"action":"left_click","coordinate":[12,34]}',
+    }}]
+
+
+def flight_messages() -> list[dict]:
+    return [
+        {"role": "system", "content": "Current time: 2025-05-25T12:00:00Z"},
+        {"role": "user", "content": "Please find me a nonstop option."},
+    ]
+
+
+def test_undeclared_gui_repair_extracts_unique_direct_flight_without_mutation() -> None:
+    calls = gui_call()
+    messages = flight_messages()
+    tools = [flight_tool()]
+    original = copy.deepcopy((calls, messages, tools))
+
+    normalized = service.normalize_undeclared_gui_call(
+        calls, "I will search for a direct flight from ORD to PHL on May 26.", messages, tools,
+        enabled=True)
+
+    assert normalized is not calls
+    assert normalized[0]["function"]["name"] == "search_direct_flight"
+    assert json.loads(normalized[0]["function"]["arguments"]) == {
+        "origin": "ORD", "destination": "PHL", "date": "2025-05-26",
+    }
+    assert (calls, messages, tools) == original
+
+
+@pytest.mark.parametrize("content", [
+    "I will search for a direct flight from ORD to PHL on February 30.",
+    ("I will search for a direct flight from ORD to PHL on May 26, then search for a direct flight "
+     "from ORD to JFK on May 26."),
+    "I clicked the search button.",
+])
+def test_undeclared_gui_repair_never_rewrites_malformed_ambiguous_or_incomplete_content(content) -> None:
+    calls = gui_call()
+    assert service.normalize_undeclared_gui_call(
+        calls, content, flight_messages(), [flight_tool()], enabled=True) is calls
+
+
+def test_undeclared_gui_repair_defaults_off(monkeypatch) -> None:
+    monkeypatch.delenv("KVT_UNDECLARED_GUI_REPAIR", raising=False)
+    calls = gui_call()
+    assert service.normalize_undeclared_gui_call(
+        calls, "I will search for a direct flight from ORD to PHL on May 26.",
+        flight_messages(), [flight_tool()]) is calls
+
+
 def schema_tool(properties: dict, name: str = "lookup") -> dict:
     return {"type": "function", "function": {"name": name, "parameters": {
         "type": "object", "properties": properties,
@@ -1079,6 +1138,34 @@ def test_runtime_response_schema_contains_structured_tool_calls(monkeypatch) -> 
     assert response["usage"] == {"prompt_tokens": 9, "completion_tokens": 7, "total_tokens": 16}
     assert captured["req"]["_native_tool_head"] == (11,)
     assert captured["ids"] == (11, 22, 33)
+
+
+def test_runtime_repairs_one_undeclared_gui_call_before_undeclared_retry(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_UNDECLARED_GUI_REPAIR", "1")
+    monkeypatch.setenv("KVT_TOOL_REPAIR_ATTEMPTS", "1")
+    generated = service.Generation(
+        "I will search for a direct flight from ORD to PHL on May 26.\n"
+        "<tool_call><function=computer_use><parameter=action>left_click</parameter>"
+        "<parameter=coordinate>[12,34]</parameter></function></tool_call>", 5, 7)
+    requested = service.validate_request(request(
+        messages=flight_messages(), tools=[flight_tool()], tool_choice="required"))
+    original = copy.deepcopy(requested)
+    calls = 0
+
+    def generate(_req, _ids):
+        nonlocal calls
+        calls += 1
+        return generated
+
+    response = service.Runtime(Tokenizer(), generate).complete(requested)
+
+    message = response["choices"][0]["message"]
+    assert calls == 1
+    assert message["tool_calls"][0]["function"]["name"] == "search_direct_flight"
+    assert json.loads(message["tool_calls"][0]["function"]["arguments"]) == {
+        "origin": "ORD", "destination": "PHL", "date": "2025-05-26",
+    }
+    assert requested == original
 
 
 def test_runtime_wires_opt_in_schema_string_coercion(monkeypatch) -> None:
