@@ -473,6 +473,31 @@ def test_promised_calculate_redirect_noops_when_distinct_fields_are_both_labeled
     ) is calls
 
 
+def test_promised_calculate_redirect_selects_order_hash_labels_in_order() -> None:
+    calls = [raw_call("calculate", {"expression": "1 + 1"})]
+    tools = [
+        calculate_tool(),
+        identifier_tool("get_user_details", "user_id"),
+        identifier_tool("get_order_details", "order_id"),
+        identifier_tool("get_product_details", "product_id"),
+    ]
+    content = "Let me check Order #W6390527, Order #W7800651, and Order #W8065207."
+    first = service.normalize_promised_calculate_redirect(
+        calls, content, [], tools, enabled=True)
+    assert first[0]["function"]["name"] == "get_order_details"
+    assert json.loads(first[0]["function"]["arguments"]) == {"order_id": "W6390527"}
+
+    messages = [{"role": "assistant", "content": "", "tool_calls": [first[0]]}]
+    second = service.normalize_promised_calculate_redirect(
+        calls, content, messages, tools, enabled=True)
+    assert json.loads(second[0]["function"]["arguments"]) == {"order_id": "W7800651"}
+
+
+def test_content_identifier_values_requires_explicit_hash_for_display_label() -> None:
+    assert service._content_identifier_values(
+        "Let me check the orders to find the item.", "order_id") == []
+
+
 def test_promised_calculate_redirect_falls_back_to_exact_tool_result_key() -> None:
     messages = [{"role": "tool", "content": '{"order_id":"order_123","status":"pending"}'}]
     normalized = service.normalize_promised_calculate_redirect(

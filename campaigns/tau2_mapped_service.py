@@ -725,7 +725,15 @@ def _content_identifier_values(content: str, field: str) -> list[str]:
         rf"(?<![\w]){re.escape(field)}\s*[:=]\s*(?:['\"]([^'\"]+)['\"]|([A-Za-z0-9][A-Za-z0-9_.:-]*))",
         re.IGNORECASE,
     )
-    return [quoted or bare.rstrip(".,;") for quoted, bare in pattern.findall(content)]
+    values = [quoted or bare.rstrip(".,;") for quoted, bare in pattern.findall(content)]
+    if field.endswith("_id"):
+        label = re.escape(field[:-3].replace("_", " "))
+        display_pattern = re.compile(
+            rf"(?<![\w]){label}\s*#\s*([A-Za-z0-9][A-Za-z0-9_.:-]*)",
+            re.IGNORECASE,
+        )
+        values.extend(value.rstrip(".,;") for value in display_pattern.findall(content))
+    return list(dict.fromkeys(values))
 
 
 def _content_foreign_identifier_values(content: str, target_field: str) -> list[tuple[str, str]]:
