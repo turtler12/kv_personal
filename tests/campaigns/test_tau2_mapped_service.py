@@ -165,10 +165,78 @@ def test_native_tool_head_preserves_only_system_and_tool_schema_rows() -> None:
     assert service.render_native_tool_head(tok, messages, None) == ()
 
 
-def test_mapped_prefix_leaves_final_token_for_receiver_logits() -> None:
-    assert service.mapped_prefix_ids((11, 22, 33)) == (11, 22)
-    with pytest.raises(RuntimeError, match="at least two tokens"):
-        service.mapped_prefix_ids((11,))
+class BoundaryTokenizer:
+    """Small additive chat template whose message boundaries are observable."""
+
+    _content_ids = {"policy": 10, "first": 20, "prior answer": 30, "latest": 40,
+                    "result one": 60, "result two": 61}
+
+    def apply_chat_template(self, messages, **kwargs):
+        ids = [1] if kwargs.get("tools") else []
+        for message in messages:
+            if message["role"] == "assistant" and message.get("tool_calls"):
+                ids.append(50)
+            else:
+                ids.append(self._content_ids[str(message.get("content", ""))])
+        if kwargs["add_generation_prompt"]:
+            ids.append(99)
+        return {"input_ids": [ids]}
+
+
+def _boundary_messages(raw: list[dict]) -> list[dict]:
+    return service.normalize_messages(raw)
+
+
+def test_mapped_prefix_first_user_is_only_receiver_native_head() -> None:
+    tok = BoundaryTokenizer()
+    messages = _boundary_messages([
+        {"role": "system", "content": "policy"},
+        {"role": "user", "content": "first"},
+    ])
+    tools = service.normalize_tools([tool()])
+    full = service.render_prompt(tok, messages, tools)
+
+    assert full == (1, 10, 20, 99)
+    assert service.render_native_head(tok, messages, tools) == (1, 10)
+    assert service.render_mapped_prefix(tok, messages, tools, full) == (1, 10)
+
+
+def test_mapped_prefix_later_user_maps_only_prior_context() -> None:
+    tok = BoundaryTokenizer()
+    messages = _boundary_messages([
+        {"role": "system", "content": "policy"},
+        {"role": "user", "content": "first"},
+        {"role": "assistant", "content": "prior answer"},
+        {"role": "user", "content": "latest"},
+    ])
+    tools = service.normalize_tools([tool()])
+    full = service.render_prompt(tok, messages, tools)
+    mapped = service.render_mapped_prefix(tok, messages, tools, full)
+
+    assert full == (1, 10, 20, 30, 40, 99)
+    assert mapped == (1, 10, 20, 30)
+    assert full[len(mapped):] == (40, 99)
+
+
+def test_mapped_prefix_tool_result_keeps_call_and_all_results_native() -> None:
+    tok = BoundaryTokenizer()
+    messages = _boundary_messages([
+        {"role": "system", "content": "policy"},
+        {"role": "user", "content": "first"},
+        {"role": "assistant", "content": "", "tool_calls": [
+            {"id": "call_1", "type": "function", "function": {"name": "lookup", "arguments": {"id": "A"}}},
+            {"id": "call_2", "type": "function", "function": {"name": "lookup", "arguments": {"id": "B"}}},
+        ]},
+        {"role": "tool", "tool_call_id": "call_1", "content": "result one"},
+        {"role": "tool", "tool_call_id": "call_2", "content": "result two"},
+    ])
+    tools = service.normalize_tools([tool()])
+    full = service.render_prompt(tok, messages, tools)
+    mapped = service.render_mapped_prefix(tok, messages, tools, full)
+
+    assert full == (1, 10, 20, 50, 60, 61, 99)
+    assert mapped == (1, 10, 20)
+    assert full[len(mapped):] == (50, 60, 61, 99)
 
 
 def test_render_with_pinned_receiver_tokenizer_when_cached() -> None:
@@ -3307,6 +3375,7 @@ def test_runtime_response_schema_contains_structured_tool_calls(monkeypatch) -> 
     assert json.loads(choice["message"]["tool_calls"][0]["function"]["arguments"]) == {"id": "A"}
     assert response["usage"] == {"prompt_tokens": 9, "completion_tokens": 7, "total_tokens": 16}
     assert captured["req"]["_native_tool_head"] == (11,)
+    assert captured["req"]["_mapped_prefix_ids"] == (11,)
     assert captured["ids"] == (11, 22, 33)
 
 

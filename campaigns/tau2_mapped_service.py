@@ -203,6 +203,43 @@ def render_prompt(tokenizer: Any, messages: Sequence[Mapping[str, Any]],
     return _render_template_ids(tokenizer, messages, tools, add_generation_prompt=True)
 
 
+def _native_tail_message_index(messages: Sequence[Mapping[str, Any]]) -> int:
+    """First message kept receiver-native for a context-only mapped prefill."""
+    if not messages:
+        raise RuntimeError("the rendered prompt needs at least one message")
+    if messages[-1]["role"] == "user":
+        return len(messages) - 1
+
+    # A tool result is meaningful only together with the assistant call that
+    # produced it. Keep the complete newest call/result exchange native.
+    index = len(messages) - 1
+    while index >= 0 and messages[index]["role"] == "tool":
+        index -= 1
+    if index < 0 or messages[index]["role"] != "assistant" or not messages[index].get("tool_calls"):
+        raise RuntimeError("the latest tool result is not adjacent to its assistant tool call")
+    return index
+
+
+def render_mapped_prefix(tokenizer: Any, messages: Sequence[Mapping[str, Any]],
+                         tools: Sequence[Mapping[str, Any]] | None,
+                         prompt_ids: tuple[int, ...] | None = None) -> tuple[int, ...]:
+    """Render the context-only prefix, excluding the newest exchange and assistant opening.
+
+    The returned ids are an exact prefix of the full generation prompt. ``MappedPrefix.head``
+    makes the initial receiver chat/tool head native while the remaining ids here are mapped;
+    tokens after this prefix are prefetched natively by ``LocalGenerator``.
+    """
+    full = prompt_ids if prompt_ids is not None else render_prompt(tokenizer, messages, tools)
+    boundary = _native_tail_message_index(messages)
+    if boundary == 0:
+        prefix = render_native_head(tokenizer, messages, tools)
+    else:
+        prefix = _render_template_ids(tokenizer, messages[:boundary], tools, add_generation_prompt=False)
+    if len(prefix) >= len(full) or full[:len(prefix)] != prefix:
+        raise RuntimeError("mapped context is not an exact proper prefix of the full prompt")
+    return prefix
+
+
 _UNAVAILABLE_TOOL_RE = re.compile(r"\bTool\s+(['\"])[^'\"]+\1\s+not found\b", re.IGNORECASE)
 _TOOL_GUARD_DELIMITER = "\n\n---\n"
 _MAX_TOOL_REPAIR_ATTEMPTS = 3
@@ -623,15 +660,13 @@ def repeat_repair_messages(messages: Sequence[Mapping[str, Any]], repeated: tupl
     return out
 
 
-def render_native_tool_head(tokenizer: Any, messages: Sequence[Mapping[str, Any]],
-                            tools: Sequence[Mapping[str, Any]] | None) -> tuple[int, ...]:
-    """Receiver-native system/tool prefix, leaving user and conversation rows mapped.
+def render_native_head(tokenizer: Any, messages: Sequence[Mapping[str, Any]],
+                       tools: Sequence[Mapping[str, Any]] | None) -> tuple[int, ...]:
+    """Receiver-native initial chat head, before the first user message.
 
     Qwen3.8 renders tool schemas and the system policy before the first user block. Rendering through that first user
     and subtracting the same standalone user block gives the exact prefix without duplicating template logic.
     """
-    if not tools:
-        return ()
     first_user = next((i for i, message in enumerate(messages) if message["role"] == "user"), None)
     if first_user is None:
         return ()
@@ -641,6 +676,12 @@ def render_native_tool_head(tokenizer: Any, messages: Sequence[Mapping[str, Any]
         raise RuntimeError("receiver tool head could not be isolated from the first user block")
     return through_user[:-len(user_only)]
 
+
+def render_native_tool_head(tokenizer: Any, messages: Sequence[Mapping[str, Any]],
+                            tools: Sequence[Mapping[str, Any]] | None) -> tuple[int, ...]:
+    """Compatibility wrapper for the receiver-native initial chat head."""
+    return render_native_head(tokenizer, messages, tools) if tools else ()
+
 def sampling_for(base: Any, request: Mapping[str, Any]) -> Any:
     """Apply OpenAI sampling controls, mapping temperature zero to exact greedy top-1."""
     from dataclasses import replace
@@ -649,13 +690,6 @@ def sampling_for(base: Any, request: Mapping[str, Any]) -> Any:
     if updates.get("temperature") == 0:
         updates.update(temperature=1.0, top_p=1.0, top_k=1, min_p=0.0)
     return replace(base, **updates) if updates else base
-
-
-def mapped_prefix_ids(ids: tuple[int, ...]) -> tuple[int, ...]:
-    """Map every prompt token except the final token used for receiver logits."""
-    if len(ids) < 2:
-        raise RuntimeError("the rendered prompt must contain at least two tokens")
-    return ids[:-1]
 
 
 _TOOL_RE = re.compile(r"<tool_call>\s*<function=([^>\s]+)>\s*(.*?)</function>\s*</tool_call>", re.DOTALL)
@@ -3296,8 +3330,10 @@ class Runtime:
 
         def generate(req: dict[str, Any], ids: tuple[int, ...]) -> Generation:
             sampling = sampling_for(receiver_spec.sampling.nothink, req)
-            prefix = MappedPrefix(key=uuid.uuid4().hex, ids=mapped_prefix_ids(ids), source=source, slot_map=slot_map,
-                                  map_dtype="bf16", head=tuple(req.get("_native_tool_head", ())))
+            mapped_ids = tuple(req["_mapped_prefix_ids"])
+            prefix = (MappedPrefix(key=uuid.uuid4().hex, ids=mapped_ids, source=source, slot_map=slot_map,
+                                   map_dtype="bf16", head=tuple(req["_native_head"]))
+                      if mapped_ids else None)
             request = GenRequest(row_id="request", prompt_ids=ids, messages=None, thinking=False,
                                  max_new=req["max_completion_tokens"], sampling=sampling,
                                  seed=int(req.get("seed", 0)), stop_ids=stop_ids, prefix=prefix)
@@ -3324,11 +3360,12 @@ class Runtime:
         prompt_tokens = completion_tokens = 0
         while True:
             ids = render_prompt(self.tokenizer, messages, request["tools"])
-            native_tool_head = (render_native_tool_head(self.tokenizer, messages, request["tools"])
-                                if os.environ.get("KVT_NATIVE_TOOL_HEAD") == "1" else ())
-            if native_tool_head and ids[:len(native_tool_head)] != native_tool_head:
-                raise RuntimeError("receiver-native tool head is not a prefix of the full prompt")
-            internal_request = {**request, "_native_tool_head": native_tool_head}
+            native_head = render_native_head(self.tokenizer, messages, request["tools"])
+            mapped_ids = render_mapped_prefix(self.tokenizer, messages, request["tools"], ids)
+            if mapped_ids[:len(native_head)] != native_head:
+                raise RuntimeError("receiver-native chat head is not a prefix of the mapped context")
+            internal_request = {**request, "_native_head": native_head, "_native_tool_head": native_head,
+                                "_mapped_prefix_ids": mapped_ids}
             with self.lock:
                 generated = self._generate(internal_request, ids)
             prompt_tokens += generated.prompt_tokens
