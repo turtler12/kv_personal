@@ -285,6 +285,69 @@ def repeat_response_repair_attempts(value: str | None = None) -> int:
     return attempts
 
 
+def promised_tool_repair_attempts(value: str | None = None) -> int:
+    """Return the configured bounded count of internal promised-tool retries."""
+    raw = os.environ.get("KVT_PROMISED_TOOL_REPAIR_ATTEMPTS", "0") if value is None else value
+    try:
+        attempts = int(raw)
+    except (TypeError, ValueError) as exc:
+        raise RuntimeError("KVT_PROMISED_TOOL_REPAIR_ATTEMPTS must be an integer in [0, 3]") from exc
+    if str(attempts) != raw or not 0 <= attempts <= _MAX_TOOL_REPAIR_ATTEMPTS:
+        raise RuntimeError("KVT_PROMISED_TOOL_REPAIR_ATTEMPTS must be an integer in [0, 3]")
+    return attempts
+
+
+_PROMISED_TOOL_ACTION_RE = re.compile(
+    r"\b(?:let\s+me|i(?:'|’)ll|i\s+will)\s+(?:immediately\s+|now\s+)?"
+    r"(?:check|look\s+up|retrieve|find)\b",
+    re.IGNORECASE,
+)
+_PROMISED_TOOL_EXCLUSION_RE = re.compile(
+    r"\b(?:can(?:not|'t)|unable|won't|refus\w*|transfer\w*|connect\s+you|hand\s+off)\b",
+    re.IGNORECASE,
+)
+_LABELED_IDENTIFIER_RE = re.compile(
+    r"\b[\w-]*id\b\s*(?:is\s+|[:=#]\s*)[\"']?([A-Za-z0-9][A-Za-z0-9._:-]{2,})",
+    re.IGNORECASE,
+)
+_STANDALONE_IDENTIFIER_RE = re.compile(r"(?<![\w.-])(?:\d{5,}|(?=[A-Za-z0-9-]{6,}\b)(?=[A-Za-z0-9-]*\d)[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+)(?![\w.-])")
+_READ_TOOL_PREFIXES = ("get_", "find_", "list_", "search_", "lookup_")
+
+
+def _promised_identifiers(text: str) -> set[str]:
+    return {match.group(1).rstrip(".,;:!?)\"]'") for match in _LABELED_IDENTIFIER_RE.finditer(text)} | {
+        match.group(0) for match in _STANDALONE_IDENTIFIER_RE.finditer(text)
+    }
+
+
+def promised_tool_draft(content: str | None, calls: Sequence[Mapping[str, Any]],
+                        messages: Sequence[Mapping[str, Any]]) -> bool:
+    """Detect a no-call draft that promises an immediate lookup for an exact identifier."""
+    if calls or not content or not _PROMISED_TOOL_ACTION_RE.search(content):
+        return False
+    if _PROMISED_TOOL_EXCLUSION_RE.search(content) or content.rstrip().endswith("?"):
+        return False
+    identifiers = _promised_identifiers(content)
+    history_identifiers = set()
+    for message in messages:
+        if message.get("role") == "tool":
+            history_identifiers.update(_promised_identifiers(str(message.get("content", ""))))
+    return bool(identifiers or any(identifier in content for identifier in history_identifiers))
+
+
+def promised_tool_repair_messages(messages: Sequence[Mapping[str, Any]], allowed: set[str]) -> list[dict[str, Any]]:
+    """Copy history and place a promised-action correction beside the latest user/tool context."""
+    out = copy.deepcopy(list(messages))
+    read_tools = sorted(name for name in allowed if name.lower().startswith(_READ_TOOL_PREFIXES))
+    declared = ", ".join(read_tools) if read_tools else "none"
+    correction = ("Promised-tool correction: perform the promised action now with one declared tool call; "
+                  "do not narrate a future action. "
+                  f"Declared read-like tools: {declared}.")
+    content = str(out[-1].get("content", ""))
+    out[-1]["content"] = f"{content}{_TOOL_GUARD_DELIMITER}{correction}"
+    return out
+
+
 def latest_assistant_response(messages: Sequence[Mapping[str, Any]]) -> str | None:
     """Return normalized content from the latest assistant response, excluding tool calls and empties."""
     for message in reversed(messages):
@@ -893,6 +956,7 @@ class Runtime:
         remaining_repairs = tool_repair_attempts()
         remaining_repeat_repairs = repeat_tool_repair_attempts()
         remaining_response_repairs = repeat_response_repair_attempts()
+        remaining_promised_repairs = promised_tool_repair_attempts()
         previous_resolved = latest_resolved_tool_call(request["messages"])
         previous_response = latest_assistant_response(request["messages"])
         prompt_tokens = completion_tokens = 0
@@ -923,6 +987,10 @@ class Runtime:
                     and content == previous_response):
                 messages = response_repeat_repair_messages(messages, allowed)
                 remaining_response_repairs -= 1
+                continue
+            if (remaining_promised_repairs and promised_tool_draft(content, calls, request["messages"])):
+                messages = promised_tool_repair_messages(messages, allowed)
+                remaining_promised_repairs -= 1
                 continue
             break
         calls = normalize_string_tool_arguments(calls, request["tools"])

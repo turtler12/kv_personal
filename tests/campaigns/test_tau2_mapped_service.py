@@ -917,6 +917,127 @@ def test_repeat_response_repair_attempt_validation_accepts_bounded_integers(valu
     assert service.repeat_response_repair_attempts(value) == expected
 
 
+def promised_tool_request() -> dict:
+    return request(
+        messages=[
+            {"role": "user", "content": "Show me product 8310926033"},
+            {"role": "assistant", "content": None, "tool_calls": [{
+                "id": "call_1", "type": "function",
+                "function": {"name": "get_product", "arguments": '{"id":"8310926033"}'},
+            }]},
+            {"role": "tool", "tool_call_id": "call_1",
+             "content": '{"product_id":"8310926033","status":"available"}'},
+        ],
+        tools=[tool("search_products"), tool("get_product"), tool("update_product")],
+    )
+
+
+def test_promised_tool_repair_is_disabled_by_default(monkeypatch) -> None:
+    monkeypatch.delenv("KVT_PROMISED_TOOL_REPAIR_ATTEMPTS", raising=False)
+    generated = []
+
+    def generate(_req, _ids):
+        generated.append(True)
+        return service.Generation("Let me check product_id: 8310926033.", 2, 1)
+
+    response = service.Runtime(Tokenizer(), generate).complete(service.validate_request(promised_tool_request()))
+    assert len(generated) == 1
+    assert response["choices"][0]["message"]["content"] == "Let me check product_id: 8310926033."
+
+
+def test_promised_tool_repair_retries_with_copied_context_and_aggregated_usage(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_PROMISED_TOOL_REPAIR_ATTEMPTS", "1")
+    monkeypatch.setenv("KVT_NATIVE_TOOL_HEAD", "1")
+
+    class RecordingTokenizer(Tokenizer):
+        def __init__(self):
+            super().__init__()
+            self.messages = []
+
+        def apply_chat_template(self, messages, **kwargs):
+            if kwargs["add_generation_prompt"]:
+                self.messages.append(copy.deepcopy(messages))
+            return super().apply_chat_template(messages, **kwargs)
+
+    tokenizer = RecordingTokenizer()
+    outputs = iter([
+        service.Generation("Let me look up product_id: 8310926033.", 5, 2),
+        call_generation("get_product", {"id": "8310926033"}, 7, 3),
+    ])
+    generated = []
+
+    def generate(req, ids):
+        generated.append((copy.deepcopy(req), ids))
+        return next(outputs)
+
+    validated = service.validate_request(promised_tool_request())
+    original = copy.deepcopy(validated)
+    response = service.Runtime(tokenizer, generate).complete(validated)
+
+    assert validated == original
+    assert len(generated) == 2
+    assert all(req["_native_tool_head"] == (11,) and ids == (11, 22, 33) for req, ids in generated)
+    assert tokenizer.messages[0] == original["messages"]
+    assert tokenizer.messages[1][:-1] == original["messages"][:-1]
+    correction = tokenizer.messages[1][-1]["content"].split("\n\n---\n", 1)[1]
+    assert "perform the promised action now with one declared tool call" in correction
+    assert "Declared read-like tools: get_product, search_products." in correction
+    assert response["choices"][0]["message"]["tool_calls"][0]["function"]["name"] == "get_product"
+    assert response["usage"] == {"prompt_tokens": 12, "completion_tokens": 5, "total_tokens": 17}
+
+
+@pytest.mark.parametrize("text", [
+    "Product 8310926033 is currently available.",
+    "Can you check product_id: 8310926033?",
+    "I cannot check product_id: 8310926033, so I'll transfer you.",
+    "Let me check the product details.",
+])
+def test_promised_tool_repair_rejects_non_promises_questions_refusals_and_missing_ids(text) -> None:
+    assert not service.promised_tool_draft(text, [], promised_tool_request()["messages"])
+
+
+def test_promised_tool_repair_excludes_existing_calls() -> None:
+    calls = [{"function": {"name": "get_product", "arguments": '{"id":"8310926033"}'}}]
+    assert not service.promised_tool_draft(
+        "Let me retrieve product_id: 8310926033.", calls, promised_tool_request()["messages"])
+
+
+def test_promised_tool_repair_exhaustion_returns_final_draft_unchanged(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_PROMISED_TOOL_REPAIR_ATTEMPTS", "2")
+    outputs = iter([
+        service.Generation("Let me check product_id: 8310926033.", 2, 1),
+        service.Generation("I'll retrieve product_id: 8310926033 now.", 3, 2),
+        service.Generation("I will find product_id: 8310926033 now.", 4, 3),
+    ])
+    response = service.Runtime(Tokenizer(), lambda _req, _ids: next(outputs)).complete(
+        service.validate_request(promised_tool_request()))
+    assert response["choices"][0]["message"]["content"] == "I will find product_id: 8310926033 now."
+    assert response["usage"] == {"prompt_tokens": 9, "completion_tokens": 6, "total_tokens": 15}
+
+
+def test_promised_tool_repair_message_is_stable_and_immutable() -> None:
+    messages = promised_tool_request()["messages"]
+    allowed = {"update_product", "search_products", "get_product", "list_orders", "lookup_user"}
+    original_messages, original_allowed = copy.deepcopy(messages), set(allowed)
+    repaired = service.promised_tool_repair_messages(messages, allowed)
+    correction = repaired[-1]["content"].split("\n\n---\n", 1)[1]
+    assert "get_product, list_orders, lookup_user, search_products" in correction
+    assert "update_product" not in correction
+    assert messages == original_messages
+    assert allowed == original_allowed
+
+
+@pytest.mark.parametrize("value", ["-1", "4", "1.0", " 1", "01", "many"])
+def test_promised_tool_repair_attempt_validation_rejects_invalid_values(value) -> None:
+    with pytest.raises(RuntimeError, match=r"integer in \[0, 3\]"):
+        service.promised_tool_repair_attempts(value)
+
+
+@pytest.mark.parametrize(("value", "expected"), [("0", 0), ("1", 1), ("3", 3)])
+def test_promised_tool_repair_attempt_validation_accepts_bounded_integers(value, expected) -> None:
+    assert service.promised_tool_repair_attempts(value) == expected
+
+
 def test_repeat_tool_repair_is_disabled_by_default(monkeypatch) -> None:
     monkeypatch.delenv("KVT_REPEAT_TOOL_REPAIR_ATTEMPTS", raising=False)
     generated = []
