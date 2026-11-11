@@ -674,6 +674,25 @@ _TELECOM_LINE_READ_RE = re.compile(
     re.IGNORECASE | re.DOTALL,
 )
 _TELECOM_ROAMING_RE = re.compile(r"\broaming(?:\s+status)?\b", re.IGNORECASE)
+_TELECOM_LOOKUP_INTENT_RE = re.compile(
+    r"\b(?:check|find|look\s*up|locate|retrieve)\b.{0,80}\b(?:line|customer)\b"
+    r"|\b(?:line|customer)\b.{0,80}\b(?:check|find|look\s*up|locate|retrieve)\b",
+    re.IGNORECASE | re.DOTALL,
+)
+_TELECOM_WRITE_INTENT_RE = re.compile(
+    r"\b(?:add|apply|buy|purchase|refuel|top\s*up|activate|deactivate|change|update|remove)\b",
+    re.IGNORECASE,
+)
+_TELECOM_FEASIBILITY_RE = re.compile(
+    r"\b(?:can|could|would)\b.{0,48}\b(?:possible|eligible|allowed|available)\b"
+    r"|\b(?:is|would)\b.{0,48}\bpossible\b|\bwhether\b.{0,48}\bpossible\b",
+    re.IGNORECASE | re.DOTALL,
+)
+_TELECOM_CHECKING_DRAFT_RE = re.compile(
+    r"\b(?:let me|i(?:'ll| will)|allow me to|i(?:'m| am) going to)\b.{0,80}"
+    r"\b(?:check|find|look\s*up|retrieve|review)\b",
+    re.IGNORECASE | re.DOTALL,
+)
 _READ_TOOL_PREFIXES = ("get_", "find_", "list_", "search_", "lookup_")
 _IMMEDIATE_LOOKUP_RE = re.compile(
     r"\b(?:let me|i(?:'ll| will)|allow me to|i(?:'m| am) going to)\b.{0,48}"
@@ -1485,6 +1504,52 @@ def _exact_string_tool_schema(
         and all(isinstance(properties.get(field), dict)
                 and properties[field].get("type") == "string" for field in fields)
     )
+
+
+def synthesize_exact_history_telecom_lookup(
+    calls: list[dict[str, Any]], content: str | None, messages: Sequence[Mapping[str, Any]],
+    tools: Sequence[Mapping[str, Any]] | None, enabled: bool | None = None,
+) -> list[dict[str, Any]]:
+    """Synthesize one exact phone lookup from an explicit recent user request."""
+    if enabled is None:
+        enabled = os.environ.get("KVT_TELECOM_EXACT_HISTORY_REPAIR") == "1"
+    if (not enabled or calls or not isinstance(content, str) or not content.strip()
+            or not _exact_string_tool_schema(tools, "get_customer_by_phone", ("phone_number",))):
+        return calls
+
+    recent = [message for message in messages[-12:]
+              if message.get("role") in {"user", "assistant"}
+              and isinstance(message.get("content"), str)]
+    latest_user_index = next(
+        (index for index in range(len(recent) - 1, -1, -1) if recent[index].get("role") == "user"),
+        None,
+    )
+    if latest_user_index is None:
+        return calls
+    user_text = recent[latest_user_index]["content"]
+    phones = [match.group(1) for match in _TELECOM_PHONE_RE.finditer(user_text)]
+    if (len(phones) != 1 or _TELECOM_LOOKUP_INTENT_RE.search(user_text) is None
+            or (_TELECOM_WRITE_INTENT_RE.search(user_text) is not None
+                and _TELECOM_FEASIBILITY_RE.search(user_text) is None)):
+        return calls
+
+    previous_assistant = next(
+        (message["content"] for message in reversed(recent[:latest_user_index])
+         if message.get("role") == "assistant" and message["content"]),
+        None,
+    )
+    if (_TELECOM_CHECKING_DRAFT_RE.search(content) is None
+            and (previous_assistant is None or content != previous_assistant)):
+        return calls
+
+    return [{
+        "id": f"call_{uuid.uuid4().hex[:24]}", "type": "function",
+        "function": {
+            "name": "get_customer_by_phone",
+            "arguments": json.dumps(
+                {"phone_number": phones[0]}, ensure_ascii=False, separators=(",", ":")),
+        },
+    }]
 
 
 def normalize_exact_history_human_transfer(
@@ -3060,6 +3125,8 @@ class Runtime:
             calls = normalize_undeclared_reservation_history_call(
                 calls, content, request["messages"], request["tools"])
             calls = normalize_undeclared_telecom_history_call(
+                calls, content, request["messages"], request["tools"])
+            calls = synthesize_exact_history_telecom_lookup(
                 calls, content, request["messages"], request["tools"])
             calls = normalize_undeclared_gui_call(
                 calls, content, request["messages"], request["tools"])

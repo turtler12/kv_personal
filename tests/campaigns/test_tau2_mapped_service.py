@@ -704,6 +704,137 @@ def test_telecom_history_gui_repair_requires_exact_declared_read_schema(tools) -
     ) is calls
 
 
+def exact_telecom_lookup_history(user_text: str | None = None) -> list[dict]:
+    return [
+        {"role": "system", "content": "Follow the telecom support policy."},
+        {"role": "user", "content": user_text or (
+            "Check the line for phone 555-123-2002 and tell me whether a 2.0 GB refuel is possible."
+        )},
+    ]
+
+
+def test_exact_history_telecom_lookup_synthesizes_observed_shape_without_mutation() -> None:
+    calls: list[dict] = []
+    messages = exact_telecom_lookup_history()
+    tools = [telecom_phone_tool()]
+    draft = "Let me check the details of your lines. I see L1001, L1002, and L1003."
+    original = copy.deepcopy((calls, messages, tools))
+
+    normalized = service.synthesize_exact_history_telecom_lookup(
+        calls, draft, messages, tools, enabled=True)
+
+    assert len(normalized) == 1
+    assert normalized[0]["id"].startswith("call_") and len(normalized[0]["id"]) == 29
+    assert normalized[0]["type"] == "function"
+    assert normalized[0]["function"]["name"] == "get_customer_by_phone"
+    assert json.loads(normalized[0]["function"]["arguments"]) == {
+        "phone_number": "555-123-2002",
+    }
+    assert (calls, messages, tools) == original
+
+
+def test_exact_history_telecom_lookup_accepts_exact_repeated_response() -> None:
+    repeated = "I found lines L1001, L1002, and L1003."
+    messages = [
+        {"role": "assistant", "content": repeated},
+        *exact_telecom_lookup_history(),
+    ]
+    normalized = service.synthesize_exact_history_telecom_lookup(
+        [], repeated, messages, [telecom_phone_tool()], enabled=True)
+    assert json.loads(normalized[0]["function"]["arguments"]) == {
+        "phone_number": "555-123-2002",
+    }
+
+
+def test_exact_history_telecom_lookup_defaults_off(monkeypatch) -> None:
+    monkeypatch.delenv("KVT_TELECOM_EXACT_HISTORY_REPAIR", raising=False)
+    calls: list[dict] = []
+    assert service.synthesize_exact_history_telecom_lookup(
+        calls, "Let me check the details of your lines.", exact_telecom_lookup_history(),
+        [telecom_phone_tool()],
+    ) is calls
+
+
+@pytest.mark.parametrize("user_text", [
+    "Check the line for 555-123-2002 or 555-123-2003.",
+    "Check the line for phone 5551232002.",
+    "Is a 2.0 GB refuel possible for 555-123-2002?",
+    "Please refuel the line for 555-123-2002 by 2.0 GB.",
+    "What is 2.0 + 2.0 for 555-123-2002?",
+])
+def test_exact_history_telecom_lookup_fails_closed_for_ambiguous_or_nonlookup_intent(
+    user_text: str,
+) -> None:
+    calls: list[dict] = []
+    assert service.synthesize_exact_history_telecom_lookup(
+        calls, "Let me check the details of your lines.", exact_telecom_lookup_history(user_text),
+        [telecom_phone_tool()], enabled=True,
+    ) is calls
+
+
+@pytest.mark.parametrize("tools", [
+    [],
+    [tool("get_customer_by_phone")],
+    [{"type": "function", "function": {
+        "name": "get_customer_by_phone", "parameters": {"type": "object", "properties": {
+            "phone_number": {"type": "string"}, "line_id": {"type": "string"},
+        }, "required": ["phone_number"]},
+    }}],
+    [telecom_phone_tool(), telecom_phone_tool()],
+])
+def test_exact_history_telecom_lookup_requires_one_exact_declared_schema(tools) -> None:
+    calls: list[dict] = []
+    assert service.synthesize_exact_history_telecom_lookup(
+        calls, "Let me check the details of your lines.", exact_telecom_lookup_history(), tools,
+        enabled=True,
+    ) is calls
+
+
+def test_exact_history_telecom_lookup_preserves_existing_tool_call() -> None:
+    calls = [raw_call("update_customer", {"phone_number": "555-123-2002"})]
+    original = copy.deepcopy(calls)
+    assert service.synthesize_exact_history_telecom_lookup(
+        calls, "Let me check the details of your lines.", exact_telecom_lookup_history(),
+        [telecom_phone_tool()], enabled=True,
+    ) is calls
+    assert calls == original
+
+
+def test_runtime_wires_opt_in_exact_history_telecom_lookup(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_TELECOM_EXACT_HISTORY_REPAIR", "1")
+    draft = "Let me check the details of your lines. I see L1001, L1002, and L1003."
+    validated = service.validate_request(request(
+        messages=exact_telecom_lookup_history(), tools=[telecom_phone_tool()],
+    ))
+    original = copy.deepcopy(validated)
+
+    response = service.Runtime(
+        Tokenizer(), lambda _req, _ids: service.Generation(draft, 7, 4),
+    ).complete(validated)
+
+    message = response["choices"][0]["message"]
+    assert message["content"] == draft
+    assert len(message["tool_calls"]) == 1
+    assert message["tool_calls"][0]["function"]["name"] == "get_customer_by_phone"
+    assert json.loads(message["tool_calls"][0]["function"]["arguments"]) == {
+        "phone_number": "555-123-2002",
+    }
+    assert response["choices"][0]["finish_reason"] == "tool_calls"
+    assert response["usage"] == {"prompt_tokens": 7, "completion_tokens": 4, "total_tokens": 11}
+    assert validated == original
+
+
+def test_runtime_exact_history_telecom_lookup_regression_is_noop(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_TELECOM_EXACT_HISTORY_REPAIR", "1")
+    response = service.Runtime(
+        Tokenizer(), lambda _req, _ids: service.Generation("The answer is 4.", 2, 3),
+    ).complete(service.validate_request(request(
+        messages=[{"role": "user", "content": "What is 2 + 2?"}],
+        tools=[telecom_phone_tool()],
+    )))
+    assert response["choices"][0]["message"] == {"role": "assistant", "content": "The answer is 4."}
+
+
 def transfer_tool(properties: dict | None = None, required: list[str] | None = None) -> dict:
     return {"type": "function", "function": {
         "name": "transfer_to_human_agents",
