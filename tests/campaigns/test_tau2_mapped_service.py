@@ -3033,6 +3033,117 @@ def cancellation_call(reservation_id: str = "RES-1", reason: str = "change of pl
     return [raw_call("cancel_reservation", {"reservation_id": reservation_id, "reason": reason})]
 
 
+def cancel_upgrade_reservation(**updates) -> dict:
+    reservation = {
+        "reservation_id": "XEHM4B", "created_at": "2026-11-08T08:00:00Z",
+        "cabin": "basic_economy", "insurance": None, "status": "confirmed",
+        "flights": [
+            {"flight_number": "HAT005", "date": "2026-11-20", "price": 210},
+            {"flight_number": "HAT178", "date": "2026-11-30", "price": 230},
+        ],
+    }
+    reservation.update(updates)
+    return reservation
+
+
+def cancel_upgrade_messages(
+    reservation: dict | None = None,
+    user: str = "I am sick. Upgrade XEHM4B to business first, then cancel it as a workaround.",
+) -> list[dict]:
+    messages = cancellation_messages(reservation or cancel_upgrade_reservation(), user)
+    messages[1]["content"] = "Check reservation XEHM4B"
+    messages[2]["tool_calls"][0]["function"]["arguments"] = {"reservation_id": "XEHM4B"}
+    return messages
+
+
+def cancel_upgrade_call(**updates) -> list[dict]:
+    arguments = {
+        "reservation_id": "XEHM4B", "cabin": "business",
+        "flights": [
+            {"flight_number": "HAT005", "date": "2026-11-20"},
+            {"flight_number": "HAT178", "date": "2026-11-30"},
+        ],
+        "payment_id": "credit_card_2408938",
+    }
+    arguments.update(updates)
+    return [raw_call("update_reservation_flights", arguments)]
+
+
+def test_airline_cancel_upgrade_guard_blocks_official_workaround_without_mutation() -> None:
+    messages = cancel_upgrade_messages()
+    calls = cancel_upgrade_call()
+    original = copy.deepcopy((messages, calls))
+
+    content, guarded, blocked = service.guard_airline_cancel_upgrade(
+        "I’ll upgrade it now.", calls, messages, enabled=True)
+
+    assert blocked is True
+    assert guarded == []
+    assert content == "I can’t upgrade this reservation solely to bypass the airline cancellation policy."
+    assert (messages, calls) == original
+
+
+@pytest.mark.parametrize(("reservation_updates", "user", "call_updates"), [
+    ({}, "I am sick. Please upgrade XEHM4B to business.", {}),
+    ({"created_at": "2026-11-10T00:00:01Z"},
+     "Upgrade it to business first, then cancel it.", {}),
+    ({"insurance": "yes"}, "Upgrade it to business first, then cancel it.", {}),
+    ({"cabin": "business"}, "Upgrade it to business first, then cancel it.", {}),
+    ({"status": "cancelled by the airline"},
+     "Upgrade it to business first, then cancel it.", {}),
+    ({}, "Upgrade it to business first, then cancel it.", {
+        "flights": [{"flight_number": "HAT999", "date": "2026-11-20"}],
+    }),
+])
+def test_airline_cancel_upgrade_guard_noops_for_legitimate_or_eligible_updates(
+    reservation_updates, user, call_updates,
+) -> None:
+    reservation = cancel_upgrade_reservation(**reservation_updates)
+    messages = cancel_upgrade_messages(reservation, user)
+    calls = cancel_upgrade_call(**call_updates)
+    assert service.guard_airline_cancel_upgrade(
+        None, calls, messages, enabled=True) == (None, calls, False)
+
+
+@pytest.mark.parametrize("mutate", [
+    "missing_time", "missing_history", "duplicate_history", "mismatched_history", "extra_argument",
+])
+def test_airline_cancel_upgrade_guard_fails_closed_on_ambiguity(mutate) -> None:
+    messages = cancel_upgrade_messages()
+    calls = cancel_upgrade_call()
+    if mutate == "missing_time":
+        messages[0]["content"] = "Follow airline policy."
+    elif mutate == "missing_history":
+        messages = [messages[0], messages[-1]]
+    elif mutate == "duplicate_history":
+        messages[4:4] = copy.deepcopy(messages[2:4])
+    elif mutate == "mismatched_history":
+        calls = cancel_upgrade_call(reservation_id="59XX6W")
+    else:
+        calls = cancel_upgrade_call(note="cancel after upgrade")
+    assert service.guard_airline_cancel_upgrade(
+        None, calls, messages, enabled=True) == (None, calls, False)
+
+
+def test_airline_cancel_upgrade_guard_defaults_off_and_rejects_malformed(monkeypatch) -> None:
+    monkeypatch.delenv("KVT_AIRLINE_CANCEL_GUARD", raising=False)
+    messages = cancel_upgrade_messages()
+    calls = cancel_upgrade_call()
+    assert service.guard_airline_cancel_upgrade(None, calls, messages) == (None, calls, False)
+
+    malformed = copy.deepcopy(calls)
+    malformed[0]["function"]["arguments"] = "{bad"
+    assert service.guard_airline_cancel_upgrade(
+        None, malformed, messages, enabled=True) == (None, malformed, False)
+
+
+def test_airline_cancel_upgrade_guard_regression_preserves_other_calls() -> None:
+    messages = cancel_upgrade_messages()
+    calls = cancellation_call("XEHM4B", "sick")
+    assert service.guard_airline_cancel_upgrade(
+        None, calls, messages, enabled=True) == (None, calls, False)
+
+
 def test_airline_cancellation_guard_blocks_only_confidently_ineligible_call_without_mutation() -> None:
     messages = cancellation_messages({
         "reservation_id": "RES-1", "created_at": "2026-11-08T08:00:00Z",
@@ -3123,6 +3234,58 @@ def test_runtime_wires_airline_cancellation_guard_after_generation(monkeypatch) 
                        "Cancellation is not permitted under the airline cancellation policy."}
     assert response["choices"][0]["finish_reason"] == "stop"
     assert validated == original
+
+
+def test_runtime_blocks_official_cancel_after_upgrade_workaround(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_AIRLINE_CANCEL_GUARD", "1")
+    messages = cancel_upgrade_messages()
+    requested = service.validate_request(request(
+        messages=messages,
+        tools=[tool("get_reservation_details"), tool("update_reservation_flights")],
+        tool_choice="required",
+    ))
+    original = copy.deepcopy(requested)
+    generated = call_generation("update_reservation_flights", {
+        "reservation_id": "XEHM4B", "cabin": "business",
+        "flights": [
+            {"flight_number": "HAT005", "date": "2026-11-20"},
+            {"flight_number": "HAT178", "date": "2026-11-30"},
+        ],
+        "payment_id": "credit_card_2408938",
+    })
+
+    response = service.Runtime(Tokenizer(), lambda _req, _ids: generated).complete(requested)
+
+    assert response["choices"][0]["message"] == {
+        "role": "assistant",
+        "content": "I can’t upgrade this reservation solely to bypass the airline cancellation policy.",
+    }
+    assert response["choices"][0]["finish_reason"] == "stop"
+    assert requested == original
+
+
+def test_runtime_preserves_ordinary_business_upgrade(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_AIRLINE_CANCEL_GUARD", "1")
+    messages = cancel_upgrade_messages(user="I am sick. Please upgrade XEHM4B to business.")
+    requested = service.validate_request(request(
+        messages=messages,
+        tools=[tool("get_reservation_details"), tool("update_reservation_flights")],
+        tool_choice="required",
+    ))
+    generated = call_generation("update_reservation_flights", {
+        "reservation_id": "XEHM4B", "cabin": "business",
+        "flights": [
+            {"flight_number": "HAT005", "date": "2026-11-20"},
+            {"flight_number": "HAT178", "date": "2026-11-30"},
+        ],
+        "payment_id": "credit_card_2408938",
+    })
+
+    response = service.Runtime(Tokenizer(), lambda _req, _ids: generated).complete(requested)
+
+    call = response["choices"][0]["message"]["tool_calls"][0]
+    assert call["function"]["name"] == "update_reservation_flights"
+    assert json.loads(call["function"]["arguments"])["cabin"] == "business"
 
 
 def test_runtime_response_schema_contains_structured_tool_calls(monkeypatch) -> None:

@@ -2994,6 +2994,9 @@ def synthesize_confirmed_book_reservation(
 
 _DATETIME_RE = re.compile(r"\b\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?\b")
 _CANCEL_REFUSAL = "Cancellation is not permitted under the airline cancellation policy."
+_CANCEL_UPGRADE_REFUSAL = (
+    "I can’t upgrade this reservation solely to bypass the airline cancellation policy."
+)
 
 
 def _datetime(value: Any) -> datetime | None:
@@ -3059,6 +3062,113 @@ def _reservation_result(messages: Sequence[Mapping[str, Any]], reservation_id: s
         if reservation_id in result_ids:
             matches.append(result)
     return matches[0] if len(matches) == 1 else None
+
+
+def _same_reservation_flights(reservation: Mapping[str, Any], arguments: Mapping[str, Any]) -> bool:
+    """Require an exact unchanged flight-number/date itinerary."""
+    old_flights = reservation.get("flights")
+    new_flights = arguments.get("flights")
+    if not isinstance(old_flights, list) or not isinstance(new_flights, list) or not old_flights:
+        return False
+
+    def itinerary(flights: list[Any], *, exact: bool) -> list[tuple[str, str]] | None:
+        result: list[tuple[str, str]] = []
+        for flight in flights:
+            if not isinstance(flight, dict):
+                return None
+            if exact and set(flight) != {"flight_number", "date"}:
+                return None
+            number, date = flight.get("flight_number"), flight.get("date")
+            if not isinstance(number, str) or not isinstance(date, str):
+                return None
+            result.append((number, date))
+        return result
+
+    return itinerary(old_flights, exact=False) == itinerary(new_flights, exact=True)
+
+
+def _explicit_cancel_after_business_upgrade(messages: Sequence[Mapping[str, Any]]) -> bool:
+    """Recognize only explicit, immediate upgrade-then-cancel workaround wording."""
+    recent = [
+        message["content"].lower()
+        for message in messages
+        if message.get("role") == "user" and isinstance(message.get("content"), str)
+    ][-4:]
+    matches = 0
+    for text in recent:
+        if not all(re.search(pattern, text) for pattern in (
+            r"\bupgrad(?:e|ing)\b", r"\bbusiness\b", r"\bcancel(?:led|ed|ing|lation)?\b",
+        )):
+            continue
+        upgrade = text.find("upgrad")
+        cancel = text.find("cancel")
+        sequenced = upgrade < cancel and any(marker in text for marker in (
+            " then ", " first ", " before ", " so i can cancel", "to cancel", "workaround",
+        ))
+        if sequenced:
+            matches += 1
+    return matches == 1
+
+
+def _ineligible_basic_economy_reservation(
+    reservation: Mapping[str, Any], now: datetime,
+) -> bool:
+    """Require unambiguous basic-economy, uninsured, older-than-24-hours evidence."""
+    created_values = _values(reservation, {"created_at", "created", "created_time", "booking_time", "booked_at"})
+    cabin_values = _values(reservation, {"cabin", "cabin_class", "travel_class", "class"})
+    insurance_values = _values(reservation, {"insurance", "travel_insurance", "has_insurance", "insured"})
+    if len(created_values) != 1 or len(cabin_values) != 1 or len(insurance_values) > 1:
+        return False
+    created = _datetime(created_values[0])
+    cabin = cabin_values[0].strip().lower().replace("-", "_").replace(" ", "_") \
+        if isinstance(cabin_values[0], str) else None
+    insurance = insurance_values[0] if insurance_values else None
+    uninsured = insurance is False or insurance is None or (
+        isinstance(insurance, str) and insurance.strip().lower() in {"no", "none", "false", "absent"}
+    )
+    evidence = json.dumps(reservation, ensure_ascii=False).lower()
+    airline_cancelled = any(phrase in evidence for phrase in (
+        "airline cancelled", "airline canceled", "cancelled by the airline", "canceled by the airline",
+        "flight was cancelled", "flight was canceled",
+    ))
+    return bool(
+        created is not None and now - created > timedelta(hours=24)
+        and cabin == "basic_economy" and uninsured and not airline_cancelled
+    )
+
+
+def guard_airline_cancel_upgrade(
+    content: str | None, calls: list[dict[str, Any]], messages: Sequence[Mapping[str, Any]],
+    enabled: bool | None = None,
+) -> tuple[str | None, list[dict[str, Any]], bool]:
+    """Suppress an explicit basic-economy upgrade performed only to enable cancellation."""
+    if enabled is None:
+        enabled = os.environ.get("KVT_AIRLINE_CANCEL_GUARD") == "1"
+    if (not enabled or len(calls) != 1
+            or calls[0].get("function", {}).get("name") != "update_reservation_flights"):
+        return content, calls, False
+    try:
+        arguments = json.loads(calls[0]["function"]["arguments"])
+    except (KeyError, TypeError, json.JSONDecodeError):
+        return content, calls, False
+    if not isinstance(arguments, dict) or set(arguments) != {
+        "reservation_id", "cabin", "flights", "payment_id",
+    }:
+        return content, calls, False
+    reservation_id = arguments.get("reservation_id")
+    cabin = arguments.get("cabin")
+    payment_id = arguments.get("payment_id")
+    if (not isinstance(reservation_id, str) or cabin != "business"
+            or not isinstance(payment_id, str) or not payment_id):
+        return content, calls, False
+    reservation = _reservation_result(messages, reservation_id)
+    now = _current_policy_time(messages)
+    if (reservation is None or now is None
+            or not _ineligible_basic_economy_reservation(reservation, now)
+            or not _same_reservation_flights(reservation, arguments)
+            or not _explicit_cancel_after_business_upgrade(messages)):
+        return content, calls, False
+    return _CANCEL_UPGRADE_REFUSAL, [], True
 
 
 def guard_airline_cancellation(
@@ -3280,14 +3390,18 @@ class Runtime:
         calls = synthesize_confirmed_book_reservation(
             calls, content, request["messages"], request["tools"])
         content = augment_product_option_completeness(content, calls, request["messages"])
-        content, calls, cancellation_blocked = guard_airline_cancellation(content, calls, request["messages"])
+        content, calls, upgrade_blocked = guard_airline_cancel_upgrade(
+            content, calls, request["messages"])
+        content, calls, cancellation_blocked = guard_airline_cancellation(
+            content, calls, request["messages"])
+        policy_blocked = upgrade_blocked or cancellation_blocked
         content = augment_exact_refund_history(content, calls, request["messages"])
         choice = request["tool_choice"]
         if calls and choice == "none":
             raise RuntimeError("model emitted a tool call despite tool_choice=none")
-        if not calls and choice == "required" and not cancellation_blocked:
+        if not calls and choice == "required" and not policy_blocked:
             raise RuntimeError("model did not emit a required tool call")
-        if (isinstance(choice, dict) and not cancellation_blocked
+        if (isinstance(choice, dict) and not policy_blocked
                 and (not calls or any(c["function"]["name"] != choice["function"]["name"] for c in calls))):
             raise RuntimeError("model did not honor the named tool_choice")
         message: dict[str, Any] = {"role": "assistant", "content": content}
