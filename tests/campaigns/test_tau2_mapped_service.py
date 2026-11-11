@@ -1656,6 +1656,116 @@ def test_runtime_wires_task_style_related_identifier_redirect(monkeypatch) -> No
     assert json.loads(call["function"]["arguments"]) == {"product_id": "product_water"}
 
 
+def task6_order_messages() -> list[dict]:
+    return [
+        {"role": "user", "content": "Compare exchange options for my order."},
+        {"role": "assistant", "content": "", "tool_calls": [
+            raw_call("get_order_details", {"order_id": "W6390527"}),
+        ]},
+        {"role": "tool", "tool_call_id": "call_1", "content": json.dumps({
+            "order_id": "W6390527",
+            "items": [
+                {"name": "Water Bottle", "product_id": "8310926033", "item_id": "8538875209"},
+                {"name": "Desk Lamp", "product_id": "6817146515", "item_id": "8384507844"},
+            ],
+        })},
+    ]
+
+
+@pytest.mark.parametrize("content,product_id", [
+    ("Now let me look up the water bottle options.", "8310926033"),
+    ("Let me look up the available variants for the Water Bottle.", "8310926033"),
+    ("Now let me look up the Desk Lamp options.", "6817146515"),
+])
+def test_named_product_calculate_redirect_grounds_task6_without_mutation(
+    content: str, product_id: str,
+) -> None:
+    calls = [raw_call("calculate", {"expression": "1 + 1"})]
+    messages = task6_order_messages()
+    tools = [calculate_tool(), identifier_tool("get_product_details", "product_id")]
+    original = copy.deepcopy((calls, messages, tools))
+    normalized = service.normalize_named_product_calculate_redirect(
+        calls, content, messages, tools)
+    assert normalized[0]["id"] == calls[0]["id"]
+    assert normalized[0]["function"]["name"] == "get_product_details"
+    assert json.loads(normalized[0]["function"]["arguments"]) == {"product_id": product_id}
+    assert (calls, messages, tools) == original
+
+
+@pytest.mark.parametrize("content,mutate", [
+    ("Let me look up both products.", None),
+    ("Let me look up the Water Bottle and Desk Lamp options.", None),
+    ("Let me calculate 1 + 1 before looking up the Water Bottle.", None),
+    ("Let me look up the Water Bottle options.", "malformed_result"),
+    ("Let me look up the Water Bottle options.", "duplicate_order"),
+    ("Let me look up the Water Bottle options.", "already_used"),
+])
+def test_named_product_calculate_redirect_fails_closed(
+    content: str, mutate: str | None,
+) -> None:
+    calls = [raw_call("calculate", {"expression": "1 + 1"})]
+    messages = task6_order_messages()
+    if mutate == "malformed_result":
+        messages[2]["content"] = '{"items":'
+    elif mutate == "duplicate_order":
+        messages.extend(copy.deepcopy(messages[1:]))
+    elif mutate == "already_used":
+        messages.extend([
+            {"role": "assistant", "content": "", "tool_calls": [
+                raw_call("get_product_details", {"product_id": "8310926033"}),
+            ]},
+            {"role": "tool", "tool_call_id": "call_1", "content": "{}"},
+        ])
+    assert service.normalize_named_product_calculate_redirect(
+        calls, content, messages,
+        [calculate_tool(), identifier_tool("get_product_details", "product_id")],
+    ) is calls
+
+
+@pytest.mark.parametrize("calls,tools", [
+    ([raw_call("calculate", {"expression": "20 * 3"})],
+     [calculate_tool(), identifier_tool("get_product_details", "product_id")]),
+    ([raw_call("get_order_details", {"order_id": "W6390527"})],
+     [calculate_tool(), identifier_tool("get_product_details", "product_id")]),
+    ([raw_call("calculate", {"expression": "1 + 1"})], [calculate_tool()]),
+    ([raw_call("calculate", {"expression": "1 + 1"})], [
+        calculate_tool(), schema_tool({"product_id": {"type": "string"}, "extra": {"type": "string"}},
+                                      "get_product_details"),
+    ]),
+])
+def test_named_product_calculate_redirect_rejects_unsafe_calls_and_schemas(
+    calls: list[dict], tools: list[dict],
+) -> None:
+    assert service.normalize_named_product_calculate_redirect(
+        calls, "Let me look up the Water Bottle options.", task6_order_messages(), tools,
+    ) is calls
+
+
+def test_runtime_wires_task6_named_product_redirect_and_env_off(monkeypatch) -> None:
+    parameters = '<parameter=expression>"1 + 1"</parameter>'
+    generated = service.Generation(
+        "Now let me look up the water bottle options."
+        f"<tool_call><function=calculate>{parameters}</function></tool_call>", 2, 1)
+    requested = request(
+        messages=task6_order_messages(),
+        tools=[calculate_tool(), identifier_tool("get_product_details", "product_id")],
+        tool_choice="required",
+    )
+
+    monkeypatch.delenv("KVT_PROMISED_CALCULATE_REDIRECT", raising=False)
+    response = service.Runtime(Tokenizer(), lambda _req, _ids: generated).complete(
+        service.validate_request(copy.deepcopy(requested)))
+    original_call = response["choices"][0]["message"]["tool_calls"][0]
+    assert original_call["function"]["name"] == "calculate"
+
+    monkeypatch.setenv("KVT_PROMISED_CALCULATE_REDIRECT", "1")
+    response = service.Runtime(Tokenizer(), lambda _req, _ids: generated).complete(
+        service.validate_request(copy.deepcopy(requested)))
+    call = response["choices"][0]["message"]["tool_calls"][0]
+    assert call["function"]["name"] == "get_product_details"
+    assert json.loads(call["function"]["arguments"]) == {"product_id": "8310926033"}
+
+
 @pytest.mark.parametrize("call", [
     raw_call("find_user_id_by_email", {"email": "mei_kovacs_8020"}),
     raw_call("calculate", {

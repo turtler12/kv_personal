@@ -1759,6 +1759,127 @@ def _used_tool_identifiers(messages: Sequence[Mapping[str, Any]], tool_name: str
     return used
 
 
+def _exact_product_details_schema(tools: list[dict[str, Any]] | None) -> bool:
+    """Require one exact string-only ``get_product_details(product_id)`` schema."""
+    matches = [
+        tool.get("function", {}).get("parameters")
+        for tool in tools or []
+        if tool.get("function", {}).get("name") == "get_product_details"
+    ]
+    if len(matches) != 1 or not isinstance(matches[0], dict):
+        return False
+    schema = matches[0]
+    return (
+        schema.get("type") == "object"
+        and schema.get("required") == ["product_id"]
+        and schema.get("properties") == {"product_id": {"type": "string"}}
+        and schema.get("additionalProperties", False) is False
+    )
+
+
+def _named_order_product_id(
+    content: str, messages: Sequence[Mapping[str, Any]],
+) -> str | None:
+    """Resolve one explicitly named product from one exact paired order result."""
+    if re.search(r"\b(?:both|all|each|these|those)\s+products?\b", content, re.IGNORECASE):
+        return None
+    if re.search(
+        r"(?:\d\s*[-+*/]\s*\d|\b(?:add|subtract|multiply|divide|sum|total|calculate|arithmetic)\b)",
+        content,
+        re.IGNORECASE,
+    ):
+        return None
+
+    order_results: list[Any] = []
+    for index, message in enumerate(messages):
+        calls = message.get("tool_calls") if message.get("role") == "assistant" else None
+        if not isinstance(calls, list):
+            continue
+        for call in calls:
+            function = call.get("function", {}) if isinstance(call, dict) else {}
+            if function.get("name") != "get_order_details":
+                continue
+            if len(calls) != 1 or index + 1 >= len(messages) or not isinstance(call.get("id"), str):
+                return None
+            arguments = function.get("arguments")
+            if isinstance(arguments, str):
+                try:
+                    arguments = json.loads(arguments)
+                except json.JSONDecodeError:
+                    return None
+            following = messages[index + 1]
+            if (
+                not isinstance(arguments, dict)
+                or set(arguments) != {"order_id"}
+                or not isinstance(arguments["order_id"], str)
+                or not arguments["order_id"]
+                or following.get("role") != "tool"
+                or (following.get("tool_call_id") is not None
+                    and following.get("tool_call_id") != call["id"])
+                or not isinstance(following.get("content"), str)
+            ):
+                return None
+            try:
+                order_results.append(json.loads(following["content"]))
+            except json.JSONDecodeError:
+                return None
+
+    matches: list[str] = []
+    for result in order_results:
+        if not isinstance(result, dict) or not isinstance(result.get("items"), list):
+            return None
+        seen_names: set[str] = set()
+        for item in result["items"]:
+            if not isinstance(item, dict):
+                return None
+            name, product_id = item.get("name"), item.get("product_id")
+            if not isinstance(name, str) or not name.strip() or not isinstance(product_id, str) or not product_id:
+                return None
+            folded = name.casefold()
+            if folded in seen_names:
+                return None
+            seen_names.add(folded)
+            if re.search(rf"(?<![\w]){re.escape(name)}(?![\w])", content, re.IGNORECASE):
+                matches.append(product_id)
+    return matches[0] if len(matches) == 1 else None
+
+
+def normalize_named_product_calculate_redirect(
+    calls: list[dict[str, Any]], content: str | None, messages: Sequence[Mapping[str, Any]],
+    tools: list[dict[str, Any]] | None, enabled: bool = True,
+) -> list[dict[str, Any]]:
+    """Redirect one bogus trivial calculation to one exact named product lookup."""
+    if not enabled or len(calls) != 1 or not content or not _IMMEDIATE_LOOKUP_RE.search(content):
+        return calls
+    declared = {tool.get("function", {}).get("name") for tool in tools or []}
+    if "calculate" not in declared or not _exact_product_details_schema(tools):
+        return calls
+    function = calls[0].get("function", {})
+    if function.get("name") != "calculate":
+        return calls
+    try:
+        arguments = json.loads(function.get("arguments", ""))
+    except (json.JSONDecodeError, TypeError):
+        return calls
+    if (
+        not isinstance(arguments, dict)
+        or set(arguments) != {"expression"}
+        or not _trivial_constant_arithmetic(arguments["expression"])
+    ):
+        return calls
+    product_id = _named_order_product_id(content, messages)
+    if product_id is None or product_id in _used_tool_identifiers(
+        messages, "get_product_details", "product_id"
+    ):
+        return calls
+    normalized = copy.deepcopy(calls)
+    normalized[0]["function"]["name"] = "get_product_details"
+    normalized[0]["function"]["arguments"] = json.dumps(
+        {"product_id": product_id}, ensure_ascii=False, separators=(",", ":")
+    )
+    return normalized
+
+
 def normalize_promised_calculate_redirect(
     calls: list[dict[str, Any]], content: str | None, messages: Sequence[Mapping[str, Any]],
     tools: list[dict[str, Any]] | None, enabled: bool | None = None,
@@ -1766,8 +1887,13 @@ def normalize_promised_calculate_redirect(
     """Redirect a bogus trivial calculation only when one promised identifier lookup is certain."""
     if enabled is None:
         enabled = os.environ.get("KVT_PROMISED_CALCULATE_REDIRECT") == "1"
-    if not enabled or len(calls) != 1 or not content or not _IMMEDIATE_LOOKUP_RE.search(content):
+    if (not enabled or len(calls) != 1 or not content
+            or not _IMMEDIATE_LOOKUP_RE.search(content)):
         return calls
+    named_product = normalize_named_product_calculate_redirect(
+        calls, content, messages, tools, enabled=True)
+    if named_product is not calls:
+        return named_product
     declared = {tool.get("function", {}).get("name") for tool in tools or []}
     if "calculate" not in declared:
         return calls
