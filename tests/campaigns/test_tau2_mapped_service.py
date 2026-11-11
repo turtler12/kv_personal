@@ -339,6 +339,32 @@ def flight_tool() -> dict:
             }, "required": ["origin", "destination", "date"]}}}
 
 
+def reservation_tool() -> dict:
+    return {"type": "function", "function": {"name": "get_reservation_details",
+            "description": "Get reservation details", "parameters": {"type": "object",
+            "properties": {"reservation_id": {"type": "string"}},
+            "required": ["reservation_id"]}}}
+
+
+def booking_tool() -> dict:
+    return {"type": "function", "function": {"name": "book_reservation",
+            "parameters": {"type": "object", "properties": {
+                "user_id": {"type": "string"}, "flights": {"type": "array"},
+            }, "required": ["user_id", "flights"]}}}
+
+
+def schema_tool(properties: dict, name: str = "lookup") -> dict:
+    return {"type": "function", "function": {"name": name, "parameters": {
+        "type": "object", "properties": properties,
+    }}}
+
+
+def raw_call(name: str, arguments: dict) -> dict:
+    return {"id": "call_1", "type": "function", "function": {
+        "name": name, "arguments": json.dumps(arguments, separators=(",", ":")),
+    }}
+
+
 def gui_call() -> list[dict]:
     return [{"id": "call_gui", "type": "function", "function": {
         "name": "computer_use", "arguments": '{"action":"left_click","coordinate":[12,34]}',
@@ -390,16 +416,68 @@ def test_undeclared_gui_repair_defaults_off(monkeypatch) -> None:
         flight_messages(), [flight_tool()]) is calls
 
 
-def schema_tool(properties: dict, name: str = "lookup") -> dict:
-    return {"type": "function", "function": {"name": name, "parameters": {
-        "type": "object", "properties": properties,
-    }}}
+@pytest.mark.parametrize(("content", "tools", "expected"), [
+    ("Let me retrieve the reservation details for 3RK2T9.", [reservation_tool()],
+     ("get_reservation_details", {"reservation_id": "3RK2T9"})),
+    ("Let me search direct flights LAS to DEN on May 19, 2024.", [flight_tool()],
+     ("search_direct_flight", {"origin": "LAS", "destination": "DEN", "date": "2024-05-19"})),
+])
+def test_narrated_read_synthesizes_one_complete_declared_call_without_mutation(
+    content, tools, expected,
+) -> None:
+    messages = flight_messages()
+    original = copy.deepcopy((messages, tools))
+
+    normalized = service.normalize_narrated_read_call(
+        [], content, messages, tools, enabled=True)
+
+    assert normalized[0]["function"]["name"] == expected[0]
+    assert json.loads(normalized[0]["function"]["arguments"]) == expected[1]
+    assert (messages, tools) == original
 
 
-def raw_call(name: str, arguments: dict) -> dict:
-    return {"id": "call_1", "type": "function", "function": {
-        "name": name, "arguments": json.dumps(arguments, separators=(",", ":")),
-    }}
+def test_narrated_read_redirects_only_empty_required_collection_without_mutation() -> None:
+    calls = [raw_call("book_reservation", {"user_id": "user-1", "flights": []})]
+    tools = [flight_tool(), booking_tool()]
+    original = copy.deepcopy((calls, tools))
+
+    normalized = service.normalize_narrated_read_call(
+        calls, "Let me search direct flights JFK to SEA on May 20, 2024.",
+        flight_messages(), tools, enabled=True)
+
+    assert normalized[0]["id"] == calls[0]["id"]
+    assert normalized[0]["function"]["name"] == "search_direct_flight"
+    assert json.loads(normalized[0]["function"]["arguments"]) == {
+        "origin": "JFK", "destination": "SEA", "date": "2024-05-20",
+    }
+    assert (calls, tools) == original
+
+
+@pytest.mark.parametrize(("calls", "content", "tools"), [
+    ([], "Let me retrieve the reservation details.", [reservation_tool()]),
+    ([], "Let me search direct flights LAS to DEN.", [flight_tool()]),
+    ([], "Let me retrieve the reservation details for A1 and let me retrieve the reservation details for B2.",
+     [reservation_tool()]),
+    ([raw_call("book_reservation", {"user_id": "u", "flights": []}),
+      raw_call("book_reservation", {"user_id": "u", "flights": []})],
+     "Let me search direct flights JFK to SEA on May 20, 2024.", [flight_tool(), booking_tool()]),
+    ([raw_call("book_reservation", {"user_id": "u", "flights": ["AA1"]})],
+     "Let me search direct flights JFK to SEA on May 20, 2024.", [flight_tool(), booking_tool()]),
+    ([], "Let me retrieve the reservation details for 3RK2T9.",
+     [schema_tool({"reservation_id": {"type": "string"}, "extra": {"type": "string"}},
+                  "get_reservation_details")]),
+])
+def test_narrated_read_noops_on_unsafe_or_incomplete_inputs(calls, content, tools) -> None:
+    assert service.normalize_narrated_read_call(
+        calls, content, flight_messages(), tools, enabled=True) is calls
+
+
+def test_narrated_read_defaults_off(monkeypatch) -> None:
+    monkeypatch.delenv("KVT_NARRATED_READ_CALL_REPAIR", raising=False)
+    calls: list[dict] = []
+    assert service.normalize_narrated_read_call(
+        calls, "Let me retrieve the reservation details for 3RK2T9.",
+        flight_messages(), [reservation_tool()]) is calls
 
 
 def test_schema_string_coercion_converts_zip_integer() -> None:
@@ -1197,6 +1275,43 @@ def test_runtime_repairs_one_undeclared_gui_call_before_undeclared_retry(monkeyp
     assert json.loads(message["tool_calls"][0]["function"]["arguments"]) == {
         "origin": "ORD", "destination": "PHL", "date": "2025-05-26",
     }
+    assert requested == original
+
+
+@pytest.mark.parametrize(("generated", "tools", "expected_name", "expected_arguments"), [
+    (service.Generation("Let me retrieve the reservation details for 3RK2T9.", 5, 7),
+     [reservation_tool()], "get_reservation_details", {"reservation_id": "3RK2T9"}),
+    (service.Generation("Let me search direct flights LAS to DEN on May 19, 2024.", 5, 7),
+     [flight_tool()], "search_direct_flight",
+     {"origin": "LAS", "destination": "DEN", "date": "2024-05-19"}),
+    (service.Generation(
+        "Let me search direct flights JFK to SEA on May 20, 2024.\n"
+        "<tool_call><function=book_reservation><parameter=user_id>user-1</parameter>"
+        "<parameter=flights>[]</parameter></function></tool_call>", 5, 7),
+     [flight_tool(), booking_tool()], "search_direct_flight",
+     {"origin": "JFK", "destination": "SEA", "date": "2024-05-20"}),
+])
+def test_runtime_wires_opt_in_narrated_read_repair_before_call_checks(
+    monkeypatch, generated, tools, expected_name, expected_arguments,
+) -> None:
+    monkeypatch.setenv("KVT_NARRATED_READ_CALL_REPAIR", "1")
+    monkeypatch.setenv("KVT_TOOL_REPAIR_ATTEMPTS", "1")
+    requested = service.validate_request(request(
+        messages=flight_messages(), tools=tools, tool_choice="required"))
+    original = copy.deepcopy(requested)
+    generations = 0
+
+    def generate(_req, _ids):
+        nonlocal generations
+        generations += 1
+        return generated
+
+    response = service.Runtime(Tokenizer(), generate).complete(requested)
+
+    call = response["choices"][0]["message"]["tool_calls"][0]
+    assert generations == 1
+    assert call["function"]["name"] == expected_name
+    assert json.loads(call["function"]["arguments"]) == expected_arguments
     assert requested == original
 
 

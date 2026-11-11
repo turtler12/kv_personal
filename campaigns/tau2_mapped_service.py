@@ -747,6 +747,19 @@ _DIRECT_FLIGHT_RE = re.compile(
     r"([A-Z][a-z]+\s+\d{1,2}(?:,?\s+\d{4})?|\d{4}-\d{2}-\d{2})\b",
     re.IGNORECASE | re.DOTALL,
 )
+_NARRATED_DIRECT_FLIGHT_RE = re.compile(
+    r"\b(?:let me|I(?:'ll| will| am going to))\s+"
+    r"(?:search(?: for)?|look for|find)\s+(?:available\s+)?direct flights?\s+"
+    r"(?:from\s+)?([A-Z]{3})\s+to\s+([A-Z]{3})\s+on\s+"
+    r"([A-Z][a-z]+\s+\d{1,2}(?:,?\s+\d{4})?|\d{4}-\d{2}-\d{2})\b",
+    re.IGNORECASE | re.DOTALL,
+)
+_NARRATED_RESERVATION_RE = re.compile(
+    r"\b(?:let me|I(?:'ll| will| am going to))\s+"
+    r"(?:retrieve|get|fetch|look up|check)\s+(?:the\s+)?reservation details\s+"
+    r"(?:for|of)\s+(?:reservation\s+)?([A-Z0-9][A-Z0-9-]*)\b",
+    re.IGNORECASE,
+)
 _MONTHS = {month.lower(): number for number, month in enumerate(
     ("January", "February", "March", "April", "May", "June", "July", "August", "September",
      "October", "November", "December"), start=1)}
@@ -823,6 +836,88 @@ def normalize_undeclared_gui_call(
     normalized[0]["function"]["name"] = matching_tools[0]
     normalized[0]["function"]["arguments"] = json.dumps(
         {"origin": origin, "destination": destination, "date": date}, separators=(",", ":"))
+    return normalized
+
+
+def normalize_narrated_read_call(
+    calls: list[dict[str, Any]], content: str | None, messages: Sequence[Mapping[str, Any]],
+    tools: list[dict[str, Any]] | None, enabled: bool | None = None,
+) -> list[dict[str, Any]]:
+    """Synthesize or conservatively redirect one fully narrated declared read call."""
+    if enabled is None:
+        enabled = os.environ.get("KVT_NARRATED_READ_CALL_REPAIR") == "1"
+    if not enabled or not isinstance(content, str) or len(calls) > 1 or not tools:
+        return calls
+
+    expected = {
+        "get_reservation_details": ("reservation_id",),
+        "search_direct_flight": ("origin", "destination", "date"),
+    }
+    declared: dict[str, dict[str, Any]] = {}
+    for tool in tools:
+        function = tool.get("function", {})
+        name, schema = function.get("name"), function.get("parameters")
+        fields = expected.get(name)
+        if (fields is None or not isinstance(schema, dict) or schema.get("type") != "object"
+                or set(schema.get("required", ())) != set(fields)
+                or not isinstance(schema.get("properties"), dict)
+                or set(schema["properties"]) != set(fields)
+                or any(schema["properties"].get(field, {}).get("type") != "string"
+                       for field in fields)):
+            continue
+        if name in declared:
+            return calls
+        declared[name] = function
+
+    candidates: set[tuple[str, tuple[tuple[str, str], ...]]] = set()
+    if "get_reservation_details" in declared:
+        for match in _NARRATED_RESERVATION_RE.finditer(content):
+            candidates.add(("get_reservation_details", (("reservation_id", match.group(1).upper()),)))
+    if "search_direct_flight" in declared:
+        for match in _NARRATED_DIRECT_FLIGHT_RE.finditer(content):
+            date = _flight_date(match.group(3), messages)
+            if date is not None:
+                candidates.add(("search_direct_flight", (
+                    ("origin", match.group(1).upper()),
+                    ("destination", match.group(2).upper()),
+                    ("date", date),
+                )))
+    if len(candidates) != 1:
+        return calls
+    target, items = next(iter(candidates))
+
+    if calls:
+        function = calls[0].get("function", {})
+        if function.get("name") == target:
+            return calls
+        source_schema = next((tool.get("function", {}).get("parameters") for tool in tools
+                              if tool.get("function", {}).get("name") == function.get("name")), None)
+        try:
+            arguments = json.loads(function["arguments"])
+        except (KeyError, TypeError, json.JSONDecodeError):
+            return calls
+        if not isinstance(source_schema, dict) or not isinstance(arguments, dict):
+            return calls
+        properties = source_schema.get("properties")
+        required = source_schema.get("required")
+        if not isinstance(properties, dict) or not isinstance(required, list):
+            return calls
+        required_collections = [name for name in required
+                                if isinstance(properties.get(name), dict)
+                                and properties[name].get("type") in {"array", "object"}]
+        if (not required_collections
+                or any(arguments.get(name) not in ([], {}) for name in required_collections)
+                or any(value not in ([], {}) for name, value in arguments.items()
+                       if isinstance(value, (list, dict)))):
+            return calls
+
+    normalized = copy.deepcopy(calls) if calls else [{
+        "id": f"call_{uuid.uuid4().hex[:24]}", "type": "function", "function": {},
+    }]
+    normalized[0]["function"] = {
+        "name": target,
+        "arguments": json.dumps(dict(items), ensure_ascii=False, separators=(",", ":")),
+    }
     return normalized
 
 
@@ -1575,6 +1670,8 @@ class Runtime:
             calls = normalize_confirmed_exchange(
                 calls, content, request["messages"], request["tools"])
             calls = normalize_undeclared_gui_call(
+                calls, content, request["messages"], request["tools"])
+            calls = normalize_narrated_read_call(
                 calls, content, request["messages"], request["tools"])
             undeclared = {call["function"]["name"] for call in calls} - allowed
             repeated = repeated_declared_tool_call(calls, allowed, previous_resolved)
