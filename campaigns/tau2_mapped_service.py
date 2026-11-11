@@ -926,6 +926,62 @@ def normalize_promised_calculate_redirect(
     return normalized
 
 
+def normalize_account_handle_lookup(
+    calls: list[dict[str, Any]], messages: Sequence[Mapping[str, Any]],
+    tools: list[dict[str, Any]] | None, enabled: bool | None = None,
+) -> list[dict[str, Any]]:
+    """Use an exact user-supplied account handle as a declared user_id lookup."""
+    if enabled is None:
+        enabled = os.environ.get("KVT_ACCOUNT_HANDLE_LOOKUP") == "1"
+    if not enabled or len(calls) != 1:
+        return calls
+    schemas = _identifier_tool_schemas(tools)
+    targets = [(name, field) for name, field in schemas if field == "user_id"]
+    if len(targets) != 1:
+        return calls
+
+    function = calls[0].get("function", {})
+    try:
+        arguments = json.loads(function.get("arguments", ""))
+    except (json.JSONDecodeError, TypeError):
+        return calls
+    candidate: str | None = None
+    if function.get("name") == "find_user_id_by_email" and isinstance(arguments, dict):
+        value = arguments.get("email")
+        if isinstance(value, str) and "@" not in value:
+            candidate = value
+    elif function.get("name") == "calculate" and isinstance(arguments, dict):
+        expression = arguments.get("expression")
+        if isinstance(expression, str):
+            try:
+                parsed = ast.parse(expression, mode="eval").body
+            except SyntaxError:
+                parsed = None
+            if (isinstance(parsed, ast.Call) and isinstance(parsed.func, ast.Name)
+                    and parsed.func.id in {"find_user_id_by_email", "find_user_id_by_name_and_zip_code"}
+                    and parsed.args):
+                try:
+                    value = ast.literal_eval(parsed.args[0])
+                except (ValueError, TypeError, MemoryError, RecursionError):
+                    value = None
+                if isinstance(value, str) and "@" not in value:
+                    candidate = value
+    if not candidate or not re.fullmatch(r"[A-Za-z0-9]+(?:_[A-Za-z0-9]+)+", candidate):
+        return calls
+    if not any(
+        message.get("role") == "user" and isinstance(message.get("content"), str)
+        and re.search(rf"(?<![\w]){re.escape(candidate)}(?![\w])", message["content"])
+        for message in messages
+    ):
+        return calls
+    target, field = targets[0]
+    normalized = copy.deepcopy(calls)
+    normalized[0]["function"]["name"] = target
+    normalized[0]["function"]["arguments"] = json.dumps(
+        {field: candidate}, ensure_ascii=False, separators=(",", ":"))
+    return normalized
+
+
 def _history_identifiers(messages: Sequence[Mapping[str, Any]]) -> set[str]:
     identifiers: set[str] = set()
 
@@ -1229,6 +1285,7 @@ class Runtime:
             completion_tokens += generated.completion_tokens
             content, calls = parse_tool_calls(generated.text, allowed)
             calls = normalize_calculate_tool_wrappers(calls, request["tools"])
+            calls = normalize_account_handle_lookup(calls, request["messages"], request["tools"])
             calls = normalize_promised_calculate_redirect(
                 calls, content, request["messages"], request["tools"])
             undeclared = {call["function"]["name"] for call in calls} - allowed

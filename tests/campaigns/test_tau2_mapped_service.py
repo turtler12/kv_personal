@@ -766,6 +766,63 @@ def test_runtime_wires_task_style_related_identifier_redirect(monkeypatch) -> No
     assert json.loads(call["function"]["arguments"]) == {"product_id": "product_water"}
 
 
+@pytest.mark.parametrize("call", [
+    raw_call("find_user_id_by_email", {"email": "mei_kovacs_8020"}),
+    raw_call("calculate", {
+        "expression": 'find_user_id_by_name_and_zip_code("mei_kovacs_8020", "28236")',
+    }),
+])
+def test_account_handle_lookup_uses_exact_user_supplied_handle_without_mutation(call: dict) -> None:
+    calls = [call]
+    messages = [{
+        "role": "user",
+        "content": "My account is mei_kovacs_8020, and my zip code is 28236.",
+    }]
+    tools = [identifier_tool("get_user_details", "user_id")]
+    original = copy.deepcopy((calls, messages, tools))
+    normalized = service.normalize_account_handle_lookup(
+        calls, messages, tools, enabled=True)
+    assert normalized[0]["function"]["name"] == "get_user_details"
+    assert json.loads(normalized[0]["function"]["arguments"]) == {
+        "user_id": "mei_kovacs_8020",
+    }
+    assert (calls, messages, tools) == original
+
+
+@pytest.mark.parametrize("call,messages", [
+    (raw_call("find_user_id_by_email", {"email": "mei@example.com"}), [
+        {"role": "user", "content": "My email is mei@example.com"},
+    ]),
+    (raw_call("find_user_id_by_email", {"email": "other_user_1"}), [
+        {"role": "user", "content": "My account is mei_kovacs_8020"},
+    ]),
+])
+def test_account_handle_lookup_conservative_noops(call: dict, messages: list[dict]) -> None:
+    calls = [call]
+    assert service.normalize_account_handle_lookup(
+        calls, messages, [identifier_tool("get_user_details", "user_id")], enabled=True,
+    ) is calls
+
+
+def test_runtime_wires_account_handle_lookup(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_ACCOUNT_HANDLE_LOOKUP", "1")
+    generated = call_generation("calculate", {
+        "expression": 'find_user_id_by_name_and_zip_code("mei_kovacs_8020", "28236")',
+    })
+    requested = request(tools=[
+        calculate_tool(), identifier_tool("get_user_details", "user_id"),
+    ], tool_choice="required")
+    requested["messages"].append({
+        "role": "user",
+        "content": "My account is mei_kovacs_8020, and my zip code is 28236.",
+    })
+    response = service.Runtime(Tokenizer(), lambda _req, _ids: generated).complete(
+        service.validate_request(requested))
+    call = response["choices"][0]["message"]["tool_calls"][0]
+    assert call["function"]["name"] == "get_user_details"
+    assert json.loads(call["function"]["arguments"]) == {"user_id": "mei_kovacs_8020"}
+
+
 def test_response_repeat_repair_directs_identifier_tool_use_without_mutation() -> None:
     messages = [
         {"role": "assistant", "content": "Please provide the order ID."},
