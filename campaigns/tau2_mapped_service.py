@@ -816,6 +816,11 @@ _ROUTE_DATE_RE = re.compile(
     r"([A-Z][a-z]+\s+\d{1,2}(?:,?\s+\d{4})?|\d{4}-\d{2}-\d{2})\b",
     re.IGNORECASE,
 )
+_INTENT_ROUTE_DATE_RE = re.compile(
+    r"\b([A-Z]{3})\s+to\s+([A-Z]{3})\s+(?:(?:on|for)\s+)?"
+    r"([A-Z][a-z]+\s+\d{1,2}(?:,?\s+\d{4})?|\d{4}-\d{2}-\d{2})\b",
+    re.IGNORECASE,
+)
 _AIRPORT_CODE_RE = re.compile(r"\b[A-Z]{3}\b")
 _CONFIRM_ROUTE_CUE_RE = re.compile(
     r"\b(?:confirm(?:ed|ing)?|yes|correct|prefer(?:red)?|choose|chose|use|want)\b",
@@ -1154,7 +1159,7 @@ def normalize_narrated_read_call(
     expected = {
         "get_reservation_details": ("reservation_id",),
         "search_direct_flight": ("origin", "destination", "date"),
-        "search_one_stop_flight": ("origin", "destination", "date"),
+        "search_onestop_flight": ("origin", "destination", "date"),
     }
     declared: dict[str, dict[str, Any]] = {}
     for tool in tools:
@@ -1202,11 +1207,11 @@ def normalize_narrated_read_call(
                     ("destination", destination),
                     ("date", date),
                 )))
-    if "search_one_stop_flight" in declared:
+    if "search_onestop_flight" in declared:
         for match in _NARRATED_ONE_STOP_FLIGHT_RE.finditer(content):
             date = _flight_date(match.group(3), messages)
             if date is not None:
-                candidates.add(("search_one_stop_flight", (
+                candidates.add(("search_onestop_flight", (
                     ("origin", match.group(1).upper()),
                     ("destination", match.group(2).upper()),
                     ("date", date),
@@ -1215,7 +1220,7 @@ def normalize_narrated_read_call(
             origin, destination = match.group(1).upper(), match.group(2).upper()
             date = _unique_history_route_date(origin, destination, messages)
             if date is not None:
-                candidates.add(("search_one_stop_flight", (
+                candidates.add(("search_onestop_flight", (
                     ("origin", origin),
                     ("destination", destination),
                     ("date", date),
@@ -1323,6 +1328,19 @@ def _unique_recent_flight_history(
     return next(iter(candidates)) if len(candidates) == 1 else None
 
 
+def _unique_flight_intent_route_date(
+    intent_text: str, messages: Sequence[Mapping[str, Any]],
+) -> tuple[str, str, str] | None:
+    """Return one exact airport-code route/date stated in the current search intent."""
+    candidates: set[tuple[str, str, str]] = set()
+    for match in _INTENT_ROUTE_DATE_RE.finditer(intent_text):
+        origin, destination = match.group(1).upper(), match.group(2).upper()
+        date = _flight_date(match.group(3), messages)
+        if origin != destination and date is not None:
+            candidates.add((origin, destination, date))
+    return next(iter(candidates)) if len(candidates) == 1 else None
+
+
 def normalize_web_flight_history(
     calls: list[dict[str, Any]], content: str | None, messages: Sequence[Mapping[str, Any]],
     tools: Sequence[Mapping[str, Any]] | None, enabled: bool | None = None,
@@ -1356,6 +1374,8 @@ def normalize_web_flight_history(
     if not _exact_string_tool_schema(tools, target, ("origin", "destination", "date")):
         return calls
     route = _unique_recent_flight_history(messages)
+    if route is None:
+        route = _unique_flight_intent_route_date(intent_text, messages)
     if route is None:
         return calls
     origin, destination, date = route
