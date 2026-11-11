@@ -16,7 +16,7 @@ WAIT_SECONDS=${WAIT_SECONDS:-3600}
 
 usage() {
   cat <<'EOF'
-Usage: ./start.sh [--gpu INDEX] [--port PORT] [--no-wait]
+Usage: sh start.sh [--gpu INDEX] [--port PORT] [--no-wait]
 
 Starts the Qwen3 1.7B -> 8B mapped-prefill API. On first launch it builds the
 container and downloads the pinned Qwen models plus the verified mapper.
