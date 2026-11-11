@@ -109,6 +109,32 @@ def test_cowtext_loader_rejects_non_frozen_schema(roots):
         CowTextBench(name="cowtext").items("eval", prompt=load_evals().evals["cowtext@off"].prompt, rules=RULES)
 
 
+def test_cowtext_loader_accepts_pinned_object_envelope(roots):
+    row = {"category": "text-to-image", "inputText": "Draw a cup.",
+           "inputImageDesc": "No starting image.", "outputExpect": "A cup is visible."}
+    write_raw(roots, "cowtext/cowtext-eval-v1.json", {"items": [row]})
+    items = CowTextBench(name="cowtext").items(
+        "eval", prompt=load_evals().evals["cowtext@off"].prompt, rules=RULES)
+    assert len(items) == 1 and items[0].gold == "A cup is visible."
+    assert items[0].meta == {"category": "text-to-image", "proxy": "text-not-official-media-cow-bench"}
+
+
+@pytest.mark.parametrize(("payload", "message"), [
+    ({"wrong": []}, "list or an object with an items list"),
+    ({"items": "not-a-list"}, "list or an object with an items list"),
+    ([{"category": "x", "inputText": "y", "inputImageDesc": "z", "outputExpect": 1}], "fields must be strings"),
+    ([{"category": "x", "inputText": " ", "inputImageDesc": "z", "outputExpect": "w"}],
+     "fields must be non-empty strings"),
+    ([{"category": "x", "inputText": "y", "inputImageDesc": "z", "outputExpect": "w", "extra": "no"}],
+     "expected exactly"),
+])
+def test_cowtext_loader_rejects_bad_container_and_values(roots, payload, message):  # noqa: ANN001
+    write_raw(roots, "cowtext/cowtext-eval-v1.json", payload)
+    with pytest.raises(ValueError, match=message):
+        CowTextBench(name="cowtext").items(
+            "eval", prompt=load_evals().evals["cowtext@off"].prompt, rules=RULES)
+
+
 @pytest.mark.parametrize(("name", "rows", "count_name", "ids", "salt"), [
     ("humaneval", [
         {"task_id": "HumanEval/2", "prompt": "def f(x):\n    ", "canonical_solution": "return x",

@@ -376,6 +376,35 @@ def test_cowtext_fixed_rubric_judge() -> None:
     assert all("seed" not in body and body["max_tokens"] == 1024 for body in client.bodies)
 
 
+def test_cowtext_zero_and_pending_paths() -> None:
+    rows = [row("empty", text="<|im_end|>"), row("length", text="candidate<|im_end|>", finish="length"),
+            row("pending", text="unparsable<|im_end|>")]
+    items = {r.id: item(r.id, gold="Expected state") for r in rows}
+    client = FakeCowClient({"unparsable": [_Reply("score: 1")] * int(SETTINGS("cowtext_judge")["attempts"])})
+    got = {s.id: s for s in cowtext_judge.score(
+        rows, items, harness=None, reply=QWEN, client=client, sleep=lambda s: None, **SETTINGS("cowtext_judge"))}
+    assert set(got) == {"empty", "length"}
+    assert all(got[key].score == 0.0 and not got[key].detail["judged"] for key in got)
+    assert got["empty"].detail["zero_reason"] == "empty"
+    assert got["length"].detail["zero_reason"] == "out_of_budget"
+
+
+def test_cowtext_rejects_sampling_and_served_drift() -> None:
+    from kvt.gen.openrouter import ServedDrift
+
+    rows = [row("a", text="candidate<|im_end|>")]
+    items = {"a": item("a", gold="Expected state")}
+    settings = SETTINGS("cowtext_judge")
+    with pytest.raises(ValueError, match="provider_default"):
+        list(cowtext_judge.score(rows, items, harness=None, reply=QWEN,
+                                 client=FakeCowClient({}), **{**settings, "sampling": "temperature"}))
+    client = FakeCowClient({"candidate": [_Reply("1", provider="Other")]})
+    with pytest.raises(ServedDrift):
+        list(cowtext_judge.score(rows, items, harness=None, reply=QWEN, client=client,
+                                 served_pin={"slug": "g-2.5-0619", "provider": "Google",
+                                             "quantization": "unknown"}, **settings))
+
+
 def test_reply_of_header_uses_decoding_model_and_eval() -> None:
     evals = load_evals().evals
     qwen = {"chat": "qwen3", "chat_options": {}}

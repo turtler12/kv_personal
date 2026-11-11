@@ -107,7 +107,7 @@ class CowTextBench(BenchBase):
 
     def _load_eval(self, rules: GlobalsConfig) -> list[Record]:
         data = sources.raw_json("cowtext/cowtext-eval-v1.json")
-        rows = data["items"] if isinstance(data, dict) else data
+        rows = data.get("items") if isinstance(data, dict) else data
         if not isinstance(rows, list):
             raise ValueError("cowtext frozen JSON must be a list or an object with an items list")
         required = ("category", "inputText", "inputImageDesc", "outputExpect")
