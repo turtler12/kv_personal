@@ -451,15 +451,57 @@ def test_promised_calculate_redirect_falls_back_to_exact_tool_result_key() -> No
     assert json.loads(normalized[0]["function"]["arguments"]) == {"order_id": "order_123"}
 
 
-def test_promised_calculate_redirect_excludes_already_used_target_identifier() -> None:
+@pytest.mark.parametrize("used,expected", [
+    ([], "8310926033"),
+    (["8310926033"], "6817146515"),
+])
+def test_promised_calculate_redirect_selects_first_ordered_unused_labeled_identifier(
+    used: list[str], expected: str,
+) -> None:
     messages = [{"role": "assistant", "content": "", "tool_calls": [
-        raw_call("get_product_details", {"product_id": "old_product"}),
+        raw_call("get_product_details", {"product_id": product_id}) for product_id in used
     ]}]
     normalized = service.normalize_promised_calculate_redirect(
         [raw_call("calculate", {"expression": "1 + 1"})],
-        "Let me check product_id: old_product and product_id: new_product.", messages,
+        "Let me inspect product_id: 8310926033 then product_id: 6817146515.", messages,
         [calculate_tool(), identifier_tool("get_product_details", "product_id")], enabled=True)
-    assert json.loads(normalized[0]["function"]["arguments"]) == {"product_id": "new_product"}
+    assert json.loads(normalized[0]["function"]["arguments"]) == {"product_id": expected}
+
+
+def test_promised_calculate_redirect_noops_when_all_labeled_identifiers_are_used() -> None:
+    calls = [raw_call("calculate", {"expression": "1 + 1"})]
+    messages = [{"role": "assistant", "content": "", "tool_calls": [
+        raw_call("get_product_details", {"product_id": product_id})
+        for product_id in ("8310926033", "6817146515")
+    ]}]
+    assert service.normalize_promised_calculate_redirect(
+        calls, "Let me inspect product_id: 8310926033 then product_id: 6817146515.", messages,
+        [calculate_tool(), identifier_tool("get_product_details", "product_id")], enabled=True,
+    ) is calls
+
+
+def test_promised_calculate_redirect_noops_for_multiple_eligible_targets() -> None:
+    calls = [raw_call("calculate", {"expression": "1 + 1"})]
+    tools = [
+        calculate_tool(),
+        identifier_tool("get_product_details", "product_id"),
+        identifier_tool("find_product", "product_id"),
+    ]
+    assert service.normalize_promised_calculate_redirect(
+        calls, "Let me inspect product_id: 8310926033 then product_id: 6817146515.",
+        [], tools, enabled=True,
+    ) is calls
+
+
+def test_promised_calculate_redirect_noops_for_multiple_fallback_identifiers() -> None:
+    calls = [raw_call("calculate", {"expression": "1 + 1"})]
+    messages = [{"role": "tool", "content": json.dumps({
+        "products": [{"product_id": "8310926033"}, {"product_id": "6817146515"}],
+    })}]
+    assert service.normalize_promised_calculate_redirect(
+        calls, "Let me inspect the product details.", messages,
+        [calculate_tool(), identifier_tool("get_product_details", "product_id")], enabled=True,
+    ) is calls
 
 
 @pytest.mark.parametrize("content,calls,tools", [
@@ -471,12 +513,6 @@ def test_promised_calculate_redirect_excludes_already_used_target_identifier() -
      [calculate_tool(), identifier_tool("get_product", "product_id")]),
     ("Let me check product_id: p1.", [raw_call("calculate", {"expression": "1 + 1"})],
      [calculate_tool(), schema_tool({"product_id": {"type": "string"}}, "get_product")]),
-    ("Let me check product_id: p1.", [raw_call("calculate", {"expression": "1 + 1"})],
-     [calculate_tool(), identifier_tool("get_product", "product_id"),
-      identifier_tool("find_product", "product_id")]),
-    ("Let me check product_id: p1 and product_id: p2.",
-     [raw_call("calculate", {"expression": "1 + 1"})],
-     [calculate_tool(), identifier_tool("get_product", "product_id")]),
 ])
 def test_promised_calculate_redirect_conservative_noops(content: str, calls: list, tools: list) -> None:
     assert service.normalize_promised_calculate_redirect(
@@ -511,6 +547,28 @@ def test_runtime_wires_opt_in_promised_calculate_redirect(
     call = response["choices"][0]["message"]["tool_calls"][0]
     assert call["function"]["name"] == target
     assert json.loads(call["function"]["arguments"]) == {field: value}
+
+
+def test_runtime_wires_ordered_unused_promised_calculate_redirect(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_PROMISED_CALCULATE_REDIRECT", "1")
+    promise = "Let me inspect product_id: 8310926033 then product_id: 6817146515."
+    parameters = '<parameter=expression>"1 + 1"</parameter>'
+    generated = service.Generation(
+        f"{promise}<tool_call><function=calculate>{parameters}</function></tool_call>", 2, 1)
+    requested = request(tools=[
+        calculate_tool(), identifier_tool("get_product_details", "product_id"),
+    ], tool_choice="required")
+    requested["messages"].append({"role": "assistant", "content": "", "tool_calls": [
+        raw_call("get_product_details", {"product_id": "8310926033"}),
+    ]})
+    requested["messages"].append({
+        "role": "tool", "tool_call_id": "call_1", "content": '{"product_id":"8310926033"}',
+    })
+    response = service.Runtime(Tokenizer(), lambda _req, _ids: generated).complete(
+        service.validate_request(requested))
+    call = response["choices"][0]["message"]["tool_calls"][0]
+    assert call["function"]["name"] == "get_product_details"
+    assert json.loads(call["function"]["arguments"]) == {"product_id": "6817146515"}
 
 
 def test_response_repeat_repair_directs_identifier_tool_use_without_mutation() -> None:

@@ -534,7 +534,7 @@ _DISPATCHER_FIELDS = frozenset({"action", "name", "function"})
 _READ_TOOL_PREFIXES = ("get_", "find_", "list_", "search_", "lookup_")
 _IMMEDIATE_LOOKUP_RE = re.compile(
     r"\b(?:let me|i(?:'ll| will)|allow me to|i(?:'m| am) going to)\b.{0,48}"
-    r"\b(?:check|look\s*up|retrieve|find|get)\b",
+    r"\b(?:check|inspect|look\s*up|retrieve|find|get)\b",
     re.IGNORECASE | re.DOTALL,
 )
 
@@ -720,12 +720,12 @@ def _identifier_tool_schemas(tools: list[dict[str, Any]] | None) -> list[tuple[s
     return candidates
 
 
-def _content_identifier_values(content: str, field: str) -> set[str]:
+def _content_identifier_values(content: str, field: str) -> list[str]:
     pattern = re.compile(
         rf"(?<![\w]){re.escape(field)}\s*[:=]\s*(?:['\"]([^'\"]+)['\"]|([A-Za-z0-9][A-Za-z0-9_.:-]*))",
         re.IGNORECASE,
     )
-    return {quoted or bare.rstrip(".,;") for quoted, bare in pattern.findall(content)}
+    return [quoted or bare.rstrip(".,;") for quoted, bare in pattern.findall(content)]
 
 
 def _tool_result_identifier_values(messages: Sequence[Mapping[str, Any]], field: str) -> set[str]:
@@ -794,16 +794,18 @@ def normalize_promised_calculate_redirect(
         return calls
 
     schemas = _identifier_tool_schemas(tools)
-    pairs = {(target, field, value) for target, field in schemas
-             for value in _content_identifier_values(content, field)}
-    if not pairs:
-        pairs = {(target, field, value) for target, field in schemas
-                 for value in _tool_result_identifier_values(messages, field)}
-    pairs = {(target, field, value) for target, field, value in pairs
-             if value not in _used_tool_identifiers(messages, target, field)}
-    if len(pairs) != 1:
+    if len(schemas) != 1:
         return calls
-    target, field, value = next(iter(pairs))
+    target, field = schemas[0]
+    used = _used_tool_identifiers(messages, target, field)
+    labeled = _content_identifier_values(content, field)
+    if labeled:
+        value = next((candidate for candidate in labeled if candidate not in used), None)
+    else:
+        fallback = _tool_result_identifier_values(messages, field) - used
+        value = next(iter(fallback)) if len(fallback) == 1 else None
+    if value is None:
+        return calls
     normalized = copy.deepcopy(calls)
     normalized[0]["function"]["name"] = target
     normalized[0]["function"]["arguments"] = json.dumps(
