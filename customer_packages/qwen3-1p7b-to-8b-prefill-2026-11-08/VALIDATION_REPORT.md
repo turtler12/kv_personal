@@ -56,3 +56,21 @@ The final customer package was built as image `kvt-qwen3-1p7b-to-8b:2026-11-08` 
 - Mapper file and semantic digests were verified at startup
 
 The image ID was `sha256:fe755b3e0719d92fa4efe68262a187ae5e10ca6db2de1aaf82907a8403f5d74c` and its local unpacked image size was about 7.08 GB. Exact machine-readable results are in `ACCEPTANCE_RESULTS.json`. An external HTTPS acceptance pass also returned health 200, unauthenticated 401, authenticated model listing 200, a correct Paris completion, and a complete SSE stream.
+
+## Public launch acceptance
+
+On November 11, 2026, the exact public Hugging Face repository was cloned onto a clean directory on an H100 host and launched with the documented `sh start.sh` command on GPU 2. The first clean launch, including the Docker build, public mapper download, model startup, and smoke test, completed successfully. A second launch from the exact public clone reused the persisted image, model cache, and mapper cache and reached a passing smoke test in 28 seconds.
+
+The exact public clone passed:
+
+- Public `/health`: HTTP 200
+- Unauthenticated `/v1/models`: HTTP 401
+- Authenticated `/v1/models`: HTTP 200
+- Capital-of-France completion: HTTP 200 and contained `Paris`
+- SSE completion: HTTP 200 with a final `[DONE]` marker
+- Malformed JSON, unknown model, and over-context request: HTTP 400
+- Downloaded mapper SHA-256 matched `9cb42f6e83a5804c8e33966d579ffcd41b9ad4ab82df7f1d8efc5a5179e4fab6`
+- Runtime container reached healthy status and used about 23 GiB additional HBM on the acceptance GPU
+- The release ZIP was extracted independently and passed the same static public-release checks
+
+The acceptance containers were stopped after testing. Pre-existing workloads on GPUs 0 and 1 were not modified.
