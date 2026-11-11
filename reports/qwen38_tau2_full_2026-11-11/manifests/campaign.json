@@ -1,0 +1,38 @@
+{
+  "format": "qwen38-tau2-full-2026-11-11-v1",
+  "started_at_utc": "2026-11-11T08:33:00Z",
+  "deadline_utc": "2026-11-11T20:27:33Z",
+  "tau2_revision": "989d3285ae669e49503324bdb9981bf14fccedeb",
+  "benchmark": "text-v1",
+  "language": "en",
+  "domains": ["airline", "retail", "telecom"],
+  "tasks_per_domain": 50,
+  "trials": 1,
+  "seed": 300,
+  "user_simulator": "openai/gpt-5.5",
+  "arms": {
+    "native_qwen38_27b_openrouter": {
+      "model": "openrouter/qwen/qwen3.8-27b",
+      "tasks": 150,
+      "status": "approved"
+    },
+    "mapped_qwen35_4b_to_qwen38_27b": {
+      "model": "openai/qwen3.8-27b-kvt-mapped",
+      "tasks": 150,
+      "status": "approved",
+      "required_provenance": {
+        "pair": "qwen3.5-4b__qwen3.8-27b",
+        "map": "sup1k_s2_tok",
+        "map_digest": "fedaf565543273da",
+        "generation_path": "kvt_exact_mapped_cache",
+        "multi_turn_tools": true
+      }
+    },
+    "native_qwen35_9b_openrouter_proxy": {
+      "model": "openrouter/qwen/qwen3.5-9b",
+      "tasks": 150,
+      "status": "smoke_pending",
+      "note": "OpenRouter rejects qwen/qwen3.5-4b; 9B is a proxy comparator, not the exact source model."
+    }
+  }
+}
