@@ -256,8 +256,8 @@ def test_mapped_prefix_tool_result_keeps_call_and_all_results_native() -> None:
     mapped = service.render_mapped_prefix(tok, messages, tools, full)
 
     assert full == (1, 10, 20, 50, 60, 61, 99)
-    assert mapped == (1, 10, 20)
-    assert full[len(mapped):] == (50, 60, 61, 99)
+    assert mapped == (1, 10)
+    assert full[len(mapped):] == (20, 50, 60, 61, 99)
 
 
 def test_render_with_pinned_receiver_tokenizer_when_cached() -> None:

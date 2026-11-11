@@ -204,20 +204,19 @@ def render_prompt(tokenizer: Any, messages: Sequence[Mapping[str, Any]],
 
 
 def _native_tail_message_index(messages: Sequence[Mapping[str, Any]]) -> int:
-    """First message kept receiver-native for a context-only mapped prefill."""
+    """Start the receiver-native tail at the newest user request.
+
+    When generation follows tool results, the user request, assistant call, and
+    all results form one semantic exchange. Mapping the user request while
+    keeping only the call/results native breaks the context-only training
+    boundary and was the dominant multi-turn failure mode in TAU.
+    """
     if not messages:
         raise RuntimeError("the rendered prompt needs at least one message")
-    if messages[-1]["role"] == "user":
-        return len(messages) - 1
-
-    # A tool result is meaningful only together with the assistant call that
-    # produced it. Keep the complete newest call/result exchange native.
-    index = len(messages) - 1
-    while index >= 0 and messages[index]["role"] == "tool":
-        index -= 1
-    if index < 0 or messages[index]["role"] != "assistant" or not messages[index].get("tool_calls"):
-        raise RuntimeError("the latest tool result is not adjacent to its assistant tool call")
-    return index
+    for index in range(len(messages) - 1, -1, -1):
+        if messages[index]["role"] == "user":
+            return index
+    raise RuntimeError("the rendered prompt needs a user message")
 
 
 def render_mapped_prefix(tokenizer: Any, messages: Sequence[Mapping[str, Any]],
