@@ -1880,6 +1880,59 @@ def normalize_named_product_calculate_redirect(
     return normalized
 
 
+_ORDER_INSPECTION_PROMISE_RE = re.compile(
+    r"\b(?:check|inspect|review|look\s+up|get)\b.{0,80}\b(?:both|other|orders?)\b"
+    r"|\b(?:both|other|orders?)\b.{0,80}\b(?:check|inspect|review|look\s+up|get)\b",
+    re.IGNORECASE,
+)
+_ORDER_SEARCH_PURPOSE_RE = re.compile(
+    r"\b(?:find|identify|determine|see|which|contain(?:s|ed|ing)?)\b", re.IGNORECASE)
+
+
+def _promised_user_order_id(
+    content: str, messages: Sequence[Mapping[str, Any]], tools: list[dict[str, Any]] | None,
+) -> str | None:
+    """Select the first unused order from one exact paired user-details result."""
+    if (_ORDER_INSPECTION_PROMISE_RE.search(content) is None
+            or _ORDER_SEARCH_PURPOSE_RE.search(content) is None
+            or re.search(
+                r"(?:\d\s*[-+*/]\s*\d|\b(?:add|subtract|multiply|divide|sum|total|calculate|arithmetic)\b)",
+                content, re.IGNORECASE,
+            )):
+        return None
+    if sum(
+        tool.get("function", {}).get("name") == "get_order_details" for tool in tools or []
+    ) != 1 or ("get_order_details", "order_id") not in _identifier_tool_schemas(tools):
+        return None
+
+    exchanges = _paired_tool_exchanges(messages, "get_user_details")
+    if len(exchanges) != 1 or _named_history_call_count(messages, "get_user_details") != 1:
+        return None
+    arguments, result = exchanges[0]
+    if (set(arguments) != {"user_id"} or not isinstance(arguments.get("user_id"), str)
+            or not arguments["user_id"] or not isinstance(result, dict)
+            or result.get("user_id") != arguments["user_id"]):
+        return None
+    orders = result.get("orders")
+    if not isinstance(orders, list) or not orders:
+        return None
+    order_ids: list[str] = []
+    for order in orders:
+        if isinstance(order, str):
+            order_id = order
+        elif isinstance(order, dict) and set(order) == {"order_id"}:
+            order_id = order.get("order_id")
+        else:
+            return None
+        if not isinstance(order_id, str) or not order_id or order_id in order_ids:
+            return None
+        order_ids.append(order_id)
+    used = _used_tool_identifiers(messages, "get_order_details", "order_id")
+    if not used.issubset(order_ids):
+        return None
+    return next((order_id for order_id in order_ids if order_id not in used), None)
+
+
 def normalize_promised_calculate_redirect(
     calls: list[dict[str, Any]], content: str | None, messages: Sequence[Mapping[str, Any]],
     tools: list[dict[str, Any]] | None, enabled: bool | None = None,
@@ -1904,8 +1957,26 @@ def normalize_promised_calculate_redirect(
         arguments = json.loads(function.get("arguments", ""))
     except (json.JSONDecodeError, TypeError):
         return calls
-    if (not isinstance(arguments, dict) or set(arguments) != {"expression"}
-            or not _trivial_constant_arithmetic(arguments["expression"])):
+    if not isinstance(arguments, dict) or set(arguments) != {"expression"}:
+        return calls
+    expression = arguments["expression"]
+    zero_order_probe = (
+        isinstance(expression, str) and expression.strip() == "0"
+        and _ORDER_INSPECTION_PROMISE_RE.search(content) is not None
+        and _ORDER_SEARCH_PURPOSE_RE.search(content) is not None
+    )
+    if not _trivial_constant_arithmetic(expression) and not zero_order_probe:
+        return calls
+
+    order_id = _promised_user_order_id(content, messages, tools)
+    if order_id is not None:
+        normalized = copy.deepcopy(calls)
+        normalized[0]["function"]["name"] = "get_order_details"
+        normalized[0]["function"]["arguments"] = json.dumps(
+            {"order_id": order_id}, ensure_ascii=False, separators=(",", ":"))
+        return normalized
+    if (_ORDER_INSPECTION_PROMISE_RE.search(content) is not None
+            and _ORDER_SEARCH_PURPOSE_RE.search(content) is not None):
         return calls
 
     schemas = _identifier_tool_schemas(tools)

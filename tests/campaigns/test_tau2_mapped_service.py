@@ -1318,6 +1318,109 @@ def calculate_tool() -> dict:
     return schema_tool({"expression": {"type": "string"}}, "calculate")
 
 
+def retail_user_order_messages(orders: list[object] | object | None = None) -> list[dict]:
+    if orders is None:
+        orders = ["order_1", "order_2"]
+    return [
+        {"role": "user", "content": "Find which order contains the requested products."},
+        {"role": "assistant", "content": "", "tool_calls": [
+            raw_call("get_user_details", {"user_id": "user_1"}),
+        ]},
+        {"role": "tool", "tool_call_id": "call_1", "content": json.dumps({
+            "user_id": "user_1", "orders": orders,
+        })},
+    ]
+
+
+def test_promised_calculate_redirect_uses_exact_user_order_history_without_mutation() -> None:
+    calls = [raw_call("calculate", {"expression": "1 + 1"})]
+    messages = retail_user_order_messages()
+    tools = [calculate_tool(), identifier_tool("get_order_details", "order_id")]
+    original = copy.deepcopy((calls, messages, tools))
+    content = (
+        "Let me check the details of both orders to find which one contains the water bottle, "
+        "pet bed, and office chair."
+    )
+    normalized = service.normalize_promised_calculate_redirect(
+        calls, content, messages, tools, enabled=True)
+    assert normalized[0]["id"] == calls[0]["id"]
+    assert normalized[0]["function"]["name"] == "get_order_details"
+    assert json.loads(normalized[0]["function"]["arguments"]) == {"order_id": "order_1"}
+    assert (calls, messages, tools) == original
+
+
+def test_promised_calculate_redirect_selects_next_unused_exact_user_order() -> None:
+    messages = retail_user_order_messages()
+    messages.extend([
+        {"role": "assistant", "content": "", "tool_calls": [
+            raw_call("get_order_details", {"order_id": "order_1"}),
+        ]},
+        {"role": "tool", "tool_call_id": "call_1", "content": '{"order_id":"order_1"}'},
+    ])
+    normalized = service.normalize_promised_calculate_redirect(
+        [raw_call("calculate", {"expression": "0"})],
+        "Let me inspect the other order to determine which contains the office chair.",
+        messages, [calculate_tool(), identifier_tool("get_order_details", "order_id")], enabled=True)
+    assert json.loads(normalized[0]["function"]["arguments"]) == {"order_id": "order_2"}
+
+
+@pytest.mark.parametrize("content,messages,calls,tools", [
+    ("Let me calculate 1 + 1, then check both orders to find the chair.",
+     retail_user_order_messages(), [raw_call("calculate", {"expression": "1 + 1"})],
+     [calculate_tool(), identifier_tool("get_order_details", "order_id")]),
+    ("Let me check both orders.", retail_user_order_messages(),
+     [raw_call("calculate", {"expression": "1 + 1"})],
+     [calculate_tool(), identifier_tool("get_order_details", "order_id")]),
+    ("Let me check both orders to find the chair.", retail_user_order_messages(["order_1", "order_1"]),
+     [raw_call("calculate", {"expression": "1 + 1"})],
+     [calculate_tool(), identifier_tool("get_order_details", "order_id")]),
+    ("Let me check both orders to find the chair.", retail_user_order_messages({"order_id": "order_1"}),
+     [raw_call("calculate", {"expression": "1 + 1"})],
+     [calculate_tool(), identifier_tool("get_order_details", "order_id")]),
+    ("Let me check both orders to find the chair.", retail_user_order_messages(),
+     [raw_call("calculate", {"expression": "1 + 1"}),
+      raw_call("calculate", {"expression": "0"})],
+     [calculate_tool(), identifier_tool("get_order_details", "order_id")]),
+    ("Let me check both orders to find the chair.", retail_user_order_messages(),
+     [raw_call("calculate", {"expression": "1 + 1"})],
+     [calculate_tool(), identifier_tool("update_order", "order_id")]),
+])
+def test_promised_user_order_redirect_fails_closed(
+    content: str, messages: list[dict], calls: list[dict], tools: list[dict],
+) -> None:
+    assert service.normalize_promised_calculate_redirect(
+        calls, content, messages, tools, enabled=True) is calls
+
+
+def test_promised_user_order_redirect_noops_when_no_unused_order() -> None:
+    messages = retail_user_order_messages()
+    for order_id in ("order_1", "order_2"):
+        messages.append({"role": "assistant", "content": "", "tool_calls": [
+            raw_call("get_order_details", {"order_id": order_id}),
+        ]})
+    calls = [raw_call("calculate", {"expression": "1 + 1"})]
+    assert service.normalize_promised_calculate_redirect(
+        calls, "Let me check both orders to find the chair.", messages,
+        [calculate_tool(), identifier_tool("get_order_details", "order_id")], enabled=True) is calls
+
+
+@pytest.mark.parametrize("mutation", ["malformed_result", "foreign_prior_lookup"])
+def test_promised_user_order_redirect_rejects_malformed_or_ambiguous_history(
+    mutation: str,
+) -> None:
+    messages = retail_user_order_messages()
+    if mutation == "malformed_result":
+        messages[2]["content"] = '{"orders":'
+    else:
+        messages.append({"role": "assistant", "content": "", "tool_calls": [
+            raw_call("get_order_details", {"order_id": "unknown_order"}),
+        ]})
+    calls = [raw_call("calculate", {"expression": "1 + 1"})]
+    assert service.normalize_promised_calculate_redirect(
+        calls, "Let me check both orders to find the chair.", messages,
+        [calculate_tool(), identifier_tool("get_order_details", "order_id")], enabled=True) is calls
+
+
 def test_promised_calculate_redirect_uses_unique_content_label_without_mutation() -> None:
     calls = [raw_call("calculate", {"expression": "1 + 1"})]
     tools = [calculate_tool(), identifier_tool("get_product_details", "product_id")]
@@ -1599,6 +1702,32 @@ def test_runtime_wires_opt_in_promised_calculate_redirect(
     call = response["choices"][0]["message"]["tool_calls"][0]
     assert call["function"]["name"] == target
     assert json.loads(call["function"]["arguments"]) == {field: value}
+
+
+def test_runtime_wires_official_user_order_redirect_and_env_off(monkeypatch) -> None:
+    content = (
+        "Let me check the details of both orders to find which one contains the water bottle, "
+        "pet bed, and office chair."
+    )
+    generated = service.Generation(
+        content + '<tool_call><function=calculate><parameter=expression>"1 + 1"</parameter>'
+        "</function></tool_call>", 2, 1)
+    requested = request(
+        messages=retail_user_order_messages(),
+        tools=[calculate_tool(), identifier_tool("get_order_details", "order_id")],
+        tool_choice="required",
+    )
+    monkeypatch.delenv("KVT_PROMISED_CALCULATE_REDIRECT", raising=False)
+    response = service.Runtime(Tokenizer(), lambda _req, _ids: generated).complete(
+        service.validate_request(copy.deepcopy(requested)))
+    assert response["choices"][0]["message"]["tool_calls"][0]["function"]["name"] == "calculate"
+
+    monkeypatch.setenv("KVT_PROMISED_CALCULATE_REDIRECT", "1")
+    response = service.Runtime(Tokenizer(), lambda _req, _ids: generated).complete(
+        service.validate_request(copy.deepcopy(requested)))
+    call = response["choices"][0]["message"]["tool_calls"][0]
+    assert call["function"]["name"] == "get_order_details"
+    assert json.loads(call["function"]["arguments"]) == {"order_id": "order_1"}
 
 
 def test_runtime_wires_ordered_unused_promised_calculate_redirect(monkeypatch) -> None:
