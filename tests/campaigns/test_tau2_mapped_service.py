@@ -517,6 +517,24 @@ def gui_call() -> list[dict]:
     }}]
 
 
+def telecom_phone_tool() -> dict:
+    return {"type": "function", "function": {
+        "name": "get_customer_by_phone", "description": "Find customer and lines by phone",
+        "parameters": {"type": "object", "properties": {
+            "phone_number": {"type": "string"},
+        }, "required": ["phone_number"]},
+    }}
+
+
+def telecom_history(phone_number: str = "555-123-2002") -> list[dict]:
+    return [
+        {"role": "system", "content": "Follow the telecom support policy."},
+        {"role": "user", "content": (
+            f"My phone number is {phone_number}. I am abroad and mobile data is not working."
+        )},
+    ]
+
+
 def flight_messages() -> list[dict]:
     return [
         {"role": "system", "content": "Current time: 2025-05-25T12:00:00Z"},
@@ -590,6 +608,100 @@ def test_undeclared_gui_repair_extracts_unique_direct_flight_without_mutation() 
         "origin": "ORD", "destination": "PHL", "date": "2025-05-26",
     }
     assert (calls, messages, tools) == original
+
+
+def test_telecom_history_gui_repair_uses_unique_phone_without_mutation() -> None:
+    calls = gui_call()
+    messages = telecom_history()
+    tools = [telecom_phone_tool()]
+    original = copy.deepcopy((calls, messages, tools))
+
+    normalized = service.normalize_undeclared_telecom_history_call(
+        calls,
+        "I'll check the line details for phone number 555-123-2002 and roaming status.",
+        messages,
+        tools,
+        enabled=True,
+    )
+
+    assert normalized is not calls
+    assert normalized[0]["id"] == "call_gui"
+    assert normalized[0]["function"]["name"] == "get_customer_by_phone"
+    assert json.loads(normalized[0]["function"]["arguments"]) == {
+        "phone_number": "555-123-2002",
+    }
+    assert (calls, messages, tools) == original
+
+
+def test_telecom_history_gui_repair_defaults_off(monkeypatch) -> None:
+    monkeypatch.delenv("KVT_TELECOM_HISTORY_GUI_REPAIR", raising=False)
+    calls = gui_call()
+    assert service.normalize_undeclared_telecom_history_call(
+        calls,
+        "I'll check the line details for phone number 555-123-2002 and roaming status.",
+        telecom_history(),
+        [telecom_phone_tool()],
+    ) is calls
+
+
+@pytest.mark.parametrize("content,messages", [
+    ("I'll check the line details and roaming status.", telecom_history("555-123-2002") + [
+        {"role": "user", "content": "The other line is 555-123-2003."},
+    ]),
+    ("I'll check phone number 555-123-2002.", telecom_history()),
+    ("I'll check the line details for 555-123-2002.", telecom_history()),
+    (None, telecom_history()),
+])
+def test_telecom_history_gui_repair_rejects_ambiguity_or_insufficient_evidence(
+    content, messages,
+) -> None:
+    calls = gui_call()
+    assert service.normalize_undeclared_telecom_history_call(
+        calls, content, messages, [telecom_phone_tool()], enabled=True,
+    ) is calls
+
+
+@pytest.mark.parametrize("calls", [
+    [{"id": "call_gui", "type": "function", "function": {
+        "name": "computer_use", "arguments": "not-json",
+    }}],
+    [{"id": "call_gui", "type": "function", "function": {
+        "name": "computer_use", "arguments": '{"action":"type","coordinate":[12,34]}',
+    }}],
+    [{"id": "call_gui", "type": "function", "function": {
+        "name": "computer_use", "arguments": '{"action":"left_click"}',
+    }}],
+    gui_call() + gui_call(),
+])
+def test_telecom_history_gui_repair_rejects_malformed_multiple_or_unsafe_calls(calls) -> None:
+    assert service.normalize_undeclared_telecom_history_call(
+        calls,
+        "I'll check the line details for phone number 555-123-2002 and roaming status.",
+        telecom_history(),
+        [telecom_phone_tool()],
+        enabled=True,
+    ) is calls
+
+
+@pytest.mark.parametrize("tools", [
+    [],
+    [tool("get_customer_by_phone")],
+    [{"type": "function", "function": {
+        "name": "get_customer_by_phone", "parameters": {"type": "object", "properties": {
+            "phone_number": {"type": "string"}, "write": {"type": "boolean"},
+        }, "required": ["phone_number"]},
+    }}],
+    [telecom_phone_tool(), telecom_phone_tool()],
+])
+def test_telecom_history_gui_repair_requires_exact_declared_read_schema(tools) -> None:
+    calls = gui_call()
+    assert service.normalize_undeclared_telecom_history_call(
+        calls,
+        "I'll check the line details for phone number 555-123-2002 and roaming status.",
+        telecom_history(),
+        tools,
+        enabled=True,
+    ) is calls
 
 
 def test_undeclared_gui_repair_grounds_official_one_stop_flight_without_mutation() -> None:
@@ -2650,6 +2762,33 @@ def test_runtime_repairs_one_undeclared_gui_call_before_undeclared_retry(monkeyp
     assert json.loads(message["tool_calls"][0]["function"]["arguments"]) == {
         "origin": "ORD", "destination": "PHL", "date": "2025-05-26",
     }
+    assert requested == original
+
+
+def test_runtime_repairs_official_telecom_history_gui_call_before_retry(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_TELECOM_HISTORY_GUI_REPAIR", "1")
+    monkeypatch.setenv("KVT_TOOL_REPAIR_ATTEMPTS", "1")
+    generated = service.Generation(
+        "I'll check the line details for phone number 555-123-2002 and roaming status.\n"
+        "<tool_call><function=computer_use><parameter=action>left_click</parameter>"
+        "<parameter=coordinate>[12,34]</parameter></function></tool_call>", 5, 7)
+    requested = service.validate_request(request(
+        messages=telecom_history(), tools=[telecom_phone_tool()], tool_choice="required"))
+    original = copy.deepcopy(requested)
+    generations = 0
+
+    def generate(_req, _ids):
+        nonlocal generations
+        generations += 1
+        return generated
+
+    response = service.Runtime(Tokenizer(), generate).complete(requested)
+
+    call = response["choices"][0]["message"]["tool_calls"][0]
+    assert generations == 1
+    assert call["id"]
+    assert call["function"]["name"] == "get_customer_by_phone"
+    assert json.loads(call["function"]["arguments"]) == {"phone_number": "555-123-2002"}
     assert requested == original
 
 

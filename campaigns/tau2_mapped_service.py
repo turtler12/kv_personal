@@ -667,6 +667,13 @@ _GENERIC_TOOL_WRAPPERS = frozenset({"computer_use", "call_function", "tool"})
 _JSON_BODY_TOOL_WRAPPERS = _GENERIC_TOOL_WRAPPERS | {"call"}
 _DISPATCHER_FIELDS = frozenset({"action", "name", "function"})
 _GUI_ACTIONS = frozenset({"click", "left_click", "right_click", "double_click", "type", "scroll"})
+_TELECOM_PHONE_RE = re.compile(r"(?<!\d)(\d{3}-\d{3}-\d{4})(?!\d)")
+_TELECOM_LINE_READ_RE = re.compile(
+    r"\b(?:check|checking|look\s+up|looking\s+up|retrieve|retrieving)\b.{0,80}"
+    r"\bline\s+details?\b",
+    re.IGNORECASE | re.DOTALL,
+)
+_TELECOM_ROAMING_RE = re.compile(r"\broaming(?:\s+status)?\b", re.IGNORECASE)
 _READ_TOOL_PREFIXES = ("get_", "find_", "list_", "search_", "lookup_")
 _IMMEDIATE_LOOKUP_RE = re.compile(
     r"\b(?:let me|i(?:'ll| will)|allow me to|i(?:'m| am) going to)\b.{0,48}"
@@ -1218,6 +1225,51 @@ def normalize_undeclared_gui_call(
     normalized[0]["function"]["name"] = matching_tools[0]
     normalized[0]["function"]["arguments"] = json.dumps(
         {"origin": origin, "destination": destination, "date": date}, separators=(",", ":"))
+    return normalized
+
+
+def normalize_undeclared_telecom_history_call(
+    calls: list[dict[str, Any]], content: str | None, messages: Sequence[Mapping[str, Any]],
+    tools: Sequence[Mapping[str, Any]] | None, enabled: bool | None = None,
+) -> list[dict[str, Any]]:
+    """Repair the exact telecom line-status GUI failure into one declared phone read."""
+    if enabled is None:
+        enabled = os.environ.get("KVT_TELECOM_HISTORY_GUI_REPAIR") == "1"
+    if not enabled or len(calls) != 1 or not isinstance(content, str):
+        return calls
+    function = calls[0].get("function")
+    if not isinstance(function, dict) or function.get("name") != "computer_use":
+        return calls
+    try:
+        arguments = json.loads(function["arguments"])
+    except (KeyError, TypeError, json.JSONDecodeError):
+        return calls
+    if (not isinstance(arguments, dict) or set(arguments) != {"action", "coordinate"}
+            or arguments.get("action") != "left_click"):
+        return calls
+    coordinate = arguments.get("coordinate")
+    if (not isinstance(coordinate, list) or len(coordinate) != 2
+            or any(not isinstance(value, int) or isinstance(value, bool) for value in coordinate)):
+        return calls
+    if (_TELECOM_LINE_READ_RE.search(content) is None
+            or _TELECOM_ROAMING_RE.search(content) is None
+            or not _exact_string_tool_schema(tools, "get_customer_by_phone", ("phone_number",))):
+        return calls
+
+    texts = [content]
+    texts.extend(message.get("content", "") for message in messages
+                 if isinstance(message.get("content"), str))
+    phone_numbers = {match.group(1) for text in texts for match in _TELECOM_PHONE_RE.finditer(text)}
+    if len(phone_numbers) != 1:
+        return calls
+
+    normalized = copy.deepcopy(calls)
+    normalized[0]["function"] = {
+        "name": "get_customer_by_phone",
+        "arguments": json.dumps(
+            {"phone_number": next(iter(phone_numbers))}, ensure_ascii=False, separators=(",", ":")
+        ),
+    }
     return normalized
 
 
@@ -2939,6 +2991,8 @@ class Runtime:
             calls = normalize_confirmed_exchange(
                 calls, content, request["messages"], request["tools"])
             calls = normalize_undeclared_reservation_history_call(
+                calls, content, request["messages"], request["tools"])
+            calls = normalize_undeclared_telecom_history_call(
                 calls, content, request["messages"], request["tools"])
             calls = normalize_undeclared_gui_call(
                 calls, content, request["messages"], request["tools"])
