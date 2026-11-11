@@ -1304,6 +1304,91 @@ def test_runtime_product_option_completeness_is_noop_for_tool_calls(monkeypatch)
     assert json.loads(message["tool_calls"][0]["function"]["arguments"]) == {"id": "another-lamp"}
 
 
+def refund_messages(amount: int = -5244) -> list[dict]:
+    result = {"reservation_id": "ABC123", "payment_history": [
+        {"payment_id": "card_100", "amount": 8000},
+        {"payment_id": "gift_card_1642017", "amount": amount},
+    ]}
+    return [
+        {"role": "user", "content": "Change my flights"},
+        {"role": "assistant", "content": None, "tool_calls": [{
+            "id": "call_update", "type": "function", "function": {
+                "name": "update_reservation_flights", "arguments": {"reservation_id": "ABC123"},
+            },
+        }]},
+        {"role": "tool", "tool_call_id": "call_update", "content": json.dumps(result)},
+    ]
+
+
+def test_exact_refund_history_appends_exact_new_negative_payment_without_mutation() -> None:
+    messages = refund_messages()
+    calls: list[dict] = []
+    original = copy.deepcopy((messages, calls))
+
+    augmented = service.augment_exact_refund_history(
+        "Your flights were updated and you'll receive a $524 refund.", calls, messages, enabled=True)
+
+    assert augmented == (
+        "Your flights were updated and you'll receive a $524 refund.\n\n"
+        "Recorded refund: $5,244 to gift_card_1642017."
+    )
+    assert (messages, calls) == original
+
+
+@pytest.mark.parametrize(("content", "calls", "messages"), [
+    (None, [], refund_messages()),
+    ("", [], refund_messages()),
+    ("Done.", [{"function": {"name": "lookup", "arguments": "{}"}}], refund_messages()),
+    ("Done.", [], refund_messages(5244)),
+    ("Done.", [], [*refund_messages()[:-1], {"role": "tool", "content": "not json"}]),
+])
+def test_exact_refund_history_noops_for_ineligible_responses(content, calls, messages) -> None:
+    assert service.augment_exact_refund_history(content, calls, messages, enabled=True) is content
+
+
+def test_exact_refund_history_noops_when_exact_refund_is_already_stated_or_not_new() -> None:
+    exact = "Done. Recorded refund: $5,244 to gift_card_1642017."
+    assert service.augment_exact_refund_history(exact, [], refund_messages(), enabled=True) is exact
+
+    messages = [
+        {"role": "user", "content": "Review it"},
+        {"role": "assistant", "content": None, "tool_calls": [{
+            "id": "call_lookup", "type": "function", "function": {
+                "name": "get_reservation", "arguments": {},
+            },
+        }]},
+        {"role": "tool", "content": refund_messages()[-1]["content"]},
+        *refund_messages()[1:],
+    ]
+    content = "Done."
+    assert service.augment_exact_refund_history(content, [], messages, enabled=True) is content
+
+
+def test_runtime_exact_refund_history_defaults_off(monkeypatch) -> None:
+    monkeypatch.delenv("KVT_EXACT_REFUND_HISTORY", raising=False)
+    requested = service.validate_request(request(
+        messages=refund_messages(), tools=[tool("update_reservation_flights")]))
+
+    response = service.Runtime(Tokenizer(), lambda _req, _ids: service.Generation(
+        "Your flights were updated and you'll receive a $524 refund.", 4, 6)).complete(requested)
+
+    assert response["choices"][0]["message"]["content"].endswith("$524 refund.")
+
+
+def test_runtime_exact_refund_history_augments_final_no_tool_response(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_EXACT_REFUND_HISTORY", "1")
+    requested = service.validate_request(request(
+        messages=refund_messages(), tools=[tool("update_reservation_flights")]))
+    original = copy.deepcopy(requested)
+
+    response = service.Runtime(Tokenizer(), lambda _req, _ids: service.Generation(
+        "Your flights were updated and you'll receive a $524 refund.", 4, 6)).complete(requested)
+
+    assert response["choices"][0]["message"]["content"].endswith(
+        "Recorded refund: $5,244 to gift_card_1642017.")
+    assert requested == original
+
+
 def generation(name: str, prompt_tokens: int = 2, completion_tokens: int = 1) -> service.Generation:
     return service.Generation(f"<tool_call><function={name}></function></tool_call>",
                               prompt_tokens, completion_tokens)

@@ -451,6 +451,61 @@ def augment_product_option_completeness(content: str | None, calls: Sequence[Map
     return f"{content.rstrip()}\n\n" + "\n".join(lines)
 
 
+def augment_exact_refund_history(content: str | None, calls: Sequence[Mapping[str, Any]],
+                                 messages: Sequence[Mapping[str, Any]], *,
+                                 enabled: bool | None = None) -> str | None:
+    """Append an exact newly recorded refund from the latest resolved write result."""
+    if enabled is None:
+        enabled = os.environ.get("KVT_EXACT_REFUND_HISTORY") == "1"
+    if not enabled or calls or not isinstance(content, str) or not content.strip():
+        return content
+
+    resolved: list[tuple[str, Any, int]] = []
+    for index, message in enumerate(messages):
+        tool_calls = message.get("tool_calls") if message.get("role") == "assistant" else None
+        if not isinstance(tool_calls, list):
+            continue
+        results = []
+        for following in messages[index + 1:]:
+            if following.get("role") != "tool":
+                break
+            results.append(following.get("content"))
+        for offset, (call, result) in enumerate(zip(tool_calls, results, strict=False), start=1):
+            name = call.get("function", {}).get("name")
+            if isinstance(name, str) and not name.lower().startswith(_READ_TOOL_PREFIXES):
+                resolved.append((name, result, index + offset))
+    if not resolved or not isinstance(resolved[-1][1], str):
+        return content
+    try:
+        latest = json.loads(resolved[-1][1])
+    except (json.JSONDecodeError, TypeError):
+        return content
+    history = latest.get("payment_history") if isinstance(latest, dict) else None
+    if not isinstance(history, list) or not history or not isinstance(history[-1], dict):
+        return content
+    payment = history[-1]
+    payment_id, amount = payment.get("payment_id"), payment.get("amount")
+    if (not isinstance(payment_id, str) or not payment_id or not isinstance(amount, int)
+            or isinstance(amount, bool) or amount >= 0):
+        return content
+
+    for message in messages[:resolved[-1][2]]:
+        if message.get("role") != "tool" or not isinstance(message.get("content"), str):
+            continue
+        try:
+            previous = json.loads(message["content"])
+        except (json.JSONDecodeError, TypeError):
+            continue
+        previous_history = previous.get("payment_history") if isinstance(previous, dict) else None
+        if isinstance(previous_history, list) and payment in previous_history:
+            return content
+
+    statement = f"Recorded refund: ${-amount:,} to {payment_id}."
+    if statement in content:
+        return content
+    return f"{content.rstrip()}\n\n{statement}"
+
+
 def repeated_declared_tool_call(calls: Sequence[Mapping[str, Any]], allowed: set[str],
                                 previous: tuple[str, str] | None) -> tuple[str, str] | None:
     """Find a newly generated declared call identical to the latest resolved call."""
@@ -1457,6 +1512,7 @@ class Runtime:
         calls = normalize_history_identifier_prefixes(calls, request["messages"], request["tools"])
         content = augment_product_option_completeness(content, calls, request["messages"])
         content, calls, cancellation_blocked = guard_airline_cancellation(content, calls, request["messages"])
+        content = augment_exact_refund_history(content, calls, request["messages"])
         choice = request["tool_choice"]
         if calls and choice == "none":
             raise RuntimeError("model emitted a tool call despite tool_choice=none")
