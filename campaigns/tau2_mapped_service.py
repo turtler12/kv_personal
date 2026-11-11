@@ -892,6 +892,27 @@ _USER_DETAILS_PROMISE_RE = re.compile(
     r"(?:(?:your|the|that user's)\s+(?:user\s+)?(?:details|profile)|user\s+details|profile)\b",
     re.IGNORECASE,
 )
+_HUMAN_TRANSFER_REQUEST_RE = re.compile(
+    r"\A\s*(?:(?:please|now|again|immediately|at this point)\s+)*(?:"
+    r"(?:I\s+(?:explicitly\s+)?(?:want|need|would like|am asking for)\s+(?:to\s+)?)?"
+    r"(?:please\s+)?(?:transfer|connect|escalate|hand)\s+(?:me\s+)?(?:over\s+|this\s+)?(?:to\s+)?"
+    r"(?:a\s+|an\s+|your\s+)?(?:human agent|live agent|real person|supervisor|manager|human)"
+    r"|(?:I\s+(?:explicitly\s+)?(?:want|need|would like|am asking)\s+to\s+|can\s+I\s+|let\s+me\s+)"
+    r"(?:speak|talk)\s+(?:with|to)\s+(?:a\s+|an\s+|your\s+)?"
+    r"(?:human agent|live agent|real person|supervisor|manager|human))"
+    r"(?:\s+(?:please|now|again|immediately))?[.!?]*\s*\Z",
+    re.IGNORECASE,
+)
+_TROUBLESHOOTING_ATTEMPT_RE = re.compile(
+    r"\b(?:APN|access point|network settings?|mobile data|data roaming|restart|reboot|reset|"
+    r"toggle|turn (?:it |mobile data |airplane mode )?(?:off|on)|check|verify|settings?)\b",
+    re.IGNORECASE,
+)
+_UNRESOLVED_ISSUE_RE = re.compile(
+    r"\b(?:still|same (?:issue|problem)|did(?:n't| not) work|does(?:n't| not) work|not working|"
+    r"keeps? (?:failing|happening)|issue (?:isn't|is not) resolved|problem persists?|no change)\b",
+    re.IGNORECASE,
+)
 _DIRECT_INTENT_RE = re.compile(r"\b(?:direct|non[- ]?stop)\s+flights?\b", re.IGNORECASE)
 _ONE_STOP_INTENT_RE = re.compile(r"\b(?:one[- ]stop|1[- ]stop)\s+flights?\b", re.IGNORECASE)
 _WEB_SEARCH_INTENT_RE = re.compile(
@@ -1464,6 +1485,52 @@ def _exact_string_tool_schema(
         and all(isinstance(properties.get(field), dict)
                 and properties[field].get("type") == "string" for field in fields)
     )
+
+
+def normalize_exact_history_human_transfer(
+    calls: list[dict[str, Any]], content: str | None, messages: Sequence[Mapping[str, Any]],
+    tools: Sequence[Mapping[str, Any]] | None, enabled: bool | None = None,
+) -> list[dict[str, Any]]:
+    """Synthesize one explicit human transfer from exact unresolved troubleshooting history."""
+    if enabled is None:
+        enabled = os.environ.get("KVT_EXACT_HISTORY_HUMAN_TRANSFER") == "1"
+    if (not enabled or calls or not isinstance(content, str) or not content.strip()
+            or not _exact_string_tool_schema(tools, "transfer_to_human_agents", ("summary",))):
+        return calls
+
+    conversational = [message for message in messages[-12:]
+                      if message.get("role") in {"user", "assistant"}
+                      and isinstance(message.get("content"), str)]
+    if (not conversational or conversational[-1].get("role") != "user"
+            or _HUMAN_TRANSFER_REQUEST_RE.fullmatch(conversational[-1]["content"]) is None):
+        return calls
+
+    prior = conversational[:-1]
+    assistant_texts = [message["content"] for message in prior
+                       if message.get("role") == "assistant" and message["content"]]
+    repeated_response = len(assistant_texts) != len(set(assistant_texts))
+    attempted_at = [index for index, message in enumerate(prior)
+                    if message.get("role") == "assistant"
+                    and _TROUBLESHOOTING_ATTEMPT_RE.search(message["content"]) is not None]
+    unresolved = any(
+        message.get("role") == "user" and _UNRESOLVED_ISSUE_RE.search(message["content"]) is not None
+        and any(attempt < index for attempt in attempted_at)
+        for index, message in enumerate(prior)
+    )
+    if not (unresolved or repeated_response):
+        return calls
+
+    reason = ("repeated troubleshooting responses did not resolve the issue"
+              if repeated_response else "attempted troubleshooting did not resolve the issue")
+    return [{
+        "id": f"call_{uuid.uuid4().hex[:24]}", "type": "function",
+        "function": {
+            "name": "transfer_to_human_agents",
+            "arguments": json.dumps(
+                {"summary": f"User explicitly requested a human supervisor after {reason}."},
+                ensure_ascii=False, separators=(",", ":")),
+        },
+    }]
 
 
 def synthesize_user_details_history(
@@ -3003,6 +3070,8 @@ class Runtime:
             calls = normalize_web_flight_history(
                 calls, content, request["messages"], request["tools"])
             calls = normalize_confirmed_flight_route(
+                calls, content, request["messages"], request["tools"])
+            calls = normalize_exact_history_human_transfer(
                 calls, content, request["messages"], request["tools"])
             undeclared = {call["function"]["name"] for call in calls} - allowed
             repeated = repeated_declared_tool_call(calls, allowed, previous_resolved)

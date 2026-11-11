@@ -704,6 +704,141 @@ def test_telecom_history_gui_repair_requires_exact_declared_read_schema(tools) -
     ) is calls
 
 
+def transfer_tool(properties: dict | None = None, required: list[str] | None = None) -> dict:
+    return {"type": "function", "function": {
+        "name": "transfer_to_human_agents",
+        "parameters": {
+            "type": "object",
+            "properties": {"summary": {"type": "string"}} if properties is None else properties,
+            "required": ["summary"] if required is None else required,
+        },
+    }}
+
+
+def transfer_history() -> list[dict]:
+    repeated = "Please check that the APN is set to internet and restart the phone."
+    return [
+        {"role": "system", "content": "Follow the telecom support policy."},
+        {"role": "user", "content": "Mobile data is not working while I am abroad."},
+        {"role": "assistant", "content": repeated},
+        {"role": "user", "content": "I checked it. It still does not work."},
+        {"role": "assistant", "content": repeated},
+        {"role": "user", "content": "Transfer me to a supervisor now."},
+    ]
+
+
+def test_exact_history_human_transfer_matches_official_repeated_shape_without_mutation() -> None:
+    calls: list[dict] = []
+    messages, tools = transfer_history(), [transfer_tool()]
+    original = copy.deepcopy((calls, messages, tools))
+
+    normalized = service.normalize_exact_history_human_transfer(
+        calls, "Please check that the APN is set to internet and restart the phone.",
+        messages, tools, enabled=True,
+    )
+
+    assert len(normalized) == 1
+    assert normalized[0]["id"].startswith("call_") and len(normalized[0]["id"]) == 29
+    assert normalized[0]["type"] == "function"
+    assert normalized[0]["function"]["name"] == "transfer_to_human_agents"
+    assert json.loads(normalized[0]["function"]["arguments"]) == {
+        "summary": (
+            "User explicitly requested a human supervisor after repeated troubleshooting "
+            "responses did not resolve the issue."
+        ),
+    }
+    assert (calls, messages, tools) == original
+
+
+def test_exact_history_human_transfer_defaults_off(monkeypatch) -> None:
+    monkeypatch.delenv("KVT_EXACT_HISTORY_HUMAN_TRANSFER", raising=False)
+    calls: list[dict] = []
+    assert service.normalize_exact_history_human_transfer(
+        calls, "Let me check the APN again.", transfer_history(), [transfer_tool()],
+    ) is calls
+
+
+@pytest.mark.parametrize("latest", [
+    "This is frustrating.",
+    "Please escalate this issue.",
+    "Maybe a human could help.",
+    "Transfer me to a supervisor and reset my network settings.",
+])
+def test_exact_history_human_transfer_rejects_weak_or_ambiguous_escalation(latest) -> None:
+    messages = transfer_history()
+    messages[-1] = {"role": "user", "content": latest}
+    calls: list[dict] = []
+    assert service.normalize_exact_history_human_transfer(
+        calls, "Let me check the APN again.", messages, [transfer_tool()], enabled=True,
+    ) is calls
+
+
+def test_exact_history_human_transfer_requires_troubleshooting_or_exact_repeat() -> None:
+    messages = [
+        {"role": "user", "content": "My mobile data is unavailable."},
+        {"role": "assistant", "content": "I understand the problem."},
+        {"role": "user", "content": "Transfer me to a human agent."},
+    ]
+    calls: list[dict] = []
+    assert service.normalize_exact_history_human_transfer(
+        calls, "I understand.", messages, [transfer_tool()], enabled=True,
+    ) is calls
+
+
+def test_exact_history_human_transfer_preserves_existing_declared_action() -> None:
+    calls = [raw_call("reset_network", {"line_id": "line-1"})]
+    original = copy.deepcopy(calls)
+    assert service.normalize_exact_history_human_transfer(
+        calls, "I will reset the network now.", transfer_history(), [transfer_tool()], enabled=True,
+    ) is calls
+    assert calls == original
+
+
+@pytest.mark.parametrize("tools", [
+    [],
+    [tool("transfer_to_human_agents")],
+    [transfer_tool({"summary": {"type": "string"}, "priority": {"type": "string"}})],
+    [transfer_tool(required=[])],
+    [transfer_tool({"summary": {"type": "integer"}})],
+    [transfer_tool(), transfer_tool()],
+])
+def test_exact_history_human_transfer_requires_exact_summary_schema(tools) -> None:
+    calls: list[dict] = []
+    assert service.normalize_exact_history_human_transfer(
+        calls, "Let me check the APN again.", transfer_history(), tools, enabled=True,
+    ) is calls
+
+
+def test_runtime_wires_opt_in_exact_history_human_transfer_and_preserves_content(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_EXACT_HISTORY_HUMAN_TRANSFER", "1")
+    draft = "Please check that the APN is set to internet and restart the phone."
+    validated = service.validate_request(request(messages=transfer_history(), tools=[transfer_tool()]))
+    original = copy.deepcopy(validated)
+
+    response = service.Runtime(
+        Tokenizer(), lambda _req, _ids: service.Generation(draft, 7, 4),
+    ).complete(validated)
+
+    message = response["choices"][0]["message"]
+    assert message["content"] == draft
+    assert len(message["tool_calls"]) == 1
+    assert message["tool_calls"][0]["function"]["name"] == "transfer_to_human_agents"
+    assert response["choices"][0]["finish_reason"] == "tool_calls"
+    assert response["usage"] == {"prompt_tokens": 7, "completion_tokens": 4, "total_tokens": 11}
+    assert validated == original
+
+
+def test_runtime_exact_history_transfer_regression_is_noop_for_ordinary_request(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_EXACT_HISTORY_HUMAN_TRANSFER", "1")
+    response = service.Runtime(
+        Tokenizer(), lambda _req, _ids: service.Generation("Your line is active.", 2, 3),
+    ).complete(service.validate_request(request(
+        messages=[{"role": "user", "content": "Is my line active?"}],
+        tools=[transfer_tool()],
+    )))
+    assert response["choices"][0]["message"] == {"role": "assistant", "content": "Your line is active."}
+
+
 def test_undeclared_gui_repair_grounds_official_one_stop_flight_without_mutation() -> None:
     calls = gui_call()
     messages = repeated_route_date_messages()
