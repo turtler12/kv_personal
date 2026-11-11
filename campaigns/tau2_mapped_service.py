@@ -1113,6 +1113,30 @@ def normalize_undeclared_gui_call(
     if not isinstance(gui_arguments, dict) or gui_arguments.get("action") not in _GUI_ACTIONS:
         return calls
 
+    one_stop = isinstance(content, str) and _ONE_STOP_INTENT_RE.search(content) is not None
+    direct = isinstance(content, str) and _DIRECT_INTENT_RE.search(content) is not None
+    if one_stop and not direct:
+        if not _exact_string_tool_schema(
+            tools, "search_onestop_flight", ("origin", "destination", "date")
+        ):
+            return calls
+        route = _unique_recent_flight_history(messages)
+        if route is None:
+            route = _unique_flight_intent_route_date(content, messages)
+        if route is None:
+            return calls
+        origin, destination, date = route
+        normalized = copy.deepcopy(calls)
+        normalized[0]["function"] = {
+            "name": "search_onestop_flight",
+            "arguments": json.dumps(
+                {"origin": origin, "destination": destination, "date": date},
+                ensure_ascii=False,
+                separators=(",", ":"),
+            ),
+        }
+        return normalized
+
     matching_tools = []
     for tool in tools:
         declared = tool.get("function", {})
