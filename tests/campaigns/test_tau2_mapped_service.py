@@ -1118,6 +1118,131 @@ def test_history_identifier_prefix_repair_rejects_ambiguous_or_non_tool_history(
     assert service.normalize_history_identifier_prefixes(calls, messages, tools, enabled=True) == calls
 
 
+def exact_booking_tool() -> dict:
+    return schema_tool({
+        "flights": {"type": "array", "items": {"type": "object", "properties": {
+            "flight_number": {"type": "string"}, "date": {"type": "string"},
+        }}},
+        "passengers": {"type": "array", "items": {"type": "object"}},
+        "cabin": {"type": "string"},
+        "payment_methods": {"type": "array", "items": {"type": "object", "properties": {
+            "payment_id": {"type": "string"}, "amount": {"type": "number"},
+        }}},
+    }, "book_reservation")
+
+
+def booking_messages(*, total: bool = True) -> list[dict]:
+    messages = [
+        {"role": "system", "content": "Current time: 2024-05-15T12:00:00Z. Follow airline policy."},
+        {"role": "user", "content": "Book the ORD to PHL flight on May 26."},
+        {"role": "assistant", "content": "", "tool_calls": [
+            raw_call("get_user_details", {"user_id": "sophia_silva_7557"}),
+        ]},
+        {"role": "tool", "tool_call_id": "call_1", "content": json.dumps({
+            "user_id": "sophia_silva_7557", "payment_methods": {
+                "certificate_8045380": {"id": "certificate_8045380", "amount": 500.0},
+            },
+        })},
+        {"role": "assistant", "content": "", "tool_calls": [
+            raw_call("search_direct_flight", {"origin": "ORD", "destination": "PHL", "date": "2024-05-26"}),
+        ]},
+        {"role": "tool", "tool_call_id": "call_1", "content": json.dumps([{
+            "flight_number": "HAT271", "prices": {"economy": 174},
+        }])},
+    ]
+    if total:
+        messages.append({"role": "assistant", "content": "Total cost: $174 x 2 = $348"})
+    messages.append({"role": "user", "content":
+                     "Yes, that's correct. Book it with certificate_8045380 only."})
+    return messages
+
+
+def malformed_booking_call(payment_methods=None, date: str = "2026-05-26") -> list[dict]:
+    return [raw_call("book_reservation", {
+        "user_id": "sophia_silva_7557", "origin": "ORD", "destination": "PHL",
+        "flight_type": "one_way", "cabin": "economy",
+        "flights": [{"flight_number": "HAT271", "date": date}],
+        "passengers": [
+            {"first_name": "Sophia", "last_name": "Silva", "dob": "1957-10-05"},
+            {"first_name": "Kevin", "last_name": "Smith", "dob": "2001-04-12"},
+        ],
+        "payment_methods": payment_methods if payment_methods is not None else ["certificate_8045380"],
+        "total_baggages": 0, "nonfree_baggages": 0, "insurance": "no",
+    })]
+
+
+def test_book_reservation_history_repairs_official_shape_without_mutation() -> None:
+    messages = booking_messages()
+    calls = malformed_booking_call()
+    tools = [exact_booking_tool()]
+    original = copy.deepcopy((messages, calls, tools))
+
+    normalized = service.normalize_book_reservation_history(
+        calls, "I'll proceed with booking.", messages, tools, enabled=True)
+
+    arguments = json.loads(normalized[0]["function"]["arguments"])
+    assert arguments["flights"] == [{"flight_number": "HAT271", "date": "2024-05-26"}]
+    assert arguments["payment_methods"] == [{"payment_id": "certificate_8045380", "amount": 348}]
+    assert (messages, calls, tools) == original
+
+
+def test_book_reservation_history_uses_latest_exact_search_price() -> None:
+    normalized = service.normalize_book_reservation_history(
+        malformed_booking_call(), None, booking_messages(total=False), [exact_booking_tool()], enabled=True)
+    assert json.loads(normalized[0]["function"]["arguments"])["payment_methods"] == [
+        {"payment_id": "certificate_8045380", "amount": 348},
+    ]
+
+
+def test_book_reservation_history_rejects_ambiguous_or_missing_exact_evidence() -> None:
+    calls = malformed_booking_call()
+    ambiguous = booking_messages()
+    ambiguous.insert(2, {"role": "user", "content": "An old note says May 26, 2025."})
+    normalized = service.normalize_book_reservation_history(
+        calls, None, ambiguous, [exact_booking_tool()], enabled=True)
+    ambiguous_arguments = json.loads(normalized[0]["function"]["arguments"])
+    assert ambiguous_arguments["flights"][0]["date"] == "2026-05-26"
+
+    missing_payment = booking_messages()
+    missing_payment[3]["content"] = '{"payment_methods":{}}'
+    normalized = service.normalize_book_reservation_history(
+        calls, None, missing_payment, [exact_booking_tool()], enabled=True)
+    arguments = json.loads(normalized[0]["function"]["arguments"])
+    assert arguments["flights"][0]["date"] == "2024-05-26"
+    assert arguments["payment_methods"] == ["certificate_8045380"]
+
+
+def test_book_reservation_history_defaults_off_and_noops_for_valid_or_malformed(monkeypatch) -> None:
+    monkeypatch.delenv("KVT_BOOK_RESERVATION_EXACT_HISTORY", raising=False)
+    messages, tools = booking_messages(), [exact_booking_tool()]
+    calls = malformed_booking_call()
+    assert service.normalize_book_reservation_history(calls, None, messages, tools) is calls
+
+    valid = malformed_booking_call([{"payment_id": "certificate_8045380", "amount": 348}], "2024-05-26")
+    assert service.normalize_book_reservation_history(valid, None, messages, tools, enabled=True) is valid
+    malformed = copy.deepcopy(calls)
+    malformed[0]["function"]["arguments"] = "{bad"
+    assert service.normalize_book_reservation_history(malformed, None, messages, tools, enabled=True) is malformed
+    assert service.normalize_book_reservation_history(calls, None, messages, [tool("book_reservation")],
+                                                      enabled=True) is calls
+
+
+def test_runtime_wires_opt_in_book_reservation_history(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_BOOK_RESERVATION_EXACT_HISTORY", "1")
+    requested = request(messages=booking_messages(), tools=[exact_booking_tool()], tool_choice="required")
+    validated = service.validate_request(requested)
+    original = copy.deepcopy(validated)
+    generated = call_generation("book_reservation", json.loads(
+        malformed_booking_call()[0]["function"]["arguments"]))
+
+    response = service.Runtime(Tokenizer(), lambda _req, _ids: generated).complete(validated)
+
+    arguments = json.loads(response["choices"][0]["message"]["tool_calls"][0]["function"]["arguments"])
+    assert arguments["flights"][0]["date"] == "2024-05-26"
+    assert arguments["payment_methods"] == [{"payment_id": "certificate_8045380", "amount": 348}]
+    assert validated == original
+
+
 def cancellation_messages(reservation: dict, user: str = "Cancel it because my plans changed.") -> list[dict]:
     return [
         {"role": "system", "content": "Current time: 2026-11-10T12:00:00Z. Follow airline policy."},

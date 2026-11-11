@@ -1431,6 +1431,210 @@ def normalize_history_identifier_prefixes(
     return normalized
 
 
+_HISTORY_MONTH_DATE_RE = re.compile(
+    r"\b(" + "|".join(month.title() for month in _MONTHS) + r")\s+(\d{1,2})(?:,?\s+(\d{4}))?\b",
+    re.IGNORECASE,
+)
+_HISTORY_ISO_DATE_RE = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
+_TOTAL_LINE_RE = re.compile(
+    r"\btotal(?:\s+(?:cost|price|amount))?\s*(?:is|:|=)?([^\n]*)", re.IGNORECASE)
+_DOLLAR_AMOUNT_RE = re.compile(r"\$\s*(\d+(?:\.\d{1,2})?)\b")
+_PAYMENT_CONFIRM_RE = re.compile(r"\b(?:book|confirm|correct|proceed|go\s+ahead|use)\b", re.IGNORECASE)
+
+
+def _booking_tool_schema(tools: Sequence[Mapping[str, Any]] | None) -> bool:
+    matches = [tool.get("function", {}) for tool in tools or ()
+               if tool.get("function", {}).get("name") == "book_reservation"]
+    if len(matches) != 1:
+        return False
+    schema = matches[0].get("parameters")
+    properties = schema.get("properties", {}) if isinstance(schema, dict) else {}
+    flights = properties.get("flights", {})
+    payments = properties.get("payment_methods", {})
+    flight_items = flights.get("items", {}) if isinstance(flights, dict) else {}
+    payment_items = payments.get("items", {}) if isinstance(payments, dict) else {}
+    flight_properties = flight_items.get("properties", {}) if isinstance(flight_items, dict) else {}
+    payment_properties = payment_items.get("properties", {}) if isinstance(payment_items, dict) else {}
+    return (
+        flights.get("type") == "array"
+        and flight_items.get("type") == "object"
+        and flight_properties.get("date", {}).get("type") == "string"
+        and payments.get("type") == "array"
+        and payment_items.get("type") == "object"
+        and payment_properties.get("payment_id", {}).get("type") == "string"
+        and payment_properties.get("amount", {}).get("type") in {"integer", "number"}
+    )
+
+
+def _history_booking_date(messages: Sequence[Mapping[str, Any]], month: int, day: int) -> str | None:
+    now = _current_policy_time(messages)
+    if now is None:
+        return None
+    candidates: set[str] = set()
+    for message in messages:
+        if message.get("role") not in {"user", "tool"} or not isinstance(message.get("content"), str):
+            continue
+        text = message["content"]
+        for match in _HISTORY_ISO_DATE_RE.finditer(text):
+            try:
+                candidate = datetime(int(match.group(1)), int(match.group(2)), int(match.group(3)), tzinfo=UTC).date()
+            except ValueError:
+                continue
+            if (candidate.month, candidate.day) == (month, day):
+                candidates.add(candidate.isoformat())
+        for match in _HISTORY_MONTH_DATE_RE.finditer(text):
+            candidate_month = _MONTHS[match.group(1).lower()]
+            if (candidate_month, int(match.group(2))) != (month, day):
+                continue
+            year = int(match.group(3)) if match.group(3) else now.year
+            try:
+                candidates.add(datetime(year, month, day, tzinfo=UTC).date().isoformat())
+            except ValueError:
+                continue
+    expected = datetime(now.year, month, day, tzinfo=UTC).date().isoformat()
+    return expected if candidates == {expected} else None
+
+
+def _paired_tool_exchanges(messages: Sequence[Mapping[str, Any]], name: str) -> list[tuple[dict[str, Any], Any]]:
+    exchanges: list[tuple[dict[str, Any], Any]] = []
+    for index, message in enumerate(messages[:-1]):
+        calls = message.get("tool_calls") if message.get("role") == "assistant" else None
+        if not isinstance(calls, list) or len(calls) != 1:
+            continue
+        call = calls[0]
+        function = call.get("function", {}) if isinstance(call, dict) else {}
+        following = messages[index + 1]
+        if (function.get("name") != name or not isinstance(call.get("id"), str)
+                or following.get("role") != "tool"
+                or (following.get("tool_call_id") is not None and following.get("tool_call_id") != call["id"])
+                or not isinstance(following.get("content"), str)):
+            continue
+        try:
+            result = json.loads(following["content"])
+        except json.JSONDecodeError:
+            continue
+        arguments = function.get("arguments")
+        if isinstance(arguments, str):
+            try:
+                arguments = json.loads(arguments)
+            except json.JSONDecodeError:
+                continue
+        if isinstance(arguments, dict):
+            exchanges.append((arguments, result))
+    return exchanges
+
+
+def _paired_tool_results(messages: Sequence[Mapping[str, Any]], name: str) -> list[Any]:
+    return [result for _, result in _paired_tool_exchanges(messages, name)]
+
+
+def _user_detail_payment_ids(messages: Sequence[Mapping[str, Any]]) -> set[str]:
+    identifiers: set[str] = set()
+    for result in _paired_tool_results(messages, "get_user_details"):
+        if not isinstance(result, dict) or not isinstance(result.get("payment_methods"), dict):
+            continue
+        for key, value in result["payment_methods"].items():
+            if isinstance(key, str) and isinstance(value, dict) and value.get("id") == key:
+                identifiers.add(key)
+    return identifiers
+
+
+def _exact_booking_amount(content: str | None, messages: Sequence[Mapping[str, Any]],
+                          arguments: Mapping[str, Any], payment_id: str) -> int | float | None:
+    latest_user = next((message.get("content") for message in reversed(messages)
+                        if message.get("role") == "user" and isinstance(message.get("content"), str)), None)
+    if (latest_user is None or payment_id not in latest_user
+            or _PAYMENT_CONFIRM_RE.search(latest_user) is None):
+        return None
+    amounts: set[float] = set()
+    generated_texts = [content] if isinstance(content, str) else []
+    generated_texts.extend(message["content"] for message in messages
+                           if message.get("role") == "assistant" and isinstance(message.get("content"), str))
+    for text in generated_texts:
+        for total in _TOTAL_LINE_RE.finditer(text):
+            values = _DOLLAR_AMOUNT_RE.findall(total.group(1))
+            if values:
+                amounts.add(float(values[-1]))
+
+    searches = _paired_tool_exchanges(messages, "search_direct_flight")
+    flights = arguments.get("flights")
+    passengers = arguments.get("passengers")
+    cabin = arguments.get("cabin")
+    if searches and isinstance(flights, list) and len(flights) == 1 and isinstance(flights[0], dict) \
+            and isinstance(passengers, list) and passengers and cabin == "economy":
+        search_arguments, result = searches[-1]
+        options = result if isinstance(result, list) else result.get("flights") if isinstance(result, dict) else None
+        matches = [option for option in options or () if isinstance(option, dict)
+                   and option.get("flight_number") == flights[0].get("flight_number")
+                   and (option.get("date") == flights[0].get("date")
+                        or (option.get("date") is None and search_arguments.get("date") == flights[0].get("date")))]
+        if len(matches) == 1 and isinstance(matches[0].get("prices"), dict):
+            price = matches[0]["prices"].get("economy")
+            if isinstance(price, (int, float)) and not isinstance(price, bool) and math.isfinite(price):
+                amounts.add(float(price) * len(passengers))
+    if len(amounts) != 1:
+        return None
+    amount = next(iter(amounts))
+    return int(amount) if amount.is_integer() else amount
+
+
+def normalize_book_reservation_history(
+    calls: list[dict[str, Any]], content: str | None, messages: Sequence[Mapping[str, Any]],
+    tools: list[dict[str, Any]] | None, enabled: bool | None = None,
+) -> list[dict[str, Any]]:
+    """Conservatively repair exact booking dates and payment objects from trusted history."""
+    if enabled is None:
+        enabled = os.environ.get("KVT_BOOK_RESERVATION_EXACT_HISTORY") == "1"
+    if not enabled or not calls or not _booking_tool_schema(tools):
+        return calls
+    normalized = copy.deepcopy(calls)
+    changed = False
+    payment_ids = _user_detail_payment_ids(messages)
+    for call in normalized:
+        function = call.get("function", {})
+        if function.get("name") != "book_reservation":
+            continue
+        try:
+            arguments = json.loads(function["arguments"])
+        except (KeyError, TypeError, json.JSONDecodeError):
+            continue
+        if not isinstance(arguments, dict):
+            continue
+        call_changed = False
+        flights = arguments.get("flights")
+        if isinstance(flights, list) and flights and all(isinstance(flight, dict) for flight in flights):
+            repaired_dates: list[str] = []
+            for flight in flights:
+                value = flight.get("date")
+                if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+                    break
+                try:
+                    parsed = datetime.strptime(value, "%Y-%m-%d").date()
+                except ValueError:
+                    break
+                repaired = _history_booking_date(messages, parsed.month, parsed.day)
+                if repaired is None:
+                    break
+                repaired_dates.append(repaired)
+            else:
+                for flight, repaired in zip(flights, repaired_dates, strict=True):
+                    if flight["date"] != repaired:
+                        flight["date"] = repaired
+                        call_changed = True
+
+        payments = arguments.get("payment_methods")
+        if (isinstance(payments, list) and len(payments) == 1 and isinstance(payments[0], str)
+                and payments[0] in payment_ids):
+            amount = _exact_booking_amount(content, messages, arguments, payments[0])
+            if amount is not None:
+                arguments["payment_methods"] = [{"payment_id": payments[0], "amount": amount}]
+                call_changed = True
+        if call_changed:
+            function["arguments"] = json.dumps(arguments, ensure_ascii=False, separators=(",", ":"))
+            changed = True
+    return normalized if changed else calls
+
+
 _DATETIME_RE = re.compile(r"\b\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?\b")
 _CANCEL_REFUSAL = "Cancellation is not permitted under the airline cancellation policy."
 
@@ -1700,6 +1904,8 @@ class Runtime:
             break
         calls = normalize_string_tool_arguments(calls, request["tools"])
         calls = normalize_history_identifier_prefixes(calls, request["messages"], request["tools"])
+        calls = normalize_book_reservation_history(
+            calls, content, request["messages"], request["tools"])
         content = augment_product_option_completeness(content, calls, request["messages"])
         content, calls, cancellation_blocked = guard_airline_cancellation(content, calls, request["messages"])
         content = augment_exact_refund_history(content, calls, request["messages"])
