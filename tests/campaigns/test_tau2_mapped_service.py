@@ -1752,6 +1752,146 @@ def test_runtime_wires_opt_in_book_reservation_history(monkeypatch) -> None:
     assert validated == original
 
 
+def two_certificate_booking_messages(*, search: str = "search_onestop_flight") -> list[dict]:
+    flights = [
+        {"flight_number": "HAT136", "date": "2024-05-26", "prices": {"economy": 100}},
+        {"flight_number": "HAT039", "date": "2024-05-26", "prices": {"economy": 155}},
+    ]
+    search_result = [flights] if search == "search_onestop_flight" else [{
+        "flight_number": "HAT136", "date": "2024-05-26", "prices": {"economy": 255},
+    }]
+    return [
+        {"role": "system", "content": "Current time: 2024-05-15T12:00:00Z."},
+        {"role": "user", "content": "Book the selected economy itinerary on May 26."},
+        {"role": "assistant", "content": "", "tool_calls": [
+            raw_call("get_user_details", {"user_id": "user-20"}),
+        ]},
+        {"role": "tool", "tool_call_id": "call_1", "content": json.dumps({
+            "user_id": "user-20", "payment_methods": {
+                "certificate_100": {"source": "certificate", "id": "certificate_100", "amount": 100},
+                "certificate_250": {"source": "certificate", "id": "certificate_250", "amount": 250},
+            },
+        })},
+        {"role": "assistant", "content": "", "tool_calls": [raw_call(search, {
+            "origin": "ORD", "destination": "PHL", "date": "2024-05-26",
+        })]},
+        {"role": "tool", "tool_call_id": "call_1", "content": json.dumps(search_result)},
+        {"role": "assistant", "content": "The selected economy total is $255."},
+        {"role": "user", "content": "Yes, book it with both certificates only."},
+    ]
+
+
+def two_certificate_booking_call(*, direct: bool = False) -> list[dict]:
+    flights = [{"flight_number": "HAT136", "date": "2024-05-26"}]
+    if not direct:
+        flights.append({"flight_number": "HAT039", "date": "2024-05-26"})
+    call = malformed_booking_call(["bad_certificate", "certificate_250"], "2024-05-26")
+    arguments = json.loads(call[0]["function"]["arguments"])
+    arguments.update({
+        "user_id": "user-20", "flights": flights,
+        "passengers": [{"first_name": "Ava", "last_name": "Stone", "dob": "1990-01-02"}],
+    })
+    call[0]["function"]["arguments"] = json.dumps(arguments, separators=(",", ":"))
+    return call
+
+
+@pytest.mark.parametrize(("search", "direct"), [
+    ("search_direct_flight", True),
+    ("search_onestop_flight", False),
+])
+def test_book_reservation_history_repairs_exact_two_certificates_without_mutation(search, direct) -> None:
+    messages = two_certificate_booking_messages(search=search)
+    calls = two_certificate_booking_call(direct=direct)
+    tools = [exact_booking_tool()]
+    original = copy.deepcopy((messages, calls, tools))
+
+    normalized = service.normalize_book_reservation_history(calls, None, messages, tools, enabled=True)
+
+    assert json.loads(normalized[0]["function"]["arguments"])["payment_methods"] == [
+        {"payment_id": "certificate_100", "amount": 100},
+        {"payment_id": "certificate_250", "amount": 155},
+    ]
+    assert (messages, calls, tools) == original
+
+
+def test_book_reservation_history_two_certificates_requires_unambiguous_exclusive_evidence() -> None:
+    base_messages = two_certificate_booking_messages()
+    base_call = two_certificate_booking_call()
+    cases = []
+
+    ambiguous = copy.deepcopy(base_messages)
+    ambiguous[5]["content"] = json.dumps([
+        json.loads(base_messages[5]["content"])[0],
+        json.loads(base_messages[5]["content"])[0],
+    ])
+    cases.append(ambiguous)
+    no_confirmation = copy.deepcopy(base_messages)
+    no_confirmation[-1]["content"] = "Yes, book it."
+    cases.append(no_confirmation)
+    card_allowed = copy.deepcopy(base_messages)
+    card_allowed[-1]["content"] = "Use both certificates only, but a card is allowed if needed."
+    cases.append(card_allowed)
+    one_sufficient = copy.deepcopy(base_messages)
+    profile = json.loads(one_sufficient[3]["content"])
+    profile["payment_methods"]["certificate_250"]["amount"] = 300
+    one_sufficient[3]["content"] = json.dumps(profile)
+    cases.append(one_sufficient)
+    insufficient = copy.deepcopy(base_messages)
+    profile = json.loads(insufficient[3]["content"])
+    profile["payment_methods"]["certificate_250"]["amount"] = 150
+    insufficient[3]["content"] = json.dumps(profile)
+    cases.append(insufficient)
+    malformed_profile = copy.deepcopy(base_messages)
+    profile = json.loads(malformed_profile[3]["content"])
+    profile["payment_methods"]["certificate_250"]["id"] = "certificate_typo"
+    malformed_profile[3]["content"] = json.dumps(profile)
+    cases.append(malformed_profile)
+    malformed_search = copy.deepcopy(base_messages)
+    malformed_search[5]["content"] = "not json"
+    cases.append(malformed_search)
+    ambiguous_profile = copy.deepcopy(base_messages)
+    ambiguous_profile[2:2] = copy.deepcopy(base_messages[2:4])
+    cases.append(ambiguous_profile)
+
+    for messages in cases:
+        assert service.normalize_book_reservation_history(
+            base_call, None, messages, [exact_booking_tool()], enabled=True) is base_call
+
+    for field, value in (("cabin", "business"), ("passengers", [])):
+        invalid_call = copy.deepcopy(base_call)
+        arguments = json.loads(invalid_call[0]["function"]["arguments"])
+        arguments[field] = value
+        invalid_call[0]["function"]["arguments"] = json.dumps(arguments, separators=(",", ":"))
+        assert service.normalize_book_reservation_history(
+            invalid_call, None, base_messages, [exact_booking_tool()], enabled=True) is invalid_call
+
+
+def test_book_reservation_history_two_certificates_defaults_off(monkeypatch) -> None:
+    monkeypatch.delenv("KVT_BOOK_RESERVATION_EXACT_HISTORY", raising=False)
+    calls = two_certificate_booking_call()
+    assert service.normalize_book_reservation_history(
+        calls, None, two_certificate_booking_messages(), [exact_booking_tool()]) is calls
+
+
+def test_runtime_wires_opt_in_two_certificate_booking_history(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_BOOK_RESERVATION_EXACT_HISTORY", "1")
+    requested = request(
+        messages=two_certificate_booking_messages(), tools=[exact_booking_tool()], tool_choice="required")
+    validated = service.validate_request(requested)
+    original = copy.deepcopy(validated)
+    generated = call_generation("book_reservation", json.loads(
+        two_certificate_booking_call()[0]["function"]["arguments"]))
+
+    response = service.Runtime(Tokenizer(), lambda _req, _ids: generated).complete(validated)
+
+    arguments = json.loads(response["choices"][0]["message"]["tool_calls"][0]["function"]["arguments"])
+    assert arguments["payment_methods"] == [
+        {"payment_id": "certificate_100", "amount": 100},
+        {"payment_id": "certificate_250", "amount": 155},
+    ]
+    assert validated == original
+
+
 def confirmed_booking_tool() -> dict:
     schema = exact_booking_tool()
     schema["function"]["parameters"]["required"] = [

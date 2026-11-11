@@ -2030,6 +2030,112 @@ def _user_detail_payment_ids(messages: Sequence[Mapping[str, Any]]) -> set[str]:
     return identifiers
 
 
+def _exact_two_certificate_payments(
+    messages: Sequence[Mapping[str, Any]], arguments: Mapping[str, Any],
+) -> list[tuple[str, int | float]] | None:
+    profiles = _paired_tool_exchanges(messages, "get_user_details")
+    if len(profiles) != 1:
+        return None
+    profile_arguments, profile = profiles[0]
+    user_id = arguments.get("user_id")
+    if (not isinstance(profile, dict) or not isinstance(user_id, str)
+            or profile_arguments.get("user_id") != user_id or profile.get("user_id") != user_id):
+        return None
+    methods = profile.get("payment_methods")
+    if not isinstance(methods, dict) or len(methods) != 2:
+        return None
+    certificates: list[tuple[str, int | float]] = []
+    for payment_id, method in methods.items():
+        if (not isinstance(payment_id, str) or not isinstance(method, dict)
+                or method.get("id") != payment_id or method.get("source") != "certificate"):
+            return None
+        amount = method.get("amount")
+        if (not isinstance(amount, (int, float)) or isinstance(amount, bool)
+                or not math.isfinite(amount) or amount <= 0):
+            return None
+        certificates.append((payment_id, amount))
+    return certificates
+
+
+def _confirmed_two_certificates_only(messages: Sequence[Mapping[str, Any]]) -> bool:
+    latest_user = next((message.get("content") for message in reversed(messages)
+                        if message.get("role") == "user" and isinstance(message.get("content"), str)), None)
+    if latest_user is None or re.search(
+            r"\bboth\s+(?:of\s+the\s+)?certificates?\b", latest_user, re.I) is None:
+        return False
+    explicitly_exclusive = (
+        re.search(r"\bboth\s+(?:of\s+the\s+)?certificates?\s+only\b", latest_user, re.I) is not None
+        or re.search(r"\bonly\s+(?:use\s+)?both\s+(?:of\s+the\s+)?certificates?\b", latest_user, re.I)
+        is not None
+        or re.search(r"\b(?:no|without)\s+(?:a\s+|any\s+)?(?:credit\s+|debit\s+)?card\b", latest_user, re.I)
+        is not None
+    )
+    card_allowed = re.search(
+        r"\b(?:card\s+(?:is\s+)?(?:allowed|okay|ok)|(?:use|charge|put).{0,20}\bcard\b|card\s+if\s+needed)\b",
+        latest_user, re.I,
+    ) is not None
+    return explicitly_exclusive and not card_allowed
+
+
+def _valid_booking_passengers(arguments: Mapping[str, Any]) -> int | None:
+    passengers = arguments.get("passengers")
+    if not isinstance(passengers, list) or not passengers:
+        return None
+    if any(not isinstance(passenger, dict) or not all(
+            isinstance(passenger.get(field), str) and passenger[field]
+            for field in ("first_name", "last_name", "dob")) for passenger in passengers):
+        return None
+    return len(passengers)
+
+
+def _matching_booking_total(
+    messages: Sequence[Mapping[str, Any]], arguments: Mapping[str, Any],
+) -> int | float | None:
+    flights = arguments.get("flights")
+    passenger_count = _valid_booking_passengers(arguments)
+    if (arguments.get("cabin") != "economy" or passenger_count is None
+            or not isinstance(flights, list) or not flights
+            or any(not isinstance(flight, dict) for flight in flights)):
+        return None
+    selected = [(flight.get("flight_number"), flight.get("date")) for flight in flights]
+    if any(not isinstance(number, str) or not isinstance(date, str) for number, date in selected):
+        return None
+
+    totals: list[float] = []
+    for search_name in ("search_direct_flight", "search_onestop_flight"):
+        for search_arguments, result in _paired_tool_exchanges(messages, search_name):
+            if (search_arguments.get("origin") != arguments.get("origin")
+                    or search_arguments.get("destination") != arguments.get("destination")):
+                continue
+            options = result.get("flights") if isinstance(result, dict) else result
+            if not isinstance(options, list):
+                continue
+            itineraries = options if search_name == "search_onestop_flight" else [[option] for option in options]
+            matches: list[float] = []
+            for itinerary in itineraries:
+                if not isinstance(itinerary, list) or len(itinerary) != len(selected):
+                    continue
+                total = 0.0
+                for option, (flight_number, date) in zip(itinerary, selected, strict=True):
+                    if not isinstance(option, dict) or option.get("flight_number") != flight_number:
+                        break
+                    option_date = option.get("date", search_arguments.get("date"))
+                    prices = option.get("prices")
+                    price = prices.get("economy") if isinstance(prices, dict) else None
+                    if (option_date != date or not isinstance(price, (int, float)) or isinstance(price, bool)
+                            or not math.isfinite(price) or price < 0):
+                        break
+                    total += float(price)
+                else:
+                    matches.append(total * passenger_count)
+            if len(matches) == 1:
+                totals.append(matches[0])
+    if len(totals) != 1:
+        return None
+    total = totals[0]
+    return int(total) if total.is_integer() else total
+
+
 def _exact_booking_amount(content: str | None, messages: Sequence[Mapping[str, Any]],
                           arguments: Mapping[str, Any], payment_id: str) -> int | float | None:
     latest_user = next((message.get("content") for message in reversed(messages)
@@ -2120,6 +2226,20 @@ def normalize_book_reservation_history(
             if amount is not None:
                 arguments["payment_methods"] = [{"payment_id": payments[0], "amount": amount}]
                 call_changed = True
+        elif (isinstance(payments, list) and len(payments) == 2
+              and all(isinstance(payment, str) for payment in payments)
+              and _confirmed_two_certificates_only(messages)):
+            certificates = _exact_two_certificate_payments(messages, arguments)
+            total = _matching_booking_total(messages, arguments)
+            if certificates is not None and total is not None:
+                first_id, first_capacity = certificates[0]
+                second_id, second_capacity = certificates[1]
+                if max(first_capacity, second_capacity) < total <= first_capacity + second_capacity:
+                    arguments["payment_methods"] = [
+                        {"payment_id": first_id, "amount": first_capacity},
+                        {"payment_id": second_id, "amount": total - first_capacity},
+                    ]
+                    call_changed = True
         if call_changed:
             function["arguments"] = json.dumps(arguments, ensure_ascii=False, separators=(",", ":"))
             changed = True
