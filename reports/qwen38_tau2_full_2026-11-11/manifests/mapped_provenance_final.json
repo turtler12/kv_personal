@@ -1,0 +1,12 @@
+{
+  "generation_path": "kvt_exact_mapped_cache",
+  "map": "sup1k_s2_tok",
+  "map_digest": "fedaf565543273da",
+  "map_run_key": "bde6c40991a72115",
+  "multi_turn_tools": true,
+  "pair": "qwen3.5-4b__qwen3.8-27b",
+  "receiver": "qwen3.8-27b",
+  "receiver_revision": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+  "source": "qwen3.5-4b",
+  "source_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a"
+}

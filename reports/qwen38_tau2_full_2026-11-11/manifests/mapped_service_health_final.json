@@ -1,0 +1,10 @@
+{
+  "captured_at": "2026-11-11T17:29:06Z",
+  "service_pid": 1562400,
+  "gpus": [
+    {"index": 0, "uuid": "GPU-0cc3e1fd-9e22-45c4-56ea-9ff81a2b2749", "memory_used_mib": 23741, "memory_total_mib": 81559, "utilization_pct": 0, "role": "protected_customer"},
+    {"index": 1, "uuid": "GPU-b343f1fd-5b30-1af8-96e6-822703274eb7", "memory_used_mib": 52689, "memory_total_mib": 81559, "utilization_pct": 0, "role": "protected_customer"},
+    {"index": 2, "uuid": "GPU-ed3519cc-01a1-7bb4-f206-ae4d86d3bc45", "memory_used_mib": 36581, "memory_total_mib": 81559, "utilization_pct": 0, "role": "mapped_service"},
+    {"index": 3, "uuid": "GPU-d4d665a4-7199-51b7-49b1-9a84d4229647", "memory_used_mib": 60363, "memory_total_mib": 81559, "utilization_pct": 0, "role": "mapped_service"}
+  ]
+}

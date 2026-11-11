@@ -1,0 +1,720 @@
+{
+  "arms": {
+    "mapped_qwen35_4b_to_qwen38_27b": {
+      "domains": {
+        "airline": {
+          "accuracy": 0.5882352941176471,
+          "duration_seconds": {
+            "max": 851.0499786250293,
+            "mean": 406.9444237375317,
+            "median": 421.84961366595235,
+            "p90": 752.0476885000244
+          },
+          "infrastructure_errors": 0,
+          "null_rewards": 0,
+          "passed": 10,
+          "rows": 17,
+          "scored": 17,
+          "termination_reasons": {
+            "too_many_errors": 1,
+            "user_stop": 16
+          },
+          "wilson_95": [
+            0.3600544264299978,
+            0.7838894320978518
+          ]
+        },
+        "retail": {
+          "accuracy": 0.4117647058823529,
+          "duration_seconds": {
+            "max": 1810.1741863338975,
+            "mean": 627.3159842893537,
+            "median": 333.0859240000136,
+            "p90": 1804.645340041956
+          },
+          "infrastructure_errors": 0,
+          "null_rewards": 0,
+          "passed": 7,
+          "rows": 17,
+          "scored": 17,
+          "termination_reasons": {
+            "max_steps": 1,
+            "timeout": 2,
+            "too_many_errors": 5,
+            "user_stop": 9
+          },
+          "wilson_95": [
+            0.2161105679021481,
+            0.6399455735700021
+          ]
+        },
+        "telecom": {
+          "accuracy": 0.47058823529411764,
+          "duration_seconds": {
+            "max": 971.1437354580266,
+            "mean": 498.89635203924604,
+            "median": 469.531863042037,
+            "p90": 955.1771132500144
+          },
+          "infrastructure_errors": 0,
+          "null_rewards": 0,
+          "passed": 8,
+          "rows": 17,
+          "scored": 17,
+          "termination_reasons": {
+            "too_many_errors": 2,
+            "user_stop": 15
+          },
+          "wilson_95": [
+            0.26165106442409436,
+            0.6903676493999558
+          ]
+        }
+      },
+      "label": "Exact KVT mapped Qwen3.5-4B to Qwen3.8-27B",
+      "overall": {
+        "accuracy": 0.49019607843137253,
+        "duration_seconds": {
+          "max": 1810.1741863338975,
+          "mean": 511.0522533553771,
+          "median": 421.84961366595235,
+          "p90": 937.8081640410237
+        },
+        "infrastructure_errors": 0,
+        "null_rewards": 0,
+        "passed": 25,
+        "rows": 51,
+        "scored": 51,
+        "termination_reasons": {
+          "max_steps": 1,
+          "timeout": 2,
+          "too_many_errors": 8,
+          "user_stop": 40
+        },
+        "wilson_95": [
+          0.35857485894370744,
+          0.623190761054303
+        ]
+      },
+      "scope": "balanced_51"
+    },
+    "native_qwen35_9b_openrouter_proxy": {
+      "domains": {
+        "airline": {
+          "accuracy": 0.8,
+          "duration_seconds": {
+            "max": 800.8022811670089,
+            "mean": 103.13332604748895,
+            "median": 54.78840733348625,
+            "p90": 157.81000520801172
+          },
+          "infrastructure_errors": 0,
+          "null_rewards": 0,
+          "passed": 40,
+          "rows": 50,
+          "scored": 50,
+          "termination_reasons": {
+            "user_stop": 50
+          },
+          "wilson_95": [
+            0.6696289406777459,
+            0.887562499842239
+          ]
+        },
+        "retail": {
+          "accuracy": 0.9,
+          "duration_seconds": {
+            "max": 246.84784145804588,
+            "mean": 111.08319790004985,
+            "median": 100.86509389651474,
+            "p90": 180.38561291701626
+          },
+          "infrastructure_errors": 0,
+          "null_rewards": 0,
+          "passed": 45,
+          "rows": 50,
+          "scored": 50,
+          "termination_reasons": {
+            "user_stop": 50
+          },
+          "wilson_95": [
+            0.7863976856252035,
+            0.9565242350681096
+          ]
+        },
+        "telecom": {
+          "accuracy": 0.92,
+          "duration_seconds": {
+            "max": 249.19501208304428,
+            "mean": 151.23798272415297,
+            "median": 140.63322602101834,
+            "p90": 214.08875391702168
+          },
+          "infrastructure_errors": 0,
+          "null_rewards": 0,
+          "passed": 46,
+          "rows": 50,
+          "scored": 50,
+          "termination_reasons": {
+            "user_stop": 50
+          },
+          "wilson_95": [
+            0.8116175308165717,
+            0.968450485911407
+          ]
+        }
+      },
+      "label": "Native Qwen3.5-9B via OpenRouter (proxy)",
+      "overall": {
+        "accuracy": 0.8733333333333333,
+        "duration_seconds": {
+          "max": 800.8022811670089,
+          "mean": 121.81816889056392,
+          "median": 104.8278935624985,
+          "p90": 205.33269841596484
+        },
+        "infrastructure_errors": 0,
+        "null_rewards": 0,
+        "passed": 131,
+        "rows": 150,
+        "scored": 150,
+        "termination_reasons": {
+          "user_stop": 150
+        },
+        "wilson_95": [
+          0.8106335124178631,
+          0.9173887051206396
+        ]
+      },
+      "scope": "full_150"
+    },
+    "native_qwen38_27b_openrouter": {
+      "domains": {
+        "airline": {
+          "accuracy": 0.86,
+          "duration_seconds": {
+            "max": 461.4446102909278,
+            "mean": 81.67084104819223,
+            "median": 59.46690270799445,
+            "p90": 132.0886700419942
+          },
+          "infrastructure_errors": 0,
+          "null_rewards": 0,
+          "passed": 43,
+          "rows": 50,
+          "scored": 50,
+          "termination_reasons": {
+            "user_stop": 50
+          },
+          "wilson_95": [
+            0.7381380628941446,
+            0.9304916657298371
+          ]
+        },
+        "retail": {
+          "accuracy": 0.8,
+          "duration_seconds": {
+            "max": 100.77096141700167,
+            "mean": 33.69619302758016,
+            "median": 30.5070921034785,
+            "p90": 49.058105042087846
+          },
+          "infrastructure_errors": 0,
+          "null_rewards": 0,
+          "passed": 40,
+          "rows": 50,
+          "scored": 50,
+          "termination_reasons": {
+            "user_stop": 50
+          },
+          "wilson_95": [
+            0.6696289406777459,
+            0.887562499842239
+          ]
+        },
+        "telecom": {
+          "accuracy": 0.86,
+          "duration_seconds": {
+            "max": 161.0867157090688,
+            "mean": 84.40497195999139,
+            "median": 82.74342141597299,
+            "p90": 132.23128604202066
+          },
+          "infrastructure_errors": 0,
+          "null_rewards": 0,
+          "passed": 43,
+          "rows": 50,
+          "scored": 50,
+          "termination_reasons": {
+            "user_stop": 50
+          },
+          "wilson_95": [
+            0.7381380628941446,
+            0.9304916657298371
+          ]
+        }
+      },
+      "label": "Native Qwen3.8-27B via OpenRouter",
+      "overall": {
+        "accuracy": 0.84,
+        "duration_seconds": {
+          "max": 461.4446102909278,
+          "mean": 66.59066867858792,
+          "median": 49.95709150051698,
+          "p90": 119.29150154092349
+        },
+        "infrastructure_errors": 0,
+        "null_rewards": 0,
+        "passed": 126,
+        "rows": 150,
+        "scored": 150,
+        "termination_reasons": {
+          "user_stop": 150
+        },
+        "wilson_95": [
+          0.7729603179581628,
+          0.890059915871545
+        ]
+      },
+      "scope": "full_150"
+    }
+  },
+  "created_at": "2026-11-11T17:29:06Z",
+  "excluded_concurrent_mapped_attempt": {
+    "domains": {
+      "airline": {
+        "accuracy": 0.5,
+        "duration_seconds": {
+          "max": 1900.8895189999603,
+          "mean": 1119.2557764585363,
+          "median": 1119.2557764585363,
+          "p90": 1900.8895189999603
+        },
+        "infrastructure_errors": 0,
+        "null_rewards": 0,
+        "passed": 1,
+        "rows": 2,
+        "scored": 2,
+        "termination_reasons": {
+          "timeout": 1,
+          "user_stop": 1
+        },
+        "wilson_95": [
+          0.09453120573423074,
+          0.9054687942657693
+        ]
+      },
+      "retail": {
+        "accuracy": 0.0,
+        "duration_seconds": {
+          "max": 1933.74433424999,
+          "mean": 120.85902089062438,
+          "median": 0.0,
+          "p90": 0.0
+        },
+        "infrastructure_errors": 15,
+        "null_rewards": 15,
+        "passed": 0,
+        "rows": 16,
+        "scored": 1,
+        "termination_reasons": {
+          "infrastructure_error": 15,
+          "timeout": 1
+        },
+        "wilson_95": [
+          0.0,
+          0.7934506856227626
+        ]
+      },
+      "telecom": {
+        "accuracy": 0.5,
+        "duration_seconds": {
+          "max": 1829.2760044579627,
+          "mean": 969.4049573537486,
+          "median": 926.6438825619989,
+          "p90": 1829.2760044579627
+        },
+        "infrastructure_errors": 0,
+        "null_rewards": 0,
+        "passed": 2,
+        "rows": 4,
+        "scored": 4,
+        "termination_reasons": {
+          "timeout": 1,
+          "user_stop": 3
+        },
+        "wilson_95": [
+          0.15003898915214947,
+          0.8499610108478506
+        ]
+      }
+    },
+    "reason": "Concurrent domain runners reset the single mapped endpoint; those infrastructure rows were excluded and replaced by the clean serial balanced sample."
+  },
+  "format": "qwen38-tau2-final-report-v1",
+  "limitations": [
+    "OpenRouter did not expose the exact Qwen3.5-4B source model, so Qwen3.5-9B is reported only as a labeled native proxy.",
+    "The exact mapped arm uses a deterministic balanced 51-task slice, 17 tasks per domain, rather than all 150 tasks because the endpoint was not stable under concurrent domain runners within the deadline.",
+    "Mapped and native duration fields measure complete tau2 simulations, including user-simulator and tool turns, not isolated model latency.",
+    "The abandoned concurrent mapped attempt produced 15 connection-reset infrastructure rows in retail; it is retained only as infrastructure evidence and excluded from model accuracy."
+  ],
+  "mapped_provenance": {
+    "generation_path": "kvt_exact_mapped_cache",
+    "map": "sup1k_s2_tok",
+    "map_digest": "fedaf565543273da",
+    "map_run_key": "bde6c40991a72115",
+    "multi_turn_tools": true,
+    "pair": "qwen3.5-4b__qwen3.8-27b",
+    "receiver": "qwen3.8-27b",
+    "receiver_revision": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+    "source": "qwen3.5-4b",
+    "source_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a"
+  },
+  "mapped_service_health_final": {
+    "captured_at": "2026-11-11T17:29:06Z",
+    "gpus": [
+      {
+        "index": 0,
+        "memory_total_mib": 81559,
+        "memory_used_mib": 23741,
+        "role": "protected_customer",
+        "utilization_pct": 0,
+        "uuid": "GPU-0cc3e1fd-9e22-45c4-56ea-9ff81a2b2749"
+      },
+      {
+        "index": 1,
+        "memory_total_mib": 81559,
+        "memory_used_mib": 52689,
+        "role": "protected_customer",
+        "utilization_pct": 0,
+        "uuid": "GPU-b343f1fd-5b30-1af8-96e6-822703274eb7"
+      },
+      {
+        "index": 2,
+        "memory_total_mib": 81559,
+        "memory_used_mib": 36581,
+        "role": "mapped_service",
+        "utilization_pct": 0,
+        "uuid": "GPU-ed3519cc-01a1-7bb4-f206-ae4d86d3bc45"
+      },
+      {
+        "index": 3,
+        "memory_total_mib": 81559,
+        "memory_used_mib": 60363,
+        "role": "mapped_service",
+        "utilization_pct": 0,
+        "uuid": "GPU-d4d665a4-7199-51b7-49b1-9a84d4229647"
+      }
+    ],
+    "service_pid": 1562400
+  },
+  "paired_on_mapped_task_ids": {
+    "native_qwen35_9b_openrouter_proxy": {
+      "domains": {
+        "airline": {
+          "comparison_passed": 15,
+          "mapped_losses": 5,
+          "mapped_passed": 10,
+          "mapped_wins": 0,
+          "n": 17,
+          "task_ids": [
+            "0",
+            "1",
+            "16",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15"
+          ],
+          "ties": 12
+        },
+        "retail": {
+          "comparison_passed": 14,
+          "mapped_losses": 8,
+          "mapped_passed": 7,
+          "mapped_wins": 1,
+          "n": 17,
+          "task_ids": [
+            "6",
+            "8",
+            "11",
+            "13",
+            "14",
+            "16",
+            "17",
+            "18",
+            "19",
+            "21",
+            "22",
+            "23",
+            "25",
+            "26",
+            "30",
+            "32",
+            "36"
+          ],
+          "ties": 8
+        },
+        "telecom": {
+          "comparison_passed": 17,
+          "mapped_losses": 9,
+          "mapped_passed": 8,
+          "mapped_wins": 0,
+          "n": 17,
+          "task_ids": [
+            "[mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None]",
+            "[mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard]",
+            "[mobile_data_issue]data_saver_mode_on|user_abroad_roaming_enabled_off[PERSONA:Easy]",
+            "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]",
+            "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_disabled_on[PERSONA:None]",
+            "[mobile_data_issue]data_mode_off|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]",
+            "[mobile_data_issue]airplane_mode_on|bad_network_preference|data_mode_off|user_abroad_roaming_disabled_on[PERSONA:Hard]",
+            "[mobile_data_issue]airplane_mode_on|bad_network_preference|data_mode_off|data_saver_mode_on[PERSONA:Hard]",
+            "[mobile_data_issue]airplane_mode_on|bad_network_preference|data_mode_off|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]",
+            "[mobile_data_issue]airplane_mode_on|bad_network_preference|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:None]",
+            "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]",
+            "[mobile_data_issue]bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]",
+            "[mobile_data_issue]airplane_mode_on|bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]",
+            "[mobile_data_issue]bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:Easy]",
+            "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:Easy]",
+            "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]",
+            "[service_issue]airplane_mode_on|lock_sim_card_pin[PERSONA:Easy]"
+          ],
+          "ties": 8
+        }
+      },
+      "label": "Native Qwen3.5-9B via OpenRouter (proxy)",
+      "overall": {
+        "comparison_passed": 46,
+        "mapped_losses": 22,
+        "mapped_passed": 25,
+        "mapped_wins": 1,
+        "n": 51,
+        "task_ids": [
+          "airline:0",
+          "airline:1",
+          "airline:16",
+          "airline:2",
+          "airline:3",
+          "airline:4",
+          "airline:5",
+          "airline:6",
+          "airline:7",
+          "airline:8",
+          "airline:9",
+          "airline:10",
+          "airline:11",
+          "airline:12",
+          "airline:13",
+          "airline:14",
+          "airline:15",
+          "retail:6",
+          "retail:8",
+          "retail:11",
+          "retail:13",
+          "retail:14",
+          "retail:16",
+          "retail:17",
+          "retail:18",
+          "retail:19",
+          "retail:21",
+          "retail:22",
+          "retail:23",
+          "retail:25",
+          "retail:26",
+          "retail:30",
+          "retail:32",
+          "retail:36",
+          "telecom:[mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None]",
+          "telecom:[mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard]",
+          "telecom:[mobile_data_issue]data_saver_mode_on|user_abroad_roaming_enabled_off[PERSONA:Easy]",
+          "telecom:[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]",
+          "telecom:[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_disabled_on[PERSONA:None]",
+          "telecom:[mobile_data_issue]data_mode_off|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]",
+          "telecom:[mobile_data_issue]airplane_mode_on|bad_network_preference|data_mode_off|user_abroad_roaming_disabled_on[PERSONA:Hard]",
+          "telecom:[mobile_data_issue]airplane_mode_on|bad_network_preference|data_mode_off|data_saver_mode_on[PERSONA:Hard]",
+          "telecom:[mobile_data_issue]airplane_mode_on|bad_network_preference|data_mode_off|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]",
+          "telecom:[mobile_data_issue]airplane_mode_on|bad_network_preference|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:None]",
+          "telecom:[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]",
+          "telecom:[mobile_data_issue]bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]",
+          "telecom:[mobile_data_issue]airplane_mode_on|bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]",
+          "telecom:[mobile_data_issue]bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:Easy]",
+          "telecom:[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:Easy]",
+          "telecom:[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]",
+          "telecom:[service_issue]airplane_mode_on|lock_sim_card_pin[PERSONA:Easy]"
+        ],
+        "ties": 28
+      }
+    },
+    "native_qwen38_27b_openrouter": {
+      "domains": {
+        "airline": {
+          "comparison_passed": 16,
+          "mapped_losses": 6,
+          "mapped_passed": 10,
+          "mapped_wins": 0,
+          "n": 17,
+          "task_ids": [
+            "0",
+            "1",
+            "16",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15"
+          ],
+          "ties": 11
+        },
+        "retail": {
+          "comparison_passed": 13,
+          "mapped_losses": 8,
+          "mapped_passed": 7,
+          "mapped_wins": 2,
+          "n": 17,
+          "task_ids": [
+            "6",
+            "8",
+            "11",
+            "13",
+            "14",
+            "16",
+            "17",
+            "18",
+            "19",
+            "21",
+            "22",
+            "23",
+            "25",
+            "26",
+            "30",
+            "32",
+            "36"
+          ],
+          "ties": 7
+        },
+        "telecom": {
+          "comparison_passed": 17,
+          "mapped_losses": 9,
+          "mapped_passed": 8,
+          "mapped_wins": 0,
+          "n": 17,
+          "task_ids": [
+            "[mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None]",
+            "[mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard]",
+            "[mobile_data_issue]data_saver_mode_on|user_abroad_roaming_enabled_off[PERSONA:Easy]",
+            "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]",
+            "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_disabled_on[PERSONA:None]",
+            "[mobile_data_issue]data_mode_off|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]",
+            "[mobile_data_issue]airplane_mode_on|bad_network_preference|data_mode_off|user_abroad_roaming_disabled_on[PERSONA:Hard]",
+            "[mobile_data_issue]airplane_mode_on|bad_network_preference|data_mode_off|data_saver_mode_on[PERSONA:Hard]",
+            "[mobile_data_issue]airplane_mode_on|bad_network_preference|data_mode_off|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]",
+            "[mobile_data_issue]airplane_mode_on|bad_network_preference|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:None]",
+            "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]",
+            "[mobile_data_issue]bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]",
+            "[mobile_data_issue]airplane_mode_on|bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]",
+            "[mobile_data_issue]bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:Easy]",
+            "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:Easy]",
+            "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]",
+            "[service_issue]airplane_mode_on|lock_sim_card_pin[PERSONA:Easy]"
+          ],
+          "ties": 8
+        }
+      },
+      "label": "Native Qwen3.8-27B via OpenRouter",
+      "overall": {
+        "comparison_passed": 46,
+        "mapped_losses": 23,
+        "mapped_passed": 25,
+        "mapped_wins": 2,
+        "n": 51,
+        "task_ids": [
+          "airline:0",
+          "airline:1",
+          "airline:16",
+          "airline:2",
+          "airline:3",
+          "airline:4",
+          "airline:5",
+          "airline:6",
+          "airline:7",
+          "airline:8",
+          "airline:9",
+          "airline:10",
+          "airline:11",
+          "airline:12",
+          "airline:13",
+          "airline:14",
+          "airline:15",
+          "retail:6",
+          "retail:8",
+          "retail:11",
+          "retail:13",
+          "retail:14",
+          "retail:16",
+          "retail:17",
+          "retail:18",
+          "retail:19",
+          "retail:21",
+          "retail:22",
+          "retail:23",
+          "retail:25",
+          "retail:26",
+          "retail:30",
+          "retail:32",
+          "retail:36",
+          "telecom:[mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None]",
+          "telecom:[mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard]",
+          "telecom:[mobile_data_issue]data_saver_mode_on|user_abroad_roaming_enabled_off[PERSONA:Easy]",
+          "telecom:[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]",
+          "telecom:[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_disabled_on[PERSONA:None]",
+          "telecom:[mobile_data_issue]data_mode_off|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]",
+          "telecom:[mobile_data_issue]airplane_mode_on|bad_network_preference|data_mode_off|user_abroad_roaming_disabled_on[PERSONA:Hard]",
+          "telecom:[mobile_data_issue]airplane_mode_on|bad_network_preference|data_mode_off|data_saver_mode_on[PERSONA:Hard]",
+          "telecom:[mobile_data_issue]airplane_mode_on|bad_network_preference|data_mode_off|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]",
+          "telecom:[mobile_data_issue]airplane_mode_on|bad_network_preference|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:None]",
+          "telecom:[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]",
+          "telecom:[mobile_data_issue]bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]",
+          "telecom:[mobile_data_issue]airplane_mode_on|bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]",
+          "telecom:[mobile_data_issue]bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:Easy]",
+          "telecom:[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:Easy]",
+          "telecom:[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]",
+          "telecom:[service_issue]airplane_mode_on|lock_sim_card_pin[PERSONA:Easy]"
+        ],
+        "ties": 26
+      }
+    }
+  },
+  "protocol": {
+    "benchmark": "official tau2 text-v1",
+    "domains": [
+      "airline",
+      "retail",
+      "telecom"
+    ],
+    "language": "en",
+    "seed": 300,
+    "tau2_revision": "989d3285ae669e49503324bdb9981bf14fccedeb",
+    "trials_per_task": 1,
+    "user_simulator": "openai/gpt-5.5"
+  }
+}
