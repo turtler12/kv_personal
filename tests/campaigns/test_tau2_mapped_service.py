@@ -339,6 +339,13 @@ def flight_tool() -> dict:
             }, "required": ["origin", "destination", "date"]}}}
 
 
+def one_stop_flight_tool() -> dict:
+    tool = copy.deepcopy(flight_tool())
+    tool["function"]["name"] = "search_one_stop_flight"
+    tool["function"]["description"] = "Search one-stop flights"
+    return tool
+
+
 def reservation_tool() -> dict:
     return {"type": "function", "function": {"name": "get_reservation_details",
             "description": "Get reservation details", "parameters": {"type": "object",
@@ -421,6 +428,8 @@ def test_undeclared_gui_repair_defaults_off(monkeypatch) -> None:
      ("get_reservation_details", {"reservation_id": "3RK2T9"})),
     ("Let me search direct flights LAS to DEN on May 19, 2024.", [flight_tool()],
      ("search_direct_flight", {"origin": "LAS", "destination": "DEN", "date": "2024-05-19"})),
+    ("Let me search one-stop flights LAS to DEN on May 19, 2024.", [one_stop_flight_tool()],
+     ("search_one_stop_flight", {"origin": "LAS", "destination": "DEN", "date": "2024-05-19"})),
 ])
 def test_narrated_read_synthesizes_one_complete_declared_call_without_mutation(
     content, tools, expected,
@@ -453,9 +462,31 @@ def test_narrated_read_redirects_only_empty_required_collection_without_mutation
     assert (calls, tools) == original
 
 
+def test_narrated_read_redirects_one_undeclared_web_search_to_exact_one_stop_call() -> None:
+    calls = [raw_call("web_search", {"query": "one stop flights JFK SEA May 20 2024"})]
+    tools = [one_stop_flight_tool()]
+    original = copy.deepcopy((calls, tools))
+
+    normalized = service.normalize_narrated_read_call(
+        calls, "Let me search one stop flights JFK to SEA on May 20, 2024.",
+        flight_messages(), tools, enabled=True)
+
+    assert normalized[0]["id"] == calls[0]["id"]
+    assert normalized[0]["function"]["name"] == "search_one_stop_flight"
+    assert json.loads(normalized[0]["function"]["arguments"]) == {
+        "origin": "JFK", "destination": "SEA", "date": "2024-05-20",
+    }
+    assert (calls, tools) == original
+
+
 @pytest.mark.parametrize(("calls", "content", "tools"), [
     ([], "Let me retrieve the reservation details.", [reservation_tool()]),
     ([], "Let me search direct flights LAS to DEN.", [flight_tool()]),
+    ([], "Let me search one-stop flights LAS to DEN on May 19, 2024.",
+     [schema_tool({"origin": {"type": "string"}, "destination": {"type": "string"}},
+                  "search_one_stop_flight")]),
+    ([], "Let me search direct flights LAS to DEN on May 19, 2024, then let me search one-stop flights "
+         "LAS to DEN on May 19, 2024.", [flight_tool(), one_stop_flight_tool()]),
     ([], "Let me retrieve the reservation details for A1 and let me retrieve the reservation details for B2.",
      [reservation_tool()]),
     ([raw_call("book_reservation", {"user_id": "u", "flights": []}),
@@ -1414,6 +1445,12 @@ def test_runtime_repairs_one_undeclared_gui_call_before_undeclared_retry(monkeyp
         "<tool_call><function=book_reservation><parameter=user_id>user-1</parameter>"
         "<parameter=flights>[]</parameter></function></tool_call>", 5, 7),
      [flight_tool(), booking_tool()], "search_direct_flight",
+     {"origin": "JFK", "destination": "SEA", "date": "2024-05-20"}),
+    (service.Generation(
+        "Let me search one-stop flights JFK to SEA on May 20, 2024.\n"
+        "<tool_call><function=web_search><parameter=query>JFK SEA one stop</parameter>"
+        "</function></tool_call>", 5, 7),
+     [one_stop_flight_tool()], "search_one_stop_flight",
      {"origin": "JFK", "destination": "SEA", "date": "2024-05-20"}),
 ])
 def test_runtime_wires_opt_in_narrated_read_repair_before_call_checks(

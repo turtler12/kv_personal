@@ -754,6 +754,13 @@ _NARRATED_DIRECT_FLIGHT_RE = re.compile(
     r"([A-Z][a-z]+\s+\d{1,2}(?:,?\s+\d{4})?|\d{4}-\d{2}-\d{2})\b",
     re.IGNORECASE | re.DOTALL,
 )
+_NARRATED_ONE_STOP_FLIGHT_RE = re.compile(
+    r"\b(?:let me|I(?:'ll| will| am going to))\s+"
+    r"(?:search(?: for)?|look for|find)\s+(?:available\s+)?one[- ]stop flights?\s+"
+    r"(?:from\s+)?([A-Z]{3})\s+to\s+([A-Z]{3})\s+on\s+"
+    r"([A-Z][a-z]+\s+\d{1,2}(?:,?\s+\d{4})?|\d{4}-\d{2}-\d{2})\b",
+    re.IGNORECASE | re.DOTALL,
+)
 _NARRATED_RESERVATION_RE = re.compile(
     r"\b(?:let me|I(?:'ll| will| am going to))\s+"
     r"(?:retrieve|get|fetch|look up|check)\s+(?:the\s+)?reservation details\s+"
@@ -852,6 +859,7 @@ def normalize_narrated_read_call(
     expected = {
         "get_reservation_details": ("reservation_id",),
         "search_direct_flight": ("origin", "destination", "date"),
+        "search_one_stop_flight": ("origin", "destination", "date"),
     }
     declared: dict[str, dict[str, Any]] = {}
     for tool in tools:
@@ -882,6 +890,15 @@ def normalize_narrated_read_call(
                     ("destination", match.group(2).upper()),
                     ("date", date),
                 )))
+    if "search_one_stop_flight" in declared:
+        for match in _NARRATED_ONE_STOP_FLIGHT_RE.finditer(content):
+            date = _flight_date(match.group(3), messages)
+            if date is not None:
+                candidates.add(("search_one_stop_flight", (
+                    ("origin", match.group(1).upper()),
+                    ("destination", match.group(2).upper()),
+                    ("date", date),
+                )))
     if len(candidates) != 1:
         return calls
     target, items = next(iter(candidates))
@@ -896,20 +913,23 @@ def normalize_narrated_read_call(
             arguments = json.loads(function["arguments"])
         except (KeyError, TypeError, json.JSONDecodeError):
             return calls
-        if not isinstance(source_schema, dict) or not isinstance(arguments, dict):
+        if not isinstance(arguments, dict):
             return calls
-        properties = source_schema.get("properties")
-        required = source_schema.get("required")
-        if not isinstance(properties, dict) or not isinstance(required, list):
-            return calls
-        required_collections = [name for name in required
-                                if isinstance(properties.get(name), dict)
-                                and properties[name].get("type") in {"array", "object"}]
-        if (not required_collections
-                or any(arguments.get(name) not in ([], {}) for name in required_collections)
-                or any(value not in ([], {}) for name, value in arguments.items()
-                       if isinstance(value, (list, dict)))):
-            return calls
+        if function.get("name") != "web_search":
+            if not isinstance(source_schema, dict):
+                return calls
+            properties = source_schema.get("properties")
+            required = source_schema.get("required")
+            if not isinstance(properties, dict) or not isinstance(required, list):
+                return calls
+            required_collections = [name for name in required
+                                    if isinstance(properties.get(name), dict)
+                                    and properties[name].get("type") in {"array", "object"}]
+            if (not required_collections
+                    or any(arguments.get(name) not in ([], {}) for name in required_collections)
+                    or any(value not in ([], {}) for value in arguments.values()
+                           if isinstance(value, (list, dict)))):
+                return calls
 
     normalized = copy.deepcopy(calls) if calls else [{
         "id": f"call_{uuid.uuid4().hex[:24]}", "type": "function", "function": {},
