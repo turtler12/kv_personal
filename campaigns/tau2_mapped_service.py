@@ -231,8 +231,18 @@ def render_mapped_prefix(tokenizer: Any, messages: Sequence[Mapping[str, Any]],
     """
     full = prompt_ids if prompt_ids is not None else render_prompt(tokenizer, messages, tools)
     boundary = _native_tail_message_index(messages)
-    if boundary == 0:
-        prefix = render_native_head(tokenizer, messages, tools)
+    if messages[boundary]["role"] == "user":
+        # Qwen3.8 rejects a partial history containing no user query. Render
+        # through the newest user, then strip that standalone user block to
+        # recover the exact prefix before it without constructing an invalid
+        # system/assistant-only history.
+        through_user = _render_template_ids(tokenizer, messages[:boundary + 1], tools,
+                                            add_generation_prompt=False)
+        user_only = _render_template_ids(tokenizer, [messages[boundary]], None,
+                                         add_generation_prompt=False)
+        if len(user_only) > len(through_user) or through_user[-len(user_only):] != user_only:
+            raise RuntimeError("receiver user boundary could not be isolated")
+        prefix = through_user[:-len(user_only)]
     else:
         prefix = _render_template_ids(tokenizer, messages[:boundary], tools, add_generation_prompt=False)
     if len(prefix) >= len(full) or full[:len(prefix)] != prefix:

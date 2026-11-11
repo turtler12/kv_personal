@@ -218,6 +218,27 @@ def test_mapped_prefix_later_user_maps_only_prior_context() -> None:
     assert full[len(mapped):] == (40, 99)
 
 
+class StrictBoundaryTokenizer(BoundaryTokenizer):
+    def apply_chat_template(self, messages, **kwargs):
+        if not any(message["role"] == "user" for message in messages):
+            raise RuntimeError("No user query found in messages.")
+        return super().apply_chat_template(messages, **kwargs)
+
+
+def test_mapped_prefix_later_user_never_renders_userless_history() -> None:
+    tok = StrictBoundaryTokenizer()
+    messages = _boundary_messages([
+        {"role": "system", "content": "policy"},
+        {"role": "user", "content": "first"},
+        {"role": "assistant", "content": "prior answer"},
+        {"role": "user", "content": "latest"},
+    ])
+    tools = service.normalize_tools([tool()])
+    full = service.render_prompt(tok, messages, tools)
+
+    assert service.render_mapped_prefix(tok, messages, tools, full) == (1, 10, 20, 30)
+
+
 def test_mapped_prefix_tool_result_keeps_call_and_all_results_native() -> None:
     tok = BoundaryTokenizer()
     messages = _boundary_messages([
