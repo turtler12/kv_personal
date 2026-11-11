@@ -8,7 +8,7 @@ This directory contains the versioned Docker package for mapped prefill from `Qw
 - Authenticated nginx API boundary
 - Exact `kvt` runtime snapshot from commit `3efa8e6e561f6ac46dfb9d01f139007d8df6c4c6`
 - Customer guide, quickstart, examples, manifest, checksums, and H100 acceptance results
-- `dist/Qwen3-1p7B-to-8B-Prefill-Customer-Package-2026-11-08.zip`, which contains the runtime package without proprietary mapper weights
+- One-command `start.sh` and `stop.sh` launch controls
 
 ## Mapper artifact
 
@@ -22,8 +22,6 @@ The mapper remains outside normal Git history because it is approximately 2.3 Gi
 
 The runtime downloads the public artifact automatically, then rejects it unless its exact file hash and embedded mapper metadata match.
 
-## Why the complete customer ZIP is 2.3 GiB
+## Download size
 
-The complete Downloads ZIP contains the 2.3 GiB mapper. The Docker runtime package itself is only about 746 KiB compressed and does not include Qwen model weights. The earlier 27B customer package was similarly small because it contained Docker/configuration files and API instructions, not the proprietary mapper or model weights.
-
-Safetensors files are already densely encoded, so ZIP compression does not materially reduce the mapper size.
+The Docker source package is small. The launcher separately downloads the 2.3 GiB mapper, the pinned Qwen model snapshots, and container layers. Safetensors model data is already densely encoded, so wrapping the mapper in another ZIP would not materially reduce its size.
