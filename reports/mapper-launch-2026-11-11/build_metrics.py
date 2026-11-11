@@ -5,6 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 QWEN_CSV = Path('/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/final_plots/qwen3.5-4b_qwen3.8-27b.csv')
 GLM_FRESH = ROOT / 'glm' / 'fresh_metrics.json'
+TAU2_PROGRESS = ROOT / 'qwen_tau2_progress.json'
 
 qwen = {}
 with QWEN_CSV.open(newline='') as f:
@@ -25,6 +26,7 @@ for rec in qwen.values():
         rec['receiver_gain_retained'] = ((rec['map']['score'] - rec['source']['score']) / denom) if denom else None
 
 fresh = json.loads(GLM_FRESH.read_text())
+tau2 = json.loads(TAU2_PROGRESS.read_text()) if TAU2_PROGRESS.exists() else None
 out = {
     'campaign_date': '2026-11-11',
     'status': 'interim_campaign_active',
@@ -39,6 +41,7 @@ out = {
         'glm_map_digest': '8a9a55f0a721cab2',
     },
     'qwen_existing': qwen,
+    'qwen_tau2_fresh': tau2,
     'glm_fresh': fresh,
     'glm_existing': {
         'paired_longreason_n30': {
