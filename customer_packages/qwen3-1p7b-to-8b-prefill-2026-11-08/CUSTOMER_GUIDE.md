@@ -55,7 +55,7 @@ Set `API_KEY` to a high-entropy random value. nginx compares `Authorization` to 
 
 ## Operations
 
-- Start: `./start.sh`
+- Start: `sh start.sh`
 - Logs: `docker compose logs -f runtime api`
 - Health: `curl --fail http://localhost:${API_PORT:-8000}/health`
 - Restart: `docker compose restart`

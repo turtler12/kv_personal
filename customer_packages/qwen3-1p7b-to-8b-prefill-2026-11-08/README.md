@@ -10,7 +10,7 @@ You need a Linux x86_64 machine with Docker, Docker Compose v2, NVIDIA Container
 ```bash
 git clone https://huggingface.co/turtler12/onetriangle-qwen3-1.7b-to-8b-prefill-docker
 cd onetriangle-qwen3-1.7b-to-8b-prefill-docker
-./start.sh
+sh start.sh
 ```
 
 The first launch downloads roughly 25 GB and commonly takes 10-30 minutes depending on network and disk speed. Later launches reuse the cache.
@@ -18,7 +18,7 @@ The first launch downloads roughly 25 GB and commonly takes 10-30 minutes depend
 Use another GPU or port:
 
 ```bash
-./start.sh --gpu 1 --port 9000
+sh start.sh --gpu 1 --port 9000
 ```
 
 ## Call the API
@@ -50,7 +50,7 @@ curl http://localhost:8000/health
 docker compose logs -f runtime api
 
 # Stop, while keeping downloaded caches
-./stop.sh
+sh stop.sh
 
 # Remove containers and all downloaded caches
 docker compose down -v

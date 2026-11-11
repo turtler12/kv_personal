@@ -139,7 +139,7 @@ if ! curl --fail --silent "http://127.0.0.1:${API_PORT}/health" >/dev/null 2>&1;
   exit 1
 fi
 
-API_KEY="$API_KEY" API_ORIGIN="http://127.0.0.1:${API_PORT}" ./scripts/smoke_test.sh
+API_KEY="$API_KEY" API_ORIGIN="http://127.0.0.1:${API_PORT}" sh ./scripts/smoke_test.sh
 
 cat <<EOF
 
@@ -154,5 +154,5 @@ curl http://localhost:${API_PORT}/v1/chat/completions \\
   -d '{"model":"kvt-qwen3-1.7b-to-8b","messages":[{"role":"user","content":"What is the capital of France?"}],"max_tokens":32}'
 
 Your key is saved in .env. Keep it private.
-Stop with: ./stop.sh
+Stop with: sh stop.sh
 EOF

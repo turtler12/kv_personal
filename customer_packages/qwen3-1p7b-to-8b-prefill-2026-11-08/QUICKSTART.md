@@ -11,7 +11,7 @@
 ## Start
 
 ```bash
-./start.sh
+sh start.sh
 ```
 
 That command:
@@ -28,7 +28,7 @@ First launch commonly takes 10-30 minutes. Subsequent launches reuse the mapper 
 To select another host GPU or port:
 
 ```bash
-./start.sh --gpu 1 --port 9000
+sh start.sh --gpu 1 --port 9000
 ```
 
 ## Use the API
@@ -46,10 +46,10 @@ curl http://localhost:8000/v1/chat/completions \
 
 ```bash
 docker compose logs -f runtime api
-./stop.sh
+sh stop.sh
 ```
 
-`./stop.sh` keeps downloaded caches. `docker compose down -v` also deletes the named Hugging Face cache volume.
+`sh stop.sh` keeps downloaded caches. `docker compose down -v` also deletes the named Hugging Face cache volume.
 
 ## Optional overrides
 
