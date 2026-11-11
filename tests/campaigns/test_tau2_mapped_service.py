@@ -704,6 +704,72 @@ def test_undeclared_gui_repair_defaults_off(monkeypatch) -> None:
         flight_messages(), [flight_tool()]) is calls
 
 
+def reservation_shell_call(command: str = 'echo "Checking reservation 59XX6W"') -> list[dict]:
+    return [{"id": "call_history", "type": "function", "function": {
+        "name": "computer_use", "arguments": json.dumps({"action": "bash", "command": command}),
+    }}]
+
+
+def exact_history_messages() -> list[dict]:
+    return user_reservation_messages(["4K2M9Q", "59XX6W", "8PL3RZ"])
+
+
+def test_undeclared_reservation_history_repair_preserves_id_and_inputs() -> None:
+    calls = reservation_shell_call()
+    messages = exact_history_messages()
+    tools = [reservation_tool()]
+    original = copy.deepcopy((calls, messages, tools))
+
+    normalized = service.normalize_undeclared_reservation_history_call(
+        calls, "Let me check the second reservation.", messages, tools, enabled=True)
+
+    assert normalized is not calls
+    assert normalized[0]["id"] == "call_history"
+    assert normalized[0]["function"]["name"] == "get_reservation_details"
+    assert json.loads(normalized[0]["function"]["arguments"]) == {"reservation_id": "59XX6W"}
+    assert (calls, messages, tools) == original
+
+
+@pytest.mark.parametrize(("calls", "content", "messages", "tools"), [
+    (reservation_shell_call('echo "Checking reservation 59XX6W"; rm -rf /'),
+     "Let me check the second reservation.", exact_history_messages(), [reservation_tool()]),
+    (reservation_shell_call('echo "Updating reservation 59XX6W"'),
+     "Let me update the second reservation.", exact_history_messages(), [reservation_tool()]),
+    (reservation_shell_call(), "Let me process the second reservation.",
+     exact_history_messages(), [reservation_tool()]),
+    (reservation_shell_call(), "Let me check the first reservation.",
+     exact_history_messages(), [reservation_tool()]),
+    (reservation_shell_call(), "Let me check the second reservation.",
+     user_reservation_messages(["4K2M9Q"]), [reservation_tool()]),
+    (reservation_shell_call() + reservation_shell_call(), "Let me check the second reservation.",
+     exact_history_messages(), [reservation_tool()]),
+    ([{"id": "call_history", "type": "function", "function": {
+        "name": "computer_use", "arguments": "not-json"}}],
+     "Let me check the second reservation.", exact_history_messages(), [reservation_tool()]),
+    (reservation_shell_call(), "Let me check the second reservation.", exact_history_messages(), []),
+])
+def test_undeclared_reservation_history_repair_conservative_noops(
+    calls, content, messages, tools,
+) -> None:
+    assert service.normalize_undeclared_reservation_history_call(
+        calls, content, messages, tools, enabled=True) is calls
+
+
+def test_undeclared_reservation_history_repair_defaults_off(monkeypatch) -> None:
+    monkeypatch.delenv("KVT_UNDECLARED_RESERVATION_HISTORY_REPAIR", raising=False)
+    calls = reservation_shell_call()
+    assert service.normalize_undeclared_reservation_history_call(
+        calls, "Let me check the second reservation.", exact_history_messages(),
+        [reservation_tool()]) is calls
+
+
+def test_undeclared_reservation_history_repair_does_not_change_direct_flight_gui() -> None:
+    calls = gui_call()
+    assert service.normalize_undeclared_reservation_history_call(
+        calls, "I will search for a direct flight from ORD to PHL on May 26.",
+        flight_messages(), [flight_tool()], enabled=True) is calls
+
+
 @pytest.mark.parametrize(("content", "tools", "expected"), [
     ("Let me retrieve the reservation details for 3RK2T9.", [reservation_tool()],
      ("get_reservation_details", {"reservation_id": "3RK2T9"})),
@@ -2320,6 +2386,33 @@ def test_runtime_repairs_official_one_stop_undeclared_gui_call(monkeypatch) -> N
     assert json.loads(call["function"]["arguments"]) == {
         "origin": "JFK", "destination": "SEA", "date": "2024-05-20",
     }
+    assert requested == original
+
+
+def test_runtime_repairs_task7_exact_history_computer_use_before_retry(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_UNDECLARED_RESERVATION_HISTORY_REPAIR", "1")
+    monkeypatch.setenv("KVT_TOOL_REPAIR_ATTEMPTS", "1")
+    generated = service.Generation(
+        "Let me check the second reservation.\n"
+        '<tool_call><function=computer_use><parameter=action>bash</parameter>'
+        '<parameter=command>echo "Checking reservation 59XX6W"</parameter>'
+        "</function></tool_call>", 5, 7)
+    requested = service.validate_request(request(
+        messages=exact_history_messages(), tools=[reservation_tool()], tool_choice="required"))
+    original = copy.deepcopy(requested)
+    generations = 0
+
+    def generate(_req, _ids):
+        nonlocal generations
+        generations += 1
+        return generated
+
+    response = service.Runtime(Tokenizer(), generate).complete(requested)
+
+    call = response["choices"][0]["message"]["tool_calls"][0]
+    assert generations == 1
+    assert call["function"]["name"] == "get_reservation_details"
+    assert json.loads(call["function"]["arguments"]) == {"reservation_id": "59XX6W"}
     assert requested == original
 
 

@@ -850,7 +850,20 @@ _RESERVATION_REVIEW_RE = re.compile(
     re.IGNORECASE | re.DOTALL,
 )
 _ORDERED_RESERVATION_RE = re.compile(
-    r"\b(first|next)\s+reservation\b",
+    r"\b(first|next|second)\s+reservation\b",
+    re.IGNORECASE,
+)
+_RESERVATION_SHELL_READ_RE = re.compile(
+    r'\Aecho\s+(["\'])Checking reservation ([A-Z0-9][A-Z0-9-]*)\1\Z',
+    re.IGNORECASE,
+)
+_SHELL_METACHAR_RE = re.compile(r"[;&|`$<>\\\n\r]")
+_WRITE_DESTRUCTIVE_RE = re.compile(
+    r"\b(?:book|cancel|change|create|delete|edit|modify|remove|replace|update|write)\b",
+    re.IGNORECASE,
+)
+_RESERVATION_READ_INTENT_RE = re.compile(
+    r"\b(?:check|fetch|get|look at|look through|review|retrieve)\b",
     re.IGNORECASE,
 )
 _USER_ID_RE = re.compile(
@@ -1068,8 +1081,11 @@ def _narrated_history_reservation(content: str, messages: Sequence[Mapping[str, 
     unused = [identifier for identifier in reservations if identifier not in used]
     if not unused:
         return None
-    if order_matches[0].lower() == "first":
+    order = order_matches[0].lower()
+    if order == "first":
         return unused[0] if not used else None
+    if order == "second":
+        return reservations[1] if len(reservations) >= 2 else None
     return unused[0] if used else None
 
 
@@ -1167,6 +1183,49 @@ def normalize_undeclared_gui_call(
     normalized[0]["function"]["name"] = matching_tools[0]
     normalized[0]["function"]["arguments"] = json.dumps(
         {"origin": origin, "destination": destination, "date": date}, separators=(",", ":"))
+    return normalized
+
+
+def normalize_undeclared_reservation_history_call(
+    calls: list[dict[str, Any]], content: str | None, messages: Sequence[Mapping[str, Any]],
+    tools: Sequence[Mapping[str, Any]] | None, enabled: bool | None = None,
+) -> list[dict[str, Any]]:
+    """Repair one read-only shell narration grounded in exact ordered reservation history."""
+    if enabled is None:
+        enabled = os.environ.get("KVT_UNDECLARED_RESERVATION_HISTORY_REPAIR") == "1"
+    if (not enabled or len(calls) != 1 or not isinstance(content, str)
+            or not _exact_string_tool_schema(tools, "get_reservation_details", ("reservation_id",))
+            or _RESERVATION_READ_INTENT_RE.search(content) is None
+            or _WRITE_DESTRUCTIVE_RE.search(content) is not None):
+        return calls
+    function = calls[0].get("function", {})
+    if function.get("name") != "computer_use":
+        return calls
+    try:
+        arguments = json.loads(function["arguments"])
+    except (KeyError, TypeError, json.JSONDecodeError):
+        return calls
+    if (not isinstance(arguments, dict) or set(arguments) != {"action", "command"}
+            or arguments.get("action") != "bash" or not isinstance(arguments.get("command"), str)):
+        return calls
+    command = arguments["command"]
+    if _SHELL_METACHAR_RE.search(command) is not None or _WRITE_DESTRUCTIVE_RE.search(command) is not None:
+        return calls
+    match = _RESERVATION_SHELL_READ_RE.fullmatch(command)
+    if match is None:
+        return calls
+    command_target = _narrated_history_reservation(
+        f"Check reservations: {match.group(2)}", messages)
+    content_target = _narrated_history_reservation(content, messages)
+    if command_target is None or command_target != content_target:
+        return calls
+
+    normalized = copy.deepcopy(calls)
+    normalized[0]["function"] = {
+        "name": "get_reservation_details",
+        "arguments": json.dumps(
+            {"reservation_id": command_target}, ensure_ascii=False, separators=(",", ":")),
+    }
     return normalized
 
 
@@ -2637,6 +2696,8 @@ class Runtime:
             calls = normalize_promised_calculate_redirect(
                 calls, content, request["messages"], request["tools"])
             calls = normalize_confirmed_exchange(
+                calls, content, request["messages"], request["tools"])
+            calls = normalize_undeclared_reservation_history_call(
                 calls, content, request["messages"], request["tools"])
             calls = normalize_undeclared_gui_call(
                 calls, content, request["messages"], request["tools"])
