@@ -455,6 +455,32 @@ def flight_messages() -> list[dict]:
     ]
 
 
+def reservation_flight_messages() -> list[dict]:
+    return [
+        {"role": "system", "content": "Current time: 2024-05-15T12:00:00Z"},
+        {"role": "assistant", "content": "", "tool_calls": [
+            raw_call("get_reservation_details", {"reservation_id": "ABC123"}),
+        ]},
+        {"role": "tool", "tool_call_id": "call_1", "content": json.dumps({
+            "reservation_id": "ABC123", "flights": [{
+                "flight_number": "HAT271", "origin": "ORD", "destination": "PHL",
+                "date": "2024-05-26",
+            }],
+        })},
+        {"role": "assistant", "content": "The reservation includes direct flight HAT271."},
+        {"role": "user", "content": "Please confirm HAT271 for the replacement."},
+    ]
+
+
+def repeated_route_date_messages() -> list[dict]:
+    return [
+        {"role": "system", "content": "Current time: 2024-05-15T12:00:00Z"},
+        {"role": "user", "content": "I need a one-stop flight from JFK to SEA on May 20, 2024."},
+        {"role": "assistant", "content": "I'll look for JFK to SEA on May 20, 2024."},
+        {"role": "user", "content": "Yes, JFK to SEA on May 20, 2024."},
+    ]
+
+
 def test_undeclared_gui_repair_extracts_unique_direct_flight_without_mutation() -> None:
     calls = gui_call()
     messages = flight_messages()
@@ -547,6 +573,75 @@ def test_narrated_read_redirects_one_undeclared_web_search_to_exact_one_stop_cal
         "origin": "JFK", "destination": "SEA", "date": "2024-05-20",
     }
     assert (calls, tools) == original
+
+
+def test_narrated_read_grounds_generic_direct_search_in_exact_reservation_segment() -> None:
+    messages = reservation_flight_messages()
+    content = "Let me search for available flights from ORD to PHL on May 26 and confirm HAT271."
+    original = copy.deepcopy(messages)
+
+    normalized = service.normalize_narrated_read_call(
+        [], content, messages, [flight_tool()], enabled=True)
+
+    assert json.loads(normalized[0]["function"]["arguments"]) == {
+        "origin": "ORD", "destination": "PHL", "date": "2024-05-26",
+    }
+    assert messages == original
+
+
+def test_narrated_read_redirects_web_search_with_exact_reservation_segment() -> None:
+    calls = [raw_call("web_search", {"query": "ORD PHL flights May 26 HAT271"})]
+    messages = reservation_flight_messages()
+    original = copy.deepcopy((calls, messages))
+
+    normalized = service.normalize_narrated_read_call(
+        calls, "Let me search for available flights from ORD to PHL on May 26 and confirm HAT271.",
+        messages, [flight_tool()], enabled=True)
+
+    assert normalized[0]["id"] == calls[0]["id"]
+    assert normalized[0]["function"]["name"] == "search_direct_flight"
+    assert json.loads(normalized[0]["function"]["arguments"]) == {
+        "origin": "ORD", "destination": "PHL", "date": "2024-05-26",
+    }
+    assert (calls, messages) == original
+
+
+def test_narrated_read_grounds_missing_one_stop_date_in_unique_route_history() -> None:
+    calls = [raw_call("web_search", {"query": "one stop JFK SEA"})]
+    messages = repeated_route_date_messages()
+    original = copy.deepcopy((calls, messages))
+
+    normalized = service.normalize_narrated_read_call(
+        calls, "Let me search for one-stop flights from JFK to SEA:", messages,
+        [one_stop_flight_tool()], enabled=True)
+
+    assert normalized[0]["id"] == calls[0]["id"]
+    assert normalized[0]["function"]["name"] == "search_one_stop_flight"
+    assert json.loads(normalized[0]["function"]["arguments"]) == {
+        "origin": "JFK", "destination": "SEA", "date": "2024-05-20",
+    }
+    assert (calls, messages) == original
+
+
+def test_narrated_read_rejects_missing_or_ambiguous_grounding_evidence() -> None:
+    direct_content = "Let me search for available flights from ORD to PHL on May 26 and confirm HAT271."
+    assert service.normalize_narrated_read_call(
+        [], direct_content, flight_messages(), [flight_tool()], enabled=True) == []
+
+    wrong_segment = reservation_flight_messages()
+    wrong_segment[2]["content"] = json.dumps({"flights": [{
+        "flight_number": "HAT271", "origin": "ORD", "destination": "JFK",
+    }]})
+    assert service.normalize_narrated_read_call(
+        [], direct_content, wrong_segment, [flight_tool()], enabled=True) == []
+
+    ambiguous_dates = repeated_route_date_messages() + [
+        {"role": "assistant", "content": "JFK to SEA on May 21, 2024 is another possibility."},
+    ]
+    calls = [raw_call("web_search", {"query": "one stop JFK SEA"})]
+    assert service.normalize_narrated_read_call(
+        calls, "Let me search for one-stop flights from JFK to SEA:", ambiguous_dates,
+        [one_stop_flight_tool()], enabled=True) is calls
 
 
 @pytest.mark.parametrize(("calls", "content", "tools"), [
@@ -1530,6 +1625,44 @@ def test_runtime_wires_opt_in_narrated_read_repair_before_call_checks(
     monkeypatch.setenv("KVT_TOOL_REPAIR_ATTEMPTS", "1")
     requested = service.validate_request(request(
         messages=flight_messages(), tools=tools, tool_choice="required"))
+    original = copy.deepcopy(requested)
+    generations = 0
+
+    def generate(_req, _ids):
+        nonlocal generations
+        generations += 1
+        return generated
+
+    response = service.Runtime(Tokenizer(), generate).complete(requested)
+
+    call = response["choices"][0]["message"]["tool_calls"][0]
+    assert generations == 1
+    assert call["function"]["name"] == expected_name
+    assert json.loads(call["function"]["arguments"]) == expected_arguments
+    assert requested == original
+
+
+@pytest.mark.parametrize(("generated", "messages", "tools", "expected_name", "expected_arguments"), [
+    (service.Generation(
+        "Let me search for available flights from ORD to PHL on May 26 and confirm HAT271.\n"
+        "<tool_call><function=web_search><parameter=query>ORD PHL HAT271</parameter>"
+        "</function></tool_call>", 5, 7),
+     reservation_flight_messages(), [flight_tool()], "search_direct_flight",
+     {"origin": "ORD", "destination": "PHL", "date": "2024-05-26"}),
+    (service.Generation(
+        "Let me search for one-stop flights from JFK to SEA:\n"
+        "<tool_call><function=web_search><parameter=query>one stop JFK SEA</parameter>"
+        "</function></tool_call>", 5, 7),
+     repeated_route_date_messages(), [one_stop_flight_tool()], "search_one_stop_flight",
+     {"origin": "JFK", "destination": "SEA", "date": "2024-05-20"}),
+])
+def test_runtime_grounds_official_narrated_read_failures(
+    monkeypatch, generated, messages, tools, expected_name, expected_arguments,
+) -> None:
+    monkeypatch.setenv("KVT_NARRATED_READ_CALL_REPAIR", "1")
+    monkeypatch.setenv("KVT_TOOL_REPAIR_ATTEMPTS", "1")
+    requested = service.validate_request(request(
+        messages=messages, tools=tools, tool_choice="required"))
     original = copy.deepcopy(requested)
     generations = 0
 

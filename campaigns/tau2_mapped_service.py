@@ -794,6 +794,28 @@ _NARRATED_ONE_STOP_FLIGHT_RE = re.compile(
     r"([A-Z][a-z]+\s+\d{1,2}(?:,?\s+\d{4})?|\d{4}-\d{2}-\d{2})\b",
     re.IGNORECASE | re.DOTALL,
 )
+_NARRATED_ONE_STOP_ROUTE_RE = re.compile(
+    r"\b(?:let me|I(?:'ll| will| am going to))\s+"
+    r"(?:search(?: for)?|look for|find)\s+(?:available\s+)?one[- ]stop flights?\s+"
+    r"(?:from\s+)?([A-Z]{3})\s+to\s+([A-Z]{3})\b",
+    re.IGNORECASE,
+)
+_NARRATED_AVAILABLE_FLIGHT_RE = re.compile(
+    r"\b(?:let me|I(?:'ll| will| am going to))\s+"
+    r"(?:search(?: for)?|look for|find)\s+(?:available\s+)?flights?\s+"
+    r"(?:from\s+)?([A-Z]{3})\s+to\s+([A-Z]{3})\s+on\s+"
+    r"([A-Z][a-z]+\s+\d{1,2}(?:,?\s+\d{4})?|\d{4}-\d{2}-\d{2})\b",
+    re.IGNORECASE,
+)
+_CONFIRMED_FLIGHT_RE = re.compile(
+    r"\b(?:confirm|select|choose|book|proceed with)\b.{0,32}\b([A-Z]{2,}\d+)\b",
+    re.IGNORECASE,
+)
+_ROUTE_DATE_RE = re.compile(
+    r"\b([A-Z]{3})\s+to\s+([A-Z]{3})\b.{0,80}?\b(?:on|for)\s+"
+    r"([A-Z][a-z]+\s+\d{1,2}(?:,?\s+\d{4})?|\d{4}-\d{2}-\d{2})\b",
+    re.IGNORECASE,
+)
 _NARRATED_RESERVATION_RE = re.compile(
     r"\b(?:let me|I(?:'ll| will| am going to))\s+"
     r"(?:retrieve|get|fetch|look up|check)\s+(?:the\s+)?reservation details\s+"
@@ -825,6 +847,44 @@ def _flight_date(value: str, messages: Sequence[Mapping[str, Any]]) -> str | Non
     if match.group(3) is None and result < now.date():
         return None
     return result.isoformat()
+
+
+def _unique_history_route_date(origin: str, destination: str,
+                               messages: Sequence[Mapping[str, Any]]) -> str | None:
+    """Return one exact recent user/assistant date stated for this route, else none."""
+    candidates: set[str] = set()
+    conversational = [message for message in messages
+                      if message.get("role") in {"user", "assistant"}
+                      and isinstance(message.get("content"), str)][-12:]
+    for message in conversational:
+        for match in _ROUTE_DATE_RE.finditer(message["content"]):
+            if (match.group(1).upper(), match.group(2).upper()) != (origin, destination):
+                continue
+            date = _flight_date(match.group(3), messages)
+            if date is not None:
+                candidates.add(date)
+    return next(iter(candidates)) if len(candidates) == 1 else None
+
+
+def _exact_reservation_flight_routes(messages: Sequence[Mapping[str, Any]]) -> set[tuple[str, str, str]]:
+    """Extract exact flight-number routes only from paired reservation tool results."""
+    routes: set[tuple[str, str, str]] = set()
+    for result in _paired_tool_results(messages, "get_reservation_details"):
+        flights = result.get("flights") if isinstance(result, dict) else None
+        if not isinstance(flights, list):
+            continue
+        for flight in flights:
+            if not isinstance(flight, dict):
+                continue
+            number = flight.get("flight_number")
+            origin = flight.get("origin")
+            destination = flight.get("destination")
+            if (isinstance(number, str) and re.fullmatch(r"[A-Z]{2,}\d+", number, re.IGNORECASE)
+                    and isinstance(origin, str) and re.fullmatch(r"[A-Z]{3}", origin, re.IGNORECASE)
+                    and isinstance(destination, str)
+                    and re.fullmatch(r"[A-Z]{3}", destination, re.IGNORECASE)):
+                routes.add((number.upper(), origin.upper(), destination.upper()))
+    return routes
 
 
 def normalize_undeclared_gui_call(
@@ -923,6 +983,20 @@ def normalize_narrated_read_call(
                     ("destination", match.group(2).upper()),
                     ("date", date),
                 )))
+        confirmed_numbers = {match.group(1).upper() for match in _CONFIRMED_FLIGHT_RE.finditer(content)}
+        exact_routes = _exact_reservation_flight_routes(messages)
+        for match in _NARRATED_AVAILABLE_FLIGHT_RE.finditer(content):
+            origin, destination = match.group(1).upper(), match.group(2).upper()
+            corroborated = {number for number, route_origin, route_destination in exact_routes
+                            if (route_origin, route_destination) == (origin, destination)
+                            and number in confirmed_numbers}
+            date = _flight_date(match.group(3), messages)
+            if len(corroborated) == 1 and date is not None:
+                candidates.add(("search_direct_flight", (
+                    ("origin", origin),
+                    ("destination", destination),
+                    ("date", date),
+                )))
     if "search_one_stop_flight" in declared:
         for match in _NARRATED_ONE_STOP_FLIGHT_RE.finditer(content):
             date = _flight_date(match.group(3), messages)
@@ -930,6 +1004,15 @@ def normalize_narrated_read_call(
                 candidates.add(("search_one_stop_flight", (
                     ("origin", match.group(1).upper()),
                     ("destination", match.group(2).upper()),
+                    ("date", date),
+                )))
+        for match in _NARRATED_ONE_STOP_ROUTE_RE.finditer(content):
+            origin, destination = match.group(1).upper(), match.group(2).upper()
+            date = _unique_history_route_date(origin, destination, messages)
+            if date is not None:
+                candidates.add(("search_one_stop_flight", (
+                    ("origin", origin),
+                    ("destination", destination),
                     ("date", date),
                 )))
     if len(candidates) != 1:
