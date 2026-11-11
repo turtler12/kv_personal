@@ -531,6 +531,12 @@ _TOOL_RE = re.compile(r"<tool_call>\s*<function=([^>\s]+)>\s*(.*?)</function>\s*
 _PARAM_RE = re.compile(r"<parameter=([^>\s]+)>\s*(.*?)\s*</parameter>", re.DOTALL)
 _GENERIC_TOOL_WRAPPERS = frozenset({"computer_use", "call_function", "tool"})
 _DISPATCHER_FIELDS = frozenset({"action", "name", "function"})
+_READ_TOOL_PREFIXES = ("get_", "find_", "list_", "search_", "lookup_")
+_IMMEDIATE_LOOKUP_RE = re.compile(
+    r"\b(?:let me|i(?:'ll| will)|allow me to|i(?:'m| am) going to)\b.{0,48}"
+    r"\b(?:check|look\s*up|retrieve|find|get)\b",
+    re.IGNORECASE | re.DOTALL,
+)
 
 
 def _clean_content(text: str) -> str:
@@ -667,6 +673,141 @@ def normalize_calculate_tool_wrappers(calls: list[dict[str, Any]], tools: list[d
             continue
         function["name"] = target
         function["arguments"] = json.dumps(arguments, ensure_ascii=False, separators=(",", ":"))
+    return normalized
+
+
+def _trivial_constant_arithmetic(expression: Any) -> bool:
+    """Accept one small, constant arithmetic operation and nothing executable."""
+    if not isinstance(expression, str):
+        return False
+    try:
+        node = ast.parse(expression, mode="eval").body
+    except SyntaxError:
+        return False
+    if not isinstance(node, ast.BinOp) or not isinstance(node.op, (ast.Add, ast.Sub, ast.Mult, ast.Div)):
+        return False
+
+    def number(value: ast.expr) -> float | int | None:
+        sign = 1
+        if isinstance(value, ast.UnaryOp) and isinstance(value.op, (ast.UAdd, ast.USub)):
+            sign = -1 if isinstance(value.op, ast.USub) else 1
+            value = value.operand
+        if (not isinstance(value, ast.Constant) or isinstance(value.value, bool)
+                or not isinstance(value.value, (int, float)) or not math.isfinite(value.value)):
+            return None
+        result = sign * value.value
+        return result if abs(result) <= 10 else None
+
+    left, right = number(node.left), number(node.right)
+    return left is not None and right is not None and not (isinstance(node.op, ast.Div) and right == 0)
+
+
+def _identifier_tool_schemas(tools: list[dict[str, Any]] | None) -> list[tuple[str, str]]:
+    candidates = []
+    for tool in tools or []:
+        function = tool.get("function", {})
+        name, schema = function.get("name"), function.get("parameters")
+        if not isinstance(name, str) or not name.startswith(_READ_TOOL_PREFIXES) or not isinstance(schema, dict):
+            continue
+        required, properties = schema.get("required"), schema.get("properties")
+        if not isinstance(required, list) or len(required) != 1 or not isinstance(properties, dict):
+            continue
+        field = required[0]
+        field_schema = properties.get(field)
+        if (isinstance(field, str) and (field == "id" or field.endswith("_id"))
+                and isinstance(field_schema, dict) and field_schema.get("type") == "string"):
+            candidates.append((name, field))
+    return candidates
+
+
+def _content_identifier_values(content: str, field: str) -> set[str]:
+    pattern = re.compile(
+        rf"(?<![\w]){re.escape(field)}\s*[:=]\s*(?:['\"]([^'\"]+)['\"]|([A-Za-z0-9][A-Za-z0-9_.:-]*))",
+        re.IGNORECASE,
+    )
+    return {quoted or bare.rstrip(".,;") for quoted, bare in pattern.findall(content)}
+
+
+def _tool_result_identifier_values(messages: Sequence[Mapping[str, Any]], field: str) -> set[str]:
+    values: set[str] = set()
+
+    def visit(value: Any) -> None:
+        if isinstance(value, dict):
+            candidate = value.get(field)
+            if isinstance(candidate, str) and candidate:
+                values.add(candidate)
+            for child in value.values():
+                visit(child)
+        elif isinstance(value, list):
+            for child in value:
+                visit(child)
+
+    for message in messages:
+        if message.get("role") != "tool" or not isinstance(message.get("content"), str):
+            continue
+        try:
+            visit(json.loads(message["content"]))
+        except json.JSONDecodeError:
+            continue
+    return values
+
+
+def _used_tool_identifiers(messages: Sequence[Mapping[str, Any]], tool_name: str, field: str) -> set[str]:
+    used: set[str] = set()
+    for message in messages:
+        for call in message.get("tool_calls", ()) if message.get("role") == "assistant" else ():
+            function = call.get("function", {})
+            if function.get("name") != tool_name:
+                continue
+            arguments = function.get("arguments", {})
+            if isinstance(arguments, str):
+                try:
+                    arguments = json.loads(arguments)
+                except json.JSONDecodeError:
+                    continue
+            if isinstance(arguments, dict) and isinstance(arguments.get(field), str):
+                used.add(arguments[field])
+    return used
+
+
+def normalize_promised_calculate_redirect(
+    calls: list[dict[str, Any]], content: str | None, messages: Sequence[Mapping[str, Any]],
+    tools: list[dict[str, Any]] | None, enabled: bool | None = None,
+) -> list[dict[str, Any]]:
+    """Redirect a bogus trivial calculation only when one promised identifier lookup is certain."""
+    if enabled is None:
+        enabled = os.environ.get("KVT_PROMISED_CALCULATE_REDIRECT") == "1"
+    if not enabled or len(calls) != 1 or not content or not _IMMEDIATE_LOOKUP_RE.search(content):
+        return calls
+    declared = {tool.get("function", {}).get("name") for tool in tools or []}
+    if "calculate" not in declared:
+        return calls
+    function = calls[0].get("function", {})
+    if function.get("name") != "calculate":
+        return calls
+    try:
+        arguments = json.loads(function.get("arguments", ""))
+    except (json.JSONDecodeError, TypeError):
+        return calls
+    if (not isinstance(arguments, dict) or set(arguments) != {"expression"}
+            or not _trivial_constant_arithmetic(arguments["expression"])):
+        return calls
+
+    schemas = _identifier_tool_schemas(tools)
+    pairs = {(target, field, value) for target, field in schemas
+             for value in _content_identifier_values(content, field)}
+    if not pairs:
+        pairs = {(target, field, value) for target, field in schemas
+                 for value in _tool_result_identifier_values(messages, field)}
+    pairs = {(target, field, value) for target, field, value in pairs
+             if value not in _used_tool_identifiers(messages, target, field)}
+    if len(pairs) != 1:
+        return calls
+    target, field, value = next(iter(pairs))
+    normalized = copy.deepcopy(calls)
+    normalized[0]["function"]["name"] = target
+    normalized[0]["function"]["arguments"] = json.dumps(
+        {field: value}, ensure_ascii=False, separators=(",", ":"))
     return normalized
 
 
@@ -973,6 +1114,8 @@ class Runtime:
             completion_tokens += generated.completion_tokens
             content, calls = parse_tool_calls(generated.text, allowed)
             calls = normalize_calculate_tool_wrappers(calls, request["tools"])
+            calls = normalize_promised_calculate_redirect(
+                calls, content, request["messages"], request["tools"])
             undeclared = {call["function"]["name"] for call in calls} - allowed
             repeated = repeated_declared_tool_call(calls, allowed, previous_resolved)
             if undeclared and remaining_repairs:

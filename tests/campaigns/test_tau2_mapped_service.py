@@ -418,6 +418,101 @@ def test_runtime_wires_opt_in_calculate_wrapper_normalization(monkeypatch) -> No
     assert json.loads(call["function"]["arguments"])["zip"] == "28236"
 
 
+def identifier_tool(name: str, field: str) -> dict:
+    return {"type": "function", "function": {"name": name, "parameters": {
+        "type": "object", "properties": {field: {"type": "string"}}, "required": [field],
+    }}}
+
+
+def calculate_tool() -> dict:
+    return schema_tool({"expression": {"type": "string"}}, "calculate")
+
+
+def test_promised_calculate_redirect_uses_unique_content_label_without_mutation() -> None:
+    calls = [raw_call("calculate", {"expression": "1 + 1"})]
+    tools = [calculate_tool(), identifier_tool("get_product_details", "product_id")]
+    messages = [{"role": "user", "content": "Tell me about the product"}]
+    original = copy.deepcopy((calls, tools, messages))
+    normalized = service.normalize_promised_calculate_redirect(
+        calls, "Let me get product details. product_id: 8310926033", messages, tools, enabled=True)
+    assert normalized[0]["id"] == "call_1"
+    assert normalized[0]["type"] == "function"
+    assert normalized[0]["function"]["name"] == "get_product_details"
+    assert json.loads(normalized[0]["function"]["arguments"]) == {"product_id": "8310926033"}
+    assert (calls, tools, messages) == original
+
+
+def test_promised_calculate_redirect_falls_back_to_exact_tool_result_key() -> None:
+    messages = [{"role": "tool", "content": '{"order_id":"order_123","status":"pending"}'}]
+    normalized = service.normalize_promised_calculate_redirect(
+        [raw_call("calculate", {"expression": "2 * 3"})], "I'll check the order now.", messages,
+        [calculate_tool(), identifier_tool("lookup_order", "order_id")], enabled=True)
+    assert normalized[0]["function"]["name"] == "lookup_order"
+    assert json.loads(normalized[0]["function"]["arguments"]) == {"order_id": "order_123"}
+
+
+def test_promised_calculate_redirect_excludes_already_used_target_identifier() -> None:
+    messages = [{"role": "assistant", "content": "", "tool_calls": [
+        raw_call("get_product_details", {"product_id": "old_product"}),
+    ]}]
+    normalized = service.normalize_promised_calculate_redirect(
+        [raw_call("calculate", {"expression": "1 + 1"})],
+        "Let me check product_id: old_product and product_id: new_product.", messages,
+        [calculate_tool(), identifier_tool("get_product_details", "product_id")], enabled=True)
+    assert json.loads(normalized[0]["function"]["arguments"]) == {"product_id": "new_product"}
+
+
+@pytest.mark.parametrize("content,calls,tools", [
+    ("Let me check product_id: p1.", [raw_call("calculate", {"expression": "20 * 3"})],
+     [calculate_tool(), identifier_tool("get_product", "product_id")]),
+    ("The product_id is p1.", [raw_call("calculate", {"expression": "1 + 1"})],
+     [calculate_tool(), identifier_tool("get_product", "product_id")]),
+    ("Let me check product_id: p1.", [raw_call("lookup", {"id": "p1"})],
+     [calculate_tool(), identifier_tool("get_product", "product_id")]),
+    ("Let me check product_id: p1.", [raw_call("calculate", {"expression": "1 + 1"})],
+     [calculate_tool(), schema_tool({"product_id": {"type": "string"}}, "get_product")]),
+    ("Let me check product_id: p1.", [raw_call("calculate", {"expression": "1 + 1"})],
+     [calculate_tool(), identifier_tool("get_product", "product_id"),
+      identifier_tool("find_product", "product_id")]),
+    ("Let me check product_id: p1 and product_id: p2.",
+     [raw_call("calculate", {"expression": "1 + 1"})],
+     [calculate_tool(), identifier_tool("get_product", "product_id")]),
+])
+def test_promised_calculate_redirect_conservative_noops(content: str, calls: list, tools: list) -> None:
+    assert service.normalize_promised_calculate_redirect(
+        calls, content, [], tools, enabled=True) is calls
+
+
+def test_promised_calculate_redirect_defaults_off(monkeypatch) -> None:
+    monkeypatch.delenv("KVT_PROMISED_CALCULATE_REDIRECT", raising=False)
+    calls = [raw_call("calculate", {"expression": "1 + 1"})]
+    assert service.normalize_promised_calculate_redirect(
+        calls, "Let me find product_id: p1.", [],
+        [calculate_tool(), identifier_tool("find_product", "product_id")]) is calls
+
+
+@pytest.mark.parametrize("target,field,value,promise", [
+    ("get_product_details", "product_id", "8310926033", "Let me get product details. product_id: 8310926033"),
+    ("lookup_order", "order_id", "order_456", "Let me check orders. order_id: order_456"),
+])
+def test_runtime_wires_opt_in_promised_calculate_redirect(
+    monkeypatch, target: str, field: str, value: str, promise: str,
+) -> None:
+    monkeypatch.setenv("KVT_PROMISED_CALCULATE_REDIRECT", "1")
+    parameters = '<parameter=expression>"1 + 1"</parameter>'
+    generated = service.Generation(
+        f"{promise}<tool_call><function=calculate>{parameters}</function></tool_call>", 2, 1)
+    requested = request(tools=[
+        calculate_tool(),
+        identifier_tool(target, field),
+    ], tool_choice="required")
+    response = service.Runtime(Tokenizer(), lambda _req, _ids: generated).complete(
+        service.validate_request(requested))
+    call = response["choices"][0]["message"]["tool_calls"][0]
+    assert call["function"]["name"] == target
+    assert json.loads(call["function"]["arguments"]) == {field: value}
+
+
 def test_response_repeat_repair_directs_identifier_tool_use_without_mutation() -> None:
     messages = [
         {"role": "assistant", "content": "Please provide the order ID."},
