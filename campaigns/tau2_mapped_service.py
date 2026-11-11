@@ -18,6 +18,7 @@ import time
 import uuid
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -638,6 +639,129 @@ def normalize_history_identifier_prefixes(
     return normalized
 
 
+_DATETIME_RE = re.compile(r"\b\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?\b")
+_CANCEL_REFUSAL = "Cancellation is not permitted under the airline cancellation policy."
+
+
+def _datetime(value: Any) -> datetime | None:
+    if not isinstance(value, str):
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=UTC)
+    return parsed.astimezone(UTC)
+
+
+def _current_policy_time(messages: Sequence[Mapping[str, Any]]) -> datetime | None:
+    for message in messages:
+        if message.get("role") != "system" or not isinstance(message.get("content"), str):
+            continue
+        for match in _DATETIME_RE.finditer(message["content"]):
+            prefix = message["content"][max(0, match.start() - 40):match.start()].lower()
+            if any(label in prefix for label in ("current time", "current date", "today", "now")):
+                if parsed := _datetime(match.group()):
+                    return parsed
+    return None
+
+
+def _values(value: Any, keys: set[str]) -> list[Any]:
+    found: list[Any] = []
+    if isinstance(value, dict):
+        for key, child in value.items():
+            if key.lower() in keys:
+                found.append(child)
+            found.extend(_values(child, keys))
+    elif isinstance(value, list):
+        for child in value:
+            found.extend(_values(child, keys))
+    return found
+
+
+def _reservation_result(messages: Sequence[Mapping[str, Any]], reservation_id: str) -> dict[str, Any] | None:
+    """Return exact JSON from a single matching reservation lookup exchange."""
+    matches: list[dict[str, Any]] = []
+    for index, message in enumerate(messages[:-1]):
+        calls = message.get("tool_calls") if message.get("role") == "assistant" else None
+        if not isinstance(calls, list) or len(calls) != 1:
+            continue
+        function = calls[0].get("function", {})
+        if function.get("name") != "get_reservation_details" or not isinstance(function.get("arguments"), dict):
+            continue
+        identifiers = _values(function["arguments"], {"reservation_id", "reservationid", "id"})
+        if identifiers != [reservation_id]:
+            continue
+        following = messages[index + 1]
+        if following.get("role") != "tool" or not isinstance(following.get("content"), str):
+            continue
+        try:
+            result = json.loads(following["content"])
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(result, dict):
+            continue
+        result_ids = _values(result, {"reservation_id", "reservationid", "id"})
+        if reservation_id in result_ids:
+            matches.append(result)
+    return matches[0] if len(matches) == 1 else None
+
+
+def guard_airline_cancellation(
+    content: str | None, calls: list[dict[str, Any]], messages: Sequence[Mapping[str, Any]],
+    enabled: bool | None = None,
+) -> tuple[str | None, list[dict[str, Any]], bool]:
+    """Conservatively suppress an ineligible airline reservation cancellation."""
+    if enabled is None:
+        enabled = os.environ.get("KVT_AIRLINE_CANCEL_GUARD") == "1"
+    if not enabled or len(calls) != 1 or calls[0].get("function", {}).get("name") != "cancel_reservation":
+        return content, calls, False
+    try:
+        arguments = json.loads(calls[0]["function"]["arguments"])
+    except (KeyError, TypeError, json.JSONDecodeError):
+        return content, calls, False
+    identifiers = _values(arguments, {"reservation_id", "reservationid", "id"})
+    if len(identifiers) != 1 or not isinstance(identifiers[0], str):
+        return content, calls, False
+    reservation = _reservation_result(messages, identifiers[0])
+    now = _current_policy_time(messages)
+    if reservation is None or now is None:
+        return content, calls, False
+
+    created_values = _values(reservation, {"created_at", "created", "created_time", "booking_time", "booked_at"})
+    cabin_values = _values(reservation, {"cabin", "cabin_class", "travel_class", "class"})
+    insurance_values = _values(reservation, {"insurance", "travel_insurance", "has_insurance", "insured"})
+    if len(created_values) != 1 or len(cabin_values) != 1 or len(insurance_values) > 1:
+        return content, calls, False
+    created = _datetime(created_values[0])
+    cabin = cabin_values[0].strip().lower() if isinstance(cabin_values[0], str) else None
+    insurance = insurance_values[0] if insurance_values else None
+    uninsured = insurance is False or insurance is None or (
+        isinstance(insurance, str) and insurance.strip().lower() in {"no", "none", "false", "absent"}
+    )
+    if (created is None or now - created <= timedelta(hours=24) or cabin is None
+            or "business" in cabin or not uninsured):
+        return content, calls, False
+
+    conversation = "\n".join(
+        str(message.get("content", "")) for message in messages if message.get("role") == "user"
+    ).lower()
+    generated_reason = " ".join(str(value) for value in _values(arguments, {"reason", "cancellation_reason"})).lower()
+    reason_text = f"{conversation}\n{generated_reason}"
+    uncovered_reason = any(phrase in reason_text for phrase in ("change of plan", "changed my plan", "plans changed")) \
+        or re.search(r"\bother\b", reason_text) is not None
+    covered_reason = any(phrase in reason_text for phrase in ("medical", "health", "illness", "sick", "weather"))
+    evidence_text = f"{reason_text}\n{json.dumps(reservation, ensure_ascii=False)}".lower()
+    airline_cancelled = any(phrase in evidence_text for phrase in (
+        "airline cancelled", "airline canceled", "cancelled by the airline", "canceled by the airline",
+        "flight was cancelled", "flight was canceled",
+    ))
+    if not uncovered_reason or covered_reason or airline_cancelled:
+        return content, calls, False
+    return _CANCEL_REFUSAL, [], True
+
+
 def check_map(slot_map: Any) -> None:
     digest = slot_map.digest()
     if digest != MAP_DIGEST:
@@ -764,12 +888,14 @@ class Runtime:
             break
         calls = normalize_string_tool_arguments(calls, request["tools"])
         calls = normalize_history_identifier_prefixes(calls, request["messages"], request["tools"])
+        content, calls, cancellation_blocked = guard_airline_cancellation(content, calls, request["messages"])
         choice = request["tool_choice"]
         if calls and choice == "none":
             raise RuntimeError("model emitted a tool call despite tool_choice=none")
-        if not calls and choice == "required":
+        if not calls and choice == "required" and not cancellation_blocked:
             raise RuntimeError("model did not emit a required tool call")
-        if isinstance(choice, dict) and (not calls or any(c["function"]["name"] != choice["function"]["name"] for c in calls)):
+        if (isinstance(choice, dict) and not cancellation_blocked
+                and (not calls or any(c["function"]["name"] != choice["function"]["name"] for c in calls))):
             raise RuntimeError("model did not honor the named tool_choice")
         message: dict[str, Any] = {"role": "assistant", "content": content}
         if calls:

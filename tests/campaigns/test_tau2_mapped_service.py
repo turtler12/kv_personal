@@ -467,6 +467,116 @@ def test_history_identifier_prefix_repair_rejects_ambiguous_or_non_tool_history(
     assert service.normalize_history_identifier_prefixes(calls, messages, tools, enabled=True) == calls
 
 
+def cancellation_messages(reservation: dict, user: str = "Cancel it because my plans changed.") -> list[dict]:
+    return [
+        {"role": "system", "content": "Current time: 2026-11-10T12:00:00Z. Follow airline policy."},
+        {"role": "user", "content": "Check reservation RES-1"},
+        {"role": "assistant", "content": "", "tool_calls": [{
+            "id": "call_details", "type": "function", "function": {
+                "name": "get_reservation_details", "arguments": {"reservation_id": "RES-1"},
+            },
+        }]},
+        {"role": "tool", "tool_call_id": "call_details", "content": json.dumps(reservation)},
+        {"role": "user", "content": user},
+    ]
+
+
+def cancellation_call(reservation_id: str = "RES-1", reason: str = "change of plan") -> list[dict]:
+    return [raw_call("cancel_reservation", {"reservation_id": reservation_id, "reason": reason})]
+
+
+def test_airline_cancellation_guard_blocks_only_confidently_ineligible_call_without_mutation() -> None:
+    messages = cancellation_messages({
+        "reservation_id": "RES-1", "created_at": "2026-11-08T08:00:00Z",
+        "cabin": "economy", "insurance": "no", "status": "confirmed",
+    })
+    calls = cancellation_call()
+    original = copy.deepcopy((messages, calls))
+
+    content, guarded, blocked = service.guard_airline_cancellation(None, calls, messages, enabled=True)
+
+    assert blocked is True
+    assert guarded == []
+    assert content == "Cancellation is not permitted under the airline cancellation policy."
+    assert (messages, calls) == original
+
+    messages_without_insurance = cancellation_messages({
+        "reservation_id": "RES-1", "created_at": "2026-11-08T08:00:00Z",
+        "cabin": "economy", "status": "confirmed",
+    })
+    assert service.guard_airline_cancellation(None, calls, messages_without_insurance, enabled=True)[2] is True
+
+
+@pytest.mark.parametrize(("reservation_updates", "user", "system_time"), [
+    ({"created_at": "2026-11-10T00:00:01Z"}, "My plans changed.", None),
+    ({"cabin": "business"}, "My plans changed.", None),
+    ({"insurance": "yes"}, "Cancel due to a health issue.", None),
+    ({}, "Cancel due to weather.", None),
+    ({"status": "cancelled by the airline"}, "My plans changed.", None),
+    ({"created_at": None}, "My plans changed.", None),
+    ({}, "My plans changed.", "Follow airline policy."),
+])
+def test_airline_cancellation_guard_allows_eligible_or_ambiguous_evidence(
+    reservation_updates, user, system_time,
+) -> None:
+    reservation = {
+        "reservation_id": "RES-1", "created_at": "2026-11-08T08:00:00Z",
+        "cabin": "economy", "insurance": "no", "status": "confirmed",
+    }
+    reservation.update(reservation_updates)
+    messages = cancellation_messages(reservation, user)
+    if system_time is not None:
+        messages[0]["content"] = system_time
+    calls = cancellation_call(reason=user)
+    assert service.guard_airline_cancellation(None, calls, messages, enabled=True) == (None, calls, False)
+
+
+def test_airline_cancellation_guard_requires_exact_matching_prior_reservation_json() -> None:
+    messages = cancellation_messages({
+        "reservation_id": "RES-2", "created_at": "2026-11-08T08:00:00Z",
+        "cabin": "economy", "insurance": "no",
+    })
+    calls = cancellation_call()
+    assert service.guard_airline_cancellation(None, calls, messages, enabled=True) == (None, calls, False)
+
+
+def test_airline_cancellation_guard_defaults_off(monkeypatch) -> None:
+    monkeypatch.delenv("KVT_AIRLINE_CANCEL_GUARD", raising=False)
+    messages = cancellation_messages({
+        "reservation_id": "RES-1", "created_at": "2026-11-08T08:00:00Z",
+        "cabin": "economy", "insurance": "no",
+    })
+    calls = cancellation_call()
+    assert service.guard_airline_cancellation(None, calls, messages) == (None, calls, False)
+
+
+def test_runtime_wires_airline_cancellation_guard_after_generation(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_AIRLINE_CANCEL_GUARD", "1")
+    monkeypatch.setenv("KVT_NATIVE_TOOL_HEAD", "1")
+    messages = cancellation_messages({
+        "reservation_id": "RES-1", "created_at": "2026-11-08T08:00:00Z",
+        "cabin": "economy", "insurance": None, "status": "confirmed",
+    })
+    requested = request(
+        messages=messages,
+        tools=[tool("get_reservation_details"), tool("cancel_reservation")],
+        tool_choice="required",
+    )
+    validated = service.validate_request(requested)
+    original = copy.deepcopy(validated)
+    generated = call_generation("cancel_reservation", {
+        "reservation_id": "RES-1", "reason": "change of plan",
+    })
+
+    response = service.Runtime(Tokenizer(), lambda _req, _ids: generated).complete(validated)
+
+    message = response["choices"][0]["message"]
+    assert message == {"role": "assistant", "content":
+                       "Cancellation is not permitted under the airline cancellation policy."}
+    assert response["choices"][0]["finish_reason"] == "stop"
+    assert validated == original
+
+
 def test_runtime_response_schema_contains_structured_tool_calls(monkeypatch) -> None:
     monkeypatch.setenv("KVT_NATIVE_TOOL_HEAD", "1")
     tok = Tokenizer()
