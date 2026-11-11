@@ -585,6 +585,7 @@ def mapped_prefix_ids(ids: tuple[int, ...]) -> tuple[int, ...]:
 _TOOL_RE = re.compile(r"<tool_call>\s*<function=([^>\s]+)>\s*(.*?)</function>\s*</tool_call>", re.DOTALL)
 _PARAM_RE = re.compile(r"<parameter=([^>\s]+)>\s*(.*?)\s*</parameter>", re.DOTALL)
 _GENERIC_TOOL_WRAPPERS = frozenset({"computer_use", "call_function", "tool"})
+_JSON_BODY_TOOL_WRAPPERS = _GENERIC_TOOL_WRAPPERS | {"call"}
 _DISPATCHER_FIELDS = frozenset({"action", "name", "function"})
 _GUI_ACTIONS = frozenset({"click", "left_click", "right_click", "double_click", "type", "scroll"})
 _READ_TOOL_PREFIXES = ("get_", "find_", "list_", "search_", "lookup_")
@@ -642,7 +643,17 @@ def parse_tool_calls(text: str, allowed: set[str]) -> tuple[str | None, list[dic
         for a, b in reversed(spans):
             residue = residue[:a] + residue[b:]
         if residue.strip():
-            return _clean_content(text) or None, []
+            if spans or name not in _JSON_BODY_TOOL_WRAPPERS:
+                return _clean_content(text) or None, []
+            try:
+                wrapper = json.loads(residue)
+            except json.JSONDecodeError:
+                return _clean_content(text) or None, []
+            if (not isinstance(wrapper, dict) or set(wrapper) != {"name", "arguments"}
+                    or not isinstance(wrapper["name"], str) or wrapper["name"] not in allowed
+                    or not isinstance(wrapper["arguments"], dict)):
+                return _clean_content(text) or None, []
+            name, args = wrapper["name"], wrapper["arguments"]
         if (name == "call" and set(args) == {"name", "arguments"}
                 and isinstance(args["name"], str) and args["name"] in allowed
                 and isinstance(args["arguments"], dict)):

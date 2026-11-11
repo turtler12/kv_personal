@@ -221,6 +221,38 @@ def test_declared_tool_call_wrapper_is_normalized() -> None:
     assert json.loads(calls[0]["function"]["arguments"]) == {"id": "A"}
 
 
+def test_generic_wrapper_json_body_is_strictly_normalized() -> None:
+    text = '<tool_call><function=call_function> {"name":"get_reservation_details",' \
+           '"arguments":{"reservation_id":"3RK2T9"}} </function></tool_call>'
+    content, calls = service.parse_tool_calls(text, {"get_reservation_details"})
+    assert content is None
+    assert calls[0]["function"]["name"] == "get_reservation_details"
+    assert json.loads(calls[0]["function"]["arguments"]) == {"reservation_id": "3RK2T9"}
+
+
+@pytest.mark.parametrize("body", [
+    '{"name":"lookup","arguments":{"id":"A"},"extra":true}',
+    '{"name":"unknown","arguments":{"id":"A"}}',
+    '{"name":"lookup","arguments":',
+    '{"name":"lookup","arguments":"not an object"}',
+    '{"name":"lookup","arguments":{"id":"A"}} trailing',
+])
+def test_generic_wrapper_json_body_rejects_non_exact_inputs(body: str) -> None:
+    text = f"<tool_call><function=call_function>{body}</function></tool_call>"
+    assert service.parse_tool_calls(text, {"lookup"}) == (text, [])
+
+
+def test_json_body_repair_preserves_parameter_and_non_wrapper_input_behavior() -> None:
+    parameter_text = "<tool_call><function=call><parameter=name>lookup</parameter>" \
+                     '<parameter=arguments>{"id":"A"}</parameter></function></tool_call>'
+    _, calls = service.parse_tool_calls(parameter_text, {"lookup"})
+    assert calls[0]["function"]["name"] == "lookup"
+    assert json.loads(calls[0]["function"]["arguments"]) == {"id": "A"}
+
+    input_text = '<tool_call><function=lookup>{"id":"A"}</function></tool_call>'
+    assert service.parse_tool_calls(input_text, {"lookup"}) == (input_text, [])
+
+
 def test_opt_in_generic_tool_wrapper_is_normalized(monkeypatch) -> None:
     monkeypatch.setenv("KVT_GENERIC_TOOL_WRAPPERS", "1")
     text = "<tool_call><function=computer_use><parameter=action>get_user_details</parameter>" \
