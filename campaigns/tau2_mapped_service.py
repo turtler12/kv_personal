@@ -285,6 +285,18 @@ def repeat_response_repair_attempts(value: str | None = None) -> int:
     return attempts
 
 
+def profile_field_repair_attempts(value: str | None = None) -> int:
+    """Return the configured bounded count of internal profile-field retries."""
+    raw = os.environ.get("KVT_PROFILE_FIELD_REPAIR_ATTEMPTS", "0") if value is None else value
+    try:
+        attempts = int(raw)
+    except (TypeError, ValueError) as exc:
+        raise RuntimeError("KVT_PROFILE_FIELD_REPAIR_ATTEMPTS must be an integer in [0, 3]") from exc
+    if str(attempts) != raw or not 0 <= attempts <= _MAX_TOOL_REPAIR_ATTEMPTS:
+        raise RuntimeError("KVT_PROFILE_FIELD_REPAIR_ATTEMPTS must be an integer in [0, 3]")
+    return attempts
+
+
 def promised_tool_repair_attempts(value: str | None = None) -> int:
     """Return the configured bounded count of internal promised-tool retries."""
     raw = os.environ.get("KVT_PROMISED_TOOL_REPAIR_ATTEMPTS", "0") if value is None else value
@@ -312,6 +324,14 @@ _LABELED_IDENTIFIER_RE = re.compile(
 )
 _STANDALONE_IDENTIFIER_RE = re.compile(r"(?<![\w.-])(?:\d{5,}|(?=[A-Za-z0-9-]{6,}\b)(?=[A-Za-z0-9-]*\d)[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+)(?![\w.-])")
 _READ_TOOL_PREFIXES = ("get_", "find_", "list_", "search_", "lookup_")
+_DOB_LABEL = r"(?:date\s+of\s+birth|dob)"
+_DOB_ABSENCE_RE = re.compile(
+    rf"(?:\b(?:profile|account|record)\b[^.!?]{{0,80}}\b(?:does\s+not|doesn't|doesnt|did\s+not|didn't)\b"
+    rf"[^.!?]{{0,40}}\b(?:include|contain|list|show|have)\b[^.!?]{{0,30}}\b{_DOB_LABEL}\b|"
+    rf"\b{_DOB_LABEL}\b[^.!?]{{0,50}}\b(?:is\s+)?(?:missing|not\s+(?:included|provided|listed|available|shown|on\s+file))\b|"
+    rf"\b(?:cannot|can't|do\s+not|don't)\s+(?:find|see|locate)\b[^.!?]{{0,50}}\b{_DOB_LABEL}\b)",
+    re.IGNORECASE,
+)
 
 
 def _promised_identifiers(text: str) -> set[str]:
@@ -345,6 +365,62 @@ def promised_tool_repair_messages(messages: Sequence[Mapping[str, Any]], allowed
                   f"Declared read-like tools: {declared}.")
     content = str(out[-1].get("content", ""))
     out[-1]["content"] = f"{content}{_TOOL_GUARD_DELIMITER}{correction}"
+    return out
+
+
+def missing_profile_field_draft(content: str | None, calls: Sequence[Mapping[str, Any]],
+                                messages: Sequence[Mapping[str, Any]]) -> tuple[str, str] | None:
+    """Return a contradicted profile field and its exact latest tool value."""
+    if calls or not isinstance(content, str):
+        return None
+    if not _DOB_ABSENCE_RE.search(content):
+        return None
+    latest_result = None
+    for index, message in enumerate(messages):
+        if message.get("role") != "assistant":
+            continue
+        tool_calls = message.get("tool_calls")
+        if not isinstance(tool_calls, list):
+            continue
+        results = []
+        for following in messages[index + 1:]:
+            if following.get("role") != "tool":
+                break
+            results.append(following.get("content"))
+        for call, result in zip(tool_calls, results, strict=False):
+            if call.get("function", {}).get("name") == "get_user_details":
+                latest_result = result
+    if not isinstance(latest_result, str):
+        return None
+    try:
+        profile = json.loads(latest_result)
+    except (json.JSONDecodeError, TypeError):
+        return None
+    dob = profile.get("dob") if isinstance(profile, dict) else None
+    return ("dob", dob) if isinstance(dob, str) and dob.strip() else None
+
+
+def profile_field_repair_messages(messages: Sequence[Mapping[str, Any]], field: str, value: str) -> list[dict[str, Any]]:
+    """Copy history and attach an exact profile-value correction to the latest tool result."""
+    out = copy.deepcopy(list(messages))
+    latest_tool = None
+    for message in reversed(out):
+        if message.get("role") != "tool" or not isinstance(message.get("content"), str):
+            continue
+        raw_content = message["content"].split(_TOOL_GUARD_DELIMITER, 1)[0]
+        try:
+            result = json.loads(raw_content)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(result, dict) and result.get(field) == value:
+            latest_tool = message
+            break
+    if latest_tool is None:
+        raise RuntimeError(f"profile correction lost exact {field} tool result")
+    correction = (f"Profile-field correction: the latest get_user_details result contains exact {field} value "
+                  f"{json.dumps(value)}. Use that value; do not claim {field} is absent or ask the user for it.")
+    content = str(latest_tool.get("content", ""))
+    latest_tool["content"] = f"{content}{_TOOL_GUARD_DELIMITER}{correction}"
     return out
 
 
@@ -1475,6 +1551,7 @@ class Runtime:
         remaining_repairs = tool_repair_attempts()
         remaining_repeat_repairs = repeat_tool_repair_attempts()
         remaining_response_repairs = repeat_response_repair_attempts()
+        remaining_profile_field_repairs = profile_field_repair_attempts()
         remaining_promised_repairs = promised_tool_repair_attempts()
         previous_resolved = latest_resolved_tool_call(request["messages"])
         previous_response = latest_assistant_response(request["messages"])
@@ -1508,6 +1585,11 @@ class Runtime:
             if repeated and remaining_repeat_repairs:
                 messages = repeat_repair_messages(messages, repeated, allowed)
                 remaining_repeat_repairs -= 1
+                continue
+            missing_profile_field = missing_profile_field_draft(content, calls, request["messages"])
+            if remaining_profile_field_repairs and missing_profile_field is not None:
+                messages = profile_field_repair_messages(messages, *missing_profile_field)
+                remaining_profile_field_repairs -= 1
                 continue
             if (remaining_response_repairs and previous_response is not None and not calls and content is not None
                     and content == previous_response):

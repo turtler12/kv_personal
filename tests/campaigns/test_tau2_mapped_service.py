@@ -1448,6 +1448,122 @@ def resolved_request(arguments: dict | None = None) -> dict:
     )
 
 
+def user_details_request(result: str = '{"name":"Ada","dob":"1990-04-05"}') -> dict:
+    return request(
+        messages=[
+            {"role": "user", "content": "Please check my profile."},
+            {"role": "assistant", "content": None, "tool_calls": [{
+                "id": "call_1", "type": "function",
+                "function": {"name": "get_user_details", "arguments": '{"user_id":"123"}'},
+            }]},
+            {"role": "tool", "tool_call_id": "call_1", "content": result},
+        ],
+        tools=[tool("get_user_details")],
+    )
+
+
+@pytest.mark.parametrize("draft", [
+    "Your profile does not include a date of birth. Please provide it.",
+    "I can't see a DOB on your account. Could you share your date of birth?",
+])
+def test_missing_profile_field_draft_detects_dob_absence_and_paraphrase(draft) -> None:
+    assert service.missing_profile_field_draft(draft, [], user_details_request()["messages"]) == (
+        "dob", "1990-04-05")
+
+
+@pytest.mark.parametrize(("draft", "calls", "result"), [
+    ("Your profile does not include a date of birth.", [], '{"name":"Ada"}'),
+    ("Your profile does not include a date of birth.", [], "{broken"),
+    ("Your profile does not include a date of birth.", [{"function": {"name": "lookup"}}],
+     '{"dob":"1990-04-05"}'),
+    ("Your profile includes a date of birth.", [], '{"dob":"1990-04-05"}'),
+])
+def test_missing_profile_field_draft_rejects_no_field_malformed_calls_and_nonmatching_claim(
+        draft, calls, result) -> None:
+    assert service.missing_profile_field_draft(draft, calls, user_details_request(result)["messages"]) is None
+
+
+def test_profile_field_repair_messages_use_exact_value_and_preserve_inputs() -> None:
+    messages = service.validate_request(user_details_request())["messages"]
+    original = copy.deepcopy(messages)
+    repaired = service.profile_field_repair_messages(messages, "dob", "1990-04-05")
+    assert messages == original
+    assert repaired[:-1] == original[:-1]
+    assert repaired[-1]["content"].startswith('{"name":"Ada","dob":"1990-04-05"}\n\n---\n')
+    assert 'exact dob value "1990-04-05"' in repaired[-1]["content"]
+
+
+def test_profile_field_repair_is_disabled_by_default(monkeypatch) -> None:
+    monkeypatch.delenv("KVT_PROFILE_FIELD_REPAIR_ATTEMPTS", raising=False)
+    generated = []
+
+    def generate(_req, _ids):
+        generated.append(True)
+        return service.Generation("The profile does not include DOB. Please provide your DOB.", 2, 1)
+
+    response = service.Runtime(Tokenizer(), generate).complete(service.validate_request(user_details_request()))
+    assert len(generated) == 1
+    assert response["choices"][0]["message"]["content"] == (
+        "The profile does not include DOB. Please provide your DOB.")
+
+
+def test_profile_field_repair_retries_before_repeat_handling_and_aggregates_usage(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_PROFILE_FIELD_REPAIR_ATTEMPTS", "1")
+    monkeypatch.setenv("KVT_REPEAT_RESPONSE_REPAIR_ATTEMPTS", "1")
+
+    class RecordingTokenizer(Tokenizer):
+        def __init__(self):
+            super().__init__()
+            self.messages = []
+
+        def apply_chat_template(self, messages, **kwargs):
+            if kwargs["add_generation_prompt"]:
+                self.messages.append(copy.deepcopy(messages))
+            return super().apply_chat_template(messages, **kwargs)
+
+    tokenizer = RecordingTokenizer()
+    outputs = iter([
+        service.Generation("The profile does not include DOB. Please provide your DOB.", 5, 2),
+        service.Generation("Your date of birth is 1990-04-05.", 7, 3),
+    ])
+    validated = service.validate_request(user_details_request())
+    original = copy.deepcopy(validated)
+    response = service.Runtime(tokenizer, lambda _req, _ids: next(outputs)).complete(validated)
+
+    assert validated == original
+    assert len(tokenizer.messages) == 2
+    assert tokenizer.messages[0] == original["messages"]
+    assert tokenizer.messages[1][:-1] == original["messages"][:-1]
+    assert 'exact dob value "1990-04-05"' in tokenizer.messages[1][-1]["content"]
+    assert response["choices"][0]["message"]["content"] == "Your date of birth is 1990-04-05."
+    assert response["usage"] == {"prompt_tokens": 12, "completion_tokens": 5, "total_tokens": 17}
+
+
+def test_profile_field_repair_exhaustion_returns_final_draft_and_aggregates_usage(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_PROFILE_FIELD_REPAIR_ATTEMPTS", "2")
+    outputs = iter([
+        service.Generation("The profile does not include DOB. Please provide your DOB.", 2, 1),
+        service.Generation("I cannot see the date of birth. Please share your DOB.", 3, 2),
+        service.Generation("DOB is not available. Please provide your date of birth.", 4, 3),
+    ])
+    response = service.Runtime(Tokenizer(), lambda _req, _ids: next(outputs)).complete(
+        service.validate_request(user_details_request()))
+    assert response["choices"][0]["message"]["content"] == (
+        "DOB is not available. Please provide your date of birth.")
+    assert response["usage"] == {"prompt_tokens": 9, "completion_tokens": 6, "total_tokens": 15}
+
+
+@pytest.mark.parametrize("value", ["-1", "4", "1.0", " 1", "01", "many"])
+def test_profile_field_repair_attempt_validation_rejects_invalid_values(value) -> None:
+    with pytest.raises(RuntimeError, match=r"integer in \[0, 3\]"):
+        service.profile_field_repair_attempts(value)
+
+
+@pytest.mark.parametrize(("value", "expected"), [("0", 0), ("1", 1), ("3", 3)])
+def test_profile_field_repair_attempt_validation_accepts_bounded_integers(value, expected) -> None:
+    assert service.profile_field_repair_attempts(value) == expected
+
+
 def repeated_response_request(previous: str = "What is the order ID?") -> dict:
     return request(
         messages=[
