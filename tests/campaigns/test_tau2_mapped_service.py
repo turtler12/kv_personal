@@ -331,6 +331,76 @@ def test_tool_parser_preserves_native_style_content_after_call() -> None:
     assert calls[0]["function"]["name"] == "lookup"
 
 
+def test_official_function_calls_format_is_parsed_with_surrounding_content() -> None:
+    text = 'Checking. <function_calls><invoke name="get_reservation_details">' \
+           '<parameter name="reservation_id">3RK2T9</parameter></invoke></function_calls> Done.'
+    content, calls = service.parse_tool_calls(text, {"get_reservation_details"})
+    assert content == "Checking.\nDone."
+    assert calls[0]["function"]["name"] == "get_reservation_details"
+    assert json.loads(calls[0]["function"]["arguments"]) == {"reservation_id": "3RK2T9"}
+
+
+def test_official_function_calls_format_parses_multiple_parameters_and_json_array() -> None:
+    text = '<function_calls><invoke name="update_reservation_passengers">' \
+           '<parameter name="reservation_id">3RK2T9</parameter>' \
+           '<parameter name="passengers">[{"first_name":"Ada","last_name":"Lovelace"}]</parameter>' \
+           '</invoke></function_calls>'
+    content, calls = service.parse_tool_calls(text, {"update_reservation_passengers"})
+    assert content is None
+    assert calls[0]["function"]["name"] == "update_reservation_passengers"
+    assert json.loads(calls[0]["function"]["arguments"]) == {
+        "reservation_id": "3RK2T9",
+        "passengers": [{"first_name": "Ada", "last_name": "Lovelace"}],
+    }
+
+
+@pytest.mark.parametrize("text", [
+    '<function_calls><invoke name="unknown"><parameter name="id">A</parameter></invoke></function_calls>',
+    '<function_calls><invoke name="lookup"><parameter name="id">A</parameter>'
+    '<parameter name="id">B</parameter></invoke></function_calls>',
+    '<function_calls><invoke name="lookup"><parameter name="id">A</invoke></function_calls>',
+    '<function_calls><invoke name="lookup"><parameter name="id">A</parameter>'
+    '<extra/></invoke></function_calls>',
+    '<function_calls><invoke name="lookup"><parameter name="id" extra="x">A</parameter>'
+    '</invoke></function_calls>',
+    '<function_calls><invoke name="lookup"><parameter name="id"><extra/></parameter>'
+    '</invoke></function_calls>',
+    '<function_calls><invoke name="lookup"><parameter name="id">A</parameter></invoke> trailing'
+    '</function_calls>',
+    '<function_calls><invoke name="lookup"><parameter name="id">A</parameter></invoke>'
+    '</function_calls></function_calls>',
+])
+def test_official_function_calls_format_rejects_non_exact_blocks(text: str) -> None:
+    assert service.parse_tool_calls(text, {"lookup"}) == (text, [])
+
+
+def test_official_function_calls_support_does_not_change_existing_parser_behavior() -> None:
+    text = "before <tool_call><function=lookup><parameter=id>2</parameter></function></tool_call> after"
+    content, calls = service.parse_tool_calls(text, {"lookup"})
+    assert content == "before\nafter"
+    assert json.loads(calls[0]["function"]["arguments"]) == {"id": 2}
+
+
+def test_runtime_returns_official_function_calls_format_as_declared_tool_call() -> None:
+    generated = service.Generation(
+        'I will check. <function_calls><invoke name="get_reservation_details">'
+        '<parameter name="reservation_id">3RK2T9</parameter></invoke></function_calls>',
+        prompt_tokens=4,
+        completion_tokens=3,
+    )
+    requested = service.validate_request(request(
+        tools=[reservation_tool()],
+        tool_choice="required",
+    ))
+    response = service.Runtime(Tokenizer(), lambda _req, _ids: generated).complete(requested)
+    message = response["choices"][0]["message"]
+    assert message["content"] == "I will check."
+    assert message["tool_calls"][0]["function"]["name"] == "get_reservation_details"
+    assert json.loads(message["tool_calls"][0]["function"]["arguments"]) == {
+        "reservation_id": "3RK2T9",
+    }
+
+
 def flight_tool() -> dict:
     return {"type": "function", "function": {"name": "search_direct_flight",
             "description": "Search direct flights", "parameters": {"type": "object", "properties": {

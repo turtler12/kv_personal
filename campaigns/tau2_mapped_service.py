@@ -660,6 +660,9 @@ def mapped_prefix_ids(ids: tuple[int, ...]) -> tuple[int, ...]:
 
 _TOOL_RE = re.compile(r"<tool_call>\s*<function=([^>\s]+)>\s*(.*?)</function>\s*</tool_call>", re.DOTALL)
 _PARAM_RE = re.compile(r"<parameter=([^>\s]+)>\s*(.*?)\s*</parameter>", re.DOTALL)
+_FUNCTION_CALLS_RE = re.compile(r"<function_calls>(.*?)</function_calls>", re.DOTALL)
+_INVOKE_RE = re.compile(r'\s*<invoke name="([^"<>]+)">(.*?)</invoke>\s*', re.DOTALL)
+_NAMED_PARAM_RE = re.compile(r'<parameter name="([^"<>]+)">(.*?)</parameter>', re.DOTALL)
 _GENERIC_TOOL_WRAPPERS = frozenset({"computer_use", "call_function", "tool"})
 _JSON_BODY_TOOL_WRAPPERS = _GENERIC_TOOL_WRAPPERS | {"call"}
 _DISPATCHER_FIELDS = frozenset({"action", "name", "function"})
@@ -699,7 +702,37 @@ def normalize_generic_tool_wrapper(name: str, args: dict[str, Any], allowed: set
 def parse_tool_calls(text: str, allowed: set[str]) -> tuple[str | None, list[dict[str, Any]]]:
     matches = list(_TOOL_RE.finditer(text))
     if not matches:
-        return _clean_content(text) or None, []
+        alternate_matches = list(_FUNCTION_CALLS_RE.finditer(text))
+        if (len(alternate_matches) != 1 or text.count("<function_calls>") != 1
+                or text.count("</function_calls>") != 1):
+            return _clean_content(text) or None, []
+        alternate = alternate_matches[0]
+        invoke = _INVOKE_RE.fullmatch(alternate.group(1))
+        if invoke is None or invoke.group(1) not in allowed:
+            return _clean_content(text) or None, []
+        name, body = invoke.groups()
+        args: dict[str, Any] = {}
+        spans = []
+        for param in _NAMED_PARAM_RE.finditer(body):
+            key, raw = param.group(1), param.group(2).strip()
+            if key in args or "<" in raw or ">" in raw:
+                return _clean_content(text) or None, []
+            try:
+                args[key] = json.loads(raw)
+            except json.JSONDecodeError:
+                args[key] = raw
+            spans.append(param.span())
+        residue = body
+        for a, b in reversed(spans):
+            residue = residue[:a] + residue[b:]
+        if residue.strip():
+            return _clean_content(text) or None, []
+        content_parts = [part for raw in (text[:alternate.start()], text[alternate.end():])
+                         if (part := _clean_content(raw))]
+        call = {"id": f"call_{uuid.uuid4().hex[:24]}", "type": "function",
+                "function": {"name": name, "arguments": json.dumps(
+                    args, ensure_ascii=False, separators=(",", ":"))}}
+        return "\n".join(content_parts) or None, [call]
     suffix = text[matches[-1].end():].strip()
     calls = []
     for match in matches:
