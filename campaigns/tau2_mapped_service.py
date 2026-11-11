@@ -807,6 +807,14 @@ _NARRATED_AVAILABLE_FLIGHT_RE = re.compile(
     r"([A-Z][a-z]+\s+\d{1,2}(?:,?\s+\d{4})?|\d{4}-\d{2}-\d{2})\b",
     re.IGNORECASE,
 )
+_NARRATED_ARROW_ROUTE_RE = re.compile(
+    r"(?<![A-Za-z])([A-Z]{3})\s*(?:→|->)\s*([A-Z]{3})(?![A-Za-z])",
+)
+_NARRATED_ARROW_RE = re.compile(r"→|->")
+_NARRATED_EXACT_DATE_RE = re.compile(
+    r"\b(\d{4}-\d{2}-\d{2}|[A-Z][a-z]+\s+\d{1,2})(?:st|nd|rd|th)?"
+    r"(?:,?\s+(\d{4}))?\b",
+)
 _CONFIRMED_FLIGHT_RE = re.compile(
     r"\b(?:confirm|select|choose|book|proceed with)\b.{0,32}\b([A-Z]{2,}\d+)\b",
     re.IGNORECASE,
@@ -1089,6 +1097,33 @@ def _narrated_history_reservation(content: str, messages: Sequence[Mapping[str, 
     return unused[0] if used else None
 
 
+def _narrated_arrow_direct_flight(
+    content: str, messages: Sequence[Mapping[str, Any]],
+) -> tuple[str, str, str] | None:
+    """Return one exact arrow route and unambiguous policy-grounded date, else none."""
+    if _ONE_STOP_INTENT_RE.search(content) is not None:
+        return None
+    arrows = list(_NARRATED_ARROW_RE.finditer(content))
+    routes = list(_NARRATED_ARROW_ROUTE_RE.finditer(content))
+    if len(arrows) != 1 or len(routes) != 1:
+        return None
+    route = routes[0]
+    if not (route.start() <= arrows[0].start() < route.end()):
+        return None
+
+    dates: set[str] = set()
+    for match in _NARRATED_EXACT_DATE_RE.finditer(content):
+        value = match.group(1)
+        if match.group(2) is not None:
+            value = f"{value} {match.group(2)}"
+        date = _flight_date(value, messages)
+        if date is not None:
+            dates.add(date)
+    if len(dates) != 1:
+        return None
+    return route.group(1), route.group(2), next(iter(dates))
+
+
 def _exact_reservation_flight_routes(messages: Sequence[Mapping[str, Any]]) -> set[tuple[str, str, str]]:
     """Extract exact flight-number routes only from paired reservation tool results."""
     routes: set[tuple[str, str, str]] = set()
@@ -1268,6 +1303,15 @@ def normalize_narrated_read_call(
         if history_reservation is not None:
             candidates.add(("get_reservation_details", (("reservation_id", history_reservation),)))
     if "search_direct_flight" in declared:
+        if not calls:
+            arrow_flight = _narrated_arrow_direct_flight(content, messages)
+            if arrow_flight is not None:
+                origin, destination, date = arrow_flight
+                candidates.add(("search_direct_flight", (
+                    ("origin", origin),
+                    ("destination", destination),
+                    ("date", date),
+                )))
         for match in _NARRATED_DIRECT_FLIGHT_RE.finditer(content):
             date = _flight_date(match.group(3), messages)
             if date is not None:

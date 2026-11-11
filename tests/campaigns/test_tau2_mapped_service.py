@@ -792,6 +792,60 @@ def test_narrated_read_synthesizes_one_complete_declared_call_without_mutation(
     assert (messages, tools) == original
 
 
+@pytest.mark.parametrize("arrow", ["→", "->"])
+def test_narrated_read_synthesizes_task15_arrow_route_without_mutation(arrow) -> None:
+    calls: list[dict] = []
+    content = (
+        "Let me check the available flights for both routes on May 24th... "
+        f"First, let's look at **ATL {arrow} PHL** on May 24th:"
+    )
+    messages = [{"role": "system", "content": "Current time: 2024-05-15T12:00:00Z"}]
+    tools = [flight_tool()]
+    original = copy.deepcopy((calls, messages, tools))
+
+    normalized = service.normalize_narrated_read_call(
+        calls, content, messages, tools, enabled=True)
+
+    assert normalized is not calls
+    assert len(normalized) == 1
+    assert normalized[0]["function"]["name"] == "search_direct_flight"
+    assert json.loads(normalized[0]["function"]["arguments"]) == {
+        "origin": "ATL", "destination": "PHL", "date": "2024-05-24",
+    }
+    assert (calls, messages, tools) == original
+
+
+@pytest.mark.parametrize("content", [
+    "First ATL → PHL on May 24th, then ATL → BWI on May 24th.",
+    "First ATL → PHL on May 24th, but May 25th also works.",
+    "First, let's look at Atlanta → Philadelphia on May 24th.",
+    "First, let's look at ATLA → PHL on May 24th.",
+    "First, let's look at ATL → PHL on May 24th for a one-stop flight.",
+])
+def test_narrated_read_task15_arrow_route_fails_closed(content) -> None:
+    calls: list[dict] = []
+    messages = [{"role": "system", "content": "Current time: 2024-05-15T12:00:00Z"}]
+
+    assert service.normalize_narrated_read_call(
+        calls, content, messages, [flight_tool()], enabled=True) is calls
+
+
+def test_narrated_read_task15_arrow_route_requires_empty_calls_and_exact_schema() -> None:
+    content = "First, let's look at ATL → PHL on May 24th."
+    messages = [{"role": "system", "content": "Current time: 2024-05-15T12:00:00Z"}]
+    calls = [raw_call("web_search", {"query": "ATL PHL"})]
+    malformed_tool = schema_tool({
+        "origin": {"type": "string"}, "destination": {"type": "string"},
+        "date": {"type": "string"},
+    }, "search_direct_flight")
+
+    assert service.normalize_narrated_read_call(
+        calls, content, messages, [flight_tool()], enabled=True) is calls
+    empty_calls: list[dict] = []
+    assert service.normalize_narrated_read_call(
+        empty_calls, content, messages, [malformed_tool], enabled=True) is empty_calls
+
+
 def test_narrated_read_grounds_one_named_id_in_latest_user_reservations_without_mutation() -> None:
     messages = user_reservation_messages()
     tools = [reservation_tool()]
@@ -2456,6 +2510,37 @@ def test_runtime_wires_opt_in_narrated_read_repair_before_call_checks(
     assert generations == 1
     assert call["function"]["name"] == expected_name
     assert json.loads(call["function"]["arguments"]) == expected_arguments
+    assert requested == original
+
+
+def test_runtime_repairs_task15_arrow_route_without_retry(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_NARRATED_READ_CALL_REPAIR", "1")
+    monkeypatch.setenv("KVT_TOOL_REPAIR_ATTEMPTS", "1")
+    generated = service.Generation(
+        "Let me check the available flights for both routes on May 24th... "
+        "First, let's look at **ATL → PHL** on May 24th:", 5, 7)
+    requested = service.validate_request(request(
+        messages=[
+            {"role": "system", "content": "Current time: 2024-05-15T12:00:00Z"},
+            {"role": "user", "content": "Please compare the available direct routes."},
+        ],
+        tools=[flight_tool()], tool_choice="required"))
+    original = copy.deepcopy(requested)
+    generations = 0
+
+    def generate(_req, _ids):
+        nonlocal generations
+        generations += 1
+        return generated
+
+    response = service.Runtime(Tokenizer(), generate).complete(requested)
+
+    call = response["choices"][0]["message"]["tool_calls"][0]
+    assert generations == 1
+    assert call["function"]["name"] == "search_direct_flight"
+    assert json.loads(call["function"]["arguments"]) == {
+        "origin": "ATL", "destination": "PHL", "date": "2024-05-24",
+    }
     assert requested == original
 
 
