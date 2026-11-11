@@ -3,7 +3,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: kvt-qwen3-1p7b-to-8b:2026-11-08
+    image: onetriangle/qwen3-1p7b-to-8b-prefill:2026-11-12
     restart: unless-stopped
     environment:
       MAPPER_URL: ${MAPPER_URL:-}
@@ -13,6 +13,7 @@ services:
       CUDA_VISIBLE_DEVICES: "0"
     volumes:
       - ${MAPPER_DIR:-./models}:/models:ro
+      - mapper-cache:/cache/mapper
       - ${HF_CACHE_DIR:-hf-cache}:/cache/huggingface
     expose:
       - "8000"
@@ -46,3 +47,4 @@ services:
 
 volumes:
   hf-cache:
+  mapper-cache:

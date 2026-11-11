@@ -1,7 +1,8 @@
 {
   "schema_version": 1,
-  "package_name": "Qwen3-1p7B-to-8B-Prefill-Customer-Package-2026-11-08",
-  "created_date": "2026-11-08",
+  "package_name": "OneTriangle-Qwen3-1p7B-to-8B-Public-Docker-2026-11-12",
+  "created_date": "2026-11-11",
+  "launch_date": "2026-11-12",
   "runtime": {
     "source_git_commit": "3efa8e6e561f6ac46dfb9d01f139007d8df6c4c6",
     "snapshot_path": "kvt",
@@ -21,7 +22,8 @@
     "filename": "G2n8sup1k.safetensors",
     "mount_path": "/models/G2n8sup1k.safetensors",
     "file_sha256": "9cb42f6e83a5804c8e33966d579ffcd41b9ad4ab82df7f1d8efc5a5179e4fab6",
-    "semantic_digest": "b77057a5a59c88db85b6858d0fd77fdea9fcf667b292248e63742399beaa215a"
+    "semantic_digest": "b77057a5a59c88db85b6858d0fd77fdea9fcf667b292248e63742399beaa215a",
+    "public_url": "https://huggingface.co/turtler12/onetriangle-qwen3-1.7b-to-8b-prefill-mapper/resolve/main/G2n8sup1k.safetensors"
   },
   "environment": {
     "cuda_image": "nvidia/cuda:12.8.1-cudnn-runtime-ubuntu24.04",
@@ -42,7 +44,11 @@
   "primary_files": [
     "Dockerfile",
     "docker-compose.yml",
+    "start.sh",
+    "stop.sh",
+    "README.md",
     ".env.example",
+    ".gitignore",
     ".dockerignore",
     "CUSTOMER_GUIDE.md",
     "QUICKSTART.md",

@@ -12,14 +12,15 @@ This directory contains the versioned Docker package for mapped prefill from `Qw
 
 ## Mapper artifact
 
-The mapper is deliberately not committed to normal Git history because it is approximately 2.3 GiB and exceeds GitHub's regular-file limits.
+The mapper remains outside normal Git history because it is approximately 2.3 GiB and exceeds GitHub's regular-file limits. It is now published as a separate public Hugging Face artifact and downloaded automatically by `start.sh`.
 
 - Filename: `G2n8sup1k.safetensors`
 - SHA-256: `9cb42f6e83a5804c8e33966d579ffcd41b9ad4ab82df7f1d8efc5a5179e4fab6`
 - Semantic digest: `b77057a5a59c88db85b6858d0fd77fdea9fcf667b292248e63742399beaa215a`
-- Internal R2 object: `onetriangle-research/lily_vm/_home/kvt_untracked_20261019/weights/G2n8sup1k.safetensors`
+- Public artifact: `turtler12/onetriangle-qwen3-1.7b-to-8b-prefill-mapper`
+- Internal R2 backup: `onetriangle-research/lily_vm/_home/kvt_untracked_20261019/weights/G2n8sup1k.safetensors`
 
-Deliver the mapper separately or provide a short-lived HTTPS `MAPPER_URL`. The runtime verifies the exact file SHA-256 before launch.
+The runtime downloads the public artifact automatically, then rejects it unless its exact file hash and embedded mapper metadata match.
 
 ## Why the complete customer ZIP is 2.3 GiB
 

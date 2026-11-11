@@ -5,6 +5,8 @@ MOUNTED_MAPPER_PATH=/models/G2n8sup1k.safetensors
 RUNTIME_MAPPER_PATH=/cache/mapper/G2n8sup1k.safetensors
 EXPECTED_FILE_SHA=9cb42f6e83a5804c8e33966d579ffcd41b9ad4ab82df7f1d8efc5a5179e4fab6
 SEMANTIC_DIGEST=b77057a5a59c88db85b6858d0fd77fdea9fcf667b292248e63742399beaa215a
+DEFAULT_MAPPER_URL=https://huggingface.co/turtler12/onetriangle-qwen3-1.7b-to-8b-prefill-mapper/resolve/main/G2n8sup1k.safetensors
+MAPPER_URL=${MAPPER_URL:-$DEFAULT_MAPPER_URL}
 
 sha256_file() {
   sha256sum "$1" | awk '{print $1}'
@@ -34,7 +36,7 @@ elif [ -n "${MAPPER_URL:-}" ]; then
   curl --fail --location --proto '=https' --tlsv1.2 --retry 3 --retry-all-errors \
     --output "$source_path" "$MAPPER_URL"
 else
-  echo "Mapper missing at $MOUNTED_MAPPER_PATH, no verified cached mapper exists, and MAPPER_URL is not set." >&2
+  echo "Mapper missing at $MOUNTED_MAPPER_PATH, no verified cached mapper exists, and no mapper URL is available." >&2
   exit 1
 fi
 

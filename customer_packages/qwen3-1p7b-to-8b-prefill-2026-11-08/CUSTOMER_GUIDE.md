@@ -30,15 +30,13 @@ The runtime accepts only the implemented OpenAI-compatible chat-completions subs
 
 ## Mapper delivery
 
-Preferred: mount a read-only controlled host directory through `MAPPER_DIR`, with the mapper named exactly `G2n8sup1k.safetensors`.
+The public launcher downloads the canonical mapper from the pinned Hugging Face artifact repository and verifies SHA-256 `9cb42f6e83a5804c8e33966d579ffcd41b9ad4ab82df7f1d8efc5a5179e4fab6` before use. The verified file is cached in the runtime mapper volume, so later launches do not download it again.
 
-Alternative: set `MAPPER_URL` to an HTTPS URL. The URL may be a short-lived signed URL. It is passed only to the runtime container. The downloaded file is verified before being moved into place.
-
-The mapper binary is not included in this package.
+For controlled or offline deployments, mount a read-only host directory through `MAPPER_DIR`, with the mapper named exactly `G2n8sup1k.safetensors`. A valid mounted mapper takes priority over the public URL. You may also override `MAPPER_URL` with another HTTPS location. Every path is subject to the same exact hash and embedded metadata checks.
 
 ## Model access and offline operation
 
-On first online launch, Transformers downloads the exact revisions pinned in `kvt/registry.py`. Set `HF_TOKEN` only when model access requires it. Treat the populated `.env` as a secret.
+On first public launch, Transformers downloads the exact revisions pinned in `kvt/registry.py`; the launcher also downloads and verifies the mapper. Set `HF_TOKEN` only when model access requires it. Treat the populated `.env` as a secret.
 
 For offline operation:
 
@@ -57,6 +55,7 @@ Set `API_KEY` to a high-entropy random value. nginx compares `Authorization` to 
 
 ## Operations
 
+- Start: `./start.sh`
 - Logs: `docker compose logs -f runtime api`
 - Health: `curl --fail http://localhost:${API_PORT:-8000}/health`
 - Restart: `docker compose restart`

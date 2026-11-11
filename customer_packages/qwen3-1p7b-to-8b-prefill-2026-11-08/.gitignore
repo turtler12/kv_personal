@@ -1,0 +1,5 @@
+.env
+models/
+hf-cache/
+*.log
+.DS_Store
