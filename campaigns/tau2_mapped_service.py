@@ -843,14 +843,22 @@ def normalize_promised_calculate_redirect(
         return calls
 
     schemas = _identifier_tool_schemas(tools)
-    if len(schemas) != 1:
-        return calls
-    target, field = schemas[0]
-    used = _used_tool_identifiers(messages, target, field)
-    labeled = _content_identifier_values(content, field)
-    if labeled:
+    direct_matches = [
+        (target, field, labeled)
+        for target, field in schemas
+        if (labeled := _content_identifier_values(content, field))
+    ]
+    if direct_matches:
+        if len(direct_matches) != 1:
+            return calls
+        target, field, labeled = direct_matches[0]
+        used = _used_tool_identifiers(messages, target, field)
         value = next((candidate for candidate in labeled if candidate not in used), None)
     else:
+        if len(schemas) != 1:
+            return calls
+        target, field = schemas[0]
+        used = _used_tool_identifiers(messages, target, field)
         foreign = _content_foreign_identifier_values(content, field)
         if foreign:
             related = _related_tool_result_identifier_values(messages, foreign, field)

@@ -442,6 +442,37 @@ def test_promised_calculate_redirect_uses_unique_content_label_without_mutation(
     assert (calls, tools, messages) == original
 
 
+def test_promised_calculate_redirect_selects_direct_label_among_distinct_identifier_tools() -> None:
+    calls = [raw_call("calculate", {"expression": "1 + 1"})]
+    tools = [
+        calculate_tool(),
+        identifier_tool("get_user_details", "user_id"),
+        identifier_tool("get_order_details", "order_id"),
+        identifier_tool("get_product_details", "product_id"),
+    ]
+    original = copy.deepcopy((calls, tools))
+    normalized = service.normalize_promised_calculate_redirect(
+        calls, "Let me check product_id: 8310926033 now.", [], tools, enabled=True)
+    assert normalized[0]["function"]["name"] == "get_product_details"
+    assert json.loads(normalized[0]["function"]["arguments"]) == {
+        "product_id": "8310926033",
+    }
+    assert (calls, tools) == original
+
+
+def test_promised_calculate_redirect_noops_when_distinct_fields_are_both_labeled() -> None:
+    calls = [raw_call("calculate", {"expression": "1 + 1"})]
+    tools = [
+        calculate_tool(),
+        identifier_tool("get_order_details", "order_id"),
+        identifier_tool("get_product_details", "product_id"),
+    ]
+    assert service.normalize_promised_calculate_redirect(
+        calls, "Let me check order_id: order_1 and product_id: product_1 now.", [], tools,
+        enabled=True,
+    ) is calls
+
+
 def test_promised_calculate_redirect_falls_back_to_exact_tool_result_key() -> None:
     messages = [{"role": "tool", "content": '{"order_id":"order_123","status":"pending"}'}]
     normalized = service.normalize_promised_calculate_redirect(
