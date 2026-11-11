@@ -823,6 +823,83 @@ def test_runtime_wires_account_handle_lookup(monkeypatch) -> None:
     assert json.loads(call["function"]["arguments"]) == {"user_id": "mei_kovacs_8020"}
 
 
+def exchange_order_tool() -> dict:
+    return schema_tool({
+        "order_id": {"type": "string"},
+        "item_ids": {"type": "array", "items": {"type": "string"}},
+        "new_item_ids": {"type": "array", "items": {"type": "string"}},
+        "payment_method_id": {"type": "string"},
+    }, "exchange_delivered_order_items")
+
+
+def confirmed_exchange_content() -> str:
+    return (
+        "I'll proceed with the exchange of just the desk lamp.\n\n"
+        "**Exchange Details:**\n"
+        "- Order: #W6390527\n"
+        "- Item 1: Desk Lamp (item_id: 83845078) → New: silver, low brightness, battery "
+        "(new_item_id: 7453605304)\n"
+        "- Payment Method: PayPal (paypal_7644869)\n\n"
+        "Price difference: $12.07"
+    )
+
+
+def test_confirmed_exchange_repair_emits_one_exact_write_call() -> None:
+    messages = [{"role": "user", "content": "Yes. Submit just the desk lamp exchange."}]
+    calls: list[dict] = []
+    normalized = service.normalize_confirmed_exchange(
+        calls, confirmed_exchange_content(), messages, [exchange_order_tool()], enabled=True)
+    assert calls == []
+    assert normalized[0]["function"]["name"] == "exchange_delivered_order_items"
+    assert json.loads(normalized[0]["function"]["arguments"]) == {
+        "order_id": "#W6390527",
+        "item_ids": ["83845078"],
+        "new_item_ids": ["7453605304"],
+        "payment_method_id": "paypal_7644869",
+    }
+
+
+@pytest.mark.parametrize("user,content", [
+    ("Do not submit it.", confirmed_exchange_content()),
+    ("Yes, proceed.", confirmed_exchange_content().replace("just the desk lamp", "the exchange")),
+    ("Yes, proceed.", confirmed_exchange_content().replace(
+        "Price difference: $12.07",
+        "- Item 2: Bottle (item_id: 8538875209) → New (new_item_id: 2439754078)\n"
+        "Price difference: $12.07")),
+])
+def test_confirmed_exchange_repair_conservative_noops(user: str, content: str) -> None:
+    calls: list[dict] = []
+    assert service.normalize_confirmed_exchange(
+        calls, content, [{"role": "user", "content": user}], [exchange_order_tool()], enabled=True,
+    ) is calls
+
+
+def test_runtime_wires_confirmed_exchange_and_expands_history_id_prefix(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_CONFIRMED_EXCHANGE_REPAIR", "1")
+    monkeypatch.setenv("KVT_HISTORY_ID_PREFIX_REPAIR", "1")
+    requested = request(tools=[exchange_order_tool()])
+    requested["messages"].extend([
+        {"role": "assistant", "content": "", "tool_calls": [
+            raw_call("get_order_details", {"order_id": "#W6390527"}),
+        ]},
+        {"role": "tool", "tool_call_id": "call_1",
+         "content": '{"items":[{"item_id":"8384507844"}]}'},
+    ])
+    requested["messages"].append({
+        "role": "user", "content": "Yes. Proceed with just the desk lamp exchange.",
+    })
+    generated = service.Generation(confirmed_exchange_content(), 2, 1)
+    response = service.Runtime(Tokenizer(), lambda _req, _ids: generated).complete(
+        service.validate_request(requested))
+    call = response["choices"][0]["message"]["tool_calls"][0]
+    assert json.loads(call["function"]["arguments"]) == {
+        "order_id": "#W6390527",
+        "item_ids": ["8384507844"],
+        "new_item_ids": ["7453605304"],
+        "payment_method_id": "paypal_7644869",
+    }
+
+
 def test_response_repeat_repair_directs_identifier_tool_use_without_mutation() -> None:
     messages = [
         {"role": "assistant", "content": "Please provide the order ID."},

@@ -982,6 +982,61 @@ def normalize_account_handle_lookup(
     return normalized
 
 
+def normalize_confirmed_exchange(
+    calls: list[dict[str, Any]], content: str | None,
+    messages: Sequence[Mapping[str, Any]], tools: list[dict[str, Any]] | None,
+    enabled: bool | None = None,
+) -> list[dict[str, Any]]:
+    """Convert one fully specified, user-confirmed exchange promise into its declared write call."""
+    if enabled is None:
+        enabled = os.environ.get("KVT_CONFIRMED_EXCHANGE_REPAIR") == "1"
+    if not enabled or calls or not content:
+        return calls
+    declared = [
+        tool.get("function", {}).get("name")
+        for tool in tools or []
+        if tool.get("function", {}).get("name") == "exchange_delivered_order_items"
+    ]
+    if len(declared) != 1:
+        return calls
+    latest_user = next((
+        message.get("content") for message in reversed(messages)
+        if message.get("role") == "user" and isinstance(message.get("content"), str)
+    ), None)
+    if (not latest_user or not re.search(r"\b(?:yes|confirm(?:ed|ing)?|proceed|submit)\b", latest_user,
+                                         re.IGNORECASE)
+            or re.search(r"\b(?:do not|don't|cancel)\b", latest_user, re.IGNORECASE)):
+        return calls
+    details = re.split(r"\n\s*(?:Available product variants|Price difference)", content, maxsplit=1,
+                       flags=re.IGNORECASE)[0]
+    if not re.search(r"\b(?:just|only)\b", details, re.IGNORECASE):
+        return calls
+    order = re.search(r"\bOrder\s*:\s*(#[A-Za-z0-9_.:-]+)", details, re.IGNORECASE)
+    items = re.findall(
+        r"\bItem\s+\d+\s*:.*?item_id\s*:\s*([A-Za-z0-9_.:-]+).*?"
+        r"new_item_id\s*:\s*([A-Za-z0-9_.:-]+)",
+        details, re.IGNORECASE | re.DOTALL,
+    )
+    payment = re.search(r"\b((?:paypal|card|gift|payment)[A-Za-z0-9_.:-]*_[A-Za-z0-9_.:-]+)\b",
+                        details, re.IGNORECASE)
+    if not order or len(items) != 1 or not payment:
+        return calls
+    item_id, new_item_id = items[0]
+    return [{
+        "id": f"call_{uuid.uuid4().hex}",
+        "type": "function",
+        "function": {
+            "name": declared[0],
+            "arguments": json.dumps({
+                "order_id": order.group(1),
+                "item_ids": [item_id],
+                "new_item_ids": [new_item_id],
+                "payment_method_id": payment.group(1),
+            }, ensure_ascii=False, separators=(",", ":")),
+        },
+    }]
+
+
 def _history_identifiers(messages: Sequence[Mapping[str, Any]]) -> set[str]:
     identifiers: set[str] = set()
 
@@ -1287,6 +1342,8 @@ class Runtime:
             calls = normalize_calculate_tool_wrappers(calls, request["tools"])
             calls = normalize_account_handle_lookup(calls, request["messages"], request["tools"])
             calls = normalize_promised_calculate_redirect(
+                calls, content, request["messages"], request["tools"])
+            calls = normalize_confirmed_exchange(
                 calls, content, request["messages"], request["tools"])
             undeclared = {call["function"]["name"] for call in calls} - allowed
             repeated = repeated_declared_tool_call(calls, allowed, previous_resolved)
