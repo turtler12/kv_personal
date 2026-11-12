@@ -239,6 +239,28 @@ def test_mapped_prefix_later_user_never_renders_userless_history() -> None:
     assert service.render_mapped_prefix(tok, messages, tools, full) == (1, 10, 20, 30)
 
 
+def test_mapped_prefix_two_user_turns_keeps_both_exchanges_native(monkeypatch) -> None:
+    monkeypatch.setenv("KVT_NATIVE_TAIL_USER_TURNS", "2")
+    tok = BoundaryTokenizer()
+    messages = _boundary_messages([
+        {"role": "system", "content": "policy"},
+        {"role": "user", "content": "first"},
+        {"role": "assistant", "content": "prior answer"},
+        {"role": "user", "content": "latest"},
+    ])
+    tools = service.normalize_tools([tool()])
+    full = service.render_prompt(tok, messages, tools)
+
+    assert service.render_mapped_prefix(tok, messages, tools, full) == (1, 10)
+    assert full[2:] == (20, 30, 40, 99)
+
+
+@pytest.mark.parametrize("value", ["0", "5", "bad"])
+def test_native_tail_user_turns_rejects_invalid_values(value: str) -> None:
+    with pytest.raises(RuntimeError, match=r"integer in \[1, 4\]"):
+        service.native_tail_user_turns(value)
+
+
 def test_mapped_prefix_tool_result_keeps_call_and_all_results_native() -> None:
     tok = BoundaryTokenizer()
     messages = _boundary_messages([

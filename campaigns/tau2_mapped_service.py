@@ -203,7 +203,18 @@ def render_prompt(tokenizer: Any, messages: Sequence[Mapping[str, Any]],
     return _render_template_ids(tokenizer, messages, tools, add_generation_prompt=True)
 
 
-def _native_tail_message_index(messages: Sequence[Mapping[str, Any]]) -> int:
+def native_tail_user_turns(value: str | None = None) -> int:
+    raw = os.environ.get("KVT_NATIVE_TAIL_USER_TURNS", "1") if value is None else value
+    try:
+        turns = int(raw)
+    except ValueError as exc:
+        raise RuntimeError("KVT_NATIVE_TAIL_USER_TURNS must be an integer in [1, 4]") from exc
+    if not 1 <= turns <= 4:
+        raise RuntimeError("KVT_NATIVE_TAIL_USER_TURNS must be an integer in [1, 4]")
+    return turns
+
+
+def _native_tail_message_index(messages: Sequence[Mapping[str, Any]], user_turns: int | None = None) -> int:
     """Start the receiver-native tail at the newest user request.
 
     When generation follows tool results, the user request, assistant call, and
@@ -213,8 +224,17 @@ def _native_tail_message_index(messages: Sequence[Mapping[str, Any]]) -> int:
     """
     if not messages:
         raise RuntimeError("the rendered prompt needs at least one message")
+    remaining = native_tail_user_turns() if user_turns is None else user_turns
+    if not 1 <= remaining <= 4:
+        raise RuntimeError("native tail user turns must be in [1, 4]")
     for index in range(len(messages) - 1, -1, -1):
         if messages[index]["role"] == "user":
+            remaining -= 1
+            if remaining == 0:
+                return index
+    # Short conversations keep every available user-led exchange native.
+    for index, message in enumerate(messages):
+        if message["role"] == "user":
             return index
     raise RuntimeError("the rendered prompt needs a user message")
 
