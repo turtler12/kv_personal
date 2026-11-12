@@ -17,9 +17,9 @@ ARC-Chat, ContractNLI, BAMBOO, LongHealth, QMSum, CowText, HumanEval, MBPP, BigC
 | QMSum | 0.4933 mean | 98 canonically scored, 2 context exclusions |
 | CowText | 0.6400 mean | 100 canonically scored |
 | HumanEval | 0.9300 pass rate | 100 canonically scored |
-| MBPP | 0.7000 pass rate | 10 scored, N=100 run active |
-| BigCodeBench | 0.6667 pass rate | 9 scored in P1, N=100 pending |
-| MATH-500 | 0.7000 | 10 scored in P1, N=100 pending |
+| MBPP | 0.8700 pass rate | 100 canonically scored |
+| BigCodeBench | 0.6000 pass rate | 100 canonically scored |
+| MATH-500 | 0.5385 | 13 scored, N=100 run active |
 
 ## Mapped Qwen 27B
 
