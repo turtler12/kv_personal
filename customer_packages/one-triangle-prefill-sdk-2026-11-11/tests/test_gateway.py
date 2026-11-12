@@ -82,6 +82,19 @@ def test_health_and_auth(servers):
     assert body == {"error": "unauthorized"}
 
 
+def test_optional_public_path_prefix(servers, monkeypatch):
+    monkeypatch.setenv("ONE_TRIANGLE_GATEWAY_PREFIX", "/one-triangle")
+    assert call(servers, "/one-triangle/health") == (200, {"status": "ok"})
+    status, body = call(
+        servers,
+        "/one-triangle/v1/prefill",
+        token="customer-secret",
+        payload={"model": "qwen3-8b", "context": "ctx", "max_tokens": 4},
+    )
+    assert status == 200
+    assert body["choices"][0]["message"]["content"] == "upstream decoded"
+
+
 @pytest.mark.parametrize(
     "alias,internal,key",
     [("qwen3-8b", "internal-8b", "upstream-8b"), ("qwen3.8-27b", "internal-27b", "upstream-27b")],
